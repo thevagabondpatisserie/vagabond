@@ -285,7 +285,11 @@
 - Nhà cung cấp trả lời đơn không tự đổi đơn mua. Thu mua đồng ý thì đơn mới hẹn lại ngày.
 - Nhà cung cấp xem chủ yếu trên laptop: màn của cổng chụp soát ở 1366 trước, rồi 390.
 
-## Phiếu máy xin chuyển nguyên liệu chỉ có món Kho tổng đang có (anh Việt chọn trên thẻ 26/12/2026, v1065)
+## Chat tư vấn khách: Zalo cá nhân của tiệm (anh Việt chọn 26/12/2026, v1066)
+- Giữ Pancake làm cầu nối nhận Zalo cá nhân. Chỉ nối số Zalo của tiệm, không nối Zalo riêng của Sales; khách nhắn Zalo riêng của Sales thì mời nhắn qua số tiệm.
+- Tin riêng tư không vào app: chỉ nhận hội thoại chắc là với một người (`pancake_tin_thuan.bo_hoi_thoai`), bỏ nhóm chat, bỏ nhân viên đang làm, Sales bấm Không phải khách thì thôi nhận.
+
+## Phiếu máy xin chuyển nguyên liệu chỉ có món Kho tổng đang có (anh Việt chọn trên thẻ 26/12/2026, v1069)
 - Phiếu theo kế hoạch sản xuất (lịch 00:15 và nút Xin chuyển nguyên liệu) chỉ xin phần Kho tổng 307 đang có. Kho còn hàng dưới mã
   theo hãng thì phiếu ghi mã đó, với điều kiện mã đã khai thay thế cho mã chung. Một nguồn: `kho_san_xuat.chia_theo_kho_tong`.
 - Phần Kho tổng hết: 06:00 thành yêu cầu mua của bộ phận "Hệ thống, kế hoạch sản xuất" trong Gom yêu cầu mua, trừ hàng đang chờ về.

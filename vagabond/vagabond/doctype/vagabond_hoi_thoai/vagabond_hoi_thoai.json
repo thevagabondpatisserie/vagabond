@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Hoi Thoai",
- "modified": "2026-12-25 13:00:00.000000",
+ "modified": "2026-12-26 08:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Hội thoại của khách trên Facebook, Instagram, Zalo OA, WhatsApp (Chat tư vấn khách). Hệ thống ghi từ sự kiện của kênh.",
@@ -61,6 +61,7 @@
   "ho_so_luc",
   "nguon_qc",
   "luu_tru",
+  "khong_nhan",
   "sb_tin",
   "tin_cuoi",
   "tin_cuoi_luc",
@@ -81,7 +82,7 @@
    "fieldname": "kenh",
    "fieldtype": "Select",
    "label": "Kênh",
-   "options": "facebook\ninstagram\ntiktok\nzalo\nwhatsapp",
+   "options": "facebook\ninstagram\ntiktok\nzalo\nzalo_cn\nwhatsapp",
    "reqd": 1,
    "in_list_view": 1,
    "in_standard_filter": 1,
@@ -240,6 +241,12 @@
    "fieldname": "luu_tru",
    "fieldtype": "Check",
    "label": "Lưu trữ"
+  },
+  {
+   "fieldname": "khong_nhan",
+   "fieldtype": "Check",
+   "label": "Không phải khách, không nhận tin",
+   "description": "Zalo cá nhân: người nhà, nhà cung cấp nhắn Zalo tiệm."
   },
   {
    "fieldname": "sb_tin",

@@ -1,4 +1,4 @@
-"""v1065 Phiếu máy xin chuyển nguyên liệu chỉ còn món Kho tổng có hàng; món hết sang Thu mua.
+"""v1069 Phiếu máy xin chuyển nguyên liệu chỉ còn món Kho tổng có hàng; món hết sang Thu mua.
 
 Anh Việt chọn 26/12/2026. Lượt chạy đầu có dòng xin món kho đã hết và dòng chỉ 1 gram. Mọi mã, số
 trong ca là giả.
@@ -34,7 +34,7 @@ def _dong(he):
 	return [(p.set_warehouse, i["item_code"], i["qty"]) for p in he.phieu for i in p.items]
 
 
-@ca("v1065 CỔNG CHẶN: phần dư vài phần triệu gram sau khi trừ hàng thay thế không ra dòng 1 gram; món thật sự cần dưới 1 gram vẫn xin")
+@ca("v1069 CỔNG CHẶN: phần dư vài phần triệu gram sau khi trừ hàng thay thế không ra dòng 1 gram; món thật sự cần dưới 1 gram vẫn xin")
 def _():
 	d = [_can("BO", 3330.1234564)]
 	la("bếp còn dư hàng thay thế", ksx.tinh_xin_kho_tong(d, {}, {("BO", BEP): 3330.123456}), [])
@@ -44,7 +44,7 @@ def _():
 	la("đi hết đường gửi", (_gui(he, [_can("BO", 3330.1234564)])["phieu"], he.phieu), ([], []))
 
 
-@ca("v1065 chia theo hàng Kho tổng đang có: hết thì sang Thu mua, có một phần thì chia đôi, hai bếp không cùng nhận một túi, kho còn dưới mã hãng nào thì ghi mã đó")
+@ca("v1069 chia theo hàng Kho tổng đang có: hết thì sang Thu mua, có một phần thì chia đôi, hai bếp không cùng nhận một túi, kho còn dưới mã hãng nào thì ghi mã đó")
 def _():
 	def chia(xin, ton, con=None):
 		g, h = ksx.chia_theo_kho_tong([dict(ma=m, kho=k, xin=x) for m, k, x in xin], ton, con)
@@ -59,7 +59,7 @@ def _():
 		([("BO-A", BEP, 2), ("BO-A", BEP2, 4)], [("BO", BEP, 8)]))
 
 
-@ca("v1065 CỔNG CHẶN phiếu theo kế hoạch: chỉ món Kho tổng có, ghi đúng mã hãng kho đang giữ; nút xin từ lệnh giữ nguyên như cũ")
+@ca("v1069 CỔNG CHẶN phiếu theo kế hoạch: chỉ món Kho tổng có, ghi đúng mã hãng kho đang giữ; nút xin từ lệnh giữ nguyên như cũ")
 def _():
 	ton = {("SUA", GOC): 7, ("BO-A", GOC): 400}
 	sach = lambda: [_can("SUA", 10), _can("BO", 100), _can("NHUY", 1)]
@@ -92,7 +92,7 @@ def _():
 		la(ten + ": bếp không trừ được nên không gửi", (len(_gui(he, [_can("BO", 100)])["het"]), he.phieu), (1, []))
 
 
-@ca("v1065 CỔNG CHẶN không xin, không hứa hai lần: phiếu chờ ghi mã hãng tính cho mã chung; hàng đã hứa hôm nay cho bếp khác thì trừ, phiếu cũ treo thì không")
+@ca("v1069 CỔNG CHẶN không xin, không hứa hai lần: phiếu chờ ghi mã hãng tính cho mã chung; hàng đã hứa hôm nay cho bếp khác thì trừ, phiếu cũ treo thì không")
 def _():
 	k = dict(thay={"BO": ["BO-A"]}, hang={"BO-A": "BO"})
 	he = _Xin({("BO-A", GOC): 400}, cho=[("BO-A", BEP, 100, 0)], **k)
@@ -116,7 +116,7 @@ def _():
 	la("phiếu treo từ hôm trước", _dong(he), [(BEP, "SUA", 50)])
 
 
-@ca("v1065 phần cho Thu mua: cộng hai bếp, trừ hàng Kho tổng kể cả mã hãng, không bị phiếu xin đang treo che mất")
+@ca("v1069 phần cho Thu mua: cộng hai bếp, trừ hàng Kho tổng kể cả mã hãng, không bị phiếu xin đang treo che mất")
 def _():
 	he = _Xin({("BO-A", GOC): 30, ("SUA", BEP): 4}, cho=[("SUA", BEP, 99, 0)], thay={"BO": ["BO-A"]}, hang={"BO-A": "BO"})
 	kq = he.chay([], goi=lambda h: ksx.thieu_ca_kho_tong([_can("BO", 20), _can("BO", 25, BEP2), _can("SUA", 10)]))[0]
@@ -124,14 +124,14 @@ def _():
 	la("chỉ đọc", he.phieu, [])
 
 
-@ca("v1065 câu báo món hết: hai bếp cùng thiếu nêu một lần, quá sáu món thì gộp, không có thì im")
+@ca("v1069 câu báo món hết: hai bếp cùng thiếu nêu một lần, quá sáu món thì gộp, không có thì im")
 def _():
 	la("rỗng", [ksx.cau_het(x) for x in (None, [])], ["", ""])
 	dung("một lần", ksx.cau_het([{"ten": "Sữa"}, {"ten": "Sữa"}]).count("Sữa") == 1)
 	dung("gộp", "và 2 món nữa" in ksx.cau_het([{"ten": "M%d" % i} for i in range(8)]))
 
 
-@ca("v1065 nút và lịch 00:15 đều gửi theo hàng Kho tổng đang có; nhóm Bếp nhận tên món hết dù không có món để riêng")
+@ca("v1069 nút và lịch 00:15 đều gửi theo hàng Kho tổng đang có; nhóm Bếp nhận tên món hết dù không có món để riêng")
 def _():
 	goi, tin, da = [], [], set()
 
@@ -152,7 +152,7 @@ def _():
 	dung("nêu món, không nhắc sửa công thức", len(tin[0][1]) == 1 and "Sữa giả" in tin[0][1][0])
 
 
-@ca("v1065 CỔNG CHẶN 06:00: món kế hoạch thiếu ra phiếu riêng, món tồn tối thiểu ra phiếu như cũ; tính kế hoạch hỏng thì phần tồn tối thiểu vẫn chạy")
+@ca("v1069 CỔNG CHẶN 06:00: món kế hoạch thiếu ra phiếu riêng, món tồn tối thiểu ra phiếu như cũ; tính kế hoạch hỏng thì phần tồn tối thiểu vẫn chạy")
 def _():
 	def chay(thieu, ten="PP-1", chan=0):
 		nhat = []

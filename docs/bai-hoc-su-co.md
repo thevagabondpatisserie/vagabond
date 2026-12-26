@@ -3277,7 +3277,7 @@ Khách bấm quảng cáo Facebook vào web thì đường dẫn có `fbclid` d�
 - Người dùng gặp phiếu kẹt thì lập phiếu mới: một khoản thưởng thành ba lượt phiếu. Kẹt ở
   chứng từ tiền là nguy cơ chi hai lần, không chỉ là phiền.
 
-## 26/12/2026 (v1065): bếp còn dư hàng mà phiếu máy vẫn xin 1 gram
+## 26/12/2026 (v1069): bếp còn dư hàng mà phiếu máy vẫn xin 1 gram
 
 - Phần hàng thay thế làm tròn 6 số lẻ, số cần thì không, nên hiệu còn dư vài phần triệu gram. Hàm làm tròn LÊN ba số lẻ biến
   nó thành 0,001, hàm số xin tối thiểu 1 biến tiếp thành 1 gram. Luật: so ngưỡng TRƯỚC khi làm tròn lên.

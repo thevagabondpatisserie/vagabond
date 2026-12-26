@@ -328,3 +328,4 @@ from vagabond.khung.kiem_that import thu_chuyen_con_hang_1063  # noqa: F401,E402
 # v1059 chuông Chat khách, công ty hay xuất hoá đơn của khách.
 from vagabond.khung.kiem_that import thu_chat_cong_ty_1058  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_gop_kenh_1060  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_zalo_ca_nhan_1066  # noqa: F401,E402

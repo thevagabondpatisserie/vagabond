@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Cai Dat Hop Thu",
- "modified": "2026-12-25 13:00:00.000000",
+ "modified": "2026-12-26 08:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Cài đặt Chat tư vấn khách: kênh nhận và gửi tin, khoá Meta, chế độ trợ lý trả lời khách.",
@@ -39,12 +39,14 @@
   "ig_nhan",
   "tt_nhan",
   "zl_nhan",
+  "zcn_nhan",
   "wa_nhan",
   "cb_kenh",
   "fb_gui",
   "ig_gui",
   "tt_gui",
   "zl_gui",
+  "zcn_gui",
   "wa_gui",
   "sb_meta",
   "meta_verify_token",
@@ -66,6 +68,11 @@
   "pc_tt_ma",
   "pc_tt_tu",
   "pc_tt_moc",
+  "cb_pancake_zcn",
+  "pc_zcn_trang",
+  "pc_zcn_ma",
+  "pc_zcn_tu",
+  "pc_zcn_moc",
   "sb_tro_ly",
   "tro_ly_bat",
   "che_do",
@@ -163,6 +170,11 @@
    "label": "Nhận tin Zalo OA"
   },
   {
+   "fieldname": "zcn_nhan",
+   "fieldtype": "Check",
+   "label": "Nhận tin Zalo cá nhân"
+  },
+  {
    "fieldname": "wa_nhan",
    "fieldtype": "Check",
    "label": "Nhận tin WhatsApp"
@@ -190,6 +202,11 @@
    "fieldname": "zl_gui",
    "fieldtype": "Check",
    "label": "Trả lời Zalo OA từ hệ thống"
+  },
+  {
+   "fieldname": "zcn_gui",
+   "fieldtype": "Check",
+   "label": "Trả lời Zalo cá nhân từ hệ thống"
   },
   {
    "fieldname": "wa_gui",
@@ -315,6 +332,36 @@
    "fieldname": "pc_tt_moc",
    "fieldtype": "Int",
    "label": "TikTok: mốc đã đọc Pancake (giây)",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_pancake_zcn",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "pc_zcn_trang",
+   "fieldtype": "Data",
+   "label": "Mã trang Zalo cá nhân trên Pancake"
+  },
+  {
+   "fieldname": "pc_zcn_ma",
+   "fieldtype": "Password",
+   "length": 2000,
+   "label": "Mã truy cập trang Zalo cá nhân trên Pancake",
+   "description": "Lấy ở Pancake, Cài đặt trang, Công cụ, ô Public API access token. Quản trị trang tự dán."
+  },
+  {
+   "fieldname": "pc_zcn_tu",
+   "fieldtype": "Int",
+   "label": "Zalo cá nhân: nhận tin Pancake từ (giây)",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "pc_zcn_moc",
+   "fieldtype": "Int",
+   "label": "Zalo cá nhân: mốc đã đọc Pancake (giây)",
    "hidden": 1,
    "read_only": 1
   },

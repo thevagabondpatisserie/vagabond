@@ -12,13 +12,18 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1065
+## v1069
 - Xin chuyển nguyên liệu từ kho tổng về bếp
 - Tồn tối thiểu: hệ thống soạn sẵn hàng Kho tổng cần mua
 Sửa: Phiếu xin chuyển nguyên liệu máy gửi 00:15 chỉ còn món Kho tổng 307 đang có hàng, ghi đúng mã kho đang giữ. Hết dòng xin 1 gram vô lý. | Xin chuyển nguyên liệu từ kho tổng về bếp
 Mới: Món kế hoạch cần mà Kho tổng hết thì 06:00 tự vào Gom yêu cầu mua, chip đỏ Kế hoạch thiếu. | Tồn tối thiểu: hệ thống soạn sẵn hàng Kho tổng cần mua
 Việc Bếp / Kho: Soạn và ghi sổ theo đúng phiếu máy gửi, món trên phiếu đều là món Kho tổng đang có. | Xin chuyển nguyên liệu từ kho tổng về bếp
 Việc Kế toán / Thu mua: Mở Gom yêu cầu mua, chốt món có chip đỏ Kế hoạch thiếu trước. | Tồn tối thiểu: hệ thống soạn sẵn hàng Kho tổng cần mua
+
+## v1066
+- Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm
+Mới: Khách nhắn Zalo cá nhân của tiệm cũng vào Chat tư vấn khách, trả lời ngay trong app. Nhóm chat và nhân viên không đưa vào. | Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm
+Việc Sales / Quầy: Khách nhắn Zalo riêng của mình thì mời khách nhắn qua số Zalo của tiệm. Người không mua bánh thì bấm Việc khác, Không phải khách. | Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm
 
 ## v1064
 - Không đổi thao tác: email mã đăng nhập Cổng nhà cung cấp mang banner "Đăng nhập cổng nhà cung cấp", email trả lời đơn mua mang banner "Đơn mua hàng"; tổng hoá đơn chưa trả cộng đủ khi nhà cung cấp có trên 1.000 hoá đơn
