@@ -698,7 +698,7 @@ Mỗi sáng 07:30 bot gửi vào nhóm Zalo bếp tên 10 món cần đếm. Má
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Xem lại đơn vị của ... món | Số gõ khác xa mọi khi, thường là nhầm kg với gram. Sai thì bấm [[Huỷ]] rồi sửa. Đúng thì bấm [[Số đúng, chốt phiếu]] |
+| Xem lại đơn vị của ... món | Số gõ khác xa mọi khi, thường là nhầm kg với gram. Sai thì bấm [[Sửa lại số]]. Đúng thì bấm [[Số đúng, chốt phiếu]] |
 | Đã chốt, số đếm đã lưu. Chưa vào sổ được | Bếp không phải làm gì. Kế toán xem lý do rồi ghi sổ phiếu đó |
 
 **Lưu ý**

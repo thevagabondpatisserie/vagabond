@@ -2202,8 +2202,12 @@ async function kkFinishNgay() {
     var r = (await api('vagabond.kiem_ke.chot_dem_hang_ngay', { name: ten })) || {};
     if (r.hoi && r.hoi.length) {
       busy(0);
-      var ro = await confirmSheet('Xem lại đơn vị của ' + r.hoi.length + ' món', r.hoi.map(function (x) { return x.ten + ': ' + num(x.sl) + ' ' + x.dvt; }).join('\n') +
-        '\n\nSố này khác xa mọi khi. Coi có nhầm kg với gram không.', 'Số đúng, chốt phiếu');
+      /* chonSheet: danh sách cuộn riêng, hai nút luôn thấy dù nhiều món. */
+      var ro = await chonSheet({
+        tieuDe: 'Xem lại đơn vị của ' + r.hoi.length + ' món', loi: 'Số này khác xa mọi khi. Coi có nhầm kg với gram không.',
+        ds: r.hoi.map(function (x) { return { ten: x.ten, phu: num(x.sl) + ' ' + x.dvt }; }),
+        nutQuayLai: 'Sửa lại số', nutTiepTuc: 'Số đúng, chốt phiếu'
+      });
       if (!ro) return;
       busy(1);
       r = (await api('vagabond.kiem_ke.chot_dem_hang_ngay', { name: ten, da_xac_nhan: 1 })) || {};

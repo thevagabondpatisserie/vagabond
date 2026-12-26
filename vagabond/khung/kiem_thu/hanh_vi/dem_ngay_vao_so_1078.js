@@ -10,7 +10,7 @@ var CHOT = 'vagabond.kiem_ke.chot_dem_hang_ngay', LUU = 'frappe.client.save';
 async function mo(tuGhi, traLoi, dongY) {
   var tai = dg.taiLieuGia(), khung = new dg.ElementGia('div');
   khung.parentNode = tai.body; tai.body.children.push(khung);
-  var goi = [], toastDs = [], hoi = [];
+  var goi = [], toastDs = [], hoi = [], chon = [];
   var phieu = { name: 'KK-1', kho: 'Pastry - Nguyên liệu - TV', trang_thai: 'Đang kiểm', pham_vi: 'Tất cả', tu_ghi_so: tuGhi, dem_mu: 1,
     items: [{ name: 'a', item_code: 'M1', item_name: 'Bơ mẫu', dvt: 'Gram', so_luong: 9, da_dem: 1 }, { name: 'b', item_code: 'M2', item_name: 'Kem mẫu', dvt: 'Gram', da_dem: 0 }] };
   var g = {
@@ -21,6 +21,7 @@ async function mo(tuGhi, traLoi, dongY) {
     loadMasters: async function () { }, getList: async function () { return []; }, srchBox: function () { return ''; }, inChunks: async function () { return []; },
     frame: function (t, html, o) { khung.innerHTML = html + ((o && o.footer) || ''); return khung; }, go: function (f) { return f(); },
     confirmSheet: async function (t, m) { hoi.push(t + ' | ' + m); return dongY[hoi.length - 1]; },
+    chonSheet: async function (o) { chon.push(o); hoi.push(o.tieuDe); return dongY[hoi.length - 1]; },
     api: async function (d, ts) {
       goi.push({ d: d, ts: JSON.parse(JSON.stringify(ts || {})) });
       if (d === 'vagabond.kiem_ke.mo_phieu') return phieu;
@@ -38,7 +39,7 @@ async function mo(tuGhi, traLoi, dongY) {
   if (!nut) throw new Error('không thấy nút Chốt phiếu');
   await nut.onclick();
   return { chot: goi.filter(function (x) { return x.d === CHOT; }).map(function (x) { return x.ts; }),
-    luu: goi.filter(function (x) { return x.d === LUU; }).map(function (x) { return x.ts.doc.trang_thai; }), toast: toastDs, hoi: hoi,
+    luu: goi.filter(function (x) { return x.d === LUU; }).map(function (x) { return x.ts.doc.trang_thai; }), toast: toastDs, hoi: hoi, chon: chon,
     thuTu: goi.map(function (x) { return x.d; }).filter(function (d) { return d === LUU || d === CHOT; }) };
 }
 var dat = 0, hong = 0;
@@ -57,7 +58,7 @@ async function ca(ten, f) { try { await f(); dat++; } catch (e) { hong++; consol
   });
   await ca('số lạ: hỏi lại, đồng ý thì gửi xác nhận', async function () {
     var m = await mo(1, [{ ok: 0, hoi: [{ ten: 'Bơ mẫu', sl: 9, dvt: 'Gram' }] }, { ok: 1, da_ghi: 1 }], [true, true]);
-    chac('nêu món', m.hoi[1].indexOf('Bơ mẫu: 9 Gram') >= 0);
+    bang('từng món một dòng trong danh sách cuộn, không nối vào lời hỏi', [m.chon[0].ds, m.chon[0].loi.indexOf('Bơ mẫu')], [[{ ten: 'Bơ mẫu', phu: '9 Gram' }], -1]);
     bang('hai lời gọi', m.chot, [{ name: 'KK-1' }, { name: 'KK-1', da_xac_nhan: 1 }]);
   });
   await ca('số lạ mà người đếm quay lại sửa: không gửi xác nhận', async function () {

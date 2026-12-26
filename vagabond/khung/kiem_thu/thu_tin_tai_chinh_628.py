@@ -527,13 +527,13 @@ def _mo_phieu_that():
 	g = dict(frappe=NS(db=NS(sql=sql, commit=lambda: vet.append("commit")), throw=_fr.throw), _duoc_dem=lambda: None,
 		la_kho_bep_dem=kk.la_kho_bep_dem,
 		kho_bep=lambda: ["Pastry - Nguyên liệu - TV"], nowdate=lambda: "2026-11-02", cint=lambda x: int(x or 0),
-		_phieu_hom_nay=lambda k, n: co["p"], tao_phieu_hom_nay=lambda k, n: {"ok": 1, "name": "MOI", "so_mon": n},
+		_phieu_hom_nay=lambda k, n: co["p"], _tao_phieu_lich=lambda k, n, may_chia=False: {"ok": 1, "name": "MOI", "so_mon": n, "dau": may_chia},
 		MOI_NGAY_BEP=10)
 	mo = nap("kiem_ke.py", "mo_phieu_hom_nay", g)
 	la("mở lại phiếu có sẵn", mo("Pastry - Nguyên liệu - TV")["name"], "PKK-9")
 	la("kết thúc giao dịch đọc, khoá rồi mới đọc phiếu", vet, ["commit", "select for update"])
 	co["p"] = None
-	la("chưa có thì tạo 10 món", mo("Pastry - Nguyên liệu - TV"), {"ok": 1, "name": "MOI", "so_mon": 10})
+	la("chưa có thì tạo 10 món", mo("Pastry - Nguyên liệu - TV"), {"ok": 1, "name": "MOI", "so_mon": 10, "dau": True})
 	nem("kho thành phẩm bị từ chối", lambda: mo("Pastry - Thành phẩm - TV"))
 	nem("kho cửa hàng bị từ chối", lambda: mo("Kho D1 - TV"))
 
@@ -656,7 +656,7 @@ def _chup_lai_khi_chot():
 	la("không có mốc", kk.moc_dem(_PhieuKK(vgb_chup_luc=None)), None)
 	from vagabond import hooks
 	la("móc chạy khi lưu phiếu, sau bước giữ ảnh chụp cũ", hooks.doc_events["Phieu Kiem Ke"]["before_validate"],
-		["vagabond.kiem_ke.giu_anh_chup_ton", "vagabond.kiem_ke.chup_lai_khi_chot"])
+		["vagabond.kiem_ke.giu_anh_chup_ton", "vagabond.kiem_ke.chup_lai_khi_chot", "vagabond.kiem_ke.giu_dau_may_chia"])
 
 
 @ca("v628 Codex #527 vòng 5: hai người cùng bấm Đếm hôm nay khi chưa có phiếu (REPEATABLE READ) thì người sau mở lại phiếu người trước, không tạo phiếu thứ hai")
@@ -683,7 +683,7 @@ def _mo_phieu_hai_luot():
 	def commit():
 		db.anh = None
 
-	def tao_phieu(k, n):
+	def tao_phieu(k, n, may_chia=False):
 		tao.append(k)
 		ten = "PKK-%d" % len(tao)
 		db.da_commit = {"name": ten, "so_mon": n}
@@ -691,7 +691,7 @@ def _mo_phieu_hai_luot():
 	g = dict(frappe=NS(db=NS(sql=sql, commit=commit), throw=_fr.throw), _duoc_dem=lambda: None,
 		la_kho_bep_dem=kk.la_kho_bep_dem, kho_bep=lambda: (doc_phieu(), ["Pastry - Nguyên liệu - TV"])[1],
 		nowdate=lambda: "2026-11-02", cint=lambda x: int(x or 0), _phieu_hom_nay=lambda k, n: doc_phieu(),
-		tao_phieu_hom_nay=tao_phieu, MOI_NGAY_BEP=10)
+		_tao_phieu_lich=tao_phieu, MOI_NGAY_BEP=10)
 	mo = nap("kiem_ke.py", "mo_phieu_hom_nay", g)
 
 	def nguoi_truoc():

@@ -29,20 +29,27 @@ def _nguoi_bep():
 	return email
 
 
-def _phieu_dem(kho, dong, ghi_chu=None):
+def _phieu_dem(kho, dong, ghi_chu=None, may_chia=1):
 	d = frappe.get_doc({"doctype": "Phieu Kiem Ke", "kho": kho, "ngay_kiem": nowdate(), "pham_vi": "Tất cả", "trang_thai": "Đang kiểm",
 		"ghi_chu": ghi_chu or kiem_ke.GHI_CHU_LICH % nowdate(),
 		"items": [{"item_code": m, "item_name": m, "dvt": "Gram", "so_luong": sl, "da_dem": da} for m, sl, da in dong]})
 	d.insert(ignore_permissions=True)
 	nen._DA_TAO.append(("Phieu Kiem Ke", d.name))
+	if may_chia:
+		d.db_set("vgb_may_chia", 1, update_modified=False)
 	return d
 
 
-def _chot(ten, **k):
+def _tk_thu():
+	return frappe.db.get_value("Company", cong_ty(), "stock_adjustment_account")
+
+
+def _chot(ten, da_chon=True, **k):
 	"""Người bếp bấm Chốt phiếu, quyền thật của vai. Kho thử mang tên của ca nên
-	khai là kho bếp trong lúc chạy."""
+	khai là kho bếp trong lúc chạy. `da_chon`: kế toán đã từng chọn tài khoản."""
 	truoc = frappe.session.user
-	with patch.object(kiem_ke, "la_kho_bep_dem", lambda t: True):
+	nho = {"chung": _tk_thu()} if da_chon else {}
+	with patch.object(kiem_ke, "la_kho_bep_dem", lambda t: True), patch.object(kiem_ke, "_doc_nho", lambda: nho):
 		frappe.set_user(_nguoi_bep())
 		try:
 			kq = kiem_ke.chot_dem_hang_ngay(ten, **k)
@@ -73,8 +80,7 @@ def _vao_so_ngay():
 	la("tồn theo số đếm, món chưa đếm giữ nguyên", [_ton(m, kho) for m in (thieu, thua, het, chua)], [90, 130, 0, 100])
 	la("đơn giá không bị kéo lệch", [flt(frappe.db.get_value("Bin", {"item_code": m, "warehouse": kho}, "valuation_rate")) for m in (thieu, thua)], [400, 200])
 	# Thiếu 10 x 400 + hết 100 x 100 - thừa 30 x 200 = thiếu ròng 8.000 đ
-	with patch.object(kiem_ke, "la_kho_bep_dem", lambda t: True):
-		tk = kiem_ke._tk_goi_y(kho)["tk"]
+	tk = _tk_thu()
 	gl = frappe.get_all("GL Entry", filters={"voucher_type": "Stock Reconciliation", "voucher_no": kq["name"], "is_cancelled": 0},
 		fields=["account", "debit", "credit"])
 	rong = {}
@@ -99,10 +105,29 @@ def _khong_ghi_duoc():
 	p.reload()
 	la("chưa vào sổ, có lý do", ((kq or {}).get("da_ghi"), "giá vốn" in str((kq or {}).get("ly_do"))), (0, True))
 	la("số đếm còn, không đổi tồn", (p.trang_thai, flt(p.items[0].so_luong), _ton(co, kho)), ("Chờ duyệt", 80, 100))
-	tay = _phieu_dem(kho, [(co, 80, 1)], ghi_chu="Kiểm kê cuối tháng mẫu")
-	try:
-		_chot(tay.name)
-		chan = False
-	except frappe.ValidationError:
-		chan = True
-	la("phiếu lập tay bị từ chối, tồn giữ nguyên", (chan, _ton(co, kho)), (True, 100))
+	# Phiếu máy lập từ nút Đếm hôm nay mang dấu, người bếp lưu số vẫn còn dấu; gọi
+	# thẳng cửa tạo phiếu theo lịch (không qua nút) thì không có dấu.
+	for may_chia in (True, False):
+		tao = khong_nem("máy lập phiếu", lambda: kiem_ke._tao_phieu_lich(kho, 10, may_chia=may_chia)) or {}
+		nen._DA_TAO.append(("Phieu Kiem Ke", tao.get("name")))
+		m = frappe.get_doc("Phieu Kiem Ke", tao.get("name"))
+		m.items[0].so_luong = 80
+		m.save(ignore_permissions=True)
+		la("dấu máy chia còn sau khi lưu", int(frappe.db.get_value("Phieu Kiem Ke", m.name, "vgb_may_chia") or 0), int(may_chia))
+	p = _phieu_dem(kho, [(co, 80, 1)])
+	kq = khong_nem("chốt khi kế toán chưa chọn tài khoản", lambda: _chot(p.name, da_chon=False))
+	la("chờ kế toán chọn tài khoản", ((kq or {}).get("da_ghi"), "tài khoản chênh lệch" in str((kq or {}).get("ly_do")), _ton(co, kho)), (0, True, 100))
+	# Lập tay, gõ ghi chú giống phiếu máy chia và gửi kèm dấu: máy chủ xoá dấu.
+	gia = _phieu_dem(kho, [(co, 80, 1)], may_chia=0)
+	gia.reload()
+	gia.vgb_may_chia = 1
+	gia.save(ignore_permissions=True)
+	gia.reload()
+	la("dấu gửi kèm bị xoá", int(gia.vgb_may_chia or 0), 0)
+	for ten in (gia.name, _phieu_dem(kho, [(co, 80, 1)], ghi_chu="Kiểm kê cuối tháng mẫu").name):
+		try:
+			_chot(ten)
+			chan = False
+		except frappe.ValidationError:
+			chan = True
+		la("phiếu lập tay bị từ chối, tồn giữ nguyên", (chan, _ton(co, kho)), (True, 100))

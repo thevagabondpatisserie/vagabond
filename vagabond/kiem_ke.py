@@ -170,6 +170,12 @@ def tao_phieu_hom_nay(kho=None, gioi_han=None):
 	dung nhung ma den han, di dem roi dien so.
 	"""
 	_duoc_dem()
+	return _tao_phieu_lich(kho, gioi_han)
+
+
+def _tao_phieu_lich(kho, gioi_han=None, may_chia=False):
+	"""`may_chia`: chi nut Dem hom nay truyen. Dau ghi thang vao CSDL sau insert,
+	cung giao dich, vi hook `giu_dau_may_chia` xoa dau tren moi duong luu khac."""
 	lich = lich_hom_nay(kho, gioi_han)
 	if not lich["dong"]:
 		return {"ok": 0, "ly_do": "Hôm nay kho này không có mã nào đến hạn đếm."}
@@ -196,6 +202,8 @@ def tao_phieu_hom_nay(kho=None, gioi_han=None):
 	doc.so_mon = len(doc.items)
 	doc.flags.ignore_permissions = True
 	doc.insert(ignore_permissions=True)
+	if may_chia:
+		doc.db_set("vgb_may_chia", 1, update_modified=False)
 	frappe.db.commit()
 	return {"ok": 1, "name": doc.name, "so_mon": doc.so_mon}
 
@@ -228,8 +236,22 @@ def tu_ghi_so_duoc(doc):
 
 	Anh Viet 26/12/2026: "mấy cái phiếu kiểm kê hàng ngày thì cứ kiểm là sẽ vào
 	hệ thống luôn, không cần phải kế toán duyệt". Chi phieu may chia cho kho
-	nguyen lieu cua bep; phieu lap tay (ca kho, ton dau ky) van qua duyet."""
-	return la_phieu_dem_hang_ngay(doc.get("ghi_chu")) and la_kho_bep_dem(doc.get("kho"))
+	nguyen lieu cua bep; phieu lap tay (ca kho, ton dau ky) van qua duyet.
+
+	Quyen vao so dua tren dau `vgb_may_chia` do may chu giu, khong dua tren ghi
+	chu: ghi chu ai co quyen sua phieu cung go duoc (Codex #1058)."""
+	return bool(cint(doc.get("vgb_may_chia")) and la_phieu_dem_hang_ngay(doc.get("ghi_chu"))
+		and la_kho_bep_dem(doc.get("kho")))
+
+
+def giu_dau_may_chia(doc, method=None):
+	"""Dau may chia chi `_tao_phieu_lich` dat. Phieu moi luon bat dau khong co
+	dau; phieu cu giu dau dang nam trong CSDL, doi kho hay doi ngay thi mat dau
+	va phieu qua duyet nhu phieu lap tay."""
+	cu = doc.get_doc_before_save()
+	giu = cu and cint(cu.get("vgb_may_chia")) and cu.get("kho") == doc.get("kho") \
+		and str(cu.get("ngay_kiem")) == str(doc.get("ngay_kiem"))
+	doc.vgb_may_chia = 1 if giu else 0
 
 
 LECH_LA = 10
@@ -358,7 +380,7 @@ def mo_phieu_hom_nay(kho=None):
 	p = _phieu_hom_nay(kho, ngay)
 	if p:
 		return {"ok": 1, "name": p["name"], "so_mon": cint(p.get("so_mon")), "co_san": 1}
-	return tao_phieu_hom_nay(kho, MOI_NGAY_BEP)
+	return _tao_phieu_lich(kho, MOI_NGAY_BEP, may_chia=True)
 
 
 # ---------------------------------------------------- goi y tai khoan (v561)
@@ -476,6 +498,15 @@ TRUONG_MOI = {
 				"Thời điểm máy chụp tồn sổ của các mã trong phiếu. Chênh lệch "
 				"đếm ra là chênh lệch so với thời điểm này."
 			),
+		},
+		{
+			"fieldname": "vgb_may_chia",
+			"insert_after": "vgb_chup_luc",
+			"label": "Phiếu máy chia Đếm hôm nay",
+			"fieldtype": "Check",
+			"read_only": 1,
+			"no_copy": 1,
+			"description": "Máy tự đặt khi bếp bấm Đếm hôm nay. Phiếu có dấu này chốt xong là vào sổ kho luôn.",
 		},
 	],
 	"Chi Tiet Kiem Ke": [
@@ -830,8 +861,11 @@ def _vao_tu_dong(kho):
 	"""Phần quản lý vẫn chọn trên màn Ghi sổ, máy điền thay. Giá vốn để trống
 	cho hook gia_von_kiem_ke.dien_gia tra theo đúng mốc."""
 	cong_ty = frappe.db.get_value("Warehouse", kho, "company")
-	tk = _tk_goi_y(kho, 0)["tk"]
-	if not tk or frappe.db.get_value("Account", tk, "account_type") == "Temporary":
+	goi_y = _tk_goi_y(kho, 0)
+	tk = goi_y["tk"]
+	# Chi tai khoan KE TOAN da chon; mac dinh cua cong ty chua ai xac nhan cho
+	# kiem ke thi phieu cho ke toan chon mot lan (Codex #1058).
+	if not tk or goi_y["nguon"] == "mac_dinh" or frappe.db.get_value("Account", tk, "account_type") == "Temporary":
 		frappe.throw("Chưa có tài khoản chênh lệch kiểm kê cho kho này. Kế toán ghi sổ phiếu này một lần, lần sau máy tự dùng tài khoản đó.")
 	return {
 		"purpose": "Stock Reconciliation",
@@ -903,6 +937,6 @@ def ghi_so_dem_con_lai():
 	ds = frappe.get_all(
 		"Phieu Kiem Ke",
 		filters={"trang_thai": ["in", ["Chờ duyệt", "Đã chốt"]], "ngay_kiem": [">=", tu]},
-		fields=["name", "kho", "ghi_chu"], order_by="vgb_chup_luc asc", limit_page_length=0,
+		fields=["name", "kho", "ghi_chu", "vgb_may_chia"], order_by="vgb_chup_luc asc", limit_page_length=0,
 	)
 	return [_thu_ghi_so(p["name"], p["kho"]) for p in ds if tu_ghi_so_duoc(p)]

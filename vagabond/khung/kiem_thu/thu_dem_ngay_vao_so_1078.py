@@ -39,7 +39,7 @@ class Phieu(NS):
 
 
 def _phieu(**k):
-	o = dict(name="KK-1", kho=KHO, ghi_chu=kk.GHI_CHU_LICH % NGAY, trang_thai="Đang kiểm", ngay_kiem=NGAY, da_luu=[],
+	o = dict(name="KK-1", kho=KHO, ghi_chu=kk.GHI_CHU_LICH % NGAY, trang_thai="Đang kiểm", ngay_kiem=NGAY, da_luu=[], vgb_may_chia=1,
 		stock_reconciliation=None, items=[Phieu(item_name="Bơ mẫu", dvt="Gram", da_dem=1, so_luong=900, ton_he_thong=1000)])
 	o.update(k)
 	return Phieu(**o)
@@ -74,12 +74,41 @@ def _ghi_duoc(ten, tu_dong, nk):
 @ca("v1078: chỉ phiếu máy chia của kho nguyên liệu bếp được vào sổ thẳng; phiếu lập tay, kho khác, kho thành phẩm vẫn chờ người ghi sổ")
 def _pham_vi():
 	la("đếm hôm nay của bếp", [kk.tu_ghi_so_duoc(_phieu(kho=k)) for k in (KHO, "Baker - Nguyên liệu - TV", "Kho Lab - TV")], [True] * 3)
-	for ten, p in (("lập tay", _phieu(ghi_chu="Kiểm kê cuối tháng")), ("không ghi chú", _phieu(ghi_chu=None)),
+	for ten, p in (("lập tay gõ ghi chú giống phiếu máy chia", _phieu(vgb_may_chia=0)), ("lập tay", _phieu(ghi_chu="Kiểm kê cuối tháng")), ("không ghi chú", _phieu(ghi_chu=None)),
 			("Kho tổng", _phieu(kho="Kho tổng 307 - TV")), ("thành phẩm", _phieu(kho="Pastry - Thành phẩm - TV"))):
 		la(ten, bool(kk.tu_ghi_so_duoc(p)), False)
 		kq, nk = _chot(p, _ghi_duoc)
 		dung(ten + " bị từ chối", str(kq).startswith("chặn"))
 		la(ten + " không ghi, không đổi trạng thái", (nk, p.trang_thai), ([], "Đang kiểm"))
+
+
+@ca("v1078: dấu máy chia chỉ máy chủ đặt; gửi kèm dấu, đổi kho, đổi ngày đều không giữ được dấu")
+def _dau_may_chia():
+	def luu(cu, **moi):
+		d = _phieu(**moi)
+		d.get_doc_before_save = lambda: cu
+		kk.giu_dau_may_chia(d)
+		return d.vgb_may_chia
+	la("phiếu mới tự gửi dấu", luu(None), 0)
+	la("phiếu lập tay sửa thêm dấu", luu(_phieu(vgb_may_chia=0)), 0)
+	la("phiếu máy chia lưu lại, màn cũ không gửi dấu", luu(_phieu(), vgb_may_chia=None), 1)
+	la("đổi kho", luu(_phieu(), kho="Baker - Nguyên liệu - TV"), 0)
+	la("đổi ngày", luu(_phieu(), ngay_kiem="2026-12-27"), 0)
+	from vagabond import hooks
+	dung("nối vào hook lưu", "vagabond.kiem_ke.giu_dau_may_chia" in hooks.doc_events["Phieu Kiem Ke"]["before_validate"])
+
+
+@ca("v1078: máy chỉ dùng tài khoản kế toán đã chọn; chỉ có mặc định công ty hay tài khoản tạm thì để phiếu chờ")
+def _tai_khoan():
+	def thu(nguon, tk="632 - TV", loai="Cost of Goods Sold"):
+		db = NS(get_value=lambda dt, n, f: loai if dt == "Account" else "TV")
+		with um.patch.object(_fr, "db", db), um.patch.object(kk, "_tk_goi_y", lambda kho, dau_ky=0: {"tk": tk, "nguon": nguon}):
+			try:
+				return kk._vao_tu_dong(KHO)["expense_account"]
+			except _fr.ValidationError as e:
+				return "chờ" if "Kế toán ghi sổ phiếu này một lần" in str(e) else str(e)
+	la("theo nguồn", [thu("lan_truoc_kho"), thu("lan_truoc"), thu("mac_dinh"), thu("mac_dinh", ""), thu("lan_truoc", loai="Temporary")],
+		["632 - TV", "632 - TV", "chờ", "chờ", "chờ"])
 
 
 @ca("v1078: chốt phiếu thì lưu số đếm trước, ghi sổ ngay sau, không qua Chờ duyệt của ai")
@@ -152,16 +181,18 @@ def _khong_nhac_duyet():
 
 @ca("v1078: nhịp nền ghi nốt phiếu Đếm hôm nay của hôm nay và hôm qua, không đụng phiếu lập tay hay phiếu cũ hơn")
 def _nhip_nen():
-	hoi, ghi = [], []
+	hoi, ghi, cot = [], [], []
 
-	def get_all(dt, filters=None, **k):
+	def get_all(dt, filters=None, fields=None, **k):
+		cot.append(fields)
 		hoi.append(filters)
-		return [_phieu(name="A"), _phieu(name="B", ghi_chu="Cuối tháng"), _phieu(name="C", kho="Kho tổng 307 - TV")]
+		return [_phieu(name="A"), _phieu(name="B", ghi_chu="Cuối tháng"), _phieu(name="C", kho="Kho tổng 307 - TV"), _phieu(name="D", vgb_may_chia=0)]
 	with um.patch.object(_fr, "get_all", get_all), um.patch.object(kk, "nowdate", lambda: NGAY), \
 			um.patch.object(_fr.utils, "add_days", lambda n, d: (n, d), create=True), \
 			um.patch.object(kk, "_thu_ghi_so", lambda ten, kho: ghi.append(ten)):
 		kk.ghi_so_dem_con_lai()
 	la("chỉ phiếu của bếp", ghi, ["A"])
+	dung("đọc cả dấu máy chia", "vgb_may_chia" in cot[0])
 	la("từ hôm qua", hoi[0]["ngay_kiem"], [">=", (NGAY, -1)])
 	from vagabond import viec_tu_dong as vtd
 	la("có trong nhịp 15 phút", [f.__name__ for m, f in vtd.HANH_DONG if m == "dem_hom_nay"], ["lam_ghi_so_dem"])
