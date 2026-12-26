@@ -245,7 +245,7 @@ Từ khoá: bill bếp, máy in bill, tự in, Xprinter, yêu cầu sản xuất
 Có Yêu cầu sản xuất là máy in của bếp nhận tự ra bill.
 
 **Các bước**
-1. Nghe kêu thì lấy bill. Cần hôm nay có dải đen GẤP. Dải KHÔNG BÁN là bánh chụp hình.
+1. Nghe kêu thì lấy bill. Dải đen GẤP: cần hôm nay. KHÔNG BÁN: bánh chụp hình.
 2. Đếm món với dòng cuối bill, làm xong món nào tích ô món đó.
 3. Bill có dải đen HUỶ: bỏ bill cũ cùng mã phiếu, không làm.
 4. Bill mất hay mờ: Trang chủ, [[Bill bếp]], bấm [[In lại]] ở đúng dòng.
