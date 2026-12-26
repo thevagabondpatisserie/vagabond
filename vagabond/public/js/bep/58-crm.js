@@ -1759,10 +1759,10 @@ function hngdSucKhoe(s) {
     (con > 0 ? '<details style="border-top:1px solid #f2f4f7"><summary style="min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;color:#344054;cursor:pointer">' + h('và ' + con + ' sự cố nữa') + '</summary>' + ds.slice(HNGD_SK_DAU).map(dong).join('') + '</details>' : '')
     : '<div style="font-size:14px;color:#344054;border-top:1px solid #f2f4f7;padding:10px 0">' + h('Không có sự cố đang mở' + (s.da_dong_24h ? '. ' + s.da_dong_24h + ' sự cố đã tự hết trong 24 giờ qua' : '') + '.') + '</div>';
   var xem = s.so_moi ? '<button type="button" class="btn gh" data-hngdxem="1" style="min-height:44px;margin:2px 0 10px">' + h('Đã xem ' + s.so_moi + ' sự cố mới') + '</button>' : '';
-  var chua = ck ? '<details style="border-top:1px solid #f2f4f7;padding:6px 0 10px"><summary style="min-height:44px;display:flex;align-items:center;font-size:14px;color:#344054;cursor:pointer">' + h(ck + ' nguồn chưa kiểm được') + '</summary>' +
+  var chua = ck ? '<details style="border-top:1px solid #f2f4f7;padding:6px 0 10px"><summary style="min-height:44px;display:flex;align-items:center;font-size:14px;color:#344054;cursor:pointer">' + h(ck + ' mục máy chưa tự kiểm (không phải lỗi)') + '</summary>' +
     (s.chua_kiem || []).map(function (c) {
       return '<div style="display:flex;flex-direction:row;align-items:center;gap:8px;min-height:44px;font-size:14px;color:#344054"><div style="flex:1;min-width:0">' + h(c.ten) + '</div>' + ccChip(c.chu_tt, 'x') + '</div>';
-    }).join('') + '<div style="font-size:13px;color:#475467">Nguồn chưa kiểm được không tính là bình thường.</div></details>' : '';
+    }).join('') + '<div style="font-size:13px;color:#475467">Mục này chưa có phép kiểm tự động hoặc máy không đọc được, nên máy không dám ghi là bình thường.</div></details>' : '';
   return '<div class="card" style="padding:6px 16px 0">' + dau + xem + than + chua + '</div>';
 }
 async function hngdDaXem() {

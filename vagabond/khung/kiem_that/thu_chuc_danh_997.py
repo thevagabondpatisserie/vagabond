@@ -96,6 +96,16 @@ def _chuc_danh():
 	la("lịch sử hồ sơ đủ từng lần đổi, sửa dấu và lưu lại không đổi thì không ghi", _lich_su(nv[0]), [("", a), (a, b), (b, ""), ("", c), (c, "")])
 
 
+@ca("v1061 lưu bộ phận không đổi chức danh trên ERPNext thật: hồ sơ chưa nối nhân viên không làm hỏng lượt lưu, không ghi lịch sử")
+def _ho_so_chua_noi():
+	tag = uuid.uuid4().hex[:5]
+	hs, nv, bp, _ho = _nguoi("CN" + tag, 2)
+	frappe.db.set_value(hs_m.DT, hs[1], "nhan_vien", None)
+	k = ["E:" + nv[0]]
+	ma = bpn._luu_khoa(bp, ten_ngan_bo_phan(bp), k, 1, k)["ma"]
+	la("lưu xong, không dòng lịch sử nào", (ma, _lich_su(nv[0])), (bp, []))
+
+
 @ca("v997 trang nhân sự trên ERPNext thật: cột chức vụ ghi chức danh đang chọn; chưa chọn thì ghi như trước")
 def _trang_nhan_su():
 	from vagabond import bang_ns

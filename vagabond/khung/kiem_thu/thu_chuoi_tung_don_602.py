@@ -491,14 +491,14 @@ def _cho_rai_ky():
 		[("rai", "2026-10-18", ["Q1"], ["S1"])])
 
 
-def _g_sau_rai(bat_ph=True, bat_ky=True, khoa=True, tao=0, trong_ngay=lambda d: True):
+def _g_sau_rai(bat_ph=True, bat_ky=True, khoa=True, tao=0, trong_ngay=lambda d: True, loi=()):
 	su = []
-	f = NS(log_error=lambda *a, **kw: su.append(("log",)), get_traceback=lambda: "")
+	f = NS(log_error=lambda *a, **kw: su.append(("log", a[1])), get_traceback=lambda: "")
 	g = dict(frappe=f, cint=lambda x: int(x or 0), _cong_tac_minvoice=lambda: (bat_ph, bat_ky),
 		_con_trong_ngay=trong_ngay, QUA_NUA_DEM="qua %s",
 		_khoa_hddt=lambda cho=5: su.append(("khoa",)) or ("K" if khoa else None),
 		_mo_khoa_dong_bo=lambda k: su.append(("nha", k)),
-		_goi_server_script=lambda ten, ts: su.append(("ph", ts["phieu"])) or {"tao_ok": tao, "loi": []},
+		_goi_server_script=lambda ten, ts: su.append(("ph", ts["phieu"])) or {"tao_ok": tao, "loi": list(loi)},
 		_ky_theo_lo=lambda ngay, **kw: su.append(("ky", ngay)) or {"loi": []})
 	return nap("phat_hanh_sau_rai", g), su
 
@@ -517,10 +517,13 @@ def _sau_rai():
 	la("không lấy được khoá hoá đơn thì thôi, nhịp sau làm", su, [("khoa",)])
 	fn, su = _g_sau_rai()
 	fn("2026-10-18", [], ["S1"])
-	la("không có phiếu đã ghi sổ: không phát hành, không ký, chỉ ghi dấu", su, [("log",)])
+	la("không có phiếu đã ghi sổ: không phát hành, không ký, chỉ ghi dấu", su, [("log", "Nhật ký: xuất rải 2026-10-18")])
 	fn, su = _g_sau_rai()
 	fn("2026-10-18", ["Q1"], ["S1"])
-	dung("còn nháp thì ghi dấu sau khi ký", su[-1] == ("log",) and ("ky", "2026-10-18") in su)
+	dung("còn nháp thì ghi dấu sau khi ký, là nhật ký không phải lỗi (v1061)", su[-1] == ("log", "Nhật ký: xuất rải 2026-10-18") and ("ky", "2026-10-18") in su)
+	fn, su = _g_sau_rai(loi=["tên người mua quá dài"])
+	fn("2026-10-18", ["Q1"], ["S1"])
+	la("tờ bị từ chối thì là lỗi thật", su[-1], ("log", "Vagabond: phát hành trong ngày 2026-10-18"))
 
 
 @ca("v602 chọn đơn (Codex #488 vòng 3 P2): đơn Sales tạm tính không vào hàng đợi, ở cả bước đọc, bước lọc lý do và lúc kéo")
@@ -710,7 +713,7 @@ def _sau_rai_qua_dem():
 	fn, su = _g_sau_rai(trong_ngay=trong_ngay)
 	fn("2026-10-17", ["Q1", "S1", "S2"], [])
 	la("chỉ phát hành phiếu trước nửa đêm, không ký", [x for x in su if x[0] in ("ph", "ky")], [("ph", "Q1")])
-	dung("ghi dấu lý do dừng", su[-1] == ("log",))
+	la("ghi dấu lý do dừng, là lỗi thật", su[-1], ("log", "Vagabond: phát hành trong ngày 2026-10-17"))
 
 
 def _g_lo(trong):

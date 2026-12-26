@@ -11,6 +11,7 @@ không nằm trong danh sách nguồn, và phép đếm tờ sót lọc cùng da
 Dữ liệu trong ca là dữ liệu giả."""
 
 import ast
+import datetime
 import types
 import unittest.mock as um
 from pathlib import Path
@@ -154,8 +155,9 @@ def _nhom():
 			("hom_nay_gd: đọc hỏng", "hom_nay_gd"), ("Don web: chua gui duoc su kien Meta", "don_web"),
 			("Vagabond: ZNS khong gui duoc", "zalo"), ("frappe.core.x", "frappe"), ("", "khac")):
 		la(td, T.nhom_loi(td), n)
-	la("có tên", T.cau_nhom("ban_hang", "Một lỗi lặp 9 lần."), "Bán hàng, ghi sổ hoá đơn: một lỗi lặp 9 lần.")
-	la("chưa có tên", T.cau_nhom("la_lam", "Một lỗi."), "Một lỗi.")
+	luc = datetime.datetime(2099, 3, 1, 10, 0)
+	la("thẻ mang tên nghiệp vụ", T.dong_man({"nguon": "loi_lap", "pham_vi": "ban_hang"}, luc)["ten"], "Bán hàng, ghi sổ hoá đơn")
+	la("nhóm chưa có tên", T.dong_man({"nguon": "loi_lap", "pham_vi": "la_lam"}, luc)["ten"], "Lỗi lặp lại trên máy chủ")
 	dung("dòng giãn mới giữ sự cố", loi_gian.la_dong_gian("ban_hang tu ghi so: HDB-GIA"))
 
 
