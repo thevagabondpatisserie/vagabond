@@ -224,7 +224,7 @@ def _kiem_ke_sang():
 	dung("chỉ đúng nút trên app", "bấm \"Đếm hôm nay\" của bếp Pastry" in d[11])
 	chu = kz.soan_tin("viec", td, d, han=ttc.HAN_DEM_SANG, link="https://app.thevagabondpatisserie.com/kiem-ke")
 	la("tin bếp không có tiền", kz.bo_dong_tien(chu)[1], 0)
-	la("tên bếp Lab", ttc.ten_bep("Kho Lab - TV"), "Lab")
+	la("tên trên thẻ, trong tin", [kk.ten_noi_dem(k) for k in ("Kho Lab - TV", "Kho tổng 307 - TV")], ["Bếp Lab", "Kho tổng 307"])
 	dung("không món thì không soạn", ttc.soan_kiem_ke_sang("Kho Lab - TV", [], 0) is None)
 	_, d4 = ttc.soan_kiem_ke_sang("Kho Lab - TV", dong[:3], 3)
 	dung("hết quá hạn thì không có dòng còn", not any("quá hạn" in x for x in d4))
@@ -237,9 +237,9 @@ def _kho_bep():
 	for k in ("Pastry - Thành phẩm - TV", "Baker - Thành phẩm - TV", "Kho D1 - TV", "Kho tổng 307 - TV", "", None):
 		dung("bỏ %r" % k, not kk.la_kho_bep_dem(k))
 	t = kk.the_dem_hom_nay("Kho Lab - TV", None, 117)
-	la("chưa có phiếu: 10 món", (t["bep"], t["phieu"], t["so_mon"]), ("Lab", "", 10))
+	la("chưa có phiếu: 10 món", (t["ten"], t["phieu"], t["so_mon"]), ("Bếp Lab", "", 10))
 	t2 = kk.the_dem_hom_nay("Pastry - Nguyên liệu - TV", {"name": "PKK-1", "trang_thai": "Đang kiểm", "so_mon": 10, "da_dem": 4}, 0)
-	la("đã có phiếu: số đã đếm", (t2["bep"], t2["phieu"], t2["da_dem"], t2["so_mon"]), ("Pastry", "PKK-1", 4, 10))
+	la("đã có phiếu: số đã đếm", (t2["ten"], t2["phieu"], t2["da_dem"], t2["so_mon"]), ("Bếp Pastry", "PKK-1", 4, 10))
 	la("ít món đến hạn", kk.the_dem_hom_nay("Kho Lab - TV", None, 3)["so_mon"], 3)
 
 
@@ -473,7 +473,7 @@ def _kiem_ke_sang_that():
 			return {"dong": [], "tong_den_han": 0}
 		return {"dong": [{"ten": "Bơ lạt", "dvt": "Gram"}], "tong_den_han": 1}
 	loi = []
-	vat = [um.patch.object(kk, "kho_bep", lambda: ["Baker - Nguyên liệu - TV", "Kho Lab - TV", "Pastry - Nguyên liệu - TV"]),
+	vat = [um.patch.object(kk, "kho_dem_ngay", lambda: ["Baker - Nguyên liệu - TV", "Kho Lab - TV", "Pastry - Nguyên liệu - TV"]),
 		um.patch.object(kk, "lich_kho", lich), um.patch.object(kz, "bao_hoac_ghi_loi", z),
 		um.patch.object(ttc, "_ghi_loi", lambda p: loi.append(p))] + _utils(nowdate=lambda: "2026-11-02")
 	for v in vat:
@@ -525,8 +525,8 @@ def _mo_phieu_that():
 		return []
 	co = {"p": {"name": "PKK-9", "so_mon": 10}}
 	g = dict(frappe=NS(db=NS(sql=sql, commit=lambda: vet.append("commit")), throw=_fr.throw), _duoc_dem=lambda: None,
-		la_kho_bep_dem=kk.la_kho_bep_dem,
-		kho_bep=lambda: ["Pastry - Nguyên liệu - TV"], nowdate=lambda: "2026-11-02", cint=lambda x: int(x or 0),
+		la_kho_dem_ngay=kk.la_kho_dem_ngay, _can_dem_kho=lambda k: None,
+		kho_dem_ngay=lambda: ["Pastry - Nguyên liệu - TV"], nowdate=lambda: "2026-11-02", cint=lambda x: int(x or 0),
 		_phieu_hom_nay=lambda k, n: co["p"], _tao_phieu_lich=lambda k, n, may_chia=False: {"ok": 1, "name": "MOI", "so_mon": n, "dau": may_chia},
 		MOI_NGAY_BEP=10)
 	mo = nap("kiem_ke.py", "mo_phieu_hom_nay", g)
@@ -689,7 +689,7 @@ def _mo_phieu_hai_luot():
 		db.da_commit = {"name": ten, "so_mon": n}
 		return {"ok": 1, "name": ten, "so_mon": n}
 	g = dict(frappe=NS(db=NS(sql=sql, commit=commit), throw=_fr.throw), _duoc_dem=lambda: None,
-		la_kho_bep_dem=kk.la_kho_bep_dem, kho_bep=lambda: (doc_phieu(), ["Pastry - Nguyên liệu - TV"])[1],
+		la_kho_dem_ngay=kk.la_kho_dem_ngay, _can_dem_kho=lambda k: None, kho_dem_ngay=lambda: (doc_phieu(), ["Pastry - Nguyên liệu - TV"])[1],
 		nowdate=lambda: "2026-11-02", cint=lambda x: int(x or 0), _phieu_hom_nay=lambda k, n: doc_phieu(),
 		_tao_phieu_lich=tao_phieu, MOI_NGAY_BEP=10)
 	mo = nap("kiem_ke.py", "mo_phieu_hom_nay", g)

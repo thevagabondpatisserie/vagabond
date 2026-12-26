@@ -15,7 +15,8 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v1078
 - Bếp đếm 10 món mỗi sáng: Đếm hôm nay
 - Ghi sổ phiếu kiểm kê và chọn lý do chênh lệch
-Mới: Phiếu Đếm hôm nay của bếp bấm [[Chốt phiếu]] là vào sổ kho luôn, không chờ kế toán duyệt. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+Mới: Kho tổng 307 cũng có phiếu Đếm hôm nay 10 món mỗi sáng, bộ phận Kho mở ở màn Kiểm kê. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+Mới: Phiếu Đếm hôm nay bấm [[Chốt phiếu]] là vào sổ kho luôn, không chờ kế toán duyệt. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
 Việc Bếp / Kho: Đếm xong xem lại đơn vị (gram hay kg) rồi bấm Chốt phiếu, tồn trên máy đổi ngay lúc đó. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
 Việc Kế toán / Thu mua: Không phải duyệt phiếu Đếm hôm nay nữa. Chỉ xử phiếu máy báo chưa vào sổ được và phiếu kiểm kê lập tay. | Ghi sổ phiếu kiểm kê và chọn lý do chênh lệch
 

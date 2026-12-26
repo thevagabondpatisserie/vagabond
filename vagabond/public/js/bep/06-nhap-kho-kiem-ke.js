@@ -1374,7 +1374,8 @@ function kkWhOwner(wh) { return KKWLOCK[wh] || null; }
 function kkCanEditWh(wh) {
   var l = kkWhOwner(wh);
   if (!l) return true;
-  return l.indexOf(S.user) >= 0 || kkCanPost();
+  /* v1078: cùng luật máy chủ kiem_ke.duoc_dem_kho, cộng danh sách cũ ở trên. */
+  return l.indexOf(S.user) >= 0 || kkCanPost() || shortDep(S.me.bo_phan) === 'Kho' || (S.me.khoGiu || []).indexOf(wh) >= 0;
 }
 function kkLockNote(wh) {
   return 'Kho ' + h(shortWh(wh)) + ' do bộ phận Kho tổng 307 chốt số. Bạn mở được để xem và tham chiếu tồn, nhưng không sửa số trong phiếu kho này.';
@@ -1544,7 +1545,7 @@ async function scrKkList() {
       filters: {}, limit_page_length: 80, order_by: 'modified desc'
     });
   } catch (e) { toast(errMsg(e)); }
-  /* v628: moi sang moi kho bep 10 mon may chia san (lich xoay vong). Doc hong
+  /* v628: moi sang moi kho bep, Kho tong 10 mon may chia san (lich xoay vong). Doc hong
      thi bo the, man danh sach van len nhu cu. */
   var homNay = [];
   try { homNay = ((await api('vagabond.kiem_ke.ds_dem_hom_nay', {})) || {}).kho || []; }
@@ -1603,7 +1604,7 @@ function kkTheHomNay(ds) {
       st = '<span class="st g">Không cần đếm</span>';
       nut = '';
     }
-    return '<div class="li"' + nut + '><div class="lt"><div class="l1">Bếp ' + h(x.bep) + '</div>' +
+    return '<div class="li"' + nut + '><div class="lt"><div class="l1">' + h(x.ten) + '</div>' +
       '<div class="l2">' + phu + '</div></div>' + st + '</div>';
   }).join('') + '</div>';
 }

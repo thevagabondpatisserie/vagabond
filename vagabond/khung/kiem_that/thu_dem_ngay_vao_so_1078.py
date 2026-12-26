@@ -4,6 +4,7 @@ quyền kho) bấm Chốt phiếu Đếm hôm nay thì tồn kho và sổ cái �
 Chính sách tự động anh Việt duyệt 26/12/2026 (cổng kế toán H10.5). Đối chiếu tới số
 tiền, chiều Nợ/Có và đúng tài khoản. Kho, mã, người đều là bản ghi thử của ca.
 """
+import contextlib
 import time
 from unittest.mock import patch
 
@@ -13,6 +14,7 @@ from frappe.utils import flt, nowdate
 from vagabond import kiem_ke
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.gia_von_kiem_ke_547 import _kho
+from vagabond.khung.kiem_that.gram_bom_252 import _kho_rieng
 from vagabond.khung.kiem_that.nen import ca, cong_ty, dung, khong_nem, la
 from vagabond.khung.kiem_that.tat_lo_545 import _phieu, _ton
 from vagabond.khung.kiem_that.thu_kho_dich_512 import _mon
@@ -40,6 +42,20 @@ def _phieu_dem(kho, dong, ghi_chu=None, may_chia=1):
 	return d
 
 
+@contextlib.contextmanager
+def _soi_loi():
+	"""Máy bếp chỉ thấy câu gọn; ca phải in được lỗi thật nằm trong Error Log."""
+	goc = frappe.log_error
+
+	def ghi(title=None, message=None, *a, **k):
+		if "tu ghi so" in "%s %s" % (title, message):
+			nen._LOI.append("lỗi thật khi ghi sổ:\n%s" % str(title)[-2500:] + "\n%s" % message)
+			return None
+		return goc(title, message, *a, **k)
+	with patch.object(frappe, "log_error", ghi):
+		yield
+
+
 def _tk_thu():
 	return frappe.db.get_value("Company", cong_ty(), "stock_adjustment_account")
 
@@ -49,7 +65,7 @@ def _chot(ten, da_chon=True, **k):
 	khai là kho bếp trong lúc chạy. `da_chon`: kế toán đã từng chọn tài khoản."""
 	truoc = frappe.session.user
 	nho = {"chung": _tk_thu()} if da_chon else {}
-	with patch.object(kiem_ke, "la_kho_bep_dem", lambda t: True), patch.object(kiem_ke, "_doc_nho", lambda: nho):
+	with patch.object(kiem_ke, "la_kho_bep_dem", lambda t: True), patch.object(kiem_ke, "_doc_nho", lambda: nho), _soi_loi():
 		frappe.set_user(_nguoi_bep())
 		try:
 			kq = kiem_ke.chot_dem_hang_ngay(ten, **k)
@@ -72,8 +88,11 @@ def _vao_so_ngay():
 	dung("người bếp không có quyền lập phiếu điều chỉnh", not frappe.has_permission("Stock Reconciliation", "create", user=_nguoi_bep()))
 	p = _phieu_dem(kho, [(thieu, 90, 1), (thua, 130, 1), (het, 0, 1), (chua, 0, 0)])
 	kq = khong_nem("chốt phiếu", lambda: _chot(p.name))
-	if not kq:
+	if not kq or not kq.get("name"):
+		dung("vào sổ được: %s" % kq, False)
 		return
+	la("chủ phiếu điều chỉnh là người đếm, phiên trả lại đúng người", (frappe.db.get_value("Stock Reconciliation", kq["name"], "owner"),
+		frappe.session.user != _nguoi_bep()), (_nguoi_bep(), True))
 	la("vào sổ luôn", (kq.get("da_ghi"), kq.get("ly_do")), (1, None))
 	p.reload()
 	la("phiếu đã ghi sổ, nối phiếu điều chỉnh", (p.trang_thai, p.stock_reconciliation), ("Đã ghi sổ", kq.get("name")))
@@ -93,10 +112,94 @@ def _vao_so_ngay():
 	la("bấm lại không sinh phiếu thứ hai", (lai.get("name"), frappe.db.count("Stock Reconciliation Item", {"item_code": thieu, "docstatus": 1})), (kq["name"], 1))
 
 
+@ca("v1078 thật: Kho tổng 307, người bếp không chốt được và lưu phiếu thì mất dấu; người được gắn giữ kho mở phiếu, chốt là vào sổ")
+def _kho_tong():
+	from vagabond import kho_san_xuat
+
+	cty = cong_ty()
+	kho = _kho_rieng(cty, "1078T")[0]
+	m = _mon("NVLT-KT1078G")
+	khong_nem("nhập", lambda: _phieu(cty, kho, m, 100, "Material Receipt", 300))
+	time.sleep(1.2)
+	nguoi, truoc = _nguoi_bep(), frappe.session.user
+
+	def lam(viec):
+		"""Kho thử đóng vai Kho tổng; quyền đọc thật từ hồ sơ người dùng thử."""
+		with patch.object(kho_san_xuat, "KHO_GOC", kho), patch.object(kiem_ke, "_doc_nho", lambda: {"chung": _tk_thu()}), _soi_loi():
+			frappe.set_user(nguoi)
+			try:
+				return viec()
+			except frappe.ValidationError as e:
+				return str(e)
+			finally:
+				frappe.set_user(truoc)
+
+	def the():
+		return kho in [x["kho"] for x in kiem_ke.ds_dem_hom_nay()["kho"]]
+	frappe.db.set_value("User", nguoi, "custom_kho_phu_trach", "", update_modified=False)
+	p = _phieu_dem(kho, [(m, 60, 1)])
+	la("bếp không thấy thẻ Kho tổng", lam(the), False)
+	dung("bếp không mở được phiếu", "bộ phận Kho" in str(lam(lambda: kiem_ke.mo_phieu_hom_nay(kho))))
+	dung("bếp không chốt được", "bộ phận Kho" in str(lam(lambda: kiem_ke.chot_dem_hang_ngay(p.name))))
+
+	def tu_luu():
+		d = frappe.get_doc("Phieu Kiem Ke", p.name)
+		d.trang_thai = "Chờ duyệt"
+		d.save(ignore_permissions=True)
+	lam(tu_luu)
+	la("bếp tự lưu thì mất dấu, tồn giữ nguyên", (int(frappe.db.get_value("Phieu Kiem Ke", p.name, "vgb_may_chia") or 0), _ton(m, kho)), (0, 100))
+	frappe.db.set_value("Phieu Kiem Ke", p.name, "trang_thai", "Đã huỷ", update_modified=False)
+
+	frappe.db.set_value("User", nguoi, "custom_kho_phu_trach", kho, update_modified=False)
+	la("người giữ kho thấy thẻ", lam(the), True)
+	r = lam(lambda: kiem_ke.mo_phieu_hom_nay(kho))
+	if not isinstance(r, dict) or not r.get("name"):
+		dung("mở được phiếu: %s" % r, False)
+		return
+	nen._DA_TAO.append(("Phieu Kiem Ke", r["name"]))
+
+	def dem_chot():
+		d = frappe.get_doc("Phieu Kiem Ke", r["name"])
+		d.items[0].so_luong, d.items[0].da_dem = 70, 1
+		d.save(ignore_permissions=True)
+		return kiem_ke.chot_dem_hang_ngay(r["name"])
+	kq = lam(dem_chot)
+	if isinstance(kq, dict) and kq.get("name"):
+		nen._DA_TAO.append(("Stock Reconciliation", kq["name"]))
+	la("vào sổ, tồn theo số đếm", (isinstance(kq, dict) and kq.get("da_ghi") or str(kq), _ton(m, kho)), (1, 70))
+
+
+@ca("v1078 thật: bản vá tích tin kiểm kê Kho tổng cho nhóm đang nhận tồn âm, chạy lại không đổi, nhóm thật không bị đụng")
+def _ban_va():
+	from vagabond.patches import v1078_tin_dem_kho as vt
+
+	loc = {"parenttype": "Vagabond Settings", "parentfield": "zalo_nhom"}
+	goc = frappe.get_all
+	that = {r.name: r.tin_nhan for r in goc("Vagabond Kenh Zalo", filters=loc, fields=["name", "tin_nhan"], limit_page_length=0)}
+	ten = []
+	for i, tn in enumerate(("kho_ton_am", "bh_dat_ban", "")):
+		d = frappe.get_doc(dict(doctype="Vagabond Kenh Zalo", parent="Vagabond Settings", parenttype="Vagabond Settings",
+			parentfield="zalo_nhom", idx=900 + i, ten_nhom="Nhóm kiểm 1078 số %d" % i, tin_nhan=tn, bat=0))
+		d.name = "KIEM1078-" + frappe.generate_hash(length=8)
+		d.db_insert()
+		ten.append(d.name)
+
+	def chi_nhom_ca(dt, *a, **k):
+		if dt == "Vagabond Kenh Zalo":
+			k = dict(k, filters=dict(k.get("filters") or {}, name=["in", ten]))
+		return goc(dt, *a, **k)
+	with patch.object(frappe, "get_all", side_effect=chi_nhom_ca):
+		vt.execute()
+		la("chạy lại không đổi", vt.execute(), 0)
+	la("đúng nhóm", ["kho_kiem_ke_sang" in (frappe.db.get_value("Vagabond Kenh Zalo", n, "tin_nhan") or "") for n in ten], [True, False, False])
+	la("nhóm thật giữ nguyên", {r.name: r.tin_nhan for r in goc("Vagabond Kenh Zalo", filters=dict(loc, name=["not in", ten]),
+		fields=["name", "tin_nhan"], limit_page_length=0)}, that)
+
+
 @ca("v1078 thật: món chưa có giá vốn thì không ghi nửa chừng, phiếu giữ số đếm; phiếu lập tay không vào sổ bằng cửa này")
 def _khong_ghi_duoc():
 	cty = cong_ty()
-	kho = _kho(cty)
+	kho = _kho_rieng(cty, "1078G")[0]
 	co, moi = _mon("NVLT-KT1078E"), _mon("NVLT-KT1078F")
 	khong_nem("nhập", lambda: _phieu(cty, kho, co, 100, "Material Receipt", 400))
 	time.sleep(1.2)
@@ -105,11 +208,16 @@ def _khong_ghi_duoc():
 	p.reload()
 	la("chưa vào sổ, có lý do", ((kq or {}).get("da_ghi"), "giá vốn" in str((kq or {}).get("ly_do"))), (0, True))
 	la("số đếm còn, không đổi tồn", (p.trang_thai, flt(p.items[0].so_luong), _ton(co, kho)), ("Chờ duyệt", 80, 100))
+	# Món vừa đếm thì chưa đến hạn lại; huỷ phiếu trên để lịch chia lại món đó.
+	frappe.db.set_value("Phieu Kiem Ke", p.name, "trang_thai", "Đã huỷ", update_modified=False)
 	# Phiếu máy lập từ nút Đếm hôm nay mang dấu, người bếp lưu số vẫn còn dấu; gọi
 	# thẳng cửa tạo phiếu theo lịch (không qua nút) thì không có dấu.
 	for may_chia in (True, False):
 		tao = khong_nem("máy lập phiếu", lambda: kiem_ke._tao_phieu_lich(kho, 10, may_chia=may_chia)) or {}
-		nen._DA_TAO.append(("Phieu Kiem Ke", tao.get("name")))
+		if not tao.get("name"):
+			dung("máy lập được phiếu: %s" % tao, False)
+			return
+		nen._DA_TAO.append(("Phieu Kiem Ke", tao["name"]))
 		m = frappe.get_doc("Phieu Kiem Ke", tao.get("name"))
 		m.items[0].so_luong = 80
 		m.save(ignore_permissions=True)

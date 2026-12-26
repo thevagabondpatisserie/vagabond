@@ -311,8 +311,9 @@
 - Số chỉ để nhắc, không chặn bán hàng, ghi sổ hay hoá đơn (QT-35). Một nguồn: `nhac_mon_san.py`; ca chốt `thu_nhac_mon_san_1074`.
 
 ## Phiếu kiểm kê hàng ngày vào sổ ngay, không chờ kế toán duyệt (anh Việt chốt 26/12/2026, v1078)
-- Phiếu Đếm hôm nay của bếp (máy chia sẵn mỗi sáng, kho nguyên liệu Pastry, Baker, Lab): bấm Chốt phiếu là vào sổ kho và sổ cái luôn.
+- Phiếu Đếm hôm nay (máy chia sẵn 10 món mỗi sáng cho kho nguyên liệu Pastry, Baker, Lab và Kho tổng 307): bấm Chốt phiếu là vào sổ kho và sổ cái luôn.
   Đây là chính sách tự động anh đã duyệt theo cổng kế toán H10.5. Một nguồn: `kiem_ke.tu_ghi_so_duoc`, đường ghi sổ `kiem_ke._ghi_so`.
+- Kho tổng 307 chỉ bộ phận Kho, người được gắn giữ kho đó, hoặc quản lý kho đếm được (`kiem_ke.duoc_dem_kho`).
 - Chỉ phiếu mang dấu `vgb_may_chia` do máy chủ đặt khi bấm Đếm hôm nay. Gõ ghi chú giống, đổi kho, đổi ngày thì qua duyệt như phiếu lập tay.
 - Giá vốn theo sổ kho tại lúc chốt, tài khoản chênh lệch theo lần trước kế toán chọn. Kế toán chưa chọn lần nào thì phiếu chờ. Máy không bịa lý do lệch, để trống.
 - Số gõ gấp 10 lần hoặc dưới 1/10 tồn sổ thì hỏi lại người đếm một lần, không chặn, không cho thấy tồn sổ.

@@ -39,7 +39,7 @@ async function mo(tuGhi, traLoi, dongY) {
   if (!nut) throw new Error('không thấy nút Chốt phiếu');
   await nut.onclick();
   return { chot: goi.filter(function (x) { return x.d === CHOT; }).map(function (x) { return x.ts; }),
-    luu: goi.filter(function (x) { return x.d === LUU; }).map(function (x) { return x.ts.doc.trang_thai; }), toast: toastDs, hoi: hoi, chon: chon,
+    luu: goi.filter(function (x) { return x.d === LUU; }).map(function (x) { return x.ts.doc.trang_thai; }), g: g, toast: toastDs, hoi: hoi, chon: chon,
     thuTu: goi.map(function (x) { return x.d; }).filter(function (d) { return d === LUU || d === CHOT; }) };
 }
 var dat = 0, hong = 0;
@@ -72,6 +72,13 @@ async function ca(ten, f) { try { await f(); dat++; } catch (e) { hong++; consol
   await ca('phiếu lập tay: vẫn chuyển Chờ duyệt, không gọi cửa vào sổ', async function () {
     var m = await mo(0, [], [true]);
     bang('không gọi', m.chot, []); bang('chờ duyệt', m.luu.slice(-1), ['Chờ duyệt']);
+  });
+  await ca('Kho tổng: bộ phận Kho, người giữ kho sửa được; bếp chỉ xem', async function () {
+    var m = await mo(1, [{ ok: 1, da_ghi: 1 }], [true]), g = m.g, T = 'Kho tổng 307 - TV';
+    function voi(me) { g.S.me = me; return [g.kkCanEditWh(T), g.kkCanEditWh('Pastry - Nguyên liệu - TV')]; }
+    bang('bộ phận Kho', voi({ bo_phan: 'Kho' }), [true, true]);
+    bang('giữ kho', voi({ bo_phan: 'Vận hành', khoGiu: [T] }), [true, true]);
+    bang('bếp', voi({ bo_phan: 'Bếp Pastry', khoGiu: ['Kho D1 - TV'] }), [false, true]);
   });
   console.log((hong ? 'HONG ' + hong + ' / ' : 'PASS ') + dat + ' ca');
   process.exit(hong ? 1 : 0);

@@ -409,6 +409,9 @@ TIN = {
 		"23:00 mỗi tối, một ảnh mỗi chi nhánh: đầu ngày, nhập, bán, hỏng, còn lại của từng bánh.", "ban_tin", "kho"),
 	"kho_ton_am": ("Kho", "Tồn âm trên máy (08:00)",
 		"08:00 mỗi sáng: món đang âm kho, tức còn phiếu nhập hay sản xuất chưa ghi.", "viec", "kho"),
+	# v1078 (anh Việt 26/12/2026): Kho tổng 307 có phiếu 10 món mỗi sáng như bếp (tin_tai_chinh.py).
+	"kho_kiem_ke_sang": ("Kho", "Kiểm kê sáng Kho tổng: 10 món cần đếm (07:30)",
+		"07:30 mỗi sáng: tên các món máy chia cho Kho tổng 307 đếm hôm nay, hạn 11:00.", "viec", "kho"),
 	"kho_hang_nam_im": ("Kho", "Hàng nằm im 30 ngày (Thứ Hai 08:05)",
 		"Thứ Hai hằng tuần: nguyên liệu, bao bì còn tồn mà 30 ngày không xuất lần nào.", "thong_bao", "kho"),
 	# v838 (anh Việt chọn hướng B 16/12/2026): sổ Thiết bị và bảo trì (bao_tri.py).
@@ -640,6 +643,8 @@ TIN_MOC = {
 	"ht_ds_tep_loi": "ht_ds_hop_thu_loi",
 	# v838: tin bảo trì máy tới nhóm đang nhận tin cùng kiểu của bộ phận đó.
 	"kho_bao_tri_sang": "kho_ton_am",
+	# v1078: phiếu 10 món mỗi sáng của Kho tổng.
+	"kho_kiem_ke_sang": "kho_ton_am",
 	"kho_bao_tri": "kho_nhan_thieu_ton",
 	"bh_bao_tri": "bh_weborder_moi",
 	"bep_bao_tri": "bep_ycsx_moi",

@@ -13,7 +13,8 @@ function phieu(tt) {
 function m(ten, them) {
   var tt = 'Đang kiểm';
   return { ten: ten, cho: '.gwrap', du_lieu: {
-    'vagabond.kiem_ke.ds_dem_hom_nay': { message: { kho: [{ kho: KHO, bep: 'Pastry', phieu: 'KK-26-90001', trang_thai: 'Đang kiểm', so_mon: 2, da_dem: 2 }] } },
+    'vagabond.kiem_ke.ds_dem_hom_nay': { message: { kho: [{ kho: KHO, ten: 'Bếp Pastry', phieu: 'KK-26-90001', trang_thai: 'Đang kiểm', so_mon: 2, da_dem: 2 },
+      { kho: 'Kho tổng 307 - TV', ten: 'Kho tổng 307', phieu: '', trang_thai: '', so_mon: 10, da_dem: 0, so_den_han: 42 }] } },
     'vagabond.kiem_ke.mo_phieu_hom_nay': { message: { ok: 1, name: 'KK-26-90001' } },
     'vagabond.kiem_ke.mo_phieu': function () { return { message: phieu(tt) }; },
     'frappe.client.save': function () { return { message: phieu(tt) }; },
@@ -29,6 +30,7 @@ function m(ten, them) {
 async function chot(t) { await t.click('#kkdone'); await t.waitForSelector('.sh [data-y]'); await t.waitForTimeout(300); }
 async function hoi(t) { await chot(t); await t.click('.sh [data-y]'); await t.waitForFunction(function () { return /Xem lại đơn vị/.test(document.body.textContent); }); }
 module.exports = [
+  m('1078-0-hai-the', async function (t) { await t.evaluate(function () { history.back(); }); await t.waitForSelector('[data-dh]'); }),
   m('1078-1-chot', chot),
   m('1078-2-hoi-lai', hoi),
   m('1078-3-da-vao-so', async function (t) { await hoi(t); await t.click('.sh [data-y]'); await t.waitForFunction(function () { return /Phiếu này chỉ còn để tra cứu/.test(document.body.textContent); }); })
