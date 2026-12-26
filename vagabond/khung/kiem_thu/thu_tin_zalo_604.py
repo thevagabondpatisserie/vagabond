@@ -98,6 +98,7 @@ NOI_PHAT = {
 	("tin_kho.py", "nhac_chuyen_chua_nhan"): "kho_chuyen_chua_nhan",
 	("tin_kho.py", "khi_ghi_so_giao_si"): "kho_giao_si",
 	("tin_kho.py", "khi_doi_phieu_kiem_ke"): "kho_kiem_ke_cho_duyet",
+	("tin_kho.py", "bao_dem_chua_vao_so"): "kho_kiem_ke_cho_duyet",
 	("tin_kho.py", "bao_kiem_ke_da_ghi_so"): "kho_kiem_ke_da_ghi_so",
 	("tin_kho.py", "bao_ke_toan_kiem_ke_lech"): "kt_kiem_ke_lech",
 	("tin_kho.py", "nhac_lo_sap_het_han"): "kho_lo_sap_het_han",

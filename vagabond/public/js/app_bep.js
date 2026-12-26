@@ -16268,6 +16268,7 @@ async function scrKkDoc(name) {
   catch (e) { toast(errMsg(e)); return back(); }
   kk.doc = doc; kk.q = ''; kk.tab = 'da'; kk.dirty = 0; kk.savedAt = '';
   kk.mu = doc.dem_mu ? 1 : 0;
+  kk.tuGhi = doc.tu_ghi_so ? 1 : 0; /* v1078: Dem hom nay chot la vao so luon */
   kk.lyDo = doc.ly_do_lech || [];
   kk.rows = (doc.items || []).map(function (r) {
     return {
@@ -16710,7 +16711,38 @@ async function kkSave(loud) {
   }
 }
 
+/* v1078: anh Viet 26/12/2026, phieu Dem hom nay chot la vao so kho luon,
+   khong cho ke toan duyet. So go lech gap 10 lan ton so thi may hoi lai mot
+   cau (thuong la go kg thanh gram), khong chan. */
+async function kkFinishNgay() {
+  var dem = kk.rows.filter(function (r) { return r.da_dem; }).length;
+  if (!dem) return toast('Phiếu chưa có món nào được đếm');
+  var con = kk.rows.length - dem;
+  var ok = await confirmSheet('Chốt và ghi vào sổ kho?', 'Đã đếm ' + dem + ' món. Tồn trên máy đổi theo số vừa đếm ngay, không phải chờ duyệt.' +
+    (con > 0 ? '\n\nCòn ' + con + ' món chưa nhập số, tồn của những món này giữ nguyên.' : '') +
+    '\n\nVào sổ rồi thì không sửa lại trên app được.', 'Chốt phiếu');
+  if (!ok) return;
+  if (!await kkSave(0)) return toast('Chưa lưu được phiếu, kiểm tra mạng rồi chốt lại');
+  var ten = kk.doc.name;
+  busy(1);
+  try {
+    var r = (await api('vagabond.kiem_ke.chot_dem_hang_ngay', { name: ten })) || {};
+    if (r.hoi && r.hoi.length) {
+      busy(0);
+      var ro = await confirmSheet('Xem lại đơn vị của ' + r.hoi.length + ' món', r.hoi.map(function (x) { return x.ten + ': ' + num(x.sl) + ' ' + x.dvt; }).join('\n') +
+        '\n\nSố này khác xa mọi khi. Coi có nhầm kg với gram không.', 'Số đúng, chốt phiếu');
+      if (!ro) return;
+      busy(1);
+      r = (await api('vagabond.kiem_ke.chot_dem_hang_ngay', { name: ten, da_xac_nhan: 1 })) || {};
+    }
+    busy(0);
+    toast(r.da_ghi ? 'Đã chốt, tồn kho đã cập nhật' : 'Đã chốt, số đếm đã lưu. Chưa vào sổ được: ' + (r.ly_do || ''), r.da_ghi ? 3000 : 7000);
+  } catch (e) { busy(0); toast(errMsg(e), 5000); }
+  return scrKkDoc(ten);
+}
+
 async function kkFinish() {
+  if (kk.tuGhi) return kkFinishNgay();
   var chua = (kk.cat || []).length - kk.rows.filter(function (r) { return r.da_dem; }).length;
   var msg = 'Phiếu ' + kk.doc.name + ' · ' + shortWh(kk.doc.kho) + ' · ' + kk.doc.pham_vi +
     '\nĐã đếm ' + kk.rows.filter(function (r) { return r.da_dem; }).length + ' món.';
@@ -31640,7 +31672,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1076';
+var APPVER = '1078';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }

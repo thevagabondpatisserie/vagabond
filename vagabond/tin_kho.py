@@ -866,6 +866,10 @@ def khi_doi_phieu_kiem_ke(doc, method=None):
 	try:
 		if (doc.get("trang_thai") or "") != "Chờ duyệt":
 			return
+		# v1078: phiếu Đếm hôm nay vào sổ luôn, không nhắc ai duyệt.
+		from vagabond import kiem_ke
+		if kiem_ke.tu_ghi_so_duoc(doc):
+			return
 		ds = _dong_lech_kiem_ke(doc)
 		dong = ["Phiếu %s, kho %s, %s kiểm ngày %s, %d dòng lệch" % (doc.name, ten_kho(doc.get("kho")), doc.get("nguoi_kiem") or "",
 			ngay_vn(doc.get("ngay_kiem")), len(ds))]
@@ -876,6 +880,18 @@ def khi_doi_phieu_kiem_ke(doc, method=None):
 		if kenh_zalo.chet_giao_dich(e):
 			raise
 		_ghi_loi("kiểm kê chờ duyệt")
+
+
+def bao_dem_chua_vao_so(doc, ly_do):
+	"""Gọi từ kiem_ke._thu_ghi_so: phiếu Đếm hôm nay máy không ghi sổ được, một lần mỗi phiếu."""
+	try:
+		dong = ["Phiếu %s, kho %s, kiểm ngày %s" % (doc.name, ten_kho(doc.get("kho")), ngay_vn(doc.get("ngay_kiem"))), ly_do]
+		kenh_zalo.bao("viec", "kho", "Phiếu Đếm hôm nay chưa vào sổ được", dong,
+			link=_url("/app/phieu-kiem-ke/%s" % doc.name), khoa="kk-chua-vao:%s" % doc.name, ma_tin="kho_kiem_ke_cho_duyet")
+	except Exception as e:
+		if kenh_zalo.chet_giao_dich(e):
+			raise
+		_ghi_loi("đếm hôm nay chưa vào sổ")
 
 
 def _dong_lech_kiem_ke(doc):
