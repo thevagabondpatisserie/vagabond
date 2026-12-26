@@ -236,7 +236,6 @@ def _soan_rieng(ten, can_du=True):
 	kho = frappe.db.get_value(MR, ten, "set_warehouse")
 	frappe.db.commit()
 	# Câu ĐẦU TIÊN của giao dịch mới phải là câu khoá: đọc thường trước đó là mở ảnh chụp trước khi chờ khoá.
-	frappe.db.sql("select name from `tabWarehouse` where name = %s for update", (kho or "",))
 	phieu = _soan(ten, can_du)
 	frappe.db.commit()
 	return phieu
