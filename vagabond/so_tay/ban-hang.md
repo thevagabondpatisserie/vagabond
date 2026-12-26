@@ -3114,7 +3114,7 @@ Từ khoá: tên khách, Khách Facebook, ảnh đại diện, giới tính, ng�
 |---|---|---|
 | Sales | Chat tư vấn khách, một hội thoại, thẻ Thông tin | Tên khách |
 
-Kênh nhận tin qua Pancake thì hệ thống tự lấy tên và ảnh đại diện của khách. Giới tính, ngày sinh chỉ hiện khi khách có khai và Pancake trả về.
+Hệ thống tự lấy tên và ảnh đại diện của khách. Khách mới nhắn qua Facebook thì tên hiện sau khoảng một tới hai phút. Giới tính, ngày sinh chỉ hiện khi khách có khai và Pancake trả về.
 
 **Các bước**
 1. Mở [[Chat tư vấn khách]]: danh sách hiện tên và ảnh thật của khách.
