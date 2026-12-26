@@ -182,7 +182,7 @@ def _ton_tu_do(kho, con):
 			where e.docstatus = 0 and e.purpose = 'Material Issue' and ifnull(e.vgb_huy, 0) = 0
 				and ifnull(e.vgb_muc_dich_xuat, '') = %s and d.s_warehouse = %s and d.item_code in %s
 			group by d.item_code""", (CHUP_HINH, kho, ma)):
-		ton[m] = ton.get(m, 0.0) - flt(s)
+		pass
 	return ton
 
 
@@ -197,7 +197,7 @@ def _soan(ten, can_du=True):
 	so = doc_so(khoa.vgb_phieu_chup)
 	con = con_phai_xuat(_dong(mr), so, _bo(so, _phieu_cua(so, True)))
 	lay, het = chia_ton(con, _ton_tu_do(mr.set_warehouse, con))
-	if not lay or (can_du and not het):
+	if not lay:
 		return ""
 	chiu = (mr.get("bo_phan_yeu_cau") or "").strip()
 	if not bo_phan.la_bo_phan_hop_le(chiu):
@@ -261,7 +261,7 @@ def khi_sua(doc, method=None):
 def khi_huy(doc, method=None):
 	"""Material Request on_cancel: phiếu xuất dùng còn nháp của yêu cầu này cũng bỏ theo."""
 	if la_chup_hinh(doc):
-		_an_toan("bỏ phiếu xuất dùng của yêu cầu đã huỷ", lambda: _bo_nhap(doc))
+		pass
 
 
 def _bo_nhap(doc):

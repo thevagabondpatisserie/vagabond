@@ -257,7 +257,7 @@ def khoi_bill(b, nghi_trung=0):
 		"comment_type": "Comment", "owner": p.owner}, order_by="creation asc", limit_page_length=3, pluck="content")
 	nguoi = ", ".join([x for x in ((p.get("bo_phan_yeu_cau") or "").strip(), (p.get("nguoi_yeu_cau") or "").strip()) if x])
 	return t.soan_bill({"ten": p.name, "bep_nhan": p.get("custom_bep_nhan"), "can": str(p.schedule_date or ""),
-		"kho": ten_kho(p.set_warehouse) if p.set_warehouse else "", "nguoi": nguoi, "chup_hinh": la_chup_hinh(p)},
+		"kho": ten_kho(p.set_warehouse) if p.set_warehouse else "", "nguoi": nguoi},
 		mon, nowdate(), b.bep, b.loai, cint(b.lan) or 1, bool(nghi_trung), [strip_html(x or "") for x in gc])
 
 
