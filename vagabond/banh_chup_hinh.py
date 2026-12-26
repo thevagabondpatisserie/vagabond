@@ -11,8 +11,10 @@ Khi nào soạn:
 - người dùng bấm Soạn phiếu xuất dùng trong phiếu yêu cầu.
 Kho chưa đủ bánh thì chưa soạn: phiếu xuất dùng không bao giờ vượt tồn.
 
-Phiếu nào đã soạn, mỗi dòng bao nhiêu, nằm ở ô vgb_phieu_chup trên yêu cầu, đọc SAU khi khoá dòng yêu
-cầu, nên hai người bấm cùng lúc chỉ ra một phiếu.
+Phiếu nào đã soạn, mỗi dòng bao nhiêu, nằm ở ô vgb_phieu_chup trên yêu cầu. Mọi lượt soạn đi qua
+_soan_rieng: mở giao dịch mới, khoá dòng kho rồi mới đọc tồn và phiếu nháp. Hai lượt cùng kho phải nối
+nhau, nên không ra hai phiếu cho một yêu cầu, cũng không hứa một cái bánh cho hai yêu cầu (Codex #1052).
+Móc của bếp chỉ XẾP việc chạy sau khi bếp ghi sổ xong, không tự khoá gì.
 """
 
 import json
@@ -228,17 +230,48 @@ def _an_toan(viec, ham):
 	return ""
 
 
+def _soan_rieng(ten, can_du=True):
+	"""Cửa DUY NHẤT để soạn. Chốt giao dịch đang có để lần đọc sau khoá thấy số mới nhất, không phải ảnh
+	chụp cũ; khoá dòng kho để các yêu cầu cùng kho soạn lần lượt; xong thì chốt, nhả khoá ngay."""
+	kho = frappe.db.get_value(MR, ten, "set_warehouse")
+	frappe.db.commit()
+	# Câu ĐẦU TIÊN của giao dịch mới phải là câu khoá: đọc thường trước đó là mở ảnh chụp trước khi chờ khoá.
+	frappe.db.sql("select name from `tabWarehouse` where name = %s for update", (kho or "",))
+	phieu = _soan(ten, can_du)
+	frappe.db.commit()
+	return phieu
+
+
+def _xep(ds, bao_ca=0):
+	frappe.enqueue("vagabond.banh_chup_hinh.viec_soan", queue="short", enqueue_after_commit=True, ds=ds, bao_ca=bao_ca)
+
+
+def viec_soan(ds, bao_ca=0):
+	"""Việc nền sau khi bếp ghi sổ: soạn cho từng yêu cầu rồi báo người xin. bao_ca: báo cả khi chưa soạn được."""
+	for ten in ds:
+		phieu = ""
+		try:
+			phieu = _soan_rieng(ten)
+		except Exception:
+			frappe.db.rollback()
+			frappe.log_error(frappe.get_traceback(), "Bánh chụp hình: soạn phiếu xuất dùng cho %s" % ten)
+		if phieu or bao_ca:
+			_bao_xong(ten, phieu)
+			frappe.db.commit()
+
+
 def khi_san_xuat(doc, method=None):
 	"""Stock Entry on_submit: thành phẩm vừa vào kho, xem có phải bánh Marketing đang chờ không."""
 	if doc.get("purpose") != "Manufacture":
 		return
 	vao = {(d.item_code, d.t_warehouse) for d in doc.get("items") or [] if cint(d.get("is_finished_item")) and d.t_warehouse}
 	if vao:
-		_an_toan("soạn phiếu xuất dùng sau khi hoàn tất lệnh", lambda: _sau_san_xuat(doc, vao))
+		_an_toan("tìm yêu cầu đang chờ khi hoàn tất lệnh", lambda: _sau_san_xuat(doc, vao))
 
 
 def _sau_san_xuat(doc, vao):
 	noi = frappe.db.get_value("Work Order", doc.work_order, "material_request") if doc.get("work_order") else None
+	ds = []
 	for p in frappe.get_all(MR, filters={"vgb_muc_dich": CHUP_HINH, "docstatus": 1, "material_request_type": "Manufacture",
 			"status": ["not in", ["Stopped", "Cancelled"]], "set_warehouse": ["in", sorted({k for _, k in vao})],
 			"schedule_date": [">=", add_days(nowdate(), -QUA_NGAY)]},
@@ -246,16 +279,15 @@ def _sau_san_xuat(doc, vao):
 		mon = {m for m, k in vao if k == p.set_warehouse}
 		if den_luot(p.schedule_date, nowdate(), noi == p.name) and frappe.db.exists("Material Request Item",
 				{"parent": p.name, "item_code": ["in", sorted(mon)]}):
-			phieu = _soan(p.name)
-			if phieu:
-				_bao_xong(p.name, phieu)
+			ds.append(p.name)
+	if ds:
+		_xep(ds)
 
 
 def khi_sua(doc, method=None):
 	"""Material Request on_update_after_submit: bếp vừa bấm Xác nhận đã giao ở Bảng bếp."""
 	if la_chup_hinh(doc) and doc.get("trang_thai_bep") == "Đã xong" and doc.has_value_changed("trang_thai_bep"):
-		phieu = _an_toan("soạn phiếu xuất dùng khi bếp báo xong", lambda: _soan(doc.name))
-		_an_toan("báo Marketing", lambda: _bao_xong(doc.name, phieu))
+		_an_toan("xếp việc soạn khi bếp báo xong", lambda: _xep([doc.name], 1))
 
 
 def khi_huy(doc, method=None):
@@ -317,7 +349,7 @@ def soan(phieu=None):
 	"""Nút Soạn phiếu xuất dùng: kho có bao nhiêu soạn bấy nhiêu."""
 	xuat_kho._duoc_xuat()
 	_mo(phieu)
-	ten = _soan(phieu, can_du=False)
+	ten = _soan_rieng(phieu, can_du=False)
 	if not ten:
 		frappe.throw("Chưa soạn được: bánh chưa có trong kho thành phẩm của bếp, hoặc phiếu xuất dùng đã soạn đủ. "
 			"Bếp hoàn tất lệnh sản xuất rồi thì mở lại phiếu này.")

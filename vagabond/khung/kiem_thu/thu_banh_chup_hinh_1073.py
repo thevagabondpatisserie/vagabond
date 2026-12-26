@@ -156,6 +156,33 @@ def _cung_luc():
 		la("màn chỉ xem thì không khoá", khoa, [])
 
 
+@ca("v1073 mọi lượt soạn: chốt giao dịch, khoá kho, rồi mới đọc và soạn, xong chốt; một yêu cầu hỏng không kéo yêu cầu sau")
+def _thu_tu():
+	b = []
+
+	def soan(ten, can_du=True):
+		b.append(("soan", ten, can_du))
+		if ten == "HONG":
+			raise ValueError("hỏng")
+		return "PX" if ten == "A" else ""
+
+	db = types.SimpleNamespace(commit=lambda: b.append("chot"), rollback=lambda: b.append("lui"),
+		get_value=lambda dt, ten, o: b.append("doc") or "K-" + ten,
+		sql=lambda q, v: b.append(("khoa", v[0], "tabWarehouse" in q and "for update" in q)))
+	with um.patch.object(c.frappe, "db", db), um.patch.object(c, "_soan", soan), um.patch.object(c.frappe, "log_error", lambda *a, **k: None), \
+			um.patch.object(c.frappe, "get_traceback", lambda: "", create=True), um.patch.object(c, "_bao_xong", lambda t, p: b.append(("bao", t, p))):
+		c.viec_soan(["HONG", "A", "B"])
+		la("thứ tự", b, ["doc", "chot", ("khoa", "K-HONG", True), ("soan", "HONG", True), "lui",
+			"doc", "chot", ("khoa", "K-A", True), ("soan", "A", True), "chot", ("bao", "A", "PX"), "chot",
+			"doc", "chot", ("khoa", "K-B", True), ("soan", "B", True), "chot"])
+		b.clear()
+		c.viec_soan(["B"], 1)
+		la("bếp báo xong thì vẫn báo người xin dù chưa soạn được", b[-2:], [("bao", "B", ""), "chot"])
+		b.clear()
+		with um.patch.object(c.xuat_kho, "_duoc_xuat", lambda: None), um.patch.object(c, "_mo", lambda p: None):
+			la("bấm tay cũng qua cửa đó", (c.soan("A"), b), ({"name": "PX"}, ["doc", "chot", ("khoa", "K-A", True), ("soan", "A", False), "chot"]))
+
+
 @ca("v1073 một mục đích, một nguồn: mã chụp hình là mã của Xuất dùng nội bộ, chi phí về Marketing 641")
 def _mot_nguon():
 	m = xuat_noi_bo.muc_dich_theo_ma(c.CHUP_HINH)

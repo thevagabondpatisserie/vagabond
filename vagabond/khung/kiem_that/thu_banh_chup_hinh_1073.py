@@ -37,7 +37,7 @@ class _Canh:
 		self.nvl, self.banh = _mon_thu("KT1073-NVL-" + dau), _mon_thu("KT1073-BANH-" + dau)
 		_nhap(self.ct, self.nvl, self.kho, 50)
 		self.bom = _bom_thu(self.banh, self.nvl, self.ct)
-		self.tin = []
+		self.tin, self.viec = [], []
 
 	def yeu_cau(self, sl=1, ngay=None, chup=True):
 		ngay = ngay or nowdate()
@@ -58,7 +58,14 @@ class _Canh:
 		se = _luu(frappe.get_doc(make_stock_entry(wo.name, "Manufacture", qty=sl)))
 		se.submit()
 		la("phiếu sản xuất ghi sổ được", se.docstatus, 1)
+		self.chay_viec()
 		return se
+
+	def chay_viec(self):
+		"""Việc nền bếp vừa xếp. Khung chặn hàng đợi nên ca tự chạy, đúng thứ tự."""
+		viec, self.viec = self.viec, []
+		for ds, bao_ca in viec:
+			c.viec_soan(ds, bao_ca)
 
 	def phieu(self, mr):
 		ten = list(c.doc_so(frappe.db.get_value(c.MR, mr.name, "vgb_phieu_chup")))
@@ -70,7 +77,8 @@ class _Canh:
 @contextlib.contextmanager
 def _canh():
 	o = _Canh()
-	with patch.object(c, "kho_thanh_pham", lambda bep, ct: o.kho if bep == "Bếp Pastry" else ""), \
+	with patch.object(c, "_xep", lambda ds, bao_ca=0: o.viec.append((ds, bao_ca))), \
+			patch.object(c, "kho_thanh_pham", lambda bep, ct: o.kho if bep == "Bếp Pastry" else ""), \
 			patch.object(c.kenh_zalo, "bao", lambda *a, **k: o.tin.append((k["ma_tin"], k["nguoi_giu"], k["khoa"], k["vao_nhom"], a[3][-1]))), \
 			patch.object(xuat_kho, "_duoc_xuat", lambda: True), patch.object(xuat_kho, "duoc_duyet", lambda: True):
 		yield o
@@ -149,6 +157,7 @@ def _bao_truoc():
 		mr.trang_thai_bep = "Đã xong"
 		with patch.object(type(mr), "has_value_changed", lambda self, f: f == "trang_thai_bep"):
 			c.khi_sua(mr)
+		o.chay_viec()
 		la("báo một tin, chưa có phiếu", (len(o.tin), o.phieu(mr)), (1, []))
 		dung("tin nói phiếu sẽ soạn sau", "khi bếp hoàn tất lệnh" in o.tin[0][4])
 		o.lam(1)
@@ -160,16 +169,28 @@ def _bao_truoc():
 		la("bánh thứ hai ra tờ thứ hai", (len(ds), sum(flt(frappe.get_doc("Stock Entry", t).items[0].qty) for t in ds)), (2, 2.0))
 
 
+@ca("v1073 thật: hoàn tất lệnh chỉ XẾP việc, sau khi giao dịch của bếp chốt; không tự soạn trong lúc bếp ghi sổ")
+def _xep_viec():
+	with _canh() as o:
+		mr = o.yeu_cau(1)
+		o.chay_viec = lambda: None
+		o.lam(1, mr)
+		la("đúng một việc, chưa có phiếu, chưa có tin", (o.viec, o.phieu(mr), o.tin), ([([mr.name], 0)], [], []))
+	goi = []
+	with patch.object(frappe, "enqueue", lambda ham, **k: goi.append((ham, k["enqueue_after_commit"], k["ds"]))):
+		c._xep([mr.name])
+	la("chạy sau khi chốt", goi, [("vagabond.banh_chup_hinh.viec_soan", True, [mr.name])])
+
+
 @ca("v1073 thật CỔNG CHẶN: máy soạn hỏng thì bếp vẫn ghi sổ được, không để lại phiếu dở; mã mục đích lạ không lưu được")
 def _hong():
 	with _canh() as o:
 		mr = o.yeu_cau(1)
-		dau = len(frappe.local.message_log or [])
 		truoc = frappe.db.count("Stock Entry", {"from_warehouse": o.kho, "purpose": "Material Issue"})
 		with patch.object(bo_phan, "ten_that", lambda *a: "Không Có Thật 1073"):
 			o.lam(1, mr)
-		la("không phiếu, không tin, không hộp lỗi", (o.phieu(mr), o.tin, frappe.db.count("Stock Entry", {"from_warehouse": o.kho, "purpose": "Material Issue"}),
-			[m for m in (frappe.local.message_log or [])[dau:] if "Không Có Thật" in str(m) or "chưa có trong hệ thống" in str(m)]), ([], [], truoc, []))
+		la("không phiếu, không tin", (o.phieu(mr), o.tin, frappe.db.count("Stock Entry", {"from_warehouse": o.kho, "purpose": "Material Issue"})),
+			([], [], truoc))
 		la("bánh vẫn vào kho", _ton(o.banh, o.kho), 1.0)
 		try:
 			frappe.get_doc(dict(doctype=c.MR, material_request_type="Manufacture", company=o.ct, transaction_date=nowdate(), schedule_date=nowdate(),
