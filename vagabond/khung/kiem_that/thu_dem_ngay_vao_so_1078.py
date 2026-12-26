@@ -114,7 +114,7 @@ def _vao_so_ngay():
 
 @ca("v1078 thật: Kho tổng 307, người bếp không chốt được và lưu phiếu thì mất dấu; người được gắn giữ kho mở phiếu, chốt là vào sổ")
 def _kho_tong():
-	from vagabond import kho_san_xuat
+	from vagabond import kho_san_xuat, viec_can_lam
 
 	cty = cong_ty()
 	kho = _kho_rieng(cty, "1078T")[0]
@@ -122,10 +122,20 @@ def _kho_tong():
 	khong_nem("nhập", lambda: _phieu(cty, kho, m, 100, "Material Receipt", 300))
 	time.sleep(1.2)
 	nguoi, truoc = _nguoi_bep(), frappe.session.user
+	# Ô "kho phụ trách" là Custom Field tạo trên site thật, bench cài mới chưa có:
+	# có ô thì ghi và đọc ô thật, chưa có thì thay đúng hàm đọc ô đó.
+	co_o, giu = frappe.db.has_column("User", "custom_kho_phu_trach"), []
+
+	def gan_giu(ds):
+		giu[:] = ds
+		if co_o:
+			frappe.db.set_value("User", nguoi, "custom_kho_phu_trach", ", ".join(ds), update_modified=False)
+	doc_giu = viec_can_lam._kho_cua if co_o else (lambda *a: list(giu))
 
 	def lam(viec):
 		"""Kho thử đóng vai Kho tổng; quyền đọc thật từ hồ sơ người dùng thử."""
-		with patch.object(kho_san_xuat, "KHO_GOC", kho), patch.object(kiem_ke, "_doc_nho", lambda: {"chung": _tk_thu()}), _soi_loi():
+		with patch.object(kho_san_xuat, "KHO_GOC", kho), patch.object(kiem_ke, "_doc_nho", lambda: {"chung": _tk_thu()}), \
+				patch.object(viec_can_lam, "_kho_cua", doc_giu), _soi_loi():
 			frappe.set_user(nguoi)
 			try:
 				return viec()
@@ -136,7 +146,7 @@ def _kho_tong():
 
 	def the():
 		return kho in [x["kho"] for x in kiem_ke.ds_dem_hom_nay()["kho"]]
-	frappe.db.set_value("User", nguoi, "custom_kho_phu_trach", "", update_modified=False)
+	gan_giu([])
 	p = _phieu_dem(kho, [(m, 60, 1)])
 	la("bếp không thấy thẻ Kho tổng", lam(the), False)
 	dung("bếp không mở được phiếu", "bộ phận Kho" in str(lam(lambda: kiem_ke.mo_phieu_hom_nay(kho))))
@@ -150,7 +160,7 @@ def _kho_tong():
 	la("bếp tự lưu thì mất dấu, tồn giữ nguyên", (int(frappe.db.get_value("Phieu Kiem Ke", p.name, "vgb_may_chia") or 0), _ton(m, kho)), (0, 100))
 	frappe.db.set_value("Phieu Kiem Ke", p.name, "trang_thai", "Đã huỷ", update_modified=False)
 
-	frappe.db.set_value("User", nguoi, "custom_kho_phu_trach", kho, update_modified=False)
+	gan_giu([kho])
 	la("người giữ kho thấy thẻ", lam(the), True)
 	r = lam(lambda: kiem_ke.mo_phieu_hom_nay(kho))
 	if not isinstance(r, dict) or not r.get("name"):
