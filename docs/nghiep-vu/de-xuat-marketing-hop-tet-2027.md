@@ -56,10 +56,11 @@ Dữ kiện lấy từ catalogue tiệm đã phát hành. Kênh khác rút gọn
 
 ### T1. Khăn bandana
 
-> TẶNG KHĂN BANDANA "EAU DE MÙI"\
-> Dành cho 150 đơn đầu tiên
+> KHĂN BANDANA MÀU NƯỚC CHO HAI NĂM LỬA
 >
-> Chiếc khăn bandana năm nay được in cùng bộ hoạ tiết với vỏ hộp bánh Tết "Eau de Mùi": những chiếc đầu dê của năm Đinh Mùi nằm xen giữa các quả dứa. Quý khách có thể dùng khăn để buộc tóc, thắt quai túi hoặc quàng vai đi chơi Tết rồi giữ lại dùng tiếp quanh năm.
+> Người xưa có câu "Bính Ngọ Đinh Mùi chi ách", ý chỉ những biến động giữa hai năm này vì theo quan niệm "Bính" và "Đinh" đều là hai hành hoả đi kế tiếp nhau thì Hoả khí rất mạnh. Hồng Mại đời Nam Tống cũng chép trong "Dung Trai Tuỳ Bút" về nhiều sự kiện xảy ra trong hai năm này.
+>
+> Khăn Bandana Tết năm nay vì vậy được The Vagabond thiết kế theo màu nước theo chủ đề hộp "Eau de Mùi" - Nước thơm năm Mùi. Khăn Bandana được tặng kèm cho 150 đơn hàng đầu tiên như lời chúc mát mẻ trong năm mới gửi đến quý khách đặt hàng sớm.
 >
 > 🧣 Khăn dành cho 150 đơn đầu tiên đặt và hoàn tất thanh toán đến hết thứ Ba 29/12/2026, mỗi đơn một khăn.\
 > 📦 Hộp 9 bánh kèm túi: 820.000đ (đã gồm VAT, chưa gồm phí giao).\
