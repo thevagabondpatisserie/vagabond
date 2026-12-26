@@ -163,6 +163,21 @@ var MO_TAT = JSON.parse(JSON.stringify(MO));
 MO_TAT.message.gui_bat = 0;
 var DU_CHO = Object.assign({}, DU_LIEU, { 'vagabond.hop_thu_khach.mo': MO_CHO });
 var DU_TAT = Object.assign({}, DU_LIEU, { 'vagabond.hop_thu_khach.mo': MO_TAT });
+/* v1064: Zalo cá nhân của tiệm, ở danh sách, khung chat, Việc khác và mục Kết nối kênh. */
+var MO_ZCN = JSON.parse(JSON.stringify(MO_CHO));
+Object.assign(MO_ZCN.message.ht, { kenh: 'zalo_cn', ten_kenh: 'Zalo cá nhân' }); MO_ZCN.message.cua_so.chu = 'Còn 30 ngày';
+var DS_ZCN = JSON.parse(JSON.stringify(DANH_SACH));
+Object.assign(DS_ZCN.message.ds[0], { kenh: 'zalo_cn', con: 'Còn 30 ngày' });
+var CD_ZCN = JSON.parse(JSON.stringify(CAI_DAT));
+CD_ZCN.message.ket_noi = { sua: 1, bat: 1, don_ve_erp: 0, len_don_erp: 0, khoa: {},
+  pancake: [{ kenh: 'zalo_cn', ten: 'Zalo cá nhân', o_nguon: '', o_trang: 'pc_zcn_trang', o_ma: 'pc_zcn_ma', nguon: 'Pancake', trang: 'pzl_800000000000000001', co_ma: 1, tt: {} }],
+  kenh: [{ ma: 'zalo', ten: 'Zalo', o_nhan: 'zl_nhan', o_gui: 'zl_gui', nhan: 1, gui: 1 }, { ma: 'zalo_cn', ten: 'Zalo cá nhân', o_nhan: 'zcn_nhan', o_gui: 'zcn_gui', nhan: 1, gui: 0 }] };
+var DU_ZCN = Object.assign({}, DU_LIEU, { 'vagabond.hop_thu_khach.mo': MO_ZCN, 'vagabond.hop_thu_khach.danh_sach': DS_ZCN, 'vagabond.hop_thu_khach.cai_dat': CD_ZCN,
+  'vagabond.hop_thu_khach.ds_khong_phai_khach': { message: [{ ht: 'HT-8', ten: 'Người nhà minh hoạ', luc: '2026-11-20 08:00:00' }] } });
+async function moCdZcn(t) {
+  await moHopThu(t); await t.click('#vgbAct'); await t.waitForSelector('[data-kpkds]');
+  await t.evaluate(function () { document.querySelector('[data-kpkds]').scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(400);
+}
 /* Mép trên của hàng kênh và mép dưới cùng của khung cuộn: phải là hai thanh, không phải tin nhắn (anh Việt 25/12/2026). */
 function khongLoi() {
   var c = document.querySelector('#hkC2') || document.querySelector('.hk-goi').closest('.vb'), r = c.getBoundingClientRect();
@@ -200,5 +215,9 @@ module.exports = [
   { ten: 'gop-ds', cho: '.gwrap', du_lieu: DU_BA, chi: ['390x844', '360x780'], mo: moHopThu },
   { ten: 'gop-ba-kenh', cho: '.gwrap', du_lieu: DU_BA, mo: async function (t) { await moHoiThoai(t); await t.waitForSelector('.hk-qua .chip.on'); } },
   { ten: 'gop-goi-y', cho: '.gwrap', du_lieu: DU_GOP, mo: async function (t) { await moHoiThoai(t); await t.waitForSelector('.hk-gop'); await t.evaluate(cuonGiua); await t.waitForTimeout(300); await t.evaluate(khongLoi); } },
+  { ten: 'zcn-ds', cho: '.gwrap', du_lieu: DU_ZCN, chi: ['390x844'], mo: moHopThu },
+  { ten: 'zcn-viec-khac', cho: '.gwrap', chi: ['390x844'], du_lieu: DU_ZCN, mo: async function (t) { await moHoiThoai(t); await t.click('.hk-dai [data-them]'); await t.waitForSelector('.sh .shi'); await t.waitForTimeout(300); } },
+  { ten: 'zcn-cai-dat', cho: '.gwrap', chi: ['390x844'], du_lieu: DU_ZCN, mo: moCdZcn },
+  { ten: 'zcn-nhan-lai', cho: '.gwrap', chi: ['390x844'], du_lieu: DU_ZCN, mo: async function (t) { await moCdZcn(t); await t.click('[data-kpkds]'); await t.waitForSelector('.sh .shi'); await t.waitForTimeout(300); } },
   { ten: 'may-ba-cot', cho: '.gwrap', du_lieu: DU_LIEU, chi: ['1190x743', '1366x768', '1440x900'], mo: async function (t) { await moHopThu(t); await t.waitForSelector('#hkC3 .hk-o3'); await t.waitForTimeout(500); } }
 ];

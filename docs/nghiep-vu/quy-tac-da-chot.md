@@ -273,3 +273,7 @@
 - Khách chưa được trả lời mà còn giờ nhắn luôn nằm trong danh sách, dù đang lọc Hôm nay. Thứ tự vẫn là tin mới nhất trên cùng.
 - Nút trên ô nhập tin chỉ một hàng; Gọi khách, Mời đánh giá ở nút ba chấm, khách vừa khen thì nút mời tự hiện. Kênh chưa gửi được thì nút gửi mờ. Máy tính gõ / ra câu mẫu, không có nút Lên đơn vì thẻ Tạo đơn nằm ngay bên phải.
 - Mỗi dòng khách chỉ có trạng thái và một nhãn cần làm nhất, khiếu nại đứng đầu; số tin mới là chấm số. Giai đoạn chỉ sửa ở đầu khung chat.
+
+## Chat tư vấn khách: Zalo cá nhân của tiệm (anh Việt chọn 26/12/2026, v1064)
+- Giữ Pancake làm cầu nối nhận Zalo cá nhân. Chỉ nối số Zalo của tiệm, không nối Zalo riêng của Sales; khách nhắn Zalo riêng của Sales thì mời nhắn qua số tiệm.
+- Tin riêng tư không vào app: chỉ nhận hội thoại chắc là với một người (`pancake_tin_thuan.bo_hoi_thoai`), bỏ nhóm chat, bỏ nhân viên đang làm, Sales bấm Không phải khách thì thôi nhận.

@@ -37,7 +37,7 @@ VAI_XEM = ("Sales User", "Sales Manager", "System Manager", "VGB - Quản lý c�
 VAI_CAI = ("Sales Manager", "System Manager", "Giám đốc")
 VAI_KET_NOI = ("System Manager",)
 O_KENH = {"facebook": ("fb_nhan", "fb_gui"), "instagram": ("ig_nhan", "ig_gui"),
-	"tiktok": ("tt_nhan", "tt_gui"), "zalo": ("zl_nhan", "zl_gui"), "whatsapp": ("wa_nhan", "wa_gui")}
+	"tiktok": ("tt_nhan", "tt_gui"), "zalo": ("zl_nhan", "zl_gui"), "zalo_cn": ("zcn_nhan", "zcn_gui"), "whatsapp": ("wa_nhan", "wa_gui")}
 TRANG_DS = 50
 TRANG_TIN = 60
 SU_KIEN = "vgb_hop_thu"
@@ -160,7 +160,7 @@ def _xac_nhan_chua_ro(ht, tin, ma_tin):
 def ghi_tin(tin, nguon="Meta"):
 	"""Ghi một tin từ kênh vào sổ. Trả tên tin vừa ghi, hoặc "" (kênh tắt, tin
 	trùng, tin vọng của chính mình). Gọi trong giao dịch của cửa nhận.
-	nguon (v964): cửa đưa tin vào; Facebook, Instagram chỉ nhận từ cửa đang chọn, TikTok chỉ từ Pancake, không ghi hai lần."""
+	nguon (v964): cửa đưa tin vào; Facebook, Instagram chỉ nhận từ cửa đang chọn, TikTok, Zalo cá nhân chỉ từ Pancake, không ghi hai lần."""
 	c = cd()
 	if tin.get("kenh") not in t.KENH or not nhan_bat(c, tin["kenh"]):
 		return ""
@@ -171,6 +171,8 @@ def ghi_tin(tin, nguon="Meta"):
 		return ""
 	ht, moi = _hoi_thoai_cua(tin)
 	if not ht:
+		return ""
+	if tin["kenh"] == "zalo_cn" and cint(frappe.db.get_value(DT_HT, ht, "khong_nhan", for_update=True)):
 		return ""
 	if _la_vong_cua_minh(ht, tin):
 		_xac_nhan_chua_ro(ht, tin, ma_tin)
@@ -1110,6 +1112,28 @@ def luu_tru(ht=None, bat=1):
 	frappe.db.set_value(DT_HT, ht, "luu_tru", 1 if cint(bat) else 0)
 	frappe.db.commit()
 	return {"ok": 1}
+
+
+@frappe.whitelist(methods=["POST"])
+def khong_phai_khach(ht=None, bat=1):
+	"""Zalo cá nhân (v1064): người nhà, nhà cung cấp nhắn Zalo tiệm. bat=1: ẩn hội thoại, từ giờ không ghi tin của
+	người này nữa. bat=0 (bấm nhầm): nhận lại khi người đó nhắn tiếp, kéo theo tin đã lỡ."""
+	_kiem()
+	h = frappe.db.get_value(DT_HT, ht, ["name", "kenh"], as_dict=True, for_update=True) if ht else None
+	if not h or h.kenh != "zalo_cn":
+		frappe.throw("Chỉ dùng cho hội thoại Zalo cá nhân.")
+	bat = 1 if cint(bat) else 0
+	frappe.db.set_value(DT_HT, ht, dict({"khong_nhan": bat, "luu_tru": bat}, **({"cho_tra_loi": 0, "so_chua_doc": 0, "hua_nhan_lai": 0, "goi_y_cho": None} if bat else {})))
+	frappe.db.commit()
+	return {"ok": 1}
+
+
+@frappe.whitelist()
+def ds_khong_phai_khach():
+	"""Những người Sales đã bấm Không phải khách, mới nhất trước, để nhận lại khi bấm nhầm."""
+	_kiem()
+	return [{"ht": x.name, "ten": x.ten_hien, "luc": str(x.modified)} for x in frappe.get_all(DT_HT, filters={"kenh": "zalo_cn", "khong_nhan": 1},
+		fields=["name", "ten_hien", "modified"], order_by="modified desc", limit_page_length=0)]
 
 
 @frappe.whitelist()
