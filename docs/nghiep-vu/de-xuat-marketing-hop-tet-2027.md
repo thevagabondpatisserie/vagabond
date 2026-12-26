@@ -31,8 +31,8 @@ Tin nhắn hàng loạt không nằm trong đề xuất: số người đồng �
 
 ## Cách đo
 
-- Link mỗi kênh có dấu riêng (`utm_source` là kênh, `utm_campaign=tet2027`, `utm_content` là mã bài). Báo cáo "Đơn web theo nguồn khách" đang có đếm được theo kênh.
-- Đơn qua chat: đếm số hộp chốt mỗi ngày trên màn Kiểm bánh theo mùa để xem biến động chung. KHÔNG dùng để chấm điểm từng bài, vì các bài đăng sát nhau và hạn quà khăn cũng làm khách mua sớm. Đánh giá từng bài chỉ dựa trên đơn web có dấu mã bài.
+- Link mỗi kênh có dấu riêng (`utm_source` là kênh). Báo cáo "Đơn web theo nguồn khách" hiện chỉ đếm theo nhóm: Facebook cùng Instagram và Threads, Zalo, TikTok, Google. Báo cáo chưa tách được từng bài, cũng chưa tách bài miễn phí với quảng cáo trong cùng nhóm.
+- Đơn qua chat: đếm số hộp chốt mỗi ngày trên màn Kiểm bánh theo mùa để xem biến động chung. KHÔNG dùng để chấm điểm từng bài, vì các bài đăng sát nhau và hạn quà khăn cũng làm khách mua sớm. Loạt này không chấm điểm bán hàng cho từng bài, chỉ xem lượt tương tác của bài để chọn chủ đề lần sau.
 - Chỉ số chi phí chung: tổng tiền quảng cáo chia tổng số hộp đã chốt. Chỉ để biết gánh nặng chi phí, không chứng minh quảng cáo có hiệu quả: một đơn doanh nghiệp lớn cũng làm số này đẹp lên.
 - Đo quảng cáo: tách riêng đơn lẻ, bỏ đơn từ 20 hộp. Sau ngày 02/01, thử giảm nửa ngân sách trong 5 ngày rồi so số hộp lẻ mỗi ngày với 5 ngày liền trước. Hộp lẻ không giảm rõ thì giữ mức thấp. Số còn ít nên kết quả chỉ là dấu hiệu.
 - Ngưỡng dừng: tiền quảng cáo trên mỗi hộp LẺ vượt 10% giá hộp, tính cộng dồn 5 ngày, thì đề nghị giảm ngân sách.
