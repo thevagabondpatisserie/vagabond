@@ -29,7 +29,8 @@ SO_NGAY = 14
 TOI_DA = 60
 # Codex 4404477900: chỉ tin ĐÃ GỬI THẬT (gửi riêng hay gửi gộp giờ im). Tin chờ, đang gửi,
 # hoãn, lỗi, chưa rõ, và tin "Bỏ qua (đã xử lý)" vì việc đã xong trước giờ gửi: không hiện.
-DA_GUI = ("Đã gửi", "Đã gửi gộp")
+# v1071: "Trong app" là tin đã rút khỏi nhóm Zalo, chỉ còn hiện ở chuông (tin_gop.VAN_VAO_CHUONG).
+DA_GUI = ("Đã gửi", "Đã gửi gộp", "Trong app")
 KHOA_DA_XEM = "vgb_chuong_xem"
 TAT_CA = "*"
 
@@ -137,7 +138,7 @@ def _doc_tin(ma, gioi_han=0, sau=None, truoc=None, den=None):
 	if not ma:
 		return []
 	moc = str(add_days(now_datetime(), -SO_NGAY))
-	dk = [["ma_tin", "in", ma], ["luc_gui", ">=", moc]]
+	dk = [["ma_tin", "in", ma], ["luc_gui", ">=", moc], ["an_chuong", "!=", 1]]
 	if sau:
 		dk.append(["luc_gui", ">", str(sau)])
 	if truoc:

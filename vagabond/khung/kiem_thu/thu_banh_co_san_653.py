@@ -3,7 +3,7 @@
 
 Ca chốt:
   - danh sách lấy đúng cột BÁN ĐƯỢC của bảng Kiểm bánh hôm nay, bỏ bánh hết;
-  - số đổi thì gửi, không đổi thì im; hai tin cách nhau ít nhất 15 phút, chỉ
+  - số đổi thì gửi, không đổi thì im; mỗi mốc gửi nhiều nhất một tin, chỉ
     trong giờ mở cửa; thay đổi trong lúc chờ gom vào tin sau;
   - trạng thái quay lại giống một lần trước vẫn gửi (khoá chống trùng có giờ);
   - tin đúng mã tin, đúng chủ đề, có ảnh; vẽ ảnh hỏng thì vẫn gửi chữ;
@@ -25,6 +25,11 @@ from vagabond import tin_banh_co_san as t  # noqa: E402
 D = lambda **k: dict(k)  # noqa: E731
 
 
+# v1071: mốc gửi thật chỉ 09:00 và 15:00 (ca thu_bot_tin_nhom_1071). Các ca dưới chốt việc so dấu và
+# chống gửi lặp, nên dùng mốc dày 15 phút để mỗi lượt đều tới mốc.
+MOC_DAY = tuple("%02d:%02d" % (p // 60, p % 60) for p in range(8 * 60, 21 * 60 + 31, 15))
+
+
 def _dong(*cap):
 	return [D(ma_hang=m, ten_banh=ten, hinh="https://anh/%s.jpg" % m, co_the_ban=so) for m, ten, so in cap]
 
@@ -37,10 +42,10 @@ def _thuan():
 	la("thứ tự không đổi dấu", t.dau_van_tay(list(reversed(ds))), v1)
 	dung("số đổi thì dấu đổi", t.dau_van_tay(t.danh_sach(_dong(("A", "Tira 18", 1), ("C", "Kankin 16", 5)))) != v1)
 	la("trong giờ, lần đầu", t.nen_gui(dt.datetime(2026, 11, 13, 9, 0)), True)
-	la("trước giờ mở cửa", t.nen_gui(dt.datetime(2026, 11, 13, 7, 59)), False)
+	la("trước mốc 09:00", t.nen_gui(dt.datetime(2026, 11, 13, 8, 59)), False)
 	la("sau 21:30", t.nen_gui(dt.datetime(2026, 11, 13, 21, 31)), False)
-	la("mới 10 phút", t.nen_gui(dt.datetime(2026, 11, 13, 9, 10), dt.datetime(2026, 11, 13, 9, 0)), False)
-	la("đủ 15 phút", t.nen_gui(dt.datetime(2026, 11, 13, 9, 15), dt.datetime(2026, 11, 13, 9, 0)), True)
+	la("đã gửi mốc 09:00 thì chờ tới 15:00", t.nen_gui(dt.datetime(2026, 11, 13, 14, 59), dt.datetime(2026, 11, 13, 9, 0)), False)
+	la("tới mốc 15:00", t.nen_gui(dt.datetime(2026, 11, 13, 15, 0), dt.datetime(2026, 11, 13, 9, 0)), True)
 	c = t.chu_tin(ds, 2, "09:15")
 	la("chú thích đủ ý", c[:3], ["Cập nhật 09:15: còn 2 loại, tổng 7 bánh bán được hôm nay.", "Kankin 16: 5", "Tira 18: 2"])
 	dung("báo số loại đã hết", c[-1] == "2 loại trên bảng đã hết.")
@@ -77,7 +82,7 @@ def _chay(bay, dong, bo, tin, anh="https://anh/luoi.png"):
 	def bao(*a, **k):
 		tin.append((a, dict(k, _luc=bay)))
 		return ["ZL-x"]
-	vs = [um.patch.object(fr.db, "exists", lambda *a, **k: True), um.patch.object(fr, "get_all", get_all),
+	vs = [um.patch.object(t, "MOC_GUI", MOC_DAY), um.patch.object(fr.db, "exists", lambda *a, **k: True), um.patch.object(fr, "get_all", get_all),
 		um.patch.object(fr.db, "sql", lambda q, *a, **k: [(1,)] if "lock" in q else []),
 		um.patch.object(fr, "cache", lambda: bo, create=True),
 		um.patch("frappe.utils.now_datetime", lambda: bay), um.patch("frappe.utils.nowdate", lambda: str(bay.date())),

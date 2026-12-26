@@ -2500,7 +2500,7 @@ Từ khoá: bánh có sẵn, còn bánh gì, tư vấn khách, tin Zalo, ảnh b
 |---|---|---|
 | Sales, cửa hàng | Nhóm Zalo nhận tin bán hàng | Không cần bấm |
 
-Từ nay: mỗi khi số bán được trên bảng Kiểm bánh hôm nay đổi, máy gửi vào nhóm một ảnh: ảnh từng bánh còn bán, số còn ở góc. Hai tin cách nhau ít nhất 15 phút, từ 08:00 tới 21:30.
+Máy gửi vào nhóm một ảnh: ảnh từng bánh còn bán, số còn ở góc. Từ bản 1071 mỗi ngày nhiều nhất hai tin: từ 09:00 và từ 15:00. Muốn biết số ngay lúc này thì mở màn Kiểm bánh.
 
 **Lưu ý**
 - Số trên ảnh là số BÁN ĐƯỢC của Kiểm bánh lúc gửi; khách chốt thì xem lại màn Kiểm bánh.
@@ -2520,8 +2520,8 @@ Trước đây: ngày 13/11 nhóm nhận 13 tin từ 08:02 tới 11:03, nhiều 
 1. Không cần làm gì. Muốn biết số mới nhất giữa hai tin thì mở màn Kiểm bánh.
 
 **Lưu ý**
-- Hai tin vẫn cách nhau ít nhất 15 phút, từ 08:00 tới 21:30; thay đổi trong lúc chờ gom vào tin sau.
-- Bảng đã báo có bánh mà nay hết sạch thì có một tin báo hết, mời khách đặt trước cho ngày mai.
+- Mỗi ngày nhiều nhất hai tin: một tin từ 09:00, một tin từ 15:00, muộn nhất 21:30. Bánh ra trễ hơn giờ đó thì tin đi lúc bảng có bánh.
+- Hết sạch bánh sau tin 15:00 thì nhóm không có thêm tin: xem màn Kiểm bánh.
 
 ## Khách không có Zalo nhận mã xác thực qua WhatsApp
 Từ khoá: mã xác thực, OTP, WhatsApp, khách không có Zalo, đăng nhập thành viên
