@@ -810,6 +810,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bot_tin_nhom_1071,
 	thu_chat_ban_phim_1072,
 	thu_da_xem_1072,
+	# v1073 công thức hộp theo mùa ghi được bánh con đã khai ở Định mức (anh Việt chọn 26/12/2026).
+	thu_cong_thuc_hop_1073,
 )
 
 

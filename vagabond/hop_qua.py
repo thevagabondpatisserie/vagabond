@@ -203,7 +203,82 @@ def _so(v):
 	return str(int(v)) if v == int(v) else str(v)
 
 
+def gom_banh(ruot):
+	"""Bánh trong một hộp: cộng dồn mã khai hai dòng, bỏ dòng trống hay số 0. THUẦN (v1073)."""
+	ra = {}
+	for d in ruot or []:
+		ma, sl = str(d.get("ma") or "").strip(), flt(d.get("sl"))
+		if not ma or sl <= 0:
+			continue
+		o = ra.setdefault(ma, {"ma": ma, "ten": d.get("ten") or ma, "sl": 0.0, "dvt": d.get("dvt") or ""})
+		o["sl"] += sl
+	return list(ra.values())
+
+
+def dat_dong_banh_con(dong, banh_con):
+	"""Dòng bánh con trong công thức hộp: trừ đúng cái bánh đã làm xong, không phân rã ra bột,
+	đường lần nữa (bánh con đã trừ nguyên liệu ở lệnh sản xuất của nó). THUẦN (v1073).
+	Trả số dòng đã đổi."""
+	doi = 0
+	for d in dong or []:
+		if d.get("item_code") not in banh_con:
+			continue
+		if cint(d.get("do_not_explode")) and not d.get("bom_no") and not cint(d.get("is_phantom_item")):
+			continue
+		d.do_not_explode, d.bom_no, d.is_phantom_item = 1, "", 0
+		doi += 1
+	return doi
+
+
 # ------------------------------------------------------- phần chạm hệ thống
+
+
+def ruot_mua_moi_nhat(ma_hop):
+	"""Bánh trong hộp theo Định mức của mùa mới nhất có khai hộp này: [{ma, ten, sl}]."""
+	ma_hop = str(ma_hop or "").strip()
+	if not ma_hop:
+		return []
+	return frappe.db.sql(
+		"""select d.ma_banh as ma, coalesce(nullif(i.item_name, ''), nullif(d.ten_banh, ''), d.ma_banh) as ten,
+			d.so_luong as sl, i.stock_uom as dvt
+		from `tabVagabond Mua Vu Dinh Muc` d
+		join `tabItem` i on i.name = d.ma_banh
+		where d.ma_hop = %(ma)s and d.parenttype = 'Vagabond Mua Vu' and d.parent = (
+			select m.name from `tabVagabond Mua Vu` m
+			join `tabVagabond Mua Vu Dinh Muc` x on x.parent = m.name and x.parenttype = 'Vagabond Mua Vu'
+			where x.ma_hop = %(ma)s order by m.tu_ngay desc, m.creation desc limit 1)
+		order by d.idx""", {"ma": ma_hop}, as_dict=True)
+
+
+def banh_con_theo_hop(cac_ma):
+	"""{mã hộp: {mã bánh con}} được vào công thức của hộp (v1073, ngoại lệ duy nhất của QT-32).
+
+	MỘT nguồn: Định mức trên màn Kiểm bánh theo mùa, mọi mùa đã khai hộp đó. Món không phải
+	hộp thì không có khoá, luật lõi giữ nguyên."""
+	cac_ma = sorted({str(m).strip() for m in cac_ma or () if m and str(m).strip()})
+	ra = {}
+	if not cac_ma:
+		return ra
+	for d in frappe.get_all("Vagabond Mua Vu Dinh Muc", filters={"ma_hop": ["in", cac_ma],
+			"parenttype": "Vagabond Mua Vu"}, fields=["ma_hop", "ma_banh"], limit_page_length=0):
+		if d.get("ma_banh") and d.get("ma_banh") != d.get("ma_hop"):
+			ra.setdefault(d.get("ma_hop"), set()).add(d.get("ma_banh"))
+	return ra
+
+
+def banh_con_cua_hop(ma_hop):
+	"""Bánh con của một hộp, xem banh_con_theo_hop. Tập rỗng khi món không phải hộp."""
+	ma_hop = str(ma_hop or "").strip()
+	return banh_con_theo_hop([ma_hop]).get(ma_hop, set())
+
+
+def giu_dong_banh_con(doc, method=None):
+	"""Hook before_validate BOM (Desk lẫn app): xem dat_dong_banh_con."""
+	if cint(doc.get("docstatus")) > 1:
+		return
+	con = banh_con_cua_hop(doc.get("item"))
+	if con:
+		dat_dong_banh_con(doc.get("items"), con)
 
 
 def _chan():

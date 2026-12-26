@@ -487,7 +487,7 @@ CUA_NGO = {
 	# Danh muc cong thuc BOM cho bep truong, them 21/08/2026.
 	# #482: màn Giá vốn tạm tính cho kế toán giá thành.
 	"gia_von_tam.py": ["bo_thu", "chi_tiet", "chot", "ds_thu", "luu_he_so", "luu_thu", "tim_nl", "tinh", "tinh_thu"],
-	"cong_thuc.py": ["bo_nhap", "chi_tiet", "danh_sach", "dieu_chinh",
+	"cong_thuc.py": ["banh_trong_hop", "bo_nhap", "chi_tiet", "danh_sach", "dieu_chinh",
 		"ghi_so", "lich_su", "nhat_ky", "ban_da_xoa", "sua_nhap", "tao_moi", "xuat_excel"],
 	# v656 (anh Việt 13/11): phiếu đề xuất công thức, bếp gửi, Khải lên mã.
 	# v732 (anh Việt 07/12): đề xuất món mới, mọi tài khoản gửi, Kế toán duyệt là máy cấp mã.

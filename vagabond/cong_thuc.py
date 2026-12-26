@@ -654,8 +654,23 @@ def _chan_nhom(mon, cac_ma):
 	"""Luật lõi QT-32 (Codex #877): công thức chỉ nguyên liệu, bán thành phẩm; bao bì chỉ khi
 	món đầu ra là thành phẩm. Một nguồn nhóm: de_xuat_cong_thuc.NHOM_NL_CONG_THUC."""
 	from vagabond import de_xuat_cong_thuc as dx
+	from vagabond.hop_qua import banh_con_cua_hop
+	# v1073: hộp theo mùa ghi được đúng các bánh đã khai ở Định mức của hộp.
+	cac_ma = {m for m in cac_ma or () if m} - banh_con_cua_hop(mon)
 	bb = dx.la_mon_thanh_pham(mon)
-	dx.chan_ngoai_nhom(dx.cau_ngoai_nhom(dx.ngoai_nhom(cac_ma, bao_bi=bb), bb))
+	loi = dx.cau_ngoai_nhom(dx.ngoai_nhom(cac_ma, bao_bi=bb), bb)
+	if loi and bb:
+		loi = loi[:7] + ["Bánh trong hộp theo mùa: khai ở mục Định mức, màn Kiểm bánh theo mùa trước, rồi thêm lại."]
+	dx.chan_ngoai_nhom(loi)
+
+
+@frappe.whitelist()
+def banh_trong_hop(ma_item):
+	"""Bánh trong MỘT hộp cho màn sửa công thức, theo Định mức mùa mới nhất (v1073):
+	[{ma, ten, sl, dvt}]. Món không phải hộp thì rỗng, màn không hiện nút."""
+	_kiem_soan()
+	from vagabond import hop_qua
+	return hop_qua.gom_banh(hop_qua.ruot_mua_moi_nhat(ma_item))
 
 
 @frappe.whitelist()

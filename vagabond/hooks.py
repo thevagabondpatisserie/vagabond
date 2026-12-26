@@ -474,7 +474,9 @@ doc_events = {
 		"before_submit": "vagabond.he_so_chung_tu.kiem"},
 	# v993: công thức món của điểm bán, máy đặt ô Không triển khai từng dòng
 	# (tru_nvl_cong_thuc.co_dong_diem_ban), người không phải tích tay.
-	"BOM": {"before_validate": ["vagabond.gram_bom_252.truoc_khi_luu", "vagabond.tru_nvl_cong_thuc.dat_co_dong"],
+	"BOM": {"before_validate": ["vagabond.gram_bom_252.truoc_khi_luu", "vagabond.tru_nvl_cong_thuc.dat_co_dong",
+		# v1073: bánh con trong hộp theo mùa trừ bằng chính cái bánh, không phân rã.
+		"vagabond.hop_qua.giu_dong_banh_con"],
 		"validate": "vagabond.he_so_chung_tu.kiem",
 		"before_submit": "vagabond.he_so_chung_tu.kiem"},
 	"Landed Cost Voucher": {"before_validate": "vagabond.tai_khoan_chi_phi.kiem",
