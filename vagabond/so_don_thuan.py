@@ -65,7 +65,7 @@ NHOM = (
 # Các ô của Vận đơn mà màn cần để làm việc giao hàng ngay trên dòng và trong đơn.
 O_VAN_DON = ("name", "ma_don", "trang_thai", "kenh", "shipper", "diem_pickup", "dia_chi", "lat", "lng", "booking_id",
 	"tracking_url", "ly_do_loi", "chuyen", "tien_thu_ho", "da_doi_soat", "goi_truoc", "chup_truoc", "tre_khung_gio", "bao_quan",
-	"so_kien", "la_dieu_chuyen", "dia_chi_lay", "chung_tu_goc", "tt_chung_tu")
+	"so_kien", "kiem_hop_luc", "roi_bep_luc", "la_dieu_chuyen", "dia_chi_lay", "chung_tu_goc", "tt_chung_tu")
 
 # Cửa sổ đọc mặc định: 7 ngày đã qua tới 60 ngày tới. Màn cho chọn ngày lẻ.
 NGAY_LUI = 7
@@ -450,6 +450,8 @@ def phut_gio(gio):
 
 
 def sap_xep(rows):
-	"""Theo ngày nhận, giờ bắt đầu (theo phút, không theo chữ), rồi mã; đơn huỷ xuống cuối ngày của nó."""
+	"""Theo ngày nhận, giờ bắt đầu (theo phút, không theo chữ), rồi mã; đơn huỷ xuống cuối ngày của nó.
+	v1090: đơn sắp tới giờ mà chưa có người giao (con_phut, chong_nham.con_phut) lên đầu ngày."""
 	return sorted(rows or [], key=lambda r: (r.get("ngay") or "9999", 1 if r.get("tt") == "da_huy" else 0,
+		0 if r.get("con_phut") is not None else 1,
 		phut_gio(r.get("gio")), r.get("ma") or ""))

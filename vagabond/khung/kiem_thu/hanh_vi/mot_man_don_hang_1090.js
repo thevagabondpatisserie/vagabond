@@ -104,6 +104,11 @@ function napApp(vai, rong) {
 var CHU = ['A1', 'A2', 'A3', 'B1', 'C1', 'D1', 'D2', 'E1', 'F1', 'S1'];
 function chuNut(a) { return CHU.map(function (m) { var n = a.nut(m); return m + ':' + (n ? n.textContent : ''); }); }
 
+/* Sáu ô ai đang giữ đơn, đúng thứ tự màn gửi. */
+function thay(o) { return JSON.stringify(Object.assign({ shipper: '', kenh: '', diem_pickup: '', trang_thai: 'Chờ giao', chuyen: '', booking_id: '' }, o)); }
+function bang(a) { return a.tl.querySelectorAll('.sh').pop(); }
+async function phanCong(a, ma) { a.sheet = []; await a.bam(a.nut(ma)); a.sheet[0].chon({ value: 'giao@vi-du.test', label: 'x' }); await nghi(); }
+
 (async function () {
   var a = napApp(['Sales User']);
   await a.mo();
@@ -113,7 +118,7 @@ function chuNut(a) { return CHU.map(function (m) { var n = a.nut(m); return m + 
   await a.bam(a.nut('A1'));
   la('mở bảng chọn người giao, có người và điểm lấy, chưa có người chở thì không mời gỡ', a.sheet[0].ds.map(function (x) { return x.value; }).slice(0, 3), ['giao@vi-du.test', 'diem:TCV', 'app:Ahamove']);
   a.sheet[0].chon(a.sheet[0].ds[0]); await nghi();
-  la('gán đúng vận đơn, đúng người', a.ghi(), [['van_don.gan_shipper', { name: 'VD-A1', shipper: 'giao@vi-du.test' }]]);
+  la('gán đúng vận đơn, đúng người, kèm ai đang giữ đơn theo màn', a.ghi(), [['van_don.gan_shipper', { name: 'VD-A1', shipper: 'giao@vi-du.test', thay: thay({ kenh: 'Shipper nội bộ' }) }]]);
   la('gán xong ở lại màn Đơn hàng', a.dinh(), 'scrSoDonDatTruoc');
 
   /* Đơn chưa vào giao hàng: hệ thống tự đồng bộ ngày đó rồi mới cho chọn người. */
@@ -121,7 +126,7 @@ function chuNut(a) { return CHU.map(function (m) { var n = a.nut(m); return m + 
   await a.bam(a.nut('A2'));
   la('đồng bộ đúng ngày của đơn', a.ghi(), [['van_don.dong_bo_pancake', { ngay: '2026-11-20' }]]);
   a.sheet[0].chon({ value: 'giao@vi-du.test', label: 'x' }); await nghi();
-  la('gán đúng vận đơn vừa tạo', a.ghi(), [['van_don.gan_shipper', { name: 'VD-A2', shipper: 'giao@vi-du.test' }]]);
+  la('gán đúng vận đơn vừa tạo', a.ghi(), [['van_don.gan_shipper', { name: 'VD-A2', shipper: 'giao@vi-du.test', thay: thay({}) }]]);
   a.sheet = []; a.sauDongBo = null; a.ds[1].vdo = undefined; await a.mo();
   await a.bam(a.nut('A2'));
   la('đồng bộ xong vẫn chưa có vận đơn: báo, không mở bảng chọn', [a.sheet.length, /chưa vào danh sách giao hàng/.test(a.toast.pop())], [0, true]);
@@ -131,8 +136,11 @@ function chuNut(a) { return CHU.map(function (m) { var n = a.nut(m); return m + 
   await a.bam(a.nut('A3')); la('gọi xe: xem cước trước, chưa đặt', [a.den(), a.ghi()], [[['scrVdGoiXe', 'VD-A3', 'Ahamove']], []]);
   await a.mo(); await a.bam(a.nut('C1')); la('gửi lại mã QR đúng đơn', a.den(), [['ddeMoQr', 'C1']]);
   await a.bam(a.nut('D2')); la('khách lấy mà còn tiền phải thu: mở chi tiết để thu, không đóng đơn', [a.den(), a.ghi()], [[['scrVdView', 'VD-D2']], []]);
-  await a.mo(); a.dongY = false; await a.bam(a.nut('D1')); la('không đồng ý thì không ghi', [a.ghi(), a.xac.length], [[], 1]);
-  a.dongY = true; await a.bam(a.nut('D1')); la('đồng ý mới đóng đơn', a.ghi(), [['van_don.giao_xong', { name: 'VD-D1' }]]);
+  await a.mo(); Object.assign(a.ds.filter(function (r) { return r.ma === 'D1'; })[0], { sdt: '0900 000 123', loi_chuc: 'Mừng bé Mẫu' }); await a.mo();
+  await a.bam(a.nut('D1')); var trao = bang(a);
+  la('T7 trao bánh: hiện mã, món, lời chúc, bốn số cuối; chưa bấm thì chưa ghi', [/D1/.test(trao.textContent), /Bánh A/.test(trao.textContent), /Mừng bé Mẫu/.test(trao.textContent), trao.querySelector('[data-dcso]').textContent, a.ghi()], [true, true, true, '0123', []]);
+  await a.bam(trao.querySelector('[data-dcthoi]')); la('Chưa trao thì không ghi, đóng bảng', [a.ghi(), !!bang(a)], [[], false]);
+  await a.bam(a.nut('D1')); await a.bam(bang(a).querySelector('[data-dcok]')); la('đúng khách mới đóng đơn', a.ghi(), [['van_don.giao_xong', { name: 'VD-D1' }]]);
   await a.bam(a.nut('S1')); la('đơn sỉ mở màn của đơn sỉ', a.den(), [['scrDonSiWebCt']]);
 
   /* Ô số lọc theo nhóm, không đọc lại máy chủ. */
@@ -151,7 +159,7 @@ function chuNut(a) { return CHU.map(function (m) { var n = a.nut(m); return m + 
   la('đơn chưa có vận đơn không chọn được', a.tl.getElementById('sddChot').textContent, '🧺 Gộp 2 đơn');
   await a.bam(a.the('A3')); await a.bam(a.the('A3'));
   a.sheet = []; await a.bam(a.tl.getElementById('sddChot')); a.sheet[0].chon({ value: 'giao@vi-du.test' }); await nghi();
-  la('gộp đúng các đơn đã chọn', a.ghi().pop(), ['van_don.gop_chuyen', { names: '["VD-A1","VD-A3"]', shipper: 'giao@vi-du.test', chuyen: '' }]);
+  la('gộp đúng các đơn đã chọn', a.ghi().pop(), ['van_don.gop_chuyen', { names: '["VD-A1","VD-A3"]', shipper: 'giao@vi-du.test', chuyen: '', thay: JSON.stringify({ 'VD-A1': JSON.parse(thay({ kenh: 'Shipper nội bộ' })), 'VD-A3': JSON.parse(thay({ kenh: 'Ahamove' })) }) }]);
   la('gộp xong thôi chế độ chọn, về đủ đơn', [!!a.tl.getElementById('sddNhieu'), a.tl.querySelectorAll('[data-sddthe]').length], [true, 11]);
   a.g.sdd.chon = { de: 'gop', ngay: '2026-11-20', ds: { 'VD-A1': 1 } };
   a.g.sddBamChon(a.ds[3]); a.g.sddBamChon(don('F9', 'xong', { trang_thai: 'Đã giao' }));
@@ -231,12 +239,12 @@ function chuNut(a) { return CHU.map(function (m) { var n = a.nut(m); return m + 
   var mt = napApp(['Sales User'], 1); await mt.mo();
   la('mọi thẻ đơn mở đầu bằng ô mã đơn', mt.ds.filter(function (r) { var t = mt.the(r.ma); return t && (t.querySelector('[data-sddma]') || {}).textContent !== r.ma; }).map(function (r) { return r.ma; }), []);
   la('máy tính chưa mở đơn nào: khung phải hiện bánh cần chuẩn bị', /Cần chuẩn bị · 1 món/.test(mt.tl.getElementById('sddCt').textContent), true);
-  await mt.bam(mt.the('A1')); la('bảng xem đơn mở đầu bằng ô mã đơn', /data-sddma[^>]*>A1</.test(mt.tl.getElementById('sddCt').innerHTML), true);
+  await mt.bam(mt.the('A1')); la('bảng xem đơn mở đầu bằng ô mã đơn', (mt.g.sdd.ov.querySelector('[data-sddma]') || {}).textContent, 'A1');
   la('bấm một đơn thì khung phải là đơn đó', [!!mt.tl.querySelector('[data-sddcho]'), /Khách A1/.test(mt.tl.getElementById('sddCt').textContent)], [false, true]);
 
   /* Bảng xem đơn: khối giao hàng. */
   function khoi(ma) { return (a.g.sddKhoiGiao(a.ds.filter(function (r) { return r.ma === ma; })[0]).match(/data-sddviec="(\w+)"/g) || []).map(function (x) { return x.slice(14, -1); }); }
-  la('đơn cần phân công: đủ việc giao hàng', khoi('A1'), ['gan', 'xe', 'duong', 'in', 'ct']);
+  la('đơn cần phân công: đủ việc giao hàng', khoi('A1'), ['gan', 'xe', 'duong', 'in', 'hop', 'ct']);
   la('đơn đã giao: chỉ xem, in', khoi('F1'), ['duong', 'in', 'ct']);
   la('đơn sỉ không có khối giao hàng', khoi('S1'), []);
 
@@ -285,6 +293,73 @@ function chuNut(a) { return CHU.map(function (m) { var n = a.nut(m); return m + 
   la('đơn trước trả lời muộn không đè đơn đang xem', [khung().indexOf('Khách T2') >= 0, khung().indexOf('Khách T1') >= 0], [true, false]);
   await cham.bam(cham.the('T1')); await cham.bam(cham.tl.querySelector('[data-sddso="gan"]')); tra('T1'); await nghi();
   la('đổi bộ lọc lúc đơn đang mở: khung là đơn vừa bấm, không phải đơn cũ', [khung().indexOf('Khách T1') >= 0, khung().indexOf('Khách T2') >= 0], [true, false]);
+
+  /* ---- Tám việc chống nhầm đơn, anh Việt chọn 27/12/2026 12:09 ---- */
+  var c = napApp(['Sales User']), dem = 0, moiGiu = JSON.parse(thay({ shipper: 'khac@vi-du.test', trang_thai: 'Đang giao' }));
+  Object.assign(c.ds[0], { con_phut: 40 }); Object.assign(c.ds[2], { con_phut: -65, cung_so: 2, sdt4: '0123' }); Object.assign(c.ds[1], { trung_ten: 1, sdt4: '' });
+  c.ds[8].vdo.hop = 1; c.ds[8].vdo.doi = { viec: 'phân công', dau: 'abc', ds: [{ k: 'gio', nhan: 'Giờ giao', cu: '9h - 11h', moi: '13h - 15h' }, { k: 'dia_chi', nhan: 'Địa chỉ', cu: '1 Đường Giả', moi: '2 Đường <b>Giả</b>' }] };
+  await c.mo();
+  function chuThe(m) { return c.the(m).textContent; }
+  la('T6 đếm phút, đã quá giờ', [/Còn 40 phút, chưa có người giao/.test(chuThe('A1')), /Quá giờ 1 giờ 5 phút, chưa có người giao/.test(chuThe('A3'))], [true, true]);
+  la('T3 hai dấu khác nhau: cùng số, trùng tên', [/2 đơn cùng số \.\.\.0123/.test(chuThe('A3')), /Trùng tên khách, đơn này chưa có số/.test(chuThe('A2'))], [true, true]);
+  la('T4 T8 dấu trên dòng', [/Đổi sau khi phân công: giờ giao, địa chỉ/.test(chuThe('E1')), /Đã kiểm hộp/.test(chuThe('E1'))], [true, true]);
+  for (var kd of [['gap', ['A1', 'A3']], ['doi', ['E1']], ['trung', ['A2', 'A3']]]) {
+    c.g.sdd.dau = kd[0]; c.g.sddVeLai(); await nghi();
+    la('lọc dấu hiệu ' + kd[0], c.tl.querySelectorAll('[data-sddthe]').map(function (x) { return x.getAttribute('data-sddthe').split(':')[1]; }).sort(), kd[1]);
+  }
+  c.g.sdd.dau = ''; c.g.sddVeLai(); await nghi();
+
+  /* T1 phân công đè. */
+  var goc = c.g.api;
+  c.g.api = function (m, ts) {
+    if (/gan_shipper|gop_chuyen/.test(m) && dem-- > 0) { goc(m, ts); return Promise.resolve({ xung_dot: [{ ten: 'Khách A1 · A1', nay: 'Đang giao cho Người Khác' }], thay: /gop/.test(m) ? { 'VD-A1': moiGiu } : moiGiu }); }
+    return goc(m, ts);
+  };
+  dem = 1; c.dongY = false; c.ghi(); await phanCong(c, 'A1');
+  la('T1 người khác vừa phân công: hỏi lại, chọn giữ nguyên thì không gửi thêm', [c.xac.pop(), c.ghi().length, c.toast.pop()], ['Đơn vừa có người khác đổi', 1, 'Giữ nguyên người giao.']);
+  dem = 1; c.dongY = true; await phanCong(c, 'A1');
+  la('T1 vẫn đổi: lần hai gửi đúng người đang giữ vừa đọc', c.ghi().map(function (x) { return JSON.parse(x[1].thay).shipper; }), ['', 'khac@vi-du.test']);
+  dem = 2; await phanCong(c, 'A1'); la('T1 đang hỏi lại có người đổi tiếp thì hỏi nữa', c.ghi().length, 3);
+  dem = 1; c.dongY = false; c.xac = []; await c.g.vdGopChuyen(['VD-A1'], '2026-11-20', function () { dem = -9; }, { 'VD-A1': JSON.parse(thay({})) }); c.sheet.pop().chon({ value: 'giao@vi-du.test' }); await nghi();
+  la('T1 gộp chuyến cũng hỏi, giữ nguyên thì chưa gộp', [c.xac.length, c.ghi().filter(function (x) { return /gop/.test(x[0]); }).length, dem], [1, 1, -9]);
+
+  /* T5 chưa trả tiền: nhắc, không chặn. */
+  var ct = c.ds[5]; dem = 0; c.xac = []; c.dongY = false; c.ghi();
+  await c.g.sddLam(ct, 'gan'); await nghi(); c.sheet.pop().chon({ value: 'giao@vi-du.test' }); await nghi();
+  la('T5 chưa trả tiền, không thu hộ: nhắc; không đồng ý thì không gán', [c.xac, c.ghi()], [['Đơn chưa trả tiền'], []]);
+  c.dongY = true; await c.g.sddLam(ct, 'gan'); await nghi(); c.sheet.pop().chon({ value: 'giao@vi-du.test' }); await nghi();
+  la('T5 Vẫn giao thì gán', c.ghi().length, 1);
+  c.xac = []; await c.g.sddLam(ct, 'gan'); await nghi(); c.sheet.pop().chon({ value: 'diem:TCV' }); await nghi();
+  la('T5 khách ra điểm lấy thì không nhắc', c.xac, []);
+  c.dongY = false; c.den(); await c.g.sddLam(ct, 'xe'); await nghi(); la('T5 gọi xe cũng nhắc', [c.xac.length, c.den()], [1, []]);
+  la('T5 có thu hộ thì không nhắc', c.g.sddChuaTra(Object.assign({}, ct, { thu: 5000 })), '');
+
+  /* T4 Đã báo. */
+  var e1 = c.ds[8], khoi = c.g.sddKhoiGiao(e1);
+  la('T4 trong đơn ghi cũ và mới, chữ lạ không thành thẻ', [/9h - 11h/.test(khoi), /13h - 15h/.test(khoi), khoi.indexOf('2 Đường <b>') < 0, /data-dabao="abc"/.test(khoi)], [true, true, true, true]);
+  await c.g.vdDaBao('VD-E1', 'abc', function () {}); la('T4 Đã báo gửi đúng dấu đang thấy', c.ghi().pop(), ['van_don.da_bao_doi', { name: 'VD-E1', dau: 'abc' }]);
+  c.dap['van_don.da_bao_doi'] = { doi_tiep: 1 }; await c.g.vdDaBao('VD-E1', 'abc', function () {}); la('T4 đơn đổi tiếp thì nói rõ', /vừa đổi thêm lần nữa/.test(c.toast.pop()), true);
+  la('T4 kế toán không có nút Đã báo', /data-dabao/.test(napApp(['Accounts User']).g.sddKhoiGiao(e1)), false);
+
+  /* T8 kiểm hộp. */
+  c.g.vdChupAnh = function (cb) { cb('anh'); }; c.g.vdUpload = function (b, dt, ten, o) { return Promise.resolve('/private/files/' + ten + '-' + o); };
+  c.ghi(); await c.mo(); c.g.sddLam(c.ds[0], 'hop'); await nghi(); var hop = bang(c);
+  await c.bam(hop.querySelector('[data-hopanh]')); la('T8 chưa tích đủ thì chưa chụp', [c.ghi(), /Còn 2 dòng/.test(hop.querySelector('[data-hopanh]').textContent)], [[], true]);
+  for (var o8 of hop.querySelectorAll('[data-dctich]')) await c.bam(o8);
+  await c.bam(hop.querySelector('[data-hopanh]')); la('T8 đủ thì chụp, lưu đúng đơn', c.ghi(), [['van_don.kiem_hop', { name: 'VD-A1', file_url: '/private/files/VD-A1-anh_kiem_hop' }]]);
+
+  /* T2 tự làm mới. */
+  await c.mo();
+  async function nhip() { c.goi = []; c.g.sdd.luc = c.g.sdd.nenLuc = 0; await c.g.sddTaiNen(); await nghi(); return c.goi.filter(function (x) { return x[0] === 'so_don.danh_sach'; }).length; }
+  c.ds[0].khach = 'Khách Vừa Đổi'; la('T2 đọc lại ở phía sau, thấy số mới', [await nhip(), /Khách Vừa Đổi/.test(chuThe('A1'))], [1, true]);
+  c.goi = []; await c.g.sddTaiNen(); la('T2 chưa đủ một phút thì chưa đọc lại', c.goi, []);
+  c.g.sdd.chon = { de: 'in', ngay: '', ds: {} }; la('T2 đang chọn nhiều đơn thì để yên', await nhip(), 0); c.g.sdd.chon = null;
+  var mb = c.g.sddSheet('x'); la('T2 đang mở bảng thì để yên', await nhip(), 0); mb.remove();
+  var oGo = c.tl.createElement('input'); c.tl.body.appendChild(oGo); oGo.focus(); la('T2 đang gõ thì để yên', await nhip(), 0); oGo.blur(); oGo.remove();
+  c.tl.hidden = true; la('T2 app đang ẩn thì không đọc', await nhip(), 0); c.tl.hidden = false;
+  var giuApi = c.g.api, thaApi; c.g.api = function (m, ts) { return new Promise(function (ok) { thaApi = function () { ok(giuApi(m, ts)); }; }); };
+  c.ds[0].khach = 'Khách Muộn'; c.g.sdd.luc = c.g.sdd.nenLuc = 0; var p2 = c.g.sddTaiNen(); c.g.sdd.chon = { de: 'in', ngay: '', ds: {} }; thaApi(); await p2; await nghi();
+  la('T2 trả lời về lúc đã bắt đầu chọn đơn thì bỏ', c.g.sdd.kq.rows[0].khach, 'Khách Vừa Đổi'); c.g.sdd.chon = null; c.g.api = giuApi;
 
   la('không có lời gọi nổ muộn', noMuon, []);
   console.log(dat + ' ca đạt, ' + hong + ' ca hỏng.');

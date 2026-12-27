@@ -1221,7 +1221,7 @@ Từ khoá: vận đơn, giao hàng, shipper, book xe, Ahamove, GreenSM, gộp c
 5. Book xe ngoài: mở đơn, bấm [[Book xe app]]; chi phí thực tế bấm [[Nhập phí]].
 
 **Các bước (shipper)**
-1. Mở đơn, bấm [[Nhận đơn]].
+1. Mở đơn, bấm [[Nhận đơn]]. Trước khi đi, bấm [[Kiểm hộp, chụp ảnh]].
 2. Giao xong bấm [[Đã giao]], chụp ảnh.
 3. Mời khách ký ở [[Khách ký nhận]], hoặc [[Khách không ký]] kèm lý do.
 4. Không giao được: bấm [[Không giao được]], ghi lý do.
@@ -3743,6 +3743,33 @@ Từ khoá: cần xử lý, chờ trả tiền, cần phân công, khách tự l
 **Lưu ý**
 - Cần chuẩn bị và Còn thu chỉ tính đơn chưa giao.
 - Đơn đã huỷ và chuyến chở hàng giữa các kho: chọn ở chip Trạng thái, chip Nguồn.
+
+## Đơn hàng: dấu nhắc để không nhầm đơn
+Từ khoá: nhầm đơn, nhầm khách, nhầm bánh, trùng tên, cùng số điện thoại, đổi giờ, đổi địa chỉ, kiểm hộp, đã báo, sắp tới giờ, chưa có người giao, phân công đè
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quầy; nhân viên giao hàng | Đơn hàng; Vận đơn (nhân viên giao hàng) | [[Kiểm hộp]], [[Đã báo người giao]], [[Đúng rồi, khách đã lấy]] |
+
+**Các bước**
+1. Đơn ghi "Còn 40 phút, chưa có người giao" nằm đầu danh sách: phân công trước.
+2. Đơn ghi "Đổi sau khi phân công": mở đơn xem cũ và mới, báo người giao, bấm [[Đã báo người giao]].
+3. Khách tới lấy: bấm [[Khách đã lấy]], hỏi bốn số cuối điện thoại, so món và lời chúc, rồi bấm [[Đúng rồi, khách đã lấy]].
+4. Trước khi bánh rời tiệm: bấm [[Kiểm hộp]], tích từng dòng, chụp một ảnh hộp.
+
+| Dấu trên đơn | Nghĩa là |
+|---|---|
+| 2 đơn cùng số | Một khách đặt nhiều đơn trong ngày |
+| Trùng tên khách | Hai khách tên giống nhau, nhìn bốn số cuối để phân biệt |
+| Đổi sau khi phân công, in phiếu | Giờ, địa chỉ, món, lời chúc hoặc tiền thu đã khác |
+| Bánh đổi sau khi kiểm hộp | Mở hộp kiểm lại |
+
+**Lưu ý**
+- Màn tự cập nhật mỗi phút. Đang chọn đơn, đang gõ thì màn để yên.
+- Đơn vừa có người khác phân công thì màn hỏi lại, ghi đang giao cho ai. Muốn đổi thì bấm [[Vẫn đổi]].
+- Mọi dấu chỉ để nhắc. Nhân viên giao hàng gấp vẫn bấm được [[Bỏ qua, đi giao luôn]].
+- Đơn phân công trước ngày có tính năng này thì không có dấu đổi.
+- Lọc riêng các đơn này ở chip Dấu hiệu. Ảnh kiểm hộp tự xoá cùng lúc với ảnh giao hàng.
 
 ## Đơn hàng: giao nhiều đơn cùng lúc
 Từ khoá: gộp chuyến, xếp tuyến, in vận đơn, in nhiều đơn, đối soát COD, đồng bộ Pancake, tạo vận đơn tay

@@ -14,7 +14,7 @@ import json
 import frappe
 from frappe.utils import add_days, flt, nowdate
 
-from vagabond import cua_don
+from vagabond import chong_nham, cua_don
 from vagabond import so_don_thuan as t
 
 QUYEN = ("Sales User", "Sales Manager", "System Manager", "VGB - Quản lý cửa hàng",
@@ -193,7 +193,7 @@ def _doc_van_don(tu, den, ds_diem):
 	web nào, và khối vận đơn `vdo` để màn làm việc giao hàng."""
 	ds = frappe.get_all("Van Don", filters={"ngay_giao": ["between", [tu, den]]},
 		fields=sorted(set(t.O_VAN_DON) | {"khach", "sdt", "ngay_giao", "gio_giao", "tag_gio", "ghi_chu", "pancake_id",
-			"ghi_chu_in"}), limit_page_length=0)
+			"ghi_chu_in", "ban_chup"}), limit_page_length=0)
 	mon = {}
 	if ds:
 		for m in frappe.get_all("Van Don Mon", filters={"parent": ["in", [d.name for d in ds]]},
@@ -213,10 +213,23 @@ def _doc_van_don(tu, den, ds_diem):
 			gio=_gio_vd(d), tt=g, nhan_tt=d.trang_thai, tu_lay=tu_lay, mo=d.name,
 			sdt=d.sdt, dia_chi="" if tu_lay else d.dia_chi, pancake_id=d.pancake_id, thu=d.tien_thu_ho,
 			loi_chuc=d.ghi_chu_in)
-		dong.update({"vd": d.name, "vdo": t.khoi_van_don(d)})
+		dong.update({"vd": d.name, "vdo": _khoi_vd(d, mon.get(d.name))})
 		ra.append({"name": d.name, "pancake_id": d.pancake_id, "trang_thai": d.trang_thai, "tien_thu_ho": d.tien_thu_ho,
 			"dong": dong})
 	return ra
+
+
+def _khoi_vd(d, mon):
+	"""Khối vận đơn kèm hai dấu so với bản chụp: đổi gì sau khi phân công hay in phiếu, hộp đã kiểm chưa."""
+	v = t.khoi_van_don(d)
+	if d.get("ban_chup"):
+		nay = chong_nham.chup(d, mon)
+		doi, hop = chong_nham.doi(d.ban_chup, nay), chong_nham.hop(d.ban_chup, nay)
+		if doi:
+			v["doi"] = doi
+		if hop:
+			v["hop"] = hop
+	return v
 
 
 def _dong_dieu_chuyen(d, mon):
@@ -224,7 +237,7 @@ def _dong_dieu_chuyen(d, mon):
 	r = t.dong("dieu_chuyen", d.chung_tu_goc or d.name, d.ngay_giao, d.khach or "Điều chuyển kho", mon, gio=_gio_vd(d),
 		tt=t.tt_van_don(d.trang_thai) or "cho_giao", nhan_tt=d.trang_thai, mo=d.name, sdt=d.sdt, dia_chi=d.dia_chi)
 	# Một phiếu kho có thể chở nhiều lượt: khoá theo vận đơn, không theo số phiếu.
-	r.update({"khoa": "dieu_chuyen:%s" % d.name, "vd": d.name, "vdo": t.khoi_van_don(d)})
+	r.update({"khoa": "dieu_chuyen:%s" % d.name, "vd": d.name, "vdo": _khoi_vd(d, mon)})
 	return r
 
 
@@ -333,8 +346,12 @@ def _bo_thu_quay(rows):
 def danh_sach(tu=None, den=None):
 	"""Mọi đơn có ngày nhận trong khoảng, mọi nguồn, kèm điểm bán đã suy ra.
 	Lọc điểm, nguồn, trạng thái, ngày làm ở màn (đếm chip khớp số dòng)."""
+	from frappe.utils import now_datetime
+
 	_kiem_quyen()
 	hom_nay = nowdate()
+	gio_nay = now_datetime()
+	phut_nay = gio_nay.hour * 60 + gio_nay.minute
 	tu, den = t.chuan_khoang(tu, den, hom_nay, _ngay)
 	ds_diem = _ds_diem()
 	an = []
@@ -363,6 +380,13 @@ def danh_sach(tu=None, den=None):
 	for r in rows:
 		r["tre"] = 1 if t.tre_giao(r, hom_nay) else 0
 		r["nhom"] = t.nhom_viec(r)
+		gap = chong_nham.con_phut(r, hom_nay, phut_nay)
+		if gap is not None:
+			r["con_phut"] = gap
+		# Đơn đã xong, đã huỷ thì thay đổi không còn ai phải báo.
+		if r["nhom"] in ("xong", "huy") and r.get("vdo"):
+			r["vdo"].pop("doi", None)
+	chong_nham.dau_khach(rows)
 	_ten_sales(rows)
 	don_ve_erp = _gan_erp(rows)
 	anh = _anh(rows)
