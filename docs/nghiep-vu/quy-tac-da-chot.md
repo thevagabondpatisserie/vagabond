@@ -337,3 +337,13 @@
 - Trang thanh toán dùng logo thật của tiệm, tên "Thông tin thanh toán đơn hàng", gọi "Quý khách" khi không có tên, không mời nhắn Zalo. Chỉ hứa điền sẵn với app ngân hàng thật sự nhận số tiền từ link.
 - Tiền về thì khách nhận tin Đã nhận tiền (khi quản lý bật tin đó), mỗi đơn một lần cho mỗi số tiền. Ca chốt `thu_hanh_trinh_chat_1082`.
 - Lưu kết nối kênh chỉ gửi ô vừa đổi: màn mở từ lâu không được ghi đè công tắc người khác vừa bật.
+
+## Phiếu kiểm kê hàng ngày vào sổ ngay, không chờ kế toán duyệt (anh Việt chốt 26/12/2026, v1085)
+- Phiếu Đếm hôm nay (máy chia sẵn 10 món mỗi sáng cho kho nguyên liệu Pastry, Baker, Lab và Kho tổng 307): bấm Chốt phiếu là vào sổ kho và sổ cái luôn.
+  Đây là chính sách tự động anh đã duyệt theo cổng kế toán H10.5. Một nguồn: `kiem_ke.tu_ghi_so_duoc`, đường ghi sổ `kiem_ke._ghi_so`.
+- Kho tổng 307 chỉ bộ phận Kho, người được gắn giữ kho đó, hoặc quản lý kho đếm được (`kiem_ke.duoc_dem_kho`).
+- Chỉ phiếu mang dấu `vgb_may_chia` do máy chủ đặt khi bấm Đếm hôm nay. Gõ ghi chú giống, đổi kho, đổi ngày thì qua duyệt như phiếu lập tay.
+- Giá vốn theo sổ kho tại lúc chốt, tài khoản chênh lệch theo lần trước kế toán chọn. Kế toán chưa chọn lần nào thì phiếu chờ. Máy không bịa lý do lệch, để trống.
+- Số gõ gấp 10 lần hoặc dưới 1/10 tồn sổ thì hỏi lại người đếm một lần, không chặn, không cho thấy tồn sổ.
+- Không ghi được (chưa có giá vốn, sổ kho khoá) thì giữ số đếm, để Chờ duyệt kèm lý do cho kế toán.
+- Phiếu kiểm kê lập tay (cả kho, cuối tháng, tồn đầu kỳ) vẫn do người có quyền ghi sổ. Ca chốt: `thu_dem_ngay_vao_so_1085` (khung và bench).
