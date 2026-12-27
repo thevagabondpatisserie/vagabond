@@ -636,12 +636,12 @@ def mo_cong_thuc(dong, bom_cua, he_so=1.0, cap=0, duong=()):
 
 	dong: [{ma, ten, sl, dvt, note, sl_kho}] của một công thức, sl_kho là lượng theo đơn vị kho.
 	bom_cua: {mã đếm theo cái: {"me": lượng một mẻ, "dong": [...]}}. Mã không có trong bom_cua giữ
-	nguyên một dòng. Trả danh sách phẳng, dòng đã mở mang "nhom": 1, dòng con mang "cap" tăng dần.
+	nguyên một dòng. Mỗi dòng trả ra có "kho" là lượng theo đơn vị kho đã nhân. Trả danh sách phẳng, dòng đã mở mang "nhom": 1, dòng con mang "cap" tăng dần.
 	Công thức tự gọi vòng thì dừng, giữ nguyên dòng.
 	"""
 	ra = []
 	for d in dong:
-		x = dict(d, sl=float(d.get("sl") or 0) * he_so, cap=cap)
+		x = dict(d, sl=float(d.get("sl") or 0) * he_so, kho=float(d.get("sl_kho") or 0) * he_so, cap=cap)
 		b = bom_cua.get(d.get("ma"))
 		if not b or not b.get("dong") or d.get("ma") in duong or len(duong) >= SAU_TOI_DA:
 			ra.append(x)

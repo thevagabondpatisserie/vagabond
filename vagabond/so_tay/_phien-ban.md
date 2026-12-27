@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1095
+- In thành bộ theo bánh
+Mới: In giấy cho bếp có chip [[Theo bánh]]: mỗi bánh một bộ, mọi size chung một bộ, bên trong có phần ráp bánh và công thức từng bán thành phẩm của bánh đó. | In thành bộ theo bánh
+Mới: Bán thành phẩm từ 2 bánh cùng dùng nằm ở bộ Dùng chung, cân một lần. Bếp Pastry, Bếp Baker mỗi bếp một xấp riêng. | In thành bộ theo bánh
+Việc Bếp / Kho: Tối in giấy cho ngày mai thì chọn [[Theo bánh]], chọn bếp, bấm [[Chọn tất cả]] rồi in, khỏi xếp lại từng tờ. | In thành bộ theo bánh
+
 ## v1092
 - In giấy cho bếp
 - Ảnh món trong app tự theo ảnh bìa trên web

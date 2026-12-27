@@ -14,6 +14,7 @@ from vagabond.giay_bep_thuan import (
 	mo_cong_thuc, nhom_cua, sap_ycsx, so_luong_kho, so_to_trong,
 	ten_gon,
 )
+from vagabond.giay_bep_bo import html_bo, soan_bo, tom_tat_bo
 from vagabond.ten_btp import la_ma_btp
 
 
@@ -261,7 +262,7 @@ def _mon_so_lenh(mon):
 def _ycsx(ngay):
 	"""Cộng món trên các phiếu Yêu cầu sản xuất đã gửi có ngày cần là ngay, bung công thức.
 
-	Trả {so_phieu, so_mon, mon, chac, nho, khong_mon}. Chỉ đọc, không ghi gì."""
+	Trả {so_phieu, so_mon, mon, chac, nho, khong_mon, bom_cua}. Chỉ đọc, không ghi gì."""
 	d = _ngay_ycsx(ngay)
 	dong = frappe.db.sql("""select mi.item_code, sum(mi.stock_qty) as sl, count(distinct mr.name) as so_phieu
 		from `tabMaterial Request Item` mi join `tabMaterial Request` mr on mr.name = mi.parent
@@ -280,11 +281,12 @@ def _ycsx(ngay):
 		bom_cua[b.item] = {"me": b.quantity, "dong": [], "bom": b.name}
 		ten_bom[b.name] = b.item
 	if ten_bom:
-		for r in frappe.db.sql("""select parent, item_code, qty, stock_qty, conversion_factor from `tabBOM Item`
+		o_note = "custom_note" if frappe.get_meta("BOM Item").has_field("custom_note") else "''"
+		for r in frappe.db.sql("""select parent, item_code, qty, uom, stock_qty, conversion_factor, """ + o_note + """ as note from `tabBOM Item`
 			where parenttype = 'BOM' and parent in %s order by idx""", (tuple(ten_bom),), as_dict=True):
 			# Một mẻ BOM tính theo đơn vị kho, dòng có thể ghi đơn vị khác (Kg, hộp): quy về đơn vị kho.
 			bom_cua[ten_bom[r.parent]]["dong"].append({"ma": r.item_code,
-				"sl": so_luong_kho(r.stock_qty, r.qty, r.conversion_factor)})
+				"sl": so_luong_kho(r.stock_qty, r.qty, r.conversion_factor), "sl_ghi": r.qty, "dvt": r.uom, "note": r.note or ""})
 	can, khong = bung_ycsx(mon, bom_cua)
 	ma_can = list(can)
 	items = {i.name: i for i in frappe.get_all("Item", filters={"name": ["in", ma_can + khong or [""]]},
@@ -303,7 +305,60 @@ def _ycsx(ngay):
 	khong_mon = sorted(({"ten": items[m].item_name if m in items else m, "anh": (items[m].image if m in items else "") or ""}
 		for m in khong), key=lambda x: x["ten"]) + khong_btp
 	chac, nho = chia_ycsx(sap_ycsx(ds))
-	return {"ngay": d, "so_phieu": so_phieu, "so_mon": len(mon), "mon": mon, "chac": chac, "nho": nho, "khong_mon": khong_mon}
+	return {"ngay": d, "so_phieu": so_phieu, "so_mon": len(mon), "mon": mon, "chac": chac, "nho": nho, "khong_mon": khong_mon, "bom_cua": bom_cua}
+
+
+def _du_lieu_bo(k):
+	"""(món, btp, bom_cai) cho soan_bo từ kết quả _ycsx: mọi món trên phiếu có công thức đang dùng và mọi thứ
+	nằm trong công thức của chúng. Bếp theo ô Bếp phụ trách trên món, chưa khai thì theo nhóm hàng."""
+	from vagabond.kho_san_xuat import _cay_nhom_hang, chu_bep_theo_nhom
+
+	mon, bom_cua = {m: float(sl or 0) for m, sl in k["mon"].items() if float(sl or 0) > 0}, k["bom_cua"]
+	can, hang = set(mon), list(mon)
+	while hang:
+		for d in (bom_cua.get(hang.pop()) or {}).get("dong") or []:
+			if d["ma"] not in can:
+				can.add(d["ma"])
+				hang.append(d["ma"])
+	if not can:
+		return [], {}, {}
+	o_bep = ["custom_bep_phu_trach"] if frappe.get_meta("Item").has_field("custom_bep_phu_trach") else []
+	items = {i.name: i for i in frappe.get_all("Item", filters={"name": ["in", sorted(can)]},
+		fields=["name", "item_name", "stock_uom", "disabled", "image", "item_group"] + o_bep, limit_page_length=0)}
+	bep_cua, cha_cua = _cay_nhom_hang()
+	ds, btp, bom_cai = [], {}, {}
+	for m, i in items.items():
+		if m not in bom_cua:
+			continue
+		x = {"ma": m, "ten": i.item_name, "dvt": i.stock_uom, "anh": i.image or "", "me": bom_cua[m]["me"],
+			"bep": (i.get("custom_bep_phu_trach") or "").strip() or chu_bep_theo_nhom(i.item_group, bep_cua, cha_cua),
+			"dong": [{"ma": d["ma"], "ten": items[d["ma"]].item_name if d["ma"] in items else d["ma"], "sl": d["sl_ghi"], "dvt": d["dvt"],
+				"note": d["note"], "sl_kho": d["sl"]} for d in bom_cua[m]["dong"]]}
+		if la_btp_can(m, i.item_name, i.stock_uom, i.disabled):
+			btp[m] = x
+		elif la_ma_btp(m) and la_dem_cai(i.stock_uom):
+			bom_cai[m] = x
+		if m in mon:
+			ds.append(dict(x, can=mon[m]))
+	return ds, btp, bom_cai
+
+
+@frappe.whitelist()
+def tep_bo_banh(ngay, ma, bep=""):
+	"""Bộ giấy cân theo bánh cho các mã trên phiếu Yêu cầu sản xuất của ngày; bep để trống là mọi bếp."""
+	_kiem_quyen()
+	cac_ma = doc_danh_sach_ma(ma)
+	if not cac_ma:
+		frappe.throw("Chọn ít nhất một bánh để in.")
+	k = _ycsx(ngay)
+	mon, btp, bom_cai = _du_lieu_bo(k)
+	co = {m["ma"] for m in mon}
+	if any(m not in co for m in cac_ma):
+		frappe.throw("Phiếu Yêu cầu sản xuất hoặc công thức vừa đổi. Bấm Máy soạn phiếu lại rồi chọn bánh.")
+	h, so = html_bo(soan_bo([m for m in mon if m["ma"] in cac_ma], btp, bom_cai), frappe.utils.formatdate(k["ngay"], "dd/MM/yyyy"), (bep or "").strip())
+	if not so:
+		frappe.throw("Bánh đã chọn không có phần nào ở %s." % bep)
+	return {"html": h, "so_to": so}
 
 
 @frappe.whitelist()
@@ -314,9 +369,11 @@ def tom_tat_ycsx(ngay):
 	ds = [{"ma": b["ma"], "ten": ten_gon(b["ten"]), "can": round(float(b["can"])), "me": float(b["me"] or 0), "anh": b.get("anh") or "",
 		"chac": 1 if i < len(k["chac"]) else 0} for i, b in enumerate(k["chac"] + k["nho"])]
 	lenh = _mon_so_lenh(k["mon"])
+	mon, btp, bom_cai = _du_lieu_bo(k)
 	return {"so_phieu": k["so_phieu"], "so_mon": k["so_mon"], "chac": len(k["chac"]), "nho": len(k["nho"]),
 		"khong": len(k["khong_mon"]), "khong_mon": k["khong_mon"], "trong": so_to_trong(len(k["khong_mon"])), "ds": ds,
-		"tp": _tp_tren_phieu(k["mon"]), "lenh": len(lenh), "lenh_to": len(chia_so_lenh(lenh))}
+		"tp": _tp_tren_phieu(k["mon"]), "lenh": len(lenh), "lenh_to": len(chia_so_lenh(lenh)),
+		"bo": tom_tat_bo(mon, soan_bo(mon, btp, bom_cai))}
 
 
 @frappe.whitelist()
