@@ -4119,7 +4119,7 @@ Từ khoá: chuyển khoản quên mã, sai nội dung, xoá nội dung, máy đ
 |---|---|---|
 | Sales, quản lý cửa hàng, Kế toán | Đơn hàng, mở đơn mã VGB, khối Thanh toán | [[Gỡ]] |
 
-Khách xoá mã đơn khỏi nội dung thì máy vẫn tự nối tiền vào đơn, chậm nhất khoảng 15 phút, không ai phải bấm gì. Đơn đã nối có dòng "Máy đã nhận" kèm số tiền và giờ.
+Khách xoá mã đơn khỏi nội dung thì máy vẫn tự nối tiền vào đơn, chậm nhất khoảng 15 phút, không ai phải bấm gì. Đơn đã nối có dòng "Máy đã nhận" kèm số tiền và giờ. Đơn khách tự đặt trên trang bánh cũng vậy, biên nhận của khách tự chuyển sang đã trả.
 
 **Lưu ý**
 - Máy chỉ nối khi tiền về trong 48 giờ sau lúc lên đơn, đúng số còn thiếu, và chỉ một đơn đang chờ số tiền đó.

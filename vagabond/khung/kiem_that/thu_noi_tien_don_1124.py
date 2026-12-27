@@ -20,6 +20,7 @@ from vagabond import doi_soat_sepay as dss
 from vagabond import don_erp as E
 from vagabond import hop_thu_don as D
 from vagabond import noi_tien_don as N
+from vagabond import thanh_toan_web as tw
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, khong_nem, la
 from vagabond.khung.kiem_that.thu_don_chat_erp_747 import _khach, _mau_thue, _sao_ke
@@ -78,6 +79,7 @@ def _noi():
 		dung("có vết", "Máy nối khoản" in " ".join(frappe.get_all("Comment", filters={"reference_doctype": C.DT, "reference_name": a}, pluck="content")))
 		nem("gỡ khoản không phải của đơn", lambda: N.go(a, "KHONG-CO-1124"))
 		y = khong_nem("gỡ", lambda: N.go(a, g))
+		la("trang QR mở lại", frappe.db.get_value("Vagabond Yeu Cau TT", yc.name, "tinh_trang"), "Cho thanh toan")
 		la("còn thu lại", (y["tien"]["da_tra"], y["tien"]["con"], y["noi"]), (0, 123457, []))
 		la("không tự nối lại", (_quet([a], [g]), C.doc(a)["prepaid"], dss.chu_cua_giao_dich([g])), (0, 0, {}))
 		khong_nem("dò theo mã cũng không", lambda: C.quet_tien([a]))
@@ -140,3 +142,72 @@ def _ghi_so():
 		dung("tiền nếu ghi thì vào một tài khoản, đúng số", [flt(x.debit) for x in gl if loai[x.account] in ("Bank", "Cash") and flt(x.debit)] in ([], [108000.0]))
 		nem("ghi sổ rồi không gỡ", lambda: N.go(d, g))
 		la("dòng sao kê không bị sửa số", flt(frappe.db.get_value(N.BT, g, "unallocated_amount")), 108000.0)
+
+
+@contextmanager
+def _bill_giu(ma):
+	"""Bill nháp đã gắn khoản bằng số tham chiếu (pos_gan_tien ghi đúng ô này), không ghi tên dòng sao kê."""
+	si = frappe.get_doc({"doctype": "Sales Invoice", "name": "KIEM-1124-" + frappe.generate_hash(length=8), "company": nen.cong_ty(), "customer": _khach(),
+		"docstatus": 0, "grand_total": 1, "vgb_huy": 0, "vgb_ma_tham_chieu": ma})
+	si.db_insert()
+	yield
+	frappe.db.set_value("Sales Invoice", si.name, "vgb_huy", 1, update_modified=False)
+
+
+def _phieu_dat(tien):
+	so = frappe.get_doc({"doctype": "Sales Order", "name": "KIEM-1124-" + frappe.generate_hash(length=8), "company": nen.cong_ty(), "customer": _khach(),
+		"docstatus": 1, "grand_total": tien, "rounded_total": tien, "vgb_si_ma": "BSIKIEM1124", "vgb_si_tt": "Trả trước"})
+	so.db_insert()
+	_lui("Sales Order", so.name, 60)
+	return so.name
+
+
+def _don_web(tien):
+	w = frappe.new_doc("Vagabond Don Web")
+	w.update({"trang_thai": "Dang gui", "thanh_toan": "bank", "tien_banh": tien, "tu_lay": 1})
+	w.flags.ignore_permissions = w.flags.ignore_mandatory = True
+	w.insert()
+	_lui("Vagabond Don Web", w.name, 60)
+	return w.name
+
+
+@ca("v1124 KHÔNG được nối (Codex): bill đã gắn khoản bằng số tham chiếu; đơn khác đổi thành cùng số hay đơn đổi cách trả ngay trước lúc ghi; phiếu đặt trả trước, đơn web chờ cùng số; sổ thu trang bánh không khớp. Đơn từ trang bánh nối thì sổ thu đủ theo, gỡ thì trả về")
+def _khong_2():
+	ma, m2 = _banh(123479), _banh(123481)
+	with _nen() as ba:
+		a, b = _don(ma), _don(m2)
+		g = _ve(ba, 123479)
+		x = {"name": g, "tien": 123479.0, "luc": frappe.utils.get_datetime(frappe.db.get_value(N.BT, g, "creation")), "reference_number": frappe.db.get_value(N.BT, g, "reference_number")}
+		la("lập cặp", N.chon(N._don_thieu([a, b]), N._khoan_troi([g])), {g: a})
+		# Giữa lúc lập cặp và lúc ghi, đơn b thành cùng số còn thiếu.
+		frappe.db.set_value(C.DT, b, "phai_tra", 123479)
+		la("đọc lại thấy hai đơn cùng số", N._noi(a, x, [a, b], [g]), 0)
+		frappe.db.set_value(C.DT, b, "phai_tra", 123481)
+		cu = frappe.db.get_value(C.DT, a, "du_lieu")
+		frappe.db.set_value(C.DT, a, "du_lieu", frappe.as_json(dict(frappe.parse_json(cu), note="Thanh toán: Tiền mặt khi nhận")))
+		la("đọc lại thấy đã đổi sang tiền mặt", N._noi(a, x, [a, b], [g]), 0)
+		frappe.db.set_value(C.DT, a, "du_lieu", cu)
+		for khoa in (g, x["reference_number"]):
+			with _bill_giu(khoa):
+				la("bill giữ khoản", (_quet([a, b], [g]), "đã gắn khoản này" in N._noi_khac_cho(x)), (0, True))
+		so = _phieu_dat(123479)
+		dung("phiếu đặt chờ cùng số", "BSIKIEM1124" in N._noi_khac_cho(x))
+		la("nên không nối", _quet([a, b], [g]), 0)
+		frappe.db.set_value("Sales Order", so, "docstatus", 2, update_modified=False)
+		w = _don_web(123479)
+		dung("đơn web chờ cùng số", w in N._noi_khac_cho(x))
+		la("nên không nối", _quet([a, b], [g]), 0)
+		# Đơn web đó chính là đơn a mà quầy, thẻ đã thu một phần: sổ thu trang bánh không chờ đúng số này nên không nối.
+		frappe.db.set_value("Vagabond Don Web", w, {"pancake_id": a, "vgb_tt_trang_thai": "Thu thieu", "vgb_tt_da_thu": 1000})
+		la("sổ thu trang bánh không khớp", (N._don_thieu([a])[0]["tu"], _quet([a, b], [g])), (0, 0))
+		la("đơn nguyên cho tới khi hết vướng", C.doc(a)["prepaid"], 0)
+		frappe.db.set_value("Vagabond Don Web", w, {"vgb_tt_trang_thai": "", "vgb_tt_da_thu": 0})
+		with patch.object(tw, "sau_thu") as bao:
+			la("hết vướng thì nối", (_quet([a, b], [g]), C.doc(a)["prepaid"]), (1, 123479))
+		d = tw._doc(w)
+		la("sổ thu trang bánh đủ tiền, báo Sales một lần", (d.vgb_tt_trang_thai, flt(d.vgb_tt_da_thu), bao.call_count), ("Da thu", 123479, 1))
+		dung("ghi sang đơn không cộng lần hai", not tw.ttt.than_pancake_ds(tw.ttt.doc_ds_gd(d.vgb_tt_ma_gd), d.vgb_tt_cach, d.vgb_tt_da_thu, C.doc(a)))
+		khong_nem("gỡ", lambda: N.go(a, g))
+		d = tw._doc(w)
+		la("gỡ thì biên nhận lại đòi đủ tiền", (d.vgb_tt_trang_thai or "", flt(d.vgb_tt_da_thu), tw.ttt.doc_ds_gd(d.vgb_tt_ma_gd), C.doc(a)["prepaid"]), ("", 0, [], 0))
+		la("khớp lại không tự nhận khoản đã gỡ", tw.khop_ck(w), "")

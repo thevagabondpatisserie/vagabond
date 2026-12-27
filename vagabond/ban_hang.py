@@ -6473,6 +6473,13 @@ def _gan_tien_vao(name=None, gd=None, tu_bill=None):
 			"unallocated_amount", "creation"], as_dict=True)
 	if not g or cint(g.docstatus) == 2:
 		frappe.throw("Không tìm thấy dòng sao kê %s." % ma_gd)
+	# v1124: máy nối khoản không mã vào đơn ERP cũng khoá dòng sao kê này trước khi ghi.
+	# Khoá rồi đọc hiện tại, để hai bên không cùng nhận một khoản.
+	from vagabond import noi_tien_don
+
+	chu_don = noi_tien_don.chu_cua([g.name], bo_qua_hoa_don=ten, khoa=True).get(g.name)
+	if chu_don:
+		frappe.throw("Khoản này đã thuộc %s. Nếu không phải tiền của đơn đó thì mở đơn, bấm Gỡ ở khối Thanh toán rồi gắn lại." % chu_don)
 	# v610: khoan KHONG vao tai khoan ao cua diem (vao thang tai khoan chinh,
 	# hoac tai khoan ao cua diem khac, cua khach si) thi chi quan ly cua hang
 	# va ke toan duoc gan (anh Viet 24/10/2026). Kiem o CUA GHI, man hinh an
