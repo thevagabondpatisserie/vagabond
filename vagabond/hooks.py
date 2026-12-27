@@ -1165,6 +1165,8 @@ del _cu_ds
 scheduler_events.setdefault("hourly", []).append("vagabond.doi_soat_vendor.quet_moi_gio")
 # Codex #460: đơn web đã huỷ mà còn giữ lượt ưu đãi hoặc mã dùng một lần thì trả lại.
 scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("vagabond.don_hang.tra_uu_dai_don_huy")
+# v1117: đơn chat đã huỷ hoặc quá ngày nhận mà chưa trả tiền, còn giữ điểm khách dùng trên link thì trả lại.
+scheduler_events["cron"]["*/15 * * * *"].append("vagabond.diem_don.quet_tra_diem")
 
 # Bộ sao kê chỉ được ghi qua cửa có khóa và kiểm quyền, không từ payload Desk.
 for _dt_bo_sk in ("Vagabond Ho So TT", "Vagabond De Nghi Chi", "Vagabond Hoan Tien", "Vagabond Cong No", "Journal Entry",

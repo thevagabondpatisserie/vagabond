@@ -183,7 +183,7 @@ def _gan_quay():
 	with _quay(si, tao="CUST-MOI") as (bh, nk, khoa):
 		r = t.gan_quay(si.name, sdt="0912 345 678", ten="Chị Lan")
 	la("số mới: tìm hoặc tạo khách theo số", (r, nk.goi, si.customer),
-		({"ok": 1, "khach": "CUST-MOI", "ten": "Chị Lan"}, [("0912 345 678", "Chị Lan", "Quầy gắn bill tạm tính")], "CUST-MOI"))
+		({"ok": 1, "khach": "CUST-MOI", "ten": "Chị Lan", "tra_diem": 0}, [("0912 345 678", "Chị Lan", "Quầy gắn bill tạm tính")], "CUST-MOI"))
 	for x in (dict(docstatus=1), dict(vgb_huy=1), dict(vgb_tam_tinh=0)):
 		si2 = _hd(customer=KHACH_LE, **x)
 		with _quay(si2):

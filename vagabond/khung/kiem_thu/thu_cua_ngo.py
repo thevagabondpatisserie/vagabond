@@ -237,6 +237,7 @@ CUA_NGO = {
 	# `chuan_*` la ham noi bo, khong duoc mo ra ngoai.
 	"mau_in_quay.py": ["danh_sach", "luu", "tra_mac_dinh"],
 	# v631: diem ban tu nhan theo tai khoan, bang gia rieng theo diem.
+	"diem_don.py": ["gui_ma", "xac_thuc", "dung", "bo"],
 	"diem_ban.py": ["danh_sach", "luu", "bang_gia_diem", "luu_gia", "xuat_excel_gia", "nap_excel_gia"],
 	# v890 giá sỉ ba tầng: mọi hàm kiểm vai ở máy chủ (xem: giám đốc, Sales, Kế toán; sửa
 	# bảng: giám đốc; gán bảng, gửi giá hợp đồng: Sales; duyệt, trả lại: Kế toán).
@@ -341,7 +342,7 @@ CUA_NGO = {
 	# kiểm link bàn + phiên Thành viên): `ds`, `chon`, `bo`. Một cửa quầy
 	# (_kiem_quyen_ban): `bo_quay`. truoc_chot, sau_chot, tinh_lai là nội bộ.
 	"uu_dai_ban.py": ["ds", "chon", "bo", "bo_quay", "ds_quay", "ap_quay"],
-	"tich_diem_ban.py": ["gan", "gan_quay"],
+	"tich_diem_ban.py": ["gan", "gan_quay", "dung_diem", "bo_diem"],
 	# v678: khách chuyển khoản ngay tại bàn. Hai cửa khách (allow_guest, rate_limit,
 	# đòi link bàn ký). tu_chot_ck không mở cửa nào: chỉ webhook SePay và ck_ban gọi.
 	"ck_ban.py": ["thong_tin", "trang_thai"],

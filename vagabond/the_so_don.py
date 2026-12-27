@@ -105,6 +105,8 @@ def tao_gd(ma, k):
 	c = op.cau_hinh()
 	if not op.dung_duoc(c):
 		frappe.throw("Thanh toán thẻ đang tạm ngưng. Quý khách vui lòng nhắn lại trong khung chat để nhận thông tin chuyển khoản.")
+	# Trang của đơn có cả hai cách trả: khách vừa chuyển khoản mà nhịp 5 phút chưa ghi thì ghi trước, không mời trả lần hai.
+	cua_don.quet_tien([ma])
 	r = _doc_khoa(ma)
 	o = cua_don.doc(ma)
 	if o.get("status") in t.DA_HUY:
@@ -147,7 +149,14 @@ def ghi_nhan_the(ma, kq, nguon):
 		frappe.db.commit()
 		return {"ok": 1, "ly_do": "khong_thanh_cong", "kq": kq}
 	o = cua_don.doc(ma)
-	ghi, so, ly_do = op.xet_ghi_nhan(gd, kq, con_phai_tra(ma, o))
+	# Khách mở cổng thẻ rồi mới bấm Dùng điểm: tiền thẻ về theo số cũ thì nhận đủ và trả lại điểm (cua_don.sua, như chuyển khoản
+	# theo mã QR cũ), không bắt kế toán hoàn tiền.
+	from vagabond import diem_don
+
+	con = con_phai_tra(ma, o)
+	if con >= 1 and t.so(o.get("tien_diem")) > 0 and not diem_don._hoa_don_ghi_so(ma):
+		con += t.so(o.get("tien_diem"))
+	ghi, so, ly_do = op.xet_ghi_nhan(gd, kq, con)
 	if not ghi:
 		frappe.db.commit()
 		return {"ok": 1, "ly_do": ly_do, "kq": kq}

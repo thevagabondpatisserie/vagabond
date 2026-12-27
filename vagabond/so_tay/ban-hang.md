@@ -1862,6 +1862,48 @@ Nhà cung cấp đăng nhập supplier.thevagabondpatisserie.com lần đầu th
 - Hồ sơ nhà cung cấp chưa có mã số thuế thì chưa có mã; Thu mua bổ sung mã số thuế là nhà cung cấp thấy mã ở lần vào sau.
 - Tắt chương trình thì mã đã phát cũng không dùng được.
 
+## Bill tạm tính chưa thu trên màn Tính tiền
+Từ khoá: bill tạm tính, khách chưa trả, sót bill, quên thu, bill treo, danh sách bàn, bàn chưa thanh toán, theo dõi bàn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân | Bán tại quầy (/ban-tai-quay) | Bấm vào dòng bill |
+
+Mọi bill Tạm tính của quầy nằm ngay trên màn Tính tiền, không cần mở danh sách hoá đơn.
+
+**Các bước**
+1. Xem thẻ vàng [[bill tạm tính chưa thu]]: mỗi dòng có số bàn hoặc tên khách, giờ, số tiền.
+2. Bấm dòng của khách để mở bill, thu tiền rồi bấm [[Chốt hoá đơn - khách đã trả]].
+3. Nhiều hơn năm bill thì bấm [[Xem cả]] để hiện hết.
+
+**Lưu ý**
+- Bill treo từ ngày trước nằm trên cùng, có chữ đỏ Từ ngày. Khách đã trả thì chốt, khách không lấy thì huỷ.
+- Hết bill tạm tính thì thẻ tự ẩn.
+- Trong Danh sách hoá đơn bán hàng trong ngày vẫn lọc được ở chip Trạng thái, chọn Tạm tính.
+
+## Đổi điểm tích lũy trên bill Tạm tính
+Từ khoá: đổi điểm, dùng điểm, trừ điểm, điểm tích lũy, order QR, O2O, gọi món qua QR, khách tự trừ điểm, bỏ dùng điểm, mã xác nhận
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Khách tại bàn | Trang gọi món quét QR, Đơn của bàn | [[Dùng]], [[Bỏ]] |
+| Thu ngân | Bill Tạm tính trên app | [[Đổi điểm tích lũy]], [[Bỏ dùng điểm]] |
+
+**Khách tự dùng**
+1. Khách mở Đơn của bàn, đăng nhập ở mục The Vagabond Club.
+2. Ở dòng Điểm tích lũy bấm [[Dùng]]. Hoá đơn trừ ngay, không hỏi mã lần nữa.
+
+**Quầy làm hộ**
+1. Mở bill Tạm tính, gắn khách thành viên nếu bill chưa gắn.
+2. Bấm [[Đổi điểm tích lũy]], chọn Zalo hoặc WhatsApp, sửa số điểm nếu cần, bấm [[Gửi mã xác nhận cho khách]].
+3. Gõ mã 6 số khách đọc, bấm [[Trừ điểm]].
+
+**Lưu ý**
+- Điểm giảm tối đa một nửa bill. Mức này khai trong Cài đặt.
+- Điểm trừ ngay khi bấm. Bấm Bỏ thì điểm trả đủ cho khách.
+- Bill đang dùng điểm mà đổi khách hay gỡ khách: máy trả đủ điểm cho khách cũ rồi mới đổi. Bớt món hay thêm khuyến mãi làm điểm vượt một nửa bill: máy giữ lại đúng mức một nửa, trả phần dư cho khách. Hai trường hợp đều hiện câu báo số điểm đã trả lại, đọc lại tổng tiền cho khách.
+- Bill đã chốt thì không đổi điểm được nữa.
+
 ## Khuyến mãi trên bill Tạm tính
 Từ khoá: khuyến mãi bill tạm tính, chương trình, nhập mã, voucher, bill gọi QR, sửa hoá đơn, áp khuyến mãi tại quầy, OTP quản lý
 
@@ -3546,12 +3588,12 @@ Từ khoá: link thanh toán, trang thanh toán, trạng thái đơn, link hết
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Khách mua | Link trong tin nhắn, dạng thevagabondpatisserie.com/don-hang/(mã đơn) | "Ngân hàng khác", "Sao chép", "Theo dõi tài xế" |
+| Khách mua | Link trong tin nhắn, dạng thevagabondpatisserie.com/don-hang/(mã đơn) | "Chuyển khoản", "Thẻ ngân hàng", "Theo dõi tài xế" |
 
 Sales đọc để trả lời khi khách hỏi. Mỗi đơn chỉ có một link, trang tự đổi theo đơn.
 
 **Khách thấy gì**
-1. Chưa trả: "Đang chờ thanh toán" kèm đồng hồ đếm ngược 24 giờ, mã QR, app ngân hàng. Đơn trả thẻ thì có nút "Thanh toán bằng thẻ".
+1. Chưa trả: đếm ngược 24 giờ. Khách chọn "Chuyển khoản" (app ngân hàng, mã QR) hoặc "Thẻ ngân hàng" (điền thẻ ở trang OnePay). Trang mở sẵn cách Sales đã chọn.
 2. Trả xong: trang tự đổi thành "Đã thanh toán thành công", khách không phải tải lại.
 3. Đã gọi xe: "Đơn hàng đang được giao" kèm nút "Theo dõi tài xế". Đơn khách tự lấy: "Đơn hàng đã sẵn sàng".
 4. Giao xong: "Đơn hàng đã được giao" kèm ảnh giao hàng.
@@ -3561,8 +3603,33 @@ Sales đọc để trả lời khi khách hỏi. Mỗi đơn chỉ có một lin
 - Link báo hết hạn: bấm [[Gửi QR]] hoặc [[Gửi link thẻ]] ở khối Đơn của khách. Link giữ nguyên, khách có 24 giờ mới.
 
 **Lưu ý**
-- Hết hạn chỉ ẩn cách trả tiền, đơn không tự huỷ. Khách đã chuyển tiền từ trước mà tiền về trễ thì đơn vẫn nhận tiền.
-- Link gửi trước bản này vẫn mở được và không có hạn.
+- Khách trả cách nào thì đơn và hoá đơn nháp ghi cách đó. Trả cả hai cách thì hoá đơn có hai dòng.
+- Không có "Thẻ ngân hàng": còn dưới 10.000 đ, OnePay đang tắt, hoặc đơn không mang mã VGB.
+- Hết hạn chỉ ẩn cách trả tiền, đơn không tự huỷ. Tiền về trễ thì đơn vẫn nhận.
+- Link gửi trước bản này không có hạn.
+
+## Khách tự dùng điểm trên link của đơn chat
+Từ khoá: dùng điểm qua chat, trừ điểm đơn chat, điểm thành viên, link thanh toán, khách tự trừ điểm, trả lại điểm
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Khách mua | Link của đơn trong tin nhắn | "Đăng nhập", "Dùng ... điểm cho đơn này" |
+| Sales | Chat tư vấn khách, tab Thông tin | Chỉ xem dòng "Điểm thành viên" |
+
+Từ bản 1120 khách tự dùng điểm cho đơn Sales lên từ chat. Sales không phải bấm gì.
+
+1. Khách mở link của đơn, ở thẻ "Dùng điểm thành viên" bấm "Đăng nhập". Trang The Vagabond Club gửi mã 6 số qua Zalo hoặc WhatsApp về số điện thoại đặt bánh. Nhập mã xong trang tự quay về đơn.
+2. Thẻ hiện số điểm của khách. Khách bật "Dùng ... điểm cho đơn này". Đổi ý trước khi trả tiền thì tắt.
+3. Số tiền, mã QR, link trả thẻ và tiền thu khi giao đổi theo. Chat có một dòng nội bộ báo số điểm.
+
+Luật như trang đặt bánh: 1 điểm = 1 đ, tối đa 50% tiền bánh, không trừ phí giao. Hạng AMBASSADOR, FAMILY, OWNER và quán sỉ không dùng điểm.
+
+- Đơn huỷ: trả lại đủ điểm.
+- Sales bớt món, thêm giảm giá: hạ điểm về 50% tiền bánh mới, trả phần dư.
+- Khách đã chuyển theo số tiền cũ: trả lại phần điểm thừa, không phải hoàn tiền.
+- Quá ngày nhận 3 ngày mà khách chưa trả, bánh chưa giao: trả lại điểm.
+
+Trang không hiện khối điểm khi: số đặt bánh chưa có hồ sơ hoặc trùng hồ sơ, không có điểm, đơn đang Tạm, đã trả đủ, đã gọi xe, hoá đơn đã ghi sổ, link hết hạn 24 tiếng.
 
 ## Chat tư vấn khách: gửi link trả thẻ cho đơn
 Từ khoá: thẻ qua link, link thẻ, OnePay, trả thẻ, Visa, Mastercard, đơn VGB, khách trả thẻ
@@ -3574,11 +3641,11 @@ Từ khoá: thẻ qua link, link thẻ, OnePay, trả thẻ, Visa, Mastercard, �
 **Các bước**
 1. Ở thẻ Tạo đơn, mục cách trả chọn [[Thẻ qua link]] rồi bấm [[Tạo đơn]].
 2. Tin Xác nhận đơn kèm link tự gửi khách. Tin đang tắt thì bấm [[Gửi link thẻ]] ở khối Đơn của khách.
-3. Khách mở link, bấm "Thanh toán bằng thẻ", nhập thẻ trên trang OnePay. Trả xong đơn thành Đã trả tiền.
-4. Lên đơn ngoài chat (nút + Tạo đơn): máy hiện link trả thẻ, bấm [[Chép link gửi khách]].
+3. Khách mở link, chọn "Thẻ ngân hàng", bấm nút Thanh toán, nhập thẻ trên trang OnePay. Khách đổi ý thì chọn "Chuyển khoản" trên cùng link. Trả xong đơn thành Đã trả tiền.
+4. Lên đơn ngoài chat (nút + Tạo đơn): máy hiện mã QR và link, bấm [[Chép link gửi khách]].
 
 **Lưu ý**
-- Khách trả dư, hoặc thẻ về sau khi đơn đã huỷ: kế toán nhận tin cần hoàn tiền, số tiền ghi trong tin.
+- Khách trả hai lần, trả dư, hoặc thẻ về sau khi đơn đã huỷ: kế toán nhận tin cần hoàn tiền, số tiền ghi trong tin.
 - Hoá đơn nháp của đơn mang phương thức OnePay, kế toán chốt như mọi đơn.
 - Số còn lại dưới 10.000 đ không trả thẻ được, gửi mã QR.
 

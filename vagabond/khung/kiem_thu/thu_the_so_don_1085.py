@@ -26,7 +26,7 @@ class _So:
 		self.o = S.ap_than({}, dict({"bill_full_name": "Khách Giả", "bill_phone_number": "0900000001", "items": [{"variation_id": "A", "quantity": 2}],
 			"shipping_address": {"address": "1 Đường Bịa"}}, **than), SP, THE)
 		self.nk, self.quay, self.xong, self.bao, self.quen, self.khoa = None, quay, [], [], [], 0
-		self.db = self
+		self.db, self.sao_ke = self, 0
 
 	def sql(self, cau, ts=None, as_dict=False):
 		assert "for update" in cau
@@ -39,6 +39,11 @@ class _So:
 
 	def exists(self, dt, ma):
 		return ma == MA
+
+	def quet(self, ds):
+		"""Sao kê vừa về mà nhịp 5 phút chưa ghi lên đơn."""
+		if self.sao_ke and ds == [MA]:
+			self.sua(MA, {"bank_payments": {"BT-1": self.sao_ke}})
 
 	def commit(self):
 		pass
@@ -56,7 +61,7 @@ def _chay(s, ham, bat=True):
 
 	with ExitStack() as st:
 		for p in (um.patch.object(frappe, "db", s, create=True), um.patch.object(frappe, "throw", nem, create=True), um.patch.object(frappe, "local", type("L", (), {"request_ip": "1.1.1.1"})(), create=True),
-				um.patch.object(T.cua_don, "doc", lambda ma: dict(s.o)), um.patch.object(T.cua_don, "sua", s.sua), um.patch.object(T.cua_don, "xong_tien", lambda ma: s.xong.append(ma)),
+				um.patch.object(T.cua_don, "doc", lambda ma: dict(s.o)), um.patch.object(T.cua_don, "sua", s.sua), um.patch.object(T.cua_don, "xong_tien", lambda ma: s.xong.append(ma)), um.patch.object(T.cua_don, "quet_tien", s.quet),
 				um.patch.object(op, "dung_duoc", lambda c=None: bat), um.patch.object(op, "cau_hinh", lambda: {}), um.patch.object(op, "khoa_phieu", lambda ma: "0" * 16),
 				um.patch.object(op, "link_phieu", lambda ma: "https://vi-du.test/tra-the/" + ma), um.patch.object(op, "tham_so_tra", lambda c, ma, tien, *a: (ma, tien)), um.patch.object(op, "url_tra", lambda c, ts: ts),
 				_mo_dun_gia("thu_ho_quay", da_thu_theo_don=lambda ds: {MA: {"so": s.quay}} if s.quay else {}, con_sau_quay=lambda o, k: max(0, S.so(o["con_thu"]) - k["so"])),
@@ -127,6 +132,59 @@ def _tra_truoc():
 	la("trừ phần quầy", r["url"][1], 120000.0)
 	_chay(q, lambda: T.ghi_nhan_the(MA, _kq(MA + "-1", 120000), "ipn"))
 	la("đủ cùng phần quầy", (q.o["charged_by_onepay"], q.xong), (120000, [MA]))
+
+
+@ca("v1117 khách vừa chuyển khoản mà đơn chưa kịp ghi: bấm thẻ thì ghi tiền trước, đủ rồi không mở cổng thẻ, thiếu thì chỉ thu phần thiếu")
+def _vua_chuyen():
+	s = _So()
+	s.sao_ke = 200000
+	r, loi = _chay(s, lambda: T.tao_gd(MA, "0" * 16))
+	dung("đã trả đủ: %s" % loi, r is None and "đã được thanh toán" in loi[0] and s.nk is None)
+	s = _So()
+	s.sao_ke = 80000
+	la("còn thiếu", _chay(s, lambda: T.tao_gd(MA, "0" * 16))[0]["url"][1], 120000.0)
+
+
+@ca("v1117 khách mở cổng thẻ rồi mới dùng điểm: thẻ về theo số cũ thì nhận đủ để trả lại điểm, không bắt kế toán hoàn; đơn đã trả chỗ khác thì vẫn hoàn")
+def _the_roi_diem():
+	from vagabond import diem_don
+
+	for ten, ck, ghi, tin in (("dùng điểm sau", 0, 200000, 0), ("đã chuyển khoản đủ", 120000, 0, 1)):
+		s = _So()
+		_chay(s, lambda: T.tao_gd(MA, "0" * 16))
+		s.o = S.tinh_tien(dict(s.o, giam_diem=80000, diem_tru=80000))
+		if ck:
+			s.sua(MA, {"transfer_money": ck})
+		with um.patch.object(diem_don, "_hoa_don_ghi_so", lambda ma: False), um.patch.object(T.cua_don, "doc", lambda ma: None):
+			that = s.o
+			s.o = dict(that, tien_diem=80000)
+			_chay(s, lambda: T.ghi_nhan_the(MA, _kq(MA + "-1", 200000), "ipn"))
+		la(ten, (int(S.so(s.o.get("charged_by_onepay"))), len(s.bao)), (ghi, tin))
+
+
+@ca("v1117 hoá đơn của đơn trả cả chuyển khoản lẫn thẻ: đủ hai dòng đúng số tiền; trả một kênh thì như cũ; đơn Pancake không đổi")
+def _hai_kenh():
+	import ast
+	from pathlib import Path
+	from types import SimpleNamespace as Doi
+
+	from vagabond import gia_pancake, pt_thanh_toan
+
+	# Nạp đúng các hàm từ mã nguồn: đầu tệp bán hàng kéo thư viện mạng, máy CI không có.
+	ten = ("_vnd", "_lich_su_thanh_toan", "dong_thanh_toan_pancake", "_doan_thanh_toan", "PT_KENH")
+	cay = ast.parse((Path(__file__).resolve().parents[2] / "ban_hang.py").read_text(encoding="utf-8"))
+	than = [n for n in cay.body if getattr(n, "name", None) in ten or isinstance(n, ast.Assign) and getattr(n.targets[0], "id", None) in ten]
+	g = {"gia_pancake": gia_pancake, "pt_thanh_toan": pt_thanh_toan}
+	exec(compile(ast.Module(body=than, type_ignores=[]), "ban_hang.py", "exec"), g)
+	B = Doi(pt_thanh_toan=pt_thanh_toan, dong_thanh_toan_pancake=g["dong_thanh_toan_pancake"], _doan_thanh_toan=g["_doan_thanh_toan"])
+	ck = {"type": "mbbank", "amount": 50000, "date": "2026-12-31 10:00:00", "result_code": "00"}
+	hai = {"so_don_erp": 1, "charged_by_onepay": 150000, "payment_purchase_histories": [ck]}
+	with um.patch.object(B.pt_thanh_toan, "theo_khoa_pancake", lambda k: {"mbbank": "Chuyển khoản", "onepay": "OnePay"}.get(k, "")):
+		la("hai dòng", [(x["pt"], x["so_tien"]) for x in B.dong_thanh_toan_pancake(hai)], [("Chuyển khoản", 50000.0), ("OnePay", 150000.0)])
+		la("không gộp thành một kênh", B._doan_thanh_toan(hai)[0], "")
+		la("chỉ thẻ", B._doan_thanh_toan({"so_don_erp": 1, "charged_by_onepay": 200000})[0], "OnePay")
+		la("chỉ chuyển khoản", B._doan_thanh_toan({"so_don_erp": 1, "payment_purchase_histories": [ck]})[0], "Chuyển khoản")
+		la("đơn Pancake giữ nguyên", B.dong_thanh_toan_pancake(dict(hai, so_don_erp=0)), [])
 
 
 @ca("v1085 gửi link thẻ và mở trang: đơn huỷ, đủ tiền, dưới 10.000 đ, OnePay tắt thì chặn có câu; khoá sai thì như không có đơn")

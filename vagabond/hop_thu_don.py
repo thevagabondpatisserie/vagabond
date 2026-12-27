@@ -516,7 +516,7 @@ def tien_cac_don(ds, khoa=False):
 	for x in ds:
 		p = x.get("_p") or {}
 		pt = p.get("thanh_toan")
-		da, huy, khop = False, False, []
+		da, huy, khop, diem = False, False, [], 0
 		if p.get("don_web"):
 			da, huy = web.get(str(p["don_web"]), (False, False))
 		elif x.get("phieu_dat"):
@@ -534,6 +534,7 @@ def tien_cac_don(ds, khoa=False):
 			o = cua_don.doc(x.ma_don) or {}
 			da = flt(o.get("prepaid")) > 0 and flt(o.get("con_thu")) <= 0
 			huy = cint(o.get("status")) in SD.DA_HUY
+			diem = cint(o.get("tien_diem"))  # khách tự dùng điểm trên link của đơn
 		elif pt != "tien_mat":
 			cua = yc.get(str(x.get("ma_don") or ""), [])
 			da = any(y.tinh_trang == "Da thanh toan" for y in cua)
@@ -561,6 +562,7 @@ def tien_cac_don(ds, khoa=False):
 				da = k["moc"] + S.da_tra_pancake(sau, [a for a, _b in khop]) + S.LECH >= int(x.get("tong") or 0)
 		r = t.tt_tien(pt, da, bool(x.get("link_tt")), huy)
 		r["yc_khop"] = khop
+		r["diem"] = diem
 		ra[x.name] = r
 	return ra
 
@@ -749,14 +751,12 @@ def the_dung():
 	return 1 if _erp_bat() or (cua_don.bat() and onepay.dung_duoc()) else 0
 
 
-def _gui_link_the(d, khoa_gui=None, ht=None):
+def _gui_link_the(d, p, khoa_gui=None, ht=None):
 	"""v751 Đơn ERP trả Thẻ qua link: gửi khách link trang trả thẻ OnePay của phiếu
 	đặt. OnePay báo thành công thì onepay_dat ghi sổ phiếu thu (đường đã duyệt v637)."""
 	ht = ht or d.hoi_thoai
-	con = link_the_cua(d)[0]
+	con, link = gui_de_tra(d, p)
 	from vagabond import tin_tu_dong, trang_don
-
-	link = trang_don.link_don(d, de_tra=True)
 
 	chu = tin_tu_dong.soan("the", ht, {"[Mã đơn]": d.ma_don, "[Số tiền]": tin_tu_dong.T.so_tien(con),
 		"[Link thẻ]": link, "[Hạn link]": trang_don.CHU_HAN})
@@ -798,7 +798,9 @@ def xem_tong(du_lieu=None, ma_sua=None, ht=None):
 		p, loi = sua_don.p_sua(ma_sua, du_lieu)
 	else:
 		p, loi = _sach(du_lieu, _ht(ht or None, ["khach"]).get("khach"))
-	return {"tong": t.tinh_tong(p["mon"], p["phi_giao"], p["mien_phi"], p["giam"], 0), "mon": p["mon"], "loi": loi,
+	from vagabond import diem_don
+
+	return {"tong": diem_don.tong_sua(frappe.db.get_value(DT, ma_sua, "don_pancake") if ma_sua else "", p), "mon": p["mon"], "loi": loi,
 		"thieu": [c for _o, c in _thieu_nhap(p, ma_sua)], "o_thieu": [o for o, _c in _thieu_nhap(p, ma_sua)]}
 
 
@@ -1368,14 +1370,14 @@ def _hoa_don(p, so_erp=False):
 	return don_hang._hoa_don_pancake({"tax_code": p.get("mst"), "name": p.get("ten_cty"), "address": p.get("dia_chi_cty"), "email": p.get("email_hd")}, so_erp) or []
 
 
-def _ghi_noi_bo(ht, chu):
+def _ghi_noi_bo(ht, chu, nguoi=None):
 	if not ht:
 		return
 	import secrets
 
 	frappe.get_doc({"doctype": hop_thu.DT_TIN, "hoi_thoai": ht, "chieu": "Nội bộ", "loai": "Chữ", "noi_dung": chu,
 		"ma_tin": "noi:" + secrets.token_hex(10), "luc": now_datetime(), "nguon": "Hệ thống",
-		"nguoi": frappe.session.user, "trang_thai": "Đã nhận"}).insert(ignore_permissions=True)
+		"nguoi": nguoi or frappe.session.user, "trang_thai": "Đã nhận"}).insert(ignore_permissions=True)
 
 
 @frappe.whitelist(methods=["POST"])
@@ -1554,6 +1556,21 @@ def link_thanh_toan(d, p):
 		frappe.db.sql("select release_lock(%s)", khoa)
 
 
+def gui_de_tra(d, p):
+	"""(số còn phải trả, link của đơn) khi gửi khách đơn chọn Thẻ qua link. Đơn trong sổ đơn ERP: trang của đơn có cả mã QR lẫn thẻ,
+	khách tự chọn. Thiếu một cách thì vẫn gửi với cách còn lại; hỏng cả hai mới báo Sales."""
+	from vagabond import trang_don
+
+	if cua_don.la_ma(d.get("ma_don")):
+		try:
+			yc, link = link_thanh_toan(d, p)
+			return int(yc.so_tien or 0), link
+		except Exception:
+			frappe.clear_messages()
+			frappe.log_error(title="Link thanh toán: chưa lập được mã QR, chỉ còn trả thẻ", message=frappe.get_traceback())
+	return link_the_cua(d)[0], trang_don.link_don(d, de_tra=True)
+
+
 def link_tra(d, p):
 	"""Link khách tự trả của một đơn đã lên, "" khi không còn gì để trả qua link (trả lúc nhận, đã đủ, đã huỷ)."""
 	if d.get("huy_luc") or p.get("thanh_toan") not in ("chuyen_khoan", "the"):
@@ -1566,12 +1583,7 @@ def link_tra(d, p):
 		return d.get("link_tt") or ""
 	if p.get("thanh_toan") == "chuyen_khoan":
 		return link_thanh_toan(d, p)[1]
-	if co_link_the(d):
-		from vagabond import trang_don
-
-		link_the_cua(d)  # thẻ đang tắt hay phiếu đã đóng thì báo ngay, không gửi link cụt
-		return trang_don.link_don(d, de_tra=True)
-	return ""
+	return gui_de_tra(d, p)[1] if co_link_the(d) else ""
 
 
 def link_theo_doi(d, p):
@@ -1707,7 +1719,7 @@ def gui_qr(ma=None, khoa_gui=None, ht=None):
 	if p.get("don_web"):
 		return _gui_bien_nhan(d, p, khoa_gui, ht)
 	if co_link_the(d) and p.get("thanh_toan") == "the":
-		return _gui_link_the(d, khoa_gui, ht)
+		return _gui_link_the(d, p, khoa_gui, ht)
 	if d.get("huy_luc"):
 		frappe.throw("Đơn %s đã huỷ trên Pancake. Không gửi mã QR cho đơn đã huỷ." % d.ma_don, title="Đơn đã huỷ")
 	if p.get("thanh_toan") != "chuyen_khoan":
