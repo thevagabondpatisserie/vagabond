@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1098
+- Tìm mã hàng trong ô chọn: gõ vài chữ đầu
+Mới: Máy tự nhớ hãng của mọi món từng mua, gõ tên hãng là ra món mà không cần ai khai. | Tìm mã hàng trong ô chọn: gõ vài chữ đầu
+
 ## v1097
 - Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
 - Đơn hàng: sáu ô số nghĩa là gì
@@ -47,7 +51,7 @@ Việc Bếp / Kho: Tối in giấy cho ngày mai thì chọn [[Theo bánh]], ch
 ## v1094
 - Tìm mã hàng trong ô chọn: gõ vài chữ đầu
 - Gom mã theo hãng về một mã chung
-Mới: Gõ tên hãng vào ô tìm món thì ra món, dù tên món không ghi hãng. Ví dụ gõ Anchor ra Whipping cream. | Tìm mã hàng trong ô chọn: gõ vài chữ đầu
+Mới: Gõ tên hãng vào ô tìm món thì ra món, dù tên món không ghi hãng. Ví dụ gõ Pauls ra Whipping cream. | Tìm mã hàng trong ô chọn: gõ vài chữ đầu
 Việc Kế toán / Thu mua: Mua thêm hãng mới cho một mã thì ghi hãng vào ô Thương hiệu, từ đó gõ tên hãng là tìm ra mã. | Tìm mã hàng trong ô chọn: gõ vài chữ đầu
 
 ## v1093

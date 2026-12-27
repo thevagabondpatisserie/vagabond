@@ -1315,8 +1315,9 @@ Trước đây: ô chọn chỉ ra món khi chữ gõ đứng liền nhau đúng
 **Lưu ý**
 - Món có tên khớp nguyên chuỗi vẫn đứng đầu như trước.
 - Các chữ quen viết sai trước đây (pitaschio, creamux, daquoise...) vẫn tìm ra món đã đổi sang tên đúng.
-- Gõ tên hãng cũng ra món, dù tên món không ghi hãng. Gõ Anchor ra Whipping cream, gõ "whipping anchor" cũng được.
-- Hãng lấy từ ô Thương hiệu của mã hàng. Gõ hãng mà không ra thì báo Kế toán ghi thêm hãng vào ô đó.
+- Gõ tên hãng cũng ra món, dù tên món không ghi hãng. Gõ Pauls ra Whipping cream, gõ "whipping pauls" cũng được.
+- Máy tự nhớ hãng từ mọi lần đã mua (hoá đơn mua, đơn mua) và từ ô Thương hiệu của mã hàng. Hàng mới mua thì khoảng 30 phút sau tải lại app là gõ ra.
+- Gõ hãng mà không ra: hoá đơn của hàng đó chưa được chọn mã hàng, hoặc tên trên hoá đơn không ghi hãng. Báo Kế toán ghi thêm hãng vào ô Thương hiệu.
 
 ## Hộp, túi trong công thức bánh trừ ở kho nhận bánh
 Từ khoá: bao bì, hộp bánh, túi bánh, Bûche, trừ hộp, xoá dòng bao bì, Kho Sales, hoàn tất lệnh
