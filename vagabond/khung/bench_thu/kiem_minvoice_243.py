@@ -30,6 +30,8 @@ def _hoa_don(don_vgb=False):
         custom_nguon='Pancake', custom_pancake_display_id=ma, custom_pancake_id=ma,
         vgb_pt_thanh_toan='Chuyển khoản', taxes_and_charges=mau.name,
         apply_discount_on='Grand Total', discount_amount=777,
+        # Đơn VGB không còn kịch bản nạp điền người mua: đồng bộ đơn và cửa ghi sổ (ban_hang) điền sẵn tên này.
+        vgb_xhd_ten=ban_hang.XHD_MAC_DINH if don_vgb else '',
         items=[dict(item_code=_mon(tk,8),qty=1,rate=150000),
                dict(item_code=_mon(tk,10),qty=1,rate=70000)]))
     hd.flags.ignore_permissions = True
@@ -47,10 +49,10 @@ CONG_TY = dict(company_tax_id='0312345678', company_name='CÔNG TY TNHH KIỂM T
 
 def _don_xin_hoa_don(hd):
     """Đơn ERP có khối Xuất hoá đơn, lập SAU khi hoá đơn bán đã ghi sổ với người mua mặc định."""
-    frappe.get_doc(dict(doctype='Vagabond So Don', du_lieu=json.dumps(dict(status=3, items=[],
-        invoice_info_list=[dict(invoice_type='company', is_requested=True, invoice_detail=CONG_TY)])))).insert(
-        ignore_permissions=True, ignore_links=True, ignore_mandatory=True, set_name=hd.custom_pancake_id)
-    frappe.db.set_value('Sales Invoice', hd.name, 'vgb_xhd_ten', 'Bán cho người tiêu dùng', update_modified=False)
+    don = frappe.get_doc(dict(doctype='Vagabond So Don', du_lieu=json.dumps(dict(status=3, items=[],
+        invoice_info_list=[dict(invoice_type='company', is_requested=True, invoice_detail=CONG_TY)]))))
+    don.flags.qua_cua_don = True
+    don.insert(ignore_permissions=True, ignore_links=True, ignore_mandatory=True, set_name=hd.custom_pancake_id)
 
 
 def _nguoi_mua_cong_ty(hd, goi):
@@ -181,7 +183,7 @@ def chay():
                             _bang('nạp không lỗi',ra.get('loi') or [],[])
                             hd.reload()
                             _bang('nạp đúng khách',hd.vgb_xhd_ten or '',
-                                'Bán cho người tiêu dùng' if cong_ty else '' if vgb else 'Khách kiểm thử 243')
+                                ban_hang.XHD_MAC_DINH if vgb else 'Khách kiểm thử 243')
                             ban_hang.xuat_hoa_don_dien_tu(hd.name)
                         else:
                             ra=script(kich_ban.TEN_PHAT_HANH,hd.name)
