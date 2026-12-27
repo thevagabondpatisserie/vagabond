@@ -42,10 +42,16 @@ def link_don(d, de_tra=False):
 	return "%s/%s" % (link_gui_khach(T.DUONG), ma_link(d.name, d.ma_don))
 
 
+def don_cua_ma(ma_don):
+	"""Đơn lên từ thẻ Tạo đơn theo mã đơn, None khi là đơn web, đơn tặng."""
+	r = frappe.get_all(_dt(), filters={"ma_don": ma_don, "trang_thai": "Đã lên đơn"}, fields=["name", "ma_don", "phieu_dat", "du_lieu"], order_by="gui_luc desc", limit_page_length=1)
+	return r[0] if r else None
+
+
 def link_cua_ma(ma_don):
-	"""Link trang của đơn chat theo mã đơn, "" khi đơn không lên từ thẻ Tạo đơn (đơn web, đơn tặng)."""
-	r = frappe.get_all(_dt(), filters={"ma_don": ma_don, "trang_thai": "Đã lên đơn"}, fields=["name", "ma_don"], order_by="gui_luc desc", limit_page_length=1)
-	return link_don(r[0]) if r else ""
+	"""Link trang của đơn theo mã đơn, "" khi đơn không lên từ thẻ Tạo đơn."""
+	d = don_cua_ma(ma_don)
+	return link_don(d) if d else ""
 
 
 def link_giao_cua(vd):

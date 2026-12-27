@@ -334,6 +334,13 @@
 - Sales gửi (lại) được tin xác nhận bằng nút Gửi xác nhận; chữ lấy từ mẫu tin Xác nhận đơn ở Cài đặt trợ lý, một nguồn `tin_tu_dong.chu_xac_nhan`.
 - Đơn của khách ở đầu tab Thông tin, có ảnh món và ngày nhận, xổ ra tại chỗ.
 - Link gửi khách phải ngắn, địa chỉ là chữ có nghĩa: `/thanh-toan-don/<mã đơn>-<8 ký tự>`, `/dat-banh/<8 ký tự>`. Một nguồn `link_ngan.py`; link dạng cũ vẫn mở được.
-- Trang thanh toán dùng logo thật của tiệm, tên "Thông tin thanh toán đơn hàng", gọi "Quý khách" khi không có tên, không mời nhắn Zalo. Chỉ hứa điền sẵn với app ngân hàng thật sự nhận số tiền từ link.
+- Trang thanh toán dùng logo thật của tiệm, tên "Thông tin thanh toán đơn hàng đặt trước" (đổi 27/12/2026), gọi "Quý khách" khi không có tên, không mời nhắn Zalo. Chỉ hứa điền sẵn với app ngân hàng thật sự nhận số tiền từ link.
 - Tiền về thì khách nhận tin Đã nhận tiền (khi quản lý bật tin đó), mỗi đơn một lần cho mỗi số tiền. Ca chốt `thu_hanh_trinh_chat_1082`.
 - Lưu kết nối kênh chỉ gửi ô vừa đổi: màn mở từ lâu không được ghi đè công tắc người khác vừa bật.
+
+## Một link cho cả đơn, thẻ OnePay cho đơn VGB (anh Việt yêu cầu 26 và 27/12/2026, v1085)
+- "Anh chỉ muốn dùng 1 link cho tất cả mọi việc, rồi nó cứ chuyển khi đã thao tác thành công": `/don-hang/<mã đơn>-<8 ký tự>` là trang thanh toán, trả xong thành trang trạng thái, có xe thì có nút theo dõi tài xế. Tin báo đã đặt xe dùng tên miền delivery, mở ra cùng trang đó. Một nguồn `trang_don.py`, chữ và bước ở `trang_don_thuan.py`.
+- Link chỉ thanh toán được trong 24 giờ kể từ lần gửi gần nhất (`han_tra`), trang đếm ngược. Hết hạn thì ẩn cách trả, đơn không tự huỷ, tiền về trễ vẫn khớp. Đơn đã đi giao, đã sẵn sàng thì không tính hạn.
+- Thẻ qua link cho đơn trong sổ đơn ERP (`the_so_don.py`): OnePay báo thành công thì ghi vào ô OnePay của đơn, mỗi giao dịch một lần, không lập phiếu thu, không bút toán. Hoá đơn nháp mang phương thức OnePay, kế toán chốt như mọi đơn. Trả dư hay đơn đã huỷ thì kế toán nhận tin hoàn.
+- Trang của khách không lộ địa chỉ nhà, chỉ ghi phường và tỉnh. Chữ theo mục B1b của `docs/quy-tac-chu-erp.md`.
+- Ca chốt `thu_mot_link_1085`, `thu_the_so_don_1085`.

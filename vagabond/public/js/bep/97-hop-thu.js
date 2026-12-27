@@ -2886,7 +2886,7 @@ function htkVeDon(kb, ht, S2, o) {
         if (don && song()) await htkGuiQr(don);
       }
       htkTaoDonLai(kb, S2.ht, o);
-      if (o.ngoai && r.ok && !tam && p.thanh_toan === 'chuyen_khoan') ddeMoQr(r.ma_don);
+      if (o.ngoai && r.ok && !tam && (p.thanh_toan === 'chuyen_khoan' || p.thanh_toan === 'the')) ddeMoQr(r.ma_don);
     } catch (e) {
       busy(false);
       toast(htkLoi(e), 6000);

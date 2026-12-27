@@ -104,14 +104,14 @@ def tao_gd(ma, k):
 		frappe.throw("Không tìm thấy đơn đặt bánh.")
 	c = op.cau_hinh()
 	if not op.dung_duoc(c):
-		frappe.throw("Thanh toán thẻ đang tạm ngưng. Quý khách nhắn lại trong khung chat để tiệm gửi mã chuyển khoản.")
+		frappe.throw("Thanh toán thẻ đang tạm ngưng. Quý khách vui lòng nhắn lại trong khung chat để nhận thông tin chuyển khoản.")
 	r = _doc_khoa(ma)
 	o = cua_don.doc(ma)
 	if o.get("status") in t.DA_HUY:
 		frappe.throw("Đơn này đã huỷ. Quý khách liên hệ The Vagabond để được hỗ trợ.")
 	con = con_phai_tra(ma, o)
 	if con < 1:
-		frappe.throw("Đơn này đã được thanh toán. Cảm ơn Quý khách.")
+		frappe.throw("Đơn này đã được thanh toán. Trân trọng cảm ơn Quý khách.")
 	if con < op.TIEN_TOI_THIEU:
 		frappe.throw("Số còn lại dưới 10.000 đ nên không trả bằng thẻ được. Quý khách vui lòng chuyển khoản.")
 	nk = op.doc_nhat_ky(r.get(O_NK))

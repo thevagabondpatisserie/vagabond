@@ -240,8 +240,9 @@ def _van_don():
 	la("ba việc nền", [(v["ma"], v["ht"], v["khoa"]) for v in x],
 		[("goi_xe", "HT-1", "td:gx:VD-1:AHA-123"), ("goi_xe", "HT-1", "td:gx:VD-4:AHA-4"), ("san_sang", "HT-1", "td:ss:VD-2")])
 	lk = x[0]["gia_tri"]["[Link theo dõi]"]
-	dung("link là trang theo dõi của tiệm: " + lk, re.fullmatch(r"https://delivery\.thevagabondpatisserie\.com/[2-9a-z]{10}", lk))
-	la("mã ghi vào Vận đơn, gọi lại bằng bản Vận đơn cũ (chưa có mã) không tạo mã mới đè link đã gửi", k.bang["Van Don"]["VD-1"].get("ma_theo_doi"), lk.rsplit("/", 1)[1])
+	# v1085: tên miền giao hàng, đuôi là mã của đơn (một link cho cả đơn); mã theo dõi riêng vẫn nằm trên Vận đơn.
+	dung("link là trang của đơn: " + lk, re.fullmatch(r"https://delivery\.thevagabondpatisserie\.com/CHT2612D0003-[2-9a-z]{8}", lk))
+	dung("Vận đơn có mã theo dõi", re.fullmatch(r"[2-9a-z]{10}", k.bang["Van Don"]["VD-1"].get("ma_theo_doi") or ""))
 	la("ô link hãng khi tạo mã lỗi, hãng, cửa hàng", (x[1]["gia_tri"]["[Link theo dõi]"], x[0]["gia_tri"]["[Hãng xe]"], x[2]["gia_tri"]["[Cửa hàng]"]),
 		("https://ahamove.com/s/thu", "Ahamove", "Cửa hàng Ba"))
 	dung("xếp sau commit, không trùng việc", all(v.get("enqueue_after_commit") and v.get("deduplicate") for v in x))
