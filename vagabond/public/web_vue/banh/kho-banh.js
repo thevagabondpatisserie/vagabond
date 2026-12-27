@@ -337,7 +337,8 @@ export function taoKho(moiTruong) {
   function pick(i) {
     if (i === 0 && homNayBiChan.value) { toast(cauTachDon('')); return; }
     if (muaChan(i)) { toast(cauMuaChan(i)); return; }
-    if (datTruocChan(i)) { toast(S.MO_XA ? t('dat_truoc_ngay_het', 'Ngày này đã đủ số lượng nhận hoặc chưa mở nhận đặt trước. Quý khách vui lòng chọn ngày khác còn sáng trên lịch.') : t('dat_truoc_chi_mai', 'Ngày này không còn nhận bánh đặt trước trong giỏ. Bánh đặt trước nhận trong 3 ngày tới, quý khách chọn ngày còn sáng hoặc nhắn Zalo cho chúng tôi.')); return; }
+    if (S.MO_XA && datTruocChan(i)) { toast(t('dat_truoc_ngay_het', 'Ngày này đã đủ số lượng nhận hoặc chưa mở nhận đặt trước. Quý khách vui lòng chọn ngày khác còn sáng trên lịch.')); return; }
+    if (datTruocChan(i)) { toast(t('dat_truoc_chi_mai', 'Ngày này không còn nhận bánh đặt trước trong giỏ. Bánh đặt trước nhận trong 3 ngày tới, quý khách chọn ngày còn sáng hoặc nhắn Zalo cho chúng tôi.')); return; }
     if (dbtChan(i)) { toast(t('dbt_chi_giao', 'Món cuối tuần chỉ giao, nhận vào {ngay}. Quý khách chọn một trong các ngày này.', {ngay: ngayGiaoDbt()})); return; }
     const rc = refillChan(i);
     if (rc) {

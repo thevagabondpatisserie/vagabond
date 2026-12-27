@@ -12,6 +12,20 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1095
+- Web nhận bánh ổ đặt trước tới tháng sau: ngày cuối và số bánh mỗi ngày
+- Tab Đặt bánh trước: ngày mai theo phiếu, ngày kia theo Đủ decor
+- Bảng Kiểm bánh: ba ô Web nhận, ngày kia theo BTP sẵn
+- Bảng Kiểm bánh giao diện mới: Tại quầy, Web nhận, Tủ bán thành phẩm
+Mới: Khách đặt bánh ổ trên web cho tháng 1 được rồi, tới hết 31/01/2027. Từ ngày thứ tư mỗi cỡ bánh tối đa 5 bánh một ngày. | Web nhận bánh ổ đặt trước tới tháng sau: ngày cuối và số bánh mỗi ngày
+Mới: Màn Kiểm bánh có dòng [[Web nhận đặt trước tới]], bấm [[Đổi]] để sửa ngày cuối và số bánh mỗi ngày. | Web nhận bánh ổ đặt trước tới tháng sau: ngày cuối và số bánh mỗi ngày
+Việc Bếp / Kho: Giữ ô BTP sẵn đúng số trong tủ. Bánh nào mọi cỡ đều 0 thì web không nhận ngày xa cho bánh đó. | Web nhận bánh ổ đặt trước tới tháng sau: ngày cuối và số bánh mỗi ngày
+Việc Sales / Quầy: Ngày nào nhiều đơn quá thì nhờ quản lý hoặc bếp trưởng bấm [[Đổi]] để hạ số bánh mỗi ngày. | Web nhận bánh ổ đặt trước tới tháng sau: ngày cuối và số bánh mỗi ngày
+
+## v1086
+- Điều chỉnh công thức đang dùng
+Mới: Công thức có nguyên liệu đã ngừng dùng vẫn điều chỉnh được, máy đổi sang món thay đã khai. Ghi sổ xong, các bánh dùng công thức đó tự theo bản mới. | Điều chỉnh công thức đang dùng
+
 ## v1085
 - Bếp đếm 10 món mỗi sáng: Đếm hôm nay
 - Ghi sổ phiếu kiểm kê và chọn lý do chênh lệch
