@@ -165,4 +165,29 @@ la(them(o(1234), '56', 'insertFromPaste'), '123.456', '123456');
   var x = o('12', tt); assert.strictEqual(them(x, ',5', 'insertFromPaste')._v, '12,5');
   x = o('12', tt); assert.strictEqual(them(x, '.05', 'insertFromPaste')._v, '12,05');
 });
+/* Chèn cả cụm ở BẤT KỲ chỗ nào, bằng dán, bàn phím gợi ý hay bộ gõ, phải ra đúng như gõ từng phím cụm đó. */
+var soCach = 0;
+[['1', null], ['1', '0'], ['tien', null], ['tien', '0'], ['sl', '1'], ['sl', 'nguyen']].forEach(function (kieu) {
+  ['12', '5000', '-5000', '1234567'].forEach(function (san) {
+    ['-', '-5', '00', '05', '7', '12', ',5', '123'].forEach(function (cum) {
+      /* Ô số nguyên: dán phần lẻ thì bỏ phần lẻ, không ghép vào phần nguyên như khi gõ từng phím. */
+      if (cum === ',5' && (kieu[0] === 'tien' || kieu[1] === 'nguyen')) return;
+      /* data-sl không nhận dấu trừ, để nguyên cho màn báo đỏ; số có sẵn do màn chấm bằng slChuoi. */
+      if (kieu[0] === 'sl' && /-/.test(san + cum)) return;
+      function moi() {
+        if (kieu[0] === 'sl') { var y = o(g.slCham(san), { 'data-sl': kieu[1] }); y.defaultValue = y._v; return y; }
+        var t = { 'data-oso': kieu[0] }; if (kieu[1] != null) t.min = kieu[1]; return o(san, t); }
+      for (var v = 0; v <= moi()._v.length; v++) {
+        var mau = moi(); mau.selectionStart = v; go(mau, cum);
+        ['insertFromPaste', 'insertText', 'bo go'].forEach(function (loai) {
+          var x = moi(); x.selectionStart = v;
+          if (loai === 'bo go') soan(x, cum, 'compositionend'); else them(x, cum, loai);
+          soCach++;
+          assert.deepStrictEqual([x._v, x.value], [mau._v, mau.value], [kieu, san, 'chỗ ' + v, cum, loai].join(' / '));
+        });
+      }
+    });
+  });
+});
+assert(soCach > 1000);
 console.log('OK');

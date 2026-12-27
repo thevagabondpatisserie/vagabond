@@ -128,6 +128,12 @@ async function luu(m) { m.nut('[data-tcluu="nh:GIA"]').click(); await nghi(); re
     m.nut('[data-bsigiaok]').click(); await nghi();
     bang('máy chủ nhận', m.gui('vagabond.banh_si.luu_gia').map(a => a.gia), ['265000']);
   });
+  await ca('Cài đặt tài chính: thêm dấu trừ vào đầu số có sẵn, máy chủ nhận số âm (Codex #1093)', async function () {
+    const m = await moChot(), o = m.o('tcSoDu');
+    m.phim(o, '5000'); o.selectionStart = 0; m.boGo(o, '-');
+    bang('thấy trong ô', o._v, '-5.000');
+    bang('máy chủ nhận', await luu(m), ['-5000']);
+  });
   await ca('Giá khách sỉ, bật bộ gõ tiếng Việt: gõ 198108 gửi đúng 198108', async function () {
     const m = moApp({ 'vagabond.banh_si.luu_gia': { ok: 1 } });
     m.chay('bsiSheetGia("KH-GIA", { ma: "MON-GIA", ten: "Bánh giả" }, 0, 0, 0)'); await nghi();
