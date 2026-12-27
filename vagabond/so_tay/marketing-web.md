@@ -1448,7 +1448,7 @@ Từ khoá: sai ảnh, ảnh bánh sai, đổi ảnh bánh, ảnh trong app, ả
 **Lưu ý**
 - Lưu mà không đổi ảnh bìa thì ảnh món trong app giữ nguyên.
 - Thêm size mới vào bánh đã có trên web: món chưa có ảnh tự nhận ảnh bìa.
-- Máy báo "ảnh món trong app chưa đổi theo" thì làm đúng việc ghi trong câu đó.
+- Máy báo "ảnh món trong app chưa đổi theo" thì bấm [[Lưu bánh]] lần nữa, máy tự thử lại. Không cần bỏ ảnh, bánh vẫn hiện trên web.
 
 ## Ảnh bánh trên web tự thu nhỏ khi tải lên
 Từ khoá: ảnh nặng, ảnh hiện chậm, thu nhỏ ảnh, tải lại ảnh, ảnh máy ảnh

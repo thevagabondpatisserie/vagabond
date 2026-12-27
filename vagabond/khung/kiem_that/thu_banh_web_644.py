@@ -174,3 +174,11 @@ def _():
 		la("size mới chưa có ảnh nhận bìa, món khác giữ", anh(), [u2, u1, u2])
 		frappe.db.set_value("Item", m12, "image", "")
 		la("bù đúng món trống", (bw.bu_anh_mon([ten]), anh()), (1, [u2, u1, u2]))
+		# App lỗi lúc đổi bìa: bấm Lưu bánh lần nữa là thử lại, bánh vẫn hiện (Codex PR 1073).
+		bo = json.dumps([{"url": u1}, {"url": u2}])
+		with patch.object(bw, "_anh_ve_may", side_effect=Exception("giả lập lỗi tải ảnh")):
+			la("app lỗi thì báo", bw.luu(khoa, bo, "", "", bw.DANG_HIEN)["anh_app"], -1)
+		la("ảnh món còn như cũ", anh(), [u2, u1, u2])
+		la("lưu lần nữa thì hai món được đổi", (bw.luu(khoa, bo, "", "", bw.DANG_HIEN)["anh_app"], anh()), (2, [u1, u1, u1]))
+		la("bánh vẫn hiện, lưu tiếp không đụng nữa", (frappe.db.get_value(bw.DT, ten, "trang_thai"),
+			bw.luu(khoa, bo, "", "", bw.DANG_HIEN)["anh_app"]), (bw.DANG_HIEN, 0))

@@ -81,6 +81,41 @@ def _():
 	la("hỏng: món giữ ảnh cũ, có báo", (r["anh_app"], mon, len(loi)), (-1, MON, 1))
 
 
+@ca("v1092 đưa ảnh vào app bị lỗi: lần Lưu bánh sau tự thử lại, bánh vẫn hiện, xong thì thôi")
+def _():
+	def viec():
+		ra, tai = [], {"b": b""}
+		with patch.object(bw, "_byte_anh", lambda u: tai["b"]):
+			ra.append(_luu(NGOAI, DUNG)()["anh_app"])
+			ra.append(_luu(NGOAI, DUNG)()["anh_app"])
+			tai["b"] = b"anh"
+			ra.append(_luu(NGOAI, DUNG)()["anh_app"])
+			tai["b"] = b""
+			ra.append(_luu(NGOAI, DUNG)()["anh_app"])
+		return ra, bw._doc_khoa("hannari")
+	(ra, bg), mon, _l = _chay(viec, [DUNG, NGOAI], MON)
+	la("lỗi, vẫn lỗi, thử lại được, rồi không đụng nữa", ra, [-1, -1, 3, 0])
+	dung("mọi size nhận ảnh", all(a.startswith("/files/web-") for a in mon.values()))
+	la("bánh vẫn hiện, không còn dấu", (bg.trang_thai, [x.get(bw.CHO_APP) for x in bw.doc_anh(bg.anh)]), (bw.DANG_HIEN, [None, None]))
+
+
+@ca("v1092 ảnh đầu tiên tải lên mà app lỗi: Lưu bánh thử lại; đổi bìa khác thì dấu cũ mất")
+def _():
+	def viec():
+		loi = bw.them_anh("hannari", NGOAI)["anh_app"]
+		with patch.object(bw, "_byte_anh", lambda u: b"anh"):
+			return loi, _luu(NGOAI)()["anh_app"]
+	r, _m, _l = _chay(viec, [], MON)
+	la("lỗi rồi được", r, (-1, 3))
+
+	def doi():
+		_luu(NGOAI, DUNG)()
+		_luu(DUNG, NGOAI)()
+		return bw.doc_anh(bw._doc_khoa("hannari").anh)
+	r, mon, _l = _chay(doi, [DUNG, NGOAI], MON)
+	la("bìa mới vào app, không ảnh nào còn dấu", (mon, [x.get(bw.CHO_APP) for x in r]), (dict.fromkeys(MON, DUNG), [None, None]))
+
+
 @ca("v1092 bù ảnh: chỉ món đang trống, không đổi món đã có ảnh")
 def _():
 	r, mon, _l = _chay(lambda: bw.bu_anh_mon(["BW-1"]), [DUNG], {"A": "", "B": None, "C": SAI})

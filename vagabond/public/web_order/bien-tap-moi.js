@@ -1418,7 +1418,7 @@
   function banSua(x) { return x ? {anh: x.anh.map(a => ({url: a.url})), mo_ta: x.mo_ta || '', tang: x.tang || '', di_ung: x.di_ung || '', bao_quan: x.bao_quan || '', seo_tieu_de: x.seo_tieu_de || '', seo_mo_ta: x.seo_mo_ta || '', duong_link: x.duong_link || '', hien: x.trang_thai === DANG_HIEN,
     kem: Array.isArray(x.kem_theo) ? x.kem_theo.map(e => ({ma: e.ma, size: e.size || ''})) : null} : null; }
   function moBanh(x) {
-    banhChon = x ? x.khoa : ''; bBao = '';
+    banhChon = x ? x.khoa : ''; bBao = x && x.anh[0] && x.anh[0].cho_app ? CAU_ANH_APP : '';
     bSua = banSua(x);
     bGoc = bSua ? JSON.stringify(bSua) : '';
   }
@@ -1694,7 +1694,7 @@
     ve();
   }
   /* Máy chủ trả anh_app = -1: thẻ Bánh đã lưu nhưng ảnh món trong app chưa đổi theo. */
-  const CAU_ANH_APP = 'Web đã đổi ảnh, nhưng ảnh món trong app chưa đổi theo. Bấm ✕ bỏ ảnh bìa, lưu, tải lại ảnh rồi lưu lần nữa.';
+  const CAU_ANH_APP = 'Web đã đổi ảnh, nhưng ảnh món trong app chưa đổi theo. Bấm Lưu bánh để máy thử lại.';
   async function luuBanh(khoaBanh) {
     if (ban || !bSua) return;
     if (bSua.hien && !bSua.anh.length) { bBao = 'Thêm ít nhất một ảnh trước khi bật Hiện trên web.'; ve(); return; }
