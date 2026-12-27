@@ -2491,9 +2491,9 @@ Quán đặt sỉ trên web. Sales duyệt, đặt giá, chốt ngày, phân cô
 
 **Lưu ý**
 - Giá sỉ và ai được duyệt: việc này do giám đốc quyết.
-- Quán điền nơi giao lúc đặt trên web, lần sau tự điền.
+- Quán điền nơi giao lúc đặt web, lần sau tự điền.
 - Chưa chốt ngày, hoặc trả trước chưa đủ tiền, thì chưa phân công được.
-- Dời ngày, huỷ đơn: vận đơn tự đổi theo. Khách chưa đồng ý ngày mới thì vận đơn tạm dừng. Đã gọi xe hãng thì tự sửa chuyến trên ứng dụng của hãng.
+- Dời ngày, huỷ đơn: vận đơn tự đổi theo. Khách chưa đồng ý ngày mới thì vận đơn tạm dừng. Đã gọi xe hãng thì tự sửa chuyến trên ứng dụng hãng.
 - Người giao không thu tiền đơn sỉ.
 - Đơn sỉ đặt trên web không đổ về Pancake. Đơn nằm ở màn Đơn sỉ web trên app, kèm tin báo vào nhóm Zalo Bán hàng (và nhóm Sản xuất khi tới ngày làm).
 
