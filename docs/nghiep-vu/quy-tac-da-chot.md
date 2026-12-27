@@ -343,4 +343,5 @@
 - Link chỉ thanh toán được trong 24 giờ kể từ lần gửi gần nhất (`han_tra`), trang đếm ngược. Hết hạn thì ẩn cách trả, đơn không tự huỷ, tiền về trễ vẫn khớp. Đơn đã đi giao, đã sẵn sàng thì không tính hạn.
 - Thẻ qua link cho đơn trong sổ đơn ERP (`the_so_don.py`): OnePay báo thành công thì ghi vào ô OnePay của đơn, mỗi giao dịch một lần, không lập phiếu thu, không bút toán. Hoá đơn nháp mang phương thức OnePay, kế toán chốt như mọi đơn. Trả dư hay đơn đã huỷ thì kế toán nhận tin hoàn.
 - Trang của khách không lộ địa chỉ nhà, chỉ ghi phường và tỉnh. Chữ theo mục B1b của `docs/quy-tac-chu-erp.md`.
-- Ca chốt `thu_mot_link_1085`, `thu_the_so_don_1085`.
+- Khách bấm Trả lời một tin cũ thì khung chat hiện tin gốc như Pancake (anh Việt 27/12/2026). Một nguồn `trich_tin.py`: Pancake gửi kèm nội dung tin gốc; Meta, Zalo OA, WhatsApp chỉ gửi mã nên tra dòng tin đã lưu.
+- Ca chốt `thu_mot_link_1085`, `thu_the_so_don_1085`, `thu_trich_tin_1085`.

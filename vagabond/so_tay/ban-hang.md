@@ -3240,7 +3240,7 @@ Khách vừa nhắn Facebook, vừa nhắn Instagram, Zalo thì danh sách chỉ
 - Giai đoạn, xếp loại là của từng kênh. Mã QR, link thẻ gửi ra kênh đang chọn.
 
 ## Chat tư vấn khách: khách chờ tiếp theo, gõ / ra câu mẫu
-Từ khoá: khách chờ tiếp theo, chờ lâu nhất, sót khách, chưa trả lời, câu mẫu, gõ dấu gạch chéo, phím tắt, nút mờ, trả lời nhanh
+Từ khoá: khách trả lời tin nào, trích tin, chưa trả lời in đậm, khách chờ tiếp theo, chờ lâu nhất, sót khách, chưa trả lời, câu mẫu, gõ dấu gạch chéo, phím tắt, nút mờ, trả lời nhanh
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -3255,6 +3255,8 @@ Từ khoá: khách chờ tiếp theo, chờ lâu nhất, sót khách, chưa tr�
 - Nút Khách chờ tiếp theo chỉ tính kênh đã bật gửi trong hệ thống. Kênh còn trả lời trên Pancake thì xem ở chip Chưa trả lời.
 - Nút gửi bị mờ: kênh chưa bật gửi hoặc đã hết giờ nhắn, dòng chữ phía trên nói rõ lý do. Vẫn lên đơn được.
 - Số đỏ cạnh giờ là số tin mới. Đổi giai đoạn, loại chat ở đầu khung chat.
+- Khách bấm Trả lời một tin cũ thì trong tin có khung ghi tin đó. Bấm khung là nhảy tới tin gốc.
+- Dòng tin in đậm trong danh sách là chưa trả lời. Mở xem thì hết số đỏ, trả lời rồi mới hết đậm.
 
 ## Chat tư vấn khách: công ty hay xuất hoá đơn của khách
 Từ khoá: công ty của khách, xuất hoá đơn công ty, mã số thuế khách, thông tin xuất hoá đơn, email nhận hoá đơn, VAT

@@ -109713,6 +109713,10 @@ function htkCss() {
     '.hk-bb.t{background:var(--ui-ink,#121619);color:#fff;margin-left:auto;border-bottom-right-radius:6px}',
     '.hk-bb.loi{background:#FBEAE6;color:var(--ui-loi,#c0392b);border:1px solid #f2c4b9}',
     '.hk-bb a{display:inline-block;max-width:100%;padding:12px 0;margin:-10px 0;color:var(--ui-nhan,#0b7285);text-decoration:underline;text-underline-offset:3px}.hk-bb.t a{color:#8EEAF8}',
+    '.hk-tr{display:flex;align-items:center;gap:10px;box-sizing:border-box;min-height:48px;max-width:100%;margin:0 0 6px;padding:6px 10px;border-left:3px solid var(--ui-robin-text,#0b7c93);border-radius:8px;background:#eef1f4;color:var(--ui-ink,#121619);cursor:pointer;white-space:normal}',
+    '.hk-tr .c{flex:1;min-width:0;line-height:1.4}.hk-tr b,.hk-tr .c span{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hk-tr .c span{color:var(--ui-text-2,#5a6070)}',
+    '.hk-tr .a{flex:none;position:relative;width:44px;height:44px}.hk-bb .hk-tr img{width:44px;height:44px;object-fit:cover;border-radius:6px}.hk-tr i{position:absolute;right:2px;bottom:2px;padding:1px 5px;border-radius:6px;background:rgba(18,22,25,.72);color:#fff;font-size:13px;font-style:normal;line-height:1.3}',
+    '.hk-bb.hk-sang{outline:3px solid var(--ui-robin-text,#0b7c93);outline-offset:2px}',
     '.hk-bb img{display:block;max-width:220px;max-height:260px;border-radius:12px}',
     '.hk-bg{font-size:13px;color:var(--ui-text-3,#8a90a0);margin:0 4px 12px}',
     '.hk-bb[data-tinra]{box-sizing:border-box;min-height:44px}',
@@ -110435,6 +110439,21 @@ function htkChuLink(chu) {
     return '<a href="' + h(u) + '" target="_blank" rel="noopener noreferrer">' + h(u) + '</a>' + h(duoi);
   }).join('');
 }
+/* v1085 (anh Việt 27/12/2026): khách bấm Trả lời một tin cũ thì trong bong bóng có khung trích tin gốc, như Zalo và Pancake.
+   Bấm khung trích thì cuộn tới tin gốc. THUẦN. */
+function htkTrich(q, tenKhach) {
+  if (!q) return '';
+  var ten = q.ten || (q.chieu === 'Ra' ? 'The Vagabond' : q.chieu === 'Vào' ? tenKhach || 'Khách' : 'Trả lời tin');
+  return '<div class="hk-tr" data-goc="' + h(q.tin || '') + '" role="button" tabindex="0" data-phim="1" title="Xem tin gốc"><span class="c"><b>' + h(ten) + '</b><span>' + h(q.chu || 'Tin trước đó') + '</span></span>' +
+    (/^https?:\/\//.test(q.anh || '') ? '<span class="a"><img src="' + h(q.anh) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()">' + (+q.so_anh > 1 ? '<i>+' + (+q.so_anh - 1) + '</i>' : '') + '</span>' : '') + '</div>';
+}
+function htkToiTin(tinw, ma) {
+  var b = ma && Array.prototype.filter.call(tinw.querySelectorAll('[data-tin]'), function (x) { return x.getAttribute('data-tin') === ma; })[0];
+  if (!b) return toast(ma && tinw.querySelector('[data-cu]') ? 'Tin gốc nằm ở phần cũ hơn. Bấm Xem tin cũ hơn ở đầu khung chat.' : 'Tin gốc không còn trong app.');
+  b.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  b.classList.add('hk-sang');
+  setTimeout(function () { b.classList.remove('hk-sang'); }, 1600);
+}
 function htkODay(c) { return !c || (c.scrollHeight - c.scrollTop - c.clientHeight < 80); }
 function htkXuongDay(c) { if (c) setTimeout(function () { c.scrollTop = c.scrollHeight; }, 30); }
 
@@ -110465,7 +110484,7 @@ function htkVeDaiTin(el, ht, o) {
     var ra = t.chieu === 'Ra';
     /* v764: thẻ món đã gửi vẽ lại thành thẻ có ảnh như khách thấy. */
     if (t.loai === 'Thẻ món' && t.the_mon && t.the_mon.length && t.trang_thai !== 'Lỗi') {
-      html += '<div class="hk-bb t hk-bbt">' + t.the_mon.map(htkTheMon).join('') + '</div>';
+      html += '<div class="hk-bb t hk-bbt" data-tin="' + h(t.name) + '">' + t.the_mon.map(htkTheMon).join('') + '</div>';
       html += '<div class="hk-bg p">' + htkKenhTin(m, t) + h((t.nguon === 'Trang hoặc Pancake' ? 'Gửi từ Pancake hoặc Trang' : (t.ten_nguoi || 'Sales')) + ' · ' + htkGio(t.luc) +
         ' · ' + t.the_mon.length + ' thẻ món' + (t.trang_thai === 'Đang gửi' ? ' · đang gửi' : t.trang_thai === 'Chưa rõ' ? ' · Chưa biết khách đã nhận chưa' : '')) + daXem(t) + '</div>';
       return;
@@ -110478,7 +110497,7 @@ function htkVeDaiTin(el, ht, o) {
     /* v811 (#774 mục 7.2): tin tiệm đã gửi bấm được: Lưu làm câu mẫu, đánh giá câu trợ lý. */
     var bam = ra && t.trang_thai === 'Đã gửi' && (t.loai || 'Chữ') === 'Chữ' && t.noi_dung;
     if (!ra && t.nguoi_gui) html += '<div class="hk-ngn">' + h(t.nguoi_gui) + '</div>';
-    html += '<div class="hk-bb ' + (ra ? 't' : 'k') + (loi ? ' loi' : '') + '"' + (bam ? ' data-tinra="' + h(t.name) + '" role="button" tabindex="0" data-phim="1" title="Lưu làm câu mẫu, đánh giá"' : '') + '>' + nd + '</div>';
+    html += '<div class="hk-bb ' + (ra ? 't' : 'k') + (loi ? ' loi' : '') + '" data-tin="' + h(t.name) + '"' + (bam ? ' data-tinra="' + h(t.name) + '" role="button" tabindex="0" data-phim="1" title="Lưu làm câu mẫu, đánh giá"' : '') + '>' + htkTrich(t.trich, x.ten_hien) + nd + '</div>';
     var phu = htkGio(t.luc);
     if (ra) {
       var ai = t.nguon === 'Trợ lý' ? 'Trợ lý soạn' + (t.ten_nguoi ? ', ' + t.ten_nguoi + ' duyệt' : ' và tự gửi') :
@@ -110538,9 +110557,10 @@ function htkVeDaiTin(el, ht, o) {
     if (dgt) dgt.onclick = function () { htkDanhGia(id, 'tot', '', function () { htkNapLai(el, ht, o); }); };
     if (dgc) dgc.onclick = function () { htkChonLyDo(id, function () { htkNapLai(el, ht, o); }); };
   });
+  tinw.querySelectorAll('[data-goc]').forEach(function (b) { b.onclick = function () { htkToiTin(tinw, b.dataset.goc); }; });
   tinw.querySelectorAll('[data-tinra]').forEach(function (b) {
     b.onclick = function (e) {
-      if (e && e.target && e.target.closest && e.target.closest('a')) return; /* bấm link thì mở link, không mở Lưu làm câu mẫu */
+      if (e && e.target && e.target.closest && e.target.closest('a,.hk-tr')) return; /* bấm link thì mở link, không mở Lưu làm câu mẫu */
       var t = m.tin.filter(function (x) { return x.name === b.dataset.tinra; })[0]; if (t) htkTinRa(el, ht, o, t);
     };
   });

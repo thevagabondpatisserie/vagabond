@@ -26,7 +26,7 @@ const nghi = async () => { for (let i = 0; i < 8; i++) await new Promise(r => se
   ra.dau_cau = a[0] === 'https://x.vi-du.test/don-hang/1-ab?a=1&b=2';
   ctx.htkTinRa = () => { mo++; };
   const bb = el.querySelector('[data-tinra]');
-  bb.onclick({target: {closest: s => s === 'a' ? {} : null}}); ra.bam_link = mo === 0;
+  bb.onclick({target: {closest: s => s.split(',').indexOf('a') >= 0 ? {} : null}}); ra.bam_link = mo === 0;
   bb.onclick({target: {closest: () => null}}); ra.bam_tin = mo === 1;
   ctx.HTK_MO = {el, ht: 'HT1', o};
   const thu = async f => { goi = []; cuon.scrollTop = 100; await f(); await nghi(); return goi.includes('mo') && cuon.scrollTop === 5000; };

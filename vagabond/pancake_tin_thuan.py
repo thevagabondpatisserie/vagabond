@@ -260,6 +260,10 @@ LOAI_STORY = {"instagram_story_reply": "[Trả lời tin story]", "story_reply":
 	"instagram_story_mention": "[Nhắc tiệm trong tin story]"}
 
 
+# v1085: khách bấm Trả lời một tin cũ thì Pancake kèm tin đó ở đây.
+LOAI_TRICH = "replied_message"
+
+
 def dinh_kem(a):
 	"""Một đính kèm Pancake -> (loại, chữ, đường dẫn) để ghi tin."""
 	from vagabond import hop_thu_thuan as t
@@ -272,6 +276,26 @@ def dinh_kem(a):
 		return "Khác", ("[Liên kết] " + ten) if ten else "[Liên kết]", _tep(a)
 	loai = t._loai_tep("video" if "video" in kieu else kieu)
 	return loai, t._chu_tep(loai), _tep(a)
+
+
+def tin_goc(kenh, trang, m, nhom=False):
+	"""v1085: tin khách đang trả lời. Pancake để trong đính kèm loại replied_message (mã, người nhắn, chữ, ảnh của tin gốc);
+	trả lời story nằm ở đính kèm loại riêng. Mọi kênh cùng một dạng."""
+	from vagabond import hop_thu_thuan as t, trich_tin
+
+	for a in m.get("attachments") or []:
+		if not isinstance(a, dict):
+			continue
+		if a.get("type") == LOAI_TRICH:
+			tep = [dinh_kem(b) for b in a.get("attachments") or [] if isinstance(b, dict)]
+			anh = [x[2] for x in tep if x[0] == "Ảnh"]
+			ra = la_tin_trang(a, trang)
+			ten = str((a.get("from") or {}).get("name") or "") if nhom and not ra else ""
+			return trich_tin.trich(t.khoa_tin(kenh, a["id"]) if a.get("id") else "", ("Ra" if ra else "Vào") if a.get("from") else "", ten,
+				chu_tin(a) or (tep[0][1] if tep and not anh else ""), anh[0] if anh else "", len(anh))
+		if str(a.get("type") or "").lower() in LOAI_STORY and "reply" in str(a["type"]).lower():
+			return trich_tin.trich(chieu="Ra", chu=trich_tin.CHU_STORY, anh=dinh_kem(a)[2])
+	return {}
 
 
 def doc_tin(kenh, trang, ht, ds_tin, tu_giay):
@@ -295,7 +319,9 @@ def doc_tin(kenh, trang, ht, ds_tin, tu_giay):
 		chu = chu_tin(m)
 		if not chu and not tep:
 			continue
-		chung = {"quang_cao": qc, "ten": ten}
+		# v1085: tin gốc được trích không phải tệp của tin này.
+		tep = [a for a in tep if a.get("type") != LOAI_TRICH] or ([] if chu else [{}])
+		chung = {"quang_cao": qc, "ten": ten, "trich": tin_goc(kenh, trang, m, nhom)}
 		chieu = "Ra" if la_tin_trang(m, trang) else "Vào"
 		ms = int(luc * 1000)
 		# v1082: trong nhóm phải biết ai nhắn; tin của tiệm thì đã có tên Sales hay "Gửi từ Pancake".

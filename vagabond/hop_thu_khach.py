@@ -27,7 +27,7 @@ import frappe
 from frappe.utils import cint, get_datetime, now_datetime
 
 from vagabond import hop_thu_thuan as t
-from vagabond import pancake_tin_thuan as P
+from vagabond import pancake_tin_thuan as P, trich_tin
 
 DT_HT = "Vagabond Hoi Thoai"
 DT_TIN = "Vagabond Tin Nhan"
@@ -168,6 +168,7 @@ def ghi_tin(tin, nguon="Meta"):
 		return ""
 	ma_tin = t.khoa_tin(tin["kenh"], tin["ma_tin"])
 	if frappe.db.exists(DT_TIN, {"ma_tin": ma_tin}):
+		trich_tin.bu(ma_tin, tin.get("trich"))
 		return ""
 	ht, moi = _hoi_thoai_cua(tin)
 	if not ht:
@@ -183,7 +184,7 @@ def ghi_tin(tin, nguon="Meta"):
 		"doctype": DT_TIN, "hoi_thoai": ht, "chieu": tin["chieu"], "loai": tin.get("loai") or "Chữ",
 		"noi_dung": tin.get("noi_dung") or "", "tep": tin.get("tep") or "", "ma_tin": ma_tin, "luc": luc,
 		"nguon": "Khách" if vao else "Trang hoặc Pancake", "trang_thai": "Đã nhận" if vao else "Đã gửi",
-		"nguoi_gui": tin.get("nguoi_gui") or "",
+		"nguoi_gui": tin.get("nguoi_gui") or "", "trich": json.dumps(tin["trich"], ensure_ascii=False) if tin.get("trich") else None,
 	})
 	# v1082 nhóm Zalo: nhiều người chung một khung, nên số điện thoại, xưng hô không đoán từ tin và trợ lý không đọc, không soạn.
 	nhom = P.la_nhom(tin["ma_khach"])
@@ -999,7 +1000,7 @@ def mo(ht=None, truoc=None, tu_chon=0):
 	if truoc:
 		loc["luc"] = ["<", truoc]
 	tin = frappe.get_all(DT_TIN, filters=loc, fields=["name", "hoi_thoai", "chieu", "loai", "noi_dung", "tep", "luc", "nguon",
-		"nguoi", "nguoi_gui", "trang_thai", "loi", "dua_tren", "the_mon", "chu_de", "danh_gia"], order_by="luc desc, creation desc",
+		"nguoi", "nguoi_gui", "trang_thai", "loi", "dua_tren", "the_mon", "chu_de", "danh_gia", "trich"], order_by="luc desc, creation desc",
 		limit_page_length=TRANG_TIN + 1)
 	con_cu = 1 if len(tin) > TRANG_TIN else 0
 	tin = list(reversed(tin[:TRANG_TIN]))
@@ -1012,6 +1013,7 @@ def mo(ht=None, truoc=None, tu_chon=0):
 	for x in tin + ghi_chu:
 		x["ten_nguoi"] = ten.get(x.nguoi or "", "")
 		x["luc"] = str(x.luc or "")
+	trich_tin.gan(tin)
 	for x in tin:
 		# v764: thẻ món đã gửi, app vẽ lại thành thẻ có ảnh.
 		try:
