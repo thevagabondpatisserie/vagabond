@@ -1,25 +1,5 @@
 # Chăm sóc khách hàng
 
-## Phân hệ Khách hàng và phân hệ Marketing
-
-Từ khoá: phân hệ Marketing, phân hệ Khách hàng, không thấy Marketing, mất ô chiến dịch, Sales thấy Marketing, quyền phân hệ
-
-| Ai dùng | Màn hình | Nút chính |
-|---|---|---|
-| Sales, Quầy, Marketing, quản lý | Trang chủ | [[Khách hàng]], [[Marketing]] |
-
-Từ bản 1101, trang chủ tách hai phân hệ theo người làm:
-
-| Ai | Phân hệ | Ô |
-|---|---|---|
-| Sales, Quầy | Khách hàng | Hôm nay, Danh sách gọi của tôi, Tra cứu khách hàng, Tìm khách sỉ |
-| Marketing, quản lý cửa hàng, giám đốc | Marketing | Kế hoạch marketing, Brief thiết kế, Nhóm khách, Sổ đồng ý nhận tin, Chiến dịch, Hiệu quả chiến dịch, Tin Zalo tự động, Mẫu tin Zalo, Bài đăng mạng xã hội, Quảng cáo Meta, Food App, Món đi kèm |
-
-**Lưu ý**
-- Kế toán vẫn thấy Quảng cáo Meta, Lãi và quảng cáo Food App để đối soát.
-- Đề xuất món mới vẫn ở phân hệ Sản xuất, nhóm Công thức.
-- Link cũ phan-he-khach-hang vẫn mở phân hệ Khách hàng.
-
 ## Hỏi khách đồng ý nhận tin ưu đãi
 Từ khoá: đồng ý nhận tin, hỏi khách, nhận tin ưu đãi, chưa hỏi, từ chối, consent, opt in, opt out, Zalo, gọi điện, email, khách từ chối hết, quét mã Zalo OA, quan tâm OA
 
@@ -243,7 +223,7 @@ Từ khoá: danh sách gọi, gọi khách, khách được chia, chép tin Zalo
 |---|---|---|
 | Sales | Danh sách gọi của tôi (/danh-sach-goi-cua-toi) | [[Gọi]], [[Chép tin]], [[Kết quả]] |
 
-Khách quản lý chia cho bạn trong các chiến dịch đang chạy. Số đỏ trên ô là số khách bạn còn phải gọi.
+Khách được chia trong các chiến dịch đang chạy. Số đỏ trên ô là số khách còn phải gọi.
 
 **Các bước**
 1. Phân hệ Khách hàng, bấm [[Danh sách gọi của tôi]].
@@ -251,7 +231,7 @@ Khách quản lý chia cho bạn trong các chiến dịch đang chạy. Số đ
 3. Bấm [[Gọi]] để gọi, hoặc [[Chép tin]] rồi mở Zalo của bạn dán tin gửi khách.
 4. Bấm [[Kết quả]], chọn Quan tâm, Đã đặt đơn, Không nghe máy, Hẹn gọi lại hoặc Không muốn nhận tin nữa.
 5. Gõ ghi chú nếu cần, bấm [[Lưu kết quả]].
-6. Lọc chip [[Chưa gọi]], [[Hẹn gọi lại]], [[Đã xong]]; tìm theo tên hoặc số điện thoại.
+6. Lọc chip [[Chưa gọi]], [[Hẹn gọi lại]], [[Đã xong]]; tìm theo tên, số điện thoại.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -265,6 +245,7 @@ Khách quản lý chia cho bạn trong các chiến dịch đang chạy. Số đ
 - Dòng ghi khách đã rút đồng ý hoặc xin không nhận quảng cáo: không gọi, không nhắn, vẫn ghi kết quả được.
 - Không nghe máy hay Hẹn gọi lại thì khách chuyển sang Hẹn gọi lại.
 - Chọn Không muốn nhận tin nữa là khách bị loại khỏi mọi chiến dịch sau.
+- Bản 1101: chiến dịch, tin Zalo chuyển sang phân hệ Marketing.
 
 ## Xem hiệu quả chiến dịch
 Từ khoá: hiệu quả chiến dịch, đo chiến dịch, doanh thu chiến dịch, nhóm đối chứng, mang về thêm, tỷ lệ mua, bình quân mỗi khách, đơn dùng mã, kết thúc chiến dịch, ROI

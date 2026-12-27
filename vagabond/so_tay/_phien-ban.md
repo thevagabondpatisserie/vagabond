@@ -13,9 +13,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 
 ## v1101
-- Phân hệ Khách hàng và phân hệ Marketing
-Mới: Sales, Quầy chỉ thấy phân hệ Khách hàng. Việc Marketing (chiến dịch, tin Zalo, bài đăng, quảng cáo) nằm ở phân hệ Marketing riêng. | Phân hệ Khách hàng và phân hệ Marketing
-Việc Marketing: Mở phân hệ Marketing trên trang chủ thay cho Khách hàng & Marketing. | Phân hệ Khách hàng và phân hệ Marketing
+- Gọi khách theo Danh sách gọi của tôi
+Mới: Sales, Quầy chỉ thấy phân hệ Khách hàng. Việc Marketing (chiến dịch, tin Zalo, bài đăng, quảng cáo) nằm ở phân hệ Marketing riêng. | Gọi khách theo Danh sách gọi của tôi
+Việc Marketing: Mở phân hệ Marketing trên trang chủ thay cho Khách hàng & Marketing. | Gọi khách theo Danh sách gọi của tôi
 ## v1098
 - Tìm mã hàng trong ô chọn: gõ vài chữ đầu
 Mới: Máy tự nhớ hãng của mọi món từng mua, gõ tên hãng là ra món mà không cần ai khai. | Tìm mã hàng trong ô chọn: gõ vài chữ đầu
