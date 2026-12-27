@@ -27,6 +27,11 @@ Mới: Bill Tạm tính trên app có mục Đổi điểm tích lũy để qu�
 Việc Sales / Quầy: Cuối ca nhìn thẻ bill tạm tính chưa thu ở màn Tính tiền, khách đã trả thì chốt, khách không lấy thì huỷ. | Bill tạm tính chưa thu trên màn Tính tiền
 Việc Sales / Quầy: Khách muốn dùng điểm thì mời khách mở Đơn của bàn, đăng nhập, bấm Dùng ở dòng Điểm tích lũy. | Đổi điểm tích lũy trên bill Tạm tính
 
+## v1124
+- Khách chuyển khoản không ghi mã đơn: máy tự nối tiền vào đơn VGB
+Mới: Khách chuyển khoản mà không ghi mã đơn, máy tự nối tiền vào đơn mã VGB khi đúng số tiền và chỉ có một đơn đang chờ số đó. | Khách chuyển khoản không ghi mã đơn: máy tự nối tiền vào đơn VGB
+Việc Sales / Quầy: Mở đơn thấy dòng "Máy đã nhận" mà không phải tiền của khách này thì bấm Gỡ. | Khách chuyển khoản không ghi mã đơn: máy tự nối tiền vào đơn VGB
+
 ## v1123
 - Không đổi thao tác: Cập nhật site giữ nguyên nguồn cung mùa vụ và các cài đặt đã chọn; không gieo lại dữ liệu đã bỏ.
 

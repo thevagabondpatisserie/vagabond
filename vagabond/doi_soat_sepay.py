@@ -421,6 +421,15 @@ def chu_cua_giao_dich(ds_gd, bo_qua_loai=None, bo_qua_phieu=None, bo_qua_hoa_don
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "doi_soat_sepay: hoi chu phieu quy")
 		if cho_bo or khoa:raise
+	# v1124: khoản không mang mã đã nối vào đơn ERP (noi_tien_don) là của đơn đó.
+	try:
+		from vagabond import noi_tien_don
+
+		for ma, chu in noi_tien_don.chu_cua(muon, bo_qua_hoa_don, khoa).items():
+			ra.setdefault(ma, chu)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "doi_soat_sepay: hoi chu don ERP")
+		if cho_bo or khoa:raise
 	if khoa:
 		_chu_trong_khoa(muon, ra)
 	return ra
