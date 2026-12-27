@@ -57,10 +57,10 @@ class _May:
 			raise AssertionError(q)
 		if "tabSingles" in q:
 			la_cd = args and x.O_CAI_DAT in tuple(args)
-			self.vet.append("cai_dat" if la_cd else "khoa")
+			self.vet.append(("cai_dat_khoa" if "for update" in q else "cai_dat") if la_cd else "khoa")
 			if not la_cd:
 				return [("pancake_shop_id",)]
-			v = self.cd(self.vet) if callable(self.cd) else self.cd
+			v = self.cd(self.vet, "for update" in q) if callable(self.cd) else self.cd
 			return [(v,)] if v is not None else []
 		if "Mua Vu" in q:
 			return [("NOEL",)]
@@ -146,10 +146,15 @@ def _khoa():
 	m = _May(don=[_don("2027-01-05", 4)])
 	la("chiếc thứ năm", m.chay(g.kiem_va_giu, _hang("K12", 1), "2027-01-05")[0], [])
 	i = m.vet.index("khoa")
-	dung("sau khoá đọc lại cài đặt rồi mới đếm: %s" % m.vet, m.vet[i + 1:i + 4] == ["cai_dat", "btp_khoa", "don_khoa"])
+	dung("sau khoá đọc lại cài đặt rồi mới đếm: %s" % m.vet, m.vet[i + 1:i + 4] == ["cai_dat_khoa", "btp_khoa", "don_khoa"])
 	dung("không đếm đơn trước khoá", not {"don", "don_khoa"} & set(m.vet[:i]))
-	ha = _May(cd=lambda vet: '{"den":"2027-01-31","tran":1}' if "khoa" in vet else CH, don=[_don("2027-01-05", 1)])
-	dung("trần vừa hạ còn 1 trong lúc chờ khoá: theo số mới", "còn 0 cái" in ha.chay(g.kiem_va_giu, _hang("K12", 1), "2027-01-05")[0][0])
+	# Codex #1078: như MariaDB REPEATABLE READ, câu đọc thường luôn trả ảnh chụp cũ (trần 5), chỉ câu có khoá thấy số vừa lưu.
+	for ten, moi in (("hạ trần còn 1", '{"den":"2027-01-31","tran":1}'), ("đóng ngày xa", '{"den":"","tran":5}')):
+		ha = _May(cd=lambda vet, khoa, moi=moi: moi if khoa else CH, don=[_don("2027-01-05", 1)])
+		dung(ten + " trong lúc khách gửi đơn: theo số mới", "còn 0 cái" in "".join(ha.chay(g.kiem_va_giu, _hang("K12", 1), "2027-01-05")[0]))
+	# Ngược lại: ảnh chụp đang đóng thì không được bỏ kiểm.
+	dong = _May(cd='{"den":"","tran":5}')
+	dung("đang đóng: hết chỗ, không phải nhận không giữ", "còn 0 cái" in "".join(dong.chay(g.kiem_va_giu, _hang("K12", 1), "2027-01-05")[0]))
 
 
 @ca("v1096 cửa nhận đơn: trong khoảng thì theo trần, sau ngày cuối thì nói rõ ngày cuối, bánh không nhận xa nhắc 3 ngày tới; cài đặt đóng hoặc đọc hỏng thì như trước")
@@ -163,13 +168,13 @@ def _cua():
 	r = m.chay(ton.kiem, _hang("C12", 1), "2027-01-05")
 	dung("bánh thôi làm: %s" % r, len(r) == 1 and "nhận trong 3 ngày tới" in r[0] and "05/01/2027" in r[0])
 
-	def hong(vet):
+	def hong(vet, khoa):
 		raise RuntimeError("giả lập đứt kết nối")
 	for ten, cd in (("bỏ trống ngày cuối", '{"den":"","tran":5}'), ("trần 0", '{"den":"2027-01-31","tran":0}'), ("cài đặt hỏng", "{"), ("đọc lỗi", hong)):
 		n = _May(cd=cd)
 		r = n.chay(ton.kiem, _hang("K12", 1), "2027-01-05")
 		dung("%s: chặn như trước (%s)" % (ten, r), len(r) == 1 and "nhận trong 3 ngày tới" in r[0] and "Zalo" not in r[0])
-		la(ten + ": không giữ, không khoá", (n.chay(g.kiem_va_giu, _hang("K12", 1), "2027-01-05"), "khoa" in n.vet), (([], None), False))
+		dung(ten + ": cửa giữ hàng cũng chặn", "còn 0 cái" in "".join(n.chay(g.kiem_va_giu, _hang("K12", 1), "2027-01-05")[0]))
 
 
 # ------------------------------------------------------------ thẻ web, màn Kiểm bánh, bản in sẵn
@@ -231,6 +236,7 @@ def _luu():
 	for vai in ("Sales Manager", "Bếp trưởng", "Giám đốc"):
 		goi([vai], "2027-01-20", 3)
 	la("ba vai được đổi", len(ghi), 3)
+	dung("lưu xếp hàng với cửa giữ hàng (đọc có khoá)", "cai_dat_khoa" in m.vet and "cai_dat" not in m.vet)
 	la("đúng ô", ghi[0][:2], ("Vagabond Settings", x.O_CAI_DAT))
 	d = json.loads(ghi[0][2])
 	la("nội dung", (d["den"], d["tran"], d["nguoi"], bool(d["luc"])), ("2027-01-20", 3, "Người Thử", True))

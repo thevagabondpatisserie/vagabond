@@ -116,12 +116,16 @@ def bang_ngay(ma, giu, tran):
 
 # ------------------------------------------------------------- phần chạm hệ
 
-def cau_hinh():
-	"""Cài đặt đang dùng. Đọc hỏng thì coi như KHÔNG mở (web về ba ngày như trước)."""
+def cau_hinh(khoa=False):
+	"""Cài đặt đang dùng. Đọc hỏng thì coi như KHÔNG mở (web về ba ngày như trước).
+
+	`khoa`: đọc CÓ KHOÁ, dùng ở cửa giữ hàng và lúc lưu (Codex #1078). Câu đọc thường trong
+	giao dịch đang mở chỉ thấy ảnh chụp cũ, nên đọc lại sau khi chờ khoá vẫn ra trần cũ."""
 	import frappe
 
 	try:
-		ds = frappe.db.sql("select value from `tabSingles` where doctype=%s and field=%s", ("Vagabond Settings", O_CAI_DAT))
+		ds = frappe.db.sql("select value from `tabSingles` where doctype=%s and field=%s" + (" for update" if khoa else ""),
+			("Vagabond Settings", O_CAI_DAT))
 		return chuan((ds[0][0] or "") if ds else "")
 	except Exception:
 		try:
@@ -194,7 +198,8 @@ def luu(den, tran, nay):
 	import frappe
 	from frappe.utils import now_datetime
 
-	cu = cau_hinh()
+	# Xếp hàng với cửa giữ hàng: đơn đang giữ xong mới đổi, đơn sau thấy số mới.
+	cu = cau_hinh(khoa=True)
 	iso, so = kiem_nhap(den, tran, nay)
 	ten = frappe.db.get_value("User", frappe.session.user, "full_name") or frappe.session.user
 	frappe.db.set_single_value("Vagabond Settings", O_CAI_DAT, json.dumps(

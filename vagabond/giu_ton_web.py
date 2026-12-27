@@ -130,7 +130,7 @@ def kiem_va_giu(hang, ngay):
     suất các đơn web ba ngày tới mà nhịp đếm chưa có, vì các đơn đó cùng ăn vào
     một nguồn. v677: nguồn là BTP sẵn (ton_don_web.con_btp, cùng phép với thẻ
     web), trước đó là Đủ decor. Từ ngày thứ tư tới ngày cuối của cài đặt giữ theo
-    trần mỗi mã một ngày (kiem_va_giu_xa); xa hơn nữa không giữ (ton_don_web chặn)."""
+    trần mỗi mã một ngày (kiem_va_giu_xa); xa hơn nữa là hết chỗ, như ton_don_web chặn."""
     if not ngay or not str(ngay).strip():
         return [], None
     ng = datetime.fromisoformat(str(ngay)).date()
@@ -193,11 +193,10 @@ def kiem_va_giu_xa(hang, ng, nay):
     cuối thì chỉ một đơn qua. Khối giữ cùng dạng với ba ngày tới: khi ngày nhận vào
     ba ngày tới, các phép sẵn có tự trừ đơn này vào BTP sẵn và phiếu."""
     from vagabond import dat_xa_web
-    if not dat_xa_web.trong_khoang(ng, nay, dat_xa_web.cau_hinh()):
-        return [], None
     khoa()
-    # Đọc lại dưới khoá: màn Kiểm bánh có thể vừa đổi trần.
-    ch = dat_xa_web.cau_hinh()
+    # Đọc cài đặt CÓ KHOÁ (Codex #1078): màn Kiểm bánh có thể vừa hạ trần hay đóng ngày xa
+    # sau khi cửa ngoài đã cho qua. Đóng rồi thì trần là 0, không phải bỏ kiểm.
+    ch = dat_xa_web.cau_hinh(khoa=True)
     tran = ch["tran"] if dat_xa_web.trong_khoang(ng, nay, ch) else 0
     from vagabond import refill
     btp = frappe.db.sql("""select ma_hang,ten_banh,so_btp,so_decor,so_refill,refill_tu,refill_den,refill_dot from `tabBTP Banh O Dong`
