@@ -1144,7 +1144,7 @@ var KB_LOC = (function () {
 		lop.innerHTML = '<div class="kb-rf-tam"><h3>Web nhận đặt trước</h3>'
 			+ '<label for="kb-wx-den">Nhận tới hết ngày</label><input id="kb-wx-den" type="date" min="' + homNay() + '" max="' + WEB_XA.xa_nhat + '" value="' + WEB_XA.den + '">'
 			+ '<div class="kb-rf-giai">Xa nhất ' + ngayDu(WEB_XA.xa_nhat) + ". Để trống thì web chỉ nhận trong 3 ngày tới.</div>"
-			+ '<label for="kb-wx-tran">Mỗi cỡ bánh, một ngày nhận tối đa</label><input id="kb-wx-tran" type="number" min="0" max="50" inputmode="numeric" value="' + WEB_XA.tran + '">'
+			+ '<label for="kb-wx-tran">Mỗi cỡ bánh, một ngày nhận tối đa</label><input id="kb-wx-tran" type="text" inputmode="numeric" maxlength="2" autocomplete="off" data-khong-ngan="số bánh từ 0 tới 50" value="' + WEB_XA.tran + '">'
 			+ '<div class="kb-rf-giai">Áp cho ngày nhận từ ' + fmtNgan(congNgay(homNay(), 4)) + ". Ngày mai vẫn theo Bán được, ngày kia và ngày thứ ba vẫn theo BTP sẵn. Chỉ đếm đơn khách đặt trên web.</div>"
 			+ '<div id="kb-rf-bao" class="kb-rf-giai" style="color:#b91c1c;font-weight:600"></div>'
 			+ '<div class="kb-rf-nut"><button type="button" id="kb-rf-huy">Đóng</button><button type="button" id="kb-rf-luu">Lưu</button></div>'
@@ -1214,7 +1214,7 @@ var KB_LOC = (function () {
 					+ (b.anh ? '<img src="' + chuSach(b.anh) + '" loading="lazy" alt="">' : '<i class="kb-noimg"></i>')
 					+ "<span><b>" + chuSach(b.ten) + "</b><em>" + (b.ban ? "60 ngày qua bán " + b.ban + " bánh" : "60 ngày qua chưa bán") + "</em></span></label>"
 					+ '<div class="kb-mn-co">' + b.sizes.map(function (s) {
-						return '<label class="kb-mn-o"><span>' + (s.cm ? s.cm + "cm" : "Một cỡ") + "<em>đã bán " + s.ban + '</em></span><input type="number" min="0" max="50" inputmode="numeric" id="kb-mn-' + s.ma + '" value="' + (b.chon ? s.so : s.goi_y) + '"></label>';
+						return '<label class="kb-mn-o"><span>' + (s.cm ? s.cm + "cm" : "Một cỡ") + "<em>đã bán " + s.ban + '</em></span><input type="text" inputmode="numeric" maxlength="2" autocomplete="off" data-khong-ngan="số bánh từ 0 tới 50" id="kb-mn-' + s.ma + '" value="' + (b.chon ? s.so : s.goi_y) + '"></label>';
 					}).join("") + "</div></div>";
 			}).join("")
 			+ '<div class="kb-mn-day"><div id="kb-rf-bao" class="kb-mn-loi"></div>'
@@ -1249,7 +1249,7 @@ var KB_LOC = (function () {
 		});
 		if (thieu) { oBao.textContent = thieu + " đang chọn mà mọi cỡ đều 0. Nhập số bánh hoặc bỏ chọn."; return; }
 		nut.disabled = true;
-		goiMenu("duyet", { thang: thang, so: JSON.stringify(so), luc: M.luc })
+		goiMenu("duyet", { thang: thang, so: JSON.stringify(so), lan: M.lan })
 			.then(function () { dongRefill(); bao("Đã duyệt menu " + M.ten + ". Trang đặt bánh đổi theo sau khoảng 1 phút."); taiBTP(); })
 			.catch(function (e) { nut.disabled = false; oBao.textContent = loiNguoiDoc(e.message); });
 	}

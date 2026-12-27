@@ -34,7 +34,7 @@ def _cd(menu, **k):
 
 
 # Menu tháng 1: C12 (bánh cả hai cỡ hết vỏ) 2 cái, K12 3 cái; K16 còn vỏ nhưng không chọn.
-MENU = {"2027-01": {"ma": {"C12": 2, "K12": 3}, "nguoi": "Người Thử", "luc": "2026-12-27 15:00:00"}}
+MENU = {"2027-01": {"ma": {"C12": 2, "K12": 3}, "nguoi": "Người Thử", "luc": "2026-12-27 15:00:00", "lan": 1}}
 
 
 # ------------------------------------------------------------ phần thuần
@@ -218,8 +218,13 @@ def _tu_choi():
 			("tháng đã qua", _May(), ("2026-11", '{"C12": 1}', ""), ("Sales Manager",))):
 		nem(ten, lambda may=may, a=a, vai=vai: _goi(may, m.duyet, *a, vai=vai, ghi=ghi), RuntimeError)
 	la("chưa ghi gì", ghi, [])
-	_goi(_May(cd=_cd(MENU)), m.duyet, "2027-01", '{"C12": 1}', "2026-12-27 15:00:00", ghi=ghi)
+	_goi(_May(cd=_cd(MENU)), m.duyet, "2027-01", '{"C12": 1}', 1, ghi=ghi)
 	la("đúng bản đang xem thì sửa được", ghi[0][2]["menu"]["2027-01"]["ma"], {"C12": 1})
+	# Codex, PR 1082: đồng hồ giả đứng yên, hai lần duyệt cùng một giây, màn cũ vẫn phải bị từ chối.
+	sau = _May(cd=json.dumps(ghi[0][2]))
+	nem("màn cũ, cùng một giây", lambda: _goi(sau, m.duyet, "2027-01", '{"C12": 5}', 1, ghi=ghi), RuntimeError)
+	la("không ghi thêm", len(ghi), 1)
+	la("màn mới xem được số lần để sửa tiếp", _goi(sau, m.xem, "2027-01")["lan"], 2)
 
 
 @ca("v1100 đổi ngày cuối và trần ở nút Đổi không làm mất menu đã duyệt")
@@ -260,3 +265,18 @@ def _gui_nhac():
 @ca("v1100 màn duyệt menu chạy thật trong node: soạn sẵn, tích, tìm, chọn tất cả, duyệt, link mở thẳng")
 def _man():
 	_node("menu_dat_truoc_1100.js", " 0 ca hong")
+
+
+@ca("v1100 ô số ở nút Đổi và menu khai theo luật ô số, không dùng type number (Codex, PR 1082)")
+def _o_so():
+	import os
+
+	from vagabond.khung.kiem_thu.thu_o_so_1085 import o_so_chua_khai
+
+	goc = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+	with open(os.path.join(goc, "trang", "kiem-banh.js"), encoding="utf-8") as f:
+		ma = f.read()
+	dau, cuoi = ma.index("/* ---------- v1096 (anh Việt chọn"), ma.index("/* ---------- v646 Refill ---------- */")
+	la("ô số chưa khai", o_so_chua_khai(ma[dau:cuoi]), [])
+	dung("không còn type number", 'type="number"' not in ma[dau:cuoi])
+	la("đếm được hai ô", ma[dau:cuoi].count("data-khong-ngan="), 2)

@@ -249,18 +249,19 @@ ca('mo tu nut Doi: may chon san banh ban deu, banh ban it de tat, ten banh khong
   bang('tich san', tich(m), '110');
   bang('so san', ['K12', 'K16', 'D12', 'C12'].map(function (k) { return id(m, 'kb-mn-' + k).value; }).join(), '3,0,2,2');
   dung('the i khong lot vao', /<b>Kem &lt;i&gt;<\/b>/.test(id(m, 'kb-mn-b0').innerHTML) && !/<i>/.test(id(m, 'kb-mn-b0').innerHTML));
+  dung('o so khai theo luat o so', ['kb-mn-K12', 'kb-mn-D12'].every(function (k) { return id(m, k).getAttribute('type') === 'text' && id(m, k).getAttribute('data-khong-ngan'); }));
   dung('giai thich', /bán đều trong 60 ngày/.test(id(m, 'kb-rf-lop').textContent));
 });
 
 ca('sua so, bo mot banh, Duyet hai lan: gui mot lan, chi banh dang chon, kem ban dang xem', async function () {
-  var m = await mo({ menu: menu({ duyet: 1, nguoi: 'Người Thử', luc: '2026-12-27 15:00:00' }) });
+  var m = await mo({ menu: menu({ duyet: 1, nguoi: 'Người Thử', luc: '2026-12-27 15:00:00', lan: 3 }) });
   id(m, 'kb-mn-K16').value = '1';
   id(m, 'kb-mn-t1').checked = false; bao(m, 'change', id(m, 'kb-mn-t1'));
   dung('banh bo chon an o so', /tat/.test(id(m, 'kb-mn-b1').className));
   id(m, 'kb-rf-luu').click(); id(m, 'kb-rf-luu').click();
   await choToi('tam dong', function () { return !id(m, 'kb-rf-lop'); });
   bang('mot lan', duyet(m).length, 1);
-  bang('noi dung', JSON.stringify(duyet(m)[0].ts), JSON.stringify({ thang: '2027-01', so: '{"K12":"3","K16":"1"}', luc: '2026-12-27 15:00:00' }));
+  bang('noi dung', JSON.stringify(duyet(m)[0].ts), JSON.stringify({ thang: '2027-01', so: '{"K12":"3","K16":"1"}', lan: 3 }));
 });
 
 ca('tim khong dau, Chon va Bo chon tat ca chi ap cho banh dang hien', async function () {

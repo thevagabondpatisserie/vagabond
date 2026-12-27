@@ -56,11 +56,11 @@ def thang_can(nay):
 
 
 def tinh_trang(ch, nay):
-	"""[{"thang", "ten", "duyet", "nguoi", "luc", "so_banh"}] các tháng đang duyệt được. THUẦN."""
+	"""[{"thang", "ten", "duyet", "nguoi", "luc", "lan", "so_co"}] các tháng đang duyệt được. THUẦN."""
 	ra = []
 	for t in thang_can(nay):
 		m = (ch.get("menu") or {}).get(t)
-		ra.append({"thang": t, "ten": ten_thang(t), "duyet": 1 if m else 0, "nguoi": (m or {}).get("nguoi") or "", "luc": (m or {}).get("luc") or "",
+		ra.append({"thang": t, "ten": ten_thang(t), "duyet": 1 if m else 0, "nguoi": (m or {}).get("nguoi") or "", "luc": (m or {}).get("luc") or "", "lan": (m or {}).get("lan") or 0,
 			"so_co": len((m or {}).get("ma") or {})})
 	return ra
 
@@ -203,8 +203,8 @@ def xem(thang=None):
 
 
 @frappe.whitelist(methods=["POST"])
-def duyet(thang=None, so=None, luc=None):
-	"""Duyệt menu một tháng. `so` JSON {mã: số bánh mỗi ngày}; `luc` là lần duyệt mà màn đang xem, để
+def duyet(thang=None, so=None, lan=None):
+	"""Duyệt menu một tháng. `so` JSON {mã: số bánh mỗi ngày}; `lan` là số lần duyệt của bản màn đang xem, để
 	hai người mở cùng lúc không đè nhau."""
 	from frappe.utils import now_datetime
 
@@ -216,7 +216,9 @@ def duyet(thang=None, so=None, luc=None):
 	# Xếp hàng với cửa giữ hàng và người duyệt khác: đọc có khoá rồi mới so và ghi.
 	ch = dat_xa_web.cau_hinh(khoa=True)
 	cu = ch["menu"].get(thang)
-	if (cu or {}).get("luc", "") != str(luc or ""):
+	# Đếm lần, không so giờ: hai lần duyệt trong cùng một giây vẫn là hai bản (Codex, PR 1082).
+	da_duyet = (cu or {}).get("lan") or 0
+	if str(da_duyet) != str(lan or 0):
 		frappe.throw("Menu %s vừa được %s duyệt. Vui lòng mở lại để xem bản mới." % (ten_thang(thang), (cu or {}).get("nguoi") or "người khác"))
 	if ch["tran"] <= 0:
 		frappe.throw("Web đang đóng nhận ngày xa. Vui lòng đặt lại số bánh tối đa một ngày lớn hơn 0 trước khi duyệt menu.")
@@ -227,7 +229,7 @@ def duyet(thang=None, so=None, luc=None):
 	cuoi = ngay_dau_cuoi(thang)[1]
 	ten = frappe.db.get_value("User", frappe.session.user, "full_name") or frappe.session.user
 	moi = {t: v for t, v in ch["menu"].items() if t >= nay.strftime("%Y-%m")}
-	moi[thang] = {"ma": ma, "nguoi": ten, "luc": str(now_datetime())[:19]}
+	moi[thang] = {"ma": ma, "nguoi": ten, "luc": str(now_datetime())[:19], "lan": da_duyet + 1}
 	dat_xa_web.ghi(dict(ch, menu=moi, den=max(ch["den"] or cuoi, cuoi), nhac={t: v for t, v in ch["nhac"].items() if t in moi and t != thang}))
 	frappe.get_doc({"doctype": "Comment", "comment_type": "Info", "reference_doctype": "BTP Banh O", "reference_name": "BTP Banh O",
 		"content": "Duyệt menu đặt trước %s: %d cỡ bánh, web nhận tới %s - %s" % (ten_thang(thang), len(ma),
