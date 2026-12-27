@@ -309,7 +309,7 @@ def _ycsx(ngay):
 
 
 def _du_lieu_bo(k):
-	"""(món, btp, bom_cai) cho soan_bo từ kết quả _ycsx: mọi món trên phiếu có công thức đang dùng và mọi thứ
+	"""(món, btp, bom_cai, bom_cua) cho soan_bo từ kết quả _ycsx: mọi món trên phiếu có công thức đang dùng và mọi thứ
 	nằm trong công thức của chúng. Bếp theo ô Bếp phụ trách trên món, chưa khai thì theo nhóm hàng."""
 	from vagabond.kho_san_xuat import _cay_nhom_hang, chu_bep_theo_nhom
 
@@ -321,7 +321,7 @@ def _du_lieu_bo(k):
 				can.add(d["ma"])
 				hang.append(d["ma"])
 	if not can:
-		return [], {}, {}
+		return [], {}, {}, bom_cua
 	o_bep = ["custom_bep_phu_trach"] if frappe.get_meta("Item").has_field("custom_bep_phu_trach") else []
 	items = {i.name: i for i in frappe.get_all("Item", filters={"name": ["in", sorted(can)]},
 		fields=["name", "item_name", "stock_uom", "disabled", "image", "item_group"] + o_bep, limit_page_length=0)}
@@ -340,7 +340,7 @@ def _du_lieu_bo(k):
 			bom_cai[m] = x
 		if m in mon:
 			ds.append(dict(x, can=mon[m]))
-	return ds, btp, bom_cai
+	return ds, btp, bom_cai, bom_cua
 
 
 @frappe.whitelist()
@@ -351,11 +351,11 @@ def tep_bo_banh(ngay, ma, bep=""):
 	if not cac_ma:
 		frappe.throw("Chọn ít nhất một bánh để in.")
 	k = _ycsx(ngay)
-	mon, btp, bom_cai = _du_lieu_bo(k)
+	mon, *cong_thuc = _du_lieu_bo(k)
 	co = {m["ma"] for m in mon}
 	if any(m not in co for m in cac_ma):
 		frappe.throw("Phiếu Yêu cầu sản xuất hoặc công thức vừa đổi. Bấm Máy soạn phiếu lại rồi chọn bánh.")
-	h, so = html_bo(soan_bo([m for m in mon if m["ma"] in cac_ma], btp, bom_cai), frappe.utils.formatdate(k["ngay"], "dd/MM/yyyy"), (bep or "").strip())
+	h, so = html_bo(soan_bo([m for m in mon if m["ma"] in cac_ma], *cong_thuc), frappe.utils.formatdate(k["ngay"], "dd/MM/yyyy"), (bep or "").strip())
 	if not so:
 		frappe.throw("Bánh đã chọn không có phần nào ở %s." % bep)
 	return {"html": h, "so_to": so}
@@ -369,11 +369,11 @@ def tom_tat_ycsx(ngay):
 	ds = [{"ma": b["ma"], "ten": ten_gon(b["ten"]), "can": round(float(b["can"])), "me": float(b["me"] or 0), "anh": b.get("anh") or "",
 		"chac": 1 if i < len(k["chac"]) else 0} for i, b in enumerate(k["chac"] + k["nho"])]
 	lenh = _mon_so_lenh(k["mon"])
-	mon, btp, bom_cai = _du_lieu_bo(k)
+	mon, *cong_thuc = _du_lieu_bo(k)
 	return {"so_phieu": k["so_phieu"], "so_mon": k["so_mon"], "chac": len(k["chac"]), "nho": len(k["nho"]),
 		"khong": len(k["khong_mon"]), "khong_mon": k["khong_mon"], "trong": so_to_trong(len(k["khong_mon"])), "ds": ds,
 		"tp": _tp_tren_phieu(k["mon"]), "lenh": len(lenh), "lenh_to": len(chia_so_lenh(lenh)),
-		"bo": tom_tat_bo(mon, soan_bo(mon, btp, bom_cai))}
+		"bo": tom_tat_bo(mon, soan_bo(mon, *cong_thuc))}
 
 
 @frappe.whitelist()

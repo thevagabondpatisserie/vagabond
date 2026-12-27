@@ -12,7 +12,7 @@ Phần đọc hệ thống ở giay_bep.py. Ca kiểm thu_giay_bo_1095.py.
 import re
 
 from vagabond.giay_bep_thuan import (
-	_GOI_IN, CAC_SIZE, CHUA_KHAI_BEP, SAU_TOI_DA, _css_can_me, don_vi_in, e, la_dem_cai, mo_cong_thuc,
+	_GOI_IN, CAC_SIZE, CHUA_KHAI_BEP, _css_can_me, bung_ycsx, don_vi_in, e, la_dem_cai, mo_cong_thuc,
 	la_btp_can, la_thanh_pham, so_vn, sap_ycsx, ten_dong_in, ten_gon,
 )
 from vagabond.ten_btp import la_ma_btp
@@ -40,12 +40,13 @@ def _luong_mo(b, bom_cai):
 	return mo_cong_thuc(b.get("dong") or [], bom_cai, 1.0 / (float(b.get("me") or 0) or 1.0), duong=(b["ma"],))
 
 
-def soan_bo(mon, btp, bom_cai):
+def soan_bo(mon, btp, bom_cai, bom_cua):
 	"""Gom món đã chọn thành các bộ. THUẦN.
 
 	mon: [{ma, ten, can, dvt, bep, me, dong}] món trên phiếu, can theo đơn vị kho. Món có mã nằm trong btp là
 	bán thành phẩm đặt thẳng trên phiếu. btp: {mã: {ma, ten, me, bep, dong}} bán thành phẩm cân mẻ có công thức.
 	bom_cai: {mã đếm theo cái: {me, dong}} để mở bánh khuôn, ruột bánh.
+	bom_cua: bảng công thức của _ycsx. Lượng cần tính bằng đúng bung_ycsx của Sổ kho máy soạn, không tự tính ở đây.
 	Trả [{bep, ten, chung, rap: [...], khoi: [...]}] theo thứ tự in.
 	"""
 	mo = {}
@@ -55,30 +56,35 @@ def soan_bo(mon, btp, bom_cai):
 			mo[ma] = _luong_mo(btp[ma], bom_cai)
 		return mo[ma]
 
-	can, bep_goc = {}, {}
+	can, bep_goc, theo_ho = {}, {}, {}
 
-	def cong(ma, sl, ho, bep, duong):
-		if ma in duong or len(duong) >= SAU_TOI_DA:
-			return
-		x = can.setdefault(ma, {})
-		x[ho] = x.get(ho, 0.0) + sl
-		bep_goc.setdefault(ma, btp[ma].get("bep") or bep)
-		for d in dong_cua(ma):
-			if not d.get("nhom") and d["ma"] in btp:
-				cong(d["ma"], sl * d["kho"], ho, bep_goc[ma], duong + (ma,))
+	def gan_bep(ma, bep):
+		"""Bán thành phẩm chưa khai bếp thì theo bếp của món dùng nó."""
+		hang = [(ma, bep)]
+		while hang:
+			ma, bep = hang.pop(0)
+			for d in (bom_cua.get(ma) or {}).get("dong") or []:
+				m2 = d.get("ma") or ""
+				if la_ma_btp(m2) and m2 not in bep_goc:
+					bep_goc[m2] = (btp.get(m2) or {}).get("bep") or bep
+					hang.append((m2, bep_goc[m2]))
 
 	rap = {}
 	for m in sorted(mon, key=lambda x: (ho_banh(x["ten"])[0].lower(), float((ho_banh(x["ten"])[1] or "0").replace(",", ".")), x["ma"])):
 		ho, size = ho_banh(m["ten"])
-		if m["ma"] in btp:
-			cong(m["ma"], float(m["can"]), ho, m.get("bep") or CHUA_KHAI_BEP, ())
-			continue
 		bep = m.get("bep") or CHUA_KHAI_BEP
+		theo_ho.setdefault(ho, {})[m["ma"]] = float(m["can"])
+		if m["ma"] in btp:
+			bep_goc.setdefault(m["ma"], bep)
+		gan_bep(m["ma"], bep)
+		if m["ma"] in btp:
+			continue
 		dong = _luong_mo(m, bom_cai)
 		rap.setdefault((bep, ho), []).append({"ma": m["ma"], "ten": ho, "size": size, "can": float(m["can"]), "dvt": don_vi_in(m.get("dvt")), "dong": dong})
-		for d in dong:
-			if not d.get("nhom") and d["ma"] in btp:
-				cong(d["ma"], float(m["can"]) * d["kho"], ho, bep, ())
+	for ho, sl in theo_ho.items():
+		for ma, x in bung_ycsx(sl, bom_cua)[0].items():
+			if ma in btp:
+				can.setdefault(ma, {})[ho] = x["can"]
 
 	tang = {}
 

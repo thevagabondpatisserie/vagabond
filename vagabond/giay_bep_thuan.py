@@ -812,7 +812,7 @@ def bung_ycsx(mon, bom_cua):
 			continue
 		if sau >= SAU_TOI_DA:
 			continue
-		if sau == 0 and ma.startswith("BTP"):
+		if sau == 0 and la_ma_btp(ma):
 			# Phiếu đặt thẳng một bán thành phẩm: chính nó cũng phải làm (Codex #919).
 			x = can.setdefault(ma, {"can": 0.0, "mon": []})
 			x["can"] += sl
@@ -821,7 +821,8 @@ def bung_ycsx(mon, bom_cua):
 		me = float(b.get("me") or 0) or 1.0
 		for d in b.get("dong") or []:
 			m2 = d.get("ma") or ""
-			if not m2.startswith("BTP"):
+			# Ruột bánh còn mang mã NBTP cũng phải bung, không thì thiếu kem, cốt nằm trong nó.
+			if not la_ma_btp(m2):
 				continue
 			luong = sl * float(d.get("sl") or 0) / me
 			x = can.setdefault(m2, {"can": 0.0, "mon": []})

@@ -37,6 +37,19 @@ def _du_lieu():
 	return mon, btp, cai
 
 
+def _bang(mon, btp, cai):
+	"""Bảng công thức như _ycsx đọc từ hệ thống: mọi mã, lượng theo đơn vị kho."""
+	return {x["ma"]: {"me": x["me"], "dong": [{"ma": d["ma"], "sl": d["sl_kho"]} for d in x["dong"]]} for x in list(btp.values()) + list(cai.values()) + list(mon)}
+
+
+def _soan(mon, btp, cai):
+	return b.soan_bo(mon, btp, cai, _bang(mon, btp, cai))
+
+
+def _luong(bo):
+	return {k["ma"]: round(k["can"], 6) for x in bo for k in x["khoi"]}
+
+
 def _khoa(bo):
 	return [(x["bep"], x["ten"], [r["size"] for r in x["rap"]], [(k["ma"], round(k["can"], 3)) for k in x["khoi"]]) for x in bo]
 
@@ -50,7 +63,7 @@ def _ho():
 @ca("v1095 gom bộ: từ 2 bánh cùng dùng thì vào Dùng chung, tách xấp theo bếp, đủ lượng, thứ cần trước đứng trước")
 def _gom():
 	mon, btp, cai = _du_lieu()
-	bo = b.soan_bo(mon, btp, cai)
+	bo = _soan(mon, btp, cai)
 	# Kem: Hoa 3 x 50 (nửa khuôn) + 2 x 50, Lá 40. Phủ: 3 x 30 + 2 x 10. Gel: 290 x 0,1 + 110 x 0,5. Cốt: 3 x 200.
 	la("các bộ theo thứ tự in", _khoa(bo), [
 		(P, "Dùng chung", [], [("BTPB90001", 84.0), ("BTPB90002", 290.0)]),
@@ -59,25 +72,35 @@ def _gom():
 		(K, "Bánh Hoa", [], [("BTPB90004", 600.0)]),
 		(K, "Tart thử", [""], [])])
 	la("bán thành phẩm chưa khai bếp theo bếp của bánh, ghi cho bánh nào", (bo[2]["khoi"][0]["ma"], bo[0]["khoi"][0]["cho"]), ("BTPB90003", ["Bánh <Lá>", "Bánh Hoa"]))
-	# Cùng một nguồn số với Sổ kho máy soạn: bung_ycsx.
-	cong_thuc = {m: {"me": x["me"], "dong": [{"ma": d["ma"], "sl": d["sl_kho"]} for d in x["dong"]]} for m, x in list(btp.items()) + list(cai.items()) + [(m["ma"], m) for m in mon]}
-	so_kho, _ = g.bung_ycsx({m["ma"]: m["can"] for m in mon}, cong_thuc)
-	la("lượng cần khớp Sổ kho máy soạn", {k["ma"]: round(k["can"], 6) for x in bo for k in x["khoi"]}, {m: round(v["can"], 6) for m, v in so_kho.items() if m in btp})
-	mot = b.soan_bo([m for m in mon if m["ma"].startswith("BAWC9001")], btp, cai)
+	so_kho, _ = g.bung_ycsx({m["ma"]: m["can"] for m in mon}, _bang(mon, btp, cai))
+	la("lượng cần khớp Sổ kho máy soạn", _luong(bo), {m: round(v["can"], 6) for m, v in so_kho.items() if m in btp})
+	mot = _soan([m for m in mon if m["ma"].startswith("BAWC9001")], btp, cai)
 	la("chỉ chọn một bánh thì mọi thứ kẹp chung một bộ, không có bộ Dùng chung", _khoa(mot), [
 		(P, "Bánh Hoa", ["12", "16"], [("BTPB90001", 80.0), ("BTPB90002", 250.0), ("BTPB90003", 110.0)]), (K, "Bánh Hoa", [], [("BTPB90004", 600.0)])])
-	dat = b.soan_bo([dict(btp["BTPB90002"], can=500, dvt="Gram")], btp, cai)
+	dat = _soan([dict(btp["BTPB90002"], can=500, dvt="Gram")], btp, cai)
 	la("bán thành phẩm đặt thẳng trên phiếu cũng có bộ", _khoa(dat), [(P, "Cream thử, kem thử", [], [("BTPB90001", 50.0), ("BTPB90002", 500.0)])])
-	btp["BTPB90001"]["dong"].append(_d("BTPB90002", "Cream thử, kem thử", 1))
-	bo = b.soan_bo(mon, btp, cai)
+	btp["BTPB90001"]["dong"].append(_d("BTPB90002", "Cream thử, kem thử", 300))
+	bo = _soan(mon, btp, cai)
 	la("công thức gọi vòng vẫn dừng, không rơi mục nào", sorted(k["ma"] for x in bo for k in x["khoi"]), sorted(btp))
 	dung("vẫn in được", b.html_bo(bo, "28/12/2026")[1] == 5)
+	so_kho, _ = g.bung_ycsx({m["ma"]: m["can"] for m in mon}, _bang(mon, btp, cai))
+	la("gọi vòng (300 gram kem trong gel) vẫn khớp Sổ kho (Codex #1077)", _luong(bo), {m: round(v["can"], 6) for m, v in so_kho.items() if m in btp})
+
+
+@ca("v1095 ruột bánh mã NBTP được bung ra như BTP: Sổ kho và bộ theo bánh cùng đủ kem, cốt bên trong")
+def _nbtp():
+	mon, btp, cai = _du_lieu()
+	ruot = dict(cai.pop("BTPB90207"), ma="NBTP90001")
+	mon[0]["dong"][0]["ma"] = "NBTP90001"
+	la("cốt 3 x 200, kem 3 x 50", [(m, round(v["can"], 3)) for m, v in sorted(g.bung_ycsx({mon[0]["ma"]: 3}, _bang(mon, btp, {"NBTP90001": ruot}))[0].items()) if m in ("BTPB90002", "BTPB90004")],
+		[("BTPB90002", 150.0), ("BTPB90004", 600.0)])
+	la("bộ theo bánh", _luong(_soan(mon[:1], btp, {"NBTP90001": ruot}))["BTPB90004"], 600.0)
 
 
 @ca("v1095 giấy in: ô số nào cũng có đơn vị, đủ ô từng size, chỉ đúng chỗ lấy, lọc theo bếp")
 def _giay():
 	mon, btp, cai = _du_lieu()
-	bo = b.soan_bo(mon, btp, cai)
+	bo = _soan(mon, btp, cai)
 	h, so = b.html_bo(bo, "28/12/2026")
 	la("số tờ", (so, h.count('<div class="to">'), h.count("tờ 1/1 · nhận 28/12/2026")), (5, 5, 5))
 	# Anh Việt 27/12/2026: số cái phải có ô từng size, đơn vị in sẵn đi kèm để bếp không ghi sai.
@@ -102,7 +125,7 @@ def _giay():
 	la("bếp không có phần nào", b.html_bo(bo, "28/12/2026", "Bếp Lab")[1], 0)
 	con = _d("BTPB90099", "Kem chưa có công thức", 5)
 	mon[2]["dong"].append(con)
-	dung("bán thành phẩm chưa có công thức được ghi rõ", "chưa có công thức" in b.html_bo(b.soan_bo(mon, btp, cai), "x")[0])
+	dung("bán thành phẩm chưa có công thức được ghi rõ", "chưa có công thức" in b.html_bo(_soan(mon, btp, cai), "x")[0])
 
 
 @ca("v1095 chia tờ: không rơi, không lặp khối, thứ cần trước không nằm sau, khối quá cao vẫn in")
@@ -121,8 +144,8 @@ def _chia():
 @ca("v1095 danh sách trên màn: mỗi bánh một dòng, đủ mã các size, đủ bếp có phần làm")
 def _tom_tat():
 	mon, btp, cai = _du_lieu()
-	la("ba bánh", [(x["ten"], x["ma"], x["cac_ma"], x["size"], x["bep"]) for x in b.tom_tat_bo(mon, b.soan_bo(mon, btp, cai))], [
+	la("ba bánh", [(x["ten"], x["ma"], x["cac_ma"], x["size"], x["bep"]) for x in b.tom_tat_bo(mon, _soan(mon, btp, cai))], [
 		("Bánh <Lá>", "BAWC90020", ["BAWC90020"], "1 cái", [P]),
 		("Bánh Hoa", "BAWC90012", ["BAWC90012", "BAWC90016"], "Size 12: 2 cái, Size 16: 3 cái", [P, K]),
 		("Tart thử", "BANU90001", ["BANU90001"], "4 cái", [K])])
-	la("ngày trống", b.tom_tat_bo([], b.soan_bo([], {}, {})), [])
+	la("ngày trống", b.tom_tat_bo([], b.soan_bo([], {}, {}, {})), [])
