@@ -25,6 +25,7 @@ Ky thuat da do that:
 
 import json
 import re
+import time
 from datetime import datetime, timedelta
 
 import frappe
@@ -1516,6 +1517,13 @@ def _tach_ten_size(ten):
 # 10/08/2026: anh banh Hannari doi roi ma web van anh cu).
 CACHE_SP_GIAY = 1800
 CACHE_SP_LOI_GIAY = 600
+# v1103: quá nửa tiếng thì khách vẫn nhận bản đang nhớ ngay, việc nền hỏi lại Pancake. Trước đây
+# hết nửa tiếng là mất bản nhớ của mọi món cùng lúc, và người mở trang đầu tiên phải chờ hỏi
+# Pancake từng món một (27/12/2026: cứ 30 phút một khách chờ 2 tới 4 giây).
+GIU_SP_GIAY = 86400
+KHOA_SP_CHO = "vgb_sp_cho_hoi_lai"
+KHOA_SP_DANG = "vgb_sp_dang_hoi_lai"
+GIAY_KHOA_SP = 300
 
 
 def _sach_html(s):
@@ -1563,51 +1571,76 @@ def _mo_ta_san_pham(c, k, sp_id):
 	return ""
 
 
+def _doc_nho_sp(ma, tuoi=False):
+	"""Bản nhớ của một mã, hoặc None. `tuoi`: đọc thẳng Redis, bỏ qua bản nhớ của lượt đang chạy."""
+	ck = "vgb:sp:" + str(ma)
+	hit = frappe.cache().get_value(ck, expires=True) if tuoi else cache_get(ck)
+	if hit is None:
+		return None
+	try:
+		return json.loads(hit) if isinstance(hit, str) else hit
+	except Exception:
+		return None
+
+
+def _hoi_sp_pancake(c, k, ma):
+	"""Hỏi thẳng Pancake ảnh và mô tả của một mã. Pancake lỗi hay quá giờ thì ném lỗi."""
+	ra = {"anhs": [], "mo_ta": "", "khoa_bt": [], "khoa_sp": []}
+	r = _mang().get(
+		"%s/shops/%s/products/variations" % (PANCAKE, c.pancake_shop_id),
+		params={"api_key": k, "search": ma, "page_size": 5},
+		timeout=TIMEOUT,
+	)
+	ds = (r.json() or {}).get("data")
+	if not isinstance(ds, list):
+		# Hết lượt gọi hay sai khoá: Pancake vẫn trả JSON nhưng không có danh sách. Coi là lỗi,
+		# đừng nhớ thành "món này không có ảnh".
+		raise ValueError("Pancake không trả danh sách sản phẩm")
+	for v in ds:
+		if str(v.get("display_id") or "").strip().lower() != str(ma).lower():
+			continue
+		sp = v.get("product") or {}
+		ra["khoa_bt"] = sorted(list(v.keys()))
+		ra["khoa_sp"] = sorted(list(sp.keys()))
+		for u in (v.get("images") or []) + (sp.get("images") or []):
+			u = str(u or "").strip()
+			if u and u not in ra["anhs"]:
+				ra["anhs"].append(u)
+		ra["mo_ta"] = _sach_html(
+			sp.get("description")
+			or v.get("description")
+			or sp.get("note_product")
+			or sp.get("note")
+			or ""
+		)
+		# API bien the tra ban RUT GON cua san pham, thuong khong kem mo
+		# ta. Chua co mo ta thi hoi thang trang san pham (Minh Vu bao
+		# 10/08/2026: sua mo ta ben Pancake ma web khong doi).
+		if not ra["mo_ta"]:
+			ra["mo_ta"] = _mo_ta_san_pham(c, k, sp.get("id") or v.get("product_id"))
+		break
+	ra["anhs"] = ra["anhs"][:5]
+	return ra
+
+
 def _sp_pancake(c, k, ma):
 	"""Anh + mo ta cua mot ma ben Pancake. Tra {"anhs": [...], "mo_ta": "..."}.
 
 	Trang dat banh co day 5 o anh (anh chinh, can canh, mat cat, chi tiet,
 	dong goi) va khoi mo ta - tat ca lay tu danh muc Pancake, sales sua ben
-	do la web tu doi, khong phai sua ma. Nho cache nua tieng vi ham nay chay
-	trong endpoint khach vang lai goi.
+	do la web tu doi, khong phai sua ma. Nho cache vi ham nay chay trong
+	endpoint khach vang lai goi; ban nho qua nua tieng thi van tra ngay va
+	xep viec nen hoi lai (v1103).
 	"""
-	ck = "vgb:sp:" + str(ma)
-	hit = cache_get(ck)
+	hit = _doc_nho_sp(ma)
 	if hit is not None:
-		try:
-			return json.loads(hit) if isinstance(hit, str) else hit
-		except Exception:
-			pass
-	ra = {"anhs": [], "mo_ta": "", "khoa_bt": [], "khoa_sp": []}
+		if hit.get("luc") and time.time() - hit["luc"] > CACHE_SP_GIAY:
+			_xep_hoi_lai_sp(ma)
+		return hit
+	ck = "vgb:sp:" + str(ma)
+	luc = time.time()
 	try:
-		r = _mang().get(
-			"%s/shops/%s/products/variations" % (PANCAKE, c.pancake_shop_id),
-			params={"api_key": k, "search": ma, "page_size": 5},
-			timeout=TIMEOUT,
-		)
-		for v in (r.json() or {}).get("data") or []:
-			if str(v.get("display_id") or "").strip().lower() != str(ma).lower():
-				continue
-			sp = v.get("product") or {}
-			ra["khoa_bt"] = sorted(list(v.keys()))
-			ra["khoa_sp"] = sorted(list(sp.keys()))
-			for u in (v.get("images") or []) + (sp.get("images") or []):
-				u = str(u or "").strip()
-				if u and u not in ra["anhs"]:
-					ra["anhs"].append(u)
-			ra["mo_ta"] = _sach_html(
-				sp.get("description")
-			or v.get("description")
-			or sp.get("note_product")
-			or sp.get("note")
-			or ""
-			)
-			# API bien the tra ban RUT GON cua san pham, thuong khong kem mo
-			# ta. Chua co mo ta thi hoi thang trang san pham (Minh Vu bao
-			# 10/08/2026: sua mo ta ben Pancake ma web khong doi).
-			if not ra["mo_ta"]:
-				ra["mo_ta"] = _mo_ta_san_pham(c, k, sp.get("id") or v.get("product_id"))
-			break
+		ra = _hoi_sp_pancake(c, k, ma)
 	except Exception:
 		# v912: Pancake lỗi hay quá giờ (TIMEOUT 12 giây) thì nhớ "chưa có" 10 phút. Trước
 		# đây không nhớ gì, nên mỗi lượt tính tab In store lại hỏi Pancake và chờ hết giờ.
@@ -1617,9 +1650,55 @@ def _sp_pancake(c, k, ma):
 		except Exception:
 			pass
 		return loi
-	ra["anhs"] = ra["anhs"][:5]
-	cache_set(ck, json.dumps(ra), CACHE_SP_GIAY)
+	ra["luc"] = luc
+	cache_set(ck, json.dumps(ra), GIU_SP_GIAY)
 	return ra
+
+
+def _xep_hoi_lai_sp(ma):
+	"""Ghi mã vào danh sách chờ và xếp MỘT việc nền cho cả danh sách. Không xếp được thì thôi:
+	khách vẫn có bản đang nhớ, lượt đọc sau thử lại."""
+	try:
+		c = frappe.cache()
+		c.sadd(KHOA_SP_CHO, str(ma))
+		if c.set(c.make_key(KHOA_SP_DANG), 1, nx=True, ex=GIAY_KHOA_SP):
+			frappe.enqueue("vagabond.kiem_banh.hoi_lai_sp_nen", queue="short", timeout=GIAY_KHOA_SP)
+	except Exception:
+		pass
+
+
+def hoi_lai_sp_nen():
+	"""Việc nền: hỏi lại Pancake từng mã trong danh sách chờ."""
+	kho = frappe.cache()
+	c = cfg()
+	k = key(c, "pancake_api_key")
+	het_gio = time.time() + GIAY_KHOA_SP - 60
+	try:
+		while time.time() < het_gio:
+			ma = kho.spop(KHOA_SP_CHO)
+			if not ma:
+				break
+			if k and c.pancake_shop_id:
+				_hoi_lai_mot_sp(c, k, ma.decode() if isinstance(ma, bytes) else str(ma))
+	finally:
+		kho.delete_value(KHOA_SP_DANG)
+
+
+def _hoi_lai_mot_sp(c, k, ma):
+	"""Thay bản nhớ của một mã. Pancake lỗi thì GIỮ ảnh đang có, 10 phút sau mới hỏi lại. Bản nhớ
+	đã bị xoá hay thay trong lúc hỏi (người bấm lấy bản mới) thì không ghi đè."""
+	cu = _doc_nho_sp(ma, tuoi=True)
+	if not cu or not cu.get("luc") or time.time() - cu["luc"] <= CACHE_SP_GIAY:
+		return
+	luc = time.time()
+	try:
+		moi = _hoi_sp_pancake(c, k, ma)
+		moi["luc"] = luc
+	except Exception:
+		moi = dict(cu, luc=luc - CACHE_SP_GIAY + CACHE_SP_LOI_GIAY)
+	nay = _doc_nho_sp(ma, tuoi=True)
+	if nay and nay.get("luc") == cu["luc"]:
+		cache_set("vgb:sp:" + str(ma), json.dumps(moi), GIU_SP_GIAY)
 
 
 def _anh_pancake(c, k, ma):
