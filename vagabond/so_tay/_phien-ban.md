@@ -22,6 +22,13 @@ Sửa: Hồ sơ của giám đốc không bắt buộc mục nào ngoài ngày s
 Sửa: Màn Chấm công luôn có dòng Đồng ý dữ liệu chấm công để xem lại lựa chọn; thẻ nhắc lên đầu màn. | Chấm công, đồng ý dữ liệu chấm công
 Việc mọi bộ phận: Mở app thấy hộp Đồng ý để chấm công thì đọc rồi bấm Đồng ý, điện thoại hỏi thì chọn Cho phép. Chưa đồng ý thì không Vào ca, Ra ca được. | Chấm công, đồng ý dữ liệu chấm công
 
+## v1100
+- Duyệt menu bánh đặt trước của tháng
+- Web nhận bánh ổ đặt trước tới tháng sau: ngày cuối và số bánh mỗi ngày
+Mới: Máy soạn sẵn menu bánh đặt trước của tháng từ các bánh bán đều. Duyệt xong khách đặt ngày xa thấy đủ menu, kể cả bánh hôm nay hết BTP. | Duyệt menu bánh đặt trước của tháng
+Việc Sales / Quầy: Quản lý mở Kiểm bánh, bấm [[Đổi]], bấm [[Xem, duyệt]] ở menu tháng 1, bỏ bánh không làm, sửa số rồi bấm [[Duyệt menu]]. | Duyệt menu bánh đặt trước của tháng
+Việc Bếp / Kho: Báo quản lý bánh nào tháng sau không làm để bỏ khỏi menu trước khi duyệt. | Duyệt menu bánh đặt trước của tháng
+
 ## v1098
 - Tìm mã hàng trong ô chọn: gõ vài chữ đầu
 Mới: Máy tự nhớ hãng của mọi món từng mua, gõ tên hãng là ra món mà không cần ai khai. | Tìm mã hàng trong ô chọn: gõ vài chữ đầu
