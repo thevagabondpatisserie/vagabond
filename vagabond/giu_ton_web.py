@@ -195,16 +195,17 @@ def kiem_va_giu_xa(hang, ng, nay):
     from vagabond import dat_xa_web
     khoa()
     # Đọc cài đặt CÓ KHOÁ (Codex #1078): màn Kiểm bánh có thể vừa hạ trần hay đóng ngày xa
-    # sau khi cửa ngoài đã cho qua. Đóng rồi thì trần là 0, không phải bỏ kiểm.
+    # sau khi cửa ngoài đã cho qua. Đóng rồi thì trần là 0 (v1100: menu tháng vừa duyệt cũng nằm trong khối này), không phải bỏ kiểm.
     ch = dat_xa_web.cau_hinh(khoa=True)
-    tran = ch["tran"] if dat_xa_web.trong_khoang(ng, nay, ch) else 0
+    mo = dat_xa_web.trong_khoang(ng, nay, ch)
     from vagabond import refill
     btp = frappe.db.sql("""select ma_hang,ten_banh,so_btp,so_decor,so_refill,refill_tu,refill_den,refill_dot from `tabBTP Banh O Dong`
         where parent='BTP Banh O' and parenttype='BTP Banh O' for update""", as_dict=True)
     rf = refill.hieu_luc_web(btp, nay)
-    nhan = dat_xa_web.ma_nhan(btp, nay)
+    nhan = dat_xa_web.ma_nhan(btp, nay, ch)
     # Bánh đặt trước không được nhận xa thì hết chỗ ngày này (như ton_don_web).
-    ton = {str(d.ma_hang): (tran if str(d.ma_hang) in nhan else 0, nhan.get(str(d.ma_hang)) or d.ten_banh or d.ma_hang)
+    ton = {str(d.ma_hang): (dat_xa_web.tran_ngay(nhan, str(d.ma_hang), ng) if mo else 0,
+            (nhan.get(str(d.ma_hang)) or {}).get("ten") or d.ten_banh or d.ma_hang)
         for d in btp if not refill.ngay_cua_refill(rf, str(d.ma_hang), ng)}
     giu = dat_xa_web.da_giu(ng, ng, khoa=True).get(ng.isoformat()) or {}
     thieu, dong = tinh(hang, ton, giu)

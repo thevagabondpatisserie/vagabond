@@ -849,6 +849,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tach_marketing_1101,
 	# v1096 web nhận bánh ổ đặt trước tới 31/01, có trần mỗi ngày (anh Việt chọn 27/12/2026).
 	thu_dat_xa_web_1096,
+	# v1100 menu đặt trước theo tháng, máy soạn, quản lý duyệt (anh Việt chọn 27/12/2026).
+	thu_menu_dat_truoc_1100,
 )
 
 
