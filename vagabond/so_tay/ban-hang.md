@@ -3059,7 +3059,7 @@ Từ khoá: chat tư vấn khách, tin nhắn khách, inbox, Messenger, Instagra
 |---|---|---|
 | Sales | Chat tư vấn khách (/chat-tu-van-khach) | [[Gửi]], [[Câu mẫu]], [[Gửi món]], [[Gửi menu]], [[Việc khác]] |
 
-Tin khách từ mọi kênh về chung một danh sách, Sales trả lời ngay trong app. Trên máy tính, khung chat nền vàng ở giữa, khách và đơn ở bên phải.
+Tin khách mọi kênh về chung một danh sách. Máy tính: khung chat nền vàng ở giữa, khách và đơn bên phải.
 
 **Các bước**
 1. Phân hệ Bán hàng, bấm [[Chat tư vấn khách]]. Tin mới nhất luôn trên cùng. Chip lọc theo trạng thái, kênh, khoảng ngày.
