@@ -355,3 +355,4 @@ from vagabond.khung.kiem_that import thu_trich_tin_1085  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tep_khach_1087  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_dat_xa_web_1096  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_menu_dat_truoc_1100  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_anh_mon_nen_1103  # noqa: F401,E402

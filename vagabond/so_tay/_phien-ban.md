@@ -20,6 +20,9 @@ Sửa: Nút Mã QR của đơn mã VGB ở màn Đơn hàng mở được mã QR
 Sửa: Ảnh giao hàng trên trang đơn của khách phủ hết khung, không hở mép phải. | Khách mở link của đơn: thanh toán và trạng thái đơn hàng
 Sửa: Chọn video hay tài liệu ở kênh TikTok thì app báo ngay TikTok chỉ nhận ảnh. | Chat tư vấn khách: gửi ảnh, video, báo giá cho khách
 
+## v1103
+- Không đổi thao tác: trang đặt bánh của khách không còn chờ hỏi lại ảnh món từ Pancake mỗi 30 phút; khách thấy ngay ảnh đang có, máy tự lấy ảnh mới ở phía sau. Đổi ảnh hay mô tả bên Pancake thì web vẫn đổi theo sau khoảng nửa tiếng, tính từ lượt khách xem kế tiếp.
+
 ## v1101
 - Chấm công, đồng ý dữ liệu chấm công
 - Bật thông báo trên điện thoại
