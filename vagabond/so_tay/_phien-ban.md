@@ -17,6 +17,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 Mới: Tờ ráp bánh trong bộ theo bánh chỉ in công thức cho 1 cái, giống Phiếu cân mẻ thành phẩm. Số bánh cần làm ghi ở đầu mục. | In thành bộ theo bánh
 Việc Bếp / Kho: Ở tờ ráp bánh, cột Cân lấy ra thật ghi tổng cho cả số bánh làm lần này. | In thành bộ theo bánh
 
+## v1103
+- Không đổi thao tác: trang đặt bánh của khách không còn chờ hỏi lại ảnh món từ Pancake mỗi 30 phút; khách thấy ngay ảnh đang có, máy tự lấy ảnh mới ở phía sau. Đổi ảnh hay mô tả bên Pancake thì web vẫn đổi theo sau khoảng nửa tiếng, tính từ lượt khách xem kế tiếp.
+
 ## v1101
 - Chấm công, đồng ý dữ liệu chấm công
 - Bật thông báo trên điện thoại
