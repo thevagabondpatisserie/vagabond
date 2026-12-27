@@ -3462,7 +3462,7 @@ Từ khoá: tin tự động, câu hẹn ngoài giờ, tin QR, xác nhận đơn
 4. Tin Mời đánh giá Google: dán link đánh giá của từng cửa hàng (https://).
 
 **Sales**
-- Bấm nút ba chấm, [[Gọi khách là]]: chọn Anh, Chị hoặc Để máy đoán (theo hồ sơ khách, cách Sales đang gọi, cách khách tự xưng).
+- Bấm nút ba chấm, [[Gọi khách là]]: chọn Anh, Chị hoặc Để máy đoán (theo hồ sơ, cách Sales và khách xưng).
 - Bấm nút ba chấm, [[Mời đánh giá Google]], chọn cửa hàng. Khách vừa khen thì nút mời tự hiện trên ô nhập tin. Khoá khi khách khiếu nại, hoàn tiền trong 7 ngày hoặc đã mời trong 90 ngày. Không kèm quà.
 
 **Lưu ý**
