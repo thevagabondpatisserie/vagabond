@@ -14,8 +14,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v1105
 - Chat tư vấn khách: lên đơn và gửi QR thanh toán
+- Khách mở link của đơn: thanh toán và trạng thái đơn hàng
 - Chat tư vấn khách: gửi ảnh, video, báo giá cho khách
 Sửa: Nút Mã QR của đơn mã VGB ở màn Đơn hàng mở được mã QR và link để gửi khách, không còn báo lỗi. | Chat tư vấn khách: lên đơn và gửi QR thanh toán
+Sửa: Ảnh giao hàng trên trang đơn của khách phủ hết khung, không hở mép phải. | Khách mở link của đơn: thanh toán và trạng thái đơn hàng
 Sửa: Chọn video hay tài liệu ở kênh TikTok thì app báo ngay TikTok chỉ nhận ảnh. | Chat tư vấn khách: gửi ảnh, video, báo giá cho khách
 
 ## v1100
