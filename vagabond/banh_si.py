@@ -98,6 +98,8 @@ TT_DK = ("Chờ duyệt", "Đã duyệt", "Từ chối")
 # v769 (#704): quán mới chọn nhu cầu khi đăng ký. Mã trùng si/kho-si.js NHU_CAU.
 NHU_CAU = (("thu_banh", "Thử bánh"), ("bang_gia", "Nhận bảng giá"))
 NHU_CAU_CU = "Nhận bảng giá"
+# v1101 (anh Việt 27/12/2026): Sales bấm Thêm quán ở màn Khách sỉ web thay quán điền form trang Bánh sỉ.
+NHU_CAU_SALES = "Sales thêm"
 
 # Duyệt khách, bật công nợ, khai giá: Sales (anh Việt 06/10: "Sales giữ quyền
 # sửa bảng giá, khách hàng") và giám đốc.
@@ -799,6 +801,12 @@ TRUONG_MOI = {
 			"description": "Sales duyệt từng khách. Bật: hoá đơn ghi công nợ, hạn 15 ngày. Tắt: khách chuyển khoản trước khi giao."},
 		{"fieldname": "vgb_si_sdt", "label": "Số Zalo đặt sỉ", "fieldtype": "Data", "insert_after": "vgb_si_cuoi_ky",
 			"description": "Số di động khách dùng đăng nhập trang Bánh sỉ (nhận mã qua Zalo)."},
+		{"fieldname": "vgb_si_nguoi", "label": "Người đặt hàng sỉ", "fieldtype": "Table", "options": "Vagabond Nguoi Dat Si",
+			"insert_after": "vgb_si_sdt",
+			"description": "Mỗi người phụ trách đặt hàng một dòng: số di động có Zalo, tên, chức vụ nếu có. Số nào cũng đăng nhập trang Bánh sỉ đặt cho quán."},
+		{"fieldname": "vgb_si_gpkd", "label": "Giấy phép kinh doanh", "fieldtype": "Attach", "insert_after": "vgb_si_nguoi",
+			"read_only": 1, "no_copy": 1,
+			"description": "Sales tải ở màn Giá khách sỉ. Không bắt buộc; quán trả cuối kỳ 15 ngày nên có."},
 	],
 	SO: [
 		{"fieldname": "vgb_si_ma", "label": "Mã đơn sỉ web", "fieldtype": "Data", "insert_after": "vgb_tkr_lan",
@@ -1029,18 +1037,64 @@ def _khong_cache():
 	frappe.local.response_headers["Cache-Control"] = "private, no-store"
 
 
+DT_NGUOI, O_NGUOI = "Vagabond Nguoi Dat Si", "vgb_si_nguoi"
+
+
+def khach_mang_so(so, tru="", chi_dang_mo=True, cot=("name", "customer_name")):
+	"""MỘT nguồn (v1101, anh Việt 27/12/2026: một công ty nhiều người đặt): khách sỉ web có số này ở ô
+	số chính hoặc ở bảng Người đặt hàng sỉ. Đăng nhập, chặn trùng số, Thêm quán, Tìm khách sỉ cùng gọi."""
+	if not so:
+		return []
+	loc = {"vgb_si_web": 1}
+	if chi_dang_mo:
+		loc["disabled"] = 0
+	ra = [r for r in frappe.get_all("Customer", filters=dict(loc, vgb_si_sdt=so), fields=list(cot), limit_page_length=0)
+		if r.name != tru]
+	co = {r.name for r in ra}
+	cha = sorted({r.parent for r in frappe.get_all(DT_NGUOI, filters={"parenttype": "Customer", "parentfield": O_NGUOI,
+		"sdt": so}, fields=["parent"], limit_page_length=0) if r.get("parent")} - co - {tru})
+	if cha:
+		ra += frappe.get_all("Customer", filters=dict(loc, name=["in", cha]), fields=list(cot), limit_page_length=0)
+	return ra
+
+
+def ds_nguoi_dat(sdt_chinh, dong):
+	"""Danh sách người đặt của một khách để hiện và dùng chung (vận đơn, đơn sỉ): bảng Người đặt hàng sỉ,
+	số chính cũ chưa có trong bảng thì đứng đầu, chưa ghi tên. Phép thuần."""
+	ra, co = [], set()
+	for r in dong or []:
+		so = chuan_sdt(r.get("sdt")) or ""
+		if so and so not in co:
+			co.add(so)
+			ra.append({"sdt": so, "ten": (r.get("ten") or "").strip(), "chuc_vu": (r.get("chuc_vu") or "").strip()})
+	if sdt_chinh and sdt_chinh not in co:
+		ra.insert(0, {"sdt": sdt_chinh, "ten": "", "chuc_vu": ""})
+	return ra
+
+
+def nguoi_dat_cua(khach, chinh=None):
+	"""Người đặt hàng của một khách sỉ: [{"sdt", "ten", "chuc_vu"}], số chính đứng đầu. Mô đun khác (vận đơn,
+	đơn sỉ) đọc ở đây. `chinh`: số chính đã đọc sẵn thì truyền vào, khỏi đọc lại."""
+	if chinh is None:
+		chinh = frappe.db.get_value("Customer", khach, "vgb_si_sdt") or ""
+	dong = frappe.get_all(DT_NGUOI, filters={"parenttype": "Customer", "parent": khach, "parentfield": O_NGUOI},
+		fields=["sdt", "ten", "chuc_vu"], order_by="idx asc", limit_page_length=0)
+	return ds_nguoi_dat(chinh, dong)
+
+
 def _khach_cua_sdt(noi_dia):
-	"""Khách sỉ đã mở web mang số Zalo này. Trả (dict, lý do). Nhiều khách cùng
-	số thì không đoán, để Sales đối chiếu."""
+	"""Khách sỉ đã mở web mang số Zalo này (số chính hay một người đặt). Trả (dict, lý do). Nhiều khách cùng
+	số thì không đoán, để Sales đối chiếu. Dict kèm nguoi_dat: người đang đăng nhập đặt."""
 	if not noi_dia:
 		return None, "chua_mo_si"
-	ds = frappe.get_all("Customer", filters={"vgb_si_web": 1, "disabled": 0, "vgb_si_sdt": noi_dia},
-		fields=["name", "customer_name", "vgb_si_cuoi_ky", "tax_id"], limit_page_length=2)
+	ds = khach_mang_so(noi_dia, cot=("name", "customer_name", "vgb_si_cuoi_ky", "tax_id"))
 	if len(ds) > 1:
 		return None, "can_doi_chieu"
 	if not ds:
 		return None, "chua_mo_si"
-	return ds[0], ""
+	kh = ds[0]
+	kh["nguoi_dat"] = next((n for n in nguoi_dat_cua(kh.name) if n["sdt"] == noi_dia), {"sdt": noi_dia, "ten": "", "chuc_vu": ""})
+	return kh, ""
 
 
 def _khach_phien():
@@ -1228,7 +1282,8 @@ def _lap_don(kh, don, lan):
 		so.vgb_si_tt = tt
 		so.vgb_si_lan = lan
 		so.vgb_si_ngay_muon = don["ngay"]
-		so.vgb_si_du_lieu = json.dumps(dict(don, ma=so.vgb_si_ma, khach=kh.customer_name or kh.name), ensure_ascii=False)
+		so.vgb_si_du_lieu = json.dumps(dict(don, ma=so.vgb_si_ma, khach=kh.customer_name or kh.name,
+			nguoi_dat=kh.get("nguoi_dat") or {}), ensure_ascii=False)
 		for d in don["dong"]:
 			dong = {"item_code": d["ma"], "qty": d["sl"], "rate": d["gia"], "price_list_rate": d["gia"],
 				"delivery_date": don["ngay"]}
@@ -1432,8 +1487,8 @@ def kiem_phieu_dang_ky(doc):
 	"""Hook validate của Vagabond Dang Ky Si: chỉ nhận từ trang web; Sales chỉ
 	đổi trạng thái, khách gắn, ghi chú xử lý, không sửa chữ khách đã gửi."""
 	if doc.is_new():
-		if not doc.flags.dang_ky_web:
-			frappe.throw("Đăng ký bánh sỉ chỉ nhận từ trang Bánh sỉ.")
+		if not (getattr(doc.flags, "dang_ky_web", None) or getattr(doc.flags, "sales_them", None)):
+			frappe.throw("Đăng ký bánh sỉ chỉ nhận từ trang Bánh sỉ hoặc nút Thêm quán ở màn Khách sỉ web.")
 		return
 	cu = doc.get_doc_before_save()
 	if cu:
@@ -1447,6 +1502,53 @@ def kiem_phieu_dang_ky(doc):
 
 
 # ------------------------------------------------------------ màn Sales (app)
+
+@frappe.whitelist(methods=["POST"])
+def them_quan(du_lieu, ma_lan_gui):
+	"""v1101 (anh Việt 27/12/2026): Sales thêm quán sỉ ngay ở màn Khách sỉ web, cùng các ô của form
+	trang Bánh sỉ, rồi duyệt tiếp như một đăng ký (sheet Duyệt). Không gửi bảng giá, không báo nhóm.
+	Số đó đã có đăng ký chờ duyệt thì trả đăng ký đó, không tạo thêm. Gửi lại cùng mã lần gửi thì
+	trả đúng đăng ký cũ."""
+	_kiem_quyen_sales()
+	if not isinstance(ma_lan_gui, str) or not re.fullmatch(r"[a-f0-9-]{36}", ma_lan_gui):
+		frappe.throw("Mở lại nút Thêm quán rồi gửi lại.")
+	try:
+		raw = json.loads(du_lieu) if isinstance(du_lieu, str) else du_lieu
+		if not isinstance(raw, dict):
+			raise ValueError("Kiểm tra lại thông tin quán.")
+		dk = chuan_dang_ky(dict(raw, nhu_cau=NHU_CAU[0][0]))
+	except (TypeError, ValueError) as e:
+		frappe.throw(str(e))
+	dk["nhu_cau"] = NHU_CAU_SALES
+	ten = hashlib.sha256(("bsi_dk:" + ma_lan_gui).encode()).hexdigest()[:40]
+	dau = hashlib.sha256(json.dumps(dk, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+	truong = ["name", "ten_quan", "mst", "sdt", "loai_hinh", "luong_tuan", "ghi_chu", "trang_thai", "khach", "xu_ly",
+		"creation", "nhu_cau", "bam_noi_dung"]
+	if frappe.db.exists(DT_DK, ten):
+		# Codex PR 1084: lần gửi trước đã lưu mà màn không nhận được trả lời, Sales sửa rồi gửi lại cùng mã:
+		# không âm thầm trả bản cũ như thể đã lưu thông tin mới.
+		if frappe.db.get_value(DT_DK, ten, ["bam_noi_dung"], as_dict=True).bam_noi_dung != dau:
+			frappe.throw("Quán này đã được thêm với thông tin lần gửi trước. Đóng sheet, mở đăng ký ở tab Chờ duyệt để xem.")
+	else:
+		cho = frappe.get_all(DT_DK, filters={"sdt": dk["sdt"], "trang_thai": "Chờ duyệt"}, fields=truong,
+			order_by="creation desc", limit_page_length=1)
+		if cho:
+			cho[0].pop("bam_noi_dung", None)
+			return frappe._dict(cho[0], luc=str(cho[0].creation or "")[:16], da_co=1)
+		khac = khach_mang_so(dk["sdt"], chi_dang_mo=False)
+		if khac:
+			frappe.throw("Số %s đã là số đặt sỉ của %s. Mở thẻ Khách đang đặt để xem quán." % (
+				dk["sdt"], khac[0].customer_name or khac[0].name))
+		d = frappe.get_doc(dict(dk, doctype=DT_DK, name=ten, trang_thai="Chờ duyệt",
+			bam_noi_dung=dau, xu_ly="Sales thêm quán ở màn Khách sỉ web."))
+		d.flags.sales_them = True
+		d.insert(ignore_permissions=True)
+		frappe.db.commit()
+	r = frappe.db.get_value(DT_DK, ten, truong, as_dict=True)
+	r.pop("bam_noi_dung", None)
+	r["luc"] = str(r.creation or "")[:16]
+	return r
+
 
 @frappe.whitelist()
 def ds_dang_ky(trang_thai=""):
@@ -1493,8 +1595,7 @@ def tim_khach(tu_khoa=""):
 
 
 def _chan_trung_sdt(sdt, khach):
-	khac = frappe.get_all("Customer", filters={"vgb_si_web": 1, "vgb_si_sdt": sdt, "name": ["!=", khach]},
-		fields=["name", "customer_name"], limit_page_length=1)
+	khac = khach_mang_so(sdt, tru=khach, chi_dang_mo=False)
 	if khac:
 		frappe.throw("Số %s đang là số đặt sỉ của %s. Một số Zalo chỉ đăng nhập cho một khách." % (
 			sdt, khac[0].customer_name or khac[0].name))
@@ -1527,8 +1628,16 @@ def duyet(name, khach="", ten_khach="", mst="", dat_web=1, cuoi_ky=0):
 		c.insert(ignore_permissions=True)
 		khach = c.name
 	_chan_trung_sdt(dk.sdt, khach)
-	frappe.db.set_value("Customer", khach, {"vgb_si_web": 1 if int(dat_web or 0) else 0,
-		"vgb_si_cuoi_ky": 1 if int(cuoi_ky or 0) else 0, "vgb_si_sdt": dk.sdt})
+	doi = {"vgb_si_web": 1 if int(dat_web or 0) else 0, "vgb_si_cuoi_ky": 1 if int(cuoi_ky or 0) else 0}
+	# v1101: quán đã có người đặt khác thì số mới thêm thành một người đặt, không thay số chính của quán.
+	co = [n["sdt"] for n in nguoi_dat_cua(khach)]
+	if not co:
+		doi["vgb_si_sdt"] = dk.sdt
+	elif dk.sdt not in co:
+		so_dong = frappe.db.count(DT_NGUOI, {"parenttype": "Customer", "parent": khach, "parentfield": O_NGUOI})
+		frappe.get_doc({"doctype": DT_NGUOI, "parent": khach, "parenttype": "Customer", "parentfield": O_NGUOI,
+			"idx": so_dong + 1, "sdt": dk.sdt, "ten": "", "chuc_vu": ""}).db_insert()
+	frappe.db.set_value("Customer", khach, doi)
 	dk.trang_thai = "Đã duyệt"
 	dk.khach = khach
 	dk.nguoi_duyet = frappe.session.user
@@ -1599,6 +1708,10 @@ def luu_khach(khach, dat_web=None, cuoi_ky=None, sdt=None):
 		if not s:
 			frappe.throw("Số Zalo đặt sỉ là số di động Việt Nam, ví dụ 0909123456.")
 		_chan_trung_sdt(s, khach)
+		# Một nguồn người đặt: đổi số chính là đổi số của người đứng đầu danh sách, số cũ không còn đăng nhập.
+		ds = nguoi_dat_cua(khach)
+		dau = dict(ds[0], sdt=s) if ds else {"sdt": s, "ten": "", "chuc_vu": ""}
+		_ghi_nguoi_dat(khach, [dau] + [n for n in ds[1:] if n["sdt"] != s])
 		doi["vgb_si_sdt"] = s
 	if doi:
 		frappe.db.set_value("Customer", khach, doi)
@@ -1606,6 +1719,105 @@ def luu_khach(khach, dat_web=None, cuoi_ky=None, sdt=None):
 			"%s = %s" % (k, v) for k, v in doi.items()))
 		frappe.db.commit()
 	return {"ok": 1}
+
+
+def chuan_nguoi_dat(ds):
+	"""Danh sách người đặt Sales gửi: mỗi dòng có số di động hợp lệ, tên tối đa 80 chữ, không trùng số.
+	Danh sách rỗng được (quán tạm không ai đăng nhập). Phép thuần, sai thì ValueError tiếng Việt."""
+	if not isinstance(ds, list):
+		raise ValueError("Kiểm tra lại danh sách người đặt.")
+	if len(ds) > 20:
+		raise ValueError("Một quán tối đa 20 người đặt.")
+	ra, co = [], set()
+	for i, r in enumerate(ds, 1):
+		if not isinstance(r, dict):
+			raise ValueError("Kiểm tra lại người thứ %d." % i)
+		ten = " ".join(str(r.get("ten") or "").split())
+		chuc_vu = " ".join(str(r.get("chuc_vu") or "").split())
+		so = chuan_sdt(r.get("sdt"))
+		if not so:
+			raise ValueError("Số của %s chưa đúng số di động Việt Nam, ví dụ 0909123456." % (ten or "người thứ %d" % i))
+		if len(ten) > 80 or len(chuc_vu) > 60:
+			raise ValueError("Tên hoặc chức vụ người thứ %d dài quá." % i)
+		if so in co:
+			raise ValueError("Số %s ghi hai lần." % so)
+		co.add(so)
+		ra.append({"sdt": so, "ten": ten, "chuc_vu": chuc_vu})
+	return ra
+
+
+@frappe.whitelist(methods=["POST"])
+def luu_nguoi_dat(khach, ds):
+	"""v1101 (anh Việt 27/12/2026: một công ty nhiều người đặt): Sales lưu danh sách người đặt của quán.
+	Số đầu là số chính (ô Số Zalo đặt sỉ, giữ cho mọi chỗ đang đọc ô đó). Số đã là số của khách sỉ khác bị chặn."""
+	_kiem_quyen_sales()
+	if not frappe.db.exists("Customer", khach):
+		frappe.throw("Không tìm thấy khách %s." % khach)
+	try:
+		moi = chuan_nguoi_dat(json.loads(ds) if isinstance(ds, str) else ds)
+	except (TypeError, ValueError) as e:
+		frappe.throw(str(e))
+	for n in moi:
+		_chan_trung_sdt(n["sdt"], khach)
+	_ghi_nguoi_dat(khach, moi)
+	frappe.get_doc("Customer", khach).add_comment("Info", "Khách sỉ web: người đặt hàng %s." % (", ".join("%s%s %s" % (n["ten"] or "chưa ghi tên",
+		" (%s)" % n["chuc_vu"] if n["chuc_vu"] else "", n["sdt"])
+		for n in moi) or "trống"))
+	frappe.db.commit()
+	return {"ok": 1, "nguoi": moi}
+
+
+def _ghi_nguoi_dat(khach, moi):
+	"""Chỗ ghi duy nhất của danh sách người đặt (luu_nguoi_dat, luu_khach đổi số chính).
+	Ghi thẳng bảng con và ô số chính (set_value), không lưu cả hồ sơ khách: khách cũ thiếu ô
+	bắt buộc của ERPNext không làm hỏng việc thêm người đặt."""
+	frappe.db.delete(DT_NGUOI, {"parenttype": "Customer", "parent": khach, "parentfield": O_NGUOI})
+	for i, n in enumerate(moi, 1):
+		frappe.get_doc(dict(n, doctype=DT_NGUOI, parent=khach, parenttype="Customer", parentfield=O_NGUOI, idx=i)).db_insert()
+	frappe.db.set_value("Customer", khach, "vgb_si_sdt", moi[0]["sdt"] if moi else "")
+
+
+O_GPKD, LOAI_GPKD = "vgb_si_gpkd", "giay-phep-kd"
+
+
+def ten_gpkd(khach, ten_khach, cac_ten_cu, duoi):
+	"""Tên hồ sơ của giấy phép kinh doanh: <mã khách>_giay-phep-kd_<tên quán>_<số thứ tự>.<đuôi>
+	(cùng quy ước ten_ho_so; khách hàng nằm ngoài nhịp tự đặt tên nên đặt ở đây)."""
+	from vagabond import ten_ho_so
+
+	return ten_ho_so.ten_tep_chuan(khach, LOAI_GPKD, ten_khach, ten_ho_so.stt_ke(cac_ten_cu, khach, LOAI_GPKD), duoi)
+
+
+@frappe.whitelist(methods=["POST"])
+def luu_gpkd(khach, ds_url):
+	"""v1101 (anh Việt 27/12/2026, hỏi có cần hồ sơ như GPKD): Sales tải ảnh hoặc PDF giấy phép
+	kinh doanh của quán ở màn Giá khách sỉ. Không bắt buộc; quán trả cuối kỳ thì màn nhắc.
+	Tệp buộc vào khách, tự đặt tên theo quy ước, ô Giấy phép kinh doanh giữ tệp mới nhất."""
+	_kiem_quyen_sales()
+	from vagabond import ten_ho_so, tep_dinh_kem
+
+	kh = frappe.db.get_value("Customer", khach, ["name", "customer_name"], as_dict=True)
+	if not kh:
+		frappe.throw("Không tìm thấy khách %s." % khach)
+	ds = tep_dinh_kem.doc_ds(ds_url)
+	if not ds:
+		frappe.throw("Chọn ảnh hoặc tệp PDF giấy phép kinh doanh rồi bấm Lưu.")
+	xong = tep_dinh_kem.gan_vao("Customer", kh.name, O_GPKD, ds, LOAI_GPKD)
+	if not xong:
+		frappe.throw("Tệp chưa gửi xong. Chọn lại tệp rồi bấm Lưu.")
+	if ten_ho_so.cot():
+		tep = frappe.get_all("File", filters={"attached_to_doctype": "Customer", "attached_to_name": kh.name,
+			"attached_to_field": O_GPKD}, fields=["name", "file_url", "file_name", ten_ho_so.O_TEN], limit_page_length=0)
+		cu = [r.get(ten_ho_so.O_TEN) for r in tep if r.get(ten_ho_so.O_TEN)]
+		for r in tep:
+			if r.file_url in xong and not r.get(ten_ho_so.O_TEN):
+				moi = ten_gpkd(kh.name, kh.customer_name, cu, ten_ho_so.duoi_cua(r.file_name) or ten_ho_so.duoi_cua(r.file_url))
+				frappe.db.set_value("File", r.name, {ten_ho_so.O_TEN: moi, ten_ho_so.O_LOAI: LOAI_GPKD}, update_modified=False)
+				cu.append(moi)
+	frappe.db.set_value("Customer", kh.name, O_GPKD, xong[-1])
+	frappe.get_doc("Customer", kh.name).add_comment("Info", "Khách sỉ web: đã tải giấy phép kinh doanh.")
+	frappe.db.commit()
+	return {"ok": 1, "url": xong[-1]}
 
 
 def _anh_xa_si():
@@ -1630,7 +1842,7 @@ def bang_gia(khach):
 	"""Màn Giá riêng của một khách: giá đang áp và gợi ý giá đã trả gần nhất
 	(hoá đơn 180 ngày, mã sỉ BAWS gộp về mã gốc qua Anh Xa Ma Si)."""
 	_kiem_quyen_sales()
-	kh = frappe.db.get_value("Customer", khach, ["name", "customer_name", "vgb_si_web", "vgb_si_cuoi_ky",
+	kh = frappe.db.get_value("Customer", khach, ["name", "customer_name", "vgb_si_web", "vgb_si_cuoi_ky", "vgb_si_gpkd",
 		"vgb_si_sdt", "tax_id", "image"], as_dict=True)
 	if not kh:
 		frappe.throw("Không tìm thấy khách %s." % khach)
@@ -1648,6 +1860,7 @@ def bang_gia(khach):
 	goi_y = [dict(g, ten=ten[g["ma"]].item_name, anh=ten[g["ma"]].image or "", dvt=ten[g["ma"]].stock_uom or "")
 		for g in goi_y if g["ma"] in ten][:60]
 	bac = gia_si.bac_cua_khach(khach)
+	kh["nguoi"] = nguoi_dat_cua(khach, kh.get("vgb_si_sdt") or "")
 	moi = gia_si.bang_quan_moi()
 	return {"khach": kh, "gia": [dict(v, ma=k) for k, v in sorted(gia.items(), key=lambda x: x[1]["ten"])],
 		"goi_y": goi_y, "bac": bac or "", "bang_moi": moi or "", "ds_bang": gia_si.ds_bang_chon(),
@@ -1843,7 +2056,7 @@ def tom_tat(so_name, khoa=False):
 		"tong": tron(tong), "chua_vat": tron(so.net_total), "vat": tron(so.total_taxes_and_charges),
 		"con_lai": con_phai_thu(tong, cac_phieu) if tra_truoc else 0.0,
 		"so_cai": int(sum(d["sl"] for d in dong)), "dong": dong,
-		"ghi_chu": don.get("ghi_chu", ""), "hoa_don": hd.name if hd and int(hd.docstatus) == 1 else "",
+		"ghi_chu": don.get("ghi_chu", ""), "nguoi_dat": don.get("nguoi_dat") or {}, "hoa_don": hd.name if hd and int(hd.docstatus) == 1 else "",
 		"han_no": str(hd.due_date or "") if hd and not tra_truoc else "",
 		"phieu": [{"name": p["name"], "so_tien": tron(p["so_tien"]), "docstatus": int(p["docstatus"]),
 			"ngay": str(p.get("posting_date") or ""), "gd": p.get("vgb_gd_tkr") or ""} for p in cac_phieu],

@@ -12,6 +12,15 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1110
+- Đơn sỉ web: duyệt khách sỉ và giao đơn
+- Khách sỉ: người đặt hàng và giấy phép kinh doanh
+Mới: Nút Thêm quán ở màn Khách sỉ web: Sales điền hộ quán chưa đăng ký trên web rồi duyệt ngay. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Mới: Một quán sỉ nhiều người đặt, mỗi người một số Zalo kèm tên; số nào cũng đăng nhập đặt được, đơn ghi tên người đặt. | Khách sỉ: người đặt hàng và giấy phép kinh doanh
+Mới: Lưu giấy phép kinh doanh của quán sỉ, tên tệp tự đặt; không bắt buộc, quán trả cuối kỳ chưa có thì app nhắc. | Khách sỉ: người đặt hàng và giấy phép kinh doanh
+Việc Sales / Quầy: Quán sỉ mới chưa tự đăng ký thì vào Bán hàng > Bánh sỉ > Khách sỉ web, bấm Thêm quán, điền số Zalo của quán, duyệt, chọn bảng giá; rồi báo quán vào trang Bánh sỉ đăng nhập đặt. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Việc Sales / Quầy: Quán có nhiều người đặt thì mở quán ở Khách sỉ web, bấm dòng Người đặt hàng, thêm tên và số Zalo từng người. | Khách sỉ: người đặt hàng và giấy phép kinh doanh
+
 ## v1109
 - Đơn sỉ web: duyệt khách sỉ và giao đơn
 - Đơn sỉ web: chốt ngày giao và nhóm Đơn sỉ trên Kiểm bánh
