@@ -62,8 +62,26 @@
   #tt .xong{text-align:center;padding:34px 10px}
   #tt .xong .tick{width:72px;height:72px;margin:0 auto 18px;border-radius:50%;background:var(--cyan);color:var(--ink-on-cyan);
       font-size:38px;line-height:72px}
+  /* Một link cho cả đơn: thanh bước giống biên nhận đơn web (bien-nhan.css .bn6-buoc). */
+  #tt .buoc{list-style:none;display:flex;margin:22px 0 4px}
+  #tt .buoc li{flex:1 1 0;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;font-family:var(--sans);font-size:13px;line-height:1.3;color:var(--fog-2);text-align:center}
+  #tt .buoc i{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:var(--bg);position:relative;z-index:1}
+  #tt .buoc li+li::before{content:"";position:absolute;top:8px;left:calc(-50% + 9px);right:calc(50% + 9px);height:2px;background:rgba(255,255,255,.2)}
+  #tt .buoc li.roi{color:var(--paper)}#tt .buoc li.roi i,#tt .buoc li.roi::before,#tt .buoc li.dang::before{background:var(--cyan)!important}
+  #tt .buoc li.roi i{border-color:var(--cyan)}
+  #tt .buoc li.dang{color:#FDB738}#tt .buoc li.dang i{border-color:#FDB738;box-shadow:0 0 0 5px rgba(253,183,56,.22)}
+  #tt .lon{text-align:center;font-family:var(--vsans);font-weight:400;font-size:42px;line-height:1.02;color:var(--cyan);text-transform:uppercase;margin:28px 0 8px;text-wrap:balance}
+  #tt .cau{text-wrap:balance;text-align:center;color:var(--fog);font-family:var(--sans);font-size:15px;line-height:1.5}
+  #tt .cau b{color:var(--paper);font-weight:600}
+  #tt .xe{display:flex;align-items:center;gap:14px;font-family:var(--sans);font-size:16px;line-height:1.4}
+  #tt .xe u{flex:0 0 48px;height:48px;border-radius:50%;background:var(--cyan);color:var(--ink-on-cyan);font-weight:600;font-size:20px;line-height:48px;text-align:center;text-decoration:none}
+  #tt .xe span{display:block;color:var(--fog);font-size:14px}
+  #tt .anh-giao{display:block;width:calc(100% + 36px);margin:-18px -18px 14px;height:260px;object-fit:cover;border-radius:17px 17px 0 0}
+  #tt .tong{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px;font-family:var(--sans);font-size:15px}
+  #tt .tong b{font-size:18px;font-weight:600}
+  #tt .da-tra{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:999px;background:rgba(79,219,242,.16);color:var(--cyan);font-size:13px;font-weight:600}
   #tt .loi{text-align:center;color:var(--fog);font-family:var(--sans);font-size:15px;padding:60px 10px}
-  #tt .cuoi{text-align:center;color:var(--fog);font-family:var(--sans);font-size:14px;margin-top:24px}
+  #tt .cuoi{text-wrap:balance;text-align:center;color:var(--fog);font-family:var(--sans);font-size:14px;margin-top:24px}
   #tt .man{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:8;display:flex;align-items:flex-end;justify-content:center}
   #tt .bang{width:100%;max-width:500px;max-height:92vh;overflow:auto;background:#141414;border-radius:22px 22px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom))}
   #tt .bang .qr-k{max-width:200px;margin:14px auto}
@@ -127,7 +145,7 @@
 
   /* Mã nằm ở cuối đường dẫn ngắn /thanh-toan-don/<mã>; link cũ khách đã nhận là /tt?m=<mã>. */
   function maLink() {
-    var m = /^\/thanh-toan-don\/([^\/?#]+)/.exec(location.pathname || '');
+    var m = /^\/(?:don-hang|thanh-toan-don)\/([^\/?#]+)/.exec(location.pathname || '');
     return m ? decodeURIComponent(m[1]) : new URLSearchParams(location.search).get('m') || '';
   }
   var ma = maLink();
@@ -141,7 +159,28 @@
   }
   function ngayVn(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
 
+  function thanhBuoc(d) {
+    var b = (d.hanh || {}).buoc || [];
+    return b.length ? '<ol class="buoc">' + b.map(function (x) { return '<li class="' + esc(x.kieu) + '"><i></i>' + esc(x.ten) + '</li>'; }).join('') + '</ol>' : '';
+  }
+  /* Đã trả tiền (hoặc đơn không phải trả trước): cùng link này thành trang trạng thái đơn. */
+  function veHanh(d) {
+    var k = d.hanh, t = k.the, don = d.don || {}, mon = (don.mon || []).filter(function (m) { return Number(m.sl) > 0; });
+    var h = '<h1>Đơn hàng của Quý khách</h1><div class="don">Đơn <b>' + esc(d.ma_don) + '</b>' + (d.ten_khach ? ' · ' + esc(d.ten_khach) : '') + '</div>' + thanhBuoc(d) +
+      '<div class="lon">' + esc(k.tieu) + '</div><div class="cau">' + esc(k.cau) + '</div>';
+    if (t) {
+      h += '<div class="the">' + (t.anh ? '<img class="anh-giao" src="' + esc(t.anh) + '" alt="Ảnh giao bánh">' : '') +
+        '<div class="xe">' + (t.dau ? '<u>' + esc(t.dau) + '</u>' : '') + '<div>' + esc(t.ten) + (t.phu ? '<span>' + esc(t.phu) + '</span>' : '') + '</div></div>' +
+        (/^https:\/\//.test(t.link || '') ? '<a class="nut chinh" href="' + esc(t.link) + '" target="_blank" rel="noopener">' + esc(t.nut) + '</a>' : '') + '</div>';
+    }
+    h += '<div class="the"><div class="tieu">Bánh của Quý khách</div>' + mon.map(dongMon).join('') +
+      '<div class="tong"><div>Tổng tiền' + (k.da_tra ? '<span class="da-tra">Đã thanh toán</span>' : '') + '</div><b>' + vnd(k.tong) + '</b></div></div>' +
+      '<div class="the">' + dongTk(don.tai_quay ? 'Nhận tại cửa hàng' : 'Giao tới', don.noi_nhan) + dongTk('Thời gian', [don.khung_gio, ngayVn(don.ngay)].filter(Boolean).join(', ')) + '</div>' +
+      '<div class="cuoi">Quý khách giữ link này để xem lại đơn bất cứ lúc nào.</div>';
+    $('#than').innerHTML = h;
+  }
   function veXong(d) {
+    if (d.hanh) { veHanh(d); return; }
     $('#than').innerHTML = '<div class="xong"><div class="tick">✓</div><h1>Tiệm đã nhận thanh toán</h1>' +
       '<div class="don">Đơn <b>' + esc(d.ma_don) + '</b> · ' + vnd(d.so_tien) + '</div>' +
       '<div class="nho" style="margin-top:14px">Cảm ơn Quý khách. Tiệm chuẩn bị bánh đúng giờ đã hẹn.</div></div>';
@@ -166,7 +205,7 @@
     var app = (d.app || []).filter(function (a) { return linkApp(a.link); });
     var dien = app.filter(function (a) { return Number(a.tu_dien); });
     var tien = Number(d.so_tien) || 0;
-    var h = '<h1>Thông tin thanh toán đơn hàng</h1><div class="don">Đơn <b>' + esc(d.ma_don) + '</b>' + (d.ten_khach ? ' · ' + esc(d.ten_khach) : '') + '</div>';
+    var h = '<h1>Thông tin thanh toán đơn hàng</h1><div class="don">Đơn <b>' + esc(d.ma_don) + '</b>' + (d.ten_khach ? ' · ' + esc(d.ten_khach) : '') + '</div>' + thanhBuoc(d);
     h += '<div class="tien">' + tien.toLocaleString('vi-VN') + '<small>đ</small></div><div class="nho">Số tiền cần chuyển</div>';
 
     if (app.length) {

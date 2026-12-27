@@ -109711,6 +109711,7 @@ function htkCss() {
     '.hk-bb.k{background:#fff;border:1px solid var(--ui-line,#e4e7ec);color:var(--ui-ink,#121619);border-bottom-left-radius:6px}',
     '.hk-bb.t{background:var(--ui-ink,#121619);color:#fff;margin-left:auto;border-bottom-right-radius:6px}',
     '.hk-bb.loi{background:#FBEAE6;color:var(--ui-loi,#c0392b);border:1px solid #f2c4b9}',
+    '.hk-bb a{display:inline-block;max-width:100%;padding:12px 0;margin:-10px 0;color:var(--ui-nhan,#0b7285);text-decoration:underline;text-underline-offset:3px}.hk-bb.t a{color:#8EEAF8}',
     '.hk-bb img{display:block;max-width:220px;max-height:260px;border-radius:12px}',
     '.hk-bg{font-size:13px;color:var(--ui-text-3,#8a90a0);margin:0 4px 12px}',
     '.hk-bb[data-tinra]{box-sizing:border-box;min-height:44px}',
@@ -110424,6 +110425,15 @@ function htkVeCho(el, ht, o) {
   };
 }
 
+/* Chữ của tin, đường dẫn http(s) thành liên kết bấm được (anh Việt 27/12). Thoát ký tự từng khúc rồi mới ghép;
+   dấu câu dính cuối đường dẫn không thuộc liên kết. */
+function htkChuLink(chu) {
+  return String(chu == null ? '' : chu).split(/(https?:\/\/[^\s<>"']+)/).map(function (k, i) {
+    if (i % 2 === 0) return h(k);
+    var duoi = (/[.,;:!?)\]]+$/.exec(k) || [''])[0], u = duoi ? k.slice(0, -duoi.length) : k;
+    return '<a href="' + h(u) + '" target="_blank" rel="noopener noreferrer">' + h(u) + '</a>' + h(duoi);
+  }).join('');
+}
 function htkODay(c) { return !c || (c.scrollHeight - c.scrollTop - c.clientHeight < 80); }
 function htkXuongDay(c) { if (c) setTimeout(function () { c.scrollTop = c.scrollHeight; }, 30); }
 
@@ -110459,8 +110469,8 @@ function htkVeDaiTin(el, ht, o) {
         ' · ' + t.the_mon.length + ' thẻ món' + (t.trang_thai === 'Đang gửi' ? ' · đang gửi' : t.trang_thai === 'Chưa rõ' ? ' · Chưa biết khách đã nhận chưa' : '')) + daXem(t) + '</div>';
       return;
     }
-    var nd = t.loai === 'Ảnh' && /^https?:\/\//.test(t.tep || '') ? '<img src="' + h(t.tep) + '" alt="Ảnh khách gửi" loading="lazy" referrerpolicy="no-referrer">' + (t.noi_dung ? h(t.noi_dung) : '') :
-      (t.noi_dung ? h(t.noi_dung) : '[' + h(t.loai || 'Tin') + ']') +
+    var nd = t.loai === 'Ảnh' && /^https?:\/\//.test(t.tep || '') ? '<img src="' + h(t.tep) + '" alt="Ảnh khách gửi" loading="lazy" referrerpolicy="no-referrer">' + (t.noi_dung ? htkChuLink(t.noi_dung) : '') :
+      (t.noi_dung ? htkChuLink(t.noi_dung) : '[' + h(t.loai || 'Tin') + ']') +
       /* v1025: liên kết, trả lời story từ Pancake có đường dẫn: cho mở xem. */
       (t.loai === 'Khác' && /^https?:\/\//.test(t.tep || '') ? ' <a href="' + h(t.tep) + '" target="_blank" rel="noopener noreferrer">Mở</a>' : '');
     var loi = t.trang_thai === 'Lỗi' || t.trang_thai === 'Chưa rõ';
@@ -110528,7 +110538,10 @@ function htkVeDaiTin(el, ht, o) {
     if (dgc) dgc.onclick = function () { htkChonLyDo(id, function () { htkNapLai(el, ht, o); }); };
   });
   tinw.querySelectorAll('[data-tinra]').forEach(function (b) {
-    b.onclick = function () { var t = m.tin.filter(function (x) { return x.name === b.dataset.tinra; })[0]; if (t) htkTinRa(el, ht, o, t); };
+    b.onclick = function (e) {
+      if (e && e.target && e.target.closest && e.target.closest('a')) return; /* bấm link thì mở link, không mở Lưu làm câu mẫu */
+      var t = m.tin.filter(function (x) { return x.name === b.dataset.tinra; })[0]; if (t) htkTinRa(el, ht, o, t);
+    };
   });
 }
 
@@ -111363,14 +111376,19 @@ function htkGuiDi(ht, o, x) {
   return noi;
 }
 /* Gửi xong thì tải lại phía sau để lấy tên người gửi, gợi ý mới; không vẽ lại ô soạn. Hỏng thì bộ hẹn 15 giây lo. */
-async function htkTaiNgam(m, ht) {
+/* Máy chủ vừa gửi một tin từ cột phải (QR, xác nhận đơn): khung chat hiện tin đó ngay và cuộn tới nó,
+   không chờ nhịp ba giây rồi nằm khuất dưới đáy (anh Việt 27/12). */
+function htkHienTinVuaGui(ht) {
+  if (ht && htkDangMo(ht)) htkTaiNgam(HTK_MO, HTK_MO.ht, true);
+}
+async function htkTaiNgam(m, ht, xuong) {
   var luot = m.el.hkLuot, moc = htkMoc(m.el, ht);
   try {
     var d = await api(HTK_M + 'mo', { ht: ht });
     if (!m.el.isConnected || m.el.hkLuot !== luot || (m.o.con && !m.o.con())) return;
     /* Lời trả này có thể cũ hơn một tin vừa gửi xong sau nó: lượt tải của tin đó sẽ vẽ. */
     if (htkNhom(m.el, ht).some(function (y) { return htkCho(y).some(function (x) { return !x.loi; }); }) || htkMocCu(m.el, ht, moc)) return;
-    var day = htkODay(m.o.cuon);
+    var day = xuong || htkODay(m.o.cuon);
     m.el.hkM = htkGiuCu(m.el.hkM, d);
     htkVeDaiTin(m.el, ht, m.o);
     if (day) htkXuongDay(m.o.cuon);
@@ -111391,6 +111409,7 @@ async function htkGuiQr(don, xong) {
   var ok = don.the ? await confirmSheet('Gửi link thẻ đơn ' + (don.ma_don || ''), 'Khách nhận link trang trả thẻ OnePay của đúng đơn này, số tiền ' + money(don.tong) + ' đ.', 'Gửi link thẻ')
     : await confirmSheet('Gửi mã QR đơn ' + (don.ma_don || ''), 'Khách nhận link mở mã QR của đúng đơn này, số tiền ' + money(don.tong) + ' đ. Hệ thống không gửi số tài khoản.', 'Gửi mã QR');
   if (!ok) return;
+  var htMo = (HTK_MO || {}).ht || '';
   busy(true);
   try {
     var r = await api(HTK_D + 'gui_qr', { ma: don.name, khoa_gui: 'qr:' + don.name + ':' + (don.hkKhoa || (don.hkKhoa = htkKhoa())), ht: (HTK_MO || {}).ht || '' }); /* kênh đang trả lời; máy chủ chỉ nhận kênh của cùng khách */
@@ -111398,6 +111417,7 @@ async function htkGuiQr(don, xong) {
     toast(r.the ? (!r.lech ? 'Đã gửi link thẻ cho khách.' : 'Đã gửi link thẻ phần còn phải thu ' + money(r.so_tien) + ' đ.') :
       !r.lech ? 'Đã gửi mã QR cho khách.' : don.phieu_dat ? 'Đã gửi mã QR phần còn phải thu ' + money(r.so_tien) + ' đ.' :
       'Đã gửi mã QR. Số tiền trên mã lệch đơn ' + money(r.lech) + ' đ, kiểm lại đơn trên Pancake.', 4000);
+    htkHienTinVuaGui(htMo);
     if (xong) xong();
   } catch (e) { toast(htkLoi(e), 5000); }
   busy(false);
@@ -111824,8 +111844,9 @@ function htkGanDon(kb, ds, tt, o) {
 /* Đơn Tạm, khách đã chốt: bánh sang Đã đặt, khách nhận tin xác nhận kèm link thanh toán. */
 async function htkChotDon(x, xong) {
   if (!(await confirmSheet('Xác nhận đơn ' + x.ma_don, 'Khách đã chốt đơn này, tổng ' + money(x.tong) + ' đ? Hệ thống chuyển bánh từ Chờ chốt sang Đã đặt ở Kiểm bánh và báo khách.', 'Xác nhận đơn'))) return;
+  var htMo = (HTK_MO || {}).ht || '';
   busy(true);
-  try { toast((await api(HTK_D + 'xac_nhan_don', { ma: x.name })).loi_nhan, 5000); if (xong) xong(); }
+  try { toast((await api(HTK_D + 'xac_nhan_don', { ma: x.name })).loi_nhan, 5000); htkHienTinVuaGui(htMo); if (xong) xong(); }
   catch (e) { toast(htkLoi(e), 6000); }
   busy(false);
 }
@@ -111834,6 +111855,7 @@ async function htkGuiXacNhan(x, xong) {
   var qr = htkConTra(x);
   if (!(await confirmSheet((x.xac_nhan_luc ? 'Gửi lại' : 'Gửi') + ' xác nhận đơn ' + x.ma_don,
     'Khách nhận tin có món, giờ nhận, địa chỉ, tổng tiền ' + money(x.tong) + ' đ' + (qr ? ' và link thanh toán.' : '.'), 'Gửi xác nhận'))) return;
+  var htMo = (HTK_MO || {}).ht || '';
   busy(true);
   try {
     var gui = function (chac) {
@@ -111848,6 +111870,7 @@ async function htkGuiXacNhan(x, xong) {
       r = await gui(1);
     }
     toast(r.lap ? 'Khách vừa nhận tin xác nhận rồi, không gửi thêm.' : r.link ? 'Đã gửi xác nhận kèm link thanh toán.' : 'Đã gửi xác nhận đơn cho khách.', 4000);
+    htkHienTinVuaGui(htMo);
     if (xong) xong();
   } catch (e) { toast(htkLoi(e), 5000); }
   busy(false);
@@ -112657,7 +112680,11 @@ function htkXaNhap(ht) {
 if (typeof window !== 'undefined' && window.addEventListener && !window.htkNghe) {
   window.htkNghe = 1;
   window.addEventListener('pagehide', function () { htkXaNhap(); });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) htkXaNhap(); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { htkXaNhap(); return; }
+    /* Trở lại cửa sổ: lúc ẩn máy không hỏi tin mới, nên hỏi ngay thay vì chờ nhịp sau. */
+    if (HTK_MO && HTK_MO.el && HTK_MO.el.isConnected && HTK_MO.el.hkM) htkTaiNgam(HTK_MO, HTK_MO.ht);
+  });
 }
 
 /* v1060: Sales đổi kênh trả lời trong lúc thẻ Tạo đơn còn mở thì đơn đang soạn theo sang kênh đó, chữ đang gõ giữ nguyên:
