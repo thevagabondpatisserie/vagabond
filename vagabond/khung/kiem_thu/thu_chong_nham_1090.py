@@ -1,4 +1,4 @@
-"""v1090 tám việc chống nhầm đơn (anh Việt chọn 27/12/2026 12:09): phần thuần. Dữ liệu giả, không đụng site.
+"""v1097 tám việc chống nhầm đơn (anh Việt chọn 27/12/2026 12:09): phần thuần. Dữ liệu giả, không đụng site.
 
 Bấm nút trên màn: hanh_vi/mot_man_don_hang_1090.js. Ghi thật trên ERPNext: kiem_that/thu_chong_nham_1090.py.
 """
@@ -17,7 +17,7 @@ MON = [{"ma": "M1", "ten": "Bánh A", "sl": 2}, {"ma": "M2", "ten": "Bánh B", "
 DON = {"ngay_giao": "2026-11-20", "tag_gio": "9h - 11h", "dia_chi": "1 Đường Giả", "tien_thu_ho": 100000, "ghi_chu_in": "Mừng  bé"}
 
 
-@ca("v1090 T1 so ai đang giữ đơn: rỗng, None và 0 như nhau; khác mỗi mã chuyến vẫn là đổi; màn cũ không gửi thì không hỏi")
+@ca("v1097 T1 so ai đang giữ đơn: rỗng, None và 0 như nhau; khác mỗi mã chuyến vẫn là đổi; màn cũ không gửi thì không hỏi")
 def _lech():
 	la("không đổi", c.lech(VD, c.thay_cua(VD)), [])
 	la("ô rỗng gửi lên là chuỗi rỗng", c.lech(VD, dict(VD, diem_pickup="", booking_id=None)), [])
@@ -27,7 +27,7 @@ def _lech():
 	la("đọc giá trị màn gửi", [c.doc_thay(x) for x in (None, "", "{hỏng", "[1]", '{"a": 1}', {"b": 2})], [None, None, None, None, {"a": 1}, {"b": 2}])
 
 
-@ca("v1090 T1 câu hỏi lại nói đơn đang ở tay ai, ai phân công")
+@ca("v1097 T1 câu hỏi lại nói đơn đang ở tay ai, ai phân công")
 def _mo_ta():
 	gan = {"boi": "Sales Giả", "cho": "a@vi-du.test", "luc": "2026-11-20 09:15:30"}
 	la("có người", c.mo_ta_giu(VD, "Người Giao", gan), "Đang giao cho Người Giao, chuyến CH-1 (Sales Giả phân công lúc 09:15)")
@@ -37,7 +37,7 @@ def _mo_ta():
 	la("đã giao", c.mo_ta_giu({"trang_thai": "Đã giao"}, "Người Giao"), "Đơn đang ở trạng thái Đã giao, người giao Người Giao")
 
 
-@ca("v1090 T4 đơn đổi sau phân công: chỉ báo giá trị khác; đồng bộ ghi lại y nguyên, đảo thứ tự món, đổi cách gọi tên món thì không báo")
+@ca("v1097 T4 đơn đổi sau phân công: chỉ báo giá trị khác; đồng bộ ghi lại y nguyên, đảo thứ tự món, đổi cách gọi tên món thì không báo")
 def _doi():
 	luc = c.chup(DON, MON)
 	bc = c.ghi_chup("", "gan", luc, boi="S", cho="a@vi-du.test")
@@ -50,7 +50,7 @@ def _doi():
 	la("đơn phân công trước bản này", [c.doi("", luc), c.doi("{hỏng", luc), c.hop(None, luc)], [None, None, 0])
 
 
-@ca("v1090 T4 in phiếu rồi mới đổi cũng báo; bấm Đã báo thì hết; đổi tiếp lại báo; gỡ người giao thì bỏ bản chụp phân công")
+@ca("v1097 T4 in phiếu rồi mới đổi cũng báo; bấm Đã báo thì hết; đổi tiếp lại báo; gỡ người giao thì bỏ bản chụp phân công")
 def _bao():
 	cu, moi = c.chup(DON, MON), c.chup(dict(DON, dia_chi="2 Đường Giả"), MON)
 	bc = c.ghi_chup(c.ghi_chup("", "in", cu), "gan", moi, boi="S", cho="x")
@@ -65,7 +65,7 @@ def _bao():
 	la("gỡ người giao", sorted(c.doc_chup(c.ghi_chup(bc, "gan", None))), ["in"])
 
 
-@ca("v1090 T8 kiểm hộp: đổi món hay lời chúc phải kiểm lại, đổi giờ thì không; bấm Đã báo không tính là đã kiểm lại")
+@ca("v1097 T8 kiểm hộp: đổi món hay lời chúc phải kiểm lại, đổi giờ thì không; bấm Đã báo không tính là đã kiểm lại")
 def _hop():
 	bc = c.ghi_chup("", "hop", c.chup(DON, MON))
 	la("đã kiểm", c.hop(bc, c.chup(dict(DON, tag_gio="15h"), MON)), 1)
@@ -78,7 +78,7 @@ def _hop():
 	la("kiểm hộp không phải là đơn đổi sau phân công", c.doi(bc, doi), None)
 
 
-@ca("v1090 T3 một khách nhiều đơn khác với hai khách trùng tên; khác ngày, đơn huỷ, điều chuyển kho, khách lẻ không tính")
+@ca("v1097 T3 một khách nhiều đơn khác với hai khách trùng tên; khác ngày, đơn huỷ, điều chuyển kho, khách lẻ không tính")
 def _khach():
 	def r(ma, khach, sdt, **k):
 		return dict({"ma": ma, "ngay": "2026-11-20", "khach": khach, "sdt": sdt, "nhom": "gan", "nguon": "web"}, **k)
@@ -90,7 +90,7 @@ def _khach():
 		"7": (None, None, None), "8": (None, None, None), "9": (2, None, "0444"), "10": (2, None, "0444"), "11": (None, None, None)})
 
 
-@ca("v1090 T6 sắp tới giờ: chỉ đơn hôm nay cần phân công chưa có người, trong 90 phút hoặc đã quá giờ; lên đầu ngày của nó")
+@ca("v1097 T6 sắp tới giờ: chỉ đơn hôm nay cần phân công chưa có người, trong 90 phút hoặc đã quá giờ; lên đầu ngày của nó")
 def _gap():
 	def r(**k):
 		return dict({"ma": "A", "ngay": "2026-11-20", "gio": "9h - 11h", "nhom": "gan", "nguon": "web", "vdo": {}}, **k)
@@ -104,7 +104,7 @@ def _gap():
 	la("thứ tự", [x["ma"] for x in t.sap_xep(ds)], ["3", "2", "1", "4"])
 
 
-@ca("v1090 mọi đường phân công ở máy chủ khoá dòng, so rồi mới ghi, và ghi bản chụp; màn không còn chỗ gọi thẳng")
+@ca("v1097 mọi đường phân công ở máy chủ khoá dòng, so rồi mới ghi, và ghi bản chụp; màn không còn chỗ gọi thẳng")
 def _mot_cua():
 	vd = open(os.path.join(GOC, "van_don.py"), encoding="utf-8").read()
 	for ham in ("nhan_don", "gan_shipper", "gop_chuyen", "book_xe"):

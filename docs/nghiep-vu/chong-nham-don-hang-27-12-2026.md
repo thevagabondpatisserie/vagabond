@@ -1,6 +1,6 @@
 # Màn Đơn hàng: chống nhầm đơn (27/12/2026)
 
-Trạng thái: anh Việt CHỌN LÀM CẢ 8 VIỆC ngày 27/12/2026 12:09, làm trong PR #1068 (v1090). Bàn ở issue #1076, đề xuất đã sửa theo bốn góp ý của Codex.
+Trạng thái: anh Việt CHỌN LÀM CẢ 8 VIỆC ngày 27/12/2026 12:09, làm trong PR #1068 (v1097). Bàn ở issue #1076, đề xuất đã sửa theo bốn góp ý của Codex.
 Luật giữ: chỉ nhắc, không chặn người đang làm; không thêm màn mới; không bắt nhân viên gõ thêm.
 
 ## Tám việc

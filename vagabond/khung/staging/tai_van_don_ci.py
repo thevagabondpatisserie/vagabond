@@ -17,7 +17,7 @@ def tao():
     frappe.set_user('Administrator')
     goc = Path(os.environ['VGB_ARTIFACTS'])
     sx = json.loads((goc / 'san-xuat-fixture.json').read_text())
-    # v1090: màn Vận đơn chỉ còn cho nhân viên giao hàng và họ chỉ thấy đơn của mình,
+    # v1097: màn Vận đơn chỉ còn cho nhân viên giao hàng và họ chỉ thấy đơn của mình,
     # nên đơn tải thử được phân cho đúng tài khoản giao hàng của bench.
     giao = json.loads((goc / 'vai-fixture.json').read_text())['giao_hang']['user']
     bang = []

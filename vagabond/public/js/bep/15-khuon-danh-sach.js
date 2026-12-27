@@ -173,8 +173,8 @@ function kgThanhLoc(kq) {
         h(ts[f.k] || '') + '"></div>';
     } else if (f.kieu === 'khoang_so') {
       ra += '<div class="card" style="padding:10px 12px;display:flex;flex-direction:row;gap:8px">' +
-        '<input class="tin" data-kgtxt="' + h(f.k) + '_tu" type="number" placeholder="' + h(f.nhan) + ' từ" value="' + h(ts[f.k + '_tu'] || '') + '" style="flex:1">' +
-        '<input class="tin" data-kgtxt="' + h(f.k) + '_den" type="number" placeholder="đến" value="' + h(ts[f.k + '_den'] || '') + '" style="flex:1"></div>';
+        '<input class="tin" data-kgtxt="' + h(f.k) + '_tu" type="text" data-oso="1" placeholder="' + h(f.nhan) + ' từ" value="' + h(ts[f.k + '_tu'] || '') + '" style="flex:1">' +
+        '<input class="tin" data-kgtxt="' + h(f.k) + '_den" type="text" data-oso="1" placeholder="đến" value="' + h(ts[f.k + '_den'] || '') + '" style="flex:1"></div>';
     } else if (f.kieu === 'co') {
       nut += posChipNut('data-kgco="' + h(f.k) + '"', h(f.nhan), !!ts[f.k]);
     }
@@ -390,7 +390,7 @@ function kgOVe(c, gt) {
     var so = (c.kieu === 'so' || c.kieu === 'tien');
     o = '<input class="vxi' + (c.kieu === 'tien' ? ' tien' : '') + '" id="' + id + '" data-kgo="' + h(c.k) + '"' +
       (c.kieu === 'ngay' ? ' type="date"' : '') +
-      (so ? ' inputmode="decimal"' : '') +
+      (c.kieu === 'so' ? ' data-oso="1" inputmode="decimal"' : (so ? ' inputmode="numeric"' : '')) +
       ' placeholder="' + h(c.goi_y || '') + '" value="' +
       h(v == null ? '' : (c.kieu === 'tien' ? tienChuoi(v) : v)) + '">';
   }

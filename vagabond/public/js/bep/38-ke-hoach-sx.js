@@ -56,11 +56,11 @@ function khsxCot(x, loai) {
   var suaDuoc = khsxQuanLy() && loai !== 'nvl';
   var can = khsx.sua[x.khoa] != null ? khsx.sua[x.khoa] : x.can;
   var oCan = suaDuoc
-    ? '<input class="tin khsx-o" data-can="' + h(x.khoa) + '" inputmode="decimal" value="' +
+    ? '<input class="tin khsx-o" data-can="' + h(x.khoa) + '" data-oso="1" inputmode="decimal" value="' +
       h(khsxSo(can)) + '">'
     : kl(x.can, x.dvt);
   var oTon = (suaDuoc && x.kho_dich)
-    ? '<input class="tin khsx-o" data-ton="' + h(x.khoa) + '" inputmode="decimal" value="' +
+    ? '<input class="tin khsx-o" data-ton="' + h(x.khoa) + '" data-oso="1" inputmode="decimal" value="' +
       h(khsxSo(x.ton_nay)) + '">'
     : kl(x.ton_nay, x.dvt);
   var o = '<div class="stk" style="margin:8px 0 0">' +

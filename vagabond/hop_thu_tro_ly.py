@@ -150,16 +150,6 @@ def _ghi_tt(ht, nk):
 	hop_thu.bao_man(ht)
 
 
-def _hoi_xung(ht, h, tin_khach):
-	"""v810 (anh Việt 14/12/2026): khách chưa rõ anh hay chị thì hỏi một lần mỗi hội thoại. Khách
-	trả lời thì hop_thu_khach.ghi_tin tự gán chip Gọi (t.doc_xung_tra_loi)."""
-	khoa = "xh:" + ht
-	if frappe.db.exists(hop_thu.DT_TIN, {"hoi_thoai": ht, "khoa_gui": khoa}):
-		return 0
-	# Codex #775: kèm tin khách đang đáp, cửa gửi kiểm khách nhắn thêm và hội thoại Khiếu nại dưới khoá.
-	return _tu_gui(ht, t.cau_hoi_xung(h.get("ten_kenh_khach")), khoa, tin_khach=tin_khach)
-
-
 def _mon_hop_le(ma_ds):
 	"""Mã trợ lý muốn gửi thẻ: kiểm lại ở máy chủ cùng cửa Gửi món (đang bán, có giá, không mã sỉ)."""
 	if not ma_ds:
@@ -205,9 +195,8 @@ def soan(ht, ep=0):
 	ma_che_do = dict((v, k) for k, v in t.TEN_CHE_DO.items()).get(c.get("che_do") or "", t.CHE_DO_MAC_DINH)
 	kenh_td = h.kenh in hop_thu.doc_ds(c.get("tu_dong_kenh"), ())
 	trong = t.trong_gio(bay_gio.strftime("%H:%M"), c.get("gio_tu") or t.GIO_LAM_MAC_DINH[0], c.get("gio_den") or t.GIO_LAM_MAC_DINH[1])
+	# v1093 (anh Việt 27/12/2026): không tự hỏi khách "anh hay chị" nữa; chưa rõ thì gọi quý khách.
 	xung = tin_tu_dong.xung_cua(ht)
-	if xung == "anh/chị" and ma_che_do != "duyet_tung_tin" and kenh_td and trong:
-		_hoi_xung(ht, h, vao[-1].name)
 	he_thong = luat(c, t.TEN_KENH.get(h.kenh, h.kenh), cach_goi(xung))
 	ds_mon = _mon_tro_ly()
 	from vagabond import mo_hinh_ai

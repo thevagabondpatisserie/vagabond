@@ -609,7 +609,7 @@ function bsiSheetGia(khach, mon, giaGoiY, coSan, san) {
   var ov = bsiMoSheet('<div style="display:flex;gap:10px;align-items:center">' + anhMon(mon.anh) + '<div><div style="font-size:17px;font-weight:700">' + h(mon.ten || mon.ma) + '</div>' +
     '<div style="font-size:13px;color:#667085">' + (mon.dvt ? h(mon.dvt) : '') + (mon.gia_bang ? (mon.dvt ? ' · ' : '') + 'giá bảng ' + money(mon.gia_bang) + 'đ' : '') + '</div></div></div>' +
     '<div style="font-size:13.5px;font-weight:700;color:#344054;margin:12px 0 6px">Giá hợp đồng cho quán này, đã gồm VAT</div>' +
-    '<input class="nt" id="bsiGia" inputmode="numeric" value="' + h(giaGoiY ? String(giaGoiY) : '') + '" placeholder="Ví dụ 28000" style="height:50px;padding:0 12px;width:100%;box-sizing:border-box;font-size:20px;font-weight:700">' +
+    '<input class="nt" id="bsiGia" data-oso="tien" inputmode="numeric" value="' + h(giaGoiY ? String(giaGoiY) : '') + '" placeholder="Ví dụ 28000" style="height:50px;padding:0 12px;width:100%;box-sizing:border-box;font-size:20px;font-weight:700">' +
     (san ? '<div style="font-size:13px;color:#92400e;margin-top:6px">Thấp hơn ' + money(san) + 'đ (bảng mức sàn) thì chờ Kế toán duyệt; tới lúc duyệt quán trả giá bảng.</div>' : '') +
     (mon.goi_y ? '<div style="font-size:13px;color:#475467;margin-top:6px">Gợi ý: khách đã trả ' + money(mon.goi_y.gia) + 'đ ngày ' + h(bsiDdMm(mon.goi_y.ngay)) +
       (mon.goi_y.tu_ma ? ' (mã sỉ ' + h(mon.goi_y.tu_ma) + ')' : '') + ', hoá đơn ' + h(mon.goi_y.hoa_don) + '</div>' : '') +
@@ -981,7 +981,7 @@ function gsVe() {
   var o = function (m, k) {
     var gt = gsGiaO(m, k), cu = m[k] ? String(m[k]) : '';
     var doi = GS.sua[m.ma] && Object.prototype.hasOwnProperty.call(GS.sua[m.ma], k) && (+String(gt).replace(/[^0-9]/g, '') || 0) !== (+cu || 0);
-    return '<input data-gsgia="' + h(m.ma) + '|' + k + '" inputmode="numeric" placeholder="trống" aria-label="' + h(m.ten) + ' ' + h(cot[k === 'g1' ? 0 : k === 'g2' ? 1 : 2]) + '"' +
+    return '<input data-gsgia="' + h(m.ma) + '|' + k + '" data-oso="tien" inputmode="numeric" placeholder="trống" aria-label="' + h(m.ten) + ' ' + h(cot[k === 'g1' ? 0 : k === 'g2' ? 1 : 2]) + '"' +
       ' value="' + h(gt ? money(+String(gt).replace(/[^0-9]/g, '') || 0) : '') + '"' + (sua ? '' : ' disabled') +
       ' style="flex:1 1 0;min-width:0;height:44px;box-sizing:border-box;text-align:right;padding:0 8px;border-radius:9px;font-size:14px;font-family:inherit;border:1.5px solid ' +
       (doi ? '#0d9488;background:#f0fdfa' : '#e4e7ec;background:#fff') + '">';

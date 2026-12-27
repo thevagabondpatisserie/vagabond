@@ -421,11 +421,11 @@ async function scrDonDatTruocCt() {
   });
 }
 
-/* ---------- Màn Đơn hàng (v745 Quản lý đơn hàng đặt trước, v1090 gộp Vận đơn) ----------
+/* ---------- Màn Đơn hàng (v745 Quản lý đơn hàng đặt trước, v1097 gộp Vận đơn) ----------
 
    v745 (anh Việt 08/12/2026): đơn lên cho ngày nào thì nằm trong danh sách đơn của
    điểm bán cho ngày đó, kể cả ngày tương lai và mọi nguồn.
-   v1090 (anh Việt 27/12/2026, chọn phương án A): "quản lý 2 tab riêng... nhìn qua nhìn
+   v1097 (anh Việt 27/12/2026, chọn phương án A): "quản lý 2 tab riêng... nhìn qua nhìn
    lại dễ bị quáng gà". Vận đơn nhập vào đây: mỗi đơn một dòng, thuộc đúng một nhóm việc
    (máy chủ chốt ở so_don_thuan.nhom_viec), nút trên dòng là việc kế tiếp của đơn đó, bấm
    đơn thì giao hàng, món, tiền nằm một chỗ. Nhân viên giao hàng vẫn dùng màn Vận đơn, chỉ
@@ -621,7 +621,7 @@ function sddDauNham(r, trongDon) {
   }
   return d.join('');
 }
-/* v821 thẻ đơn kiểu A (anh Việt chọn 15/12/2026), v1090 thêm nút việc kế tiếp: cột giờ tô màu nhóm
+/* v821 thẻ đơn kiểu A (anh Việt chọn 15/12/2026), v1097 thêm nút việc kế tiếp: cột giờ tô màu nhóm
    việc, bên phải khách, ảnh món, món, lời chúc, nơi giao, tiền thu hoặc người giao, nguồn và mã đơn. */
 function sddThe(r, kq) {
   var m = SDD_MAU[r.nhom] || SDD_MAU.gan, v = r.vdo || {}, chon = sdd.chon, vi = chon ? null : sddViec(r), ai = sddNguoiGiao(r);
@@ -780,7 +780,7 @@ function sddRong() { return window.innerWidth > 1000; }
 function sddVeLai() { sdd.suong = 1; go(scrSoDonDatTruoc, true); }
 /* Vừa đổi dữ liệu: đọc lại, nhưng chỉ khi còn đứng ở màn này. */
 function sddTaiLai() { if (S.stack[S.stack.length - 1] === scrSoDonDatTruoc) go(scrSoDonDatTruoc, true); }
-/* v1090 màn tự làm mới: đọc lại đơn ở phía sau mỗi phút, có gì đổi mới vẽ lại và giữ chỗ cuộn. Đang mở bảng,
+/* v1097 màn tự làm mới: đọc lại đơn ở phía sau mỗi phút, có gì đổi mới vẽ lại và giữ chỗ cuộn. Đang mở bảng,
    đang chọn nhiều đơn, đang gõ hay sửa dở thì để yên, lượt sau làm. */
 function sddRanh() {
   var o = document.activeElement;
@@ -1051,7 +1051,7 @@ function sddMo(r) {
   if (r.man === 'DGQ') return go(function () { return scrDonGiaoQuay(r.diem); });
   if (r.man === 'DDT') { ddtMo = r.mo; return go(scrDonDatTruocCt); }
   if (r.man === 'BSI') { bsiMo = r.mo; return go(scrDonSiWebCt); }
-  /* v1090: mở đúng vận đơn của đơn này, không mở danh sách cả ngày. */
+  /* v1097: mở đúng vận đơn của đơn này, không mở danh sách cả ngày. */
   return sddCoVd(r, function (v) { go(function () { return scrVdView(v.name); }); });
 }
 /* v828 (anh Việt 15/12/2026): chi tiết đơn vẽ lại thành khối, chip, ô điền (kiểu A). Chỉ đơn chat lên
@@ -1446,7 +1446,7 @@ async function sddCaiDat() {
    dde: đơn đang mở {ma, don, r, kq, ov, ghi (được sửa), dang (đang gửi)}. */
 var dde = null;
 function ddeOSo(k, nhan, gt) {
-  return sddONhap(k, nhan, gt ? money(gt) : '').replace('<input ', '<input inputmode="numeric" placeholder="0" ');
+  return sddONhap(k, nhan, gt ? money(gt) : '').replace('<input ', '<input data-oso="tien" inputmode="numeric" placeholder="0" ');
 }
 function ddeChipTt(tt, ten) {
   var m = tt === 0 ? ['#fffaeb', '#93370d'] : tt === 1 ? ['#eff8ff', '#175cd3'] : tt >= 6 ? ['#f2f4f7', '#475467'] : tt === 3 ? ['#ecfdf3', '#067647'] : ['#fef3f2', '#b42318'];
@@ -1564,10 +1564,11 @@ async function ddeMoQr(ma) {
   try { x = await api('vagabond.don_erp.lay_qr', { ma: ma }); } catch (e) { busy(false); return toast(errMsg(e), 7000); }
   busy(false);
   if (!con()) return;
-  var ov = sddSheet('<div style="text-align:center"><div style="font-size:17px;font-weight:800">Mã QR đơn ' + h(ma) + '</div><img alt="Mã QR chuyển khoản" src="' + h(x.anh) + '" style="width:230px;height:230px;margin:10px auto;display:block"><div style="font-size:20px;font-weight:800">' + money(x.so_tien) +
-    ' đ</div><div style="font-size:14px;color:#475467;margin-top:4px">Nội dung: <b>' + h(x.noi_dung) + '</b></div></div><button class="btn" id="ddeCp" style="margin:14px 0 0;width:100%;min-height:48px">Chép link gửi khách</button><button class="btn gh" id="ddeZl" style="margin:10px 0 0;width:100%;min-height:48px">Gửi khách qua Zalo</button>');
+  /* v1085: đơn chọn Thẻ qua link không có mã QR, chỉ có link trang của đơn. */
+  var ov = sddSheet('<div style="text-align:center"><div style="font-size:17px;font-weight:800">' + (x.the ? 'Link trả thẻ đơn ' : 'Mã QR đơn ') + h(ma) + '</div>' + (x.the ? '' : '<img alt="Mã QR chuyển khoản" src="' + h(x.anh) + '" style="width:230px;height:230px;margin:10px auto;display:block">') + '<div style="font-size:20px;font-weight:800">' + money(x.so_tien) +
+    ' đ</div><div style="font-size:14px;color:#475467;margin-top:4px">' + (x.the ? 'Khách mở link, bấm Thanh toán bằng thẻ. Trả xong đơn tự ghi đã trả.' : 'Nội dung: <b>' + h(x.noi_dung) + '</b>') + '</div></div><button class="btn" id="ddeCp" style="margin:14px 0 0;width:100%;min-height:48px">Chép link gửi khách</button>' + (x.the ? '' : '<button class="btn gh" id="ddeZl" style="margin:10px 0 0;width:100%;min-height:48px">Gửi khách qua Zalo</button>'));
   ov.querySelector('#ddeCp').onclick = async function () { try { await navigator.clipboard.writeText(x.link); toast('Đã chép link, dán vào chat với khách.'); } catch (e) { toast(x.link, 12000); } };
-  ov.querySelector('#ddeZl').onclick = async function () {
+  if (!x.the) ov.querySelector('#ddeZl').onclick = async function () {
     var b = this; b.disabled = true;
     try { var k = await api('vagabond.don_erp.lay_qr', { ma: ma, gui_zalo: 1 }); toast(k.da_gui ? 'Đã gửi mã QR qua Zalo cho khách.' : 'Chưa gửi được: ' + k.loi_gui + ' Chép link gửi khách thay.', 7000); if (k.da_gui) ov.remove(); }
     catch (e) { toast(errMsg(e), 7000); } finally { b.disabled = false; }

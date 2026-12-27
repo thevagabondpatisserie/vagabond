@@ -1775,7 +1775,7 @@ def _noi_giao(doc):
 	}
 
 
-# ---------------------------------------------------------------- Chống nhầm đơn (v1090)
+# ---------------------------------------------------------------- Chống nhầm đơn (v1097)
 
 def _ten_nguoi(user):
 	return (frappe.db.get_value("User", user, "full_name") or user) if user else ""

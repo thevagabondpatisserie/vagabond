@@ -177,8 +177,8 @@ def _mon():
 
 @ca("v930 xưng hô: chưa rõ anh hay chị thì tin tự động gọi \"quý khách\"; mọi tin mặc định điền khi chưa rõ không còn \"anh/chị\"")
 def _xung():
-	la("đầu câu viết hoa", TT.dien("[anh/chị] ơi, tiệm gửi [anh/chị] nha.", {}), "Quý khách ơi, tiệm gửi quý khách nha.")
-	la("dấu cũ anh/chị cũng thành quý khách", TT.dien("Cảm ơn [anh/chị].", {}, "anh/chị"), "Cảm ơn quý khách.")
+	la("đầu câu viết hoa", TT.dien("[anh/chị] ơi, tiệm gửi [anh/chị] nha.", {}), "Quý khách ơi, tiệm gửi Quý khách nha.")
+	la("dấu cũ anh/chị cũng thành quý khách", TT.dien("Cảm ơn [anh/chị].", {}, "anh/chị"), "Cảm ơn Quý khách.")
 	la("đã rõ thì giữ", TT.dien("Cảm ơn [anh/chị].", {}, "chị"), "Cảm ơn chị.")
 	for m in TT.MAU:
 		c = TT.dien(m[7], TT.MAU_THU)

@@ -60,7 +60,7 @@ LOAI_THEO_O = {
 DOCTYPE_BO = frozenset({
 	"Employee", "Vagabond Ho So Nhan Su", "Vagabond Luot Cham", "User", "Customer", "Communication",
 	"Email Queue", "Prepared Report", "Data Import", "Data Export", "File", "Print Format", "Letter Head",
-	"Website Settings", "Web Page", "Repost Item Valuation", "Bulk Transaction Log", "Vagabond Settings",
+	"Vagabond Hoi Thoai", "Website Settings", "Web Page", "Repost Item Valuation", "Bulk Transaction Log", "Vagabond Settings",
 })
 
 # Ô nào trên chứng từ là đối tác. Ô đầu tiên có chữ thì lấy.

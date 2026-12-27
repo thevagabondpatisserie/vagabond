@@ -5,7 +5,7 @@ Anh Việt 08/12/2026: "Đơn hàng khi lên cho ngày nào thì sẽ nằm tron
 đơn hàng của điểm bán (trong tương lai) luôn, kể cả đơn web". Anh chọn màn mới
 gộp mọi nguồn, đặt ngay dưới ô Chat tư vấn khách, tên "Quản lý đơn hàng đặt trước".
 
-v1090 (anh Việt chọn 27/12/2026): màn mang tên "Đơn hàng" và gộp luôn Vận đơn. Mỗi
+v1097 (anh Việt chọn 27/12/2026): màn mang tên "Đơn hàng" và gộp luôn Vận đơn. Mỗi
 dòng mang khối vận đơn của nó (khoá `vdo`) và thuộc đúng một nhóm việc (nhom_viec):
 Cần xử lý, Chờ trả tiền, Cần phân công, Khách tự lấy, Đang giao, Đã giao, Đã huỷ.
 Sửa nội dung đơn vẫn đi qua đúng một đường của từng nguồn, không thêm nơi sửa thứ hai.
@@ -46,12 +46,12 @@ NGUON = (
 	# v975: đơn trong sổ đơn ERP không tới từ chat, web: Sales lên ngoài chat, đơn tặng.
 	("tay", "Sales lên"),
 	("pancake", "Pancake"),
-	# v1090: chuyến chở hàng giữa các kho cũng cần người giao, nên nằm chung danh sách.
+	# v1097: chuyến chở hàng giữa các kho cũng cần người giao, nên nằm chung danh sách.
 	("dieu_chuyen", "Điều chuyển kho"),
 )
 NHAN_NGUON = dict(NGUON)
 
-# v1090: nhóm việc trên màn Đơn hàng. Một dòng chỉ nằm trong đúng một nhóm.
+# v1097: nhóm việc trên màn Đơn hàng. Một dòng chỉ nằm trong đúng một nhóm.
 NHOM = (
 	("xu", "Cần xử lý"),
 	("tra", "Chờ trả tiền"),
@@ -451,7 +451,7 @@ def phut_gio(gio):
 
 def sap_xep(rows):
 	"""Theo ngày nhận, giờ bắt đầu (theo phút, không theo chữ), rồi mã; đơn huỷ xuống cuối ngày của nó.
-	v1090: đơn sắp tới giờ mà chưa có người giao (con_phut, chong_nham.con_phut) lên đầu ngày."""
+	v1097: đơn sắp tới giờ mà chưa có người giao (con_phut, chong_nham.con_phut) lên đầu ngày."""
 	return sorted(rows or [], key=lambda r: (r.get("ngay") or "9999", 1 if r.get("tt") == "da_huy" else 0,
 		0 if r.get("con_phut") is not None else 1,
 		phut_gio(r.get("gio")), r.get("ma") or ""))

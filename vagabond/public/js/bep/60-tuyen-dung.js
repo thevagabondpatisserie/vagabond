@@ -601,8 +601,8 @@ function tdSheetCong(r) {
   var ov = tdMoSheet('<div style="font-size:18px;font-weight:700;margin:4px 0 4px">Công làm thử</div>' +
     '<div style="font-size:13.5px;color:#475467;margin-bottom:10px">' + h(r.ho_ten) + ' · ' + h(r.ten_vi_tri || '') + '</div>' +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
-    '<label style="font-size:13.5px;font-weight:700;color:#344054">Số giờ<input class="nt" id="tdGio" inputmode="decimal" style="height:46px;margin-top:5px" value="' + h(gio) + '"></label>' +
-    '<label style="font-size:13.5px;font-weight:700;color:#344054">Tiền công (đ)<input class="nt" id="tdTien" inputmode="numeric" style="height:46px;margin-top:5px" value="' + h(tien) + '"></label></div>' +
+    '<label style="font-size:13.5px;font-weight:700;color:#344054">Số giờ<input class="nt" id="tdGio" data-oso="1" inputmode="decimal" style="height:46px;margin-top:5px" value="' + h(gio) + '"></label>' +
+    '<label style="font-size:13.5px;font-weight:700;color:#344054">Tiền công (đ)<input class="nt" id="tdTien" data-oso="tien" inputmode="numeric" style="height:46px;margin-top:5px" value="' + h(tien) + '"></label></div>' +
     '<div style="font-size:12.5px;color:#475467;margin-top:8px">Tiền gợi ý lấy từ vị trí. Trả tại quầy hoặc chuyển khoản rồi bấm Đã trả để không sót.</div>' +
     '<button class="btn" data-tdtra="1" style="margin:12px 0 0">Đã trả công</button>' +
     (+r.tien_cong_thu > 0 ? '' : '<button class="btn gh" data-tdghi="1" style="margin-top:9px">Ghi công, trả sau</button>') +
@@ -1082,7 +1082,7 @@ async function scrTdViTri(name) {
     '<input class="nt" id="tdNoiLam" style="height:46px;margin-top:8px" maxlength="140" value="' + h(s.noi_lam) + '" placeholder="Hoặc gõ nơi làm khác">' +
     '<div style="font-size:13.5px;font-weight:700;color:#344054;margin:12px 0 5px">Hình thức</div>' + kmHangChip(chipHt) +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
-    '<div>' + o('Số người cần', 'tdSoCan', s.so_can, ' inputmode="numeric"') + '</div>' +
+    '<div>' + o('Số người cần', 'tdSoCan', s.so_can, ' data-oso="tien" inputmode="numeric"') + '</div>' +
     '<div>' + o('Hạn nhận hồ sơ', 'tdKetThuc', s.ket_thuc, ' type="date"') + '</div></div>' +
     '<div style="font-size:12.5px;color:#475467;margin-top:4px">Qua hạn web tự ẩn. Để trống là nhận tới khi đủ người.</div></div>' +
     '<div class="card" style="padding:12px 13px"><div style="font-size:15px;font-weight:800">Nội dung trên web</div>' +
@@ -1112,8 +1112,8 @@ async function scrTdViTri(name) {
     '<div class="card" style="padding:12px 13px"><div style="font-size:15px;font-weight:800">Phỏng vấn và làm thử</div>' +
     o('Tiêu chí chấm', 'tdTieuChi', s.tieu_chi, 'nhieu', 'Mỗi dòng một tiêu chí, tối đa 8. Để trống thì dùng: ' + h((tdKq.tieu_chi_mac_dinh || []).join(', ')) + '.') +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
-    '<div>' + o('Số giờ làm thử', 'tdGioThu', s.gio_lam_thu, ' inputmode="decimal"') + '</div>' +
-    '<div>' + o('Công làm thử (đ)', 'tdCongThu', s.cong_lam_thu, ' inputmode="numeric" placeholder="Ví dụ 100000"') + '</div></div>' +
+    '<div>' + o('Số giờ làm thử', 'tdGioThu', s.gio_lam_thu, ' data-oso="1" inputmode="decimal"') + '</div>' +
+    '<div>' + o('Công làm thử (đ)', 'tdCongThu', s.cong_lam_thu, ' data-oso="tien" inputmode="numeric" placeholder="Ví dụ 100000"') + '</div></div>' +
     '<div style="font-size:12.5px;color:#475467;margin-top:4px">Buổi làm thử có trả công. Số này gợi ý sẵn khi ghi công cho ứng viên.</div></div>';
   var than = frame(tieuDe, html, { footer: '<button class="btn" id="tdLuuVt" style="margin:0">' + (name ? 'Lưu vị trí' : 'Tạo vị trí') + '</button>' });
   var ban = { tdTen: 'tieu_de', tdNoiLam: 'noi_lam', tdSoCan: 'so_can', tdKetThuc: 'ket_thuc', tdNoiDung: 'noi_dung', tdYeuCau: 'yeu_cau',

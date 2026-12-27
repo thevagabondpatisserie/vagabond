@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1090 Chống nhầm đơn ở màn Đơn hàng, phần THUẦN (không chạm Frappe).
+"""v1097 Chống nhầm đơn ở màn Đơn hàng, phần THUẦN (không chạm Frappe).
 
 Anh Việt 27/12/2026 chọn làm cả 8 việc trong docs/nghiep-vu/chong-nham-don-hang-27-12-2026.md.
 Luật giữ: chỉ nhắc, không chặn người đang làm.

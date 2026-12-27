@@ -80,6 +80,26 @@ Trước đây muốn thấy số mới phải lùi ra rồi vào lại. Từ na
 - Màn Tính tiền: giỏ hàng và thông tin khách đang gõ được giữ nguyên.
 - Màn Việc hôm nay của giám đốc: bấm nút này là yêu cầu hệ thống tính lại số.
 
+## Gõ số trong app: dấu ngăn cách hàng nghìn và số lẻ
+Từ khoá: dấu chấm, dấu phẩy, hàng nghìn, số lẻ, số thập phân, ô số, gõ số, nhập số, số tiền, số lượng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Mọi ô điền số trong app | Không cần bấm gì |
+
+Mọi ô điền số tiền, số lượng tự có dấu ngăn cách khi gõ, để đọc nhanh và không gõ dư một số 0.
+
+**Các bước**
+1. Gõ liền các chữ số, ví dụ 26500. Ô tự hiện 26.500.
+2. Số lẻ thì gõ dấu phẩy, ví dụ 7,5. Bàn phím chỉ có dấu chấm thì gõ dấu chấm, ô tự đổi thành dấu phẩy.
+3. Gõ sai một số ở giữa thì chạm vào chỗ đó sửa, dấu ngăn cách tự xếp lại.
+
+**Lưu ý**
+- Dấu chấm là ngăn hàng nghìn, dấu phẩy là số lẻ: 1.250 là một nghìn hai trăm năm mươi, 1,25 là một phẩy hai lăm.
+- Chép số từ Excel hay tin nhắn rồi dán vào cũng được, ô tự xếp lại.
+- Ô số tiền chỉ nhận số tròn đồng.
+- Số điện thoại, mã xác nhận, số tài khoản, mã số thuế, số căn cước để nguyên dãy số.
+
 ## Tải lại app khi có bản mới
 Từ khoá: tải lại app, bản mới, cập nhật app, app cũ, chấm đỏ, hình lấp lánh, bong bóng bản mới, QR in thiếu, mã QR chỉ còn một góc
 

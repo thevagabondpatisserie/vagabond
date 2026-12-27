@@ -15,7 +15,7 @@ const {chromium} = require('playwright');
   try {
     for (const rong of [390, 1280]) {
       for (const [vai, duong, nhan, sanSang] of [
-        // v1090: Sales mở link Vận đơn thì vào màn Đơn hàng; nhân viên giao hàng giữ màn Vận đơn.
+        // v1097: Sales mở link Vận đơn thì vào màn Đơn hàng; nhân viên giao hàng giữ màn Vận đơn.
         ['sales', 'van-don', 'Đơn hàng', '#sddNhieu'],
         ['giao_hang', 'van-don', 'Vận đơn', '#vdDate'],
         ['bep', 'san-xuat', 'Lệnh sản xuất', '#mNoBom'],

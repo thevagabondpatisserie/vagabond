@@ -19,7 +19,7 @@ const {chromium} = require('playwright');
     const p = await canh.newPage();
     const loi = [];
     p.on('pageerror', e => loi.push(e.message));
-    // v1090: link Vận đơn của Sales mở màn Đơn hàng. Ngày chọn ở ô Chọn ngày, kéo đơn ở Giao nhiều đơn.
+    // v1097: link Vận đơn của Sales mở màn Đơn hàng. Ngày chọn ở ô Chọn ngày, kéo đơn ở Giao nhiều đơn.
     await p.goto(goc + '/van-don');
     await p.locator('#sddNhieu').waitFor();
     const laDanhSach = r => r.url().includes('/api/method/vagabond.so_don.danh_sach');

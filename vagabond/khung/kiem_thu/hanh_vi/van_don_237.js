@@ -20,7 +20,7 @@ const code=src.slice(src.indexOf("    if (k === 'giao') {"),src.indexOf("    if 
     assert.equal(goi.includes('camera'),anh);assert.equal(goi.includes('upload'),anh);
     const req=goi.filter(x=>typeof x==='object');assert.equal(req.length,1);
     assert.equal(req[0].file_url,anh?'file':null);
-    assert.equal(hoi,d.diem_pickup||d.kenh==='Khách tự lấy'?1:0,'v1090: khách tự lấy thì đối chiếu trước khi trao');
+    assert.equal(hoi,d.diem_pickup||d.kenh==='Khách tự lấy'?1:0,'v1097: khách tự lấy thì đối chiếu trước khi trao');
     if(hoi){goi.length=0;c.vdHoiTrao=async()=>false;await vm.runInContext('(async function(){'+code+'})()',c);assert.equal(goi.length,0,'chưa trao thì không ghi')}
   }
   console.log('PASS #237: newest-first, preserve route, optional photo reaches completion API');

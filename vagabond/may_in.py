@@ -69,6 +69,9 @@ KHO_GIAY = [
 	{"k": "tem_40x30", "ten": "Tem 40 x 30mm", "css": "40mm 30mm", "rong": 40, "cao": 30, "cuon": 0},
 	{"k": "tem_50x30", "ten": "Tem 50 x 30mm", "css": "50mm 30mm", "rong": 50, "cao": 30, "cuon": 0},
 	{"k": "tem_35x22", "ten": "Tem 35 x 22mm", "css": "35mm 22mm", "rong": 35, "cao": 22, "cuon": 0},
+	# Máy Brother cuộn 62mm, máy tự cắt mỗi tem 45mm (cùng khổ tem HACCP, tem_lenh.CSS). Bếp chuyển
+	# máy này xuống Sales 27/12/2026. "can_rieng": số căn tem chung đo cho tem 40x30 không áp vào đây.
+	{"k": "tem_62x45", "ten": "Tem cuộn 62mm, cắt 45mm", "css": "62mm 45mm", "rong": 62, "cao": 45, "cuon": 0, "can_rieng": 1},
 ]
 
 KHO_MAC_DINH = {"hoa_don": "80mm", "phieu_mon": "80mm", "tem": "tem_40x30", "chot_ca": "80mm"}
@@ -267,8 +270,8 @@ def kho_theo_vai_tro(diem=""):
 		ra[v["k"]] = dict(kho[0]) if kho else dict(KHO_GIAY[0])
 	# Thong so can tem di kem luon kho tem, de ban in ben app chi phai doc
 	# MOT cho. Kho tu dat khac 0 thi de len kho chon san.
-	c = can_tem()
 	t = ra.get("tem") or {}
+	c = dict(CAN_MAC_DINH) if t.get("can_rieng") else can_tem()
 	if c["rong"] > 0:
 		t["rong"] = c["rong"]
 	if c["cao"] > 0:

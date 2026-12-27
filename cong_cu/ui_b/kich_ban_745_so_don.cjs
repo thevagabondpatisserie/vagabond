@@ -1,4 +1,4 @@
-/* Màn Đơn hàng (v745 Quản lý đơn hàng đặt trước, v1090 gộp Vận đơn): chụp màn bằng ĐÚNG app_bep.js với máy chủ giả.
+/* Màn Đơn hàng (v745 Quản lý đơn hàng đặt trước, v1097 gộp Vận đơn): chụp màn bằng ĐÚNG app_bep.js với máy chủ giả.
  * Dữ liệu bịa (tên, số điện thoại, món, tiền), không lấy từ site thật. Giờ máy chụp cố định
  * 20/11/2026 09:30, nên ngày nhận dưới đây quanh mốc đó.
  *

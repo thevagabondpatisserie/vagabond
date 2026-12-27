@@ -1,4 +1,4 @@
-"""v1090 ca TÍCH HỢP: màn Đơn hàng đọc đủ vận đơn thật trên ERPNext và chia đúng nhóm việc.
+"""v1097 ca TÍCH HỢP: màn Đơn hàng đọc đủ vận đơn thật trên ERPNext và chia đúng nhóm việc.
 
 Dựng vận đơn GIẢ ở một ngày xa, đăng nhập Sales rồi nhân viên giao hàng, gọi đúng cửa app gọi
 (so_don.danh_sach). Không đụng vận đơn thật, mọi thứ lùi về điểm lưu.
@@ -14,7 +14,7 @@ from vagabond.khung.kiem_that.thu_shipper_don_minh_942 import _bi_chan, _don, _l
 NGAY_XA = 3710
 
 
-@ca("v1090 thật: màn Đơn hàng có đủ vận đơn, đúng nhóm việc, phân công ngay trên màn; nhân viên giao hàng không đọc được")
+@ca("v1097 thật: màn Đơn hàng có đủ vận đơn, đúng nhóm việc, phân công ngay trên màn; nhân viên giao hàng không đọc được")
 def _man_don_hang():
 	ngay = str(add_days(nowdate(), NGAY_XA))
 	giao, sales = _nguoi("Shipper"), _nguoi("Sales User")

@@ -9,7 +9,7 @@ var DS = { message: { ds: [
   { ma: 'BTPB90004', ten: 'Dough croissant Mẫu', nhom: 'D' }] } };
 var DU = { 'vagabond.giay_bep.danh_sach_btp': DS,
   'vagabond.giay_bep.danh_sach_thanh_pham': { message: { ds: [{ ma: 'BAWC90001', ten: 'Bánh kem dâu Mẫu size 16', anh: '' }, { ma: 'BANU90002', ten: 'Tart chanh Mẫu', anh: '' }] } },
-  'vagabond.giay_bep.tom_tat_ycsx': { message: { so_phieu: 7, so_mon: 42, chac: 2, nho: 2, khong: 3, trong: 3, lenh: 18, lenh_to: 3, tp: [
+  'vagabond.giay_bep.tom_tat_ycsx': { message: { so_phieu: 7, so_mon: 42, chac: 2, nho: 2, khong: 2, trong: 2, khong_mon: [{ ten: 'Bánh mùa mới Mẫu', anh: '' }, { ten: 'Hộp quà Mẫu', anh: '' }], lenh: 18, lenh_to: 3, tp: [
     { ma: 'BAWC90001', ten: 'Bánh kem dâu Mẫu size 16', can: 8, dvt: 'cái' }, { ma: 'BANU90002', ten: 'Tart chanh Mẫu', can: 24, dvt: 'cái' },
     { ma: 'BAEN90003', ten: 'Bánh phô mai Mẫu', can: 12, dvt: 'cái' }], ds: [
     { ma: 'BTPB90001', ten: 'Cốt bánh vani Mẫu', can: 1250, me: 2000, chac: 1 },
@@ -38,6 +38,12 @@ module.exports = [
   m('1036-3-may-soan-tp', async function (t) { await moMan(t); await t.click('#igYcSoan'); await t.waitForSelector('[data-igycxem]');
     await t.click('[data-igycmon="BTPB90001"]'); await t.click('[data-igycxem="tp"]'); await t.click('[data-igycmon="BAWC90001"]');
     await t.evaluate(function () { document.querySelector('[data-igycxem]').scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(300); }),
+  m('1092-khong-to-trong', async function (t) { await moMan(t); await t.click('#igYcSoan'); await t.waitForSelector('[data-igycxem]');
+    await t.click('[data-igycxem="tp"]'); await t.click('[data-igycmon="BAWC90001"]');
+    await t.evaluate(function () { document.querySelector('[data-igyctrong]').scrollIntoView({ block: 'end' }); window.scrollBy(0, 200); }); await t.waitForTimeout(300); }),
+  m('1092-chon-tat-ca', async function (t) { await moMan(t); await t.click('#igYcSoan'); await t.waitForSelector('[data-igycxem]');
+    await t.click('[data-igycxem="tp"]'); await t.click('#igYcHet');
+    await t.evaluate(function () { document.querySelector('#igYcHet').scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(300); }),
   m('1036-4-so-lenh', async function (t) { await moMan(t); await t.click('#igYcSoan'); await t.waitForSelector('[data-igyc="so_lenh"]');
     await t.evaluate(function () { document.querySelector('[data-igyc="so_lenh"]').scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(300); }),
   m('1036-5-danh-muc', async function (t) { await moMan(t);

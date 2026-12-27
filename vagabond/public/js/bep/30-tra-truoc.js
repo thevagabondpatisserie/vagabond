@@ -97,7 +97,7 @@ async function scrTraTruocTao() {
   /* ---------- 3. So tien ---------- */
   if (ttChiTiet && ttChiTiet.lap_duoc) {
     html += '<div class="sec">3 · Số tiền trả trước</div><div class="card" style="padding:10px 12px">' +
-      '<input class="tin" id="ttTien" inputmode="numeric" placeholder="0" value="' + (ttSoTien ? money(ttSoTien) : '') + '" style="font-size:20px;font-weight:800;text-align:right">' +
+      '<input class="tin" id="ttTien" data-oso="tien" inputmode="numeric" placeholder="0" value="' + (ttSoTien ? money(ttSoTien) : '') + '" style="font-size:20px;font-weight:800;text-align:right">' +
       '<div style="font-size:12px;color:#6b7280;margin-top:7px;line-height:1.5">Nhiều nhất <b>' + money(ttChiTiet.tran) + ' đ</b>, là phần còn lại của đơn sau khi trừ khoản đã ứng.</div>' +
       kmHangChip([25, 30, 50, 70, 100].map(function (p) {
         return posChipNut('data-ttp="' + p + '"', p + '%', false);

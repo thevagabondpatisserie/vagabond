@@ -324,7 +324,7 @@ function gvtSuaHeSo() {
     nhom.map(function (n) {
       return '<div style="margin-bottom:12px"><div style="display:flex;align-items:center;gap:10px">' +
         '<div style="flex:1;font-size:14.5px;font-weight:600">' + h(n.ten) + '</div><span style="font-weight:700">x</span>' +
-        '<input class="nt" data-gvthsn="' + h(n.ten) + '" inputmode="decimal" value="' + (n.he_so_muc_tieu == null ? '' : h(String(n.he_so_muc_tieu).replace('.', ','))) +
+        '<input class="nt" data-gvthsn="' + h(n.ten) + '" data-oso="1" inputmode="decimal" value="' + (n.he_so_muc_tieu == null ? '' : h(String(n.he_so_muc_tieu).replace('.', ','))) +
         '" style="width:84px;height:44px;text-align:right;padding:0 10px"></div>' +
         '<div style="font-size:13px;color:#9ca3af">' + (n.trung_vi != null ? 'Hiện trung vị ' + gvtHeSo(n.trung_vi) :
           n.so_mon ? 'Chưa đủ số để tính trung vị' : 'Chưa có món đang bán tính được') +
@@ -735,9 +735,9 @@ function gvtDongNhap(d, i) {
         (d.item_code ? '' : ' <span style="font-size:12px;color:#6b7280;font-weight:600">· chưa có mã</span>') + '</div>' +
         (sua ? '<button class="ic" data-gvtpxoa="' + i + '" aria-label="Bỏ dòng" style="min-width:44px;min-height:44px;color:#b3261e">&times;</button>' : '') + '</div>' +
       '<div style="display:flex;gap:8px;align-items:center;margin-top:6px">' +
-        '<input class="nt" data-gvtpsl="' + i + '"' + ro + ' inputmode="decimal" placeholder="Số lượng" value="' + h(d.so_luong == null ? '' : String(d.so_luong).replace('.', ',')) +
+        '<input class="nt" data-gvtpsl="' + i + '"' + ro + ' data-oso="1" inputmode="decimal" placeholder="Số lượng" value="' + h(d.so_luong == null ? '' : String(d.so_luong).replace('.', ',')) +
         '" style="width:110px;height:44px;text-align:right;padding:0 10px"><span style="font-size:14px">' + h(d.dvt || '') + '</span>' +
-        (canGiaTay ? '<input class="nt" data-gvtpgia="' + i + '"' + ro + ' inputmode="numeric" placeholder="Giá tay/' + h(d.dvt || 'đv') + '" value="' +
+        (canGiaTay ? '<input class="nt" data-gvtpgia="' + i + '"' + ro + ' data-oso="1" inputmode="numeric" placeholder="Giá tay/' + h(d.dvt || 'đv') + '" value="' +
           h(gvtSoVn(d.don_gia_tay) > 0 ? String(d.don_gia_tay) : '') + '" style="flex:1;min-width:0;height:44px;text-align:right;padding:0 10px">' : '') +
       '</div>' +
       '<div class="t2" data-gvtpgiadong="' + i + '" style="margin-top:4px">' + gvtGiaDong(d, r) + '</div>' +
@@ -766,12 +766,12 @@ function gvtManPhieu() {
       '<div class="t2" style="margin-bottom:6px">Nhóm bán dự kiến (để lấy hệ số mục tiêu)</div>' +
       gvtTheNhom(p.nhom, sua) +
       '<div style="display:flex;gap:8px;align-items:flex-end;margin-bottom:10px">' +
-        '<div style="flex:1"><div class="t2" style="margin-bottom:4px">Một mẻ ra</div><input class="nt" id="gvtpRa"' + ro + ' inputmode="decimal" value="' +
+        '<div style="flex:1"><div class="t2" style="margin-bottom:4px">Một mẻ ra</div><input class="nt" id="gvtpRa"' + ro + ' data-oso="1" inputmode="decimal" value="' +
           h(String(p.so_ra).replace('.', ',')) + '" style="width:100%;height:44px;text-align:right;padding:0 10px"></div>' +
         '<div style="flex:1"><div class="t2" style="margin-bottom:4px">Đơn vị</div><input class="nt" id="gvtpDvt"' + ro + ' value="' + h(p.dvt_ra) +
           '" style="width:100%;height:44px;padding:0 10px"></div></div>' +
       '<div class="t2" style="margin-bottom:4px">Giá bán dự kiến (không bắt buộc)</div>' +
-      '<input class="nt" id="gvtpGb"' + ro + ' inputmode="numeric" placeholder="Để trống nếu chưa có" value="' + h(gvtSoVn(p.gia_ban_du_kien) > 0 ? String(p.gia_ban_du_kien) : '') +
+      '<input class="nt" id="gvtpGb"' + ro + ' data-oso="1" inputmode="numeric" placeholder="Để trống nếu chưa có" value="' + h(gvtSoVn(p.gia_ban_du_kien) > 0 ? String(p.gia_ban_du_kien) : '') +
         '" style="width:100%;height:44px;text-align:right;padding:0 10px;margin-bottom:10px">' +
       '<div class="t2" style="margin-bottom:4px">Ghi chú</div>' +
       '<textarea class="tin" id="gvtpGc"' + ro + ' rows="2" style="margin:0">' + h(p.ghi_chu) + '</textarea>' +

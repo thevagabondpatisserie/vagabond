@@ -1,4 +1,4 @@
-/* Ca kiểm HÀNH VI v1090 (anh Việt 27/12/2026): Vận đơn gộp vào màn Đơn hàng.
+/* Ca kiểm HÀNH VI v1097 (anh Việt 27/12/2026): Vận đơn gộp vào màn Đơn hàng.
  *
  * NẠP THẬT vào node với DOM giả: TOÀN BỘ 01-khung-app.js, 12-van-don.js, 15-khuon-danh-sach.js,
  * 63-don-dat-truoc.js. Bấm nút, bấm dòng bằng sự kiện click thật; chỉ giả biên API. Dữ liệu giả.

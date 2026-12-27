@@ -441,6 +441,20 @@ def nhom_nvl(ten):
 	return "K"
 
 
+def gom_ma_chung(ds, ve, chung):
+	"""Mã theo hãng đã gom thì thay bằng mã chung, mỗi mã một dòng (anh Việt 27/12/2026: bơ lạt chỉ còn
+	một mã). ds: [{ma, ten}]; ve: {mã theo hãng: mã chung}; chung: {mã chung còn dùng: tên}. Mã chung
+	đang ngừng thì giữ mã theo hãng, để nguyên liệu không biến mất khỏi tờ in. THUẦN."""
+	ra = {}
+	for d in ds:
+		c = ve.get(d["ma"])
+		if c in chung:
+			ra.setdefault(c, {"ma": c, "ten": chung[c]})
+		else:
+			ra.setdefault(d["ma"], {"ma": d["ma"], "ten": d["ten"]})
+	return list(ra.values())
+
+
 def sap_danh_muc_nvl(ds):
 	"""[{ma, ten}] -> [(khoá, tiêu đề, [{ma, ten}])]. Tên in là tên gọn (bỏ quy cách); hai mã
 	trùng tên gọn thì in tên đủ để bếp phân biệt. THUẦN."""
@@ -876,7 +890,9 @@ def html_can_me_trong(so_to):
 	return "%s<body>%s%s%s</body></html>" % (dau, to * (so_to - 1), than, _GOI_IN)
 
 
-TOI_DA_CHON = 80
+# Chọn tất cả ở màn In giấy cho bếp phải in được một lần: ngày thường khoảng 120 bán thành phẩm và 50 bánh
+# (anh Việt 27/12/2026).
+TOI_DA_CHON = 300
 
 
 def html_can_me_chon(cac_btp, so_trong):

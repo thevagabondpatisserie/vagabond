@@ -164,12 +164,31 @@ def qua(mang):
 # ---------------------------------------------------------------- sổ đơn
 
 def _san_pham(items):
-	"""Món đang bán trong ERP. Giá đọc ở đây, bên gửi không quyết giá."""
+	"""Món đang bán trong ERP. Giá đọc ở đây, bên gửi không quyết giá.
+	v1083: thẻ Tạo đơn của Chat lên đơn cho quán sỉ thì đặt frappe.flags.vgb_khach_si_don (mã khách,
+	máy chủ đã soát); món quán có giá sỉ tính giá hợp đồng hay bảng giá sỉ của quán theo số cái
+	(gia_si_don.gia_si_theo_sl), cùng phép với thẻ. Đơn web của khách không đặt cờ nên luôn giá niêm yết."""
 	ma = sorted({str((x or {}).get("variation_id") or "").strip() for x in items or []} - {""})
 	if not ma:
 		return {}
-	return {r.name: {"ten": r.item_name or r.name, "gia": r.standard_rate or 0, "anh": r.image or ""} for r in frappe.get_all("Item",
+	sp = {r.name: {"ten": r.item_name or r.name, "gia": r.standard_rate or 0, "anh": r.image or ""} for r in frappe.get_all("Item",
 		filters={"name": ["in", ma], "disabled": 0, "is_sales_item": 1}, fields=["name", "item_name", "standard_rate", "image"], limit_page_length=0)}
+	khach_si = getattr(frappe.flags, "vgb_khach_si_don", None)
+	if sp and khach_si:
+		from vagabond import gia_si_don
+
+		sl = {}
+		for x in items or []:
+			m = str((x or {}).get("variation_id") or "").strip()
+			try:
+				sl[m] = sl.get(m, 0) + int(float((x or {}).get("quantity") or 0))
+			except (TypeError, ValueError):
+				continue
+		si = gia_si_don.gia_si_theo_sl(khach_si, {m: n for m, n in sl.items() if m in sp})
+		for m, g in si.items():
+			if g:
+				sp[m]["gia"] = g
+	return sp
 
 
 def _ten_the():
@@ -367,10 +386,15 @@ def _ghi_tien(ma, ten_gd):
 		frappe.get_doc({"doctype": "Comment", "comment_type": "Info", "reference_doctype": DT, "reference_name": ma,
 			"content": "Sao kê báo tiền về, trừ %s vào số chuyển khoản đã ghi trước để không cộng hai lần." % t.vnd(tay - than["transfer_money"])}).insert(ignore_permissions=True)
 	if o["con_thu"] <= 0:
-		for x in frappe.get_all("Vagabond Yeu Cau TT", filters={"ma_don": ma, "tinh_trang": "Cho thanh toan"}, pluck="name"):
-			frappe.db.set_value("Vagabond Yeu Cau TT", x, {"tinh_trang": "Da thanh toan", "tra_luc": now_datetime()})
-		if t.so(o_truoc.get("con_thu")) > 0:
-			from vagabond import tin_tu_dong
-
-			tin_tu_dong.nhan_tien_ma(ma)
+		xong_tien(ma, bao=t.so(o_truoc.get("con_thu")) > 0)
 	return 1
+
+
+def xong_tien(ma, bao=True):
+	"""Đơn vừa trả đủ (chuyển khoản hay thẻ): đóng các yêu cầu QR đang chờ, xếp tin Đã nhận tiền cho khách."""
+	for x in frappe.get_all("Vagabond Yeu Cau TT", filters={"ma_don": ma, "tinh_trang": "Cho thanh toan"}, pluck="name"):
+		frappe.db.set_value("Vagabond Yeu Cau TT", x, {"tinh_trang": "Da thanh toan", "tra_luc": now_datetime()})
+	if bao:
+		from vagabond import tin_tu_dong
+
+		tin_tu_dong.nhan_tien_ma(ma)

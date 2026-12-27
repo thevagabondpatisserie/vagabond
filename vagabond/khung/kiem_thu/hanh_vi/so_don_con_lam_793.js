@@ -141,7 +141,7 @@ async function chuanBi(a) {
   await a.g.reset(a.g.scrHome);
   a.g.go(a.g.scrSoDonDatTruoc); await nghi();
   dung('màn mở, có thẻ đầu màn', !!a.tl.querySelector('[data-sddcon]'), a.tl.getElementById('vgb').textContent.slice(0, 300));
-  /* v1090: mở màn là đơn hôm nay, mọi điểm (24 + 2). */
+  /* v1097: mở màn là đơn hôm nay, mọi điểm (24 + 2). */
   la('mở màn: phạm vi hôm nay', phamVi(a), ['9 đơn còn phải làm', 'trong 26 đơn hôm nay, mọi điểm']);
   la('sáu ô số, không có ô Đã huỷ', a.tl.querySelectorAll('[data-sddso]').map(function (x) { return x.textContent; }),
     ['2Cần xử lý', '1Chờ trả tiền', '6Cần phân công', '0Khách tự lấy', '0Đang giao', '16Đã giao']);

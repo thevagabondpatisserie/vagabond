@@ -593,7 +593,7 @@ function ksVe() {
     }).join('')) +
     '<div style="display:flex;gap:8px;align-items:center;margin-top:9px">' +
     '<span style="font-size:12.5px;color:#6b7280">Số ngày khác:</span>' +
-    '<input class="tin" id="ksNgayTay" type="number" min="0" max="3650" value="' + ksNgay + '" style="flex:1;max-width:120px">' +
+    '<input class="tin" id="ksNgayTay" type="text" data-oso="1" min="0" max="3650" value="' + ksNgay + '" style="flex:1;max-width:120px">' +
     '</div>' +
     '<div style="font-size:11.5px;color:#98a2b3;margin-top:7px;line-height:1.6">' +
     'Đặt 3 ngày nghĩa là hôm nay không đụng được vào chứng từ của 3 ngày trước trở về trước. ' +
@@ -1946,7 +1946,7 @@ function dmDraw(giuCuon) {
   }
 
   html += nhan('5. GIÁ BÁN (đ)', l.ban ? '' : '(loại này không bán, để trống)');
-  html += '<input id="dmGia" inputmode="numeric" value="' + h(s.gia) + '" placeholder="0" style="' + xin + '">';
+  html += '<input id="dmGia" data-oso="tien" inputmode="numeric" value="' + h(s.gia) + '" placeholder="0" style="' + xin + '">';
   /* v631 (anh Việt 02/11/2026): điểm có bảng giá riêng (NVH) thì khai giá
      điểm đó ngay lúc tạo món. Để trống là điểm đó bán giá chung ở trên. */
   var dsGiaDiem = (dmCai && dmCai.diem_gia) || [];
@@ -1957,7 +1957,7 @@ function dmDraw(giuCuon) {
       dsGiaDiem.map(function (d) {
         return '<div style="display:flex;flex-direction:row;align-items:center;gap:10px;margin-top:8px"><div style="flex:1;min-width:0">' +
           '<div style="font-size:14px;color:#101828">' + h(d.ten) + '</div><div style="font-size:13px;color:#667085">Bảng giá ' + h(d.ten_ngan) + '</div></div>' +
-          '<input id="dmGiaDiem_' + h(d.ma) + '" data-dmgd="' + h(d.ma) + '" inputmode="numeric" value="' + h(s.gia_diem[d.ma] || '') + '" placeholder="trống" ' +
+          '<input id="dmGiaDiem_' + h(d.ma) + '" data-dmgd="' + h(d.ma) + '" data-oso="tien" inputmode="numeric" value="' + h(s.gia_diem[d.ma] || '') + '" placeholder="trống" ' +
           'style="flex:0 0 120px;width:120px;text-align:right;' + xin + '"></div>';
       }).join('') +
       '<div style="font-size:13px;color:#667085;margin-top:8px;line-height:1.5">Để trống thì điểm đó bán đúng giá bán chung ở trên.</div></div>';
@@ -2642,7 +2642,7 @@ function seVe() {
       : '') +
     (d.sua_duoc
       ? '<div style="font-size:12px;color:#6b7280;margin-top:10px">Khai thêm số tài khoản từ SePay</div>' +
-        '<input class="tin" id="seMapSo" inputmode="numeric" placeholder="Số tài khoản như SePay hiển thị"' +
+        '<input class="tin" id="seMapSo" data-khong-ngan="số tài khoản" inputmode="numeric" placeholder="Số tài khoản như SePay hiển thị"' +
         ' value="' + h((d.chua_map || [])[0] || '') + '" style="margin:6px 0 8px">' +
         '<div class="fieldcard" data-semaptk="1" role="button" tabindex="0" data-phim="1" aria-haspopup="dialog" aria-label="' +
         h('Bank Account nhận sao kê: ' + seMapNhan(d)) + '" style="margin-bottom:8px;min-height:52px">' +
@@ -3237,7 +3237,7 @@ function ckVe() {
     }).join('')) +
     '<div style="display:flex;gap:8px;align-items:center;margin-top:9px">' +
     '<span style="font-size:12.5px;color:#6b7280">Mức khác:</span>' +
-    '<input class="tin" id="ckDuTay" type="number" step="0.5" min="0" max="' + h(String(c.tran)) + '" value="' + h(String(c.dung_sai_thua)) + '" style="flex:1;max-width:120px">' +
+    '<input class="tin" id="ckDuTay" type="text" data-oso="1" step="0.5" min="0" max="' + h(String(c.tran)) + '" value="' + h(String(c.dung_sai_thua)) + '" style="flex:1;max-width:120px">' +
     '<span style="font-size:12.5px;color:#6b7280">%</span></div>' +
     '<div style="font-size:11.5px;color:#98a2b3;margin-top:7px">Đặt 0 là không cho nhận dư một chút nào. ' +
     (c.tran_erpnext !== null && c.tran_erpnext !== undefined
@@ -3253,7 +3253,7 @@ function ckVe() {
 
   html += '<div class="sec">Hạn dùng tối thiểu khi nhận</div><div class="card" style="padding:11px 12px">' +
     '<div style="display:flex;gap:8px;align-items:center">' +
-    '<input class="tin" id="ckHsd" type="number" step="1" min="0" value="' + h(String(c.hsd_toi_thieu_chung)) + '" style="flex:1;max-width:120px">' +
+    '<input class="tin" id="ckHsd" type="text" data-oso="1" step="1" min="0" value="' + h(String(c.hsd_toi_thieu_chung)) + '" style="flex:1;max-width:120px">' +
     '<span style="font-size:12.5px;color:#6b7280">ngày</span></div>' +
     '<div style="font-size:11.5px;color:#98a2b3;margin-top:7px">Mức chung cho mọi mặt hàng. Hàng nào cần khắt khe hơn thì khai riêng ' +
     'trong danh mục Món, ô <b>Số ngày hạn dùng tối thiểu khi nhận</b> - số riêng thắng số chung. Để 0 là không soi.</div></div>';

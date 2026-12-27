@@ -1,4 +1,4 @@
-"""v1090 ca TÍCH HỢP: tám việc chống nhầm đơn ghi thật trên ERPNext.
+"""v1097 ca TÍCH HỢP: tám việc chống nhầm đơn ghi thật trên ERPNext.
 
 Vận đơn GIẢ ở ngày xa, đăng nhập Sales và nhân viên giao hàng rồi gọi đúng cửa app gọi. Không đụng vận đơn thật,
 không gọi hãng xe, mọi thứ lùi về điểm lưu.
@@ -31,7 +31,7 @@ def _tep(ten, truong):
 		"is_private": 1, "attached_to_doctype": "Van Don", "attached_to_name": ten, "attached_to_field": truong}).insert(ignore_permissions=True)
 
 
-@ca("v1090 thật T1: người sau phân công khi người trước vừa đổi thì chưa ghi gì, nói rõ ai; gửi lại giá trị mới thì ghi; gộp và xếp tuyến cũng vậy")
+@ca("v1097 thật T1: người sau phân công khi người trước vừa đổi thì chưa ghi gì, nói rõ ai; gửi lại giá trị mới thì ghi; gộp và xếp tuyến cũng vậy")
 def _de():
 	ngay = str(add_days(nowdate(), NGAY_XA))
 	g1, g2, sales = _nguoi("Shipper"), _nguoi("Shipper"), _nguoi("Sales User")
@@ -59,7 +59,7 @@ def _de():
 	_la_nguoi(sales, lam)
 
 
-@ca("v1090 thật T4: đổi địa chỉ, món sau phân công thì màn Đơn hàng có dấu; Đã báo thì hết; nhân viên giao hàng thấy dấu đơn mình nhưng không bấm được Đã báo")
+@ca("v1097 thật T4: đổi địa chỉ, món sau phân công thì màn Đơn hàng có dấu; Đã báo thì hết; nhân viên giao hàng thấy dấu đơn mình nhưng không bấm được Đã báo")
 def _doi():
 	ngay = str(add_days(nowdate(), NGAY_XA + 1))
 	giao, la_mat, sales = _nguoi("Shipper"), _nguoi("Shipper"), _nguoi("Sales User")
@@ -114,7 +114,7 @@ def _doi():
 	_la_nguoi(sales, lambda: dung("phiếu sai địa chỉ thì có dấu", "dia_chi" in [i["k"] for i in dau()["ds"]]))
 
 
-@ca("v1090 thật T8: kiểm hộp chỉ nhận ảnh hộp của đúng đơn; đổi món thì phải kiểm lại; gỡ ảnh thì về chưa kiểm")
+@ca("v1097 thật T8: kiểm hộp chỉ nhận ảnh hộp của đúng đơn; đổi món thì phải kiểm lại; gỡ ảnh thì về chưa kiểm")
 def _hop():
 	ngay = str(add_days(nowdate(), NGAY_XA + 2))
 	giao = _nguoi("Shipper")

@@ -365,7 +365,7 @@ async function tcDungHtml(can) {
   }
   if (isSales() || hasRole('Shipper') || hasRole('Accounts User') || hasRole('Purchase User')) {
     html += '<div class="sec">Giao hàng</div><div class="card">'
-      /* v1090: Vận đơn gộp vào màn Đơn hàng. Sales đã có ô đó ở Bán hàng nên không lặp ở đây; kế toán, quản lý thấy
+      /* v1097: Vận đơn gộp vào màn Đơn hàng. Sales đã có ô đó ở Bán hàng nên không lặp ở đây; kế toán, quản lý thấy
          ô Đơn hàng; nhân viên giao hàng và Thu mua giữ ô Vận đơn. */
       + (!coQuyenSdd() ? card('🛵', 'Vận đơn', 'Đơn cần giao, nhận đơn, ảnh giao, ký nhận', 0, 'VD')
         : isSales() ? '' : card('📒', 'Đơn hàng', 'Mọi đơn của mọi nguồn: phân công giao, gọi xe, thu tiền, sửa đơn', 0, 'QLDT'))
@@ -1632,7 +1632,7 @@ var VGB_GHIM_NAP = null;
    loc thi la xoa ghim cua nguoi ta chi vi mang cham. VGB_KHUNG_CO con null
    nghia la CHUA BIET, khac han voi biet va tra ve rong. */
 function vgbLocGhim(ds) {
-  /* v1090: ô Vận đơn đã gộp vào Đơn hàng, ghim cũ của Sales, kế toán theo sang ô mới. */
+  /* v1097: ô Vận đơn đã gộp vào Đơn hàng, ghim cũ của Sales, kế toán theo sang ô mới. */
   if (typeof coQuyenSdd === 'function' && coQuyenSdd()) ds = (ds || []).map(function (k) { return k === 'VD' ? 'QLDT' : k; });
   return vgbChuanGhim(ds, VGB_KHUNG_CO ? function (k) { return !!VGB_HUB[k]; } : null);
 }
