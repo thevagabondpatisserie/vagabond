@@ -64,7 +64,7 @@ MAU = (
 		"Dạ tiệm đã nhận [Số tiền] đ cho đơn [Mã đơn]. Cảm ơn [anh/chị] nhiều ạ, tiệm chuẩn bị bánh đúng hẹn "
 		"[Giờ nhận] ngày [Ngày nhận] nha."),
 	("goi_xe", "Đã gọi xe, kèm link theo dõi",
-		"Tự gửi khi màn Vận đơn bấm Gọi xe Ahamove, GreenSM thành công cho đơn lên từ chat.",
+		"Tự gửi khi màn Đơn hàng bấm Gọi xe Ahamove, GreenSM thành công cho đơn lên từ chat.",
 		"tu_dong", 0, ("[Link theo dõi]",), ("[Mã đơn]", "[Hãng xe]", "[Link theo dõi]"),
 		"Dạ bánh đơn [Mã đơn] đã có tài xế [Hãng xe] nhận giao ạ. [anh/chị] theo dõi tài xế tại đây: [Link theo dõi]. "
 		"Tài xế sẽ gọi [anh/chị] khi tới nơi, [anh/chị] để ý điện thoại giúp tiệm nha."),

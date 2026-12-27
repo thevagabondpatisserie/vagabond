@@ -317,17 +317,18 @@ def _ds_web():
 	la("cài mã lạ thì không gán", {r["ma"]: r for r in kq["rows"]}["91006"]["diem"], "")
 
 
-@ca("v745 danh sách: đơn Pancake tay đọc điểm từ ghi chú; điều chuyển kho, bản nháp chat, đơn ngoài khoảng không lọt; ảnh món có")
+@ca("v745 danh sách: đơn Pancake tay đọc điểm từ ghi chú; bản nháp chat, đơn ngoài khoảng không lọt; ảnh món có")
 def _ds_khac():
 	kq, b = _chay(_bang())
 	theo = {r["ma"]: r for r in kq["rows"]}
 	la("pancake tay", (theo["91009"]["nguon"], theo["91009"]["diem"]), ("pancake", "NVHTN"))
 	la("ảnh món", theo["91009"]["anh"], "/files/a.jpg")
-	dung("không có điều chuyển", "DC-1" not in theo)
+	dc = [r for r in kq["rows"] if r["nguon"] == "dieu_chuyen"]
+	la("điều chuyển kho là nguồn riêng, không tiền thu, cần phân công", [(r["khoa"], r["thu"], r["nhom"], r["vd"]) for r in dc], [("dieu_chuyen:VD-DC", None, "gan", "VD-DC")])
 	dung("không có nháp", "DHT-3" not in theo)
 	dung("đơn 70 ngày ngoài khoảng mặc định", "91003" not in theo)
 	la("web tại quầy theo điểm", (theo["DW-3"]["nguon"], theo["DW-3"]["diem"], theo["DW-3"]["tt"]), ("quay", "TCV", "can_xu"))
-	la("đếm đủ dòng", len(kq["rows"]), 5)
+	la("đếm đủ dòng", len(kq["rows"]), 6)
 	kq = _chay_khoang(_bang(), _ngay(HOM_NAY, 70), _ngay(HOM_NAY, 70))
 	la("chọn đúng ngày xa thì có", [r["ma"] for r in kq["rows"]], ["91003"])
 

@@ -877,7 +877,7 @@ async function scrXkView(name) {
   if (vd) vd.onclick = async function () {
     if (!await xacNhan('Lập vận đơn cho phiếu ' + d.name + '?\n\n' +
       shortWh(d.kho_xuat) + ' → ' + shortWh(d.kho_nhan) + '\n' +
-      d.dong.length + ' món.\n\nVận đơn sẽ nằm ở màn Vận đơn để phân công shipper.',
+      d.dong.length + ' món.\n\nVận đơn sẽ nằm ở màn Đơn hàng, nguồn Điều chuyển kho, để Sales phân công người giao.',
       'Lập vận đơn', 'Lập')) return;
     this.disabled = true;
     busy(true);

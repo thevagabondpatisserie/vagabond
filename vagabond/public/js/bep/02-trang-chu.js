@@ -263,7 +263,7 @@ async function tcDungHtml(can) {
       /* v729 Chat tư vấn khách đa kênh (97-hop-thu.js), anh Việt duyệt bản vẽ 07/12/2026. */
       card('💬', 'Chat tư vấn khách', 'Facebook, Instagram, Zalo, WhatsApp: trả lời khách, lên đơn', htk, 'HTK') +
       /* v745 (anh Việt 08/12/2026): mọi đơn theo ngày nhận và điểm bán, ngay dưới Chat tư vấn khách. */
-      (coQuyenSdd() ? card('📒', 'Quản lý đơn hàng đặt trước', 'Mọi đơn theo ngày nhận và điểm bán: chat, web, Pancake, thiết kế riêng, sỉ', 0, 'QLDT') : '') +
+      (coQuyenSdd() ? card('📒', 'Đơn hàng', 'Mọi đơn của mọi nguồn: phân công giao, gọi xe, thu tiền, sửa đơn', 0, 'QLDT') : '') +
       /* v930 (anh Việt chọn A 21/12/2026): đơn event, tea break lên trên app có chi tiết gói, thôi Pancake. */
       ((isSales() || hasRole('Giám đốc')) ? card('🎉', 'Đơn event, bánh công ty', 'Tea break, event, bánh công ty, bánh sỉ làm riêng (cắt nhỏ, đổi cỡ, in logo): món trong gói, khách đổi lưu bản mới', 0, 'EVT') : '') +
       (isSales() ? card('🎁', 'Tặng quà khách VIP', 'Danh sách tặng theo đợt, liên hệ khách, lên đơn tặng', 0, 'TQV') : '') +
@@ -365,7 +365,10 @@ async function tcDungHtml(can) {
   }
   if (isSales() || hasRole('Shipper') || hasRole('Accounts User') || hasRole('Purchase User')) {
     html += '<div class="sec">Giao hàng</div><div class="card">'
-      + card('🛵', 'Vận đơn', 'Shipper giao bánh, book xe, gộp chuyến, đối soát COD', 0, 'VD')
+      /* v1085: Vận đơn gộp vào màn Đơn hàng. Sales đã có ô đó ở Bán hàng nên không lặp ở đây; kế toán, quản lý thấy
+         ô Đơn hàng; nhân viên giao hàng và Thu mua giữ ô Vận đơn. */
+      + (!coQuyenSdd() ? card('🛵', 'Vận đơn', 'Đơn cần giao, nhận đơn, ảnh giao, ký nhận', 0, 'VD')
+        : isSales() ? '' : card('📒', 'Đơn hàng', 'Mọi đơn của mọi nguồn: phân công giao, gọi xe, thu tiền, sửa đơn', 0, 'QLDT'))
       /* Chi phi xe truoc day lap trong chan man Van don. Chi Dung theo doi
          chi phi xe hang thang nen dua han ra ngoai (anh Viet 13/08/2026). */
       + card('⛽', 'Chi phí xăng xe - sửa xe', 'Khai chi phí, duyệt, hoàn ứng và xuất Excel theo dõi', 0, 'CPX')
@@ -1629,6 +1632,8 @@ var VGB_GHIM_NAP = null;
    loc thi la xoa ghim cua nguoi ta chi vi mang cham. VGB_KHUNG_CO con null
    nghia la CHUA BIET, khac han voi biet va tra ve rong. */
 function vgbLocGhim(ds) {
+  /* v1085: ô Vận đơn đã gộp vào Đơn hàng, ghim cũ của Sales, kế toán theo sang ô mới. */
+  if (typeof coQuyenSdd === 'function' && coQuyenSdd()) ds = (ds || []).map(function (k) { return k === 'VD' ? 'QLDT' : k; });
   return vgbChuanGhim(ds, VGB_KHUNG_CO ? function (k) { return !!VGB_HUB[k]; } : null);
 }
 

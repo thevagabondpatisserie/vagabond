@@ -143,7 +143,10 @@ async function vdNapDanhSach() {
   ]);
 }
 
+/* v1085 (anh Việt 27/12/2026): Sales, quản lý, kế toán làm giao hàng ngay trên màn Đơn hàng. Màn này còn lại cho
+   nhân viên giao hàng (chỉ thấy đơn của mình) và Thu mua; link cũ của người khác mở thẳng màn mới. */
 async function scrVanDon() {
+  if (coQuyenSdd()) { sdd.chon = null; return go(scrSoDonDatTruoc, true); }
   vdTuLamMoi();
   vdBatViTri();
   if (!vdNgay) vdNgay = today();
@@ -278,20 +281,7 @@ async function scrVanDon() {
   var btq = document.getElementById('vdTuyen'); if (btq) btq.onclick = function () { go(scrVdTuyen, true); };
   var bcd = document.getElementById('vdDuong'); if (bcd) bcd.onclick = vdChiDuongToi;
   var db = document.getElementById('vdDongBo');
-    if (db) db.onclick = async function () {
-      busy(true);
-      try {
-        var kq = await api('vagabond.van_don.dong_bo_pancake', { ngay: vdNgay });
-        busy(false);
-        var dc = kq.doi_chieu || {};
-        if ((kq.loi && kq.loi.length) || (dc.ngay && dc.ngay.chua_kiem) || (dc.qua_han && dc.qua_han.chua_kiem)) baoTin(vdTomTatDongBo(kq));
-        else toast(vdTomTatDongBo(kq), 4500);
-        go(scrVanDon, true);
-      } catch (e) {
-        busy(false);
-        baoTin((e && e.message) || 'Đồng bộ Pancake lỗi');
-      }
-    };
+    if (db) db.onclick = async function () { if (await vdDongBoNgay(vdNgay)) go(scrVanDon, true); };
   var gp = document.getElementById('vdGop');
   /* Gop chuyen la viec PHAN CONG, nen nhay thang ve tab Can phan cong. Dung
      o tab Da giao ma bam Gop chuyen thi bam vao don nao cung bi tu choi. */
@@ -313,25 +303,7 @@ async function scrVanDon() {
       return;
     }
     if (!names.length) return toast('Chưa chọn đơn nào, bấm vào các đơn cần gộp trước.');
-    var ships;
-    try { ships = await api('vagabond.van_don.ds_shipper', {}); } catch (er) { return baoTin((er && er.message) || 'Lỗi'); }
-    if (!ships.length) return baoTin('Chưa có tài khoản nào gắn role Shipper. Anh Việt tạo user shipper trước.');
-    var chot = async function (shipper, chuyen) {
-      busy(true);
-      try {
-        var kq = await api('vagabond.van_don.gop_chuyen', { names: JSON.stringify(names), shipper: shipper, chuyen: chuyen || '' });
-        busy(false);
-        toast('Đã gộp ' + kq.so_don + ' đơn vào chuyến ' + kq.chuyen + (kq.bo_qua && kq.bo_qua.length ? ' · bỏ qua: ' + kq.bo_qua.join(', ') : ''), 4500);
-      } catch (er) { busy(false); return baoTin((er && er.message) || 'Gộp lỗi'); }
-      window.vdChon = null;
-      go(scrVanDon, true);
-    };
-    sheet('Giao chuyến cho shipper nào?', ships.map(function (s) { return { value: s.user, label: s.ten, icon: '🛵' }; }), null, async function (o) {
-      var chay = [];
-      try { chay = (await api('vagabond.van_don.chuyen_dang_chay', { ngay: vdNgay })).filter(function (x) { return x.shipper === o.value; }); } catch (er) {}
-      if (!chay.length) return chot(o.value, '');
-      sheet('Chuyến mới hay chèn vào chuyến đang chạy?', [{ value: '', label: 'Chuyến mới', icon: '🆕' }].concat(chay.map(function (x) { return { value: x.chuyen, label: 'Chèn vào ' + x.chuyen + ' (' + x.so_don + ' đơn đang chạy)', icon: '➕' }; })), null, function (o2) { chot(o.value, o2.value); });
-    });
+    await vdGopChuyen(names, vdNgay, function () { window.vdChon = null; go(scrVanDon, true); });
   };
   b.addEventListener('click', function (e) {
     var r = e.target.closest('[data-vd]'); if (!r) return;
@@ -354,6 +326,40 @@ async function scrVanDon() {
     }
     go(function () { return scrVdView(nm); });
   });
+}
+
+/* Gộp nhiều vận đơn vào chuyến của một người giao. xong: vẽ lại màn đã gọi (Đơn hàng hoặc Vận đơn). */
+async function vdGopChuyen(names, ngay, xong) {
+  var ships;
+  try { ships = await api('vagabond.van_don.ds_shipper', {}); } catch (er) { return baoTin((er && er.message) || 'Lỗi'); }
+  if (!ships.length) return baoTin('Chưa có tài khoản nhân viên giao hàng nào. Báo quản trị hệ thống tạo tài khoản trước.');
+  var chot = async function (nguoi, chuyen) {
+    busy(true);
+    try {
+      var kq = await api('vagabond.van_don.gop_chuyen', { names: JSON.stringify(names), shipper: nguoi, chuyen: chuyen || '' });
+      busy(false);
+      toast('Đã gộp ' + kq.so_don + ' đơn vào chuyến ' + kq.chuyen + (kq.bo_qua && kq.bo_qua.length ? ' · bỏ qua: ' + kq.bo_qua.join(', ') : ''), 4500);
+    } catch (er) { busy(false); return baoTin((er && er.message) || 'Gộp lỗi'); }
+    xong();
+  };
+  sheet('Giao chuyến cho ai?', ships.map(function (s) { return { value: s.user, label: s.ten, icon: '🛵' }; }), null, async function (o) {
+    var chay = [];
+    try { chay = (await api('vagabond.van_don.chuyen_dang_chay', { ngay: ngay })).filter(function (x) { return x.shipper === o.value; }); } catch (er) {}
+    if (!chay.length) return chot(o.value, '');
+    sheet('Chuyến mới hay chèn vào chuyến đang chạy?', [{ value: '', label: 'Chuyến mới', icon: '🆕' }].concat(chay.map(function (x) { return { value: x.chuyen, label: 'Chèn vào ' + x.chuyen + ' (' + x.so_don + ' đơn đang chạy)', icon: '➕' }; })), null, function (o2) { chot(o.value, o2.value); });
+  }, ships.length > 8 ? 'tim' : 0);
+}
+/* Kéo đơn của một ngày về và nói rõ kết quả, dùng chung cho màn Đơn hàng và Vận đơn. */
+async function vdDongBoNgay(ngay) {
+  busy(true);
+  try {
+    var kq = await api('vagabond.van_don.dong_bo_pancake', { ngay: ngay });
+    busy(false);
+    var dc = kq.doi_chieu || {};
+    if ((kq.loi && kq.loi.length) || (dc.ngay && dc.ngay.chua_kiem) || (dc.qua_han && dc.qua_han.chua_kiem)) baoTin(vdTomTatDongBo(kq));
+    else toast(vdTomTatDongBo(kq), 4500);
+    return true;
+  } catch (e) { busy(false); baoTin((e && e.message) || 'Đồng bộ Pancake lỗi'); return false; }
 }
 
 async function scrVdCod() {
@@ -1386,6 +1392,8 @@ function vdTuLamMoi() {
        di cho khac tren 20 giay. */
     if (Date.now() - vdAnLuc < 20000) return;
     if (vdDangOManDS()) go(scrVanDon, true);
+    /* Màn Đơn hàng: đang mở bảng, đang chọn nhiều đơn hay đang sửa dở thì để yên. */
+    if (!document.querySelector('.sh') && !sdd.chon && !vgbConDo(VGB_KHUNG_OPT || {})) sddTaiLai();
   });
   setInterval(function () {
     if (!document.hidden && vdDangOManDS() && !isSales()) go(scrVanDon, true);
@@ -1546,7 +1554,9 @@ function vdLogoApp(a) {
     '" font-weight="bold" text-anchor="middle" dominant-baseline="central">' + a.nhan + '</text></svg>';
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
-async function vdChonShipper(name) {
+/* dong: dòng vận đơn đang có trong tay. xong: vẽ lại màn đã gọi; bỏ trống là màn Vận đơn. */
+async function vdChonShipper(name, dong, xong) {
+  xong = xong || function () { go(scrVanDon, true); };
   busy(true);
   if (!vtShipper) { try { vtShipper = await api('vagabond.van_don.ds_shipper'); } catch (e) { vtShipper = []; } }
   await vdNapDiem();
@@ -1554,9 +1564,9 @@ async function vdChonShipper(name) {
   /* Lay dong tuong ung tu danh sach dang mo, de biet don nay da gan diem
      chua ma hien dong "Bo diem". Khong doc lai may chu vi danh sach vua
      tai xong dang nam san trong tay. */
-  var r0 = (vdDs || []).filter(function (x) { return x.name === name; })[0] || {};
+  var r0 = dong || (vdDs || []).filter(function (x) { return x.name === name; })[0] || {};
   var ops = vdOpsGiao(vtShipper, r0);
-  sheet('Phân công đơn này cho ai', ops, '', async function (o) {
+  sheet('Phân công đơn này cho ai', ops, r0.shipper || '-', async function (o) {
     busy(true);
     try {
       var kq = await vdGanNguoiGiao(name, o);
@@ -1564,16 +1574,15 @@ async function vdChonShipper(name) {
       if (kq.app) {
         if (kq.goiXe) { go(function () { return scrVdGoiXe(name, kq.app); }); return; }
         toast('Đã ghi nhận đơn đi ' + kq.app);
-      go(scrVanDon, true);
-        return;
+        return xong();
       }
       toast(kq.boDiem ? 'Đã bỏ điểm. Đơn quay lại giao tận nơi cho khách.'
         : kq.diem
         ? 'Đơn để khách ra ' + vdDiemNgan(kq.diem) + ' lấy. Quầy đó thấy đơn ở tab Khách tự lấy.'
         : (o.value ? 'Đã phân công cho ' + o.label : 'Đã gỡ người chở khỏi đơn'));
-      go(scrVanDon, true);
+      xong();
     } catch (e) { busy(false); baoTin((e && e.message) || 'Phân công lỗi'); }
-  });
+  }, 'tim');
 }
 
 async function vdInPhieu(names) {
@@ -1590,7 +1599,7 @@ async function vdInPhieu(names) {
     + '<script>window.onload=function(){setTimeout(function(){window.print();},600);};<\/script>'
     + '</body></html>';
   var w = window.open('', '_blank');
-  if (!w) { baoTin('Trình duyệt chặn cửa sổ in. Anh chị vui lòng cho phép mở cửa sổ mới rồi bấm In đơn lại.'); return; }
+  if (!w) { baoTin('Trình duyệt chặn cửa sổ in. Cho phép mở cửa sổ mới rồi bấm In lại.'); return; }
   w.document.open(); w.document.write(doc); w.document.close();
 }
 

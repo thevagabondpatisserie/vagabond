@@ -281,6 +281,18 @@ html.ui-b .hd-luoi .hd-chip.hd-do.on{background:#d93a2f;border-color:#d93a2f;col
 .buoc .xong .t{color:#027a48}
 .buoc .loi .t{color:#b42318;font-weight:700}
 .buoc .n{font-size:13px;font-weight:800;color:#344054;margin-top:2px}
+/* v1085: màn Đơn hàng. Máy tính chia hai cột, đơn đang xem đứng yên bên phải khi cuộn danh sách. */
+.sdd-so{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.sdd-nut{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.sdd-nut>button{padding:0 6px!important;white-space:normal!important;line-height:1.2}
+.sdd-nut>button:last-child:nth-child(odd){grid-column:1/-1}
+@media (max-width:1000px){#sddCt{display:none}}
+@media (min-width:1001px){.sdd-so{grid-template-columns:repeat(6,minmax(0,1fr))}
+.sdd-hai{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:16px;margin:0 16px;align-items:start}
+html.ui-b .sdd-hai{margin:0}
+.sdd-hai #sddDs .card{margin-left:0!important;margin-right:0!important}
+#sddCt{position:sticky;top:8px;margin-top:34px;max-height:calc(100vh - 210px);overflow:auto;background:#f8fafc;border-radius:22px;padding:16px;box-shadow:0 6px 20px rgba(20,40,60,.08)}
+#sddCt:empty:before{content:'Bấm một đơn bên trái để xem giao hàng, món và tiền ở đây.';display:block;padding:40px 12px;text-align:center;font-size:14.5px;color:#475467}}
 /* v617: chip có ảnh (thẻ hạng thành viên): ảnh và chữ cùng một trục, ảnh
    cao vừa chữ, không để chữ đậm to đè ảnh nhỏ. */
 .chip-anh{display:inline-flex;align-items:center;gap:7px}
