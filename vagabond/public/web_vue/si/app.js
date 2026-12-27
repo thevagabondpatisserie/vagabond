@@ -193,6 +193,11 @@ function veDat() {
         h('input', {inputmode: 'numeric', 'aria-label': t('bsi_so_luong', 'Số lượng'), value: String(SI.sl[m.ma] || 0), 'data-si-sl': m.ma,
           onInput: e => datSl(m.ma, e.target.value)}),
         nut('', '+', () => cong(m.ma, 1), {'aria-label': t('bsi_them', 'Thêm một'), 'data-si-cong': m.ma})])])])))]),
+    h('p', {class: 'si-lbl'}, t('bsi1102_noi_giao', 'Nơi giao')),
+    nhanO(t('bsi1102_dia_chi', 'Địa chỉ giao'), h('textarea', {rows: 2, maxlength: 500, name: 'si_dia_chi', autocomplete: 'street-address', placeholder: t('bsi1102_dia_chi_vd', 'Số nhà, tên đường, phường'), value: SI.giao.dia_chi, onInput: e => { SI.giao.dia_chi = e.target.value; SI.loi = ''; }})),
+    nhanO(t('bsi1102_nguoi_nhan', 'Người nhận (không bắt buộc)'), h('input', {maxlength: 140, name: 'si_nguoi_nhan', autocomplete: 'name', value: SI.giao.nguoi_nhan, onInput: e => { SI.giao.nguoi_nhan = e.target.value; }})),
+    nhanO(t('bsi1102_sdt_nhan', 'Số điện thoại người nhận (không bắt buộc)'), h('input', {type: 'tel', inputmode: 'tel', maxlength: 20, name: 'si_sdt_nhan', autocomplete: 'tel', value: SI.giao.sdt_nhan, onInput: e => { SI.giao.sdt_nhan = e.target.value; SI.loi = ''; }})),
+    h('p', {class: 'si-note'}, t('bsi1102_nho', 'Địa chỉ được lưu cho các đơn sau.')),
     nhanO(t('bsi_ghi_chu', 'Ghi chú cho đơn (không bắt buộc)'), h('textarea', {rows: 2, maxlength: 500, name: 'si_ghi_chu', value: SI.ghiChu, onInput: e => { SI.ghiChu = e.target.value; }})),
     h('div', {class: 'si-sum', 'data-si-tong': '1'}, [
       h('div', null, [h('span', null, t('bsi_so_cai', '{so} cái, {mon} món', {so: tt.so_cai, mon: tt.so_mon})), h('span', null, tienVN(tt.tong))]),

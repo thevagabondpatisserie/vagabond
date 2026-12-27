@@ -448,9 +448,16 @@ var SDD_MAU = {
 };
 /* Nguồn không có vận đơn: xử lý ở màn riêng của nguồn đó. */
 var SDD_MAN_RIENG = { quay: 1, dat_truoc: 1, si: 1 };
+/* THUẦN: đơn này làm việc ở màn riêng của nguồn. Đơn sỉ đã chốt ngày, đủ điều kiện tiền thì phân công
+   ngay ở màn Đơn hàng như đơn lẻ (anh Việt 27/12/2026). */
+function sddRieng(r) { return !!SDD_MAN_RIENG[r.nguon] && !(r.nguon === 'si' && (r.vdo || r.phan_cong)); }
+/* THUẦN: đơn khách mà chưa biết điểm nào làm. Đơn sỉ (bếp giao thẳng quán) không tính. */
+function sddThieuDiem(r) { return !r.diem && r.nguon !== 'si'; }
+/* THUẦN: đơn sỉ sắp đi giao mà quán chưa có địa chỉ. */
+function sddThieuDiaChi(r) { return r.nguon === 'si' && !sddRieng(r) && !r.dia_chi && r.nhom !== 'xong' && r.nhom !== 'huy'; }
 /* THUẦN: chữ trạng thái của dòng. Đơn cần xử lý nói rõ chuyện gì, nguồn có màn riêng giữ chữ của màn đó. */
 function sddNhanTt(r, kq) {
-  if (r.nhan_tt && (r.nhom === 'xu' || SDD_MAN_RIENG[r.nguon])) return r.nhan_tt;
+  if (r.nhan_tt && (r.nhom === 'xu' || sddRieng(r))) return r.nhan_tt;
   return (((kq || sdd.kq || {}).nhom || []).filter(function (x) { return x.k === r.nhom; })[0] || { ten: r.nhan_tt || '' }).ten;
 }
 var SDD_THU = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
@@ -472,7 +479,7 @@ function sddNhanNgay(ngay, homNay) {
 /* THUẦN: dòng có thuộc chip điểm đang chọn không. '' là mọi điểm. */
 function sddDungDiem(r, diem) {
   if (!diem) return true;
-  if (diem === SDD_CHUA_RO) return !r.diem;
+  if (diem === SDD_CHUA_RO) return sddThieuDiem(r);
   return r.diem === diem;
 }
 function sddKhop(r, q) {
@@ -488,7 +495,7 @@ function sddKhop(r, q) {
 function sddTongMon(rows) {
   var dem = {}, ra = [];
   (rows || []).forEach(function (r) {
-    if (r.nhom === 'huy' || r.nguon === 'dieu_chuyen') return;
+    if (r.nhom === 'huy') return;
     (r.mon || []).forEach(function (m) {
       var k = m.ma || m.ten;
       if (!k) return;
@@ -590,7 +597,8 @@ function sddNguoiGiao(r) {
 function sddViec(r) {
   var v = r.vdo;
   if (r.nhom === 'xong' || r.nhom === 'huy') return null;
-  if (SDD_MAN_RIENG[r.nguon]) return { k: 'goc', chu: 'Mở đơn' };
+  if (sddRieng(r)) return { k: 'goc', chu: 'Mở đơn' };
+  if (r.cho_hoa_don) return { k: 'goc', chu: 'Xuất hoá đơn', chinh: 1 };
   if (r.nhom === 'xu') return isSales() ? { k: 'gan', chu: 'Giao lại', chinh: 1 } : null;
   if (r.nhom === 'tra') return r.don_erp ? { k: 'qr', chu: 'Gửi lại mã QR' } : r.man === 'HTK' && r.mo ? { k: 'goc', chu: 'Mở chat' } : null;
   if (r.nhom === 'lay') return { k: 'lay', chu: 'Khách đã lấy', chinh: 1 };
@@ -612,6 +620,7 @@ function sddConPhut(n) {
 function sddDauNham(r, trongDon) {
   var v = r.vdo || {}, d = [], dong = function (mau, chu) { return '<div style="color:' + mau + ';font-size:13.5px;font-weight:700;line-height:1.45;margin-top:2px;overflow-wrap:anywhere">' + chu + '</div>'; };
   if (r.con_phut !== undefined && r.con_phut !== null) d.push(dong('#b42318', '⏰ ' + sddConPhut(Number(r.con_phut)) + ', chưa có người giao'));
+  if (sddThieuDiaChi(r)) d.push(dong('#b42318', '📍 Quán chưa có địa chỉ giao'));
   if (v.doi && !trongDon) d.push(dong('#93370d', '🔁 Đổi sau khi ' + h(v.doi.viec) + ': ' + v.doi.ds.map(function (x) { return h(x.nhan.toLowerCase()); }).join(', ')));
   if (r.cung_so) d.push(dong('#1d4ed8', '👥 ' + r.cung_so + ' đơn cùng số ...' + h(r.sdt4)));
   if (r.trung_ten) d.push(dong('#1d4ed8', '👥 Trùng tên khách, ' + (r.sdt4 ? 'số ...' + h(r.sdt4) : 'đơn này chưa có số')));
@@ -652,7 +661,7 @@ function sddThe(r, kq) {
     '<div style="flex:1;min-width:0;font-size:13px;color:#667085;line-height:1.5;display:flex;flex-direction:row;flex-wrap:wrap;gap:2px 10px">' +
     (Number(r.thu) > 0 ? '<b style="color:#1d2939;font-size:14px;white-space:nowrap">💵 Thu ' + money(r.thu) + 'đ</b>' : '') +
     (ai.ten ? '<b style="color:#1d2939;font-size:14px">🛵 ' + h(ai.ten) + '</b>' : '') +
-    (!r.diem && r.nguon !== 'dieu_chuyen' ? '<b style="color:#b45309">Chưa rõ điểm</b>' : '') + sddYcChip(r) + '</div>' +
+    (sddThieuDiem(r) ? '<b style="color:#b45309">Chưa rõ điểm</b>' : '') + sddYcChip(r) + '</div>' +
     (vi ? sddNut(vi.k, vi.chu, vi.chinh) : '') + '</div>' +
     '</div></div>';
 }
@@ -687,7 +696,6 @@ function sddTomTat(rows, kq, soTre) {
       '<span style="display:block;font-size:13px;color:#344054;white-space:nowrap">' + h(t.ten) + '</span></button>';
   }).join('');
   var thu = sddTongThu(con), banh = sddTongMon(con).reduce(function (s, m) { return s + m.sl; }, 0);
-  var kho = rows.filter(function (r) { return r.nguon === 'dieu_chuyen'; }).length;
   return (soTre ? '<button type="button" data-sddtre="1" class="sdd-tre" style="display:block;width:auto;min-height:48px;padding:10px 13px;' +
       'border-radius:12px;border:1.5px solid #fda29b;background:#fef3f2;color:#b42318;font:inherit;font-size:14.5px;font-weight:700;text-align:left;cursor:pointer">' +
       '⚠️ ' + soTre + ' đơn trễ giao: đã qua ngày nhận mà chưa giao xong. Bấm để xem.</button>' : '') +
@@ -695,8 +703,7 @@ function sddTomTat(rows, kq, soTre) {
     '<div style="display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;font-size:14px;color:#475467;margin-top:6px;min-height:44px">' +
     '<span>Còn thu <b style="color:#1d2939">' + money(thu) + 'đ</b></span>' +
     (banh ? '<button type="button" data-sddmon="1" style="margin:0;min-height:44px;padding:0 2px;border:0;background:none;font:inherit;color:#475467;cursor:pointer">Cần chuẩn bị <b style="color:#0b7c93">' + banh + ' bánh ›</b></button>' : '') + '</div>' +
-    '<div data-sddphamvi style="font-size:13px;color:#475467;line-height:1.5"><b data-sddcon>' + con.length + ' đơn còn phải làm</b> trong ' + rows.length + ' đơn ' + h(sddPhamVi(kq)) +
-    (kho ? ', có ' + kho + ' chuyến điều chuyển kho' : '') + '</div></div>';
+    '<div data-sddphamvi style="font-size:13px;color:#475467;line-height:1.5"><b data-sddcon>' + con.length + ' đơn còn phải làm</b> trong ' + rows.length + ' đơn ' + h(sddPhamVi(kq)) + '</div></div>';
 }
 function sddVeDs(rows, kq) {
   var ds = rows.filter(function (r) { return sddKhop(r, sdd.tim); });
@@ -915,7 +922,7 @@ async function scrSoDonDatTruoc() {
   if (!kq.don_ve_erp) sdd.yc = '';
   var theoTt = locTt.filter(function (r) { return !sdd.tt || r.nhom === sdd.tt; });
   var loc = theoTt.filter(function (r) { return !sdd.yc || sddYcKhoa(r) === sdd.yc; });
-  var demDiem = dsDemTheo(theoNgay, function (r) { return r.diem || SDD_CHUA_RO; });
+  var demDiem = dsDemTheo(theoNgay, function (r) { return r.diem || (sddThieuDiem(r) ? SDD_CHUA_RO : ''); });
   var dsDiem = (kq.cac_diem || []).map(function (d) { return { k: d.ma, ten: dsNhanGon(d.ten), ic: '📍' }; });
   dsDiem.push({ k: SDD_CHUA_RO, ten: 'Chưa rõ điểm', ic: '❓' });
   var dsNgay = sddKhoangNgay();
@@ -1063,8 +1070,7 @@ var SDD_KHOA_SUA = {
   web: 'Đơn khách đặt trên web: sửa ở Chi tiết vận đơn.',
   quay: 'Đơn web tại quầy: sửa ở màn Đơn giao của quầy.',
   dat_truoc: 'Bánh thiết kế riêng: sửa ở màn Đơn bánh thiết kế riêng.',
-  si: 'Đơn sỉ: sửa ở màn Đơn sỉ web.',
-  dieu_chuyen: 'Điều chuyển kho: sửa số kiện, bảo quản, người giao nhận ở Chi tiết vận đơn.'
+  si: 'Đơn sỉ: đổi địa chỉ, ngày giao, xuất hoá đơn ở màn Đơn sỉ web.'
 };
 /* THUẦN: câu vì sao đơn không sửa trên màn này, rỗng là sửa được. */
 function sddLyDoKhoa(r) {
@@ -1161,7 +1167,8 @@ async function sddCoVd(r, lam) {
   var con = vgbManNay(), v = null;
   busy(true);
   try {
-    await api('vagabond.van_don.dong_bo_pancake', { ngay: r.ngay });
+    if (r.nguon === 'si') await api('vagabond.si_van_don.lap', { name: r.mo });
+    else await api('vagabond.van_don.dong_bo_pancake', { ngay: r.ngay });
     var kq = await api('vagabond.so_don.danh_sach', { tu: r.ngay, den: r.ngay });
     v = ((kq.rows || []).filter(function (x) { return x.khoa === r.khoa; })[0] || {}).vdo;
   } catch (e) { busy(false); if (con()) toast(errMsg(e), 7000); return; }
@@ -1205,21 +1212,19 @@ function sddLam(r, k) {
 /* Khối GIAO HÀNG đầu bảng xem đơn. Đơn có màn riêng của nguồn (quầy, thiết kế riêng, sỉ) thì không có khối này. */
 function sddKhoiGiao(r) {
   var v = r.vdo, ai = sddNguoiGiao(r), con = r.nhom !== 'xong' && r.nhom !== 'huy';
-  if (SDD_MAN_RIENG[r.nguon] || (!v && !con)) return '';
+  if (sddRieng(r) || (!v && !con)) return '';
   var b = v ? buocVanDon(v) : { buoc: [{ ten: 'Tạo vận đơn' }, { ten: 'Phân công' }, { ten: 'Đang giao' }, { ten: 'Đã giao' }], hienTai: 0 };
   v = v || {};
-  var dc = v.la_dieu_chuyen, nut = [];
-  if (con && isSales()) nut.push(sddNut('gan', '🛵 ' + (ai.ten ? 'Đổi người giao' : 'Chọn người giao'), 1));
-  if (con && isSales() && !v.booking_id) nut.push(sddNut('xe', '🚕 Gọi xe'));
+  var nut = [];
+  if (con && isSales() && !r.cho_hoa_don) nut.push(sddNut('gan', '🛵 ' + (ai.ten ? 'Đổi người giao' : 'Chọn người giao'), 1));
+  if (con && isSales() && !v.booking_id && !r.cho_hoa_don) nut.push(sddNut('xe', '🚕 Gọi xe'));
   if (v.dia_chi || v.lat || r.dia_chi) nut.push(sddNut('duong', '🗺️ Chỉ đường'));
   if (v.name) nut.push(sddNut('in', '🖨️ In phiếu'));
   if (r.nhom === 'dang' && vdCoTheoDoi(v)) nut.push(sddNut('td', '🔗 Link theo dõi'));
-  if (con && v.name && !v.roi_bep_luc) nut.push(sddNut('hop', '📦 ' + (v.hop === 1 ? 'Kiểm lại hộp' : 'Kiểm hộp')));
+  if (con && v.name && !v.roi_bep_luc && !r.cho_hoa_don) nut.push(sddNut('hop', '📦 ' + (v.hop === 1 ? 'Kiểm lại hộp' : 'Kiểm hộp')));
   if (r.nhom === 'lay') nut.push(sddNut('lay', '✓ Khách đã lấy'));
   if (v.name) nut.push(sddNut('ct', con ? 'Đã giao, ảnh, ký nhận' : 'Ảnh giao, ký nhận'));
   return sddDauNham(r, 1) + sddKhoi('GIAO HÀNG', vdKhoiDoi(v.doi, isSales()) + '<div style="margin-bottom:8px">' + veBuoc(b.buoc, b.hienTai, 'Tiến độ giao hàng') + '</div>' +
-    (dc ? sddDongXem('Lấy hàng', h(v.dia_chi_lay || '')) + sddDongXem('Giao tới', h(v.dia_chi || '')) + sddDongXem('Phiếu kho', h(v.chung_tu_goc || '') +
-      (v.tt_chung_tu === 'Đã huỷ' ? ' <b style="color:#b42318">Đã huỷ</b>' : '')) + sddDongXem('Số kiện', v.so_kien ? h(v.so_kien) : '') : '') +
     sddDongXem('Người giao', ai.ten ? '<b>' + h(ai.ten) + '</b>' + (v.chuyen ? ' · 🧺 ' + h(v.chuyen) : '') : r.nhom === 'lay' ? 'Khách tự lấy' : con ? '<b style="color:#c2410c">Chưa có</b>' : '') +
     sddDongXem('Lý do', v.ly_do_loi ? '<b style="color:#b42318">' + h(v.ly_do_loi) + '</b>' : '') +
     (v.name ? '' : '<div style="font-size:13.5px;color:#475467;line-height:1.5;padding:6px 0">Đơn chưa vào danh sách giao hàng. Chọn người giao là hệ thống tự đưa vào.</div>') +
@@ -1245,18 +1250,18 @@ function sddXemChi(r, kq, lyDo) {
   var mon = (r.mon || []).map(function (m) { return sddMonDong(m.ten, m.anh, '<b style="font-size:15px">x' + (Number(m.sl) || 0) + '</b>'); }).join('') ||
     '<div style="font-size:14px;color:#667085">Chưa có món.</div>';
   var ov = sddMoSheetCt(sddDauCt(r) + sddKhoiGiao(r) +
-    (r.nguon === 'dieu_chuyen' ? '' : sddKhoi('NHẬN BÁNH', sddDongXem('Ngày nhận', h(sddNgayThuong(r.ngay, kq.hom_nay)) + (r.gio ? ' · <b>' + sddLien(sddGioGon(r.gio)) + '</b>' : '')) +
-      sddDongXem('Điểm làm bánh', r.diem ? h(sddTenDiem(kq, r.diem)) : '<b style="color:#b42318">Chưa rõ điểm</b>') +
+    sddKhoi('NHẬN BÁNH', sddDongXem('Ngày nhận', h(sddNgayThuong(r.ngay, kq.hom_nay)) + (r.gio ? ' · <b>' + sddLien(sddGioGon(r.gio)) + '</b>' : '')) +
+      sddDongXem('Điểm làm bánh', r.nguon === 'si' && !r.diem ? '' : r.diem ? h(sddTenDiem(kq, r.diem)) : '<b style="color:#b42318">Chưa rõ điểm</b>') +
       sddDongXem('Cách nhận', r.tu_lay ? 'Khách tự lấy' : 'Giao tận nơi') +
-      sddDongXem('Địa chỉ', r.tu_lay ? '' : h(r.dia_chi || '')) +
+      sddDongXem('Địa chỉ', r.tu_lay ? '' : sddThieuDiaChi(r) ? '<b style="color:#b42318">Quán chưa có địa chỉ giao</b>' : h(r.dia_chi || '')) +
       sddDongXem('Điện thoại', h(r.sdt || ''))) +
       sddKhoi('LỜI CHÚC VÀ HOÁ ĐƠN', sddDongXem('Lời chúc', t.loi_chuc ? '<span style="color:#6d28d9;font-weight:700">' + h(t.loi_chuc) + '</span>' : 'Không có') +
       sddDongXem('Hoá đơn', h(t.hd)) +
-      (r.ghi_chu && r.ghi_chu !== r.loi_chuc ? sddDongXem('Ghi chú', h(r.ghi_chu)) : ''))) +
-    sddKhoi(r.nguon === 'dieu_chuyen' ? 'HÀNG' : 'MÓN', mon) +
+      (r.ghi_chu && r.ghi_chu !== r.loi_chuc ? sddDongXem('Ghi chú', h(r.ghi_chu)) : '')) +
+    sddKhoi('MÓN', mon) +
     sddKhoiErp(r) +
-    (r.nguon === 'dieu_chuyen' ? '' : sddKhoi('THANH TOÁN', (r.tien ? sddDongXem('Tiền hàng', money(r.tien) + ' đ') : '') +
-      sddDongXem('Cần thu khi giao', Number(r.thu) > 0 ? '<b>' + money(r.thu) + ' đ</b>' : h(r.nhan_thu || 'Không thu')))) +
+    sddKhoi('THANH TOÁN', (r.tien ? sddDongXem('Tiền hàng', money(r.tien) + ' đ') : '') +
+      sddDongXem('Cần thu khi giao', Number(r.thu) > 0 ? '<b>' + money(r.thu) + ' đ</b>' : h(r.nhan_thu || 'Không thu'))) +
     '<div style="font-size:13.5px;color:#475467;margin:12px 2px 0;line-height:1.5">🔒 ' + h(lyDo) + '</div>' +
     sddChanCt(r, ''));
   var b = ov.querySelector('#sddMoGoc');

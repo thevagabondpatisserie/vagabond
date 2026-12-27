@@ -10652,5 +10652,45 @@
     "ten": "Giao bánh tại tiệm: ghi chú cuối danh sách",
     "nhom": "dat_banh",
     "mac_dinh": "Số bánh cập nhật theo từng hoá đơn tại quầy. Muốn giữ bánh, quý khách đặt ngay trên trang này."
+  },
+  "bsi1102_dia_chi": {
+    "ten": "Bánh sỉ: Địa chỉ giao",
+    "nhom": "banh_si",
+    "mac_dinh": "Địa chỉ giao"
+  },
+  "bsi1102_dia_chi_vd": {
+    "ten": "Bánh sỉ: Số nhà, tên đường, phường",
+    "nhom": "banh_si",
+    "mac_dinh": "Số nhà, tên đường, phường"
+  },
+  "bsi1102_loi_dc": {
+    "ten": "Bánh sỉ: Quý khách vui lòng điền địa chỉ giao: số nhà, tên đường, phường.",
+    "nhom": "banh_si",
+    "mac_dinh": "Quý khách vui lòng điền địa chỉ giao: số nhà, tên đường, phường."
+  },
+  "bsi1102_loi_sdt": {
+    "ten": "Bánh sỉ: Số điện thoại người nhận chưa đúng.",
+    "nhom": "banh_si",
+    "mac_dinh": "Số điện thoại người nhận chưa đúng."
+  },
+  "bsi1102_nguoi_nhan": {
+    "ten": "Bánh sỉ: Người nhận (không bắt buộc)",
+    "nhom": "banh_si",
+    "mac_dinh": "Người nhận (không bắt buộc)"
+  },
+  "bsi1102_nho": {
+    "ten": "Bánh sỉ: Địa chỉ được lưu cho các đơn sau.",
+    "nhom": "banh_si",
+    "mac_dinh": "Địa chỉ được lưu cho các đơn sau."
+  },
+  "bsi1102_noi_giao": {
+    "ten": "Bánh sỉ: Nơi giao",
+    "nhom": "banh_si",
+    "mac_dinh": "Nơi giao"
+  },
+  "bsi1102_sdt_nhan": {
+    "ten": "Bánh sỉ: Số điện thoại người nhận (không bắt buộc)",
+    "nhom": "banh_si",
+    "mac_dinh": "Số điện thoại người nhận (không bắt buộc)"
   }
 }

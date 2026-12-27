@@ -12,6 +12,20 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1102
+- Đơn sỉ web: duyệt khách sỉ và giao đơn
+- Đơn sỉ web: chốt ngày giao và nhóm Đơn sỉ trên Kiểm bánh
+- Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
+- Xác nhận hàng chuyển về kho tôi
+- Xuất điều chuyển hàng sang kho khác
+Mới: Đơn sỉ web đã chốt ngày giao và đủ điều kiện tiền tự vào màn Đơn hàng để Phân công, Gọi xe, In phiếu như đơn lẻ. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Mới: Trang Bánh sỉ hỏi địa chỉ giao, người nhận, số điện thoại. Quán điền một lần, đơn sau tự điền. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Mới: Giao xong mà chưa xuất hoá đơn thì đơn nằm ở ô Cần xử lý, có nút Xuất hoá đơn. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Sửa: Dời ngày giao hay huỷ đơn sỉ thì vận đơn tự đổi theo. | Đơn sỉ web: chốt ngày giao và nhóm Đơn sỉ trên Kiểm bánh
+Sửa: Phiếu điều chuyển kho đi thẳng từ kho giao sang kho nhận: không sinh vận đơn, không còn trong màn Đơn hàng và Vận đơn của Sales. | Xuất điều chuyển hàng sang kho khác
+Sửa: Chỉ Kho D1 và Kho NVHTN phải bấm nhận hàng và được nhắc. Kho khác chỉ khai khi đếm thấy lệch. | Xác nhận hàng chuyển về kho tôi
+Việc Sales / Quầy: Quán đặt trước bản này chưa có địa chỉ. Mở đơn ở Đơn sỉ web, bấm Thêm địa chỉ. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+
 ## v1098
 - Tìm mã hàng trong ô chọn: gõ vài chữ đầu
 Mới: Máy tự nhớ hãng của mọi món từng mua, gõ tên hãng là ra món mà không cần ai khai. | Tìm mã hàng trong ô chọn: gõ vài chữ đầu

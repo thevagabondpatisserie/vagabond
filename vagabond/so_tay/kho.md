@@ -373,7 +373,7 @@ Từ khoá: nhận điều chuyển, nhận hàng điều chuyển, hàng chuy�
 |---|---|---|
 | Bếp, Cửa hàng, người giữ kho | Hàng chuyển về kho tôi (/hang-chuyen-ve-kho-toi) | [[✓ Xác nhận nhận hàng]] |
 
-Phiếu điều chuyển ghi sổ là hàng đã vào kho bạn trong sổ. Màn này để bạn khai số đếm thật.
+Phiếu điều chuyển ghi sổ là hàng đã vào kho bạn trong sổ. Chỉ Kho D1 và Kho NVHTN phải bấm nhận từng phiếu. Kho khác không phải bấm; đếm thấy lệch thì bấm [[Khai số đếm lệch]].
 
 **Các bước**
 1. Mở Hàng chuyển về kho tôi, chọn [[7 ngày]], [[14 ngày]] hoặc [[30 ngày]].
@@ -391,7 +391,7 @@ Phiếu điều chuyển ghi sổ là hàng đã vào kho bạn trong sổ. Màn
 **Lưu ý**
 - Màn này KHÔNG sửa tồn. Phần nhận thiếu thành việc cần làm cho thủ kho đối chiếu.
 - Đã xác nhận thì không xác nhận đè. Khai sai thì báo thủ kho.
-- Phiếu ghi sổ quá 2 giờ chưa xác nhận: nhóm Zalo kho nhận tin VIỆC CẦN LÀM gộp theo kho nhận, mỗi phiếu nhắc một lần, link mở đúng các phiếu trong tin.
+- Phiếu về Kho D1, Kho NVHTN ghi sổ quá 2 giờ chưa xác nhận: nhóm Zalo kho nhận tin VIỆC CẦN LÀM gộp theo kho nhận, mỗi phiếu nhắc một lần, link mở đúng các phiếu trong tin.
 - Hàng xin bằng Yêu cầu điều chuyển nội bộ (phân hệ Đặt hàng, /phan-he-dat-hang): mở phiếu, bấm [[Đã nhận hàng]]. Bước này trừ kho xuất và cộng kho nhận thật.
 
 ## Xuất điều chuyển hàng sang kho khác
@@ -423,9 +423,9 @@ Chuyển hàng từ kho này sang kho khác. Phiếu ghi sổ ngay.
 | Tài khoản kho nhận | Tài khoản kho xuất | Khi ghi sổ, chỉ khi hai kho khác tài khoản |
 
 **Lưu ý**
-- Kho nhận vẫn phải đếm và xác nhận ở màn Hàng chuyển về kho tôi.
+- Kho D1 và Kho NVHTN đếm và xác nhận ở màn Hàng chuyển về kho tôi. Kho khác không phải bấm.
 - Đổi kho xuất thì phải chọn lại hàng.
-- Phiếu đã ghi sổ có nút [[Lập vận đơn giao hàng này]] để phân công shipper.
+- Hàng đi thẳng từ kho giao sang kho nhận. Phiếu không sinh vận đơn, không hiện ở màn Đơn hàng của Sales.
 
 ## Xuất huỷ hàng hỏng, hết hạn
 Từ khoá: xuất huỷ, huỷ hàng, bỏ hàng, hàng hỏng, hàng hết hạn, hàng vỡ, bánh trưng bày hết ngày, thất thoát, write off, scrap, material issue, PXD

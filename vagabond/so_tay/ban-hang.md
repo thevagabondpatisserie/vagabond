@@ -2448,22 +2448,29 @@ Theo dõi cọc, thu phần còn lại, giao bánh của đơn bánh thiết k�
 - Huỷ đơn: [[Huỷ đơn]]. Đơn đã cọc huỷ thì làm hoàn tiền.
 
 ## Đơn sỉ web: duyệt khách sỉ và giao đơn
-Từ khoá: bánh sỉ, khách sỉ web, quán cà phê đặt sỉ, khách sạn, giá sỉ riêng, đơn sỉ, wholesale
+Từ khoá: bánh sỉ, khách sỉ web, quán cà phê đặt sỉ, khách sạn, giá sỉ riêng, đơn sỉ, wholesale, vận đơn đơn sỉ, địa chỉ quán
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Khách sỉ web, Đơn sỉ web | [[Duyệt và mở đặt sỉ]], [[Giao hàng và xuất hoá đơn]] |
+| Sales | Khách sỉ web, Đơn sỉ web, Đơn hàng | [[Duyệt và mở đặt sỉ]], [[Thêm địa chỉ]], [[Phân công]], [[Giao hàng và xuất hoá đơn]] |
 
-Quán, khách sạn đăng ký đặt sỉ trên web. Sales duyệt, đặt giá riêng, rồi giao đơn.
+Quán, khách sạn đăng ký đặt sỉ trên web. Sales duyệt, đặt giá, chốt ngày, phân công, xuất hoá đơn.
 
 **Các bước**
 1. Khách sỉ web: xem đăng ký, bấm [[Duyệt và mở đặt sỉ]] hoặc [[Từ chối đăng ký]].
-2. Chọn bảng giá của quán, thêm giá hợp đồng nếu đã thương lượng (xem mục Giá khách sỉ: bảng giá của quán và giá hợp đồng).
-3. Đơn sỉ web: xem theo ngày giao, bấm một đơn.
-4. Khách chuyển khoản: [[Khách đã chuyển, kiểm tiền về]]. Giao: [[Giao hàng và xuất hoá đơn]].
+2. Chọn bảng giá của quán, thêm giá hợp đồng nếu có (xem mục Giá khách sỉ: bảng giá của quán và giá hợp đồng).
+3. Đơn sỉ web: xem theo ngày giao, bấm một đơn, [[Chốt ngày giao]].
+4. Khách chuyển khoản: [[Khách đã chuyển, kiểm tiền về]].
+5. Đơn báo Quán chưa có địa chỉ giao: bấm [[Thêm địa chỉ]].
+6. Bán hàng, ô Đơn hàng: bấm [[Phân công]] hoặc Gọi xe trên dòng đơn sỉ, như đơn lẻ.
+7. Bấm [[Giao hàng và xuất hoá đơn]] để trừ kho và xuất hoá đơn. Giao rồi mà chưa xuất thì đơn nằm ở ô Cần xử lý.
 
 **Lưu ý**
 - Giá sỉ và ai được duyệt: việc này do giám đốc quyết.
+- Quán điền nơi giao lúc đặt trên web, lần sau tự điền.
+- Chưa chốt ngày, hoặc trả trước chưa đủ tiền, thì chưa phân công được.
+- Dời ngày, huỷ đơn: vận đơn tự đổi theo. Đã gọi xe Ahamove, GreenSM thì tự sửa chuyến trên ứng dụng của hãng.
+- Người giao không thu tiền đơn sỉ.
 - Đơn sỉ đặt trên web không đổ về Pancake. Đơn nằm ở màn Đơn sỉ web trên app, kèm tin báo vào nhóm Zalo Bán hàng (và nhóm Sản xuất khi tới ngày làm).
 
 ## Bảng giá sỉ: bảng cho quán mới và bảng của từng nhóm quán
@@ -2565,7 +2572,7 @@ Khách sỉ gửi Ngày muốn nhận. Sales xem lịch Bếp rồi chốt Ngày
 1. Đơn sỉ web: mở đơn có chip Chờ xếp lịch, xem thẻ Lịch giao.
 2. Bấm [[Chốt ngày giao]], chọn ngày Bếp làm kịp, bấm [[Lưu ngày giao]].
 3. Trùng ngày khách muốn: đơn chốt ngay. Khác ngày: đơn sang Chờ khách đồng ý, nhắn Zalo để khách vào Tài khoản bấm Đồng ý.
-4. Phải đổi lịch: bấm [[Dời ngày giao]]. Khách đồng ý lại ngày mới.
+4. Phải đổi lịch: bấm [[Dời ngày giao]]. Khách đồng ý lại ngày mới. Vận đơn của đơn tự đổi ngày theo.
 5. Kiểm bánh: nhóm Đơn sỉ Bếp làm nằm dưới các thẻ bánh, theo ngày làm (xem mục Đơn sỉ web: ngày làm của Bếp). Đã chốt có tổng số sỉ phải làm; Chờ xếp lịch để Bếp cân đối.
 
 **Lưu ý**
@@ -3847,7 +3854,7 @@ Màn này gộp Vận đơn và Quản lý đơn hàng đặt trước. Nhân vi
 | Web giao tận nơi | District 1 (mặc định), đổi ở bánh răng của màn |
 | Pancake | Điểm khách lấy, hoặc cửa hàng trong ghi chú |
 | Thiết kế riêng | Điểm nhận khách chọn |
-| Sỉ web | Chưa gắn điểm |
+| Sỉ web | Không theo điểm, xem ở Mọi điểm |
 
 **Lưu ý**
 - Đơn chưa biết điểm nằm ở chip Chưa rõ điểm.

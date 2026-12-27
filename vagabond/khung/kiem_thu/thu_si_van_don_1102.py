@@ -1,0 +1,92 @@
+# -*- coding: utf-8 -*-
+"""v1102: đơn sỉ web có vận đơn, phân công ngay ở màn Đơn hàng.
+
+Anh Việt 27/12/2026: "Xem phần đơn sỉ không qua vận đơn". Phần thuần ở đây; ghi thật trên
+ERPNext ở kiem_that/thu_si_van_don_1102.py; ba màn chạy thật trong hanh_vi/ (banh_si_630.mjs,
+banh_si_app_630.js, mot_man_don_hang_1090.js).
+"""
+
+import sys
+import types
+
+from vagabond.khung.kiem_thu.nen import ca, gia_lap, la, nem
+
+gia_lap()
+if "frappe.rate_limiter" not in sys.modules:
+	sys.modules["frappe.rate_limiter"] = types.ModuleType("frappe.rate_limiter")
+	sys.modules["frappe.rate_limiter"].rate_limit = lambda **k: (lambda f: f)
+
+from vagabond import banh_si, si_van_don as sv, so_don_thuan as t  # noqa: E402
+
+
+@ca("v1102 nơi giao khách sỉ gửi: gọn chữ, số +84 về 0; trang cũ không gửi thì rỗng; địa chỉ quá ngắn, số sai bị chặn")
+def _chuan():
+	la("gọn", sv.chuan_giao({"dia_chi": "  12   Đường Thử, Phường Mẫu ", "nguoi_nhan": " Quầy  bar ", "sdt_nhan": "+84 900 000 110"}),
+		{"dia_chi": "12 Đường Thử, Phường Mẫu", "nguoi_nhan": "Quầy bar", "sdt_nhan": "0900000110"})
+	la("trang cũ, ô trống, sai dạng", [sv.chuan_giao(x) for x in (None, {}, {"dia_chi": "  "}, "x", {"nguoi_nhan": "A"})], [{}] * 5)
+	nem("quá ngắn", lambda: sv.chuan_giao({"dia_chi": "Q1"}), ValueError)
+	nem("quá dài", lambda: sv.chuan_giao({"dia_chi": "a" * 501}), ValueError)
+	nem("số sai", lambda: sv.chuan_giao({"dia_chi": "12 Đường Thử", "sdt_nhan": "123"}), ValueError)
+
+
+@ca("v1102 đơn sỉ mang nơi giao khi khách gửi; trang cũ không gửi thì đơn vẫn đặt được như trước")
+def _don():
+	gia = {"M1": {"ten": "Bánh Thử", "gia": 27000, "dvt": "Cái"}}
+	raw = {"ngay": "2026-12-18", "dong": [{"ma": "M1", "sl": 3}]}
+	la("trang cũ", "giao" in banh_si.chuan_don(raw, gia, "2026-12-10"), False)
+	la("trang mới", banh_si.chuan_don(dict(raw, giao={"dia_chi": "12 Đường Thử"}), gia, "2026-12-10")["giao"],
+		{"dia_chi": "12 Đường Thử", "nguoi_nhan": "", "sdt_nhan": ""})
+
+
+@ca("v1102 khi nào máy lập, đổi ngày, huỷ vận đơn: chỉ đơn đã chốt ngày và đủ điều kiện tiền; đơn đã giao không đụng; Sales tự huỷ thì không tự lập lại")
+def _viec():
+	def v(lich, tt, vd=None, ngay="2026-12-18"):
+		return sv.viec_dong_bo({"lich": lich, "trang_thai": tt, "ngay_hen": ngay}, vd)
+
+	def vd(tt="Chờ giao", ngay="2026-12-18"):
+		return {"trang_thai": tt, "ngay_giao": ngay}
+
+	la("đủ điều kiện thì lập", v("da_chot", "cho_giao"), "lap")
+	la("chưa đủ thì chưa lập", [v(a, b) for a, b in (("cho_xep", "cho_giao"), ("cho_khach", "cho_giao"), ("da_chot", "cho_tt"),
+		("da_chot", "da_giao"), ("da_chot", "da_huy"))], [""] * 5)
+	la("có rồi, không đổi gì", v("da_chot", "cho_giao", vd()), "")
+	la("dời ngày", v("da_chot", "cho_giao", vd(ngay="2026-12-17")), "ngay")
+	la("đơn huỷ", v("da_chot", "da_huy", vd("Đang giao")), "huy")
+	la("đã giao thì để yên, dù dời ngày hay huỷ", [v("da_chot", x, vd("Đã giao", "2026-12-17")) for x in ("cho_giao", "da_huy", "da_giao")], [""] * 3)
+	la("Sales tự huỷ vận đơn: máy không tự mở lại", v("da_chot", "cho_giao", vd("Huỷ")), "")
+
+
+def _si(ten, tt="cho_giao", **k):
+	return dict({"nguon": "si", "ma": "BSI" + ten, "mo": ten, "tt": tt, "nhan_tt": "Chờ giao", "khach": "Quán Thử", "gio": "", "dia_chi": "", "sdt": ""}, **k)
+
+
+def _vd(ten, tt, nhan):
+	return {"name": "VD-" + ten, "don_si": ten, "dong": _si(ten, tt, nhan_tt=nhan, vd="VD-" + ten, vdo={"name": "VD-" + ten, "trang_thai": nhan},
+		dia_chi="12 Đường Thử", sdt="0900000110")}
+
+
+@ca("v1102 màn Đơn hàng ghép vận đơn vào đúng đơn sỉ, không ra hai dòng; giao rồi chưa xuất hoá đơn thì vào Cần xử lý; xuất hoá đơn trước khi tới quán thì vẫn theo người giao")
+def _gop():
+	def mot(don, *vd):
+		ra = t.gop_si([don], list(vd))
+		la("một dòng", len(ra), 1)
+		return ra[0]
+
+	r = mot(_si("S1"), _vd("S1", "cho_giao", "Chờ giao"))
+	la("mang vận đơn và địa chỉ", (r["ma"], r["vd"], r["vdo"]["name"], r["dia_chi"], r["sdt"], r["tt"]),
+		("BSIS1", "VD-S1", "VD-S1", "12 Đường Thử", "0900000110", "cho_giao"))
+	r = mot(_si("S1"), _vd("S1", "da_giao", "Đã giao"))
+	la("giao rồi, chưa hoá đơn", (r["tt"], r["nhan_tt"], r["cho_hoa_don"], t.nhom_viec(r)), ("can_xu", "Đã giao, chưa xuất hoá đơn", 1, "xu"))
+	r = mot(_si("S1", "da_giao"), _vd("S1", "da_giao", "Đã giao"))
+	la("giao rồi, có hoá đơn", (r["tt"], r.get("cho_hoa_don"), t.nhom_viec(r)), ("da_giao", None, "xong"))
+	r = mot(_si("S1", "da_giao"), _vd("S1", "cho_giao", "Chờ giao"))
+	la("có hoá đơn, bánh chưa tới quán: vẫn cần phân công", t.nhom_viec(r), "gan")
+	r = mot(_si("S1", "da_huy"), _vd("S1", "cho_giao", "Chờ giao"))
+	la("đơn huỷ giữ Đã huỷ", (r["tt"], r.get("vd")), ("da_huy", None))
+	r = mot(_si("S1"), _vd("S1", "da_huy", "Huỷ"))
+	la("vận đơn Sales huỷ: đơn về Cần phân công, không thành đơn huỷ", (r["tt"], r.get("vdo")), ("cho_giao", None))
+	r = mot(_si("S1"), _vd("S1", "can_xu", "Không giao được"))
+	la("không giao được", (r["tt"], t.nhom_viec(r)), ("can_xu", "xu"))
+	ra = t.gop_si([], [_vd("S9", "cho_giao", "Chờ giao")])
+	la("người xem không có quyền đơn sỉ vẫn thấy vận đơn, không mất", [x["vd"] for x in ra], ["VD-S9"])
+	la("không có gì", t.gop_si(None, None), [])

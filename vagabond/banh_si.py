@@ -356,7 +356,10 @@ def chuan_don(raw, bang_gia, hom_nay):
 	if len(ghi_chu) > GHI_CHU_TOI_DA:
 		raise ValueError("Ghi chú tối đa %d ký tự." % GHI_CHU_TOI_DA)
 	dong = chuan_dong(raw.get("dong"), bang_gia)
-	return {"ngay": ngay.isoformat(), "dong": dong, "ghi_chu": ghi_chu, "tong": sum(d["tien"] for d in dong)}
+	# Nơi giao kèm đơn; khách không gửi (trang cũ còn mở) thì đơn lấy theo sổ địa chỉ của quán.
+	giao = si_van_don.chuan_giao(raw.get("giao"))
+	return dict({"ngay": ngay.isoformat(), "dong": dong, "ghi_chu": ghi_chu, "tong": sum(d["tien"] for d in dong)},
+		**({"giao": giao} if giao else {}))
 
 
 def dat_lai(dong_cu, bang_gia):
@@ -786,6 +789,8 @@ import frappe  # noqa: E402
 from frappe.rate_limiter import rate_limit  # noqa: E402
 from frappe.utils import flt, nowdate  # noqa: E402
 
+from vagabond import si_van_don  # noqa: E402
+
 TRUONG_MOI = {
 	"Customer": [
 		{"fieldname": "vgb_si_web", "label": "Đặt sỉ trên web", "fieldtype": "Check", "insert_after": "customer_group",
@@ -1158,7 +1163,7 @@ def toi():
 		"sap_giao": [d for d in don if d["trang_thai"] in ("cho_tt", "cho_giao")],
 		"lich_su": [d for d in don if d["trang_thai"] in ("da_giao", "da_huy")][:20],
 		"don_truoc": {"ma": cu["ma"], "ngay": cu["ngay"], "dong": lai, "bo": len(bo)} if cu else None,
-		"no": None}
+		"giao": si_van_don.giao_mac_dinh(kh.name), "no": None}
 	if kh.vgb_si_cuoi_ky:
 		from vagabond import cong_no
 
@@ -1290,6 +1295,9 @@ def dat(du_lieu, ma_lan_gui):
 	except (TypeError, ValueError) as e:
 		frappe.throw(str(e))
 	don["bam"] = dau
+	if don.get("giao"):
+		# Chép cả phường, toạ độ của dòng trong sổ để xếp tuyến và gọi xe.
+		don["giao"] = si_van_don.giao_cua_don(kh.name, {"giao": si_van_don.nho_dia_chi(kh.name, don["giao"])})
 	so = _lap_don(kh, don, lan)
 	_bao_don_moi(dict(don, ma=so.vgb_si_ma, khach=kh.customer_name or kh.name), so.name, so.vgb_si_tt == PT_TRA_TRUOC)
 	frappe.db.commit()
@@ -1780,6 +1788,7 @@ def quet():
 			if chet_giao_dich(e):
 				continue
 			frappe.log_error(frappe.get_traceback(), "banh_si: quét %s" % ten)
+	si_van_don.quet()
 
 
 def _hoa_don_cua(ma, khoa=False):
@@ -1894,6 +1903,8 @@ def xem_don(name):
 	_kiem_quyen_xem()
 	t = tom_tat(name)
 	t["logo"] = _logo_cac_khach([t.get("ma_khach")]).get(t.get("ma_khach"), "")
+	if _co_tien():
+		t["giao"], t["van_don"] = si_van_don.giao_cua_don(t["ma_khach"], si_van_don._du_lieu(name)), si_van_don.cua_don(name)
 	if not _co_tien():
 		return _an_tien(t)
 	if t["tra_truoc"] and t["con_lai"] > 0 and t["trang_thai"] == "cho_tt":
@@ -1919,6 +1930,7 @@ def kiem_tien_ve(name):
 	_kiem_quyen_giao()
 	_khoa_don(name)
 	lap = khop_don(name)
+	si_van_don.dong_bo_kem(name)
 	frappe.db.commit()
 	return {"ok": 1, "lap": lap, "don": tom_tat(name)}
 
@@ -2071,8 +2083,9 @@ def huy_don(name, ly_do=""):
 		so.add_comment("Comment", "Huỷ đơn sỉ web: %s" % ly_do)
 		so.flags.ignore_permissions = True
 		so.cancel()
+	nhac = si_van_don.dong_bo_kem(name)
 	frappe.db.commit()
-	return {"ok": 1, "don": tom_tat(name)}
+	return {"ok": 1, "nhac": nhac, "don": tom_tat(name)}
 
 
 # ------------------------------------------------- v770: lịch giao hai mốc
@@ -2176,8 +2189,9 @@ def xep_lich(name, ngay):
 		"chốt" if lich == "da_chot" else "đề xuất", n.strftime("%d/%m/%Y"), ngay_iso(t["ngay_muon"]).strftime("%d/%m/%Y")))
 	_do_lai_giu_cho(*sorted({str(x) for x in (cu, n) if x} | set(ngay_giu_si(t.get("ngay_lam"), cu))
 		| set(ngay_giu_si(ngay_lam_tinh(frappe.db.get_value(SO, name, "vgb_si_ngay_lam"), n), n))))
+	nhac = si_van_don.dong_bo_kem(name)
 	frappe.db.commit()
-	return {"ok": 1, "don": tom_tat(name)}
+	return {"ok": 1, "nhac": nhac, "don": tom_tat(name)}
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
@@ -2212,6 +2226,7 @@ def dong_y_lich(ma, ngay):
 	frappe.get_doc(SO, ten).add_comment("Comment", "Khách đồng ý ngày giao %s." % ngay_iso(t["ngay_xn"]).strftime("%d/%m/%Y"))
 	_do_lai_giu_cho(*sorted({str(x) for x in (t["ngay_muon"], t["ngay_xn"]) if x} | set(ngay_giu_si(t.get("ngay_lam"), t["ngay_hen"]))
 		| set(ngay_giu_si(ngay_lam_tinh(frappe.db.get_value(SO, ten, "vgb_si_ngay_lam"), t["ngay_xn"]), t["ngay_xn"]))))
+	si_van_don.dong_bo_kem(ten)
 	frappe.db.commit()
 	return {"ok": 1, "don": tom_tat(ten)}
 

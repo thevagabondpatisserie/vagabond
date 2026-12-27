@@ -188,12 +188,14 @@ def _doc_quay(tu, den):
 
 
 def _doc_van_don(tu, den, ds_diem):
-	"""Van Don trong khoảng, kể cả điều chuyển kho (nguồn riêng, không lẫn đơn khách).
+	"""Van Don của khách trong khoảng; vận đơn kho cũ không hiện ở màn của Sales (v1102).
 	Mỗi bản mang sẵn dòng nguồn Pancake để gop_van_don dùng khi không thuộc đơn chat,
 	web nào, và khối vận đơn `vdo` để màn làm việc giao hàng."""
-	ds = frappe.get_all("Van Don", filters={"ngay_giao": ["between", [tu, den]]},
+	from vagabond import van_don
+
+	ds = frappe.get_all("Van Don", filters=van_don.loc_don_khach({"ngay_giao": ["between", [tu, den]]}),
 		fields=sorted(set(t.O_VAN_DON) | {"khach", "sdt", "ngay_giao", "gio_giao", "tag_gio", "ghi_chu", "pancake_id",
-			"ghi_chu_in", "ban_chup"}), limit_page_length=0)
+			"ghi_chu_in", "ban_chup", "don_si"}), limit_page_length=0)
 	mon = {}
 	if ds:
 		for m in frappe.get_all("Van Don Mon", filters={"parent": ["in", [d.name for d in ds]]},
@@ -201,8 +203,8 @@ def _doc_van_don(tu, den, ds_diem):
 			mon.setdefault(m.parent, []).append({"ma": m.ma_hang, "ten": m.ten, "sl": m.so_luong})
 	ra = []
 	for d in ds:
-		if d.la_dieu_chuyen:
-			ra.append({"name": d.name, "dong": _dong_dieu_chuyen(d, mon.get(d.name))})
+		if d.don_si:
+			ra.append({"name": d.name, "don_si": d.don_si, "dong": _dong_vd_si(d, mon.get(d.name))})
 			continue
 		tu_lay = d.kenh == "Khách tự lấy"
 		diem = (d.diem_pickup or "").upper() or t.diem_theo_ghi_chu(d.ghi_chu, ds_diem)
@@ -232,12 +234,11 @@ def _khoi_vd(d, mon):
 	return v
 
 
-def _dong_dieu_chuyen(d, mon):
-	"""Chuyến chở hàng giữa hai kho. Không có tiền thu của khách (thu None), không tính vào bánh cần chuẩn bị."""
-	r = t.dong("dieu_chuyen", d.chung_tu_goc or d.name, d.ngay_giao, d.khach or "Điều chuyển kho", mon, gio=_gio_vd(d),
-		tt=t.tt_van_don(d.trang_thai) or "cho_giao", nhan_tt=d.trang_thai, mo=d.name, sdt=d.sdt, dia_chi=d.dia_chi)
-	# Một phiếu kho có thể chở nhiều lượt: khoá theo vận đơn, không theo số phiếu.
-	r.update({"khoa": "dieu_chuyen:%s" % d.name, "vd": d.name, "vdo": _khoi_vd(d, mon)})
+def _dong_vd_si(d, mon):
+	"""Vận đơn của đơn sỉ web. Quyền xem đơn sỉ có thì gop_si ghép vào dòng đơn; không thì đứng riêng."""
+	r = t.dong("si", d.ma_don or d.name, d.ngay_giao, d.khach, mon, gio=_gio_vd(d), tt=t.tt_van_don(d.trang_thai) or "cho_giao",
+		nhan_tt=d.trang_thai, mo=d.don_si, sdt=d.sdt, dia_chi=d.dia_chi)
+	r.update({"vd": d.name, "vdo": _khoi_vd(d, mon)})
 	return r
 
 
@@ -277,6 +278,7 @@ def _doc_tkr(tu, den, ds_diem):
 
 def _doc_si(tu, den):
 	from vagabond import banh_si
+	from vagabond.si_van_don import can_van_don
 
 	ra = []
 	for r in banh_si.ds_don().get("rows") or []:
@@ -289,6 +291,7 @@ def _doc_si(tu, den):
 		nhan = r.get("nhan") if r.get("lich", "da_chot") == "da_chot" else r.get("lich_nhan")
 		ra.append(t.dong("si", r.get("ma"), ngay, r.get("khach"), mon, tt=t.TT_SI.get(r.get("trang_thai"), "cho_giao"),
 			nhan_tt=nhan, mo=r.get("name"), tien=r.get("tong")))
+		ra[-1]["phan_cong"] = 1 if can_van_don(r.get("lich"), r.get("trang_thai")) else 0
 	return ra
 
 
@@ -370,12 +373,12 @@ def danh_sach(tu=None, den=None):
 	ma_pc = sorted({str(r.get("pancake_id")) for r in goc if r.get("pancake_id")})
 	ngay_vd = _thu("pancake", lambda: _ngay_van_don(ma_pc), an) or {}
 	goc = t.chot_ngay(goc, ngay_vd, tu, den)
-	rows = t.gop_van_don(_bo_thu_quay(goc), vd)
+	vd_si = [v for v in vd if v.get("don_si")]
+	rows = t.gop_van_don(_bo_thu_quay(goc), [v for v in vd if not v.get("don_si")])
 	rows += _thu("quay", lambda: _doc_quay(tu, den), an)
 	if _co_quyen(_quyen_tkr()):
 		rows += _thu("dat_truoc", lambda: _doc_tkr(tu, den, ds_diem), an)
-	if _co_quyen(_quyen_si()):
-		rows += _thu("si", lambda: _doc_si(tu, den), an)
+	rows += t.gop_si(_thu("si", lambda: _doc_si(tu, den), an) if _co_quyen(_quyen_si()) else [], vd_si)
 	rows = [t.chot_thu(r) for r in rows]
 	for r in rows:
 		r["tre"] = 1 if t.tre_giao(r, hom_nay) else 0

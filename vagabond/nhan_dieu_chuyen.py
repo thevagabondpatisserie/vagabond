@@ -61,6 +61,10 @@ from vagabond import xuat_kho
 # sanh bang dau bang tran la sai.
 EPS = 0.0001
 
+# Anh Việt chốt 27/12/2026 (v1102): chỉ hai cửa hàng này phải bấm Đã nhận và được nhắc. Kho khác
+# hàng vào sổ là xong, muốn khai lệch vẫn khai được. Tên kho đã bỏ đuôi công ty.
+KHO_PHAI_NHAN = ("Kho D1", "Kho NVHTN")
+
 DU = "Đã nhận đủ"
 THIEU = "Nhận thiếu"
 
@@ -165,6 +169,13 @@ def co_lech(sl_giao, sl_nhan):
 	so trong doi that, nhung dau bang noi la khac.
 	"""
 	return abs(lech_mot_dong(sl_giao, sl_nhan)) > EPS
+
+
+def phai_bam_nhan(kho):
+	"""THUẦN: kho nhận này có phải bấm Đã nhận không (KHO_PHAI_NHAN)."""
+	from vagabond.tin_kho import ten_kho
+
+	return ten_kho(kho) in KHO_PHAI_NHAN
 
 
 def trang_thai_tu_cac_dong(cac_dong):

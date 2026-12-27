@@ -143,6 +143,24 @@ async function phanCong(a, ma) { a.sheet = []; await a.bam(a.nut(ma)); a.sheet[0
   await a.bam(a.nut('D1')); await a.bam(bang(a).querySelector('[data-dcok]')); la('đúng khách mới đóng đơn', a.ghi(), [['van_don.giao_xong', { name: 'VD-D1' }]]);
   await a.bam(a.nut('S1')); la('đơn sỉ mở màn của đơn sỉ', a.den(), [['scrDonSiWebCt']]);
 
+  /* v1102 (anh Việt 27/12/2026): đơn sỉ đã chốt ngày thì phân công, gọi xe, in ngay ở đây như đơn lẻ. */
+  var si = napApp(['Sales User']), donSi = function (ma, nhom, vdo, them) { return don(ma, nhom, vdo, Object.assign({ khoa: 'si:' + ma, nguon: 'si', nhan_nguon: 'Sỉ', man: 'BSI', diem: '', mo: 'SO-' + ma, dia_chi: vdo && !them ? '1 Đường Giả' : '' }, them || {})); };
+  si.ds = [donSi('S1', 'gan', null), donSi('S2', 'gan', null, { phan_cong: 1 }), donSi('S3', 'gan', {}), donSi('S4', 'dang', { trang_thai: 'Đang giao', shipper: 'giao@vi-du.test' }, { nguoi_giao: 'Người Giao', dia_chi: '1 Đường Giả' }),
+    donSi('S5', 'xu', { trang_thai: 'Đã giao' }, { cho_hoa_don: 1, nhan_tt: 'Đã giao, chưa xuất hoá đơn', dia_chi: '1 Đường Giả' })];
+  await si.mo();
+  var chuSi = function (ma) { return si.the(ma).textContent; };
+  la('đơn sỉ: chưa chốt thì mở đơn, đã chốt thì phân công, giao rồi thì nhắc xuất hoá đơn', ['S1', 'S2', 'S3', 'S4', 'S5'].map(function (m) { return si.nut(m).textContent; }), ['Mở đơn', 'Phân công', 'Phân công', 'Link theo dõi', 'Xuất hoá đơn']);
+  la('đơn sỉ không bị gắn Chưa rõ điểm', si.ds.filter(function (r) { return /Chưa rõ điểm/.test(chuSi(r.ma)); }).length, 0);
+  la('chỉ đơn sắp giao mà thiếu địa chỉ mới nhắc', ['S1', 'S2', 'S3', 'S5'].map(function (m) { return /Quán chưa có địa chỉ giao/.test(chuSi(m)); }), [false, true, false, false]);
+  await si.bam(si.nut('S3')); si.sheet[0].chon({ value: 'giao@vi-du.test', label: 'x' }); await nghi();
+  la('phân công đúng vận đơn của đơn sỉ', si.ghi(), [['van_don.gan_shipper', { name: 'VD-S3', shipper: 'giao@vi-du.test', thay: thay({ kenh: 'Shipper nội bộ' }) }]]);
+  si.sheet = []; var apiSi = si.g.api; si.g.api = function (m, ts) { if (/si_van_don\.lap/.test(m)) si.ds[1].vdo = { name: 'VD-S2', trang_thai: 'Chờ giao' }; return apiSi(m, ts); };
+  await si.bam(si.nut('S2')); la('chưa có vận đơn thì lập cho đúng phiếu đặt, không đồng bộ Pancake', si.ghi(), [['si_van_don.lap', { name: 'SO-S2' }]]);
+  si.sheet[0].chon({ value: 'giao@vi-du.test', label: 'x' }); await nghi();
+  la('lập xong phân công được luôn', si.ghi().map(function (x) { return [x[0], x[1].name]; }), [['van_don.gan_shipper', 'VD-S2']]);
+  si.den(); await si.bam(si.nut('S5')); la('Xuất hoá đơn mở đúng đơn sỉ', [si.den(), vm.runInContext('bsiMo', si.g)], [[['scrDonSiWebCt']], 'SO-S5']);
+  await si.mo(); await si.bam(si.the('S3')); la('xem đơn sỉ có khối giao hàng và địa chỉ', [/GIAO HÀNG/.test(bang(si).textContent), /1 Đường Giả/.test(bang(si).textContent), /Chưa rõ điểm/.test(bang(si).textContent)], [true, true, false]); bang(si).remove();
+
   /* Ô số lọc theo nhóm, không đọc lại máy chủ. */
   await a.mo(); a.goi = [];
   await a.bam(a.tl.querySelector('[data-sddso="lay"]'));
