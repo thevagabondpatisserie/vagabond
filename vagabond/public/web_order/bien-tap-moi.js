@@ -1680,7 +1680,7 @@
           if (bSua.anh.some(b => b.url === r.trung)) bBao = 'Ảnh vừa tải giống một ảnh đã có của bánh này, máy không thêm lần nữa.';
           else { bSua.anh.push({url: r.trung}); bBao = 'Ảnh vừa tải giống một ảnh đã có sẵn của bánh này, máy đưa ảnh đó trở lại. Bấm Lưu bánh để giữ.'; }
         } else {
-          bBao = '';
+          bBao = r.anh_app === -1 ? CAU_ANH_APP : '';
           const uMoi = r.them || u;
           if (!bSua.anh.some(b => b.url === uMoi)) {
             bSua.anh.push({url: uMoi});
@@ -1693,6 +1693,8 @@
     }
     ve();
   }
+  /* Máy chủ trả anh_app = -1: thẻ Bánh đã lưu nhưng ảnh món trong app chưa đổi theo. */
+  const CAU_ANH_APP = 'Web đã đổi ảnh, nhưng ảnh món trong app chưa đổi theo. Bấm ✕ bỏ ảnh bìa, lưu, tải lại ảnh rồi lưu lần nữa.';
   async function luuBanh(khoaBanh) {
     if (ban || !bSua) return;
     if (bSua.hien && !bSua.anh.length) { bBao = 'Thêm ít nhất một ảnh trước khi bật Hiện trên web.'; ve(); return; }
@@ -1716,6 +1718,7 @@
       }
     } catch (e) { bao(e.message, true); }
     finally { khoa(false); }
+    if (BB && BB.anh_app === -1 && BB.khoa === khoaBanh && banhChon === khoaBanh) { bBao = CAU_ANH_APP; BB.anh_app = 0; }
     ve();
   }
   /* v728: khung dùng chung cho thẻ Blog (bien-tap-blog.js). */

@@ -14,12 +14,15 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v1092
 - In giấy cho bếp
+- Ảnh món trong app tự theo ảnh bìa trên web
 Mới: In phiếu cân mẻ không còn tự kèm tờ trống. Chọn món nào in đúng món đó; cần tờ trống thì chọn số tờ ở cuối danh sách. | In giấy cho bếp
 Mới: Danh sách món in phiếu cân mẻ có nút [[Chọn tất cả]] và [[Bỏ chọn tất cả]], đang tìm thì chỉ áp cho món tìm thấy. | In giấy cho bếp
 Mới: Cuối danh sách chọn món hiện tên các món trên phiếu Yêu cầu sản xuất chưa có công thức. | In giấy cho bếp
 Mới: Tờ Danh mục nguyên liệu mỗi nguyên liệu một dòng mã chung, không còn dòng riêng cho từng hãng (bơ lạt, whipping cream...). | In giấy cho bếp
 Việc Bếp / Kho: In lại tờ Danh mục nguyên liệu dán ở bàn cân, bỏ tờ cũ còn mã theo hãng. | In giấy cho bếp
 Việc Bếp / Kho: Món mới chưa có công thức mà cần giấy để ghi thì bấm chọn số tờ trống trước khi in, máy không tự kèm nữa. | In giấy cho bếp
+Sửa: Đổi ảnh bìa ở thẻ Bánh là ảnh món trong app đổi theo cho mọi size, không còn cảnh web đúng mà app sai như bánh Hannari. | Ảnh món trong app tự theo ảnh bìa trên web
+Việc Marketing: Muốn đổi ảnh bánh thì chỉ sửa ở thẻ Bánh của trình biên tập web, tấm đầu tiên là ảnh bìa. | Ảnh món trong app tự theo ảnh bìa trên web
 
 ## v1085
 - Bếp đếm 10 món mỗi sáng: Đếm hôm nay

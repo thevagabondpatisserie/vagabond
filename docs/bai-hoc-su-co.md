@@ -3295,3 +3295,9 @@ Khách bấm quảng cáo Facebook vào web thì đường dẫn có `fbclid` d�
 - Bộ theo dõi DOM của 81-ui-b.js gọi hàm quét cho từng phần tử thêm vào, mỗi lần kết bằng một lượt đọc rồi ghi kiểu. Gán `innerHTML` 538 dòng là 538 lần tính lại cả trang. Bản sửa v904 chỉ gom trong MỘT phần tử nên không che được. Luật: gom trên cả đợt báo của MutationObserver, đọc hết rồi ghi hết.
 - Máy phát triển đo 0,15 giây nên tưởng là nhanh. Đo giao diện phải ghìm CPU 6 lần và thử cả lượt VẼ LẠI, không chỉ lượt mở đầu, với dữ liệu có món chưa có ảnh.
 - Danh sách trên 100 dòng: dựng phần nhìn thấy trước, cuộn thì dựng tiếp; tìm và lọc vẫn chạy trên đủ dữ liệu.
+
+## Ảnh bánh sửa ở web ba lần mà app vẫn sai (27/12/2026, v1092)
+
+- Hannari 16cm, 18cm hiện ảnh sai trên phiếu yêu cầu sản xuất dù đã sửa ngày 10/08, 12/10, 17/10. Cả ba lần chỉ sửa cách trang web chọn ảnh; app đọc thẳng `Item.image`, tệp sai vẫn nằm đó.
+- Luật: báo sai ảnh, sai tên, sai giá thì tìm MỌI nơi đọc dữ liệu đó (web, app, bản in, tin gửi khách) và sửa dữ liệu gốc, không chỉ xếp lại thứ tự ưu tiên ở một màn.
+- Từ v1092 đổi ảnh bìa ở thẻ Bánh thì `banh_web.gan_anh_mon` đưa ảnh vào hồ sơ món của mọi size.
