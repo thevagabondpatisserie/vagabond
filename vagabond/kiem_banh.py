@@ -2063,10 +2063,7 @@ def _dat_truoc_theo_decor():
 
 	def con_nhieu_nhat(ma):
 		"""Số còn của ngày xa trống nhất; 0 khi mã không nhận xa hoặc mọi ngày đã đủ."""
-		if not mo_xa or ma not in mo_xa["ma"]:
-			return 0
-		da = mo_xa["ma"][ma]
-		return mo_xa["tran"] if len(da) < mo_xa["so_ngay"] else max(da.values())
+		return dat_xa_web.con_cao_nhat(mo_xa, ma)
 	# Mỗi mã một dòng nguồn (tên, ảnh): phiếu ngày mai trước, bảng BTP cho mã chỉ còn refill hay BTP sẵn.
 	nguon = {}
 	for b in dong_btp:
@@ -2129,8 +2126,9 @@ def _dat_truoc_theo_decor():
 			}
 		)
 		if mo_xa and b.ma_hang in mo_xa["ma"]:
-			# Số còn từng ngày xa; ngày không ghi là còn đủ trần (dat_truoc.xa.tran).
+			# Số còn từng ngày xa; ngày không ghi là còn đủ trần của tháng đó (xa_thang, v1100).
 			g["sizes"][-1]["xa_ngay"] = mo_xa["ma"][b.ma_hang]
+			g["sizes"][-1]["xa_thang"] = mo_xa["thang"][b.ma_hang]
 		if con_rf > 0:
 			# Khoảng ngày nhận của refill; chỉ còn refill (phiếu ngày mai hết) thì web
 			# chỉ cho chọn ngày trong khoảng này.

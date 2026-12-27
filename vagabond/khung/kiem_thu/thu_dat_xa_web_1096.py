@@ -123,7 +123,7 @@ def _nhap():
 def _loc():
 	la("chỉ hai cỡ của Bánh Kem", sorted(x.loc_ma(BTP, None, {"NOEL"})), ["K12", "K16"])
 	la("số còn chỉ ghi ngày đã có đơn, không xuống dưới 0, bỏ mã lạ",
-		x.bang_ngay({"K12": "", "K16": ""}, {"2027-01-05": {"K12": 2, "LA": 1}, "2027-01-06": {"K12": 9}}, 5),
+		x.bang_ngay({m: {"ten": "", "thang": {"2027-01": 5}} for m in ("K12", "K16")}, {"2027-01-05": {"K12": 2, "LA": 1}, "2027-01-06": {"K12": 9}}),
 		{"K12": {"2027-01-05": 3, "2027-01-06": 0}, "K16": {}})
 
 
@@ -187,7 +187,7 @@ def _the(xa, **k):
 @ca("v1096 thẻ web: bánh hết phiếu ngày mai và hết BTP vẫn lên tab khi còn ngày xa; mọi ngày xa đã đủ thì không lên; đóng thì trả như trước")
 def _the_web():
 	btp = [_dong(ma_hang="BAWC00089", ten_banh="Very Berry", so_btp=0, so_decor=0, hinh="", so_refill=0, refill_tu=None, refill_den=None)]
-	xa = {"den": "2026-10-26", "tran": 5, "so_ngay": 2, "ma": {"BAWC00089": {"2026-10-25": 0}}}
+	xa = {"den": "2026-10-26", "tran": 5, "so_ngay": 2, "ma": {"BAWC00089": {"2026-10-25": 0}}, "thang": {"BAWC00089": {"2026-10": 5}}}
 	r = _the(xa, decor=btp)
 	la("còn một ngày trống: lên tab, kèm số từng ngày", [(z["ma"], z["con"], z["con_mai"], z["con_xa"], z["xa_ngay"]) for n in r["nhom"] for z in n["sizes"]],
 		[("BAWC00089", 5, 0, 0, {"2026-10-25": 0})])
@@ -201,7 +201,8 @@ def _the_web():
 @ca("v1096 thẻ web và màn Kiểm bánh đọc cùng phép: mã nhận xa, số còn từng ngày; đếm đơn hỏng thì đóng ngày xa, tab vẫn lên")
 def _cho_web():
 	m = _May(don=[_don("2027-01-05", 2), _don("2026-12-29", 5, ten="DW9")])
-	la("cho_web", m.chay(x.cho_web, BTP, NAY), {"den": "2027-01-31", "tran": 5, "so_ngay": 32, "ma": {"K12": {"2027-01-05": 3}, "K16": {}}})
+	la("cho_web", m.chay(x.cho_web, BTP, NAY), {"den": "2027-01-31", "tran": 5, "so_ngay": 32, "ma": {"K12": {"2027-01-05": 3}, "K16": {}},
+		"thang": {m: {"2026-12": 5, "2027-01": 5} for m in ("K12", "K16")}})
 	w = m.chay(x.cho_man, BTP, NAY)
 	la("cho_man", (w["den"], w["tran"], w["mo"], w["cuoi"], w["ma"], w["xa_nhat"]), ("2027-01-31", 5, 1, "2027-01-31", ["K12", "K16"], "2027-02-26"))
 	hong = _May()

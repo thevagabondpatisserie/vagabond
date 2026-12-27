@@ -12,8 +12,15 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1099
+## v1104
 - Không đổi thao tác: Cập nhật site giữ nguyên nguồn cung mùa vụ và các cài đặt đã chọn; không gieo lại dữ liệu đã bỏ.
+
+## v1100
+- Duyệt menu bánh đặt trước của tháng
+- Web nhận bánh ổ đặt trước tới tháng sau: ngày cuối và số bánh mỗi ngày
+Mới: Máy soạn sẵn menu bánh đặt trước của tháng từ các bánh bán đều. Duyệt xong khách đặt ngày xa thấy đủ menu, kể cả bánh hôm nay hết BTP. | Duyệt menu bánh đặt trước của tháng
+Việc Sales / Quầy: Quản lý mở Kiểm bánh, bấm [[Đổi]], bấm [[Xem, duyệt]] ở menu tháng 1, bỏ bánh không làm, sửa số rồi bấm [[Duyệt menu]]. | Duyệt menu bánh đặt trước của tháng
+Việc Bếp / Kho: Báo quản lý bánh nào tháng sau không làm để bỏ khỏi menu trước khi duyệt. | Duyệt menu bánh đặt trước của tháng
 
 ## v1098
 - Tìm mã hàng trong ô chọn: gõ vài chữ đầu

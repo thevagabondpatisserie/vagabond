@@ -1,4 +1,4 @@
-"""v1099: chuyển số hai lần trên mùa giả; không đọc hay sửa mùa ngoài ca."""
+"""v1104: chuyển số hai lần trên mùa giả; không đọc hay sửa mùa ngoài ca."""
 from unittest.mock import patch
 
 import frappe
@@ -25,7 +25,7 @@ def _mua(ten, ngay=0):
     return d
 
 
-@ca("v1099 bench: sx_dau_mua 500, khai hộp, chuyển hai lần vẫn 500; giữ sổ ngày và mùa ngoài ca")
+@ca("v1104 bench: sx_dau_mua 500, khai hộp, chuyển hai lần vẫn 500; giữ sổ ngày và mùa ngoài ca")
 def _chuyen_hai_lan():
     ten = "Mùa thử 1099 " + frappe.generate_hash(length=10)
     for ngay in (0, 75):
@@ -64,7 +64,7 @@ def _chuyen_hai_lan():
         la("dấu tổng hợp mọi dòng ngoài ca giữ nguyên", _vet_ngoai_ca([d.name]), ngoai)
 
 
-@ca("v1099 bench: cập nhật giữ cài đặt 0, trống và Stop trong Singles cách ly")
+@ca("v1104 bench: cập nhật giữ cài đặt 0, trống và Stop trong Singles cách ly")
 def _cai_dat():
     from vagabond.patches.dong_bo_cau_truc import gieo_cai_dat_con_thieu
 

@@ -51,7 +51,7 @@ def execute():
 		# duoc phien ban moi, ma loi that thi chi la thieu vai truong.
 		frappe.log_error(frappe.get_traceback(), "patches: dong bo cau truc")
 
-	# v1099: không gọi lại sửa thuế báo giá v228 hoặc chuyển phiếu một dòng
+	# v1104: không gọi lại sửa thuế báo giá v228 hoặc chuyển phiếu một dòng
 	# tháng 8. Dữ liệu đã được người dùng sửa sau đó không còn là dữ liệu gốc
 	# của bản vá. Giữ hàm cũ để đối chiếu, không tự chữa lịch sử khi migrate.
 
@@ -195,7 +195,7 @@ def execute():
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "patches: chuyen so nha in mua vu")
 
-	# v1099: giá trị đã lưu, kể cả 0, trống, Stop và tắt, thuộc người dùng.
+	# v1104: giá trị đã lưu, kể cả 0, trống, Stop và tắt, thuộc người dùng.
 	try:
 		gieo_cai_dat_con_thieu()
 	except Exception:

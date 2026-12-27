@@ -140,7 +140,7 @@ def dung():
 	"""Dung hoac va lai hop thu sales@. Goi tu after_migrate, lap lai duoc."""
 	cu = frappe.db.get_value("Email Account", {"email_id": DIA_CHI}, "name")
 	if cu:
-		# v1099: cấu hình hiện có thuộc quản trị, kể cả ô trống hay GMail.
+		# v1104: cấu hình hiện có thuộc quản trị, kể cả ô trống hay GMail.
 		# Không lặp lại việc chữa dữ liệu của tháng 8 mỗi lần migrate.
 		return cu
 

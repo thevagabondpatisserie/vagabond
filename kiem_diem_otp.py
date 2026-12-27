@@ -3825,12 +3825,12 @@ la("cau bao loi noi ro phai lam gi (QT-24)", "bấm Lưu một lần nữa" in _
 la("ham sua chua chi dung set_value chu khong save",
    'frappe.db.set_value(DT, r["name"], "kieu_thue", KT_TO, update_modified=False)' in _bg34_src, True)
 la("ham sua chua ghi vet vao Comment", '"reference_doctype": DT, "reference_name": r["name"],' in _bg34_src, True)
-# v1099: lựa chọn thuế sau bản vá cũ thuộc người dùng, không tự chữa lại.
+# v1104: lựa chọn thuế sau bản vá cũ thuộc người dùng, không tự chữa lại.
 _patch34 = ast.parse(open("vagabond/patches/dong_bo_cau_truc.py", encoding="utf-8").read())
 _execute34 = next(n for n in _patch34.body if isinstance(n, ast.FunctionDef) and n.name == "execute")
 _goi_migrate34 = {getattr(n.func, "attr", getattr(n.func, "id", ""))
                   for n in ast.walk(_execute34) if isinstance(n, ast.Call)}
-la("v1099: execute KHÔNG gọi lại hàm chữa thuế lịch sử",
+la("v1104: execute KHÔNG gọi lại hàm chữa thuế lịch sử",
    "sua_kieu_thue_bi_dat_mac_dinh" in _goi_migrate34, False)
 la("co ham soi de xem truoc, khong ghi gi", "def soi_kieu_thue():" in _bg34_src, True)
 
@@ -4614,8 +4614,8 @@ la("co ham chuyen phieu mot dong", "def chuyen_phieu_mot_dong(" in _dnc41, True)
 _cv41 = _dnc41.split("def chuyen_phieu_mot_dong(")[1]
 la("chuyen phieu KHONG xoa gi", "db_delete" in _cv41 or ".delete(" in _cv41, False)
 la("hàm chuyển cũ bỏ qua phiếu đang có dòng", "if r[\"name\"] in da_co:" in _cv41, True)
-# v1099: bảng kê trống có thể do người dùng xoá, không chép lại từ ô cũ.
-la("v1099: execute KHÔNG gọi lại hàm chuyển phiếu lịch sử",
+# v1104: bảng kê trống có thể do người dùng xoá, không chép lại từ ô cũ.
+la("v1104: execute KHÔNG gọi lại hàm chuyển phiếu lịch sử",
    "chuyen_phieu_mot_dong" in _goi_migrate34, False)
 
 # --- Man hinh dang The ---

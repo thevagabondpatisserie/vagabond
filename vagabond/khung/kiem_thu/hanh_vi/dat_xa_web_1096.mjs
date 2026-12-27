@@ -46,6 +46,16 @@ await ca('1b. Ngày cuối gần hơn hai tuần: lịch giỏ vẫn dài 14 ô 
   la('04/01 khoá', k.ngayRail.value.find(d => d.i === 8).off, true);
 });
 
+await ca('1c. v1100 mỗi tháng một số: tháng 12 không nhận thì ẩn, tháng 1 nhận 2 bánh một ngày, ngày đã có đơn theo số còn', async () => {
+  const k = await moi(mo(xa({xa_ngay: {'2027-01-02': 1}, xa_thang: {'2027-01': 2}})));
+  la('các ngày của tab', lichTab(k), [1, 2, 3].concat(dai(5, 35)));
+  them(k);
+  k.pick(9);
+  la('đặt cái thứ hai cho 05/01', them(k), 'them');
+  la('02/01 còn 1 mà giỏ có 2: khoá; 03/01 còn 2: mở', [6, 7].map(i => k.ngayRail.value.find(d => d.i === i).off), [true, false]);
+  la('cái thứ ba quá số của tháng', them(k) === 'them', false);
+});
+
 await ca('2. Chưa mở (máy chủ không gửi xa): lịch ba ngày tới như trước, bấm ngày xa báo câu cũ', async () => {
   const s = xa(); delete s.xa_ngay;
   const k = await moi({dt: {nhom: [{ten: 'CANDLE', sizes: [s]}]}});
