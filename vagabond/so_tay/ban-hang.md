@@ -2478,14 +2478,14 @@ Từ khoá: bánh sỉ, khách sỉ web, quán cà phê đặt sỉ, khách sạ
 |---|---|---|
 | Sales | Khách sỉ web, Đơn sỉ web, Đơn hàng | [[Duyệt và mở đặt sỉ]], [[Thêm địa chỉ]], [[Phân công giao hàng]], [[Giao hàng và xuất hoá đơn]] |
 
-Quán, khách sạn đăng ký đặt sỉ trên web. Sales duyệt, đặt giá, chốt ngày, phân công, xuất hoá đơn.
+Quán đặt sỉ trên web. Sales duyệt, đặt giá, chốt ngày, phân công, xuất hoá đơn.
 
 **Các bước**
-1. Khách sỉ web: xem đăng ký, bấm [[Duyệt và mở đặt sỉ]] hoặc [[Từ chối đăng ký]]. Quán chưa đăng ký: xem mục Khách sỉ web: thêm quán chưa đăng ký.
+1. Khách sỉ web: xem đăng ký, bấm [[Duyệt và mở đặt sỉ]] hoặc [[Từ chối đăng ký]]. Quán chưa đăng ký: bấm [[＋ Thêm quán]].
 2. Chọn bảng giá của quán, thêm giá hợp đồng nếu có (xem mục Giá khách sỉ: bảng giá của quán và giá hợp đồng).
 3. Đơn sỉ web: xem theo ngày giao, bấm một đơn, [[Chốt ngày giao]].
 4. Khách chuyển khoản: [[Khách đã chuyển, kiểm tiền về]].
-5. Đơn báo Quán chưa có địa chỉ giao: bấm [[Thêm địa chỉ]].
+5. Quán chưa có địa chỉ giao: bấm [[Thêm địa chỉ]].
 6. Bán hàng, ô Đơn hàng: bấm [[Phân công giao hàng]] hoặc Gọi xe, như đơn lẻ.
 7. Bấm [[Giao hàng và xuất hoá đơn]] để trừ kho và xuất hoá đơn. Giao rồi mà chưa xuất thì đơn nằm ở ô Cần xử lý.
 
