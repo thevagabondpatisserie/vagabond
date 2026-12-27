@@ -88,7 +88,7 @@ class _Kho:
 		self.doc = {"du_lieu": json.dumps(self.o), "trang_thai": 0}
 		self.phien, self.hd, self.xe, self.vd, self.vet, self.yc, self.xong, self.zalo, self.khach, self.han = True, 0, 0, [], [], [], [], [], {"name": "KH", "vgb_hang": "GOLD"}, None
 		self.tt_the = "chuyen_khoan"
-		self.quay = 0
+		self.quay, self.kenh = 0, {"zalo": 1, "whatsapp": 1}
 
 	def so_du(self, *_a):
 		return sum(x[1] for x in self.so)
@@ -130,7 +130,7 @@ class _Kho:
 					_mo_dun_gia("khach_hang", _ghi_so_diem=lambda kh, d, loai, hd=None, gc="": self.so.append((kh, d, loai, gc))),
 					_mo_dun_gia("diem_web", phien_dung_so=lambda sdt: self.phien and sdt == SDT, _so_du_khoa=self.so_du), um.patch.object(diem_otp, "_so_du", self.so_du),
 					_mo_dun_gia("the_so_don", con_phai_tra=lambda ma, o=None: max(0, o["con_thu"] - self.quay)), _mo_dun_gia("zalo_kich_ban", cho_hoan_diem=lambda *a: self.zalo.append(a)),
-					_mo_dun_gia("kenh_khach", kenh_mo=lambda c: {"zalo": 1, "whatsapp": 0}), _mo_dun_gia("thanh_toan", chuan_bi_yeu_cau=lambda ma: self.yc.append(self.don()["con_thu"])),
+					_mo_dun_gia("kenh_khach", kenh_mo=lambda c: self.kenh), _mo_dun_gia("thanh_toan", chuan_bi_yeu_cau=lambda ma: self.yc.append(self.don()["con_thu"])),
 					_mo_dun_gia("hop_thu_don", DT="Vagabond Don Hop Thu", _du_lieu=lambda d: json.loads(d["du_lieu"])),
 					_mo_dun_gia("trang_don", tim=lambda m: the if m == LINK else None, quen_tien=lambda ma: None, xem=lambda m: {"ok": 1})):
 				st.enter_context(p)
@@ -153,7 +153,9 @@ def _trang():
 	k = _Kho()
 	k.phien = False
 	x = k.trang()
-	la("chưa xác thực", x, {"tt": "can_xac_thuc", "duoi": "117", "kenh": ["zalo"]})
+	la("chưa xác thực", x, {"tt": "can_xac_thuc", "duoi": "117", "kenh": ["zalo", "whatsapp"]})
+	k.kenh = {"zalo": 1, "whatsapp": 0}
+	la("chỉ hiện kênh đã cài", k.trang()["kenh"], ["zalo"])
 	k.phien = True
 	la("đã xác thực", k.trang(), {"tt": "dung_duoc", "so_du": 500000, "diem": 200000, "tien": 200000})
 	la("ẩn", [k.trang(da_tra=True), k.trang(het_han=1)], [None, None])
@@ -255,11 +257,12 @@ def _ma():
 	k = _Kho()
 	with _mo_dun_gia("thanh_vien", gui_ma=lambda sdt, kenh=None: gui.append((sdt, kenh)) or {"ok": 1, "so": "xxx117"}, xac_thuc=lambda sdt, ma: gui.append((sdt, ma)) or {"ok": 1}):
 		r = k.chay(lambda: D.gui_ma(LINK, "zalo"))
+		k.chay(lambda: D.gui_ma(LINK, "whatsapp"))
 		k.chay(lambda: D.xac_thuc(LINK, "123456"))
-		la("đúng số trên đơn", (gui, r), ([(SDT, "zalo"), (SDT, "123456")], {"ok": 1}))
-		la("link lạ", (k.chay(lambda: D.gui_ma("khac", "zalo"))["ok"], k.chay(lambda: D.xac_thuc("khac", "1"))["ok"], len(gui)), (0, 0, 2))
+		la("đúng số trên đơn", (gui, r), ([(SDT, "zalo"), (SDT, "whatsapp"), (SDT, "123456")], {"ok": 1}))
+		la("link lạ", (k.chay(lambda: D.gui_ma("khac", "zalo"))["ok"], k.chay(lambda: D.xac_thuc("khac", "1"))["ok"], len(gui)), (0, 0, 3))
 		k.khach = None
-		la("khách không đủ điều kiện thì không gửi tin", (k.chay(lambda: D.gui_ma(LINK, "zalo"))["ok"], len(gui)), (0, 2))
+		la("khách không đủ điều kiện thì không gửi tin", (k.chay(lambda: D.gui_ma(LINK, "zalo"))["ok"], len(gui)), (0, 3))
 
 
 @ca("v1117 trang link chạy thật: mời xác thực không lộ số dư, nhập mã rồi dùng điểm, số tiền đổi ngay, bỏ dùng được; hộp nhập mã không bị vẽ lại khi trang tự hỏi")
@@ -269,7 +272,7 @@ def _js():
 		ra = json.loads(r.stdout or "{}")
 	except ValueError:
 		ra = {"loi": (r.stdout + r.stderr)[-600:]}
-	la("trang", ra or r.stderr[-600:], {"moi": True, "khong_lo": True, "gui": True, "giu_hop": True, "sai_ma": True, "vao": True, "dung": True, "bo": True, "da_doi": True, "khong_khoi": True, "tra_khi_nhan": True})
+	la("trang", ra or r.stderr[-600:], {"moi": True, "khong_lo": True, "gui": True, "whatsapp": True, "giu_hop": True, "sai_ma": True, "vao": True, "dung": True, "bo": True, "da_doi": True, "khong_khoi": True, "tra_khi_nhan": True})
 
 
 @ca("v1117 lịch trả điểm có chạy; chữ trên trang viết trang trọng")

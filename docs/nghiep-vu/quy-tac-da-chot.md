@@ -407,6 +407,7 @@
 - Điểm nằm ở ô riêng của đơn (`giam_diem`, `diem_tru`), mọi lần đổi đi qua `cua_don.sua` dưới khoá đơn, cùng giao dịch với sổ điểm. Nơi đọc đơn thấy phần điểm trong `total_discount` (`so_don_erp_thuan.hien`), không nơi nào tự cộng.
 - Đơn huỷ, bớt món, trả theo số cũ, quá ngày nhận 3 ngày chưa trả: hệ thống tự trả điểm. Hoá đơn đã ghi sổ thì không đổi tổng đơn nữa.
 - Ca chốt `thu_diem_don_1117` (khung và bench).
+- Mọi chỗ khách trừ điểm phải nhận được mã xác nhận qua cả Zalo và WhatsApp, khách tự chọn (27/12/2026 21:59).
 
 ## Đơn sỉ web có vận đơn như đơn lẻ (anh Việt 27/12/2026 15:48, v1102)
 - Đơn sỉ đã chốt ngày giao và đủ điều kiện tiền tự có đúng một vận đơn, phân công ở màn Đơn hàng. Quán điền địa chỉ giao lúc đặt, đơn sau tự điền.

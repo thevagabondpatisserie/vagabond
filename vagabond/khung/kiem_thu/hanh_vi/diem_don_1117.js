@@ -32,6 +32,7 @@ const cho = (tien, diem, man) => ({ok: 1, ma_don: 'VGB2612E0042', so_tien: tien,
   const bang = () => $('ttBang').innerHTML;
   $('ttMa_zalo').onclick(); await nghi();
   ra.gui = bang().includes('ba số cuối là 117') && c.goi[0][0] === 'gui_ma' && c.goi[0][1].kenh === 'zalo' && c.goi[0][1].m === 'vgb2612e0042-k7m2xq9p' && !('sdt' in c.goi[0][1]) && c.goi[0][2] === 'POST' && c.goi[0][3] === 'giả' && $('ttMaO').hidden === false;
+  $('ttMa_whatsapp').onclick(); await nghi(); ra.whatsapp = c.goi[1][0] === 'gui_ma' && c.goi[1][1].kenh === 'whatsapp' && $('ttMaBao').textContent.includes('qua WhatsApp');
   $('ttMa').value = '111111'; c.nhip(); await nghi(); ra.giu_hop = !!$('ttMa') && $('ttMa').value === '111111';
   $('ttMaXac').onclick(); await nghi(); ra.sai_ma = $('ttMaBao').textContent.includes('Mã chưa đúng') && !!$('ttMa');
   $('ttMa').value = '222222'; $('ttMaXac').onclick(); await nghi();
