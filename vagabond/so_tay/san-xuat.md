@@ -314,6 +314,7 @@ Từ khoá: in thành bộ, in theo bánh, bộ bánh, bộ dùng chung, kẹp g
 
 **Lưu ý**
 - Bộ Dùng chung gồm bán thành phẩm từ 2 bánh đã chọn trong lần in cùng dùng. Nên chọn hết bánh của bếp rồi in một lần.
+- Tờ ráp bánh in công thức cho 1 cái, số bánh cần làm ở góc phải đầu mục. Cột Cân lấy ra thật ghi tổng cho cả số bánh làm.
 - Cột Lấy ở đâu chỉ đúng mục, đúng tờ. Phần bếp khác làm thì ghi tên bếp đó và nằm ở xấp của bếp đó.
 - Bán thành phẩm còn sẵn trong tủ thì gạch chéo cả mục.
 - Số bánh làm ra vẫn ghi ở Sổ lệnh sản xuất.

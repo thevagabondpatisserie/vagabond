@@ -373,6 +373,7 @@
 ## Giấy cân của bếp in thành bộ theo bánh (anh Việt chốt 27/12/2026, v1095)
 - Mỗi bánh một bộ, mọi size chung một bộ; nhiều bán thành phẩm chung một tờ. Mỗi bếp một xấp; phần Bếp Baker làm cho bánh của Bếp Pastry nằm ở xấp Bếp Baker, ghi cho bánh nào.
 - Bán thành phẩm từ 2 bánh trong lần in cùng dùng thì nằm ở bộ Dùng chung, cân một lần, xếp trên cùng. Một nguồn: `giay_bep_bo.soan_bo`, lượng cần khớp Sổ kho máy soạn.
+- Tờ ráp bánh chỉ in công thức cho 1 cái như Phiếu cân mẻ thành phẩm, không in cột nhân sẵn theo số bánh (anh Việt 27/12/2026, v1105).
 - Giấy in cho bếp: ô điền số nào cũng in sẵn đơn vị; số cái ghi vào ô từng size, không dùng một ô ghi gộp số cái với size. Ca chốt `thu_giay_bo_1095`.
 
 ## Web nhận bánh ổ đặt trước xa ngày (anh Việt chọn 27/12/2026)

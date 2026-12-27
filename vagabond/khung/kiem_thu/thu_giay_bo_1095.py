@@ -115,7 +115,10 @@ def _giay():
 	dung("trứng ghi quả", "1,5 quả</td><td><span class=\"dvr\">quả</span>" in h)
 	dung("chỉ chỗ lấy", all(c in h for c in ("<b>bộ Dùng chung, mục B</b>", "<b>mục A tờ này</b>", "<b>bộ Bánh Hoa, mục A, Bếp Baker làm</b>", "(bộ Dùng chung, mục A)")))
 	dung("xấp Baker ghi làm cho bánh nào", "PHẦN BẾP BAKER LÀM CHO BÁNH" in h)
-	dung("số rất nhỏ không in thành 0", "0,005 gram" in h and "0,015 gram" in h)
+	dung("số rất nhỏ không in thành 0", "0,005 gram" in h)
+	# Anh Việt 27/12/2026: "Không cần cột 2 cái. Vẫn giữ mẫu trước đó." Hoa size 16 cần 3 cái, lớp phủ 30 gram một cái.
+	la("chỉ có cột cho 1 cái, không cột nhân sẵn", (sorted(set(re.findall(r"<th[^>]*>(Cho [^<]*)</th>", h))), "90 gram" in re.findall(r">([0-9.,]+ gram)<", h)), (["Cho 1 cái"], False))
+	la("số bánh cần làm vẫn ở đầu mục, cột cân nhắc ghi tổng", (h.count("Phiếu yêu cầu: 3 cái"), h.count("Cân lấy ra thật<small>tổng cả số bánh làm</small>")), (1, 4))
 	dung("bánh khuôn đã mở, có ô ghi số cái lấy sẵn", "Bánh Hoa Size 16, gồm:" in h and "CAP2" not in h)
 	dung("thoát tên", "Bánh &lt;Lá&gt;" in h and "<Lá>" not in h and "BÁNH &lt;LÁ&gt;" in h)
 	dung("nhắc số bánh vẫn ghi Sổ lệnh sản xuất", "Số bánh làm ra vẫn ghi ở Sổ lệnh sản xuất" in h)

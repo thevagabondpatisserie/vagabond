@@ -119,7 +119,7 @@ def _cao_dong(chu, rong):
 
 
 def _cao_rap(r):
-	return CAO_KHOI + sum(_cao_dong(ten_gon(d["ten"]) + (d.get("note") or ""), 34) for d in r["dong"])
+	return CAO_KHOI + 10 + sum(_cao_dong(ten_gon(d["ten"]) + (d.get("note") or ""), 44) for d in r["dong"])
 
 
 def _cao_khoi(k):
@@ -231,23 +231,24 @@ def _lay_o(d, b, noi, to):
 
 
 def _khoi_rap(r, b, noi):
+	"""Phần ráp bánh: chỉ in công thức cho 1 cái như Phiếu cân mẻ thành phẩm, không in cột nhân sẵn theo số bánh
+	(anh Việt 27/12/2026: "Không cần cột 2 cái"). Số bánh cần làm ghi ở đầu mục."""
 	ra, stt = "", 0
-	so = so_vn(r["can"])
 	for d, ten in zip(r["dong"], ten_dong_in(r["dong"])):
 		note = ' <small>(%s)</small>' % e(d["note"].strip()) if (d.get("note") or "").strip() else ""
 		lui = "&#8627; " * int(d.get("cap") or 0)
 		if d.get("nhom"):
-			ra += '<tr class="cum"><td class="stt"></td><td>%s%s%s, gồm:</td><td class="cu">%s cái</td><td class="cu">%s cái</td><td><span class="dvr">cái</span></td><td><small>có sẵn trong tủ thì ghi số cái, khỏi cân các dòng &#8627;</small></td></tr>' % (
-				lui, e(re.sub(r"^(cap|cấp)\s*\d+\s+", "", ten, flags=re.I)), note, _luong(d["sl"]), _luong(d["sl"] * r["can"]))
+			ra += '<tr class="cum"><td class="stt"></td><td>%s%s%s, gồm:</td><td class="cu">%s cái</td><td><span class="dvr">cái</span></td><td><small>có sẵn trong tủ thì ghi số cái, khỏi cân các dòng &#8627;</small></td></tr>' % (
+				lui, e(re.sub(r"^(cap|cấp)\s*\d+\s+", "", ten, flags=re.I)), note, _luong(d["sl"]))
 			continue
 		stt += 1
 		dv, o = e(_dv(d)), _lay_o(d, b, noi, r["to"])
-		ra += '<tr><td class="stt">%d</td><td>%s%s%s</td><td class="cu">%s %s</td><td class="cu"><b>%s %s</b></td><td><span class="dvr">%s</span></td><td>%s</td></tr>' % (
-			stt, lui, e(ten), note, _luong(d["sl"]), dv, _luong(d["sl"] * r["can"]), dv, dv, "kho" if o == "kho" else "<b>%s</b>" % e(o))
+		ra += '<tr><td class="stt">%d</td><td>%s%s%s</td><td class="cu">%s %s</td><td><span class="dvr">%s</span></td><td>%s</td></tr>' % (
+			stt, lui, e(ten), note, _luong(d["sl"]), dv, dv, "kho" if o == "kho" else "<b>%s</b>" % e(o))
 	return ('<div class="khoi"><div class="td"><span class="ch">★</span><b>Ráp bánh%s</b><span class="mm">%s</span><span class="can">Phiếu yêu cầu: %s %s</span></div>'
-		'<table class="b"><tr><th style="width:4%%">#</th><th>Thành phần</th><th style="width:13%%">Cho 1 %s</th><th style="width:14%%">Cho %s %s</th>'
-		'<th style="width:16%%">Cân lấy ra thật</th><th style="width:23%%">Lấy ở đâu</th></tr>%s</table></div>') % (
-		" size " + e(r["size"]) if r["size"] else "", e(r["ma"]), so, e(r["dvt"]), e(r["dvt"]), so, e(r["dvt"]), ra)
+		'<table class="b"><tr><th style="width:4%%">#</th><th>Thành phần</th><th style="width:13%%">Cho 1 %s</th>'
+		'<th style="width:18%%">Cân lấy ra thật<small>tổng cả số bánh làm</small></th><th style="width:23%%">Lấy ở đâu</th></tr>%s</table></div>') % (
+		" size " + e(r["size"]) if r["size"] else "", e(r["ma"]), so_vn(r["can"]), e(r["dvt"]), e(r["dvt"]), ra)
 
 
 def _o_ra_cai():
