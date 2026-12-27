@@ -26,10 +26,10 @@ Chỉ còn NVLT00039 đang mở. Hai mã theo hãng cũ (NVLT00038, NVLT00040) �
 | NVLT00300, NVLT00313 | Dâu Hana size M, size S | Cùng giống dâu, khác cỡ và giá |
 | NVLT00067, NVLT00332 | Màu vàng chanh | Hai hãng, độ đậm khác nhau |
 | NVLT00384, NVLT00175 | Dầu bắp, dầu hướng dương pha hạt cải | Đều là dầu ăn trung tính |
-| NVLT00079, NVLT00297 | Nước cốt tắc chai, nước cốt tắc đông lạnh | 25/08/2026 đã chốt nước cốt không thay nhau |
+| NVLT00140, NVLT00144 | Trà xanh L'Oriental, trà xanh hãng khác | L'Oriental là trà ướp hương; bếp cần xác nhận mã thứ hai còn dùng không |
 
 ## 4. Giữ riêng, không gộp
-Matcha F50 và MK4; rum trắng và rum vàng; sữa 4,3% và 3,5% béo; compound khối và nút; bột mì số 8 và số 13; muối hầm, hoa muối, muối hạt; các loại tinh bột; các loại cà phê; bột glucose và đường mạch nha; sốt hạt dẻ cười và pistachio paste 100%; lá bạc và lá vàng; chanh vàng và chanh xanh; trái tươi và trái đông lạnh; bơ lạt khối và bơ tấm.
+Nước cốt tắc chai (NVLT00079) và nước cốt tắc đông lạnh (NVLT00297), anh Việt chốt 25/08/2026 là không thay nhau; matcha F50 và MK4; rum trắng và rum vàng; sữa 4,3% và 3,5% béo; compound khối và nút; bột mì số 8 và số 13; muối hầm, hoa muối, muối hạt; các loại tinh bột; các loại cà phê; bột glucose và đường mạch nha; sốt hạt dẻ cười và pistachio paste 100%; lá bạc và lá vàng; chanh vàng và chanh xanh; trái tươi và trái đông lạnh; bơ lạt khối và bơ tấm.
 
 ## 5. Toàn bộ mã đang mở, chưa gom
 - NVLT00002 Whipping cream
