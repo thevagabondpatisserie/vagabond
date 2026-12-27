@@ -169,9 +169,9 @@ def _dat_giam():
 	la("gọi lại không cộng dồn", (si.discount_amount, si.vgb_giam_ud), (50000.0, 20000.0))
 	u.dat_giam(si, 0)
 	la("bỏ thì về đúng phần khác", (si.discount_amount, si.vgb_giam_ud), (30000.0, 0.0))
-	la("không quá tổng còn lại", u.dat_giam(si, 999999), 155000.0)
+	la("không quá tổng còn lại sau giảm tay; điểm nhường, bên gọi hạ sau", u.dat_giam(si, 999999), 165000.0)
 	si.append("items", {"item_code": "NUTR00021", "qty": 1, "rate": 45000})
-	la("vừa thêm món chưa lưu: tổng tính từ dòng", u.dat_giam(si, 999999), 200000.0)
+	la("vừa thêm món chưa lưu: tổng tính từ dòng", u.dat_giam(si, 999999), 210000.0)
 
 
 # ------------------------------------------------------------- chạm hệ

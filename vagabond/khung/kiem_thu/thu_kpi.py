@@ -1,3 +1,4 @@
+from vagabond.danh_ba_o import tinh_o
 # -*- coding: utf-8 -*-
 """Kiem thu: phan he KPI va hoa hong.
 
@@ -316,22 +317,9 @@ def _nut():
 	js = _doc("vagabond", "public", "js", "bep", "02-trang-chu.js")
 	kh = _doc("vagabond", "public", "js", "bep", "01-khung-app.js")
 	dung("có hàm chặn vai", "function coQuyenHRM(" in kh)
-	# v622: khối Nhân sự mở cho quản lý có quyền KPI HOẶC quyền Tuyển dụng; hai ô
-	# KPI vẫn chỉ dựng khi coQuyenHRM().
-	# v699: thêm quyền Cài đặt nhân sự (Kế toán, giám đốc).
-	# v702: thêm người xem ô Nhân viên (Kế toán, giám đốc, Phòng Nhân sự).
-	# v703: thêm người phụ trách chấm công (ccQl: Duyệt, Xếp lịch, Bảng chấm công).
-	dung("khối Nhân sự dựng có điều kiện", "if (coQuyenHRM() || coQuyenTuyenDung() || coMoCaiDatNs() || nvXem) coNs = 1;" in js
-		and "var coNs = ccQl;" in js and "if (coNs) {" in js)
-	# v706: thêm người được gán nút Nhân viên ở Quyền nhân sự; một hàm coQuyenXemNv cho ô và màn.
-	dung("ô Nhân viên chỉ dựng cho Kế toán, giám đốc, Phòng Nhân sự và người được gán",
-		"var nvXem = coQuyenXemNv();" in js and "(nvXem ? card('🗂️', 'Nhân viên'" in js)
-	dung("hai ô KPI chỉ dựng cho quyền KPI", "(coQuyenHRM() ? card('📊', 'Duyệt KPI và hoa hồng'" in js)
-	# O "KPI cua toi" phai nam NGOAI dieu kien do: ai cung xem duoc diem cua
-	# chinh minh.
-	i = js.find("if (coQuyenHRM() || coQuyenTuyenDung()) {")
-	j = js.find("html += '<div class=\"sec\">KPI của tôi</div>")
-	dung("ô KPI của tôi nằm ngoài điều kiện vai", j > i and js.find("}", i) < j)
+	dung('KPI chỉ cho quản lý', 'KPI' not in tinh_o(['Sales User']) and 'KPI' in tinh_o(['Accounts User']))
+	dung('ô Nhân viên theo gán', 'NSNV' in tinh_o([], {'cham_cong': {'ql_nv':1}}) and 'NSNV' not in tinh_o([]))
+	dung('KPI của tôi ai cũng vào', 'KPITOI' in tinh_o([]))
 	for k in ("'KPI'", "'KPICD'", "'KPITOI'"):
 		dung("vgbGo có nhánh " + k, "if (k === " + k + ")" in js)
 	dung("bảng đường dẫn có kpi", "'kpi': 'KPI'," in js)

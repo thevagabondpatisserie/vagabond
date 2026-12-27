@@ -692,7 +692,7 @@ Từ khoá: hoá đơn đỏ, hoá đơn VAT, xuất hoá đơn, HĐĐT, hoá đ
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Mã số thuế phải 10 số (công ty), 12 số (hộ kinh doanh) hoặc 13 số (chi nhánh) | Chi nhánh gõ cả dấu gạch |
+| Mã số thuế phải 10 số (công ty), 12 số (hộ kinh doanh) hoặc 13 số (chi nhánh) | Không có mã thì để trống |
 | Hệ thống nghi ngờ tên công ty bị thiếu | Xem giấy phép kinh doanh của khách, gõ đủ tên |
 | Có mã số thuế thì phải có tên pháp nhân | Điền tên pháp nhân |
 | Ô địa chỉ lẫn ghi chú | Xoá ô địa chỉ, bấm [[Tra MST]] |
@@ -725,24 +725,25 @@ Máy chặn email sai ngay lúc nhập. Thông tin người mua bị m-invoice t
 **Lưu ý**
 - Đơn không ghi sổ được tới khi sửa xong.
 
-## Xuất hoá đơn cho công đoàn, trường, hội hoặc công ty nước ngoài (không có MST Việt Nam)
-Từ khoá: không có mã số thuế, không MST, công đoàn, trường học, hội, đoàn thể, công ty nước ngoài, khách nước ngoài, Singapore, MST nước ngoài, foreign company, no tax code, bị xuất sang người tiêu dùng, bán cho người tiêu dùng
+## Xuất hoá đơn cho cơ quan nhà nước, công đoàn, trường, hội, công ty nước ngoài (không có mã số thuế)
+Từ khoá: không có mã số thuế, không MST, cơ quan nhà nước, uỷ ban, sở, công đoàn, trường học, hội, lãnh sự quán, công ty nước ngoài, MST nước ngoài, no tax code, bán cho người tiêu dùng
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
+| Sales | Thẻ Tạo đơn (Chat tư vấn khách, Đơn hàng) | Xuất hoá đơn VAT |
+| Thu ngân | Bán tại quầy (/ban-tai-quay) | [[Khách cần hoá đơn công ty?]] |
 | Sales | Doanh số (/doanh-so) | [[Không có MST Việt Nam]] |
 
-Tổ chức không có mã số thuế Việt Nam vẫn xuất hoá đơn mang tên của họ, chỉ để trống mã số thuế.
-
 **Các bước**
-1. Mở đơn ở Doanh số, ở ô tên khách xuất hoá đơn bấm [[Không có MST Việt Nam]].
-2. Gõ tên đúng như khách đưa. Có mã số thuế nước ngoài thì gõ vào ô riêng, máy ghi kèm sau tên.
-3. Gõ địa chỉ đúng như khách đưa và email nhận hoá đơn.
-4. Bấm [[Lưu thông tin đơn]]. Mở lại đơn: nút [[Không có MST Việt Nam]] phải đang được chọn, tên còn nguyên.
+1. Bật Xuất hoá đơn VAT, để trống ô Mã số thuế.
+2. Gõ tên và địa chỉ đúng như khách đưa, thêm email nhận hoá đơn. Tạo hoặc cập nhật đơn như thường.
+3. Giao xong, tên, địa chỉ, email tự sang hoá đơn điện tử.
+4. Đơn đã về Doanh số mà cần sửa: bấm [[Không có MST Việt Nam]], sửa, bấm [[Lưu thông tin đơn]]. Mã số thuế nước ngoài gõ vào ô riêng, máy ghi kèm sau tên.
 
 **Lưu ý**
-- Đã lưu tên rồi thì nhịp đồng bộ Pancake không đổi tên, địa chỉ hay mã số thuế nữa, kể cả khi ghi chú đơn có một mã số thuế khác. Muốn đổi thì sales sửa tay.
-- Đơn mở ra thấy tên đã bị đổi thành "Bán cho người tiêu dùng" trước khi xuất: gõ lại thông tin, lưu, rồi báo quản trị hệ thống kèm mã đơn.
+- Khách có mã mà gõ thiếu số thì máy vẫn báo: 10 số công ty, 12 số hộ kinh doanh, 13 số chi nhánh.
+- Khách tự điền trên web hay qua link hoá đơn: không có mã số thuế thì phải có địa chỉ.
+- Đã lưu tên ở Doanh số thì máy không đổi tên nữa; muốn đổi thì Sales sửa tay.
 - Hoá đơn đã phát hành cho người tiêu dùng mà đúng ra phải mang tên tổ chức: không tự sửa, liên hệ kế toán trưởng.
 
 ## Bán hàng tặng: lập đơn và chọn lý do tặng
@@ -841,7 +842,7 @@ Từ khoá: đơn treo, đơn còn treo, chưa ghi sổ, không ghi sổ đượ
 **Lý do hay gặp**
 | Máy báo | Cách gỡ |
 |---|---|
-| Chưa chọn phương thức thanh toán | Mở đơn, chọn phương thức, lưu |
+| Máy chưa nhận ra tiền khách trả cho đơn này | Dò sao kê, có tiền thì chọn phương thức |
 | Phương thức không dùng được cho nguồn đơn này | Đổi phương thức đúng nguồn |
 | Chuyển khoản nhưng ngân hàng chưa nhận đủ tiền, cũng chưa có mã tham chiếu | Dò tiền về hoặc gõ mã tham chiếu |
 | Bán công nợ nhưng chưa chọn khách công nợ | Chọn khách |
@@ -1356,7 +1357,7 @@ Từ khoá: doanh thu, doanh số, doanh thu Sales, đơn online, Pancake, đồ
 
 **Các bước**
 1. Chọn ngày bằng [[Hôm trước]], [[Hôm nay]], [[Hôm sau]]. Cần kéo ngay thì bấm [[Đồng bộ Pancake]].
-2. Lọc bằng chip: Chưa ghi sổ, Không ghi sổ được, Chưa chọn thanh toán, Chuyển khoản chưa về tiền, Xuất hoá đơn công ty...
+2. Lọc bằng chip: Chưa ghi sổ, Không ghi sổ được, Chưa nhận ra tiền, Chuyển khoản chưa về tiền, Xuất hoá đơn công ty...
 3. Bấm vào đơn mở Chi tiết đơn: chọn phương thức, mã tham chiếu, khách, thông tin xuất hoá đơn.
 4. Nhập đơn tay (Grab, Be...): bấm thêm mới, chọn nguồn đơn và điểm bán, gõ mã đơn bên app, thêm món, giảm giá, phí giao, bấm [[Lưu đơn nháp]].
 5. Tìm đơn cũ: gõ ít nhất 3 ký tự (mã đơn, số điện thoại, tên khách, địa chỉ).
@@ -1860,6 +1861,48 @@ Nhà cung cấp đăng nhập supplier.thevagabondpatisserie.com lần đầu th
 - Mỗi mã số thuế một mã, dùng một lần, hạn 60 ngày, tối đa 250 mã. Đổi số tiền, số mã ngay trong chương trình.
 - Hồ sơ nhà cung cấp chưa có mã số thuế thì chưa có mã; Thu mua bổ sung mã số thuế là nhà cung cấp thấy mã ở lần vào sau.
 - Tắt chương trình thì mã đã phát cũng không dùng được.
+
+## Bill tạm tính chưa thu trên màn Tính tiền
+Từ khoá: bill tạm tính, khách chưa trả, sót bill, quên thu, bill treo, danh sách bàn, bàn chưa thanh toán, theo dõi bàn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân | Bán tại quầy (/ban-tai-quay) | Bấm vào dòng bill |
+
+Mọi bill Tạm tính của quầy nằm ngay trên màn Tính tiền, không cần mở danh sách hoá đơn.
+
+**Các bước**
+1. Xem thẻ vàng [[bill tạm tính chưa thu]]: mỗi dòng có số bàn hoặc tên khách, giờ, số tiền.
+2. Bấm dòng của khách để mở bill, thu tiền rồi bấm [[Chốt hoá đơn - khách đã trả]].
+3. Nhiều hơn năm bill thì bấm [[Xem cả]] để hiện hết.
+
+**Lưu ý**
+- Bill treo từ ngày trước nằm trên cùng, có chữ đỏ Từ ngày. Khách đã trả thì chốt, khách không lấy thì huỷ.
+- Hết bill tạm tính thì thẻ tự ẩn.
+- Trong Danh sách hoá đơn bán hàng trong ngày vẫn lọc được ở chip Trạng thái, chọn Tạm tính.
+
+## Đổi điểm tích lũy trên bill Tạm tính
+Từ khoá: đổi điểm, dùng điểm, trừ điểm, điểm tích lũy, order QR, O2O, gọi món qua QR, khách tự trừ điểm, bỏ dùng điểm, mã xác nhận
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Khách tại bàn | Trang gọi món quét QR, Đơn của bàn | [[Dùng]], [[Bỏ]] |
+| Thu ngân | Bill Tạm tính trên app | [[Đổi điểm tích lũy]], [[Bỏ dùng điểm]] |
+
+**Khách tự dùng**
+1. Khách mở Đơn của bàn, đăng nhập ở mục The Vagabond Club.
+2. Ở dòng Điểm tích lũy bấm [[Dùng]]. Hoá đơn trừ ngay, không hỏi mã lần nữa.
+
+**Quầy làm hộ**
+1. Mở bill Tạm tính, gắn khách thành viên nếu bill chưa gắn.
+2. Bấm [[Đổi điểm tích lũy]], chọn Zalo hoặc WhatsApp, sửa số điểm nếu cần, bấm [[Gửi mã xác nhận cho khách]].
+3. Gõ mã 6 số khách đọc, bấm [[Trừ điểm]].
+
+**Lưu ý**
+- Điểm giảm tối đa một nửa bill. Mức này khai trong Cài đặt.
+- Điểm trừ ngay khi bấm. Bấm Bỏ thì điểm trả đủ cho khách.
+- Bill đang dùng điểm mà đổi khách hay gỡ khách: máy trả đủ điểm cho khách cũ rồi mới đổi. Bớt món hay thêm khuyến mãi làm điểm vượt một nửa bill: máy giữ lại đúng mức một nửa, trả phần dư cho khách. Hai trường hợp đều hiện câu báo số điểm đã trả lại, đọc lại tổng tiền cho khách.
+- Bill đã chốt thì không đổi điểm được nữa.
 
 ## Khuyến mãi trên bill Tạm tính
 Từ khoá: khuyến mãi bill tạm tính, chương trình, nhập mã, voucher, bill gọi QR, sửa hoá đơn, áp khuyến mãi tại quầy, OTP quản lý
@@ -3114,7 +3157,7 @@ Trước đây: khách muốn hoá đơn công ty phải ghi vào Ghi chú cho q
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Mã số thuế phải là 10 số, 12 số nếu là hộ kinh doanh, hoặc 13 số nếu là chi nhánh | Khách gõ lại mã số thuế |
+| Mã số thuế phải là 10 số, 12 số nếu là hộ kinh doanh, hoặc 13 số nếu là chi nhánh | Khách gõ lại, không có mã thì để trống |
 | Quý khách điền tên công ty để xuất hoá đơn | Khách điền tên công ty (tra không ra thì gõ tay) |
 | Email nhận hoá đơn chưa đúng | Khách sửa email hoặc để trống |
 
@@ -3164,7 +3207,7 @@ Từ khoá: món mới, tạo code, tạo mã món, code món mới, đề xuấ
 Thay nhóm Zalo "Tạo code món mới".
 
 **Người đề xuất**
-1. Bán hàng, mục Menu (hoặc Sản xuất, Khách hàng & Marketing), bấm ô [[Đề xuất món mới]], rồi [[＋ Đề xuất món mới]].
+1. Bán hàng, mục Menu (hoặc Sản xuất), bấm ô [[Đề xuất món mới]], rồi [[＋ Đề xuất món mới]].
 2. Chụp ảnh, gõ tên, chọn Nhóm món, ghi quy cách nếu có.
 3. Ghi giá bán, chưa chắc thì bấm [[Dùng giá gợi ý]]. Ghi thành phần, bấm [[Gửi Kế toán tạo mã]].
 
@@ -3467,7 +3510,7 @@ Công ty khách từng xuất hoá đơn hiện sẵn ở thẻ Thông tin, lấ
 
 **Các bước**
 1. Trong hội thoại bấm hình người ở góc phải, xem mục Công ty hay xuất hoá đơn: tên, mã số thuế, email, địa chỉ, đã xuất mấy lần.
-2. Thêm hoặc sửa: bấm [[Thêm công ty]] hoặc bấm vào công ty, gõ mã số thuế, bấm [[Tra]] để máy điền tên và địa chỉ, rồi [[Lưu]].
+2. Thêm hoặc sửa: bấm [[Thêm công ty]] hoặc bấm vào công ty, gõ mã số thuế, bấm [[Tra]] để máy điền tên và địa chỉ, rồi [[Lưu]]. Không có mã số thuế thì để trống, gõ tên và địa chỉ.
 3. Khách có nhiều công ty: bật Đặt làm mặc định cho công ty hay dùng nhất.
 4. Ở thẻ Tạo đơn, bật Xuất hoá đơn VAT là máy điền sẵn công ty đó. Khách muốn công ty khác thì bấm vào dòng công ty kia.
 
@@ -3545,12 +3588,12 @@ Từ khoá: link thanh toán, trang thanh toán, trạng thái đơn, link hết
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Khách mua | Link trong tin nhắn, dạng thevagabondpatisserie.com/don-hang/(mã đơn) | "Ngân hàng khác", "Sao chép", "Theo dõi tài xế" |
+| Khách mua | Link trong tin nhắn, dạng thevagabondpatisserie.com/don-hang/(mã đơn) | "Chuyển khoản", "Thẻ ngân hàng", "Theo dõi tài xế" |
 
 Sales đọc để trả lời khi khách hỏi. Mỗi đơn chỉ có một link, trang tự đổi theo đơn.
 
 **Khách thấy gì**
-1. Chưa trả: "Đang chờ thanh toán" kèm đồng hồ đếm ngược 24 giờ, mã QR, app ngân hàng. Đơn trả thẻ thì có nút "Thanh toán bằng thẻ".
+1. Chưa trả: đếm ngược 24 giờ. Khách chọn "Chuyển khoản" (app ngân hàng, mã QR) hoặc "Thẻ ngân hàng" (điền thẻ ở trang OnePay). Trang mở sẵn cách Sales đã chọn.
 2. Trả xong: trang tự đổi thành "Đã thanh toán thành công", khách không phải tải lại.
 3. Đã gọi xe: "Đơn hàng đang được giao" kèm nút "Theo dõi tài xế". Đơn khách tự lấy: "Đơn hàng đã sẵn sàng".
 4. Giao xong: "Đơn hàng đã được giao" kèm ảnh giao hàng.
@@ -3560,8 +3603,34 @@ Sales đọc để trả lời khi khách hỏi. Mỗi đơn chỉ có một lin
 - Link báo hết hạn: bấm [[Gửi QR]] hoặc [[Gửi link thẻ]] ở khối Đơn của khách. Link giữ nguyên, khách có 24 giờ mới.
 
 **Lưu ý**
-- Hết hạn chỉ ẩn cách trả tiền, đơn không tự huỷ. Khách đã chuyển tiền từ trước mà tiền về trễ thì đơn vẫn nhận tiền.
-- Link gửi trước bản này vẫn mở được và không có hạn.
+- Khách trả cách nào thì đơn và hoá đơn nháp ghi cách đó. Trả cả hai cách thì hoá đơn có hai dòng.
+- Không có "Thẻ ngân hàng": còn dưới 10.000 đ, OnePay đang tắt, hoặc đơn không mang mã VGB.
+- Hết hạn chỉ ẩn cách trả tiền, đơn không tự huỷ. Tiền về trễ thì đơn vẫn nhận.
+- Link gửi trước bản này không có hạn.
+
+## Khách tự dùng điểm trên link của đơn chat
+Từ khoá: dùng điểm qua chat, trừ điểm đơn chat, điểm thành viên, link thanh toán, khách tự trừ điểm, trả lại điểm
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Khách mua | Link của đơn trong tin nhắn | "Đăng nhập", "Dùng ... điểm cho đơn này" |
+| Sales | Chat tư vấn khách, tab Thông tin | Chỉ xem dòng "Điểm thành viên" |
+
+Từ bản 1120 khách tự dùng điểm cho đơn Sales lên từ chat. Sales không phải bấm gì.
+
+1. Khách mở link của đơn, ở thẻ "Dùng điểm thành viên" bấm "Đăng nhập". Trang The Vagabond Club gửi mã 6 số qua Zalo hoặc WhatsApp về số điện thoại đặt bánh. Nhập mã xong trang tự quay về đơn.
+2. Thẻ hiện số điểm của khách. Khách bật "Dùng ... điểm cho đơn này". Đổi ý trước khi trả tiền thì tắt.
+3. Số tiền, mã QR, link trả thẻ và tiền thu khi giao đổi theo. Chat có một dòng nội bộ báo số điểm.
+
+Luật như trang đặt bánh: 1 điểm = 1 đ, tối đa 50% tiền bánh, không trừ phí giao. Hạng AMBASSADOR, FAMILY, OWNER và quán sỉ không dùng điểm.
+
+- Đơn huỷ: trả lại đủ điểm.
+- Quầy đã thu hộ một phần: link không đổi điểm nữa.
+- Sales bớt món, thêm giảm giá: hạ điểm về 50% tiền bánh mới, trả phần dư.
+- Khách đã chuyển theo số tiền cũ: trả lại phần điểm thừa, không phải hoàn tiền.
+- Quá ngày nhận 3 ngày mà khách chưa trả, bánh chưa giao: trả lại điểm.
+
+Trang không hiện khối điểm khi: số đặt bánh chưa có hồ sơ hoặc trùng hồ sơ, không có điểm, đơn đang Tạm, đã trả đủ, đã gọi xe, hoá đơn đã ghi sổ, link hết hạn 24 tiếng.
 
 ## Chat tư vấn khách: gửi link trả thẻ cho đơn
 Từ khoá: thẻ qua link, link thẻ, OnePay, trả thẻ, Visa, Mastercard, đơn VGB, khách trả thẻ
@@ -3573,11 +3642,11 @@ Từ khoá: thẻ qua link, link thẻ, OnePay, trả thẻ, Visa, Mastercard, �
 **Các bước**
 1. Ở thẻ Tạo đơn, mục cách trả chọn [[Thẻ qua link]] rồi bấm [[Tạo đơn]].
 2. Tin Xác nhận đơn kèm link tự gửi khách. Tin đang tắt thì bấm [[Gửi link thẻ]] ở khối Đơn của khách.
-3. Khách mở link, bấm "Thanh toán bằng thẻ", nhập thẻ trên trang OnePay. Trả xong đơn thành Đã trả tiền.
-4. Lên đơn ngoài chat (nút + Tạo đơn): máy hiện link trả thẻ, bấm [[Chép link gửi khách]].
+3. Khách mở link, chọn "Thẻ ngân hàng", bấm nút Thanh toán, nhập thẻ trên trang OnePay. Khách đổi ý thì chọn "Chuyển khoản" trên cùng link. Trả xong đơn thành Đã trả tiền.
+4. Lên đơn ngoài chat (nút + Tạo đơn): máy hiện mã QR và link, bấm [[Chép link gửi khách]].
 
 **Lưu ý**
-- Khách trả dư, hoặc thẻ về sau khi đơn đã huỷ: kế toán nhận tin cần hoàn tiền, số tiền ghi trong tin.
+- Khách trả hai lần, trả dư, hoặc thẻ về sau khi đơn đã huỷ: kế toán nhận tin cần hoàn tiền, số tiền ghi trong tin.
 - Hoá đơn nháp của đơn mang phương thức OnePay, kế toán chốt như mọi đơn.
 - Số còn lại dưới 10.000 đ không trả thẻ được, gửi mã QR.
 
@@ -4270,7 +4339,7 @@ Từ bản v914 các ô trong phân hệ Bán hàng xếp thành năm nhóm theo
 
 **Lưu ý**
 - Ô "Đơn đặt trước" cũ nay tên là Đơn bánh thiết kế riêng: chỉ có đơn bánh thiết kế riêng khách cọc trên web.
-- Đề xuất món mới không còn trong Bán hàng: mở ở phân hệ Sản xuất, nhóm Công thức (ai cũng vào được) hoặc Khách hàng & Marketing.
+- Đề xuất món mới không còn trong Bán hàng: mở ở phân hệ Sản xuất, nhóm Công thức (ai cũng vào được).
 
 ## Thẻ hai màn ở đầu màn Bán hàng: Bánh mùa, Thu tại quầy, Bảng giá, QR tại bàn
 Từ khoá: không thấy ô Kiểm bánh theo mùa, không thấy ô Thu tiền đơn web, không thấy ô Bảng giá sỉ, không thấy ô In QR tại bàn, thẻ đầu màn, gộp ô

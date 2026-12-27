@@ -120,8 +120,8 @@ CAU_HEN_MAC_DINH = ("Dạ tiệm đã nhận tin của mình. Ngoài giờ làm 
 
 # Hình thức thanh toán của thẻ Tạo đơn (giá trị lưu, chữ chip, giải thích).
 THANH_TOAN = (
-	("chuyen_khoan", "Chuyển khoản QR", "Gửi mã QR của đúng đơn này vào hội thoại."),
-	("the", "Thẻ qua link", "Gửi link thanh toán thẻ của đơn."),
+	("chuyen_khoan", "Chuyển khoản QR", "Gửi link của đơn. Trên link khách vẫn chọn trả thẻ được."),
+	("the", "Thẻ qua link", "Gửi link của đơn. Trên link khách vẫn chọn chuyển khoản được."),
 	("tien_mat", "Tiền mặt", "Khách trả khi nhận bánh."),
 )
 MA_THANH_TOAN = tuple(x[0] for x in THANH_TOAN)
@@ -1344,8 +1344,12 @@ def chuan_nhap(d, ma_mon_hop_le, sales_hop_le, cua_hang_hop_le=None):
 	if cua_hang_hop_le is not None and sach["cua_hang"] and sach["cua_hang"] not in cua_hang_hop_le:
 		loi.append("Cửa hàng đã chọn không còn nhận đơn. Chọn lại cửa hàng.")
 		sach["cua_hang"] = ""
-	if sach["vat"] and len(sach["mst"]) not in (10, 12, 13, 14):
-		loi.append("Mã số thuế phải có 10, 12 hoặc 13 chữ số.")
+	if sach["vat"]:
+		from vagabond import hoa_don_vat
+
+		loi_hd = hoa_don_vat.loi_nguoi_mua(sach["mst"], sach["ten_cty"])
+		if loi_hd:
+			loi.append(loi_hd)
 	return sach, loi
 
 

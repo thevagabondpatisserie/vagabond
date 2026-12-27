@@ -86,7 +86,7 @@ def ra_man(o, giao_vn, ds_ch):
 			"gia": x["variation_info"]["retail_price"], "giam": x.get("total_discount") or 0,
 			"anh": (x["variation_info"].get("images") or [""])[0], "qua": 1 if x.get("is_bonus_product") else 0} for x in o.get("items") or []],
 		"phi_giao": int(S.so(o.get("shipping_fee"))), "giam": int(S.so(o.get("total_discount"))), "loi_chuc": o.get("note_print") or "", "ghi_chu": ghi_chu,
-		"the": [x for x in THE_CHON if x in the], "hd": 1 if hd.get("company_tax_id") else 0, "mst": hd.get("company_tax_id") or "",
+		"the": [x for x in THE_CHON if x in the], "hd": 1 if hd.get("company_tax_id") or hd.get("company_name") else 0, "mst": hd.get("company_tax_id") or "",
 		"ten_cty": hd.get("company_name") or "", "dia_chi_cty": hd.get("company_address") or "", "email_hd": hd.get("company_email") or ""}
 
 
@@ -171,8 +171,12 @@ def loi_o(p, ds_ch, hom_nay, ngay_cu=""):
 		ra.append("Số lượng món phải là số nguyên, tối đa 9999.")
 	if S.so(p.get("phi_giao")) < 0 or S.so(p.get("giam")) < 0:
 		ra.append("Phí giao và giảm giá không được âm.")
-	if p.get("hd") and not re.fullmatch(r"[0-9]{10}(-?[0-9]{3})?|[0-9]{12}", _chu(p.get("mst")).replace(" ", "")):
-		ra.append("Mã số thuế phải có 10, 12 hoặc 13 chữ số.")
+	if p.get("hd"):
+		from vagabond import hoa_don_vat
+
+		loi_hd = hoa_don_vat.loi_nguoi_mua(p.get("mst"), p.get("ten_cty"))
+		if loi_hd:
+			ra.append(loi_hd)
 	return ra
 
 

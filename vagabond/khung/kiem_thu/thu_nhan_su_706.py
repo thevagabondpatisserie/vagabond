@@ -1,3 +1,4 @@
+from vagabond.danh_ba_o import tinh_o
 """Ca kiểm v706: sửa Nhân sự theo ảnh anh Việt 01/12/2026.
 
 Điểm làm hiện mạng đã lấy, tên Wifi, tọa độ; Bộ phận thêm, sửa, người thuộc bộ phận; đường lùi
@@ -163,11 +164,10 @@ def _duong_lui():
 @ca("v706 trang chủ: mục Của tôi luôn có Chấm công, Lịch làm việc, Đăng ký ca; ô Duyệt, Xếp lịch, Bảng chấm công theo từng quyền; có ô Quyền nhân sự")
 def _trang_chu():
 	s = (BEP / "02-trang-chu.js").read_text()
-	i = s.index("if (S.chamCong || S.hoSoNv)")
-	t = s[i:i + 900]
-	dung("Của tôi không còn chờ có hồ sơ", "card('🕘', 'Chấm công'" in t and "+ccTt.nv ?" not in t and "'NSDK'" in t)
-	# v712: ô Duyệt đổi tên thành Cấp quản lý duyệt đơn; ô Quyền nhân sự gom vào ô Cài đặt nhân sự (khoá NSQ vẫn mở được).
-	dung("ô theo quyền", "(ccDy ? card('✅', 'Cấp quản lý duyệt đơn'" in s and "(ccXl ? card('🗓️', 'Xếp lịch'" in s and "(ccBc ? card('📋'" in s)
+	dung('Của tôi không cần hồ sơ', {'NSCC','NSLV','NSDK'} <= set(tinh_o([], {'cham_cong': {}})))
+	for field, ma in [('duyet','NSDY'),('xep','NSXL'),('bang','NSBC')]:
+		dung('ô theo quyền '+ma, ma in tinh_o([], {'cham_cong': {'ql':1,field:1}}))
+		dung('cờ tắt không bị thay mặc định '+ma, ma not in tinh_o([], {'cham_cong': {'ql':1,field:0}}))
 	dung("ô Quyền nhân sự", "go(scrQuyenNs)" in (BEP / "94-nhan-su-them.js").read_text() and "if (k === 'NSQ') return go(scrQuyenNs);" in s)
 	d = (GOC / "vagabond" / "duong_app.py").read_text()
 	dung("địa chỉ màn", '("NSDK", "Đăng ký ca", "dang-ky-ca")' in d and '("NSQ", "Quyền nhân sự", "quyen-nhan-su")' in d)

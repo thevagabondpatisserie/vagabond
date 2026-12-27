@@ -536,12 +536,26 @@ export function chuDungCu(o) {
    khách bỏ trống email thì dòng không có "@" và kịch bản nạp hoá đơn trên Desk lấy NGUYÊN DÒNG
    làm địa chỉ người mua (tờ HĐĐT 30908). Không có MST thì không ghi dòng nào. */
 export function dongHoaDonGhiChu(vat) {
-  const mst = String((vat && vat.tax_code) || '').replace(/[^0-9]/g, '');
+  const mst = soMst(vat && vat.tax_code);
   if (!mst) return '';
   /* Codex #812: Server Script nạp hoá đơn lấy dòng KHÔNG nhãn có dấu phẩy + chữ địa danh
      ("quan" khớp cả tên "QUANG") làm địa chỉ. Dòng này không được có dấu phẩy nào, kể cả trong tên. */
   const ten = String((vat && vat.name) || '').replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
   return `[HOÁ ĐƠN] MST ${mst}${ten ? ' · ' + ten : ''} (địa chỉ và email ở mục hoá đơn của đơn)`;
+}
+
+/* v1121: mã số thuế khách gõ, chỉ còn chữ số. Gõ 0 hay 000 là đơn vị không có mã, như ô trống
+   (cùng luật hoa_don_vat.doc_mst ở máy chủ). THUẦN. */
+export function soMst(v) {
+  const so = String(v || '').replace(/[^0-9]/g, '');
+  return /^0*$/.test(so) ? '' : so;
+}
+/* v1121: ô nào của khối hoá đơn công ty còn thiếu: 'mst' gõ dở, 'ten', 'dia_chi' (chỉ cần khi không có mã), '' là đủ. THUẦN. */
+export function thieuHoaDon(mst, ten, diaChi) {
+  const so = soMst(mst);
+  if (so && ![10, 12, 13].includes(so.length)) return 'mst';
+  if (!String(ten || '').trim()) return 'ten';
+  return !so && !String(diaChi || '').trim() ? 'dia_chi' : '';
 }
 
 /* ---------------- Danh mục ---------------- */

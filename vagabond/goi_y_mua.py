@@ -700,7 +700,12 @@ def gieo_nhap():
 	from vagabond.goi_y_nhap import NHAP as DS
 
 	# Gieo MỘT lần trong đời site: Marketing xoá hết dòng thì lần deploy sau không gieo lại.
-	if frappe.db.get_default(DA_GIEO) or frappe.db.count(DOCTYPE):
+	from vagabond import gieo_mot_lan
+
+	if frappe.db.get_default(DA_GIEO) or gieo_mot_lan.da_qua("vgb_goi_y_nhap_v668", 668):
+		return 0
+	if frappe.db.count(DOCTYPE):
+		gieo_mot_lan.xong("vgb_goi_y_nhap_v668")
 		return 0
 	from vagabond.banh_web import DT as BANH
 

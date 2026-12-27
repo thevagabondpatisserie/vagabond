@@ -1,4 +1,4 @@
-/* v1123 (PR 1101): đo ô tích của màn duyệt menu đặt trước trên Chromium thật.
+/* v1128 (PR 1101): đo ô tích của màn duyệt menu đặt trước trên Chromium thật.
    Trang Kiểm bánh chạy trong khung website của Frappe. Khung đặt cho mọi ô tích
    appearance none, width var(--checkbox-size) !important và nền --primary, nên
    ô tích trên site từng còn 14x22, nền đen, trong khi ảnh chụp ở máy vẫn đẹp.

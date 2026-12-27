@@ -1,3 +1,4 @@
+from vagabond.danh_ba_o import bo_cuc, tinh_o
 """#317: biên mua vặt và đường duyệt đúng theo loại nghiệp vụ."""
 from vagabond.khung.kiem_thu.nen import ca, dung, la
 from vagabond import de_nghi_chi as dc
@@ -317,14 +318,13 @@ def _o_ke_toan_508():
 	js = open(os.path.join(goc, 'public/js/bep/02-trang-chu.js'), encoding='utf-8').read()
 	# v565: bang VGB_NHOM tach nhieu dong de them truong `nhom`, nen khong con
 	# doc duoc trong MOT dong. Doc ca khoi keys cua phan he Ke toan.
-	kt = re.search(r"k: 'KT',.*?keys: \[(.*?)\]", js, re.S)
-	dung('có nhóm Kế toán', bool(kt))
-	dung('DSTTNB nằm trong nhóm Kế toán', bool(kt) and "'DSTTNB'" in kt.group(1))
+	kt = next(n for n in bo_cuc() if n['k']=='KT')
+	dung('DSTTNB nằm trong nhóm Kế toán', 'DSTTNB' in kt['keys'])
 	dung('có ô trên lưới', "vgbODong('DSTTNB'" in js and 'Danh sách thanh toán nội bộ' in js)
 	# Codex #345: o chi duoc gan khi coQuyenKeToan(), khong thi nhom Ke toan
 	# hien voi ca thu ngan chi vi mot o nay.
 	i = js.index("VGB_HUB.DSTTNB = {")
-	dung('ô chỉ gán khi có quyền kế toán', 'if (coQuyenKeToan()) {' in js[i - 200:i])
+	dung('ô chỉ gán khi có quyền kế toán', 'DSTTNB' in tinh_o(['Accounts User']) and 'DSTTNB' not in tinh_o(['Sales User']))
 	dung('dẫn về đúng màn scrTTNB', "if (k === 'DSTTNB') return go(scrTTNB);" in js)
 	dung('có đường dẫn', "'danh-sach-thanh-toan-noi-bo': 'DSTTNB'" in js)
 	# O cu ben Dat hang van con, nguoi lap phieu khong mat loi vao.
