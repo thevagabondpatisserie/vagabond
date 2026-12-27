@@ -3592,7 +3592,7 @@ Từ khoá: link thanh toán, trang thanh toán, trạng thái đơn, link hết
 Sales đọc để trả lời khi khách hỏi. Mỗi đơn chỉ có một link, trang tự đổi theo đơn.
 
 **Khách thấy gì**
-1. Chưa trả: "Đang chờ thanh toán" kèm đồng hồ đếm ngược 24 giờ. Khách chọn "Chuyển khoản" (app ngân hàng, mã QR) hoặc "Thẻ ngân hàng" (điền thẻ trên trang OnePay). Trang mở sẵn ở cách Sales đã chọn, khách đổi được.
+1. Chưa trả: đếm ngược 24 giờ. Khách chọn "Chuyển khoản" (app ngân hàng, mã QR) hoặc "Thẻ ngân hàng" (điền thẻ ở trang OnePay). Trang mở sẵn cách Sales đã chọn.
 2. Trả xong: trang tự đổi thành "Đã thanh toán thành công", khách không phải tải lại.
 3. Đã gọi xe: "Đơn hàng đang được giao" kèm nút "Theo dõi tài xế". Đơn khách tự lấy: "Đơn hàng đã sẵn sàng".
 4. Giao xong: "Đơn hàng đã được giao" kèm ảnh giao hàng.
@@ -3602,10 +3602,10 @@ Sales đọc để trả lời khi khách hỏi. Mỗi đơn chỉ có một lin
 - Link báo hết hạn: bấm [[Gửi QR]] hoặc [[Gửi link thẻ]] ở khối Đơn của khách. Link giữ nguyên, khách có 24 giờ mới.
 
 **Lưu ý**
-- Khách trả cách nào thì đơn, thẻ Tạo đơn và hoá đơn nháp ghi cách đó. Trả một phần bằng chuyển khoản, một phần bằng thẻ thì hoá đơn có hai dòng.
-- Không thấy dòng "Thẻ ngân hàng": số còn lại dưới 10.000 đ, thẻ OnePay đang tắt, hoặc đơn không mang mã VGB.
-- Hết hạn chỉ ẩn cách trả tiền, đơn không tự huỷ. Khách đã chuyển tiền từ trước mà tiền về trễ thì đơn vẫn nhận tiền.
-- Link gửi trước bản này vẫn mở được và không có hạn.
+- Khách trả cách nào thì đơn và hoá đơn nháp ghi cách đó. Trả cả hai cách thì hoá đơn có hai dòng.
+- Không có "Thẻ ngân hàng": còn dưới 10.000 đ, OnePay đang tắt, hoặc đơn không mang mã VGB.
+- Hết hạn chỉ ẩn cách trả tiền, đơn không tự huỷ. Tiền về trễ thì đơn vẫn nhận.
+- Link gửi trước bản này không có hạn.
 
 ## Khách tự dùng điểm trên link của đơn chat
 Từ khoá: dùng điểm qua chat, trừ điểm đơn chat, điểm thành viên, link thanh toán, khách tự trừ điểm, trả lại điểm

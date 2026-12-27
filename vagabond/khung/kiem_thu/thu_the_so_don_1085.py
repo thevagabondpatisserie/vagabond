@@ -164,11 +164,19 @@ def _the_roi_diem():
 
 @ca("v1117 hoá đơn của đơn trả cả chuyển khoản lẫn thẻ: đủ hai dòng đúng số tiền; trả một kênh thì như cũ; đơn Pancake không đổi")
 def _hai_kenh():
-	import sys
-	import types
+	import ast
+	from pathlib import Path
+	from types import SimpleNamespace as Doi
 
-	with um.patch.dict(sys.modules, {"requests": types.ModuleType("requests")}):
-		from vagabond import ban_hang as B
+	from vagabond import gia_pancake, pt_thanh_toan
+
+	# Nạp đúng các hàm từ mã nguồn: đầu tệp bán hàng kéo thư viện mạng, máy CI không có.
+	ten = ("_vnd", "_lich_su_thanh_toan", "dong_thanh_toan_pancake", "_doan_thanh_toan", "PT_KENH")
+	cay = ast.parse((Path(__file__).resolve().parents[2] / "ban_hang.py").read_text(encoding="utf-8"))
+	than = [n for n in cay.body if getattr(n, "name", None) in ten or isinstance(n, ast.Assign) and getattr(n.targets[0], "id", None) in ten]
+	g = {"gia_pancake": gia_pancake, "pt_thanh_toan": pt_thanh_toan}
+	exec(compile(ast.Module(body=than, type_ignores=[]), "ban_hang.py", "exec"), g)
+	B = Doi(pt_thanh_toan=pt_thanh_toan, dong_thanh_toan_pancake=g["dong_thanh_toan_pancake"], _doan_thanh_toan=g["_doan_thanh_toan"])
 	ck = {"type": "mbbank", "amount": 50000, "date": "2026-12-31 10:00:00", "result_code": "00"}
 	hai = {"so_don_erp": 1, "charged_by_onepay": 150000, "payment_purchase_histories": [ck]}
 	with um.patch.object(B.pt_thanh_toan, "theo_khoa_pancake", lambda k: {"mbbank": "Chuyển khoản", "onepay": "OnePay"}.get(k, "")):
