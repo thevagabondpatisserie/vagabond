@@ -133,6 +133,8 @@ Cột "Odoo" là chữ trong bản dịch tiếng Việt chính thức của Odo
 | Settings | Cài đặt | Thiết lập | **Cài đặt** |
 | Attachment | Tệp đính kèm | Tệp đính kèm | **Ảnh chứng từ** (khi là ảnh), **Tệp đính kèm** |
 
+Tên nguyên liệu, bán thành phẩm dịch theo một chữ cho cả hệ (anh Việt 27/12/2026): **raspberry là "phúc bồn tử"**, không dùng "mâm xôi"; **blackberry là "mâm xôi đen"**. Tên mã mới hay sửa tên phải theo bảng này.
+
 Chữ tiếng Anh đã thành tên riêng thì giữ: Pancake, Ahamove, OnePay, m-invoice, Zalo, Desk.
 
 Không dùng tiếng lóng nội bộ trên app: "bên Next" ghi thành "trên Desk"; "Bank Account" ghi thành "tài khoản ngân hàng".
