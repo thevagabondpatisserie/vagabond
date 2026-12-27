@@ -367,6 +367,8 @@ def tra_neu_bo(ma):
 	"""Trả hết điểm của một đơn đã huỷ hoặc bị bỏ. Kiểm lại dưới khoá."""
 	from vagabond import hop_thu_don, the_so_don
 
+	# Khách vừa chuyển khoản mà nhịp 5 phút chưa ghi: ghi tiền lên đơn trước, có tiền rồi thì không phải khách bỏ (Codex #1098).
+	cua_don.quet_tien([ma])
 	# Sang giao dịch mới rồi khoá thẻ trước, đơn sau (cùng thứ tự với Sửa đơn): mọi phép đọc dưới đây thấy bản mới nhất.
 	frappe.db.commit()
 	the = _the(ma, "du_lieu", khoa=True)

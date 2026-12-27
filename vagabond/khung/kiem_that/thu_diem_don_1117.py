@@ -158,7 +158,17 @@ def _tra_lai():
 		la("khách bỏ không trả", [D.quet_tra_diem([c]) for _i in range(2)], [1, 0])
 		_khop("trả đủ", k, c, 0, 230000, 500000)
 		la("mã QR số cũ đã đóng", _yc(c), [])
-		la("không chứng từ", [_so_sach(x) for x in (a, b, c)], [(0, 0, 0)] * 3)
+
+		# Codex #1098: tiền đã về sao kê mà nhịp ghi tiền chưa chạy, lưới trả điểm chạy trước.
+		e, duoi = _don(k, ma, giam=0)
+		_la_khach(lambda: D.dung(duoi, "100000"))
+		_keo()
+		frappe.db.set_value(C.DT, e, "giao_luc", "%s 10:00:00" % add_days(today(), -D.NGAY_BO_QUA - 1), update_modified=False)
+		_sao_ke(ba, 130000, e)
+		la("tiền vừa về thì không trả điểm", D.quet_tra_diem([e]), 0)
+		_khop("đã chuyển đúng số", k, e, 100000, 130000, 400000)
+		la("đủ tiền", C.doc(e)["con_thu"], 0)
+		la("không chứng từ", [_so_sach(x) for x in (a, b, c, e)], [(0, 0, 0)] * 4)
 
 
 @ca("v1117 đơn trả tiền khi nhận: Vận đơn thu đúng số còn lại sau khi trừ điểm; đã gọi xe thì không đổi điểm; hai đơn cùng một số điểm không dùng quá số dư")

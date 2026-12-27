@@ -267,6 +267,8 @@ def _luoi():
 	la("bỏ không trả", thu(), [True, False])
 	la("huỷ mà còn giữ", thu(vd=(), don={"status": 6}), [True, False])
 	la("giữ nguyên", [thu(tt_the="tien_mat")[0], thu(don={"cash": 50000})[0], thu(vd=("Đã giao",))[0], thu(vd=("Chờ khách lấy",))[0], thu(vd=())[0], thu(quay=1000)[0], thu(hd=1)[0], thu(giao=datetime.datetime(2026, 12, 30))[0], thu(giao=None)[0]], [False] * 9)
+	# Codex #1098: khách đã chuyển đúng số được yêu cầu, sao kê có rồi mà nhịp 5 phút chưa ghi lên đơn.
+	la("tiền vừa về", thu(quet=lambda: C.sua(MA, {"bank_payments": {"G": 230000}})), [False, False])
 
 
 @ca("v1117 mã xác thực gửi về số đọc từ đơn, không nhận số từ trang, không trả số về trang")
