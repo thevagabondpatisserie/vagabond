@@ -17,6 +17,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 Mới: Sales, Quầy chỉ thấy phân hệ Khách hàng. Việc Marketing (chiến dịch, tin Zalo, bài đăng, quảng cáo) nằm ở phân hệ Marketing riêng. | Gọi khách theo Danh sách gọi của tôi
 Việc Marketing: Mở phân hệ Marketing trên trang chủ thay cho Khách hàng & Marketing. | Gọi khách theo Danh sách gọi của tôi
 
+## v1103
+- Không đổi thao tác: trang đặt bánh của khách không còn chờ hỏi lại ảnh món từ Pancake mỗi 30 phút; khách thấy ngay ảnh đang có, máy tự lấy ảnh mới ở phía sau. Đổi ảnh hay mô tả bên Pancake thì web vẫn đổi theo sau khoảng nửa tiếng, tính từ lượt khách xem kế tiếp.
+
 ## v1101
 - Chấm công, đồng ý dữ liệu chấm công
 - Bật thông báo trên điện thoại
