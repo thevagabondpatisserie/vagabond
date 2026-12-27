@@ -131,3 +131,17 @@ def _man():
 	la("in ngầm nhiều tem chia lượt vừa khổ ảnh", k["chia_lo"], ["in:40", "in:40", "in:10"])
 	la("tờ tem", k["to"], {"trang": True, "chu": True, "goi": True, "thoat": True, "size": True, "vach": 1, "hinh": 1, "le": False})
 	dung("chưa có hạn thì chừa chỗ viết tay", k["thieu"])
+
+
+@ca("v1091 đổi điểm nhận giữa lúc dò máy in: không in sang máy của điểm cũ (Codex #1074, hanh_vi/doi_diem_do_may_1091.js)")
+def _doi_diem():
+	r = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "doi_diem_do_may_1091.js")],
+		capture_output=True, text=True, timeout=60)
+	la("node chạy được " + r.stderr[-600:], r.returncode, 0)
+	k = json.loads(r.stdout)
+	la("dò xong điểm cũ thì chưa in ngầm", k["do_xong_diem_cu"], "")
+	la("dò xong điểm đang chọn thì ra đúng máy", k["do_xong_diem_moi"], "Tem B")
+	la("vừa đổi điểm thì chưa in ngầm", k["vua_doi"], "")
+	la("đổi qua rồi đổi lại chỉ dò một lần", k["doi_qua_doi_lai"], ["Tem A", 0])
+	la("không truyền điểm thì giữ điểm đang dùng", k["khong_doi"], ["Tem A", 0])
+	la("kho không thuộc điểm nào thì không mượn máy của điểm cũ", k["kho_khong_diem"], ["", ""])

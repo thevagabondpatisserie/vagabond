@@ -31,6 +31,7 @@ var IN_QZ = {
   tuyen: null,      // manh ten may in hoa don / tem, lay tu may chu
   loi: '',          // ly do khong dung duoc, de hien khi can
   diem: '',         // diem ban da do lan gan nhat, doi diem la phai do lai
+  muon: '',         // diem ban nguoi dung dang chon; khac `diem` nghia la con phai do tiep
   dang_do: null     // Promise cua lan do dang chay, tranh do hai lan
 };
 
@@ -127,35 +128,42 @@ async function inNoiQz() {
    ten may in cua ca ba diem. Quay Tran Cao Van co the bat trung manh ten cua
    may ben NVHTN va in nham sang do. */
 function inNgamDo(ep, diem) {
-  diem = String(diem || IN_QZ.diem || '').trim().toUpperCase();
-  /* Doi diem la phai do lai: danh sach may in cua diem cu khong con dung. */
-  if (IN_QZ.do_roi && diem !== String(IN_QZ.diem || '')) ep = 1;
+  /* Không truyền điểm thì giữ điểm đang dùng; truyền rỗng là kho không thuộc điểm nào. */
+  diem = String((diem === undefined || diem === null) ? (IN_QZ.muon || '') : diem).trim().toUpperCase();
+  /* Doi diem la phai do lai: danh sach may in cua diem cu khong con dung. Chưa dò xong điểm mới thì
+     coi như chưa sẵn sàng (in bằng trình duyệt), không gửi sang máy của điểm cũ (Codex #1074). */
+  if (diem !== IN_QZ.muon) { IN_QZ.muon = diem; IN_QZ.do_roi = 0; }
   if (IN_QZ.dang_do) return IN_QZ.dang_do;
   if (IN_QZ.do_roi && !ep) return Promise.resolve(IN_QZ.co);
-  IN_QZ.diem = diem;
   IN_QZ.dang_do = (async function () {
     try {
-      var t = await api('vagabond.in_ngam.dinh_tuyen', { diem: diem });
-      IN_QZ.tuyen = t;
-      if (!t || !t.da_bat) {
-        IN_QZ.co = 0; IN_QZ.loi = 'Chưa bật in ngầm (chưa dán chứng thư QZ Tray)';
-        return 0;
-      }
-      await inNoiQz();
-      IN_QZ.may = (await qz.printers.find()) || [];
-      if (!IN_QZ.may.length) { IN_QZ.co = 0; IN_QZ.loi = 'QZ Tray không thấy máy in nào'; return 0; }
-      IN_QZ.co = 1; IN_QZ.loi = '';
-      return 1;
-    } catch (e) {
-      IN_QZ.co = 0;
-      IN_QZ.loi = (e && e.message) || 'Không nối được QZ Tray';
-      return 0;
+      /* Người dùng đổi điểm giữa lúc dò: dò tiếp cho tới khi đúng điểm đang chọn. */
+      do { IN_QZ.diem = IN_QZ.muon; await inDoMotDiem(IN_QZ.diem); } while (IN_QZ.diem !== IN_QZ.muon);
+      return IN_QZ.co;
     } finally {
       IN_QZ.do_roi = 1;
       IN_QZ.dang_do = null;
     }
   })();
   return IN_QZ.dang_do;
+}
+
+async function inDoMotDiem(diem) {
+  try {
+    var t = await api('vagabond.in_ngam.dinh_tuyen', { diem: diem });
+    IN_QZ.tuyen = t;
+    if (!t || !t.da_bat) {
+      IN_QZ.co = 0; IN_QZ.loi = 'Chưa bật in ngầm (chưa dán chứng thư QZ Tray)';
+      return;
+    }
+    await inNoiQz();
+    IN_QZ.may = (await qz.printers.find()) || [];
+    if (!IN_QZ.may.length) { IN_QZ.co = 0; IN_QZ.loi = 'QZ Tray không thấy máy in nào'; return; }
+    IN_QZ.co = 1; IN_QZ.loi = '';
+  } catch (e) {
+    IN_QZ.co = 0;
+    IN_QZ.loi = (e && e.message) || 'Không nối được QZ Tray';
+  }
 }
 
 /* Manh ten can tim cho mot loai phieu, xep theo do uu tien.
