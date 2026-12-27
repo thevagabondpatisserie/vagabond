@@ -111,8 +111,8 @@ function chuNut(a) { return CHU.map(function (m) { var n = a.nut(m); return m + 
 
   /* Phân công ngay trên dòng. */
   await a.bam(a.nut('A1'));
-  la('mở bảng chọn người giao, có người và điểm lấy', a.sheet[0].ds.map(function (x) { return x.value; }).slice(0, 3), ['', 'giao@vi-du.test', 'diem:TCV']);
-  a.sheet[0].chon(a.sheet[0].ds[1]); await nghi();
+  la('mở bảng chọn người giao, có người và điểm lấy, chưa có người chở thì không mời gỡ', a.sheet[0].ds.map(function (x) { return x.value; }).slice(0, 3), ['giao@vi-du.test', 'diem:TCV', 'app:Ahamove']);
+  a.sheet[0].chon(a.sheet[0].ds[0]); await nghi();
   la('gán đúng vận đơn, đúng người', a.ghi(), [['van_don.gan_shipper', { name: 'VD-A1', shipper: 'giao@vi-du.test' }]]);
   la('gán xong ở lại màn Đơn hàng', a.dinh(), 'scrSoDonDatTruoc');
 
@@ -192,6 +192,25 @@ function chuNut(a) { return CHU.map(function (m) { var n = a.nut(m); return m + 
   la('đang lọc người giao, khung giờ, dấu hiệu thì câu phạm vi nói rõ', /Người Giao, 9h - 11h, Có thu tiền/.test(so.tl.querySelector('[data-sddphamvi]').textContent), true);
   var treGhi = soTren('[data-sddtre]'); await so.bam(so.tl.querySelector('[data-sddtre]'));
   la('bấm dòng trễ giao ra đủ số đơn đã báo, dù đang lọc', [treGhi, so.tl.querySelectorAll('[data-sddthe]').length], [2, 2]);
+
+  /* #1076: chỗ lệch và lỗi nhỏ anh Việt nhắc 27/12/2026. */
+  var le = napApp(['Sales User']), dai = 'Căn hộ 12.08 Tháp B, Chung cư Mẫu Thử, 188 Đường Rất Dài Nguyễn Văn Ví Dụ, Phường Mẫu Cuối';
+  le.ds.push(don('X1', 'gan', {}, { khach: 'Trần Mẫu', ngay: '2026-11-23', gio: '08:30' }));
+  Object.assign(le.ds[0], { dia_chi: dai, ghi_chu: 'Không cho người nhận biết giá', gio: '07h - 09h' });
+  await le.mo();
+  var theA1 = le.the('A1').textContent;
+  la('địa chỉ dài không bị cắt mất phường', theA1.indexOf('Phường Mẫu Cuối') >= 0, true);
+  la('ghi chú của khách hiện ngay trên dòng', theA1.indexOf('Không cho người nhận biết giá') >= 0, true);
+  la('một kiểu giờ', ['08:30', '08:00', '07h - 09h', '15:00 - 17:30', '10h30', '15:00:00', 'trước 9h', ''].map(le.g.sddGioGon), ['8h30', '8h', '7h - 9h', '15h - 17h30', '10h30', '15h', 'trước 9h', '']);
+  async function tim(t) { le.g.sdd.tim = t; le.g.sddVeLai(); await nghi(); return le.tl.querySelectorAll('[data-sddthe]').map(function (x) { return x.getAttribute('data-sddthe'); }); }
+  la('xem hôm nay, tìm đơn ngày khác vẫn ra', await tim('trần mẫu'), ['web:X1']);
+  la('ghi rõ là ngoài ngày đang xem', /1 đơn khớp ở ngày hoặc bộ lọc khác/.test(le.tl.querySelector('[data-sddngoai]').textContent), true);
+  await le.bam(le.nut('X1')); la('đơn tìm ra bấm được việc kế tiếp', le.sheet.length, 1);
+  la('gõ chữ không có ở đâu thì báo không có', [await tim('zzz'), !!le.tl.querySelector('[data-sddngoai]')], [[], false]);
+  le.g.sdd.chon = { de: 'gop', ngay: '', ds: {} };
+  la('đang chọn đơn để gộp thì không trộn đơn ngày khác', await tim('trần mẫu'), []);
+  le.g.sdd.chon = null;
+  la('đơn đang có người chở thì mời gỡ', [{ name: 'V', shipper: 'x' }, { name: 'V', kenh: 'Ahamove' }, { name: 'V', kenh: 'Shipper nội bộ' }, {}].map(function (d) { return le.g.vdOpsGiao([], d)[0].value === ''; }), [true, true, false, true]);
 
   /* Bảng xem đơn: khối giao hàng. */
   function khoi(ma) { return (a.g.sddKhoiGiao(a.ds.filter(function (r) { return r.ma === ma; })[0]).match(/data-sddviec="(\w+)"/g) || []).map(function (x) { return x.slice(14, -1); }); }

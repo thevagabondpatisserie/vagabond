@@ -1499,6 +1499,14 @@ async function scrVdGoiXe(name, kenh) {
   }
   ve();
 }
+/* Ghi rõ đang phân công đơn nào ở đầu bảng, để không chọn nhầm khi nhiều đơn trùng tên khách. */
+function vdGhiDonNao(d) {
+  var ds = document.querySelectorAll('.shh'), dau = ds[ds.length - 1];
+  var chu = [d.khach, sddGioGon(d.gio_giao || d.tag_gio), d.ma_don].filter(Boolean).join(' · ');
+  if (!dau || !chu) return;
+  dau.insertAdjacentHTML('afterend', '<div data-donnao style="padding:10px 16px 0;font-size:14px;line-height:1.5;color:#475467"><b style="color:#1d2939">' + h(chu) + '</b>' +
+    (d.dia_chi ? '<div style="overflow-wrap:anywhere">' + h(d.dia_chi) + '</div>' : '') + '</div>');
+}
 var VD_APPS = [
   { ten: 'Ahamove', api: 1, anh: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAMAAABiM0N1AAAAkFBMVEX///////7+/////v7//v3+/v/+/v7//fz9/v79/f78/f39/Pz/+vf6+/z+9/P19/n38vDq7vLm4+Tj2NXAzdrDwcX/nGGar8SAm7b/jUf/hj7/gjb/gTL/gDP8gDP/fzP/fzL/fzH7fzL/fC7/eir/dyV9hJNhgqNMbpMzXYggTHsOP3ICNGoALWUAKmMAJF4QARquAAADF0lEQVR42u1Wf5OaMBAN4oEyQC4xJRGPFkSbHwT4/t+uu6jt6c10Dq//leeEkBhf3r7sZiRkwYIFC/5LhHG8/ic0U/dlqpCQ192Of5kpJGlRns5NsfsCUxAE63VenNuqqs7t80zh9CzOh6qu68NpnwfBk0xpnqe706FGNIfzjsTPsKzJrizL/aGpJiKQVDyhKAiDOECisq1vqFo+26XrzjGGdr6GVh/OxfzYwJ0rwOumPjbN8a067dO5p/Va/gaEdrTueHTm7ftpZgYA0f6Ctm2rG9HPt2dii/M0Tddw9HhkzXcMrWmqtsxn2o1m5/nrHvXUP6oJmAHzUynMi7o8tD+QpzlNmIiKa7p/XhFUannR0xyKCXB48P46kwkzoJiKA8IJYkAAefBMbDFBp6sKajUNwyC4jKFM1rOvxf25RWuuGsJ1Ok3AcKZLcbEvMJVuOQg1DEbti2dMQtw5EsefqZFNkly6iLy77IM/nqxRShg8ddE+XEDBhwtp9eFXL4RLEZEIOgaDT+IjD4kiM3hBMqJGuc2mmWQTbWA+gli3W+RebeF1tcHQ4bHCSUofeLZEdJ1XSDTIaafto4XwASQ3HdOISUlJ9H5ZAgTKObpBIiGQhwnOOOWcC5YIgeszIRhMM0IyznFEuQIj7ogItR3TAzAo73qvMyK7oXNe2K4brO17ywm3/dBJ4S19kYPmdhicuOzwXpAYNDZQ1DtlByF6J7UHot4Y77UZNbW9Vq4XBraz0PVKdu7RooTo3mrTOY5mY1OoTvegiNHOZcwb3IqIXotRi94I76S0sDa5N5I573vfeYkeJXKUuoe/DcBmHcvAO9YZAb8i0FPnDPjonXXWPhAlBIKGeKU306kBkRw1E+iRY3QisrxzgulRgYudYwzUU6XurV5F1I4C3+zIMTQ5qsyMHYjE0DKwgnlHJEgeDX3h3aDIZWRZFN1HZnS2TbIXacU3K4gAyVQZpTTXmmZaZxQWEKHNlDbKcEw8bVT2cPafQ3StpfejD7hUPoEawOqH6oCGiPCLW9vixLQ4In9GCxYsWLDg7/gF2A1dchuCKjkAAAAASUVORK5CYII=' },
   { ten: 'GreenSM', api: 1, nen: '#00A94F', chu: '#FFFFFF', nhan: 'GSM' },
@@ -1511,7 +1519,8 @@ var VD_APPS = [
    roi book xe cho ra 9TCV cho khach den lay (anh Viet 05/09/2026). Muon bo
    diem thi co dong rieng, chi hien khi don dang co diem. */
 function vdOpsGiao(ds, d) {
-  var out = [{ value: '', label: 'Gỡ người chở, giữ nguyên nơi khách lấy', icon: '↩️' }];
+  /* Chỉ mời gỡ khi đơn đang có người chở; dòng không có số liệu thì vẫn để. */
+  var out = !d || !d.name || d.shipper || vdApp(d.kenh) ? [{ value: '', label: 'Gỡ người chở, giữ nguyên nơi khách lấy', icon: '↩️' }] : [];
   if (d && d.diem_pickup) {
     out.push({ value: 'bodiem', label: 'Bỏ điểm, quay lại giao tận nơi cho khách', icon: '🏠' });
   }
@@ -1589,6 +1598,7 @@ async function vdChonShipper(name, dong, xong) {
       xong();
     } catch (e) { busy(false); baoTin((e && e.message) || 'Phân công lỗi'); }
   }, 'tim');
+  vdGhiDonNao(r0);
 }
 
 async function vdInPhieu(names) {

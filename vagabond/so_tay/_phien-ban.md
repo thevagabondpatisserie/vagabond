@@ -21,6 +21,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 Mới: Vận đơn và Quản lý đơn hàng đặt trước gộp thành một màn Đơn hàng. Mỗi đơn một dòng, có sẵn nút của việc kế tiếp: Phân công, Gọi xe, Khách đã lấy, Gửi lại mã QR. | Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
 Mới: Sáu ô số ở đầu màn cho biết còn mấy đơn cần xử lý, chờ trả tiền, cần phân công, khách tự lấy, đang giao, đã giao; bấm ô nào chỉ còn đơn đó. | Đơn hàng: sáu ô số nghĩa là gì
 Sửa: Gộp chuyến, Xếp tuyến, In phiếu, Đối soát COD nằm trong nút Giao nhiều đơn. | Đơn hàng: giao nhiều đơn cùng lúc
+Sửa: Gõ tên, số điện thoại hoặc mã ở ô tìm thì ra cả đơn ngày khác, ghi rõ ngày. Bảng phân công ghi đúng khách, giờ, địa chỉ của đơn đang chọn. Dòng đơn hiện đủ địa chỉ và ghi chú của khách. | Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
 Việc Sales / Quầy: Mở Bán hàng, ô Đơn hàng để phân công và theo dõi giao hàng, không cần mở Vận đơn nữa. Nhân viên giao hàng vẫn dùng màn Vận đơn như cũ. | Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
 
 ## v1085

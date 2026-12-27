@@ -220,6 +220,7 @@ html.ui-b .hd-luoi .hd-chip.hd-do.on{background:#d93a2f;border-color:#d93a2f;col
 .shh .x{font-size:26px;color:#9aa0ae;cursor:pointer;line-height:1;padding:0 4px}
 .shl{overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
 .shi{padding:15px 16px;border-bottom:1px solid #f4f6fa;font-size:16px;cursor:pointer;display:flex;flex-direction:row;align-items:center;gap:10px}
+.colo .shic{flex:none!important;width:38px!important;min-width:38px;display:inline-flex;justify-content:center}
 .shi:active{background:#f6f8fc}
 .shi.on{color:#0B7C93;font-weight:600}
 .ic1{background:#fff;border-radius:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(20,25,40,.07);overflow:hidden}
@@ -286,12 +287,15 @@ html.ui-b .hd-luoi .hd-chip.hd-do.on{background:#d93a2f;border-color:#d93a2f;col
 .sdd-nut{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
 .sdd-nut>button{padding:0 6px!important;white-space:normal!important;line-height:1.2}
 .sdd-nut>button:last-child:nth-child(odd){grid-column:1/-1}
+/* Dòng báo trễ thẳng lề và cách đều các thẻ. */
+.sdd-tre{box-sizing:border-box;width:calc(100% - 32px)!important;margin:12px 16px}
+html.ui-b .sdd-tre{width:100%!important;margin:0 0 12px}
 @media (max-width:1000px){#sddCt{display:none}}
 @media (min-width:1001px){.sdd-so{grid-template-columns:repeat(6,minmax(0,1fr))}
 .sdd-hai{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:16px;margin:0 16px;align-items:start}
 html.ui-b .sdd-hai{margin:0}
 .sdd-hai #sddDs .card{margin-left:0!important;margin-right:0!important}
-#sddCt{position:sticky;top:8px;margin-top:34px;max-height:calc(100vh - 210px);overflow:auto;background:#f8fafc;border-radius:22px;padding:16px;box-shadow:0 6px 20px rgba(20,40,60,.08)}
+#sddCt{position:sticky;top:8px;margin-top:40px;max-height:calc(100vh - 210px);overflow:auto;background:#f8fafc;border-radius:22px;padding:16px;box-shadow:0 6px 20px rgba(20,40,60,.08)}
 #sddCt:empty:before{content:'Bấm một đơn bên trái để xem giao hàng, món và tiền ở đây.';display:block;padding:40px 12px;text-align:center;font-size:14.5px;color:#475467}}
 /* v617: chip có ảnh (thẻ hạng thành viên): ảnh và chữ cùng một trục, ảnh
    cao vừa chữ, không để chữ đậm to đè ảnh nhỏ. */
@@ -1201,6 +1205,8 @@ function sheet(title, items, cur, onPick, searchable) {
     (searchable === 'tim' ? '' : '<button class="nt" id="shQuet" title="Quét mã vạch" style="height:46px;width:54px;flex:none;font-size:20px;cursor:pointer">&#128247;</button>') + '</div>';
   box.innerHTML = hd + '<div class="shl" role="listbox" aria-label="' + h(title) + '"></div>';
   var lst = box.querySelector('.shl');
+  /* Bảng vừa có biểu tượng vừa có logo thì chữ vẫn thẳng một cột. */
+  if (items.some(function (it) { return it.img; })) lst.classList.add('colo');
   function draw(q) {
     q = (q || '').toLowerCase();
     var f = items.filter(function (it) { return vgbKhop([it.label, it.tim, it.value], q); }); /* v583: tim theo tung tu, bo dau, bo dau cau (vgbKhop). */
