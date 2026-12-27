@@ -2,6 +2,7 @@
 
 Trước đây bản nhớ của mọi món hết hạn cùng lúc, người mở trang khách đầu tiên chờ hỏi Pancake từng món."""
 import json
+import pickle
 import types
 import unittest.mock as um
 
@@ -13,7 +14,7 @@ class _Kho:
 	"""Redis giả đủ các lệnh kiem_banh dùng, hết hạn theo đồng hồ của ca."""
 
 	def __init__(self, gio):
-		self.gio, self.het = gio, {}
+		self.gio, self.het, self.doi, self.truoc_ghi = gio, {}, {}, None
 		self.d, self.han, self.tap, self.khoa = {}, {}, set(), set()
 
 	def get_value(self, k, expires=False):
@@ -21,9 +22,18 @@ class _Kho:
 
 	def dat(self, k, v, ttl):
 		self.d[k], self.han[k], self.het[k] = v, ttl, self.gio() + ttl
+		self.doi[k] = self.doi.get(k, 0) + 1
+
+	def get(self, k):
+		v = self.get_value(k)
+		return None if v is None else pickle.dumps(v)
+
+	def pipeline(self):
+		return _Ong(self)
 
 	def delete_value(self, k):
 		self.d.pop(k, None)
+		self.doi[k] = self.doi.get(k, 0) + 1
 		self.khoa.discard(k)
 
 	def make_key(self, k):
@@ -40,6 +50,40 @@ class _Kho:
 
 	def spop(self, k):
 		return self.tap.pop().encode() if self.tap else None
+
+
+class _Ong:
+	"""Đường ống Redis giả: khoá đang canh mà đổi trước execute thì bỏ lượt ghi, như WatchError thật."""
+
+	def __init__(self, kho):
+		self.kho, self.lenh = kho, []
+
+	def __enter__(self):
+		return self
+
+	def __exit__(self, *a):
+		return False
+
+	def watch(self, k):
+		self.k, self.moc = k, self.kho.doi.get(k, 0)
+
+	def get(self, k):
+		return self.kho.get(k)
+
+	def multi(self):
+		pass
+
+	def set(self, k, v, ex=None):
+		self.lenh.append((k, pickle.loads(v), ex))
+
+	def execute(self):
+		chen, self.kho.truoc_ghi = self.kho.truoc_ghi, None
+		if chen:
+			chen()
+		if self.kho.doi.get(self.k, 0) != self.moc:
+			raise RuntimeError("WatchError")
+		for x in self.lenh:
+			self.kho.dat(*x)
 
 
 class _The:
@@ -61,9 +105,10 @@ class _The:
 		return types.SimpleNamespace(json=lambda: than)
 
 	def __enter__(self):
-		self.vs = [um.patch.multiple(kb, _mang=lambda: self, cache_get=self.kho.get_value, cache_set=self.kho.dat, cfg=lambda: self.c,
+		self.vs = [um.patch.multiple(kb, _mang=lambda: self, cache_get=self.kho.get_value, cfg=lambda: self.c,
 				key=lambda *a: "k", time=types.SimpleNamespace(time=lambda: self.gio), create=True),
 			um.patch.object(kb.frappe, "cache", lambda: self.kho, create=True),
+			um.patch.object(kb.frappe, "local", types.SimpleNamespace(cache={}), create=True),
 			um.patch.object(kb.frappe, "enqueue", lambda *a, **k: self.xep.append(a[0]), create=True)]
 		for v in self.vs:
 			v.start()
@@ -143,6 +188,31 @@ def _():
 		t.giua = lambda: t.kho.dat("vgb:sp:A1", moi, 9)
 		kb.hoi_lai_sp_nen()
 		la("bản người vừa lấy còn nguyên", t.kho.get_value("vgb:sp:A1"), moi)
+
+
+@ca("v1103 ảnh món: bản mới chen vào đúng lúc sắp ghi thì cả việc nền lẫn lượt khách mở lạnh đều không ghi đè (Codex #1089)")
+def _():
+	for lanh in (False, True):
+		with _The() as t:
+			if not lanh:
+				t.anh_cua("A1")
+				t.gio += kb.CACHE_SP_GIAY + 1
+				t.anh_cua("A1")
+			moi = json.dumps({"anhs": ["https://pc/tay.jpg"], "mo_ta": "", "luc": t.gio + 1})
+			t.kho.truoc_ghi = lambda: (t.kho.delete_value("vgb:sp:A1"), t.kho.dat("vgb:sp:A1", moi, 999))
+			t.anh_cua("A1") if lanh else kb.hoi_lai_sp_nen()
+			dung("có chen thật", t.kho.truoc_ghi is None)
+			la("bản người vừa lấy còn nguyên", t.kho.get_value("vgb:sp:A1"), moi)
+
+
+@ca("v1103 ảnh món: khách mở lạnh gặp Pancake lỗi không đè lên bản tốt vừa có")
+def _():
+	with _The() as t:
+		moi = json.dumps({"anhs": ["https://pc/tay.jpg"], "mo_ta": "", "luc": t.gio})
+		t.tra = TimeoutError("quá giờ")
+		t.giua = lambda: t.kho.dat("vgb:sp:A1", moi, 999)
+		la("lượt lỗi", t.anh_cua("A1"), [])
+		la("bản tốt còn", t.kho.get_value("vgb:sp:A1"), moi)
 
 
 @ca("v1103 ảnh món: bản nhớ kiểu cũ (chưa có mốc giờ) vẫn đọc được, hàng đợi hỏng thì khách vẫn có ảnh")

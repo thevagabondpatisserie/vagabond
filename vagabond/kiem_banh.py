@@ -24,6 +24,7 @@ Ky thuat da do that:
 """
 
 import json
+import pickle
 import re
 import time
 from datetime import datetime, timedelta
@@ -34,7 +35,7 @@ from frappe.utils import add_days, getdate, now_datetime
 from vagabond import pancake_nhip, tat_ban_web
 from vagabond import quyen_kiem_banh
 from vagabond.anh_web import chon_anh
-from vagabond.lib import PANCAKE, TIMEOUT, cache_get, cache_set, cfg, giau_khoa, key
+from vagabond.lib import PANCAKE, TIMEOUT, cache_get, cfg, giau_khoa, key
 
 
 def _mang():
@@ -1571,16 +1572,43 @@ def _mo_ta_san_pham(c, k, sp_id):
 	return ""
 
 
-def _doc_nho_sp(ma, tuoi=False):
-	"""Bản nhớ của một mã, hoặc None. `tuoi`: đọc thẳng Redis, bỏ qua bản nhớ của lượt đang chạy."""
-	ck = "vgb:sp:" + str(ma)
-	hit = frappe.cache().get_value(ck, expires=True) if tuoi else cache_get(ck)
+def _giai_nho_sp(hit):
+	"""Chuỗi trong bộ nhớ đệm -> dict, không đọc được thì None. THUẦN."""
 	if hit is None:
 		return None
 	try:
 		return json.loads(hit) if isinstance(hit, str) else hit
 	except Exception:
 		return None
+
+
+def _doc_thang_sp(redis, khoa):
+	"""Bản nhớ đang nằm trong Redis, bỏ qua bản nhớ riêng của lượt đang chạy (frappe.local.cache)."""
+	tho = redis.get(khoa)
+	return _giai_nho_sp(pickle.loads(tho)) if tho else None
+
+
+def _ghi_nho_sp(ma, moi, ttl, duoc_ghi):
+	"""So rồi ghi bản nhớ của một mã trong MỘT thao tác Redis: `duoc_ghi(bản đang có)` đúng mới ghi,
+	và có người ghi hay xoá chen vào giữa thì Redis bỏ lượt ghi này, đọc lại rồi xét lại. Mọi chỗ ghi
+	bản nhớ đi qua đây (Codex #1089). Trả True khi đã ghi."""
+	for _lan in range(3):
+		try:
+			kho = frappe.cache()
+			khoa = kho.make_key("vgb:sp:" + str(ma))
+			with kho.pipeline() as ong:
+				ong.watch(khoa)
+				if not duoc_ghi(_doc_thang_sp(ong, khoa)):
+					return False
+				chu = json.dumps(moi)
+				ong.multi()
+				ong.set(khoa, pickle.dumps(chu), ex=ttl)
+				ong.execute()
+			frappe.local.cache[khoa] = chu
+			return True
+		except Exception:
+			continue
+	return False
 
 
 def _hoi_sp_pancake(c, k, ma):
@@ -1632,26 +1660,25 @@ def _sp_pancake(c, k, ma):
 	endpoint khach vang lai goi; ban nho qua nua tieng thi van tra ngay va
 	xep viec nen hoi lai (v1103).
 	"""
-	hit = _doc_nho_sp(ma)
+	hit = _giai_nho_sp(cache_get("vgb:sp:" + str(ma)))
 	if hit is not None:
 		if hit.get("luc") and time.time() - hit["luc"] > CACHE_SP_GIAY:
 			_xep_hoi_lai_sp(ma)
 		return hit
-	ck = "vgb:sp:" + str(ma)
 	luc = time.time()
+
+	def chua_co_ban_moi_hon(nay):
+		return not nay or (nay.get("luc") or 0) <= luc
 	try:
 		ra = _hoi_sp_pancake(c, k, ma)
 	except Exception:
 		# v912: Pancake lỗi hay quá giờ (TIMEOUT 12 giây) thì nhớ "chưa có" 10 phút. Trước
 		# đây không nhớ gì, nên mỗi lượt tính tab In store lại hỏi Pancake và chờ hết giờ.
 		loi = {"anhs": [], "mo_ta": ""}
-		try:
-			cache_set(ck, json.dumps(loi), CACHE_SP_LOI_GIAY)
-		except Exception:
-			pass
+		_ghi_nho_sp(ma, loi, CACHE_SP_LOI_GIAY, lambda nay: not (nay or {}).get("luc"))
 		return loi
 	ra["luc"] = luc
-	cache_set(ck, json.dumps(ra), GIU_SP_GIAY)
+	_ghi_nho_sp(ma, ra, GIU_SP_GIAY, chua_co_ban_moi_hon)
 	return ra
 
 
@@ -1687,7 +1714,8 @@ def hoi_lai_sp_nen():
 def _hoi_lai_mot_sp(c, k, ma):
 	"""Thay bản nhớ của một mã. Pancake lỗi thì GIỮ ảnh đang có, 10 phút sau mới hỏi lại. Bản nhớ
 	đã bị xoá hay thay trong lúc hỏi (người bấm lấy bản mới) thì không ghi đè."""
-	cu = _doc_nho_sp(ma, tuoi=True)
+	kho = frappe.cache()
+	cu = _doc_thang_sp(kho, kho.make_key("vgb:sp:" + str(ma)))
 	if not cu or not cu.get("luc") or time.time() - cu["luc"] <= CACHE_SP_GIAY:
 		return
 	luc = time.time()
@@ -1696,9 +1724,7 @@ def _hoi_lai_mot_sp(c, k, ma):
 		moi["luc"] = luc
 	except Exception:
 		moi = dict(cu, luc=luc - CACHE_SP_GIAY + CACHE_SP_LOI_GIAY)
-	nay = _doc_nho_sp(ma, tuoi=True)
-	if nay and nay.get("luc") == cu["luc"]:
-		cache_set("vgb:sp:" + str(ma), json.dumps(moi), GIU_SP_GIAY)
+	_ghi_nho_sp(ma, moi, GIU_SP_GIAY, lambda nay: bool(nay) and nay.get("luc") == cu["luc"])
 
 
 def _anh_pancake(c, k, ma):

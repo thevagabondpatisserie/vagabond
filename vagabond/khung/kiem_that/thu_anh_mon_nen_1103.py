@@ -32,6 +32,21 @@ def _nen():
 			frappe.get_attr(xep[0])()
 			la("hỏi đủ", sorted(hoi), ma)
 			la("bản mới", [kb._sp_pancake(c, "k", m)["anhs"][0] for m in ma], ["https://vidu.test/moi.jpg"] * 2)
+			def doc():
+				frappe.local.cache.pop(kho.make_key("vgb:sp:" + ma[0]), None)
+				return json.loads(kho.get_value("vgb:sp:" + ma[0], expires=True))["anhs"][0]
+			la("Frappe đọc lại được bản ghi bằng đường ống", doc(), "https://vidu.test/moi.jpg")
+			lan = []
+
+			def chen(nay):
+				# Người khác ghi đúng lúc giữa so và ghi: Redis phải bỏ lượt ghi, rồi xét lại trên bản mới.
+				lan.append(nay["anhs"][0])
+				if len(lan) == 1:
+					kho.set_value("vgb:sp:" + ma[0], json.dumps({"anhs": ["https://vidu.test/tay.jpg"], "luc": time.time()}), expires_in_sec=300)
+				return len(lan) == 1
+			la("không ghi", kb._ghi_nho_sp(ma[0], {"anhs": ["https://vidu.test/de.jpg"], "luc": 1}, 300, chen), False)
+			la("xét lại trên bản vừa chen", lan, ["https://vidu.test/moi.jpg", "https://vidu.test/tay.jpg"])
+			la("bản chen còn nguyên", doc(), "https://vidu.test/tay.jpg")
 			la("nhả khoá", kho.set(kho.make_key(r + "dang"), 1, nx=True, ex=30), True)
 		finally:
 			for k in ["vgb:sp:" + m for m in ma] + [r + "cho", r + "dang"]:
