@@ -349,15 +349,21 @@ def _han_bo():
 	return get_datetime(add_days(nowdate(), -NGAY_BO_QUA))
 
 
-def _con_giu(chi=None):
-	"""Mã các đơn đã huỷ, hoặc quá ngày nhận mà chưa trả đồng nào, còn giữ điểm. Đọc từ sổ điểm nên không quét cả sổ đơn."""
+def ma_dang_giu(chi=None):
+	"""Mã các đơn còn giữ điểm, đọc từ sổ điểm nên không quét cả sổ đơn. chi: chỉ xét các mã này."""
 	from vagabond import diem_otp
 
 	dau = GHI_CHU % ""
-	ds = [r[0][len(dau):] for r in frappe.db.sql("select ghi_chu from `tab%s` where ghi_chu like %%s and loai in (%%s, %%s) group by ghi_chu having sum(diem) < 0"
-		% diem_otp.SO_DIEM, (dau + "VGB%", diem_otp.LOAI_TRU, diem_otp.LOAI_HOAN))]
-	if chi is not None:
-		ds = [x for x in ds if x in chi]
+	if chi is not None and not chi:
+		return []
+	loc, gt = ("in", tuple(dau + x for x in chi)) if chi is not None else ("like", dau + "VGB%")
+	return [r[0][len(dau):] for r in frappe.db.sql("select ghi_chu from `tab%s` where ghi_chu %s %%s and loai in (%%s, %%s) group by ghi_chu having sum(diem) < 0"
+		% (diem_otp.SO_DIEM, loc), (gt, diem_otp.LOAI_TRU, diem_otp.LOAI_HOAN))]
+
+
+def _con_giu(chi=None):
+	"""Mã các đơn đã huỷ, hoặc quá ngày nhận mà chưa trả đồng nào, còn giữ điểm."""
+	ds = ma_dang_giu(chi)
 	if not ds:
 		return []
 	return [r[0] for r in frappe.db.sql("select name from `tab%s` where name in %%s and (trang_thai in %%s or (ifnull(da_tra, 0) <= 0 and giao_luc < %%s))"

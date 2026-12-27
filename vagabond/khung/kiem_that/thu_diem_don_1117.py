@@ -168,7 +168,19 @@ def _tra_lai():
 		la("tiền vừa về thì không trả điểm", D.quet_tra_diem([e]), 0)
 		_khop("đã chuyển đúng số", k, e, 100000, 130000, 400000)
 		la("đủ tiền", C.doc(e)["con_thu"], 0)
-		la("không chứng từ", [_so_sach(x) for x in (a, b, c, e)], [(0, 0, 0)] * 4)
+
+		# Codex #1098: đã đặt cọc, điểm bù hết phần còn thiếu, rồi khoản chuyển theo mã QR cũ mới về.
+		f, duoi = _don(k, ma, giam=0)
+		khong_nem("đặt cọc", lambda: C.sua(f, {"cash": 130000}))
+		khong_nem("mã QR phần còn thiếu", lambda: E.lay_qr(f))
+		la("dùng điểm bù hết", _la_khach(lambda: D.dung(duoi, "100000")).get("ok"), 1)
+		_khop("đủ tiền nhờ điểm", k, f, 100000, 130000, 300000)
+		_sao_ke(ba, 100000, f)
+		for _i in range(2):
+			khong_nem("quét tiền", lambda: C.quet_tien([f]))
+		_khop("tiền về theo mã cũ thì trả lại điểm", k, f, 0, 230000, 400000)
+		la("ghi đủ khoản chuyển, không dư", (C.doc(f)["prepaid"], C.doc(f)["con_thu"]), (230000, 0))
+		la("không chứng từ", [_so_sach(x) for x in (a, b, c, e, f)], [(0, 0, 0)] * 5)
 
 
 @ca("v1117 đơn trả tiền khi nhận: Vận đơn thu đúng số còn lại sau khi trừ điểm; đã gọi xe thì không đổi điểm; hai đơn cùng một số điểm không dùng quá số dư")
