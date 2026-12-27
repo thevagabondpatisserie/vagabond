@@ -323,6 +323,9 @@ def _ds_khac():
 	theo = {r["ma"]: r for r in kq["rows"]}
 	la("pancake tay", (theo["91009"]["nguon"], theo["91009"]["diem"]), ("pancake", "NVHTN"))
 	la("ảnh món", theo["91009"]["anh"], "/files/a.jpg")
+	la("v1084 ảnh từng món, đơn Pancake tay", [m["anh"] for m in theo["91009"]["mon"]], ["/files/a.jpg"])
+	la("v1084 ảnh từng món, đơn chat", [m["anh"] for m in theo["91001"]["mon"]], ["/files/a.jpg"])
+	la("v1084 món chưa có ảnh thì ô rỗng", [m["anh"] for m in theo["91005"]["mon"]], [""])
 	dung("không có điều chuyển", "DC-1" not in theo)
 	dung("không có nháp", "DHT-3" not in theo)
 	dung("đơn 70 ngày ngoài khoảng mặc định", "91003" not in theo)

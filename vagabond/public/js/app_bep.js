@@ -3034,7 +3034,7 @@ function slGo(el, kieu) {
   try { el.setSelectionRange(i, i); } catch (e) { }
 }
 
-/* MỌI Ô SỐ CÓ DẤU NGĂN CÁCH, LÀM Ở LÕI (v1085, anh Việt 27/12/2026: "ghi vào lõi phần mềm đi để số thì
+/* MỌI Ô SỐ CÓ DẤU NGĂN CÁCH, LÀM Ở LÕI (v1087, anh Việt 27/12/2026: "ghi vào lõi phần mềm đi để số thì
    luôn luôn phải có dấu ngăn cách ở mọi ô điền").
 
    Khai `data-oso="1"` (có số lẻ, có thể có số âm) hoặc `data-oso="tien"` (tiền, số đếm, chỉ số nguyên).
@@ -31768,7 +31768,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1085';
+var APPVER = '1087';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }

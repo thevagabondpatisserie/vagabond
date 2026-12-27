@@ -1,4 +1,4 @@
-/* v1085 (anh Việt 27/12/2026): số ở mọi ô điền phải có dấu ngăn cách. Gõ bằng bàn phím của trình duyệt trên
+/* v1087 (anh Việt 27/12/2026): số ở mọi ô điền phải có dấu ngăn cách. Gõ bằng bàn phím của trình duyệt trên
  * đúng app_bep.js, máy chủ giả: ô thấy "26.500" mà máy chủ nhận 26500. Dữ liệu bịa, dùng lại của v890.
  *
  *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1085_o_so.cjs --che-do bat --khung 390x844 --ra /tmp/anh1085
@@ -16,7 +16,7 @@ function doc(t, c) {
 }
 
 module.exports = [
-  them(lay('v899-2-sheet-ngung-ban'), 'v1085-1-gia-hop-dong', async function (t) {
+  them(lay('v899-2-sheet-ngung-ban'), 'v1087-1-gia-hop-dong', async function (t) {
     var loi = [], o = '#bsiGia';
     function sai(vi, d, hien, so, tro) { if (d.hien !== hien || d.so !== so || (tro != null && d.tro !== tro)) loi.push(vi + ': ' + JSON.stringify(d) + ', phải là ' + hien + ' / ' + so); }
     sai('vừa mở', await doc(t, o), '26.500', '26500');
@@ -34,7 +34,7 @@ module.exports = [
     /* Từ v914 Bảng giá sỉ là thẻ thứ hai trong màn Khách sỉ. */
     await t.click('.gt[data-nhom="BH"]'); await t.click('[data-go="BSIKH"]');
     await t.click('[data-vgbcap="BGSI"]'); await t.waitForSelector('[data-gsgia]'); await t.waitForTimeout(400);
-  } }), 'v1085-2-bang-gia-si', async function (t) {
+  } }), 'v1087-2-bang-gia-si', async function (t) {
     /* Quét cả màn: không ô số nào từ một nghìn trở lên mà hiện liền một dãy. */
     return t.evaluate(function () {
       var goc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value'), n = 0, loi = [];

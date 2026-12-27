@@ -688,7 +688,7 @@ function slGo(el, kieu) {
   try { el.setSelectionRange(i, i); } catch (e) { }
 }
 
-/* MỌI Ô SỐ CÓ DẤU NGĂN CÁCH, LÀM Ở LÕI (v1085, anh Việt 27/12/2026: "ghi vào lõi phần mềm đi để số thì
+/* MỌI Ô SỐ CÓ DẤU NGĂN CÁCH, LÀM Ở LÕI (v1087, anh Việt 27/12/2026: "ghi vào lõi phần mềm đi để số thì
    luôn luôn phải có dấu ngăn cách ở mọi ô điền").
 
    Khai `data-oso="1"` (có số lẻ, có thể có số âm) hoặc `data-oso="tien"` (tiền, số đếm, chỉ số nguyên).

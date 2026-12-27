@@ -12,9 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1085
+## v1087
 - Gõ số trong app: dấu ngăn cách hàng nghìn và số lẻ
 Sửa: Mọi ô điền số tự có dấu ngăn cách khi gõ, 26500 hiện 26.500; số lẻ dùng dấu phẩy. | Gõ số trong app: dấu ngăn cách hàng nghìn và số lẻ
+
+## v1084
+- Web đặt bánh: dĩa, nĩa tặng kèm thành món trên Pancake
+Mới: Biên nhận của khách trên web hiện ảnh dĩa giấy, nĩa gỗ và phụ kiện mua thêm, mỗi món một dòng. Bảng xem đơn ở Quản lý đơn hàng đặt trước cũng hiện ảnh từng món. | Web đặt bánh: dĩa, nĩa tặng kèm thành món trên Pancake
 
 ## v1082
 - Chat tư vấn khách: tên người đặt tự điền kèm Anh, Chị

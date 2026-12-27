@@ -1,4 +1,4 @@
-"""v1085 (anh Việt 27/12/2026): số ở MỌI ô điền phải có dấu ngăn cách, ghi vào lõi phần mềm.
+"""v1087 (anh Việt 27/12/2026): số ở MỌI ô điền phải có dấu ngăn cách, ghi vào lõi phần mềm.
 
 Anh nhắc lần đầu 23/12/2026 (24000 cạnh 48.000), lần hai trên ảnh màn giá sỉ (26500 cạnh 25.000đ).
 Lần đầu sửa từng màn nên màn khác vẫn sót. Nay làm ở lõi (osoGan, 00-nen.js) và ca này chặn ô số mới
@@ -32,13 +32,13 @@ def o_so_chua_khai(ma):
 	return ra
 
 
-@ca("v1085 ô số: thấy 26.500 mà máy đọc 26500; gõ, xoá, dán, sửa giữa số, nút cộng trừ đều đúng")
+@ca("v1087 ô số: thấy 26.500 mà máy đọc 26500; gõ, xoá, dán, sửa giữa số, nút cộng trừ đều đúng")
 def _hanh_vi():
 	r = subprocess.run(["node", os.path.join(_DAY, "hanh_vi", "o_so_1085.js")], capture_output=True, text=True, timeout=60)
 	la("o_so_1085.js", (r.returncode, r.stdout.strip() or r.stderr[-500:]), (0, "OK"))
 
 
-@ca("v1085 ô số: không màn nào còn ô số chưa có dấu ngăn cách")
+@ca("v1087 ô số: không màn nào còn ô số chưa có dấu ngăn cách")
 def _quet():
 	sot = []
 	for tep in sorted(glob.glob(os.path.join(_BEP, "*.js"))):
@@ -52,7 +52,7 @@ def _quet():
 	la("ô số chưa khai data-oso (hoặc data-khong-ngan nếu là điện thoại, mã, số tài khoản)", sot, [])
 
 
-@ca("v1085 ô số: phép quét biết đỏ với ô số mới chưa khai, biết xanh với ô đã khai")
+@ca("v1087 ô số: phép quét biết đỏ với ô số mới chưa khai, biết xanh với ô đã khai")
 def _quet_biet_do():
 	la("ô type number", len(o_so_chua_khai('<input type="number" id="x">')), 1)
 	la("ô bàn phím số", len(o_so_chua_khai('<input class="nt" inputmode="numeric" id="bsiGia">')), 1)
@@ -61,7 +61,7 @@ def _quet_biet_do():
 		la(dung_kieu, o_so_chua_khai('<input inputmode="numeric" %s>' % dung_kieu), [])
 
 
-@ca("v1085 ô số: bản nháp phiếu không lấy cách hiện số làm khoá ô, không thì các ô đè số lên nhau")
+@ca("v1087 ô số: bản nháp phiếu không lấy cách hiện số làm khoá ô, không thì các ô đè số lên nhau")
 def _ban_nhap():
 	with open(os.path.join(_BEP, "48-ban-soan-do.js"), encoding="utf-8") as f:
 		ma = f.read()

@@ -1,4 +1,4 @@
-/* v1085 (anh Việt 27/12/2026): mọi ô số có dấu ngăn cách, làm ở lõi. Chạy THẬT khối ô số của 00-nen.js.
+/* v1087 (anh Việt 27/12/2026): mọi ô số có dấu ngăn cách, làm ở lõi. Chạy THẬT khối ô số của 00-nen.js.
  * Người dùng thấy "26.500"; mã của màn đọc và gán o.value vẫn là số thường, nên không sai nghìn lần.
  */
 'use strict';
