@@ -735,21 +735,24 @@ Từ khoá: duyệt hồ sơ, hồ sơ chưa gửi, duyệt hết, duyệt theo 
 - Bấm lại không duyệt lần hai.
 
 ## Chấm công, đồng ý dữ liệu chấm công
-Từ khoá: đồng ý dữ liệu chấm công, không đồng ý ghi mạng, không đồng ý đăng ký thiết bị, bật lại đồng ý, mỗi lượt chấm chờ duyệt
+Từ khoá: đồng ý dữ liệu chấm công, không đồng ý ghi mạng, không đồng ý đăng ký thiết bị, bật lại đồng ý, không vào ca được, xem lại lựa chọn, hộp Đồng ý để chấm công
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Mọi nhân viên | Nhân sự, Chấm công (/cham-cong) | [[Xem lại lựa chọn]], [[Lưu lựa chọn]] |
+| Mọi nhân viên | Nhân sự, Chấm công (/cham-cong) | [[Đồng ý]], [[Xem lại lựa chọn]], [[Lưu lựa chọn]] |
 
-Ai chọn không đồng ý một mục (ảnh khuôn mặt, vị trí và mạng, thiết bị) thì vẫn chấm công được, nhưng mỗi lượt chờ quản lý xác nhận.
+Ai chọn không đồng ý một mục (ảnh khuôn mặt, vị trí và mạng, thiết bị) mà tiệm cần thì không Vào ca, không Ra ca trên app được, tới khi đồng ý đủ.
 
 **Các bước**
-1. Mở Chấm công. Có thẻ "Mỗi lượt chấm đang chờ quản lý xác nhận" thì bấm [[Xem lại lựa chọn]].
-2. Đọc lại, bật mục mình đồng ý, bấm [[Lưu lựa chọn]]. Không muốn đổi thì bấm [[Giữ như cũ]].
+1. Đang tắt một mục thì mỗi lần vào app hiện hộp Đồng ý để chấm công: bấm [[Đồng ý]] (hoặc [[Đồng ý và cho phép]]), điện thoại hỏi thì chọn Cho phép. Bấm [[Để sau]] thì lần vào app sau hộp hiện lại.
+2. Muốn xem lại từng mục: mở Chấm công, bấm [[Xem lại lựa chọn]] ở thẻ đầu màn, hoặc dòng Đồng ý dữ liệu chấm công ở phần dưới màn (ai cũng có).
+3. Bấm Vào ca, Ra ca lúc còn thiếu thì hộp đồng ý hiện ngay tại chỗ: bấm [[Đồng ý]] rồi bấm Vào ca, Ra ca lại.
+4. Đọc lại, bật mục mình đồng ý, bấm [[Lưu lựa chọn]]. Không muốn đổi thì bấm [[Giữ như cũ]].
 
 **Lưu ý**
-- Thẻ chỉ hiện với người đang tắt một mục mà Cài đặt chấm công cần tới.
+- Hộp nhắc và thẻ đầu màn chỉ hiện với người đang tắt một mục mà Cài đặt chấm công cần tới.
 - Đồng ý hay không là quyền của từng người, quản lý không bật thay.
+- Đang trong ca mà còn thiếu thì đồng ý trước rồi mới Ra ca, đừng đợi tới lúc về.
 - Lượt đã chờ duyệt trước đó vẫn phải duyệt ở Cấp quản lý duyệt đơn.
 
 ## Chấm công: vào ca, ra ca
@@ -767,7 +770,7 @@ Nút [[Chấm công]] lớn ở đầu phân hệ Nhân sự.
 3. Ba chip dưới nút phải xanh: Wifi công ty, Đúng vị trí, Thiết bị đúng. Chip đỏ có dòng hướng dẫn ngay bên dưới.
 
 **Lưu ý**
-- Không đồng ý chụp ảnh vẫn chấm được; mỗi lượt quản lý xác nhận.
+- Chưa đồng ý đủ mục tiệm cần thì chưa Vào ca, Ra ca được: xem mục Chấm công, đồng ý dữ liệu chấm công.
 - Đổi điện thoại thì lượt đầu gửi quản lý duyệt thiết bị.
 - Chấm khi chưa có ca trong lịch thành Ca phát sinh, ghi nhận ngay. Hai ca liền nhau thì tự vào ca sau.
 - Từ v720: bấm [[Vào ca]] là máy ảnh mở ngay; chụp xong hệ thống mới lấy vị trí, chờ tối đa 10 giây rồi gửi. Lỡ đóng máy ảnh thì có câu "Chưa chụp ảnh", bấm lại là mở lại.
@@ -1639,7 +1642,7 @@ Từ khoá: giám đốc tự duyệt, hồ sơ giám đốc, hồ sơ chủ, t�
 **Lưu ý**
 - Chỉ áp cho hồ sơ của chính tài khoản có vai giám đốc hoặc quản trị. Hồ sơ người khác vẫn chờ Kế toán, giám đốc duyệt.
 - Máy kiểm hồ sơ vẫn chạy: còn dòng đỏ thì chưa gửi được.
-- Hồ sơ của tài khoản có vai Giám đốc không bắt buộc bằng tốt nghiệp THPT và sơ yếu lý lịch (có thì vẫn tải lên được). Nhân viên khác vẫn theo Cài đặt nhân sự.
+- Hồ sơ của tài khoản có vai Giám đốc hoặc AP Giám đốc không bắt buộc mục nào ngoài ngày sinh, không bị nhắc thiếu, không bị báo quá hạn (có thì vẫn tải lên được). Nhân viên khác vẫn theo Cài đặt nhân sự.
 
 ## Tài sản đang giữ trong hồ sơ nhân sự và khi nghỉ việc
 Từ khoá: tài sản đang giữ, máy ảnh, laptop, bàn giao, nghỉ việc, trả tài sản, nhận tài sản

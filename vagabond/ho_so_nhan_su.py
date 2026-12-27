@@ -107,9 +107,10 @@ HAN_BO_SUNG_NGAY = 30
 SAP_HAN_BO_SUNG = 7
 # Tệp nhân viên tự tải sau khi hồ sơ đã duyệt mà nhầm: tự thay trong chừng này giờ, quá thì nhờ Kế toán.
 GIO_TU_THAY = 24
-# Anh Việt 12/12/2026: hồ sơ của giám đốc không bắt buộc bằng THPT và sơ yếu lý lịch. Chỉ hạ
-# Bắt buộc xuống Không bắt buộc; mục đang Ẩn vẫn ẩn; nhân viên khác giữ cài đặt chung.
-MIEN_GIAM_DOC = ("bang_thpt", "syll")
+# Anh Việt 12/12/2026: hồ sơ của giám đốc không bắt buộc bằng THPT và sơ yếu lý lịch. 27/12/2026: tắt luôn việc bắt
+# buộc hồ sơ với giám đốc, tức miễn mọi mục trừ KHOA_BB. Chỉ hạ xuống Không bắt buộc; mục đang Ẩn vẫn ẩn; nhân viên
+# khác giữ cài đặt chung.
+MIEN_GIAM_DOC = tuple(k for k in MUC_THEO_KHOA if k not in KHOA_BB)
 VAI_CHU_GIAM_DOC = {"Giám đốc", "AP Giám đốc"}
 
 
@@ -1152,7 +1153,13 @@ def _thieu_cua(doc):
 
 
 def nhac_cua(doc, cd=None):
-	"""v943: lời nhắc hoàn thiện hồ sơ của một hồ sơ (None khi đủ, hay giấy tờ đã xoá sau nghỉ việc)."""
+	"""v943: lời nhắc hoàn thiện hồ sơ của một hồ sơ (None khi đủ, hay giấy tờ đã xoá sau nghỉ việc). MỘT nguồn
+	cho thẻ ở Chấm công, Việc cần làm và tin quá hạn. v1101: hồ sơ của giám đốc thì không nhắc gì."""
+	return None if _chu_la_giam_doc(doc) else _con_bo_sung(doc, cd)
+
+
+def _con_bo_sung(doc, cd=None):
+	"""Phần còn bổ sung được, kể cả hồ sơ không bị nhắc: giám đốc vẫn tự mở hồ sơ xác nhận đồng ý, tải lại tệp."""
 	if int(doc.get("da_xoa_giay_to") or 0):
 		return None
 	cd = cd or _cd()
@@ -1188,7 +1195,7 @@ def nhac_cham_cong(ma):
 
 
 def _bo_sung(doc):
-	return co_bo_sung(doc.trang_thai, _la_chu(doc), nhac_cua(doc) if doc.trang_thai == DA_DUYET else None)
+	return co_bo_sung(doc.trang_thai, _la_chu(doc), _con_bo_sung(doc) if doc.trang_thai == DA_DUYET else None)
 
 
 def _phan_mo(doc, phan, cd=None):
@@ -1224,7 +1231,7 @@ def _cho_man(doc):
 	muc = muc_cua(doc, cd)
 	phan = tinh_phan(hs, muc)
 	nhac = nhac_cua(doc, cd)
-	bo_sung = co_bo_sung(tt, la_chu, nhac)
+	bo_sung = co_bo_sung(tt, la_chu, _con_bo_sung(doc, cd))
 	tai_lai = _tai_lai(doc, cd)
 	for p in phan:
 		p["sua"] = 1 if la_chu and (phan_sua_duoc(tt, p["k"], tra) or (bo_sung and (p["thieu"] or p["thieu_han"]))) else 0

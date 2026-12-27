@@ -18,13 +18,20 @@ function may(o) {
   o = Object.assign({ ua: UA.ios, rong: 390, caiDat: 1, push: 1, tb: 'default', vt: 'prompt', traTb: 'granted', traVt: 'granted', hoiVt: 1, trangChu: 1, dangKy: 1 }, o);
   var nk = [], kho = o.kho || {}, doc = dg.taiLieuGia();
   var g = { console: console, setTimeout: setTimeout, clearTimeout: clearTimeout, Promise: Promise, document: doc, screen: { width: o.rong, height: 844 }, TC_LUOT: 1,
-    tcConO: function () { return !!o.trangChu; }, h: function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }, toast: function (t) { nk.push('toast ' + t); }, pwaB64: function () { return 1; },
+    tcConO: function () { return !!o.trangChu; }, h: function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }, toast: function (t) { nk.push('toast ' + t); }, pwaB64: function () { return 1; }, errMsg: function (e) { return e.message; }, scrCc: 'Chấm công', go: function (m) { nk.push('mo ' + m); },
     localStorage: { getItem: function (k) { return kho[k] || null; }, setItem: function (k, v) { kho[k] = v; } },
     matchMedia: function () { return { matches: !!o.caiDat }; },
     navigator: { userAgent: o.ua, serviceWorker: { ready: Promise.resolve({ pushManager: { getSubscription: function () { return Promise.resolve(null); }, subscribe: function () { return Promise.resolve({ endpoint: 'x' }); } } }) },
       permissions: { query: function () { return Promise.resolve({ state: o.vt }); } },
       geolocation: { getCurrentPosition: function (ok, loi) { nk.push('hoi vi tri'); if (o.traVt === 'granted') { if (!o.vtLai) o.vt = 'granted'; ok({}); } else { o.vt = 'denied'; loi({ code: 1 }); } } } },
-    api: function (d) { nk.push(d.split('.').pop()); if (d.indexOf('dang_ky') > 0 && !o.dangKy) return Promise.reject(new Error('x')); return Promise.resolve(d.indexOf('khoa_cong') > 0 ? { khoa: 'k' } : { hoi_vi_tri: o.hoiVt }); } };
+    api: function (d, ts) { nk.push(d.split('.').pop());
+      if (d === 'vagabond.cham_cong.dong_y_them') {
+        nk.push(ts.muc); if (o.luuHong) return Promise.reject(new Error('mất mạng'));
+        var them = JSON.parse(ts.muc); o.dy = (o.dy || []).filter(function (x) { return them.indexOf(x) < 0; }); if (them.indexOf('vi_tri') >= 0) o.hoiVt = 1;
+        return Promise.resolve({ hoi_vi_tri: o.hoiVt, dong_y_tat: o.dy });
+      }
+      if (o.docHong) return Promise.reject(new Error('x'));
+      if (d.indexOf('dang_ky') > 0 && !o.dangKy) return Promise.reject(new Error('x')); return Promise.resolve(d.indexOf('khoa_cong') > 0 ? { khoa: 'k' } : { hoi_vi_tri: o.hoiVt, dong_y_tat: o.dy || [] }); } };
   if (o.push) { g.PushManager = function () { }; g.Notification = { get permission() { return o.tb; }, requestPermission: function () { nk.push('hoi thong bao'); o.tb = o.traTb; return Promise.resolve(o.traTb); } }; }
   g.window = g; vm.createContext(g); vm.runInContext(MA, g);
   g.nk = nk; g.kho = kho; g.o = o;
@@ -65,10 +72,10 @@ function may(o) {
     bang('còn hai dòng', g.dong(), ['tb', 'vt']); bang('hết nút Cho phép', !!g.hop().querySelector('[data-qdcho]'), false);
     var c = g.hop().innerHTML; bang('chỉ đường', c.indexOf('Mở Cài đặt của iPhone, chọn Thông báo') >= 0 && c.indexOf('Dịch vụ định vị') >= 0, true);
   });
-  await ca('iPhone vẫn báo prompt sau khi đã cho vị trí: không nhắc lại; đủ quyền hoặc máy tính thì không hỏi máy chủ', async function () {
+  await ca('iPhone vẫn báo prompt sau khi đã cho vị trí: không nhắc lại; đủ quyền thì chỉ đọc máy chủ xem còn mục đồng ý nào không', async function () {
     var kho = {}, g = may({ kho: kho, vtLai: 1 }); await g.qdNhac(); await g.bam('[data-qdcho]'); bang('đóng', g.hop(), null);
-    g.QD_LAN = 0; g.nk.length = 0; await g.qdNhac(); bang('không nhắc', [g.hop(), g.nk], [null, []]);
-    var m = may({ ua: UA.may, rong: 1080, tb: 'granted' }); await m.qdNhac(); bang('máy tính đã bật', [m.hop(), m.nk], [null, []]);
+    g.QD_LAN = 0; g.nk.length = 0; await g.qdNhac(); bang('không nhắc', [g.hop(), g.nk], [null, ['tinh_hinh']]);
+    var m = may({ ua: UA.may, rong: 1080, tb: 'granted' }); await m.qdNhac(); bang('máy tính đã bật', [m.hop(), m.nk], [null, ['tinh_hinh']]);
   });
   await ca('v1059 máy tính: hộp chỉ có dòng thông báo, bấm Cho phép chỉ hỏi thông báo', async function () {
     var m = may({ ua: UA.may, rong: 1080 }); await m.qdNhac(); bang('hộp', m.dong(), ['tb']);
@@ -80,6 +87,36 @@ function may(o) {
   await ca('cho phép rồi mà đăng ký máy hỏng thì nói thật, không báo đã đủ', async function () {
     var g = may({ dangKy: 0 }); await g.qdNhac(); await g.bam('[data-qdcho]');
     bang('câu báo', g.nk[g.nk.length - 1].indexOf('chưa đăng ký được') >= 0, true);
+  });
+  await ca('v1101 tắt mục đồng ý chấm công: máy đã đủ quyền vẫn hiện hộp mỗi lần vào app, trên điện thoại lẫn máy tính; mở hộp hay Để sau không tự lưu gì', async function () {
+    var g = may({ tb: 'granted', vt: 'granted', hoiVt: 0, dy: ['vi_tri', 'thiet_bi'] }); await g.qdNhac(); bang('hai dòng', g.dong(), ['dy_vi_tri', 'dy_thiet_bi']);
+    bang('nút', [g.hop().innerHTML.indexOf('>Đồng ý</button>') > 0, g.hop().innerHTML.indexOf('mỗi lần vào app') > 0], [true, true]);
+    await g.bam('[data-qdsau]'); bang('Để sau không lưu', [g.hop(), g.nk], [null, ['tinh_hinh']]);
+    var m = may({ ua: UA.may, rong: 1080, tb: 'granted', dy: ['anh'] }); await m.qdNhac(); bang('máy tính', m.dong(), ['dy_anh']);
+    var i = may({ caiDat: 0, push: 0, dy: ['vi_tri'] }); await i.qdNhac(); bang('iPhone chưa thêm app', i.dong(), ['dy_vi_tri', 'cai']);
+    var l = may({ tb: 'granted', vt: 'granted', dy: ['muc_la'] }); await l.qdNhac(); bang('mục lạ thì bỏ qua', l.hop(), null);
+  });
+  await ca('v1101 bấm Đồng ý và cho phép: hỏi thông báo ngay trong lượt bấm, lưu đúng mục trong hộp, đồng ý ghi vị trí xong mới hỏi quyền vị trí, đủ thì đóng và không nhắc nữa', async function () {
+    var g = may({ hoiVt: 0, dy: ['vi_tri', 'thiet_bi'] }); await g.qdNhac(); bang('dòng', g.dong(), ['dy_vi_tri', 'dy_thiet_bi', 'tb']);
+    var ngay = await g.bam('[data-qdcho]'); bang('trong lượt bấm', ngay, ['tinh_hinh', 'hoi thong bao']);
+    bang('thứ tự', g.nk.slice(2), ['khoa_cong_khai', 'dang_ky', 'dong_y_them', '["vi_tri","thiet_bi"]', 'hoi vi tri', 'toast Đã lưu đồng ý và bật đủ quyền. Giờ Vào ca, Ra ca được.']); bang('đóng', g.hop(), null);
+    g.QD_LAN = 0; await g.qdNhac(); bang('hết nhắc', g.hop(), null);
+  });
+  await ca('v1101 đồng ý rồi mà chặn quyền vị trí: hộp còn đúng dòng chỉ cách mở; lưu hỏng thì hộp còn nguyên, bấm lại được', async function () {
+    var g = may({ tb: 'granted', traVt: 'denied', hoiVt: 0, dy: ['vi_tri'] }); await g.qdNhac(); await g.bam('[data-qdcho]'); bang('còn vị trí', g.dong(), ['vt']);
+    var l = may({ tb: 'granted', vt: 'granted', hoiVt: 0, dy: ['thiet_bi'], luuHong: 1 }); await l.qdNhac(); await l.bam('[data-qdcho]');
+    bang('còn nguyên', [l.dong(), l.nk[l.nk.length - 1]], [['dy_thiet_bi'], 'toast mất mạng']); l.o.luuHong = 0; await l.bam('[data-qdcho]'); bang('bấm lại được', l.hop(), null);
+  });
+  await ca('v1101 Đọc đủ nội dung mở màn Chấm công, không lưu gì; đang đọc lời đồng ý thì hộp không chen', async function () {
+    var g = may({ tb: 'granted', vt: 'granted', dy: ['anh'] }); await g.qdNhac(); await g.bam('[data-qddoc]'); bang('mở màn', [g.hop(), g.nk], [null, ['tinh_hinh', 'mo Chấm công']]);
+    var d = may({ dy: ['anh'] }), b = d.document.createElement('button'); b.setAttribute('data-ccdyok', '1'); d.document.body.appendChild(b); await d.qdNhac(); bang('đang đọc', [d.hop(), d.nk], [null, []]);
+  });
+  await ca('v1101 rời app quá một phút rồi quay lại là nhắc ngay; rời vài giây hay máy tính chuyển tab thì giữ nhịp 15 phút; máy chủ hỏng không gọi dồn', async function () {
+    var g = may({ tb: 'granted', vt: 'granted', dy: ['anh'] }); await g.qdNhac(); await g.bam('[data-qdsau]');
+    g.qdRaVao(true, 1000); g.qdRaVao(false, 20000); await g.qdNhac(); bang('vài giây', g.hop(), null);
+    g.qdRaVao(true, 1000); g.qdRaVao(false, 61000); await g.qdNhac(); bang('một phút', g.dong(), ['dy_anh']);
+    var m = may({ ua: UA.may, rong: 1080, tb: 'granted', dy: ['anh'] }); await m.qdNhac(); await m.bam('[data-qdsau]'); m.qdRaVao(true, 1000); m.qdRaVao(false, 900000); await m.qdNhac(); bang('máy tính', m.hop(), null);
+    var h = may({ docHong: 1 }); await h.qdNhac().catch(function () { }); await h.qdNhac().catch(function () { }); bang('một lần', h.nk, ['tinh_hinh']);
   });
   console.log('Tong: ' + dat + ' dat, ' + hong + ' hong');
   process.exit(hong ? 1 : 0);
