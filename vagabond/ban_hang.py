@@ -1474,7 +1474,7 @@ def _thong_tin_xhd(o, did):
 			"vgb_xhd_email": hd.email or mail,
 		}
 
-	# v1118: khối Xuất hoá đơn VAT trên thẻ Tạo đơn (và của khách đặt web) nằm ngay trong đơn. Trước đây
+	# v1121: khối Xuất hoá đơn VAT trên thẻ Tạo đơn (và của khách đặt web) nằm ngay trong đơn. Trước đây
 	# không ai đọc khối này, ghi chú chỉ có chữ "lấy hoá đơn VAT" nên tờ ra tên rỗng rồi thành người tiêu dùng.
 	mst_don, ten_don, dc_don, mail_don = hoa_don_vat.nguoi_mua_cua_don(o)
 	if ten_don and not hoa_don_vat.thieu_ten_rieng(ten_don):
@@ -5022,7 +5022,7 @@ def tao_don_tay(
 	so_mst, loi_mst = hoa_don_vat.doc_mst(xhd_mst)
 	if loi_mst:
 		frappe.throw(loi_mst)
-	# v1118: cơ quan nhà nước, trường, hội, khách nước ngoài không có mã số thuế thì chỉ cần tên.
+	# v1121: cơ quan nhà nước, trường, hội, khách nước ngoài không có mã số thuế thì chỉ cần tên.
 	if so_mst or not nguoi_mua_con_trong({"vgb_xhd_ten": xhd_ten}):
 		if not (xhd_ten or "").strip():
 			frappe.throw("Có mã số thuế thì phải có tên pháp nhân.")

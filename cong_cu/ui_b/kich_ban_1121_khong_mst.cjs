@@ -1,5 +1,5 @@
-/* v1118 xuất hoá đơn cho khách không có mã số thuế, chụp bằng ĐÚNG app_bep.js với máy chủ giả, dữ liệu bịa.
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1118_khong_mst.cjs --che-do bat --khung 390x844 --ra /tmp/anh1118 */
+/* v1121 xuất hoá đơn cho khách không có mã số thuế, chụp bằng ĐÚNG app_bep.js với máy chủ giả, dữ liệu bịa.
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1121_khong_mst.cjs --che-do bat --khung 390x844 --ra /tmp/anh1121 */
 'use strict';
 var GOC = require('./kich_ban_751_tao_don.cjs').filter(function (x) { return x.ten === 'tao-don-thieu'; })[0];
 var DU = JSON.parse(JSON.stringify(GOC.du_lieu)), CQ = { mst: '', ten_cty: 'Uỷ ban nhân dân Phường Mẫu', dia_chi: '1 Đường Giả, Phường Mẫu', email: 'vanphong@vidu.test', mac_dinh: 1, so_lan: 2, lan_cuoi: '2026-12-20', ma: 'R1' };

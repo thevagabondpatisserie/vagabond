@@ -11,7 +11,7 @@ class VagabondHoaDon(Document):
 	def validate(self):
 		self.ma_so_thue = "".join(ch for ch in (self.ma_so_thue or "") if ch.isdigit())
 		if not self.ma_so_thue and (self.ten_cong_ty or "").strip():
-			# v1118: cơ quan nhà nước, trường, hội, khách nước ngoài không có mã số thuế.
+			# v1121: cơ quan nhà nước, trường, hội, khách nước ngoài không có mã số thuế.
 			return
 		if len(self.ma_so_thue) not in (10, 12, 13):
 			# 12 số: hộ kinh doanh, cá nhân dùng số định danh (Thông tư 86/2024/TT-BTC).

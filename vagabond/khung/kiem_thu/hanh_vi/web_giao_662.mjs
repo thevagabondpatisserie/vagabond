@@ -188,7 +188,7 @@ await ca('Máy chủ báo tổng đổi: không xoá giỏ, hiện câu, giữ s
   la('số giảm mới', G.web.gia.giam, 10000);
 });
 
-await ca('v1118 (Codex PR 1099) khách xin hoá đơn mà gõ 000: coi như không có mã, chỉ đòi tên và địa chỉ, không báo sai độ dài', async () => {
+await ca('v1121 (Codex PR 1099) khách xin hoá đơn mà gõ 000: coi như không có mã, chỉ đòi tên và địa chỉ, không báo sai độ dài', async () => {
   const {goc, vet, kho} = await moTrang();
   const G = kho.goiBan.G, soDon = () => vet.filter(x => x[1] === 'vagabond.don_quay.tao_don').length;
   await bam(nutThem(goc).find(n => n.props['data-them'] === 'BAWC00115'));

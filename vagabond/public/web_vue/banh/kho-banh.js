@@ -1480,7 +1480,7 @@ export function taoKho(moiTruong) {
     const raw = (S.f.mst || '').replace(/[^0-9]/g, '');
     if (raw !== S.f.mst) S.f.mst = raw;
     huyHen(mstHen);
-    /* v1118: mã số thuế không bắt buộc, ô trống thì không báo sai. */
+    /* v1121: mã số thuế không bắt buộc, ô trống thì không báo sai. */
     if (!T.soMst(raw)) { S.goi.mst = null; return; }
     /* Codex #462: 12 số là định danh cá nhân của chủ hộ kinh doanh, vagabond.api.tra_mst nhận 10, 12, 13. */
     if (raw.length !== 10 && raw.length !== 12 && raw.length !== 13) { S.goi.mst = [thuong(t('mst_sai_do_dai', 'Mã số thuế phải là 10 số, 12 số nếu là hộ kinh doanh, hoặc 13 số nếu là chi nhánh.'))]; return; }
@@ -1581,7 +1581,7 @@ export function taoKho(moiTruong) {
     if (gcMa.includes('di_ung') && !(S.f.note || '').trim()) {
       toast(t('gc_thieu_di_ung', 'Quý khách ghi rõ dị ứng với gì để bếp chuẩn bị đúng.')); return {buoc: 'ghi_chu', sel: '#f-note'};
     }
-    /* v1118: khách xin hoá đơn công ty mà gõ dở mã, hoặc không có mã mà thiếu tên, địa chỉ thì chỉ đúng ô. */
+    /* v1121: khách xin hoá đơn công ty mà gõ dở mã, hoặc không có mã mà thiếu tên, địa chỉ thì chỉ đúng ô. */
     if (S.CO.vat) {
       const thieu = T.thieuHoaDon(S.f.mst, S.f.cname, S.f.caddr);
       if (thieu === 'mst') { toast(t('mst_sai_do_dai', 'Mã số thuế phải là 10 số, 12 số nếu là hộ kinh doanh, hoặc 13 số nếu là chi nhánh.')); return {buoc: 'hoa_don', sel: '#f-mst'}; }

@@ -2,7 +2,7 @@
 """v1059: công ty hay xuất hoá đơn của khách (anh Việt 25/12/2026: "Trong phần thông tin của khách hàng anh cũng muốn
 là phải lưu luôn cả thông tin mà khách hay xuất hóa đơn, đó là thông tin công ty của khách").
 
-Hai nguồn, gộp theo mã số thuế; cơ quan nhà nước, trường, hội, khách nước ngoài không có mã (v1118) thì gộp theo tên:
+Hai nguồn, gộp theo mã số thuế; cơ quan nhà nước, trường, hội, khách nước ngoài không có mã (v1121) thì gộp theo tên:
 - hoá đơn bán của khách ở MỌI kênh (quầy, web, chat): đọc thẳng ô người mua trên hoá đơn, nên khách cũ có ngay,
   không ai phải nhập lại; số lần và lần cuối luôn đếm từ đây;
 - sổ Vagabond Cong Ty Khach: Sales thêm, sửa tay, và đơn lên từ Chat tư vấn khách có xuất hoá đơn. Sổ thắng hoá đơn cũ.

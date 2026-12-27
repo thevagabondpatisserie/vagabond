@@ -292,7 +292,7 @@ def _ngay_pancake(v):
 def _hoa_don_pancake(hd, so_erp=False):
 	"""Goi thong tin hoa don theo dung dinh dang invoice_info_list cua Pancake.
 
-	v1118: khách không có mã số thuế (cơ quan nhà nước, trường, hội, khách nước ngoài) thì sổ đơn ERP
+	v1121: khách không có mã số thuế (cơ quan nhà nước, trường, hội, khách nước ngoài) thì sổ đơn ERP
 	(so_erp) vẫn giữ tên, địa chỉ, email. Pancake thật chưa kiểm được có nhận khối thiếu mã nên không gửi."""
 	from vagabond import hoa_don_vat
 

@@ -10,7 +10,7 @@ function xhdTachMstNN(ten) {
   return m ? { ten: m[1].trim(), mst: m[2].trim() } : { ten: String(ten || '').trim(), mst: '' };
 }
 
-/* v1118 THUẦN: tờ có người mua thật để xuất hoá đơn: có mã số thuế, hoặc có tên riêng (cơ quan nhà nước,
+/* v1121 THUẦN: tờ có người mua thật để xuất hoá đơn: có mã số thuế, hoặc có tên riêng (cơ quan nhà nước,
    trường, hội, khách nước ngoài không có mã số thuế). */
 function xhdCoNguoiMua(r) {
   var ten = String((r || {}).vgb_xhd_ten || '').trim();

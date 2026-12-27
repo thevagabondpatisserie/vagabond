@@ -227,7 +227,7 @@ await ca('Gửi đơn: thứ tự chặn và đơn gửi đi đúng như trang c
   la('giỏ trống sau khi gửi', k.S.CART.length, 0);
 });
 
-await ca('v1118 (Codex PR 1099) khách xin hoá đơn công ty: không có mã số thuế thì cần tên và địa chỉ, gõ 0 như để trống, gõ dở mã thì báo; đủ thì đơn đi', async () => {
+await ca('v1121 (Codex PR 1099) khách xin hoá đơn công ty: không có mã số thuế thì cần tên và địa chỉ, gõ 0 như để trống, gõ dở mã thì báo; đủ thì đơn đi', async () => {
   const goi = [];
   const {mt, vet, chayHen} = moiTruong('2026-10-11T08:00:00', {'vagabond.don_hang.tao_don': () => ({ok: true, duong_dan: '/banh/xong/abc123'}),
     'vagabond.api.tra_mst': p => { goi.push(p.mst); return {ok: false}; }});
@@ -569,7 +569,7 @@ await ca('Codex #462: MST 12 số của hộ kinh doanh được tra tên; 11 s�
   la('11 số không gọi máy chủ', goi.length, 1);
   la('câu báo độ dài nói cả 12 số', k.S.goi.mst[0].chu, 'Mã số thuế phải là 10 số, 12 số nếu là hộ kinh doanh, hoặc 13 số nếu là chi nhánh.');
   k.S.f.mst = ''; k.lookupMst(); await chayHen();
-  la('v1118: xoá trống ô thì không báo sai, không gọi máy chủ', [k.S.goi.mst, goi.length], [null, 1]);
+  la('v1121: xoá trống ô thì không báo sai, không gọi máy chủ', [k.S.goi.mst, goi.length], [null, 1]);
 });
 
 await ca('Codex #462: tonDaThu chỉ bật sau lần hỏi tồn đầu, kể cả khi máy chủ lỗi (link chia sẻ chờ tới lúc này mới bị coi là hỏng)', async () => {

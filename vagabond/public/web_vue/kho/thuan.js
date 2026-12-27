@@ -544,13 +544,13 @@ export function dongHoaDonGhiChu(vat) {
   return `[HOÁ ĐƠN] MST ${mst}${ten ? ' · ' + ten : ''} (địa chỉ và email ở mục hoá đơn của đơn)`;
 }
 
-/* v1118: mã số thuế khách gõ, chỉ còn chữ số. Gõ 0 hay 000 là đơn vị không có mã, như ô trống
+/* v1121: mã số thuế khách gõ, chỉ còn chữ số. Gõ 0 hay 000 là đơn vị không có mã, như ô trống
    (cùng luật hoa_don_vat.doc_mst ở máy chủ). THUẦN. */
 export function soMst(v) {
   const so = String(v || '').replace(/[^0-9]/g, '');
   return /^0*$/.test(so) ? '' : so;
 }
-/* v1118: ô nào của khối hoá đơn công ty còn thiếu: 'mst' gõ dở, 'ten', 'dia_chi' (chỉ cần khi không có mã), '' là đủ. THUẦN. */
+/* v1121: ô nào của khối hoá đơn công ty còn thiếu: 'mst' gõ dở, 'ten', 'dia_chi' (chỉ cần khi không có mã), '' là đủ. THUẦN. */
 export function thieuHoaDon(mst, ten, diaChi) {
   const so = soMst(mst);
   if (so && ![10, 12, 13].includes(so.length)) return 'mst';

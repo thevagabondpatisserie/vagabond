@@ -354,7 +354,7 @@ def doc_hoa_don(hd):
 def loi_hoa_don_web(hd):
 	"""Câu lỗi của khối hoá đơn công ty khách gửi từ trang /banh, rỗng là nhận. THUẦN.
 
-	v1118 (Codex PR 1099): không có mã số thuế thì phải có tên và địa chỉ, gõ dở mã thì báo, cùng câu
+	v1121 (Codex PR 1099): không có mã số thuế thì phải có tên và địa chỉ, gõ dở mã thì báo, cùng câu
 	với đơn giao từ quầy. Có mã đúng dạng thì qua như trước: thiếu tên máy còn tra theo mã."""
 	from vagabond import hoa_don_vat
 

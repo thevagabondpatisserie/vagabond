@@ -837,6 +837,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_the_so_don_1085,
 	thu_trich_tin_1085,
 	thu_tep_khach_1087,
+	thu_ten_ham_that_1105,
 	thu_da_xem_1072,
 	# v1073 bánh làm để chụp hình trên Phiếu yêu cầu sản xuất (anh Việt 26/12/2026).
 	thu_banh_chup_hinh_1073,
@@ -852,8 +853,10 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_menu_dat_truoc_1100,
 	# v1103 ảnh món Pancake: hết nửa tiếng vẫn trả bản đang nhớ, việc nền hỏi lại.
 	thu_anh_mon_nen_1103,
-	# v1118 xuất hoá đơn cho khách không có mã số thuế (anh Việt 27/12/2026).
-	thu_hoa_don_khong_mst_1118,
+	# v1116 Chat tư vấn khách: đọc xong là rời Chưa trả lời (anh Việt chọn 27/12/2026).
+	thu_doc_la_roi_1116,
+	# v1121 xuất hoá đơn cho khách không có mã số thuế (anh Việt 27/12/2026).
+	thu_hoa_don_khong_mst_1121,
 )
 
 

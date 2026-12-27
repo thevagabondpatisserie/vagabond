@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1118: xuất hoá đơn cho khách không có mã số thuế (anh Việt 27/12/2026).
+"""v1121: xuất hoá đơn cho khách không có mã số thuế (anh Việt 27/12/2026).
 
 "Có những trường hợp công ty nhưng không có mã số thuế, hoặc là các cơ quan của nhà nước, nên phần này
 cũng không cần bắt buộc." Ba cái bẫy ca này giữ:
@@ -30,7 +30,7 @@ def _don(**hd):
 		{"company_tax_id": "", "company_name": TEN, "company_address": DC, "company_email": "vp@vidu.test"}, **hd)}]}
 
 
-@ca("v1118 đọc ô mã số thuế: trống, số 0, chữ không có thì qua; đủ 10, 12, 13 số thì nhận; gõ dở hay mã nước ngoài thì báo kèm cách để trống")
+@ca("v1121 đọc ô mã số thuế: trống, số 0, chữ không có thì qua; đủ 10, 12, 13 số thì nhận; gõ dở hay mã nước ngoài thì báo kèm cách để trống")
 def _doc_mst():
 	for s in (None, "", " ", "0", "000", "-", "không", "Không có", "ko", "N/A"):
 		la("không có mã: %r" % s, hoa_don_vat.doc_mst(s), ("", ""))
@@ -42,7 +42,7 @@ def _doc_mst():
 	dung("câu báo chỉ cách để trống", "để trống ô này" in hoa_don_vat.LOI_MST)
 
 
-@ca("v1118 khối hoá đơn trên thẻ đơn: không có mã thì chỉ cần tên thật; có mã thì như cũ, chưa có tên cũng lưu được")
+@ca("v1121 khối hoá đơn trên thẻ đơn: không có mã thì chỉ cần tên thật; có mã thì như cũ, chưa có tên cũng lưu được")
 def _the():
 	f = hoa_don_vat.loi_nguoi_mua
 	la("cơ quan, không mã", [f("", TEN), f("0", TEN), f(None, "Công đoàn Trường Mẫu")], ["", "", ""])
@@ -52,7 +52,7 @@ def _the():
 	la("mã gõ dở vẫn báo dù có tên", f("0100", TEN), hoa_don_vat.LOI_MST)
 
 
-@ca("v1118 đúng ca trong ảnh Sales gửi: thẻ Tạo đơn bật Xuất hoá đơn VAT, gõ 0, có tên và địa chỉ thì lưu được; sửa đơn trong sổ đơn cũng vậy")
+@ca("v1121 đúng ca trong ảnh Sales gửi: thẻ Tạo đơn bật Xuất hoá đơn VAT, gõ 0, có tên và địa chỉ thì lưu được; sửa đơn trong sổ đơn cũng vậy")
 def _hai_the():
 	p = {"mon": [], "vat": 1, "mst": "0", "ten_cty": TEN, "dia_chi_cty": DC, "email_hd": "vp@vidu.test"}
 	la("thẻ Tạo đơn", hop_thu_thuan.chuan_nhap(p, set(), set())[1], [])
@@ -67,7 +67,7 @@ def _hai_the():
 	la("mở lại đơn: ô xuất hoá đơn vẫn bật", (m["hd"], m["mst"], m["ten_cty"], m["dia_chi_cty"]), (1, "", TEN, DC))
 
 
-@ca("v1118 khách đặt giao trên web: không mã thì cần tên và địa chỉ; quầy nhận đủ thông tin và thấy trên thẻ đơn")
+@ca("v1121 khách đặt giao trên web: không mã thì cần tên và địa chỉ; quầy nhận đủ thông tin và thấy trên thẻ đơn")
 def _web():
 	hd = {"tax_code": "", "name": TEN, "address": DC, "email": ""}
 	la("nhận", don_quay.doc_hoa_don(hd), (hd, ""))
@@ -79,7 +79,7 @@ def _web():
 	la("không xin thì không có khối", don_quay.the_don(r, {"hoa_don": None})["xhd"], None)
 
 
-@ca("v1118 (Codex PR 1099) trang /banh: không có mã số thuế mà thiếu tên hay địa chỉ, hoặc gõ dở mã, thì máy chủ không nhận đơn; đủ thì nhận")
+@ca("v1121 (Codex PR 1099) trang /banh: không có mã số thuế mà thiếu tên hay địa chỉ, hoặc gõ dở mã, thì máy chủ không nhận đơn; đủ thì nhận")
 def _trang_banh():
 	def gui(**hd):
 		vet, tao_don = _moi_truong_tao_don(lambda v: _Tra(200, {"data": {"id": "91500"}}))
@@ -95,7 +95,7 @@ def _trang_banh():
 	la("không gửi khối", don_quay.loi_hoa_don_web(None), "")
 
 
-@ca("v1118 (Codex PR 1099) link khách tự điền: gõ 000 kèm tên, địa chỉ, email thì gửi lên được, mã đi lên là trống")
+@ca("v1121 (Codex PR 1099) link khách tự điền: gõ 000 kèm tên, địa chỉ, email thì gửi lên được, mã đi lên là trống")
 def _link_tu_dien():
 	js = """const fs=require('fs'),vm=require('vm');const o={},goi=[],bao=[];
 const el=id=>o[id]||(o[id]={value:'',style:{},focus(){}});
@@ -109,7 +109,7 @@ setTimeout(()=>console.log(JSON.stringify([bao,goi.length,goi[0]&&goi[0].include
 	la("node", json.loads(r.stdout or json.dumps(r.stderr[:400])), [["Đơn vị không có mã số thuế vui lòng điền địa chỉ trên hoá đơn."], 1, True, ""])
 
 
-@ca("v1118 thông tin công ty trên đơn sang đúng tờ hoá đơn: không mã số thuế, có mã số thuế, và không đè tên Sales đã sửa")
+@ca("v1121 thông tin công ty trên đơn sang đúng tờ hoá đơn: không mã số thuế, có mã số thuế, và không đè tên Sales đã sửa")
 def _sang_hoa_don():
 	kq = _dong_bo(_to(vgb_xhd_ten=MAC_DINH), _don())
 	la("cơ quan không mã", kq, {"vgb_xhd_ten": TEN, "vgb_xhd_mst": "", "vgb_xhd_dia_chi": DC, "vgb_xhd_email": "vp@vidu.test"})
@@ -123,7 +123,7 @@ def _sang_hoa_don():
 	la("đơn không xin hoá đơn", [hoa_don_vat.nguoi_mua_cua_don(o) for o in (None, {}, {"invoice_info_list": []}, {"invoice_info_list": [None]})], [("", "", "", "")] * 4)
 
 
-@ca("v1118 Công ty hay xuất hoá đơn nhớ được cơ quan không có mã: gộp theo tên, không nhặt tên cá nhân từ hoá đơn cũ")
+@ca("v1121 Công ty hay xuất hoá đơn nhớ được cơ quan không có mã: gộp theo tên, không nhặt tên cá nhân từ hoá đơn cũ")
 def _nho_cong_ty():
 	k = cong_ty_khach
 	x, loi = k.sach({"mst": "0", "ten_cty": TEN, "dia_chi": DC})
@@ -136,7 +136,7 @@ def _nho_cong_ty():
 	la("đã bỏ thì không hiện", [c["ten_cty"] for c in k.gop(hd, [{"mst": "", "ten_cty": TEN, "an": 1}])], ["Công ty A"])
 
 
-@ca("v1118 một nguồn: các cửa nhập đều gọi hàm chung, không nơi nào còn tự đếm độ dài mã số thuế")
+@ca("v1121 một nguồn: các cửa nhập đều gọi hàm chung, không nơi nào còn tự đếm độ dài mã số thuế")
 def _mot_nguon():
 	def doc(f):
 		with open(os.path.join(GOI, f), encoding="utf8") as x:
@@ -150,7 +150,7 @@ def _mot_nguon():
 	la("còn tự đếm", [f for f in ("ban_hang.py", "hop_thu_thuan.py", "don_erp_thuan.py", "don_quay.py", "don_hang.py") if tu_dem.search(doc(f))], [])
 
 
-@ca("v1118 màn app: hai dòng cùng công ty khi trùng mã, không mã thì trùng tên; tờ có tên riêng mà không mã vẫn tính là khách xin hoá đơn")
+@ca("v1121 màn app: hai dòng cùng công ty khi trùng mã, không mã thì trùng tên; tờ có tên riêng mà không mã vẫn tính là khách xin hoá đơn")
 def _man():
 	js = """const fs=require('fs'),vm=require('vm'),D=process.argv[1];
 function lay(f,ten){const s=fs.readFileSync(D+'/'+f,'utf8'),i=s.indexOf('function '+ten+'(');return s.slice(i,s.indexOf('\\n}\\n',i)+3)}

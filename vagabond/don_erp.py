@@ -283,7 +283,7 @@ def lay_qr(ma=None, gui_zalo=0):
 		con = hop_thu_don.link_the_cua(d)[0]
 		return {"the": 1, "link": trang_don.link_don(d, de_tra=True), "so_tien": int(con), "noi_dung": "", "anh": ""}
 	c, yc, minh_tinh, s84, ten = thanh_toan.chuan_bi_yeu_cau(ma)
-	ra = {"link": trang_don.link_don(d, de_tra=True) if d else thanh_toan.link_yeu_cau(c, yc), "so_tien": int(yc.so_tien or 0), "noi_dung": yc.noi_dung_ck or ma, "anh": qr_chuyen_khoan.anh_tu_chuoi(yc.qr_text)}
+	ra = {"link": trang_don.link_don(d, de_tra=True) if d else thanh_toan.link_yeu_cau(c, yc), "so_tien": int(yc.so_tien or 0), "noi_dung": yc.noi_dung_ck or ma, "anh": qr_chuyen_khoan.anh(yc.qr_text)}
 	if cint(gui_zalo):
 		kq = thanh_toan._gui_yeu_cau(c, yc, ma, "zalo", minh_tinh, s84, ten)
 		ra.update({"da_gui": kq["ok"], "loi_gui": "" if kq["ok"] else (kq["kenh"].get("zalo") or {}).get("loi") or "Zalo chưa nhận tin."})

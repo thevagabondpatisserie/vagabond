@@ -76,6 +76,26 @@ def _p(ma, sl=2, **k):
 		"loi_chuc": "Chúc vui", "ghi_chu": "Ít ngọt", "the": [], "thanh_toan": "chuyen_khoan", "sales": frappe.session.user, "vat": 0}, **k)
 
 
+@ca("v1112 nút Mã QR ở Quản lý đơn hàng đặt trước: đơn VGB chuyển khoản ra ảnh mã QR đúng tài khoản, đúng số còn thiếu, đúng mã đơn; không bút toán")
+def _ma_qr_don():
+	ma, tk = _banh(200000), {"bank": "MB", "stk": "0000965965", "ten": "TIEM KIEM 965"}
+	# thanh_toan nạp cfg, key từ đầu tệp nên _canh (thay ở lib) không tới; site của CI không có khoá Pancake.
+	with _canh(), patch("vagabond.tai_khoan.tk_cho", lambda *a, **k: tk), patch("vagabond.thanh_toan.cfg", lambda: frappe._dict(pancake_shop_id="965")), \
+			patch("vagabond.thanh_toan.key", lambda *a: "THU"):
+		d = _len(_p(ma))
+		if not d:
+			return
+		x = khong_nem("lấy mã QR", lambda: E.lay_qr(d["ma"])) or {}
+		la("đúng số còn thiếu, nội dung là mã đơn", (x.get("so_tien"), x.get("noi_dung"), x.get("the")), (d["tien"]["con"], d["ma"], None))
+		dung("có ảnh mã QR", str(x.get("anh")).startswith("data:image/svg+xml;base64,"))
+		dung("link trang của đơn", "/don-hang/%s-" % d["ma"] in str(x.get("link")))
+		from vagabond import qr_chuyen_khoan as Q
+
+		yc = frappe.get_all("Vagabond Yeu Cau TT", filters={"ma_don": d["ma"]}, fields=["qr_text"])
+		la("mã QR chở đúng tài khoản, số tiền, mã đơn", [y.qr_text for y in yc], [Q.ma_qr(tk, d["tien"]["con"], d["ma"])])
+		la("không bút toán", frappe.db.count("GL Entry", {"against_voucher": d["ma"]}), 0)
+
+
 def _sales_moi():
 	return frappe.get_doc({"doctype": "User", "email": "sales965-%s@vidu.test" % frappe.generate_hash(length=6), "first_name": "Sales Kiểm 965",
 		"send_welcome_email": 0}).insert(ignore_permissions=True).name
@@ -345,14 +365,14 @@ def _hoa_don():
 		dung("đơn ERP khoá theo hoá đơn đã ghi sổ", bool(F.ly_do_khoa(1, "", 1)))
 
 
-@ca("v1118 H10.5 cơ quan không có mã số thuế: thẻ Tạo đơn gõ 0 vẫn lên đơn; hoá đơn nháp mang đúng tên, địa chỉ, email, ô mã số thuế trống, tiền và thuế y như đơn không xin hoá đơn; không bút toán; khách được nhớ công ty")
+@ca("v1121 H10.5 cơ quan không có mã số thuế: thẻ Tạo đơn gõ 0 vẫn lên đơn; hoá đơn nháp mang đúng tên, địa chỉ, email, ô mã số thuế trống, tiền và thuế y như đơn không xin hoá đơn; không bút toán; khách được nhớ công ty")
 def _khong_mst():
 	from vagabond import ban_hang, cong_ty_khach
 	from vagabond.minvoice_an_toan import nguoi_mua
 
 	ma, ct, sales, khach = _banh(108000), nen.cong_ty(), _sales_moi(), _khach()
-	ten, dc = "Uỷ ban nhân dân Phường Mẫu 1118", "1 Đường Giả, Phường Mẫu"
-	hd = {"vat": 1, "mst": "0", "ten_cty": ten, "dia_chi_cty": dc, "email_hd": "vp1118@vidu.test"}
+	ten, dc = "Uỷ ban nhân dân Phường Mẫu 1121", "1 Đường Giả, Phường Mẫu"
+	hd = {"vat": 1, "mst": "0", "ten_cty": ten, "dia_chi_cty": dc, "email_hd": "vp1121@vidu.test"}
 
 	def nhap(**k):
 		d = _len(_p(ma, phi_giao=0, giam=16000, sales=sales, **k))["ma"]
@@ -363,8 +383,8 @@ def _khong_mst():
 			khong_nem("đồng bộ lại", lambda: ban_hang._upsert_hoa_don(C.doc(d), today(), ct, khach))
 		return frappe.get_doc("Sales Invoice", frappe.db.get_value("Sales Invoice", {"custom_pancake_id": d}))
 	with _canh(), patch.object(D, "_sales_hop_le", lambda: {sales}):
-		thuong, co_quan = nhap(sdt="0900001118"), nhap(**hd)
-		la("bốn ô người mua", [co_quan.get(k) or "" for k in ban_hang.TRUONG_XHD], [ten, "", dc, "vp1118@vidu.test"])
+		thuong, co_quan = nhap(sdt="0900001121"), nhap(**hd)
+		la("bốn ô người mua", [co_quan.get(k) or "" for k in ban_hang.TRUONG_XHD], [ten, "", dc, "vp1121@vidu.test"])
 		la("đơn không xin hoá đơn vẫn là người tiêu dùng", thuong.vgb_xhd_ten, ban_hang.XHD_MAC_DINH)
 		la("tiền, thuế, tài khoản không đổi vì khác người mua", [(flt(x.grand_total), flt(x.total_taxes_and_charges), x.docstatus,
 			[t.account_head for t in x.taxes], [i.income_account for i in x.items]) for x in (co_quan,)],
@@ -379,13 +399,13 @@ def _khong_mst():
 		la("bỏ được", [x for x in cong_ty_khach.cua(khach) if x["ten_cty"] == ten], [])
 
 
-@ca("v1118 yêu cầu hoá đơn của đơn web: đơn vị không có mã số thuế lưu được khi có tên; trống cả hai hay mã gõ dở thì không")
+@ca("v1121 yêu cầu hoá đơn của đơn web: đơn vị không có mã số thuế lưu được khi có tên; trống cả hai hay mã gõ dở thì không")
 def _yeu_cau_khong_mst():
 	def tao(**k):
-		return frappe.get_doc(dict({"doctype": "Vagabond Hoa Don", "ma_don": "KT1118" + frappe.generate_hash(length=8), "tinh_trang": "Chua xuat"}, **k)).insert(ignore_permissions=True)
-	d = khong_nem("có tên, không mã", lambda: tao(ten_cong_ty="Trường Mẫu 1118", dia_chi="1 Đường Giả"))
+		return frappe.get_doc(dict({"doctype": "Vagabond Hoa Don", "ma_don": "KT1121" + frappe.generate_hash(length=8), "tinh_trang": "Chua xuat"}, **k)).insert(ignore_permissions=True)
+	d = khong_nem("có tên, không mã", lambda: tao(ten_cong_ty="Trường Mẫu 1121", dia_chi="1 Đường Giả"))
 	nem("trống cả hai", lambda: tao())
-	nem("mã gõ dở", lambda: tao(ten_cong_ty="Trường Mẫu 1118", ma_so_thue="0100"))
+	nem("mã gõ dở", lambda: tao(ten_cong_ty="Trường Mẫu 1121", ma_so_thue="0100"))
 	from vagabond import ban_hang
 
-	la("sang hoá đơn", ban_hang._thong_tin_xhd({"note": ""}, d.ma_don), {"vgb_xhd_ten": "Trường Mẫu 1118", "vgb_xhd_mst": "", "vgb_xhd_dia_chi": "1 Đường Giả", "vgb_xhd_email": ""})
+	la("sang hoá đơn", ban_hang._thong_tin_xhd({"note": ""}, d.ma_don), {"vgb_xhd_ten": "Trường Mẫu 1121", "vgb_xhd_mst": "", "vgb_xhd_dia_chi": "1 Đường Giả", "vgb_xhd_email": ""})

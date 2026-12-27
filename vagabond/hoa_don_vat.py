@@ -175,7 +175,7 @@ def chuan_mst(s):
 	return ""
 
 
-# v1118 (anh Việt 27/12/2026): "Có những trường hợp công ty nhưng không có mã số thuế, hoặc là các
+# v1121 (anh Việt 27/12/2026): "Có những trường hợp công ty nhưng không có mã số thuế, hoặc là các
 # cơ quan của nhà nước, nên phần này cũng không cần bắt buộc." Mọi cửa nhập (thẻ Tạo đơn, sửa đơn,
 # quầy, web, link khách tự điền) hỏi MỘT hàm doc_mst: để trống thì qua, gõ dở thì nhắc.
 LOI_MST = (
