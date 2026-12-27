@@ -276,7 +276,12 @@ def ma_theo_hang(q):
 @frappe.whitelist()
 def hang_theo_ma():
 	"""{mã: chuỗi hãng} cho các ô tìm lọc ngay trên máy (vgbKhop trong 00-nen.js)."""
-	return hang_cua_mon() if frappe.has_permission("Item", "read") else {}
+	if not frappe.has_permission("Item", "read"):
+		return {}
+	hang = hang_cua_mon()
+	# Bảng này ra thẳng trình duyệt, nên chỉ giữ mã người đó được đọc (Codex #1075).
+	doc_duoc = frappe.get_list("Item", filters={"name": ["in", sorted(hang)]}, pluck="name", limit_page_length=0) if hang else []
+	return {ma: hang[ma] for ma in doc_duoc}
 
 
 def ten_khop(doctype, q, cot, gioi_han=2000):

@@ -78,6 +78,30 @@ def _loc_py():
 	la("xuất kho", [x["ma"] for x in xuat_kho.loc_va_xep(r, "bien xanh")], ["MON00001"])
 
 
+@ca("v1092 bảng hãng gửi về máy chỉ có mã người đó được đọc (Codex #1075)")
+def _quyen():
+	hoi = []
+
+	def get_list(dt, filters=None, **k):
+		hoi.append((dt, filters["name"][1]))
+		return ["MON00004"]
+	with um.patch.object(K, "hang_cua_mon", lambda: K.ghep_hang(DONG, C)), \
+			um.patch.object(K.frappe, "get_list", get_list, create=True), \
+			um.patch.object(K.frappe, "has_permission", lambda *a, **k: True, create=True):
+		la("chỉ mã được đọc", K.hang_theo_ma(), {"MON00004": "Hãng Sao"})
+		la("hỏi đủ các mã có hãng", hoi, [("Item", ["MON00001", "MON00002", "MON00003", "MON00004"])])
+		with um.patch.object(K.frappe, "has_permission", lambda *a, **k: False, create=True):
+			la("không có quyền đọc mã hàng", K.hang_theo_ma(), {})
+	la("không quyền thì không hỏi thêm", len(hoi), 1)
+
+
+@ca("v1092 app chạy nguyên trang: đăng nhập, tự nạp hãng, gõ hãng ở ô chọn mã ra đúng món (Codex #1075)")
+def _ca_trang():
+	r = subprocess.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "tim_theo_hang_1092.js")],
+		capture_output=True, text=True, timeout=120)
+	la("mã trả về", (r.returncode, "" if r.returncode == 0 else r.stdout + r.stderr), (0, ""))
+
+
 @ca("v1092 app: vgbKhop thấy MÃ trong mảng thì tính cả hãng, chưa nạp hãng vẫn tìm theo tên")
 def _js():
 	nen = open(os.path.join(BEP, "00-nen.js"), encoding="utf-8").read()

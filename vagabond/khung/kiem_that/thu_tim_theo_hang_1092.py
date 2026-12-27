@@ -14,6 +14,7 @@ import frappe
 
 from vagabond import tim_kiem as K, tim_mon as T
 from vagabond.khung.kiem_that.nen import ca, dung, la
+from vagabond.khung.kiem_that.thu_kho_quyen_585 import _ghi
 from vagabond.khung.kiem_that.thu_tim_mon_1014 import BOM_Q, CHUNG_Q, _mon, _tim
 
 
@@ -51,3 +52,25 @@ def _chay():
 	la("chung: bộ lọc nhóm không có", _tim(h2, CHUNG_Q, {"item_group": "zz khong co"}), [])
 	dung("bảng hãng cho app", h2 in K.hang_theo_ma().get(chung.name, ""))
 	frappe.local.vgb_hang_cua_mon = None
+
+
+@ca("v1092 người bị giới hạn theo từng mã hàng: bảng hãng và ô tìm không lộ mã ngoài quyền")
+def _quyen_1092():
+	o = K.O_HANG if frappe.db.has_column("Item", K.O_HANG) else "default_manufacturer_part_no"
+	with um.patch.object(K, "O_HANG", o):
+		x = "zq" + "".join(c for c in frappe.generate_hash(length=24) if c.isalpha())[:8]
+		duoc, cam = _mon_hang("Bột %s được xem" % x, hang="Hãng" + x), _mon_hang("Bột %s ngoài quyền" % x, hang="Hãng" + x)
+		u = _ghi(frappe.get_doc({"doctype": "User", "email": "kt1092-%s@example.test" % frappe.generate_hash(length=8),
+			"first_name": "Kiểm quyền 1092", "enabled": 1, "send_welcome_email": 0, "roles": [{"role": "Stock User"}]}))
+		_ghi(frappe.get_doc({"doctype": "User Permission", "user": u.name, "allow": "Item",
+			"for_value": duoc.name, "apply_to_all_doctypes": 1}))
+		frappe.local.vgb_hang_cua_mon = None
+		la("quản trị thấy cả hai", {duoc.name, cam.name} <= set(K.hang_theo_ma()), True)
+		frappe.set_user(u.name)
+		try:
+			la("bảng hãng", sorted(K.hang_theo_ma()), [duoc.name])
+			la("ô tìm app", [r["name"] for r in K.tim("Item", "Hãng" + x, cot='["name", "item_name"]')], [duoc.name])
+			la("ô chọn ERPNext", _tim("Hãng" + x, CHUNG_Q), [duoc.name])
+		finally:
+			frappe.set_user("Administrator")
+			frappe.local.vgb_hang_cua_mon = None
