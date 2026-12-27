@@ -10478,6 +10478,12 @@
     "mac_dinh": "Đăng nhập để thêm ngày sinh và nhận quà sinh nhật theo hạng thành viên.",
     "nhieu_dong": true
   },
+  "tv1117_cau_don": {
+    "ten": "Trang thành viên: câu trên ô đăng nhập khi khách vào từ link đơn hàng để dùng điểm",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Đăng nhập bằng số điện thoại đặt bánh để dùng điểm cho đơn {don}.",
+    "nhieu_dong": true
+  },
   "bgs890_td_trang": {
     "ten": "Bảng giá sỉ: Tiêu đề thẻ trình duyệt",
     "nhom": "banh_si",

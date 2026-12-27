@@ -84,11 +84,11 @@ def _so(n):
 	return "{:,}".format(int(n)).replace(",", ".")
 
 
-def _the(ma, *cot):
-	"""Thẻ đơn (Vagabond Don Hop Thu) của một mã đơn."""
+def _the(ma, *cot, khoa=False):
+	"""Thẻ đơn (Vagabond Don Hop Thu) của một mã đơn. khoa: khoá dòng rồi mới đọc."""
 	from vagabond import hop_thu_don
 
-	return frappe.db.get_value(hop_thu_don.DT, {"ma_don": ma, "trang_thai": "Đã lên đơn"}, ["name", "hoi_thoai"] + list(cot), as_dict=True)
+	return frappe.db.get_value(hop_thu_don.DT, {"ma_don": ma, "trang_thai": "Đã lên đơn"}, ["name", "hoi_thoai"] + list(cot), as_dict=True, for_update=khoa)
 
 
 def _ghi_vet(ma, chu):
@@ -168,7 +168,7 @@ def _cho_trang(d, da_tra, het_han):
 		return None
 	sdt = o.get("bill_phone_number")
 	if o.get("diem_tru"):
-		doi = not da_tra and not het_han and diem_web.phien_dung_so(sdt) and _mo(ma, o)
+		doi = not da_tra and not het_han and diem_web.phien_dung_so(sdt) and _mo(ma, o) and (_khach_duoc(sdt) or {}).get("name") == o.get("diem_khach")
 		return {"tt": "da_dung", "diem": int(o["diem_tru"]), "tien": int(o["tien_diem"]), "bo": 1 if doi else 0}
 	if da_tra or het_han:
 		return None
@@ -230,7 +230,7 @@ def dung(m=None, diem=None):
 @rate_limit(limit=20, seconds=600)
 def bo(m=None):
 	"""Khách đổi ý trước khi trả tiền."""
-	return _doi(m, lambda ma, o, khach: _tra_het(ma, o))
+	return _doi(m, lambda ma, o, khach: _tra_het(ma, o) if o.get("diem_khach") in (None, "", khach) else None)
 
 
 def _tru(ma, o, khach, xin):
@@ -288,11 +288,17 @@ def _doi(m, viec):
 
 		if o2.get("status") in S.DA_HUY or not _mo(d.ma_don, o2) or the_so_don.con_phai_tra(d.ma_don, dict(o2, id=d.ma_don, so_don_erp=1)) < 1:
 			return False
-		kq["doi"] = viec(d.ma_don, o2, kh["name"])
+		# Codex #1098: Sales đổi số người đặt trong lúc yêu cầu này chờ khoá thì phiên của số cũ hết quyền trên đơn.
+		so2 = o2.get("bill_phone_number")
+		kh2 = _khach_duoc(so2) if diem_web.phien_dung_so(so2) else None
+		if not kh2:
+			kq["doi"] = None
+			return False
+		kq["doi"] = viec(d.ma_don, o2, kh2["name"])
 		return bool(kq["doi"])
 
 	cua_don.sua(d.ma_don, {}, diem=doi)
-	n = kq.get("doi")
+	n = kq.get("doi", 0)
 	if n:
 		_ghi_vet(d.ma_don, "Khách %s %s điểm trên link thanh toán, khách còn phải trả %s." % ("tự dùng" if n > 0 else "bỏ dùng", _so(abs(n)),
 			S.vnd((cua_don.doc(d.ma_don) or {}).get("con_thu"))))
@@ -338,6 +344,10 @@ def quet_tra_diem(chi=None):
 	return n
 
 
+def _han_bo():
+	return get_datetime(add_days(nowdate(), -NGAY_BO_QUA))
+
+
 def _con_giu(chi=None):
 	"""Mã các đơn đã huỷ, hoặc quá ngày nhận mà chưa trả đồng nào, còn giữ điểm. Đọc từ sổ điểm nên không quét cả sổ đơn."""
 	from vagabond import diem_otp
@@ -350,14 +360,16 @@ def _con_giu(chi=None):
 	if not ds:
 		return []
 	return [r[0] for r in frappe.db.sql("select name from `tab%s` where name in %%s and (trang_thai in %%s or (ifnull(da_tra, 0) <= 0 and giao_luc < %%s))"
-		% cua_don.DT, (tuple(ds), S.DA_HUY, add_days(nowdate(), -NGAY_BO_QUA)))]
+		% cua_don.DT, (tuple(ds), S.DA_HUY, _han_bo()))]
 
 
 def tra_neu_bo(ma):
 	"""Trả hết điểm của một đơn đã huỷ hoặc bị bỏ. Kiểm lại dưới khoá."""
 	from vagabond import hop_thu_don, the_so_don
 
-	the = _the(ma, "du_lieu")
+	# Sang giao dịch mới rồi khoá thẻ trước, đơn sau (cùng thứ tự với Sửa đơn): mọi phép đọc dưới đây thấy bản mới nhất.
+	frappe.db.commit()
+	the = _the(ma, "du_lieu", khoa=True)
 	tra_truoc = (hop_thu_don._du_lieu(the) if the else {}).get("thanh_toan") in ("chuyen_khoan", "the")
 	kq = {}
 
@@ -368,7 +380,9 @@ def tra_neu_bo(ma):
 			vd = frappe.get_all("Van Don", filters={"pancake_id": ma}, pluck="trang_thai")
 			# Không chắc là khách bỏ (trả lúc nhận, đã trả một phần, quầy đã thu, bánh đã đi hay không rõ) thì giữ nguyên.
 			con = the_so_don.con_phai_tra(ma, dict(o, id=ma, so_don_erp=1))
-			if not tra_truoc or S.so(o.get("prepaid")) > 0 or con < o["total_price_after_sub_discount"] or not vd or [x for x in vd if x not in VD_CHUA_GIAO]:
+			# Codex #1098: ngày nhận cũng đọc lại dưới khoá, Sales có thể vừa dời ngày.
+			giao = frappe.db.sql("select giao_luc from `tab%s` where name=%%s for update" % cua_don.DT, (ma,))[0][0]
+			if not giao or get_datetime(giao) >= _han_bo() or not tra_truoc or S.so(o.get("prepaid")) > 0 or con < o["total_price_after_sub_discount"] or not vd or [x for x in vd if x not in VD_CHUA_GIAO]:
 				return False
 		kq["khach"], kq["o"] = o.get("diem_khach"), o
 		kq["n"] = -_tra_het(ma, o)

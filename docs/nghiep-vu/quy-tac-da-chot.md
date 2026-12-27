@@ -408,6 +408,7 @@
 - Đơn huỷ, bớt món, trả theo số cũ, quá ngày nhận 3 ngày chưa trả: hệ thống tự trả điểm. Hoá đơn đã ghi sổ thì không đổi tổng đơn nữa.
 - Ca chốt `thu_diem_don_1117` (khung và bench).
 - Mọi chỗ khách trừ điểm phải nhận được mã xác nhận qua cả Zalo và WhatsApp, khách tự chọn (27/12/2026 21:59).
+- Khách xác nhận số ở đúng trang đăng nhập The Vagabond Club, thẻ điểm dùng đúng kiểu thẻ Thành viên của trang đặt bánh; không vẽ thêm bước nhận mã riêng cho từng trang. Chữ cho khách ghi "giảm giá", không ghi "giảm tiền" hay "giảm số tiền" (27/12/2026 22:11).
 
 ## Đơn sỉ web có vận đơn như đơn lẻ (anh Việt 27/12/2026 15:48, v1102)
 - Đơn sỉ đã chốt ngày giao và đủ điều kiện tiền tự có đúng một vận đơn, phân công ở màn Đơn hàng. Quán điền địa chỉ giao lúc đặt, đơn sau tự điền.

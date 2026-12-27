@@ -83,13 +83,29 @@
   #tt .tong{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px;font-family:var(--sans);font-size:15px}
   #tt .tong b{font-size:18px;font-weight:600}
   #tt .da-tra{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:999px;background:rgba(79,219,242,.16);color:var(--cyan);font-size:13px;font-weight:600}
-  #tt .diem{display:flex;justify-content:space-between;align-items:center;gap:12px;font-family:var(--sans);font-size:16px;line-height:1.4}
-  #tt .diem b{color:var(--cyan);font-weight:600;white-space:nowrap}
-  #tt .diem+.nut{margin-top:12px}
-  #tt .o-ma{display:block;width:100%;height:56px;margin-top:14px;border-radius:14px;border:1px solid var(--line);background:#000;color:var(--paper);
-      font-family:var(--sans);font-size:24px;letter-spacing:8px;text-align:center}
-  #tt .o-ma:focus{outline:2px solid var(--cyan);outline-offset:1px}
-  #tt .bao{font-family:var(--sans);font-size:14px;line-height:1.5;color:#FDB738;margin-top:10px;min-height:21px}
+  /* Thẻ Thành viên, công tắc Dùng điểm: chép nguyên từ web_vue/banh/banh.css (thẻ cùng tên ở trang đặt bánh), ca thu_diem_don_1117 đối chiếu từng dòng. */
+  html body .tv-the{border-radius:20px;border:1px solid rgba(79,219,242,.45);background:linear-gradient(135deg,rgba(79,219,242,.14),rgba(79,219,242,.04));padding:16px;margin:4px 0 18px;color:var(--ink,#e9e4da)}
+  html body .tv-dau{display:flex;gap:14px;align-items:flex-start}
+  html body .tv-dia{flex:none;width:48px;height:48px;border-radius:50%;background:var(--cyan,#4FDBF2);color:var(--ink-on-cyan,#1A1A1A);display:flex;align-items:center;justify-content:center;font:700 14px var(--sans)}
+  html body .tv-tieu{display:block;font-size:16px;line-height:1.35;color:#fff;font-weight:600}
+  html body .tv-phu{display:block;font-size:13px;line-height:1.5;color:var(--fog,#b9b3a8);margin-top:4px}
+  html body .tv-nut{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:14px;border-radius:999px;border:1px solid var(--cyan,#4FDBF2);background:transparent;color:var(--cyan,#4FDBF2);font:700 13px var(--sans);letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+  html body .tv-nut:disabled{opacity:.55}
+  html body .tv-xac .tv-tieu{color:var(--cyan,#4FDBF2);font-size:14px;letter-spacing:.08em}
+  html body .tv-cong-tac{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin-top:14px;padding:10px 0;background:none;border:0;border-top:1px solid rgba(79,219,242,.25);color:inherit;text-align:left;cursor:pointer}
+  html body .tv-ct-chu{flex:1}
+  html body .tv-ct-chu b{display:block;font-size:15px;color:#fff;font-weight:600}
+  html body .tv-ct-chu small{display:block;font-size:13px;color:var(--fog,#b9b3a8);margin-top:2px}
+  html body .tv-cong-tac .ct{flex:none;width:48px;height:28px;border-radius:999px;background:#3a3a3a;position:relative;transition:background .2s}
+  html body .tv-cong-tac .ct i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+  html body .tv-cong-tac[aria-checked="true"] .ct{background:var(--cyan,#4FDBF2)}
+  html body .tv-cong-tac[aria-checked="true"] .ct i{left:23px}
+  /* "#tt *" ở đầu trang xoá lề của mọi thẻ: đặt lại đúng khoảng cách của các dòng trên. */
+  #tt .tv-the{margin:18px 0 0;padding:16px;font-family:var(--sans)}
+  #tt .tv-phu{margin-top:4px}#tt .tv-ct-chu small{margin-top:2px}
+  #tt .tv-nut{margin-top:14px;padding:0 16px}
+  #tt .tv-cong-tac{margin-top:14px;padding:12px 0 0;font-family:var(--sans)}
+  #tt a.tv-nut{text-decoration:none;text-align:center}
   #tt button:disabled{opacity:.5}
   #tt .loi{text-align:center;color:var(--fog);font-family:var(--sans);font-size:15px;padding:60px 10px}
   #tt .cuoi{text-wrap:balance;text-align:center;color:var(--fog);font-family:var(--sans);font-size:14px;margin-top:24px}
@@ -239,16 +255,22 @@
       (id ? '<button id="' + id + '">Sao chép</button>' : '') + '</div>' : '';
   }
 
-  /* Khách tự dùng điểm thành viên (anh Việt 27/12/2026). Màn con của trang link đơn: chưa xác thực thì chỉ mời xác thực số
-     đặt bánh, không hiện số dư, vì link có thể đã chuyển cho người khác. Số điểm, số tiền do máy chủ tính. */
-  function soDiem(n) { return (Number(n) || 0).toLocaleString('vi-VN') + ' điểm'; }
+  /* Khách tự dùng điểm thành viên (anh Việt 27/12/2026). Cùng thẻ Thành viên với trang đặt bánh; đăng nhập ở đúng trang
+     The Vagabond Club (/thanh-vien?don=<mã link>), xong quay về đây. Chưa đăng nhập thì không hiện số dư, vì link có thể đã
+     chuyển cho người khác. Số điểm, số tiền do máy chủ tính. */
+  function soDiem(n) { return (Number(n) || 0).toLocaleString('vi-VN'); }
   function theDiem(d) {
     var x = d.diem; if (!x) return '';
-    if (x.tt === 'da_dung') return '<div class="the"><div class="diem"><div>Đã dùng ' + soDiem(x.diem) + '</div><b>-' + vnd(x.tien) + '</b></div>' +
-      (Number(x.bo) ? '<button class="nut" id="ttDiemBo">Không dùng điểm nữa</button>' : '') + '</div>';
-    if (x.tt === 'dung_duoc') return '<div class="the"><div class="tieu">Điểm thành viên</div><div class="phu" style="margin-bottom:0">Quý khách có ' + soDiem(x.so_du) + '.<br>Đơn hàng này được giảm tối đa ' + vnd(x.tien) + '.</div>' +
-      '<button class="nut" id="ttDiemDung">Dùng ' + soDiem(x.diem) + '</button></div>';
-    return '<div class="the"><div class="tieu">Điểm thành viên</div><div class="phu" style="margin-bottom:0">Quý khách có thể dùng điểm thành viên<br>để giảm số tiền của đơn hàng này.</div><button class="nut" id="ttDiemMo">Dùng điểm thành viên</button></div>';
+    var khung = function (tieu, phu, than) {
+      return '<div class="tv-the" role="group" aria-label="Thành viên The Vagabond Club"><div class="tv-dau"><span class="tv-dia" aria-hidden="true">★</span><div><b class="tv-tieu">' + tieu + '</b><small class="tv-phu">' + phu + '</small></div></div>' + than + '</div>';
+    };
+    if (x.tt === 'can_xac_thuc') return khung('Dùng điểm thành viên', 'Đăng nhập The Vagabond Club<br>để dùng điểm giảm giá cho đơn này.',
+      '<a class="tv-nut" id="ttDiemMo" href="/thanh-vien?don=' + encodeURIComponent(ma) + '">Đăng nhập</a>');
+    var co = x.tt === 'da_dung';
+    if (co && !Number(x.bo)) return khung('Đã dùng ' + soDiem(x.diem) + ' điểm', 'Giảm giá ' + vnd(x.tien) + '.', '');
+    return khung('Điểm thành viên', co ? 'Đã dùng ' + soDiem(x.diem) + ' điểm cho đơn này.' : 'Quý khách có ' + soDiem(x.so_du) + ' điểm.',
+      '<button type="button" role="switch" class="tv-cong-tac" id="ttDiem" aria-checked="' + co + '"><span class="tv-ct-chu"><b>Dùng ' + soDiem(x.diem) + ' điểm cho đơn này</b>' +
+      '<small>Giảm giá ' + vnd(x.tien) + '.<br>Dùng tối đa một nửa tiền bánh.</small></span><span class="ct" aria-hidden="true"><i></i></span></button>');
   }
   function goiDiem(ham, than) {
     var f = new URLSearchParams(than); f.append('m', ma);
@@ -257,7 +279,7 @@
     return fetch('/api/method/vagabond.diem_don.' + ham, { method: 'POST', credentials: 'same-origin', headers: dau, body: f.toString() })
       .then(function (r) { return r.json(); }).then(function (j) { return (j && j.message) || {}; }).catch(function () { return {}; });
   }
-  function veMoi(d) { $('#ttBang').innerHTML = ''; dau = vet(d); ve(d); }
+  function veMoi(d) { dau = vet(d); ve(d); }
   function doiDiem(ham, than, nut) {
     nut.disabled = true;
     goiDiem(ham, than).then(function (r) {
@@ -267,50 +289,8 @@
     });
   }
   function noiDiem(d) {
-    var dung = $('#ttDiemDung'), bo = $('#ttDiemBo'), mo = $('#ttDiemMo');
-    if (dung) dung.onclick = function () { doiDiem('dung', { diem: d.diem.diem }, dung); };
-    if (bo) bo.onclick = function () { doiDiem('bo', {}, bo); };
-    if (mo) mo.onclick = function () { moXacThuc(d.diem); };
-  }
-  var CAU_MA = {
-    chua_mo: 'Kênh này hiện chưa gửi được mã. Quý khách vui lòng chọn kênh khác.', gui_qua_nhieu: 'Đã gửi nhiều mã. Quý khách vui lòng thử lại sau 30 phút.',
-    khong_gui_duoc: 'Chưa gửi được mã. Quý khách vui lòng thử lại hoặc chọn kênh khác.', ma_het_han: 'Mã đã hết hiệu lực. Quý khách vui lòng nhận mã mới.',
-    ma_khong_dung: 'Mã chưa đúng. Quý khách vui lòng nhập lại.', sai_qua_nhieu: 'Mã đã nhập sai quá nhiều lần. Quý khách vui lòng nhận mã mới.',
-    thieu_du_lieu: 'Quý khách vui lòng nhập đủ 6 số của mã.'
-  };
-  function cauMa(r) { return r.cau || CAU_MA[r.ly_do] || 'Chưa thực hiện được. Quý khách vui lòng thử lại.'; }
-  function moXacThuc(x) {
-    var b = $('#ttBang'), kenh = x.kenh || [], TEN = { zalo: 'Zalo', whatsapp: 'WhatsApp' };
-    b.innerHTML = '<div class="man"><div class="bang" role="dialog" aria-label="Xác thực số điện thoại"><div class="tieu">Xác thực số điện thoại</div>' +
-      '<div class="phu" style="margin-bottom:0">Mã gồm 6 số được gửi tới số điện thoại<br>đặt bánh có ba số cuối là ' + esc(x.duoi) + '.</div>' +
-      '<div id="ttMaO" hidden><input class="o-ma" id="ttMa" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Mã xác thực"><button class="nut chinh" id="ttMaXac">Xác nhận</button></div>' +
-      '<div class="bao" id="ttMaBao" role="status"></div>' +
-      kenh.map(function (k, i) { return '<button class="nut' + (i ? '' : ' chinh') + '" id="ttMa_' + esc(k) + '">Nhận mã qua ' + esc(TEN[k] || k) + '</button>'; }).join('') +
-      '<button class="nut" id="ttMaDong">Đóng</button></div></div>';
-    var bao = $('#ttMaBao'), o = $('#ttMa'), xac = $('#ttMaXac');
-    $('#ttMaDong').onclick = function () { b.innerHTML = ''; };
-    kenh.forEach(function (k) {
-      var n = $('#ttMa_' + k);
-      n.onclick = function () {
-        n.disabled = true; bao.textContent = 'Đang gửi mã…';
-        goiDiem('gui_ma', { kenh: k }).then(function (r) {
-          if (!r.ok) { n.disabled = false; bao.textContent = cauMa(r); return; }
-          bao.textContent = 'Mã đã được gửi qua ' + (TEN[k] || k) + '.';
-          $('#ttMaO').hidden = false; n.className = 'nut'; n.textContent = 'Gửi lại mã qua ' + (TEN[k] || k);
-          setTimeout(function () { n.disabled = false; }, 60000);
-          if (o.focus) o.focus();
-        });
-      };
-    });
-    xac.onclick = function () {
-      var so = String(o.value || '').replace(/\D/g, '');
-      if (so.length !== 6) { bao.textContent = CAU_MA.thieu_du_lieu; return; }
-      xac.disabled = true;
-      goiDiem('xac_thuc', { ma: so }).then(function (r) {
-        if (!r.ok) { xac.disabled = false; bao.textContent = cauMa(r); return; }
-        return hoi().then(function (d) { if (d.ok) veMoi(d); });
-      }).catch(function () { xac.disabled = false; bao.textContent = cauMa({}); });
-    };
+    var n = $('#ttDiem');
+    if (n) n.onclick = function () { if (d.diem.tt === 'da_dung') doiDiem('bo', {}, n); else doiDiem('dung', { diem: d.diem.diem }, n); };
   }
 
   function ve(d) {

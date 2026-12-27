@@ -3547,13 +3547,13 @@ Từ khoá: dùng điểm qua chat, trừ điểm đơn chat, điểm thành vi�
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Khách mua | Link của đơn trong tin nhắn | "Dùng điểm thành viên" |
+| Khách mua | Link của đơn trong tin nhắn | "Đăng nhập", "Dùng ... điểm cho đơn này" |
 | Sales | Chat tư vấn khách, tab Thông tin | Chỉ xem dòng "Điểm thành viên" |
 
 Từ bản 1117 khách tự dùng điểm cho đơn Sales lên từ chat. Sales không phải bấm gì.
 
-1. Khách mở link của đơn, bấm "Dùng điểm thành viên", nhập mã 6 số gửi về số điện thoại đặt bánh.
-2. Trang hiện số điểm của khách. Khách bấm "Dùng ... điểm".
+1. Khách mở link của đơn, ở thẻ "Dùng điểm thành viên" bấm "Đăng nhập". Trang The Vagabond Club gửi mã 6 số qua Zalo hoặc WhatsApp về số điện thoại đặt bánh. Nhập mã xong trang tự quay về đơn.
+2. Thẻ hiện số điểm của khách. Khách bật "Dùng ... điểm cho đơn này". Đổi ý trước khi trả tiền thì tắt.
 3. Số tiền, mã QR, link trả thẻ và tiền thu khi giao đổi theo. Chat có một dòng nội bộ báo số điểm.
 
 Luật như trang đặt bánh: 1 điểm = 1 đ, tối đa 50% tiền bánh, không trừ phí giao. Hạng AMBASSADOR, FAMILY, OWNER và quán sỉ không dùng điểm.

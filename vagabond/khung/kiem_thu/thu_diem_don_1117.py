@@ -26,6 +26,7 @@ from vagabond import diem_otp  # noqa: E402
 from vagabond import so_don_erp_thuan as S  # noqa: E402
 from vagabond import trang_don_thuan as TT  # noqa: E402
 
+SDT2 = "0900000118"
 MA, SDT, LINK = "VGB2612E0042", "0900000117", "vgb2612e0042-k7m2xq9p"
 CD = {"quy_doi": 1.0, "tran_pt": 50.0, "bill_toi_thieu": 10000.0}
 
@@ -88,6 +89,7 @@ class _Kho:
 		self.doc = {"du_lieu": json.dumps(self.o), "trang_thai": 0}
 		self.phien, self.hd, self.xe, self.vd, self.vet, self.yc, self.xong, self.zalo, self.khach, self.han = True, 0, 0, [], [], [], [], [], {"name": "KH", "vgb_hang": "GOLD"}, None
 		self.tt_the = "chuyen_khoan"
+		self.so_phien, self.giao = SDT, datetime.datetime(2026, 12, 20)
 		self.quay, self.kenh = 0, {"zalo": 1, "whatsapp": 1}
 
 	def so_du(self, *_a):
@@ -117,18 +119,18 @@ class _Kho:
 			def save(s):
 				k.doc.update({a: s[a] for a in ("du_lieu", "trang_thai") if a in s})
 
-		frappe_db = Doi(sql=lambda cau, ts=None, **kw: [[MA]] if "So Don" in cau or "Customer" in cau or "Hop Thu" in cau else [], commit=lambda: None, rollback=lambda: None,
+		frappe_db = Doi(sql=lambda cau, ts=None, **kw: [[self.giao]] if "giao_luc" in cau else [[MA]] if "So Don" in cau or "Customer" in cau or "Hop Thu" in cau else [], commit=lambda: None, rollback=lambda: None,
 			exists=lambda dt, loc=None: k.hd if dt == "Sales Invoice" else k.xe if dt == "Van Don" else 0, get_value=lambda dt, n, o, **kw: self.doc.get("phai_tra"), set_value=lambda *a, **kw: None)
 		the = Doi(name="DHT-1", ma_don=MA, tam=0, han_tra=self.han, hoi_thoai="HT", du_lieu=json.dumps({"thanh_toan": self.tt_the}), tong=0)
 		with ExitStack() as st:
 			for p in (um.patch.object(frappe, "db", frappe_db, create=True), um.patch.object(frappe, "get_doc", lambda *a, **kw: Ban(du_lieu=self.doc["du_lieu"]), create=True), um.patch.object(frappe, "enqueue", lambda *a, **kw: None, create=True),
 					um.patch.object(frappe, "get_all", lambda dt, **kw: list(self.vd) if dt == "Van Don" else list(self.yc), create=True), um.patch.object(C, "get_datetime", lambda x: datetime.datetime(2026, 12, 27) if x else None),
 					um.patch.object(C, "_san_pham", lambda items: SP), um.patch.object(C, "_ten_the", lambda: THE), um.patch.object(C, "_keo_ngay", lambda g: None), um.patch.object(C, "doc", self.don), um.patch.object(C, "quet_tien", lambda ds: self.quet and self.quet()),
-					um.patch.object(C, "xong_tien", lambda ma, bao=True: self.xong.append(ma)), um.patch.object(D, "_cd", lambda: CD), um.patch.object(D, "_the", lambda ma, *c: the), um.patch.object(D, "_ghi_vet", lambda ma, chu: self.vet.append(chu)),
+					um.patch.object(C, "xong_tien", lambda ma, bao=True: self.xong.append(ma)), um.patch.object(D, "_cd", lambda: CD), um.patch.object(D, "_the", lambda ma, *c, khoa=False: the), um.patch.object(D, "_han_bo", lambda: datetime.datetime(2026, 12, 24)), um.patch.object(D, "_ghi_vet", lambda ma, chu: self.vet.append(chu)),
 					um.patch.object(D, "dong_bo_tong", lambda ma: None), um.patch.object(D, "_mo", lambda ma, o: not self.hd and not self.xe), um.patch.object(D, "now_datetime", lambda: datetime.datetime(2026, 12, 27)), um.patch.object(D, "get_datetime", lambda x: x),
-					um.patch.object(D, "_khach_duoc", lambda sdt: self.khach if sdt == SDT else None),
+					um.patch.object(D, "_khach_duoc", lambda sdt: self.khach if sdt == SDT else {"name": "KH2"} if sdt == SDT2 else None),
 					_mo_dun_gia("khach_hang", _ghi_so_diem=lambda kh, d, loai, hd=None, gc="": self.so.append((kh, d, loai, gc))),
-					_mo_dun_gia("diem_web", phien_dung_so=lambda sdt: self.phien and sdt == SDT, _so_du_khoa=self.so_du), um.patch.object(diem_otp, "_so_du", self.so_du),
+					_mo_dun_gia("diem_web", phien_dung_so=lambda sdt: self.phien and sdt == self.so_phien, _so_du_khoa=self.so_du), um.patch.object(diem_otp, "_so_du", self.so_du),
 					_mo_dun_gia("the_so_don", con_phai_tra=lambda ma, o=None: max(0, o["con_thu"] - self.quay)), _mo_dun_gia("zalo_kich_ban", cho_hoan_diem=lambda *a: self.zalo.append(a)),
 					_mo_dun_gia("kenh_khach", kenh_mo=lambda c: self.kenh), _mo_dun_gia("thanh_toan", chuan_bi_yeu_cau=lambda ma: self.yc.append(self.don()["con_thu"])),
 					_mo_dun_gia("hop_thu_don", DT="Vagabond Don Hop Thu", _du_lieu=lambda d: json.loads(d["du_lieu"])),
@@ -205,6 +207,22 @@ def _khong_dung():
 	_khop("tiền vừa về đủ", k, 0)
 
 
+@ca("v1117 Codex #1098: Sales đổi số người đặt trong lúc yêu cầu của khách đang chờ khoá thì phiên của số cũ không trừ, không bỏ điểm; điểm của khách trước thì khách mới không bỏ được")
+def _doi_so():
+	k = _Kho()
+	k.quet = lambda: C.sua(MA, {"bill_phone_number": SDT2})
+	la("dùng điểm bị từ chối", k.chay(lambda: D.dung(LINK, "200000"))["ok"], 0)
+	_khop("số cũ không trừ", k, 0)
+	k = _Kho()
+	k.chay(lambda: D.dung(LINK, "200000"))
+	k.quet = lambda: C.sua(MA, {"bill_phone_number": SDT2})
+	la("bỏ điểm bị từ chối", k.chay(lambda: D.bo(LINK))["ok"], 0)
+	_khop("số cũ không bỏ", k, 200000)
+	k.so_phien = SDT2
+	la("khách mới không bỏ điểm của khách trước", (k.trang()["bo"], k.chay(lambda: D.bo(LINK))["ok"]), (0, 0))
+	_khop("giữ nguyên", k, 200000)
+
+
 @ca("v1117 đơn đang giữ điểm mà khách chuyển theo số cũ, Sales bớt món hay huỷ: trả điểm ngay trong lượt ghi đơn, đơn thành đủ tiền; làm lại không trả thêm; hoá đơn đã ghi sổ thì không đổi tổng")
 def _tra_lai():
 	def co():
@@ -248,7 +266,7 @@ def _luoi():
 
 	la("bỏ không trả", thu(), [True, False])
 	la("huỷ mà còn giữ", thu(vd=(), don={"status": 6}), [True, False])
-	la("giữ nguyên", [thu(tt_the="tien_mat")[0], thu(don={"cash": 50000})[0], thu(vd=("Đã giao",))[0], thu(vd=("Chờ khách lấy",))[0], thu(vd=())[0], thu(quay=1000)[0], thu(hd=1)[0]], [False] * 7)
+	la("giữ nguyên", [thu(tt_the="tien_mat")[0], thu(don={"cash": 50000})[0], thu(vd=("Đã giao",))[0], thu(vd=("Chờ khách lấy",))[0], thu(vd=())[0], thu(quay=1000)[0], thu(hd=1)[0], thu(giao=datetime.datetime(2026, 12, 30))[0], thu(giao=None)[0]], [False] * 9)
 
 
 @ca("v1117 mã xác thực gửi về số đọc từ đơn, không nhận số từ trang, không trả số về trang")
@@ -265,14 +283,22 @@ def _ma():
 		la("khách không đủ điều kiện thì không gửi tin", (k.chay(lambda: D.gui_ma(LINK, "zalo"))["ok"], len(gui)), (0, 3))
 
 
-@ca("v1117 trang link chạy thật: mời xác thực không lộ số dư, nhập mã rồi dùng điểm, số tiền đổi ngay, bỏ dùng được; hộp nhập mã không bị vẽ lại khi trang tự hỏi")
+@ca("v1117 trang link và trang đăng nhập Club chạy thật: chưa đăng nhập không lộ số dư; Club hỏi mã qua Zalo hoặc WhatsApp cho đúng số trên đơn rồi quay về đơn; bật tắt Dùng điểm thì số tiền đổi theo")
 def _js():
 	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/diem_don_1117.js"], capture_output=True, text=True, timeout=60)
-	try:
-		ra = json.loads(r.stdout or "{}")
-	except ValueError:
-		ra = {"loi": (r.stdout + r.stderr)[-600:]}
-	la("trang", ra or r.stderr[-600:], {"moi": True, "khong_lo": True, "gui": True, "whatsapp": True, "giu_hop": True, "sai_ma": True, "vao": True, "dung": True, "bo": True, "da_doi": True, "khong_khoi": True, "tra_khi_nhan": True})
+	la("mọi điều đều đúng", (r.stdout or r.stderr)[-600:], '["đủ 15"]')
+
+
+@ca("v1117 thẻ Điểm thành viên trên link đơn dùng đúng kiểu thẻ Thành viên của trang đặt bánh, không vẽ kiểu riêng")
+def _mot_kieu():
+	import re
+
+	def lay(tep):
+		return [x.strip() for x in open(tep, encoding="utf-8") if re.match(r"\s*html body \.(tv-the|tv-dau|tv-dia|tv-tieu|tv-phu|tv-nut|tv-xac|tv-cong-tac|tv-ct-chu)\b", x)]
+
+	goc = lay("vagabond/public/web_vue/banh/banh.css")
+	dung("có đọc được", len(goc) > 10)
+	la("trùng từng dòng", lay("vagabond/trang/tt.html"), goc)
 
 
 @ca("v1117 lịch trả điểm có chạy; chữ trên trang viết trang trọng")

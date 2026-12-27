@@ -14,6 +14,10 @@
   })();
   const maQuay = ten => String(thamSo.get(ten) || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 20).toUpperCase();
   const quayQua = maQuay('qua'), quayBang = maQuay('bang');
+  /* v1117 (anh Việt 27/12/2026): khách bấm Đăng nhập trên link đơn hàng (/don-hang/<mã>) để dùng điểm. Mã xác thực gửi về
+     số đặt bánh máy chủ đọc từ đơn, trang chỉ thấy ba số cuối; xong thì quay về đúng đơn. */
+  const maDon = String(thamSo.get('don') || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 64);
+  let soDon = '';
   /* v821 (anh Việt chọn A 15/12/2026): khách vào từ lời mời Club (#ho-so) thì
      đăng nhập xong mở thẳng tab Hồ sơ, câu mời trên trang đăng nhập nói việc thêm ngày sinh. */
   const tuLoiMoi = (function () { try { return typeof location !== 'undefined' && String(location.hash || '') === '#ho-so'; } catch (e) { return false; } })();
@@ -35,7 +39,7 @@
     get ho_so_thieu(){return C('tv6_ly_ho_so', 'Quý khách điền đủ tên, ngày sinh và đồng ý nhận tin Zalo để nhận quà.');},
     get khong_tao_duoc(){return C('tv6_ly_tao', 'Chưa tạo được hồ sơ. Nhắn Zalo cho chúng tôi để được hỗ trợ.');}};
   function bao(s,loi){const o=tim('trang-thai');o.textContent=s;o.classList.toggle('loi',!!loi);if(loi&&o.scrollIntoView)o.scrollIntoView({block:'center',behavior:'smooth'});}
-  async function api(ham,noiDung){const c={credentials:'same-origin',cache:'no-store'};if(noiDung){c.method='POST';c.headers={'Content-Type':'application/json','X-Frappe-CSRF-Token':document.querySelector('meta[name=csrf-token]').content};c.body=JSON.stringify(noiDung);}const r=await fetch('/api/method/vagabond.thanh_vien.'+ham,c);const d=await r.json();if(!r.ok||!d.message)throw new Error((chuWeb("thanh_vien_dd35ada44", "Chưa kết nối được. Thử lại sau ít phút.")));return d.message;}
+  async function api(ham,noiDung){const c={credentials:'same-origin',cache:'no-store'};if(noiDung){c.method='POST';c.headers={'Content-Type':'application/json','X-Frappe-CSRF-Token':document.querySelector('meta[name=csrf-token]').content};c.body=JSON.stringify(noiDung);}const r=await fetch('/api/method/vagabond.'+(maDon&&(ham==='gui_ma'||ham==='xac_thuc')?'diem_don.':'thanh_vien.')+ham,c);const d=await r.json();if(!r.ok||!d.message)throw new Error((chuWeb("thanh_vien_dd35ada44", "Chưa kết nối được. Thử lại sau ít phút.")));return d.message;}
   function tao(the,chu,lop){const e=document.createElement(the);e.textContent=chu==null?'':chu;if(lop)e.className=lop;return e;}
   function an(el, co) { if (!el) return; if (co) el.setAttribute('hidden', ''); else el.removeAttribute('hidden'); }
   const so = v => Number(v || 0).toLocaleString('vi-VN');
@@ -757,8 +761,8 @@
   /* v767: kênh của nút theo id (nút Zalo là nút gửi mặc định khi không rõ). */
   const kenhNut=n=>(n&&n.id==='nut-gui-wa')?'whatsapp':'zalo';
   const loiKenh=k=>k==="whatsapp"?chuWeb("tv767_loi_wa","Chưa gửi được mã qua WhatsApp. Kiểm tra số có dùng WhatsApp, hoặc bấm Nhận mã qua Zalo."):chuWeb("tv767_loi_zalo","Chưa gửi được mã qua Zalo. Bấm Nhận mã qua WhatsApp để nhận bằng cách khác.");
-  tim('gui-ma').onsubmit=async e=>{e.preventDefault();const kenh=e.submitter?((e.submitter.dataset&&e.submitter.dataset.kenh)==="whatsapp"?"whatsapp":"zalo"):kenhNut(nutMa().find(n=>n.type!=='button'));nutMa().forEach(n=>n.disabled=true);try{const so=tim('sdt').value;const d=await api('gui_ma',{sdt:so,kenh});if(!d.ok)throw new Error((d.ly_do==="khong_gui_duoc"||(d.ly_do==="chua_mo"&&d.kenh))?loiKenh(d.kenh||kenh):(lyDo[d.ly_do]||(chuWeb("thanh_vien_f23771e85", "Chưa gửi được mã. Thử lại sau."))));soDaGui=so;an(tim('xac-thuc'),false);an(tim('buoc-2'),false);if(tim('buoc-2'))tim('buoc-2').className='on';tim('ma').focus();bao(d.kenh==="whatsapp"?C("tv653_da_gui_wa","Mã đã gửi qua WhatsApp tới số {so}. Mã có hiệu lực 5 phút.",{so:d.so||""}):(chuWeb("thanh_vien_593248be0", "Đã gửi mã qua Zalo. Mã có hiệu lực 5 phút.")));}catch(e){bao(e.message,true);}finally{nutMa().forEach(n=>n.disabled=false);}};
-  tim('xac-thuc').onsubmit=async e=>{e.preventDefault();tim('nut-xac-thuc').disabled=true;try{const d=await api('xac_thuc',{sdt:soDaGui,ma:tim('ma').value});if(!d.ok)throw new Error(lyDo[d.ly_do]||(chuWeb("thanh_vien_b345af644", "Không xác thực được. Gửi mã mới.")));tim('ma').value='';await hoSo();}catch(e){bao(e.message,true);}finally{tim('nut-xac-thuc').disabled=false;}};
+  tim('gui-ma').onsubmit=async e=>{e.preventDefault();const kenh=e.submitter?((e.submitter.dataset&&e.submitter.dataset.kenh)==="whatsapp"?"whatsapp":"zalo"):kenhNut(nutMa().find(n=>n.type!=='button'));nutMa().forEach(n=>n.disabled=true);try{const so=tim('sdt').value;const d=await api('gui_ma',maDon?{m:maDon,kenh}:{sdt:so,kenh});if(!d.ok)throw new Error((d.ly_do==="khong_gui_duoc"||(d.ly_do==="chua_mo"&&d.kenh))?loiKenh(d.kenh||kenh):(lyDo[d.ly_do]||(chuWeb("thanh_vien_f23771e85", "Chưa gửi được mã. Thử lại sau."))));soDaGui=so;an(tim('xac-thuc'),false);an(tim('buoc-2'),false);if(tim('buoc-2'))tim('buoc-2').className='on';tim('ma').focus();bao(d.kenh==="whatsapp"?C("tv653_da_gui_wa","Mã đã gửi qua WhatsApp tới số {so}. Mã có hiệu lực 5 phút.",{so:d.so||soDon}):(chuWeb("thanh_vien_593248be0", "Đã gửi mã qua Zalo. Mã có hiệu lực 5 phút.")));}catch(e){bao(e.message,true);}finally{nutMa().forEach(n=>n.disabled=false);}};
+  tim('xac-thuc').onsubmit=async e=>{e.preventDefault();tim('nut-xac-thuc').disabled=true;try{const d=await api('xac_thuc',maDon?{m:maDon,ma:tim('ma').value}:{sdt:soDaGui,ma:tim('ma').value});if(!d.ok)throw new Error(lyDo[d.ly_do]||(chuWeb("thanh_vien_b345af644", "Không xác thực được. Gửi mã mới.")));tim('ma').value='';if(maDon)return veLinkDon();await hoSo();}catch(e){bao(e.message,true);}finally{tim('nut-xac-thuc').disabled=false;}};
   /* Đủ 6 số là tự gửi, không phải bấm nút. */
   tim('ma').oninput = () => { const o = tim('ma'); o.value = String(o.value || '').replace(/\D/g, '').slice(0, 6); if (o.value.length === 6 && !tim('nut-xac-thuc').disabled) tim('xac-thuc').onsubmit({ preventDefault() {} }); };
   tim('form-qua').onsubmit = async e => {
@@ -799,12 +803,29 @@
   tim('nut-in').onclick = () => { if (typeof window.print === 'function') window.print(); };
   tim('thoat').onclick=async()=>{tim('thoat').disabled=true;try{await api('thoat',{});moDangNhap();tim('don').replaceChildren();tim('diem').textContent='';tim('ten').textContent='';duLieu=null;bao((chuWeb("thanh_vien_e2bfc6a0f", "Đã đăng xuất.")));}catch(e){bao(e.message,true);}finally{tim('thoat').disabled=false;}};
 
+  /* ---------- vào từ link đơn hàng ---------- */
+  function veLinkDon() { location.assign('/don-hang/' + encodeURIComponent(maDon)); }
+  /* Đơn không còn chờ đăng nhập (đã đăng nhập đúng số, đã trả, hết hạn) thì trả khách về đơn. */
+  async function moTuDon() {
+    const r = await fetch('/api/method/vagabond.thanh_toan.xem?m=' + encodeURIComponent(maDon), { credentials: 'same-origin', cache: 'no-store' });
+    const d = (await r.json()).message || {}, x = d.diem || {};
+    if (x.tt !== 'can_xac_thuc') { veLinkDon(); return; }
+    moDangNhap();
+    soDon = '*** *** ' + x.duoi;
+    const o = tim('sdt'); o.value = soDon; o.readOnly = true;
+    an(tim('nut-dang-ky'), true);
+    const cau = document.querySelector('.cl-cau');
+    if (cau) cau.textContent = C('tv1117_cau_don', 'Đăng nhập bằng số điện thoại đặt bánh để dùng điểm cho đơn {don}.', { don: d.ma_don || '' });
+    bao('');
+  }
+
   /* ---------- bắt đầu ---------- */
   try {
     sanSang = await api('san_sang');
     if (quayBang) { veBang(sanSang); return; }
     if (sanSang.qua && sanSang.qua.uu_dai) tim('qua-gia').textContent = soQua(sanSang.qua.uu_dai);
-    if (!await hoSo()) {
+    if (maDon) await moTuDon();
+    if (maDon ? soDon : !await hoSo()) {
       /* v767: kênh nào chưa mở thì ẩn nút kênh đó và đổi thành nút thường, để
          Enter trong ô số gửi qua kênh còn mở (Codex #703). Máy cũ chưa trả
          kenh_ma thì giữ cả hai. */
@@ -812,7 +833,7 @@
       nutMa().forEach(n => { if (mo[kenhNut(n)] === 0) { an(n, true); n.type = 'button'; } });
       if (!sanSang.otp) { nutMa().forEach(n => n.disabled = true); bao(lyDo.chua_mo); }
       /* v658: trang đăng nhập Club đã có câu mời riêng (khối CLUB), dòng trạng thái để trống tới khi có việc cần báo. */
-      else bao(quayQua ? C('tv767_qua_bat_dau', 'Nhập số điện thoại để nhận quà.') : '');
+      else if (!maDon) bao(quayQua ? C('tv767_qua_bat_dau', 'Nhập số điện thoại để nhận quà.') : '');
       if (tuLoiMoi && !quayQua) {
         const cau = document.querySelector('.cl-cau');
         if (cau) cau.textContent = C('tv821_cau_moi', 'Đăng nhập để thêm ngày sinh và nhận quà sinh nhật theo hạng thành viên.');
