@@ -20,6 +20,16 @@ Sửa: Nút Mã QR của đơn mã VGB ở màn Đơn hàng mở được mã QR
 Sửa: Ảnh giao hàng trên trang đơn của khách phủ hết khung, không hở mép phải. | Khách mở link của đơn: thanh toán và trạng thái đơn hàng
 Sửa: Chọn video hay tài liệu ở kênh TikTok thì app báo ngay TikTok chỉ nhận ảnh. | Chat tư vấn khách: gửi ảnh, video, báo giá cho khách
 
+## v1101
+- Chấm công, đồng ý dữ liệu chấm công
+- Bật thông báo trên điện thoại
+- Hồ sơ giám đốc tự duyệt
+Mới: Ai còn tắt mục đồng ý chấm công (vị trí và mạng, thiết bị, ảnh) thì mỗi lần vào app hiện hộp nhắc, bấm Đồng ý là xong. | Chấm công, đồng ý dữ liệu chấm công
+Sửa: Chưa đồng ý đủ thì không Vào ca, không Ra ca được, thôi cho chấm rồi chờ quản lý duyệt. | Chấm công, đồng ý dữ liệu chấm công
+Sửa: Hồ sơ của giám đốc không bắt buộc mục nào ngoài ngày sinh và không bị nhắc thiếu. | Hồ sơ giám đốc tự duyệt
+Sửa: Màn Chấm công luôn có dòng Đồng ý dữ liệu chấm công để xem lại lựa chọn; thẻ nhắc lên đầu màn. | Chấm công, đồng ý dữ liệu chấm công
+Việc mọi bộ phận: Mở app thấy hộp Đồng ý để chấm công thì đọc rồi bấm Đồng ý, điện thoại hỏi thì chọn Cho phép. Chưa đồng ý thì không Vào ca, Ra ca được. | Chấm công, đồng ý dữ liệu chấm công
+
 ## v1100
 - Duyệt menu bánh đặt trước của tháng
 - Web nhận bánh ổ đặt trước tới tháng sau: ngày cuối và số bánh mỗi ngày

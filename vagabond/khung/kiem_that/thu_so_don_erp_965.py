@@ -79,7 +79,9 @@ def _p(ma, sl=2, **k):
 @ca("v1105 nút Mã QR ở Quản lý đơn hàng đặt trước: đơn VGB chuyển khoản ra ảnh mã QR đúng tài khoản, đúng số còn thiếu, đúng mã đơn; không bút toán")
 def _ma_qr_don():
 	ma, tk = _banh(200000), {"bank": "MB", "stk": "0000965965", "ten": "TIEM KIEM 965"}
-	with _canh(), patch("vagabond.tai_khoan.tk_cho", lambda *a, **k: tk):
+	# thanh_toan nạp cfg, key từ đầu tệp nên _canh (thay ở lib) không tới; site của CI không có khoá Pancake.
+	with _canh(), patch("vagabond.tai_khoan.tk_cho", lambda *a, **k: tk), patch("vagabond.thanh_toan.cfg", lambda: frappe._dict(pancake_shop_id="965")), \
+			patch("vagabond.thanh_toan.key", lambda *a: "THU"):
 		d = _len(_p(ma))
 		if not d:
 			return
