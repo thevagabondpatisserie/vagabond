@@ -734,11 +734,11 @@ function sddNhieuDon(kq) {
   if (isSales()) ds.push({ value: 'gop', label: 'Gộp chuyến', icon: '🧺', phu: 'Chọn nhiều đơn, giao cho một người' }, { value: 'tuyen', label: 'Xếp tuyến ngày ' + nhan, icon: '🧭', phu: 'Hệ thống xếp thứ tự chạy, bạn duyệt' });
   ds.push({ value: 'in', label: 'In phiếu giao hàng', icon: '🖨️', phu: 'Chọn nhiều đơn rồi in một lần' });
   if (tien) ds.push({ value: 'cod', label: 'Đối soát COD ngày ' + nhan, icon: '💵', phu: 'Tiền thu hộ nhân viên giao hàng nộp về' },
-    { value: 'dong_bo', label: 'Cập nhật đơn ngày ' + nhan, icon: '🔄', phu: 'Kéo đơn mới và thay đổi của đơn Pancake cũ' },
-    { value: 'tay', label: 'Tạo vận đơn tay', icon: '✍️', phu: 'Giao món không có đơn trên hệ thống' });
+    { value: 'dong_bo', label: 'Cập nhật đơn ngày ' + nhan, icon: '🔄', phu: 'Kéo đơn mới và thay đổi của đơn Pancake cũ' });
+  if (isSales()) ds.push({ value: 'tay', label: 'Tạo vận đơn tay', icon: '✍️', phu: 'Giao món không có đơn trên hệ thống' });
   sheet('Giao nhiều đơn', ds, '', async function (o) {
     if (o.value === 'gop' || o.value === 'in') { sdd.chon = { de: o.value, ngay: '', ds: {} }; sdd.tt = o.value === 'gop' ? 'gan' : ''; return sddVeLai(); }
-    if (o.value === 'tay') return go(scrVdTao);
+    if (o.value === 'tay') return vdMoTaoTay(ngay);
     vdNgay = ngay;
     if (o.value === 'tuyen') return go(scrVdTuyen);
     if (o.value === 'cod') return go(scrVdCod);

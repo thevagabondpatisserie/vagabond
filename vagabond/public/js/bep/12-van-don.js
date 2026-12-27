@@ -758,6 +758,12 @@ var VD_KENH_TAO = [
   { ten: 'Lalamove', mo: 'Đặt tay trên app Lalamove rồi ghi mã vào đơn' },
   { ten: 'Khách tự lấy', icon: '🏬', mo: 'Khách ra tiệm nhận, không cần shipper' }
 ];
+/* Tạo vận đơn tay cho ngày đang xem. Phiếu chưa gõ gì thì đổi theo ngày mới, đang soạn dở thì giữ nguyên. */
+function vdMoTaoTay(ngay) {
+  vdNgay = ngay;
+  if (vdTay && !vdTay.si && !vdTay.ma && !vdTay.khach && !vdTay.sdt && !vdTay.diachi && !vdTay.cod && !vdTay.gio) vdTay.ngay = ngay;
+  return go(scrVdTao);
+}
 async function scrVdTao() {
   if (!isSales()) return baoTin('Chỉ sales tạo được vận đơn.');
   if (!vdTay) vdTay = { si: '', ma: '', khach: '', sdt: '', diachi: '', ngay: vdNgay || today(), gio: '', kenh: 'Shipper nội bộ', cod: '' };

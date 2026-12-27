@@ -158,6 +158,22 @@ function chuNut(a) { return CHU.map(function (m) { var n = a.nut(m); return m + 
   la('không gộp khác ngày, không gộp đơn đã giao', Object.keys(a.g.sdd.chon.ds), ['VD-A1']);
   a.g.sdd.chon = null;
 
+  /* Codex vòng 2: việc trong Giao nhiều đơn làm cho đúng ngày đang xem, kể cả Tạo vận đơn tay. */
+  var nd = napApp(['Sales User']); await nd.mo();
+  async function xemNgay(d) { var o = nd.tl.getElementById('sddNgayO'); o.value = d; o.onchange(); await nghi(); }
+  async function chonViec(v) { nd.sheet = []; await nd.bam(nd.tl.getElementById('sddNhieu')); nd.sheet[0].chon({ value: v }); await nghi(); }
+  async function veDon() { nd.g.go(nd.g.scrSoDonDatTruoc, true); await nghi(); }
+  await xemNgay('2026-11-21'); await chonViec('tay');
+  la('Tạo vận đơn tay: ngày giao là ngày đang xem', [nd.g.vdTay.ngay, /id="vdtNgay" value="2026-11-21"/.test(nd.tl.getElementById('vgb').innerHTML)], ['2026-11-21', true]);
+  await veDon(); await xemNgay('2026-11-22'); await chonViec('tay');
+  la('mở rồi quay ra, xem ngày khác: phiếu còn trống thì theo ngày mới', nd.g.vdTay.ngay, '2026-11-22');
+  nd.g.vdTay.khach = 'Khách Giả'; await veDon(); await xemNgay('2026-11-23'); await chonViec('tay');
+  la('phiếu đang soạn dở: giữ nguyên ngày và khách', [nd.g.vdTay.ngay, nd.g.vdTay.khach], ['2026-11-22', 'Khách Giả']);
+  for (var vk = 0; vk < 2; vk++) {
+    await veDon(); await xemNgay('2026-11-2' + (4 + vk)); await chonViec(['cod', 'tuyen'][vk]);
+    la(['Đối soát COD', 'Xếp tuyến'][vk] + ' theo ngày đang xem', nd.g.vdNgay, '2026-11-2' + (4 + vk));
+  }
+
   /* Bảng xem đơn: khối giao hàng. */
   function khoi(ma) { return (a.g.sddKhoiGiao(a.ds.filter(function (r) { return r.ma === ma; })[0]).match(/data-sddviec="(\w+)"/g) || []).map(function (x) { return x.slice(14, -1); }); }
   la('đơn cần phân công: đủ việc giao hàng', khoi('A1'), ['gan', 'xe', 'duong', 'in', 'ct']);
@@ -169,7 +185,7 @@ function chuNut(a) { return CHU.map(function (m) { var n = a.nut(m); return m + 
   la('kế toán: không có Phân công, Gọi xe, Giao lại', chuNut(kt), ['A1:', 'A2:', 'A3:', 'B1:', 'C1:Gửi lại mã QR', 'D1:Khách đã lấy', 'D2:Khách đã lấy', 'E1:Link theo dõi', 'F1:', 'S1:Mở đơn']);
   la('kế toán: khối giao hàng không có đổi người, gọi xe', /data-sddviec="(gan|xe)"/.test(kt.g.sddKhoiGiao(kt.ds[0])), false);
   await kt.bam(kt.tl.getElementById('sddNhieu'));
-  la('kế toán: không gộp chuyến, xếp tuyến', kt.sheet[0].ds.map(function (x) { return x.value; }), ['in', 'cod', 'dong_bo', 'tay']);
+  la('kế toán: không gộp chuyến, xếp tuyến, tạo vận đơn tay (việc của Sales)', kt.sheet[0].ds.map(function (x) { return x.value; }), ['in', 'cod', 'dong_bo']);
 
   /* Màn Vận đơn cũ. */
   var s = napApp(['Sales User']); await s.mo('scrVanDon');
