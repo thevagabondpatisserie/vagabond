@@ -83372,6 +83372,9 @@ function sddPhamVi(kq) {
   else if (sdd.diem) p.push(sddTenDiem(kq, sdd.diem) || sdd.diem);
   else p.push('mọi điểm');
   if (sdd.nguon) p.push(((kq.nguon || []).filter(function (n) { return n.k === sdd.nguon; })[0] || { ten: sdd.nguon }).ten);
+  if (sdd.nguoi) p.push(sdd.nguoi === SDD_CHUA_GIAO ? 'chưa có người giao' : ((kq.rows || []).map(sddNguoiGiao).filter(function (x) { return x.k === sdd.nguoi; })[0] || { ten: 'người giao đang chọn' }).ten);
+  if (sdd.gio) p.push(sdd.gio);
+  if (sdd.dau) p.push((SDD_DAU.filter(function (x) { return x.k === sdd.dau; })[0] || { ten: '' }).ten);
   return p.join(', ');
 }
 /* Thẻ đầu màn (2b.6): sáu ô số theo nhóm việc của phần đang lọc, bấm ô nào thì danh sách chỉ còn
@@ -83645,8 +83648,9 @@ async function scrSoDonDatTruoc() {
     }
     t = e.target.closest('[data-sddso]');
     if (t) { var k = t.getAttribute('data-sddso'); sdd.tt = sdd.tt === k ? '' : k; return sddVeLai(); }
-    if (e.target.closest('[data-sddtre]')) { sdd.ngay = 'tre_giao'; sdd.tu = sdd.den = ''; return sddVeLai(); }
-    if (e.target.closest('[data-sddmon]')) sddXemMon(loc);
+    /* Dòng báo trễ đếm mọi đơn trễ của điểm, nguồn đang chọn, nên bấm vào thì bỏ các bộ lọc khác cho đủ số. */
+    if (e.target.closest('[data-sddtre]')) { sdd.ngay = 'tre_giao'; sdd.tu = sdd.den = sdd.tt = sdd.yc = sdd.nguoi = sdd.gio = sdd.dau = sdd.tim = ''; return sddVeLai(); }
+    if (e.target.closest('[data-sddmon]')) sddXemMon(locTt); /* cùng tập đơn với con số trên nút */
   });
   var o = document.getElementById('sddDsTim');
   if (o) o.addEventListener('input', function () { sdd.tim = o.value.trim(); veDs(); });

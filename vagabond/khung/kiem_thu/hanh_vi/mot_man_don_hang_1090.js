@@ -174,6 +174,25 @@ function chuNut(a) { return CHU.map(function (m) { var n = a.nut(m); return m + 
     la(['Đối soát COD', 'Xếp tuyến'][vk] + ' theo ngày đang xem', nd.g.vdNgay, '2026-11-2' + (4 + vk));
   }
 
+  /* Codex vòng 3: con số ở thẻ đầu màn và danh sách mở ra khi bấm phải cùng một phạm vi, đang lọc kiểu gì cũng vậy. */
+  var so = napApp(['Sales User']);
+  so.ds.push(don('T1', 'gan', {}, { ngay: '2026-11-19', tre: 1 }), don('T2', 'xu', {}, { ngay: '2026-11-18', tre: 1, gio: '15h - 17h' }));
+  await so.mo();
+  function soTren(chon) { return Number((so.tl.querySelector(chon).textContent.match(/\d+/) || [])[0]); }
+  async function banhMo() {
+    await so.bam(so.tl.querySelector('[data-sddmon]'));
+    var ov = so.tl.querySelectorAll('.sh').pop(), n = ov.querySelectorAll('b').reduce(function (t, b) { return t + Number(b.textContent); }, 0);
+    ov.remove(); return n;
+  }
+  for (var kt1 of ['', 'xong', 'huy', 'gan', 'lay']) {
+    so.g.sdd.tt = kt1; so.g.sddVeLai(); await nghi();
+    la('Cần chuẩn bị khớp bảng món, trạng thái ' + (kt1 || 'tất cả'), [soTren('[data-sddmon]') > 0, await banhMo()], [true, soTren('[data-sddmon]')]);
+  }
+  Object.assign(so.g.sdd, { tt: 'xong', nguoi: 'giao@vi-du.test', gio: '9h - 11h', dau: 'thu', tim: 'zzz' }); so.g.sddVeLai(); await nghi();
+  la('đang lọc người giao, khung giờ, dấu hiệu thì câu phạm vi nói rõ', /Người Giao, 9h - 11h, Có thu tiền/.test(so.tl.querySelector('[data-sddphamvi]').textContent), true);
+  var treGhi = soTren('[data-sddtre]'); await so.bam(so.tl.querySelector('[data-sddtre]'));
+  la('bấm dòng trễ giao ra đủ số đơn đã báo, dù đang lọc', [treGhi, so.tl.querySelectorAll('[data-sddthe]').length], [2, 2]);
+
   /* Bảng xem đơn: khối giao hàng. */
   function khoi(ma) { return (a.g.sddKhoiGiao(a.ds.filter(function (r) { return r.ma === ma; })[0]).match(/data-sddviec="(\w+)"/g) || []).map(function (x) { return x.slice(14, -1); }); }
   la('đơn cần phân công: đủ việc giao hàng', khoi('A1'), ['gan', 'xe', 'duong', 'in', 'ct']);
