@@ -314,6 +314,7 @@
 ## Thông báo nhân viên vào ca, ra ca (anh Việt yêu cầu 26/12/2026, v1079)
 - Mỗi lượt Vào ca, Ra ca báo lên điện thoại giám đốc và quản lý của nhân viên đó, có tên nhân viên, bộ phận, ca, điểm chấm công.
 - Quản lý chỉ nhận người trong phạm vi mình xem được ở Bảng chấm công. Một nguồn: `bao_cham_cong.nguoi_quan_ly`; ca chốt `thu_bao_cham_cong_1079`.
+- Tên nhân viên đứng đầu tin, một mình ở tiêu đề để điện thoại không cắt (anh Việt 27/12/2026, v1085).
 
 ## Tên người đặt ở thẻ Tạo đơn tự điền (anh Việt 26/12/2026 23:30, v1082)
 - "Luôn luôn bắt đầu là Anh rồi đến tên khách". Cách làm: nam là Anh, nữ là Chị; chưa rõ thì điền tên và hiện hai nút Anh, Chị, không đoán.

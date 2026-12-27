@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1085
+- Thông báo khi nhân viên vào ca, ra ca
+Sửa: Thông báo vào ca, ra ca có tên nhân viên ở đầu, không còn bị cắt; giờ và bộ phận nằm dòng dưới. | Thông báo khi nhân viên vào ca, ra ca
+
 ## v1082
 - Chat tư vấn khách: tên người đặt tự điền kèm Anh, Chị
 - Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm

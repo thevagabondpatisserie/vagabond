@@ -39,9 +39,9 @@ def _bao():
 			la("hai người nhận", bam(0, "06:12"), 2)
 			la("đúng người", sorted(x[0] for x in goi), sorted([gd, ql]))
 			_u, td, than, duong, tag = goi[0]
-			la("tiêu đề", td, "Vào ca 06:12 · %s" % h.ho[0].ho_ten)
+			la("tiêu đề là tên", td, b.ten_gon(h.ho[0].ho_ten))
 			from vagabond.onboard import _ten_bp
-			la("nội dung", than, "%s · Sáng Kiểm Thử (06:00 - 14:30)\nĐiểm chấm công: Điểm Kiểm Thử\nĐi muộn 12 phút" % _ten_bp(h.bp))
+			la("nội dung", than.split("\nHọ tên:")[0], "Vào ca 06:12 · %s\nSáng Kiểm Thử (06:00 - 14:30)\nĐiểm chấm công: Điểm Kiểm Thử\nĐi muộn 12 phút" % _ten_bp(h.bp))
 			la("mở đúng ca", (duong, tag), ("/bang-cham-cong?ca=%s" % a, "chamcong:%s" % xep[0][0]))
 			so = len(xep)
 			h.bam(0, "11:00", "nghi")
@@ -52,7 +52,7 @@ def _bao():
 			la("quản lý tắt thì chỉ còn giám đốc", (bam(0, "14:31"), [x[0] for x in goi]), (1, [gd]))
 			dung("ra ca có giờ vào, ra", "Vào 06:12, ra 14:31" in goi[0][2])
 			del goi[:]
-			la("vào lại sau Ra ca: có báo", (bam(0, "14:40"), goi[0][1][:13]), (1, "Vào lại 14:40"))
+			la("vào lại sau Ra ca: có báo", (bam(0, "14:40"), goi[0][2][:13]), (1, "Vào lại 14:40"))
 			frappe.db.set_value(cc.DT_LUOT, xep[-1][0], "nguoi_dung", gd)
 			la("không báo chính người vừa bấm", b.gui_tin(*xep[-1]), 0)
 			# hai ca nối tiếp: một lần Ra ca, tin ghi cả hai ca
@@ -72,25 +72,24 @@ def _bao():
 def _hai_diem():
 	xep, goi = [], {}
 	with _dung() as h, patch.object(b, "xep", lambda luot, ds: xep.append((luot, ds))), patch.object(b, "_giam_doc", lambda: set()), \
-			patch.object(tb, "gui", lambda u, td, than, duong="/bep", tag=None, nut=None, giu_phut=None: goi.update({u: (td, duong)}) or {"gui": 1}):
+			patch.object(tb, "gui", lambda u, td, than, duong="/bep", tag=None, nut=None, giu_phut=None: goi.update({u: (than.split(" · ")[0], duong)}) or {"gui": 1}):
 		mot, hai = _tk("Phụ trách điểm một"), _tk("Phụ trách điểm hai")
 		h.cd["bo_phan"][h.bp]["phu_trach"] = []
 		h.cd["diem"][0]["phu_trach"] = mot
 		h.cd["diem"].append(dict(h.cd["diem"][0], ma="d-km2", ten="Điểm Hai Kiểm Thử", phu_trach=hai))
 		a, c = h.xep(0), h.xep(0, 1, diem="d-km2")
-		ten = h.ho[0].ho_ten
 		h.bam(0, "06:00")
 		h.bam(0, "21:05")
 		la("báo hai người", (xep[-1][1], b.gui_tin(*xep[-1])), ([a, c], 2))
-		la("đúng ca của mình", (goi[mot], goi[hai]), (("Ra ca %s · %s" % (str(h.doc(a).ra_luc)[11:16], ten), "/bang-cham-cong?ca=%s" % a),
-			("Ra ca 21:05 · %s" % ten, "/bang-cham-cong?ca=%s" % c)))
+		la("đúng ca của mình", (goi[mot], goi[hai]), (("Ra ca %s" % str(h.doc(a).ra_luc)[11:16], "/bang-cham-cong?ca=%s" % a),
+			("Ra ca 21:05", "/bang-cham-cong?ca=%s" % c)))
 		d = h.xep(1)
 		ps = h.bam(1, "04:30")["lich_ca"]
 		frappe.db.set_value(cc.DT_LICH, ps, "diem", "d-km2")
 		h.bam(1, "05:50")
 		goi.clear()
 		la("đến sớm: hai ca", (sorted(xep[-1][1]), b.gui_tin(*xep[-1])), (sorted([ps, d]), 2))
-		la("ca nào người đó", (goi[mot], goi[hai]), (("Vào ca 05:50 · %s" % ten, "/bang-cham-cong?ca=%s" % d), ("Ra ca 05:50 · %s" % ten, "/bang-cham-cong?ca=%s" % ps)))
+		la("ca nào người đó", (goi[mot], goi[hai]), (("Vào ca 05:50", "/bang-cham-cong?ca=%s" % d), ("Ra ca 05:50", "/bang-cham-cong?ca=%s" % ps)))
 
 
 @ca("v1079 thật: người nhận mở được ca từ thông báo; công tắc chỉ cho giám đốc, người phụ trách và chỉ đổi của chính mình")

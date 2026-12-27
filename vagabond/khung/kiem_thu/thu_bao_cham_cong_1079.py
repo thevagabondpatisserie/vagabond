@@ -35,15 +35,27 @@ def _ai():
 def _chu():
 	vao = {"loai": "Vào ca", "luc": "2026-12-26 08:12:00", "ho_ten": "Trần Mẫu An"}
 	la("vào", b.soan(vao, [CA], "Bếp Mẫu", "Điểm Một", [{"muon": 12, "som": 0}]),
-		("Vào ca 08:12 · Trần Mẫu An", "Bếp Mẫu · Ca Sáng (08:00 - 17:00)\nĐiểm chấm công: Điểm Một\nĐi muộn 12 phút"))
-	la("vào đúng giờ thì gọn", b.soan(vao, [CA], "Bếp Mẫu", "Điểm Một", [{"muon": 0, "som": 0}])[1].count("\n"), 1)
+		("Trần Mẫu An", "Vào ca 08:12 · Bếp Mẫu\nCa Sáng (08:00 - 17:00)\nĐiểm chấm công: Điểm Một\nĐi muộn 12 phút"))
+	la("vào đúng giờ thì gọn", b.soan(vao, [CA], "Bếp Mẫu", "Điểm Một", [{"muon": 0, "som": 0}])[1].count("\n"), 2)
 	ra = {"loai": "Ra ca", "luc": "2026-12-26 16:50:00", "ho_ten": "Trần Mẫu An", "cho_xac_nhan": 1, "ly_do_xac_nhan": "ngoài Wifi"}
 	la("ra", b.soan(ra, [CA], "Bếp Mẫu", "", [{"muon": 0, "som": 10}])[1],
-		"Bếp Mẫu · Ca Sáng (08:00 - 17:00)\nĐiểm chấm công: chưa rõ\nVào 08:12, ra 16:50 · Về sớm 10 phút\nLượt chờ duyệt: ngoài Wifi")
+		"Ra ca 16:50, chờ duyệt · Bếp Mẫu\nCa Sáng (08:00 - 17:00)\nĐiểm chấm công: chưa rõ\nVào 08:12, ra 16:50 · Về sớm 10 phút\nLý do chờ duyệt: ngoài Wifi")
 	ps = {"ten_ca": "Ca phát sinh", "gio_vao": "10:59", "gio_ra": "23:59", "vao_luc": "2026-12-26 10:59:00", "phat_sinh": 1}
-	la("phát sinh", b.soan(dict(ra, cho_xac_nhan=0), [ps], "Quầy Mẫu", "Điểm Hai", [{}])[1], "Quầy Mẫu · Ca phát sinh\nĐiểm chấm công: Điểm Hai\nVào 10:59, ra 16:50")
+	la("phát sinh", b.soan(dict(ra, cho_xac_nhan=0), [ps], "Quầy Mẫu", "Điểm Hai", [{}])[1], "Ra ca 16:50 · Quầy Mẫu\nCa phát sinh\nĐiểm chấm công: Điểm Hai\nVào 10:59, ra 16:50")
 	hai = b.soan(dict(ra, cho_xac_nhan=0), [CA, dict(CA, ten_ca="Ca Tối", gio_vao="17:00", gio_ra="21:00", vao_luc="2026-12-26 17:00:00")], "Bếp Mẫu", "Điểm Một", [{"muon": 12}, {"som": 3}])[1]
-	la("hai ca", hai, "Bếp Mẫu · Ca Sáng (08:00 - 17:00) · Ca Tối (17:00 - 21:00)\nĐiểm chấm công: Điểm Một\nVào 08:12, ra 16:50 · Đi muộn 12 phút · Về sớm 3 phút")
+	la("hai ca", hai, "Ra ca 16:50 · Bếp Mẫu\nCa Sáng (08:00 - 17:00) · Ca Tối (17:00 - 21:00)\nĐiểm chấm công: Điểm Một\nVào 08:12, ra 16:50 · Đi muộn 12 phút · Về sớm 3 phút")
+
+
+@ca("v1085 anh Việt 27/12/2026: tên nhân viên đứng một mình ở đầu tin, tên dài bỏ bớt họ để không bị cắt; giờ trong tên ca không hiện lần hai")
+def _ten_dau():
+	luot = {"loai": "Vào ca", "luc": "2026-12-27 06:58:00", "ho_ten": "Trần Mẫu An"}
+	c = dict(CA, ten_ca="Full-Time Ca Sáng (7:00-15:30)", gio_vao="07:00", gio_ra="15:30")
+	la("đúng mẫu anh gửi", b.soan(luot, [c], "Pha Mẫu", "Điểm Một", [{}]), ("Trần Mẫu An", "Vào ca 06:58 · Pha Mẫu\nFull-Time Ca Sáng (07:00 - 15:30)\nĐiểm chấm công: Điểm Một"))
+	td, than = b.soan(dict(luot, ho_ten="Nguyễn Hoàng Mẫu Phương Thảo"), [c], "Pha Mẫu", "Điểm Một", [{}])
+	la("tên dài", (td, than.split("\n")[-1]), ("Mẫu Phương Thảo", "Họ tên: Nguyễn Hoàng Mẫu Phương Thảo"))
+	la("vừa khít, một từ, trống", [b.ten_gon(x) for x in ("Nguyễn Hoàng Mẫu Ann", "A" * 30, "", None)], ["Nguyễn Hoàng Mẫu Ann", "A" * 30, "Nhân viên", "Nhân viên"])
+	la("không tên thì không có dòng họ tên thừa", "Họ tên" in b.soan(dict(luot, ho_ten=""), [c], "", "", [{}])[1], False)
+	la("tên ca chỉ có giờ", b.soan(luot, [dict(c, ten_ca="7h00-15h30")], "Pha Mẫu", "Điểm Một", [{}])[1].split("\n")[1], "Ca làm (07:00 - 15:30)")
 
 
 @ca("v1079 xếp hàng: chỉ gửi sau khi lượt chấm đã lưu; hàng đợi hỏng cũng không ném lỗi vào lượt chấm")
@@ -100,17 +112,17 @@ def _hai_diem():
 				patch.object(b, "_giam_doc", lambda: {"gd@x.test"}), patch.object(onboard, "_ten_bp", lambda x: "Bếp Mẫu"), patch.object(thong_bao, "gui", gui):
 			return b.gui_tin("LC1", ma)
 	la("đủ bốn người", (bam([mot, hai], ["L1", "L2"]), sorted(goi)), (4, ["bep@x.test", "d1@x.test", "d2@x.test", "gd@x.test"]))
-	la("quản lý ca đầu", goi["d1@x.test"], ("Ra ca 14:00 · Trần Mẫu An",
-		"Bếp Mẫu · Ca Sáng (06:00 - 14:00)\nĐiểm chấm công: Điểm Hai\nVào 06:00, ra 14:00\nLàm tiếp ca khác, bấm lúc 20:55", "/bang-cham-cong?ca=L1"))
-	la("quản lý ca sau", goi["d2@x.test"], ("Ra ca 20:55 · Trần Mẫu An",
-		"Bếp Mẫu · Ca Tối (14:00 - 21:00)\nĐiểm chấm công: Điểm Hai\nVào 14:00, ra 20:55 · Về sớm 5 phút\nLượt chờ duyệt: ngoài Wifi", "/bang-cham-cong?ca=L2"))
+	la("quản lý ca đầu", goi["d1@x.test"], ("Trần Mẫu An",
+		"Ra ca 14:00 · Bếp Mẫu\nCa Sáng (06:00 - 14:00)\nĐiểm chấm công: Điểm Hai\nVào 06:00, ra 14:00\nLàm tiếp ca khác, bấm lúc 20:55", "/bang-cham-cong?ca=L1"))
+	la("quản lý ca sau", goi["d2@x.test"], ("Trần Mẫu An",
+		"Ra ca 20:55, chờ duyệt · Bếp Mẫu\nCa Tối (14:00 - 21:00)\nĐiểm chấm công: Điểm Hai\nVào 14:00, ra 20:55 · Về sớm 5 phút\nLý do chờ duyệt: ngoài Wifi", "/bang-cham-cong?ca=L2"))
 	dung("phụ trách bộ phận, giám đốc: đủ hai ca, một nội dung", goi["bep@x.test"] == goi["gd@x.test"] and "Ca Sáng" in goi["gd@x.test"][1] and "Ca Tối" in goi["gd@x.test"][1] and goi["gd@x.test"][2].endswith("L2"))
 	# đến sớm: Vào ca đóng luôn Ca phát sinh đang mở ở điểm khác
 	ps = D(mot, ten_ca="Ca phát sinh", gio_ra="23:59", phat_sinh=1, vao_luc="2026-12-26 12:00:00", ra_luc="2026-12-26 13:40:00")
 	luot.update({"loai": "Vào ca", "luc": "2026-12-26 13:40:00", "cho_xac_nhan": 0})
 	bam([ps, hai], ["L1", "L2"])
-	la("quản lý Ca phát sinh biết ca đã đóng", goi["d1@x.test"][0::2], ("Ra ca 13:40 · Trần Mẫu An", "/bang-cham-cong?ca=L1"))
-	dung("người khác chỉ thấy ca vừa vào", all(goi[u][0].startswith("Vào ca 13:40") and "phát sinh" not in goi[u][1] for u in ("d2@x.test", "bep@x.test", "gd@x.test")))
+	la("quản lý Ca phát sinh biết ca đã đóng", (goi["d1@x.test"][1][:12], goi["d1@x.test"][2]), ("Ra ca 13:40 ", "/bang-cham-cong?ca=L1"))
+	dung("người khác chỉ thấy ca vừa vào", all(goi[u][1].startswith("Vào ca 13:40") and "phát sinh" not in goi[u][1] for u in ("d2@x.test", "bep@x.test", "gd@x.test")))
 
 
 @ca("v1079 màn: công tắc riêng, bấm thông báo mở đúng Chi tiết ca, đang sửa dở thì hỏi trước, lời đáp cũ không đè")
