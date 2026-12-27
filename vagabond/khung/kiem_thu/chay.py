@@ -861,6 +861,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_doc_la_roi_1116,
 	# v1121 xuất hoá đơn cho khách không có mã số thuế (anh Việt 27/12/2026).
 	thu_hoa_don_khong_mst_1121,
+	# v1124 nối tiền chuyển khoản không mang mã vào đơn ERP (anh Việt 27/12/2026).
+	thu_noi_tien_don_1124,
 )
 
 

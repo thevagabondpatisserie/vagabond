@@ -170,11 +170,44 @@ def _gd_sao_ke(d):
 	if not mau:
 		return []
 	tu = add_to_date(d["creation"], days=-1)
-	return frappe.db.sql(
+	# v1124: khoản không mang mã mà máy đã nối vào đơn ERP của đơn web này tính như khoản mang mã đơn.
+	from vagabond import noi_tien_don
+
+	noi = [dict(g, description=ttt.ma_dw(d["name"])) for g in noi_tien_don.dong_da_noi(d.get("pancake_id"))]
+	return noi + frappe.db.sql(
 		"""select name, description, deposit, withdrawal, reference_number
 		from `tabBank Transaction`
 		where docstatus < 2 and deposit > 0 and date >= %s and description regexp %s
 		order by name""", (str(tu)[:10], mau), as_dict=True)
+
+
+def ten_cua_don(pid, khoa=False):
+	"""Tên Don Web của một đơn trong sổ đơn ERP, rỗng khi đơn không từ trang bánh."""
+	ten = frappe.db.get_value(DT, {"pancake_id": str(pid or "")}, "name") if pid else ""
+	if ten and khoa:
+		frappe.db.sql("select name from `tab%s` where name = %%s for update" % DT, (ten,))
+	return ten or ""
+
+
+def cho_ck(ten, con):
+	"""Đơn web đang chờ khách chuyển khoản đúng `con` đồng: chưa ghi đồng nào, quầy chưa thu hộ."""
+	d = _doc(ten)
+	return bool(d and d.trang_thai != "Da huy" and not d.vgb_tt_trang_thai and thq.trang_thai(d) != thq.TT_QUAY
+		and ttt.chuan_pt(d.thanh_toan) in QUET_CACH and abs(flt(ttt.so_tien_online(d, _snap(d))) - flt(con)) < 1)
+
+
+def bo_khoan(ten, gd):
+	"""v1124 Gỡ một khoản máy nối nhầm khỏi sổ thu của đơn web: biên nhận của khách lại hiện số còn trả và mã QR.
+	Bên gọi đã khoá hàng Don Web (ten_cua_don khoa=True) và lo commit."""
+	d = _doc(ten, khoa=True)
+	cu = ttt.doc_ds_gd(d.vgb_tt_ma_gd) if d else []
+	ds = [g for g in cu if g.get("gd") != gd]
+	if len(ds) == len(cu):
+		return
+	nhan = sum(flt(g.get("so")) for g in ds)
+	frappe.db.set_value(DT, ten, {"vgb_tt_trang_thai": ttt.xet_thu(ttt.so_tien_online(d, _snap(d)), nhan), "vgb_tt_da_thu": nhan,
+		"vgb_tt_ma_gd": json.dumps(ds, ensure_ascii=False) if ds else "", "vgb_tt_cach": ttt.cach_tu_ds(ds), "vgb_tt_luc": None,
+		"vgb_tt_bao_luc": None, "vgb_tt_pancake": ""}, update_modified=False)
 
 
 def _gd_don_khac_da_dung(ten_gd, tru):
