@@ -973,7 +973,7 @@ def danh_sach(tt="", kenh="", so_ngay=1, tim="", bat_dau=0, giai_doan="", loai="
 
 @frappe.whitelist()
 def dem():
-	"""Số trên ô Chat tư vấn khách ở trang chủ: hội thoại chưa trả lời. Chat tư vấn chưa
+	"""Số trên ô Chat tư vấn khách ở trang chủ: khách ở Chưa trả lời. Chat tư vấn chưa
 	bật hoặc người không có vai Sales thì 0, không báo lỗi trên trang chủ."""
 	if not _co(VAI_XEM) or not cint(cd().get("bat")):
 		return {"so": 0}
@@ -993,9 +993,11 @@ def _ten_nguoi(ds):
 # ---------------------------------------------------------------- một hội thoại
 
 @frappe.whitelist()
-def mo(ht=None, truoc=None, tu_chon=0):
+def mo(ht=None, truoc=None, tu_chon=0, xem=1):
 	"""Màn Hội thoại: đầu trang, tin nhắn (60 tin mới nhất, `truoc` để xem tin
 	cũ hơn), câu trợ lý đang chờ duyệt, ghi chú nội bộ. Mở là đọc hết tin.
+	v1116: đọc rồi là khách rời Chưa trả lời, nên máy tự tải lại, tự mở khách đầu danh sách thì gửi xem=0: tin mới tới mà
+	không ai chạm vào khung chat vẫn là chưa đọc.
 	v1060: tin của mọi kênh cùng khách trộn theo giờ; ht là kênh đang trả lời. tu_chon: máy chọn kênh trả lời
 	(kênh khách vừa nhắn), app đọc lại ở ht.name."""
 	_kiem()
@@ -1012,6 +1014,9 @@ def mo(ht=None, truoc=None, tu_chon=0):
 		moi = gop_kenh.chon_tra_loi(kenh_ds, ht)
 		if moi != ht:
 			ht, h = moi, frappe.db.get_value(DT_HT, moi, "*", as_dict=True)
+	# Số chưa đọc lấy TRƯỚC khi đọc tin: khách nhắn thêm giữa chừng thì số đã khác, phần đánh dấu ở dưới không xoá.
+	chua_doc = {x.name: cint(x.so_chua_doc) for x in frappe.get_all(DT_HT, filters={"name": ["in", cac_ht], "so_chua_doc": [">", 0]},
+		fields=["name", "so_chua_doc"], limit_page_length=0)}
 	loc = {"hoi_thoai": ["in", cac_ht], "trang_thai": ["not in", ["Chờ duyệt", "Đã bỏ"]], "chieu": ["!=", "Nội bộ"]}
 	if truoc:
 		loc["luc"] = ["<", truoc]
@@ -1044,11 +1049,12 @@ def mo(ht=None, truoc=None, tu_chon=0):
 			x["mon_kem"] = [m.get("ten") or m.get("ma") for m in json.loads(x.mon_kem or "[]") if isinstance(m, dict)]
 		except ValueError:
 			x["mon_kem"] = []
-	chua_doc = cac_ht if len(cac_ht) > 1 else [ht] if cint(h.so_chua_doc) else []
-	if chua_doc and not truoc:
-		for x in frappe.get_all(DT_HT, filters={"name": ["in", chua_doc], "so_chua_doc": [">", 0]}, pluck="name") if len(cac_ht) > 1 else chua_doc:
-			frappe.db.set_value(DT_HT, x, "so_chua_doc", 0, update_modified=False)
+	if chua_doc and cint(xem) and not truoc:
+		for x, so in chua_doc.items():
+			frappe.db.sql("update `tab%s` set so_chua_doc = 0 where name = %%s and so_chua_doc = %%s" % DT_HT, (x, so))
 		frappe.db.commit()
+		bao_man(ht)
+		chua_doc = {}
 	cs = t.cua_so(h.kenh, _giay(h.khach_nhan_cuoi), _giay(bay_gio))
 	from vagabond import tin_tu_dong
 
@@ -1072,7 +1078,7 @@ def mo(ht=None, truoc=None, tu_chon=0):
 	h["khach_nhan_cuoi"] = str(h.get("khach_nhan_cuoi") or "")
 	h["ten_sales"] = ten.get(h.get("sales") or "", "")
 	return {
-		"ht": h, "tin": tin, "con_cu": con_cu, "du_thao": du_thao, "ghi_chu": ghi_chu,
+		"ht": h, "chua_doc": sum(chua_doc.values()), "tin": tin, "con_cu": con_cu, "du_thao": du_thao, "ghi_chu": ghi_chu,
 		"cua_so": cs, "gui_bat": 1 if gui_bat(c, h["kenh"]) else 0,
 		"giai_doan": [{"ma": g, "giai_thich": t.GIAI_THICH_GIAI_DOAN[g]} for g in t.GIAI_DOAN],
 		"cau_mau": cau_mau(c),
@@ -1218,6 +1224,20 @@ def luu_tru(ht=None, bat=1):
 
 
 @frappe.whitelist(methods=["POST"])
+def danh_dau_chua_doc(ht=None):
+	"""v1116 (Sales xin, anh Việt chọn 27/12/2026): đọc rồi mà chưa trả lời ngay được thì đưa khách trở lại Chưa trả lời.
+	het_gio = 1: kênh hết giờ nhắn nên khách nằm ở lọc Hết giờ nhắn."""
+	_kiem()
+	h = frappe.db.get_value(DT_HT, ht, ["name", "so_chua_doc", "han_nhan"], as_dict=True, for_update=True) if ht else None
+	if not h:
+		frappe.throw("Không tìm thấy hội thoại.")
+	frappe.db.set_value(DT_HT, ht, {"cho_tra_loi": 1, "so_chua_doc": max(1, cint(h.so_chua_doc)), "luu_tru": 0})
+	frappe.db.commit()
+	bao_man(ht)
+	return {"ok": 1, "het_gio": 0 if h.han_nhan and get_datetime(h.han_nhan) > now_datetime() else 1}
+
+
+@frappe.whitelist(methods=["POST"])
 def khong_phai_khach(ht=None, bat=1):
 	"""Zalo cá nhân (v1066): người nhà, nhà cung cấp nhắn Zalo tiệm. bat=1: ẩn hội thoại, từ giờ không ghi tin của
 	người này nữa. bat=0 (bấm nhầm): nhận lại khi người đó nhắn tiếp, kéo theo tin đã lỡ."""
@@ -1273,9 +1293,9 @@ def giai_doan(kenh="", so_ngay=7):
 		"""select %s from `tab%s` h where %s and (
 			(h.hua_nhan_lai = 1 and (h.hen_luc is null or h.hen_luc <= %%s))
 			or (h.giai_doan = 'Thanh toán' and h.tin_cuoi_luc <= %%s)
-			or (h.cho_tra_loi = 1))
-		order by h.cho_tra_loi desc, h.hen_luc asc, h.tin_cuoi_luc desc limit 100"""
-		% (", ".join("h." + x for x in COT_DS), DT_HT, w2),
+			or (%s))
+		order by (%s) desc, h.hen_luc asc, h.tin_cuoi_luc desc limit 100"""
+		% (", ".join("h." + x for x in COT_DS), DT_HT, w2, t.DK_CHUA_DOC, t.DK_CHUA_DOC),
 		tuple(p2) + (cuoi_ngay, _sql_luc(bay_gio - timedelta(hours=1))), as_dict=True)
 	g = _giay(bay_gio)
 	return {

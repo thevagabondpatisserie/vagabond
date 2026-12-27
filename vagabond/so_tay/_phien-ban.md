@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1116
+- Chat tư vấn khách: đọc xong là rời Chưa trả lời, đánh dấu chưa đọc
+- Chat tư vấn khách: khách chờ tiếp theo, gõ / ra câu mẫu
+Mới: Mở đọc tin là khách rời lọc Chưa trả lời, không đợi tới lúc trả lời; khách nhắn tiếp thì hiện lại. | Chat tư vấn khách: đọc xong là rời Chưa trả lời, đánh dấu chưa đọc
+Mới: Nút Đánh dấu chưa đọc ở Việc khác đưa khách trở lại Chưa trả lời để trả lời sau. | Chat tư vấn khách: đọc xong là rời Chưa trả lời, đánh dấu chưa đọc
+Việc Sales / Quầy: Cuối ca chọn lọc Đã đọc, chưa trả lời, lướt một lượt xem còn khách nào cần trả lời không. | Chat tư vấn khách: đọc xong là rời Chưa trả lời, đánh dấu chưa đọc
+
 ## v1111
 - Gõ số trong app: dấu ngăn cách hàng nghìn và số lẻ
 Sửa: Máy bật bộ gõ tiếng Việt gõ số tiền, số lượng không còn nhảy ra một dãy số dài. Áp cho mọi ô điền số. | Gõ số trong app: dấu ngăn cách hàng nghìn và số lẻ

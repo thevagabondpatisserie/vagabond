@@ -285,6 +285,12 @@
 - Nút trên ô nhập tin chỉ một hàng; Gọi khách, Mời đánh giá ở nút ba chấm, khách vừa khen thì nút mời tự hiện. Kênh chưa gửi được thì nút gửi mờ. Máy tính gõ / ra câu mẫu, không có nút Lên đơn vì thẻ Tạo đơn nằm ngay bên phải.
 - Mỗi dòng khách chỉ có trạng thái và một nhãn cần làm nhất, khiếu nại đứng đầu; số tin mới là chấm số. Giai đoạn chỉ sửa ở đầu khung chat.
 
+## Chat tư vấn khách: đọc xong là rời Chưa trả lời (anh Việt chọn 27/12/2026 21:31, v1116)
+- Một người mở đọc là khách rời Chưa trả lời ở mọi máy, khách nhắn tiếp thì hiện lại. Muốn quay lại sau thì bấm Đánh dấu chưa đọc ở Việc khác.
+- Khách đã đọc mà chưa ai trả lời nằm ở lọc Đã đọc, chưa trả lời. Tin máy tự gửi không tính là đã trả lời.
+- Máy tự mở khách đầu danh sách, tự tải lại khung chat thì không tính là đọc.
+- Danh sách, số trang chủ, chuông Chat khách, nút Khách chờ tiếp theo, Cần làm hôm nay dùng chung `hop_thu_thuan.DK_CHUA_DOC`. Ca chốt `thu_doc_la_roi_1116`, bench `thu_gop_kenh_1060`.
+
 ## Cổng nhà cung cấp (anh Việt chốt 23/12 và 25/12/2026, v1061)
 - Bắt buộc đăng nhập bằng email và mã 6 số mới xem được số. Có link thì vẫn phải đăng nhập.
 - Mỗi phiên chỉ xem đúng một nhà cung cấp và một công ty. Một email khai ở hai mã số thuế khác nhau thì khoá cả hai tới khi Kế toán duyệt.
