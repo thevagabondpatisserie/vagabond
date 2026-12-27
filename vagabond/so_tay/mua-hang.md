@@ -228,7 +228,7 @@ Mã cũ tách theo hãng còn tồn, còn đơn chờ nhận thì chưa ngừng 
 2. Ô Đã gom vào mã: chọn mã chung. Bấm [[Save]].
 
 **Sau khi khai**
-- Yêu cầu mua hàng chỉ còn hiện mã chung.
+- Yêu cầu mua hàng chỉ còn hiện mã chung. Gõ tên hãng của mã cũ cũng ra mã chung.
 - Gom yêu cầu mua lấy tên hàng, giá, nhà cung cấp của các mã cũ cho mã chung.
 - Đơn đang chờ nhận, phiếu nhập, hoá đơn và tồn kho của mã cũ giữ nguyên, làm tiếp bình thường.
 - Hoá đơn ghi mã cũ mà phiếu nhập ghi mã chung vẫn nối được ở Đối chiếu mua. Dòng hoá đơn nháp lấy mã của phiếu nhập.

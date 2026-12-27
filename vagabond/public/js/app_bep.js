@@ -3494,12 +3494,17 @@ function vgbChuan(s) {
    - tu ngan (mot hai ky tu) phai dung dau mot tieng, khong thi "banh o" ra
      ca "Croissant";
    - tu dai khop o bat ky dau, ca ban dinh lien: "chocolatinemini" van ra.
-   `kho` la chuoi hoac mang chuoi (ten, ma, ma vach...). */
+   `kho` la chuoi hoac mang chuoi (ten, ma, ma vach...).
+   v1092: trong mảng có mã hàng thì tính luôn hãng của mã đó (vgbKhop.hang, nạp một lần từ máy
+   chủ), để gõ "Navico" ra món dù hãng nằm ở ô riêng. Màn gọi phải đưa MÃ thành một phần tử riêng. */
 function vgbKhop(kho, tim) {
   var t = vgbChuan(tim);
   if (!t) return true;
   if (Object.prototype.toString.call(kho) === '[object Array]') {
-    kho = kho.filter(function (x) { return x !== null && x !== undefined; }).join(' ');
+    var hang = vgbKhop.hang || {};
+    kho = kho.filter(function (x) { return x !== null && x !== undefined; }).map(function (x) {
+      return Object.prototype.hasOwnProperty.call(hang, x) ? x + ' ' + hang[x] : x;
+    }).join(' ');
   }
   var k = vgbChuan(kho), k2 = k.replace(/ /g, '');
   var tu = t.split(' ');
@@ -3515,6 +3520,13 @@ function vgbKhop(kho, tim) {
     } else if (k.indexOf(w) < 0 && k2.indexOf(w) < 0) return false;
   }
   return true;
+}
+
+/* Nạp hãng của từng mã cho vgbKhop. Chạy ngầm sau khi đăng nhập; mạng chập thì thử lại vài lần,
+   trong lúc chờ các ô tìm vẫn tìm theo tên và mã. */
+async function vgbNapHang(lan) {
+  try { vgbKhop.hang = (await api('vagabond.tim_kiem.hang_theo_ma', {})) || {}; }
+  catch (e) { if ((lan || 0) < 3) setTimeout(function () { vgbNapHang((lan || 0) + 1); }, 20000); }
 }
 
 /* ---- o tim kiem dung chung (co nut quet ma vach) ---- */
@@ -10269,7 +10281,7 @@ async function drawPick(fetch) {
   var selHtml = '<div class="selw" id="selw"' + (nsel ? '' : ' style="display:none"') + '>' + selInner() + '</div>';
   var html = '<div class="card"><div class="fld" data-g><div class="fi">🏷️</div><div class="ft">' +
     '<div class="fl">Nhóm hàng hoá</div><div class="fv">' + h(pick.group || 'Tất cả') + '</div></div><div class="fc">&#8250;</div></div></div>' +
-    srchBox('pq', 'Tìm theo tên hoặc mã', pick.q, true) + selHtml +
+    srchBox('pq', 'Tìm theo tên, hãng hoặc mã', pick.q, true) + selHtml +
     (d.type === 'Manufacture' ? '<button class="btn gh" id="p2goi" style="margin-bottom:9px">✨ Gợi ý từ hệ thống</button>' : '') +
     '<button class="btn gh" id="p2tpl" style="margin-bottom:12px">📋 Lấy từ mẫu đã lưu</button>' +
     (rows.length ? '<div class="lst">' + rows.map(function (it) {
@@ -12081,7 +12093,7 @@ function mfgPickItem(title, groups, onPick) {
   var box = document.createElement('div'); box.className = 'shb';
   box.innerHTML = '<div class="shh"><b>' + h(title) + '</b><div class="x">&times;</div></div>' +
     '<div style="padding:10px 14px 6px;display:flex;gap:8px;align-items:center">' +
-    '<input class="nt" id="mpq" placeholder="Gõ tên hoặc mã (từ 2 ký tự)" style="height:46px;padding:0 12px;flex:1">' +
+    '<input class="nt" id="mpq" placeholder="Gõ tên, hãng hoặc mã" style="height:46px;padding:0 12px;flex:1">' +
     '<button class="sbtn" id="mpsc" aria-label="Quét mã" style="width:46px;height:46px;flex:0 0 46px">&#128247;</button></div>' +
     '<div class="shl" style="min-height:170px"></div>';
   ov.appendChild(box); document.body.appendChild(ov);
@@ -16518,7 +16530,7 @@ function kkDraw(keepScroll) {
     (kk.rows.filter(kkHasLech).length ? '<div class="chip' + (kk.tab === 'lech' ? ' on' : '') + '" data-t="lech">Lệch tồn (' + kk.rows.filter(kkHasLech).length + ')</div>' : '') +
     '</div>';
 
-  var srch = srchBox('kkq', kk.tab === 'chua' ? 'Tìm theo tên hoặc mã để thêm' : 'Tìm theo tên hoặc mã hàng', kk.q, live);
+  var srch = srchBox('kkq', kk.tab === 'chua' ? 'Tìm theo tên, hãng hoặc mã để thêm' : 'Tìm theo tên, hãng hoặc mã', kk.q, live);
 
   var listHtml = '';
   if (kk.tab === 'chua') {
@@ -31891,7 +31903,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1093';
+var APPVER = '1094';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -31938,6 +31950,7 @@ function pwaSauDangNhap() {
      bỏ qua, nhân viên không bao giờ thấy hộp hỏi; việc hỏi nay do hộp qdNhac trên trang chủ làm. */
   try { setTimeout(function () { if ('Notification' in window && Notification.permission === 'granted') pwaXinQuyenThongBao(0); }, 1500); } catch (e) { }
   try { qdGan(); } catch (e) { }
+  setTimeout(vgbNapHang, 2000);
 }
 
 async function __boot(){
@@ -88716,7 +88729,7 @@ function gmLoc(b) {
     Array.prototype.forEach.call(g.querySelectorAll('[data-gmmon]'), function (m) {
       var gi = GM.d && GM.d.nhom ? GM.d.nhom[+g.getAttribute('data-gmnhom')] : null;
       var mon = gi ? (gi.mon || []).filter(function (x) { return x.ma === m.getAttribute('data-gmmon'); })[0] : null;
-      var hop = (!q || vgbKhop((m.getAttribute('data-gmchu') || '') + ' ' + ncc, q)) &&
+      var hop = (!q || vgbKhop([m.getAttribute('data-gmchu'), m.getAttribute('data-gmmon'), ncc], q)) &&
         (!GM.loc || !mon || gmHopLoc(mon, gi, GM.loc, today()));
       m.style.display = hop ? '' : 'none';
       if (hop) con++;
@@ -89040,7 +89053,7 @@ function khmLoc(tab, ds, loc, tim) {
   var q = vgbChuan(tim || '');
   return (ds || []).filter(function (x) {
     if (loc && khmKhoaLoc(tab, x) !== loc) return false;
-    return !q || vgbKhop((x.ten || '') + ' ' + x.ma + ' ' + (x.dung_cho || []).join(' '), q);
+    return !q || vgbKhop([x.ten, x.ma].concat(x.dung_cho || []), q);
   });
 }
 

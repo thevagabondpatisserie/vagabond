@@ -871,3 +871,4 @@ vagabond.patches.v1083_gop_ma_si
 vagabond.patches.dong_bo_cau_truc #v1091
 vagabond.patches.dong_bo_cau_truc #v1092
 vagabond.patches.dong_bo_cau_truc #v1093
+vagabond.patches.dong_bo_cau_truc #v1094

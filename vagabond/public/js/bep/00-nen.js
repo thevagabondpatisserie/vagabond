@@ -1148,12 +1148,17 @@ function vgbChuan(s) {
    - tu ngan (mot hai ky tu) phai dung dau mot tieng, khong thi "banh o" ra
      ca "Croissant";
    - tu dai khop o bat ky dau, ca ban dinh lien: "chocolatinemini" van ra.
-   `kho` la chuoi hoac mang chuoi (ten, ma, ma vach...). */
+   `kho` la chuoi hoac mang chuoi (ten, ma, ma vach...).
+   v1092: trong mảng có mã hàng thì tính luôn hãng của mã đó (vgbKhop.hang, nạp một lần từ máy
+   chủ), để gõ "Navico" ra món dù hãng nằm ở ô riêng. Màn gọi phải đưa MÃ thành một phần tử riêng. */
 function vgbKhop(kho, tim) {
   var t = vgbChuan(tim);
   if (!t) return true;
   if (Object.prototype.toString.call(kho) === '[object Array]') {
-    kho = kho.filter(function (x) { return x !== null && x !== undefined; }).join(' ');
+    var hang = vgbKhop.hang || {};
+    kho = kho.filter(function (x) { return x !== null && x !== undefined; }).map(function (x) {
+      return Object.prototype.hasOwnProperty.call(hang, x) ? x + ' ' + hang[x] : x;
+    }).join(' ');
   }
   var k = vgbChuan(kho), k2 = k.replace(/ /g, '');
   var tu = t.split(' ');
@@ -1169,6 +1174,13 @@ function vgbKhop(kho, tim) {
     } else if (k.indexOf(w) < 0 && k2.indexOf(w) < 0) return false;
   }
   return true;
+}
+
+/* Nạp hãng của từng mã cho vgbKhop. Chạy ngầm sau khi đăng nhập; mạng chập thì thử lại vài lần,
+   trong lúc chờ các ô tìm vẫn tìm theo tên và mã. */
+async function vgbNapHang(lan) {
+  try { vgbKhop.hang = (await api('vagabond.tim_kiem.hang_theo_ma', {})) || {}; }
+  catch (e) { if ((lan || 0) < 3) setTimeout(function () { vgbNapHang((lan || 0) + 1); }, 20000); }
 }
 
 /* ---- o tim kiem dung chung (co nut quet ma vach) ---- */

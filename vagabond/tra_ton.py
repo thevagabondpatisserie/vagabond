@@ -115,7 +115,7 @@ def loc(rows, chip="", tim=""):
 			continue
 		if chip == "am" and flt(r.get("ton")) >= 0:
 			continue
-		if q and not tim_kiem.khop([r.get("ten"), r.get("ma")], q):
+		if q and not tim_kiem.khop([r.get("ten"), r.get("ma"), r.get("hang")], q):
 			continue
 		ra.append(r)
 	return ra
@@ -284,6 +284,12 @@ def ton_kho(kho=None, tim=None, chip=None, sap=None):
 			r["gia_tri"] = flt(b.get("stock_value"))
 			tong_gt += r["gia_tri"]
 		rows.append(r)
+	if (tim or "").strip():
+		from vagabond import tim_kiem
+
+		hang = tim_kiem.hang_cua_mon()
+		for r in rows:
+			r["hang"] = hang.get(r["ma"]) or ""
 	tat_ca = sap_xep(rows, sap or "ten")
 	ds = loc(tat_ca, chip or "", tim or "")
 	dang_loc = bool((chip or "").strip() or (tim or "").strip())

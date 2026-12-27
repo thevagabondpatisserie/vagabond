@@ -839,6 +839,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v1091 in tem hộp bánh lúc nhận bánh (anh Việt chọn 27/12/2026).
 	thu_tem_nhan_banh_1091,
 	thu_dieu_chinh_cong_thuc_1086,
+	thu_tim_theo_hang_1092,
 )
 
 

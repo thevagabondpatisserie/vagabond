@@ -131,7 +131,10 @@ def _thay():
 	ten["erpnext.manufacturing.doctype.bom"].bom = b
 	cu = {k: sys.modules.get(k) for k in ten}
 	luu = dict(T._GOC)
+	from vagabond import tim_kiem
+	hang = tim_kiem.hang_cua_mon
 	try:
+		tim_kiem.hang_cua_mon = lambda: {}
 		sys.modules.update(ten)
 		T._GOC.clear()
 		T.gan_vao_erpnext()
@@ -147,6 +150,7 @@ def _thay():
 		T.gan_vao_erpnext()
 		la("lỗi import thì nuốt, đánh dấu để không thử mãi", T._GOC.get("_da_gan"), True)
 	finally:
+		tim_kiem.hang_cua_mon = hang
 		for k, v in cu.items():
 			if v is None:
 				sys.modules.pop(k, None)
