@@ -395,8 +395,8 @@ def ha_diem_vua_muc(si, truoc_cu):
 	c = _cd()
 	if not diem_qua_tran(moi, giam, c["tran_pt"], c["bill_toi_thieu"]):
 		return 0
-	giu = tran_dung_duoc(moi, giam / c["quy_doi"], c["quy_doi"], c["tran_pt"], c["bill_toi_thieu"])
-	return _ha_diem(si, giu, c["quy_doi"], "Bill nhỏ đi, trả lại phần điểm vượt mức")
+	return _ha_diem(si, lambda da_tru, ty_le: tran_dung_duoc(moi, da_tru, ty_le, c["tran_pt"], c["bill_toi_thieu"]),
+		"Bill nhỏ đi, trả lại phần điểm vượt mức")
 
 
 def tra_diem_truoc_khi_doi_khach(si, khach_moi):
@@ -408,22 +408,30 @@ def tra_diem_truoc_khi_doi_khach(si, khach_moi):
 	_da, khach = diem_dang_tru(_but_cua_don(si.get("name"), khoa=True))
 	if not khach or khach == (khach_moi or ""):
 		return 0
-	return _ha_diem(si, 0, _cd()["quy_doi"], "Bill đổi sang khách khác, trả lại điểm đã dùng")
+	return _ha_diem(si, lambda da_tru, ty_le: 0, "Bill đổi sang khách khác, trả lại điểm đã dùng")
 
 
-def _ha_diem(si, giu, quy_doi, ly_do):
-	"""Giu lai giu diem tren bill, tra phan con lai cho dung khach dang bi tru.
+def _ha_diem(si, giu_lai, ly_do):
+	"""giu_lai(da_tru, ty_le) cho so diem con giu tren bill; tra phan con lai cho
+	dung khach dang bi tru. ty_le la so tien moi diem cua CHINH luot da tru (phan
+	giam tren bill chia so diem trong so): quan tri doi ty le giua chung thi bill
+	dang mo khong bi tinh lai theo ty le moi (Codex PR #1096).
 	Loi thi nem, de noi goi lui ca luot: khong bao gio tra diem ma bill van giam."""
 	from vagabond.khach_hang import _ghi_so_diem
 
 	_hoa_don(si.get("name"), khoa=True)
 	da_tru, khach = diem_dang_tru(_but_cua_don(si.get("name"), khoa=True))
-	tra = int(da_tru) - int(giu)
-	if tra <= 0 or not khach:
+	if da_tru <= 0 or not khach:
+		return 0
+	giam = flt(si.get("vgb_giam_diem"))
+	ty_le = giam / da_tru
+	giu = int(giu_lai(da_tru, ty_le))
+	tra = int(da_tru) - giu
+	if tra <= 0:
 		return 0
 	_ghi_so_diem(khach, tra, LOAI_HOAN, si.get("name"), ly_do)
-	con = tien_tu_diem(giu, quy_doi)
-	si.discount_amount = max(0.0, flt(si.get("discount_amount")) - flt(si.get("vgb_giam_diem"))) + con
+	con = float(int(giu * ty_le + 0.001))
+	si.discount_amount = max(0.0, flt(si.get("discount_amount")) - giam) + con
 	si.vgb_giam_diem = con
 	_ghi_vet(si.get("name"), "%s: %s điểm." % (ly_do, _so(tra)))
 	return tra

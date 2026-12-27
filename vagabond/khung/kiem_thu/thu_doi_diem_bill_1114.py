@@ -10,6 +10,7 @@ hoá đơn thật: kiem_that/thu_doi_diem_bill_1114.py.
 
 import ast
 import contextlib
+import json
 import subprocess
 import sys
 import types
@@ -347,6 +348,45 @@ def _ap_km():
 				r = u.ap_quay(so.si.name, "ctkm", "CTKM-10")
 		la("áp khi dùng %d điểm (%s)" % (diem, r.get("cau")), (r["ok"], so.si.luu - luu, r.get("tra_diem")), (1, 1, diem - giu))
 		la("bill và sổ khớp nhau", (so.si.vgb_giam_diem, so.du(), so.si.discount_amount), (float(giu), 100000 - giu, 18500.0 + giu))
+
+
+@ca("v1114 khuyến mãi lớn hơn phần tiền còn lại sau điểm (Codex #1096): khuyến mãi áp đủ trước, điểm nhường; ở quầy, lúc khách gọi thêm món, lúc chốt")
+def _km_lon():
+	def bill():
+		so = _So(_bill())
+		so.lon = patch.object(u, "_tinh", side_effect=lambda si, ud, **k: {"ap": [{"ma": "CTKM-10", "ten": "Giảm lớn", "loai": "giam", "giam": 150000}], "tong_giam": 150000})
+		return so
+	cho = (150000.0, 17500.0, 167500.0, 82500)
+
+	def so_bill(so):
+		return (so.si.get("vgb_giam_ud"), so.si.vgb_giam_diem, so.si.discount_amount, so.du())
+	so = bill()
+	with _ban(so.si), _may(so), so.lon, patch.object(t, "_la_gop", side_effect=lambda m: m == LE), patch("vagabond.quyen_quay.muc", return_value="tu_do"):
+		_tru(so, 90000)
+		r = u.ap_quay(so.si.name, "ctkm", "CTKM-10")
+		la("quầy áp (%s)" % r.get("cau"), (r["ok"], r.get("giam"), r.get("tra_diem")), (1, 150000, 72500))
+		la("bill nhận đủ khuyến mãi", so_bill(so), cho)
+	so = bill()
+	with _may(so), so.lon:
+		_tru(so, 90000)
+		so.si.vgb_ud_ban = json.dumps({"loai": "ctkm", "ma": "CTKM-10", "ten": "Giảm lớn", "giam": 0, "ly_do": "", "luc": "2026-12-27 19:00:00"})
+		nem("chốt: ưu đãi đổi số thì lưu, dừng để báo khách", lambda: u.truoc_chot(so.si), _Loi)
+		la("số lưu lại đã nhường điểm", so_bill(so), cho)
+	cay = ast.parse((GOC / "vagabond/goi_mon_ban.py").read_text(encoding="utf-8"))
+	than = next(ast.unparse(n) for n in ast.walk(cay) if isinstance(n, ast.FunctionDef) and "uu_dai_ban.tinh_lai(si)" in ast.unparse(n))
+	dung("nhận thêm món: xét điểm sau khi tính lại ưu đãi, trước khi lưu", 0 < than.index("tien_truoc_diem") < than.index("uu_dai_ban.tinh_lai(si)") < than.index("ha_diem_vua_muc") < than.index("si.save("))
+
+
+@ca("v1114 tỷ lệ đổi điểm thay giữa lúc bill còn mở (Codex #1096): hạ điểm theo tỷ lệ của lượt đã trừ, không theo cài đặt mới")
+def _doi_ty_le():
+	for ty_le in (0.5, 2.0):
+		so = _So(_bill())
+		with _may(so):
+			_tru(so, 90000)
+			cu = o.tien_truoc_diem(so.si)
+			so.si["items"] = [dict(so.si["items"][0], qty=1, rate=100000)]
+			with patch.object(o, "_cd", return_value=dict(o._cd(), quy_doi=ty_le)):
+				la("tỷ lệ mới %s" % ty_le, (o.ha_diem_vua_muc(so.si, cu), so.si.vgb_giam_diem, so.du()), (40000, 50000.0, 50000))
 
 
 @ca("v1114 sửa bill đang dùng điểm: bớt món làm điểm vượt mức thì máy hạ về đúng mức, trả phần dư; thêm món hay chỉ sửa ghi chú thì không đổi điểm")

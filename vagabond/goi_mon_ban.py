@@ -1343,6 +1343,9 @@ def _vao_phieu_tam(r):
 		if si.docstatus != 0 or not cint(si.get("vgb_tam_tinh")) or cint(si.get("vgb_huy")):
 			ten = ""
 	if ten:
+		from vagabond import diem_otp
+
+		truoc_diem = diem_otp.tien_truoc_diem(si)
 		for x in rows:
 			si.append("items", ban_hang._dung_dong_mon(x))
 		cu = (si.get("vgb_ghi_chu") or "").strip()
@@ -1352,6 +1355,8 @@ def _vao_phieu_tam(r):
 		from vagabond import uu_dai_ban
 
 		uu_dai_ban.tinh_lai(si)
+		# Đủ điều kiện ưu đãi lớn hơn thì phần điểm có thể vượt mức cho phép.
+		diem_otp.ha_diem_vua_muc(si, truoc_diem)
 		si.flags.ignore_permissions = True
 		si.save()
 		return si.name, 1
