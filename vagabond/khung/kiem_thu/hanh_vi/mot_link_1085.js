@@ -45,6 +45,14 @@ const hanh = (o) => Object.assign({man: 'hanh', tieu: 'Đơn hàng đang đượ
   ra.het_han = gio().includes('Link thanh toán đã hết hạn') && !gio().includes('Số tiền cần chuyển') && !gio().includes('Đã thanh toán');
   z.tl = Object.assign({}, tra, cho); z.nhip(); await nghi();
   ra.gui_lai = gio().includes('Số tiền cần chuyển') && gio().includes('trong 23:59:30');
+  /* Sales sửa đơn rồi gửi lại QR khi khách đang mở trang: số tiền, nội dung mới hiện ra; không đổi gì thì không vẽ lại; gửi lại cùng số tiền thì hạn mới. */
+  const v = trang(Object.assign({}, tra, cho)); await nghi(); const vh = () => v.document.getElementById('than').innerHTML;
+  v.tl = Object.assign({}, tra, cho, {so_tien: 712000, noi_dung_ck: '101450 B'}); v.nhip(); await nghi();
+  ra.doi_so_tien = vh().includes('712.000') && !vh().includes('593.000<small>') && vh().includes('101450 B');
+  v.document.getElementById('than').innerHTML = 'giu'; v.gio += 20000; v.tl = Object.assign({}, v.tl, {hanh: Object.assign({}, cho.hanh, {con_giay: 86350})}); v.nhip(); await nghi();
+  ra.tra_khong_ve_lai = vh() === 'giu';
+  v.gio += 3600000; v.tl = Object.assign({}, v.tl, {hanh: Object.assign({}, cho.hanh, {con_giay: 86400})}); v.nhip(); await nghi();
+  ra.han_moi = vh().replace(/<[^>]*>/g, '').includes('trong 24:00:00');
   const w = trang({ok: 1, ma_don: '1', so_tien: 0, don, hanh: hanh({da_tra: 0, con_giay: 500})}); await nghi();
   w.document.getElementById('than').innerHTML = 'giu'; w.tl = {ok: 1, ma_don: '1', so_tien: 0, don, hanh: hanh({da_tra: 0, con_giay: 480})}; w.nhip(); await nghi();
   ra.khong_ve_lai = w.document.getElementById('than').innerHTML === 'giu';

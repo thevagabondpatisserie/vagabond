@@ -132,6 +132,9 @@ def _hoi_thoai_cua(tin, tao=True):
 	return d.name, True
 
 
+NHAN_TEP = (t._chu_tep("Ảnh"), t._chu_tep("Tệp"))
+
+
 def _la_vong_cua_minh(ht, tin):
 	"""Tin vọng (Trang gửi đi) trùng câu hệ thống vừa gửi trong 10 phút: bỏ,
 	vì dòng tin đó đã có (Meta gửi vọng có khi tới trước khi mình kịp ghi mã tin)."""
@@ -139,9 +142,12 @@ def _la_vong_cua_minh(ht, tin):
 		return False
 	from datetime import timedelta
 
-	return bool(frappe.db.exists(DT_TIN, {
-		"hoi_thoai": ht, "chieu": "Ra", "nguon": ["in", ["Sales", "Trợ lý", "Hệ thống"]],
-		"noi_dung": tin["noi_dung"], "luc": [">=", now_datetime() - timedelta(minutes=10)]}))
+	loc = {"hoi_thoai": ht, "chieu": "Ra", "nguon": ["in", ["Sales", "Trợ lý", "Hệ thống"]],
+		"noi_dung": tin["noi_dung"], "luc": [">=", now_datetime() - timedelta(minutes=10)]}
+	if tin["noi_dung"] in NHAN_TEP:
+		# Tệp Lỗi hay Chưa rõ không nuốt tin vọng: tin hiện thành dòng riêng, có ảnh, để Sales tự thấy khách đã nhận gì.
+		loc["trang_thai"] = ["in", ["Đang gửi", "Đã gửi"]]
+	return bool(frappe.db.exists(DT_TIN, loc))
 
 
 def _xac_nhan_chua_ro(ht, tin, ma_tin):
@@ -149,6 +155,10 @@ def _xac_nhan_chua_ro(ht, tin, ma_tin):
 	khi lời gọi kênh trả về, Codex #671 vòng 3): kênh đã gửi thật, ghi Đã gửi.
 	Cửa gửi đọc lại dòng sau khoá nên không ghi đè xác nhận này."""
 	from datetime import timedelta
+
+	if tin["noi_dung"] in NHAN_TEP:
+		# Codex #1069: mọi ảnh chung một nhãn, không biết là tệp nào nên không xác nhận hộ.
+		return
 
 	r = frappe.get_all(DT_TIN, filters={"hoi_thoai": ht, "chieu": "Ra", "trang_thai": ["in", ["Chưa rõ", "Đang gửi"]],
 		"noi_dung": tin["noi_dung"], "luc": [">=", now_datetime() - timedelta(minutes=10)]},

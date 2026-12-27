@@ -207,7 +207,7 @@ def _node(tep):
 @ca("v1085 trang một link chạy thật: hiện thanh toán rồi tự thành trạng thái, có nút tài xế, chỉ nhận link https; chưa trả mà xe chạy vẫn bấm trả được")
 def _trang():
 	la("trang", _node("mot_link_1085.js"), {"tra": True, "tu_doi": True, "tai_xe": True, "link_xau": True, "nut_tra": True, "ma_link": True,
-		"dem": True, "dem_xuong": True, "het_han": True, "gui_lai": True, "khong_ve_lai": True})
+		"dem": True, "dem_xuong": True, "het_han": True, "gui_lai": True, "doi_so_tien": True, "tra_khong_ve_lai": True, "han_moi": True, "khong_ve_lai": True})
 
 
 @ca("v1085 khung chat: link bấm được và không mở Lưu làm câu mẫu, chữ lạ không thành mã; gửi QR, gửi xác nhận, xác nhận đơn xong thì tin hiện ngay")

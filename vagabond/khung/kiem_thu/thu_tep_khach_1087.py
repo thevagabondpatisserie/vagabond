@@ -237,3 +237,56 @@ def _man():
 	r = subprocess.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "tep_khach_1087.js")], capture_output=True, text=True, timeout=60)
 	la("node", r.stderr[-600:], "")
 	la("mọi điều", [k for k, v in json.loads(r.stdout or '{"rong":0}').items() if v is not True], [])
+
+
+def _hai_anh(vong_giua=None):
+	"""Ảnh A Chưa rõ, rồi gửi ảnh B; vong_giua chạy khi B đang chờ kênh. Trả (kho, kết quả B, dòng A, dòng B)."""
+	from vagabond.khung.kiem_thu.thu_hop_thu_729 import CD_BAT, Kho, Moi, _ht_mo
+
+	kho = Kho(CD_BAT)
+	_ht_mo(kho)
+	kho.bang["Vagabond Hoi Thoai"]["HT-1"]["khoa"] = "facebook:PAGE1:U1"
+	lan = []
+
+	def kenh(h, c, msg=None):
+		lan.append(1)
+		if len(lan) == 1:
+			raise H.LoiChuaRo("hết giờ")
+		if vong_giua:
+			vong_giua()
+		raise H.LoiGui("Kênh từ chối")
+	goi = {"loai": "Ảnh", "tep": "U", "msg": {}}
+	return kho, kenh, goi, Moi
+
+
+@ca("v1087 Codex #1069: tin vọng của ảnh A (Chưa rõ) tới lúc ảnh B đang gửi thì KHÔNG nhận nhầm là B; kênh từ chối B thì B là Lỗi")
+def _vong_nham():
+	import datetime as dt
+
+	from vagabond.khung.kiem_thu.thu_hop_thu_729 import BAY_GIO
+
+	def vong(ma, nd="[Ảnh]"):
+		return H.ghi_tin(H.t._tin("facebook", "PAGE1", "U1", ma, "Ra", int((BAY_GIO - dt.timedelta(hours=7)).timestamp() * 1000), nd, loai="Ảnh", tep="https://k.vi-du/a.jpg"))
+
+	kho, kenh, goi, Moi = _hai_anh(lambda: vong("mid-a"))
+	with Moi(kho), um.patch.object(H, "_gui_kenh", kenh):
+		a = H.gui_trong_khoa("HT-1", "[Ảnh]", "Sales", "s@x", "ka", goi=goi)
+		b = H.gui_trong_khoa("HT-1", "[Ảnh]", "Sales", "s@x", "kb", goi=goi)
+		bang = kho.bang["Vagabond Tin Nhan"]
+		la("B không được nhận nhầm", (b["ok"], bang[b["tin"]]["trang_thai"], bang[a["tin"]]["trang_thai"]), (0, "Lỗi", "Chưa rõ"))
+		so = len(bang)
+		dung("lượt đọc sau: ảnh khách nhận được hiện thành dòng riêng, Sales thấy", bool(vong("mid-a")) and len(bang) == so + 1)
+		la("A vẫn Chưa rõ, bấm lại không gửi nữa", (bang[a["tin"]]["trang_thai"], H.gui_trong_khoa("HT-1", "[Ảnh]", "Sales", "s@x", "ka", goi=goi).get("lap")), ("Chưa rõ", 1))
+
+
+@ca("v1087 ảnh đã gửi xong: tin vọng tới trễ không đẻ dòng thứ hai")
+def _vong_thuong():
+	import datetime as dt
+
+	from vagabond.khung.kiem_thu.thu_hop_thu_729 import BAY_GIO
+
+	kho, _k, goi, Moi = _hai_anh()
+	with Moi(kho), um.patch.object(H, "_gui_kenh", lambda *a: ""):
+		H.gui_trong_khoa("HT-1", "[Ảnh]", "Sales", "s@x", "ka", goi=goi)
+		H.ghi_tin(H.t._tin("facebook", "PAGE1", "U1", "mid-1", "Ra", int((BAY_GIO - dt.timedelta(hours=7)).timestamp() * 1000), "[Ảnh]", loai="Ảnh", tep="V"))
+		la("một dòng", len(kho.bang["Vagabond Tin Nhan"]), 1)

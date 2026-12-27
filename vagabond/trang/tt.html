@@ -181,7 +181,7 @@
   function demNguoc(k) {
     var luot = ++luotDem, s = k.con_giay;
     if (typeof s !== 'number' || s <= 0) return;
-    var het = Date.now() + s * 1000;
+    var het = hanDem = Date.now() + s * 1000;
     (function nhip() {
       if (luot !== luotDem) return;
       var con = Math.max(0, Math.ceil((het - Date.now()) / 1000)), o = $('#ttGio');
@@ -323,7 +323,7 @@
   }
   /* Khách chuyển xong quay lại trang: trang tự báo tiệm đã nhận, không phải tải lại. */
   /* Một link: đang ở trang trạng thái thì hỏi lại, đổi gì vẽ lại đúng chỗ đó (tài xế vừa nhận, vừa giao xong). */
-  var dangTheo = 0, lan = 0, tat = false, dau = '', hetHan = false;
+  var dangTheo = 0, lan = 0, tat = false, dau = '', hetHan = false, hanDem = 0;
   /* So hai lần đọc: bỏ số giây còn lại, không thì lần nào cũng khác và trang vẽ lại liên tục. */
   function vet(d) { return JSON.stringify(d, function (ten, gt) { return ten === 'con_giay' ? undefined : gt; }); }
   function k_(d) { return (d || {}).hanh || {}; }
@@ -333,14 +333,13 @@
     function xem() {
       if (document.hidden) return;
       hoi().then(function (d) {
-        /* Khách đang mở trang hết hạn mà tiệm vừa gửi lại link: hiện lại mã QR ngay. */
-        if (d.ok && hetHan && k_(d).man === 'tra') { dau = vet(d); veTra(d); return; }
-        if (!d.ok || (k_(d).man || (d.tinh_trang === 'Da thanh toan' ? 'hanh' : 'tra')) !== 'hanh') return;
-        var moi = vet(d);
-        if (moi === dau) return;
+        if (!d.ok) return;
+        /* Khách đang mở trang mà đơn vừa sửa hay link vừa gửi lại: số tiền, mã QR và hạn phải theo lần gửi mới. */
+        var moi = vet(d), giay = k_(d).con_giay, hanMoi = typeof giay === 'number' && giay > 0 && Math.abs(Date.now() + giay * 1000 - hanDem) > 120000;
+        if (moi === dau && !hanMoi && !(hetHan && k_(d).man === 'tra')) return;
         dau = moi;
         $('#ttBang').innerHTML = '';
-        veXong(d);
+        ve(d);
         if (!d.hanh || tat) clearInterval(n);
       }).catch(function () { });
     }

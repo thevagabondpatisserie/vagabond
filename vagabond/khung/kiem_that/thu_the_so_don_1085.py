@@ -20,7 +20,7 @@ from vagabond import don_erp as E
 from vagabond import hop_thu_don as D
 from vagabond import onepay as op
 from vagabond import thanh_toan
-from vagabond import thanh_toan_cong_no as tt
+from vagabond import thu_tien as tt
 from vagabond import trang_don
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, khong_nem, la
