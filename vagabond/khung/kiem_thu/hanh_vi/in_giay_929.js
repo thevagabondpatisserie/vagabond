@@ -390,7 +390,35 @@ const DS = { ds: [{ ma: 'BTPB90001', ten: 'Cốt thử', nhom: 'C', anh: '/files
     b.g.IG.hd = Array.from({ length: 30 }, (_, i) => ({ ma: 'X' + i, ten: 'X', anh: '', tt: '' }));
     b.g.__chon.push('BTPB90001'); await b.bam('#igHdChon');
     assert.equal(b.g.IG.hd.length, 30, 'quá 30 món thì nhắc, không thêm'); }
+  /* v1095 In thành bộ theo bánh (anh Việt 27/12/2026). */
+  { const may2 = Object.assign({}, may, { tom_tat_ycsx: () => ({ so_phieu: 2, so_mon: 4, chac: 1, nho: 0, khong: 0, trong: 0, khong_mon: [], lenh: 4, lenh_to: 2,
+      ds: [{ ma: 'BTPB90001', ten: 'Cốt thử', can: 100, me: 200, chac: 1 }], tp: [{ ma: 'BAWC90012', ten: 'Bánh Hoa, size 12cm', can: 2, dvt: 'cái', anh: '' }],
+      bo: [{ ma: 'BAWC90012', cac_ma: ['BAWC90012', 'BAWC90016'], ten: 'Bánh Hoa', anh: '', size: 'Size 12: 2 cái, Size 16: 3 cái', bep: ['Bếp Pastry', 'Bếp Baker'] },
+        { ma: 'BAWC90020', cac_ma: ['BAWC90020'], ten: 'Bánh Lá', anh: '', size: '1 cái', bep: ['Bếp Pastry'] },
+        { ma: 'BANU90001', cac_ma: ['BANU90001'], ten: 'Tart thử', anh: '', size: '4 cái', bep: ['Bếp Baker'] }] }),
+      tep_bo_banh: () => ({ html: '<html>BO</html>', so_to: 3 }) });
+    const c = appMoi(may2, () => true); await c.mo(); await c.bam('#igYcSoan');
+    const mon = () => c.tl.querySelectorAll('[data-igycmon]').map(x => x.getAttribute('data-igycmon')), day = () => c.tl.querySelector('#igYcIn');
+    assert.deepEqual([c.g.IG.yc.xem, mon()], ['bo', ['BAWC90012', 'BAWC90020', 'BANU90001']], 'soạn xong mở sẵn Theo bánh, mỗi bánh một dòng');
+    assert(c.html().indexOf('Size 12: 2 cái, Size 16: 3 cái') > 0, 'dòng bánh ghi số cái từng size');
+    assert(day().getAttribute('disabled') !== null && c.html().indexOf('id="igYcThem"') < 0 && c.html().indexOf('data-igyctrong') < 0, 'chưa chọn thì khoá nút, không bày nút của phiếu rời');
+    chuanCham(c, ['[data-igycxem]', '[data-igbobep]', '[data-igycmon]', '#igYcHet', '#igYcBoHet'], 'chip Theo bánh');
+    await c.bam('#igYcHet'); assert(c.day().indexOf('In bộ: 3 bánh') > 0, 'chọn tất cả, nút đếm bánh');
+    await c.bam('[data-igbobep="Bếp Pastry"]');
+    assert.deepEqual(mon(), ['BAWC90012', 'BAWC90020'], 'chọn Bếp Pastry thì chỉ thấy bánh có phần Bếp Pastry làm');
+    assert(c.day().indexOf('In bộ Bếp Pastry: 2 bánh') > 0, 'nút không đếm bánh bếp khác đã chọn');
+    await c.bamDay('#igYcIn'); let g = c.goi[c.goi.length - 1];
+    assert.deepEqual([g.m.split('.').pop(), g.a.bep, g.a.ngay, JSON.parse(g.a.ma)], ['tep_bo_banh', 'Bếp Pastry', '2026-12-22', ['BAWC90012', 'BAWC90016', 'BAWC90020']], 'gửi đủ mã mọi size, đúng bếp, đúng ngày');
+    assert.equal(c.cuaSo.pop().viet.join(''), '<html>BO</html>');
+    await c.bam('#igYcBoHet'); await c.bam('[data-igbobep=""]');
+    assert.deepEqual(sao(c.g.IG.yc.chonBo), ['BANU90001'], 'bỏ chọn ở Bếp Pastry không bỏ bánh của Bếp Baker');
+    const o = c.tl.querySelector('#igYcTim'); o.value = 'BAWC90016'; o.oninput();
+    assert.deepEqual(c.g.igYcDangHien(c.g.IG.yc).length, 1, 'tìm theo mã size nào cũng ra bánh');
+    await c.bam('[data-igycxem="btp"]'); await c.bam('[data-igycmon="BTPB90001"]');
+    assert.deepEqual([sao(c.g.IG.yc.chon), sao(c.g.IG.yc.chonBo)], [['BTPB90001'], ['BANU90001']], 'phiếu rời và bộ theo bánh chọn riêng');
+    await c.bamDay('#igYcIn'); g = c.goi[c.goi.length - 1];
+    assert.equal(g.m.split('.').pop(), 'tep_can_me_chon', 'chip Bán thành phẩm vẫn in phiếu rời như cũ'); }
   /* Phép thuần số tờ. */
   assert.deepEqual([a.g.igSoTo(2, 3), a.g.igSoTo(0, 3), a.g.igSoTo(3, 9), a.g.igSoTo(1, 0), a.g.igSoTo(2, 7)], [6, 0, 21, 1, 14], 'igSoTo kẹp số tờ 1..7');
-  console.log('in_giay_929: 9 nhóm ca đạt');
+  console.log('in_giay_929: 10 nhóm ca đạt');
 })().catch(e => { console.error(e && e.stack || e); process.exit(1); });

@@ -55,6 +55,7 @@ ID_MOI = "vgb-in-san"
 GIO_CHUAN_BI, NGAY_MAI_TU = 4, 13
 KHUNG = tuple({"t": "%dh - %dh" % (h, h + 2), "tu": h} for h in range(7, 21))
 SO_NGAY_RAIL, SO_NGAY_DAT_TRUOC, LECH_MAC_DINH = 14, 3, 2
+SO_NGAY_LICH_TOI_DA = 62  # kho-banh.js SO_NGAY_MUA_TOI_DA
 NHAN_MAC_DINH = {
 	"cau_co_san": "{so} bánh có sẵn",
 	"cau_nhan_tu": "nhận từ {khung}",
@@ -599,7 +600,7 @@ def danh_muc(ton):
 	tron_mon(cakes, m.get("nhom"))
 	dt = ((m.get("dat_truoc") or {}).get("nhom")) or []
 	tron_mon(cakes, dt)
-	truoc, rf, mai, xa = {}, {}, {}, {}
+	truoc, rf, mai, xa, nhan_xa = {}, {}, {}, {}, {}
 	for g in dt:
 		for y in g.get("sizes") or []:
 			if (y.get("con") or 0) > 0:
@@ -610,6 +611,8 @@ def danh_muc(ton):
 				mai[y.get("ma")] = y.get("con_mai") or 0
 			if "con_xa" in y:
 				xa[y.get("ma")] = y.get("con_xa") or 0
+			if y.get("xa_ngay") is not None:
+				nhan_xa[y.get("ma")] = y["xa_ngay"]
 	db = m.get("dac_biet") or []
 	da_co = set(id(c) for c in cakes)
 	tron_mon(cakes, db)
@@ -622,7 +625,9 @@ def danh_muc(ton):
 		duoc = set(y.get("ma") for g in list(m.get("nhom") or []) + list(dt) + list(db) for y in g.get("sizes") or [])
 		cakes = [c for c in cakes if any(z["id"] in duoc for z in c["sizes"])]
 	return {"cakes": cakes, "hom_nay": hom_nay, "truoc": truoc, "rf": rf, "mai": mai, "xa": xa, "dbt": dbt, "chi_hien": chi_hien,
-		"co_truoc": chi_hien or bool(truoc)}
+		"co_truoc": chi_hien or bool(truoc),
+		# v1096: ngày xa theo trần mỗi ngày (dat_xa_web): số còn của ngày đã có đơn, ngày cuối và trần.
+		"nhan_xa": nhan_xa, "mo_xa": (m.get("dat_truoc") or {}).get("xa")}
 
 
 def _khung_ok(lech, khung, gio_nay):
@@ -655,9 +660,11 @@ def lich_dat_truoc(dm, bay):
 			return False
 		if i <= SO_NGAY_DAT_TRUOC and any((n or 0) > 0 for n in dm["xa"].values()):
 			return True
+		if any(_so_xa(dm, ma, i, bay) > 0 for ma in dm.get("nhan_xa") or {}):
+			return True
 		iso = _iso_ngay_thu(bay, i)
 		return any(_dot_refill(r, iso) for r in dm["rf"].values())
-	ngay = [i for i in range(SO_NGAY_RAIL) if cua_tab(i)]
+	ngay = [i for i in range(_so_ngay_lich(dm, bay)) if cua_tab(i)]
 	chon = LECH_MAC_DINH
 	if chon > 1 and not cua_tab(chon):
 		chon = next((i for i in ngay if i > 0), chon)
@@ -666,6 +673,23 @@ def lich_dat_truoc(dm, bay):
 		f = _khung_dau_tien(chon, bay.hour)
 		khung = KHUNG.index(f) if f else len(KHUNG) - 1
 	return {"ngay": ngay, "chon": chon, "khung": khung}
+
+
+def _so_xa(dm, ma, i, bay):
+	"""kho-banh.js soXa: số còn của ngày xa (từ ngày thứ tư tới ngày cuối) theo trần mỗi ngày."""
+	da, mo = (dm.get("nhan_xa") or {}).get(ma), dm.get("mo_xa")
+	iso = _iso_ngay_thu(bay, i)
+	if da is None or not mo or i <= SO_NGAY_DAT_TRUOC or iso > mo["den"]:
+		return 0
+	return da.get(iso, mo["tran"])
+
+
+def _so_ngay_lich(dm, bay):
+	"""kho-banh.js soNgayRail khi giỏ trống."""
+	if not dm.get("mo_xa"):
+		return SO_NGAY_RAIL
+	lech = (datetime.date.fromisoformat(dm["mo_xa"]["den"]) - bay.date()).days
+	return max(SO_NGAY_RAIL, min(SO_NGAY_LICH_TOI_DA, lech + 1))
 
 
 def _so_dat_truoc(dm, ma, chon, bay):
@@ -681,6 +705,8 @@ def _so_dat_truoc(dm, ma, chon, bay):
 			return r.get("con") or 0
 	if 1 <= chon <= SO_NGAY_DAT_TRUOC and (ma in dm["mai"] or ma in dm["xa"]):
 		return (dm["mai"].get(ma) if chon == 1 else dm["xa"].get(ma)) or 0
+	if chon > SO_NGAY_DAT_TRUOC and dm.get("mo_xa"):
+		return _so_xa(dm, ma, chon, bay)
 	return dm["truoc"].get(ma) or 0
 
 
@@ -791,7 +817,7 @@ def html_dat_truoc(ton, nd=None, bay=None, gio_ton="", the_ten="h1", them=""):
 	elif chon == 1:
 		ghi += " %s <b>%s</b>%s" % (e(t("dat_banh_473907822", "Đơn cho ngày mai chỉ nhận")), e(t("dat_banh_5d91a62f2", "từ {gia_tri_a}h trở đi", {"gia_tri_a": NGAY_MAI_TU})),
 			e(t("dat_banh_5551ce67c", ", vì bếp cần thời gian chuẩn bị nguyên liệu.")))
-	elif chon <= SO_NGAY_DAT_TRUOC:
+	elif chon <= SO_NGAY_DAT_TRUOC or (dm.get("mo_xa") and _iso_ngay_thu(bay, chon) <= dm["mo_xa"]["den"]):
 		ghi += " %s <b>%s</b>%s" % (e(t("dat_banh_62b9a66ce", "Đặt trước từ 2 ngày là")), e(t("dat_banh_dcc009366", "tốt nhất")),
 			e(t("dat_banh_223f30099", ", bếp chủ động được nguyên liệu và quý khách chọn được mọi khung giờ.")))
 	else:

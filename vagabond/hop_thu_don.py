@@ -1698,7 +1698,7 @@ def gui_qr(ma=None, khoa_gui=None, ht=None):
 	if d.get("tam"):
 		frappe.throw("Đơn %s đang giữ tạm. Bấm Xác nhận đơn trước." % d.ma_don, title="Đơn đang tạm")
 	if not d.get("hoi_thoai"):
-		frappe.throw("Đơn này lên ngoài chat. Mở đơn ở Quản lý đơn hàng đặt trước, bấm Mã QR, link để gửi khách.")
+		frappe.throw("Đơn này lên ngoài chat. Mở đơn ở màn Đơn hàng, bấm Mã QR, link để gửi khách.")
 	from vagabond import gop_kenh
 
 	ht = gop_kenh.ht_gui(d, ht)
