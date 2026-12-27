@@ -1224,6 +1224,18 @@ def _dien_dong_thanh_toan(si, o):
 			"ma_tham_chieu": d.get("ma_tham_chieu") or "", "do_may": 1})
 
 
+def _bu_dong_thanh_toan(si, o):
+	"""Hoá đơn vừa tạo: tổng tiền chỉ có sau lần lưu đầu, nên bảng dòng thanh toán (chỉ ghi khi khớp tổng) điền ở đây, không
+	đợi nhịp đồng bộ sau. Đơn trả một kênh không có bảng thì không lưu lần hai."""
+	from vagabond import thanh_toan_nhieu as ttn
+
+	if si.get(ttn.BANG):
+		return
+	_dien_dong_thanh_toan(si, o)
+	if si.get(ttn.BANG):
+		si.save()
+
+
 def _dien_the_pancake(si, o, pt_tt):
 	"""v1010: đơn cà thẻ có mã chuẩn chi trong ghi chú Pancake thì điền luôn phương thức và mã.
 
@@ -1850,6 +1862,8 @@ def _upsert_hoa_don(o, ngay, cong_ty, khach):
 		si.append("items", r)
 	si.flags.ignore_permissions = True
 	si.save()
+	if not cu:
+		_bu_dong_thanh_toan(si, o)
 	return ("tao_moi" if not cu else "cap_nhat"), si.name
 
 

@@ -177,10 +177,10 @@ def _hai_kenh():
 	from vagabond import gia_pancake, pt_thanh_toan
 
 	# Nạp đúng các hàm từ mã nguồn: đầu tệp bán hàng kéo thư viện mạng, máy CI không có.
-	ten = ("_vnd", "_lich_su_thanh_toan", "dong_thanh_toan_pancake", "_doan_thanh_toan", "PT_KENH")
+	ten = ("_dien_dong_thanh_toan", "_bu_dong_thanh_toan", "_vnd", "_lich_su_thanh_toan", "dong_thanh_toan_pancake", "_doan_thanh_toan", "PT_KENH")
 	cay = ast.parse((Path(__file__).resolve().parents[2] / "ban_hang.py").read_text(encoding="utf-8"))
 	than = [n for n in cay.body if getattr(n, "name", None) in ten or isinstance(n, ast.Assign) and getattr(n.targets[0], "id", None) in ten]
-	g = {"gia_pancake": gia_pancake, "pt_thanh_toan": pt_thanh_toan}
+	g = {"cint": lambda v: int(v or 0), "flt": lambda v: float(v or 0), "gia_pancake": gia_pancake, "pt_thanh_toan": pt_thanh_toan}
 	exec(compile(ast.Module(body=than, type_ignores=[]), "ban_hang.py", "exec"), g)
 	B = Doi(pt_thanh_toan=pt_thanh_toan, dong_thanh_toan_pancake=g["dong_thanh_toan_pancake"], _doan_thanh_toan=g["_doan_thanh_toan"])
 	ck = {"type": "mbbank", "amount": 50000, "date": "2026-12-31 10:00:00", "result_code": "00"}
@@ -191,6 +191,25 @@ def _hai_kenh():
 		la("chỉ thẻ", B._doan_thanh_toan({"so_don_erp": 1, "charged_by_onepay": 200000})[0], "OnePay")
 		la("chỉ chuyển khoản", B._doan_thanh_toan({"so_don_erp": 1, "payment_purchase_histories": [ck]})[0], "Chuyển khoản")
 		la("đơn Pancake giữ nguyên", B.dong_thanh_toan_pancake(dict(hai, so_don_erp=0)), [])
+
+		class HD(dict):
+			"""Hoá đơn mới: tổng tiền chỉ có sau khi lưu."""
+			def set(hd, o, v):
+				hd[o] = v
+
+			def append(hd, o, v):
+				hd.setdefault(o, []).append(v)
+
+			def save(hd):
+				hd["luu"], hd["grand_total"] = hd.get("luu", 0) + 1, hd["phai_tra"]
+
+		for ten, o, tong, mong in (("hai kênh: đủ hai dòng ngay lúc tạo", hai, 200000, (2, [("Chuyển khoản", 50000.0), ("OnePay", 150000.0)])), ("một kênh: không lưu lần hai", {"so_don_erp": 1, "charged_by_onepay": 200000}, 200000, (1, [])),
+				("lệch tổng: để trống", hai, 210000, (1, []))):
+			hd = HD(phai_tra=tong)
+			g["_dien_dong_thanh_toan"](hd, o)
+			hd.save()
+			g["_bu_dong_thanh_toan"](hd, o)
+			la(ten, (hd["luu"], [(x["pt"], x["so_tien"]) for x in hd.get("vgb_thanh_toan_nhieu") or []]), mong)
 
 
 @ca("v1085 gửi link thẻ và mở trang: đơn huỷ, đủ tiền, dưới 10.000 đ, OnePay tắt thì chặn có câu; khoá sai thì như không có đơn")
