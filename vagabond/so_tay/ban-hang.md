@@ -2431,18 +2431,20 @@ Từ khoá: bánh sỉ, khách sỉ web, quán cà phê đặt sỉ, khách sạ
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Khách sỉ web, Đơn sỉ web | [[Duyệt và mở đặt sỉ]], [[Giao hàng và xuất hoá đơn]] |
+| Sales | Khách sỉ web, Đơn sỉ web | [[＋ Thêm quán]], [[Duyệt và mở đặt sỉ]], [[Giao hàng và xuất hoá đơn]] |
 
-Quán, khách sạn đăng ký đặt sỉ trên web. Sales duyệt, đặt giá riêng, rồi giao đơn.
+Quán, khách sạn đăng ký đặt sỉ trên web, hoặc Sales thêm quán hộ. Sales duyệt, đặt giá riêng, rồi giao đơn.
 
 **Các bước**
-1. Khách sỉ web: xem đăng ký, bấm [[Duyệt và mở đặt sỉ]] hoặc [[Từ chối đăng ký]].
+1. Khách sỉ web: xem đăng ký, bấm [[Duyệt và mở đặt sỉ]] hoặc [[Từ chối đăng ký]]. Quán chưa đăng ký trên web thì bấm [[＋ Thêm quán]] ở cuối màn, điền tên quán, số di động có Zalo của quán, mã số thuế nếu quán lấy hoá đơn công ty, loại hình, lượng bánh mỗi tuần, rồi bấm [[Thêm quán và duyệt]]: sheet Duyệt mở ngay.
 2. Chọn bảng giá của quán, thêm giá hợp đồng nếu đã thương lượng (xem mục Giá khách sỉ: bảng giá của quán và giá hợp đồng).
 3. Đơn sỉ web: xem theo ngày giao, bấm một đơn.
 4. Khách chuyển khoản: [[Khách đã chuyển, kiểm tiền về]]. Giao: [[Giao hàng và xuất hoá đơn]].
 
 **Lưu ý**
 - Giá sỉ và ai được duyệt: việc này do giám đốc quyết.
+- Số Zalo của quán là số quán đăng nhập đặt sỉ ở trang thevagabondpatisserie.com/banh-si. Duyệt xong báo quán vào trang đó, bấm Đăng nhập đặt sỉ, nhận mã qua Zalo rồi đặt.
+- Số đó đã có đăng ký chờ duyệt thì nút Thêm quán mở luôn đăng ký đó, không tạo thêm.
 - Đơn sỉ đặt trên web không đổ về Pancake. Đơn nằm ở màn Đơn sỉ web trên app, kèm tin báo vào nhóm Zalo Bán hàng (và nhóm Sản xuất khi tới ngày làm).
 
 ## Bảng giá sỉ: bảng cho quán mới và bảng của từng nhóm quán

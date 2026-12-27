@@ -98,6 +98,8 @@ TT_DK = ("Chờ duyệt", "Đã duyệt", "Từ chối")
 # v769 (#704): quán mới chọn nhu cầu khi đăng ký. Mã trùng si/kho-si.js NHU_CAU.
 NHU_CAU = (("thu_banh", "Thử bánh"), ("bang_gia", "Nhận bảng giá"))
 NHU_CAU_CU = "Nhận bảng giá"
+# v1095 (anh Việt 27/12/2026): Sales bấm Thêm quán ở màn Khách sỉ web thay quán điền form trang Bánh sỉ.
+NHU_CAU_SALES = "Sales thêm"
 
 # Duyệt khách, bật công nợ, khai giá: Sales (anh Việt 06/10: "Sales giữ quyền
 # sửa bảng giá, khách hàng") và giám đốc.
@@ -1424,8 +1426,8 @@ def kiem_phieu_dang_ky(doc):
 	"""Hook validate của Vagabond Dang Ky Si: chỉ nhận từ trang web; Sales chỉ
 	đổi trạng thái, khách gắn, ghi chú xử lý, không sửa chữ khách đã gửi."""
 	if doc.is_new():
-		if not doc.flags.dang_ky_web:
-			frappe.throw("Đăng ký bánh sỉ chỉ nhận từ trang Bánh sỉ.")
+		if not (getattr(doc.flags, "dang_ky_web", None) or getattr(doc.flags, "sales_them", None)):
+			frappe.throw("Đăng ký bánh sỉ chỉ nhận từ trang Bánh sỉ hoặc nút Thêm quán ở màn Khách sỉ web.")
 		return
 	cu = doc.get_doc_before_save()
 	if cu:
@@ -1439,6 +1441,47 @@ def kiem_phieu_dang_ky(doc):
 
 
 # ------------------------------------------------------------ màn Sales (app)
+
+@frappe.whitelist(methods=["POST"])
+def them_quan(du_lieu, ma_lan_gui):
+	"""v1095 (anh Việt 27/12/2026): Sales thêm quán sỉ ngay ở màn Khách sỉ web, cùng các ô của form
+	trang Bánh sỉ, rồi duyệt tiếp như một đăng ký (sheet Duyệt). Không gửi bảng giá, không báo nhóm.
+	Số đó đã có đăng ký chờ duyệt thì trả đăng ký đó, không tạo thêm. Gửi lại cùng mã lần gửi thì
+	trả đúng đăng ký cũ."""
+	_kiem_quyen_sales()
+	if not isinstance(ma_lan_gui, str) or not re.fullmatch(r"[a-f0-9-]{36}", ma_lan_gui):
+		frappe.throw("Mở lại nút Thêm quán rồi gửi lại.")
+	try:
+		raw = json.loads(du_lieu) if isinstance(du_lieu, str) else du_lieu
+		if not isinstance(raw, dict):
+			raise ValueError("Kiểm tra lại thông tin quán.")
+		dk = chuan_dang_ky(dict(raw, nhu_cau=NHU_CAU[0][0]))
+	except (TypeError, ValueError) as e:
+		frappe.throw(str(e))
+	dk["nhu_cau"] = NHU_CAU_SALES
+	ten = hashlib.sha256(("bsi_dk:" + ma_lan_gui).encode()).hexdigest()[:40]
+	truong = ["name", "ten_quan", "mst", "sdt", "loai_hinh", "luong_tuan", "ghi_chu", "trang_thai", "khach", "xu_ly",
+		"creation", "nhu_cau"]
+	if not frappe.db.exists(DT_DK, ten):
+		cho = frappe.get_all(DT_DK, filters={"sdt": dk["sdt"], "trang_thai": "Chờ duyệt"}, fields=truong,
+			order_by="creation desc", limit_page_length=1)
+		if cho:
+			return frappe._dict(cho[0], luc=str(cho[0].creation or "")[:16], da_co=1)
+		khac = frappe.get_all("Customer", filters={"vgb_si_web": 1, "vgb_si_sdt": dk["sdt"]},
+			fields=["name", "customer_name"], limit_page_length=1)
+		if khac:
+			frappe.throw("Số %s đã là số đặt sỉ của %s. Mở thẻ Khách đang đặt để xem quán." % (
+				dk["sdt"], khac[0].customer_name or khac[0].name))
+		d = frappe.get_doc(dict(dk, doctype=DT_DK, name=ten, trang_thai="Chờ duyệt",
+			bam_noi_dung=hashlib.sha256(json.dumps(dk, sort_keys=True, ensure_ascii=False).encode()).hexdigest(),
+			xu_ly="Sales thêm quán ở màn Khách sỉ web."))
+		d.flags.sales_them = True
+		d.insert(ignore_permissions=True)
+		frappe.db.commit()
+	r = frappe.db.get_value(DT_DK, ten, truong, as_dict=True)
+	r["luc"] = str(r.creation or "")[:16]
+	return r
+
 
 @frappe.whitelist()
 def ds_dang_ky(trang_thai=""):

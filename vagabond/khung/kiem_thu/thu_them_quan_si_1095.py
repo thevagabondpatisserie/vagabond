@@ -1,0 +1,132 @@
+# -*- coding: utf-8 -*-
+"""v1095: nút Thêm quán ở màn Khách sỉ web (anh Việt 27/12/2026).
+
+Chốt:
+  1. chỉ Sales và giám đốc thêm được; dữ liệu qua cùng phép kiểm của form trang Bánh sỉ;
+  2. tạo đăng ký Chờ duyệt, nhu cầu "Sales thêm", không gửi bảng giá, không báo nhóm;
+  3. gửi lại cùng mã lần gửi trả đúng đăng ký cũ; số đã có đăng ký chờ duyệt thì trả đăng ký đó;
+     số đã là số đặt sỉ của khách khác thì chặn;
+  4. hook phiếu đăng ký nhận bản Sales thêm, vẫn chặn bản tạo tay;
+  5. danh sách loại hình, lượng trên màn trùng máy chủ.
+Dữ liệu trong ca là dữ liệu giả cùng dạng.
+"""
+
+import os
+import re
+import sys
+import types
+from unittest import mock
+
+from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la, nem
+
+gia_lap()
+_fr = sys.modules["frappe"]
+if "frappe.rate_limiter" not in sys.modules:
+	sys.modules["frappe.rate_limiter"] = types.ModuleType("frappe.rate_limiter")
+	sys.modules["frappe.rate_limiter"].rate_limit = lambda **k: (lambda f: f)
+
+from vagabond import banh_si as bs  # noqa: E402
+
+MA = "123e4567-e89b-42d3-a456-426614174000"
+OK = {"ten_quan": "Cà phê Thử Nghiệm", "sdt": "0900 000 123", "mst": "", "loai_hinh": "cafe", "luong": "50_200"}
+
+
+class _Kho(object):
+	"""Bảng đăng ký và khách trong bộ nhớ cho một ca."""
+
+	def __init__(self, dk=None, khach=None):
+		self.dk = {d["name"]: dict(d) for d in (dk or [])}
+		self.khach = list(khach or [])
+		self.chen = []
+
+	def exists(self, dt, name=None):
+		return dt == bs.DT_DK and name in self.dk
+
+	def get_all(self, dt, filters=None, **k):
+		if dt == bs.DT_DK:
+			return [_fr._dict(d) for d in self.dk.values() if all(d.get(a) == b for a, b in (filters or {}).items())]
+		return [_fr._dict(x) for x in self.khach if all(x.get(a) == b for a, b in (filters or {}).items())]
+
+	def get_value(self, dt, name, cot, as_dict=False, **k):
+		d = self.dk.get(name)
+		return _fr._dict({c: d.get(c) for c in cot}) if d else None
+
+	def get_doc(self, d):
+		kho = self
+
+		class Doc(_fr._dict):
+			def insert(self, **k):
+				bs.kiem_phieu_dang_ky(self)
+				kho.chen.append(dict(self))
+				kho.dk[self["name"]] = dict(self, creation="2026-12-27 15:10:00")
+
+			def is_new(self):
+				return True
+		x = Doc(d)
+		x.flags = _fr._dict()
+		return x
+
+
+def _chay(kho, du_lieu=OK, ma=MA, vai=("Sales User",)):
+	gui = []
+	with mock.patch.object(bs, "_vai", lambda: set(vai)), mock.patch.object(_fr.db, "exists", kho.exists), \
+			mock.patch.object(_fr, "get_all", kho.get_all), mock.patch.object(_fr.db, "get_value", kho.get_value), \
+			mock.patch.object(_fr, "get_doc", kho.get_doc), mock.patch.object(_fr.db, "commit", lambda: None), \
+			mock.patch.object(bs, "_bao_dang_ky", lambda *a: gui.append(a)), \
+			mock.patch("vagabond.gia_si.gui_bang_gia", lambda *a: gui.append(a) or (1, "Đã gửi")):
+		import json
+		return bs.them_quan(json.dumps(du_lieu, ensure_ascii=False), ma), gui
+
+
+@ca("v1095 Thêm quán: Sales tạo đăng ký Chờ duyệt nhu cầu Sales thêm, cùng phép kiểm form web, không gửi bảng giá, không báo nhóm")
+def _():
+	kho = _Kho()
+	r, gui = _chay(kho)
+	la("đăng ký", [r.trang_thai, r.nhu_cau, r.sdt, r.ten_quan, r.loai_hinh, r.luong_tuan],
+		["Chờ duyệt", bs.NHU_CAU_SALES, "0900000123", "Cà phê Thử Nghiệm", "Quán cà phê", "50 - 200 cái"])
+	la("một bản ghi", len(kho.chen), 1)
+	la("không gửi bảng giá, không báo nhóm", gui, [])
+	nem("số bàn bị chặn như form web", lambda: _chay(_Kho(), dict(OK, sdt="0283 822 9999"), ma=MA.replace("1", "2")))
+	nem("thiếu loại hình", lambda: _chay(_Kho(), dict(OK, loai_hinh="")))
+	nem("mã lần gửi sai dạng", lambda: _chay(_Kho(), ma="abc"))
+
+
+@ca("v1095 Thêm quán: chỉ Sales và giám đốc; Kho, Bếp bị chặn")
+def _():
+	nem("vai Kho", lambda: _chay(_Kho(), vai=("Stock User",)))
+	r, _g = _chay(_Kho(), vai=("Giám đốc",))
+	la("giám đốc thêm được", r.trang_thai, "Chờ duyệt")
+
+
+@ca("v1095 Thêm quán: bấm lại cùng mã lần gửi trả đúng đăng ký cũ; số đã chờ duyệt trả đăng ký đó; số đã là khách sỉ web thì chặn")
+def _():
+	kho = _Kho()
+	r1, _g = _chay(kho)
+	r2, _g = _chay(kho)
+	la("cùng bản ghi", [r1.name, r2.name, len(kho.chen)], [r1.name, r1.name, 1])
+	r3, _g = _chay(kho, dict(OK, ten_quan="Tên khác"), ma=MA.replace("a456", "b456"))
+	la("số đang chờ duyệt: mở đăng ký đó", [r3.name, r3.get("da_co"), len(kho.chen)], [r1.name, 1, 1])
+	kho = _Kho(khach=[{"name": "KH-SI-1", "customer_name": "Quán Thử", "vgb_si_web": 1, "vgb_si_sdt": "0900000123"}])
+	nem("số đã là khách sỉ web", lambda: _chay(kho))
+	la("không tạo gì", kho.chen, [])
+
+
+@ca("v1095 phiếu đăng ký: bản Sales thêm được nhận, bản tạo tay vẫn bị chặn")
+def _():
+	class D(_fr._dict):
+		def is_new(self):
+			return True
+	bs.kiem_phieu_dang_ky(D(flags=_fr._dict(sales_them=True), trang_thai="Chờ duyệt"))
+	nem("tạo tay", lambda: bs.kiem_phieu_dang_ky(D(flags=_fr._dict())))
+
+
+@ca("v1095 màn Thêm quán: loại hình và lượng bánh trên màn trùng mã và chữ của máy chủ")
+def _():
+	src = open(os.path.join(os.path.dirname(bs.__file__), "public", "js", "bep", "64-banh-si.js"), encoding="utf-8").read()
+
+	def doc(ten):
+		m = re.search(r"var %s = (\[.*?\]\]);" % ten, src)
+		return [tuple(x) for x in eval(m.group(1))]
+	la("loại hình", doc("BSI_LOAI_HINH"), list(bs.LOAI_HINH))
+	la("lượng", doc("BSI_LUONG"), list(bs.LUONG))
+	dung("có nút Thêm quán ở màn Khách sỉ web", "bsiSheetThemQuan" in src.split("async function scrKhachSiWeb")[1].split("\nfunction ")[0])

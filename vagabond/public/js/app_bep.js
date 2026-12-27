@@ -31903,7 +31903,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1094';
+var APPVER = '1095';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -84936,6 +84936,59 @@ function bsiSheetDuyet(r) {
     if (ok) { ov.remove(); bsiKhMo = ok.khach; go(scrGiaSi); } else t.disabled = false;
   });
 }
+/* v1095 (anh Việt 27/12/2026): Sales thêm quán sỉ ngay ở màn Khách sỉ web, cùng các ô của form trang
+   Bánh sỉ (mã trùng banh_si.LOAI_HINH, LUONG, ca kiểm chốt). Gửi xong mở tiếp sheet Duyệt của quán đó.
+   Màn con của scrKhachSiWeb: thêm quán. */
+var BSI_LOAI_HINH = [['cafe', 'Quán cà phê'], ['khach_san', 'Khách sạn'], ['nha_hang', 'Nhà hàng'], ['khac', 'Khác']];
+var BSI_LUONG = [['duoi_50', 'Dưới 50 cái'], ['50_200', '50 - 200 cái'], ['tren_200', 'Trên 200 cái']];
+function bsiMaLanGui() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, function () { return (Math.random() * 16 | 0).toString(16); });
+}
+function bsiSheetThemQuan() {
+  var f = { loai_hinh: '', luong: '' }, ma = bsiMaLanGui();
+  var o = function (id, nhan, goiY, them) {
+    return '<div style="font-size:13.5px;font-weight:700;color:#344054;margin:12px 0 6px">' + nhan + '</div>' +
+      '<input class="nt" id="' + id + '" ' + (them || '') + ' placeholder="' + h(goiY) + '" style="height:46px;padding:0 12px;width:100%;box-sizing:border-box">';
+  };
+  var ov = bsiMoSheet('<div style="font-size:18px;font-weight:700;margin:2px 0 4px">Thêm quán sỉ</div>' +
+    '<div style="font-size:13px;color:#475467">Điền như quán tự đăng ký ở trang Bánh sỉ. Gửi xong chọn gắn khách có sẵn hay tạo khách mới, rồi duyệt.</div>' +
+    o('bsiTqTen', 'Tên quán hoặc công ty', 'Ví dụ: Cà phê Góc Phố', 'maxlength="140"') +
+    o('bsiTqSdt', 'Số di động có Zalo của quán', 'Số này dùng để quán đăng nhập đặt sỉ', 'type="tel" inputmode="tel" data-khong-ngan="số điện thoại" maxlength="20"') +
+    o('bsiTqMst', 'Mã số thuế <span style="font-weight:400;color:#667085">(nếu quán lấy hoá đơn công ty)</span>', 'Ví dụ: 0312345678', 'inputmode="numeric" data-khong-ngan="mã số thuế" maxlength="14"') +
+    '<div style="font-size:13.5px;font-weight:700;color:#344054;margin:12px 0 6px">Loại hình</div><div id="bsiTqLh"></div>' +
+    '<div style="font-size:13.5px;font-weight:700;color:#344054;margin:12px 0 6px">Lượng bánh mỗi tuần</div><div id="bsiTqLg"></div>' +
+    '<button class="btn" data-bsitqok="1" style="margin:14px 0 0">Thêm quán và duyệt</button>' +
+    '<button class="btn gh" data-bsidong="1" style="margin-top:9px">Để sau</button>');
+  function ve() {
+    ov.querySelector('#bsiTqLh').innerHTML = kmHangChip(BSI_LOAI_HINH.map(function (c) { return posChipNut('data-bsitqlh="' + c[0] + '"', c[1], f.loai_hinh === c[0], false, '#0d9488'); }).join(''));
+    ov.querySelector('#bsiTqLg').innerHTML = kmHangChip(BSI_LUONG.map(function (c) { return posChipNut('data-bsitqlg="' + c[0] + '"', c[1], f.luong === c[0], false, '#0d9488'); }).join(''));
+  }
+  ve();
+  ov.addEventListener('click', async function (e) {
+    if (e.target.closest('[data-bsidong]')) { ov.remove(); return; }
+    var t = e.target.closest('[data-bsitqlh]');
+    if (t) { f.loai_hinh = t.getAttribute('data-bsitqlh'); ve(); return; }
+    t = e.target.closest('[data-bsitqlg]');
+    if (t) { f.luong = t.getAttribute('data-bsitqlg'); ve(); return; }
+    t = e.target.closest('[data-bsitqok]');
+    if (!t) return;
+    var gui = { ten_quan: ov.querySelector('#bsiTqTen').value.trim(), sdt: ov.querySelector('#bsiTqSdt').value.trim(),
+      mst: ov.querySelector('#bsiTqMst').value.trim(), loai_hinh: f.loai_hinh, luong: f.luong };
+    if (gui.ten_quan.length < 2) { toast('Điền tên quán.', 3000); return; }
+    if (!gui.sdt) { toast('Điền số di động có Zalo của quán.', 3000); return; }
+    if (!gui.loai_hinh || !gui.luong) { toast('Chọn loại hình và lượng bánh mỗi tuần.', 3000); return; }
+    t.disabled = true;
+    var r = await bsiGoi('vagabond.banh_si.them_quan', { du_lieu: JSON.stringify(gui), ma_lan_gui: ma }, null, null);
+    if (!r) { t.disabled = false; return; }
+    ov.remove();
+    toast(r.da_co ? 'Số này đã có đăng ký chờ duyệt, mở đăng ký đó.' : 'Đã thêm ' + r.ten_quan + '. Duyệt để mở đặt sỉ.', 3600);
+    bsiDkTt = 'Chờ duyệt'; bsiKhTab = 'dk';
+    go(scrKhachSiWeb, true);
+    bsiSheetDuyet(r);
+  });
+  return ov;
+}
 function bsiSheetTimKhach(onChon) {
   var ds = [], tre = null;
   var ov = document.createElement('div'); ov.className = 'sh';
@@ -85011,14 +85064,17 @@ async function scrKhachSiWeb() {
   if (bsiKhTab === 'dk') {
     var rows = dk.rows || [];
     html += rows.length ? rows.map(bsiTheDk).join('') : '<div class="card"><div class="emp" style="padding:24px"><div class="e1">📝</div><div>' +
-      (bsiDkTt === 'Chờ duyệt' ? 'Chưa có quán nào chờ duyệt. Quán đăng ký ở trang Bánh sỉ, nhóm Zalo Bán hàng nhận tin.' : 'Không có đăng ký nào ở trạng thái này.') + '</div></div></div>';
+      (bsiDkTt === 'Chờ duyệt' ? 'Chưa có quán nào chờ duyệt. Quán đăng ký ở trang Bánh sỉ, hoặc bấm Thêm quán để điền hộ quán.' : 'Không có đăng ký nào ở trạng thái này.') + '</div></div></div>';
   } else {
     var ks = kh.rows || [];
     html += ks.length ? ks.map(bsiTheKhach).join('') : '<div class="card"><div class="emp" style="padding:24px"><div class="e1">🏢</div><div>' +
       (bsiKhTim ? 'Không có khách nào khớp ô tìm.' : 'Chưa có khách nào mở đặt sỉ trên web. Duyệt một đăng ký ở thẻ Đăng ký.') + '</div></div></div>';
   }
   if (!conMan()) return;
-  var than = frame(tieuDe, (typeof vgbCapMan === 'function' ? vgbCapMan('BSIKH') : '') + html);
+  var than = frame(tieuDe, (typeof vgbCapMan === 'function' ? vgbCapMan('BSIKH') : '') + html,
+    { footer: '<button class="btn" id="bsiThemQuan" style="margin:0">＋ Thêm quán</button>' });
+  var nutThem = document.getElementById('bsiThemQuan');
+  if (nutThem) nutThem.onclick = bsiSheetThemQuan;
   dsCongCuNoi(than, cc, function (ho, k) {
     if (ho === 'tab') bsiKhTab = k || 'dk';
     else if (ho === 'tt') bsiDkTt = k || 'Chờ duyệt';
