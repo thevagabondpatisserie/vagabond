@@ -67,7 +67,7 @@ CUA_NGO = {
 	# tiền về, huỷ), QUYEN_XEM_SI (danh sách, bếp không thấy tiền).
 	# Codex #531 f4: qr_don mở lại QR một đơn trả trước của chính khách phiên.
 	"banh_si.py": ["san_sang", "gui_ma", "xac_thuc", "thoat", "toi", "dat", "trang_thai_don", "qr_no", "qr_don", "dang_ky",
-		"ds_dang_ky", "tim_khach", "duyet", "tu_choi", "ds_khach", "luu_khach", "bang_gia", "tim_mon", "luu_gia",
+		"ds_dang_ky", "them_quan", "tim_khach", "duyet", "tu_choi", "ds_khach", "luu_khach", "luu_gpkd", "luu_nguoi_dat", "bang_gia", "tim_mon", "luu_gia",
 		"bo_gia", "ds_don", "xem_don", "kiem_tien_ve", "ghi_so_phieu", "giao_hang", "huy_don",
 		# v770: xep_lich (Sales chốt ngày giao, QUYEN_SALES_SI); dong_y_lich mở cho
 		# khách (trần lượt, chỉ đơn của khách phiên, đúng ngày đang đề xuất).
@@ -887,8 +887,8 @@ CUA_NGO = {
 		# Dieu chuyen kho noi bo, them 04/09/2026: nut "Tao van don" tren man
 		# phieu dieu chuyen, va danh sach phieu chua co van don de bay ra cho
 		# nguoi ta bam khoi phai nho so phieu.
-		"phieu_dieu_chuyen_lap_duoc", "phieu_in",
-		"tao_chi_phi", "tao_van_don", "tao_van_don_dieu_chuyen", "xac_nhan_cod",
+		"phieu_in",
+		"tao_chi_phi", "tao_van_don", "xac_nhan_cod",
 	],
 	# Nhan hang tu nha cung cap. `go_anh_nhan` them 24/08/2026 (v294): anh
 	# Viet chot chi chan khi phieu da huy, vi anh chup hang thuong phai
@@ -1056,6 +1056,9 @@ CUA_NGO = {
 	# v745 Quản lý đơn hàng đặt trước: danh_sach chỉ đọc, kiểm vai Sales, cửa hàng, kế toán,
 	# giám đốc; luu_diem_giao_web chỉ giám đốc, trưởng Sales, quản trị hệ thống.
 	"so_don.py": ["danh_sach", "luu_diem_giao_web"],
+	# v1102: lap (lập hoặc mở lại vận đơn của đơn sỉ), dat_dia_chi (chọn nơi giao từ sổ địa chỉ của
+	# đúng quán). Cả hai kiểm QUYEN_SALES_SI ở máy chủ, khoá phiếu đặt trước khi đọc.
+	"si_van_don.py": ["lap", "dat_dia_chi"],
 	# v965 màn Đơn đặt bánh của sổ đơn ERP: mo kiểm quyền xem, các hàm ghi kiểm vai Sales.
 	"don_erp.py": ["mo", "doi_trang_thai", "ghi_da_tra", "lay_qr"],
 	# v787 kiểm thử Sales 11/12: đối soát huỷ một đơn Pancake (xem trước, ghi có nhật ký).

@@ -36,7 +36,7 @@ var HAM = ['h', 'money', 'today', 'vgbChuan', 'vgbKhop', 'anhMon', 'sheet', 'con
   .concat([layHam(POS, 'posChipNut')])
   .concat(['dsccHang', 'dsCongCu', 'dsCongCuNoi', 'dsKhoangToi', 'dsTrongKhoangToi', 'dsDemTheo', 'dsDemKhoangToi', 'dsNhanGon'].map(function (t) { return layHam(KHUON, t); }))
   .concat(['var scanBarcode = function () { return Promise.resolve(null); };'])
-  .concat([layHam(KM, 'kmHangChip'), layHam(KHO, 'errMsg')]).join('\n');
+  .concat([layHam(KM, 'kmHangChip'), layHam(KHO, 'errMsg'), layHam(doc('06-nhap-kho-kiem-ke.js'), 'isSales')]).join('\n');
 
 var HOM = '2026-11-05';
 function dong(ma, sl, gia) { return { ma: ma, ten: 'Bánh ' + ma, sl: sl, gia: gia, tien: sl * gia, anh: '' }; }
@@ -621,6 +621,37 @@ async function moGia() {
     dung('gợi ý ẩn khi không khớp', q(g.khung, '[data-bsigoiy="BANU00002"]').hasAttribute('hidden'));
     go(ty, 'pain au');
     dung('gợi ý hiện khi khớp', !q(g.khung, '[data-bsigoiy="BANU00002"]').hasAttribute('hidden'));
+  });
+
+  await ca('v1102 chi tiết đơn sỉ: thẻ Giao tới quán, đổi địa chỉ từ sổ của quán, phân công đúng vận đơn; dời ngày mà đã gọi xe thì hiện câu nhắc', async function () {
+    var o = DON['SO-1'];
+    o.giao = { dia_chi: '', nguoi_nhan: '', sdt_nhan: '' }; o.van_don = {};
+    try {
+      var m = await moCt('SO-1');
+      var the = function () { return q(m.khung, '[data-bsithegiao]'); };
+      dung('thiếu địa chỉ', chu(the()).indexOf('Quán chưa có địa chỉ giao') >= 0 && chu(q(m.khung, '[data-bsidiachi]')) === 'Thêm địa chỉ');
+      dung('chưa có vận đơn thì chưa phân công', !q(m.khung, '[data-bsiphancong]'));
+      o.giao = { dia_chi: '12 Đường Thử', nguoi_nhan: 'Quầy bar', sdt_nhan: '0900000111' }; o.van_don = { name: 'VD-1', trang_thai: 'Chờ giao', nguoi_giao: '' };
+      m = await moCt('SO-1');
+      dung('đủ địa chỉ, người nhận', chu(the()).indexOf('12 Đường Thử') >= 0 && chu(the()).indexOf('Quầy bar · 0900000111') >= 0);
+      var so = null, gan = null;
+      m.g.htkCss = function () {}; m.g.htkSoDiaChi = function (kh, p, xong) { so = kh; p.ma_dia_chi = 'DC-9'; xong(); };
+      m.g.vdChonShipper = function (ten, v) { gan = [ten, v && v.shipper]; };
+      bam(q(m.khung, '[data-bsidiachi]')); await tick();
+      bang('mở sổ đúng quán', so, 'SI00012');
+      bang('lưu nơi giao cho đúng đơn', m.goi.filter(function (x) { return /si_van_don/.test(x.duong); }), [{ duong: 'vagabond.si_van_don.dat_dia_chi', ts: { name: 'SO-1', ma_dia_chi: 'DC-9' } }]);
+      TRA['vagabond.van_don.danh_sach'] = [{ name: 'VD-0', shipper: 'x' }, { name: 'VD-1', shipper: 'a@vi-du.test' }];
+      bam(q(m.khung, '[data-bsiphancong]')); await tick();
+      bang('phân công đúng vận đơn, kèm ai đang giữ', gan, ['VD-1', 'a@vi-du.test']);
+      TRA['vagabond.banh_si.xep_lich'] = { ok: 1, nhac: 'Đã gọi xe Ahamove cho đơn này' };
+      await m.g.bsiGoi('vagabond.banh_si.xep_lich', {}, 'Đã lưu ngày giao'); await tick();
+      dung('hiện câu nhắc thay câu xong', m.toast.join('|').indexOf('Đã gọi xe Ahamove') >= 0 && m.toast.join('|').indexOf('Đã lưu ngày giao') < 0);
+      var g = await moCt('SO-1', ['Stock User']);
+      dung('kho xem được nơi giao, không có nút đổi, nút phân công', !!q(g.khung, '[data-bsithegiao]') && !q(g.khung, '[data-bsidiachi]') && !q(g.khung, '[data-bsiphancong]'));
+      o.van_don = { name: 'VD-1', trang_thai: 'Đã giao', nguoi_giao: 'Người Giao' };
+      m = await moCt('SO-1');
+      dung('giao rồi: hết nút đổi', !q(m.khung, '[data-bsidiachi]') && chu(the()).indexOf('Người Giao') >= 0);
+    } finally { delete o.giao; delete o.van_don; delete TRA['vagabond.van_don.danh_sach']; delete TRA['vagabond.banh_si.xep_lich']; }
   });
 
   console.log('v630 Bánh sỉ app: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');

@@ -1183,7 +1183,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1109';
+var APPVER = '1112';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -1348,7 +1348,7 @@ function vdNutPhanCong(d) {
     var ten = vdTen(d.shipper);
     b.push(d.diem_pickup
       ? '<button class="btn gh" data-va="phancong" style="flex:1">🏬 ' + h(vdDiemNgan(d.diem_pickup)) + '</button>'
-      : '<button class="btn gh" data-va="phancong" style="flex:1">🛵 ' + (ten ? h(ten) : 'Phân công') + '</button>');
+      : '<button class="btn gh" data-va="phancong" style="flex:1">🛵 ' + (ten ? h(ten) : 'Phân công giao hàng') + '</button>');
   }
   if (!b.length) return '';
   return '<div style="display:flex;gap:8px;margin-top:10px">' + b.join('') + '</div>';
@@ -1527,7 +1527,7 @@ function vdNutDong(r, chon) {
   var b = [];
   if (r.dia_chi || (r.lat && r.lng)) b.push('<button class="btn gh" data-di="' + vdDich(r) + '" style="width:auto;padding:3px 10px;line-height:0">' + vdAnhMap(24) + '</button>');
   if (isSales() && r.trang_thai !== 'Đã giao' && r.trang_thai !== 'Huỷ') {
-    b.push('<button class="btn gh" data-pc="1" style="width:auto;padding:4px 10px;font-size:12px">🛵 ' + (r.shipper ? h(vdTen(r.shipper)) : 'Phân công') + '</button>');
+    b.push('<button class="btn gh" data-pc="1" style="width:auto;padding:4px 10px;font-size:12px">🛵 ' + (r.shipper ? h(vdTen(r.shipper)) : 'Phân công giao hàng') + '</button>');
   }
   if (!b.length) return '';
   return '<div class="vdnutd" style="display:flex;gap:6px">' + b.join('') + '</div>';
@@ -2016,7 +2016,6 @@ function vdNhomDau() {
     { k: '@chua_gio', nhan: '🕒 Thiếu thẻ giờ', loc: function (r) { return !(r.tag_gio || '').trim(); } },
     { k: '@goi', nhan: '📞 Gọi trước', loc: function (r) { return !!r.goi_truoc; } },
     { k: '@anh', nhan: '📷 Gửi ảnh trước', loc: function (r) { return !!r.chup_truoc; } },
-    { k: '@dc', nhan: '🏭 Điều chuyển kho', loc: function (r) { return !!r.la_dieu_chuyen; } },
     { k: '@lanh', nhan: '🧊 Hàng mát, hàng đông', loc: function (r) { return r.bao_quan === 'Mát' || r.bao_quan === 'Đông'; } }
   ];
 }

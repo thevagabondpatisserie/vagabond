@@ -11,8 +11,8 @@
 var ANH = process.env.VGB_ANH_MON ? JSON.parse(require('fs').readFileSync(process.env.VGB_ANH_MON, 'utf8')) : [];
 var NHAN_TT = { cho_tt: 'Chờ thanh toán', cho_giao: 'Chờ giao', can_xu: 'Cần xử lý', da_giao: 'Đã giao', da_huy: 'Đã huỷ' };
 var NHOM = { xu: 'Cần xử lý', tra: 'Chờ trả tiền', gan: 'Cần phân công', lay: 'Khách tự lấy', dang: 'Đang giao', xong: 'Đã giao', huy: 'Đã huỷ' };
-var NHAN_NGUON = { chat: 'Chat', web: 'Web', quay: 'Web tại quầy', dat_truoc: 'Thiết kế riêng', si: 'Sỉ', pancake: 'Pancake', dieu_chuyen: 'Điều chuyển kho' };
-var MAN = { chat: 'HTK', web: 'VD', pancake: 'VD', quay: 'DGQ', dat_truoc: 'DDT', si: 'BSI', dieu_chuyen: 'VD' };
+var NHAN_NGUON = { chat: 'Chat', web: 'Web', quay: 'Web tại quầy', dat_truoc: 'Thiết kế riêng', si: 'Sỉ', pancake: 'Pancake' };
+var MAN = { chat: 'HTK', web: 'VD', pancake: 'VD', quay: 'DGQ', dat_truoc: 'DDT', si: 'BSI' };
 function dong(nguon, ma, ngay, gio, khach, mon, diem, tt, them) {
   return Object.assign({ khoa: nguon + ':' + ma, nguon: nguon, nhan_nguon: NHAN_NGUON[nguon], ma: ma, ngay: ngay, gio: gio, khach: khach,
     sdt: '0900000' + String(100 + ma.length * 7).slice(-3), mon: mon, diem: diem, tu_lay: 0, dia_chi: '', tt: tt, nhan_tt: NHAN_TT[tt],
@@ -34,7 +34,6 @@ var ROWS = [
   dong('chat', 'VGB-1053', '2026-11-20', '15h - 17h', 'Hoàng Nam', [M_PAN], 'TCV', 'cho_giao', { anh: ANH[5] || '', nhom: 'lay', tu_lay: 1, thu: 650000, tien: 650000, vdo: vd('00053', 'Chờ khách lấy', { kenh: 'Khách tự lấy', diem_pickup: 'TCV', tien_thu_ho: 650000 }) }),
   dong('chat', 'VGB-1056', '2026-11-20', '17h - 19h', 'Mai Phương', [M_KC], 'SALES', 'cho_tt', { anh: ANH[6] || '', don_erp: 'VGB-1056', dia_chi: '88 Đường Mẫu, Phường Xuân Hoà', tien: 697000, vdo: vd('00056', 'Chờ giao', { dia_chi: '88 Đường Mẫu, Phường Xuân Hoà' }) }),
   dong('quay', 'WEBORDER-0031', '2026-11-20', '10:15', 'Khách tại quầy', [M_CRO], 'NVHTN', 'da_giao', { anh: ANH[4] || '', tu_lay: 1 }),
-  dong('dieu_chuyen', 'PXC-26-11-0007', '2026-11-20', '08:00', 'Kho bếp sang cửa hàng', [M_CRO], '', 'cho_giao', { thu: null, dia_chi: '3 Đường Kho Mẫu', vdo: vd('00060', 'Chờ giao', { la_dieu_chuyen: 1, dia_chi_lay: '1 Đường Bếp Mẫu', dia_chi: '3 Đường Kho Mẫu', chung_tu_goc: 'PXC-26-11-0007', so_kien: 4, bao_quan: 'Mát' }) }),
   dong('dat_truoc', 'TKR-0007', '2026-11-21', '09:00', 'Chị Ngọc Lan', [{ ma: 'M-TKR', ten: 'Bánh sinh nhật thiết kế riêng', sl: 1 }], 'SALES', 'cho_giao', { nhom: 'lay', tu_lay: 1 }),
   dong('si', 'SI-0042', '2026-11-21', '07h - 09h', 'Quán cà phê Mẫu', [M_CRO, { ma: 'M-PAIN', ten: 'Pain au chocolat', sl: 20 }], '', 'cho_giao'),
   dong('chat', 'VGB-1061', '2026-11-24', '11h - 13h', 'Ms. Emily Carter', [M_PAN, M_KC], 'TCV', 'cho_tt', { tien: 2337000 }),

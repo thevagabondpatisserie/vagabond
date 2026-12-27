@@ -93,6 +93,15 @@ function moApp(diaChi) {
   la('phiếu kia vẫn gập', a.khung.innerHTML.indexOf('Croissant Loaf') >= 0, false);
   la('cuộn tới đúng phiếu', a.cuon, ['PDC-2026-00602']);
 
+  // v1102: kho không phải bấm Đã nhận thì không đòi xác nhận, vẫn khai lệch được.
+  la('kho phải nhận: nút xác nhận, không câu miễn', [a.khung.innerHTML.indexOf('Xác nhận nhận hàng') >= 0, a.khung.innerHTML.indexOf('không phải bấm nhận') >= 0], [true, false]);
+  DS[1].can_nhan = 0;
+  var k = moApp('/hang-chuyen-ve-kho-toi?mo=PDC-2026-00602');
+  await k.g.scrHangVeKho();
+  la('kho khác: nói không phải bấm nhận, nút là Khai số đếm lệch', [k.khung.innerHTML.indexOf('không phải bấm nhận') >= 0,
+    k.khung.innerHTML.indexOf('Khai số đếm lệch') >= 0, k.khung.innerHTML.indexOf('Xác nhận nhận hàng') >= 0], [true, true, false]);
+  DS[1].can_nhan = 1;
+
   // Mở app bình thường: không có tham số thì như cũ.
   var b = moApp('/hang-chuyen-ve-kho-toi');
   await b.g.scrHangVeKho();

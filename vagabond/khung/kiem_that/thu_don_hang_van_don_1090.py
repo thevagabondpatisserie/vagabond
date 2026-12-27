@@ -23,7 +23,7 @@ def _man_don_hang():
 	loi = _don("H3", ngay, trang_thai="Không giao được", ly_do_loi="Khách không nghe máy")
 	lay = _don("H4", ngay, trang_thai="Chờ khách lấy", kenh="Khách tự lấy")
 	xong = _don("H5", ngay, trang_thai="Đã giao", shipper=giao)
-	kho = _don("H6", ngay, trang_thai="Chờ giao", la_dieu_chuyen=1, dia_chi_lay="2 Đường Thử")
+	kho = _don("H6", ngay, trang_thai="Chờ giao", la_dieu_chuyen=1, dia_chi_lay="2 Đường Thử")  # v1102: không hiện ở màn của Sales
 
 	def doc():
 		kq = khong_nem("mở màn", lambda: so_don.danh_sach(ngay, ngay))
@@ -32,8 +32,7 @@ def _man_don_hang():
 	def xem():
 		theo = doc()
 		la("đúng nhóm việc", {k: r["nhom"] for k, r in theo.items()},
-			{cho: "gan", dang: "dang", loi: "xu", lay: "lay", xong: "xong", kho: "gan"})
-		la("điều chuyển kho không có tiền thu của khách", (theo[kho]["nguon"], theo[kho]["thu"]), ("dieu_chuyen", None))
+			{cho: "gan", dang: "dang", loi: "xu", lay: "lay", xong: "xong"})
 		la("lý do không giao được đi theo đơn", theo[loi]["vdo"]["ly_do_loi"], "Khách không nghe máy")
 		la("người giao hiện tên, không hiện email", theo[dang]["nguoi_giao"], "Người thử giao")
 		khong_nem("phân công", lambda: van_don.gan_shipper(cho, giao))
