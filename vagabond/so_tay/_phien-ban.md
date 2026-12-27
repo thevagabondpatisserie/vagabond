@@ -23,6 +23,14 @@ Mới: Sáu ô số ở đầu màn cho biết còn mấy đơn cần xử lý, 
 Sửa: Gộp chuyến, Xếp tuyến, In phiếu, Đối soát COD nằm trong nút Giao nhiều đơn. | Đơn hàng: giao nhiều đơn cùng lúc
 Việc Sales / Quầy: Mở Bán hàng, ô Đơn hàng để phân công và theo dõi giao hàng, không cần mở Vận đơn nữa. Nhân viên giao hàng vẫn dùng màn Vận đơn như cũ. | Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
 
+## v1085
+- Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+- Ghi sổ phiếu kiểm kê và chọn lý do chênh lệch
+Mới: Kho tổng 307 cũng có phiếu Đếm hôm nay 10 món mỗi sáng, bộ phận Kho mở ở màn Kiểm kê. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+Mới: Phiếu Đếm hôm nay bấm [[Chốt phiếu]] là vào sổ kho luôn, không chờ kế toán duyệt. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+Việc Bếp / Kho: Đếm xong xem lại đơn vị (gram hay kg) rồi bấm Chốt phiếu, tồn trên máy đổi ngay lúc đó. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+Việc Kế toán / Thu mua: Không phải duyệt phiếu Đếm hôm nay nữa. Chỉ xử phiếu máy báo chưa vào sổ được và phiếu kiểm kê lập tay. | Ghi sổ phiếu kiểm kê và chọn lý do chênh lệch
+
 ## v1084
 - Web đặt bánh: dĩa, nĩa tặng kèm thành món trên Pancake
 Mới: Biên nhận của khách trên web hiện ảnh dĩa giấy, nĩa gỗ và phụ kiện mua thêm, mỗi món một dòng. Bảng xem đơn ở Quản lý đơn hàng đặt trước cũng hiện ảnh từng món. | Web đặt bánh: dĩa, nĩa tặng kèm thành món trên Pancake
