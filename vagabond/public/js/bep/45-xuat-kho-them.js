@@ -199,7 +199,7 @@ function xktDongHtml(gio, opt) {
       (qua ? '<i class="r">Vượt ' + (d.ton != null && opt.khoaTon ? 'tồn' : 'số còn trả được') + ' ' + vxSo(toiDa) + '</i>' : '') +
       '</div>' +
       '<div class="xktsl"><button type="button" data-xkm="' + i + '">−</button>' +
-      '<input type="number" inputmode="decimal" min="0" step="any" value="' + (d.sl == null ? 0 : d.sl) +
+      '<input type="text" data-oso="1" inputmode="decimal" min="0" step="any" value="' + (d.sl == null ? 0 : d.sl) +
       '" data-xsl="' + i + '" class="' + (qua ? 'r' : '') + '">' +
       '<button type="button" data-xkp="' + i + '">+</button></div>' +
       (opt.khongBo ? '' : '<button type="button" class="xktx" data-xbo="' + i + '" aria-label="Bỏ món">&times;</button>') +
@@ -1206,7 +1206,7 @@ async function scrNhanDcXacNhan(phieu) {
           ? ' · <b style="color:' + (lech > 0 ? '#b91c1c' : '#b45309') + '">' +
             (lech > 0 ? 'thiếu ' : 'thừa ') + vxSo(Math.abs(lech)) + '</b>'
           : '') + '</i></div>' +
-        '<input class="vxq" type="number" inputmode="decimal" min="0" step="any" ' +
+        '<input class="vxq" type="text" data-oso="1" inputmode="decimal" min="0" step="any" ' +
         'value="' + x.nhan + '" data-nsl="' + i + '"></div>';
     }
     return s;
@@ -2056,7 +2056,7 @@ function scrTbiSua(name) {
     '<div style="flex:1;min-width:0">' + oChu('tbiSeri', 'so_seri', 'Số seri', 'trên tem') + '</div></div>' +
     oChu('tbiBh', 'bao_hanh_toi', 'Bảo hành tới', '', 'date') +
     tbiNhan('Giá trị', 'giá mua, ghi vào biên bản khi giao cho nhân viên') +
-    '<input class="nt" id="tbiGt" inputmode="numeric" maxlength="16" placeholder="Ví dụ: 38.000.000" value="' + h(f.gia_tri) + '" style="height:46px">' +
+    '<input class="nt" id="tbiGt" data-oso="tien" inputmode="numeric" maxlength="16" placeholder="Ví dụ: 38.000.000" value="' + h(f.gia_tri) + '" style="height:46px">' +
     tbiNhan('Loại máy', 'chọn theo nhóm') + (f.loai_moi
       ? tbiThe('tbiLoai', 'Loại mới thuộc nhóm ' + f.nhom, 'bấm để chọn lại', '') +
         '<input class="nt" id="tbiLoaiMoi" maxlength="40" placeholder="Gõ tên loại, ví dụ Máy đánh trứng" value="' + h(f.loai) + '" style="height:46px;margin-top:8px">'
@@ -2066,7 +2066,7 @@ function scrTbiSua(name) {
       (!f.bo_phan_dung && f.bo_phan_cu) ? 'Khai trước đây: ' + f.bo_phan_cu + '. Chọn lại theo Nhân sự' : '', 'Chọn bộ phận (theo Nhân sự)') +
     tbiNhan('Chỗ đặt', 'để Kho tìm nhanh') + '<input class="nt" id="tbiCho" maxlength="140" placeholder="Ví dụ: góc trái cạnh bồn rửa" value="' + h(f.cho_dat) + '" style="height:46px">' +
     tbiNhan('Vệ sinh bao nhiêu ngày một lần', '0 là không nhắc') +
-    '<input class="nt" id="tbiCk" inputmode="numeric" placeholder="' + h(f.loai && cai.chu_ky[f.loai] != null ? cai.chu_ky[f.loai] + ' (mặc định của ' + f.loai.toLowerCase() + ')' : 'Ví dụ: 30') + '" value="' + h(f.chu_ky_ngay) + '" style="height:46px">' +
+    '<input class="nt" id="tbiCk" data-oso="tien" inputmode="numeric" placeholder="' + h(f.loai && cai.chu_ky[f.loai] != null ? cai.chu_ky[f.loai] + ' (mặc định của ' + f.loai.toLowerCase() + ')' : 'Ví dụ: 30') + '" value="' + h(f.chu_ky_ngay) + '" style="height:46px">' +
     '<div class="mut" style="font-size:13px;margin-top:4px">Để trống thì dùng mặc định của loại máy (tủ đông, tủ mát 30 ngày, máy lạnh 60 ngày, lò nướng 30 ngày).</div>' +
     (name ? '' : tbiNhan('Lần vệ sinh gần nhất trước khi có sổ', 'không nhớ thì để trống') +
       '<input class="nt" id="tbiTruoc" type="date" value="' + h(f.lan_ve_sinh_truoc) + '" max="' + h(tbiHomNay()) + '" style="height:46px">') +
@@ -2211,7 +2211,7 @@ function scrTbiGhi(may, loai) {
       tbiNhan('Ảnh', 'không bắt buộc') + '<div style="display:flex">' + tbiOAnh('tbiAnhG', g.anh, 'Chụp chỗ bị hỏng', 'nhiệt kế, chỗ đọng nước') + '</div>';
   }
   if (loai === 'Đã sửa') {
-    b += tbiNhan('Chi phí sửa', 'để trống nếu bảo hành, không tốn tiền') + '<input class="nt" id="tbiGTien" inputmode="numeric" placeholder="Ví dụ: 1.200.000" value="' + h(g.so_tien) + '" style="height:46px">' +
+    b += tbiNhan('Chi phí sửa', 'để trống nếu bảo hành, không tốn tiền') + '<input class="nt" id="tbiGTien" data-oso="tien" inputmode="numeric" placeholder="Ví dụ: 1.200.000" value="' + h(g.so_tien) + '" style="height:46px">' +
       tbiNhan('Thợ sửa') + tbiThe('tbiGTho', g.ten_tho || g.tho, '', 'Chọn nhà cung cấp sửa máy') +
       tbiNhan('Đề nghị chi trả thợ', 'phiếu bạn đã lập, không bắt buộc') + tbiThe('tbiGDnc', g.ten_dnc || g.de_nghi_chi, g.de_nghi_chi && g.ten_dnc ? g.de_nghi_chi : '', 'Chọn đề nghị chi') +
       '<div class="mut" style="font-size:13px;margin-top:4px">Tiền trả thợ vẫn lập Đề nghị chi như cũ, Kế toán duyệt chi. Ô này chỉ nối để xem chi phí của máy.</div>' +

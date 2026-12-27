@@ -271,7 +271,7 @@ function scrTiecXuat() {
           ' · tồn ' + num(m.ton) + ' ' + h(m.dvt) + '</div>' +
           '<div class="row2">' +
           '<label class="hd-o"><span>Số lượng (' + h(m.dvt) + ')</span>' +
-          '<input class="tin tc-sl" type="number" inputmode="decimal" ' +
+          '<input class="tin tc-sl" type="text" data-oso="1" inputmode="decimal" ' +
           'value="' + (m.sl === '' ? '' : h(m.sl)) + '"></label>' +
           '<label class="hd-o"><span>Ghi chú</span>' +
           '<input class="tin tc-gc" value="' + h(m.ghi_chu || '') + '" ' +
@@ -638,7 +638,7 @@ function evONhap(id, nhan, gt, kieu, phu, them) {
 function evDongMon(m, i) {
   var sl = '<div style="display:flex;align-items:center;gap:6px;flex:0 0 auto">' +
     '<button class="btn gh" data-evtru="' + i + '" aria-label="Bớt" style="width:44px;min-height:44px;margin:0;padding:0;font-size:20px">−</button>' +
-    '<input class="tin ev-sl" data-i="' + i + '" type="number" inputmode="decimal" value="' + h(m.sl === '' ? '' : m.sl) + '" style="width:64px;min-height:44px;text-align:center;font-size:15px;padding:0 4px">' +
+    '<input class="tin ev-sl" data-i="' + i + '" type="text" data-oso="1" inputmode="decimal" value="' + h(m.sl === '' ? '' : m.sl) + '" style="width:64px;min-height:44px;text-align:center;font-size:15px;padding:0 4px">' +
     '<button class="btn gh" data-evcong="' + i + '" aria-label="Thêm" style="width:44px;min-height:44px;margin:0;padding:0;font-size:20px">+</button></div>';
   var ten = m.lam_rieng
     ? '<input class="tin ev-ten" data-i="' + i + '" placeholder="Tên món làm riêng" value="' + h(m.ten || '') + '" style="width:100%;text-align:left;font-size:15px;font-weight:700;padding:0 10px;min-height:44px;box-sizing:border-box">'
@@ -679,7 +679,7 @@ function evLamTuHtml(m, i) {
     '<div style="font-size:13px;color:#6b7280;margin:8px 0 6px">Cỡ so với bánh gốc</div>' +
     '<div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">' +
     EV_CO.map(function (c) { return posChipNut('data-evco="' + i + '|' + c[1] + '"', c[0], Math.abs(c[1] - tl) < 0.0005, false, '#0f766e'); }).join('') +
-    '<input class="tin ev-co" data-i="' + i + '" type="number" inputmode="decimal" placeholder="%" value="' + (khac ? h(Math.round(tl * 1000) / 10) : '') + '" aria-label="Cỡ khác, phần trăm" style="width:76px;min-height:44px;text-align:center;font-size:15px;padding:0 4px"> <span style="font-size:13px;color:#6b7280">%</span></div>' +
+    '<input class="tin ev-co" data-i="' + i + '" type="text" data-oso="1" inputmode="decimal" placeholder="%" value="' + (khac ? h(Math.round(tl * 1000) / 10) : '') + '" aria-label="Cỡ khác, phần trăm" style="width:76px;min-height:44px;text-align:center;font-size:15px;padding:0 4px"> <span style="font-size:13px;color:#6b7280">%</span></div>' +
     '<div data-evhop="' + i + '" role="button" tabindex="0" data-phim="1" style="display:flex;align-items:center;gap:10px;min-height:48px;border:1.5px solid #d7dce5;border-radius:12px;padding:6px 10px;margin-top:8px;cursor:pointer;background:#fff">' +
     '<span style="font-size:20px">📦</span><div style="flex:1;min-width:0;font-size:14px"><b>' + h(m.ten_hop || 'Chưa chọn hộp') + '</b>' +
     '<div style="font-size:13px;color:#6b7280">' + (m.hop ? 'Mỗi cái một hộp · bấm để đổi' : 'Bấm để tìm hộp trong nhóm Bao bì') + '</div></div><span style="color:#98a2b3">›</span></div>' +
@@ -791,7 +791,7 @@ function scrEvSua() {
       '<span style="font-size:22px">🏢</span><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + h(f.ten_hs || 'Chưa chọn hồ sơ khách') + '</div>' +
       '<div style="font-size:13px;color:#6b7280">' + (f.khach_hang ? 'Bấm để đổi' : 'Bấm để tìm theo tên, số điện thoại, mã số thuế. Khách mới thì ghi số điện thoại bên dưới, máy tự nối hoặc tạo hồ sơ khi lưu.') + '</div></div><span style="color:#98a2b3">›</span></div>' +
       /* v930 (anh Việt 21/12 trên canvas): khách công ty mới ghi mã số thuế, máy tra tên như ở xuất hoá đơn. */
-      (f.khach_hang ? '' : evONhap('evMst', 'Mã số thuế (khách công ty)', f.mst, '', '<span id="evMstBao">Gõ đủ mã số thuế, máy tự tra tên công ty.</span>', ' inputmode="numeric" placeholder="10 số, hoặc 13 số với chi nhánh"') +
+      (f.khach_hang ? '' : evONhap('evMst', 'Mã số thuế (khách công ty)', f.mst, '', '<span id="evMstBao">Gõ đủ mã số thuế, máy tự tra tên công ty.</span>', ' data-khong-ngan="mã số thuế" inputmode="numeric" placeholder="10 số, hoặc 13 số với chi nhánh"') +
         evONhap('evTenCty', 'Tên công ty', f.ten_cty, '', '', ' placeholder="Máy điền khi tra được mã số thuế"')) +
       evONhap('evTenKh', 'Tên người liên hệ', f.ten_khach, '', '', ' placeholder="vd: chị Lan, phòng hành chính"') +
       evONhap('evSdt', 'Số điện thoại', f.sdt_khach, 'tel', '', ' inputmode="tel"') + '</div>';

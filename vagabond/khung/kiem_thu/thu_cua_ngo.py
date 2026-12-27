@@ -599,7 +599,7 @@ CUA_NGO = {
 	# `danh_muc_dot` va `luu_dot` cho man lap dot, `xem_truoc_dan` va
 	# `nap_dan` cho man dan danh sach tu bang tinh.
 	# v583: mot cua tim cho moi o tim tren app (tach tung tu, bo dau).
-	"tim_kiem.py": ["tim"],
+	"tim_kiem.py": ["hang_theo_ma", "tim"],
 	# v583: dat_bo_phan sua bo phan tung nguoi tren app; chot ca mo dun.
 	"nguoi_dung.py": [
 		"danh_sach", "danh_sach_goi", "chi_tiet", "dat_goi", "sua_quyen_le",
@@ -849,7 +849,7 @@ CUA_NGO = {
 	# nhap kho khong nguon di thang vao 632 Gia von hang ban.
 	"nhan_banh.py": [
 		"bang", "chot_ngay", "dat_ton_dau", "diem_nhan", "ghi_nhan",
-		"mon_hay_nhan", "sua_so", "tim_mon", "xoa_mon"
+		"in_tem", "mon_hay_nhan", "sua_so", "tim_mon", "xoa_mon"
 	],
 	# Ba mo dun duoi day CHUA duoc chot cho toi 24/08/2026, va do la mot
 	# lo hong that: v294 mo bon cua go anh tren chinh chung (go_anh,
@@ -1034,6 +1034,8 @@ CUA_NGO = {
 	# X-Hub-Signature-256); mọi hàm còn lại kiểm vai Sales ở máy chủ.
 	# v964: nút Thử kết nối Pancake, chỉ System Manager; chỉ đọc hội thoại một ngày, không ghi.
 	"pancake_tin.py": ["thu_ket_noi"],
+	# v1093: Sales gửi ảnh, video, tài liệu cho khách; kiểm vai Sales (hop_thu_khach._kiem).
+	"tep_khach.py": ["gui"],
 	# v964: Đã báo bếp, cùng nhóm người với màn Quản lý đơn hàng đặt trước (so_don._kiem_quyen); chỉ chốt dấu YCSX.
 	"don_ve_erp.py": ["da_bao_bep"],
 	"hop_thu_khach.py": ["bo_du_thao", "bo_noi_khach", "cai_dat", "dang_ky_trang", "danh_sach", "dem", "doi_giai_doan", "doi_sales", "ds_khong_phai_khach", "ds_sales", "ghi_chu", "giai_doan", "gui", "gui_mon", "hua_nhan_lai", "khong_phai_khach", "luu_cai_dat", "luu_ket_noi", "luu_tru", "meta", "mo", "nhip", "noi_khach", "thong_tin", "tim_khach"],

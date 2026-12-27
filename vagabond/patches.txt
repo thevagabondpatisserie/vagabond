@@ -864,3 +864,11 @@ vagabond.patches.dong_bo_cau_truc #v1084
 vagabond.patches.dong_bo_cau_truc #v1085
 vagabond.patches.v1085_tin_dem_kho
 vagabond.patches.dong_bo_cau_truc #v1086
+vagabond.patches.dong_bo_cau_truc #v1087
+vagabond.patches.dong_bo_cau_truc #v1088
+vagabond.patches.dong_bo_cau_truc #v1089
+vagabond.patches.v1083_gop_ma_si
+vagabond.patches.dong_bo_cau_truc #v1091
+vagabond.patches.dong_bo_cau_truc #v1092
+vagabond.patches.dong_bo_cau_truc #v1093
+vagabond.patches.dong_bo_cau_truc #v1094

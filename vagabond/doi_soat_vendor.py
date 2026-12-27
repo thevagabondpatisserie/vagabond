@@ -31,6 +31,7 @@ from vagabond import doi_soat_doc as tep_doc
 from vagabond import doi_soat_khop as khop
 from vagabond import doi_soat_mau as mau_bc
 from vagabond import ghi_moc
+from vagabond import so_don_erp_thuan
 
 DT_NGUON = "Vagabond Doi Soat Nguon"
 DT_DONG = "Vagabond Doi Soat Dong"
@@ -943,7 +944,7 @@ def _hd_theo_so(kieu, dong_ds, cong_ty):
 		loc["vgb_huy"] = 0
 	ra = {}
 	for i in range(0, len(so), 500):
-		for r in frappe.get_all("Sales Invoice", filters=dict(loc, custom_pancake_display_id=["in", so[i:i + 500]]),
+		for r in frappe.get_all("Sales Invoice", filters=dict(loc, custom_pancake_display_id=["in", [y for x in so[i:i + 500] for y in khop.cac_dang_so_don(x)]]),
 				fields=["name", "docstatus", "custom_pancake_display_id"], order_by="creation desc", limit_page_length=0):
 			k = khop.so_don_pancake(r.custom_pancake_display_id)
 			if k not in ra or (r.docstatus == 1 and ra[k]["docstatus"] != 1):
@@ -981,11 +982,13 @@ def ma_onepay_don_web(cac_so):
 	các số đơn Pancake này, để đọc dòng bảng kê của khoản trả thẻ trên web."""
 	from vagabond import thanh_toan_web_thuan as ttt
 
-	so = sorted({str(x) for x in cac_so or [] if str(x or "").strip()})
+	so = sorted({y for x in cac_so or [] for y in khop.cac_dang_so_don(x)})
+	# v1085: đơn trong sổ đơn ERP trả thẻ thì mã giao dịch là chính mã đơn, VGB2612E0001-<lần>.
+	erp = [x + "-" for x in so if so_don_erp_thuan.la_ma(x)]
 	if not so or not frappe.db.exists("DocType", DT_DON_WEB):
-		return []
+		return erp
 	ten = frappe.get_all(DT_DON_WEB, filters={"pancake_display_id": ["in", so]}, pluck="name", limit_page_length=0)
-	return sorted({ttt.ma_dw(t) + "-" for t in ten if ttt.ma_dw(t)})
+	return sorted({ttt.ma_dw(t) + "-" for t in ten if ttt.ma_dw(t)} | set(erp))
 
 
 def _kieu_nguon(ten):

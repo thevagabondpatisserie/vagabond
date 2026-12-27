@@ -226,7 +226,7 @@ async function scrXkPvNew() {
       (loi ? '<i class="r">' + h(loi) + '</i>' : '') +
       '</div>' +
       '<div class="xpvo">' +
-      '<input type="number" inputmode="decimal" min="0" step="any" class="' + lop + '"' +
+      '<input type="text" data-oso="1" inputmode="decimal" min="0" step="any" class="' + lop + '"' +
       ' data-xpv="' + h(d.ma) + '" placeholder="còn lại"' +
       ' value="' + (v === undefined || v === null ? '' : h(String(v))) + '">' +
       (!loi && dd > 0 ? '<span class="dd">đã dùng ' + vxSo(dd) + '</span>' : '') +

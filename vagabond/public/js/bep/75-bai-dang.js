@@ -2230,7 +2230,7 @@ function brfO(k, nhan, phu, goiY, dong, so) {
   var id = 'brf' + k.charAt(0).toUpperCase() + k.slice(1).replace(/_/g, ''), v = h(BRF.f[k] || '');
   return '<label class="brf-n" for="' + id + '" style="display:block">' + nhan + (phu ? ' <span>' + phu + '</span>' : '') + '</label>' +
     (dong ? '<textarea class="nt" id="' + id + '" rows="' + dong + '" placeholder="' + h(goiY) + '" style="margin:0">' + v + '</textarea>'
-      : '<input class="nt" id="' + id + '"' + (so ? ' inputmode="decimal"' : '') + ' value="' + v + '" placeholder="' + h(goiY) + '" style="margin:0;min-height:48px">');
+      : '<input class="nt" id="' + id + '"' + (so ? ' data-oso="1" inputmode="decimal"' : '') + ' value="' + v + '" placeholder="' + h(goiY) + '" style="margin:0;min-height:48px">');
 }
 function brfOChon(id, chu, goiY, phu) {
   return '<div class="brf-o" id="' + id + '" role="button" tabindex="0" data-phim="1"><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:600;color:' + (chu ? '#101828' : '#5a6070') + '">' + h(chu || goiY) + '</div>' +
@@ -2271,7 +2271,7 @@ function scrBrfSoan(ma) {
   if (f.loai === 'Video') html += brfO('thoi_luong', 'Thời lượng', '(giây, để trống nếu tuỳ designer)', 'Ví dụ: 30', 0, 1);
   if (f.loai === 'Bao bì') {
     html += '<div class="brf-n">Kích thước hộp <span>(cm)</span></div><div style="display:flex;flex-direction:row;gap:8px">' + [['dai', 'Dài'], ['rong', 'Rộng'], ['cao', 'Cao']].map(function (x) {
-      return '<label style="flex:1;min-width:0;font-size:13px;color:#4b5563">' + x[1] + '<input class="nt" id="brf' + x[0].charAt(0).toUpperCase() + x[0].slice(1) + '" inputmode="decimal" value="' + h(f[x[0]] || '') + '" style="margin:4px 0 0;min-height:48px;width:100%;box-sizing:border-box"></label>';
+      return '<label style="flex:1;min-width:0;font-size:13px;color:#4b5563">' + x[1] + '<input class="nt" id="brf' + x[0].charAt(0).toUpperCase() + x[0].slice(1) + '" data-oso="1" inputmode="decimal" value="' + h(f[x[0]] || '') + '" style="margin:4px 0 0;min-height:48px;width:100%;box-sizing:border-box"></label>';
     }).join('') + '</div>';
   }
   if (f.loai === 'In ấn') html += brfO('co_khac', 'Khổ cần in', '', 'Ví dụ: A5 dọc, in hai mặt');

@@ -1418,7 +1418,7 @@
   function banSua(x) { return x ? {anh: x.anh.map(a => ({url: a.url})), mo_ta: x.mo_ta || '', tang: x.tang || '', di_ung: x.di_ung || '', bao_quan: x.bao_quan || '', seo_tieu_de: x.seo_tieu_de || '', seo_mo_ta: x.seo_mo_ta || '', duong_link: x.duong_link || '', hien: x.trang_thai === DANG_HIEN,
     kem: Array.isArray(x.kem_theo) ? x.kem_theo.map(e => ({ma: e.ma, size: e.size || ''})) : null} : null; }
   function moBanh(x) {
-    banhChon = x ? x.khoa : ''; bBao = '';
+    banhChon = x ? x.khoa : ''; bBao = x && x.anh[0] && x.anh[0].cho_app ? CAU_ANH_APP : '';
     bSua = banSua(x);
     bGoc = bSua ? JSON.stringify(bSua) : '';
   }
@@ -1680,7 +1680,7 @@
           if (bSua.anh.some(b => b.url === r.trung)) bBao = 'Ảnh vừa tải giống một ảnh đã có của bánh này, máy không thêm lần nữa.';
           else { bSua.anh.push({url: r.trung}); bBao = 'Ảnh vừa tải giống một ảnh đã có sẵn của bánh này, máy đưa ảnh đó trở lại. Bấm Lưu bánh để giữ.'; }
         } else {
-          bBao = '';
+          bBao = r.anh_app === -1 ? CAU_ANH_APP : '';
           const uMoi = r.them || u;
           if (!bSua.anh.some(b => b.url === uMoi)) {
             bSua.anh.push({url: uMoi});
@@ -1693,6 +1693,8 @@
     }
     ve();
   }
+  /* Máy chủ trả anh_app = -1: thẻ Bánh đã lưu nhưng ảnh món trong app chưa đổi theo. */
+  const CAU_ANH_APP = 'Web đã đổi ảnh, nhưng ảnh món trong app chưa đổi theo. Bấm Lưu bánh để máy thử lại.';
   async function luuBanh(khoaBanh) {
     if (ban || !bSua) return;
     if (bSua.hien && !bSua.anh.length) { bBao = 'Thêm ít nhất một ảnh trước khi bật Hiện trên web.'; ve(); return; }
@@ -1716,6 +1718,7 @@
       }
     } catch (e) { bao(e.message, true); }
     finally { khoa(false); }
+    if (BB && BB.anh_app === -1 && BB.khoa === khoaBanh && banhChon === khoaBanh) { bBao = CAU_ANH_APP; BB.anh_app = 0; }
     ve();
   }
   /* v728: khung dùng chung cho thẻ Blog (bien-tap-blog.js). */

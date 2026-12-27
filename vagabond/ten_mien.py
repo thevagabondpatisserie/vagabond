@@ -97,6 +97,8 @@ DAU_KHACH = ("/dat-ban", "/thanh-vien", "/banh", "/tt", "/xhd", "/ong-trang", "/
 	"/tra-the",
 	# v1082: link ngắn gửi khách trong chat (link_ngan.py).
 	"/thanh-toan-don", "/dat-banh",
+	# v1085: một link cho cả đơn chat (trang_don.py).
+	"/don-hang",
 	# v630: trang Bánh sỉ cho quán (bản Vue web_moi/banh-si.html).
 	"/banh-si", "/web_moi/banh-si",
 	# v890: trang bảng giá sỉ của quán mở từ tin Zalo (www/bang-gia-si.html).

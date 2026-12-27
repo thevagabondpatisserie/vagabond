@@ -230,12 +230,12 @@ function obVe(kq) {
       '<div class="card" style="padding:4px 16px 16px"><div style="font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--ui-text-3,#667085);margin-top:12px">NGÀY VÀ LƯƠNG</div>' +
       nhan('Ngày bắt đầu tính lương') + o('ob_ngay_bat_dau', s.ngay_bat_dau, ' type="date"') +
       nhan('Cách tính lương', 'Theo tháng là lương cố định một tháng; theo giờ là lương giờ nhân số giờ công.') + chipLc('data-obctl', lc.cach_tinh_luong, obCachTinh(s.cach_tinh_luong), '#0d9488') +
-      (theoGio ? nhan('Lương giờ', 'Đồng một giờ công.') + o('ob_luong_gio', obTienO(s.luong_gio), ' inputmode="numeric" placeholder="Ví dụ 30.000"')
-        : nhan('Lương chính thức', 'Đồng một tháng.') + o('ob_luong', obTienO(s.luong_chinh_thuc), ' inputmode="numeric" placeholder="Ví dụ 7.000.000"')) +
+      (theoGio ? nhan('Lương giờ', 'Đồng một giờ công.') + o('ob_luong_gio', obTienO(s.luong_gio), ' data-oso="tien" inputmode="numeric" placeholder="Ví dụ 30.000"')
+        : nhan('Lương chính thức', 'Đồng một tháng.') + o('ob_luong', obTienO(s.luong_chinh_thuc), ' data-oso="tien" inputmode="numeric" placeholder="Ví dụ 7.000.000"')) +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div>' + nhan('Tên phụ cấp') + o('ob_ten_phu_cap', s.ten_phu_cap, ' maxlength="140" placeholder="Xe máy cá nhân"') + '</div>' +
-      '<div>' + nhan('Phụ cấp') + o('ob_phu_cap', obTienO(s.phu_cap), ' inputmode="numeric" placeholder="0"') + '</div></div>' +
+      '<div>' + nhan('Phụ cấp') + o('ob_phu_cap', obTienO(s.phu_cap), ' data-oso="tien" inputmode="numeric" placeholder="0"') + '</div></div>' +
       nhan('Thời gian thử việc', 'Chọn Không nếu người mới làm chính thức ngay, hưởng đủ lương.') + kmHangChip(chipTh) +
-      (+s.thang_thu_viec ? nhan('Lương thử việc', 'Phần trăm lương ' + (theoGio ? 'giờ' : 'chính thức') + ', từ 85 tới 100. Mặc định đặt trong Cài đặt nhân sự.') + o('ob_ty_le', s.ty_le_thu_viec, ' inputmode="decimal"') : '') +
+      (+s.thang_thu_viec ? nhan('Lương thử việc', 'Phần trăm lương ' + (theoGio ? 'giờ' : 'chính thức') + ', từ 85 tới 100. Mặc định đặt trong Cài đặt nhân sự.') + o('ob_ty_le', s.ty_le_thu_viec, ' data-oso="1" inputmode="decimal"') : '') +
       '<div data-obhet="1" style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:8px">' + obCauTv(s, het) + '</div>' +
       (obThucTap(s) ? nhan('Thời hạn thực tập', 'Thực tập sinh ký thoả thuận thực tập theo thời hạn này, không ký hợp đồng lao động.')
         : nhan('Thời hạn hợp đồng', 'Hợp đồng lao động soạn theo thời hạn này. Có thử việc thì hợp đồng tính từ ngày sau khi hết thử việc.')) +
@@ -244,7 +244,7 @@ function obVe(kq) {
       }).join('')) +
       '<div data-obhdngay="1" style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:8px">' + h(obCauHdO(s)) + '</div></div>' +
       '<div class="card" style="padding:4px 16px 16px"><div style="font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--ui-text-3,#667085);margin-top:12px">GIỜ LÀM VÀ BẢO HIỂM</div>' +
-      nhan('Giờ chuẩn một tuần', 'Điền sẵn theo phiếu đã duyệt gần nhất của cùng bộ phận, sửa nếu khác. Tối đa 48 giờ.') + o('ob_gio_chuan', s.gio_chuan_tuan == null ? '' : String(s.gio_chuan_tuan).replace('.', ','), ' inputmode="decimal" placeholder="Ví dụ 48"') +
+      nhan('Giờ chuẩn một tuần', 'Điền sẵn theo phiếu đã duyệt gần nhất của cùng bộ phận, sửa nếu khác. Tối đa 48 giờ.') + o('ob_gio_chuan', s.gio_chuan_tuan == null ? '' : String(s.gio_chuan_tuan).replace('.', ','), ' data-oso="1" inputmode="decimal" placeholder="Ví dụ 48"') +
       nhan('Ngày nghỉ trong tuần', 'Bộ phận văn phòng thường nghỉ thứ 7 và chủ nhật; bếp, quầy nghỉ theo ca.') + chipLc('data-obnn', lc.ngay_nghi, s.ngay_nghi, '#0d9488') +
       nhan('Bảo hiểm xã hội') + '<div data-obbhxh="1" style="font-size:15px;color:var(--ui-ink,#101828)">' + h(obCauBhxh(s) || 'Chọn ngày bắt đầu để thấy tháng bắt đầu đóng.') + '</div></div>';
   } else {
@@ -479,7 +479,7 @@ function nsCdTvHtml(kq) {
   return '<div class="card" style="padding:4px 16px 16px"><div style="font-size:15px;font-weight:700;margin-top:12px">Thử việc</div>' +
     '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px;line-height:1.5">Trước ngày hết thử việc, hệ thống tạo phiếu đánh giá trong Việc cần làm của trưởng bộ phận đã đề xuất onboard. Kế toán hoặc giám đốc duyệt, rồi gửi Phòng Nhân sự ký hợp đồng.</div>' +
     '<div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#344054);margin:12px 0 4px">Nhắc đánh giá trước khi hết thử việc (ngày)</div>' +
-    '<input class="nt" data-nscdtv="nhac_danh_gia_tv" style="height:46px" inputmode="numeric" value="' + h(st.nhac_danh_gia_tv) + '" placeholder="Để trống: ' + h(md.nhac_danh_gia_tv) + '">' +
+    '<input class="nt" data-nscdtv="nhac_danh_gia_tv" style="height:46px" data-oso="tien" inputmode="numeric" value="' + h(st.nhac_danh_gia_tv) + '" placeholder="Để trống: ' + h(md.nhac_danh_gia_tv) + '">' +
     '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px">Từ 0 tới 30 ngày. 0 là tạo phiếu đúng ngày hết thử việc.</div>' +
     '<div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#344054);margin:12px 0 4px">Tiêu chí đánh giá</div>' +
     '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:-4px 0 4px">Mỗi dòng một tiêu chí, tối đa 8. Mỗi tiêu chí chấm 1 tới 5 điểm. Để trống dùng 5 tiêu chí mặc định. Phiếu đã chấm giữ tiêu chí lúc chấm.</div>' +
@@ -517,7 +517,7 @@ function nsCdHsHtml(kq) {
   });
   var so = Object.keys(md).map(function (k) {
     return '<div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#344054);margin:12px 0 4px">' + h(ten[k] || k) + '</div>' +
-      '<input class="nt" data-nscdhs="' + h(k) + '" style="height:46px" inputmode="numeric" value="' + h(st.o[k]) + '" placeholder="Để trống: ' + h(md[k]) + '">';
+      '<input class="nt" data-nscdhs="' + h(k) + '" style="height:46px" data-oso="tien" inputmode="numeric" value="' + h(st.o[k]) + '" placeholder="Để trống: ' + h(md[k]) + '">';
   }).join('');
   return '<div class="card" style="padding:4px 16px 16px"><div style="font-size:15px;font-weight:700;margin-top:12px">Hồ sơ nhân sự</div>' +
     '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px;line-height:1.5">Người mới tự điền sau khi Phòng Nhân sự duyệt onboard. Bấm một mục để chọn Bắt buộc, Bổ sung trong 30 ngày, Không bắt buộc hoặc Ẩn. Hạn 30 ngày tính từ ngày vào làm; người đã vào làm từ trước thì tính từ ngày lưu mức này.</div>' +
@@ -554,8 +554,8 @@ function nsCdVe(kq) {
     '<div><div style="font-size:15px;font-weight:700">Phòng Nhân sự duyệt trên app</div><div style="font-size:13px;color:var(--ui-text-2,#475467)">Tắt: tài khoản Phòng Nhân sự chỉ xem và xuất bảng công; Kế toán hoặc giám đốc duyệt hồ sơ, ghi nhận onboard và thử việc. Bật: Phòng Nhân sự làm các bước này, mời, xếp lịch, sửa giờ, duyệt yêu cầu.</div></div>' +
     tdCongTac('data-nscdpns="1" aria-label="Phòng Nhân sự duyệt trên app"', s.pns_thao_tac) + '</div>' +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div>' +
-    nhan('Lương thử việc (%)') + '<input class="nt" id="nscd_tl" style="height:46px" inputmode="decimal" value="' + h(s.ty_le_thu_viec) + '" placeholder="Để trống: ' + h(md.ty_le_thu_viec) + '">' + '</div><div>' +
-    nhan('Thử việc (tháng)') + '<input class="nt" id="nscd_th" style="height:46px" inputmode="numeric" value="' + h(s.thang_thu_viec) + '" placeholder="Để trống: ' + h(md.thang_thu_viec) + '">' + '</div></div>' +
+    nhan('Lương thử việc (%)') + '<input class="nt" id="nscd_tl" style="height:46px" data-oso="1" inputmode="decimal" value="' + h(s.ty_le_thu_viec) + '" placeholder="Để trống: ' + h(md.ty_le_thu_viec) + '">' + '</div><div>' +
+    nhan('Thử việc (tháng)') + '<input class="nt" id="nscd_th" style="height:46px" data-oso="tien" inputmode="numeric" value="' + h(s.thang_thu_viec) + '" placeholder="Để trống: ' + h(md.thang_thu_viec) + '">' + '</div></div>' +
     '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px">Ô để trống dùng số mặc định. Thử việc 0 tháng là không thử việc.</div>' +
     nhan('Tiêu đề email', 'Để trống dùng mẫu sẵn. Chữ {ho_ten} và {ngay_bat_dau} tự thay bằng thông tin người mới.') +
     '<input class="nt" id="nscd_td" style="height:46px" maxlength="500" value="' + h(s.tieu_de_email) + '" placeholder="' + h(md.tieu_de_email) + '">' +

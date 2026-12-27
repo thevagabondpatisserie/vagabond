@@ -58,6 +58,8 @@ _NGAN_CACH = (" ", ",", ".", "-", "/", "(", ")", "_", "+", "&", ":", ";", "'", "
 # Moi luot hoi ung vien doc toi da chung nay dong (Codex #450, vong 1): khong
 # quet ca bang chi vi mot chu ngan.
 GIOI_HAN_DOC = 5000
+# Hãng ghi ở ô riêng của mã hàng, không nằm trong tên (anh Việt chốt 23/12/2026).
+O_HANG = "custom_thuong_hieu"
 # Kieu o duoc phep lam cot tim tu man hinh (xem `tim`).
 KIEU_O_TIM = {"Data", "Link", "Dynamic Link", "Select", "Small Text", "Text", "Read Only", "Phone"}
 
@@ -208,6 +210,24 @@ def sql_ung_vien(doctype, truong, cot, q, gioi_han=GIOI_HAN_DOC, ten="tg"):
 		", ".join("`%s`" % c for c in truong), doctype, dk, int(gioi_han)), tham)
 
 
+def ghep_hang(dong, o_chung):
+	"""THUẦN: {mã: chuỗi hãng} từ các dòng mã hàng. Mã chung nhận thêm hãng của mã đã
+	gom vào nó (trừ mã đã ngừng), để gõ hãng nào cũng ra đúng mã chung đang dùng."""
+	ra = {}
+
+	def them(ma, hang):
+		hang = " ".join(str(hang or "").split())
+		if ma and hang and hang not in ra.get(ma, []):
+			ra.setdefault(ma, []).append(hang)
+
+	for r in dong or []:
+		them(r.get("name"), r.get(O_HANG))
+	for r in dong or []:
+		if not r.get("disabled"):
+			them(r.get(o_chung), r.get(O_HANG))
+	return {ma: "; ".join(ds) for ma, ds in ra.items()}
+
+
 def cot_hop_le(cot, co_that):
 	"""Loc danh sach cot: chi giu ten cot dung dang va co that tren doctype."""
 	ra = []
@@ -219,6 +239,49 @@ def cot_hop_le(cot, co_that):
 
 
 # ------------------------------------------------------------ cham Frappe
+
+
+def hang_cua_mon():
+	"""{mã: chuỗi hãng} của mọi mã hàng có khai hãng, MỘT nguồn cho mọi ô tìm món
+	(anh Việt 27/12/2026: hãng nằm ở ô riêng thì gõ tên hãng vẫn phải ra món).
+
+	Vài trăm mã nên đọc cả bảng một lần cho mỗi lượt gọi máy chủ."""
+	from vagabond.hang_duoc_mua import O_CHUNG
+
+	co = getattr(frappe.local, "vgb_hang_cua_mon", None)
+	if co is None:
+		co = {}
+		if frappe.db.has_column("Item", O_HANG):
+			o = ["name", "disabled", O_HANG] + ([O_CHUNG] if frappe.db.has_column("Item", O_CHUNG) else [])
+			co = ghep_hang(frappe.get_all("Item", filters={O_HANG: ["!=", ""]},
+				fields=o, limit_page_length=0), O_CHUNG)
+		frappe.local.vgb_hang_cua_mon = co
+	return co
+
+
+def ma_theo_hang(q):
+	"""Các mã khớp chữ gõ khi tính CẢ hãng: "navico", "whipping anchor"."""
+	if not cac_tu(q):
+		return []
+	hang = hang_cua_mon()
+	# Chữ gõ không đụng hãng nào thì phép tìm theo tên, mã đã đủ, khỏi hỏi thêm.
+	co = {ma: h for ma, h in hang.items() if any(khop(h, t) for t in cac_tu(q))}
+	if not co:
+		return []
+	ten = {r.name: r.item_name for r in frappe.get_all("Item", filters={"name": ["in", sorted(co)]},
+		fields=["name", "item_name"], limit_page_length=0)}
+	return sorted(ma for ma, h in co.items() if khop([ma, ten.get(ma), h], q))
+
+
+@frappe.whitelist()
+def hang_theo_ma():
+	"""{mã: chuỗi hãng} cho các ô tìm lọc ngay trên máy (vgbKhop trong 00-nen.js)."""
+	if not frappe.has_permission("Item", "read"):
+		return {}
+	hang = hang_cua_mon()
+	# Bảng này ra thẳng trình duyệt, nên chỉ giữ mã người đó được đọc (Codex #1075).
+	doc_duoc = frappe.get_list("Item", filters={"name": ["in", sorted(hang)]}, pluck="name", limit_page_length=0) if hang else []
+	return {ma: hang[ma] for ma in doc_duoc}
 
 
 def ten_khop(doctype, q, cot, gioi_han=2000):
@@ -243,6 +306,8 @@ def ten_khop(doctype, q, cot, gioi_han=2000):
 	cau, tham = sql_ung_vien(doctype, truong, cot, q)
 	ds = frappe.db.sql(cau, tham, as_dict=True) if cau else []
 	ra = [r["name"] for r in ds if khop([r.get(c) for c in truong], q)]
+	if doctype == "Item" and "item_name" in cot:
+		ra = list(set(ra) | set(ma_theo_hang(q)))
 	ra.sort()
 	if doctype == "Item":
 		# Go ma vach (in tren tem, quet khong duoc thi go tay) cung phai ra mon.

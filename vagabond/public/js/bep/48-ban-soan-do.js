@@ -128,8 +128,8 @@ function sdKhoaO(el) {
   if (nm) return 'n:' + nm + (ty === 'radio' ? '=' + el.value : '');
   var tt = el.attributes || [];
   for (var i = 0; i < tt.length; i++) {
-    /* data-sl chỉ là kiểu gõ số, mọi ô giống nhau: lấy làm khoá thì các ô đè số lên nhau (v1056). */
-    if (tt[i] && String(tt[i].name).indexOf('data-') === 0 && tt[i].name !== 'data-sl') return '@' + tt[i].name + '=' + tt[i].value;
+    /* data-sl, data-oso chỉ là kiểu gõ số, mọi ô giống nhau: lấy làm khoá thì các ô đè số lên nhau (v1056). */
+    if (tt[i] && String(tt[i].name).indexOf('data-') === 0 && !/^data-(sl|oso|khong-ngan)$/.test(tt[i].name)) return '@' + tt[i].name + '=' + tt[i].value;
   }
   return '';
 }

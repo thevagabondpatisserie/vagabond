@@ -12,6 +12,65 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1094
+- Tìm mã hàng trong ô chọn: gõ vài chữ đầu
+- Gom mã theo hãng về một mã chung
+Mới: Gõ tên hãng vào ô tìm món thì ra món, dù tên món không ghi hãng. Ví dụ gõ Anchor ra Whipping cream. | Tìm mã hàng trong ô chọn: gõ vài chữ đầu
+Việc Kế toán / Thu mua: Mua thêm hãng mới cho một mã thì ghi hãng vào ô Thương hiệu, từ đó gõ tên hãng là tìm ra mã. | Tìm mã hàng trong ô chọn: gõ vài chữ đầu
+
+## v1093
+- Khách mở link của đơn: thanh toán và trạng thái đơn hàng
+- Chat tư vấn khách: lên đơn và gửi QR thanh toán
+- Chat tư vấn khách: gửi link trả thẻ cho đơn
+- Chat tư vấn khách: xem lại đơn đã đặt và tiền của đơn
+- Chat tư vấn khách: tin tự động gửi khách và mời đánh giá Google
+- Chat tư vấn khách: khách chờ tiếp theo, gõ / ra câu mẫu
+- Chat tư vấn khách: gửi ảnh, video, báo giá cho khách
+- Chat tư vấn khách: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
+Mới: Gửi ảnh, video, tài liệu (báo giá) cho khách ngay ở ô nhập tin. Ảnh tự nén, tự đổi tên, app xoá sau 30 ngày, khách vẫn xem được. | Chat tư vấn khách: gửi ảnh, video, báo giá cho khách
+Mới: Mỗi đơn một link. Chưa trả thì là mã QR đếm ngược 24 giờ, trả xong thành trang trạng thái, có nút theo dõi tài xế. | Khách mở link của đơn: thanh toán và trạng thái đơn hàng
+Mới: Đơn mã VGB trả được Thẻ qua link. Khách trả xong đơn tự thành Đã trả tiền. | Chat tư vấn khách: gửi link trả thẻ cho đơn
+Mới: Khách bấm Trả lời một tin cũ thì app hiện khung ghi tin đó, có ảnh nhỏ, bấm là nhảy tới tin gốc. | Chat tư vấn khách: khách chờ tiếp theo, gõ / ra câu mẫu
+Mới: Trên máy tính khung chat ở giữa rộng ra theo màn hình, vùng tin nhắn nền giấy vàng cho dễ phân biệt và đỡ mỏi mắt. | Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
+Sửa: 13 tin máy gửi khách viết trang trọng hơn. | Chat tư vấn khách: tin tự động gửi khách và mời đánh giá Google
+Sửa: Bấm vào ảnh trong khung chat thì phóng to, bấm tiếp vào chỗ cần đọc thì to thêm. Hết chữ [Ảnh] thừa dưới ảnh. | Chat tư vấn khách: gửi ảnh, video, báo giá cho khách
+Sửa: Máy thôi tự hỏi khách là anh hay chị, tự gọi theo cách Sales đang gọi; chưa rõ thì ghi Quý khách. | Chat tư vấn khách: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
+Sửa: Tin máy gửi cho khách hiện ngay trên khung chat, link trong tin bấm mở được. | Chat tư vấn khách: xem lại đơn đã đặt và tiền của đơn
+
+## v1092
+- In giấy cho bếp
+- Ảnh món trong app tự theo ảnh bìa trên web
+Mới: In phiếu cân mẻ không còn tự kèm tờ trống. Chọn món nào in đúng món đó; cần tờ trống thì chọn số tờ ở cuối danh sách. | In giấy cho bếp
+Mới: Danh sách món in phiếu cân mẻ có nút [[Chọn tất cả]] và [[Bỏ chọn tất cả]], đang tìm thì chỉ áp cho món tìm thấy. | In giấy cho bếp
+Mới: Cuối danh sách chọn món hiện tên các món trên phiếu Yêu cầu sản xuất chưa có công thức. | In giấy cho bếp
+Mới: Tờ Danh mục nguyên liệu mỗi nguyên liệu một dòng mã chung, không còn dòng riêng cho từng hãng (bơ lạt, whipping cream...). | In giấy cho bếp
+Việc Bếp / Kho: In lại tờ Danh mục nguyên liệu dán ở bàn cân, bỏ tờ cũ còn mã theo hãng. | In giấy cho bếp
+Việc Bếp / Kho: Món mới chưa có công thức mà cần giấy để ghi thì bấm chọn số tờ trống trước khi in, máy không tự kèm nữa. | In giấy cho bếp
+Sửa: Đổi ảnh bìa ở thẻ Bánh là ảnh món trong app đổi theo cho mọi size, không còn cảnh web đúng mà app sai như bánh Hannari. | Ảnh món trong app tự theo ảnh bìa trên web
+Việc Marketing: Muốn đổi ảnh bánh thì chỉ sửa ở thẻ Bánh của trình biên tập web, tấm đầu tiên là ảnh bìa. | Ảnh món trong app tự theo ảnh bìa trên web
+
+## v1091
+- Nhận bánh và in tem hộp bánh
+- Nhận bánh: tồn đầu, sửa số đã nhận, chốt sổ
+- Khai máy in tem hộp bánh
+- In tem cho mẻ bánh
+Mới: Đếm bánh xong bấm Đã nhận, in tem: máy vừa ghi sổ vừa in tem hộp có ngày đóng gói, nên dùng trước, mã vạch. | Nhận bánh và in tem hộp bánh
+
+## v1089
+- Mã bánh sỉ gộp về mã bánh lẻ
+Sửa: Mã bánh sỉ mang tên quán gộp về mã bánh lẻ; giá cũ của từng quán thành giá hợp đồng trên mã lẻ. | Mã bánh sỉ gộp về mã bánh lẻ
+Mới: Tạo đơn cho quán sỉ tự tính giá của quán, dòng món ghi Giá sỉ của quán. | Mã bánh sỉ gộp về mã bánh lẻ
+Việc Sales / Quầy: Quán sỉ nhắn đặt thì lên đơn bằng món lẻ trong Tạo đơn, xem dòng món có chữ Giá sỉ của quán. | Mã bánh sỉ gộp về mã bánh lẻ
+Việc Bếp / Kho: Bánh sỉ làm theo công thức bánh lẻ cùng tên; Kiểm bánh không còn dòng mã sỉ riêng. | Mã bánh sỉ gộp về mã bánh lẻ
+
+## v1088
+- Thông báo khi nhân viên vào ca, ra ca
+Sửa: Thông báo vào ca, ra ca có tên nhân viên ở đầu, không còn bị cắt; giờ và bộ phận nằm dòng dưới. | Thông báo khi nhân viên vào ca, ra ca
+
+## v1087
+- Gõ số trong app: dấu ngăn cách hàng nghìn và số lẻ
+Sửa: Mọi ô điền số tự có dấu ngăn cách khi gõ, 26500 hiện 26.500; số lẻ dùng dấu phẩy. | Gõ số trong app: dấu ngăn cách hàng nghìn và số lẻ
+
 ## v1086
 - Điều chỉnh công thức đang dùng
 Mới: Công thức có nguyên liệu đã ngừng dùng vẫn điều chỉnh được, máy đổi sang món thay đã khai. Ghi sổ xong, các bánh dùng công thức đó tự theo bản mới. | Điều chỉnh công thức đang dùng
@@ -34,12 +93,12 @@ Mới: Biên nhận của khách trên web hiện ảnh dĩa giấy, nĩa gỗ v
 - Chat tư vấn khách: gửi menu bánh đang có hôm nay
 - Chat tư vấn khách: xem lại đơn đã đặt và tiền của đơn
 - Chat tư vấn khách: đơn Tạm giữ bánh cho khách
-- Khách mở link thanh toán: thông tin thanh toán đơn hàng
+- Khách mở link của đơn: thanh toán và trạng thái đơn hàng
 - Chat tư vấn khách: lên đơn và gửi QR thanh toán
 - Chat tư vấn khách: tin tự động gửi khách và mời đánh giá Google
 Mới: Khách chưa chốt thì bấm Giữ tạm để giữ bánh trên Kiểm bánh; khách chốt thì bấm Xác nhận đơn. | Chat tư vấn khách: đơn Tạm giữ bánh cho khách
 Mới: Đơn của khách nằm đầu tab Thông tin, có ảnh bánh, ngày nhận, nút Gửi xác nhận. | Chat tư vấn khách: xem lại đơn đã đặt và tiền của đơn
-Mới: Tin Xác nhận đơn kèm luôn link thanh toán ngắn, khách mở ra thấy món, mã QR, app ngân hàng. | Khách mở link thanh toán: thông tin thanh toán đơn hàng
+Mới: Tin Xác nhận đơn kèm luôn link thanh toán ngắn, khách mở ra thấy món, mã QR, app ngân hàng. | Khách mở link của đơn: thanh toán và trạng thái đơn hàng
 Sửa: Thẻ Tạo đơn tự điền tên người đặt kèm Anh, Chị. | Chat tư vấn khách: tên người đặt tự điền kèm Anh, Chị
 Sửa: Đơn chốt từ chat tự vào cột Đã đặt của Kiểm bánh, khỏi trừ tay. | Chat tư vấn khách: đơn Tạm giữ bánh cho khách
 Mới: Khách hỏi còn bánh gì thì bấm Gửi menu, máy soạn sẵn tên, cỡ, giá bánh đang có theo Kiểm bánh. | Chat tư vấn khách: gửi menu bánh đang có hôm nay

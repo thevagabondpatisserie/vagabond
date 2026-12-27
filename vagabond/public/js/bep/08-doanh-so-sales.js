@@ -1049,7 +1049,7 @@ async function scrDsView(name, can) {
         'Đơn này dùng được tối đa <b>' + money(dsvTru.toi_da) + '</b> điểm.</div>' +
         kenhMaHtml('dsv', dsvKenh) +
         '<div style="display:flex;gap:7px">' +
-        '<input id="dsvDiemNhap" type="number" inputmode="numeric" min="1" max="' + dsvTru.toi_da + '" ' +
+        '<input id="dsvDiemNhap" type="text" data-oso="1" inputmode="numeric" min="1" max="' + dsvTru.toi_da + '" ' +
         'placeholder="Số điểm muốn dùng" style="flex:1;min-width:0;border:1.5px solid #cbd5e1;' +
         'border-radius:8px;padding:8px 10px;font-size:14px">' +
         '<button id="dsvXinMa" style="flex:none;border:0;background:#0f766e;color:#fff;border-radius:8px;' +
@@ -1064,7 +1064,7 @@ async function scrDsView(name, can) {
       (dsvPhien.gia_lap ? ' <span style="color:#b45309">(chạy thử, chưa gửi tin thật)</span>' : '') +
       '</div>' +
       '<div style="display:flex;gap:7px;align-items:center">' +
-      '<input id="dsvMaNhap" type="tel" inputmode="numeric" maxlength="6" placeholder="Mã 6 số" ' +
+      '<input id="dsvMaNhap" type="tel" data-khong-ngan="mã xác nhận" inputmode="numeric" maxlength="6" placeholder="Mã 6 số" ' +
       'style="flex:1;min-width:0;border:1.5px solid #fcd34d;border-radius:8px;padding:8px 10px;' +
       'font-size:18px;letter-spacing:4px;text-align:center;font-weight:700">' +
       '<button id="dsvXacNhan" style="flex:none;border:0;background:#b45309;color:#fff;border-radius:8px;' +
@@ -1231,12 +1231,12 @@ async function scrDsView(name, can) {
       'style="width:100%;box-sizing:border-box;border:1.5px solid #d1d5db;border-radius:8px;padding:8px 10px;font-size:13px;min-height:52px;margin-bottom:11px"></textarea>' +
       '<div style="font-weight:700;font-size:12.5px;margin-bottom:6px">Tài khoản nhận tiền của khách</div>' +
       '<input id="htTenTk" placeholder="Tên chủ tài khoản" style="width:100%;box-sizing:border-box;border:1.5px solid #d1d5db;border-radius:8px;padding:8px 10px;font-size:13.5px;margin-bottom:7px">' +
-      '<input id="htSoTk" inputmode="numeric" placeholder="Số tài khoản" style="width:100%;box-sizing:border-box;border:1.5px solid #d1d5db;border-radius:8px;padding:8px 10px;font-size:13.5px;margin-bottom:7px">' +
+      '<input id="htSoTk" data-khong-ngan="số tài khoản" inputmode="numeric" placeholder="Số tài khoản" style="width:100%;box-sizing:border-box;border:1.5px solid #d1d5db;border-radius:8px;padding:8px 10px;font-size:13.5px;margin-bottom:7px">' +
       '<input id="htNganHang" list="htDsNh" placeholder="Ngân hàng" style="width:100%;box-sizing:border-box;border:1.5px solid #d1d5db;border-radius:8px;padding:8px 10px;font-size:13.5px;margin-bottom:7px">' +
       '<datalist id="htDsNh"></datalist>' +
-      '<input id="htSdt" inputmode="numeric" placeholder="Số điện thoại khách" style="width:100%;box-sizing:border-box;border:1.5px solid #d1d5db;border-radius:8px;padding:8px 10px;font-size:13.5px;margin-bottom:11px">' +
+      '<input id="htSdt" data-khong-ngan="số điện thoại" inputmode="numeric" placeholder="Số điện thoại khách" style="width:100%;box-sizing:border-box;border:1.5px solid #d1d5db;border-radius:8px;padding:8px 10px;font-size:13.5px;margin-bottom:11px">' +
       '<div style="font-size:12px;color:#6b7280;margin-bottom:3px">Mã PIN quản lý</div>' +
-      '<input id="htOtp" inputmode="numeric" maxlength="6" placeholder="6 số" style="width:100%;box-sizing:border-box;border:1.5px solid #fca5a5;border-radius:8px;padding:8px 10px;font-size:16px;letter-spacing:3px;text-align:center">';
+      '<input id="htOtp" data-khong-ngan="mã xác nhận" inputmode="numeric" maxlength="6" placeholder="6 số" style="width:100%;box-sizing:border-box;border:1.5px solid #fca5a5;border-radius:8px;padding:8px 10px;font-size:16px;letter-spacing:3px;text-align:center">';
     var hp = hopKhung('Hoàn tiền ' + money(dsvHt.so_tien) + ' đ', than,
       '<button class="btn gh" id="htThoi" style="flex:1;margin:0">Thôi</button>' +
       '<button class="btn" id="htOk" style="flex:1;margin:0;background:#b91c1c">Xác nhận hoàn tiền</button>');
@@ -1569,8 +1569,8 @@ async function scrDsNhapTay() {
   });
   html += '<div style="padding:10px 0"><button class="btn gh" id="dstThem" style="width:100%">➕ Thêm món</button></div></div>';
   html += '<div class="sec">Giảm giá và phí giao</div><div class="card" style="padding:12px 14px;display:grid;gap:10px">' +
-    '<input class="tin" id="dstGiam" placeholder="Giảm giá cả đơn (đ), vd chiết khấu Grab" inputmode="numeric" value="' + h(dstNganCach(dsTay.giam)) + '">' +
-    '<input class="tin" id="dstShip" placeholder="Phí giao thu của khách (đ), để trống nếu không" inputmode="numeric" value="' + h(dstNganCach(dsTay.ship)) + '">' +
+    '<input class="tin" id="dstGiam" placeholder="Giảm giá cả đơn (đ), vd chiết khấu Grab" data-oso="tien" inputmode="numeric" value="' + h(dstNganCach(dsTay.giam)) + '">' +
+    '<input class="tin" id="dstShip" placeholder="Phí giao thu của khách (đ), để trống nếu không" data-oso="tien" inputmode="numeric" value="' + h(dstNganCach(dsTay.ship)) + '">' +
     '</div>';
   html += '<div style="text-align:right;padding:6px 14px;color:#6b7280">Tạm tính: <b>' + money(tong) + ' đ</b> (chưa trừ giảm, chưa cộng ship)</div>';
   var b = frame('Nhập đơn tay', html, { footer: '<button class="btn" id="dstLuu">Lưu đơn nháp vào ngày ' + dsNgay.split('-').reverse().join('/') + '</button>' });
@@ -1677,11 +1677,11 @@ function themMonSheet(o, giaGoi) {
       (o.img ? '<img src="' + o.img + '" style="width:52px;height:52px;object-fit:cover;border-radius:10px;border:1px solid #e5e7eb">' : '<span style="font-size:34px">🎂</span>') +
       '<div style="flex:1;min-width:0"><b>' + h(o.label) + '</b><div style="color:#a0a6b4;font-size:12px">' + h(o.value) + '</div></div></div>' +
     '<div><div style="font-size:12px;color:#6b7280;margin-bottom:6px">Giá bán 1 đơn vị (đ)</div>' +
-      '<input class="nt" id="tmGia" inputmode="numeric" value="' + (g0 ? money(g0) : '') + '" placeholder="0" style="height:48px;padding:0 12px;width:100%;box-sizing:border-box;text-align:right;font-size:18px;font-weight:bold"></div>' +
+      '<input class="nt" id="tmGia" data-oso="tien" inputmode="numeric" value="' + (g0 ? money(g0) : '') + '" placeholder="0" style="height:48px;padding:0 12px;width:100%;box-sizing:border-box;text-align:right;font-size:18px;font-weight:bold"></div>' +
     '<div><div style="font-size:12px;color:#6b7280;margin-bottom:6px">Số lượng</div>' +
       '<div style="display:flex;gap:10px;align-items:center">' +
       '<button class="nt" id="tmTru" style="height:54px;width:58px;flex:none;font-size:26px;cursor:pointer">&minus;</button>' +
-      '<input class="nt" id="tmSl" inputmode="decimal" value="1" style="height:54px;flex:1;text-align:center;font-size:22px;font-weight:bold;padding:0">' +
+      '<input class="nt" id="tmSl" data-oso="1" inputmode="decimal" value="1" style="height:54px;flex:1;text-align:center;font-size:22px;font-weight:bold;padding:0">' +
       '<button class="nt" id="tmCong" style="height:54px;width:58px;flex:none;font-size:26px;cursor:pointer">+</button></div></div>' +
     '<div style="display:flex;justify-content:space-between;align-items:center;font-size:16px"><span style="color:#5a6070">Tạm tính</span><b id="tmTong">0 đ</b></div>' +
     '<button class="btn" id="tmOk">Thêm vào đơn</button></div>';

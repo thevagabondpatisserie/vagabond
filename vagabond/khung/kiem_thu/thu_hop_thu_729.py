@@ -493,7 +493,7 @@ def _len_don_lai():
 	gan = []
 	c = Doi(pancake_shop_id="67")
 	with Moi(kho), um.patch.object(hd, "now_datetime", lambda: BAY_GIO), um.patch.object(hd, "get_datetime", frappe.utils.get_datetime), \
-			um.patch.object(hd, "_them_gia", lambda x: x), um.patch("vagabond.lib.cfg", lambda: c, create=True), \
+			um.patch.object(hd, "_them_gia", lambda x, *a: x), um.patch("vagabond.lib.cfg", lambda: c, create=True), \
 			um.patch("vagabond.lib.key", lambda *a: "khoa-gia", create=True), \
 			um.patch.object(hd, "_tim_tren_pancake", lambda c, k, ma, sdt: ("PID-2", "9004") if ma == "DHT-2" else (None, None)), \
 			um.patch.object(hd, "_gan_don", lambda d, ht, p, pid, did: gan.append((d.name, pid, did))), \

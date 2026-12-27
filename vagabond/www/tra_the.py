@@ -44,6 +44,11 @@ def get_context(context):
 			context.ket_qua = {"thanh_cong": False, "cau": "Chưa ghi nhận được kết quả. Nếu thẻ đã bị trừ tiền, "
 				"The Vagabond sẽ tự đối chiếu với OnePay; quý khách không cần trả lại.", "so_tien": 0}
 	context.phieu = op.thong_tin_trang(ma, k)
+	link_don = (context.phieu or {}).get("link_don")
+	if link_don and (context.ket_qua or {}).get("thanh_cong"):
+		# v1085 một link cho cả đơn: trả thẻ xong khách về đúng trang của đơn, trang đó đã thành Đã thanh toán.
+		frappe.local.flags.redirect_location = link_don
+		raise frappe.Redirect
 	# Codex #534: hiện gì do một phép thuần quyết (đã trả đủ, nút thẻ, số nhỏ).
 	context.update(op.cach_tra(context.phieu) if context.phieu else {"da_du": False, "tra_the": False, "con_nho": False})
 	context.ma = ma
@@ -56,7 +61,7 @@ def get_context(context):
 	# v638: đơn đặt bánh trên web cũng chỉ có nút thẻ: mã chuyển khoản của đơn nằm
 	# trên biên nhận (nội dung khớp đơn), không dùng tài khoản phiếu công nợ.
 	if context.phieu and not onepay_dat.la_ma_don(context.phieu.get("ma_phieu")) \
-			and context.phieu.get("loai") != "don_web":
+			and context.phieu.get("loai") not in ("don_web", "so_don"):
 		try:
 			from vagabond import cong_no, qr_chuyen_khoan, tai_khoan
 

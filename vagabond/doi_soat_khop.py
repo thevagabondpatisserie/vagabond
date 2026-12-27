@@ -17,6 +17,7 @@ import re
 from datetime import date
 
 from vagabond.doi_soat_nguon import LoiNguon, chuan_dong
+from vagabond.ma_don_chat import MAU_SO_DON
 
 NHOM_TEN = {"ban": "Tiền bán", "chuyen": "Chuyến đi", "the": "Thẻ tín dụng", "tong_hop": "Tổng hợp"}
 TEN_NHOM = {v: k for k, v in NHOM_TEN.items()}
@@ -197,7 +198,27 @@ def so_don_dong_onepay(d):
 	soát (nối hoá đơn) và Chuyển lại tiền dư (v740): mã S<shop>O<số>T của link
 	Pancake, không có thì số đơn Pancake của đơn web máy chủ đã gắn (so_don_web).
 	Không có cả hai thì rỗng (dòng chỉ nối theo tiền)."""
-	return so_don_onepay(d.get("ma_tham_chieu")) or so_don_pancake(d.get("so_don_web"))
+	return so_don_onepay(d.get("ma_tham_chieu")) or so_don_pancake(ma_so_don_onepay(d.get("ma_tham_chieu"))) or so_don_pancake(d.get("so_don_web"))
+
+
+RE_MA_SO_DON_ONEPAY = re.compile(r"^(%s)-[0-9]{1,3}$" % MAU_SO_DON)
+RE_SO_CUA_VGB = re.compile(r"^([0-9]{2}(?:0[1-9]|1[0-2]))([0-9]{4,6})$")
+
+
+def ma_so_don_onepay(ma):
+	"""v1085: mã đơn của sổ đơn ERP (VGB2612E0001) trong mã giao dịch OnePay VGB2612E0001-1. THUẦN."""
+	m = RE_MA_SO_DON_ONEPAY.match(re.sub(r"\s+", "", str(ma or "")).upper())
+	return m.group(1) if m else ""
+
+
+def cac_dang_so_don(so):
+	"""Mọi cách ghi một số đơn: chỉ chữ số (26120001, dạng đối soát dùng) và mã sổ đơn ERP (VGB2612E0001). Số đơn Pancake
+	có sáu chữ số nên không lẫn. THUẦN."""
+	x = str(so or "").strip().upper()
+	if re.fullmatch(MAU_SO_DON, x):
+		return [so_don_pancake(x), x]
+	m = RE_SO_CUA_VGB.match(x)
+	return [x, "VGB%sE%s" % m.groups()] if m else [x] if x else []
 
 
 def so_don_pancake(ma_don=None, ghi_chu=None):

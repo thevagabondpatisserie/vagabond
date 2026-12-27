@@ -248,5 +248,5 @@ module.exports = [
   { ten: 'nhom-chat', cho: '.gwrap', chi: ['390x844'], du_lieu: DU_1082, mo: moHoiThoai },
   { ten: 'ten-nguoi-dat', cho: '.gwrap', chi: ['390x844'], du_lieu: DU_1082, mo: function (t) { return moKhach(t, 1); } },
   { ten: 'gui-menu', cho: '.gwrap', chi: ['390x844', '1366x768'], du_lieu: DU_1082, mo: async function (t) { await moHoiThoai(t); await t.click('[data-v="menu"]'); await t.waitForSelector('.sh [data-gui]'); await t.waitForTimeout(300); } },
-  { ten: 'may-ba-cot', cho: '.gwrap', du_lieu: DU_LIEU, chi: ['1190x743', '1366x768', '1440x900'], mo: async function (t) { await moHopThu(t); await t.waitForSelector('#hkC3 .hk-o3'); await t.waitForTimeout(500); } }
+  { ten: 'may-ba-cot', cho: '.gwrap', du_lieu: DU_LIEU, chi: ['1190x743', '1366x768', '1440x900', '1853x900'], mo: async function (t) { await moHopThu(t); await t.waitForSelector('#hkC3 .hk-o3'); await t.waitForTimeout(500); } }
 ];

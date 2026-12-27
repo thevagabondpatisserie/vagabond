@@ -344,7 +344,7 @@ function scrDxmPhieu(name) {
     html += nhan('QUY CÁCH HOẶC SIZE', '(nếu có, gắn vào tên món)');
     html += '<input id="dxmQc" class="nt" value="' + h(f.quy_cach) + '" placeholder="Ví dụ: size 16cm, hộp 6 cái" style="margin:0;min-height:48px">';
     html += nhan('GIÁ BÁN (đ)', '(người đề xuất chốt)');
-    html += '<input id="dxmGiaO" class="nt" inputmode="numeric" value="' + h(f.gia_ban) + '" placeholder="Ví dụ: 85.000" style="margin:0;min-height:48px">';
+    html += '<input id="dxmGiaO" class="nt" data-oso="tien" inputmode="numeric" value="' + h(f.gia_ban) + '" placeholder="Ví dụ: 85.000" style="margin:0;min-height:48px">';
     html += '<div id="dxmGoiY" style="margin-top:8px"></div>';
     html += nhan('THÀNH PHẦN', '(Kế toán và Sales đọc để tư vấn khách)');
     html += '<textarea id="dxmTp" class="nt" rows="3" placeholder="Ví dụ: vỏ croissant; nhân quế, cream cheese; ganache Earl Grey" style="margin:0">' + h(f.thanh_phan) + '</textarea>';

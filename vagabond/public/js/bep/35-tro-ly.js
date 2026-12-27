@@ -495,10 +495,10 @@ function tlcVe() {
   html += '<div class="sec">Hạn mức dùng</div><div class="card" style="padding:12px 14px">' +
     '<div style="display:flex;gap:10px;align-items:center">' +
     '<span style="font-size:13px;color:#374151;flex:1">Mỗi người một ngày</span>' +
-    '<input class="tin" id="tlcNgay" type="number" min="1" value="' + h(String(d.luot_ngay)) + '" style="width:110px"></div>' +
+    '<input class="tin" id="tlcNgay" type="text" data-oso="1" min="1" value="' + h(String(d.luot_ngay)) + '" style="width:110px"></div>' +
     '<div style="display:flex;gap:10px;align-items:center;margin-top:9px">' +
     '<span style="font-size:13px;color:#374151;flex:1">Cả tiệm một tháng</span>' +
-    '<input class="tin" id="tlcThang" type="number" min="1" value="' + h(String(d.luot_thang)) + '" style="width:110px"></div>' +
+    '<input class="tin" id="tlcThang" type="text" data-oso="1" min="1" value="' + h(String(d.luot_thang)) + '" style="width:110px"></div>' +
     '<div style="font-size:13px;color:#667085;margin-top:9px;line-height:1.6">' +
     'Hết hạn mức thì máy chặn trước khi gọi, nên không phát sinh thêm chi phí. ' +
     'Tháng này đã hỏi ' + num(d.da_hoi_thang_nay) + ' lượt, hôm nay ' + num(d.da_hoi_hom_nay) + ' lượt.' +

@@ -69,6 +69,44 @@ def _xung():
 	la("không có gì", td.xung_ho("", "", [], ""), "anh/chị")
 
 
+@ca("v1093 Sales đang gọi khách là gì thì máy gọi theo; bỏ anh chị, người thứ ba, tên Anh; hồ sơ và Sales chọn vẫn thắng")
+def _xung_sales():
+	for tin, mong in ((["Dạ chị vẫn còn dùng số này đúng không ạ"], "chị"), (["Dạ Anh ơi bánh còn ạ"], "anh"), (["Dạ, em gửi anh nhé"], "anh"), (["Dạ chị em gửi menu ạ"], "chị"),
+			(["Chị Trâm Anh ơi, bánh xong rồi ạ"], "chị"), (["Dạ em gửi bạn Trâm Anh ạ"], ""), (["Dạ Anh Thư nhận bánh lúc 5 giờ ạ"], ""),
+			(["Dạ anh chị chờ em xíu"], ""), (["Dạ anh/chị cho em xin số ạ"], ""), (["Dạ a/c cho em xin số"], ""),
+			(["Dạ anh tài xế sắp tới ạ"], ""), (["Dạ anh tài xế sắp tới, chị chờ máy nhé"], "chị"), (["Bánh có tiếng Anh trên hộp ạ"], ""),
+			(["Dạ em gửi ảnh, bánh còn ạ", "Chi tiết ở dưới ạ"], ""), (["Dạ chị ơi", "Dạ anh ơi"], "chị"),
+			(["Dạ anh ơi", "Dạ chị chờ em", "Vâng chị ạ"], "chị"), ([], ""), ([None, ""], "")):
+		la("Sales gõ %r" % tin, td.xung_theo_sales(tin), mong)
+	la("Sales gọi chị thắng khách nhắc anh", td.xung_ho("", "", ["anh nhà chưa về"], "", ["Dạ chị ạ"]), "chị")
+	la("hồ sơ nam thắng", td.xung_ho("", "Male", [], "", ["Dạ chị ạ"]), "anh")
+	la("Sales chọn thắng", td.xung_ho("Anh", "", [], "", ["Dạ chị ạ"]), "anh")
+	for ten, mong in (("Nguyễn Thị Thử", "chị"), ("Trần Văn Thử", "anh"), ("Lê Thử", ""), ("Thị Thử", ""), ("Văn phòng luật Thử", ""),
+			("Công ty Văn Thử", ""), ("Ms. Thử", "chị"), ("", "")):
+		la("tên %r" % ten, td.xung_theo_ten(ten), mong)
+	la("tên chỉ dùng sau cùng", td.xung_ho("", "", ["anh đặt bánh"], "", [], "Nguyễn Thị Thử"), "anh")
+
+
+@ca("v1093 đọc từ sổ tin: chỉ tin người của tiệm đã gửi, không lấy tin máy, trợ lý hay cuộc chat khác")
+def _xung_so():
+	from vagabond import tin_tu_dong as d
+	from vagabond.khung.kiem_thu.thu_hop_thu_729 import BAY_GIO, CD_BAT, Kho, Moi, _ht_mo
+
+	def chay(nguon, ht="HT-1", tt="Đã gửi"):
+		kho = Kho(CD_BAT)
+		_ht_mo(kho)
+		kho.bang["Vagabond Hoi Thoai"]["HT-1"].update(xung_ho="", khach="", gioi_tinh_kenh="", ten_kenh_khach="Khách Thử")
+		kho.bang["Vagabond Tin Nhan"]["R1"] = {"name": "R1", "hoi_thoai": ht, "chieu": "Ra", "loai": "Chữ", "nguon": nguon,
+			"noi_dung": "Dạ chị chờ em ạ", "luc": BAY_GIO, "trang_thai": tt}
+		with Moi(kho):
+			return d.xung_cua("HT-1")
+	la("Sales", chay("Sales"), "chị")
+	la("gõ trên Pancake", chay("Trang hoặc Pancake"), "chị")
+	la("máy, trợ lý", (chay("Hệ thống"), chay("Trợ lý")), ("anh/chị", "anh/chị"))
+	la("cuộc chat khác", chay("Sales", "HT-2"), "anh/chị")
+	la("tin gửi lỗi", chay("Sales", tt="Lỗi"), "anh/chị")
+
+
 @ca("v1082 màn thật: nút Anh, Chị hiện khi chưa rõ, chạm là tên đổi; tên trợ lý thay được tên mạng xã hội, không thay tên Sales gõ")
 def _man():
 	r = subprocess.run(["node", JS], capture_output=True, text=True, timeout=60)

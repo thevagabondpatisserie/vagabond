@@ -100,7 +100,7 @@ function nccTkHop(ma, tenNcc, tk, xong) {
   var nh = tk.ngan_hang || '';
   var than = '<div style="font-size:13px;color:#4b5563;line-height:1.55;margin-bottom:10px">Tài khoản nhận tiền của <b>' + h(tenNcc || ma) + '</b>. Lưu xong, phiếu chi lập từ nay sẽ in kèm số tài khoản này.</div>' +
     '<input class="nt" id="tkhChu" placeholder="Chủ tài khoản (để trống thì lấy tên nhà cung cấp)" value="' + h(tk.chu_tk || '') + '" style="margin-bottom:8px;box-sizing:border-box;width:100%">' +
-    '<input class="nt" id="tkhSo" inputmode="numeric" placeholder="Số tài khoản" value="' + h(tk.so_tk || '') + '" style="margin-bottom:8px;box-sizing:border-box;width:100%">' +
+    '<input class="nt" id="tkhSo" data-khong-ngan="số tài khoản" inputmode="numeric" placeholder="Số tài khoản" value="' + h(tk.so_tk || '') + '" style="margin-bottom:8px;box-sizing:border-box;width:100%">' +
     '<button type="button" id="tkhNh" style="width:100%;text-align:left;border:1.5px solid ' + (nh ? '#0f766e' : '#e5e7eb') + ';background:#fff;border-radius:11px;padding:13px 14px;font-size:15px;color:' + (nh ? '#0f172a' : '#9ca3af') + '">' + (nh ? h(nh) : 'Chọn ngân hàng') + '</button>' +
     '<div id="tkhLoi" style="display:none;font-size:12.5px;color:#b3261e;margin-top:8px"></div>';
   var k = hopKhung(tk.so_tk ? 'Sửa tài khoản nhận tiền' : 'Thêm tài khoản nhận tiền', than,
@@ -171,7 +171,7 @@ async function scrNccXem(ma) {
     '<button class="btn gh" id="nccSuaTk" style="margin-top:10px">' + (tk.so_tk ? '✏️ Sửa tài khoản nhận tiền' : '➕ Thêm tài khoản nhận tiền') + '</button>' +
     '<div id="nccTkForm" style="display:none;margin-top:10px">' +
       '<input class="nt" id="nccTkChu" placeholder="Chủ tài khoản (để trống thì lấy tên nhà cung cấp)" value="' + h(tk.chu_tk || '') + '" style="margin-bottom:8px">' +
-      '<input class="nt" id="nccTkSo" inputmode="numeric" placeholder="Số tài khoản" value="' + h(tk.so_tk || '') + '" style="margin-bottom:8px">' +
+      '<input class="nt" id="nccTkSo" data-khong-ngan="số tài khoản" inputmode="numeric" placeholder="Số tài khoản" value="' + h(tk.so_tk || '') + '" style="margin-bottom:8px">' +
       '<button type="button" id="nccTkNh" style="width:100%;text-align:left;border:1.5px solid ' + (tk.ngan_hang ? '#0f766e' : '#e5e7eb') + ';background:#fff;border-radius:11px;padding:13px 14px;font-size:15px;color:' + (tk.ngan_hang ? '#0f172a' : '#9ca3af') + '">' + (tk.ngan_hang ? h(tk.ngan_hang) : 'Chọn ngân hàng') + '</button>' +
       '<button class="btn" id="nccTkLuu" style="margin-top:10px">Lưu tài khoản</button>' +
     '</div></div>';
@@ -655,7 +655,7 @@ async function qndMoi() {
   if (!ten) return;
   var email = await hoiChu('Mời tài khoản mới', 'Email của ' + h(ten) + '. Đây cũng là tên đăng nhập, và thư mời đặt mật khẩu sẽ gửi về hộp thư này.', '', { bat_buoc: 1, kieu: 'email', goi_y: 'ten@gmail.com' });
   if (!email) return;
-  var sdt = await hoiChu('Mời tài khoản mới', 'Số điện thoại (bỏ trống cũng được).', '', { kieu: 'number', goi_y: '090...' });
+  var sdt = await hoiChu('Mời tài khoản mới', 'Số điện thoại (bỏ trống cũng được).', '', { kieu: 'number', goi_y: '090...', khong_ngan: 'số điện thoại' });
   if (sdt === null) return;
 
   var ds;

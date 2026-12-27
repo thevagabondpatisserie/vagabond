@@ -914,9 +914,9 @@ function bdTaoVe() {
     var luong = cu.luong ? (cu.cach_luong === 'Theo giờ' ? money(cu.luong) + ' đ/giờ' : money(cu.luong) + ' đ/tháng') : 'chưa có trên app';
     html += nhan('Ngày bắt đầu áp dụng') + o('ngay_hieu_luc', 'type="date"', st.ngay_hieu_luc) +
       nhan('Cách tính lương', 'Hiện tại: ' + (cu.cach_luong || 'chưa có')) + chipHang('cach_luong', ['Theo tháng', 'Theo giờ'], st.cach_luong || '') +
-      nhan('Lương mới (đồng)', 'Hiện tại: ' + luong + '. Để trống nếu giữ nguyên.') + o('luong', 'inputmode="numeric"', st.luong) +
+      nhan('Lương mới (đồng)', 'Hiện tại: ' + luong + '. Để trống nếu giữ nguyên.') + o('luong', 'data-oso="tien" inputmode="numeric"', st.luong) +
       nhan('Tên phụ cấp', 'Hiện tại: ' + (cu.ten_phu_cap || 'không có')) + o('ten_phu_cap', '', st.ten_phu_cap) +
-      nhan('Phụ cấp (đồng/tháng)', 'Hiện tại: ' + (cu.phu_cap ? money(cu.phu_cap) + ' đ' : 'không có')) + o('phu_cap', 'inputmode="numeric"', st.phu_cap) +
+      nhan('Phụ cấp (đồng/tháng)', 'Hiện tại: ' + (cu.phu_cap ? money(cu.phu_cap) + ' đ' : 'không có')) + o('phu_cap', 'data-oso="tien" inputmode="numeric"', st.phu_cap) +
       nhan('Cấp quản lý', 'Chọn cấp quản lý khác Nhân viên thì tự cấp thêm quyền như màn Mời nhân viên') + chipHang('chuc_vu', Object.keys(chon.chuc_vu || {}), st.chuc_vu || '') +
       nhan('Loại nhân viên') + chipHang('loai_nv', Object.keys(chon.loai_nv || {}), st.loai_nv || '') +
       nhan('Bộ phận') + the('bo_phan', 'Bộ phận', st.bo_phan ? (chon.bo_phan || {})[st.bo_phan] || st.bo_phan : '', 'Hiện tại: ' + ((chon.bo_phan || {})[cu.bo_phan] || cu.bo_phan || 'chưa có')) +

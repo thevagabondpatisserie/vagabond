@@ -52,12 +52,12 @@ class LoiMang(LoiPancakeTin):
 	"""Mất phản hồi: không biết Pancake đã nhận yêu cầu chưa."""
 
 
-def _goi(phuong_thuc, duong, tok, params=None, than=None, phien="v1"):
+def _goi(phuong_thuc, duong, tok, params=None, than=None, phien="v1", tep=None):
 	import requests
 
 	try:
-		r = requests.request(phuong_thuc, "%s/%s/%s" % (GOC, phien, duong), timeout=20, json=than,
-			params=dict(params or {}, page_access_token=tok))
+		r = requests.request(phuong_thuc, "%s/%s/%s" % (GOC, phien, duong), timeout=60 if tep else 20, json=than,
+			params=dict(params or {}, page_access_token=tok), **({"files": tep} if tep else {}))
 	except requests.exceptions.ConnectTimeout:
 		raise LoiPancakeTin("Chưa gọi được Pancake (mất kết nối). Bấm gửi lại sau ít phút.")
 	except Exception as e:
@@ -398,8 +398,9 @@ def nhac_quet():
 		pass
 
 
-def gui(h, chu):
-	"""Trả lời một hội thoại qua Pancake. Trả mã tin; lỗi ném đúng lớp của cửa gửi."""
+def gui(h, chu, tep=None):
+	"""Trả lời một hội thoại qua Pancake. Trả mã tin; lỗi ném đúng lớp của cửa gửi.
+	tep (v1093): (tên, nội dung, kiểu). Pancake nhận tệp hai bước, và một tin chỉ mang chữ HOẶC tệp."""
 	from vagabond import hop_thu_khach as H
 
 	trang, tok = _khai(H.cd(), h.kenh)
@@ -408,8 +409,18 @@ def gui(h, chu):
 	ma = h.get("pc_hoi_thoai") or _ma_ghep(h.kenh, trang, h.ma_khach_kenh)
 	if not ma:
 		raise H.LoiGui("Hội thoại này chưa có tin nào qua Pancake nên chưa trả lời được từ đây. Trả lời trên Pancake.")
+	than = {"action": "reply_inbox", "message": chu}
+	if tep:
+		try:
+			ma_tep = _goi("POST", "pages/%s/upload_contents" % quote(trang, safe=""), tok, tep={"file": tep}).get("id")
+		except LoiPancakeTin as e:
+			# Mới đưa tệp lên Pancake, tin chưa đi: chắc chắn khách chưa nhận, được bấm gửi lại.
+			raise H.LoiGui(str(e))
+		if not ma_tep:
+			raise H.LoiGui("Pancake chưa nhận tệp này. Thử lại hoặc gửi trên Pancake.")
+		than = {"action": "reply_inbox", "content_ids": [ma_tep]}
 	try:
-		j = _goi("POST", _duong_tin(trang, ma), tok, than={"action": "reply_inbox", "message": chu})
+		j = _goi("POST", _duong_tin(trang, ma), tok, than=than)
 	except LoiMang:
 		raise H.LoiChuaRo(H.CHU_CHUA_RO)
 	except LoiPancakeTin as e:
