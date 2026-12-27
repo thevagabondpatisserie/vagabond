@@ -151,20 +151,27 @@ async function scrCc() {
 }
 
 var CC_DONG_Y = [
-  { k: 'anh', t: 'Đồng ý chụp và lưu ảnh khuôn mặt', p: 'Ảnh lúc vào ca, ra ca để xác nhận đúng người. Không đồng ý thì mỗi lượt chấm quản lý xác nhận.' },
+  { k: 'anh', t: 'Đồng ý chụp và lưu ảnh khuôn mặt', p: 'Ảnh lúc vào ca, ra ca để xác nhận đúng người. Tiệm đang chụp ảnh lúc chấm mà không đồng ý thì chưa Vào ca, Ra ca được.' },
   { k: 'vi_tri', t: 'Đồng ý ghi vị trí và địa chỉ mạng lúc chấm công', p: 'Chỉ đúng lúc bấm, không theo dõi liên tục.' },
   { k: 'thiet_bi', t: 'Đồng ý đăng ký thiết bị chấm công', p: 'Chỉ chấm trên điện thoại đã đăng ký; đổi máy thì quản lý duyệt.' }
 ];
 var ccDy = null;
 /* THUẦN. v978 (anh Việt 23/12/2026): lời đồng ý chỉ hỏi một lần, ai lỡ tắt một mục thì mọi lượt chấm sau đó
-   đều chờ quản lý mà không có chỗ bật lại. Thẻ nói mục nào đang tắt, kèm nút mở lại đúng màn đồng ý. */
+   đều chờ quản lý mà không có chỗ bật lại. Thẻ nói mục nào đang tắt, kèm nút mở lại đúng màn đồng ý.
+   v1101 (anh Việt 27/12/2026): chưa đồng ý đủ thì không Vào ca, không Ra ca được, thôi cho chấm rồi chờ duyệt. */
 var CC_DY_TEN = { anh: 'chụp ảnh khuôn mặt', vi_tri: 'ghi vị trí và địa chỉ mạng', thiet_bi: 'đăng ký thiết bị' };
 function ccTheDongY(kq) {
   var ds = (kq.dong_y_tat || []).filter(function (x) { return CC_DY_TEN[x]; });
   if (!ds.length) return '';
-  return '<div class="card" data-ccdythe="1" style="padding:12px 16px"><div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">Mỗi lượt chấm đang chờ quản lý xác nhận</div>' +
-    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px;line-height:1.5">Vì bạn đã chọn không đồng ý: ' + h(ds.map(function (x) { return CC_DY_TEN[x]; }).join(', ')) + '. Đổi lựa chọn được bất cứ lúc nào.</div>' +
+  return '<div class="card" data-ccdythe="1" style="padding:12px 16px"><div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828)">Chưa đồng ý đủ nên chưa Vào ca, Ra ca được</div>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px;line-height:1.5">Bạn đang chọn không đồng ý: ' + h(ds.map(function (x) { return CC_DY_TEN[x]; }).join(', ')) + '. Bật lại là chấm được ngay.</div>' +
     '<button type="button" class="btn gh" data-ccdysua="1" style="margin:10px 0 0;min-height:44px">Xem lại lựa chọn</button></div>';
+}
+
+/* THUẦN: dòng Đồng ý dữ liệu chấm công nói đang tắt mục nào. */
+function ccCauDongY(dy) {
+  var tat = Object.keys(CC_DY_TEN).filter(function (k) { return !+(dy || {})[k]; });
+  return tat.length ? 'Đang tắt: ' + tat.map(function (k) { return CC_DY_TEN[k]; }).join(', ') : 'Đã đồng ý đủ. Bấm để xem lại lựa chọn';
 }
 
 function ccVeDongY() {
@@ -174,11 +181,11 @@ function ccVeDongY() {
     ['Dùng để', 'Chấm công, tính công, tính lương, thưởng và giải quyết khiếu nại về công. Không dùng cho việc khác.'],
     ['Ai được xem', 'Quản lý trực tiếp, Kế toán phụ trách lương và giám đốc. Phòng Nhân sự chỉ nhận bảng tổng hợp công, không nhận ảnh hay vị trí.'],
     ['Lưu bao lâu', 'Ảnh mỗi lần chấm lưu theo Cài đặt nhân sự rồi xoá. Ảnh đăng ký và thiết bị xoá khi nghỉ việc. Giờ công lưu theo thời hạn pháp luật yêu cầu.'],
-    ['Quyền của bạn', 'Xem lại ảnh và giờ của mình; yêu cầu sửa bằng Bổ sung công; rút lại sự đồng ý bất cứ lúc nào bằng cách báo quản lý hoặc Kế toán. Mục đang tắt thì bật lại được ngay trên màn Chấm công.'],
-    ['Nếu không đồng ý', 'Bạn vẫn chấm công được, không bị trừ lương hay kỷ luật. Mỗi lượt chấm khi đó được quản lý xác nhận.']
+    ['Quyền của bạn', 'Xem lại ảnh và giờ của mình; yêu cầu sửa bằng Bổ sung công; rút lại sự đồng ý bất cứ lúc nào bằng cách báo quản lý hoặc Kế toán. Mục đang tắt thì bật lại được ngay trên màn Chấm công. App nhắc mỗi lần mở khi còn mục đang tắt.'],
+    ['Nếu không đồng ý', 'Chưa Vào ca, Ra ca trên app được nên ca đó chưa có giờ công. Có vướng mắc thì báo quản lý hoặc Kế toán trước ca.']
   ];
   var html = '<div class="card" style="padding:16px"><div style="font-size:17px;font-weight:700;color:var(--ui-ink,#101828)">Đồng ý dữ liệu chấm công</div>' +
-    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px;line-height:1.5">Đọc một lần trước khi chấm công. Bản ' + h(kq.phien_ban_dong_y || '') + '.</div>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px;line-height:1.5">Đọc một lần trước khi chấm công. Chưa đồng ý đủ mục tiệm cần thì chưa Vào ca, Ra ca được. Bản ' + h(kq.phien_ban_dong_y || '') + '.</div>' +
     (st.mo ? muc : muc.slice(0, 2)).map(function (m) {
       return '<div style="margin-top:10px"><div style="font-size:14px;font-weight:700;color:var(--ui-ink,#101828)">' + m[0] + '</div><div style="font-size:14px;color:var(--ui-text-2,#475467);line-height:1.5">' + m[1] + '</div></div>';
     }).join('') +
@@ -296,7 +303,8 @@ function ccVe() {
       conViec ? '<div style="font-size:14px;color:#b42318;margin-top:10px;line-height:1.5">Xong hết việc của ca mới Ra ca được. Còn ' + conViec + ' việc ở ngay dưới.</div>' :
       (cach.length ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:10px;line-height:1.5">' + h(cach[0]) + '</div>' :
         '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:10px">' + (+kq.chup_anh ? (ra ? 'Chụp ảnh để chấm công ra ca.' : 'Chụp ảnh để chấm công vào ca.') : 'Bấm nút là xong.') + '</div>')) + '</div>';
-  dau = ccNhacHs(kq.nhac_hs) + dau + ccTheDongY(kq);
+  /* v1101: thẻ đứng trên nút chấm. Trước nằm dưới nút, phải kéo xuống mới thấy. */
+  dau = ccTheDongY(kq) + ccNhacHs(kq.nhac_hs) + dau;
   var anhDk = '';
   if (+kq.chup_anh && kq.anh_dang_ky !== 'Đã duyệt' && kq.anh_dang_ky !== 'Chờ duyệt') {
     anhDk = '<div class="card" style="padding:12px 16px;display:flex;flex-direction:row;align-items:center;gap:12px"><div style="flex:1;min-width:0">' +
@@ -314,6 +322,10 @@ function ccVe() {
   anhDk += '<div role="button" tabindex="0" data-phim="1" data-ccvdx="1" class="card" style="padding:12px 16px;display:flex;flex-direction:row;align-items:center;gap:12px;min-height:56px;cursor:pointer">' +
     '<div aria-hidden="true" style="font-size:22px;flex:none">☑</div><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">Việc đã hoàn thành</div>' +
     '<div style="font-size:13px;color:var(--ui-text-2,#475467)">Xem lại việc của các ca: ai bấm Đã xong, lúc nào</div></div><div aria-hidden="true" style="font-size:20px;color:#475467;flex:none">›</div></div>';
+  /* v1101 (anh Việt 27/12/2026 "không có cái chỗ nào xem lại lựa chọn?"): ai cũng có lối xem lại, kể cả người đã đồng ý đủ. */
+  anhDk += '<div role="button" tabindex="0" data-phim="1" data-ccdysua="1" class="card" style="padding:12px 16px;display:flex;flex-direction:row;align-items:center;gap:12px;min-height:56px;cursor:pointer">' +
+    '<div aria-hidden="true" style="font-size:22px;flex:none">🔒</div><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">Đồng ý dữ liệu chấm công</div>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h(ccCauDongY(kq.dong_y)) + '</div></div><div aria-hidden="true" style="font-size:20px;color:#475467;flex:none">›</div></div>';
   var gan = (kq.gan_day || []);
   var ds = '<div class="card" style="padding:4px 16px"><div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#667085);margin:10px 0 2px">GẦN ĐÂY</div>' +
     (gan.length ? gan.map(function (r, i) {
@@ -579,6 +591,12 @@ async function ccBam(e, boHoiWifi, y) {
   if (tv) { ccMoViec(tv.getAttribute('data-ccviec')); return; }
   if (!e.target.closest('[data-cccham]')) return;
   if (ccDang && Date.now() - ccDang < 120000) return;
+  /* v1101: chưa đồng ý đủ thì hỏi ngay tại chỗ. Lưu xong phải bấm chấm lại: iPhone chỉ mở máy ảnh trong một lượt bấm mới. */
+  if ((kq.dong_y_tat || []).length) {
+    var mdy = await qdDocMay({ hoi_vi_tri: 0, dong_y_tat: kq.dong_y_tat });
+    if (!document.querySelector('.sh')) qdVe(mdy, qdThieu(mdy).filter(qdLaDongY));
+    return;
+  }
   if (kq.chan) { toast(kq.chan, 5000); return; }
   /* v1022: lượt bấm khó đoán thì hỏi một câu trước, chọn xong chạy tiếp ngay trong lượt bấm đó (máy ảnh iPhone). */
   var hoi = y ? '' : ccCanHoi(kq.hoi, (Date.now() - ccMoLuc) / 60000);

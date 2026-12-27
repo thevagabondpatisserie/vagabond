@@ -269,6 +269,9 @@
 ## Chat tư vấn khách: thông báo, đầu màn, công ty của khách (anh Việt 25/12/2026, v1059)
 - Khách nhắn thì báo người có vai Sales, không làm loãng loại khác: chờ quá 2 phút mới báo, gộp một thông báo, cách nhau 10 phút, từ 7 giờ tới 22 giờ, mỗi người tự tắt riêng được. Một nguồn `chuong_chat.py`.
 - Hộp xin quyền thông báo, vị trí nhắc liên tục tới khi bật xong (mở app là nhắc, đang mở thì mỗi 15 phút, ngoài trang chủ thì đợi ngừng tay nửa phút), cả trên máy tính. Chỉ nhắc, không khoá app.
+- (anh Việt 27/12/2026, v1101) Ai còn tắt mục đồng ý chấm công (vị trí và mạng, thiết bị, ảnh) mà Cài đặt cần thì hộp này nhắc cả mục đó, mỗi lần vào app, tới khi đồng ý đủ. Điện thoại rời app quá một phút rồi quay lại cũng là một lần vào app. Đồng ý do chính người đó bấm, hệ thống không bật thay. Màn Chấm công luôn có lối xem lại lựa chọn cho mọi người.
+- (anh Việt 27/12/2026, v1101) Chưa đồng ý đủ các mục Cài đặt chấm công cần thì KHÔNG Vào ca, KHÔNG Ra ca được, thay cách cũ cho chấm rồi chờ quản lý duyệt. Chặn ở máy chủ. Người đã đồng ý mà mạng lạ hay máy không lấy được định vị thì vẫn chấm và chờ duyệt như QT-33.
+- (anh Việt 27/12/2026, v1101) Hồ sơ của tài khoản có vai Giám đốc hoặc AP Giám đốc: không mục nào bắt buộc trừ ngày sinh (hồ sơ Nhân viên cần), không nhắc thiếu, không báo quá hạn.
 - Cuộn hội thoại thì hàng kênh, giai đoạn, loại chat và ô trả lời đứng yên, không tin nào lòi ra hai mép. Nút Xếp loại luôn hiện dù trợ lý tắt.
 - Hồ sơ khách lưu công ty hay xuất hoá đơn: đọc từ hoá đơn mọi kênh, Sales sửa thì theo Sales, bật Xuất hoá đơn VAT là tự điền. Một nguồn `cong_ty_khach.py`.
 
@@ -373,7 +376,7 @@
 ## Giấy cân của bếp in thành bộ theo bánh (anh Việt chốt 27/12/2026, v1095)
 - Mỗi bánh một bộ, mọi size chung một bộ; nhiều bán thành phẩm chung một tờ. Mỗi bếp một xấp; phần Bếp Baker làm cho bánh của Bếp Pastry nằm ở xấp Bếp Baker, ghi cho bánh nào.
 - Bán thành phẩm từ 2 bánh trong lần in cùng dùng thì nằm ở bộ Dùng chung, cân một lần, xếp trên cùng. Một nguồn: `giay_bep_bo.soan_bo`, lượng cần khớp Sổ kho máy soạn.
-- Tờ ráp bánh chỉ in công thức cho 1 cái như Phiếu cân mẻ thành phẩm, không in cột nhân sẵn theo số bánh (anh Việt 27/12/2026, v1105).
+- Tờ ráp bánh chỉ in công thức cho 1 cái như Phiếu cân mẻ thành phẩm, không in cột nhân sẵn theo số bánh (anh Việt 27/12/2026, v1106).
 - Giấy in cho bếp: ô điền số nào cũng in sẵn đơn vị; số cái ghi vào ô từng size, không dùng một ô ghi gộp số cái với size. Ca chốt `thu_giay_bo_1095`.
 
 ## Web nhận bánh ổ đặt trước xa ngày (anh Việt chọn 27/12/2026)

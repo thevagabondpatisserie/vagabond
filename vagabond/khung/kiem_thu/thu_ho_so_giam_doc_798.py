@@ -19,11 +19,13 @@ def _hs_thieu_hoc_van():
 		"tep": {"cccd_1": {"ten": "a.jpg"}, "cccd_2": {"ten": "b.jpg"}}}
 
 
-@ca("v798 hồ sơ giám đốc: bằng THPT, sơ yếu lý lịch thành Không bắt buộc; mục Ẩn vẫn ẩn; nhân viên khác giữ Bắt buộc")
+@ca("v798, v1101 hồ sơ giám đốc: mọi mục thành Không bắt buộc, chỉ còn ngày sinh; mục Ẩn vẫn ẩn; nhân viên khác giữ Bắt buộc")
 def _che_do():
 	chung = {"bang_thpt": "bb", "syll": "bb", "so_cccd": "bb"}
 	gd = hs_m.che_do_cua(chung, True)
-	la("giám đốc", (gd["bang_thpt"], gd["syll"], gd["so_cccd"]), ("khong", "khong", "bb"))
+	la("giám đốc", (gd["bang_thpt"], gd["syll"], gd["so_cccd"]), ("khong",) * 3)
+	la("chỉ còn ngày sinh", [k for k, v in hs_m.che_do_cua({k: "bb" for k in hs_m.MUC_THEO_KHOA}, True).items() if v != "khong"], ["ngay_sinh"])
+	la("mục 30 ngày cũng thôi", hs_m.che_do_cua({"khan_cap": "han"}, True)["khan_cap"], "khong")
 	la("nhân viên", hs_m.che_do_cua(chung, False), chung)
 	la("không đổi cài đặt chung", chung["syll"], "bb")
 	la("mục đang ẩn vẫn ẩn", hs_m.che_do_cua({"syll": "an"}, True)["syll"], "an")
@@ -45,6 +47,14 @@ def _theo_chu():
 		la("nhân viên", hs_m.muc_cua(NS(nguoi_dung="nv@example.com"))["syll"], "bb")
 		la("quản trị kỹ thuật không được miễn", hs_m.muc_cua(NS(nguoi_dung="qt@example.com"))["syll"], "bb")
 		la("hồ sơ chưa có tài khoản", hs_m.muc_cua(NS(nguoi_dung=None))["syll"], "bb")
+
+
+@ca("v1101 giám đốc không bị nhắc hồ sơ ở đâu cả, kể cả chưa xác nhận bản đồng ý mới; nhân viên y như vậy vẫn bị nhắc")
+def _khong_nhac():
+	vai = {"gd@example.com": ["AP Giám đốc"], "nv@example.com": ["Sales User"]}
+	with patch.object(hs_m.frappe, "get_roles", lambda u=None: vai.get(u, [])), \
+			patch.object(hs_m, "_con_bo_sung", lambda d, cd=None: {"so": 2}):
+		la("giám đốc, nhân viên", [hs_m.nhac_cua(NS(nguoi_dung=u)) for u in ("gd@example.com", "nv@example.com")], [None, {"so": 2}])
 
 
 @ca("v798 mọi đường đọc mục bắt buộc của một hồ sơ đi qua muc_cua (gửi duyệt, màn hồ sơ, bổ sung, tóm tắt onboard, duyệt theo iPOS)")

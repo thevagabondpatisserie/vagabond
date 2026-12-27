@@ -12,10 +12,20 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1105
+## v1106
 - In thành bộ theo bánh
 Mới: Tờ ráp bánh trong bộ theo bánh chỉ in công thức cho 1 cái, giống Phiếu cân mẻ thành phẩm. Số bánh cần làm ghi ở đầu mục. | In thành bộ theo bánh
 Việc Bếp / Kho: Ở tờ ráp bánh, cột Cân lấy ra thật ghi tổng cho cả số bánh làm lần này. | In thành bộ theo bánh
+
+## v1101
+- Chấm công, đồng ý dữ liệu chấm công
+- Bật thông báo trên điện thoại
+- Hồ sơ giám đốc tự duyệt
+Mới: Ai còn tắt mục đồng ý chấm công (vị trí và mạng, thiết bị, ảnh) thì mỗi lần vào app hiện hộp nhắc, bấm Đồng ý là xong. | Chấm công, đồng ý dữ liệu chấm công
+Sửa: Chưa đồng ý đủ thì không Vào ca, không Ra ca được, thôi cho chấm rồi chờ quản lý duyệt. | Chấm công, đồng ý dữ liệu chấm công
+Sửa: Hồ sơ của giám đốc không bắt buộc mục nào ngoài ngày sinh và không bị nhắc thiếu. | Hồ sơ giám đốc tự duyệt
+Sửa: Màn Chấm công luôn có dòng Đồng ý dữ liệu chấm công để xem lại lựa chọn; thẻ nhắc lên đầu màn. | Chấm công, đồng ý dữ liệu chấm công
+Việc mọi bộ phận: Mở app thấy hộp Đồng ý để chấm công thì đọc rồi bấm Đồng ý, điện thoại hỏi thì chọn Cho phép. Chưa đồng ý thì không Vào ca, Ra ca được. | Chấm công, đồng ý dữ liệu chấm công
 
 ## v1100
 - Duyệt menu bánh đặt trước của tháng
