@@ -27,7 +27,10 @@ O_XUNG = "[anh/chị]"
 GOI_KHI_CHUA_RO = "quý khách"
 
 O_LINK_TT = "[Link thanh toán]"
-DONG_LINK_TT = "[anh/chị] thanh toán tại đây: " + O_LINK_TT
+DONG_LINK_TT = "[anh/chị] thanh toán và theo dõi đơn tại đây: " + O_LINK_TT
+# v1085: đơn không phải trả qua link (trả lúc nhận, đã trả đủ) vẫn nhận link của đơn để xem trạng thái.
+O_LINK_DON = "[Link đơn]"
+DONG_LINK_DON = "[anh/chị] theo dõi đơn tại đây: " + O_LINK_DON
 
 # Mã tin, tên, khi nào gửi, kiểu ("tu_dong": máy gửi theo sự kiện, có công tắc;
 # "sales": gửi khi Sales bấm nút, chỉ sửa chữ), bật mặc định, ô bắt buộc, ô dùng được, chữ mặc định.
@@ -109,11 +112,11 @@ _THEO_MA = dict((x[0], x) for x in MAU)
 # Chữ điền thử ở khung "Khách sẽ thấy" trên màn Cài đặt (dữ liệu giả).
 MAU_THU = {
 	"[Mã đơn]": "VGB2612D0042", "[Số tiền]": "780.000", "[Tổng tiền]": "1.590.000",
-	"[Link QR]": "https://thevagabondpatisserie.com/thanh-toan-don/VGB2612D0042-k7m2xq9p", "[Link thẻ]": "https://thevagabondpatisserie.com/tra-the/VGB2612D0042",
-	O_LINK_TT: "https://thevagabondpatisserie.com/thanh-toan-don/VGB2612D0042-k7m2xq9p",
+	"[Link QR]": "https://thevagabondpatisserie.com/don-hang/VGB2612D0042-k7m2xq9p", "[Link thẻ]": "https://thevagabondpatisserie.com/tra-the/VGB2612D0042",
+	O_LINK_TT: "https://thevagabondpatisserie.com/don-hang/VGB2612D0042-k7m2xq9p",
 	"[Danh sách món]": "- 2 x Panettone Classic\n- 1 x Bûche Noël", "[Cách nhận]": "Giao tận nơi", "[Giờ nhận]": "14:00-16:00",
 	"[Ngày nhận]": "24/12", "[Địa chỉ]": "12 đường Số 3, phường Bến Thành", "[Thanh toán]": "Chuyển khoản QR",
-	"[Cửa hàng]": "The Vagabond Quận 1", "[Hãng xe]": "Ahamove", "[Link theo dõi]": "https://delivery.thevagabondpatisserie.com/thu2k7m9pq",
+	"[Cửa hàng]": "The Vagabond Quận 1", "[Hãng xe]": "Ahamove", "[Link theo dõi]": "https://delivery.thevagabondpatisserie.com/VGB2612D0042-k7m2xq9p",
 	"[Link đánh giá]": "https://g.page/r/thu/review",
 	"[Link form]": "https://thevagabondpatisserie.com/dat-banh/k7m2xq9p", "[Hạn link]": "24 giờ",
 }
@@ -301,7 +304,7 @@ def dien(chu, gia_tri, xung="anh/chị"):
 		moi = re.sub(r"[ \t]{2,}", " ", moi)
 		moi = re.sub(r"[ \t]+([,.!?)])", r"\1", moi).rstrip()
 		ra.append(moi)
-	s = "\n".join(ra).strip()
+	s = link_mot_dong("\n".join(ra).strip())
 	# Thay [anh/chị] sau cùng, đầu câu viết hoa.
 	phan = s.split("\x00XUNG\x00")
 	out = phan[0]
@@ -310,6 +313,13 @@ def dien(chu, gia_tri, xung="anh/chị"):
 		out += (_hoa_dau(x) if dau_cau else x) + p
 	out = re.sub(r"[ \t]{2,}", " ", out)
 	return out.strip()
+
+
+def link_mot_dong(chu):
+	"""v1085 (anh Việt 27/12/2026): đường dẫn đứng riêng một dòng. Nằm cuối câu thì Messenger trên điện thoại cắt
+	đuôi, khách thấy đơn nào cũng cùng một link; dấu chấm dính sau cũng có app tính vào đường dẫn. THUẦN."""
+	chu = re.sub(r"[ \t]*(https://\S*[^\s.,;:!?)])[.,;:]?[ \t]*", r"\n\1\n", str(chu or ""))
+	return re.sub(r"\n{2,}(https://)", r"\n\1", re.sub(r"(https://\S+)\n+", r"\1\n", chu)).strip()
 
 
 def kem_link(chu):

@@ -1,0 +1,171 @@
+# -*- coding: utf-8 -*-
+"""v1085 (anh Việt 27/12/2026) một link cho cả đơn chat: trang đổi theo trạng thái, delivery mở đúng trang đó, link cũ
+vẫn chạy, đường dẫn trong tin đứng riêng một dòng; khung chat: link bấm được, tin vừa gửi hiện ngay."""
+
+import datetime
+import json
+import subprocess
+from unittest import mock as um
+
+from vagabond.khung.kiem_thu.nen import Doi, ca, dung, la
+from vagabond import ten_mien, theo_doi_giao_thuan as G, tin_tu_dong as td, tin_tu_dong_thuan as T, trang_don as TD, trang_don_thuan as t
+
+NAY = datetime.datetime(2026, 12, 31, 12, 0)
+MA = "101450-k7m2xq9p"
+
+
+def _don(**k):
+	return dict({"tong": 593000, "thanh_toan": "chuyen_khoan", "da_tra": 0, "huy": 0, "tam": 0, "tai_quay": 0, "ngay": "2026-12-31",
+		"khung_gio": "11:00-13:00", "ma_don": "101450", "con_ma_qr": 1, "link_the": ""}, **k)
+
+
+def _vd(**k):
+	return Doi(dict({"name": "VD-1", "trang_thai": "Đang giao", "kenh": "Ahamove", "tracking_url": "https://hang.vi-du.test/x", "roi_bep_luc": None,
+		"giao_luc": None, "anh_giao": "", "ma_theo_doi": "abcdefghjk", "shipper": "", "diem_pickup": ""}, **k))
+
+
+def _kieu(r):
+	return [b["kieu"] for b in r["buoc"]]
+
+
+@ca("v1085 trang một link: chờ trả là trang thanh toán; trả xong, gọi xe, giao xong thì tự thành trạng thái đúng bước")
+def _chuyen():
+	r = t.dung_hanh(_don(), None, NAY)
+	la("chờ trả", (r["man"], r["con_tra"], _kieu(r)), ("tra", 1, ["roi", "dang", "cho", "cho"]))
+	r = t.dung_hanh(_don(da_tra=1, con_ma_qr=0), None, NAY)
+	la("đã trả", (r["man"], r["da_tra"], r["tieu"], _kieu(r)), ("hanh", 1, "Đã thanh toán thành công", ["roi", "roi", "cho", "cho"]))
+	la("không có câu xám bên dưới", r["cau"], "")
+	dung("trả lúc nhận thì vẫn nói giờ hẹn", "11h - 13h ngày 31/12" in t.dung_hanh(_don(thanh_toan="tien_mat", con_ma_qr=0), None, NAY)["cau"])
+	r = t.dung_hanh(_don(da_tra=1, con_ma_qr=0), _vd(), NAY)
+	la("gọi xe", (r["the"]["link"], r["the"]["nut"], _kieu(r)), ("https://hang.vi-du.test/x", "Theo dõi tài xế", ["roi", "roi", "dang", "cho"]))
+	r = t.dung_hanh(_don(da_tra=1, con_ma_qr=0), _vd(trang_thai="Chờ giao"), NAY)
+	la("hãng xe huỷ, vận đơn về Chờ giao: không còn nút tài xế cũ", (r["the"], _kieu(r)[2]), (None, "cho"))
+	r = t.dung_hanh(_don(da_tra=1, con_ma_qr=0), _vd(trang_thai="Đã giao", giao_luc=datetime.datetime(2026, 12, 31, 11, 52), anh_giao="/private/files/a.jpg"), NAY)
+	la("giao xong", (r["the"]["anh"], r["xong"], _kieu(r)), ("/theo-doi/abcdefghjk/anh", 1, ["roi"] * 4))
+	r = t.dung_hanh(_don(da_tra=1, con_ma_qr=0), _vd(trang_thai="Đã giao", giao_luc=datetime.datetime(2026, 12, 30, 11, 52), anh_giao="/private/files/a.jpg"), NAY)
+	la("quá 24 giờ: không phát ảnh giao nữa", (r["the"], r["tieu"]), (None, "Bánh đã tới tay Quý khách"))
+
+
+@ca("v1085 trang một link: đơn huỷ, đơn Tạm không bao giờ mời thanh toán; xe đã chạy mà chưa trả thì xem được tài xế và còn nút trả")
+def _khong_moi():
+	for ten, k in (("huỷ", {"huy": 1}), ("tạm", {"tam": 1})):
+		r = t.dung_hanh(_don(link_the="https://x.vn/tra-the/1", **k), _vd(), NAY)
+		la(ten, (r["man"], r["con_tra"], r["the"]), ("hanh", 0, None))
+	r = t.dung_hanh(_don(), _vd(), NAY)
+	la("xe chạy, chưa trả", (r["man"], r["con_tra"], r["the"]["nut"], _kieu(r)), ("hanh", 1, "Theo dõi tài xế", ["roi", "cho", "dang", "cho"]))
+	r = t.dung_hanh(_don(con_ma_qr=0), None, NAY)
+	dung("chưa có mã QR: không nói đã trả", not r["da_tra"] and r["tieu"] == "Tiệm đã nhận đơn")
+
+
+@ca("v1085 trang một link: khách tự lấy, trả tiền mặt, trả thẻ, nhân viên của tiệm giao, giao hụt, đơn cũ qua ngày")
+def _cac_kieu():
+	r = t.dung_hanh(_don(tai_quay=1, da_tra=1), _vd(trang_thai="Chờ khách lấy", kenh="", tracking_url=""), NAY)
+	la("tự lấy", (r["tieu"], [b["ten"] for b in r["buoc"]][2:], _kieu(r)), ("Bánh đã sẵn sàng", ["Sẵn sàng", "Đã lấy bánh"], ["roi", "roi", "dang", "cho"]))
+	r = t.dung_hanh(_don(thanh_toan="tien_mat", con_ma_qr=0), None, NAY)
+	la("tiền mặt", (r["man"], r["buoc"][1]["ten"], "khi nhận bánh" in r["cau"]), ("hanh", "Chuẩn bị", True))
+	r = t.dung_hanh(_don(thanh_toan="the", con_ma_qr=0, link_the="https://x.vn/tra-the/1"), None, NAY)
+	la("thẻ", (r["the"]["link"], _kieu(r)[1]), ("https://x.vn/tra-the/1", "dang"))
+	nha = _vd(kenh="Shipper nội bộ", tracking_url="", roi_bep_luc=datetime.datetime(2026, 12, 31, 11, 20))
+	r = t.dung_hanh(_don(da_tra=1), nha, NAY, "Người Giả Tên", True)
+	la("người của tiệm, có bản đồ", (r["the"]["ten"], r["the"]["phu"], r["the"]["link"]), ("Người Giả Tên", "Nhân viên giao hàng nội bộ", G.link("abcdefghjk")))
+	la("chưa tới lượt thì không có bản đồ", t.dung_hanh(_don(da_tra=1), nha, NAY, "Người Giả Tên", False)["the"]["link"], "")
+	la("mới phân công, bánh chưa rời tiệm", t.dung_hanh(_don(da_tra=1), _vd(kenh="Shipper nội bộ", tracking_url=""), NAY)["tieu"], "Đã thanh toán thành công")
+	la("giao hụt", t.dung_hanh(_don(da_tra=1), _vd(trang_thai="Không giao được"), NAY)["tieu"], "Tiệm chưa giao được bánh")
+	r = t.dung_hanh(_don(da_tra=1, ngay="2026-12-30"), None, NAY)
+	la("qua ngày, không rõ đã giao chưa: không đoán", (r["tieu"], r["buoc"]), ("Cảm ơn Quý khách", []))
+	chu = json.dumps([t.dung_hanh(_don(thanh_toan=a, tai_quay=b, da_tra=c), v, NAY, "A") for a in ("the", "tien_mat") for b in (0, 1) for c in (0, 1)
+		for v in (None, _vd(), nha)], ensure_ascii=False).lower()
+	dung("không gọi anh/chị, không dùng chữ shipper", "anh/chị" not in chu and "shipper" not in chu)
+
+
+@ca("v1085 delivery/<mã đơn> mở đúng trang một link; link theo dõi 10 ký tự cũ vẫn ở delivery; đường lạ về trang chủ; /don-hang là đường khách")
+def _duong():
+	c = lambda d: ten_mien.MIEN_GIAO and G.chuyen_mien_giao(ten_mien.MIEN_GIAO, d)
+	la("mã đơn", [c("/" + MA), c("/don-hang/" + MA)], ["https://thevagabondpatisserie.com/don-hang/" + MA] * 2)
+	la("mã cũ ở lại", c("/abcdefghjk"), "")
+	la("đường lạ", [c(x) for x in ("/", "/app", "/101450", "/101450-k7m2xq9", "/101450-k7m2xq90", "//evil.test/" + MA)], ["https://thevagabondpatisserie.com"] * 6)
+	la("tên miền khách cho qua", [ten_mien.dich_chuyen_huong(m, "/don-hang/" + MA) for m in (ten_mien.MIEN_CHINH, ten_mien.MIEN_KHACH)], ["", ""])
+	la("tên miền ERP đưa về nhà", ten_mien.dich_chuyen_huong(ten_mien.MIEN_DESK, "/don-hang/" + MA), "/app")
+
+
+@ca("v1085 đường dẫn trong tin đứng riêng một dòng, bỏ dấu chấm dính sau, cả với chữ Sales đã sửa; tin không có link giữ nguyên")
+def _dong_rieng():
+	la("cuối câu", T.dien("Trả đơn [Mã đơn] ạ: [Link QR]", {"[Mã đơn]": "1", "[Link QR]": "https://x.vn/a"}), "Trả đơn 1 ạ:\nhttps://x.vn/a")
+	la("giữa câu", T.dien("Theo dõi: [Link]. [anh/chị] để ý máy.", {"[Link]": "https://x.vn/a"}, "chị"), "Theo dõi:\nhttps://x.vn/a\nChị để ý máy.")
+	la("đã riêng dòng thì thôi", T.dien("Xem:\n[Link]\nCảm ơn", {"[Link]": "https://x.vn/a"}), "Xem:\nhttps://x.vn/a\nCảm ơn")
+	la("không link", T.dien("Dạ vâng.\n\nCảm ơn", {}), "Dạ vâng.\n\nCảm ơn")
+
+
+@ca("v1085 tin Xác nhận đơn: đơn trả lúc nhận hay đã trả đủ vẫn có link của đơn, không mời thanh toán; đơn huỷ thì không link")
+def _tin():
+	with um.patch.object(td, "cai", lambda c=None: {"tin": {"xac_nhan": {"chu": T.mau("xac_nhan")[7]}}}), um.patch.object(td, "xung_cua", lambda ht: "chị"):
+		s = td.soan("xac_nhan", "HT", {"[Mã đơn]": "1", T.O_LINK_TT: "", T.O_LINK_DON: "https://x.vn/don-hang/" + MA})
+		dung("có link, không mời trả", s.endswith("Chị theo dõi đơn tại đây:\nhttps://x.vn/don-hang/" + MA) and "thanh toán" not in s)
+		s = td.soan("xac_nhan", "HT", {"[Mã đơn]": "1", T.O_LINK_TT: "https://x.vn/don-hang/" + MA})
+		la("một link thôi", s.count("https://"), 1)
+
+
+@ca("v1085 mã của đơn tạo một lần rồi giữ nguyên, dù đơn xin mã QR mới; link delivery cùng mã; đơn web giữ biên nhận riêng")
+def _mot_ma():
+	luu = {}
+	db = Doi(get_value=lambda d, n, o, for_update=False: luu.get(o), set_value=lambda d, n, o, v, **k: luu.update({o: v}))
+	with um.patch.object(TD.frappe, "db", db), um.patch("vagabond.ten_mien.link_gui_khach", lambda d: "https://x.vn" + d):
+		d = Doi(name="DHT-1", ma_don="101450")
+		a = TD.link_don(d)
+		la("giữ nguyên", TD.link_don(d), a)
+		dung("đúng dạng", t.ma_hop_le(luu["ma_link"]) and a == "https://x.vn/don-hang/" + luu["ma_link"])
+		for web, mong in (("", t.link_giao(luu["ma_link"])), ("DW-1", "")):
+			with um.patch.object(td, "don_cua_van_don", lambda vd: Doi(name="DHT-1", ma_don="101450", du_lieu=json.dumps({"don_web": web}))), \
+					um.patch("vagabond.hop_thu_don._du_lieu", lambda x: json.loads(x["du_lieu"])):
+				la("delivery %s" % web, TD.link_giao_cua(Doi()), mong)
+		with um.patch.object(td, "don_cua_van_don", lambda vd: None):
+			la("đơn không từ chat", TD.link_giao_cua(Doi()), "")
+
+
+def _xem(yc=None, huy=False, vua=False, tien="cho", vd=None, **k):
+	"""Chạy thật TD.xem với kho giả: trả dữ liệu trang."""
+	from vagabond import hop_thu_don as hd, thanh_toan as tt
+
+	d = Doi(name="DHT-1", ma_don="101450", tong=593000, tam=0, phieu_dat="", don_pancake="101450")
+	p = dict({"thanh_toan": "chuyen_khoan", "ngay": "2026-12-31", "khung_gio": "11:00-13:00", "ten": "Khách Giả", "phuong": "Phường Mẫu", "tinh": "TP Mẫu",
+		"dia_chi": "12 Đường Giả", "sdt": "0900001085", "mon": [{"ten": "Bánh Giả", "sl": 1}]}, **k)
+	with um.patch.object(TD, "tim", lambda ma: d), um.patch.object(hd, "_du_lieu", lambda x: p), um.patch.object(hd, "da_huy", lambda x: huy), \
+			um.patch.object(tt, "_tien_vua_ve", lambda y: vua), um.patch.object(TD, "_tien", lambda a, b: tien), um.patch.object(TD, "van_don_cua", lambda x: vd), um.patch.object(TD, "_nguoi_giao", lambda v: ("", False)), \
+			um.patch.object(TD.frappe, "get_all", lambda *a, **kw: [Doi(yc)] if yc else [], create=True), um.patch.object(TD, "now_datetime", lambda: NAY), \
+			um.patch.object(tt, "thong_tin_tra", lambda y: {"ok": 1, "ma_don": y["ma_don"], "so_tien": 593000, "ten_khach": "", "qr_text": "QR", "ngan_hang": {"stk": "000"}}):
+		return TD.xem(MA)
+
+
+@ca("v1085 dữ liệu trang: chỉ phát số tài khoản khi còn phải trả; đã trả, huỷ thì không; không lộ địa chỉ, số điện thoại")
+def _du_lieu():
+	yc = {"name": "Y1", "ma_don": "101450", "tinh_trang": "Cho thanh toan", "ten_khach": "Khách Giả"}
+	r = _xem(yc)
+	la("chờ trả", (r["hanh"]["man"], r["tinh_trang"], "qr_text" in r), ("tra", "Cho thanh toan", True))
+	for ten, k in (("sao kê vừa về", {"vua": True}), ("quầy thu", {"tien": "da_tra"}), ("huỷ", {"huy": True})):
+		r = _xem(yc, **k)
+		la(ten, (r["hanh"]["man"], r["tinh_trang"], "qr_text" in r, "ngan_hang" in r), ("hanh", "Da thanh toan", False, False))
+	r = _xem(None, thanh_toan="tien_mat")
+	la("trả lúc nhận, chưa từng có mã QR", (r["ok"], r["hanh"]["man"], r["ten_khach"], r["don"]["noi_nhan"], r["don"]["khung_gio"]),
+		(1, "hanh", "Khách Giả", "Phường Mẫu, TP Mẫu", "11h - 13h"))
+	chu = json.dumps(_xem(yc), ensure_ascii=False, default=str)
+	dung("không địa chỉ, số điện thoại", "Đường Giả" not in chu and "0900001085" not in chu)
+	la("đơn web đi trang biên nhận", _xem(yc, don_web="DW-1"), None)
+
+
+def _node(tep):
+	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/" + tep], capture_output=True, text=True, timeout=60)
+	try:
+		return json.loads(r.stdout or "{}")
+	except ValueError:
+		return {"loi": (r.stdout + r.stderr)[-600:]}
+
+
+@ca("v1085 trang một link chạy thật: hiện thanh toán rồi tự thành trạng thái, có nút tài xế, chỉ nhận link https; chưa trả mà xe chạy vẫn bấm trả được")
+def _trang():
+	la("trang", _node("mot_link_1085.js"), {"tra": True, "tu_doi": True, "tai_xe": True, "link_xau": True, "nut_tra": True, "ma_link": True})
+
+
+@ca("v1085 khung chat: link bấm được và không mở Lưu làm câu mẫu, chữ lạ không thành mã; gửi QR, gửi xác nhận, xác nhận đơn xong thì tin hiện ngay")
+def _chat():
+	la("chat", _node("chat_link_1085.js"), {"link": True, "an_toan": True, "dau_cau": True, "bam_link": True, "bam_tin": True, "qr": True, "xac_nhan": True, "chot": True,
+		"hoi_thoai_khac": True, "loi_khong_tai": True})

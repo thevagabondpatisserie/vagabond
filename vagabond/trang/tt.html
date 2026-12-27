@@ -165,19 +165,23 @@
   }
   /* Đã trả tiền (hoặc đơn không phải trả trước): cùng link này thành trang trạng thái đơn. */
   function veHanh(d) {
+    tat = !!k_(d).xong;
     var k = d.hanh, t = k.the, don = d.don || {}, mon = (don.mon || []).filter(function (m) { return Number(m.sl) > 0; });
     var h = '<h1>Đơn hàng của Quý khách</h1><div class="don">Đơn <b>' + esc(d.ma_don) + '</b>' + (d.ten_khach ? ' · ' + esc(d.ten_khach) : '') + '</div>' + thanhBuoc(d) +
-      '<div class="lon">' + esc(k.tieu) + '</div><div class="cau">' + esc(k.cau) + '</div>';
+      '<div class="lon">' + esc(k.tieu) + '</div>' + (k.cau ? '<div class="cau">' + esc(k.cau) + '</div>' : '');
     if (t) {
       h += '<div class="the">' + (t.anh ? '<img class="anh-giao" src="' + esc(t.anh) + '" alt="Ảnh giao bánh">' : '') +
         '<div class="xe">' + (t.dau ? '<u>' + esc(t.dau) + '</u>' : '') + '<div>' + esc(t.ten) + (t.phu ? '<span>' + esc(t.phu) + '</span>' : '') + '</div></div>' +
         (/^https:\/\//.test(t.link || '') ? '<a class="nut chinh" href="' + esc(t.link) + '" target="_blank" rel="noopener">' + esc(t.nut) + '</a>' : '') + '</div>';
     }
+    if (Number(k.con_tra)) h += '<button class="nut chinh" id="ttTra">Thanh toán ' + vnd(d.so_tien) + '</button>';
     h += '<div class="the"><div class="tieu">Bánh của Quý khách</div>' + mon.map(dongMon).join('') +
       '<div class="tong"><div>Tổng tiền' + (k.da_tra ? '<span class="da-tra">Đã thanh toán</span>' : '') + '</div><b>' + vnd(k.tong) + '</b></div></div>' +
       '<div class="the">' + dongTk(don.tai_quay ? 'Nhận tại cửa hàng' : 'Giao tới', don.noi_nhan) + dongTk('Thời gian', [don.khung_gio, ngayVn(don.ngay)].filter(Boolean).join(', ')) + '</div>' +
-      '<div class="cuoi">Quý khách giữ link này để xem lại đơn bất cứ lúc nào.</div>';
+      '<div class="cuoi">Quý khách giữ link này<br>để xem lại đơn bất cứ lúc nào</div>';
     $('#than').innerHTML = h;
+    var nutTra = $('#ttTra');
+    if (nutTra) nutTra.onclick = function () { veTra(d); };
   }
   function veXong(d) {
     if (d.hanh) { veHanh(d); return; }
@@ -196,20 +200,24 @@
 
   function ve(d) {
     if (!d.ok) { $('#than').innerHTML = '<div class="loi">' + esc(LY_DO[d.ly_do] || 'Chưa mở được thông tin thanh toán. Quý khách tải lại trang giúp tiệm.') + '</div>'; return; }
-    if (d.tinh_trang === 'Da thanh toan') { veXong(d); return; }
+    if ((d.hanh || {}).man === 'hanh' || d.tinh_trang === 'Da thanh toan') { veXong(d); if (d.hanh) theoDoi(); return; }
     if (d.tinh_trang === 'Da huy') {
       $('#than').innerHTML = '<div class="loi">Đường dẫn này đã được thay bằng đường dẫn mới hơn. Quý khách mở tin nhắn gần nhất của tiệm, hoặc nhắn lại trong khung chat.</div>';
       return;
     }
+    veTra(d);
+    theoDoi();
+  }
+  function veTra(d) {
     var nh = d.ngan_hang || {}, don = d.don || {}, mon = (don.mon || []).filter(function (m) { return Number(m.sl) > 0; });
     var app = (d.app || []).filter(function (a) { return linkApp(a.link); });
     var dien = app.filter(function (a) { return Number(a.tu_dien); });
     var tien = Number(d.so_tien) || 0;
-    var h = '<h1>Thông tin thanh toán đơn hàng</h1><div class="don">Đơn <b>' + esc(d.ma_don) + '</b>' + (d.ten_khach ? ' · ' + esc(d.ten_khach) : '') + '</div>' + thanhBuoc(d);
+    var h = '<h1>Thông tin thanh toán<br>đơn hàng đặt trước</h1><div class="don">Đơn <b>' + esc(d.ma_don) + '</b>' + (d.ten_khach ? ' · ' + esc(d.ten_khach) : '') + '</div>' + thanhBuoc(d);
     h += '<div class="tien">' + tien.toLocaleString('vi-VN') + '<small>đ</small></div><div class="nho">Số tiền cần chuyển</div>';
 
     if (app.length) {
-      h += '<div class="the cho-dt"><div class="tieu">Chọn ngân hàng của Quý khách</div><div class="phu">Bấm vào là mở app, số tiền và nội dung điền sẵn.</div>' +
+      h += '<div class="the cho-dt"><div class="tieu">Chọn ngân hàng của Quý khách</div><div class="phu">Bấm vào là mở app,<br>số tiền và nội dung điền sẵn.</div>' +
         '<div class="app" id="ttApp">' + (dien.length ? dien : app).map(function (a) { return nutApp(a, d.noi_dung_ck); }).join('') + '</div>';
       if (dien.length && dien.length < app.length) h += '<button class="them" id="ttThem">Ngân hàng khác</button>';
       h += '</div>';
@@ -217,12 +225,12 @@
 
     var qr = typeof VgbQr !== 'undefined' && d.qr_text ? VgbQr.tao({ qr_text: d.qr_text }) : { loi: 'Chưa tạo được mã QR. Vui lòng tải lại trang hoặc chuyển tay.' };
     h += '<div class="the"><div class="tieu" style="text-align:center">Mã QR chuyển khoản</div>' +
-      (qr.anh ? '<div class="phu" style="text-align:center">Quét bằng app ngân hàng bất kỳ, số tiền và nội dung điền sẵn.</div>' +
+      (qr.anh ? '<div class="phu" style="text-align:center">Quét bằng app ngân hàng bất kỳ,<br>số tiền và nội dung điền sẵn.</div>' +
         '<div class="qr-k"><img class="qr" src="' + esc(qr.anh) + '" alt="Mã QR chuyển khoản đơn ' + esc(d.ma_don) + '"></div>' +
         '<div class="nho" style="margin-top:12px">Nhấn giữ mã QR để lưu ảnh về máy</div>'
         : '<div role="alert" class="nho">' + esc(qr.loi) + '</div>') + '</div>';
 
-    h += '<div class="the"><div class="tieu">Chuyển khoản tay</div><div class="phu">Giữ nguyên nội dung để tiệm nhận đúng tiền của đơn.</div>' +
+    h += '<div class="the"><div class="tieu">Chuyển khoản tay</div><div class="phu">Giữ nguyên nội dung<br>để tiệm nhận đúng tiền của đơn.</div>' +
       dongTk('Ngân hàng', nh.ten) + dongTk('Số tài khoản', nh.stk, 'ttStk') + dongTk('Chủ tài khoản', nh.chu_tk) +
       dongTk('Số tiền', vnd(tien), 'ttTien') + dongTk('Nội dung', d.noi_dung_ck, 'ttNd', 'ma') + '</div>';
 
@@ -232,7 +240,7 @@
         mon.map(dongMon).join('') + dongTk('Tiền bánh', d.tien_hang ? vnd(d.tien_hang) : '') + dongTk('Phí giao', d.phi_giao ? vnd(d.phi_giao) : '') +
         dongTk('Đã trả trước', d.da_tra ? vnd(d.da_tra) : '') + '</div>';
     }
-    h += '<div class="cuoi">Cần đổi gì hoặc cần giúp, Quý khách nhắn lại ngay trong khung chat với tiệm.</div>';
+    h += '<div class="cuoi">Nếu cần trợ giúp,<br>vui lòng nhắn lại cho The Vagabond</div>';
     $('#than').innerHTML = h;
 
     /* Codex #688: mỗi nút một biến riêng. Dùng chung một biến thì hàm bấm của
@@ -266,7 +274,6 @@
       function dong() { b.innerHTML = ''; }
     }
     if (qr.anh) thanhPng(qr.anh);
-    theoDoi();
   }
   /* Ảnh mã QR đổi sang PNG để khách nhấn giữ lưu được vào thư viện ảnh (iPhone không lưu ảnh SVG thành ảnh chụp). */
   function thanhPng(svg) {
@@ -282,19 +289,29 @@
     im.src = svg;
   }
   /* Khách chuyển xong quay lại trang: trang tự báo tiệm đã nhận, không phải tải lại. */
-  var dangTheo = 0, lan = 0;
+  /* Một link: đang ở trang trạng thái thì hỏi lại, đổi gì vẽ lại đúng chỗ đó (tài xế vừa nhận, vừa giao xong). */
+  var dangTheo = 0, lan = 0, tat = false, dau = '';
+  function k_(d) { return (d || {}).hanh || {}; }
   function theoDoi() {
     if (dangTheo) return;
     dangTheo = 1;
     function xem() {
       if (document.hidden) return;
-      hoi().then(function (d) { if (d.ok && d.tinh_trang === 'Da thanh toan') { clearInterval(n); $('#ttBang').innerHTML = ''; veXong(d); } }).catch(function () { });
+      hoi().then(function (d) {
+        if (!d.ok || (k_(d).man || (d.tinh_trang === 'Da thanh toan' ? 'hanh' : 'tra')) !== 'hanh') return;
+        var moi = JSON.stringify(d);
+        if (moi === dau) return;
+        dau = moi;
+        $('#ttBang').innerHTML = '';
+        veXong(d);
+        if (!d.hanh || tat) clearInterval(n);
+      }).catch(function () { });
     }
-    var n = setInterval(function () { if (++lan > 60) { clearInterval(n); return; } xem(); }, 20000);
+    var n = setInterval(function () { if (++lan > 90) { clearInterval(n); return; } xem(); }, 20000);
     if (document.addEventListener) document.addEventListener('visibilitychange', xem);
   }
 
-  hoi().then(ve).catch(function () {
+  hoi().then(function (d) { dau = JSON.stringify(d); ve(d); }).catch(function () {
     $('#than').innerHTML = '<div class="loi">Chưa kết nối được. Quý khách kiểm mạng rồi tải lại trang giúp tiệm.</div>';
   });
 })();

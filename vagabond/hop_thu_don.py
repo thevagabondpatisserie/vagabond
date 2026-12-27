@@ -705,8 +705,10 @@ def _gui_link_the(d, khoa_gui=None, ht=None):
 	ht = ht or d.hoi_thoai
 	from vagabond import don_chat_erp
 
-	tt, link = don_chat_erp.link_the(d.phieu_dat)
-	from vagabond import tin_tu_dong
+	tt, _the = don_chat_erp.link_the(d.phieu_dat)
+	from vagabond import tin_tu_dong, trang_don
+
+	link = trang_don.link_don(d)
 
 	chu = tin_tu_dong.soan("the", ht, {"[Mã đơn]": tt["ma"], "[Số tiền]": tin_tu_dong.T.so_tien(tt["con_lai"]),
 		"[Link thẻ]": link})
@@ -1466,10 +1468,10 @@ def _len_don_erp(ma, tam=0):
 
 
 def link_thanh_toan(d, p):
-	"""(yêu cầu thanh toán, link ngắn) của một đơn chuyển khoản đã lên. MỘT nơi dựng cho nút Gửi QR và
+	"""(yêu cầu thanh toán, link của đơn) của một đơn chuyển khoản đã lên. MỘT nơi dựng cho nút Gửi QR và
 	tin Xác nhận đơn (v1082). Hai lượt cùng lúc (tin xác nhận đang gửi, Sales bấm Gửi QR) chờ nhau
 	bằng khoá theo đơn, lượt sau dùng lại yêu cầu của lượt trước, không xin hai mã."""
-	from vagabond import thanh_toan
+	from vagabond import thanh_toan, trang_don
 
 	khoa = "vgb_yc_tt:%s" % d.name
 	if not frappe.db.sql("select get_lock(%s, 25)", khoa)[0][0]:
@@ -1479,13 +1481,13 @@ def link_thanh_toan(d, p):
 		if d.phieu_dat:
 			# Đơn ERP: mã QR dựng tại máy vào tài khoản công ty, nội dung = mã CHT.
 			from vagabond import don_chat_erp
-			from vagabond.lib import cfg
 
-			c, yc = cfg(), don_chat_erp.yeu_cau_qr(d.phieu_dat, p.get("sdt"), p.get("ten"))
+			yc = don_chat_erp.yeu_cau_qr(d.phieu_dat, p.get("sdt"), p.get("ten"))
 		else:
-			c, yc, _minh, _s84, _ten = thanh_toan.chuan_bi_yeu_cau(d.ma_don, p.get("sdt"))
+			_c, yc, _minh, _s84, _ten = thanh_toan.chuan_bi_yeu_cau(d.ma_don, p.get("sdt"))
+		link = trang_don.link_don(d)
 		frappe.db.commit()  # ghi xong mới nhả khoá
-		return yc, thanh_toan.link_yeu_cau(c, yc)
+		return yc, link
 	finally:
 		frappe.db.sql("select release_lock(%s)", khoa)
 
@@ -1503,10 +1505,21 @@ def link_tra(d, p):
 	if p.get("thanh_toan") == "chuyen_khoan":
 		return link_thanh_toan(d, p)[1]
 	if d.phieu_dat:
-		from vagabond import don_chat_erp
+		from vagabond import don_chat_erp, trang_don
 
-		return don_chat_erp.link_the(d.phieu_dat)[1]
+		don_chat_erp.link_the(d.phieu_dat)  # thẻ đang tắt hay phiếu đã đóng thì báo ngay, không gửi link cụt
+		return trang_don.link_don(d)
 	return ""
+
+
+def link_theo_doi(d, p):
+	"""v1085: link của đơn không còn gì để trả qua link (trả lúc nhận, đã trả đủ), cho khách xem trạng thái.
+	Đơn web đã có trang biên nhận riêng; đơn huỷ thì thôi."""
+	from vagabond import trang_don
+
+	if da_huy(d):
+		return ""
+	return (d.get("link_tt") or "") if p.get("don_web") else trang_don.link_don(d)
 
 
 @frappe.whitelist(methods=["POST"])
@@ -1532,6 +1545,7 @@ def gui_xac_nhan(ma=None, khoa_gui=None, ht=None, da_xn=None, chac=0):
 	ht = gop_kenh.ht_gui(d, ht)
 	p = json.loads(d.du_lieu or "{}")
 	link = tin_tu_dong.link_kem(d.name)
+	o_link = tin_tu_dong.o_link(d.name, link)
 	dau, khoa = dau_tin_tay(d.name), str(khoa_gui or frappe.generate_hash(length=8))
 	khoa = (khoa if khoa.startswith(dau) else dau + khoa)[:60]
 	x = giu_luot_xac_nhan(d.name)
@@ -1554,7 +1568,7 @@ def gui_xac_nhan(ma=None, khoa_gui=None, ht=None, da_xn=None, chac=0):
 	if not cint(chac) and any(r.trang_thai == "Chưa rõ" or (r.trang_thai == "Đang gửi" and r.luc < vua) for r in truoc):
 		frappe.db.commit()
 		return {"ok": 0, "hoi": 1, "link": ""}
-	kq = hop_thu.gui_trong_khoa(ht, tin_tu_dong.chu_xac_nhan(d, p, ht, link), "Sales", frappe.session.user, khoa)
+	kq = hop_thu.gui_trong_khoa(ht, tin_tu_dong.chu_xac_nhan(d, p, ht, o_link), "Sales", frappe.session.user, khoa)
 	if not kq["ok"]:
 		frappe.throw(kq["loi"] or "Kênh chưa nhận tin.", title="Chưa gửi được xác nhận")
 	ghi_da_xac_nhan(d.name, ht, link)

@@ -92,7 +92,11 @@ def chuyen_mien_giao(host, duong):
 		return ""
 	if ma_tu_duong(host, d):
 		return ""
-	return "https://thevagabondpatisserie.com"
+	# v1085: mã của đơn chat (<mã đơn>-<8 ký tự>) mở đúng trang một link của đơn.
+	from vagabond import trang_don_thuan
+
+	ma = trang_don_thuan.ma_tu_duong_giao(d)
+	return "https://thevagabondpatisserie.com" + (trang_don_thuan.DUONG + "/" + ma if ma else "")
 
 
 def con_han(trang_thai, giao_luc, bay_gio):

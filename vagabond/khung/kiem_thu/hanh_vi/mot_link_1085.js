@@ -1,0 +1,38 @@
+'use strict';
+/* v1085 trang/tt.html ở đường /don-hang/<mã>: chạy THẬT mã trang trên DOM giả, máy chủ giả, đồng hồ bấm tay. */
+const vm = require('vm'), {doc, nap} = require('./qr_474_chung'), {taiLieuGia} = require('./dom_gia');
+function trang(tl) {
+  const document = taiLieuGia(); document.hidden = false;
+  for (const id of ['than', 'toast', 'ttBang']) { const x = document.createElement('div'); x.setAttribute('id', id); document.body.appendChild(x); }
+  const c = {document, console, URLSearchParams, location: {pathname: '/don-hang/101450-k7m2xq9p', search: ''}, navigator: {}, setTimeout: () => 0,
+    setInterval: f => { c.nhip = f; return 1; }, clearInterval() { c.dung = 1; }, goi: []};
+  c.window = c; nap(c);
+  c.tl = tl; c.fetch = async u => { c.goi.push(u); return {json: async () => ({message: c.tl})}; };
+  for (const s of doc('vagabond/trang/tt.html').matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) if (!s[1]) vm.runInContext(s[2], c);
+  return c;
+}
+const nghi = async () => { for (let i = 0; i < 6; i++) await new Promise(r => setImmediate(r)); };
+const buoc = [{ten: 'Nhận đơn', kieu: 'roi'}, {ten: 'Thanh toán', kieu: 'dang'}];
+const don = {mon: [{ten: 'Bánh Giả', sl: 1, anh: ''}], ngay: '2026-12-31', khung_gio: '11h - 13h', noi_nhan: 'Phường Mẫu'};
+const hanh = (o) => Object.assign({man: 'hanh', tieu: 'Tiệm đang chuẩn bị bánh', cau: 'Câu giả', buoc, the: null, tong: 593000, da_tra: 1, con_tra: 0, xong: 0}, o);
+(async () => {
+  const ra = {};
+  const tra = {ok: 1, ma_don: '101450', so_tien: 593000, noi_dung_ck: '101450', tinh_trang: 'Cho thanh toan', qr_text: '', ngan_hang: {stk: '000000751'}, app: [], don,
+    hanh: hanh({man: 'tra', da_tra: 0, con_tra: 1})};
+  const c = trang(tra); await nghi();
+  const chu = () => c.document.getElementById('than').innerHTML;
+  ra.ma_link = c.goi[0].endsWith('m=101450-k7m2xq9p');
+  ra.tra = chu().includes('Số tiền cần chuyển') && chu().includes('class="buoc"');
+  c.tl = {ok: 1, ma_don: '101450', so_tien: 0, tinh_trang: 'Da thanh toan', don, hanh: hanh({})};
+  c.nhip(); await nghi();
+  ra.tu_doi = chu().includes('Tiệm đang chuẩn bị bánh') && !chu().includes('Số tiền cần chuyển') && chu().includes('Đã thanh toán');
+  c.tl = Object.assign({}, c.tl, {hanh: hanh({tieu: 'Bánh đang trên đường giao', the: {dau: 'A', ten: 'Tài xế Ahamove', phu: '', link: 'https://hang.vi-du.test/x', nut: 'Theo dõi tài xế'}})});
+  c.nhip(); await nghi();
+  ra.tai_xe = chu().includes('href="https://hang.vi-du.test/x"') && chu().includes('Theo dõi tài xế');
+  const x = trang({ok: 1, ma_don: '1', so_tien: 0, tinh_trang: 'Da thanh toan', don, hanh: hanh({the: {ten: '<b>x', link: 'javascript:alert(1)', nut: 'Bấm'}})}); await nghi();
+  const hx = x.document.getElementById('than').innerHTML; ra.link_xau = !hx.includes('javascript:') && !hx.includes('<b>x');
+  const y = trang(Object.assign({}, tra, {hanh: hanh({da_tra: 0, con_tra: 1})})); await nghi();
+  const nut = y.document.getElementById('ttTra'); const truoc = y.document.getElementById('than').innerHTML.includes('Số tiền cần chuyển');
+  nut.onclick(); ra.nut_tra = !truoc && y.document.getElementById('than').innerHTML.includes('Số tiền cần chuyển');
+  process.stdout.write(JSON.stringify(ra));
+})().catch(e => { console.error(e); process.exit(1); });
