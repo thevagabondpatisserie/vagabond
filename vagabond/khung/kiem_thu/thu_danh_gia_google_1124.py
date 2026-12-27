@@ -285,6 +285,21 @@ def _khai():
 	la("mọi ô mã đọc, ghi đều có trên doctype", [o for o in D.COT + list(T.ban_ghi(_rv(), HS)) if o not in co and o != "name"], [])
 
 
+@ca("v1127 ai được máy chủ cho xem đánh giá thì thấy ô trên trang chủ, kể cả giám đốc chỉ có một vai; vai khác không thấy (Codex #1108)")
+def _o():
+	from vagabond import danh_ba_o
+	for v in D.VAI:
+		dung(v + ": có ô Đánh giá Google", "DGGOOG" in danh_ba_o.tinh_o([v], {}))
+	moi_vai = {v for ds in danh_ba_o.VAI.values() for v in ds}
+	la("vai ngoài danh sách không có ô", sorted(v for v in moi_vai - set(D.VAI) if "DGGOOG" in danh_ba_o.tinh_o([v], {})), [])
+	dung("mọi vai nhận chuông đều mở được màn", set(D.VAI_BAO) <= set(D.VAI))
+	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/tach_marketing_1101.js", json.dumps({"gd": ["Giám đốc"], "ap": ["AP Giám đốc"]})],
+		cwd=GOC, capture_output=True, text=True, timeout=120)
+	la("trang chủ vẽ được: " + r.stderr[-500:], r.returncode, 0)
+	k = json.loads(r.stdout)
+	la("phân hệ Khách hàng của giám đốc chỉ thêm đúng ô này", (k["gd"]["KHG"], k["ap"]["KHG"]), (["DGGOOG"], ["DGGOOG"]))
+
+
 @ca("v1127 màn Đánh giá Google chạy thật (hanh_vi/danh_gia_google_1124.js)")
 def _js():
 	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/danh_gia_google_1124.js"], cwd=GOC, capture_output=True, text=True, timeout=120)

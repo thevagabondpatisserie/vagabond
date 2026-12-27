@@ -452,9 +452,9 @@ async function tcDungHtml(can) {
      khách mình còn phải gọi trong các chiến dịch đang chạy. Tra cứu khách và
      Tặng quà VIP chỉ hiện với Sales như trước, vì máy chủ hai màn đó vẫn chặn
      theo quyền bán hàng. */
-  if (tcCoBatKy(["HOMNAY","CRMGOI","KH"])) {
+  if (tcCoBatKy(["HOMNAY","CRMGOI","DGGOOG","KH"])) {
     var crmn = 0, dggn = 0;
-    try { crmn = (await tcGoi(can, 'crm.tong_quan', function () { return api('vagabond.crm.tong_quan', {}); }, {})).viec_toi || 0; } catch (e) { }
+    if (tcCo('CRMGOI')) try { crmn = (await tcGoi(can, 'crm.tong_quan', function () { return api('vagabond.crm.tong_quan', {}); }, {})).viec_toi || 0; } catch (e) { }
     if (tcCo('DGGOOG')) { try { dggn = (await tcGoi(can, 'danh_gia_google.dem', function () { return api('vagabond.danh_gia_google.dem', {}); }, {})).so || 0; } catch (e) { } }
     html += '<div class="sec">Khách hàng</div><div class="card">' +
       /* v818 (#760 M01, M02): cơ hội bán hàng máy tự tìm, chỉ mô phỏng (co_hoi.py). */
