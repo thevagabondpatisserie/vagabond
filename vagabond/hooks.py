@@ -1014,7 +1014,7 @@ override_whitelisted_methods = {
 }
 
 after_migrate = ["vagabond.truong_tu_them.dung", "vagabond.quy_cach_ncc.dung", "vagabond.doi_soat_thu.gieo_mac_dinh",
-	"vagabond.banh_web.gieo", "vagabond.hang_can.gieo"]
+	"vagabond.banh_web.gieo", "vagabond.banh_web.xep_bu_anh", "vagabond.hang_can.gieo"]
 
 # #262: nối vào chuỗi hiện có, không thay hook bảo vệ chứng từ trước đó.
 for _dt_ct, _su_kien_ct, _ham_ct in (
