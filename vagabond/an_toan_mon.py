@@ -68,18 +68,20 @@ MOC_HAN = (
 )
 
 # (mã, chữ trên màn, chữ trên tem, giá trị ô cũ custom_dieu_kien_bao_quan)
+# v1091, anh Việt 27/12/2026: tủ mát ghi 2 - 4°C, không ghi 0°C vì 0°C là đóng băng;
+# chữ trên tem gọi đúng nơi cất (TỦ MÁT, TỦ ĐÔNG, NHIỆT ĐỘ PHÒNG).
 BAO_QUAN = (
-	("dong", "Đông -18°C", "BẢO QUẢN ĐÔNG -18°C", "Freeze"),
-	("mat", "Mát 0 - 5°C", "BẢO QUẢN MÁT 0 - 5°C", "Chill"),
-	("mat_8_12", "Mát 8 - 12°C", "BẢO QUẢN MÁT 8 - 12°C", "Chill"),
-	("phong", "Nhiệt độ phòng", "NƠI KHÔ RÁO, THOÁNG MÁT", "Room Temp"),
+	("dong", "Tủ đông -18°C", "BẢO QUẢN TỦ ĐÔNG -18°C", "Freeze"),
+	("mat", "Tủ mát 2 - 4°C", "BẢO QUẢN TỦ MÁT 2 - 4°C", "Chill"),
+	("mat_8_12", "Tủ mát 8 - 12°C", "BẢO QUẢN TỦ MÁT 8 - 12°C", "Chill"),
+	("phong", "Nhiệt độ phòng", "BẢO QUẢN NHIỆT ĐỘ PHÒNG", "Room Temp"),
 	("hop_kin", "Hộp kín chống ẩm", "HỘP KÍN, KHÔNG ĐỂ TỦ MÁT", "Room Temp"),
 )
 
 # Câu dặn khách theo điều kiện bảo quản (web, tin giao).
 BAO_QUAN_KHACH = {
 	"dong": "Bảo quản ngăn đông -18°C.",
-	"mat": "Bảo quản ngăn mát tủ lạnh 0 - 5°C.",
+	"mat": "Bảo quản ngăn mát tủ lạnh 2 - 4°C.",
 	"mat_8_12": "Bảo quản nơi mát 8 - 12°C, tránh ngăn lạnh sâu.",
 	"phong": "Để nơi khô ráo, thoáng mát.",
 	"hop_kin": "Giữ trong hộp kín, không để tủ lạnh.",
@@ -447,8 +449,17 @@ def chu_tem_bao_quan(tt, cu=None):
 			return ("BẢO QUẢN " + t).upper()
 	elif bq:
 		return _chu(BAO_QUAN, bq, 2)
-	return {"Freeze": "BẢO QUẢN ĐÔNG -18°C", "Chill": "BẢO QUẢN MÁT 0 - 5°C",
-		"Room Temp": "NƠI KHÔ RÁO, THOÁNG MÁT"}.get(cu or "", "")
+	return _chu(BAO_QUAN, MA_TU_O_CU.get(cu), 2) if cu in MA_TU_O_CU else ""
+
+
+# Ô cũ trên Món chỉ có ba giá trị, ứng với ba cách bảo quản chính.
+MA_TU_O_CU = {"Freeze": "dong", "Chill": "mat", "Room Temp": "phong"}
+
+
+def ma_bao_quan(tt, cu=None):
+	"""Mã cách bảo quản để vẽ icon trên tem; Khác thì không có icon. THUẦN."""
+	bq = (tt or {}).get("bao_quan")
+	return ("" if bq == KHAC else bq) if bq else MA_TU_O_CU.get(cu or "", "")
 
 
 def gia_tri_o_cu(bq):

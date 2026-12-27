@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1091
+- Nhận bánh và in tem hộp bánh
+- Nhận bánh: tồn đầu, sửa số đã nhận, chốt sổ
+- Khai máy in tem hộp bánh
+- In tem cho mẻ bánh
+Mới: Đếm bánh xong bấm Đã nhận, in tem: máy vừa ghi sổ vừa in tem hộp có ngày đóng gói, nên dùng trước, mã vạch. | Nhận bánh và in tem hộp bánh
+
 ## v1084
 - Web đặt bánh: dĩa, nĩa tặng kèm thành món trên Pancake
 Mới: Biên nhận của khách trên web hiện ảnh dĩa giấy, nĩa gỗ và phụ kiện mua thêm, mỗi món một dòng. Bảng xem đơn ở Quản lý đơn hàng đặt trước cũng hiện ảnh từng món. | Web đặt bánh: dĩa, nĩa tặng kèm thành món trên Pancake
