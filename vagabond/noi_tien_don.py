@@ -193,7 +193,22 @@ def _don_web_cho(gd):
 	return ""
 
 
-def _noi_khac_cho(gd):
+def _qr_cu_don_khac(gd, ma=""):
+	"""Đơn VGB khác đã từng phát mã QR đúng số này mà chưa trả số đó: khách dùng điểm hay Sales sửa đơn thì số còn thu đổi,
+	nhưng khách có thể vẫn chuyển theo mã cũ. Tính cả yêu cầu đã đóng, bỏ đơn đã huỷ."""
+	from vagabond import cua_don
+
+	khac = {y.ma_don for y in frappe.get_all("Vagabond Yeu Cau TT", filters={"so_tien": ["between", [gd["tien"] - SAI_SO, gd["tien"] + SAI_SO]],
+		"creation": ["between", [add_to_date(gd["luc"], hours=-GIO_CANH_TRANH), gd["luc"]]]}, fields=["ma_don"], limit_page_length=0)
+		if cua_don.la_ma(y.ma_don) and y.ma_don != ma}
+	for d in frappe.get_all(cua_don.DT, filters={"name": ["in", sorted(khac)], "trang_thai": ["not in", list(cua_don.t.DA_HUY)]},
+			fields=["name", "da_tra"], limit_page_length=0) if khac else []:
+		if flt(d.da_tra) < gd["tien"] - SAI_SO:
+			return "mã QR cũ của đơn %s" % d.name
+	return ""
+
+
+def _noi_khac_cho(gd, ma=""):
 	"""Chứng từ ngoài sổ đơn ERP đang chờ đúng số tiền này: có thì không tự nối. Trả câu nói rõ là gì."""
 	from vagabond import cua_don, pt_ck
 	from vagabond import thanh_toan_nhieu as ttn
@@ -204,7 +219,7 @@ def _noi_khac_cho(gd):
 		"vgb_ma_tham_chieu": ["in", [x for x in (gd["name"], gd.get("reference_number")) if x]]}, pluck="name", limit_page_length=1)
 	if giu:
 		return "hoá đơn %s đã gắn khoản này" % giu[0]
-	khac = _phieu_dat_cho(gd) or _don_web_cho(gd)
+	khac = _qr_cu_don_khac(gd, ma) or _phieu_dat_cho(gd) or _don_web_cho(gd)
 	if khac:
 		return khac
 	tu, den = add_to_date(gd["luc"], days=-2), add_to_date(gd["luc"], days=1)
@@ -275,7 +290,7 @@ def _noi(ma, g, chi_don=None, chi_gd=None):
 		return 0
 	if chon(_don_thieu(chi_don), _khoan_troi(chi_gd)).get(g["name"]) != ma:
 		return 0
-	if frappe.db.get_value(BT, g["name"], O, for_update=True) or utd.chu_trong_khoa([h]) or _noi_khac_cho(g):
+	if frappe.db.get_value(BT, g["name"], O, for_update=True) or utd.chu_trong_khoa([h]) or _noi_khac_cho(g, ma):
 		return 0
 	frappe.db.set_value(BT, g["name"], O, ma, update_modified=False)
 	cua_don._ghi_tien(ma, [g["name"]])
