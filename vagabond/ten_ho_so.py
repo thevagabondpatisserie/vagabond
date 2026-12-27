@@ -31,7 +31,7 @@ LOAI = {
 	"uy-nhiem-chi": "Uỷ nhiệm chi", "bien-nhan": "Biên nhận", "de-nghi-thanh-toan": "Đề nghị thanh toán",
 	"chu-ky": "Chữ ký", "anh-giao-hang": "Ảnh giao hàng", "sao-ke": "Sao kê", "anh-mon": "Ảnh món",
 	"so-cong-thuc": "Sổ công thức", "bai-dang": "Ảnh bài đăng", "thiet-ke": "Tệp thiết kế", "anh-viec": "Ảnh công việc",
-	"doi-chieu": "Đối chiếu",
+	"doi-chieu": "Đối chiếu", "giay-phep-kd": "Giấy phép kinh doanh",
 }
 LOAI_DON_MUA = ("bao-gia", "hop-dong", "mau-da-duyet", "giao-hang", "hoa-don", "chung-tu")
 

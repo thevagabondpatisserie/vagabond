@@ -18,7 +18,7 @@ def _user(tag):
     return u
 
 
-@ca('v1111 tài khoản giả đổi vai, mở lại đọc vai thật; không lấy quyền của tài khoản trước')
+@ca('v1113 tài khoản giả đổi vai, mở lại đọc vai thật; không lấy quyền của tài khoản trước')
 def quyen_phien():
     a = _user(uuid.uuid4().hex[:10])
     b = _user(uuid.uuid4().hex[:10])
@@ -59,7 +59,7 @@ def quyen_phien():
             frappe.set_user(goc)
 
 
-@ca('v1111 cùng vai nhưng khác người được giao: ô và cửa Brief, Kế hoạch, Tài chính theo người thật')
+@ca('v1113 cùng vai nhưng khác người được giao: ô và cửa Brief, Kế hoạch, Tài chính theo người thật')
 def quyen_theo_nguoi(vai=None):
     from contextlib import ExitStack
     from vagabond import brief_thiet_ke as brief, ke_hoach_marketing as kh, tai_chinh as tc
@@ -75,7 +75,7 @@ def quyen_theo_nguoi(vai=None):
 
     def fixture(dt, **data):
         # Chỉ dựng dữ liệu đầu vào giả, không chạy luồng gửi tin/giao việc thật.
-        name = 'QA1111-' + uuid.uuid4().hex
+        name = 'QA1113-' + uuid.uuid4().hex
         d = frappe.get_doc(dict(doctype=dt, name=name, owner=b.name, docstatus=0,
                                creation=frappe.utils.now_datetime(), modified=frappe.utils.now_datetime(),
                                modified_by=b.name, **data))
@@ -125,6 +125,6 @@ def quyen_theo_nguoi(vai=None):
     # Framework nen rollback điểm lưu, kể cả ca ném lỗi; mọi bản ghi được đăng ký ở trên.
 
 
-@ca('v1111 Sales Manager: chưa được giao không thấy Brief/Kế hoạch, được giao thấy; cửa màn giữ như nền')
+@ca('v1113 Sales Manager: chưa được giao không thấy Brief/Kế hoạch, được giao thấy; cửa màn giữ như nền')
 def sales_manager_theo_nguoi():
     quyen_theo_nguoi('Sales Manager')

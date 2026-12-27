@@ -201,7 +201,7 @@ def dau_khach(rows):
 	"""Hai dấu riêng, trong cùng ngày nhận: cung_so là một khách đặt nhiều đơn (trùng số điện thoại);
 	trung_ten là trùng tên nhưng khác số hoặc thiếu số, chưa chắc một người. Kèm sdt4 để phân biệt."""
 	theo_so, theo_ten = {}, {}
-	xet = [r for r in rows or [] if r.get("nhom") != "huy" and r.get("nguon") != "dieu_chuyen"]
+	xet = [r for r in rows or [] if r.get("nhom") != "huy"]
 	for r in xet:
 		so, ten = so_dt(r.get("sdt")), ten_khach(r.get("khach"))
 		if so:

@@ -149,7 +149,7 @@ function dungTrangChu(ghimTraVe, hoan) {
     today: function () { return '2026-10-03'; },
     errMsg: function (e) { return String(e); },
   };
-  that.TC_DU_PHONG = require('./du_lieu_o_1111.cjs').tinh(['System Manager']);
+  that.TC_DU_PHONG = require('./du_lieu_o_1113.cjs').tinh(['System Manager']);
   that.globalThis = that;
   that.window = that;
   vm.runInNewContext(SRC, that, { filename: '02-trang-chu.js' });

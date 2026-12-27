@@ -208,6 +208,14 @@ bn731_mau
 bn808_tai_quay
 bn808_tai_quay_mo
 bo_khoi_gio
+bsi1102_dia_chi
+bsi1102_dia_chi_vd
+bsi1102_loi_dc
+bsi1102_loi_sdt
+bsi1102_nguoi_nhan
+bsi1102_nho
+bsi1102_noi_giao
+bsi1102_sdt_nhan
 bsi769_anh_1
 bsi769_anh_2
 bsi769_buoc_1

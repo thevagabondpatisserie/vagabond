@@ -8,7 +8,7 @@ var VAI = {
     'Purchase User', 'Purchase Manager', 'Manufacturing User', 'Manufacturing Manager', 'Quản lý cửa hàng', 'Quầy', 'Bếp', 'Kho', 'Marketing', 'AP Giám đốc'],
   'quay': ['Quầy', 'Sales User', 'Stock User'],
   'bep': ['Bếp', 'Manufacturing User', 'Stock User'],
-  // v1111: gói thật; giữ quay/bep ở trên cho các kịch bản cũ.
+  // v1113: gói thật; giữ quay/bep ở trên cho các kịch bản cũ.
   'quay-goi': ['Sales User', 'Bộ phận đặt hàng', 'Nhan hang dieu chuyen', 'Kiểm kê viên'],
   'bep-goi': ['Manufacturing User', 'Bếp phó', 'Bộ phận đặt hàng', 'Kiểm kê viên'],
   'giao-hang': ['Shipper'],
@@ -18,7 +18,7 @@ var VAI = {
   'sales': ['Sales User', 'Sales Manager', 'VGB - Quản lý khuyến mãi', 'Vagabond Bao cao', 'Bộ phận đặt hàng', 'Nhan hang dieu chuyen', 'Kiểm kê viên'],
   'marketing': ['Marketing', 'Bộ phận đặt hàng', 'Nhan hang dieu chuyen', 'Kiểm kê viên']
 };
-const quyenPython = require('../../vagabond/khung/kiem_thu/hanh_vi/du_lieu_o_1111.cjs');
+const quyenPython = require('../../vagabond/khung/kiem_thu/hanh_vi/du_lieu_o_1113.cjs');
 const nhoQuyen = new Map();
 const DANH_MUC = [{ ma: 'DMSP', ten: 'Sản phẩm' }, { ma: 'DMNCC', ten: 'Nhà cung cấp' },
   { ma: 'DMKH', ten: 'Khách hàng' }, { ma: 'DMKHO', ten: 'Kho' }];

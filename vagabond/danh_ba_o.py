@@ -1,4 +1,4 @@
-"""Danh bạ ô trang chủ v1111. Phép thuần, không nhập Frappe.
+"""Danh bạ ô trang chủ v1113. Phép thuần, không nhập Frappe.
 
 Giữ nguyên điều kiện của 8733e429e5464f7202790afa1d8c8a39673e4f8c.
 Các luật có tên cũ giúp đối chiếu; chỉ mô đun này quyết ô được vẽ.

@@ -431,7 +431,7 @@ function mot(el, chon) { return el.querySelectorAll(chon)[0]; }
   });
 
   await ca('đường vào: thẻ Tin Zalo tự động có trong phân hệ Marketing, đường dẫn tin-zalo-tu-dong mở màn này', async function () {
-    var nhom = require('./du_lieu_o_1111.cjs').tinh().nhom.find(n => n.k === 'MKT');
+    var nhom = require('./du_lieu_o_1113.cjs').tinh().nhom.find(n => n.k === 'MKT');
     dung('có trong danh sách khoá của phân hệ', nhom.keys.includes('CRMZL'));
     var duong = {}; vm.runInNewContext('var X = {' + TC.slice(TC.indexOf("'cai-dat-cuoi-ngay'"), TC.indexOf("'ton-kho'")) + '};', duong);
     bang('đường dẫn', duong.X['tin-zalo-tu-dong'], 'CRMZL');

@@ -1,7 +1,7 @@
-/* v929, v1111: chạy nguyên app, dùng danh sách ô máy chủ tính từ vai thật. */
+/* v929, v1113: chạy nguyên app, dùng danh sách ô máy chủ tính từ vai thật. */
 const assert=require('assert');
-const {measure}=require('./phan_quyen_a_1111.cjs');
-const {tinh}=require('./du_lieu_o_1111.cjs');
+const {measure}=require('./phan_quyen_a_1113.cjs');
+const {tinh}=require('./du_lieu_o_1113.cjs');
 (async()=>{
  const context={quyen_nen:null,cham_cong:{},ho_so_nv:null,brief:0,ke_hoach_mkt:0,tim_si:0,danh_muc:{}};
  for(const [vai,co]of [[['Manufacturing User'],true],[['Quầy Bar'],true],[['VGB - Quản lý công thức'],true],[[],false]]){

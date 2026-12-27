@@ -2,7 +2,7 @@
 'use strict';
 const assert = require('assert/strict'), fs = require('fs'), path = require('path');
 const goc = path.resolve(__dirname, '../../../..');
-const tinh = require('./du_lieu_o_1111.cjs');
+const tinh = require('./du_lieu_o_1113.cjs');
 const that = tinh.tinh;
 let soLan = 0;
 tinh.tinh = (...args) => { soLan++; return that(...args); }; // Đếm, vẫn chạy Python thật.
@@ -65,7 +65,7 @@ assert.deepEqual(DL.tra('/api/method/' + BOOT, {}, 'sales'), {exc:'lỗi giả'}
 // Mọi cảnh cũ khai boot đều đi qua bộ chuẩn hóa, không cần chép quyền vào mỗi tệp.
 let soCanh = 0;
 const thuMuc = path.join(goc, 'cong_cu/ui_b');
-for (const file of fs.readdirSync(thuMuc).filter(f => /^kich_ban.*\.cjs$/.test(f) && f !== 'kich_ban_1111_phan_quyen.cjs')) {
+for (const file of fs.readdirSync(thuMuc).filter(f => /^kich_ban.*\.cjs$/.test(f) && f !== 'kich_ban_1113_phan_quyen.cjs')) {
   if (!fs.readFileSync(path.join(thuMuc,file),'utf8').includes(BOOT)) continue;
   DL.dat({});
   const scenes = require(path.join(thuMuc, file));
@@ -77,7 +77,7 @@ for (const file of fs.readdirSync(thuMuc).filter(f => /^kich_ban.*\.cjs$/.test(f
     soCanh++;
   }
 }
-const kichBan = path.join(thuMuc, 'kich_ban_1111_phan_quyen.cjs');
+const kichBan = path.join(thuMuc, 'kich_ban_1113_phan_quyen.cjs');
 for (const vai of ['sales','quay-goi','giao-hang','marketing','bep-goi']) {
   process.argv = ['node','chup.cjs','--vai',vai];
   delete require.cache[require.resolve(kichBan)];

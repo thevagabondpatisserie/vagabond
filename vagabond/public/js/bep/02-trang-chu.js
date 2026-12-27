@@ -14,7 +14,7 @@
    đăng nhập là bỏ hết. Con số trên ô chỉ để HIỆN, không dùng quyết định quyền,
    tiền hay ghi sổ; màn nào cũng tự đọc lại máy chủ khi mở. Số còn mới dưới
    TC_GIU_MS thì không đếm lại, bấm Trang chủ liền tay không tốn lượt gọi. */
-/* v1111: danh sách máy chủ là nguồn quyết định ô. Bản dự phòng do Python
+/* v1113: danh sách máy chủ là nguồn quyết định ô. Bản dự phòng do Python
    sinh lúc ghép app chỉ gồm ô chung, không lưu quyền vào localStorage. */
 var TC_QUYEN_GIU_MS = 5 * 60 * 1000;
 var TC_QUYEN = { user: null, ma: {}, trang_thai: 'cho', luot: 0 };
@@ -795,7 +795,7 @@ function scrHomeVe(html) {
 var VGB_KHUNG_CO = null;
 
 async function vgbNapKhungCo() {
-  /* v1111: nhận cùng lời đáp quyền trang chủ, không hỏi danh bạ lần hai. */
+  /* v1113: nhận cùng lời đáp quyền trang chủ, không hỏi danh bạ lần hai. */
 }
 
 /* Chip do canh bao han muc mua vu (anh Viet chot 18/08/2026).
