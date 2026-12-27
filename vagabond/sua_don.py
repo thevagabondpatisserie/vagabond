@@ -346,9 +346,13 @@ def _cap_nhat_pancake(d, p, don_pc):
 	body = S.than_sua_pancake(body)
 	if cua_don.la_ma(d.don_pancake):
 		body["invoice_info_list"] = D._hoa_don(p)
+	from vagabond import gia_si_don
+
 	try:
-		r = cua_don.qua(requests).put("%s/shops/%s/orders/%s" % (PANCAKE, c.pancake_shop_id, d.don_pancake), params={"api_key": k},
-			json=body, timeout=TIMEOUT)
+		# v1083 Codex #1067: món thêm khi sửa đơn của quán sỉ ghi đúng giá sỉ như thẻ đang hiện.
+		with gia_si_don.co_khach_si(d.get("khach"), p):
+			r = cua_don.qua(requests).put("%s/shops/%s/orders/%s" % (PANCAKE, c.pancake_shop_id, d.don_pancake), params={"api_key": k},
+				json=body, timeout=TIMEOUT)
 		ma_http = r.status_code
 	except Exception:
 		ma_http = 0

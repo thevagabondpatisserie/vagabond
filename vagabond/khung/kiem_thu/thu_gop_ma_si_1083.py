@@ -194,3 +194,43 @@ def _():
 		hd.xem_tong("{}", None, "")
 		sua_don.p_sua("DON-1", "{}")
 	la("hồ sơ khách theo từng lần gọi", goi, ["KH-SI-1", None, "KH-SI-2"])
+
+
+@ca("v1083 Codex #1067: ghi bản sửa đơn (PUT sổ đơn ERP) mang cờ quán sỉ như lúc lên đơn; đơn không có dòng giá sỉ thì cờ rỗng; ra khỏi lượt ghi cờ luôn xoá")
+def _():
+	import json
+
+	from vagabond import cua_don, lib, pickup, sua_don, tang_qua_don
+
+	co = []
+
+	def put(url, params=None, json=None, timeout=None):
+		co.append(getattr(_fr.flags, "vgb_khach_si_don", None))
+		return types.SimpleNamespace(status_code=200)
+	mods = {"vagabond.don_hang": types.SimpleNamespace(_uuid_tu_ma=lambda c, k, ma, don=None: "u-" + ma,
+		_ngay_pancake=lambda m: "2026-12-24T06:00", _gan_giam_pancake=lambda *a: [])}
+	d = _fr._dict(name="DHT-1", khach="KH-SI-1", hoi_thoai="", don_pancake="VGB2612E0001", ma_don="VGB2612E0001")
+
+	def p(gia_si):
+		return {"mon": [{"ma": "BANU1", "ten": "Croissant", "sl": 2, "gia": 30000, "gia_si": gia_si}], "phi_giao": 0, "mien_phi": 0,
+			"giam": 0, "sales": "sales@vi-du.test", "sdt": "0900000001", "cua_hang": "D1", "ngay": "2026-12-28", "khung_gio": "9h - 11h"}
+	with mock.patch.dict(sys.modules, dict(mods, requests=types.SimpleNamespace(put=put))), \
+			mock.patch.object(lib, "cfg", lambda: _fr._dict(pancake_shop_id="1001")), mock.patch.object(lib, "key", lambda c, k: "k"), \
+			mock.patch.object(sua_don, "_pancake", lambda: (_fr._dict(pancake_shop_id="1001"), "k")), \
+			mock.patch.object(pickup, "ds", lambda: [{"ma": "D1"}]), \
+			mock.patch.object(sua_don.t, "than_don_pancake", lambda *a, **k: {"items": []}), \
+			mock.patch.object(sua_don.S, "than_sua_pancake", lambda b: b), \
+			mock.patch.object(sua_don.S, "lech_pancake", lambda *a: []), \
+			mock.patch.object(sua_don.D, "_ht", lambda ht, cot: _fr._dict()), \
+			mock.patch.object(sua_don.D, "nguon_chu", lambda h: ""), mock.patch.object(sua_don.D, "_hoa_don", lambda p: []), \
+			mock.patch.object(cua_don, "qua", lambda r: r), mock.patch.object(cua_don, "la_ma", lambda m: True), \
+			mock.patch.object(tang_qua_don, "_doc_don_pancake", lambda *a: {"items": []}), \
+			mock.patch.object(_fr.db, "get_value", lambda *a, **k: "Sales"), \
+			mock.patch.object(gsd, "khach_si_cho_don", lambda kh, sdt: kh):
+		for gs in (1, 0):
+			try:
+				sua_don._cap_nhat_pancake(d, json.loads(json.dumps(p(gs))), {})
+			except Exception:
+				pass
+	la("cờ lúc PUT", co, ["KH-SI-1", None])
+	la("ra khỏi lượt ghi cờ đã xoá", getattr(_fr.flags, "vgb_khach_si_don", None), None)

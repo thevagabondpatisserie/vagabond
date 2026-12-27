@@ -1434,12 +1434,8 @@ def len_don(ma=None, soat=0, tam=0):
 	# tính đúng giá sỉ như thẻ vừa hiện. Đơn web không qua đây nên không bao giờ mang cờ này.
 	from vagabond import gia_si_don
 
-	frappe.flags.vgb_khach_si_don = gia_si_don.khach_si_cho_don(d.get("khach"), p.get("sdt")) \
-		if any(x.get("gia_si") for x in p["mon"]) else None
-	try:
+	with gia_si_don.co_khach_si(d.get("khach"), p):
 		ma_http, du, loi_mang = don_hang._gui_pancake(c.pancake_shop_id, k, body, "don hop thu %s" % d.name)
-	finally:
-		frappe.flags.vgb_khach_si_don = None
 	kq = don_web.phan_loai_pancake(ma_http, du, loi_mang)
 	d = frappe.get_doc(DT, ma)
 	if kq["ket_qua"] == "da_nhan":

@@ -2,6 +2,8 @@
 
 Thẻ Tạo đơn của Chat và sổ đơn ERP gọi đây. Tách khỏi banh_si cho nhẹ: chỉ nạp banh_si khi đã
 có hồ sơ khách. Giá đọc qua MỘT nguồn banh_si.gia_cua_khach."""
+from contextlib import contextmanager
+
 import frappe
 
 # Khách gộp (giỏ dùng chung): trùng khach_hang.KHACH_GOP và ban_hang.KHACH_LE, ca kiểm chốt.
@@ -55,3 +57,17 @@ def gia_si_theo_sl(khach, sl_theo_ma):
 
 	bang = gia_cua_khach(khach)
 	return {ma: tron(gia_si.gia_theo_sl(bang[ma]["muc"], sl)) for ma, sl in sl_theo_ma.items() if ma in bang}
+
+
+@contextmanager
+def co_khach_si(khach, p):
+	"""MỘT nơi đặt cờ quán sỉ cho sổ đơn ERP (cua_don._san_pham đọc lại giá ở máy chủ) quanh mọi lần
+	ghi đơn từ thẻ: lên đơn (hop_thu_don.len_don) và ghi bản sửa (sua_don._cap_nhat_pancake).
+	Codex #1067: chỉ đặt ở lên đơn thì món thêm lúc sửa đơn hiện giá sỉ mà sổ ghi giá lẻ.
+	Đơn không có dòng nào tính giá sỉ thì cờ rỗng; luôn xoá cờ khi ra."""
+	frappe.flags.vgb_khach_si_don = khach_si_cho_don(khach, (p or {}).get("sdt")) \
+		if any(x.get("gia_si") for x in (p or {}).get("mon") or []) else None
+	try:
+		yield
+	finally:
+		frappe.flags.vgb_khach_si_don = None
