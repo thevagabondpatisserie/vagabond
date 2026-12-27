@@ -2220,14 +2220,14 @@ function dggNhac(chu) {
 /* Màn mới: đã so với scrHomNay, anh Việt chọn 27/12/2026 */
 async function scrDanhGiaGoogle() {
   if (DGG_MO) { var mo = DGG_MO; DGG_MO = null; go(function () { return scrDggMo(mo); }); return; }
-  var luot = ++dggLuot, k0 = frame('Đánh giá Google', ccCho('Đang đọc đánh giá...'));
+  var conMan = vgbManNay(scrDanhGiaGoogle), luot = ++dggLuot, k0 = frame('Đánh giá Google', ccCho('Đang đọc đánh giá...'));
   bdBaoKetNoiGg();
   try {
     var kq = await api(DGG_P + 'danh_sach', { tt: DGG.tt, sao: DGG.sao, cua_hang: DGG.ch, khoang: DGG.khoang, tim: DGG.tim });
-    if (luot !== dggLuot || !k0.isConnected) return; /* đã bấm lọc khác hay sang màn khác */
+    if (!conMan() || luot !== dggLuot) return; /* đã bấm lọc khác hay sang màn khác */
     dggKq = kq;
   } catch (e) {
-    if (luot !== dggLuot || !k0.isConnected) return;
+    if (!conMan() || luot !== dggLuot) return;
     k0 = frame('Đánh giá Google', ccLoi(errMsg(e), 'data-dggthu="1"'));
     k0.onclick = function (ev) { if (ev.target.closest('[data-dggthu]')) scrDanhGiaGoogle(); };
     return;

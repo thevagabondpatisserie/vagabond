@@ -46,7 +46,9 @@ function moi(traLoi, dongY) {
     document: { querySelector: function () { return null; }, getElementById: function () { return null; }, activeElement: null },
     setTimeout: function () { return 0; }, clearTimeout: function () {}, navigator: {}, localStorage: { getItem: function () { return ''; }, setItem: function () {} }
   };
-  vm.createContext(g); require('./loc_gon_that.js')(g);
+  g.VGB_SO_VE = 0; vm.createContext(g);
+  vm.runInContext(doc('01-khung-app.js').match(/function vgbManNay\(man\) \{[\s\S]*?\n\}/)[0], g);
+  require('./loc_gon_that.js')(g);
   vm.runInContext(doc('87-cham-cong.js'), g, { filename: '87-cham-cong.js' });
   vm.runInContext(doc('58-crm.js'), g, { filename: '58-crm.js' });
   return g;
@@ -106,6 +108,18 @@ ca('trả lời hết thì nói đã xong; lỗi máy chủ thì có Thử lại
   g = moi(function () { throw new Error('Mất mạng'); });
   await g.scrDanhGiaGoogle();
   dung('thử lại', g.ra.k.innerHTML.indexOf('data-dggthu') >= 0 && g.ra.k.innerHTML.indexOf('Mất mạng') >= 0);
+});
+ca('đổi lọc hay sang màn khác khi đang tải: lời đáp cũ không vẽ đè', async function () {
+  var tha = [], g = moi(function () { return new Promise(function (r) { tha.push(r); }); });
+  var a = g.scrDanhGiaGoogle(), b = g.scrDanhGiaGoogle();
+  await nho();
+  tha[1](kq({ dong: [dong({ ten_khach: 'Bản mới' })] })); await b;
+  tha[0](kq({ dong: [dong({ ten_khach: 'Bản cũ' })] })); await a;
+  dung('giữ bản mới', g.ra.k.innerHTML.indexOf('Bản mới') >= 0 && g.ra.k.innerHTML.indexOf('Bản cũ') < 0);
+  var c = g.scrDanhGiaGoogle(); await nho();
+  g.VGB_SO_VE++; var khac = g.frame('Màn khác', 'x');
+  tha[2](kq()); await c;
+  dung('không vẽ đè màn khác', g.ra.k === khac);
 });
 ca('mở một đánh giá: câu soạn sẵn nằm trong ô; chỉ đọc, không gửi gì', async function () {
   var g = moi(function () { return dong(); });

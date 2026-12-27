@@ -78,6 +78,12 @@ def trang_thai(rv):
 	return {"PENDING": CHO, "REJECTED": TU_CHOI}.get(str(tl.get("reviewReplyState") or ""), XONG)
 
 
+def sach_the(s):
+	"""Bẻ thẻ HTML thành chữ thường ("<b>" thành "< b>"), giữ nguyên "<3". Ô lưu tắt bộ lọc HTML của Frappe để
+	không mất chữ của khách, nên phải tự làm ở đây."""
+	return re.sub(r"<(?=[a-zA-Z/!?])", "< ", str(s or ""))
+
+
 def ban_ghi(rv, dia_diem):
 	"""Một đánh giá Google trả về thành các ô của Vagabond Danh Gia Google. None nếu thiếu mã hay số sao."""
 	rv = rv or {}
@@ -87,17 +93,17 @@ def ban_ghi(rv, dia_diem):
 		return None
 	ng = rv.get("reviewer") or {}
 	tl = rv.get("reviewReply") or {}
-	goc, dich = tach_dich(rv.get("comment"))
+	goc, dich = tach_dich(sach_the(rv.get("comment")))
 	anh = [str(a.get("thumbnailUrl")) for a in rv.get("reviewMediaItems") or [] if str(a.get("thumbnailUrl") or "").startswith("https://")]
 	tao = gio_vn(rv.get("createTime"))
 	pv = tl.get("policyViolation")
 	return {
 		"khoa": khoa(ten), "ma_google": ten, "dia_diem": dia_diem["ma"], "ten_dia_diem": dia_diem["ten_ngan"][:140],
-		"ten_khach": ("" if ng.get("isAnonymous") else str(ng.get("displayName") or ""))[:140],
+		"ten_khach": ("" if ng.get("isAnonymous") else sach_the(ng.get("displayName")))[:140],
 		"anh_khach": str(ng.get("profilePhotoUrl") or "") if str(ng.get("profilePhotoUrl") or "").startswith("https://") else "",
 		"sao": sao, "noi_dung": goc, "ban_dich": dich, "anh": json.dumps(anh) if anh else "",
 		"tao_luc": tao, "sua_luc": gio_vn(rv.get("updateTime")) or tao,
-		"tra_loi": str(tl.get("comment") or "").strip(), "tra_loi_luc": gio_vn(tl.get("updateTime")),
+		"tra_loi": sach_the(tl.get("comment")).strip(), "tra_loi_luc": gio_vn(tl.get("updateTime")),
 		"ly_do_tu_choi": ly_do(pv) if trang_thai(rv) == TU_CHOI else "",
 		"link": str(rv.get("reviewReplyUrl") or "") if str(rv.get("reviewReplyUrl") or "").startswith("https://") else "",
 		"trang_thai": trang_thai(rv),
@@ -108,7 +114,7 @@ def ly_do(pv):
 	"""Câu Google ghi vì sao từ chối câu trả lời; không ghi thì nói rõ là không ghi."""
 	if isinstance(pv, dict):
 		pv = pv.get("message") or pv.get("reason") or pv.get("description") or ""
-	return str(pv or "").strip()[:300] or "Google không ghi lý do."
+	return sach_the(pv).strip()[:300] or "Google không ghi lý do."
 
 
 def ten_ngan(dc, ten):
@@ -152,7 +158,7 @@ def sach_cau(s):
 	s = str(s or "").replace("\u2014", "-").replace("\u2013", "-").strip()
 	if len(s) > 1 and s[0] in "\"\u201c" and s[-1] in "\"\u201d":
 		s = s[1:-1].strip()
-	return re.sub(r"\n{3,}", "\n\n", re.sub(r"[ \t]+", " ", s))
+	return sach_the(re.sub(r"\n{3,}", "\n\n", re.sub(r"[ \t]+", " ", s)))
 
 
 def loi_cau(s):

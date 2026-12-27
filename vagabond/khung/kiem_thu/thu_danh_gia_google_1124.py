@@ -41,6 +41,7 @@ def _ban_ghi():
 	la("dịch đứng sau", T.tach_dich("Bánh ngon\n\n(Translated by Google)\nGood cake"), ("Bánh ngon", "Good cake"))
 	la("không có bản dịch", T.tach_dich("Bánh ngon"), ("Bánh ngon", ""))
 	la("ẩn danh không giữ tên", T.ban_ghi(_rv(reviewer={"displayName": "A Google user", "isAnonymous": True}), HS)["ten_khach"], "")
+	la("giữ hình trái tim, bẻ thẻ HTML", T.ban_ghi(_rv(comment="Yêu tiệm <3 <img src=x>"), HS)["noi_dung"], "Yêu tiệm <3 < img src=x>")
 	la("thiếu sao thì bỏ", T.ban_ghi(_rv(starRating="STAR_RATING_UNSPECIFIED"), HS), None)
 	la("ảnh, link chỉ nhận https", (T.ban_ghi(_rv(reviewMediaItems=[{"thumbnailUrl": "javascript:1"}], reviewReplyUrl="javascript:1"), HS)["anh"],
 		T.ban_ghi(_rv(reviewReplyUrl="javascript:1"), HS)["link"]), ("", ""))
@@ -272,4 +273,4 @@ def _js():
 	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/danh_gia_google_1124.js"], cwd=GOC, capture_output=True, text=True, timeout=120)
 	la(r.stdout[-1500:] + r.stderr[-1500:], r.returncode, 0)
 	so = re.search(r"(\d+) ca dat, 0 ca hong", r.stdout)
-	dung("đủ số ca", so and int(so.group(1)) >= 7)
+	dung("đủ số ca", so and int(so.group(1)) >= 9)
