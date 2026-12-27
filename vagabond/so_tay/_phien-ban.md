@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1085
+## v1087
 - Khách mở link của đơn: thanh toán và trạng thái đơn hàng
 - Chat tư vấn khách: lên đơn và gửi QR thanh toán
 - Chat tư vấn khách: gửi link trả thẻ cho đơn
