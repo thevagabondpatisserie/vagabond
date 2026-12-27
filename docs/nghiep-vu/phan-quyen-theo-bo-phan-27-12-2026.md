@@ -1,0 +1,52 @@
+# Làm lại phân quyền theo bộ phận (đề bài cho Codex, 27/12/2026)
+
+## Tóm tắt nghiệp vụ
+- Vấn đề: anh Việt thấy nhân viên Sales vẫn thấy phân hệ Marketing, shipper thấy Sản xuất, Xuất kho. Anh nhận xét quyền và nút "đang rất chồng chéo".
+- Việc cần làm: một nơi duy nhất quyết định ai vào phân hệ nào, khai theo BỘ PHẬN ở Nhân sự. Máy tự gán vai ERPNext theo bộ phận và cấp quản lý. App chỉ vẽ ô máy chủ cho phép.
+- Kết quả anh sẽ thấy: đổi bộ phận một người ở Nhân sự là màn của người đó đổi theo. Không còn ai phải đi tick vai lẻ.
+- Phân vai đợt này (anh Việt 27/12/2026): Claude soạn hướng, Codex viết mã, Claude rà, anh duyệt.
+
+## Hiện trạng đo trên main 27ac0197f (v1094)
+Năm nơi cùng quyết định "ai thấy gì", không nơi nào biết nơi kia:
+1. Gói chức vụ `nguoi_dung.GOI`: 14 gói, mỗi gói là một bộ vai ERPNext. v900 tự xếp gói bậc thấp theo bộ phận khi mời (`xep_goi_nguoi_moi`).
+2. Trang chủ `vagabond/public/js/bep/02-trang-chu.js` hàm `tcDungHtml`: mỗi khối ô có điều kiện riêng (`isSales()`, `isBep()`, `hasRole(...)`). Toàn app có 84 lần gọi `hasRole(` và 20 danh sách vai riêng (`CRM_XEM`, `BD_QUYEN`, `QCM_QUYEN`, `GL_QUYEN`, `MDK_QUYEN`...).
+3. `VGB_NHOM` (cùng tệp) gom ô vào phân hệ. Chỉ xếp chỗ, nhưng phân hệ hiện khi có ít nhất một ô, nên một ô không điều kiện kéo cả phân hệ ra.
+4. Máy chủ: 193 tệp Python gọi `frappe.get_roles`, mỗi mô đun tự giữ danh sách vai. Chỉ `quyen_phan_he.py` (Thu mua) và `vagabond.khung.ds.danh_ba` (phân hệ Danh mục) là mẫu "máy chủ quyết, màn chỉ vẽ".
+5. Bộ phận: `Employee.department`, `User.custom_phong_ban`, hồ sơ nhân sự; đọc và đổi qua `vagabond.bo_phan_ns` (`ds`, `luu`). Cấp quản lý: `moi_nhan_vien.CHUC_VU` (Nhân viên, Quản lý bộ phận, Quản lý điểm bán, Quản lý nhân sự). Chức danh (`Employee.designation`) KHÔNG cấp quyền.
+
+Ma trận đo bằng app thật (`/mnt/project-files/phan-quyen-phan-he/nguon/matran.cjs`, chạy giao diện với vai từng gói):
+- Gói Sales thấy 7 ô Marketing (Nhóm khách, Sổ đồng ý, Chiến dịch, Hiệu quả chiến dịch, Tin Zalo tự động, Mẫu tin Zalo, Bài đăng mạng xã hội). Gói Quầy thấy 6 ô đó.
+- Người chưa có gói và gói Shipper vẫn thấy 9 phân hệ: Đặt hàng, Sản xuất, Nhập kho, Xuất kho (6 ô), Kiểm kê, Bán hàng (Kiểm bánh), Khách hàng & Marketing (Đề xuất món), Danh mục, Cài đặt.
+- Gói nào (trừ Shipper, Nhân sự) cũng có vai "Bộ phận đặt hàng" và "Kiểm kê viên".
+
+## Mô hình đích
+1. **Danh bạ ô một nơi, ở Python.** Mỗi ô: mã (`KBD`, `CRMCD`...), tên hiện, phân hệ, nhóm trong phân hệ, và "ai cũng vào" hay không. Thay phần `keys` của `VGB_NHOM` và các điều kiện rải trong `tcDungHtml`. Mã ô giữ nguyên để link và ô ghim cũ không gãy (`duong_app.py`).
+2. **Bảng quyền theo bộ phận.** Mỗi Bộ phận (Department) tick các phân hệ được vào, mở rộng tới từng ô khi cần. Cộng thêm theo cấp quản lý (ví dụ Quản lý điểm bán thấy thêm Báo cáo). Ngoại lệ theo người (thêm hoặc bớt) có ghi ai cấp, ngày nào.
+3. **Sửa ở màn đã có:** Nhân sự, Cài đặt nhân sự, "Bộ phận và người phụ trách" (nơi đã khai chức danh từng bộ phận). KHÔNG vẽ màn mới. Nút ⚙ "Ai được vào" trong từng phân hệ (anh chọn 18/12/2026) chỉ là lối tắt mở đúng phần đó.
+4. **Máy chủ trả danh sách ô được vào** (giống `danh_ba`). Trang chủ, ô tìm, ô ghim chỉ vẽ ô có trong danh sách. Bỏ dần `hasRole` ở trang chủ.
+5. **Vai ERPNext suy ra từ bảng.** Mỗi ô khai bộ vai ERPNext cần để làm việc ở ô đó. Đổi bộ phận, đổi cấp quản lý, mời nhân viên, phiếu biến động: máy tính lại vai và gán, gỡ. `GOI` thành dữ liệu nội bộ (bộ vai mẫu), người dùng không chọn gói nữa.
+6. **Chặn thật ở máy chủ** bằng một hàm chung `duoc_vao(ma_o, user)`, gọi ở cửa các hàm whitelist của từng màn, thay dần danh sách vai riêng trong từng mô đun.
+
+## Luật anh đã chốt, phải giữ
+- Ai cũng vào: Thanh toán nội bộ và Yêu cầu mua (Đặt hàng, 19/08), Đề xuất món mới (07/12), Thiết bị và bảo trì, Báo máy hỏng (16/12, 17/12), Tài khoản, Thông báo, Nhận tin việc qua Zalo, Hoa hồng giới thiệu của mình.
+- Nhận bánh đầu ngày không khoá theo quyền kho (quầy nhận bánh).
+- Sales và Quầy không thấy ô Marketing (27/12). Anh chọn tách: phân hệ "Khách hàng" (Hôm nay, Danh sách gọi, Tra cứu khách, Tìm khách sỉ) và phân hệ "Marketing" (chiến dịch, Zalo, bài đăng, quảng cáo, Food App, món đi kèm, kế hoạch, brief).
+- Kế toán vẫn thấy Thu mua (18/08). Giám đốc vận hành không xem tài chính, không duyệt chi (19/12).
+- Chỉ Giám đốc, Chủ công ty cấp quyền giám đốc; không ai tự thêm quyền cho mình (22/12, PR 927).
+- "Bộ phận" luôn lấy từ Department của Nhân sự, không tự đặt danh sách (17/12).
+- Không dựng chỗ chặn ghi sổ, xuất hoá đơn, nhận ca. Đổi quyền chỉ đổi ô thấy và cửa máy chủ của màn.
+- Nhân viên tài khoản web (Website User) vẫn phải hiện ở Quản lý người dùng (v900).
+
+## Chia việc, mỗi PR không đổi điều không định đổi
+- **PR A (không đổi ai thấy gì):** danh bạ ô ở Python, hàm trả ô được vào tính từ vai như hiện nay, trang chủ vẽ theo danh sách đó. Ca kiểm: ma trận 14 gói × mọi ô trước và sau BẰNG NHAU, trừ đúng phần tách Khách hàng và Marketing.
+- **PR B:** bảng quyền theo bộ phận trong Cài đặt nhân sự, máy tự gán vai theo bộ phận và cấp quản lý, bản vá dựng bảng ban đầu từ gói đang có của từng bộ phận (in ra danh sách người sẽ đổi quyền để anh duyệt trước khi chạy).
+- **PR C:** nút ⚙ trong phân hệ, thay danh sách vai rải ở máy chủ bằng `duoc_vao`.
+
+## Kiểm
+- Ca kiểm khung: ma trận gói × ô, mỗi luật "ai cũng vào" ở trên một ca.
+- Ca bench: vai thật trên ERPNext, tài khoản giả, không đụng người thật. Đổi bộ phận một tài khoản giả thì vai đổi đúng, đổi lại thì về như cũ.
+- Ảnh 390 px trang chủ của Sales, Quầy, Shipper, Marketing, Bếp trước và sau.
+
+## Câu cần anh chốt trước PR B
+1. Một người ở hai bộ phận (ví dụ quản lý kiêm quầy): cộng quyền cả hai bộ phận.
+2. Người chưa có bộ phận: chỉ thấy các ô "ai cũng vào" và Giao hàng hay không thấy gì thêm.
