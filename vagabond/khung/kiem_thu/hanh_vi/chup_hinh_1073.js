@@ -22,7 +22,7 @@ const traLoi = (status, obj) => { const t = JSON.stringify(obj); return { ok: st
 process.on('unhandledRejection', () => {});
 
 function nap(tim) {
-  const quyen = require('./du_lieu_o_1108.cjs').tinh(['Stock User'], {cham_cong: {}});
+  const quyen = require('./du_lieu_o_1111.cjs').tinh(['Stock User'], {cham_cong: {}});
   const tl = dom.taiLieuGia(), goi = [], tin = [], kho = {};
   tl.addEventListener = () => {}; tl.readyState = 'loading';
   if (!tl.head) tl.head = tl.createElement('head');

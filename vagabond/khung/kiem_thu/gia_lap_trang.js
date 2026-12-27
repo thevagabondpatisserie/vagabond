@@ -23,7 +23,7 @@
 // Nhánh này kiểm thao tác; ảnh và CSS vẫn phải kiểm bằng trình duyệt.
 if (process.argv[2] === '--phan-quyen-a') {
   process.argv.splice(2, 1);
-  require('./hanh_vi/phan_quyen_a_1108.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });
+  require('./hanh_vi/phan_quyen_a_1111.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });
   return;
 }
 

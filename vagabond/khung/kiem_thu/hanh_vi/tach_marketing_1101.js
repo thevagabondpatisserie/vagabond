@@ -44,7 +44,7 @@ async function thay(bo) {
     URL, URLSearchParams, Blob, Intl, TextEncoder
   };
   g.window = g; g.self = g;
-  const quyen = require('./du_lieu_o_1108.cjs').tinh(vai, Object.assign({quyen_nen:null},kd));
+  const quyen = require('./du_lieu_o_1111.cjs').tinh(vai, Object.assign({quyen_nen:null},kd));
   g.__api = m => {
     if (m === 'vagabond.nhan_su.khoi_dong') return Promise.resolve(Object.assign({ kho: ['Kho A'], nhom: [], vai: vai, quyen_nen: null, o_trang_chu:{user:'thu@vagabond.invalid',ma:quyen.ma,danh_muc:{}} }, kd));
     if (m === 'vagabond.khung.ds.danh_ba' || m === 'frappe.client.get_list') return Promise.resolve([]);

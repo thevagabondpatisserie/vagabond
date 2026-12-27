@@ -12,7 +12,7 @@ GOC = Path(__file__).resolve().parents[3]
 
 
 def main():
-    mau = json.loads(Path(__file__).with_name('mau_phan_quyen_a_1108.json').read_text())
+    mau = json.loads(Path(__file__).with_name('mau_phan_quyen_a_1111.json').read_text())
     rows = mau['rows']
 
     def expected(r):

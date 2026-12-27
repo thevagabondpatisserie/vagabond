@@ -847,11 +847,13 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tim_theo_hang_1092,
 	# v1101 tách phân hệ Khách hàng và Marketing (anh Việt 27/12/2026).
 	thu_tach_marketing_1101,
-	thu_phan_quyen_a_1108,
+	thu_phan_quyen_a_1111,
 	# v1096 web nhận bánh ổ đặt trước tới 31/01, có trần mỗi ngày (anh Việt chọn 27/12/2026).
 	thu_dat_xa_web_1096,
 	# v1100 menu đặt trước theo tháng, máy soạn, quản lý duyệt (anh Việt chọn 27/12/2026).
 	thu_menu_dat_truoc_1100,
+	# v1103 ảnh món Pancake: hết nửa tiếng vẫn trả bản đang nhớ, việc nền hỏi lại.
+	thu_anh_mon_nen_1103,
 )
 
 

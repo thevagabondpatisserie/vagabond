@@ -24,7 +24,7 @@ const k = src.lastIndexOf('\n})();');
 src = src.slice(0, k) + '\nwindow.__k = { chay: function (c) { return eval(c); } };' + src.slice(k);
 const KICH = new vm.Script(src, { filename: 'app_bep.js' });
 const DEM = /^vagabond\.(chuong|viec_can_lam)\.dem$/;
-const quyen1108 = require('./du_lieu_o_1108.cjs').tinh(['System Manager']);
+const quyen1111 = require('./du_lieu_o_1111.cjs').tinh(['System Manager']);
 const KHOI_DONG = 'vagabond.nhan_su.khoi_dong', DANH_BA = 'vagabond.khung.ds.danh_ba', CHUONG = 'vagabond.chuong.dem';
 
 function appMoi() {
@@ -54,8 +54,8 @@ function appMoi() {
     if (DEM.test(m) && may.hong) throw new Error('may chu hong');
     if (m === CHUONG) return { viec: may.viec, tin: 2, tong: may.viec + 2 };
     if (m === 'vagabond.viec_can_lam.dem') return { tong: may.viec };
-    if (m === KHOI_DONG) return { kho: ['Kho A'], nhom: [], vai: ['System Manager'], quyen_nen: null, o_trang_chu:{user:'thu@vagabond.invalid',ma:quyen1108.ma,danh_muc:{}} };
-    if (m === 'vagabond.nhan_su.o_duoc_vao') return {user:'thu@vagabond.invalid',ma:quyen1108.ma,danh_muc:{}};
+    if (m === KHOI_DONG) return { kho: ['Kho A'], nhom: [], vai: ['System Manager'], quyen_nen: null, o_trang_chu:{user:'thu@vagabond.invalid',ma:quyen1111.ma,danh_muc:{}} };
+    if (m === 'vagabond.nhan_su.o_duoc_vao') return {user:'thu@vagabond.invalid',ma:quyen1111.ma,danh_muc:{}};
     if (m === DANH_BA || m === 'frappe.client.get_list') return [];
     if (m === 'frappe.client.get_count') return 0;
     return {};

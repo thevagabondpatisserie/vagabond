@@ -16,7 +16,7 @@ from vagabond.danh_ba_o import DANH_BA, bo_cuc, tinh_o
 from vagabond.khung.kiem_thu.nen import ca, dung, la, nem
 
 GOC = Path(__file__).resolve().parents[3]
-MAU = Path(__file__).with_name('mau_phan_quyen_a_1108.json')
+MAU = Path(__file__).with_name('mau_phan_quyen_a_1111.json')
 
 
 def _goi():
@@ -28,9 +28,9 @@ def _goi():
     return env['GOI']
 
 
-@ca('v1108 máy chụp trả quyền Python theo đúng gói, ngữ cảnh và tài khoản của cảnh')
+@ca('v1111 máy chụp trả quyền Python theo đúng gói, ngữ cảnh và tài khoản của cảnh')
 def may_chup():
-    r = subprocess.run(['node', str(Path(__file__).with_name('hanh_vi') / 'may_chup_1108.cjs')],
+    r = subprocess.run(['node', str(Path(__file__).with_name('hanh_vi') / 'may_chup_1111.cjs')],
                        input=json.dumps({g['k']: g['vai'] for g in _goi()}),
                        capture_output=True, text=True, timeout=120)
     dung('máy chủ giả và kịch bản: ' + r.stderr[-3000:], r.returncode == 0)
@@ -48,7 +48,7 @@ def _node(arg):
     return json.loads(r.stdout)
 
 
-@ca('v1108 ma trận 14 gói, chưa có gói, quản trị, vai lẻ, kiêm nhiệm và ngữ cảnh bằng commit gốc')
+@ca('v1111 ma trận 14 gói, chưa có gói, quản trị, vai lẻ, kiêm nhiệm và ngữ cảnh bằng commit gốc')
 def ma_tran():
     mau = json.loads(MAU.read_text())
     cases = []
@@ -89,13 +89,13 @@ def _states():
     return _STATE
 
 
-@ca('v1108 trang chủ chậm, lỗi, rỗng, thử lại, lời đáp muộn, đổi tài khoản, ô tìm và ô ghim')
+@ca('v1111 trang chủ chậm, lỗi, rỗng, thử lại, lời đáp muộn, đổi tài khoản, ô tìm và ô ghim')
 def trang_thai():
     dung('hành vi thật đạt', _states()['ok'])
 
 
 def _chung(ma, ten):
-    @ca('v1108 ai cũng vào: ' + ten)
+    @ca('v1111 ai cũng vào: ' + ten)
     def kiem():
         dung('không gói, có ô ' + ma, ma in tinh_o([], {'cham_cong': {}}))
         dung('máy chủ hỏng vẫn có ô ' + ma, ma in _states()['chung'])
@@ -125,7 +125,7 @@ def _nhan_su():
     return nhan_su
 
 
-@ca('v1108 API dùng phiên và vai thật, không nhận tên người hay vai do trình duyệt gửi')
+@ca('v1111 API dùng phiên và vai thật, không nhận tên người hay vai do trình duyệt gửi')
 def cua_may_chu():
     import types
     import frappe
@@ -141,7 +141,7 @@ def cua_may_chu():
         nem('khách chưa đăng nhập bị chặn', nhan_su.o_duoc_vao)
 
 
-@ca('v1108 boot ghép quyền từ vai và ngữ cảnh máy chủ, không nhận vai từ trình duyệt')
+@ca('v1111 boot ghép quyền từ vai và ngữ cảnh máy chủ, không nhận vai từ trình duyệt')
 def boot_ghep():
     import sys
     import types
@@ -182,7 +182,7 @@ def boot_ghep():
             dung('lỗi đọc chấm công phải dùng dự phòng', nhan_su.o_duoc_vao()['loi'])
 
 
-@ca('v1108 boot giữ nguyên lý do 0/1/2 của Brief và Kế hoạch, không ép bool')
+@ca('v1111 boot giữ nguyên lý do 0/1/2 của Brief và Kế hoạch, không ép bool')
 def co_theo_nguoi():
     import sys
     import types
@@ -198,8 +198,8 @@ def co_theo_nguoi():
             la('mã kế hoạch', nhan_su._co_ke_hoach_mkt(), flag)
 
 
-@ca('v1108 toàn trang và tập API bằng nền, quyền chậm, thử lại, nền và đang gõ')
+@ca('v1111 toàn trang và tập API bằng nền, quyền chậm, thử lại, nền và đang gõ')
 def toan_trang():
-    r = subprocess.run(['node', str(Path(__file__).with_name('hanh_vi') / 'toan_trang_1108.cjs')],
+    r = subprocess.run(['node', str(Path(__file__).with_name('hanh_vi') / 'toan_trang_1111.cjs')],
                        capture_output=True, text=True, timeout=120)
     dung('hành vi toàn trang: ' + r.stderr[-3000:], r.returncode == 0)

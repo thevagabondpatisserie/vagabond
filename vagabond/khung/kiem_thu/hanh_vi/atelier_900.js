@@ -36,7 +36,7 @@ function khoMoi() { const m = {}; return { getItem: k => (k in m ? m[k] : null),
 
 function appMoi(tuy) {
   tuy = tuy || {};
-  const quyen = require('./du_lieu_o_1108.cjs').tinh(['Purchase User'], {cham_cong: {}, atelier_tao: !!tuy.tao});
+  const quyen = require('./du_lieu_o_1111.cjs').tinh(['Purchase User'], {cham_cong: {}, atelier_tao: !!tuy.tao});
   const tl = dom.taiLieuGia();
   tl.addEventListener = () => {}; tl.readyState = 'loading';
   if (!tl.head) tl.head = tl.createElement('head');

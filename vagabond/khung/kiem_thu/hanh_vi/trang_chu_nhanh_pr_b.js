@@ -83,7 +83,7 @@ function appMoi() {
     'function bsSoTrangChu() {} function vgbVeGhim() {} function shortWh(x) { return String(x || ""); }',
   ].join('\n'), g);
   vm.runInContext(KHUNG, g);
-  g.TC_DU_PHONG = require('./du_lieu_o_1108.cjs').tinh(['System Manager']);
+  g.TC_DU_PHONG = require('./du_lieu_o_1111.cjs').tinh(['System Manager']);
   vm.runInContext(TRANG, g);
   vm.runInContext([
     'getList = function (dt, a) { return __goi("ds", dt, a); };',

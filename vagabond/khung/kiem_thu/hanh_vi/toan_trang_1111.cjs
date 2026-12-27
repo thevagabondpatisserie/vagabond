@@ -12,9 +12,9 @@ Object.defineProperty(dom.ElementGia.prototype,'innerHTML',{...desc,get(){functi
 for(const [name,delta] of [['previousSibling',-1],['nextSibling',1]]) Object.defineProperty(dom.ElementGia.prototype,name,{configurable:true,get(){return this.parentNode?.children[this.parentNode.children.indexOf(this)+delta]||null;}});
 const doc=dom.taiLieuGia;
 dom.taiLieuGia=()=>{const t=doc(),create=t.createElement;t.createElement=n=>{const e=create(n);if(n==='template')Object.defineProperty(e,'content',{get:()=>e});return e;};return t;};
-const helper=require('./du_lieu_o_1108.cjs');
-const cases=JSON.parse(fs.readFileSync(path.join(__dirname,'../mau_phan_quyen_a_1108.json'))).rows;
-const target=require.resolve('./phan_quyen_a_1108.cjs');
+const helper=require('./du_lieu_o_1111.cjs');
+const cases=JSON.parse(fs.readFileSync(path.join(__dirname,'../mau_phan_quyen_a_1111.json'))).rows;
+const target=require.resolve('./phan_quyen_a_1111.cjs');
 async function settle(){for(let i=0;i<20;i++){for(let j=0;j<50;j++)await Promise.resolve();await new Promise(r=>setImmediate(r));}}
 async function open(app,c,typing,mode,ui){
  process.env.NGUON_APP=app;delete require.cache[target];
@@ -50,7 +50,7 @@ async function open(app,c,typing,mode,ui){
 }
 (async()=>{
  const app=process.env.APP_MOI||path.resolve(__dirname,'../../../public/js/app_bep.js');
- const file=path.join(__dirname,'../mau_toan_trang_1108.json');
+ const file=path.join(__dirname,'../mau_toan_trang_1111.json');
  const ghi=process.argv[2]==='--ghi-mau';
  const mau=ghi?{sha:'8733e429e5464f7202790afa1d8c8a39673e4f8c',canh:{}}:JSON.parse(fs.readFileSync(file));
  for(const ui of [false,true]) for(const name of ['sales','quay','marketing','ketoan','giamdoc']){
@@ -64,7 +64,7 @@ async function open(app,c,typing,mode,ui){
  assert(bc.test(before.html),'mẫu phải có phân hệ Báo cáo');
  before.html=before.html.replace(bc,'$1123.456 đ hôm nay');
 
- if(after.html!==before.html){fs.writeFileSync('/tmp/truoc-1108.html',before.html);fs.writeFileSync('/tmp/sau-1108.html',after.html);}
+ if(after.html!==before.html){fs.writeFileSync('/tmp/truoc-1111.html',before.html);fs.writeFileSync('/tmp/sau-1111.html',after.html);}
  assert.equal(after.html,before.html,name+' toàn trang');
  if(JSON.stringify([...new Set(after.calls)])!==JSON.stringify([...new Set(before.calls)])) console.error('EXTRA',after.calls.filter(x=>!before.calls.includes(x)),'MISSING',before.calls.filter(x=>!after.calls.includes(x)));
  assert.deepStrictEqual([...new Set(after.calls)],[...new Set(before.calls)],name+' tập API');

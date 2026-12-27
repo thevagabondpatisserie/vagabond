@@ -199,7 +199,7 @@ def _pancake_nho_loi():
 		kho[k] = (v, ttl)
 	c = types.SimpleNamespace(pancake_shop_id="SHOP-GIA")
 	with um.patch.object(kb, "_mang", lambda: _Mang()), um.patch.object(kb, "cache_get", lambda k: kho.get(k, (None,))[0]), \
-			um.patch.object(kb, "cache_set", cs):
+			um.patch.object(kb, "_ghi_nho_sp", lambda ma, v, ttl, duoc: cs("vgb:sp:" + ma, json.dumps(v), ttl)):
 		la("lần đầu: rỗng", kb._sp_pancake(c, "KHOA-GIA", "BANH001"), {"anhs": [], "mo_ta": ""})
 		la("nhớ 10 phút", kho["vgb:sp:BANH001"][1], kb.CACHE_SP_LOI_GIAY)
 		dung("hạn nhớ lỗi ngắn hơn hạn nhớ ảnh thật", kb.CACHE_SP_LOI_GIAY < kb.CACHE_SP_GIAY)

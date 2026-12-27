@@ -8,7 +8,7 @@ Tệp này chỉ giữ bài học rút gọn. Nhật ký đầy đủ từng ng�
 
 ## 27/12/2026 - Dời quyền ô về máy chủ phải kiểm cả vòng đời và các công cụ đọc danh bạ
 
-PR A v1108: mẫu trước phải đo từ nguyên app gốc, giữ cả nhãn và thứ tự, không tự viết lại đáp án theo luật vừa chuyển. Khi nguồn danh bạ đổi từ JS sang Python, công cụ định tuyến, thống kê UI, OTP và máy chủ giả của ca UI cũng phải đọc nguồn mới; biểu thức chính quy không tìm thấy bảng cũ có thể làm mất phạm vi kiểm. Quyền, ghim và lời đáp chậm phải gắn tài khoản/lượt gọi. Cùng tài khoản giữ quyền đã tải để tránh nháy ô; chỉ làm mới nền sau 5 phút, lỗi nền giữ bản cũ, đổi tài khoản xoá sạch. Lỗi đọc chấm công một phần phải được báo ra để dùng ô chung, không trả danh sách thành công nhưng thiếu Chấm công.
+PR A v1111: mẫu trước phải đo từ nguyên app gốc, giữ cả nhãn và thứ tự, không tự viết lại đáp án theo luật vừa chuyển. Khi nguồn danh bạ đổi từ JS sang Python, công cụ định tuyến, thống kê UI, OTP và máy chủ giả của ca UI cũng phải đọc nguồn mới; biểu thức chính quy không tìm thấy bảng cũ có thể làm mất phạm vi kiểm. Quyền, ghim và lời đáp chậm phải gắn tài khoản/lượt gọi. Cùng tài khoản giữ quyền đã tải để tránh nháy ô; chỉ làm mới nền sau 5 phút, lỗi nền giữ bản cũ, đổi tài khoản xoá sạch. Lỗi đọc chấm công một phần phải được báo ra để dùng ô chung, không trả danh sách thành công nhưng thiếu Chấm công.
 
 ## 27/10/2026 - Thêm trường cho tin Zalo phải đi qua MỌI đường gửi, kể cả xả giờ im (#504)
 
