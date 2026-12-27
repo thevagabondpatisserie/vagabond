@@ -796,6 +796,9 @@ TRUONG_MOI = {
 			"description": "Sales duyệt từng khách. Bật: hoá đơn ghi công nợ, hạn 15 ngày. Tắt: khách chuyển khoản trước khi giao."},
 		{"fieldname": "vgb_si_sdt", "label": "Số Zalo đặt sỉ", "fieldtype": "Data", "insert_after": "vgb_si_cuoi_ky",
 			"description": "Số di động khách dùng đăng nhập trang Bánh sỉ (nhận mã qua Zalo)."},
+		{"fieldname": "vgb_si_gpkd", "label": "Giấy phép kinh doanh", "fieldtype": "Attach", "insert_after": "vgb_si_sdt",
+			"read_only": 1, "no_copy": 1,
+			"description": "Sales tải ở màn Giá khách sỉ. Không bắt buộc; quán trả cuối kỳ 15 ngày nên có."},
 	],
 	SO: [
 		{"fieldname": "vgb_si_ma", "label": "Mã đơn sỉ web", "fieldtype": "Data", "insert_after": "vgb_tkr_lan",
@@ -1643,6 +1646,49 @@ def luu_khach(khach, dat_web=None, cuoi_ky=None, sdt=None):
 	return {"ok": 1}
 
 
+O_GPKD, LOAI_GPKD = "vgb_si_gpkd", "giay-phep-kd"
+
+
+def ten_gpkd(khach, ten_khach, cac_ten_cu, duoi):
+	"""Tên hồ sơ của giấy phép kinh doanh: <mã khách>_giay-phep-kd_<tên quán>_<số thứ tự>.<đuôi>
+	(cùng quy ước ten_ho_so; khách hàng nằm ngoài nhịp tự đặt tên nên đặt ở đây)."""
+	from vagabond import ten_ho_so
+
+	return ten_ho_so.ten_tep_chuan(khach, LOAI_GPKD, ten_khach, ten_ho_so.stt_ke(cac_ten_cu, khach, LOAI_GPKD), duoi)
+
+
+@frappe.whitelist(methods=["POST"])
+def luu_gpkd(khach, ds_url):
+	"""v1095 (anh Việt 27/12/2026, hỏi có cần hồ sơ như GPKD): Sales tải ảnh hoặc PDF giấy phép
+	kinh doanh của quán ở màn Giá khách sỉ. Không bắt buộc; quán trả cuối kỳ thì màn nhắc.
+	Tệp buộc vào khách, tự đặt tên theo quy ước, ô Giấy phép kinh doanh giữ tệp mới nhất."""
+	_kiem_quyen_sales()
+	from vagabond import ten_ho_so, tep_dinh_kem
+
+	kh = frappe.db.get_value("Customer", khach, ["name", "customer_name"], as_dict=True)
+	if not kh:
+		frappe.throw("Không tìm thấy khách %s." % khach)
+	ds = tep_dinh_kem.doc_ds(ds_url)
+	if not ds:
+		frappe.throw("Chọn ảnh hoặc tệp PDF giấy phép kinh doanh rồi bấm Lưu.")
+	xong = tep_dinh_kem.gan_vao("Customer", kh.name, O_GPKD, ds, LOAI_GPKD)
+	if not xong:
+		frappe.throw("Tệp chưa gửi xong. Chọn lại tệp rồi bấm Lưu.")
+	if ten_ho_so.cot():
+		tep = frappe.get_all("File", filters={"attached_to_doctype": "Customer", "attached_to_name": kh.name,
+			"attached_to_field": O_GPKD}, fields=["name", "file_url", "file_name", ten_ho_so.O_TEN], limit_page_length=0)
+		cu = [r.get(ten_ho_so.O_TEN) for r in tep if r.get(ten_ho_so.O_TEN)]
+		for r in tep:
+			if r.file_url in xong and not r.get(ten_ho_so.O_TEN):
+				moi = ten_gpkd(kh.name, kh.customer_name, cu, ten_ho_so.duoi_cua(r.file_name) or ten_ho_so.duoi_cua(r.file_url))
+				frappe.db.set_value("File", r.name, {ten_ho_so.O_TEN: moi, ten_ho_so.O_LOAI: LOAI_GPKD}, update_modified=False)
+				cu.append(moi)
+	frappe.db.set_value("Customer", kh.name, O_GPKD, xong[-1])
+	frappe.get_doc("Customer", kh.name).add_comment("Info", "Khách sỉ web: đã tải giấy phép kinh doanh.")
+	frappe.db.commit()
+	return {"ok": 1, "url": xong[-1]}
+
+
 def _anh_xa_si():
 	"""{mã sỉ BAWS: mã gốc} từ Anh Xa Ma Si, CẢ dòng chưa bật (chỉ để gợi ý giá)."""
 	if not frappe.db.table_exists("Anh Xa Ma Si"):
@@ -1665,7 +1711,7 @@ def bang_gia(khach):
 	"""Màn Giá riêng của một khách: giá đang áp và gợi ý giá đã trả gần nhất
 	(hoá đơn 180 ngày, mã sỉ BAWS gộp về mã gốc qua Anh Xa Ma Si)."""
 	_kiem_quyen_sales()
-	kh = frappe.db.get_value("Customer", khach, ["name", "customer_name", "vgb_si_web", "vgb_si_cuoi_ky",
+	kh = frappe.db.get_value("Customer", khach, ["name", "customer_name", "vgb_si_web", "vgb_si_cuoi_ky", "vgb_si_gpkd",
 		"vgb_si_sdt", "tax_id", "image"], as_dict=True)
 	if not kh:
 		frappe.throw("Không tìm thấy khách %s." % khach)

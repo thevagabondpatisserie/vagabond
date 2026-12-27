@@ -553,6 +553,31 @@ function bsiSheetThemQuan() {
   });
   return ov;
 }
+/* v1095 (anh Việt 27/12/2026 hỏi có cần hồ sơ như GPKD): tải giấy phép kinh doanh của quán, không bắt buộc.
+   Màn con của scrGiaSi: tải giấy phép kinh doanh. Dùng ô tải tệp chung (nén ảnh), máy chủ tự đặt tên tệp. */
+function bsiSheetGpkd(k) {
+  tdkXoaHet();
+  var tuy = { nhan: '📎 Chụp hoặc chọn giấy phép', goi_y: 'Ảnh hoặc PDF. Tên tệp tự đặt theo tên quán để dễ tìm khi sao lưu.' };
+  var ov = bsiMoSheet('<div style="font-size:18px;font-weight:700;margin:2px 0 4px">Giấy phép kinh doanh</div>' +
+    '<div style="font-size:13px;color:#475467;margin-bottom:10px">' + h(k.customer_name || k.name) + '. Không bắt buộc; quán trả cuối kỳ 15 ngày nên có bản chụp.</div>' +
+    (k.vgb_si_gpkd ? '<button class="btn gh" data-bsigpkdxem="1" style="margin:0 0 10px">Xem giấy phép đang lưu</button>' : '') +
+    tdkKhoi('bsiGpkd', tuy) +
+    '<button class="btn" data-bsigpkdluu="1" style="margin:14px 0 0">' + (k.vgb_si_gpkd ? 'Lưu giấy phép mới' : 'Lưu giấy phép') + '</button>' +
+    '<button class="btn gh" data-bsidong="1" style="margin-top:9px">Để sau</button>');
+  tdkNoi(ov, 'bsiGpkd', tuy);
+  ov.addEventListener('click', async function (e) {
+    if (e.target.closest('[data-bsidong]')) { ov.remove(); return; }
+    if (e.target.closest('[data-bsigpkdxem]')) { window.open(k.vgb_si_gpkd, '_blank', 'noopener'); return; }
+    var t = e.target.closest('[data-bsigpkdluu]');
+    if (!t) return;
+    var ds = tdkDs('bsiGpkd');
+    if (!ds.length) { toast('Chụp hoặc chọn giấy phép trước.', 3000); return; }
+    t.disabled = true;
+    var r = await bsiGoi('vagabond.banh_si.luu_gpkd', { khach: k.name, ds_url: JSON.stringify(ds) }, 'Đã lưu giấy phép kinh doanh', scrGiaSi);
+    if (r) ov.remove(); else t.disabled = false;
+  });
+  return ov;
+}
 function bsiSheetTimKhach(onChon) {
   var ds = [], tre = null;
   var ov = document.createElement('div'); ov.className = 'sh';
@@ -801,7 +826,11 @@ async function scrGiaSi() {
     bsiCongTac('web', 'Đặt sỉ trên web', 'Khách đăng nhập trang Bánh sỉ bằng mã Zalo hoặc WhatsApp', !!k.vgb_si_web) +
     bsiCongTac('ky', 'Trả cuối kỳ 15 ngày', 'Bật: hoá đơn ghi công nợ hạn 15 ngày. Tắt: chuyển khoản trước khi giao', !!k.vgb_si_cuoi_ky) +
     '<button data-bsisdt="1" style="display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 0;background:none;border:none;text-align:left;cursor:pointer">' +
-    '<span style="flex:1"><b style="font-size:14.5px">Số Zalo đăng nhập</b><div style="font-size:13px;color:#667085">' + h(k.vgb_si_sdt || 'Chưa có, khách chưa đăng nhập được') + '</div></span><span>›</span></button></div>';
+    '<span style="flex:1"><b style="font-size:14.5px">Số Zalo đăng nhập</b><div style="font-size:13px;color:#667085">' + h(k.vgb_si_sdt || 'Chưa có, khách chưa đăng nhập được') + '</div></span><span>›</span></button>' +
+    /* v1095: giấy phép kinh doanh không bắt buộc; quán trả cuối kỳ chưa có thì nhắc màu vàng. */
+    '<button data-bsigpkd="1" style="display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 0;background:none;border:none;text-align:left;cursor:pointer">' +
+    '<span style="flex:1"><b style="font-size:14.5px">Giấy phép kinh doanh</b><div style="font-size:13px;color:' + (!k.vgb_si_gpkd && k.vgb_si_cuoi_ky ? '#b45309' : '#667085') + '">' +
+    (k.vgb_si_gpkd ? 'Đã có, bấm để xem hoặc thay' : k.vgb_si_cuoi_ky ? 'Chưa có. Quán trả cuối kỳ nên có bản chụp' : 'Chưa có, không bắt buộc') + '</div></span><span>›</span></button></div>';
   /* Bảng giá của quán: chip từng bảng đang bật. Bảng cho quán mới là mặc định (lưu trống). */
   var dangBac = kq.bac || '';
   html += '<div class="card" style="padding:10px 13px"><div style="font-size:13.5px;font-weight:700;margin-bottom:2px">Bảng giá của quán</div>' +
@@ -851,7 +880,8 @@ async function scrGiaSi() {
     if (t) {
       var la = t.getAttribute('data-bsict') === 'web';
       var moi = la ? !k.vgb_si_web : !k.vgb_si_cuoi_ky;
-      if (!la && moi && !(await confirmSheet('Bật trả cuối kỳ 15 ngày?', 'Đơn của ' + (k.customer_name || k.name) + ' giao không cần chuyển khoản trước; hoá đơn ghi công nợ, hạn 15 ngày.', 'Bật công nợ'))) return;
+      if (!la && moi && !(await confirmSheet('Bật trả cuối kỳ 15 ngày?', 'Đơn của ' + (k.customer_name || k.name) + ' giao không cần chuyển khoản trước; hoá đơn ghi công nợ, hạn 15 ngày.' +
+        (k.vgb_si_gpkd ? '' : ' Quán chưa có giấy phép kinh doanh: nên tải ở dòng Giấy phép kinh doanh.'), 'Bật công nợ'))) return;
       await bsiGoi('vagabond.banh_si.luu_khach', la ? { khach: k.name, dat_web: moi ? 1 : 0 } : { khach: k.name, cuoi_ky: moi ? 1 : 0 }, 'Đã lưu', scrGiaSi);
       return;
     }
@@ -862,6 +892,7 @@ async function scrGiaSi() {
       await bsiGoi('vagabond.gia_si.gan_bac', { khach: k.name, bang: bang }, 'Đã đổi bảng giá của quán thành ' + (bang || 'bảng quán mới'), scrGiaSi);
       return;
     }
+    if (e.target.closest('[data-bsigpkd]')) { bsiSheetGpkd(k); return; }
     if (e.target.closest('[data-bsisdt]')) {
       var s = await promptSheet('Số Zalo đăng nhập của khách', 'Ví dụ 0909123456');
       if (s) await bsiGoi('vagabond.banh_si.luu_khach', { khach: k.name, sdt: s }, 'Đã đổi số Zalo đăng nhập', scrGiaSi);

@@ -130,3 +130,45 @@ def _():
 	la("loại hình", doc("BSI_LOAI_HINH"), list(bs.LOAI_HINH))
 	la("lượng", doc("BSI_LUONG"), list(bs.LUONG))
 	dung("có nút Thêm quán ở màn Khách sỉ web", "bsiSheetThemQuan" in src.split("async function scrKhachSiWeb")[1].split("\nfunction ")[0])
+
+
+@ca("v1095 giấy phép kinh doanh: tên tệp theo quy ước mã khách, loại giấy, tên quán, số thứ tự; tải lần hai không đè tên cũ")
+def _():
+	la("lần đầu", bs.ten_gpkd("KH-0001", "Cà phê Thử Nghiệm", [], "jpg"), "KH-0001_giay-phep-kd_ca-phe-thu-nghiem_1.jpg")
+	la("lần hai", bs.ten_gpkd("KH-0001", "Cà phê Thử Nghiệm", ["KH-0001_giay-phep-kd_ca-phe-thu-nghiem_1.jpg"], "pdf"),
+		"KH-0001_giay-phep-kd_ca-phe-thu-nghiem_2.pdf")
+	from vagabond import ten_ho_so
+	la("loại giấy có chữ trên màn", ten_ho_so.LOAI.get(bs.LOAI_GPKD), "Giấy phép kinh doanh")
+
+
+def _chay_gpkd(ds_url, vai=("Sales User",), tep=None):
+	from vagabond import tep_dinh_kem, ten_ho_so
+	ghi, gan = [], []
+	tep = tep if tep is not None else [_fr._dict(name="F1", file_url="/private/files/a.jpg", file_name="IMG_0001.jpg")]
+
+	def get_value(dt, name, cot, as_dict=False, **k):
+		return _fr._dict(name="KH-0001", customer_name="Cà phê Thử Nghiệm") if dt == "Customer" and name == "KH-0001" else None
+
+	class Kh(object):
+		def add_comment(self, *a):
+			ghi.append(("comment",) + a)
+	with mock.patch.object(bs, "_vai", lambda: set(vai)), mock.patch.object(_fr.db, "get_value", get_value), \
+			mock.patch.object(tep_dinh_kem, "gan_vao", lambda *a: gan.append(a) or tep_dinh_kem.doc_ds(a[3])), \
+			mock.patch.object(ten_ho_so, "cot", lambda: [ten_ho_so.O_TEN, ten_ho_so.O_LOAI]), \
+			mock.patch.object(_fr, "get_all", lambda *a, **k: tep), \
+			mock.patch.object(_fr.db, "set_value", lambda *a, **k: ghi.append(a)), \
+			mock.patch.object(_fr, "get_doc", lambda *a: Kh()), mock.patch.object(_fr.db, "commit", lambda: None):
+		return bs.luu_gpkd("KH-0001", ds_url), gan, ghi
+
+
+@ca("v1095 giấy phép kinh doanh: Sales tải, buộc vào khách đúng ô, tự đổi tên tệp, ô khách giữ tệp mới; thiếu tệp hay vai Kho bị chặn")
+def _():
+	r, gan, ghi = _chay_gpkd('["/private/files/a.jpg"]')
+	la("buộc vào khách", [g[:3] + (g[4],) for g in gan], [("Customer", "KH-0001", bs.O_GPKD, bs.LOAI_GPKD)])
+	la("đổi tên tệp", ghi[0], ("File", "F1", {"vgb_ten_ho_so": "KH-0001_giay-phep-kd_ca-phe-thu-nghiem_1.jpg", "vgb_loai_giay": "giay-phep-kd"}))
+	la("ô khách", ghi[1], ("Customer", "KH-0001", bs.O_GPKD, "/private/files/a.jpg"))
+	la("trả", r, {"ok": 1, "url": "/private/files/a.jpg"})
+	nem("không chọn tệp", lambda: _chay_gpkd("[]"))
+	nem("vai Kho", lambda: _chay_gpkd('["/private/files/a.jpg"]', vai=("Stock User",)))
+	src = open(os.path.join(os.path.dirname(bs.__file__), "public", "js", "bep", "64-banh-si.js"), encoding="utf-8").read()
+	dung("màn Giá khách sỉ có dòng giấy phép", "data-bsigpkd" in src.split("async function scrGiaSi")[1].split("\nasync function ")[0])

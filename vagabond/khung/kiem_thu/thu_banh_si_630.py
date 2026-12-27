@@ -548,7 +548,7 @@ def _guest_mo_dun_khac():
 def _quyen_that():
 	_, ds = _ham_whitelist()
 	nv = {"ds_dang_ky": {}, "them_quan": {"du_lieu": "{}", "ma_lan_gui": "x"}, "tim_khach": {}, "duyet": {"name": "x"}, "tu_choi": {"name": "x", "ly_do": "khong hop"}, "ds_khach": {},
-		"luu_khach": {"khach": "x"}, "bang_gia": {"khach": "x"}, "tim_mon": {}, "luu_gia": {"khach": "x", "ma": "y", "gia": 1},
+		"luu_khach": {"khach": "x"}, "luu_gpkd": {"khach": "x", "ds_url": "[]"}, "bang_gia": {"khach": "x"}, "tim_mon": {}, "luu_gia": {"khach": "x", "ma": "y", "gia": 1},
 		"bo_gia": {"khach": "x", "ma": "y"}, "ngung_ban": {"khach": "x", "ma": "y"}, "ban_lai": {"khach": "x", "ma": "y"}, "ds_don": {}, "xem_don": {"name": "x"}, "kiem_tien_ve": {"name": "x"},
 		"ghi_so_phieu": {"name": "x", "phieu": "y"}, "giao_hang": {"name": "x", "kho": "y"}, "huy_don": {"name": "x", "ly_do": "khach doi y"},
 		"xep_lich": {"name": "x", "ngay": "2026-12-21"}, "xep_ngay_lam": {"name": "x", "ngay": "2026-12-20"}}

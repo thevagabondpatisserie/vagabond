@@ -15,6 +15,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v1095
 - Đơn sỉ web: duyệt khách sỉ và giao đơn
 Mới: Nút Thêm quán ở màn Khách sỉ web: Sales điền hộ quán chưa đăng ký trên web rồi duyệt ngay. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Mới: Lưu giấy phép kinh doanh của quán sỉ ở màn Giá khách sỉ, tên tệp tự đặt; không bắt buộc, quán trả cuối kỳ chưa có thì app nhắc. | Đơn sỉ web: duyệt khách sỉ và giao đơn
 Việc Sales / Quầy: Quán sỉ mới chưa tự đăng ký thì vào Bán hàng > Bánh sỉ > Khách sỉ web, bấm Thêm quán, điền số Zalo của quán, duyệt, chọn bảng giá; rồi báo quán vào trang Bánh sỉ đăng nhập đặt. | Đơn sỉ web: duyệt khách sỉ và giao đơn
 
 ## v1094
