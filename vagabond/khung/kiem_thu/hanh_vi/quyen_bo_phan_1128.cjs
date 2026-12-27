@@ -32,7 +32,7 @@ async function main(){
   assert(!text().includes('Thêm 0')&&!text().includes('Bớt 0'));
   so++;
  }
- dl=tao(1);dl.cau.da_soan=0;await run('scrQbDeXuat()');await flush();assert(el('[data-qbsoan]'));await click('[data-qbsoan]');assert(calls.some(x=>x.m.endsWith('.soan_de_xuat')&&x.a.ban===1));so++;
+ dl=tao(1);dl.du_lieu['vagabond.quyen_bo_phan.soan_de_xuat'].message.thong_bao='1 nhóm cần người khác xem';dl.cau.da_soan=0;await run('scrQbDeXuat()');await flush();assert(el('[data-qbsoan]'));await click('[data-qbsoan]');assert(calls.some(x=>x.m.endsWith('.soan_de_xuat')&&x.a.ban===1));assert(text().includes('1 nhóm cần người khác xem'));so++;
  dl=tao(1);await run('scrQbDeXuat()');await flush();await click('[data-qbsoanlai]');assert(el('#qbSoanGiu').getAttribute('checked')!==null);await click('[data-qbxacnhan]');assert(calls.filter(x=>x.m.endsWith('.soan_de_xuat')).at(-1).a.tu_dau===0);so++;
  await click('[data-qbsoanlai]');el('#qbSoanMoi').checked=true;await click('[data-qbxacnhan]');assert(calls.filter(x=>x.m.endsWith('.soan_de_xuat')).at(-1).a.tu_dau===1);so++;
  fail='vagabond.quyen_bo_phan.xem_truoc';await run('scrQbDeXuat()');await flush();assert(text().includes('Lỗi thử'));fail='';await click('[data-qbthu]');so++;

@@ -1350,7 +1350,7 @@ async function qbCdTai(soan, reset) {
     var c = await qbCauHinh();
     if (soan) {
       var r = await api('vagabond.quyen_bo_phan.soan_de_xuat', { ban: banDaXem, tu_dau: reset ? 1 : 0 });
-      QB.bao = (r.can_giam_doc ? 'Có phần quyền cần Giám đốc hoặc Chủ công ty xem. ' : '') +
+      QB.bao = (r.thong_bao ? r.thong_bao + ' ' : '') + (r.can_giam_doc ? 'Có phần quyền cần Giám đốc hoặc Chủ công ty xem. ' : '') +
         (r.bo_qua_chinh_minh ? 'Ngoại lệ của người đang soạn giữ nguyên; nhờ người có quyền khác xem.' : '');
       c = await qbCauHinh();
     }

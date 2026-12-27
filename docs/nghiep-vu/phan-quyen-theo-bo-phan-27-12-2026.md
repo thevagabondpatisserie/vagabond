@@ -80,3 +80,16 @@ Rủi ro giữa ca: làm mới cache chỉ sau commit, lỗi áp dụng rollback
 Quyết định này thắng mô tả B1 trước đó: người có vai Giám đốc, AP Giám đốc, Chủ công ty hoặc System Manager giữ nguyên mọi ô hiện nay, kể cả chưa xếp bộ phận và chính người soạn. Không soạn ngoại lệ cho họ, không cho sửa phân công quyền; bảng xem trước ghi Giữ nguyên.
 
 Nhóm Quyền chỉ có một dòng mở màn con Quyền theo bộ phận. Màn con tự hiện người có thay đổi, chip theo thứ tự Tất cả, Chưa xếp bộ phận, Bị bớt, Được thêm. Một người có cả hai chiều được đếm ở cả hai và hiện cả hai số. Soạn lại có xác nhận, mặc định giữ phần sửa tay. Chi tiết quyền nhân viên nằm trong sheet; danh sách và ô tìm không bị đẩy xuống. Chữ đầu màn: Đây là bản xem trước, chưa ai bị đổi quyền. Không hiện lời kỹ thuật về cửa máy chủ.
+
+
+## Rà loại 7 trên PR #1109, giữ v1130
+
+Ba đường ghi `soan_de_xuat`, `luu_bo_phan`, `luu_nguoi` gọi chung `_kiem_hieu_dung` trong khoá, trước khi lưu. Hàm dùng `tinh_de_xuat` so quyền hiệu dụng từng người, gồm tất cả bộ phận và ngoại lệ. Người không phải Giám đốc/Chủ công ty không được thêm hoặc bớt ô bảo vệ của bất kỳ ai. Không ai tự tăng ô đề xuất của mình. Với lần soạn đầu, mốc tự tăng là ô hiện nay của người bấm; những lần sau là đề xuất đã lưu.
+
+Soạn làm trên dữ liệu tạm, chưa lưu phân công trước khi kiểm. Nhóm vi phạm giữ dòng cũ và dấu đã sửa; phân công liên quan giữ bản cũ. Lần đầu chưa có dòng cũ thì bỏ ô vượt. Kiểm lại toàn bộ sau khi thu hẹp vì hai bộ phận cộng quyền. Câu trả về `thong_bao`, số `nhom_can_xem` được app hiển thị. Chọn giữ cả nhóm liên quan để ít thay đổi nhất, không tự đặt ngoại lệ bớt để lách luật.
+
+Đã dựng hai ca đỏ trên mã head 6ca71b3e2b trước sửa: Accounts Manager thêm kiêm nhiệm có HNGD; người soạn tự lấy lại KIT qua soạn thường và từ đầu. Ca mới xanh; thêm kiểm bỏ kiêm nhiệm, sửa bảng ảnh hưởng người khác và lần soạn đầu. Đột biến bổ sung bỏ kiểm ô bảo vệ hiệu dụng, bỏ kiểm tự tăng hiệu dụng.
+
+Rà bốn ca bench từ fixture tới dọn: dựng Role thiếu của gói Bếp và vai người soạn trước Role Profile/User, đăng ký dọn; để Frappe xử lý profile thật rồi kiểm vai đã trải xuống User. Vai tay ngoài profile có trên tài khoản người soạn riêng. Employee có ngày sinh, ngày vào, giới tính, công ty và trạng thái; dùng cách dựng Department hiện có của khung. Override User của app chỉ đổi thư, `send_welcome_email=0`; không thêm hook bỏ validation. Sau khi tạo User/Employee mới xoá cache vai và lấy mốc so sánh. Kiểm Website User vẫn là web. Dữ liệu đọc giới hạn ID của ca; singles cách ly Chấm công, Tài chính, Atelier và Cài đặt nhân sự. Khoá có tên riêng, nhả riêng sau ca vì rollback savepoint không phải cuối request. Mọi API B1 được bọc so Has Role/profile trước sau; frappe.client kiểm whitelist thật và quyền tài liệu thật. Ca lô đối chiếu vai tự động/boot và giới hạn truy vấn vẫn giữ.
+
+Chưa tìm thấy mã nguồn Frappe trong repo, thư mục tạm hoặc cache đã kiểm. Chưa chạy bench trong máy này: chưa xác nhận trên đúng ERPNext v16 của CI việc Role Profile trải vai, Employee cập nhật User/web, bộ đệm vai và lớp decorator của frappe.client. Các phép kiểm fixture và bench được giữ để báo đỏ tại đúng bước nếu môi trường khác dự kiến. Không coi kiểm khung là bench đạt.

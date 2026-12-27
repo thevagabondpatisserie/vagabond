@@ -1,5 +1,6 @@
 """B1: dịch vụ đề xuất quyền. Không áp dụng, không ghi vai, không hook cấp vai."""
 import json
+from copy import deepcopy
 from contextlib import contextmanager
 from contextvars import ContextVar
 
@@ -163,6 +164,26 @@ def xem():
                 chua_thu='Chưa thu được: các ô trong đề xuất chưa có cửa máy chủ để thu quyền. Bản này chỉ xem trước, chưa áp dụng.')
 
 
+def _kiem_hieu_dung(nguoi, cu, pc_cu, moi, pc_moi, da_soan=True, thu=False):
+    """Một cửa hiệu dụng, gọi trong khóa trước mọi ghi bảng/phân công."""
+    loi = []
+    gd = _gd()
+    for n in nguoi:
+        u = n['user']
+        p0, p1 = pc_cu.get(u, {}), pc_moi.get(u, {})
+        truoc = set(t.tinh_de_xuat(n, cu, p0.get('kiem_nhiem', []), p0.get('ngoai_le', [])))
+        if not da_soan and u == frappe.session.user:
+            truoc = set(n['hien_nay'])
+        sau = set(t.tinh_de_xuat(n, moi, p1.get('kiem_nhiem', []), p1.get('ngoai_le', [])))
+        bao_ve = (truoc ^ sau) & t.O_GIAM_DOC if not gd else set()
+        tu_tang = sau - truoc if u == frappe.session.user else set()
+        if bao_ve or tu_tang:
+            loi.append((n, bao_ve | tu_tang))
+    if loi and not thu:
+        frappe.throw('Không tự thêm quyền cho mình hoặc làm đổi ô bảo vệ của người khác. Nhờ Giám đốc hoặc Chủ công ty xem.', frappe.PermissionError)
+    return loi
+
+
 @frappe.whitelist(methods=['POST'])
 def soan_de_xuat(ban=None, tu_dau=0):
     with _ghi():
@@ -171,6 +192,7 @@ def soan_de_xuat(ban=None, tu_dau=0):
         reset = str(tu_dau) == '1'
         nguoi = _nguoi_hien_nay()
         pc = _phan_cong_lo()
+        pc_moi = deepcopy(pc)
         for n in nguoi:
             n['kiem_nhiem'] = pc.get(n['user'], {}).get('kiem_nhiem', [])
         from vagabond.nguoi_dung import GOI_THEO_KEY, goi_goi_y
@@ -183,11 +205,14 @@ def soan_de_xuat(ban=None, tu_dau=0):
                       doc_lo.o_cua_goi(), cu, [] if reset else json.loads(b.nhom_da_sua or '[]'))
         gd = _gd()
         can_gd, bo_qua_toi = 0, 0
+        nhom_bao_ve = set()
         if not gd:
+            cu_bv = {(r['bo_phan'], r['cap'], r['ma_o']) for r in cu if r['ma_o'] in t.O_GIAM_DOC}
+            moi_bv = {(r['bo_phan'], r['cap'], r['ma_o']) for r in dong if r['ma_o'] in t.O_GIAM_DOC}
+            nhom_bao_ve = {(bp, cap) for bp, cap, ma in cu_bv ^ moi_bv}
             can_gd += len([r for r in dong if r['ma_o'] in t.O_GIAM_DOC])
             dong = [r for r in dong if r['ma_o'] not in t.O_GIAM_DOC]
             dong += [r for r in cu if r['ma_o'] in t.O_GIAM_DOC]
-        b.set('dong', dong)
         if reset:
             # Không xoá dấu giữ phần giám đốc qua đường reset của người cài đặt.
             # Nếu mất dấu, lượt soạn thường tiếp theo của giám đốc sẽ đè phần cũ.
@@ -211,17 +236,50 @@ def soan_de_xuat(ban=None, tu_dau=0):
                 extras += [x for x in old.get('ngoai_le', []) if x['ma_o'] in t.O_GIAM_DOC]
             if not old and not extras:
                 continue
+            pc_moi[u] = dict(old, ngoai_le=[dict(x) if x.get('nguoi_cap') else _dau(x) for x in extras],
+                             sua_ngoai_le=int(not gd and bool(old.get('sua_ngoai_le')) and
+                             any(x['ma_o'] in t.O_GIAM_DOC for x in old.get('ngoai_le', []))))
+        can_xem = set(nhom_bao_ve)
+        # Thu hẹp dần: giữ nhóm cũ và phân công cũ của người bị ảnh hưởng.
+        # Lần đầu chỉ bỏ ô vượt, không dựng quyền mới để bù cho người bấm.
+        for _ in range(len(nguoi) + len(dong) + 2):
+            loi = _kiem_hieu_dung(nguoi, cu, pc, dong, pc_moi, bool(b.da_soan), thu=True)
+            if not loi:
+                break
+            for n, cam in loi:
+                u = n['user']
+                nhom = set(t.phan_cong(n, pc_moi.get(u, {}).get('kiem_nhiem', [])))
+                can_xem.update(nhom)
+                if b.da_soan:
+                    dong = [r for r in dong if (r['bo_phan'], r['cap']) not in nhom]
+                    dong += [dict(r) for r in cu if (r['bo_phan'], r['cap']) in nhom]
+                else:
+                    dong = [r for r in dong if not ((r['bo_phan'], r['cap']) in nhom and r['ma_o'] in cam)]
+                if u in pc:
+                    pc_moi[u] = deepcopy(pc[u])
+                else:
+                    pc_moi.pop(u, None)
+        _kiem_hieu_dung(nguoi, cu, pc, dong, pc_moi, bool(b.da_soan))
+        b.set('dong', dong)
+        # Giữ cả dấu sửa tay cho nhóm không được phép soạn lại.
+        giu = json.loads(b.nhom_da_sua or '[]')
+        for nhom in can_xem:
+            if list(nhom) not in giu:
+                giu.append(list(nhom))
+        b.nhom_da_sua = json.dumps(giu, ensure_ascii=False)
+        for u, moi in pc_moi.items():
+            if moi == pc.get(u):
+                continue
             p = _person(u)
-            p.set('ngoai_le', [dict(x) if x.get('nguoi_cap') else _dau(x) for x in extras])
-            p.sua_ngoai_le = int(not gd and bool(old.get('sua_ngoai_le')) and
-                                any(x['ma_o'] in t.O_GIAM_DOC for x in old.get('ngoai_le', [])))
-            # Phân công trỏ tới bảng: bảng phải tồn tại trước khi lưu phân công.
+            p.set('ngoai_le', moi.get('ngoai_le', []))
+            p.sua_ngoai_le = moi.get('sua_ngoai_le', 0)
             if b.is_new():
                 b.save(ignore_permissions=True)
             p.save(ignore_permissions=True)
         b.da_soan = 1
         ra = _luu(b)
-        ra.update(can_giam_doc=can_gd, bo_qua_chinh_minh=bo_qua_toi)
+        ra.update(can_giam_doc=can_gd, bo_qua_chinh_minh=bo_qua_toi, nhom_can_xem=len(can_xem),
+                  thong_bao='%s nhóm cần Giám đốc hoặc Chủ công ty xem lại, máy chưa đổi các nhóm này.' % len(can_xem) if can_xem else '')
         return ra
 
 
@@ -263,15 +321,10 @@ def luu_bo_phan(bo_phan=None, cap=None, cac_o=None, ban=None):
         cu = _ds_dong(b)
         trong = [r['ma_o'] for r in cu if (r['bo_phan'], r['cap']) == (bo_phan, cap)]
         _kiem_gd(trong, moi)
-        # Không được tự tăng ô của mình qua đường sửa bảng chung.
-        for n in doc_lo.doc_nguoi([frappe.session.user]):
-            if n['user'] != frappe.session.user:
-                continue
-            p = _phan_cong_lo().get(n['user'], {})
-            if (bo_phan, cap) in t.phan_cong(n, p.get('kiem_nhiem', [])) and set(moi) - set(trong):
-                frappe.throw('Không tự thêm quyền cho mình. Nhờ người có quyền khác sửa nhóm này.', frappe.PermissionError)
-        b.set('dong', [r for r in cu if (r['bo_phan'], r['cap']) != (bo_phan, cap)] +
-              [{'bo_phan': bo_phan, 'cap': cap, 'ma_o': ma} for ma in moi])
+        dong = [r for r in cu if (r['bo_phan'], r['cap']) != (bo_phan, cap)] + [{'bo_phan': bo_phan, 'cap': cap, 'ma_o': ma} for ma in moi]
+        pc = _phan_cong_lo()
+        _kiem_hieu_dung(_nguoi_hien_nay(), cu, pc, dong, pc)
+        b.set('dong', dong)
         nhom = json.loads(b.nhom_da_sua or '[]')
         if [bo_phan, cap] not in nhom:
             nhom.append([bo_phan, cap])
@@ -369,6 +422,10 @@ def luu_nguoi(user=None, kiem_nhiem=None, ngoai_le=None, ban=None):
                 out.append({k: old.get(k) for k in ('ma_o', 'cach', 'ly_do', 'nguoi_cap', 'luc_cap', 'may_soan', 'cho_xem')})
             else:
                 out.append(_dau(dict(r, may_soan=0, cho_xem=0)))
+        pc = _phan_cong_lo()
+        pc_moi = deepcopy(pc)
+        pc_moi[n['user']] = dict(pc.get(n['user'], {}), kiem_nhiem=kn, ngoai_le=out)
+        _kiem_hieu_dung(_nguoi_hien_nay(), _ds_dong(b), pc, _ds_dong(b), pc_moi)
         p.set('kiem_nhiem', kn)
         p.set('ngoai_le', out)
         p.sua_ngoai_le = 1

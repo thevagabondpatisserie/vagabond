@@ -165,6 +165,7 @@ def he_gia(vai=('Accounts Manager',), user='quanly@example.invalid'):
         if field:return [D(dict(r,parent=d.name)) for (ty,n),d in kho.items() if ty==q.PC for r in d.get(field,[])]
         return []
     ds=[nguoi(),nguoi('chua@example.invalid',bp='')]
+    for n in ds:n['hien_nay']=sorted(set(n['hien_nay']) | t.AI_CUNG_VAO)
     with ExitStack() as st:
         st.enter_context(patch.object(frappe,'get_roles',return_value=list(vai)))
         st.enter_context(patch.object(frappe.session,'user',user))
@@ -351,3 +352,60 @@ def bao_ve_giu_nguyen():
         try:q.luu_nguoi(ds[0]['user'],[],[],1)
         except Exception as e:assert 'giữ nguyên quyền' in str(e)
         else:raise AssertionError('sửa người được bảo vệ')
+
+
+@ca('v1130 kiêm nhiệm không được nâng ô bảo vệ gián tiếp')
+def kiem_nhiem_bao_ve():
+    import frappe
+    with he_gia(vai=('Giám đốc',)) as (q,kho,ds,sql,cb):
+        q.soan_de_xuat(0)
+        q.luu_bo_phan('Quầy thử','nhan_vien',['HNGD'],1)
+        with patch.object(frappe,'get_roles',return_value=['Accounts Manager']):
+            try:q.luu_nguoi('nv@example.invalid',[{'bo_phan':'Quầy thử','cap':'nhan_vien'}],[],2)
+            except Exception as e:assert 'bảo vệ' in str(e)
+            else:raise AssertionError('kiêm nhiệm cấp ô giám đốc')
+
+
+@ca('v1130 soạn thường và từ đầu không tự lấy lại ô của mình')
+def soan_tu_tang():
+    import frappe
+    for reset in (0,1):
+        with he_gia(vai=('Giám đốc',)) as (q,kho,ds,sql,cb):
+            q.soan_de_xuat(0)
+            q.luu_bo_phan('Bếp thử','nhan_vien',[],1)
+            q.luu_nguoi('nv@example.invalid',[],[],2)
+            # Thay đổi mẫu chưa đánh dấu sửa để thử cả soạn thường.
+            if not reset:kho[(q.DT,q.TEN)].nhom_da_sua='[]'
+            with patch.object(frappe.session,'user','nv@example.invalid'),patch.object(frappe,'get_roles',return_value=['Accounts Manager']):
+                r=q.soan_de_xuat(3,tu_dau=reset)
+            row=next(x for x in q.xem_truoc()['nguoi'] if x['user']=='nv@example.invalid')
+            assert 'KIT' not in row['de_xuat'], 'tự lấy lại KIT'
+            assert r['nhom_can_xem']>=1
+
+
+@ca('v1130 thu ô bảo vệ qua bỏ kiêm nhiệm cũng bị chặn; bảng xét cả người khác')
+def bot_bao_ve():
+    import frappe
+    with he_gia(vai=('Giám đốc',)) as (q,kho,ds,sql,cb):
+        q.soan_de_xuat(0)
+        q.luu_bo_phan('Quầy thử','nhan_vien',['HNGD'],1)
+        q.luu_nguoi('nv@example.invalid',[{'bo_phan':'Quầy thử','cap':'nhan_vien'}],[],2)
+        with patch.object(frappe,'get_roles',return_value=['Accounts Manager']):
+            for ham in (lambda:q.luu_nguoi('nv@example.invalid',[],[],3),
+                        lambda:q.luu_bo_phan('Quầy thử','nhan_vien',[],3)):
+                # Cửa hiệu dụng vẫn bắt được khi không dựa vào kiểm dòng trực tiếp.
+                with patch.object(q,'_kiem_gd',return_value=None):
+                    try:ham()
+                    except Exception as e:assert 'bảo vệ' in str(e)
+                    else:raise AssertionError('thu ô bảo vệ')
+
+
+@ca('v1130 soạn đầu lấy hiện nay làm mốc tự tăng và vẫn soạn nhóm khác')
+def soan_dau_tu_tang():
+    with he_gia(user='nv@example.invalid') as (q,kho,ds,sql,cb):
+        ds[0]['hien_nay']=sorted(t.AI_CUNG_VAO)
+        r=q.soan_de_xuat(0)
+        rows=q.xem()['dong']
+        assert not any(x['bo_phan']=='Bếp thử' and x['cap']=='nhan_vien' and x['ma_o']=='KIT' for x in rows)
+        assert any(x['bo_phan']=='Quầy thử' and x['ma_o']=='POS' for x in rows)
+        assert r['nhom_can_xem']==1

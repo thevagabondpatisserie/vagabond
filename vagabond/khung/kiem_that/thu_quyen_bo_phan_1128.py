@@ -45,15 +45,19 @@ def _user(tag, ten, vai, bp=None, web=False, profile=None):
 
 @contextmanager
 def _the_gioi():
-    from vagabond import cham_cong, tai_chinh, atelier, nguoi_dung, yeu_cau_ns
+    from vagabond import cham_cong, tai_chinh, atelier, nguoi_dung, yeu_cau_ns, onboard
     tag = uuid.uuid4().hex[:10]
     bp = _bo_phan_rieng('B1bep' + tag)
     bp2 = _bo_phan_rieng('B1quay' + tag)
+    for r in sorted(set(nguoi_dung.GOI_THEO_KEY['bep']['vai']) | {'Giám đốc', 'Accounts Manager'}):
+        if not frappe.db.exists('Role', r):
+            frappe.get_doc({'doctype':'Role','role_name':r,'desk_access':1}).insert(ignore_permissions=True)
+            nen._DA_TAO.append(('Role',r))
     gd = _user(tag, 'duyet', ['Giám đốc', 'Accounts Manager'])
-    kt = _user(tag, 'soan', ['Accounts Manager'])
     role = 'B1 Desk thử ' + tag
     frappe.get_doc({'doctype':'Role','role_name':role,'desk_access':1}).insert(ignore_permissions=True)
     nen._DA_TAO.append(('Role',role))
+    kt = _user(tag, 'soan', ['Accounts Manager', role], bp2)
     profile = frappe.get_doc({'doctype':'Role Profile','role_profile':'B1 profile thử '+tag,
                               'roles':[{'role':r} for r in nguoi_dung.GOI_THEO_KEY['bep']['vai']]}).insert(ignore_permissions=True)
     nen._DA_TAO.append(('Role Profile',profile.name))
@@ -61,12 +65,17 @@ def _the_gioi():
     khac = _user(tag, 'web', [], '', web=True)
     ids = [gd, kt, nv, khac]
     goc, ten = frappe.session.user, 'de-xuat-thu-' + tag
+    for u in ids:
+        frappe.clear_cache(user=u)
+    dung('profile đã trải vai xuống User', set(nguoi_dung.GOI_THEO_KEY['bep']['vai']) <= set(frappe.get_roles(nv)))
+    dung('vai tay ngoài profile còn ở người soạn', role in frappe.get_roles(kt))
+    la('fixture tài khoản web còn là Website User', frappe.db.get_value('User', khac, 'user_type'), 'Website User')
     doc_that = dl.doc_nguoi
     with ExitStack() as stack:
         stack.enter_context(patch.object(q, 'TEN', ten))
         stack.enter_context(patch.object(q, '_bo_phan', return_value=[frappe._dict(name=bp), frappe._dict(name=bp2)]))
         stack.enter_context(patch.object(dl, 'doc_nguoi', side_effect=lambda chi=None: doc_that(ids if chi is None else [u for u in chi if u in ids])))
-        stack.enter_context(nen.singles_rieng(cham_cong.DT_CD, tai_chinh.DT_CAI, atelier.DT_CD))
+        stack.enter_context(nen.singles_rieng(cham_cong.DT_CD, tai_chinh.DT_CAI, atelier.DT_CD, onboard.DT_CD))
         # Huy hiệu không tham gia tính ô, không đếm phiếu của người ngoài fixture.
         stack.enter_context(patch.object(yeu_cau_ns, 'dem_cho_duyet', return_value=0))
         stack.enter_context(patch.object(cham_cong, 'so_dang_ky_cho', return_value=0))
@@ -167,6 +176,8 @@ def cua_quyen():
         # Tài liệu không mở trực tiếp, cả người được dùng dịch vụ cũng phải qua cửa.
         for u in (w['khac'], w['kt'], w['gd']):
             frappe.set_user(u)
+            for method in (client.get, client.get_list, client.insert, client.set_value):
+                frappe.is_whitelisted(method)
             _chan(lambda: client.get(q.DT, w['ten']))
             _chan(lambda: client.get(q.PC, w['nv']))
             _chan(lambda: client.set_value(q.PC, w['nv'], 'sua_ngoai_le', 0))
@@ -226,3 +237,25 @@ def bao_ve_giu_nguyen():
             dung('màn khoá sửa', p['bao_ve'] and not p['sua_duoc'])
             _chan(lambda: q.luu_nguoi(w['gd'], [], [], q.xem()['phien_ban']), 'giữ nguyên quyền')
         la('giữ toàn bộ vai và profile', _vai_toan_bo(), truoc)
+
+
+@ca('v1130 B1 bench: chặn cấp và thu ô bảo vệ qua kiêm nhiệm, soạn lại không tự tăng')
+def gian_tiep():
+    with _the_gioi() as w:
+        q.soan_de_xuat(0)
+        r=q.luu_bo_phan(w['bp2'],'nhan_vien',['HNGD'],1)
+        frappe.set_user(w['kt'])
+        _chan(lambda:q.luu_nguoi(w['nv'],[{'bo_phan':w['bp2'],'cap':'nhan_vien'}],[],r['phien_ban']), 'bảo vệ')
+        frappe.set_user(w['gd'])
+        r=q.luu_nguoi(w['nv'],[{'bo_phan':w['bp2'],'cap':'nhan_vien'}],[],r['phien_ban'])
+        frappe.set_user(w['kt'])
+        _chan(lambda:q.luu_nguoi(w['nv'],[],[],r['phien_ban']), 'bảo vệ')
+        frappe.set_user(w['gd'])
+        r=q.luu_bo_phan(w['bp2'],'nhan_vien',[],r['phien_ban'])
+        q.luu_nguoi(w['kt'],[],[],r['phien_ban'])
+        frappe.set_user(w['kt'])
+        for reset in (0,1):
+            before=next(x for x in q.xem_truoc()['nguoi'] if x['user']==w['kt'])['de_xuat']
+            q.soan_de_xuat(q.xem()['phien_ban'],tu_dau=reset)
+            after=next(x for x in q.xem_truoc()['nguoi'] if x['user']==w['kt'])['de_xuat']
+            dung('không tự tăng khi soạn', set(after)<=set(before))

@@ -25,10 +25,12 @@ def thay_ham(module, name, old, new):
 
 def main():
     q, _, _ = test.nap_dich_vu()
-    probes = [test.cua_dich_vu, test.bot_thang, test.cap_rieng, test.phien_ban, test.khong_ghi_vai, test.bao_ve_giu_nguyen]
+    probes = [test.cua_dich_vu, test.bot_thang, test.cap_rieng, test.phien_ban, test.khong_ghi_vai, test.bao_ve_giu_nguyen, test.kiem_nhiem_bao_ve, test.soan_tu_tang]
     for probe in probes:
         probe()
     mutants = [
+        ('bỏ kiểm ô bảo vệ hiệu dụng', q, '_kiem_hieu_dung', thay_ham(q, '_kiem_hieu_dung', '(truoc ^ sau) & t.O_GIAM_DOC if not gd else set()', 'set()'), test.kiem_nhiem_bao_ve),
+        ('bỏ kiểm tự tăng hiệu dụng', q, '_kiem_hieu_dung', thay_ham(q, '_kiem_hieu_dung', 'sau - truoc if u == frappe.session.user else set()', 'set()'), test.soan_tu_tang),
         ('người bảo vệ bị đổi', t, 'tinh_de_xuat', thay_ham(t, 'tinh_de_xuat', "if set(nguoi.get('vai', ())) & VAI_BAO_VE:", 'if False:'), test.bao_ve_giu_nguyen),
         ('bỏ cửa quyền', q, '_quyen', lambda: None, test.cua_dich_vu),
         ('ngoại lệ bớt thua', t, 'tinh_de_xuat', thay_ham(t,'tinh_de_xuat','((co | them) - bot - THEO_NGUOI)', '((co - bot | them) - THEO_NGUOI)'), test.bot_thang),
@@ -49,8 +51,8 @@ def main():
     try:test.quet_khong_ghi_vai(source)
     except AssertionError:bat.append('ghi vai')
     for probe in probes:probe()
-    print('Bắt %d/6 đột biến: %s. Mã gốc đã được kiểm lại.' % (len(bat), ', '.join(bat)))
-    return 0 if len(bat)==6 else 1
+    print('Bắt %d/8 đột biến: %s. Mã gốc đã được kiểm lại.' % (len(bat), ', '.join(bat)))
+    return 0 if len(bat)==8 else 1
 
 
 if __name__ == '__main__':
