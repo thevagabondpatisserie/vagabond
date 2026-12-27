@@ -28,7 +28,7 @@ Ma trận đo bằng app thật (`/mnt/project-files/phan-quyen-phan-he/nguon/ma
 6. **Chặn thật ở máy chủ** bằng một hàm chung `duoc_vao(ma_o, user)`, gọi ở cửa các hàm whitelist của từng màn, thay dần danh sách vai riêng trong từng mô đun.
 
 ## Luật anh đã chốt, phải giữ
-- Ai cũng vào: Thanh toán nội bộ và Yêu cầu mua (Đặt hàng, 19/08), Đề xuất món mới (07/12), Thiết bị và bảo trì, Báo máy hỏng (16/12, 17/12), Tài khoản, Thông báo, Nhận tin việc qua Zalo, Hoa hồng giới thiệu của mình.
+- Ai cũng vào, kể cả người chưa xếp bộ phận: mục Của tôi (Chấm công, Lịch làm, nút lớn đầu phân hệ Nhân sự, 01/12 và 08/12; thiếu ô này nhân viên mới không vào ca được), Thanh toán nội bộ và Yêu cầu mua (Đặt hàng, 19/08), Đề xuất món mới (07/12), Thiết bị và bảo trì, Báo máy hỏng (16/12, 17/12), Tài khoản, Thông báo, Nhận tin việc qua Zalo, Hoa hồng giới thiệu của mình.
 - Nhận bánh đầu ngày không khoá theo quyền kho (quầy nhận bánh).
 - Sales và Quầy không thấy ô Marketing (27/12). Anh chọn tách: phân hệ "Khách hàng" (Hôm nay, Danh sách gọi, Tra cứu khách, Tìm khách sỉ) và phân hệ "Marketing" (chiến dịch, Zalo, bài đăng, quảng cáo, Food App, món đi kèm, kế hoạch, brief).
 - Kế toán vẫn thấy Thu mua (18/08). Giám đốc vận hành không xem tài chính, không duyệt chi (19/12).
@@ -49,4 +49,9 @@ Ma trận đo bằng app thật (`/mnt/project-files/phan-quyen-phan-he/nguon/ma
 
 ## Câu cần anh chốt trước PR B
 1. Một người ở hai bộ phận (ví dụ quản lý kiêm quầy): cộng quyền cả hai bộ phận.
-2. Người chưa có bộ phận: chỉ thấy các ô "ai cũng vào" và Giao hàng hay không thấy gì thêm.
+2. Người chưa có bộ phận: chỉ thấy các ô "ai cũng vào" ở trên (có Chấm công).
+
+## Cách giao việc
+- Codex viết mã trên máy anh Việt, mỗi PR một nhánh `codex/phan-quyen-<a|b|c>` từ main mới nhất, theo luật AGENTS.md (số phiên bản, sổ tay, cổng kiểm, bàn giao).
+- Claude rà từng PR theo sổ mẫu lỗi và ma trận gói × ô. Merge, deploy chỉ khi anh cho đúng PR.
+- Phần tách Khách hàng và Marketing do Claude làm trước ở nhánh `claude/tach-khach-hang-marketing`. PR A dựng trên main đã có phần đó.
