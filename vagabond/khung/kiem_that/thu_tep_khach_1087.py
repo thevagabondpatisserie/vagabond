@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Bench v1087: gửi ảnh, tài liệu cho khách rồi app xoá sau 30 ngày. Chạy THẬT trên MariaDB và đĩa; hội thoại, tệp đều giả, kênh
+"""Bench v1093: gửi ảnh, tài liệu cho khách rồi app xoá sau 30 ngày. Chạy THẬT trên MariaDB và đĩa; hội thoại, tệp đều giả, kênh
 giả nên không tin nào ra ngoài, việc xoá chỉ nhận đúng hội thoại của ca. Không ghi sổ kế toán."""
 
 import io

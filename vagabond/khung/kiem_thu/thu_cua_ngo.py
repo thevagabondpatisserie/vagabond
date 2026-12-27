@@ -1034,7 +1034,7 @@ CUA_NGO = {
 	# X-Hub-Signature-256); mọi hàm còn lại kiểm vai Sales ở máy chủ.
 	# v964: nút Thử kết nối Pancake, chỉ System Manager; chỉ đọc hội thoại một ngày, không ghi.
 	"pancake_tin.py": ["thu_ket_noi"],
-	# v1087: Sales gửi ảnh, video, tài liệu cho khách; kiểm vai Sales (hop_thu_khach._kiem).
+	# v1093: Sales gửi ảnh, video, tài liệu cho khách; kiểm vai Sales (hop_thu_khach._kiem).
 	"tep_khach.py": ["gui"],
 	# v964: Đã báo bếp, cùng nhóm người với màn Quản lý đơn hàng đặt trước (so_don._kiem_quyen); chỉ chốt dấu YCSX.
 	"don_ve_erp.py": ["da_bao_bep"],

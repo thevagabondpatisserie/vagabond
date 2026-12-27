@@ -670,7 +670,7 @@ def gui_trong_khoa(ht, chu, nguon, nguoi, khoa_gui, du_thao=None, tin_khach_cuoi
 	kênh: bấm hai lần (cùng khoa_gui) thì lần sau trả dòng đã có, không gửi lại.
 	tin_khach_cuoi (trợ lý tự gửi): tin khách mà câu soạn trả lời; khách đã nhắn
 	thêm thì KHÔNG gửi, câu soạn nằm lại chờ Sales (Codex #671).
-	goi (v764 thẻ món, v1087 tệp): {"loai", "msg", "the", "tep"} một tin đúng khuôn kênh; chu là chữ lưu sổ của tin đó.
+	goi (v764 thẻ món, v1093 tệp): {"loai", "msg", "the", "tep"} một tin đúng khuôn kênh; chu là chữ lưu sổ của tin đó.
 	Trả dict {ok, tin, loi, chua_ro, bo_qua}."""
 	frappe.db.sql("select name from `tab%s` where name = %%s for update" % DT_HT, ht)
 	h = frappe.db.get_value(DT_HT, ht, "*", as_dict=True)

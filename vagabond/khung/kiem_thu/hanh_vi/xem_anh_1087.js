@@ -1,4 +1,4 @@
-/* v1087 (anh Việt 27/12/2026): xem ảnh to. Chạy THẬT rndCoTo, rndXemAnh của 07-hop-thoai.js cùng
+/* v1093 (anh Việt 27/12/2026): xem ảnh to. Chạy THẬT rndCoTo, rndXemAnh của 07-hop-thoai.js cùng
    vgbXuLyPopstate của 01-khung-app.js (hai bộ nghe trên một cửa sổ), phần tử và lịch sử trình duyệt giả. */
 'use strict';
 var fs = require('fs'), path = require('path'), vm = require('vm');

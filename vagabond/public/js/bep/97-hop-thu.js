@@ -337,7 +337,7 @@ function htkCss() {
     '.hk-dtg .dt{flex:1;min-width:0}.hk-dtg .dt b{display:block;font-size:15px;font-weight:600}',
     '.hk-dtg .dt span{display:block;font-size:13px;color:var(--ui-text-2,#5a6070);line-height:1.4;overflow-wrap:anywhere}',
     '.hk-dtg .ph{font-size:13px;white-space:nowrap}',
-    /* v1087 (anh Việt 27/12/2026): khung chat ở giữa to như Pancake (khoảng 26, 44, 30 phần trăm) và dùng hết bề ngang
+    /* v1093 (anh Việt 27/12/2026): khung chat ở giữa to như Pancake (khoảng 26, 44, 30 phần trăm) và dùng hết bề ngang
        màn hình. Riêng màn này bỏ mức giữa màn 1160px của giao diện mới (--ui-le-may, 81-ui-b.js). */
     '#vgb:has(.hk-m3){--ui-le-may:16px}',
     '.hk-m3{display:grid;grid-template-columns:clamp(300px,24%,420px) minmax(0,1fr) clamp(360px,27%,480px);gap:12px;height:calc(100vh - 96px);height:calc(100dvh - 96px)}',
@@ -1378,7 +1378,7 @@ function htkVeSoan(el, ht, o) {
     '<button class="chip" data-v="qr" aria-label="Gửi QR"' + tat + '>' + htkIc('scan', 16) + (rong ? 'Gửi QR' : 'QR') + '</button></div>' +
     '<div class="hk-sua" style="display:none"><span>Đang sửa câu trợ lý soạn</span><button class="hk-nb d" data-bosua style="min-height:36px">Bỏ sửa</button></div>' +
     '<div class="hk-tepw"></div>' +
-    /* v1087 (anh Việt 27/12/2026): gửi ảnh, video, tài liệu ngay ở ô soạn như Pancake. */
+    /* v1093 (anh Việt 27/12/2026): gửi ảnh, video, tài liệu ngay ở ô soạn như Pancake. */
     '<div class="o"><button class="dk" data-dk="anh" title="Gửi ảnh" aria-label="Gửi ảnh"' + tat + '>' + (htkIc('image', 20) || 'Ảnh') + '</button>' +
     '<button class="dk" data-dk="tep" title="Gửi video, tài liệu" aria-label="Gửi video, tài liệu"' + tat + '>' + (htkIc('paperclip', 20) || 'Tệp') + '</button>' +
     '<textarea rows="1" data-htksoan="1" placeholder="' + (mo ? (rong ? 'Nhập tin, gõ / ra câu mẫu' : 'Nhập tin nhắn') : 'Không nhắn được lúc này') + '" aria-label="Nội dung tin nhắn"' + (mo ? '' : ' disabled') + '></textarea>' +
@@ -1433,7 +1433,7 @@ function htkVeSoan(el, ht, o) {
     };
   });
 }
-/* ---- v1087 Gửi ảnh, video, tài liệu. Tệp chọn xong nằm chờ ngay trên ô soạn cho Sales nhìn lại, bấm Gửi mới đi.
+/* ---- v1093 Gửi ảnh, video, tài liệu. Tệp chọn xong nằm chờ ngay trên ô soạn cho Sales nhìn lại, bấm Gửi mới đi.
    Mỗi tệp một khoá gửi riêng: mất mạng rồi bấm lại thì khách không nhận hai lần. */
 var HTK_TEP = {}, HTK_TEP_TOI_DA = 10, HTK_TEP_MB = 24;
 function htkTepCho(ht) { return HTK_TEP[ht] || (HTK_TEP[ht] = []); }

@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1087
+## v1093
 - Khách mở link của đơn: thanh toán và trạng thái đơn hàng
 - Chat tư vấn khách: lên đơn và gửi QR thanh toán
 - Chat tư vấn khách: gửi link trả thẻ cho đơn
@@ -28,6 +28,10 @@ Mới: Trên máy tính khung chat ở giữa rộng ra theo màn hình, vùng t
 Sửa: 13 tin máy gửi khách viết trang trọng hơn. | Chat tư vấn khách: tin tự động gửi khách và mời đánh giá Google
 Sửa: Bấm vào ảnh trong khung chat thì phóng to, bấm tiếp vào chỗ cần đọc thì to thêm. Hết chữ [Ảnh] thừa dưới ảnh. | Chat tư vấn khách: gửi ảnh, video, báo giá cho khách
 Sửa: Tin máy gửi cho khách hiện ngay trên khung chat, link trong tin bấm mở được. | Chat tư vấn khách: xem lại đơn đã đặt và tiền của đơn
+
+## v1086
+- Điều chỉnh công thức đang dùng
+Mới: Công thức có nguyên liệu đã ngừng dùng vẫn điều chỉnh được, máy đổi sang món thay đã khai. Ghi sổ xong, các bánh dùng công thức đó tự theo bản mới. | Điều chỉnh công thức đang dùng
 
 ## v1085
 - Bếp đếm 10 món mỗi sáng: Đếm hôm nay

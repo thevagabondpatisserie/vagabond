@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1087 Sales gửi ảnh, video, tài liệu cho khách ngay trong Chat tư vấn khách.
+"""v1093 Sales gửi ảnh, video, tài liệu cho khách ngay trong Chat tư vấn khách.
 
 Anh Việt 27/12/2026: "Cần thêm nút gửi ảnh, nút gửi video, gửi tài liệu (ví dụ như báo giá)?" và "Ảnh thì em cho tự nén,
 tự đổi tên nhé cho nó tối ưu dung lượng, ảnh cũng chỉ giữ 30 ngày thôi thì xoá khỏi hệ thống cho nhẹ bộ nhớ (nhưng vẫn nằm

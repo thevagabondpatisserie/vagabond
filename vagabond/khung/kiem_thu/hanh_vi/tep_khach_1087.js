@@ -1,4 +1,4 @@
-/* v1087: gửi ảnh, video, tài liệu ở ô soạn. Chạy THẬT 97-hop-thu.js trên DOM giả, máy chủ trả lời do ca điều khiển. */
+/* v1093: gửi ảnh, video, tài liệu ở ô soạn. Chạy THẬT 97-hop-thu.js trên DOM giả, máy chủ trả lời do ca điều khiển. */
 'use strict';
 var fs = require('fs'), path = require('path'), vm = require('vm');
 var dg = require('./dom_gia.js');

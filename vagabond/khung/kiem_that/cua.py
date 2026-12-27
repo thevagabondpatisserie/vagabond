@@ -335,6 +335,7 @@ from vagabond.khung.kiem_that import thu_bot_tin_nhom_1071  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_da_xem_1072  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_banh_chup_hinh_1073  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_cong_thuc_hop_1073  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_dieu_chinh_cong_thuc_1086  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_nhac_mon_san_1074  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_bao_cham_cong_1079  # noqa: F401,E402
 # v1082 nhóm chat Zalo, tên người đặt, menu bánh đang có.
@@ -343,5 +344,5 @@ from vagabond.khung.kiem_that import thu_dem_ngay_vao_so_1085  # noqa: F401,E402
 # v1085 trả thẻ OnePay cho đơn trong sổ đơn ERP, một link cho cả đơn.
 from vagabond.khung.kiem_that import thu_the_so_don_1085  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_trich_tin_1085  # noqa: F401,E402
-# v1087 gửi ảnh, video, tài liệu cho khách; app xoá sau 30 ngày.
+# v1093 gửi ảnh, video, tài liệu cho khách; app xoá sau 30 ngày.
 from vagabond.khung.kiem_that import thu_tep_khach_1087  # noqa: F401,E402

@@ -31725,7 +31725,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1087';
+var APPVER = '1093';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -56868,6 +56868,12 @@ function ctHopGiaVon(g) {
     '</div>';
 }
 
+/* v1086: nguyên liệu đã ngừng dùng phải thấy ngay ở đúng dòng, không đợi tới lúc lưu mới báo. */
+function ctDongNgung(m, dangSua) {
+  return m.ngung ? '<div style="font-size:13px;color:#b3261e;margin-top:3px">Đã ngừng dùng' +
+    (dangSua ? '. Xoá dòng này rồi thêm món thay.' : '') + '</div>' : '';
+}
+
 async function scrCongThucXem(name) {
   frame('Công thức', '<div class="emp"><div class="e1">⏳</div></div>');
   var d;
@@ -56889,7 +56895,7 @@ async function scrCongThucXem(name) {
   html += '<div class="sec">Nguyên liệu</div><div class="lst">' + d.dong.map(function (m) {
     return '<div class="li"><div class="lt"><div class="l1">' + h(m.ten || m.ma) + '</div>' +
       '<div class="l2">' + h(m.ma) +
-      (m.note ? ' · <b style="color:#0b6bcb">' + h(m.note) + '</b>' : '') + '</div></div>' +
+      (m.note ? ' · <b style="color:#0b6bcb">' + h(m.note) + '</b>' : '') + '</div>' + ctDongNgung(m, false) + '</div>' +
       '<div style="text-align:right"><div class="amt">' + num(m.sl) + '</div>' +
       '<div class="l2">' + h(m.dvt || '') + '</div></div></div>';
   }).join('') + '</div>';
@@ -56976,7 +56982,7 @@ async function scrCongThucXem(name) {
     try { r = await api('vagabond.cong_thuc.dieu_chinh', { bom_cu: d.bom }); }
     catch (err) { busy(0); return toast(errMsg(err), 7000); }
     busy(0);
-    toast(r.ghi_chu, 5500);
+    toast(r.ghi_chu, 7000);
     var d2;
     try { busy(1); d2 = await api('vagabond.cong_thuc.chi_tiet', { name: r.bom_nhap }); }
     catch (e2) { busy(0); return go(function () { return scrCongThucXem(r.bom_nhap); }, true); }
@@ -57025,7 +57031,7 @@ async function scrCongThucDaXoa(name) {
 function ctNapSua(d) {
   ctE = {
     bom: d.bom, ma: d.ma, ten: d.ten, so_luong: d.so_luong, dvt: d.dvt, moi: 0,
-    dong: d.dong.map(function (m) { return { ma: m.ma, ten: m.ten || m.ma, sl: m.sl, dvt: m.dvt }; })
+    dong: d.dong.map(function (m) { return { ma: m.ma, ten: m.ten || m.ma, sl: m.sl, dvt: m.dvt, ngung: m.ngung }; })
   };
   go(scrCongThucSua, true);
 }
@@ -57071,7 +57077,7 @@ function scrCongThucSua() {
       '<div class="sec">Nguyên liệu</div>' +
       (st.dong.length ? st.dong.map(function (m, i) {
         return '<div class="ic1"><div class="ih"><div class="n">' + (i + 1) + '</div>' +
-          '<div class="in">' + h(m.ten) + '<div class="ig">' + h(m.ma) + '</div></div>' +
+          '<div class="in">' + h(m.ten) + '<div class="ig">' + h(m.ma) + '</div>' + ctDongNgung(m, true) + '</div>' +
           '<div class="del" data-x="' + i + '">&times;</div></div>' +
           '<div class="qw"><div style="flex:1;min-width:0"><div class="lb">Số lượng cho một mẻ</div>' +
           '<div class="qr"><div class="stp"><button data-m="' + i + '">&minus;</button>' +
@@ -57118,6 +57124,8 @@ function scrCongThucSua() {
     };
     async function luu(ghiSo) {
       if (!st.dong.length) return toast('Công thức phải có ít nhất một dòng nguyên liệu.');
+      var ngung = st.dong.filter(function (x) { return x.ngung; });
+      if (ngung.length) return toast('Đã ngừng dùng: ' + ngung.map(function (x) { return x.ten; }).join(', ') + '. Xoá dòng đó rồi thêm món thay.', 7000);
       if (st.dong.some(function (x) { return !(x.sl > 0); })) return toast('Có nguyên liệu chưa nhập số lượng.');
       if (!(st.so_luong > 0)) return toast('Chưa nhập mẻ ra được bao nhiêu.');
       if (ghiSo && !await confirmSheet('Lưu và ghi sổ?',
@@ -91937,6 +91945,7 @@ async function dxDieuChinh(bom) {
   busy(1);
   try { var r = await api('vagabond.de_xuat_cong_thuc.tu_cong_thuc', { bom: bom }); busy(0); }
   catch (e) { busy(0); return toast(errMsg(e), 6000); }
+  if (r.ghi_chu) toast(r.ghi_chu, 7000);
   DX.f = { name: '', loai: 'Điều chỉnh', bom_goc: bom, ten_banh: r.ten_banh, trang_thai: 'Nháp', du_lieu: r.du_lieu, me: r.me, dvt_me: r.dvt,
     ly_do: '', ma_tp: {}, gia: {}, thieu_gia: [], quyen: { sua: 1, duyet: ctGhiSoDuoc() ? 1 : 0 } };
   DX.goiY = {};
@@ -109950,7 +109959,7 @@ function htkCss() {
     '.hk-dtg .dt{flex:1;min-width:0}.hk-dtg .dt b{display:block;font-size:15px;font-weight:600}',
     '.hk-dtg .dt span{display:block;font-size:13px;color:var(--ui-text-2,#5a6070);line-height:1.4;overflow-wrap:anywhere}',
     '.hk-dtg .ph{font-size:13px;white-space:nowrap}',
-    /* v1087 (anh Việt 27/12/2026): khung chat ở giữa to như Pancake (khoảng 26, 44, 30 phần trăm) và dùng hết bề ngang
+    /* v1093 (anh Việt 27/12/2026): khung chat ở giữa to như Pancake (khoảng 26, 44, 30 phần trăm) và dùng hết bề ngang
        màn hình. Riêng màn này bỏ mức giữa màn 1160px của giao diện mới (--ui-le-may, 81-ui-b.js). */
     '#vgb:has(.hk-m3){--ui-le-may:16px}',
     '.hk-m3{display:grid;grid-template-columns:clamp(300px,24%,420px) minmax(0,1fr) clamp(360px,27%,480px);gap:12px;height:calc(100vh - 96px);height:calc(100dvh - 96px)}',
@@ -110991,7 +111000,7 @@ function htkVeSoan(el, ht, o) {
     '<button class="chip" data-v="qr" aria-label="Gửi QR"' + tat + '>' + htkIc('scan', 16) + (rong ? 'Gửi QR' : 'QR') + '</button></div>' +
     '<div class="hk-sua" style="display:none"><span>Đang sửa câu trợ lý soạn</span><button class="hk-nb d" data-bosua style="min-height:36px">Bỏ sửa</button></div>' +
     '<div class="hk-tepw"></div>' +
-    /* v1087 (anh Việt 27/12/2026): gửi ảnh, video, tài liệu ngay ở ô soạn như Pancake. */
+    /* v1093 (anh Việt 27/12/2026): gửi ảnh, video, tài liệu ngay ở ô soạn như Pancake. */
     '<div class="o"><button class="dk" data-dk="anh" title="Gửi ảnh" aria-label="Gửi ảnh"' + tat + '>' + (htkIc('image', 20) || 'Ảnh') + '</button>' +
     '<button class="dk" data-dk="tep" title="Gửi video, tài liệu" aria-label="Gửi video, tài liệu"' + tat + '>' + (htkIc('paperclip', 20) || 'Tệp') + '</button>' +
     '<textarea rows="1" data-htksoan="1" placeholder="' + (mo ? (rong ? 'Nhập tin, gõ / ra câu mẫu' : 'Nhập tin nhắn') : 'Không nhắn được lúc này') + '" aria-label="Nội dung tin nhắn"' + (mo ? '' : ' disabled') + '></textarea>' +
@@ -111046,7 +111055,7 @@ function htkVeSoan(el, ht, o) {
     };
   });
 }
-/* ---- v1087 Gửi ảnh, video, tài liệu. Tệp chọn xong nằm chờ ngay trên ô soạn cho Sales nhìn lại, bấm Gửi mới đi.
+/* ---- v1093 Gửi ảnh, video, tài liệu. Tệp chọn xong nằm chờ ngay trên ô soạn cho Sales nhìn lại, bấm Gửi mới đi.
    Mỗi tệp một khoá gửi riêng: mất mạng rồi bấm lại thì khách không nhận hai lần. */
 var HTK_TEP = {}, HTK_TEP_TOI_DA = 10, HTK_TEP_MB = 24;
 function htkTepCho(ht) { return HTK_TEP[ht] || (HTK_TEP[ht] = []); }

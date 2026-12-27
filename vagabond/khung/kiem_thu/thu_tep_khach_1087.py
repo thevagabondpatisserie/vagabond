@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1087 (anh Việt 27/12/2026): nút gửi ảnh, video, tài liệu trong Chat tư vấn khách; ảnh tự nén, tự đổi tên, app xoá sau 30 ngày."""
+"""v1093 (anh Việt 27/12/2026): nút gửi ảnh, video, tài liệu trong Chat tư vấn khách; ảnh tự nén, tự đổi tên, app xoá sau 30 ngày."""
 
 import io
 import json
@@ -28,7 +28,7 @@ def _nem(cau="", *a, **k):
 	raise Nem(cau)
 
 
-@ca("v1087 đoán loại theo RUỘT tệp: đổi đuôi không lừa được, tệp lạ và ảnh HEIC bị từ chối")
+@ca("v1093 đoán loại theo RUỘT tệp: đổi đuôi không lừa được, tệp lạ và ảnh HEIC bị từ chối")
 def _doan():
 	for b, ten, mong in ((b"\xff\xd8\xff\xe0", "a.pdf", ("anh", "jpg")), (b"\x89PNG\r\n\x1a\n", "a", ("anh", "png")), (b"RIFF0000WEBPVP8 ", "a", ("anh", "webp")),
 			(b"RIFF0000WAVEfmt ", "a.webp", ("", "")), (MP4, "a.txt", ("video", "mp4")), (b"\x00\x00\x00\x14ftypqt  0000", "a", ("video", "mov")),
@@ -37,7 +37,7 @@ def _doan():
 		la("%r %s" % (b[:8], ten), K.doan(b, ten), mong)
 
 
-@ca("v1087 kênh không nhận thì báo trước bằng việc cần làm; qua Pancake chỉ giữ trần chung")
+@ca("v1093 kênh không nhận thì báo trước bằng việc cần làm; qua Pancake chỉ giữ trần chung")
 def _chan():
 	def c(kenh, loai, duoi, mb, pc=False):
 		return K.cau_chan(kenh, pc, loai, duoi, int(mb * K.MB), "Kênh")
@@ -51,7 +51,7 @@ def _chan():
 	dung("tệp lạ", "Chỉ gửi được ảnh" in c("facebook", "", "", 1))
 
 
-@ca("v1087 tên tệp: ảnh và video bỏ tên máy ảnh, tài liệu giữ ý, không dấu, có ngày")
+@ca("v1093 tên tệp: ảnh và video bỏ tên máy ảnh, tài liệu giữ ý, không dấu, có ngày")
 def _ten():
 	la("ảnh", K.ten_dep("anh", "jpg", "IMG_0001.HEIC", "27-12-2026"), "the-vagabond_anh_27-12-2026.jpg")
 	t = K.ten_dep("tai_lieu", "pdf", "Báo giá tiệc Tết/../x.pdf", "27-12-2026")
@@ -59,7 +59,7 @@ def _ten():
 	la("tên rỗng", K.ten_dep("tai_lieu", "pdf", "", "27-12-2026"), "the-vagabond_tai-lieu_27-12-2026.pdf")
 
 
-@ca("v1087 thân tin đúng khuôn từng kênh")
+@ca("v1093 thân tin đúng khuôn từng kênh")
 def _than():
 	la("messenger ảnh", K.than_url("facebook", "anh", "U", "T"), {"attachment": {"type": "image", "payload": {"url": "U"}}})
 	la("instagram tài liệu", K.than_url("instagram", "tai_lieu", "U", "T")["attachment"]["type"], "file")
@@ -68,7 +68,7 @@ def _than():
 	la("zalo ảnh", K.than_url("zalo", "anh", "U", "T")["attachment"]["payload"]["elements"], [{"media_type": "image", "url": "U"}])
 
 
-@ca("v1087 nén ảnh: cạnh dài 1600, dưới 900 KB, bỏ thông tin chụp, PNG trong suốt ra nền trắng; ảnh đã nhỏ giữ nguyên")
+@ca("v1093 nén ảnh: cạnh dài 1600, dưới 900 KB, bỏ thông tin chụp, PNG trong suốt ra nền trắng; ảnh đã nhỏ giữ nguyên")
 def _nen():
 	try:
 		from PIL import Image
@@ -121,7 +121,7 @@ def _gui(kq=None, cu=None, b=PDF, ten="Báo giá.pdf", khoa="K1", kenh="facebook
 			return str(e), viec
 
 
-@ca("v1087 gửi được: cất một tệp, tin ghi link, đi qua cửa gửi chung với đúng khoá; tệp giữ lại cho Sales xem")
+@ca("v1093 gửi được: cất một tệp, tin ghi link, đi qua cửa gửi chung với đúng khoá; tệp giữ lại cho Sales xem")
 def _gui_duoc():
 	kq, v = _gui()
 	(a, goi), = v["gui"]
@@ -130,7 +130,7 @@ def _gui_duoc():
 	la("không xoá", (len(v["cat"]), v["bo"], kq["tep"]), (1, [], "https://a.vi-du/files/x.pdf"))
 
 
-@ca("v1087 bấm lại: khoá đã gửi, đang gửi hay chưa rõ thì KHÔNG cất thêm tệp, KHÔNG mang tệp đi gửi; khoá Lỗi thì gửi lại được")
+@ca("v1093 bấm lại: khoá đã gửi, đang gửi hay chưa rõ thì KHÔNG cất thêm tệp, KHÔNG mang tệp đi gửi; khoá Lỗi thì gửi lại được")
 def _bam_lai():
 	for tt in ("Đã gửi", "Đang gửi", "Chưa rõ"):
 		kq, v = _gui(cu={"trang_thai": tt, "loai": "Tệp", "noi_dung": "[Tệp đính kèm]", "tep": "U"})
@@ -139,7 +139,7 @@ def _bam_lai():
 	la("Lỗi gửi lại", (len(v["cat"]), v["gui"][0][1]["loai"]), (1, "Tệp"))
 
 
-@ca("v1087 kênh từ chối thì bỏ tệp vừa cất; chưa rõ thì giữ; hai lượt cùng lúc thì bỏ bản thừa")
+@ca("v1093 kênh từ chối thì bỏ tệp vừa cất; chưa rõ thì giữ; hai lượt cùng lúc thì bỏ bản thừa")
 def _tu_choi():
 	kq, v = _gui(kq={"ok": 0, "tin": "T1", "loi": "Từ chối"}, sau="https://a.vi-du/files/x.pdf")
 	la("bỏ tệp, xoá link chết", (v["bo"], v["dat"]), (["F1"], [(H.DT_TIN, "T1", "tep", "")]))
@@ -149,14 +149,14 @@ def _tu_choi():
 	la("lặp", (v["bo"], kq["tep"], v["dat"]), (["F1"], "U-KIA", []))
 
 
-@ca("v1087 chặn trước khi cất: tệp lạ, quá nặng, quá giờ được nhắn, thiếu khoá đều không cất và không gửi")
+@ca("v1093 chặn trước khi cất: tệp lạ, quá nặng, quá giờ được nhắn, thiếu khoá đều không cất và không gửi")
 def _chan_truoc():
 	for ten, k in (("lạ", {"b": b"MZ"}), ("nặng", {"b": PDF + b"0" * K.TRAN}), ("quá giờ", {"chan": "Quá 24 giờ"}), ("thiếu khoá", {"khoa": ""}), ("instagram word", {"kenh": "instagram", "b": b"PK\x03\x04", "ten": "a.docx"})):
 		kq, v = _gui(**k)
 		la(ten, (isinstance(kq, str), v["cat"], v["gui"]), (True, [], []))
 
 
-@ca("v1087 đưa tới kênh: Pancake hai bước, tin mang mã tệp và không mang chữ; đưa tệp hỏng thì chắc chắn chưa gửi")
+@ca("v1093 đưa tới kênh: Pancake hai bước, tin mang mã tệp và không mang chữ; đưa tệp hỏng thì chắc chắn chưa gửi")
 def _pancake():
 	goi = []
 
@@ -185,7 +185,7 @@ def _pancake():
 					la(ten, (type(e), len(goi)), (lop, so))
 
 
-@ca("v1087 Messenger đẩy thẳng tài liệu để khách thấy tên sạch; ảnh gửi theo link; Zalo OA đưa tệp lên trước")
+@ca("v1093 Messenger đẩy thẳng tài liệu để khách thấy tên sạch; ảnh gửi theo link; Zalo OA đưa tệp lên trước")
 def _kenh():
 	ra = []
 	h = Doi(kenh="facebook", ma_khach_kenh="9")
@@ -200,7 +200,7 @@ def _kenh():
 		la("zalo", ra[2]["attachment"], {"type": "file", "payload": {"token": "MA"}})
 
 
-@ca("v1087 bench không gửi tệp ra ngoài: cờ kiểm thật chặn trước khi tới kênh")
+@ca("v1093 bench không gửi tệp ra ngoài: cờ kiểm thật chặn trước khi tới kênh")
 def _chan_bench():
 	with um.patch.object(H.frappe, "flags", Doi(vagabond_kiem_that=1), create=True), um.patch.object(K, "gui_kenh", _nem):
 		try:
@@ -210,7 +210,7 @@ def _chan_bench():
 			pass
 
 
-@ca("v1087 cửa gui: kiểm quyền trước khi đọc tệp; kênh từ chối thì báo lỗi, không đánh dấu đã trả lời")
+@ca("v1093 cửa gui: kiểm quyền trước khi đọc tệp; kênh từ chối thì báo lỗi, không đánh dấu đã trả lời")
 def _cua():
 	thu_tu = []
 	yc = types.SimpleNamespace(files={"tep": types.SimpleNamespace(stream=io.BytesIO(PDF), filename="a.pdf")})
@@ -232,14 +232,14 @@ def _cua():
 	la("không có quyền", (chay({"ok": 1}, lambda: _nem("quyền")), thu_tu), ("quyền", []))
 
 
-@ca("v1087 màn thật: chọn tệp thấy trước, gửi đúng thứ tự, lỗi giữ khoá, tệp quá 30 ngày có câu báo")
+@ca("v1093 màn thật: chọn tệp thấy trước, gửi đúng thứ tự, lỗi giữ khoá, tệp quá 30 ngày có câu báo")
 def _man():
 	r = subprocess.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "tep_khach_1087.js")], capture_output=True, text=True, timeout=60)
 	la("node", r.stderr[-600:], "")
 	la("mọi điều", [k for k, v in json.loads(r.stdout or '{"rong":0}').items() if v is not True], [])
 
 
-@ca("v1087 xem ảnh to: bấm ảnh thì phóng tới chỗ vừa bấm, bấm lần nữa về vừa màn; dấu nhân, nền tối, Esc, nút quay lại đều đóng")
+@ca("v1093 xem ảnh to: bấm ảnh thì phóng tới chỗ vừa bấm, bấm lần nữa về vừa màn; dấu nhân, nền tối, Esc, nút quay lại đều đóng")
 def _xem_anh():
 	r = subprocess.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "xem_anh_1087.js")], capture_output=True, text=True, timeout=60)
 	la("node", r.stderr[-600:], "")
@@ -266,7 +266,7 @@ def _hai_anh(vong_giua=None):
 	return kho, kenh, goi, Moi
 
 
-@ca("v1087 Codex #1069: tin vọng của ảnh A (Chưa rõ) tới lúc ảnh B đang gửi thì KHÔNG nhận nhầm là B; kênh từ chối B thì B là Lỗi")
+@ca("v1093 Codex #1069: tin vọng của ảnh A (Chưa rõ) tới lúc ảnh B đang gửi thì KHÔNG nhận nhầm là B; kênh từ chối B thì B là Lỗi")
 def _vong_nham():
 	import datetime as dt
 
@@ -286,7 +286,7 @@ def _vong_nham():
 		la("A vẫn Chưa rõ, bấm lại không gửi nữa", (bang[a["tin"]]["trang_thai"], H.gui_trong_khoa("HT-1", "[Ảnh]", "Sales", "s@x", "ka", goi=goi).get("lap")), ("Chưa rõ", 1))
 
 
-@ca("v1087 ảnh đã gửi xong: tin vọng tới trễ không đẻ dòng thứ hai")
+@ca("v1093 ảnh đã gửi xong: tin vọng tới trễ không đẻ dòng thứ hai")
 def _vong_thuong():
 	import datetime as dt
 

@@ -400,7 +400,7 @@ def nhac_quet():
 
 def gui(h, chu, tep=None):
 	"""Trả lời một hội thoại qua Pancake. Trả mã tin; lỗi ném đúng lớp của cửa gửi.
-	tep (v1087): (tên, nội dung, kiểu). Pancake nhận tệp hai bước, và một tin chỉ mang chữ HOẶC tệp."""
+	tep (v1093): (tên, nội dung, kiểu). Pancake nhận tệp hai bước, và một tin chỉ mang chữ HOẶC tệp."""
 	from vagabond import hop_thu_khach as H
 
 	trang, tok = _khai(H.cd(), h.kenh)

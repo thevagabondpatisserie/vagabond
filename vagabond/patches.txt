@@ -863,4 +863,5 @@ vagabond.patches.dong_bo_cau_truc #v1082
 vagabond.patches.dong_bo_cau_truc #v1084
 vagabond.patches.dong_bo_cau_truc #v1085
 vagabond.patches.v1085_tin_dem_kho
-vagabond.patches.dong_bo_cau_truc #v1087
+vagabond.patches.dong_bo_cau_truc #v1086
+vagabond.patches.dong_bo_cau_truc #v1093
