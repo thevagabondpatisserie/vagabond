@@ -6,6 +6,7 @@ web, tệp giấy phép buộc vào khách và có tên hồ sơ. Dữ liệu gi
 """
 
 import base64
+import io
 import json
 import random
 import uuid
@@ -61,7 +62,13 @@ def _gpkd():
 	tag = "".join(random.choice("abcdefghijklmnop") for _ in range(6))
 	sales, kho = _nguoi(tag, "sales-gp", ["Sales User"]), _nguoi(tag, "kho-gp", ["Stock User"])
 	kh = _khach("Quán giấy phép %s" % tag, 1)
-	nd = base64.b64encode(b"%PDF-1.4\n% giay phep gia\n%%EOF\n").decode()
+	# PDF thật một trang trống: Frappe mở PDF ra soát trước khi lưu, ruột giả bị từ chối.
+	from pypdf import PdfWriter
+	w, bo = PdfWriter(), io.BytesIO()
+	w.add_blank_page(72, 72)
+	w.add_metadata({"/Title": "giay phep gia %s" % tag})
+	w.write(bo)
+	nd = base64.b64encode(bo.getvalue()).decode()
 	with _Doi(sales):
 		url = tep_dinh_kem.nap_tam("GPKD scan (1).pdf", nd, "kt1095")["url"]
 		tep = frappe.db.get_value("File", {"file_url": url}, "name")
