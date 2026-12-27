@@ -277,6 +277,9 @@ TIN = {
 	# v732: món mới đã có mã, hoặc đề xuất của Bán hàng bị trả lại (de_xuat_mon.py).
 	"bh_mon_moi": ("Bán hàng, cửa hàng", "Đề xuất món mới: đã có mã hoặc bị trả lại",
 		"Kế toán tạo mã cho món mới, hoặc trả lại đề xuất kèm lý do: tên món, mã, người đề xuất. Giá bán xem trên app.", "thong_bao", "ban_hang"),
+	# v1100: menu đặt trước theo tháng (menu_dat_truoc.py), gửi riêng người giữ mảng, không vào nhóm.
+	"bh_menu_dat_truoc": ("Bán hàng, cửa hàng", "Menu đặt trước trên web chờ duyệt",
+		"08:40, từ ngày 20 mỗi tháng, 3 ngày một lần: menu bánh khách đặt trước của tháng sau chưa duyệt.", "viec", "ban_hang"),
 	"bh_banh_co_san": ("Bán hàng, cửa hàng", "Bánh có sẵn hôm nay, kèm ảnh bánh",
 		"Nhiều nhất 2 tin mỗi ngày, từ 09:00 và từ 15:00, khi số bán được đổi: ảnh từng bánh, số còn.", "ban_tin", "ban_hang"),
 	# v838: máy của cửa hàng báo hỏng, hoặc quá hạn vệ sinh quá bậc một (bao_tri.py).
@@ -512,6 +515,8 @@ TIN_GOP, GOP = tin_gop.dung_danh_muc(TIN, BO_PHAN)
 # gửi. Mã kiểm -> hàm(nguon) trả True nếu việc vẫn cần làm. Chỉ tra trong bảng
 # này, không gọi hàm theo tên tuỳ ý.
 DIEU_KIEN = {
+	# v1100: menu tháng đó đã duyệt thì bỏ tin nhắc.
+	"menu_dat_truoc_con_cho": "vagabond.menu_dat_truoc.con_cho",
 	# v1071: phiếu nhập đã ghi sổ hoặc đã xoá trước giờ gom thì bỏ tin chờ đếm.
 	"pnk_cho_dem": "vagabond.tin_kho.con_cho_dem",
 	# v949: brief thiết kế đã sang bước khác thì bỏ tin của bước cũ.

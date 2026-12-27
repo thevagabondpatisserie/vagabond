@@ -600,7 +600,7 @@ def danh_muc(ton):
 	tron_mon(cakes, m.get("nhom"))
 	dt = ((m.get("dat_truoc") or {}).get("nhom")) or []
 	tron_mon(cakes, dt)
-	truoc, rf, mai, xa, nhan_xa = {}, {}, {}, {}, {}
+	truoc, rf, mai, xa, nhan_xa, xa_thang = {}, {}, {}, {}, {}, {}
 	for g in dt:
 		for y in g.get("sizes") or []:
 			if (y.get("con") or 0) > 0:
@@ -613,6 +613,7 @@ def danh_muc(ton):
 				xa[y.get("ma")] = y.get("con_xa") or 0
 			if y.get("xa_ngay") is not None:
 				nhan_xa[y.get("ma")] = y["xa_ngay"]
+				xa_thang[y.get("ma")] = y.get("xa_thang")
 	db = m.get("dac_biet") or []
 	da_co = set(id(c) for c in cakes)
 	tron_mon(cakes, db)
@@ -627,7 +628,7 @@ def danh_muc(ton):
 	return {"cakes": cakes, "hom_nay": hom_nay, "truoc": truoc, "rf": rf, "mai": mai, "xa": xa, "dbt": dbt, "chi_hien": chi_hien,
 		"co_truoc": chi_hien or bool(truoc),
 		# v1096: ngày xa theo trần mỗi ngày (dat_xa_web): số còn của ngày đã có đơn, ngày cuối và trần.
-		"nhan_xa": nhan_xa, "mo_xa": (m.get("dat_truoc") or {}).get("xa")}
+		"nhan_xa": nhan_xa, "xa_thang": xa_thang, "mo_xa": (m.get("dat_truoc") or {}).get("xa")}
 
 
 def _khung_ok(lech, khung, gio_nay):
@@ -681,7 +682,9 @@ def _so_xa(dm, ma, i, bay):
 	iso = _iso_ngay_thu(bay, i)
 	if da is None or not mo or i <= SO_NGAY_DAT_TRUOC or iso > mo["den"]:
 		return 0
-	return da.get(iso, mo["tran"])
+	# v1100: mỗi tháng một trần (menu đã duyệt); thiếu bảng tháng thì theo trần chung.
+	thang = (dm.get("xa_thang") or {}).get(ma)
+	return da.get(iso, mo["tran"] if thang is None else thang.get(iso[:7], 0))
 
 
 def _so_ngay_lich(dm, bay):

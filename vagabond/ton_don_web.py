@@ -247,15 +247,20 @@ def _kiem_xa(hang, ten, ng, nay, dong_btp):
     cuoi = dat_xa_web.ngay_cuoi(ch, nay)
     if not cuoi:
         return chan_dat_truoc_ngay_xa(hang, ten, ng)
-    nhan = dat_xa_web.ma_nhan(dong_btp, nay)
+    nhan = dat_xa_web.ma_nhan(dong_btp, nay, ch)
     nhac = chan_dat_truoc_ngay_xa([h for h in hang if h["variation_id"] not in nhan], ten, ng)
     hang = [h for h in hang if h["variation_id"] in nhan]
     if ng > cuoi:
         return nhac + ["%s nhận đặt trước tới hết ngày %s. Quý khách vui lòng chọn ngày nhận sớm hơn."
-                       % (nhan[m], cuoi.strftime("%d/%m/%Y")) for m in dict.fromkeys(h["variation_id"] for h in hang)]
+                       % (nhan[m]["ten"], cuoi.strftime("%d/%m/%Y")) for m in dict.fromkeys(h["variation_id"] for h in hang)]
+    # v1100: bánh có nhận xa nhưng menu tháng này không chọn.
+    khong = [h for h in hang if not dat_xa_web.tran_ngay(nhan, h["variation_id"], ng)]
+    nhac += ["%s chưa nhận đặt trước cho ngày %s. Quý khách vui lòng chọn ngày nhận khác." % (nhan[m]["ten"], ng.strftime("%d/%m/%Y"))
+             for m in dict.fromkeys(h["variation_id"] for h in khong)]
+    hang = [h for h in hang if h not in khong]
     if hang:
         giu = dat_xa_web.da_giu(ng, ng).get(ng.isoformat()) or {}
-        thieu, _dong = giu_ton_web.tinh(hang, {m: (ch["tran"], t) for m, t in nhan.items()}, giu)
+        thieu, _dong = giu_ton_web.tinh(hang, {m: (dat_xa_web.tran_ngay(nhan, m, ng), v["ten"]) for m, v in nhan.items()}, giu)
         nhac += giu_ton_web._cau_thieu(thieu, ng)
     return nhac
 
