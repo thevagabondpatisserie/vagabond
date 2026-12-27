@@ -46,6 +46,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tai_lai_1006,
 	thu_goi_gdvh_914, thu_chan_leo_quyen_946,
 	thu_giay_bep_929,
+	thu_giay_bo_1095,
 	thu_so_don_erp_965,
 	thu_in_bep_948,
 	thu_cham_vip_zalo_914,
@@ -272,6 +273,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_nen_moi_1042,
 	thu_so_don_sua_828,
 	thu_so_don_con_lam_793,
+	thu_mot_man_don_hang_1090,
+	thu_chong_nham_1090,
 	# v747 đơn chat lên thẳng ERP, phiếu đặt mã CHT (anh Việt duyệt 08/12/2026).
 	thu_don_chat_erp_747,
 	thu_ma_don_vgb_778,
@@ -788,6 +791,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_shipper_don_minh_942,
 	# v929 In giấy cho bếp: 5 mẫu A4 bếp ghi tay, in ngay từ app (anh Việt 21/12/2026).
 	thu_giay_bep_929,
+	thu_giay_bo_1095,
 	# v965 bỏ hẳn Pancake, sổ đơn ERP (anh Việt 22/12/2026).
 	thu_so_don_erp_965,
 	# v943 mục hồ sơ Bổ sung trong 30 ngày, nhắc trên màn Chấm công (anh Việt 22/12/2026).
@@ -840,6 +844,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tem_nhan_banh_1091,
 	thu_dieu_chinh_cong_thuc_1086,
 	thu_tim_theo_hang_1092,
+	# v1096 web nhận bánh ổ đặt trước tới 31/01, có trần mỗi ngày (anh Việt chọn 27/12/2026).
+	thu_dat_xa_web_1096,
 )
 
 

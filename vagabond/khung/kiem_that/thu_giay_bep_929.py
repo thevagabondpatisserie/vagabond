@@ -211,6 +211,23 @@ def _ycsx():
 	if frappe.get_meta("Item").has_field("custom_bep_phu_trach"):
 		frappe.db.set_value("Item", mon, "custom_bep_phu_trach", "Bếp Pastry", update_modified=False)
 		dung("món khai Bếp Pastry vào tờ Bếp Pastry", "<div>Bếp Pastry</div>" in giay_bep.tep_ycsx(ngay, "so_lenh")["html"])
+	# v1095 bộ theo bánh: bánh và bán thành phẩm đặt thẳng đều có dòng; lượng khớp Sổ kho máy soạn.
+	la("danh sách bộ theo bánh", sorted((x["ma"], x["cac_ma"]) for x in t["bo"]), sorted([(btp, [btp]), (mon, [mon])]))
+	bo = giay_bep.soan_bo(*giay_bep._du_lieu_bo(giay_bep._ycsx(ngay)))
+	la("hai nơi cùng dùng thì một mục Dùng chung, đủ 2.200 g như Sổ kho", [(k["ma"], round(k["can"], 3), len(k["cho"])) for x in bo for k in x["khoi"]], [(btp, 2200.0, 2)])
+	rb = giay_bep.tep_bo_banh(ngay, json.dumps([mon]))
+	dung("chỉ in bánh: cần 1.200 g, dòng ráp ghi theo Kg", "Hôm nay cần: 1.200 gram (3 mẻ)" in rb["html"] and "0,15 kg" in rb["html"] and "1,2 kg" in rb["html"])
+	la("số tờ khớp giấy", rb["so_to"], rb["html"].count('<div class="to">'))
+	if frappe.get_meta("Item").has_field("custom_bep_phu_trach"):
+		frappe.db.set_value("Item", btp, "custom_bep_phu_trach", "Bếp Baker", update_modified=False)
+		hb = giay_bep.tep_bo_banh(ngay, json.dumps([mon]), "Bếp Baker")["html"]
+		dung("phần Bếp Baker của bánh Bếp Pastry nằm ở xấp Baker", btp in hb and "PHẦN BẾP BAKER LÀM CHO BÁNH" in hb and "Ráp bánh" not in hb)
+	for sai in ((ngay, "[]"), (ngay, json.dumps([mon_trong])), ("2096-01-01", json.dumps([mon])), (ngay, json.dumps([mon]), "Bếp không có")):
+		try:
+			giay_bep.tep_bo_banh(*sai)
+			dung("in bộ %s phải bị chặn" % (sai,), False)
+		except frappe.ValidationError:
+			pass
 	r3 = giay_bep.tep_can_me_chon(json.dumps([btp, mon]), 1)
 	la("in chung BTP, thành phẩm, tờ trống", (r3["so_to"], r3["html"].count('<div class="trang tp">')), (3, 1))
 	la("in món chọn + 2 tờ trống", (r2["so_to"], r2["html"].count('<div class="trang">'), r2["html"].count("page-break-before:always")), (3, 1, 2))

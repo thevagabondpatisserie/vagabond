@@ -61,6 +61,7 @@ function nap2() {
   vm.runInContext([
     'var VGB_SO_VE = 0;', ham(K, 'vgbManNay'), 'var hngdKq = null, dtgChiTiet = {};',
     ham(doc('58-crm.js'), 'hngdDaXem'), ham(doc('41-duyet-don-tang.js'), 'dtgBam'),
+    ham(doc('63-don-dat-truoc.js'), 'sddConXem'), 'function sddRong() { return false; }',
     ham(doc('63-don-dat-truoc.js'), 'sddXem'),
     'function roiMan() { VGB_SO_VE++; }',
   ].join('\n'), g);

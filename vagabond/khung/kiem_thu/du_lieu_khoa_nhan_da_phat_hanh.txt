@@ -848,6 +848,8 @@ dat_truoc_con_mai_ngan
 dat_truoc_het_ngay
 dat_truoc_het_ngay_chon
 dat_truoc_khac_ngay
+dat_truoc_khac_ngay_xa
+dat_truoc_ngay_het
 dat_truoc_ngay_me
 dat_truoc_tu_mai
 db630_bot_khach

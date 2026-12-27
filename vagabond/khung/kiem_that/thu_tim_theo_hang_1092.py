@@ -74,3 +74,39 @@ def _quyen_1092():
 		finally:
 			frappe.set_user("Administrator")
 			frappe.local.vgb_hang_cua_mon = None
+
+
+@ca("v1098 tên hàng trên hoá đơn đã mua và trong bảng nối tên hàng ra món dù không ai khai hãng; huỷ hoá đơn thì thôi nhớ")
+def _nho_da_mua_1098():
+	from vagabond.khung.kiem_that import thu_ten_hang_ncc_991 as M
+
+	def chu():
+		return "zq" + "".join(c for c in frappe.generate_hash(length=24) if c.isalpha())[:8]
+	h1, h2, h3 = chu(), chu(), chu()
+
+	def tim(q):
+		frappe.cache().delete_value(K.KHOA_DA_MUA)
+		frappe.local.vgb_hang_cua_mon = None
+		return [r["name"] for r in K.tim("Item", q, cot='["name", "item_name"]', filters='{"disabled": 0}')]
+	try:
+		with um.patch.object(M, "X", "Kem thử hiệu %s 1L" % h1), um.patch.object(M, "Y", "Kem thử hiệu %s 500ml" % h2):
+			w = M._the_gioi(False)
+		la("hãng trên hoá đơn", tim(h1), [w.mon])
+		la("tên kèm hãng", tim("kem " + h2), [w.mon])
+		la("tên lạ", tim(h3), [])
+		ax = frappe.get_doc({"doctype": "MInvoice NCC Map", "supplier_mst": "0000001098", "ten_ncc": "Kem hiệu " + h3, "item_code": w.mon})
+		ax.flags.ignore_mandatory = ax.flags.ignore_permissions = True
+		_ghi(ax)
+		la("hãng trong bảng nối tên hàng", tim(h3), [w.mon])
+		la("ô chọn ERPNext", _tim(h1, CHUNG_Q), [w.mon])
+		hd, dong = frappe.db.get_value("Purchase Invoice Item", {"item_code": w.mon, "ten_hang_ncc": ["like", "%" + h1 + "%"]}, ["parent", "name"])
+		if frappe.db.has_column("Purchase Invoice Item", "vgb_mon_may_doan"):
+			frappe.db.set_value("Purchase Invoice Item", dong, "vgb_mon_may_doan", w.mon, update_modified=False)
+			la("dòng máy đoán chưa chốt", tim(h1), [])
+			frappe.db.set_value("Purchase Invoice Item", dong, "vgb_mon_may_doan", "", update_modified=False)
+			la("chốt rồi thì nhớ lại", tim(h1), [w.mon])
+		frappe.get_doc("Purchase Invoice", hd).cancel()
+		la("hoá đơn đã huỷ", tim(h1), [])
+	finally:
+		frappe.cache().delete_value(K.KHOA_DA_MUA)
+		frappe.local.vgb_hang_cua_mon = None
