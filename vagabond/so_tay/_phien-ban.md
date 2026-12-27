@@ -18,7 +18,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
 - Xác nhận hàng chuyển về kho tôi
 - Xuất điều chuyển hàng sang kho khác
-Mới: Đơn sỉ web đã chốt ngày giao và đủ điều kiện tiền tự vào màn Đơn hàng để Phân công, Gọi xe, In phiếu như đơn lẻ. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Mới: Đơn sỉ web đã chốt ngày giao và đủ điều kiện tiền tự vào màn Đơn hàng để Phân công giao hàng, Gọi xe, In phiếu như đơn lẻ. | Đơn sỉ web: duyệt khách sỉ và giao đơn
 Mới: Trang Bánh sỉ hỏi địa chỉ giao, người nhận, số điện thoại. Quán điền một lần, đơn sau tự điền. | Đơn sỉ web: duyệt khách sỉ và giao đơn
 Mới: Giao xong mà chưa xuất hoá đơn thì đơn nằm ở ô Cần xử lý, có nút Xuất hoá đơn. | Đơn sỉ web: duyệt khách sỉ và giao đơn
 Sửa: Nút Phân công đổi tên thành Phân công giao hàng, bấm để chọn người giao đơn. | Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
@@ -26,6 +26,16 @@ Sửa: Dời ngày giao hay huỷ đơn sỉ thì vận đơn tự đổi theo. 
 Sửa: Phiếu điều chuyển kho đi thẳng từ kho giao sang kho nhận: không sinh vận đơn, không còn trong màn Đơn hàng và Vận đơn của Sales. | Xuất điều chuyển hàng sang kho khác
 Sửa: Chỉ Kho D1 và Kho NVHTN phải bấm nhận hàng và được nhắc. Kho khác chỉ khai khi đếm thấy lệch. | Xác nhận hàng chuyển về kho tôi
 Việc Sales / Quầy: Quán đặt trước bản này chưa có địa chỉ. Mở đơn ở Đơn sỉ web, bấm Thêm địa chỉ. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+
+## v1101
+- Chấm công, đồng ý dữ liệu chấm công
+- Bật thông báo trên điện thoại
+- Hồ sơ giám đốc tự duyệt
+Mới: Ai còn tắt mục đồng ý chấm công (vị trí và mạng, thiết bị, ảnh) thì mỗi lần vào app hiện hộp nhắc, bấm Đồng ý là xong. | Chấm công, đồng ý dữ liệu chấm công
+Sửa: Chưa đồng ý đủ thì không Vào ca, không Ra ca được, thôi cho chấm rồi chờ quản lý duyệt. | Chấm công, đồng ý dữ liệu chấm công
+Sửa: Hồ sơ của giám đốc không bắt buộc mục nào ngoài ngày sinh và không bị nhắc thiếu. | Hồ sơ giám đốc tự duyệt
+Sửa: Màn Chấm công luôn có dòng Đồng ý dữ liệu chấm công để xem lại lựa chọn; thẻ nhắc lên đầu màn. | Chấm công, đồng ý dữ liệu chấm công
+Việc mọi bộ phận: Mở app thấy hộp Đồng ý để chấm công thì đọc rồi bấm Đồng ý, điện thoại hỏi thì chọn Cho phép. Chưa đồng ý thì không Vào ca, Ra ca được. | Chấm công, đồng ý dữ liệu chấm công
 
 ## v1100
 - Duyệt menu bánh đặt trước của tháng
