@@ -876,7 +876,9 @@ def html_can_me_trong(so_to):
 	return "%s<body>%s%s%s</body></html>" % (dau, to * (so_to - 1), than, _GOI_IN)
 
 
-TOI_DA_CHON = 80
+# Chọn tất cả ở màn In giấy cho bếp phải in được một lần: ngày thường khoảng 120 bán thành phẩm và 50 bánh
+# (anh Việt 27/12/2026).
+TOI_DA_CHON = 300
 
 
 def html_can_me_chon(cac_btp, so_trong):

@@ -289,6 +289,10 @@ def _ycsx_ton_942():
 		dung("2 món + %d tờ trống: đủ hai tờ in sẵn" % so_trong, "Kem thử" in ht2 and "Cốt thử" in ht2)
 		la("2 món + %d tờ trống: gọi in một lần" % so_trong, ht2.count("window.print"), 1)
 		dung("2 món + %d tờ trống: tờ trống có ô mẻ ra" % so_trong, ht2.count("MỘT MẺ RA ĐƯỢC") >= n * mot)
+	# Nút Chọn tất cả (27/12/2026): ngày nhiều món vẫn in được một lần.
+	dung("trần một lần in chứa đủ 120 bán thành phẩm và 50 bánh", g.TOI_DA_CHON >= 200)
+	nhieu = [dict(btp[0], ma="BTPB9%04d" % i) for i in range(170)]
+	la("170 món ra 170 tờ", g.html_can_me_chon(nhieu, 0).count('<div class="trang">'), 170)
 	chi_trong = g.html_can_me_chon([], 10)
 	la("không chọn món, chỉ tờ trống", chi_trong.count("MỘT MẺ RA ĐƯỢC"), 10 * mot)
 

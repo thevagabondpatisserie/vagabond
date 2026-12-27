@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1092
+- In giấy cho bếp
+Mới: In phiếu cân mẻ không còn tự kèm tờ trống. Chọn món nào in đúng món đó; cần tờ trống thì chọn số tờ ở cuối danh sách. | In giấy cho bếp
+Mới: Danh sách món in phiếu cân mẻ có nút [[Chọn tất cả]] và [[Bỏ chọn tất cả]], đang tìm thì chỉ áp cho món tìm thấy. | In giấy cho bếp
+Mới: Cuối danh sách chọn món hiện tên các món trên phiếu Yêu cầu sản xuất chưa có công thức. | In giấy cho bếp
+Việc Bếp / Kho: Món mới chưa có công thức mà cần giấy để ghi thì bấm chọn số tờ trống trước khi in, máy không tự kèm nữa. | In giấy cho bếp
+
 ## v1085
 - Bếp đếm 10 món mỗi sáng: Đếm hôm nay
 - Ghi sổ phiếu kiểm kê và chọn lý do chênh lệch

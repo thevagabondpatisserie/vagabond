@@ -175,6 +175,7 @@ def _ycsx():
 	t = giay_bep.tom_tat_ycsx(ngay)
 	la("tóm tắt: 2 phiếu đã gửi, 2 món, 1 BTP chắc làm, 1 món chưa công thức, 1 tờ trống",
 		(t["so_phieu"], t["so_mon"], t["chac"], t["nho"], t["khong"], t["trong"]), (2, 3, 1, 0, 1, 1))
+	la("tóm tắt có tên món chưa công thức", t["khong_mon"], [{"ten": "Bánh thử chưa công thức " + tag, "anh": ""}])
 	h = giay_bep.tep_ycsx(ngay, "danh_sach")["html"]
 	dung("danh sách có BTP thử", ">%s<" % btp in h)
 	dung("cần 8 x 0,15 kg = 1.200 g (quy về đơn vị kho) + 1.000 g đặt thẳng BTP (Codex #919), không cộng phiếu nháp",

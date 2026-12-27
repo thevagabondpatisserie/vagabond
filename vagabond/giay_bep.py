@@ -256,7 +256,7 @@ def _mon_so_lenh(mon):
 def _ycsx(ngay):
 	"""Cộng món trên các phiếu Yêu cầu sản xuất đã gửi có ngày cần là ngay, bung công thức.
 
-	Trả {so_phieu, so_mon, mon, chac, nho, khong_ten}. Chỉ đọc, không ghi gì."""
+	Trả {so_phieu, so_mon, mon, chac, nho, khong_mon}. Chỉ đọc, không ghi gì."""
 	d = _ngay_ycsx(ngay)
 	dong = frappe.db.sql("""select mi.item_code, sum(mi.stock_qty) as sl, count(distinct mr.name) as so_phieu
 		from `tabMaterial Request Item` mi join `tabMaterial Request` mr on mr.name = mi.parent
@@ -284,19 +284,21 @@ def _ycsx(ngay):
 	ma_can = list(can)
 	items = {i.name: i for i in frappe.get_all("Item", filters={"name": ["in", ma_can + khong or [""]]},
 		fields=["name", "item_name", "stock_uom", "disabled", "image"], limit_page_length=0)}
-	ds, khong_ten = [], []
+	ds, khong_btp = [], []
 	for m in ma_can:
 		it = items.get(m)
 		if not it or not la_btp_can(m, it.item_name, it.stock_uom, it.disabled):
 			continue
 		b = bom_cua.get(m)
 		if not b:
-			khong_ten.append("%s (bán thành phẩm, chưa có công thức)" % ten_gon(it.item_name))
+			khong_btp.append({"ten": "%s (bán thành phẩm, chưa có công thức)" % ten_gon(it.item_name), "anh": it.image or ""})
 			continue
 		ds.append({"ma": m, "ten": it.item_name, "me": b["me"], "can": can[m]["can"], "bom": b["bom"], "anh": it.image or ""})
-	khong_ten = sorted((items[m].item_name if m in items else m) for m in khong) + khong_ten
+	# Món chưa có công thức, một nguồn cho cả tên trên màn, trên Sổ kho và số tờ trống gợi ý.
+	khong_mon = sorted(({"ten": items[m].item_name if m in items else m, "anh": (items[m].image if m in items else "") or ""}
+		for m in khong), key=lambda x: x["ten"]) + khong_btp
 	chac, nho = chia_ycsx(sap_ycsx(ds))
-	return {"ngay": d, "so_phieu": so_phieu, "so_mon": len(mon), "mon": mon, "chac": chac, "nho": nho, "khong_ten": khong_ten}
+	return {"ngay": d, "so_phieu": so_phieu, "so_mon": len(mon), "mon": mon, "chac": chac, "nho": nho, "khong_mon": khong_mon}
 
 
 @frappe.whitelist()
@@ -308,7 +310,7 @@ def tom_tat_ycsx(ngay):
 		"chac": 1 if i < len(k["chac"]) else 0} for i, b in enumerate(k["chac"] + k["nho"])]
 	lenh = _mon_so_lenh(k["mon"])
 	return {"so_phieu": k["so_phieu"], "so_mon": k["so_mon"], "chac": len(k["chac"]), "nho": len(k["nho"]),
-		"khong": len(k["khong_ten"]), "trong": so_to_trong(len(k["khong_ten"])), "ds": ds,
+		"khong": len(k["khong_mon"]), "khong_mon": k["khong_mon"], "trong": so_to_trong(len(k["khong_mon"])), "ds": ds,
 		"tp": _tp_tren_phieu(k["mon"]), "lenh": len(lenh), "lenh_to": len(chia_so_lenh(lenh))}
 
 
@@ -321,7 +323,7 @@ def tep_ycsx(ngay, phan):
 	k = _ycsx(ngay)
 	if phan == "danh_sach":
 		return {"html": html_so_kho_ycsx(frappe.utils.formatdate(k["ngay"], "dd/MM/yyyy"), k["so_phieu"],
-			k["so_mon"], k["chac"], k["nho"], k["khong_ten"])}
+			k["so_mon"], k["chac"], k["nho"], [x["ten"] for x in k["khong_mon"]])}
 	if phan == "so_lenh":
 		lenh = _mon_so_lenh(k["mon"])
 		if not lenh:
@@ -329,7 +331,7 @@ def tep_ycsx(ngay, phan):
 		return {"html": html_so_lenh_ycsx(frappe.utils.formatdate(k["ngay"], "dd/MM/yyyy"), k["so_phieu"], lenh),
 			"so_to": len(chia_so_lenh(lenh))}
 	if phan == "trong":
-		so_to = so_to_trong(len(k["khong_ten"]))
+		so_to = so_to_trong(len(k["khong_mon"]))
 		if not so_to:
 			frappe.throw("Ngày này mọi món trên phiếu đều có công thức, không cần phiếu trống.")
 		return {"html": html_can_me_trong(so_to), "so_to": so_to}
