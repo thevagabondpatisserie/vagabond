@@ -2655,7 +2655,7 @@ async function mfgDeclareSubmit() {
 
 /* ---------- 12c-6. In tem HACCP ---------- */
 function mfgBqText(v) {
-  return v === 'Freeze' ? 'CẤP ĐÔNG -18°C' : (v === 'Chill' ? 'BẢO QUẢN MÁT 0 - 5°C' : (v === 'Room Temp' ? 'NHIỆT ĐỘ PHÒNG dưới 25°C' : ''));
+  return v === 'Freeze' ? 'BẢO QUẢN TỦ ĐÔNG -18°C' : (v === 'Chill' ? 'BẢO QUẢN TỦ MÁT 2 - 4°C' : (v === 'Room Temp' ? 'BẢO QUẢN NHIỆT ĐỘ PHÒNG' : ''));
 }
 function scrMfgLabel() {
   var L = mfgL;

@@ -485,6 +485,8 @@ Tem ghi tên món, khối lượng tịnh, điều kiện bảo quản, chất g
 **Lưu ý**
 - Lệnh đã [[Hoàn tất]]: NSX là giờ lệnh được ghi xong (dù in lại lúc nào), HSD tính từ NSX. In trước khi Hoàn tất thì NSX là giờ bấm in; dán sau thì sửa tay cho đúng.
 - Đừng tự bật lại Có quản lý lô trên Desk: tắt lô là quyết định của giám đốc 30/09/2026.
+- Tem này cho mẻ của bếp. Tem dán hộp bánh do Sales, quầy in lúc nhận bánh, ở màn Nhận bánh.
+- Bảo quản trên tem có hình kèm chữ: tủ đông, tủ mát 2 - 4°C, nhiệt độ phòng.
 - Hạn dùng trên tem lấy từ số giờ hạn dùng hoặc Thời gian Sử dụng theo Ngày trên hồ sơ món.
 - In cả nhóm cần máy in tem đã nối QZ Tray; chưa nối thì máy báo "chỉ in được từng lệnh một".
 

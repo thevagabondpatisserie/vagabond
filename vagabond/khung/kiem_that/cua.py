@@ -342,3 +342,5 @@ from vagabond.khung.kiem_that import thu_chat_1082  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_dem_ngay_vao_so_1085  # noqa: F401,E402
 # v1083 gộp mã bánh sỉ về mã bánh lẻ.
 from vagabond.khung.kiem_that import thu_gop_ma_si_1083  # noqa: F401,E402
+# v1091 nhận bánh và in tem hộp.
+from vagabond.khung.kiem_that import thu_tem_nhan_banh_1091  # noqa: F401,E402

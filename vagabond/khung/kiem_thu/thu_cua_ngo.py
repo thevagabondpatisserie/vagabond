@@ -849,7 +849,7 @@ CUA_NGO = {
 	# nhap kho khong nguon di thang vao 632 Gia von hang ban.
 	"nhan_banh.py": [
 		"bang", "chot_ngay", "dat_ton_dau", "diem_nhan", "ghi_nhan",
-		"mon_hay_nhan", "sua_so", "tim_mon", "xoa_mon"
+		"in_tem", "mon_hay_nhan", "sua_so", "tim_mon", "xoa_mon"
 	],
 	# Ba mo dun duoi day CHUA duoc chot cho toi 24/08/2026, va do la mot
 	# lo hong that: v294 mo bon cua go anh tren chinh chung (go_anh,

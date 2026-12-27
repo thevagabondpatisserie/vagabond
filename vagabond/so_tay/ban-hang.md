@@ -1505,23 +1505,62 @@ Từ khoá: tặng quà, quà VIP, quà Trung thu, quà Tết, CRM, chăm sóc k
 - Tặng ai, quà gì: việc này do giám đốc quyết.
 - Từ v708: đầu danh sách đợt có chip Trạng thái kèm số đợt; bấm chip rồi chọn để lọc. Từ v715 chỉ còn Đang chạy và Đã đóng. Mỗi thẻ đợt có chip màu ghi trạng thái.
 
-## Nhận bánh từ bếp đầu ngày
-Từ khoá: nhận bánh, sổ nhận bánh, nhận bánh đầu ngày, tồn đầu, đợt giao, bếp giao bánh, bảng Excel Zalo, chốt sổ, mở lại sổ
+## Nhận bánh và in tem hộp bánh
+Từ khoá: nhận bánh, sổ nhận bánh, nhận bánh đầu ngày, in tem hộp, tem bánh, ngày đóng gói, nên dùng trước, hạn dùng, mã vạch, in lại tem, tồn đầu, đợt giao, bếp giao bánh, chốt sổ, mở lại sổ
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Cửa hàng, Sales | Nhận bánh (trang chủ, thẻ Nhận bánh đầu ngày; hoặc nhóm Nhập kho) | [[Nhận đợt mới]] |
+| Sales, quầy | Nhận bánh (trang chủ, thẻ Nhận bánh đầu ngày; hoặc nhóm Nhập kho) | [[Đã nhận, in N tem]] |
 
-Thay bảng Excel gõ tay gửi nhóm Zalo mỗi sáng. Màn chưa có đường dẫn riêng.
+Nơi nào nhận bánh nơi đó in tem, bếp không in tem hộp. Tem có tên bánh, ngày đóng gói, Nên dùng trước, cách bảo quản, mã vạch. Màn chưa có đường dẫn riêng.
 
 **Các bước**
-1. Chọn ngày và điểm nhận.
+1. Mở màn trên máy tính có máy in tem, xem đúng Điểm nhận. Bánh đã yêu cầu sản xuất hôm nay hiện sẵn, có sẵn số.
+2. Ngày đóng gói đang là Hôm nay. Bánh đóng từ hôm trước thì bấm [[Hôm qua]] hoặc [[Ngày khác]].
+3. Đếm bánh, sửa số món nào lệch. Bánh chưa về thì để 0. Bánh ổ và hộp bánh mỗi cái một tem; bánh lẻ một tem cho cả khay, bấm ô [[1 tem]] để đổi.
+4. Bấm [[Đã nhận, in N tem]]. Máy ghi sổ và in tem một lượt.
+
+**Hay gặp**
+| Việc | Cách làm |
+|---|---|
+| Nhận bằng điện thoại | Bấm [[Ghi trước, in sau]]. Lát nữa mở màn này trên máy tính có máy in, bấm [[In N tem]] |
+| Bếp giao món không có trong danh sách | Bấm [[Nhận món khác]] |
+| Tem rách, in lại | Món đã nhận nằm cuối danh sách, bấm [[In lại]], chọn 1 tem hoặc đủ tem |
+| Món báo Chưa có hạn dùng | Tem chừa chỗ trống để viết tay. Nhờ bếp trưởng khai ở Hướng dẫn chế biến |
+| Máy báo có người vừa ghi | Danh sách đã tải lại, xem số mới rồi bấm tiếp |
+
+**Lưu ý**
+- Số yêu cầu sản xuất chỉ để điền sẵn, nhận nhiều hay ít hơn đều ghi được.
+
+## Nhận bánh: tồn đầu, sửa số đã nhận, chốt sổ
+Từ khoá: sổ trong ngày, tồn đầu, sửa đợt, chốt sổ, mở lại sổ, sổ nhận bánh, bảng Excel Zalo
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quầy | Nhận bánh, chip Sổ trong ngày | [[Chốt sổ ngày này]] |
+
+**Các bước**
+1. Bấm chip [[Sổ trong ngày]], chọn ngày và điểm nhận.
 2. Bấm ô Tồn đầu của từng món, gõ số đếm được (máy gợi số hôm qua).
-3. Bếp giao đợt mới: bấm [[Nhận đợt mới]], gõ số món vừa giao, bấm [[Ghi vào sổ]]. Sửa số thì bấm ô Đợt.
+3. Số đã nhận bị sai: bấm ô Đợt để sửa.
 4. Cuối ngày bấm [[Chốt sổ ngày này]]. Cần sửa sau đó thì bấm [[Mở lại sổ]].
 
 **Lưu ý**
 - Sổ này không trừ tồn kho và không sinh bút toán.
+- Sổ đã chốt vẫn in lại tem được.
+
+## Khai máy in tem hộp bánh
+Từ khoá: máy in tem, Brother, cuộn 62mm, Sales Online, khai máy in, thêm máy in, QZ Tray, tem hộp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý | Cài đặt, Máy in | [[Thêm máy in]] |
+
+**Các bước** (làm một lần cho mỗi điểm)
+1. Trên máy tính ở điểm đó: cắm máy in, cài driver, in thử được từ Windows, mở QZ Tray.
+2. Bấm [[Thêm máy in]]: chọn điểm, loại Tem, đúng tên máy.
+3. Chọn khổ giấy. Máy Brother ở Sales: Tem cuộn 62mm, cắt 45mm. Máy tem ở D1, NVHTN: 40 x 30mm.
+4. Lưu, tải lại app, mở Nhận bánh rồi in thử một tem.
 
 ## Nhập mẻ refill và xem đơn đặt xa ngày
 Từ khoá: refill, mẻ lớn, làm sẵn, đặt xa ngày, nhiều đợt refill, thêm đợt, đợt đã xong, có bánh từ ngày, nhận đơn tới ngày, còn nhận refill, lịch refill, đặt bánh trước trên web
