@@ -278,12 +278,12 @@ Từ khoá: in giấy, phiếu máy soạn, yêu cầu sản xuất, tồn trong
 
 **Các bước**
 1. Trang chủ, bấm [[In giấy cho bếp]].
-2. Tối: chọn [[Ngày mai]], bấm [[Máy soạn phiếu ngày ...]], in [[Sổ kho có sẵn tồn bán thành phẩm]] thay Sổ kho trống. Sáng bếp cân tủ ghi Tồn ở phần 3, đánh dấu món làm, chụp gửi.
-3. Kế toán chạm món bếp đánh dấu (hoặc [[+ Món khác ngoài danh sách]]), chọn số tờ trống, bấm [[In phiếu cân mẻ: ...]].
+2. Tối: chọn [[Ngày mai]], bấm [[Máy soạn phiếu ngày ...]], in [[Sổ kho có sẵn tồn bán thành phẩm]] thay Sổ kho trống. Sáng bếp ghi Tồn ở phần 3, đánh dấu món làm, chụp gửi.
+3. Kế toán chạm món bếp đánh dấu hoặc [[Chọn tất cả]] (thiếu thì [[+ Món khác ngoài danh sách]]), bấm [[In phiếu cân mẻ: ...]]. Món chưa có công thức hiện ở cuối danh sách; cần tờ trống thì tự chọn số tờ.
 4. Giấy ghi hằng ngày: [[Sổ lệnh sản xuất]] (bánh thành phẩm), [[Sổ kho bếp]], [[Phiếu xuất làm event]], [[Danh mục bán thành phẩm]], [[Danh mục thành phẩm]], [[Danh mục nguyên liệu]].
 5. In thêm: bấm [[+ Bán thành phẩm]] hoặc [[+ Thành phẩm]], tối đa 30 món.
 6. Chọn [[1 tờ]], [[3 tờ]] hoặc [[7 tờ]] mỗi món, bấm [[In N tờ]].
-7. Món chưa có trên hệ thống: bấm [[Phiếu cân mẻ trống (món mới)]] (dòng nguyên liệu để trống).
+7. Món chưa có trên hệ thống: bấm [[Phiếu cân mẻ trống (món mới)]].
 8. Xem "Tờ giấy Hướng dẫn chế biến".
 
 **Vì sao bị chặn**
@@ -294,8 +294,8 @@ Từ khoá: in giấy, phiếu máy soạn, yêu cầu sản xuất, tồn trong
 
 **Lưu ý**
 - Ảnh phần 3 là phiếu kiểm kê, kế toán duyệt mới vào sổ kho.
-- Mỗi mẻ BTP một tờ, tên nguyên liệu chép đúng Danh mục.
-- Ô ★ viền đậm chỉ ghi GRAM phần dùng được; số cái điền vào ô đúng size. Số mẻ ra của công thức, đơn vị, cách điền đã in sẵn trong ô.
+- Tên nguyên liệu chép đúng Danh mục.
+- Ô ★ viền đậm chỉ ghi GRAM phần dùng được; số cái điền vào ô đúng size. Cách điền đã in sẵn trong ô.
 
 ## In phiếu cân mẻ thành phẩm
 Từ khoá: phiếu cân mẻ thành phẩm, in cấp thành phẩm, cân bánh thành phẩm, ruột bánh, bánh khuôn, công thức bánh
@@ -485,6 +485,8 @@ Tem ghi tên món, khối lượng tịnh, điều kiện bảo quản, chất g
 **Lưu ý**
 - Lệnh đã [[Hoàn tất]]: NSX là giờ lệnh được ghi xong (dù in lại lúc nào), HSD tính từ NSX. In trước khi Hoàn tất thì NSX là giờ bấm in; dán sau thì sửa tay cho đúng.
 - Đừng tự bật lại Có quản lý lô trên Desk: tắt lô là quyết định của giám đốc 30/09/2026.
+- Tem này cho mẻ của bếp. Tem dán hộp bánh do Sales, quầy in lúc nhận bánh, ở màn Nhận bánh.
+- Bảo quản trên tem có hình kèm chữ: tủ đông, tủ mát 2 - 4°C, nhiệt độ phòng.
 - Hạn dùng trên tem lấy từ số giờ hạn dùng hoặc Thời gian Sử dụng theo Ngày trên hồ sơ món.
 - In cả nhóm cần máy in tem đã nối QZ Tray; chưa nối thì máy báo "chỉ in được từng lệnh một".
 
@@ -1275,11 +1277,11 @@ Trước đây: số BTP đổi mà không biết ai đổi. Từ nay: dưới B
 - Sửa ô Bếp làm là máy trừ vỏ, nhật ký ghi tên người sửa và bảng Kiểm bánh nguồn.
 
 ## Tìm mã hàng trong ô chọn: gõ vài chữ đầu
-Từ khoá: tìm mã, ô chọn mã hàng, gõ không ra, tìm món, bảng nguyên liệu công thức, sai chính tả
+Từ khoá: tìm mã, ô chọn mã hàng, gõ không ra, tìm món, tìm theo hãng, tên hãng, thương hiệu, bảng nguyên liệu công thức, sai chính tả
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Bếp, Kho, Kế toán, Thu mua | Ô chọn mã hàng trên Desk: công thức, phiếu kho, đơn mua, hoá đơn | Gõ vài chữ đầu của tên |
+| Bếp, Kho, Kế toán, Thu mua | Ô tìm món trên app; ô chọn mã hàng trên máy tính bàn: công thức, phiếu kho, đơn mua, hoá đơn | Gõ vài chữ đầu của tên hoặc tên hãng |
 
 Trước đây: ô chọn chỉ ra món khi chữ gõ đứng liền nhau đúng như trong tên, nên gõ "pitaschio s" không ra "Pistachio sponge". Từ nay: gõ vài chữ đầu của từng chữ, cách nhau dấu cách, không cần đúng thứ tự, không cần dấu.
 
@@ -1291,7 +1293,8 @@ Trước đây: ô chọn chỉ ra món khi chữ gõ đứng liền nhau đúng
 **Lưu ý**
 - Món có tên khớp nguyên chuỗi vẫn đứng đầu như trước.
 - Các chữ quen viết sai trước đây (pitaschio, creamux, daquoise...) vẫn tìm ra món đã đổi sang tên đúng.
-- Gõ một chữ thì ô chọn chạy y như cũ.
+- Gõ tên hãng cũng ra món, dù tên món không ghi hãng. Gõ Anchor ra Whipping cream, gõ "whipping anchor" cũng được.
+- Hãng lấy từ ô Thương hiệu của mã hàng. Gõ hãng mà không ra thì báo Kế toán ghi thêm hãng vào ô đó.
 
 ## Hộp, túi trong công thức bánh trừ ở kho nhận bánh
 Từ khoá: bao bì, hộp bánh, túi bánh, Bûche, trừ hộp, xoá dòng bao bì, Kho Sales, hoàn tất lệnh

@@ -61,7 +61,11 @@ def link_cua(doc):
 	"""Link gửi khách. Đơn khách tự lấy, điều chuyển nội bộ thì không có link."""
 	if doc.get("la_dieu_chuyen") or doc.get("diem_pickup") or doc.get("kenh") == "Khách tự lấy":
 		return ""
-	return T.link(ma_cua(doc))
+	ma = ma_cua(doc)
+	# v1085 (anh Việt 27/12/2026): đơn lên từ chat chỉ dùng MỘT link cho mọi việc.
+	from vagabond import trang_don
+
+	return trang_don.link_giao_cua(doc) or T.link(ma)
 
 
 def _kiem_quyen():

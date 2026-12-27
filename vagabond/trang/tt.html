@@ -56,14 +56,35 @@
   #tt .r b{display:block;font-weight:600;font-size:16px;line-height:1.4;overflow-wrap:anywhere}
   #tt .r b.ma{color:var(--cyan)}
   @media (hover:hover) and (min-width:760px){#tt .cho-dt{display:none}}
-  #tt .r button{flex:0 0 auto;min-width:64px;min-height:44px;border-radius:999px;border:1px solid var(--cyan-dim);background:none;color:var(--cyan);
+  #tt .r button{flex:0 0 auto;min-width:64px;padding:0 14px;min-height:44px;border-radius:999px;border:1px solid var(--cyan-dim);background:none;color:var(--cyan);
       font-family:var(--sans);font-size:14px;font-weight:600;cursor:pointer}
   #tt .r div{flex:1;min-width:0}
   #tt .xong{text-align:center;padding:34px 10px}
   #tt .xong .tick{width:72px;height:72px;margin:0 auto 18px;border-radius:50%;background:var(--cyan);color:var(--ink-on-cyan);
       font-size:38px;line-height:72px}
+  /* Một link cho cả đơn: thanh bước giống biên nhận đơn web (bien-nhan.css .bn6-buoc). */
+  #tt .buoc{list-style:none;display:flex;margin:22px 0 4px}
+  #tt .buoc li{flex:1 1 0;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;font-family:var(--sans);font-size:13px;line-height:1.3;color:var(--fog-2);text-align:center}
+  #tt .buoc i{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:var(--bg);position:relative;z-index:1}
+  #tt .buoc li+li::before{content:"";position:absolute;top:8px;left:calc(-50% + 9px);right:calc(50% + 9px);height:2px;background:rgba(255,255,255,.2)}
+  #tt .buoc li.roi{color:var(--paper)}#tt .buoc li.roi i,#tt .buoc li.roi::before,#tt .buoc li.dang::before{background:var(--cyan)!important}
+  #tt .buoc li.roi i{border-color:var(--cyan)}
+  #tt .buoc li.dang{color:#FDB738}#tt .buoc li.dang i{border-color:#FDB738;box-shadow:0 0 0 5px rgba(253,183,56,.22)}
+  #tt .lon{text-align:center;font-family:var(--vsans);font-weight:400;font-size:42px;line-height:1.02;color:var(--cyan);text-transform:uppercase;margin:28px 0 8px;text-wrap:balance}
+  #tt .lon .gio{display:inline-block;white-space:nowrap}
+  #tt .lon .gio i{display:inline-block;width:.37em;text-align:center;font-style:normal}
+  #tt .lon .gio i.c{width:.2em}
+  #tt .cau{white-space:pre-line;text-wrap:balance;text-align:center;color:var(--fog);font-family:var(--sans);font-size:15px;line-height:1.5}
+  #tt .cau b{color:var(--paper);font-weight:600}
+  #tt .xe{display:flex;align-items:center;gap:14px;font-family:var(--sans);font-size:16px;line-height:1.4}
+  #tt .xe u{flex:0 0 48px;height:48px;border-radius:50%;background:var(--cyan);color:var(--ink-on-cyan);font-weight:600;font-size:20px;line-height:48px;text-align:center;text-decoration:none}
+  #tt .xe span{display:block;color:var(--fog);font-size:14px}
+  #tt .anh-giao{display:block;width:calc(100% + 36px);margin:-18px -18px 14px;height:260px;object-fit:cover;border-radius:17px 17px 0 0}
+  #tt .tong{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px;font-family:var(--sans);font-size:15px}
+  #tt .tong b{font-size:18px;font-weight:600}
+  #tt .da-tra{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:999px;background:rgba(79,219,242,.16);color:var(--cyan);font-size:13px;font-weight:600}
   #tt .loi{text-align:center;color:var(--fog);font-family:var(--sans);font-size:15px;padding:60px 10px}
-  #tt .cuoi{text-align:center;color:var(--fog);font-family:var(--sans);font-size:14px;margin-top:24px}
+  #tt .cuoi{text-wrap:balance;text-align:center;color:var(--fog);font-family:var(--sans);font-size:14px;margin-top:24px}
   #tt .man{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:8;display:flex;align-items:flex-end;justify-content:center}
   #tt .bang{width:100%;max-width:500px;max-height:92vh;overflow:auto;background:#141414;border-radius:22px 22px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom))}
   #tt .bang .qr-k{max-width:200px;margin:14px auto}
@@ -101,12 +122,12 @@
   }
   function chep(t, nhan) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(t).then(function () { toast('Đã chép ' + nhan); });
+      navigator.clipboard.writeText(t).then(function () { toast('Đã sao chép ' + nhan); });
       return;
     }
     var i = document.createElement('textarea');
     i.value = t; document.body.appendChild(i); i.select();
-    try { document.execCommand('copy'); toast('Đã chép ' + nhan); } catch (e) {}
+    try { document.execCommand('copy'); toast('Đã sao chép ' + nhan); } catch (e) {}
     i.remove();
   }
   window.ttChep = chep;
@@ -127,13 +148,13 @@
 
   /* Mã nằm ở cuối đường dẫn ngắn /thanh-toan-don/<mã>; link cũ khách đã nhận là /tt?m=<mã>. */
   function maLink() {
-    var m = /^\/thanh-toan-don\/([^\/?#]+)/.exec(location.pathname || '');
+    var m = /^\/(?:don-hang|thanh-toan-don)\/([^\/?#]+)/.exec(location.pathname || '');
     return m ? decodeURIComponent(m[1]) : new URLSearchParams(location.search).get('m') || '';
   }
   var ma = maLink();
   var LY_DO = {
-    thieu_ma: 'Đường dẫn thiếu mã. Quý khách bấm lại đúng đường dẫn trong tin nhắn giúp tiệm.',
-    khong_thay: 'Không tìm thấy thông tin thanh toán này. Có thể đường dẫn đã cũ, Quý khách nhắn lại trong khung chat để tiệm gửi link mới.'
+    thieu_ma: 'Đường dẫn thiếu mã. Quý khách vui lòng mở lại đường dẫn trong tin nhắn của The Vagabond.',
+    khong_thay: 'Không tìm thấy thông tin thanh toán này. Quý khách vui lòng nhắn lại trong khung chat để nhận đường dẫn mới.'
   };
   function hoi() {
     return fetch('/api/method/vagabond.thanh_toan.xem?m=' + encodeURIComponent(ma), { headers: { Accept: 'application/json' } })
@@ -141,10 +162,63 @@
   }
   function ngayVn(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
 
+  function thanhBuoc(d) {
+    var b = (d.hanh || {}).buoc || [];
+    return b.length ? '<ol class="buoc">' + b.map(function (x) { return '<li class="' + esc(x.kieu) + '"><i></i>' + esc(x.ten) + '</li>'; }).join('') + '</ol>' : '';
+  }
+  /* Anh Việt 27/12/2026: đang chờ thanh toán thì đếm ngược hạn 24 giờ của link. Đếm theo số giây còn lại máy chủ báo,
+     không theo giờ trên máy khách (có thể sai). Hết giờ thì hỏi lại máy chủ rồi vẽ đúng trạng thái. */
+  var luotDem = 0;
+  function hms(s) {
+    var c = function (n) { return (n < 10 ? '0' : '') + n; };
+    return c(Math.floor(s / 3600)) + ':' + c(Math.floor(s / 60) % 60) + ':' + c(s % 60);
+  }
+  function chuGio(s) { return hms(s).split('').map(function (x) { return x === ':' ? '<i class="c">:</i>' : '<i>' + x + '</i>'; }).join(''); }
+  function tieuCho(k) {
+    var s = k.con_giay;
+    return typeof s === 'number' && s > 0 ? esc(k.tieu) + '<br><span class="gio">trong <span id="ttGio">' + chuGio(s) + '</span></span>' : esc(k.tieu);
+  }
+  function demNguoc(k) {
+    var luot = ++luotDem, s = k.con_giay;
+    if (typeof s !== 'number' || s <= 0) return;
+    var het = hanDem = Date.now() + s * 1000;
+    (function nhip() {
+      if (luot !== luotDem) return;
+      var con = Math.max(0, Math.ceil((het - Date.now()) / 1000)), o = $('#ttGio');
+      if (!o) return;
+      o.innerHTML = chuGio(con);
+      if (con) { setTimeout(nhip, 1000); return; }
+      hoi().then(function (d) { if (luot === luotDem && d.ok) { $('#ttBang').innerHTML = ''; dau = vet(d); ve(d); } }).catch(function () { });
+    })();
+  }
+  /* Đã trả tiền (hoặc đơn không phải trả trước): cùng link này thành trang trạng thái đơn. */
+  function veHanh(d) {
+    tat = !!k_(d).xong && !Number(k_(d).con_tra) && !k_(d).tra_the;
+    var k = d.hanh, don = d.don || {}, mon = (don.mon || []).filter(function (m) { return Number(m.sl) > 0; });
+    var h = '<h1>Đơn hàng của Quý khách</h1><div class="don">Đơn <b>' + esc(d.ma_don) + '</b>' + (d.ten_khach ? ' · ' + esc(d.ten_khach) : '') + '</div>' + thanhBuoc(d) +
+      '<div class="lon">' + tieuCho(k) + '</div>' + (k.cau ? '<div class="cau">' + esc(k.cau) + '</div>' : '');
+    [k.tra_the, k.the].forEach(function (t) {
+      if (!t) return;
+      h += '<div class="the">' + (t.anh ? '<img class="anh-giao" src="' + esc(t.anh) + '" alt="Hình ảnh giao hàng">' : '') +
+        '<div class="xe">' + (t.dau ? '<u>' + esc(t.dau) + '</u>' : '') + '<div>' + esc(t.ten) + (t.phu ? '<span>' + esc(t.phu) + '</span>' : '') + '</div></div>' +
+        (/^https:\/\//.test(t.link || '') ? '<a class="nut chinh" href="' + esc(t.link) + '" target="_blank" rel="noopener">' + esc(t.nut) + '</a>' : '') + '</div>';
+    });
+    if (Number(k.con_tra)) h += '<button class="nut chinh" id="ttTra">Thanh toán ' + vnd(d.so_tien) + '</button>';
+    h += '<div class="the"><div class="tieu">Thông tin đơn hàng</div>' + mon.map(dongMon).join('') +
+      '<div class="tong"><div>Tổng tiền' + (k.da_tra ? '<span class="da-tra">Đã thanh toán</span>' : '') + '</div><b>' + vnd(k.tong) + '</b></div></div>' +
+      '<div class="the">' + dongTk(don.tai_quay ? 'Nhận tại cửa hàng' : 'Giao tới', don.noi_nhan) + dongTk('Thời gian', [don.khung_gio, ngayVn(don.ngay)].filter(Boolean).join(', ')) + '</div>' +
+      '<div class="cuoi">Quý khách vui lòng lưu link này<br>để theo dõi đơn hàng</div>';
+    $('#than').innerHTML = h;
+    hetHan = !!Number(k.het_han);
+    demNguoc(k);
+    var nutTra = $('#ttTra');
+    if (nutTra) nutTra.onclick = function () { veTra(d); };
+  }
   function veXong(d) {
-    $('#than').innerHTML = '<div class="xong"><div class="tick">✓</div><h1>Tiệm đã nhận thanh toán</h1>' +
+    if (d.hanh) { veHanh(d); return; }
+    $('#than').innerHTML = '<div class="xong"><div class="tick">✓</div><h1>Đã thanh toán thành công</h1>' +
       '<div class="don">Đơn <b>' + esc(d.ma_don) + '</b> · ' + vnd(d.so_tien) + '</div>' +
-      '<div class="nho" style="margin-top:14px">Cảm ơn Quý khách. Tiệm chuẩn bị bánh đúng giờ đã hẹn.</div></div>';
+      '<div class="nho" style="margin-top:14px">Trân trọng cảm ơn Quý khách.</div></div>';
   }
   function dongMon(m) {
     var sl = Number(m.sl) || 0, anh = /^\/(files|assets)\//.test(String(m.anh || '')) ? m.anh : '';
@@ -152,49 +226,56 @@
   }
   function dongTk(nhan, gt, id, lop) {
     return gt ? '<div class="r"><div><span>' + nhan + '</span><b' + (lop ? ' class="' + lop + '"' : '') + '>' + esc(gt) + '</b></div>' +
-      (id ? '<button id="' + id + '">Chép</button>' : '') + '</div>' : '';
+      (id ? '<button id="' + id + '">Sao chép</button>' : '') + '</div>' : '';
   }
 
   function ve(d) {
-    if (!d.ok) { $('#than').innerHTML = '<div class="loi">' + esc(LY_DO[d.ly_do] || 'Chưa mở được thông tin thanh toán. Quý khách tải lại trang giúp tiệm.') + '</div>'; return; }
-    if (d.tinh_trang === 'Da thanh toan') { veXong(d); return; }
+    if (!d.ok) { $('#than').innerHTML = '<div class="loi">' + esc(LY_DO[d.ly_do] || 'Chưa mở được thông tin thanh toán. Quý khách vui lòng tải lại trang.') + '</div>'; return; }
+    if ((d.hanh || {}).man === 'hanh' || d.tinh_trang === 'Da thanh toan') { veXong(d); if (d.hanh) theoDoi(); return; }
     if (d.tinh_trang === 'Da huy') {
-      $('#than').innerHTML = '<div class="loi">Đường dẫn này đã được thay bằng đường dẫn mới hơn. Quý khách mở tin nhắn gần nhất của tiệm, hoặc nhắn lại trong khung chat.</div>';
+      $('#than').innerHTML = '<div class="loi">Đường dẫn này đã được thay bằng đường dẫn mới hơn. Quý khách vui lòng mở tin nhắn gần nhất của The Vagabond.</div>';
       return;
     }
+    veTra(d);
+    theoDoi();
+  }
+  function veTra(d) {
     var nh = d.ngan_hang || {}, don = d.don || {}, mon = (don.mon || []).filter(function (m) { return Number(m.sl) > 0; });
     var app = (d.app || []).filter(function (a) { return linkApp(a.link); });
     var dien = app.filter(function (a) { return Number(a.tu_dien); });
     var tien = Number(d.so_tien) || 0;
-    var h = '<h1>Thông tin thanh toán đơn hàng</h1><div class="don">Đơn <b>' + esc(d.ma_don) + '</b>' + (d.ten_khach ? ' · ' + esc(d.ten_khach) : '') + '</div>';
+    var h = '<h1>Thông tin thanh toán<br>đơn hàng đặt trước</h1><div class="don">Đơn <b>' + esc(d.ma_don) + '</b>' + (d.ten_khach ? ' · ' + esc(d.ten_khach) : '') + '</div>' + thanhBuoc(d) +
+      (k_(d).tieu && k_(d).man === 'tra' ? '<div class="lon">' + tieuCho(k_(d)) + '</div>' : '');
     h += '<div class="tien">' + tien.toLocaleString('vi-VN') + '<small>đ</small></div><div class="nho">Số tiền cần chuyển</div>';
 
     if (app.length) {
-      h += '<div class="the cho-dt"><div class="tieu">Chọn ngân hàng của Quý khách</div><div class="phu">Bấm vào là mở app, số tiền và nội dung điền sẵn.</div>' +
+      h += '<div class="the cho-dt"><div class="tieu">Chọn ngân hàng của Quý khách</div><div class="phu">Ứng dụng ngân hàng sẽ mở với số tiền<br>và nội dung chuyển khoản điền sẵn.</div>' +
         '<div class="app" id="ttApp">' + (dien.length ? dien : app).map(function (a) { return nutApp(a, d.noi_dung_ck); }).join('') + '</div>';
       if (dien.length && dien.length < app.length) h += '<button class="them" id="ttThem">Ngân hàng khác</button>';
       h += '</div>';
     }
 
-    var qr = typeof VgbQr !== 'undefined' && d.qr_text ? VgbQr.tao({ qr_text: d.qr_text }) : { loi: 'Chưa tạo được mã QR. Vui lòng tải lại trang hoặc chuyển tay.' };
+    var qr = typeof VgbQr !== 'undefined' && d.qr_text ? VgbQr.tao({ qr_text: d.qr_text }) : { loi: 'Chưa tạo được mã QR. Quý khách vui lòng tải lại trang hoặc chuyển khoản theo thông tin bên dưới.' };
     h += '<div class="the"><div class="tieu" style="text-align:center">Mã QR chuyển khoản</div>' +
-      (qr.anh ? '<div class="phu" style="text-align:center">Quét bằng app ngân hàng bất kỳ, số tiền và nội dung điền sẵn.</div>' +
+      (qr.anh ? '<div class="phu" style="text-align:center">Quét mã bằng ứng dụng ngân hàng,<br>số tiền và nội dung được điền sẵn.</div>' +
         '<div class="qr-k"><img class="qr" src="' + esc(qr.anh) + '" alt="Mã QR chuyển khoản đơn ' + esc(d.ma_don) + '"></div>' +
         '<div class="nho" style="margin-top:12px">Nhấn giữ mã QR để lưu ảnh về máy</div>'
         : '<div role="alert" class="nho">' + esc(qr.loi) + '</div>') + '</div>';
 
-    h += '<div class="the"><div class="tieu">Chuyển khoản tay</div><div class="phu">Giữ nguyên nội dung để tiệm nhận đúng tiền của đơn.</div>' +
+    h += '<div class="the"><div class="tieu">Thông tin chuyển khoản</div><div class="phu">Quý khách vui lòng giữ nguyên nội dung<br>để thanh toán được ghi nhận chính xác.</div>' +
       dongTk('Ngân hàng', nh.ten) + dongTk('Số tài khoản', nh.stk, 'ttStk') + dongTk('Chủ tài khoản', nh.chu_tk) +
       dongTk('Số tiền', vnd(tien), 'ttTien') + dongTk('Nội dung', d.noi_dung_ck, 'ttNd', 'ma') + '</div>';
 
     if (mon.length || d.tien_hang) {
-      h += '<div class="the"><div class="tieu">Đơn của Quý khách</div>' +
+      h += '<div class="the"><div class="tieu">Thông tin đơn hàng</div>' +
         (don.ngay ? '<div class="phu" style="margin-bottom:6px">' + (don.tai_quay ? 'Nhận tại cửa hàng ' : 'Giao tận nơi ') + esc([don.khung_gio, ngayVn(don.ngay)].filter(Boolean).join(', ')) + '</div>' : '') +
         mon.map(dongMon).join('') + dongTk('Tiền bánh', d.tien_hang ? vnd(d.tien_hang) : '') + dongTk('Phí giao', d.phi_giao ? vnd(d.phi_giao) : '') +
         dongTk('Đã trả trước', d.da_tra ? vnd(d.da_tra) : '') + '</div>';
     }
-    h += '<div class="cuoi">Cần đổi gì hoặc cần giúp, Quý khách nhắn lại ngay trong khung chat với tiệm.</div>';
+    h += '<div class="cuoi">Nếu cần trợ giúp,<br>vui lòng nhắn lại cho The Vagabond</div>';
     $('#than').innerHTML = h;
+    hetHan = false;
+    demNguoc(k_(d));
 
     /* Codex #688: mỗi nút một biến riêng. Dùng chung một biến thì hàm bấm của
        Ngân hàng khác đọc phải phần tử gán sau cùng (#ttApp) và xoá mất danh sách. */
@@ -217,17 +298,16 @@
       if (!a) return;
       var b = $('#ttBang'), anh = ($('#than .qr') || {}).src || qr.anh;
       b.innerHTML = '<div class="man"><div class="bang" role="dialog" aria-label="Chuyển khoản bằng ' + esc(a.ten) + '"><div class="tieu">Chuyển khoản bằng ' + esc(a.ten) + '</div>' +
-        '<div class="phu" style="margin-bottom:0">App này chưa nhận sẵn số tiền từ đường dẫn. Dùng ảnh mã QR thì mọi thứ vẫn tự điền.</div>' +
+        '<div class="phu" style="margin-bottom:0">Ứng dụng này chưa hỗ trợ điền sẵn số tiền. Quý khách vui lòng dùng ảnh mã QR để thông tin được điền tự động.</div>' +
         '<div class="qr-k"><img class="qr" src="' + esc(anh) + '" alt="Mã QR chuyển khoản"></div>' +
-        '<ol><li><i>1</i><span>Nhấn giữ mã QR ở trên, chọn Lưu ảnh (hoặc chụp màn hình).</span></li><li><i>2</i><span>Mở ' + esc(a.ten) + ', chọn quét QR, rồi chọn ảnh vừa lưu trong thư viện ảnh.</span></li></ol>' +
-        '<a class="nut chinh" id="ttMoApp" href="' + esc(linkApp(a.link)) + '" rel="noopener">Đã lưu ảnh, mở ' + esc(a.ten) + '</a><button class="nut" id="ttDong">Đóng</button></div></div>';
+        '<ol><li><i>1</i><span>Nhấn giữ mã QR ở trên và chọn Lưu ảnh, hoặc chụp màn hình.</span></li><li><i>2</i><span>Mở ' + esc(a.ten) + ', chọn quét mã QR và chọn ảnh vừa lưu trong thư viện.</span></li></ol>' +
+        '<a class="nut chinh" id="ttMoApp" href="' + esc(linkApp(a.link)) + '" rel="noopener">Mở ứng dụng ' + esc(a.ten) + '</a><button class="nut" id="ttDong">Đóng</button></div></div>';
       $('#ttMoApp').onclick = function () { chep(d.noi_dung_ck || '', 'nội dung'); };
       $('#ttDong').onclick = dong;
       b.querySelector('.man').onclick = function (e) { if (e.target === this) dong(); };
       function dong() { b.innerHTML = ''; }
     }
     if (qr.anh) thanhPng(qr.anh);
-    theoDoi();
   }
   /* Ảnh mã QR đổi sang PNG để khách nhấn giữ lưu được vào thư viện ảnh (iPhone không lưu ảnh SVG thành ảnh chụp). */
   function thanhPng(svg) {
@@ -243,20 +323,33 @@
     im.src = svg;
   }
   /* Khách chuyển xong quay lại trang: trang tự báo tiệm đã nhận, không phải tải lại. */
-  var dangTheo = 0, lan = 0;
+  /* Một link: đang ở trang trạng thái thì hỏi lại, đổi gì vẽ lại đúng chỗ đó (tài xế vừa nhận, vừa giao xong). */
+  var dangTheo = 0, lan = 0, tat = false, dau = '', hetHan = false, hanDem = 0;
+  /* So hai lần đọc: bỏ số giây còn lại, không thì lần nào cũng khác và trang vẽ lại liên tục. */
+  function vet(d) { return JSON.stringify(d, function (ten, gt) { return ten === 'con_giay' ? undefined : gt; }); }
+  function k_(d) { return (d || {}).hanh || {}; }
   function theoDoi() {
     if (dangTheo) return;
     dangTheo = 1;
     function xem() {
       if (document.hidden) return;
-      hoi().then(function (d) { if (d.ok && d.tinh_trang === 'Da thanh toan') { clearInterval(n); $('#ttBang').innerHTML = ''; veXong(d); } }).catch(function () { });
+      hoi().then(function (d) {
+        if (!d.ok) return;
+        /* Khách đang mở trang mà đơn vừa sửa hay link vừa gửi lại: số tiền, mã QR và hạn phải theo lần gửi mới. */
+        var moi = vet(d), giay = k_(d).con_giay, hanMoi = typeof giay === 'number' && giay > 0 && Math.abs(Date.now() + giay * 1000 - hanDem) > 120000;
+        if (moi === dau && !hanMoi && !(hetHan && k_(d).man === 'tra')) return;
+        dau = moi;
+        $('#ttBang').innerHTML = '';
+        ve(d);
+        if (!d.hanh || tat) clearInterval(n);
+      }).catch(function () { });
     }
-    var n = setInterval(function () { if (++lan > 60) { clearInterval(n); return; } xem(); }, 20000);
+    var n = setInterval(function () { if (++lan > 90) { clearInterval(n); return; } xem(); }, 20000);
     if (document.addEventListener) document.addEventListener('visibilitychange', xem);
   }
 
-  hoi().then(ve).catch(function () {
-    $('#than').innerHTML = '<div class="loi">Chưa kết nối được. Quý khách kiểm mạng rồi tải lại trang giúp tiệm.</div>';
+  hoi().then(function (d) { dau = vet(d); ve(d); }).catch(function () {
+    $('#than').innerHTML = '<div class="loi">Chưa kết nối được. Quý khách vui lòng kiểm tra kết nối mạng và tải lại trang.</div>';
   });
 })();
 </script>

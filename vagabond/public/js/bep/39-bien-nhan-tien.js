@@ -184,7 +184,7 @@ async function scrBntTao() {
       return '<div style="display:flex;align-items:center;gap:10px;padding:6px 0' + (i ? ';border-top:1px solid #f2f4f7' : '') + '">' +
         '<div style="width:88px;text-align:right;font-weight:700">' + money(mg) + '</div>' +
         '<div style="color:#98a2b3;font-size:12px">đ ×</div>' +
-        '<input class="tin bntTo" data-mg="' + mg + '" inputmode="numeric" placeholder="0" style="width:82px;text-align:right;margin:0">' +
+        '<input class="tin bntTo" data-mg="' + mg + '" data-oso="tien" inputmode="numeric" placeholder="0" style="width:82px;text-align:right;margin:0">' +
         '<div style="flex:1;text-align:right;font-size:13px" id="bntTt' + mg + '">0 đ</div></div>';
     }).join('') +
     '<div style="display:flex;justify-content:space-between;padding:10px 0;border-top:2px solid #101828;font-size:15px">' +

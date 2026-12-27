@@ -191,7 +191,7 @@ def _khop(hang, tu):
 	# v583: mot nguon cho moi o tim (tim_kiem.py), cung luat tu ngan o day.
 	from vagabond import tim_kiem
 
-	return tim_kiem.khop([hang.get("ma"), hang.get("ten")], " ".join(tu))
+	return tim_kiem.khop([hang.get("ma"), hang.get("ten"), hang.get("hang")], " ".join(tu))
 
 
 def _diem_khop(hang, tu_khoa_sach):
@@ -261,6 +261,12 @@ def tim_hang(kho=None, tu_khoa=None, gioi_han=200):
 		{"kho": kho, "tran": TRAN_KEO},
 		as_dict=True,
 	)
+	if tu_khoa:
+		from vagabond import tim_kiem
+
+		hang = tim_kiem.hang_cua_mon()
+		for d in tho:
+			d["hang"] = hang.get(d["ma"]) or ""
 	return loc_va_xep(tho, tu_khoa, gioi_han)
 
 

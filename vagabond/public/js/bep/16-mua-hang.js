@@ -1455,7 +1455,7 @@ function cntManCan(r,ds,pe) {
   var id='cntunc', opt={nhan:'📎 Đính UNC',goi_y:'UNC của khoản đã trả, không phải yêu cầu chuyển thêm tiền.'};
   tdkNap(id,[]);
   var html='<div class="card" style="padding:12px"><b>HĐ '+h(r.bill_no || r.name)+'</b><div>'+h(r.supplier_name)+'</div><div>Khoản đã trả: '+h(pe.name)+'</div><div>Còn có thể cấn '+money(Math.min(Number(ds.con_no),Number(pe.con_coc)))+' đ</div></div>'+
-    '<div class="card" style="padding:12px"><label for="cntSoTien">Số tiền cấn</label><input class="tin" style="width:100%;font-size:20px" id="cntSoTien" type="number" inputmode="decimal" min="1" value="'+Math.min(Number(ds.con_no),Number(pe.con_coc))+'">'+tdkKhoi(id,opt)+
+    '<div class="card" style="padding:12px"><label for="cntSoTien">Số tiền cấn</label><input class="tin" style="width:100%;font-size:20px" id="cntSoTien" type="text" data-oso="1" inputmode="decimal" min="1" value="'+Math.min(Number(ds.con_no),Number(pe.con_coc))+'">'+tdkKhoi(id,opt)+
     '<button class="btn gh" id="cntLuuUnc">Chỉ lưu UNC</button></div>'+
     '<details class="card" id="cntUncCu" style="padding:12px"><summary>UNC đã đính: '+pe.unc.length+'</summary>'+pe.unc.map(function(u){return '<p><a target="_blank" rel="noopener" href="'+h(u)+'">Xem UNC</a></p>';}).join('')+'</details>';
   var b=frame('Cấn trừ công nợ',html,{footer:'<button class="btn" id="cntXacNhanCan">Xác nhận cấn, không chuyển tiền</button>'});
@@ -1578,7 +1578,7 @@ async function scrCntTruocErp(hoaDon) {
   var html = '<div class="card" style="padding:12px"><b>HĐ ' + h(tt.bill_no || tt.hoa_don) + '</b><div>' + h(tt.ten_ncc) + '</div>' +
     '<div>Còn nợ ' + money(tt.con_no) + ' đ' + (tt.dang_cho ? ' · đang chờ duyệt ' + money(tt.dang_cho) + ' đ' : '') + '</div>' +
     '<div style="font-size:12.5px;color:#6b7280;margin-top:6px">Dùng cho khoản đã trả nhà cung cấp TRƯỚC khi lên ERP. Máy ghi Nợ 331 hóa đơn này / Có ' + h(tt.tk_co || tt.tk_tam) + '. Không chuyển tiền; kế toán sửa được vế Có trước khi ghi sổ.</div></div>' +
-    '<div class="card" style="padding:12px"><label for="cntTeTien">Số tiền đã trả</label><input class="tin" style="width:100%;font-size:20px" id="cntTeTien" type="number" inputmode="decimal" min="1" value="' + conCan + '">' +
+    '<div class="card" style="padding:12px"><label for="cntTeTien">Số tiền đã trả</label><input class="tin" style="width:100%;font-size:20px" id="cntTeTien" type="text" data-oso="1" inputmode="decimal" min="1" value="' + conCan + '">' +
     '<label for="cntTeNgay" style="display:block;margin-top:10px">Ngày đã trả</label><input class="tin" style="width:100%" id="cntTeNgay" type="date">' +
     '<label for="cntTeGhiChu" style="display:block;margin-top:10px">Ghi chú (tài khoản đã trả, số UNC...)</label><input class="tin" style="width:100%" id="cntTeGhiChu">' +
     tdkKhoi(id, opt) + '</div>';
@@ -2029,7 +2029,7 @@ function dncTheKhoan(k, i, tong) {
       o('so_hoa_don', 'Số hoá đơn', k.so_hoa_don) +
       o('ngay_hoa_don', 'Ngày hoá đơn', k.ngay_hoa_don, 'date') + '</div>' +
       '<div style="font-size:11.5px;color:#6b7280;margin-bottom:3px">Mã số thuế người bán</div>' +
-      '<input class="tin dncMst" id="dnk_mst_' + k.id + '" data-kid="' + h(k.id) + '" inputmode="numeric" ' +
+      '<input class="tin dncMst" id="dnk_mst_' + k.id + '" data-kid="' + h(k.id) + '" data-khong-ngan="mã số thuế" inputmode="numeric" ' +
       'placeholder="Gõ xong bấm ra ngoài, máy tự tra tên" value="' + h(k.mst || '') + '">' +
       '<div id="dncMstNhac_' + k.id + '" style="font-size:11.5px;color:#98a2b3;margin-top:5px;line-height:1.55">' +
       'Máy tra tên và địa chỉ công ty từ cổng thông tin. Tra không ra thì anh chị gõ tay, vẫn lưu được.</div>' +

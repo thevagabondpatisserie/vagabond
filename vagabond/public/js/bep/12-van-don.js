@@ -763,7 +763,7 @@ async function scrVdTao() {
     '<textarea class="tin" id="vdtDiaChi" rows="2" placeholder="Địa chỉ giao - gõ vài chữ rồi bấm gợi ý">' + h(vdTay.diachi) + '</textarea>' +
     '<div id="vdtGoiY" style="display:none;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden"></div>' +
     '<div id="vdtToaDo" style="font-size:12px;color:' + (vdTay.lat ? '#15803d' : '#a0a6b4') + '">' + (vdTay.lat ? '📍 Đã có toạ độ chính xác, xếp tuyến khỏi đoán' : 'Gõ địa chỉ rồi chọn gợi ý để lưu kèm toạ độ') + '</div>' +
-    '<input class="tin" id="vdtCod" placeholder="Tiền thu hộ COD (đ), 0 nếu đã thanh toán" inputmode="numeric" value="' + h(vdTay.cod) + '">' +
+    '<input class="tin" id="vdtCod" placeholder="Tiền thu hộ COD (đ), 0 nếu đã thanh toán" data-oso="tien" inputmode="numeric" value="' + h(vdTay.cod) + '">' +
     '</div>';
   html += '<div class="sec">Giao khi nào, kênh nào</div><div class="card" style="padding:12px 14px;display:grid;gap:10px">' +
     '<div style="display:flex;flex-direction:row;align-items:center;gap:10px"><span style="width:80px">Ngày giao</span><input type="date" class="hin" id="vdtNgay" value="' + h(vdTay.ngay) + '" style="flex:1;margin:0"></div>' +
@@ -925,7 +925,7 @@ async function scrVdChiPhi() {
     html += '<div class="sec">Khai chi phí mới (chụp kèm hoá đơn Petrolimex, biên lai...)</div>' +
       '<div class="card" style="padding:12px 14px;display:grid;gap:10px">' +
       '<div class="hub" data-t="loai" style="padding:10px 0;border:none"><div class="ht"><div class="h2">Loại chi phí</div><div class="h1">' + h(cpTay.loai) + '</div></div><span style="color:#c3c8d4">&#8250;</span></div>' +
-      '<input class="tin" id="cptTien" placeholder="Số tiền (đ)" inputmode="numeric" value="' + h(cpTay.tien) + '">' +
+      '<input class="tin" id="cptTien" placeholder="Số tiền (đ)" data-oso="tien" inputmode="numeric" value="' + h(cpTay.tien) + '">' +
       '<input class="tin" id="cptShd" placeholder="Số hoá đơn / biên lai (nếu có)" value="' + h(cpTay.shd) + '">' +
       '<input class="tin" id="cptNoi" placeholder="Nơi chi (vd Petrolimex CHXD 25)" value="' + h(cpTay.noi) + '">' +
       '<input class="tin" id="cptGhiChu" placeholder="Ghi chú" value="' + h(cpTay.ghichu) + '">' +
@@ -1068,6 +1068,7 @@ function pwaSauDangNhap() {
      bỏ qua, nhân viên không bao giờ thấy hộp hỏi; việc hỏi nay do hộp qdNhac trên trang chủ làm. */
   try { setTimeout(function () { if ('Notification' in window && Notification.permission === 'granted') pwaXinQuyenThongBao(0); }, 1500); } catch (e) { }
   try { qdGan(); } catch (e) { }
+  setTimeout(vgbNapHang, 2000);
 }
 
 async function __boot(){
@@ -1119,10 +1120,10 @@ async function vdSuaDieuChuyen(d) {
   }).join(''));
   var html = '<div class="card" style="padding:12px 14px">' +
     '<div class="sec" style="padding:0 0 6px">Hàng đi mấy thùng</div>' +
-    '<input class="hin" id="dcKien" type="number" min="0" inputmode="numeric" value="' + (d.so_kien || '') + '" placeholder="Số kiện, số thùng">' +
+    '<input class="hin" id="dcKien" type="text" data-oso="1" min="0" inputmode="numeric" value="' + (d.so_kien || '') + '" placeholder="Số kiện, số thùng">' +
     '<div class="sec" style="padding:10px 0 6px">Điều kiện bảo quản</div>' +
     oBq +
-    '<input class="hin" id="dcPhut" type="number" min="0" inputmode="numeric" value="' + (d.phut_ngoai_lanh || '') + '" placeholder="Số phút tối đa ngoài lạnh">' +
+    '<input class="hin" id="dcPhut" type="text" data-oso="1" min="0" inputmode="numeric" value="' + (d.phut_ngoai_lanh || '') + '" placeholder="Số phút tối đa ngoài lạnh">' +
     '<div style="font-size:12px;color:#98a2b3;line-height:1.5;padding:2px 2px 0">Để trống ô phút thì máy tự đặt lại theo loại bảo quản: mát 120 phút, đông 45 phút.</div>' +
     '<div class="sec" style="padding:12px 0 6px">Người giao bên kho xuất</div>' +
     '<input class="hin" id="dcNg" value="' + h(d.nguoi_giao || '') + '" placeholder="Tên người giao">' +

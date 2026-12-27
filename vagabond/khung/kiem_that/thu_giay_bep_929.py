@@ -65,6 +65,15 @@ def _in_giay():
 	dung("danh mục BTP có mã thử", ">%s<" % ma in h)
 	h = giay_bep.tep_in("danh_muc_nvl")["html"]
 	dung("danh mục nguyên liệu có nguyên liệu trong công thức mặc định", all(">%s<" % m in h for m in nvl))
+	# v1092: mã theo hãng đã gom thì tờ in chỉ còn mã chung, kể cả khi mã chung chưa nằm trong công thức nào.
+	chung = _mon_thu("KT929-CHUNG-" + tag)
+	frappe.db.set_value("Item", chung, "item_name", "Bột chung thử " + tag, update_modified=False)
+	for m in nvl[:2]:
+		frappe.db.set_value("Item", m, "vgb_ma_chung", chung, update_modified=False)
+	h = giay_bep.tep_in("danh_muc_nvl")["html"]
+	la("hai mã theo hãng gom về một dòng mã chung", (h.count(">%s<" % chung), [m for m in nvl if ">%s<" % m in h]), (1, [nvl[2]]))
+	for m in nvl[:2]:
+		frappe.db.set_value("Item", m, "vgb_ma_chung", None, update_modified=False)
 	r = giay_bep.tep_in("can_me_in_san", ma=json.dumps([ma]), so_to=2)
 	la("2 tờ", (r["so_to"], r["html"].count('<div class="trang">')), (2, 2))
 	dung("hai bột trùng tên gọn in tên đủ", ">%s<" % ten[0] in r["html"] and ">%s<" % ten[1] in r["html"])
@@ -175,6 +184,7 @@ def _ycsx():
 	t = giay_bep.tom_tat_ycsx(ngay)
 	la("tóm tắt: 2 phiếu đã gửi, 2 món, 1 BTP chắc làm, 1 món chưa công thức, 1 tờ trống",
 		(t["so_phieu"], t["so_mon"], t["chac"], t["nho"], t["khong"], t["trong"]), (2, 3, 1, 0, 1, 1))
+	la("tóm tắt có tên món chưa công thức", t["khong_mon"], [{"ten": "Bánh thử chưa công thức " + tag, "anh": ""}])
 	h = giay_bep.tep_ycsx(ngay, "danh_sach")["html"]
 	dung("danh sách có BTP thử", ">%s<" % btp in h)
 	dung("cần 8 x 0,15 kg = 1.200 g (quy về đơn vị kho) + 1.000 g đặt thẳng BTP (Codex #919), không cộng phiếu nháp",

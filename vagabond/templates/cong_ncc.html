@@ -489,12 +489,16 @@ goc.addEventListener('submit', function (ev) {
 });
 goc.addEventListener('input', function (ev) {
   var x = ev.target.closest('[data-o]');
+  /* Số tiền: chấm hàng nghìn ngay khi gõ. Đang sửa giữa số thì để yên, rời ô mới chấm. */
+  if (x && x.getAttribute('data-o') === 'so' && /^[\d.]+$/.test(x.value) && x.selectionStart === x.value.length) x.value = cham(x.value.replace(/\./g, ''));
   if (x) { var k = x.getAttribute('data-o'); if (k === 'em') S.vao.em = x.value; else if (k === 'vm') S.vao.ma = x.value; else S.nhap[k] = x.value; return; }
   if (ev.target.closest('[data-tim]')) { S.tim = ev.target.value; S.hien = MOI_LAN; if (S.muc === 'bb') veDs(); else veDsMuc(); }
 });
 goc.addEventListener('change', function (ev) {
   var so = ev.target.closest('[data-o="so"]');
   if (so) { S.nhap.so = so.value = cham(so.value); return; }
+  var sl = ev.target.closest('[data-o^="sl"]');
+  if (sl) { S.nhap[sl.getAttribute('data-o')] = sl.value = cham(sl.value); return; }
   var lon = function (f) { return f.size > 8 * 1024 * 1024; }, k = ev.target.closest('[data-teplech]');
   if (k) { if (!k.files[0]) return; S.loiMau = lon(k.files[0]) ? TEP_LON : ''; if (!S.loiMau) S.tepLech = k.files[0]; ve(); return; }
   var x = ev.target.closest('[data-tep]');

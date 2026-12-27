@@ -66,11 +66,8 @@ def _muon_dat():
 	la("trả lời giữ chỗ", t.muon_dat_hop_le(["muốn đặt bánh"], "Dạ em giữ chỗ cho anh nha", mon), False)
 
 
-@ca("v810 xưng hô: câu hỏi anh hay chị kèm tên kênh (bỏ số), đọc câu khách trả lời; không đoán bừa câu dài không dấu")
+@ca("v810 xưng hô: đọc câu khách trả lời; không đoán bừa câu dài không dấu")
 def _xung():
-	la("có tên", t.cau_hoi_xung("Khách Thử 0900"), "Dạ em đang nói chuyện với anh hay chị Khách Thử ạ?")
-	la("không tên", t.cau_hoi_xung(""), "Dạ em đang nói chuyện với anh hay chị ạ?")
-	dung("tên dài cắt 40 ký tự", len(t.cau_hoi_xung("x" * 90)) < 90)
 	for chu, mong in (("anh ạ", "Anh"), ("Dạ chị", "Chị"), ("c", "Chị"), ("a nha", "Anh"), ("chi", "Chị"), ("nam", "Anh"),
 			("Dạ em là chị Hà, chị muốn hỏi giá", "Chị"), ("anh chị gì cũng được", ""), ("ok em", ""), ("chị ạ", "Chị"), ("vâng ạ", ""), ("dạ", ""),
 			("chi muon hoi gia banh sinh nhat cho be", ""), ("", "")):
@@ -168,15 +165,13 @@ def _soan(kho, cau, tin_khach, xung="anh/chị", sau_goi=None, hen_bat=1):
 	return goi
 
 
-@ca("v810 trợ lý ở Duyệt tin quan trọng: khách mới hỏi anh hay chị trước; câu muốn đặt tự gửi đúng MỘT câu chữ, KHÔNG kèm thẻ món dù mô hình trả mã (#774 mục 3.3); câu hỏi món có thẻ")
+@ca("v810 trợ lý ở Duyệt tin quan trọng: v1093 không hỏi khách anh hay chị; câu muốn đặt tự gửi đúng MỘT câu chữ, KHÔNG kèm thẻ món dù mô hình trả mã (#774 mục 3.3); câu hỏi món có thẻ")
 def _muon_dat_tu_gui():
 	kho = _kho()
 	cau = {"tra_loi": "Dạ anh muốn nhận bánh ngày nào ạ? Anh xem và đặt trên web giúp em nha.", "chu_de": "muon_dat",
 		"can_nguoi": False, "mon": ["P1", "LA"]}
 	goi = _soan(kho, cau, ["Anh muốn đặt bánh"])
-	la("hỏi anh/chị rồi đúng một câu trả lời, không thẻ món", goi, ["Dạ em đang nói chuyện với anh hay chị Khách Thử ạ?", cau["tra_loi"]])
-	khoa = sorted(r.get("khoa_gui") or "" for r in kho.bang["Vagabond Tin Nhan"].values())
-	dung("câu hỏi anh/chị có khoá riêng của hội thoại", "xh:HT-1" in khoa)
+	la("đúng một câu trả lời, không hỏi anh hay chị, không thẻ món", goi, [cau["tra_loi"]])
 	nk = json.loads(kho.bang["Vagabond Hoi Thoai"]["HT-1"]["tl_trang_thai"])
 	la("trạng thái: đã tự gửi", (nk["buoc"], nk["ly_do"]), ("tu_gui", ""))
 	soan = [r for r in kho.bang["Vagabond Tin Nhan"].values() if r.get("noi_dung") == cau["tra_loi"]][0]
@@ -189,13 +184,9 @@ def _muon_dat_tu_gui():
 	soan2 = [r for r in kho2.bang["Vagabond Tin Nhan"].values() if r.get("noi_dung") == cau2["tra_loi"]][0]
 	la("thẻ kèm chỉ giữ mã máy chủ kiểm được", json.loads(soan2["mon_kem"]), [{"ma": "P1", "ten": "Panettone Thử"}])
 	dung("thẻ món khoá theo câu soạn", any(":mon:" in (r.get("khoa_gui") or "") for r in kho2.bang["Vagabond Tin Nhan"].values()))
-	# Lượt sau: không hỏi anh/chị lần hai.
-	kho.bang["Vagabond Hoi Thoai"]["HT-1"]["cho_tra_loi"] = 1
-	goi2 = _soan(kho, dict(cau, tra_loi="Dạ vâng ạ", chu_de="hoi_vi", mon=[]), ["Anh muốn đặt bánh", "Vị gì vậy em"])
-	dung("không hỏi anh/chị lần hai", not any("anh hay chị" in c for c in goi2))
 
 
-@ca("v810 câu muốn đặt nhưng khách đã nói ngày ở tin trước: chờ duyệt, ghi lý do lên câu soạn và hội thoại; Duyệt từng tin không hỏi anh/chị")
+@ca("v810 câu muốn đặt nhưng khách đã nói ngày ở tin trước: chờ duyệt, ghi lý do lên câu soạn và hội thoại; Duyệt từng tin không gửi gì")
 def _muon_dat_cho():
 	kho = _kho()
 	cau = {"tra_loi": "Dạ anh chọn món nào ạ?", "chu_de": "muon_dat", "can_nguoi": False}
@@ -221,7 +212,7 @@ def _tu_gan():
 			kho.bang["Vagabond Hoi Thoai"][ht]["xung_ho"] = xung_co
 			if hoi:
 				kho.bang["Vagabond Tin Nhan"]["X"] = {"name": "X", "hoi_thoai": ht, "chieu": "Ra", "khoa_gui": "xh:" + ht,
-					"trang_thai": "Đã gửi", "noi_dung": t.cau_hoi_xung("")}
+					"trang_thai": "Đã gửi", "noi_dung": "Dạ em đang nói chuyện với anh hay chị ạ?"}
 			hk.ghi_tin(t._tin("facebook", "PAGE1", "U1", "m2", "Vào", int(BAY_GIO.timestamp() * 1000) - 7 * 3600000 - 60000, chu))
 			return kho.bang["Vagabond Hoi Thoai"][ht].get("xung_ho")
 	la("đã hỏi, khách nói chị", chay(True, "", "chị ạ"), "Chị")

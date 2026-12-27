@@ -86,6 +86,8 @@ def doc_anh(s):
 		u = anh_cong_khai(x.get("url"))
 		if u:
 			ra.append({"url": u, "bam": str(x.get("bam") or "")})
+			if x.get(CHO_APP):
+				ra[-1][CHO_APP] = 1
 	return ra
 
 
@@ -457,6 +459,7 @@ def dua_len_web(item_code=None):
 		bg.ma_hang = _them_ma(bg.ma_hang, ma)
 		bg.flags.ignore_permissions = True
 		bg.save()
+		gan_anh_mon(bg, chi_trong=True)
 		khach = "khách đang thấy, size mới hiện ngay khi có tồn" if hien_duoc(bg.as_dict()) else "khách chưa thấy, chờ Marketing thêm ảnh và bật"
 		return {"khoa": khoa, "ten": bg.ten, "trang_thai": bg.trang_thai, "moi": 0,
 			"thong_bao": "%s đã có trên web (%s): %s." % (bg.ten, bg.trang_thai, khach)}
@@ -515,6 +518,100 @@ def nhac_cho_anh():
 		link="/bien-tap-web", khoa="banh_cho_anh_ngay:%s" % frappe.utils.nowdate(), ma_tin="mkt_banh_cho_anh",
 		kiem="banh_cho_anh")
 	frappe.db.sql("update `tab%s` set nhac_luc=%%s where trang_thai=%%s" % DT, (frappe.utils.now_datetime(), CHO_ANH))
+
+
+# --------------------------------------------- ảnh món trong app theo web
+
+CO_BU_ANH = "vagabond_banh_web_da_bu_anh_mon"
+# Dấu trên ảnh bìa: ảnh này chưa vào được hồ sơ món, lần Lưu bánh sau thử lại.
+CHO_APP = "cho_app"
+
+
+def ma_can_gan(ds_item, u, chi_trong=False):
+	"""THUẦN: mã món cần nhận ảnh bìa `u`. chi_trong: chỉ món chưa có ảnh nào."""
+	return [x["name"] for x in ds_item if (not x.get("image") if chi_trong else x.get("image") != u)]
+
+
+def _anh_ve_may(u):
+	"""Đường dẫn ảnh nằm trên máy chủ mình. Ảnh ngoài (Pancake) thì tải về, thu nhỏ
+	rồi lưu; tên tệp "web-" để không bị nhận nhầm là bản chép "sp-" (anh_web)."""
+	if u.startswith("/files/"):
+		return u
+	noi_dung = _byte_anh(u)
+	if not noi_dung:
+		raise ValueError("Không tải được ảnh bìa")
+	from frappe.utils.file_manager import save_file
+
+	from vagabond.anh_web import thu_nho_anh
+
+	noi_dung, duoi = thu_nho_anh(noi_dung)
+	if not duoi:
+		raise ValueError("Ảnh bìa không phải PNG, JPG hay WebP")
+	return save_file("web-%s.%s" % (frappe.generate_hash(length=12), duoi), noi_dung, None, None, is_private=0).file_url
+
+
+def gan_anh_mon(bg, chi_trong=False):
+	"""Đưa ảnh bìa của thẻ Bánh vào hồ sơ món (Item.image) của mọi size, để app
+	(phiếu bếp, chọn món, chat, đơn hàng) hiện đúng tấm khách thấy trên web.
+
+	27/12/2026: Hannari sai ảnh trong app dù web đã sửa ba lần, vì web đọc thẻ
+	Bánh còn app đọc hồ sơ món, hai nơi không nối nhau.
+	Trả số món đã gán, hoặc -1 khi lỗi: việc lưu thẻ Bánh không được hỏng theo."""
+	try:
+		anh, ma = doc_anh(bg.get("anh")), tach_dong(bg.get("ma_hang"))
+		if not anh or not ma:
+			return 0
+		ds = frappe.get_all("Item", filters={"name": ["in", ma]}, fields=["name", "image"], limit_page_length=0,
+			ignore_permissions=True)
+		can = ma_can_gan(ds, anh[0]["url"], chi_trong)
+		if not can:
+			return 0
+		u = _anh_ve_may(anh[0]["url"])
+		for m in can:
+			frappe.db.set_value("Item", m, "image", u)
+		return len(can)
+	except Exception:
+		frappe.log_error(title="Bánh trên web: chưa đưa được ảnh bìa vào hồ sơ món", message=frappe.get_traceback())
+		return -1
+
+
+def _bia_vao_app(bg, doi_bia):
+	"""Gọi TRƯỚC khi lưu thẻ. Đổi bìa, hoặc bìa này lần trước chưa vào được app, thì
+	đưa bìa vào hồ sơ món. Còn lỗi thì ghi dấu lên ảnh bìa để lần Lưu bánh sau tự
+	thử lại, người dùng không phải bỏ ảnh (Codex PR 1073: bỏ ảnh làm bánh bị ẩn)."""
+	ds = doc_anh(bg.anh)
+	if not ds or not (doi_bia or ds[0].get(CHO_APP)):
+		return 0
+	app = gan_anh_mon(bg)
+	for x in ds:
+		x.pop(CHO_APP, None)
+	if app == -1:
+		ds[0][CHO_APP] = 1
+	bg.anh = json.dumps(ds, ensure_ascii=False)
+	return app
+
+
+def xep_bu_anh():
+	"""after_migrate: xếp MỘT lần việc bù ảnh cho món đang trống ảnh."""
+	try:
+		if not dang_dung() or frappe.db.get_default(CO_BU_ANH):
+			return
+		frappe.enqueue("vagabond.banh_web.bu_anh_mon", queue="long", timeout=1800, enqueue_after_commit=True,
+			job_id="vgb_bu_anh_mon", deduplicate=True)
+	except Exception:
+		frappe.log_error(title="Bánh trên web: chưa xếp được việc bù ảnh món", message=frappe.get_traceback())
+
+
+def bu_anh_mon(cac_the=None):
+	"""Món chưa có ảnh thì nhận ảnh bìa của thẻ Bánh. KHÔNG đổi món đã có ảnh.
+	Còn thẻ lỗi thì không đặt dấu xong, lần cập nhật site sau tự thử lại."""
+	ten = cac_the if cac_the is not None else frappe.get_all(DT, pluck="name", limit_page_length=0)
+	kq = [gan_anh_mon(frappe.get_doc(DT, t), chi_trong=True) for t in ten]
+	if cac_the is None and -1 not in kq:
+		from vagabond.ghi_moc import MAC_DINH, ghi
+
+		ghi(CO_BU_ANH, "1", MAC_DINH)
+	return sum(x for x in kq if x > 0)
 
 
 # ---------------------------------------------------------- trình biên tập
@@ -614,10 +711,12 @@ def them_anh(khoa=None, url=None):
 		frappe.throw("Mỗi bánh tối đa %d ảnh. Bỏ bớt một ảnh, bấm Lưu bánh rồi tải lại." % SO_ANH_TOI_DA)
 	ds.append({"url": u, "bam": bam})
 	bg.anh = json.dumps(ds, ensure_ascii=False)
+	# Ảnh đầu tiên của bánh là ảnh bìa ngay từ lúc tải lên.
+	app = _bia_vao_app(bg, len(ds) == 1)
 	bg.flags.ignore_permissions = True
 	bg.save()
 	# Codex PR #547: trả đúng ảnh vừa thêm để màn chỉ ghép ảnh đó vào bản đang sửa.
-	return dict(ds_bien_tap(), khoa=khoa, trung="", them=u)
+	return dict(ds_bien_tap(), khoa=khoa, trung="", them=u, anh_app=app)
 
 
 @frappe.whitelist(methods=["POST"])
@@ -638,7 +737,8 @@ def luu(khoa=None, anh=None, mo_ta="", tang="", trang_thai=None, di_ung=None, ba
 				bg.kem_theo = json.dumps(chuan_kem(kem_theo, tach_dong(bg.ma_hang)), ensure_ascii=False)
 			except ValueError as e:
 				frappe.throw(str(e))
-	cu = {x["url"]: x for x in doc_anh(bg.anh)}
+	truoc = doc_anh(bg.anh)
+	cu = {x["url"]: x for x in truoc}
 	moi = []
 	for u in doc_anh(json.loads(anh) if isinstance(anh, str) else (anh or [])):
 		# Chỉ nhận ảnh đã nằm trong bộ (thêm qua them_anh, có mã băm); đổi thứ tự hay bỏ bớt.
@@ -678,12 +778,14 @@ def luu(khoa=None, anh=None, mo_ta="", tang="", trang_thai=None, di_ung=None, ba
 	# (bánh hiện theo Mùa vụ); giữ Đã ẩn để không vào danh sách nhắc Marketing.
 	if frappe.utils.cint(bg.get("mua_vu")):
 		bg.trang_thai = DA_AN
+	# Đổi ảnh bìa thì ảnh món trong app đổi theo. Không đổi bìa thì không đụng hồ sơ món.
+	app = _bia_vao_app(bg, bool(moi) and moi[0]["url"] != (truoc[0]["url"] if truoc else ""))
 	bg.flags.ignore_permissions = True
 	bg.save()
 	# v716: báo Bing (IndexNow) các trang /mon của bánh vừa lưu; hàm tự nuốt lỗi, không làm hỏng việc lưu.
 	from vagabond import indexnow
 	indexnow.bao_doi("banh", khoa)
-	return dict(ds_bien_tap(), khoa=khoa)
+	return dict(ds_bien_tap(), khoa=khoa, anh_app=app)
 
 
 def dem_cho_anh():

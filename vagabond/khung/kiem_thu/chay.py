@@ -264,6 +264,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_loc_gon_952,
 	# v1032 vòng viền ô gõ nằm đúng khung, ô tìm màn Trợ lý trả lời khách (anh Việt 24/12/2026).
 	thu_o_tim_1032,
+	# v1087 mọi ô số có dấu ngăn cách, làm ở lõi (anh Việt 27/12/2026).
+	thu_o_so_1085,
 	# v1048 ô đang gõ không bị thay khi màn vẽ lại, gõ telex không đứt chữ (anh Việt 25/12/2026).
 	thu_o_go_giu_1048,
 	# v1042 chạy được trên cả nền đang dùng lẫn Frappe, ERPNext mới (25/12/2026).
@@ -314,6 +316,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_banh_si_630,
 	thu_gia_si_890,
 	thu_si_ngung_ban_899,
+	thu_gop_ma_si_1083,
 	thu_banh_si_thu_769,
 	thu_si_lich_770,
 	thu_si_ngay_lam_786,
@@ -332,6 +335,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_doi_soat_643,
 	thu_doi_soat_644,
 	thu_banh_web_644,
+	# v1092: ảnh món trong app theo ảnh bìa của thẻ Bánh (Hannari sai ảnh trong app).
+	thu_anh_mon_theo_web_1092,
 	thu_thanh_toan_the_645,
 	thu_don_dau_web_645,
 	thu_uu_dai_vue_645,
@@ -822,12 +827,19 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_gui_menu_1082,
 	thu_hanh_trinh_chat_1082,
 	thu_toc_do_chat_1082,
+	thu_mot_link_1085,
+	thu_the_so_don_1085,
+	thu_trich_tin_1085,
+	thu_tep_khach_1087,
 	thu_da_xem_1072,
 	# v1073 bánh làm để chụp hình trên Phiếu yêu cầu sản xuất (anh Việt 26/12/2026).
 	thu_banh_chup_hinh_1073,
 	# v1073 công thức hộp theo mùa ghi được bánh con đã khai ở Định mức (anh Việt chọn 26/12/2026).
 	thu_cong_thuc_hop_1073,
+	# v1091 in tem hộp bánh lúc nhận bánh (anh Việt chọn 27/12/2026).
+	thu_tem_nhan_banh_1091,
 	thu_dieu_chinh_cong_thuc_1086,
+	thu_tim_theo_hang_1092,
 	# v1096 web nhận bánh ổ đặt trước tới 31/01, có trần mỗi ngày (anh Việt chọn 27/12/2026).
 	thu_dat_xa_web_1096,
 )

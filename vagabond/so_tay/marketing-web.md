@@ -1431,6 +1431,25 @@ Chọn đồ nào đã gồm trong giá của từng bánh. Khách thấy ở m�
 - Bỏ hết đồ kèm thì trang bánh không hiện mục Kèm theo mỗi bánh.
 - Tên, dòng phụ, ảnh của từng đồ kèm sửa ở thẻ Trang và chữ, nhóm Ảnh trên trang; danh sách đồ kèm cố định, muốn thêm loại đồ kèm mới thì cần sửa phần mềm.
 
+## Ảnh món trong app tự theo ảnh bìa trên web
+Từ khoá: sai ảnh, ảnh bánh sai, đổi ảnh bánh, ảnh trong app, ảnh hồ sơ món, ảnh bìa, Hannari
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Trình biên tập web, thẻ Bánh | [[Lưu bánh]] |
+
+Đổi ảnh bìa của bánh trên web thì ảnh món trong app (phiếu yêu cầu sản xuất, chọn món, chat, đơn hàng) đổi theo cho mọi size của bánh đó.
+
+**Các bước**
+1. Mở trình biên tập web, thẻ Bánh, chọn bánh.
+2. Bấm [[Tải ảnh]] nếu chưa có ảnh đúng, rồi đưa ảnh đó lên vị trí đầu tiên. Tấm đầu tiên là ảnh bìa.
+3. Bấm [[Lưu bánh]]. Web đổi ngay, app thấy ảnh mới khi mở lại màn.
+
+**Lưu ý**
+- Lưu mà không đổi ảnh bìa thì ảnh món trong app giữ nguyên.
+- Thêm size mới vào bánh đã có trên web: món chưa có ảnh tự nhận ảnh bìa.
+- Máy báo "ảnh món trong app chưa đổi theo" thì bấm [[Lưu bánh]] lần nữa, máy tự thử lại. Không cần bỏ ảnh, bánh vẫn hiện trên web.
+
 ## Ảnh bánh trên web tự thu nhỏ khi tải lên
 Từ khoá: ảnh nặng, ảnh hiện chậm, thu nhỏ ảnh, tải lại ảnh, ảnh máy ảnh
 

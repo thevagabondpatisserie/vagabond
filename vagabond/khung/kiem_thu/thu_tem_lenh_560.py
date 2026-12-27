@@ -46,7 +46,7 @@ def _html():
 	dung("dong Ngay dien tay", h.count("Ngày: ....") == 3)
 	dung("co NSX", "09:30 03/10/2026" in h)
 	dung("co HSD theo gio", "09:30 05/10/2026" in h)
-	dung("bao quan", "BẢO QUẢN MÁT 0 - 5°C" in h)
+	dung("bao quan", "BẢO QUẢN TỦ MÁT 2 - 4°C" in h)
 	dung("di ung", "Sữa, trứng" in h)
 	dung("ma lenh o chan tem", "MFG-WO-2026-00001" in h)
 	dung("so thu tu tem", "3/3" in h)

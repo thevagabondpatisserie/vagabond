@@ -27,7 +27,7 @@ import frappe
 from frappe.utils import cint, get_datetime, now_datetime
 
 from vagabond import hop_thu_thuan as t
-from vagabond import pancake_tin_thuan as P
+from vagabond import pancake_tin_thuan as P, trich_tin
 
 DT_HT = "Vagabond Hoi Thoai"
 DT_TIN = "Vagabond Tin Nhan"
@@ -132,6 +132,9 @@ def _hoi_thoai_cua(tin, tao=True):
 	return d.name, True
 
 
+NHAN_TEP = (t._chu_tep("Ảnh"), t._chu_tep("Tệp"))
+
+
 def _la_vong_cua_minh(ht, tin):
 	"""Tin vọng (Trang gửi đi) trùng câu hệ thống vừa gửi trong 10 phút: bỏ,
 	vì dòng tin đó đã có (Meta gửi vọng có khi tới trước khi mình kịp ghi mã tin)."""
@@ -139,9 +142,12 @@ def _la_vong_cua_minh(ht, tin):
 		return False
 	from datetime import timedelta
 
-	return bool(frappe.db.exists(DT_TIN, {
-		"hoi_thoai": ht, "chieu": "Ra", "nguon": ["in", ["Sales", "Trợ lý", "Hệ thống"]],
-		"noi_dung": tin["noi_dung"], "luc": [">=", now_datetime() - timedelta(minutes=10)]}))
+	loc = {"hoi_thoai": ht, "chieu": "Ra", "nguon": ["in", ["Sales", "Trợ lý", "Hệ thống"]],
+		"noi_dung": tin["noi_dung"], "luc": [">=", now_datetime() - timedelta(minutes=10)]}
+	if tin["noi_dung"] in NHAN_TEP:
+		# Tệp Lỗi hay Chưa rõ không nuốt tin vọng: tin hiện thành dòng riêng, có ảnh, để Sales tự thấy khách đã nhận gì.
+		loc["trang_thai"] = ["in", ["Đang gửi", "Đã gửi"]]
+	return bool(frappe.db.exists(DT_TIN, loc))
 
 
 def _xac_nhan_chua_ro(ht, tin, ma_tin):
@@ -149,6 +155,10 @@ def _xac_nhan_chua_ro(ht, tin, ma_tin):
 	khi lời gọi kênh trả về, Codex #671 vòng 3): kênh đã gửi thật, ghi Đã gửi.
 	Cửa gửi đọc lại dòng sau khoá nên không ghi đè xác nhận này."""
 	from datetime import timedelta
+
+	if tin["noi_dung"] in NHAN_TEP:
+		# Codex #1069: mọi ảnh chung một nhãn, không biết là tệp nào nên không xác nhận hộ.
+		return
 
 	r = frappe.get_all(DT_TIN, filters={"hoi_thoai": ht, "chieu": "Ra", "trang_thai": ["in", ["Chưa rõ", "Đang gửi"]],
 		"noi_dung": tin["noi_dung"], "luc": [">=", now_datetime() - timedelta(minutes=10)]},
@@ -168,6 +178,7 @@ def ghi_tin(tin, nguon="Meta"):
 		return ""
 	ma_tin = t.khoa_tin(tin["kenh"], tin["ma_tin"])
 	if frappe.db.exists(DT_TIN, {"ma_tin": ma_tin}):
+		trich_tin.bu(ma_tin, tin.get("trich"))
 		return ""
 	ht, moi = _hoi_thoai_cua(tin)
 	if not ht:
@@ -183,7 +194,7 @@ def ghi_tin(tin, nguon="Meta"):
 		"doctype": DT_TIN, "hoi_thoai": ht, "chieu": tin["chieu"], "loai": tin.get("loai") or "Chữ",
 		"noi_dung": tin.get("noi_dung") or "", "tep": tin.get("tep") or "", "ma_tin": ma_tin, "luc": luc,
 		"nguon": "Khách" if vao else "Trang hoặc Pancake", "trang_thai": "Đã nhận" if vao else "Đã gửi",
-		"nguoi_gui": tin.get("nguoi_gui") or "",
+		"nguoi_gui": tin.get("nguoi_gui") or "", "trich": json.dumps(tin["trich"], ensure_ascii=False) if tin.get("trich") else None,
 	})
 	# v1082 nhóm Zalo: nhiều người chung một khung, nên số điện thoại, xưng hô không đoán từ tin và trợ lý không đọc, không soạn.
 	nhom = P.la_nhom(tin["ma_khach"])
@@ -531,7 +542,8 @@ def _graph_trang(phuong_thuc, duong, **k):
 		return _graph(phuong_thuc, duong, _token_trang(lam_moi=True), **k)
 
 
-def _graph(phuong_thuc, duong, tok, params=None, than=None):
+def _graph(phuong_thuc, duong, tok, params=None, than=None, form=None, tep=None):
+	"""form, tep: gửi kèm nội dung tệp (tep_khach.py) thay cho thân JSON."""
 	import requests
 
 	from vagabond import mxh
@@ -540,7 +552,8 @@ def _graph(phuong_thuc, duong, tok, params=None, than=None):
 	p = dict(params or {})
 	p["access_token"] = tok
 	try:
-		r = requests.request(phuong_thuc, "%s/%s" % (mxh.GRAPH, duong), params=p, json=than, timeout=20)
+		r = requests.request(phuong_thuc, "%s/%s" % (mxh.GRAPH, duong), params=p, json=than, timeout=60 if tep else 20,
+			**({"data": form, "files": tep} if tep else {}))
 	except requests.exceptions.ConnectTimeout:
 		# Chưa nối được tới Meta: yêu cầu chưa đi, chắc chắn chưa gửi.
 		raise LoiGui("Chưa gọi được Meta (mất kết nối). Bấm gửi lại sau ít phút.")
@@ -581,6 +594,10 @@ def _gui_kenh(h, chu, msg=None):
 	msg (v764): thân tin đúng khuôn của kênh (thẻ món, hop_thu_thuan.goi_the_mon); không có thì gửi chữ."""
 	if frappe.flags.get("vagabond_kiem_that"):
 		raise LoiGui("Đang chạy kiểm thử tích hợp, không gửi tin ra ngoài.")
+	if (msg or {}).get("vgb_tep"):
+		from vagabond import tep_khach
+
+		return tep_khach.gui_kenh(h, msg["vgb_tep"], P.qua_pancake(cd(), h.kenh))
 	if P.qua_pancake(cd(), h.kenh):
 		from vagabond import pancake_tin
 
@@ -653,7 +670,7 @@ def gui_trong_khoa(ht, chu, nguon, nguoi, khoa_gui, du_thao=None, tin_khach_cuoi
 	kênh: bấm hai lần (cùng khoa_gui) thì lần sau trả dòng đã có, không gửi lại.
 	tin_khach_cuoi (trợ lý tự gửi): tin khách mà câu soạn trả lời; khách đã nhắn
 	thêm thì KHÔNG gửi, câu soạn nằm lại chờ Sales (Codex #671).
-	goi (v764 thẻ món): {"loai", "msg", "the"} một tin đúng khuôn kênh; chu là chữ lưu sổ của tin đó.
+	goi (v764 thẻ món, v1093 tệp): {"loai", "msg", "the", "tep"} một tin đúng khuôn kênh; chu là chữ lưu sổ của tin đó.
 	Trả dict {ok, tin, loi, chua_ro, bo_qua}."""
 	frappe.db.sql("select name from `tab%s` where name = %%s for update" % DT_HT, ht)
 	h = frappe.db.get_value(DT_HT, ht, "*", as_dict=True)
@@ -702,7 +719,7 @@ def gui_trong_khoa(ht, chu, nguon, nguoi, khoa_gui, du_thao=None, tin_khach_cuoi
 	else:
 		d = frappe.get_doc({"doctype": DT_TIN, "hoi_thoai": ht, "chieu": "Ra", "loai": (goi or {}).get("loai") or "Chữ",
 			"noi_dung": chu, "ma_tin": "gui:" + secrets.token_hex(10), "luc": bay_gio, "nguon": nguon, "nguoi": nguoi,
-			"trang_thai": "Đang gửi", "khoa_gui": khoa_gui or "",
+			"trang_thai": "Đang gửi", "khoa_gui": khoa_gui or "", "tep": (goi or {}).get("tep") or "",
 			"the_mon": json.dumps((goi or {}).get("the"), ensure_ascii=False) if (goi or {}).get("the") else ""})
 		d.insert(ignore_permissions=True)
 	frappe.db.commit()
@@ -999,7 +1016,7 @@ def mo(ht=None, truoc=None, tu_chon=0):
 	if truoc:
 		loc["luc"] = ["<", truoc]
 	tin = frappe.get_all(DT_TIN, filters=loc, fields=["name", "hoi_thoai", "chieu", "loai", "noi_dung", "tep", "luc", "nguon",
-		"nguoi", "nguoi_gui", "trang_thai", "loi", "dua_tren", "the_mon", "chu_de", "danh_gia"], order_by="luc desc, creation desc",
+		"nguoi", "nguoi_gui", "trang_thai", "loi", "dua_tren", "the_mon", "chu_de", "danh_gia", "trich"], order_by="luc desc, creation desc",
 		limit_page_length=TRANG_TIN + 1)
 	con_cu = 1 if len(tin) > TRANG_TIN else 0
 	tin = list(reversed(tin[:TRANG_TIN]))
@@ -1012,6 +1029,7 @@ def mo(ht=None, truoc=None, tu_chon=0):
 	for x in tin + ghi_chu:
 		x["ten_nguoi"] = ten.get(x.nguoi or "", "")
 		x["luc"] = str(x.luc or "")
+	trich_tin.gan(tin)
 	for x in tin:
 		# v764: thẻ món đã gửi, app vẽ lại thành thẻ có ảnh.
 		try:

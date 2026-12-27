@@ -451,7 +451,7 @@ function scrCongThucSua() {
       (st.bom ? ' · sửa bản nháp ' + h(st.bom) : ' · công thức mới') + '</div>' +
       '<div class="qw" style="margin-top:11px"><div style="flex:1;min-width:0"><div class="lb">Một mẻ ra được</div>' +
       '<div class="qr"><div class="stp"><button data-fm>&minus;</button>' +
-      '<input type="number" inputmode="decimal" id="ctQ" value="' + st.so_luong + '"><button data-fp>+</button></div>' +
+      '<input type="text" data-oso="1" inputmode="decimal" id="ctQ" value="' + st.so_luong + '"><button data-fp>+</button></div>' +
       '<div class="uml">' + h(st.dvt || '') + '</div></div></div></div></div>' +
       '<div class="sec">Nguyên liệu</div>' +
       (st.dong.length ? st.dong.map(function (m, i) {
@@ -460,7 +460,7 @@ function scrCongThucSua() {
           '<div class="del" data-x="' + i + '">&times;</div></div>' +
           '<div class="qw"><div style="flex:1;min-width:0"><div class="lb">Số lượng cho một mẻ</div>' +
           '<div class="qr"><div class="stp"><button data-m="' + i + '">&minus;</button>' +
-          '<input type="number" inputmode="decimal" data-q="' + i + '" value="' + m.sl + '">' +
+          '<input type="text" data-oso="1" inputmode="decimal" data-q="' + i + '" value="' + m.sl + '">' +
           '<button data-p="' + i + '">+</button></div><div class="uml">' + h(m.dvt || '') + '</div></div></div></div></div>';
       }).join('') : '<div class="emp" style="padding:24px"><div class="e2">Chưa có dòng nguyên liệu nào</div></div>') +
       '<button class="btn gh" id="ctThem">+ Thêm nguyên liệu</button>' +
