@@ -37,6 +37,7 @@ Ma trận đo bằng app thật (`/mnt/project-files/phan-quyen-phan-he/nguon/ma
 - "Bộ phận" luôn lấy từ Department của Nhân sự, không tự đặt danh sách (17/12).
 - Không dựng chỗ chặn ghi sổ, xuất hoá đơn, nhận ca. Đổi quyền chỉ đổi ô thấy và cửa máy chủ của màn.
 - Nhân viên tài khoản web (Website User) vẫn phải hiện ở Quản lý người dùng (v900).
+- Anh chốt 27/12/2026 ("Đồng ý"): hiện mỗi lần cập nhật site, máy tự cấp lại các vai anh đã gỡ tay trên Desk. Khi bảng quyền theo bộ phận chạy (PR B) thì BỎ HẲN việc tự cấp lại này: quyền chỉ theo bảng bộ phận (cộng ngoại lệ theo người có ghi ai cấp). Cập nhật site không được thêm vai cho ai ngoài bảng.
 
 ## Chia việc, mỗi PR không đổi điều không định đổi
 - **PR A (không đổi ai thấy gì):** danh bạ ô ở Python, hàm trả ô được vào tính từ vai VÀ các điều kiện theo người ở điểm 7, trang chủ vẽ theo danh sách đó. Ca kiểm: ma trận 14 gói × mọi ô trước và sau BẰNG NHAU (đã có phần tách Khách hàng và Marketing của PR #1088); ca bench hai tài khoản cùng vai nhưng một người được giao brief, việc kế hoạch, được chọn xem Tài chính: danh sách ô và quyền gọi màn khác nhau đúng như trước.
