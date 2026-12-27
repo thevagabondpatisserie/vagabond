@@ -83453,7 +83453,7 @@ function sddVeDs(rows, kq) {
         'Chưa có đơn nào trong khoảng ngày này. Đơn lên từ Chat tư vấn khách, trang đặt bánh, Pancake, bánh thiết kế riêng và đơn sỉ đều hiện ở đây theo ngày nhận.') +
       '</div></div></div>';
   }
-  return sddVeNgay(ds, kq);
+  return (sdd.chon ? sddHangChon(ds) : '') + sddVeNgay(ds, kq);
 }
 /* Các đơn theo từng ngày nhận. */
 function sddVeNgay(ds, kq) {
@@ -83535,6 +83535,29 @@ function sddNhieuDon(kq) {
     await vdDongBoNgay(ngay);
     sddTaiLai();
   });
+}
+/* Các đơn đang thấy mà việc này nhận: có vận đơn; gộp chuyến thì chưa giao và cùng một ngày (ngày đã chọn, chưa có thì ngày đầu). */
+function sddChonDuoc(ds) {
+  var c = sdd.chon, co = ds.filter(function (r) {
+    return r.vdo && r.vdo.name && r.nhom !== 'huy' && r.nhom !== 'xong' && (c.de === 'in' || r.vdo.trang_thai === 'Chờ giao' || r.vdo.trang_thai === 'Đang giao');
+  });
+  if (c.de === 'in' || !co.length) return co;
+  var ngay = c.ngay || co[0].ngay;
+  return co.filter(function (r) { return r.ngay === ngay; });
+}
+/* Chọn tất cả, Bỏ chọn tất cả: đang tìm thì chỉ áp cho đơn tìm thấy; bỏ chọn thì bỏ hết. */
+function sddHangChon(ds) {
+  var co = sddChonDuoc(ds), da = Object.keys(sdd.chon.ds).length, con = co.filter(function (r) { return !sdd.chon.ds[r.vdo.name]; }).length;
+  if (!con && !da) return '';
+  return '<div class="card" data-sddhangchon style="padding:10px 12px;display:flex;flex-direction:row;flex-wrap:wrap;gap:8px">' +
+    (con ? '<button type="button" data-sddtatca="1" style="' + SDD_NUT_CHON + '">Chọn tất cả ' + co.length + ' đơn</button>' : '') +
+    (da ? '<button type="button" data-sddtatca="0" style="' + SDD_NUT_CHON + '">Bỏ chọn tất cả</button>' : '') + '</div>';
+}
+var SDD_NUT_CHON = 'flex:1;min-width:0;min-height:44px;margin:0;padding:0 10px;border-radius:999px;border:1.5px solid #cfd6de;background:#fff;color:#0b2a33;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer';
+function sddBamTatCa(ds, chon) {
+  var c = sdd.chon;
+  if (!chon) { c.ds = {}; c.ngay = ''; return; }
+  sddChonDuoc(ds).forEach(function (r) { c.ds[r.vdo.name] = 1; if (c.de === 'gop') c.ngay = r.ngay; });
 }
 /* Bấm một dòng lúc đang chọn nhiều đơn. Gộp chuyến chỉ nhận đơn chưa giao, cùng một ngày. */
 function sddBamChon(r) {
@@ -83676,10 +83699,20 @@ async function scrSoDonDatTruoc() {
     if (ovCu && ovCu._khoa === sdd.mo && (suong || (ovCu._do && ovCu._do()))) { cho.appendChild(ovCu); sdd.ov = ovCu; }
     else { sdd.ov = null; var rMo = goc.filter(function (x) { return x.khoa === sdd.mo; })[0]; if (rMo) sddXem(rMo, kq); else sdd.mo = ''; }
   }
+  /* Máy tính chưa mở đơn nào: khung phải hiện bánh cần chuẩn bị của phần đang xem, không để trống nửa màn. */
+  if (cho && sddRong() && !cho.firstChild && sddConLam(locTt).length) {
+    cho.innerHTML = '<div data-sddcho><div style="font-size:14px;color:#475467;line-height:1.5;margin-bottom:12px">Bấm một đơn bên trái để xem giao hàng, món và tiền ở đây.</div>' + sddBangMon(locTt) + '</div>';
+  }
   var veDs = function () { var d = document.getElementById('sddDs'); if (d) d.innerHTML = sddVeDs(loc, kq); };
   than.addEventListener('click', async function (e) {
     if (e.target.closest('#sddCt')) return;
     if (e.target.closest('[data-sddngay]')) { if (oNgay) { try { oNgay.showPicker(); } catch (er) { oNgay.focus(); oNgay.click(); } } return; }
+    var tc = e.target.closest('[data-sddtatca]');
+    if (tc && sdd.chon) {
+      sddBamTatCa(loc.filter(function (x) { return sddKhop(x, sdd.tim); }), tc.getAttribute('data-sddtatca') === '1'); veDs();
+      var nt = document.getElementById('sddChot'); if (nt) nt.textContent = sddNutChon();
+      return;
+    }
     var t = e.target.closest('[data-sddthe]'), viec = e.target.closest('[data-sddviec]');
     if (t) {
       var r = (sdd.chon ? loc : goc).filter(function (x) { return x.khoa === t.getAttribute('data-sddthe'); })[0];
@@ -83712,13 +83745,14 @@ function sddSheet(html) {
   ov.addEventListener('click', function (e) { if (e.target === ov && !(ov._giu && ov._giu())) ov.remove(); });
   return ov;
 }
-function sddXemMon(rows) {
+function sddXemMon(rows) { sddSheet(sddBangMon(rows)); }
+function sddBangMon(rows) {
   var mon = sddTongMon(sddConLam(rows));
-  sddSheet('<div style="font-size:17px;font-weight:800;margin-bottom:6px">Cần chuẩn bị · ' + mon.length + ' món</div>' +
+  return '<div style="font-size:17px;font-weight:800;margin-bottom:6px">Cần chuẩn bị · ' + mon.length + ' món</div>' +
     mon.map(function (m) {
       return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:14.5px;padding:9px 0;border-top:1px solid #f2f4f7;min-height:44px;align-items:center"><span>' +
         h(m.ten) + '</span><b>' + m.sl + '</b></div>';
-    }).join(''));
+    }).join('');
 }
 /* THUẦN: tên màn gốc theo khoá điều hướng. */
 var SDD_TEN_MAN = { HTK: 'Chat tư vấn khách', VD: 'Chi tiết vận đơn', DGQ: 'Đơn giao của quầy', DDT: 'Đơn bánh thiết kế riêng', BSI: 'Đơn sỉ web' };

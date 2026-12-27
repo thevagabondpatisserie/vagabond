@@ -212,6 +212,26 @@ function chuNut(a) { return CHU.map(function (m) { var n = a.nut(m); return m + 
   le.g.sdd.chon = null;
   la('đơn đang có người chở thì mời gỡ', [{ name: 'V', shipper: 'x' }, { name: 'V', kenh: 'Ahamove' }, { name: 'V', kenh: 'Shipper nội bộ' }, {}].map(function (d) { return le.g.vdOpsGiao([], d)[0].value === ''; }), [true, true, false, true]);
 
+  /* Chọn nhiều đơn: có Chọn tất cả, Bỏ chọn tất cả (anh Việt 27/12/2026 10:30). */
+  var tat = napApp(['Sales User']); await tat.mo();
+  async function batChon(de) { tat.g.sdd.tim = ''; tat.g.sdd.ngay = ''; tat.g.sdd.tt = de === 'gop' ? 'gan' : ''; tat.g.sdd.chon = { de: de, ngay: '', ds: {} }; tat.g.sddVeLai(); await nghi(); }
+  function nut(k) { return tat.tl.querySelector('[data-sddtatca="' + k + '"]'); }
+  function daChon() { return Object.keys(tat.g.sdd.chon.ds).sort(); }
+  await batChon('gop');
+  la('chưa chọn thì chỉ có Chọn tất cả', [nut(1).textContent, !!nut(0)], ['Chọn tất cả 2 đơn', false]);
+  await tat.bam(nut(1));
+  la('gộp chuyến: chọn đơn có vận đơn, cùng một ngày', [daChon(), tat.tl.getElementById('sddChot').textContent, !!nut(1)], [['VD-A1', 'VD-A3'], '🧺 Gộp 2 đơn', false]);
+  await tat.bam(nut(0)); la('Bỏ chọn tất cả', [daChon(), tat.g.sdd.chon.ngay, !!nut(0)], [[], '', false]);
+  await batChon('in'); tat.g.sdd.tim = 'E1'; tat.g.sddVeLai(); await nghi(); await tat.bam(nut(1));
+  la('đang tìm thì chỉ chọn đơn tìm thấy', daChon(), ['VD-E1']);
+  await batChon('in'); await tat.bam(nut(1));
+  la('in phiếu: chọn hết đơn còn phải giao, bỏ đơn đã giao, đã huỷ', daChon().length, tat.ds.filter(function (r) { return r.vdo && r.nhom !== 'xong' && r.nhom !== 'huy'; }).length);
+  tat.g.sdd.chon = null;
+
+  var mt = napApp(['Sales User'], 1); await mt.mo();
+  la('máy tính chưa mở đơn nào: khung phải hiện bánh cần chuẩn bị', /Cần chuẩn bị · 1 món/.test(mt.tl.getElementById('sddCt').textContent), true);
+  await mt.bam(mt.the('A1')); la('bấm một đơn thì khung phải là đơn đó', [!!mt.tl.querySelector('[data-sddcho]'), /Khách A1/.test(mt.tl.getElementById('sddCt').textContent)], [false, true]);
+
   /* Bảng xem đơn: khối giao hàng. */
   function khoi(ma) { return (a.g.sddKhoiGiao(a.ds.filter(function (r) { return r.ma === ma; })[0]).match(/data-sddviec="(\w+)"/g) || []).map(function (x) { return x.slice(14, -1); }); }
   la('đơn cần phân công: đủ việc giao hàng', khoi('A1'), ['gan', 'xe', 'duong', 'in', 'ct']);

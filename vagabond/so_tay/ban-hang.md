@@ -3754,7 +3754,7 @@ Từ khoá: gộp chuyến, xếp tuyến, in vận đơn, in nhiều đơn, đ�
 **Các bước**
 1. Chọn ngày ở chip ngày, bấm [[Giao nhiều đơn]] ở đáy màn.
 2. Gộp chuyến: bấm từng đơn cùng ngày, bấm nút Gộp ở đáy, chọn người giao.
-3. In phiếu giao hàng: bấm từng đơn rồi bấm nút In ở đáy.
+3. In phiếu giao hàng: bấm từng đơn rồi bấm nút In ở đáy. Muốn lấy hết: bấm [[Chọn tất cả]]; chọn lại từ đầu: [[Bỏ chọn tất cả]].
 4. Xếp tuyến, Đối soát COD, Cập nhật đơn làm cho đúng ngày ghi trên nút.
 5. Tạo vận đơn tay (Sales): lấy sẵn ngày đang xem, dùng khi giao món không có đơn trên hệ thống.
 
