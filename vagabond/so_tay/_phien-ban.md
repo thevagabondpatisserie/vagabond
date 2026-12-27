@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1099
+- Không đổi thao tác: Cập nhật site giữ nguyên nguồn cung mùa vụ và các cài đặt đã chọn; không gieo lại dữ liệu đã bỏ.
+
 ## v1094
 - Tìm mã hàng trong ô chọn: gõ vài chữ đầu
 - Gom mã theo hãng về một mã chung

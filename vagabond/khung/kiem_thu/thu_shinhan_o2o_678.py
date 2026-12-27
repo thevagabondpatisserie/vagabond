@@ -119,7 +119,8 @@ def _pt_thanh_toan():
 		x["thu_tu"] = (i + 1) * 10
 	import json
 	luu = {}
-	with patch.object(p, "cfg_o", return_value=json.dumps(dang, ensure_ascii=False)), \
+	with patch("vagabond.gieo_mot_lan.da_qua", return_value=False), patch("vagabond.gieo_mot_lan.xong"), \
+			patch.object(p, "cfg_o", return_value=json.dumps(dang, ensure_ascii=False)), \
 			patch.object(p, "_mo_loi_next", lambda ra: None), patch.object(p, "_ghi_vet", lambda v: None), \
 			patch.object(_fr.db, "set_single_value", lambda dt, o, gt: luu.update(gt=gt), create=True):
 		la("thêm một", p.bo_sung_mac_dinh(), 1)

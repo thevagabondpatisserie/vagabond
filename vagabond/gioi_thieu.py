@@ -444,7 +444,9 @@ def gieo_mac_dinh():
 	bấm gì. Chạy lại không đổi gì vì chỉ ghi ô CHƯA có dòng.
 	"""
 	for o, v in ((O_BAT, 1), (O_PT_WEB, PT_MAC_DINH), (O_PT_TAI_BAN, PT_MAC_DINH)):
-		if _doc_o(o) is None:
+		# Lỗi đọc phải nổi lên cho bên migrate ghi log, không biến thành ô thiếu.
+		co = frappe.db.sql("select value from `tabSingles` where doctype='Vagabond Settings' and field=%s", (o,))
+		if not co:
 			frappe.db.set_single_value("Vagabond Settings", o, v)
 
 
