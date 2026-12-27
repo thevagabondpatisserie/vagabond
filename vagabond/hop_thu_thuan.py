@@ -52,12 +52,14 @@ GIAI_THICH_GIAI_DOAN = {
 # Chip trạng thái của một dòng hội thoại: (mã, chữ, màu). Màu theo chuẩn 2b:
 # đỏ cần xử, vàng chờ, xanh xong, xám hết hạn.
 TT_CHUA_TRA_LOI = "chua_tra_loi"
+TT_DA_DOC = "da_doc"
 TT_HUA = "hua_nhan_lai"
 TT_CHO_TT = "cho_thanh_toan"
 TT_HET_GIO = "het_gio"
 TT_DA_TRA_LOI = "da_tra_loi"
 TT_DONG = {
 	TT_CHUA_TRA_LOI: ("Chưa trả lời", "do"),
+	TT_DA_DOC: ("Đã đọc", "va"),
 	TT_HUA: ("Hứa nhắn lại", "va"),
 	TT_CHO_TT: ("Chờ thanh toán", "va"),
 	TT_HET_GIO: ("Hết giờ nhắn", "xm"),
@@ -65,9 +67,14 @@ TT_DONG = {
 }
 # Chip lọc hàng một, theo thứ tự trên màn. "cua_toi": Sales phụ trách là mình (người trả lời đầu tiên tự
 # thành Sales phụ trách, cap_sau_gui); v751 đưa lên thứ hai như các hộp chat khác (anh Việt 08/12).
-LOC_TT = ("", "cua_toi", TT_CHUA_TRA_LOI, TT_CHO_TT, TT_HUA, TT_HET_GIO)
-TEN_LOC_TT = {"": "Tất cả", TT_CHUA_TRA_LOI: "Chưa trả lời", "cua_toi": "Của tôi", TT_HUA: "Hứa nhắn lại",
+LOC_TT = ("", "cua_toi", TT_CHUA_TRA_LOI, TT_DA_DOC, TT_CHO_TT, TT_HUA, TT_HET_GIO)
+TEN_LOC_TT = {"": "Tất cả", TT_CHUA_TRA_LOI: "Chưa trả lời", TT_DA_DOC: "Đã đọc, chưa trả lời", "cua_toi": "Của tôi", TT_HUA: "Hứa nhắn lại",
 	TT_CHO_TT: "Chờ thanh toán", TT_HET_GIO: "Hết giờ nhắn"}
+# v1116 (anh Việt chọn 27/12/2026 "Đọc xong là rời danh sách"): khách ở Chưa trả lời khi còn tin CHƯA AI ĐỌC. Mở đọc rồi mà
+# chưa trả lời thì sang Đã đọc, chưa trả lời để cuối ca lướt lại, không mất khách. MỘT nguồn cho danh sách, số trang chủ,
+# chuông Chat khách (chuong_chat), nút Khách chờ tiếp theo (khach_cho) và Cần làm hôm nay.
+DK_CHUA_DOC = "h.cho_tra_loi = 1 and ifnull(h.so_chua_doc, 0) > 0"
+DK_DA_DOC = "h.cho_tra_loi = 1 and ifnull(h.so_chua_doc, 0) = 0 and ifnull(h.hua_nhan_lai, 0) = 0"
 # Chip khoảng ngày (theo tin cuối): số ngày, 0 là mọi lúc.
 LOC_NGAY = (1, 7, 30, 0)
 TEN_LOC_NGAY = {1: "Hôm nay", 7: "7 ngày", 30: "30 ngày", 0: "Mọi lúc"}
@@ -247,15 +254,18 @@ def chu_con_lai(giay):
 def trang_thai_dong(ht, bay_gio):
 	"""Chip chính của một dòng hội thoại. ht: dict có cho_tra_loi, hua_nhan_lai,
 	giai_doan, han_nhan (epoch hết cửa sổ). Ưu tiên: hết giờ (không nhắn được
-	nữa) > chưa trả lời > hứa nhắn lại > chờ thanh toán > đã trả lời."""
+	nữa) > chưa trả lời (còn tin chưa ai đọc) > hứa nhắn lại > đã đọc mà chưa
+	trả lời > chờ thanh toán > đã trả lời."""
 	ht = ht or {}
 	het = not ht.get("han_nhan") or int(ht.get("han_nhan")) <= bay_gio
 	if het and (ht.get("cho_tra_loi") or ht.get("hua_nhan_lai")):
 		return TT_HET_GIO
-	if ht.get("cho_tra_loi"):
+	if ht.get("cho_tra_loi") and int(ht.get("so_chua_doc") or 0) > 0:
 		return TT_CHUA_TRA_LOI
 	if ht.get("hua_nhan_lai"):
 		return TT_HUA
+	if ht.get("cho_tra_loi"):
+		return TT_DA_DOC
 	if ht.get("giai_doan") == "Thanh toán":
 		return TT_CHO_TT
 	if het:
@@ -288,7 +298,10 @@ def dk_loc(tt, kenh, so_ngay, tim, nguoi, bay_gio_sql, giai_doan="", loai=""):
 		dk.append("(h.tin_cuoi_luc >= date_sub(%s, interval %s day) or (h.cho_tra_loi = 1 and h.han_nhan > %s))")
 		ts.extend([bay_gio_sql, int(so_ngay), bay_gio_sql])
 	if tt == TT_CHUA_TRA_LOI:
-		dk.append("h.cho_tra_loi = 1 and h.han_nhan > %s")
+		dk.append(DK_CHUA_DOC + " and h.han_nhan > %s")
+		ts.append(bay_gio_sql)
+	elif tt == TT_DA_DOC:
+		dk.append(DK_DA_DOC + " and h.han_nhan > %s")
 		ts.append(bay_gio_sql)
 	elif tt == TT_HUA:
 		dk.append("h.hua_nhan_lai = 1")

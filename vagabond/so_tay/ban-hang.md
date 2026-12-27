@@ -3194,6 +3194,8 @@ Hai nút nằm ngay trước ô nhập tin: hình tấm ảnh là [[Gửi ảnh]
 2. Tệp nằm chờ trên ô nhập tin. Xem lại, bấm dấu nhân để bỏ tệp chọn nhầm.
 3. Gõ thêm lời nhắn nếu cần, bấm [[Gửi]]. Lời nhắn đi trước, tệp đi sau.
 
+TikTok chỉ nhận ảnh, không nhận video và tài liệu.
+
 Ảnh tự nén, tự đổi tên. App giữ tệp 30 ngày rồi xoá, khách vẫn xem được trong khung chat của khách.
 
 **Xem ảnh to:** bấm vào ảnh khách gửi hay mình gửi. Bấm tiếp vào chỗ cần đọc thì phóng to thêm, kéo để xem. Bấm dấu nhân để đóng.
@@ -3416,6 +3418,25 @@ Khách vừa nhắn Facebook, vừa nhắn Instagram, Zalo thì danh sách chỉ
 - Gộp nhầm: chọn kênh cần tách ở Trả lời qua, mở thẻ Thông tin, bấm Đổi hoặc bỏ nối, chọn [[Bỏ nối hồ sơ]]. Tin của hai bên không mất.
 - Giai đoạn, xếp loại là của từng kênh. Mã QR, link thẻ gửi ra kênh đang chọn.
 
+## Chat tư vấn khách: đọc xong là rời Chưa trả lời, đánh dấu chưa đọc
+Từ khoá: đọc rồi vẫn ở chưa trả lời, đánh dấu chưa đọc, chưa đọc như Pancake, đã đọc chưa trả lời, danh sách chưa trả lời dài, sót khách
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách (/chat-tu-van-khach) | [[Việc khác]], [[Đánh dấu chưa đọc]] |
+
+Chưa trả lời chỉ còn khách có tin chưa ai đọc. Một người mở đọc là khách rời danh sách ở mọi máy; khách nhắn tiếp thì hiện lại.
+
+**Các bước**
+1. Đọc rồi nhưng chưa trả lời ngay được: bấm [[Việc khác]] (nút ba chấm ở đầu khung chat), chọn [[Đánh dấu chưa đọc]]. Khách trở lại Chưa trả lời.
+2. Cuối ca bấm chip trạng thái, chọn [[Đã đọc, chưa trả lời]] để xem lại khách đã đọc mà chưa ai trả lời.
+
+**Lưu ý**
+- Khung chat để mở sẵn trên máy tính thì tin mới tới vẫn là chưa đọc, tới khi có người chạm hoặc cuộn trong khung.
+- Số trên ô ở trang chủ, chuông Chat khách và nút Khách chờ tiếp theo đếm cùng một cách.
+- Khách hẹn báo sau thì dùng [[Hứa nhắn lại]] để máy nhắc đúng giờ.
+- Tin máy tự gửi (xác nhận đơn, báo giao bánh) không tính là đã trả lời.
+
 ## Chat tư vấn khách: khách chờ tiếp theo, gõ / ra câu mẫu
 Từ khoá: khách trả lời tin nào, trích tin, chưa trả lời in đậm, khách chờ tiếp theo, chờ lâu nhất, sót khách, chưa trả lời, câu mẫu, gõ dấu gạch chéo, phím tắt, nút mờ, trả lời nhanh
 
@@ -3433,7 +3454,7 @@ Từ khoá: khách trả lời tin nào, trích tin, chưa trả lời in đậm
 - Nút gửi bị mờ: kênh chưa bật gửi hoặc đã hết giờ nhắn, dòng chữ phía trên nói rõ lý do. Vẫn lên đơn được.
 - Số đỏ cạnh giờ là số tin mới. Đổi giai đoạn, loại chat ở đầu khung chat.
 - Khách bấm Trả lời một tin cũ thì trong tin có khung ghi tin đó. Bấm khung là nhảy tới tin gốc.
-- Dòng tin in đậm trong danh sách là chưa trả lời. Mở xem thì hết số đỏ, trả lời rồi mới hết đậm.
+- Dòng tin in đậm trong danh sách là còn tin chưa ai đọc. Mở xem là hết đậm và khách không còn được tính là đang chờ.
 
 ## Chat tư vấn khách: công ty hay xuất hoá đơn của khách
 Từ khoá: công ty của khách, xuất hoá đơn công ty, mã số thuế khách, thông tin xuất hoá đơn, email nhận hoá đơn, VAT
@@ -3524,12 +3545,12 @@ Từ khoá: link thanh toán, trang thanh toán, trạng thái đơn, link hết
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Khách mua | Link trong tin nhắn, dạng thevagabondpatisserie.com/don-hang/(mã đơn) | "Ngân hàng khác", "Sao chép", "Theo dõi tài xế" |
+| Khách mua | Link trong tin nhắn, dạng thevagabondpatisserie.com/don-hang/(mã đơn) | "Chuyển khoản", "Thẻ ngân hàng", "Theo dõi tài xế" |
 
 Sales đọc để trả lời khi khách hỏi. Mỗi đơn chỉ có một link, trang tự đổi theo đơn.
 
 **Khách thấy gì**
-1. Chưa trả: "Đang chờ thanh toán" kèm đồng hồ đếm ngược 24 giờ, mã QR, app ngân hàng. Đơn trả thẻ thì có nút "Thanh toán bằng thẻ".
+1. Chưa trả: "Đang chờ thanh toán" kèm đồng hồ đếm ngược 24 giờ. Khách chọn "Chuyển khoản" (app ngân hàng, mã QR) hoặc "Thẻ ngân hàng" (điền thẻ trên trang OnePay). Trang mở sẵn ở cách Sales đã chọn, khách đổi được.
 2. Trả xong: trang tự đổi thành "Đã thanh toán thành công", khách không phải tải lại.
 3. Đã gọi xe: "Đơn hàng đang được giao" kèm nút "Theo dõi tài xế". Đơn khách tự lấy: "Đơn hàng đã sẵn sàng".
 4. Giao xong: "Đơn hàng đã được giao" kèm ảnh giao hàng.
@@ -3539,6 +3560,8 @@ Sales đọc để trả lời khi khách hỏi. Mỗi đơn chỉ có một lin
 - Link báo hết hạn: bấm [[Gửi QR]] hoặc [[Gửi link thẻ]] ở khối Đơn của khách. Link giữ nguyên, khách có 24 giờ mới.
 
 **Lưu ý**
+- Khách trả cách nào thì đơn, thẻ Tạo đơn và hoá đơn nháp ghi cách đó. Trả một phần bằng chuyển khoản, một phần bằng thẻ thì hoá đơn có hai dòng.
+- Không thấy dòng "Thẻ ngân hàng": số còn lại dưới 10.000 đ, thẻ OnePay đang tắt, hoặc đơn không mang mã VGB.
 - Hết hạn chỉ ẩn cách trả tiền, đơn không tự huỷ. Khách đã chuyển tiền từ trước mà tiền về trễ thì đơn vẫn nhận tiền.
 - Link gửi trước bản này vẫn mở được và không có hạn.
 
@@ -3550,7 +3573,7 @@ Từ khoá: dùng điểm qua chat, trừ điểm đơn chat, điểm thành vi�
 | Khách mua | Link của đơn trong tin nhắn | "Đăng nhập", "Dùng ... điểm cho đơn này" |
 | Sales | Chat tư vấn khách, tab Thông tin | Chỉ xem dòng "Điểm thành viên" |
 
-Từ bản 1117 khách tự dùng điểm cho đơn Sales lên từ chat. Sales không phải bấm gì.
+Từ bản 1120 khách tự dùng điểm cho đơn Sales lên từ chat. Sales không phải bấm gì.
 
 1. Khách mở link của đơn, ở thẻ "Dùng điểm thành viên" bấm "Đăng nhập". Trang The Vagabond Club gửi mã 6 số qua Zalo hoặc WhatsApp về số điện thoại đặt bánh. Nhập mã xong trang tự quay về đơn.
 2. Thẻ hiện số điểm của khách. Khách bật "Dùng ... điểm cho đơn này". Đổi ý trước khi trả tiền thì tắt.
@@ -3575,11 +3598,11 @@ Từ khoá: thẻ qua link, link thẻ, OnePay, trả thẻ, Visa, Mastercard, �
 **Các bước**
 1. Ở thẻ Tạo đơn, mục cách trả chọn [[Thẻ qua link]] rồi bấm [[Tạo đơn]].
 2. Tin Xác nhận đơn kèm link tự gửi khách. Tin đang tắt thì bấm [[Gửi link thẻ]] ở khối Đơn của khách.
-3. Khách mở link, bấm "Thanh toán bằng thẻ", nhập thẻ trên trang OnePay. Trả xong đơn thành Đã trả tiền.
-4. Lên đơn ngoài chat (nút + Tạo đơn): máy hiện link trả thẻ, bấm [[Chép link gửi khách]].
+3. Khách mở link, chọn "Thẻ ngân hàng", bấm nút Thanh toán, nhập thẻ trên trang OnePay. Khách đổi ý thì chọn "Chuyển khoản" trên cùng link. Trả xong đơn thành Đã trả tiền.
+4. Lên đơn ngoài chat (nút + Tạo đơn): máy hiện mã QR và link, bấm [[Chép link gửi khách]].
 
 **Lưu ý**
-- Khách trả dư, hoặc thẻ về sau khi đơn đã huỷ: kế toán nhận tin cần hoàn tiền, số tiền ghi trong tin.
+- Khách trả hai lần, trả dư, hoặc thẻ về sau khi đơn đã huỷ: kế toán nhận tin cần hoàn tiền, số tiền ghi trong tin.
 - Hoá đơn nháp của đơn mang phương thức OnePay, kế toán chốt như mọi đơn.
 - Số còn lại dưới 10.000 đ không trả thẻ được, gửi mã QR.
 

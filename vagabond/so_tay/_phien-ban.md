@@ -12,11 +12,38 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1117
+## v1120
 - Khách tự dùng điểm trên link của đơn chat
+- Khách mở link của đơn: thanh toán và trạng thái đơn hàng
+- Chat tư vấn khách: gửi link trả thẻ cho đơn
 Mới: Khách nhận link của đơn lên từ Chat tư vấn khách tự dùng điểm thành viên ngay trên link. Số tiền và mã QR đổi theo, Sales không phải trừ điểm. | Khách tự dùng điểm trên link của đơn chat
 Mới: Đơn huỷ, đơn bớt món hoặc khách đã chuyển theo số cũ thì hệ thống tự trả lại điểm cho khách. | Khách tự dùng điểm trên link của đơn chat
+Mới: Link của đơn thành trang thanh toán chung: khách chọn chuyển khoản hoặc trả thẻ qua OnePay. Đơn tự ghi đúng cách khách đã trả. | Khách mở link của đơn: thanh toán và trạng thái đơn hàng
+Mới: Khách trả đơn hai lần bằng thẻ và chuyển khoản thì kế toán nhận tin cần hoàn tiền. | Chat tư vấn khách: gửi link trả thẻ cho đơn
+Việc Kế toán / Thu mua: Nhận tin "Khách trả hai lần cho đơn" thì hoàn số tiền ghi trong tin. | Chat tư vấn khách: gửi link trả thẻ cho đơn
+Việc Sales / Quầy: Khách đổi ý cách trả thì không phải gửi link khác, khách chọn trên link đang có. | Khách mở link của đơn: thanh toán và trạng thái đơn hàng
 Việc Sales / Quầy: Khách hỏi dùng điểm cho đơn đặt qua chat thì mời khách mở link của đơn, bấm Đăng nhập ở thẻ Dùng điểm thành viên. | Khách tự dùng điểm trên link của đơn chat
+
+## v1118
+- In thành bộ theo bánh
+Mới: Tờ ráp bánh trong bộ theo bánh chỉ in công thức cho 1 cái, giống Phiếu cân mẻ thành phẩm. Số bánh cần làm ghi ở đầu mục. | In thành bộ theo bánh
+Mới: Góc mỗi tờ của bánh có ảnh món để nhận ra bánh khi đi cân, cả ở Phiếu cân mẻ thành phẩm. Món chưa có ảnh trong hồ sơ thì tờ in như cũ. | In thành bộ theo bánh
+Việc Bếp / Kho: Ở tờ ráp bánh, cột Cân lấy ra thật ghi tổng cho cả số bánh làm lần này. | In thành bộ theo bánh
+
+## v1116
+- Chat tư vấn khách: đọc xong là rời Chưa trả lời, đánh dấu chưa đọc
+- Chat tư vấn khách: khách chờ tiếp theo, gõ / ra câu mẫu
+Mới: Mở đọc tin là khách rời lọc Chưa trả lời, không đợi tới lúc trả lời; khách nhắn tiếp thì hiện lại. | Chat tư vấn khách: đọc xong là rời Chưa trả lời, đánh dấu chưa đọc
+Mới: Nút Đánh dấu chưa đọc ở Việc khác đưa khách trở lại Chưa trả lời để trả lời sau. | Chat tư vấn khách: đọc xong là rời Chưa trả lời, đánh dấu chưa đọc
+Việc Sales / Quầy: Cuối ca chọn lọc Đã đọc, chưa trả lời, lướt một lượt xem còn khách nào cần trả lời không. | Chat tư vấn khách: đọc xong là rời Chưa trả lời, đánh dấu chưa đọc
+
+## v1112
+- Chat tư vấn khách: lên đơn và gửi QR thanh toán
+- Khách mở link của đơn: thanh toán và trạng thái đơn hàng
+- Chat tư vấn khách: gửi ảnh, video, báo giá cho khách
+Sửa: Nút Mã QR của đơn mã VGB ở màn Đơn hàng mở được mã QR và link để gửi khách, không còn báo lỗi. | Chat tư vấn khách: lên đơn và gửi QR thanh toán
+Sửa: Ảnh giao hàng trên trang đơn của khách phủ hết khung, không hở mép phải. | Khách mở link của đơn: thanh toán và trạng thái đơn hàng
+Sửa: Chọn video hay tài liệu ở kênh TikTok thì app báo ngay TikTok chỉ nhận ảnh. | Chat tư vấn khách: gửi ảnh, video, báo giá cho khách
 
 ## v1111
 - Gõ số trong app: dấu ngăn cách hàng nghìn và số lẻ

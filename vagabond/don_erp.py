@@ -288,7 +288,7 @@ def lay_qr(ma=None, gui_zalo=0):
 		frappe.clear_messages()
 		con = hop_thu_don.link_the_cua(d)[0]
 		return {"the": 1, "co_the": 1, "link": trang_don.link_don(d, de_tra=True), "so_tien": int(con), "noi_dung": "", "anh": ""}
-	ra = {"link": trang_don.link_don(d, de_tra=True) if d else thanh_toan.link_yeu_cau(c, yc), "so_tien": int(yc.so_tien or 0), "noi_dung": yc.noi_dung_ck or ma, "anh": qr_chuyen_khoan.anh_tu_chuoi(yc.qr_text),
+	ra = {"link": trang_don.link_don(d, de_tra=True) if d else thanh_toan.link_yeu_cau(c, yc), "so_tien": int(yc.so_tien or 0), "noi_dung": yc.noi_dung_ck or ma, "anh": qr_chuyen_khoan.anh(yc.qr_text),
 		"co_the": 1 if d and trang_don._link_the(d, p)[1] else 0}
 	if cint(gui_zalo):
 		kq = thanh_toan._gui_yeu_cau(c, yc, ma, "zalo", minh_tinh, s84, ten)

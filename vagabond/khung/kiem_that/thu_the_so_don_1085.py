@@ -51,7 +51,8 @@ def _vong_doi():
 	ma, ct = _banh(108000), nen.cong_ty()
 	acc = frappe.db.get_value("Bank Account", _tai_khoan_cong_ty_moi(_tk_ngan_hang(ct)).name, "account")
 	# _canh thay lib.cfg bằng Cài đặt giả chỉ có Pancake, nên khoá OnePay giả vào thẳng op.cau_hinh.
-	with nen.singles_rieng("Vagabond Settings"), _canh(), patch.object(op, "cau_hinh", _cau_hinh_gia):
+	# Ca này không có khoá để lập mã QR: link vẫn gửi được, khách trả thẻ.
+	with nen.singles_rieng("Vagabond Settings"), _canh(), patch.object(thanh_toan, "key", lambda *a: ""), patch.object(op, "cau_hinh", _cau_hinh_gia):
 		_pt_onepay(ct, acc)
 		la("thẻ Tạo đơn mở Thẻ qua link", D.the_dung(), 1)
 		d = (_len(_p(ma, phi_giao=0, giam=16000, thanh_toan="the")) or {}).get("ma")
@@ -149,7 +150,7 @@ def _hai_kenh():
 @ca("v1085 thẻ về sau khi đơn VGB huỷ: không cộng tiền, kế toán nhận đúng một tin hoàn; hết 24 giờ thì trang ẩn nút trả, gửi lại link thì có 24 giờ mới")
 def _huy_va_han():
 	ma, bao = _banh(100000), []
-	with nen.singles_rieng("Vagabond Settings"), _canh(), patch.object(op, "cau_hinh", _cau_hinh_gia), patch("vagabond.kenh_zalo.bao", lambda *a, **k: bao.append((a[2], k.get("khoa")))):
+	with nen.singles_rieng("Vagabond Settings"), _canh(), patch.object(thanh_toan, "key", lambda *a: ""), patch.object(op, "cau_hinh", _cau_hinh_gia), patch("vagabond.kenh_zalo.bao", lambda *a, **k: bao.append((a[2], k.get("khoa")))):
 		d = (_len(_p(ma, phi_giao=0, giam=0, thanh_toan="the")) or {}).get("ma")
 		duoi = khong_nem("link", lambda: E.lay_qr(d))["link"].rsplit("/", 1)[1]
 		ten = frappe.db.get_value(D.DT, {"ma_don": d}, "name")

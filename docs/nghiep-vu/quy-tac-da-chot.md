@@ -285,6 +285,12 @@
 - Nút trên ô nhập tin chỉ một hàng; Gọi khách, Mời đánh giá ở nút ba chấm, khách vừa khen thì nút mời tự hiện. Kênh chưa gửi được thì nút gửi mờ. Máy tính gõ / ra câu mẫu, không có nút Lên đơn vì thẻ Tạo đơn nằm ngay bên phải.
 - Mỗi dòng khách chỉ có trạng thái và một nhãn cần làm nhất, khiếu nại đứng đầu; số tin mới là chấm số. Giai đoạn chỉ sửa ở đầu khung chat.
 
+## Chat tư vấn khách: đọc xong là rời Chưa trả lời (anh Việt chọn 27/12/2026 21:31, v1116)
+- Một người mở đọc là khách rời Chưa trả lời ở mọi máy, khách nhắn tiếp thì hiện lại. Muốn quay lại sau thì bấm Đánh dấu chưa đọc ở Việc khác.
+- Khách đã đọc mà chưa ai trả lời nằm ở lọc Đã đọc, chưa trả lời. Tin máy tự gửi không tính là đã trả lời.
+- Máy tự mở khách đầu danh sách, tự tải lại khung chat thì không tính là đọc.
+- Danh sách, số trang chủ, chuông Chat khách, nút Khách chờ tiếp theo, Cần làm hôm nay dùng chung `hop_thu_thuan.DK_CHUA_DOC`. Ca chốt `thu_doc_la_roi_1116`, bench `thu_gop_kenh_1060`.
+
 ## Cổng nhà cung cấp (anh Việt chốt 23/12 và 25/12/2026, v1061)
 - Bắt buộc đăng nhập bằng email và mã 6 số mới xem được số. Có link thì vẫn phải đăng nhập.
 - Mỗi phiên chỉ xem đúng một nhà cung cấp và một công ty. Một email khai ở hai mã số thuế khác nhau thì khoá cả hai tới khi Kế toán duyệt.
@@ -376,6 +382,8 @@
 ## Giấy cân của bếp in thành bộ theo bánh (anh Việt chốt 27/12/2026, v1095)
 - Mỗi bánh một bộ, mọi size chung một bộ; nhiều bán thành phẩm chung một tờ. Mỗi bếp một xấp; phần Bếp Baker làm cho bánh của Bếp Pastry nằm ở xấp Bếp Baker, ghi cho bánh nào.
 - Bán thành phẩm từ 2 bánh trong lần in cùng dùng thì nằm ở bộ Dùng chung, cân một lần, xếp trên cùng. Một nguồn: `giay_bep_bo.soan_bo`, lượng cần khớp Sổ kho máy soạn.
+- Tờ ráp bánh chỉ in công thức cho 1 cái như Phiếu cân mẻ thành phẩm, không in cột nhân sẵn theo số bánh (anh Việt 27/12/2026, v1118).
+- Tờ in theo bánh và phiếu cân mẻ thành phẩm có ảnh món ở góc để bếp nhận ra bánh, khỏi tìm ảnh nơi khác (anh Việt 27/12/2026, v1118).
 - Giấy in cho bếp: ô điền số nào cũng in sẵn đơn vị; số cái ghi vào ô từng size, không dùng một ô ghi gộp số cái với size. Ca chốt `thu_giay_bo_1095`.
 
 ## Web nhận bánh ổ đặt trước xa ngày (anh Việt chọn 27/12/2026)
@@ -401,7 +409,7 @@
 - Chỉ Kho D1 và Kho NVHTN phải bấm Đã nhận và được nhắc (`nhan_dieu_chuyen.KHO_PHAI_NHAN`). Kho khác không phải bấm, vẫn khai được khi đếm thấy lệch.
 - Ca chốt `thu_dieu_chuyen_1102` (bench), `thu_so_don_745`, `thu_nhac_viec_802` (khung).
 
-## Khách tự dùng điểm trên link của đơn chat (anh Việt 27/12/2026 21:39, v1117)
+## Khách tự dùng điểm trên link của đơn chat (anh Việt 27/12/2026 21:39, v1120)
 - Nguyên văn: "Làm sao cho khách dùng điểm được khi chat để lên đơn, mà nhân viên không cần phải thao tác. Chắc là nên làm ở trong cái link thanh toán."
 - Luật điểm giữ như trang đặt bánh (v652). Mã xác thực chỉ gửi về số người đặt đọc từ đơn ở máy chủ, chưa xác thực thì không trả số dư.
 - Điểm nằm ở ô riêng của đơn (`giam_diem`, `diem_tru`), mọi lần đổi đi qua `cua_don.sua` dưới khoá đơn, cùng giao dịch với sổ điểm. Nơi đọc đơn thấy phần điểm trong `total_discount` (`so_don_erp_thuan.hien`), không nơi nào tự cộng.
@@ -409,6 +417,13 @@
 - Ca chốt `thu_diem_don_1117` (khung và bench).
 - Mọi chỗ khách trừ điểm phải nhận được mã xác nhận qua cả Zalo và WhatsApp, khách tự chọn (27/12/2026 21:59).
 - Khách xác nhận số ở đúng trang đăng nhập The Vagabond Club, thẻ điểm dùng đúng kiểu thẻ Thành viên của trang đặt bánh; không vẽ thêm bước nhận mã riêng cho từng trang. Chữ cho khách ghi "giảm giá", không ghi "giảm tiền" hay "giảm số tiền" (27/12/2026 22:11).
+
+## Link đơn là trang thanh toán chung (anh Việt 27/12/2026 23:08, v1120)
+- Nguyên văn: "Khách chuyển khoản thì chuyển, còn thanh toán bằng thẻ thì thanh toán bằng thẻ. Rồi tùy theo kênh mà bên đơn của khách sẽ được chọn phương thức thanh toán tương ứng."
+- Mọi đơn VGB trả trước có đủ hai cách trên cùng link, Sales chọn cách nào cũng vậy. Số thẻ chỉ điền ở trang của OnePay.
+- Cách trả của đơn theo tiền thật đã về (`trang_don_thuan.cach_da_tra`). Trả cả hai kênh thì hoá đơn nháp có hai dòng; trả hai lần thì kế toán nhận tin hoàn (`cua_don._bao_tra_hai_lan`).
+- Số tiền là thứ to nhất trên trang; đồng hồ đếm ngược chỉ nằm trong một khung nhỏ.
+- Ca chốt `thu_mot_link_1085`, `thu_the_so_don_1085` (khung và bench).
 
 ## Đơn sỉ web có vận đơn như đơn lẻ (anh Việt 27/12/2026 15:48, v1102)
 - Đơn sỉ đã chốt ngày giao và đủ điều kiện tiền tự có đúng một vận đơn, phân công ở màn Đơn hàng. Quán điền địa chỉ giao lúc đặt, đơn sau tự điền.

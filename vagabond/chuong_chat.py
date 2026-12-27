@@ -3,7 +3,7 @@
 ... làm sao để các bạn không bị loãng thông báo với những loại thông báo khác").
 
 Đo trên site 25/12: mỗi ngày khoảng 470 lượt khách chờ trả lời, báo từng lượt thì ai cũng tắt chuông. Nên:
-- khách chờ quá CHO_PHUT phút chưa ai trả lời mới tính;
+- khách chờ quá CHO_PHUT phút chưa ai mở đọc hay trả lời mới tính (v1116);
 - gộp thành MỘT thông báo "N khách đang chờ trả lời" (cùng tag nên số mới thay số cũ), cách nhau GIAN_PHUT phút;
 - chỉ rung khi có khách MỚI quá hạn chờ, khách cũ chưa trả lời không làm rung lại;
 - ngoài khung giờ thì không rung, sáng ra rung một lần cho mọi khách nhắn ban đêm;
@@ -86,7 +86,7 @@ def _cho_tu(bay_gio, chi_ht=None):
 	loc = " and h.name in %(chi)s" if chi_ht else ""
 	return [get_datetime(r[0]) for r in frappe.db.sql("""select min(m.creation) from `tabVagabond Hoi Thoai` h
 		join `tabVagabond Tin Nhan` m on m.hoi_thoai = h.name and m.chieu = 'Vào'
-		where h.cho_tra_loi = 1 and ifnull(h.luu_tru, 0) = 0 and h.kenh in %(kenh)s and h.han_nhan > %(nay)s
+		where """ + H.t.DK_CHUA_DOC + """ and ifnull(h.luu_tru, 0) = 0 and h.kenh in %(kenh)s and h.han_nhan > %(nay)s
 			and h.khach_nhan_cuoi > %(tu)s
 			and m.luc > ifnull((select max(r.luc) from `tabVagabond Tin Nhan` r where r.hoi_thoai = h.name
 				and r.chieu = 'Ra' and r.trang_thai in ('Đã gửi', 'Đang gửi')), '2000-01-01')

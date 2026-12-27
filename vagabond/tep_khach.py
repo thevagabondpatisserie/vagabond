@@ -34,6 +34,8 @@ NHAN = {
 	"whatsapp": dict(CHUNG, video=(("mp4",), 16)),
 	"zalo": {"anh": (("jpg",), 1), "tai_lieu": (("pdf", "doc", "docx"), 5)},
 }
+# TikTok không cho doanh nghiệp gửi video, tài liệu, đi đường nào cũng vậy (thử thật 27/12/2026: Pancake trả lỗi chung chung).
+CHI_ANH = ("tiktok",)
 
 
 # ------------------------------------------------------------------ THUẦN
@@ -66,7 +68,7 @@ def cau_chan(kenh, qua_pancake, loai, duoi, so_byte, ten_kenh=""):
 	"""Câu báo khi kênh không nhận tệp này, "" nếu gửi được. THUẦN."""
 	if not loai:
 		return "Chỉ gửi được ảnh, video MP4 hoặc MOV, và tài liệu PDF, Word, Excel, PowerPoint."
-	nhan = (CHUNG if qua_pancake else NHAN.get(kenh, CHUNG)).get(loai)
+	nhan = (CHUNG if qua_pancake else NHAN.get(kenh, CHUNG)).get(loai) if loai == "anh" or kenh not in CHI_ANH else None
 	ten = ten_kenh or kenh
 	if not nhan:
 		return "%s chưa cho gửi %s. Gửi khách qua kênh khác." % (ten, CHU_LOAI[loai])

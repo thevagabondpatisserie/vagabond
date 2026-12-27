@@ -32226,7 +32226,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1117';
+var APPVER = '1120';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -85141,9 +85141,9 @@ async function ddeMoQr(ma) {
   try { x = await api('vagabond.don_erp.lay_qr', { ma: ma }); } catch (e) { busy(false); return toast(errMsg(e), 7000); }
   busy(false);
   if (!con()) return;
-  /* v1085: đơn chọn Thẻ qua link không có mã QR, chỉ có link trang của đơn. */
+  /* Trên link khách tự chọn chuyển khoản hay thẻ. x.the: chưa lập được mã QR, link chỉ còn trả thẻ. */
   var ov = sddSheet('<div style="text-align:center"><div style="font-size:17px;font-weight:800">' + (x.the ? 'Link trả thẻ đơn ' : 'Mã QR đơn ') + h(ma) + '</div>' + (x.the ? '' : '<img alt="Mã QR chuyển khoản" src="' + h(x.anh) + '" style="width:230px;height:230px;margin:10px auto;display:block">') + '<div style="font-size:20px;font-weight:800">' + money(x.so_tien) +
-    ' đ</div><div style="font-size:14px;color:#475467;margin-top:4px">' + (x.the ? 'Khách mở link, bấm Thanh toán bằng thẻ. Trả xong đơn tự ghi đã trả.' : 'Nội dung: <b>' + h(x.noi_dung) + '</b>') + '</div></div><button class="btn" id="ddeCp" style="margin:14px 0 0;width:100%;min-height:48px">Chép link gửi khách</button>' + (x.the ? '' : '<button class="btn gh" id="ddeZl" style="margin:10px 0 0;width:100%;min-height:48px">Gửi khách qua Zalo</button>'));
+    ' đ</div><div style="font-size:14px;color:#475467;margin-top:4px">' + (x.the ? 'Khách mở link, bấm Thanh toán bằng thẻ. Trả xong đơn tự ghi đã trả.' : 'Nội dung: <b>' + h(x.noi_dung) + '</b>' + (x.co_the ? '<br>Mở link, khách trả được cả bằng thẻ.' : '')) + '</div></div><button class="btn" id="ddeCp" style="margin:14px 0 0;width:100%;min-height:48px">Chép link gửi khách</button>' + (x.the ? '' : '<button class="btn gh" id="ddeZl" style="margin:10px 0 0;width:100%;min-height:48px">Gửi khách qua Zalo</button>'));
   ov.querySelector('#ddeCp').onclick = async function () { try { await navigator.clipboard.writeText(x.link); toast('Đã chép link, dán vào chat với khách.'); } catch (e) { toast(x.link, 12000); } };
   if (!x.the) ov.querySelector('#ddeZl').onclick = async function () {
     var b = this; b.disabled = true;
@@ -111646,7 +111646,7 @@ function htkDong(r, chon) {
   return '<div class="hk-d' + (chon ? ' chon' : '') + '" data-ht="' + h(r.name) + '" role="button" tabindex="0" data-phim="1">' + htkAv(r) +
     '<div class="hk-t"><div class="n"><span>' + h(r.ten_hien || 'Khách') + '</span>' +
       (soMoi > 0 ? '<b class="so" aria-label="' + soMoi + ' tin mới">' + (soMoi > 99 ? '99+' : soMoi) + '</b>' : '') + '<i>' + h(htkLuc(r.tin_cuoi_luc)) + '</i></div>' +
-    '<div class="p' + (+r.cho_tra_loi ? ' dam' : '') + '">' + h(truoc + (r.tin_cuoi || '')) + '</div>' +
+    '<div class="p' + (r.tt === 'chua_tra_loi' ? ' dam' : '') + '">' + h(truoc + (r.tin_cuoi || '')) + '</div>' +
     '<div class="hk-c">' + chip.join('') + '</div></div></div>';
 }
 
@@ -111794,7 +111794,8 @@ function htkMocCu(el, ht, moc) {
    vừa nhắn (tu_chon), đọc lại ở m.ht.name. */
 async function htkNapHt(el, ht, o, doi) {
   var m, truoc = el.hkLuot, soDoi = el.hkSoDoi = (el.hkSoDoi || 0) + 1;
-  try { m = await api(HTK_M + 'mo', doi ? { ht: ht } : { ht: ht, tu_chon: 1 }); }
+  /* v1116: chỉ lúc Sales tự mở khách mới tính là đọc; máy mở thay (o.tuMo) hay đổi kênh thì chờ Sales chạm vào khung chat. */
+  try { m = await api(HTK_M + 'mo', doi ? { ht: ht, xem: 0 } : { ht: ht, tu_chon: 1, xem: o.tuMo ? 0 : 1 }); }
   catch (e) {
     if (o.con && !o.con()) return;
     if (doi) { toast('Chưa đổi được: ' + htkLoi(e), 5000); return; }
@@ -111824,6 +111825,7 @@ async function htkNapHt(el, ht, o, doi) {
   var luot = el.hkLuot = {};
   el.hkHt = ht;
   HTK_MO = { el: el, ht: ht, o: o };
+  htkNgheDoc(el);
   function conLuot() { return el.isConnected && el.hkLuot === luot && (!o.con || o.con()); }
   htkVeDaiTin(el, ht, o);
   htkVeSoan(el, ht, o);
@@ -111832,7 +111834,7 @@ async function htkNapHt(el, ht, o, doi) {
   if (!doi && HTK_TAY && HTK_TAY.ht !== ht && HTK_TAY.moc === htkMocKhach(m) && htkNhom(el, ht).indexOf(HTK_TAY.ht) >= 0) htkDoiKenh(el, HTK_TAY.ht, o);
   htkHen(el, 15000, async function () {
     var dangDay = htkODay(o.cuon), moc = htkMoc(el, ht);
-    var m2 = await api(HTK_M + 'mo', { ht: ht });
+    var m2 = await api(HTK_M + 'mo', { ht: ht, xem: 0 });
     if (!conLuot() || htkMocCu(el, ht, moc)) return;
     var cu = el.hkM;
     el.hkM = htkGiuCu(cu, m2);
@@ -111850,6 +111852,19 @@ async function htkNapHt(el, ht, o, doi) {
     if (cu.cua_so.mo !== m2.cua_so.mo || cu.gui_bat !== m2.gui_bat || quaMoi || khenMoi) htkVeSoan(el, ht, o);
     if (dangDay) htkXuongDay(o.cuon);
   }, conLuot);
+}
+/* v1116 (anh Việt 27/12/2026): khung chat để mở sẵn trên máy tính thì tin mới tới vẫn là chưa đọc, tới khi có người chạm,
+   gõ hay cuộn trong khung. Lúc đó tải lại rồi mới đánh dấu, nên không tin nào bị coi là đã đọc khi chưa hiện ra. */
+function htkNgheDoc(el) {
+  if (el.hkNgheDoc) return;
+  el.hkNgheDoc = 1;
+  ['click', 'keydown', 'wheel', 'touchmove'].forEach(function (s) { el.addEventListener(s, function () { htkDocNgay(el); }, { passive: true }); });
+}
+async function htkDocNgay(el) {
+  var m = HTK_MO, d = el.hkM;
+  if (el.hkDangDoc || !d || !+d.chua_doc || !m || m.el !== el || m.ht !== el.hkHt) return;
+  el.hkDangDoc = 1;
+  try { await htkTaiNgam(m, m.ht, false, 1); if (m.o.tinMoi) m.o.tinMoi(); } finally { el.hkDangDoc = 0; }
 }
 /* Xem tin cũ hơn. Kiểm theo LƯỢT mở hội thoại (el.hkLuot), không theo đối tượng dữ liệu: bộ hẹn
    15 giây thay el.hkM mỗi nhịp. Ghép vào dữ liệu đang dùng, bỏ tin trùng (Codex #671 vòng 4). */
@@ -112343,7 +112358,7 @@ async function htkXemLan(lan) {
 
 async function htkNapLai(el, ht, o) {
   try {
-    var moc = htkMoc(el, ht), m = await api(HTK_M + 'mo', { ht: ht });
+    var moc = htkMoc(el, ht), m = await api(HTK_M + 'mo', { ht: ht, xem: 0 });
     if (!el.isConnected || el.hkHt !== ht || (o.con && !o.con())) return;
     if (!htkMocCu(el, ht, moc)) el.hkM = htkGiuCu(el.hkM, m);
     htkVeDaiTin(el, ht, o);
@@ -113023,10 +113038,10 @@ function htkGuiDi(ht, o, x) {
 function htkHienTinVuaGui(ht) {
   if (ht && htkDangMo(ht)) htkTaiNgam(HTK_MO, HTK_MO.ht, true);
 }
-async function htkTaiNgam(m, ht, xuong) {
+async function htkTaiNgam(m, ht, xuong, xem) {
   var luot = m.el.hkLuot, moc = htkMoc(m.el, ht);
   try {
-    var d = await api(HTK_M + 'mo', { ht: ht });
+    var d = await api(HTK_M + 'mo', { ht: ht, xem: xem ? 1 : 0 });
     if (!m.el.isConnected || m.el.hkLuot !== luot || (m.o.con && !m.o.con())) return;
     /* Lời trả này có thể cũ hơn một tin vừa gửi xong sau nó: lượt tải của tin đó sẽ vẽ. */
     if (htkNhom(m.el, ht).some(function (y) { return htkCho(y).some(function (x) { return !x.loi; }); }) || htkMocCu(m.el, ht, moc)) return;
@@ -113048,8 +113063,8 @@ async function htkGuiQrNhanh(el, ht, o) {
 }
 
 async function htkGuiQr(don, xong) {
-  var ok = don.the ? await confirmSheet('Gửi link thẻ đơn ' + (don.ma_don || ''), 'Khách nhận link trang trả thẻ OnePay của đúng đơn này, số tiền ' + money(don.tong) + ' đ.', 'Gửi link thẻ')
-    : await confirmSheet('Gửi mã QR đơn ' + (don.ma_don || ''), 'Khách nhận link mở mã QR của đúng đơn này, số tiền ' + money(don.tong) + ' đ. Hệ thống không gửi số tài khoản.', 'Gửi mã QR');
+  var ok = don.the ? await confirmSheet('Gửi link thẻ đơn ' + (don.ma_don || ''), 'Khách nhận link của đúng đơn này để trả thẻ hoặc chuyển khoản, số tiền ' + money(don.tong) + ' đ.', 'Gửi link thẻ')
+    : await confirmSheet('Gửi mã QR đơn ' + (don.ma_don || ''), 'Khách nhận link của đúng đơn này để chuyển khoản hoặc trả thẻ, số tiền ' + money(don.tong) + ' đ. Hệ thống không gửi số tài khoản.', 'Gửi mã QR');
   if (!ok) return;
   var htMo = (HTK_MO || {}).ht || '';
   busy(true);
@@ -113075,6 +113090,7 @@ function htkDoiGd(ht, ds, cur, xong) {
 function htkViecKhac(el, ht, o) {
   var x = el.hkM.ht, xung = el.hkM.xung || 'anh/chị', dg = el.hkM.danh_gia || {};
   var ds = [
+    { label: 'Đánh dấu chưa đọc', phu: 'Đưa khách trở lại Chưa trả lời để trả lời sau', value: 'chuadoc' },
     { label: +x.hua_nhan_lai ? 'Bỏ Hứa nhắn lại' : 'Hứa nhắn lại', phu: +x.hua_nhan_lai ? 'Khách đã chốt hoặc không cần nhắc nữa' : 'Khách hẹn báo sau: hệ thống nhắc ở mục Cần làm hôm nay', value: 'hua' },
     { label: 'Sales phụ trách', phu: x.ten_sales ? 'Đang là ' + x.ten_sales : 'Chưa chia cho ai', value: 'sales' },
     { label: 'Gọi khách là: ' + xung.charAt(0).toUpperCase() + xung.slice(1), phu: 'Đổi cách gọi trong mọi tin gửi khách này', value: 'xung' },
@@ -113089,6 +113105,13 @@ function htkViecKhac(el, ht, o) {
   if (+x.la_nhom) ds = ds.filter(function (d) { return ['xung', 'dg', 'soan'].indexOf(d.value) < 0; });
   sheet('Việc khác', ds, null, async function (it) {
     try {
+      if (it.value === 'chuadoc') {
+        var r = await api(HTK_M + 'danh_dau_chua_doc', { ht: ht });
+        toast(+r.het_gio ? 'Đã đánh dấu. Khách đã hết giờ nhắn nên nằm ở lọc Hết giờ nhắn.' : 'Đã đưa khách trở lại Chưa trả lời.', 4000);
+        if (o.dong) return o.dong();
+        if (o.con && !o.con()) return;
+        return back();
+      }
       if (it.value === 'hua') {
         if (+x.hua_nhan_lai) await api(HTK_M + 'hua_nhan_lai', { ht: ht, bat: 0 });
         else {
@@ -113791,7 +113814,7 @@ function htkVeDon(kb, ht, S2, o) {
     return '<button class="chip' + (p.thanh_toan === t.ma ? ' on' : '') + '" data-tt="' + t.ma + '"' + (t.dung && !sua ? '' : ' disabled title="' + (sua ? 'Không đổi cách trả khi sửa đơn' : 'Chưa mở') + '"') + '>' + h(t.ten) + '</button>';
   }).join('') + '</div><div class="hk-nh">' + h((d.thanh_toan.filter(function (t) { return t.ma === p.thanh_toan; })[0] || {}).giai_thich || 'Chọn cách khách trả tiền.') +
     /* v751: Thẻ qua link mở cho đơn lên thẳng ERP (OnePay ghi sổ phiếu thu ngay khi khách trả). */
-    (d.the_dung ? (p.thanh_toan === 'the' ? ' Khách trả thẻ xong, đơn tự ghi đã trả.' : '') : ' Thẻ qua link đang tắt: bật ở Cài đặt lõi và API, mục Thanh toán thẻ OnePay.') + '</div>');
+    (d.the_dung ? (p.thanh_toan === 'the' ? ' Khách trả xong, đơn tự ghi đã trả và ghi đúng cách khách đã trả.' : '') : ' Thẻ qua link đang tắt: bật ở Cài đặt lõi và API, mục Thanh toán thẻ OnePay.') + '</div>');
   if (!+p.tai_quay) {
     html += '<div class="hk-g"><div class="hk-am">' + htkIc('truck', 22) + '</div><div class="g"><b>Phí giao ' + money(p.phi_giao) + ' đ</b><span>' + h(p.phi_nguon || 'Nhập tay hoặc bấm Tra phí') + '</span></div>' +
       '<button class="hk-nb" data-traphi>' + htkIc('refresh-cw', 16) + 'Tra phí</button></div>' +
@@ -114552,14 +114575,25 @@ async function htkMay() {
   });
   var c1 = than.querySelector('#hkC1'), c2 = than.querySelector('#hkC2'), c3 = than.querySelector('#hkC3');
   var chon = '';
-  function mo(ht) {
+  /* tuMo: máy tự mở khách đầu danh sách, chưa ai đọc (v1116). */
+  function mo(ht, tuMo) {
     htkXaNhap();
     chon = ht;
     c2.innerHTML = '<div class="hk-tb">Đang tải hội thoại...</div>';
     var cur = ht;   /* kênh đang trả lời: đổi trong cùng khung chat */
     var oKh = { con: function () { return o.con(); }, quaHt: function (h2) { htkDoiKenh(c2, h2, o); }, doiHoSo: function () { htkNapDs(c1, oDs); htkNapHt(c2, cur, o, 1); } };
-    var o = { cuon: c2, khach: function (tab) { htkVeKhach(c3, cur, tab, oKh); }, sauGui: function () { htkNapDs(c1, oDs); },
+    var o = { cuon: c2, tuMo: tuMo === 1 ? 1 : 0, khach: function (tab) { htkVeKhach(c3, cur, tab, oKh); }, sauGui: function () { htkNapDs(c1, oDs); },
       tinMoi: function () { htkNapDs(c1, { con: conNay, chon: mo, dangChon: oDs.dangChon, ngam: 1 }); },
+      /* Đánh dấu chưa đọc xong thì khép khung chat: để mở thì chạm vào lại thành đã đọc. */
+      dong: function () {
+        if (!o.con()) { oDs.lai(); return; }
+        htkXaNhap();
+        chon = ''; HTK_MO = null; c2.hkM = null; c2.hkHt = ''; c2.hkLuot = {};
+        c2.innerHTML = '<div class="card"><div class="hk-tb">Đã đưa khách trở lại Chưa trả lời. Chọn một hội thoại bên trái.</div></div>';
+        if (HTK_S2) { HTK_S2.dong = 1; HTK_S2 = null; }
+        c3.hkLuotKh = {}; c3.innerHTML = '';
+        oDs.lai();
+      },
       sang: function (moi) { mo(moi); htkNapDs(c1, { con: conNay, chon: mo, dangChon: oDs.dangChon, ngam: 1 }); },
       doiHt: function (h2) {
         chon = cur = h2;
@@ -114574,10 +114608,11 @@ async function htkMay() {
     htkVeKhach(c3, ht, 0, oKh);
   }
   var oDs = { con: conNay, chon: mo, dangChon: function () { return chon; } };
+  oDs.lai = function () { return htkNapDs(c1, { con: conNay, chon: mo, dangChon: oDs.dangChon, ngam: 1 }); };
   await htkNapDs(c1, oDs);
   htkHen(c1, 15000, function () { return htkNapDs(c1, { con: conNay, chon: mo, dangChon: oDs.dangChon, ngam: 1 }); }, conNay);
   if (!chon && c1.hkDs && c1.hkDs.length) {
-    mo(c1.hkDs[0].name);
+    mo(c1.hkDs[0].name, 1);
     var r = c1.querySelector('.hk-d'); if (r) r.classList.add('chon');
   }
 }
