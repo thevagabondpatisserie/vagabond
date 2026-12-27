@@ -16,7 +16,7 @@ Object.defineProperty(P, 'value', { configurable: true, get: function () { retur
 Object.defineProperty(P, 'type', { configurable: true, get: function () { return this.getAttribute('type') || (this.tagName === 'INPUT' ? 'text' : ''); },
   set: function (v) { this.setAttribute('type', v); } });
 P.setSelectionRange = function (a) { this.selectionStart = a; };
-const qsa = P.querySelectorAll;
+const qsa = P.querySelectorAll, guiGoc = P.dispatchEvent;
 /* Lõi tìm input[data-oso], input[type="number"]: DOM giả chỉ hiểu phần trong ngoặc vuông. */
 P.querySelectorAll = function (q) {
   try { return qsa.call(this, String(q).replace(/input\[/g, '[')); } catch (e) { if (/khong hieu/.test(e.message)) return []; throw e; }
@@ -40,8 +40,8 @@ function kho() { const m = {}; return { getItem: k => (k in m ? m[k] : null), se
 
 function moApp(tra) {
   theoDoi = [];
-  const tl = dom.taiLieuGia(), goi = [], nghe = [];
-  tl.addEventListener = (loai, f) => { if (loai === 'input') nghe.push(f); };
+  const tl = dom.taiLieuGia(), goi = [], nghe = [], moiNghe = {};
+  tl.addEventListener = (loai, f) => { if (loai === 'input') nghe.push(f); (moiNghe[loai] = moiNghe[loai] || []).push(f); };
   tl.readyState = 'loading'; tl.head = tl.createElement('head'); tl.documentElement = tl.createElement('html');
   const vgb = tl.createElement('div'); vgb.id = 'vgb'; tl.body.appendChild(vgb);
   const g = {
@@ -52,7 +52,8 @@ function moApp(tra) {
     localStorage: kho(), sessionStorage: kho(), fetch: () => new Promise(() => {}),
     setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {}, requestAnimationFrame: f => f(),
     matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} }),
-    addEventListener() {}, removeEventListener() {}, getComputedStyle: () => ({}), URL, URLSearchParams, Blob, Intl, TextEncoder
+    addEventListener() {}, removeEventListener() {}, getComputedStyle: () => ({}), URL, URLSearchParams, Blob, Intl, TextEncoder,
+    InputEvent: function (loai, o) { return dom.suKien(loai, o); }
   };
   g.window = g; g.self = g;
   g.__api = (m, a) => { goi.push({ m, a: JSON.parse(JSON.stringify(a || {})) }); return Promise.resolve(tra[m] || {}); };
@@ -68,7 +69,25 @@ function moApp(tra) {
       nghe.forEach(f => f(ev)); o.dispatchEvent(ev);
     });
   }
-  return { tl, chay, phim, o: id => tl.getElementById(id), nut: q => tl.querySelector(q),
+  /* Bộ gõ tiếng Việt: thay cả cụm đang soạn ở mỗi phím; trang ghi vào ô giữa chừng thì cụm sau chèn thêm. */
+  function phat(o, loai, them) {
+    let chan = false; const ev = dom.suKien(loai, them || {}, o);
+    ev.stopImmediatePropagation = () => { chan = true; };
+    (moiNghe[loai] || []).forEach(f => { if (!chan) f(ev); });
+    if (!chan) guiGoc.call(o, ev);
+  }
+  function boGo(o, chu) {
+    o.focus(); o.dispatchEvent = ev => phat(o, ev.type, { inputType: ev.inputType });
+    let a = o.selectionStart, b = a, cum = ''; o.selectionEnd = b;
+    phat(o, 'compositionstart');
+    chu.split('').forEach(c => {
+      cum += c; const v = o._v = o._v.slice(0, a) + cum + o._v.slice(b); b = a + cum.length; o.selectionStart = o.selectionEnd = b;
+      phat(o, 'input', { inputType: 'insertCompositionText', isComposing: true });
+      if (o._v !== v) a = b = o.selectionStart;
+    });
+    phat(o, 'compositionend');
+  }
+  return { tl, chay, phim, boGo, o: id => tl.getElementById(id), nut: q => tl.querySelector(q),
     gui: m => goi.filter(x => x.m === m).map(x => x.a) };
 }
 let hong = 0;
@@ -108,6 +127,14 @@ async function luu(m) { m.nut('[data-tcluu="nh:GIA"]').click(); await nghi(); re
     bang('gõ thêm', m.o('bsiGia')._v, '265.000');
     m.nut('[data-bsigiaok]').click(); await nghi();
     bang('máy chủ nhận', m.gui('vagabond.banh_si.luu_gia').map(a => a.gia), ['265000']);
+  });
+  await ca('Giá khách sỉ, bật bộ gõ tiếng Việt: gõ 198108 gửi đúng 198108', async function () {
+    const m = moApp({ 'vagabond.banh_si.luu_gia': { ok: 1 } });
+    m.chay('bsiSheetGia("KH-GIA", { ma: "MON-GIA", ten: "Bánh giả" }, 0, 0, 0)'); await nghi();
+    const o = m.o('bsiGia'); o.value = ''; m.boGo(o, '198108');
+    bang('thấy trong ô', o._v, '198.108');
+    m.nut('[data-bsigiaok]').click(); await nghi();
+    bang('máy chủ nhận', m.gui('vagabond.banh_si.luu_gia').map(a => a.gia), ['198108']);
   });
   if (!hong) console.log('OK');
   process.exit(hong ? 1 : 0);

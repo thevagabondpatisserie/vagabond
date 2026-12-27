@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1107
+- Gõ số trong app: dấu ngăn cách hàng nghìn và số lẻ
+Sửa: Máy bật bộ gõ tiếng Việt gõ số tiền, số lượng không còn nhảy ra một dãy số dài. Áp cho mọi ô điền số. | Gõ số trong app: dấu ngăn cách hàng nghìn và số lẻ
+
 ## v1101
 - Chấm công, đồng ý dữ liệu chấm công
 - Bật thông báo trên điện thoại

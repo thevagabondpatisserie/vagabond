@@ -489,8 +489,9 @@ goc.addEventListener('submit', function (ev) {
 });
 goc.addEventListener('input', function (ev) {
   var x = ev.target.closest('[data-o]');
-  /* Số tiền: chấm hàng nghìn ngay khi gõ. Đang sửa giữa số thì để yên, rời ô mới chấm. */
-  if (x && x.getAttribute('data-o') === 'so' && /^[\d.]+$/.test(x.value) && x.selectionStart === x.value.length) x.value = cham(x.value.replace(/\./g, ''));
+  /* Số tiền: chấm hàng nghìn ngay khi gõ. Đang sửa giữa số thì để yên, rời ô mới chấm. Bộ gõ tiếng Việt
+     đang soạn dở (isComposing) cũng để yên: ghi vào ô lúc đó là số bị nhân lên. */
+  if (x && !ev.isComposing && x.getAttribute('data-o') === 'so' && /^[\d.]+$/.test(x.value) && x.selectionStart === x.value.length) x.value = cham(x.value.replace(/\./g, ''));
   if (x) { var k = x.getAttribute('data-o'); if (k === 'em') S.vao.em = x.value; else if (k === 'vm') S.vao.ma = x.value; else S.nhap[k] = x.value; return; }
   if (ev.target.closest('[data-tim]')) { S.tim = ev.target.value; S.hien = MOI_LAN; if (S.muc === 'bb') veDs(); else veDsMuc(); }
 });
