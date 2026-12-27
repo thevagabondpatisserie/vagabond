@@ -1481,7 +1481,7 @@ export function taoKho(moiTruong) {
     if (raw !== S.f.mst) S.f.mst = raw;
     huyHen(mstHen);
     /* v1118: mã số thuế không bắt buộc, ô trống thì không báo sai. */
-    if (!raw) { S.goi.mst = null; return; }
+    if (!T.soMst(raw)) { S.goi.mst = null; return; }
     /* Codex #462: 12 số là định danh cá nhân của chủ hộ kinh doanh, vagabond.api.tra_mst nhận 10, 12, 13. */
     if (raw.length !== 10 && raw.length !== 12 && raw.length !== 13) { S.goi.mst = [thuong(t('mst_sai_do_dai', 'Mã số thuế phải là 10 số, 12 số nếu là hộ kinh doanh, hoặc 13 số nếu là chi nhánh.'))]; return; }
     S.goi.mst = [mau(t('dat_banh_6566710b9', 'Đang tra mã số thuế...'), 'cyan')];
@@ -1581,6 +1581,13 @@ export function taoKho(moiTruong) {
     if (gcMa.includes('di_ung') && !(S.f.note || '').trim()) {
       toast(t('gc_thieu_di_ung', 'Quý khách ghi rõ dị ứng với gì để bếp chuẩn bị đúng.')); return {buoc: 'ghi_chu', sel: '#f-note'};
     }
+    /* v1118: khách xin hoá đơn công ty mà gõ dở mã, hoặc không có mã mà thiếu tên, địa chỉ thì chỉ đúng ô. */
+    if (S.CO.vat) {
+      const thieu = T.thieuHoaDon(S.f.mst, S.f.cname, S.f.caddr);
+      if (thieu === 'mst') { toast(t('mst_sai_do_dai', 'Mã số thuế phải là 10 số, 12 số nếu là hộ kinh doanh, hoặc 13 số nếu là chi nhánh.')); return {buoc: 'hoa_don', sel: '#f-mst'}; }
+      if (thieu === 'ten' && !T.soMst(S.f.mst)) { toast(t('web_giao_thieu_cty', 'Quý khách điền tên công ty để xuất hoá đơn.')); return {buoc: 'hoa_don', sel: '#f-cname'}; }
+      if (thieu === 'dia_chi') { toast(t('web_giao_thieu_dc_cty', 'Đơn vị không có mã số thuế vui lòng điền địa chỉ trên hoá đơn.')); return {buoc: 'hoa_don', sel: '#f-caddr'}; }
+    }
     if (!S.CO.dongy) { toast(t('dat_banh_ea9153cee', 'Quý khách chọn ô đồng ý ngay trên nút gửi.')); return {buoc: 'dong_y'}; }
     /* v821: ngày sinh ở giỏ hàng: chọn đủ cả hai ô hoặc để trống cả hai; ngày phải có thật. */
     const snLoi = T.loiSinhNhat(S.CO.snNgay, S.CO.snThang);
@@ -1622,7 +1629,7 @@ export function taoKho(moiTruong) {
       const dc = T.chuDungCu(o); if (dc) bits.push(`dụng cụ: ${dc}`);
       lines.push(`${++soDong}. ${bits.join(' | ')}`);
     });
-    const vat = S.CO.vat ? {tax_code: (S.f.mst || '').replace(/[^0-9]/g, ''), name: (S.f.cname || '').trim(), address: (S.f.caddr || '').trim(), email: (S.f.cmail || '').trim()} : null;
+    const vat = S.CO.vat ? {tax_code: T.soMst(S.f.mst), name: (S.f.cname || '').trim(), address: (S.f.caddr || '').trim(), email: (S.f.cmail || '').trim()} : null;
     /* v839: chỉ MST và tên; địa chỉ, email đi riêng trong hoa_don (xem T.dongHoaDonGhiChu). */
     const vatLine = vat ? T.dongHoaDonGhiChu(vat) : '';
     const dungCu = S.CART.filter(o => T.chuDungCu(o)).map(o => `${tenMonGio(o)} x${o.qty}: ${T.chuDungCu(o)}`).join('; ');
@@ -1714,7 +1721,7 @@ export function taoKho(moiTruong) {
         if (m.ly_do === 'ngay_mua_vu') { S.moLich = true; return {buoc: 'lich', don}; }
         return {buoc: 'loi', don};
       }
-      const vi = (m && m.ly_do === 'ma_uu_dai' && m.chi_tiet) ? String(m.chi_tiet) : ((m && lyDo(m.ly_do)) || t('dat_banh_5db00ac93', 'Không gửi được đơn lúc này.'));
+      const vi = (m && ['ma_uu_dai', 'hoa_don_cong_ty'].includes(m.ly_do) && m.chi_tiet) ? String(m.chi_tiet) : ((m && lyDo(m.ly_do)) || t('dat_banh_5db00ac93', 'Không gửi được đơn lúc này.'));
       if (m && m.ly_do === 'ma_uu_dai') {
         S.CO.uuMa = ''; S.f.ma = ''; S.CO.uu = null; S.CO.uuDangHoi = null;
       }

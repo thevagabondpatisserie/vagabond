@@ -227,6 +227,28 @@ await ca('Gửi đơn: thứ tự chặn và đơn gửi đi đúng như trang c
   la('giỏ trống sau khi gửi', k.S.CART.length, 0);
 });
 
+await ca('v1118 (Codex PR 1099) khách xin hoá đơn công ty: không có mã số thuế thì cần tên và địa chỉ, gõ 0 như để trống, gõ dở mã thì báo; đủ thì đơn đi', async () => {
+  const goi = [];
+  const {mt, vet, chayHen} = moiTruong('2026-10-11T08:00:00', {'vagabond.don_hang.tao_don': () => ({ok: true, duong_dan: '/banh/xong/abc123'}),
+    'vagabond.api.tra_mst': p => { goi.push(p.mst); return {ok: false}; }});
+  const k = taoKho(mt);
+  coThem(k); k.S.wish = ''; k.pick(3); k.pickSlot(6);
+  Object.assign(k.S.f, {name: 'Khách', phone: '0901 234 567', addr: '12 Nguyễn Huệ Quận 1'});
+  k.S.CO.dongy = true; k.S.CO.vat = true;
+  const gui = async () => { const r = await k.submitOrder(); return r.sel || r.buoc; };
+  la('trống hết', await gui(), '#f-cname');
+  k.S.f.mst = '000'; k.lookupMst(); await chayHen();
+  la('gõ 000 không báo sai, không tra, không xoá chữ đang gõ', [k.S.goi.mst, goi, k.S.f.mst], [null, [], '000']);
+  k.S.f.cname = 'Trường Mẫu';
+  la('không mã, thiếu địa chỉ', await gui(), '#f-caddr');
+  k.S.f.caddr = '1 Đường Giả'; k.S.f.mst = '0100';
+  la('gõ dở', await gui(), '#f-mst');
+  la('chưa đơn nào đi', vet.filter(v => v[1] === 'vagabond.don_hang.tao_don').length, 0);
+  k.S.f.mst = '000';
+  const kq = await k.submitOrder();
+  la('đơn đi', [kq.buoc, kq.don.hoa_don], ['xong', {tax_code: '', name: 'Trường Mẫu', address: '1 Đường Giả', email: ''}]);
+});
+
 await ca('Đang có ưu đãi mà giỏ vừa đổi: hỏi lại trước khi gửi, số đổi thì dừng cho khách xem', async () => {
   let giam = 50000;
   const {mt, vet} = moiTruong('2026-10-11T08:00:00', {'vagabond.don_hang.xem_uu_dai': () => ({ok: true, giam, ap: []}), 'vagabond.don_hang.tao_don': () => ({ok: true})});

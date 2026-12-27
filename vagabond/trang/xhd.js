@@ -2,6 +2,8 @@
    ERP map thang vao don ban hang; 23h30 he thong tu tao hoa don cho ky ben
    m-invoice, 23h tu ky, hoa don dien tu gui ve email khach trong dem. */
 (function () {
+  /* v1118: gõ 0 hay 000 là đơn vị không có mã số thuế, như ô trống (cùng luật hoa_don_vat.doc_mst). */
+  function soMst(v) { var so = String(v || '').replace(/[^0-9]/g, ''); return /^0*$/.test(so) ? '' : so; }
   var qs = new URLSearchParams(location.search);
   var D = qs.get('d') || '', T = qs.get('t') || '', E = qs.get('e') || '';
   var goc = document.getElementById('vxThan');
@@ -43,7 +45,7 @@
       oD = document.getElementById('xDc'), oE = document.getElementById('xEmail'),
       oB = document.getElementById('xBao'), oL = document.getElementById('xLuu');
     oM.onblur = function () {
-      var so = (oM.value || '').replace(/[^0-9]/g, '');
+      var so = soMst(oM.value);
       if (so.length !== 10 && so.length !== 12 && so.length !== 13) { oB.textContent = so ? 'Mã số thuế phải 10, 12 hoặc 13 số.' : ''; return; }
       oB.textContent = 'Đang tra mã số thuế...';
       goi('xhd_khach_tra_mst', { mst: so }).then(function (kq) {
@@ -63,7 +65,7 @@
       }).catch(function () { oB.textContent = 'Không tra được mã này, anh chị điền tay giúp tiệm.'; });
     };
     oL.onclick = function () {
-      var so = (oM.value || '').replace(/[^0-9]/g, '');
+      var so = soMst(oM.value);
       if (so && so.length !== 10 && so.length !== 12 && so.length !== 13) return alert('Mã số thuế phải có 10, 12 hoặc 13 số. Đơn vị không có mã số thuế vui lòng để trống ô này.');
       if (!oT.value.trim()) return alert('Quý khách vui lòng điền tên đơn vị trên hoá đơn.');
       if (!so && !oD.value.trim()) return alert('Đơn vị không có mã số thuế vui lòng điền địa chỉ trên hoá đơn.');

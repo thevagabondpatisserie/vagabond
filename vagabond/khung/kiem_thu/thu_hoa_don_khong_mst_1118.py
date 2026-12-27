@@ -17,6 +17,7 @@ import subprocess
 
 from vagabond import cong_ty_khach, don_erp_thuan, don_quay, hoa_don_vat, hop_thu_thuan
 from vagabond.khung.kiem_thu.nen import ca, dung, la
+from vagabond.khung.kiem_thu.thu_don_web_367 import _don as _don_banh, _moi_truong_tao_don, _Tra
 from vagabond.khung.kiem_thu.thu_xhd_dong_bo_khong_de_595 import MAC_DINH, _dong_bo, _to
 
 GOI = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -76,6 +77,36 @@ def _web():
 	r = {"name": "DW-1", "creation": "2026-12-27 09:00:00"}
 	la("thẻ đơn giao", don_quay.the_don(r, {"hoa_don": hd})["xhd"], {"ten": TEN, "mst": ""})
 	la("không xin thì không có khối", don_quay.the_don(r, {"hoa_don": None})["xhd"], None)
+
+
+@ca("v1118 (Codex PR 1099) trang /banh: không có mã số thuế mà thiếu tên hay địa chỉ, hoặc gõ dở mã, thì máy chủ không nhận đơn; đủ thì nhận")
+def _trang_banh():
+	def gui(**hd):
+		vet, tao_don = _moi_truong_tao_don(lambda v: _Tra(200, {"data": {"id": "91500"}}))
+		r = tao_don(_don_banh(hoa_don=dict({"tax_code": "", "name": TEN, "address": DC, "email": ""}, **hd)))
+		return r.get("ly_do") or r.get("ok"), "địa chỉ" in str(r.get("chi_tiet")), "ghi" in vet.su
+	la("đủ tên, địa chỉ", gui(), (1, False, True))
+	la("gõ 000", gui(tax_code="000"), (1, False, True))
+	la("thiếu địa chỉ", gui(address=" "), ("hoa_don_cong_ty", True, False))
+	la("thiếu tên", gui(name=""), ("hoa_don_cong_ty", False, False))
+	la("gõ dở mã", gui(tax_code="0100"), ("hoa_don_cong_ty", False, False))
+	la("có mã thì không đòi địa chỉ", gui(tax_code="0100000000", address=""), (1, False, True))
+	la("khối trống là không xin", don_quay.loi_hoa_don_web({"tax_code": "", "name": "", "address": "", "email": ""}), "")
+	la("không gửi khối", don_quay.loi_hoa_don_web(None), "")
+
+
+@ca("v1118 (Codex PR 1099) link khách tự điền: gõ 000 kèm tên, địa chỉ, email thì gửi lên được, mã đi lên là trống")
+def _link_tu_dien():
+	js = """const fs=require('fs'),vm=require('vm');const o={},goi=[],bao=[];
+const el=id=>o[id]||(o[id]={value:'',style:{},focus(){}});
+const c={URLSearchParams,location:{search:'?d=HD1&t=x'},document:{getElementById:el},alert:x=>bao.push(x),console,
+fetch:u=>{goi.push(u);return Promise.resolve({json:()=>Promise.resolve({message:{name:'HD1',items:[]}})})}};
+vm.createContext(c);vm.runInContext(fs.readFileSync(process.argv[1],'utf8'),c);
+setTimeout(()=>{goi.length=0;Object.assign(el('xMst'),{value:'000'});el('xTen').value='Trường Mẫu';el('xEmail').value='a@vidu.test';
+el('xMst').onblur();el('xLuu').onclick();el('xDc').value='1 Đường Giả';el('xLuu').onclick();
+setTimeout(()=>console.log(JSON.stringify([bao,goi.length,goi[0]&&goi[0].includes('xhd_khach_luu'),goi[0]&&new URLSearchParams(goi[0].split('?')[1]).get('mst')])),20)},20)"""
+	r = subprocess.run(["node", "-e", js, os.path.join(GOI, "trang", "xhd.js")], capture_output=True, text=True, timeout=30)
+	la("node", json.loads(r.stdout or json.dumps(r.stderr[:400])), [["Đơn vị không có mã số thuế vui lòng điền địa chỉ trên hoá đơn."], 1, True, ""])
 
 
 @ca("v1118 thông tin công ty trên đơn sang đúng tờ hoá đơn: không mã số thuế, có mã số thuế, và không đè tên Sales đã sửa")

@@ -1108,8 +1108,8 @@ export function taoGoiBan(moiTruong, S) {
     huyHen(mstHenWeb);
     const luot = ++luotMstWeb;
     if (raw.length !== 10 && raw.length !== 12 && raw.length !== 13) {
-      w.mstLoai = raw ? 'do' : '';
-      w.mstBao = raw ? t('mst_sai_do_dai', 'Mã số thuế phải là 10 số, 12 số nếu là hộ kinh doanh, hoặc 13 số nếu là chi nhánh.') : '';
+      w.mstLoai = T.soMst(raw) ? 'do' : '';
+      w.mstBao = T.soMst(raw) ? t('mst_sai_do_dai', 'Mã số thuế phải là 10 số, 12 số nếu là hộ kinh doanh, hoặc 13 số nếu là chi nhánh.') : '';
       return null;
     }
     w.mstLoai = ''; w.mstBao = t('dat_banh_6566710b9', 'Đang tra mã số thuế...');
@@ -1129,7 +1129,7 @@ export function taoGoiBan(moiTruong, S) {
     });
   }
   /* Khối hoá đơn gửi máy chủ: không tích thì null (máy chủ kiểm lại bằng don_quay.doc_hoa_don). */
-  const hoaDonWeb = () => (G.web.vat ? {tax_code: String(G.web.mst || '').replace(/[^0-9]/g, ''), name: String(G.web.cty || '').trim(),
+  const hoaDonWeb = () => (G.web.vat ? {tax_code: T.soMst(G.web.mst), name: String(G.web.cty || '').trim(),
     address: String(G.web.dcCty || '').trim(), email: String(G.web.mailCty || '').trim()} : null);
 
   function datWeb() {
@@ -1144,10 +1144,10 @@ export function taoGoiBan(moiTruong, S) {
     if (String(w.sdt || '').replace(/\D/g, '').length < 9) { w.loi = t('dat_banh_971b60e8f', 'Số điện thoại chưa đúng'); return null; }
     if (!w.tuLay && String(w.diaChi || '').trim().length < 8) { w.loi = t('dat_banh_147c2c4a9', 'Quý khách điền địa chỉ giao'); return null; }
     if (w.vat) {
-      const so = String(w.mst || '').replace(/[^0-9]/g, '').length;
-      if (so && so !== 10 && so !== 12 && so !== 13) { w.loi = t('mst_sai_do_dai', 'Mã số thuế phải là 10 số, 12 số nếu là hộ kinh doanh, hoặc 13 số nếu là chi nhánh.'); return null; }
-      if (!String(w.cty || '').trim()) { w.loi = t('web_giao_thieu_cty', 'Quý khách điền tên công ty để xuất hoá đơn.'); return null; }
-      if (!so && !String(w.dcCty || '').trim()) { w.loi = t('web_giao_thieu_dc_cty', 'Đơn vị không có mã số thuế vui lòng điền địa chỉ trên hoá đơn.'); return null; }
+      const thieu = T.thieuHoaDon(w.mst, w.cty, w.dcCty);
+      if (thieu === 'mst') { w.loi = t('mst_sai_do_dai', 'Mã số thuế phải là 10 số, 12 số nếu là hộ kinh doanh, hoặc 13 số nếu là chi nhánh.'); return null; }
+      if (thieu === 'ten') { w.loi = t('web_giao_thieu_cty', 'Quý khách điền tên công ty để xuất hoá đơn.'); return null; }
+      if (thieu === 'dia_chi') { w.loi = t('web_giao_thieu_dc_cty', 'Đơn vị không có mã số thuế vui lòng điền địa chỉ trên hoá đơn.'); return null; }
     }
     if (!w.dongY) { w.loi = t('dat_banh_ea9153cee', 'Quý khách chọn ô đồng ý ngay trên nút gửi.'); return null; }
     if (!w.gia) await xemGiaWeb(true);

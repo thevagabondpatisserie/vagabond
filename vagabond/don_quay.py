@@ -351,6 +351,18 @@ def doc_hoa_don(hd):
 	return {"tax_code": mst, "name": ten, "address": dia_chi, "email": email}, ""
 
 
+def loi_hoa_don_web(hd):
+	"""Câu lỗi của khối hoá đơn công ty khách gửi từ trang /banh, rỗng là nhận. THUẦN.
+
+	v1118 (Codex PR 1099): không có mã số thuế thì phải có tên và địa chỉ, gõ dở mã thì báo, cùng câu
+	với đơn giao từ quầy. Có mã đúng dạng thì qua như trước: thiếu tên máy còn tra theo mã."""
+	from vagabond import hoa_don_vat
+
+	if not isinstance(hd, dict) or hoa_don_vat.doc_mst(hd.get("tax_code"))[0]:
+		return ""
+	return doc_hoa_don(dict(hd, email=""))[1]
+
+
 def tong_phai_thu(r, snap):
 	"""Tổng khách đã được báo và đã trả cho đơn: tiền món - giảm + phí giao. THUẦN."""
 	uu = (snap or {}).get("uu_dai") or {}

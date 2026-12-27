@@ -737,6 +737,11 @@ def tao_don(don=None):
 		form_loi = form_loi or (form_khach.kiem_form(form_ten) if form_ten else "form_khong_co")
 		if form_loi:
 			return {"ok": 0, "ly_do": form_loi}
+	from vagabond import don_quay
+
+	hd_loi = don_quay.loi_hoa_don_web(don.get("hoa_don"))
+	if hd_loi:
+		return {"ok": 0, "ly_do": "hoa_don_cong_ty", "chi_tiet": hd_loi}
 
 	c = cfg()
 	k = key(c, "pancake_api_key")

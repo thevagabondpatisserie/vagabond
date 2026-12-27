@@ -148,7 +148,7 @@ def _mst():
 			ra = 0
 		la("%d ký tự" % len(so), ra, duoc)
 	js = (GOC / "trang/xhd.js").read_text(encoding="utf-8")
-	la("trang khách điền hoá đơn cùng luật", js.count("so.length !== 12"), 2)
+	la("trang khách điền hoá đơn cùng luật", (js.count("so.length !== 12"), js.count("soMst(oM.value)")), (2, 2))
 
 
 @ca("v988 nhóm lỗi: câu lỗi Python không thành tên mô-đun, tiêu đề cũ về đúng nhóm, có tên nghiệp vụ")
