@@ -631,7 +631,7 @@ def cho_khach(r, bay_gio, da_tra=False):
 	}
 
 
-def the_bill(hd, tong, ud=None):
+def the_bill(hd, tong, ud=None, giam_diem=0):
 	"""Hoá đơn của bàn gửi trang khách (Codex PR #545 vòng 6). Lượt khách gọi
 	được nhập vào phiếu tạm tính chung của bàn (_vao_phieu_tam), nên tổng cần
 	thanh toán phải lấy từ phiếu đó: gồm cả món máy khác cùng bàn gọi và món
@@ -653,6 +653,9 @@ def the_bill(hd, tong, ud=None):
 		t = the_ud(ud)
 		if t:
 			ra["ud"] = t
+	# v1114: phần giảm từ điểm tích lũy cũng đã trừ vào tong.
+	if cint(giam_diem) > 0:
+		ra["diem"] = cint(giam_diem)
 	return ra
 
 
@@ -1124,7 +1127,11 @@ def _tong_bill(hd):
 			ud = frappe.db.get_value("Sales Invoice", hd, "vgb_ud_ban")
 		except Exception:
 			ud = None  # cột chưa dựng (trước migrate): không có ưu đãi
-		return the_bill(hd, (r or {}).get("grand_total"), ud)
+		try:
+			gd = frappe.db.get_value("Sales Invoice", hd, "vgb_giam_diem")
+		except Exception:
+			gd = 0
+		return the_bill(hd, (r or {}).get("grand_total"), ud, gd)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "goi_mon_ban: đọc tổng hoá đơn của bàn lỗi")
 		return the_bill(hd, None)

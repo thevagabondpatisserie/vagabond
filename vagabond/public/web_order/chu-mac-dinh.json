@@ -6324,6 +6324,60 @@
     "mac_dinh": "Chưa bỏ được ưu đãi. Quý khách thử lại.",
     "nhieu_dong": true
   },
+  "goi_ban_diem_da_bo": {
+    "ten": "Gọi món tại bàn: Đã trả lại điểm vào tài khoản của quý khách.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đã trả lại điểm vào tài khoản của quý khách.",
+    "nhieu_dong": true
+  },
+  "goi_ban_diem_da_dung": {
+    "ten": "Gọi món tại bàn: Đã trừ điểm vào hoá đơn của bàn.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đã trừ điểm vào hoá đơn của bàn.",
+    "nhieu_dong": true
+  },
+  "goi_ban_diem_loi": {
+    "ten": "Gọi món tại bàn: Chưa thực hiện được. Quý khách vui lòng thử lại hoặc báo nhân viên.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Chưa thực hiện được. Quý khách vui lòng thử lại hoặc báo nhân viên.",
+    "nhieu_dong": true
+  },
+  "goi_ban_diem_dong": {
+    "ten": "Gọi món tại bàn: Điểm tích lũy (đã trừ)",
+    "nhom": "dat_banh",
+    "mac_dinh": "Điểm tích lũy (đã trừ)",
+    "nhieu_dong": true
+  },
+  "goi_ban_diem_dang": {
+    "ten": "Gọi món tại bàn: Đang dùng {so} điểm",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đang dùng {so} điểm",
+    "nhieu_dong": true
+  },
+  "goi_ban_diem_bo": {
+    "ten": "Gọi món tại bàn: Bỏ",
+    "nhom": "dat_banh",
+    "mac_dinh": "Bỏ",
+    "nhieu_dong": true
+  },
+  "goi_ban_diem_ten": {
+    "ten": "Gọi món tại bàn: Điểm tích lũy: {so}",
+    "nhom": "dat_banh",
+    "mac_dinh": "Điểm tích lũy: {so}",
+    "nhieu_dong": true
+  },
+  "goi_ban_diem_duoc": {
+    "ten": "Gọi món tại bàn: Dùng {so} điểm, giảm {tien} cho hoá đơn này",
+    "nhom": "dat_banh",
+    "mac_dinh": "Dùng {so} điểm, giảm {tien} cho hoá đơn này",
+    "nhieu_dong": true
+  },
+  "goi_ban_diem_nut": {
+    "ten": "Gọi món tại bàn: Dùng",
+    "nhom": "dat_banh",
+    "mac_dinh": "Dùng",
+    "nhieu_dong": true
+  },
   "dat_banh_dd_tieu_goi_y": {
     "ten": "Ưu đãi đơn đầu: tiêu đề khi tiền bánh chưa đủ",
     "nhom": "gio_hang",

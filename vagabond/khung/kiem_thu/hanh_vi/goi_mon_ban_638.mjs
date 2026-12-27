@@ -746,7 +746,7 @@ await ca('v642 phép thuần thanh toán tại bàn: ô hoá đơn nhận mã s�
   dung('không quá 120 ký tự', K2.chiTietTra('ban', 'x'.repeat(200) + '@a.vn').length === 120);
   la('tạm tính', K2.tomDon([{tt: {trang_thai: 'Đã nhận', tam_tinh: 100, mon: [{sl: 2}]}}, {tt: {trang_thai: 'Hết hạn', tam_tinh: 50, mon: [{sl: 1}]}},
     {tt: {trang_thai: 'Từ chối', tam_tinh: 70}}, {tt: null}]), {soLuot: 2, soMon: 2, tamTinh: 100, choNhan: 1, coHoaDon: false, hoaDon: 0, ngoaiHoaDon: 100, coNgoai: false, canTra: 100,
-    giamUd: 0, uuDai: null}); /* v643: thêm hai khoá ưu đãi, không đổi số cũ. */
+    giamUd: 0, giamDiem: 0, uuDai: null}); /* v643: thêm hai khoá ưu đãi, không đổi số cũ. */
 });
 
 await ca('v642 Codex #545 vòng 6: hai điện thoại cùng bàn, quầy thêm món: cần thanh toán lấy theo hoá đơn của bàn trên máy chủ, không chỉ món gọi từ máy này; lượt chờ quầy nhận cộng thêm, ghi rõ chưa vào hoá đơn', async () => {
@@ -1009,6 +1009,56 @@ await ca('v677 tích điểm tại bàn (Dễ báo 20/11/2026, anh Việt chọn
   await bam(theoId(goc, 'gbTvGan'));
   dung('thử lại được', chu(theoId(goc, 'gbClub')).includes('Đã gắn') && !theoId(goc, 'gbTvLoi') && !theoId(goc, 'gbTvGan'));
   la('ba lần gửi', gan().length, 3);
+});
+
+await ca('v1114 khách tự dùng điểm tại bàn (anh Việt 27/12/2026): số đã gắn thì thẻ Club có ô Điểm tích lũy; bấm Dùng là máy chủ trừ, không gửi số điểm, Cần thanh toán giảm, có dòng đã trừ; bấm Bỏ thì về số cũ; máy chủ từ chối thì nói lý do; không đủ mức thì mờ; hoá đơn số khác thì ẩn', async () => {
+  let bill = {khoa: 'b1', tong: 185000}, the = {so_du: 120000, toi_da: 92500, da_tru: 0, tien: 92500, ly_do: ''}, tv = 'trong';
+  const tt = () => ({ok: 1, trang_thai: 'Đã nhận', nhan_luc: '10:02', luc: '10:00', tam_tinh: 185000, bill, mon: [{ten: 'Mousse Chanh Dây', sl: 1, tc: [], gia: 185000, tien: 185000}]});
+  const {goc, vet, mang, chayHen} = await moTrang({tt});
+  await bam(nutThem(goc).find(n => n.props['data-them'] === 'BAWC00115'));
+  await bam(theoId(goc, 'gbXemGio'));
+  await bam(theoId(goc, 'gbGoi'));
+  await chayHen();
+  mang['vagabond.uu_dai_ban.ds'] = () => ({ok: 1, dang_nhap: 1, sdt: '0909 *** 412', co_hoa_don: 1, chon: null, ds: [], tv: {trang_thai: tv, sdt: '0909 *** 412'}, diem: tv === 'gan' ? the : null});
+  mang['vagabond.tich_diem_ban.gan'] = () => ({ok: 1, tv: {trang_thai: 'gan', sdt: '0909 *** 412'}, diem: the});
+  mang['vagabond.tich_diem_ban.dung_diem'] = () => ({ok: 0, cau: 'Hoá đơn chưa đủ mức để dùng điểm.', diem: the});
+  const cua = x => vet.filter(y => y[1] === 'vagabond.tich_diem_ban.' + x).map(y => [y[0], y[2]]);
+  const dongDon = () => bam(tim(theoId(goc, 'gbDonBan'), n => n.props.class === 'gb-x')[0]);
+  await bam(theoId(goc, 'gbBarDonChu'));
+  await cho();
+  const o1 = chu(theoId(goc, 'gbDiem'));
+  dung('vừa gắn số là có ô điểm: ' + o1, o1.includes('Điểm tích lũy: 120.000') && o1.includes('Dùng 92.500 điểm, giảm 92.500 đ') && !theoId(goc, 'gbDiem').props.disabled);
+  la('chưa bấm thì chưa trừ', cua('dung_diem').length, 0);
+  await bam(theoId(goc, 'gbDiem'));
+  dung('từ chối có lý do', chu(theoId(goc, 'gbDiemLoi')).includes('chưa đủ mức') && !theoId(goc, 'gbDiemTru'));
+  mang['vagabond.tich_diem_ban.dung_diem'] = () => { bill = {khoa: 'b1', tong: 92500, diem: 92500}; the = {so_du: 27500, toi_da: 0, da_tru: 92500, tien: 92500, ly_do: ''}; return {ok: 1, diem: the, tong: 92500}; };
+  await bam(theoId(goc, 'gbDiem'));
+  la('chỉ gửi bàn, không gửi số điểm', cua('dung_diem').pop(), ['POST', {diem: 'TCV', ban: 5, k: K}]);
+  const tong = chu(theoId(goc, 'gbTongBan'));
+  dung('trừ vào tổng: ' + tong, tong.includes('Cần thanh toán92.500 đ') && chu(theoId(goc, 'gbDiemTru')).includes('- 92.500 đ') && chu(theoId(goc, 'gbHoaDonBan')).includes('185.000 đ'));
+  dung('nút Thanh toán theo số mới', chu(theoId(goc, 'gbDonTra')).includes('92.500 đ'));
+  const o2 = chu(theoId(goc, 'gbDiem'));
+  dung('đang dùng: ' + o2, o2.includes('Đang dùng 92.500 điểm') && o2.includes('Bỏ') && !theoId(goc, 'gbDiemLoi'));
+  mang['vagabond.tich_diem_ban.bo_diem'] = () => { bill = {khoa: 'b1', tong: 185000}; the = {so_du: 120000, toi_da: 92500, da_tru: 0, tien: 92500, ly_do: ''}; return {ok: 1, diem: the, tong: 185000}; };
+  await bam(theoId(goc, 'gbDiem'));
+  la('bỏ đúng cửa', cua('bo_diem'), [['POST', {diem: 'TCV', ban: 5, k: K}]]);
+  dung('về số cũ', chu(theoId(goc, 'gbTongBan')).includes('Cần thanh toán185.000 đ') && !theoId(goc, 'gbDiemTru'));
+  /* Mất mạng: máy chủ có thể đã trừ, trang đọc lại rồi mới cho bấm tiếp. */
+  tv = 'gan';
+  mang['vagabond.tich_diem_ban.dung_diem'] = () => { bill = {khoa: 'b1', tong: 92500, diem: 92500}; the = {so_du: 27500, toi_da: 0, da_tru: 92500, tien: 92500, ly_do: ''}; throw new Error('mất mạng'); };
+  await bam(theoId(goc, 'gbDiem'));
+  await cho();
+  dung('đọc lại thấy đã trừ', chu(theoId(goc, 'gbDiem')).includes('Đang dùng 92.500 điểm'));
+  await dongDon();
+  bill = {khoa: 'b1', tong: 185000}; the = {so_du: 0, toi_da: 0, da_tru: 0, tien: 0, ly_do: 'Quý khách chưa có điểm để dùng.'};
+  await bam(theoId(goc, 'gbBarDonChu'));
+  await cho();
+  dung('không có điểm thì mờ kèm lý do', theoId(goc, 'gbDiem').props.disabled && chu(theoId(goc, 'gbDiem')).includes('chưa có điểm'));
+  await dongDon();
+  tv = 'khac';
+  await bam(theoId(goc, 'gbBarDonChu'));
+  await cho();
+  dung('hoá đơn của số khác thì ẩn', !theoId(goc, 'gbDiem'));
 });
 
 await ca('v643 ưu đãi tại bàn phép thuần: Cần thanh toán = hoá đơn sau ưu đãi + lượt chưa vào hoá đơn; chọn sẵn; số điện thoại; câu lỗi đăng nhập', async () => {

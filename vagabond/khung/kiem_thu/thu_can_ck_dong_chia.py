@@ -140,7 +140,7 @@ def _pos_khong_hoi_tung_bill():
 		getdate=lambda x: x, nowdate=lambda: "2026-11-14", cfg=lambda: NS(pancake_shop_id="67355"),
 		_sepay_theo_ma_bill=lambda ma: ({}, []), _sepay_theo_don=lambda shop, ma: {"97492": {"nhan": 684000}},
 		_ma_trung_trong_ngay=lambda ngay, ma: set(), gan_khach_vao_dong=lambda ds: None, _gan_ly_do_treo=lambda ds: None,
-		pancake_nhip=NS(tinh_trang=lambda: {}), ghi_so_dieu_kien=NS(LY_DO={}))
+		_tam_tinh_ngay_truoc=lambda loc, ngay: [], pancake_nhip=NS(tinh_trang=lambda: {}), ghi_so_dieu_kien=NS(LY_DO={}))
 	ham = nap("ban_hang.py", "pos_ds_bill", g)
 	kho = types.ModuleType("vagabond.tru_kho_bu")
 	kho.gan_trang_thai = lambda ds: None

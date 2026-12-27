@@ -1861,6 +1861,48 @@ Nhà cung cấp đăng nhập supplier.thevagabondpatisserie.com lần đầu th
 - Hồ sơ nhà cung cấp chưa có mã số thuế thì chưa có mã; Thu mua bổ sung mã số thuế là nhà cung cấp thấy mã ở lần vào sau.
 - Tắt chương trình thì mã đã phát cũng không dùng được.
 
+## Bill tạm tính chưa thu trên màn Tính tiền
+Từ khoá: bill tạm tính, khách chưa trả, sót bill, quên thu, bill treo, danh sách bàn, bàn chưa thanh toán, theo dõi bàn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân | Bán tại quầy (/ban-tai-quay) | Bấm vào dòng bill |
+
+Mọi bill Tạm tính của quầy nằm ngay trên màn Tính tiền, không cần mở danh sách hoá đơn.
+
+**Các bước**
+1. Xem thẻ vàng [[bill tạm tính chưa thu]]: mỗi dòng có số bàn hoặc tên khách, giờ, số tiền.
+2. Bấm dòng của khách để mở bill, thu tiền rồi bấm [[Chốt hoá đơn - khách đã trả]].
+3. Nhiều hơn năm bill thì bấm [[Xem cả]] để hiện hết.
+
+**Lưu ý**
+- Bill treo từ ngày trước nằm trên cùng, có chữ đỏ Từ ngày. Khách đã trả thì chốt, khách không lấy thì huỷ.
+- Hết bill tạm tính thì thẻ tự ẩn.
+- Trong Danh sách hoá đơn bán hàng trong ngày vẫn lọc được ở chip Trạng thái, chọn Tạm tính.
+
+## Đổi điểm tích lũy trên bill Tạm tính
+Từ khoá: đổi điểm, dùng điểm, trừ điểm, điểm tích lũy, order QR, O2O, gọi món qua QR, khách tự trừ điểm, bỏ dùng điểm, mã xác nhận
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Khách tại bàn | Trang gọi món quét QR, Đơn của bàn | [[Dùng]], [[Bỏ]] |
+| Thu ngân | Bill Tạm tính trên app | [[Đổi điểm tích lũy]], [[Bỏ dùng điểm]] |
+
+**Khách tự dùng**
+1. Khách mở Đơn của bàn, đăng nhập ở mục The Vagabond Club.
+2. Ở dòng Điểm tích lũy bấm [[Dùng]]. Hoá đơn trừ ngay, không hỏi mã lần nữa.
+
+**Quầy làm hộ**
+1. Mở bill Tạm tính, gắn khách thành viên nếu bill chưa gắn.
+2. Bấm [[Đổi điểm tích lũy]], chọn Zalo hoặc WhatsApp, sửa số điểm nếu cần, bấm [[Gửi mã xác nhận cho khách]].
+3. Gõ mã 6 số khách đọc, bấm [[Trừ điểm]].
+
+**Lưu ý**
+- Điểm giảm tối đa một nửa bill. Mức này khai trong Cài đặt.
+- Điểm trừ ngay khi bấm. Bấm Bỏ thì điểm trả đủ cho khách.
+- Bill đang dùng điểm: bấm Bỏ dùng điểm trước rồi mới đổi khách. Bớt món hay thêm khuyến mãi làm điểm vượt một nửa bill thì cũng bỏ trước, làm xong cho khách dùng lại.
+- Bill đã chốt thì không đổi điểm được nữa.
+
 ## Khuyến mãi trên bill Tạm tính
 Từ khoá: khuyến mãi bill tạm tính, chương trình, nhập mã, voucher, bill gọi QR, sửa hoá đơn, áp khuyến mãi tại quầy, OTP quản lý
 

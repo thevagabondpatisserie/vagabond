@@ -4,7 +4,7 @@
    nguon do" cua SOP. Bill luu bang tao_don_tay thanh Sales Invoice NHAP,
    ra soat va ghi so cuoi ngay tren man Doanh thu Sales. Chuyen khoan thi
    hien VietQR dien san so tien + so phieu. Chua tru kho, chua in bill. */
-var posDon = null, posHomNayTxt = null, posQuay = null;
+var posDon = null, posHomNayTxt = null, posQuay = null, posTamDs = null;
 var posDsNgay = null; /* ngay dang xem o danh sach hoá đơn; null = hom nay */
 var posLocTt = 'tat_ca', posLocNg = '', posLocHd = ''; /* chip loc: tinh trang x nguon-pt x trang thai HDDT */
 /* #266: chu tren chip "Hoa don cho xuat cho ngay ...". Cung cau voi may chu
@@ -784,6 +784,7 @@ async function scrPosQuay() {
     '<div style="flex:1;min-width:0"><div style="font-weight:800;font-size:15.5px;color:#0b7c93">Danh sách hoá đơn bán hàng trong ngày</div>' +
     '<div id="posHomNay" style="font-size:12.5px;color:#0b7c93;margin-top:2px">' + h(posHomNayTxt || 'Đang đếm hoá đơn hôm nay...') + '</div></div>' +
     '<span style="color:#0b7c93;font-size:22px">&#8250;</span></div></div>';
+  html += '<div id="posTamKhung">' + posTamKhoi(posTamDs && posTamDs.quay === posQuay.ma ? posTamDs.ds : [], posTamMo) + '</div>';
   /* Ca lam viec: mo ca khai tien le, chot ca dem mu. Trang thai doc SAU
      khi man da ve (posCaVe) de khong bat khach cho mot vong API nua.
 
@@ -1015,6 +1016,9 @@ async function scrPosQuay() {
     }
     if (e.target.closest('[data-t="posDsBill"]')) { posDoc(); posDsNgay = null; return go(scrPosDs); }
     var t;
+    t = e.target.closest('[data-tam]');
+    if (t) { posDoc(); var tenTam = t.getAttribute('data-tam'); return go(function () { return scrPosBill(tenTam); }); }
+    if (e.target.closest('[data-tammo]')) { posTamMo = !posTamMo; return posTamVe(); }
     t = e.target.closest('[data-ckmo]');
     if (t) {
       var x = posChoCkDoc()[t.getAttribute('data-ckmo')];
@@ -1127,10 +1131,49 @@ async function scrPosQuay() {
      doan duoc khach nay hang gi. */
   cfdDay(posDon, posQuay, phaiThu, nguonThuc, laApp, posLyDoGiam());
 }
+/* v1114 (quầy báo 27/12/2026, tránh bỏ sót khách): bill đang Tạm tính nằm ngay trên màn Tính tiền, bấm là mở
+   bill để thu. Bàn lâu nhất đứng đầu vì khách đó dễ bị quên nhất; bill các ngày trước còn treo đứng trên cùng,
+   kèm ngày. Quá 5 bill thì gập, còn nút mở hết. Dữ liệu lấy chung lượt đếm hoá đơn, không gọi thêm. THUẦN. */
+var POS_TAM_DAU = 5, posTamMo = false;
+function posTamGom(kq) {
+  var theoGio = function (a, b) { return String(a.creation || '') < String(b.creation || '') ? -1 : 1; };
+  var nay = ((kq && kq.bill) || []).filter(function (r) { return r.vgb_tam_tinh && !r.vgb_huy && Number(r.docstatus) === 0; }).sort(theoGio);
+  return ((kq && kq.tam_cu) || []).map(function (r) { return Object.assign({ cu: 1 }, r); }).sort(theoGio).concat(nay);
+}
+function posTamKhoi(ds, moHet) {
+  if (!ds || !ds.length) return '';
+  var tong = ds.reduce(function (t, r) { return t + (Number(r.grand_total) || 0); }, 0);
+  var hien = moHet ? ds : ds.slice(0, POS_TAM_DAU);
+  return '<div class="card" style="display:flex;flex-direction:column;padding:12px 14px;background:#fffbeb;border:1.5px solid #fde68a">' +
+    '<div style="font-size:14.5px;font-weight:700;color:#92400e">🕐 ' + ds.length + ' bill tạm tính chưa thu · ' + money(tong) + ' đ</div>' +
+    hien.map(function (r, i) {
+      var k = khachTrenDon(r), ban = String(r.vgb_so_ban || '').trim();
+      /* Bill gọi QR chưa có khách thật mang tên "Khách bàn 8": đã có số bàn thì không lặp. */
+      var ten = k.ten && !/^Khách (lẻ|bán lẻ|bàn )/.test(k.ten) ? k.ten : '';
+      var gio = String(r.creation || '').slice(11, 16), ng = String(r.posting_date || r.creation || '').slice(0, 10).split('-');
+      return '<div data-tam="' + h(r.name) + '" role="button" tabindex="0" data-phim="1" style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:44px;padding:8px 0;cursor:pointer;' + (i ? 'border-top:1px solid #fdecc0' : '') + '">' +
+        '<div style="flex:1;min-width:0"><div style="font-size:14.5px;font-weight:600;color:#101828;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' +
+        h([ban ? 'Bàn ' + ban : '', ten].filter(Boolean).join(' · ') || k.ten || 'Khách lẻ') + '</div>' +
+        '<div style="font-size:13px;color:#667085;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' +
+        (r.cu ? '<b style="color:#b42318">Từ ngày ' + h(ng[2] + '/' + ng[1]) + '</b> · ' : '') + h(gio) + ' · ' + h(r.custom_nguon || r.custom_pancake_display_id || r.name) + '</div></div>' +
+        '<b style="flex:none;font-size:14.5px;color:#101828">' + money(r.grand_total || 0) + ' đ</b><span style="flex:none;color:#92400e;font-size:20px">&#8250;</span></div>';
+    }).join('') +
+    (ds.length > POS_TAM_DAU ? '<button type="button" class="btn gh" data-tammo="1" style="margin:6px 0 0;width:100%;min-height:44px;font-size:14px">' +
+      (moHet ? 'Thu gọn' : 'Xem cả ' + ds.length + ' bill tạm tính') + '</button>' : '') + '</div>';
+}
+function posTamVe() {
+  var o = document.getElementById('posTamKhung');
+  if (o) o.innerHTML = posTamKhoi(posTamDs && posQuay && posTamDs.quay === posQuay.ma ? posTamDs.ds : [], posTamMo);
+}
 async function posDemHomNay() {
   if (!posQuay) return;
+  var maQ = posQuay.ma;
   try {
     var kq = await api('vagabond.ban_hang.pos_ds_bill', { quay: posQuay.ma || '' });
+    /* Đổi quầy trong lúc chờ: câu trả lời của quầy cũ không được đè lên quầy đang đứng. */
+    if (!posQuay || posQuay.ma !== maQ) return;
+    posTamDs = { quay: maQ, ds: posTamGom(kq) };
+    posTamVe();
     /* Bill da huy khong phai tien: dong nay la cho thu ngan nhin nhieu nhat
        trong ngay, lech voi Chot ca la sinh chuyen cai nhau luc giao ca. */
     var ds = ((kq && kq.bill) || []).filter(function (r) { return !r.vgb_huy; });
@@ -1145,7 +1188,7 @@ async function posDemHomNay() {
       (tam ? '🕐 ' + tam + ' tạm tính · ' : '') +
       (chua ? '📄 ' + chua + ' chưa ghi sổ · ' : '') +
       '✅ ' + xong + ' đã ghi sổ.';
-  } catch (e) { posHomNayTxt = ''; }
+  } catch (e) { if (!posQuay || posQuay.ma !== maQ) return; posHomNayTxt = ''; }
   var o = document.getElementById('posHomNay');
   if (o) o.textContent = posHomNayTxt;
 }

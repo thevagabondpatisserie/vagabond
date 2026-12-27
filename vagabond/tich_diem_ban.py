@@ -25,7 +25,7 @@ import re
 
 import frappe
 from frappe.rate_limiter import rate_limit
-from frappe.utils import cint
+from frappe.utils import cint, flt
 
 SI = "Sales Invoice"
 CAU_LINK = "Link bàn không đúng, quý khách quét lại mã QR trên bàn."
@@ -66,6 +66,10 @@ CAU_UD_KHAC = ("Bill đang dùng ưu đãi của số %s. Bấm Bỏ ưu đãi n
 	"rồi mới gắn khách khác để tích điểm.")
 
 
+CAU_DANG_DUNG_DIEM = ("Bill đang giảm bằng điểm của khách hiện tại. Bấm Bỏ dùng điểm trước "
+	"(điểm trả lại cho khách), rồi mới đổi hay gỡ khách.")
+
+
 def kiem_cung_chu(si, khach_moi):
 	"""Cửa ghi khách nào cũng gọi (gan_quay, ban_hang.luu_khach_no): khách mới
 	phải là chủ của ưu đãi đang dùng trên hoá đơn, nếu có."""
@@ -74,6 +78,16 @@ def kiem_cung_chu(si, khach_moi):
 	ud = uu_dai_ban.doc_ud(si.get("vgb_ud_ban"))
 	if lech_chu_ud(ud, khach_moi):
 		frappe.throw(CAU_UD_KHAC % uu_dai_ban.che_sdt(ud.get("sdt")))
+
+
+def kiem_dang_dung_diem(si, khach_moi):
+	"""Bill đang giảm bằng điểm của một khách thì chưa đổi sang khách khác được:
+	điểm đã trừ của người này mà bill lại tích điểm cho người kia. Gọi ở mọi cửa
+	đổi khách của hoá đơn nháp (gan_quay, luu_khach_no, chot_mot_don)."""
+	from vagabond import diem_otp
+
+	if flt(si.get("vgb_giam_diem")) > 0 and diem_otp._khach_cua_don(si) != (khach_moi or ""):
+		frappe.throw(CAU_DANG_DUNG_DIEM)
 
 
 def the_tv(tt, sdt):
@@ -134,7 +148,129 @@ def gan(diem=None, ban=None, k=None):
 		uu_dai_ban._luu_cho_khach(si)
 		_vet(si, "Khách tự gắn số %s qua Zalo tại bàn %s để tích điểm." % (uu_dai_ban.che_sdt(nd), n))
 		frappe.db.commit()
-	return {"ok": 1, "tv": the_tv("gan", nd)}
+	return {"ok": 1, "tv": the_tv("gan", nd), "diem": diem_cho_khach(si, khach)}
+
+
+# ------------------------------------------- khách tự dùng điểm tại bàn (v1114)
+#
+# Anh Việt 27/12/2026: trang gọi món qua QR phải có chỗ để khách tự trừ điểm.
+# Cùng luật trang đặt bánh (diem_web, v652): số đã đăng nhập bằng mã Zalo hay
+# WhatsApp là chủ điểm, một lần bấm dùng số tối đa bill cho phép, không hỏi mã
+# lần hai. Trần, mức bill tối thiểu, hạng không dùng điểm đọc từ diem_otp, sổ
+# điểm và phần giảm ghi qua đúng hàm của quầy, nên quầy mở bill thấy ngay.
+
+CAU_CHUA_GAN = "Hoá đơn của bàn chưa gắn số của quý khách nên chưa dùng điểm được."
+CAU_DA_DUNG = "Hoá đơn này đang dùng điểm rồi. Quý khách bấm Bỏ trước khi dùng lại."
+
+
+def the_diem(so_du, toi_da, da_tru, tien, ly_do=""):
+	"""THUẦN. Phần điểm trả cho trang khách."""
+	return {"so_du": int(flt(so_du)), "toi_da": int(flt(toi_da)), "da_tru": int(flt(da_tru)),
+		"tien": int(flt(tien)), "ly_do": ly_do or ""}
+
+
+def _la_bill_cua(si, khach):
+	"""Hoá đơn bàn đang đứng tên đúng khách của phiên, và ô khách ăn điểm cũng vậy."""
+	if not khach or (si.get("customer") or "").strip() != khach or _la_gop(khach):
+		return False
+	# Ô khách thân thiết được diem_otp._khach_cua_don đọc trước customer.
+	return (si.get("vgb_khach_no") or "").strip() in ("", khach)
+
+
+def _xet_diem(si, khach, khoa=False):
+	"""(thẻ điểm, hệ số quy đổi) của khách trên hoá đơn này. khoa: đọc sổ sau khoá để ghi."""
+	from vagabond import diem_otp
+
+	c = diem_otp._cd()
+	so_du = diem_otp._so_du(khach, khoa=khoa)
+	da_tru = diem_otp._diem_da_tru(si.get("name"), khoa=khoa)
+	if da_tru > 0:
+		return the_diem(so_du, 0, da_tru, si.get("vgb_giam_diem")), c["quy_doi"]
+	hang = (frappe.db.get_value("Customer", khach, "vgb_hang") or "").strip()
+	if hang.upper() in diem_otp.HANG_CAM_TIEU:
+		return the_diem(so_du, 0, 0, 0, "Hạng %s nhận giảm giá thẳng nên không dùng điểm." % hang), c["quy_doi"]
+	toi_da = diem_otp.tran_dung_duoc(si.get("grand_total"), so_du, c["quy_doi"], c["tran_pt"], c["bill_toi_thieu"])
+	tien = diem_otp.tien_tu_diem(toi_da, c["quy_doi"])
+	ly = "" if toi_da > 0 else ("Quý khách chưa có điểm để dùng." if flt(so_du) < 1 else "Hoá đơn chưa đủ mức để dùng điểm.")
+	return the_diem(so_du, toi_da, 0, tien, ly), c["quy_doi"]
+
+
+def diem_cho_khach(si, khach):
+	"""Ô Điểm tích lũy của trang khách, None khi hoá đơn chưa gắn số này. Đọc lỗi
+	thì ẩn ô, không làm hỏng danh sách ưu đãi."""
+	if not si or not _la_bill_cua(si, khach):
+		return None
+	try:
+		return _xet_diem(si, khach)[0]
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "tich_diem_ban: đọc điểm cho khách lỗi")
+		return None
+
+
+def _mo_bill_cua_khach(diem, ban, k):
+	"""Cửa chung của dung_diem, bo_diem: link ký, phiên đăng nhập, khoá hoá đơn rồi
+	mới xét chủ. Trả (hoá đơn, khách, số bàn, số nội địa, câu từ chối)."""
+	from vagabond import goi_mon_ban, uu_dai_ban
+
+	d, n = goi_mon_ban._kiem_link(diem, ban, k)
+	if not d:
+		return None, None, None, None, {"ok": 0, "cau": CAU_LINK}
+	nd, khach = uu_dai_ban._phien()
+	if not nd:
+		return None, None, None, None, {"ok": 0, "dang_nhap": 0, "cau": "Quý khách vui lòng đăng nhập thành viên trước khi dùng điểm."}
+	si = uu_dai_ban._hoa_don_ban(d, n, khoa=True)
+	if not si:
+		return None, None, None, None, {"ok": 0, "cau": "Bàn chưa có hoá đơn đang mở nên chưa dùng điểm được."}
+	if not _la_bill_cua(si, khach):
+		return None, None, None, None, {"ok": 0, "cau": CAU_CHUA_GAN}
+	return si, khach, n, nd, None
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=20, seconds=600)
+def dung_diem(diem=None, ban=None, k=None):
+	"""Khách bấm Dùng điểm: trừ số điểm tối đa hoá đơn cho phép vào hoá đơn bàn.
+	Không nhận số điểm từ máy khách."""
+	from vagabond import diem_otp, uu_dai_ban
+
+	si, khach, n, nd, loi = _mo_bill_cua_khach(diem, ban, k)
+	if loi:
+		return loi
+	# Cùng thứ tự khoá với quầy (diem_otp.xac_nhan): hoá đơn, khách, sổ điểm.
+	frappe.db.sql("select name from `tabCustomer` where name = %s for update", khach)
+	the, quy_doi = _xet_diem(si, khach, khoa=True)
+	if the["da_tru"]:
+		return {"ok": 0, "cau": CAU_DA_DUNG, "diem": the}
+	if the["toi_da"] <= 0:
+		return {"ok": 0, "cau": the["ly_do"], "diem": the}
+	with uu_dai_ban._luu_bang_quyen_he_thong():
+		diem_otp._ghi_tru_diem(khach, the["toi_da"], si.name, quy_doi,
+			ai="Khách số %s tự dùng tại bàn %s" % (uu_dai_ban.che_sdt(nd), n))
+	frappe.db.commit()
+	return _ket_qua(si.name, khach)
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit(limit=20, seconds=600)
+def bo_diem(diem=None, ban=None, k=None):
+	"""Khách bỏ dùng điểm: trả đủ điểm đã trừ, hoá đơn về giá trước đó."""
+	from vagabond import diem_otp, uu_dai_ban
+
+	si, khach, n, nd, loi = _mo_bill_cua_khach(diem, ban, k)
+	if loi:
+		return loi
+	with uu_dai_ban._luu_bang_quyen_he_thong():
+		hoan = diem_otp.hoan_diem_don(si.name, "Khách số %s tự bỏ dùng điểm tại bàn %s" % (uu_dai_ban.che_sdt(nd), n))
+		if hoan and flt(frappe.db.get_value(SI, si.name, "vgb_giam_diem")) > 0:
+			# Trả điểm mà hoá đơn vẫn giảm là mất tiền: ném để máy chủ lùi cả lượt.
+			frappe.throw("Chưa bỏ được phần giảm trên hoá đơn. Quý khách vui lòng thử lại.")
+	frappe.db.commit()
+	return _ket_qua(si.name, khach)
+
+
+def _ket_qua(ten, khach):
+	si = frappe.get_doc(SI, ten)
+	return {"ok": 1, "diem": diem_cho_khach(si, khach), "tong": int(round(flt(si.grand_total)))}
 
 
 def _vet(si, chu):
@@ -173,7 +309,12 @@ def gan_quay(name=None, khach=None, sdt=None, ten=None):
 	cu = (si.get("customer") or "").strip()
 	moi = ma or ban_hang._khach_le()
 	if moi != cu:
+		kiem_dang_dung_diem(si, moi)
 		si.customer = moi
+		# Khách ăn điểm đọc ô này trước customer (diem_otp._khach_cua_don): để
+		# khách cũ nằm lại thì đổi khách xong mã trừ điểm vẫn gửi cho khách cũ.
+		if (si.get("vgb_khach_no") or "").strip():
+			si.vgb_khach_no = ma
 		si.flags.ignore_permissions = True
 		si.save(ignore_permissions=True)
 		_vet(si, ("Quầy gắn khách %s để tích điểm." % ma) if ma else "Quầy gỡ khách tích điểm, bill về khách chung.")

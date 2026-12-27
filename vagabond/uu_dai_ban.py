@@ -394,7 +394,7 @@ def ds(diem=None, ban=None, k=None):
 	from vagabond import tich_diem_ban
 
 	return {"ok": 1, "dang_nhap": 1, "sdt": che_sdt(nd), "co_hoa_don": 1 if si else 0, "chon": chon, "ds": ra,
-		"tv": tich_diem_ban.tv_cho_ds(si, nd, khach)}
+		"tv": tich_diem_ban.tv_cho_ds(si, nd, khach), "diem": tich_diem_ban.diem_cho_khach(si, khach)}
 
 
 class _luu_bang_quyen_he_thong(object):
@@ -471,7 +471,12 @@ def chon(diem=None, ban=None, k=None, loai=None, ma=None):
 		return {"ok": 0, "cau": "Ưu đãi chưa dùng được cho hoá đơn này: %s." % ly}
 	ten = next((a.get("ten") for a in kq.get("ap") or [] if a.get("loai") != "hang"), "") or ma
 	ud.update(ten=ten, ly_do="")
+	from vagabond import diem_otp
+
+	truoc_diem = diem_otp.tien_truoc_diem(si)
 	ud["giam"] = int(round(dat_giam(si, giam)))
+	if diem_otp.loi_bill_nho_di(si, truoc_diem):
+		return {"ok": 0, "cau": "Hoá đơn đang dùng điểm tích lũy nên chưa thêm ưu đãi này được. Quý khách vui lòng bấm Bỏ ở ô Điểm tích lũy, chọn ưu đãi rồi dùng điểm lại."}
 	si.vgb_ud_ban = json.dumps(ud, ensure_ascii=False)
 	_luu_cho_khach(si)
 	frappe.db.commit()
@@ -646,6 +651,9 @@ def ap_quay(name=None, loai=None, ma=None, otp=None):
 	giam, ly = giam_tu_kq(kq, cho_otp=cint(ud.get("otp")))
 	if giam <= 0:
 		return {"ok": 0, "cau": "Ưu đãi chưa dùng được cho hoá đơn này: %s." % ly}
+	from vagabond import diem_otp
+
+	truoc_diem = diem_otp.tien_truoc_diem(si)
 	tang = ""
 	if them:
 		# v698: món tặng chưa có trong bill thì thêm dòng (giá quầy) trước khi
@@ -656,6 +664,10 @@ def ap_quay(name=None, loai=None, ma=None, otp=None):
 	ud["ten"] = next((a.get("ten") for a in ap), "") or ma
 	ud["ly_do"] = ""
 	ud["giam"] = int(round(dat_giam(si, giam)))
+	# Điểm áp SAU khuyến mãi: bill nhỏ đi thì phần điểm có thể vượt mức cho phép.
+	loi = diem_otp.loi_bill_nho_di(si, truoc_diem)
+	if loi:
+		return {"ok": 0, "cau": loi}
 	si.vgb_ud_ban = json.dumps(ud, ensure_ascii=False)
 	si.add_comment("Comment", "Quầy áp khuyến mãi %s%s, giảm %s đ (%s)." % (ud["ten"], (", thêm món tặng " + tang) if tang else "",
 		"{:,.0f}".format(ud["giam"]).replace(",", "."), ud["cach"]))

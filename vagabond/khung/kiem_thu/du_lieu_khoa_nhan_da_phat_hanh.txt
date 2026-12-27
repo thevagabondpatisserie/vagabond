@@ -1052,6 +1052,15 @@ goi_ban_d8e2f3a4b
 goi_ban_da_goi_n
 goi_ban_da_them
 goi_ban_dang_gui
+goi_ban_diem_bo
+goi_ban_diem_da_bo
+goi_ban_diem_da_dung
+goi_ban_diem_dang
+goi_ban_diem_dong
+goi_ban_diem_duoc
+goi_ban_diem_loi
+goi_ban_diem_nut
+goi_ban_diem_ten
 goi_ban_dn_chua_mo
 goi_ban_dn_gui_nhieu
 goi_ban_dn_het_han
