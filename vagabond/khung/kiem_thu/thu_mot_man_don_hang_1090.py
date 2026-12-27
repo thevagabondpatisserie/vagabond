@@ -24,11 +24,11 @@ def _nhom():
 	dung("nhóm nào cũng có tên", {k for k, _ in t.NHOM} == {"xu", "tra", "gan", "lay", "dang", "xong", "huy"})
 
 
-@ca("v1097 khối vận đơn: chỉ ô có giá trị, không mang ô lạ; điều chuyển kho không vào bánh cần chuẩn bị")
+@ca("v1097 khối vận đơn: chỉ ô có giá trị, không mang ô lạ; đơn huỷ không vào bánh cần chuẩn bị")
 def _khoi():
 	la("gọn", t.khoi_van_don({"name": "VD-1", "shipper": "", "tien_thu_ho": 0, "lat": None, "kenh": "BE", "sdt": "0900000000"}), {"name": "VD-1", "kenh": "BE"})
 	mon = [{"ma": "M", "ten": "Bánh A", "sl": 5}]
-	la("tổng món", t.tong_mon([{"tt": "cho_giao", "mon": mon, "nguon": "web"}, {"tt": "cho_giao", "mon": mon, "nguon": "dieu_chuyen"}])[0]["sl"], 5)
+	la("tổng món", t.tong_mon([{"tt": "cho_giao", "mon": mon, "nguon": "web"}, {"tt": "da_huy", "mon": mon, "nguon": "web"}])[0]["sl"], 5)
 
 
 @ca("v1097 nạp cả màn: nút việc kế tiếp, phân công, gọi xe, khách đã lấy, gộp chuyến, quyền từng vai, Vận đơn cũ chuyển sang, khung máy tính (hanh_vi/mot_man_don_hang_1090.js)")

@@ -12,9 +12,36 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1107
+## v1111
 - Gõ số trong app: dấu ngăn cách hàng nghìn và số lẻ
 Sửa: Máy bật bộ gõ tiếng Việt gõ số tiền, số lượng không còn nhảy ra một dãy số dài. Áp cho mọi ô điền số. | Gõ số trong app: dấu ngăn cách hàng nghìn và số lẻ
+
+## v1110
+- Khách sỉ web: thêm quán chưa đăng ký
+- Khách sỉ: người đặt hàng và giấy phép kinh doanh
+Mới: Nút Thêm quán ở màn Khách sỉ web: Sales điền hộ quán chưa đăng ký trên web rồi duyệt ngay. | Khách sỉ web: thêm quán chưa đăng ký
+Mới: Một quán sỉ nhiều người đặt, mỗi người một số Zalo kèm tên; số nào cũng đăng nhập đặt được, đơn ghi tên người đặt. | Khách sỉ: người đặt hàng và giấy phép kinh doanh
+Mới: Lưu giấy phép kinh doanh của quán sỉ, tên tệp tự đặt; không bắt buộc, quán trả cuối kỳ chưa có thì app nhắc. | Khách sỉ: người đặt hàng và giấy phép kinh doanh
+Việc Sales / Quầy: Quán sỉ mới chưa tự đăng ký thì vào Bán hàng > Bánh sỉ > Khách sỉ web, bấm Thêm quán, điền số Zalo của quán, duyệt, chọn bảng giá; rồi báo quán vào trang Bánh sỉ đăng nhập đặt. | Khách sỉ web: thêm quán chưa đăng ký
+Việc Sales / Quầy: Quán có nhiều người đặt thì mở quán ở Khách sỉ web, bấm dòng Người đặt hàng, thêm tên và số Zalo từng người. | Khách sỉ: người đặt hàng và giấy phép kinh doanh
+
+## v1109
+- Đơn sỉ web: duyệt khách sỉ và giao đơn
+- Đơn sỉ web: chốt ngày giao và nhóm Đơn sỉ trên Kiểm bánh
+- Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
+- Xác nhận hàng chuyển về kho tôi
+- Xuất điều chuyển hàng sang kho khác
+Mới: Đơn sỉ web đã chốt ngày giao và đủ điều kiện tiền tự vào màn Đơn hàng để Phân công giao hàng, Gọi xe, In phiếu như đơn lẻ. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Mới: Trang Bánh sỉ hỏi địa chỉ giao, người nhận, số điện thoại. Quán điền một lần, đơn sau tự điền. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Mới: Giao xong mà chưa xuất hoá đơn thì đơn nằm ở ô Cần xử lý, có nút Xuất hoá đơn. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Sửa: Nút Phân công đổi tên thành Phân công giao hàng, bấm để chọn người giao đơn. | Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
+Sửa: Dời ngày giao hay huỷ đơn sỉ thì vận đơn tự đổi theo. Khách chưa đồng ý ngày mới thì vận đơn tạm dừng. | Đơn sỉ web: chốt ngày giao và nhóm Đơn sỉ trên Kiểm bánh
+Sửa: Phiếu điều chuyển kho đi thẳng từ kho giao sang kho nhận: không sinh vận đơn, không còn trong màn Đơn hàng và Vận đơn của Sales. | Xuất điều chuyển hàng sang kho khác
+Sửa: Chỉ Kho D1 và Kho NVHTN phải bấm nhận hàng và được nhắc. Kho khác chỉ khai khi đếm thấy lệch. | Xác nhận hàng chuyển về kho tôi
+Việc Sales / Quầy: Quán đặt trước bản này chưa có địa chỉ. Mở đơn ở Đơn sỉ web, bấm Thêm địa chỉ. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+
+## v1103
+- Không đổi thao tác: trang đặt bánh của khách không còn chờ hỏi lại ảnh món từ Pancake mỗi 30 phút; khách thấy ngay ảnh đang có, máy tự lấy ảnh mới ở phía sau. Đổi ảnh hay mô tả bên Pancake thì web vẫn đổi theo sau khoảng nửa tiếng, tính từ lượt khách xem kế tiếp.
 
 ## v1101
 - Chấm công, đồng ý dữ liệu chấm công

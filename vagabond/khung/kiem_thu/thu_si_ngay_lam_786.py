@@ -246,6 +246,8 @@ class _So:
 		def set_value(dt, ten, k, v=None, update_modified=True):
 			self.o[k] = v
 		ps = [mock.patch.object(bs, "tom_tat", self.t), mock.patch.object(bs, "_khoa_don", lambda n: None),
+			# v1102: vận đơn của đơn sỉ có ca riêng (thu_si_van_don_1102, cả bench).
+			mock.patch.object(bs.si_van_don, "dong_bo_kem", lambda n: ""),
 			mock.patch.object(bs, "_hom_nay", lambda: HOM_NAY),
 			mock.patch.object(bs, "_do_lai_giu_cho", lambda *n: self.do.append(sorted(str(x) for x in n if x))),
 			mock.patch.object(_fr, "get_roles", lambda *x: list(vai)), mock.patch.object(_fr.db, "set_value", set_value),

@@ -11,7 +11,7 @@ import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {ND} from '../../../public/web_vue/kho/chu.js';
-import {SI, datMoiTruong, khoiDong, dsNgay, tamTinh} from '../../../public/web_vue/si/kho-si.js';
+import {SI, datMoiTruong, khoiDong, dsNgay, tamTinh, napToi, thoat} from '../../../public/web_vue/si/kho-si.js';
 import {TrangSi} from '../../../public/web_vue/si/app.js';
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
@@ -54,7 +54,7 @@ datMoiTruong({
   doc: async p => { VET.push([p, null]); const f = TRA[p]; return typeof f === 'function' ? f() : f; }
 });
 
-const TOI = () => ({ok: 1, ten: 'Café Lá Me', cuoi_ky: 1, ky_no: 15, hom_nay: '2026-11-02', ngay_som: '2026-11-05', so_ngay: 3,
+const TOI = () => ({giao: {dia_chi: '12 Đường Thử, Phường Mẫu', nguoi_nhan: 'Quầy bar', sdt_nhan: '0900000111'}, ok: 1, ten: 'Café Lá Me', cuoi_ky: 1, ky_no: 15, hom_nay: '2026-11-02', ngay_som: '2026-11-05', so_ngay: 3,
   mon: [{ma: 'BANU00001', ten: 'Croissant bơ', gia: 28000, anh: '/files/cr.jpg', dvt: 'Cái', nhom: 'Bánh mì'},
     {ma: 'BANU00002', ten: 'Pain au chocolat', gia: 32000, anh: '', dvt: 'Cái', nhom: 'Bánh mì'}],
   sap_giao: [{ma: 'BSI26100007', ngay: '2026-11-03', so_cai: 50, nhan: 'Chờ giao', tong: 1500000, trang_thai: 'cho_giao'}],
@@ -66,7 +66,7 @@ const TOI = () => ({ok: 1, ten: 'Café Lá Me', cuoi_ky: 1, ky_no: 15, hom_nay: 
 async function moi(toi) {
   VET = []; HEN = [];
   ND.nhan = {}; ND.daTai = true; ND.xemThu = false;
-  Object.assign(SI, {man: 'cho', otp: 1, toi: null, ngay: '', sl: {}, ghiChu: '', dangGui: false, loi: '', maLan: '', bao: '', kq: null,
+  Object.assign(SI, {giao: {dia_chi: '', nguoi_nhan: '', sdt_nhan: ''}, man: 'cho', otp: 1, toi: null, ngay: '', sl: {}, ghiChu: '', dangGui: false, loi: '', maLan: '', bao: '', kq: null,
     trangThai: '', lanHoi: 0, henHoi: null, qrNo: null, dangQr: false, loiQr: '', dangQrDon: '', loiQrDon: ''});
   SI.dk = {nhu_cau: 'thu_banh', ten_quan: '', sdt: '', loai_hinh: '', luong: '', ghi_chu: '', gui: false, xong: '', xong_nc: '', loi: '', maLan: ''};
   SI.the = 'dk';
@@ -175,7 +175,7 @@ await ca('gửi đơn công nợ: gói chỉ có mã và số lượng (không g
   mot(ve(), co('data-si-gui'), 'nút gửi').props.onClick();
   await cho(); await cho();
   const g = VET.filter(v => v[0] === 'vagabond.banh_si.dat')[0][1];
-  la('gói', g, {ma_lan_gui: '123e4567-e89b-42d3-a456-426614174000', du_lieu: {ngay: '2026-11-05', ghi_chu: '', dong: [{ma: 'BANU00001', sl: 30}]}});
+  la('gói', g, {ma_lan_gui: '123e4567-e89b-42d3-a456-426614174000', du_lieu: {ngay: '2026-11-05', ghi_chu: '', giao: {dia_chi: '12 Đường Thử, Phường Mẫu', nguoi_nhan: 'Quầy bar', sdt_nhan: '0900000111'}, dong: [{ma: 'BANU00001', sl: 30}]}});
   la('màn xong', SI.man, 'xong');
   dung('VAT máy chủ', chu(mot(ve(), co('data-si-vat'), 'vat')).includes('62.222'));
   la('không hẹn hỏi trạng thái', HEN.length, 0);
@@ -421,6 +421,31 @@ await ca('v769 ảnh Marketing tải ở Biên tập web: hai ảnh hiện kèm 
   const k = mot(c, co('data-si-anh'), 'khối ảnh');
   la('một ảnh hợp lệ', [k.props['data-si-anh'], k.props.class, tim(k, x => x.the === 'img').map(n => n.props.src)], ['1', 'si-anh-mo mot', ['/files/web-3c4d.webp']]);
   ND.nhan = {};
+});
+
+await ca('v1102 nơi giao: tự điền từ sổ của quán; để trống, số sai thì chặn ở máy khách; chữ đang gõ không bị ghi đè; đăng xuất thì xoá', async () => {
+  const toi = TOI(); toi.giao = {dia_chi: '', nguoi_nhan: '', sdt_nhan: ''};
+  await moi(toi);
+  const o = n => tim(ve(), x => x.props.name === n)[0], soDat = () => VET.filter(v => v[0] === 'vagabond.banh_si.dat').length;
+  mot(ve(), co('data-si-sl', 'BANU00001'), 'ô').props.onInput({target: {value: '5'}});
+  const gui = async () => { mot(ve(), co('data-si-gui'), 'nút').props.onClick(); await cho(); await cho(); };
+  await gui();
+  dung('đòi địa chỉ', SI.loi.includes('Quý khách vui lòng điền địa chỉ giao'));
+  o('si_dia_chi').props.onInput({target: {value: '34 Đường Mới'}});
+  la('gõ là xoá câu lỗi', SI.loi, '');
+  o('si_sdt_nhan').props.onInput({target: {value: '123'}});
+  await gui();
+  dung('số sai', SI.loi.includes('chưa đúng'));
+  la('chưa gửi', soDat(), 0);
+  o('si_sdt_nhan').props.onInput({target: {value: '+84 900 000 111'}});
+  TRA['vagabond.banh_si.toi'] = TOI();
+  await napToi();
+  la('chữ đang gõ còn nguyên', SI.giao.dia_chi, '34 Đường Mới');
+  TRA['vagabond.banh_si.dat'] = {ok: 1, ma: 'BSI26110009', trang_thai: 'cho_giao', dong: []};
+  await gui();
+  la('gửi kèm nơi giao', VET.filter(v => v[0] === 'vagabond.banh_si.dat')[0][1].du_lieu.giao, {dia_chi: '34 Đường Mới', nguoi_nhan: '', sdt_nhan: '+84 900 000 111'});
+  await thoat();
+  la('quán khác đăng nhập cùng máy không thấy địa chỉ cũ', SI.giao, {dia_chi: '', nguoi_nhan: '', sdt_nhan: ''});
 });
 
 for (const l of loi) console.log('  HONG  ' + l);

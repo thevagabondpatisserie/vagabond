@@ -106,7 +106,7 @@ la(go(o('', { type: 'number', 'data-sl': '0' }), '1234'), '1.234', '1234');
 var c = { _v: '24000', value: '24000', defaultValue: '', selectionStart: 5, getAttribute: function (k) { return k === 'data-sl' ? '1' : null; }, setSelectionRange: function () {} };
 ban(c, 'insertFromPaste'); assert.strictEqual(c.value, '24.000');
 
-/* v1107: BỘ GÕ TIẾNG VIỆT. Bộ gõ giữ cả cụm đang soạn và thay cả cụm ở mỗi phím; mã trang mà ghi vào ô giữa chừng
+/* v1111: BỘ GÕ TIẾNG VIỆT. Bộ gõ giữ cả cụm đang soạn và thay cả cụm ở mỗi phím; mã trang mà ghi vào ô giữa chừng
    thì cụm bị chốt lại đó, phím sau chèn thêm cả cụm nữa. Mô phỏng đúng điều đo được trên Chromium. */
 function soan(e, chu, xong, vung) {
   var a = vung ? vung[0] : e.selectionStart, b = vung ? vung[1] : a, cum = '', thay;

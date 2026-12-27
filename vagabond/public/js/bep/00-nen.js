@@ -857,7 +857,7 @@ if (OSO_GOC && typeof MutationObserver !== 'undefined') {
   }).observe(document.documentElement, { childList: true, subtree: true });
 }
 
-/* BỘ GÕ TIẾNG VIỆT ĐANG SOẠN THÌ KHÔNG AI ĐƯỢC GHI VÀO Ô (v1107, anh Việt 27/12/2026: gõ hai số ở ô giảm
+/* BỘ GÕ TIẾNG VIỆT ĐANG SOẠN THÌ KHÔNG AI ĐƯỢC GHI VÀO Ô (v1111, anh Việt 27/12/2026: gõ hai số ở ô giảm
    giá mà nhảy ra cả dãy).
 
    Bộ gõ giữ cả cụm vừa gõ và chèn lại cả cụm ở mỗi phím. Ghi `value` giữa chừng (để chấm hàng nghìn) là cắt

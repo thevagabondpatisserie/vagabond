@@ -22,6 +22,7 @@ from vagabond import nhac_viec as nv  # noqa: E402
 from vagabond import kenh_zalo as kz  # noqa: E402
 from vagabond import tin_kho as tk  # noqa: E402
 from vagabond import cong_viec as cv  # noqa: E402
+from vagabond import nhan_dieu_chuyen as ndc  # noqa: E402
 
 GOC = Path(__file__).resolve().parents[3]
 def _d(**k):
@@ -112,6 +113,10 @@ def _kho_quyen():
 		return [_d(parent="PDC-1"), _d(parent="PDC-1"), _d(parent="PDC-2")]
 	with um.patch.object(frappe, "get_all", ga, create=True), um.patch("vagabond.xuat_kho._kho_phu_trach", lambda: ["Kho Mẫu A - TV"]):
 		kq = tk.tap_chua_nhan(["PDC-1", "PDC-2"])
+	la("v1102 kho không phải bấm Đã nhận: chỉ xem, không đòi xác nhận", [(r["ma"], r["chu"], r["mo"]) for r in kq["dong"]], [("PDC-1", "Không cần nhận", "dc_xem")])
+	with um.patch.object(frappe, "get_all", ga, create=True), um.patch("vagabond.xuat_kho._kho_phu_trach", lambda: ["Kho Mẫu A - TV"]), \
+			um.patch.object(ndc, "KHO_PHAI_NHAN", ("Kho Mẫu A",)):
+		kq = tk.tap_chua_nhan(["PDC-1", "PDC-2"])
 	la("kho A thấy PDC-1, đang chờ thì mở bước xác nhận", [(r["ma"], r["k"], r["mo"]) for r in kq["dong"]], [("PDC-1", "cho", "dc_xn")])
 	la("PDC-2 không thuộc kho mình: chỉ đếm", kq["an"], 1)
 	dung("dòng không lộ tên tài khoản", all("@" not in r["phu"] for r in kq["dong"]))
@@ -133,14 +138,14 @@ def _kho_nhom():
 	da = {"c-A": {"PDC-1"}, "c-B": set()}
 	with um.patch.object(frappe, "get_all", lambda dt, **k: [frappe._dict(x) for x in phieu] if dt == "Stock Entry" else [], create=True), \
 			um.patch.object(frappe, "db", db, create=True), um.patch.object(tk.kenh_zalo, "bao", bao), \
-			um.patch.object(tk, "_chat_nhan", lambda: ["c-A", "c-B"]), um.patch.object(tk, "_da_nhac_chua_nhan", lambda ten, chat: da[chat]):
+			um.patch.object(ndc, "KHO_PHAI_NHAN", ("Kho Mẫu A",)), um.patch.object(tk, "_chat_nhan", lambda: ["c-A", "c-B"]), um.patch.object(tk, "_da_nhac_chua_nhan", lambda ten, chat: da[chat]):
 		kq = tk.nhac_chuyen_chua_nhan(bay_gio=datetime.datetime(2026, 12, 13, 9, 0))
 	la("nhóm A chỉ còn PDC-2, nhóm B nhận đủ hai phiếu, mỗi tin chỉ ghi cho đúng nhóm", sorted(goi), [("c-A", "PDC-2"), ("c-B", "PDC-1,PDC-2")])
 	la("đếm tin", kq, {"tin": 2})
 	goi.clear()
 	with um.patch.object(frappe, "get_all", lambda dt, **k: [frappe._dict(x) for x in phieu] if dt == "Stock Entry" else [], create=True), \
 			um.patch.object(frappe, "db", db, create=True), um.patch.object(tk.kenh_zalo, "bao", bao), \
-			um.patch.object(tk, "_chat_nhan", lambda: []), um.patch.object(tk, "_bao_thieu_nhom_mot_lan", lambda: goi.append("thieu")):
+			um.patch.object(ndc, "KHO_PHAI_NHAN", ("Kho Mẫu A",)), um.patch.object(tk, "_chat_nhan", lambda: []), um.patch.object(tk, "_bao_thieu_nhom_mot_lan", lambda: goi.append("thieu")):
 		la("không nhóm nhận: không ghi tin", tk.nhac_chuyen_chua_nhan(bay_gio=datetime.datetime(2026, 12, 13, 9, 0)), {"tin": 0})
 	la("thiếu nhóm thì báo kỹ thuật", goi, ["thieu"])
 	hoi = []
@@ -295,3 +300,9 @@ def _man():
 	la(r.stdout[-1500:] + r.stderr[-1500:], r.returncode, 0)
 	so = re.search(r"(\d+) ca dat, 0 ca hong", r.stdout)
 	dung("đủ số ca", so and int(so.group(1)) >= 6)
+
+
+@ca("v1102 anh Việt chốt: chỉ Kho D1 và Kho NVHTN phải bấm Đã nhận và được nhắc")
+def _kho_phai_nhan():
+	la("theo tên kho, có hay không đuôi công ty", [ndc.phai_bam_nhan(k) for k in ("Kho D1 - TV", "Kho NVHTN", "Kho Sales Online - TV", "Pastry - Nguyên liệu - TV", "Kho D10 - TV", "", None)],
+		[True, True, False, False, False, False, False])

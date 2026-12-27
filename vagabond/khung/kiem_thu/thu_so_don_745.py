@@ -155,7 +155,8 @@ def _khop(r, loc):
 
 TEP_DT = {"Van Don": "van_don", "Van Don Mon": "van_don_mon", "Vagabond Don Hop Thu": "vagabond_don_hop_thu",
 	"Vagabond Don Web": "vagabond_don_web"}
-CHUAN = {"name", "creation", "modified", "parent", "idx", "docstatus"}
+# loai_van_don: ô tự thêm trên site, mã dò cột trước khi đọc (v1102).
+CHUAN = {"name", "creation", "modified", "parent", "idx", "docstatus", "loai_van_don"}
 
 
 def _cot_that(dtp):
@@ -221,6 +222,7 @@ def _bang():
 				"kenh": "Shipper nội bộ", "pancake_id": "P9", "tien_thu_ho": 100000, "la_dieu_chuyen": 0,
 				"ghi_chu": "Mã nháp chat tư vấn: X\nCửa hàng làm và giao: Pickup tại NVHTN"},
 			{"name": "VD-DC", "ma_don": "DC-1", "ngay_giao": d20, "trang_thai": "Chờ giao", "la_dieu_chuyen": 1},
+			{"name": "VD-NB", "ma_don": "PDC-GIA-1", "khach": "Kho Mẫu", "ngay_giao": d20, "trang_thai": "Chờ giao", "la_dieu_chuyen": 0, "loai_van_don": "Nội bộ"},
 		],
 		"Van Don Mon": [{"parent": "VD-9", "ma_hang": "M1", "ten": "Bánh A", "so_luong": 3}],
 		"Item": [{"name": "M1", "image": "/files/a.jpg"}],
@@ -250,6 +252,7 @@ def _vao(bang, vai=("Sales User",), mac_dinh="", tkr=None, si=None, cht=None):
 	db.diem_cua_nguoi = lambda ds, u: ["TCV"]
 	va = [
 		um.patch.object(frappe, "get_all", b.get_all, create=True),
+		um.patch.object(frappe.db, "has_column", lambda dt, cot: (dt, cot) == ("Van Don", "loai_van_don"), create=True),
 		um.patch.object(frappe, "get_roles", lambda *a, **k: list(vai), create=True),
 		um.patch.object(frappe, "PermissionError", PE, create=True),
 		um.patch.object(frappe, "throw", _throw, create=True),
@@ -323,15 +326,14 @@ def _ds_khac():
 	theo = {r["ma"]: r for r in kq["rows"]}
 	la("pancake tay", (theo["91009"]["nguon"], theo["91009"]["diem"]), ("pancake", "NVHTN"))
 	la("ảnh món", theo["91009"]["anh"], "/files/a.jpg")
-	dc = [r for r in kq["rows"] if r["nguon"] == "dieu_chuyen"]
-	la("điều chuyển kho là nguồn riêng, không tiền thu, cần phân công", [(r["khoa"], r["thu"], r["nhom"], r["vd"]) for r in dc], [("dieu_chuyen:VD-DC", None, "gan", "VD-DC")])
+	la("v1102 vận đơn kho cũ, cả tờ lập tay và tờ tự sinh, không hiện ở màn của Sales", [r["ma"] for r in kq["rows"] if (r.get("vd") or "") in ("VD-DC", "VD-NB")], [])
 	la("v1084 ảnh từng món, đơn Pancake tay", [m["anh"] for m in theo["91009"]["mon"]], ["/files/a.jpg"])
 	la("v1084 ảnh từng món, đơn chat", [m["anh"] for m in theo["91001"]["mon"]], ["/files/a.jpg"])
 	la("v1084 món chưa có ảnh thì ô rỗng", [m["anh"] for m in theo["91005"]["mon"]], [""])
 	dung("không có nháp", "DHT-3" not in theo)
 	dung("đơn 70 ngày ngoài khoảng mặc định", "91003" not in theo)
 	la("web tại quầy theo điểm", (theo["DW-3"]["nguon"], theo["DW-3"]["diem"], theo["DW-3"]["tt"]), ("quay", "TCV", "can_xu"))
-	la("đếm đủ dòng", len(kq["rows"]), 6)
+	la("đếm đủ dòng", len(kq["rows"]), 5)
 	kq = _chay_khoang(_bang(), _ngay(HOM_NAY, 70), _ngay(HOM_NAY, 70))
 	la("chọn đúng ngày xa thì có", [r["ma"] for r in kq["rows"]], ["91003"])
 

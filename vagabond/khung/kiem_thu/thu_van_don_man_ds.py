@@ -223,7 +223,7 @@ def _chip_khong_con_trang_thai():
 def _chip_dau_hieu():
 	than = _than(VD, "function vdNhomDau()", "function vdNhomKenh(ds)")
 	for k in ("@cod_chua", "@cod", "@goc_huy", "@tre", "@chua_gio",
-		"@goi", "@anh", "@dc", "@lanh"):
+		"@goi", "@anh", "@lanh"):
 		dung("con chip %s" % k, "k: '%s'" % k in than)
 	# COD da thu ma chua doi soat la tien dang nam ngoai tiem, phai loc ra
 	# duoc bang mot cai bam.

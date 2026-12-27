@@ -159,6 +159,8 @@ class _So:
 				self.dong_sql.append(a)
 			return []
 		return [mock.patch.object(bs, "tom_tat", lambda n, khoa=False: self.t()),
+			# v1102: vận đơn của đơn sỉ có ca riêng (thu_si_van_don_1102, cả bench).
+			mock.patch.object(bs.si_van_don, "dong_bo_kem", lambda n: ""),
 			mock.patch.object(bs, "_khoa_don", lambda n: None), mock.patch.object(bs, "_hom_nay", lambda: "2026-12-10"),
 			mock.patch.object(bs, "_do_lai_giu_cho", lambda *n: self.do.append(sorted(str(x) for x in n if x))),
 			mock.patch.object(_fr, "get_roles", lambda *a: list(vai)),

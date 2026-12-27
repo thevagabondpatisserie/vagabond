@@ -15,7 +15,7 @@ function doc(t, c) {
   }, c);
 }
 
-/* v1107: gõ như bộ gõ tiếng Việt trên Windows, bằng đúng đường soạn chữ của Chromium. */
+/* v1111: gõ như bộ gõ tiếng Việt trên Windows, bằng đúng đường soạn chữ của Chromium. */
 async function boGo(t, chu, chot) {
   var s = await t.context().newCDPSession(t);
   for (var i = 1; i <= chu.length; i++) await s.send('Input.imeSetComposition', { text: chu.slice(0, i), selectionStart: i, selectionEnd: i });
@@ -24,7 +24,7 @@ async function boGo(t, chu, chot) {
 var POS = require('./kich_ban_989_ho_so_khach.cjs')[0];
 
 module.exports = [
-  { ten: 'v1107-bo-go-tinh-tien', cho: '.gwrap', du_lieu: POS.du_lieu, mo: async function (t) {
+  { ten: 'v1111-bo-go-tinh-tien', cho: '.gwrap', du_lieu: POS.du_lieu, mo: async function (t) {
     await POS.mo(t); await t.$eval('#posGiam', function (o) { o.scrollIntoView({ block: 'center' }); });
   }, kiem: async function (t) {
     var loi = [], d;
