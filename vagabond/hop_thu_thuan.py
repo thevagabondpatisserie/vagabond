@@ -120,8 +120,8 @@ CAU_HEN_MAC_DINH = ("Dạ tiệm đã nhận tin của mình. Ngoài giờ làm 
 
 # Hình thức thanh toán của thẻ Tạo đơn (giá trị lưu, chữ chip, giải thích).
 THANH_TOAN = (
-	("chuyen_khoan", "Chuyển khoản QR", "Gửi mã QR của đúng đơn này vào hội thoại."),
-	("the", "Thẻ qua link", "Gửi link thanh toán thẻ của đơn."),
+	("chuyen_khoan", "Chuyển khoản QR", "Gửi link của đơn. Trên link khách vẫn chọn trả thẻ được."),
+	("the", "Thẻ qua link", "Gửi link của đơn. Trên link khách vẫn chọn chuyển khoản được."),
 	("tien_mat", "Tiền mặt", "Khách trả khi nhận bánh."),
 )
 MA_THANH_TOAN = tuple(x[0] for x in THANH_TOAN)

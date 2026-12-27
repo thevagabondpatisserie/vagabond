@@ -537,6 +537,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v667 Đặc biệt tuần này: đợt cuối tuần, luật ngày giao, giờ chốt, số lượng dưới khoá.
 	thu_dac_biet_tuan_667, thu_dac_biet_tuan_671, thu_dat_truoc_mai_671, thu_refill_du_don_675, thu_web_don_675, thu_web_bo_refill_723,
 	thu_tich_diem_ban_677,
+	thu_doi_diem_bill_1114,
 	# v678 Chuyển khoản - Shinhan, chuyển khoản ngay tại bàn, tự chốt bill khi tiền về.
 	thu_shinhan_o2o_678,
 	# v678 dĩa, nĩa tặng kèm chọn một lần cho cả đơn ở trang Thông tin đơn hàng.
@@ -836,6 +837,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_toc_do_chat_1082,
 	thu_mot_link_1085,
 	thu_the_so_don_1085,
+	thu_diem_don_1117,
 	thu_trich_tin_1085,
 	thu_tep_khach_1087,
 	thu_ten_ham_that_1105,
@@ -861,6 +863,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_doc_la_roi_1116,
 	# v1121 xuất hoá đơn cho khách không có mã số thuế (anh Việt 27/12/2026).
 	thu_hoa_don_khong_mst_1121,
+	# v1124 nối tiền chuyển khoản không mang mã vào đơn ERP (anh Việt 27/12/2026).
+	thu_noi_tien_don_1124,
 	# v1127 Đánh giá Google trong phân hệ Khách hàng (anh Việt chọn 27/12/2026).
 	thu_danh_gia_google_1124,
 )

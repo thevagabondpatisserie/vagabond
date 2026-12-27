@@ -27,8 +27,15 @@
   #tt h1{font-family:var(--qualy);font-weight:400;font-size:24px;line-height:1.3;text-align:center;margin:22px 0 6px;color:var(--paper);letter-spacing:0;text-transform:none;text-wrap:balance}
   #tt .don{text-align:center;color:var(--fog);font-family:var(--sans);font-size:15px}
   #tt .don b{color:var(--paper);font-weight:600}
-  #tt .tien{text-align:center;font-family:var(--vsans);font-size:48px;line-height:1;color:var(--cyan);margin:24px 0 8px}
-  #tt .tien small{font-size:22px;margin-left:4px}
+  /* Anh Việt 27/12/2026: số tiền là thứ to nhất trên trang, đồng hồ chỉ nằm trong một khung nhỏ. */
+  #tt .tien{text-align:center;font-family:var(--vsans);font-size:76px;line-height:1;color:var(--cyan);margin:6px 0 16px;white-space:nowrap}
+  #tt .tien.dai{font-size:62px}
+  #tt .tien small{font-size:.42em;margin-left:6px}
+  #tt .han{display:flex;align-items:center;justify-content:center;gap:10px;font-family:var(--sans);font-size:14px;color:var(--fog)}
+  #tt .dh{display:inline-flex;align-items:center;gap:4px;padding:4px;border-radius:10px;border:1px solid var(--line);background:#101010}
+  #tt .dh i{min-width:30px;padding:5px 4px;border-radius:6px;background:linear-gradient(#262626 49%,#0a0a0a 49%,#0a0a0a 51%,#1d1d1d 51%);color:var(--paper);
+      font-family:var(--sans);font-style:normal;font-size:15px;font-weight:600;line-height:1.2;text-align:center;font-variant-numeric:tabular-nums}
+  #tt .dh u{text-decoration:none;color:var(--fog-2)}
   #tt .nho{text-align:center;color:var(--fog);font-family:var(--sans);font-size:14px}
   #tt .the{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:18px}
   #tt .tieu{font-family:var(--sans);font-size:16px;font-weight:600;color:var(--paper);margin-bottom:4px}
@@ -71,9 +78,6 @@
   #tt .buoc li.roi i{border-color:var(--cyan)}
   #tt .buoc li.dang{color:#FDB738}#tt .buoc li.dang i{border-color:#FDB738;box-shadow:0 0 0 5px rgba(253,183,56,.22)}
   #tt .lon{text-align:center;font-family:var(--vsans);font-weight:400;font-size:42px;line-height:1.02;color:var(--cyan);text-transform:uppercase;margin:28px 0 8px;text-wrap:balance}
-  #tt .lon .gio{display:inline-block;white-space:nowrap}
-  #tt .lon .gio i{display:inline-block;width:.37em;text-align:center;font-style:normal}
-  #tt .lon .gio i.c{width:.2em}
   #tt .cau{white-space:pre-line;text-wrap:balance;text-align:center;color:var(--fog);font-family:var(--sans);font-size:15px;line-height:1.5}
   #tt .cau b{color:var(--paper);font-weight:600}
   #tt .xe{display:flex;align-items:center;gap:14px;font-family:var(--sans);font-size:16px;line-height:1.4}
@@ -83,6 +87,48 @@
   #tt .tong{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px;font-family:var(--sans);font-size:15px}
   #tt .tong b{font-size:18px;font-weight:600}
   #tt .da-tra{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:999px;background:rgba(79,219,242,.16);color:var(--cyan);font-size:13px;font-weight:600}
+  /* Thẻ Thành viên, công tắc Dùng điểm: chép nguyên từ web_vue/banh/banh.css (thẻ cùng tên ở trang đặt bánh), ca thu_diem_don_1117 đối chiếu từng dòng. */
+  html body .tv-the{border-radius:20px;border:1px solid rgba(79,219,242,.45);background:linear-gradient(135deg,rgba(79,219,242,.14),rgba(79,219,242,.04));padding:16px;margin:4px 0 18px;color:var(--ink,#e9e4da)}
+  html body .tv-dau{display:flex;gap:14px;align-items:flex-start}
+  html body .tv-dia{flex:none;width:48px;height:48px;border-radius:50%;background:var(--cyan,#4FDBF2);color:var(--ink-on-cyan,#1A1A1A);display:flex;align-items:center;justify-content:center;font:700 14px var(--sans)}
+  html body .tv-tieu{display:block;font-size:16px;line-height:1.35;color:#fff;font-weight:600}
+  html body .tv-phu{display:block;font-size:13px;line-height:1.5;color:var(--fog,#b9b3a8);margin-top:4px}
+  html body .tv-nut{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:14px;border-radius:999px;border:1px solid var(--cyan,#4FDBF2);background:transparent;color:var(--cyan,#4FDBF2);font:700 13px var(--sans);letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+  html body .tv-nut:disabled{opacity:.55}
+  html body .tv-xac .tv-tieu{color:var(--cyan,#4FDBF2);font-size:14px;letter-spacing:.08em}
+  html body .tv-cong-tac{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin-top:14px;padding:10px 0;background:none;border:0;border-top:1px solid rgba(79,219,242,.25);color:inherit;text-align:left;cursor:pointer}
+  html body .tv-ct-chu{flex:1}
+  html body .tv-ct-chu b{display:block;font-size:15px;color:#fff;font-weight:600}
+  html body .tv-ct-chu small{display:block;font-size:13px;color:var(--fog,#b9b3a8);margin-top:2px}
+  html body .tv-cong-tac .ct{flex:none;width:48px;height:28px;border-radius:999px;background:#3a3a3a;position:relative;transition:background .2s}
+  html body .tv-cong-tac .ct i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+  html body .tv-cong-tac[aria-checked="true"] .ct{background:var(--cyan,#4FDBF2)}
+  html body .tv-cong-tac[aria-checked="true"] .ct i{left:23px}
+  /* "#tt *" ở đầu trang xoá lề của mọi thẻ: đặt lại đúng khoảng cách của các dòng trên. */
+  #tt .tv-the{margin:18px 0 0;padding:16px;font-family:var(--sans)}
+  #tt .tv-phu{margin-top:4px}#tt .tv-ct-chu small{margin-top:2px}
+  #tt .tv-nut{margin-top:14px;padding:0 16px}
+  #tt .tv-cong-tac{margin-top:14px;padding:12px 0 0;font-family:var(--sans)}
+  #tt a.tv-nut{text-decoration:none;text-align:center}
+  /* Hai dòng chọn cách trả: chép nguyên từ mục Thanh toán của trang đặt bánh (banh.css .pt-*), ca thu_mot_link_1085 đối chiếu từng dòng. */
+.chon1 .tron,.pt-dong .tron{flex:0 0 22px;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);margin-top:1px;position:relative}
+.chon1.on .tron,.pt-dong.on .tron{border-color:var(--cyan)}
+.chon1.on .tron::after,.pt-dong.on .tron::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--cyan)}
+.pt-dong{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);border-radius:18px;padding:12px 14px;min-height:64px}
+.pt-dong.on{border-color:var(--cyan);background:rgba(79,219,242,.08)}
+.pt-ic{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--fog)}
+.pt-ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.pt-dong.on .pt-ic{background:var(--cyan);border-color:var(--cyan);color:var(--ink-on-cyan,#1A1A1A)}
+.pt-chu{flex:1;min-width:0}
+.pt-chu b{display:block;font-size:15px;font-weight:600}
+.pt-chu small{display:block;font-size:13px;color:var(--fog);margin-top:3px;line-height:1.45}
+.pt-logo{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.pt-logo img{height:26px;width:auto;background:#fff;border-radius:7px;padding:3px 6px}
+.pt-logo em{font-style:normal;font-size:13px;color:var(--fog)}
+  #tt .pt-dong{margin-top:10px;padding:12px 14px;background:none;color:var(--paper);font-family:var(--sans);cursor:pointer}
+  #tt .pt-dong.on{background:rgba(79,219,242,.08)}
+  #tt .pt-chu small{margin-top:3px}#tt .pt-logo{margin-top:8px}#tt .pt-logo img{padding:3px 6px}#tt .pt-dong .tron{margin-top:1px}
+  #tt button:disabled{opacity:.5}
   #tt .loi{text-align:center;color:var(--fog);font-family:var(--sans);font-size:15px;padding:60px 10px}
   #tt .cuoi{text-wrap:balance;text-align:center;color:var(--fog);font-family:var(--sans);font-size:14px;margin-top:24px}
   #tt .man{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:8;display:flex;align-items:flex-end;justify-content:center}
@@ -169,14 +215,12 @@
   /* Anh Việt 27/12/2026: đang chờ thanh toán thì đếm ngược hạn 24 giờ của link. Đếm theo số giây còn lại máy chủ báo,
      không theo giờ trên máy khách (có thể sai). Hết giờ thì hỏi lại máy chủ rồi vẽ đúng trạng thái. */
   var luotDem = 0;
-  function hms(s) {
-    var c = function (n) { return (n < 10 ? '0' : '') + n; };
-    return c(Math.floor(s / 3600)) + ':' + c(Math.floor(s / 60) % 60) + ':' + c(s % 60);
+  function chuGio(s) {
+    return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(function (n) { return '<i>' + (n < 10 ? '0' : '') + n + '</i>'; }).join('<u>:</u>');
   }
-  function chuGio(s) { return hms(s).split('').map(function (x) { return x === ':' ? '<i class="c">:</i>' : '<i>' + x + '</i>'; }).join(''); }
-  function tieuCho(k) {
+  function khungGio(k) {
     var s = k.con_giay;
-    return typeof s === 'number' && s > 0 ? esc(k.tieu) + '<br><span class="gio">trong <span id="ttGio">' + chuGio(s) + '</span></span>' : esc(k.tieu);
+    return typeof s === 'number' && s > 0 ? '<div class="han"><span>' + esc(k.tieu) + ' trong</span> <span class="dh" id="ttGio">' + chuGio(s) + '</span></div>' : '';
   }
   function demNguoc(k) {
     var luot = ++luotDem, s = k.con_giay;
@@ -193,16 +237,17 @@
   }
   /* Đã trả tiền (hoặc đơn không phải trả trước): cùng link này thành trang trạng thái đơn. */
   function veHanh(d) {
-    tat = !!k_(d).xong && !Number(k_(d).con_tra) && !k_(d).tra_the;
+    tat = !!k_(d).xong && !Number(k_(d).con_tra);
     var k = d.hanh, don = d.don || {}, mon = (don.mon || []).filter(function (m) { return Number(m.sl) > 0; });
     var h = '<h1>Đơn hàng của Quý khách</h1><div class="don">Đơn <b>' + esc(d.ma_don) + '</b>' + (d.ten_khach ? ' · ' + esc(d.ten_khach) : '') + '</div>' + thanhBuoc(d) +
-      '<div class="lon">' + tieuCho(k) + '</div>' + (k.cau ? '<div class="cau">' + esc(k.cau) + '</div>' : '');
-    [k.tra_the, k.the].forEach(function (t) {
+      '<div class="lon">' + esc(k.tieu) + '</div>' + (k.cau ? '<div class="cau">' + esc(k.cau) + '</div>' : '');
+    [k.the].forEach(function (t) {
       if (!t) return;
       h += '<div class="the">' + (t.anh ? '<img class="anh-giao" src="' + esc(t.anh) + '" alt="Hình ảnh giao hàng">' : '') +
         '<div class="xe">' + (t.dau ? '<u>' + esc(t.dau) + '</u>' : '') + '<div>' + esc(t.ten) + (t.phu ? '<span>' + esc(t.phu) + '</span>' : '') + '</div></div>' +
         (/^https:\/\//.test(t.link || '') ? '<a class="nut chinh" href="' + esc(t.link) + '" target="_blank" rel="noopener">' + esc(t.nut) + '</a>' : '') + '</div>';
     });
+    h += theDiem(d);
     if (Number(k.con_tra)) h += '<button class="nut chinh" id="ttTra">Thanh toán ' + vnd(d.so_tien) + '</button>';
     h += '<div class="the"><div class="tieu">Thông tin đơn hàng</div>' + mon.map(dongMon).join('') +
       '<div class="tong"><div>Tổng tiền' + (k.da_tra ? '<span class="da-tra">Đã thanh toán</span>' : '') + '</div><b>' + vnd(k.tong) + '</b></div></div>' +
@@ -210,7 +255,8 @@
       '<div class="cuoi">Quý khách vui lòng lưu link này<br>để theo dõi đơn hàng</div>';
     $('#than').innerHTML = h;
     hetHan = !!Number(k.het_han);
-    demNguoc(k);
+    luotDem++;
+    noiDiem(d);
     var nutTra = $('#ttTra');
     if (nutTra) nutTra.onclick = function () { veTra(d); };
   }
@@ -229,6 +275,45 @@
       (id ? '<button id="' + id + '">Sao chép</button>' : '') + '</div>' : '';
   }
 
+  /* Khách tự dùng điểm thành viên (anh Việt 27/12/2026). Cùng thẻ Thành viên với trang đặt bánh; đăng nhập ở đúng trang
+     The Vagabond Club (/thanh-vien?don=<mã link>), xong quay về đây. Chưa đăng nhập thì không hiện số dư, vì link có thể đã
+     chuyển cho người khác. Số điểm, số tiền do máy chủ tính. */
+  function soDiem(n) { return (Number(n) || 0).toLocaleString('vi-VN'); }
+  function theDiem(d) {
+    var x = d.diem; if (!x) return '';
+    var khung = function (tieu, phu, than) {
+      return '<div class="tv-the" role="group" aria-label="Thành viên The Vagabond Club"><div class="tv-dau"><span class="tv-dia" aria-hidden="true">★</span><div><b class="tv-tieu">' + tieu + '</b><small class="tv-phu">' + phu + '</small></div></div>' + than + '</div>';
+    };
+    if (x.tt === 'can_xac_thuc') return khung('Dùng điểm thành viên', 'Đăng nhập The Vagabond Club<br>để dùng điểm giảm giá cho đơn này.',
+      '<a class="tv-nut" id="ttDiemMo" href="/thanh-vien?don=' + encodeURIComponent(ma) + '">Đăng nhập</a>');
+    var co = x.tt === 'da_dung';
+    if (co && !Number(x.bo)) return khung('Đã dùng ' + soDiem(x.diem) + ' điểm', 'Giảm giá ' + vnd(x.tien) + '.', '');
+    return khung('Điểm thành viên', co ? 'Đã dùng ' + soDiem(x.diem) + ' điểm cho đơn này.' : 'Quý khách có ' + soDiem(x.so_du) + ' điểm.',
+      '<button type="button" role="switch" class="tv-cong-tac" id="ttDiem" aria-checked="' + co + '"><span class="tv-ct-chu"><b>Dùng ' + soDiem(x.diem) + ' điểm cho đơn này</b>' +
+      '<small>Giảm giá ' + vnd(x.tien) + '.<br>Dùng tối đa một nửa tiền bánh.</small></span><span class="ct" aria-hidden="true"><i></i></span></button>');
+  }
+  function goiDiem(ham, than) { return goi('vagabond.diem_don.' + ham, Object.assign({ m: ma }, than)).then(function (j) { return j.message || {}; }).catch(function () { return {}; }); }
+  function goi(ham, than) {
+    var f = new URLSearchParams(than);
+    var dau = { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' }, tk = window.csrf_token || (window.frappe && window.frappe.csrf_token);
+    if (tk) dau['X-Frappe-CSRF-Token'] = tk;
+    return fetch('/api/method/' + ham, { method: 'POST', credentials: 'same-origin', headers: dau, body: f.toString() })
+      .then(function (r) { return r.json(); }).then(function (j) { return j || {}; });
+  }
+  function veMoi(d) { dau = vet(d); ve(d); }
+  function doiDiem(ham, than, nut) {
+    nut.disabled = true;
+    goiDiem(ham, than).then(function (r) {
+      if (r.trang && r.trang.ok) veMoi(r.trang); else nut.disabled = false;
+      if (!r.ok) toast(r.cau || 'Chưa thực hiện được. Quý khách vui lòng thử lại.');
+      else toast(ham === 'dung' ? 'Đã dùng điểm, số tiền đã được cập nhật' : 'Đã trả lại điểm cho Quý khách');
+    });
+  }
+  function noiDiem(d) {
+    var n = $('#ttDiem');
+    if (n) n.onclick = function () { if (d.diem.tt === 'da_dung') doiDiem('bo', {}, n); else doiDiem('dung', { diem: d.diem.diem }, n); };
+  }
+
   function ve(d) {
     if (!d.ok) { $('#than').innerHTML = '<div class="loi">' + esc(LY_DO[d.ly_do] || 'Chưa mở được thông tin thanh toán. Quý khách vui lòng tải lại trang.') + '</div>'; return; }
     if ((d.hanh || {}).man === 'hanh' || d.tinh_trang === 'Da thanh toan') { veXong(d); if (d.hanh) theoDoi(); return; }
@@ -239,43 +324,93 @@
     veTra(d);
     theoDoi();
   }
+  /* Trang thanh toán chung (anh Việt 27/12/2026): khách chọn chuyển khoản hay thẻ, đơn tự ghi theo kênh đã trả.
+     Số thẻ chỉ điền ở trang của OnePay, trang này không có ô nào nhận số thẻ. */
+  var cachTra = '';
+  function linkThe(d) { var x = (k_(d).tra_the || {}).link || ''; return /^https:\/\//.test(x) ? x : ''; }
+  var HINH_NH = '<path d="M3 21h18M5 18V10M9.5 18V10M14.5 18V10M19 18V10M12 3l8.5 4.5h-17z"/>', HINH_THE = '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6.5 15h4"/>';
+  function logoTra(ds) { return ds.map(function (x) { return '<img src="/assets/vagabond/web_vue/banh/logo-tt/' + x[0] + '.svg" alt="' + x[1] + '">'; }).join(''); }
+  function dongCach(cach, ten, phu, hinh, logo) {
+    var on = cachTra === cach;
+    return '<button type="button" role="radio" class="pt-dong' + (on ? ' on' : '') + '" id="ttCach_' + cach + '" aria-checked="' + on + '"><span class="pt-ic" aria-hidden="true"><svg viewBox="0 0 24 24">' + hinh + '</svg></span>' +
+      '<span class="pt-chu"><b>' + ten + '</b><small>' + phu + '</small><span class="pt-logo">' + logo + '</span></span><span class="tron" aria-hidden="true"></span></button>';
+  }
+  function chonCach() {
+    return '<div role="radiogroup" aria-label="Cách thanh toán" style="margin-top:18px">' +
+      dongCach('chuyen_khoan', 'Chuyển khoản', 'Mở ứng dụng ngân hàng<br>hoặc quét mã QR.', HINH_NH, logoTra([['vietqr', 'VietQR']]) + '<em>40+ ngân hàng</em>') +
+      dongCach('the', 'Thẻ ngân hàng', 'Thẻ tín dụng, thẻ ghi nợ<br>và thẻ ATM nội địa.', HINH_THE,
+        logoTra([['visa', 'Visa'], ['mastercard', 'Mastercard'], ['jcb', 'JCB'], ['napas', 'Napas'], ['applepay', 'Apple Pay'], ['googlepay', 'Google Pay'], ['samsungpay', 'Samsung Pay']])) + '</div>';
+  }
+  function traThe(d, nut) {
+    var link = linkThe(d), x = /\/tra-the\/([A-Za-z0-9]+)\?k=([0-9a-f]{16})$/.exec(link), chu = nut.textContent;
+    if (!x) { location.href = link; return; }
+    nut.disabled = true; nut.textContent = 'Đang chuyển sang OnePay';
+    goi('vagabond.onepay.tao_gd', { ma: x[1], k: x[2] }).catch(function () { return {}; }).then(function (j) {
+      var u = (j.message || {}).url, cau = '';
+      if (/^https:\/\//.test(u || '')) { location.href = u; return; }
+      try { cau = JSON.parse(JSON.parse(j._server_messages)[0]).message; } catch (e) { }
+      nut.disabled = false; nut.textContent = chu;
+      $('#ttLoiThe').textContent = cau || 'Chưa tạo được giao dịch thẻ. Quý khách vui lòng thử lại hoặc chọn chuyển khoản.';
+      hoi().then(function (m) { if (m.ok && vet(m) !== dau && k_(m).da_tra) veMoi(m); }).catch(function () { });
+    });
+  }
   function veTra(d) {
+    var the = linkThe(d), qrCo = !!d.noi_dung_ck, haiCach = the && qrCo;
+    if (!haiCach) cachTra = the ? 'the' : 'chuyen_khoan';
+    else if (!cachTra) cachTra = d.cach === 'the' ? 'the' : 'chuyen_khoan';
     var nh = d.ngan_hang || {}, don = d.don || {}, mon = (don.mon || []).filter(function (m) { return Number(m.sl) > 0; });
     var app = (d.app || []).filter(function (a) { return linkApp(a.link); });
     var dien = app.filter(function (a) { return Number(a.tu_dien); });
     var tien = Number(d.so_tien) || 0;
-    var h = '<h1>Thông tin thanh toán<br>đơn hàng đặt trước</h1><div class="don">Đơn <b>' + esc(d.ma_don) + '</b>' + (d.ten_khach ? ' · ' + esc(d.ten_khach) : '') + '</div>' + thanhBuoc(d) +
-      (k_(d).tieu && k_(d).man === 'tra' ? '<div class="lon">' + tieuCho(k_(d)) + '</div>' : '');
-    h += '<div class="tien">' + tien.toLocaleString('vi-VN') + '<small>đ</small></div><div class="nho">Số tiền cần chuyển</div>';
+    var h = '<h1>Thông tin thanh toán<br>đơn hàng đặt trước</h1><div class="don">Đơn <b>' + esc(d.ma_don) + '</b>' + (d.ten_khach ? ' · ' + esc(d.ten_khach) : '') + '</div>' + thanhBuoc(d);
+    h += '<div class="nho" style="margin-top:26px">Số tiền cần thanh toán</div><div class="tien' + (tien >= 1e7 ? ' dai' : '') + '">' + tien.toLocaleString('vi-VN') + '<small>đ</small></div>' +
+      (k_(d).man === 'tra' ? khungGio(k_(d)) : '') + theDiem(d) + (haiCach ? chonCach() : '');
 
-    if (app.length) {
+    if (cachTra === 'the') {
+      h += '<div class="the"><div class="tieu">Thanh toán bằng thẻ</div><div class="phu">Quý khách điền thông tin thẻ<br>trên trang bảo mật của OnePay.</div>' +
+        '<button type="button" class="nut chinh" id="ttThe" style="margin-top:0">Thanh toán ' + vnd(tien) + '</button><div class="nho" id="ttLoiThe" role="status" style="margin-top:10px"></div></div>';
+    }
+    if (cachTra !== 'the' && app.length) {
       h += '<div class="the cho-dt"><div class="tieu">Chọn ngân hàng của Quý khách</div><div class="phu">Ứng dụng ngân hàng sẽ mở với số tiền<br>và nội dung chuyển khoản điền sẵn.</div>' +
         '<div class="app" id="ttApp">' + (dien.length ? dien : app).map(function (a) { return nutApp(a, d.noi_dung_ck); }).join('') + '</div>';
       if (dien.length && dien.length < app.length) h += '<button class="them" id="ttThem">Ngân hàng khác</button>';
       h += '</div>';
     }
 
-    var qr = typeof VgbQr !== 'undefined' && d.qr_text ? VgbQr.tao({ qr_text: d.qr_text }) : { loi: 'Chưa tạo được mã QR. Quý khách vui lòng tải lại trang hoặc chuyển khoản theo thông tin bên dưới.' };
-    h += '<div class="the"><div class="tieu" style="text-align:center">Mã QR chuyển khoản</div>' +
+    var qr = cachTra === 'the' ? {} : typeof VgbQr !== 'undefined' && d.qr_text ? VgbQr.tao({ qr_text: d.qr_text }) : { loi: 'Chưa tạo được mã QR. Quý khách vui lòng tải lại trang hoặc chuyển khoản theo thông tin bên dưới.' };
+    if (cachTra !== 'the') h += '<div class="the"><div class="tieu" style="text-align:center">Mã QR chuyển khoản</div>' +
       (qr.anh ? '<div class="phu" style="text-align:center">Quét mã bằng ứng dụng ngân hàng,<br>số tiền và nội dung được điền sẵn.</div>' +
         '<div class="qr-k"><img class="qr" src="' + esc(qr.anh) + '" alt="Mã QR chuyển khoản đơn ' + esc(d.ma_don) + '"></div>' +
         '<div class="nho" style="margin-top:12px">Nhấn giữ mã QR để lưu ảnh về máy</div>'
         : '<div role="alert" class="nho">' + esc(qr.loi) + '</div>') + '</div>';
 
-    h += '<div class="the"><div class="tieu">Thông tin chuyển khoản</div><div class="phu">Quý khách vui lòng giữ nguyên nội dung<br>để thanh toán được ghi nhận chính xác.</div>' +
+    if (cachTra !== 'the') h += '<div class="the"><div class="tieu">Thông tin chuyển khoản</div><div class="phu">Quý khách vui lòng giữ nguyên nội dung<br>để thanh toán được ghi nhận chính xác.</div>' +
       dongTk('Ngân hàng', nh.ten) + dongTk('Số tài khoản', nh.stk, 'ttStk') + dongTk('Chủ tài khoản', nh.chu_tk) +
       dongTk('Số tiền', vnd(tien), 'ttTien') + dongTk('Nội dung', d.noi_dung_ck, 'ttNd', 'ma') + '</div>';
 
+    var giam = d.diem && d.diem.tt === 'da_dung' ? d.diem.tien : 0;
     if (mon.length || d.tien_hang) {
       h += '<div class="the"><div class="tieu">Thông tin đơn hàng</div>' +
         (don.ngay ? '<div class="phu" style="margin-bottom:6px">' + (don.tai_quay ? 'Nhận tại cửa hàng ' : 'Giao tận nơi ') + esc([don.khung_gio, ngayVn(don.ngay)].filter(Boolean).join(', ')) + '</div>' : '') +
-        mon.map(dongMon).join('') + dongTk('Tiền bánh', d.tien_hang ? vnd(d.tien_hang) : '') + dongTk('Phí giao', d.phi_giao ? vnd(d.phi_giao) : '') +
+        mon.map(dongMon).join('') + dongTk('Tiền bánh', d.tien_hang || giam ? vnd(d.tien_hang + giam) : '') + dongTk('Điểm thành viên', giam ? '-' + vnd(giam) : '') + dongTk('Phí giao', d.phi_giao ? vnd(d.phi_giao) : '') +
         dongTk('Đã trả trước', d.da_tra ? vnd(d.da_tra) : '') + '</div>';
     }
     h += '<div class="cuoi">Nếu cần trợ giúp,<br>vui lòng nhắn lại cho The Vagabond</div>';
     $('#than').innerHTML = h;
     hetHan = false;
     demNguoc(k_(d));
+    noiDiem(d);
+    ['chuyen_khoan', 'the'].forEach(function (c) {
+      var n = $('#ttCach_' + c);
+      if (n) n.onclick = function () { 
+        if (cachTra === c) return;
+        /* Vẽ lại từ dữ liệu cũ: đồng hồ chạy tiếp, không quay về số giây lúc mở trang. */
+        if (typeof k_(d).con_giay === 'number') k_(d).con_giay = Math.max(1, Math.ceil((hanDem - Date.now()) / 1000));
+        cachTra = c; veTra(d);
+      };
+    });
+    var nutThe = $('#ttThe');
+    if (nutThe) nutThe.onclick = function () { traThe(d, nutThe); };
 
     /* Codex #688: mỗi nút một biến riêng. Dùng chung một biến thì hàm bấm của
        Ngân hàng khác đọc phải phần tử gán sau cùng (#ttApp) và xoá mất danh sách. */
@@ -336,7 +471,7 @@
       hoi().then(function (d) {
         if (!d.ok) return;
         /* Khách đang mở trang mà đơn vừa sửa hay link vừa gửi lại: số tiền, mã QR và hạn phải theo lần gửi mới. */
-        var moi = vet(d), giay = k_(d).con_giay, hanMoi = typeof giay === 'number' && giay > 0 && Math.abs(Date.now() + giay * 1000 - hanDem) > 120000;
+        var moi = vet(d), giay = k_(d).con_giay, hanMoi = k_(d).man === 'tra' && typeof giay === 'number' && giay > 0 && Math.abs(Date.now() + giay * 1000 - hanDem) > 120000;
         if (moi === dau && !hanMoi && !(hetHan && k_(d).man === 'tra')) return;
         dau = moi;
         $('#ttBang').innerHTML = '';
@@ -348,6 +483,8 @@
     if (document.addEventListener) document.addEventListener('visibilitychange', xem);
   }
 
+  /* Khách bấm Quay lại từ trang OnePay: trình duyệt trả nguyên trang cũ, nút trả thẻ còn khoá. */
+  if (window.addEventListener) window.addEventListener('pageshow', function (e) { if (e.persisted) hoi().then(function (d) { if (d.ok) veMoi(d); }).catch(function () { }); });
   hoi().then(function (d) { dau = vet(d); ve(d); }).catch(function () {
     $('#than').innerHTML = '<div class="loi">Chưa kết nối được. Quý khách vui lòng kiểm tra kết nối mạng và tải lại trang.</div>';
   });
