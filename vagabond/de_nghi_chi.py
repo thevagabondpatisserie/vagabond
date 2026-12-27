@@ -2175,7 +2175,7 @@ def chi_tiet(ma_phieu=None):
 def chuyen_phieu_mot_dong():
 	"""Hàm chuyển phiếu một dòng của bản vá cũ, giữ để đối chiếu lịch sử.
 
-	Từ v1104 không gọi khi migrate: bảng kê trống có thể do người dùng đã
+	Từ v1123 không gọi khi migrate: bảng kê trống có thể do người dùng đã
 	xoá, không phải bằng chứng phiếu chưa được chuyển.
 
 	QT-20 cấm xoá vĩnh viễn, nên hàm này KHÔNG xoá gì cả: các trường cũ trên
@@ -2217,7 +2217,7 @@ def chuyen_phieu_mot_dong():
 			# Ghi thẳng vào bảng con, KHÔNG qua doc.save(): save sẽ chạy
 			# before_validate, mà hàm đó có thể chặn phiếu cũ vì luật nay đã
 			# khác luật lúc phiếu được lập. Đây là cách chuyển của bản vá cũ;
-			# từ v1104 hàm không còn được gọi trong migrate.
+			# từ v1123 hàm không còn được gọi trong migrate.
 			dong = frappe.get_doc({
 				"doctype": "Vagabond De Nghi Chi Dong",
 				"parent": r["name"],
