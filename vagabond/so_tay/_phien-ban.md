@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1105
+- Chat tư vấn khách: lên đơn và gửi QR thanh toán
+- Chat tư vấn khách: gửi ảnh, video, báo giá cho khách
+Sửa: Nút Mã QR của đơn mã VGB ở màn Đơn hàng mở được mã QR và link để gửi khách, không còn báo lỗi. | Chat tư vấn khách: lên đơn và gửi QR thanh toán
+Sửa: Chọn video hay tài liệu ở kênh TikTok thì app báo ngay TikTok chỉ nhận ảnh. | Chat tư vấn khách: gửi ảnh, video, báo giá cho khách
+
 ## v1100
 - Duyệt menu bánh đặt trước của tháng
 - Web nhận bánh ổ đặt trước tới tháng sau: ngày cuối và số bánh mỗi ngày

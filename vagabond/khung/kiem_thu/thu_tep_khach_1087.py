@@ -48,6 +48,8 @@ def _chan():
 	dung("WhatsApp 16 MB", "tối đa 16 MB, tệp này 17,0 MB" in c("whatsapp", "video", "mp4", 17))
 	dung("Zalo OA không video", "chưa cho gửi video" in c("zalo", "video", "mp4", 1))
 	dung("Zalo OA 5 MB", "tối đa 5 MB" in c("zalo", "tai_lieu", "pdf", 5.5))
+	for loai, duoi in (("video", "mp4"), ("tai_lieu", "pdf")):
+		dung("v1105 TikTok chỉ nhận ảnh: %s" % loai, "chưa cho gửi" in c("tiktok", loai, duoi, 1, True))
 	dung("tệp lạ", "Chỉ gửi được ảnh" in c("facebook", "", "", 1))
 
 

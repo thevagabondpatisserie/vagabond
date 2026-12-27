@@ -76,6 +76,24 @@ def _p(ma, sl=2, **k):
 		"loi_chuc": "Chúc vui", "ghi_chu": "Ít ngọt", "the": [], "thanh_toan": "chuyen_khoan", "sales": frappe.session.user, "vat": 0}, **k)
 
 
+@ca("v1105 nút Mã QR ở Quản lý đơn hàng đặt trước: đơn VGB chuyển khoản ra ảnh mã QR đúng tài khoản, đúng số còn thiếu, đúng mã đơn; không bút toán")
+def _ma_qr_don():
+	ma, tk = _banh(200000), {"bank": "MB", "stk": "0000965965", "ten": "TIEM KIEM 965"}
+	with _canh(), patch("vagabond.tai_khoan.tk_cho", lambda *a, **k: tk):
+		d = _len(_p(ma))
+		if not d:
+			return
+		x = khong_nem("lấy mã QR", lambda: E.lay_qr(d["ma"])) or {}
+		la("đúng số còn thiếu, nội dung là mã đơn", (x.get("so_tien"), x.get("noi_dung"), x.get("the")), (d["tien"]["con"], d["ma"], None))
+		dung("có ảnh mã QR", str(x.get("anh")).startswith("data:image/svg+xml;base64,"))
+		dung("link trang của đơn", "/don-hang/%s-" % d["ma"] in str(x.get("link")))
+		from vagabond import qr_chuyen_khoan as Q
+
+		yc = frappe.get_all("Vagabond Yeu Cau TT", filters={"ma_don": d["ma"]}, fields=["qr_text"])
+		la("mã QR chở đúng tài khoản, số tiền, mã đơn", [y.qr_text for y in yc], [Q.ma_qr(tk, d["tien"]["con"], d["ma"])])
+		la("không bút toán", frappe.db.count("GL Entry", {"against_voucher": d["ma"]}), 0)
+
+
 def _sales_moi():
 	return frappe.get_doc({"doctype": "User", "email": "sales965-%s@vidu.test" % frappe.generate_hash(length=6), "first_name": "Sales Kiểm 965",
 		"send_welcome_email": 0}).insert(ignore_permissions=True).name

@@ -3147,6 +3147,8 @@ Hai nút nằm ngay trước ô nhập tin: hình tấm ảnh là [[Gửi ảnh]
 2. Tệp nằm chờ trên ô nhập tin. Xem lại, bấm dấu nhân để bỏ tệp chọn nhầm.
 3. Gõ thêm lời nhắn nếu cần, bấm [[Gửi]]. Lời nhắn đi trước, tệp đi sau.
 
+TikTok chỉ nhận ảnh, không nhận video và tài liệu.
+
 Ảnh tự nén, tự đổi tên. App giữ tệp 30 ngày rồi xoá, khách vẫn xem được trong khung chat của khách.
 
 **Xem ảnh to:** bấm vào ảnh khách gửi hay mình gửi. Bấm tiếp vào chỗ cần đọc thì phóng to thêm, kéo để xem. Bấm dấu nhân để đóng.
