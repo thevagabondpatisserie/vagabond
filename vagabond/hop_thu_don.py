@@ -759,9 +759,11 @@ def nguon_chu(h):
 
 
 @frappe.whitelist(methods=["POST"])
-def xem_tong(du_lieu=None, ma_sua=None):
+def xem_tong(du_lieu=None, ma_sua=None, ht=None):
 	"""Tổng tiền theo giá niêm yết (MỘT nơi tính: hop_thu_thuan.tinh_tong). ma_sua: thẻ đang Sửa
-	đơn (v780) thì món đã có giữ giá lúc lên đơn, cùng phép với xem_sua và cap_nhat_don (Codex #722)."""
+	đơn (v780) thì món đã có giữ giá lúc lên đơn, cùng phép với xem_sua và cap_nhat_don (Codex #722).
+	ht: hội thoại của thẻ. Codex #1067: giá sỉ tính theo CÙNG hồ sơ khách đã nối như luu_nhap và
+	_len_don_erp, để giá Sales thấy là giá lên đơn."""
 	hop_thu._kiem()
 	if ma_sua:
 		from vagabond import don_erp, sua_don
@@ -770,7 +772,7 @@ def xem_tong(du_lieu=None, ma_sua=None):
 			return don_erp.tong_the(ma_sua, du_lieu)
 		p, loi = sua_don.p_sua(ma_sua, du_lieu)
 	else:
-		p, loi = _sach(du_lieu)
+		p, loi = _sach(du_lieu, _ht(ht or None, ["khach"]).get("khach"))
 	return {"tong": t.tinh_tong(p["mon"], p["phi_giao"], p["mien_phi"], p["giam"], 0), "mon": p["mon"], "loi": loi,
 		"thieu": [c for _o, c in _thieu_nhap(p, ma_sua)], "o_thieu": [o for o, _c in _thieu_nhap(p, ma_sua)]}
 
@@ -819,7 +821,7 @@ def luu_nhap(ht=None, ma=None, du_lieu=None, phien_ban=None):
 			frappe.throw("Đơn này đã lên, không sửa được nữa. Tạo đơn mới nếu khách đổi món.")
 		if phien_ban and _phien_ban(d.modified) != _phien_ban(phien_ban):
 			try:
-				p_may = _them_gia(json.loads(d.du_lieu or "{}"))
+				p_may = _them_gia(json.loads(d.du_lieu or "{}"), h.khach)
 			except ValueError:
 				p_may = {}
 			frappe.db.commit()
@@ -1170,11 +1172,11 @@ def _don_trung(ma, sdt, ngay):
 
 def _nhac(ma):
 	"""Điều Sales cần đọc lại trước khi tạo đơn. Đọc hỏng thì thôi nhắc, không cản tạo đơn."""
-	d = frappe.db.get_value(DT, ma, ["trang_thai", "du_lieu"], as_dict=True)
+	d = frappe.db.get_value(DT, ma, ["trang_thai", "du_lieu", "khach"], as_dict=True)
 	if not d or d.trang_thai != "Nháp":
 		return []
 	try:
-		p = _them_gia(json.loads(d.du_lieu or "{}"))
+		p = _them_gia(json.loads(d.du_lieu or "{}"), d.khach)
 		if _thieu_nhap(p):
 			return []
 		con = {r.ma_hang: cint(r.co_the_ban) for r in frappe.get_all("Kiem Banh Dong", filters={"parent": "KB-" + nowdate(), "parenttype": "Kiem Banh Ngay"},

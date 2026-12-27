@@ -2621,7 +2621,7 @@ function htkVeDon(kb, ht, S2, o) {
   htkVeTong(kb, S2);
   htkDanhDau(kb, S2);
   if (S2.oThieu == null && !khoa) {
-    api(HTK_D + 'xem_tong', { du_lieu: JSON.stringify(p), ma_sua: sua ? sua.ma : '' }).then(function (r) {
+    api(HTK_D + 'xem_tong', { du_lieu: JSON.stringify(p), ma_sua: sua ? sua.ma : '', ht: S2.ht || '' }).then(function (r) {
       if (!song() || S2.oThieu != null) return;
       S2.tong = r.tong; S2.thieu = (r.loi || []).concat(r.thieu || []); S2.oThieu = htkOThieu(r);
       htkGiaTuMay(kb, p, r); htkVeTong(kb, S2); htkDanhDau(kb, S2);
@@ -2636,7 +2636,7 @@ function htkVeDon(kb, ht, S2, o) {
     if (ve) htkVeDon(kb, S2.ht, S2, o);
     hen = setTimeout(async function () {
       try {
-        var r = await api(HTK_D + 'xem_tong', { du_lieu: JSON.stringify(p), ma_sua: sua ? sua.ma : '' });
+        var r = await api(HTK_D + 'xem_tong', { du_lieu: JSON.stringify(p), ma_sua: sua ? sua.ma : '', ht: S2.ht || '' });
         if (!song()) return;
         S2.tong = r.tong; S2.thieu = (r.loi || []).concat(r.thieu || []); S2.oThieu = htkOThieu(r);
         if (kb.isConnected) { htkGiaTuMay(kb, p, r); htkVeTong(kb, S2); htkDanhDau(kb, S2); }
@@ -3018,7 +3018,8 @@ function htkGiaTuMay(kb, p, r) {
   (r && r.mon || []).forEach(function (x) { g[x.ma] = x; });
   (p.mon || []).forEach(function (m, i) {
     var x = g[m.ma];
-    if (!x || +m.qua) return;
+    /* Codex #1067: sổ đơn ERP (don_erp.tong_the) trả món không kèm giá: giữ giá đang hiện. */
+    if (!x || +m.qua || x.gia == null) return;
     m.gia = x.gia; m.gia_si = x.gia_si || 0;
     var s = kb.querySelector('[data-giamon="' + i + '"]');
     if (s) s.textContent = htkGiaMon(m) + (+m.giam ? ' · đã giảm ' + money(m.giam) + ' đ' : '');

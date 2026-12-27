@@ -73,7 +73,7 @@ def _():
 		dung("không hợp đồng, không bảng, chưa mở web", not gsd.la_khach_si("KH-LE-1"))
 	si = {"KH-SI-1", "KH-SI-2"}
 	with mock.patch.object(gsd, "la_khach_si", lambda k: k in si), \
-			mock.patch("vagabond.hop_thu_khach.khach_trung_sdt", lambda so: [_fr._dict(name=n) for n in {
+			mock.patch("vagabond.hop_thu_khach.khach_trung_sdt", lambda so, gioi_han=3: [_fr._dict(name=n) for n in {
 				"0900000001": ["KH-SI-1", "KH-LE-1"], "0900000002": ["KH-SI-1", "KH-SI-2"], "0900000003": ["KH-LE-1"]}[so]]):
 		la("hồ sơ đã nối là quán sỉ", gsd.khach_si_cho_don("KH-SI-2", "0900000003"), "KH-SI-2")
 		la("hồ sơ lẻ, số trùng đúng một quán", gsd.khach_si_cho_don("KH-LE-1", "0900000001"), "KH-SI-1")
@@ -157,3 +157,40 @@ def _():
 	la("giá từng dòng", k.get("gia"), [["A", 27000, 1], ["B", 60000, 0], ["C", 0, 0], ["D", 10000, 0]])
 	la("chữ dòng món", k.get("chu"), ["27.000 đ · Giá sỉ của quán", None, None, "10.000 đ · đã giảm 1.000 đ"])
 	la("máy chủ không trả món nào thì không lỗi", k.get("rong"), 1)
+	la("sổ đơn ERP không trả giá: giữ giá dòng", k.get("erp"), [30000, 1, None])
+
+
+@ca("v1083 Codex #1067: dò quán sỉ theo số đọc ĐỦ hồ sơ trùng số, khách lẻ chiếm chỗ trong giới hạn 3 không làm hai quán thành một")
+def _():
+	trung = ["KH-LE-1", "KH-LE-2", "KH-SI-1", "KH-SI-2"]
+
+	def tim(so, gioi_han=3):
+		return [_fr._dict(name=n) for n in trung[:int(gioi_han)]]
+	with mock.patch.object(gsd, "la_khach_si", lambda k: k.startswith("KH-SI")), \
+			mock.patch("vagabond.hop_thu_khach.khach_trung_sdt", tim):
+		la("hai quán cùng số sau hai khách lẻ: không đoán", gsd.khach_si_cho_don(None, "0900000004"), None)
+		trung[:] = ["KH-LE-1", "KH-LE-2", "KH-LE-3", "KH-SI-1"]
+		la("một quán đứng sau ba khách lẻ vẫn nhận ra", gsd.khach_si_cho_don(None, "0900000004"), "KH-SI-1")
+		trung[:] = ["KH-SI-1"] + ["KH-LE-%d" % i for i in range(gsd.TRAN_TRUNG_SO)]
+		la("chạm trần số hồ sơ trùng: không đoán", gsd.khach_si_cho_don(None, "0900000004"), None)
+
+
+@ca("v1083 Codex #1067: xem tổng của thẻ Tạo đơn và Sửa đơn tính giá theo CÙNG hồ sơ khách với lúc lưu, lúc lên đơn")
+def _():
+	hd = _hop_thu_don()
+	from vagabond import hop_thu_khach, sua_don
+
+	goi = []
+
+	def sach(du_lieu, khach=None):
+		goi.append(khach)
+		return {"mon": [], "phi_giao": 0, "mien_phi": 0, "giam": 0}, []
+	with mock.patch.object(hop_thu_khach, "_kiem", lambda *a, **k: None), mock.patch.object(hd, "_sach", sach), \
+			mock.patch.object(hd, "_thieu_nhap", lambda *a, **k: []), \
+			mock.patch.object(hd, "_ht", lambda ht, cot: _fr._dict(khach="KH-SI-1") if ht == "HT-1" else _fr._dict()), \
+			mock.patch.object(sua_don, "_doc", lambda ma, khoa=False: (_fr._dict(khach="KH-SI-2"), {})), \
+			mock.patch.object(sua_don, "_p_cu", lambda p: {"mon": []}):
+		hd.xem_tong("{}", None, "HT-1")
+		hd.xem_tong("{}", None, "")
+		sua_don.p_sua("DON-1", "{}")
+	la("hồ sơ khách theo từng lần gọi", goi, ["KH-SI-1", None, "KH-SI-2"])

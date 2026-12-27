@@ -134,8 +134,9 @@ def _p_cu(p):
 	return D._du_lieu({"du_lieu": json.dumps(p, ensure_ascii=False)})
 
 
-def _p_moi(du_lieu, p_cu):
-	p, loi = D._sach(du_lieu)
+def _p_moi(du_lieu, p_cu, khach=None):
+	"""khach: hồ sơ khách của đơn đang sửa (v1083): món thêm mới tính giá sỉ của quán như lúc lên đơn."""
+	p, loi = D._sach(du_lieu, khach)
 	p["mon"] = S.giu_gia_cu(p.get("mon"), p_cu.get("mon"))
 	for o in S.O_GIU:
 		if o in p_cu:
@@ -193,8 +194,8 @@ def _da_tra(d, p, n):
 
 def p_sua(ma, du_lieu):
 	"""Bản sửa đã làm sạch, giữ giá lúc lên đơn: MỘT nơi cho xem_tong, xem_sua, cap_nhat_don."""
-	_d, p = _doc(ma)
-	return _p_moi(du_lieu, _p_cu(p))
+	d, p = _doc(ma)
+	return _p_moi(du_lieu, _p_cu(p), d.get("khach"))
 
 
 @frappe.whitelist()
@@ -230,7 +231,7 @@ def xem_sua(ma=None, du_lieu=None):
 	d, p = _doc(ma)
 	n = S.nguon(d.as_dict())
 	p_cu = _p_cu(p)
-	p_moi, loi = _p_moi(du_lieu, p_cu)
+	p_moi, loi = _p_moi(du_lieu, p_cu, d.get("khach"))
 	tong = t.tinh_tong(p_moi["mon"], p_moi["phi_giao"], p_moi["mien_phi"], p_moi["giam"], 0)["tong"]
 	da = _da_tra(d, p, n)
 	c = S.chenh_lech(tong, da)
@@ -255,7 +256,7 @@ def cap_nhat_don(ma=None, du_lieu=None, phien_ban=None):
 			title="Đơn đã đổi")
 	n, don_pc = _kiem_mo(d, p, khoa=True)
 	p_cu = _p_cu(p)
-	p_moi, loi = _p_moi(du_lieu, p_cu)
+	p_moi, loi = _p_moi(du_lieu, p_cu, d.get("khach"))
 	loi = loi + S.doi_khong_duoc(p_cu, p_moi, n) + [c for _o, c in D._thieu_nhap(p_moi, ma, tam=_tam(d))]
 	if loi:
 		frappe.throw("<br>".join("- " + x for x in loi), title="Chưa cập nhật được đơn")

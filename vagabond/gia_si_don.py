@@ -6,6 +6,8 @@ import frappe
 
 # Khách gộp (giỏ dùng chung): trùng khach_hang.KHACH_GOP và ban_hang.KHACH_LE, ca kiểm chốt.
 KHACH_GOP = frozenset({"Khách lẻ Online", "Khách bán lẻ"})
+# Số hồ sơ trùng một số điện thoại đọc để dò quán sỉ. Vượt trần thì không đoán (xem khach_si_cho_don).
+TRAN_TRUNG_SO = 200
 
 
 def la_khach_si(khach):
@@ -33,7 +35,12 @@ def khach_si_cho_don(khach=None, sdt=None):
 		return None
 	from vagabond.hop_thu_khach import khach_trung_sdt
 
-	ds = [x.name for x in khach_trung_sdt(sdt) if la_khach_si(x.name)]
+	# Codex #1067: đọc ĐỦ hồ sơ trùng số rồi mới lọc khách sỉ (mặc định khach_trung_sdt chỉ trả 3),
+	# để hai quán cùng số không lọt thành "một quán" khi khách lẻ chiếm chỗ trong giới hạn.
+	trung = khach_trung_sdt(sdt, gioi_han=TRAN_TRUNG_SO)
+	if len(trung) >= TRAN_TRUNG_SO:
+		return None
+	ds = [x.name for x in trung if la_khach_si(x.name)]
 	return ds[0] if len(ds) == 1 else None
 
 

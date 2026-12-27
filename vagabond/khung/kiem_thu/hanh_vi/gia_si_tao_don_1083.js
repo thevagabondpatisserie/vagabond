@@ -21,4 +21,11 @@ var p = { mon: [{ ma: 'A', sl: 60, gia: 45000 }, { ma: 'B', sl: 1, gia: 60000 },
 ctx.htkGiaTuMay(kb, p, { mon: [{ ma: 'A', gia: 27000, gia_si: 1 }, { ma: 'C', gia: 5000, gia_si: 1 }, { ma: 'D', gia: 10000, gia_si: 0 }] });
 console.log(JSON.stringify({ gia: p.mon.map(function (m) { return [m.ma, m.gia, m.gia_si || 0]; }),
   chu: [0, 1, 2, 3].map(function (i) { return span[i] ? span[i].textContent : null; }),
+  erp: (function () {
+    /* Codex #1067: sổ đơn ERP trả món không kèm giá: giữ giá và chữ đang hiện. */
+    var q = { mon: [{ ma: 'E', sl: 2, gia: 30000, gia_si: 1 }] };
+    span = {};
+    ctx.htkGiaTuMay(kb, q, { mon: [{ ma: 'E', sl: 3 }] });
+    return [q.mon[0].gia, q.mon[0].gia_si, span[0] ? span[0].textContent : null];
+  })(),
   rong: (function () { try { ctx.htkGiaTuMay(kb, p, null); return 1; } catch (e) { return 0; } })() }));
