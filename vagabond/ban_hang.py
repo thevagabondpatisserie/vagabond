@@ -1993,6 +1993,10 @@ def _sepay_theo_don(shop_id, ma_dons):
 		# v965: mã đứng đầu hoặc cuối nội dung cũng là của đơn (mã QR chỉ ghi đúng mã đơn).
 		ve.append("(^|[^0-9A-Za-z])%s([^0-9A-Za-z]|$)" % re.escape(m))
 	mau = "(%s)" % "|".join(ve)
+	# v1124: khoản không mang mã mà máy đã nối vào đơn ERP theo số tiền (noi_tien_don) cũng là tiền của đơn.
+	from vagabond import cua_don, noi_tien_don
+
+	don_erp = [m for m in khac if cua_don.la_ma(m)]
 	try:
 		gds = frappe.db.sql(
 			"""select name, description, deposit, withdrawal, reference_number
@@ -2001,6 +2005,11 @@ def _sepay_theo_don(shop_id, ma_dons):
 			mau,
 			as_dict=True,
 		)
+		if don_erp and noi_tien_don.co_o():
+			gds = list(gds) + list(frappe.db.sql(
+				"""select name, description, deposit, withdrawal, reference_number, vgb_don_noi
+				from `tabBank Transaction` where docstatus < 2 and vgb_don_noi in %(ds)s""",
+				{"ds": tuple(don_erp)}, as_dict=True))
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "ban_hang: doc giao dich SePay")
 		return {}
@@ -2026,6 +2035,9 @@ def _sepay_theo_don(shop_id, ma_dons):
 			o["ma"] = (g.get("reference_number") or "").strip()
 
 	for g in gds:
+		if g.get("vgb_don_noi"):
+			_cong(g["vgb_don_noi"], g)
+			continue
 		mo_ta = g.get("description") or ""
 		# Mot giao dich chi duoc cong cho MOT don. Uu tien ma hien thi khong
 		# phai so: don WOO co ca hai dau trong noi dung, cong ca hai la mot

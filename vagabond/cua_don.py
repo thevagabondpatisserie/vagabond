@@ -367,6 +367,10 @@ def quet_tien(chi=None):
 			except Exception:
 				frappe.db.rollback()
 				frappe.log_error(title="Sổ đơn ERP: ghi tiền chuyển khoản", message=frappe.get_traceback())
+	if chi is None:
+		from vagabond import noi_tien_don
+
+		ra += noi_tien_don.quet()
 	return ra
 
 

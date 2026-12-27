@@ -1,0 +1,142 @@
+"""v1124 ca TÍCH HỢP: nối tiền chuyển khoản không mang mã vào đơn ERP (anh Việt 27/12/2026, #1102).
+
+  1. Khoản không mã, đúng số, đúng một đơn: đơn được ghi tiền một lần dù quét lại; dòng sao kê báo đã có chủ với mọi
+     chứng từ khác; gỡ thì đơn còn thu lại, máy không nối lại.
+  2. Không được nối: hai đơn cùng số, đơn chọn tiền mặt, tiền mới về, chứng từ khác đang chờ cùng số, khoản đã có chủ,
+     khoản vào tài khoản khác.
+  3. H10.5: trước khi nối thì cửa ghi sổ chặn; nối xong hoá đơn ghi sổ qua đúng cửa cũ, sổ cái cân, phải thu đúng tổng
+     đơn, tiền vào đúng một tài khoản ngân hàng.
+
+Dữ liệu giả, cách ly (H8 loại 15): đơn, tài khoản, dòng sao kê của ca; lượt quét chỉ nhận danh sách của ca. Không commit."""
+
+from contextlib import ExitStack, contextmanager
+from unittest.mock import patch
+
+import frappe
+from frappe.utils import add_to_date, flt, now_datetime, today
+
+from vagabond import cua_don as C
+from vagabond import doi_soat_sepay as dss
+from vagabond import don_erp as E
+from vagabond import hop_thu_don as D
+from vagabond import noi_tien_don as N
+from vagabond.khung.kiem_that import nen
+from vagabond.khung.kiem_that.nen import ca, dung, khong_nem, la
+from vagabond.khung.kiem_that.thu_don_chat_erp_747 import _khach, _mau_thue, _sao_ke
+from vagabond.khung.kiem_that.thu_ho_so_tt_v445 import _tk_ngan_hang
+from vagabond.khung.kiem_that.thu_sepay_mb_247 import _tai_khoan_cong_ty_moi
+from vagabond.khung.kiem_that.thu_so_don_erp_965 import _banh, _canh, _len, _p, _sales_moi, _so_sach, nem
+
+TK = {"bank": "MB", "stk": "VQRQKIEM1124", "ten": "TIEM KIEM 1124", "rieng": 0}
+ND = "QKIEM1124  VAGABOND1 1  KHACH GIA chuyen tien"
+
+
+@contextmanager
+def _nen():
+	with _canh(), ExitStack() as st:
+		st.enter_context(patch("vagabond.tai_khoan.tk_cho", lambda *a, **k: dict(TK)))
+		st.enter_context(patch.object(frappe.db, "rollback", lambda *a, **k: None))
+		yield _tai_khoan_cong_ty_moi(_tk_ngan_hang(nen.cong_ty())).name
+
+
+def _don(ma, **k):
+	d = _len(_p(ma, sl=1, phi_giao=0, giam=0, **k))["ma"]
+	_lui(C.DT, d, 60)
+	return d
+
+
+def _lui(dt, ten, phut):
+	frappe.db.set_value(dt, ten, "creation", add_to_date(now_datetime(), minutes=-phut), update_modified=False)
+
+
+def _ve(ba, tien, nd=ND, phut=20):
+	g = _sao_ke(ba, tien, nd).name
+	_lui(N.BT, g, phut)
+	return g
+
+
+def _quet(don, gd):
+	return khong_nem("quét nối", lambda: N.quet(don, gd))
+
+
+@ca("v1124 khoản không mang mã tự vào đúng đơn một lần, có vết; dòng sao kê báo đã có chủ; trang QR đóng; gỡ thì đơn còn thu lại và máy không nối lại; không chứng từ")
+def _noi():
+	ma = _banh(123457)
+	with _nen() as ba:
+		a = _don(ma)
+		yc = frappe.get_doc({"doctype": "Vagabond Yeu Cau TT", "ma_don": a, "ma_bam": frappe.generate_hash(length=16), "so_tien": 123457, "tinh_trang": "Cho thanh toan"}).insert(ignore_permissions=True)
+		g = _ve(ba, 123457)
+		la("chưa nối: chưa có chủ", dss.chu_cua_giao_dich([g]), {})
+		la("nối, quét lại không nối nữa", (_quet([a], [g]), _quet([a], [g])), (1, 0))
+		khong_nem("lượt dò theo mã chạy sau", lambda: C.quet_tien([a]))
+		x = E.mo(a)["don"]
+		la("đơn đủ tiền, một khoản", (x["tien"]["da_tra"], x["tien"]["con"], [(n["gd"], n["tien"]) for n in x["noi"]]), (123457, 0, [(g, 123457)]))
+		la("trang QR", frappe.db.get_value("Vagabond Yeu Cau TT", yc.name, "tinh_trang"), "Da thanh toan")
+		tc = frappe.db.get_value(N.BT, g, "reference_number")
+		la("chủ, hỏi bằng tên, bằng số tham chiếu, trong khoá", (dss.chu_cua_giao_dich([g]), dss.chu_cua_giao_dich([tc]), dss.chu_cua_giao_dich([g], khoa=True)),
+			({g: "đơn " + a}, {tc: "đơn " + a}, {g: "đơn " + a}))
+		dung("có vết", "Máy nối khoản" in " ".join(frappe.get_all("Comment", filters={"reference_doctype": C.DT, "reference_name": a}, pluck="content")))
+		nem("gỡ khoản không phải của đơn", lambda: N.go(a, "KHONG-CO-1124"))
+		y = khong_nem("gỡ", lambda: N.go(a, g))
+		la("còn thu lại", (y["tien"]["da_tra"], y["tien"]["con"], y["noi"]), (0, 123457, []))
+		la("không tự nối lại", (_quet([a], [g]), C.doc(a)["prepaid"], dss.chu_cua_giao_dich([g])), (0, 0, {}))
+		khong_nem("dò theo mã cũng không", lambda: C.quet_tien([a]))
+		la("vẫn chưa trả", C.doc(a)["prepaid"], 0)
+		la("không chứng từ", _so_sach(a), (0, 0, 0))
+
+
+@ca("v1124 KHÔNG được nối: hai đơn cùng số, đơn chọn tiền mặt, tiền vừa về, nội dung có mã khác, tài khoản khác, chứng từ khác chờ cùng số, khoản đã có chủ")
+def _khong():
+	ma, m2, m3 = _banh(123461), _banh(123463), _banh(123467)
+	with _nen() as ba:
+		a, b = _don(ma), _don(ma)
+		la("hai đơn cùng số", _quet([a, b], [_ve(ba, 123461)]), 0)
+		la("tiền mặt", _quet([_don(m2, thanh_toan="tien_mat")], [_ve(ba, 123463)]), 0)
+		c = _don(m3)
+		la("tiền vừa về chưa tới 10 phút", _quet([c], [_ve(ba, 123467, phut=3)]), 0)
+		la("nội dung có mã bill", _quet([c], [_ve(ba, 123467, "QKIEM1124 VGBAC345")]), 0)
+		la("vào tài khoản khác", _quet([c], [_ve(ba, 123467, "KHACH GIA chuyen tien")]), 0)
+		la("hai khoản cùng số", _quet([c], [_ve(ba, 123467), _ve(ba, 123467, phut=15)]), 0)
+		yc = frappe.get_doc({"doctype": "Vagabond Yeu Cau TT", "ma_don": "KT1124", "ma_bam": frappe.generate_hash(length=16), "so_tien": 123467, "tinh_trang": "Cho thanh toan"}).insert(ignore_permissions=True)
+		g = _ve(ba, 123467)
+		la("yêu cầu khác chờ cùng số", _quet([c], [g]), 0)
+		frappe.db.set_value("Vagabond Yeu Cau TT", yc.name, "tinh_trang", "Da huy")
+		with patch("vagabond.ung_truoc_don.chu_trong_khoa", lambda *k: {g: "phiếu khác"}):
+			la("đã có chủ", _quet([c], [g]), 0)
+		la("mọi đơn còn nguyên", [C.doc(x)["prepaid"] for x in (a, b, c)], [0, 0, 0])
+		la("hết vướng thì nối", (_quet([c], [g]), C.doc(c)["prepaid"]), (1, 123467))
+
+
+@ca("v1124 H10.5 ghi sổ: chưa nối thì cửa ghi sổ chặn; nối xong ghi sổ qua cửa cũ, sổ cái cân, phải thu bằng tổng đơn, tiền vào đúng một tài khoản; ghi sổ rồi không gỡ được")
+def _ghi_so():
+	from vagabond import ban_hang
+
+	ma, ct, sales, khach = _banh(108000), nen.cong_ty(), _sales_moi(), _khach()
+
+	def dong_bo(d):
+		with patch.object(frappe.local, "vgb_dong_bo", True, create=True), patch("vagabond.hoa_don_thue_vnd.nap_mau_thue", _mau_thue(ct)), \
+				patch("vagabond.nhap_khach.khach_cho_don", lambda *a: khach):
+			khong_nem("đồng bộ nháp", lambda: ban_hang._upsert_hoa_don(C.doc(d), today(), ct, khach))
+		return frappe.get_doc("Sales Invoice", frappe.db.get_value("Sales Invoice", {"custom_pancake_id": d}))
+	with _nen() as ba, patch.object(D, "_sales_hop_le", lambda: {sales}):
+		d = _don(ma, sales=sales)
+		khong_nem("khách chốt", lambda: E.doi_trang_thai(d, 1))
+		si = dong_bo(d)
+		si.vgb_pt_thanh_toan = "Chuyển khoản"
+		nem("chưa thấy tiền thì chưa ghi sổ", lambda: ban_hang._soat_sepay(si))
+		g = _ve(ba, 108000)
+		la("nối", _quet([d], [g]), 1)
+		si = dong_bo(d)
+		la("nháp tự có cách trả", (si.docstatus, si.vgb_pt_thanh_toan, flt(si.grand_total)), (0, "Chuyển khoản", 108000.0))
+		la("hoá đơn của chính đơn không bị coi là chủ khác", (dss.chu_cua_giao_dich([g], bo_qua_hoa_don=si.name), bool(dss.chu_cua_giao_dich([g]))), ({}, True))
+		with patch.object(ban_hang, "_tu_xuat_hddt", side_effect=AssertionError("Ca kiểm không phát hành")):
+			la("ghi sổ qua cửa cũ", ban_hang._ghi_so_mot_don(si, cho_xuat=False), (1, 0, ""))
+		si.reload()
+		gl = frappe.get_all("GL Entry", filters={"voucher_no": si.name, "is_cancelled": 0}, fields=["account", "debit", "credit", "party_type"])
+		loai = {x.account: frappe.db.get_value("Account", x.account, "account_type") for x in gl}
+		la("đã ghi sổ, sổ cân", (si.docstatus, round(sum(flt(x.debit) - flt(x.credit) for x in gl), 2)), (1, 0))
+		la("phải thu khách bằng tổng đơn", sum(flt(x.debit) for x in gl if x.party_type == "Customer"), 108000.0)
+		la("doanh thu và thuế bằng tổng đơn", sum(flt(x.credit) for x in gl if loai[x.account] == "Tax" or frappe.db.get_value("Account", x.account, "root_type") == "Income"), 108000.0)
+		dung("tiền nếu ghi thì vào một tài khoản, đúng số", [flt(x.debit) for x in gl if loai[x.account] in ("Bank", "Cash") and flt(x.debit)] in ([], [108000.0]))
+		nem("ghi sổ rồi không gỡ", lambda: N.go(d, g))
+		la("dòng sao kê không bị sửa số", flt(frappe.db.get_value(N.BT, g, "unallocated_amount")), 108000.0)

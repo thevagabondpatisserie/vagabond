@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1124
+- Khách chuyển khoản không ghi mã đơn: máy tự nối tiền vào đơn VGB
+Mới: Khách chuyển khoản mà không ghi mã đơn, máy tự nối tiền vào đơn mã VGB khi đúng số tiền và chỉ có một đơn đang chờ số đó. | Khách chuyển khoản không ghi mã đơn: máy tự nối tiền vào đơn VGB
+Việc Sales / Quầy: Mở đơn thấy dòng "Máy đã nhận" mà không phải tiền của khách này thì bấm Gỡ. | Khách chuyển khoản không ghi mã đơn: máy tự nối tiền vào đơn VGB
+
 ## v1122
 - Không đổi thao tác: máy tự ghi sổ và xuất hoá đơn điện tử cho đơn mã VGB như đơn Pancake trước đây, lấy đúng người mua trên đơn; đơn Sales trống cách trả nay báo là máy chưa nhận ra tiền.
 ## v1121
