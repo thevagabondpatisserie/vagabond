@@ -97,10 +97,15 @@ def ds():
 	"""{ảnh gốc: ảnh nhỏ} của các ảnh món đã có bản nhỏ."""
 	if not frappe.has_permission("Item", "read"):
 		return {}
+	return nho_cua(_anh_mon())
+
+
+def nho_cua(urls):
+	"""{ảnh gốc: ảnh nhỏ} cho các ảnh trong urls đã có bản nhỏ."""
 	co = _da_co(frappe.get_site_path("public", "files", THU_MUC))
 	if not co:
 		return {}
-	return {u: "/files/%s/%s" % (THU_MUC, ten) for u, _d, ten in _cap(_anh_mon()) if ten in co}
+	return {u: "/files/%s/%s" % (THU_MUC, ten) for u, _d, ten in _cap(urls) if ten in co}
 
 
 def tao_thieu():

@@ -12,14 +12,32 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1113
-
-- Không đổi thao tác: danh sách ô trang chủ, ô tìm và ô ghim lấy quyền từ máy chủ, giữ nguyên quyền đang có. Khi chưa tải được quyền, các ô dùng chung vẫn mở được và có nút Thử lại.
-
-## v1112
+## v1122
 - Gọi khách theo Danh sách gọi của tôi
 Mới: Sales, Quầy chỉ thấy phân hệ Khách hàng. Việc Marketing (chiến dịch, tin Zalo, bài đăng, quảng cáo) nằm ở phân hệ Marketing riêng. | Gọi khách theo Danh sách gọi của tôi
 Việc Marketing: Mở phân hệ Marketing trên trang chủ thay cho Khách hàng & Marketing. | Gọi khách theo Danh sách gọi của tôi
+Sửa: Khi mạng chậm chưa tải được quyền, các ô dùng chung trên trang chủ vẫn mở được và có nút Thử lại. Mỗi người vẫn thấy đúng các ô như trước. | Gọi khách theo Danh sách gọi của tôi
+
+## v1118
+- In thành bộ theo bánh
+Mới: Tờ ráp bánh trong bộ theo bánh chỉ in công thức cho 1 cái, giống Phiếu cân mẻ thành phẩm. Số bánh cần làm ghi ở đầu mục. | In thành bộ theo bánh
+Mới: Góc mỗi tờ của bánh có ảnh món để nhận ra bánh khi đi cân, cả ở Phiếu cân mẻ thành phẩm. Món chưa có ảnh trong hồ sơ thì tờ in như cũ. | In thành bộ theo bánh
+Việc Bếp / Kho: Ở tờ ráp bánh, cột Cân lấy ra thật ghi tổng cho cả số bánh làm lần này. | In thành bộ theo bánh
+
+## v1116
+- Chat tư vấn khách: đọc xong là rời Chưa trả lời, đánh dấu chưa đọc
+- Chat tư vấn khách: khách chờ tiếp theo, gõ / ra câu mẫu
+Mới: Mở đọc tin là khách rời lọc Chưa trả lời, không đợi tới lúc trả lời; khách nhắn tiếp thì hiện lại. | Chat tư vấn khách: đọc xong là rời Chưa trả lời, đánh dấu chưa đọc
+Mới: Nút Đánh dấu chưa đọc ở Việc khác đưa khách trở lại Chưa trả lời để trả lời sau. | Chat tư vấn khách: đọc xong là rời Chưa trả lời, đánh dấu chưa đọc
+Việc Sales / Quầy: Cuối ca chọn lọc Đã đọc, chưa trả lời, lướt một lượt xem còn khách nào cần trả lời không. | Chat tư vấn khách: đọc xong là rời Chưa trả lời, đánh dấu chưa đọc
+
+## v1112
+- Chat tư vấn khách: lên đơn và gửi QR thanh toán
+- Khách mở link của đơn: thanh toán và trạng thái đơn hàng
+- Chat tư vấn khách: gửi ảnh, video, báo giá cho khách
+Sửa: Nút Mã QR của đơn mã VGB ở màn Đơn hàng mở được mã QR và link để gửi khách, không còn báo lỗi. | Chat tư vấn khách: lên đơn và gửi QR thanh toán
+Sửa: Ảnh giao hàng trên trang đơn của khách phủ hết khung, không hở mép phải. | Khách mở link của đơn: thanh toán và trạng thái đơn hàng
+Sửa: Chọn video hay tài liệu ở kênh TikTok thì app báo ngay TikTok chỉ nhận ảnh. | Chat tư vấn khách: gửi ảnh, video, báo giá cho khách
 
 ## v1111
 - Gõ số trong app: dấu ngăn cách hàng nghìn và số lẻ

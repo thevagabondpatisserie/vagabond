@@ -12,7 +12,7 @@ Phần đọc hệ thống ở giay_bep.py. Ca kiểm thu_giay_bo_1095.py.
 import re
 
 from vagabond.giay_bep_thuan import (
-	_GOI_IN, CAC_SIZE, CHUA_KHAI_BEP, _css_can_me, bung_ycsx, don_vi_in, e, la_dem_cai, mo_cong_thuc,
+	_GOI_IN, CAC_SIZE, CHUA_KHAI_BEP, _css_can_me, bung_ycsx, don_vi_in, e, kem_anh, la_dem_cai, mo_cong_thuc,
 	la_btp_can, la_thanh_pham, so_vn, sap_ycsx, ten_dong_in, ten_gon,
 )
 from vagabond.ten_btp import la_ma_btp
@@ -43,11 +43,11 @@ def _luong_mo(b, bom_cai):
 def soan_bo(mon, btp, bom_cai, bom_cua):
 	"""Gom món đã chọn thành các bộ. THUẦN.
 
-	mon: [{ma, ten, can, dvt, bep, me, dong}] món trên phiếu, can theo đơn vị kho. Món có mã nằm trong btp là
+	mon: [{ma, ten, can, dvt, bep, me, dong, anh}] món trên phiếu, can theo đơn vị kho. Món có mã nằm trong btp là
 	bán thành phẩm đặt thẳng trên phiếu. btp: {mã: {ma, ten, me, bep, dong}} bán thành phẩm cân mẻ có công thức.
 	bom_cai: {mã đếm theo cái: {me, dong}} để mở bánh khuôn, ruột bánh.
 	bom_cua: bảng công thức của _ycsx. Lượng cần tính bằng đúng bung_ycsx của Sổ kho máy soạn, không tự tính ở đây.
-	Trả [{bep, ten, chung, rap: [...], khoi: [...]}] theo thứ tự in.
+	Trả [{bep, ten, anh, chung, rap: [...], khoi: [...]}] theo thứ tự in.
 	"""
 	mo = {}
 
@@ -106,6 +106,12 @@ def soan_bo(mon, btp, bom_cai, bom_cua):
 		k = (bep_goc[ma], "" if chung else cho[0])
 		b = bo.setdefault(k, {"bep": k[0], "ten": "Dùng chung" if chung else k[1], "chung": chung, "rap": [], "khoi": []})
 		b["khoi"].append({"ma": ma, "ten": btp[ma]["ten"], "me": float(btp[ma].get("me") or 0), "can": sum(can[ma].values()), "cho": cho, "dong": mo_cong_thuc(btp[ma].get("dong") or [], bom_cai, duong=(ma,))})
+	anh = {}
+	for m in mon:
+		if m.get("anh"):
+			anh.setdefault(ho_banh(m["ten"])[0], m["anh"])
+	for b in bo.values():
+		b["anh"] = "" if b["chung"] else anh.get(b["ten"], "")
 	return sorted(bo.values(), key=lambda b: (thu_tu_bep(b["bep"]), 0 if b["chung"] else 1, b["ten"].lower()))
 
 
@@ -119,7 +125,7 @@ def _cao_dong(chu, rong):
 
 
 def _cao_rap(r):
-	return CAO_KHOI + sum(_cao_dong(ten_gon(d["ten"]) + (d.get("note") or ""), 34) for d in r["dong"])
+	return CAO_KHOI + 10 + sum(_cao_dong(ten_gon(d["ten"]) + (d.get("note") or ""), 44) for d in r["dong"])
 
 
 def _cao_khoi(k):
@@ -231,23 +237,24 @@ def _lay_o(d, b, noi, to):
 
 
 def _khoi_rap(r, b, noi):
+	"""Phần ráp bánh: chỉ in công thức cho 1 cái như Phiếu cân mẻ thành phẩm, không in cột nhân sẵn theo số bánh
+	(anh Việt 27/12/2026: "Không cần cột 2 cái"). Số bánh cần làm ghi ở đầu mục."""
 	ra, stt = "", 0
-	so = so_vn(r["can"])
 	for d, ten in zip(r["dong"], ten_dong_in(r["dong"])):
 		note = ' <small>(%s)</small>' % e(d["note"].strip()) if (d.get("note") or "").strip() else ""
 		lui = "&#8627; " * int(d.get("cap") or 0)
 		if d.get("nhom"):
-			ra += '<tr class="cum"><td class="stt"></td><td>%s%s%s, gồm:</td><td class="cu">%s cái</td><td class="cu">%s cái</td><td><span class="dvr">cái</span></td><td><small>có sẵn trong tủ thì ghi số cái, khỏi cân các dòng &#8627;</small></td></tr>' % (
-				lui, e(re.sub(r"^(cap|cấp)\s*\d+\s+", "", ten, flags=re.I)), note, _luong(d["sl"]), _luong(d["sl"] * r["can"]))
+			ra += '<tr class="cum"><td class="stt"></td><td>%s%s%s, gồm:</td><td class="cu">%s cái</td><td><span class="dvr">cái</span></td><td><small>có sẵn trong tủ thì ghi số cái, khỏi cân các dòng &#8627;</small></td></tr>' % (
+				lui, e(re.sub(r"^(cap|cấp)\s*\d+\s+", "", ten, flags=re.I)), note, _luong(d["sl"]))
 			continue
 		stt += 1
 		dv, o = e(_dv(d)), _lay_o(d, b, noi, r["to"])
-		ra += '<tr><td class="stt">%d</td><td>%s%s%s</td><td class="cu">%s %s</td><td class="cu"><b>%s %s</b></td><td><span class="dvr">%s</span></td><td>%s</td></tr>' % (
-			stt, lui, e(ten), note, _luong(d["sl"]), dv, _luong(d["sl"] * r["can"]), dv, dv, "kho" if o == "kho" else "<b>%s</b>" % e(o))
+		ra += '<tr><td class="stt">%d</td><td>%s%s%s</td><td class="cu">%s %s</td><td><span class="dvr">%s</span></td><td>%s</td></tr>' % (
+			stt, lui, e(ten), note, _luong(d["sl"]), dv, dv, "kho" if o == "kho" else "<b>%s</b>" % e(o))
 	return ('<div class="khoi"><div class="td"><span class="ch">★</span><b>Ráp bánh%s</b><span class="mm">%s</span><span class="can">Phiếu yêu cầu: %s %s</span></div>'
-		'<table class="b"><tr><th style="width:4%%">#</th><th>Thành phần</th><th style="width:13%%">Cho 1 %s</th><th style="width:14%%">Cho %s %s</th>'
-		'<th style="width:16%%">Cân lấy ra thật</th><th style="width:23%%">Lấy ở đâu</th></tr>%s</table></div>') % (
-		" size " + e(r["size"]) if r["size"] else "", e(r["ma"]), so, e(r["dvt"]), e(r["dvt"]), so, e(r["dvt"]), ra)
+		'<table class="b"><tr><th style="width:4%%">#</th><th>Thành phần</th><th style="width:13%%">Cho 1 %s</th>'
+		'<th style="width:18%%">Cân lấy ra thật<small>tổng cả số bánh làm</small></th><th style="width:23%%">Lấy ở đâu</th></tr>%s</table></div>') % (
+		" size " + e(r["size"]) if r["size"] else "", e(r["ma"]), so_vn(r["can"]), e(r["dvt"]), e(r["dvt"]), ra)
 
 
 def _o_ra_cai():
@@ -274,6 +281,8 @@ def _khoi_btp(k, b, noi):
 		" <small>(công thức 1 mẻ ra %s gram)</small>" % _luong(k["me"]) if k["me"] > 0 else "", _o_ra_cai())
 
 
+_TEN_NGAY = ('<table class="tg"><tr><td style="width:30%">Ngày làm: &nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ 20</td>'
+	'<td>Người cân:</td><td>Bếp trưởng kiểm:</td></tr></table>')
 _CACH = ('<div class="cach"><b>Cách điền:</b> cân lúc lấy ra, kể cả phần sẽ bỏ. Nhiều mẻ thì ghi tổng và ghi số mẻ. Bán thành phẩm còn sẵn trong tủ '
 	'thì gạch chéo cả mục đó. Ô ★ chỉ ghi gram, số cái ghi vào ô đúng size.%s</div>')
 
@@ -288,8 +297,8 @@ def html_bo(cac_bo, ngay, bep=""):
 			continue
 		for i, khoi in enumerate(cac_to):
 			so += 1
-			than += '<div class="to">%s<table class="tg"><tr><td style="width:30%%">Ngày làm: &nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ 20</td><td>Người cân:</td><td>Bếp trưởng kiểm:</td></tr></table>%s%s</div>' % (
-				_dai(b, i + 1, len(cac_to), ngay), _CACH % (" Số bánh làm ra vẫn ghi ở Sổ lệnh sản xuất." if b["rap"] else ""),
+			than += '<div class="to">%s%s%s</div>' % (
+				kem_anh(_dai(b, i + 1, len(cac_to), ngay) + _TEN_NGAY, b.get("anh")), _CACH % (" Số bánh làm ra vẫn ghi ở Sổ lệnh sản xuất." if b["rap"] else ""),
 				"".join(_khoi_rap(k, b, noi) if loai == "rap" else _khoi_btp(k, b, noi) for loai, k in khoi))
 	return ('<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Bộ giấy cân theo bánh, nhận %s</title><style>%s%s</style></head><body>%s%s</body></html>'
 		% (e(ngay), _css_can_me(), _CSS_BO, than, _GOI_IN), so)

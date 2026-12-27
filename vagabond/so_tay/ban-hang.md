@@ -3194,6 +3194,8 @@ Hai nút nằm ngay trước ô nhập tin: hình tấm ảnh là [[Gửi ảnh]
 2. Tệp nằm chờ trên ô nhập tin. Xem lại, bấm dấu nhân để bỏ tệp chọn nhầm.
 3. Gõ thêm lời nhắn nếu cần, bấm [[Gửi]]. Lời nhắn đi trước, tệp đi sau.
 
+TikTok chỉ nhận ảnh, không nhận video và tài liệu.
+
 Ảnh tự nén, tự đổi tên. App giữ tệp 30 ngày rồi xoá, khách vẫn xem được trong khung chat của khách.
 
 **Xem ảnh to:** bấm vào ảnh khách gửi hay mình gửi. Bấm tiếp vào chỗ cần đọc thì phóng to thêm, kéo để xem. Bấm dấu nhân để đóng.
@@ -3416,6 +3418,25 @@ Khách vừa nhắn Facebook, vừa nhắn Instagram, Zalo thì danh sách chỉ
 - Gộp nhầm: chọn kênh cần tách ở Trả lời qua, mở thẻ Thông tin, bấm Đổi hoặc bỏ nối, chọn [[Bỏ nối hồ sơ]]. Tin của hai bên không mất.
 - Giai đoạn, xếp loại là của từng kênh. Mã QR, link thẻ gửi ra kênh đang chọn.
 
+## Chat tư vấn khách: đọc xong là rời Chưa trả lời, đánh dấu chưa đọc
+Từ khoá: đọc rồi vẫn ở chưa trả lời, đánh dấu chưa đọc, chưa đọc như Pancake, đã đọc chưa trả lời, danh sách chưa trả lời dài, sót khách
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách (/chat-tu-van-khach) | [[Việc khác]], [[Đánh dấu chưa đọc]] |
+
+Chưa trả lời chỉ còn khách có tin chưa ai đọc. Một người mở đọc là khách rời danh sách ở mọi máy; khách nhắn tiếp thì hiện lại.
+
+**Các bước**
+1. Đọc rồi nhưng chưa trả lời ngay được: bấm [[Việc khác]] (nút ba chấm ở đầu khung chat), chọn [[Đánh dấu chưa đọc]]. Khách trở lại Chưa trả lời.
+2. Cuối ca bấm chip trạng thái, chọn [[Đã đọc, chưa trả lời]] để xem lại khách đã đọc mà chưa ai trả lời.
+
+**Lưu ý**
+- Khung chat để mở sẵn trên máy tính thì tin mới tới vẫn là chưa đọc, tới khi có người chạm hoặc cuộn trong khung.
+- Số trên ô ở trang chủ, chuông Chat khách và nút Khách chờ tiếp theo đếm cùng một cách.
+- Khách hẹn báo sau thì dùng [[Hứa nhắn lại]] để máy nhắc đúng giờ.
+- Tin máy tự gửi (xác nhận đơn, báo giao bánh) không tính là đã trả lời.
+
 ## Chat tư vấn khách: khách chờ tiếp theo, gõ / ra câu mẫu
 Từ khoá: khách trả lời tin nào, trích tin, chưa trả lời in đậm, khách chờ tiếp theo, chờ lâu nhất, sót khách, chưa trả lời, câu mẫu, gõ dấu gạch chéo, phím tắt, nút mờ, trả lời nhanh
 
@@ -3433,7 +3454,7 @@ Từ khoá: khách trả lời tin nào, trích tin, chưa trả lời in đậm
 - Nút gửi bị mờ: kênh chưa bật gửi hoặc đã hết giờ nhắn, dòng chữ phía trên nói rõ lý do. Vẫn lên đơn được.
 - Số đỏ cạnh giờ là số tin mới. Đổi giai đoạn, loại chat ở đầu khung chat.
 - Khách bấm Trả lời một tin cũ thì trong tin có khung ghi tin đó. Bấm khung là nhảy tới tin gốc.
-- Dòng tin in đậm trong danh sách là chưa trả lời. Mở xem thì hết số đỏ, trả lời rồi mới hết đậm.
+- Dòng tin in đậm trong danh sách là còn tin chưa ai đọc. Mở xem là hết đậm và khách không còn được tính là đang chờ.
 
 ## Chat tư vấn khách: công ty hay xuất hoá đơn của khách
 Từ khoá: công ty của khách, xuất hoá đơn công ty, mã số thuế khách, thông tin xuất hoá đơn, email nhận hoá đơn, VAT

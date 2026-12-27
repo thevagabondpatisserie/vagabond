@@ -245,7 +245,7 @@ Khách được chia trong các chiến dịch đang chạy. Số đỏ trên ô
 - Dòng ghi khách đã rút đồng ý hoặc xin không nhận quảng cáo: không gọi, không nhắn, vẫn ghi kết quả được.
 - Không nghe máy hay Hẹn gọi lại thì khách chuyển sang Hẹn gọi lại.
 - Chọn Không muốn nhận tin nữa là khách bị loại khỏi mọi chiến dịch sau.
-- Bản 1112: chiến dịch, tin Zalo chuyển sang phân hệ Marketing.
+- Bản 1122: chiến dịch, tin Zalo chuyển sang phân hệ Marketing.
 
 ## Xem hiệu quả chiến dịch
 Từ khoá: hiệu quả chiến dịch, đo chiến dịch, doanh thu chiến dịch, nhóm đối chứng, mang về thêm, tỷ lệ mua, bình quân mỗi khách, đơn dùng mã, kết thúc chiến dịch, ROI

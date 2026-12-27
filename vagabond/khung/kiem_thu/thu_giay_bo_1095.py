@@ -115,7 +115,10 @@ def _giay():
 	dung("trứng ghi quả", "1,5 quả</td><td><span class=\"dvr\">quả</span>" in h)
 	dung("chỉ chỗ lấy", all(c in h for c in ("<b>bộ Dùng chung, mục B</b>", "<b>mục A tờ này</b>", "<b>bộ Bánh Hoa, mục A, Bếp Baker làm</b>", "(bộ Dùng chung, mục A)")))
 	dung("xấp Baker ghi làm cho bánh nào", "PHẦN BẾP BAKER LÀM CHO BÁNH" in h)
-	dung("số rất nhỏ không in thành 0", "0,005 gram" in h and "0,015 gram" in h)
+	dung("số rất nhỏ không in thành 0", "0,005 gram" in h)
+	# Anh Việt 27/12/2026: "Không cần cột 2 cái. Vẫn giữ mẫu trước đó." Hoa size 16 cần 3 cái, lớp phủ 30 gram một cái.
+	la("chỉ có cột cho 1 cái, không cột nhân sẵn", (sorted(set(re.findall(r"<th[^>]*>(Cho [^<]*)</th>", h))), "90 gram" in re.findall(r">([0-9.,]+ gram)<", h)), (["Cho 1 cái"], False))
+	la("số bánh cần làm vẫn ở đầu mục, cột cân nhắc ghi tổng", (h.count("Phiếu yêu cầu: 3 cái"), h.count("Cân lấy ra thật<small>tổng cả số bánh làm</small>")), (1, 4))
 	dung("bánh khuôn đã mở, có ô ghi số cái lấy sẵn", "Bánh Hoa Size 16, gồm:" in h and "CAP2" not in h)
 	dung("thoát tên", "Bánh &lt;Lá&gt;" in h and "<Lá>" not in h and "BÁNH &lt;LÁ&gt;" in h)
 	dung("nhắc số bánh vẫn ghi Sổ lệnh sản xuất", "Số bánh làm ra vẫn ghi ở Sổ lệnh sản xuất" in h)
@@ -149,3 +152,20 @@ def _tom_tat():
 		("Bánh Hoa", "BAWC90012", ["BAWC90012", "BAWC90016"], "Size 12: 2 cái, Size 16: 3 cái", [P, K]),
 		("Tart thử", "BANU90001", ["BANU90001"], "4 cái", [K])])
 	la("ngày trống", b.tom_tat_bo([], b.soan_bo([], {}, {}, {})), [])
+
+
+@ca("v1118 ảnh món ở góc tờ bộ bánh và phiếu thành phẩm, thiếu ảnh thì tờ như cũ")
+def _anh():
+	mon, btp, cai = _du_lieu()
+	mon[1]["anh"] = '/files/hoa "thu".jpg'
+	mon[2]["anh"] = "/private/files/la.jpg"
+	bo = _soan(mon, btp, cai)
+	la("size nào có ảnh thì cả bộ dùng ảnh đó, Dùng chung không có ảnh", {(x["ten"], bool(x["chung"])): x["anh"] for x in bo if x["anh"]},
+		{("Bánh Hoa", False): '/files/hoa "thu".jpg', ("Bánh <Lá>", False): "/private/files/la.jpg"})
+	h, so = b.html_bo(bo, "01/01/2096")
+	so_hoa = sum(len(b.chia_to(x)) for x in bo if x["ten"] == "Bánh Hoa" and not x["chung"])
+	la("mỗi tờ của Bánh Hoa một ảnh, địa chỉ được thoát, ảnh riêng tư không in", re.findall(r'class="anhmon" src="([^"]*)"', h), ["/files/hoa &quot;thu&quot;.jpg"] * so_hoa)
+	la("thêm ảnh không thêm tờ", so, b.html_bo([dict(x, anh="") for x in bo], "01/01/2096")[1])
+	tp = {"ma": "BAWC90016", "ten": "Bánh Hoa", "tp": 1, "bom": "BOM-GIA", "me": 1, "dvt": "Cái", "dong": []}
+	la("phiếu thành phẩm: có ảnh, thiếu ảnh, địa chỉ lạ", [g.html_can_me_in_san([dict(tp, anh=a)], 1).count("<img") for a in ("https://anh.example/a.jpg", None, "javascript:alert(1)")], [1, 0, 0])
+	la("chữ đầu phiếu còn nguyên khi có ảnh", [g.html_can_me_in_san([dict(tp, anh=a)], 1).count("<h1>Bánh Hoa</h1>") for a in ("/files/a.jpg", "")], [1, 1])

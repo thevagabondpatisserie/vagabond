@@ -1,4 +1,3 @@
-from vagabond.danh_ba_o import bo_cuc
 """v1101 tách phân hệ Khách hàng và Marketing (anh Việt 27/12/2026, chọn trên thẻ).
 
 Anh hỏi: "Màn hình của nhân viên sales sao lại hiển thị phân hệ marketing nhỉ?". Đo trên v1094:
@@ -9,6 +8,7 @@ import json
 import os
 import subprocess
 
+from vagabond.danh_ba_o import bo_cuc
 from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
 
 gia_lap()
