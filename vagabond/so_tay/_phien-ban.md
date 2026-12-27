@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1092
+## v1094
 - Tìm mã hàng trong ô chọn: gõ vài chữ đầu
 - Gom mã theo hãng về một mã chung
 Mới: Gõ tên hãng vào ô tìm món thì ra món, dù tên món không ghi hãng. Ví dụ gõ Anchor ra Whipping cream. | Tìm mã hàng trong ô chọn: gõ vài chữ đầu
