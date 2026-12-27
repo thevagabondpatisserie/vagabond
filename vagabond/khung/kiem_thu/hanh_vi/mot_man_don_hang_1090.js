@@ -93,7 +93,7 @@ function napApp(vai, rong) {
   g.hasRole = function (v) { return vai.indexOf(v) >= 0; };
   a.g = g; a.tl = tl;
   a.den = function () { var x = g.__den.slice(); g.__den.length = 0; return JSON.parse(JSON.stringify(x)); };
-  a.ghi = function () { var x = a.goi.filter(function (y) { return !/danh_sach|ds_shipper|ds_diem_pickup/.test(y[0]); }); a.goi = []; return x; };
+  a.ghi = function () { var x = a.goi.filter(function (y) { return !/danh_sach|ds_shipper|ds_diem_pickup|dau_chong_nham/.test(y[0]); }); a.goi = []; return x; };
   a.dinh = function () { return vm.runInContext('S.stack[S.stack.length - 1].name', g); };
   a.mo = async function (man) { await g.reset(g.scrHome); g.go(g[man || 'scrSoDonDatTruoc']); await nghi(); a.goi = []; };
   a.the = function (ma) { return tl.querySelectorAll('[data-sddthe]').filter(function (x) { return x.getAttribute('data-sddthe').split(':')[1] === ma; })[0]; };
@@ -343,10 +343,21 @@ async function phanCong(a, ma) { a.sheet = []; await a.bam(a.nut(ma)); a.sheet[0
 
   /* T8 kiểm hộp. */
   c.g.vdChupAnh = function (cb) { cb('anh'); }; c.g.vdUpload = function (b, dt, ten, o) { return Promise.resolve('/private/files/' + ten + '-' + o); };
+  c.dap['van_don.dau_chong_nham'] = { mon: [{ ten: 'Bánh A', sl: 1 }], loi_chuc: '', dau_hop: 'd1' };
   c.ghi(); await c.mo(); c.g.sddLam(c.ds[0], 'hop'); await nghi(); var hop = bang(c);
   await c.bam(hop.querySelector('[data-hopanh]')); la('T8 chưa tích đủ thì chưa chụp', [c.ghi(), /Còn 2 dòng/.test(hop.querySelector('[data-hopanh]').textContent)], [[], true]);
   for (var o8 of hop.querySelectorAll('[data-dctich]')) await c.bam(o8);
-  await c.bam(hop.querySelector('[data-hopanh]')); la('T8 đủ thì chụp, lưu đúng đơn', c.ghi(), [['van_don.kiem_hop', { name: 'VD-A1', file_url: '/private/files/VD-A1-anh_kiem_hop' }]]);
+  await c.bam(hop.querySelector('[data-hopanh]')); la('T8 đủ thì chụp, lưu đúng đơn, kèm dấu của bản đang hiện', c.ghi(), [['van_don.kiem_hop', { name: 'VD-A1', file_url: '/private/files/VD-A1-anh_kiem_hop', dau: 'd1' }]]);
+  /* Codex c9d70f9: món đổi sau khi màn hiện, hoặc trong lúc đang kiểm. */
+  c.dap['van_don.dau_chong_nham'] = { mon: [{ ten: 'Bánh Vừa Đổi', sl: 3 }], loi_chuc: '', dau_hop: 'd2' }; c.dap['van_don.kiem_hop'] = { doi_tiep: 1 };
+  c.g.sddLam(c.ds[0], 'hop'); await nghi(); hop = bang(c);
+  la('T8 mở bảng là đọc nội dung mới nhất', [/Bánh Vừa Đổi/.test(hop.textContent), /Bánh A/.test(hop.textContent)], [true, false]);
+  for (o8 of hop.querySelectorAll('[data-dctich]')) await c.bam(o8);
+  c.dap['van_don.dau_chong_nham'] = { mon: [{ ten: 'Bánh Đổi Lần Hai', sl: 1 }], loi_chuc: '', dau_hop: 'd3' };
+  await c.bam(hop.querySelector('[data-hopanh]')); hop = bang(c);
+  la('T8 đơn đổi lúc đang kiểm: chưa ghi là đã kiểm, mở lại bảng với món mới, phải tích lại', [/vừa đổi/.test(c.toast.pop()), /Bánh Đổi Lần Hai/.test(hop.textContent), /Còn 2 dòng/.test(hop.querySelector('[data-hopanh]').textContent)], [true, true, true]);
+  hop.remove(); c.ghi(); await c.mo();
+  c.g.sddLam(c.ds.filter(function (r) { return r.ma === 'D1'; })[0], 'lay'); await nghi(); la('T7 trao bánh cũng theo món mới nhất', /Bánh Đổi Lần Hai/.test(bang(c).textContent), true); bang(c).remove();
 
   /* T2 tự làm mới. */
   await c.mo();

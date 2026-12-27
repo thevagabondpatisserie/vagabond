@@ -100,6 +100,11 @@ def dau(anh):
 	return hashlib.sha1(json.dumps(anh, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:12]
 
 
+def dau_hop(anh):
+	"""Dấu của phần phải đối chiếu khi mở hộp: món, số lượng, lời chúc. Khớp với cách so ở hop()."""
+	return dau({"mon": [[m[0], m[2]] for m in anh.get("mon") or []], "loi_chuc": anh.get("loi_chuc") or ""})
+
+
 def doc_chup(v):
 	try:
 		v = json.loads(v or "{}")

@@ -73,6 +73,8 @@ def _hop():
 	la("đổi lời chúc", c.hop(bc, doi), 2)
 	la("đổi số lượng", c.hop(bc, c.chup(DON, [dict(MON[0], sl=1), MON[1]])), 2)
 	la("Đã báo không thay cho mở hộp", c.hop(c.da_bao(bc, doi), doi), 2)
+	la("dấu đối chiếu đổi khi đổi món, lời chúc; không đổi khi đổi giờ", [c.dau_hop(c.chup(d, m)) == c.dau_hop(c.chup(DON, MON)) for d, m in (
+		(dict(DON, tag_gio="15h"), list(reversed(MON))), (dict(DON, ghi_chu_in="Chúc mừng"), MON), (DON, MON[:1]))], [True, False, False])
 	la("kiểm hộp không phải là đơn đổi sau phân công", c.doi(bc, doi), None)
 
 

@@ -31068,8 +31068,19 @@ function vdKhoiDoiChieu(o, tich) {
       dong('<span style="flex:1;min-width:0">Đơn chưa có danh sách món, xem lại đơn gốc.</span>')) +
     dong('<span style="flex:1;min-width:0;overflow-wrap:anywhere">' + (o.loi_chuc ? 'Lời chúc: <b style="color:#6d28d9">' + h(o.loi_chuc) + '</b>' : 'Không có lời chúc') + '</span>');
 }
+/* Đọc lại món, lời chúc ngay lúc mở bảng đối chiếu: đơn có thể vừa đổi sau khi màn hiện ra.
+   Lời chúc theo luật chung của sổ đơn: vận đơn thắng khi có giá trị, đơn gốc bù chỗ trống (o.vd: o đã lấy từ vận đơn).
+   Trả kèm dau là dấu của đúng nội dung sẽ hiện, để lúc lưu máy chủ biết đã đối chiếu bản nào. */
+async function vdDocHop(o) {
+  busy(true);
+  try {
+    var m = await api('vagabond.van_don.dau_chong_nham', { name: o.name });
+    return Object.assign({}, o, { mon: (m.mon || []).length ? m.mon : o.mon, loi_chuc: m.loi_chuc || (o.vd ? '' : o.loi_chuc), dau: m.dau_hop });
+  } finally { busy(false); }
+}
 /* Trước khi ghi Khách đã lấy: đối chiếu để không trao nhầm hộp cho khách trùng tên. Trả true là đúng khách, đúng hộp. */
-function vdHoiTrao(o) {
+async function vdHoiTrao(o) {
+  try { o = await vdDocHop(o); } catch (e) {} /* đọc hỏng thì đối chiếu bằng nội dung đang có, không giữ khách chờ */
   return new Promise(function (xong) {
     var ov = sddSheet('<div style="font-size:18px;font-weight:800;margin-bottom:10px">Trao đúng bánh cho đúng khách</div>' + vdKhoiDoiChieu(o) +
       '<button class="btn" type="button" data-dcok style="margin:14px 0 0;min-height:48px">Đúng rồi, khách đã lấy</button>' +
@@ -31084,7 +31095,9 @@ function vdHoiTrao(o) {
 }
 /* Kiểm hộp trước khi rời tiệm: tích từng món, lời chúc rồi chụp một ảnh. boQua: chữ của nút đi tiếp không kiểm (chỉ nhắc, không chặn).
    xong(k): 'da' đã lưu ảnh, 'bo' bấm bỏ qua. */
-function vdKiemHop(o, xong, boQua) {
+async function vdKiemHop(o, xong, boQua) {
+  try { o = await vdDocHop(o); }
+  catch (e) { baoTin((e && e.message) || 'Chưa đọc được đơn, thử lại.'); if (boQua) xong('bo'); return; }
   var ov = sddSheet('<div style="font-size:18px;font-weight:800">Kiểm hộp trước khi rời tiệm</div>' +
     '<div style="font-size:14px;color:#475467;line-height:1.5;margin:4px 0 10px">Mở hộp, tích từng dòng đúng với bánh, rồi chụp một ảnh.</div>' + vdKhoiDoiChieu(o, 1) +
     '<button class="btn" type="button" data-hopanh style="margin:14px 0 0;min-height:48px"></button>' +
@@ -31109,8 +31122,10 @@ function vdKiemHop(o, xong, boQua) {
       busy(true);
       try {
         var url = await vdUpload(blob, 'Van Don', o.name, 'anh_kiem_hop');
-        await api('vagabond.van_don.kiem_hop', { name: o.name, file_url: url });
-        busy(false); ov.remove(); toast('Đã lưu ảnh kiểm hộp.', 3000);
+        var kq = await api('vagabond.van_don.kiem_hop', { name: o.name, file_url: url, dau: o.dau });
+        busy(false); ov.remove();
+        if (kq && kq.doi_tiep) { toast('Món hoặc lời chúc vừa đổi. Đối chiếu lại với hộp rồi chụp ảnh.', 5000); return vdKiemHop(o, xong, boQua); }
+        toast('Đã lưu ảnh kiểm hộp.', 3000);
       } catch (er) { busy(false); return baoTin((er && er.message) || 'Chưa lưu được ảnh, chụp lại.'); }
       xong('da');
     });
@@ -31298,7 +31313,7 @@ async function scrVdView(name) {
   /* Đơn đổi sau khi phân công, hộp đã kiểm chưa: đọc hỏng thì màn vẫn mở như thường. */
   var cn = {};
   if (d.trang_thai !== 'Huỷ') { try { cn = await api('vagabond.van_don.dau_chong_nham', { name: name }) || {}; } catch (eN) { cn = {}; } if (!conMan()) return; }
-  var hopO = { name: name, khach: d.khach, ma: d.ma_don || name, sdt: d.sdt, loi_chuc: d.ghi_chu_in, mon: (d.mon || []).map(function (m) { return { ten: m.ten || m.ma_hang, sl: m.so_luong, anh: (cn.anh || {})[m.ma_hang] || '' }; }) };
+  var hopO = { vd: 1, name: name, khach: d.khach, ma: d.ma_don || name, sdt: d.sdt, loi_chuc: d.ghi_chu_in, mon: cn.mon || (d.mon || []).map(function (m) { return { ten: m.ten || m.ma_hang, sl: m.so_luong }; }) };
   /* v617: thanh tiến độ 1-2-3-4 của vận đơn, ngay đầu màn (anh Việt 28/10/2026). */
   var vdB = buocVanDon(d);
   var html = vdKhoiDoi(cn.doi, isSales()) + '<div class="card" data-vdbuoc="1" style="padding:12px 10px 10px">' + veBuoc(vdB.buoc, vdB.hienTai, 'Tiến độ vận đơn') + '</div>' +

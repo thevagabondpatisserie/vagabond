@@ -98,8 +98,20 @@ def _doi():
 	_la_nguoi(giao, nhan_vien)
 	_la_nguoi(la_mat, lambda: _bi_chan("người khác đọc dấu đơn không phải của mình", lambda: van_don.dau_chong_nham(x)))
 	_la_nguoi(sales, bao)
-	khong_nem("in phiếu", lambda: _la_nguoi(sales, lambda: van_don.phieu_in(json.dumps([x]))))
-	dung("in phiếu có bản chụp", "in" in chong_nham.doc_chup(_o(x, "ban_chup")[0]))
+	# Đơn đổi địa chỉ đúng lúc đang dựng phiếu: phiếu in địa chỉ cũ thì bản chụp cũng phải là địa chỉ cũ.
+	qr = van_don._qr_svg
+
+	def doi_giua_chung(link):
+		frappe.db.set_value("Van Don", x, "dia_chi", "10 Đường Vừa Đổi")
+		return qr(link)
+
+	try:
+		van_don._qr_svg = doi_giua_chung
+		phieu = khong_nem("in phiếu", lambda: _la_nguoi(sales, lambda: van_don.phieu_in(json.dumps([x]))))
+	finally:
+		van_don._qr_svg = qr
+	la("bản chụp khớp tờ phiếu", (phieu[0]["dia_chi"], chong_nham.doc_chup(_o(x, "ban_chup")[0])["in"]["anh"]["dia_chi"]), ("9 Đường Khác", "9 Đường Khác"))
+	_la_nguoi(sales, lambda: dung("phiếu sai địa chỉ thì có dấu", "dia_chi" in [i["k"] for i in dau()["ds"]]))
 
 
 @ca("v1090 thật T8: kiểm hộp chỉ nhận ảnh hộp của đúng đơn; đổi món thì phải kiểm lại; gỡ ảnh thì về chưa kiểm")
@@ -109,15 +121,24 @@ def _hop():
 	x, y = _don("N4", ngay, shipper=giao, mon=MON), _don("N5", ngay, shipper=giao)
 	dung_anh, nham_don, nham_o = _tep(x, "anh_kiem_hop"), _tep(y, "anh_kiem_hop"), _tep(x, "anh_giao")
 
+	def dau():
+		return van_don.dau_chong_nham(x)["dau_hop"]
+
 	def lam():
 		for f in (nham_don, nham_o):
 			try:
-				van_don.kiem_hop(x, f.file_url)
+				van_don.kiem_hop(x, f.file_url, dau())
 				dung("ảnh không đúng: phải bị chặn", False)
 			except frappe.ValidationError:
 				frappe.local.message_log = []
 		la("chưa kiểm", van_don.dau_chong_nham(x)["hop"], 0)
-		khong_nem("kiểm hộp", lambda: van_don.kiem_hop(x, dung_anh.file_url))
+		# Bảng đang hiện 2 bánh, đơn đổi thành 4 trước lúc lưu: không được ghi là đã kiểm.
+		cu = dau()
+		frappe.db.set_value("Van Don Mon", {"parent": x}, "so_luong", 4)
+		la("món đổi lúc đang kiểm", (van_don.kiem_hop(x, dung_anh.file_url, cu), van_don.dau_chong_nham(x)["hop"], _o(x, "anh_kiem_hop")),
+			({"doi_tiep": 1}, 0, ("",)))
+		la("thiếu dấu cũng không ghi", van_don.kiem_hop(x, dung_anh.file_url), {"doi_tiep": 1})
+		khong_nem("kiểm hộp", lambda: van_don.kiem_hop(x, dung_anh.file_url, dau()))
 		la("đã kiểm, ghi người kiểm", (van_don.dau_chong_nham(x)["hop"], _o(x, "kiem_hop_boi", "anh_kiem_hop")), (1, (giao, dung_anh.file_url)))
 
 	_la_nguoi(giao, lam)

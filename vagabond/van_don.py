@@ -1491,7 +1491,7 @@ def phieu_in(names):
 		names = json.loads(names)
 	if not names:
 		frappe.throw("Chưa chọn vận đơn nào để in.")
-	ra = []
+	ra, da_in = [], {}
 	for nm in names[:60]:
 		_kiem_ten(nm)
 		d = frappe.db.get_value(
@@ -1530,6 +1530,8 @@ def phieu_in(names):
 				limit_page_length=100,
 			)
 		]
+		# Bản chụp lấy từ chính dữ liệu đang dựng phiếu, không đọc lại: đơn đổi giữa chừng thì dấu nhắc vẫn hiện.
+		da_in[d.name] = chong_nham.chup(d, [{"ma": m["item_code"], "ten": m["item_name"], "sl": m["qty"]} for m in d["mon"]])
 		if not d["mon"] and d.hoa_don:
 			d["mon"] = frappe.get_all(
 				"Sales Invoice Item",
@@ -1541,7 +1543,7 @@ def phieu_in(names):
 		d["duong_dan"] = "%s/bep?vd=%s" % (frappe.utils.get_url().rstrip("/"), d.name)
 		d["qr"] = _qr_svg(d["duong_dan"])
 		ra.append(d)
-	_chup_in([d["name"] for d in ra])
+	_chup_in(da_in)
 	# giu dung thu tu tuyen de shipper cam xap giay la chay theo thu tu
 	ra.sort(key=lambda x: (x.get("chuyen") or "", x.get("thu_tu") or 999, x.get("tag_gio") or ""))
 	return ra
@@ -1803,20 +1805,21 @@ def chup_gan(doc):
 		boi=_ten_nguoi(frappe.session.user), cho=cho, luc=str(now_datetime())[:19])
 
 
-def _chup_in(names):
-	"""Ghi bản chụp lúc in phiếu. Hỏng thì vẫn in được, chỉ mất dấu nhắc đổi."""
+def _chup_in(da_in):
+	"""Ghi bản chụp lúc in phiếu. da_in: {vận đơn: nội dung đã lên phiếu}. Hỏng thì vẫn in được, chỉ mất dấu nhắc đổi."""
 	try:
-		for nm in sorted(set(names)):
-			doc = frappe.get_doc("Van Don", nm, for_update=True)
-			frappe.db.set_value("Van Don", nm, "ban_chup", chong_nham.ghi_chup(doc.get("ban_chup"), "in",
-				chong_nham.chup(doc, _mon_doc(doc)), luc=str(now_datetime())[:19]), update_modified=False)
+		for nm in sorted(da_in):
+			cu = frappe.db.get_value("Van Don", nm, "ban_chup", for_update=True)
+			frappe.db.set_value("Van Don", nm, "ban_chup",
+				chong_nham.ghi_chup(cu, "in", da_in[nm], luc=str(now_datetime())[:19]), update_modified=False)
 	except Exception:
 		frappe.log_error(title="van_don: bản chụp lúc in phiếu", message=frappe.get_traceback())
 
 
 @frappe.whitelist()
 def dau_chong_nham(name):
-	"""Chi tiết vận đơn: đơn đổi gì sau khi phân công, in phiếu; hộp đã kiểm chưa; ảnh món để đối chiếu hộp."""
+	"""Chi tiết vận đơn: đơn đổi gì sau khi phân công, in phiếu; hộp đã kiểm chưa.
+	Kèm món, lời chúc để đối chiếu hộp và dấu của đúng nội dung đó: bấm lưu ảnh thì gửi lại dấu."""
 	_kiem_quyen_xem()
 	doc = frappe.get_doc("Van Don", name)
 	_kiem_don(doc)
@@ -1825,7 +1828,9 @@ def dau_chong_nham(name):
 	ma = sorted({m.ma_hang for m in doc.get("mon") or [] if m.ma_hang})
 	anh = {i.name: i.image for i in frappe.get_all("Item", filters={"name": ["in", ma]}, fields=["name", "image"],
 		ignore_permissions=True) if i.image} if ma else {}
-	return {"doi": chong_nham.doi(doc.get("ban_chup"), nay) if con else None, "hop": chong_nham.hop(doc.get("ban_chup"), nay), "anh": anh}
+	return {"doi": chong_nham.doi(doc.get("ban_chup"), nay) if con else None, "hop": chong_nham.hop(doc.get("ban_chup"), nay),
+		"loi_chuc": nay["loi_chuc"], "mon": [{"ten": m.ten or m.ma_hang, "sl": m.so_luong, "anh": anh.get(m.ma_hang) or ""} for m in doc.get("mon") or []],
+		"dau_hop": chong_nham.dau_hop(nay)}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -1843,8 +1848,10 @@ def da_bao_doi(name, dau):
 
 
 @frappe.whitelist(methods=["POST"])
-def kiem_hop(name, file_url=None):
-	"""Đã mở hộp đối chiếu món, lời chúc và chụp một ảnh trước khi bánh rời tiệm."""
+def kiem_hop(name, file_url=None, dau=None):
+	"""Đã mở hộp đối chiếu món, lời chúc và chụp một ảnh trước khi bánh rời tiệm.
+	dau: dấu của nội dung đã hiện trong bảng (dau_chong_nham). Món hay lời chúc đổi lúc đang kiểm
+	thì chưa ghi, màn mở lại bảng với nội dung mới."""
 	_kiem_quyen_xem()
 	doc = frappe.get_doc("Van Don", name, for_update=True)
 	_kiem_don(doc)
@@ -1853,10 +1860,13 @@ def kiem_hop(name, file_url=None):
 	if not file_url or not frappe.db.exists("File", {"file_url": file_url, "attached_to_doctype": "Van Don",
 			"attached_to_name": name, "attached_to_field": "anh_kiem_hop"}):
 		frappe.throw("Chưa có ảnh hộp bánh của đơn này. Chụp lại rồi bấm lưu.")
+	nay = chong_nham.chup(doc, _mon_doc(doc))
+	if chong_nham.dau_hop(nay) != str(dau or ""):
+		return {"doi_tiep": 1}
 	doc.anh_kiem_hop = file_url
 	doc.kiem_hop_luc = now_datetime()
 	doc.kiem_hop_boi = frappe.session.user
-	doc.ban_chup = chong_nham.ghi_chup(doc.get("ban_chup"), "hop", chong_nham.chup(doc, _mon_doc(doc)))
+	doc.ban_chup = chong_nham.ghi_chup(doc.get("ban_chup"), "hop", nay)
 	doc.flags.ignore_permissions = True
 	doc.save()
 	return {"name": doc.name, "kiem_hop_luc": str(doc.kiem_hop_luc)[:19]}
