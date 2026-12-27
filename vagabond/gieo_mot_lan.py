@@ -1,7 +1,7 @@
 """Mốc riêng cho dữ liệu gieo, không dùng 0, ô trống hay bảng rỗng làm dấu.
 
 Phân biệt lô Patch Log cài mới với nâng cấp, không chỉ nhìn tên patch.
-Lô cài trước v1104 có thể đã được mã cũ gieo: giữ phần người dùng đã xoá.
+Lô cài trước v1123 có thể đã được mã cũ gieo: giữ phần người dùng đã xoá.
 Patch Log chỉ chứng minh site đã qua bản đó, không chứng minh từng bước đã
 thành công. Nếu lượt cũ từng lỗi, cần đối chiếu riêng thay vì phục hồi dữ liệu
 người dùng có thể đã chủ ý bỏ. Site mới ghi mốc sau khi gieo thành công.
@@ -38,10 +38,10 @@ def da_qua(khoa, tu_ban):
         reached = min(dates[id(d)] for v, d in eligible if v == earliest_version)
         if (reached - first).total_seconds() > 3600:
             return True
-        # Lô cài đã có mốc v1104: đây là site dùng cơ chế mốc riêng từ đầu.
+        # Lô cài đã có mốc v1123: đây là site dùng cơ chế mốc riêng từ đầu.
         # Nâng thêm bản không được biến lượt gieo chưa thành công thành đã gieo.
         installed = [v for v, d in versions if (dates[id(d)] - first).total_seconds() <= 3600]
-        return bool(installed) and max(installed) < 1104
+        return bool(installed) and max(installed) < 1123
     except (KeyError, ValueError, TypeError):
         return True
 
