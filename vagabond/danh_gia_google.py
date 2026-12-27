@@ -447,8 +447,12 @@ def soan(ten):
 	except Exception:
 		frappe.log_error(title="Đánh giá Google: AI soạn câu trả lời", message=frappe.get_traceback())
 		frappe.throw("AI chưa soạn được câu này. Bấm Soạn lại sau ít phút hoặc tự gõ câu trả lời.")
-	# AI chạy vài giây: trong lúc đó có câu mới được lưu thì giữ câu đó.
-	frappe.db.sql("update `tab%s` set nhap=%%s, nhap_boi=%%s where name=%%s and ifnull(nhap,'')=%%s" % DT, (chu, boi, d.name, d.nhap or ""))
+	# AI chạy vài giây: trong lúc đó người khác lưu câu khác, trả lời xong hay khách gỡ đánh giá thì giữ bản đó
+	# và nói rõ, không trả câu AI như đã lưu. Đọc sau khoá dòng để không lọt lượt lưu cùng lúc.
+	nay = frappe.db.get_value(DT, d.name, COT, as_dict=True, for_update=True)
+	if any((nay[o] or "") != (d[o] or "") for o in ("nhap", "tra_loi", "trang_thai")):
+		return {"giu": 1, "bao": "Đánh giá này vừa có người khác sửa, câu AI chưa được dùng. Xem câu đang có rồi bấm Soạn lại nếu cần.", "dong": _dong(nay)}
+	frappe.db.set_value(DT, d.name, {"nhap": chu, "nhap_boi": boi})
 	return {"nhap": chu, "nhap_boi": boi}
 
 

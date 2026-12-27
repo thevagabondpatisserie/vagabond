@@ -81010,7 +81010,8 @@ function dggHoSoHtml(kq) {
     return '<div style="display:flex;align-items:center;gap:8px;font-size:14px"><span style="flex:1;min-width:0;color:var(--ui-text-2,#475467)">' + h(x.ten) + '</span><b style="font-size:16px;color:var(--ui-ink,#101828)">' + (x.tb == null ? '-' : h(String(Math.round(x.tb * 10) / 10).replace('.', ','))) + '</b>' + dggMotSao(1) + '<span style="color:var(--ui-text-2,#475467)">' + money(x.tong) + ' đánh giá</span></div>';
   }).join('');
 }
-function dggVe() {
+/* Hàng chip lọc kèm số đếm, tách riêng để lúc gõ tìm thay được mà không đụng ô đang gõ. */
+function dggLocHtml() {
   var kq = dggKq || {}, so = function (ds, t) { var x = (ds || []).filter(function (y) { return y.t === t; })[0]; return x ? x.so : 0; };
   var tongTt = (kq.dem_tt || []).reduce(function (t, x) { return t + (x.t === 'Đã gỡ trên Google' ? 0 : x.so); }, 0);
   var c1 = DGG_TT.filter(function (x) { return x[0] === 'Chưa trả lời' || x[0] === 'Đã trả lời' || so(kq.dem_tt, x[0]) || DGG.tt === x[0]; }).map(function (x) {
@@ -81023,10 +81024,13 @@ function dggVe() {
     return ccNutChip('data-dggch="' + h(x.t) + '"', h(x.t), x.so, DGG.ch === x.t, '#075985');
   }).join('');
   var c4 = DGG_KHOANG.map(function (x) { return ccNutChip('data-dggkg="' + x[0] + '"', x[1], null, DGG.khoang === x[0], '#075985'); }).join('');
-  var hs = dggHoSoHtml(kq);
+  return locGon([{ ten: 'Trạng thái', html: ccHang(c1) }, { ten: 'Số sao', html: ccHang(c2) }, { ten: 'Cửa hàng', html: ccHang(c3) }, { ten: 'Khoảng ngày', ngay: 1, html: ccHang(c4) }]);
+}
+function dggVe() {
+  var kq = dggKq || {}, hs = dggHoSoHtml(kq);
   var k = frame('Đánh giá Google', dggBaoHtml(kq) + '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' + hs +
     '<input class="nt" id="dggTim" type="search" aria-label="Tìm đánh giá" placeholder="Tìm tên khách, nội dung" value="' + h(DGG.tim) + '" style="height:46px;text-align:left;font-size:15px;font-weight:400;padding:0 14px">' +
-    locGon([{ ten: 'Trạng thái', html: ccHang(c1) }, { ten: 'Số sao', html: ccHang(c2) }, { ten: 'Cửa hàng', html: ccHang(c3) }, { ten: 'Khoảng ngày', ngay: 1, html: ccHang(c4) }]) + '</div>' +
+    '<div id="dggLoc">' + dggLocHtml() + '</div></div>' +
     '<div id="dggDs">' + dggDsHtml() + '</div>' +
     (kq.noi ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);text-align:center;margin:6px 0">' + h(kq.luc ? 'Đọc từ Google lúc ' + dggLuc(kq.luc) + ', 15 phút một lần' : 'Hệ thống đọc từ Google 15 phút một lần') + '</div>' +
       '<button type="button" class="btn gh" data-dgglai="1" style="min-height:44px;margin:0 0 20px">Đọc lại từ Google</button>' : ''));
@@ -81052,13 +81056,16 @@ function dggVe() {
     }
   });
 }
-/* Gõ tìm: chỉ thay danh sách, không vẽ lại ô đang gõ (gõ telex không giật). */
+/* Gõ tìm: thay danh sách và số đếm trên chip, không vẽ lại ô đang gõ (gõ telex không giật). */
 async function dggTimLai(k) {
   var luot = ++dggLuot;
   try {
     var kq = await api(DGG_P + 'danh_sach', { tt: DGG.tt, sao: DGG.sao, cua_hang: DGG.ch, khoang: DGG.khoang, tim: DGG.tim });
     if (luot !== dggLuot || !k.isConnected) return;
     dggKq = kq; k.querySelector('#dggDs').innerHTML = dggDsHtml();
+    var loc = k.querySelector('#dggLoc'), mo = loc.querySelector('[data-lcgn][aria-expanded="true"]'), i = mo && mo.getAttribute('data-lcgn');
+    loc.innerHTML = dggLocHtml();
+    if (mo) locGonMo(loc, i); /* ô lọc đang sổ thì vẫn sổ */
   } catch (e) { if (luot === dggLuot) toast(errMsg(e), 4000); }
 }
 async function dggThem(k, nut) {
@@ -81137,8 +81144,10 @@ async function scrDggMo(ma, r) {
       if (ban) return;
       ban = 'soan';
       if (daGo && o().value.trim() && !(await hoiCo('Soạn lại?', 'Câu bạn đang gõ sẽ được thay bằng câu mới.', 'Soạn lại'))) { ban = ''; return; }
+      t.disabled = true; t.textContent = 'Đang soạn...';
+      await luu(); /* chữ của chính mình lưu xong rồi mới soạn, máy chủ khỏi tưởng người khác vừa sửa */
+      if (!k.isConnected || !o()) return;
       var truoc = o().value;
-      clearTimeout(hen); t.disabled = true; t.textContent = 'Đang soạn...';
       try {
         var s = await api(DGG_P + 'soan', { ten: ma });
         ban = '';
@@ -81147,6 +81156,7 @@ async function scrDggMo(ma, r) {
           t.disabled = false; t.textContent = 'Soạn lại'; daLuu = null; luu();
           toast('Đã giữ câu bạn đang gõ. Muốn câu AI thì bấm Soạn lại.', 4000); return;
         }
+        if (s.giu) { r = s.dong; daGo = false; ve(); toast(s.bao, 6000); return; }
         r.nhap = s.nhap; r.nhap_boi = s.nhap_boi; o().value = daLuu = s.nhap; daGo = false;
         k.querySelector('#dggGhi').textContent = dggGhi(r);
       } catch (e2) { toast(errMsg(e2), 5000); }

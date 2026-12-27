@@ -17,10 +17,10 @@ function khung(html) {
   var k = { isConnected: true, con: {}, _h: '' };
   Object.defineProperty(k, 'innerHTML', { get: function () { return k._h; }, set: function (v) {
     k._h = v; k.con = {};
-    ['dggChu', 'dggThan', 'dggGhi', 'dggDs', 'dggTim'].forEach(function (id) {
+    ['dggChu', 'dggThan', 'dggGhi', 'dggDs', 'dggLoc', 'dggTim'].forEach(function (id) {
       if (v.indexOf('id="' + id + '"') < 0) return;
       var m = id === 'dggChu' ? v.match(/<textarea[^>]*>([\s\S]*?)<\/textarea>/) : null;
-      k.con[id] = { value: m ? bo(m[1]) : '', innerHTML: '', textContent: '' };
+      k.con[id] = { value: m ? bo(m[1]) : '', innerHTML: '', textContent: '', querySelector: function () { return null; } };
     });
   } });
   k.querySelector = function (s) { return k.con[s.replace('#', '')] || null; };
@@ -44,7 +44,7 @@ function moi(traLoi, dongY) {
     hoiCo: function (t, than) { ra.hoi.push(than); if (typeof dongY === 'function') return dongY(); return Promise.resolve(dongY !== false); },
     hopKhung: function () { return {}; }, hoiChon: function () { return Promise.resolve(null); }, rndXemAnh: function () {},
     document: { querySelector: function () { return null; }, getElementById: function () { return null; }, activeElement: null },
-    setTimeout: function () { return 0; }, clearTimeout: function () {}, navigator: {}, localStorage: { getItem: function () { return ''; }, setItem: function () {} }
+    setTimeout: function (f) { ra.hen = f; return 0; }, clearTimeout: function () {}, navigator: {}, localStorage: { getItem: function () { return ''; }, setItem: function () {} }
   };
   g.VGB_SO_VE = 0; vm.createContext(g);
   vm.runInContext(doc('01-khung-app.js').match(/function vgbManNay\(man\) \{[\s\S]*?\n\}/)[0], g);
@@ -194,6 +194,34 @@ ca('AI đang soạn thì không gửi được; đang hỏi lại thì không so
   dung('không đồng ý thì mở khoá ô', g.ra.k.con.dggChu.readOnly === false);
   await bam(g, 'data-dgggui');
   dung('bấm lại vẫn hỏi', g.ra.hoi.length === 2);
+});
+ca('người khác lưu câu khác trong lúc AI soạn: hiện đúng câu đang lưu và nói rõ, không nhận câu AI (Codex #1108)', async function () {
+  var g = moi(function (m) { return m === 'soan' ? { giu: 1, bao: 'Vừa có người khác sửa.', dong: dong({ nhap: 'Câu của người khác', nhap_boi: 'Nhân Viên Giả' }) } : dong(); });
+  await g.scrDggMo('DGG-1', dong());
+  await bam(g, 'data-dggsoan');
+  dung('câu đang lưu', g.ra.k.con.dggChu.value === 'Câu của người khác' && g.ra.k.innerHTML.indexOf('Nhân Viên Giả') >= 0);
+  dung('nói rõ', g.ra.toast.indexOf('Vừa có người khác sửa.') >= 0);
+  await bam(g, 'data-dggsoan');
+  dung('bấm Soạn lại được ngay', g.ra.api.filter(function (x) { return x[0] === 'soan'; }).length === 2);
+});
+ca('chữ vừa gõ được lưu xong rồi mới nhờ AI soạn', async function () {
+  var tha, g = moi(function (m) { return m === 'luu_nhap' ? new Promise(function (r) { tha = r; }) : m === 'soan' ? { nhap: 'Câu AI', nhap_boi: 'AI' } : dong(); });
+  await g.scrDggMo('DGG-1', dong());
+  var o = g.ra.k.con.dggChu; o.value = ''; o.oninput();
+  var p = bam(g, 'data-dggsoan'); await nho();
+  dung('chưa soạn khi chưa lưu xong', !g.ra.api.some(function (x) { return x[0] === 'soan'; }) && tha);
+  tha({ ok: 1 }); await p;
+  dung('nhận câu AI', o.value === 'Câu AI');
+});
+ca('gõ tìm: số trên chip đổi theo kết quả, ô đang gõ giữ nguyên (Codex #1108)', async function () {
+  var g = moi(function (m, a) { return a.tim ? kq({ dem_tt: [{ t: 'Chưa trả lời', so: 3 }, { t: 'Đã trả lời', so: 4 }] }) : kq({ dem_tt: [{ t: 'Chưa trả lời', so: 34 }, { t: 'Đã trả lời', so: 6 }] }); });
+  await g.scrDanhGiaGoogle();
+  dung('trước khi tìm', g.ra.k.innerHTML.indexOf('34') >= 0);
+  var k = g.ra.k, o = k.con.dggTim; o.value = 'khô'; o.oninput(); g.ra.hen(); await nho(); await nho();
+  dung('gửi chữ tìm', g.ra.api[1][1].tim === 'khô');
+  var s = k.con.dggLoc.innerHTML;
+  dung('chip theo số mới', s.indexOf('data-dggtt') >= 0 && s.indexOf('34') < 0 && />[^<]*3\b/.test(s));
+  dung('không vẽ lại màn, ô còn nguyên', g.ra.k === k && k.con.dggTim === o && o.value === 'khô');
 });
 ca('Google đã có câu khác lúc bấm Gửi: không lùi, hiện câu đó, chữ của mình còn nguyên', async function () {
   var g = moi(function (m) { return m === 'gui' ? { ok: 0, da_co: 1, bao: 'Đã có câu khác.', dong: dong({ trang_thai: 'Đã trả lời', tra_loi: 'Câu người khác', tra_loi_luc: '2026-12-27 10:00:00' }) } : dong(); });

@@ -113,8 +113,10 @@ def _():
 			D.luu_nhap(c["R1"].name, "Gõ lúc AI chạy")
 			return "Câu AI"
 		with patch.object(hop_thu_tro_ly, "_goi", ai):
-			D.soan(c["R1"].name)
+			kq = D.soan(c["R1"].name)
 		la("AI xong muộn không đè câu vừa lưu", _cua(hs)["R1"].nhap, "Gõ lúc AI chạy")
+		la("và nói rõ, trả đúng câu đang lưu chứ không trả câu AI", (kq.get("giu"), kq["dong"]["nhap"], "nhap" in kq), (1, "Gõ lúc AI chạy", False))
+		la("không ai chen vào thì câu AI được lưu", (D.soan(c["R1"].name)["nhap"], _cua(hs)["R1"].nhap), ("Trân trọng cảm ơn Quý khách.",) * 2)
 		la("không đè, không soạn đánh giá cũ", (c["R2"].nhap, c["R3"].nhap or ""), ("Sales đang gõ", ""))
 
 
