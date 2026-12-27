@@ -99,7 +99,12 @@ def _nho_da_mua_1098():
 		_ghi(ax)
 		la("hãng trong bảng nối tên hàng", tim(h3), [w.mon])
 		la("ô chọn ERPNext", _tim(h1, CHUNG_Q), [w.mon])
-		hd = frappe.db.get_value("Purchase Invoice Item", {"item_code": w.mon, "ten_hang_ncc": ["like", "%" + h1 + "%"]}, "parent")
+		hd, dong = frappe.db.get_value("Purchase Invoice Item", {"item_code": w.mon, "ten_hang_ncc": ["like", "%" + h1 + "%"]}, ["parent", "name"])
+		if frappe.db.has_column("Purchase Invoice Item", "vgb_mon_may_doan"):
+			frappe.db.set_value("Purchase Invoice Item", dong, "vgb_mon_may_doan", w.mon, update_modified=False)
+			la("dòng máy đoán chưa chốt", tim(h1), [])
+			frappe.db.set_value("Purchase Invoice Item", dong, "vgb_mon_may_doan", "", update_modified=False)
+			la("chốt rồi thì nhớ lại", tim(h1), [w.mon])
 		frappe.get_doc("Purchase Invoice", hd).cancel()
 		la("hoá đơn đã huỷ", tim(h1), [])
 	finally:

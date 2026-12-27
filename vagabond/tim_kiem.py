@@ -63,6 +63,9 @@ O_HANG = "custom_thuong_hieu"
 # Chữ hay gặp trong tên hàng trên hoá đơn mà không giúp nhận ra hãng.
 _CHU_BAO_BI = ("tui thung loai hieu hang lieu lit chai lon hop goi bich loc khay giay vien thoi khoi cuon pack box bag "
 	"ctn pcs pet gram kilogram mien nga nhat ban nhap khau dung").split()
+# Lời máy đoán mã còn sót ở mô tả của dòng mà người đã chốt mã.
+_LOI_DOAN = re.compile(r"\[Máy đoán Món [^\]]*\]")
+SO_TEN_CHUNG = 5
 KHOA_DA_MUA = "vgb_chu_da_mua"
 GIU_DA_MUA = 1800
 # Kieu o duoc phep lam cot tim tu man hinh (xem `tim`).
@@ -220,17 +223,17 @@ def chu_da_mua(da_mua, ten_mon):
 	ra món mà không ai phải khai ô hãng (anh Việt chốt 27/12/2026).
 
 	da_mua: [(mã, tên hàng nhà cung cấp ghi)]; ten_mon: tên các món đang dùng. Máy không biết
-	chữ nào là hãng nên bỏ mọi chữ có trong tên món (sữa, kem, bột), chữ bao bì và chữ có số:
-	phần còn lại là hãng, dòng hàng. Giữ cả chữ "sữa" thì gõ "sữa" sẽ ra kem, phô mai."""
-	chung = set(_CHU_BAO_BI)
+	chữ nào là hãng nên bỏ chữ chung (có trong tên của từ SO_TEN_CHUNG món: sữa, kem, bột), chữ
+	bao bì và chữ có số: phần còn lại là hãng, dòng hàng. Giữ cả chữ "sữa" thì gõ "sữa" sẽ ra
+	kem, phô mai. Hãng còn nằm trong tên vài món khác thì vẫn được nhớ (Codex #1080)."""
+	dem = {}
 	for t in ten_mon or []:
-		chung.update(chuan(t).split())
+		for c in set(chuan(t).split()):
+			dem[c] = dem.get(c, 0) + 1
+	chung = set(_CHU_BAO_BI) | {c for c, n in dem.items() if n >= SO_TEN_CHUNG}
 	ra = {}
 	for ma, ten in da_mua or []:
-		# Dòng máy mới đoán mã, chưa ai xác nhận: học theo là nhớ sai hãng cho món.
-		if "Máy đoán" in str(ten or ""):
-			continue
-		for t in chuan(ten).split():
+		for t in chuan(_LOI_DOAN.sub(" ", str(ten or ""))).split():
 			if ma and len(t) >= TU_NGAN and t.isalpha() and t not in chung and t not in ra.setdefault(ma, []):
 				ra[ma].append(t)
 	return {ma: " ".join(ds) for ma, ds in ra.items() if ds}
@@ -309,15 +312,20 @@ def _ten_mon_dang_dung():
 
 def _ten_da_mua():
 	"""[(mã, tên hàng nhà cung cấp ghi)] từ bảng nối tên hàng, hoá đơn mua và đơn mua chưa huỷ."""
+	from vagabond.dvt_mua import dong_may_doan_chua_chot
+
 	ra = []
 	for dt, cot in (("MInvoice NCC Map", ("ten_ncc",)), ("Purchase Invoice Item", ("ten_hang_ncc", "description")),
 			("Purchase Order Item", ("vgb_hang_mua",))):
 		if not frappe.db.exists("DocType", dt):
 			continue
-		for c in cot:
-			if frappe.db.has_column(dt, c):
-				ra += frappe.get_all(dt, filters={"item_code": ["!=", ""], c: ["!=", ""], "docstatus": ["<", 2]},
-					fields=["item_code", c], distinct=True, order_by=None, limit_page_length=0, as_list=True)
+		cot = [c for c in cot if frappe.db.has_column(dt, c)]
+		dau = ["vgb_mon_may_doan"] if frappe.db.has_column(dt, "vgb_mon_may_doan") else []
+		for d in frappe.get_all(dt, filters={"item_code": ["!=", ""], "docstatus": ["<", 2]},
+				fields=["item_code"] + cot + dau, distinct=True, order_by=None, limit_page_length=0):
+			# Máy mới đoán mã, người chưa chốt: bỏ CẢ DÒNG, kể cả tên nguyên văn (Codex #1080).
+			if not dong_may_doan_chua_chot([d]):
+				ra += [(d.item_code, d.get(c)) for c in cot if d.get(c)]
 	return ra
 
 
