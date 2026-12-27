@@ -9,7 +9,7 @@ import frappe
 from vagabond.dong_bo_ten_bom import ten_cac_dong
 from vagabond.giay_bep_thuan import (
 	LOAI_MAU, MAU_CAN_ME, MAU_SO_KHO, MAU_SO_LENH, MAU_XUAT_EVENT, TOI_DA_MON, TOI_DA_TO,
-	PHAN_YCSX, TOI_DA_CHON, bung_ycsx, chia_ycsx, doc_danh_sach_ma, don_vi_in, html_can_me_chon, html_can_me_in_san, html_can_me_trong, html_danh_muc,
+	PHAN_YCSX, TOI_DA_CHON, bung_ycsx, chia_ycsx, doc_danh_sach_ma, don_vi_in, gom_ma_chung, html_can_me_chon, html_can_me_in_san, html_can_me_trong, html_danh_muc,
 	html_danh_muc_nvl, html_danh_muc_tp, html_tinh, html_so_kho_ycsx, html_so_lenh_ycsx, chia_so_lenh, la_btp_can, la_dem_cai, la_thanh_pham,
 	mo_cong_thuc, nhom_cua, sap_ycsx, so_luong_kho, so_to_trong,
 	ten_gon,
@@ -103,12 +103,13 @@ def _cac_phieu(cac_ma, cau_chon_lai):
 def _nvl_dang_dung():
 	"""[{ma, ten}] nguyên liệu còn dùng (thuộc nhóm nguyên liệu của công thức) đang có trong một
 	công thức mặc định, hoặc có hoá đơn, phiếu nhập mua trong NGAY_MUA_GAN ngày (cùng luật gợi ý
-	của phiếu Đề xuất công thức)."""
+	của phiếu Đề xuất công thức). Mã theo hãng đã gom thì chỉ trả mã chung."""
 	from frappe.utils import add_days, nowdate
 
 	from vagabond.de_xuat_cong_thuc import NGAY_MUA_GAN, NHOM_NVL
+	from vagabond.hang_duoc_mua import ma_chung_cua
 
-	return frappe.db.sql("""select i.name as ma, i.item_name as ten from `tabItem` i
+	ds = frappe.db.sql("""select i.name as ma, i.item_name as ten from `tabItem` i
 		join `tabItem Group` g on g.name = i.item_group
 		where i.disabled = 0 and exists (select 1 from `tabItem Group` r
 			where r.name in %(goc)s and g.lft >= r.lft and g.rgt <= r.rgt)
@@ -119,6 +120,10 @@ def _nvl_dang_dung():
 			or exists (select 1 from `tabPurchase Receipt Item` c join `tabPurchase Receipt` p on p.name = c.parent
 				where c.item_code = i.name and p.docstatus = 1 and p.posting_date >= %(tu)s))""",
 		{"goc": tuple(NHOM_NVL), "tu": add_days(nowdate(), -NGAY_MUA_GAN)}, as_dict=True)
+	ve = ma_chung_cua(d["ma"] for d in ds)
+	chung = {r.name: r.item_name for r in frappe.get_all("Item", filters={"name": ["in", sorted(set(ve.values()))], "disabled": 0},
+		fields=["name", "item_name"], limit_page_length=0)} if ve else {}
+	return gom_ma_chung(ds, ve, chung)
 
 
 def _kiem_quyen():

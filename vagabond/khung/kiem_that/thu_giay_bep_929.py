@@ -65,6 +65,15 @@ def _in_giay():
 	dung("danh mục BTP có mã thử", ">%s<" % ma in h)
 	h = giay_bep.tep_in("danh_muc_nvl")["html"]
 	dung("danh mục nguyên liệu có nguyên liệu trong công thức mặc định", all(">%s<" % m in h for m in nvl))
+	# v1092: mã theo hãng đã gom thì tờ in chỉ còn mã chung, kể cả khi mã chung chưa nằm trong công thức nào.
+	chung = _mon_thu("KT929-CHUNG-" + tag)
+	frappe.db.set_value("Item", chung, "item_name", "Bột chung thử " + tag, update_modified=False)
+	for m in nvl[:2]:
+		frappe.db.set_value("Item", m, "vgb_ma_chung", chung, update_modified=False)
+	h = giay_bep.tep_in("danh_muc_nvl")["html"]
+	la("hai mã theo hãng gom về một dòng mã chung", (h.count(">%s<" % chung), [m for m in nvl if ">%s<" % m in h]), (1, [nvl[2]]))
+	for m in nvl[:2]:
+		frappe.db.set_value("Item", m, "vgb_ma_chung", None, update_modified=False)
 	r = giay_bep.tep_in("can_me_in_san", ma=json.dumps([ma]), so_to=2)
 	la("2 tờ", (r["so_to"], r["html"].count('<div class="trang">')), (2, 2))
 	dung("hai bột trùng tên gọn in tên đủ", ">%s<" % ten[0] in r["html"] and ">%s<" % ten[1] in r["html"])

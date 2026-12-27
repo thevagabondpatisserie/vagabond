@@ -129,6 +129,21 @@ def _danh_muc_nvl():
 	dung("có trong LOAI_MAU", "danh_muc_nvl" in g.LOAI_MAU)
 
 
+@ca("v1092 danh mục nguyên liệu chỉ in mã chung: mã theo hãng đã gom không thành dòng riêng")
+def _danh_muc_ma_chung():
+	ds = [{"ma": "NVLT90011", "ten": "Bơ thử, Hãng X"}, {"ma": "NVLT90010", "ten": "Bơ thử"},
+		{"ma": "NVLT90012", "ten": "Bơ thử, Hãng Y"}, {"ma": "NVLT90021", "ten": "Kem thử, Hãng X"}, {"ma": "NVLT90031", "ten": "Mứt thử, Hãng X"},
+		{"ma": "NVLT90040", "ten": "Muối thử"}]
+	ve = {"NVLT90011": "NVLT90010", "NVLT90012": "NVLT90010", "NVLT90021": "NVLT90020", "NVLT90031": "NVLT90030"}
+	ra = g.gom_ma_chung(ds, ve, {"NVLT90010": "Bơ thử", "NVLT90020": "Kem thử"})
+	la("ba mã bơ còn một dòng mã chung; kem chỉ có mã hãng thì hiện mã chung; mã chung đang ngừng thì giữ mã hãng",
+		sorted((d["ma"], d["ten"]) for d in ra),
+		[("NVLT90010", "Bơ thử"), ("NVLT90020", "Kem thử"), ("NVLT90031", "Mứt thử, Hãng X"), ("NVLT90040", "Muối thử")])
+	h = g.html_danh_muc_nvl(ra, "27/12/2026")
+	dung("tờ in đếm 4 nguyên liệu, không còn mã theo hãng", "4 nguyên liệu" in h and "NVLT90011" not in h and "NVLT90012" not in h)
+	la("không có mã gom thì giữ nguyên", g.gom_ma_chung(ds[:2], {}, {}), ds[:2])
+
+
 @ca("v929 phiếu cân mẻ in sẵn: mỗi món đủ số tờ, có ô Bếp, Nhập kho nào, luật mỗi mẻ một tờ, số công thức đúng")
 def _in_san():
 	h = g.html_can_me_in_san(BTP, 3)
