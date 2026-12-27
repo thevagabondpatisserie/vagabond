@@ -568,7 +568,7 @@ function sddGonDong(n, x) { return '<span style="display:-webkit-box;-webkit-lin
 /* THUẦN: giờ bắt đầu to, giờ kết thúc nhỏ ở cột giờ ("13h - 15h" thành 13h / 15h). */
 function sddGioCot(g) {
   var p = sddGioGon(g).split(/\s*-\s*/);
-  if (!g) return '<b style="font-size:13px">Chưa<br>có giờ</b>';
+  if (!g) return '<b style="font-size:13px">Chưa có&nbsp;giờ</b>';
   return '<b style="font-size:17px">' + h(p[0]) + '</b>' + (p.length > 1 && p[1] ? '<span>' + h(p[1]) + '</span>' : '');
 }
 /* THUẦN: ai đang giữ đơn để giao: nhân viên của tiệm, hoặc hãng xe. */
