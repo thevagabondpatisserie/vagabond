@@ -132,6 +132,20 @@ def _luu_nk(ma, nk):
 	frappe.db.set_value(DT, ma, O_NK, json.dumps(nk, ensure_ascii=False), update_modified=False)
 
 
+def _nhan_theo_so_cu(ma, o, con, tien):
+	"""Số tối đa nhận từ thẻ. Khách mở cổng thẻ rồi mới bấm Dùng điểm: tiền thẻ về theo số cũ, vừa phần còn thiếu khi CHƯA trừ
+	điểm, thì nhận đủ và cua_don.sua trả lại điểm (như chuyển khoản theo mã QR cũ), kể cả khi điểm vừa bù hết phần thiếu. Không
+	vừa thì khách đã trả thêm ở chỗ khác: theo số còn thiếu hiện tại, phần dư báo kế toán hoàn. Khoản quầy thu hộ không nằm
+	trong ô đã trả của đơn, nên có khoản đó thì điểm không tự trả lại được: cũng theo số hiện tại."""
+	from vagabond import diem_don, thu_ho_quay
+
+	diem = t.so(o.get("tien_diem"))
+	if diem <= 0 or o.get("status") in t.DA_HUY or thu_ho_quay.da_thu_theo_don([ma]).get(ma) or diem_don._hoa_don_ghi_so(ma):
+		return con
+	goc = t.so(o.get("total_price_after_sub_discount")) + diem - t.so(o.get("prepaid"))
+	return goc if tien <= goc + 0.5 else con
+
+
 def ghi_nhan_the(ma, kq, nguon):
 	"""Ghi một kết quả OnePay đã kiểm chữ ký. Tiền và nhật ký nằm trong MỘT giao dịch dưới khoá dòng đơn, nên trang về, IPN
 	và lượt tra cứu tới cùng lúc cũng chỉ cộng một lần. Trả dư (đơn đã huỷ hay đã trả chỗ khác) thì báo kế toán hoàn."""
@@ -149,14 +163,8 @@ def ghi_nhan_the(ma, kq, nguon):
 		frappe.db.commit()
 		return {"ok": 1, "ly_do": "khong_thanh_cong", "kq": kq}
 	o = cua_don.doc(ma)
-	# Khách mở cổng thẻ rồi mới bấm Dùng điểm: tiền thẻ về theo số cũ thì nhận đủ và trả lại điểm (cua_don.sua, như chuyển khoản
-	# theo mã QR cũ), không bắt kế toán hoàn tiền.
-	from vagabond import diem_don
-
 	con = con_phai_tra(ma, o)
-	if con >= 1 and t.so(o.get("tien_diem")) > 0 and not diem_don._hoa_don_ghi_so(ma):
-		con += t.so(o.get("tien_diem"))
-	ghi, so, ly_do = op.xet_ghi_nhan(gd, kq, con)
+	ghi, so, ly_do = op.xet_ghi_nhan(gd, kq, _nhan_theo_so_cu(ma, o, con, t.so(kq.get("so_tien"))))
 	if not ghi:
 		frappe.db.commit()
 		return {"ok": 1, "ly_do": ly_do, "kq": kq}
@@ -167,7 +175,7 @@ def ghi_nhan_the(ma, kq, nguon):
 		cua_don.sua(ma, than_ghi(o, so))
 	_luu_nk(ma, nk)
 	if so > 0.5 and con_phai_tra(ma) < 1:
-		cua_don.xong_tien(ma)
+		cua_don.xong_tien(ma, bao=con >= 1)
 	if du > 0.5:
 		_bao_hoan(ma, o, kq, so, du)
 	frappe.db.commit()

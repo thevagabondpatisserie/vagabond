@@ -61,7 +61,7 @@ def _chay(s, ham, bat=True):
 
 	with ExitStack() as st:
 		for p in (um.patch.object(frappe, "db", s, create=True), um.patch.object(frappe, "throw", nem, create=True), um.patch.object(frappe, "local", type("L", (), {"request_ip": "1.1.1.1"})(), create=True),
-				um.patch.object(T.cua_don, "doc", lambda ma: dict(s.o)), um.patch.object(T.cua_don, "sua", s.sua), um.patch.object(T.cua_don, "xong_tien", lambda ma: s.xong.append(ma)), um.patch.object(T.cua_don, "quet_tien", s.quet),
+				um.patch.object(T.cua_don, "doc", lambda ma: dict(s.o)), um.patch.object(T.cua_don, "sua", s.sua), um.patch.object(T.cua_don, "xong_tien", lambda ma, bao=True: s.xong.append(ma)), um.patch.object(T.cua_don, "quet_tien", s.quet),
 				um.patch.object(op, "dung_duoc", lambda c=None: bat), um.patch.object(op, "cau_hinh", lambda: {}), um.patch.object(op, "khoa_phieu", lambda ma: "0" * 16),
 				um.patch.object(op, "link_phieu", lambda ma: "https://vi-du.test/tra-the/" + ma), um.patch.object(op, "tham_so_tra", lambda c, ma, tien, *a: (ma, tien)), um.patch.object(op, "url_tra", lambda c, ts: ts),
 				_mo_dun_gia("thu_ho_quay", da_thu_theo_don=lambda ds: {MA: {"so": s.quay}} if s.quay else {}, con_sau_quay=lambda o, k: max(0, S.so(o["con_thu"]) - k["so"])),
@@ -149,16 +149,22 @@ def _vua_chuyen():
 def _the_roi_diem():
 	from vagabond import diem_don
 
-	for ten, ck, ghi, tin in (("dùng điểm sau", 0, 200000, 0), ("đã chuyển khoản đủ", 120000, 0, 1)):
-		s = _So()
+	# (tên, chuyển khoản trước khi mở thẻ, quầy thu hộ, điểm, chuyển khoản sau khi dùng điểm, tiền thẻ ghi vào đơn, số tin hoàn)
+	for ten, truoc, quay, diem, ck, ghi, tin in (("dùng điểm sau", 0, 0, 80000, 0, 200000, 0), ("đã chuyển khoản đủ", 0, 0, 80000, 120000, 0, 1),
+			("Codex #1098: điểm bù hết phần thiếu", 150000, 0, 50000, 0, 50000, 0), ("bù hết rồi còn chuyển khoản thêm", 150000, 0, 50000, 50000, 0, 1),
+			("quầy đã thu một phần", 0, 50000, 50000, 0, 100000, 1)):
+		s = _So(quay=quay)
+		if truoc:
+			s.sua(MA, {"cash": truoc})
 		_chay(s, lambda: T.tao_gd(MA, "0" * 16))
-		s.o = S.tinh_tien(dict(s.o, giam_diem=80000, diem_tru=80000))
+		the = 200000 - truoc - quay
+		s.o = S.tinh_tien(dict(s.o, giam_diem=diem, diem_tru=diem))
 		if ck:
 			s.sua(MA, {"transfer_money": ck})
 		with um.patch.object(diem_don, "_hoa_don_ghi_so", lambda ma: False), um.patch.object(T.cua_don, "doc", lambda ma: None):
 			that = s.o
-			s.o = dict(that, tien_diem=80000)
-			_chay(s, lambda: T.ghi_nhan_the(MA, _kq(MA + "-1", 200000), "ipn"))
+			s.o = dict(that, tien_diem=diem)
+			_chay(s, lambda: T.ghi_nhan_the(MA, _kq(MA + "-1", the), "ipn"))
 		la(ten, (int(S.so(s.o.get("charged_by_onepay"))), len(s.bao)), (ghi, tin))
 
 

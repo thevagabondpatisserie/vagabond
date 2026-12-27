@@ -309,3 +309,10 @@ def _lich():
 	dung("lịch", '"vagabond.diem_don.quet_tra_diem"' in h)
 	dung("chữ", not [x for x in ("tiệm", "nhé", " ạ") if x in " ".join(T.CAU.values()).lower()])
 	dung("hạn link dùng chung một phép", TT.con_giay(None, None) is None)
+
+
+@ca("v1120 cùng loại góp ý Codex #1098: quầy đã thu hộ một phần thì khách không đổi điểm trên link nữa; chưa thu thì đổi được")
+def _quay_da_thu():
+	for ten, thu, khoa, xe, mong in (("chưa thu", {}, "", 0, True), ("quầy đã thu", {MA: {"so": 50000}}, "", 0, False), ("đơn khoá", {}, "Đơn đã giao.", 0, False), ("đã gọi xe", {}, "", 1, False)):
+		with _mo_dun_gia("don_erp", _ly_do_khoa=lambda o: khoa), _mo_dun_gia("thu_ho_quay", da_thu_theo_don=lambda ds: thu), um.patch.object(frappe, "db", Doi(exists=lambda *a: xe), create=True):
+			la(ten, D._mo(MA, _o()), mong)

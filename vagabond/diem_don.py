@@ -137,10 +137,11 @@ def _khach_duoc(sdt):
 
 
 def _mo(ma, o):
-	"""Đơn còn đổi số tiền được không: chưa huỷ, chưa giao, chưa gọi xe, hoá đơn chưa ghi sổ."""
-	from vagabond import don_erp
+	"""Đơn còn đổi số tiền được không: chưa huỷ, chưa giao, chưa gọi xe, hoá đơn chưa ghi sổ, quầy chưa thu hộ khoản nào.
+	Khoản quầy thu hộ không nằm trong ô đã trả của đơn: đổi số tiền sau đó mà khách trả theo số cũ thì máy không thấy khách trả dư."""
+	from vagabond import don_erp, thu_ho_quay
 
-	if don_erp._ly_do_khoa(dict(o, id=ma)):
+	if don_erp._ly_do_khoa(dict(o, id=ma)) or thu_ho_quay.da_thu_theo_don([ma]).get(ma):
 		return False
 	# Đã gọi xe thì hãng đang giữ số tiền thu hộ cũ.
 	return not frappe.db.exists("Van Don", {"pancake_id": ma, "trang_thai": ["!=", "Huỷ"], "booking_id": ["is", "set"]})
