@@ -38,6 +38,7 @@ ctx.csrfTok = function () { return 'T'; };
 ctx.vgbLoiTaiAnh = function (j) { return JSON.parse(JSON.parse(j._server_messages)[0]).message; };
 var nen = 0; ctx.hsNenAnh = function (f, canh, kb) { nen = [canh, kb]; if (f.hong) return Promise.reject(new Error('Không đọc được ảnh.')); return Promise.resolve({ size: 200000, type: 'image/jpeg' }); };
 var tai = []; ctx.fetch = function (u, o) { return new Promise(function (ok, hong) { tai.push({ u: u, d: o.body.ds, tok: o.headers['X-Frappe-CSRF-Token'], ok: function (st, j) { ok({ ok: st === 200, status: st, json: function () { return Promise.resolve(j); } }); }, hong: hong }); }); };
+var toAnh = []; ctx.rndXemAnh = function (u) { toAnh.push(u); };
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(TEP, 'utf8'), ctx);
 function xa() { return new Promise(function (r) { setImmediate(function () { setImmediate(r); }); }); }
@@ -94,6 +95,15 @@ function f(ten, kieu, size, x) { return Object.assign({ name: ten, type: kieu ||
   kq.het_han = /Khách vẫn xem được/.test(H({ loai: 'Ảnh', chieu: 'Ra', noi_dung: '[Ảnh]', tep: 'het-han' }));
   kq.thoat = H({ loai: 'Tệp', chieu: 'Ra', noi_dung: '<b>', tep: 'https://a.vi-du/"><b>.pdf' }).indexOf('<b>') < 0;
   kq.link_la = H({ loai: 'Tệp', chieu: 'Vào', noi_dung: 'x', tep: 'javascript:1' }) === '';
+  /* Anh Việt 27/12: bấm ảnh trong khung chat thì phóng to, cả ảnh khách gửi, ảnh mình gửi và ảnh thẻ món; ảnh nhỏ ở khung trích vẫn là nhảy tới tin gốc. */
+  function anh(ten, chieu, u) { return Object.assign(tin(ten, chieu, '[Ảnh]'), { loai: 'Ảnh', tep: u }); }
+  var the = Object.assign(tin('m3', 'Ra', ''), { loai: 'Thẻ món', the_mon: [{ ten: 'Bánh Giả', gia: 1000, anh: 'https://a.vi-du/mon.jpg' }] });
+  var tr = Object.assign(tin('m4', 'Vào', 'ảnh này nè'), { trich: { tin: 'm1', chu: 'Ảnh', anh: 'https://a.vi-du/nho.jpg' } });
+  ctx.money = String;
+  var ep = man('P', du([anh('m1', 'Vào', 'https://a.vi-du/khach.jpg?a=1&b=2'), anh('m2', 'Ra', 'https://a.vi-du/minh.jpg'), the, tr]));
+  var bam = ep.querySelectorAll('.hk-tinw [data-anhto]'); bam.forEach(function (i) { i.click(); });
+  kq.anh_phong_to = toAnh.join('|').replace(/&amp;/g, '&') === 'https://a.vi-du/khach.jpg?a=1&b=2|https://a.vi-du/minh.jpg|https://a.vi-du/mon.jpg';
+  kq.anh_khong_chu_thua = chu(ep).indexOf('[Ảnh]') < 0;
   /* Hội thoại đang không nhắn được: hai nút mờ. */
   var d = du([]); d.gui_duoc = 0; d.cua_so = { mo: 0, chu: 'Quá 24 giờ' }; var ec = man('C', d);
   kq.khoa_nut = ec.querySelectorAll('.hk-soan [data-dk]').length === 0 || /data-dk="anh"[^>]*disabled/.test(ec.querySelector('.hk-soan').innerHTML);

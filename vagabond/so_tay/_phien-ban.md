@@ -26,6 +26,7 @@ Mới: Đơn mã VGB trả được Thẻ qua link. Khách trả xong đơn tự
 Mới: Khách bấm Trả lời một tin cũ thì app hiện khung ghi tin đó, có ảnh nhỏ, bấm là nhảy tới tin gốc. | Chat tư vấn khách: khách chờ tiếp theo, gõ / ra câu mẫu
 Mới: Trên máy tính khung chat ở giữa rộng ra theo màn hình, vùng tin nhắn nền giấy vàng cho dễ phân biệt và đỡ mỏi mắt. | Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
 Sửa: 13 tin máy gửi khách viết trang trọng hơn. | Chat tư vấn khách: tin tự động gửi khách và mời đánh giá Google
+Sửa: Bấm vào ảnh trong khung chat thì phóng to, bấm tiếp vào chỗ cần đọc thì to thêm. Hết chữ [Ảnh] thừa dưới ảnh. | Chat tư vấn khách: gửi ảnh, video, báo giá cho khách
 Sửa: Tin máy gửi cho khách hiện ngay trên khung chat, link trong tin bấm mở được. | Chat tư vấn khách: xem lại đơn đã đặt và tiền của đơn
 
 ## v1085

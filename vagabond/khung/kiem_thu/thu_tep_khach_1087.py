@@ -239,6 +239,13 @@ def _man():
 	la("mọi điều", [k for k, v in json.loads(r.stdout or '{"rong":0}').items() if v is not True], [])
 
 
+@ca("v1087 xem ảnh to: bấm ảnh thì phóng tới chỗ vừa bấm, bấm lần nữa về vừa màn; dấu nhân, nền tối, Esc, nút quay lại đều đóng")
+def _xem_anh():
+	r = subprocess.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "xem_anh_1087.js")], capture_output=True, text=True, timeout=60)
+	la("node", r.stderr[-600:], "")
+	la("mọi điều", [k for k, v in json.loads(r.stdout or '{"rong":0}').items() if v is not True], [])
+
+
 def _hai_anh(vong_giua=None):
 	"""Ảnh A Chưa rõ, rồi gửi ảnh B; vong_giua chạy khi B đang chờ kênh. Trả (kho, kết quả B, dòng A, dòng B)."""
 	from vagabond.khung.kiem_thu.thu_hop_thu_729 import CD_BAT, Kho, Moi, _ht_mo

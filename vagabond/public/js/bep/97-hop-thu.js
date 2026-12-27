@@ -177,7 +177,7 @@ function htkCss() {
     '.hk-tr .c{flex:1;min-width:0;line-height:1.4}.hk-tr b,.hk-tr .c span{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hk-tr .c span{color:var(--ui-text-2,#5a6070)}',
     '.hk-tr .a{flex:none;position:relative;width:44px;height:44px}.hk-bb .hk-tr img{width:44px;height:44px;object-fit:cover;border-radius:6px}.hk-tr i{position:absolute;right:2px;bottom:2px;padding:1px 5px;border-radius:6px;background:rgba(18,22,25,.72);color:#fff;font-size:13px;font-style:normal;line-height:1.3}',
     '.hk-bb.hk-sang{outline:3px solid var(--ui-robin-text,#0b7c93);outline-offset:2px}',
-    '.hk-bb img{display:block;max-width:220px;max-height:260px;border-radius:12px}',
+    '.hk-bb img{display:block;max-width:220px;max-height:260px;border-radius:12px}.hk-tinw [data-anhto]{cursor:zoom-in;min-height:44px}',
     '.hk-bg{font-size:13px;color:var(--ui-text-3,#8a90a0);margin:0 4px 12px}',
     '.hk-bb[data-tinra]{box-sizing:border-box;min-height:44px}',
     '.hk-bg.p{text-align:right}',
@@ -1038,6 +1038,7 @@ function htkVeDaiTin(el, ht, o) {
     if (dgt) dgt.onclick = function () { htkDanhGia(id, 'tot', '', function () { htkNapLai(el, ht, o); }); };
     if (dgc) dgc.onclick = function () { htkChonLyDo(id, function () { htkNapLai(el, ht, o); }); };
   });
+  tinw.querySelectorAll('[data-anhto]').forEach(function (b) { b.onclick = function (e) { if (e && e.stopPropagation) e.stopPropagation(); rndXemAnh(b.getAttribute('src')); }; });
   tinw.querySelectorAll('[data-goc]').forEach(function (b) { b.onclick = function () { htkToiTin(tinw, b.dataset.goc); }; });
   tinw.querySelectorAll('[data-tinra]').forEach(function (b) {
     b.onclick = function (e) {
@@ -1530,12 +1531,14 @@ function htkTenTep(u) {
   try { s = decodeURIComponent(s); } catch (e) { }
   return s.replace(/_[0-9a-f]{16}(?=\.[a-z0-9]+$)/, '').slice(0, 80);
 }
+/* Anh Việt 27/12/2026: ảnh trong khung chat bấm vào thì phóng to (rndXemAnh, dùng chung cả app). */
+var HTK_ANH_TO = ' data-anhto role="button" tabindex="0" data-phim="1" title="Bấm để phóng to"';
 /* Ruột bong bóng của tin có tệp: ảnh, video xem ngay, tài liệu bấm mở. Rỗng: tin không có tệp xem được. */
 function htkTepHtml(t) {
   var u = t.tep || '', chu = /^\[(Ảnh|Tệp đính kèm)\]$/.test(t.noi_dung || '') ? '' : t.noi_dung;
   if (u === 'het-han') return '<span class="hk-hh">' + (t.loai === 'Ảnh' ? 'Ảnh' : 'Tệp') + ' đã gửi quá 30 ngày nên app đã xoá. Khách vẫn xem được trong khung chat của khách.</span>';
   if (!/^https?:\/\//.test(u)) return '';
-  if (t.loai === 'Ảnh') return '<img src="' + h(u) + '" alt="' + (t.chieu === 'Ra' ? 'Ảnh đã gửi khách' : 'Ảnh khách gửi') + '" loading="lazy" referrerpolicy="no-referrer">' + (chu ? htkChuLink(chu) : '');
+  if (t.loai === 'Ảnh') return '<img src="' + h(u) + '" alt="' + (t.chieu === 'Ra' ? 'Ảnh đã gửi khách' : 'Ảnh khách gửi') + '"' + HTK_ANH_TO + ' loading="lazy" referrerpolicy="no-referrer">' + (chu ? htkChuLink(chu) : '');
   if (t.loai !== 'Tệp') return '';
   if (/\.(mp4|mov|m4v)$/i.test(u.split(/[?#]/)[0])) return '<video src="' + h(u) + '" controls preload="metadata" playsinline></video>' + (chu ? htkChuLink(chu) : '');
   return (chu ? htkChuLink(chu) + '<br>' : '') + '<a class="hk-tl2" href="' + h(u) + '" target="_blank" rel="noopener noreferrer">' + htkIc('paperclip', 16) + '<span>' + h(t.chieu === 'Ra' && htkTenTep(u) || 'Mở tệp') + '</span></a>';
@@ -1733,7 +1736,7 @@ function htkCauMau(m, ta) {
 var HTK_NUT_WEB = 'Xem và đặt trên web', HTK_NUT_DAT = 'Đặt qua tin nhắn';
 
 function htkTheMon(x) {
-  return '<div class="hk-the">' + (x.anh ? '<img src="' + h(x.anh) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<div class="kh" aria-hidden="true"></div>') +
+  return '<div class="hk-the">' + (x.anh ? '<img src="' + h(x.anh) + '" alt="Ảnh món"' + HTK_ANH_TO + ' loading="lazy" referrerpolicy="no-referrer">' : '<div class="kh" aria-hidden="true"></div>') +
     '<div class="n"><b>' + h(x.ten) + ' · ' + money(x.gia) + ' đ</b>' + (x.mo_ta ? '<span>' + h(x.mo_ta) + '</span>' : '') + '</div>' +
     '<div class="nut">' + HTK_NUT_WEB + '</div><div class="nut">' + HTK_NUT_DAT + '</div></div>';
 }

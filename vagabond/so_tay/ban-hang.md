@@ -3030,7 +3030,7 @@ Thay nhóm Zalo "Tạo code món mới".
 - Tin Zalo cho Bán hàng, Marketing không ghi giá; giá xem trên màn Đề xuất món mới.
 
 ## Chat tư vấn khách: gửi ảnh, video, báo giá cho khách
-Từ khoá: gửi ảnh, gửi video, gửi tài liệu, gửi file, đính kèm, báo giá PDF, Word, Excel, chat tư vấn khách
+Từ khoá: gửi ảnh, gửi video, gửi tài liệu, gửi file, đính kèm, xem ảnh to, phóng to ảnh, báo giá PDF, Word, Excel, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -3044,6 +3044,8 @@ Hai nút nằm ngay trước ô nhập tin: hình tấm ảnh là [[Gửi ảnh]
 3. Gõ thêm lời nhắn nếu cần, bấm [[Gửi]]. Lời nhắn đi trước, tệp đi sau.
 
 Ảnh tự nén, tự đổi tên. App giữ tệp 30 ngày rồi xoá, khách vẫn xem được trong khung chat của khách.
+
+**Xem ảnh to:** bấm vào ảnh khách gửi hay mình gửi. Bấm tiếp vào chỗ cần đọc thì phóng to thêm, kéo để xem. Bấm dấu nhân để đóng.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
