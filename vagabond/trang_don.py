@@ -5,6 +5,8 @@ Trang phát ra là trang/tt.html (route /don-hang/<mã>), dữ liệu qua thanh_
 (/thanh-toan-don/<mã>, /tt?m=<mã>) tìm ra yêu cầu thanh toán rồi ra ĐƠN, nên cũng thành trang trạng thái.
 """
 
+import json
+
 import frappe
 from frappe.utils import add_to_date, get_datetime, now_datetime
 
@@ -128,13 +130,37 @@ def _link_the(d, p):
 	"""(số còn phải trả, link trang trả thẻ), (0, "") khi không trả thẻ được."""
 	from vagabond import hop_thu_don
 
-	if p.get("thanh_toan") != "the" or not hop_thu_don.co_link_the(d):
+	if p.get("thanh_toan") not in T.TRA_TRUOC or not hop_thu_don.co_link_the(d):
 		return 0, ""
 	try:
 		return hop_thu_don.link_the_cua(d)
 	except frappe.ValidationError:
 		frappe.clear_messages()
 		return 0, ""  # thẻ đang tắt hay vừa trả đủ: không có nút, trang vẫn chạy
+
+
+def doi_cach_tra(ma_don):
+	"""Việc nền sau khi đơn nhận đủ tiền: cách trả trên thẻ đơn theo đúng kênh khách đã trả (anh Việt 27/12/2026).
+	Chạy riêng vì nơi ghi tiền đang khoá sổ đơn, còn Sửa đơn khoá thẻ đơn trước."""
+	from vagabond import cua_don
+
+	cach, d = T.cach_da_tra(cua_don.doc(ma_don)), don_cua_ma(ma_don)
+	if not cach or not d:
+		return ""
+	p = json.loads(frappe.db.get_value(_dt(), d.name, "du_lieu", for_update=True) or "{}")
+	if p.get("thanh_toan") not in T.TRA_TRUOC or p["thanh_toan"] == cach:
+		return ""
+	frappe.db.set_value(_dt(), d.name, "du_lieu", json.dumps(dict(p, thanh_toan=cach), ensure_ascii=False))
+	return cach
+
+
+def _ma_qr_cu(d, yc):
+	"""Đơn vừa đổi tiền (trả một phần, Sales sửa món) mà mã QR còn mang số cũ: xếp việc lập mã mới, trang tự hỏi lại là thấy."""
+	from vagabond import cua_don
+
+	o = cua_don.doc(d.ma_don) if cua_don.la_ma(d.ma_don) else None
+	if o and int(o.get("con_thu") or 0) != int(yc.get("so_tien") or 0):
+		frappe.enqueue("vagabond.diem_don._ma_qr_moi", queue="short", job_id="qr_moi_%s" % d.ma_don, deduplicate=True, ma=d.ma_don)
 
 
 def _nguoi_giao(vd):
@@ -180,7 +206,12 @@ def xem(ma):
 		"tai_quay": p.get("tai_quay"), "ngay": p.get("ngay"), "khung_gio": p.get("khung_gio"), "ma_don": d.ma_don,
 		"con_ma_qr": con_qr, "link_the": link_the, "con_the": con_the}, vd, now_datetime(), nguoi, ban_do)
 	# Hết phải trả, hay link đã hết hạn, thì không phát số tài khoản và mã QR ra trang nữa.
-	ra = thanh_toan.thong_tin_tra(yc) if con_qr and hanh["con_tra"] else {"ok": 1, "ma_don": d.ma_don, "so_tien": 0}
+	if con_qr and hanh["con_tra"]:
+		ra = thanh_toan.thong_tin_tra(yc)
+		_ma_qr_cu(d, yc)
+	else:
+		ra = {"ok": 1, "ma_don": d.ma_don, "so_tien": (hanh["tra_the"] or {}).get("so") or 0}
+	ra["cach"] = "the" if hanh["tra_the"] and (p.get("thanh_toan") == "the" or not con_qr) else "chuyen_khoan"
 	ra.update(hanh=hanh, ten_khach=(yc or {}).get("ten_khach") or p.get("ten") or "",
 		tinh_trang="Da thanh toan" if hanh["man"] == "hanh" else "Cho thanh toan")
 	ra["diem"] = None if huy else diem_don.cho_trang(d, da_tra, hanh["het_han"])

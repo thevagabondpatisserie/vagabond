@@ -366,8 +366,9 @@ def quet_tien(chi=None):
 	loc = {"trang_thai": ["not in", list(t.DA_HUY)], "giao_luc": [">=", add_days(nowdate(), -NGAY_DO_TIEN)]}
 	if chi is not None:
 		loc["name"] = ["in", list(chi) or [""]]
-	ds = [r.name for r in frappe.get_all(DT, filters=loc, fields=["name", "phai_tra", "da_tra"], order_by="creation desc",
-		limit_page_length=0) if r.da_tra < r.phai_tra - 0.5]
+	# Đơn đã trả đủ bằng thẻ vẫn dò: trang của đơn có cả hai cách, khách chuyển khoản thêm lần nữa thì kế toán phải biết để hoàn.
+	ds = [r.name for r in frappe.get_all(DT, filters=loc, fields=["name", "phai_tra", "da_tra", "onepay_gd"], order_by="creation desc",
+		limit_page_length=0) if r.da_tra < r.phai_tra - 0.5 or "da_ghi" in str(r.onepay_gd or "")]
 	ra = 0
 	for i in range(0, len(ds), 100):
 		theo = _sepay_theo_don(cfg().pancake_shop_id or "0", ds[i:i + 100])
@@ -398,13 +399,27 @@ def _ghi_tien(ma, ten_gd):
 			"content": "Sao kê báo tiền về, trừ %s vào số chuyển khoản đã ghi trước để không cộng hai lần." % t.vnd(tay - than["transfer_money"])}).insert(ignore_permissions=True)
 	if o["con_thu"] <= 0:
 		xong_tien(ma, bao=t.so(o_truoc.get("con_thu")) > 0)
+	_bao_tra_hai_lan(ma, o)
 	return 1
+
+
+def _bao_tra_hai_lan(ma, o):
+	"""Khách trả đơn bằng cả thẻ lẫn chuyển khoản, dư tiền: báo kế toán hoàn, một tin cho mỗi mức tiền chuyển khoản."""
+	du, the, ck = t.so(o.get("prepaid")) - t.so(o.get("total_price_after_sub_discount")), t.so(o.get("charged_by_onepay")), t.tu_ngan_hang(o)
+	if du < 1 or the <= 0 or o.get("status") in t.DA_HUY:
+		return
+	from vagabond.kenh_zalo import bao
+
+	bao("thong_bao", "cong_no", "Khách trả hai lần cho đơn %s, cần hoàn %s" % (ma, t.vnd(du)), [
+		"Thẻ OnePay: %s, chuyển khoản: %s" % (t.vnd(the), t.vnd(ck)), "Tổng đơn: %s" % t.vnd(o.get("total_price_after_sub_discount")),
+		"Kế toán hoàn %s cho khách." % t.vnd(du)], khoa="tra_hai_lan:%s:%d" % (ma, ck), ma_tin="kt_the_onepay")
 
 
 def xong_tien(ma, bao=True):
 	"""Đơn vừa trả đủ (chuyển khoản hay thẻ): đóng các yêu cầu QR đang chờ, xếp tin Đã nhận tiền cho khách."""
 	for x in frappe.get_all("Vagabond Yeu Cau TT", filters={"ma_don": ma, "tinh_trang": "Cho thanh toan"}, pluck="name"):
 		frappe.db.set_value("Vagabond Yeu Cau TT", x, {"tinh_trang": "Da thanh toan", "tra_luc": now_datetime()})
+	frappe.enqueue("vagabond.trang_don.doi_cach_tra", queue="short", enqueue_after_commit=True, ma_don=ma)
 	if bao:
 		from vagabond import tin_tu_dong
 

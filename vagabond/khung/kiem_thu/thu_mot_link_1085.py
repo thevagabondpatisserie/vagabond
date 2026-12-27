@@ -244,7 +244,60 @@ def _node(tep):
 @ca("v1085 trang một link chạy thật: hiện thanh toán rồi tự thành trạng thái, có nút tài xế, chỉ nhận link https; chưa trả mà xe chạy vẫn bấm trả được")
 def _trang():
 	la("trang", _node("mot_link_1085.js"), {"tra": True, "tu_doi": True, "tai_xe": True, "link_xau": True, "nut_tra": True, "ma_link": True,
-		"dem": True, "dem_xuong": True, "het_han": True, "gui_lai": True, "doi_so_tien": True, "tra_khong_ve_lai": True, "han_moi": True, "no_the_khi_giao": True, "khong_ve_lai": True})
+		"dem": True, "dem_xuong": True, "het_han": True, "gui_lai": True, "doi_so_tien": True, "tra_khong_ve_lai": True, "han_moi": True, "no_the_khi_giao": True, "khong_ve_lai": True,
+		"mo_ra_chuyen_khoan": True, "sang_the": True, "the_loi": True, "sang_onepay": True, "mo_ra_the": True, "chi_the": True, "chi_ck": True})
+
+
+@ca("v1117 hai dòng chọn cách trả trên link đơn dùng đúng kiểu mục Thanh toán của trang đặt bánh; trang không có ô nhận số thẻ")
+def _mot_kieu_tra():
+	import re
+
+	def lay(tep):
+		return [x for x in open(tep, encoding="utf-8").read().split("\n") if re.match(r"\.(pt-|chon1[^{]*\.pt-dong)", x)]
+
+	goc, trang = lay("vagabond/public/web_vue/banh/banh.css"), open("vagabond/trang/tt.html", encoding="utf-8").read()
+	dung("có đọc được", len(goc) > 10)
+	la("trùng từng dòng", lay("vagabond/trang/tt.html"), goc)
+	dung("không ô nhập", "<input" not in trang)
+
+
+@ca("v1117 cách trả trên thẻ đơn theo tiền thật đã về; đơn trả khi nhận hay chưa có tiền thì giữ nguyên; ghi dưới khoá")
+def _cach_that():
+	from vagabond import cua_don
+
+	la("theo kênh", [t.cach_da_tra(o) for o in ({"charged_by_onepay": 200000}, {"bank_payments": {"BT-1": 200000}}, {"transfer_money": 5000}, {"charged_by_onepay": 150000, "bank_payments": {"BT-1": 50000}},
+		{"charged_by_onepay": 50000, "bank_payments": {"BT-1": 150000}}, {"cash": 200000}, {}, None)], ["the", "chuyen_khoan", "chuyen_khoan", "the", "chuyen_khoan", None, None, None])
+	for chon, o, mong in (("chuyen_khoan", {"charged_by_onepay": 1000}, "the"), ("the", {"bank_payments": {"B": 1000}}, "chuyen_khoan"), ("the", {"charged_by_onepay": 1000}, ""), ("tien_mat", {"charged_by_onepay": 1000}, "")):
+		luu, khoa = {"du_lieu": json.dumps({"thanh_toan": chon, "ten": "Khách Giả"})}, []
+		db = Doi(get_value=lambda d, n, c, for_update=False: khoa.append(for_update) or luu[c], set_value=lambda d, n, c, v, **k: luu.update({c: v}))
+		with um.patch.object(TD.frappe, "db", db), um.patch.object(cua_don, "doc", lambda ma: o), um.patch.object(TD, "don_cua_ma", lambda ma: Doi(name="DHT-1")):
+			la("%s trả %s" % (chon, list(o)), TD.doi_cach_tra("VGB2612E0042"), mong)
+		p = json.loads(luu["du_lieu"])
+		la("ghi lại, giữ ô khác", (p["thanh_toan"], p["ten"], khoa), (mong or chon, "Khách Giả", [True]))
+
+
+@ca("v1117 trang thanh toán chung: đơn chọn cách nào cũng đủ hai cách; thiếu một cách thì còn cách kia; thẻ tắt thì trang vẫn chạy; đơn trả khi nhận không mời thẻ")
+def _hai_cach():
+	from vagabond import cua_don, hop_thu_don as hd
+
+	yc = {"name": "Y1", "ma_don": "VGB2612E0042", "tinh_trang": "Cho thanh toan", "ten_khach": "Khách Giả", "so_tien": 593000}
+	xep = []
+
+	def tat(d):
+		raise TD.frappe.ValidationError("tắt")
+	the = lambda d: (593000, "https://x.vn/tra-the/1")
+	with um.patch.object(hd, "co_link_the", lambda d: True), um.patch.object(TD.frappe, "clear_messages", lambda: None, create=True), um.patch.object(cua_don, "la_ma", lambda ma: True), \
+			um.patch.object(TD.frappe, "db", Doi(get_value=lambda *a, **k: 593000)), um.patch.object(cua_don, "doc", lambda ma: {"con_thu": 593000}), um.patch.object(TD.frappe, "enqueue", lambda *a, **k: xep.append(k["ma"]), create=True):
+		for ten, y, link, chon, mong in (("QR", yc, the, "chuyen_khoan", ("tra", 1, True, True, "chuyen_khoan", 593000)), ("thẻ", yc, the, "the", ("tra", 1, True, True, "the", 593000)),
+				("thẻ, chưa có QR", None, the, "the", ("tra", 1, False, True, "the", 593000)), ("thẻ tắt", yc, tat, "the", ("tra", 1, True, False, "chuyen_khoan", 593000)),
+				("trả khi nhận", None, the, "tien_mat", ("hanh", 0, False, False, "chuyen_khoan", 0))):
+			with um.patch.object(hd, "link_the_cua", link):
+				r = _xem(y, thanh_toan=chon)
+			la(ten, (r["hanh"]["man"], r["hanh"]["con_tra"], "qr_text" in r, bool(r["hanh"]["tra_the"]), r["cach"], r["so_tien"]), mong)
+		la("số khớp thì không lập lại mã", xep, [])
+		with um.patch.object(hd, "link_the_cua", the), um.patch.object(cua_don, "doc", lambda ma: {"con_thu": 393000}):
+			_xem(yc)
+		la("đã trả một phần: lập mã QR theo số mới", xep, ["101450"])
 
 
 @ca("v1085 khung chat: link bấm được và không mở Lưu làm câu mẫu, chữ lạ không thành mã; gửi QR, gửi xác nhận, xác nhận đơn xong thì tin hiện ngay")

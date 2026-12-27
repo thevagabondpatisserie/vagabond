@@ -1040,7 +1040,16 @@ PT_KENH = (
 
 # Phep doc giao dich thanh cong nam o gia_pancake (v1010): the Thu tai quay cung dung.
 MA_THANH_CONG = gia_pancake.MA_THANH_CONG
-_lich_su_thanh_toan = gia_pancake.lich_su_thanh_toan
+
+
+def _lich_su_thanh_toan(o):
+	"""Giao dịch thành công của đơn. Đơn trong sổ đơn ERP: lịch sử chỉ có dòng sao kê, tiền thẻ OnePay nằm ở ô riêng; khách trả cả
+	hai kênh thì thêm dòng thẻ, không thì hoá đơn ghi cả đơn là Chuyển khoản."""
+	ls = gia_pancake.lich_su_thanh_toan(o)
+	the = float((o or {}).get("charged_by_onepay") or 0)
+	if ls and (o or {}).get("so_don_erp") and the > 0:
+		ls.append({"kieu": "onepay", "tien": the, "luc": ""})
+	return ls
 
 
 def _giam_tu_diem(si):

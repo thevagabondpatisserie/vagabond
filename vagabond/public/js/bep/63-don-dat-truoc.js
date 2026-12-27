@@ -1569,9 +1569,9 @@ async function ddeMoQr(ma) {
   try { x = await api('vagabond.don_erp.lay_qr', { ma: ma }); } catch (e) { busy(false); return toast(errMsg(e), 7000); }
   busy(false);
   if (!con()) return;
-  /* v1085: đơn chọn Thẻ qua link không có mã QR, chỉ có link trang của đơn. */
+  /* Trên link khách tự chọn chuyển khoản hay thẻ. x.the: chưa lập được mã QR, link chỉ còn trả thẻ. */
   var ov = sddSheet('<div style="text-align:center"><div style="font-size:17px;font-weight:800">' + (x.the ? 'Link trả thẻ đơn ' : 'Mã QR đơn ') + h(ma) + '</div>' + (x.the ? '' : '<img alt="Mã QR chuyển khoản" src="' + h(x.anh) + '" style="width:230px;height:230px;margin:10px auto;display:block">') + '<div style="font-size:20px;font-weight:800">' + money(x.so_tien) +
-    ' đ</div><div style="font-size:14px;color:#475467;margin-top:4px">' + (x.the ? 'Khách mở link, bấm Thanh toán bằng thẻ. Trả xong đơn tự ghi đã trả.' : 'Nội dung: <b>' + h(x.noi_dung) + '</b>') + '</div></div><button class="btn" id="ddeCp" style="margin:14px 0 0;width:100%;min-height:48px">Chép link gửi khách</button>' + (x.the ? '' : '<button class="btn gh" id="ddeZl" style="margin:10px 0 0;width:100%;min-height:48px">Gửi khách qua Zalo</button>'));
+    ' đ</div><div style="font-size:14px;color:#475467;margin-top:4px">' + (x.the ? 'Khách mở link, bấm Thanh toán bằng thẻ. Trả xong đơn tự ghi đã trả.' : 'Nội dung: <b>' + h(x.noi_dung) + '</b>' + (x.co_the ? '<br>Mở link, khách trả được cả bằng thẻ.' : '')) + '</div></div><button class="btn" id="ddeCp" style="margin:14px 0 0;width:100%;min-height:48px">Chép link gửi khách</button>' + (x.the ? '' : '<button class="btn gh" id="ddeZl" style="margin:10px 0 0;width:100%;min-height:48px">Gửi khách qua Zalo</button>'));
   ov.querySelector('#ddeCp').onclick = async function () { try { await navigator.clipboard.writeText(x.link); toast('Đã chép link, dán vào chat với khách.'); } catch (e) { toast(x.link, 12000); } };
   if (!x.the) ov.querySelector('#ddeZl').onclick = async function () {
     var b = this; b.disabled = true;

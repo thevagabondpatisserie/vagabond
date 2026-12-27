@@ -272,18 +272,24 @@ def ghi_da_tra(ma=None, cach=None, so=None):
 
 @frappe.whitelist(methods=["POST"])
 def lay_qr(ma=None, gui_zalo=0):
-	"""Link trang của đơn, theo số còn thiếu. gui_zalo=1 thì gửi luôn tin Zalo cho khách. Đơn chọn Thẻ qua link thì
-	không có mã QR: trả link trang của đơn, trên đó có nút Thanh toán bằng thẻ."""
+	"""Link trang của đơn, theo số còn thiếu. gui_zalo=1 thì gửi luôn tin Zalo cho khách. Trên trang khách tự chọn chuyển khoản
+	hay thẻ. Đơn chọn Thẻ qua link mà chưa lập được mã QR thì vẫn trả link, khách trả thẻ."""
 	from vagabond import hop_thu_don, qr_chuyen_khoan, thanh_toan, trang_don
 
 	_kiem_ghi()
 	ma = _ma(ma)
 	d = trang_don.don_cua_ma(ma)
-	if d and json.loads(d.du_lieu or "{}").get("thanh_toan") == "the":
+	p = hop_thu_don._du_lieu(d) if d else {}
+	try:
+		c, yc, minh_tinh, s84, ten = thanh_toan.chuan_bi_yeu_cau(ma)
+	except Exception:
+		if p.get("thanh_toan") != "the":
+			raise
+		frappe.clear_messages()
 		con = hop_thu_don.link_the_cua(d)[0]
-		return {"the": 1, "link": trang_don.link_don(d, de_tra=True), "so_tien": int(con), "noi_dung": "", "anh": ""}
-	c, yc, minh_tinh, s84, ten = thanh_toan.chuan_bi_yeu_cau(ma)
-	ra = {"link": trang_don.link_don(d, de_tra=True) if d else thanh_toan.link_yeu_cau(c, yc), "so_tien": int(yc.so_tien or 0), "noi_dung": yc.noi_dung_ck or ma, "anh": qr_chuyen_khoan.anh_tu_chuoi(yc.qr_text)}
+		return {"the": 1, "co_the": 1, "link": trang_don.link_don(d, de_tra=True), "so_tien": int(con), "noi_dung": "", "anh": ""}
+	ra = {"link": trang_don.link_don(d, de_tra=True) if d else thanh_toan.link_yeu_cau(c, yc), "so_tien": int(yc.so_tien or 0), "noi_dung": yc.noi_dung_ck or ma, "anh": qr_chuyen_khoan.anh_tu_chuoi(yc.qr_text),
+		"co_the": 1 if d and trang_don._link_the(d, p)[1] else 0}
 	if cint(gui_zalo):
 		kq = thanh_toan._gui_yeu_cau(c, yc, ma, "zalo", minh_tinh, s84, ten)
 		ra.update({"da_gui": kq["ok"], "loi_gui": "" if kq["ok"] else (kq["kenh"].get("zalo") or {}).get("loi") or "Zalo chưa nhận tin."})
