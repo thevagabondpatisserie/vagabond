@@ -26,6 +26,7 @@ Việc Kế toán / Thu mua: Mua thêm hãng mới cho một mã thì ghi hãng 
 - Chat tư vấn khách: tin tự động gửi khách và mời đánh giá Google
 - Chat tư vấn khách: khách chờ tiếp theo, gõ / ra câu mẫu
 - Chat tư vấn khách: gửi ảnh, video, báo giá cho khách
+- Chat tư vấn khách: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
 Mới: Gửi ảnh, video, tài liệu (báo giá) cho khách ngay ở ô nhập tin. Ảnh tự nén, tự đổi tên, app xoá sau 30 ngày, khách vẫn xem được. | Chat tư vấn khách: gửi ảnh, video, báo giá cho khách
 Mới: Mỗi đơn một link. Chưa trả thì là mã QR đếm ngược 24 giờ, trả xong thành trang trạng thái, có nút theo dõi tài xế. | Khách mở link của đơn: thanh toán và trạng thái đơn hàng
 Mới: Đơn mã VGB trả được Thẻ qua link. Khách trả xong đơn tự thành Đã trả tiền. | Chat tư vấn khách: gửi link trả thẻ cho đơn
@@ -33,6 +34,7 @@ Mới: Khách bấm Trả lời một tin cũ thì app hiện khung ghi tin đó
 Mới: Trên máy tính khung chat ở giữa rộng ra theo màn hình, vùng tin nhắn nền giấy vàng cho dễ phân biệt và đỡ mỏi mắt. | Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
 Sửa: 13 tin máy gửi khách viết trang trọng hơn. | Chat tư vấn khách: tin tự động gửi khách và mời đánh giá Google
 Sửa: Bấm vào ảnh trong khung chat thì phóng to, bấm tiếp vào chỗ cần đọc thì to thêm. Hết chữ [Ảnh] thừa dưới ảnh. | Chat tư vấn khách: gửi ảnh, video, báo giá cho khách
+Sửa: Máy thôi tự hỏi khách là anh hay chị, tự gọi theo cách Sales đang gọi; chưa rõ thì ghi Quý khách. | Chat tư vấn khách: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
 Sửa: Tin máy gửi cho khách hiện ngay trên khung chat, link trong tin bấm mở được. | Chat tư vấn khách: xem lại đơn đã đặt và tiền của đơn
 
 ## v1092

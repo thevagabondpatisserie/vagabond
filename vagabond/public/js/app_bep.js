@@ -111759,7 +111759,7 @@ function htkChonXung(el, ht, o) {
   var ds = [
     { label: 'Anh', phu: 'Mọi tin gửi khách gọi là anh.', value: 'Anh' },
     { label: 'Chị', phu: 'Mọi tin gửi khách gọi là chị.', value: 'Chị' },
-    { label: 'Để máy đoán', phu: 'Theo hồ sơ khách và cách khách tự xưng; không rõ thì gọi anh/chị.', value: '' }
+    { label: 'Để máy đoán', phu: 'Theo hồ sơ khách, cách Sales đang gọi, cách khách tự xưng; chưa rõ thì gọi Quý khách.', value: '' }
   ];
   sheet('Gọi khách là', ds, m.xung_chon || '', async function (it) {
     try {
