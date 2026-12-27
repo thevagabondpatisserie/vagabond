@@ -105,7 +105,7 @@ function bgdVe() {
         '<div style="flex:1;min-width:0"><div style="font-size:14px;color:#101828;overflow-wrap:anywhere">' + h(m.ten) + '</div>' +
         '<div style="font-size:12.5px;color:#667085">' + h(m.ma) + (+m.da_ban > 0 ? ' · đã bán ' + money(m.da_ban) : '') + '</div></div>' +
         '<div style="flex:0 0 auto;font-size:13px;color:#667085;min-width:58px;text-align:right">' + (+m.gia_chung ? money(m.gia_chung) : 'chưa có') + '</div>' +
-        '<input data-bgdgia="' + h(m.ma) + '" inputmode="numeric" placeholder="trống" value="' + h(o ? money(+String(o).replace(/[^0-9]/g, '') || 0) : '') + '"' + (sua ? '' : ' disabled') +
+        '<input data-bgdgia="' + h(m.ma) + '" data-oso="tien" inputmode="numeric" placeholder="trống" value="' + h(o ? money(+String(o).replace(/[^0-9]/g, '') || 0) : '') + '"' + (sua ? '' : ' disabled') +
         ' style="flex:0 0 96px;width:96px;height:44px;box-sizing:border-box;text-align:right;padding:0 9px;border-radius:9px;font-size:14px;font-family:inherit;border:1.5px solid ' +
         (doi ? '#0d9488;background:#f0fdfa' : '#e4e7ec;background:#fff') + '"></div>';
     }).join('') : '<div style="padding:18px 0;color:#667085;text-align:center">Không có món nào khớp. Bấm Tất cả món bán để thêm giá cho món mới.</div>') + '</div>';

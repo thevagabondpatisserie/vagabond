@@ -180,7 +180,7 @@ async function nbChonMon() {
         (x.hinh ? '<img src="' + h(x.hinh) + '" style="width:38px;height:38px;object-fit:cover;border-radius:9px;flex:none;border:1px solid #e5e7eb" loading="lazy">' : '<span>🥐</span>') +
         '<span style="flex:1;min-width:0">' + h(x.ten_banh || x.item_name || x.name) +
         '<div style="color:#a0a6b4;font-size:12px;margin-top:2px">' + h(x.ma_hang || x.name) + '</div></span>' +
-        '<input class="nt" type="number" min="0" inputmode="numeric" data-nbq="' + h(x.ma_hang || x.name) + '" value="' + (nb.chon[x.ma_hang || x.name] || '') + '" style="height:44px;width:74px;flex:none;text-align:center;padding:0 6px">' +
+        '<input class="nt" type="text" data-oso="1" min="0" inputmode="numeric" data-nbq="' + h(x.ma_hang || x.name) + '" value="' + (nb.chon[x.ma_hang || x.name] || '') + '" style="height:44px;width:74px;flex:none;text-align:center;padding:0 6px">' +
         '</div>';
     }).join('') : '<div class="emp"><div class="e2">' + (q ? 'Không tìm thấy món' : 'Chưa có món nào hay nhận, gõ tên món để tìm') + '</div></div>';
     var n = 0;

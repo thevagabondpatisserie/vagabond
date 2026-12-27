@@ -337,3 +337,7 @@
 - Trang thanh toán dùng logo thật của tiệm, tên "Thông tin thanh toán đơn hàng", gọi "Quý khách" khi không có tên, không mời nhắn Zalo. Chỉ hứa điền sẵn với app ngân hàng thật sự nhận số tiền từ link.
 - Tiền về thì khách nhận tin Đã nhận tiền (khi quản lý bật tin đó), mỗi đơn một lần cho mỗi số tiền. Ca chốt `thu_hanh_trinh_chat_1082`.
 - Lưu kết nối kênh chỉ gửi ô vừa đổi: màn mở từ lâu không được ghi đè công tắc người khác vừa bật.
+
+## Số ở mọi ô điền có dấu ngăn cách (anh Việt chốt 23/12/2026, nhắc lại 27/12/2026, v1085)
+- Số thì luôn có dấu ngăn cách ở mọi ô điền, không chỉ ở chữ bên cạnh: 26.500, 1.234,5. Dấu chấm ngăn hàng nghìn, dấu phẩy là số lẻ, máy tự chấm khi gõ.
+- Làm ở lõi app, không sửa từng màn. Số điện thoại, mã xác nhận, số tài khoản, mã số thuế, số căn cước, năm thì để nguyên dãy số.

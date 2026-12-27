@@ -178,7 +178,7 @@ async function cp2SheetKhai(d) {
       '<div style="font-size:14px;font-weight:700;margin-top:8px">Số tháng phân bổ</div>' +
       cp2HangChip(chonSoKy.map(function (n) { return cp2Chip('data-ksk', String(n), n + ' tháng', st.soKy === n); }).join('')) +
       '<label style="display:block;font-size:13.5px;color:#667085">Số khác (1 tới ' + (d.so_ky_toi_da || 36) + ' tháng)' +
-      '<input id="kSkKhac" type="number" inputmode="numeric" min="1" max="' + (d.so_ky_toi_da || 36) + '" value="' + (st.soKy && chonSoKy.indexOf(st.soKy) < 0 ? st.soKy : '') + '" style="display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:4px;border:1px solid #d0d5dd;border-radius:12px;padding:0 12px;font:inherit;font-size:16px"></label>' +
+      '<input id="kSkKhac" type="text" data-oso="1" inputmode="numeric" min="1" max="' + (d.so_ky_toi_da || 36) + '" value="' + (st.soKy && chonSoKy.indexOf(st.soKy) < 0 ? st.soKy : '') + '" style="display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:4px;border:1px solid #d0d5dd;border-radius:12px;padding:0 12px;font:inherit;font-size:16px"></label>' +
       '<div style="font-size:14px;font-weight:700;margin-top:10px">Tháng bắt đầu</div>' +
       cp2HangChip(kyChip.map(function (k) { return cp2Chip('data-kky', k, 'Tháng ' + cp2Thang(k), st.kyBd === k); }).join('')) +
       '<label style="display:block;font-size:13.5px;color:#667085">Tháng khác<input id="kKyKhac" type="month" value="' + h(kyChip.indexOf(st.kyBd) < 0 ? st.kyBd : '') + '" style="display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:4px;border:1px solid #d0d5dd;border-radius:12px;padding:0 12px;font:inherit;font-size:16px"></label>' +
@@ -188,7 +188,7 @@ async function cp2SheetKhai(d) {
       '<div style="margin-top:4px">' + crmNutChon('data-ktk="1"', '🧮', st.tk ? h(nhanCua(dm.tai_khoan, st.tk)) : 'Chọn tài khoản chi phí') + '</div>' +
       '<div style="font-size:13px;color:#667085;margin-top:4px">Bếp, sản xuất 6273; bán hàng 6413; quản lý 6423.</div>' +
       '<label style="display:block;margin-top:10px;font-size:14px;font-weight:700">Đã phân bổ trước khi lên bảng kê (đ)<span style="display:block;font-size:13px;font-weight:500;color:#667085">Phần đã chia vào chi phí ở sổ cũ, ngoài hệ thống. Không có thì để 0.</span>' +
-      '<input id="kDaTruoc" type="number" inputmode="numeric" min="0" value="' + (st.daTruoc || 0) + '" style="display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:4px;border:1px solid #d0d5dd;border-radius:12px;padding:0 12px;font:inherit;font-size:16px"></label>' +
+      '<input id="kDaTruoc" type="text" data-oso="1" inputmode="numeric" min="0" value="' + (st.daTruoc || 0) + '" style="display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:4px;border:1px solid #d0d5dd;border-radius:12px;padding:0 12px;font:inherit;font-size:16px"></label>' +
       '<label style="display:block;margin-top:10px;font-size:14px;font-weight:700">Ghi chú<input id="kGhiChu" value="' + h(st.ghiChu) + '" style="display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:4px;border:1px solid #d0d5dd;border-radius:12px;padding:0 12px;font:inherit;font-size:16px"></label>' +
       '<div style="margin-top:14px">' + cp2NutChinh('kLuu', 'Lưu cách phân bổ', 'Máy tính lịch từng tháng; bút toán tháng do Kế toán lập và ghi sổ.') + '</div>';
   }
@@ -225,7 +225,7 @@ async function cp2SheetTay(d) {
   var ky = cp2KyNay();
   var ov = crmMoSheet('<div style="font-size:17px;font-weight:800">Phân bổ tay</div><div style="font-size:13.5px;color:#667085">' + h(d.dien_giai || d.nguon_so) + ' · còn ' + cp2Tien(d.con_lai) + '</div>' +
     '<label style="display:block;margin-top:10px;font-size:14px;font-weight:700">Tháng hạch toán<input id="tKy" type="month" value="' + ky + '" style="display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:4px;border:1px solid #d0d5dd;border-radius:12px;padding:0 12px;font:inherit;font-size:16px"></label>' +
-    '<label style="display:block;margin-top:10px;font-size:14px;font-weight:700">Số tiền phân bổ (đ)<input id="tTien" type="number" inputmode="numeric" min="1" value="' + (d.con_lai || '') + '" style="display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:4px;border:1px solid #d0d5dd;border-radius:12px;padding:0 12px;font:inherit;font-size:16px"></label>' +
+    '<label style="display:block;margin-top:10px;font-size:14px;font-weight:700">Số tiền phân bổ (đ)<input id="tTien" type="text" data-oso="1" inputmode="numeric" min="1" value="' + (d.con_lai || '') + '" style="display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:4px;border:1px solid #d0d5dd;border-radius:12px;padding:0 12px;font:inherit;font-size:16px"></label>' +
     '<div style="font-size:13px;color:#667085;margin-top:6px">Nợ ' + h(cp2BoDuoi(d.tk_chi_phi)) + ' / Có 242, bộ phận ' + h(cp2BoDuoi(d.bo_phan)) + '. Bút toán riêng, không đụng bút toán tháng của máy.</div>' +
     '<div style="margin-top:14px">' + cp2NutChinh('tLap', 'Lập bút toán nháp') + (d.duoc_ghi ? cp2NutPhu('tGhi', 'Lập và ghi sổ ngay') : '') + '</div>');
   async function lam(ghi) {

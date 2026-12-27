@@ -264,6 +264,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_loc_gon_952,
 	# v1032 vòng viền ô gõ nằm đúng khung, ô tìm màn Trợ lý trả lời khách (anh Việt 24/12/2026).
 	thu_o_tim_1032,
+	# v1085 mọi ô số có dấu ngăn cách, làm ở lõi (anh Việt 27/12/2026).
+	thu_o_so_1085,
 	# v1048 ô đang gõ không bị thay khi màn vẽ lại, gõ telex không đứt chữ (anh Việt 25/12/2026).
 	thu_o_go_giu_1048,
 	# v1042 chạy được trên cả nền đang dùng lẫn Frappe, ERPNext mới (25/12/2026).

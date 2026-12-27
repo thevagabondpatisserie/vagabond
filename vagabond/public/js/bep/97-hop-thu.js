@@ -2154,7 +2154,7 @@ function htkCongTyHtml(ds) {
 function htkFormCongTy(khach, c, xong) {
   function o1(k, nhan, v, kieu) { return '<div class="hk-o"><label for="hkcty_' + k + '">' + nhan + '</label><input id="hkcty_' + k + '" data-f="' + k + '" type="' + (kieu || 'text') + '" value="' + h(v || '') + '"></div>'; }
   var s = htkSheet(c.mst ? 'Sửa công ty' : 'Thêm công ty',
-    '<div class="hk-o" style="display:flex;gap:8px;align-items:flex-end"><div style="flex:1"><label for="hkcty_mst">Mã số thuế</label><input id="hkcty_mst" data-f="mst" inputmode="numeric" value="' + h(c.mst || '') + '"></div>' +
+    '<div class="hk-o" style="display:flex;gap:8px;align-items:flex-end"><div style="flex:1"><label for="hkcty_mst">Mã số thuế</label><input id="hkcty_mst" data-f="mst" data-khong-ngan="mã số thuế" inputmode="numeric" value="' + h(c.mst || '') + '"></div>' +
     '<button class="hk-nb" data-tra style="flex:none">Tra</button></div>' +
     o1('ten_cty', 'Tên công ty', c.ten_cty) + o1('dia_chi', 'Địa chỉ công ty', c.dia_chi) + o1('email', 'Email nhận hoá đơn', c.email, 'email') +
     '<div class="hk-g"><div class="g"><b>Đặt làm mặc định</b><span>Tự điền khi tạo đơn có xuất hoá đơn</span></div><button class="hk-ct' + (+c.mac_dinh ? ' on' : '') + '" data-md role="switch" aria-checked="' + (+c.mac_dinh ? 'true' : 'false') + '" aria-label="Đặt làm mặc định"><i></i></button></div>' +
@@ -2589,10 +2589,10 @@ function htkVeDon(kb, ht, S2, o) {
   if (!+p.tai_quay) {
     html += '<div class="hk-g"><div class="hk-am">' + htkIc('truck', 22) + '</div><div class="g"><b>Phí giao ' + money(p.phi_giao) + ' đ</b><span>' + h(p.phi_nguon || 'Nhập tay hoặc bấm Tra phí') + '</span></div>' +
       '<button class="hk-nb" data-traphi>' + htkIc('refresh-cw', 16) + 'Tra phí</button></div>' +
-      o1('phi_giao', 'Phí giao (đ)', p.phi_giao || '', 'text', ' inputmode="numeric"') +
+      o1('phi_giao', 'Phí giao (đ)', p.phi_giao || '', 'text', ' data-oso="tien" inputmode="numeric"') +
       '<div class="hk-g"><div class="g"><b>Miễn phí giao hàng</b><span>Tiệm chịu phí, khách không trả</span></div>' + ct('mien_phi', +p.mien_phi) + '</div>';
   }
-  html += o1('giam', 'Giảm giá (đ)', p.giam || '', 'text', ' inputmode="numeric"' + (sua && sua.giu_giam ? ' disabled' : '')) +
+  html += o1('giam', 'Giảm giá (đ)', p.giam || '', 'text', ' data-oso="tien" inputmode="numeric"' + (sua && sua.giu_giam ? ' disabled' : '')) +
     (sua && sua.giu_giam ? '<div class="hk-nh">Đơn ERP giữ giảm giá khi sửa. Cần đổi giảm giá thì huỷ đơn, lên đơn mới.</div>' : '') +
     (+p.giam ? o1('ly_do_giam', 'Lý do giảm (bắt buộc)', p.ly_do_giam) : '') +
     (goc ? '' : '<div class="hk-g"><div class="g"><b>Điểm Club của khách: ' + money(d.diem_club) + '</b><span>Màn này chưa trừ điểm. Khách dùng điểm ở quầy hoặc trên web.</span></div></div>') +
@@ -2603,7 +2603,7 @@ function htkVeDon(kb, ht, S2, o) {
       var on = c.mst === p.mst;
       return '<div class="hk-g bam" data-laycty="' + i + '" role="button" tabindex="0" data-phim="1"><div class="g"><b>' + h(c.ten_cty || c.mst) + '</b><span>MST ' + h(c.mst) + (+c.so_lan ? ' · đã xuất ' + c.so_lan + ' lần' : '') + '</span></div>' + (on ? htkTt('xa', 'Đang chọn') : htkTt('vi', 'Dùng')) + '</div>';
     }).join('');
-    html += '<div class="hk-o" style="display:flex;gap:8px;align-items:flex-end"><div style="flex:1"><label for="hk_mst">Mã số thuế</label><input id="hk_mst" data-o="mst" inputmode="numeric" value="' + h(p.mst || '') + '"></div>' +
+    html += '<div class="hk-o" style="display:flex;gap:8px;align-items:flex-end"><div style="flex:1"><label for="hk_mst">Mã số thuế</label><input id="hk_mst" data-o="mst" data-khong-ngan="mã số thuế" inputmode="numeric" value="' + h(p.mst || '') + '"></div>' +
       '<button class="hk-nb" data-tramst style="flex:none">Tra</button></div>' +
       o1('ten_cty', 'Tên công ty', p.ten_cty) + o1('dia_chi_cty', 'Địa chỉ công ty', p.dia_chi_cty) + o1('email_hd', 'Email nhận hoá đơn', p.email_hd, 'email');
   }

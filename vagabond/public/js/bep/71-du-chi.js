@@ -174,7 +174,7 @@ function dcnDong(r, sua, ngayDot) {
     '<div style="flex:1;min-width:0"><div class="l1" style="white-space:normal">HĐ ' + h(r.so_hd || r.hoa_don) + ' · ' + h(dmy(r.ngay_hd)) + '</div>' +
     '<div class="l2">Còn đề nghị được ' + money(r.co_the_tra) + ' đ' + (r.con_no !== r.co_the_tra ? ' (dư nợ ' + money(r.con_no) + ' đ)' : '') + '</div>' +
     '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">' + chip.join('') + '</div></div>' +
-    (sua ? '<input class="tin" data-dcntra="' + h(r.hoa_don) + '" inputmode="numeric" value="' + h(String(Math.round(Number(dcnSoTra(r)) || 0))) + '" ' +
+    (sua ? '<input class="tin" data-dcntra="' + h(r.hoa_don) + '" data-oso="tien" inputmode="numeric" value="' + h(String(Math.round(Number(dcnSoTra(r)) || 0))) + '" ' +
       'style="width:112px;margin:0;text-align:right;flex:none;font-size:15px;min-height:44px' + (hong ? ';border-color:#b3261e;color:#b3261e' : '') + '" aria-label="Trả đợt này hoá đơn ' + h(r.so_hd || r.hoa_don) + '">'
       : '<div style="flex:none;text-align:right;font-weight:700;font-size:15px">' + money(r.so_tra) + ' đ</div>') +
     '</div>' +
@@ -876,7 +876,7 @@ async function scrDuChiThem(name) {
   var html = '<div class="card" style="padding:14px">' +
     ldcO('Ngày cần chi', 'Chọn ngày bất kỳ, kể cả ngoài hai đợt 10 và 20.', '<input type="date" id="ldcNgay" value="' + h(f.ngay || '') + '" style="' + LDC_O + '">') +
     ldcO('Nội dung', '', '<input id="ldcND" value="' + h(f.noi_dung || '') + '" placeholder="Ví dụ: Chi gấp mua bơ" style="' + LDC_O + '">') +
-    ldcO('Số tiền', '', '<input id="ldcTien" inputmode="numeric" value="' + h(f.so_tien ? money(f.so_tien) : '') + '" placeholder="10.000.000" style="' + LDC_O + '">') +
+    ldcO('Số tiền', '', '<input id="ldcTien" data-oso="tien" inputmode="numeric" value="' + h(f.so_tien ? money(f.so_tien) : '') + '" placeholder="10.000.000" style="' + LDC_O + '">') +
     ldcO('Nhà cung cấp', 'Chọn trong danh mục để máy nối đúng hoá đơn, hồ sơ thanh toán của nhà đó.', ldcONcc('ldcNcc', f)) +
     (f.nha_cung_cap ? '' : ldcO('Người nhận khác', 'Chỉ ghi khi bên nhận không có trong danh mục nhà cung cấp, ví dụ chi gấp ở chợ.',
       '<input id="ldcNhan" value="' + h(f.nguoi_nhan || '') + '" style="' + LDC_O + '">')) +
@@ -981,9 +981,9 @@ function scrLichChi() {
     ldcO('Nhà cung cấp', 'Chọn trong danh mục để máy biết tháng nào đã có hoá đơn, hồ sơ thanh toán của nhà đó.', ldcONcc('lcNcc', f)) +
     (f.nha_cung_cap ? '' : ldcO('Người nhận khác', 'Chỉ ghi khi bên nhận không có trong danh mục nhà cung cấp.',
       '<input id="lcNhan" value="' + h(f.nguoi_nhan || '') + '" style="' + LDC_O + '">')) +
-    ldcO('Số tiền mỗi tháng (đ)', '', '<input id="lcTien" inputmode="numeric" value="' + h(f.so_tien ? money(f.so_tien) : '') + '" style="' + LDC_O + '">') +
+    ldcO('Số tiền mỗi tháng (đ)', '', '<input id="lcTien" data-oso="tien" inputmode="numeric" value="' + h(f.so_tien ? money(f.so_tien) : '') + '" style="' + LDC_O + '">') +
     ldcO('Ngày chi trong tháng', 'Tháng ngắn hơn thì máy lùi về ngày cuối tháng. Tháng đã có hồ sơ thanh toán hay hoá đơn mua của đúng người nhận thì máy không tính thêm.',
-      '<input id="lcNgay" type="number" min="1" max="31" value="' + h(String(f.ngay_trong_thang || 20)) + '" style="' + LDC_O + '">') +
+      '<input id="lcNgay" type="text" data-oso="1" min="1" max="31" value="' + h(String(f.ngay_trong_thang || 20)) + '" style="' + LDC_O + '">') +
     '<button type="button" class="btn gh" id="lcBat" style="margin:0;min-height:44px;font-size:14px;text-align:left">' + ldcChuBat(f.bat) + '</button>' +
     '<div style="font-size:13px;color:#667085;margin-top:4px">Tạm thôi thì máy không tính lịch này trên Lịch dự chi, dữ liệu vẫn giữ.</div>' +
     (f.ngoai_le ? '<div style="font-size:13px;color:#b45309;margin-top:6px;white-space:pre-line">' + h(f.ngoai_le) + '</div>' : '') +

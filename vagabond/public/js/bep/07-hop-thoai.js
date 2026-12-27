@@ -122,7 +122,7 @@ function hoiChonNhieu(tuaDe, moTa, luaChon, dsDangChon, nhanNut, chuRong) {
 }
 
 /* Nhap mot dong chu. tuyChon: {kieu: 'text'|'number'|'email', goi_y, nhieu_dong,
-   bat_buoc, don_vi, nut (chu nut dong y, mac dinh Xong), kiem (ham nhan chu da go,
+   bat_buoc, don_vi, khong_ngan (o number la day chu so nhu dien thoai, ghi ly do), nut (chu nut dong y, mac dinh Xong), kiem (ham nhan chu da go,
    tra cau loi thi giu hop lai)} */
 function hoiChu(tuaDe, nhan, macDinh, tuyChon) {
   var o = tuyChon || {};
@@ -130,7 +130,8 @@ function hoiChu(tuaDe, nhan, macDinh, tuyChon) {
     var oNhap = o.nhieu_dong
       ? '<textarea id="hqIn" class="tin" rows="3" style="margin:0" placeholder="' + h(o.goi_y || '') + '">' + h(macDinh || '') + '</textarea>'
       : '<input id="hqIn" class="tin" style="margin:0" type="' + (o.kieu === 'number' ? 'tel' : (o.kieu || 'text'))
-        + '" inputmode="' + (o.kieu === 'number' ? 'numeric' : 'text') + '" placeholder="' + h(o.goi_y || '')
+        + '"' + (o.kieu !== 'number' ? '' : (o.khong_ngan ? ' data-khong-ngan="' + h(o.khong_ngan) + '"' : ' data-oso="tien"'))
+        + ' inputmode="' + (o.kieu === 'number' ? 'numeric' : 'text') + '" placeholder="' + h(o.goi_y || '')
         + '" value="' + h(macDinh == null ? '' : String(macDinh)) + '">';
     var than = (nhan ? '<div style="font-size:13.5px;color:#4b5563;margin-bottom:9px;line-height:1.6">' + nhan + '</div>' : '') + oNhap
       + '<div id="hqLoi" style="display:none;font-size:12.5px;color:#b3261e;margin-top:7px"></div>';
@@ -399,7 +400,7 @@ function rndSeg(nm, opts, cur) {
 }
 function rndInp(id, ph, val, num) {
   return '<input class="nt" id="' + id + '" placeholder="' + h(ph) + '" value="' + h(val === 0 ? '' : (val || '')) + '"' +
-    (num ? ' type="number" inputmode="decimal" step="any"' : '') + ' style="height:46px;padding:0 12px;margin-bottom:11px">';
+    (num ? ' type="text" data-oso="1" inputmode="decimal" step="any"' : '') + ' style="height:46px;padding:0 12px;margin-bottom:11px">';
 }
 function rndTa(id, ph, val, rows) {
   return '<textarea class="nt" id="' + id + '" rows="' + (rows || 2) + '" placeholder="' + h(ph) + '" style="margin-bottom:11px">' + h(val || '') + '</textarea>';

@@ -1319,7 +1319,7 @@ async function scrHdTao() {
     '<input class="tin" id="hdtSo" placeholder="Số hợp đồng (vd 026-022/PYR-VAGABOND)" value="' + h(hdTay.so) + '">' +
     '<div class="hub" data-t="loai" style="padding:10px 0;border:none"><div class="ht"><div class="h2">Loại</div><div class="h1">' + h(hdTay.loai) + '</div></div><span style="color:#c3c8d4">&#8250;</span></div>' +
     '<div class="hub" data-t="khach" style="padding:10px 0;border:none"><div class="ht"><div class="h2">Khách hàng</div><div class="h1">' + h(hdTay.khach || 'Chọn khách...') + '</div></div><span style="color:#c3c8d4">&#8250;</span></div>' +
-    '<input class="tin" id="hdtGiaTri" placeholder="Giá trị hợp đồng (đ)" inputmode="numeric" value="' + h(hdTay.giatri) + '">' +
+    '<input class="tin" id="hdtGiaTri" placeholder="Giá trị hợp đồng (đ)" data-oso="tien" inputmode="numeric" value="' + h(hdTay.giatri) + '">' +
     '</div>';
   html += '<div class="sec">Ngày</div><div class="card" style="padding:12px 14px;display:grid;gap:10px">' +
     '<div style="display:flex;flex-direction:row;align-items:center;gap:10px"><span style="width:90px">Ngày ký</span><input type="date" class="hin" id="hdtNgayKy" value="' + h(hdTay.ngayky) + '" style="flex:1;margin:0"></div>' +
@@ -1651,7 +1651,7 @@ function hoanVeForm() {
         ';background:' + (on ? '#ccfbf1' : '#fff') + ';color:' + (on ? '#0f766e' : '#374151') +
         ';border-radius:9px;padding:9px 6px;font-size:12.5px;font-weight:' + (on ? '800' : '600') + '">' + h(m[1]) + '</button>';
     }).join('') + '</div>' +
-    '<input class="nt" id="htFTien" inputmode="numeric" placeholder="Số tiền hoàn" value="' + h(money(f.tien)) + '"' +
+    '<input class="nt" id="htFTien" data-oso="tien" inputmode="numeric" placeholder="Số tiền hoàn" value="' + h(money(f.tien)) + '"' +
     (f.muc ? ' readonly style="background:#f7f8fa;color:#374151"' : '') + '>' +
     '<div id="htFTienNhac" style="font-size:11.5px;color:#9ca3af;margin:5px 0 12px">' +
     (du ? 'Tối đa ' + money(tranF) + ' đ, đúng bằng phần khách nộp thừa.'
@@ -1691,7 +1691,7 @@ function hoanVeForm() {
     (f.ngan_hang ? h(f.ngan_hang) : 'Chọn ngân hàng của khách') +
     '<span style="float:right;color:#9ca3af;font-weight:400">▾</span></button>' +
     '<div style="height:7px"></div>' +
-    '<input class="nt" id="htFStk" inputmode="numeric" placeholder="Số tài khoản" value="' + h(f.so_tk) + '">' +
+    '<input class="nt" id="htFStk" data-khong-ngan="số tài khoản" inputmode="numeric" placeholder="Số tài khoản" value="' + h(f.so_tk) + '">' +
     '<div style="height:7px"></div>' +
     '<input class="nt" id="htFTen" placeholder="Tên chủ tài khoản" value="' + h(f.ten_tk) + '">' +
 
@@ -2657,7 +2657,7 @@ function htCtThayThe(d, v) {
     'đơn hàng gốc và phiếu này, không phải mở lại ba nơi.</div>' +
     '<div style="display:flex;gap:8px;margin-top:8px">' +
     '<input id="htTtKh" class="lgi" style="flex:0 0 40%;margin:0" placeholder="Ký hiệu, ví dụ C26TVP">' +
-    '<input id="htTtSo" class="lgi" style="flex:1;margin:0" placeholder="Số hoá đơn mới" inputmode="numeric">' +
+    '<input id="htTtSo" class="lgi" style="flex:1;margin:0" placeholder="Số hoá đơn mới" data-khong-ngan="số hoá đơn" inputmode="numeric">' +
     '</div>' +
     '<button class="btn" id="htTtLuu" style="margin:8px 0 0;width:100%;font-size:15px">' +
     'Nối mã hoá đơn thay thế</button>' +
@@ -5472,7 +5472,7 @@ function scrHdSuaSoLieu() {
     return '<div class="vxl">' + h(c.nhan) + '</div>' +
       '<input class="vxi' + (c.kieu === 'tien' ? ' tien' : '') + '" id="' + id + '" data-hds="' + h(c.k) + '"' +
       (c.kieu === 'ngay' ? ' type="date"' : '') +
-      (c.kieu === 'so' || c.kieu === 'tien' ? ' inputmode="decimal"' : '') +
+      (c.kieu === 'so' ? ' data-oso="1" inputmode="decimal"' : (c.kieu === 'tien' ? ' inputmode="numeric"' : '')) +
       ' value="' + h(v == null ? '' : (c.kieu === 'tien' ? tienChuoi(v) : v)) + '">';
   };
   var html = '<div class="vxf">' +

@@ -488,7 +488,7 @@ function goiYDong(x, i) {
     '<div class="ck' + (x._on ? ' on' : '') + '" data-gt="' + i + '" style="flex:none;margin-top:2px">&#10003;</div>' +
     '<span style="flex:1;min-width:0">' + h(x.ten_banh || x.ma_hang) +
     '<div style="color:#a0a6b4;font-size:12px;margin-top:2px">Mã: ' + h(x.ma_hang) + '</div>' + ng + '</span>' +
-    '<input class="nt" type="number" min="1" inputmode="numeric" data-gq="' + i + '" value="' + (x._sl || x.can) +
+    '<input class="nt" type="text" data-oso="1" min="1" inputmode="numeric" data-gq="' + i + '" value="' + (x._sl || x.can) +
     '" style="height:44px;width:74px;flex:none;text-align:center;padding:0 6px">' +
     '</div>';
 }
@@ -600,7 +600,7 @@ function scrStep3() {
       (it.hc ? ' <b class="lbw">' + (it.boDvt && !(it.qty > 0) ? 'mẫu ghi ' + h(it.boDvt) + ', gõ lại số kí' : 'hàng cân, xin theo kí') + '</b>'
         : it.boDvt && !(it.qty > 0) ? ' <b class="lbw">trước ghi ' + h(it.boDvt) + ', gõ lại số lượng</b>' : '') + '</div>' +
       '<div class="qr"><div class="stp"><button data-m="' + i + '">&minus;</button>' +
-      '<input type="number" inputmode="decimal" data-q="' + i + '" value="' + it.qty + '"><button data-p="' + i + '">+</button></div>' + uomSel + '</div></div></div>' +
+      '<input type="text" data-oso="1" inputmode="decimal" data-q="' + i + '" value="' + it.qty + '"><button data-p="' + i + '">+</button></div>' + uomSel + '</div></div></div>' +
       (T.hasTime ?
         '<div class="tw"><div class="lb">' + h(T.timeLabel) + '</div>' +
         '<input type="time" class="tin" data-t="' + i + '" value="' + h(hm(it.time)) + '" step="60">' +

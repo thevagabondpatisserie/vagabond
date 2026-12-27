@@ -121,6 +121,11 @@ chín điều dưới đây (cùng điều 20 cho web chính) là bắt buộc c
     cả trang; chừa vùng an toàn đáy máy; chữ tối thiểu 13 điểm.
 14. **Số liệu và ngôn ngữ:** tiền có dấu chấm nghìn và chữ đ, khối lượng qua
     `kl()`, ngày dd/mm, giờ HH:MM, tiếng Việt có dấu, không dấu gạch dài.
+    Số trong MỌI ô điền cũng có dấu ngăn cách (anh Việt 23/12 và 27/12/2026):
+    ô mới khai `data-oso="1"` (có số lẻ) hoặc `data-oso="tien"` (số nguyên),
+    lõi `osoGan` (`00-nen.js`) lo phần hiện, `o.value` vẫn là số thường.
+    KHÔNG dùng `type="number"`, không tự chấm trong màn. Điện thoại, mã, số
+    tài khoản khai `data-khong-ngan="lý do"`. Ca `thu_o_so_1085` canh.
 15. **Có ca kiểm giữ nguyên tắc.** Số ô `<select` trong từng tệp `bep/` chỉ
     được GIẢM so với mốc ghi trong `thu_nguyen_tac_man_hinh.py`; tệp mới
     không được có ô nào. Nguyên tắc không có ca kiểm thì ba tuần sau lại bị bỏ.
