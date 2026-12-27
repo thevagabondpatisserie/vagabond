@@ -194,6 +194,22 @@ function chuNut(a) { return CHU.map(function (m) { var n = a.nut(m); return m + 
   r.g.sdd.ov._do = null; r.ds[0].khach = 'Tên Mới'; r.g.go(r.g.scrSoDonDatTruoc, true); await nghi();
   la('không sửa dở thì khung theo số mới', r.tl.getElementById('sddCt').textContent.indexOf('Tên Mới') >= 0, true);
 
+  /* Bấm đơn này rồi bấm ngay đơn khác, đơn trước trả lời muộn: khung phải là đơn bấm sau. */
+  var cham = napApp(['Sales User'], 1), cho = {}, apiGoc = cham.g.api;
+  cham.ds.push(don('T1', 'gan', {}, { khoa: 'chat:T1', nguon: 'chat', man: 'HTK', sua: 'T1' }), don('T2', 'gan', {}, { khoa: 'chat:T2', nguon: 'chat', man: 'HTK', sua: 'T2' }));
+  cham.g.api = function (m, ts) {
+    if (!/mo_sua_don/.test(m)) return apiGoc(m, ts);
+    return new Promise(function (ok) { (cho[ts.ma] = cho[ts.ma] || []).push(function () { ok({ p: { ten: 'Khách ' + ts.ma, mon: [] }, sua: { ma: ts.ma }, cua_hang: [], khung_gio: [] }); }); });
+  };
+  function tra(ma) { (cho[ma] || []).splice(0).forEach(function (f) { f(); }); }
+  function khung() { return cham.tl.getElementById('sddCt').textContent; }
+  await cham.mo();
+  await cham.bam(cham.the('T1')); await cham.bam(cham.the('T2'));
+  tra('T2'); await nghi(); tra('T1'); await nghi();
+  la('đơn trước trả lời muộn không đè đơn đang xem', [khung().indexOf('Khách T2') >= 0, khung().indexOf('Khách T1') >= 0], [true, false]);
+  await cham.bam(cham.the('T1')); await cham.bam(cham.tl.querySelector('[data-sddso="gan"]')); tra('T1'); await nghi();
+  la('đổi bộ lọc lúc đơn đang mở: khung là đơn vừa bấm, không phải đơn cũ', [khung().indexOf('Khách T1') >= 0, khung().indexOf('Khách T2') >= 0], [true, false]);
+
   la('không có lời gọi nổ muộn', noMuon, []);
   console.log(dat + ' ca đạt, ' + hong + ' ca hỏng.');
   process.exit(hong ? 1 : 0);

@@ -52,7 +52,7 @@ var SDD_TEN_MAN = { HTK: 'Chat tư vấn khách', VD: 'Vận đơn' };
 """
 
 MAN = ["sddLyDoKhoa", "sddTachHd", "sddNgayThuong", "sddBanSua", "sddKhoi", "sddONhap", "sddChipChon", "sddHangChip", "sddNhanNho",
-	"sddDongXem", "sddDauCt", "sddMonDong", "sddChanCt", "sddXemChi", "sddXem", "sddFormSua", "sddMoSuaChat", "sddLuuSua",
+	"sddDongXem", "sddDauCt", "sddMonDong", "sddChanCt", "sddXemChi", "sddConXem", "sddXem", "sddFormSua", "sddMoSuaChat", "sddLuuSua",
 	"sddCoDoi", "sddRoiForm"]
 
 
@@ -124,7 +124,7 @@ function sddMo(r) { ghi.mo.push(r.ma); }
 function htkMoSua(ht, x, sang) { ghi.htk = [ht, x.name]; sang(); }
 async function confirmSheet(t, m, ok) { ghi.xac.push([t, m, ok]); return true; }
 /* Khối giao hàng có ca riêng: thu_mot_man_don_hang_1090. */
-function sddKhoiGiao() { return ''; } function sddGanGiao() {}
+function sddKhoiGiao() { return ''; } function sddGanGiao() {} function sddRong() { return false; }
 var OV = null;
 function phanTu(id) { return { id: id, innerHTML: '', isConnected: true, remove: function () {} }; }
 function sddMoSheetCt(html) {

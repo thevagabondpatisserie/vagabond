@@ -83580,7 +83580,7 @@ async function scrSoDonDatTruoc() {
      vừa đọc lại đơn thì mở lại đúng đơn đó bằng số mới. */
   var cho = document.getElementById('sddCt');
   if (cho && sddRong() && sdd.mo) {
-    if (ovCu && (suong || (ovCu._do && ovCu._do()))) { cho.appendChild(ovCu); sdd.ov = ovCu; }
+    if (ovCu && ovCu._khoa === sdd.mo && (suong || (ovCu._do && ovCu._do()))) { cho.appendChild(ovCu); sdd.ov = ovCu; }
     else { sdd.ov = null; var rMo = goc.filter(function (x) { return x.khoa === sdd.mo; })[0]; if (rMo) sddXem(rMo, kq); else sdd.mo = ''; }
   }
   var veDs = function () { var d = document.getElementById('sddDs'); if (d) d.innerHTML = sddVeDs(loc, kq); };
@@ -83728,6 +83728,7 @@ function sddMoSheetCt(html) {
   if (cho) {
     ov = document.createElement('div');
     ov.innerHTML = html;
+    ov._khoa = sdd.mo;
     /* Đóng (lưu xong, sang màn khác) thì thôi nhớ khung này, lần vẽ sau đọc lại đơn cho đúng bản mới. */
     ov.remove = function () { if (sdd.ov === ov) sdd.ov = null; if (ov.parentNode) ov.parentNode.removeChild(ov); };
     cho.innerHTML = ''; cho.appendChild(ov); cho.scrollTop = 0;
@@ -83837,12 +83838,17 @@ function sddXemChi(r, kq, lyDo) {
   sddGanGiao(ov, r);
   sddGanErp(ov);
 }
+/* Còn đứng ở màn này và, trên máy tính, chưa bấm sang đơn khác: đơn trả lời muộn không đè đơn đang xem. */
+function sddConXem(r) {
+  var con = vgbManNay();
+  return function () { return con() && !(sddRong() && sdd.mo && sdd.mo !== r.khoa); };
+}
 async function sddXem(r, kq) {
   /* v965, v975: đơn trong sổ đơn ERP (mọi nguồn) có đủ nút sửa, tiền, huỷ ngay trên bảng xem đơn. */
   if (r.don_erp) return ddeXem(r, kq);
   var lyDo = sddLyDoKhoa(r);
   if (lyDo) return sddXemChi(r, kq, lyDo);
-  var d, con = vgbManNay();
+  var d, con = sddConXem(r);
   busy(true);
   try { d = await api('vagabond.sua_don.mo_sua_don', { ma: r.sua }); }
   catch (e) { busy(false); if (!con()) return; return sddXemChi(r, kq, errMsg(e)); }
@@ -84022,7 +84028,7 @@ function ddeChipTt(tt, ten) {
   return '<span style="flex:none;background:' + m[0] + ';color:' + m[1] + ';border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700">' + h(ten) + '</span>';
 }
 async function ddeXem(r, kq) {
-  var con = vgbManNay(), x;
+  var con = sddConXem(r), x;
   busy(true);
   try { x = await api('vagabond.don_erp.mo', { ma: r.don_erp }); }
   catch (e) { busy(false); if (con()) sddXemChi(r, kq, 'Chưa mở được đơn: ' + errMsg(e)); return; }
