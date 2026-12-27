@@ -47,9 +47,9 @@ Ma trận đo bằng app thật (`/mnt/project-files/phan-quyen-phan-he/nguon/ma
 - Ca bench: vai thật trên ERPNext, tài khoản giả, không đụng người thật. Đổi bộ phận một tài khoản giả thì vai đổi đúng, đổi lại thì về như cũ.
 - Ảnh 390 px trang chủ của Sales, Quầy, Shipper, Marketing, Bếp trước và sau.
 
-## Câu cần anh chốt trước PR B
-1. Một người ở hai bộ phận (ví dụ quản lý kiêm quầy): cộng quyền cả hai bộ phận.
-2. Người chưa có bộ phận: chỉ thấy các ô "ai cũng vào" ở trên (có Chấm công).
+## Anh đã chốt (27/12/2026 15:48)
+1. Một người ở hai bộ phận (ví dụ quản lý kiêm quầy): cộng quyền của cả hai bộ phận.
+2. Người chưa xếp bộ phận: chỉ thấy các ô "ai cũng vào" ở trên (có Chấm công).
 
 ## Cách giao việc
 - Codex viết mã trên máy anh Việt, mỗi PR một nhánh `codex/phan-quyen-<a|b|c>` từ main mới nhất, theo luật AGENTS.md (số phiên bản, sổ tay, cổng kiểm, bàn giao).
