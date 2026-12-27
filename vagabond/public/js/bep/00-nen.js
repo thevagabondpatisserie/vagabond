@@ -677,7 +677,7 @@ function slChuoi(n) {
   return slCham(String(Math.round(Number(n) * 1000) / 1000).replace('.', ','));
 }
 function slGo(el, kieu) {
-  var cu = String(el.value || ''), truoc = el.__sl == null ? String(el.defaultValue || '') : el.__sl;
+  var cu = String(el.value || ''), truoc = el.__vung ? el.__vung[2] : el.__sl == null ? String(el.defaultValue || '') : el.__sl;
   var vt = el.selectionStart == null ? cu.length : el.selectionStart, nguyen = el.getAttribute('data-sl') === 'nguyen';
   var dan = /Paste|Drop|Replacement/.test(kieu || '');
   /* Có chữ lạ thì để nguyên cho màn báo viền đỏ, không lặng lẽ bỏ chữ. */
@@ -689,7 +689,7 @@ function slGo(el, kieu) {
      nghìn luôn do máy chèn. Dán cả cụm thì đoán theo cách viết. */
   else if (!dan && them === 1 && s.charAt(vt - 1) === '.') s = (s.slice(0, vt - 1).replace(/\./g, '') + ',' + s.slice(vt).replace(/\./g, ''));
   /* Bộ gõ vừa soạn xong, hoặc thêm cả cụm vào số đã chấm: "1.234" thêm "56" là 123.456, không phải 1,23456. */
-  else if (x[3] && (/Composition/.test(kieu || '') || (them > 1 && /\d/.test(x[0] + x[2])))) s = x[0].replace(/\./g, '') + (dan ? String(slDoc(x[1]) || '') : x[1]).replace('.', ',') + x[2].replace(/\./g, '');
+  else if (x[3] && (/Composition/.test(kieu || '') || (them > 1 && /\d/.test(x[0] + x[2])))) s = x[0].replace(/\./g, '') + (dan ? osoCum(x[1], nguyen) : x[1].replace('.', ',')) + x[2].replace(/\./g, '');
   else if ((dan || them > 1) && s.indexOf(',') < 0 && !isNaN(slDoc(s))) s = String(slDoc(s) == null ? '' : slDoc(s)).replace('.', ',');
   else s = s.replace(/[.\s]/g, '');
   var dau = s.indexOf(',');
@@ -767,6 +767,18 @@ function osoTach(truoc, cu, vung) {
   while (j < het - i && truoc.charAt(truoc.length - 1 - j) === cu.charAt(cu.length - 1 - j)) j++;
   return [cu.slice(0, i), cu.slice(i, cu.length - j), cu.slice(cu.length - j), false];
 }
+/* Cụm chèn vào GIỮA số có sẵn: chỉ bỏ dấu ngăn nghìn, GIỮ mọi chữ số kể cả số 0 đứng đầu ("00", "05"). Cụm này
+   không phải một con số riêng nên không được đổi ra số rồi ghép lại. Dấu còn lại sau cùng là số lẻ. */
+function osoCum(s, nguyen) {
+  s = s.replace(/[^\d.,]/g, '');
+  var c = s.lastIndexOf('.'), p = s.lastIndexOf(','), v = Math.max(c, p);
+  if (v < 0) return s;
+  if (c < 0 || p < 0) {
+    var dau = s.charAt(v);
+    if (s.indexOf(dau) !== v || (dau === '.' || nguyen) && /^[1-9]\d{0,2}[.,]\d{3}$/.test(s)) return s.replace(/[.,]/g, '');
+  }
+  return s.slice(0, v).replace(/[.,]/g, '') + (nguyen ? '' : ',' + s.slice(v + 1));
+}
 /* Chữ thô trong ô thành chữ hiện đã chấm, chỉ tính, không ghi vào ô: {hien, dem: số chữ số trước con trỏ}. */
 function osoTinh(el, cu, kieuNhap, soan) {
   var o = el.__oso, kieu = o.kieu, vt = el.selectionStart == null ? cu.length : el.selectionStart;
@@ -776,7 +788,7 @@ function osoTinh(el, cu, kieuNhap, soan) {
     var ca = osoHien(osoTuDan(cu, kieu));
     return { hien: o.duong ? ca.replace('-', '') : ca, dem: Infinity };
   }
-  if (!soan && (dan || chen.length > 1)) chen = osoTuDan(chen, kieu).replace('.', ',');
+  if (!soan && (dan || chen.length > 1)) chen = osoCum(chen, kieu === 'tien');
   /* Bàn phím chỉ có dấu chấm: chấm vừa GÕ là số lẻ. */
   else chen = chen.replace(/\./g, ',');
   var trai = x[0].replace(/\./g, ''), phai = x[2].replace(/\./g, ''), s = trai + chen + phai;
@@ -856,7 +868,8 @@ function osoLaOSo(t) {
   return (t.classList && t.classList.contains('tien')) || t.getAttribute('data-tien') === '1' || !!t.getAttribute('data-sl') ||
     /^(numeric|decimal)$/.test(t.getAttribute('inputmode') || '');
 }
-function osoNhoVung(t) { t.__vung = t.selectionStart == null ? null : [t.selectionStart, t.selectionEnd]; }
+/* Vùng chọn và chữ trong ô ngay trước khi gõ (màn có thể vừa gán số mới vào ô). */
+function osoNhoVung(t) { t.__vung = t.selectionStart == null ? null : [t.selectionStart, t.selectionEnd, String(t.value)]; }
 function osoSoanXong(t) {
   if (!t || t !== OSO_SOAN) return;
   OSO_SOAN = null;

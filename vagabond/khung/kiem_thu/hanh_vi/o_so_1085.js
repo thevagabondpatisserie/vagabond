@@ -151,4 +151,18 @@ function them(e, chu, loai) { var v = e.selectionStart; e.selectionEnd = v; phat
 la(them(o(198108, TIEN), '12', 'insertText'), '19.810.812', '19810812');
 la(them(o(198108, TIEN), '12', 'insertFromPaste'), '19.810.812', '19810812');
 la(them(o(1234), '56', 'insertFromPaste'), '123.456', '123456');
+/* Cụm chèn giữa số giữ đủ chữ số, kể cả số 0 (Codex #1093), ở cả ba kiểu ô. */
+[{ 'data-oso': '1' }, { 'data-oso': 'tien' }, { 'data-sl': '1' }, { 'data-sl': 'nguyen' }].forEach(function (tt) {
+  [['00', '1.002'], ['05', '1.052'], ['0', '102'], ['000', '10.002'], ['1.234', '112.342']].forEach(function (c) {
+    ['insertFromPaste', 'insertText'].forEach(function (loai) {
+      if (loai === 'insertText' && c[0].indexOf('.') >= 0) return;
+      var x = o('12', tt); x.selectionStart = 1; them(x, c[0], loai);
+      assert.strictEqual(x._v, c[1], JSON.stringify(tt) + ' ' + loai + ' ' + c[0]);
+    });
+  });
+});
+[{ 'data-oso': '1' }, { 'data-sl': '1' }].forEach(function (tt) {
+  var x = o('12', tt); assert.strictEqual(them(x, ',5', 'insertFromPaste')._v, '12,5');
+  x = o('12', tt); assert.strictEqual(them(x, '.05', 'insertFromPaste')._v, '12,05');
+});
 console.log('OK');
