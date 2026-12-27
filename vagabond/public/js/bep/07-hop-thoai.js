@@ -308,9 +308,11 @@ function rndAnhChuoi(a) { return (a || []).join('\n'); }
 /* THUẦN: bề ngang ảnh khi phóng to: cỡ gốc, ít nhất gấp đôi và nhiều nhất gấp bốn lúc vừa màn. */
 function rndCoTo(vua, goc) { return Math.round(Math.min(Math.max(goc || 0, vua * 2), vua * 4)); }
 /* Xem ảnh to, một chỗ cho cả app. Bấm vào ảnh thì phóng tới đúng chỗ vừa bấm rồi kéo để xem (chữ nhỏ trên ảnh chuyển khoản),
-   bấm lần nữa về vừa màn. Bấm nền tối, dấu nhân, phím Esc hay nút quay lại thì đóng. */
+   bấm lần nữa về vừa màn. Bấm nền tối, dấu nhân, phím Esc hay nút quay lại thì đóng.
+   Ảnh có mốc lịch sử riêng, mang CÙNG số nấc vgbD với màn bên dưới: nút quay lại chỉ đóng ảnh, vgbXuLyPopstate thấy
+   nấc không đổi nên không cắt màn (Codex #1069). Đóng bằng cách khác thì tự lùi bỏ mốc đó. */
 function rndXemAnh(url) {
-  var ov = document.createElement('div'), truoc = document.activeElement;
+  var ov = document.createElement('div'), truoc = document.activeElement, moc = 'a' + Date.now() + Math.random();
   ov.className = 'xanh-to';
   ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Xem ảnh');
   ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92)';
@@ -319,8 +321,10 @@ function rndXemAnh(url) {
     '<button type="button" data-xdong aria-label="Đóng ảnh" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;width:48px;height:48px;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:30px;line-height:1;cursor:pointer">&times;</button>';
   var c = ov.querySelector('[data-xcuon]'), im = ov.querySelector('img'), nut = ov.querySelector('[data-xdong]'), to = false;
   function dong() {
+    if (!ov.isConnected) return;
     ov.remove();
     window.removeEventListener('keydown', phim, true); window.removeEventListener('popstate', dong);
+    try { if (history.state && history.state.vgbAnh === moc) history.back(); } catch (e) { }
     if (truoc && truoc.isConnected && truoc.focus) try { truoc.focus({ preventScroll: true }); } catch (e) { }
   }
   function phim(e) { if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); e.stopPropagation(); dong(); } }
@@ -337,6 +341,11 @@ function rndXemAnh(url) {
   ov.onclick = dong; nut.onclick = function (e) { e.stopPropagation(); dong(); };
   window.addEventListener('keydown', phim, true); window.addEventListener('popstate', dong);
   document.body.appendChild(ov);
+  try {
+    var nac = S.stack.length - 1;
+    history.replaceState({ vgbD: nac }, '', location.href);
+    history.pushState({ vgbD: nac, vgbAnh: moc }, '', location.href);
+  } catch (e) { }
   nut.focus({ preventScroll: true });
 }
 /* luoi anh. sua = true thi hien nut them va nut xoa */
