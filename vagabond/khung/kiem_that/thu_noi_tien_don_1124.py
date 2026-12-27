@@ -247,3 +247,50 @@ def _khong_2():
 		d = tw._doc(w)
 		la("gỡ thì biên nhận lại đòi đủ tiền", (d.vgb_tt_trang_thai or "", flt(d.vgb_tt_da_thu), tw.ttt.doc_ds_gd(d.vgb_tt_ma_gd), C.doc(a)["prepaid"]), ("", 0, [], 0))
 		la("khớp lại không tự nhận khoản đã gỡ", tw.khop_ck(w), "")
+
+
+def _chen(dt, **o):
+	d = frappe.get_doc(dict({"doctype": dt, "name": "KIEM-1128-" + frappe.generate_hash(length=8)}, **o))
+	d.db_insert()
+	return d.name
+
+
+@ca("v1128 KHÔNG được nối (Codex): số tiền đúng bằng phần còn thu của phiếu công nợ, tờ công nợ, tổng nợ của khách, phiếu thu hợp đồng, tiền cọc báo giá; nội dung mang mã phiếu công nợ. Hết vướng thì nối")
+def _khong_3():
+	tien = 123491
+	ma = _banh(tien)
+	with _nen() as ba:
+		a = _don(ma)
+		g = _ve(ba, tien)
+		x = N._khoan_troi([g])[0]
+		khach = _khach()
+		la("chưa có gì vướng", N._no_cho(x), "")
+
+		def vuong(ten, dt, chua, bo, **o):
+			n = _chen(dt, **o)
+			la(ten, (_quet([a], [g]), chua in N._no_cho(x)), (0, True))
+			frappe.db.set_value(dt, n, bo, update_modified=False)
+			la(ten + ", xong thì hết vướng", N._no_cho(x), "")
+
+		# Phiếu gom hai tờ, từng tờ nhỏ hơn khoản chuyển; phiếu đã thu một phần thì tính phần còn lại. Phiếu lập từ lâu vẫn tính.
+		vuong("phiếu công nợ", "Vagabond Cong No", "DNTT-KIEM-1", {"trang_thai": "Huy"}, ma_phieu="DNTT-KIEM-1", khach=khach, trang_thai="Cho thu", tong_tien=tien, creation=add_to_date(now_datetime(), days=-40))
+		vuong("phiếu còn thiếu", "Vagabond Cong No", "DNTT-KIEM-2", {"trang_thai": "Da thu du"}, ma_phieu="DNTT-KIEM-2", khach=khach, trang_thai="Thu thieu", tong_tien=tien + 50000, da_thu=50000)
+		vuong("phiếu thu hợp đồng", "Vagabond Thu Hop Dong", "hợp đồng", {"trang_thai": "Huy"}, ma_phieu="PTHD-KIEM-1", trang_thai="Cho thu", so_tien=tien)
+		vuong("cọc báo giá", "Bao Gia Ban Hang", "báo giá", {"trang_thai": "Khách từ chối"}, trang_thai="Đã gửi khách", la_mau=0, dat_coc_tien=tien, tong_cong=tien * 2)
+
+		def to_no(so):
+			return _chen("Sales Invoice", company=nen.cong_ty(), customer=khach, customer_name=khach, docstatus=1, posting_date=add_to_date(today(), days=-30),
+				grand_total=so, outstanding_amount=so, vgb_pt_thanh_toan="Công nợ", vgb_huy=0, creation=add_to_date(now_datetime(), days=-30))
+		mot = to_no(tien)
+		la("một tờ công nợ cũ", (_quet([a], [g]), mot in N._no_cho(x)), (0, True))
+		frappe.db.set_value("Sales Invoice", mot, {"grand_total": 23491, "outstanding_amount": 23491}, update_modified=False)
+		hai = to_no(100000)
+		la("tổng nợ hai tờ", (_quet([a], [g]), "tổng công nợ" in N._no_cho(x)), (0, True))
+		for n in (mot, hai):
+			frappe.db.set_value("Sales Invoice", n, "docstatus", 2, update_modified=False)
+		# Mã phiếu đời cũ dính liền chữ khác: nội dung không tách được, nhưng phiếu đang mở thì nhận ra.
+		cn = _chen("Vagabond Cong No", ma_phieu="CNKIEM28", khach=khach, trang_thai="Cho thu", tong_tien=999999)
+		la("mang mã phiếu đang mở", "CNKIEM28" in N._no_cho(dict(x, mo_ta=ND + "CNKIEM28")), True)
+		la("không mang mã, khác số", N._no_cho(x), "")
+		frappe.db.set_value("Vagabond Cong No", cn, "trang_thai", "Huy", update_modified=False)
+		la("hết vướng thì nối", (_quet([a], [g]), C.doc(a)["prepaid"]), (1, tien))

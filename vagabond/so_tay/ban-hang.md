@@ -4191,7 +4191,7 @@ Khách xoá mã đơn khỏi nội dung thì máy vẫn tự nối tiền vào �
 
 **Lưu ý**
 - Máy chỉ nối khi sao kê ghi tiền về trong 48 giờ sau lúc lên đơn, đúng số còn thiếu, và chỉ một đơn đang chờ số tiền đó.
-- Hai đơn cùng số tiền, đơn khác từng gửi mã QR đúng số đó rồi mới đổi tiền, hay khách chuyển thiếu, chuyển dư: máy không đoán. Mở đơn, bấm Ghi đã trả như trước.
+- Hai đơn cùng số tiền, công nợ, hợp đồng hay báo giá đang chờ đúng số đó, đơn khác từng gửi mã QR đúng số đó rồi mới đổi tiền, hay khách chuyển thiếu, chuyển dư: máy không đoán. Mở đơn, bấm Ghi đã trả như trước.
 - Khoản đó là của khách khác: bấm [[Gỡ]]. Đơn trở lại còn thu, máy không tự nối lại khoản này.
 - Hoá đơn của đơn đã ghi sổ thì không gỡ được nữa, báo Kế toán.
 

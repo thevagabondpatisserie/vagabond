@@ -18,7 +18,7 @@ Dấu nối nằm ở MỘT nơi: ô vgb_don_noi của dòng sao kê.
 import datetime
 import re
 
-from vagabond import ma_bill
+from vagabond import ma_bill, ma_don_chat
 
 BT = "Bank Transaction"
 O = "vgb_don_noi"
@@ -30,6 +30,11 @@ SAI_SO = 1
 # Nội dung mang bất kỳ mã chứng từ nào của tiệm thì không phải khoản "không mã": để bộ khớp của mã đó lo.
 RE_MA_KHAC = re.compile(r"(?<![0-9A-Z])(?:VGB|WOO|WO-?|CHT|TKR|BSI|TIEC-?|DNTT|PCN|PTHD-?|HD-?|DW-?|CN-?|SO-?|SI-?)[0-9][0-9A-Z]{2,}|S\d+O\d+T|(?<![0-9A-Z])(?:%s)(?![0-9A-Z])|(?<![0-9A-Z])QR(?![0-9A-Z])|HOP ?DONG" % ma_bill.RE_MA.pattern, re.I)
 
+# Ngân hàng giữ hay bỏ dấu ngăn tuỳ nơi (DNTT-26-12-00001, DNTT 26 12 00001): dò thêm trên bản chỉ còn chữ và số, và
+# mã phiếu công nợ đời cũ CN + 6 ký tự, vì cong_no._sepay_theo_ma_cn vẫn nhận mã đó (Codex #1103).
+RE_MA_LIEN = re.compile(r"DNTT|PTHD[0-9]{5}|VGBPQ[0-9]{5}|%s|%s|HDBH?[0-9]{6}|(?:BSI|TKR)[0-9]{6}|DW[0-9]{9}|WO[0-9]{11}" % (ma_don_chat.MAU, ma_don_chat.MAU_SO_DON))
+RE_MA_CN_CU = re.compile(r"(?<![0-9A-Z])CN[0-9A-Z]{6}(?![0-9A-Z])", re.I)
+
 TRUONG_MOI = {
 	BT: [{"fieldname": O, "label": "Đơn ERP được nối", "fieldtype": "Data", "insert_after": "vgb_ma_sepay", "read_only": 1, "allow_on_submit": 1,
 		"no_copy": 1, "search_index": 1, "description": "Khoản chuyển khoản không ghi mã đơn, máy nối vào đơn này theo số tiền và giờ. Dấu - là đã có người gỡ."},
@@ -38,9 +43,14 @@ TRUONG_MOI = {
 }
 
 
+def _lien(s):
+	return re.sub(r"[^0-9A-Z]", "", str(s or "").upper())
+
+
 def khong_ma(mo_ta):
 	"""Nội dung không mang mã chứng từ nào của tiệm. THUẦN."""
-	return not RE_MA_KHAC.search(str(mo_ta or ""))
+	s = str(mo_ta or "")
+	return not (RE_MA_KHAC.search(s) or RE_MA_CN_CU.search(s) or RE_MA_LIEN.search(_lien(s)))
 
 
 def cach_tra(ghi_chu):
@@ -180,7 +190,8 @@ def _khoan_troi(chi=None):
 	ds = [r for r in frappe.get_all(BT, filters=loc, fields=["name", "deposit", "creation", "date", "vgb_gio_gd", "description", "reference_number", O, "vgb_ma_sepay"], limit_page_length=0)
 		if not r.get(O) and not r.get("vgb_ma_sepay") and _tk_chung(r.description) and khong_ma("%s %s" % (r.description or "", r.reference_number or ""))]
 	return [{"name": r.name, "tien": flt(r.deposit), "luc": _luc_ve(r), "tao": get_datetime(r.creation), "co_gio": 1 if r.vgb_gio_gd else 0,
-		"ngay": getdate(r.date) if r.date else None, "reference_number": r.reference_number} for r in ds]
+		"ngay": getdate(r.date) if r.date else None, "reference_number": r.reference_number,
+		"mo_ta": "%s %s" % (r.description or "", r.reference_number or "")} for r in ds]
 
 
 def _phieu_dat_cho(gd):
@@ -202,6 +213,43 @@ def _phieu_dat_cho(gd):
 				cho.append(utd.con_phai_thu(so.vgb_tkr_coc, phieu))
 			if any(x > 0 and abs(x - gd["tien"]) <= SAI_SO for x in cho):
 				return "phiếu đặt %s" % so.get(o)
+	return ""
+
+
+def _no_cho(gd):
+	"""Khách trả công nợ, hợp đồng, báo giá có thể chuyển vào tài khoản chung mà không ghi mã (Codex #1103). Các số này
+	không giới hạn 2 ngày như bill: phiếu và tờ nợ chờ thu bao lâu cũng tính. Đọc số còn thu bằng phép của chính cong_no."""
+	from vagabond import cong_no
+
+	def dung_so(x):
+		return flt(x) > 0 and abs(flt(x) - gd["tien"]) <= SAI_SO
+
+	mo_ta = _lien(gd.get("mo_ta"))
+	mo = [frappe.get_doc("Vagabond Cong No", n) for n in frappe.get_all("Vagabond Cong No", filters={"trang_thai": ["in", list(cong_no.TRANG_THAI_CON_NO)]},
+		pluck="name", limit_page_length=0)]
+	da_ve = cong_no._sepay_theo_ma_cn([p.ma_phieu for p in mo])[0]  # một lượt cho mọi phiếu, vì phép này đọc cả bảng sao kê
+	for p in mo:
+		ma = _lien(p.ma_phieu)
+		if (ma and ma in mo_ta) or dung_so(flt(p.tong_tien) - cong_no._da_nhan_phieu(p, da_ve.get(str(p.ma_phieu or "").strip().upper()))):
+			return "phiếu công nợ %s" % p.ma_phieu
+	# Khách nợ chưa có phiếu: trả một tờ, hay trả gọn cả số đang nợ.
+	theo_khach = {}
+	for h in cong_no.hd_con_doi():
+		if dung_so(h["con_doi"]):
+			return "hoá đơn công nợ %s" % h["name"]
+		k = h.get("vgb_khach_no") or h.get("customer") or ""
+		theo_khach[k] = theo_khach.get(k, 0) + flt(h["con_doi"])
+	for k, tien in theo_khach.items():
+		if dung_so(tien):
+			return "tổng công nợ của khách %s" % k
+	for p in frappe.get_all("Vagabond Thu Hop Dong", filters={"trang_thai": "Cho thu"}, fields=["name", "so_tien", "da_thu"], limit_page_length=0):
+		if dung_so(p.so_tien) or dung_so(flt(p.so_tien) - flt(p.da_thu)):
+			return "phiếu thu hợp đồng %s" % p.name
+	# Mã QR trên báo giá thu tiền cọc, không khai cọc thì thu cả tờ (bao_gia dựng điều khoản thanh toán).
+	for b in frappe.get_all("Bao Gia Ban Hang", filters={"la_mau": 0, "trang_thai": ["not in", ["Khách từ chối", "Hết hiệu lực"]],
+			"creation": [">=", add_to_date(gd["luc"], days=-90)]}, fields=["name", "dat_coc_tien", "tong_cong"], limit_page_length=0):
+		if dung_so(flt(b.dat_coc_tien) or flt(b.tong_cong)):
+			return "báo giá %s" % b.name
 	return ""
 
 
@@ -246,7 +294,7 @@ def _noi_khac_cho(gd, ma=""):
 		"vgb_ma_tham_chieu": ["in", [x for x in (gd["name"], gd.get("reference_number")) if x]]}, pluck="name", limit_page_length=1)
 	if giu:
 		return "hoá đơn %s đã gắn khoản này" % giu[0]
-	khac = _qr_cu_don_khac(gd, ma) or _phieu_dat_cho(gd) or _don_web_cho(gd)
+	khac = _qr_cu_don_khac(gd, ma) or _phieu_dat_cho(gd) or _don_web_cho(gd) or _no_cho(gd)
 	if khac:
 		return khac
 	tu, den = add_to_date(gd["luc"], days=-2), add_to_date(gd["luc"], days=1)
