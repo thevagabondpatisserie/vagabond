@@ -4146,13 +4146,16 @@ def _sales_da_giao_du_gio(ngay, truong):
 # ben quen ben kia, va hai man noi hai cau khac nhau (anh Viet 27/08/2026).
 LY_DO_TREO = dict(ghi_so_dieu_kien.LY_DO)
 LY_DO_TREO["san_sang"] = "Đã đủ điều kiện, chỉ chờ ghi sổ"
+# v1122 (anh Việt 27/12/2026): ô cách trả của đơn Sales do MÁY điền khi thấy tiền về, nên còn trống nghĩa là
+# máy chưa nhận ra tiền (khách xoá mã đơn trong nội dung chuyển khoản), không phải nhân viên quên chọn. Bill quầy vẫn dùng chua_pt vì thu ngân tự chọn.
+LY_DO_TREO["chua_thay_tien"] = "Máy chưa nhận ra tiền khách trả cho đơn này"
 
 
 def _ly_do_treo(r, sepay):
 	"""Vi sao mot don con nam nhap. Tra ma ly do trong LY_DO_TREO."""
 	pt = (r.get("vgb_pt_thanh_toan") or "").strip()
 	if not pt:
-		return "chua_pt"
+		return "chua_thay_tien"
 	if pt == ghi_so_dieu_kien.HANG_TANG:
 		tt = (r.get("vgb_tang_duyet") or "").strip()
 		if tt == ghi_so_dieu_kien.TANG_TU_CHOI:

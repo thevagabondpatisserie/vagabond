@@ -1641,7 +1641,7 @@ async function khSheetSoDiem() {
    Man nay bay het ra: tung don, ly do, so tien SePay da nhan, va nut xu. */
 var dtNgay = 14, dtLoc = '';
 var DT_MAU = {
-  chua_pt: ['#fff7ed', '#fed7aa', '#9a3412', '❓'],
+  chua_thay_tien: ['#fff7ed', '#fed7aa', '#9a3412', '❓'],
   pt_sai_nguon: ['#fef2f2', '#fecaca', '#991b1b', '⚠'],
   chua_ve_tien: ['#fefce8', '#fde68a', '#854d0e', '⏳'],
   san_sang: ['#f0fdf4', '#bbf7d0', '#166534', '✅']
@@ -1670,7 +1670,7 @@ async function scrDonTreo() {
     }).join(''));
 
   var DTL = [{ k: '', nhan: 'Tất cả', loc: function () { return true; } }];
-  ['san_sang', 'chua_ve_tien', 'chua_pt', 'pt_sai_nguon'].forEach(function (k) {
+  ['san_sang', 'chua_ve_tien', 'chua_thay_tien', 'pt_sai_nguon'].forEach(function (k) {
     if (!LD[k]) return;
     var m = DT_MAU[k] || ['', '', '', ''];
     DTL.push({ k: k, nhan: m[3] + ' ' + h(LD[k]), loc: function (r) { return r.ly_do === k; } });

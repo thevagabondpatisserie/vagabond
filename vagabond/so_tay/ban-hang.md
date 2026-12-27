@@ -842,7 +842,7 @@ Từ khoá: đơn treo, đơn còn treo, chưa ghi sổ, không ghi sổ đượ
 **Lý do hay gặp**
 | Máy báo | Cách gỡ |
 |---|---|
-| Chưa chọn phương thức thanh toán | Mở đơn, chọn phương thức, lưu |
+| Máy chưa nhận ra tiền khách trả cho đơn này | Dò sao kê (khách hay bỏ mã đơn), có tiền thì chọn phương thức |
 | Phương thức không dùng được cho nguồn đơn này | Đổi phương thức đúng nguồn |
 | Chuyển khoản nhưng ngân hàng chưa nhận đủ tiền, cũng chưa có mã tham chiếu | Dò tiền về hoặc gõ mã tham chiếu |
 | Bán công nợ nhưng chưa chọn khách công nợ | Chọn khách |
@@ -1357,7 +1357,7 @@ Từ khoá: doanh thu, doanh số, doanh thu Sales, đơn online, Pancake, đồ
 
 **Các bước**
 1. Chọn ngày bằng [[Hôm trước]], [[Hôm nay]], [[Hôm sau]]. Cần kéo ngay thì bấm [[Đồng bộ Pancake]].
-2. Lọc bằng chip: Chưa ghi sổ, Không ghi sổ được, Chưa chọn thanh toán, Chuyển khoản chưa về tiền, Xuất hoá đơn công ty...
+2. Lọc bằng chip: Chưa ghi sổ, Không ghi sổ được, Chưa nhận ra tiền, Chuyển khoản chưa về tiền, Xuất hoá đơn công ty...
 3. Bấm vào đơn mở Chi tiết đơn: chọn phương thức, mã tham chiếu, khách, thông tin xuất hoá đơn.
 4. Nhập đơn tay (Grab, Be...): bấm thêm mới, chọn nguồn đơn và điểm bán, gõ mã đơn bên app, thêm món, giảm giá, phí giao, bấm [[Lưu đơn nháp]].
 5. Tìm đơn cũ: gõ ít nhất 3 ký tự (mã đơn, số điện thoại, tên khách, địa chỉ).
