@@ -337,16 +337,30 @@ def doc_hoa_don(hd):
 	email = str(hd.get("email") or "").strip()[:140]
 	if not (raw or ten or dia_chi or email):
 		return None, ""
-	mst = hoa_don_vat.chuan_mst(raw)
-	if not mst:
-		return None, "Mã số thuế phải là 10 số, 12 số nếu là hộ kinh doanh, hoặc 13 số nếu là chi nhánh."
+	mst, loi = hoa_don_vat.doc_mst(raw)
+	if loi:
+		return None, "Mã số thuế phải là 10 số, 12 số nếu là hộ kinh doanh, hoặc 13 số nếu là chi nhánh. Đơn vị không có mã số thuế vui lòng để trống ô này."
 	if hoa_don_vat.thieu_ten_rieng(ten):
-		return None, "Quý khách điền đủ tên công ty để xuất hoá đơn."
+		return None, "Quý khách điền đủ tên công ty hoặc cơ quan để xuất hoá đơn."
+	if not mst and not dia_chi:
+		return None, "Đơn vị không có mã số thuế vui lòng điền địa chỉ trên hoá đơn."
 	if email:
 		loi = hoa_don_vat.loi_email_hd(email)
 		if loi:
 			return None, "Email nhận hoá đơn chưa đúng: " + loi
 	return {"tax_code": mst, "name": ten, "address": dia_chi, "email": email}, ""
+
+
+def loi_hoa_don_web(hd):
+	"""Câu lỗi của khối hoá đơn công ty khách gửi từ trang /banh, rỗng là nhận. THUẦN.
+
+	v1121 (Codex PR 1099): không có mã số thuế thì phải có tên và địa chỉ, gõ dở mã thì báo, cùng câu
+	với đơn giao từ quầy. Có mã đúng dạng thì qua như trước: thiếu tên máy còn tra theo mã."""
+	from vagabond import hoa_don_vat
+
+	if not isinstance(hd, dict) or hoa_don_vat.doc_mst(hd.get("tax_code"))[0]:
+		return ""
+	return doc_hoa_don(dict(hd, email=""))[1]
 
 
 def tong_phai_thu(r, snap):
@@ -381,7 +395,7 @@ def the_don(r, snap, anh=None):
 		# v727: khách xin hoá đơn công ty (tên, mã số thuế) để quầy biết trước khi chốt phiếu.
 		"xhd": ({"ten": ((snap or {}).get("hoa_don") or {}).get("name") or "",
 			"mst": ((snap or {}).get("hoa_don") or {}).get("tax_code") or ""}
-			if ((snap or {}).get("hoa_don") or {}).get("tax_code") else None),
+			if (snap or {}).get("hoa_don") else None),
 	}
 
 
@@ -393,7 +407,7 @@ def soan_tin_moi(ten, ten_diem, r, snap, link):
 		("Tự lấy tại quầy" if r.get("tu_lay") else "Giao tới: %s" % ((snap or {}).get("dia_chi") or "")),
 		"Món: %s" % (mon or "xem trên app"),
 		"Khách đã trả online. Xác nhận hoặc từ chối trong 5 phút."]
-	if ((snap or {}).get("hoa_don") or {}).get("tax_code"):
+	if (snap or {}).get("hoa_don"):
 		# v727: khách xin hoá đơn công ty; phiếu tạm tính lúc Xác nhận đã mang sẵn thông tin.
 		dong.insert(3, "Khách xin xuất hoá đơn công ty (đã điền trên web).")
 	if link:

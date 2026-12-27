@@ -6312,6 +6312,12 @@
     "mac_dinh": "Chưa áp được ưu đãi. Quý khách thử lại.",
     "nhieu_dong": true
   },
+  "goi_ban_ud_da_ap_diem": {
+    "ten": "Gọi món tại bàn: Đã trừ ưu đãi, trả lại phần điểm vượt mức.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đã trừ ưu đãi. Phần điểm vượt mức đã trả lại tài khoản của quý khách.",
+    "nhieu_dong": true
+  },
   "goi_ban_ud_da_ap": {
     "ten": "Gọi món tại bàn: Đã trừ ưu đãi vào hoá đơn của bàn.",
     "nhom": "dat_banh",
@@ -6322,6 +6328,60 @@
     "ten": "Gọi món tại bàn: Chưa bỏ được ưu đãi. Quý khách thử lại.",
     "nhom": "dat_banh",
     "mac_dinh": "Chưa bỏ được ưu đãi. Quý khách thử lại.",
+    "nhieu_dong": true
+  },
+  "goi_ban_diem_da_bo": {
+    "ten": "Gọi món tại bàn: Đã trả lại điểm vào tài khoản của quý khách.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đã trả lại điểm vào tài khoản của quý khách.",
+    "nhieu_dong": true
+  },
+  "goi_ban_diem_da_dung": {
+    "ten": "Gọi món tại bàn: Đã trừ điểm vào hoá đơn của bàn.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đã trừ điểm vào hoá đơn của bàn.",
+    "nhieu_dong": true
+  },
+  "goi_ban_diem_loi": {
+    "ten": "Gọi món tại bàn: Chưa thực hiện được. Quý khách vui lòng thử lại hoặc báo nhân viên.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Chưa thực hiện được. Quý khách vui lòng thử lại hoặc báo nhân viên.",
+    "nhieu_dong": true
+  },
+  "goi_ban_diem_dong": {
+    "ten": "Gọi món tại bàn: Điểm tích lũy (đã trừ)",
+    "nhom": "dat_banh",
+    "mac_dinh": "Điểm tích lũy (đã trừ)",
+    "nhieu_dong": true
+  },
+  "goi_ban_diem_dang": {
+    "ten": "Gọi món tại bàn: Đang dùng {so} điểm",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đang dùng {so} điểm",
+    "nhieu_dong": true
+  },
+  "goi_ban_diem_bo": {
+    "ten": "Gọi món tại bàn: Bỏ",
+    "nhom": "dat_banh",
+    "mac_dinh": "Bỏ",
+    "nhieu_dong": true
+  },
+  "goi_ban_diem_ten": {
+    "ten": "Gọi món tại bàn: Điểm tích lũy: {so}",
+    "nhom": "dat_banh",
+    "mac_dinh": "Điểm tích lũy: {so}",
+    "nhieu_dong": true
+  },
+  "goi_ban_diem_duoc": {
+    "ten": "Gọi món tại bàn: Dùng {so} điểm, giảm {tien} cho hoá đơn này",
+    "nhom": "dat_banh",
+    "mac_dinh": "Dùng {so} điểm, giảm {tien} cho hoá đơn này",
+    "nhieu_dong": true
+  },
+  "goi_ban_diem_nut": {
+    "ten": "Gọi món tại bàn: Dùng",
+    "nhom": "dat_banh",
+    "mac_dinh": "Dùng",
     "nhieu_dong": true
   },
   "dat_banh_dd_tieu_goi_y": {
@@ -7657,6 +7717,18 @@
     "ten": "Đặt giao: Quý khách điền tên.",
     "nhom": "dat_banh",
     "mac_dinh": "Quý khách điền tên.",
+    "nhieu_dong": false
+  },
+  "mst_khong_co": {
+    "ten": "Hoá đơn công ty: hướng dẫn khi không có mã số thuế",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đơn vị không có mã số thuế (cơ quan nhà nước, trường học, hội, tổ chức nước ngoài) vui lòng để trống ô này, điền tên và địa chỉ.",
+    "nhieu_dong": true
+  },
+  "web_giao_thieu_dc_cty": {
+    "ten": "Đặt giao: không có mã số thuế mà thiếu địa chỉ hoá đơn",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đơn vị không có mã số thuế vui lòng điền địa chỉ trên hoá đơn.",
     "nhieu_dong": false
   },
   "web_giao_thieu_cty": {
@@ -10476,6 +10548,12 @@
     "ten": "Trang thành viên: câu trên ô đăng nhập khi khách vào từ lời mời Club",
     "nhom": "thanh_vien",
     "mac_dinh": "Đăng nhập để thêm ngày sinh và nhận quà sinh nhật theo hạng thành viên.",
+    "nhieu_dong": true
+  },
+  "tv1117_cau_don": {
+    "ten": "Trang thành viên: câu trên ô đăng nhập khi khách vào từ link đơn hàng để dùng điểm",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Đăng nhập bằng số điện thoại đặt bánh để dùng điểm cho đơn {don}.",
     "nhieu_dong": true
   },
   "bgs890_td_trang": {

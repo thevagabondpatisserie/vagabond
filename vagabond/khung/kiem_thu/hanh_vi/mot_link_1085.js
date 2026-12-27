@@ -22,18 +22,18 @@ const hanh = (o) => Object.assign({man: 'hanh', tieu: 'Đơn hàng đang đượ
   const c = trang(tra); await nghi();
   const chu = () => c.document.getElementById('than').innerHTML;
   ra.ma_link = c.goi[0].endsWith('m=101450-k7m2xq9p');
-  ra.tra = chu().includes('Số tiền cần chuyển') && chu().includes('class="buoc"');
+  ra.tra = chu().includes('Số tiền cần thanh toán') && chu().includes('class="buoc"');
   c.tl = {ok: 1, ma_don: '101450', so_tien: 0, tinh_trang: 'Da thanh toan', don, hanh: hanh({})};
   c.nhip(); await nghi();
-  ra.tu_doi = chu().includes('Đơn hàng đang được chuẩn bị') && !chu().includes('Số tiền cần chuyển') && chu().includes('Đã thanh toán');
+  ra.tu_doi = chu().includes('Đơn hàng đang được chuẩn bị') && !chu().includes('Số tiền cần thanh toán') && chu().includes('Đã thanh toán');
   c.tl = Object.assign({}, c.tl, {hanh: hanh({tieu: 'Đơn hàng đang được giao', the: {dau: 'A', ten: 'Tài xế Ahamove', phu: '', link: 'https://hang.vi-du.test/x', nut: 'Theo dõi tài xế'}})});
   c.nhip(); await nghi();
   ra.tai_xe = chu().includes('href="https://hang.vi-du.test/x"') && chu().includes('Theo dõi tài xế');
   const x = trang({ok: 1, ma_don: '1', so_tien: 0, tinh_trang: 'Da thanh toan', don, hanh: hanh({the: {ten: '<b>x', link: 'javascript:alert(1)', nut: 'Bấm'}})}); await nghi();
   const hx = x.document.getElementById('than').innerHTML; ra.link_xau = !hx.includes('javascript:') && !hx.includes('<b>x');
   const y = trang(Object.assign({}, tra, {hanh: hanh({da_tra: 0, con_tra: 1})})); await nghi();
-  const nut = y.document.getElementById('ttTra'); const truoc = y.document.getElementById('than').innerHTML.includes('Số tiền cần chuyển');
-  nut.onclick(); ra.nut_tra = !truoc && y.document.getElementById('than').innerHTML.includes('Số tiền cần chuyển');
+  const nut = y.document.getElementById('ttTra'); const truoc = y.document.getElementById('than').innerHTML.includes('Số tiền cần thanh toán');
+  nut.onclick(); ra.nut_tra = !truoc && y.document.getElementById('than').innerHTML.includes('Số tiền cần thanh toán');
   /* Đếm ngược hạn 24 giờ: chạy theo số giây máy chủ báo, hết giờ thì hỏi lại; tiệm gửi lại link thì mã QR hiện lại. */
   const cho = {hanh: hanh({man: 'tra', tieu: 'Đang chờ thanh toán', da_tra: 0, con_tra: 1, con_giay: 86370})};
   const z = trang(Object.assign({}, tra, cho)); await nghi();
@@ -42,9 +42,9 @@ const hanh = (o) => Object.assign({man: 'hanh', tieu: 'Đơn hàng đang đượ
   z.gio += 1000; z.giay(); ra.dem_xuong = z.document.getElementById('ttGio').innerHTML.replace(/<[^>]*>/g, '') === '23:59:29';
   z.tl = {ok: 1, ma_don: '101450', so_tien: 0, tinh_trang: 'Da thanh toan', don, hanh: hanh({tieu: 'Link thanh toán đã hết hạn', da_tra: 0, het_han: 1, con_giay: 0})};
   z.gio += 86400000; z.giay(); await nghi();
-  ra.het_han = gio().includes('Link thanh toán đã hết hạn') && !gio().includes('Số tiền cần chuyển') && !gio().includes('Đã thanh toán');
+  ra.het_han = gio().includes('Link thanh toán đã hết hạn') && !gio().includes('Số tiền cần thanh toán') && !gio().includes('Đã thanh toán');
   z.tl = Object.assign({}, tra, cho); z.nhip(); await nghi();
-  ra.gui_lai = gio().includes('Số tiền cần chuyển') && gio().includes('trong 23:59:30');
+  ra.gui_lai = gio().includes('Số tiền cần thanh toán') && gio().includes('trong 23:59:30');
   /* Sales sửa đơn rồi gửi lại QR khi khách đang mở trang: số tiền, nội dung mới hiện ra; không đổi gì thì không vẽ lại; gửi lại cùng số tiền thì hạn mới. */
   const v = trang(Object.assign({}, tra, cho)); await nghi(); const vh = () => v.document.getElementById('than').innerHTML;
   v.tl = Object.assign({}, tra, cho, {so_tien: 712000, noi_dung_ck: '101450 B'}); v.nhip(); await nghi();
@@ -53,9 +53,27 @@ const hanh = (o) => Object.assign({man: 'hanh', tieu: 'Đơn hàng đang đượ
   ra.tra_khong_ve_lai = vh() === 'giu';
   v.gio += 3600000; v.tl = Object.assign({}, v.tl, {hanh: Object.assign({}, cho.hanh, {con_giay: 86400})}); v.nhip(); await nghi();
   ra.han_moi = vh().replace(/<[^>]*>/g, '').includes('trong 24:00:00');
-  /* Đơn trả thẻ còn nợ, tài xế đã nhận: trang có cả nút trả thẻ lẫn nút theo dõi. */
-  const u = trang({ok: 1, ma_don: '1', so_tien: 0, don, hanh: hanh({da_tra: 0, tra_the: {ten: 'Thanh toán bằng thẻ', link: 'https://x.vi-du.test/tra-the/1', nut: 'Thanh toán bằng thẻ'}, the: {ten: 'Tài xế', link: 'https://hang.vi-du.test/x', nut: 'Theo dõi tài xế'}})}); await nghi();
-  const hu = u.document.getElementById('than').innerHTML; ra.no_the_khi_giao = hu.includes('/tra-the/1"') && hu.includes('href="https://hang.vi-du.test/x"');
+  /* Đơn còn nợ, tài xế đã nhận: trang có nút theo dõi lẫn nút trả, bấm vào có cả hai cách. */
+  const LT = 'https://x.vi-du.test/tra-the/VGB2612E0042?k=0123456789abcdef';
+  const u = trang(Object.assign({}, tra, {hanh: hanh({da_tra: 0, con_tra: 1, tra_the: {link: LT}, the: {ten: 'Tài xế', link: 'https://hang.vi-du.test/x', nut: 'Theo dõi tài xế'}})})); await nghi();
+  const hu = u.document.getElementById('than').innerHTML; u.document.getElementById('ttTra').onclick();
+  ra.no_the_khi_giao = hu.includes('href="https://hang.vi-du.test/x"') && !!u.document.getElementById('ttCach_the') && !!u.document.getElementById('ttCach_chuyen_khoan');
+  /* Một trang thanh toán chung: mở ra ở cách Sales đã chọn, khách đổi được, đồng hồ không quay lại từ đầu; cổng thẻ báo lỗi thì hiện câu của máy chủ. */
+  const haiCach = Object.assign({}, tra, {cach: 'chuyen_khoan', hanh: Object.assign({}, cho.hanh, {tra_the: {link: LT}})});
+  const g = trang(haiCach); await nghi(); const gh = () => g.document.getElementById('than').innerHTML, id = x => g.document.getElementById(x);
+  ra.mo_ra_chuyen_khoan = gh().includes('Mã QR chuyển khoản') && !id('ttThe');
+  g.gio += 60000; id('ttCach_the').onclick();
+  ra.sang_the = !!id('ttThe') && !gh().includes('Mã QR chuyển khoản') && !gh().includes('000000751') && gh().replace(/<[^>]*>/g, '').includes('trong 23:58:30');
+  const goc = g.fetch, gui = []; let dap = {_server_messages: JSON.stringify([JSON.stringify({message: 'Đơn này đã được thanh toán.'})])};
+  g.fetch = async (u2, o) => { if (!o || o.method !== 'POST') return goc(u2); gui.push([u2, o.body]); return {json: async () => dap}; };
+  id('ttThe').onclick(); await nghi();
+  ra.the_loi = id('ttLoiThe').textContent === 'Đơn này đã được thanh toán.' && !id('ttThe').disabled;
+  dap = {message: {url: 'https://cong.vi-du.test/pay'}}; id('ttThe').onclick(); id('ttThe').onclick; await nghi();
+  ra.sang_onepay = g.location.href === 'https://cong.vi-du.test/pay' && gui[1][0].endsWith('vagabond.onepay.tao_gd') && gui[1][1] === 'ma=VGB2612E0042&k=0123456789abcdef' && !gui[1][1].includes('593');
+  const g2 = trang(Object.assign({}, haiCach, {cach: 'the'})); await nghi(); ra.mo_ra_the = !!g2.document.getElementById('ttThe') && !!g2.document.getElementById('ttCach_chuyen_khoan');
+  const g3 = trang({ok: 1, ma_don: '1', so_tien: 593000, cach: 'the', don, hanh: haiCach.hanh}); await nghi(); const h3 = g3.document.getElementById('than').innerHTML;
+  ra.chi_the = !!g3.document.getElementById('ttThe') && !g3.document.getElementById('ttCach_the') && !h3.includes('Mã QR chuyển khoản') && h3.includes('593.000');
+  const g4 = trang(tra); await nghi(); ra.chi_ck = !g4.document.getElementById('ttCach_the') && g4.document.getElementById('than').innerHTML.includes('Mã QR chuyển khoản');
   const w = trang({ok: 1, ma_don: '1', so_tien: 0, don, hanh: hanh({da_tra: 0, con_giay: 500})}); await nghi();
   w.document.getElementById('than').innerHTML = 'giu'; w.tl = {ok: 1, ma_don: '1', so_tien: 0, don, hanh: hanh({da_tra: 0, con_giay: 480})}; w.nhip(); await nghi();
   ra.khong_ve_lai = w.document.getElementById('than').innerHTML === 'giu';

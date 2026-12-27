@@ -308,7 +308,7 @@ Từ khoá: kế hoạch marketing, lịch dịp, lễ, Tết, Trung thu, Valent
 Chọn dịp là có sẵn danh sách việc lùi ngày từ Ngày chính, khỏi nhớ trong đầu.
 
 **Các bước**
-1. Mở Khách hàng & Marketing, chọn Kế hoạch marketing, bấm [[🗓️ Lịch]], chọn [[Danh sách dịp]].
+1. Mở Marketing, chọn Kế hoạch marketing, bấm [[🗓️ Lịch]], chọn [[Danh sách dịp]].
 2. Ở dịp cần làm bấm [[Lập kế hoạch]]. Mẫu việc, tên và Ngày chính điền sẵn.
 3. Có chi tiền thì điền Ngân sách; để trống là chạy được ngay.
 4. Chọn Người phụ trách, xem danh sách việc sẽ tạo, bấm [[Tạo kế hoạch]].
@@ -376,7 +376,7 @@ Từ khoá: tìm khách sỉ, quán cà phê, chào bánh, hẹn gọi lại, li
 |---|---|---|
 | Marketing, Sales, quản lý, giám đốc | Tìm khách sỉ (/tim-khach-si) | [[＋ Thêm quán]], [[Ghi lần liên hệ]] |
 
-Sổ chung các quán tiệm đang chào bánh: ai phụ trách, quán nói gì, hôm nào gọi lại. Mở ở Khách hàng & Marketing > Khách sỉ mới.
+Sổ chung các quán tiệm đang chào bánh: ai phụ trách, quán nói gì, hôm nào gọi lại. Mở ở Khách hàng > Khách sỉ mới.
 
 **Thêm quán**
 1. Bấm [[＋ Thêm quán]], ghi tên, chọn kiểu quán, khu vực, số điện thoại nếu có.
@@ -405,7 +405,7 @@ Từ khoá: giảm giá, khuyến mãi, food app, grabfood, shopeefood, lãi cò
 |---|---|---|
 | Marketing lập, giám đốc duyệt | Giảm giá Food App (/giam-gia-food-app) | [[Lập đợt giảm]], [[Gửi giám đốc duyệt]], [[Đã cài đúng]] |
 
-Mở ở Khách hàng & Marketing > Food App. Món hiện ra khi sàn đã gửi báo cáo và Kế toán đã nối đơn với hoá đơn trong 28 ngày qua.
+Mở ở Marketing > Food App. Món hiện ra khi sàn đã gửi báo cáo và Kế toán đã nối đơn với hoá đơn trong 28 ngày qua.
 
 **Đọc đề xuất**
 1. Chọn sàn và cửa hàng.
@@ -457,7 +457,7 @@ Từ khoá: brief, thiết kế, designer, giao việc, bao bì, hộp bánh, vi
 Mỗi việc thiết kế là một brief: đủ yêu cầu, một người làm, một hạn. Chữ gõ dở tự lưu trên máy.
 
 **Các bước**
-1. Mở Khách hàng & Marketing, chọn Brief thiết kế, bấm [[＋ Brief mới]].
+1. Mở Marketing, chọn Brief thiết kế, bấm [[＋ Brief mới]].
 2. Chọn loại: Mạng xã hội, Bao bì, Video hoặc In ấn. Khổ ảnh, khổ video tự điền theo nơi đăng.
 3. Điền Tên việc, Để làm gì. Chưa nghĩ ra chữ lên hình thì bấm [[✨ Gợi ý chữ]], chọn một trong ba bộ rồi bấm [[Dùng chữ này]]; vẫn sửa được. Ảnh không cần chữ thì bấm [[Không có chữ]]. Thêm ảnh mẫu.
 4. Chọn Cần xong trước và Giao cho, bấm [[Gửi Designer]].
@@ -523,7 +523,7 @@ Từ khoá: bài đăng, mạng xã hội, Facebook, Instagram, Threads, Zalo OA
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Marketing | Bài đăng mạng xã hội (phân hệ Khách hàng & Marketing) | [[＋ Bài mới]] |
+| Marketing | Bài đăng mạng xã hội (phân hệ Marketing) | [[＋ Bài mới]] |
 
 Soạn, duyệt, theo dõi bài trên bốn kênh. Ảnh do designer làm; AI chỉ soạn chữ.
 
@@ -1053,7 +1053,7 @@ Từ khoá: món đi kèm, duyệt gợi ý, ghim món, mức giữ tại bếp,
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Marketing, giám đốc, bếp | Món đi kèm (phân hệ Khách hàng & Marketing, mục Web đặt bánh) | [[Duyệt ... dòng]] |
+| Marketing, giám đốc, bếp | Món đi kèm (phân hệ Marketing, mục Web đặt bánh) | [[Duyệt ... dòng]] |
 
 **Trước đây:** không có chỗ chọn món gợi ý mua thêm, bếp không có mức giữ bánh khô.
 
@@ -1182,7 +1182,7 @@ Từ khoá: lãi grab, grabfood, shopeefood, shopee food, food app, giá vốn g
 |---|---|---|
 | Giám đốc, Marketing, kế toán | Lãi và quảng cáo Food App (/lai-food-app) | Thanh Sàn, cửa hàng, khoảng ngày, ô lọc trạng thái |
 
-Nút ở nhóm Khách hàng & Marketing. Máy tự tính từ báo cáo hằng ngày GrabFood, ShopeeFood gửi về hộp thư đối soát: nối đơn với hoá đơn bán, lấy giá vốn đã trừ kho, mỗi giờ tính lại 45 ngày. Màn chỉ xem.
+Nút ở nhóm Marketing. Máy tự tính từ báo cáo hằng ngày GrabFood, ShopeeFood gửi về hộp thư đối soát: nối đơn với hoá đơn bán, lấy giá vốn đã trừ kho, mỗi giờ tính lại 45 ngày. Màn chỉ xem.
 
 **Các bước**
 1. Bấm GrabFood hoặc ShopeeFood ở thanh trên cùng, chọn cửa hàng, chọn 7, 30 hay 45 ngày.

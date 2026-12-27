@@ -34,7 +34,7 @@ var root = tai.createElement('div');
 tai.body.appendChild(root);
 var ctx = {
   document: tai, console: { error: function (a, b) { if (process.env.GO_LOI) process.stderr.write(String(b && b.stack || b) + '\n'); } }, Promise: Promise, JSON: JSON, String: String,
-  setTimeout: setTimeout, S: { stack: [] }, VGB_SO_VE: 0, mrFilter: { q: '', status: 'Tất cả', bep: 'Tất cả' },
+  setTimeout: setTimeout, S: { stack: [] }, VGB_SO_VE: 0, MASTER_NAP: null, mrFilter: { q: '', status: 'Tất cả', bep: 'Tất cả' },
   loiMayChu: null, soLanGoi: 0
 };
 ctx.frame = function (t, html) { root.innerHTML = '<div class="vh"><b>' + t + '</b></div><div class="vb" id="vgbBody">' + html + '</div>'; return tai.getElementById('vgbBody'); };

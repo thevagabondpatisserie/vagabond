@@ -375,7 +375,7 @@ function posChipBill(r) {
      mat viec ke toan phai do tay. Giong y thu tu ben dsChips. */
   else if (r.docstatus === 1 && r.vgb_hddt_cho_doi_chieu) c.push(the('#fee2e2', '#991b1b', '🔎 HĐĐT cần đối chiếu'));
   else if (r.docstatus === 1 && r.vgb_hddt_ngay_xuat) c.push(the('#fef3c7', '#92400e', '⏳ ' + hddtChoXuatChu(r.vgb_hddt_ngay_xuat)));
-  else if (r.vgb_xhd_mst) c.push(the('#fef9c3', '#854d0e', '🧾 Chờ xuất HĐ công ty'));
+  else if (xhdCoNguoiMua(r)) c.push(the('#fef9c3', '#854d0e', '🧾 Chờ xuất HĐ công ty'));
   if (r.discount_amount) c.push(the('#ffedd5', '#9a3412', '🎟 Giảm ' + money(r.discount_amount) + ' đ'));
   if (r.trung_ma) c.push(the('#fee2e2', '#991b1b', '⚠ Trùng mã trong ngày'));
   /* Vi sao don nay chua ghi so duoc. May chu tinh san (ghi_so_dieu_kien.py)
@@ -494,8 +494,8 @@ async function scrPosDs() {
     { k: 'cho_tien', nhan: '⏳ Chờ tiền về', loc: function (r) { return r.ly_do_treo === 'chua_ve_tien'; } },
     { k: 'chua_soat', nhan: '· Chưa đối soát được', loc: function (r) { return posLaCk(r.vgb_pt_thanh_toan) && !r.sepay_du && r.ly_do_treo !== 'chua_ve_tien'; } },
     { k: 'du_tien', nhan: '💰 SePay đã đủ tiền', loc: function (r) { return !!r.sepay_du; } },
-    { k: 'xhd_cty', nhan: '🏢 Xuất hoá đơn công ty', loc: function (r) { return !!r.vgb_xhd_mst; } },
-    { k: 'chua_hddt', nhan: '📌 Chưa có hoá đơn điện tử', loc: function (r) { return r.docstatus === 1 && !!r.vgb_xhd_mst && !r.custom_hddt_so; } },
+    { k: 'xhd_cty', nhan: '🏢 Xuất hoá đơn công ty', loc: function (r) { return xhdCoNguoiMua(r); } },
+    { k: 'chua_hddt', nhan: '📌 Chưa có hoá đơn điện tử', loc: function (r) { return r.docstatus === 1 && xhdCoNguoiMua(r) && !r.custom_hddt_so; } },
     { k: 'giam', nhan: '🎟 Có giảm giá', loc: function (r) { return !!r.discount_amount; } },
     { k: 'ban', nhan: '🪑 Có số bàn', loc: function (r) { return !!r.vgb_so_ban; } },
     { k: 'ghi_chu', nhan: '📝 Có ghi chú', loc: function (r) { return !!r.vgb_ghi_chu; } },
@@ -509,6 +509,10 @@ async function scrPosDs() {
      qua các lần mở màn, người sau mở ra thấy thiếu hoá đơn mà không biết vì
      sao. */
   var dangLoc = [posLocTt === 'tat_ca' ? '' : pTt.nhan, pNg.k ? pNg.nhan : '', pHd.k ? pHd.nhan : ''].filter(Boolean);
+  /* v1114 (quầy báo 27/12/2026): v952 gập mọi chip vào nút Trạng thái, bill Tạm tính thành phải bấm hai lần
+     mới thấy nên dễ sót khách. Chip Tạm tính để ngoài, cùng một hàng với các chip gọn; hết bill thì ẩn. */
+  var soTam = dsTien.filter(function (r) { return r.vgb_tam_tinh; }).length;
+  var nutTam = soTam && posLocTt !== 'tam_tinh' ? '<button type="button" class="posc" data-ptt="tam_tinh" style="flex:none;min-height:44px">🕐 Tạm tính <b>' + soTam + '</b></button>' : '';
   html += '<div class="card" style="padding:10px 12px;display:flex;flex-direction:column;gap:7px">' +
     (dangLoc.length ? '<div data-pddangloc="1" style="display:flex;flex-direction:row;align-items:center;gap:8px;' +
       'padding:7px 10px;background:#f0fdfa;border-radius:10px;font-size:12.5px;color:#0f766e;line-height:1.5">' +
@@ -516,7 +520,7 @@ async function scrPosDs() {
       posChipNut('data-pbo="1"', '✕ Bỏ lọc', false, true) + '</div>' : '') +
     locGon([{ ten: 'Trạng thái', html: locHang(PTT, posLocTt, 'data-ptt', ds) },
       { ten: 'Nguồn', html: locHang(PNG, posLocNg, 'data-png', ds.filter(pTt.loc)) },
-      { ten: 'Hoá đơn', html: locHang(PHD, posLocHd, 'data-phd', ds.filter(pTt.loc)) }]) + '</div>';
+      { ten: 'Hoá đơn', html: locHang(PHD, posLocHd, 'data-phd', ds.filter(pTt.loc)) }], { nut: nutTam }) + '</div>';
   var dsL = ds.filter(function (r) { return pTt.loc(r) && pNg.loc(r) && pHd.loc(r); });
   html += locKhoiTong(dsL, [
     posLocTt === 'tat_ca' ? '' : pTt.nhan, pNg.k ? pNg.nhan : '', pHd.k ? pHd.nhan : ''
@@ -813,6 +817,64 @@ function pbKhoiKm(suaMo) {
       '<div style="font-size:13px;color:#6b7280;margin-top:7px;line-height:1.5">Mỗi hoá đơn một ưu đãi. Voucher Grab: chọn đúng loại 200.000 hay 300.000 như màn hình khách, chốt bằng Grab Dine-Out kèm mã GD-.</div>') +
     '</div>';
 }
+/* v1114 (quầy báo 27/12/2026): mục Đổi điểm tích lũy ngay dưới khối Khuyến mãi của bill Tạm tính, kể cả
+   bill khách gọi món qua QR. Trước đây bill đã lưu chỉ trừ điểm được ở màn Chi tiết đơn bên Sales. Khối
+   nhập điểm và mã dùng chung diemDonHtml (01-khung-app.js). THUẦN. st null là bill chưa gắn khách. */
+function pbKhoiDiem(st, suaMo) {
+  var dau = '<div style="font-size:13.5px;font-weight:600;color:#92400e">⭐ Đổi điểm tích lũy</div>';
+  var nho = function (t) { return '<div style="font-size:13px;color:#6b7280;line-height:1.5;margin-top:6px">' + t + '</div>'; };
+  var nut = function (id, t) { return '<button type="button" class="btn gh" id="' + id + '" style="margin:8px 0 0;width:100%;min-height:44px;font-size:14px">' + t + '</button>'; };
+  var than;
+  if (suaMo) than = nho('Lưu thay đổi món trước, rồi đổi điểm.');
+  else if (!st) than = nho('Gắn khách thành viên vào bill thì mới đổi điểm được.') + nut('pbDiemGan', 'Gắn khách thành viên');
+  else if (st.loi) than = nho('Chưa đọc được điểm của khách.') + nut('pbDiemThu', 'Đọc lại điểm');
+  else if (!st.tru) than = nho('Đang đọc điểm của khách...');
+  else if (st.tru.dung_duoc && !st.mo) than = nho('Khách có <b>' + money(st.tru.so_du) + '</b> điểm, bill này dùng được tối đa <b>' + money(st.tru.toi_da) + '</b> điểm.') + nut('pbDiemMo', 'Đổi điểm tích lũy');
+  else than = diemDonHtml(st);
+  return '<div id="pbDiem" style="margin:4px 0 6px;padding:10px 12px;border:1.5px dashed #fcd34d;background:#fffdf5;border-radius:12px">' + dau + than + '</div>';
+}
+/* Nối khối Đổi điểm: đọc điểm sau khi màn đã vẽ (không giữ màn chờ mạng), vẽ lại tại chỗ. */
+function pbNoiDiem(d, veLai) {
+  var st = pbLaKhachChung(String(d.vgb_khach_no || '').trim() || d.customer) ? null :
+    { id: 'pbd', si: d.name, tuBill: 1, tru: null, phien: null, kenh: 'zalo', mo: false };
+  /* khoi là đúng khối của màn này. Mở bill khác thì #pbDiem đã là khối của bill khác:
+     câu trả lời về muộn phải bỏ, không vẽ đè, không kéo về bill cũ (Codex #1096). */
+  var khoi = document.getElementById('pbDiem');
+  function conDay() { return !!khoi && document.getElementById('pbDiem') === khoi; }
+  function ve() {
+    if (!conDay()) return;
+    var tam = document.createElement('div');
+    tam.innerHTML = pbKhoiDiem(st);
+    var moi = tam.firstChild;
+    khoi.parentNode.replaceChild(moi, khoi);
+    khoi = moi;
+    gan();
+  }
+  async function doc() {
+    st.loi = false; st.tru = null; ve();
+    try { st.tru = await api('vagabond.diem_otp.tinh_trang', { si_name: d.name }); } catch (e) { st.loi = true; }
+    ve();
+  }
+  function gan() {
+    var n = document.getElementById('pbDiemGan');
+    if (n) n.onclick = function () {
+      var i = document.getElementById('pbTvTim');
+      if (!i) return;
+      if (i.scrollIntoView) i.scrollIntoView({ block: 'center' });
+      i.focus();
+    };
+    n = document.getElementById('pbDiemThu');
+    if (n) n.onclick = doc;
+    n = document.getElementById('pbDiemMo');
+    if (n) n.onclick = function () { st.mo = true; ve(); };
+    if (st && st.tru) diemDonGan(st);
+  }
+  if (!khoi) return;
+  if (!st) return gan();
+  st.ve = ve;
+  st.napLai = async function () { if (conDay()) veLai(); };
+  return doc();
+}
 function pbDongKm(x) {
   var duoc = !!x.dung_duoc;
   return '<div data-kmq="' + h(x.ma) + '" style="display:flex;align-items:center;gap:10px;min-height:44px;padding:10px 0;border-bottom:1px solid #f2f4f7;cursor:' + (duoc ? 'pointer' : 'default') + ';opacity:' + (duoc ? '1' : '.6') + '">' +
@@ -832,14 +894,20 @@ function pbLaKhachChung(ma) {
   var m = String(ma || '').trim();
   return !m || m.indexOf('Khách lẻ') === 0 || m === 'Khách bán lẻ';
 }
+/* Máy chủ vừa trả điểm (đổi khách, bớt món, thêm khuyến mãi) thì nói ngay cho thu ngân báo khách. THUẦN. */
+function pbCauTraDiem(r) {
+  return r && Number(r.tra_diem) > 0 ? ' Máy đã trả lại ' + money(r.tra_diem) + ' điểm cho khách, xem lại tổng tiền.' : '';
+}
 function pbKhoiTv(d) {
   var ma = String(d.customer || '').trim();
   var html = '<div class="sec">Khách thành viên</div><div class="card" id="pbTv" style="padding:12px 14px">';
+  var dungDiem = Number(d.vgb_giam_diem) > 0;
   if (!pbLaKhachChung(ma)) {
     html += '<div style="display:flex;align-items:center;gap:10px">' +
       '<span style="width:40px;height:40px;flex:none;border-radius:50%;background:#e0f7fb;color:#0b7c93;display:grid;place-items:center;font-size:18px">👤</span>' +
       '<div style="flex:1;min-width:0"><b style="font-size:15px">' + h(d.customer_name || ma) + '</b>' +
       '<div style="font-size:13px;color:#0b7c93">Chốt bill thì cộng điểm cho khách này</div></div></div>' +
+      (dungDiem ? '<div style="font-size:13px;color:#6b7280;line-height:1.5;margin-top:8px">Bill đang giảm bằng điểm của khách này. Đổi hay gỡ khách thì máy trả lại điểm.</div>' : '') +
       '<div style="display:flex;gap:8px;margin-top:10px">' +
       '<button class="btn gh" id="pbTvDoi" style="flex:1;margin:0;min-height:44px">Đổi khách</button>' +
       '<button class="btn gh" id="pbTvGo" style="flex:1;margin:0;min-height:44px;color:#b3261e">Gỡ khách</button></div>';
@@ -869,7 +937,7 @@ function pbNoiTv(d, veLai) {
     dangGan = true;
     try {
       var r = await api('vagabond.tich_diem_ban.gan_quay', Object.assign({ name: d.name }, than));
-      toast(r && r.khach ? 'Đã gắn ' + (r.ten || r.khach) + '. Chốt bill là cộng điểm.' : (bao || 'Đã gỡ khách, bill về khách chung.'), 3800);
+      toast((r && r.khach ? 'Đã gắn ' + (r.ten || r.khach) + '. Chốt bill là cộng điểm.' : (bao || 'Đã gỡ khách, bill về khách chung.')) + pbCauTraDiem(r), 4800);
       veLai();
     } catch (e) {
       toast((e && e.message) || 'Chưa gắn được khách. Thử lại.', 4800);
@@ -884,7 +952,7 @@ function pbNoiTv(d, veLai) {
   };
   var nGo = document.getElementById('pbTvGo');
   if (nGo) nGo.onclick = async function () {
-    if (!await confirmSheet('Gỡ khách khỏi bill này?', 'Bill về khách chung, chốt bill sẽ không cộng điểm cho ai.', 'Gỡ khách', true)) return;
+    if (!await confirmSheet('Gỡ khách khỏi bill này?', 'Bill về khách chung, chốt bill sẽ không cộng điểm cho ai.' + (Number(d.vgb_giam_diem) > 0 ? ' Máy trả lại điểm đang dùng và bill hết giảm từ điểm.' : ''), 'Gỡ khách', true)) return;
     gan({ khach: '' });
   };
   var inp = document.getElementById('pbTvTim'), hop = document.getElementById('pbTvGoi');
@@ -987,7 +1055,7 @@ async function scrPosBill(name) {
     (khachMotDong(d) ? '<div style="font-size:13.5px;font-weight:600;margin-top:3px">👤 ' + khachMotDong(d) + '</div>' : '') +
     '<div style="margin-top:4px">' + posChipBill({
       docstatus: d.docstatus, vgb_tam_tinh: d.vgb_tam_tinh, vgb_pt_thanh_toan: d.vgb_pt_thanh_toan,
-      sepay_du: 0, custom_hddt_so: d.custom_hddt_so, vgb_xhd_mst: d.vgb_xhd_mst,
+      sepay_du: 0, custom_hddt_so: d.custom_hddt_so, vgb_xhd_mst: d.vgb_xhd_mst, vgb_xhd_ten: d.vgb_xhd_ten,
       discount_amount: d.discount_amount, vgb_ghi_chu: '',
       vgb_huy: d.vgb_huy, vgb_lan_sua: d.vgb_lan_sua
     }) +
@@ -1036,6 +1104,7 @@ async function scrPosBill(name) {
   if (giam) html += '<div style="display:flex;justify-content:space-between;padding:7px 0;color:#b45309"><span>Giảm giá</span><b>-' + money(giam) + '</b></div>';
   if (udBan) html += posKhoiUdBan(udBan, nhap && tamTinh && !udBan.da_ghi);
   else if (tamTinh && nhap && !d.vgb_huy && !pbCoKm(d)) html += pbKhoiKm(suaMo);
+  if (tamTinh && nhap && !d.vgb_huy) html += pbKhoiDiem(pbLaKhachChung(String(d.vgb_khach_no || '').trim() || d.customer) ? null : {}, suaMo);
   html += '<div style="display:flex;justify-content:space-between;padding:9px 0;font-size:16px"><b>' + (tamTinh ? 'TẠM TÍNH' : 'PHẢI THU') + '</b><b>' + money(phaiThu) + ' đ</b></div></div>';
 
   /* ----- khach thanh vien (v677) -----
@@ -1047,13 +1116,14 @@ async function scrPosBill(name) {
   if (tamTinh && nhap && !d.vgb_huy) html += pbKhoiTv(d);
 
   /* ----- khoi thong tin xuat hoa don khach da dien ----- */
-  var coXhd = d.vgb_xhd_mst && String(d.vgb_xhd_mst).trim();
+  var coXhd = xhdCoNguoiMua(d);
   html += '<div class="sec">Thông tin xuất hoá đơn</div>';
   if (suaMo) {
     html += '<div class="card" style="padding:12px 14px;display:grid;gap:9px">' +
       '<input class="tin" id="pbXTen" placeholder="Tên công ty trên hoá đơn" value="' + h(posSua.xh.ten || '') + '">' +
       '<div style="display:flex;gap:8px"><input class="tin" id="pbXMst" data-khong-ngan="mã số thuế" inputmode="numeric" placeholder="Mã số thuế" value="' + h(posSua.xh.mst || '') + '" style="flex:1">' +
       '<button class="btn gh" id="pbXTra" style="margin:0;flex:0 0 34%">🔍 Tra MST</button></div>' +
+      '<div style="font-size:13px;color:#475467;line-height:1.5">' + XHD_NHAC_MST + '</div>' +
       '<input class="tin" id="pbXDc" placeholder="Địa chỉ công ty" value="' + h(posSua.xh.dc || '') + '">' +
       '<input class="tin" id="pbXMail" placeholder="Email nhận hoá đơn điện tử" value="' + h(posSua.xh.email || '') + '"></div>';
   } else if (coXhd) {
@@ -1063,7 +1133,7 @@ async function scrPosBill(name) {
         '<b style="font-size:13.5px;text-align:right;word-break:break-word">' + h(gt || '-') + '</b></div>';
     };
     html += '<div class="card" style="padding:6px 14px">' +
-      dongX('Tên công ty', d.vgb_xhd_ten) + dongX('Mã số thuế', d.vgb_xhd_mst) +
+      dongX('Tên công ty', d.vgb_xhd_ten) + dongX('Mã số thuế', d.vgb_xhd_mst || 'Không có') +
       dongX('Địa chỉ', d.vgb_xhd_dia_chi) + dongX('Email nhận', d.vgb_xhd_email) +
       '<div style="padding:8px 0;font-size:12.5px;color:' + (daKy ? '#15803d' : '#b45309') + '">' +
       (daKy ? '✅ Đã phát hành hoá đơn điện tử số ' + h(d.custom_hddt_so) : '⏳ Máy tự xuất hoá đơn sau 4 tiếng, muộn nhất 23:00') + '</div></div>';
@@ -1228,6 +1298,7 @@ async function scrPosBill(name) {
   var b = frame('Hoá đơn ' + (maBill || d.name), html, { footer: foot });
   tkNapKhoi(b);
   pbNoiTv(d, function () { go(function () { return scrPosBill(d.name); }, true); });
+  if (!suaMo) pbNoiDiem(d, function () { posHomNayTxt = null; go(function () { return scrPosBill(d.name); }, true); });
   var nutLinkXhd = document.getElementById('pbLinkXhd');
   if (nutLinkXhd) nutLinkXhd.onclick = async function () {
     nutLinkXhd.disabled = true;
@@ -1667,8 +1738,9 @@ async function scrPosBill(name) {
       'Máy ghi lại tên người sửa vào lịch sử hoá đơn.', 'Lưu thay đổi');
     if (!ok) return;
     busy(true);
+    var kqSua = null;
     try {
-      await api('vagabond.ban_hang.pos_sua_don', goi);
+      kqSua = await api('vagabond.ban_hang.pos_sua_don', goi);
     } catch (e) {
       busy(false);
       var loi = (e && e.message) || 'Lưu thay đổi lỗi';
@@ -1680,12 +1752,12 @@ async function scrPosBill(name) {
       if (otp2 === null) return;
       goi.otp = otp2;
       busy(true);
-      try { await api('vagabond.ban_hang.pos_sua_don', goi); }
+      try { kqSua = await api('vagabond.ban_hang.pos_sua_don', goi); }
       catch (e2) { busy(false); return toast((e2 && e2.message) || 'Lưu thay đổi lỗi', 5000); }
     }
     busy(false);
     posSua = null; posHomNayTxt = null;
-    toast('Đã lưu thay đổi hoá đơn ' + (maBill || d.name));
+    toast('Đã lưu thay đổi hoá đơn ' + (maBill || d.name) + '.' + pbCauTraDiem(kqSua), pbCauTraDiem(kqSua) ? 5500 : undefined);
     go(function () { return scrPosBill(name); }, true);
   };
 
@@ -1711,7 +1783,7 @@ async function scrPosBill(name) {
       catch (e) { busy(false); return toast((e && e.message) || 'Chưa áp được, thử lại.', 5000); }
       busy(false);
       if (r && r.ok) {
-        toast('Đã áp ' + (r.ten || ma) + (r.tang ? ', thêm món tặng ' + r.tang : '') + ', giảm ' + money(r.giam) + ' đ.');
+        toast('Đã áp ' + (r.ten || ma) + (r.tang ? ', thêm món tặng ' + r.tang : '') + ', giảm ' + money(r.giam) + ' đ.' + pbCauTraDiem(r), pbCauTraDiem(r) ? 5500 : undefined);
         return go(function () { return scrPosBill(name); }, true);
       }
       if (r && r.can_otp && !otp) {

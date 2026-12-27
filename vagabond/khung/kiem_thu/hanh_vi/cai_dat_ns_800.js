@@ -26,6 +26,7 @@ src = src.slice(0, k) + '\nwindow.__k = { chay: function (c) { return eval(c); }
 const KICH = new vm.Script(src, { filename: 'app_bep.js' });
 
 function appMoi(vai, chamCong) {
+  const quyen = require('./du_lieu_o_1113.cjs').tinh(vai, {cham_cong: chamCong || {}});
   const tl = dom.taiLieuGia();
   tl.addEventListener = () => {}; tl.readyState = 'loading';
   if (!tl.head) tl.head = tl.createElement('head');
@@ -62,6 +63,8 @@ function appMoi(vai, chamCong) {
     'rawCall = function (m, a) { return window.__api(m, a); };',
     'S.user = "thu@vagabond.invalid"; S.wh = ["Kho"]; S.roles = ' + JSON.stringify(vai) + '; S.chamCong = ' + JSON.stringify(chamCong || null) + ';'
   ].join('\n'));
+  g.__quyen = {user: 'thu@vagabond.invalid', ma: quyen.ma, danh_muc: {}};
+  chay('tcNhanQuyen(window.__quyen,S.user);');
   return { g, goi, chay, tl };
 }
 

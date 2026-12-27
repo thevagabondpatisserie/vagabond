@@ -1,3 +1,4 @@
+from vagabond.danh_ba_o import bo_cuc
 """Kiểm thử danh mục màn hình và bảng đường dẫn app Bếp.
 
 Lịch sử ngắn của tệp này, đọc trước khi sửa:
@@ -255,11 +256,7 @@ def _khung():
 
 
 def _nhom_trong_js():
-	"""Doc truong `k` cua tung phan he trong VGB_NHOM, thang tu ma nguon JS."""
-	src = _js()
-	i = src.index("var VGB_NHOM = [")
-	than = src[i:src.index("\n];", i)]
-	return [m for m in re.findall(r"\{\s*k:\s*'([A-Za-z0-9_]+)'", than)]
+	return [n['k'] for n in bo_cuc()]
 
 
 @ca("phân hệ: bảng PHAN_HE phải khớp từng khoá với VGB_NHOM bên JavaScript")
@@ -637,4 +634,5 @@ def _giu_duong_phan_he():
 	b = bang_duong()
 	la("đường cũ vẫn mở phân hệ", b.get("phan-he-khach-hang"), "PH:KHG")
 	la("chỉ một đường cho phân hệ này", sorted(s for s, k in b.items() if k == "PH:KHG"), ["phan-he-khach-hang"])
-	la("tên hiển thị mới", dict(PHAN_HE)["KHG"], "Khách hàng & Marketing")
+	la("tên hiển thị mới (v1095 tách Marketing ra phân hệ riêng)", dict(PHAN_HE)["KHG"], "Khách hàng")
+	la("phân hệ Marketing có đường riêng", b.get("phan-he-marketing"), "PH:MKT")

@@ -44,6 +44,10 @@
   tên dạng `TÊN (MST nước ngoài: X)`, không ghi vào ô MST. Máy chủ `luu_xhd`
   vốn đã nhận tên không MST; tờ m-invoice đi vào `inv_buyerDisplayName`, ô
   mã số thuế để trống. Nút "Công ty / HKD" vẫn bắt buộc MST 10/12/13 số.
+- **Mã số thuế không bắt buộc ở mọi cửa nhập (anh Việt chốt 27/12/2026).** "Có những trường hợp
+  công ty nhưng không có mã số thuế, hoặc là các cơ quan của nhà nước, nên phần này cũng không cần
+  bắt buộc." Thẻ Tạo đơn, sửa đơn, quầy, web, link khách tự điền: để trống thì qua, gõ dở mã thì
+  nhắc. Không có mã thì cần tên; khách tự điền thì cần cả địa chỉ. Một nguồn: `hoa_don_vat.doc_mst`.
 - **Hoá đơn điện tử đã gửi cơ quan thuế là vùng cấm.** Không tự động sửa,
   không tự động huỷ, không tự động gửi lại. Rất khó sửa chữa.
 - **Trang Vagabond Settings: Desk và app luôn đủ cả hai (anh Việt 04/10/2026).**
@@ -408,6 +412,22 @@
 - Vận đơn kho cũ giữ nguyên trong hệ, chỉ ẩn khỏi màn của Sales qua một hàm `van_don.loc_don_khach`. Người giao vẫn thấy tờ đã phân công cho mình.
 - Chỉ Kho D1 và Kho NVHTN phải bấm Đã nhận và được nhắc (`nhan_dieu_chuyen.KHO_PHAI_NHAN`). Kho khác không phải bấm, vẫn khai được khi đếm thấy lệch.
 - Ca chốt `thu_dieu_chuyen_1102` (bench), `thu_so_don_745`, `thu_nhac_viec_802` (khung).
+
+## Khách tự dùng điểm trên link của đơn chat (anh Việt 27/12/2026 21:39, v1120)
+- Nguyên văn: "Làm sao cho khách dùng điểm được khi chat để lên đơn, mà nhân viên không cần phải thao tác. Chắc là nên làm ở trong cái link thanh toán."
+- Luật điểm giữ như trang đặt bánh (v652). Mã xác thực chỉ gửi về số người đặt đọc từ đơn ở máy chủ, chưa xác thực thì không trả số dư.
+- Điểm nằm ở ô riêng của đơn (`giam_diem`, `diem_tru`), mọi lần đổi đi qua `cua_don.sua` dưới khoá đơn, cùng giao dịch với sổ điểm. Nơi đọc đơn thấy phần điểm trong `total_discount` (`so_don_erp_thuan.hien`), không nơi nào tự cộng.
+- Đơn huỷ, bớt món, trả theo số cũ, quá ngày nhận 3 ngày chưa trả: hệ thống tự trả điểm. Hoá đơn đã ghi sổ thì không đổi tổng đơn nữa.
+- Ca chốt `thu_diem_don_1117` (khung và bench).
+- Mọi chỗ khách trừ điểm phải nhận được mã xác nhận qua cả Zalo và WhatsApp, khách tự chọn (27/12/2026 21:59).
+- Khách xác nhận số ở đúng trang đăng nhập The Vagabond Club, thẻ điểm dùng đúng kiểu thẻ Thành viên của trang đặt bánh; không vẽ thêm bước nhận mã riêng cho từng trang. Chữ cho khách ghi "giảm giá", không ghi "giảm tiền" hay "giảm số tiền" (27/12/2026 22:11).
+
+## Link đơn là trang thanh toán chung (anh Việt 27/12/2026 23:08, v1120)
+- Nguyên văn: "Khách chuyển khoản thì chuyển, còn thanh toán bằng thẻ thì thanh toán bằng thẻ. Rồi tùy theo kênh mà bên đơn của khách sẽ được chọn phương thức thanh toán tương ứng."
+- Mọi đơn VGB trả trước có đủ hai cách trên cùng link, Sales chọn cách nào cũng vậy. Số thẻ chỉ điền ở trang của OnePay.
+- Cách trả của đơn theo tiền thật đã về (`trang_don_thuan.cach_da_tra`). Trả cả hai kênh thì hoá đơn nháp có hai dòng; trả hai lần thì kế toán nhận tin hoàn (`cua_don._bao_tra_hai_lan`).
+- Số tiền là thứ to nhất trên trang; đồng hồ đếm ngược chỉ nằm trong một khung nhỏ.
+- Ca chốt `thu_mot_link_1085`, `thu_the_so_don_1085` (khung và bench).
 
 ## Đơn sỉ web có vận đơn như đơn lẻ (anh Việt 27/12/2026 15:48, v1102)
 - Đơn sỉ đã chốt ngày giao và đủ điều kiện tiền tự có đúng một vận đơn, phân công ở màn Đơn hàng. Quán điền địa chỉ giao lúc đặt, đơn sau tự điền.

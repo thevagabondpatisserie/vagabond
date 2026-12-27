@@ -141,7 +141,7 @@ def the_gio_tu_moc(giao_vn):
 def tinh_tien(o):
 	"""Ghi lại các ô tổng của đơn từ dòng món và ô tiền. MỘT nơi tính."""
 	niem_yet = sum(so(x["variation_info"]["retail_price"]) * so(x["quantity"]) for x in o["items"])
-	giam = sum(so(x.get("total_discount")) for x in o["items"]) + so(o.get("total_discount"))
+	giam = sum(so(x.get("total_discount")) for x in o["items"]) + so(o.get("total_discount")) + so(o.get("giam_diem"))
 	phai_tra = max(0, niem_yet - giam + so(o.get("shipping_fee")) + so(o.get("surcharge")))
 	da_tra = max(so(o.get("tra_truoc")), sum(so(o.get(k)) for k in O_TIEN) + tu_ngan_hang(o))
 	o.update({"total_price": _tron(niem_yet), "total_price_after_sub_discount": _tron(phai_tra), "prepaid": _tron(da_tra),
@@ -216,7 +216,10 @@ def thieu_gi(o, co_ngay):
 
 
 def hien(ma, o, tao_vn, sua_vn):
-	"""Đơn như API Pancake trả về cho các chỗ đang đọc."""
+	"""Đơn như API Pancake trả về cho các chỗ đang đọc. Phần khách trả bằng điểm (diem_don_thuan) gộp vào total_discount: hoá đơn,
+	đơn đặt trước, đối soát đọc ô đó nên không chỗ nào sót; tien_diem chỉ để hiện riêng."""
+	o = dict(o, tien_diem=_tron(o.get("giam_diem")), total_discount=_tron(so(o.get("total_discount")) + so(o.get("giam_diem"))))
+	o.pop("giam_diem", None)
 	return dict(o, id=ma, display_id=ma, system_id=ma, inserted_at=utc_iso(tao_vn), updated_at=utc_iso(sua_vn),
 		so_don_erp=1, customer={"name": o.get("bill_full_name") or ""})
 

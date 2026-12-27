@@ -188,6 +188,20 @@ await ca('Máy chủ báo tổng đổi: không xoá giỏ, hiện câu, giữ s
   la('số giảm mới', G.web.gia.giam, 10000);
 });
 
+await ca('v1121 (Codex PR 1099) khách xin hoá đơn mà gõ 000: coi như không có mã, chỉ đòi tên và địa chỉ, không báo sai độ dài', async () => {
+  const {goc, vet, kho} = await moTrang();
+  const G = kho.goiBan.G, soDon = () => vet.filter(x => x[1] === 'vagabond.don_quay.tao_don').length;
+  await bam(nutThem(goc).find(n => n.props['data-them'] === 'BAWC00115'));
+  Object.assign(G.web, {ten: 'Lan', sdt: '0909123456', tuLay: true, dongY: true, vat: true, mst: '000', cty: 'Trường Mẫu'});
+  kho.goiBan.traMstWeb();
+  la('không báo sai lúc gõ', [G.web.mstBao, G.web.mstLoai, G.web.mst], ['', '', '000']);
+  await kho.goiBan.datWeb(); await cho();
+  la('đòi địa chỉ', [G.web.loi, soDon()], ['Đơn vị không có mã số thuế vui lòng điền địa chỉ trên hoá đơn.', 0]);
+  G.web.dcCty = '1 Đường Giả';
+  await kho.goiBan.xemGiaWeb(true); await kho.goiBan.datWeb(); await cho();
+  la('đơn đi', soDon(), 1);
+});
+
 /* ---------- v670 (Minh Vũ 17/11, anh Việt đồng ý): nhóm món như O2O và combo cho đơn giao ---------- */
 function storeV670() {
   const st = JSON.parse(JSON.stringify(STORE));

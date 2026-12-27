@@ -1,3 +1,4 @@
+from vagabond.danh_ba_o import tinh_o
 """Ca kiểm v822: màn Hôm nay của giám đốc (phương án B, anh Việt chọn 15/12/2026) và chi phí AI có trần.
 
 Dữ liệu trong ca là dữ liệu giả.
@@ -431,7 +432,7 @@ def _man():
 	s = (GOC / "vagabond/public/js/bep/02-trang-chu.js").read_text(encoding="utf-8")
 	dung("đường dẫn", "'hom-nay-giam-doc': 'HNGD'," in s)
 	dung("vgbGo", "if (k === 'HNGD') return go(scrHomNayGd);" in s)
-	dung("ô chỉ Giám đốc, AP Giám đốc", "(hasRole('Giám đốc') || hasRole('AP Giám đốc')) ? '<div class=\"gt vcl\" data-nhom=\"HNGD\">'" in s)
+	dung('ô chỉ Giám đốc, AP Giám đốc', all('HNGD' in tinh_o([v]) for v in ('Giám đốc', 'AP Giám đốc')) and 'HNGD' not in tinh_o(['Sales User']))
 	dung("bấm ô đi qua vgbGo", "if (t.dataset.nhom === 'HNGD') return vgbGo('HNGD');" in s)
 	c = (GOC / "vagabond/public/js/bep/58-crm.js").read_text(encoding="utf-8")
 	dung("gọi tong_hop", "api('vagabond.hom_nay_gd.tong_hop'" in c)

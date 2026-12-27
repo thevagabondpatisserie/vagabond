@@ -1052,6 +1052,15 @@ goi_ban_d8e2f3a4b
 goi_ban_da_goi_n
 goi_ban_da_them
 goi_ban_dang_gui
+goi_ban_diem_bo
+goi_ban_diem_da_bo
+goi_ban_diem_da_dung
+goi_ban_diem_dang
+goi_ban_diem_dong
+goi_ban_diem_duoc
+goi_ban_diem_loi
+goi_ban_diem_nut
+goi_ban_diem_ten
 goi_ban_dn_chua_mo
 goi_ban_dn_gui_nhieu
 goi_ban_dn_het_han
@@ -1138,6 +1147,7 @@ goi_ban_ud_chua_tru
 goi_ban_ud_chua_xac
 goi_ban_ud_ct
 goi_ban_ud_da_ap
+goi_ban_ud_da_ap_diem
 goi_ban_ud_da_gui
 goi_ban_ud_da_tru
 goi_ban_ud_dang
@@ -1263,6 +1273,7 @@ mon725_nut_dat
 mon725_sap_mo
 mon725_trang_chu
 mon784_chon_co
+mst_khong_co
 mst_sai_do_dai
 mv_chon_size
 mv_gia_tu
@@ -1625,6 +1636,7 @@ tt_tam_tinh
 tt_tong_cong
 tt_tu_lay_tai
 tuyen_dung_rong
+tv1117_cau_don
 tv653_da_gui_wa
 tv653_nut_otp
 tv653_o_sdt
@@ -1976,6 +1988,7 @@ web_giao_tan_noi_mo
 web_giao_ten
 web_giao_thanh_toan
 web_giao_thieu_cty
+web_giao_thieu_dc_cty
 web_giao_thieu_ten
 web_giao_tieu_de
 web_giao_tra_truoc

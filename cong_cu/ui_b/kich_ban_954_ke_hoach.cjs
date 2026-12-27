@@ -43,7 +43,7 @@ var DY = { luu: [{ k: 'YTM-GIA', ten: 'Quay cảnh khách mở hộp quà', mo: 
   dip: [{ ten: 'Giáng sinh', ngay: ngay(2), con: 2, y: [{ k: 'a', ten: 'Đếm ngược tới Giáng sinh, mỗi ngày giới thiệu một chiếc bánh', mo: '', viet: ngay(-3) }, { k: 'b', ten: 'Nhắc hạn đặt bánh cuối cùng trước 24/12', mo: '', viet: '' }] }],
   nam: [['bep', 'Hậu trường bếp'], ['nl', 'Nguyên liệu'], ['banh', 'Câu chuyện bánh'], ['khach', 'Khách hàng'], ['phap', 'Bánh Pháp'], ['tiem', 'Tiệm, con người']].map(function (x) { return { k: x[0], ten: x[1], y: [{ k: x[0] + '1', ten: 'Một ngày của chiếc bánh', mo: 'Reels 30 giây. Quay từ lúc cân bột buổi sáng tới lúc bánh lên kệ.', viet: '' }] }; }) };
 async function yt(t) { await ds(t); await t.click('[data-kmkmuc="y"]'); await t.waitForSelector('[data-kmkyv]'); await t.waitForTimeout(400); }
-async function hub(t) { await t.click('.gt[data-nhom="KHG"]'); await t.waitForSelector('[data-go="KHMKT"]'); await t.waitForTimeout(300); }
+async function hub(t) { await t.click('.gt[data-nhom="MKT"]'); await t.waitForSelector('[data-go="KHMKT"]'); await t.waitForTimeout(300); }
 async function ds(t) { await hub(t); await t.click('[data-go="KHMKT"]'); await t.waitForSelector('[data-kmk]'); await t.waitForTimeout(400); }
 async function lich(t) { await ds(t); await t.click('[data-kmkmuc="lich"]'); await t.waitForSelector('[data-kmklx="dip"]'); await t.click('[data-kmklx="dip"]'); await t.waitForSelector('[data-kmkdip]'); await t.waitForTimeout(400); }
 async function xem(t) { await ds(t); await t.click('[data-kmk="KHM-GIA-1"]'); await t.waitForSelector('[data-kmkx]'); await t.waitForTimeout(400); }
@@ -60,7 +60,7 @@ module.exports = [
   { ten: 'v954-9a-y-tuong', cho: '.gwrap', du_lieu: sach(), mo: yt },
   { ten: 'v954-9b-y-cuoi', cho: '.gwrap', du_lieu: sach(), mo: async function (t) { await yt(t); await t.evaluate(function () { document.querySelector('[data-kmkyn]').scrollIntoView({ block: 'start' }); window.scrollBy(0, -120); }); await t.waitForTimeout(300); } },
   { ten: 'v954-9c-y-moi', cho: '.gwrap', du_lieu: sach(), mo: async function (t) { await yt(t); await t.click('#kmkYMoi'); await t.waitForSelector('#kmkYTen'); await t.waitForTimeout(300); } },
-  { ten: 'v954-9d-chu', cho: '.gwrap', du_lieu: sach(), mo: async function (t) { await t.click('.gt[data-nhom="KHG"]'); await t.waitForSelector('[data-go="BRIEF"]'); await t.click('[data-go="BRIEF"]'); await t.waitForSelector('#brfMoi'); await t.click('#brfMoi'); await t.waitForSelector('#brfTen');
+  { ten: 'v954-9d-chu', cho: '.gwrap', du_lieu: sach(), mo: async function (t) { await t.click('.gt[data-nhom="MKT"]'); await t.waitForSelector('[data-go="BRIEF"]'); await t.click('[data-go="BRIEF"]'); await t.waitForSelector('#brfMoi'); await t.click('#brfMoi'); await t.waitForSelector('#brfTen');
     await t.fill('#brfTen', 'Bài Facebook khúc cây Giáng sinh'); await t.fill('#brfMucdich', 'Nhắc khách đặt trước 23/12'); await t.click('#brfGoiY'); await t.waitForSelector('[data-brfgy="0"]'); await t.click('[data-brfgy="0"]'); await t.waitForTimeout(300);
     await t.evaluate(function () { document.querySelector('#brfChubatbuoc').scrollIntoView({ block: 'start' }); window.scrollBy(0, -130); }); await t.waitForTimeout(300); } }
 ];

@@ -1040,7 +1040,16 @@ PT_KENH = (
 
 # Phep doc giao dich thanh cong nam o gia_pancake (v1010): the Thu tai quay cung dung.
 MA_THANH_CONG = gia_pancake.MA_THANH_CONG
-_lich_su_thanh_toan = gia_pancake.lich_su_thanh_toan
+
+
+def _lich_su_thanh_toan(o):
+	"""Giao dịch thành công của đơn. Đơn trong sổ đơn ERP: lịch sử chỉ có dòng sao kê, tiền thẻ OnePay nằm ở ô riêng; khách trả cả
+	hai kênh thì thêm dòng thẻ, không thì hoá đơn ghi cả đơn là Chuyển khoản."""
+	ls = gia_pancake.lich_su_thanh_toan(o)
+	the = float((o or {}).get("charged_by_onepay") or 0)
+	if ls and (o or {}).get("so_don_erp") and the > 0:
+		ls.append({"kieu": "onepay", "tien": the, "luc": ""})
+	return ls
 
 
 def _giam_tu_diem(si):
@@ -1213,6 +1222,18 @@ def _dien_dong_thanh_toan(si, o):
 	for d in moi:
 		si.append(ttn.BANG, {"pt": d["pt"], "so_tien": d["so_tien"],
 			"ma_tham_chieu": d.get("ma_tham_chieu") or "", "do_may": 1})
+
+
+def _bu_dong_thanh_toan(si, o):
+	"""Hoá đơn vừa tạo: tổng tiền chỉ có sau lần lưu đầu, nên bảng dòng thanh toán (chỉ ghi khi khớp tổng) điền ở đây, không
+	đợi nhịp đồng bộ sau. Đơn trả một kênh không có bảng thì không lưu lần hai."""
+	from vagabond import thanh_toan_nhieu as ttn
+
+	if si.get(ttn.BANG):
+		return
+	_dien_dong_thanh_toan(si, o)
+	if si.get(ttn.BANG):
+		si.save()
 
 
 def _dien_the_pancake(si, o, pt_tt):
@@ -1474,9 +1495,16 @@ def _thong_tin_xhd(o, did):
 			"vgb_xhd_email": hd.email or mail,
 		}
 
+	# v1121: khối Xuất hoá đơn VAT trên thẻ Tạo đơn (và của khách đặt web) nằm ngay trong đơn. Trước đây
+	# không ai đọc khối này, ghi chú chỉ có chữ "lấy hoá đơn VAT" nên tờ ra tên rỗng rồi thành người tiêu dùng.
+	mst_don, ten_don, dc_don, mail_don = hoa_don_vat.nguoi_mua_cua_don(o)
+	if ten_don and not hoa_don_vat.thieu_ten_rieng(ten_don):
+		return {"vgb_xhd_ten": ten_don, "vgb_xhd_mst": mst_don, "vgb_xhd_dia_chi": dc_don, "vgb_xhd_email": mail_don or mail}
+	mail = mail_don or mail
+
 	low = _bo_dau(txt)
 	co_nhac = any(t in low for t in TU_KHOA_XHD)
-	ung_vien = _tach_mst(txt)
+	ung_vien = ([mst_don] if mst_don else []) + [m for m in _tach_mst(txt) if m != mst_don]
 	if co_nhac:
 		# Luoi an toan: so khong dung ngay sau tu khoa van xet, nhung phai qua
 		# duoc cua tra cong thong tin thue moi duoc nhan.
@@ -1841,6 +1869,8 @@ def _upsert_hoa_don(o, ngay, cong_ty, khach):
 		si.append("items", r)
 	si.flags.ignore_permissions = True
 	si.save()
+	if not cu:
+		_bu_dong_thanh_toan(si, o)
 	return ("tao_moi" if not cu else "cap_nhat"), si.name
 
 
@@ -2863,11 +2893,11 @@ def luu_khach_no(si_name, khach=None):
 	if si.docstatus == 0:
 		# Codex #596 vòng 2: bill đang dùng ưu đãi khách chọn tại bàn thì khách mới
 		# phải là chủ ưu đãi (cùng cửa với tich_diem_ban.gan_quay).
-		if ma and si.get("vgb_ud_ban"):
-			from vagabond import tich_diem_ban
+		from vagabond import tich_diem_ban
 
+		if ma and si.get("vgb_ud_ban"):
 			tich_diem_ban.kiem_cung_chu(si, ma)
-		si.customer = ma or _khach_le()
+		tich_diem_ban.doi_khach_tren_don(si, ma or _khach_le())
 		si.vgb_khach_no = ma
 		si.flags.ignore_permissions = True
 		si.save()
@@ -2899,7 +2929,9 @@ def chot_mot_don(si_name, pt=None, ma_tham_chieu=None, khach=None, doi_pt=None):
 	if ma_kh:
 		if not frappe.db.exists("Customer", ma_kh):
 			frappe.throw("Không có khách hàng %s trong danh mục." % ma_kh)
-		si.customer = ma_kh
+		from vagabond import tich_diem_ban
+
+		tich_diem_ban.doi_khach_tren_don(si, ma_kh)
 		si.vgb_khach_no = ma_kh
 	_chuan_bi_ghi_so(si)
 	si.flags.ignore_permissions = True
@@ -2992,13 +3024,9 @@ def luu_xhd(si_name, ten=None, mst=None, dia_chi=None, email=None):
 		frappe.throw(
 			"Đơn này đã xuất hoá đơn điện tử số %s nên không sửa được nữa." % (si.custom_hddt_so or "(đang gửi/chờ đối chiếu)")
 		)
-	so_mst = _chuan_mst(mst)
-	if (mst or "").strip() and not so_mst:
-		frappe.throw(
-			"Mã số thuế phải 10 số (doanh nghiệp), 12 số (hộ kinh doanh hoặc cá "
-			"nhân, chính là số căn cước của chủ hộ), hoặc 13 số dạng 10 số - 3 "
-			"số cho chi nhánh (ví dụ 0311638525-027)."
-		)
+	so_mst, loi_mst = hoa_don_vat.doc_mst(mst)
+	if loi_mst:
+		frappe.throw(loi_mst)
 	ten = (ten or "").strip()
 	if so_mst and not ten:
 		frappe.throw("Có mã số thuế thì phải có tên pháp nhân.")
@@ -4143,13 +4171,16 @@ def _sales_da_giao_du_gio(ngay, truong):
 # ben quen ben kia, va hai man noi hai cau khac nhau (anh Viet 27/08/2026).
 LY_DO_TREO = dict(ghi_so_dieu_kien.LY_DO)
 LY_DO_TREO["san_sang"] = "Đã đủ điều kiện, chỉ chờ ghi sổ"
+# v1122 (anh Việt 27/12/2026): ô cách trả của đơn Sales do MÁY điền khi thấy tiền về, nên còn trống nghĩa là
+# máy chưa nhận ra tiền (khách xoá mã đơn trong nội dung chuyển khoản), không phải nhân viên quên chọn. Bill quầy vẫn dùng chua_pt vì thu ngân tự chọn.
+LY_DO_TREO["chua_thay_tien"] = "Máy chưa nhận ra tiền khách trả cho đơn này"
 
 
 def _ly_do_treo(r, sepay):
 	"""Vi sao mot don con nam nhap. Tra ma ly do trong LY_DO_TREO."""
 	pt = (r.get("vgb_pt_thanh_toan") or "").strip()
 	if not pt:
-		return "chua_pt"
+		return "chua_thay_tien"
 	if pt == ghi_so_dieu_kien.HANG_TANG:
 		tt = (r.get("vgb_tang_duyet") or "").strip()
 		if tt == ghi_so_dieu_kien.TANG_TU_CHOI:
@@ -5016,14 +5047,11 @@ def tao_don_tay(
 	for r in rows:
 		si.append("items", r)
 	# Khach can hoa don cong ty va doc thong tin ngay tai quay thi dien luon.
-	so_mst = _chuan_mst(xhd_mst)
-	if (xhd_mst or "").strip() and not so_mst:
-		frappe.throw(
-			"Mã số thuế phải 10 số (doanh nghiệp), 12 số (hộ kinh doanh hoặc cá "
-			"nhân, chính là số căn cước của chủ hộ), hoặc 13 số dạng 10 số - 3 "
-			"số cho chi nhánh (ví dụ 0311638525-027)."
-		)
-	if so_mst:
+	so_mst, loi_mst = hoa_don_vat.doc_mst(xhd_mst)
+	if loi_mst:
+		frappe.throw(loi_mst)
+	# v1121: cơ quan nhà nước, trường, hội, khách nước ngoài không có mã số thuế thì chỉ cần tên.
+	if so_mst or not nguoi_mua_con_trong({"vgb_xhd_ten": xhd_ten}):
 		if not (xhd_ten or "").strip():
 			frappe.throw("Có mã số thuế thì phải có tên pháp nhân.")
 		if hoa_don_vat.thieu_ten_rieng(xhd_ten):
@@ -5151,9 +5179,10 @@ def _khoi_diem_bill(si):
 			dung = flt(
 				(
 					frappe.db.sql(
-						"select sum(diem) from `tab%s` where hoa_don = %%s and loai = %%s"
+						"select sum(diem) from `tab%s` where hoa_don = %%s and loai in (%%s, %%s)"
 						% _kh.SO_DIEM,
-						(si.name, _dot.LOAI_TRU),
+						# Gom ca but hoan: bo dung diem roi thi bill khong in "da dung".
+						(si.name, _dot.LOAI_TRU, _dot.LOAI_HOAN),
 					)
 					or [[0]]
 				)[0][0]
@@ -5287,10 +5316,12 @@ def ai_lam_gi(name=None):
 			order_by="creation desc", limit_page_length=1,
 			ignore_permissions=True,
 		)
-		if bt:
+		from vagabond import diem_otp as _dot
+
+		if bt and _dot._diem_da_tru(name) > 0:
 			ra["nguoi_cap_ma_diem"] = _tn.ten(bt[0].get("owner"))
 			ra["cap_ma_luc"] = str(bt[0].get("creation") or "")[:16]
-			ra["diem_da_dung"] = abs(cint(bt[0].get("diem")))
+			ra["diem_da_dung"] = cint(_dot._diem_da_tru(name))
 	except Exception:
 		# Sổ điểm hỏng KHÔNG được chặn màn hoá đơn: thiếu một dòng còn hơn
 		# không mở được tờ hoá đơn.
@@ -6654,6 +6685,23 @@ def pos_chuyen_tien(tu=None, den=None):
 	return kq
 
 
+TAM_CU_NGAY = 14
+
+
+def _tam_tinh_ngay_truoc(loc, ngay):
+	"""Bill Tạm tính các ngày trước còn treo của điểm bán. Danh sách hoá đơn chỉ
+	đọc một ngày, nên bill quên chốt qua nửa đêm là không màn nào nhắc nữa."""
+	ds = frappe.get_all(
+		"Sales Invoice",
+		filters=dict(loc, posting_date=["between", [str(add_days(ngay, -TAM_CU_NGAY)), str(add_days(ngay, -1))]],
+			docstatus=0, vgb_tam_tinh=1, vgb_huy=0),
+		fields=["name", "creation", "posting_date", "grand_total", "custom_nguon", "custom_pancake_display_id", "remarks",
+			"vgb_so_ban", "customer", "customer_name", "vgb_khach_no"],
+		order_by="creation asc", limit_page_length=0,
+	)
+	return gan_khach_vao_dong(ds) or []
+
+
 @frappe.whitelist()
 def pos_ds_bill(quay=None, ngay=None):
 	"""Danh sach bill trong ngay cua MOT quay, kem tinh trang SePay va HDDT."""
@@ -6726,6 +6774,7 @@ def pos_ds_bill(quay=None, ngay=None):
 		r["sepay_duong"] = "ma" if r["sepay_du"] else ""
 		r["trung_ma"] = 1 if str(r.vgb_ma_tham_chieu or "").upper() in ma_trung else 0
 	gan_khach_vao_dong(ds)
+	tam_cu = _tam_tinh_ngay_truoc(loc, ngay) if ngay == getdate(nowdate()) else []
 	# ANH VIET 01/09/2026: MAY KHONG DUOC TU DOAN.
 	#
 	#   "May cung khong can phai doan qua khung gio vi rat rui ro doan nham."
@@ -6746,6 +6795,7 @@ def pos_ds_bill(quay=None, ngay=None):
 	return {
 		"ngay": str(ngay),
 		"bill": ds,
+		"tam_cu": tam_cu,
 		"pancake": pancake_nhip.tinh_trang(),
 		"ly_do_treo": dict(ghi_so_dieu_kien.LY_DO),
 	}
@@ -6914,6 +6964,9 @@ def pos_chot(name, pt=None, ma_tham_chieu=None, giam_gia=None, ghi_chu=None, otp
 	# MỚI thu ngân gửi lên (Codex PR #546 vòng 2). Số đổi mà thu ngân không
 	# đổi giảm tay thì uu_dai_ban lưu số mới và dừng chốt để báo khách; lượt
 	# dùng ghi sau khi lưu (sau_chot).
+	from vagabond import diem_otp
+
+	truoc_diem = diem_otp.tien_truoc_diem(si)
 	kq_ud = uu_dai_ban.truoc_chot(si, giam_tay=giam_gia) if cint(si.get("vgb_tam_tinh")) else None
 	if pt:
 		pt = _kiem_pt(pt, si.custom_nguon)
@@ -6929,16 +6982,18 @@ def pos_chot(name, pt=None, ma_tham_chieu=None, giam_gia=None, ghi_chu=None, otp
 	_nan_pt_tai_cho(si)
 	if ghi_chu is not None:
 		si.vgb_ghi_chu = (ghi_chu or "").strip()
+	tra_diem = 0
 	if giam_gia is not None:
 		si.apply_discount_on = "Grand Total"
 		# Cong phan giam rieng (diem, uu dai ban) vao - xem _giam_rieng.
 		si.discount_amount = flt(giam_gia) + _giam_rieng(si)
+		tra_diem = diem_otp.ha_diem_vua_muc(si, truoc_diem)
 	si.vgb_tam_tinh = 0
 	si.flags.ignore_permissions = True
 	si.save()
 	uu_dai_ban.sau_chot(si, kq_ud)
 	frappe.db.commit()
-	return {"ok": 1, "name": si.name, "grand_total": si.grand_total}
+	return {"ok": 1, "name": si.name, "grand_total": si.grand_total, "tra_diem": tra_diem}
 
 
 @frappe.whitelist()
@@ -7059,6 +7114,9 @@ def pos_sua_don(
 	else:
 		cach = "thu ngân " + (frappe.session.user or "")
 	doi = []
+	from vagabond import diem_otp
+
+	truoc_diem = diem_otp.tien_truoc_diem(si)
 	if da_ghi and (items is not None or giam_gia is not None or pt):
 		frappe.throw(
 			"Hoá đơn %s đã ghi sổ nên không sửa được món, giảm giá hay phương thức "
@@ -7104,6 +7162,9 @@ def pos_sua_don(
 		from vagabond import uu_dai_ban
 
 		uu_dai_ban.tinh_lai(si)
+	tra_diem = 0 if da_ghi else diem_otp.ha_diem_vua_muc(si, truoc_diem)
+	if tra_diem:
+		doi.append("trả lại %s điểm vượt mức" % tra_diem)
 	if pt:
 		pt = _kiem_pt(pt, si.custom_nguon)
 		ma_tham_chieu = luat_thanh_toan.ma_can_ghi(
@@ -7124,7 +7185,7 @@ def pos_sua_don(
 		si.vgb_so_ban = str(so_ban or "").strip()
 		doi.append("số bàn")
 	if xhd_mst is not None or xhd_ten is not None:
-		so_mst = _chuan_mst(xhd_mst)
+		so_mst, loi_mst = hoa_don_vat.doc_mst(xhd_mst)
 		ten_moi = (xhd_ten or "").strip() or XHD_MAC_DINH
 		dc_moi = (
 			hoa_don_vat.sach_dia_chi_xhd(xhd_dia_chi)
@@ -7143,12 +7204,8 @@ def pos_sua_don(
 	else:
 		duoc_ghi = False
 	if duoc_ghi:
-		if (xhd_mst or "").strip() and not so_mst:
-			frappe.throw(
-				"Mã số thuế phải 10 số (doanh nghiệp), 12 số (hộ kinh doanh hoặc cá "
-				"nhân, chính là số căn cước của chủ hộ), hoặc 13 số dạng 10 số - 3 "
-				"số cho chi nhánh (ví dụ 0311638525-027)."
-			)
+		if loi_mst:
+			frappe.throw(loi_mst)
 		if so_mst and hoa_don_vat.thieu_ten_rieng(xhd_ten):
 			frappe.throw(hoa_don_vat.LOI_TEN_CUT)
 		si.vgb_xhd_mst = so_mst
@@ -7187,7 +7244,7 @@ def pos_sua_don(
 	if doi:
 		chung_tu.ghi_nhan_sua("Sales Invoice", si.name)
 	frappe.db.commit()
-	return {"ok": 1, "name": si.name, "grand_total": si.grand_total}
+	return {"ok": 1, "name": si.name, "grand_total": si.grand_total, "tra_diem": tra_diem}
 
 
 def _kiem_tk_ck(si, pt, ds_gd):
@@ -7604,15 +7661,14 @@ def xhd_khach_luu(d=None, t=None, ten=None, mst=None, dia_chi=None, email=None, 
 		_xhd_kiem_han(si.creation)
 	if da_gui(si):
 		frappe.throw("Bill này đã xuất hoá đơn điện tử rồi, không sửa được nữa. Cần điều chỉnh thì liên hệ tiệm.")
-	so_mst = _chuan_mst(mst)
-	if not so_mst:
-		frappe.throw(
-			"Mã số thuế phải 10 số (công ty), 12 số (hộ kinh doanh hoặc cá nhân) "
-			"hoặc 13 số (chi nhánh)."
-		)
+	so_mst, loi_mst = hoa_don_vat.doc_mst(mst)
+	if loi_mst:
+		frappe.throw("Mã số thuế phải có 10, 12 hoặc 13 chữ số. Đơn vị không có mã số thuế vui lòng để trống ô này.")
 	ten = (ten or "").strip()
 	if not ten:
-		frappe.throw("Thiếu tên pháp nhân trên hoá đơn.")
+		frappe.throw("Quý khách vui lòng điền tên đơn vị trên hoá đơn.")
+	if not so_mst and not (dia_chi or "").strip():
+		frappe.throw("Đơn vị không có mã số thuế vui lòng điền địa chỉ trên hoá đơn.")
 	if hoa_don_vat.thieu_ten_rieng(ten):
 		frappe.throw(hoa_don_vat.LOI_TEN_CUT)
 	# Hoa don dien tu gui qua email, khong co email thi khach khong nhan
@@ -7669,7 +7725,7 @@ def _xhd_mail_tiep_nhan(name, email, ten, so_mst):
 			"tổng tiền <b>%s đ</b>:" % (_tk.TEN_TIEM, _e(ma), _e(ngay), _tk.tien(si.get("grand_total") or 0))
 		)
 		+ _tk.o_kem(
-			"Tên pháp nhân: <b>%s</b><br>Mã số thuế: <b>%s</b>" % (_e(ten), _e(so_mst)),
+			"Tên pháp nhân: <b>%s</b><br>Mã số thuế: <b>%s</b>" % (_e(ten), _e(so_mst or "Không có")),
 			goc_anh=_tk.goc_anh(),
 		)
 		+ _tk.doan(

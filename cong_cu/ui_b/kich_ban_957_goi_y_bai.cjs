@@ -46,7 +46,7 @@ function duAiHong() {
   return d;
 }
 async function moBai(t) {
-  await t.click('.gt[data-nhom="KHG"]'); await t.waitForSelector('[data-go="BAIDANG"]'); await t.click('[data-go="BAIDANG"]');
+  await t.click('.gt[data-nhom="MKT"]'); await t.waitForSelector('[data-go="BAIDANG"]'); await t.click('[data-go="BAIDANG"]');
   await t.click('[data-bdxem="bt"]'); await t.waitForSelector('[data-bdbai]'); await t.click('[data-bdbai]'); await t.waitForSelector('[data-bdman]', { state: 'attached' }); await t.waitForTimeout(400);
 }
 async function cuon(t) { await t.evaluate(function () { var e = document.getElementById('bdTen') || document.querySelector('.bd-trai'); e.scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(300); }

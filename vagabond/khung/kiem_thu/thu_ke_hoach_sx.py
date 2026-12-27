@@ -1,3 +1,4 @@
+from vagabond.danh_ba_o import bo_cuc
 # -*- coding: utf-8 -*-
 """Kế hoạch sản xuất trong ngày (anh Việt giao 28/08/2026).
 
@@ -370,7 +371,7 @@ def _():
 	dung("ghi chú nút",
 		"'Tính toán nguyên vật liệu, bán thành phẩm, thành phẩm sản xuất trong ngày'" in m)
 	dung("có nhánh mở màn", "if (k === 'KHSX') return go(scrKeHoachSX);" in m)
-	dung("nằm trong phân hệ Sản xuất", "'MFG', 'KHSX'" in m)
+	dung("nằm trong phân hệ Sản xuất", 'KHSX' in next(n for n in bo_cuc() if n['k']=='SX')['keys'])
 	dung("có địa chỉ riêng", "'lap-ke-hoach-san-xuat': 'KHSX'" in m)
 
 

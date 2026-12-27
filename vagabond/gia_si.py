@@ -341,10 +341,15 @@ def _hom_nay():
 
 def dam_bao():
 	"""Gieo ba bảng trống một lần khi site chưa có bảng nào (gọi sau migrate)."""
-	if not frappe.db.table_exists(DT_BANG) or frappe.db.count(DT_BANG):
+	from vagabond import gieo_mot_lan
+
+	khoa = "vgb_gia_si_gieo_v890"
+	if not frappe.db.table_exists(DT_BANG) or gieo_mot_lan.da_qua(khoa, 890):
 		return
-	for b in BANG_MAC_DINH:
-		frappe.get_doc(dict(b, doctype=DT_BANG, muc_2=MUC_2, muc_3=MUC_3)).insert(ignore_permissions=True)
+	if not frappe.db.count(DT_BANG):
+		for b in BANG_MAC_DINH:
+			frappe.get_doc(dict(b, doctype=DT_BANG, muc_2=MUC_2, muc_3=MUC_3)).insert(ignore_permissions=True)
+	gieo_mot_lan.xong(khoa)
 
 
 def kiem_bang_doc(doc):
