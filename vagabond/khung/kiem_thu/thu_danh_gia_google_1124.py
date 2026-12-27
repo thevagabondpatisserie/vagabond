@@ -290,4 +290,4 @@ def _js():
 	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/danh_gia_google_1124.js"], cwd=GOC, capture_output=True, text=True, timeout=120)
 	la(r.stdout[-1500:] + r.stderr[-1500:], r.returncode, 0)
 	so = re.search(r"(\d+) ca dat, 0 ca hong", r.stdout)
-	dung("đủ số ca", so and int(so.group(1)) >= 10)
+	dung("đủ số ca", so and int(so.group(1)) >= 11)

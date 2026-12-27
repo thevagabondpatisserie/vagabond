@@ -2353,6 +2353,7 @@ function dggThanHtml(r) {
 /* Màn con của scrDanhGiaGoogle: đọc và trả lời một đánh giá */
 async function scrDggMo(ma, r) {
   var k = frame('Trả lời đánh giá', r ? '' : ccCho('Đang mở đánh giá...')), daGo = false, hen = null, daLuu = '';
+  var ban = ''; /* 'soan' hay 'gui': một lúc chỉ một việc, để câu gửi đi đúng là câu người bấm đã xác nhận */
   var o = function () { return k.querySelector('#dggChu'); };
   var luu = async function () {
     clearTimeout(hen);
@@ -2378,7 +2379,7 @@ async function scrDggMo(ma, r) {
   };
   /* Bản mới từ Google về: thay phần trên; ô đang gõ chỉ thay khi người dùng chưa gõ gì. */
   var nhan = function (moi) {
-    var el = o(), giu = el && (daGo || document.activeElement === el);
+    var el = o(), giu = el && (ban || daGo || document.activeElement === el);
     r = moi;
     if (giu && r.trang_thai !== 'Đã gỡ trên Google') { k.querySelector('#dggThan').innerHTML = dggThanHtml(r); return; }
     ve();
@@ -2389,12 +2390,15 @@ async function scrDggMo(ma, r) {
     if (e.target.closest('[data-dggthu]')) return scrDggMo(ma, r);
     if ((t = e.target.closest('[data-dgganh]'))) return rndXemAnh(t.getAttribute('data-dgganh'));
     if ((t = e.target.closest('[data-dggsoan]'))) {
-      if (daGo && o().value.trim() && !(await hoiCo('Soạn lại?', 'Câu bạn đang gõ sẽ được thay bằng câu mới.', 'Soạn lại'))) return;
+      if (ban) return;
+      ban = 'soan';
+      if (daGo && o().value.trim() && !(await hoiCo('Soạn lại?', 'Câu bạn đang gõ sẽ được thay bằng câu mới.', 'Soạn lại'))) { ban = ''; return; }
       var truoc = o().value;
       clearTimeout(hen); t.disabled = true; t.textContent = 'Đang soạn...';
       try {
         var s = await api(DGG_P + 'soan', { ten: ma });
-        if (!k.isConnected) return;
+        ban = '';
+        if (!k.isConnected || !o()) return; /* sang màn khác, hay khách vừa gỡ đánh giá */
         if (o().value !== truoc) { /* gõ thêm trong lúc chờ: giữ chữ người gõ, lưu lại câu đó */
           t.disabled = false; t.textContent = 'Soạn lại'; daLuu = null; luu();
           toast('Đã giữ câu bạn đang gõ. Muốn câu AI thì bấm Soạn lại.', 4000); return;
@@ -2402,23 +2406,26 @@ async function scrDggMo(ma, r) {
         r.nhap = s.nhap; r.nhap_boi = s.nhap_boi; o().value = daLuu = s.nhap; daGo = false;
         k.querySelector('#dggGhi').textContent = dggGhi(r);
       } catch (e2) { toast(errMsg(e2), 5000); }
-      t.disabled = false; t.textContent = 'Soạn lại';
+      ban = ''; t.disabled = false; t.textContent = 'Soạn lại';
       return;
     }
     if ((t = e.target.closest('[data-dgggui]'))) {
+      if (ban) { if (ban === 'soan') toast('AI đang soạn. Đợi soạn xong, đọc lại rồi gửi.', 4000); return; }
       var chu = o().value.trim();
       if (!chu) { toast('Chưa có câu trả lời. Gõ hoặc bấm AI soạn rồi gửi.', 4000); return; }
-      var nh = dggNhac(chu);
-      if (!(await hoiCo('Gửi lên Google?', 'Mọi người xem hồ sơ của tiệm trên Google đều đọc được câu này.' + (r.tra_loi ? ' Câu đang có trên Google sẽ được thay.' : '') + (nh ? '\n\n' + nh : ''), 'Gửi lên Google'))) return;
-      clearTimeout(hen); t.disabled = true; t.textContent = 'Đang gửi...'; o().readOnly = true; /* câu đang gửi không đổi giữa chừng */
+      /* Khoá ô và nhớ câu trên Google đang thấy TRƯỚC khi hỏi: bản mới về lúc hộp hỏi còn mở không đổi được gì. */
+      var nh = dggNhac(chu), thay = r.tra_loi_luc || '', thoi = function () { ban = ''; if (o()) o().readOnly = false; };
+      ban = 'gui'; o().readOnly = true;
+      if (!(await hoiCo('Gửi lên Google?', 'Mọi người xem hồ sơ của tiệm trên Google đều đọc được câu này.' + (r.tra_loi ? ' Câu đang có trên Google sẽ được thay.' : '') + (nh ? '\n\n' + nh : ''), 'Gửi lên Google'))) return thoi();
+      clearTimeout(hen); t.disabled = true; t.textContent = 'Đang gửi...';
       try {
-        var kq = await api(DGG_P + 'gui', { ten: ma, chu: chu, thay_luc: r.tra_loi_luc || '' });
+        var kq = await api(DGG_P + 'gui', { ten: ma, chu: chu, thay_luc: thay });
         toast(kq.bao, kq.ok ? 3000 : 6000);
         if (!k.isConnected) return;
         if (kq.ok) { daGo = false; return back(); }
-        nhan(kq.dong);
+        daGo = true; nhan(kq.dong); /* giữ câu của mình trong ô, chỉ hiện câu đang có trên Google */
       } catch (e3) { toast(errMsg(e3), 6000); }
-      t.disabled = false; t.textContent = 'Gửi lên Google'; if (o()) o().readOnly = false;
+      t.disabled = false; t.textContent = 'Gửi lên Google'; thoi();
     }
   };
   try {

@@ -41,7 +41,7 @@ function moi(traLoi, dongY) {
     toast: function (m) { ra.toast.push(m); }, back: function () { ra.back++; },
     go: function (f) { ra.go.push(f); return f(); },
     api: function (m, a) { ra.api.push([m.replace('vagabond.danh_gia_google.', ''), a]); return Promise.resolve().then(function () { return traLoi(m.replace('vagabond.danh_gia_google.', ''), a); }); },
-    hoiCo: function (t, than) { ra.hoi.push(than); return Promise.resolve(dongY !== false); },
+    hoiCo: function (t, than) { ra.hoi.push(than); if (typeof dongY === 'function') return dongY(); return Promise.resolve(dongY !== false); },
     hopKhung: function () { return {}; }, hoiChon: function () { return Promise.resolve(null); }, rndXemAnh: function () {},
     document: { querySelector: function () { return null; }, getElementById: function () { return null; }, activeElement: null },
     setTimeout: function () { return 0; }, clearTimeout: function () {}, navigator: {}, localStorage: { getItem: function () { return ''; }, setItem: function () {} }
@@ -166,6 +166,34 @@ ca('gõ thêm trong lúc chờ AI soạn: giữ chữ người gõ và lưu lạ
   p = bam(g, 'data-dggsoan'); await nho(); await nho();
   tha({ nhap: 'Câu AI mới', nhap_boi: 'AI' }); await p;
   dung('nhận câu AI', o.value === 'Câu AI mới');
+});
+ca('AI đang soạn thì không gửi được; đang hỏi lại thì không soạn được, bản mới về cũng không đổi câu sẽ gửi (Codex #1105 vòng 2)', async function () {
+  var tha, g = moi(function (m) { return m === 'soan' ? new Promise(function (r) { tha = r; }) : m === 'gui' ? { ok: 1, bao: 'x', dong: dong() } : dong(); });
+  await g.scrDggMo('DGG-1', dong());
+  var dem = function (gg, m) { return gg.ra.api.filter(function (x) { return x[0] === m; }).length; };
+  var p = bam(g, 'data-dggsoan'); await nho();
+  await bam(g, 'data-dgggui');
+  dung('đang soạn: không hỏi, không gửi', !g.ra.hoi.length && !dem(g, 'gui'));
+  tha({ nhap: 'Câu AI mới', nhap_boi: 'AI' }); await p;
+  await bam(g, 'data-dgggui');
+  dung('soạn xong thì gửi đúng câu đang thấy', g.ra.api[g.ra.api.length - 1][1].chu === 'Câu AI mới');
+  var thaHoi, thaXem;
+  g = moi(function (m) { return m === 'xem' ? new Promise(function (r) { thaXem = r; }) : m === 'gui' ? { ok: 1, bao: 'x', dong: dong() } : dong(); }, function () { return new Promise(function (r) { thaHoi = r; }); });
+  var mo = g.scrDggMo('DGG-1', dong()); await nho();
+  var o = g.ra.k.con.dggChu; p = bam(g, 'data-dgggui'); await nho();
+  dung('ô khoá khi đang hỏi', o.readOnly === true);
+  await bam(g, 'data-dggsoan'); await bam(g, 'data-dgggui');
+  dung('không soạn, không hỏi lần hai', !dem(g, 'soan') && g.ra.hoi.length === 1);
+  thaXem(dong({ nhap: 'Câu khác', trang_thai: 'Đã trả lời', tra_loi: 'Câu người khác', tra_loi_luc: '2026-12-27 10:00:00' })); await mo;
+  dung('ô giữ nguyên câu đã xác nhận', g.ra.k.con.dggChu === o && o.value === 'Câu soạn sẵn');
+  thaHoi(true); await p;
+  var c = g.ra.api[g.ra.api.length - 1];
+  dung('gửi đúng câu đã xác nhận, không nhận là đã xem câu mới về', c[0] === 'gui' && c[1].chu === 'Câu soạn sẵn' && c[1].thay_luc === '');
+  g = moi(function () { return dong(); }, false);
+  await g.scrDggMo('DGG-1', dong()); await bam(g, 'data-dgggui');
+  dung('không đồng ý thì mở khoá ô', g.ra.k.con.dggChu.readOnly === false);
+  await bam(g, 'data-dgggui');
+  dung('bấm lại vẫn hỏi', g.ra.hoi.length === 2);
 });
 ca('Google đã có câu khác lúc bấm Gửi: không lùi, hiện câu đó, chữ của mình còn nguyên', async function () {
   var g = moi(function (m) { return m === 'gui' ? { ok: 0, da_co: 1, bao: 'Đã có câu khác.', dong: dong({ trang_thai: 'Đã trả lời', tra_loi: 'Câu người khác', tra_loi_luc: '2026-12-27 10:00:00' }) } : dong(); });
