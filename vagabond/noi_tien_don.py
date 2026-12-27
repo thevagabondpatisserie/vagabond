@@ -15,6 +15,7 @@ Dấu nối nằm ở MỘT nơi: ô vgb_don_noi của dòng sao kê.
   - Gỡ thì ghi DA_GO: khoản lại thành chưa có chủ, máy không tự nối lại.
 """
 
+import datetime
 import re
 
 from vagabond import ma_bill
@@ -31,7 +32,9 @@ RE_MA_KHAC = re.compile(r"(?<![0-9A-Z])(?:VGB|WOO|WO-?|CHT|TKR|BSI|TIEC-?|DNTT|P
 
 TRUONG_MOI = {
 	BT: [{"fieldname": O, "label": "Đơn ERP được nối", "fieldtype": "Data", "insert_after": "vgb_ma_sepay", "read_only": 1, "allow_on_submit": 1,
-		"no_copy": 1, "search_index": 1, "description": "Khoản chuyển khoản không ghi mã đơn, máy nối vào đơn này theo số tiền và giờ. Dấu - là đã có người gỡ."}],
+		"no_copy": 1, "search_index": 1, "description": "Khoản chuyển khoản không ghi mã đơn, máy nối vào đơn này theo số tiền và giờ. Dấu - là đã có người gỡ."},
+		{"fieldname": "vgb_gio_gd", "label": "Giờ giao dịch", "fieldtype": "Datetime", "insert_after": O, "read_only": 1, "allow_on_submit": 1,
+		"no_copy": 1, "description": "Giờ ngân hàng ghi trên giao dịch. Khác giờ tạo dòng khi sao kê được nạp bù."}],
 }
 
 
@@ -44,6 +47,16 @@ def cach_tra(ghi_chu):
 	"""Cách trả Sales chọn ở thẻ Tạo đơn, đọc từ dòng "Thanh toán: ..." của ghi chú đơn. Không có dòng đó là rỗng. THUẦN."""
 	m = re.search(r"^\s*Thanh toán:\s*(.+?)\s*$", str(ghi_chu or ""), re.M)
 	return m.group(1) if m else ""
+
+
+def luc_ve(gio, ngay, tao):
+	"""Tiền thật sự về lúc nào. THUẦN. Dòng nạp bù có giờ tạo là lúc nạp, không phải lúc tiền về (Codex #1103).
+	Không có giờ ngân hàng: ngày ngân hàng trước ngày tạo thì tính cuối ngày đó, cùng ngày thì tính giờ tạo."""
+	if gio:
+		return min(gio, tao)
+	if ngay and ngay < tao.date():
+		return datetime.datetime.combine(ngay, datetime.time(23, 59, 59))
+	return tao
 
 
 def _gio(g, d):
@@ -82,7 +95,7 @@ def bo_khoan(o, gd):
 # ------------------------------------------------------------- chạm Frappe
 
 import frappe  # noqa: E402
-from frappe.utils import add_to_date, cint, flt, get_datetime, now_datetime  # noqa: E402
+from frappe.utils import add_to_date, cint, flt, get_datetime, getdate, now_datetime  # noqa: E402
 
 QUYEN_GO = ("Sales User", "Sales Manager", "System Manager", "VGB - Quản lý cửa hàng", "Accounts User", "Accounts Manager")
 
@@ -90,7 +103,7 @@ QUYEN_GO = ("Sales User", "Sales Manager", "System Manager", "VGB - Quản lý c
 def co_o():
 	"""Ô do after_migrate thêm; trước khi có ô thì mọi nơi đọc như cũ."""
 	kiem = getattr(frappe.db, "has_column", None)
-	return bool(kiem and kiem(BT, O) is True)
+	return bool(kiem and kiem(BT, O) is True and kiem(BT, "vgb_gio_gd") is True)
 
 
 def chu_cua(ds_gd, bo_qua_hoa_don=None, khoa=False):
@@ -146,14 +159,18 @@ def _tk_chung(mo_ta):
 	return bool(dau) and dau in str(mo_ta or "").upper()
 
 
+def _luc_ve(r):
+	return luc_ve(get_datetime(r.vgb_gio_gd) if r.vgb_gio_gd else None, getdate(r.date) if r.date else None, get_datetime(r.creation))
+
+
 def _khoan_troi(chi=None):
 	"""Tiền về 3 ngày nay vào tài khoản chung, không mang mã, chưa ai nhận và chưa bị gỡ."""
 	loc = {"docstatus": ["<", 2], "deposit": [">", 0], "creation": [">=", add_to_date(now_datetime(), days=-3)]}
 	if chi is not None:
 		loc["name"] = ["in", list(chi) or [""]]
-	ds = [r for r in frappe.get_all(BT, filters=loc, fields=["name", "deposit", "creation", "description", "reference_number", O, "vgb_ma_sepay"], limit_page_length=0)
+	ds = [r for r in frappe.get_all(BT, filters=loc, fields=["name", "deposit", "creation", "date", "vgb_gio_gd", "description", "reference_number", O, "vgb_ma_sepay"], limit_page_length=0)
 		if not r.get(O) and not r.get("vgb_ma_sepay") and _tk_chung(r.description) and khong_ma("%s %s" % (r.description or "", r.reference_number or ""))]
-	return [{"name": r.name, "tien": flt(r.deposit), "luc": get_datetime(r.creation), "reference_number": r.reference_number} for r in ds]
+	return [{"name": r.name, "tien": flt(r.deposit), "luc": _luc_ve(r), "tao": get_datetime(r.creation), "reference_number": r.reference_number} for r in ds]
 
 
 def _phieu_dat_cho(gd):
@@ -262,7 +279,7 @@ def quet(chi_don=None, chi_gd=None):
 	cap, cu = chon(_don_thieu(chi_don), gds), add_to_date(now_datetime(), minutes=-PHUT_CHO)
 	ra = 0
 	for g in gds:
-		if g["name"] not in cap or g["luc"] > cu:
+		if g["name"] not in cap or g["tao"] > cu:
 			continue
 		try:
 			frappe.db.commit()  # ảnh chụp mới cho lượt đọc lại sau khoá
@@ -323,8 +340,8 @@ def cua_don_nay(ma):
 	"""Các khoản đã nối theo số tiền của một đơn, cho bảng xem đơn."""
 	if not co_o():
 		return []
-	return [{"gd": r.name, "tien": int(flt(r.deposit)), "luc": get_datetime(r.creation).strftime("%H:%M %d/%m")}
-		for r in frappe.get_all(BT, filters={O: ma, "docstatus": ["<", 2]}, fields=["name", "deposit", "creation"], order_by="creation", limit_page_length=0)]
+	return [{"gd": r.name, "tien": int(flt(r.deposit)), "luc": _luc_ve(r).strftime("%H:%M %d/%m")}
+		for r in frappe.get_all(BT, filters={O: ma, "docstatus": ["<", 2]}, fields=["name", "deposit", "creation", "date", "vgb_gio_gd"], order_by="creation", limit_page_length=0)]
 
 
 def _mo_lai_yeu_cau(ma, con):

@@ -106,6 +106,11 @@ def _khong():
 		frappe.db.set_value("Vagabond Yeu Cau TT", yc.name, "tinh_trang", "Da huy")
 		with patch("vagabond.ung_truoc_don.chu_trong_khoa", lambda *k: {g: "phiếu khác"}):
 			la("đã có chủ", _quet([c], [g]), 0)
+		# Sao kê cũ vừa nạp bù: giờ tạo là bây giờ, nhưng ngân hàng ghi tiền về trước lúc lên đơn.
+		for o, v in (("date", add_to_date(today(), days=-9)), ("vgb_gio_gd", add_to_date(now_datetime(), hours=-5))):
+			bu = _ve(ba, 123467)
+			frappe.db.set_value(N.BT, bu, o, v, update_modified=False)
+			la("nạp bù khoản cũ, " + o, _quet([c], [bu]), 0)
 		la("mọi đơn còn nguyên", [C.doc(x)["prepaid"] for x in (a, b, c)], [0, 0, 0])
 		la("hết vướng thì nối", (_quet([c], [g]), C.doc(c)["prepaid"]), (1, 123467))
 

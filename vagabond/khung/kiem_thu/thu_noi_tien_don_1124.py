@@ -85,3 +85,18 @@ def _qr_cu():
 	la("đơn khác đã trả đúng số đó", hoi("VGB2701E0002", 500000), "")
 	la("chính đơn đó", hoi("VGB2701E0001"), "")
 	la("không phải đơn ERP", hoi("KT1124"), "")
+
+
+@ca("v1124 giờ tiền về lấy theo ngân hàng, không theo lúc nạp sao kê; khoản cũ nạp bù không vào đơn mới cùng số tiền")
+def _gio_that():
+	from vagabond import sepay
+
+	tao, cu = GOC + datetime.timedelta(hours=2), GOC - datetime.timedelta(days=20)
+	la("có giờ ngân hàng", N.luc_ve(cu, cu.date(), tao), cu)
+	la("đồng hồ ngân hàng chạy nhanh hơn", N.luc_ve(tao + datetime.timedelta(minutes=2), tao.date(), tao), tao)
+	la("chỉ có ngày cũ", N.luc_ve(None, cu.date(), tao), datetime.datetime.combine(cu.date(), datetime.time(23, 59, 59)))
+	la("chỉ có ngày, cùng ngày tạo", N.luc_ve(None, tao.date(), tao), tao)
+	la("không có ngày", N.luc_ve(None, None, tao), tao)
+	la("khoản cũ nạp bù không vào đơn mới", N.chon([_d("A", 500000)], [dict(_g("G1", 500000, 2), luc=N.luc_ve(None, cu.date(), tao))]), {})
+	la("đọc giờ SePay", [sepay.gio_gd(x) for x in ("2027-01-03 09:15:00", "2027-01-03T09:15:00+07:00", "2027-01-03", "2027-01-03 00:00:00", "", None, "abc")],
+		[datetime.datetime(2027, 1, 3, 9, 15)] * 2 + [None] * 5)
