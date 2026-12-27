@@ -692,6 +692,7 @@ function slGo(el, kieu) {
    luôn luôn phải có dấu ngăn cách ở mọi ô điền").
 
    Khai `data-oso="1"` (có số lẻ, có thể có số âm) hoặc `data-oso="tien"` (tiền, số đếm, chỉ số nguyên).
+   Cả hai nhận số âm (mốc chốt số dư thấu chi); ô không nhận số âm thì khai thêm `min="0"`.
    Người dùng THẤY "26.500", "7,5"; mã của màn đọc và gán `o.value` vẫn là số thường "26500", "7.5".
    Nhờ vậy không màn nào phải tự chấm hay tự gỡ dấu, và Number(o.value) không bao giờ ra NaN hay sai nghìn lần.
 
@@ -767,7 +768,7 @@ function osoGan(el) {
   var kieu = el.getAttribute('data-oso');
   if (kieu == null) { if (el.type !== 'number') return; kieu = '1'; }
   var san = OSO_GOC.get.call(el), toiThieu = el.getAttribute('min');
-  el.__oso = { kieu: kieu, hien: '', duong: kieu === 'tien' || (toiThieu != null && toiThieu !== '' && +toiThieu >= 0) };
+  el.__oso = { kieu: kieu, hien: '', duong: toiThieu != null && toiThieu !== '' && +toiThieu >= 0 };
   if (el.type !== 'text' && el.type !== 'tel') el.type = 'text';
   if (!el.getAttribute('inputmode')) el.setAttribute('inputmode', kieu === 'tien' ? 'numeric' : 'decimal');
   if (!el.getAttribute('autocomplete')) el.setAttribute('autocomplete', 'off');

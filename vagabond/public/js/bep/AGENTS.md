@@ -123,6 +123,7 @@ chín điều dưới đây (cùng điều 20 cho web chính) là bắt buộc c
     `kl()`, ngày dd/mm, giờ HH:MM, tiếng Việt có dấu, không dấu gạch dài.
     Số trong MỌI ô điền cũng có dấu ngăn cách (anh Việt 23/12 và 27/12/2026):
     ô mới khai `data-oso="1"` (có số lẻ) hoặc `data-oso="tien"` (số nguyên),
+    ô không nhận số âm khai thêm `min="0"`,
     lõi `osoGan` (`00-nen.js`) lo phần hiện, `o.value` vẫn là số thường.
     KHÔNG dùng `type="number"`, không tự chấm trong màn. Điện thoại, mã, số
     tài khoản khai `data-khong-ngan="lý do"`. Ca `thu_o_so_1085` canh.

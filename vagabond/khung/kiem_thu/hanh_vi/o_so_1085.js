@@ -66,6 +66,11 @@ la(go(o(), '-3,5'), '-3,5', '-3.5');
 la(go(o('', { 'data-oso': '1', min: '0' }), '-3'), '3', '3', 'ô có mức thấp nhất là 0 không nhận số âm');
 la(go(o('', TIEN), '26500'), '26.500', '26500');
 la(go(o('', TIEN), '26.5'), '265', '265');
+/* Mốc chốt số dư ở Cài đặt tài chính nhận số âm: nuốt dấu trừ là lưu thành số dương (Codex #1065). */
+la(go(o('', TIEN), '-5000'), '-5.000', '-5000', 'ô số nguyên vẫn gõ được số âm');
+la(dan('-5.000', TIEN), '-5.000', '-5000', 'ô số nguyên vẫn dán được số âm');
+la(go(o(-1500, TIEN), '0'), '-15.000', '-15000', 'sửa tiếp số âm có sẵn không mất dấu');
+la(go(o('', { 'data-oso': 'tien', min: '0' }), '-5000'), '5.000', '5000', 'chỉ ô khai min từ 0 mới bỏ dấu trừ');
 la(go(o(), '12a3'), '123', '123');
 la(xoa(o(24000)), '2.400', '2400');
 var e = o(24000); e.selectionStart = 1; go(e, '9');
