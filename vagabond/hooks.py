@@ -1013,7 +1013,8 @@ override_whitelisted_methods = {
 	"erpnext.manufacturing.doctype.bom.bom.item_query": "vagabond.tim_mon.tim_mon_bom",
 }
 
-after_migrate = ["vagabond.truong_tu_them.dung", "vagabond.quy_cach_ncc.dung", "vagabond.doi_soat_thu.gieo_mac_dinh",
+after_migrate = ["vagabond.truong_tu_them.dung",
+	"vagabond.patches.dong_bo_cau_truc.gieo_cai_dat_con_thieu", "vagabond.quy_cach_ncc.dung", "vagabond.doi_soat_thu.gieo_mac_dinh",
 	"vagabond.banh_web.gieo", "vagabond.banh_web.xep_bu_anh", "vagabond.hang_can.gieo"]
 
 # #262: nối vào chuỗi hiện có, không thay hook bảo vệ chứng từ trước đó.

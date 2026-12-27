@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1123
+- Không đổi thao tác: Cập nhật site giữ nguyên nguồn cung mùa vụ và các cài đặt đã chọn; không gieo lại dữ liệu đã bỏ.
+
 ## v1122
 - Không đổi thao tác: máy tự ghi sổ và xuất hoá đơn điện tử cho đơn mã VGB như đơn Pancake trước đây, lấy đúng người mua trên đơn; đơn Sales trống cách trả nay báo là máy chưa nhận ra tiền.
 ## v1121

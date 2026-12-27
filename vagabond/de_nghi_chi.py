@@ -2173,15 +2173,18 @@ def chi_tiet(ma_phieu=None):
 
 
 def chuyen_phieu_mot_dong():
-	"""Đưa mỗi phiếu một dòng cũ thành một phiếu có đúng một dòng bảng kê.
+	"""Hàm chuyển phiếu một dòng của bản vá cũ, giữ để đối chiếu lịch sử.
+
+	Từ v1104 không gọi khi migrate: bảng kê trống có thể do người dùng đã
+	xoá, không phải bằng chứng phiếu chưa được chuyển.
 
 	QT-20 cấm xoá vĩnh viễn, nên hàm này KHÔNG xoá gì cả: các trường cũ trên
 	phiếu cha vẫn nằm nguyên đó, chỉ thêm một dòng bảng kê chép lại đúng nội
 	dung ấy. Phiếu cũ mở ra vẫn đọc được, và từ nay đọc được bằng cùng một
 	màn hình với phiếu mới.
 
-	LẶP LẠI ĐƯỢC: phiếu nào đã có dòng thì bỏ qua. Chạy lần thứ hai không
-	sinh ra dòng thứ hai.
+	Phiếu đang có dòng thì bỏ qua. Điều kiện này không bảo vệ được phiếu
+	đã bị xoá hết bảng kê, nên không được dùng làm bước cập nhật lặp lại.
 
 	Ánh xạ loại chứng từ: cờ cũ chỉ có hai giá trị, có VAT và không VAT. Có
 	VAT thì về dòng "Hoá đơn VAT", không VAT thì về "Bảng kê không hoá đơn"
@@ -2213,8 +2216,8 @@ def chuyen_phieu_mot_dong():
 		try:
 			# Ghi thẳng vào bảng con, KHÔNG qua doc.save(): save sẽ chạy
 			# before_validate, mà hàm đó có thể chặn phiếu cũ vì luật nay đã
-			# khác luật lúc phiếu được lập. Một lần migrate không được phép
-			# làm phiếu lịch sử không lưu lại được.
+			# khác luật lúc phiếu được lập. Đây là cách chuyển của bản vá cũ;
+			# từ v1104 hàm không còn được gọi trong migrate.
 			dong = frappe.get_doc({
 				"doctype": "Vagabond De Nghi Chi Dong",
 				"parent": r["name"],
