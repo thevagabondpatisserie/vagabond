@@ -701,10 +701,15 @@ document.addEventListener('change', vgbGhiGo, true);
 
 /* ---------- 4. Master data ---------- */
 async function loadMasters() {
-  if (S.wh.length) return;
   syncUser();
+  var quyen = tcCuaQuyen();
+  if (S.wh.length && S.masterUser === S.user) return;
+  var masterUser = S.user, quyenLuot = ++quyen.luot;
   var _kd = null;
   try { _kd = await api('vagabond.nhan_su.khoi_dong', {}); } catch (e) { _kd = null; }
+  if (S.user !== masterUser || TC_QUYEN.luot !== quyenLuot) return;
+  tcNhanQuyen(_kd && _kd.o_trang_chu, masterUser, quyenLuot);
+  tcVeQuyen();
   S.quyenNen = _kd && _kd.quyen_nen || null;
   /* v701: hồ sơ nhân sự của chính người này (ô Hồ sơ nhân sự của tôi trên trang chủ). */
   S.hoSoNv = _kd && _kd.ho_so_nv || null;
@@ -724,6 +729,8 @@ async function loadMasters() {
     getList('Item Group', { fields: ['name', 'parent_item_group', 'is_group', 'custom_bep_phu_trach'], limit_page_length: 0, order_by: 'name' }),
     getList('Has Role', { parent: 'User', fields: ['role'], filters: { parent: S.user || '__khong_co__', parenttype: 'User' }, limit_page_length: 100 })
   ]);
+  if (S.user !== masterUser) return;
+  S.masterUser = masterUser;
   S.wh = r[0].map(function (x) { return x.name; });
   S.roles = r[2].map(function (x) { return x.role; });
   S.gtree = {}; S.gis = {}; S.groups = []; S.gbep = {};

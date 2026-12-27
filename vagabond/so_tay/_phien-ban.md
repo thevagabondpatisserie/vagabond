@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1103
+
+- Không đổi thao tác: danh sách ô trang chủ, ô tìm và ô ghim lấy quyền từ máy chủ, giữ nguyên quyền đang có. Khi chưa tải được quyền, các ô dùng chung vẫn mở được và có nút Thử lại.
+
 ## v1101
 - Gọi khách theo Danh sách gọi của tôi
 Mới: Sales, Quầy chỉ thấy phân hệ Khách hàng. Việc Marketing (chiến dịch, tin Zalo, bài đăng, quảng cáo) nằm ở phân hệ Marketing riêng. | Gọi khách theo Danh sách gọi của tôi

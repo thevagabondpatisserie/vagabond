@@ -2246,7 +2246,7 @@ function atlNgayLui(n, goc) {
 
 /* Ô App trên trang chủ: chỉ người tạo được app (cờ VGB_ATL_TAO từ ghim.lay). */
 function atlOAppHtml() {
-  if (typeof VGB_ATL_TAO === 'undefined' || !VGB_ATL_TAO) return '';
+  if (!tcCo('ATAPP')) return '';
   return '<div class="gt" data-nhom="ATAPP"><div class="gi">\ud83e\udde9</div>' +
     '<div><div class="gn">App</div><div class="gs">App của bạn, app bộ phận chia sẻ, gợi ý tạo app</div></div></div>';
 }

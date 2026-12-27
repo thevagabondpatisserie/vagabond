@@ -1,3 +1,4 @@
+from vagabond.danh_ba_o import bo_cuc, tinh_o
 """v1101 tách phân hệ Khách hàng và Marketing (anh Việt 27/12/2026, chọn trên thẻ).
 
 Anh hỏi: "Màn hình của nhân viên sales sao lại hiển thị phân hệ marketing nhỉ?". Đo trên v1094:
@@ -31,10 +32,16 @@ def _goi():
 
 
 def _mo(bo):
-	r = subprocess.run(["node", os.path.join(GOC, "khung", "kiem_thu", "hanh_vi", "tach_marketing_1101.js"), json.dumps(bo)],
-		capture_output=True, text=True, timeout=120)
-	la("node chạy được " + r.stderr[-600:], r.returncode, 0)
-	return json.loads(r.stdout)
+	from vagabond.khung.kiem_thu.thu_phan_quyen_a_1103 import _node
+	import tempfile
+	from pathlib import Path
+	cases = []
+	for ten, vai in bo.items():
+		c = {'quyen_nen':None,'cham_cong':None,'ho_so_nv':None,'brief':0,'ke_hoach_mkt':0,'tim_si':0,'danh_muc':{}}
+		cases.append({'ten':ten,'vai':vai,'context':c,'payload':{'user':'thu@example.invalid','ma':tinh_o(vai,c),'danh_muc':{}}})
+	with tempfile.TemporaryDirectory() as tmp:
+		p=Path(tmp)/'cases.json';p.write_text(json.dumps(cases));r=_node(p)
+	return {x['ten']:{**{n['k']:n['keys'] for n in x['bo_cuc'] if n['k'] in ('KHG','MKT')}, 'ten':['Khách hàng','Marketing']} for x in r}
 
 
 @ca("v1101 Sales, Quầy chỉ thấy phân hệ Khách hàng; Marketing, quản lý cửa hàng, giám đốc thấy phân hệ Marketing; kế toán còn ô đối soát")
@@ -57,10 +64,4 @@ def _():
 
 @ca("v1101 phân hệ Marketing không chứa ô ai cũng thấy (Đề xuất món mới), không thì phân hệ hiện ra cho mọi người")
 def _():
-	r = subprocess.run(["node", "-e", """
-const fs=require('fs');const s=fs.readFileSync(process.argv[1],'utf8');
-const a=s.indexOf("k: 'MKT'");const b=s.indexOf('keys:',a);const c=s.indexOf(']',b);
-process.stdout.write(JSON.stringify(eval('('+s.slice(s.indexOf('[',b),c+1)+')')));
-""", os.path.join(GOC, "public", "js", "bep", "02-trang-chu.js")], capture_output=True, text=True, timeout=30)
-	la("đọc được danh sách ô", r.returncode, 0)
-	la("đúng các ô Marketing", json.loads(r.stdout), O_MKT)
+	la('đúng các ô Marketing', next(n for n in bo_cuc() if n['k']=='MKT')['keys'], O_MKT)

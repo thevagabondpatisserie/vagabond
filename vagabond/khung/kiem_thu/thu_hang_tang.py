@@ -1,3 +1,4 @@
+from vagabond.danh_ba_o import bo_cuc
 # -*- coding: utf-8 -*-
 """Kiem thu: phuong thuc thanh toan "Hang tang" va luong giam doc duyet.
 
@@ -355,7 +356,7 @@ def _():
 		"'duyet-don-hang-tang': 'DUYETTANG'" in t)
 	dung("vgbGo có nhánh cho khoá mới", "if (k === 'DUYETTANG')" in t)
 	dung("khoá nằm trong nhóm Kế toán",
-		"'BT', 'DUYETTANG'" in t or "'DUYETTANG', 'BT'" in t or "'BT', 'SKCHO', 'DUYETTANG'" in t)  # v715 thêm SKCHO giữa
+		'DUYETTANG' in next(n for n in bo_cuc() if n['k'] == 'KT')['keys'])  # v715 thêm SKCHO giữa
 	dung("có ô trên trang chủ", "card('🎁', 'Duyệt đơn hàng tặng'" in t)
 	dung("số badge lấy từ máy chủ, màn không tự đếm",
 		"vagabond.hang_tang.dem_cho_duyet" in t)

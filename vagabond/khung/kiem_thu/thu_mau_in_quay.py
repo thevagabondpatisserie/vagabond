@@ -1,3 +1,4 @@
+from vagabond.danh_ba_o import bo_cuc
 # -*- coding: utf-8 -*-
 """Mau in an tai quay: nhan vien chinh duoc noi dung ban in.
 
@@ -177,7 +178,7 @@ def _():
 def _():
 	src = _js("02-trang-chu.js")
 	dung("có thẻ trong Cài đặt", "'CDMU')" in src)
-	dung("có trong nhóm Cài đặt", "'CDMI', 'CDMU'" in src)
+	dung("có trong nhóm Cài đặt", all(k in next(n for n in bo_cuc() if n['k'] == 'KHAC')['keys'] for k in ('CDMI','CDMU')))
 	dung("có đường dẫn ngắn", "'mau-in': 'CDMU'," in src)
 	dung("bấm vào thì mở màn", "if (k === 'CDMU') return go(scrMauIn);" in src)
 	man = _js("36-mau-in.js")

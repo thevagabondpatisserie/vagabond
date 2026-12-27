@@ -89,6 +89,11 @@ def tach_ham(cac_phan):
 
 def doc_nhom(ma_trang_chu):
 	"""Bảng VGB_NHOM: [(khoá nhóm, tên, [khoá ô])]."""
+	if 'var VGB_NHOM = TC_DU_PHONG.nhom;' in ma_trang_chu:
+		if GOC not in sys.path:
+			sys.path.insert(0, GOC)
+		from vagabond.danh_ba_o import bo_cuc
+		return [(n['k'], n['ten'], n['keys']) for n in bo_cuc()]
 	bd = ma_trang_chu.find("var VGB_NHOM = [")
 	if bd < 0:
 		return []
