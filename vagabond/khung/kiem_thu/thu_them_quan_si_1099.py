@@ -234,3 +234,27 @@ def _():
 	dung("màn Giá khách sỉ mở sheet người đặt", "bsiSheetNguoiDat(k" in gia)
 	dung("sheet gọi luu_nguoi_dat", "vagabond.banh_si.luu_nguoi_dat" in src.split("function bsiSheetNguoiDat")[1].split("\nfunction ")[0])
 	dung("màn đơn hiện người đặt", "r.nguoi_dat" in src)
+
+
+@ca("v1099 đổi số chính qua luu_khach: số cũ thôi đăng nhập, người đứng đầu giữ tên; mọi chỗ ghi người đặt đi qua _ghi_nguoi_dat")
+def _():
+	kh = {"name": "KH-SI-1", "vgb_si_sdt": "0900000111"}
+	dong = [{"sdt": "0900000111", "ten": "Lan", "chuc_vu": "Kế toán"}, {"sdt": "0900000222", "ten": "Minh", "chuc_vu": ""}]
+	ghi = []
+	with mock.patch.object(_fr, "get_roles", lambda *a: ["Sales User"], create=True), \
+			mock.patch.object(_fr.db, "exists", lambda *a, **k: True), \
+			mock.patch.object(_fr.db, "get_value", lambda dt, n, c, *a, **k: kh.get(c)), \
+			mock.patch.object(_fr.db, "set_value", lambda *a, **k: None), \
+			mock.patch.object(_fr.db, "commit", lambda *a: None, create=True), \
+			mock.patch.object(_fr, "get_all", lambda dt, **k: [_fr._dict(r) for r in dong]), \
+			mock.patch.object(_fr, "get_doc", lambda *a, **k: mock.MagicMock()), \
+			mock.patch.object(bs, "_chan_trung_sdt", lambda *a: None), \
+			mock.patch.object(bs, "_ghi_nguoi_dat", lambda k, moi: ghi.append(moi)):
+		bs.luu_khach("KH-SI-1", sdt="0900 000 333")
+		bs.luu_khach("KH-SI-1", sdt="0900000222")
+	la("số mới thay số cũ ở người đứng đầu", ghi[0],
+		[{"sdt": "0900000333", "ten": "Lan", "chuc_vu": "Kế toán"}, {"sdt": "0900000222", "ten": "Minh", "chuc_vu": ""}])
+	la("đổi sang số của người thứ hai thì không ghi trùng", ghi[1], [{"sdt": "0900000222", "ten": "Lan", "chuc_vu": "Kế toán"}])
+	src = open(bs.__file__, encoding="utf-8").read()
+	la("chỉ _ghi_nguoi_dat ghi bảng người đặt", src.count("DT_NGUOI, parent="), 1)
+	la("ô số chính chỉ đặt ở duyệt khách mới và luu_khach (sau khi qua _ghi_nguoi_dat)", src.count('"vgb_si_sdt"] ='), 2)

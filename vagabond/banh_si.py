@@ -1700,6 +1700,10 @@ def luu_khach(khach, dat_web=None, cuoi_ky=None, sdt=None):
 		if not s:
 			frappe.throw("Số Zalo đặt sỉ là số di động Việt Nam, ví dụ 0909123456.")
 		_chan_trung_sdt(s, khach)
+		# Một nguồn người đặt: đổi số chính là đổi số của người đứng đầu danh sách, số cũ không còn đăng nhập.
+		ds = nguoi_dat_cua(khach)
+		dau = dict(ds[0], sdt=s) if ds else {"sdt": s, "ten": "", "chuc_vu": ""}
+		_ghi_nguoi_dat(khach, [dau] + [n for n in ds[1:] if n["sdt"] != s])
 		doi["vgb_si_sdt"] = s
 	if doi:
 		frappe.db.set_value("Customer", khach, doi)
@@ -1747,17 +1751,22 @@ def luu_nguoi_dat(khach, ds):
 		frappe.throw(str(e))
 	for n in moi:
 		_chan_trung_sdt(n["sdt"], khach)
-	# Ghi thẳng bảng con và ô số chính như luu_khach (set_value), không lưu cả hồ sơ khách: khách cũ thiếu ô
-	# bắt buộc của ERPNext không làm hỏng việc thêm người đặt.
-	frappe.db.delete(DT_NGUOI, {"parenttype": "Customer", "parent": khach, "parentfield": O_NGUOI})
-	for i, n in enumerate(moi, 1):
-		frappe.get_doc(dict(n, doctype=DT_NGUOI, parent=khach, parenttype="Customer", parentfield=O_NGUOI, idx=i)).db_insert()
-	frappe.db.set_value("Customer", khach, "vgb_si_sdt", moi[0]["sdt"] if moi else "")
+	_ghi_nguoi_dat(khach, moi)
 	frappe.get_doc("Customer", khach).add_comment("Info", "Khách sỉ web: người đặt hàng %s." % (", ".join("%s%s %s" % (n["ten"] or "chưa ghi tên",
 		" (%s)" % n["chuc_vu"] if n["chuc_vu"] else "", n["sdt"])
 		for n in moi) or "trống"))
 	frappe.db.commit()
 	return {"ok": 1, "nguoi": moi}
+
+
+def _ghi_nguoi_dat(khach, moi):
+	"""Chỗ ghi duy nhất của danh sách người đặt (luu_nguoi_dat, luu_khach đổi số chính).
+	Ghi thẳng bảng con và ô số chính (set_value), không lưu cả hồ sơ khách: khách cũ thiếu ô
+	bắt buộc của ERPNext không làm hỏng việc thêm người đặt."""
+	frappe.db.delete(DT_NGUOI, {"parenttype": "Customer", "parent": khach, "parentfield": O_NGUOI})
+	for i, n in enumerate(moi, 1):
+		frappe.get_doc(dict(n, doctype=DT_NGUOI, parent=khach, parenttype="Customer", parentfield=O_NGUOI, idx=i)).db_insert()
+	frappe.db.set_value("Customer", khach, "vgb_si_sdt", moi[0]["sdt"] if moi else "")
 
 
 O_GPKD, LOAI_GPKD = "vgb_si_gpkd", "giay-phep-kd"
