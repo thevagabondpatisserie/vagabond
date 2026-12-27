@@ -122,16 +122,16 @@ def _mot_ma():
 			la("đơn không từ chat", TD.link_giao_cua(Doi()), "")
 
 
-def _xem(yc=None, huy=False, vua=False, tien="cho", vd=None, **k):
+def _xem(yc=None, han=None, huy=False, vua=False, tien="cho", vd=None, **k):
 	"""Chạy thật TD.xem với kho giả: trả dữ liệu trang."""
 	from vagabond import hop_thu_don as hd, thanh_toan as tt
 
-	d = Doi(name="DHT-1", ma_don="101450", tong=593000, tam=0, phieu_dat="", don_pancake="101450")
+	d = Doi(name="DHT-1", ma_don="101450", tong=593000, tam=0, phieu_dat="", don_pancake="101450", han_tra=han)
 	p = dict({"thanh_toan": "chuyen_khoan", "ngay": "2026-12-31", "khung_gio": "11:00-13:00", "ten": "Khách Giả", "phuong": "Phường Mẫu", "tinh": "TP Mẫu",
 		"dia_chi": "12 Đường Giả", "sdt": "0900001085", "mon": [{"ten": "Bánh Giả", "sl": 1}]}, **k)
 	with um.patch.object(TD, "tim", lambda ma: d), um.patch.object(hd, "_du_lieu", lambda x: p), um.patch.object(hd, "da_huy", lambda x: huy), \
 			um.patch.object(tt, "_tien_vua_ve", lambda y: vua), um.patch.object(TD, "_tien", lambda a, b: tien), um.patch.object(TD, "van_don_cua", lambda x: vd), um.patch.object(TD, "_nguoi_giao", lambda v: ("", False)), \
-			um.patch.object(TD.frappe, "get_all", lambda *a, **kw: [Doi(yc)] if yc else [], create=True), um.patch.object(TD, "now_datetime", lambda: NAY), \
+			um.patch.object(TD.frappe, "get_all", lambda *a, **kw: [Doi(yc)] if yc else [], create=True), um.patch.object(TD, "now_datetime", lambda: NAY), um.patch.object(TD, "get_datetime", lambda x: x), \
 			um.patch.object(tt, "thong_tin_tra", lambda y: {"ok": 1, "ma_don": y["ma_don"], "so_tien": 593000, "ten_khach": "", "qr_text": "QR", "ngan_hang": {"stk": "000"}}):
 		return TD.xem(MA)
 
@@ -152,6 +152,38 @@ def _du_lieu():
 	la("đơn web đi trang biên nhận", _xem(yc, don_web="DW-1"), None)
 
 
+@ca("v1085 hạn 24 giờ: còn hạn thì đếm ngược, hết hạn thì không phát mã QR, link gửi trước bản này không có hạn; tiền về muộn vẫn báo đã trả; bánh đã đi thì không khoá trả")
+def _han():
+	gio = datetime.timedelta
+	la("số giây", [t.con_giay(x, NAY) for x in (None, NAY + gio(hours=24), NAY, NAY - gio(days=3))], [None, 86400, 0, 0])
+	r = t.dung_hanh(_don(con_giay=86400), None, NAY)
+	la("còn hạn", (r["man"], r["tieu"], r["con_giay"], r["het_han"]), ("tra", "Đang chờ thanh toán", 86400, 0))
+	la("link cũ không hạn", (t.dung_hanh(_don(), None, NAY)["man"], t.dung_hanh(_don(), None, NAY)["con_giay"]), ("tra", None))
+	for ten, k in (("QR", {}), ("thẻ", {"thanh_toan": "the", "con_ma_qr": 0, "link_the": "https://x.vn/tra-the/1"})):
+		r = t.dung_hanh(_don(con_giay=0, **k), None, NAY)
+		la("hết hạn " + ten, (r["man"], r["con_tra"], r["the"], r["het_han"], r["da_tra"]), ("hanh", 0, None, 1, 0))
+	r = t.dung_hanh(_don(con_giay=0), _vd(), NAY)
+	la("bánh đang đi mà chưa trả", (r["con_tra"], r["het_han"], r["con_giay"]), (1, 0, None))
+	la("trả rồi thì hạn không còn nghĩa", t.dung_hanh(_don(con_giay=0, da_tra=1, con_ma_qr=0), None, NAY)["tieu"], "Đã thanh toán thành công")
+	yc = {"name": "Y1", "ma_don": "101450", "tinh_trang": "Cho thanh toan", "ten_khach": "Khách Giả"}
+	qua, con = NAY - gio(minutes=1), NAY + gio(hours=2)
+	la("trang: còn hạn có QR, hết hạn không", [("qr_text" in _xem(yc, han=h), "ngan_hang" in _xem(yc, han=h)) for h in (con, qua)], [(True, True), (False, False)])
+	la("tiền về sau hạn", _xem(yc, han=qua, vua=True)["hanh"]["tieu"], "Đã thanh toán thành công")
+
+
+@ca("v1085 hạn 24 giờ mở lại mỗi lần gửi link để thanh toán; dựng link để xem trạng thái thì không đụng hạn")
+def _mo_lai():
+	luu = {"ma_link": MA}
+	db = Doi(get_value=lambda d, n, o, for_update=False: luu.get(o), set_value=lambda d, n, o, v, **k: luu.update({o: v}))
+	with um.patch.object(TD.frappe, "db", db), um.patch("vagabond.ten_mien.link_gui_khach", lambda d: "https://x.vn" + d), \
+			um.patch.object(TD, "now_datetime", lambda: NAY), um.patch.object(TD, "add_to_date", lambda x, hours=0: x + datetime.timedelta(hours=hours)):
+		d = Doi(name="DHT-1", ma_don="101450")
+		TD.link_don(d)
+		dung("xem trạng thái", "han_tra" not in luu)
+		TD.link_don(d, de_tra=True)
+		la("24 giờ", luu["han_tra"], NAY + datetime.timedelta(hours=24))
+
+
 def _node(tep):
 	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/" + tep], capture_output=True, text=True, timeout=60)
 	try:
@@ -162,7 +194,8 @@ def _node(tep):
 
 @ca("v1085 trang một link chạy thật: hiện thanh toán rồi tự thành trạng thái, có nút tài xế, chỉ nhận link https; chưa trả mà xe chạy vẫn bấm trả được")
 def _trang():
-	la("trang", _node("mot_link_1085.js"), {"tra": True, "tu_doi": True, "tai_xe": True, "link_xau": True, "nut_tra": True, "ma_link": True})
+	la("trang", _node("mot_link_1085.js"), {"tra": True, "tu_doi": True, "tai_xe": True, "link_xau": True, "nut_tra": True, "ma_link": True,
+		"dem": True, "dem_xuong": True, "het_han": True, "gui_lai": True, "khong_ve_lai": True})
 
 
 @ca("v1085 khung chat: link bấm được và không mở Lưu làm câu mẫu, chữ lạ không thành mã; gửi QR, gửi xác nhận, xác nhận đơn xong thì tin hiện ngay")

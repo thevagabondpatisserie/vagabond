@@ -708,7 +708,7 @@ def _gui_link_the(d, khoa_gui=None, ht=None):
 	tt, _the = don_chat_erp.link_the(d.phieu_dat)
 	from vagabond import tin_tu_dong, trang_don
 
-	link = trang_don.link_don(d)
+	link = trang_don.link_don(d, de_tra=True)
 
 	chu = tin_tu_dong.soan("the", ht, {"[Mã đơn]": tt["ma"], "[Số tiền]": tin_tu_dong.T.so_tien(tt["con_lai"]),
 		"[Link thẻ]": link})
@@ -1485,7 +1485,7 @@ def link_thanh_toan(d, p):
 			yc = don_chat_erp.yeu_cau_qr(d.phieu_dat, p.get("sdt"), p.get("ten"))
 		else:
 			_c, yc, _minh, _s84, _ten = thanh_toan.chuan_bi_yeu_cau(d.ma_don, p.get("sdt"))
-		link = trang_don.link_don(d)
+		link = trang_don.link_don(d, de_tra=True)
 		frappe.db.commit()  # ghi xong mới nhả khoá
 		return yc, link
 	finally:
@@ -1508,7 +1508,7 @@ def link_tra(d, p):
 		from vagabond import don_chat_erp, trang_don
 
 		don_chat_erp.link_the(d.phieu_dat)  # thẻ đang tắt hay phiếu đã đóng thì báo ngay, không gửi link cụt
-		return trang_don.link_don(d)
+		return trang_don.link_don(d, de_tra=True)
 	return ""
 
 

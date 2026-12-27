@@ -18,6 +18,8 @@ from vagabond import theo_doi_giao_thuan as G
 DUONG = "/don-hang"
 _MA = re.compile(r"^[0-9A-Za-z]{1,20}-[%s]{%d}$" % (link_ngan.BANG_CHU, link_ngan.DO_DAI))
 TRA_TRUOC = ("chuyen_khoan", "the")
+# Anh Việt 27/12/2026: link chỉ thanh toán được trong 24 giờ, trang đếm ngược. Tính từ lần gửi link gần nhất.
+HAN_TRA_GIO = 24
 
 
 def ma_hop_le(ma):
@@ -60,11 +62,16 @@ def dang_giao(vd):
 	return bool(vd.get("roi_bep_luc") or (vd.get("kenh") in G.KENH_HANG_XE and vd.get("tracking_url")))
 
 
+def con_giay(han, bay_gio):
+	"""Số giây còn được thanh toán qua link: None khi đơn chưa có hạn (link gửi trước bản này), 0 khi đã hết."""
+	return max(0, int((han - bay_gio).total_seconds())) if han else None
+
+
 def dung_hanh(don, vd, bay_gio, nguoi_giao="", co_ban_do=False):
 	"""Trang trạng thái của một đơn. THUẦN.
 
 	don: tong, thanh_toan, da_tra, huy, tam, tai_quay, ngay, khung_gio, ma_don, con_ma_qr (còn mã QR chờ trả),
-	link_the (trang trả thẻ), da_nhan (số tiền tiệm đã nhận). vd: Vận đơn hoặc None.
+	link_the (trang trả thẻ), con_giay (hạn trả, xem con_giay()). vd: Vận đơn hoặc None.
 	Trả {"man": "tra" (trang thanh toán) hoặc "hanh", "tieu", "cau", "buoc", "the", "tong", "da_tra", "con_tra"}."""
 	vd = vd or {}
 	tt = vd.get("trang_thai") or ""
@@ -72,7 +79,8 @@ def dung_hanh(don, vd, bay_gio, nguoi_giao="", co_ban_do=False):
 	da_tra, hen = bool(don.get("da_tra")), _hen(don)
 	giao, xong = dang_giao(vd), tt == "Đã giao"
 	san = tu_lay and tt == "Chờ khách lấy"
-	ra = {"man": "hanh", "tong": int(don.get("tong") or 0), "da_tra": 1 if da_tra else 0, "con_tra": 0, "the": None, "xong": 0}
+	ra = {"man": "hanh", "tong": int(don.get("tong") or 0), "da_tra": 1 if da_tra else 0, "con_tra": 0, "the": None, "xong": 0,
+		"con_giay": None, "het_han": 0}
 
 	def ket(tieu, cau, buoc=None):
 		ra.update(tieu=tieu, cau=cau, buoc=buoc or [])
@@ -90,6 +98,13 @@ def dung_hanh(don, vd, bay_gio, nguoi_giao="", co_ban_do=False):
 	if don.get("tam"):
 		return ket("Tiệm đang giữ bánh", "Quý khách chốt đơn trong khung chat, tiệm xác nhận lại ngay.")
 	con_tra = truoc and not da_tra
+	co_cach = bool(don.get("con_ma_qr") or don.get("link_the"))
+	# Bánh đã đi, đã sẵn sàng hay đã giao mà còn thiếu tiền thì không tính hạn: khách vẫn trả được.
+	if con_tra and co_cach and not (giao or san or xong) and tt != "Không giao được":
+		ra["con_giay"] = don.get("con_giay")
+		if ra["con_giay"] == 0:
+			ra["het_han"] = 1
+			return ket("Link thanh toán đã hết hạn", "Quý khách nhắn lại trong khung chat,\ntiệm gửi link mới ngay.", buoc)
 	if con_tra and don.get("con_ma_qr"):
 		ra["con_tra"] = 1
 		if not (giao or san or xong):
@@ -131,8 +146,9 @@ def dung_hanh(don, vd, bay_gio, nguoi_giao="", co_ban_do=False):
 	viec = "Quý khách nhận tại cửa hàng" if tu_lay else "Bánh giao"
 	hen_cau = "%s %s." % (viec, hen) if hen else ""
 	if con_tra:
-		return ket("Tiệm đã nhận đơn", ("Quý khách thanh toán để tiệm chuẩn bị bánh. " if don.get("con_ma_qr") or don.get("link_the")
-			else "Tiệm gửi thông tin thanh toán trong khung chat. ") + hen_cau, buoc)
+		if co_cach:
+			return ket("Đang chờ thanh toán", "Quý khách thanh toán để tiệm chuẩn bị bánh. " + hen_cau, buoc)
+		return ket("Tiệm đã nhận đơn", "Tiệm gửi thông tin thanh toán trong khung chat. " + hen_cau, buoc)
 	if da_tra:
 		# Anh Việt 27/12/2026: nói thẳng đã thanh toán, bỏ câu xám bên dưới (tiền, giờ nhận đã có trong hai thẻ).
 		return ket("Đã thanh toán thành công", "", buoc)

@@ -6,7 +6,7 @@ Trang phát ra là trang/tt.html (route /don-hang/<mã>), dữ liệu qua thanh_
 """
 
 import frappe
-from frappe.utils import now_datetime
+from frappe.utils import add_to_date, get_datetime, now_datetime
 
 from vagabond import link_ngan
 from vagabond import theo_doi_giao_thuan as G
@@ -33,9 +33,12 @@ def ma_link(ten, ma_don):
 	return ma
 
 
-def link_don(d):
+def link_don(d, de_tra=False):
+	"""de_tra: link gửi để khách thanh toán, mở lại hạn 24 giờ kể từ bây giờ."""
 	from vagabond.ten_mien import link_gui_khach
 
+	if de_tra:
+		frappe.db.set_value(_dt(), d.name, "han_tra", add_to_date(now_datetime(), hours=T.HAN_TRA_GIO), update_modified=False)
 	return "%s/%s" % (link_gui_khach(T.DUONG), ma_link(d.name, d.ma_don))
 
 
@@ -55,7 +58,7 @@ def link_giao_cua(vd):
 def _cot():
 	from vagabond import hop_thu_don
 
-	return list(hop_thu_don.COT_DON) + ["don_pancake", "ma_link"]
+	return list(hop_thu_don.COT_DON) + ["don_pancake", "ma_link", "han_tra"]
 
 
 def tim(ma):
@@ -146,11 +149,12 @@ def xem(ma):
 	con_qr = bool(yc and yc.tinh_trang == "Cho thanh toan" and not da_tra and not huy)
 	vd = van_don_cua(d)
 	nguoi, ban_do = _nguoi_giao(vd)
-	hanh = T.dung_hanh({"tong": d.tong, "thanh_toan": p.get("thanh_toan"), "da_tra": da_tra, "huy": huy, "tam": d.tam,
+	han = d.get("han_tra")
+	hanh = T.dung_hanh({"con_giay": T.con_giay(get_datetime(han) if han else None, now_datetime()), "tong": d.tong, "thanh_toan": p.get("thanh_toan"), "da_tra": da_tra, "huy": huy, "tam": d.tam,
 		"tai_quay": p.get("tai_quay"), "ngay": p.get("ngay"), "khung_gio": p.get("khung_gio"), "ma_don": d.ma_don,
 		"con_ma_qr": con_qr, "link_the": "" if da_tra or huy else _link_the(d, p)}, vd, now_datetime(), nguoi, ban_do)
-	# Hết phải trả thì không phát số tài khoản và mã QR ra trang nữa.
-	ra = thanh_toan.thong_tin_tra(yc) if con_qr else {"ok": 1, "ma_don": d.ma_don, "so_tien": 0}
+	# Hết phải trả, hay link đã hết hạn, thì không phát số tài khoản và mã QR ra trang nữa.
+	ra = thanh_toan.thong_tin_tra(yc) if con_qr and hanh["con_tra"] else {"ok": 1, "ma_don": d.ma_don, "so_tien": 0}
 	ra.update(hanh=hanh, ten_khach=(yc or {}).get("ten_khach") or p.get("ten") or "",
 		tinh_trang="Da thanh toan" if hanh["man"] == "hanh" else "Cho thanh toan")
 	ra["don"] = dict(thanh_toan.mon_cua(p), noi_nhan=_noi_nhan(p), khung_gio=G.khung_gio(p.get("khung_gio")).replace("khung giờ ", ""))

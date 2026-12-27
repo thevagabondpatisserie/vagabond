@@ -20,7 +20,7 @@ const nghi = async () => { for (let i = 0; i < 8; i++) await new Promise(r => se
   el.hkM = m(); el.hkHt = 'HT1';
   const cuon = {scrollHeight: 5000, clientHeight: 500, scrollTop: 100}, o = {cuon};
   ctx.htkVeDaiTin(el, 'HT1', o);
-  const w = el.querySelector('.hk-tinw').innerHTML, a = el.querySelectorAll('.hk-bb a').map(x => String(x.getAttribute('href')).replace(/&amp;/g, '&'));
+  const w = el.querySelector('.hk-tinw').innerHTML, a = el.querySelector('.hk-tinw').querySelectorAll('a').map(x => String(x.getAttribute('href')).replace(/&amp;/g, '&'));
   ra.link = a.length === 2 && w.includes('target="_blank" rel="noopener noreferrer"');
   ra.an_toan = !/<b>/.test(w) && !/<[^>]*\son\w+=/i.test(w.replace(/&quot;/g, '')) && !/href="javascript/.test(w) && a[1] === 'https://x.vi-du.test/';
   ra.dau_cau = a[0] === 'https://x.vi-du.test/don-hang/1-ab?a=1&b=2';
@@ -35,7 +35,7 @@ const nghi = async () => { for (let i = 0; i < 8; i++) await new Promise(r => se
   ra.xac_nhan = await thu(() => ctx.htkGuiXacNhan(Object.assign({}, don)));
   ra.chot = await thu(() => ctx.htkChotDon(don));
   /* Sales đã sang khách khác trong lúc chờ: không vẽ đè, không cuộn màn khách mới. */
-  ra.hoi_thoai_khac = !(await thu(async () => { const p = ctx.htkGuiQr(don); el.hkHt = 'HT2'; ctx.HTK_MO = {el, ht: 'HT2', o}; await p; }));
+  ra.hoi_thoai_khac = !(await thu(async () => { const g = ctx.api; ctx.api = async (u, b) => { if (/gui_qr/.test(u)) { el.hkHt = 'HT2'; ctx.HTK_MO = {el, ht: 'HT2', o}; } return g(u, b); }; await ctx.htkGuiQr(don); ctx.api = g; }));
   el.hkHt = 'HT1'; ctx.HTK_MO = {el, ht: 'HT1', o}; hong = true;
   ra.loi_khong_tai = !(await thu(() => ctx.htkGuiQr(don)));
   process.stdout.write(JSON.stringify(ra));

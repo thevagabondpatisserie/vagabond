@@ -71,7 +71,10 @@
   #tt .buoc li.roi i{border-color:var(--cyan)}
   #tt .buoc li.dang{color:#FDB738}#tt .buoc li.dang i{border-color:#FDB738;box-shadow:0 0 0 5px rgba(253,183,56,.22)}
   #tt .lon{text-align:center;font-family:var(--vsans);font-weight:400;font-size:42px;line-height:1.02;color:var(--cyan);text-transform:uppercase;margin:28px 0 8px;text-wrap:balance}
-  #tt .cau{text-wrap:balance;text-align:center;color:var(--fog);font-family:var(--sans);font-size:15px;line-height:1.5}
+  #tt .lon .gio{display:inline-block;white-space:nowrap}
+  #tt .lon .gio i{display:inline-block;width:.37em;text-align:center;font-style:normal}
+  #tt .lon .gio i.c{width:.2em}
+  #tt .cau{white-space:pre-line;text-wrap:balance;text-align:center;color:var(--fog);font-family:var(--sans);font-size:15px;line-height:1.5}
   #tt .cau b{color:var(--paper);font-weight:600}
   #tt .xe{display:flex;align-items:center;gap:14px;font-family:var(--sans);font-size:16px;line-height:1.4}
   #tt .xe u{flex:0 0 48px;height:48px;border-radius:50%;background:var(--cyan);color:var(--ink-on-cyan);font-weight:600;font-size:20px;line-height:48px;text-align:center;text-decoration:none}
@@ -163,12 +166,37 @@
     var b = (d.hanh || {}).buoc || [];
     return b.length ? '<ol class="buoc">' + b.map(function (x) { return '<li class="' + esc(x.kieu) + '"><i></i>' + esc(x.ten) + '</li>'; }).join('') + '</ol>' : '';
   }
+  /* Anh Việt 27/12/2026: đang chờ thanh toán thì đếm ngược hạn 24 giờ của link. Đếm theo số giây còn lại máy chủ báo,
+     không theo giờ trên máy khách (có thể sai). Hết giờ thì hỏi lại máy chủ rồi vẽ đúng trạng thái. */
+  var luotDem = 0;
+  function hms(s) {
+    var c = function (n) { return (n < 10 ? '0' : '') + n; };
+    return c(Math.floor(s / 3600)) + ':' + c(Math.floor(s / 60) % 60) + ':' + c(s % 60);
+  }
+  function chuGio(s) { return hms(s).split('').map(function (x) { return x === ':' ? '<i class="c">:</i>' : '<i>' + x + '</i>'; }).join(''); }
+  function tieuCho(k) {
+    var s = k.con_giay;
+    return typeof s === 'number' && s > 0 ? esc(k.tieu) + '<br><span class="gio">trong <span id="ttGio">' + chuGio(s) + '</span></span>' : esc(k.tieu);
+  }
+  function demNguoc(k) {
+    var luot = ++luotDem, s = k.con_giay;
+    if (typeof s !== 'number' || s <= 0) return;
+    var het = Date.now() + s * 1000;
+    (function nhip() {
+      if (luot !== luotDem) return;
+      var con = Math.max(0, Math.ceil((het - Date.now()) / 1000)), o = $('#ttGio');
+      if (!o) return;
+      o.innerHTML = chuGio(con);
+      if (con) { setTimeout(nhip, 1000); return; }
+      hoi().then(function (d) { if (luot === luotDem && d.ok) { $('#ttBang').innerHTML = ''; dau = vet(d); ve(d); } }).catch(function () { });
+    })();
+  }
   /* Đã trả tiền (hoặc đơn không phải trả trước): cùng link này thành trang trạng thái đơn. */
   function veHanh(d) {
     tat = !!k_(d).xong;
     var k = d.hanh, t = k.the, don = d.don || {}, mon = (don.mon || []).filter(function (m) { return Number(m.sl) > 0; });
     var h = '<h1>Đơn hàng của Quý khách</h1><div class="don">Đơn <b>' + esc(d.ma_don) + '</b>' + (d.ten_khach ? ' · ' + esc(d.ten_khach) : '') + '</div>' + thanhBuoc(d) +
-      '<div class="lon">' + esc(k.tieu) + '</div>' + (k.cau ? '<div class="cau">' + esc(k.cau) + '</div>' : '');
+      '<div class="lon">' + tieuCho(k) + '</div>' + (k.cau ? '<div class="cau">' + esc(k.cau) + '</div>' : '');
     if (t) {
       h += '<div class="the">' + (t.anh ? '<img class="anh-giao" src="' + esc(t.anh) + '" alt="Ảnh giao bánh">' : '') +
         '<div class="xe">' + (t.dau ? '<u>' + esc(t.dau) + '</u>' : '') + '<div>' + esc(t.ten) + (t.phu ? '<span>' + esc(t.phu) + '</span>' : '') + '</div></div>' +
@@ -180,6 +208,8 @@
       '<div class="the">' + dongTk(don.tai_quay ? 'Nhận tại cửa hàng' : 'Giao tới', don.noi_nhan) + dongTk('Thời gian', [don.khung_gio, ngayVn(don.ngay)].filter(Boolean).join(', ')) + '</div>' +
       '<div class="cuoi">Quý khách giữ link này<br>để xem lại đơn bất cứ lúc nào</div>';
     $('#than').innerHTML = h;
+    hetHan = !!Number(k.het_han);
+    demNguoc(k);
     var nutTra = $('#ttTra');
     if (nutTra) nutTra.onclick = function () { veTra(d); };
   }
@@ -213,7 +243,8 @@
     var app = (d.app || []).filter(function (a) { return linkApp(a.link); });
     var dien = app.filter(function (a) { return Number(a.tu_dien); });
     var tien = Number(d.so_tien) || 0;
-    var h = '<h1>Thông tin thanh toán<br>đơn hàng đặt trước</h1><div class="don">Đơn <b>' + esc(d.ma_don) + '</b>' + (d.ten_khach ? ' · ' + esc(d.ten_khach) : '') + '</div>' + thanhBuoc(d);
+    var h = '<h1>Thông tin thanh toán<br>đơn hàng đặt trước</h1><div class="don">Đơn <b>' + esc(d.ma_don) + '</b>' + (d.ten_khach ? ' · ' + esc(d.ten_khach) : '') + '</div>' + thanhBuoc(d) +
+      (k_(d).tieu && k_(d).man === 'tra' ? '<div class="lon">' + tieuCho(k_(d)) + '</div>' : '');
     h += '<div class="tien">' + tien.toLocaleString('vi-VN') + '<small>đ</small></div><div class="nho">Số tiền cần chuyển</div>';
 
     if (app.length) {
@@ -242,6 +273,8 @@
     }
     h += '<div class="cuoi">Nếu cần trợ giúp,<br>vui lòng nhắn lại cho The Vagabond</div>';
     $('#than').innerHTML = h;
+    hetHan = false;
+    demNguoc(k_(d));
 
     /* Codex #688: mỗi nút một biến riêng. Dùng chung một biến thì hàm bấm của
        Ngân hàng khác đọc phải phần tử gán sau cùng (#ttApp) và xoá mất danh sách. */
@@ -290,7 +323,9 @@
   }
   /* Khách chuyển xong quay lại trang: trang tự báo tiệm đã nhận, không phải tải lại. */
   /* Một link: đang ở trang trạng thái thì hỏi lại, đổi gì vẽ lại đúng chỗ đó (tài xế vừa nhận, vừa giao xong). */
-  var dangTheo = 0, lan = 0, tat = false, dau = '';
+  var dangTheo = 0, lan = 0, tat = false, dau = '', hetHan = false;
+  /* So hai lần đọc: bỏ số giây còn lại, không thì lần nào cũng khác và trang vẽ lại liên tục. */
+  function vet(d) { return JSON.stringify(d, function (ten, gt) { return ten === 'con_giay' ? undefined : gt; }); }
   function k_(d) { return (d || {}).hanh || {}; }
   function theoDoi() {
     if (dangTheo) return;
@@ -298,8 +333,10 @@
     function xem() {
       if (document.hidden) return;
       hoi().then(function (d) {
+        /* Khách đang mở trang hết hạn mà tiệm vừa gửi lại link: hiện lại mã QR ngay. */
+        if (d.ok && hetHan && k_(d).man === 'tra') { dau = vet(d); veTra(d); return; }
         if (!d.ok || (k_(d).man || (d.tinh_trang === 'Da thanh toan' ? 'hanh' : 'tra')) !== 'hanh') return;
-        var moi = JSON.stringify(d);
+        var moi = vet(d);
         if (moi === dau) return;
         dau = moi;
         $('#ttBang').innerHTML = '';
@@ -311,7 +348,7 @@
     if (document.addEventListener) document.addEventListener('visibilitychange', xem);
   }
 
-  hoi().then(function (d) { dau = JSON.stringify(d); ve(d); }).catch(function () {
+  hoi().then(function (d) { dau = vet(d); ve(d); }).catch(function () {
     $('#than').innerHTML = '<div class="loi">Chưa kết nối được. Quý khách kiểm mạng rồi tải lại trang giúp tiệm.</div>';
   });
 })();

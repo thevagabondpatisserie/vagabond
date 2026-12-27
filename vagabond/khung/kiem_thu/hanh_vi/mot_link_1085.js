@@ -4,7 +4,7 @@ const vm = require('vm'), {doc, nap} = require('./qr_474_chung'), {taiLieuGia} =
 function trang(tl) {
   const document = taiLieuGia(); document.hidden = false;
   for (const id of ['than', 'toast', 'ttBang']) { const x = document.createElement('div'); x.setAttribute('id', id); document.body.appendChild(x); }
-  const c = {document, console, URLSearchParams, location: {pathname: '/don-hang/101450-k7m2xq9p', search: ''}, navigator: {}, setTimeout: () => 0,
+  const c = {document, console, URLSearchParams, location: {pathname: '/don-hang/101450-k7m2xq9p', search: ''}, navigator: {}, setTimeout: (f, ms) => { if (ms === 1000) c.giay = f; return 1; }, Date: {now: () => c.gio}, gio: 1e12,
     setInterval: f => { c.nhip = f; return 1; }, clearInterval() { c.dung = 1; }, goi: []};
   c.window = c; nap(c);
   c.tl = tl; c.fetch = async u => { c.goi.push(u); return {json: async () => ({message: c.tl})}; };
@@ -34,5 +34,19 @@ const hanh = (o) => Object.assign({man: 'hanh', tieu: 'Tiệm đang chuẩn bị
   const y = trang(Object.assign({}, tra, {hanh: hanh({da_tra: 0, con_tra: 1})})); await nghi();
   const nut = y.document.getElementById('ttTra'); const truoc = y.document.getElementById('than').innerHTML.includes('Số tiền cần chuyển');
   nut.onclick(); ra.nut_tra = !truoc && y.document.getElementById('than').innerHTML.includes('Số tiền cần chuyển');
+  /* Đếm ngược hạn 24 giờ: chạy theo số giây máy chủ báo, hết giờ thì hỏi lại; tiệm gửi lại link thì mã QR hiện lại. */
+  const cho = {hanh: hanh({man: 'tra', tieu: 'Đang chờ thanh toán', da_tra: 0, con_tra: 1, con_giay: 86370})};
+  const z = trang(Object.assign({}, tra, cho)); await nghi();
+  const zt = () => z.document.getElementById('than').innerHTML, gio = () => zt().replace(/<[^>]*>/g, '');
+  ra.dem = gio().includes('Đang chờ thanh toán') && gio().includes('trong 23:59:30');
+  z.gio += 1000; z.giay(); ra.dem_xuong = z.document.getElementById('ttGio').innerHTML.replace(/<[^>]*>/g, '') === '23:59:29';
+  z.tl = {ok: 1, ma_don: '101450', so_tien: 0, tinh_trang: 'Da thanh toan', don, hanh: hanh({tieu: 'Link thanh toán đã hết hạn', da_tra: 0, het_han: 1, con_giay: 0})};
+  z.gio += 86400000; z.giay(); await nghi();
+  ra.het_han = gio().includes('Link thanh toán đã hết hạn') && !gio().includes('Số tiền cần chuyển') && !gio().includes('Đã thanh toán');
+  z.tl = Object.assign({}, tra, cho); z.nhip(); await nghi();
+  ra.gui_lai = gio().includes('Số tiền cần chuyển') && gio().includes('trong 23:59:30');
+  const w = trang({ok: 1, ma_don: '1', so_tien: 0, don, hanh: hanh({da_tra: 0, con_giay: 500})}); await nghi();
+  w.document.getElementById('than').innerHTML = 'giu'; w.tl = {ok: 1, ma_don: '1', so_tien: 0, don, hanh: hanh({da_tra: 0, con_giay: 480})}; w.nhip(); await nghi();
+  ra.khong_ve_lai = w.document.getElementById('than').innerHTML === 'giu';
   process.stdout.write(JSON.stringify(ra));
 })().catch(e => { console.error(e); process.exit(1); });
