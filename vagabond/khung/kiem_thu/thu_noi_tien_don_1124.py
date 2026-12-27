@@ -63,3 +63,40 @@ def _go():
 	la("bỏ", N.bo_khoan(o, "G1"), {"bank_payments": {"G2": 50}, "payment_purchase_histories": [{"transaction_id": "G2"}]})
 	la("bản cũ giữ nguyên", len(o["bank_payments"]), 2)
 	la("không có", (N.bo_khoan(o, "G9"), N.bo_khoan({}, "G1")), (None, None))
+
+
+@ca("v1124 đơn VGB khác từng phát mã QR đúng số này mà chưa trả số đó thì không tự nối; đơn của chính khoản, đơn đã trả, mã chứng từ khác thì không vướng")
+def _qr_cu():
+	from unittest.mock import patch
+
+	from vagabond import cua_don
+
+	class _O(dict):
+		__getattr__ = dict.get
+
+	g = _g("G1", 500000, 2)
+
+	def hoi(ma_don, da_tra=0):
+		bang = {"Vagabond Yeu Cau TT": [_O(ma_don=ma_don)], cua_don.DT: [_O(name=ma_don, da_tra=da_tra)]}
+		with patch.object(N.frappe, "get_all", lambda dt, **k: bang[dt], create=True), patch.object(N, "add_to_date", lambda x, **k: x):
+			return N._qr_cu_don_khac(g, "VGB2701E0001")
+	la("đơn khác đã dùng điểm nên còn thu đổi", hoi("VGB2701E0002"), "mã QR cũ của đơn VGB2701E0002")
+	la("đơn khác mới cọc một phần", hoi("VGB2701E0002", 100000), "mã QR cũ của đơn VGB2701E0002")
+	la("đơn khác đã trả đúng số đó", hoi("VGB2701E0002", 500000), "")
+	la("chính đơn đó", hoi("VGB2701E0001"), "")
+	la("không phải đơn ERP", hoi("KT1124"), "")
+
+
+@ca("v1124 giờ tiền về lấy theo ngân hàng, không theo lúc nạp sao kê; khoản cũ nạp bù không vào đơn mới cùng số tiền")
+def _gio_that():
+	from vagabond import sepay
+
+	tao, cu = GOC + datetime.timedelta(hours=2), GOC - datetime.timedelta(days=20)
+	la("có giờ ngân hàng", N.luc_ve(cu, cu.date(), tao), cu)
+	la("đồng hồ ngân hàng chạy nhanh hơn", N.luc_ve(tao + datetime.timedelta(minutes=2), tao.date(), tao), tao)
+	la("chỉ có ngày cũ", N.luc_ve(None, cu.date(), tao), datetime.datetime.combine(cu.date(), datetime.time(23, 59, 59)))
+	la("chỉ có ngày, cùng ngày tạo", N.luc_ve(None, tao.date(), tao), tao)
+	la("không có ngày", N.luc_ve(None, None, tao), tao)
+	la("khoản cũ nạp bù không vào đơn mới", N.chon([_d("A", 500000)], [dict(_g("G1", 500000, 2), luc=N.luc_ve(None, cu.date(), tao))]), {})
+	la("đọc giờ SePay", [sepay.gio_gd(x) for x in ("2027-01-03 09:15:00", "2027-01-03T09:15:00+07:00", "2027-01-03", "2027-01-03 00:00:00", "", None, "abc")],
+		[datetime.datetime(2027, 1, 3, 9, 15)] * 2 + [None] * 5)
