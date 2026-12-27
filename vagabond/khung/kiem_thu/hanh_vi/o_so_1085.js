@@ -15,11 +15,19 @@ HTMLInputElement.prototype.setAttribute = function (k, v) { this.tt[k] = String(
 HTMLInputElement.prototype.setSelectionRange = function (a) { this.selectionStart = a; };
 HTMLInputElement.prototype.querySelectorAll = function () { return []; };
 
-var nghe = [], theoDoi = null, tl = { activeElement: null, addEventListener: function (l, f) { if (l === 'input') nghe.push(f); },
+var moiNghe = {}, nghe = [], theoDoi = null, tl = { activeElement: null, addEventListener: function (l, f) { if (l === 'input') nghe.push(f); (moiNghe[l] = moiNghe[l] || []).push(f); },
   documentElement: { nodeType: 1, tagName: 'HTML', querySelectorAll: function () { return []; } } };
+/* Sự kiện đi từ tầng document xuống tới màn (e.man), chặn lại được như trình duyệt. */
+function phat(e, loai, them) {
+  var chan = false, ev = Object.assign({ target: e, type: loai, stopImmediatePropagation: function () { chan = true; } }, them);
+  (moiNghe[loai] || []).forEach(function (f) { if (!chan) f(ev); });
+  if (!chan && loai === 'input' && e.man) e.man();
+}
+function InputEvent(loai, o) { this.type = loai; this.inputType = o.inputType; }
+HTMLInputElement.prototype.dispatchEvent = function (ev) { phat(this, ev.type, { inputType: ev.inputType }); };
 function MutationObserver(f) { theoDoi = f; }
 MutationObserver.prototype.observe = function () {};
-var g = { document: tl, HTMLInputElement: HTMLInputElement, MutationObserver: MutationObserver };
+var g = { document: tl, HTMLInputElement: HTMLInputElement, MutationObserver: MutationObserver, InputEvent: InputEvent };
 vm.createContext(g);
 vm.runInContext(NEN.slice(tu, den), g);
 assert.strictEqual(nghe.length, 1);
@@ -97,4 +105,89 @@ la(go(o('', { type: 'number', 'data-sl': '0' }), '1234'), '1.234', '1234');
 /* Hai kiểu khai cũ vẫn như trước. */
 var c = { _v: '24000', value: '24000', defaultValue: '', selectionStart: 5, getAttribute: function (k) { return k === 'data-sl' ? '1' : null; }, setSelectionRange: function () {} };
 ban(c, 'insertFromPaste'); assert.strictEqual(c.value, '24.000');
+
+/* v1111: BỘ GÕ TIẾNG VIỆT. Bộ gõ giữ cả cụm đang soạn và thay cả cụm ở mỗi phím; mã trang mà ghi vào ô giữa chừng
+   thì cụm bị chốt lại đó, phím sau chèn thêm cả cụm nữa. Mô phỏng đúng điều đo được trên Chromium. */
+function soan(e, chu, xong, vung) {
+  var a = vung ? vung[0] : e.selectionStart, b = vung ? vung[1] : a, cum = '', thay;
+  e.selectionStart = a; e.selectionEnd = b;
+  phat(e, 'compositionstart');
+  chu.split('').forEach(function (c) {
+    cum += c;
+    thay = e._v = e._v.slice(0, a) + cum + e._v.slice(b); b = a + cum.length; e.selectionStart = e.selectionEnd = b;
+    phat(e, 'input', { inputType: 'insertCompositionText', isComposing: true });
+    if (e._v !== thay) a = b = e.selectionStart;
+  });
+  if (xong) phat(e, xong);
+  return e;
+}
+la(soan(o('', TIEN), '11', 'compositionend'), '11', '11');
+la(soan(o('', TIEN), '198108', 'compositionend'), '198.108', '198108', 'ảnh anh Việt: gõ ở ô giảm giá nhảy cả dãy');
+la(soan(o('', TIEN), '198108', 'blur'), '198.108', '198108', 'rời ô khi bộ gõ chưa chốt');
+e = soan(o('', TIEN), '198108'); assert.strictEqual(e.value, '198108', 'đang soạn dở mà bấm lưu vẫn đọc đúng số');
+e = o(1234); soan(e, '56', 'compositionend'); la(e, '123.456', '123456', 'gõ tiếp vào số có sẵn');
+e = o(1234); soan(e, '5'); assert.strictEqual(e.value, '12345', 'chấm máy chèn không thành số lẻ');
+e = o(1234); soan(e, '.5'); assert.strictEqual(e.value, '1234.5', 'chấm người gõ khi đang soạn là số lẻ');
+e = o(123456); soan(e, '9', 'compositionend', [2, 2]); la(e, '1.293.456', '1293456'); assert.strictEqual(e.selectionStart, 4, 'con trỏ sau số vừa gõ');
+la(soan(o(198108, TIEN), '50000', 'compositionend', [0, 7]), '50.000', '50000', 'chọn hết rồi gõ đè');
+la(soan(o(), '7.5', 'compositionend'), '7,5', '7.5');
+la(soan(o('', TIEN), '7.5', 'compositionend'), '75', '75');
+la(soan(o('', TIEN), '-5000', 'compositionend'), '-5.000', '-5000');
+e = o('', TIEN); e.gui = []; e.man = function () { e.gui.push(e.value); };
+soan(e, '1981', 'compositionend'); soan(e, '08', 'compositionend');
+assert.deepStrictEqual(e.gui, ['1981', '198108'], 'màn chỉ nhận số đã soạn xong, mỗi lần đúng một lượt');
+/* Ô kiểu khai cũ và ô màn tự chấm lấy cũng hết nhảy. */
+[{ 'class': 'tien', 'data-tien': '1' }, { 'data-sl': '1' }, { 'data-sl': 'nguyen' }].forEach(function (tt) {
+  var x = o('', tt); soan(x, '198108', 'compositionend'); assert.strictEqual(x._v, '198.108', JSON.stringify(tt));
+  soan(x, '22', 'compositionend'); assert.strictEqual(x._v, '19.810.822', JSON.stringify(tt));
+});
+e = o('', { inputmode: 'numeric' }); e.man = function () { e.value = String(e.value).replace(/\D/g, '').replace(/\B(?=(\d{3})+$)/g, '.'); };
+assert.strictEqual(soan(e, '198108', 'compositionend')._v, '198.108', 'màn tự chấm trong hàm nghe của nó');
+/* Điện thoại, mã: không phải ô số, bộ gõ để nguyên. */
+e = o('', { 'data-khong-ngan': 'mã', inputmode: 'numeric' }); var luot = 0; e.man = function () { luot++; };
+soan(e, '123', 'compositionend'); assert.deepStrictEqual([e._v, luot], ['123', 3]);
+/* Thêm cả cụm một lần (dán, bàn phím gợi ý) vào số đã chấm: 198.108 thêm 12 không được đọc thành 198,10812. */
+function them(e, chu, loai) { var v = e.selectionStart; e.selectionEnd = v; phat(e, 'beforeinput', { inputType: loai }); e._v = e._v.slice(0, v) + chu + e._v.slice(v); e.selectionStart = v + chu.length; phat(e, 'input', { inputType: loai }); return e; }
+la(them(o(198108, TIEN), '12', 'insertText'), '19.810.812', '19810812');
+la(them(o(198108, TIEN), '12', 'insertFromPaste'), '19.810.812', '19810812');
+la(them(o(1234), '56', 'insertFromPaste'), '123.456', '123456');
+/* Cụm chèn giữa số giữ đủ chữ số, kể cả số 0 (Codex #1093), ở cả ba kiểu ô. */
+[{ 'data-oso': '1' }, { 'data-oso': 'tien' }, { 'data-sl': '1' }, { 'data-sl': 'nguyen' }].forEach(function (tt) {
+  [['00', '1.002'], ['05', '1.052'], ['0', '102'], ['000', '10.002'], ['1.234', '112.342']].forEach(function (c) {
+    ['insertFromPaste', 'insertText'].forEach(function (loai) {
+      if (loai === 'insertText' && c[0].indexOf('.') >= 0) return;
+      var x = o('12', tt); x.selectionStart = 1; them(x, c[0], loai);
+      assert.strictEqual(x._v, c[1], JSON.stringify(tt) + ' ' + loai + ' ' + c[0]);
+    });
+  });
+});
+[{ 'data-oso': '1' }, { 'data-sl': '1' }].forEach(function (tt) {
+  var x = o('12', tt); assert.strictEqual(them(x, ',5', 'insertFromPaste')._v, '12,5');
+  x = o('12', tt); assert.strictEqual(them(x, '.05', 'insertFromPaste')._v, '12,05');
+});
+/* Chèn cả cụm ở BẤT KỲ chỗ nào, bằng dán, bàn phím gợi ý hay bộ gõ, phải ra đúng như gõ từng phím cụm đó. */
+var soCach = 0;
+[['1', null], ['1', '0'], ['tien', null], ['tien', '0'], ['sl', '1'], ['sl', 'nguyen']].forEach(function (kieu) {
+  ['12', '5000', '-5000', '1234567'].forEach(function (san) {
+    ['-', '-5', '00', '05', '7', '12', ',5', '123'].forEach(function (cum) {
+      /* Ô số nguyên: dán phần lẻ thì bỏ phần lẻ, không ghép vào phần nguyên như khi gõ từng phím. */
+      if (cum === ',5' && (kieu[0] === 'tien' || kieu[1] === 'nguyen')) return;
+      /* data-sl không nhận dấu trừ, để nguyên cho màn báo đỏ; số có sẵn do màn chấm bằng slChuoi. */
+      if (kieu[0] === 'sl' && /-/.test(san + cum)) return;
+      function moi() {
+        if (kieu[0] === 'sl') { var y = o(g.slCham(san), { 'data-sl': kieu[1] }); y.defaultValue = y._v; return y; }
+        var t = { 'data-oso': kieu[0] }; if (kieu[1] != null) t.min = kieu[1]; return o(san, t); }
+      for (var v = 0; v <= moi()._v.length; v++) {
+        var mau = moi(); mau.selectionStart = v; go(mau, cum);
+        ['insertFromPaste', 'insertText', 'bo go'].forEach(function (loai) {
+          var x = moi(); x.selectionStart = v;
+          if (loai === 'bo go') soan(x, cum, 'compositionend'); else them(x, cum, loai);
+          soCach++;
+          assert.deepStrictEqual([x._v, x.value], [mau._v, mau.value], [kieu, san, 'chỗ ' + v, cum, loai].join(' / '));
+        });
+      }
+    });
+  });
+});
+assert(soCach > 1000);
 console.log('OK');

@@ -98,6 +98,7 @@ Mọi ô điền số tiền, số lượng tự có dấu ngăn cách khi gõ, 
 - Dấu chấm là ngăn hàng nghìn, dấu phẩy là số lẻ: 1.250 là một nghìn hai trăm năm mươi, 1,25 là một phẩy hai lăm.
 - Chép số từ Excel hay tin nhắn rồi dán vào cũng được, ô tự xếp lại.
 - Ô số tiền chỉ nhận số tròn đồng.
+- Máy tính đang bật bộ gõ tiếng Việt vẫn gõ số bình thường. Dấu ngăn cách có thể hiện chậm một nhịp, khi gõ xong hoặc rời ô.
 - Số điện thoại, mã xác nhận, số tài khoản, mã số thuế, số căn cước để nguyên dãy số.
 
 ## Tải lại app khi có bản mới
