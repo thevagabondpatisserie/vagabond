@@ -6507,7 +6507,7 @@ la("the tren trang chu", "'CTBOM'" in _tc51, True)
 # lenh tro vao. Ban moi ghi so, ban cu lui ve is_active=0, van tra duoc.
 la("dieu chinh khong cancel", ".cancel(" in _ct51, False)
 la("ban cu lui ve ban luu", '"is_default": 0, "is_active": 0' in _ct51, True)
-la("ban moi thanh mac dinh", '"is_default": 1, "is_active": 1' in _ct51, True)
+la("ban moi thanh mac dinh, dat truoc khi ghi so", "doc.is_default = doc.is_active = 1\n\tdoc.submit()" in _ct51, True)
 la("chuoi phien ban qua custom_ban_truoc", "custom_ban_truoc" in _ct51, True)
 la("chi bep truong duoc sua", "Manufacturing Manager" in _ct51, True)
 la("nut dieu chinh tren man", "Điều chỉnh (ra phiên bản mới)" in _ctjs51, True)

@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1086
+- Điều chỉnh công thức đang dùng
+Mới: Công thức có nguyên liệu đã ngừng dùng vẫn điều chỉnh được, máy đổi sang món thay đã khai. Ghi sổ xong, các bánh dùng công thức đó tự theo bản mới. | Điều chỉnh công thức đang dùng
+
 ## v1084
 - Web đặt bánh: dĩa, nĩa tặng kèm thành món trên Pancake
 Mới: Biên nhận của khách trên web hiện ảnh dĩa giấy, nĩa gỗ và phụ kiện mua thêm, mỗi món một dòng. Bảng xem đơn ở Quản lý đơn hàng đặt trước cũng hiện ảnh từng món. | Web đặt bánh: dĩa, nĩa tặng kèm thành món trên Pancake
