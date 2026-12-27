@@ -63,7 +63,7 @@ def _nhan_va_in():
 	dung("máy thứ hai ghi trùng thì bị chặn: " + loi, "Có người vừa ghi" in loi)
 
 	nb.sua_so(hn, kho, a, 1, 4)
-	d = {x.ma_hang: x for x in frappe.get_doc(nb.DT, kq["name"]).dong}
+	d = {x.ma_hang: x for x in nb._ban_ghi(hn, kho).dong}
 	la("sửa số: tem theo số bánh mới, ngày giữ nguyên", (cint(d[a].so_tem), cint(d[a].da_in), str(d[a].ngay_dong_goi), str(d[a].han_dung)),
 		(4, 1, add_days(hn, -1), add_days(hn, 2)))
 	la("món không sửa giữ tem", (cint(d[b].so_tem), cint(d[b].da_in)), (1, 1))
@@ -107,7 +107,7 @@ def _khong_tem():
 	la("chỉ in đợt có tem", [t["n"] for t in kq["tem"]], [2])
 
 	def so_tem():
-		return [(x.ma_hang, cint(x.so_tem)) for x in frappe.get_doc(nb.DT, kq["name"]).dong]
+		return [(x.ma_hang, cint(x.so_tem)) for x in nb._ban_ghi(hn, kho).dong]
 
 	la("sổ giữ số 0", so_tem(), [(a, 0), (b, 0), (a, 2)])
 	la("in lại cũng không thêm đợt 0 tem", [t["n"] for t in nb.in_tem(hn, kho, [a], in_lai=1)["tem"]], [2])
