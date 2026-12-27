@@ -1,4 +1,4 @@
-"""v1104: chuyển số hai lần trên mùa giả; không đọc hay sửa mùa ngoài ca."""
+"""v1123: chuyển số hai lần trên mùa giả; không đọc hay sửa mùa ngoài ca."""
 from unittest.mock import patch
 
 import frappe
@@ -25,7 +25,7 @@ def _mua(ten, ngay=0):
     return d
 
 
-@ca("v1104 bench: sx_dau_mua 500, khai hộp, chuyển hai lần vẫn 500; giữ sổ ngày và mùa ngoài ca")
+@ca("v1123 bench: sx_dau_mua 500, khai hộp, chuyển hai lần vẫn 500; giữ sổ ngày và mùa ngoài ca")
 def _chuyen_hai_lan():
     ten = "Mùa thử 1099 " + frappe.generate_hash(length=10)
     for ngay in (0, 75):
@@ -64,7 +64,7 @@ def _chuyen_hai_lan():
         la("dấu tổng hợp mọi dòng ngoài ca giữ nguyên", _vet_ngoai_ca([d.name]), ngoai)
 
 
-@ca("v1104 bench: site cũ giữ cài đặt, site mới thay mặc định ERPNext một lần")
+@ca("v1123 bench: site cũ giữ cài đặt, site mới thay mặc định ERPNext một lần")
 def _cai_dat():
     from vagabond.patches.dong_bo_cau_truc import gieo_cai_dat_con_thieu
     from vagabond import gieo_mot_lan as g, ghi_moc, doi_chieu_mua
@@ -79,11 +79,11 @@ def _cai_dat():
     ]
     da_qua, xong, get_all = g.da_qua, g.xong, frappe.get_all
     for cu in (True, False):
-        prefix = "kiem1104_" + frappe.generate_hash(length=12) + "_"
+        prefix = "kiem1123_" + frappe.generate_hash(length=12) + "_"
         logs = [{"patch": "vagabond.patches.dau_tien", "creation": "2026-01-01 00:00:00"}] + [
             {"patch": "vagabond.patches.dong_bo_cau_truc #v%s" % v,
              "creation": "2026-02-01 00:00:00" if cu else "2026-01-01 00:00:01"}
-            for v in (316, 318, 338, 1104)]
+            for v in (316, 318, 338, 1123)]
         def ds(dt, *a, **kw):
             return logs if dt == "Patch Log" else get_all(dt, *a, **kw)
         try:
