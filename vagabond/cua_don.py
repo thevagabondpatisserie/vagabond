@@ -360,7 +360,7 @@ def quet_tien(chi=None):
 	"""Mỗi 5 phút: dòng sao kê mang mã đơn ERP thì ghi số đã trả lên đơn, trang QR của khách chuyển sang
 	Đã thanh toán. Việc Pancake từng làm với tài khoản ảo. Chỉ ghi trên đơn, không lập chứng từ.
 	Đơn đã qua ngày giao NGAY_DO_TIEN ngày thì thôi dò. chi: danh sách mã đơn (ca kiểm)."""
-	from vagabond import diem_don
+	from vagabond import diem_don, trang_don
 	from vagabond.ban_hang import _sepay_theo_don
 	from vagabond.lib import cfg
 
@@ -377,8 +377,11 @@ def quet_tien(chi=None):
 		theo = _sepay_theo_don(cfg().pancake_shop_id or "0", ds[i:i + 100])
 		for ma, g in theo.items():
 			try:
-				ra += _ghi_tien(ma, g.get("gd") or [])
+				ghi = _ghi_tien(ma, g.get("gd") or [])
+				ra += ghi
 				frappe.db.commit()
+				if ghi:
+					trang_don.quen_tien(ma)  # khách đang mở link thấy Đã thanh toán ngay
 			except Exception:
 				frappe.db.rollback()
 				frappe.log_error(title="Sổ đơn ERP: ghi tiền chuyển khoản", message=frappe.get_traceback())
