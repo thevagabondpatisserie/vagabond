@@ -1147,6 +1147,7 @@ goi_ban_ud_chua_tru
 goi_ban_ud_chua_xac
 goi_ban_ud_ct
 goi_ban_ud_da_ap
+goi_ban_ud_da_ap_diem
 goi_ban_ud_da_gui
 goi_ban_ud_da_tru
 goi_ban_ud_dang

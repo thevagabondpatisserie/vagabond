@@ -1014,7 +1014,7 @@ await ca('v677 tích điểm tại bàn (Dễ báo 20/11/2026, anh Việt chọn
 await ca('v1114 khách tự dùng điểm tại bàn (anh Việt 27/12/2026): số đã gắn thì thẻ Club có ô Điểm tích lũy; bấm Dùng là máy chủ trừ, không gửi số điểm, Cần thanh toán giảm, có dòng đã trừ; bấm Bỏ thì về số cũ; máy chủ từ chối thì nói lý do; không đủ mức thì mờ; hoá đơn số khác thì ẩn', async () => {
   let bill = {khoa: 'b1', tong: 185000}, the = {so_du: 120000, toi_da: 92500, da_tru: 0, tien: 92500, ly_do: ''}, tv = 'trong';
   const tt = () => ({ok: 1, trang_thai: 'Đã nhận', nhan_luc: '10:02', luc: '10:00', tam_tinh: 185000, bill, mon: [{ten: 'Mousse Chanh Dây', sl: 1, tc: [], gia: 185000, tien: 185000}]});
-  const {goc, vet, mang, chayHen} = await moTrang({tt});
+  const {goc, vet, mang, chayHen, kho} = await moTrang({tt});
   await bam(nutThem(goc).find(n => n.props['data-them'] === 'BAWC00115'));
   await bam(theoId(goc, 'gbXemGio'));
   await bam(theoId(goc, 'gbGoi'));
@@ -1060,6 +1060,19 @@ await ca('v1114 khách tự dùng điểm tại bàn (anh Việt 27/12/2026): s�
   traMuon(); await cho();
   dung('giữ số sau khi bỏ: ' + chu(theoId(goc, 'gbDiem')), chu(theoId(goc, 'gbDiem')).includes('Điểm tích lũy: 120.000'));
   mang['vagabond.uu_dai_ban.ds'] = dsCu;
+  /* Đang dùng điểm mà chọn thêm ưu đãi: máy chủ áp luôn, trả phần điểm vượt mức; màn theo số máy chủ và nói rõ. */
+  bill = {khoa: 'b1', tong: 92500, diem: 92500}; the = {so_du: 27500, toi_da: 0, da_tru: 92500, tien: 92500, ly_do: ''};
+  mang['vagabond.uu_dai_ban.ds'] = () => Object.assign(dsCu(), {ds: [{loai: 'ma', ma: 'VC-8K2Q', nhom: 'vi', ten: 'Giảm 10% hoá đơn', phu: '', giam: 18500, ly_do: '', dung_duoc: 1}]});
+  mang['vagabond.uu_dai_ban.chon'] = () => { bill = {khoa: 'b1', tong: 83250, diem: 83250, ud: {ten: 'Giảm 10% hoá đơn', giam: 18500, ly_do: '', sdt: '0909 *** 412'}};
+    the = {so_du: 36750, toi_da: 0, da_tru: 83250, tien: 83250, ly_do: ''}; return {ok: 1, chon: {ten: 'Giảm 10% hoá đơn', giam: 18500}, tong: 83250, tra_diem: 9250, diem: the}; };
+  await dongDon();
+  await bam(theoId(goc, 'gbBarDonChu'));
+  await cho();
+  await bam(theoId(goc, 'gbUdO'));
+  await cho();
+  await bam(theoId(goc, 'gbUdDung'));
+  dung('điểm hạ theo máy chủ: ' + chu(theoId(goc, 'gbDiem')), chu(theoId(goc, 'gbDiem')).includes('Đang dùng 83.250 điểm') && chu(theoId(goc, 'gbTongBan')).includes('Cần thanh toán83.250 đ'));
+  dung('nói rõ đã trả lại điểm', kho.S.toast.chu.includes('Phần điểm vượt mức đã trả lại'));
   await dongDon();
   bill = {khoa: 'b1', tong: 185000}; the = {so_du: 0, toi_da: 0, da_tru: 0, tien: 0, ly_do: 'Quý khách chưa có điểm để dùng.'};
   await bam(theoId(goc, 'gbBarDonChu'));

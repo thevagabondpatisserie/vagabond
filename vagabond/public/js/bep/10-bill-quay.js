@@ -894,6 +894,10 @@ function pbLaKhachChung(ma) {
   var m = String(ma || '').trim();
   return !m || m.indexOf('Khách lẻ') === 0 || m === 'Khách bán lẻ';
 }
+/* Máy chủ vừa trả điểm (đổi khách, bớt món, thêm khuyến mãi) thì nói ngay cho thu ngân báo khách. THUẦN. */
+function pbCauTraDiem(r) {
+  return r && Number(r.tra_diem) > 0 ? ' Máy đã trả lại ' + money(r.tra_diem) + ' điểm cho khách, xem lại tổng tiền.' : '';
+}
 function pbKhoiTv(d) {
   var ma = String(d.customer || '').trim();
   var html = '<div class="sec">Khách thành viên</div><div class="card" id="pbTv" style="padding:12px 14px">';
@@ -903,10 +907,10 @@ function pbKhoiTv(d) {
       '<span style="width:40px;height:40px;flex:none;border-radius:50%;background:#e0f7fb;color:#0b7c93;display:grid;place-items:center;font-size:18px">👤</span>' +
       '<div style="flex:1;min-width:0"><b style="font-size:15px">' + h(d.customer_name || ma) + '</b>' +
       '<div style="font-size:13px;color:#0b7c93">Chốt bill thì cộng điểm cho khách này</div></div></div>' +
-      (dungDiem ? '<div style="font-size:13px;color:#6b7280;line-height:1.5;margin-top:8px">Bill đang giảm bằng điểm của khách này. Muốn đổi khách thì bấm Bỏ dùng điểm trước.</div>' :
+      (dungDiem ? '<div style="font-size:13px;color:#6b7280;line-height:1.5;margin-top:8px">Bill đang giảm bằng điểm của khách này. Đổi hay gỡ khách thì máy trả lại điểm.</div>' : '') +
       '<div style="display:flex;gap:8px;margin-top:10px">' +
       '<button class="btn gh" id="pbTvDoi" style="flex:1;margin:0;min-height:44px">Đổi khách</button>' +
-      '<button class="btn gh" id="pbTvGo" style="flex:1;margin:0;min-height:44px;color:#b3261e">Gỡ khách</button></div>');
+      '<button class="btn gh" id="pbTvGo" style="flex:1;margin:0;min-height:44px;color:#b3261e">Gỡ khách</button></div>';
   } else {
     html += '<div style="font-size:13px;color:#6b7280;line-height:1.5;margin-bottom:8px">Bill đang đứng tên khách chung nên chốt bill không cộng điểm. ' +
       'Hỏi số điện thoại của khách rồi chọn, hoặc nhờ khách bấm Tích điểm trên trang gọi món.</div>';
@@ -933,7 +937,7 @@ function pbNoiTv(d, veLai) {
     dangGan = true;
     try {
       var r = await api('vagabond.tich_diem_ban.gan_quay', Object.assign({ name: d.name }, than));
-      toast(r && r.khach ? 'Đã gắn ' + (r.ten || r.khach) + '. Chốt bill là cộng điểm.' : (bao || 'Đã gỡ khách, bill về khách chung.'), 3800);
+      toast((r && r.khach ? 'Đã gắn ' + (r.ten || r.khach) + '. Chốt bill là cộng điểm.' : (bao || 'Đã gỡ khách, bill về khách chung.')) + pbCauTraDiem(r), 4800);
       veLai();
     } catch (e) {
       toast((e && e.message) || 'Chưa gắn được khách. Thử lại.', 4800);
@@ -948,7 +952,7 @@ function pbNoiTv(d, veLai) {
   };
   var nGo = document.getElementById('pbTvGo');
   if (nGo) nGo.onclick = async function () {
-    if (!await confirmSheet('Gỡ khách khỏi bill này?', 'Bill về khách chung, chốt bill sẽ không cộng điểm cho ai.', 'Gỡ khách', true)) return;
+    if (!await confirmSheet('Gỡ khách khỏi bill này?', 'Bill về khách chung, chốt bill sẽ không cộng điểm cho ai.' + (Number(d.vgb_giam_diem) > 0 ? ' Máy trả lại điểm đang dùng và bill hết giảm từ điểm.' : ''), 'Gỡ khách', true)) return;
     gan({ khach: '' });
   };
   var inp = document.getElementById('pbTvTim'), hop = document.getElementById('pbTvGoi');
@@ -1733,8 +1737,9 @@ async function scrPosBill(name) {
       'Máy ghi lại tên người sửa vào lịch sử hoá đơn.', 'Lưu thay đổi');
     if (!ok) return;
     busy(true);
+    var kqSua = null;
     try {
-      await api('vagabond.ban_hang.pos_sua_don', goi);
+      kqSua = await api('vagabond.ban_hang.pos_sua_don', goi);
     } catch (e) {
       busy(false);
       var loi = (e && e.message) || 'Lưu thay đổi lỗi';
@@ -1746,12 +1751,12 @@ async function scrPosBill(name) {
       if (otp2 === null) return;
       goi.otp = otp2;
       busy(true);
-      try { await api('vagabond.ban_hang.pos_sua_don', goi); }
+      try { kqSua = await api('vagabond.ban_hang.pos_sua_don', goi); }
       catch (e2) { busy(false); return toast((e2 && e2.message) || 'Lưu thay đổi lỗi', 5000); }
     }
     busy(false);
     posSua = null; posHomNayTxt = null;
-    toast('Đã lưu thay đổi hoá đơn ' + (maBill || d.name));
+    toast('Đã lưu thay đổi hoá đơn ' + (maBill || d.name) + '.' + pbCauTraDiem(kqSua), pbCauTraDiem(kqSua) ? 5500 : undefined);
     go(function () { return scrPosBill(name); }, true);
   };
 
@@ -1777,7 +1782,7 @@ async function scrPosBill(name) {
       catch (e) { busy(false); return toast((e && e.message) || 'Chưa áp được, thử lại.', 5000); }
       busy(false);
       if (r && r.ok) {
-        toast('Đã áp ' + (r.ten || ma) + (r.tang ? ', thêm món tặng ' + r.tang : '') + ', giảm ' + money(r.giam) + ' đ.');
+        toast('Đã áp ' + (r.ten || ma) + (r.tang ? ', thêm món tặng ' + r.tang : '') + ', giảm ' + money(r.giam) + ' đ.' + pbCauTraDiem(r), pbCauTraDiem(r) ? 5500 : undefined);
         return go(function () { return scrPosBill(name); }, true);
       }
       if (r && r.can_otp && !otp) {

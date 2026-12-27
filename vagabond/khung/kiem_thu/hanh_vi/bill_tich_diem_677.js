@@ -30,7 +30,7 @@ function layHam(src, ten) {
   }
   throw new Error('Ham ' + ten + ' khong dong ngoac');
 }
-var MA = layHam(NEN, 'h') + '\n' + ['pbLaKhachChung', 'pbKhoiTv', 'pbSoMoi', 'pbNoiTv'].map(function (t) { return layHam(BILL, t); }).join('\n');
+var MA = layHam(NEN, 'h') + '\n' + ['pbLaKhachChung', 'pbKhoiTv', 'pbSoMoi', 'pbNoiTv', 'pbCauTraDiem'].map(function (t) { return layHam(BILL, t); }).join('\n');
 
 var ket = { dat: 0, hong: 0 };
 function bang(mo, a, b) {

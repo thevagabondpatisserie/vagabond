@@ -981,7 +981,8 @@ export function taoGoiBan(moiTruong, S) {
     }
     c.hienTai = m.chon || null;
     c.mo = false; G.moDon = true;
-    toast(t('goi_ban_ud_da_ap', 'Đã trừ ưu đãi vào hoá đơn của bàn.'));
+    G.diem.lan++; G.diem.the = m.diem || null; G.diem.loi = '';
+    toast(Number(m.tra_diem) > 0 ? t('goi_ban_ud_da_ap_diem', 'Đã trừ ưu đãi. Phần điểm vượt mức đã trả lại tài khoản của quý khách.') : t('goi_ban_ud_da_ap', 'Đã trừ ưu đãi vào hoá đơn của bàn.'));
     await hoiTrangThai(true);
     return m;
   }

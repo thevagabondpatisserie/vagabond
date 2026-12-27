@@ -381,21 +381,52 @@ def diem_qua_tran(truoc_diem, giam_diem, tran_pt, toi_thieu):
 	return flt(giam_diem) > tran + 1
 
 
-def loi_bill_nho_di(si, truoc_cu):
-	"""Bill da dung diem ma bi bot mon hay giam them: diem co vuot muc cho phep
-	cua bill moi khong. Tra cau bao, "" la duoc. Bill khong nho di thi khong xet,
-	de sua ghi chu hay so ban tren bill cu khong bi vuong."""
+def ha_diem_vua_muc(si, truoc_cu):
+	"""Bill da dung diem ma bi bot mon hay giam them: phan diem vuot muc cho phep
+	thi may tu ha ve dung muc, tra phan du cho khach. Khong chan nguoi dang lam.
+
+	Goi TRUOC khi luu: chi doi so tren doc, noi goi luu trong cung giao dich.
+	Tra so diem da tra lai, 0 la khong doi gi. Bill khong nho di thi khong xet,
+	de sua ghi chu hay so ban tren bill cu khong bi doi diem."""
 	giam = flt(si.get("vgb_giam_diem"))
 	moi = tien_truoc_diem(si)
 	if giam <= 0 or moi >= flt(truoc_cu) - 0.5:
-		return ""
+		return 0
 	c = _cd()
 	if not diem_qua_tran(moi, giam, c["tran_pt"], c["bill_toi_thieu"]):
-		return ""
-	return (
-		"Bill đang giảm %s đ từ điểm của khách, vượt %s%% giá trị bill mới. "
-		"Bấm Bỏ dùng điểm trước, làm lại bước này rồi cho khách dùng điểm lại." % (_so(giam), _so(c["tran_pt"]))
-	)
+		return 0
+	giu = tran_dung_duoc(moi, giam / c["quy_doi"], c["quy_doi"], c["tran_pt"], c["bill_toi_thieu"])
+	return _ha_diem(si, giu, c["quy_doi"], "Bill nhỏ đi, trả lại phần điểm vượt mức")
+
+
+def tra_diem_truoc_khi_doi_khach(si, khach_moi):
+	"""Bill doi sang khach khac: tra du diem dang tru cho khach cu, bill het giam
+	tu diem. Goi truoc khi luu, nhu ha_diem_vua_muc. Tra so diem da tra lai."""
+	if flt(si.get("vgb_giam_diem")) <= 0:
+		return 0
+	_hoa_don(si.get("name"), khoa=True)
+	_da, khach = diem_dang_tru(_but_cua_don(si.get("name"), khoa=True))
+	if not khach or khach == (khach_moi or ""):
+		return 0
+	return _ha_diem(si, 0, _cd()["quy_doi"], "Bill đổi sang khách khác, trả lại điểm đã dùng")
+
+
+def _ha_diem(si, giu, quy_doi, ly_do):
+	"""Giu lai giu diem tren bill, tra phan con lai cho dung khach dang bi tru.
+	Loi thi nem, de noi goi lui ca luot: khong bao gio tra diem ma bill van giam."""
+	from vagabond.khach_hang import _ghi_so_diem
+
+	_hoa_don(si.get("name"), khoa=True)
+	da_tru, khach = diem_dang_tru(_but_cua_don(si.get("name"), khoa=True))
+	tra = int(da_tru) - int(giu)
+	if tra <= 0 or not khach:
+		return 0
+	_ghi_so_diem(khach, tra, LOAI_HOAN, si.get("name"), ly_do)
+	con = tien_tu_diem(giu, quy_doi)
+	si.discount_amount = max(0.0, flt(si.get("discount_amount")) - flt(si.get("vgb_giam_diem"))) + con
+	si.vgb_giam_diem = con
+	_ghi_vet(si.get("name"), "%s: %s điểm." % (ly_do, _so(tra)))
+	return tra
 
 
 # ------------------------------------------------------------------ kiem tra

@@ -66,10 +66,6 @@ CAU_UD_KHAC = ("Bill đang dùng ưu đãi của số %s. Bấm Bỏ ưu đãi n
 	"rồi mới gắn khách khác để tích điểm.")
 
 
-CAU_DANG_DUNG_DIEM = ("Bill đang giảm bằng điểm của khách hiện tại. Bấm Bỏ dùng điểm trước "
-	"(điểm trả lại cho khách), rồi mới đổi hay gỡ khách.")
-
-
 def kiem_cung_chu(si, khach_moi):
 	"""Cửa ghi khách nào cũng gọi (gan_quay, ban_hang.luu_khach_no): khách mới
 	phải là chủ của ưu đãi đang dùng trên hoá đơn, nếu có."""
@@ -78,16 +74,6 @@ def kiem_cung_chu(si, khach_moi):
 	ud = uu_dai_ban.doc_ud(si.get("vgb_ud_ban"))
 	if lech_chu_ud(ud, khach_moi):
 		frappe.throw(CAU_UD_KHAC % uu_dai_ban.che_sdt(ud.get("sdt")))
-
-
-def kiem_dang_dung_diem(si, khach_moi):
-	"""Bill đang giảm bằng điểm của một khách thì chưa đổi sang khách khác được:
-	điểm đã trừ của người này mà bill lại tích điểm cho người kia. Gọi ở mọi cửa
-	đổi khách của hoá đơn nháp (gan_quay, luu_khach_no, chot_mot_don)."""
-	from vagabond import diem_otp
-
-	if flt(si.get("vgb_giam_diem")) > 0 and diem_otp._khach_cua_don(si) != (khach_moi or ""):
-		frappe.throw(CAU_DANG_DUNG_DIEM)
 
 
 def the_tv(tt, sdt):
@@ -309,8 +295,11 @@ def gan_quay(name=None, khach=None, sdt=None, ten=None):
 		kiem_cung_chu(si, ma)
 	cu = (si.get("customer") or "").strip()
 	moi = ma or ban_hang._khach_le()
+	tra_diem = 0
 	if moi != cu:
-		kiem_dang_dung_diem(si, moi)
+		from vagabond import diem_otp
+
+		tra_diem = diem_otp.tra_diem_truoc_khi_doi_khach(si, moi)
 		si.customer = moi
 		# Khách ăn điểm đọc ô này trước customer (diem_otp._khach_cua_don): để
 		# khách cũ nằm lại thì đổi khách xong mã trừ điểm vẫn gửi cho khách cũ.
@@ -321,4 +310,4 @@ def gan_quay(name=None, khach=None, sdt=None, ten=None):
 		_vet(si, ("Quầy gắn khách %s để tích điểm." % ma) if ma else "Quầy gỡ khách tích điểm, bill về khách chung.")
 		frappe.db.commit()
 	ten_kh = frappe.db.get_value("Customer", ma, "customer_name") if ma else ""
-	return {"ok": 1, "khach": ma, "ten": ten_kh or ma}
+	return {"ok": 1, "khach": ma, "ten": ten_kh or ma, "tra_diem": tra_diem}

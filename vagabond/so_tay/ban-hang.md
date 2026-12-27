@@ -1900,7 +1900,7 @@ Từ khoá: đổi điểm, dùng điểm, trừ điểm, điểm tích lũy, or
 **Lưu ý**
 - Điểm giảm tối đa một nửa bill. Mức này khai trong Cài đặt.
 - Điểm trừ ngay khi bấm. Bấm Bỏ thì điểm trả đủ cho khách.
-- Bill đang dùng điểm: bấm Bỏ dùng điểm trước rồi mới đổi khách. Bớt món hay thêm khuyến mãi làm điểm vượt một nửa bill thì cũng bỏ trước, làm xong cho khách dùng lại.
+- Bill đang dùng điểm mà đổi khách hay gỡ khách: máy trả đủ điểm cho khách cũ rồi mới đổi. Bớt món hay thêm khuyến mãi làm điểm vượt một nửa bill: máy giữ lại đúng mức một nửa, trả phần dư cho khách. Hai trường hợp đều hiện câu báo số điểm đã trả lại, đọc lại tổng tiền cho khách.
 - Bill đã chốt thì không đổi điểm được nữa.
 
 ## Khuyến mãi trên bill Tạm tính

@@ -475,12 +475,13 @@ def chon(diem=None, ban=None, k=None, loai=None, ma=None):
 
 	truoc_diem = diem_otp.tien_truoc_diem(si)
 	ud["giam"] = int(round(dat_giam(si, giam)))
-	if diem_otp.loi_bill_nho_di(si, truoc_diem):
-		return {"ok": 0, "cau": "Hoá đơn đang dùng điểm tích lũy nên chưa thêm ưu đãi này được. Quý khách vui lòng bấm Bỏ ở ô Điểm tích lũy, chọn ưu đãi rồi dùng điểm lại."}
+	with _luu_bang_quyen_he_thong():
+		tra_diem = diem_otp.ha_diem_vua_muc(si, truoc_diem)
 	si.vgb_ud_ban = json.dumps(ud, ensure_ascii=False)
 	_luu_cho_khach(si)
 	frappe.db.commit()
-	return {"ok": 1, "chon": the_ud(ud), "tong": int(round(flt(si.grand_total)))}
+	return {"ok": 1, "chon": the_ud(ud), "tong": int(round(flt(si.grand_total))), "tra_diem": tra_diem,
+		"diem": tich_diem_ban.diem_cho_khach(si, khach)}
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
@@ -665,16 +666,14 @@ def ap_quay(name=None, loai=None, ma=None, otp=None):
 	ud["ly_do"] = ""
 	ud["giam"] = int(round(dat_giam(si, giam)))
 	# Điểm áp SAU khuyến mãi: bill nhỏ đi thì phần điểm có thể vượt mức cho phép.
-	loi = diem_otp.loi_bill_nho_di(si, truoc_diem)
-	if loi:
-		return {"ok": 0, "cau": loi}
+	tra_diem = diem_otp.ha_diem_vua_muc(si, truoc_diem)
 	si.vgb_ud_ban = json.dumps(ud, ensure_ascii=False)
 	si.add_comment("Comment", "Quầy áp khuyến mãi %s%s, giảm %s đ (%s)." % (ud["ten"], (", thêm món tặng " + tang) if tang else "",
 		"{:,.0f}".format(ud["giam"]).replace(",", "."), ud["cach"]))
 	si.flags.ignore_permissions = True
 	si.save(ignore_permissions=True)
 	frappe.db.commit()
-	return {"ok": 1, "ten": ud["ten"], "giam": ud["giam"], "tang": tang, "grand_total": flt(si.grand_total)}
+	return {"ok": 1, "ten": ud["ten"], "giam": ud["giam"], "tang": tang, "tra_diem": tra_diem, "grand_total": flt(si.grand_total)}
 
 
 class UuDaiDoi(frappe.ValidationError):

@@ -6312,6 +6312,12 @@
     "mac_dinh": "Chưa áp được ưu đãi. Quý khách thử lại.",
     "nhieu_dong": true
   },
+  "goi_ban_ud_da_ap_diem": {
+    "ten": "Gọi món tại bàn: Đã trừ ưu đãi, trả lại phần điểm vượt mức.",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đã trừ ưu đãi. Phần điểm vượt mức đã trả lại tài khoản của quý khách.",
+    "nhieu_dong": true
+  },
   "goi_ban_ud_da_ap": {
     "ten": "Gọi món tại bàn: Đã trừ ưu đãi vào hoá đơn của bàn.",
     "nhom": "dat_banh",

@@ -217,19 +217,34 @@ def _chot_roi():
 		la("đơn Sales", o.xac_nhan(so.si.name, "246810")["so_diem"], 40000)
 
 
-@ca("v1114 đang dùng điểm thì không đổi, không gỡ khách của bill; bỏ dùng điểm rồi đổi được, mã sau gửi đúng khách mới")
+@ca("v1114 đang dùng điểm mà đổi hay gỡ khách: không chặn, máy trả đủ điểm cho khách cũ, bill hết giảm từ điểm, giữ giảm tay; mã sau gửi đúng khách mới")
 def _doi_khach():
 	so = _So(_bill(vgb_khach_no=KH))
 	with _may(so):
 		_tru(so, 40000)
-		nem("đổi khách", lambda: t.gan_quay(so.si.name, khach=KH2), _Loi)
-		nem("gỡ khách", lambda: t.gan_quay(so.si.name), _Loi)
-		la("khách giữ nguyên", so.si.customer, KH)
-		o.go_luot_tru(so.si.name, tu_bill=1)
-		t.gan_quay(so.si.name, khach=KH2)
+		la("gắn lại đúng khách đó", (t.gan_quay(so.si.name, khach=KH)["tra_diem"], so.du()), (0, 60000))
+		la("đổi khách", t.gan_quay(so.si.name, khach=KH2)["tra_diem"], 40000)
+		la("trả đủ, hết giảm", (so.du(), so.si.customer, so.si.vgb_giam_diem, so.si.grand_total), (100000, KH2, 0.0, 185000.0))
 		la("ô khách ăn điểm theo khách mới", o._khach_cua_don(so.si), KH2)
 		_tru(so, 10000)
-	la("trừ của khách mới", (so.du(KH), so.du(KH2)), (100000, 90000))
+		la("trừ của khách mới", (so.du(KH), so.du(KH2)), (100000, 90000))
+		la("gỡ khách", (t.gan_quay(so.si.name)["tra_diem"], so.du(KH2), so.si.grand_total), (10000, 100000, 185000.0))
+	so = _So(_bill(vgb_khach_no=KH))
+	with _may(so):
+		_tru(so, 40000)
+		so.si.customer = KH2
+		la("gắn về đúng khách đang bị trừ thì không trả", (t.gan_quay(so.si.name, khach=KH)["tra_diem"], so.du(), so.si.vgb_giam_diem), (0, 60000, 40000.0))
+	so = _So(_bill(discount_amount=5000))
+	with _may(so):
+		_tru(so, 40000)
+		t.gan_quay(so.si.name, khach=KH2)
+		la("giữ giảm tay", (so.si.discount_amount, so.si.vgb_giam_diem), (5000.0, 0.0))
+	so = _So(_bill())
+	with _may(so):
+		_tru(so, 40000)
+		with patch.object(sys.modules["vagabond.khach_hang"], "_ghi_so_diem", side_effect=RuntimeError("sổ hỏng")):
+			nem("trả điểm hỏng thì lùi cả lượt", lambda: t.gan_quay(so.si.name, khach=KH2), RuntimeError)
+		la("bill chưa đổi", (so.si.customer, so.si.vgb_giam_diem, so.du()), (KH, 40000.0, 60000))
 
 
 @contextlib.contextmanager
@@ -321,36 +336,43 @@ def _bo_dang_do():
 		la("bill không dùng điểm", (t.bo_diem("TCV", 5, "k")["ok"], so.du()), (1, 100000))
 
 
-@ca("v1114 áp khuyến mãi khi bill đang dùng điểm: còn trong mức 50% thì áp, vượt mức thì báo bỏ dùng điểm trước, không lưu")
+@ca("v1114 áp khuyến mãi khi bill đang dùng điểm: luôn áp được; điểm vượt mức 50% thì máy hạ về đúng mức, trả phần dư")
 def _ap_km():
-	for diem, ok in ((40000, 1), (90000, 0)):
+	for diem, giu in ((40000, 40000), (90000, 83250)):
 		so = _So(_bill())
 		with _ban(so.si), _may(so), patch.object(t, "_la_gop", side_effect=lambda m: m == LE):
 			_tru(so, diem)
 			luu = so.si.luu
 			with patch("vagabond.quyen_quay.muc", return_value="tu_do"):
 				r = u.ap_quay(so.si.name, "ctkm", "CTKM-10")
-		la("áp khi dùng %d điểm (%s)" % (diem, r.get("cau")), (r["ok"], so.si.luu - luu), (ok, ok))
-		if not ok:
-			dung("câu chỉ đúng nút", "Bỏ dùng điểm" in r["cau"])
+		la("áp khi dùng %d điểm (%s)" % (diem, r.get("cau")), (r["ok"], so.si.luu - luu, r.get("tra_diem")), (1, 1, diem - giu))
+		la("bill và sổ khớp nhau", (so.si.vgb_giam_diem, so.du(), so.si.discount_amount), (float(giu), 100000 - giu, 18500.0 + giu))
 
 
-@ca("v1114 sửa bill đang dùng điểm: bớt món làm điểm vượt mức thì báo; thêm món hay chỉ sửa ghi chú thì không vướng")
+@ca("v1114 sửa bill đang dùng điểm: bớt món làm điểm vượt mức thì máy hạ về đúng mức, trả phần dư; thêm món hay chỉ sửa ghi chú thì không đổi điểm")
 def _bot_mon():
 	so = _So(_bill())
 	with _may(so):
 		_tru(so, 90000)
 		cu = o.tien_truoc_diem(so.si)
 		la("tiền trước điểm", cu, 185000.0)
-		la("không đổi món", o.loi_bill_nho_di(so.si, cu), "")
+		la("không đổi món", o.ha_diem_vua_muc(so.si, cu), 0)
+		with patch.object(o, "_cd", return_value=dict(o._cd(), tran_pt=10.0)):
+			la("hạ mức sau khi đã dùng, chỉ sửa ghi chú: giữ điểm", (o.ha_diem_vua_muc(so.si, cu), so.du()), (0, 10000))
 		so.si.append("items", {"item_code": "X", "qty": 1, "rate": 20000})
-		la("thêm món", o.loi_bill_nho_di(so.si, cu), "")
+		la("thêm món", (o.ha_diem_vua_muc(so.si, cu), so.du()), (0, 10000))
 		so.si["items"] = so.si["items"][:1]
-		dung("bớt món", "Bỏ dùng điểm" in o.loi_bill_nho_di(so.si, cu))
+		moi = o.tien_truoc_diem(so.si)
+		tra = o.ha_diem_vua_muc(so.si, cu)
+		la("bớt món", (tra > 0, so.si.vgb_giam_diem, so.du()), (True, float(int(moi / 2)), 100000 - int(moi / 2)))
+		la("gọi lần hai không trả thêm", (o.ha_diem_vua_muc(so.si, cu), so.du()), (0, 100000 - int(moi / 2)))
+		so.si["items"][0]["qty"], so.si["items"][0]["rate"] = 1, 9000
+		o.ha_diem_vua_muc(so.si, cu)
+		la("bill dưới mức tối thiểu: trả hết", (so.si.vgb_giam_diem, so.du()), (0.0, 100000))
 	cay = ast.parse((GOC / "vagabond/ban_hang.py").read_text(encoding="utf-8"))
 	for ten in ("pos_sua_don", "pos_chot"):
 		than = ast.unparse(next(n for n in cay.body if isinstance(n, ast.FunctionDef) and n.name == ten))
-		dung(ten + " xét trước khi lưu", "loi_bill_nho_di" in than and than.index("loi_bill_nho_di") < than.index("si.save("))
+		dung(ten + " xét trước khi lưu", "ha_diem_vua_muc" in than and than.index("ha_diem_vua_muc") < than.index("si.save("))
 
 
 @ca("v1114 bill Tạm tính các ngày trước còn treo của đúng điểm bán: máy chủ trả kèm, chỉ khi xem hôm nay")

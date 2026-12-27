@@ -20,7 +20,7 @@ var NEN = doc('00-nen.js'), KHUNG = doc('01-khung-app.js'), POS = doc('09-tinh-t
 var MA = ['h', 'money', 'khachTrenDon'].map(function (t) { return layHam(NEN, t); })
   .concat(['kenhMaChuan', 'kenhMaTen', 'kenhMaKieu', 'kenhMaChu', 'kenhMaHtml', 'kenhMaGan', 'kenhMaLoi', 'diemDonHtml', 'diemDonGan', 'diemDonDem'].map(function (t) { return layHam(KHUNG, t); }))
   .concat(['posTamGom', 'posTamKhoi', 'posTamVe', 'posDemHomNay'].map(function (t) { return layHam(POS, t); }))
-  .concat(['pbLaKhachChung', 'pbKhoiDiem', 'pbNoiDiem', 'pbKhoiTv'].map(function (t) { return layHam(BILL, t); }))
+  .concat(['pbLaKhachChung', 'pbKhoiDiem', 'pbNoiDiem', 'pbKhoiTv', 'pbNoiTv', 'pbCauTraDiem'].map(function (t) { return layHam(BILL, t); }))
   .concat(["var POS_TAM_DAU = 5, posTamMo = false, posTamDs = null, posHomNayTxt = null, posQuay = { ma: 'TCV' };"]).join('\n');
 
 var ket = { dat: 0, hong: 0 };
@@ -129,11 +129,18 @@ async function moBill(tra, d, o) {
     await m.id('pbdXacNhan').onclick();
     bang('báo, xoá ô, không nạp lại', [m.tin[m.tin.length - 1], m.id('pbdMaNhap').value, m.ve.length], ['Mã không đúng. Còn 2 lần nhập.', '', 0]);
   });
-  await ca('đang dùng điểm: có nút Bỏ dùng điểm, khối khách ẩn Đổi khách và Gỡ khách; không đồng ý thì không gọi', async function () {
+  await ca('đang dùng điểm: có nút Bỏ dùng điểm, khối khách vẫn đổi, gỡ được và báo số điểm máy trả lại; không đồng ý thì không gọi', async function () {
     var tra = { 'vagabond.diem_otp.tinh_trang': function () { return Object.assign({}, TT, { da_tru: 40000, giam_diem: 40000, dung_duoc: 0 }); }, 'vagabond.diem_otp.go_luot_tru': function () { return { ok: 1, da_hoan: 40000 }; } };
     var d = Object.assign({}, D, { vgb_giam_diem: 40000 });
     var m = await moBill(tra, d);
-    bang('khối khách', [!!m.id('pbTvDoi'), !!m.id('pbTvGo')], [false, false]);
+    bang('khối khách', [!!m.id('pbTvDoi'), !!m.id('pbTvGo')], [true, true]);
+    tra['vagabond.tich_diem_ban.gan_quay'] = function () { return { ok: 1, khach: '', tra_diem: 40000 }; };
+    m.g.pbNoiTv(d, function () { m.ve.push('tv'); });
+    await m.id('pbTvGo').onclick();
+    await new Promise(function (r) { setTimeout(r, 0); });
+    bang('báo trả điểm', m.tin[m.tin.length - 1], 'Đã gỡ khách, bill về khách chung. Máy đã trả lại 40.000 điểm cho khách, xem lại tổng tiền.');
+    bang('không trả điểm thì không thêm câu', [m.g.pbCauTraDiem({ tra_diem: 0 }), m.g.pbCauTraDiem(null)], ['', '']);
+    m = await moBill(tra, d);
     await m.id('pbdGoDiem').onclick();
     bang('gỡ', [m.goi[1], m.ve.length], [['vagabond.diem_otp.go_luot_tru', { si_name: 'HD-MAU-1', tu_bill: 1 }], 1]);
     m = await moBill(tra, d, { dongY: false });
