@@ -354,4 +354,4 @@
 - Đơn mã VGB sửa ngay trên màn. Đơn Pancake cũ phân công, gọi xe, thu tiền ở đây, nội dung vẫn sửa trên Pancake.
 - Nhân viên giao hàng giữ màn Vận đơn, chỉ thấy đơn của mình.
 - Gộp chuyến, Xếp tuyến, In phiếu, Đối soát COD nằm trong nút Giao nhiều đơn. Ca chốt `thu_mot_man_don_hang_1090`.
-- Ô tìm ra cả đơn ngoài ngày và bộ lọc đang xem, ghi rõ là ngoài phần đang lọc. Bảng phân công ghi rõ đang phân công đơn nào. Chọn nhiều đơn có Chọn tất cả, Bỏ chọn tất cả. Địa chỉ và ghi chú của khách không cắt đứt giữa chữ. Các ý chống nhầm đơn còn chờ anh Việt chọn: [chong-nham-don-hang](chong-nham-don-hang-27-12-2026.md).
+- Ô tìm ra cả đơn ngoài ngày và bộ lọc đang xem, ghi rõ là ngoài phần đang lọc. Bảng phân công ghi rõ đang phân công đơn nào. Chọn nhiều đơn có Chọn tất cả, Bỏ chọn tất cả. Mã đơn nằm trong ô nổi bật ở đầu thẻ và đầu bảng xem đơn (anh Việt 27/12/2026 12:08). Địa chỉ và ghi chú của khách không cắt đứt giữa chữ. Các ý chống nhầm đơn còn chờ anh Việt chọn: [chong-nham-don-hang](chong-nham-don-hang-27-12-2026.md).

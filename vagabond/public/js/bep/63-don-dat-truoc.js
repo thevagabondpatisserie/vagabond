@@ -563,6 +563,15 @@ function sddGioGon(g) {
 }
 /* Cụm không được ngắt giữa chừng khi xuống dòng: khung giờ, mã đơn, mã phiếu. */
 function sddLien(x) { return '<span style="white-space:nowrap">' + h(x) + '</span>'; }
+/* Mã đơn trong ô nổi bật, đứng đầu thẻ và đầu bảng xem đơn (anh Việt 27/12/2026 12:08). Mọi chỗ hiện mã ở màn này gọi hàm này. */
+function sddMa(ma) {
+  return ma ? '<b data-sddma style="display:inline-block;max-width:100%;box-sizing:border-box;padding:2px 9px;border-radius:8px;border:1.5px solid #0b2a33;background:#e8f9fc;color:#0b2a33;font-size:15px;line-height:1.35;letter-spacing:.2px;white-space:nowrap">' + h(ma) + '</b>' : '';
+}
+/* Hàng đầu: ô mã đơn, nguồn đơn (và người bán) bên cạnh. */
+function sddHangMa(ma, them) {
+  return '<div style="display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:3px 8px;min-width:0">' + sddMa(ma) +
+    (them ? '<span style="font-size:13px;color:#667085">' + them + '</span>' : '') + '</div>';
+}
 /* Tối đa n dòng rồi ba chấm, không cắt đứt giữa chữ. */
 function sddGonDong(n, x) { return '<span style="display:-webkit-box;-webkit-line-clamp:' + n + ';-webkit-box-orient:vertical;overflow:hidden">' + x + '</span>'; }
 /* THUẦN: giờ bắt đầu to, giờ kết thúc nhỏ ở cột giờ ("13h - 15h" thành 13h / 15h). */
@@ -610,7 +619,8 @@ function sddThe(r, kq) {
     sddGioCot(r.gio) + '<span aria-hidden="true" style="margin-top:4px">' + (chon ? (daChon ? '☑️' : '⬜') : m.ic) + '</span></div>' +
     '<div style="flex:1;min-width:0;padding:10px 12px">' +
     '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">' +
-    '<span style="font-size:15.5px;font-weight:800;color:#0b2a33;min-width:0;overflow-wrap:anywhere">' + h(r.khach || 'Khách') + '</span>' + sddChipTt(r, kq) + '</div>' +
+    sddHangMa(r.ma, h(r.nhan_nguon)) + sddChipTt(r, kq) + '</div>' +
+    '<div style="font-size:15.5px;font-weight:800;color:#0b2a33;margin-top:5px;overflow-wrap:anywhere">' + h(r.khach || 'Khách') + '</div>' +
     /* Ảnh món (2b.4, Codex #783): có tên món thì có ảnh, thiếu ảnh giữ ô 🍰. */
     '<div style="display:flex;flex-direction:row;align-items:center;gap:9px;margin-top:5px">' + anhMon(r.anh) +
     '<div style="flex:1;min-width:0"><div style="font-size:14px;color:#1d2939">' + sddMonChu(r) + '</div>' +
@@ -624,8 +634,7 @@ function sddThe(r, kq) {
     '<div style="flex:1;min-width:0;font-size:13px;color:#667085;line-height:1.5;display:flex;flex-direction:row;flex-wrap:wrap;gap:2px 10px">' +
     (Number(r.thu) > 0 ? '<b style="color:#1d2939;font-size:14px;white-space:nowrap">💵 Thu ' + money(r.thu) + 'đ</b>' : '') +
     (ai.ten ? '<b style="color:#1d2939;font-size:14px">🛵 ' + h(ai.ten) + '</b>' : '') +
-    (!r.diem && r.nguon !== 'dieu_chuyen' ? '<b style="color:#b45309">Chưa rõ điểm</b>' : '') + sddYcChip(r) +
-    '<span>' + h(r.nhan_nguon) + ' · ' + sddLien(r.ma) + '</span></div>' +
+    (!r.diem && r.nguon !== 'dieu_chuyen' ? '<b style="color:#b45309">Chưa rõ điểm</b>' : '') + sddYcChip(r) + '</div>' +
     (vi ? sddNut(vi.k, vi.chu, vi.chinh) : '') + '</div>' +
     '</div></div>';
 }
@@ -1072,9 +1081,8 @@ function sddDongXem(nhan, gt) {
 }
 function sddDauCt(r) {
   return '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div style="min-width:0">' +
-    '<div style="font-size:18px;font-weight:800">' + h(r.khach || 'Khách') + '</div>' +
-    '<div style="font-size:13.5px;color:#475467;margin-top:2px">' + h(r.nhan_nguon || '') + ' · ' + sddLien(r.ma || '') + (r.sales ? ' · Sales: ' + h(r.sales) : '') + '</div></div>' +
-    sddChipTt(r) + '</div>';
+    sddHangMa(r.ma, h(r.nhan_nguon || '') + (r.sales ? ' · Sales: ' + h(r.sales) : '')) + '</div>' + sddChipTt(r) + '</div>' +
+    '<div style="font-size:18px;font-weight:800;margin-top:6px;overflow-wrap:anywhere">' + h(r.khach || 'Khách') + '</div>';
 }
 function sddMonDong(ten, anh, phai) {
   return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #f2f4f7;min-height:44px">' + anhMon(anh || '') +
@@ -1410,8 +1418,8 @@ function ddeVe(d) {
       (m.qua ? 'Quà tặng' : money(m.gia * m.sl - (Number(m.giam) || 0)) + ' đ') + '</span></span>');
   }).join('');
   var con = t.con > 0, tra = con || t.da_tra > 0, nhan = p.nhan_rieng ? h(p.ten_nhan) + (p.sdt_nhan ? ' · ' + h(p.sdt_nhan) : '') : '';
-  var html = '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div style="min-width:0"><div style="font-size:18px;font-weight:800">' + h(p.ten || 'Khách') + '</div>' +
-    '<div style="font-size:13.5px;color:#475467;margin-top:2px">' + h(don.ma) + ' · ' + h(don.nguon || r.nhan_nguon || '') + (r.sales ? ' · Sales: ' + h(r.sales) : '') + '</div></div>' + ddeChipTt(don.tt, don.tt_ten) + '</div>' + (don.tt >= 6 ? '' : sddKhoiGiao(r)) +
+  var html = '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div style="min-width:0">' + sddHangMa(don.ma, h(don.nguon || r.nhan_nguon || '') + (r.sales ? ' · Sales: ' + h(r.sales) : '')) + '</div>' + ddeChipTt(don.tt, don.tt_ten) + '</div>' +
+    '<div style="font-size:18px;font-weight:800;margin-top:6px;overflow-wrap:anywhere">' + h(p.ten || 'Khách') + '</div>' + (don.tt >= 6 ? '' : sddKhoiGiao(r)) +
     (khoa ? '<div style="font-size:14px;color:#475467;background:#eef0f3;border-radius:12px;padding:11px 13px;margin-top:10px">🔒 ' + h(khoa) + (don.huy_ly_do ? ' Lý do huỷ: ' + h(don.huy_ly_do) + '.' : '') + '</div>' : '') +
     sddKhoiErp(don.erp || {}) +
     sddKhoi('NHẬN BÁNH', dong('Ngày nhận', p.ngay ? h(sddNgayThuong(p.ngay, d.kq.hom_nay)) + (p.khung_gio ? ' · <b>' + h(p.khung_gio) + '</b>' : '') : '') +
