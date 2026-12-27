@@ -369,3 +369,8 @@
 - Tem ghi "Nên dùng trước", không ghi "Hạn dùng". Có mã vạch của món.
 - Chữ bảo quản: "BẢO QUẢN TỦ MÁT 2 - 4°C" (không ghi 0°C vì đó là đóng băng), "BẢO QUẢN TỦ ĐÔNG", "BẢO QUẢN NHIỆT ĐỘ PHÒNG", kèm hình. Một nguồn: `an_toan_mon.BAO_QUAN`; ca chốt `thu_tem_nhan_banh_1091`.
 - Ngày đóng gói do người nhận chọn, không lấy giờ hoàn tất lệnh sản xuất vì bếp hoàn tất gom. Món chưa có hạn dùng thì chừa chỗ viết tay, máy không đoán.
+
+## Giấy cân của bếp in thành bộ theo bánh (anh Việt chốt 27/12/2026, v1095)
+- Mỗi bánh một bộ, mọi size chung một bộ; nhiều bán thành phẩm chung một tờ. Mỗi bếp một xấp; phần Bếp Baker làm cho bánh của Bếp Pastry nằm ở xấp Bếp Baker, ghi cho bánh nào.
+- Bán thành phẩm từ 2 bánh trong lần in cùng dùng thì nằm ở bộ Dùng chung, cân một lần, xếp trên cùng. Một nguồn: `giay_bep_bo.soan_bo`, lượng cần khớp Sổ kho máy soạn.
+- Giấy in cho bếp: ô điền số nào cũng in sẵn đơn vị; số cái ghi vào ô từng size, không dùng một ô ghi gộp số cái với size. Ca chốt `thu_giay_bo_1095`.

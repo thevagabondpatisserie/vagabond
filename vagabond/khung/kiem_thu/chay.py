@@ -46,6 +46,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tai_lai_1006,
 	thu_goi_gdvh_914, thu_chan_leo_quyen_946,
 	thu_giay_bep_929,
+	thu_giay_bo_1095,
 	thu_so_don_erp_965,
 	thu_in_bep_948,
 	thu_cham_vip_zalo_914,
@@ -788,6 +789,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_shipper_don_minh_942,
 	# v929 In giấy cho bếp: 5 mẫu A4 bếp ghi tay, in ngay từ app (anh Việt 21/12/2026).
 	thu_giay_bep_929,
+	thu_giay_bo_1095,
 	# v965 bỏ hẳn Pancake, sổ đơn ERP (anh Việt 22/12/2026).
 	thu_so_don_erp_965,
 	# v943 mục hồ sơ Bổ sung trong 30 ngày, nhắc trên màn Chấm công (anh Việt 22/12/2026).
