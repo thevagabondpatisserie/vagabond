@@ -1014,9 +1014,10 @@ def mo(ht=None, truoc=None, tu_chon=0, xem=1):
 		moi = gop_kenh.chon_tra_loi(kenh_ds, ht)
 		if moi != ht:
 			ht, h = moi, frappe.db.get_value(DT_HT, moi, "*", as_dict=True)
-	# Số chưa đọc lấy TRƯỚC khi đọc tin: khách nhắn thêm giữa chừng thì số đã khác, phần đánh dấu ở dưới không xoá.
-	chua_doc = {x.name: cint(x.so_chua_doc) for x in frappe.get_all(DT_HT, filters={"name": ["in", cac_ht], "so_chua_doc": [">", 0]},
-		fields=["name", "so_chua_doc"], limit_page_length=0)}
+	# Lấy TRƯỚC khi đọc tin: khách nhắn thêm hay có người Đánh dấu chưa đọc giữa chừng thì modified đã đổi, phần đánh dấu ở
+	# dưới không xoá. So modified chứ không so số đếm: người khác đọc xong rồi khách nhắn tiếp thì số quay về đúng số cũ (Codex #1097).
+	chua_doc = {x.name: x for x in frappe.get_all(DT_HT, filters={"name": ["in", cac_ht], "so_chua_doc": [">", 0]},
+		fields=["name", "so_chua_doc", "modified"], limit_page_length=0)}
 	loc = {"hoi_thoai": ["in", cac_ht], "trang_thai": ["not in", ["Chờ duyệt", "Đã bỏ"]], "chieu": ["!=", "Nội bộ"]}
 	if truoc:
 		loc["luc"] = ["<", truoc]
@@ -1050,8 +1051,8 @@ def mo(ht=None, truoc=None, tu_chon=0, xem=1):
 		except ValueError:
 			x["mon_kem"] = []
 	if chua_doc and cint(xem) and not truoc:
-		for x, so in chua_doc.items():
-			frappe.db.sql("update `tab%s` set so_chua_doc = 0 where name = %%s and so_chua_doc = %%s" % DT_HT, (x, so))
+		for x in chua_doc.values():
+			frappe.db.sql("update `tab%s` set so_chua_doc = 0 where name = %%s and modified = %%s" % DT_HT, (x.name, x.modified))
 		frappe.db.commit()
 		bao_man(ht)
 		chua_doc = {}
@@ -1078,7 +1079,7 @@ def mo(ht=None, truoc=None, tu_chon=0, xem=1):
 	h["khach_nhan_cuoi"] = str(h.get("khach_nhan_cuoi") or "")
 	h["ten_sales"] = ten.get(h.get("sales") or "", "")
 	return {
-		"ht": h, "chua_doc": sum(chua_doc.values()), "tin": tin, "con_cu": con_cu, "du_thao": du_thao, "ghi_chu": ghi_chu,
+		"ht": h, "chua_doc": sum(cint(x.so_chua_doc) for x in chua_doc.values()), "tin": tin, "con_cu": con_cu, "du_thao": du_thao, "ghi_chu": ghi_chu,
 		"cua_so": cs, "gui_bat": 1 if gui_bat(c, h["kenh"]) else 0,
 		"giai_doan": [{"ma": g, "giai_thich": t.GIAI_THICH_GIAI_DOAN[g]} for g in t.GIAI_DOAN],
 		"cau_mau": cau_mau(c),

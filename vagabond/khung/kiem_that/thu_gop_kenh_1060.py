@@ -180,12 +180,27 @@ def _doc_la_roi():
 		# Khách nhắn thêm sau khi màn đã lấy tin, trước khi đánh dấu: tin đó chưa hiện ra nên không được coi là đã đọc.
 		that = H._ten_nguoi
 
-		def chen(ds):
-			frappe.db.set_value(H.DT_HT, a, "so_chua_doc", 2, update_modified=False)
-			return that(ds)
-		with patch.object(H, "_ten_nguoi", chen):
-			H.mo(a)
+		def giua_chung(viec):
+			def chen(ds):
+				viec()
+				return that(ds)
+			with patch.object(H, "_ten_nguoi", chen):
+				H.mo(a)
+
+		def khach_nhan(so_moi):
+			frappe.db.set_value(H.DT_HT, a, "so_chua_doc", so_moi)
+
+		def nguoi_kia_doc_roi(viec):
+			# Lượt đọc của người kia (không đổi modified) xong trước, nên số chưa đọc quay về đúng số lượt này đã lấy.
+			frappe.db.set_value(H.DT_HT, a, "so_chua_doc", 0, update_modified=False)
+			viec()
+		giua_chung(lambda: khach_nhan(2))
 		la("nhắn giữa lúc mở: còn chưa đọc", o_dau(), (1, 0, "chua_tra_loi", 1))
+		khach_nhan(1)
+		giua_chung(lambda: nguoi_kia_doc_roi(lambda: khach_nhan(1)))
+		la("hai người cùng mở, khách nhắn xen giữa: còn chưa đọc (Codex #1097)", o_dau(), (1, 0, "chua_tra_loi", 1))
+		giua_chung(lambda: nguoi_kia_doc_roi(lambda: H.danh_dau_chua_doc(a)))
+		la("hai người cùng mở, người kia đánh dấu chưa đọc: còn chưa đọc", o_dau(), (1, 0, "chua_tra_loi", 1))
 		la("Sales mở đọc", (H.mo(a)["chua_doc"], o_dau()), (0, (0, 1, "da_doc", 0)))
 		la("lọc Đã đọc, chưa trả lời ra đúng khách", [x["name"] for x in H.danh_sach(tim=so, tt="da_doc")["ds"]], [a])
 		la("đánh dấu chưa đọc", (H.danh_dau_chua_doc(a), o_dau()), ({"ok": 1, "het_gio": 0}, (1, 0, "chua_tra_loi", 1)))
