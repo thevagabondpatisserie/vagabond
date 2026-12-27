@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1087
+- Gõ số trong app: dấu ngăn cách hàng nghìn và số lẻ
+Sửa: Mọi ô điền số tự có dấu ngăn cách khi gõ, 26500 hiện 26.500; số lẻ dùng dấu phẩy. | Gõ số trong app: dấu ngăn cách hàng nghìn và số lẻ
+
 ## v1085
 - Bếp đếm 10 món mỗi sáng: Đếm hôm nay
 - Ghi sổ phiếu kiểm kê và chọn lý do chênh lệch

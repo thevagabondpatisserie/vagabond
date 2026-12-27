@@ -666,7 +666,7 @@ async function scrRecvDoc(name) {
         '<div class="qw"><div style="flex:1;min-width:0">' +
         '<div class="lb">' + nhkNhanSo(x, x.ord) + '</div>' +
         '<div class="qr"><div class="stp"><button data-m="' + i + '">&minus;</button>' +
-        '<input type="number" inputmode="decimal" step="any" data-q="' + i + '" value="' + x.got + '">' +
+        '<input type="text" data-oso="1" inputmode="decimal" step="any" data-q="' + i + '" value="' + x.got + '">' +
         '<button data-a="' + i + '">+</button></div>' +
         '<div class="uml">' + h(x.uom) + '</div></div></div></div>' + nhkPgDong(x) +
         '<div data-rdu="' + i + '">' + nhkDuHtml(x, x.ord) + '</div>' +
@@ -1002,7 +1002,7 @@ async function scrNhpDon(don) {
         '<div class="qw"><div style="flex:1;min-width:0">' +
         '<div class="lb">' + nhkNhanSo(x, x.con) + '</div>' +
         '<div class="qr"><div class="stp"><button data-nm2="' + i + '">&minus;</button>' +
-        '<input type="number" inputmode="decimal" step="any" data-nq="' + i + '" value="' + x.got + '">' +
+        '<input type="text" data-oso="1" inputmode="decimal" step="any" data-nq="' + i + '" value="' + x.got + '">' +
         '<button data-na="' + i + '">+</button></div>' +
         '<div class="uml">' + h(x.uom) + '</div></div></div></div>' +
         (x.batch ? '<div class="hw"><div class="hl">Hạn sử dụng' +
@@ -1114,7 +1114,7 @@ function scrLoginMa(buoc, kenh) {
       (nhapMa ?
         '<div class="dn-m" id="lgMaCau">Mã 6 số đã gửi qua ' + qua + ' tới số <b>' + h(LG_SDT) + '</b>. Mã dùng được trong 5 phút.</div>' +
         '<label class="lgl" for="lgMaO">Mã 6 số</label>' +
-        '<input class="lgi" id="lgMaO" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Nhập mã trong tin ' + qua + '">' +
+        '<input class="lgi" id="lgMaO" type="text" data-khong-ngan="mã xác nhận" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Nhập mã trong tin ' + qua + '">' +
         '<div class="lge" id="lgE" role="alert"></div>' +
         '<button class="btn" id="lgMaVao">Đăng nhập</button>' +
         '<button class="btn gh" id="lgMaLai">Gửi lại mã</button>' +
@@ -1464,7 +1464,7 @@ function kkCountSheet(title, label, r, initEnc) {
       return '<div class="kku">' +
         '<div class="qr"><div class="stp">' +
         '<button data-m="' + k + '">&minus;</button>' +
-        '<input type="number" inputmode="decimal" step="any" data-u="' + k + '" value="' +
+        '<input type="text" data-oso="1" inputmode="decimal" step="any" data-u="' + k + '" value="' +
         (init[u.uom] == null ? '' : init[u.uom]) + '" placeholder="0">' +
         '<button data-p="' + k + '">+</button></div>' +
         '<div class="uml">' + h(u.uom) + '</div></div>' +
@@ -1968,7 +1968,7 @@ function kkRowHtml(r, i, live) {
     '<div class="lb">Số lượng thực đếm' + (r.da_dem ? '' : ' <b class="lbw">(chưa nhập)</b>') + '</div>' +
     '<div class="qr"><div class="stp">' +
     (live ? '<button data-m="' + i + '">&minus;</button>' : '') +
-    '<input type="number" inputmode="decimal" step="any" data-q="' + i + '" value="' + (r.da_dem ? r.so_luong : '') + '" placeholder="0"' + (live ? '' : ' readonly') + '>' +
+    '<input type="text" data-oso="1" inputmode="decimal" step="any" data-q="' + i + '" value="' + (r.da_dem ? r.so_luong : '') + '" placeholder="0"' + (live ? '' : ' readonly') + '>' +
     (live ? '<button data-a="' + i + '">+</button>' : '') +
     '</div><div class="uml">' + h(r.dvt) + '</div></div></div></div>' +
     '<div id="kkp' + i + '">' + kkPackHtml(r, i, live) + '</div>' +
@@ -2401,7 +2401,7 @@ function kkpDraw() {
         return '<div class="ic1"><div class="ih"><div class="n">!</div><div class="in">' + h(r.item_name || r.item_code) +
           '<div class="ig">' + h(r.item_code) + ' · đếm ' + num(r.so_luong) + ' ' + h(r.dvt) + '</div></div></div>' +
           '<div class="qw"><div style="flex:1;min-width:0"><div class="lb">Giá vốn 1 ' + h(r.dvt) + ' (VND)</div>' +
-          '<div class="qr"><div class="stp"><input type="number" inputmode="decimal" step="any" data-rate="' + h(r.item_code) + '" value="" placeholder="0"></div>' +
+          '<div class="qr"><div class="stp"><input type="text" data-oso="1" inputmode="decimal" step="any" data-rate="' + h(r.item_code) + '" value="" placeholder="0"></div>' +
           '<div class="uml">VND</div></div></div></div></div>';
       }).join('');
   }

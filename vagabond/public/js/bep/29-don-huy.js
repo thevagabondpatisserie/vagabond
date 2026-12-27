@@ -245,7 +245,7 @@ function dhVeForm() {
     'khoản thì gọi điện xác minh trước, đây là kịch bản lừa đảo phổ biến.</div>';
 
   s += rndLbl('Số tiền trả lại khách') +
-    '<input class="nt" id="dhTien" inputmode="numeric" value="' + h(money(f.tien)) + '">' +
+    '<input class="nt" id="dhTien" data-oso="tien" inputmode="numeric" value="' + h(money(f.tien)) + '">' +
     '<div style="font-size:11.5px;color:#9ca3af;margin:5px 0 12px">Tối đa ' +
     money(f.da_nhan) + ' đ, đúng bằng số máy thấy đã nhận. Sửa xuống được nếu có ' +
     'thoả thuận trừ tiền nguyên liệu, nhưng phần giữ lại là doanh thu và phải ' +
@@ -301,7 +301,7 @@ function dhVeForm() {
     h(f.ngan_hang || 'Chọn ngân hàng, gõ vài chữ để tìm') + '</span>' +
     '<span style="color:#9ca3af;flex:none">▾</span></button>' +
     '<div style="height:8px"></div>' +
-    '<input class="nt" id="dhSTK" inputmode="numeric" placeholder="Số tài khoản" value="' + h(f.so_tk) + '">' +
+    '<input class="nt" id="dhSTK" data-khong-ngan="số tài khoản" inputmode="numeric" placeholder="Số tài khoản" value="' + h(f.so_tk) + '">' +
     '<div style="height:8px"></div>' +
     '<input class="nt" id="dhTenTK" placeholder="Tên chủ tài khoản" value="' + h(f.ten_tk) + '">' +
     '<div style="height:12px"></div>';
@@ -311,7 +311,7 @@ function dhVeForm() {
     '<div style="height:12px"></div>';
 
   s += rndLbl('Mã OTP của quản lý') +
-    '<input class="nt" id="dhOtp" inputmode="numeric" placeholder="Quản lý tự bấm thì để trống" value="' + h(f.otp) + '">' +
+    '<input class="nt" id="dhOtp" data-khong-ngan="mã xác nhận" inputmode="numeric" placeholder="Quản lý tự bấm thì để trống" value="' + h(f.otp) + '">' +
     '<div style="font-size:11.5px;color:#9ca3af;margin:5px 0 12px">Nội dung chuyển khoản sẽ là <b>' +
     h(f.noi_dung_ck) + '</b></div>';
 

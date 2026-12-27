@@ -310,7 +310,7 @@ async function scrSoDuNap() {
     (n.khach && n.don_ev ? '👤 ' + h(n.khach.ten || n.khach.ma) + ' · khách của đơn ' + h(n.don_ev.ma)
       : n.khach ? '👤 ' + h(n.khach.ten || n.khach.ma) + ' · ' + h(n.khach.ma) + ' (bấm để đổi)' : '🔍 Chọn khách nạp tiền') + '</button></div>' +
     '<div><div style="font-size:13px;font-weight:700;margin-bottom:6px">Số tiền <b style="color:#b3261e">*</b></div>' +
-    '<input class="tin" id="sdtSoTien" inputmode="numeric" style="margin:0" placeholder="Ví dụ 50.000.000" value="' +
+    '<input class="tin" id="sdtSoTien" data-oso="tien" inputmode="numeric" style="margin:0" placeholder="Ví dụ 50.000.000" value="' +
     (n.so_tien ? money(n.so_tien) : '') + '"></div>' +
     '<div><div style="font-size:13px;font-weight:700;margin-bottom:6px">Tiền về đâu <b style="color:#b3261e">*</b></div>' +
     '<div id="sdtNguon" style="display:grid;gap:6px">' +
@@ -478,7 +478,7 @@ async function scrHoanCoc() {
     kmHangChip(posChipNut('data-hccd="het"', 'Hoàn hết số dư', f.che_do === 'het') + posChipNut('data-hccd="khac"', 'Nhập số khác', f.che_do === 'khac')) +
     hcO('Số tiền hoàn', f.che_do === 'het'
       ? '<div style="border:1.5px solid #d7dce5;border-radius:10px;padding:11px 12px;font-size:15px;background:#f8fafc;min-height:44px"><b>' + money(f.so_tien) + ' đ</b></div>'
-      : '<input class="tin" id="hcSoTien" inputmode="numeric" style="margin:0" placeholder="Ví dụ 5.000.000" value="' + (f.so_tien ? money(f.so_tien) : '') + '">',
+      : '<input class="tin" id="hcSoTien" data-oso="tien" inputmode="numeric" style="margin:0" placeholder="Ví dụ 5.000.000" value="' + (f.so_tien ? money(f.so_tien) : '') + '">',
       'Không vượt ' + money(cd.toi_da) + ' đ. Máy tính lại lúc gửi.') + '</div>';
   var lyChon = (cd.ly_do || []).filter(function (x) { return x.ma === f.ly_do; })[0];
   b += '<div class="sec">2. Vì sao hoàn</div><div class="card" style="padding:10px 12px">' +
@@ -494,7 +494,7 @@ async function scrHoanCoc() {
       'color:#047857;line-height:1.45">Máy điền sẵn tài khoản nhận lần hoàn trước của khách. Đổi tài khoản thì gọi khách xác minh.</div>' : '') +
     hcO('Ngân hàng <b style="color:#b3261e">*</b>', '<button class="btn gh" id="hcNh" style="margin:0;text-align:left">' +
       (f.ngan_hang ? '🏦 ' + h(f.ngan_hang) + ' (bấm để đổi)' : '🔍 Chọn ngân hàng') + '</button>') +
-    hcO('Số tài khoản <b style="color:#b3261e">*</b>', '<input class="tin" id="hcSoTk" inputmode="numeric" style="margin:0" value="' + h(f.so_tk || '') + '" placeholder="Chỉ gồm chữ số">') +
+    hcO('Số tài khoản <b style="color:#b3261e">*</b>', '<input class="tin" id="hcSoTk" data-khong-ngan="số tài khoản" inputmode="numeric" style="margin:0" value="' + h(f.so_tk || '') + '" placeholder="Chỉ gồm chữ số">') +
     hcO('Tên chủ tài khoản <b style="color:#b3261e">*</b>', '<input class="tin" id="hcTenTk" style="margin:0;text-transform:uppercase" value="' + h(f.ten_tk || '') + '" placeholder="Đúng tên trên app ngân hàng">') +
     '</div>';
   var foot = '<button class="btn" id="hcGui" style="margin:0;width:100%;min-height:50px">Gửi yêu cầu hoàn cọc</button>';

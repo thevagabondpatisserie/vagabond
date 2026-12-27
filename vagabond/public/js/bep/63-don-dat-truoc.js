@@ -1087,7 +1087,7 @@ async function sddCaiDat() {
    dde: đơn đang mở {ma, don, r, kq, ov, ghi (được sửa), dang (đang gửi)}. */
 var dde = null;
 function ddeOSo(k, nhan, gt) {
-  return sddONhap(k, nhan, gt ? money(gt) : '').replace('<input ', '<input inputmode="numeric" placeholder="0" ');
+  return sddONhap(k, nhan, gt ? money(gt) : '').replace('<input ', '<input data-oso="tien" inputmode="numeric" placeholder="0" ');
 }
 function ddeChipTt(tt, ten) {
   var m = tt === 0 ? ['#fffaeb', '#93370d'] : tt === 1 ? ['#eff8ff', '#175cd3'] : tt >= 6 ? ['#f2f4f7', '#475467'] : tt === 3 ? ['#ecfdf3', '#067647'] : ['#fef3f2', '#b42318'];

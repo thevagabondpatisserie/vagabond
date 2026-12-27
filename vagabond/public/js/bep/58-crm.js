@@ -614,7 +614,7 @@ function crmSheetBoLoc(cu, xong) {
       '<div style="display:flex;gap:8px"><input class="tin" type="date" id="crmBlTu" value="' + h(loc.lan_cuoi_tu || '') + '" style="font-size:15px;font-weight:500">' +
       '<input class="tin" type="date" id="crmBlDen" value="' + h(loc.lan_cuoi_den || '') + '" style="font-size:15px;font-weight:500"></div>' +
       '<div style="font-size:12px;color:#0B7C93;font-weight:600;margin:12px 0 6px">ĐÃ ÍT NHẤT BAO NHIÊU NGÀY CHƯA MUA</div>' +
-      '<input class="tin" type="number" inputmode="numeric" id="crmBlNgay" value="' + h(loc.chua_mua_ngay || '') + '" placeholder="Để trống là không xét" style="font-size:15px;font-weight:500">' +
+      '<input class="tin" type="text" data-oso="1" inputmode="numeric" id="crmBlNgay" value="' + h(loc.chua_mua_ngay || '') + '" placeholder="Để trống là không xét" style="font-size:15px;font-weight:500">' +
       '<div style="font-size:12px;color:#0B7C93;font-weight:600;margin:12px 0 6px">ĐÃ MUA MÓN (hoá đơn từ 08/2026)</div>' +
       /* Codex PR #505 vòng 5: món đã chọn hiện kèm ảnh món (ô 🍰 khi chưa có ảnh). */
       (loc.mon ? '<button class="btn gh" data-crmblmon="1" style="margin:0;padding:10px 12px;text-align:left;display:flex;align-items:center;gap:10px">' +
@@ -1367,7 +1367,7 @@ function crmZlMuc(ten) {
 }
 function crmZlO(id, nhan, giai, gt, kieu, them) {
   return '<div style="font-size:13px;color:#0B7C93;font-weight:700;margin:12px 0 4px">' + nhan + '</div>' +
-    '<input class="tin" id="' + id + '" ' + (kieu === 'so' ? 'type="number" inputmode="numeric"' : 'type="text"') + (them || '') + ' value="' + h(gt == null ? '' : gt) +
+    '<input class="tin" id="' + id + '" ' + (kieu === 'so' ? 'type="text" data-oso="1" inputmode="numeric"' : 'type="text"') + (them || '') + ' value="' + h(gt == null ? '' : gt) +
     '" style="font-size:15px;font-weight:500;text-align:left;padding:0 12px">' +
     '<div style="font-size:13px;color:#667085;margin-top:3px;line-height:1.4">' + giai + '</div>';
 }
@@ -1392,7 +1392,7 @@ function crmZlSheetCaiDat(k) {
     var html = '<div style="font-size:18px;font-weight:700;margin-bottom:4px">' + h(k.ten) + '</div>' +
       '<div style="font-size:13px;color:#667085;line-height:1.45">' + h(k.giai_thich || '') + '</div>' +
       crmZlMuc('Mẫu tin và lúc gửi') +
-      crmZlO('crmZlMau', 'MÃ MẪU ZALO', 'Mã mẫu tin đã đăng ký với Zalo. Đổi mã thì máy hỏi lại Zalo mẫu mới đã duyệt chưa.', k.ma_mau, 'chu', ' inputmode="numeric"');
+      crmZlO('crmZlMau', 'MÃ MẪU ZALO', 'Mã mẫu tin đã đăng ký với Zalo. Đổi mã thì máy hỏi lại Zalo mẫu mới đã duyệt chưa.', k.ma_mau, 'chu', ' data-khong-ngan="mã mẫu tin" inputmode="numeric"');
     /* v645: chữ ô số ngày do máy chủ trả theo từng kịch bản, màn không đoán theo mã. */
     if (k.nhan_ngay) html += crmZlO('crmZlNgay', h(k.nhan_ngay), h(k.goi_y_ngay || ''), k.so_ngay, 'so');
     if (k.nhan_nhac) html += crmZlO('crmZlNhac', h(k.nhan_nhac), 'Một khách nhận tối đa một tin này trong bấy nhiêu ngày.', k.nhac_lai_ngay, 'so');
@@ -1718,7 +1718,7 @@ function hngdAi(a) {
   var dat = a.duoc_dat ? '<div style="border-top:1px solid #f2f4f7;margin-top:4px">' +
     ccCongTac('data-hngdtran="1"', a.bat, 'Trần chi mỗi ngày', 'Chạm trần thì mọi việc AI tạm dừng tới ngày mai. Việc tự chạy (trả lời khách, Gợi ý cho Sales) dừng sớm ở 80% để chừa phần cho việc người bấm.') +
     '<div style="display:flex;flex-direction:row;align-items:center;gap:8px;padding:6px 0 10px"><label for="hngdUsd" style="flex:1;min-width:0;font-size:14px;color:#344054">Số USD mỗi ngày</label>' +
-    '<input id="hngdUsd" type="number" inputmode="decimal" min="0" step="0.5" value="' + h(a.tran_o == null ? '' : String(a.tran_o)) + '" placeholder="Ví dụ 5" style="width:110px;min-height:44px;font-size:16px;padding:0 10px;border:1px solid #d0d5dd;border-radius:12px">' +
+    '<input id="hngdUsd" type="text" data-oso="1" inputmode="decimal" min="0" step="0.5" value="' + h(a.tran_o == null ? '' : String(a.tran_o)) + '" placeholder="Ví dụ 5" style="width:110px;min-height:44px;font-size:16px;padding:0 10px;border:1px solid #d0d5dd;border-radius:12px">' +
     '<button type="button" class="btn" data-hngdluu="1" style="min-height:44px">Lưu</button></div>' +
     '<div style="font-size:13px;color:#93370d;background:#fffaeb;border-radius:12px;padding:8px 10px;margin-bottom:12px">Hai việc gọi cùng lúc có thể vượt trần một chút. Đặt 0 là dừng mọi việc AI trừ Trợ lý trả lời khách.</div></div>'
     : '<div style="font-size:13px;color:#475467;padding:8px 0 12px;border-top:1px solid #f2f4f7">Chỉ Giám đốc hoặc AP Giám đốc đặt được trần chi.</div>';

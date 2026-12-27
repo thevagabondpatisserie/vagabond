@@ -133,7 +133,7 @@ function muDong(vai, o) {
       (muSuaDuoc ? '' : ' disabled') +
       ' style="flex:none;width:22px;height:22px;accent-color:#0f766e">';
   } else if (o.loai === 'so') {
-    phai = '<input type="number" id="' + id + '" value="' + h(String(gt)) + '"' +
+    phai = '<input type="text" data-oso="1" id="' + id + '" value="' + h(String(gt)) + '"' +
       ' min="' + o.min + '" max="' + o.max + '" step="' + (o.buoc || 1) + '"' +
       (muSuaDuoc ? '' : ' disabled') +
       ' style="flex:none;width:88px;text-align:right;padding:8px 10px;border:1px solid #d0d5dd;border-radius:9px;font-size:14px">';

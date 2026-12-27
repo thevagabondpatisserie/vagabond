@@ -92,7 +92,7 @@ function ttnSheet() {
         }).join('');
       return '<div style="display:flex;gap:8px;align-items:center;margin-bottom:9px">' +
         '<select class="uom" data-ttnpt="' + i + '" style="flex:1;min-width:0">' + op + '</select>' +
-        '<input type="number" inputmode="numeric" class="khsx-o" data-ttnso="' + i + '" ' +
+        '<input type="text" data-oso="1" inputmode="numeric" class="khsx-o" data-ttnso="' + i + '" ' +
         'style="width:118px;text-align:right" value="' + (d.so_tien || '') + '">' +
         '<div class="del" data-ttnxoa="' + i + '">&times;</div></div>';
     }).join('');

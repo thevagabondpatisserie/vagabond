@@ -547,7 +547,7 @@ function qtySheet(title, label, def, uom) {
       '<div style="font-size:17.5px;font-weight:700;margin-bottom:12px">' + h(title) + '</div>' +
       '<div style="font-size:12px;color:#8a8f9c;margin-bottom:6px">' + h(label || '') + '</div>' +
       '<div class="qr"><div class="stp"><button data-m>&minus;</button>' +
-      '<input type="number" inputmode="decimal" id="qsv" value="' + (def || 0) + '">' +
+      '<input type="text" data-oso="1" inputmode="decimal" id="qsv" value="' + (def || 0) + '">' +
       '<button data-p>+</button></div>' + (uom ? '<div class="uml">' + h(uom) + '</div>' : '') + '</div>' +
       '<button class="btn" data-y style="margin-top:14px">Xác nhận</button>' +
       '<button class="btn gh" data-n style="margin-top:9px">Huỷ</button></div>';
@@ -1020,7 +1020,7 @@ async function scrMfgNew() {
         (r.bom ?
           '<div class="qw"><div style="flex:1;min-width:0"><div class="lb">Số lượng sẽ làm</div>' +
           '<div class="qr"><div class="stp"><button data-m="' + i + '">&minus;</button>' +
-          '<input type="number" inputmode="decimal" data-q="' + i + '" value="' + r.qty + '">' +
+          '<input type="text" data-oso="1" inputmode="decimal" data-q="' + i + '" value="' + r.qty + '">' +
           '<button data-p="' + i + '">+</button></div><div class="uml">' + h(r.uom) + '</div></div></div></div>'
           : '<div class="qw"><button class="btn gh" data-dec="' + i + '">🧾 Khai nguyên liệu đã dùng</button></div>')) +
       '</div>';
@@ -1473,7 +1473,7 @@ async function scrMfgBtp(woNames, depth) {
           '<div><div class="s1">Còn thiếu</div><div class="s2" style="color:#c93a3a">' + num(r.short) + '</div></div></div>' +
           '<div class="qw"><div style="flex:1;min-width:0"><div class="lb">Số lượng sẽ làm</div>' +
           '<div class="qr"><div class="stp"><button data-m="' + i + '">&minus;</button>' +
-          '<input type="number" inputmode="decimal" data-q="' + i + '" value="' + r.qty + '">' +
+          '<input type="text" data-oso="1" inputmode="decimal" data-q="' + i + '" value="' + r.qty + '">' +
           '<button data-p="' + i + '">+</button></div><div class="uml">' + h(r.uom) + '</div></div></div></div>' +
           '</div>';
       }).join('') +
@@ -1613,14 +1613,14 @@ function mfgSheetHoanTat(left, uom, cacDvt, maMon, tieuDe) {
       '<div style="font-size:12.5px;color:#8a8f9c;margin-bottom:12px;line-height:1.5">Nguyên liệu trừ theo số làm; thành phẩm nhập kho theo số CÂN THỰC TẾ. Hai số lệch nhau bao nhiêu, máy ghi lại bấy nhiêu.</div>' +
       '<div style="font-size:12px;color:#8a8f9c;margin-bottom:6px">Số lượng làm theo lệnh (còn lại <span id="htCon">' + num(q(left)) + '</span>)</div>' +
       '<div class="qr" style="margin-bottom:8px"><div class="stp"><button data-m1>&minus;</button>' +
-      '<input type="number" inputmode="decimal" id="htLenh" value="' + r3(left / hs) + '"><button data-p1>+</button></div>' +
+      '<input type="text" data-oso="1" inputmode="decimal" id="htLenh" value="' + r3(left / hs) + '"><button data-p1>+</button></div>' +
       sel + '</div>' + goi +
       /* v646 Cài đặt tự động hoá, luật ô số anh Việt duyệt 09/11/2026: số
          làm ra là số ĐẾM, để trống cho người nhập. Điền sẵn số lệnh thì bếp
          bấm Hoàn tất cho qua và kho thành phẩm mang số không ai cân. */
       '<div style="font-size:12px;color:#8a8f9c;margin:12px 0 6px">Thực tế cân được (bắt buộc nhập, kể cả bằng số theo lệnh)</div>' +
       '<div class="qr"><div class="stp"><button data-m2>&minus;</button>' +
-      '<input type="number" inputmode="decimal" id="htCan" value="" placeholder="Nhập số cân"><button data-p2>+</button></div>' +
+      '<input type="text" data-oso="1" inputmode="decimal" id="htCan" value="" placeholder="Nhập số cân"><button data-p2>+</button></div>' +
       '<div class="uml" id="htU2">' + h(dvt) + '</div></div>' +
       '<button class="btn gr" data-y style="margin-top:14px">✅ Hoàn tất</button>' +
       '<button class="btn gh" data-n style="margin-top:9px">Huỷ</button></div>';
@@ -2535,7 +2535,7 @@ async function scrMfgDeclare() {
       '<div class="in">' + h(st.name) + '<div class="ig">Mã: ' + h(st.code) + '</div></div></div>' +
       '<div class="qw"><div style="flex:1;min-width:0"><div class="lb">Số lượng làm được</div>' +
       '<div class="qr"><div class="stp"><button data-fm>&minus;</button>' +
-      '<input type="number" inputmode="decimal" id="mdq" value="' + st.qty + '"><button data-fp>+</button></div>' +
+      '<input type="text" data-oso="1" inputmode="decimal" id="mdq" value="' + st.qty + '"><button data-fp>+</button></div>' +
       '<div class="uml">' + h(st.stock_uom) + '</div></div></div></div></div>' +
       '<div class="sec">Nguyên liệu đã dùng</div>' +
       (st.mats.length ? st.mats.map(function (m, i) {
@@ -2547,7 +2547,7 @@ async function scrMfgDeclare() {
           '<div class="del" data-x="' + i + '">&times;</div></div>' +
           '<div class="qw"><div style="flex:1;min-width:0"><div class="lb">Số lượng đã dùng</div>' +
           '<div class="qr"><div class="stp"><button data-m="' + i + '">&minus;</button>' +
-          '<input type="number" inputmode="decimal" data-q="' + i + '" value="' + m.qty + '">' +
+          '<input type="text" data-oso="1" inputmode="decimal" data-q="' + i + '" value="' + m.qty + '">' +
           '<button data-p="' + i + '">+</button></div>' + sel + '</div></div></div></div>';
       }).join('') : '<div class="emp" style="padding:26px"><div class="e2">Chưa khai nguyên liệu nào</div></div>') +
       '<button class="btn gh" id="mdAdd">+ Thêm nguyên liệu</button>' +
@@ -2695,7 +2695,7 @@ function scrMfgLabel() {
       '<div class="bcd">' + (L.batch ? h(L.batch) : 'Ngày: ..................') + '</div></div>' +
       '<div class="card"><div class="qw"><div style="flex:1;min-width:0"><div class="lb">Số tem cần in</div>' +
       '<div class="qr"><div class="stp"><button data-m>&minus;</button>' +
-      '<input type="number" inputmode="numeric" id="mln" value="' + L.n + '"><button data-p>+</button></div>' +
+      '<input type="text" data-oso="1" inputmode="numeric" id="mln" value="' + L.n + '"><button data-p>+</button></div>' +
       '<div class="uml">tem</div></div></div></div></div>' +
       '<button class="btn gh" id="mlOne" style="margin-bottom:12px">In thử 1 tem</button>';
 

@@ -55,7 +55,7 @@ function vxDongHtml() {
     var d = XK.gio[i];
     s += '<div class="vxr"><div class="t"><b>' + h(d.ten || d.ma) + '</b>' +
       '<i>' + h(d.ma) + ' · tồn ' + vxSo(d.ton) + ' ' + h(d.dvt || '') + '</i></div>' +
-      '<input class="vxq" type="number" inputmode="decimal" min="0" step="any" ' +
+      '<input class="vxq" type="text" data-oso="1" inputmode="decimal" min="0" step="any" ' +
       'value="' + d.sl + '" data-sl="' + i + '">' +
       '<button class="vxx" data-bo="' + i + '">&times;</button></div>';
   }
@@ -1205,7 +1205,7 @@ async function scrMRView(name, T) {
       (T.hasTime ? '<div><div class="s1">' + h(T.timeLabel) + '</div><div class="s2">' + h(it.gio_can_lay ? String(it.gio_can_lay).slice(0, 5) : '-') + '</div></div>' : '') +
       '<div><div class="s1">Ngày cần</div><div class="s2">' + dmy(it.schedule_date) + '</div></div>' + (laMua && it.ncc_dat_hang ? '<div><div class="s1">Nhà cung cấp</div><div class="s2">' + h(it.ncc_dat_hang) + '</div></div>' : '') + (laMua && it.ngay_hen_giao ? '<div><div class="s1">NCC hẹn giao</div><div class="s2">' + dmy(it.ngay_hen_giao) + '</div></div>' : '') + ((dlv[it.name] || 0) > 0.0001 ? '<div><div class="s1">Đã giao</div><div class="s2">' + num(dlv[it.name] / (it.conversion_factor || 1)) + ' ' + h(it.uom) + '</div></div>' : '') + '</div>' +
       (suaSo ? '<div class="qw"><div style="flex:1;min-width:0"><div class="lb">Số lượng cần mua (gõ 0 để bỏ dòng)</div>' +
-        '<div class="qr"><div class="stp"><input type="number" inputmode="decimal" min="0" step="any" data-q="' + i + '" value="' + (it.qty || 0) + '"></div>' +
+        '<div class="qr"><div class="stp"><input type="text" data-oso="1" inputmode="decimal" min="0" step="any" data-q="' + i + '" value="' + (it.qty || 0) + '"></div>' +
         '<div class="uom" style="display:flex;align-items:center;justify-content:center">' + h(it.uom) + '</div></div></div></div>' : '') +
       (it.description && it.description.replace(/<[^>]*>/g, '').trim() && it.description.indexOf(it.item_name) < 0 ?
         '<div style="padding:10px 14px;font-size:13.5px;color:#5a6070">' + h(it.description.replace(/<[^>]*>/g, '').trim()) + '</div>' : '') +
@@ -1427,7 +1427,7 @@ async function scrRecvTransfer(mr, opt) {
         '</div>' +
         '<div class="qw"><div style="flex:1;min-width:0"><div class="lb">Số lượng thực nhận</div>' +
         '<div class="qr"><div class="stp"><button data-m="' + i + '"' + (khoa ? ' disabled' : '') + '>&minus;</button>' +
-        '<input type="number" inputmode="decimal" data-q="' + i + '" value="' + r.qty + '"' + (khoa ? ' disabled' : '') + '><button data-p="' + i + '"' + (khoa ? ' disabled' : '') + '>+</button></div>' +
+        '<input type="text" data-oso="1" inputmode="decimal" data-q="' + i + '" value="' + r.qty + '"' + (khoa ? ' disabled' : '') + '><button data-p="' + i + '"' + (khoa ? ' disabled' : '') + '>+</button></div>' +
         '<div class="uom" style="display:flex;align-items:center;justify-content:center">' + h(r.uom) + '</div></div></div></div>' +
         '</div>';
     }).join('');

@@ -1052,7 +1052,7 @@ async function scrPosBill(name) {
   if (suaMo) {
     html += '<div class="card" style="padding:12px 14px;display:grid;gap:9px">' +
       '<input class="tin" id="pbXTen" placeholder="Tên công ty trên hoá đơn" value="' + h(posSua.xh.ten || '') + '">' +
-      '<div style="display:flex;gap:8px"><input class="tin" id="pbXMst" inputmode="numeric" placeholder="Mã số thuế" value="' + h(posSua.xh.mst || '') + '" style="flex:1">' +
+      '<div style="display:flex;gap:8px"><input class="tin" id="pbXMst" data-khong-ngan="mã số thuế" inputmode="numeric" placeholder="Mã số thuế" value="' + h(posSua.xh.mst || '') + '" style="flex:1">' +
       '<button class="btn gh" id="pbXTra" style="margin:0;flex:0 0 34%">🔍 Tra MST</button></div>' +
       '<input class="tin" id="pbXDc" placeholder="Địa chỉ công ty" value="' + h(posSua.xh.dc || '') + '">' +
       '<input class="tin" id="pbXMail" placeholder="Email nhận hoá đơn điện tử" value="' + h(posSua.xh.email || '') + '"></div>';
@@ -1127,7 +1127,7 @@ async function scrPosBill(name) {
       '<div id="pbPt" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + posNutPt(dsPt, PB_PT) + '</div>' +
       '<div id="pbQr"></div>' +
       '<input class="tin" id="pbMtc" placeholder="Mã tham chiếu (biên lai thẻ, mã giao dịch...)" value="' + h((suaMo ? posSua.mtc : d.vgb_ma_tham_chieu) || '') + '">' +
-      (suaMo ? '<input class="tin" id="pbGiam" inputmode="numeric" placeholder="Giảm giá tay cả hoá đơn (đ)" value="' + (giamTayO ? money(giamTayO) : '') + '">' : '') +
+      (suaMo ? '<input class="tin" id="pbGiam" data-oso="tien" inputmode="numeric" placeholder="Giảm giá tay cả hoá đơn (đ)" value="' + (giamTayO ? money(giamTayO) : '') + '">' : '') +
       '<input class="tin" id="pbGhiChu" placeholder="Ghi chú hoá đơn" value="' + h((suaMo ? posSua.ghi_chu : d.vgb_ghi_chu) || '') + '">' +
       (suaMo && String(d.custom_nguon || '').indexOf('Tại chỗ') === 0
         ? '<input class="tin" id="pbBan" placeholder="Số bàn" value="' + h(soBan) + '">' : '') +
@@ -1835,7 +1835,7 @@ function posSheetOtp(viec) {
       '<div style="font-size:18px;font-weight:800">🔐 Cần mã OTP quản lý</div>' +
       '<div style="font-size:13.5px;color:#6b7280;margin-top:6px;line-height:1.6">' + h(viec || 'Thao tác này') +
       ' phải được quản lý duyệt. Gọi quản lý ca xin mã 6 số rồi nhập vào đây.</div>' +
-      '<input class="tin" id="otpNhap" inputmode="numeric" maxlength="6" placeholder="- - - - - -" ' +
+      '<input class="tin" id="otpNhap" data-khong-ngan="mã xác nhận" inputmode="numeric" maxlength="6" placeholder="- - - - - -" ' +
       'style="margin-top:14px;text-align:center;font-size:30px;letter-spacing:.22em;height:60px;font-weight:800">' +
       '<div style="display:flex;gap:8px;margin-top:14px">' +
       '<button class="btn gh" data-huy style="flex:1;margin:0">Thôi</button>' +
@@ -2452,7 +2452,7 @@ function tnqMo(x, cho) {
           return '<div style="font-size:13px;color:#991b1b">' + h(d.ten) + ': chưa khai tài khoản tiền, báo kế toán.</div>';
         }).join('')) +
         '<div style="font-size:14px;font-weight:700;margin:10px 0 6px">Số thu (cà đúng số này)</div>' +
-        '<input class="tin" id="tnqSo" inputmode="numeric" style="min-height:44px;font-size:18px" value="' + h(String(Math.round(so))) + '">' +
+        '<input class="tin" id="tnqSo" data-oso="tien" inputmode="numeric" style="min-height:44px;font-size:18px" value="' + h(String(Math.round(so))) + '">' +
         '<div style="font-size:13px;color:#57534e;margin:4px 0 10px">Thu đủ ' + tnqTien(tnqToiDa(x)) + ' hoặc ít hơn; không cà quá số ' +
         (tnqToiDa(x) < x.con_no - 0.5 ? 'phiếu còn phải thu' : 'còn nợ') + '. Bấm Bắt đầu cà, đợi màn báo rồi mới cà trên máy.</div>' +
         (chon ? '<button class="btn" data-tnqbd="1">Bắt đầu cà ' + tnqTien(so) + '</button>'

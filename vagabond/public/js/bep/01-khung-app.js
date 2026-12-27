@@ -530,13 +530,15 @@ function vgbODangGo(goc) {
   return o && goc && document.activeElement === o && goc.contains(o) ? o : null;
 }
 /* Tìm đúng ô đó trong bản vẽ mới: theo id, không có id thì theo một thuộc tính data- chỉ ô đó mang. */
+/* Ô số đã qua osoGan (00-nen.js) thành type="text", bản vẽ mới còn type="number": vẫn là một ô. */
+function vgbKieuO(o) { return o.__oso || o.type === 'number' || (o.getAttribute && o.getAttribute('data-oso') != null) ? 'so' : o.type; }
 function vgbTimLaiO(o, goc, moi) {
   var dau = function (v) { return '"' + String(v).replace(/["\\]/g, '\\$&') + '"'; };
   var thu = o.id ? ['[id=' + dau(o.id) + ']'] : Array.prototype.filter.call(o.attributes, function (a) { return a.name.indexOf('data-') === 0; })
     .map(function (a) { return '[' + a.name + '=' + dau(a.value) + ']'; });
   for (var i = 0; i < thu.length; i++) {
     var m = moi.querySelectorAll(thu[i]);
-    if (m.length === 1 && goc.querySelectorAll(thu[i]).length === 1 && m[0].tagName === o.tagName && m[0].type === o.type) return m[0];
+    if (m.length === 1 && goc.querySelectorAll(thu[i]).length === 1 && m[0].tagName === o.tagName && vgbKieuO(m[0]) === vgbKieuO(o)) return m[0];
   }
   return null;
 }
