@@ -5,7 +5,7 @@ const fs=require('fs'), path=require('path'), vm=require('vm'), assert=require('
 const dom=require('./dom_gia.js');
 const qsa=dom.ElementGia.prototype.querySelectorAll;
 dom.ElementGia.prototype.querySelectorAll=function(q){try{return qsa.call(this,q);}catch(e){if(/khong hieu/.test(e.message))return [];throw e;}};
-const tl=dom.taiLieuGia();tl.addEventListener=()=>{};tl.readyState='loading';
+const tl=dom.taiLieuGia();const nghe={};tl.addEventListener=(k,f)=>(nghe[k]||(nghe[k]=[])).push(f);tl.dispatchEvent=e=>(nghe[e.type]||[]).forEach(f=>f(e));tl.readyState='loading';
 tl.head=tl.head||tl.createElement('head');tl.documentElement=tl.documentElement||tl.createElement('html');
 const root=tl.createElement('div');root.id='vgb';tl.body.appendChild(root);
 const kho=()=>{const m={};return{getItem:k=>m[k]??null,setItem:(k,v)=>{m[k]=String(v);},removeItem:k=>{delete m[k];}};};

@@ -296,10 +296,7 @@ def khoi_dong():
 	vai = set(frappe.get_roles())
 	kq = _quyen_trang_chu(vai)
 	kq.update(vai=sorted(vai), kho=kho, nhom=nhom)
-	kq['quyen_nen']['doc'] = {dt: bool(frappe.db.exists("DocType", dt) and frappe.has_permission(dt, "read")) for dt in (
-		"Department", "Material Request", "Payment Entry", "Work Order",
-		"Purchase Receipt", "RnD Purchase Request", "Phieu Kiem Ke", "Sales Invoice",
-	)}
+
 	return kq
 
 
@@ -341,7 +338,13 @@ def _quyen_trang_chu(vai):
 	from vagabond.danh_ba_o import tinh_o
 	kq['atelier_tao'] = _co_atelier()
 	kq['danh_muc'] = {o['ma']: o['ten'] for o in danh_ba()}
+	kq['quyen_nen']['doc'] = {dt: bool(frappe.db.exists("DocType", dt) and frappe.has_permission(dt, "read")) for dt in (
+		"Department", "Material Request", "Payment Entry", "Work Order",
+		"Purchase Receipt", "RnD Purchase Request", "Phieu Kiem Ke", "Sales Invoice",
+	)}
 	kq['o_trang_chu'] = {'user': frappe.session.user, 'vai': sorted(vai), 'ma': tinh_o(vai, kq),
+		'quyen_nen': kq['quyen_nen'], 'brief': kq['brief'],
+		'ke_hoach_mkt': kq['ke_hoach_mkt'], 'tim_si': kq['tim_si'],
 		'danh_muc': kq['danh_muc'], 'cham_cong': kq['cham_cong'], 'ho_so_nv': kq['ho_so_nv'],
 		# None ở đây là lỗi đọc chấm công; nhân viên chưa có hồ sơ vẫn nhận dict.
 		# Không để lỗi một phần giả làm danh sách quyền thành công rồi mất Chấm công.
@@ -368,18 +371,20 @@ def _co_tim_si():
 
 
 def _co_ke_hoach_mkt():
+	# Giữ mã 0/1/2 từ cửa gốc, không ép thành bool.
 	try:
 		from vagabond import ke_hoach_marketing
-		return 1 if ke_hoach_marketing.co_ke_hoach() else 0
+		return int(ke_hoach_marketing.co_ke_hoach() or 0)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "nhan_su: o ke hoach marketing")
 		return 0
 
 
 def _co_brief():
+	# 2 là được giao theo người, khác 1 chỉ có vai người soạn.
 	try:
 		from vagabond import brief_thiet_ke
-		return 1 if brief_thiet_ke.co_brief() else 0
+		return int(brief_thiet_ke.co_brief() or 0)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "nhan_su: o brief thiet ke")
 		return 0

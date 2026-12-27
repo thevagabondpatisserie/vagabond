@@ -22,7 +22,9 @@ const k = src.lastIndexOf('\n})();');
 src = src.slice(0, k) + '\nwindow.__k = { chay: function (c) { return eval(c); } };' + src.slice(k);
 const KICH = new vm.Script(src, { filename: 'app_bep.js' });
 
-async function thay(vai) {
+async function thay(bo) {
+  /* bo là mảng vai, hoặc { vai, kd } với kd là các cờ máy chủ thật trả trong khoi_dong (brief, ke_hoach_mkt, tim_si). */
+  const vai = Array.isArray(bo) ? bo : bo.vai, kd = Array.isArray(bo) ? {} : (bo.kd || {});
   const tl = dom.taiLieuGia();
   tl.addEventListener = () => {}; tl.readyState = 'loading';
   if (!tl.head) tl.head = tl.createElement('head');
@@ -42,8 +44,9 @@ async function thay(vai) {
     URL, URLSearchParams, Blob, Intl, TextEncoder
   };
   g.window = g; g.self = g;
+  const quyen = require('./du_lieu_o_1108.cjs').tinh(vai, Object.assign({quyen_nen:null},kd));
   g.__api = m => {
-    if (m === 'vagabond.nhan_su.khoi_dong') return Promise.resolve({ kho: ['Kho A'], nhom: [], vai: vai, quyen_nen: null });
+    if (m === 'vagabond.nhan_su.khoi_dong') return Promise.resolve(Object.assign({ kho: ['Kho A'], nhom: [], vai: vai, quyen_nen: null, o_trang_chu:{user:'thu@vagabond.invalid',ma:quyen.ma,danh_muc:{}} }, kd));
     if (m === 'vagabond.khung.ds.danh_ba' || m === 'frappe.client.get_list') return Promise.resolve([]);
     if (m === 'frappe.client.get_count') return Promise.resolve(0);
     return Promise.resolve({});

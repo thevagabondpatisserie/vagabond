@@ -12,7 +12,7 @@ GOC = Path(__file__).resolve().parents[3]
 
 
 def main():
-    mau = json.loads(Path(__file__).with_name('mau_phan_quyen_a_1103.json').read_text())
+    mau = json.loads(Path(__file__).with_name('mau_phan_quyen_a_1108.json').read_text())
     rows = mau['rows']
 
     def expected(r):
@@ -32,6 +32,27 @@ def main():
     finally:
         db.DANH_BA = goc
     print('Điều kiện từng ô: %d/%d bị bắt; đã trả về bản gốc.' % (len(bat), len(goc)))
+    luat_goc = db.cac_luat
+    caught_flags = 0
+    try:
+        for key, field in [('S.coBrief', 'brief'), ('S.coKeHoach', 'ke_hoach_mkt')]:
+            for mode in ('bo_mkt', 'bo_2', 'mo_0'):
+                def hong(vai, context):
+                    q = luat_goc(vai, context)
+                    v = context.get(field)
+                    if mode == 'bo_mkt':
+                        q[key] = bool(v)
+                    elif mode == 'bo_2':
+                        q[key] = bool(v) and q['coQuyenMkt']
+                    else:
+                        q[key] = q[key] or v == 0
+                    return q
+                db.cac_luat = hong
+                assert any(set(db.tinh_o(r['vai'], r['context'])) != expected(r) for r in rows), (key, mode)
+                caught_flags += 1
+    finally:
+        db.cac_luat = luat_goc
+    print('Nhánh cờ 0/1/2: %d/6 bị bắt; đã trả về bản gốc.' % caught_flags)
     app = (GOC / 'vagabond/public/js/app_bep.js').read_text()
     healthy = subprocess.run(['node', str(Path(__file__).with_name('gia_lap_trang.js')),
                               '--phan-quyen-a', '--trang-thai'], capture_output=True, text=True, timeout=30)

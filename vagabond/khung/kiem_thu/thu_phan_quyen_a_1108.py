@@ -1,4 +1,5 @@
 """PR A: đối chiếu giao diện thật với mẫu đo ở commit gốc.
+Nền 8733e429e5464f7202790afa1d8c8a39673e4f8c.
 Đo lại: xuất app_bep.js của SHA trong mẫu ra tệp tạm; xuất các trường
  ten/vai/context của rows ra JSON tạm. Chạy NGUON_APP=<app-gốc>
  node vagabond/khung/kiem_thu/gia_lap_trang.js --phan-quyen-a <cảnh.json>.
@@ -15,7 +16,28 @@ from vagabond.danh_ba_o import DANH_BA, bo_cuc, tinh_o
 from vagabond.khung.kiem_thu.nen import ca, dung, la, nem
 
 GOC = Path(__file__).resolve().parents[3]
-MAU = Path(__file__).with_name('mau_phan_quyen_a_1103.json')
+MAU = Path(__file__).with_name('mau_phan_quyen_a_1108.json')
+
+
+def _goi():
+    env = {'ROLE_THU_MUA': 'Thu mua', 'ROLE_GIAM_DOC': 'Giám đốc'}
+    for n in ast.parse((GOC / 'vagabond/nguoi_dung.py').read_text()).body:
+        if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id in
+                ('VAI_QLND', 'VAI_QUAN_TRI', '_DAT_HANG', '_SALES', 'GOI') for t in n.targets):
+            exec(compile(ast.Module(body=[n], type_ignores=[]), 'GOI', 'exec'), env)
+    return env['GOI']
+
+
+@ca('v1108 máy chụp trả quyền Python theo đúng gói, ngữ cảnh và tài khoản của cảnh')
+def may_chup():
+    r = subprocess.run(['node', str(Path(__file__).with_name('hanh_vi') / 'may_chup_1108.cjs')],
+                       input=json.dumps({g['k']: g['vai'] for g in _goi()}),
+                       capture_output=True, text=True, timeout=120)
+    dung('máy chủ giả và kịch bản: ' + r.stderr[-3000:], r.returncode == 0)
+    if r.returncode == 0:
+        kq = json.loads(r.stdout)
+        la('đủ năm cảnh mới', kq['canh_moi'], 5)
+        dung('đã chạy cả cảnh ghi đè cũ', kq['canh_cu'] > 0)
 
 
 def _node(arg):
@@ -26,7 +48,7 @@ def _node(arg):
     return json.loads(r.stdout)
 
 
-@ca('v1103 ma trận 14 gói, chưa có gói, quản trị, vai lẻ, kiêm nhiệm và ngữ cảnh bằng commit gốc')
+@ca('v1108 ma trận 14 gói, chưa có gói, quản trị, vai lẻ, kiêm nhiệm và ngữ cảnh bằng commit gốc')
 def ma_tran():
     mau = json.loads(MAU.read_text())
     cases = []
@@ -49,13 +71,9 @@ def ma_tran():
         for k in ('bo_cuc', 'nhan'):
             la(before['ten'] + ' ' + k, after[k], mau[k][before[k]])
     # Gói ở mẫu phải còn bằng GOI hiện hành; không để mẫu vai cũ che thay đổi gói.
-    env = {'ROLE_THU_MUA': 'Thu mua', 'ROLE_GIAM_DOC': 'Giám đốc'}
-    for n in ast.parse((GOC / 'vagabond/nguoi_dung.py').read_text()).body:
-        if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id in
-                ('VAI_QLND', 'VAI_QUAN_TRI', '_DAT_HANG', '_SALES', 'GOI') for t in n.targets):
-            exec(compile(ast.Module(body=[n], type_ignores=[]), 'GOI', 'exec'), env)
-    la('đủ 14 gói', len(env['GOI']), 14)
-    la('vai của gói không đổi', {g['k']: g['vai'] for g in env['GOI']},
+    goi = _goi()
+    la('đủ 14 gói', len(goi), 14)
+    la('vai của gói không đổi', {g['k']: g['vai'] for g in goi},
        {r['ten']: r['vai'] for r in mau['rows'][:14]})
     la('mỗi mã khai một lần', len({o['ma'] for o in DANH_BA}), len(DANH_BA))
     la('phân hệ không đổi thứ tự', [p['k'] for p in bo_cuc()], [p['k'] for p in mau['bo_cuc'][0]])
@@ -71,13 +89,13 @@ def _states():
     return _STATE
 
 
-@ca('v1103 trang chủ chậm, lỗi, rỗng, thử lại, lời đáp muộn, đổi tài khoản, ô tìm và ô ghim')
+@ca('v1108 trang chủ chậm, lỗi, rỗng, thử lại, lời đáp muộn, đổi tài khoản, ô tìm và ô ghim')
 def trang_thai():
     dung('hành vi thật đạt', _states()['ok'])
 
 
 def _chung(ma, ten):
-    @ca('v1103 ai cũng vào: ' + ten)
+    @ca('v1108 ai cũng vào: ' + ten)
     def kiem():
         dung('không gói, có ô ' + ma, ma in tinh_o([], {'cham_cong': {}}))
         dung('máy chủ hỏng vẫn có ô ' + ma, ma in _states()['chung'])
@@ -107,7 +125,7 @@ def _nhan_su():
     return nhan_su
 
 
-@ca('v1103 API dùng phiên và vai thật, không nhận tên người hay vai do trình duyệt gửi')
+@ca('v1108 API dùng phiên và vai thật, không nhận tên người hay vai do trình duyệt gửi')
 def cua_may_chu():
     import types
     import frappe
@@ -123,7 +141,7 @@ def cua_may_chu():
         nem('khách chưa đăng nhập bị chặn', nhan_su.o_duoc_vao)
 
 
-@ca('v1103 boot ghép quyền từ vai và ngữ cảnh máy chủ, không nhận vai từ trình duyệt')
+@ca('v1108 boot ghép quyền từ vai và ngữ cảnh máy chủ, không nhận vai từ trình duyệt')
 def boot_ghep():
     import sys
     import types
@@ -143,12 +161,16 @@ def boot_ghep():
         stack.enter_context(patch.object(frappe, 'get_all', return_value=[]))
         stack.enter_context(patch.object(frappe, 'has_permission', return_value=False, create=True))
         stack.enter_context(patch.object(frappe.db, 'exists', return_value=False, create=True))
-        for name, value in [('_cham_cong', {'ql_nv': 1}), ('_ho_so_nv', None), ('_co_brief', 1),
+        for name, value in [('_cham_cong', {'ql_nv': 1}), ('_ho_so_nv', None), ('_co_brief', 2),
                             ('_co_ke_hoach_mkt', 0), ('_co_tim_si', 0), ('_co_tai_chinh', False),
                             ('_co_atelier', False)]:
             stack.enter_context(patch.object(nhan_su, name, return_value=value))
         stack.enter_context(patch.object(ds, 'danh_ba', return_value=[{'ma':'DMSP','ten':'Sản phẩm thử'}]))
         kq = nhan_su.khoi_dong()
+        for field in ('quyen_nen', 'brief', 'ke_hoach_mkt', 'tim_si'):
+            la('boot có ngữ cảnh ' + field, kq['o_trang_chu'][field], kq[field])
+            la('thử lại có ngữ cảnh ' + field, nhan_su.o_duoc_vao()[field],
+               kq[field])
         la('đúng người', kq['o_trang_chu']['user'], 'thu@example.invalid')
         la('cùng phép thuần', kq['o_trang_chu']['ma'], tinh_o(['Sales User'], kq))
         dung('ngữ cảnh được giao brief', 'BRIEF' in kq['o_trang_chu']['ma'])
@@ -158,3 +180,26 @@ def boot_ghep():
         dung('không báo lỗi khi chưa có hồ sơ nhân viên', not kq['o_trang_chu']['loi'])
         with patch.object(nhan_su, '_cham_cong', return_value=None):
             dung('lỗi đọc chấm công phải dùng dự phòng', nhan_su.o_duoc_vao()['loi'])
+
+
+@ca('v1108 boot giữ nguyên lý do 0/1/2 của Brief và Kế hoạch, không ép bool')
+def co_theo_nguoi():
+    import sys
+    import types
+    nhan_su = _nhan_su()
+    import vagabond
+    for flag in (0, 1, 2):
+        brief = types.SimpleNamespace(co_brief=lambda: flag)
+        ke_hoach = types.SimpleNamespace(co_ke_hoach=lambda: flag)
+        with patch.dict(sys.modules, {'vagabond.brief_thiet_ke': brief, 'vagabond.ke_hoach_marketing': ke_hoach}), \
+                patch.object(vagabond, 'brief_thiet_ke', brief, create=True), \
+                patch.object(vagabond, 'ke_hoach_marketing', ke_hoach, create=True):
+            la('mã brief', nhan_su._co_brief(), flag)
+            la('mã kế hoạch', nhan_su._co_ke_hoach_mkt(), flag)
+
+
+@ca('v1108 toàn trang và tập API bằng nền, quyền chậm, thử lại, nền và đang gõ')
+def toan_trang():
+    r = subprocess.run(['node', str(Path(__file__).with_name('hanh_vi') / 'toan_trang_1108.cjs')],
+                       capture_output=True, text=True, timeout=120)
+    dung('hành vi toàn trang: ' + r.stderr[-3000:], r.returncode == 0)

@@ -4558,10 +4558,18 @@ function reset(fn) {
    Ngay 23/08/2026 dinh dung loi do: __boot goi reset(scrHome) roi mo ngay
    man theo dia chi, nhung scrHome ve THAT muon hon va de len man vua mo,
    nen F5 tai /don-da-huy van ra trang chu. */
+/* Mở ô chung/chuông trong lúc khởi động: màn con đọc vai sau cùng lời đáp,
+   không tự khởi động lần hai hay vẽ với vai rỗng. Bỏ lượt đã chuyển đi. */
+function vgbSauKhoiDong(f, lan) {
+  return function () {
+    return MASTER_NAP.p.then(function () { if (lan === VGB_SO_VE && S.stack[S.stack.length - 1] === f) return f(); });
+  };
+}
 function render() {
   var f = S.stack[S.stack.length - 1]; VGB_SO_VE++; VGB_DA_GO = [];
   if (!f) return;
   var lan = VGB_SO_VE, p;
+  if (MASTER_NAP && MASTER_NAP.user === S.user && f !== scrHome) f = vgbSauKhoiDong(f, lan);
   try { p = f(); } catch (e) { vgbManHong(e, lan); return; }
   /* v913: van tra NGUYEN promise cho nguoi goi (__boot con await), chi gan them
      mot lop bat loi de man khong dung mai o dong ho cat. */
@@ -5001,7 +5009,16 @@ document.addEventListener('input', vgbGhiGo, true);
 document.addEventListener('change', vgbGhiGo, true);
 
 /* ---------- 4. Master data ---------- */
-async function loadMasters() {
+var MASTER_NAP = null;
+function loadMasters() {
+  syncUser();
+  if (MASTER_NAP && MASTER_NAP.user === S.user) return MASTER_NAP.p;
+  var nap = {user:S.user};
+  nap.p = loadMastersDoc().finally(function () { if (MASTER_NAP === nap) MASTER_NAP = null; });
+  MASTER_NAP = nap;
+  return nap.p;
+}
+async function loadMastersDoc() {
   syncUser();
   var quyen = tcCuaQuyen();
   if (S.wh.length && S.masterUser === S.user) return;
@@ -5010,7 +5027,6 @@ async function loadMasters() {
   try { _kd = await api('vagabond.nhan_su.khoi_dong', {}); } catch (e) { _kd = null; }
   if (S.user !== masterUser || TC_QUYEN.luot !== quyenLuot) return;
   tcNhanQuyen(_kd && _kd.o_trang_chu, masterUser, quyenLuot);
-  tcVeQuyen();
   S.quyenNen = _kd && _kd.quyen_nen || null;
   /* v701: hồ sơ nhân sự của chính người này (ô Hồ sơ nhân sự của tôi trên trang chủ). */
   S.hoSoNv = _kd && _kd.ho_so_nv || null;
@@ -5249,7 +5265,7 @@ var TC_DU_PHONG = {"nhom": [{"k": "DH", "ten": "Đặt hàng", "icon": "🛒", "
    đăng nhập là bỏ hết. Con số trên ô chỉ để HIỆN, không dùng quyết định quyền,
    tiền hay ghi sổ; màn nào cũng tự đọc lại máy chủ khi mở. Số còn mới dưới
    TC_GIU_MS thì không đếm lại, bấm Trang chủ liền tay không tốn lượt gọi. */
-/* v1103: danh sách máy chủ là nguồn quyết định ô. Bản dự phòng do Python
+/* v1108: danh sách máy chủ là nguồn quyết định ô. Bản dự phòng do Python
    sinh lúc ghép app chỉ gồm ô chung, không lưu quyền vào localStorage. */
 var TC_QUYEN_GIU_MS = 5 * 60 * 1000;
 var TC_QUYEN = { user: null, ma: {}, trang_thai: 'cho', luot: 0 };
@@ -5286,6 +5302,7 @@ function tcNhanQuyen(kq, user, luot, giuCu) {
     if (!giuCu) tcLoiQuyen(); return false;
   }
   var cu = Object.keys(q.ma).sort().join('|');
+  var nenCu = JSON.stringify([S.roles, S.quyenNen, S.chamCong, S.hoSoNv, S.coBrief, S.coKeHoach, S.coTimSi, VGB_KHUNG_CO]);
   q.ma = {};
   kq.ma.forEach(function (k) { if (typeof k === 'string') q.ma[k] = true; });
   q.trang_thai = 'xong'; q.luc = Date.now();
@@ -5293,7 +5310,12 @@ function tcNhanQuyen(kq, user, luot, giuCu) {
   if (Array.isArray(kq.vai)) S.roles = kq.vai;
   if (Object.prototype.hasOwnProperty.call(kq, 'cham_cong')) S.chamCong = kq.cham_cong;
   if (Object.prototype.hasOwnProperty.call(kq, 'ho_so_nv')) S.hoSoNv = kq.ho_so_nv;
-  return cu !== Object.keys(q.ma).sort().join('|');
+  if (Object.prototype.hasOwnProperty.call(kq, 'quyen_nen')) S.quyenNen = kq.quyen_nen;
+  if (Object.prototype.hasOwnProperty.call(kq, 'brief')) S.coBrief = kq.brief;
+  if (Object.prototype.hasOwnProperty.call(kq, 'ke_hoach_mkt')) S.coKeHoach = kq.ke_hoach_mkt;
+  if (Object.prototype.hasOwnProperty.call(kq, 'tim_si')) S.coTimSi = kq.tim_si;
+  return cu !== Object.keys(q.ma).sort().join('|') ||
+    nenCu !== JSON.stringify([S.roles, S.quyenNen, S.chamCong, S.hoSoNv, S.coBrief, S.coKeHoach, S.coTimSi, VGB_KHUNG_CO]);
 }
 function tcLoiQuyen() {
   var q = tcCuaQuyen(); q.ma = {}; q.trang_thai = 'loi';
@@ -5309,11 +5331,12 @@ function tcBaoQuyen() {
 async function tcVeQuyen() {
   if (S.stack[S.stack.length - 1] !== scrHome) return;
   var u = S.user, luot = TC_LUOT;
-  var html = await tcDungHtml({});
-  if (u === S.user && tcConO(luot)) tcDoiDanhSach(html);
+  var can = {}, html = await tcDungHtml(can);
+  if (u === S.user && tcConO(luot)) { tcDoiDanhSach(html); TC_NEN = tcNapNen(can); }
 }
 function tcDoiDanhSach(html) {
-  /* Quyền về muộn: giữ ô tìm đang gõ, chỉ thay lưới và danh bạ nguồn. */
+  /* Chạy lại đầy đủ khung và các móc sau vẽ. Đưa cả ô tìm vào frame để
+     vgbVeGiuO giữ nguyên nút DOM đang gõ, không focus lại hay ngắt telex. */
   if (!document.getElementById('vgbDuoi')) { scrHomeVe(html); return; }
   var t = document.createElement('div'); t.innerHTML = html;
   VGB_DONG_GOC = {};
@@ -5321,7 +5344,16 @@ function tcDoiDanhSach(html) {
     var badge = el.querySelector('.bdg');
     VGB_DONG_GOC[el.dataset.go] = {html: el.outerHTML, cnt: badge ? (+badge.textContent || 0) : 0};
   });
-  vgbGomNhom();
+  var body = document.getElementById('vgbBody'), tim = document.getElementById('vgbTim');
+  var chu = tim ? tim.value : '', cuon = body.scrollTop;
+  scrHomeVe(body.innerHTML);
+  tim = document.getElementById('vgbTim');
+  if (tim) {
+    tim.value = chu;
+    tim.oninput = tim.onsearch = function () { vgbVeTim(this.value); };
+    if (chu) vgbVeTim(chu);
+  }
+  vgbTraCuon(document.getElementById('vgbBody'), cuon);
 }
 async function tcThuLaiQuyen(nen) {
   var q = tcCuaQuyen();
@@ -5375,10 +5407,16 @@ function tcConO(luot) {
   return luot === TC_LUOT && S.stack[S.stack.length - 1] === scrHome;
 }
 async function tcNapNen(can) {
+  if (TC_DANG) await TC_DANG;
   var d = tcDemCua();
   var thieu = Object.keys(can).some(function (k) { return !Object.prototype.hasOwnProperty.call(d.kq, k); });
   if (!TC_DANG && (thieu || Date.now() - d.luc >= TC_GIU_MS)) {
-    var p = tcDemHet(can);
+    var doc = can;
+    if (Date.now() - d.luc < TC_GIU_MS) {
+      doc = {};
+      Object.keys(can).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(d.kq, k)) doc[k] = can[k]; });
+    }
+    var p = tcDemHet(doc);
     TC_DANG = p;
     p.then(function () { if (TC_DANG === p) TC_DANG = null; });
   }
@@ -5398,6 +5436,7 @@ async function scrHome() {
   syncUser();
   var user = S.user;
   var luot = ++TC_LUOT;
+  TC_PHU = {};
   TC_DEM_VIEC = window.vgbChuongHoi ? window.vgbChuongHoi(true) : null;
   if (TC_DEM_VIEC) TC_DEM_VIEC.catch(function () { });
   var quyen = tcCuaQuyen();
@@ -5486,7 +5525,7 @@ async function tcDungHtml(can) {
     html += '<div class="sec">Duyệt chi</div><div class="card">' +
       card('✍️', 'Duyệt phiếu chi', myPayRoleLabel(), n[3], 'PAY', false) + '</div>';
   }
-  if (tcCoBatKy(["KIT","MFG","KHSX","TIEC","EVSAP","CTBOM","DXCT","INGIAY","BILLBEP"])) {
+  if (tcCo("KIT")) {
     var kcn = 0;
     try {
       var kdd = await tcGoi(can, 'mr_bep_hom_nay', function () { return nenDemDanhSach('Material Request', { fields: ['name', 'trang_thai_bep'], filters: { material_request_type: 'Manufacture', docstatus: 1, schedule_date: ['<=', today()] }, limit_page_length: 0 }); }, []);
@@ -5559,7 +5598,7 @@ async function tcDungHtml(can) {
   try { kkn = (await tcGoi(can, 'ds_Phieu_Kiem_Ke', function () { return nenDemDanhSach('Phieu Kiem Ke', { fields: ['name'], filters: { trang_thai: 'Đang kiểm' }, limit_page_length: 0 }); }, [])).length; } catch (e) { }
   html += '<div class="sec">Kiểm kê</div><div class="card">' +
     card('\ud83d\udccb', 'Kiểm kê kho', 'Quét mã, đếm hàng thực tế trong kho', kkn, 'KK') + '</div>';
-  if (tcCoBatKy(["POS","HTK","QLDT","EVT","TQV","OTP","GMBQR","BTM","DGQ","TDW","KM","CN","SOTANG","SODU","DATBAN","DDT","KSK","BSI","BSIKH","BGSI","DTREO","DSCK","PHHUY","BNTM"])) {
+  if (tcCo("POS")) {
     var dsn = 0, dtn = 0, phCho = 0, phTreo = 0, dbn = 0;
     /* v611: số đặt bàn còn chờ xác nhận, máy chủ đếm (dat_ban.dem_cho_xac_nhan). */
     /* v729: số hội thoại khách chưa trả lời trên ô Chat tư vấn khách (máy chủ đếm, hộp thư tắt thì 0). */
@@ -5772,17 +5811,17 @@ async function tcDungHtml(can) {
        Hong thi bang 0 chu khong chan trang chu: mot phep dem hong khong
        duoc lam ca man hinh trang. Cung mot nep voi bcSoHomNay. */
     var htChoChi = 0;
-    try { if (nenCoQuyen('ban_hang')) htChoChi = (await tcGoi(can, 'hoan_tien.dem_cho_chi', function () { return api('vagabond.hoan_tien.dem_cho_chi', {}); }, {})).cho_chi || 0; } catch (e) { }
+    try { if (tcCo('TRUKHO') && nenCoQuyen('ban_hang')) htChoChi = (await tcGoi(can, 'hoan_tien.dem_cho_chi', function () { return api('vagabond.hoan_tien.dem_cho_chi', {}); }, {})).cho_chi || 0; } catch (e) { }
     /* Don hang tang cho giam doc duyet. So lay tu MAY CHU, cung nguyen tac
        voi badge phieu hoan: man hinh chi duoc HIEN so, khong tu dem. */
     var tgCho = 0, tgQuaHan = 0;
     try {
-      var tg = nenCoQuyen('ban_hang') ? await tcGoi(can, 'hang_tang.dem_cho_duyet', function () { return api('vagabond.hang_tang.dem_cho_duyet', {}); }, {}) : {};
+      var tg = tcCo('TRUKHO') && nenCoQuyen('ban_hang') ? await tcGoi(can, 'hang_tang.dem_cho_duyet', function () { return api('vagabond.hang_tang.dem_cho_duyet', {}); }, {}) : {};
       tgCho = tg.cho || 0; tgQuaHan = tg.qua_han || 0;
     } catch (e) { }
     /* v550: so hoa don ghi so luc kho chua co hang, lay tu may chu. */
     var tkCho = 0;
-    try { tkCho = (await tcGoi(can, 'tru_kho_bu.dem_chua_tru_kho', function () { return api('vagabond.tru_kho_bu.dem_chua_tru_kho', {}); }, {})).so || 0; } catch (e) { }
+    try { if (tcCo('TRUKHO')) tkCho = (await tcGoi(can, 'tru_kho_bu.dem_chua_tru_kho', function () { return api('vagabond.tru_kho_bu.dem_chua_tru_kho', {}); }, {})).so || 0; } catch (e) { }
     html += '<div class="sec">Kế toán</div><div class="card">' +
       card('🧾', 'Hoá đơn bán ra', 'Lọc theo điểm bán và trạng thái hoá đơn điện tử', 0, 'HDBAN') +
       (tcCoBatKy(["DSCK"]) ? card('🏦', 'Đối soát chuyển khoản', 'Bill quầy chuyển khoản chưa khớp tiền, gắn cả khoản khách chuyển thẳng vào tài khoản công ty', 0, 'DSCK') : '') +
@@ -5965,6 +6004,14 @@ async function tcDungHtml(can) {
   return html;
 }
 
+// Chỉ các lượt đọc phụ của Trang chủ, dùng chung trong một lần mở và các lần
+// vẽ lại vì quyền về. Không nhớ thao tác ghi hoặc API của màn khác.
+var TC_PHU = {};
+function tcDocPhu(m, a) {
+  var k = JSON.stringify([S.user, m, a]);
+  if (!TC_PHU[k]) TC_PHU[k] = api(m, a);
+  return TC_PHU[k];
+}
 function scrHomeVe(html) {
   var b = frame(APPNAME, html);
   b.onclick = function (e) {
@@ -5999,7 +6046,7 @@ function scrHomeVe(html) {
 var VGB_KHUNG_CO = null;
 
 async function vgbNapKhungCo() {
-  /* v1103: nhận cùng lời đáp quyền trang chủ, không hỏi danh bạ lần hai. */
+  /* v1108: nhận cùng lời đáp quyền trang chủ, không hỏi danh bạ lần hai. */
 }
 
 /* Chip do canh bao han muc mua vu (anh Viet chot 18/08/2026).
@@ -6013,7 +6060,7 @@ async function mvChipCanhBao() {
   var o = document.getElementById('mvCanhBao');
   if (!o) return;
   var kq;
-  try { kq = await api('vagabond.mua_vu.canh_bao', {}); } catch (e) { return; }
+  try { kq = await tcDocPhu('vagabond.mua_vu.canh_bao', {}); } catch (e) { return; }
   if (!kq || !kq.so) return;
   var lo = (kq.ds || []).filter(function (x) { return x.ban_lo; });
   var it = (kq.ds || []).filter(function (x) { return !x.ban_lo; });
@@ -6047,7 +6094,7 @@ async function bcSoHomNay() {
   var el2 = document.querySelector('[data-nhom="BC"] .gs');
   if (!el && !el2) return;
   try {
-    var kq = await api('vagabond.bao_cao.danh_sach', { ky: 'ngay' });
+    var kq = await tcDocPhu('vagabond.bao_cao.danh_sach', { ky: 'ngay' });
     var chu = 'Hôm nay ' + money(kq.tong_doanh_thu) + ' đ · ' + money(kq.so_hoa_don) + ' hoá đơn';
     if (el) el.textContent = chu;
     if (el2) el2.textContent = money(kq.tong_doanh_thu) + ' đ hôm nay';
@@ -32104,7 +32151,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1103';
+var APPVER = '1108';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -71689,7 +71736,7 @@ async function bsSoTrangChu() {
   var el = document.querySelector('[data-go="BCSANG"]');
   if (!el) return;
   try {
-    var r = await api('vagabond.phan_tich.dem_trang_chu', {});
+    var r = await tcDocPhu('vagabond.phan_tich.dem_trang_chu', {});
     var h2 = el.querySelector('.h2');
     if (h2) h2.textContent = r.dang_dung ? 'Đang dựng bảng hôm nay...'
       : (r.can_giao ? r.can_giao + ' việc cần giao' : 'Không có việc mới cần giao') + (r.tre ? ' · ' + r.tre + ' việc trễ hạn' : '');

@@ -33,7 +33,7 @@ export function taoKho(moiTruong) {
        giờ HIỆN TẠI (bài học #205: không dùng bản chụp giờ lúc tải trang). */
     nhip: 0,
     CAKES: cakesGoc(),
-    TODAY: {}, TRUOC: {}, TRUOC_RF: {}, TRUOC_MAI: {}, TRUOC_XA: {}, NHAN_XA: {}, MO_XA: null, DBT: {}, chiHien: false, tonNapXong: false, tonLoi: false, tonDaThu: false, gioTon: null,
+    TODAY: {}, TRUOC: {}, TRUOC_RF: {}, TRUOC_MAI: {}, TRUOC_XA: {}, NHAN_XA: {}, XA_THANG: {}, MO_XA: null, DBT: {}, chiHien: false, tonNapXong: false, tonLoi: false, tonDaThu: false, gioTon: null,
     MUA: {co: 0, mon: []}, muaDaTai: false,
     STORE: {quay: []}, storeLoi: false, storeDaTai: false, quayChon: '', nhomQuay: '', tangQuay: '', timQuay: '',
     /* v980: bảng Tìm món toàn trang (tim-mon.js). */
@@ -249,7 +249,10 @@ export function taoKho(moiTruong) {
     const da = S.NHAN_XA[id];
     if (!da || !ngayXaMo(i)) return 0;
     const iso = isoNgayThu(i);
-    return iso in da ? da[iso] : S.MO_XA.tran;
+    if (iso in da) return da[iso];
+    /* v1100: tháng đã duyệt menu mỗi mã một số riêng; máy chủ gửi số của từng tháng. */
+    const thang = S.XA_THANG[id];
+    return thang ? thang[iso.slice(0, 7)] || 0 : S.MO_XA.tran;
   }
   function soThuong(id, i) {
     if (i > SO_NGAY_DAT_TRUOC) return soXa(id, i);
@@ -1782,9 +1785,9 @@ export function taoKho(moiTruong) {
       }));
       S.TRUOC_MAI = sMai; S.TRUOC_XA = sXa;
       /* v1096: ngày xa (từ ngày thứ tư) theo trần mỗi ngày. */
-      const xaNgay = {};
-      dt.forEach(g => (g.sizes || []).forEach(y => { if (y.xa_ngay) xaNgay[y.ma] = y.xa_ngay; }));
-      S.NHAN_XA = xaNgay;
+      const xaNgay = {}, xaThang = {};
+      dt.forEach(g => (g.sizes || []).forEach(y => { if (y.xa_ngay) { xaNgay[y.ma] = y.xa_ngay; xaThang[y.ma] = y.xa_thang; } }));
+      S.NHAN_XA = xaNgay; S.XA_THANG = xaThang;
       S.MO_XA = (m.dat_truoc && m.dat_truoc.xa) || null;
       /* v671 (Minh Vũ 18/11/2026): món của đợt Đặc biệt tuần này máy chủ trả riêng,
          theo đợt, không cần tồn tủ hay Đủ decor. Chỉ vào danh mục và bảng size

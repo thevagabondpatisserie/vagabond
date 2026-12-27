@@ -18,7 +18,7 @@ def _user(tag):
     return u
 
 
-@ca('v1103 tài khoản giả đổi vai, mở lại đọc vai thật; không lấy quyền của tài khoản trước')
+@ca('v1108 tài khoản giả đổi vai, mở lại đọc vai thật; không lấy quyền của tài khoản trước')
 def quyen_phien():
     a = _user(uuid.uuid4().hex[:10])
     b = _user(uuid.uuid4().hex[:10])
@@ -59,18 +59,23 @@ def quyen_phien():
             frappe.set_user(goc)
 
 
-@ca('v1103 cùng vai nhưng khác người được giao: ô và cửa Brief, Kế hoạch, Tài chính theo người thật')
-def quyen_theo_nguoi():
+@ca('v1108 cùng vai nhưng khác người được giao: ô và cửa Brief, Kế hoạch, Tài chính theo người thật')
+def quyen_theo_nguoi(vai=None):
     from contextlib import ExitStack
     from vagabond import brief_thiet_ke as brief, ke_hoach_marketing as kh, tai_chinh as tc
     from vagabond.khung.kiem_that.thu_de_xuat_mon_732 import _nem
     a, b = _user(uuid.uuid4().hex[:10]), _user(uuid.uuid4().hex[:10])
     goc = frappe.session.user
+    if vai:
+        a.add_roles(vai)
+        b.add_roles(vai)
+        frappe.clear_cache(user=a.name)
+        frappe.clear_cache(user=b.name)
     la('hai tài khoản cùng vai', sorted(frappe.get_roles(a.name)), sorted(frappe.get_roles(b.name)))
 
     def fixture(dt, **data):
         # Chỉ dựng dữ liệu đầu vào giả, không chạy luồng gửi tin/giao việc thật.
-        name = 'QA1103-' + uuid.uuid4().hex
+        name = 'QA1108-' + uuid.uuid4().hex
         d = frappe.get_doc(dict(doctype=dt, name=name, owner=b.name, docstatus=0,
                                creation=frappe.utils.now_datetime(), modified=frappe.utils.now_datetime(),
                                modified_by=b.name, **data))
@@ -96,8 +101,8 @@ def quyen_theo_nguoi():
         try:
             for user, allowed in [(a.name, True), (b.name, False)]:
                 frappe.set_user(user)
-                la('brief theo người', bool(brief.co_brief()), allowed)
-                la('kế hoạch theo người', bool(kh.co_ke_hoach()), allowed)
+                la('brief theo người', brief.co_brief(), 2 if allowed else (1 if vai else 0))
+                la('kế hoạch theo người', kh.co_ke_hoach(), 2 if allowed else (1 if vai else 0))
                 la('tài chính theo người', bool(tc.co_quyen()), allowed)
                 ma = nhan_su.o_duoc_vao()['ma']
                 for code in ('BRIEF', 'KHMKT', 'TCTQ'):
@@ -107,9 +112,19 @@ def quyen_theo_nguoi():
                     la('cửa kế hoạch thật', kh.chi_tiet(km)['name'], km)
                     la('cửa tài chính thật', tc.cai_dat()['la_giam_doc'], 0)
                 else:
-                    _nem('chặn brief người khác', lambda: brief.chi_tiet(bm), frappe.PermissionError)
-                    _nem('chặn kế hoạch người khác', lambda: kh.chi_tiet(km), frappe.PermissionError)
+                    if vai:
+                        # Nền cho Sales Manager soạn/xem màn; PR A chỉ thay ô hiện.
+                        la('cửa brief của vai soạn giữ nguyên', brief.chi_tiet(bm)['name'], bm)
+                        la('cửa kế hoạch của vai lập giữ nguyên', kh.chi_tiet(km)['name'], km)
+                    else:
+                        _nem('chặn brief người khác', lambda: brief.chi_tiet(bm), frappe.PermissionError)
+                        _nem('chặn kế hoạch người khác', lambda: kh.chi_tiet(km), frappe.PermissionError)
                     _nem('chặn tài chính người khác', tc.cai_dat, frappe.PermissionError)
         finally:
             frappe.set_user(goc)
     # Framework nen rollback điểm lưu, kể cả ca ném lỗi; mọi bản ghi được đăng ký ở trên.
+
+
+@ca('v1108 Sales Manager: chưa được giao không thấy Brief/Kế hoạch, được giao thấy; cửa màn giữ như nền')
+def sales_manager_theo_nguoi():
+    quyen_theo_nguoi('Sales Manager')

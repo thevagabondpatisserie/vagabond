@@ -1,6 +1,6 @@
-"""Danh bạ ô trang chủ v1103. Phép thuần, không nhập Frappe.
+"""Danh bạ ô trang chủ v1108. Phép thuần, không nhập Frappe.
 
-Giữ nguyên điều kiện của 445de8d85645e6139e0032f1c4247d2641e74a73.
+Giữ nguyên điều kiện của 8733e429e5464f7202790afa1d8c8a39673e4f8c.
 Các luật có tên cũ giúp đối chiếu; chỉ mô đun này quyết ô được vẽ.
 vi_tri: phân hệ, thứ tự ô, các cặp (nhóm nhỏ, thứ tự trong nhóm).
 Các mã không còn ô ở nền vẫn giữ với điều kiện hoac rỗng (không cấp).
@@ -311,8 +311,8 @@ DANH_BA = (
     {'ma': 'CRMHQ', 'ten': 'Hiệu quả chiến dịch', 'vi_tri': [['MKT', 3, [(1, 3)]]], 'dieu_kien': ['hoac', ['va', ['va', ['luat', 'coQuyenCrm'], ['luat', 'coQuyenMkt']]]], 'ai_cung_vao': False},
     {'ma': 'CRMZL', 'ten': 'Tin Zalo tự động', 'vi_tri': [['MKT', 4, [(2, 0)]]], 'dieu_kien': ['hoac', ['va', ['va', ['luat', 'coQuyenCrm'], ['luat', 'coQuyenMkt']]]], 'ai_cung_vao': False},
     {'ma': 'MAUZL', 'ten': 'Mẫu tin Zalo', 'vi_tri': [['MKT', 5, [(2, 1)]]], 'dieu_kien': ['hoac', ['va', ['va', ['luat', 'coQuyenCrm'], ['luat', 'coQuyenMkt']]]], 'ai_cung_vao': False},
-    {'ma': 'KHMKT', 'ten': 'Kế hoạch marketing', 'vi_tri': [['MKT', 6, [(0, 0)]]], 'dieu_kien': ['hoac', ['va', ['hoac', ['hoac', ['luat', 'S.coKeHoach'], ['luat', 'S.coBrief']], ['luat', 'S.coTimSi']], ['luat', 'S.coKeHoach']]], 'dieu_kien_nguoi': 'ke_hoach_marketing.co_ke_hoach: người có việc được giao', 'ai_cung_vao': False},
-    {'ma': 'BRIEF', 'ten': 'Brief thiết kế', 'vi_tri': [['MKT', 7, [(0, 1)]]], 'dieu_kien': ['hoac', ['va', ['hoac', ['hoac', ['luat', 'S.coKeHoach'], ['luat', 'S.coBrief']], ['luat', 'S.coTimSi']], ['luat', 'S.coBrief']]], 'dieu_kien_nguoi': 'brief_thiet_ke.co_brief: người được giao brief', 'ai_cung_vao': False},
+    {'ma': 'KHMKT', 'ten': 'Kế hoạch marketing', 'vi_tri': [['MKT', 6, [(0, 0)]]], 'dieu_kien': ['hoac', ['va', ['hoac', ['hoac', ['luat', 'S.coKeHoach'], ['luat', 'S.coBrief']], ['luat', 'S.coTimSi']], ['luat', 'S.coKeHoach']]], 'dieu_kien_nguoi': 'ke_hoach_marketing.co_ke_hoach: 2 được giao việc; 1 vai lập phải thuộc Marketing', 'ai_cung_vao': False},
+    {'ma': 'BRIEF', 'ten': 'Brief thiết kế', 'vi_tri': [['MKT', 7, [(0, 1)]]], 'dieu_kien': ['hoac', ['va', ['hoac', ['hoac', ['luat', 'S.coKeHoach'], ['luat', 'S.coBrief']], ['luat', 'S.coTimSi']], ['luat', 'S.coBrief']]], 'dieu_kien_nguoi': 'brief_thiet_ke.co_brief: 2 được giao brief; 1 vai soạn phải thuộc Marketing', 'ai_cung_vao': False},
     {'ma': 'BAIDANG', 'ten': 'Bài đăng mạng xã hội', 'vi_tri': [['MKT', 8, [(3, 0)]]], 'dieu_kien': ['hoac', ['va', ['va', ['luat', 'coQuyenBaiDang'], ['luat', 'coQuyenMkt']]]], 'ai_cung_vao': False},
     {'ma': 'QCMETA', 'ten': 'Quảng cáo Meta', 'vi_tri': [['MKT', 9, [(3, 1)]]], 'dieu_kien': ['hoac', ['va', ['va', ['luat', 'coQuyenQcMeta'], ['hoac', ['hoac', ['hoac', ['luat', 'coQuyenMkt'], ['vai', 'Accounts User']], ['vai', 'Accounts Manager']], ['vai', 'AP Kiểm soát (FIN)']]]]], 'ai_cung_vao': False},
     {'ma': 'GRABLAI', 'ten': 'Lãi và quảng cáo Food App', 'vi_tri': [['MKT', 10, [(4, 0)]]], 'dieu_kien': ['hoac', ['va', ['luat', 'coQuyenGrabLai']]], 'ai_cung_vao': False},
@@ -470,9 +470,12 @@ def cac_luat(vai, ngu_canh):
     for k, field in [('ccDy', 'duyet'), ('ccXl', 'xep'), ('ccBc', 'bang')]:
         q[k] = q['ccQl'] if cc.get(field) is None else _co_so(cc[field])
     q['coNs'] = any(q[k] for k in ('ccQl', 'coQuyenHRM', 'coQuyenTuyenDung', 'coMoCaiDatNs', 'nvXem'))
-    for k, field in [('S.coKeHoach', 'ke_hoach_mkt'), ('S.coBrief', 'brief'), ('S.coTimSi', 'tim_si'),
+    for k, field in [('S.coTimSi', 'tim_si'),
                      ('S.hoSoNv', 'ho_so_nv'), ('S.chamCong', 'cham_cong')]:
         q[k] = _co_js(c.get(field))
+    # 2: được giao việc; 1: vai người soạn, phải thuộc nhóm Marketing.
+    for k, field in [('S.coKeHoach', 'ke_hoach_mkt'), ('S.coBrief', 'brief')]:
+        q[k] = c.get(field) == 2 or (_co_js(c.get(field)) and q['coQuyenMkt'])
     return q
 
 

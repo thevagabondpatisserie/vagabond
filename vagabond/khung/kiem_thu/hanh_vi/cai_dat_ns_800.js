@@ -26,7 +26,7 @@ src = src.slice(0, k) + '\nwindow.__k = { chay: function (c) { return eval(c); }
 const KICH = new vm.Script(src, { filename: 'app_bep.js' });
 
 function appMoi(vai, chamCong) {
-  const quyen = require('./du_lieu_o_1103.cjs').tinh(vai, {cham_cong: chamCong || {}});
+  const quyen = require('./du_lieu_o_1108.cjs').tinh(vai, {cham_cong: chamCong || {}});
   const tl = dom.taiLieuGia();
   tl.addEventListener = () => {}; tl.readyState = 'loading';
   if (!tl.head) tl.head = tl.createElement('head');

@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1103
+## v1108
 
 - Không đổi thao tác: danh sách ô trang chủ, ô tìm và ô ghim lấy quyền từ máy chủ, giữ nguyên quyền đang có. Khi chưa tải được quyền, các ô dùng chung vẫn mở được và có nút Thử lại.
 
@@ -20,6 +20,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Gọi khách theo Danh sách gọi của tôi
 Mới: Sales, Quầy chỉ thấy phân hệ Khách hàng. Việc Marketing (chiến dịch, tin Zalo, bài đăng, quảng cáo) nằm ở phân hệ Marketing riêng. | Gọi khách theo Danh sách gọi của tôi
 Việc Marketing: Mở phân hệ Marketing trên trang chủ thay cho Khách hàng & Marketing. | Gọi khách theo Danh sách gọi của tôi
+## v1100
+- Duyệt menu bánh đặt trước của tháng
+- Web nhận bánh ổ đặt trước tới tháng sau: ngày cuối và số bánh mỗi ngày
+Mới: Máy soạn sẵn menu bánh đặt trước của tháng từ các bánh bán đều. Duyệt xong khách đặt ngày xa thấy đủ menu, kể cả bánh hôm nay hết BTP. | Duyệt menu bánh đặt trước của tháng
+Việc Sales / Quầy: Quản lý mở Kiểm bánh, bấm [[Đổi]], bấm [[Xem, duyệt]] ở menu tháng 1, bỏ bánh không làm, sửa số rồi bấm [[Duyệt menu]]. | Duyệt menu bánh đặt trước của tháng
+Việc Bếp / Kho: Báo quản lý bánh nào tháng sau không làm để bỏ khỏi menu trước khi duyệt. | Duyệt menu bánh đặt trước của tháng
+
 ## v1098
 - Tìm mã hàng trong ô chọn: gõ vài chữ đầu
 Mới: Máy tự nhớ hãng của mọi món từng mua, gõ tên hãng là ra món mà không cần ai khai. | Tìm mã hàng trong ô chọn: gõ vài chữ đầu
