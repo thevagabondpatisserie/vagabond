@@ -194,6 +194,20 @@ def _khoan_troi(chi=None):
 		"mo_ta": "%s %s" % (r.description or "", r.reference_number or "")} for r in ds]
 
 
+def _cap(dons, gds):
+	"""Các cặp chắc chắn, sau khi bỏ khoản đã có chủ: tiền đã gắn cho bill hay phiếu khác thì không còn làm phân vân
+	khoản cùng số tiền còn lại (Codex #1103). Chỉ hỏi chủ của khoản hợp số với một đơn. _noi vẫn hỏi lại chủ trong khoá."""
+	from vagabond import doi_soat_sepay as dss
+
+	gds = [g for g in gds if any(_cung(g, d) for d in dons)]
+	if len(gds) > 1:
+		ma = sorted({str(x) for g in gds for x in (g["name"], g.get("reference_number")) if x})
+		co = set(dss.chu_cua_giao_dich(ma))
+		co.update(frappe.get_all("Sales Invoice", filters={"docstatus": ["<", 2], "vgb_huy": 0, "vgb_ma_tham_chieu": ["in", ma]}, pluck="vgb_ma_tham_chieu", limit_page_length=0))
+		gds = [g for g in gds if g["name"] not in co and g.get("reference_number") not in co]
+	return chon(dons, gds)
+
+
 def _phieu_dat_cho(gd):
 	"""Phiếu đặt trả trước (bánh sỉ, thiết kế riêng, đơn chat cũ) đang chờ đúng số này: QR của chúng phát thẳng từ
 	phiếu đặt, không có yêu cầu thanh toán hay hoá đơn để dò."""
@@ -334,7 +348,7 @@ def quet(chi_don=None, chi_gd=None):
 	if not gds:
 		return 0
 	# Lập cặp trên MỌI khoản trôi rồi mới bỏ khoản vừa về: hai khoản cùng số tiền thì khoản mới cũng làm phân vân.
-	cap, cu = chon(_don_thieu(chi_don), gds), add_to_date(now_datetime(), minutes=-PHUT_CHO)
+	cap, cu = _cap(_don_thieu(chi_don), gds), add_to_date(now_datetime(), minutes=-PHUT_CHO)
 	ra = 0
 	for g in gds:
 		if g["name"] not in cap or g["tao"] > cu:
@@ -363,7 +377,7 @@ def _noi(ma, g, chi_don=None, chi_gd=None):
 		return 0
 	if cint(h.docstatus) == 2 or (h.unallocated_amount is not None and flt(h.unallocated_amount) < flt(h.deposit) - 0.5):
 		return 0
-	if chon(_don_thieu(chi_don), _khoan_troi(chi_gd)).get(g["name"]) != ma:
+	if _cap(_don_thieu(chi_don), _khoan_troi(chi_gd)).get(g["name"]) != ma:
 		return 0
 	if frappe.db.get_value(BT, g["name"], O, for_update=True) or utd.chu_trong_khoa([h]) or _noi_khac_cho(g, ma):
 		return 0

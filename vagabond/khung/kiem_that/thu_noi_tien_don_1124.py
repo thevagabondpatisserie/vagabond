@@ -294,3 +294,17 @@ def _khong_3():
 		la("không mang mã, khác số", N._no_cho(x), "")
 		frappe.db.set_value("Vagabond Cong No", cn, "trang_thai", "Huy", update_modified=False)
 		la("hết vướng thì nối", (_quet([a], [g]), C.doc(a)["prepaid"]), (1, tien))
+
+
+@ca("v1128 hai khoản cùng số tiền, một khoản đã có chủ (bill gắn số tham chiếu, bill giữ dòng sao kê) thì khoản còn lại vẫn tự nối; chưa ai có chủ thì không nối")
+def _mot_da_co_chu():
+	for i, o in enumerate(("vgb_ma_tham_chieu", "vgb_gd_sepay")):
+		tien = 123493 + i * 4
+		ma = _banh(tien)
+		with _nen() as ba:
+			a = _don(ma)
+			g1, g2 = _ve(ba, tien), _ve(ba, tien, phut=15)
+			la("chưa có chủ: phân vân, " + o, _quet([a], [g1, g2]), 0)
+			_chen("Sales Invoice", company=nen.cong_ty(), customer=_khach(), docstatus=0, grand_total=1, vgb_huy=0,
+				**{o: frappe.db.get_value(N.BT, g1, "reference_number") if i == 0 else g1})
+			la("còn đúng một khoản, " + o, (_quet([a], [g1, g2]), C.doc(a)["prepaid"], frappe.db.get_value(N.BT, g1, N.O) or "", frappe.db.get_value(N.BT, g2, N.O)), (1, tien, "", a))
