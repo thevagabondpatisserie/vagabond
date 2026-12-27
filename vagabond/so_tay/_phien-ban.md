@@ -24,6 +24,10 @@ Sửa: Gộp chuyến, Xếp tuyến, In phiếu, Đối soát COD nằm trong n
 Sửa: Gõ tên, số điện thoại hoặc mã ở ô tìm thì ra cả đơn ngày khác, ghi rõ ngày. Bảng phân công ghi đúng khách, giờ, địa chỉ của đơn đang chọn. Dòng đơn hiện đủ địa chỉ và ghi chú của khách. | Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
 Việc Sales / Quầy: Mở Bán hàng, ô Đơn hàng để phân công và theo dõi giao hàng, không cần mở Vận đơn nữa. Nhân viên giao hàng vẫn dùng màn Vận đơn như cũ. | Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
 
+## v1086
+- Điều chỉnh công thức đang dùng
+Mới: Công thức có nguyên liệu đã ngừng dùng vẫn điều chỉnh được, máy đổi sang món thay đã khai. Ghi sổ xong, các bánh dùng công thức đó tự theo bản mới. | Điều chỉnh công thức đang dùng
+
 ## v1085
 - Bếp đếm 10 món mỗi sáng: Đếm hôm nay
 - Ghi sổ phiếu kiểm kê và chọn lý do chênh lệch

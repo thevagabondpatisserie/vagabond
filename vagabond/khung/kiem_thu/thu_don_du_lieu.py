@@ -136,8 +136,9 @@ def _():
 	nguon2 = inspect.getsource(ct.ghi_so)
 	dung("bản cũ lui về bản lưu",
 		'"is_default": 0, "is_active": 0' in nguon2)
-	dung("bản mới thành mặc định",
-		'"is_default": 1, "is_active": 1' in nguon2)
+	dung("bản mới thành mặc định, đặt TRƯỚC khi ghi sổ để ERPNext đổi luôn ô mặc định trên Món",
+		"doc.is_default = doc.is_active = 1" in nguon2
+		and nguon2.index("doc.is_default = doc.is_active = 1") < nguon2.index("doc.submit()"))
 	dung("ghi sổ cũng không cancel", ".cancel(" not in nguon2)
 
 

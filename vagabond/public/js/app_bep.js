@@ -56881,6 +56881,12 @@ function ctHopGiaVon(g) {
     '</div>';
 }
 
+/* v1086: nguyên liệu đã ngừng dùng phải thấy ngay ở đúng dòng, không đợi tới lúc lưu mới báo. */
+function ctDongNgung(m, dangSua) {
+  return m.ngung ? '<div style="font-size:13px;color:#b3261e;margin-top:3px">Đã ngừng dùng' +
+    (dangSua ? '. Xoá dòng này rồi thêm món thay.' : '') + '</div>' : '';
+}
+
 async function scrCongThucXem(name) {
   frame('Công thức', '<div class="emp"><div class="e1">⏳</div></div>');
   var d;
@@ -56902,7 +56908,7 @@ async function scrCongThucXem(name) {
   html += '<div class="sec">Nguyên liệu</div><div class="lst">' + d.dong.map(function (m) {
     return '<div class="li"><div class="lt"><div class="l1">' + h(m.ten || m.ma) + '</div>' +
       '<div class="l2">' + h(m.ma) +
-      (m.note ? ' · <b style="color:#0b6bcb">' + h(m.note) + '</b>' : '') + '</div></div>' +
+      (m.note ? ' · <b style="color:#0b6bcb">' + h(m.note) + '</b>' : '') + '</div>' + ctDongNgung(m, false) + '</div>' +
       '<div style="text-align:right"><div class="amt">' + num(m.sl) + '</div>' +
       '<div class="l2">' + h(m.dvt || '') + '</div></div></div>';
   }).join('') + '</div>';
@@ -56989,7 +56995,7 @@ async function scrCongThucXem(name) {
     try { r = await api('vagabond.cong_thuc.dieu_chinh', { bom_cu: d.bom }); }
     catch (err) { busy(0); return toast(errMsg(err), 7000); }
     busy(0);
-    toast(r.ghi_chu, 5500);
+    toast(r.ghi_chu, 7000);
     var d2;
     try { busy(1); d2 = await api('vagabond.cong_thuc.chi_tiet', { name: r.bom_nhap }); }
     catch (e2) { busy(0); return go(function () { return scrCongThucXem(r.bom_nhap); }, true); }
@@ -57038,7 +57044,7 @@ async function scrCongThucDaXoa(name) {
 function ctNapSua(d) {
   ctE = {
     bom: d.bom, ma: d.ma, ten: d.ten, so_luong: d.so_luong, dvt: d.dvt, moi: 0,
-    dong: d.dong.map(function (m) { return { ma: m.ma, ten: m.ten || m.ma, sl: m.sl, dvt: m.dvt }; })
+    dong: d.dong.map(function (m) { return { ma: m.ma, ten: m.ten || m.ma, sl: m.sl, dvt: m.dvt, ngung: m.ngung }; })
   };
   go(scrCongThucSua, true);
 }
@@ -57084,7 +57090,7 @@ function scrCongThucSua() {
       '<div class="sec">Nguyên liệu</div>' +
       (st.dong.length ? st.dong.map(function (m, i) {
         return '<div class="ic1"><div class="ih"><div class="n">' + (i + 1) + '</div>' +
-          '<div class="in">' + h(m.ten) + '<div class="ig">' + h(m.ma) + '</div></div>' +
+          '<div class="in">' + h(m.ten) + '<div class="ig">' + h(m.ma) + '</div>' + ctDongNgung(m, true) + '</div>' +
           '<div class="del" data-x="' + i + '">&times;</div></div>' +
           '<div class="qw"><div style="flex:1;min-width:0"><div class="lb">Số lượng cho một mẻ</div>' +
           '<div class="qr"><div class="stp"><button data-m="' + i + '">&minus;</button>' +
@@ -57131,6 +57137,8 @@ function scrCongThucSua() {
     };
     async function luu(ghiSo) {
       if (!st.dong.length) return toast('Công thức phải có ít nhất một dòng nguyên liệu.');
+      var ngung = st.dong.filter(function (x) { return x.ngung; });
+      if (ngung.length) return toast('Đã ngừng dùng: ' + ngung.map(function (x) { return x.ten; }).join(', ') + '. Xoá dòng đó rồi thêm món thay.', 7000);
       if (st.dong.some(function (x) { return !(x.sl > 0); })) return toast('Có nguyên liệu chưa nhập số lượng.');
       if (!(st.so_luong > 0)) return toast('Chưa nhập mẻ ra được bao nhiêu.');
       if (ghiSo && !await confirmSheet('Lưu và ghi sổ?',
@@ -92213,6 +92221,7 @@ async function dxDieuChinh(bom) {
   busy(1);
   try { var r = await api('vagabond.de_xuat_cong_thuc.tu_cong_thuc', { bom: bom }); busy(0); }
   catch (e) { busy(0); return toast(errMsg(e), 6000); }
+  if (r.ghi_chu) toast(r.ghi_chu, 7000);
   DX.f = { name: '', loai: 'Điều chỉnh', bom_goc: bom, ten_banh: r.ten_banh, trang_thai: 'Nháp', du_lieu: r.du_lieu, me: r.me, dvt_me: r.dvt,
     ly_do: '', ma_tp: {}, gia: {}, thieu_gia: [], quyen: { sua: 1, duyet: ctGhiSoDuoc() ? 1 : 0 } };
   DX.goiY = {};

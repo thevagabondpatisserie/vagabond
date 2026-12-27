@@ -266,6 +266,7 @@ async function dxDieuChinh(bom) {
   busy(1);
   try { var r = await api('vagabond.de_xuat_cong_thuc.tu_cong_thuc', { bom: bom }); busy(0); }
   catch (e) { busy(0); return toast(errMsg(e), 6000); }
+  if (r.ghi_chu) toast(r.ghi_chu, 7000);
   DX.f = { name: '', loai: 'Điều chỉnh', bom_goc: bom, ten_banh: r.ten_banh, trang_thai: 'Nháp', du_lieu: r.du_lieu, me: r.me, dvt_me: r.dvt,
     ly_do: '', ma_tp: {}, gia: {}, thieu_gia: [], quyen: { sua: 1, duyet: ctGhiSoDuoc() ? 1 : 0 } };
   DX.goiY = {};
