@@ -44,7 +44,9 @@ def _ca(diem=500000):
 	k = frappe._dict(khach=kh, sdt=sdt, phien="", zalo=[])
 	with _canh(), ExitStack() as st:
 		for p in (patch.object(diem_otp, "_cd", lambda: dict(CD)), patch("vagabond.don_dau_web.sdt_phien", lambda: k.phien), patch("vagabond.kenh_khach.kenh_mo", lambda c: {"zalo": 1, "whatsapp": 0}),
-				patch("vagabond.zalo_kich_ban.cho_hoan_diem", lambda *a: k.zalo.append(a[1:])), patch.object(frappe, "enqueue", lambda *a, **kw: None),
+				patch("vagabond.zalo_kich_ban.cho_hoan_diem", lambda *a: k.zalo.append(a[1:])), patch.object(frappe, "enqueue", lambda *a, **kw: None), patch.object(frappe.db, "rollback", lambda *a, **kw: None),
+				# _canh giả lib.cfg, còn thanh_toan đã nạp sẵn tên cfg, key: giả ngay trên mô đun đó.
+				patch.object(thanh_toan, "cfg", lambda: frappe._dict(pancake_shop_id="1117")), patch.object(thanh_toan, "key", lambda *a: "THU"),
 				patch("vagabond.tai_khoan.tk_cho", lambda *a, **kw: {"bin": "970422", "bank": "MB", "stk": "0000001117", "ten": "CONG TY KIEM 1117"})):
 			st.enter_context(p)
 		yield k
