@@ -196,6 +196,7 @@ def _don_web_cho(gd):
 def _noi_khac_cho(gd):
 	"""Chứng từ ngoài sổ đơn ERP đang chờ đúng số tiền này: có thì không tự nối. Trả câu nói rõ là gì."""
 	from vagabond import cua_don, pt_ck
+	from vagabond import thanh_toan_nhieu as ttn
 	from vagabond.ban_hang import _diem_cua_bill
 	from vagabond.tai_khoan import tk_cho
 
@@ -211,11 +212,17 @@ def _noi_khac_cho(gd):
 	for y in frappe.get_all("Vagabond Yeu Cau TT", filters={"tinh_trang": "Cho thanh toan", "so_tien": khoang, "creation": ["between", [tu, den]]}, fields=["ma_don"], limit_page_length=0):
 		if not cua_don.la_ma(y.ma_don):
 			return "yêu cầu thanh toán của đơn %s" % y.ma_don
-	for s in frappe.get_all("Sales Invoice", filters={"docstatus": ["<", 2], "grand_total": khoang, "creation": ["between", [tu, den]]},
-			fields=["name", "custom_pancake_display_id", "vgb_huy", "vgb_pt_thanh_toan", "vgb_ma_tham_chieu", "vgb_gd_sepay"], limit_page_length=0):
+	hd = frappe.get_all("Sales Invoice", filters={"docstatus": ["<", 2], "grand_total": [">=", gd["tien"] - SAI_SO], "creation": ["between", [tu, den]]},
+			fields=["name", "grand_total", "custom_pancake_display_id", "vgb_huy", "vgb_pt_thanh_toan", "vgb_ma_tham_chieu", "vgb_gd_sepay"], limit_page_length=0)
+	# Bill chia nhiều cách trả thì chỉ chờ phần chuyển khoản, dù cách trả chính ghi là tiền mặt.
+	bang = ttn.bang_dong_cua([s.name for s in hd]) if hd else {}
+	for s in hd:
+		dong = bang.get(s.name)
+		if abs(ttn.so_can_ck(dong, s.grand_total) - gd["tien"]) > SAI_SO:
+			continue
 		if cua_don.la_ma(s.custom_pancake_display_id) or cint(s.vgb_huy) or s.vgb_ma_tham_chieu or s.vgb_gd_sepay:
 			continue
-		if s.vgb_pt_thanh_toan and not pt_ck.la_ck(s.vgb_pt_thanh_toan):
+		if not dong and s.vgb_pt_thanh_toan and not pt_ck.la_ck(s.vgb_pt_thanh_toan):
 			continue
 		diem = _diem_cua_bill(frappe.get_doc("Sales Invoice", s.name)) or ""
 		if not diem or not cint((tk_cho("", diem) or {}).get("rieng")):

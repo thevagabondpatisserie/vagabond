@@ -20,6 +20,7 @@ from vagabond import doi_soat_sepay as dss
 from vagabond import don_erp as E
 from vagabond import hop_thu_don as D
 from vagabond import noi_tien_don as N
+from vagabond import thanh_toan_nhieu as ttn
 from vagabond import thanh_toan_web as tw
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, khong_nem, la
@@ -154,6 +155,19 @@ def _bill_giu(ma):
 	frappe.db.set_value("Sales Invoice", si.name, "vgb_huy", 1, update_modified=False)
 
 
+@contextmanager
+def _bill_chia(ck):
+	"""Bill nháp cách trả chính là tiền mặt, chia thêm một dòng chuyển khoản."""
+	si = frappe.get_doc({"doctype": "Sales Invoice", "name": "KIEM-1124-" + frappe.generate_hash(length=8), "company": nen.cong_ty(), "customer": _khach(),
+		"docstatus": 0, "grand_total": ck + 200000, "vgb_huy": 0, "vgb_pt_thanh_toan": "Tiền mặt"})
+	si.db_insert()
+	for i, (pt, so) in enumerate((("Tiền mặt", 200000), ("Chuyển khoản", ck)), 1):
+		frappe.get_doc({"doctype": ttn.DT_DONG, "name": frappe.generate_hash(length=10), "parent": si.name, "parenttype": "Sales Invoice", "parentfield": ttn.BANG,
+			"idx": i, "pt": pt, "so_tien": so}).db_insert()
+	yield
+	frappe.db.set_value("Sales Invoice", si.name, "vgb_huy", 1, update_modified=False)
+
+
 def _phieu_dat(tien):
 	so = frappe.get_doc({"doctype": "Sales Order", "name": "KIEM-1124-" + frappe.generate_hash(length=8), "company": nen.cong_ty(), "customer": _khach(),
 		"docstatus": 1, "grand_total": tien, "rounded_total": tien, "vgb_si_ma": "BSIKIEM1124", "vgb_si_tt": "Trả trước"})
@@ -190,6 +204,8 @@ def _khong_2():
 		for khoa in (g, x["reference_number"]):
 			with _bill_giu(khoa):
 				la("bill giữ khoản", (_quet([a, b], [g]), "đã gắn khoản này" in N._noi_khac_cho(x)), (0, True))
+		with _bill_chia(123479):
+			la("bill khác chờ phần chuyển khoản đúng số này", (_quet([a, b], [g]), "hoá đơn KIEM-1124-" in N._noi_khac_cho(x)), (0, True))
 		so = _phieu_dat(123479)
 		dung("phiếu đặt chờ cùng số", "BSIKIEM1124" in N._noi_khac_cho(x))
 		la("nên không nối", _quet([a, b], [g]), 0)
