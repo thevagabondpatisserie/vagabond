@@ -3305,3 +3305,9 @@ Khách bấm quảng cáo Facebook vào web thì đường dẫn có `fbclid` d�
 - Hannari 16cm, 18cm hiện ảnh sai trên phiếu yêu cầu sản xuất dù đã sửa ngày 10/08, 12/10, 17/10. Cả ba lần chỉ sửa cách trang web chọn ảnh; app đọc thẳng `Item.image`, tệp sai vẫn nằm đó.
 - Luật: báo sai ảnh, sai tên, sai giá thì tìm MỌI nơi đọc dữ liệu đó (web, app, bản in, tin gửi khách) và sửa dữ liệu gốc, không chỉ xếp lại thứ tự ưu tiên ở một màn.
 - Từ v1092 đổi ảnh bìa ở thẻ Bánh thì `banh_web.gan_anh_mon` đưa ảnh vào hồ sơ món của mọi size.
+
+## Ô số nhảy ra cả dãy khi bật bộ gõ tiếng Việt (27/12/2026, v1111)
+
+- v1094 cho lõi tự chấm hàng nghìn ở mọi ô số. Quầy dùng Windows bật bộ gõ tiếng Việt, gõ hai số ở ô giảm giá đơn ShopeeFood mà ô nhảy ra cả dãy. Đã thử gõ từng phím, dán, sửa giữa số, nhưng chưa thử bộ gõ.
+- Bộ gõ giữ cả cụm đang soạn và thay cả cụm ở mỗi phím. Mã trang ghi vào ô giữa chừng thì cụm cũ nằm lại, phím sau chèn thêm cả cụm nữa. Ô `class="tien"`, `data-sl` cũ hơn cũng dính.
+- Luật: từ compositionstart tới compositionend không mã nào ghi vào ô đang gõ. Sửa ô gõ thì thử thêm bằng CDP `Input.imeSetComposition` (kịch bản `kich_ban_1085_o_so.cjs`), không chỉ bằng bàn phím thường.

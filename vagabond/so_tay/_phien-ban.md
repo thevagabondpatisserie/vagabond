@@ -21,6 +21,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 Mới: Sales, Quầy chỉ thấy phân hệ Khách hàng. Việc Marketing (chiến dịch, tin Zalo, bài đăng, quảng cáo) nằm ở phân hệ Marketing riêng. | Gọi khách theo Danh sách gọi của tôi
 Việc Marketing: Mở phân hệ Marketing trên trang chủ thay cho Khách hàng & Marketing. | Gọi khách theo Danh sách gọi của tôi
 
+## v1111
+- Gõ số trong app: dấu ngăn cách hàng nghìn và số lẻ
+Sửa: Máy bật bộ gõ tiếng Việt gõ số tiền, số lượng không còn nhảy ra một dãy số dài. Áp cho mọi ô điền số. | Gõ số trong app: dấu ngăn cách hàng nghìn và số lẻ
+
 ## v1110
 - Khách sỉ web: thêm quán chưa đăng ký
 - Khách sỉ: người đặt hàng và giấy phép kinh doanh

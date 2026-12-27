@@ -32,7 +32,7 @@ def o_so_chua_khai(ma):
 	return ra
 
 
-@ca("v1087 ô số: thấy 26.500 mà máy đọc 26500; gõ, xoá, dán, sửa giữa số, nút cộng trừ đều đúng")
+@ca("v1087 ô số: thấy 26.500 mà máy đọc 26500; gõ, xoá, dán, sửa giữa số, bộ gõ tiếng Việt đều đúng")
 def _hanh_vi():
 	r = subprocess.run(["node", os.path.join(_DAY, "hanh_vi", "o_so_1085.js")], capture_output=True, text=True, timeout=60)
 	la("o_so_1085.js", (r.returncode, r.stdout.strip() or r.stderr[-500:]), (0, "OK"))
