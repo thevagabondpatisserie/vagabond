@@ -13,6 +13,7 @@ Dữ liệu giả cùng dạng, không đụng site.
 
 import datetime as dt
 import json
+import re
 import unittest.mock as um
 
 from vagabond.khung.kiem_thu.nen import Doi, ca, dung, la, nem
@@ -188,7 +189,9 @@ def _gui_qr_erp():
 				link_yeu_cau=lambda c, y: "https://order.thevagabondpatisserie.com/tt?m=" + y.ma_bam):
 		r = hd.gui_qr("DHT-7")
 	la("không xin QR Pancake", pancake, [])
-	la("link của yêu cầu", (r["link"], r["so_tien"], r["lech"]), ("https://order.thevagabondpatisserie.com/tt?m=ab12cd", 1175000, 0))
+	# v1085: một link cho cả đơn, tin gửi khách không còn mang link riêng của yêu cầu.
+	dung("link trang của đơn", re.fullmatch(r"https://order\.thevagabondpatisserie\.com/don-hang/CHT2612D0008-[2-9a-z]{8}", r["link"]) and r["link"] in gui[0])
+	la("số tiền", (r["so_tien"], r["lech"]), (1175000, 0))
 	dung("câu gửi có mã đơn CHT", gui and "CHT2612D0008" in gui[0])
 	dung("câu gửi không có số tài khoản", gui and not t.so_tai_khoan_trong(gui[0]))
 

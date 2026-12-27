@@ -53,9 +53,9 @@ def _mac_dinh():
 def _dien():
 	chu = T.dien(T.mau("xac_nhan")[7], {"[Mã đơn]": "CHT2612D0042", "[Danh sách món]": "- 2 x Bánh Thử", "[Cách nhận]": "Nhận tại Cửa hàng Ba",
 		"[Giờ nhận]": "14:00-16:00", "[Ngày nhận]": "24/12", "[Địa chỉ]": "", "[Tổng tiền]": "780.000", "[Thanh toán]": ""}, "chị")
-	la("xác nhận đơn tại quầy", chu, "Dạ tiệm xác nhận đơn CHT2612D0042 của chị ạ:\n- 2 x Bánh Thử\nNhận tại Cửa hàng Ba lúc 14:00-16:00 ngày 24/12\n"
-		"Tổng: 780.000 đ.\nChị kiểm giúp tiệm, cần đổi gì cứ nhắn tiệm nha.")
-	la("không rõ gọi quý khách (anh Việt 21/12), đầu tin viết hoa", T.dien("[anh/chị] ơi, tiệm gửi [anh/chị] nha.", {}), "Quý khách ơi, tiệm gửi quý khách nha.")
+	la("xác nhận đơn tại quầy", chu, "The Vagabond xin xác nhận đơn hàng CHT2612D0042 của chị:\n- 2 x Bánh Thử\nNhận tại Cửa hàng Ba lúc 14:00-16:00 ngày 24/12\n"
+		"Tổng tiền: 780.000 đ\nVui lòng kiểm tra thông tin và phản hồi nếu cần điều chỉnh.")
+	la("không rõ gọi quý khách (anh Việt 21/12), đầu tin viết hoa", T.dien("[anh/chị] ơi, tiệm gửi [anh/chị] nha.", {}), "Quý khách ơi, tiệm gửi Quý khách nha.")
 	la("ô lạ bỏ", T.dien("Mã [Mã lạ] nè", {}), "Mã nè")
 
 
@@ -186,7 +186,7 @@ def _gui_su_kien():
 		la("lần một gửi", td.gui_su_kien("giao_xong", "HT-1", {"[Mã đơn]": "CHT2612D0001"}, "td:gg:VD-1"), "gui")
 		la("lần hai cùng khoá", td.gui_su_kien("giao_xong", "HT-1", {"[Mã đơn]": "CHT2612D0001"}, "td:gg:VD-1"), "da_co")
 	la("kênh nhận một tin", len(goi), 1)
-	dung("chữ đã điền, gọi chị", goi and goi[0].startswith("Dạ bánh đơn CHT2612D0001 đã giao tới chị rồi ạ."))
+	dung("chữ đã điền, gọi chị", goi and goi[0].startswith("Đơn hàng CHT2612D0001 đã được giao thành công. Trân trọng cảm ơn chị"))
 	dung("không còn ngoặc vuông", goi and "[" not in goi[0])
 	la("dòng gửi mang khoá sự kiện, nguồn Hệ thống", [(x["khoa_gui"], x["nguon"]) for x in _tin(k)], [("td:gg:VD-1", "Hệ thống")])
 
@@ -240,8 +240,9 @@ def _van_don():
 	la("ba việc nền", [(v["ma"], v["ht"], v["khoa"]) for v in x],
 		[("goi_xe", "HT-1", "td:gx:VD-1:AHA-123"), ("goi_xe", "HT-1", "td:gx:VD-4:AHA-4"), ("san_sang", "HT-1", "td:ss:VD-2")])
 	lk = x[0]["gia_tri"]["[Link theo dõi]"]
-	dung("link là trang theo dõi của tiệm: " + lk, re.fullmatch(r"https://delivery\.thevagabondpatisserie\.com/[2-9a-z]{10}", lk))
-	la("mã ghi vào Vận đơn, gọi lại bằng bản Vận đơn cũ (chưa có mã) không tạo mã mới đè link đã gửi", k.bang["Van Don"]["VD-1"].get("ma_theo_doi"), lk.rsplit("/", 1)[1])
+	# v1085: tên miền giao hàng, đuôi là mã của đơn (một link cho cả đơn); mã theo dõi riêng vẫn nằm trên Vận đơn.
+	dung("link là trang của đơn: " + lk, re.fullmatch(r"https://delivery\.thevagabondpatisserie\.com/CHT2612D0003-[2-9a-z]{8}", lk))
+	dung("Vận đơn có mã theo dõi", re.fullmatch(r"[2-9a-z]{10}", k.bang["Van Don"]["VD-1"].get("ma_theo_doi") or ""))
 	la("ô link hãng khi tạo mã lỗi, hãng, cửa hàng", (x[1]["gia_tri"]["[Link theo dõi]"], x[0]["gia_tri"]["[Hãng xe]"], x[2]["gia_tri"]["[Cửa hàng]"]),
 		("https://ahamove.com/s/thu", "Ahamove", "Cửa hàng Ba"))
 	dung("xếp sau commit, không trùng việc", all(v.get("enqueue_after_commit") and v.get("deduplicate") for v in x))
@@ -280,7 +281,7 @@ def _cau_hen():
 	with MoiTd(k) as hk, um.patch.object(hk, "_gui_kenh", lambda h, c: goi.append(c) or "mid"):
 		tl._gui_cau_hen("HT-1", hk.cd(), BAY_GIO)
 		tl._gui_cau_hen("HT-1", hk.cd(), BAY_GIO)
-	la("câu cũ đã sửa, một lần mỗi ngày", goi, ["Dạ tiệm nghỉ rồi, mai em trả lời quý khách nha."])
+	la("câu cũ đã sửa, một lần mỗi ngày", goi, ["Dạ tiệm nghỉ rồi, mai em trả lời Quý khách nha."])
 	k = _kho(cau_hen=t.CAU_HEN_MAC_DINH)
 	with MoiTd(k) as hk:
 		x = td.cai(hk.cd())["tin"]["hen"]

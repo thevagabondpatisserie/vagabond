@@ -199,7 +199,7 @@ def _tin():
 	dung("bỏ ô link thì chặn", any("[Link form]" in x for x in T.kiem_chu("form", "Dạ tiệm gửi form ạ")))
 	dung("mẫu thử có đủ ô", all(o in T.MAU_THU for o in m[6]))
 	chu = T.dien(m[7], {"[Link form]": "https://order.thevagabondpatisserie.com/banh?f=" + "A" * 43, "[Hạn link]": "24 giờ"}, "chị")
-	dung("điền đủ, không còn ô", "[" not in chu and "24 giờ" in chu and chu.startswith("Dạ tiệm gửi chị"))
+	dung("điền đủ, không còn ô", "[" not in chu and "24 giờ" in chu and chu.startswith("The Vagabond xin gửi chị"))
 	from vagabond import hop_thu_thuan as t
 
 	la("link form không bị chặn như số tài khoản", t.so_tai_khoan_trong(chu), "")

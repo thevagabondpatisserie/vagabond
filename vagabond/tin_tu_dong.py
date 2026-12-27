@@ -139,6 +139,8 @@ def soan(ma, ht, gia_tri, k=None):
 	chu = k["tin"][ma]["chu"]
 	if ma == "xac_nhan" and (gia_tri or {}).get(T.O_LINK_TT):
 		chu = T.kem_link(chu)
+	elif ma == "xac_nhan" and (gia_tri or {}).get(T.O_LINK_DON):
+		chu = chu.rstrip() + "\n" + T.DONG_LINK_DON
 	return T.dien(chu, gia_tri, xung_cua(ht))
 
 
@@ -166,10 +168,26 @@ def link_kem(ten_don):
 		return ""
 
 
-def chu_xac_nhan(d, p, ht, link):
+def o_link(ten_don, link):
+	"""v1085: ô link của tin Xác nhận đơn. Còn phải trả thì là link thanh toán; không thì cùng link đó để
+	khách xem trạng thái đơn. Hỏng thì tin vẫn gửi, không kèm link."""
+	if link:
+		return {T.O_LINK_TT: link}
+	from vagabond import hop_thu_don
+
+	try:
+		d = frappe.get_doc(DT_DON, ten_don)
+		return {T.O_LINK_TT: "", T.O_LINK_DON: hop_thu_don.link_theo_doi(d, json.loads(d.du_lieu or "{}"))}
+	except Exception:
+		frappe.db.rollback()
+		frappe.log_error(title="Tin Xác nhận đơn: chưa có link của đơn", message=frappe.get_traceback())
+		return {T.O_LINK_TT: ""}
+
+
+def chu_xac_nhan(d, p, ht, o):
 	"""Chữ tin Xác nhận đơn của một đơn đã lên (nút Gửi xác nhận)."""
 	gt = T.gia_tri_don(p, d.ma_don, d.tong, ten_cua_hang((p or {}).get("cua_hang")))
-	gt[T.O_LINK_TT] = link
+	gt.update(o)
 	return soan("xac_nhan", ht, gt)
 
 
@@ -189,13 +207,13 @@ def gui_su_kien(ma, ht, gia_tri, khoa, don=None):
 		from vagabond import hop_thu_don
 
 		# Đơn có thể vừa bị huỷ trong lúc việc nền chờ tới lượt.
-		if hop_thu_don.da_huy(frappe.db.get_value(DT_DON, don, ["huy_luc", "phieu_dat"], as_dict=True) or {}):
+		if hop_thu_don.da_huy(frappe.db.get_value(DT_DON, don, ["huy_luc", "phieu_dat", "ma_don"], as_dict=True) or {}):
 			return "huy"
 	link = ""
 	if don and not frappe.db.exists(hop_thu.DT_TIN, {"hoi_thoai": ht, "khoa_gui": khoa}):
 		# Dựng TRƯỚC khi khoá hội thoại: lượt hỏi mã có thể mất vài giây, không giữ khung chat chờ.
 		link = link_kem(don)
-		gia_tri = dict(gia_tri or {}, **{T.O_LINK_TT: link})
+		gia_tri = dict(gia_tri or {}, **o_link(don, link))
 	if don:
 		# Hàng đợi chậm thì Sales có thể đã bấm Gửi xác nhận: khoá dòng đơn, đọc lại, đã gửi hay đang gửi thì thôi.
 		x = hop_thu_don.giu_luot_xac_nhan(don)

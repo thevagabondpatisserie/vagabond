@@ -23,7 +23,8 @@ import hashlib
 import re
 import unicodedata
 
-from vagabond import pancake_tin_thuan as P
+from vagabond import pancake_tin_thuan as P, trich_tin
+from vagabond.so_don_erp_thuan import la_ma as la_so_don
 
 KENH = ("facebook", "instagram", "tiktok", "zalo", "zalo_cn", "whatsapp")
 TEN_KENH = {"facebook": "Facebook", "instagram": "Instagram", "tiktok": "TikTok", "zalo": "Zalo", "zalo_cn": "Zalo cá nhân", "whatsapp": "WhatsApp"}
@@ -347,13 +348,13 @@ def _chu_tep(loai):
 
 
 def _tin(kenh, ma_kenh, ma_khach, ma_tin, chieu, luc_ms, noi_dung="", loai="Chữ", tep="", ten="", quang_cao="",
-		tu_app="", nguoi_gui=""):
+		tu_app="", nguoi_gui="", trich=None):
 	return {
 		"kenh": kenh, "ma_kenh": str(ma_kenh or ""), "ma_khach": str(ma_khach or ""),
 		"ma_tin": str(ma_tin or ""), "chieu": chieu, "luc_ms": int(luc_ms or 0),
 		"noi_dung": str(noi_dung or "")[:4000], "loai": loai, "tep": str(tep or "")[:1000],
 		"ten": str(ten or "")[:140], "quang_cao": str(quang_cao or "")[:140], "tu_app": str(tu_app or ""),
-		"nguoi_gui": str(nguoi_gui or "")[:140],
+		"nguoi_gui": str(nguoi_gui or "")[:140], "trich": trich or {},
 	}
 
 
@@ -400,6 +401,7 @@ def doc_meta(goi):
 				chieu = "Ra" if echo else "Vào"
 				chu = msg.get("text") or ""
 				tep_ds = msg.get("attachments") or []
+				tr = trich_tin.cua_meta(kenh, msg)
 				# v764: tin vọng của băng chuyền thẻ món: ghi đúng chữ của dòng đã gửi để khớp, không ra "[Tin khác]".
 				the = chu_tin_vong_the(tep_ds) if echo and not chu else ""
 				if the:
@@ -408,12 +410,13 @@ def doc_meta(goi):
 					continue
 				if chu or not tep_ds:
 					ra.append(_tin(kenh, ma_kenh or (gui if echo else nhan), ma_khach, msg.get("mid"), chieu, luc, chu,
-						"Chữ", "", quang_cao=qc, tu_app=msg.get("app_id") or ""))
+						"Chữ", "", quang_cao=qc, tu_app=msg.get("app_id") or "", trich=tr))
 				for i, t in enumerate(tep_ds):
 					loai = _loai_tep(t.get("type"))
 					ra.append(_tin(kenh, ma_kenh or (gui if echo else nhan), ma_khach,
 						"%s#%d" % (msg.get("mid"), i) if (chu or i) else msg.get("mid"), chieu, luc, _chu_tep(loai),
-						loai, ((t.get("payload") or {}).get("url") or ""), quang_cao=qc, tu_app=msg.get("app_id") or ""))
+						loai, ((t.get("payload") or {}).get("url") or ""), quang_cao=qc, tu_app=msg.get("app_id") or "",
+						trich=tr if not (chu or i) else None))
 			elif m.get("postback"):
 				pb = m["postback"]
 				ra.append(_tin(kenh, ma_kenh or nhan, gui, pb.get("mid") or "pb:%s:%s" % (gui, luc), "Vào", luc,
@@ -448,7 +451,8 @@ def doc_whatsapp(goi):
 				else:
 					loai = _loai_tep(t)
 					chu = ((m.get(t) or {}).get("caption") if isinstance(m.get(t), dict) else "") or _chu_tep(loai)
-				ra.append(_tin("whatsapp", ma_kenh, so, m.get("id"), "Vào", luc, chu, loai, ten=ten.get(so, "")))
+				ra.append(_tin("whatsapp", ma_kenh, so, m.get("id"), "Vào", luc, chu, loai, ten=ten.get(so, ""),
+					trich=trich_tin.theo_ma("whatsapp", (m.get("context") or {}).get("id"))))
 	return [t for t in ra if t["ma_khach"] and t["ma_tin"]]
 
 
@@ -481,7 +485,8 @@ def doc_zalo(goi):
 		luc = int(goi.get("timestamp") or 0)
 	except (TypeError, ValueError):
 		luc = 0
-	t = _tin("zalo", ma_kenh, ma_khach, msg.get("msg_id"), chieu, luc, chu, loai, tep)
+	t = _tin("zalo", ma_kenh, ma_khach, msg.get("msg_id"), chieu, luc, chu, loai, tep,
+		trich=trich_tin.theo_ma("zalo", msg.get("quote_msg_id")))
 	return [t] if t["ma_khach"] and t["ma_tin"] else []
 
 
@@ -1561,7 +1566,7 @@ def ve_don(d, p, tien, ten_cua_hang=None):
 		"tam": 1 if d.get("tam") else 0,
 		"xac_nhan_luc": str(d.get("xac_nhan_luc") or ""), "xn_dang": d.get("xn_dang") or 0,
 		"da_gui_ma": 1 if d.get("link_tt") else 0, "phieu_dat": 1 if d.get("phieu_dat") else 0,
-		"the": 1 if (d.get("phieu_dat") or p.get("don_web")) and p.get("thanh_toan") == "the" else 0,
+		"the": 1 if (d.get("phieu_dat") or p.get("don_web") or la_so_don(d.get("ma_don"))) and p.get("thanh_toan") == "the" else 0,
 		# v780: nút Sửa đơn trên bảng xem lại; máy chủ kiểm lại mọi điều kiện khi mở và khi cập nhật.
 		"sua_duoc": 0 if (tien or {}).get("ma") == "da_huy" or p.get("don_web") else 1,
 		"so_lan_sua": len([x for x in p.get("sua") or [] if isinstance(x, dict)]),

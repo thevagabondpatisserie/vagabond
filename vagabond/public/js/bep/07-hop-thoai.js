@@ -306,13 +306,48 @@ var RND_NCC_LE = 'NCC lẻ - mua hàng test (R&D)';
 function rndLaThuMua() { return hasRole('Purchase User') || hasRole('Accounts User') || hasRole('System Manager'); }
 function rndAnhDs(v) { return String(v || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }
 function rndAnhChuoi(a) { return (a || []).join('\n'); }
+/* THUẦN: bề ngang ảnh khi phóng to: cỡ gốc, ít nhất gấp đôi và nhiều nhất gấp bốn lúc vừa màn. */
+function rndCoTo(vua, goc) { return Math.round(Math.min(Math.max(goc || 0, vua * 2), vua * 4)); }
+/* Xem ảnh to, một chỗ cho cả app. Bấm vào ảnh thì phóng tới đúng chỗ vừa bấm rồi kéo để xem (chữ nhỏ trên ảnh chuyển khoản),
+   bấm lần nữa về vừa màn. Bấm nền tối, dấu nhân, phím Esc hay nút quay lại thì đóng.
+   Ảnh có mốc lịch sử riêng, mang CÙNG số nấc vgbD với màn bên dưới: nút quay lại chỉ đóng ảnh, vgbXuLyPopstate thấy
+   nấc không đổi nên không cắt màn (Codex #1069). Đóng bằng cách khác thì tự lùi bỏ mốc đó. */
 function rndXemAnh(url) {
-  var ov = document.createElement('div');
-  ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:16px';
-  ov.innerHTML = '<img src="' + h(url) + '" style="max-width:100%;max-height:100%;border-radius:8px">' +
-    '<div style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:18px;color:#fff;font-size:32px;line-height:1">&times;</div>';
-  ov.onclick = function () { ov.remove(); };
+  var ov = document.createElement('div'), truoc = document.activeElement, moc = 'a' + Date.now() + Math.random();
+  ov.className = 'xanh-to';
+  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Xem ảnh');
+  ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92)';
+  ov.innerHTML = '<div data-xcuon style="position:absolute;inset:0;display:flex;overflow:auto;-webkit-overflow-scrolling:touch;padding:16px;box-sizing:border-box">' +
+    '<img src="' + h(url) + '" alt="Ảnh phóng to" referrerpolicy="no-referrer" style="margin:auto;flex:none;max-width:100%;max-height:100%;border-radius:8px;cursor:zoom-in"></div>' +
+    '<button type="button" data-xdong aria-label="Đóng ảnh" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;width:48px;height:48px;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:30px;line-height:1;cursor:pointer">&times;</button>';
+  var c = ov.querySelector('[data-xcuon]'), im = ov.querySelector('img'), nut = ov.querySelector('[data-xdong]'), to = false;
+  function dong() {
+    if (!ov.isConnected) return;
+    ov.remove();
+    window.removeEventListener('keydown', phim, true); window.removeEventListener('popstate', dong);
+    try { if (history.state && history.state.vgbAnh === moc) history.back(); } catch (e) { }
+    if (truoc && truoc.isConnected && truoc.focus) try { truoc.focus({ preventScroll: true }); } catch (e) { }
+  }
+  function phim(e) { if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); e.stopPropagation(); dong(); } }
+  im.onclick = function (e) {
+    e.stopPropagation();
+    var r = im.getBoundingClientRect(), x = (e.clientX - r.left) / (r.width || 1), y = (e.clientY - r.top) / (r.height || 1);
+    to = !to;
+    im.style.maxWidth = im.style.maxHeight = to ? 'none' : '100%';
+    im.style.width = to ? rndCoTo(r.width, im.naturalWidth / (window.devicePixelRatio || 1)) + 'px' : '';
+    im.style.cursor = to ? 'zoom-out' : 'zoom-in';
+    if (to) { c.scrollLeft = x * im.offsetWidth + 16 - c.clientWidth / 2; c.scrollTop = y * im.offsetHeight + 16 - c.clientHeight / 2; }
+  };
+  im.onerror = function () { c.innerHTML = '<div style="margin:auto;color:#fff;font-size:16px;line-height:1.5;text-align:center">Không tải được ảnh.<br>Đường dẫn ảnh có thể đã hết hạn, xem lại trên kênh khách nhắn.</div>'; };
+  ov.onclick = dong; nut.onclick = function (e) { e.stopPropagation(); dong(); };
+  window.addEventListener('keydown', phim, true); window.addEventListener('popstate', dong);
   document.body.appendChild(ov);
+  try {
+    var nac = S.stack.length - 1;
+    history.replaceState({ vgbD: nac }, '', location.href);
+    history.pushState({ vgbD: nac, vgbAnh: moc }, '', location.href);
+  } catch (e) { }
+  nut.focus({ preventScroll: true });
 }
 /* luoi anh. sua = true thi hien nut them va nut xoa */
 function rndAnhLuoi(urls, sua, tag) {

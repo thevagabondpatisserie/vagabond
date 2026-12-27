@@ -106,7 +106,7 @@ var ctx = {
   today: function () { return HOM; }, money: function (n) { return String(+n || 0); }, anhMon: function () { return ''; },
   htkIc: function () { return ''; }, htkAv: function () { return '<span></span>'; }, htkTt: function (a, b) { return '<span class="hk-tt ' + a + '">' + b + '</span>'; },
   htkGio: function () { return ''; }, htkLoi: function (e) { return String(e); },
-  htkSoDiaChi: function () {}, htkGuiQr: function () { return Promise.resolve(); },
+  htkSoDiaChi: function () {}, htkGuiQr: function () { return Promise.resolve(); }, htkHienTinVuaGui: function () {}, /* v1085, ca riêng ở chat_link_1085.js */
   htkSheet: function (td, than) { var box = tl.createElement('div'); box.setAttribute('class', 'shb'); box.innerHTML = '<div class="shh"><b>' + td + '</b></div>' + than; tl.body.appendChild(box); return { box: box, dong: function () { box.remove(); } }; },
   /* khung chat */
   htkRong: function () { return true; }, htkVeDaiTin: function () {}, htkVeSoan: function () {}, htkXuongDay: function () {},

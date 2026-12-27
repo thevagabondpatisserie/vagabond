@@ -3088,6 +3088,31 @@ Thay nhóm Zalo "Tạo code món mới".
 - Nhóm chưa có tiền tố: Kế toán điền ô Tiền tố mã (2 đến 6 chữ in hoa) một lần.
 - Tin Zalo cho Bán hàng, Marketing không ghi giá; giá xem trên màn Đề xuất món mới.
 
+## Chat tư vấn khách: gửi ảnh, video, báo giá cho khách
+Từ khoá: gửi ảnh, gửi video, gửi tài liệu, gửi file, đính kèm, xem ảnh to, phóng to ảnh, báo giá PDF, Word, Excel, chat tư vấn khách
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách (/chat-tu-van-khach) | [[Gửi ảnh]], [[Gửi video, tài liệu]], [[Gửi]] |
+
+Hai nút nằm ngay trước ô nhập tin: hình tấm ảnh là [[Gửi ảnh]], hình kẹp giấy là [[Gửi video, tài liệu]].
+
+**Các bước**
+1. Mở hội thoại của khách, bấm nút, chọn tệp. Mỗi lượt tối đa 10 tệp. Trên máy tính có thể dán ảnh chụp màn hình hoặc kéo tệp thả vào khung chat.
+2. Tệp nằm chờ trên ô nhập tin. Xem lại, bấm dấu nhân để bỏ tệp chọn nhầm.
+3. Gõ thêm lời nhắn nếu cần, bấm [[Gửi]]. Lời nhắn đi trước, tệp đi sau.
+
+Ảnh tự nén, tự đổi tên. App giữ tệp 30 ngày rồi xoá, khách vẫn xem được trong khung chat của khách.
+
+**Xem ảnh to:** bấm vào ảnh khách gửi hay mình gửi. Bấm tiếp vào chỗ cần đọc thì phóng to thêm, kéo để xem. Bấm dấu nhân để đóng.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Tệp nặng quá mức | Tối đa 24 MB. WhatsApp: video 16 MB. Zalo OA: tài liệu 5 MB. Cắt ngắn hoặc giảm dung lượng |
+| Kênh chỉ nhận dạng khác | Instagram chỉ nhận tài liệu PDF. Zalo OA nhận PDF, Word, không nhận video. Đổi dạng tệp hoặc gửi qua kênh khác |
+| Tệp chưa gửi được | Tệp còn nằm chờ, bấm [[Gửi]] lần nữa |
+
 ## Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
 Từ khoá: chat tư vấn khách, tin nhắn khách, inbox, Messenger, Instagram, TikTok, Zalo OA, WhatsApp, trả lời khách, thay Pancake, trợ lý soạn, câu mẫu
 
@@ -3095,7 +3120,7 @@ Từ khoá: chat tư vấn khách, tin nhắn khách, inbox, Messenger, Instagra
 |---|---|---|
 | Sales | Chat tư vấn khách (/chat-tu-van-khach) | [[Gửi]], [[Câu mẫu]], [[Gửi món]], [[Gửi menu]], [[Việc khác]] |
 
-Tin khách từ mọi kênh về chung một danh sách, Sales trả lời ngay trong app.
+Tin khách mọi kênh về chung một danh sách. Máy tính: khung chat nền vàng ở giữa, khách và đơn bên phải.
 
 **Các bước**
 1. Phân hệ Bán hàng, bấm [[Chat tư vấn khách]]. Tin mới nhất luôn trên cùng. Chip lọc theo trạng thái, kênh, khoảng ngày.
@@ -3300,7 +3325,7 @@ Khách vừa nhắn Facebook, vừa nhắn Instagram, Zalo thì danh sách chỉ
 - Giai đoạn, xếp loại là của từng kênh. Mã QR, link thẻ gửi ra kênh đang chọn.
 
 ## Chat tư vấn khách: khách chờ tiếp theo, gõ / ra câu mẫu
-Từ khoá: khách chờ tiếp theo, chờ lâu nhất, sót khách, chưa trả lời, câu mẫu, gõ dấu gạch chéo, phím tắt, nút mờ, trả lời nhanh
+Từ khoá: khách trả lời tin nào, trích tin, chưa trả lời in đậm, khách chờ tiếp theo, chờ lâu nhất, sót khách, chưa trả lời, câu mẫu, gõ dấu gạch chéo, phím tắt, nút mờ, trả lời nhanh
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -3315,6 +3340,8 @@ Từ khoá: khách chờ tiếp theo, chờ lâu nhất, sót khách, chưa tr�
 - Nút Khách chờ tiếp theo chỉ tính kênh đã bật gửi trong hệ thống. Kênh còn trả lời trên Pancake thì xem ở chip Chưa trả lời.
 - Nút gửi bị mờ: kênh chưa bật gửi hoặc đã hết giờ nhắn, dòng chữ phía trên nói rõ lý do. Vẫn lên đơn được.
 - Số đỏ cạnh giờ là số tin mới. Đổi giai đoạn, loại chat ở đầu khung chat.
+- Khách bấm Trả lời một tin cũ thì trong tin có khung ghi tin đó. Bấm khung là nhảy tới tin gốc.
+- Dòng tin in đậm trong danh sách là chưa trả lời. Mở xem thì hết số đỏ, trả lời rồi mới hết đậm.
 
 ## Chat tư vấn khách: công ty hay xuất hoá đơn của khách
 Từ khoá: công ty của khách, xuất hoá đơn công ty, mã số thuế khách, thông tin xuất hoá đơn, email nhận hoá đơn, VAT
@@ -3377,6 +3404,7 @@ Từ khoá: xem lại đơn, đơn đã đặt, đơn của khách, gửi xác n
 
 **Lưu ý**
 - Đơn vừa lên thì chờ hai phút mới có nút Gửi xác nhận, vì tin tự động đang trên đường gửi.
+- Tin máy gửi cho khách hiện ngay trên khung chat, bấm vào link trong tin là mở được trang của đơn.
 - Máy hỏi "Tin xác nhận trước chưa rõ đã tới khách": xem lại khung chat, khách chưa thấy tin mới bấm [[Gửi lại]].
 - Khách chuyển khoản sai nội dung thì hệ thống không nhận ra. Kế toán xác nhận đã nhận tiền thì đơn cũng thành Đã trả tiền.
 
@@ -3399,23 +3427,46 @@ Khách ưng bánh nhưng chưa chốt: giữ bánh trước, chưa báo khách, 
 - Mọi đơn lên từ chat đều tự tính vào Kiểm bánh: đơn Tạm ở Chờ chốt, đơn đã chốt ở Đã đặt.
 - Đơn Tạm không tự hết hạn. Cuối ngày soát lại khối Đơn của khách, bỏ đơn khách không chốt.
 
-## Khách mở link thanh toán: thông tin thanh toán đơn hàng
-Từ khoá: link thanh toán, trang thanh toán, mã QR, app ngân hàng, TPBank, Vietcombank không tự điền, lưu ảnh QR, khách không thấy ngân hàng
+## Khách mở link của đơn: thanh toán và trạng thái đơn hàng
+Từ khoá: link thanh toán, trang thanh toán, trạng thái đơn, link hết hạn, 24 giờ, đếm ngược, mã QR, app ngân hàng, TPBank, Vietcombank không tự điền, lưu ảnh QR, theo dõi tài xế
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Khách mua | Link trong tin nhắn, dạng thevagabondpatisserie.com/thanh-toan-don/... | "Ngân hàng khác", [[Chép]] |
+| Khách mua | Link trong tin nhắn, dạng thevagabondpatisserie.com/don-hang/(mã đơn) | "Ngân hàng khác", "Sao chép", "Theo dõi tài xế" |
 
-Sales đọc để trả lời khi khách hỏi.
+Sales đọc để trả lời khi khách hỏi. Mỗi đơn chỉ có một link, trang tự đổi theo đơn.
 
-**Cách dùng**
-1. Khách dùng MB, BIDV, VietinBank, ACB, OCB: bấm biểu tượng là app mở, số tiền và nội dung điền sẵn.
-2. Ngân hàng khác (Vietcombank, Techcombank, TPBank...): bấm "Ngân hàng khác", chọn ngân hàng, lưu ảnh mã QR rồi quét ảnh đó trong app. Số tiền, nội dung vẫn tự điền.
-3. Chuyển xong khách cứ để trang mở: tiền về là trang báo Tiệm đã nhận thanh toán.
+**Khách thấy gì**
+1. Chưa trả: "Đang chờ thanh toán" kèm đồng hồ đếm ngược 24 giờ, mã QR, app ngân hàng. Đơn trả thẻ thì có nút "Thanh toán bằng thẻ".
+2. Trả xong: trang tự đổi thành "Đã thanh toán thành công", khách không phải tải lại.
+3. Đã gọi xe: "Đơn hàng đang được giao" kèm nút "Theo dõi tài xế". Đơn khách tự lấy: "Đơn hàng đã sẵn sàng".
+4. Giao xong: "Đơn hàng đã được giao" kèm ảnh giao hàng.
+
+**Khi khách hỏi**
+- App ngân hàng: MB, BIDV, VietinBank, ACB, OCB bấm biểu tượng là app mở, số tiền điền sẵn. Ngân hàng khác thì bấm "Ngân hàng khác", lưu ảnh mã QR rồi quét ảnh đó trong app.
+- Link báo hết hạn: bấm [[Gửi QR]] hoặc [[Gửi link thẻ]] ở khối Đơn của khách. Link giữ nguyên, khách có 24 giờ mới.
 
 **Lưu ý**
-- Các ngân hàng ở bước 2 chưa cho mở app kèm số tiền từ link ngoài. Khách phải quét ảnh QR, tiệm không chỉnh được chỗ này.
-- Link cũ đã gửi khách vẫn mở được.
+- Hết hạn chỉ ẩn cách trả tiền, đơn không tự huỷ. Khách đã chuyển tiền từ trước mà tiền về trễ thì đơn vẫn nhận tiền.
+- Link gửi trước bản này vẫn mở được và không có hạn.
+
+## Chat tư vấn khách: gửi link trả thẻ cho đơn
+Từ khoá: thẻ qua link, link thẻ, OnePay, trả thẻ, Visa, Mastercard, đơn VGB, khách trả thẻ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách, thẻ Tạo đơn, khối Đơn của khách | [[Tạo đơn]], [[Gửi link thẻ]] |
+
+**Các bước**
+1. Ở thẻ Tạo đơn, mục cách trả chọn [[Thẻ qua link]] rồi bấm [[Tạo đơn]].
+2. Tin Xác nhận đơn kèm link tự gửi khách. Tin đang tắt thì bấm [[Gửi link thẻ]] ở khối Đơn của khách.
+3. Khách mở link, bấm "Thanh toán bằng thẻ", nhập thẻ trên trang OnePay. Trả xong đơn thành Đã trả tiền.
+4. Lên đơn ngoài chat (nút + Tạo đơn): máy hiện link trả thẻ, bấm [[Chép link gửi khách]].
+
+**Lưu ý**
+- Khách trả dư, hoặc thẻ về sau khi đơn đã huỷ: kế toán nhận tin cần hoàn tiền, số tiền ghi trong tin.
+- Hoá đơn nháp của đơn mang phương thức OnePay, kế toán chốt như mọi đơn.
+- Số còn lại dưới 10.000 đ không trả thẻ được, gửi mã QR.
 
 ## Chat tư vấn khách: Điền từ chat
 Từ khoá: điền từ chat, trợ lý điền đơn, AI điền, kiểm lại, viền xanh, đã kiểm, món chưa khớp, khách nhắc món, sổ địa chỉ, đang chọn cho đơn này
@@ -3466,7 +3517,7 @@ Từ khoá: tin tự động, câu hẹn ngoài giờ, tin QR, xác nhận đơn
 **Bật tin, sửa chữ**
 1. Tin máy tự gửi có công tắc, tin mới mặc định tắt. Tin ghi "Sales bấm" chỉ gửi khi Sales bấm nút.
 2. Bấm [[Sửa chữ]], chạm chip ô như [Mã đơn] để chèn, xem khung Khách sẽ thấy. Bấm [[Xong]] rồi [[Lưu cài đặt]].
-3. Ô [anh/chị] máy đổi thành anh hoặc chị. Không viết "mình".
+3. Ô [anh/chị] máy đổi thành anh, chị hoặc Quý khách. Viết trang trọng, không viết "mình".
 4. Tin Mời đánh giá Google: dán link đánh giá của từng cửa hàng (https://).
 
 **Sales**
