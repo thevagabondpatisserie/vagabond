@@ -734,7 +734,7 @@ def _gui_link_the(d, khoa_gui=None, ht=None):
 	link = trang_don.link_don(d, de_tra=True)
 
 	chu = tin_tu_dong.soan("the", ht, {"[Mã đơn]": d.ma_don, "[Số tiền]": tin_tu_dong.T.so_tien(con),
-		"[Link thẻ]": link})
+		"[Link thẻ]": link, "[Hạn link]": trang_don.CHU_HAN})
 	kq = hop_thu.gui_trong_khoa(ht, chu, "Sales", frappe.session.user,
 		str(khoa_gui or ("the:%s:%s" % (d.name, int(con))))[:60])
 	if not kq["ok"]:
@@ -1676,10 +1676,10 @@ def gui_qr(ma=None, khoa_gui=None, ht=None):
 	if p.get("thanh_toan") != "chuyen_khoan":
 		frappe.throw("Đơn này chọn %s, không gửi mã QR." % dict((a, b) for a, b, _ in t.THANH_TOAN).get(p.get("thanh_toan"), "cách khác"))
 	yc, link = link_thanh_toan(d, p)
-	from vagabond import tin_tu_dong
+	from vagabond import tin_tu_dong, trang_don
 
 	chu = tin_tu_dong.soan("qr", ht, {"[Mã đơn]": d.ma_don, "[Số tiền]": tin_tu_dong.T.so_tien(yc.so_tien),
-		"[Link QR]": link})
+		"[Link QR]": link, "[Hạn link]": trang_don.CHU_HAN})
 	kq = hop_thu.gui_trong_khoa(ht, chu, "Sales", frappe.session.user,
 		str(khoa_gui or ("qr:%s:%s" % (d.name, yc.name)))[:60])
 	if not kq["ok"]:

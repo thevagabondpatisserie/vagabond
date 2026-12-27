@@ -17,9 +17,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Chat tư vấn khách: lên đơn và gửi QR thanh toán
 - Chat tư vấn khách: gửi link trả thẻ cho đơn
 - Chat tư vấn khách: xem lại đơn đã đặt và tiền của đơn
+- Chat tư vấn khách: tin tự động gửi khách và mời đánh giá Google
 Mới: Mỗi đơn một link. Khách chưa trả thì thấy mã QR, trả xong link đó thành trang trạng thái: đã thanh toán, đang giao, đã giao, có nút theo dõi tài xế. | Khách mở link của đơn: thanh toán và trạng thái đơn hàng
 Mới: Link thanh toán có hạn 24 giờ, trang đếm ngược từng giây. Quá hạn thì bấm Gửi QR hoặc Gửi link thẻ lại, khách có 24 giờ mới. | Khách mở link của đơn: thanh toán và trạng thái đơn hàng
 Mới: Đơn mã VGB trả được Thẻ qua link. Khách trả xong đơn tự thành Đã trả tiền. | Chat tư vấn khách: gửi link trả thẻ cho đơn
+Sửa: 13 tin máy gửi khách viết trang trọng hơn. Tin đã sửa chữ trong Cài đặt trợ lý giữ nguyên. | Chat tư vấn khách: tin tự động gửi khách và mời đánh giá Google
 Sửa: Tin máy gửi cho khách hiện ngay trên khung chat, link trong tin bấm mở được. | Chat tư vấn khách: xem lại đơn đã đặt và tiền của đơn
 
 ## v1082

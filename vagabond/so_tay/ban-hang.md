@@ -3187,7 +3187,7 @@ Lên đơn trong hội thoại: đơn vào Pancake POS như đơn tạo tay, r�
 4. Bấm [[Tra phí]] để lấy phí giao từ GreenSM, hoặc nhập tay.
 5. Chọn cửa hàng, ngày nhận, khung giờ, cách trả tiền, Sales chốt đơn (nhận hoa hồng).
 6. Khách đã chốt thì bấm [[Tạo đơn]]. Cần giữ bánh thì bấm [[Giữ tạm]]. Chưa xong thì để đó, máy tự lưu nháp.
-7. Tin Xác nhận đơn kèm link thanh toán tự gửi khách sau khoảng một phút. Tin đang tắt thì bấm [[Gửi xác nhận]] hoặc [[Gửi QR]] ở khối Đơn của khách. Link có hạn trả tiền 24 giờ.
+7. Tin Xác nhận đơn kèm link thanh toán tự gửi khách sau khoảng một phút. Tin đang tắt thì bấm [[Gửi xác nhận]] hoặc [[Gửi QR]] ở khối Đơn của khách.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -3430,7 +3430,7 @@ Từ khoá: tin tự động, câu hẹn ngoài giờ, tin QR, xác nhận đơn
 **Bật tin, sửa chữ**
 1. Tin máy tự gửi có công tắc, tin mới mặc định tắt. Tin ghi "Sales bấm" chỉ gửi khi Sales bấm nút.
 2. Bấm [[Sửa chữ]], chạm chip ô như [Mã đơn] để chèn, xem khung Khách sẽ thấy. Bấm [[Xong]] rồi [[Lưu cài đặt]].
-3. Ô [anh/chị] máy đổi thành anh hoặc chị. Không viết "mình".
+3. Ô [anh/chị] máy đổi thành anh, chị hoặc Quý khách. Viết trang trọng, không viết "mình".
 4. Tin Mời đánh giá Google: dán link đánh giá của từng cửa hàng (https://).
 
 **Sales**

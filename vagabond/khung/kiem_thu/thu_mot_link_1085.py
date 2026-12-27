@@ -96,11 +96,23 @@ def _dong_rieng():
 	la("không link", T.dien("Dạ vâng.\n\nCảm ơn", {}), "Dạ vâng.\n\nCảm ơn")
 
 
+@ca("v1085 chữ mặc định của 13 tin gửi khách viết trang trọng (anh Việt 27/12): không còn tiệm, dạ, ạ, nha, giúp tiệm; hạn link chỉ hiện khi link có hạn")
+def _trang_trong():
+	import re
+
+	la("đủ 13 tin", len(T.MAU), 13)
+	la("chữ suồng sã", [(m[0], x) for m in T.MAU for x in re.findall(r"(?i)\b(?:tiệm|dạ|ạ|nha|nhé|liền|là xong|ngon miệng)\b", m[7])], [])
+	for ma, o in (("qr", "[Link QR]"), ("the", "[Link thẻ]")):
+		gt = {"[Mã đơn]": "1", "[Số tiền]": "1.000", o: "https://x.vn/a"}
+		dung(ma + " có hạn", T.dien(T.mau(ma)[7], dict(gt, **{"[Hạn link]": "24 tiếng"}), "chị").endswith("https://x.vn/a\nThời hạn của link: 24 tiếng"))
+		dung(ma + " link đơn web không hạn", T.dien(T.mau(ma)[7], gt, "chị").endswith("https://x.vn/a"))
+
+
 @ca("v1085 tin Xác nhận đơn: đơn trả lúc nhận hay đã trả đủ vẫn có link của đơn, không mời thanh toán; đơn huỷ thì không link")
 def _tin():
 	with um.patch.object(td, "cai", lambda c=None: {"tin": {"xac_nhan": {"chu": T.mau("xac_nhan")[7]}}}), um.patch.object(td, "xung_cua", lambda ht: "chị"):
 		s = td.soan("xac_nhan", "HT", {"[Mã đơn]": "1", T.O_LINK_TT: "", T.O_LINK_DON: "https://x.vn/don-hang/" + MA})
-		dung("có link, không mời trả", s.endswith("Chị theo dõi đơn tại đây:\nhttps://x.vn/don-hang/" + MA) and "thanh toán" not in s)
+		dung("có link, không mời trả", s.endswith("Theo dõi đơn hàng:\nhttps://x.vn/don-hang/" + MA) and "thanh toán" not in s)
 		s = td.soan("xac_nhan", "HT", {"[Mã đơn]": "1", T.O_LINK_TT: "https://x.vn/don-hang/" + MA})
 		la("một link thôi", s.count("https://"), 1)
 

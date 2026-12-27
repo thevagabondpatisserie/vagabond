@@ -24,87 +24,80 @@ TRAN_CHU = 1000
 
 O_XUNG = "[anh/chị]"
 # v930: cách gọi khi chưa rõ khách là anh hay chị.
-GOI_KHI_CHUA_RO = "quý khách"
+GOI_KHI_CHUA_RO = "Quý khách"
 
 O_LINK_TT = "[Link thanh toán]"
-DONG_LINK_TT = "[anh/chị] thanh toán và theo dõi đơn tại đây: " + O_LINK_TT
+DONG_LINK_TT = "Thanh toán và theo dõi đơn hàng: " + O_LINK_TT
 # v1085: đơn không phải trả qua link (trả lúc nhận, đã trả đủ) vẫn nhận link của đơn để xem trạng thái.
 O_LINK_DON = "[Link đơn]"
-DONG_LINK_DON = "[anh/chị] theo dõi đơn tại đây: " + O_LINK_DON
+DONG_LINK_DON = "Theo dõi đơn hàng: " + O_LINK_DON
 
+# v1085 (anh Việt chọn "Đổi cả 13 tin" 27/12/2026): chữ mặc định viết trang trọng, cùng giọng với trang đơn hàng.
 # Mã tin, tên, khi nào gửi, kiểu ("tu_dong": máy gửi theo sự kiện, có công tắc;
 # "sales": gửi khi Sales bấm nút, chỉ sửa chữ), bật mặc định, ô bắt buộc, ô dùng được, chữ mặc định.
 MAU = (
 	("hen", "Câu hẹn ngoài giờ",
 		"Tự gửi khi khách nhắn ngoài giờ trợ lý làm việc, mỗi khách một lần mỗi ngày.",
 		"tu_dong", 1, (), (),
-		"Dạ tiệm đã nhận tin của [anh/chị]. Ngoài giờ làm việc nên sáng mai từ 8 giờ Sales sẽ trả lời "
-		"[anh/chị] ngay ạ. Cảm ơn [anh/chị] đã nhắn The Vagabond ❤️"),
+		"Kính chào [anh/chị]. The Vagabond đã nhận được tin nhắn. Hiện đã ngoài giờ làm việc, bộ phận Sales sẽ phản hồi từ 8 giờ sáng mai. Trân trọng cảm ơn [anh/chị]."),
 	("qr", "Gửi mã QR chuyển khoản",
 		"Gửi khi Sales bấm Gửi QR ở thẻ Tạo đơn.",
-		"sales", None, ("[Link QR]",), ("[Mã đơn]", "[Số tiền]", "[Link QR]"),
-		"Dạ tiệm gửi [anh/chị] mã QR thanh toán đơn [Mã đơn], số tiền [Số tiền] đ. [anh/chị] bấm link để mở "
-		"mã QR, quét bằng app ngân hàng là xong ạ: [Link QR]"),
+		"sales", None, ("[Link QR]",), ("[Mã đơn]", "[Số tiền]", "[Link QR]", "[Hạn link]"),
+		"The Vagabond xin gửi [anh/chị] thông tin thanh toán đơn hàng [Mã đơn], số tiền [Số tiền] đ. Vui lòng mở link để thanh toán: [Link QR]\nThời hạn của link: [Hạn link]"),
 	("the", "Gửi link thanh toán thẻ",
 		"Gửi khi Sales bấm gửi link thẻ ở thẻ Tạo đơn.",
-		"sales", None, ("[Link thẻ]",), ("[Mã đơn]", "[Số tiền]", "[Link thẻ]"),
-		"Dạ tiệm gửi [anh/chị] link thanh toán thẻ cho đơn [Mã đơn], số tiền [Số tiền] đ: [Link thẻ]. "
-		"[anh/chị] thanh toán xong tiệm xác nhận lại ngay ạ."),
+		"sales", None, ("[Link thẻ]",), ("[Mã đơn]", "[Số tiền]", "[Link thẻ]", "[Hạn link]"),
+		"The Vagabond xin gửi [anh/chị] link thanh toán bằng thẻ cho đơn hàng [Mã đơn], số tiền [Số tiền] đ: [Link thẻ]\nThời hạn của link: [Hạn link]"),
 	("form", "Gửi form đặt bánh",
 		"Gửi khi Sales bấm Gửi form trong Chat tư vấn khách. Khách mở link, chọn địa chỉ, giờ nhận rồi gửi là tiệm có đơn.",
 		"sales", None, ("[Link form]",), ("[Link form]", "[Hạn link]"),
-		"Dạ tiệm gửi [anh/chị] form đặt bánh, tiệm đã điền sẵn bánh và thông tin của [anh/chị]. [anh/chị] bấm link, "
-		"chọn địa chỉ và giờ nhận rồi bấm Gửi đơn là xong ạ: [Link form] (link dùng được trong [Hạn link])."),
+		"The Vagabond xin gửi [anh/chị] phiếu đặt bánh đã điền sẵn thông tin. Vui lòng mở link, chọn địa chỉ, thời gian nhận và bấm Gửi đơn: [Link form]. Link có hiệu lực trong [Hạn link]."),
 	("xac_nhan", "Xác nhận đơn",
 		"Tự gửi khi Sales lên đơn thành công. Đơn chuyển khoản có kèm link thanh toán, Sales không cần bấm Gửi QR.",
 		"tu_dong", 0, (), ("[Mã đơn]", "[Danh sách món]", "[Cách nhận]", "[Giờ nhận]", "[Ngày nhận]", "[Địa chỉ]",
 			"[Tổng tiền]", "[Thanh toán]", "[Cửa hàng]", O_LINK_TT),
-		"Dạ tiệm xác nhận đơn [Mã đơn] của [anh/chị] ạ:\n[Danh sách món]\n[Cách nhận] lúc [Giờ nhận] ngày [Ngày nhận]\n"
-		"Địa chỉ: [Địa chỉ]\nTổng: [Tổng tiền] đ ([Thanh toán]).\n[anh/chị] kiểm giúp tiệm, cần đổi gì cứ nhắn tiệm nha.\n" + DONG_LINK_TT),
+		"The Vagabond xin xác nhận đơn hàng [Mã đơn] của [anh/chị]:\n"
+		"[Danh sách món]\n"
+		"[Cách nhận] lúc [Giờ nhận] ngày [Ngày nhận]\n"
+		"Địa chỉ: [Địa chỉ]\n"
+		"Tổng tiền: [Tổng tiền] đ ([Thanh toán])\n"
+		"Vui lòng kiểm tra thông tin và phản hồi nếu cần điều chỉnh.\n" + DONG_LINK_TT),
 	("nhan_tien", "Đã nhận tiền chuyển khoản",
 		"Tự gửi khi tiền chuyển khoản về khớp đơn lên từ chat.",
 		"tu_dong", 0, (), ("[Mã đơn]", "[Số tiền]", "[Giờ nhận]", "[Ngày nhận]"),
-		"Dạ tiệm đã nhận [Số tiền] đ cho đơn [Mã đơn]. Cảm ơn [anh/chị] nhiều ạ, tiệm chuẩn bị bánh đúng hẹn "
-		"[Giờ nhận] ngày [Ngày nhận] nha."),
+		"The Vagabond đã nhận [Số tiền] đ thanh toán cho đơn hàng [Mã đơn]. Đơn hàng sẽ được chuẩn bị theo lịch hẹn [Giờ nhận] ngày [Ngày nhận]. Trân trọng cảm ơn [anh/chị]."),
 	("goi_xe", "Đã gọi xe, kèm link theo dõi",
 		"Tự gửi khi màn Vận đơn bấm Gọi xe Ahamove, GreenSM thành công cho đơn lên từ chat.",
 		"tu_dong", 0, ("[Link theo dõi]",), ("[Mã đơn]", "[Hãng xe]", "[Link theo dõi]"),
-		"Dạ bánh đơn [Mã đơn] đã có tài xế [Hãng xe] nhận giao ạ. [anh/chị] theo dõi tài xế tại đây: [Link theo dõi]. "
-		"Tài xế sẽ gọi [anh/chị] khi tới nơi, [anh/chị] để ý điện thoại giúp tiệm nha."),
+		"Đơn hàng [Mã đơn] đã có tài xế [Hãng xe] nhận giao. [anh/chị] có thể theo dõi đơn hàng tại: [Link theo dõi]. Vui lòng giữ liên lạc qua điện thoại để tài xế giao hàng."),
 	("tai_xe_huy", "Tài xế huỷ, đang gọi xe mới",
 		"Tự gửi khi Ahamove báo tài xế huỷ chuyến của đơn lên từ chat.",
 		"tu_dong", 0, (), ("[Mã đơn]", "[Hãng xe]"),
-		"Dạ tài xế vừa huỷ chuyến giao đơn [Mã đơn], tiệm đang gọi xe mới cho [anh/chị] ngay ạ. "
-		"Có tài xế mới tiệm gửi link theo dõi liền nha."),
+		"Tài xế vừa huỷ chuyến giao đơn hàng [Mã đơn]. The Vagabond đang sắp xếp tài xế khác và sẽ gửi link theo dõi mới. Kính mong [anh/chị] thông cảm."),
 	# v930 (anh Việt 21/12/2026): link theo dõi giao hàng của tiệm
 	# delivery.thevagabondpatisserie.com/<mã> gửi khách khi bánh rời tiệm.
 	("dang_giao", "Bánh đã rời tiệm, kèm link theo dõi",
 		"Tự gửi khi nhân viên giao hàng của tiệm bấm Bắt đầu giao (đã lấy bánh) cho đơn lên từ chat. "
 		"Đơn gọi Ahamove, GreenSM dùng tin Đã gọi xe.",
 		"tu_dong", 1, ("[Link theo dõi]",), ("[Mã đơn]", "[Link theo dõi]"),
-		"Dạ bánh đơn [Mã đơn] đã rời tiệm, nhân viên giao hàng đang mang tới [anh/chị] ạ. "
-		"[anh/chị] theo dõi đơn tại đây: [Link theo dõi]"),
+		"Đơn hàng [Mã đơn] đang được nhân viên giao hàng của The Vagabond giao đến [anh/chị]. Theo dõi đơn hàng tại: [Link theo dõi]"),
 	("sap_toi", "Bánh sắp tới",
 		"Tự gửi khi nhân viên giao hàng giao xong điểm trước và đơn này là điểm kế tiếp.",
 		"tu_dong", 1, (), ("[Mã đơn]", "[Link theo dõi]"),
-		"Dạ bánh đơn [Mã đơn] sắp tới rồi ạ, nhân viên giao hàng đang trên đường tới chỗ [anh/chị]. "
-		"[anh/chị] để ý điện thoại giúp tiệm nha: [Link theo dõi]"),
+		"Đơn hàng [Mã đơn] sắp được giao đến [anh/chị]. Vui lòng giữ liên lạc qua điện thoại. Theo dõi đơn hàng tại: [Link theo dõi]"),
 	("giao_xong", "Đã giao xong",
 		"Tự gửi khi tài xế hoặc quầy bấm Giao xong trên Vận đơn của đơn lên từ chat.",
 		"tu_dong", 0, (), ("[Mã đơn]", "[Link theo dõi]"),
-		"Dạ bánh đơn [Mã đơn] đã giao tới [anh/chị] rồi ạ. "
-		"Chúc [anh/chị] ngon miệng, có góp ý gì cứ nhắn tiệm nha. Cảm ơn [anh/chị] đã chọn The Vagabond ❤️\n"
-		"Ảnh giao hàng thành công: [Link theo dõi]"),
+		"Đơn hàng [Mã đơn] đã được giao thành công. Trân trọng cảm ơn [anh/chị] đã lựa chọn The Vagabond. Mọi góp ý xin vui lòng nhắn lại tại đây.\n"
+		"Hình ảnh giao hàng: [Link theo dõi]"),
 	("san_sang", "Bánh sẵn sàng tại cửa hàng",
 		"Tự gửi khi đơn khách tự lấy đã tới quầy (Vận đơn chuyển sang Chờ khách lấy).",
 		"tu_dong", 0, (), ("[Mã đơn]", "[Cửa hàng]", "[Giờ nhận]"),
-		"Dạ bánh đơn [Mã đơn] đã sẵn sàng tại [Cửa hàng] ạ. [anh/chị] ghé lấy giúp tiệm trước [Giờ nhận] nha, "
-		"tới quầy đọc mã đơn là được."),
+		"Đơn hàng [Mã đơn] đã sẵn sàng tại [Cửa hàng]. Vui lòng đến nhận trước [Giờ nhận] và cung cấp mã đơn tại quầy."),
 	("danh_gia", "Mời đánh giá Google",
 		"Gửi khi Sales bấm Mời đánh giá trên hội thoại. Không kèm quà: Google cấm đổi quà lấy đánh giá.",
 		"sales", None, ("[Link đánh giá]",), ("[Cửa hàng]", "[Link đánh giá]"),
-		"Dạ tiệm vui quá khi [anh/chị] thích bánh ạ. Nếu tiện, [anh/chị] để lại vài dòng đánh giá cho tiệm trên Google "
-		"giúp tiệm nha, tiệm đọc hết từng đánh giá để làm bánh ngon hơn: [Link đánh giá]. Cảm ơn [anh/chị] nhiều ❤️"),
+		"Trân trọng cảm ơn [anh/chị] đã lựa chọn The Vagabond. Nếu thuận tiện, kính mời [anh/chị] chia sẻ đánh giá trên Google: [Link đánh giá]. Ý kiến của [anh/chị] giúp The Vagabond phục vụ tốt hơn."),
 )
 MA = tuple(x[0] for x in MAU)
 _THEO_MA = dict((x[0], x) for x in MAU)
@@ -271,7 +264,7 @@ def _hoa_dau(s):
 def dien(chu, gia_tri, xung="anh/chị"):
 	"""Điền ô vào chữ mẫu. THUẦN.
 
-	- [anh/chị] thành cách gọi khách ("quý khách" khi chưa rõ); đầu câu (đầu tin, sau dấu chấm, chấm than, hỏi,
+	- [anh/chị] thành cách gọi khách ("Quý khách" khi chưa rõ); đầu câu (đầu tin, sau dấu chấm, chấm than, hỏi,
 	  hai chấm hay xuống dòng) thì viết hoa.
 	- Ô khác lấy trong `gia_tri` ({"[Mã đơn]": "..."}); ô trống thì bỏ ô; dòng chỉ còn
 	  nhãn (kết thúc bằng dấu hai chấm) hoặc trống sau khi bỏ ô thì bỏ cả dòng.

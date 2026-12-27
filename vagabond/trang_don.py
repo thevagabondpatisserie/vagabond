@@ -33,6 +33,9 @@ def ma_link(ten, ma_don):
 	return ma
 
 
+CHU_HAN = "%d tiếng" % T.HAN_TRA_GIO  # ô [Hạn link] trong tin gửi khách
+
+
 def link_don(d, de_tra=False):
 	"""de_tra: link gửi để khách thanh toán, mở lại hạn 24 giờ kể từ bây giờ."""
 	from vagabond.ten_mien import link_gui_khach
