@@ -122,10 +122,11 @@ def _():
 		la("đã báo rồi: việc nền khoá khác và màn cũ của Sales đều không gửi thêm", (TD.gui_su_kien(**dict(k, khoa="td:xn2:" + d)),
 			D.gui_xac_nhan(d, "a", da_xn="").get("lap"), len(gui)), ("da_co", 1, 1))
 		la("dấu tin tay đọc đúng trên bảng thật", (D.da_gui_tay(d, {}), D._tin_xac_nhan(d)), (False, []))
-		dung("tin mang link ngắn của đúng đơn", len(gui) == 1 and "/thanh-toan-don/%s" % yc.ma_bam in gui[0] and yc.ma_bam.startswith(ma_don + "-"))
+		duoi = frappe.db.get_value(D.DT, d, "ma_link")  # v1085: tin mang link của đơn, không mang link của mã QR
+		dung("tin mang link của đúng đơn", len(gui) == 1 and "/don-hang/%s" % duoi in gui[0] and duoi.startswith(ma_don + "-"))
 		x = frappe.db.get_value(D.DT, d, ["xac_nhan_luc", "link_tt"], as_dict=True)
 		la("ghi giờ gửi, giữ link, khách quen quay lại giai đoạn Thanh toán",
-			(bool(x.xac_nhan_luc), (x.link_tt or "").endswith(yc.ma_bam), frappe.db.get_value(H.DT_HT, ht, "giai_doan")), (True, True, "Thanh toán"))
+			(bool(x.xac_nhan_luc), (x.link_tt or "").endswith(duoi), frappe.db.get_value(H.DT_HT, ht, "giai_doan")), (True, True, "Thanh toán"))
 		khoa_dem = "vgb_tt_vua_ve:%s" % yc.name
 		try:
 			r = khong_nem("trang thanh toán", lambda: thanh_toan.xem(yc.ma_bam)) or {}
@@ -136,7 +137,7 @@ def _():
 			ba = _tai_khoan_cong_ty_moi(_tk_ngan_hang(nen.cong_ty())).name
 			_sao_ke(ba, 600000, "MBVCB.KTCK%s chuyen tien" % khoa)
 			frappe.cache().delete_value(khoa_dem)
-			la("tiền về: trang báo đã trả ngay", thanh_toan.xem(yc.ma_bam)["tinh_trang"], "Da thanh toan")
+			la("tiền về: link của đơn báo đã trả ngay", (thanh_toan.xem(duoi)["tinh_trang"], thanh_toan.xem(duoi)["hanh"]["tieu"]), ("Da thanh toan", "Đã thanh toán thành công"))
 			la("trang chỉ đọc, xếp việc quét đúng hội thoại", ([(h, k.get("chi_ht")) for h, k in xep], frappe.db.get_value("Vagabond Yeu Cau TT", yc.name, "tinh_trang")),
 				([("quet_tien_chat", [ht])], "Cho thanh toan"))
 			xep.clear()

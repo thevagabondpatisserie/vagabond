@@ -542,7 +542,7 @@ async function scrChotCa() {
   html += '<div class="sec">Tiền mặt đếm được trong két</div><div class="card" style="padding:12px 14px">' +
     '<div style="display:flex;align-items:center;gap:10px;padding:7px 0">' +
     '<div style="flex:1;font-size:14px;font-weight:600">Tiền mặt</div>' +
-    '<input class="tin" id="caDemTienMat" inputmode="numeric" placeholder="0" style="width:150px;text-align:right;margin:0">' +
+    '<input class="tin" id="caDemTienMat" data-oso="tien" inputmode="numeric" placeholder="0" style="width:150px;text-align:right;margin:0">' +
     '</div></div>';
   if (dsPt.length) {
     html += '<div class="card" style="padding:11px 14px;font-size:12.5px;color:#6b7280;line-height:1.6">' +
@@ -900,9 +900,9 @@ async function scrPosQuay() {
     posKhoiKm() +
     '<div><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">' +
     '<span style="font-size:12.5px;color:#6b7280;font-weight:600">GIẢM GIÁ TAY THÊM (đ)</span></div>' +
-    '<input class="tin" id="posGiam" placeholder="0" inputmode="numeric" value="' + (giamTay ? money(giamTay) : '') + '"></div>' +
+    '<input class="tin" id="posGiam" placeholder="0" data-oso="tien" inputmode="numeric" value="' + (giamTay ? money(giamTay) : '') + '"></div>' +
     '<div><div style="font-size:12.5px;color:#6b7280;font-weight:600;margin-bottom:6px">PHÍ GIAO THU CỦA KHÁCH (đ)</div>' +
-    '<input class="tin" id="posShip" placeholder="0" inputmode="numeric" value="' + (ship ? money(ship) : '') + '"></div>' +
+    '<input class="tin" id="posShip" placeholder="0" data-oso="tien" inputmode="numeric" value="' + (ship ? money(ship) : '') + '"></div>' +
     /* HÀNG TẶNG LÀ NGÕ CỤT NẾU KHÔNG NÓI TRƯỚC.
 
        Nút Hàng tặng vẫn hiện ở đây vì nó là một phương thức thanh toán
@@ -922,7 +922,7 @@ async function scrPosQuay() {
       : '') +
     (!laApp && posDon.pt === 'Tiền mặt'
       ? '<div><div style="font-size:12.5px;color:#6b7280;font-weight:600;margin-bottom:6px">KHÁCH ĐƯA (đ) - máy tính tiền thối</div>' +
-        '<input class="tin" id="posDua" placeholder="0" inputmode="numeric" value="' + (dua ? money(dua) : '') + '"></div>'
+        '<input class="tin" id="posDua" placeholder="0" data-oso="tien" inputmode="numeric" value="' + (dua ? money(dua) : '') + '"></div>'
       : '') +
     '</div>';
   html += '<div class="sec">Khách (không bắt buộc)</div><div class="card" style="padding:12px 14px;display:grid;gap:10px">' +

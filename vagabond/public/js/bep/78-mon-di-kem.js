@@ -193,7 +193,7 @@ async function mdkMucGiu(tieuDe) {
       }).join('') + '</div>' : '<div class="emp"><div class="e1">✅</div><div>' + (dl.co_muc ? 'Không món nào dưới mức giữ.' : 'Chưa món nào có mức giữ.') + '</div></div>')) +
     '<div class="card" style="padding:10px 12px"><b style="font-size:15px">Đặt mức giữ cho một món</b>' +
     '<div id="mdkMucChon">' + mdkNutChon('data-mdkmucchon="1"', '', MDK.mucTen || '', '', MDK.mucTen ? (MDK.mucAnh || '') : undefined) + '</div>' +
-    '<input id="mdkMucSo" type="number" min="0" placeholder="Số giữ, 0 là bỏ giữ" style="display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:8px;border:1px solid #d0d5dd;border-radius:12px;padding:0 12px;font:inherit;font-size:16px">' +
+    '<input id="mdkMucSo" type="text" data-oso="1" min="0" placeholder="Số giữ, 0 là bỏ giữ" style="display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:8px;border:1px solid #d0d5dd;border-radius:12px;padding:0 12px;font:inherit;font-size:16px">' +
     '<button class="btn" id="mdkMucLuu" style="margin:10px 0 0">Lưu mức giữ</button></div>';
   var b = frame(tieuDe, html);
   mdkNghePhan(b);
@@ -237,7 +237,7 @@ function mdkCaiDat(tieuDe, cd) {
   var o = function (id, chu, phu, gt, kieu) {
     return '<label style="display:block;margin-top:10px;font-size:15px;font-weight:700">' + chu + '<span style="display:block;font-size:13px;font-weight:500;color:#667085">' + phu + '</span>' +
       (kieu === 'vung' ? '<textarea id="' + id + '" rows="3" style="display:block;width:100%;box-sizing:border-box;margin-top:6px;border:1px solid #d0d5dd;border-radius:12px;padding:10px 12px;font:inherit;font-size:16px">' + h(gt) + '</textarea>'
-        : '<input id="' + id + '" type="number" min="0" value="' + h(gt) + '" style="display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:6px;border:1px solid #d0d5dd;border-radius:12px;padding:0 12px;font:inherit;font-size:16px">') + '</label>';
+        : '<input id="' + id + '" type="text" data-oso="1" min="0" value="' + h(gt) + '" style="display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:6px;border:1px solid #d0d5dd;border-radius:12px;padding:0 12px;font:inherit;font-size:16px">') + '</label>';
   };
   var html = mdkPhan() + '<div class="card" style="padding:4px 12px">' +
     dong('bat_gio', 'Giỏ đặt trước', 'Khối Giao kèm cùng chuyến dưới nút Chọn thêm bánh.') +

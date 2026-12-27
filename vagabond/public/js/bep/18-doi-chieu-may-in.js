@@ -999,14 +999,14 @@ function miVe() {
     'tính bằng mi li mét. Chỉnh một lần dùng mãi.</div>' +
     '<div style="display:flex;gap:8px;margin-bottom:8px">' +
     '<div style="flex:1"><div style="font-size:11.5px;color:#6b7280;margin-bottom:3px">Dịch ngang (mm)</div>' +
-    '<input class="tin" id="ctNgang" type="number" step="0.5" value="' + (Number(ct.ngang) || 0) + '"></div>' +
+    '<input class="tin" id="ctNgang" data-khong-ngan="mm, có số âm" type="number" step="0.5" value="' + (Number(ct.ngang) || 0) + '"></div>' +
     '<div style="flex:1"><div style="font-size:11.5px;color:#6b7280;margin-bottom:3px">Dịch dọc (mm)</div>' +
-    '<input class="tin" id="ctDoc" type="number" step="0.5" value="' + (Number(ct.doc) || 0) + '"></div></div>' +
+    '<input class="tin" id="ctDoc" data-khong-ngan="mm, có số âm" type="number" step="0.5" value="' + (Number(ct.doc) || 0) + '"></div></div>' +
     '<div style="display:flex;gap:8px;margin-bottom:8px">' +
     '<div style="flex:1"><div style="font-size:11.5px;color:#6b7280;margin-bottom:3px">Rộng tem (mm), 0 là theo khổ đã chọn</div>' +
-    '<input class="tin" id="ctRong" type="number" step="0.5" value="' + (Number(ct.rong) || 0) + '"></div>' +
+    '<input class="tin" id="ctRong" type="text" data-oso="1" step="0.5" value="' + (Number(ct.rong) || 0) + '"></div>' +
     '<div style="flex:1"><div style="font-size:11.5px;color:#6b7280;margin-bottom:3px">Cao tem (mm)</div>' +
-    '<input class="tin" id="ctCao" type="number" step="0.5" value="' + (Number(ct.cao) || 0) + '"></div></div>' +
+    '<input class="tin" id="ctCao" type="text" data-oso="1" step="0.5" value="' + (Number(ct.cao) || 0) + '"></div></div>' +
     kmHangChip(posChipNut('data-ctxoay="0"', 'Chữ nằm ngang', Number(ct.xoay) !== 90) +
                posChipNut('data-ctxoay="90"', 'Xoay 90 độ', Number(ct.xoay) === 90)) +
     '<button class="btn gh" id="ctThu" style="margin:10px 0 0;width:100%">🏷 In thử căn tem</button>' +

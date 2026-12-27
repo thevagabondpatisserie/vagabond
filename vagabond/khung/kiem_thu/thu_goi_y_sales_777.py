@@ -458,7 +458,7 @@ def _phien_ban_luu():
 		return "2026-12-10 22:00:02.000000" if ghi["commit"] else d.modified
 	p = {"mon": [], "phi_giao": 0, "mien_phi": 0, "giam": 0, "sales": ""}
 	# get_datetime giả trả một mốc cố định: dùng chữ gốc để phân biệt ba lần lưu.
-	va = [um.patch.object(hd, "get_datetime", lambda x: x), um.patch.object(ht_mod, "_kiem", lambda: None), um.patch.object(hd, "_sach", lambda x: (dict(p), [])),
+	va = [um.patch.object(hd, "get_datetime", lambda x: x), um.patch.object(ht_mod, "_kiem", lambda: None), um.patch.object(hd, "_sach", lambda x, *a: (dict(p), [])),
 		um.patch.object(frappe.db, "get_value", get_value, create=True), um.patch.object(frappe.db, "sql", lambda *a, **k: [], create=True),
 		um.patch.object(frappe.db, "commit", commit, create=True), um.patch.object(frappe, "get_doc", lambda *a, **k: d, create=True)]
 	for v in va:

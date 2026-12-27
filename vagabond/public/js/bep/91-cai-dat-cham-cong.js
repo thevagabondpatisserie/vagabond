@@ -63,7 +63,7 @@ function cdcVe() {
 /* ---- ô dùng chung ---- */
 function cdcO(k, nhan, gt, phu, kieu) {
   return '<div style="padding:10px 0;border-top:1px solid #f2f4f7"><div style="font-size:14px;font-weight:700;color:var(--ui-ink,#101828);margin-bottom:4px">' + nhan + '</div>' +
-    '<input class="nt" data-cdco="' + k + '" ' + (kieu === 'time' ? 'type="time"' : (kieu === 'so' ? 'inputmode="numeric"' : (kieu === 'thang' ? 'type="month"' : ''))) + ' value="' + h(gt == null ? '' : gt) + '" style="height:46px">' +
+    '<input class="nt" data-cdco="' + k + '" ' + (kieu === 'time' ? 'type="time"' : (kieu === 'so' ? 'data-oso="1" inputmode="decimal"' : (kieu === 'thang' ? 'type="month"' : ''))) + ' value="' + h(gt == null ? '' : gt) + '" style="height:46px">' +
     (phu ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:4px">' + phu + '</div>' : '') + '</div>';
 }
 function cdcBat(k, nhan, bat, phu) { return ccCongTac('data-cdcb="' + k + '"', bat, nhan, phu); }

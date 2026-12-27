@@ -47,9 +47,9 @@ function hdSuaDuoc() {
 function hdV(x) { return h(x == null ? '' : x); }
 
 /* Mot o nhap co nhan, ghi thang vao doi tuong khi go. */
-function hdO(nhan, khoa, gt, kieu, goiY) {
+function hdO(nhan, khoa, gt, kieu, goiY, khongNgan) {
   return '<label class="hd-o"><span>' + h(nhan) + '</span>' +
-    '<input class="tin hd-in" data-k="' + h(khoa) + '" type="' + (kieu || 'text') +
+    '<input class="tin hd-in" data-k="' + h(khoa) + '"' + (khongNgan ? ' data-khong-ngan="' + khongNgan + '"' : '') + ' type="' + (kieu || 'text') +
     '" value="' + hdV(gt) + '" placeholder="' + h(goiY || '') + '"></label>';
 }
 
@@ -483,7 +483,7 @@ function hdGon(khoa, nhan, tom, giai, chips, buoc, them) {
 function hdChipKhac(attr, on) { return hdChonChip('Khác', attr, on, 'tự gõ'); }
 
 function hdOKhac(attr, gt, goiY, so) {
-  return '<input class="tin hd-khac hd-khac-at" ' + attr + (so ? ' type="number" inputmode="numeric" min="1"' : ' maxlength="' + ((hdDm && hdDm.khac_toi_da) || 120) + '"') +
+  return '<input class="tin hd-khac hd-khac-at" ' + attr + (so ? ' type="text" data-oso="1" inputmode="numeric" min="1"' : ' maxlength="' + ((hdDm && hdDm.khac_toi_da) || 120) + '"') +
     ' value="' + h(gt == null ? '' : gt) + '" placeholder="' + h(goiY) + '">';
 }
 
@@ -632,8 +632,8 @@ function hdTieuChi(x, i) {
       dm.so_do.map(function (m) {
         return hdChonChip(m.ten, 'data-sd="' + h(m.ma) + '" data-sdi="' + i + '"', loai === m.ma, m.cho);
       }).join(''), false) +
-    (sd ? '<div class="row2">' + hdO('Đạt từ (' + sd.dvt + ')', 'do_tu', x.do_tu == null ? '' : x.do_tu, 'number') +
-      hdO('Đạt tới (' + sd.dvt + ')', 'do_den', x.do_den == null ? '' : x.do_den, 'number') + '</div>' : '') +
+    (sd ? '<div class="row2">' + hdO('Đạt từ (' + sd.dvt + ')', 'do_tu', x.do_tu == null ? '' : x.do_tu, 'number', '', /°/.test(sd.dvt) ? 'nhiệt độ, có số âm' : '') +
+      hdO('Đạt tới (' + sd.dvt + ')', 'do_den', x.do_den == null ? '' : x.do_den, 'number', '', /°/.test(sd.dvt) ? 'nhiệt độ, có số âm' : '') + '</div>' : '') +
     hdODai('Đạt khi trông thế nào', 'dat_khi', x.dat_khi, 'vd: vỏ vàng nâu đều', 2) +
     hdGon('xl_' + i, 'Không đạt thì làm gì', xlChon.concat(xlKhac ? [xlKhac] : []).join(', '), 'Chọn nhiều.', dm.xu_ly.map(function (t) {
       return hdChonChip(t, 'data-xl="' + h(t) + '" data-xli="' + i + '"', xlChon.indexOf(t) >= 0, '', 'xam');

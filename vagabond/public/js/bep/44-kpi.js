@@ -275,7 +275,7 @@ async function scrKPICt() {
       var may = r.nguon === 'may';
       var o = may
         ? '<b style="font-size:14px">' + money(Math.round(r.dat || 0)) + ' ' + h(r.don_vi || '') + '</b>'
-        : '<input class="tin" data-kpid="' + h(r.k) + '" inputmode="decimal" style="width:110px;text-align:right;' +
+        : '<input class="tin" data-kpid="' + h(r.k) + '" data-oso="1" inputmode="decimal" style="width:110px;text-align:right;' +
           'padding:7px 9px;font-size:14px" value="' + h(r.dat == null ? '' : r.dat) + '"' +
           (suaDuoc ? '' : ' disabled') + '>';
       return '<div style="padding:11px 14px;border-bottom:1px solid #f2f4f7">' +
@@ -344,7 +344,7 @@ async function scrKPICt() {
     var diem = {}, gan = [];
     b.querySelectorAll('[data-kpid]').forEach(function (n) {
       var v = (n.value || '').trim();
-      if (v !== '') diem[n.getAttribute('data-kpid')] = soTien(v);
+      if (v !== '') diem[n.getAttribute('data-kpid')] = Number(v) || 0;
     });
     b.querySelectorAll('[data-kpigan]').forEach(function (n) {
       if (n.checked) gan.push(n.getAttribute('data-kpigan'));
@@ -527,7 +527,7 @@ async function scrKPICau() {
 function kpiORow(nhan, id, gt) {
   return '<div style="display:flex;gap:10px;align-items:center;margin-top:8px">' +
     '<div style="flex:1;min-width:0;font-size:12.5px;color:#6b7280">' + h(nhan) + '</div>' +
-    '<input class="tin" id="' + id + '" type="number" step="any" value="' +
+    '<input class="tin" id="' + id + '" type="text" data-oso="1" step="any" value="' +
     (gt === null || gt === undefined ? '' : h(String(gt))) +
     '" style="width:150px;text-align:right"></div>';
 }
@@ -693,7 +693,7 @@ async function scrKPITuKhai() {
       '<div style="font-size:12.5px;color:#374151;font-weight:700">' + nhan +
       ' <span style="color:#b3261e">*</span></div>' +
       '<input class="tin" id="' + id + '" type="' + (kieu || 'number') + '" ' +
-      'inputmode="numeric" value="' + h(String(gt === null || gt === undefined ? '' : gt)) + '" ' +
+      (id === 'kpiTkNam' ? 'data-khong-ngan="năm" ' : '') + 'inputmode="numeric" value="' + h(String(gt === null || gt === undefined ? '' : gt)) + '" ' +
       (goiY ? 'placeholder="' + h(goiY) + '" ' : '') +
       'style="width:100%;text-align:left;padding:0 12px;margin-top:5px"></div>';
   }

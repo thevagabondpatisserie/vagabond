@@ -184,7 +184,8 @@ def _():
 	js = _doc("27-in-ngam.js", BEP)
 	dung("phép dò nhận điểm bán", "function inNgamDo(ep, diem)" in js)
 	dung("có nhớ điểm đã dò", "IN_QZ.diem" in js)
-	dung("đổi điểm thì ép dò lại", "if (IN_QZ.do_roi && diem !== String(IN_QZ.diem || '')) ep = 1;" in js)
+	dung("đổi điểm thì dò lại (hành vi: hanh_vi/doi_diem_do_may_1091.js)",
+		"if (diem !== IN_QZ.muon) { IN_QZ.muon = diem; IN_QZ.do_roi = 0; }" in js)
 	dung("gửi điểm sang máy chủ", "dinh_tuyen', { diem: diem }" in js)
 
 

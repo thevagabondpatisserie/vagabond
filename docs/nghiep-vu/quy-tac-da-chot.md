@@ -314,6 +314,7 @@
 ## Thông báo nhân viên vào ca, ra ca (anh Việt yêu cầu 26/12/2026, v1079)
 - Mỗi lượt Vào ca, Ra ca báo lên điện thoại giám đốc và quản lý của nhân viên đó, có tên nhân viên, bộ phận, ca, điểm chấm công.
 - Quản lý chỉ nhận người trong phạm vi mình xem được ở Bảng chấm công. Một nguồn: `bao_cham_cong.nguoi_quan_ly`; ca chốt `thu_bao_cham_cong_1079`.
+- Tên nhân viên đứng đầu tin, một mình ở tiêu đề để điện thoại không cắt (anh Việt 27/12/2026, v1088).
 
 ## Tên người đặt ở thẻ Tạo đơn tự điền (anh Việt 26/12/2026 23:30, v1082)
 - "Luôn luôn bắt đầu là Anh rồi đến tên khách". Cách làm: nam là Anh, nữ là Chị; chưa rõ thì điền tên và hiện hai nút Anh, Chị, không đoán.
@@ -334,9 +335,20 @@
 - Sales gửi (lại) được tin xác nhận bằng nút Gửi xác nhận; chữ lấy từ mẫu tin Xác nhận đơn ở Cài đặt trợ lý, một nguồn `tin_tu_dong.chu_xac_nhan`.
 - Đơn của khách ở đầu tab Thông tin, có ảnh món và ngày nhận, xổ ra tại chỗ.
 - Link gửi khách phải ngắn, địa chỉ là chữ có nghĩa: `/thanh-toan-don/<mã đơn>-<8 ký tự>`, `/dat-banh/<8 ký tự>`. Một nguồn `link_ngan.py`; link dạng cũ vẫn mở được.
-- Trang thanh toán dùng logo thật của tiệm, tên "Thông tin thanh toán đơn hàng", gọi "Quý khách" khi không có tên, không mời nhắn Zalo. Chỉ hứa điền sẵn với app ngân hàng thật sự nhận số tiền từ link.
+- Trang thanh toán dùng logo thật của tiệm, tên "Thông tin thanh toán đơn hàng đặt trước" (đổi 27/12/2026), gọi "Quý khách" khi không có tên, không mời nhắn Zalo. Chỉ hứa điền sẵn với app ngân hàng thật sự nhận số tiền từ link.
 - Tiền về thì khách nhận tin Đã nhận tiền (khi quản lý bật tin đó), mỗi đơn một lần cho mỗi số tiền. Ca chốt `thu_hanh_trinh_chat_1082`.
 - Lưu kết nối kênh chỉ gửi ô vừa đổi: màn mở từ lâu không được ghi đè công tắc người khác vừa bật.
+
+## Một link cho cả đơn, thẻ OnePay cho đơn VGB (anh Việt yêu cầu 26 và 27/12/2026, v1085)
+- "Anh chỉ muốn dùng 1 link cho tất cả mọi việc, rồi nó cứ chuyển khi đã thao tác thành công": `/don-hang/<mã đơn>-<8 ký tự>` là trang thanh toán, trả xong thành trang trạng thái, có xe thì có nút theo dõi tài xế. Tin báo đã đặt xe dùng tên miền delivery, mở ra cùng trang đó. Một nguồn `trang_don.py`, chữ và bước ở `trang_don_thuan.py`.
+- Link chỉ thanh toán được trong 24 giờ kể từ lần gửi gần nhất (`han_tra`), trang đếm ngược. Hết hạn thì ẩn cách trả, đơn không tự huỷ, tiền về trễ vẫn khớp. Đơn đã đi giao, đã sẵn sàng thì không tính hạn.
+- Thẻ qua link cho đơn trong sổ đơn ERP (`the_so_don.py`): OnePay báo thành công thì ghi vào ô OnePay của đơn, mỗi giao dịch một lần, không lập phiếu thu, không bút toán. Hoá đơn nháp mang phương thức OnePay, kế toán chốt như mọi đơn. Trả dư hay đơn đã huỷ thì kế toán nhận tin hoàn.
+- Trang của khách không lộ địa chỉ nhà, chỉ ghi phường và tỉnh. Chữ theo mục B1b của `docs/quy-tac-chu-erp.md`.
+- Khách bấm Trả lời một tin cũ thì khung chat hiện tin gốc như Pancake (anh Việt 27/12/2026). Một nguồn `trich_tin.py`: Pancake gửi kèm nội dung tin gốc; Meta, Zalo OA, WhatsApp chỉ gửi mã nên tra dòng tin đã lưu.
+- Khung chat ở giữa to như Pancake và nền giấy vàng (anh Việt 27/12/2026: "nhìn để phân biệt cho rõ, nhìn vào đỡ mỏi mắt"). Máy tính: ba cột khoảng 24, 49, 27 phần trăm, dùng hết bề ngang màn hình, bong bóng ôm vừa chữ.
+- Sales gửi ảnh, video, tài liệu (báo giá) ngay ở ô soạn tin (anh Việt 27/12/2026). Ảnh tự nén, tự đổi tên; tệp gửi khách chỉ giữ 30 ngày rồi xoá khỏi hệ thống, khách vẫn xem được trên chat của khách (`tep_khach.py`, mỗi đêm 03:25). Một tệp một khoá gửi, chưa rõ khách nhận chưa thì không tự gửi lại.
+- Ảnh trong khung chat bấm vào là phóng to (anh Việt 27/12/2026), dùng chung `rndXemAnh`; màn khác cần xem ảnh to thì gọi hàm này, không vẽ khung mới.
+- Ca chốt `thu_mot_link_1085`, `thu_the_so_don_1085`, `thu_trich_tin_1085`, `thu_tep_khach_1087`.
 
 ## Phiếu kiểm kê hàng ngày vào sổ ngay, không chờ kế toán duyệt (anh Việt chốt 26/12/2026, v1085)
 - Phiếu Đếm hôm nay (máy chia sẵn 10 món mỗi sáng cho kho nguyên liệu Pastry, Baker, Lab và Kho tổng 307): bấm Chốt phiếu là vào sổ kho và sổ cái luôn.
@@ -347,6 +359,16 @@
 - Số gõ gấp 10 lần hoặc dưới 1/10 tồn sổ thì hỏi lại người đếm một lần, không chặn, không cho thấy tồn sổ.
 - Không ghi được (chưa có giá vốn, sổ kho khoá) thì giữ số đếm, để Chờ duyệt kèm lý do cho kế toán.
 - Phiếu kiểm kê lập tay (cả kho, cuối tháng, tồn đầu kỳ) vẫn do người có quyền ghi sổ. Ca chốt: `thu_dem_ngay_vao_so_1085` (khung và bench).
+
+## Số ở mọi ô điền có dấu ngăn cách (anh Việt chốt 23/12/2026, nhắc lại 27/12/2026, v1087)
+- Số thì luôn có dấu ngăn cách ở mọi ô điền, không chỉ ở chữ bên cạnh: 26.500, 1.234,5. Dấu chấm ngăn hàng nghìn, dấu phẩy là số lẻ, máy tự chấm khi gõ.
+- Làm ở lõi app, không sửa từng màn. Số điện thoại, mã xác nhận, số tài khoản, mã số thuế, số căn cước, năm thì để nguyên dãy số.
+
+## Tem hộp bánh in lúc nhận bánh (anh Việt chọn 27/12/2026, v1091)
+- Nơi nào nhận bánh nơi đó in tem (Sales, D1, NVHTN), ngay trên màn Nhận bánh. Bếp không in tem hộp.
+- Tem ghi "Nên dùng trước", không ghi "Hạn dùng". Có mã vạch của món.
+- Chữ bảo quản: "BẢO QUẢN TỦ MÁT 2 - 4°C" (không ghi 0°C vì đó là đóng băng), "BẢO QUẢN TỦ ĐÔNG", "BẢO QUẢN NHIỆT ĐỘ PHÒNG", kèm hình. Một nguồn: `an_toan_mon.BAO_QUAN`; ca chốt `thu_tem_nhan_banh_1091`.
+- Ngày đóng gói do người nhận chọn, không lấy giờ hoàn tất lệnh sản xuất vì bếp hoàn tất gom. Món chưa có hạn dùng thì chừa chỗ viết tay, máy không đoán.
 
 ## Giấy cân của bếp in thành bộ theo bánh (anh Việt chốt 27/12/2026, v1095)
 - Mỗi bánh một bộ, mọi size chung một bộ; nhiều bán thành phẩm chung một tờ. Mỗi bếp một xấp; phần Bếp Baker làm cho bánh của Bếp Pastry nằm ở xấp Bếp Baker, ghi cho bánh nào.

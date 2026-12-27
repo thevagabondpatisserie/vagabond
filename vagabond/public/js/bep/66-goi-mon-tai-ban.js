@@ -630,8 +630,8 @@ function gmbVeInQr(ds) {
         var mt = gmbMoTaDong(r);
         return '<div style="display:grid;grid-template-columns:70px 1fr 1fr 44px;gap:6px;margin-top:6px">' +
           '<input class="tin" data-gqsd="' + i + '" data-k="khu" maxlength="4" value="' + h(r.khu) + '" placeholder="A" style="min-height:44px;text-transform:uppercase">' +
-          '<input class="tin" data-gqsd="' + i + '" data-k="tu" type="number" inputmode="numeric" min="1" max="99" value="' + h(r.tu) + '" style="min-height:44px">' +
-          '<input class="tin" data-gqsd="' + i + '" data-k="den" type="number" inputmode="numeric" min="1" max="99" value="' + h(r.den) + '" style="min-height:44px">' +
+          '<input class="tin" data-gqsd="' + i + '" data-k="tu" type="text" data-oso="1" inputmode="numeric" min="1" max="99" value="' + h(r.tu) + '" style="min-height:44px">' +
+          '<input class="tin" data-gqsd="' + i + '" data-k="den" type="text" data-oso="1" inputmode="numeric" min="1" max="99" value="' + h(r.den) + '" style="min-height:44px">' +
           '<button class="btn gh" data-gqxoa="' + i + '" aria-label="Bỏ dòng" style="margin:0;min-height:44px;padding:0">✕</button></div>' +
           '<div id="gqMt' + i + '" style="font-size:12px;margin:3px 2px 0;color:' + (mt.loi ? '#b42318' : '#0e7490') + '">' + h(mt.loi || mt.ten) + '</div>';
       }).join('') +
@@ -665,8 +665,8 @@ function gmbVeInQr(ds) {
           '<div style="font-size:12px;color:#6b7280;font-weight:400">' + h(p.giai) + '</div></button>';
       }).join('') +
       (gqKt === 'tu' ? '<div style="display:flex;gap:10px;margin-top:4px">' +
-        '<label style="flex:1;font-size:13px;color:#475467">Rộng (mm)<input class="tin" id="gqW" type="number" inputmode="numeric" min="40" max="200" value="' + h(gqW) + '" style="margin-top:4px;min-height:44px"></label>' +
-        '<label style="flex:1;font-size:13px;color:#475467">Cao (mm)<input class="tin" id="gqH" type="number" inputmode="numeric" min="40" max="287" value="' + h(gqH) + '" style="margin-top:4px;min-height:44px"></label></div>' : '') +
+        '<label style="flex:1;font-size:13px;color:#475467">Rộng (mm)<input class="tin" id="gqW" type="text" data-oso="1" inputmode="numeric" min="40" max="200" value="' + h(gqW) + '" style="margin-top:4px;min-height:44px"></label>' +
+        '<label style="flex:1;font-size:13px;color:#475467">Cao (mm)<input class="tin" id="gqH" type="text" data-oso="1" inputmode="numeric" min="40" max="287" value="' + h(gqH) + '" style="margin-top:4px;min-height:44px"></label></div>' : '') +
       '<div id="gqXep" style="font-size:12.5px;color:#0e7490;margin-top:6px">' + h(gmbCauXep(kt, chon.length)) + '</div></div>';
   }
   if (!gqSua && gqTo && gqTo.diem === gqDiem && GMB_KHUON_SVG) {

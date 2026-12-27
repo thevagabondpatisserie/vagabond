@@ -441,7 +441,7 @@ function gmLoc(b) {
     Array.prototype.forEach.call(g.querySelectorAll('[data-gmmon]'), function (m) {
       var gi = GM.d && GM.d.nhom ? GM.d.nhom[+g.getAttribute('data-gmnhom')] : null;
       var mon = gi ? (gi.mon || []).filter(function (x) { return x.ma === m.getAttribute('data-gmmon'); })[0] : null;
-      var hop = (!q || vgbKhop((m.getAttribute('data-gmchu') || '') + ' ' + ncc, q)) &&
+      var hop = (!q || vgbKhop([m.getAttribute('data-gmchu'), m.getAttribute('data-gmmon'), ncc], q)) &&
         (!GM.loc || !mon || gmHopLoc(mon, gi, GM.loc, today()));
       m.style.display = hop ? '' : 'none';
       if (hop) con++;
@@ -765,7 +765,7 @@ function khmLoc(tab, ds, loc, tim) {
   var q = vgbChuan(tim || '');
   return (ds || []).filter(function (x) {
     if (loc && khmKhoaLoc(tab, x) !== loc) return false;
-    return !q || vgbKhop((x.ten || '') + ' ' + x.ma + ' ' + (x.dung_cho || []).join(' '), q);
+    return !q || vgbKhop([x.ten, x.ma].concat(x.dung_cho || []), q);
   });
 }
 

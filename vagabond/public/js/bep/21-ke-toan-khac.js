@@ -454,7 +454,7 @@ function scrBtLap() {
       '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600;color:#101828;overflow-wrap:anywhere">' + h(x.nhan || x.ten) + '</div>' +
       '<div style="font-size:13px;color:#475467;overflow-wrap:anywhere">' + h(x.ten) + '</div></div>' +
       '<button class="vxx" data-btxoa="' + i + '">&times;</button></div>' +
-      '<input class="tin" data-btso="' + i + '" type="tel" inputmode="numeric" style="margin:8px 0 0;text-align:right' + (x.tu_tinh ? ';background:#f3f4f6' : '') + '" ' +
+      '<input class="tin" data-btso="' + i + '" type="tel" data-oso="tien" inputmode="numeric" style="margin:8px 0 0;text-align:right' + (x.tu_tinh ? ';background:#f3f4f6' : '') + '" ' +
       (x.tu_tinh ? 'readonly ' : '') + 'value="' + (x.so ? money(x.so) : '') + '" placeholder="0">' +
       (x.tu_tinh ? '<div style="font-size:13px;color:#475467;margin-top:4px">Dòng này hệ thống tự tính cho cân</div>' : '') +
       (x.can_ben ? '<button class="btn gh" data-btben="' + i + '" style="margin:6px 0 0;min-height:44px;text-align:left;font-size:13px">' +
@@ -1153,7 +1153,7 @@ async function scrTimGiaoDich(maHoSo, soTien) {
     '<input class="tin" id="tgdQ" placeholder="Tìm theo nội dung chuyển khoản hoặc mã giao dịch" value="' + h(tgdTim) + '" style="margin:0">' +
     (tgdHoSo ? '<div class="vxl">Khoản phải chuyển của hồ sơ</div><b>' + money(tgdSoTien) + ' đ</b>' :
       '<div class="vxl">Lọc đúng số tiền (để 0 là bỏ lọc)</div>' +
-      '<input class="tin" id="tgdT" type="tel" inputmode="numeric" style="margin:0;text-align:right" value="' + (tgdSoTien ? money(tgdSoTien) : '') + '" placeholder="0">') + '</div>';
+      '<input class="tin" id="tgdT" type="tel" data-oso="tien" inputmode="numeric" style="margin:0;text-align:right" value="' + (tgdSoTien ? money(tgdSoTien) : '') + '" placeholder="0">') + '</div>';
 
   html += locGonThe([{ ten: 'Khoảng ngày', ngay: 1, html: kmHangChip(
     [[30, '30 ngày'], [120, '4 tháng'], [365, '1 năm'], [1200, 'Tất cả']].map(function (x) {
@@ -1734,13 +1734,13 @@ async function scrNopQuyTao() {
     }).join('') + '</div>';
   html += '<div class="card" style="padding:12px 14px;display:flex;flex-direction:row;align-items:center;gap:10px">' +
     '<div style="flex:1;font-size:13.5px;font-weight:600">Tiền lẻ để lại quầy cho ca sau</div>' +
-    '<input class="tin" id="nqGiuLai" inputmode="numeric" placeholder="0" style="width:140px;text-align:right;margin:0"></div>';
+    '<input class="tin" id="nqGiuLai" data-oso="tien" inputmode="numeric" placeholder="0" style="width:140px;text-align:right;margin:0"></div>';
   html += '<div class="sec">Bảng kê mệnh giá thực nộp</div><div class="card" style="padding:6px 14px">' +
     NQ_MENH_GIA.map(function (mg, i) {
       return '<div style="display:flex;align-items:center;gap:10px;padding:6px 0' + (i ? ';border-top:1px solid #f2f4f7' : '') + '">' +
         '<div style="width:90px;text-align:right;font-weight:700">' + money(mg) + '</div>' +
         '<div style="color:#98a2b3;font-size:12px">đ ×</div>' +
-        '<input class="tin nqTo" data-mg="' + mg + '" inputmode="numeric" placeholder="0" style="width:90px;text-align:right;margin:0">' +
+        '<input class="tin nqTo" data-mg="' + mg + '" data-oso="tien" inputmode="numeric" placeholder="0" style="width:90px;text-align:right;margin:0">' +
         '<div style="flex:1;text-align:right;font-size:13px" id="nqTt' + mg + '">0 đ</div></div>';
     }).join('') +
     '<div style="display:flex;justify-content:space-between;padding:10px 0;border-top:2px solid #101828;font-size:15px">' +
@@ -2013,7 +2013,7 @@ async function scrNopQuySua() {
       return '<div style="display:flex;align-items:center;gap:10px;padding:6px 0' + (i ? ';border-top:1px solid #f2f4f7' : '') + '">' +
         '<div style="width:88px;text-align:right;font-weight:700">' + money(mg) + '</div>' +
         '<div style="color:#98a2b3;font-size:12px">đ ×</div>' +
-        '<input class="tin nqsTo" data-mg="' + mg + '" inputmode="numeric" placeholder="0" value="' +
+        '<input class="tin nqsTo" data-mg="' + mg + '" data-oso="tien" inputmode="numeric" placeholder="0" value="' +
         (soTo[mg] ? soTo[mg] : '') + '" style="width:82px;text-align:right;margin:0">' +
         '<div style="flex:1;text-align:right;font-size:13px" id="nqsTt' + mg + '">' +
         money((soTo[mg] || 0) * mg) + ' đ</div></div>';

@@ -265,9 +265,9 @@ def tien_onepay_cua_don(cac_so, dong, si_name):
 	chọn). Dòng nào mang số đơn trong đó, hoặc kế toán đã nối vào chính hoá
 	đơn này, thì tính; dòng đã nối vào hoá đơn KHÁC thì không (tiền của đơn
 	khác). Trả (tổng, các mã giao dịch)."""
-	from vagabond.doi_soat_khop import so_don_dong_onepay
+	from vagabond.doi_soat_khop import cac_dang_so_don, so_don_dong_onepay
 
-	so = {str(x) for x in cac_so or [] if str(x or "").strip()}
+	so = {y for x in cac_so or [] for y in cac_dang_so_don(x)}
 	tong, ma = 0.0, []
 	for d in dong_hieu_luc(dong):
 		noi = str(d.get("sales_invoice") or "").strip()
@@ -443,9 +443,9 @@ def chon_goi_y(dong, don_cua_khach, so_cua_hd, tong_don, tu_ngay, toi_da=5):
 	#580), khác đơn của hoá đơn, còn dòng OnePay chưa nối hoá đơn nào, tiền
 	ròng (mua trừ hoàn) lớn hơn đơn này, từ `tu_ngay`. Lọc phạm vi TRƯỚC rồi
 	mới cắt `toi_da`, đơn của khách khác không chiếm chỗ. THUẦN."""
-	from vagabond.doi_soat_khop import so_don_dong_onepay
+	from vagabond.doi_soat_khop import cac_dang_so_don, so_don_dong_onepay
 
-	cua_khach = {str(x) for x in don_cua_khach or [] if str(x or "").strip()} - {str(so_cua_hd or "")}
+	cua_khach = {y for x in don_cua_khach or [] for y in cac_dang_so_don(x)} - set(cac_dang_so_don(so_cua_hd))
 	gom = {}
 	for d in dong_hieu_luc(dong):
 		so = so_don_dong_onepay(d)

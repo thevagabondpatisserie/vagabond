@@ -155,7 +155,7 @@ function hqVe() {
       (laMoi && e.co_khai_goc ? ' <span style="font-size:11px;color:#05603a;background:#ecfdf3;' +
         'border-radius:20px;padding:1px 7px">mới thay</span>' : '') + '</div>' +
       '<div style="font-size:11.5px;color:#98a2b3">' + h(m.ma || '') + '</div></div>' +
-      '<input id="hq_sl_' + j + '" type="number" inputmode="decimal" value="' + (m.sl || 1) +
+      '<input id="hq_sl_' + j + '" type="text" data-oso="1" inputmode="decimal" value="' + (m.sl || 1) +
       '" style="width:58px;height:36px;border:1.5px solid #e4e7ec;border-radius:9px;' +
       'text-align:center;font-size:14px;padding:0 4px">' +
       '<button data-hqdoi="' + j + '" style="flex:none;height:36px;padding:0 11px;border-radius:9px;' +
@@ -178,7 +178,7 @@ function hqVe() {
     '<b style="font-size:14.5px">' + money(e.don_gia_goc) + ' đ</b></div>' +
     '<div style="display:flex;align-items:center;gap:10px;padding:5px 0">' +
     '<span style="width:118px;font-size:13.5px;color:#344054">Phụ thu một hộp</span>' +
-    '<input id="hq_phu_thu" type="text" inputmode="numeric" value="' + money(e.phu_thu) +
+    '<input id="hq_phu_thu" type="text" data-oso="tien" inputmode="numeric" value="' + money(e.phu_thu) +
     '" style="width:130px;height:38px;border:1.5px solid #e4e7ec;border-radius:9px;' +
     'text-align:right;font-size:14px;padding:0 9px"></div>' +
     '<div style="font-size:12px;color:#98a2b3;line-height:1.55;margin:4px 0 9px">' +

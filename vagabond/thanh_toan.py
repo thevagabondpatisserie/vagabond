@@ -318,6 +318,11 @@ def _gui_yeu_cau(c, doc, ma_don, kenh, minh_tinh, s84, ten_khach):
 	}
 
 
+def mon_cua(p):
+	return {"mon": [{"ten": m.get("ten") or "", "sl": int(m.get("sl") or 0), "anh": m.get("anh") or ""} for m in p.get("mon") or []],
+		"ngay": str(p.get("ngay") or "")[:10], "khung_gio": p.get("khung_gio") or "", "tai_quay": 1 if p.get("tai_quay") else 0}
+
+
 def _don_cua_chat(ma_don):
 	"""Món và giờ nhận của đơn lên từ Chat tư vấn khách, cho khách soát lại trên trang thanh toán.
 	Không trả địa chỉ, số điện thoại. Đơn không từ chat hoặc đọc hỏng thì rỗng, trang vẫn chạy."""
@@ -327,11 +332,14 @@ def _don_cua_chat(ma_don):
 		x = frappe.get_all(hop_thu_don.DT, filters={"ma_don": str(ma_don or ""), "trang_thai": "Đã lên đơn"},
 			fields=["name", "du_lieu"], order_by="gui_luc desc", limit_page_length=1)
 		p = hop_thu_don._du_lieu(x[0]) if ma_don and x else {}
-		return {"mon": [{"ten": m.get("ten") or "", "sl": int(m.get("sl") or 0), "anh": m.get("anh") or ""} for m in p.get("mon") or []],
-			"ngay": str(p.get("ngay") or "")[:10], "khung_gio": p.get("khung_gio") or "", "tai_quay": 1 if p.get("tai_quay") else 0}
+		return mon_cua(p)
 	except Exception:
 		frappe.log_error(title="Trang thanh toán: chưa đọc được món của đơn", message=frappe.get_traceback())
 		return {}
+
+
+COT_XEM = ["name", "ma_don", "ten_khach", "so_tien", "tien_hang", "phi_giao", "da_tra", "noi_dung_ck", "stk_ao", "qr_text",
+	"tinh_trang", "creation"]
 
 
 @frappe.whitelist(allow_guest=True)
@@ -340,28 +348,20 @@ def xem(m=None):
 	"""Trang thanh toan cua khach doc o day."""
 	if not m:
 		return {"ok": 0, "ly_do": "thieu_ma"}
-	ds = frappe.get_all(
-		"Vagabond Yeu Cau TT",
-		filters={"ma_bam": m},
-		fields=[
-			"name",
-			"ma_don",
-			"ten_khach",
-			"so_tien",
-			"tien_hang",
-			"phi_giao",
-			"da_tra",
-			"noi_dung_ck",
-			"stk_ao",
-			"qr_text",
-			"tinh_trang",
-			"creation",
-		],
-		limit_page_length=1,
-	)
+	# v1085: đơn chat có một link cho cả đơn, tự đổi theo trạng thái (trang_don.py).
+	from vagabond import trang_don
+
+	don = trang_don.xem(m)
+	if don:
+		return don
+	ds = frappe.get_all("Vagabond Yeu Cau TT", filters={"ma_bam": m}, fields=COT_XEM, limit_page_length=1)
 	if not ds:
 		return {"ok": 0, "ly_do": "khong_thay"}
-	d = ds[0]
+	return dict(thong_tin_tra(ds[0]), don=_don_cua_chat(ds[0]["ma_don"]))
+
+
+def thong_tin_tra(d):
+	"""Phần thanh toán của trang khách từ một yêu cầu thanh toán (COT_XEM)."""
 	c = cfg()
 	q = _doc_qr(d.get("qr_text") or "")
 	stk = d.get("stk_ao") or q.get("stk") or ""
@@ -379,7 +379,6 @@ def xem(m=None):
 		"da_tra": int(d["da_tra"] or 0),
 		"noi_dung_ck": d["noi_dung_ck"],
 		"tinh_trang": "Da thanh toan" if _tien_vua_ve(d) else d["tinh_trang"],
-		"don": _don_cua_chat(d["ma_don"]),
 		"ngan_hang": {
 			"ten": ((rieng or {}).get("vgb_ngan_hang") or c.get("ngan_hang_hien_thi") or "").strip(),
 			"stk": stk,

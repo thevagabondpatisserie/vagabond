@@ -566,7 +566,7 @@ function tqVeForm(dm, p) {
 
   var mon = (p.mon || []).map(function (m, i) {
     return '<div class="tqmon">' + anhMon(m.anh) + '<span class="m1">' + h(m.ten_mon || m.mon || '') + '</span>' +
-      '<input class="vxq" data-sl="' + i + '" type="number" min="1" value="' + (m.so_luong || 1) + '">' +
+      '<input class="vxq" data-sl="' + i + '" type="text" data-oso="1" min="1" value="' + (m.so_luong || 1) + '">' +
       '<button class="vxx" data-xoamon="' + i + '">&times;</button></div>';
   }).join('');
 
@@ -762,7 +762,7 @@ function tqMuc(so, ten) {
 function tqVeLenDon(dm, p) {
   var mon = (p.mon || []).map(function (m, i) {
     return '<div class="tqmon">' + anhMon(m.anh) + '<span class="m1">' + h(m.ten_mon || m.mon || '') + '</span>' +
-      '<input class="vxq" data-sl="' + i + '" type="number" min="1" value="' + (m.so_luong || 1) + '">' +
+      '<input class="vxq" data-sl="' + i + '" type="text" data-oso="1" min="1" value="' + (m.so_luong || 1) + '">' +
       '<button class="vxx" data-xoamon="' + i + '" aria-label="Bỏ món">&times;</button></div>';
   }).join('');
   var lc = p.loi_chuc_in || p.loi_chuc || '';

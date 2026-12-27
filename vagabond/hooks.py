@@ -1064,6 +1064,8 @@ website_route_rules = list(website_route_rules) + [
 	{"from_route": "/tra-the/<ma>", "to_route": "tra-the"},
 	# v1082: link ngắn của trang Thông tin thanh toán đơn hàng (link_ngan.py); /tt?m=... cũ vẫn mở.
 	{"from_route": "/thanh-toan-don/<ma>", "to_route": "tt"},
+	# v1085: một link cho cả đơn chat, thanh toán xong thành trang trạng thái (trang_don.py).
+	{"from_route": "/don-hang/<ma>", "to_route": "tt"},
 ]
 # v530 (Codex #373 vòng 2): bút toán bù trừ hoá đơn đến sau chỉ huỷ qua nút Gỡ
 # trên hồ sơ. Huỷ thẳng trên Desk là công nợ tờ sống lại, chi phí hai lần,
@@ -1607,3 +1609,6 @@ scheduler_events.setdefault("cron", {}).setdefault("0 17 * * *", []).append("vag
 
 # v1046 Bốn số lãi (Hôm nay của giám đốc): 05:10 mỗi sáng tính lại, màn chỉ đọc kết quả.
 scheduler_events.setdefault("cron", {}).setdefault("10 5 * * *", []).append("vagabond.bon_so_lai.tinh_va_luu")
+
+# v1093: 03:25 mỗi đêm xoá ảnh, video, tài liệu đã gửi khách trong chat quá 30 ngày (anh Việt 27/12/2026).
+scheduler_events.setdefault("cron", {}).setdefault("25 3 * * *", []).append("vagabond.tep_khach.don_cu")

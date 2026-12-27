@@ -128,8 +128,8 @@ def _chu():
 	dung("có 72 giờ (3 ngày)", "72 giờ (3 ngày)" in c)
 	dung("có dặn để ngoài 2 giờ", "quá 2 giờ" in c)
 	dung("không lowercase °C", "°c" not in c)
-	la("tem chọn mới", A.chu_tem_bao_quan({"bao_quan": "mat_8_12"}, "Chill"), "BẢO QUẢN MÁT 8 - 12°C")
-	la("tem chưa chọn thì ô cũ", A.chu_tem_bao_quan({}, "Freeze"), "BẢO QUẢN ĐÔNG -18°C")
+	la("tem chọn mới", A.chu_tem_bao_quan({"bao_quan": "mat_8_12"}, "Chill"), "BẢO QUẢN TỦ MÁT 8 - 12°C")
+	la("tem chưa chọn thì ô cũ", A.chu_tem_bao_quan({}, "Freeze"), "BẢO QUẢN TỦ ĐÔNG -18°C")
 	la("ô cũ ứng với hộp kín", A.gia_tri_o_cu("hop_kin"), "Room Temp")
 	p = A.chu_in_tu(tt, {"co": ["trung"], "chua_gan": []})
 	la("bản in giờ chính", p["han_chinh"], "72 giờ (3 ngày)")
@@ -171,11 +171,11 @@ def _tem():
 	import datetime
 	luc = datetime.datetime(2026, 12, 21, 9, 0)
 	m = {"name": "TP", "item_name": "Bánh Mẫu", "custom_han_dung_gio": 72, "custom_dieu_kien_bao_quan": "Chill"}
-	d = T.du_lieu_tem(dict(m, _bao_quan_tem="BẢO QUẢN MÁT 8 - 12°C", _di_ung_tem="Trứng"), luc)
-	la("bảo quản mới", d["bao_quan"], "BẢO QUẢN MÁT 8 - 12°C")
+	d = T.du_lieu_tem(dict(m, _bao_quan_tem="BẢO QUẢN TỦ MÁT 8 - 12°C", _di_ung_tem="Trứng"), luc)
+	la("bảo quản mới", d["bao_quan"], "BẢO QUẢN TỦ MÁT 8 - 12°C")
 	la("dị ứng mới", d["di_ung"], "Trứng")
 	la("hạn theo giờ", (d["hsd_gio"], d["hsd_ngay"]), ("09:00", "24/12/2026"))
-	la("chưa chọn thì ô cũ", T.du_lieu_tem(m, luc)["bao_quan"], "BẢO QUẢN MÁT 0 - 5°C")
+	la("chưa chọn thì ô cũ", T.du_lieu_tem(m, luc)["bao_quan"], "BẢO QUẢN TỦ MÁT 2 - 4°C")
 
 
 @ca("v928: còn nguyên liệu chưa gắn nhãn thì tem, web, báo giá không ghi dị ứng")
@@ -427,7 +427,7 @@ def _tem_theo_gio_san_xuat():
 		(sys.modules, "frappe.utils", gia_fu),
 		(gia_fu, "now_datetime", lambda: in_luc),
 		(T, "luc_san_xuat", lambda lenh: bat.append(lenh) or ra_lo),
-		(T, "an_toan_tem", lambda ma: {"_bao_quan_tem": "BẢO QUẢN MÁT 8 - 12°C"}),
+		(T, "an_toan_tem", lambda ma: {"_bao_quan_tem": "BẢO QUẢN TỦ MÁT 8 - 12°C"}),
 		(frappe, "has_permission", lambda *a, **k: True),
 		(frappe, "session", types.SimpleNamespace(user="bep@vd.test")),
 		(frappe.db, "exists", lambda *a, **k: True),
@@ -457,9 +457,9 @@ def _tem_theo_gio_san_xuat():
 		dung("in trước: HSD tính từ lúc in", "14:00" in html)
 		# Màn xem trước đọc cùng đường dữ liệu với trang in: giờ và dòng bảo quản.
 		la("xem trước lệnh đã xong", T.xem_tem(lenh="WO-GIA-1"),
-			{"luc": "2026-12-21 08:00:00", "bao_quan": "BẢO QUẢN MÁT 8 - 12°C"})
+			{"luc": "2026-12-21 08:00:00", "bao_quan": "BẢO QUẢN TỦ MÁT 8 - 12°C"})
 		la("xem trước in trước", T.xem_tem(lenh="WO-GIA-1", truoc=1)["luc"], "2026-12-21 10:00:00")
-		dung("tem in cùng dòng bảo quản", "BẢO QUẢN MÁT 8 - 12°C" in T.trang(lenh="WO-GIA-1"))
+		dung("tem in cùng dòng bảo quản", "BẢO QUẢN TỦ MÁT 8 - 12°C" in T.trang(lenh="WO-GIA-1"))
 	finally:
 		for o, k, v in reversed(cu):
 			if o is sys.modules:

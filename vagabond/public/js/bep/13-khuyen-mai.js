@@ -895,8 +895,8 @@ function kmSheetDonDau() {
       (+sua.bat ? '<b>Đang chạy.</b> Máy tự giảm cho đơn web đầu tiên của mỗi số điện thoại.' : '<b>Đang tắt.</b> Không ai được giảm, web không hiện thẻ.') + '</div>' +
       kmCongTac('data-dd="bat"', +sua.bat, 'Bật ưu đãi') + '</div>' +
       nhan('MỨC GIẢM VÀ ĐIỀU KIỆN') +
-      '<div style="display:flex;gap:8px"><label style="flex:1;min-width:0;font-size:13px;color:#6b7280">Giảm (đ)<input id="kmDdGiam" class="tin" inputmode="numeric" value="' + h(kmSoGo(sua.giam)) + '" style="margin:4px 0 0;width:100%;box-sizing:border-box"></label>' +
-      '<label style="flex:1;min-width:0;font-size:13px;color:#6b7280">Tiền bánh từ (đ)<input id="kmDdToi" class="tin" inputmode="numeric" value="' + h(kmSoGo(sua.toi_thieu)) + '" style="margin:4px 0 0;width:100%;box-sizing:border-box"></label></div>' +
+      '<div style="display:flex;gap:8px"><label style="flex:1;min-width:0;font-size:13px;color:#6b7280">Giảm (đ)<input id="kmDdGiam" class="tin" data-oso="tien" inputmode="numeric" value="' + h(kmSoGo(sua.giam)) + '" style="margin:4px 0 0;width:100%;box-sizing:border-box"></label>' +
+      '<label style="flex:1;min-width:0;font-size:13px;color:#6b7280">Tiền bánh từ (đ)<input id="kmDdToi" class="tin" data-oso="tien" inputmode="numeric" value="' + h(kmSoGo(sua.toi_thieu)) + '" style="margin:4px 0 0;width:100%;box-sizing:border-box"></label></div>' +
       '<div style="font-size:13px;color:#6b7280;margin-top:4px;line-height:1.45">Mỗi số điện thoại được một lần, tính khi số đó chưa từng có đơn web (đơn đã huỷ không tính). Không cộng chung với mã ưu đãi khác: máy giữ mức giảm lớn hơn.</div>' +
       nhan('XÁC THỰC SỐ ĐIỆN THOẠI') +
       lua('data-dd="otp1"', +sua.can_otp, 'Bắt nhập mã xác thực (OTP)', 'Khách chọn nhận mã qua Zalo hoặc WhatsApp, nhập 6 số gửi tới đúng số đó mới được giảm. Chặn người gõ số lạ để lấy ưu đãi.') +
@@ -1213,8 +1213,8 @@ async function kmSheetCtkm(ma) {
       html += '<div style="font-size:12.5px;color:#6b7280;font-weight:700;margin:6px 0">CÁC BẬC</div>';
       (k.dong_bac || []).forEach(function (b, i) {
         html += '<div style="display:flex;gap:6px;align-items:center;margin-bottom:7px">' +
-          '<input class="tin" data-bac="' + i + '" data-f="tu_tien" type="number" value="' + (b.tu_tien || '') + '" placeholder="từ (đ)" style="flex:2">' +
-          '<input class="tin" data-bac="' + i + '" data-f="gia_tri" type="number" value="' + (b.gia_tri || '') + '" placeholder="giảm" style="flex:1">' +
+          '<input class="tin" data-bac="' + i + '" data-f="tu_tien" type="text" data-oso="1" value="' + (b.tu_tien || '') + '" placeholder="từ (đ)" style="flex:2">' +
+          '<input class="tin" data-bac="' + i + '" data-f="gia_tri" type="text" data-oso="1" value="' + (b.gia_tri || '') + '" placeholder="giảm" style="flex:1">' +
           posChipNut('data-backi="' + i + '"', b.kieu_giam === 'So tien' ? 'đ' : '%', false) +
           posChipNut('data-bacxoa="' + i + '"', '×', false, true) + '</div>';
       });
@@ -1543,7 +1543,7 @@ function kmHtmlVi(k) {
     '<div style="' + KM_VI_GIAI + '">' + sl.mo + '</div>';
   if (dip.k === 'Moi luc') {
     html += '<div style="margin-bottom:11px"><div style="' + KM_VI_TIEU.replace('8px 0 6px', '0 0 5px') + '">MÃ DÙNG ĐƯỢC BAO NHIÊU NGÀY</div>' +
-      '<input class="tin" id="kmViHan" type="number" value="' + h(k.vi_han_ngay || 30) + '" placeholder="30">' +
+      '<input class="tin" id="kmViHan" type="text" data-oso="1" value="' + h(k.vi_han_ngay || 30) + '" placeholder="30">' +
       '<div style="' + KM_VI_GIAI.replace('margin-bottom:10px', 'margin-top:4px') + '">Tính từ lúc mã hiện trong ví, không quá ngày kết thúc chương trình.</div></div>';
   }
   return html + '<div style="font-size:13px;line-height:1.55;margin-bottom:10px;padding:9px 11px;border-radius:9px;background:#ecfdf3;color:#067647">' +
@@ -1609,7 +1609,7 @@ function kmHtmlDongMon(k) {
       (canDk || k.cach_thuc === 'Tang mon'
         ? posChipNut('data-monvt="' + i + '"', m.vai_tro === 'Dieu kien' ? 'Điều kiện' : 'Ưu đãi', m.vai_tro === 'Dieu kien') : '') +
       '<div style="flex:1;min-width:0;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + h(m.ten_mon || m.item_code) + '</div>' +
-      '<input class="tin" data-monsl="' + i + '" type="number" value="' + (m.so_luong || 1) + '" style="width:64px;flex:none;text-align:center">' +
+      '<input class="tin" data-monsl="' + i + '" type="text" data-oso="1" value="' + (m.so_luong || 1) + '" style="width:64px;flex:none;text-align:center">' +
       posChipNut('data-monxoa="' + i + '"', '×', false, true) + '</div>';
   });
   html += '<div style="margin-bottom:8px">' + posChipNut('data-monthem="1"', '+ Thêm món', false) + '</div>';
@@ -1725,8 +1725,8 @@ async function kmSheetCombo(ma) {
     return '<div style="display:flex;gap:6px;align-items:center;margin-bottom:7px">' +
       '<div style="flex:1;min-width:0"><div style="font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + h(d.ten_mon || d.item_code) + '</div>' +
       '<div style="font-size:11.5px;color:#98a2b3">' + money(d.gia_goc) + 'đ/phần</div></div>' +
-      '<input class="tin" data-cbsl="' + i + '" type="number" value="' + (d.so_luong || 1) + '" style="width:58px;flex:none;text-align:center;margin:0">' +
-      '<input class="tin" data-cbg="' + i + '" type="number" value="' + (d.gia_goc || 0) + '" style="width:88px;flex:none;text-align:right;margin:0">' +
+      '<input class="tin" data-cbsl="' + i + '" type="text" data-oso="1" value="' + (d.so_luong || 1) + '" style="width:58px;flex:none;text-align:center;margin:0">' +
+      '<input class="tin" data-cbg="' + i + '" type="text" data-oso="1" value="' + (d.gia_goc || 0) + '" style="width:88px;flex:none;text-align:right;margin:0">' +
       posChipNut('data-cbxoa="' + i + '"', '×', false, true) + '</div>';
   }
 
@@ -1772,9 +1772,9 @@ async function kmSheetCombo(ma) {
         posChipNut('data-cbnxoa="' + gi + '"', '×', false, true) + '</div>' +
         '<div style="display:flex;gap:8px;margin-bottom:8px">' +
         '<div style="flex:1"><div style="font-size:11.5px;color:#6b7280;margin-bottom:3px">Chọn tối thiểu</div>' +
-        '<input class="tin" data-cbntt="' + gi + '" type="number" min="0" value="' + toiThieu + '" style="width:100%;margin:0;text-align:center"></div>' +
+        '<input class="tin" data-cbntt="' + gi + '" type="text" data-oso="1" min="0" value="' + toiThieu + '" style="width:100%;margin:0;text-align:center"></div>' +
         '<div style="flex:1"><div style="font-size:11.5px;color:#6b7280;margin-bottom:3px">Tối đa</div>' +
-        '<input class="tin" data-cbntd="' + gi + '" type="number" min="1" value="' + toiDa + '" style="width:100%;margin:0;text-align:center"></div>' +
+        '<input class="tin" data-cbntd="' + gi + '" type="text" data-oso="1" min="1" value="' + toiDa + '" style="width:100%;margin:0;text-align:center"></div>' +
         '</div>' +
         '<div style="font-size:11.5px;color:#0b7c93;margin-bottom:8px;line-height:1.5">' +
         (ten
@@ -2191,7 +2191,7 @@ function posVeTruDiem() {
       '<div style="font-size:12px;margin-top:2px">Trừ ' + money(posDon.diemPhien.so_diem) + ' điểm, giảm ' +
       money(posDon.diemPhien.so_tien) + ' đ. Nhờ khách đọc mã 6 số. <span id="posDiemDem"></span></div></div>' +
       '<div style="display:flex;gap:8px;margin-top:8px">' +
-      '<input class="tin" id="posDiemMa" placeholder="Mã 6 số khách đọc" inputmode="numeric" maxlength="6" style="flex:1;margin:0">' +
+      '<input class="tin" id="posDiemMa" placeholder="Mã 6 số khách đọc" data-khong-ngan="mã xác nhận" inputmode="numeric" maxlength="6" style="flex:1;margin:0">' +
       '<button id="posDiemXn" style="border:0;background:#0b7c93;color:#fff;border-radius:9px;padding:9px 14px;font-size:13.5px;font-weight:700">Xác nhận</button>' +
       '</div>' +
       '<div style="margin-top:6px"><button id="posDiemHuy" style="border:0;background:transparent;color:#6b7280;font-size:12.5px;text-decoration:underline;padding:0">Huỷ lượt trừ điểm này</button></div>' +
@@ -2214,7 +2214,7 @@ function posVeTruDiem() {
     ' 1 điểm = ' + money(tt.quy_doi) + ' đ.</div>' +
     kenhMaHtml('pos', posDon.diemKenh) +
     '<div style="display:flex;gap:8px">' +
-    '<input class="tin" id="posDiemNhap" placeholder="Số điểm khách muốn dùng" inputmode="numeric" value="' +
+    '<input class="tin" id="posDiemNhap" placeholder="Số điểm khách muốn dùng" data-oso="tien" inputmode="numeric" value="' +
     h(posDon.diemNhap || '') + '" style="flex:1;margin:0">' +
     '<button id="posDiemXin" style="border:0;background:#0b7c93;color:#fff;border-radius:9px;padding:9px 14px;font-size:13.5px;font-weight:700">Gửi mã</button>' +
     '</div>' +
