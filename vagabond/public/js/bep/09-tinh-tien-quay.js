@@ -962,7 +962,8 @@ async function scrPosQuay() {
     (posDon.xhd_mo
       ? '<div style="display:grid;gap:8px;margin-top:10px">' +
         '<input id="posXhMst" placeholder="Mã số thuế: 10 số công ty, 12 số hộ kinh doanh, chi nhánh gõ cả dấu gạch" value="' + h(posDon.xh.mst) + '" style="' + xin2 + '">' +
-        '<input id="posXhTen" placeholder="Tên pháp nhân trên hoá đơn" value="' + h(posDon.xh.ten) + '" style="' + xin2 + '">' +
+        '<div style="font-size:13px;color:#475467;line-height:1.5">' + XHD_NHAC_MST + '</div>' +
+        '<input id="posXhTen" placeholder="Tên công ty hoặc cơ quan trên hoá đơn" value="' + h(posDon.xh.ten) + '" style="' + xin2 + '">' +
         '<textarea id="posXhDc" rows="2" placeholder="Địa chỉ trên hoá đơn" style="' + xin2 + '">' + h(posDon.xh.dc) + '</textarea>' +
         '<input id="posXhEmail" placeholder="Email nhận hoá đơn" value="' + h(posDon.xh.email) + '" style="' + xin2 + '">' +
         '<div id="posXhBao" style="font-size:12px;color:#6b7280"></div></div>'

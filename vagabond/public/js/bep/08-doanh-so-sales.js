@@ -10,6 +10,13 @@ function xhdTachMstNN(ten) {
   return m ? { ten: m[1].trim(), mst: m[2].trim() } : { ten: String(ten || '').trim(), mst: '' };
 }
 
+/* v1121 THUẦN: tờ có người mua thật để xuất hoá đơn: có mã số thuế, hoặc có tên riêng (cơ quan nhà nước,
+   trường, hội, khách nước ngoài không có mã số thuế). */
+function xhdCoNguoiMua(r) {
+  var ten = String((r || {}).vgb_xhd_ten || '').trim();
+  return !!String((r || {}).vgb_xhd_mst || '').trim() || (!!ten && ten !== 'Bán cho người tiêu dùng');
+}
+
 /* #296: cùng phạm vi quyền với máy chủ; không bày nút ghi sổ cho quầy. */
 function dsDuocGhiSo() {
   return ['Accounts User', 'Accounts Manager', 'System Manager'].some(hasRole);
@@ -64,6 +71,7 @@ function dsChips(r) {
   else if (r.sepay_nhan) out += dsChip('SePay thiếu ' + money(Number(r.grand_total || 0) - Number(r.sepay_nhan || 0)) + ' đ', '#ffedd5', '#9a3412');
   if (r.vgb_ma_tham_chieu) out += dsChip('Mã ' + h(r.vgb_ma_tham_chieu), '#ede9fe', '#5b21b6');
   if (r.vgb_xhd_mst) out += dsChip('Xuất cho công ty / HKD', '#fef9c3', '#854d0e');
+  else if (xhdCoNguoiMua(r)) out += dsChip('Xuất HĐ, không có MST', '#fef9c3', '#854d0e');
   /* Đơn có giảm giá cho khách thì phải nhìn ra ngay trên danh sách, khỏi mở
      từng đơn (anh Việt 24/08/2026). */
   if (r.giam_dong) out += dsChip('🏷️ Giảm ' + money(r.giam_dong) + ' đ', '#fef2f2', '#b3261e');
@@ -122,7 +130,7 @@ async function scrDoanhSo() {
     { k: 'chua_tien', nhan: '⏳ Chuyển khoản chưa về tiền', loc: function (r) { return posLaCk(r.vgb_pt_thanh_toan) && !r.sepay_du; } },
     { k: 'du_tien', nhan: '💰 SePay đã đủ tiền', loc: function (r) { return !!r.sepay_du; } },
     { k: 'chua_hddt', nhan: '📌 Chưa có hoá đơn điện tử', loc: function (r) { return r.docstatus === 1 && !r.custom_hddt_so; } },
-    { k: 'xhd_cty', nhan: '🏢 Xuất hoá đơn công ty', loc: function (r) { return !!(r.vgb_xhd_mst || r.can_hddt); } },
+    { k: 'xhd_cty', nhan: '🏢 Xuất hoá đơn công ty', loc: function (r) { return !!(xhdCoNguoiMua(r) || r.can_hddt); } },
     { k: 'trung', nhan: '⚠ Trùng phiếu', loc: function (r) { return !!r.trung; } }
   ].concat(tkLoc());
   var DSNG = locNguonPt(rows);

@@ -289,10 +289,16 @@ def _ngay_pancake(v):
 	return "%04d-%02d-%02dT%02d:%02d:%02dZ" % (nam, thg, ngay, gio, phut, giay)
 
 
-def _hoa_don_pancake(hd):
-	"""Goi thong tin hoa don theo dung dinh dang invoice_info_list cua Pancake."""
-	mst = _so(hd.get("tax_code"))
-	if not mst:
+def _hoa_don_pancake(hd, so_erp=False):
+	"""Goi thong tin hoa don theo dung dinh dang invoice_info_list cua Pancake.
+
+	v1121: khách không có mã số thuế (cơ quan nhà nước, trường, hội, khách nước ngoài) thì sổ đơn ERP
+	(so_erp) vẫn giữ tên, địa chỉ, email. Pancake thật chưa kiểm được có nhận khối thiếu mã nên không gửi."""
+	from vagabond import hoa_don_vat
+
+	mst, loi = hoa_don_vat.doc_mst(hd.get("tax_code"))
+	mst = _so(hd.get("tax_code")) if loi else _so(mst)
+	if not mst and not (so_erp and str(hd.get("name") or "").strip()):
 		return None
 	dia_chi = (hd.get("address") or "").strip()
 	return [
@@ -731,6 +737,11 @@ def tao_don(don=None):
 		form_loi = form_loi or (form_khach.kiem_form(form_ten) if form_ten else "form_khong_co")
 		if form_loi:
 			return {"ok": 0, "ly_do": form_loi}
+	from vagabond import don_quay
+
+	hd_loi = don_quay.loi_hoa_don_web(don.get("hoa_don"))
+	if hd_loi:
+		return {"ok": 0, "ly_do": "hoa_don_cong_ty", "chi_tiet": hd_loi}
 
 	c = cfg()
 	k = key(c, "pancake_api_key")
@@ -994,7 +1005,7 @@ def tao_don(don=None):
 		body["tags"] = the
 
 	hd = don.get("hoa_don") if isinstance(don.get("hoa_don"), dict) else None
-	hd_pancake = _hoa_don_pancake(hd) if hd else None
+	hd_pancake = _hoa_don_pancake(hd, cua_don.bat()) if hd else None
 	if hd_pancake:
 		body["invoice_info_list"] = hd_pancake
 
@@ -1040,9 +1051,9 @@ def tao_don(don=None):
 		"ghi_chu_in": body["note_print"],
 		"the": the,
 		"hoa_don": {
-			"tax_code": _so(hd.get("tax_code")), "name": (hd.get("name") or "").strip(),
+			"tax_code": _so(hd.get("tax_code")).strip("0") and _so(hd.get("tax_code")), "name": (hd.get("name") or "").strip(),
 			"address": (hd.get("address") or "").strip(), "email": (hd.get("email") or "").strip(),
-		} if hd_pancake else None,
+		} if hd and (hd_pancake or (hd.get("name") or "").strip()) else None,
 		"thanh_toan": thanh_toan,
 		# v638: mã giới thiệu (số điện thoại nhân viên), chỉ giữ chữ số 8 đến 12 số.
 		# Phần hoa hồng đọc khoá này; ở đây không làm gì thêm.

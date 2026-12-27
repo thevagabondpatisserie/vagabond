@@ -375,7 +375,7 @@ function posChipBill(r) {
      mat viec ke toan phai do tay. Giong y thu tu ben dsChips. */
   else if (r.docstatus === 1 && r.vgb_hddt_cho_doi_chieu) c.push(the('#fee2e2', '#991b1b', '🔎 HĐĐT cần đối chiếu'));
   else if (r.docstatus === 1 && r.vgb_hddt_ngay_xuat) c.push(the('#fef3c7', '#92400e', '⏳ ' + hddtChoXuatChu(r.vgb_hddt_ngay_xuat)));
-  else if (r.vgb_xhd_mst) c.push(the('#fef9c3', '#854d0e', '🧾 Chờ xuất HĐ công ty'));
+  else if (xhdCoNguoiMua(r)) c.push(the('#fef9c3', '#854d0e', '🧾 Chờ xuất HĐ công ty'));
   if (r.discount_amount) c.push(the('#ffedd5', '#9a3412', '🎟 Giảm ' + money(r.discount_amount) + ' đ'));
   if (r.trung_ma) c.push(the('#fee2e2', '#991b1b', '⚠ Trùng mã trong ngày'));
   /* Vi sao don nay chua ghi so duoc. May chu tinh san (ghi_so_dieu_kien.py)
@@ -494,8 +494,8 @@ async function scrPosDs() {
     { k: 'cho_tien', nhan: '⏳ Chờ tiền về', loc: function (r) { return r.ly_do_treo === 'chua_ve_tien'; } },
     { k: 'chua_soat', nhan: '· Chưa đối soát được', loc: function (r) { return posLaCk(r.vgb_pt_thanh_toan) && !r.sepay_du && r.ly_do_treo !== 'chua_ve_tien'; } },
     { k: 'du_tien', nhan: '💰 SePay đã đủ tiền', loc: function (r) { return !!r.sepay_du; } },
-    { k: 'xhd_cty', nhan: '🏢 Xuất hoá đơn công ty', loc: function (r) { return !!r.vgb_xhd_mst; } },
-    { k: 'chua_hddt', nhan: '📌 Chưa có hoá đơn điện tử', loc: function (r) { return r.docstatus === 1 && !!r.vgb_xhd_mst && !r.custom_hddt_so; } },
+    { k: 'xhd_cty', nhan: '🏢 Xuất hoá đơn công ty', loc: function (r) { return xhdCoNguoiMua(r); } },
+    { k: 'chua_hddt', nhan: '📌 Chưa có hoá đơn điện tử', loc: function (r) { return r.docstatus === 1 && xhdCoNguoiMua(r) && !r.custom_hddt_so; } },
     { k: 'giam', nhan: '🎟 Có giảm giá', loc: function (r) { return !!r.discount_amount; } },
     { k: 'ban', nhan: '🪑 Có số bàn', loc: function (r) { return !!r.vgb_so_ban; } },
     { k: 'ghi_chu', nhan: '📝 Có ghi chú', loc: function (r) { return !!r.vgb_ghi_chu; } },
@@ -987,7 +987,7 @@ async function scrPosBill(name) {
     (khachMotDong(d) ? '<div style="font-size:13.5px;font-weight:600;margin-top:3px">👤 ' + khachMotDong(d) + '</div>' : '') +
     '<div style="margin-top:4px">' + posChipBill({
       docstatus: d.docstatus, vgb_tam_tinh: d.vgb_tam_tinh, vgb_pt_thanh_toan: d.vgb_pt_thanh_toan,
-      sepay_du: 0, custom_hddt_so: d.custom_hddt_so, vgb_xhd_mst: d.vgb_xhd_mst,
+      sepay_du: 0, custom_hddt_so: d.custom_hddt_so, vgb_xhd_mst: d.vgb_xhd_mst, vgb_xhd_ten: d.vgb_xhd_ten,
       discount_amount: d.discount_amount, vgb_ghi_chu: '',
       vgb_huy: d.vgb_huy, vgb_lan_sua: d.vgb_lan_sua
     }) +
@@ -1047,13 +1047,14 @@ async function scrPosBill(name) {
   if (tamTinh && nhap && !d.vgb_huy) html += pbKhoiTv(d);
 
   /* ----- khoi thong tin xuat hoa don khach da dien ----- */
-  var coXhd = d.vgb_xhd_mst && String(d.vgb_xhd_mst).trim();
+  var coXhd = xhdCoNguoiMua(d);
   html += '<div class="sec">Thông tin xuất hoá đơn</div>';
   if (suaMo) {
     html += '<div class="card" style="padding:12px 14px;display:grid;gap:9px">' +
       '<input class="tin" id="pbXTen" placeholder="Tên công ty trên hoá đơn" value="' + h(posSua.xh.ten || '') + '">' +
       '<div style="display:flex;gap:8px"><input class="tin" id="pbXMst" data-khong-ngan="mã số thuế" inputmode="numeric" placeholder="Mã số thuế" value="' + h(posSua.xh.mst || '') + '" style="flex:1">' +
       '<button class="btn gh" id="pbXTra" style="margin:0;flex:0 0 34%">🔍 Tra MST</button></div>' +
+      '<div style="font-size:13px;color:#475467;line-height:1.5">' + XHD_NHAC_MST + '</div>' +
       '<input class="tin" id="pbXDc" placeholder="Địa chỉ công ty" value="' + h(posSua.xh.dc || '') + '">' +
       '<input class="tin" id="pbXMail" placeholder="Email nhận hoá đơn điện tử" value="' + h(posSua.xh.email || '') + '"></div>';
   } else if (coXhd) {
@@ -1063,7 +1064,7 @@ async function scrPosBill(name) {
         '<b style="font-size:13.5px;text-align:right;word-break:break-word">' + h(gt || '-') + '</b></div>';
     };
     html += '<div class="card" style="padding:6px 14px">' +
-      dongX('Tên công ty', d.vgb_xhd_ten) + dongX('Mã số thuế', d.vgb_xhd_mst) +
+      dongX('Tên công ty', d.vgb_xhd_ten) + dongX('Mã số thuế', d.vgb_xhd_mst || 'Không có') +
       dongX('Địa chỉ', d.vgb_xhd_dia_chi) + dongX('Email nhận', d.vgb_xhd_email) +
       '<div style="padding:8px 0;font-size:12.5px;color:' + (daKy ? '#15803d' : '#b45309') + '">' +
       (daKy ? '✅ Đã phát hành hoá đơn điện tử số ' + h(d.custom_hddt_so) : '⏳ Máy tự xuất hoá đơn sau 4 tiếng, muộn nhất 23:00') + '</div></div>';

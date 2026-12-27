@@ -410,6 +410,7 @@ export const MAU = `
       <div class="fld"><label><span>{{ t('dat_banh_bf1686a9c','Mã số thuế') }}</span></label>
         <input id="f-mst" inputmode="numeric" maxlength="14" :placeholder="t('dat_banh_980763cf3','10 hoặc 13 số')" v-model="S.f.mst" @input="kho.lookupMst()">
         <div class="hint" id="mstHint"><dong-chu v-if="S.goi.mst" :phan="S.goi.mst"/><template v-else>{{ t('dat_banh_e90c92c6b','Gõ đủ mã số thuế, hệ thống sẽ tra tên công ty.') }}</template></div>
+        <div class="hint">{{ t('mst_khong_co','Đơn vị không có mã số thuế (cơ quan nhà nước, trường học, hội, tổ chức nước ngoài) vui lòng để trống ô này, điền tên và địa chỉ.') }}</div>
       </div>
       <div class="two">
         <div class="fld"><label><span>{{ t('dat_banh_24db39d3b','Tên công ty') }}</span></label><input id="f-cname" :placeholder="t('dat_banh_e22f738f9','Tự điền sau khi tra mã số thuế')" v-model="S.f.cname"></div>

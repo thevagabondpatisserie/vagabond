@@ -24,7 +24,7 @@ def _bang(nhan, duoc, mong):
 def _hoa_don(don_vgb=False):
     ct, tk, mau = _nen()
     # v1122: đơn mã VGB nằm trong ERP. Mã giả năm 99, không trùng đơn thật.
-    ma = 'VGB9912E' + str(int(frappe.generate_hash(length=8), 16)) if don_vgb else 'KT243-' + frappe.generate_hash(length=12)
+    ma = 'VGB9912E%06d' % (int(frappe.generate_hash(length=8), 16) % 1000000) if don_vgb else 'KT243-' + frappe.generate_hash(length=12)
     hd = frappe.get_doc(dict(doctype='Sales Invoice', company=ct, currency='VND', conversion_rate=1,
         customer=frappe.db.get_value('Customer', {'disabled':0,'is_internal_customer':0}, 'name'),
         custom_nguon='Pancake', custom_pancake_display_id=ma, custom_pancake_id=ma,
@@ -39,6 +39,29 @@ def _hoa_don(don_vgb=False):
     hd.reload()
     _bang('gross sau giảm', hd.grand_total, 219223)
     return hd
+
+
+CONG_TY = dict(company_tax_id='0312345678', company_name='CÔNG TY TNHH KIỂM THỬ HAI BỐN BA',
+    company_address='1 Đường Thử, Phường Thử, Thành phố Hồ Chí Minh', company_email='ketoan@kiemthu.invalid.vn')
+
+
+def _don_xin_hoa_don(hd):
+    """Đơn ERP có khối Xuất hoá đơn, lập SAU khi hoá đơn bán đã ghi sổ với người mua mặc định."""
+    frappe.get_doc(dict(doctype='Vagabond So Don', du_lieu=json.dumps(dict(status=3, items=[],
+        invoice_info_list=[dict(invoice_type='company', is_requested=True, invoice_detail=CONG_TY)])))).insert(
+        ignore_permissions=True, ignore_links=True, ignore_mandatory=True, set_name=hd.custom_pancake_id)
+    frappe.db.set_value('Sales Invoice', hd.name, 'vgb_xhd_ten', 'Bán cho người tiêu dùng', update_modified=False)
+
+
+def _nguoi_mua_cong_ty(hd, goi):
+    dd = goi['data'][0]
+    for cot, mong in (('inv_buyerLegalName', CONG_TY['company_name']), ('inv_buyerDisplayName', ''),
+                      ('inv_buyerTaxCode', CONG_TY['company_tax_id']), ('inv_buyerEmail', CONG_TY['company_email'])):
+        _bang('người mua ' + cot, dd[cot], mong)
+    _bang('có địa chỉ người mua', '1 Đường Thử' in dd['inv_buyerAddressLine'], True)
+    hd.reload()
+    _bang('tên lưu trên hoá đơn', hd.vgb_xhd_ten, CONG_TY['company_name'])
+    _bang('mã số thuế lưu trên hoá đơn', hd.vgb_xhd_mst, CONG_TY['company_tax_id'])
 
 
 def _cau_hinh():
@@ -141,9 +164,13 @@ def chay():
             try:
                 _cau_hinh()
                 # Mỗi cửa có SI riêng: ID từ cửa trước không được làm cửa sau bỏ qua.
-                for cua in ('tay_python','rai_server_script','vgb_tay_python','vgb_rai_server_script'):
+                for cua in ('tay_python','rai_server_script','vgb_tay_python','vgb_rai_server_script',
+                            'vgb_congty_tay_python','vgb_congty_rai_server_script'):
                     vgb=cua.startswith('vgb_')
                     hd=_hoa_don(vgb)
+                    cong_ty='congty' in cua
+                    if cong_ty:
+                        _don_xin_hoa_don(hd)
                     truoc_gui=len(gui); truoc_nap=len(nap)
                     # Chỉ mở cờ sau khi toàn bộ HTTP đã bị thay bằng stub.
                     # Không sửa guard production để làm cho ca kiểm xanh.
@@ -153,7 +180,8 @@ def chay():
                             ra=script(kich_ban.TEN_NAP,hd.name)
                             _bang('nạp không lỗi',ra.get('loi') or [],[])
                             hd.reload()
-                            _bang('nạp đúng khách',hd.vgb_xhd_ten or '','' if vgb else 'Khách kiểm thử 243')
+                            _bang('nạp đúng khách',hd.vgb_xhd_ten or '',
+                                'Bán cho người tiêu dùng' if cong_ty else '' if vgb else 'Khách kiểm thử 243')
                             ban_hang.xuat_hoa_don_dien_tu(hd.name)
                         else:
                             ra=script(kich_ban.TEN_PHAT_HANH,hd.name)
@@ -165,10 +193,12 @@ def chay():
                     _bang('cửa gửi đúng một payload',len(gui)-truoc_gui,1)
                     _bang('nạp đúng SI riêng',nap[truoc_nap:],[] if vgb else [hd.custom_pancake_id])
                     dong=_doi_chieu(hd,gui[-1]); dong['cua']=cua
+                    if cong_ty:
+                        _nguoi_mua_cong_ty(hd,gui[-1])
                     _bang('ID ghi xuống DB',bool(hd.get('custom_hddt_id') or hd.get('custom_minvoice_id')),True)
                     _bang('cờ đối chiếu đã gỡ',int(hd.get('vgb_hddt_cho_doi_chieu') or 0),0)
                     kq.append(dong)
-                _bang('bốn SI độc lập',len({x['phieu'] for x in kq}),4)
+                _bang('sáu SI độc lập',len({x['phieu'] for x in kq}),6)
             finally:
                 frappe.db.rollback(save_point=diem)
         for d in kq:

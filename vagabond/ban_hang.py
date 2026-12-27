@@ -1474,9 +1474,16 @@ def _thong_tin_xhd(o, did):
 			"vgb_xhd_email": hd.email or mail,
 		}
 
+	# v1121: khối Xuất hoá đơn VAT trên thẻ Tạo đơn (và của khách đặt web) nằm ngay trong đơn. Trước đây
+	# không ai đọc khối này, ghi chú chỉ có chữ "lấy hoá đơn VAT" nên tờ ra tên rỗng rồi thành người tiêu dùng.
+	mst_don, ten_don, dc_don, mail_don = hoa_don_vat.nguoi_mua_cua_don(o)
+	if ten_don and not hoa_don_vat.thieu_ten_rieng(ten_don):
+		return {"vgb_xhd_ten": ten_don, "vgb_xhd_mst": mst_don, "vgb_xhd_dia_chi": dc_don, "vgb_xhd_email": mail_don or mail}
+	mail = mail_don or mail
+
 	low = _bo_dau(txt)
 	co_nhac = any(t in low for t in TU_KHOA_XHD)
-	ung_vien = _tach_mst(txt)
+	ung_vien = ([mst_don] if mst_don else []) + [m for m in _tach_mst(txt) if m != mst_don]
 	if co_nhac:
 		# Luoi an toan: so khong dung ngay sau tu khoa van xet, nhung phai qua
 		# duoc cua tra cong thong tin thue moi duoc nhan.
@@ -2992,13 +2999,9 @@ def luu_xhd(si_name, ten=None, mst=None, dia_chi=None, email=None):
 		frappe.throw(
 			"Đơn này đã xuất hoá đơn điện tử số %s nên không sửa được nữa." % (si.custom_hddt_so or "(đang gửi/chờ đối chiếu)")
 		)
-	so_mst = _chuan_mst(mst)
-	if (mst or "").strip() and not so_mst:
-		frappe.throw(
-			"Mã số thuế phải 10 số (doanh nghiệp), 12 số (hộ kinh doanh hoặc cá "
-			"nhân, chính là số căn cước của chủ hộ), hoặc 13 số dạng 10 số - 3 "
-			"số cho chi nhánh (ví dụ 0311638525-027)."
-		)
+	so_mst, loi_mst = hoa_don_vat.doc_mst(mst)
+	if loi_mst:
+		frappe.throw(loi_mst)
 	ten = (ten or "").strip()
 	if so_mst and not ten:
 		frappe.throw("Có mã số thuế thì phải có tên pháp nhân.")
@@ -5016,14 +5019,11 @@ def tao_don_tay(
 	for r in rows:
 		si.append("items", r)
 	# Khach can hoa don cong ty va doc thong tin ngay tai quay thi dien luon.
-	so_mst = _chuan_mst(xhd_mst)
-	if (xhd_mst or "").strip() and not so_mst:
-		frappe.throw(
-			"Mã số thuế phải 10 số (doanh nghiệp), 12 số (hộ kinh doanh hoặc cá "
-			"nhân, chính là số căn cước của chủ hộ), hoặc 13 số dạng 10 số - 3 "
-			"số cho chi nhánh (ví dụ 0311638525-027)."
-		)
-	if so_mst:
+	so_mst, loi_mst = hoa_don_vat.doc_mst(xhd_mst)
+	if loi_mst:
+		frappe.throw(loi_mst)
+	# v1121: cơ quan nhà nước, trường, hội, khách nước ngoài không có mã số thuế thì chỉ cần tên.
+	if so_mst or not nguoi_mua_con_trong({"vgb_xhd_ten": xhd_ten}):
 		if not (xhd_ten or "").strip():
 			frappe.throw("Có mã số thuế thì phải có tên pháp nhân.")
 		if hoa_don_vat.thieu_ten_rieng(xhd_ten):
@@ -7124,7 +7124,7 @@ def pos_sua_don(
 		si.vgb_so_ban = str(so_ban or "").strip()
 		doi.append("số bàn")
 	if xhd_mst is not None or xhd_ten is not None:
-		so_mst = _chuan_mst(xhd_mst)
+		so_mst, loi_mst = hoa_don_vat.doc_mst(xhd_mst)
 		ten_moi = (xhd_ten or "").strip() or XHD_MAC_DINH
 		dc_moi = (
 			hoa_don_vat.sach_dia_chi_xhd(xhd_dia_chi)
@@ -7143,12 +7143,8 @@ def pos_sua_don(
 	else:
 		duoc_ghi = False
 	if duoc_ghi:
-		if (xhd_mst or "").strip() and not so_mst:
-			frappe.throw(
-				"Mã số thuế phải 10 số (doanh nghiệp), 12 số (hộ kinh doanh hoặc cá "
-				"nhân, chính là số căn cước của chủ hộ), hoặc 13 số dạng 10 số - 3 "
-				"số cho chi nhánh (ví dụ 0311638525-027)."
-			)
+		if loi_mst:
+			frappe.throw(loi_mst)
 		if so_mst and hoa_don_vat.thieu_ten_rieng(xhd_ten):
 			frappe.throw(hoa_don_vat.LOI_TEN_CUT)
 		si.vgb_xhd_mst = so_mst
@@ -7604,15 +7600,14 @@ def xhd_khach_luu(d=None, t=None, ten=None, mst=None, dia_chi=None, email=None, 
 		_xhd_kiem_han(si.creation)
 	if da_gui(si):
 		frappe.throw("Bill này đã xuất hoá đơn điện tử rồi, không sửa được nữa. Cần điều chỉnh thì liên hệ tiệm.")
-	so_mst = _chuan_mst(mst)
-	if not so_mst:
-		frappe.throw(
-			"Mã số thuế phải 10 số (công ty), 12 số (hộ kinh doanh hoặc cá nhân) "
-			"hoặc 13 số (chi nhánh)."
-		)
+	so_mst, loi_mst = hoa_don_vat.doc_mst(mst)
+	if loi_mst:
+		frappe.throw("Mã số thuế phải có 10, 12 hoặc 13 chữ số. Đơn vị không có mã số thuế vui lòng để trống ô này.")
 	ten = (ten or "").strip()
 	if not ten:
-		frappe.throw("Thiếu tên pháp nhân trên hoá đơn.")
+		frappe.throw("Quý khách vui lòng điền tên đơn vị trên hoá đơn.")
+	if not so_mst and not (dia_chi or "").strip():
+		frappe.throw("Đơn vị không có mã số thuế vui lòng điền địa chỉ trên hoá đơn.")
 	if hoa_don_vat.thieu_ten_rieng(ten):
 		frappe.throw(hoa_don_vat.LOI_TEN_CUT)
 	# Hoa don dien tu gui qua email, khong co email thi khach khong nhan
@@ -7669,7 +7664,7 @@ def _xhd_mail_tiep_nhan(name, email, ten, so_mst):
 			"tổng tiền <b>%s đ</b>:" % (_tk.TEN_TIEM, _e(ma), _e(ngay), _tk.tien(si.get("grand_total") or 0))
 		)
 		+ _tk.o_kem(
-			"Tên pháp nhân: <b>%s</b><br>Mã số thuế: <b>%s</b>" % (_e(ten), _e(so_mst)),
+			"Tên pháp nhân: <b>%s</b><br>Mã số thuế: <b>%s</b>" % (_e(ten), _e(so_mst or "Không có")),
 			goc_anh=_tk.goc_anh(),
 		)
 		+ _tk.doan(

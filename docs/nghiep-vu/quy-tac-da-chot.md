@@ -44,6 +44,10 @@
   tên dạng `TÊN (MST nước ngoài: X)`, không ghi vào ô MST. Máy chủ `luu_xhd`
   vốn đã nhận tên không MST; tờ m-invoice đi vào `inv_buyerDisplayName`, ô
   mã số thuế để trống. Nút "Công ty / HKD" vẫn bắt buộc MST 10/12/13 số.
+- **Mã số thuế không bắt buộc ở mọi cửa nhập (anh Việt chốt 27/12/2026).** "Có những trường hợp
+  công ty nhưng không có mã số thuế, hoặc là các cơ quan của nhà nước, nên phần này cũng không cần
+  bắt buộc." Thẻ Tạo đơn, sửa đơn, quầy, web, link khách tự điền: để trống thì qua, gõ dở mã thì
+  nhắc. Không có mã thì cần tên; khách tự điền thì cần cả địa chỉ. Một nguồn: `hoa_don_vat.doc_mst`.
 - **Hoá đơn điện tử đã gửi cơ quan thuế là vùng cấm.** Không tự động sửa,
   không tự động huỷ, không tự động gửi lại. Rất khó sửa chữa.
 - **Trang Vagabond Settings: Desk và app luôn đủ cả hai (anh Việt 04/10/2026).**

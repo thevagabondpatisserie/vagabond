@@ -692,7 +692,7 @@ Từ khoá: hoá đơn đỏ, hoá đơn VAT, xuất hoá đơn, HĐĐT, hoá đ
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Mã số thuế phải 10 số (công ty), 12 số (hộ kinh doanh) hoặc 13 số (chi nhánh) | Chi nhánh gõ cả dấu gạch |
+| Mã số thuế phải 10 số (công ty), 12 số (hộ kinh doanh) hoặc 13 số (chi nhánh) | Không có mã thì để trống |
 | Hệ thống nghi ngờ tên công ty bị thiếu | Xem giấy phép kinh doanh của khách, gõ đủ tên |
 | Có mã số thuế thì phải có tên pháp nhân | Điền tên pháp nhân |
 | Ô địa chỉ lẫn ghi chú | Xoá ô địa chỉ, bấm [[Tra MST]] |
@@ -725,24 +725,25 @@ Máy chặn email sai ngay lúc nhập. Thông tin người mua bị m-invoice t
 **Lưu ý**
 - Đơn không ghi sổ được tới khi sửa xong.
 
-## Xuất hoá đơn cho công đoàn, trường, hội hoặc công ty nước ngoài (không có MST Việt Nam)
-Từ khoá: không có mã số thuế, không MST, công đoàn, trường học, hội, đoàn thể, công ty nước ngoài, khách nước ngoài, Singapore, MST nước ngoài, foreign company, no tax code, bị xuất sang người tiêu dùng, bán cho người tiêu dùng
+## Xuất hoá đơn cho cơ quan nhà nước, công đoàn, trường, hội, công ty nước ngoài (không có mã số thuế)
+Từ khoá: không có mã số thuế, không MST, cơ quan nhà nước, uỷ ban, sở, công đoàn, trường học, hội, lãnh sự quán, công ty nước ngoài, MST nước ngoài, no tax code, bán cho người tiêu dùng
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
+| Sales | Thẻ Tạo đơn (Chat tư vấn khách, Đơn hàng) | Xuất hoá đơn VAT |
+| Thu ngân | Bán tại quầy (/ban-tai-quay) | [[Khách cần hoá đơn công ty?]] |
 | Sales | Doanh số (/doanh-so) | [[Không có MST Việt Nam]] |
 
-Tổ chức không có mã số thuế Việt Nam vẫn xuất hoá đơn mang tên của họ, chỉ để trống mã số thuế.
-
 **Các bước**
-1. Mở đơn ở Doanh số, ở ô tên khách xuất hoá đơn bấm [[Không có MST Việt Nam]].
-2. Gõ tên đúng như khách đưa. Có mã số thuế nước ngoài thì gõ vào ô riêng, máy ghi kèm sau tên.
-3. Gõ địa chỉ đúng như khách đưa và email nhận hoá đơn.
-4. Bấm [[Lưu thông tin đơn]]. Mở lại đơn: nút [[Không có MST Việt Nam]] phải đang được chọn, tên còn nguyên.
+1. Bật Xuất hoá đơn VAT, để trống ô Mã số thuế.
+2. Gõ tên và địa chỉ đúng như khách đưa, thêm email nhận hoá đơn. Tạo hoặc cập nhật đơn như thường.
+3. Giao xong, tên, địa chỉ, email tự sang hoá đơn điện tử.
+4. Đơn đã về Doanh số mà cần sửa: bấm [[Không có MST Việt Nam]], sửa, bấm [[Lưu thông tin đơn]]. Mã số thuế nước ngoài gõ vào ô riêng, máy ghi kèm sau tên.
 
 **Lưu ý**
-- Đã lưu tên rồi thì nhịp đồng bộ Pancake không đổi tên, địa chỉ hay mã số thuế nữa, kể cả khi ghi chú đơn có một mã số thuế khác. Muốn đổi thì sales sửa tay.
-- Đơn mở ra thấy tên đã bị đổi thành "Bán cho người tiêu dùng" trước khi xuất: gõ lại thông tin, lưu, rồi báo quản trị hệ thống kèm mã đơn.
+- Khách có mã mà gõ thiếu số thì máy vẫn báo: 10 số công ty, 12 số hộ kinh doanh, 13 số chi nhánh.
+- Khách tự điền trên web hay qua link hoá đơn: không có mã số thuế thì phải có địa chỉ.
+- Đã lưu tên ở Doanh số thì máy không đổi tên nữa; muốn đổi thì Sales sửa tay.
 - Hoá đơn đã phát hành cho người tiêu dùng mà đúng ra phải mang tên tổ chức: không tự sửa, liên hệ kế toán trưởng.
 
 ## Bán hàng tặng: lập đơn và chọn lý do tặng
@@ -3114,7 +3115,7 @@ Trước đây: khách muốn hoá đơn công ty phải ghi vào Ghi chú cho q
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Mã số thuế phải là 10 số, 12 số nếu là hộ kinh doanh, hoặc 13 số nếu là chi nhánh | Khách gõ lại mã số thuế |
+| Mã số thuế phải là 10 số, 12 số nếu là hộ kinh doanh, hoặc 13 số nếu là chi nhánh | Khách gõ lại, không có mã thì để trống |
 | Quý khách điền tên công ty để xuất hoá đơn | Khách điền tên công ty (tra không ra thì gõ tay) |
 | Email nhận hoá đơn chưa đúng | Khách sửa email hoặc để trống |
 
@@ -3467,7 +3468,7 @@ Công ty khách từng xuất hoá đơn hiện sẵn ở thẻ Thông tin, lấ
 
 **Các bước**
 1. Trong hội thoại bấm hình người ở góc phải, xem mục Công ty hay xuất hoá đơn: tên, mã số thuế, email, địa chỉ, đã xuất mấy lần.
-2. Thêm hoặc sửa: bấm [[Thêm công ty]] hoặc bấm vào công ty, gõ mã số thuế, bấm [[Tra]] để máy điền tên và địa chỉ, rồi [[Lưu]].
+2. Thêm hoặc sửa: bấm [[Thêm công ty]] hoặc bấm vào công ty, gõ mã số thuế, bấm [[Tra]] để máy điền tên và địa chỉ, rồi [[Lưu]]. Không có mã số thuế thì để trống, gõ tên và địa chỉ.
 3. Khách có nhiều công ty: bật Đặt làm mặc định cho công ty hay dùng nhất.
 4. Ở thẻ Tạo đơn, bật Xuất hoá đơn VAT là máy điền sẵn công ty đó. Khách muốn công ty khác thì bấm vào dòng công ty kia.
 

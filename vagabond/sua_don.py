@@ -345,7 +345,7 @@ def _cap_nhat_pancake(d, p, don_pc):
 		body["items"] = don_hang._gan_giam_pancake(hang, hang_goc, {x["ma"]: x["gia"] for x in p["mon"]}, tong["giam"])
 	body = S.than_sua_pancake(body)
 	if cua_don.la_ma(d.don_pancake):
-		body["invoice_info_list"] = D._hoa_don(p)
+		body["invoice_info_list"] = D._hoa_don(p, True)
 	from vagabond import gia_si_don
 
 	try:

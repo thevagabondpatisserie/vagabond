@@ -623,3 +623,54 @@ def _phat_hanh_don_vgb():
 		if mong:
 			la("đúng tổng tiền", gui[0]["data"][0]["inv_TotalAmount"], 108000)
 			la("đúng người mua", gui[0]["data"][0]["inv_buyerDisplayName"], "Bán cho người tiêu dùng")
+
+
+def _don_xin(**hd):
+	return {"invoice_info_list": [{"invoice_type": "company", "is_requested": True, "invoice_detail": hd}]}
+
+
+@ca("minvoice.1122.nguoi_mua_theo_don: Tờ nháp còn trống người mua thì lấy đúng công ty khách xin trên đơn ERP")
+def _nguoi_mua_theo_don():
+	from unittest.mock import patch
+	from vagabond import cua_don
+
+	ct = _don_xin(company_tax_id="0312345678", company_name="CÔNG TY TNHH KIỂM THỬ", company_address="1 Đường Thử, TP HCM",
+		company_email="ketoan@kiemthu.vn")
+	truong = _don_xin(company_tax_id="", company_name="TRƯỜNG TIỂU HỌC KIỂM THỬ", company_address="2 Đường Thử", company_email="")
+	thieu = _don_xin(company_tax_id="0312345678", company_name="", company_address="", company_email="")
+	macdinh = "Bán cho người tiêu dùng"
+
+	def qua(si_o, don, luu=1):
+		si, ghi = To(**dict({"name": "SI-1", "custom_pancake_id": "VGB2612E0001"}, **si_o)), []
+		si.update = lambda o, si=si: si.__dict__.update(o)
+		f = To(db=To(set_value=lambda dt, ten, o, **kw: ghi.append((ten, dict(o), kw))), throw=_nem)
+		with patch.object(at, "frappe", f), patch.object(cua_don, "doc", lambda ma: don):
+			at._dien_nguoi_mua_tu_don(si, luu=luu)
+		return si, ghi
+
+	for ten_cu in ("", None, macdinh):
+		si, ghi = qua({"vgb_xhd_ten": ten_cu}, ct)
+		goi = at.nguoi_mua(si)
+		la("tên công ty", goi["inv_buyerLegalName"], "CÔNG TY TNHH KIỂM THỬ")
+		la("mã số thuế", goi["inv_buyerTaxCode"], "0312345678")
+		la("email", goi["inv_buyerEmail"], "ketoan@kiemthu.vn")
+		la("ghi lại đúng một lần, không đổi giờ sửa", [(x[0], x[2]) for x in ghi], [("SI-1", {"update_modified": False})])
+	la("xem trước thì không ghi", qua({"vgb_xhd_ten": macdinh}, ct, luu=0)[1], [])
+	la("cơ quan không mã số thuế", at.nguoi_mua(qua({"vgb_xhd_ten": macdinh}, truong)[0])["inv_buyerDisplayName"], "TRƯỜNG TIỂU HỌC KIỂM THỬ")
+	si, ghi = qua({"vgb_xhd_ten": "CÔNG TY KẾ TOÁN ĐÃ ĐIỀN", "vgb_xhd_mst": "0300000000"}, ct)
+	la("tên kế toán điền giữ nguyên", (si.vgb_xhd_ten, si.vgb_xhd_mst, ghi), ("CÔNG TY KẾ TOÁN ĐÃ ĐIỀN", "0300000000", []))
+	for don in ({}, None, {"invoice_info_list": []}):
+		si, ghi = qua({"vgb_xhd_ten": macdinh}, don)
+		la("khách không xin hoá đơn", (at.nguoi_mua(si)["inv_buyerDisplayName"], ghi), (macdinh, []))
+	si, ghi = qua({"vgb_xhd_ten": macdinh, "custom_pancake_id": "101460"}, ct)
+	la("đơn Pancake cũ không đụng", (si.vgb_xhd_ten, ghi), (macdinh, []))
+	try:
+		qua({"vgb_xhd_ten": macdinh}, thieu)
+	except ValueError as loi:
+		dung("câu lỗi chỉ đúng chỗ sửa", "Hoá đơn điện tử" in str(loi))
+	else:
+		dung("xin hoá đơn mà thiếu tên thì không được ra Bán cho người tiêu dùng", False)
+
+
+def _nem(cau, *a, **kw):
+	raise ValueError(cau)
