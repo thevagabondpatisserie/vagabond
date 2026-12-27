@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1088
+- Thông báo khi nhân viên vào ca, ra ca
+Sửa: Thông báo vào ca, ra ca có tên nhân viên ở đầu, không còn bị cắt; giờ và bộ phận nằm dòng dưới. | Thông báo khi nhân viên vào ca, ra ca
+
 ## v1087
 - Gõ số trong app: dấu ngăn cách hàng nghìn và số lẻ
 Sửa: Mọi ô điền số tự có dấu ngăn cách khi gõ, 26500 hiện 26.500; số lẻ dùng dấu phẩy. | Gõ số trong app: dấu ngăn cách hàng nghìn và số lẻ

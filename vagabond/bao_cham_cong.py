@@ -10,10 +10,13 @@ người check in, check out ... cho giám đốc biết và cho quản lý củ
 - Nghỉ giữa ca và vào lại sau nghỉ thì không báo. Vào lại sau khi đã báo Ra ca thì có báo, vì tin Ra ca trước không còn đúng.
 """
 
+import re
+
 import frappe
 from frappe.utils import cint
 
 KHOA_TAT = "vgb_bao_cham_cong_tat"
+TEN_VUA = 20          # iPhone cắt tiêu đề sau chừng này chữ, vì cùng dòng có giờ nhận tin
 GIU_PHUT = 12 * 60     # máy đang tắt mạng thì giữ tin tới chừng này phút
 
 
@@ -58,21 +61,35 @@ def la_nguoi_quan_ly(cd, nguoi):
 	return isinstance(pham_vi_quyen(cd.get("quyen"), nguoi, "bang_cong"), set)
 
 
+def ten_gon(ho_ten):
+	"""THUẦN v1085: tên vừa một dòng tiêu đề. Dài quá thì bỏ bớt họ ở đầu, giữ tên gọi ở cuối để không bị điện thoại cắt."""
+	tu = str(ho_ten or "").split()
+	while len(tu) > 1 and len(" ".join(tu)) > TEN_VUA:
+		tu.pop(0)
+	return " ".join(tu) or "Nhân viên"
+
+
 def soan(luot, ca, ten_bp, ten_diem, tinh):
-	"""THUẦN: (tiêu đề, thân) của thông báo. luot: loai, luc, ho_ten, cho_xac_nhan, ly_do_xac_nhan, bam (giờ bấm thật,
+	"""THUẦN: (tiêu đề, thân) của thông báo. Tiêu đề chỉ có tên nhân viên (anh Việt 27/12/2026: "Tên nhân viên phải đưa
+	lên đầu", v1079 để giờ trước nên tên bị cắt). luot: loai, luc, ho_ten, cho_xac_nhan, ly_do_xac_nhan, bam (giờ bấm thật,
 	khi tin nói về ca được đóng kèm). ca: các ca ghi trong tin, xếp theo giờ (hai ca nối tiếp thì hai dòng). tinh: kết quả tinh_ca của từng ca."""
 	from vagabond.cham_cong import gio_dang_dung, gio_phut
 
 	gio = gio_phut(luot.get("luc"))
-	tieu_de = "%s %s · %s" % (luot.get("loai"), gio, luot.get("ho_ten") or "Nhân viên")
+	du = " ".join(str(luot.get("ho_ten") or "").split())
+	tieu_de = ten_gon(du)
+	cho = int(luot.get("cho_xac_nhan") or 0)
 
 	def ten_ca(r):
 		if int(r.get("phat_sinh") or 0):
 			return "Ca phát sinh"
 		khung = "%s - %s" % (r.get("gio_vao"), r.get("gio_ra")) if r.get("gio_vao") and r.get("gio_ra") else ""
-		return " ".join(x for x in (r.get("ten_ca") or "Ca làm", "(%s)" % khung if khung else "") if x)
+		# Tên ca trên site hay kèm sẵn giờ, ví dụ "Ca Sáng (7:00-15:30)": bỏ đi để giờ không hiện hai lần.
+		ten = re.sub(r"\s*\(?\s*\d{1,2}[:h]\d{2}\s*-\s*\d{1,2}[:h]\d{2}\s*\)?", "", r.get("ten_ca") or "").strip() if khung else r.get("ten_ca")
+		return " ".join(x for x in (ten or "Ca làm", "(%s)" % khung if khung else "") if x)
 
-	dong = [" · ".join(x for x in [ten_bp or "Chưa có bộ phận"] + [ten_ca(r) for r in ca] if x),
+	dong = ["%s %s%s · %s" % (luot.get("loai"), gio, ", chờ duyệt" if cho else "", ten_bp or "Chưa có bộ phận"),
+		" · ".join(ten_ca(r) for r in ca),
 		"Điểm chấm công: %s" % (ten_diem or "chưa rõ")]
 	ghi = []
 	if luot.get("loai") == "Ra ca" and ca:
@@ -88,9 +105,11 @@ def soan(luot, ca, ten_bp, ten_diem, tinh):
 		dong.append(" · ".join(ghi))
 	if luot.get("bam"):
 		dong.append("Làm tiếp ca khác, bấm lúc %s" % luot["bam"])
-	if int(luot.get("cho_xac_nhan") or 0):
-		dong.append("Lượt chờ duyệt: %s" % (luot.get("ly_do_xac_nhan") or "cần người xem lại"))
-	return tieu_de[:120], "\n".join(dong)[:400]
+	if cho:
+		dong.append("Lý do chờ duyệt: %s" % (luot.get("ly_do_xac_nhan") or "cần người xem lại"))
+	if tieu_de != (du or tieu_de):
+		dong.append("Họ tên: %s" % du)
+	return tieu_de[:120], "\n".join(x for x in dong if x)[:400]
 
 
 def _luot_dong_kem(luot, r):

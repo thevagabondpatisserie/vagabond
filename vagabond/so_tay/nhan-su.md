@@ -822,7 +822,7 @@ Từ khoá: check in, check out, báo nhân viên vào ca, báo nhân viên ra c
 |---|---|---|
 | Giám đốc, người phụ trách bộ phận, người phụ trách điểm làm | Thông báo trên điện thoại (/thong-bao) | Công tắc "Nhân viên vào ca, ra ca" |
 
-Nhân viên bấm [[Vào ca]] hay [[Ra ca]] là điện thoại báo ngay: tên, giờ, bộ phận, ca, điểm chấm công. Đi muộn, về sớm hay lượt chờ duyệt thì ghi thêm.
+Nhân viên bấm [[Vào ca]] hay [[Ra ca]] là điện thoại báo ngay. Dòng đầu là tên nhân viên, dưới là giờ, bộ phận, ca, điểm chấm công. Tên dài thì dòng đầu bỏ bớt họ, họ tên đầy đủ ở dòng cuối. Đi muộn, về sớm hay lượt chờ duyệt thì ghi thêm.
 
 **Các bước**
 1. Bật thông báo cho điện thoại một lần (mục Hết ca: hỏi về hay còn làm tiếp, điện thoại nhắc Ra ca). Loại thông báo này có sẵn, không phải bật thêm.
