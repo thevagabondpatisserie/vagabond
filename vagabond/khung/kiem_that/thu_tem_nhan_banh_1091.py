@@ -83,7 +83,33 @@ def _in_sau():
 	la("in hai lần nhận", sorted(t["n"] for t in kq["tem"]), [1, 2])
 	la("hạn dùng lần nhận cũ cũng được tính", {t["han"] for t in kq["tem"]}, {add_days(hn, 4)})
 	la("hết tem chờ", kq["dong"][0]["tem_cho"], 0)
+	try:
+		nb.in_tem(hn, kho, [a])
+		loi = ""
+	except frappe.ValidationError as e:
+		loi = cau_loi(e)
+	dung("máy thứ hai cùng bấm in tem chờ thì không in lần nữa: " + loi, "vừa được in ở máy khác" in loi)
 	nb.chot_ngay(hn, kho)
-	kq = nb.in_tem(hn, kho, [a])
+	kq = nb.in_tem(hn, kho, [a], in_lai=1)
 	la("in lại đủ tem", sorted(t["n"] for t in kq["tem"]), [1, 2])
 	la("số bánh giữ nguyên", kq["dong"][0]["tong_nhan"], 11)
+
+
+@ca("v1091 lần nhận chọn 0 tem giữ nguyên 0 khi in tem chờ và khi in lại món đó")
+def _khong_tem():
+	kho, nhom = _kho("Kho không tem thử"), _nhom(nb.GOC_HANG)
+	a, b = [_mon("%s thử %s" % (t, chu_thu()), nhom) for t in ("Bánh có tem", "Bánh không tem")]
+	hn = nowdate()
+	nb.ghi_nhan(hn, kho, cac_dong=[{"ma_hang": a, "so_luong": 5, "so_tem": 0, "da_nhan": 0},
+		{"ma_hang": b, "so_luong": 2, "so_tem": 0, "da_nhan": 0}])
+	nb.ghi_nhan(hn, kho, cac_dong=[{"ma_hang": a, "so_luong": 3, "so_tem": 2, "da_nhan": 5}])
+	kq = nb.in_tem(hn, kho, [a])
+	la("chỉ in đợt có tem", [t["n"] for t in kq["tem"]], [2])
+
+	def so_tem():
+		return [(x.ma_hang, cint(x.so_tem)) for x in frappe.get_doc(nb.DT, kq["name"]).dong]
+
+	la("sổ giữ số 0", so_tem(), [(a, 0), (b, 0), (a, 2)])
+	la("in lại cũng không thêm đợt 0 tem", [t["n"] for t in nb.in_tem(hn, kho, [a], in_lai=1)["tem"]], [2])
+	la("cả món 0 tem mà cần tem thì bấm In lại vẫn ra", [t["n"] for t in nb.in_tem(hn, kho, [b], in_lai=1)["tem"]], [1])
+	la("sổ vẫn giữ số 0", so_tem(), [(a, 0), (b, 0), (a, 2)])

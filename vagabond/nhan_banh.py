@@ -650,12 +650,15 @@ def _cong_ngay(ngay, so_ngay):
 
 
 @frappe.whitelist()
-def in_tem(ngay=None, diem=None, cac_ma=None, ngay_dong_goi=None):
-	"""Tem của các món đã nhận trong ngày, để in lần đầu hoặc in lại.
+def in_tem(ngay=None, diem=None, cac_ma=None, ngay_dong_goi=None, in_lai=0):
+	"""Tem của các món đã nhận trong ngày.
 
-	Còn tem chưa in thì trả đúng phần đó rồi đánh dấu đã in; in hết rồi thì trả đủ
-	tem của món. Món ghi sổ từ trước khi có tem thì chốt số tem và ngày ngay lúc
-	này. Số bánh đã nhận giữ nguyên, nên sổ đã chốt vẫn in được.
+	in_lai = 0: in tem đang chờ, trả đúng phần đó rồi đánh dấu đã in. Máy khác vừa
+	in mất thì báo, không tự chuyển thành in lại cả món. Lần nhận ghi mà chưa khai
+	tem thì chốt số tem và ngày ngay lúc này.
+	in_lai = 1: trả lại tem đã in, không đổi sổ. Lần nhận người ta chọn 0 tem thì
+	giữ 0; cả món đều 0 tem mà vẫn bấm in lại thì in theo số gợi ý, cũng không lưu.
+	Số bánh đã nhận giữ nguyên, nên sổ đã chốt vẫn in được.
 	"""
 	_quyen()
 	if isinstance(cac_ma, str):
@@ -667,21 +670,26 @@ def in_tem(ngay=None, diem=None, cac_ma=None, ngay_dong_goi=None):
 	dong = [x for x in (doc.get("dong") or [] if doc else []) if x.ma_hang in cac_ma and cint(x.so_luong) > 0]
 	if not dong:
 		frappe.throw("Chưa nhận món nào để in tem.")
-	ma = sorted({x.ma_hang for x in dong})
+	lai = cint(in_lai)
+	in_ra = [x for x in dong if bool(cint(x.da_in)) == bool(lai)]
+	if not in_ra:
+		frappe.throw("Món này còn tem chưa in lần nào. Tải lại màn rồi bấm In tem." if lai else
+			"Tem các món này vừa được in ở máy khác. Tải lại màn để xem; cần in thêm thì bấm In lại.")
+	co_tem = {x.ma_hang for x in in_ra if cint(x.so_tem)}
+	thieu = [x for x in in_ra if not cint(x.so_tem) and not (lai and x.ma_hang in co_tem)]
+	ma = sorted({x.ma_hang for x in thieu})
 	tt, han = _ten_mon(ma), _han_mon(ma)
 	goi = getdate(ngay_dong_goi) if ngay_dong_goi else getdate(doc.ngay)
-	for x in dong:
-		if not cint(x.so_tem):
-			x.so_tem = min(TRAN_TEM, so_tem_goi_y((tt.get(x.ma_hang) or {}).get("nhom"), x.so_luong))
-			x.ngay_dong_goi = goi
-			x.han_dung = _cong_ngay(goi, han.get(x.ma_hang))
-	cho = [x for x in dong if not cint(x.da_in)]
-	for x in cho:
-		x.da_in = 1
-	if cho:
+	for x in thieu:
+		x.so_tem = min(TRAN_TEM, so_tem_goi_y((tt.get(x.ma_hang) or {}).get("nhom"), x.so_luong))
+		x.ngay_dong_goi = goi
+		x.han_dung = _cong_ngay(goi, han.get(x.ma_hang))
+	if not lai:
+		for x in in_ra:
+			x.da_in = 1
 		doc.save(ignore_permissions=True)
 		frappe.db.commit()
-	return dict(bang(doc.ngay, doc.diem), tem=_tem_cua(cho or dong))
+	return dict(bang(doc.ngay, doc.diem), tem=_tem_cua([x for x in in_ra if cint(x.so_tem)]))
 
 
 @frappe.whitelist()

@@ -58883,10 +58883,16 @@ function nbSangNgay() { nb.ngay = nbHomNay(); nb.sua = {}; nb.xoaSo = false; nb.
 /* THUẦN: ngày đóng gói đang chọn. goi là số ngày lùi so với hôm nay. */
 function nbNgayGoi() { return addDays(nbHomNay(), -(nb.goi || 0)); }
 
+/* THUẦN: số đã nhận của một món trên bảng đang thấy. */
+function nbDaCo(ma) { return (((nb.bang || {}).dong || []).filter(function (x) { return x.ma_hang === ma; })[0] || {}).tong_nhan || 0; }
+/* Số gõ tay chỉ có nghĩa với đúng số đã nhận lúc gõ (moc). Sổ đổi rồi, vì người khác vừa ghi hay lần ghi
+   trước đã vào sổ mà màn không nhận được trả lời, thì bỏ số cũ: giữ lại là lần bấm sau ghi gấp đôi. */
+function nbSua(ma) { var s = nb.sua[ma], m = nbDaCo(ma); return s && s.moc === m ? s : (nb.sua[ma] = { moc: m }); }
+
 /* THUẦN: số bánh và số tem đang điền cho một món chờ nhận. Bánh đóng hộp thì mỗi
    bánh một tem; bánh lẻ thì một tem cho cả khay, sửa được. */
 function nbDangDien(c) {
-  var s = nb.sua[c.ma_hang] || {};
+  var s = nbSua(c.ma_hang);
   var so = s.so === undefined ? (nb.xoaSo ? 0 : c.dien_san) : s.so;
   var tem = c.moi_banh_mot_tem ? so : (s.tem === undefined ? 1 : s.tem);
   return { so: so, tem: so > 0 ? tem : 0 };
@@ -58995,7 +59001,7 @@ function nbVeTem() {
   body.oninput = function (e) {
     var o = e.target.closest('[data-nbso]'); if (!o) return;
     var ma = o.dataset.nbso, so = Math.max(0, parseInt(o.value, 10) || 0);
-    nb.sua[ma] = nb.sua[ma] || {}; nb.sua[ma].so = so;
+    nbSua(ma).so = so;
     var c = cho.filter(function (x) { return x.ma_hang === ma; })[0];
     var t = body.querySelector('[data-nbtem="' + ma + '"]');
     if (c && t) t.textContent = money(nbDangDien(c).tem) + ' tem';
@@ -59024,7 +59030,7 @@ async function nbSuaTem(ma) {
   if (v === null) return;
   var so = parseInt(v, 10);
   if (isNaN(so) || so < 0) return toast('Số không hợp lệ');
-  nb.sua[ma] = nb.sua[ma] || {}; nb.sua[ma].tem = so;
+  nbSua(ma).tem = so;
   nbVe();
 }
 
@@ -59050,7 +59056,12 @@ async function nbNhan(inLuon) {
     }
   } catch (e) {
     toast(errMsg(e), 6000);
-    if (!tem.length) { busy(0); if (w) w.close(); return nbTai(); }
+    if (!tem.length) {
+      busy(0); if (w) w.close();
+      await nbTai();
+      if (v.ghi.some(function (d) { return nbDaCo(d.ma_hang) === d.da_nhan + d.so_luong; })) toast('Sổ đã có số bánh vừa nhập, đừng ghi lại. Tem chưa ra thì bấm In lại ở từng món.', 7000);
+      return;
+    }
   }
   busy(0); nbVe();
   if (tem.length) await nbInTem(tem, w); else if (w) w.close();
@@ -59060,16 +59071,18 @@ async function nbNhan(inLuon) {
 async function nbInLai(ma) {
   var x = nbDaNhan().filter(function (d) { return d.ma_hang === ma; })[0];
   if (!x) return;
-  if (x.tem_cho || x.so_tem < 2) return nbLayTemIn(ma, 0);
+  if (x.tem_cho) return nbLayTemIn(ma, 0, 0);
+  if (x.so_tem < 2) return nbLayTemIn(ma, 0, 1);
   sheet('In lại tem ' + x.ten_banh, [{ value: 1, label: '1 tem' }, { value: 0, label: 'Đủ ' + money(x.so_tem) + ' tem' }], null,
-    function (o) { nbLayTemIn(ma, o.value); });
+    function (o) { nbLayTemIn(ma, o.value, 1); });
 }
-async function nbLayTemIn(ma, chi) {
+/* lai = 1 là in lại tem đã in; 0 là in tem đang chờ, máy khác in mất rồi thì máy chủ báo chứ không in lần nữa. */
+async function nbLayTemIn(ma, chi, lai) {
   var w = inMoCuaSoNeuCan('tem'), tem;
   if (w === 'chan') return;
   busy(1);
-  try { nb.bang = await api('vagabond.nhan_banh.in_tem', { ngay: nb.ngay, diem: nb.diem, cac_ma: JSON.stringify([ma]), ngay_dong_goi: nbNgayGoi() }); }
-  catch (e) { busy(0); if (w) w.close(); return toast(errMsg(e), 5000); }
+  try { nb.bang = await api('vagabond.nhan_banh.in_tem', { ngay: nb.ngay, diem: nb.diem, cac_ma: JSON.stringify([ma]), ngay_dong_goi: nbNgayGoi(), in_lai: lai }); }
+  catch (e) { busy(0); if (w) w.close(); toast(errMsg(e), 5000); return nbTai(); }
   busy(0);
   tem = nb.bang.tem || [];
   /* Rách một tem thì in một tem của lần nhận mới nhất. */
@@ -59241,6 +59254,8 @@ async function nbChonMon() {
   try { hay = (await api('vagabond.nhan_banh.mon_hay_nhan', { diem: nb.diem })).ds || []; } catch (e) { hay = []; }
   busy(0);
   nb.chon = {};
+  /* Số đã nhận lúc mở hộp này: gửi kèm để bấm lại sau khi rớt mạng không ghi gấp đôi. */
+  var hong = false;
   var q = '', dsTim = [];
 
   var ov = document.createElement('div'); ov.className = 'sh';
@@ -59270,7 +59285,7 @@ async function nbChonMon() {
   }
   ve();
   ov.appendChild(box); document.body.appendChild(ov);
-  function dong() { ov.remove(); }
+  function dong() { ov.remove(); if (hong) nbTai(); }
   ov.onclick = function (e) { if (e.target === ov) dong(); };
   box.querySelector('.x').onclick = dong;
 
@@ -59297,12 +59312,12 @@ async function nbChonMon() {
   };
   document.getElementById('nbLuu').onclick = async function () {
     var cac = [];
-    for (var k in nb.chon) if (nb.chon[k] > 0) cac.push({ ma_hang: k, so_luong: nb.chon[k] });
+    for (var k in nb.chon) if (nb.chon[k] > 0) cac.push({ ma_hang: k, so_luong: nb.chon[k], da_nhan: nbDaCo(k) });
     if (!cac.length) return toast('Chưa gõ số cho món nào');
     busy(1);
     try { nb.bang = await api('vagabond.nhan_banh.ghi_nhan', { ngay: nb.ngay, diem: nb.diem, cac_dong: JSON.stringify(cac) }); }
-    catch (e) { busy(0); return toast(errMsg(e), 4600); }
-    busy(0); dong(); nbVe(); toast('Đã ghi ' + cac.length + ' món vào sổ');
+    catch (e) { busy(0); hong = true; return toast(errMsg(e), 4600); }
+    busy(0); hong = false; dong(); nbVe(); toast('Đã ghi ' + cac.length + ' món vào sổ');
   };
 }
 
