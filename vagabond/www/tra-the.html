@@ -18,7 +18,7 @@
 <div class="khung">
 {% if ket_qua %}
 <div class="the {{ 'ok' if ket_qua.thanh_cong else 'loi' }}">
-{% if ket_qua.thanh_cong %}<b>Thanh toán thành công.</b> The Vagabond đã nhận {{ "{:,.0f}".format(ket_qua.so_tien).replace(",", ".") }} đ. Cảm ơn quý khách.{% else %}<b>Thanh toán chưa thành công.</b> {{ ket_qua.cau | e }}{% endif %}
+{% if ket_qua.thanh_cong %}<b>Thanh toán thành công.</b> The Vagabond đã nhận {{ "{:,.0f}".format(ket_qua.so_tien).replace(",", ".") }} đ. Trân trọng cảm ơn Quý khách.{% else %}<b>Thanh toán chưa thành công.</b> {{ ket_qua.cau | e }}{% endif %}
 </div>
 {% endif %}
 {% if not phieu %}
@@ -34,7 +34,7 @@
 {% if phieu.huy %}
 <div class="the loi">Phiếu này đã huỷ. Quý khách liên hệ The Vagabond để nhận phiếu mới.</div>
 {% elif da_du %}
-<div class="the ok"><b>Phiếu đã được thanh toán đủ.</b> Cảm ơn quý khách.</div>
+<div class="the ok"><b>Phiếu đã được thanh toán đủ.</b> Trân trọng cảm ơn Quý khách.</div>
 {% else %}
 {% if con_nho %}
 <div class="the"><div class="phu">Số còn lại dưới 10.000 đ nên không trả bằng thẻ được. Quý khách vui lòng chuyển khoản theo thông tin dưới đây hoặc trả tại cửa hàng.</div></div>
@@ -59,6 +59,7 @@
 {% endif %}
 {% endif %}
 {% endif %}
+{% if phieu and phieu.link_don %}<p style="text-align:center;margin:12px 0"><a class="phu" style="display:inline-block;padding:12px 8px" href="{{ phieu.link_don | e }}">Xem đơn hàng của Quý khách</a></p>{% endif %}
 {% if phieu and phieu.xem_lai %}<p style="text-align:center;margin:12px 0"><a class="phu" style="display:inline-block;padding:12px 8px" href="/banh/xong">Xem lại biên nhận đơn đặt bánh</a></p>{% endif %}
 <p class="phu" style="text-align:center">Cần hỗ trợ: <a href="https://zalo.me/thevagabondsaigon" target="_blank" rel="noopener">{{ (nut_zalo or "Zalo") | e }}</a></p>
 </div>
@@ -76,7 +77,7 @@
       var m = 'Chưa tạo được giao dịch. Quý khách thử lại sau ít phút hoặc chọn chuyển khoản.';
       try { m = JSON.parse(JSON.parse(j._server_messages)[0]).message || m; } catch (e) {}
       bao.textContent = m; nut.disabled = false;
-    }).catch(function () { bao.textContent = 'Mạng chập chờn, quý khách bấm lại.'; nut.disabled = false; });
+    }).catch(function () { bao.textContent = 'Mạng chập chờn, Quý khách bấm lại.'; nut.disabled = false; });
   };
 })();
 </script>

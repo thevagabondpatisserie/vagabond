@@ -24,6 +24,7 @@ import re
 import unicodedata
 
 from vagabond import pancake_tin_thuan as P
+from vagabond.so_don_erp_thuan import la_ma as la_so_don
 
 KENH = ("facebook", "instagram", "tiktok", "zalo", "zalo_cn", "whatsapp")
 TEN_KENH = {"facebook": "Facebook", "instagram": "Instagram", "tiktok": "TikTok", "zalo": "Zalo", "zalo_cn": "Zalo cá nhân", "whatsapp": "WhatsApp"}
@@ -1561,7 +1562,7 @@ def ve_don(d, p, tien, ten_cua_hang=None):
 		"tam": 1 if d.get("tam") else 0,
 		"xac_nhan_luc": str(d.get("xac_nhan_luc") or ""), "xn_dang": d.get("xn_dang") or 0,
 		"da_gui_ma": 1 if d.get("link_tt") else 0, "phieu_dat": 1 if d.get("phieu_dat") else 0,
-		"the": 1 if (d.get("phieu_dat") or p.get("don_web")) and p.get("thanh_toan") == "the" else 0,
+		"the": 1 if (d.get("phieu_dat") or p.get("don_web") or la_so_don(d.get("ma_don"))) and p.get("thanh_toan") == "the" else 0,
 		# v780: nút Sửa đơn trên bảng xem lại; máy chủ kiểm lại mọi điều kiện khi mở và khi cập nhật.
 		"sua_duoc": 0 if (tien or {}).get("ma") == "da_huy" or p.get("don_web") else 1,
 		"so_lan_sua": len([x for x in p.get("sua") or [] if isinstance(x, dict)]),

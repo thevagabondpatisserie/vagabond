@@ -42,6 +42,12 @@ def link_don(d, de_tra=False):
 	return "%s/%s" % (link_gui_khach(T.DUONG), ma_link(d.name, d.ma_don))
 
 
+def link_cua_ma(ma_don):
+	"""Link trang của đơn chat theo mã đơn, "" khi đơn không lên từ thẻ Tạo đơn (đơn web, đơn tặng)."""
+	r = frappe.get_all(_dt(), filters={"ma_don": ma_don, "trang_thai": "Đã lên đơn"}, fields=["name", "ma_don"], order_by="gui_luc desc", limit_page_length=1)
+	return link_don(r[0]) if r else ""
+
+
 def link_giao_cua(vd):
 	"""Link delivery của một Vận đơn lên từ chat, "" khi đơn không từ chat. Đơn khách tự gửi qua form là đơn web:
 	đã có trang biên nhận riêng, giữ trang theo dõi cũ."""
@@ -86,11 +92,20 @@ def van_don_cua(d):
 	return None
 
 
+def _khoa_tien(ma_don):
+	return "vgb_trang_don_tien:%s" % ma_don
+
+
+def quen_tien(ma_don):
+	"""Tiền vừa vào: khách từ trang thẻ quay về phải thấy Đã thanh toán ngay."""
+	frappe.cache().delete_value(_khoa_tien(ma_don))
+
+
 def _tien(d, p):
 	"""Trạng thái tiền theo một nguồn hop_thu_don.tien_cac_don, nhớ 15 giây (trang khách tự hỏi lại liên tục)."""
 	from vagabond import hop_thu_don
 
-	khoa = "vgb_trang_don_tien:%s" % d.name
+	khoa = _khoa_tien(d.ma_don)
 	cu = frappe.cache().get_value(khoa)
 	if cu is None:
 		x = frappe._dict(d)
@@ -101,15 +116,16 @@ def _tien(d, p):
 
 
 def _link_the(d, p):
-	if p.get("thanh_toan") != "the" or not d.phieu_dat:
-		return ""
-	from vagabond import don_chat_erp
+	"""(số còn phải trả, link trang trả thẻ), (0, "") khi không trả thẻ được."""
+	from vagabond import hop_thu_don
 
+	if p.get("thanh_toan") != "the" or not hop_thu_don.co_link_the(d):
+		return 0, ""
 	try:
-		return don_chat_erp.link_the(d.phieu_dat)[1]
+		return hop_thu_don.link_the_cua(d)
 	except frappe.ValidationError:
 		frappe.clear_messages()
-		return ""  # thẻ đang tắt hay vừa trả đủ: không có nút, trang vẫn chạy
+		return 0, ""  # thẻ đang tắt hay vừa trả đủ: không có nút, trang vẫn chạy
 
 
 def _nguoi_giao(vd):
@@ -150,9 +166,10 @@ def xem(ma):
 	vd = van_don_cua(d)
 	nguoi, ban_do = _nguoi_giao(vd)
 	han = d.get("han_tra")
+	con_the, link_the = (0, "") if da_tra or huy else _link_the(d, p)
 	hanh = T.dung_hanh({"con_giay": T.con_giay(get_datetime(han) if han else None, now_datetime()), "tong": d.tong, "thanh_toan": p.get("thanh_toan"), "da_tra": da_tra, "huy": huy, "tam": d.tam,
 		"tai_quay": p.get("tai_quay"), "ngay": p.get("ngay"), "khung_gio": p.get("khung_gio"), "ma_don": d.ma_don,
-		"con_ma_qr": con_qr, "link_the": "" if da_tra or huy else _link_the(d, p)}, vd, now_datetime(), nguoi, ban_do)
+		"con_ma_qr": con_qr, "link_the": link_the, "con_the": con_the}, vd, now_datetime(), nguoi, ban_do)
 	# Hết phải trả, hay link đã hết hạn, thì không phát số tài khoản và mã QR ra trang nữa.
 	ra = thanh_toan.thong_tin_tra(yc) if con_qr and hanh["con_tra"] else {"ok": 1, "ma_don": d.ma_don, "so_tien": 0}
 	ra.update(hanh=hanh, ten_khach=(yc or {}).get("ten_khach") or p.get("ten") or "",

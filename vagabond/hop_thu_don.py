@@ -349,7 +349,7 @@ def _the_tao_don(ht):
 				p.update({"nguoi_nhan_la_nguoi_dat": 0, "ten_nhan": m.nguoi_nhan, "sdt_nhan": m.sdt_nhan or ""})
 	tong = t.tinh_tong(p.get("mon"), p.get("phi_giao"), p.get("mien_phi"), p.get("giam"), 0)
 	# v751: Thẻ qua link chỉ mở cho đơn lên thẳng ERP (OnePay ghi sổ như đơn đặt trước).
-	erp = _erp_bat()
+	erp, the_dung_nay = _erp_bat(), the_dung()
 	diem = 0
 	if h.khach:
 		diem = int(frappe.db.get_value("Customer", h.khach, "vgb_diem") or 0) if frappe.db.has_column("Customer", "vgb_diem") else 0
@@ -360,8 +360,8 @@ def _the_tao_don(ht):
 		"so_dia_chi": so_dia_chi_cua(h.khach) if h.khach else [],
 		"cong_ty": cong_ty_khach.cua(h.khach),
 		"cua_hang": pickup.ds(), "khung_gio": list(tang_qua_don.KHUNG_GIO),
-		"thanh_toan": [{"ma": a, "ten": b, "giai_thich": g, "dung": 1 if a != "the" or erp else 0} for a, b, g in t.THANH_TOAN],
-		"sales": hop_thu.ds_sales(), "diem_club": diem, "erp": erp, "ai": _co_ai() if ht else 0,
+		"thanh_toan": [{"ma": a, "ten": b, "giai_thich": g, "dung": 1 if a != "the" or the_dung_nay else 0} for a, b, g in t.THANH_TOAN],
+		"sales": hop_thu.ds_sales(), "diem_club": diem, "erp": erp, "the_dung": the_dung_nay, "ai": _co_ai() if ht else 0,
 		# v777: phiên bản nháp để hai máy cùng sửa không đè nhau; phần tự điền sau tin khách.
 		"phien_ban": _phien_ban(nhap[0].modified) if nhap else "", "tu_dien": _tu_dien(ht) if ht else {},
 		"dia_nia": _dia_nia(),
@@ -699,27 +699,50 @@ def _gui_bien_nhan(d, p, khoa_gui=None, ht=None):
 	return {"ok": 1, "link": d.link_tt, "so_tien": int(d.tong or 0), "lech": 0, "the": 1 if the else 0}
 
 
+def co_link_the(d):
+	"""Đơn này có đường trả thẻ qua link không: phiếu đặt ERP (v751) hay đơn trong sổ đơn ERP (v1085)."""
+	return bool(d.get("phieu_dat") or cua_don.la_ma(d.get("ma_don")))
+
+
+def link_the_cua(d):
+	"""(số còn phải trả, link trang trả thẻ OnePay). MỘT nơi cho nút Gửi link thẻ, tin Xác nhận đơn và trang của khách.
+	Không trả thẻ được (đơn huỷ, đủ tiền, OnePay tắt) thì báo lỗi rõ."""
+	if d.get("phieu_dat"):
+		from vagabond import don_chat_erp
+
+		tt, link = don_chat_erp.link_the(d.phieu_dat)
+		return tt["con_lai"], link
+	from vagabond import the_so_don
+
+	return the_so_don.link_the(d.ma_don)
+
+
+def the_dung():
+	"""Tạo đơn có chọn được Thẻ qua link không: đơn mới nằm trong ERP và OnePay đang bật."""
+	from vagabond import onepay
+
+	return 1 if _erp_bat() or (cua_don.bat() and onepay.dung_duoc()) else 0
+
+
 def _gui_link_the(d, khoa_gui=None, ht=None):
 	"""v751 Đơn ERP trả Thẻ qua link: gửi khách link trang trả thẻ OnePay của phiếu
 	đặt. OnePay báo thành công thì onepay_dat ghi sổ phiếu thu (đường đã duyệt v637)."""
 	ht = ht or d.hoi_thoai
-	from vagabond import don_chat_erp
-
-	tt, _the = don_chat_erp.link_the(d.phieu_dat)
+	con = link_the_cua(d)[0]
 	from vagabond import tin_tu_dong, trang_don
 
 	link = trang_don.link_don(d, de_tra=True)
 
-	chu = tin_tu_dong.soan("the", ht, {"[Mã đơn]": tt["ma"], "[Số tiền]": tin_tu_dong.T.so_tien(tt["con_lai"]),
+	chu = tin_tu_dong.soan("the", ht, {"[Mã đơn]": d.ma_don, "[Số tiền]": tin_tu_dong.T.so_tien(con),
 		"[Link thẻ]": link})
 	kq = hop_thu.gui_trong_khoa(ht, chu, "Sales", frappe.session.user,
-		str(khoa_gui or ("the:%s:%s" % (d.name, int(tt["con_lai"]))))[:60])
+		str(khoa_gui or ("the:%s:%s" % (d.name, int(con))))[:60])
 	if not kq["ok"]:
 		frappe.throw(kq["loi"] or "Kênh chưa nhận tin.", title="Chưa gửi được link thẻ")
 	frappe.db.set_value(DT, d.name, "link_tt", link)
 	frappe.db.set_value(hop_thu.DT_HT, ht, "giai_doan", "Thanh toán")
 	frappe.db.commit()
-	return {"ok": 1, "link": link, "so_tien": int(tt["con_lai"]), "lech": int(d.tong or 0) - int(tt["con_lai"]), "the": 1}
+	return {"ok": 1, "link": link, "so_tien": int(con), "lech": int(d.tong or 0) - int(con), "the": 1}
 
 
 def _erp_bat():
@@ -1370,6 +1393,8 @@ def len_don(ma=None, soat=0, tam=0):
 			return {"ok": 1, "ma_don": did, "tim_lai": 1,
 				"loi_nhan": cua_don.chu("Lần gửi trước đã vào Pancake, đơn %s.", did) % did}
 		d.trang_thai = "Nháp"
+	if p.get("thanh_toan") == "the" and not dang_gui and not the_dung():
+		frappe.throw("Thẻ qua link đang tắt nên đơn này chưa lên được. Chọn cách trả khác rồi bấm lại.", title="Chưa lên được đơn")
 	# Soi lại mã món và Sales ở cửa ghi (người khác có thể đã tắt món, khoá tài khoản).
 	p, loi = _sach(p)
 	if not dang_gui:  # gửi lại một lần gửi dở thì giữ lựa chọn Tạm hay Tạo đơn của lần đó
@@ -1412,7 +1437,7 @@ def len_don(ma=None, soat=0, tam=0):
 		_gan_don(d, d.hoi_thoai, p, kq["pancake_id"], kq["pancake_display_id"])
 		return {"ok": 1, "ma_don": kq["pancake_display_id"], "tong": tong["tong"], "kem_link": _tin_tu_gui(d),
 			"loi_nhan": cua_don.chu("Đã lên đơn %s trên Pancake.", kq["pancake_display_id"]) % kq["pancake_display_id"]
-				+ (" " + CAU_TAM if d.tam else " " + _cau_ck(d) if p.get("thanh_toan") == "chuyen_khoan" else "")}
+				+ (" " + CAU_TAM if d.tam else " " + _cau_ck(d, p) if p.get("thanh_toan") in ("chuyen_khoan", "the") else "")}
 	if kq["ket_qua"] == "tu_choi":
 		d.trang_thai = "Nháp"
 		d.save(ignore_permissions=True)
@@ -1462,7 +1487,7 @@ def _len_don_erp(ma, tam=0):
 	tong = int(flt(so.rounded_total) or flt(so.grand_total))
 	d.update({"tong": tong, "sales": p["sales"], "khach": khach, "du_lieu": json.dumps(p, ensure_ascii=False)})
 	_gan_don(d, d.hoi_thoai, p, "", so.vgb_cht_ma, phieu_dat=so.name)
-	cau = CAU_TAM if d.tam else _cau_ck(d) if p.get("thanh_toan") == "chuyen_khoan" else "Khách trả tiền mặt khi nhận."
+	cau = CAU_TAM if d.tam else _cau_ck(d, p) if p.get("thanh_toan") in ("chuyen_khoan", "the") else "Khách trả tiền mặt khi nhận."
 	return {"ok": 1, "ma_don": so.vgb_cht_ma, "tong": tong, "erp": 1, "kem_link": _tin_tu_gui(d),
 		"loi_nhan": "Đã lên đơn %s trong ERP. %s" % (so.vgb_cht_ma, cau)}
 
@@ -1504,10 +1529,10 @@ def link_tra(d, p):
 		return d.get("link_tt") or ""
 	if p.get("thanh_toan") == "chuyen_khoan":
 		return link_thanh_toan(d, p)[1]
-	if d.phieu_dat:
-		from vagabond import don_chat_erp, trang_don
+	if co_link_the(d):
+		from vagabond import trang_don
 
-		don_chat_erp.link_the(d.phieu_dat)  # thẻ đang tắt hay phiếu đã đóng thì báo ngay, không gửi link cụt
+		link_the_cua(d)  # thẻ đang tắt hay phiếu đã đóng thì báo ngay, không gửi link cụt
 		return trang_don.link_don(d, de_tra=True)
 	return ""
 
@@ -1621,9 +1646,9 @@ def _tin_tu_gui(d):
 		return 0
 
 
-def _cau_ck(d):
-	"""Câu báo Sales sau khi lên đơn chuyển khoản: tin Xác nhận đơn đang bật thì link đi kèm tin đó."""
-	return "Tin xác nhận kèm link thanh toán đang gửi khách." if _tin_tu_gui(d) else "Bấm Gửi QR để gửi khách mã thanh toán."
+def _cau_ck(d, p):
+	"""Câu báo Sales sau khi lên đơn trả qua link: tin Xác nhận đơn đang bật thì link đi kèm tin đó."""
+	return "Tin xác nhận kèm link thanh toán đang gửi khách." if _tin_tu_gui(d) else "Bấm Gửi link thẻ để gửi khách trang trả thẻ." if p.get("thanh_toan") == "the" else "Bấm Gửi QR để gửi khách mã thanh toán."
 
 
 @frappe.whitelist(methods=["POST"])
@@ -1644,7 +1669,7 @@ def gui_qr(ma=None, khoa_gui=None, ht=None):
 	p = json.loads(d.du_lieu or "{}")
 	if p.get("don_web"):
 		return _gui_bien_nhan(d, p, khoa_gui, ht)
-	if d.phieu_dat and p.get("thanh_toan") == "the":
+	if co_link_the(d) and p.get("thanh_toan") == "the":
 		return _gui_link_the(d, khoa_gui, ht)
 	if d.get("huy_luc"):
 		frappe.throw("Đơn %s đã huỷ trên Pancake. Không gửi mã QR cho đơn đã huỷ." % d.ma_don, title="Đơn đã huỷ")

@@ -88,15 +88,15 @@ def dung_hanh(don, vd, bay_gio, nguoi_giao="", co_ban_do=False):
 
 	if don.get("huy"):
 		ra["xong"] = 1
-		return ket("Đơn đã huỷ", "Quý khách cần đặt lại hoặc hỏi thêm, nhắn tiệm ngay trong khung chat.")
+		return ket("Đơn hàng đã huỷ", "Nếu cần đặt lại hoặc cần trợ giúp,\nQuý khách vui lòng nhắn lại cho The Vagabond.")
 
-	ten = ("Nhận đơn", "Thanh toán" if truoc else "Chuẩn bị", "Sẵn sàng" if tu_lay else "Đang giao", "Đã lấy bánh" if tu_lay else "Đã giao")
+	ten = ("Nhận đơn", "Thanh toán" if truoc else "Chuẩn bị", "Sẵn sàng" if tu_lay else "Đang giao", "Đã nhận bánh" if tu_lay else "Đã giao")
 	hai = ("roi" if da_tra else "cho" if giao or san or xong else "dang") if truoc else ("roi" if giao or san or xong else "dang")
 	ba = "roi" if xong else "dang" if giao or san else "cho"
 	buoc = [{"ten": a, "kieu": b} for a, b in zip(ten, ("roi", hai, ba, "roi" if xong else "cho"))]
 
 	if don.get("tam"):
-		return ket("Tiệm đang giữ bánh", "Quý khách chốt đơn trong khung chat, tiệm xác nhận lại ngay.")
+		return ket("Đơn hàng đang được giữ", "The Vagabond sẽ xác nhận đơn hàng\nsau khi nhận được phản hồi của Quý khách.")
 	con_tra = truoc and not da_tra
 	co_cach = bool(don.get("con_ma_qr") or don.get("link_the"))
 	# Bánh đã đi, đã sẵn sàng hay đã giao mà còn thiếu tiền thì không tính hạn: khách vẫn trả được.
@@ -104,29 +104,29 @@ def dung_hanh(don, vd, bay_gio, nguoi_giao="", co_ban_do=False):
 		ra["con_giay"] = don.get("con_giay")
 		if ra["con_giay"] == 0:
 			ra["het_han"] = 1
-			return ket("Link thanh toán đã hết hạn", "Quý khách nhắn lại trong khung chat,\ntiệm gửi link mới ngay.", buoc)
+			return ket("Link thanh toán đã hết hạn", "Quý khách vui lòng nhắn lại trong khung chat,\nThe Vagabond sẽ gửi link thanh toán mới\ncó thời hạn trong vòng 24 tiếng.", buoc)
 	if con_tra and don.get("con_ma_qr"):
 		ra["con_tra"] = 1
 		if not (giao or san or xong):
 			ra["man"] = "tra"
 	if con_tra and don.get("link_the"):
-		ra["the"] = {"dau": "", "ten": "Thanh toán bằng thẻ", "phu": "Số tiền " + _tien(don.get("tong")), "link": don["link_the"], "nut": "Thanh toán bằng thẻ"}
+		ra["the"] = {"dau": "", "ten": "Thanh toán bằng thẻ", "phu": "Số tiền " + _tien(don.get("con_the") or don.get("tong")), "link": don["link_the"], "nut": "Thanh toán bằng thẻ"}
 
 	if xong:
 		ra["xong"] = 1
 		if tu_lay:
-			return ket("Quý khách đã nhận bánh", "Cảm ơn Quý khách đã chọn The Vagabond. Chúc Quý khách ngon miệng.", buoc)
+			return ket("Đơn hàng đã hoàn tất", "Trân trọng cảm ơn Quý khách\nđã lựa chọn The Vagabond.", buoc)
 		luc = vd.get("giao_luc")
 		if vd.get("anh_giao") and G.ma_hop_le(vd.get("ma_theo_doi")) and G.con_han(tt, luc, bay_gio):
-			ra["the"] = {"anh": "/%s/%s/anh" % (G.DAU_DU_PHONG, vd["ma_theo_doi"]), "ten": "Ảnh chụp lúc giao bánh", "phu": _gio_ngay(luc)}
-		return ket("Bánh đã tới tay Quý khách", ("Giao lúc %s. " % _gio_ngay(luc) if luc else "") + "Chúc Quý khách ngon miệng.", buoc)
+			ra["the"] = {"anh": "/%s/%s/anh" % (G.DAU_DU_PHONG, vd["ma_theo_doi"]), "ten": "Hình ảnh giao hàng", "phu": _gio_ngay(luc)}
+		return ket("Đơn hàng đã được giao", ("Thời gian giao: %s.\n" % _gio_ngay(luc) if luc else "") + "Trân trọng cảm ơn Quý khách.", buoc)
 	if san:
-		return ket("Bánh đã sẵn sàng", "Quý khách ghé cửa hàng và đọc mã đơn %s là nhận bánh." % (don.get("ma_don") or ""), buoc)
+		return ket("Đơn hàng đã sẵn sàng", "Quý khách vui lòng đến cửa hàng\nvà cung cấp mã đơn %s để nhận bánh." % (don.get("ma_don") or ""), buoc)
 	if giao:
 		hang = vd.get("kenh") if vd.get("kenh") in G.KENH_HANG_XE else ""
 		luc = vd.get("roi_bep_luc")
 		if hang:
-			the = {"dau": hang[:1], "ten": "Tài xế " + hang, "phu": "Xem tài xế đang ở đâu trên bản đồ" if vd.get("tracking_url") else "",
+			the = {"dau": hang[:1], "ten": "Tài xế " + hang, "phu": "Theo dõi vị trí tài xế trên bản đồ" if vd.get("tracking_url") else "",
 				"link": vd.get("tracking_url") or "", "nut": "Theo dõi tài xế"}
 		elif nguoi_giao:
 			the = {"dau": G.ten_ngan(nguoi_giao), "ten": nguoi_giao, "phu": "Nhân viên giao hàng nội bộ", "link": "", "nut": ""}
@@ -135,21 +135,20 @@ def dung_hanh(don, vd, bay_gio, nguoi_giao="", co_ban_do=False):
 		else:
 			the = None
 		ra["the"] = the or ra["the"]
-		dau = ("%s nhận bánh lúc %s. " % ("Tài xế" if hang else "Nhân viên giao hàng", luc.strftime("%H:%M"))) if luc else ""
-		return ket("Bánh đang trên đường giao", dau + "Quý khách để ý điện thoại giúp tiệm.", buoc)
+		dau = ("%s đã nhận đơn hàng lúc %s.\n" % ("Tài xế" if hang else "Nhân viên giao hàng", luc.strftime("%H:%M"))) if luc else ""
+		return ket("Đơn hàng đang được giao", dau + "Quý khách vui lòng giữ liên lạc qua điện thoại.", buoc)
 	if tt == "Không giao được":
-		return ket("Tiệm chưa giao được bánh", "Tiệm đang liên hệ Quý khách để hẹn giao lại.", buoc)
+		return ket("Đơn hàng chưa giao được", "The Vagabond sẽ liên hệ Quý khách\nđể sắp xếp lại thời gian giao hàng.", buoc)
 	if str(don.get("ngay") or "")[:10] and str(don["ngay"])[:10] < bay_gio.strftime("%Y-%m-%d"):
 		# Đơn đã qua ngày mà không có Vận đơn đóng lại (giao ngoài màn Vận đơn): không đoán là đã giao hay chưa.
 		ra["xong"] = 1
-		return ket("Cảm ơn Quý khách", "Đơn hẹn %s. Cần tiệm hỗ trợ, Quý khách nhắn trong khung chat." % hen)
-	viec = "Quý khách nhận tại cửa hàng" if tu_lay else "Bánh giao"
-	hen_cau = "%s %s." % (viec, hen) if hen else ""
+		return ket("Cảm ơn Quý khách", "Đơn hàng có lịch hẹn %s.\nNếu cần trợ giúp, vui lòng nhắn lại cho The Vagabond." % hen)
+	hen_cau = "\n%s: %s." % ("Thời gian nhận hàng" if tu_lay else "Thời gian giao hàng", hen) if hen else ""
 	if con_tra:
 		if co_cach:
-			return ket("Đang chờ thanh toán", "Quý khách thanh toán để tiệm chuẩn bị bánh. " + hen_cau, buoc)
-		return ket("Tiệm đã nhận đơn", "Tiệm gửi thông tin thanh toán trong khung chat. " + hen_cau, buoc)
+			return ket("Đang chờ thanh toán", "Quý khách vui lòng thanh toán\nđể The Vagabond chuẩn bị đơn hàng." + hen_cau, buoc)
+		return ket("Đơn hàng đã được tiếp nhận", "Thông tin thanh toán sẽ được gửi\ntrong khung chat." + hen_cau, buoc)
 	if da_tra:
 		# Anh Việt 27/12/2026: nói thẳng đã thanh toán, bỏ câu xám bên dưới (tiền, giờ nhận đã có trong hai thẻ).
 		return ket("Đã thanh toán thành công", "", buoc)
-	return ket("Tiệm đang chuẩn bị bánh", "Quý khách thanh toán khi nhận bánh. " + hen_cau, buoc)
+	return ket("Đơn hàng đang được chuẩn bị", "Quý khách vui lòng thanh toán khi nhận hàng." + hen_cau, buoc)

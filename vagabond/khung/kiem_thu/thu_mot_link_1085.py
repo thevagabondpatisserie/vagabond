@@ -43,7 +43,7 @@ def _chuyen():
 	r = t.dung_hanh(_don(da_tra=1, con_ma_qr=0), _vd(trang_thai="Đã giao", giao_luc=datetime.datetime(2026, 12, 31, 11, 52), anh_giao="/private/files/a.jpg"), NAY)
 	la("giao xong", (r["the"]["anh"], r["xong"], _kieu(r)), ("/theo-doi/abcdefghjk/anh", 1, ["roi"] * 4))
 	r = t.dung_hanh(_don(da_tra=1, con_ma_qr=0), _vd(trang_thai="Đã giao", giao_luc=datetime.datetime(2026, 12, 30, 11, 52), anh_giao="/private/files/a.jpg"), NAY)
-	la("quá 24 giờ: không phát ảnh giao nữa", (r["the"], r["tieu"]), (None, "Bánh đã tới tay Quý khách"))
+	la("quá 24 giờ: không phát ảnh giao nữa", (r["the"], r["tieu"]), (None, "Đơn hàng đã được giao"))
 
 
 @ca("v1085 trang một link: đơn huỷ, đơn Tạm không bao giờ mời thanh toán; xe đã chạy mà chưa trả thì xem được tài xế và còn nút trả")
@@ -54,15 +54,15 @@ def _khong_moi():
 	r = t.dung_hanh(_don(), _vd(), NAY)
 	la("xe chạy, chưa trả", (r["man"], r["con_tra"], r["the"]["nut"], _kieu(r)), ("hanh", 1, "Theo dõi tài xế", ["roi", "cho", "dang", "cho"]))
 	r = t.dung_hanh(_don(con_ma_qr=0), None, NAY)
-	dung("chưa có mã QR: không nói đã trả", not r["da_tra"] and r["tieu"] == "Tiệm đã nhận đơn")
+	dung("chưa có mã QR: không nói đã trả", not r["da_tra"] and r["tieu"] == "Đơn hàng đã được tiếp nhận")
 
 
 @ca("v1085 trang một link: khách tự lấy, trả tiền mặt, trả thẻ, nhân viên của tiệm giao, giao hụt, đơn cũ qua ngày")
 def _cac_kieu():
 	r = t.dung_hanh(_don(tai_quay=1, da_tra=1), _vd(trang_thai="Chờ khách lấy", kenh="", tracking_url=""), NAY)
-	la("tự lấy", (r["tieu"], [b["ten"] for b in r["buoc"]][2:], _kieu(r)), ("Bánh đã sẵn sàng", ["Sẵn sàng", "Đã lấy bánh"], ["roi", "roi", "dang", "cho"]))
+	la("tự lấy", (r["tieu"], [b["ten"] for b in r["buoc"]][2:], _kieu(r)), ("Đơn hàng đã sẵn sàng", ["Sẵn sàng", "Đã nhận bánh"], ["roi", "roi", "dang", "cho"]))
 	r = t.dung_hanh(_don(thanh_toan="tien_mat", con_ma_qr=0), None, NAY)
-	la("tiền mặt", (r["man"], r["buoc"][1]["ten"], "khi nhận bánh" in r["cau"]), ("hanh", "Chuẩn bị", True))
+	la("tiền mặt", (r["man"], r["buoc"][1]["ten"], "khi nhận hàng" in r["cau"]), ("hanh", "Chuẩn bị", True))
 	r = t.dung_hanh(_don(thanh_toan="the", con_ma_qr=0, link_the="https://x.vn/tra-the/1"), None, NAY)
 	la("thẻ", (r["the"]["link"], _kieu(r)[1]), ("https://x.vn/tra-the/1", "dang"))
 	nha = _vd(kenh="Shipper nội bộ", tracking_url="", roi_bep_luc=datetime.datetime(2026, 12, 31, 11, 20))
@@ -70,7 +70,7 @@ def _cac_kieu():
 	la("người của tiệm, có bản đồ", (r["the"]["ten"], r["the"]["phu"], r["the"]["link"]), ("Người Giả Tên", "Nhân viên giao hàng nội bộ", G.link("abcdefghjk")))
 	la("chưa tới lượt thì không có bản đồ", t.dung_hanh(_don(da_tra=1), nha, NAY, "Người Giả Tên", False)["the"]["link"], "")
 	la("mới phân công, bánh chưa rời tiệm", t.dung_hanh(_don(da_tra=1), _vd(kenh="Shipper nội bộ", tracking_url=""), NAY)["tieu"], "Đã thanh toán thành công")
-	la("giao hụt", t.dung_hanh(_don(da_tra=1), _vd(trang_thai="Không giao được"), NAY)["tieu"], "Tiệm chưa giao được bánh")
+	la("giao hụt", t.dung_hanh(_don(da_tra=1), _vd(trang_thai="Không giao được"), NAY)["tieu"], "Đơn hàng chưa giao được")
 	r = t.dung_hanh(_don(da_tra=1, ngay="2026-12-30"), None, NAY)
 	la("qua ngày, không rõ đã giao chưa: không đoán", (r["tieu"], r["buoc"]), ("Cảm ơn Quý khách", []))
 	chu = json.dumps([t.dung_hanh(_don(thanh_toan=a, tai_quay=b, da_tra=c), v, NAY, "A") for a in ("the", "tien_mat") for b in (0, 1) for c in (0, 1)

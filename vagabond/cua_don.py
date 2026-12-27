@@ -367,10 +367,15 @@ def _ghi_tien(ma, ten_gd):
 		frappe.get_doc({"doctype": "Comment", "comment_type": "Info", "reference_doctype": DT, "reference_name": ma,
 			"content": "Sao kê báo tiền về, trừ %s vào số chuyển khoản đã ghi trước để không cộng hai lần." % t.vnd(tay - than["transfer_money"])}).insert(ignore_permissions=True)
 	if o["con_thu"] <= 0:
-		for x in frappe.get_all("Vagabond Yeu Cau TT", filters={"ma_don": ma, "tinh_trang": "Cho thanh toan"}, pluck="name"):
-			frappe.db.set_value("Vagabond Yeu Cau TT", x, {"tinh_trang": "Da thanh toan", "tra_luc": now_datetime()})
-		if t.so(o_truoc.get("con_thu")) > 0:
-			from vagabond import tin_tu_dong
-
-			tin_tu_dong.nhan_tien_ma(ma)
+		xong_tien(ma, bao=t.so(o_truoc.get("con_thu")) > 0)
 	return 1
+
+
+def xong_tien(ma, bao=True):
+	"""Đơn vừa trả đủ (chuyển khoản hay thẻ): đóng các yêu cầu QR đang chờ, xếp tin Đã nhận tiền cho khách."""
+	for x in frappe.get_all("Vagabond Yeu Cau TT", filters={"ma_don": ma, "tinh_trang": "Cho thanh toan"}, pluck="name"):
+		frappe.db.set_value("Vagabond Yeu Cau TT", x, {"tinh_trang": "Da thanh toan", "tra_luc": now_datetime()})
+	if bao:
+		from vagabond import tin_tu_dong
+
+		tin_tu_dong.nhan_tien_ma(ma)

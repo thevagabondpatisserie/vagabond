@@ -14,7 +14,7 @@ function trang(tl) {
 const nghi = async () => { for (let i = 0; i < 6; i++) await new Promise(r => setImmediate(r)); };
 const buoc = [{ten: 'Nhận đơn', kieu: 'roi'}, {ten: 'Thanh toán', kieu: 'dang'}];
 const don = {mon: [{ten: 'Bánh Giả', sl: 1, anh: ''}], ngay: '2026-12-31', khung_gio: '11h - 13h', noi_nhan: 'Phường Mẫu'};
-const hanh = (o) => Object.assign({man: 'hanh', tieu: 'Tiệm đang chuẩn bị bánh', cau: 'Câu giả', buoc, the: null, tong: 593000, da_tra: 1, con_tra: 0, xong: 0}, o);
+const hanh = (o) => Object.assign({man: 'hanh', tieu: 'Đơn hàng đang được chuẩn bị', cau: 'Câu giả', buoc, the: null, tong: 593000, da_tra: 1, con_tra: 0, xong: 0}, o);
 (async () => {
   const ra = {};
   const tra = {ok: 1, ma_don: '101450', so_tien: 593000, noi_dung_ck: '101450', tinh_trang: 'Cho thanh toan', qr_text: '', ngan_hang: {stk: '000000751'}, app: [], don,
@@ -25,8 +25,8 @@ const hanh = (o) => Object.assign({man: 'hanh', tieu: 'Tiệm đang chuẩn bị
   ra.tra = chu().includes('Số tiền cần chuyển') && chu().includes('class="buoc"');
   c.tl = {ok: 1, ma_don: '101450', so_tien: 0, tinh_trang: 'Da thanh toan', don, hanh: hanh({})};
   c.nhip(); await nghi();
-  ra.tu_doi = chu().includes('Tiệm đang chuẩn bị bánh') && !chu().includes('Số tiền cần chuyển') && chu().includes('Đã thanh toán');
-  c.tl = Object.assign({}, c.tl, {hanh: hanh({tieu: 'Bánh đang trên đường giao', the: {dau: 'A', ten: 'Tài xế Ahamove', phu: '', link: 'https://hang.vi-du.test/x', nut: 'Theo dõi tài xế'}})});
+  ra.tu_doi = chu().includes('Đơn hàng đang được chuẩn bị') && !chu().includes('Số tiền cần chuyển') && chu().includes('Đã thanh toán');
+  c.tl = Object.assign({}, c.tl, {hanh: hanh({tieu: 'Đơn hàng đang được giao', the: {dau: 'A', ten: 'Tài xế Ahamove', phu: '', link: 'https://hang.vi-du.test/x', nut: 'Theo dõi tài xế'}})});
   c.nhip(); await nghi();
   ra.tai_xe = chu().includes('href="https://hang.vi-du.test/x"') && chu().includes('Theo dõi tài xế');
   const x = trang({ok: 1, ma_don: '1', so_tien: 0, tinh_trang: 'Da thanh toan', don, hanh: hanh({the: {ten: '<b>x', link: 'javascript:alert(1)', nut: 'Bấm'}})}); await nghi();
