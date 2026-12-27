@@ -23,7 +23,7 @@ O_THAY = ("shipper", "kenh", "diem_pickup", "trang_thai", "chuyen", "booking_id"
 GAP_PHUT = 90
 NGUON_GIAO = ("chat", "web", "tay", "pancake")
 TEN_CHUNG = {"", "khach", "khach le", "khach hang", "khach tai quay"}
-XUNG = {"anh", "chi", "co", "chu", "ong", "ba", "bac", "em", "mr", "ms", "mrs"}
+XUNG = {"anh", "chi", "co", "chu", "ong", "ba", "bac", "mr", "ms", "mrs"}
 
 
 def _gon(v):
