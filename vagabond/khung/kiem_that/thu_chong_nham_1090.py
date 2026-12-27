@@ -27,7 +27,9 @@ def _thay(ten):
 
 
 def _tep(ten, truong):
-	return frappe.get_doc({"doctype": "File", "file_name": "kt1090-%s.txt" % frappe.generate_hash(length=8), "content": "anh gia " + ten,
+	# Nội dung phải khác nhau: File của Frappe trùng nội dung thì dùng chung một file_url.
+	ma = frappe.generate_hash(length=8)
+	return frappe.get_doc({"doctype": "File", "file_name": "kt1090-%s.txt" % ma, "content": "anh gia %s %s" % (ten, ma),
 		"is_private": 1, "attached_to_doctype": "Van Don", "attached_to_name": ten, "attached_to_field": truong}).insert(ignore_permissions=True)
 
 
