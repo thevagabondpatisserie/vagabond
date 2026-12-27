@@ -201,6 +201,17 @@ def _khong_2():
 		frappe.db.set_value(C.DT, a, "du_lieu", frappe.as_json(dict(frappe.parse_json(cu), note="Thanh toán: Tiền mặt khi nhận")))
 		la("đọc lại thấy đã đổi sang tiền mặt", N._noi(a, x, [a, b], [g]), 0)
 		frappe.db.set_value(C.DT, a, "du_lieu", cu)
+		# Khách của đơn b có mã QR cũ đúng số này, sau đó số còn thu đổi (dùng điểm, Sales sửa đơn): khoản này có thể của b.
+		yc = frappe.get_doc({"doctype": "Vagabond Yeu Cau TT", "ma_don": b, "ma_bam": frappe.generate_hash(length=16), "so_tien": 123479, "tinh_trang": "Da huy"}).insert(ignore_permissions=True)
+		_lui(yc.doctype, yc.name, 40)
+		for tt in ("Da huy", "Da thanh toan"):
+			frappe.db.set_value(yc.doctype, yc.name, "tinh_trang", tt)
+			la("mã QR cũ của đơn khác, " + tt, (_quet([a, b], [g]), N._noi_khac_cho(x, a)), (0, "mã QR cũ của đơn " + b))
+		la("mã QR của chính đơn thì không vướng", N._qr_cu_don_khac(x, b), "")
+		frappe.db.set_value(C.DT, b, "da_tra", 123479)
+		la("đơn kia đã trả số đó thì hết vướng", N._qr_cu_don_khac(x, a), "")
+		frappe.db.set_value(C.DT, b, "da_tra", 0)
+		frappe.db.set_value(yc.doctype, yc.name, "so_tien", 1)
 		for khoa in (g, x["reference_number"]):
 			with _bill_giu(khoa):
 				la("bill giữ khoản", (_quet([a, b], [g]), "đã gắn khoản này" in N._noi_khac_cho(x)), (0, True))
