@@ -38,6 +38,12 @@ def _hanh_vi():
 	la("o_so_1085.js", (r.returncode, r.stdout.strip() or r.stderr[-500:]), (0, "OK"))
 
 
+@ca("v1087 ô số, chạy nguyên app: chốt số dư âm, màn vẽ lại giữa lúc gõ, sửa giá khách sỉ đều gửi máy chủ đúng số")
+def _qua_man():
+	r = subprocess.run(["node", os.path.join(_DAY, "hanh_vi", "o_so_app_1085.js")], capture_output=True, text=True, timeout=120)
+	la("o_so_app_1085.js", (r.returncode, r.stdout.strip() or r.stderr[-500:]), (0, "OK"))
+
+
 @ca("v1087 ô số: không màn nào còn ô số chưa có dấu ngăn cách")
 def _quet():
 	sot = []
