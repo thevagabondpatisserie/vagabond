@@ -38,7 +38,6 @@ gi.
 """
 
 import frappe
-from frappe.utils import cint
 
 
 def execute():
@@ -195,11 +194,12 @@ def execute():
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "patches: chuyen so nha in mua vu")
 
-	# v1104: giá trị đã lưu, kể cả 0, trống, Stop và tắt, thuộc người dùng.
+	# v1104: site mới nhận cài đặt tiệm một lần; site đã qua mốc giữ cả
+	# 0, trống, Stop và tắt. Dòng Singles có sẵn có thể là mặc định ERPNext.
 	try:
 		gieo_cai_dat_con_thieu()
 	except Exception:
-		frappe.log_error(frappe.get_traceback(), "patches: gieo cài đặt chưa có")
+		frappe.log_error(frappe.get_traceback(), "patches: gieo cài đặt tiệm")
 
 	# Dien buoc xu ly cho nhung to nhap luu TRUOC khi co tinh nang do
 	# (anh Viet 04/09/2026). Xem vagabond/buoc_hoa_don_mua.py.
@@ -271,26 +271,28 @@ def execute():
 
 
 def gieo_cai_dat_con_thieu():
-	"""Chỉ tạo giá trị khi Singles chưa có dòng, không suy từ giá trị rỗng.
+	"""Gieo cài đặt tiệm một lần, kể cả ERPNext đã lưu mặc định.
 
-	Đọc thẳng Singles vì get_single_value có thể trả mặc định của DocField.
-	Không commit ở đây; các bước cấu trúc và dữ liệu dùng chung giao dịch.
+	Mỗi ô có mốc riêng theo bản giới thiệu; site đã qua mốc giữ mọi giá trị.
+	Vai chưa có hoặc ghi lỗi thì chưa đánh dấu, không commit riêng.
 	"""
-	from vagabond import doi_chieu_mua, gia_khi_nhan
+	from vagabond import doi_chieu_mua, gia_khi_nhan, gieo_mot_lan
 
+	vai_gia = doi_chieu_mua.VAI_VUOT_GIA_MAC_DINH
 	cac_o = [
-		("Buying Settings", "maintain_same_rate_action", "Warn", None),
-		("Stock Settings", "over_delivery_receipt_allowance", gia_khi_nhan.NGUONG_NHAN_DU, None),
-		("Accounts Settings", "over_billing_allowance", 10, None),
-		("Accounts Settings", "role_allowed_to_over_bill", "Accounts Manager", "Accounts Manager"),
-		("Buying Settings", "set_landed_cost_based_on_purchase_invoice_rate", 1, None),
+		("Buying Settings", "role_to_override_stop_action", vai_gia, vai_gia, 316),
+		("Buying Settings", "maintain_same_rate_action", "Warn", None, 318),
+		("Stock Settings", "over_delivery_receipt_allowance", gia_khi_nhan.NGUONG_NHAN_DU, None, 318),
+		("Accounts Settings", "over_billing_allowance", 10, None, 338),
+		("Accounts Settings", "role_allowed_to_over_bill", "Accounts Manager", "Accounts Manager", 338),
+		("Buying Settings", "set_landed_cost_based_on_purchase_invoice_rate", 1, None, 338),
 	]
-	if cint(frappe.db.get_single_value("Buying Settings", "maintain_same_rate")):
-		vai = doi_chieu_mua.VAI_VUOT_GIA_MAC_DINH
-		cac_o.append(("Buying Settings", "role_to_override_stop_action", vai, vai))
-	for dt, o, gia_tri, vai in cac_o:
-		co = frappe.db.sql("select value from `tabSingles` where doctype=%s and field=%s", (dt, o))
-		if co or (vai and not frappe.db.exists("Role", vai)):
+	for dt, o, gia_tri, vai, ban in cac_o:
+		khoa = "vgb_cai_dat_%s_v%s" % (o, ban)
+		if gieo_mot_lan.da_qua(khoa, ban):
+			continue
+		if vai and not frappe.db.exists("Role", vai):
 			continue
 		frappe.db.set_single_value(dt, o, gia_tri)
 		frappe.clear_cache(doctype=dt)
+		gieo_mot_lan.xong(khoa)

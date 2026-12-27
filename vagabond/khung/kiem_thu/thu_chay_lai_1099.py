@@ -162,7 +162,7 @@ def _hop_thu():
 
 
 @contextmanager
-def he_patch(singles):
+def he_patch(singles, lich_su=()):
     """Chạy execute thật, cách ly các nhánh cấu trúc không thuộc ca này."""
     import vagabond
     from vagabond.patches import dong_bo_cau_truc as p
@@ -188,6 +188,7 @@ def he_patch(singles):
         ghi.append((dt, field, val))
 
     with ExitStack() as s:
+        s.enter_context(moc_gieo(lich_su))
         for ten, mod in mods.items():
             s.enter_context(patch.object(vagabond, ten, mod, create=True))
         s.enter_context(patch.dict(sys.modules, {"vagabond." + k: v for k, v in mods.items()}))
@@ -214,7 +215,7 @@ def cai_dat_cu():
 def _cai_dat():
     singles = cai_dat_cu()
     truoc = dict(singles)
-    with he_patch(singles) as (p, ghi, mods):
+    with he_patch(singles, [338]) as (p, ghi, mods):
         p.execute()
         p.execute()
         la("giữ mọi lựa chọn", singles, truoc)
@@ -533,3 +534,77 @@ def _p1_ten_pt():
     from vagabond import pt_thanh_toan as p
     la("MAC_DINH đổi: đặt mốc gieo mới trong bo_sung_mac_dinh, chỉ thêm mục mới và cập nhật ca chuyển tiếp trước khi đổi danh sách chốt này",
        [d["ten"] for d in p.MAC_DINH], ["Tiền mặt", "Chuyển khoản", "Chuyển khoản - Shinhan", "Thẻ - Payoo", "Thẻ - ShinhanBank", "OnePay", "Grab Dine-Out", "Công nợ", "Hàng tặng", "Trả trước", "Số dư trả trước", "GrabFood", "BeFood", "GreenSM Food", "ShopeeFood"])
+
+
+@ca("v1104: mặc định ERPNext có sẵn phải nhận đủ sáu cài đặt tiệm một lần")
+def _settings_defaults():
+    singles = cai_dat_cu()
+    singles["Buying Settings", "maintain_same_rate"] = 0
+    with he_patch(singles) as (p, ghi, mods):
+        p.gieo_cai_dat_con_thieu()
+        la("đủ sáu ô", len(ghi), 6)
+        la("vai vượt hoá đơn", singles["Accounts Settings", "role_allowed_to_over_bill"], "Accounts Manager")
+        la("ngưỡng vượt", singles["Accounts Settings", "over_billing_allowance"], 10)
+        la("ngưỡng nhận", singles["Stock Settings", "over_delivery_receipt_allowance"], 10)
+        la("giá vốn", singles["Buying Settings", "set_landed_cost_based_on_purchase_invoice_rate"], 1)
+        la("Warn", singles["Buying Settings", "maintain_same_rate_action"], "Warn")
+        la("vai vượt giá kể cả công tắc đang tắt", singles["Buying Settings", "role_to_override_stop_action"], "VAI-THU")
+        singles.update(cai_dat_cu())
+        ghi.clear()
+        p.gieo_cai_dat_con_thieu()
+        la("đã gieo không đè lựa chọn mới", ghi, [])
+
+
+@ca("v1104: thiếu vai chưa đánh dấu ô, vai xuất hiện thì gieo; lỗi ghi không đánh dấu")
+def _settings_retry():
+    singles = cai_dat_cu()
+    with he_patch(singles) as (p, ghi, mods):
+        with patch.object(frappe.db, "exists", return_value=False):
+            p.gieo_cai_dat_con_thieu()
+        la("chỉ bốn ô không cần vai", len(ghi), 4)
+        ghi.clear()
+        p.gieo_cai_dat_con_thieu()
+        la("bổ sung đúng hai ô vai", len(ghi), 2)
+    with he_patch(cai_dat_cu()) as (p, ghi, mods):
+        with patch.object(frappe.db, "set_single_value", side_effect=RuntimeError("Lỗi giả")):
+            try: p.gieo_cai_dat_con_thieu()
+            except RuntimeError: pass
+        p.gieo_cai_dat_con_thieu()
+        la("lỗi không làm mất lượt gieo", len(ghi), 6)
+
+
+@ca("v1104: mốc từng ô là v316, v318, v338, không gộp sai lịch sử")
+def _settings_versions():
+    for v, so in ((315, 6), (316, 5), (318, 3), (338, 0)):
+        with he_patch(cai_dat_cu(), [v]) as (p, ghi, mods):
+            p.gieo_cai_dat_con_thieu()
+            la("bản cũ " + str(v), len(ghi), so)
+
+
+@ca("v1104: site cài mới không chạy execute vẫn gieo qua after_migrate")
+def _settings_hook():
+    import importlib
+    from vagabond import hooks
+    singles = cai_dat_cu()
+    with he_patch(singles) as (p, ghi, mods):
+        for path in hooks.after_migrate:
+            if path == "vagabond.patches.dong_bo_cau_truc.gieo_cai_dat_con_thieu":
+                module, name = path.rsplit(".", 1)
+                getattr(importlib.import_module(module), name)()
+        la("hook đặt đủ sáu ô", len(ghi), 6)
+
+
+@ca("v1104: bench bỏ v460 rồi ghi lại muộn không biến lô cài thành đã gieo")
+def _settings_bench():
+    logs = [{"patch":"vagabond.patches.dau_tien", "creation":"2026-01-01 00:00:00"}] + [
+        {"patch":"vagabond.patches.dong_bo_cau_truc #v%s" % v, "creation":"2026-01-01 00:00:01"}
+        for v in (316, 318, 338, 668, 678, 890, 1104)]
+    for them_460 in (False, True):
+        if them_460:
+            logs.append({"patch":"vagabond.patches.dong_bo_cau_truc #v460", "creation":"2026-02-01 00:00:00"})
+        with he_patch(cai_dat_cu()) as (p, ghi, mods), patch.object(frappe, "get_all", return_value=logs):
+            p.execute()
+            la("bench gieo đủ", len(ghi), 6)
+            ghi.clear()
+            p.execute()
+            la("lượt hai không ghi lại", ghi, [])

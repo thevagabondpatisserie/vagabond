@@ -64,24 +64,47 @@ def _chuyen_hai_lan():
         la("dấu tổng hợp mọi dòng ngoài ca giữ nguyên", _vet_ngoai_ca([d.name]), ngoai)
 
 
-@ca("v1104 bench: cập nhật giữ cài đặt 0, trống và Stop trong Singles cách ly")
+@ca("v1104 bench: site cũ giữ cài đặt, site mới thay mặc định ERPNext một lần")
 def _cai_dat():
     from vagabond.patches.dong_bo_cau_truc import gieo_cai_dat_con_thieu
+    from vagabond import gieo_mot_lan as g, ghi_moc, doi_chieu_mua
 
     cac = [
-        ("Buying Settings", "maintain_same_rate", 1),
-        ("Buying Settings", "maintain_same_rate_action", "Stop"),
-        ("Buying Settings", "role_to_override_stop_action", ""),
-        ("Buying Settings", "set_landed_cost_based_on_purchase_invoice_rate", 0),
-        ("Stock Settings", "over_delivery_receipt_allowance", 0),
-        ("Accounts Settings", "over_billing_allowance", 0),
-        ("Accounts Settings", "role_allowed_to_over_bill", ""),
+        ("Buying Settings", "maintain_same_rate_action", "Stop", "Warn"),
+        ("Buying Settings", "role_to_override_stop_action", "", doi_chieu_mua.VAI_VUOT_GIA_MAC_DINH),
+        ("Buying Settings", "set_landed_cost_based_on_purchase_invoice_rate", 0, 1),
+        ("Stock Settings", "over_delivery_receipt_allowance", 0, 10),
+        ("Accounts Settings", "over_billing_allowance", 0, 10),
+        ("Accounts Settings", "role_allowed_to_over_bill", "", "Accounts Manager"),
     ]
-    with singles_rieng("Buying Settings", "Stock Settings", "Accounts Settings"):
-        for dt, o, gt in cac:
-            frappe.db.set_single_value(dt, o, gt)
-        for _ in range(2):
-            gieo_cai_dat_con_thieu()
-        for dt, o, gt in cac:
-            r = frappe.db.sql("select value from `tabSingles` where doctype=%s and field=%s", (dt, o))
-            la("giữ " + dt + "." + o, str(r[0][0]), str(gt))
+    da_qua, xong, get_all = g.da_qua, g.xong, frappe.get_all
+    for cu in (True, False):
+        prefix = "kiem1104_" + frappe.generate_hash(length=12) + "_"
+        logs = [{"patch": "vagabond.patches.dau_tien", "creation": "2026-01-01 00:00:00"}] + [
+            {"patch": "vagabond.patches.dong_bo_cau_truc #v%s" % v,
+             "creation": "2026-02-01 00:00:00" if cu else "2026-01-01 00:00:01"}
+            for v in (316, 318, 338, 1104)]
+        def ds(dt, *a, **kw):
+            return logs if dt == "Patch Log" else get_all(dt, *a, **kw)
+        try:
+            with singles_rieng("Buying Settings", "Stock Settings", "Accounts Settings"), \
+                    patch.object(g, "da_qua", side_effect=lambda k,b: da_qua(prefix+k,b)), \
+                    patch.object(g, "xong", side_effect=lambda k: xong(prefix+k)), \
+                    patch.object(frappe, "get_all", side_effect=ds):
+                frappe.db.set_single_value("Buying Settings", "maintain_same_rate", 0)
+                for dt, o, truoc, sau in cac:
+                    frappe.db.set_single_value(dt, o, truoc)
+                gieo_cai_dat_con_thieu()
+                for dt, o, truoc, sau in cac:
+                    r = frappe.db.sql("select value from `tabSingles` where doctype=%s and field=%s", (dt, o))
+                    la("lượt đầu " + o, float(r[0][0]) if isinstance(truoc if cu else sau, (int, float)) else str(r[0][0]), truoc if cu else sau)
+                    frappe.db.set_single_value(dt, o, truoc)
+                gieo_cai_dat_con_thieu()
+                for dt, o, truoc, sau in cac:
+                    r = frappe.db.sql("select value from `tabSingles` where doctype=%s and field=%s", (dt, o))
+                    la("giữ lựa chọn sau gieo " + o, float(r[0][0]) if isinstance(truoc, (int, float)) else str(r[0][0]), truoc)
+                la("số mốc riêng", frappe.db.count("DefaultValue", {"defkey": ["like", prefix+"%"]}), 0 if cu else 6)
+        finally:
+            frappe.db.delete("DefaultValue", {"parent": "__global", "defkey": ["like", prefix+"%"]})
+            ghi_moc._quen("__global")
+        la("không còn mốc của ca", frappe.db.count("DefaultValue", {"defkey": ["like", prefix+"%"]}), 0)
