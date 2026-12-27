@@ -35,6 +35,7 @@ GOI = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 
 # Danh sach cua ngo tung mo dun. Chot ngay 19/08/2026.
 CUA_NGO = {
+	"nhan_su.py": ['xem_truoc_thu_moi', 'moi_nhan_su', 'ds_nhan_su_theo_vai', 'khoi_dong', 'o_duoc_vao'],
 	# v1047: bảng ảnh món nhỏ, chỉ người đọc được Item.
 	"anh_nho.py": ["ds"],
 	"blog.py": ["ds_bien_tap", "luu_bai", "xoa_bai", "luu_chu_de", "xoa_chu_de"],

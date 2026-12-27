@@ -39,7 +39,7 @@ def _chay(than):
 	i = nen.index("function h(s)")
 	ham_h = nen[i:nen.index("\n", i)]
 	nhom = thu_gom_nhom_565._bang_nhom()["nhom"]
-	ma = (ham_h + "\nvar VGB_HUB = {}; var VGB_O_RIENG = []; var VGB_NHOM = " + json.dumps(nhom) + ";\n" +
+	ma = (ham_h + "\nfunction tcCuaQuyen() {} function tcCo(k) { return !!VGB_HUB[k]; } var VGB_HUB = {}; var VGB_O_RIENG = []; var VGB_NHOM = " + json.dumps(nhom) + ";\n" +
 		s[a:b] + s[c:d] + "\nvar f = new Function(" + json.dumps(than) + ");\n")
 	ma += "process.stdout.write(JSON.stringify(f()));"
 	ra = subprocess.run(["node", "-e", ma], capture_output=True, check=True)

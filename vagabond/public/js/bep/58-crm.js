@@ -16,6 +16,10 @@
 var CRM_XEM = ['Sales User', 'Sales Manager', 'System Manager', 'VGB - Quản lý cửa hàng', 'Marketing'];
 var CRM_LAP = ['Sales Manager', 'System Manager'];
 function coQuyenCrm() { return CRM_XEM.some(function (v) { return hasRole(v); }); }
+/* v1095 (anh Việt 27/12/2026): ô Marketing chỉ hiện với Marketing, quản lý cửa hàng, giám đốc.
+   Không có Sales Manager: gói Sales nào cũng có vai đó. */
+var MKT_XEM = ['Marketing', 'System Manager', 'VGB - Quản lý cửa hàng', 'Giám đốc', 'AP Giám đốc'];
+function coQuyenMkt() { return MKT_XEM.some(function (v) { return hasRole(v); }); }
 function crmCoLap() { return CRM_LAP.some(function (v) { return hasRole(v); }); }
 
 /* Sáu nhóm, đúng chữ lưu ở máy chủ (crm.NHOM). */
@@ -316,7 +320,7 @@ function crmGoiLoc(ds, tt, cd, tim) {
    không hỏi lại máy chủ. Mở từ ô hay F5 thì đọc lại. */
 async function scrCrmGoi(daCo) {
   var tieuDe = 'Danh sách gọi của tôi';
-  if (!coQuyenCrm()) return frame(tieuDe, crmTrong('🔒', 'Phân hệ Khách hàng & Marketing chỉ mở cho Sales, quản lý cửa hàng và Marketing.'));
+  if (!coQuyenCrm()) return frame(tieuDe, crmTrong('🔒', 'Phân hệ Khách hàng chỉ mở cho Sales, quản lý cửa hàng và Marketing.'));
   if (daCo !== true) {
     frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc danh sách gọi...</div></div>');
     var d;
@@ -496,7 +500,7 @@ function crmLocBoLoc(ds, tim) {
 
 async function scrCrmNhom() {
   var tieuDe = 'Nhóm khách';
-  if (!coQuyenCrm()) return frame(tieuDe, crmTrong('🔒', 'Phân hệ Khách hàng & Marketing chỉ mở cho Sales, quản lý cửa hàng và Marketing.'));
+  if (!coQuyenCrm()) return frame(tieuDe, crmTrong('🔒', 'Phân hệ Khách hàng chỉ mở cho Sales, quản lý cửa hàng và Marketing.'));
   frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang đếm nhóm khách...</div></div>');
   try { crmNhomD = await api('vagabond.crm.nhom_khach', {}); }
   catch (e) { return frame(tieuDe, crmTrong('⚠️', h(errMsg(e)))); }
@@ -681,7 +685,7 @@ var crmDyTim = '', crmDyDong = [], crmDyCon = 0, crmDyNoi = '', crmDyKenh = '';
 
 async function scrCrmDongY(them) {
   var tieuDe = 'Sổ đồng ý nhận tin';
-  if (!coQuyenCrm()) return frame(tieuDe, crmTrong('🔒', 'Phân hệ Khách hàng & Marketing chỉ mở cho Sales, quản lý cửa hàng và Marketing.'));
+  if (!coQuyenCrm()) return frame(tieuDe, crmTrong('🔒', 'Phân hệ Khách hàng chỉ mở cho Sales, quản lý cửa hàng và Marketing.'));
   var bat = them === true ? crmDyDong.length : 0;
   if (bat) busy(true);
   else frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc sổ đồng ý...</div></div>');
@@ -772,7 +776,7 @@ async function crmDsCd(them, loc) {
 
 async function scrCrmCdDs(them) {
   var tieuDe = 'Chiến dịch';
-  if (!coQuyenCrm()) return frame(tieuDe, crmTrong('🔒', 'Phân hệ Khách hàng & Marketing chỉ mở cho Sales, quản lý cửa hàng và Marketing.'));
+  if (!coQuyenCrm()) return frame(tieuDe, crmTrong('🔒', 'Phân hệ Khách hàng chỉ mở cho Sales, quản lý cửa hàng và Marketing.'));
   if (them === true) busy(true);
   else frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc chiến dịch...</div></div>');
   var d;
@@ -1148,7 +1152,7 @@ async function scrCrmHqDs(them) {
      vòng 3: có ô tìm và chip trạng thái (AGENTS: ô tìm nhanh ở đầu mọi danh
      sách), máy chủ lọc "đã chốt" nên nháp mới không đẩy chiến dịch cũ ra. */
   var tieuDe = 'Hiệu quả chiến dịch';
-  if (!coQuyenCrm()) return frame(tieuDe, crmTrong('🔒', 'Phân hệ Khách hàng & Marketing chỉ mở cho Sales, quản lý cửa hàng và Marketing.'));
+  if (!coQuyenCrm()) return frame(tieuDe, crmTrong('🔒', 'Phân hệ Khách hàng chỉ mở cho Sales, quản lý cửa hàng và Marketing.'));
   if (them === true) busy(true);
   else frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc chiến dịch...</div></div>');
   var d;
@@ -1309,7 +1313,7 @@ function crmZlKhop(k, loc) { return !loc || (loc === 'km' ? !!+k.km : crmZlNhom(
 
 async function scrCrmZalo(dl) {
   var tieuDe = 'Tin Zalo tự động';
-  if (!coQuyenCrm()) return frame(tieuDe, crmTrong('🔒', 'Phân hệ Khách hàng & Marketing chỉ mở cho Sales, quản lý cửa hàng và Marketing.'));
+  if (!coQuyenCrm()) return frame(tieuDe, crmTrong('🔒', 'Phân hệ Khách hàng chỉ mở cho Sales, quản lý cửa hàng và Marketing.'));
   if (!dl) {
     frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc kịch bản và hạn mức Zalo...</div></div>');
     try { dl = await api('vagabond.zalo_kich_ban.ds_kich_ban', {}); }
@@ -1862,7 +1866,7 @@ function mzLoi(t, e, lai) {
 async function scrMauZalo() { return mzDs(1); }
 async function mzDs(moi) {
   var t = 'Mẫu tin Zalo', con = vgbManNay(mzDs);
-  if (!coQuyenCrm()) return frame(t, crmTrong('🔒', 'Phân hệ Khách hàng & Marketing chỉ mở cho Sales, quản lý cửa hàng và Marketing.'));
+  if (!coQuyenCrm()) return frame(t, crmTrong('🔒', 'Phân hệ Khách hàng chỉ mở cho Sales, quản lý cửa hàng và Marketing.'));
   if (moi) mzTai(t, 'Đang hỏi Zalo trạng thái các mẫu...'); else busy(true);
   var d;
   try { d = await api(MZ_P + 'ds', Object.assign({ moi: moi ? 1 : 0 }, mzLoc)); }

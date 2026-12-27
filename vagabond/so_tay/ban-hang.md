@@ -3165,7 +3165,7 @@ Từ khoá: món mới, tạo code, tạo mã món, code món mới, đề xuấ
 Thay nhóm Zalo "Tạo code món mới".
 
 **Người đề xuất**
-1. Bán hàng, mục Menu (hoặc Sản xuất, Khách hàng & Marketing), bấm ô [[Đề xuất món mới]], rồi [[＋ Đề xuất món mới]].
+1. Bán hàng, mục Menu (hoặc Sản xuất), bấm ô [[Đề xuất món mới]], rồi [[＋ Đề xuất món mới]].
 2. Chụp ảnh, gõ tên, chọn Nhóm món, ghi quy cách nếu có.
 3. Ghi giá bán, chưa chắc thì bấm [[Dùng giá gợi ý]]. Ghi thành phần, bấm [[Gửi Kế toán tạo mã]].
 
@@ -4271,7 +4271,7 @@ Từ bản v914 các ô trong phân hệ Bán hàng xếp thành năm nhóm theo
 
 **Lưu ý**
 - Ô "Đơn đặt trước" cũ nay tên là Đơn bánh thiết kế riêng: chỉ có đơn bánh thiết kế riêng khách cọc trên web.
-- Đề xuất món mới không còn trong Bán hàng: mở ở phân hệ Sản xuất, nhóm Công thức (ai cũng vào được) hoặc Khách hàng & Marketing.
+- Đề xuất món mới không còn trong Bán hàng: mở ở phân hệ Sản xuất, nhóm Công thức (ai cũng vào được).
 
 ## Thẻ hai màn ở đầu màn Bán hàng: Bánh mùa, Thu tại quầy, Bảng giá, QR tại bàn
 Từ khoá: không thấy ô Kiểm bánh theo mùa, không thấy ô Thu tiền đơn web, không thấy ô Bảng giá sỉ, không thấy ô In QR tại bàn, thẻ đầu màn, gộp ô

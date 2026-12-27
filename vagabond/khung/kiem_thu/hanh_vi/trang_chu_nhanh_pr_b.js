@@ -46,7 +46,7 @@ function appMoi() {
   const may = { giu: true, cho: [], goi: [], hong: {}, dat: {} };
   const g = { console, JSON, Math, Number, String, Object, Array, Promise, Error, RegExp, parseFloat, parseInt, isNaN,
     Date: (function () { function D(x) { return x === undefined ? new Date(bayGio) : new Date(x); } D.now = () => bayGio; return D; })(),
-    document: tl, frappe: { session: { user: 'viet@vagabond.vn' } },
+    document: tl, frappe: { session: { user: 'thu@example.invalid' } },
     location: { href: 'https://app.x/bep', pathname: '/bep', hostname: 'app.x', search: '', hash: '', replace() {} },
     history: { pushState() {}, replaceState() {}, back() {} }, requestAnimationFrame: f => f(),
     setTimeout: () => 0, clearTimeout: () => {}, setInterval: () => 0 };
@@ -59,6 +59,7 @@ function appMoi() {
     const tinh = () => {
       if (may.hong[k]) throw new Error('hong ' + k);
       if (loai === 'ds') return dong(may.dat[k] != null ? may.dat[k] : (SO[ten] || 0));
+      if (ten === 'vagabond.nhan_su.o_duoc_vao') return {user:g.S.user,ma:g.TC_DU_PHONG.ma,danh_muc:{}};
       if (ten === 'vagabond.dat_ban.dem_cho_xac_nhan') return { so: may.dat[k] != null ? may.dat[k] : 2 };
       if (ten === 'vagabond.don_huy.dem_phieu_cho') return may.dat[k] || { cho_chi: 1, treo: 0 };
       if (ten === 'vagabond.crm.tong_quan') return { viec_toi: 5 };
@@ -82,10 +83,11 @@ function appMoi() {
     'function bsSoTrangChu() {} function vgbVeGhim() {} function shortWh(x) { return String(x || ""); }',
   ].join('\n'), g);
   vm.runInContext(KHUNG, g);
+  g.TC_DU_PHONG = require('./du_lieu_o_1113.cjs').tinh(['System Manager']);
   vm.runInContext(TRANG, g);
   vm.runInContext([
     'getList = function (dt, a) { return __goi("ds", dt, a); };',
-    'S.user = "viet@vagabond.vn"; S.wh = ["Kho"]; S.roles = ["System Manager", "Sales User", "Stock User", "Accounts Manager", "AP Giám đốc"];',
+    'S.user = "thu@example.invalid"; S.wh = ["Kho"]; S.roles = ["System Manager", "Sales User", "Stock User", "Accounts Manager", "AP Giám đốc"];',
     'S.quyenNen = { bao_cao: false, bang_sang: false };',
     /* Hàm vai nằm ở các phần khác của app: bật hết để đi qua mọi khối có lượt đếm. */
     'isBep = function () { return true; }; isKho = function () { return true; }; isRnd = function () { return true; }; isSales = function () { return true; };',
@@ -94,6 +96,7 @@ function appMoi() {
   ].join('\n'), g);
   /* Mọi hàm coQuyen* (và coMoCaiDatNs, v800) trang chủ gọi mà phần 01/02 không có: coi như có quyền. */
   (TRANG.match(/coQuyen\w+|coMoCaiDatNs/g) || []).forEach(t => { if (typeof g[t] !== 'function') vm.runInContext(t + ' = function () { return true; };', g); });
+  vm.runInContext('S.masterUser=S.user;tcNhanQuyen({user:S.user,ma:TC_DU_PHONG.ma,danh_muc:{}},S.user);',g);
   const than = () => tl.getElementById('vgbBody');
   return {
     g, tl, may, than,
@@ -249,7 +252,8 @@ async function ca(ten, f) {
   await ca('đổi tài khoản: không mượn số của người trước', async () => {
     const a = appMoi();
     await a.trangChu(); await a.tha();
-    a.g.S.user = 'thu.ngan@vagabond.vn';
+    a.g.S.user = 'khac@example.invalid';
+    a.g.frappe.session.user = a.g.S.user;
     await a.trangChu();
     const s = a.so();
     assert(Object.keys(s).every(k => k === 'VCL' || !s[k]), 'người mới thấy số của người cũ: ' + JSON.stringify(s));

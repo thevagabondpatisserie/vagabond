@@ -110,12 +110,12 @@ function dungTrangChu(ghimTraVe, hoan) {
           setTimeout(function () { catXong.push(ts.ghim); r({ ghim: JSON.parse(ts.ghim), toi_da: 5 }); }, tre);
         });
       }
-      if (duong === 'vagabond.khung.ds.danh_ba') {
+      if (duong === 'vagabond.nhan_su.o_duoc_vao') {
         /* Danh ba quyen. Giu lai loi hua khi ca kiem muon tu quyet dinh luc
            no ve, de dung lai canh "danh ba ve muon". */
         if (hoan.danhBa) {
           return new Promise(function (r) {
-            hoan.traDanhBa = function (v) { r(v || hoan.dsDanhBa || []); };
+            hoan.traDanhBa = function (v) { var dm=(v || hoan.dsDanhBa || []).filter(x=>x && x.ma).map(x=>'DM:'+x.ma); r({user:that.S.user,ma:that.__maGoc.concat(dm),danh_muc:{}}); };
           });
         }
         return Promise.resolve(hoan.dsDanhBa || []);
@@ -149,6 +149,7 @@ function dungTrangChu(ghimTraVe, hoan) {
     today: function () { return '2026-10-03'; },
     errMsg: function (e) { return String(e); },
   };
+  that.TC_DU_PHONG = require('./du_lieu_o_1113.cjs').tinh(['System Manager']);
   that.globalThis = that;
   that.window = that;
   vm.runInNewContext(SRC, that, { filename: '02-trang-chu.js' });
@@ -159,7 +160,16 @@ function dungTrangChu(ghimTraVe, hoan) {
   that.vgbGo = function (k) { daGo.push(k); };
   /* S.stack phai chua DUNG ham scrHome cua tep: vgbNapGhim chi ve lai o ghim
      khi nguoi dung con dung o trang chu, va no so bang === voi scrHome. */
-  that.S = { stack: [that.scrHome], cuon: [0] };
+  that.S = { user:'thu@example.invalid', stack: [that.scrHome], cuon: [0] };
+  // Ca ghim dùng danh sách ô giả do máy chủ cấp; không dựng quyền bằng vai nữa.
+  const maGoc = [...new Set((DONG.match(/data-go="([^"]+)"/g)||[]).map(x=>x.slice(9,-1)).concat(that.TC_DU_PHONG.chung,['DSTTNB']))];
+  const dmGoc = that.TC_DU_PHONG.nhom.find(n=>n.k==='DM').keys;
+  that.tcNhanQuyen({user:that.S.user,ma:maGoc.concat(dmGoc),danh_muc:{}},that.S.user);
+  // Các ca cũ bắt đầu khi chưa biết danh bạ, giữ ghim mà chưa xoá.
+  that.TC_QUYEN.trang_thai = hoan.danhBa ? 'cho' : 'xong';
+  if (hoan.danhBa) that.TC_DU_PHONG.chung = maGoc.concat(dmGoc);
+  that.tcVeQuyen = async function(){that.vgbGomNhom();};
+  that.__maGoc = maGoc;
   return { g: that, tai: tai, than: than, goi: goi, daGo: daGo, bao: thongBao,
     khung: khungVe, catXong: catXong, hoan: hoan };
 }
@@ -354,7 +364,7 @@ function go(m, chu) {
     var m = dungTrangChu(['POS', 'DTREO', 'KBD', 'CN', 'DM:DMSP'], hoan);
     m.g.vgbGomNhom();
     await tick();
-    var p = m.g.vgbNapKhungCo();
+    var p = m.g.tcThuLaiQuyen();
     await tick();
     m.hoan.traDanhBa(['POS', 'DTREO', 'KBD', 'CN', 'VD', 'CNPT']);
     await p;
@@ -700,7 +710,7 @@ function go(m, chu) {
     m.g.vgbGomNhom();
     await tick();
     bang('luot dau giu du nam ghim', m.g.VGB_GHIM.length, 5);
-    var p = m.g.vgbNapKhungCo();
+    var p = m.g.tcThuLaiQuyen();
     await tick();
     m.hoan.traDanhBa([]);                 /* danh ba quyen: khong con man nao */
     await p;
@@ -730,7 +740,7 @@ function go(m, chu) {
     bang('giu nguyen ca hai', m.g.VGB_GHIM.join(','), 'KM,POS');
     bang('khong cat lai gi', m.catXong.length, 0);
     /* Danh ba ve roi thi o do la mat quyen THAT, luc nay moi duoc go. */
-    var p = m.g.vgbNapKhungCo();
+    var p = m.g.tcThuLaiQuyen();
     await tick();
     m.hoan.traDanhBa([]);
     await p;
@@ -750,7 +760,7 @@ function go(m, chu) {
     var oTruoc = m.tai.getElementById('vgbTim');
     var kqTruoc = m.than.querySelectorAll('.vgbkqd').length;
     dung('dang co ket qua', kqTruoc > 0);
-    var p = m.g.vgbNapKhungCo();
+    var p = m.g.tcThuLaiQuyen();
     await tick();
     m.hoan.traDanhBa([]);
     await p;

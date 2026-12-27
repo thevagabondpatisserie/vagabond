@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1126
+- Gọi khách theo Danh sách gọi của tôi
+Mới: Sales, Quầy chỉ thấy phân hệ Khách hàng. Việc Marketing (chiến dịch, tin Zalo, bài đăng, quảng cáo) nằm ở phân hệ Marketing riêng. | Gọi khách theo Danh sách gọi của tôi
+Việc Marketing: Mở phân hệ Marketing trên trang chủ thay cho Khách hàng & Marketing. | Gọi khách theo Danh sách gọi của tôi
+Sửa: Khi mạng chậm chưa tải được quyền, các ô dùng chung trên trang chủ vẫn mở được và có nút Thử lại. Mỗi người vẫn thấy đúng các ô như trước. | Gọi khách theo Danh sách gọi của tôi
+
 ## v1123
 - Không đổi thao tác: Cập nhật site giữ nguyên nguồn cung mùa vụ và các cài đặt đã chọn; không gieo lại dữ liệu đã bỏ.
 

@@ -257,10 +257,18 @@ function reset(fn) {
    Ngay 23/08/2026 dinh dung loi do: __boot goi reset(scrHome) roi mo ngay
    man theo dia chi, nhung scrHome ve THAT muon hon va de len man vua mo,
    nen F5 tai /don-da-huy van ra trang chu. */
+/* Mở ô chung/chuông trong lúc khởi động: màn con đọc vai sau cùng lời đáp,
+   không tự khởi động lần hai hay vẽ với vai rỗng. Bỏ lượt đã chuyển đi. */
+function vgbSauKhoiDong(f, lan) {
+  return function () {
+    return MASTER_NAP.p.then(function () { if (lan === VGB_SO_VE && S.stack[S.stack.length - 1] === f) return f(); });
+  };
+}
 function render() {
   var f = S.stack[S.stack.length - 1]; VGB_SO_VE++; VGB_DA_GO = [];
   if (!f) return;
   var lan = VGB_SO_VE, p;
+  if (MASTER_NAP && MASTER_NAP.user === S.user && f !== scrHome) f = vgbSauKhoiDong(f, lan);
   try { p = f(); } catch (e) { vgbManHong(e, lan); return; }
   /* v913: van tra NGUYEN promise cho nguoi goi (__boot con await), chi gan them
      mot lop bat loi de man khong dung mai o dong ho cat. */
@@ -700,11 +708,24 @@ document.addEventListener('input', vgbGhiGo, true);
 document.addEventListener('change', vgbGhiGo, true);
 
 /* ---------- 4. Master data ---------- */
-async function loadMasters() {
-  if (S.wh.length) return;
+var MASTER_NAP = null;
+function loadMasters() {
   syncUser();
+  if (MASTER_NAP && MASTER_NAP.user === S.user) return MASTER_NAP.p;
+  var nap = {user:S.user};
+  nap.p = loadMastersDoc().finally(function () { if (MASTER_NAP === nap) MASTER_NAP = null; });
+  MASTER_NAP = nap;
+  return nap.p;
+}
+async function loadMastersDoc() {
+  syncUser();
+  var quyen = tcCuaQuyen();
+  if (S.wh.length && S.masterUser === S.user) return;
+  var masterUser = S.user, quyenLuot = ++quyen.luot;
   var _kd = null;
   try { _kd = await api('vagabond.nhan_su.khoi_dong', {}); } catch (e) { _kd = null; }
+  if (S.user !== masterUser || TC_QUYEN.luot !== quyenLuot) return;
+  tcNhanQuyen(_kd && _kd.o_trang_chu, masterUser, quyenLuot);
   S.quyenNen = _kd && _kd.quyen_nen || null;
   /* v701: hồ sơ nhân sự của chính người này (ô Hồ sơ nhân sự của tôi trên trang chủ). */
   S.hoSoNv = _kd && _kd.ho_so_nv || null;
@@ -724,6 +745,8 @@ async function loadMasters() {
     getList('Item Group', { fields: ['name', 'parent_item_group', 'is_group', 'custom_bep_phu_trach'], limit_page_length: 0, order_by: 'name' }),
     getList('Has Role', { parent: 'User', fields: ['role'], filters: { parent: S.user || '__khong_co__', parenttype: 'User' }, limit_page_length: 100 })
   ]);
+  if (S.user !== masterUser) return;
+  S.masterUser = masterUser;
   S.wh = r[0].map(function (x) { return x.name; });
   S.roles = r[2].map(function (x) { return x.role; });
   S.gtree = {}; S.gis = {}; S.groups = []; S.gbep = {};

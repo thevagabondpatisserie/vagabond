@@ -551,7 +551,7 @@ async function bsSoTrangChu() {
   var el = document.querySelector('[data-go="BCSANG"]');
   if (!el) return;
   try {
-    var r = await api('vagabond.phan_tich.dem_trang_chu', {});
+    var r = await tcDocPhu('vagabond.phan_tich.dem_trang_chu', {});
     var h2 = el.querySelector('.h2');
     if (h2) h2.textContent = r.dang_dung ? 'Đang dựng bảng hôm nay...'
       : (r.can_giao ? r.can_giao + ' việc cần giao' : 'Không có việc mới cần giao') + (r.tre ? ' · ' + r.tre + ' việc trễ hạn' : '');
