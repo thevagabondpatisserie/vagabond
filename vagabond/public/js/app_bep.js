@@ -31653,7 +31653,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1082';
+var APPVER = '1083';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -112115,7 +112115,7 @@ function htkVeDon(kb, ht, S2, o) {
   }
   html += '</div>';
   html += '<div class="sec">Món</div><div class="card">' + (p.mon || []).map(function (m, i) {
-    return '<div class="hk-g">' + anhMon(m.anh) + '<div class="g"><b>' + h(m.ten) + '</b><span>' + (+m.qua ? 'Quà tặng' : htkGiaMon(m) + (+m.giam ? ' · đã giảm ' + money(m.giam) + ' đ' : '')) + '</span></div>' +
+    return '<div class="hk-g">' + anhMon(m.anh) + '<div class="g"><b>' + h(m.ten) + '</b><span data-giamon="' + i + '">' + (+m.qua ? 'Quà tặng' : htkGiaMon(m) + (+m.giam ? ' · đã giảm ' + money(m.giam) + ' đ' : '')) + '</span></div>' +
       '<div class="hk-sl"><button data-bot="' + i + '" aria-label="Bớt">−</button><b>' + m.sl + '</b><button data-them="' + i + '" aria-label="Thêm">+</button></div></div>';
   }).join('') + htkDiaNia(d.dia_nia, p.mon) + htkGoiYMon(S2.goi_y_mon) + '<div class="hk-g bam" data-themmon><div class="hk-am" style="background:transparent;border:1px dashed #AEB4B8">' + htkIc('plus', 18) + '</div><div class="g"><b>Thêm món</b><span>Tìm theo tên, có ảnh và giá niêm yết</span></div></div></div>';
   var homNay = new Date(); var minNgay = homNay.getFullYear() + '-' + ('0' + (homNay.getMonth() + 1)).slice(-2) + '-' + ('0' + homNay.getDate()).slice(-2);
@@ -112164,7 +112164,7 @@ function htkVeDon(kb, ht, S2, o) {
     api(HTK_D + 'xem_tong', { du_lieu: JSON.stringify(p), ma_sua: sua ? sua.ma : '' }).then(function (r) {
       if (!song() || S2.oThieu != null) return;
       S2.tong = r.tong; S2.thieu = (r.loi || []).concat(r.thieu || []); S2.oThieu = htkOThieu(r);
-      htkVeTong(kb, S2); htkDanhDau(kb, S2);
+      htkGiaTuMay(kb, p, r); htkVeTong(kb, S2); htkDanhDau(kb, S2);
     }).catch(function () { });
   }
   if (khoa) kb.querySelectorAll('input,button.chip,.hk-sl button,.hk-ct').forEach(function (e) { e.disabled = true; });
@@ -112179,7 +112179,7 @@ function htkVeDon(kb, ht, S2, o) {
         var r = await api(HTK_D + 'xem_tong', { du_lieu: JSON.stringify(p), ma_sua: sua ? sua.ma : '' });
         if (!song()) return;
         S2.tong = r.tong; S2.thieu = (r.loi || []).concat(r.thieu || []); S2.oThieu = htkOThieu(r);
-        if (kb.isConnected) { htkVeTong(kb, S2); htkDanhDau(kb, S2); }
+        if (kb.isConnected) { htkGiaTuMay(kb, p, r); htkVeTong(kb, S2); htkDanhDau(kb, S2); }
       } catch (e) { }
     }, 350);
     /* Tự lưu nháp lên máy chủ 1,5 giây sau lần sửa cuối, kể cả khi thẻ đã đóng; rời màn
@@ -112550,7 +112550,20 @@ function htkGhepAi(p, dien) {
 }
 /* v1018: dĩa, nĩa tặng kèm chọn một lần cho cả hai món, như trang đặt bánh. Số khác thì chỉnh bằng nút + ở dòng món. */
 var HTK_BO_DIA_NIA = [0, 4, 6, 8, 10, 12, 15];
-function htkGiaMon(m) { return +m.gia ? money(m.gia) + ' đ' : 'Không tính tiền'; }
+function htkGiaMon(m) { return +m.gia ? money(m.gia) + ' đ' + (+m.gia_si ? ' · Giá sỉ của quán' : '') : 'Không tính tiền'; }
+/* v1083 (gộp mã sỉ 27/12/2026): máy chủ quyết giá từng món (quán sỉ trả giá hợp đồng hay bảng giá
+   sỉ trên mã lẻ). Chép giá máy chủ vào dòng món để dòng và tổng luôn khớp; chỉ đổi chữ giá, không vẽ lại thẻ. */
+function htkGiaTuMay(kb, p, r) {
+  var g = {};
+  (r && r.mon || []).forEach(function (x) { g[x.ma] = x; });
+  (p.mon || []).forEach(function (m, i) {
+    var x = g[m.ma];
+    if (!x || +m.qua) return;
+    m.gia = x.gia; m.gia_si = x.gia_si || 0;
+    var s = kb.querySelector('[data-giamon="' + i + '"]');
+    if (s) s.textContent = htkGiaMon(m) + (+m.giam ? ' · đã giảm ' + money(m.giam) + ' đ' : '');
+  });
+}
 function htkLaDiaNia(ds, ma) { return (ds || []).some(function (x) { return x.ma === ma; }); }
 function htkDatDiaNia(ds, mon, sl) {
   /* Dòng đã có thì đổi số tại chỗ: đơn đang sửa giữ đúng dòng cũ. */

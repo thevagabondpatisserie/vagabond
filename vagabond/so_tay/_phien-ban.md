@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1083
+- Mã bánh sỉ gộp về mã bánh lẻ
+Sửa: Mã bánh sỉ mang tên quán gộp về mã bánh lẻ; giá cũ của từng quán thành giá hợp đồng trên mã lẻ. | Mã bánh sỉ gộp về mã bánh lẻ
+Mới: Tạo đơn cho quán sỉ tự tính giá của quán, dòng món ghi Giá sỉ của quán. | Mã bánh sỉ gộp về mã bánh lẻ
+Việc Sales / Quầy: Quán sỉ nhắn đặt thì lên đơn bằng món lẻ trong Tạo đơn, xem dòng món có chữ Giá sỉ của quán. | Mã bánh sỉ gộp về mã bánh lẻ
+Việc Bếp / Kho: Bánh sỉ làm theo công thức bánh lẻ cùng tên; Kiểm bánh không còn dòng mã sỉ riêng. | Mã bánh sỉ gộp về mã bánh lẻ
+
 ## v1082
 - Chat tư vấn khách: tên người đặt tự điền kèm Anh, Chị
 - Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm
