@@ -1021,7 +1021,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1086';
+var APPVER = '1092';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -1068,6 +1068,7 @@ function pwaSauDangNhap() {
      bỏ qua, nhân viên không bao giờ thấy hộp hỏi; việc hỏi nay do hộp qdNhac trên trang chủ làm. */
   try { setTimeout(function () { if ('Notification' in window && Notification.permission === 'granted') pwaXinQuyenThongBao(0); }, 1500); } catch (e) { }
   try { qdGan(); } catch (e) { }
+  setTimeout(vgbNapHang, 2000);
 }
 
 async function __boot(){

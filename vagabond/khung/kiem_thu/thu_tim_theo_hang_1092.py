@@ -1,0 +1,98 @@
+# -*- coding: utf-8 -*-
+"""Ca kiểm v1092: gõ tên hãng thì ra món, dù hãng nằm ở ô Thương hiệu chứ không ở tên.
+
+Anh Việt hỏi 27/12/2026: "Dù là ở ô hãng nhưng mà khi tìm keyword thì vẫn ra đúng không?".
+Dữ liệu giả cùng dạng, hãng giả, không chép từ site.
+"""
+
+import json
+import os
+import subprocess
+import unittest.mock as um
+
+from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
+
+frappe = gia_lap()
+
+from vagabond import tim_kiem as K, tim_mon as T, tra_ton, xuat_kho  # noqa: E402
+
+BEP = os.path.join(os.path.dirname(os.path.abspath(K.__file__)), "public", "js", "bep")
+C = "vgb_ma_chung"
+DONG = [
+	{"name": "MON00001", K.O_HANG: "Hãng Sao; Biển Xanh", C: ""},
+	{"name": "MON00002", K.O_HANG: "Đồng Nội", C: "MON00001"},
+	{"name": "MON00003", K.O_HANG: "Cũ Kỹ", C: "MON00001", "disabled": 1},
+	{"name": "MON00004", K.O_HANG: "Hãng Sao", C: ""},
+	{"name": "MON00005", K.O_HANG: "", C: "MON00001"},
+]
+TEN = {"MON00001": "Kem sữa béo", "MON00002": "Kem sữa béo loại hộp", "MON00003": "Kem sữa béo bản cũ",
+	"MON00004": "Phụ gia bánh mì"}
+
+
+@ca("v1092 mã chung nhận hãng của mã đã gom, bỏ hãng của mã đã ngừng")
+def _ghep():
+	h = K.ghep_hang(DONG, C)
+	la("mã chung", h["MON00001"], "Hãng Sao; Biển Xanh; Đồng Nội")
+	la("mã đã ngừng vẫn giữ hãng của mình", h["MON00003"], "Cũ Kỹ")
+	dung("mã không khai hãng thì không có", "MON00005" not in h)
+
+
+def _theo_hang(q):
+	goi = []
+
+	def get_all(dt, filters=None, **k):
+		goi.append(dt)
+		return [frappe._dict(name=m, item_name=TEN[m]) for m in filters["name"][1]]
+	with um.patch.object(K, "hang_cua_mon", lambda: K.ghep_hang(DONG, C)), \
+			um.patch.object(K.frappe, "get_all", get_all, create=True):
+		return K.ma_theo_hang(q), goi
+
+
+@ca("v1092 gõ hãng, gõ tên kèm hãng đều ra; chữ không phải hãng thì không hỏi thêm")
+def _tim_hang():
+	la("hãng", _theo_hang("hang sao")[0], ["MON00001", "MON00004"])
+	la("tên kèm hãng", _theo_hang("kem biển xanh")[0], ["MON00001"])
+	la("hãng của mã đã gom ra cả mã chung", _theo_hang("dong noi")[0], ["MON00001", "MON00002"])
+	la("đúng hãng, sai tên", _theo_hang("phụ gia biển xanh")[0], [])
+	la("không đụng hãng nào", _theo_hang("bột mì"), ([], []))
+	la("gõ rỗng", _theo_hang("  ")[0], [])
+
+
+@ca("v1092 ô chọn ERPNext: mã theo hãng đứng sau, vẫn qua bộ lọc của hàm gốc, cắt trang không lặp")
+def _desk():
+	bang = [["MON00001", "Kem sữa béo"], ["MON00004", "Phụ gia bánh mì"]]  # MON00002 bị bộ lọc loại
+
+	def goi(t, s, n):
+		return [h for h in bang if t.lower() in " ".join(h).lower()][s:s + n if n else None]
+	hang = ["MON00001", "MON00002", "MON00004"]
+	la("mã bị lọc không lọt", [h[0] for h in T.gop_hang([], goi, hang, 0, 20)], ["MON00001", "MON00004"])
+	la("không lặp mã đã có", [h[0] for h in T.gop_hang([bang[1]], goi, hang, 0, 20)], ["MON00004", "MON00001"])
+	la("trang 1", [h[0] for h in T.gop_hang([], goi, hang, 0, 1)], ["MON00001"])
+	la("trang 2", [h[0] for h in T.gop_hang([], goi, hang, 1, 1)], ["MON00004"])
+
+
+@ca("v1092 lọc tại chỗ ở máy chủ (Tồn kho, tìm hàng xuất kho) nhận hãng")
+def _loc_py():
+	r = [{"ten": "Kem sữa béo", "ma": "MON00001", "hang": "Biển Xanh", "ton": 1}, {"ten": "Bột", "ma": "MON00009", "ton": 1}]
+	la("tồn kho", [x["ma"] for x in tra_ton.loc(r, tim="bien xanh")], ["MON00001"])
+	la("xuất kho", [x["ma"] for x in xuat_kho.loc_va_xep(r, "bien xanh")], ["MON00001"])
+
+
+@ca("v1092 app: vgbKhop thấy MÃ trong mảng thì tính cả hãng, chưa nạp hãng vẫn tìm theo tên")
+def _js():
+	nen = open(os.path.join(BEP, "00-nen.js"), encoding="utf-8").read()
+	gom = open(os.path.join(BEP, "70-gom-mua.js"), encoding="utf-8").read()
+
+	def ham(nguon, ten):
+		i = nguon.index("function %s(" % ten)
+		return nguon[i:nguon.index("\n}", i) + 2]
+	js = "\n".join([ham(nen, "vgbChuan"), ham(nen, "vgbKhop"), ham(gom, "khmLoc")]) + """
+var ra = [vgbKhop(['Kem sữa béo', 'MON00001'], 'bien xanh'), vgbKhop(['Kem sữa béo', 'MON00001'], 'kem')];
+vgbKhop.hang = { MON00001: 'Biển Xanh' };
+ra.push(vgbKhop(['Kem sữa béo', 'MON00001'], 'kem bien xanh'), vgbKhop(['Bột', 'MON00002', null], 'bien xanh'),
+  vgbKhop(['Bột', 'toString'], 'native'),
+  khmLoc('nvl', [{ ten: 'Kem', ma: 'MON00001', dung_cho: ['Bánh A'] }, { ten: 'Bột', ma: 'MON00002' }], '', 'bien xanh').length);
+console.log(JSON.stringify(ra));"""
+	r = subprocess.run(["node", "-e", js], capture_output=True, text=True)
+	la("lỗi node", r.stderr, "")
+	la("kết quả", json.loads(r.stdout), [False, True, True, False, False, 1])

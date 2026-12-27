@@ -570,7 +570,7 @@ function mfgPickItem(title, groups, onPick) {
   var box = document.createElement('div'); box.className = 'shb';
   box.innerHTML = '<div class="shh"><b>' + h(title) + '</b><div class="x">&times;</div></div>' +
     '<div style="padding:10px 14px 6px;display:flex;gap:8px;align-items:center">' +
-    '<input class="nt" id="mpq" placeholder="Gõ tên hoặc mã (từ 2 ký tự)" style="height:46px;padding:0 12px;flex:1">' +
+    '<input class="nt" id="mpq" placeholder="Gõ tên, hãng hoặc mã" style="height:46px;padding:0 12px;flex:1">' +
     '<button class="sbtn" id="mpsc" aria-label="Quét mã" style="width:46px;height:46px;flex:0 0 46px">&#128247;</button></div>' +
     '<div class="shl" style="min-height:170px"></div>';
   ov.appendChild(box); document.body.appendChild(ov);

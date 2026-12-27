@@ -1825,7 +1825,7 @@ function kkDraw(keepScroll) {
     (kk.rows.filter(kkHasLech).length ? '<div class="chip' + (kk.tab === 'lech' ? ' on' : '') + '" data-t="lech">Lệch tồn (' + kk.rows.filter(kkHasLech).length + ')</div>' : '') +
     '</div>';
 
-  var srch = srchBox('kkq', kk.tab === 'chua' ? 'Tìm theo tên hoặc mã để thêm' : 'Tìm theo tên hoặc mã hàng', kk.q, live);
+  var srch = srchBox('kkq', kk.tab === 'chua' ? 'Tìm theo tên, hãng hoặc mã để thêm' : 'Tìm theo tên, hãng hoặc mã', kk.q, live);
 
   var listHtml = '';
   if (kk.tab === 'chua') {

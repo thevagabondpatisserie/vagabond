@@ -399,7 +399,7 @@ async function drawPick(fetch) {
   var selHtml = '<div class="selw" id="selw"' + (nsel ? '' : ' style="display:none"') + '>' + selInner() + '</div>';
   var html = '<div class="card"><div class="fld" data-g><div class="fi">🏷️</div><div class="ft">' +
     '<div class="fl">Nhóm hàng hoá</div><div class="fv">' + h(pick.group || 'Tất cả') + '</div></div><div class="fc">&#8250;</div></div></div>' +
-    srchBox('pq', 'Tìm theo tên hoặc mã', pick.q, true) + selHtml +
+    srchBox('pq', 'Tìm theo tên, hãng hoặc mã', pick.q, true) + selHtml +
     (d.type === 'Manufacture' ? '<button class="btn gh" id="p2goi" style="margin-bottom:9px">✨ Gợi ý từ hệ thống</button>' : '') +
     '<button class="btn gh" id="p2tpl" style="margin-bottom:12px">📋 Lấy từ mẫu đã lưu</button>' +
     (rows.length ? '<div class="lst">' + rows.map(function (it) {

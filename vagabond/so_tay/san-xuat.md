@@ -1275,11 +1275,11 @@ Trước đây: số BTP đổi mà không biết ai đổi. Từ nay: dưới B
 - Sửa ô Bếp làm là máy trừ vỏ, nhật ký ghi tên người sửa và bảng Kiểm bánh nguồn.
 
 ## Tìm mã hàng trong ô chọn: gõ vài chữ đầu
-Từ khoá: tìm mã, ô chọn mã hàng, gõ không ra, tìm món, bảng nguyên liệu công thức, sai chính tả
+Từ khoá: tìm mã, ô chọn mã hàng, gõ không ra, tìm món, tìm theo hãng, tên hãng, thương hiệu, bảng nguyên liệu công thức, sai chính tả
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Bếp, Kho, Kế toán, Thu mua | Ô chọn mã hàng trên Desk: công thức, phiếu kho, đơn mua, hoá đơn | Gõ vài chữ đầu của tên |
+| Bếp, Kho, Kế toán, Thu mua | Ô tìm món trên app; ô chọn mã hàng trên máy tính bàn: công thức, phiếu kho, đơn mua, hoá đơn | Gõ vài chữ đầu của tên hoặc tên hãng |
 
 Trước đây: ô chọn chỉ ra món khi chữ gõ đứng liền nhau đúng như trong tên, nên gõ "pitaschio s" không ra "Pistachio sponge". Từ nay: gõ vài chữ đầu của từng chữ, cách nhau dấu cách, không cần đúng thứ tự, không cần dấu.
 
@@ -1291,7 +1291,8 @@ Trước đây: ô chọn chỉ ra món khi chữ gõ đứng liền nhau đúng
 **Lưu ý**
 - Món có tên khớp nguyên chuỗi vẫn đứng đầu như trước.
 - Các chữ quen viết sai trước đây (pitaschio, creamux, daquoise...) vẫn tìm ra món đã đổi sang tên đúng.
-- Gõ một chữ thì ô chọn chạy y như cũ.
+- Gõ tên hãng cũng ra món, dù tên món không ghi hãng. Gõ Anchor ra Whipping cream, gõ "whipping anchor" cũng được.
+- Hãng lấy từ ô Thương hiệu của mã hàng. Gõ hãng mà không ra thì báo Kế toán ghi thêm hãng vào ô đó.
 
 ## Hộp, túi trong công thức bánh trừ ở kho nhận bánh
 Từ khoá: bao bì, hộp bánh, túi bánh, Bûche, trừ hộp, xoá dòng bao bì, Kho Sales, hoàn tất lệnh
