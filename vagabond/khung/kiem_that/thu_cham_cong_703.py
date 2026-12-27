@@ -273,7 +273,9 @@ def _tu_duyet_978():
 			frappe.db.set_value(cc.DT_LICH, m, "trang_thai", cc.DA_GUI)
 		for i, h in enumerate(ho):
 			dy = dict(du, vi_tri=0) if i == 5 else du
-			r = cc._cham(h, dy, cd, tb[i], None, None, None, "Máy thử", bay_gio="%s 06:0%d:00" % (nay, i))
+			# Người 5: đơn cũ, chấm trước v1101 lúc tắt đồng ý vẫn chấm được. Từ v1101 chặn, xem thu_lich_tu_chay_955.
+			with patch.object(cc, "dong_y_tat", lambda *a: []):
+				r = cc._cham(h, dy, cd, tb[i], None, None, None, "Máy thử", bay_gio="%s 06:0%d:00" % (nay, i))
 			la("lượt %d ghi, chờ duyệt" % i, (r["ok"], r["cho_xac_nhan"]), (1, 1))
 		don = [frappe.db.get_value(yc.DT, {"nhan_vien": x, "loai": "xac_nhan"}, "name") for x in nv]
 		for m in don:

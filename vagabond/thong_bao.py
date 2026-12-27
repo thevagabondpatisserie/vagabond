@@ -116,13 +116,13 @@ def _kiem_nguoi_nhan():
 	frappe.throw("Tài khoản chưa có hồ sơ nhân sự nên chưa bật thông báo được. Báo Kế toán.", frappe.PermissionError)
 
 
-def _hoi_vi_tri():
-	"""1 khi nên hỏi quyền vị trí: người có chấm công và chưa từ chối cho ghi vị trí ở màn Chấm công."""
+def _nhac_cham_cong():
+	"""Phần chấm công của hộp nhắc mỗi lần vào app: nên hỏi quyền vị trí không, và mục đồng ý nào đang tắt
+	mà Cài đặt chấm công cần (v1101). Người chưa có hồ sơ nhân viên thì không hỏi gì."""
 	from vagabond import cham_cong as cc
 
 	hs = cc.toi()
-	dy = cc.dong_y_cua(hs) if hs else None
-	return 1 if hs and (dy is None or dy.get("vi_tri")) else 0
+	return cc.nhac_dong_y(cc.dong_y_cua(hs), cc._cd()) if hs else {"hoi_vi_tri": 0, "dong_y_tat": []}
 
 
 def _cai_dat():
@@ -300,8 +300,8 @@ def tinh_hinh():
 	except Exception:
 		cong = ""
 	return {
+		**_nhac_cham_cong(),
 		"may_cua_toi": len(_ds_dang_ky(frappe.session.user)),
-		"hoi_vi_tri": _hoi_vi_tri(),
 		"co_thu_vien": co_thu_vien,
 		"co_khoa": 1 if cong else 0,
 		"tong_may": frappe.db.count(DT_DK, {"con_dung": 1}),

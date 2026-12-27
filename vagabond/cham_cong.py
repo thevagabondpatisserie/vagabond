@@ -25,6 +25,7 @@ import re
 
 PHIEN_BAN_DONG_Y = "CC-1 (28/11/2026)"
 O_DONG_Y = ("anh", "vi_tri", "thiet_bi")
+TEN_DONG_Y = {"anh": "chụp ảnh khuôn mặt", "vi_tri": "ghi vị trí và địa chỉ mạng", "thiet_bi": "đăng ký thiết bị"}
 
 KIEM = ("wifi_dinh_vi", "wifi", "dinh_vi")
 TEN_KIEM = {"wifi_dinh_vi": "Wifi công ty + Định vị", "wifi": "Chỉ Wifi công ty", "dinh_vi": "Chỉ định vị"}
@@ -736,12 +737,32 @@ def ly_do_ngoai(kiem, co_vi_tri, gan):
 
 
 def dong_y_tat(dy, cd):
-	"""THUẦN (v978): mục đồng ý đang tắt làm MỌI lượt chấm phải chờ quản lý xác nhận, theo cài đặt
-	đang dùng. Mục tắt mà cài đặt không cần tới thì không kể. Chưa trả lời lời đồng ý thì rỗng (màn hỏi)."""
+	"""THUẦN (v978, v1101): mục đồng ý đang tắt mà cài đặt đang dùng cần tới: chưa bật lại thì không Vào ca, Ra ca được. Mục tắt mà cài đặt không cần tới thì không kể. Chưa trả lời lời đồng ý thì rỗng (màn hỏi)."""
 	if not dy:
 		return []
 	can = {"anh": cd.get("chup_anh"), "vi_tri": cd.get("kiem") in ("wifi_dinh_vi", "wifi", "dinh_vi"), "thiet_bi": cd.get("chi_thiet_bi")}
 	return [k for k in O_DONG_Y if can[k] and not dy.get(k)]
+
+
+def cau_thieu_dong_y(tat):
+	"""THUẦN (v1101, anh Việt 27/12/2026: không đồng ý thì không được vào ca, không được ra ca, thôi cho chấm
+	rồi chờ quản lý duyệt)."""
+	return "Bạn chưa đồng ý %s nên chưa chấm công được. Ở màn Chấm công bấm Xem lại lựa chọn, bật đủ rồi chấm lại." % ", ".join(
+		TEN_DONG_Y[k] for k in tat) if tat else ""
+
+
+def nhac_dong_y(dy, cd):
+	"""THUẦN (v1101): hộp nhắc mỗi lần vào app cần gì về chấm công. Đang tắt mục ghi vị trí thì chưa hỏi quyền
+	vị trí của máy, nhưng mục đó phải nằm trong dong_y_tat để hộp nhắc đồng ý trước."""
+	return {"hoi_vi_tri": 1 if dy is None or dy.get("vi_tri") else 0, "dong_y_tat": dong_y_tat(dy, cd)}
+
+
+def them_dong_y(dy, muc, luc_bam):
+	"""THUẦN (v1101): bật thêm đúng các mục người đó vừa bấm đồng ý, mục khác giữ nguyên."""
+	d = dict(dy)
+	d.update({k: 1 for k in O_DONG_Y if k in muc})
+	d["luc"] = luc_bam
+	return d
 
 
 def diem_quanh(diem_ds, vi_do, kinh_do):
@@ -777,7 +798,7 @@ def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y, di_dong=""):
 	if dung_wifi:
 		khop = [d for d in diem_ds if ip and ip in (d.get("ip") or [])]
 		if khong_dong_y_vt:
-			dk.append({"k": "wifi", "ok": 0, "chu": "Wifi công ty", "cach": "Bạn chưa đồng ý ghi địa chỉ mạng: lượt chấm chờ quản lý xác nhận."})
+			dk.append({"k": "wifi", "ok": 0, "chu": "Wifi công ty", "cach": "Bạn chưa đồng ý ghi địa chỉ mạng: bật lại mới chấm được."})
 			ly_do_duyet.append("không đồng ý ghi mạng")
 		elif khop:
 			diem_khop = khop[0]["ma"]
@@ -795,7 +816,7 @@ def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y, di_dong=""):
 			dk.append({"k": "wifi", "ok": 0, "chu": "Wifi công ty", "cach": CAU_NOI_WIFI if cd["ngoai_vi_tri_cho_duyet"] else CAU_CHAN_WIFI})
 	if dung_dv:
 		if khong_dong_y_vt:
-			dk.append({"k": "vi_tri", "ok": 0, "chu": "Đúng vị trí", "cach": "Bạn chưa đồng ý ghi vị trí: lượt chấm chờ quản lý xác nhận."})
+			dk.append({"k": "vi_tri", "ok": 0, "chu": "Đúng vị trí", "cach": "Bạn chưa đồng ý ghi vị trí: bật lại mới chấm được."})
 			if "không đồng ý ghi mạng" not in ly_do_duyet:
 				ly_do_duyet.append("không đồng ý ghi vị trí")
 		elif vi_do is None or kinh_do is None:
@@ -815,7 +836,7 @@ def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y, di_dong=""):
 				dk.append({"k": "vi_tri", "ok": 0, "chu": "Đúng vị trí", "cach": cach})
 	if cd["chi_thiet_bi"]:
 		if not (dong_y or {}).get("thiet_bi"):
-			dk.append({"k": "thiet_bi", "ok": 0, "chu": "Thiết bị đúng", "cach": "Bạn chưa đồng ý đăng ký thiết bị: lượt chấm chờ quản lý xác nhận."})
+			dk.append({"k": "thiet_bi", "ok": 0, "chu": "Thiết bị đúng", "cach": "Bạn chưa đồng ý đăng ký thiết bị: bật lại mới chấm được."})
 			ly_do_duyet.append("không đồng ý đăng ký thiết bị")
 		elif tb_tt == "dung":
 			dk.append({"k": "thiet_bi", "ok": 1, "chu": "Thiết bị đúng", "cach": ""})
@@ -2079,6 +2100,28 @@ def dong_y(anh=0, vi_tri=0, thiet_bi=0):
 
 
 @frappe.whitelist(methods=["POST"])
+def dong_y_them(muc=None):
+	"""v1101: bấm Đồng ý ở hộp nhắc lúc vào app. Chỉ bật các mục có trong hộp, không tắt mục nào. Đọc lại
+	lựa chọn sau khi khoá dòng để không đè lựa chọn vừa lưu ở máy khác. Trả phần còn phải nhắc."""
+	hs = toi()
+	if not hs:
+		frappe.throw("Tài khoản chưa nối với hồ sơ nhân viên nên chưa chấm công được. Báo Phòng Nhân sự.")
+	try:
+		ds = json.loads(muc or "[]")
+	except ValueError:
+		ds = None
+	if not isinstance(ds, list) or not ds or [k for k in ds if k not in O_DONG_Y]:
+		frappe.throw("Không rõ mục đồng ý. Mở lại app rồi bấm lại.")
+	dt = "Vagabond Ho So Nhan Su"
+	dy = dong_y_cua({"cc_dong_y": frappe.db.get_value(dt, hs.name, "cc_dong_y", for_update=True)})
+	if not dy:
+		frappe.throw("Mở màn Chấm công, đọc và bấm đồng ý lần đầu ở đó.")
+	dy = them_dong_y(dy, ds, str(_bay_gio()))
+	frappe.db.set_value(dt, hs.name, "cc_dong_y", json.dumps(dy), update_modified=False)
+	return nhac_dong_y(dy, _cd())
+
+
+@frappe.whitelist(methods=["POST"])
 def cham(tb=None, vi_do=None, kinh_do=None, anh=None, ten_tb=None, y=None, ca=None):
 	"""Bấm nút chấm công. Khoá theo người (hai lần bấm liên tiếp chỉ ghi một lượt), tính lại điều
 	kiện ở máy chủ, chọn ca theo luật iPOS, ghi lượt chấm có ảnh. ca (v1057): nút lúc bấm là Ra ca của ca này."""
@@ -2110,6 +2153,10 @@ def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None, y=None, ca=
 		fields=["name", "loai", "lich_ca", "luc", "cho_xac_nhan"], limit_page_length=1, order_by="luc desc")
 	if vua:
 		return bien_nhan_lap(vua[0], bg)
+	tat = dong_y_tat(dy, cd)
+	if tat:
+		# Chặn trước mọi lần ghi: chưa đăng ký thiết bị, chưa tạo ca phát sinh, chưa có đơn chờ duyệt nào.
+		frappe.throw(cau_thieu_dong_y(tat))
 	from vagabond import cham_hoi
 	cham_hoi.danh_tc(dong)
 	viec, r, r2 = theo_y(y, *chon_ca_cham(dong, bg, cd), dong, bg, cd)
@@ -2151,8 +2198,7 @@ def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None, y=None, ca=
 		frappe.throw(dk["chan"])
 	if cd["chup_anh"] and dy.get("anh") and not anh:
 		frappe.throw("Chụp một ảnh khuôn mặt để chấm công.")
-	cho_xn = dk["cho_duyet"] or (cd["chup_anh"] and not dy.get("anh"))
-	ld_xn = dk["ly_do_duyet"] or ("không đồng ý chụp ảnh" if cho_xn else "")
+	cho_xn, ld_xn = dk["cho_duyet"], dk["ly_do_duyet"]
 	if viec == "ra" and r.get("nghi_tu"):
 		# Nghỉ giữa ca mà không bấm Vào lại: giờ quay lại không có bằng chứng nên người duyệt xem. Từ chối thì ca tính
 		# tới lúc bắt đầu nghỉ (ra_du_phong).
