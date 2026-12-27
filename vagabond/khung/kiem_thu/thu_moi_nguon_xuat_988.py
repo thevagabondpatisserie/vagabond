@@ -136,9 +136,11 @@ def _mst():
 	cay.body = [n for n in cay.body if isinstance(n, ast.ClassDef)]
 	g.update(Document=object, frappe=types.SimpleNamespace(throw=nem))
 	exec(compile(cay, "hd", "exec"), g)
-	for so, duoc in (("0" * 10, 1), ("0" * 12, 1), ("0" * 10 + "-001", 1), ("0" * 11, 0), ("", 0), ("0" * 14, 0)):
+	# v1118: không có mã số thuế thì có tên là nhận; có tên mà mã gõ dở vẫn chặn.
+	for so, ten, duoc in (("0" * 10, "", 1), ("0" * 12, "", 1), ("0" * 10 + "-001", "", 1), ("0" * 11, "", 0), ("", "", 0), ("0" * 14, "", 0),
+			("", "Trường Mẫu", 1), ("0" * 11, "Trường Mẫu", 0)):
 		d = g["VagabondHoaDon"]()
-		d.ma_so_thue = so
+		d.ma_so_thue, d.ten_cong_ty = so, ten
 		try:
 			d.validate()
 			ra = 1

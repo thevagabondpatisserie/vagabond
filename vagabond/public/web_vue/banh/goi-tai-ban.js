@@ -170,7 +170,8 @@ export const MAU_GOI_BAN_NOI = `
           <div id="gbWebVatKhoi" v-if="G.web.vat">
             <div class="fld"><label for="gb-web-mst"><span>{{ t('dat_banh_bf1686a9c','Mã số thuế') }}</span></label>
               <input id="gb-web-mst" inputmode="numeric" maxlength="14" autocomplete="off" :placeholder="t('dat_banh_980763cf3','10 hoặc 13 số')" v-model="G.web.mst" @input="gb.traMstWeb()">
-              <div class="hint" id="gbWebMstBao" :class="G.web.mstLoai">{{ G.web.mstBao || t('dat_banh_e90c92c6b','Gõ đủ mã số thuế, hệ thống sẽ tra tên công ty.') }}</div></div>
+              <div class="hint" id="gbWebMstBao" :class="G.web.mstLoai">{{ G.web.mstBao || t('dat_banh_e90c92c6b','Gõ đủ mã số thuế, hệ thống sẽ tra tên công ty.') }}</div>
+              <div class="hint">{{ t('mst_khong_co','Đơn vị không có mã số thuế (cơ quan nhà nước, trường học, hội, tổ chức nước ngoài) vui lòng để trống ô này, điền tên và địa chỉ.') }}</div></div>
             <div class="fld"><label for="gb-web-cty"><span>{{ t('dat_banh_24db39d3b','Tên công ty') }}</span></label>
               <input id="gb-web-cty" maxlength="200" autocomplete="organization" :placeholder="t('dat_banh_e22f738f9','Tự điền sau khi tra mã số thuế')" v-model="G.web.cty"></div>
             <div class="fld"><label for="gb-web-dc-cty"><span>{{ t('dat_banh_8f0343ae6','Địa chỉ trên hoá đơn') }}</span></label>

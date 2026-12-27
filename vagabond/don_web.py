@@ -772,7 +772,8 @@ def luu_hoa_don_cong_ty(ban_ghi):
 		return
 	snap = json.loads(ban_ghi.snapshot or "{}")
 	hd = snap.get("hoa_don") or None
-	if not hd or not _chu_so(hd.get("tax_code")):
+	# v1118: đơn vị không có mã số thuế thì chỉ cần tên.
+	if not hd or not (_chu_so(hd.get("tax_code")) or (hd.get("name") or "").strip()):
 		return
 	ma_don = str(ban_ghi.pancake_display_id)
 	ten = frappe.db.get_value("Vagabond Hoa Don", {"ma_don": ma_don}, "name")

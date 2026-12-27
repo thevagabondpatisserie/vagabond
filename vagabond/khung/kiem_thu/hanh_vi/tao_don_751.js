@@ -96,10 +96,10 @@ var ctx = {
   htkODay: function () { return true; }, htkGiuCu: function (cu, m2) { return m2; },
   htkHen: function (el, ms, f) { ctx._henChat = f; }
 };
-ctx.vgbODangGo = function () { return null; }; ctx.vgbVeGiuO = function (g, html) { g.innerHTML = html; return false; };
+ctx.XHD_NHAC_MST = 'nhắc'; ctx.vgbODangGo = function () { return null; }; ctx.vgbVeGiuO = function (g, html) { g.innerHTML = html; return false; };
 vm.createContext(ctx);
 vm.runInContext(dongVar('HTK_XONG') + dongVar('HTK_TAY') + dongVar('HTK_S2') + dongVar('HTK_SUA') + dongVar('HTK_O_DOI') + dongVar('HTK_LAP_LAI') + dongVar('HTK_DAU') + khoiNhap() + ['htkLuuNhap', 'htkLapLai', 'htkGopDau', 'htkDatDiaChi', 'htkVeKhach', 'htkChanNut', 'htkTaoDon', 'htkTaoDonLai', 'htkVeDon', 'htkVeTong',
-  'htkLayCongTy', 'htkTenCh', 'htkOThieu', 'htkOCua', 'htkOTim', 'htkDanhDau', 'htkTenTran', 'htkNhanGoi', 'htkHangGoi', 'htkGhepAi', 'htkBoAi', 'htkGoiYMon', 'htkGiaMon', 'htkLaDiaNia', 'htkDatDiaNia', 'htkDiaNia', 'htkThemMonGoiY', 'htkLocGoiY', 'htkSalesChon', 'htkKhoaNhap', 'htkSao', 'htkThayP', 'htkGop3', 'htkGiuTro', 'htkSuaTay', 'htkBoSua', 'htkDoiAi', 'htkApDoi', 'htkApTuDien', 'htkFormDiaChi', 'htkNhom', 'htkNhomKhoa', 'htkXong', 'htkMocKhach', 'htkTheoKhach', 'htkMoc', 'htkMocCu', 'htkVeCho', 'htkNapHt', 'htkLuotNgang', 'htkNhapSang', 'htkMay'].map(cat).join('\n') +
+  'htkLayCongTy', 'htkCungCty', 'htkTenCh', 'htkOThieu', 'htkOCua', 'htkOTim', 'htkDanhDau', 'htkTenTran', 'htkNhanGoi', 'htkHangGoi', 'htkGhepAi', 'htkBoAi', 'htkGoiYMon', 'htkGiaMon', 'htkLaDiaNia', 'htkDatDiaNia', 'htkDiaNia', 'htkThemMonGoiY', 'htkLocGoiY', 'htkSalesChon', 'htkKhoaNhap', 'htkSao', 'htkThayP', 'htkGop3', 'htkGiuTro', 'htkSuaTay', 'htkBoSua', 'htkDoiAi', 'htkApDoi', 'htkApTuDien', 'htkFormDiaChi', 'htkNhom', 'htkNhomKhoa', 'htkXong', 'htkMocKhach', 'htkTheoKhach', 'htkMoc', 'htkMocCu', 'htkVeCho', 'htkNapHt', 'htkLuotNgang', 'htkNhapSang', 'htkMay'].map(cat).join('\n') +
   '\nthis.htkVeKhach = htkVeKhach; this.htkFormDiaChi = htkFormDiaChi; this.htkOTim = htkOTim; this.htkNapHt = htkNapHt; this.htkLuotNgang = htkLuotNgang; this.htkMay = htkMay;', ctx);
 
 var goiHt = [];

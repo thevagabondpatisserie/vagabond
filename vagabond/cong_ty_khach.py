@@ -2,7 +2,7 @@
 """v1059: công ty hay xuất hoá đơn của khách (anh Việt 25/12/2026: "Trong phần thông tin của khách hàng anh cũng muốn
 là phải lưu luôn cả thông tin mà khách hay xuất hóa đơn, đó là thông tin công ty của khách").
 
-Hai nguồn, gộp theo mã số thuế:
+Hai nguồn, gộp theo mã số thuế; cơ quan nhà nước, trường, hội, khách nước ngoài không có mã (v1118) thì gộp theo tên:
 - hoá đơn bán của khách ở MỌI kênh (quầy, web, chat): đọc thẳng ô người mua trên hoá đơn, nên khách cũ có ngay,
   không ai phải nhập lại; số lần và lần cuối luôn đếm từ đây;
 - sổ Vagabond Cong Ty Khach: Sales thêm, sửa tay, và đơn lên từ Chat tư vấn khách có xuất hoá đơn. Sổ thắng hoá đơn cũ.
@@ -26,25 +26,35 @@ def so_mst(s):
 	return re.sub(r"\D", "", str(s or ""))
 
 
+def khoa_cua(mst, ten):
+	"""THUẦN: khoá của một công ty trong danh sách: mã số thuế, không có mã thì tên viết hoa không dấu."""
+	from vagabond.hoa_don_vat import _got
+
+	k = so_mst(mst)
+	return k if k.strip("0") else ("TEN:" + _got(ten) if _got(ten) else "")
+
+
 def gop(hoa_don, so):
 	"""THUẦN: danh sách công ty của khách. hoa_don: dòng hoá đơn MỚI NHẤT TRƯỚC (mst, ten_cty, dia_chi, email, ngay).
 	so: dòng trong sổ. Mặc định trước, rồi công ty xuất nhiều lần, rồi lần xuất gần nhất."""
 	ra = {}
+	# Hoá đơn không có mã số thuế phần lớn là tên cá nhân: chỉ đếm khi Sales đã ghi đúng tên đó vào sổ.
+	co_so = {khoa_cua(r.get("mst"), r.get("ten_cty")) for r in so}
 	for r in hoa_don:
-		k = so_mst(r.get("mst"))
-		if len(k) not in DO_DAI_MST:
+		k = khoa_cua(r.get("mst"), r.get("ten_cty"))
+		if len(k) not in DO_DAI_MST if not k.startswith("TEN:") else k not in co_so:
 			continue
-		x = ra.setdefault(k, {"mst": k, "ten_cty": "", "dia_chi": "", "email": "", "mac_dinh": 0, "so_lan": 0, "lan_cuoi": "", "ma": ""})
+		x = ra.setdefault(k, {"mst": "" if k.startswith("TEN:") else k, "ten_cty": "", "dia_chi": "", "email": "", "mac_dinh": 0, "so_lan": 0, "lan_cuoi": "", "ma": ""})
 		x["so_lan"] += 1
 		x["lan_cuoi"] = max(x["lan_cuoi"], str(r.get("ngay") or "")[:10])
 		for o in O:
 			x[o] = x[o] or str(r.get(o) or "").strip()
 	for r in so:
-		k = so_mst(r.get("mst"))
+		k = khoa_cua(r.get("mst"), r.get("ten_cty"))
 		if cint(r.get("an")):
 			ra.pop(k, None)
 			continue
-		x = ra.setdefault(k, {"mst": k, "so_lan": 0, "lan_cuoi": ""})
+		x = ra.setdefault(k, {"mst": "" if k.startswith("TEN:") else k, "so_lan": 0, "lan_cuoi": ""})
 		# Ô Sales để trống trong sổ là chủ ý (ví dụ khách bỏ email cũ): giữ trống, không lấy lại của hoá đơn cũ.
 		x.update({o: str(r.get(o) or "").strip() for o in O})
 		x.update({"mac_dinh": cint(r.get("mac_dinh")), "ma": r.get("name") or ""})
@@ -53,14 +63,19 @@ def gop(hoa_don, so):
 
 
 def sach(d):
-	"""THUẦN: (ô đã làm sạch, câu lỗi). Mã số thuế là khoá nên phải đúng dạng; tên bắt buộc để in được hoá đơn."""
-	x = {"mst": so_mst(d.get("mst")), "ten_cty": str(d.get("ten_cty") or "").strip()[:140],
+	"""THUẦN: (ô đã làm sạch, câu lỗi). Mã số thuế gõ thì phải đúng dạng, không có thì để trống; tên bắt buộc để in được hoá đơn."""
+	from vagabond import hoa_don_vat
+
+	mst, loi_mst = hoa_don_vat.doc_mst(d.get("mst"))
+	x = {"mst": so_mst(d.get("mst") if loi_mst else mst), "ten_cty": str(d.get("ten_cty") or "").strip()[:140],
 		"dia_chi": re.sub(r"\s+", " ", str(d.get("dia_chi") or "")).strip()[:500], "email": str(d.get("email") or "").strip()[:140],
 		"mac_dinh": 1 if cint(d.get("mac_dinh")) else 0}
-	if len(x["mst"]) not in DO_DAI_MST:
-		return x, "Mã số thuế phải có 10, 12 hoặc 13 chữ số."
+	if loi_mst:
+		return x, loi_mst
 	if not x["ten_cty"]:
 		return x, "Chưa có tên công ty. Bấm Tra để lấy theo mã số thuế, hoặc gõ tay."
+	if not x["mst"] and hoa_don_vat.thieu_ten_rieng(x["ten_cty"]):
+		return x, hoa_don_vat.LOI_TEN_CUT
 	if x["email"] and not re.match(r"^[^@\s,;]+@[^@\s,;]+\.[^@\s,;.]+$", x["email"]):
 		return x, "Email nhận hoá đơn chưa đúng. Ghi một địa chỉ, ví dụ ketoan@congty.vn, hoặc để trống."
 	return x, ""
@@ -71,15 +86,16 @@ def sach(d):
 def _hoa_don(khach):
 	"""Người mua là công ty trên các hoá đơn bán của khách, mới nhất trước. Mã khách lẻ dùng chung thì không đọc:
 	hoá đơn dưới mã đó là của nhiều người."""
+	from vagabond.ban_hang import XHD_MAC_DINH
 	from vagabond.khach_hang import la_khach_gop
 
 	if la_khach_gop(khach):
 		return []
 	cot = "name, vgb_xhd_mst mst, vgb_xhd_ten ten_cty, vgb_xhd_dia_chi dia_chi, vgb_xhd_email email, posting_date ngay, creation"
-	dk = "docstatus < 2 and ifnull(vgb_huy, 0) = 0 and ifnull(is_return, 0) = 0 and ifnull(vgb_xhd_mst, '') != ''"
+	dk = "docstatus < 2 and ifnull(vgb_huy, 0) = 0 and ifnull(is_return, 0) = 0 and (ifnull(vgb_xhd_mst, '') != '' or ifnull(vgb_xhd_ten, '') not in ('', %(md)s))"
 	return frappe.db.sql("""select %s from `tabSales Invoice` where customer = %%(k)s and %s
 		union select %s from `tabSales Invoice` where vgb_khach_no = %%(k)s and %s
-		order by ngay desc, creation desc limit 500""" % (cot, dk, cot, dk), {"k": khach}, as_dict=True)
+		order by ngay desc, creation desc limit 500""" % (cot, dk, cot, dk), {"k": khach, "md": XHD_MAC_DINH}, as_dict=True)
 
 
 def cua(khach):
@@ -97,9 +113,18 @@ def _khoa(khach):
 		frappe.throw("Chưa nối hồ sơ khách nên chưa lưu được thông tin công ty.")
 
 
+def _ma_so(khach, mst, ten):
+	"""Dòng trong sổ của một công ty: theo mã số thuế, không có mã thì theo tên. Gọi sau _khoa."""
+	if mst:
+		return frappe.db.get_value(DT, {"khach": khach, "mst": mst}, "name", for_update=True)
+	k = khoa_cua("", ten)
+	ds = frappe.db.sql("select name, ten_cty from `tab%s` where khach = %%s and ifnull(mst, '') = '' order by modified desc for update" % DT, khach, as_dict=True)
+	return next((r.name for r in ds if khoa_cua("", r.ten_cty) == k), None)
+
+
 def _ghi(khach, x, nguon):
-	"""Ghi một công ty vào sổ, một dòng cho mỗi mã số thuế. Gọi sau _khoa."""
-	ma = frappe.db.get_value(DT, {"khach": khach, "mst": x["mst"]}, "name", for_update=True)
+	"""Ghi một công ty vào sổ, một dòng cho mỗi mã số thuế (không có mã: mỗi tên). Gọi sau _khoa."""
+	ma = _ma_so(khach, x["mst"], x["ten_cty"])
 	d = frappe.get_doc(DT, ma) if ma else frappe.get_doc({"doctype": DT, "khach": khach, "nguon": nguon})
 	d.update(dict(x, an=0))
 	d.save(ignore_permissions=True)
@@ -117,7 +142,8 @@ def ghi_tu_don(khach, p):
 		return
 	_khoa(khach)
 	x.pop("mac_dinh")
-	cu = next((c for c in cua(khach) if c["mst"] == x["mst"]), None) or {}
+	k = khoa_cua(x["mst"], x["ten_cty"])
+	cu = next((c for c in cua(khach) if khoa_cua(c["mst"], c["ten_cty"]) == k), None) or {}
 	for o in O:
 		x[o] = x[o] or cu.get(o) or ""
 	if cu.get("ma") and all(x[o] == cu.get(o) for o in O):
@@ -126,8 +152,9 @@ def ghi_tu_don(khach, p):
 
 
 @frappe.whitelist(methods=["POST"])
-def luu(khach=None, du_lieu=None, mst_cu=None):
-	"""Sales thêm hoặc sửa một công ty. mst_cu: mã số thuế của dòng đang sửa; đổi mã thì dòng cũ rời danh sách."""
+def luu(khach=None, du_lieu=None, mst_cu=None, ten_cu=None):
+	"""Sales thêm hoặc sửa một công ty. mst_cu, ten_cu: mã số thuế và tên của dòng đang sửa; đổi mã (dòng không
+	có mã thì đổi tên) thì dòng cũ rời danh sách."""
 	from vagabond import hop_thu_khach
 
 	hop_thu_khach._kiem()
@@ -137,30 +164,31 @@ def luu(khach=None, du_lieu=None, mst_cu=None):
 		frappe.throw(loi)
 	_khoa(khach)
 	mst_cu = so_mst(mst_cu)
-	if mst_cu and mst_cu != x["mst"]:
-		_an(khach, mst_cu)
+	k_cu = khoa_cua(mst_cu, ten_cu)
+	if k_cu and k_cu != khoa_cua(x["mst"], x["ten_cty"]):
+		_an(khach, mst_cu, ten_cu)
 	_ghi(khach, x, "Chat tư vấn khách")
 	frappe.db.commit()
 	return {"ok": 1, "ds": cua(khach)}
 
 
-def _an(khach, mst):
-	ma = frappe.db.get_value(DT, {"khach": khach, "mst": mst}, "name", for_update=True)
-	d = frappe.get_doc(DT, ma) if ma else frappe.get_doc({"doctype": DT, "khach": khach, "mst": mst, "nguon": "Chat tư vấn khách"})
+def _an(khach, mst, ten=None):
+	ma = _ma_so(khach, mst, ten)
+	d = frappe.get_doc(DT, ma) if ma else frappe.get_doc({"doctype": DT, "khach": khach, "mst": mst, "ten_cty": str(ten or "").strip()[:140], "nguon": "Chat tư vấn khách"})
 	d.update({"an": 1, "mac_dinh": 0})
 	d.save(ignore_permissions=True)
 
 
 @frappe.whitelist(methods=["POST"])
-def bo(khach=None, mst=None):
-	"""Bỏ một công ty khỏi danh sách của khách. Hoá đơn cũ giữ nguyên; thêm lại cùng mã số thuế thì hiện lại."""
+def bo(khach=None, mst=None, ten=None):
+	"""Bỏ một công ty khỏi danh sách của khách. Hoá đơn cũ giữ nguyên; thêm lại cùng mã số thuế (không có mã: cùng tên) thì hiện lại."""
 	from vagabond import hop_thu_khach
 
 	hop_thu_khach._kiem()
 	mst = so_mst(mst)
-	if len(mst) not in DO_DAI_MST:
+	if len(mst) not in DO_DAI_MST if mst else not khoa_cua("", ten):
 		frappe.throw("Không tìm thấy công ty này trong danh sách của khách.")
 	_khoa(khach)
-	_an(khach, mst)
+	_an(khach, mst, ten)
 	frappe.db.commit()
 	return {"ok": 1, "ds": cua(khach)}

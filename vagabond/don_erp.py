@@ -97,7 +97,7 @@ def _doc_p(du_lieu):
 def _than(m, cu):
 	from vagabond.don_hang import _hoa_don_pancake
 
-	hd = _hoa_don_pancake({"tax_code": m.get("mst"), "name": m.get("ten_cty"), "address": m.get("dia_chi_cty"), "email": m.get("email_hd")}) if m.get("hd") else None
+	hd = _hoa_don_pancake({"tax_code": m.get("mst"), "name": m.get("ten_cty"), "address": m.get("dia_chi_cty"), "email": m.get("email_hd")}, True) if m.get("hd") else None
 	return t.than_don(m, cu, _ds_ch(), hd)
 
 

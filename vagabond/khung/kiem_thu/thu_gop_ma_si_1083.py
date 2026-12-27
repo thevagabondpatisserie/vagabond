@@ -222,7 +222,7 @@ def _():
 			mock.patch.object(sua_don.S, "than_sua_pancake", lambda b: b), \
 			mock.patch.object(sua_don.S, "lech_pancake", lambda *a: []), \
 			mock.patch.object(sua_don.D, "_ht", lambda ht, cot: _fr._dict()), \
-			mock.patch.object(sua_don.D, "nguon_chu", lambda h: ""), mock.patch.object(sua_don.D, "_hoa_don", lambda p: []), \
+			mock.patch.object(sua_don.D, "nguon_chu", lambda h: ""), mock.patch.object(sua_don.D, "_hoa_don", lambda p, so_erp=False: []), \
 			mock.patch.object(cua_don, "qua", lambda r: r), mock.patch.object(cua_don, "la_ma", lambda m: True), \
 			mock.patch.object(tang_qua_don, "_doc_don_pancake", lambda *a: {"items": []}), \
 			mock.patch.object(_fr.db, "get_value", lambda *a, **k: "Sales"), \

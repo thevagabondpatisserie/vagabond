@@ -145,7 +145,7 @@ function appMoi(canh) {
   /* v678: chip đối soát hỏi posLaCk (hai phương thức chuyển khoản). */
   vm.runInContext(layHam(doc('09-tinh-tien-quay.js'), 'posCfgCk') + '\n' + layHam(doc('09-tinh-tien-quay.js'), 'posLaCk'), g);
   var s08 = doc('08-doanh-so-sales.js');
-  vm.runInContext(layHam(s08, 'dsChip') + '\n' + layHam(s08, 'dsChips'), g);
+  vm.runInContext(layHam(s08, 'xhdCoNguoiMua') + '\n' + layHam(s08, 'dsChip') + '\n' + layHam(s08, 'dsChips'), g);
   return {
     g: g, tl: tl, mc: mc, tin: tin, tai: tai, hoi: hoi,
     tim: function (chon) { return tl.body.querySelectorAll(chon); },

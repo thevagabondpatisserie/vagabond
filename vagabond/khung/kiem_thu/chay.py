@@ -852,6 +852,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_menu_dat_truoc_1100,
 	# v1103 ảnh món Pancake: hết nửa tiếng vẫn trả bản đang nhớ, việc nền hỏi lại.
 	thu_anh_mon_nen_1103,
+	# v1118 xuất hoá đơn cho khách không có mã số thuế (anh Việt 27/12/2026).
+	thu_hoa_don_khong_mst_1118,
 )
 
 

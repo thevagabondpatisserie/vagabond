@@ -32,9 +32,10 @@
       '<div class="dong"><span>Ngày</span><b>' + h(ngay) + '</b></div>' +
       '<div class="dong"><span>Tổng tiền</span><b class="to">' + tien(b.grand_total) + ' đ</b></div></div>' +
       '<div class="card">' +
-      '<label>Mã số thuế (10, 12 hoặc 13 số)</label><input id="xMst" inputmode="numeric" value="' + h(b.vgb_xhd_mst) + '" placeholder="Nhập xong máy tự tra tên công ty">' +
+      '<label>Mã số thuế (10, 12 hoặc 13 số, nếu có)</label><input id="xMst" inputmode="numeric" value="' + h(b.vgb_xhd_mst) + '" placeholder="Nhập xong máy tự tra tên công ty">' +
       '<div class="bao" id="xBao"></div>' +
-      '<label>Tên pháp nhân trên hoá đơn</label><input id="xTen" value="' + h(b.vgb_xhd_ten) + '">' +
+      '<div class="bao">Đơn vị không có mã số thuế (cơ quan nhà nước, trường học, hội, tổ chức nước ngoài) vui lòng để trống ô này, điền tên và địa chỉ.</div>' +
+      '<label>Tên công ty hoặc cơ quan trên hoá đơn</label><input id="xTen" value="' + h(b.vgb_xhd_ten) + '">' +
       '<label>Địa chỉ trên hoá đơn</label><textarea id="xDc" rows="2">' + h(b.vgb_xhd_dia_chi) + '</textarea>' +
       '<label>Email nhận hoá đơn <span style="color:#ff8a95">*</span></label><input id="xEmail" type="email" value="' + h(b.vgb_xhd_email) + '" placeholder="Bắt buộc - hoá đơn điện tử gửi về đây">' +
       '<button id="xLuu">Lưu thông tin xuất hoá đơn</button></div>';
@@ -63,8 +64,9 @@
     };
     oL.onclick = function () {
       var so = (oM.value || '').replace(/[^0-9]/g, '');
-      if (so.length !== 10 && so.length !== 12 && so.length !== 13) return alert('Mã số thuế phải 10, 12 hoặc 13 số.');
-      if (!oT.value.trim()) return alert('Thiếu tên pháp nhân trên hoá đơn.');
+      if (so && so.length !== 10 && so.length !== 12 && so.length !== 13) return alert('Mã số thuế phải có 10, 12 hoặc 13 số. Đơn vị không có mã số thuế vui lòng để trống ô này.');
+      if (!oT.value.trim()) return alert('Quý khách vui lòng điền tên đơn vị trên hoá đơn.');
+      if (!so && !oD.value.trim()) return alert('Đơn vị không có mã số thuế vui lòng điền địa chỉ trên hoá đơn.');
       var mail = (oE.value || '').trim();
       if (!mail || mail.indexOf('@') < 0 || mail.indexOf('.') < 0) return alert('Vui lòng nhập email để tiệm gửi hoá đơn điện tử cho anh chị.');
       oL.disabled = true; oL.textContent = 'Đang lưu...';

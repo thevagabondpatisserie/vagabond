@@ -546,6 +546,8 @@ await ca('Codex #462: MST 12 số của hộ kinh doanh được tra tên; 11 s�
   k.S.f.mst = '07912345678'; k.lookupMst(); await chayHen();
   la('11 số không gọi máy chủ', goi.length, 1);
   la('câu báo độ dài nói cả 12 số', k.S.goi.mst[0].chu, 'Mã số thuế phải là 10 số, 12 số nếu là hộ kinh doanh, hoặc 13 số nếu là chi nhánh.');
+  k.S.f.mst = ''; k.lookupMst(); await chayHen();
+  la('v1118: xoá trống ô thì không báo sai, không gọi máy chủ', [k.S.goi.mst, goi.length], [null, 1]);
 });
 
 await ca('Codex #462: tonDaThu chỉ bật sau lần hỏi tồn đầu, kể cả khi máy chủ lỗi (link chia sẻ chờ tới lúc này mới bị coi là hỏng)', async () => {

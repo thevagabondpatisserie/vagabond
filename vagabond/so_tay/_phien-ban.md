@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1118
+- Xuất hoá đơn cho cơ quan nhà nước, công đoàn, trường, hội, công ty nước ngoài (không có mã số thuế)
+Mới: Khách không có mã số thuế (cơ quan nhà nước, trường, hội) vẫn xuất hoá đơn được: để trống ô mã số thuế, điền tên và địa chỉ. | Xuất hoá đơn cho cơ quan nhà nước, công đoàn, trường, hội, công ty nước ngoài (không có mã số thuế)
+Sửa: Thông tin công ty Sales điền trên thẻ Tạo đơn tự sang hoá đơn điện tử, không phải gõ lại ở Doanh số. | Xuất hoá đơn cho cơ quan nhà nước, công đoàn, trường, hội, công ty nước ngoài (không có mã số thuế)
+Việc Sales / Quầy: Khách không có mã số thuế thì để trống ô Mã số thuế, đừng gõ số 0 hay số bịa; hỏi đủ tên và địa chỉ như khách muốn ghi trên hoá đơn. | Xuất hoá đơn cho cơ quan nhà nước, công đoàn, trường, hội, công ty nước ngoài (không có mã số thuế)
+
 ## v1111
 - Gõ số trong app: dấu ngăn cách hàng nghìn và số lẻ
 Sửa: Máy bật bộ gõ tiếng Việt gõ số tiền, số lượng không còn nhảy ra một dãy số dài. Áp cho mọi ô điền số. | Gõ số trong app: dấu ngăn cách hàng nghìn và số lẻ

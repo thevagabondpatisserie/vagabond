@@ -1331,8 +1331,12 @@ def chuan_nhap(d, ma_mon_hop_le, sales_hop_le, cua_hang_hop_le=None):
 	if cua_hang_hop_le is not None and sach["cua_hang"] and sach["cua_hang"] not in cua_hang_hop_le:
 		loi.append("Cửa hàng đã chọn không còn nhận đơn. Chọn lại cửa hàng.")
 		sach["cua_hang"] = ""
-	if sach["vat"] and len(sach["mst"]) not in (10, 12, 13, 14):
-		loi.append("Mã số thuế phải có 10, 12 hoặc 13 chữ số.")
+	if sach["vat"]:
+		from vagabond import hoa_don_vat
+
+		loi_hd = hoa_don_vat.loi_nguoi_mua(sach["mst"], sach["ten_cty"])
+		if loi_hd:
+			loi.append(loi_hd)
 	return sach, loi
 
 

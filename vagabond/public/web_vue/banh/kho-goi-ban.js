@@ -1145,8 +1145,9 @@ export function taoGoiBan(moiTruong, S) {
     if (!w.tuLay && String(w.diaChi || '').trim().length < 8) { w.loi = t('dat_banh_147c2c4a9', 'Quý khách điền địa chỉ giao'); return null; }
     if (w.vat) {
       const so = String(w.mst || '').replace(/[^0-9]/g, '').length;
-      if (so !== 10 && so !== 12 && so !== 13) { w.loi = t('mst_sai_do_dai', 'Mã số thuế phải là 10 số, 12 số nếu là hộ kinh doanh, hoặc 13 số nếu là chi nhánh.'); return null; }
+      if (so && so !== 10 && so !== 12 && so !== 13) { w.loi = t('mst_sai_do_dai', 'Mã số thuế phải là 10 số, 12 số nếu là hộ kinh doanh, hoặc 13 số nếu là chi nhánh.'); return null; }
       if (!String(w.cty || '').trim()) { w.loi = t('web_giao_thieu_cty', 'Quý khách điền tên công ty để xuất hoá đơn.'); return null; }
+      if (!so && !String(w.dcCty || '').trim()) { w.loi = t('web_giao_thieu_dc_cty', 'Đơn vị không có mã số thuế vui lòng điền địa chỉ trên hoá đơn.'); return null; }
     }
     if (!w.dongY) { w.loi = t('dat_banh_ea9153cee', 'Quý khách chọn ô đồng ý ngay trên nút gửi.'); return null; }
     if (!w.gia) await xemGiaWeb(true);
