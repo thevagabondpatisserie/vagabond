@@ -203,3 +203,11 @@ def toan_trang():
     r = subprocess.run(['node', str(Path(__file__).with_name('hanh_vi') / 'toan_trang_1111.cjs')],
                        capture_output=True, text=True, timeout=120)
     dung('hành vi toàn trang: ' + r.stderr[-3000:], r.returncode == 0)
+
+
+@ca('v1111 ca quyền nền của bench chạy được ngay trong cổng: ô Báo cáo theo máy chủ, đọc phụ theo quyền')
+def quyen_nen_bench():
+    # Bench #1094 đỏ vì ca này còn cắt điều kiện cũ từ 02-trang-chu.js; chạy tại đây để biết sớm.
+    r = subprocess.run(['node', str(GOC / 'vagabond' / 'khung' / 'staging' / 'thu_quyen_nen.cjs')],
+                       capture_output=True, text=True, timeout=60)
+    dung('thu_quyen_nen.cjs: ' + r.stderr[-2000:], r.returncode == 0)
