@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1130
+- Quyền theo bộ phận: soạn đề xuất và xem trước
+Mới: Cài đặt nhân sự có dòng Quyền theo bộ phận: máy soạn bảng quyền đề xuất, xem trước từng người được thêm gì, bị bớt gì. Chưa ai bị đổi quyền. | Quyền theo bộ phận: soạn đề xuất và xem trước
+
 ## v1126
 - Gọi khách theo Danh sách gọi của tôi
 Mới: Sales, Quầy chỉ thấy phân hệ Khách hàng. Việc Marketing (chiến dịch, tin Zalo, bài đăng, quảng cáo) nằm ở phân hệ Marketing riêng. | Gọi khách theo Danh sách gọi của tôi

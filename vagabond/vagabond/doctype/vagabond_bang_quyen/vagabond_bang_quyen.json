@@ -1,0 +1,52 @@
+{
+ "doctype": "DocType",
+ "name": "Vagabond Bang Quyen",
+ "module": "Vagabond",
+ "engine": "InnoDB",
+ "modified": "2026-12-28 10:00:00.000000",
+ "field_order": [
+  "trang_thai",
+  "phien_ban",
+  "da_soan",
+  "nhom_da_sua",
+  "dong"
+ ],
+ "fields": [
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "options": "Đề xuất",
+   "default": "Đề xuất",
+   "reqd": 1
+  },
+  {
+   "fieldname": "phien_ban",
+   "fieldtype": "Int",
+   "label": "Phiên bản",
+   "default": "0"
+  },
+  {
+   "fieldname": "da_soan",
+   "fieldtype": "Check",
+   "label": "Đã soạn"
+  },
+  {
+   "fieldname": "nhom_da_sua",
+   "fieldtype": "Long Text",
+   "label": "Nhóm đã sửa",
+   "ignore_xss_filter": 1
+  },
+  {
+   "fieldname": "dong",
+   "fieldtype": "Table",
+   "label": "Quyền theo bộ phận",
+   "options": "Vagabond Bang Quyen Dong"
+  }
+ ],
+ "permissions": [],
+ "autoname": "prompt",
+ "track_changes": 1,
+ "actions": [],
+ "allow_rename": 0
+}

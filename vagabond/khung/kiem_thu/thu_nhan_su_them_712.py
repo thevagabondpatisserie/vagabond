@@ -360,7 +360,7 @@ def _hanh_vi():
 	la("không gõ gì: đủ 12 nhóm (v898 thêm Pâtisserie University)", k["tat_ca"], 12)
 	la("gõ không dấu", k["tim_khong_dau"], ["cham:1"])
 	la("gõ có dấu", k["tim_co_dau"], ["cham:1"])
-	la("gõ tên nhóm: giữ cả nhóm", k["tim_ten_nhom"], ["quyen:1"])
+	la("gõ tên nhóm: giữ cả nhóm", k["tim_ten_nhom"], ["quyen:2"])
 	la("chữ đ", k["tim_d"], ["diem:1"])
 	la("không khớp", k["tim_rong"], [])
 	la("lọc cần xem, ổn, tất cả", (k["loc_can"], k["loc_on"], k["loc_het"]), (["A", "B"], ["C"], 3))
