@@ -3462,7 +3462,7 @@ Từ khoá: tin tự động, câu hẹn ngoài giờ, tin QR, xác nhận đơn
 4. Tin Mời đánh giá Google: dán link đánh giá của từng cửa hàng (https://).
 
 **Sales**
-- Bấm nút ba chấm, [[Gọi khách là]]: chọn Anh, Chị hoặc Để máy đoán (theo hồ sơ khách, cách khách tự xưng).
+- Bấm nút ba chấm, [[Gọi khách là]]: chọn Anh, Chị hoặc Để máy đoán (theo hồ sơ khách, cách Sales đang gọi, cách khách tự xưng).
 - Bấm nút ba chấm, [[Mời đánh giá Google]], chọn cửa hàng. Khách vừa khen thì nút mời tự hiện trên ô nhập tin. Khoá khi khách khiếu nại, hoàn tiền trong 7 ngày hoặc đã mời trong 90 ngày. Không kèm quà.
 
 **Lưu ý**
@@ -3674,7 +3674,7 @@ Trước đây phải kéo cả màn dài để tìm một công tắc. Từ nay
 - Ô tìm chỉ ẩn bớt phần không khớp trên màn, không đổi cài đặt nào.
 
 ## Chat tư vấn khách: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
-Từ khoá: trợ lý không tự trả lời, chờ duyệt vì, trợ lý trễ, hỏi anh hay chị, gọi anh, gọi chị, thẻ món kèm câu trả lời, muốn đặt bánh
+Từ khoá: trợ lý không tự trả lời, chờ duyệt vì, trợ lý trễ, hỏi anh hay chị, thôi hỏi, gọi anh, gọi chị, thẻ món kèm câu trả lời, muốn đặt bánh
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -3684,12 +3684,12 @@ Từ khoá: trợ lý không tự trả lời, chờ duyệt vì, trợ lý tr�
 1. Dưới tin cuối có dòng "Trợ lý: ...": đang soạn, đã tự gửi (trễ bao lâu), chờ duyệt vì sao, hay chưa soạn được thì Sales trả lời tay.
 2. Câu soạn sẵn ghi "Chờ duyệt vì: ...". Bấm [[Gửi]], [[Sửa]] hoặc [[Bỏ]].
 3. Câu có dòng "Gửi kèm thẻ món" thì [[Gửi]] gửi cả thẻ có ảnh, giá. Thẻ lỗi thì bấm [[Gửi món]] gửi lại.
-4. Khách mới chưa rõ anh hay chị: trợ lý hỏi một lần; khách trả lời thì chip Gọi tự thành Anh hoặc Chị (chip Sales đã chọn thì giữ).
+4. Máy không hỏi khách là anh hay chị. Máy gọi theo hồ sơ khách, cách Sales đang gọi trong cuộc chat, rồi cách khách tự xưng; chưa rõ thì gọi "Quý khách".
 5. Khách chỉ nói muốn đặt, chưa nói món, ngày, số lượng: ở Duyệt tin quan trọng trợ lý tự hỏi và gửi link đặt trước. Đã nói món, ngày hay chốt thì chờ duyệt.
 6. Gợi ý cho Sales: khách vừa nhắn thì ghi "Trợ lý đang đọc tin mới", không hiện tóm tắt cũ; quá 3 phút thì ghi lý do.
 
 **Lưu ý**
-- Câu hỏi anh hay chị chỉ tự gửi khi kênh bật tự gửi, trong giờ làm, không ở Duyệt từng tin.
+- Máy gọi sai thì bấm nút ba chấm, [[Gọi khách là]], chọn Anh hoặc Chị một lần, máy nhớ cho khách đó.
 - Khách im hơn một ngày rồi nhắn lại: trợ lý theo lượt mới, vẫn nhớ món, ngày đã nói.
 
 ## Chat tư vấn khách: trợ lý đọc tư liệu mới, học câu mẫu Sales

@@ -26,6 +26,10 @@ def tach_danh_xung(ten):
 	return (("anh" if m.group(1).lower() == "mr" else "chị"), ten[m.end():].strip()) if m else ("", ten)
 
 
+def la_ten_cong_ty(ten):
+	return bool(_CONG_TY.match(_gon(ten)))
+
+
 def la_ten_tam(ten):
 	"""Tên máy đặt tạm ("Khách Facebook", "Khách 1234", "KHÁCH THỬ"), không phải tên người."""
 	return bool(_TAM.match(_gon(ten)))

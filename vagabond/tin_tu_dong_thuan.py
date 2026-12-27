@@ -228,12 +228,51 @@ def kiem_luu(cu, d):
 	return json.dumps({"tin": ra, "link_danh_gia": lk}, ensure_ascii=False, sort_keys=True), loi
 
 
-def xung_ho(chon, gioi_tinh, tin_khach, gioi_tinh_kenh=""):
+_ANH_CHI = re.compile(r"\b(?:anh|a)\s*(?:/|\(|,|-|hay|hoặc|và)?\s*(?:chị|c)\b", re.I)
+_NHAC_NGUOI = re.compile(r"\b(?:các|mấy|tiếng)\s+(?:anh|chị)\b|\b(?:anh|chị)\s+(?:ấy|tài xế|xế|shipper|giao hàng|nhân viên|kế toán|quản lý|bảo vệ|bếp)\b", re.I)
+_DAU_CAU = r"(?:^|[.!?,:\n]\s*|\b[Dd]ạ\s+|\b[Vv]âng\s+)"
+_GOI_ANH = re.compile(r"\banh\b|" + _DAU_CAU + r"Anh\b(?=\s*(.?))")
+_GOI_CHI = re.compile(r"\bchị\b|" + _DAU_CAU + r"Chị\b")
+
+
+def xung_theo_sales(tin_sales):
+	"""v1093 (anh Việt 27/12/2026). THUẦN: Sales đang gọi khách là "anh" hay "chị" trong các tin đã gửi (mới trước).
+	Chỉ đếm tin gọi rõ MỘT cách; bỏ "anh chị", người thứ ba (anh tài xế, chị ấy) và "Anh" viết hoa trước chữ hoa
+	khác vì có thể là tên. Bên nhiều tin hơn thắng, bằng nhau thì theo tin mới nhất. Không rõ thì ""."""
+	phieu = []
+	for x in tin_sales or []:
+		s = str(x or "")
+		if _ANH_CHI.search(s):
+			continue
+		s = _NHAC_NGUOI.sub(" ", s)
+		anh = any(not (m.group(1) or "").isupper() for m in _GOI_ANH.finditer(s))
+		chi = bool(_GOI_CHI.search(s))
+		if anh != chi:
+			phieu.append("anh" if anh else "chị")
+	if not phieu:
+		return ""
+	a = phieu.count("anh")
+	c = len(phieu) - a
+	return phieu[0] if a == c else ("anh" if a > c else "chị")
+
+
+def xung_theo_ten(ten):
+	"""v1093. THUẦN: đoán theo tên đủ họ, đệm, tên: đệm Thị là chị, đệm Văn là anh; tên khác không đoán."""
+	from vagabond import ten_goi
+
+	co, ten = ten_goi.tach_danh_xung(ten)
+	if co or ten_goi.la_ten_cong_ty(ten):
+		return co
+	dem = ten.lower().split()[1:-1]
+	return "chị" if "thị" in dem else "anh" if "văn" in dem else ""
+
+
+def xung_ho(chon, gioi_tinh, tin_khach, gioi_tinh_kenh="", tin_sales=None, ten=""):
 	"""Gọi khách là "anh", "chị" hay "anh/chị". THUẦN.
 
-	Thứ tự: Sales chọn trên hội thoại, giới tính trên hồ sơ khách, cách khách tự xưng
-	trong tin (chỉ khi khách chỉ dùng MỘT trong hai chữ), giới tính Facebook báo về (v1082),
-	không rõ thì "anh/chị"."""
+	Thứ tự: Sales chọn trên hội thoại, giới tính trên hồ sơ khách, cách Sales đang gọi trong
+	cuộc chat (v1093), cách khách tự xưng trong tin (chỉ khi khách chỉ dùng MỘT trong hai chữ),
+	giới tính Facebook báo về (v1082), chữ đệm trong tên (v1093), không rõ thì "anh/chị"."""
 	c = str(chon or "").strip().lower()
 	if c in ("anh", "chị"):
 		return c
@@ -242,6 +281,9 @@ def xung_ho(chon, gioi_tinh, tin_khach, gioi_tinh_kenh=""):
 		return "anh"
 	if g == "Female":
 		return "chị"
+	s = xung_theo_sales(tin_sales)
+	if s:
+		return s
 	co_anh = co_chi = False
 	for x in tin_khach or []:
 		# Chỉ nhận chữ có dấu: "chi" không dấu có thể là "chỉ", "chi tiết".
@@ -254,7 +296,7 @@ def xung_ho(chon, gioi_tinh, tin_khach, gioi_tinh_kenh=""):
 		return "chị"
 	if co_anh and not co_chi:
 		return "anh"
-	return {"Nam": "anh", "Nữ": "chị"}.get(str(gioi_tinh_kenh or "").strip(), "anh/chị")
+	return {"Nam": "anh", "Nữ": "chị"}.get(str(gioi_tinh_kenh or "").strip()) or xung_theo_ten(ten) or "anh/chị"
 
 
 def _hoa_dau(s):

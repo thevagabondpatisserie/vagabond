@@ -109,12 +109,20 @@ def _tin_khach(hts, so=20, tu=None):
 		limit_page_length=so) if x]
 
 
+def _tin_sales(ht, so=20):
+	"""v1093: tin người của tiệm gõ cho khách (trên app hay trên Pancake, Facebook), mới trước; không lấy tin máy, trợ lý."""
+	return [x for x in frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": ht, "chieu": "Ra", "loai": "Chữ",
+		"nguon": ["in", ["Sales", "Trang hoặc Pancake"]], "trang_thai": "Đã gửi"}, pluck="noi_dung", order_by="luc desc",
+		limit_page_length=so) if x]
+
+
 def xung_cua(ht):
-	h = frappe.db.get_value(hop_thu.DT_HT, ht, ["xung_ho", "khach", "gioi_tinh_kenh", "ma_khach_kenh"], as_dict=True) or {}
+	h = frappe.db.get_value(hop_thu.DT_HT, ht, ["xung_ho", "khach", "gioi_tinh_kenh", "ma_khach_kenh", "ten_hien", "ten_kenh_khach"], as_dict=True) or {}
 	if hop_thu.P.la_nhom(h.get("ma_khach_kenh")):
 		return "anh/chị"  # v1082: nhóm nhiều người, không đoán một cách gọi
 	gt = frappe.db.get_value("Customer", h.get("khach"), "gender") if h.get("khach") else None
-	return T.xung_ho(h.get("xung_ho"), gt, _tin_khach([ht]), h.get("gioi_tinh_kenh"))
+	return T.xung_ho(h.get("xung_ho"), gt, _tin_khach([ht]), h.get("gioi_tinh_kenh"), _tin_sales(ht),
+		(h.get("ten_hien") if h.get("khach") else "") or h.get("ten_kenh_khach"))
 
 
 @frappe.whitelist(methods=["POST"])

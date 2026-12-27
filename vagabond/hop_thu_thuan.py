@@ -712,19 +712,8 @@ def muon_dat_hop_le(tin_khach_yeu_cau, tra_loi, ten_mon=()):
 
 # ---------------------------------------------------------------- v810 (#774) xưng hô khách mới
 
-# Câu tiệm gửi khách (giọng Sales, xưng "em" là đúng phép; thu_xung_ho chừa hằng này).
-CAU_HOI_XUNG = "Dạ em đang nói chuyện với anh hay chị%s ạ?"
-
-
-def cau_hoi_xung(ten_kenh):
-	"""THUẦN: câu hỏi anh hay chị cho khách mới (anh Việt 14/12/2026). Tên kênh chỉ dùng ở câu này."""
-	ten = re.sub(r"[\d\n\r\t]+", " ", str(ten_kenh or "")).strip()
-	ten = " ".join(ten.split())[:40]
-	return CAU_HOI_XUNG % ((" " + ten) if ten else "")
-
-
 def doc_xung_tra_loi(chu):
-	"""THUẦN: khách trả lời câu hỏi xưng hô -> "Anh", "Chị" hoặc "" (không rõ). Chữ có dấu nhận ở
+	"""THUẦN: khách trả lời câu hỏi xưng hô (máy thôi hỏi từ v1093, còn đọc cho cuộc chat đã lỡ hỏi) -> "Anh", "Chị" hoặc "" (không rõ). Chữ có dấu nhận ở
 	mọi câu; chữ không dấu ("a", "c", "chi") chỉ nhận khi tin ngắn (tối đa 4 chữ) vì "chi" có thể là "chỉ"."""
 	s = str(chu or "").lower()
 	tu = re.findall(r"\w+", s)
