@@ -61,8 +61,8 @@ def _gia_mon(cac_ma):
 def _gia_si(p, khach=None):
 	"""v1083 (anh Việt 27/12/2026, gộp mã sỉ): đơn của quán sỉ tính giá hợp đồng hay bảng giá sỉ
 	của quán trên mã lẻ, theo số cái từng món. Khách là hồ sơ đã nối, chưa nối thì theo số điện
-	thoại của đơn (banh_si.khach_si_cho_don). Không phải quán sỉ: rỗng, giữ giá niêm yết."""
-	from vagabond import banh_si
+	thoại của đơn (gia_si_don.khach_si_cho_don). Không phải quán sỉ: rỗng, giữ giá niêm yết."""
+	from vagabond import gia_si_don
 
 	sl = {}
 	for x in p.get("mon") or []:
@@ -72,17 +72,22 @@ def _gia_si(p, khach=None):
 			continue
 	if not sl:
 		return {}
-	return banh_si.gia_si_theo_sl(banh_si.khach_si_cho_don(khach, p.get("sdt")), sl)
+	return gia_si_don.gia_si_theo_sl(gia_si_don.khach_si_cho_don(khach, p.get("sdt")), sl)
 
 
-def _them_gia(p, khach=None):
+def _them_gia(p, khach=None, tinh_si=True):
+	"""Tên, ảnh, giá từng món theo máy chủ. tinh_si=False: chỉ giá niêm yết (gợi ý điền từ chat,
+	chưa phải đơn; lúc xem tổng, lưu, lên đơn mới tính giá sỉ của quán)."""
 	gia = _gia_mon([x["ma"] for x in p.get("mon") or []])
-	si = _gia_si(p, khach) if gia else {}
+	si = _gia_si(p, khach) if gia and tinh_si else {}
 	for x in p.get("mon") or []:
 		g = gia.get(x["ma"]) or {}
 		gs = si.get(x["ma"]) if g else None
-		x.update({"ten": g.get("ten") or x["ma"], "gia": gs or g.get("gia") or 0, "anh": g.get("anh") or "",
-			"gia_si": 1 if gs else 0})
+		x.update({"ten": g.get("ten") or x["ma"], "gia": gs or g.get("gia") or 0, "anh": g.get("anh") or ""})
+		if gs:
+			x["gia_si"] = 1
+		else:
+			x.pop("gia_si", None)
 	return p
 
 
@@ -981,7 +986,7 @@ def xu_ly_dien(chu, ds_mon):
 		else:
 			chua.append(kq)
 	if dien.get("mon"):
-		_them_gia(dien)
+		_them_gia(dien, tinh_si=False)
 		dien["mon"] = [x for x in dien["mon"] if x.get("gia")]
 		if not dien["mon"]:
 			dien.pop("mon")
@@ -1369,7 +1374,7 @@ def len_don(ma=None, soat=0, tam=0):
 	if not frappe.db.exists(DT, ma):
 		frappe.throw("Không tìm thấy bản nháp đơn.")
 	d = frappe.get_doc(DT, ma)
-	p = _them_gia(json.loads(d.du_lieu or "{}"), d.khach)
+	p = _them_gia(json.loads(d.du_lieu or "{}"), d.get("khach"))
 	if not d.hoi_thoai and d.trang_thai == "Nháp":
 		_kiem_ngoai_chat()
 	if d.trang_thai == "Đã lên đơn":
@@ -1389,7 +1394,7 @@ def len_don(ma=None, soat=0, tam=0):
 				"loi_nhan": cua_don.chu("Lần gửi trước đã vào Pancake, đơn %s.", did) % did}
 		d.trang_thai = "Nháp"
 	# Soi lại mã món và Sales ở cửa ghi (người khác có thể đã tắt món, khoá tài khoản).
-	p, loi = _sach(p, d.khach)
+	p, loi = _sach(p, d.get("khach"))
 	if not dang_gui:  # gửi lại một lần gửi dở thì giữ lựa chọn Tạm hay Tạo đơn của lần đó
 		d.tam = 1 if cint(tam) else 0
 	thieu = loi + [c for _o, c in _thieu_nhap(p, tam=d.tam)]
@@ -1425,9 +1430,9 @@ def len_don(ma=None, soat=0, tam=0):
 	frappe.db.commit()
 	# v1083: sổ đơn ERP (cua_don) đọc lại giá ở máy chủ; đơn của quán sỉ thì báo mã quán để sổ đơn
 	# tính đúng giá sỉ như thẻ vừa hiện. Đơn web không qua đây nên không bao giờ mang cờ này.
-	from vagabond import banh_si
+	from vagabond import gia_si_don
 
-	frappe.flags.vgb_khach_si_don = banh_si.khach_si_cho_don(d.khach, p.get("sdt")) \
+	frappe.flags.vgb_khach_si_don = gia_si_don.khach_si_cho_don(d.get("khach"), p.get("sdt")) \
 		if any(x.get("gia_si") for x in p["mon"]) else None
 	try:
 		ma_http, du, loi_mang = don_hang._gui_pancake(c.pancake_shop_id, k, body, "don hop thu %s" % d.name)
@@ -1467,7 +1472,7 @@ def _len_don_erp(ma, tam=0):
 	if d.trang_thai == "Đang gửi":
 		frappe.throw("Bản nháp này đã gửi sang Pancake trước khi bật lên đơn ERP. Kiểm đơn trên Pancake, không lên lại ở đây.",
 			title="Đơn đang ở Pancake")
-	p, loi = _sach(json.loads(d.du_lieu or "{}"), d.khach)
+	p, loi = _sach(json.loads(d.du_lieu or "{}"), d.get("khach"))
 	d.tam = 1 if tam else 0
 	thieu = loi + [c for _o, c in _thieu_nhap(p, tam=tam)]
 	_tt, loi_tt = don_chat_erp.cach_tra(p.get("thanh_toan"))

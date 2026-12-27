@@ -995,47 +995,6 @@ def gia_cua_khach(khach, ngay=None):
 	return ra
 
 
-def la_khach_si(khach):
-	"""Khách được tính giá sỉ khi Sales lên đơn hộ (v1083): có giá hợp đồng, được gán bảng giá
-	sỉ, hoặc đã mở đặt sỉ web. Khách gộp (Khách lẻ Online...) không bao giờ là khách sỉ."""
-	from vagabond.khach_hang import la_khach_gop
-
-	if not khach or la_khach_gop(khach) or not frappe.db.exists("Customer", khach):
-		return False
-	if frappe.db.exists("Item Price", {"price_list": BANG_GIA, "customer": khach, "selling": 1}):
-		return True
-	from vagabond import gia_si
-
-	return bool(gia_si.bac_cua_khach(khach) or frappe.db.get_value("Customer", khach, "vgb_si_web"))
-
-
-def khach_si_cho_don(khach=None, sdt=None):
-	"""Khách sỉ của một đơn Sales lên hộ: hồ sơ đã nối ở hội thoại; chưa nối thì đúng MỘT hồ
-	sơ khách sỉ trùng số điện thoại (hai hồ sơ trở lên thì không đoán). Không phải khách sỉ: None.
-	Hồ sơ đã nối không phải khách sỉ thì vẫn dò theo số, để màn xem tổng (chỉ có số) và lúc lưu,
-	lúc tạo đơn (có hồ sơ) ra cùng một giá."""
-	if khach and la_khach_si(khach):
-		return khach
-	if not sdt:
-		return None
-	from vagabond.hop_thu_khach import khach_trung_sdt
-
-	ds = [x.name for x in khach_trung_sdt(sdt) if la_khach_si(x.name)]
-	return ds[0] if len(ds) == 1 else None
-
-
-def gia_si_theo_sl(khach, sl_theo_ma):
-	"""{mã: giá một cái} quán sỉ trả khi đặt `sl` cái món đó (một nguồn gia_cua_khach, mức số
-	lượng gia_si.gia_theo_sl). Món quán không có giá sỉ thì không có trong kết quả: lên đơn
-	dùng giá niêm yết như khách lẻ."""
-	if not khach or not sl_theo_ma:
-		return {}
-	from vagabond import gia_si
-
-	bang = gia_cua_khach(khach)
-	return {ma: tron(gia_si.gia_theo_sl(bang[ma]["muc"], sl)) for ma, sl in sl_theo_ma.items() if ma in bang}
-
-
 DT_NGUNG = "Vagabond Si Ngung Ban"
 
 

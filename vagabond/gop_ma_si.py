@@ -41,7 +41,7 @@ GIU_RIENG = {
 }
 
 SO_NGAY = 180
-LY_DO = "Giá quán trả cho mã sỉ cũ %s, chuyển sang mã lẻ khi gộp mã (giữ nguyên giá riêng cũ, anh Việt chốt 17/12/2026)."
+LY_DO = "Giá quán trả cho mã sỉ cũ %s, chuyển sang mã lẻ khi gộp mã (giữ nguyên giá riêng cũ, đã chốt 17/12/2026)."
 
 
 def gia_hop_dong_tu_lich_su(lich_su, gop, da_co):
@@ -173,9 +173,8 @@ def ap_gop(gop=None, ds_khach=None):
 	banh_si.dam_bao()
 	anh_xa = _bat_anh_xa(gop)
 	lich_su = [r for r in _lich_su(gop, ds_khach) if not la_khach_gop(r.khach)]
-	da_co = {(r.customer, r.item_code) for r in frappe.get_all("Item Price", filters={
-		"price_list": banh_si.BANG_GIA, "selling": 1, "customer": ["is", "set"],
-		"item_code": ["in", sorted(set(gop.values()))]}, fields=["customer", "item_code"], limit_page_length=0)}
+	# Bảng giá riêng chỉ đọc qua banh_si._dong_gia (ca v630 chốt một nguồn).
+	da_co = {(kh, r.item_code) for kh in {r.khach for r in lich_su} for r in banh_si._dong_gia(kh)}
 	hop_dong = _ghi_hop_dong(gia_hop_dong_tu_lich_su(lich_su, gop, da_co))
 	dang_mo = _dang_mo(gop)
 	tat = tat_duoc(gop, dang_mo)

@@ -24,6 +24,7 @@ if "frappe.rate_limiter" not in sys.modules:
 	sys.modules["frappe.rate_limiter"].rate_limit = lambda **k: (lambda f: f)
 
 from vagabond import banh_si as bs  # noqa: E402
+from vagabond import gia_si_don as gsd  # noqa: E402
 from vagabond import gop_ma_si as g  # noqa: E402
 
 
@@ -63,18 +64,32 @@ def _():
 
 @ca("v1083 khách sỉ: khách gộp không bao giờ là quán sỉ; có giá hợp đồng là quán sỉ; dò theo số chỉ nhận đúng một quán")
 def _():
-	with mock.patch.object(_fr.db, "exists", lambda *a, **k: True):
-		dung("Khách lẻ Online không phải quán sỉ", not bs.la_khach_si("Khách lẻ Online"))
-		dung("có giá hợp đồng", bs.la_khach_si("KH-GIA-1"))
+	with mock.patch.object(_fr.db, "exists", lambda *a, **k: True), \
+			mock.patch.object(bs, "_dong_gia", lambda kh: [_fr._dict(item_code="BANU1")] if kh == "KH-GIA-1" else []), \
+			mock.patch("vagabond.gia_si.bac_cua_khach", lambda kh: None), \
+			mock.patch.object(_fr.db, "get_value", lambda *a, **k: 0):
+		dung("Khách lẻ Online không phải quán sỉ", not gsd.la_khach_si("Khách lẻ Online"))
+		dung("có giá hợp đồng", gsd.la_khach_si("KH-GIA-1"))
+		dung("không hợp đồng, không bảng, chưa mở web", not gsd.la_khach_si("KH-LE-1"))
 	si = {"KH-SI-1", "KH-SI-2"}
-	with mock.patch.object(bs, "la_khach_si", lambda k: k in si), \
+	with mock.patch.object(gsd, "la_khach_si", lambda k: k in si), \
 			mock.patch("vagabond.hop_thu_khach.khach_trung_sdt", lambda so: [_fr._dict(name=n) for n in {
 				"0900000001": ["KH-SI-1", "KH-LE-1"], "0900000002": ["KH-SI-1", "KH-SI-2"], "0900000003": ["KH-LE-1"]}[so]]):
-		la("hồ sơ đã nối là quán sỉ", bs.khach_si_cho_don("KH-SI-2", "0900000003"), "KH-SI-2")
-		la("hồ sơ lẻ, số trùng đúng một quán", bs.khach_si_cho_don("KH-LE-1", "0900000001"), "KH-SI-1")
-		la("số trùng hai quán không đoán", bs.khach_si_cho_don(None, "0900000002"), None)
-		la("số khách lẻ", bs.khach_si_cho_don(None, "0900000003"), None)
-		la("không hồ sơ không số", bs.khach_si_cho_don(None, ""), None)
+		la("hồ sơ đã nối là quán sỉ", gsd.khach_si_cho_don("KH-SI-2", "0900000003"), "KH-SI-2")
+		la("hồ sơ lẻ, số trùng đúng một quán", gsd.khach_si_cho_don("KH-LE-1", "0900000001"), "KH-SI-1")
+		la("số trùng hai quán không đoán", gsd.khach_si_cho_don(None, "0900000002"), None)
+		la("số khách lẻ", gsd.khach_si_cho_don(None, "0900000003"), None)
+		la("không hồ sơ không số", gsd.khach_si_cho_don(None, ""), None)
+
+
+@ca("v1083 danh sách khách gộp của gia_si_don trùng nguồn gốc khach_hang.KHACH_GOP")
+def _():
+	import os
+	import re
+
+	goc = os.path.join(os.path.dirname(os.path.abspath(bs.__file__)), "khach_hang.py")
+	m = re.search(r"^KHACH_GOP = (\{[^\n]*\})", open(goc, encoding="utf-8").read(), re.M)
+	la("khách gộp", set(gsd.KHACH_GOP), eval(m.group(1)))
 
 
 def _bang(kh):
@@ -84,9 +99,9 @@ def _bang(kh):
 @ca("v1083 giá sỉ theo số cái: mức số lượng của quán, món quán không có giá thì không có trong kết quả")
 def _():
 	with mock.patch.object(bs, "gia_cua_khach", _bang):
-		la("dưới mức", bs.gia_si_theo_sl("KH-SI-1", {"BANU1": 10, "BANU3": 5}), {"BANU1": 30000})
-		la("đủ mức", bs.gia_si_theo_sl("KH-SI-1", {"BANU1": 60, "BANU2": 1}), {"BANU1": 27000, "BANU2": 50000})
-		la("không phải quán sỉ", bs.gia_si_theo_sl(None, {"BANU1": 60}), {})
+		la("dưới mức", gsd.gia_si_theo_sl("KH-SI-1", {"BANU1": 10, "BANU3": 5}), {"BANU1": 30000})
+		la("đủ mức", gsd.gia_si_theo_sl("KH-SI-1", {"BANU1": 60, "BANU2": 1}), {"BANU1": 27000, "BANU2": 50000})
+		la("không phải quán sỉ", gsd.gia_si_theo_sl(None, {"BANU1": 60}), {})
 
 
 def _hop_thu_don():
@@ -101,15 +116,15 @@ def _():
 	le = {"BANU1": {"ten": "Croissant", "gia": 45000, "anh": ""}, "BANU3": {"ten": "Tart", "gia": 60000, "anh": ""}}
 	with mock.patch.object(hd, "_gia_mon", lambda ma: {m: le[m] for m in ma if m in le}), \
 			mock.patch.object(bs, "gia_cua_khach", _bang), \
-			mock.patch.object(bs, "khach_si_cho_don", lambda kh, sdt: "KH-SI-1" if (kh == "KH-SI-1" or sdt == "0900000001") else None):
+			mock.patch.object(gsd, "khach_si_cho_don", lambda kh, sdt: "KH-SI-1" if (kh == "KH-SI-1" or sdt == "0900000001") else None):
 		p = hd._them_gia({"sdt": "0900000001", "mon": [{"ma": "BANU1", "sl": 60}, {"ma": "BANU3", "sl": 2}]})
-		la("quán sỉ theo số", [(x["ma"], x["gia"], x["gia_si"]) for x in p["mon"]], [("BANU1", 27000, 1), ("BANU3", 60000, 0)])
+		la("quán sỉ theo số", [(x["ma"], x["gia"], x.get("gia_si", 0)) for x in p["mon"]], [("BANU1", 27000, 1), ("BANU3", 60000, 0)])
 		p = hd._them_gia({"sdt": "", "mon": [{"ma": "BANU1", "sl": 2}]}, "KH-SI-1")
-		la("hồ sơ đã nối", [(x["gia"], x["gia_si"]) for x in p["mon"]], [(30000, 1)])
+		la("hồ sơ đã nối", [(x["gia"], x.get("gia_si", 0)) for x in p["mon"]], [(30000, 1)])
 		p = hd._them_gia({"sdt": "0900000009", "mon": [{"ma": "BANU1", "sl": 60}]})
-		la("khách lẻ", [(x["gia"], x["gia_si"]) for x in p["mon"]], [(45000, 0)])
+		la("khách lẻ", [(x["gia"], x.get("gia_si", 0)) for x in p["mon"]], [(45000, 0)])
 		p = hd._them_gia({"sdt": "0900000001", "mon": [{"ma": "BAWS1", "sl": 1}]})
-		la("món không bán giữ giá 0, không giá sỉ", [(x["gia"], x["gia_si"]) for x in p["mon"]], [(0, 0)])
+		la("món không bán giữ giá 0, không giá sỉ", [(x["gia"], x.get("gia_si", 0)) for x in p["mon"]], [(0, 0)])
 
 
 @ca("v1083 sổ đơn ERP: chỉ tính giá sỉ khi thẻ Tạo đơn đặt cờ quán sỉ; đơn web (không cờ) luôn giá niêm yết")

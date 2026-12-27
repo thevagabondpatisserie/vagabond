@@ -1,0 +1,50 @@
+"""Giá sỉ khi Sales lên đơn hộ quán sỉ (v1083, anh Việt 27/12/2026: gộp mã sỉ về mã lẻ).
+
+Thẻ Tạo đơn của Chat và sổ đơn ERP gọi đây. Tách khỏi banh_si cho nhẹ: chỉ nạp banh_si khi đã
+có hồ sơ khách. Giá đọc qua MỘT nguồn banh_si.gia_cua_khach."""
+import frappe
+
+# Khách gộp (giỏ dùng chung): trùng khach_hang.KHACH_GOP và ban_hang.KHACH_LE, ca kiểm chốt.
+KHACH_GOP = frozenset({"Khách lẻ Online", "Khách bán lẻ"})
+
+
+def la_khach_si(khach):
+	"""Khách được tính giá sỉ khi Sales lên đơn hộ (v1083): có giá hợp đồng, được gán bảng giá
+	sỉ, hoặc đã mở đặt sỉ web. Khách gộp (Khách lẻ Online...) không bao giờ là khách sỉ."""
+	if not khach or khach in KHACH_GOP or not frappe.db.exists("Customer", khach):
+		return False
+	from vagabond import banh_si, gia_si
+
+	# Bảng giá riêng chỉ đọc qua banh_si._dong_gia (ca v630 chốt một nguồn).
+	if banh_si._dong_gia(khach):
+		return True
+
+	return bool(gia_si.bac_cua_khach(khach) or frappe.db.get_value("Customer", khach, "vgb_si_web"))
+
+
+def khach_si_cho_don(khach=None, sdt=None):
+	"""Khách sỉ của một đơn Sales lên hộ: hồ sơ đã nối ở hội thoại; chưa nối thì đúng MỘT hồ
+	sơ khách sỉ trùng số điện thoại (hai hồ sơ trở lên thì không đoán). Không phải khách sỉ: None.
+	Hồ sơ đã nối không phải khách sỉ thì vẫn dò theo số, để màn xem tổng (chỉ có số) và lúc lưu,
+	lúc tạo đơn (có hồ sơ) ra cùng một giá."""
+	if khach and la_khach_si(khach):
+		return khach
+	if not sdt:
+		return None
+	from vagabond.hop_thu_khach import khach_trung_sdt
+
+	ds = [x.name for x in khach_trung_sdt(sdt) if la_khach_si(x.name)]
+	return ds[0] if len(ds) == 1 else None
+
+
+def gia_si_theo_sl(khach, sl_theo_ma):
+	"""{mã: giá một cái} quán sỉ trả khi đặt `sl` cái món đó (một nguồn gia_cua_khach, mức số
+	lượng gia_si.gia_theo_sl). Món quán không có giá sỉ thì không có trong kết quả: lên đơn
+	dùng giá niêm yết như khách lẻ."""
+	if not khach or not sl_theo_ma:
+		return {}
+	from vagabond import gia_si
+	from vagabond.banh_si import gia_cua_khach, tron
+
+	bang = gia_cua_khach(khach)
+	return {ma: tron(gia_si.gia_theo_sl(bang[ma]["muc"], sl)) for ma, sl in sl_theo_ma.items() if ma in bang}

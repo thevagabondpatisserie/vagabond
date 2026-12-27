@@ -17,6 +17,7 @@ from frappe.utils import add_days, today
 
 from vagabond import banh_si as bs
 from vagabond import gia_si as gs
+from vagabond import gia_si_don as gsd
 from vagabond import gop_ma_si as g
 from vagabond.khung.kiem_that.nen import _DA_TAO, ca, chu_thu, cong_ty, dung, la
 from vagabond.khung.kiem_that.thu_banh_si_630 import _khach
@@ -58,7 +59,7 @@ def _():
 		la("phiếu hợp đồng đã duyệt", frappe.get_all(gs.DT_HD, filters={"khach": kh, "mon": le}, pluck="trang_thai"), [gs.TT_DUYET])
 		la("mã còn đơn nháp không tắt", (frappe.db.get_value("Item", si1, "disabled"), frappe.db.get_value("Item", si2, "disabled")), (1, 0))
 		la("báo mã còn mở", kq["con_mo"], [si2])
-		dung("quán là khách sỉ khi lên đơn hộ", bs.la_khach_si(kh))
+		dung("quán là khách sỉ khi lên đơn hộ", gsd.la_khach_si(kh))
 		kq2 = g.ap_gop(gop, [kh])
 		la("chạy lại không thêm", (kq2["anh_xa"], kq2["hop_dong"]), (0, 0))
 		la("một dòng giá riêng", frappe.db.count("Item Price", {"price_list": bs.BANG_GIA, "customer": kh, "item_code": le}), 1)

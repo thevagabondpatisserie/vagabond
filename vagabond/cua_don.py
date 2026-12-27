@@ -167,7 +167,7 @@ def _san_pham(items):
 	"""Món đang bán trong ERP. Giá đọc ở đây, bên gửi không quyết giá.
 	v1083: thẻ Tạo đơn của Chat lên đơn cho quán sỉ thì đặt frappe.flags.vgb_khach_si_don (mã khách,
 	máy chủ đã soát); món quán có giá sỉ tính giá hợp đồng hay bảng giá sỉ của quán theo số cái
-	(banh_si.gia_si_theo_sl), cùng phép với thẻ. Đơn web của khách không đặt cờ nên luôn giá niêm yết."""
+	(gia_si_don.gia_si_theo_sl), cùng phép với thẻ. Đơn web của khách không đặt cờ nên luôn giá niêm yết."""
 	ma = sorted({str((x or {}).get("variation_id") or "").strip() for x in items or []} - {""})
 	if not ma:
 		return {}
@@ -175,7 +175,7 @@ def _san_pham(items):
 		filters={"name": ["in", ma], "disabled": 0, "is_sales_item": 1}, fields=["name", "item_name", "standard_rate", "image"], limit_page_length=0)}
 	khach_si = getattr(frappe.flags, "vgb_khach_si_don", None)
 	if sp and khach_si:
-		from vagabond import banh_si
+		from vagabond import gia_si_don
 
 		sl = {}
 		for x in items or []:
@@ -184,7 +184,7 @@ def _san_pham(items):
 				sl[m] = sl.get(m, 0) + int(float((x or {}).get("quantity") or 0))
 			except (TypeError, ValueError):
 				continue
-		si = banh_si.gia_si_theo_sl(khach_si, {m: n for m, n in sl.items() if m in sp})
+		si = gia_si_don.gia_si_theo_sl(khach_si, {m: n for m, n in sl.items() if m in sp})
 		for m, g in si.items():
 			if g:
 				sp[m]["gia"] = g
