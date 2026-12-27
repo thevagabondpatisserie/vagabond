@@ -1034,7 +1034,7 @@ def bien_nhan_theo_token(token):
 			pass
 	# v684: ảnh món cho thẻ ĐƠN HÀNG; đọc hỏng thì chỉ mất ảnh, không mất biên nhận.
 	try:
-		tt["anh"] = anh_mon_bien_nhan([x.get("ma") for x in tt.get("dong") or [] if x.get("loai") == "banh"])
+		tt["anh"] = anh_mon_bien_nhan(bien_nhan_web.ma_can_anh(tt.get("dong")))
 	except Exception:
 		tt["anh"] = {}
 	return {

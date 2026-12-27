@@ -265,24 +265,26 @@ export function taoTrang(D, mt = {}) {
     const mau = c.mau ? chu('bn731_mau', 'Màu {mau}').replace('{mau}', c.mau) : '';
     return [mau, co, thiep + (c.thiep && c.loi_thiep ? ': “' + c.loi_thiep + '”' : '')].filter(Boolean).join(' · ');
   }
-  function chuTang(muc) {
-    const s = (muc || []).map(m => (m.ma === 'dia' ? chu('bn684_dia', 'dĩa giấy bã mía') : chu('bn684_nia', 'nĩa gỗ')) + ' x' + m.sl).join(', ');
+  function chuTang(m) {
+    const s = (m.ma === 'dia' ? chu('bn684_dia', 'dĩa giấy bã mía') : chu('bn684_nia', 'nĩa gỗ')) + ' x' + m.sl;
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
   function theDon() {
     const anh = bn.anh || {}, ds = bn.dong;
+    const oAnh = ma => anh[ma] ? h('img', {src: anh[ma], alt: '', width: 52, height: 52, loading: 'lazy'}) : h('i', {class: 'bn6-anh-trong'});
     const dong = Array.isArray(ds) && ds.length ? ds.map((d, i) => {
       if (d.loai === 'banh') {
         const phu = (d.chiec || []).map(chuChiec).join(' / ');
         const du = !!st.xemDu[i];
-        return h('li', {class: 'bn6-mon'}, [anh[d.ma] ? h('img', {src: anh[d.ma], alt: '', width: 52, height: 52, loading: 'lazy'}) : h('i', {class: 'bn6-anh-trong'}),
+        return h('li', {class: 'bn6-mon'}, [oAnh(d.ma),
           h('div', {class: 'bn6-mon-chu'}, [h('b', d.ten + (d.sl > 1 ? ' x' + d.sl : '')),
             phu ? h('small', {class: {du}}, phu) : null,
             phu && phu.length > 48 && !du ? h('button', {type: 'button', class: 'bn6-gach', onClick: () => { st.xemDu = Object.assign({}, st.xemDu, {[i]: true}); }}, chu('bn684_xem_du', 'Xem đủ')) : null]),
           h('span', {class: 'tien'}, d.gia)]);
       }
-      if (d.loai === 'tang') return h('li', {class: 'bn6-mon tang'}, [h('div', {class: 'bn6-mon-chu'}, [h('b', chuTang(d.muc))]), h('span', {class: 'tien'}, chu('bn684_tang_kem', 'tặng kèm'))]);
-      return h('li', {class: 'bn6-mon ' + d.loai}, [h('div', {class: 'bn6-mon-chu'}, [h('b', d.ten + (d.sl > 1 ? ' x' + d.sl : ''))]), h('span', {class: 'tien'}, d.gia)]);
+      /* Dĩa, nĩa tặng kèm: mỗi món một dòng có ảnh, như màn đơn trong app (anh Việt 27/12/2026). */
+      if (d.loai === 'tang') return (d.muc || []).map(m => h('li', {class: 'bn6-mon tang'}, [oAnh(m.ma_mon), h('div', {class: 'bn6-mon-chu'}, [h('b', chuTang(m))]), h('span', {class: 'tien'}, chu('bn684_tang_kem', 'tặng kèm'))]));
+      return h('li', {class: 'bn6-mon ' + d.loai}, [oAnh(d.ma), h('div', {class: 'bn6-mon-chu'}, [h('b', d.ten + (d.sl > 1 ? ' x' + d.sl : ''))]), h('span', {class: 'tien'}, d.gia)]);
     }) : (bn.mon || []).map(m => h('li', {class: 'bn6-mon'}, [h('div', {class: 'bn6-mon-chu'}, [h('b', m.ten + ' x' + m.sl)]), h('span', {class: 'tien'}, m.thanh_tien)]));
     const k = st.tt || {};
     return h('section', {class: 'bn6-the', id: 'bn-don'}, [h('h2', chu('bn684_don_hang', 'ĐƠN HÀNG')), h('ul', {class: 'bn6-ds-mon'}, dong),
