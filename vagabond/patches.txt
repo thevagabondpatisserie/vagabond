@@ -879,3 +879,6 @@ vagabond.patches.dong_bo_cau_truc #v1098
 vagabond.patches.dong_bo_cau_truc #v1100
 vagabond.patches.dong_bo_cau_truc #v1101
 vagabond.patches.dong_bo_cau_truc #v1103
+vagabond.patches.v1102_tat_van_don_noi_bo
+vagabond.patches.dong_bo_cau_truc #v1109
+vagabond.patches.dong_bo_cau_truc #v1110

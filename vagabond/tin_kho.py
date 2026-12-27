@@ -722,6 +722,7 @@ def nhac_chuyen_chua_nhan(chi_ma=None, bay_gio=None):
 	Hai lượt chạy chồng: khoá get_lock, đọc tin đã nhắc SAU khoá, commit trước khi nhả.
 	chi_ma: ca bench truyền đúng các phiếu của ca."""
 	from vagabond import nhac_viec
+	from vagabond.nhan_dieu_chuyen import phai_bam_nhan
 
 	k = "vgb_nhac_dc_chua_nhan"
 	if not frappe.db.sql("select get_lock(%s, 30)", (k,))[0][0]:
@@ -736,6 +737,8 @@ def nhac_chuyen_chua_nhan(chi_ma=None, bay_gio=None):
 			loc["name"] = ["in", list(chi_ma) or [""]]
 		ds = frappe.get_all("Stock Entry", filters=loc, fields=F_CHUA_NHAN, order_by=MOC_GHI_SO + " asc", limit_page_length=0)
 		_kho_dong(ds)
+		# v1102: chỉ D1 và NVHTN phải bấm Đã nhận, kho khác không nhắc.
+		ds = [d for d in ds if phai_bam_nhan(kho_nhan_cua(d))]
 		chat_ds = _chat_nhan()
 		if not chat_ds:
 			if ds:
@@ -775,6 +778,7 @@ def _kho_dong(ds):
 
 def _con_chua_nhan_ds(nguon):
 	from vagabond import nhac_viec
+	from vagabond.nhan_dieu_chuyen import phai_bam_nhan
 
 	ma = nhac_viec.tach_nguon(nguon)
 	if not ma:
@@ -782,7 +786,7 @@ def _con_chua_nhan_ds(nguon):
 	ds = frappe.get_all("Stock Entry", filters={"name": ["in", ma], "docstatus": 1, "vgb_huy": ["!=", 1],
 		"vgb_nhan_tt": ["is", "not set"]}, fields=F_CHUA_NHAN, order_by=MOC_GHI_SO + " asc", limit_page_length=0)
 	_kho_dong(ds)
-	return ds
+	return [d for d in ds if phai_bam_nhan(kho_nhan_cua(d))]
 
 
 def con_chua_nhan(nguon):
@@ -820,6 +824,7 @@ def trang_thai_nhan(d):
 def tap_chua_nhan(ma):
 	"""Màn Việc được nhắc, loại dc: phiếu trong tập mà kho nhận thuộc kho người đang mở phụ trách
 	(cùng luật màn Hàng chuyển về kho tôi). Chỉ đọc; nút mở đúng bước Xác nhận nhận hàng."""
+	from vagabond.nhan_dieu_chuyen import phai_bam_nhan
 	from vagabond.xuat_kho import _kho_phu_trach
 
 	cua_toi = set(_kho_phu_trach())
@@ -836,6 +841,8 @@ def tap_chua_nhan(ma):
 		if kho not in cua_toi:
 			continue
 		k, chu, mau = trang_thai_nhan(d)
+		if k == "cho" and not phai_bam_nhan(kho):
+			k, chu, mau = "xong", "Không cần nhận", "g"
 		ra.append({"ma": d.name, "ten": "%s sang %s" % (ten_kho(d.from_warehouse), ten_kho(kho)),
 			"phu": "%s · ghi sổ %s · %d món" % (d.name, gio_vn(d.get(MOC_GHI_SO)), so_mon.get(d.name, 0)),
 			"nhom": ten_kho(kho), "k": k, "chu": chu, "mau": mau, "mo": "dc_xn" if k == "cho" else "dc_xem"})
