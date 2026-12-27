@@ -25,7 +25,8 @@ Ma trận đo bằng app thật (`/mnt/project-files/phan-quyen-phan-he/nguon/ma
 3. **Sửa ở màn đã có:** Nhân sự, Cài đặt nhân sự, "Bộ phận và người phụ trách" (nơi đã khai chức danh từng bộ phận). KHÔNG vẽ màn mới. Nút ⚙ "Ai được vào" trong từng phân hệ (anh chọn 18/12/2026) chỉ là lối tắt mở đúng phần đó.
 4. **Máy chủ trả danh sách ô được vào** (giống `danh_ba`). Trang chủ, ô tìm, ô ghim chỉ vẽ ô có trong danh sách. Bỏ dần `hasRole` ở trang chủ.
 5. **Vai ERPNext suy ra từ bảng.** Mỗi ô khai bộ vai ERPNext cần để làm việc ở ô đó. Đổi bộ phận, đổi cấp quản lý, mời nhân viên, phiếu biến động: máy tính lại vai và gán, gỡ. `GOI` thành dữ liệu nội bộ (bộ vai mẫu), người dùng không chọn gói nữa.
-6. **Chặn thật ở máy chủ** bằng một hàm chung `duoc_vao(ma_o, user)`, gọi ở cửa các hàm whitelist của từng màn, thay dần danh sách vai riêng trong từng mô đun.
+6. **Chặn thật ở máy chủ** bằng một hàm chung `duoc_vao(ma_o, user)`, gọi ở cửa các hàm whitelist của từng màn. Hàm này CHỈ thay quyền VÀO màn. Quyền thao tác trong màn (lập, duyệt, chi, xoá: ví dụ `crm.CRM_LAP`, `CRM_DUYET`) và phạm vi bản ghi (chỉ phiếu của mình, của kho mình) giữ nguyên ở từng mô đun hoặc khai riêng từng thao tác; được vào ô Chiến dịch không có nghĩa được lập hay duyệt chiến dịch (Codex #1085).
+7. **Điều kiện theo người vẫn giữ:** có ô hiện theo việc được giao hoặc người được chỉ định, không theo vai: Brief thiết kế (`brief_thiet_ke.co_brief`, người được giao brief), Kế hoạch marketing (`ke_hoach_marketing.co_ke_hoach`, người có việc), Tài chính (`tai_chinh.co_quyen`, người giám đốc chọn), Tìm khách sỉ. Danh bạ ô khai được "điều kiện người" gọi các hàm này; bảng bộ phận không thay được chúng (Codex #1085).
 
 ## Luật anh đã chốt, phải giữ
 - Ai cũng vào, kể cả người chưa xếp bộ phận: mục Của tôi (Chấm công, Lịch làm, nút lớn đầu phân hệ Nhân sự, 01/12 và 08/12; thiếu ô này nhân viên mới không vào ca được), Thanh toán nội bộ và Yêu cầu mua (Đặt hàng, 19/08), Đề xuất món mới (07/12), Thiết bị và bảo trì, Báo máy hỏng (16/12, 17/12), Tài khoản, Thông báo, Nhận tin việc qua Zalo, Hoa hồng giới thiệu của mình.
@@ -38,9 +39,9 @@ Ma trận đo bằng app thật (`/mnt/project-files/phan-quyen-phan-he/nguon/ma
 - Nhân viên tài khoản web (Website User) vẫn phải hiện ở Quản lý người dùng (v900).
 
 ## Chia việc, mỗi PR không đổi điều không định đổi
-- **PR A (không đổi ai thấy gì):** danh bạ ô ở Python, hàm trả ô được vào tính từ vai như hiện nay, trang chủ vẽ theo danh sách đó. Ca kiểm: ma trận 14 gói × mọi ô trước và sau BẰNG NHAU, trừ đúng phần tách Khách hàng và Marketing.
-- **PR B:** bảng quyền theo bộ phận trong Cài đặt nhân sự, máy tự gán vai theo bộ phận và cấp quản lý, bản vá dựng bảng ban đầu từ gói đang có của từng bộ phận (in ra danh sách người sẽ đổi quyền để anh duyệt trước khi chạy).
-- **PR C:** nút ⚙ trong phân hệ, thay danh sách vai rải ở máy chủ bằng `duoc_vao`.
+- **PR A (không đổi ai thấy gì):** danh bạ ô ở Python, hàm trả ô được vào tính từ vai VÀ các điều kiện theo người ở điểm 7, trang chủ vẽ theo danh sách đó. Ca kiểm: ma trận 14 gói × mọi ô trước và sau BẰNG NHAU (đã có phần tách Khách hàng và Marketing của PR #1088); ca bench hai tài khoản cùng vai nhưng một người được giao brief, việc kế hoạch, được chọn xem Tài chính: danh sách ô và quyền gọi màn khác nhau đúng như trước.
+- **PR B:** bảng quyền theo bộ phận trong Cài đặt nhân sự, máy tự gán vai theo bộ phận và cấp quản lý, VÀ cửa `duoc_vao` ở máy chủ cho mọi màn mà bảng cho phép bỏ (Codex #1085: bỏ ô Chiến dịch của Sales mà máy chủ vẫn nhận `Sales User` thì API vẫn đọc được). Ô nào chưa có cửa máy chủ thì bảng chỉ hiện "chưa thu được", không cho bỏ. Bản vá dựng bảng ban đầu từ gói đang có của từng bộ phận (in danh sách người sẽ đổi quyền để anh duyệt trước khi chạy). Ca bench: bỏ quyền ô nhưng giữ vai bán hàng, gọi thẳng API của màn thì bị từ chối; được thêm ô Chiến dịch thì xem được nhưng gọi API lập, duyệt bị từ chối.
+- **PR C:** nút ⚙ trong phân hệ (lối tắt tới bảng), gỡ dần các danh sách vai xem rải ở máy chủ còn sót.
 
 ## Kiểm
 - Ca kiểm khung: ma trận gói × ô, mỗi luật "ai cũng vào" ở trên một ca.
