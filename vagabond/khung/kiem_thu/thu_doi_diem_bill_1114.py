@@ -28,6 +28,7 @@ if "frappe.rate_limiter" not in sys.modules:
 	sys.modules["frappe.rate_limiter"].rate_limit = lambda **k: (lambda f: f)
 
 from vagabond import diem_otp as o  # noqa: E402
+from vagabond import goi_mon_ban  # noqa: E402
 from vagabond import tich_diem_ban as t  # noqa: E402
 from vagabond import uu_dai_ban as u  # noqa: E402
 from vagabond.khung.kiem_thu.thu_uu_dai_ban_643 import _ban, _hd  # noqa: E402
@@ -372,9 +373,32 @@ def _km_lon():
 		so.si.vgb_ud_ban = json.dumps({"loai": "ctkm", "ma": "CTKM-10", "ten": "Giảm lớn", "giam": 0, "ly_do": "", "luc": "2026-12-27 19:00:00"})
 		nem("chốt: ưu đãi đổi số thì lưu, dừng để báo khách", lambda: u.truoc_chot(so.si), _Loi)
 		la("số lưu lại đã nhường điểm", so_bill(so), cho)
-	cay = ast.parse((GOC / "vagabond/goi_mon_ban.py").read_text(encoding="utf-8"))
-	than = next(ast.unparse(n) for n in ast.walk(cay) if isinstance(n, ast.FunctionDef) and "uu_dai_ban.tinh_lai(si)" in ast.unparse(n))
-	dung("nhận thêm món: xét điểm sau khi tính lại ưu đãi, trước khi lưu", 0 < than.index("tien_truoc_diem") < than.index("uu_dai_ban.tinh_lai(si)") < than.index("ha_diem_vua_muc") < than.index("si.save("))
+	# Khách gọi thêm món, quầy nhận: chạy _vao_phieu_tam thật, đối chiếu số đã lưu.
+	so = bill()
+	with _may(so), so.lon, patch.object(goi_mon_ban, "_phieu_tam_cua_ban", return_value=so.si.name):
+		_tru(so, 90000)
+		so.si.vgb_ud_ban = json.dumps({"loai": "ctkm", "ma": "CTKM-10", "ten": "Giảm lớn", "giam": 0, "ly_do": "", "luc": "2026-12-27 19:00:00"})
+		luu = so.si.luu
+		kq = goi_mon_ban._vao_phieu_tam({"name": "TQ-9", "diem": "TCV", "ban": 5, "ghi_chu": "",
+			"mon": json.dumps([{"ma": "NUTR00021", "ten": "Trà", "sl": 1, "gia": 25000}])})
+		la("vào phiếu có sẵn, lưu một lần", (kq, so.si.luu - luu), ((so.si.name, 1), 1))
+		la("210.000 trừ khuyến mãi 150.000, điểm còn một nửa phần còn lại", so_bill(so), (150000.0, 30000.0, 180000.0, 70000))
+		la("tổng đã lưu", so.si.grand_total, 30000.0)
+
+
+@ca("v1114 đổi khách trên bill thì xoá liên hệ, địa chỉ của khách cũ (bench 27/12/2026: ERPNext chặn lưu 'Contact Person does not belong to')")
+def _doi_lien_he():
+	o_lh = ("contact_person", "contact_display", "contact_mobile", "contact_email", "customer_address", "address_display")
+	so = _So(_bill(**{x: "của khách cũ" for x in o_lh}))
+	with _may(so):
+		t.gan_quay(so.si.name, khach=KH)
+		la("không đổi khách thì giữ", {so.si.get(x) for x in o_lh}, {"của khách cũ"})
+		t.gan_quay(so.si.name, khach=KH2)
+	la("quầy đổi khách", (so.si.customer, {so.si.get(x) for x in o_lh}), (KH2, {None}))
+	cay = ast.parse((GOC / "vagabond/ban_hang.py").read_text(encoding="utf-8"))
+	for ten in ("luu_khach_no", "chot_mot_don"):
+		than = ast.unparse(next(n for n in cay.body if isinstance(n, ast.FunctionDef) and n.name == ten))
+		la(ten + " không tự đặt khách", ("si.customer =" in than, "doi_khach_tren_don(si" in than), (False, True))
 
 
 @ca("v1114 tỷ lệ đổi điểm thay giữa lúc bill còn mở (Codex #1096): hạ điểm theo tỷ lệ của lượt đã trừ, không theo cài đặt mới")

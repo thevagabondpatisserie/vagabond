@@ -2863,11 +2863,11 @@ def luu_khach_no(si_name, khach=None):
 	if si.docstatus == 0:
 		# Codex #596 vòng 2: bill đang dùng ưu đãi khách chọn tại bàn thì khách mới
 		# phải là chủ ưu đãi (cùng cửa với tich_diem_ban.gan_quay).
-		if ma and si.get("vgb_ud_ban"):
-			from vagabond import tich_diem_ban
+		from vagabond import tich_diem_ban
 
+		if ma and si.get("vgb_ud_ban"):
 			tich_diem_ban.kiem_cung_chu(si, ma)
-		si.customer = ma or _khach_le()
+		tich_diem_ban.doi_khach_tren_don(si, ma or _khach_le())
 		si.vgb_khach_no = ma
 		si.flags.ignore_permissions = True
 		si.save()
@@ -2899,7 +2899,9 @@ def chot_mot_don(si_name, pt=None, ma_tham_chieu=None, khach=None, doi_pt=None):
 	if ma_kh:
 		if not frappe.db.exists("Customer", ma_kh):
 			frappe.throw("Không có khách hàng %s trong danh mục." % ma_kh)
-		si.customer = ma_kh
+		from vagabond import tich_diem_ban
+
+		tich_diem_ban.doi_khach_tren_don(si, ma_kh)
 		si.vgb_khach_no = ma_kh
 	_chuan_bi_ghi_so(si)
 	si.flags.ignore_permissions = True

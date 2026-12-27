@@ -9,7 +9,7 @@ import json
 from unittest.mock import patch
 
 import frappe
-from frappe.utils import add_days, flt, today
+from frappe.utils import add_days, flt, getdate, today
 
 from vagabond import ban_hang, diem_ban, diem_otp, khach_hang, nhap_khach, tich_diem_ban, uu_dai_ban
 from vagabond import goi_mon_ban as g
@@ -129,7 +129,26 @@ def _tron_vong():
 		la("Nợ %s đúng tiền khách trả" % ("tiền mặt" if co_thu else "phải thu"), -rong(tm if co_thu else si.debit_to), round(tong - 30000))
 
 
-@ca("v1114 bill Tạm tính ngày trước còn treo: máy chủ trả kèm khi xem hôm nay, không lẫn vào bill hôm nay")
+@ca("v1114 đổi khách nợ của đơn nháp giữa hai khách đều có liên hệ: ERPNext lưu được, liên hệ theo khách mới")
+def _doi_khach_no():
+	cty, _tk, _mau = _nen()
+	quay = next((d for d in diem_ban.ds(chi_bat=True) if d["quay"] and d["ma"] in diem_ban.diem_cua_nguon(g.NGUON_TAO)), None)
+	le = frappe.db.get_value("Customer", {"disabled": 0, "is_internal_customer": 0}, "name")
+	with patch.object(ban_hang, "_cong_ty", return_value=cty), patch.object(ban_hang, "_khach_le", return_value=le):
+		r = khong_nem("lập bill", lambda: ban_hang.tao_don_tay(nguon=g.NGUON_TAO, quay=quay["ma"],
+			items=[dict(item_code=_tra(40000), qty=1, rate=40000)], tam_tinh=1))
+		if not r:
+			return
+		_DA_TAO.append(("Sales Invoice", r["name"]))
+		for kh in (_khach("0909111405", "Khách Mẫu Năm", 1000), _khach("0909111406", "Khách Mẫu Sáu", 1000)):
+			khong_nem("gán khách nợ " + kh, lambda: ban_hang.luu_khach_no(r["name"], kh))
+			x = frappe.db.get_value("Sales Invoice", r["name"], ["customer", "contact_person"], as_dict=True)
+			la("đứng tên khách mới", x.customer, kh)
+			if x.contact_person:
+				dung("liên hệ của đúng khách", frappe.db.exists("Dynamic Link", {"parenttype": "Contact", "parent": x.contact_person, "link_doctype": "Customer", "link_name": kh}))
+
+
+@ca("v1114 bill Tạm tính ngày trước còn treo: máy chủ trả kèm khi xem hôm nay, không tính bill của ngày đang xem")
 def _tam_cu():
 	cty, _tk, _mau = _nen()
 	quay = next((d for d in diem_ban.ds(chi_bat=True) if d["quay"] and d["ma"] in diem_ban.diem_cua_nguon(g.NGUON_TAO)), None)
@@ -141,12 +160,14 @@ def _tam_cu():
 			return
 		_DA_TAO.append(("Sales Invoice", r["name"]))
 		frappe.db.set_value("Sales Invoice", r["name"], "posting_date", add_days(today(), -1), update_modified=False)
-		kq = ban_hang.pos_ds_bill(quay=quay["ma"])
-		la("nằm ở phần ngày trước", (r["name"] in [x["name"] for x in kq["tam_cu"]], r["name"] in [x["name"] for x in kq["bill"]]), (True, False))
-		qua = ban_hang.pos_ds_bill(quay=quay["ma"], ngay=add_days(today(), -1))
-		la("xem đúng ngày đó thì nằm trong danh sách", (r["name"] in [x["name"] for x in qua["bill"]], qua.get("tam_cu") or []), (True, []))
+
+		def con(ngay):
+			# Gọi thẳng phép đọc: pos_ds_bill đọc cột vgb_ghi_chu chỉ có trên site, bench cài mới không có.
+			return r["name"] in [x["name"] for x in ban_hang._tam_tinh_ngay_truoc(ban_hang._loc_diem_ban(quay["ma"]), getdate(ngay))]
+		la("xem hôm nay thì có", con(today()), True)
+		la("bill của đúng ngày đang xem không tính là ngày trước", con(add_days(today(), -1)), False)
 		frappe.db.set_value("Sales Invoice", r["name"], "vgb_huy", 1, update_modified=False)
-		la("huỷ rồi thì hết nhắc", r["name"] in [x["name"] for x in ban_hang.pos_ds_bill(quay=quay["ma"])["tam_cu"]], False)
+		la("huỷ rồi thì hết nhắc", con(today()), False)
 
 
 @ca("v1114 khách tự dùng điểm trên trang gọi món (Guest): trừ đúng trần, bấm hai lần chỉ trừ một, số khác không đụng được, bỏ thì trả đủ, chốt rồi thì thôi")

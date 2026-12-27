@@ -66,6 +66,16 @@ CAU_UD_KHAC = ("Bill đang dùng ưu đãi của số %s. Bấm Bỏ ưu đãi n
 	"rồi mới gắn khách khác để tích điểm.")
 
 
+def doi_khach_tren_don(si, khach):
+	"""Đổi khách của hoá đơn nháp, KHÔNG lưu. Mọi cửa đổi khách gọi hàm này: liên
+	hệ, địa chỉ của khách cũ để lại thì ERPNext chặn lưu ("Contact Person does not
+	belong to"). ERPNext tự lấy lại theo khách mới."""
+	if (si.get("customer") or "") != (khach or ""):
+		for o in ("contact_person", "contact_display", "contact_mobile", "contact_email", "customer_address", "address_display"):
+			setattr(si, o, None)
+	si.customer = khach
+
+
 def kiem_cung_chu(si, khach_moi):
 	"""Cửa ghi khách nào cũng gọi (gan_quay, ban_hang.luu_khach_no): khách mới
 	phải là chủ của ưu đãi đang dùng trên hoá đơn, nếu có."""
@@ -130,7 +140,7 @@ def gan(diem=None, ban=None, k=None):
 	if tt == "khac":
 		return {"ok": 0, "tv": the_tv("khac", nd), "cau": CAU_KHAC}
 	if tt == "trong":
-		si.customer = khach
+		doi_khach_tren_don(si, khach)
 		uu_dai_ban._luu_cho_khach(si)
 		_vet(si, "Khách tự gắn số %s qua Zalo tại bàn %s để tích điểm." % (uu_dai_ban.che_sdt(nd), n))
 		frappe.db.commit()
@@ -300,7 +310,7 @@ def gan_quay(name=None, khach=None, sdt=None, ten=None):
 		from vagabond import diem_otp
 
 		tra_diem = diem_otp.tra_diem_truoc_khi_doi_khach(si, moi)
-		si.customer = moi
+		doi_khach_tren_don(si, moi)
 		# Khách ăn điểm đọc ô này trước customer (diem_otp._khach_cua_don): để
 		# khách cũ nằm lại thì đổi khách xong mã trừ điểm vẫn gửi cho khách cũ.
 		if (si.get("vgb_khach_no") or "").strip():
