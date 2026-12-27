@@ -12,6 +12,16 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1096
+- Web nhận bánh ổ đặt trước tới tháng sau: ngày cuối và số bánh mỗi ngày
+- Tab Đặt bánh trước: ngày mai theo phiếu, ngày kia theo Đủ decor
+- Bảng Kiểm bánh: ba ô Web nhận, ngày kia theo BTP sẵn
+- Bảng Kiểm bánh giao diện mới: Tại quầy, Web nhận, Tủ bán thành phẩm
+Mới: Khách đặt bánh ổ trên web cho tháng 1 được rồi, tới hết 31/01/2027. Từ ngày thứ tư mỗi cỡ bánh tối đa 5 bánh một ngày. | Web nhận bánh ổ đặt trước tới tháng sau: ngày cuối và số bánh mỗi ngày
+Mới: Màn Kiểm bánh có dòng [[Web nhận đặt trước tới]], bấm [[Đổi]] để sửa ngày cuối và số bánh mỗi ngày. | Web nhận bánh ổ đặt trước tới tháng sau: ngày cuối và số bánh mỗi ngày
+Việc Bếp / Kho: Giữ ô BTP sẵn đúng số trong tủ. Bánh nào mọi cỡ đều 0 thì web không nhận ngày xa cho bánh đó. | Web nhận bánh ổ đặt trước tới tháng sau: ngày cuối và số bánh mỗi ngày
+Việc Sales / Quầy: Ngày nào nhiều đơn quá thì nhờ quản lý hoặc bếp trưởng bấm [[Đổi]] để hạ số bánh mỗi ngày. | Web nhận bánh ổ đặt trước tới tháng sau: ngày cuối và số bánh mỗi ngày
+
 ## v1095
 - In thành bộ theo bánh
 Mới: In giấy cho bếp có chip [[Theo bánh]]: mỗi bánh một bộ, mọi size chung một bộ, bên trong có phần ráp bánh và công thức từng bán thành phẩm của bánh đó. | In thành bộ theo bánh
