@@ -1,4 +1,4 @@
-"""v1124 Đánh giá Google: đọc đánh giá của khách trên Google về app và trả lời tại chỗ.
+"""v1127 Đánh giá Google: đọc đánh giá của khách trên Google về app và trả lời tại chỗ.
 
 Anh Việt 27/12/2026: đưa đánh giá Google về ERP, nằm trong phân hệ Khách hàng, ô riêng, bên Chat có
 nút mở sang. Dùng chung kết nối Google của màn Bài đăng (mxh.py), không thêm khoá mới.

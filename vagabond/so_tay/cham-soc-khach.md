@@ -245,7 +245,7 @@ Khách được chia trong các chiến dịch đang chạy. Số đỏ trên ô
 - Dòng ghi khách đã rút đồng ý hoặc xin không nhận quảng cáo: không gọi, không nhắn, vẫn ghi kết quả được.
 - Không nghe máy hay Hẹn gọi lại thì khách chuyển sang Hẹn gọi lại.
 - Chọn Không muốn nhận tin nữa là khách bị loại khỏi mọi chiến dịch sau.
-- Bản 1122: chiến dịch, tin Zalo chuyển sang phân hệ Marketing.
+- Bản 1126: chiến dịch, tin Zalo chuyển sang phân hệ Marketing.
 
 ## Xem và trả lời đánh giá Google
 Từ khoá: đánh giá Google, review Google, khách chấm sao, trả lời review, Google Maps, một sao
@@ -275,7 +275,7 @@ Hệ thống đọc đánh giá của các cửa hàng đang mở về app 15 ph
 - Đánh giá mới từ 1 tới 3 sao báo chuông app cho quản lý và giám đốc.
 - Chỉ đánh giá viết sau khi nối Google được soạn sẵn; đánh giá cũ thì bấm [[AI soạn]].
 - Khách gỡ đánh giá thì app xoá lời khách theo quy định của Google.
-- Bản 1124.
+- Bản 1127.
 
 ## Xem hiệu quả chiến dịch
 Từ khoá: hiệu quả chiến dịch, đo chiến dịch, doanh thu chiến dịch, nhóm đối chứng, mang về thêm, tỷ lệ mua, bình quân mỗi khách, đơn dùng mã, kết thúc chiến dịch, ROI

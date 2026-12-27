@@ -2491,7 +2491,11 @@ def xoa_dot(mua=None, chi_so=None):
 
 @frappe.whitelist()
 def them_dinh_muc(mua=None, ma_hop=None, ma_banh=None, so_luong=0):
-	"""Khai mot hop gom bao nhieu banh le nao (anh Viet chot 18/08/2026)."""
+	"""Khai ruột hộp, không chuyển nguồn bếp thành nguồn nhà in.
+
+	Đổi định mức chỉ đổi lượng ruột cần dùng. Nguồn đã nhập giữ nguyên ở
+	validate và các lần migrate sau, kể cả thêm, sửa, xoá qua Desk.
+	"""
 	from vagabond.ban_hang import _kiem_quyen
 
 	_kiem_quyen()
@@ -2742,43 +2746,23 @@ def xoa_san_luong(mua=None, ngay=None, ma_hang=None):
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
 	return bang(doc.name)
-def mo_so_san_luong_ngay():
-	"""Dua so go tay cu vao o moi "Bep lam truoc khi mo so". Chay mot lan.
+def mo_so_san_luong_ngay(mua=None):
+	"""Chỉ nâng ô đầu mùa chưa có giá trị; 0 đã lưu là lựa chọn hợp lệ.
 
-	Vi sao can (anh Viet 22/08/2026: "tab San luong nhap so vao he thong nuot
-	luon"): truoc ban nay, validate() viet `d.san_xuat = tong cac dong san
-	luong`, tuc THAY THE chu khong cong. Ai go 1700 cho ca mua, roi bep nhap
-	120 cua mot ngay, la con so 1700 bien mat khong mot loi bao.
-
-	Tu ban nay o San xuat chi doc va bang tong hai thu:
-	    sx_dau_mua (go tay) + tong cac dong san luong theo ngay
-
-	Ham nay dat sx_dau_mua = san_xuat tru di tong cac dong san luong da co, kep
-	xuong 0. Y nghia tung truong hop:
-
-	  - Dong CHUA co dong san luong nao: sx_dau_mua = san_xuat, giu nguyen y
-	    so nguoi da go. Day la phan lon cac dong.
-	  - Dong DA co dong san luong: so go tay da bi ghi de mat tu truoc, tru ra
-	    con 0. Ham nay KHONG doan lai con so da mat - doan la bia. Ten cac ma
-	    do duoc ghi vao nhat ky de bao lai cho nguoi go nhap lai.
-
-	LAP LAI DUOC: chi dat khi sx_dau_mua dang bang 0. Chay lan hai khong dung
-	vao so ai vua go.
+	Không suy đoán lại số đầu mùa từ tổng cũ khi người dùng vừa sửa về 0.
+	Danh sách mua (kể cả []) giới hạn đúng bản ghi được giao, dùng cho bench.
+	Không commit: dấu chuyển và dữ liệu cùng giao dịch với lượt migrate.
 	"""
 	doi, can_nhap_lai = 0, []
-	for ten in frappe.get_all(DT, pluck="name"):
-		try:
-			doc = frappe.get_doc(DT, ten)
-		except Exception:
-			continue
+	cac_mua = frappe.get_all(DT, pluck="name", limit_page_length=0) if mua is None else mua
+	for ten in cac_mua:
+		doc = frappe.get_doc(DT, ten)
 		bep = san_luong_theo_ma([x.as_dict() for x in doc.get("san_luong") or []])
 		co_doi = False
 		for d in doc.dong:
-			if cint(d.get("sx_dau_mua")):
+			if d.get("sx_dau_mua") is not None:
 				continue
 			cu = cint(d.san_xuat)
-			if not cu:
-				continue
 			d.sx_dau_mua = max(0, cu - cint(bep.get(d.ma_hang, 0)))
 			co_doi = True
 			if not cint(d.sx_dau_mua) and bep.get(d.ma_hang):
@@ -2786,50 +2770,41 @@ def mo_so_san_luong_ngay():
 		if co_doi:
 			doc.save(ignore_permissions=True)
 			doi += 1
-	if doi:
-		frappe.db.commit()
-	if can_nhap_lai:
-		frappe.logger().info(
-			"mo_so_san_luong_ngay: %d dong tung bi ghi de, can go lai so ca mua: %s"
-			% (len(can_nhap_lai), ", ".join(can_nhap_lai[:40]))
-		)
 	return {"mua_da_doi": doi, "can_nhap_lai": can_nhap_lai}
 
 
-def chuyen_so_nha_in():
-	"""Chuyen so hop cu tu o "San xuat" sang o "Tong nha in giao". Chay mot lan.
+def chuyen_so_nha_in(mua=None):
+	"""Chuyển phần đầu mùa khi ô nhà in thực sự chưa có giá trị.
 
-	Truoc 21/08/2026 chi co MOT o San xuat, va no gom ca hai thu: so vo hop nha
-	in giao va so ruot banh bep lam. Tu ban nay tach lam hai o. Neu khong chuyen
-	thi cac dong HOP dang co so nam o o San xuat, con o Tong nha in giao bang 0,
-	nhin vao tuong nha in chua giao gi.
+	0 không chứng minh là chưa chuyển. Các dòng hiện hành đã lưu 0 được giữ
+	nguyên, kể cả vừa khai thành hộp qua API, Desk hay nhập dữ liệu. Không tự
+	sửa các dòng cũ đã bị cộng đôi vì không biết số nào người dùng đã sửa.
 
-	Chi dong nao la HOP moi chuyen, tuc co mat o cot ma_hop cua dinh muc. Dong
-	banh le thi so trong o San xuat von la so bep lam, dung cho roi, khong dong.
-
-	LAP LAI DUOC: chi chuyen khi o Tong nha in giao dang bang 0. Chay lan thu
-	hai khong doi gi, va cung khong de len so ai vua go tay.
+	Chỉ chuyển sx_dau_mua, giữ nguyên bảng sản lượng theo ngày. Phải sửa nguồn
+	để validate không cộng lại phần đã chuyển. Ô nhà in do bảng đợt tính thì
+	không chuyển vào nó vì validate sẽ ghi đè. Không commit giữa migrate.
 	"""
 	doi = 0
-	for ten in frappe.get_all(DT, pluck="name"):
-		try:
-			doc = frappe.get_doc(DT, ten)
-		except Exception:
-			continue
+	cac_mua = frappe.get_all(DT, pluck="name", limit_page_length=0) if mua is None else mua
+	for ten in cac_mua:
+		doc = frappe.get_doc(DT, ten)
 		la_hop = ma_la_hop([m.as_dict() for m in doc.get("dinh_muc") or []])
-		if not la_hop:
-			continue
+		co_dot = {x.ma_hang for x in doc.get("dot") or []}
 		co_doi = False
 		for d in doc.dong:
-			if d.ma_hang in la_hop and not cint(d.nha_in_giao) and cint(d.san_xuat):
-				d.nha_in_giao = cint(d.san_xuat)
-				d.san_xuat = 0
-				co_doi = True
+			if d.ma_hang not in la_hop or d.ma_hang in co_dot:
+				continue
+			if d.get("nha_in_giao") is not None:
+				continue
+			phan_dau = cint(d.get("sx_dau_mua"))
+			if phan_dau <= 0:
+				continue
+			d.nha_in_giao = phan_dau
+			d.sx_dau_mua = 0
+			co_doi = True
 		if co_doi:
 			doc.save(ignore_permissions=True)
 			doi += 1
-	if doi:
-		frappe.db.commit()
 	return {"mua_da_doi": doi}
 # ===================================================================
 # CUA CHO TRANG DAT BANH: NHOM "IN SEASON"

@@ -2946,12 +2946,15 @@ def tu_mau(name_mau):
 # Truoc moc nay tren he KHONG co o "Cach tinh thue", nen khong mot to nao
 # co the do NGUOI chon che do "Theo tung dong". To nao mang gia tri do ma
 # lap truoc moc thi chac chan la do cot co "default" tu dien vao luc
-# Migrate, khong phai y cua ai.
+# Migrate lúc đó. Mốc này không chứng minh người dùng chưa sửa lại về sau.
 MOC_CO_O_KIEU_THUE = "2026-08-19 13:47:11"
 
 
 def sua_kieu_thue_bi_dat_mac_dinh():
-	"""Tra lai che do thue cho cac to bi cot default ghi de. LAP LAI DUOC.
+	"""Hàm chữa thuế của bản vá cũ, giữ để đối chiếu lịch sử.
+
+	Từ v1104 không gọi khi migrate: người dùng có thể đã chọn lại cách tính
+	thuế sau bản vá. Không dùng điều kiện cũ để tự sửa dữ liệu hiện tại.
 
 	Vi sao phai co ham nay
 	----------------------

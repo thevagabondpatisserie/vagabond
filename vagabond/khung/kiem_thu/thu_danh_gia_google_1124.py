@@ -1,4 +1,4 @@
-"""v1124 Đánh giá Google (anh Việt 27/12/2026, chọn ô riêng trong phân hệ Khách hàng).
+"""v1127 Đánh giá Google (anh Việt 27/12/2026, chọn ô riêng trong phân hệ Khách hàng).
 
 Phép thuần, đường gửi câu trả lời với Google giả, mã kết nối Google không mất khi lưu Cài đặt, và màn chạy
 thật trong node (hanh_vi/danh_gia_google_1124.js). Doctype, khoá và lượt đọc trên cơ sở dữ liệu thật ở
@@ -30,7 +30,7 @@ def _rv(**k):
 		"comment": "Bánh hơi khô", "createTime": "2026-12-27T17:30:00.123Z", "updateTime": "2026-12-27T17:30:00.123Z"}, **k)
 
 
-@ca("v1124 đọc một đánh giá: giờ Việt Nam qua nửa đêm, sao, tách bản dịch, khách ẩn danh, trạng thái theo Google")
+@ca("v1127 đọc một đánh giá: giờ Việt Nam qua nửa đêm, sao, tách bản dịch, khách ẩn danh, trạng thái theo Google")
 def _ban_ghi():
 	b = T.ban_ghi(_rv(), HS)
 	la("17:30 UTC là 00:30 hôm sau ở Việt Nam", b["tao_luc"], "2026-12-28 00:30:00")
@@ -50,7 +50,7 @@ def _ban_ghi():
 	la("Google không ghi lý do từ chối", T.ban_ghi(_rv(reviewReply={"comment": "x", "reviewReplyState": "REJECTED"}), HS)["ly_do_tu_choi"], "Google không ghi lý do.")
 
 
-@ca("v1124 khoá chống trùng: mã dài hơn 140 ký tự vẫn khác nhau, cùng hồ sơ dưới hai tài khoản chỉ là một")
+@ca("v1127 khoá chống trùng: mã dài hơn 140 ký tự vẫn khác nhau, cùng hồ sơ dưới hai tài khoản chỉ là một")
 def _khoa():
 	dai = "accounts/1/locations/2/reviews/" + "A" * 200
 	dung("hai mã dài chỉ khác đuôi", T.khoa(dai + "1") != T.khoa(dai + "2"))
@@ -63,7 +63,7 @@ def _khoa():
 	la("bỏ hồ sơ trùng, đã đóng, chưa xác minh", [(x["ma"], x["ten_ngan"]) for x in T.chon_ho_so(ds)], [("accounts/1/locations/2", "9 Phố Mẫu")])
 
 
-@ca("v1124 báo quản lý và soạn sẵn: chỉ đánh giá từ lúc nối Google, 1 tới 3 sao mới báo, đã có câu thì không soạn đè")
+@ca("v1127 báo quản lý và soạn sẵn: chỉ đánh giá từ lúc nối Google, 1 tới 3 sao mới báo, đã có câu thì không soạn đè")
 def _bao_soan():
 	moc = "2026-12-28 08:00:00"
 	d = {"sao": 3, "trang_thai": T.CHUA, "da_bao": 0, "tao_luc": "2026-12-28 09:00:00", "sua_luc": "2026-12-28 09:00:00", "nhap": ""}
@@ -77,7 +77,7 @@ def _bao_soan():
 	dung("trả lời sau khi khách sửa thì không nhắc", not T.khach_sua_sau({"tra_loi": "a", "tra_loi_luc": "2026-12-28 10:00:00", "sua_luc": "2026-12-28 09:00:00"}))
 
 
-@ca("v1124 câu gửi: gạch dài thành gạch thường, bỏ ngoặc bao, đo theo byte vì chữ có dấu dài hơn; lời khách không chen được lệnh cho AI")
+@ca("v1127 câu gửi: gạch dài thành gạch thường, bỏ ngoặc bao, đo theo byte vì chữ có dấu dài hơn; lời khách không chen được lệnh cho AI")
 def _cau():
 	la("dọn câu", T.sach_cau('"Cảm ơn \u2014 Quý khách"'), "Cảm ơn - Quý khách")
 	dung("trống", T.loi_cau("") != "")
@@ -91,7 +91,7 @@ def _cau():
 		dung("câu mẫu trang trọng", "Quý khách" in c and "The Vagabond" in c and not re.search(r"anh/chị|\bnha\b|\bnhé\b|tiệm", c))
 
 
-@ca("v1124 lỗi Google thành việc cần làm, không lẫn chữ của bài đăng")
+@ca("v1127 lỗi Google thành việc cần làm, không lẫn chữ của bài đăng")
 def _loi():
 	noi = mxh.CAU_NOI_LAI_GG
 	la("hết hiệu lực", T.loi_google(401, {}, noi), noi)
@@ -109,7 +109,7 @@ class _Tra:
 		return self._t
 
 
-@ca("v1124 gọi Google thật qua một cửa mxh: đúng địa chỉ, giữ mã 404, mất mạng lúc gửi là chưa rõ")
+@ca("v1127 gọi Google thật qua một cửa mxh: đúng địa chỉ, giữ mã 404, mất mạng lúc gửi là chưa rõ")
 def _goi():
 	goi = []
 	rq = type("R", (), {})()
@@ -160,7 +160,7 @@ def _gui(dong, google, chu="Cảm ơn Quý khách", thay_luc="", bay_gio=datetim
 	return kq, goi, dong, chot, co_khoa
 
 
-@ca("v1124 gửi: đọc lại Google trước, gửi một lần, ghi người gửi và nhật ký, hết câu soạn dở")
+@ca("v1127 gửi: đọc lại Google trước, gửi một lần, ghi người gửi và nhật ký, hết câu soạn dở")
 def _gui_tot():
 	kq, goi, d, chot, kh = _gui(_dong(), lambda pt, u, t: _rv() if pt == "GET" else {"comment": t["comment"], "updateTime": "2026-12-28T02:00:00Z"})
 	la("hỏi rồi mới gửi", [g[0] for g in goi], ["GET", "PUT"])
@@ -172,7 +172,7 @@ def _gui_tot():
 	la("Google còn duyệt", (d["trang_thai"], "chờ Google duyệt" in kq["bao"]), (T.CHO, True))
 
 
-@ca("v1124 gửi: trên Google đã có câu người khác thì không đè; người bấm đã xem câu đó rồi thì mới thay")
+@ca("v1127 gửi: trên Google đã có câu người khác thì không đè; người bấm đã xem câu đó rồi thì mới thay")
 def _gui_da_co():
 	co = _rv(reviewReply={"comment": "Câu của người khác", "updateTime": "2026-12-28T01:00:00Z"})
 	kq, goi, d, _, _ = _gui(_dong(), lambda pt, u, t: co if pt == "GET" else {"comment": t["comment"]})
@@ -182,7 +182,7 @@ def _gui_da_co():
 	dung("nhật ký ghi sửa", "sửa câu trả lời" in d["nhat_ky"])
 
 
-@ca("v1124 gửi hai lần: lần sau thấy đúng câu đó thì không gửi lại, kể cả khi Google chưa kịp trả bản mới")
+@ca("v1127 gửi hai lần: lần sau thấy đúng câu đó thì không gửi lại, kể cả khi Google chưa kịp trả bản mới")
 def _gui_hai_lan():
 	co = _rv(reviewReply={"comment": "Cảm ơn Quý khách", "updateTime": "2026-12-28T02:00:00Z"})
 	kq, goi, _, _, _ = _gui(_dong(), lambda pt, u, t: co)
@@ -194,7 +194,7 @@ def _gui_hai_lan():
 	la("bấm lại đúng câu vừa gửi: không gửi lần hai", ([g[0] for g in goi], kq["ok"]), (["GET"], 1))
 
 
-@ca("v1124 gửi hỏng: mất mạng thì hỏi lại Google rồi mới kết luận; khách đã gỡ thì xoá nội dung; chưa nối thì nói ai làm gì")
+@ca("v1127 gửi hỏng: mất mạng thì hỏi lại Google rồi mới kết luận; khách đã gỡ thì xoá nội dung; chưa nối thì nói ai làm gì")
 def _gui_hong():
 	lan = []
 
@@ -221,7 +221,7 @@ def _gui_hong():
 	la("câu trống không gọi Google", (goi, "Chưa có câu" in kq["nem"]), ([], True))
 
 
-@ca("v1124 không có đường nào tự gửi: lệnh PUT chỉ nằm trong hàm gui, lượt đọc và lượt soạn không gọi tới")
+@ca("v1127 không có đường nào tự gửi: lệnh PUT chỉ nằm trong hàm gui, lượt đọc và lượt soạn không gọi tới")
 def _khong_tu_gui():
 	import ast
 	cay = ast.parse(open(os.path.join(GOC, "vagabond", "danh_gia_google.py"), encoding="utf-8").read())
@@ -232,7 +232,7 @@ def _khong_tu_gui():
 	la("không hàm nào gọi gui", goi_gui, [])
 
 
-@ca("v1124 nối Google: ô mã trên Cài đặt có dấu sao, lần lưu Cài đặt sau không xoá mã; nối từ màn Đánh giá thì về đúng màn đó")
+@ca("v1127 nối Google: ô mã trên Cài đặt có dấu sao, lần lưu Cài đặt sau không xoá mã; nối từ màn Đánh giá thì về đúng màn đó")
 def _ma_khong_mat():
 	kho, o_man = {}, {}
 	pw = type("M", (), {})()
@@ -254,7 +254,7 @@ def _ma_khong_mat():
 		dung("nơi về lạ thì về Bài đăng", frappe.local.response["location"].startswith("/bep/bai-dang-mang-xa-hoi?gg="))
 
 
-@ca("v1124 lịch 15 phút, mã việc AI có trần chi tự động, doctype chỉ máy ghi và không ai sửa trên Desk")
+@ca("v1127 lịch 15 phút, mã việc AI có trần chi tự động, doctype chỉ máy ghi và không ai sửa trên Desk")
 def _khai():
 	from vagabond import chi_phi_ai_thuan as A
 	h = open(os.path.join(GOC, "vagabond", "hooks.py"), encoding="utf-8").read()
@@ -267,7 +267,7 @@ def _khai():
 	la("mọi ô mã đọc, ghi đều có trên doctype", [o for o in D.COT + list(T.ban_ghi(_rv(), HS)) if o not in co and o != "name"], [])
 
 
-@ca("v1124 màn Đánh giá Google chạy thật (hanh_vi/danh_gia_google_1124.js)")
+@ca("v1127 màn Đánh giá Google chạy thật (hanh_vi/danh_gia_google_1124.js)")
 def _js():
 	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/danh_gia_google_1124.js"], cwd=GOC, capture_output=True, text=True, timeout=120)
 	la(r.stdout[-1500:] + r.stderr[-1500:], r.returncode, 0)

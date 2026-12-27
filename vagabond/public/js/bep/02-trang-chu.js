@@ -460,7 +460,7 @@ async function tcDungHtml(can) {
       /* v818 (#760 M01, M02): cơ hội bán hàng máy tự tìm, chỉ mô phỏng (co_hoi.py). */
       card('🎯', 'Hôm nay', 'Khách đã muốn mua mà chưa xong: chat im, form bỏ dở, đơn web bị từ chối', 0, 'HOMNAY') +
       card('📞', 'Danh sách gọi của tôi', 'Khách được chia cho bạn: gọi, chép tin Zalo, ghi kết quả', crmn, 'CRMGOI') +
-      /* v1124: đánh giá Google, máy chủ đếm số chờ trả lời (danh_gia_google.dem). */
+      /* v1127: đánh giá Google, máy chủ đếm số chờ trả lời (danh_gia_google.dem). */
       card('⭐', 'Đánh giá Google', 'Khách viết gì trên Google, câu trả lời soạn sẵn, gửi ngay tại đây', dggn, 'DGGOOG') +
       (tcCoBatKy(["KH"]) ? card('👤', 'Tra cứu khách hàng', 'Hồ sơ đầy đủ: món hay mua, dịp đã mua, nhật ký liên hệ, đồng ý nhận tin', 0, 'KH') : '') +
       '</div>';

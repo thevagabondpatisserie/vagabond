@@ -1,4 +1,4 @@
-"""v1124 Đánh giá Google: phép THUẦN, không chạm Frappe, không gọi mạng.
+"""v1127 Đánh giá Google: phép THUẦN, không chạm Frappe, không gọi mạng.
 
 Đọc một đánh giá Google trả về thành bản ghi của app, xếp trạng thái, soạn câu dặn cho AI.
 Phần chạm hệ ở danh_gia_google.py.

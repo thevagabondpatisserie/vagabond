@@ -2176,7 +2176,7 @@ async function mzXoa() {
   if (con()) { MZ = null; return back(); }
 }
 
-/* ===== v1124 Đánh giá Google (danh_gia_google.py).
+/* ===== v1127 Đánh giá Google (danh_gia_google.py).
    Anh Việt 27/12/2026: đưa đánh giá Google về ERP và trả lời tại đây, phần chính ở phân hệ Khách hàng, bên Chat
    chỉ có nút mở sang. Máy đọc 15 phút một lần, AI soạn sẵn; KHÔNG tự gửi, người bấm Gửi từng câu. Số đếm, điểm
    trung bình, trạng thái đều do máy chủ trả (điểm trung bình là số của Google). ===== */

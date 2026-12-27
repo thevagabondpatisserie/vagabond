@@ -1,4 +1,4 @@
-"""v1124 bench: đánh giá Google trên cơ sở dữ liệu thật, trong điểm lưu.
+"""v1127 bench: đánh giá Google trên cơ sở dữ liệu thật, trong điểm lưu.
 
 Hỏi điều tầng khung không trả lời được: doctype thật (khoá unique, chặn sửa tay), câu SQL đếm và lọc thật,
 đọc hai lần không trùng, lượt đọc không đè câu vừa gửi, dọn nội dung quá hạn, và luật giữ mã kết nối của

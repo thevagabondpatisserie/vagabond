@@ -303,7 +303,7 @@ DANH_BA = (
     {'ma': 'KM', 'ten': 'Chương trình khuyến mãi - combo', 'vi_tri': [['BH', 22, [(4, 1)]]], 'dieu_kien': ['hoac', ['va', ['luat', 'isSales']]], 'ai_cung_vao': False},
     {'ma': 'HOMNAY', 'ten': 'Hôm nay', 'vi_tri': [['KHG', 0, [(0, 0)]]], 'dieu_kien': ['hoac', ['va', ['luat', 'coQuyenCrm']]], 'ai_cung_vao': False},
     {'ma': 'CRMGOI', 'ten': 'Danh sách gọi của tôi', 'vi_tri': [['KHG', 1, [(0, 1)]]], 'dieu_kien': ['hoac', ['va', ['luat', 'coQuyenCrm']]], 'ai_cung_vao': False},
-    # v1124 (anh Việt 27/12/2026 chọn ô riêng): đánh giá Google, danh_gia_google.py.
+    # v1127 (anh Việt 27/12/2026 chọn ô riêng): đánh giá Google, danh_gia_google.py.
     {'ma': 'DGGOOG', 'ten': 'Đánh giá Google', 'vi_tri': [['KHG', 2, [(0, 2)]]], 'dieu_kien': ['hoac', ['va', ['luat', 'coQuyenCrm']]], 'ai_cung_vao': False},
     {'ma': 'KH', 'ten': 'Tra cứu khách hàng', 'vi_tri': [['KHG', 3, [(1, 0)]]], 'dieu_kien': ['hoac', ['va', ['luat', 'coQuyenCrm'], ['luat', 'isSales']]], 'ai_cung_vao': False},
     {'ma': 'TIMSI', 'ten': 'Tìm khách sỉ', 'vi_tri': [['KHG', 4, [(2, 0)]]], 'dieu_kien': ['hoac', ['va', ['hoac', ['hoac', ['luat', 'S.coKeHoach'], ['luat', 'S.coBrief']], ['luat', 'S.coTimSi']], ['luat', 'S.coTimSi']]], 'dieu_kien_nguoi': 'tim_khach_si.duoc_dung: người đăng nhập theo cửa hiện hành', 'ai_cung_vao': False},

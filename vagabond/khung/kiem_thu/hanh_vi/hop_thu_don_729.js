@@ -89,6 +89,7 @@ var ctx = {
   htkThongTin: function (kb, ht, o) { kb.innerHTML = '<div class="card">Thông tin</div>'; if (o.chan) vf.innerHTML = '<button class="btn" data-sangdon>Tạo đơn cho khách</button>'; return Promise.resolve(); },
   htkSoDiaChi: function () {}, htkGuiQr: function (don) { hoiQr.push(don.ma_don); return Promise.resolve(); }
 };
+ctx.XHD_NHAC_MST = 'nhắc'; ctx.htkCungCty = function (a, b) { return a.mst === b.mst; };
 vm.createContext(ctx);
 vm.runInContext(dongVar('HTK_S2') + dongVar('HTK_SUA') + dongVar('HTK_O_DOI') + dongVar('HTK_LAP_LAI') + dongVar('HTK_DAU') + khoiNhap() + ['htkLuuNhap', 'htkLapLai', 'htkGopDau', 'htkDatDiaChi', 'htkVeKhach', 'htkChanNut', 'htkTaoDon', 'htkTaoDonLai', 'htkVeDon', 'htkVeTong', 'htkTenCh', 'htkOThieu', 'htkOCua', 'htkOTim', 'htkDanhDau', 'htkTenTran', 'htkNhanGoi', 'htkHangGoi', 'htkGhepAi', 'htkBoAi', 'htkGoiYMon', 'htkGiaMon', 'htkLaDiaNia', 'htkDatDiaNia', 'htkDiaNia', 'htkThemMonGoiY', 'htkLocGoiY', 'htkSalesChon', 'htkKhoaNhap', 'htkSao', 'htkThayP', 'htkGop3', 'htkGiuTro', 'htkSuaTay', 'htkBoSua', 'htkDoiAi', 'htkApDoi', 'htkApTuDien'].map(cat).join('\n') +
   '\nthis.htkVeKhach = htkVeKhach; this.docNhap = function () { return HTK_NHAP; };', ctx);

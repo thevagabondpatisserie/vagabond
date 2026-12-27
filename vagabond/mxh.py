@@ -1000,7 +1000,7 @@ def _gg_co_cau_hinh(c):
 
 def _goi_gg(phuong_thuc, url, tok=None, than=None, params=None, data=None, cong_bo=False, ten="Google Posts", cau_loi=None):
 	"""Một lần gọi Google. Trả dict khi thành công; ném LoiDang khi không.
-	cau_loi(mã HTTP, JSON Google trả): câu lỗi riêng của nơi gọi (v1124 đánh giá Google); trống thì câu của bài đăng."""
+	cau_loi(mã HTTP, JSON Google trả): câu lỗi riêng của nơi gọi (v1127 đánh giá Google); trống thì câu của bài đăng."""
 	if frappe.flags.get("vagabond_kiem_that"):
 		raise LoiDang("Đang chạy kiểm thử: không gọi thật Google.")
 	if requests is None:
@@ -1143,7 +1143,7 @@ def _ve_man(ket_qua, ve=None):
 
 
 def _luu_ma_gg(moi):
-	"""Cất mã kết nối dài hạn. v1124: phải ghi cả dấu sao vào ô trên Cài đặt. Frappe coi ô mật khẩu
+	"""Cất mã kết nối dài hạn. v1127: phải ghi cả dấu sao vào ô trên Cài đặt. Frappe coi ô mật khẩu
 	trống là người dùng đã xoá, nên trước đây lần lưu Cài đặt kế tiếp (bất kỳ ô nào) xoá luôn mã Google."""
 	from frappe.utils.password import set_encrypted_password
 	set_encrypted_password("Vagabond Settings", "Vagabond Settings", moi, "gg_refresh_token")

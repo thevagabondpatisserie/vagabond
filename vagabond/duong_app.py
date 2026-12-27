@@ -166,7 +166,7 @@ MAN = (
 	("QCMETA", "Quảng cáo Meta", None),
 	# v818 Hôm nay: cơ hội bán hàng máy tự tìm, chỉ mô phỏng (co_hoi.py, 58-crm.js, #760 M01, M02).
 	("HOMNAY", "Hôm nay", "co-hoi-hom-nay"),
-	# v1124 Đánh giá Google (danh_gia_google.py, 58-crm.js); chuông app mở ?mo=<mã đánh giá>.
+	# v1127 Đánh giá Google (danh_gia_google.py, 58-crm.js); chuông app mở ?mo=<mã đánh giá>.
 	("DGGOOG", "Đánh giá Google", "danh-gia-google"),
 	# v829 #760 M06a, v834 gộp ShopeeFood (grab_lai.py, 80-chi-phi-meta.js): máy tính từ báo cáo sàn, chỉ xem.
 	("GRABLAI", "Lãi và quảng cáo Food App", "lai-food-app"),

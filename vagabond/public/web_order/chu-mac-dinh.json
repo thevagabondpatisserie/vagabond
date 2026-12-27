@@ -7659,6 +7659,18 @@
     "mac_dinh": "Quý khách điền tên.",
     "nhieu_dong": false
   },
+  "mst_khong_co": {
+    "ten": "Hoá đơn công ty: hướng dẫn khi không có mã số thuế",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đơn vị không có mã số thuế (cơ quan nhà nước, trường học, hội, tổ chức nước ngoài) vui lòng để trống ô này, điền tên và địa chỉ.",
+    "nhieu_dong": true
+  },
+  "web_giao_thieu_dc_cty": {
+    "ten": "Đặt giao: không có mã số thuế mà thiếu địa chỉ hoá đơn",
+    "nhom": "dat_banh",
+    "mac_dinh": "Đơn vị không có mã số thuế vui lòng điền địa chỉ trên hoá đơn.",
+    "nhieu_dong": false
+  },
   "web_giao_thieu_cty": {
     "ten": "Đặt giao: thiếu tên công ty khi xin hoá đơn",
     "nhom": "dat_banh",

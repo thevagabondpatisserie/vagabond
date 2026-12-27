@@ -44,6 +44,10 @@
   tên dạng `TÊN (MST nước ngoài: X)`, không ghi vào ô MST. Máy chủ `luu_xhd`
   vốn đã nhận tên không MST; tờ m-invoice đi vào `inv_buyerDisplayName`, ô
   mã số thuế để trống. Nút "Công ty / HKD" vẫn bắt buộc MST 10/12/13 số.
+- **Mã số thuế không bắt buộc ở mọi cửa nhập (anh Việt chốt 27/12/2026).** "Có những trường hợp
+  công ty nhưng không có mã số thuế, hoặc là các cơ quan của nhà nước, nên phần này cũng không cần
+  bắt buộc." Thẻ Tạo đơn, sửa đơn, quầy, web, link khách tự điền: để trống thì qua, gõ dở mã thì
+  nhắc. Không có mã thì cần tên; khách tự điền thì cần cả địa chỉ. Một nguồn: `hoa_don_vat.doc_mst`.
 - **Hoá đơn điện tử đã gửi cơ quan thuế là vùng cấm.** Không tự động sửa,
   không tự động huỷ, không tự động gửi lại. Rất khó sửa chữa.
 - **Trang Vagabond Settings: Desk và app luôn đủ cả hai (anh Việt 04/10/2026).**
@@ -414,7 +418,7 @@
 - Đơn sỉ chờ khách đồng ý ngày mới, hoặc bị rút phiếu thu, thì vận đơn tạm dừng, đủ điều kiện lại thì tự mở để phân công lại. Có hoá đơn mà vận đơn bị huỷ thì đơn vẫn Cần phân công.
 - Vận đơn đơn sỉ không thu tiền hộ: tiền theo công nợ. Ca chốt `thu_si_van_don_1102` (khung và bench).
 
-## Đánh giá Google trong phân hệ Khách hàng (anh Việt chọn trên thẻ 27/12/2026, v1124)
+## Đánh giá Google trong phân hệ Khách hàng (anh Việt chọn trên thẻ 27/12/2026, v1127)
 - Đánh giá của khách trên Google về app và trả lời tại app. Chỗ chính là ô riêng Đánh giá Google trong phân hệ Khách hàng; bên Chat chỉ có nút mở sang.
 - Hệ thống chỉ soạn sẵn, người bấm gửi từng câu, app ghi tên người gửi. Không có đường nào tự gửi (quy định của Google).
 - Đánh giá đã trả lời thẳng trên Google thì app không đè khi người bấm chưa xem câu đó. Ca chốt `thu_danh_gia_google_1124` (khung và bench).

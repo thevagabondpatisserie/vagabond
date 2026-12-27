@@ -108,7 +108,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_lech_mot_dong_502,
 	thu_minvoice_chung_tu,
 	thu_mo_lai_ngay_va_gan_nguoi_ban,
-	thu_mua_dich_vu, thu_mua_vu_ngay,
+	thu_mua_dich_vu, thu_mua_vu_ngay, thu_chay_lai_1099,
 	thu_ngay_don_mua,
 	thu_ngay_pancake, thu_nhip_pancake_va_tat_web,
 	thu_nguoi_ban_va_kiem_kho,
@@ -859,7 +859,9 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_anh_mon_nen_1103,
 	# v1116 Chat tư vấn khách: đọc xong là rời Chưa trả lời (anh Việt chọn 27/12/2026).
 	thu_doc_la_roi_1116,
-	# v1124 Đánh giá Google trong phân hệ Khách hàng (anh Việt chọn 27/12/2026).
+	# v1121 xuất hoá đơn cho khách không có mã số thuế (anh Việt 27/12/2026).
+	thu_hoa_don_khong_mst_1121,
+	# v1127 Đánh giá Google trong phân hệ Khách hàng (anh Việt chọn 27/12/2026).
 	thu_danh_gia_google_1124,
 )
 

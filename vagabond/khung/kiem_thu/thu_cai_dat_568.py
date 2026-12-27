@@ -81,7 +81,7 @@ def _truong_tu_them():
 	from vagabond import bao_cao_sang_meta
 	# v818: chế độ quy tắc cơ hội bán hàng (#760), sau bản tin sáng.
 	from vagabond import co_hoi
-	# v1124: ô hệ thống ghi lượt đọc đánh giá Google.
+	# v1127: ô hệ thống ghi lượt đọc đánh giá Google.
 	from vagabond import danh_gia_google
 
 	ra = []

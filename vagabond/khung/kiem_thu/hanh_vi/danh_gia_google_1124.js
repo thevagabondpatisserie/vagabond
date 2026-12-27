@@ -1,4 +1,4 @@
-/* Ca kiểm HÀNH VI v1124: màn Đánh giá Google (58-crm.js).
+/* Ca kiểm HÀNH VI v1127: màn Đánh giá Google (58-crm.js).
  *
  * Nạp THẬT 87-cham-cong.js và 58-crm.js với khung màn giả, máy chủ giả, dữ liệu giả. Kiểm: bộ lọc gom một
  * hàng, chip từng dòng, ba trạng thái phụ, ai thấy nút Kết nối Google, bấm Gửi mới gửi và phải xác nhận,

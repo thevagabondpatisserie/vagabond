@@ -12,18 +12,29 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1124
+## v1127
 - Xem và trả lời đánh giá Google
 Mới: Ô Đánh giá Google trong phân hệ Khách hàng: xem đánh giá của khách trên Google, có câu trả lời soạn sẵn, sửa rồi gửi ngay trong app. Bên Chat tư vấn khách có nút ngôi sao mở sang. | Xem và trả lời đánh giá Google
 Mới: Khách chấm từ 1 tới 3 sao thì quản lý và giám đốc nhận chuông app. | Xem và trả lời đánh giá Google
 Việc Sales / Quầy: Mỗi ngày mở Đánh giá Google, đọc câu soạn sẵn, sửa cho đúng rồi bấm Gửi lên Google. Đánh giá chỉ hiện sau khi quản trị hệ thống bấm Kết nối Google ở màn này. | Xem và trả lời đánh giá Google
 Sửa: Kết nối Google không còn bị mất mỗi khi lưu Cài đặt. | Xem và trả lời đánh giá Google
 
-## v1122
+## v1126
 - Gọi khách theo Danh sách gọi của tôi
 Mới: Sales, Quầy chỉ thấy phân hệ Khách hàng. Việc Marketing (chiến dịch, tin Zalo, bài đăng, quảng cáo) nằm ở phân hệ Marketing riêng. | Gọi khách theo Danh sách gọi của tôi
 Việc Marketing: Mở phân hệ Marketing trên trang chủ thay cho Khách hàng & Marketing. | Gọi khách theo Danh sách gọi của tôi
 Sửa: Khi mạng chậm chưa tải được quyền, các ô dùng chung trên trang chủ vẫn mở được và có nút Thử lại. Mỗi người vẫn thấy đúng các ô như trước. | Gọi khách theo Danh sách gọi của tôi
+
+## v1123
+- Không đổi thao tác: Cập nhật site giữ nguyên nguồn cung mùa vụ và các cài đặt đã chọn; không gieo lại dữ liệu đã bỏ.
+
+## v1122
+- Không đổi thao tác: máy tự ghi sổ và xuất hoá đơn điện tử cho đơn mã VGB như đơn Pancake trước đây, lấy đúng người mua trên đơn; đơn Sales trống cách trả nay báo là máy chưa nhận ra tiền.
+## v1121
+- Xuất hoá đơn cho cơ quan nhà nước, công đoàn, trường, hội, công ty nước ngoài (không có mã số thuế)
+Mới: Khách không có mã số thuế (cơ quan nhà nước, trường, hội) vẫn xuất hoá đơn được: để trống ô mã số thuế, điền tên và địa chỉ. | Xuất hoá đơn cho cơ quan nhà nước, công đoàn, trường, hội, công ty nước ngoài (không có mã số thuế)
+Sửa: Thông tin công ty Sales điền trên thẻ Tạo đơn tự sang hoá đơn điện tử, không phải gõ lại ở Doanh số. | Xuất hoá đơn cho cơ quan nhà nước, công đoàn, trường, hội, công ty nước ngoài (không có mã số thuế)
+Việc Sales / Quầy: Khách không có mã số thuế thì để trống ô Mã số thuế, đừng gõ số 0 hay số bịa; hỏi đủ tên và địa chỉ như khách muốn ghi trên hoá đơn. | Xuất hoá đơn cho cơ quan nhà nước, công đoàn, trường, hội, công ty nước ngoài (không có mã số thuế)
 
 ## v1118
 - In thành bộ theo bánh

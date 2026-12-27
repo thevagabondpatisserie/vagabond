@@ -1,4 +1,4 @@
-"""v1124 Đánh giá của khách trên Google. Do vagabond/danh_gia_google.py ghi; không tạo, sửa, xoá tay."""
+"""v1127 Đánh giá của khách trên Google. Do vagabond/danh_gia_google.py ghi; không tạo, sửa, xoá tay."""
 
 import frappe
 from frappe.model.document import Document

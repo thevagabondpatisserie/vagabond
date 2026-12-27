@@ -1358,13 +1358,14 @@ def khi_don_xac_nhan(ma_don):
 		_het_tam(d, json.loads(d.du_lieu or "{}"))
 
 
-def _hoa_don(p):
-	"""Thông tin hoá đơn công ty của thẻ, dạng đơn nhận; không lấy hoá đơn thì rỗng."""
+def _hoa_don(p, so_erp=False):
+	"""Thông tin hoá đơn công ty của thẻ, dạng đơn nhận; không lấy hoá đơn thì rỗng.
+	so_erp: đơn nằm ở sổ đơn ERP, giữ được cả công ty không có mã số thuế."""
 	from vagabond import don_hang
 
-	if not (p.get("vat") and p.get("mst")):
+	if not p.get("vat"):
 		return []
-	return don_hang._hoa_don_pancake({"tax_code": p["mst"], "name": p.get("ten_cty"), "address": p.get("dia_chi_cty"), "email": p.get("email_hd")}) or []
+	return don_hang._hoa_don_pancake({"tax_code": p.get("mst"), "name": p.get("ten_cty"), "address": p.get("dia_chi_cty"), "email": p.get("email_hd")}, so_erp) or []
 
 
 def _ghi_noi_bo(ht, chu):
@@ -1452,7 +1453,7 @@ def len_don(ma=None, soat=0, tam=0):
 		don_hang._ngay_pancake(t.moc_giao(p["ngay"], p["khung_gio"])), c.get("pancake_order_source_id"), cua_hang=ch)
 	if tong["giam"]:
 		body["items"] = don_hang._gan_giam_pancake(hang, hang_goc, {x["ma"]: x["gia"] for x in p["mon"]}, tong["giam"])
-	hd = _hoa_don(p)
+	hd = _hoa_don(p, cua_don.bat())
 	if hd:
 		body["invoice_info_list"] = hd
 	if cua_don.bat():
