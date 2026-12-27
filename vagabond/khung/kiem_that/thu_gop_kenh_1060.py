@@ -6,6 +6,7 @@ hội thoại thật. Không gửi tin ra ngoài.
 """
 
 import random
+import time
 from contextlib import contextmanager
 from unittest.mock import patch
 
@@ -161,3 +162,54 @@ def _():
 		la("số đếm bằng số dòng", (r["dem_tt"][""], r["dem_kenh"][""]), (len(ten), len(ten)))
 		with patch.object(H, "gui_bat", lambda _c, k: k in ("zalo", "instagram")):
 			la("mở chat: số khách chờ chỉ đếm hội thoại của ca", H.mo(xong)["cho_khac"], 2)
+
+
+@ca("v1116 đọc xong là rời Chưa trả lời: máy tự tải lại không tính là đọc, khách nhắn giữa lúc mở thì còn nguyên, Đánh dấu chưa đọc thì trở lại, khách nhắn tiếp thì hiện lại")
+def _doc_la_roi():
+	so = _so()
+	a = _ht("zalo", so, 5)
+	frappe.db.set_value(H.DT_HT, a, "han_nhan", add_to_date(now_datetime(), days=3), update_modified=False)
+	c = frappe._dict(bat=1, zl_gui=1)
+
+	def o_dau():
+		r = H.danh_sach(tim=so, so_ngay=1)
+		return r["dem_tt"]["chua_tra_loi"], r["dem_tt"]["da_doc"], r["ds"][0]["tt"], khach_cho.dem_khac(c, now_datetime(), ["-"], [a])
+	with _quyen():
+		la("khách vừa nhắn", o_dau(), (1, 0, "chua_tra_loi", 1))
+		la("máy tự tải lại: vẫn chưa đọc", (H.mo(a, xem=0)["chua_doc"], o_dau()), (1, (1, 0, "chua_tra_loi", 1)))
+		# Khách nhắn thêm sau khi màn đã lấy tin, trước khi đánh dấu: tin đó chưa hiện ra nên không được coi là đã đọc.
+		that = H._ten_nguoi
+
+		def giua_chung(viec):
+			def chen(ds):
+				viec()
+				return that(ds)
+			with patch.object(H, "_ten_nguoi", chen):
+				H.mo(a)
+
+		def khach_nhan(so_moi):
+			frappe.db.set_value(H.DT_HT, a, "so_chua_doc", so_moi)
+
+		def nguoi_kia_doc_roi(viec):
+			# Lượt đọc của người kia (không đổi modified) xong trước, nên số chưa đọc quay về đúng số lượt này đã lấy.
+			frappe.db.set_value(H.DT_HT, a, "so_chua_doc", 0, update_modified=False)
+			viec()
+		giua_chung(lambda: khach_nhan(2))
+		la("nhắn giữa lúc mở: còn chưa đọc", o_dau(), (1, 0, "chua_tra_loi", 1))
+		khach_nhan(1)
+		giua_chung(lambda: nguoi_kia_doc_roi(lambda: khach_nhan(1)))
+		la("hai người cùng mở, khách nhắn xen giữa: còn chưa đọc (Codex #1097)", o_dau(), (1, 0, "chua_tra_loi", 1))
+		giua_chung(lambda: nguoi_kia_doc_roi(lambda: H.danh_dau_chua_doc(a)))
+		la("hai người cùng mở, người kia đánh dấu chưa đọc: còn chưa đọc", o_dau(), (1, 0, "chua_tra_loi", 1))
+		la("Sales mở đọc", (H.mo(a)["chua_doc"], o_dau()), (0, (0, 1, "da_doc", 0)))
+		la("lọc Đã đọc, chưa trả lời ra đúng khách", [x["name"] for x in H.danh_sach(tim=so, tt="da_doc")["ds"]], [a])
+		la("đánh dấu chưa đọc", (H.danh_dau_chua_doc(a), o_dau()), ({"ok": 1, "het_gio": 0}, (1, 0, "chua_tra_loi", 1)))
+		H.mo(a)
+		tin = H.t._tin("zalo", "OA-GIA", "kt1116", "kt1116-" + frappe.generate_hash(length=12), "Vào", int(time.time() * 1000), "Alo", "Chữ", "")
+		with patch.object(H, "_hoi_thoai_cua", lambda _tin: (a, False)), patch.object(H, "cd", lambda: frappe._dict(bat=1)), \
+				patch.object(H, "nhan_bat", lambda _c, k: k == "zalo"):
+			_DA_TAO.append((H.DT_TIN, H.ghi_tin(tin)))
+		la("khách nhắn tiếp: hiện lại", o_dau()[:3], (1, 0, "chua_tra_loi"))
+		# Khách đã được trả lời, Sales vẫn muốn quay lại sau; kênh hết giờ nhắn thì nằm ở lọc Hết giờ nhắn.
+		frappe.db.set_value(H.DT_HT, a, {"cho_tra_loi": 0, "so_chua_doc": 0, "han_nhan": add_to_date(now_datetime(), days=-1)}, update_modified=False)
+		la("hết giờ nhắn", (H.danh_dau_chua_doc(a), o_dau()[2]), ({"ok": 1, "het_gio": 1}, "het_gio"))

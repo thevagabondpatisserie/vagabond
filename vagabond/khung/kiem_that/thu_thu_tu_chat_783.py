@@ -16,7 +16,7 @@ from vagabond.khung.kiem_that.nen import _DA_TAO, ca, la
 
 def _ht(ten, phut, loai, cho):
 	d = frappe.get_doc({"doctype": hop_thu_khach.DT_HT, "kenh": "zalo", "khoa": "kiem783-" + frappe.generate_hash(length=10),
-		"ten_hien": ten, "giai_doan": "Mới hỏi", "tin_cuoi": "Tin thử của ca", "cho_tra_loi": cho,
+		"ten_hien": ten, "giai_doan": "Mới hỏi", "tin_cuoi": "Tin thử của ca", "cho_tra_loi": cho, "so_chua_doc": 1,
 		"tin_cuoi_luc": add_to_date(now_datetime(), minutes=phut),
 		# Hạn nhắn còn 7 ngày như tin khách thật vừa tới; chip Chưa trả lời lọc han_nhan > bây giờ (Codex #725).
 		"han_nhan": add_to_date(now_datetime(), days=7, minutes=phut)})

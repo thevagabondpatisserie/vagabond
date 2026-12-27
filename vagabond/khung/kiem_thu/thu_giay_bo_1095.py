@@ -154,7 +154,7 @@ def _tom_tat():
 	la("ngày trống", b.tom_tat_bo([], b.soan_bo([], {}, {}, {})), [])
 
 
-@ca("v1115 ảnh món ở góc tờ bộ bánh và phiếu thành phẩm, thiếu ảnh thì tờ như cũ")
+@ca("v1118 ảnh món ở góc tờ bộ bánh và phiếu thành phẩm, thiếu ảnh thì tờ như cũ")
 def _anh():
 	mon, btp, cai = _du_lieu()
 	mon[1]["anh"] = '/files/hoa "thu".jpg'

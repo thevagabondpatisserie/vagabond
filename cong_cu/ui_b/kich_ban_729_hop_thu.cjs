@@ -11,23 +11,23 @@
 function dong(name, kenh, ten, tin, luc, tt, mau, them) {
   return Object.assign({ name: name, kenh: kenh, ten_hien: ten, ten_kenh_khach: ten, anh_dai_dien: '', khach: '', sdt: '', sales: '', giai_doan: 'Tư vấn',
     hua_nhan_lai: 0, hen_luc: '', tin_cuoi: tin, tin_cuoi_luc: luc, tin_cuoi_chieu: 'Vào', han_nhan: '2026-11-21 09:00:00', cho_tra_loi: tt === 'chua_tra_loi' ? 1 : 0,
-    so_chua_doc: 0, co_du_thao: 0, tt: tt, tt_chu: { chua_tra_loi: 'Chưa trả lời', cho_thanh_toan: 'Chờ thanh toán', hua_nhan_lai: 'Hứa nhắn lại', het_gio: 'Hết giờ nhắn', da_tra_loi: 'Đã trả lời' }[tt],
+    so_chua_doc: 0, co_du_thao: 0, tt: tt, tt_chu: { chua_tra_loi: 'Chưa trả lời', da_doc: 'Đã đọc', cho_thanh_toan: 'Chờ thanh toán', hua_nhan_lai: 'Hứa nhắn lại', het_gio: 'Hết giờ nhắn', da_tra_loi: 'Đã trả lời' }[tt],
     tt_mau: mau, con: 'Còn 23 giờ', ten_sales: '' }, them || {});
 }
 var DS = [
   dong('HT-1', 'facebook', 'Chị Thu Hà', 'Chị mua làm quà, 2 hộp, giao ngày 24 được không em?', '2026-11-20 09:28:00', 'chua_tra_loi', 'do', { co_du_thao: 1, so_chua_doc: 1 }),
   dong('HT-2', 'zalo', 'Anh Quốc Bảo', 'Em gửi anh mã QR của đơn ạ', '2026-11-20 09:16:00', 'cho_thanh_toan', 'va', { tin_cuoi_chieu: 'Ra', giai_doan: 'Thanh toán' }),
-  dong('HT-3', 'whatsapp', 'Ms. Emily Carter', 'Do you deliver to Thao Dien on Dec 25?', '2026-11-20 08:52:00', 'chua_tra_loi', 'do'),
+  dong('HT-3', 'whatsapp', 'Ms. Emily Carter', 'Do you deliver to Thao Dien on Dec 25?', '2026-11-20 08:52:00', 'da_doc', 'va', { cho_tra_loi: 1 }),
   dong('HT-4', 'instagram', 'Chị Mai Phương', 'Để chị bàn lại với anh nhà rồi báo em nha', '2026-11-20 08:30:00', 'hua_nhan_lai', 'va', { hua_nhan_lai: 1, hen_luc: '2026-11-20 17:00:00' }),
   dong('HT-5', 'facebook', 'Chị Ngọc Lan', 'Chị chuyển rồi nha, cảm ơn em', '2026-11-20 07:30:00', 'da_tra_loi', 'xa', { giai_doan: 'Đã nhận' }),
   dong('HT-6', 'facebook', 'Anh Đức Minh', 'Bánh khúc cây có giá bao nhiêu?', '2026-11-19 08:00:00', 'het_gio', 'xm', { han_nhan: '2026-11-20 08:00:00', con: 'Hết giờ nhắn' })
 ];
-var LOC_TT = [['', 'Tất cả'], ['chua_tra_loi', 'Chưa trả lời'], ['cua_toi', 'Của tôi'], ['hua_nhan_lai', 'Hứa nhắn lại'], ['cho_thanh_toan', 'Chờ thanh toán'], ['het_gio', 'Hết giờ nhắn']];
+var LOC_TT = [['', 'Tất cả'], ['cua_toi', 'Của tôi'], ['chua_tra_loi', 'Chưa trả lời'], ['da_doc', 'Đã đọc, chưa trả lời'], ['hua_nhan_lai', 'Hứa nhắn lại'], ['cho_thanh_toan', 'Chờ thanh toán'], ['het_gio', 'Hết giờ nhắn']];
 var KENH = [['facebook', 'Facebook'], ['instagram', 'Instagram'], ['zalo', 'Zalo'], ['whatsapp', 'WhatsApp']];
 var NGAY = [[1, 'Hôm nay'], [7, '7 ngày'], [30, '30 ngày'], [0, 'Mọi lúc']];
 var DANH_SACH = { message: {
   ds: DS, con_nua: 0, bat_dau: 0, giai_doan: '',
-  dem_tt: { '': 42, chua_tra_loi: 6, cua_toi: 8, hua_nhan_lai: 5, cho_thanh_toan: 4, het_gio: 3 },
+  dem_tt: { '': 42, chua_tra_loi: 6, da_doc: 9, cua_toi: 8, hua_nhan_lai: 5, cho_thanh_toan: 4, het_gio: 3 },
   dem_kenh: { '': 42, facebook: 21, instagram: 6, zalo: 12, whatsapp: 3 }, tom: { chua_tra_loi: 6, cho_tt: 4, hua: 5 },
   loc_tt: LOC_TT.map(function (x) { return { ma: x[0], ten: x[1] }; }), loc_ngay: NGAY.map(function (x) { return { ma: x[0], ten: x[1] }; }),
   kenh: KENH.map(function (x) { return { ma: x[0], ten: x[1], nhan: 1 }; }), bat: 1, duoc_cai: 1 } };
@@ -236,6 +236,7 @@ module.exports = [
   { ten: 'khach-cho', cho: '.gwrap', du_lieu: DU_CHO, mo: async function (t) { await moHoiThoai(t); await t.waitForSelector('[data-tiep]'); } },
   { ten: 'kenh-chua-gui', cho: '.gwrap', du_lieu: DU_TAT, mo: moHoiThoai },
   { ten: 'go-cau-mau', cho: '.gwrap', chi: ['1190x800', '1440x900'], du_lieu: DU_CHO, mo: async function (t) { await moHopThu(t); await t.waitForSelector('.hk-soan textarea'); await t.type('.hk-soan textarea', '/giao'); await t.waitForSelector('.hk-cn .on'); await t.waitForTimeout(200); } },
+  { ten: 'loc-da-doc', cho: '.gwrap', chi: ['390x844', '1366x768'], du_lieu: DU_LIEU, mo: async function (t) { await moHopThu(t); await t.click('.hk-lcg [data-lcgn="0"]'); await t.waitForTimeout(400); } },
   { ten: 'viec-khac', cho: '.gwrap', chi: ['390x844'], du_lieu: DU_CHO, mo: async function (t) { await moHoiThoai(t); await t.click('.hk-dai [data-them]'); await t.waitForSelector('.sh .shi'); await t.waitForTimeout(300); } },
   { ten: 'gop-ds', cho: '.gwrap', du_lieu: DU_BA, chi: ['390x844', '360x780'], mo: moHopThu },
   { ten: 'gop-ba-kenh', cho: '.gwrap', du_lieu: DU_BA, mo: async function (t) { await moHoiThoai(t); await t.waitForSelector('.hk-qua .chip.on'); } },
