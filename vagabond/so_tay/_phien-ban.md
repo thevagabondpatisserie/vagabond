@@ -15,7 +15,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v1094
 - Tìm mã hàng trong ô chọn: gõ vài chữ đầu
 - Gom mã theo hãng về một mã chung
-Mới: Gõ tên hãng vào ô tìm món thì ra món, dù tên món không ghi hãng. Ví dụ gõ Anchor ra Whipping cream. | Tìm mã hàng trong ô chọn: gõ vài chữ đầu
+Mới: Gõ tên hãng vào ô tìm món thì ra món, dù tên món không ghi hãng. Ví dụ gõ Pauls ra Whipping cream. | Tìm mã hàng trong ô chọn: gõ vài chữ đầu
 Việc Kế toán / Thu mua: Mua thêm hãng mới cho một mã thì ghi hãng vào ô Thương hiệu, từ đó gõ tên hãng là tìm ra mã. | Tìm mã hàng trong ô chọn: gõ vài chữ đầu
 
 ## v1093
