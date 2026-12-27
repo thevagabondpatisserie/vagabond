@@ -468,9 +468,14 @@ def cai_dat():
 
 
 def co_brief(user=None):
-	"""Ô Brief thiết kế có hiện cho người này không: người soạn, hoặc đang/đã được giao brief."""
+	"""Ô Brief thiết kế có hiện cho người này không: 2 đang/đã được giao brief, 1 người soạn theo vai, 0 không.
+
+	v1101: trang chủ cần biết lý do. Gói Sales có Sales Manager (người soạn theo vai) nhưng anh Việt
+	chọn Sales không thấy phân hệ Marketing; người được giao brief thì vẫn thấy việc của mình."""
 	user = user or frappe.session.user
-	return any(_bac(user)) or bool(frappe.db.exists(DT, {"nguoi_lam": user}))
+	if frappe.db.exists(DT, {"nguoi_lam": user}):
+		return 2
+	return 1 if any(_bac(user)) else 0
 
 
 @frappe.whitelist()

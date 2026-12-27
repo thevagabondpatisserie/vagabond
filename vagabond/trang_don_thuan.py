@@ -13,6 +13,7 @@ Luật đang giao, hết hạn ảnh giao dùng chung với theo_doi_giao_thuan.
 import re
 
 from vagabond import link_ngan
+from vagabond import so_don_erp_thuan as S
 from vagabond import theo_doi_giao_thuan as G
 
 DUONG = "/don-hang"
@@ -51,15 +52,19 @@ def _hen(don):
 	return " ".join(x for x in (G.khung_gio(don.get("khung_gio")), "ngày " + _ngay(don.get("ngay")) if _ngay(don.get("ngay")) else "") if x)
 
 
-def _tien(n):
-	return "{:,}".format(int(round(float(n or 0)))).replace(",", ".") + " đ"
-
-
 def dang_giao(vd):
 	"""Bánh đã rời tiệm: người của tiệm bấm Bắt đầu giao, hoặc hãng xe đã nhận chuyến."""
 	if not vd or vd.get("trang_thai") != "Đang giao":
 		return False
 	return bool(vd.get("roi_bep_luc") or (vd.get("kenh") in G.KENH_HANG_XE and vd.get("tracking_url")))
+
+
+def cach_da_tra(o):
+	"""Cách trả của thẻ đơn theo tiền khách THẬT SỰ đã trả: "the", "chuyen_khoan", None khi chưa có tiền ở hai kênh này.
+	Trả bằng cả hai thì theo kênh nhiều tiền hơn; hoá đơn vẫn ghi đủ từng kênh (ban_hang.dong_thanh_toan_pancake)."""
+	the = S.so((o or {}).get("charged_by_onepay"))
+	ck = S.so((o or {}).get("transfer_money")) + S.tu_ngan_hang(o)
+	return "the" if the > ck else "chuyen_khoan" if ck > 0 else None
 
 
 def con_giay(han, bay_gio):
@@ -72,7 +77,7 @@ def dung_hanh(don, vd, bay_gio, nguoi_giao="", co_ban_do=False):
 
 	don: tong, thanh_toan, da_tra, huy, tam, tai_quay, ngay, khung_gio, ma_don, con_ma_qr (còn mã QR chờ trả),
 	link_the (trang trả thẻ), con_giay (hạn trả, xem con_giay()). vd: Vận đơn hoặc None.
-	Trả {"man": "tra" (trang thanh toán) hoặc "hanh", "tieu", "cau", "buoc", "the" (tài xế, ảnh giao), "tra_the" (nút trả thẻ), "tong", "da_tra", "con_tra"}."""
+	Trả {"man": "tra" (trang thanh toán) hoặc "hanh", "tieu", "cau", "buoc", "the" (tài xế, ảnh giao), "tra_the" (link và số tiền trả thẻ), "tong", "da_tra", "con_tra"}."""
 	vd = vd or {}
 	tt = vd.get("trang_thai") or ""
 	tu_lay, truoc = bool(don.get("tai_quay")), don.get("thanh_toan") in TRA_TRUOC
@@ -105,13 +110,13 @@ def dung_hanh(don, vd, bay_gio, nguoi_giao="", co_ban_do=False):
 		if ra["con_giay"] == 0:
 			ra["het_han"] = 1
 			return ket("Link thanh toán đã hết hạn", "Quý khách vui lòng nhắn lại trong khung chat,\nThe Vagabond sẽ gửi link thanh toán mới\ncó thời hạn trong vòng 24 tiếng.", buoc)
-	if con_tra and don.get("con_ma_qr"):
+	# Anh Việt 27/12/2026: một trang thanh toán chung, khách tự chọn chuyển khoản hay thẻ. Có một trong hai cách là vào trang đó.
+	if con_tra and co_cach:
 		ra["con_tra"] = 1
 		if not (giao or san or xong):
 			ra["man"] = "tra"
 	if con_tra and don.get("link_the"):
-		# Codex #1069: ô riêng, để thẻ tài xế hay ảnh giao không đè mất đường trả tiền.
-		ra["tra_the"] = {"dau": "", "ten": "Thanh toán bằng thẻ", "phu": "Số tiền " + _tien(don.get("con_the") or don.get("tong")), "link": don["link_the"], "nut": "Thanh toán bằng thẻ"}
+		ra["tra_the"] = {"link": don["link_the"], "so": int(don.get("con_the") or don.get("tong") or 0)}
 
 	if xong:
 		ra["xong"] = 1

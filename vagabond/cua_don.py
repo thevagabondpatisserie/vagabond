@@ -263,9 +263,10 @@ def tao(than, nguon="", trang_thai=None, khoa_gui=None):
 	return ra
 
 
-def sua(ma, than, ly_do=None):
+def sua(ma, than, ly_do=None, diem=None):
 	"""Sửa đơn. Khoá dòng rồi mới đọc: hai người sửa cùng lúc thì người sau sửa trên bản mới.
-	than là hàm thì nhận đơn vừa đọc dưới khoá và trả phần cần sửa; trả rỗng là không có gì để sửa."""
+	than là hàm thì nhận đơn vừa đọc dưới khoá và trả phần cần sửa; trả rỗng là không có gì để sửa.
+	diem: hàm của diem_don đổi số điểm khách dùng cho đơn, nhận đơn dưới khoá; trả rỗng là không đổi gì."""
 	ma = str(ma or "").strip().upper()
 	if not frappe.db.sql("select name from `tab%s` where name=%%s for update" % DT, (ma,)):
 		raise t.LoiDon("Không có đơn %s." % ma)
@@ -277,9 +278,19 @@ def sua(ma, than, ly_do=None):
 		if not than:
 			return _doi(d)
 	o, giao = _dung(cu, _than(than), get_datetime(d.giao_luc) if d.giao_luc else None)
+	if diem and not diem(o):
+		return _doi(d)
+	tra = 0
+	if not diem and o.get("diem_tru"):
+		# Khách đang dùng điểm mà đơn huỷ, bớt món hay đã trả dư: trả phần điểm thừa cùng giao dịch này.
+		from vagabond import diem_don
+
+		tra = diem_don.can_lai(ma, cu, o)
 	if ly_do is not None:
 		d.huy_ly_do = str(ly_do)[:140]
 	ra = _ghi(d, o, giao)
+	if tra:
+		diem_don.bao_tra_lai(ma, o, tra, cu.get("diem_khach"))
 	_keo_ngay(giao)
 	return ra
 
@@ -349,21 +360,28 @@ def quet_tien(chi=None):
 	"""Mỗi 5 phút: dòng sao kê mang mã đơn ERP thì ghi số đã trả lên đơn, trang QR của khách chuyển sang
 	Đã thanh toán. Việc Pancake từng làm với tài khoản ảo. Chỉ ghi trên đơn, không lập chứng từ.
 	Đơn đã qua ngày giao NGAY_DO_TIEN ngày thì thôi dò. chi: danh sách mã đơn (ca kiểm)."""
+	from vagabond import diem_don, trang_don
 	from vagabond.ban_hang import _sepay_theo_don
 	from vagabond.lib import cfg
 
 	loc = {"trang_thai": ["not in", list(t.DA_HUY)], "giao_luc": [">=", add_days(nowdate(), -NGAY_DO_TIEN)]}
 	if chi is not None:
 		loc["name"] = ["in", list(chi) or [""]]
-	ds = [r.name for r in frappe.get_all(DT, filters=loc, fields=["name", "phai_tra", "da_tra"], order_by="creation desc",
-		limit_page_length=0) if r.da_tra < r.phai_tra - 0.5]
+	# Đơn đã trả đủ bằng thẻ vẫn dò: trang của đơn có cả hai cách, khách chuyển khoản thêm lần nữa thì kế toán phải biết để hoàn.
+	# Đơn đủ tiền nhờ điểm cũng vẫn dò: khách có thể đã chuyển theo mã QR trước lúc dùng điểm, tiền về thì ghi và trả lại điểm (Codex #1098).
+	giu = set(diem_don.ma_dang_giu(chi))
+	ds = [r.name for r in frappe.get_all(DT, filters=loc, fields=["name", "phai_tra", "da_tra", "onepay_gd"], order_by="creation desc",
+		limit_page_length=0) if r.da_tra < r.phai_tra - 0.5 or "da_ghi" in str(r.onepay_gd or "") or r.name in giu]
 	ra = 0
 	for i in range(0, len(ds), 100):
 		theo = _sepay_theo_don(cfg().pancake_shop_id or "0", ds[i:i + 100])
 		for ma, g in theo.items():
 			try:
-				ra += _ghi_tien(ma, g.get("gd") or [])
+				ghi = _ghi_tien(ma, g.get("gd") or [])
+				ra += ghi
 				frappe.db.commit()
+				if ghi:
+					trang_don.quen_tien(ma)  # khách đang mở link thấy Đã thanh toán ngay
 			except Exception:
 				frappe.db.rollback()
 				frappe.log_error(title="Sổ đơn ERP: ghi tiền chuyển khoản", message=frappe.get_traceback())
@@ -391,13 +409,27 @@ def _ghi_tien(ma, ten_gd):
 			"content": "Sao kê báo tiền về, trừ %s vào số chuyển khoản đã ghi trước để không cộng hai lần." % t.vnd(tay - than["transfer_money"])}).insert(ignore_permissions=True)
 	if o["con_thu"] <= 0:
 		xong_tien(ma, bao=t.so(o_truoc.get("con_thu")) > 0)
+	_bao_tra_hai_lan(ma, o)
 	return 1
+
+
+def _bao_tra_hai_lan(ma, o):
+	"""Khách trả đơn bằng cả thẻ lẫn chuyển khoản, dư tiền: báo kế toán hoàn, một tin cho mỗi mức tiền chuyển khoản."""
+	du, the, ck = t.so(o.get("prepaid")) - t.so(o.get("total_price_after_sub_discount")), t.so(o.get("charged_by_onepay")), t.tu_ngan_hang(o)
+	if du < 1 or the <= 0 or o.get("status") in t.DA_HUY:
+		return
+	from vagabond.kenh_zalo import bao
+
+	bao("thong_bao", "cong_no", "Khách trả hai lần cho đơn %s, cần hoàn %s" % (ma, t.vnd(du)), [
+		"Thẻ OnePay: %s, chuyển khoản: %s" % (t.vnd(the), t.vnd(ck)), "Tổng đơn: %s" % t.vnd(o.get("total_price_after_sub_discount")),
+		"Kế toán hoàn %s cho khách." % t.vnd(du)], khoa="tra_hai_lan:%s:%d" % (ma, ck), ma_tin="kt_the_onepay")
 
 
 def xong_tien(ma, bao=True):
 	"""Đơn vừa trả đủ (chuyển khoản hay thẻ): đóng các yêu cầu QR đang chờ, xếp tin Đã nhận tiền cho khách."""
 	for x in frappe.get_all("Vagabond Yeu Cau TT", filters={"ma_don": ma, "tinh_trang": "Cho thanh toan"}, pluck="name"):
 		frappe.db.set_value("Vagabond Yeu Cau TT", x, {"tinh_trang": "Da thanh toan", "tra_luc": now_datetime()})
+	frappe.enqueue("vagabond.trang_don.doi_cach_tra", queue="short", enqueue_after_commit=True, ma_don=ma)
 	if bao:
 		from vagabond import tin_tu_dong
 

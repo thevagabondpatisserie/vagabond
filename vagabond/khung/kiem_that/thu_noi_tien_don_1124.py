@@ -1,4 +1,4 @@
-"""v1124 ca TÍCH HỢP: nối tiền chuyển khoản không mang mã vào đơn ERP (anh Việt 27/12/2026, #1102).
+"""v1128 ca TÍCH HỢP: nối tiền chuyển khoản không mang mã vào đơn ERP (anh Việt 27/12/2026, #1102).
 
   1. Khoản không mã, đúng số, đúng một đơn: đơn được ghi tiền một lần dù quét lại; dòng sao kê báo đã có chủ với mọi
      chứng từ khác; gỡ thì đơn còn thu lại, máy không nối lại.
@@ -62,7 +62,7 @@ def _quet(don, gd):
 	return khong_nem("quét nối", lambda: N.quet(don, gd))
 
 
-@ca("v1124 khoản không mang mã tự vào đúng đơn một lần, có vết; dòng sao kê báo đã có chủ; trang QR đóng; gỡ thì đơn còn thu lại và máy không nối lại; không chứng từ")
+@ca("v1128 khoản không mang mã tự vào đúng đơn một lần, có vết; dòng sao kê báo đã có chủ; trang QR đóng; gỡ thì đơn còn thu lại và máy không nối lại; không chứng từ")
 def _noi():
 	ma = _banh(123457)
 	with _nen() as ba:
@@ -89,7 +89,7 @@ def _noi():
 		la("không chứng từ", _so_sach(a), (0, 0, 0))
 
 
-@ca("v1124 KHÔNG được nối: hai đơn cùng số, đơn chọn tiền mặt, tiền vừa về, nội dung có mã khác, tài khoản khác, chứng từ khác chờ cùng số, khoản đã có chủ")
+@ca("v1128 KHÔNG được nối: hai đơn cùng số, đơn chọn tiền mặt, tiền vừa về, nội dung có mã khác, tài khoản khác, chứng từ khác chờ cùng số, khoản đã có chủ")
 def _khong():
 	ma, m2, m3 = _banh(123461), _banh(123463), _banh(123467)
 	with _nen() as ba:
@@ -119,7 +119,7 @@ def _khong():
 		la("hết vướng thì nối", (_quet([c], [g]), C.doc(c)["prepaid"]), (1, 123467))
 
 
-@ca("v1124 H10.5 ghi sổ: chưa nối thì cửa ghi sổ chặn; nối xong ghi sổ qua cửa cũ, sổ cái cân, phải thu bằng tổng đơn, tiền vào đúng một tài khoản; ghi sổ rồi không gỡ được")
+@ca("v1128 H10.5 ghi sổ: chưa nối thì cửa ghi sổ chặn; nối xong ghi sổ qua cửa cũ, sổ cái cân, phải thu bằng tổng đơn, tiền vào đúng một tài khoản; ghi sổ rồi không gỡ được")
 def _ghi_so():
 	from vagabond import ban_hang
 
@@ -194,7 +194,7 @@ def _don_web(tien):
 	return w.name
 
 
-@ca("v1124 KHÔNG được nối (Codex): bill đã gắn khoản bằng số tham chiếu; đơn khác đổi thành cùng số hay đơn đổi cách trả ngay trước lúc ghi; phiếu đặt trả trước, đơn web chờ cùng số; sổ thu trang bánh không khớp. Đơn từ trang bánh nối thì sổ thu đủ theo, gỡ thì trả về")
+@ca("v1128 KHÔNG được nối (Codex): bill đã gắn khoản bằng số tham chiếu; đơn khác đổi thành cùng số hay đơn đổi cách trả ngay trước lúc ghi; phiếu đặt trả trước, đơn web chờ cùng số; sổ thu trang bánh không khớp. Đơn từ trang bánh nối thì sổ thu đủ theo, gỡ thì trả về")
 def _khong_2():
 	ma, m2 = _banh(123479), _banh(123481)
 	with _nen() as ba:

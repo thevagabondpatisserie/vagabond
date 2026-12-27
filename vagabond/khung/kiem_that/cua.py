@@ -199,6 +199,7 @@ from vagabond.khung.kiem_that import thu_ho_so_nhan_su_701  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_moi_nhan_vien_741  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_goi_gdvh_914  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_chan_leo_quyen_946  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_phan_quyen_a_1113  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_moi_nv_onboard_750  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_thu_viec_702  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_cham_cong_703  # noqa: F401,E402
@@ -353,11 +354,15 @@ from vagabond.khung.kiem_that import thu_gop_ma_si_1083  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tem_nhan_banh_1091  # noqa: F401,E402
 # v1085 trả thẻ OnePay cho đơn trong sổ đơn ERP, một link cho cả đơn.
 from vagabond.khung.kiem_that import thu_the_so_don_1085  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_diem_don_1117  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_trich_tin_1085  # noqa: F401,E402
 # v1093 gửi ảnh, video, tài liệu cho khách; app xoá sau 30 ngày.
 from vagabond.khung.kiem_that import thu_tep_khach_1087  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_dat_xa_web_1096  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_menu_dat_truoc_1100  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_anh_mon_nen_1103  # noqa: F401,E402
+# v1114 đổi điểm tích lũy trên bill Tạm tính (Order QR), bill tạm tính ngày trước.
+from vagabond.khung.kiem_that import thu_doi_diem_bill_1114  # noqa: F401,E402
 # v1110 nút Thêm quán sỉ, giấy phép kinh doanh của quán: quyền thật, hook phiếu đăng ký.
 from vagabond.khung.kiem_that import thu_them_quan_si_1099  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_chay_lai_1099  # noqa: F401,E402

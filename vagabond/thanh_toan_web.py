@@ -170,7 +170,7 @@ def _gd_sao_ke(d):
 	if not mau:
 		return []
 	tu = add_to_date(d["creation"], days=-1)
-	# v1124: khoản không mang mã mà máy đã nối vào đơn ERP của đơn web này tính như khoản mang mã đơn.
+	# v1128: khoản không mang mã mà máy đã nối vào đơn ERP của đơn web này tính như khoản mang mã đơn.
 	from vagabond import noi_tien_don
 
 	noi = [dict(g, description=ttt.ma_dw(d["name"])) for g in noi_tien_don.dong_da_noi(d.get("pancake_id"))]
@@ -197,7 +197,7 @@ def cho_ck(ten, con):
 
 
 def bo_khoan(ten, gd):
-	"""v1124 Gỡ một khoản máy nối nhầm khỏi sổ thu của đơn web: biên nhận của khách lại hiện số còn trả và mã QR.
+	"""v1128 Gỡ một khoản máy nối nhầm khỏi sổ thu của đơn web: biên nhận của khách lại hiện số còn trả và mã QR.
 	Bên gọi đã khoá hàng Don Web (ten_cua_don khoa=True) và lo commit."""
 	d = _doc(ten, khoa=True)
 	cu = ttt.doc_ds_gd(d.vgb_tt_ma_gd) if d else []

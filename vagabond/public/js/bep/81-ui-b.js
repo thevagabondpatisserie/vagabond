@@ -1102,7 +1102,7 @@ var UIB_MAU = {
 var UIB_HOA = ['10c', '10d', '14b', '14f'];
 var UIB_NHOM = {
   DH: 'robin', SX: 'mari', NK: 'verm', XK: 'emer', KK: 'indi', BH: 'gold',
-  KHG: 'robin', GH: 'mari', BC: 'indi', TM: 'emer', KT: 'robin', TC: 'gold',
+  KHG: 'robin', MKT: 'verm', GH: 'mari', BC: 'indi', TM: 'emer', KT: 'robin', TC: 'gold',
   /* v900 ô App của Vagabond Atelier trên trang chủ. */
   ATAPP: 'indi'
 };

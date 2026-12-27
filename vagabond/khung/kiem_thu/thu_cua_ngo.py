@@ -35,6 +35,7 @@ GOI = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 
 # Danh sach cua ngo tung mo dun. Chot ngay 19/08/2026.
 CUA_NGO = {
+	"nhan_su.py": ['xem_truoc_thu_moi', 'moi_nhan_su', 'ds_nhan_su_theo_vai', 'khoi_dong', 'o_duoc_vao'],
 	# v1047: bảng ảnh món nhỏ, chỉ người đọc được Item.
 	"anh_nho.py": ["ds"],
 	"blog.py": ["ds_bien_tap", "luu_bai", "xoa_bai", "luu_chu_de", "xoa_chu_de"],
@@ -236,6 +237,7 @@ CUA_NGO = {
 	# `chuan_*` la ham noi bo, khong duoc mo ra ngoai.
 	"mau_in_quay.py": ["danh_sach", "luu", "tra_mac_dinh"],
 	# v631: diem ban tu nhan theo tai khoan, bang gia rieng theo diem.
+	"diem_don.py": ["gui_ma", "xac_thuc", "dung", "bo"],
 	"diem_ban.py": ["danh_sach", "luu", "bang_gia_diem", "luu_gia", "xuat_excel_gia", "nap_excel_gia"],
 	# v890 giá sỉ ba tầng: mọi hàm kiểm vai ở máy chủ (xem: giám đốc, Sales, Kế toán; sửa
 	# bảng: giám đốc; gán bảng, gửi giá hợp đồng: Sales; duyệt, trả lại: Kế toán).
@@ -340,7 +342,7 @@ CUA_NGO = {
 	# kiểm link bàn + phiên Thành viên): `ds`, `chon`, `bo`. Một cửa quầy
 	# (_kiem_quyen_ban): `bo_quay`. truoc_chot, sau_chot, tinh_lai là nội bộ.
 	"uu_dai_ban.py": ["ds", "chon", "bo", "bo_quay", "ds_quay", "ap_quay"],
-	"tich_diem_ban.py": ["gan", "gan_quay"],
+	"tich_diem_ban.py": ["gan", "gan_quay", "dung_diem", "bo_diem"],
 	# v678: khách chuyển khoản ngay tại bàn. Hai cửa khách (allow_guest, rate_limit,
 	# đòi link bàn ký). tu_chot_ck không mở cửa nào: chỉ webhook SePay và ck_ban gọi.
 	"ck_ban.py": ["thong_tin", "trang_thai"],
@@ -1061,7 +1063,7 @@ CUA_NGO = {
 	"si_van_don.py": ["lap", "dat_dia_chi"],
 	# v965 màn Đơn đặt bánh của sổ đơn ERP: mo kiểm quyền xem, các hàm ghi kiểm vai Sales.
 	"don_erp.py": ["mo", "doi_trang_thai", "ghi_da_tra", "lay_qr"],
-	# v1124 gỡ khoản tiền máy nối nhầm khỏi đơn ERP: kiểm vai Sales, quản lý cửa hàng, kế toán ở máy chủ.
+	# v1128 gỡ khoản tiền máy nối nhầm khỏi đơn ERP: kiểm vai Sales, quản lý cửa hàng, kế toán ở máy chủ.
 	"noi_tien_don.py": ["go"],
 	# v787 kiểm thử Sales 11/12: đối soát huỷ một đơn Pancake (xem trước, ghi có nhật ký).
 	"huy_don_chat.py": ["doi_soat_mot_don"],

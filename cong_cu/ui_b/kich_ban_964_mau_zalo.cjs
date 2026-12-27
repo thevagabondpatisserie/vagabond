@@ -31,7 +31,7 @@ async function cao(t) {
   var h = await t.evaluate(function () { var v = document.getElementById('vgbBody'); return v ? v.scrollHeight - v.clientHeight : 0; }), s = t.viewportSize();
   if (h > 0) { await t.setViewportSize({ width: s.width, height: Math.min(s.height + h + 8, 3600) }); await t.waitForTimeout(300); }
 }
-async function ds(t) { await t.click('.gt[data-nhom="KHG"]'); await t.waitForSelector('[data-go="MAUZL"]'); await t.click('[data-go="MAUZL"]'); await t.waitForSelector('[data-mzdong]', { timeout: 10000 }); await t.waitForTimeout(300); }
+async function ds(t) { await t.click('.gt[data-nhom="MKT"]'); await t.waitForSelector('[data-go="MAUZL"]'); await t.click('[data-go="MAUZL"]'); await t.waitForSelector('[data-mzdong]', { timeout: 10000 }); await t.waitForTimeout(300); }
 async function xem(t) { await ds(t); await t.click('[data-mzdong="2"]'); await t.waitForSelector('[data-mzthu]'); }
 async function soan(t) { await ds(t); await t.click('[data-mzdong="0"]'); await t.waitForSelector('#mzGui'); await t.waitForTimeout(300); }
 module.exports = [

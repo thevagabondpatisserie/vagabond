@@ -246,11 +246,14 @@ def _ten_tang(them):
 def giam_hieu_luc(si, giam):
 	"""Số ưu đãi THẬT sẽ trừ trên hoá đơn này sau khi kẹp (không đổi hoá đơn).
 	Trả (số thật, phần giảm khác). Một cửa cho dat_giam và truoc_chot (Codex PR
-	#546 vòng 1: truoc_chot so số chưa kẹp với số đã kẹp nên chốt dừng mãi)."""
+	#546 vòng 1: truoc_chot so số chưa kẹp với số đã kẹp nên chốt dừng mãi).
+	Khuyến mãi áp trước, điểm áp sau: phần điểm KHÔNG làm khuyến mãi bị kẹp nhỏ
+	lại. Vì vậy bên gọi dat_giam trên bill có thể đang dùng điểm phải gọi
+	diem_otp.ha_diem_vua_muc trước khi lưu (Codex PR #1096)."""
 	goc = max(0.0, flt(si.get("discount_amount")) - giam_ud(si))
 	# Tổng trước giảm tính lại từ dòng món (grand_total còn là số cũ khi vừa
 	# thêm hay sửa món mà chưa lưu).
-	return kep_giam(giam, tong_dong(si.get("items")), goc), goc
+	return kep_giam(giam, tong_dong(si.get("items")), goc - flt(si.get("vgb_giam_diem"))), goc
 
 
 def kq_theo_so_that(kq, so_that):
@@ -394,7 +397,7 @@ def ds(diem=None, ban=None, k=None):
 	from vagabond import tich_diem_ban
 
 	return {"ok": 1, "dang_nhap": 1, "sdt": che_sdt(nd), "co_hoa_don": 1 if si else 0, "chon": chon, "ds": ra,
-		"tv": tich_diem_ban.tv_cho_ds(si, nd, khach)}
+		"tv": tich_diem_ban.tv_cho_ds(si, nd, khach), "diem": tich_diem_ban.diem_cho_khach(si, khach)}
 
 
 class _luu_bang_quyen_he_thong(object):
@@ -471,11 +474,17 @@ def chon(diem=None, ban=None, k=None, loai=None, ma=None):
 		return {"ok": 0, "cau": "Ưu đãi chưa dùng được cho hoá đơn này: %s." % ly}
 	ten = next((a.get("ten") for a in kq.get("ap") or [] if a.get("loai") != "hang"), "") or ma
 	ud.update(ten=ten, ly_do="")
+	from vagabond import diem_otp
+
+	truoc_diem = diem_otp.tien_truoc_diem(si)
 	ud["giam"] = int(round(dat_giam(si, giam)))
+	with _luu_bang_quyen_he_thong():
+		tra_diem = diem_otp.ha_diem_vua_muc(si, truoc_diem)
 	si.vgb_ud_ban = json.dumps(ud, ensure_ascii=False)
 	_luu_cho_khach(si)
 	frappe.db.commit()
-	return {"ok": 1, "chon": the_ud(ud), "tong": int(round(flt(si.grand_total)))}
+	return {"ok": 1, "chon": the_ud(ud), "tong": int(round(flt(si.grand_total))), "tra_diem": tra_diem,
+		"diem": tich_diem_ban.diem_cho_khach(si, khach)}
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
@@ -646,6 +655,9 @@ def ap_quay(name=None, loai=None, ma=None, otp=None):
 	giam, ly = giam_tu_kq(kq, cho_otp=cint(ud.get("otp")))
 	if giam <= 0:
 		return {"ok": 0, "cau": "Ưu đãi chưa dùng được cho hoá đơn này: %s." % ly}
+	from vagabond import diem_otp
+
+	truoc_diem = diem_otp.tien_truoc_diem(si)
 	tang = ""
 	if them:
 		# v698: món tặng chưa có trong bill thì thêm dòng (giá quầy) trước khi
@@ -656,13 +668,15 @@ def ap_quay(name=None, loai=None, ma=None, otp=None):
 	ud["ten"] = next((a.get("ten") for a in ap), "") or ma
 	ud["ly_do"] = ""
 	ud["giam"] = int(round(dat_giam(si, giam)))
+	# Điểm áp SAU khuyến mãi: bill nhỏ đi thì phần điểm có thể vượt mức cho phép.
+	tra_diem = diem_otp.ha_diem_vua_muc(si, truoc_diem)
 	si.vgb_ud_ban = json.dumps(ud, ensure_ascii=False)
 	si.add_comment("Comment", "Quầy áp khuyến mãi %s%s, giảm %s đ (%s)." % (ud["ten"], (", thêm món tặng " + tang) if tang else "",
 		"{:,.0f}".format(ud["giam"]).replace(",", "."), ud["cach"]))
 	si.flags.ignore_permissions = True
 	si.save(ignore_permissions=True)
 	frappe.db.commit()
-	return {"ok": 1, "ten": ud["ten"], "giam": ud["giam"], "tang": tang, "grand_total": flt(si.grand_total)}
+	return {"ok": 1, "ten": ud["ten"], "giam": ud["giam"], "tang": tang, "tra_diem": tra_diem, "grand_total": flt(si.grand_total)}
 
 
 class UuDaiDoi(frappe.ValidationError):
@@ -685,6 +699,9 @@ def truoc_chot(si, giam_tay=None):
 	ud = doc_ud(si.get("vgb_ud_ban"))
 	if not ud or ud.get("da_ghi"):
 		return None
+	from vagabond import diem_otp
+
+	truoc_diem = diem_otp.tien_truoc_diem(si)
 	if giam_tay is not None:
 		si.apply_discount_on = "Grand Total"
 		si.discount_amount = flt(giam_tay) + flt(si.get("vgb_giam_diem") or 0) + giam_ud(si)
@@ -701,13 +718,15 @@ def truoc_chot(si, giam_tay=None):
 		ud.update(giam=int(round(moi)), ly_do=ly)
 		si.vgb_ud_ban = json.dumps(ud, ensure_ascii=False)
 		if giam_tay is None and abs(moi - cu) > 0.5:
+			tra_diem = diem_otp.ha_diem_vua_muc(si, truoc_diem)
 			si.flags.ignore_permissions = True
 			si.save(ignore_permissions=True)
 			frappe.db.commit()
 			frappe.throw(
-				"Ưu đãi khách chọn (%s) đổi từ %s đ thành %s đ%s. Tổng mới %s đ: báo khách rồi bấm Chốt lại."
+				"Ưu đãi khách chọn (%s) đổi từ %s đ thành %s đ%s.%s Tổng mới %s đ: báo khách rồi bấm Chốt lại."
 				% (ud.get("ten") or ud.get("ma"), "{:,.0f}".format(cu).replace(",", "."), "{:,.0f}".format(moi).replace(",", "."),
-					(" (" + ly + ")") if ly else "", "{:,.0f}".format(flt(si.grand_total)).replace(",", ".")),
+					(" (" + ly + ")") if ly else "",
+					(" Máy đã trả lại %s điểm cho khách." % "{:,.0f}".format(tra_diem).replace(",", ".")) if tra_diem else "", "{:,.0f}".format(flt(si.grand_total)).replace(",", ".")),
 				exc=UuDaiDoi, title="Ưu đãi của bàn đã đổi")
 	return kq_theo_so_that(kq, that) if (kq and that > 0) else None
 

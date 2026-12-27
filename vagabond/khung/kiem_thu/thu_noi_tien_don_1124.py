@@ -1,4 +1,4 @@
-"""v1124 Nối tiền chuyển khoản không mang mã vào đơn ERP (anh Việt 27/12/2026, #1102), tầng khung.
+"""v1128 Nối tiền chuyển khoản không mang mã vào đơn ERP (anh Việt 27/12/2026, #1102), tầng khung.
 
 Phép chọn cặp chắc chắn, phép nhận nội dung không mã, phép gỡ khoản. Ghi thật ở kiem_that/thu_noi_tien_don_1124.
 Dữ liệu giả."""
@@ -22,13 +22,13 @@ def _g(ten, tien, gio):
 	return {"name": ten, "tien": tien, "luc": GOC + datetime.timedelta(hours=gio), "co_gio": 1}
 
 
-@ca("v1124 tự nối: đúng số, sau lúc lên đơn, một đơn một khoản")
+@ca("v1128 tự nối: đúng số, sau lúc lên đơn, một đơn một khoản")
 def _chac():
 	la("một một", N.chon([_d("A", 784000), _d("B", 870000, 5)], [_g("G1", 784000, 1), _g("G2", 870000, 5.1)]), {"G1": "A", "G2": "B"})
 	la("lệch làm tròn 1 đồng", N.chon([_d("A", 784000)], [_g("G1", 783999, 1)]), {"G1": "A"})
 
 
-@ca("v1124 KHÔNG tự nối khi phân vân: hai đơn cùng số, hai khoản cùng số, sai số tiền, tiền về trước lúc lên đơn, quá 48 giờ, đơn chọn cách trả khác")
+@ca("v1128 KHÔNG tự nối khi phân vân: hai đơn cùng số, hai khoản cùng số, sai số tiền, tiền về trước lúc lên đơn, quá 48 giờ, đơn chọn cách trả khác")
 def _khong():
 	g = [_g("G1", 500000, 2)]
 	la("hai đơn cùng số", N.chon([_d("A", 500000), _d("B", 500000, 1)], g), {})
@@ -43,7 +43,7 @@ def _khong():
 	la("rỗng", (N.chon([], g), N.chon([_d("A", 1)], [])), ({}, {}))
 
 
-@ca("v1124 nội dung mang mã chứng từ bất kỳ thì không phải khoản không mã; tên người, số tham chiếu ngân hàng thì phải")
+@ca("v1128 nội dung mang mã chứng từ bất kỳ thì không phải khoản không mã; tên người, số tham chiếu ngân hàng thì phải")
 def _ma():
 	for x in ("Q00099 VAGABOND1 1 KHACH GIA chuyen tien", "MBVCB.1771.KHACH GIA tt- Ma GD ACSP/ XR703682", ""):
 		dung("không mã: " + x, N.khong_ma(x))
@@ -51,13 +51,13 @@ def _ma():
 		dung("có mã: " + x, not N.khong_ma(x))
 
 
-@ca("v1124 cách trả đọc từ ghi chú đơn; đơn web không có dòng đó thì rỗng")
+@ca("v1128 cách trả đọc từ ghi chú đơn; đơn web không có dòng đó thì rỗng")
 def _cach():
 	la("đọc", (N.cach_tra("Mã nháp: 1\nThanh toán: Chuyển khoản QR\nKhách"), N.cach_tra("Thanh toán: Tiền mặt khi nhận"), N.cach_tra("Đơn web"), N.cach_tra(None)),
 		("Chuyển khoản QR", "Tiền mặt khi nhận", "", ""))
 
 
-@ca("v1124 gỡ khoản: bỏ đúng khoản, giữ khoản khác; đơn không có khoản đó thì không sửa gì; bản cũ không bị đổi")
+@ca("v1128 gỡ khoản: bỏ đúng khoản, giữ khoản khác; đơn không có khoản đó thì không sửa gì; bản cũ không bị đổi")
 def _go():
 	o = {"bank_payments": {"G1": 100, "G2": 50}, "payment_purchase_histories": [{"transaction_id": "G1"}, {"transaction_id": "G2"}]}
 	la("bỏ", N.bo_khoan(o, "G1"), {"bank_payments": {"G2": 50}, "payment_purchase_histories": [{"transaction_id": "G2"}]})
@@ -65,7 +65,7 @@ def _go():
 	la("không có", (N.bo_khoan(o, "G9"), N.bo_khoan({}, "G1")), (None, None))
 
 
-@ca("v1124 đơn VGB khác từng phát mã QR đúng số này mà chưa trả số đó thì không tự nối; đơn của chính khoản, đơn đã trả, mã chứng từ khác thì không vướng")
+@ca("v1128 đơn VGB khác từng phát mã QR đúng số này mà chưa trả số đó thì không tự nối; đơn của chính khoản, đơn đã trả, mã chứng từ khác thì không vướng")
 def _qr_cu():
 	from unittest.mock import patch
 
@@ -87,7 +87,7 @@ def _qr_cu():
 	la("không phải đơn ERP", hoi("KT1124"), "")
 
 
-@ca("v1124 giờ tiền về lấy theo ngân hàng, không theo lúc nạp sao kê; khoản cũ nạp bù không vào đơn mới cùng số tiền")
+@ca("v1128 giờ tiền về lấy theo ngân hàng, không theo lúc nạp sao kê; khoản cũ nạp bù không vào đơn mới cùng số tiền")
 def _gio_that():
 	from vagabond import sepay
 

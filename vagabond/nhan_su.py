@@ -293,19 +293,30 @@ def khoi_dong():
 		order_by="name",
 		limit_page_length=0,
 	)
+	vai = set(frappe.get_roles())
+	kq = _quyen_trang_chu(vai)
+	kq.update(vai=sorted(vai), kho=kho, nhom=nhom)
+
+	return kq
+
+
+@frappe.whitelist()
+def o_duoc_vao():
+	"""Thử lại quyền cho phiên đang đăng nhập; không nhận người hay vai từ trình duyệt."""
+	if frappe.session.user in ("Guest", "", None):
+		frappe.throw("Chưa đăng nhập.")
+	return _quyen_trang_chu(set(frappe.get_roles()))['o_trang_chu']
+
+
+def _quyen_trang_chu(vai):
 	# Dùng đúng bộ vai của cửa máy chủ, không tạo thêm quy tắc quyền trên JS.
 	# #398 vòng 4: cờ này mở các lời gọi sang cổng bán hàng, nên dùng đúng bộ vai
 	# của cổng đó (Sales thật và kế toán), không dùng cổng chung.
 	from vagabond.ban_hang import QUYEN_BAN_HANG, QUYEN_BAN_VA_KE_TOAN
 	from vagabond.bao_cao import QUYEN_XEM
 	from vagabond.phan_tich import QUYEN_BANG_SANG
-	vai = set(frappe.get_roles())
-	doc = {dt: bool(frappe.db.exists("DocType", dt) and frappe.has_permission(dt, "read")) for dt in (
-		"Department", "Material Request", "Payment Entry", "Work Order",
-		"Purchase Receipt", "RnD Purchase Request", "Phieu Kiem Ke", "Sales Invoice",
-	)}
-	return {"vai": sorted(vai), "kho": kho, "nhom": nhom,
-		"quyen_nen": {"doc": doc, "ban_hang": bool(vai & QUYEN_BAN_VA_KE_TOAN),
+	kq = {
+		"quyen_nen": {"ban_hang": bool(vai & QUYEN_BAN_VA_KE_TOAN),
 			"cong_chung": bool(vai & QUYEN_BAN_HANG),
 			"bao_cao": bool(vai & QUYEN_XEM),
 			"bang_sang": bool(vai & QUYEN_BANG_SANG),
@@ -323,6 +334,32 @@ def khoi_dong():
 		# v956: ô Tìm khách sỉ: Marketing, Sales, quản lý, giám đốc.
 		"tim_si": _co_tim_si()}
 
+	from vagabond.khung.ds import danh_ba
+	from vagabond.danh_ba_o import tinh_o
+	kq['atelier_tao'] = _co_atelier()
+	kq['danh_muc'] = {o['ma']: o['ten'] for o in danh_ba()}
+	kq['quyen_nen']['doc'] = {dt: bool(frappe.db.exists("DocType", dt) and frappe.has_permission(dt, "read")) for dt in (
+		"Department", "Material Request", "Payment Entry", "Work Order",
+		"Purchase Receipt", "RnD Purchase Request", "Phieu Kiem Ke", "Sales Invoice",
+	)}
+	kq['o_trang_chu'] = {'user': frappe.session.user, 'vai': sorted(vai), 'ma': tinh_o(vai, kq),
+		'quyen_nen': kq['quyen_nen'], 'brief': kq['brief'],
+		'ke_hoach_mkt': kq['ke_hoach_mkt'], 'tim_si': kq['tim_si'],
+		'danh_muc': kq['danh_muc'], 'cham_cong': kq['cham_cong'], 'ho_so_nv': kq['ho_so_nv'],
+		# None ở đây là lỗi đọc chấm công; nhân viên chưa có hồ sơ vẫn nhận dict.
+		# Không để lỗi một phần giả làm danh sách quyền thành công rồi mất Chấm công.
+		'loi': kq['cham_cong'] is None}
+	return kq
+
+
+def _co_atelier():
+	try:
+		from vagabond import atelier
+		return bool(atelier.duoc_tao())
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "nhan_su: o app ca nhan")
+		return False
+
 
 def _co_tim_si():
 	try:
@@ -334,18 +371,20 @@ def _co_tim_si():
 
 
 def _co_ke_hoach_mkt():
+	# Giữ mã 0/1/2 từ cửa gốc, không ép thành bool.
 	try:
 		from vagabond import ke_hoach_marketing
-		return 1 if ke_hoach_marketing.co_ke_hoach() else 0
+		return int(ke_hoach_marketing.co_ke_hoach() or 0)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "nhan_su: o ke hoach marketing")
 		return 0
 
 
 def _co_brief():
+	# 2 là được giao theo người, khác 1 chỉ có vai người soạn.
 	try:
 		from vagabond import brief_thiet_ke
-		return 1 if brief_thiet_ke.co_brief() else 0
+		return int(brief_thiet_ke.co_brief() or 0)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "nhan_su: o brief thiet ke")
 		return 0

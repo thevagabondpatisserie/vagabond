@@ -29,7 +29,7 @@ def _():
 		return {"dem": ["vagabond.chuong.dem"], "chuong": chuong, "viec": viec}
 
 	la("mở đầu: một lời gọi, đủ hai số", k["thuong"], mot("5", "3"))
-	la("trang có hỏi danh bạ màn nên có lượt vẽ lại", k["co_ve_lai"], 1)
+	la("quyền đi cùng boot, không hỏi thêm danh bạ màn", k["co_ve_lai"], 0)
 	la("nạp danh mục về sau lời đáp đếm: vẽ lần đầu", k["cham_ve_dau"], mot("5", "3"))
 	la("danh bạ về cuối, vẽ lại: vẫn một lời gọi", k["cham"], mot("5", "3"))
 	la("lượt đếm chưa về: hai chỗ để trống", k["dem_cham_cho"], mot("", ""))

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Nối tiền chuyển khoản KHÔNG mang mã vào đúng đơn ERP (v1124, #1102).
+"""Nối tiền chuyển khoản KHÔNG mang mã vào đúng đơn ERP (v1128, #1102).
 
 Anh Việt 27/12/2026: "Đã chuyển khoản rồi thì phải thấy tiền ngay chứ nhỉ?", "làm sao để máy hỗ trợ triệt để
 con người nhất có thể trong công đoạn thanh toán này". Hồi dùng Pancake mỗi đơn một số tài khoản ảo nên khách

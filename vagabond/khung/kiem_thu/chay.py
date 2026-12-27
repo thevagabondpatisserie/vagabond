@@ -39,6 +39,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_bo_dem_tep_950,
 	thu_khoa_van_don_1047,
 	thu_toc_do_1053,
+	thu_tach_marketing_1101,
 	thu_ghi_moc_1076, thu_bao_cham_cong_1079,
 	thu_bang_mon_1077,
 	thu_mo_bang_mon_1047,
@@ -107,7 +108,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_lech_mot_dong_502,
 	thu_minvoice_chung_tu,
 	thu_mo_lai_ngay_va_gan_nguoi_ban,
-	thu_mua_dich_vu, thu_mua_vu_ngay,
+	thu_mua_dich_vu, thu_mua_vu_ngay, thu_chay_lai_1099,
 	thu_ngay_don_mua,
 	thu_ngay_pancake, thu_nhip_pancake_va_tat_web,
 	thu_nguoi_ban_va_kiem_kho,
@@ -536,6 +537,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v667 Đặc biệt tuần này: đợt cuối tuần, luật ngày giao, giờ chốt, số lượng dưới khoá.
 	thu_dac_biet_tuan_667, thu_dac_biet_tuan_671, thu_dat_truoc_mai_671, thu_refill_du_don_675, thu_web_don_675, thu_web_bo_refill_723,
 	thu_tich_diem_ban_677,
+	thu_doi_diem_bill_1114,
 	# v678 Chuyển khoản - Shinhan, chuyển khoản ngay tại bàn, tự chốt bill khi tiền về.
 	thu_shinhan_o2o_678,
 	# v678 dĩa, nĩa tặng kèm chọn một lần cho cả đơn ở trang Thông tin đơn hàng.
@@ -835,6 +837,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_toc_do_chat_1082,
 	thu_mot_link_1085,
 	thu_the_so_don_1085,
+	thu_diem_don_1117,
 	thu_trich_tin_1085,
 	thu_tep_khach_1087,
 	thu_ten_ham_that_1105,
@@ -847,6 +850,9 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tem_nhan_banh_1091,
 	thu_dieu_chinh_cong_thuc_1086,
 	thu_tim_theo_hang_1092,
+	# v1101 tách phân hệ Khách hàng và Marketing (anh Việt 27/12/2026).
+	thu_tach_marketing_1101,
+	thu_phan_quyen_a_1113,
 	# v1096 web nhận bánh ổ đặt trước tới 31/01, có trần mỗi ngày (anh Việt chọn 27/12/2026).
 	thu_dat_xa_web_1096,
 	# v1100 menu đặt trước theo tháng, máy soạn, quản lý duyệt (anh Việt chọn 27/12/2026).
@@ -857,7 +863,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_doc_la_roi_1116,
 	# v1121 xuất hoá đơn cho khách không có mã số thuế (anh Việt 27/12/2026).
 	thu_hoa_don_khong_mst_1121,
-	# v1124 nối tiền chuyển khoản không mang mã vào đơn ERP (anh Việt 27/12/2026).
+	# v1128 nối tiền chuyển khoản không mang mã vào đơn ERP (anh Việt 27/12/2026).
 	thu_noi_tien_don_1124,
 )
 

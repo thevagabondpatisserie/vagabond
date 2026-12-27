@@ -22,6 +22,7 @@ const traLoi = (status, obj) => { const t = JSON.stringify(obj); return { ok: st
 process.on('unhandledRejection', () => {});
 
 function nap(tim) {
+  const quyen = require('./du_lieu_o_1113.cjs').tinh(['Stock User'], {cham_cong: {}});
   const tl = dom.taiLieuGia(), goi = [], tin = [], kho = {};
   tl.addEventListener = () => {}; tl.readyState = 'loading';
   if (!tl.head) tl.head = tl.createElement('head');
@@ -39,6 +40,10 @@ function nap(tim) {
   g.fetch = (url, o) => {
     const m = String(url).replace(/^.*\/api\/method\//, '').split('?')[0], a = JSON.parse((o && o.body) || '{}');
     goi.push([m, a]);
+    if (m === 'vagabond.nhan_su.khoi_dong') return Promise.resolve(traLoi(200, {message: {
+      vai: ['Stock User'], kho: ['Quầy Thử - TV', 'Pastry - Thành phẩm - TV', 'Baker - Thành phẩm - TV'], nhom: [], cham_cong: {},
+      o_trang_chu: {user: 'mkt@vagabond.invalid', ma: quyen.ma, danh_muc: {}}
+    }}));
     if (m === 'frappe.client.get_list') return Promise.resolve(traLoi(200, { message: (kho.ds || {})[a.doctype] || [] }));
     if (m === 'frappe.client.get') return Promise.resolve(traLoi(200, { message: kho.mr || {} }));
     if (m === 'frappe.client.insert') return Promise.resolve(traLoi(200, { message: { name: 'GIA-MOI' } }));
