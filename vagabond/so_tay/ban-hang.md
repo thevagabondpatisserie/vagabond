@@ -2476,12 +2476,12 @@ Từ khoá: bánh sỉ, khách sỉ web, quán cà phê đặt sỉ, khách sạ
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Khách sỉ web, Đơn sỉ web, Đơn hàng | [[＋ Thêm quán]], [[Duyệt và mở đặt sỉ]], [[Thêm địa chỉ]], [[Phân công giao hàng]], [[Giao hàng và xuất hoá đơn]] |
+| Sales | Khách sỉ web, Đơn sỉ web, Đơn hàng | [[Duyệt và mở đặt sỉ]], [[Thêm địa chỉ]], [[Phân công giao hàng]], [[Giao hàng và xuất hoá đơn]] |
 
-Quán, khách sạn đăng ký đặt sỉ trên web, hoặc Sales thêm quán hộ. Sales duyệt, đặt giá, chốt ngày, phân công, xuất hoá đơn.
+Quán, khách sạn đăng ký đặt sỉ trên web. Sales duyệt, đặt giá, chốt ngày, phân công, xuất hoá đơn.
 
 **Các bước**
-1. Khách sỉ web: xem đăng ký, bấm [[Duyệt và mở đặt sỉ]] hoặc [[Từ chối đăng ký]]. Quán chưa đăng ký thì bấm [[＋ Thêm quán]], điền tên quán, số Zalo, mã số thuế (nếu lấy hoá đơn công ty), loại hình, lượng bánh, bấm [[Thêm quán và duyệt]].
+1. Khách sỉ web: xem đăng ký, bấm [[Duyệt và mở đặt sỉ]] hoặc [[Từ chối đăng ký]]. Quán chưa đăng ký: xem mục Khách sỉ web: thêm quán chưa đăng ký.
 2. Chọn bảng giá của quán, thêm giá hợp đồng nếu có (xem mục Giá khách sỉ: bảng giá của quán và giá hợp đồng).
 3. Đơn sỉ web: xem theo ngày giao, bấm một đơn, [[Chốt ngày giao]].
 4. Khách chuyển khoản: [[Khách đã chuyển, kiểm tiền về]].
@@ -2491,9 +2491,6 @@ Quán, khách sạn đăng ký đặt sỉ trên web, hoặc Sales thêm quán h
 
 **Lưu ý**
 - Giá sỉ và ai được duyệt: việc này do giám đốc quyết.
-- Số Zalo của quán là số quán đăng nhập đặt sỉ ở trang thevagabondpatisserie.com/banh-si. Duyệt xong báo quán vào trang đó, bấm Đăng nhập đặt sỉ, nhận mã qua Zalo rồi đặt.
-- Số đã có đăng ký chờ duyệt thì Thêm quán mở đăng ký đó.
-- Một quán nhiều người đặt, giấy phép kinh doanh: xem mục Khách sỉ: người đặt hàng và giấy phép kinh doanh.
 - Quán điền nơi giao lúc đặt trên web, lần sau tự điền.
 - Chưa chốt ngày, hoặc trả trước chưa đủ tiền, thì chưa phân công được.
 - Dời ngày, huỷ đơn: vận đơn tự đổi theo. Khách chưa đồng ý ngày mới thì vận đơn tạm dừng. Đã gọi xe hãng thì tự sửa chuyến trên ứng dụng của hãng.
@@ -2521,6 +2518,25 @@ Bánh sỉ dùng chung mã với bánh lẻ, chỉ khác giá. Mỗi bảng giá
 - Chỉ giám đốc sửa được bảng, kể cả trên Desk. Sales gửi giá riêng cho quán bằng giá hợp đồng.
 - Ba bảng Sỉ chung, Sỉ thường, Sỉ lớn có sẵn nhưng còn trống giá. Giám đốc phải điền giá bảng Sỉ chung thì quán mới mới thấy món và nhận được bảng giá.
 - Mức số lượng tính theo số cái từng món trong một đơn (mặc định 50 và 200). Đơn đã đặt giữ giá cũ.
+
+## Khách sỉ web: thêm quán chưa đăng ký
+Từ khoá: thêm quán sỉ, Thêm quán, quán chưa đăng ký, tạo khách sỉ, bánh sỉ, số Zalo của quán
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Khách sỉ web | [[＋ Thêm quán]], [[Thêm quán và duyệt]] |
+
+Quán chưa tự đăng ký trên web thì Sales thêm quán hộ rồi duyệt ngay.
+
+**Các bước**
+1. Vào Bán hàng, Bánh sỉ, Khách sỉ web, bấm [[＋ Thêm quán]].
+2. Điền tên quán, số Zalo, mã số thuế (nếu lấy hoá đơn công ty), loại hình, lượng bánh, bấm [[Thêm quán và duyệt]].
+3. Chọn bảng giá của quán, thêm giá hợp đồng nếu có.
+
+**Lưu ý**
+- Số Zalo của quán là số quán đăng nhập đặt sỉ ở trang thevagabondpatisserie.com/banh-si. Duyệt xong báo quán vào trang đó, bấm Đăng nhập đặt sỉ, nhận mã qua Zalo rồi đặt.
+- Số đã có đăng ký chờ duyệt thì Thêm quán mở đăng ký đó.
+- Một quán nhiều người đặt, giấy phép kinh doanh: xem mục Khách sỉ: người đặt hàng và giấy phép kinh doanh.
 
 ## Khách sỉ: người đặt hàng và giấy phép kinh doanh
 Từ khoá: nhiều số điện thoại, người phụ trách đặt hàng, số Zalo đăng nhập sỉ, giấy phép kinh doanh, GPKD
