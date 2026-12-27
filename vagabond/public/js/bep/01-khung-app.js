@@ -923,3 +923,117 @@ function kenhMaLoi(kq) {
   return 'Chưa gửi được mã qua ' + k + '. ' + ((kq && kq.chi_tiet) ? kq.chi_tiet + '. ' : '') +
     'Hỏi khách có dùng ' + k + ' không, hoặc chạm chip ' + khac + ' rồi bấm lại.';
 }
+/* v1114: khối đổi điểm của MỘT hoá đơn đã lưu, dùng chung cho màn Chi tiết đơn (Sales) và màn bill Tạm tính
+   của quầy (kể cả bill khách gọi món qua QR). Hai pha như diem_otp.py: xin mã thì máy chủ gửi tin tới số TRONG
+   HỒ SƠ khách và ghi số điểm vào bản ghi mã; xác nhận chỉ gửi sáu số, KHÔNG gửi lại số điểm, không thì xin mã
+   cho 100 điểm rồi xác nhận 100.000 điểm là ăn.
+   st: { id: tiền tố id trên trang, si: tên hoá đơn, tru: kết quả diem_otp.tinh_trang, phien: lượt mã đang chờ,
+         kenh, tuBill: 1 khi mở từ bill Tạm tính, ve(): vẽ lại khối, napLai(): nạp lại cả tờ sau khi tiền đổi }
+   diemDonHtml THUẦN với st. */
+function diemDonHtml(st) {
+  var t = st.tru, id = st.id, ten = st.tuBill ? 'Bill này' : 'Đơn này';
+  if (!t) return '';
+  var nut = 'flex:none;width:auto;min-height:44px;margin:0;border-radius:10px;padding:0 14px;font-size:14px;font-weight:700;cursor:pointer;';
+  var o = 'flex:1;min-width:0;min-height:44px;border-radius:10px;padding:8px 10px;';
+  if (t.da_tru > 0) {
+    return '<div style="margin-top:9px;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1.5px solid #a7f3d0;font-size:13.5px;line-height:1.5;color:#065f46">' +
+      '<b>Đã dùng ' + money(t.da_tru) + ' điểm</b>, giảm ' + money(t.giam_diem) + ' đ.' +
+      '<button type="button" id="' + id + 'GoDiem" style="' + nut + 'display:block;width:100%;margin-top:8px;border:1.5px solid #6ee7b7;background:#fff;color:#047857">Bỏ dùng điểm</button></div>';
+  }
+  if (!t.dung_duoc) return t.vi_sao ? '<div style="margin-top:8px;font-size:13px;line-height:1.5;color:#667085">' + h(t.vi_sao) + '</div>' : '';
+  /* Mỗi lúc một việc: chưa xin mã thì ô số điểm, xin rồi thì ô mã. */
+  if (!st.phien) {
+    return '<div style="margin-top:9px;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1.5px solid #e2e8f0">' +
+      '<div style="font-size:13.5px;line-height:1.5;color:#475569;margin-bottom:8px">Khách có <b>' + money(t.so_du) + '</b> điểm. ' + ten + ' dùng được tối đa <b>' + money(t.toi_da) + '</b> điểm.</div>' +
+      kenhMaHtml(id, st.kenh) +
+      '<div style="display:flex;flex-direction:row;gap:8px">' +
+      '<input id="' + id + 'DiemNhap" type="text" data-oso="tien" inputmode="numeric" min="1" max="' + t.toi_da + '" placeholder="Số điểm" aria-label="Số điểm muốn dùng" style="' + o + 'border:1.5px solid #cbd5e1;font-size:16px">' +
+      '<button type="button" id="' + id + 'HetMuc" style="' + nut + 'border:1.5px solid #cbd5e1;background:#fff;color:#0b5566">Dùng tối đa</button></div>' +
+      '<div id="' + id + 'DiemQuy" style="font-size:13px;color:#475569;margin-top:6px;min-height:19px"></div>' +
+      '<button type="button" id="' + id + 'XinMa" style="' + nut + 'display:block;width:100%;margin-top:6px;border:0;background:#0f766e;color:#fff">Gửi mã xác nhận cho khách</button></div>';
+  }
+  var p = st.phien;
+  return '<div style="margin-top:9px;padding:10px 12px;border-radius:10px;background:#fffbeb;border:1.5px solid #fde68a">' +
+    '<div style="font-size:13.5px;line-height:1.5;color:#78350f;margin-bottom:8px">Đã gửi mã qua ' + kenhMaTen(p.kenh) + ' tới số đuôi <b>' + h(p.duoi_so) + '</b> của khách. Dùng <b>' +
+    money(p.so_diem) + '</b> điểm, giảm <b>' + money(p.so_tien) + ' đ</b>.' + (p.gia_lap ? ' <span style="color:#b45309">(chạy thử, chưa gửi tin thật)</span>' : '') + '</div>' +
+    '<div style="display:flex;flex-direction:row;gap:8px;align-items:center">' +
+    '<input id="' + id + 'MaNhap" type="tel" data-khong-ngan="mã xác nhận" inputmode="numeric" maxlength="6" placeholder="Mã 6 số" aria-label="Mã xác nhận khách đọc" style="' + o + 'border:1.5px solid #fcd34d;font-size:18px;letter-spacing:4px;text-align:center;font-weight:700">' +
+    '<button type="button" id="' + id + 'XacNhan" style="' + nut + 'border:0;background:#b45309;color:#fff">Trừ điểm</button></div>' +
+    '<div style="display:flex;flex-direction:row;justify-content:space-between;align-items:center;margin-top:4px">' +
+    '<span id="' + id + 'Dem" style="font-size:13px;color:#92400e;font-weight:700"></span>' +
+    '<button type="button" id="' + id + 'HuyMa" style="' + nut + 'padding:0 4px;border:0;background:none;color:#92400e;text-decoration:underline">Đổi số điểm</button></div></div>';
+}
+function diemDonGan(st) {
+  var o = function (x) { return document.getElementById(st.id + x); };
+  var than = function (them) { them.si_name = st.si; if (st.tuBill) them.tu_bill = 1; return them; };
+  /* Lỗi máy chủ phải nói ra: mã sai, điểm vừa hết, bill vừa chốt đều là việc thu ngân cần báo khách ngay. */
+  async function goi(ham, them) {
+    busy(true);
+    try { return await api('vagabond.diem_otp.' + ham, than(them)); }
+    catch (e) { toast((e && e.message) || 'Chưa làm được, thử lại.', 6000); return null; }
+    finally { busy(false); }
+  }
+  kenhMaGan(st.id, function (k) { st.kenh = k; });
+  var oN = o('DiemNhap');
+  if (oN) {
+    /* Quy ra tiền ngay khi gõ: thu ngân đọc cho khách số tiền chứ không đọc số điểm. */
+    var quy = function () {
+      var q = o('DiemQuy'), n = Number(oN.value) || 0;
+      if (!q) return;
+      q.style.color = n > st.tru.toi_da ? '#b3261e' : '#475569';
+      q.textContent = n <= 0 ? '' : n > st.tru.toi_da ? 'Vượt mức tối đa ' + money(st.tru.toi_da) + ' điểm.' : 'Giảm ' + money(Math.floor(n * (st.tru.quy_doi || 1))) + ' đ.';
+    };
+    oN.oninput = quy;
+    if (o('HetMuc')) o('HetMuc').onclick = function () { oN.value = st.tru.toi_da; quy(); };
+    if (o('XinMa')) o('XinMa').onclick = async function () {
+      var n = Number(oN.value) || 0;
+      if (n <= 0) { toast('Nhập số điểm muốn dùng trước.'); oN.focus(); return; }
+      if (n > st.tru.toi_da) { quy(); toast((st.tuBill ? 'Bill này' : 'Đơn này') + ' dùng được tối đa ' + money(st.tru.toi_da) + ' điểm.'); return; }
+      var kq = await goi('xin_ma', { so_diem: n, kenh: kenhMaChuan(st.kenh) });
+      if (!kq) return;
+      if (!kq.ok) { toast(kenhMaLoi(kq), 6000); return; }
+      st.phien = { duoi_so: kq.duoi_so, so_diem: kq.so_diem, so_tien: kq.so_tien, kenh: kq.kenh, gia_lap: kq.gia_lap, het_luc: Date.now() + kq.song_giay * 1000 };
+      st.ve();
+    };
+  }
+  var oM = o('MaNhap');
+  if (oM) {
+    oM.oninput = function () { oM.value = oM.value.replace(/\D/g, ''); };
+    if (o('XacNhan')) o('XacNhan').onclick = async function () {
+      var ma = (oM.value || '').replace(/\D/g, '');
+      if (ma.length !== 6) { toast('Mã gồm 6 chữ số.'); oM.focus(); return; }
+      var kq = await goi('xac_nhan', { ma: ma });
+      if (!kq) { oM.value = ''; oM.focus(); return; }
+      st.phien = null;
+      toast('Đã trừ ' + money(kq.so_diem) + ' điểm, giảm ' + money(kq.so_tien) + ' đ', 3000);
+      /* Nạp lại CẢ tờ: tổng tiền do máy chủ tính lại, app không tự suy (QT-19). */
+      await st.napLai();
+    };
+    if (o('HuyMa')) o('HuyMa').onclick = function () { st.phien = null; st.ve(); };
+    diemDonDem(st);
+  }
+  if (o('GoDiem')) o('GoDiem').onclick = async function () {
+    if (!await confirmSheet('Bỏ dùng điểm?', 'Điểm trả lại cho khách, tổng tiền trở về trước khi dùng điểm.', 'Bỏ dùng điểm', true)) return;
+    var kq = await goi('go_luot_tru', {});
+    if (!kq) return;
+    toast('Đã trả lại ' + money(kq.da_hoan) + ' điểm cho khách');
+    await st.napLai();
+  };
+}
+/* Đếm ngược hạn của mã. Ô biến mất (màn đã vẽ lại, đã rời đi) thì dừng hẳn, không để đồng hồ chạy ngầm. */
+function diemDonDem(st) {
+  if (st.dongHo) clearInterval(st.dongHo);
+  var o = document.getElementById(st.id + 'Dem');
+  var nhip = function () {
+    /* So đúng ô của mình: bill khác cũng có ô cùng id. */
+    if (!o || document.getElementById(st.id + 'Dem') !== o || !st.phien) { clearInterval(st.dongHo); st.dongHo = null; return; }
+    var con = Math.max(0, Math.round((st.phien.het_luc - Date.now()) / 1000));
+    if (con <= 0) {
+      clearInterval(st.dongHo); st.dongHo = null; st.phien = null;
+      toast('Mã đã hết hạn, bấm gửi lại để lấy mã mới', 3500);
+      return st.ve();
+    }
+    o.textContent = 'Mã còn ' + Math.floor(con / 60) + ':' + ('0' + (con % 60)).slice(-2);
+  };
+  st.dongHo = setInterval(nhip, 250);
+}

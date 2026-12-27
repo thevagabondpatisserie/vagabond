@@ -2872,11 +2872,11 @@ def luu_khach_no(si_name, khach=None):
 	if si.docstatus == 0:
 		# Codex #596 vòng 2: bill đang dùng ưu đãi khách chọn tại bàn thì khách mới
 		# phải là chủ ưu đãi (cùng cửa với tich_diem_ban.gan_quay).
-		if ma and si.get("vgb_ud_ban"):
-			from vagabond import tich_diem_ban
+		from vagabond import tich_diem_ban
 
+		if ma and si.get("vgb_ud_ban"):
 			tich_diem_ban.kiem_cung_chu(si, ma)
-		si.customer = ma or _khach_le()
+		tich_diem_ban.doi_khach_tren_don(si, ma or _khach_le())
 		si.vgb_khach_no = ma
 		si.flags.ignore_permissions = True
 		si.save()
@@ -2908,7 +2908,9 @@ def chot_mot_don(si_name, pt=None, ma_tham_chieu=None, khach=None, doi_pt=None):
 	if ma_kh:
 		if not frappe.db.exists("Customer", ma_kh):
 			frappe.throw("Không có khách hàng %s trong danh mục." % ma_kh)
-		si.customer = ma_kh
+		from vagabond import tich_diem_ban
+
+		tich_diem_ban.doi_khach_tren_don(si, ma_kh)
 		si.vgb_khach_no = ma_kh
 	_chuan_bi_ghi_so(si)
 	si.flags.ignore_permissions = True
@@ -5160,9 +5162,10 @@ def _khoi_diem_bill(si):
 			dung = flt(
 				(
 					frappe.db.sql(
-						"select sum(diem) from `tab%s` where hoa_don = %%s and loai = %%s"
+						"select sum(diem) from `tab%s` where hoa_don = %%s and loai in (%%s, %%s)"
 						% _kh.SO_DIEM,
-						(si.name, _dot.LOAI_TRU),
+						# Gom ca but hoan: bo dung diem roi thi bill khong in "da dung".
+						(si.name, _dot.LOAI_TRU, _dot.LOAI_HOAN),
 					)
 					or [[0]]
 				)[0][0]
@@ -5296,10 +5299,12 @@ def ai_lam_gi(name=None):
 			order_by="creation desc", limit_page_length=1,
 			ignore_permissions=True,
 		)
-		if bt:
+		from vagabond import diem_otp as _dot
+
+		if bt and _dot._diem_da_tru(name) > 0:
 			ra["nguoi_cap_ma_diem"] = _tn.ten(bt[0].get("owner"))
 			ra["cap_ma_luc"] = str(bt[0].get("creation") or "")[:16]
-			ra["diem_da_dung"] = abs(cint(bt[0].get("diem")))
+			ra["diem_da_dung"] = cint(_dot._diem_da_tru(name))
 	except Exception:
 		# Sổ điểm hỏng KHÔNG được chặn màn hoá đơn: thiếu một dòng còn hơn
 		# không mở được tờ hoá đơn.
@@ -6663,6 +6668,23 @@ def pos_chuyen_tien(tu=None, den=None):
 	return kq
 
 
+TAM_CU_NGAY = 14
+
+
+def _tam_tinh_ngay_truoc(loc, ngay):
+	"""Bill Tạm tính các ngày trước còn treo của điểm bán. Danh sách hoá đơn chỉ
+	đọc một ngày, nên bill quên chốt qua nửa đêm là không màn nào nhắc nữa."""
+	ds = frappe.get_all(
+		"Sales Invoice",
+		filters=dict(loc, posting_date=["between", [str(add_days(ngay, -TAM_CU_NGAY)), str(add_days(ngay, -1))]],
+			docstatus=0, vgb_tam_tinh=1, vgb_huy=0),
+		fields=["name", "creation", "posting_date", "grand_total", "custom_nguon", "custom_pancake_display_id", "remarks",
+			"vgb_so_ban", "customer", "customer_name", "vgb_khach_no"],
+		order_by="creation asc", limit_page_length=0,
+	)
+	return gan_khach_vao_dong(ds) or []
+
+
 @frappe.whitelist()
 def pos_ds_bill(quay=None, ngay=None):
 	"""Danh sach bill trong ngay cua MOT quay, kem tinh trang SePay va HDDT."""
@@ -6735,6 +6757,7 @@ def pos_ds_bill(quay=None, ngay=None):
 		r["sepay_duong"] = "ma" if r["sepay_du"] else ""
 		r["trung_ma"] = 1 if str(r.vgb_ma_tham_chieu or "").upper() in ma_trung else 0
 	gan_khach_vao_dong(ds)
+	tam_cu = _tam_tinh_ngay_truoc(loc, ngay) if ngay == getdate(nowdate()) else []
 	# ANH VIET 01/09/2026: MAY KHONG DUOC TU DOAN.
 	#
 	#   "May cung khong can phai doan qua khung gio vi rat rui ro doan nham."
@@ -6755,6 +6778,7 @@ def pos_ds_bill(quay=None, ngay=None):
 	return {
 		"ngay": str(ngay),
 		"bill": ds,
+		"tam_cu": tam_cu,
 		"pancake": pancake_nhip.tinh_trang(),
 		"ly_do_treo": dict(ghi_so_dieu_kien.LY_DO),
 	}
@@ -6923,6 +6947,9 @@ def pos_chot(name, pt=None, ma_tham_chieu=None, giam_gia=None, ghi_chu=None, otp
 	# MỚI thu ngân gửi lên (Codex PR #546 vòng 2). Số đổi mà thu ngân không
 	# đổi giảm tay thì uu_dai_ban lưu số mới và dừng chốt để báo khách; lượt
 	# dùng ghi sau khi lưu (sau_chot).
+	from vagabond import diem_otp
+
+	truoc_diem = diem_otp.tien_truoc_diem(si)
 	kq_ud = uu_dai_ban.truoc_chot(si, giam_tay=giam_gia) if cint(si.get("vgb_tam_tinh")) else None
 	if pt:
 		pt = _kiem_pt(pt, si.custom_nguon)
@@ -6938,16 +6965,18 @@ def pos_chot(name, pt=None, ma_tham_chieu=None, giam_gia=None, ghi_chu=None, otp
 	_nan_pt_tai_cho(si)
 	if ghi_chu is not None:
 		si.vgb_ghi_chu = (ghi_chu or "").strip()
+	tra_diem = 0
 	if giam_gia is not None:
 		si.apply_discount_on = "Grand Total"
 		# Cong phan giam rieng (diem, uu dai ban) vao - xem _giam_rieng.
 		si.discount_amount = flt(giam_gia) + _giam_rieng(si)
+		tra_diem = diem_otp.ha_diem_vua_muc(si, truoc_diem)
 	si.vgb_tam_tinh = 0
 	si.flags.ignore_permissions = True
 	si.save()
 	uu_dai_ban.sau_chot(si, kq_ud)
 	frappe.db.commit()
-	return {"ok": 1, "name": si.name, "grand_total": si.grand_total}
+	return {"ok": 1, "name": si.name, "grand_total": si.grand_total, "tra_diem": tra_diem}
 
 
 @frappe.whitelist()
@@ -7068,6 +7097,9 @@ def pos_sua_don(
 	else:
 		cach = "thu ngân " + (frappe.session.user or "")
 	doi = []
+	from vagabond import diem_otp
+
+	truoc_diem = diem_otp.tien_truoc_diem(si)
 	if da_ghi and (items is not None or giam_gia is not None or pt):
 		frappe.throw(
 			"Hoá đơn %s đã ghi sổ nên không sửa được món, giảm giá hay phương thức "
@@ -7113,6 +7145,9 @@ def pos_sua_don(
 		from vagabond import uu_dai_ban
 
 		uu_dai_ban.tinh_lai(si)
+	tra_diem = 0 if da_ghi else diem_otp.ha_diem_vua_muc(si, truoc_diem)
+	if tra_diem:
+		doi.append("trả lại %s điểm vượt mức" % tra_diem)
 	if pt:
 		pt = _kiem_pt(pt, si.custom_nguon)
 		ma_tham_chieu = luat_thanh_toan.ma_can_ghi(
@@ -7196,7 +7231,7 @@ def pos_sua_don(
 	if doi:
 		chung_tu.ghi_nhan_sua("Sales Invoice", si.name)
 	frappe.db.commit()
-	return {"ok": 1, "name": si.name, "grand_total": si.grand_total}
+	return {"ok": 1, "name": si.name, "grand_total": si.grand_total, "tra_diem": tra_diem}
 
 
 def _kiem_tk_ck(si, pt, ds_gd):

@@ -1859,7 +1859,7 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     await cho('The Vagabond Pâtisserie',link);
     assert.ok((await the())[0].toLowerCase().includes(ten.toLowerCase()),'tên trang có tên bánh');
     assert.equal(await p.locator('#sheet .cta a, #sheetMua .cta a').count(),0,'không còn nút Zalo cạnh Thêm vào giỏ');
-    const hop=await p.evaluate(()=>['.chia-se','.close'].map(s=>{const b=document.querySelector('#sheet '+s).getBoundingClientRect();return [b.width,b.height,b.left,b.right];}));
+    const hop=await p.evaluate(()=>['.chia-se','.close'].map(s=>{const b=document.querySelector('#sheet '+s).getBoundingClientRect();return [b.width,b.height,b.left,b.right].map(x=>Math.round(x*100)/100);})); // máy CI đo ra 43,99999
     assert.ok(hop.every(h=>h[0]>=44&&h[1]>=44)&&hop[0][3]<hop[1][2]&&hop[1][3]<=390,'nút Chia sẻ, Đóng 44 điểm, không đè nhau '+JSON.stringify(hop));
     await p.locator('#sheet .chia-se').tap(); await p.waitForFunction(()=>window.__chiaSe.length===1);
     assert.equal(await p.evaluate(()=>window.__chiaSe[0].url),link,'link chia sẻ đúng bánh, không kèm utm');

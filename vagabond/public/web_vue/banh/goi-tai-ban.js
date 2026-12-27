@@ -223,6 +223,8 @@ export const MAU_GOI_BAN_NOI = `
             <button type="button" class="gb-club-nut" id="gbTvGan" v-if="tvNutGan" @click="gb.ganTv()">{{ t('goi_ban_club_tich','Tích điểm cho hoá đơn này') }}</button>
             <p class="gb-phu" v-if="G.tv.trang_thai === 'gan'">{{ t('goi_ban_club_khi_chot','Điểm vào tài khoản khi quầy chốt bill. Xem điểm và hạng ở trang Thành viên.') }}</p>
             <button type="button" class="gb-ud" id="gbUdO" :class="{dung: !!udO.co}" @click="gb.moUd()"><i class="gb-ud-ic" aria-hidden="true">%</i><span><b>{{ udO.co ? udO.ten : t('goi_ban_ud_dung_duoc','Ưu đãi dùng được') }}</b><small>{{ udO.co ? udO.phu : t('goi_ban_club_so_ud','{n} ưu đãi trong Ví quà và chương trình',{n: G.ud.ds.filter(x => Number(x.dung_duoc)).length}) }}</small></span><em>{{ udO.nut }}</em></button>
+            <button type="button" class="gb-ud" id="gbDiem" v-if="diemO" :class="{dung: diemO.dung}" :disabled="diemO.tat" @click="gb.doiDiem()"><i class="gb-ud-ic" aria-hidden="true">★</i><span><b>{{ diemO.ten }}</b><small>{{ diemO.phu }}</small></span><em v-if="diemO.nut">{{ diemO.nut }}</em></button>
+            <p class="gb-loi" id="gbDiemLoi" role="status" v-if="G.diem.loi">{{ G.diem.loi }}</p>
           </template>
           <template v-else>
             <div class="gb-club-dau"><i class="gb-club-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><ellipse cx="12" cy="12" rx="10.5" ry="4" transform="rotate(-24 12 12)"/></svg></i><span><b>{{ t('goi_ban_club_moi','Tích điểm cho hoá đơn này') }}</b><small>{{ t('tv767_club_moi_phu','Đăng nhập bằng mã Zalo hoặc WhatsApp một lần, dùng 30 ngày. Hoá đơn bàn {ban} tự tích điểm và mở Ví quà.',{ban: soBan}) }}</small></span></div>
@@ -234,6 +236,7 @@ export const MAU_GOI_BAN_NOI = `
           <div><span>{{ t('goi_ban_may_nay','Món gọi từ máy này ({n} món)',{n: gb.tom.value.soMon}) }}</span><span>{{ tien(gb.tom.value.tamTinh) }}</span></div>
           <div v-if="gb.tom.value.coHoaDon" id="gbHoaDonBan"><span>{{ t('goi_ban_hd_ban','Hoá đơn của bàn') }}</span><span>{{ tien(gb.tom.value.hoaDon) }}</span></div>
           <div v-if="gb.tom.value.giamUd" id="gbUdTru"><span>{{ t('goi_ban_ud_dong','Ưu đãi (đã trừ)') }}</span><span>- {{ tien(gb.tom.value.giamUd) }}</span></div>
+          <div v-if="gb.tom.value.giamDiem" id="gbDiemTru"><span>{{ t('goi_ban_diem_dong','Điểm tích lũy (đã trừ)') }}</span><span>- {{ tien(gb.tom.value.giamDiem) }}</span></div>
           <div v-if="gb.tom.value.coNgoai" id="gbChuaVaoHd"><span>{{ t('goi_ban_chua_vao_hd','Chưa vào hoá đơn') }}</span><span>{{ tien(gb.tom.value.ngoaiHoaDon) }}</span></div>
           <div class="lon"><span>{{ t('goi_ban_can_tra','Cần thanh toán') }}</span><b>{{ tien(gb.tom.value.canTra) }}</b></div>
           <p class="gb-phu" v-if="gb.tom.value.coHoaDon">{{ t('goi_ban_hd_gom','Hoá đơn của bàn gồm cả món gọi từ máy khác cùng bàn và món quầy thêm. Món chưa vào hoá đơn là lượt chờ quầy nhận. Số tiền chốt khi quầy in bill.') }}</p>
@@ -419,6 +422,22 @@ export const GoiTaiBanNoi = {
       return {co: 0, ten: t('goi_ban_ud_tv', 'Ưu đãi thành viên'), nut: t('goi_ban_ud_chon', 'Chọn'),
         phu: t('tv767_ud_moi', 'Đăng nhập thành viên để dùng mã trong Ví quà')};
     });
+    /* v1114 ô Điểm tích lũy: dùng được thì số điểm và nút Dùng, đang dùng thì nút Bỏ, không thì lý do. */
+    const soDiem = n => new Intl.NumberFormat('vi-VN').format(Number(n) || 0);
+    const diemO = computed(() => {
+      const d = G.diem.the;
+      if (!d || G.tv.trang_thai !== 'gan') return null;
+      const cho = G.diem.dangGui;
+      if (Number(d.da_tru) > 0) {
+        return {dung: true, tat: cho, ten: t('goi_ban_diem_dang', 'Đang dùng {so} điểm', {so: soDiem(d.da_tru)}),
+          phu: t('goi_ban_ud_da_tru', 'Đã trừ {tien} vào hoá đơn của bàn', {tien: tien(d.tien)}), nut: cho ? '...' : t('goi_ban_diem_bo', 'Bỏ')};
+      }
+      if (!(Number(d.toi_da) > 0)) {
+        return {dung: false, tat: true, ten: t('goi_ban_diem_ten', 'Điểm tích lũy: {so}', {so: soDiem(d.so_du)}), phu: d.ly_do || '', nut: ''};
+      }
+      return {dung: false, tat: cho, ten: t('goi_ban_diem_ten', 'Điểm tích lũy: {so}', {so: soDiem(d.so_du)}),
+        phu: t('goi_ban_diem_duoc', 'Dùng {so} điểm, giảm {tien} cho hoá đơn này', {so: soDiem(d.toi_da), tien: tien(d.tien)}), nut: cho ? '...' : t('goi_ban_diem_nut', 'Dùng')};
+    });
     const udDangNhap = computed(() => G.ud.buoc === 'sdt' || G.ud.buoc === 'ma');
     /* v677 tích điểm: câu và chip theo trạng thái máy chủ báo (tich_diem_ban). */
     const tvCau = computed(() => ({
@@ -486,7 +505,7 @@ export const GoiTaiBanNoi = {
       return G.tra.dangGui ? t('goi_ban_dang_gui', 'Đang gửi...') : t('goi_ban_tra_gui', 'Báo quầy tính tiền');
     });
     return {gb, G, t, tien, soBan, giaDong, LY_DO_GOI, ICON_LY_DO, phuLyDo, moChuong, chuDong, luot, goiThem, CACH_TRA,
-      udO, udDangNhap, udDau, nhomUd, udDungDuoc, tvCau, tvChip, tvNutGan, ptWeb, phiWebChu, datWeb, giamWeb,
+      udO, diemO, udDangNhap, udDau, nhomUd, udDungDuoc, tvCau, tvChip, tvNutGan, ptWeb, phiWebChu, datWeb, giamWeb,
       icCach, ckHien, ckCho, ckApp, ckChip, ckXong, traLoi, traDong, traKhoa, traNut};
   }
 };

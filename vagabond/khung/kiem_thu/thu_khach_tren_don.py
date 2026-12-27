@@ -97,8 +97,8 @@ def _moi_cua_deu_goi():
 	# cái bệnh anh Việt báo. Đếm bằng tên hàm chứ không đếm dòng, để phiên
 	# sau đổi chỗ gọi vẫn không làm hỏng ca kiểm.
 	bh = _py("ban_hang.py")
-	la("ban_hang gọi ba lần: danh sách bill, doanh số, tìm đơn",
-		bh.count("gan_khach_vao_dong(") - 1, 3)
+	la("ban_hang gọi bốn lần: danh sách bill, bill tạm tính ngày trước (v1114), doanh số, tìm đơn",
+		bh.count("gan_khach_vao_dong(") - 1, 4)
 	dung("kế toán gọi", "gan_khach_vao_dong(" in _py("ke_toan.py"))
 	dung("tìm đơn để hoàn gọi", "gan_khach_vao_dong(" in _py("don_huy.py"))
 

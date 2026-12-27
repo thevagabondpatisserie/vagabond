@@ -12,6 +12,15 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1122
+- Bill tạm tính chưa thu trên màn Tính tiền
+- Đổi điểm tích lũy trên bill Tạm tính
+Mới: Màn Tính tiền hiện sẵn mọi bill tạm tính chưa thu, bill treo từ ngày trước nằm trên cùng. | Bill tạm tính chưa thu trên màn Tính tiền
+Mới: Khách gọi món qua QR tự dùng điểm tích lũy ở Đơn của bàn, hoá đơn trừ ngay. | Đổi điểm tích lũy trên bill Tạm tính
+Mới: Bill Tạm tính trên app có mục Đổi điểm tích lũy để quầy trừ điểm hộ khách bằng mã 6 số. | Đổi điểm tích lũy trên bill Tạm tính
+Việc Sales / Quầy: Cuối ca nhìn thẻ bill tạm tính chưa thu ở màn Tính tiền, khách đã trả thì chốt, khách không lấy thì huỷ. | Bill tạm tính chưa thu trên màn Tính tiền
+Việc Sales / Quầy: Khách muốn dùng điểm thì mời khách mở Đơn của bàn, đăng nhập, bấm Dùng ở dòng Điểm tích lũy. | Đổi điểm tích lũy trên bill Tạm tính
+
 ## v1120
 - Khách tự dùng điểm trên link của đơn chat
 - Khách mở link của đơn: thanh toán và trạng thái đơn hàng
