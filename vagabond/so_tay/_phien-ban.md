@@ -12,10 +12,21 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1101
+## v1109
 - Gọi khách theo Danh sách gọi của tôi
 Mới: Sales, Quầy chỉ thấy phân hệ Khách hàng. Việc Marketing (chiến dịch, tin Zalo, bài đăng, quảng cáo) nằm ở phân hệ Marketing riêng. | Gọi khách theo Danh sách gọi của tôi
 Việc Marketing: Mở phân hệ Marketing trên trang chủ thay cho Khách hàng & Marketing. | Gọi khách theo Danh sách gọi của tôi
+
+## v1101
+- Chấm công, đồng ý dữ liệu chấm công
+- Bật thông báo trên điện thoại
+- Hồ sơ giám đốc tự duyệt
+Mới: Ai còn tắt mục đồng ý chấm công (vị trí và mạng, thiết bị, ảnh) thì mỗi lần vào app hiện hộp nhắc, bấm Đồng ý là xong. | Chấm công, đồng ý dữ liệu chấm công
+Sửa: Chưa đồng ý đủ thì không Vào ca, không Ra ca được, thôi cho chấm rồi chờ quản lý duyệt. | Chấm công, đồng ý dữ liệu chấm công
+Sửa: Hồ sơ của giám đốc không bắt buộc mục nào ngoài ngày sinh và không bị nhắc thiếu. | Hồ sơ giám đốc tự duyệt
+Sửa: Màn Chấm công luôn có dòng Đồng ý dữ liệu chấm công để xem lại lựa chọn; thẻ nhắc lên đầu màn. | Chấm công, đồng ý dữ liệu chấm công
+Việc mọi bộ phận: Mở app thấy hộp Đồng ý để chấm công thì đọc rồi bấm Đồng ý, điện thoại hỏi thì chọn Cho phép. Chưa đồng ý thì không Vào ca, Ra ca được. | Chấm công, đồng ý dữ liệu chấm công
+
 ## v1100
 - Duyệt menu bánh đặt trước của tháng
 - Web nhận bánh ổ đặt trước tới tháng sau: ngày cuối và số bánh mỗi ngày

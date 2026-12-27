@@ -5,6 +5,7 @@ khối giả qua patch; tin báo thay bằng danh sách ghi lại, không gửi 
 """
 
 import datetime
+import json
 import uuid
 from unittest.mock import patch
 
@@ -205,5 +206,49 @@ def _lich_moi():
 		frappe.db.set_value(hs_m.DT, hs[1], "nguoi_dung", u.name)
 		frappe.set_user(u.name)
 		la("có hồ sơ thì đọc được, nên hỏi vị trí", (thong_bao.tinh_hinh()["may_cua_toi"], thong_bao.tinh_hinh()["hoi_vi_tri"]), (0, 1))
+		# v1101: hộp nhắc mỗi lần vào app. Cài đặt chấm công của ca, không đọc cài đặt thật của site.
+		cd = dict(cc.lay_cai_dat({}), chup_anh=1, kiem="wifi", chi_thiet_bi=1)
+		with patch.object(cc, "_cd", lambda: cd):
+			def chan_them(muc):
+				try:
+					cc.dong_y_them(muc)
+				except frappe.ValidationError:
+					frappe.clear_messages()
+					return 1
+				return 0
+			la("chưa đọc lời đồng ý thì không bật tắt đường", chan_them('["vi_tri"]'), 1)
+			cc.dong_y(anh=0, vi_tri=0, thiet_bi=0)
+			la("tắt hết thì nhắc đủ ba", (thong_bao.tinh_hinh()["hoi_vi_tri"], thong_bao.tinh_hinh()["dong_y_tat"]), (0, ["anh", "vi_tri", "thiet_bi"]))
+			la("mục lạ, rỗng, hỏng thì chặn", [chan_them(x) for x in ('["luc"]', "[]", None, "{", '"anh"')], [1] * 5)
+			la("đồng ý hai mục", cc.dong_y_them('["vi_tri", "thiet_bi"]'), {"hoi_vi_tri": 1, "dong_y_tat": ["anh"]})
+			luu = json.loads(frappe.db.get_value(hs_m.DT, hs[1], "cc_dong_y"))
+			# Còn tắt một mục: cả Vào ca lẫn Ra ca bị chặn, không ghi lượt, ca, thiết bị nào. Đủ rồi thì ghi được.
+			ho = frappe._dict(frappe.db.get_value(hs_m.DT, hs[1], ["name", "nhan_vien", "ho_ten", "bo_phan", "loai_nv", "cc_dong_y"], as_dict=True))
+			nay, tb = str(cc.ngay(frappe.utils.add_days(frappe.utils.nowdate(), 90))), "c" * 20 + uuid.uuid4().hex[:8]
+			cd_cham = dict(_cd(), chup_anh=0, kiem="wifi", chi_thiet_bi=1)
+			cd_cham["diem"][0]["ip"] = ["203.0.113.77"]
+
+			def dem():
+				return [frappe.db.count(d, {"nhan_vien": ho.nhan_vien}) for d in (cc.DT_LUOT, cc.DT_LICH, cc.DT_TB, yc.DT)]
+
+			def cham(gio, **tat):
+				dy = dict({"anh": 0, "vi_tri": 1, "thiet_bi": 1, "phien_ban": cc.PHIEN_BAN_DONG_Y}, **tat)
+				try:
+					with patch.object(cc, "_ip", lambda: "203.0.113.77"):
+						r = cc._cham(ho, dy, cd_cham, tb, None, None, None, "Máy thử", bay_gio="%s %s:00" % (nay, gio))
+				except frappe.ValidationError:
+					frappe.clear_messages()
+					return "chặn"
+				nen._DA_TAO.append((cc.DT_LICH, r["lich_ca"]))
+				return r["loai"]
+			frappe.set_user(truoc)
+			d0 = dem()
+			la("tắt vị trí, tắt thiết bị: không Vào ca được", [cham("08:00", vi_tri=0), cham("08:00", thiet_bi=0)], ["chặn", "chặn"])
+			la("không ghi gì", dem(), d0)
+			la("đồng ý đủ thì Vào ca", cham("08:05"), "Vào ca")
+			d1 = dem()
+			la("đang trong ca mà tắt lại: không Ra ca được, không ghi gì", (cham("12:00", vi_tri=0), dem()), ("chặn", d1))
+			la("bật lại thì Ra ca", cham("12:05"), "Ra ca")
+			la("lưu đúng, ảnh vẫn tắt", [luu["anh"], luu["vi_tri"], luu["thiet_bi"], luu["phien_ban"]], [0, 1, 1, cc.PHIEN_BAN_DONG_Y])
 	finally:
 		frappe.set_user(truoc)
