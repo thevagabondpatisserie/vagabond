@@ -581,11 +581,11 @@ Từ khoá: sửa công thức, điều chỉnh công thức, đổi định m�
 |---|---|---|
 | Bếp phó, quầy bar soạn; bếp trưởng, giám đốc ghi sổ | Công thức (/cong-thuc) | [[Điều chỉnh (ra phiên bản mới)]] |
 
-Công thức đã ghi sổ không sửa thẳng được. Ghi sổ bản mới xong, bản cũ tự thành Bản cũ, vẫn tra được.
+Công thức đã ghi sổ không sửa thẳng được. Ghi sổ bản mới xong, bản cũ tự thành Bản cũ, vẫn tra được. Các bánh dùng công thức này tự chuyển sang bản mới, giá vốn cập nhật sau ít phút.
 
 **Các bước**
 1. Mở công thức đang dùng, bấm [[Điều chỉnh (ra phiên bản mới)]].
-2. Máy chép ra bản nháp và mở màn sửa.
+2. Máy chép ra bản nháp và mở màn sửa. Nguyên liệu đã ngừng dùng được đổi sang món thay đã khai; dòng nào còn ghi "Đã ngừng dùng" thì xoá rồi thêm món thay.
 3. Sửa số lượng, bấm dấu × để bỏ dòng, [[+ Thêm nguyên liệu]] để thêm.
 4. Bấm [[Lưu nháp]] hoặc [[Lưu và ghi sổ]].
 5. Sửa tiếp bản nháp: mở nó, bấm [[Sửa nháp]]. Tạo nhầm: bấm [[Bỏ bản nháp này]].

@@ -30,6 +30,10 @@ Việc Bếp / Kho: Món mới chưa có công thức mà cần giấy để ghi
 Sửa: Đổi ảnh bìa ở thẻ Bánh là ảnh món trong app đổi theo cho mọi size, không còn cảnh web đúng mà app sai như bánh Hannari. | Ảnh món trong app tự theo ảnh bìa trên web
 Việc Marketing: Muốn đổi ảnh bánh thì chỉ sửa ở thẻ Bánh của trình biên tập web, tấm đầu tiên là ảnh bìa. | Ảnh món trong app tự theo ảnh bìa trên web
 
+## v1086
+- Điều chỉnh công thức đang dùng
+Mới: Công thức có nguyên liệu đã ngừng dùng vẫn điều chỉnh được, máy đổi sang món thay đã khai. Ghi sổ xong, các bánh dùng công thức đó tự theo bản mới. | Điều chỉnh công thức đang dùng
+
 ## v1085
 - Bếp đếm 10 món mỗi sáng: Đếm hôm nay
 - Ghi sổ phiếu kiểm kê và chọn lý do chênh lệch
