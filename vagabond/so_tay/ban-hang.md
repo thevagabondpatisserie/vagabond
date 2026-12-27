@@ -1211,10 +1211,10 @@ Từ khoá: vận đơn, giao hàng, shipper, book xe, Ahamove, GreenSM, gộp c
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales; nhân viên giao hàng | Đơn hàng (Sales); Vận đơn (nhân viên giao hàng) | [[Phân công]], [[Tạo vận đơn]] |
+| Sales; nhân viên giao hàng | Đơn hàng (Sales); Vận đơn (nhân viên giao hàng) | [[Phân công giao hàng]], [[Tạo vận đơn]] |
 
 **Các bước (Sales)**
-1. Đơn đặt trước: vào ô Đơn hàng, bấm [[Phân công]] trên dòng. Món không có đơn: bấm [[Giao nhiều đơn]], Tạo vận đơn tay, [[Lấy từ hoá đơn]].
+1. Đơn đặt trước: vào ô Đơn hàng, bấm [[Phân công giao hàng]] trên dòng. Món không có đơn: bấm [[Giao nhiều đơn]], Tạo vận đơn tay, [[Lấy từ hoá đơn]].
 2. Gõ địa chỉ rồi chọn gợi ý để lưu toạ độ. Gõ tiền thu hộ COD (0 nếu đã thanh toán).
 3. Chọn ngày, khung giờ, kênh giao (Shipper nội bộ, Ahamove, GreenSM, BE, Grab, Lalamove, Khách tự lấy). Bấm [[Tạo vận đơn]].
 4. Gộp chuyến, xếp tuyến, in phiếu: nút [[Giao nhiều đơn]].
@@ -1242,14 +1242,14 @@ Từ khoá: shipper thấy hết đơn, vận đơn của tôi, không mở đư
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Shipper; Sales phân công | Vận đơn (/van-don) | [[Nhận đơn]], [[Phân công]] |
+| Shipper; Sales phân công | Vận đơn (/van-don) | [[Nhận đơn]], [[Phân công giao hàng]] |
 
 Shipper chỉ thấy đơn đã phân công cho mình. Đơn chưa có người giao thì mở bằng link rồi bấm [[Nhận đơn]].
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Đơn này không phân công cho bạn | Đơn của người giao khác. Cần đổi người thì nhờ Sales bấm [[Phân công]] |
+| Đơn này không phân công cho bạn | Đơn của người giao khác. Cần đổi người thì nhờ Sales bấm [[Phân công giao hàng]] |
 
 **Lưu ý**
 - Shipper thấy đơn của mọi người nghĩa là điện thoại đang đăng nhập tài khoản có quyền bán hàng. Mở Chấm công xem tên ở đầu màn, không đúng thì đổi tài khoản.
@@ -1287,7 +1287,7 @@ Từ khoá: gọi xe, book xe, đặt xe, GreenSM, Xanh SM, GSM, Ahamove, xem gi
 
 **Các bước**
 1. Ở ô Đơn hàng, mở đơn, bấm [[🚕 Gọi xe]], chọn hãng; hoặc mở chi tiết vận đơn, bấm [[Book xe app]]. Đơn để khách lấy ở quầy thì nút ghi Book xe chở ra <tên điểm>.
-2. Chọn [[GreenSM (xem giá rồi gọi xe)]]. Hoặc bấm [[Phân công]], chọn GreenSM hay Ahamove.
+2. Chọn [[GreenSM (xem giá rồi gọi xe)]]. Hoặc bấm [[Phân công giao hàng]], chọn hãng.
 3. Chọn Loại xe, tích Dịch vụ thêm nếu cần (tính thêm tiền).
 4. Bấm [[Xem giá]], đọc Cước.
 5. Bấm [[Gọi xe]], đọc lại cước trong hộp xác nhận rồi đồng ý. Vận đơn chuyển Đang giao.
@@ -1303,7 +1303,7 @@ Từ khoá: gọi xe, book xe, đặt xe, GreenSM, Xanh SM, GSM, Ahamove, xem gi
 **Lưu ý**
 - Khung vàng "GreenSM đang chạy thử" là giá giả, nút Gọi xe khoá.
 - Đổi loại xe hay dịch vụ thêm thì phải Xem giá lại.
-- Chọn Ahamove (chạy thật) ở hộp Book xe qua app là book luôn, không xem giá; muốn xem cước trước thì đi đường Phân công.
+- Chọn Ahamove (chạy thật) ở hộp Book xe qua app là book luôn, không xem giá; muốn xem cước trước thì bấm [[Phân công giao hàng]].
 - Dùng hãng nào, ai chịu cước: việc này do giám đốc quyết.
 
 ## Đối soát tiền COD shipper nộp về
@@ -2476,7 +2476,7 @@ Từ khoá: bánh sỉ, khách sỉ web, quán cà phê đặt sỉ, khách sạ
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Khách sỉ web, Đơn sỉ web, Đơn hàng | [[Duyệt và mở đặt sỉ]], [[Thêm địa chỉ]], [[Phân công]], [[Giao hàng và xuất hoá đơn]] |
+| Sales | Khách sỉ web, Đơn sỉ web, Đơn hàng | [[Duyệt và mở đặt sỉ]], [[Thêm địa chỉ]], [[Phân công giao hàng]], [[Giao hàng và xuất hoá đơn]] |
 
 Quán, khách sạn đăng ký đặt sỉ trên web. Sales duyệt, đặt giá, chốt ngày, phân công, xuất hoá đơn.
 
@@ -2486,7 +2486,7 @@ Quán, khách sạn đăng ký đặt sỉ trên web. Sales duyệt, đặt giá
 3. Đơn sỉ web: xem theo ngày giao, bấm một đơn, [[Chốt ngày giao]].
 4. Khách chuyển khoản: [[Khách đã chuyển, kiểm tiền về]].
 5. Đơn báo Quán chưa có địa chỉ giao: bấm [[Thêm địa chỉ]].
-6. Bán hàng, ô Đơn hàng: bấm [[Phân công]] hoặc Gọi xe trên dòng đơn sỉ, như đơn lẻ.
+6. Bán hàng, ô Đơn hàng: bấm [[Phân công giao hàng]] hoặc Gọi xe, như đơn lẻ.
 7. Bấm [[Giao hàng và xuất hoá đơn]] để trừ kho và xuất hoá đơn. Giao rồi mà chưa xuất thì đơn nằm ở ô Cần xử lý.
 
 **Lưu ý**
@@ -3859,7 +3859,7 @@ Từ khoá: đơn hàng, quản lý đơn hàng đặt trước, vận đơn, đ
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, quản lý cửa hàng, Kế toán, giám đốc | Bán hàng, ô Đơn hàng | [[Phân công]], [[Gọi xe]], [[Khách đã lấy]] |
+| Sales, quản lý cửa hàng, Kế toán, giám đốc | Bán hàng, ô Đơn hàng | [[Phân công giao hàng]], [[Gọi xe]], [[Khách đã lấy]] |
 
 Màn này gộp Vận đơn và Quản lý đơn hàng đặt trước. Nhân viên giao hàng vẫn dùng màn Vận đơn, chỉ thấy đơn của mình.
 

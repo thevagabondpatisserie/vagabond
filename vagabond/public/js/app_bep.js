@@ -32273,7 +32273,7 @@ function vdNutPhanCong(d) {
     var ten = vdTen(d.shipper);
     b.push(d.diem_pickup
       ? '<button class="btn gh" data-va="phancong" style="flex:1">🏬 ' + h(vdDiemNgan(d.diem_pickup)) + '</button>'
-      : '<button class="btn gh" data-va="phancong" style="flex:1">🛵 ' + (ten ? h(ten) : 'Phân công') + '</button>');
+      : '<button class="btn gh" data-va="phancong" style="flex:1">🛵 ' + (ten ? h(ten) : 'Phân công giao hàng') + '</button>');
   }
   if (!b.length) return '';
   return '<div style="display:flex;gap:8px;margin-top:10px">' + b.join('') + '</div>';
@@ -32452,7 +32452,7 @@ function vdNutDong(r, chon) {
   var b = [];
   if (r.dia_chi || (r.lat && r.lng)) b.push('<button class="btn gh" data-di="' + vdDich(r) + '" style="width:auto;padding:3px 10px;line-height:0">' + vdAnhMap(24) + '</button>');
   if (isSales() && r.trang_thai !== 'Đã giao' && r.trang_thai !== 'Huỷ') {
-    b.push('<button class="btn gh" data-pc="1" style="width:auto;padding:4px 10px;font-size:12px">🛵 ' + (r.shipper ? h(vdTen(r.shipper)) : 'Phân công') + '</button>');
+    b.push('<button class="btn gh" data-pc="1" style="width:auto;padding:4px 10px;font-size:12px">🛵 ' + (r.shipper ? h(vdTen(r.shipper)) : 'Phân công giao hàng') + '</button>');
   }
   if (!b.length) return '';
   return '<div class="vdnutd" style="display:flex;gap:6px">' + b.join('') + '</div>';
@@ -84059,7 +84059,7 @@ function sddViec(r) {
   if (r.nhom === 'dang') return vdCoTheoDoi(v) ? { k: 'td', chu: 'Link theo dõi' } : null;
   if (!isSales()) return null;
   /* Đã chọn hãng xe mà chưa đặt được chuyến: việc còn lại là gọi xe. */
-  return v && VD_GOI_XE[v.kenh] && !v.booking_id ? { k: 'xe', chu: 'Gọi xe', chinh: 1 } : { k: 'gan', chu: 'Phân công', chinh: 1 };
+  return v && VD_GOI_XE[v.kenh] && !v.booking_id ? { k: 'xe', chu: 'Gọi xe', chinh: 1 } : { k: 'gan', chu: 'Phân công giao hàng', chinh: 1 };
 }
 function sddNut(viec, chu, chinh, them) {
   return '<button type="button" data-sddviec="' + viec + '" style="flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin:0;padding:0 15px;border-radius:999px;font:inherit;font-size:14.5px;font-weight:700;white-space:nowrap;cursor:pointer;' +
@@ -85368,7 +85368,7 @@ function bsiTheGiao(r) {
     dong('Người giao', v.nguoi_giao ? '<b>' + h(v.nguoi_giao) + '</b>' : con ? '<b style="color:#c2410c">Chưa có</b>' : '') +
     dong('Giao hàng', v.name ? h(v.nhan || v.trang_thai) : r.trang_thai === 'da_huy' || r.trang_thai === 'da_giao' ? '' : 'Chốt ngày giao và đủ điều kiện tiền thì đơn tự vào danh sách giao') +
     (isSales() && !xong ? '<div style="display:flex;flex-direction:row;gap:9px;margin-top:8px"><button type="button" data-bsidiachi="1" ' + nut + '>' + (g.dia_chi ? 'Đổi địa chỉ' : 'Thêm địa chỉ') + '</button>' +
-      (con ? '<button type="button" data-bsiphancong="1" ' + nut + '>' + (v.nguoi_giao ? 'Đổi người giao' : 'Phân công') + '</button>' : '') + '</div>' : '') + '</div>';
+      (con ? '<button type="button" data-bsiphancong="1" ' + nut + '>' + (v.nguoi_giao ? 'Đổi người giao' : 'Phân công giao hàng') + '</button>' : '') + '</div>' : '') + '</div>';
 }
 function bsiDoiDiaChi(r) {
   var g = r.giao || {}, con = vgbManNay();

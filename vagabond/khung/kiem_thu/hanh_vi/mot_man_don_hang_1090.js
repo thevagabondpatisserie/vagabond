@@ -112,7 +112,7 @@ async function phanCong(a, ma) { a.sheet = []; await a.bam(a.nut(ma)); a.sheet[0
 (async function () {
   var a = napApp(['Sales User']);
   await a.mo();
-  la('nút trên dòng là đúng một việc kế tiếp', chuNut(a), ['A1:Phân công', 'A2:Phân công', 'A3:Gọi xe', 'B1:Giao lại', 'C1:Gửi lại mã QR', 'D1:Khách đã lấy', 'D2:Khách đã lấy', 'E1:Link theo dõi', 'F1:', 'S1:Mở đơn']);
+  la('nút trên dòng là đúng một việc kế tiếp', chuNut(a), ['A1:Phân công giao hàng', 'A2:Phân công giao hàng', 'A3:Gọi xe', 'B1:Giao lại', 'C1:Gửi lại mã QR', 'D1:Khách đã lấy', 'D2:Khách đã lấy', 'E1:Link theo dõi', 'F1:', 'S1:Mở đơn']);
 
   /* Phân công ngay trên dòng. */
   await a.bam(a.nut('A1'));
@@ -149,7 +149,7 @@ async function phanCong(a, ma) { a.sheet = []; await a.bam(a.nut(ma)); a.sheet[0
     donSi('S5', 'xu', { trang_thai: 'Đã giao' }, { cho_hoa_don: 1, nhan_tt: 'Đã giao, chưa xuất hoá đơn', dia_chi: '1 Đường Giả' })];
   await si.mo();
   var chuSi = function (ma) { return si.the(ma).textContent; };
-  la('đơn sỉ: chưa chốt thì mở đơn, đã chốt thì phân công, giao rồi thì nhắc xuất hoá đơn', ['S1', 'S2', 'S3', 'S4', 'S5'].map(function (m) { return si.nut(m).textContent; }), ['Mở đơn', 'Phân công', 'Phân công', 'Link theo dõi', 'Xuất hoá đơn']);
+  la('đơn sỉ: chưa chốt thì mở đơn, đã chốt thì phân công, giao rồi thì nhắc xuất hoá đơn', ['S1', 'S2', 'S3', 'S4', 'S5'].map(function (m) { return si.nut(m).textContent; }), ['Mở đơn', 'Phân công giao hàng', 'Phân công giao hàng', 'Link theo dõi', 'Xuất hoá đơn']);
   la('đơn sỉ không bị gắn Chưa rõ điểm', si.ds.filter(function (r) { return /Chưa rõ điểm/.test(chuSi(r.ma)); }).length, 0);
   la('chỉ đơn sắp giao mà thiếu địa chỉ mới nhắc', ['S1', 'S2', 'S3', 'S5'].map(function (m) { return /Quán chưa có địa chỉ giao/.test(chuSi(m)); }), [false, true, false, false]);
   await si.bam(si.nut('S3')); si.sheet[0].chon({ value: 'giao@vi-du.test', label: 'x' }); await nghi();

@@ -21,6 +21,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 Mới: Đơn sỉ web đã chốt ngày giao và đủ điều kiện tiền tự vào màn Đơn hàng để Phân công, Gọi xe, In phiếu như đơn lẻ. | Đơn sỉ web: duyệt khách sỉ và giao đơn
 Mới: Trang Bánh sỉ hỏi địa chỉ giao, người nhận, số điện thoại. Quán điền một lần, đơn sau tự điền. | Đơn sỉ web: duyệt khách sỉ và giao đơn
 Mới: Giao xong mà chưa xuất hoá đơn thì đơn nằm ở ô Cần xử lý, có nút Xuất hoá đơn. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Sửa: Nút Phân công đổi tên thành Phân công giao hàng, bấm để chọn người giao đơn. | Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
 Sửa: Dời ngày giao hay huỷ đơn sỉ thì vận đơn tự đổi theo. Khách chưa đồng ý ngày mới thì vận đơn tạm dừng. | Đơn sỉ web: chốt ngày giao và nhóm Đơn sỉ trên Kiểm bánh
 Sửa: Phiếu điều chuyển kho đi thẳng từ kho giao sang kho nhận: không sinh vận đơn, không còn trong màn Đơn hàng và Vận đơn của Sales. | Xuất điều chuyển hàng sang kho khác
 Sửa: Chỉ Kho D1 và Kho NVHTN phải bấm nhận hàng và được nhắc. Kho khác chỉ khai khi đếm thấy lệch. | Xác nhận hàng chuyển về kho tôi
