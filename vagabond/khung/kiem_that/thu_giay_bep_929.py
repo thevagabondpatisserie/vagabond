@@ -215,8 +215,13 @@ def _ycsx():
 	la("danh sách bộ theo bánh", sorted((x["ma"], x["cac_ma"]) for x in t["bo"]), sorted([(btp, [btp]), (mon, [mon])]))
 	bo = giay_bep.soan_bo(*giay_bep._du_lieu_bo(giay_bep._ycsx(ngay)))
 	la("hai nơi cùng dùng thì một mục Dùng chung, đủ 2.200 g như Sổ kho", [(k["ma"], round(k["can"], 3), len(k["cho"])) for x in bo for k in x["khoi"]], [(btp, 2200.0, 2)])
+	frappe.db.set_value("Item", mon, "image", "/files/anh-gia-929.jpg", update_modified=False)
+	la("ảnh món ở góc mỗi tờ của bánh và phiếu thành phẩm", [h["html"].count('src="/files/anh-gia-929.jpg"') for h in (
+		giay_bep.tep_bo_banh(ngay, json.dumps([mon])), giay_bep.tep_can_me_chon(json.dumps([btp, mon]), 1))],
+		[giay_bep.tep_bo_banh(ngay, json.dumps([mon]))["so_to"], 1])
 	rb = giay_bep.tep_bo_banh(ngay, json.dumps([mon]))
-	dung("chỉ in bánh: cần 1.200 g, dòng ráp ghi theo Kg", "Hôm nay cần: 1.200 gram (3 mẻ)" in rb["html"] and "0,15 kg" in rb["html"] and "1,2 kg" in rb["html"])
+	dung("chỉ in bánh: cần 1.200 g, dòng ráp ghi theo Kg", "Hôm nay cần: 1.200 gram (3 mẻ)" in rb["html"] and "0,15 kg" in rb["html"])
+	dung("tờ ráp chỉ in cho 1 cái, không in lượng nhân sẵn 1,2 kg (anh Việt 27/12/2026)", "Phiếu yêu cầu: 8 cái" in rb["html"] and "1,2 kg" not in rb["html"])
 	la("số tờ khớp giấy", rb["so_to"], rb["html"].count('<div class="to">'))
 	if frappe.get_meta("Item").has_field("custom_bep_phu_trach"):
 		frappe.db.set_value("Item", btp, "custom_bep_phu_trach", "Bếp Baker", update_modified=False)

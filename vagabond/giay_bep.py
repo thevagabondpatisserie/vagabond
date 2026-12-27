@@ -76,6 +76,14 @@ def _bom_dem_cai(cac_dong):
 	return ra
 
 
+def _anh_in(cac_anh):
+	"""Hàm đổi ảnh món sang bản nhỏ để in nhanh; chưa có bản nhỏ thì dùng ảnh gốc."""
+	from vagabond.anh_nho import nho_cua
+
+	nho = nho_cua({a for a in cac_anh if a})
+	return lambda a: nho.get(a, a) or ""
+
+
 def _phieu_btp(d):
 	"""Gói một bán thành phẩm {ma, ten, bom} cho html_can_me_in_san, kèm số một mẻ ra của công thức."""
 	b = frappe.get_doc("BOM", d["bom"])
@@ -86,7 +94,7 @@ def _phieu_tp(d):
 	"""Gói một thành phẩm cho html_can_me_in_san, đã mở ruột bánh, bánh khuôn."""
 	b = frappe.get_doc("BOM", d["bom"])
 	dong = _dong_cua(b)
-	return {"ma": d["ma"], "ten": d["ten"], "tp": 1, "bom": b.name, "me": b.quantity, "dvt": b.uom,
+	return {"ma": d["ma"], "ten": d["ten"], "tp": 1, "anh": d.get("anh"), "bom": b.name, "me": b.quantity, "dvt": b.uom,
 		"dong": mo_cong_thuc(dong, _bom_dem_cai(dong), duong=(d["ma"],))}
 
 
@@ -98,7 +106,8 @@ def _cac_phieu(cac_ma, cau_chon_lai):
 	thieu = [m for m in cac_ma if m not in co and m not in tp]
 	if thieu:
 		frappe.throw("Không có công thức đang dùng cho: %s. %s" % (", ".join(thieu[:5]), cau_chon_lai))
-	return [_phieu_btp(co[m]) if m in co else _phieu_tp(tp[m]) for m in cac_ma]
+	anh = _anh_in([tp[m].get("anh") for m in cac_ma if m not in co])
+	return [_phieu_btp(co[m]) if m in co else _phieu_tp(dict(tp[m], anh=anh(tp[m].get("anh")))) for m in cac_ma]
 
 
 def _nvl_dang_dung():
@@ -355,7 +364,9 @@ def tep_bo_banh(ngay, ma, bep=""):
 	co = {m["ma"] for m in mon}
 	if any(m not in co for m in cac_ma):
 		frappe.throw("Phiếu Yêu cầu sản xuất hoặc công thức vừa đổi. Bấm Máy soạn phiếu lại rồi chọn bánh.")
-	h, so = html_bo(soan_bo([m for m in mon if m["ma"] in cac_ma], *cong_thuc), frappe.utils.formatdate(k["ngay"], "dd/MM/yyyy"), (bep or "").strip())
+	chon = [m for m in mon if m["ma"] in cac_ma]
+	anh = _anh_in([m["anh"] for m in chon])
+	h, so = html_bo(soan_bo([dict(m, anh=anh(m["anh"])) for m in chon], *cong_thuc), frappe.utils.formatdate(k["ngay"], "dd/MM/yyyy"), (bep or "").strip())
 	if not so:
 		frappe.throw("Bánh đã chọn không có phần nào ở %s." % bep)
 	return {"html": h, "so_to": so}

@@ -49,7 +49,7 @@ def _chuong():
 
 	def ht(cho=1, **o):
 		return _luu(frappe.get_doc(dict({"doctype": hop_thu_khach.DT_HT, "kenh": "zalo", "khoa": "kiem1058-" + frappe.generate_hash(length=10),
-			"ten_hien": "Khách Giả 1058", "giai_doan": "Mới hỏi", "cho_tra_loi": cho, "khach_nhan_cuoi": add_to_date(nay, minutes=-3),
+			"ten_hien": "Khách Giả 1058", "giai_doan": "Mới hỏi", "cho_tra_loi": cho, "so_chua_doc": 1, "khach_nhan_cuoi": add_to_date(nay, minutes=-3),
 			"han_nhan": add_to_date(nay, hours=20), "tin_cuoi_luc": nay}, **o))).name
 
 	def tin(h, phut, chieu="Vào", tt="Đã nhận"):
@@ -64,6 +64,9 @@ def _chuong():
 		tin(h, 3)
 	with patch.object(hop_thu_khach, "cd", _bat), patch.object(hop_thu_khach, "nhan_bat", lambda c, k: k == "zalo"):
 		ds = chuong_chat._cho_tu(nay, [a, b, da_tl, het_gio, luu])
+		doc = ht(so_chua_doc=0)
+		tin(doc, 30)
+		la("v1116 đã có người mở đọc: chuông không tính", chuong_chat._cho_tu(nay, [doc]), [])
 	phut = sorted(round((nay - x).total_seconds() / 60) for x in ds)
 	la("a chờ từ 8 phút trước; b từ 15 phút vì tin trả lời gửi hỏng", phut, [8, 15])
 
