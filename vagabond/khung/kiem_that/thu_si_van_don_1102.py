@@ -12,7 +12,7 @@ from frappe.utils import add_days, flt, today
 from vagabond import banh_si as bs, si_van_don as sv, so_don, van_don
 from vagabond.khung.kiem_that.nen import _DA_TAO, ca, dung, khong_nem, la
 from vagabond.khung.kiem_that.thu_banh_si_630 import _chot, _lap, _nen
-from vagabond.khung.kiem_that.thu_shipper_don_minh_942 import _bi_chan, _la_nguoi, _nguoi
+from vagabond.khung.kiem_that.thu_shipper_don_minh_942 import _la_nguoi, _nguoi
 
 DC = "12 Đường Thử, Phường Mẫu"
 
@@ -69,7 +69,7 @@ def _tron_vong():
 
 	_la_nguoi(sales, sales_lam)
 	_la_nguoi(giao, lambda: la("nhân viên giao hàng thấy đơn của mình", [d["name"] for d in van_don.danh_sach(_ngay(3))], [v.name]))
-	_la_nguoi(giao, lambda: _bi_chan("nhân viên giao hàng không lập được vận đơn đơn sỉ", lambda: sv.lap(so.name)))
+	_la_nguoi(giao, lambda: _nem("nhân viên giao hàng không lập được vận đơn đơn sỉ", lambda: sv.lap(so.name), "mở cho Sales"))
 
 	# Khách đã đồng ý trước ngày này nên đơn vẫn là đã chốt; chưa đồng ý thì xem ca _cho_khach.
 	frappe.db.set_value("Sales Order", so.name, "vgb_si_ngay_dong_y", _ngay(4))
@@ -218,5 +218,5 @@ def _dia_chi():
 	la("gọi ai khi tới nơi: người nhận, rồi người đặt đơn", [sv._o_noi_giao(kh.name, g, dat_boi)["sdt"] for g in ({"sdt_nhan": "0900000333"}, {})],
 		["0900000333", "0900000222"])
 	bep = _nguoi("Manufacturing User")
-	_la_nguoi(bep, lambda: _bi_chan("Bếp không đổi được địa chỉ", lambda: sv.dat_dia_chi(so.name, moi.name)))
+	_la_nguoi(bep, lambda: _nem("Bếp không đổi được địa chỉ", lambda: sv.dat_dia_chi(so.name, moi.name), "mở cho Sales"))
 	la("đơn thứ hai giữ địa chỉ của nó", sv.giao_cua_don(kh.name, sv._du_lieu(hai.name))["dia_chi"], DC)

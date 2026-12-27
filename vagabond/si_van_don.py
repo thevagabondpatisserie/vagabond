@@ -152,8 +152,8 @@ def _o_noi_giao(khach, giao, du_lieu):
 	"""Các ô nơi giao của vận đơn. Người giao gọi số người nhận; chưa có thì gọi người đã đặt đơn này
 	(quán có nhiều người đặt, banh_si ghi vào đơn), sau cùng là số chính của quán."""
 	sdt = giao.get("sdt_nhan") or (du_lieu.get("nguoi_dat") or {}).get("sdt") or frappe.db.get_value("Customer", khach, "vgb_si_sdt") or ""
-	return {"dia_chi": giao.get("dia_chi") or "", "phuong": giao.get("phuong") or "", "lat": flt(giao.get("lat")) or None,
-		"lng": flt(giao.get("lng")) or None, "sdt": sdt, "nguoi_nhan": giao.get("nguoi_nhan") or "",
+	return {"dia_chi": giao.get("dia_chi") or "", "phuong": giao.get("phuong") or "", "lat": flt(giao.get("lat")),
+		"lng": flt(giao.get("lng")), "sdt": sdt, "nguoi_nhan": giao.get("nguoi_nhan") or "",
 		"sdt_nhan": giao.get("sdt_nhan") or ""}
 
 
