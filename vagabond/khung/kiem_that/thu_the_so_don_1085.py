@@ -24,9 +24,10 @@ from vagabond import thu_tien as tt
 from vagabond import trang_don
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, khong_nem, la
+from vagabond.khung.kiem_that.thu_don_chat_the_751 import _cau_hinh_gia
 from vagabond.khung.kiem_that.thu_don_chat_erp_747 import _khach, _mau_thue
 from vagabond.khung.kiem_that.thu_ho_so_tt_v445 import _tk_ngan_hang
-from vagabond.khung.kiem_that.thu_onepay_633 import KHOA, _bat_onepay, _goi_ipn, _ket_qua, _pt_onepay
+from vagabond.khung.kiem_that.thu_onepay_633 import KHOA, _goi_ipn, _ket_qua, _pt_onepay
 from vagabond.khung.kiem_that.thu_sepay_mb_247 import _tai_khoan_cong_ty_moi
 from vagabond.khung.kiem_that.thu_so_don_erp_965 import _banh, _canh, _len, _p, _so_sach
 
@@ -48,9 +49,9 @@ def _nk(ma):
 def _vong_doi():
 	ma, ct = _banh(108000), nen.cong_ty()
 	acc = frappe.db.get_value("Bank Account", _tai_khoan_cong_ty_moi(_tk_ngan_hang(ct)).name, "account")
-	with nen.singles_rieng("Vagabond Settings"), _canh():
+	# _canh thay lib.cfg bằng Cài đặt giả chỉ có Pancake, nên khoá OnePay giả vào thẳng op.cau_hinh.
+	with nen.singles_rieng("Vagabond Settings"), _canh(), patch.object(op, "cau_hinh", _cau_hinh_gia):
 		_pt_onepay(ct, acc)
-		_bat_onepay()
 		la("thẻ Tạo đơn mở Thẻ qua link", D.the_dung(), 1)
 		d = (_len(_p(ma, phi_giao=0, giam=16000, thanh_toan="the")) or {}).get("ma")
 		r = khong_nem("link gửi khách", lambda: E.lay_qr(d)) or {}
@@ -89,8 +90,7 @@ def _vong_doi():
 @ca("v1085 thẻ về sau khi đơn VGB huỷ: không cộng tiền, kế toán nhận đúng một tin hoàn; hết 24 giờ thì trang ẩn nút trả, gửi lại link thì có 24 giờ mới")
 def _huy_va_han():
 	ma, bao = _banh(100000), []
-	with nen.singles_rieng("Vagabond Settings"), _canh(), patch("vagabond.kenh_zalo.bao", lambda *a, **k: bao.append((a[2], k.get("khoa")))):
-		_bat_onepay()
+	with nen.singles_rieng("Vagabond Settings"), _canh(), patch.object(op, "cau_hinh", _cau_hinh_gia), patch("vagabond.kenh_zalo.bao", lambda *a, **k: bao.append((a[2], k.get("khoa")))):
 		d = (_len(_p(ma, phi_giao=0, giam=0, thanh_toan="the")) or {}).get("ma")
 		duoi = khong_nem("link", lambda: E.lay_qr(d))["link"].rsplit("/", 1)[1]
 		ten = frappe.db.get_value(D.DT, {"ma_don": d}, "name")
