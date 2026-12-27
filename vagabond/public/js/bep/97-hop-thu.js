@@ -2781,7 +2781,7 @@ function htkVeDon(kb, ht, S2, o) {
   var homNay = new Date(); var minNgay = homNay.getFullYear() + '-' + ('0' + (homNay.getMonth() + 1)).slice(-2) + '-' + ('0' + homNay.getDate()).slice(-2);
   html += '<div class="sec">Ngày giờ nhận</div><div class="card">' + o1('ngay', 'Ngày nhận', p.ngay, 'date', ' min="' + minNgay + '"') +
     '<div class="hk-wrap">' + (d.khung_gio || []).map(function (k) { return '<button class="chip' + (p.khung_gio === k ? ' on' : '') + '" data-khung="' + h(k) + '">' + h(k) + '</button>'; }).join('') + '</div></div>';
-  html += '<div class="sec">Thanh toán</div><div class="card">' + (goc ? '<div class="hk-g"><div class="g"><b>Khách đã trả ' + money(sua.da_tra) + ' đ</b><span>Ghi thêm tiền, gửi mã QR: mở đơn ở Quản lý đơn hàng đặt trước.</span></div></div>' : '<div class="hk-wrap">' + d.thanh_toan.map(function (t) {
+  html += '<div class="sec">Thanh toán</div><div class="card">' + (goc ? '<div class="hk-g"><div class="g"><b>Khách đã trả ' + money(sua.da_tra) + ' đ</b><span>Ghi thêm tiền, gửi mã QR: mở đơn ở màn Đơn hàng.</span></div></div>' : '<div class="hk-wrap">' + d.thanh_toan.map(function (t) {
     return '<button class="chip' + (p.thanh_toan === t.ma ? ' on' : '') + '" data-tt="' + t.ma + '"' + (t.dung && !sua ? '' : ' disabled title="' + (sua ? 'Không đổi cách trả khi sửa đơn' : 'Chưa mở') + '"') + '>' + h(t.ten) + '</button>';
   }).join('') + '</div><div class="hk-nh">' + h((d.thanh_toan.filter(function (t) { return t.ma === p.thanh_toan; })[0] || {}).giai_thich || 'Chọn cách khách trả tiền.') +
     /* v751: Thẻ qua link mở cho đơn lên thẳng ERP (OnePay ghi sổ phiếu thu ngay khi khách trả). */
@@ -3896,7 +3896,7 @@ function htkBoPcHtml(kn, dis) {
     '<button class="hk-ct' + (kn.bo_pancake ? ' on' : '') + '" role="switch" aria-checked="' + (kn.bo_pancake ? 'true' : 'false') + '" aria-label="Bỏ Pancake, lên đơn trong ERP" data-kn="bo_pancake"' + dis + '><i></i></button></div>';
   if (!kn.bo_pancake) return html;
   return html + '<div class="hk-o"><label for="htkBoPcTu">Bắt đầu từ ngày. Để trống là chuyển ngay khi lưu.</label><input type="date" id="htkBoPcTu" data-knngay="bo_pancake_tu" value="' + h(kn.bo_pancake_tu || '') + '"' + dis + '></div>' +
-    '<div class="hk-g"><div class="g"><b>Vẫn đọc đơn cũ trên Pancake</b><span>' + (kn.pancake_doc_cu ? 'Đang bật: đơn đã nằm trên Pancake vẫn hiện ở Vận đơn, Kiểm bánh tới khi giao xong' : 'Đang tắt: hệ thống không hỏi Pancake về đơn nữa. Chỉ tắt khi đơn cũ đã giao hết') + '</span></div>' +
+    '<div class="hk-g"><div class="g"><b>Vẫn đọc đơn cũ trên Pancake</b><span>' + (kn.pancake_doc_cu ? 'Đang bật: đơn đã nằm trên Pancake vẫn hiện ở màn Đơn hàng, Kiểm bánh tới khi giao xong' : 'Đang tắt: hệ thống không hỏi Pancake về đơn nữa. Chỉ tắt khi đơn cũ đã giao hết') + '</span></div>' +
     '<button class="hk-ct' + (kn.pancake_doc_cu ? ' on' : '') + '" role="switch" aria-checked="' + (kn.pancake_doc_cu ? 'true' : 'false') + '" aria-label="Vẫn đọc đơn cũ trên Pancake" data-kn="pancake_doc_cu"' + dis + '><i></i></button></div>';
 }
 function htkKetNoiHtml(c, dang) {

@@ -27,6 +27,10 @@
   "ma_theo_doi",
   "roi_bep_luc",
   "sec_giao",
+  "anh_kiem_hop",
+  "kiem_hop_luc",
+  "kiem_hop_boi",
+  "ban_chup",
   "anh_giao",
   "giao_luc",
   "nguoi_trao",
@@ -211,6 +215,37 @@
    "fieldname": "sec_giao",
    "fieldtype": "Section Break",
    "label": "Ket qua giao"
+  },
+  {
+   "fieldname": "anh_kiem_hop",
+   "fieldtype": "Attach",
+   "label": "Ảnh kiểm hộp trước khi rời tiệm (tự xoá sau 30 ngày)",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "kiem_hop_luc",
+   "fieldtype": "Datetime",
+   "label": "Kiểm hộp lúc",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "kiem_hop_boi",
+   "fieldtype": "Link",
+   "label": "Người kiểm hộp",
+   "no_copy": 1,
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "description": "Hệ thống tự ghi lúc phân công, in phiếu, kiểm hộp để nhắc khi đơn đổi sau đó.",
+   "fieldname": "ban_chup",
+   "fieldtype": "Long Text",
+   "hidden": 1,
+   "label": "Bản chụp đơn",
+   "no_copy": 1,
+   "read_only": 1
   },
   {
    "fieldname": "anh_giao",
@@ -485,7 +520,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-25 18:00:00.000000",
+ "modified": "2026-12-27 12:30:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Van Don",
