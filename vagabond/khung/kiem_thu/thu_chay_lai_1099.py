@@ -436,3 +436,100 @@ def _moc_bo_dem():
         la("đã lưu mốc", [(d["defkey"], d["defvalue"]) for d in da_ghi], [("moc-thu-1099", "1")])
         dung("không gọi đường xoá cả site", not ghi_cu.called and not xoa_het.called)
         la("chỉ quên đúng bảng mốc", cache.delete_value.call_args_list, [(('defaults::__global',), {})])
+
+
+def lich_su_gio(ban_cai=1099):
+    return [{"patch": "vagabond.patches.dau_tien", "creation": "2026-01-01 00:00:00"}] + [
+        {"patch": "vagabond.patches.dong_bo_cau_truc #v%s" % v, "creation": "2026-01-01 00:00:01"}
+        for v in (668, 678, 890, ban_cai) if v <= ban_cai]
+
+
+def thu_bon_noi(ten):
+    from vagabond import gia_si, goi_y_mua, pt_thanh_toan as p, goi_y_nhap
+    from vagabond.banh_web import DT as BANH
+
+    ham = {"gia": gia_si.dam_bao, "goi_y": goi_y_mua.gieo_nhap,
+           "pt": p.bo_sung_mac_dinh, "tk": p.khai_tk_shinhan}[ten]
+    for cach in ("moi", "moi_nang", "cu", "nang_dan"):
+        cu = cach in ("cu", "nang_dan")
+        logs = lich_su_gio(700 if cach == "nang_dan" else 950 if cu else 1099)
+        if cach == "nang_dan":
+            logs.append({"patch": "vagabond.patches.dong_bo_cau_truc #v890", "creation": "2026-01-15 00:00:00"})
+        if cach != "moi":
+            logs.append({"patch": "vagabond.patches.dong_bo_cau_truc #v1100", "creation": "2026-02-01 00:00:00"})
+        # Dòng cần xét nằm sau trang mặc định 20 dòng.
+        logs.extend({"patch": "vagabond.patches.phu_%s" % i, "creation": "2026-01-01 00:00:02"} for i in range(25))
+        dong, mac_dinh = [], {}
+        doc = Mock()
+        doc.insert.side_effect = lambda **kw: dong.append("dòng giả")
+        doc.append.side_effect = lambda *a: dong.append("tài khoản giả")
+        def ds(dt, **kw):
+            if dt == "Patch Log":
+                la("đọc hết log, không lấy trang mặc định", kw.get("limit_page_length"), 0)
+                la("lọc đúng app trước phân trang", kw["filters"]["patch"], ["like", "vagabond.patches.%"])
+                rows = list(reversed(logs))
+                return rows[:kw.get("limit_page_length", 20)] if kw.get("limit_page_length", 20) else rows
+            if dt == "Item": return [SimpleNamespace(name="MON-THU")]
+            if dt == BANH: return [SimpleNamespace(khoa="banh-thu")]
+            return []
+        with moc_gieo(), patch.object(frappe, "get_all", side_effect=ds), \
+                patch.object(frappe.db, "table_exists", return_value=True, create=True), \
+                patch.object(frappe.db, "count", side_effect=lambda dt: len(dong), create=True), \
+                patch.object(frappe.db, "get_default", side_effect=mac_dinh.get, create=True), \
+                patch.object(frappe.db, "set_default", side_effect=lambda k,v: mac_dinh.update({k:v}), create=True), \
+                patch.object(frappe.db, "sql", return_value=[]), \
+                patch.object(frappe.db, "exists", side_effect=lambda dt,*a,**kw: dt == "Mode of Payment" and ten == "tk"), \
+                patch.object(frappe.db, "get_value", return_value={"name":"BANK-THU", "account":"TK-THU"}), \
+                patch.object(frappe, "get_doc", return_value=doc), patch.object(frappe, "new_doc", return_value=doc, create=True), \
+                patch.object(goi_y_nhap, "NHAP", [("banh-thu", "MON-THU", "Thử", "Test", 1)]), \
+                patch.object(p, "cfg_o", return_value=""), patch.object(p, "_cty", return_value="CTY-THU"), patch.object(p, "_ghi_vet"):
+            ham()
+            dung(ten + ": cài mới phải gieo, site cũ giữ phần đã xoá", not dong if cu else bool(dong))
+            truoc = list(dong)
+            logs.append({"patch": "vagabond.patches.dong_bo_cau_truc #v1100", "creation": "2026-03-01 00:00:00"})
+            ham()
+            la(ten + ": nâng bản giữ dữ liệu, không gieo thêm", dong, truoc)
+            dong.clear()
+            ham()
+            la(ten + ": xoá sau gieo không mọc lại", dong, [])
+
+
+@ca("v1099 P1: giá sỉ gieo khi cài mới, giữ khi nâng và khi xoá")
+def _p1_gia(): thu_bon_noi("gia")
+
+
+@ca("v1099 P1: gợi ý mua gieo khi cài mới, giữ khi nâng và khi xoá")
+def _p1_goi_y(): thu_bon_noi("goi_y")
+
+
+@ca("v1099 P1: phương thức phải tạo Mode of Payment khi cài mới")
+def _p1_pt(): thu_bon_noi("pt")
+
+
+@ca("v1099 P1: tài khoản Shinhan gieo khi cài mới, giữ khi nâng và khi xoá")
+def _p1_tk(): thu_bon_noi("tk")
+
+
+@ca("v1099 P1: lịch sử theo bản nhỏ nhất, giờ cài app, thiếu ngày và skipped")
+def _p1_log():
+    from vagabond import gieo_mot_lan as g
+    base = lich_su_gio()
+    for logs, mong in [
+            (base, False),
+            (base + [{"patch":"vagabond.patches.dong_bo_cau_truc #v1100", "creation":"2026-02-01 00:00:00"}], False),
+            ([base[0], {"patch":"vagabond.patches.dong_bo_cau_truc #v678", "creation":"2026-01-01 01:00:00"}, base[-1]], False),
+            ([base[0], {"patch":"vagabond.patches.dong_bo_cau_truc #v678", "creation":"2026-01-01 01:00:01"}, base[-1]], True),
+            ([base[0], {"patch":"vagabond.patches.dong_bo_cau_truc #v678"}], True),
+            ([{"patch":"vagabond.patches.dau_tien"}, base[2]], True),
+            ([base[0], {"patch":"vagabond.patches.dong_bo_cau_truc #v678", "skipped":1}], False),
+            (lich_su_gio(700), True),
+            (lich_su_gio(667), False)]:
+        with moc_gieo(), patch.object(frappe, "get_all", return_value=logs):
+            la("nhận diện " + repr(logs), g.da_qua("moc-thu", 678), mong)
+
+
+@ca("v1099 P1: thêm tên phương thức phải đặt mốc gieo mới và ca chuyển tiếp")
+def _p1_ten_pt():
+    from vagabond import pt_thanh_toan as p
+    la("MAC_DINH đổi: đặt mốc gieo mới trong bo_sung_mac_dinh, chỉ thêm mục mới và cập nhật ca chuyển tiếp trước khi đổi danh sách chốt này",
+       [d["ten"] for d in p.MAC_DINH], ["Tiền mặt", "Chuyển khoản", "Chuyển khoản - Shinhan", "Thẻ - Payoo", "Thẻ - ShinhanBank", "OnePay", "Grab Dine-Out", "Công nợ", "Hàng tặng", "Trả trước", "Số dư trả trước", "GrabFood", "BeFood", "GreenSM Food", "ShopeeFood"])

@@ -102,7 +102,7 @@ Hàm chuyển dữ liệu viết để chạy một lần cho dữ liệu cũ, n
 | `gia_von_tam.muc_sidebar` | Không ghi CSDL; trả giá trị hoặc đọc nguồn | Không tự thay dữ liệu người dùng | Giữ: phép thuần/đọc cho hàm cha, tác động ghi được ghi riêng ở hàm cha |
 | `ghi_moc._quen` | Bộ nhớ đệm bảng mốc | Chỉ xoá khoá defaults của đúng parent | Giữ: không xoá bộ nhớ đệm toàn site |
 | `ghi_moc.ghi` | DefaultValue và khoá đệm tương ứng | Ghi mốc đã thành công, không commit | Giữ: khóa dòng, ghi tại chỗ, quên đúng bảng mốc và đăng ký callback commit/rollback |
-| `gieo_mot_lan.da_qua` | Không ghi; đọc mốc và Patch Log | Không | Mới: bỏ patch skipped, đọc đủ, so số phiên bản; không dùng giá trị rỗng làm dấu |
+| `gieo_mot_lan.da_qua` | Không ghi; đọc mốc và toàn bộ Patch Log của app | Giữ dấu đã gieo; phân biệt lô cài mới từ v1099 với nâng cấp | Bỏ skipped, không phân trang; xét bản nhỏ nhất đủ ngưỡng và creation cách mốc đầu app hơn 1 giờ. Lô cài trước v1099 hoặc thiếu ngày: giữ dữ liệu cũ, không suy đoán gieo lại |
 | `gieo_mot_lan.xong` | DefaultValue | Mốc máy sau khi gieo thành công | Mới: dùng ghi_moc.ghi, không xoá cả bộ đệm, không commit; lỗi gieo không được ghi mốc |
 | `gioi_thieu.gieo_mac_dinh` | Singles hoa hồng | Cũ lỗi đọc bị coi như ô chưa có | Sửa: đọc trực tiếp sự tồn tại dòng; lỗi đọc không được bật lại |
 | `goi_y_mua.dung` | Custom Field và nháp gợi ý | Theo các hàm con | Giữ dựng cấu trúc, sửa gieo_nhap |
@@ -267,7 +267,7 @@ Không sửa chứng từ đã ghi sổ hay hoá đơn điện tử. Không đ�
 - Hai hàm chữa báo giá và chuyển bảng kê cũ cùng các hàm sửa hộp thư cũ vẫn được liệt kê dù đã ngừng gọi tự động. Không chạy chữa dữ liệu lịch sử, không suy rằng số nguồn đang lưu sai thì được tự sửa.
 - Mở sổ đầu mùa trước rồi chuyển trong cùng lượt, tránh lượt cập nhật thứ hai mới chuyển số. Không có dấu lịch sử đủ chắc để phân biệt số nhà in 0 do người dùng nhập với số 0 do cột mới tạo. Vì vậy giữ mọi số 0 đã lưu ngay từ lần nâng đầu, không đánh dấu lần đầu bằng cách chuyển trước rồi mới nhớ. Ô đích None mới được xét chuyển; phần theo ngày ở nguyên nguồn bếp, phần đầu mùa phải về 0 cùng lúc ghi nguồn nhà in. Có bảng đợt thì giữ nguyên vì ô nhà in là kết quả tính.
 - Thêm/sửa/xoá định mức không tự đổi nguồn bếp thành nguồn nhà in. Số còn bán của mã hộp được bảo toàn; lượng ruột cần dùng và giới hạn ghép hộp vẫn tính theo định mức người dùng vừa chọn.
-- Dấu gieo riêng bảo vệ cả bảng rỗng và mục đã xoá. Với hàm mới có dấu ở v1099, lịch sử patch không bị bỏ qua được dùng để nhận diện site đã qua bản giới thiệu. Đây không phải bằng chứng bước gieo cũ đã thành công: nếu bước cũ từng lỗi, phải đối chiếu riêng, không tự phục hồi vì cũng có thể người dùng đã xoá. Site mới ghi dấu sau khi gieo thành công; không commit ở helper mới.
+- Dấu gieo riêng bảo vệ cả bảng rỗng và mục đã xoá. Đã kiểm mã [Frappe v16 installer](https://github.com/frappe/frappe/blob/version-16/frappe/installer.py): `install_app` gọi `set_all_patches_as_completed`, hàm này chèn Patch Log cho mọi patch chưa có, không chạy nội dung patch. Vì vậy tên patch đơn thuần không chứng minh đã gieo. `da_qua` ưu tiên mốc riêng; nếu chưa có mốc, đọc hết log không skipped của `vagabond.patches.%`, lấy thời điểm đầu app và dòng của bản nhỏ nhất >= ngưỡng gieo (so số, không so chuỗi). Chỉ khoảng cách trên 1 giờ chứng tỏ lần nâng theo quy ước này; đúng 1 giờ còn trong lô cài. Lô cài có v1099 trở lên chưa chứng minh đã gieo, kể cả đã nâng thêm bản sau đó: phải gieo và chỉ ghi mốc sau thành công. Lô cài sau bản giới thiệu nhưng trước v1099 có thể đã được mã cũ gieo, nên giữ cả phần người dùng đã xoá khi nâng dần. Mốc phân biệt 1099 cố định, không tăng theo APPVER. Log đủ bản nhưng thiếu/hỏng creation thì giữ dữ liệu cũ, cần đối chiếu riêng; không có bản đủ ngưỡng thì cho gieo. Đây là cách suy từ lịch sử, không phải bằng chứng bước gieo cũ thành công; cài kéo dài quá 1 giờ hoặc log bị sửa cần đối chiếu riêng. Không commit ở helper.
 - Màn mới: không. Không thêm chặn người dùng. Không đổi quyền, workflow, số tiền hay ánh xạ kế toán trên chứng từ.
 
 ## Cần anh Việt chốt
@@ -276,3 +276,11 @@ Không sửa chứng từ đã ghi sổ hay hoá đơn điện tử. Không đ�
 2. Workflow chi: hiện luôn dựng lại bước/đường đi và bật `is_active=1`. Cho phép tắt/sửa trên Desk hay luôn áp khuôn từ repo? Chưa sửa.
 3. Mục sidebar, nhóm/mẫu CRM và Quà chào mừng: xoá hẳn có nghĩa là không được tạo lại hay đó là danh mục phải có? Chưa sửa các nhánh này.
 4. `nghiep_vu_tien.nap_lai_hang_loat` hiện điền nhãn máy tính cho cả phiếu đã ghi sổ. Không đổi tiền hay tài khoản, nhưng cần chốt có tiếp tục điền nhãn lịch sử trong mỗi lượt cập nhật không. Không chạy hoặc sửa chứng từ trong phiên.
+
+
+### Bổ sung P1: cài mới có sẵn Patch Log
+
+- Thêm 6 ca trong bộ v1099 đã đăng ký: bốn nơi gọi chạy hàm nghiệp vụ thật với biên CSDL giả, các ca giờ/ngưỡng/thiếu ngày/skipped/phân trang, và danh sách tên phương thức mặc định. Bốn nơi gồm giá sỉ, gợi ý mua, Mode of Payment và tài khoản Shinhan. Mỗi nơi xét cài mới, cài mới nâng thêm bản trước khi gieo, site cài trước v1099 và nâng dần, giữ dữ liệu sau nâng, xoá không gieo lại.
+- Trên mã trước sửa P1: 5 ca đỏ, ca chốt danh sách tên xanh. Phương thức thanh toán chạy qua `_mo_loi_next` thật, kiểm có tạo dòng, không chỉ mock lời gọi.
+- Ca tên MAC_DINH chặn thêm tên mà chưa cập nhật mốc gieo và ca chuyển tiếp, thông báo nói rõ các việc đó. Không đổi APPVER 1099.
+- Kết quả bổ sung P1: 89/89 ca liên quan xanh (28 ca v1099, gợi ý mua, Shinhan và ghi mốc). Pyflakes hai tệp Python sửa: mã 0. Bắt 11/11 đột biến bằng python3 -B: bỏ mốc riêng, đổi ngưỡng phiên bản, lấy bản lớn nhất, đổi ranh giới 1 giờ, bỏ bảo vệ lô cài cũ, bỏ bảo vệ thiếu ngày, nhận skipped, giới hạn trang, thu hẹp sai tập log của app, gom cả bản nâng vào lô cài và thêm tên phương thức chưa có mốc mới. Đã trả mã về đúng sau mỗi lượt; log ở /tmp/v1099-p1-mutation-*.log. Không chạy cổng đầy đủ, Claude chạy sau khi rà.
