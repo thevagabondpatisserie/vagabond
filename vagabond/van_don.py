@@ -1687,6 +1687,8 @@ def giao_loi(name, ly_do):
 	_kiem_quyen_xem()
 	doc = frappe.get_doc("Van Don", name)
 	_kiem_don(doc)
+	if doc.trang_thai == "Huỷ":
+		frappe.throw("Đơn đã ở trạng thái Huỷ, không báo giao lỗi được.")
 	doc.trang_thai = "Không giao được"
 	doc.ly_do_loi = ly_do
 	doc.flags.ignore_permissions = True
@@ -2412,6 +2414,8 @@ def book_xe(name, kenh, service_id=None, requests_them=None, ma_gia=None, thay=N
 	doc = frappe.get_doc("Van Don", name, for_update=True)
 	if doc.booking_id:
 		frappe.throw("Đơn này đã book rồi (%s). Huỷ bên app kia trước nếu muốn book lại." % doc.booking_id)
+	if doc.trang_thai in ("Đã giao", "Huỷ"):
+		frappe.throw("Đơn đã ở trạng thái %s, không gọi xe được." % doc.trang_thai)
 	xung = _so_thay([doc], {name: chong_nham.doc_thay(thay)})
 	if xung:
 		return dict(xung, thay=xung["thay"][name])

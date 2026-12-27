@@ -71,6 +71,8 @@ def _tron_vong():
 	_la_nguoi(giao, lambda: la("nhân viên giao hàng thấy đơn của mình", [d["name"] for d in van_don.danh_sach(_ngay(3))], [v.name]))
 	_la_nguoi(giao, lambda: _bi_chan("nhân viên giao hàng không lập được vận đơn đơn sỉ", lambda: sv.lap(so.name)))
 
+	# Khách đã đồng ý trước ngày này nên đơn vẫn là đã chốt; chưa đồng ý thì xem ca _cho_khach.
+	frappe.db.set_value("Sales Order", so.name, "vgb_si_ngay_dong_y", _ngay(4))
 	khong_nem("dời ngày", lambda: bs.xep_lich(so.name, _ngay(4)))
 	v4 = _ds(so)[0]
 	la("vận đơn đổi ngày, giữ người giao", (str(v4.ngay_giao), v4.shipper, len(_ds(so))), (_ngay(4), giao, 1))
@@ -87,6 +89,61 @@ def _tron_vong():
 	la("có hoá đơn thì xong", [x["nhom"] for x in dong(3)], ["xong"])
 	khong_nem("đồng bộ sau khi giao", lambda: sv.dong_bo(so.name))
 	la("vận đơn đã giao giữ nguyên", [(x.name, x.trang_thai) for x in _ds(so)], [(v.name, "Đã giao")])
+
+
+@ca("v1102 thật: dời đơn đang giao sang ngày khách chưa đồng ý thì không ai giao, phân công, gọi xe được; khách đồng ý thì tự mở lại đúng ngày mới")
+def _cho_khach():
+	cty, ma, kho, kh = _nen(1, "Khách sỉ kiểm 1102 E")
+	so = _lap(kh, ma, 3)
+	if not so:
+		return
+	_chot(so)
+	v = _ds(so)[0]
+	giao = _nguoi("Shipper")
+	khong_nem("phân công", lambda: van_don.gan_shipper(v.name, giao))
+	# Ngày khách muốn khác ngày Sales chốt: đơn chờ khách đồng ý.
+	kq = khong_nem("dời sang ngày khác", lambda: bs.xep_lich(so.name, _ngay(5)))
+	la("chờ khách, vận đơn tạm dừng", (bs.tom_tat(so.name)["lich"], _ds(so)[0].trang_thai), ("cho_khach", "Huỷ"))
+	dung("nhắc Sales báo người giao", "báo lại để dừng giao" in (kq or {}).get("nhac", ""))
+	_la_nguoi(giao, lambda: _nem("người giao không hoàn tất được", lambda: van_don.giao_xong(v.name), "trạng thái Huỷ"))
+	_nem("không phân công được", lambda: van_don.gan_shipper(v.name, giao), "không đổi người giao được")
+	_nem("không gọi xe được", lambda: van_don.book_xe(v.name, "Ahamove"), "không gọi xe được")
+	_nem("không báo giao lỗi được", lambda: van_don.giao_loi(v.name, "thử"), "không báo giao lỗi được")
+	_nem("bấm Phân công cũng không mở được", lambda: sv.lap(so.name), "chờ khách đồng ý")
+	khong_nem("nhịp chạy lại", lambda: sv.dong_bo(so.name))
+	la("vẫn tạm dừng, màn đơn sỉ nói rõ", (_ds(so)[0].trang_thai, sv.cua_don(so.name)["nhan"]), ("Huỷ", "Tạm dừng tới khi đơn đủ điều kiện giao"))
+	frappe.db.set_value("Sales Order", so.name, "vgb_si_ngay_dong_y", _ngay(5))
+	khong_nem("khách đồng ý", lambda: sv.dong_bo(so.name))
+	x = _ds(so)
+	la("tự mở lại đúng ngày mới, chờ phân công", [(a.name, a.trang_thai, str(a.ngay_giao), a.shipper or "") for a in x], [(v.name, "Chờ giao", _ngay(5), "")])
+
+
+@ca("v1102 thật: xuất hoá đơn lúc bánh rời kho rồi huỷ vận đơn: đơn vẫn Cần phân công và phân công lại được")
+def _hoa_don_truoc():
+	cty, ma, kho, kh = _nen(1, "Khách sỉ kiểm 1102 F")
+	so = _lap(kh, ma, 3)
+	if not so:
+		return
+	_chot(so)
+	v = _ds(so)[0]
+	kq = khong_nem("xuất hoá đơn", lambda: bs.giao_hang(so.name, kho))
+	if not kq:
+		return
+	_DA_TAO.extend([("Delivery Note", kq["phieu_giao"]), ("Sales Invoice", kq["hoa_don"])])
+
+	def nhom():
+		return [r["nhom"] for r in khong_nem("màn Đơn hàng", lambda: so_don.danh_sach(_ngay(3), _ngay(3)))["rows"] if r.get("mo") == so.name]
+
+	khong_nem("đồng bộ", lambda: sv.dong_bo(so.name))
+	la("có hoá đơn, bánh chưa tới: không bị dừng", (_ds(so)[0].trang_thai, nhom()), ("Chờ giao", ["gan"]))
+	frappe.db.set_value("Van Don", v.name, {"booking_id": "KT1102F", "kenh": "Ahamove"})
+	khong_nem("Sales huỷ vận đơn", lambda: van_don.huy_van_don(v.name))
+	la("vẫn cần phân công", nhom(), ["gan"])
+	khong_nem("bấm Phân công", lambda: sv.lap(so.name))
+	la("mở lại, gỡ chuyến xe cũ", [(a.name, a.trang_thai) for a in _ds(so)] + [frappe.db.get_value("Van Don", v.name, "booking_id") or ""],
+		[(v.name, "Chờ giao"), ""])
+	khong_nem("giao xong", lambda: van_don.giao_xong(v.name))
+	la("xong", nhom(), ["xong"])
 
 
 @ca("v1102 thật: trả trước chưa đủ tiền thì chưa có vận đơn; huỷ đơn thì vận đơn huỷ; Sales tự huỷ vận đơn thì máy không mở lại, bấm Phân công mới mở")

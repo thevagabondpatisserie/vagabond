@@ -399,4 +399,5 @@
 
 ## Đơn sỉ web có vận đơn như đơn lẻ (anh Việt 27/12/2026 15:48, v1102)
 - Đơn sỉ đã chốt ngày giao và đủ điều kiện tiền tự có đúng một vận đơn, phân công ở màn Đơn hàng. Quán điền địa chỉ giao lúc đặt, đơn sau tự điền.
+- Đơn sỉ chờ khách đồng ý ngày mới, hoặc bị rút phiếu thu, thì vận đơn tạm dừng, đủ điều kiện lại thì tự mở để phân công lại. Có hoá đơn mà vận đơn bị huỷ thì đơn vẫn Cần phân công.
 - Vận đơn đơn sỉ không thu tiền hộ: tiền theo công nợ. Ca chốt `thu_si_van_don_1102` (khung và bench).

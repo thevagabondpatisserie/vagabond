@@ -52,6 +52,12 @@ def _viec():
 	la("có rồi, không đổi gì", v("da_chot", "cho_giao", vd()), "")
 	la("dời ngày", v("da_chot", "cho_giao", vd(ngay="2026-12-17")), "ngay")
 	la("đơn huỷ", v("da_chot", "da_huy", vd("Đang giao")), "huy")
+	la("đang giao mà khách chưa đồng ý ngày mới, hoặc tiền bị rút: tạm dừng", [v(a, b, vd("Đang giao", "2026-12-17")) for a, b in (
+		("cho_khach", "cho_giao"), ("cho_xep", "cho_giao"), ("da_chot", "cho_tt"))], ["dung"] * 3)
+	la("có hoá đơn, bánh đang trên đường: không dừng", v("da_chot", "da_giao", vd("Đang giao")), "")
+	dung = dict(vd("Huỷ"), ly_do_loi=sv.TAM_DUNG)
+	la("tạm dừng: chờ thì giữ, đủ điều kiện thì tự mở, đơn huỷ thì thôi", [v("cho_khach", "cho_giao", dung), v("da_chot", "cho_tt", dung),
+		v("da_chot", "cho_giao", dung), v("da_chot", "da_giao", dung), v("da_chot", "da_huy", dung)], ["", "", "mo_lai", "mo_lai", ""])
 	la("đã giao thì để yên, dù dời ngày hay huỷ", [v("da_chot", x, vd("Đã giao", "2026-12-17")) for x in ("cho_giao", "da_huy", "da_giao")], [""] * 3)
 	la("Sales tự huỷ vận đơn: máy không tự mở lại", v("da_chot", "cho_giao", vd("Huỷ")), "")
 
@@ -85,6 +91,9 @@ def _gop():
 	la("đơn huỷ giữ Đã huỷ", (r["tt"], r.get("vd")), ("da_huy", None))
 	r = mot(_si("S1"), _vd("S1", "da_huy", "Huỷ"))
 	la("vận đơn Sales huỷ: đơn về Cần phân công, không thành đơn huỷ", (r["tt"], r.get("vdo")), ("cho_giao", None))
+	r = mot(_si("S1", "da_giao", chua_toi=1), _vd("S1", "da_huy", "Huỷ"))
+	la("có hoá đơn, vận đơn bị huỷ: bánh chưa tới quán, phân công lại", (r["tt"], r["nhan_tt"], t.nhom_viec(r)), ("cho_giao", "Chờ giao", "gan"))
+	la("đơn cũ có hoá đơn, chưa từng có vận đơn: vẫn xong", t.nhom_viec(mot(_si("S1", "da_giao"))), "xong")
 	r = mot(_si("S1"), _vd("S1", "can_xu", "Không giao được"))
 	la("không giao được", (r["tt"], t.nhom_viec(r)), ("can_xu", "xu"))
 	ra = t.gop_si([], [_vd("S9", "cho_giao", "Chờ giao")])

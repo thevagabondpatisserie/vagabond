@@ -278,7 +278,7 @@ def _doc_tkr(tu, den, ds_diem):
 
 def _doc_si(tu, den):
 	from vagabond import banh_si
-	from vagabond.si_van_don import can_van_don
+	from vagabond.si_van_don import can_van_don, chua_toi
 
 	ra = []
 	for r in banh_si.ds_don().get("rows") or []:
@@ -292,6 +292,11 @@ def _doc_si(tu, den):
 		ra.append(t.dong("si", r.get("ma"), ngay, r.get("khach"), mon, tt=t.TT_SI.get(r.get("trang_thai"), "cho_giao"),
 			nhan_tt=nhan, mo=r.get("name"), tien=r.get("tong")))
 		ra[-1]["phan_cong"] = 1 if can_van_don(r.get("lich"), r.get("trang_thai")) else 0
+	# Hoá đơn xuất lúc bánh rời kho, vận đơn huỷ sau đó: bánh chưa tới quán, còn phải phân công lại.
+	con = chua_toi([r["mo"] for r in ra if r["tt"] == "da_giao"])
+	for r in ra:
+		if r["mo"] in con:
+			r.update({"chua_toi": 1, "phan_cong": 1})
 	return ra
 
 

@@ -7,6 +7,8 @@ Luật:
 1. Đơn đã chốt ngày giao và đủ điều kiện tiền (công nợ, hoặc trả trước đã chuyển đủ) thì máy
    lập một vận đơn gắn phiếu đặt (ô don_si, duy nhất). Dời ngày thì vận đơn đổi ngày, huỷ đơn
    thì vận đơn huỷ. Vận đơn Sales tự huỷ thì máy không tự mở lại, bấm Phân công mới mở lại.
+   Đơn mất điều kiện giữa chừng (dời sang ngày khách chưa đồng ý, phiếu thu bị huỷ) thì vận đơn
+   tạm dừng: không ai phân công hay giao được, đủ điều kiện lại thì máy tự mở, phân công lại.
 2. Địa chỉ nằm trong Sổ địa chỉ khách có sẵn, chép vào từng đơn lúc đặt. Đơn chưa có địa chỉ
    vẫn có vận đơn, màn chỉ nhắc.
 3. Vận đơn chỉ lo việc giao: không thu hộ, không lập phiếu giao hàng, không xuất hoá đơn. Hai
@@ -19,6 +21,9 @@ import re
 SO = "Sales Order"
 VD = "Van Don"
 DC_TOI_THIEU, DC_TOI_DA = 8, 500
+# Vận đơn tạm dừng là vận đơn Huỷ mang đúng lý do này, để mọi cửa giao hàng có sẵn đều chặn;
+# phân biệt với vận đơn Sales tự huỷ (máy không mở lại).
+TAM_DUNG = "Tạm dừng: đơn sỉ chưa đủ điều kiện giao"
 O_GIAO = ("dia_chi", "nguoi_nhan", "sdt_nhan", "ghi_chu", "phuong", "lat", "lng")
 
 
@@ -51,16 +56,27 @@ def can_van_don(lich, trang_thai):
 	return lich == "da_chot" and trang_thai == "cho_giao"
 
 
-def viec_dong_bo(t, vd):
-	"""Máy phải làm gì với vận đơn của một đơn sỉ: "lap", "huy", "ngay" hoặc rỗng. THUẦN.
+def duoc_giao(lich, trang_thai):
+	"""Đơn còn được chở đi không. Hoá đơn xuất lúc bánh rời kho nên đơn có hoá đơn vẫn có thể đang
+	trên đường. THUẦN."""
+	return can_van_don(lich, trang_thai) or (lich == "da_chot" and trang_thai == "da_giao")
 
-	t: {lich, trang_thai, ngay_hen}; vd: {trang_thai, ngay_giao} hoặc None."""
+
+def viec_dong_bo(t, vd):
+	"""Máy phải làm gì với vận đơn của một đơn sỉ: "lap", "huy", "dung", "mo_lai", "ngay" hoặc rỗng. THUẦN.
+
+	t: {lich, trang_thai, ngay_hen}; vd: {trang_thai, ngay_giao, ly_do_loi} hoặc None."""
 	if not vd:
 		return "lap" if can_van_don(t.get("lich"), t.get("trang_thai")) else ""
+	duoc = duoc_giao(t.get("lich"), t.get("trang_thai"))
+	if vd.get("trang_thai") == "Huỷ" and vd.get("ly_do_loi") == TAM_DUNG and duoc:
+		return "mo_lai"
 	if vd.get("trang_thai") in ("Đã giao", "Huỷ"):
 		return ""
 	if t.get("trang_thai") == "da_huy":
 		return "huy"
+	if not duoc:
+		return "dung"
 	ngay = str(t.get("ngay_hen") or "")[:10]
 	return "ngay" if ngay and ngay != str(vd.get("ngay_giao") or "")[:10] else ""
 
@@ -79,7 +95,7 @@ def _bs():
 
 def _van_don(so_name, khoa=False):
 	return frappe.db.get_value(VD, {"don_si": so_name}, ["name", "trang_thai", "ngay_giao", "booking_id", "chuyen",
-		"shipper", "kenh"], as_dict=True, for_update=khoa)
+		"shipper", "kenh", "ly_do_loi"], as_dict=True, for_update=khoa)
 
 
 def _trong_so(khach):
@@ -172,18 +188,25 @@ def dong_bo(so_name, mo_lai=0):
 		return {"name": _lap(t), "viec": viec, "nhac": ""}
 	if not vd:
 		return {"name": "", "viec": "", "nhac": ""}
-	if viec == "huy":
-		frappe.db.set_value(VD, vd.name, {"trang_thai": "Huỷ", "chuyen": "", "thu_tu": 0, "ly_do_loi": "Đơn sỉ đã huỷ"})
+	if mo_lai and vd.trang_thai == "Huỷ" and duoc_giao(t["lich"], t["trang_thai"]):
+		viec = "mo_lai"
+	if viec in ("huy", "dung"):
+		frappe.db.set_value(VD, vd.name, {"trang_thai": "Huỷ", "chuyen": "", "thu_tu": 0,
+			"ly_do_loi": TAM_DUNG if viec == "dung" else "Đơn sỉ đã huỷ"})
 	elif viec == "ngay":
 		# Chuyến và xếp tuyến theo ngày nên phải gỡ. Người giao giữ nguyên: màn tự hiện dấu Đổi
 		# ngày so với lúc phân công để Sales báo lại (chong_nham).
 		frappe.db.set_value(VD, vd.name, {"ngay_giao": t["ngay_hen"], "chuyen": "", "thu_tu": 0})
-	elif mo_lai and vd.trang_thai == "Huỷ" and can_van_don(t["lich"], t["trang_thai"]):
-		viec = "mo_lai"
+	elif viec == "mo_lai":
+		if vd.booking_id:
+			# Mã chuyến cũ còn trên vận đơn thì không gọi xe mới được; giữ dấu vết ở ghi chú của vận đơn.
+			frappe.get_doc(VD, vd.name).add_comment("Comment", "Mở lại vận đơn, gỡ chuyến %s cũ %s." % (vd.kenh or "", vd.booking_id))
 		frappe.db.set_value(VD, vd.name, {"trang_thai": "Chờ giao", "ngay_giao": t["ngay_hen"], "shipper": None,
-			"kenh": "Shipper nội bộ", "chuyen": "", "thu_tu": 0, "ly_do_loi": "", "ban_chup": ""})
-	if viec in ("huy", "ngay") and vd.booking_id:
+			"kenh": "Shipper nội bộ", "chuyen": "", "thu_tu": 0, "ly_do_loi": "", "ban_chup": "", "booking_id": "", "tracking_url": ""})
+	if viec in ("huy", "dung", "ngay") and vd.booking_id:
 		nhac = "Đã gọi xe %s cho đơn này, đổi hoặc huỷ chuyến trên ứng dụng của hãng." % (vd.kenh or "")
+	elif viec in ("huy", "dung") and vd.shipper:
+		nhac = "Đơn đã rút khỏi danh sách của %s, báo lại để dừng giao." % (_ten_nguoi(vd.shipper) or "người giao")
 	return {"name": vd.name, "viec": viec, "nhac": nhac}
 
 
@@ -208,6 +231,8 @@ def _khong_thi_noi(t):
 	"""Vì sao đơn chưa phân công được, nói đúng việc phải làm trước."""
 	if t["trang_thai"] in ("da_giao", "da_huy"):
 		return "Đơn %s đã %s." % (t["ma"], t["nhan"].lower())
+	if t["lich"] == "cho_khach":
+		return "Đơn %s đang chờ khách đồng ý ngày giao mới. Khách đồng ý thì đơn tự vào danh sách giao." % t["ma"]
 	if t["lich"] != "da_chot":
 		return "Đơn %s chưa chốt ngày giao. Chốt ngày ở màn Đơn sỉ web rồi phân công." % t["ma"]
 	return "Đơn %s trả trước, chưa nhận đủ tiền. Tiền về thì đơn tự vào danh sách giao." % t["ma"]
@@ -255,13 +280,25 @@ def dat_dia_chi(name, ma_dia_chi):
 	return {"ok": 1, "nhac": nhac}
 
 
+def _ten_nguoi(user):
+	return (frappe.db.get_value("User", user, "full_name") if user else "") or ""
+
+
+def chua_toi(ds_so):
+	"""Trong các đơn đã có hoá đơn, đơn nào vận đơn bị huỷ nên bánh chưa tới quán. Đơn xuất hoá đơn từ
+	trước khi có vận đơn sỉ thì không có vận đơn nào, vẫn là xong."""
+	return set(frappe.get_all(VD, filters={"don_si": ["in", list(ds_so)], "trang_thai": "Huỷ"}, pluck="don_si",
+		limit_page_length=0)) if ds_so else set()
+
+
 def cua_don(so_name):
 	"""Vận đơn của đơn cho màn Đơn sỉ web, rỗng nếu chưa có."""
 	v = _van_don(so_name)
 	if not v:
 		return {}
-	return {"name": v.name, "trang_thai": v.trang_thai,
-		"nguoi_giao": (frappe.db.get_value("User", v.shipper, "full_name") if v.shipper else "") or ""}
+	dung = v.trang_thai == "Huỷ" and v.ly_do_loi == TAM_DUNG
+	return {"name": v.name, "trang_thai": v.trang_thai, "nhan": "Tạm dừng tới khi đơn đủ điều kiện giao" if dung else v.trang_thai,
+		"nguoi_giao": "" if dung else _ten_nguoi(v.shipper)}
 
 
 def quet():

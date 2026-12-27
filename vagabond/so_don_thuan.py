@@ -322,7 +322,8 @@ def gop_si(rows, ds_vd):
 	"""Ghép vận đơn vào dòng đơn sỉ cùng phiếu đặt. Vận đơn không có dòng đơn (người xem không có quyền
 	đơn sỉ) đứng riêng một dòng. THUẦN.
 
-	Đơn đã huỷ giữ Đã huỷ; vận đơn đã huỷ coi như chưa có. Còn lại việc giao theo vận đơn: hoá đơn xuất
+	Đơn đã huỷ giữ Đã huỷ; vận đơn đã huỷ coi như chưa có, đơn có hoá đơn mà vận đơn huỷ (chua_toi)
+	thì vẫn Cần phân công. Còn lại việc giao theo vận đơn: hoá đơn xuất
 	lúc bánh rời kho nên có hoá đơn chưa phải là đã tới quán. Đã giao mà chưa có hoá đơn thì vào Cần xử
 	lý để không sót hoá đơn."""
 	theo = {v["don_si"]: v["dong"] for v in ds_vd or [] if v["dong"].get("nhan_tt") != "Huỷ"}
@@ -337,6 +338,8 @@ def gop_si(rows, ds_vd):
 				r.update({"tt": "can_xu", "nhan_tt": "Đã giao, chưa xuất hoá đơn", "cho_hoa_don": 1})
 			elif v["tt"] == "can_xu" or co_hd:
 				r.update({"tt": v["tt"], "nhan_tt": NHAN_TT.get(v["tt"], "")})
+		elif r.get("chua_toi") and r.get("tt") == "da_giao":
+			r = dict(r, tt="cho_giao", nhan_tt=NHAN_TT["cho_giao"])
 		ra.append(r)
 	return ra + list(theo.values())
 
