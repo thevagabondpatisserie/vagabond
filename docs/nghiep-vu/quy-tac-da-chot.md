@@ -347,3 +347,13 @@
 - Khung chat ở giữa to như Pancake và nền giấy vàng (anh Việt 27/12/2026: "nhìn để phân biệt cho rõ, nhìn vào đỡ mỏi mắt"). Máy tính: ba cột khoảng 24, 49, 27 phần trăm, dùng hết bề ngang màn hình, bong bóng ôm vừa chữ.
 - Sales gửi ảnh, video, tài liệu (báo giá) ngay ở ô soạn tin (anh Việt 27/12/2026). Ảnh tự nén, tự đổi tên; tệp gửi khách chỉ giữ 30 ngày rồi xoá khỏi hệ thống, khách vẫn xem được trên chat của khách (`tep_khach.py`, mỗi đêm 03:25). Một tệp một khoá gửi, chưa rõ khách nhận chưa thì không tự gửi lại.
 - Ca chốt `thu_mot_link_1085`, `thu_the_so_don_1085`, `thu_trich_tin_1085`, `thu_tep_khach_1087`.
+
+## Phiếu kiểm kê hàng ngày vào sổ ngay, không chờ kế toán duyệt (anh Việt chốt 26/12/2026, v1085)
+- Phiếu Đếm hôm nay (máy chia sẵn 10 món mỗi sáng cho kho nguyên liệu Pastry, Baker, Lab và Kho tổng 307): bấm Chốt phiếu là vào sổ kho và sổ cái luôn.
+  Đây là chính sách tự động anh đã duyệt theo cổng kế toán H10.5. Một nguồn: `kiem_ke.tu_ghi_so_duoc`, đường ghi sổ `kiem_ke._ghi_so`.
+- Kho tổng 307 chỉ bộ phận Kho, người được gắn giữ kho đó, hoặc quản lý kho đếm được (`kiem_ke.duoc_dem_kho`).
+- Chỉ phiếu mang dấu `vgb_may_chia` do máy chủ đặt khi bấm Đếm hôm nay. Gõ ghi chú giống, đổi kho, đổi ngày thì qua duyệt như phiếu lập tay.
+- Giá vốn theo sổ kho tại lúc chốt, tài khoản chênh lệch theo lần trước kế toán chọn. Kế toán chưa chọn lần nào thì phiếu chờ. Máy không bịa lý do lệch, để trống.
+- Số gõ gấp 10 lần hoặc dưới 1/10 tồn sổ thì hỏi lại người đếm một lần, không chặn, không cho thấy tồn sổ.
+- Không ghi được (chưa có giá vốn, sổ kho khoá) thì giữ số đếm, để Chờ duyệt kèm lý do cho kế toán.
+- Phiếu kiểm kê lập tay (cả kho, cuối tháng, tồn đầu kỳ) vẫn do người có quyền ghi sổ. Ca chốt: `thu_dem_ngay_vao_so_1085` (khung và bench).
