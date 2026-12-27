@@ -181,6 +181,7 @@ def _mb_ca_nhan():
 			la("sao kê vào đúng MB cá nhân", doc.bank_account, b.name)
 			la("giữ đúng chiều tiền ra", float(doc.withdrawal), 247000.0)
 			la("không đổi thành tiền vào", float(doc.deposit), 0.0)
+			la("giữ giờ ngân hàng", str(doc.vgb_gio_gd)[:19], str(today()) + " 10:10:10")
 		la("lần đầu thêm một dòng", lan_dau["them"], 1)
 		la("retry không thêm dòng", lan_hai["them"], 0)
 		la("retry nhận đúng giao dịch đã có", lan_hai["da_co"], 1)
