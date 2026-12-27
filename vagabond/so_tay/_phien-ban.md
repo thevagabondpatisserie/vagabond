@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1084
+- Web đặt bánh: dĩa, nĩa tặng kèm thành món trên Pancake
+Mới: Biên nhận của khách trên web hiện ảnh dĩa giấy, nĩa gỗ và phụ kiện mua thêm, mỗi món một dòng. | Web đặt bánh: dĩa, nĩa tặng kèm thành món trên Pancake
+
 ## v1082
 - Chat tư vấn khách: tên người đặt tự điền kèm Anh, Chị
 - Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm

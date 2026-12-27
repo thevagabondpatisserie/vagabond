@@ -1870,6 +1870,7 @@ Từ v678 (giám đốc chốt 20/11/2026).
 - Trang Thông tin đơn hàng, dưới nút Chọn thêm bánh, có khối Dụng cụ ăn tặng kèm: Dĩa giấy bã mía và Nĩa gỗ, mặc định 0, bấm + theo số khách cần (tối đa 20 mỗi loại), chọn một lần cho cả đơn.
 - Đơn về Pancake có thêm dòng món BAPK00020 Dĩa giấy bã mía và BAPK00018 Nĩa gỗ, giá 0 đ, đúng số khách chọn. Hai món không theo dõi tồn kho.
 - Ô Số thiệp nhỏ vẫn ở chi tiết bánh như cũ.
+- Từ v1084: biên nhận của khách hiện Dĩa giấy bã mía và Nĩa gỗ mỗi món một dòng, có ảnh. Ảnh lấy từ ô Ảnh trên hồ sơ món, nên đổi ảnh ở hồ sơ món là biên nhận, link thanh toán và màn đơn trong app cùng đổi. Món chưa có ảnh thì hiện ô trống.
 
 **Bạn cần làm**
 1. Sales, Bếp: soạn dĩa, nĩa theo dòng món trên đơn Pancake, không cần đọc ghi chú.

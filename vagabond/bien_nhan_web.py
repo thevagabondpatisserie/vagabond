@@ -45,7 +45,7 @@ def dong_don(snap):
 
 	  banh : món có chiếc bánh (lời chúc, cờ, thiệp theo từng chiếc).
 	  them : hàng mua thêm, mỗi món một dòng có giá.
-	  tang : MỘT dòng gộp dĩa, nĩa tặng kèm, dạng muc=[{"ma": "dia"|"nia", "sl"}];
+	  tang : MỘT dòng gộp dĩa, nĩa tặng kèm, dạng muc=[{"ma": "dia"|"nia", "ma_mon", "sl"}];
 	         trang biên nhận ghép chữ từ bảng chữ.
 	Thiệp ép kim đã nằm trong từng chiếc nên không thành dòng riêng khi đơn có
 	ghi từng chiếc VÀ thiệp miễn phí; thiệp có giá vẫn là một dòng có giá để các
@@ -70,7 +70,7 @@ def dong_don(snap):
 		# Dĩa, nĩa chỉ vào dòng tặng kèm khi miễn phí: có giá thì là một dòng có giá,
 		# để các dòng cộng lại khớp tổng (Codex #606).
 		if ma in (MA_DIA, MA_NIA) and not gia:
-			tang.append({"ma": "dia" if ma == MA_DIA else "nia", "sl": sl})
+			tang.append({"ma": "dia" if ma == MA_DIA else "nia", "ma_mon": ma, "sl": sl})
 			continue
 		if ma in theo_ma:
 			cs = theo_ma[ma]
@@ -93,6 +93,18 @@ def dong_don(snap):
 	if tang:
 		ra.append({"loai": "tang", "muc": tang})
 	return ra
+
+
+def ma_can_anh(dong):
+	"""Mã món của mọi dòng thẻ ĐƠN HÀNG để lấy ảnh: bánh, hàng mua thêm, và dĩa, nĩa
+	tặng kèm (anh Việt 27/12/2026: dĩa, nĩa cũng phải có ảnh). THUẦN."""
+	ra = []
+	for d in dong or []:
+		if d.get("loai") == "tang":
+			ra += [m.get("ma_mon") for m in d.get("muc") or []]
+		else:
+			ra.append(d.get("ma"))
+	return [m for m in ra if m]
 
 
 def _chiec(c):
