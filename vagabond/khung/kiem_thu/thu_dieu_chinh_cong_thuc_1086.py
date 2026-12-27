@@ -55,6 +55,15 @@ def _cau():
 	la("không có gì thì rỗng", ct.cau_mon_ngung([], [], ten), "")
 
 
+@ca("v1086 tính lại giá từ dưới lên: cha đứng sau con kể cả khi một nhân nằm ở hai tầng, không đụng công thức ngoài nhánh")
+def _thu_tu():
+	lien = [("BANH", "KEM"), ("BANH", "NHAN"), ("KEM", "NHAN"), ("HOP", "BANH"), ("KHAC", "BOT")]
+	la("thứ tự", ct.thu_tu_cha("NHAN", lien), ["KEM", "BANH", "HOP"])
+	la("không ai dùng", ct.thu_tu_cha("HOP", lien), [])
+	la("dữ liệu vòng thì vẫn dừng", ct.thu_tu_cha("A", [("B", "A"), ("C", "B"), ("B", "C")]), ["B", "C"])
+	la("vòng về chính nó thì không tính lại chính nó", ct.thu_tu_cha("A", [("B", "A"), ("A", "B")]), ["B"])
+
+
 @ca("v1086 màn công thức: dòng đã ngừng hiện ở màn xem và màn sửa, còn dòng đó thì không gửi lưu")
 def _man():
 	r = subprocess.run(["node", os.path.join(GOC, "khung", "kiem_thu", "hanh_vi", "dieu_chinh_cong_thuc_1086.js")],

@@ -632,10 +632,10 @@ def _mon_ngung(cac_ma):
 		filters={"name": ["in", cac_ma], "disabled": 1}, fields=["name", "item_name"], limit_page_length=0)}
 
 
-def _mon_thay(cac_ma):
+def _mon_thay(cac_ma, mon):
 	"""{mã đã ngừng: {ma, ten} hoặc None}. Món thay lấy từ ô Đã gom vào mã, không có thì lấy
-	từ mã thay thế đã khai; phải còn dùng, cùng đơn vị kho và chỉ có đúng một, còn lại để
-	người soạn chọn."""
+	từ mã thay thế đã khai; phải còn dùng, cùng đơn vị kho, đúng nhóm được vào công thức của
+	`mon` (QT-32) và chỉ có đúng một, còn lại để người soạn chọn."""
 	from vagabond.hang_duoc_mua import O_CHUNG
 
 	ra = {}
@@ -648,28 +648,38 @@ def _mon_thay(cac_ma):
 			uv |= set(frappe.get_all("Item Alternative", filters={"alternative_item_code": ma, "two_way": 1}, pluck="item_code", limit_page_length=0))
 			# Mã thay thế đã gom vào mã chung thì dùng thẳng mã chung.
 			uv = {frappe.db.get_value("Item", m, O_CHUNG) or m for m in uv}
+		uv -= {m for m, _ten in _ngoai_nhom(mon, uv)[0]}
 		ds = frappe.get_all("Item", filters={"name": ["in", sorted(uv)], "disabled": 0, "stock_uom": cu.stock_uom},
 			fields=["name", "item_name"], limit_page_length=2) if uv else []
 		ra[ma] = {"ma": ds[0].name, "ten": ds[0].item_name or ds[0].name} if len(ds) == 1 else None
 	return ra
 
 
+def _he_so(ma, dvt):
+	"""Số đơn vị kho trong một đơn vị ghi trên dòng; 0 khi món chưa khai quy đổi."""
+	if not dvt or dvt == frappe.db.get_value("Item", ma, "stock_uom"):
+		return 1.0
+	return flt(frappe.db.get_value("UOM Conversion Detail",
+		{"parent": ma, "parenttype": "Item", "uom": dvt}, "conversion_factor"))
+
+
 def _khop_dvt(cu, moi, dvt):
 	"""Đơn vị đang ghi có cùng hệ số ở hai mã không."""
-	if not dvt or dvt == frappe.db.get_value("Item", moi, "stock_uom"):
-		return True
-	a, b = [flt(frappe.db.get_value("UOM Conversion Detail",
-		{"parent": m, "parenttype": "Item", "uom": dvt}, "conversion_factor")) for m in (cu, moi)]
-	return b > 0 and abs(a - b) < 1e-9
+	from vagabond.gram_bom_252 import MA_NGUYEN_LIEU
+
+	if moi in MA_NGUYEN_LIEU and dvt not in ("ML", "Gram"):
+		return False  # Quy ước #252: các mã này chỉ được ghi Gram, tự thay là bản nháp bị từ chối.
+	b = _he_so(moi, dvt)
+	return b > 0 and abs(_he_so(cu, dvt) - b) < 1e-9
 
 
-def chep_dong(dong):
+def chep_dong(dong, mon):
 	"""Chép dòng công thức đang dùng để điều chỉnh, món đã ngừng đổi sang món thay. Một nguồn
 	cho nút Điều chỉnh và phiếu Đề xuất điều chỉnh. Trả (dòng, mã còn phải chọn tay, câu báo)."""
 	ten = _mon_ngung([d.get("ma") for d in dong])
 	if not ten:
 		return dong, [], ""
-	thay = _mon_thay(sorted(ten))
+	thay = _mon_thay(sorted(ten), mon)
 	ten.update({t["ma"]: t["ten"] for t in thay.values() if t})
 	moi, da_thay, con = doi_mon_ngung(dong, thay, _khop_dvt)
 	return moi, con, cau_mon_ngung(da_thay, con, ten)
@@ -753,14 +763,21 @@ def dieu_chinh(bom_cu):
 	moi = frappe.copy_doc(cu)
 	moi.custom_ban_truoc = cu.name
 	moi.is_default = 0
-	dong, con, cau = chep_dong([{"ma": r.item_code, "sl": r.qty, "dvt": r.uom, "goc": r} for r in moi.items])
+	# Bản đem ra sửa có thể là bản lưu, còn trỏ công thức nhân đã lui. Để trống thì ERPNext lấy công
+	# thức mặc định đang dùng của nhân; giữ nguyên thì ERPNext từ chối vì bản đó đã tắt.
+	con_dung = set(frappe.get_all("BOM", filters={"name": ["in", [r.bom_no for r in moi.items if r.bom_no] or [""]],
+		"docstatus": 1, "is_active": 1}, pluck="name", limit_page_length=0))
+	for r in moi.items:
+		if r.bom_no and r.bom_no not in con_dung:
+			r.bom_no = None
+	dong, con, cau = chep_dong([{"ma": r.item_code, "sl": r.qty, "dvt": r.uom, "goc": r} for r in moi.items], cu.item)
 	if cau:
 		for d in dong:
 			d["goc"].qty = d["sl"]
 			if d.get("doi"):
 				# Tên, mô tả, ảnh, giá là của mã cũ: để trống cho ERPNext điền lại theo mã mới.
 				d["goc"].update({"item_code": d["ma"], "item_name": d["ten"], "description": None, "image": None,
-					"bom_no": None, "rate": 0, "conversion_factor": 0})
+					"bom_no": None, "rate": 0, "conversion_factor": _he_so(d["ma"], d["dvt"])})
 		moi.set("items", [d["goc"] for d in dong])
 	# ERPNext không cho lưu công thức còn món đã ngừng. Bản nháp vẫn phải ra được để người soạn
 	# thấy dòng đó mà thay; lưu nháp và ghi sổ đều kiểm lại đủ.
@@ -772,15 +789,24 @@ def dieu_chinh(bom_cu):
 			"Ghi sổ, bản cũ tự lui về làm bản lưu." % (moi.name, cu.name)}
 
 
-def _chan_nhom(mon, cac_ma):
-	"""Luật lõi QT-32 (Codex #877): công thức chỉ nguyên liệu, bán thành phẩm; bao bì chỉ khi
+def _ngoai_nhom(mon, cac_ma):
+	"""([(mã, tên)] không được vào công thức của món, món có phải thành phẩm không).
+
+	Luật lõi QT-32 (Codex #877): công thức chỉ nguyên liệu, bán thành phẩm; bao bì chỉ khi
 	món đầu ra là thành phẩm. Một nguồn nhóm: de_xuat_cong_thuc.NHOM_NL_CONG_THUC."""
 	from vagabond import de_xuat_cong_thuc as dx
 	from vagabond.hop_qua import banh_con_cua_hop
 	# v1073: hộp theo mùa ghi được đúng các bánh đã khai ở Định mức của hộp.
 	cac_ma = {m for m in cac_ma or () if m} - banh_con_cua_hop(mon)
 	bb = dx.la_mon_thanh_pham(mon)
-	loi = dx.cau_ngoai_nhom(dx.ngoai_nhom(cac_ma, bao_bi=bb), bb)
+	return dx.ngoai_nhom(cac_ma, bao_bi=bb), bb
+
+
+def _chan_nhom(mon, cac_ma):
+	from vagabond import de_xuat_cong_thuc as dx
+
+	sai, bb = _ngoai_nhom(mon, cac_ma)
+	loi = dx.cau_ngoai_nhom(sai, bb)
 	if loi and bb:
 		loi = loi[:7] + ["Bánh trong hộp theo mùa: khai ở mục Định mức, màn Kiểm bánh theo mùa trước, rồi thêm lại."]
 	dx.chan_ngoai_nhom(loi)
@@ -858,36 +884,85 @@ def sua_nhap(bom_nhap, so_luong=None, dong=None):
 	return {"ok": 1, "bom_nhap": doc.name, "ghi_chu": "Đã lưu bản nháp."}
 
 
-def noi_cong_thuc_cha(moi):
-	"""Công thức nào còn trỏ một bản đã tắt của món này thì chuyển sang bản mới. Trả số công
-	thức đang chạy đã chuyển.
+def thu_tu_cha(goc, lien):
+	"""Mọi công thức nằm trên `goc`, cha đứng sau con để tính giá từ dưới lên. THUẦN.
 
-	Đổi đường nối ngay trong lượt ghi sổ, để không lúc nào bánh trỏ một bản đã tắt. Phần phân rã
-	và giá vốn của các công thức cha do việc nền BOM Update Log của ERPNext tính lại, vì một nhân
-	có thể nằm trong hàng chục bánh."""
+	lien: [(công thức cha, công thức con)]. Một nhân dùng ở hai tầng vẫn chỉ ra một lần."""
+	cha_cua, con_cua = {}, {}
+	for cha, con in lien:
+		cha_cua.setdefault(con, set()).add(cha)
+		con_cua.setdefault(cha, set()).add(con)
+	tren, hang = set(), [goc]
+	while hang:
+		for c in cha_cua.get(hang.pop(), ()):
+			if c != goc and c not in tren:
+				tren.add(c)
+				hang.append(c)
+	ra = []
+	while tren:
+		# Vòng lặp công thức thì ERPNext đã chặn lúc ghi sổ; gặp dữ liệu hỏng thì tính hết một lượt.
+		dot = sorted(x for x in tren if not con_cua[x] & tren) or sorted(tren)
+		ra += dot
+		tren -= set(dot)
+	return ra
+
+
+def _lien_dang_dung():
+	"""[(cha, con)] giữa các công thức đã ghi sổ và đang dùng. Bản lưu lịch sử không vào đây."""
+	ra = []
+	for bang in ("BOM Item", "BOM Operation"):
+		if frappe.db.has_column(bang, "bom_no"):
+			ra += frappe.db.sql("""select d.parent, d.bom_no from `tab%s` d join `tabBOM` b on b.name = d.parent
+				where d.parenttype = 'BOM' and ifnull(d.bom_no, '') != '' and b.docstatus = 1 and b.is_active = 1""" % bang)
+	return ra
+
+
+def tinh_lai_cha(bom):
+	"""Việc nền: tính lại phân rã và giá vốn các công thức ĐANG DÙNG nằm trên `bom`. Chạy lại
+	bao nhiêu lần cũng ra một kết quả.
+
+	Không dùng BOM Update Log của ERPNext: việc đó đổi và tính lại cả bản lưu lịch sử."""
+	from frappe.utils.synchronization import filelock
+
+	with filelock("vgb_tinh_lai_cong_thuc", timeout=900):
+		# Lượt trước có thể vừa ghi trong lúc lượt này đợi khoá: mở phiên đọc mới rồi mới đọc.
+		frappe.db.commit()
+		for ten in thu_tu_cha(bom, _lien_dang_dung()):
+			b = frappe.get_doc("BOM", ten)
+			b.update_exploded_items()
+			b.calculate_cost(save_updates=True)
+			b.db_update()
+			frappe.clear_document_cache("BOM", ten)
+		frappe.db.commit()
+
+
+def noi_cong_thuc_cha(moi):
+	"""Công thức đang dùng hoặc còn nháp nào trỏ một bản đã tắt của món này thì chuyển sang bản
+	mới. Bản lưu lịch sử giữ nguyên đường nối cũ. Trả số công thức đang dùng đã chuyển.
+
+	Đổi đường nối ngay trong lượt ghi sổ, để không lúc nào bánh trỏ một bản đã tắt. Phân rã và
+	giá vốn tính ở việc nền, vì một nhân có thể nằm trong hàng chục bánh."""
 	b = frappe.db.get_value("BOM", moi, ["item", "company", "currency"], as_dict=True)
 	da_tat = frappe.get_all("BOM", filters={"item": b.item, "company": b.company, "currency": b.currency,
-		"docstatus": 1, "is_active": 0, "name": ["!=", moi]}, pluck="name", order_by="creation desc", limit_page_length=0)
+		"docstatus": 1, "is_active": 0, "name": ["!=", moi]}, pluck="name", limit_page_length=0)
 	if not da_tat:
 		return 0
-	cha, tu = set(), None
+	dang_dung = {}
 	for bang in ("BOM Item", "BOM Operation"):
 		if not frappe.db.has_column(bang, "bom_no"):
 			continue
-		loc = {"bom_no": ["in", da_tat], "parenttype": "BOM", "docstatus": ["<", 2]}
-		co = frappe.get_all(bang, filters=loc, fields=["parent", "bom_no"], limit_page_length=0)
-		if co:
-			cha.update(r.parent for r in co)
-			tu = tu or co[0].bom_no
-			frappe.db.set_value(bang, loc, "bom_no", moi, update_modified=False)
-	if not cha:
-		return 0
-	for ten in cha:
-		frappe.clear_document_cache("BOM", ten)
-	nhat_ky = frappe.get_doc({"doctype": "BOM Update Log", "update_type": "Replace BOM", "current_bom": tu, "new_bom": moi})
-	nhat_ky.flags.ignore_permissions = True
-	nhat_ky.submit()
-	return frappe.db.count("BOM", {"name": ["in", sorted(cha)], "docstatus": 1, "is_active": 1})
+		for r in frappe.db.sql("""select d.name, d.parent, d.bom_no, b.docstatus from `tab%s` d join `tabBOM` b on b.name = d.parent
+			where d.parenttype = 'BOM' and d.bom_no in %%(cu)s and (b.docstatus = 0 or (b.docstatus = 1 and b.is_active = 1))""" % bang,
+			{"cu": tuple(da_tat)}, as_dict=True):
+			frappe.db.set_value(bang, r.name, "bom_no", moi, update_modified=False)
+			frappe.clear_document_cache("BOM", r.parent)
+			if r.docstatus == 1:
+				dang_dung[r.parent] = r.bom_no
+	for cha in sorted(dang_dung):
+		frappe.get_doc("BOM", cha).add_comment("Comment", "Thành phần %s chuyển từ công thức %s sang %s." % (b.item, dang_dung[cha], moi))
+	if dang_dung:
+		frappe.enqueue("vagabond.cong_thuc.tinh_lai_cha", queue="long", timeout=1500, enqueue_after_commit=True, bom=moi)
+	return len(dang_dung)
 
 
 @frappe.whitelist()

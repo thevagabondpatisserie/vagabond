@@ -30,10 +30,18 @@ def _bom(mon, dong, **them):
 	return b.name
 
 
-def _the_gioi():
+def _the_gioi(gram=0):
 	t = chu_thu(5).upper()
 	w = frappe._dict({k: _mon_thu("KT1086-%s-%s" % (k.upper(), t)) for k in ("cu", "moi", "sua", "nhan", "banh")})
 	vao_nhom_nl(w.cu, w.moi, w.sua, w.nhan)
+	if gram:
+		if not frappe.db.exists("UOM", "Gram"):
+			frappe.get_doc({"doctype": "UOM", "uom_name": "Gram"}).insert(ignore_permissions=True)
+			nen._DA_TAO.append(("UOM", "Gram"))
+		for m in (w.cu, w.moi, w.sua):
+			frappe.db.set_value("Item", m, "stock_uom", "Gram")
+			frappe.db.set_value("UOM Conversion Detail", {"parent": m, "parenttype": "Item"}, "uom", "Gram")
+			frappe.clear_document_cache("Item", m)
 	for m, g in ((w.cu, 100), (w.moi, 200), (w.sua, 10)):
 		frappe.db.set_value("Item", m, "valuation_rate", g, update_modified=False)
 	w.b1 = _bom(w.nhan, [(w.cu, 40), (w.sua, 60)], is_phantom_bom=1)
@@ -85,19 +93,26 @@ def _tu_thay():
 	la("giữ dấu không quản tồn của bản gốc", frappe.db.get_value("BOM", n, "is_phantom_bom"), 1)
 	dung("báo đã thay", "Đã thay" in r["ghi_chu"])
 	la("phiếu đề xuất điều chỉnh cũng nhận món thay", sorted(x["ma"] for x in dx.tu_cong_thuc(w.b1)["du_lieu"]["dong"]), sorted([w.moi, w.sua]))
-	cu_log = frappe.db.count("BOM Update Log")
+	# Bản bánh cũ đã lui về lưu lịch sử, cũng trỏ nhân bản đầu.
+	luu = _bom(w.banh, [(w.nhan, 80)], is_default=0)
+	frappe.db.set_value("BOM", luu, "is_active", 0)
+	def anh_luu():
+		b = frappe.get_doc("BOM", luu)
+		return ([(x.item_code, x.bom_no, float(x.rate)) for x in b.items],
+			sorted((x.item_code, float(x.stock_qty)) for x in b.exploded_items), float(b.total_cost), str(b.modified))
+	goc_luu = anh_luu()
 	kq = ct.ghi_so(n)
 	la("chỉ một bản đang chạy", _dang_dung(w.nhan), [n])
 	la("ô Công thức mặc định trên Món", frappe.db.get_value("Item", w.nhan, "default_bom"), n)
 	la("bánh cha trỏ bản mới ngay", _tro(w), n)
 	dung("báo số công thức đã chuyển", "1 công thức" in kq["ghi_chu"])
-	la("đúng một việc nền", frappe.db.count("BOM Update Log") - cu_log, 1)
-	from erpnext.manufacturing.doctype.bom_update_log.bom_updation_utils import replace_bom
-
-	log = frappe.get_all("BOM Update Log", filters={"new_bom": n}, fields=["name", "current_bom", "new_bom"])[0]
-	replace_bom({"current_bom": log.current_bom, "new_bom": log.new_bom}, log.name)
+	ct.tinh_lai_cha(n)
 	la("bánh phân rã ra món mới, đúng nửa mẻ", sorted((x.item_code, float(x.stock_qty)) for x in frappe.get_doc("BOM", w.cha).exploded_items),
 		sorted([(w.moi, 20.0), (w.sua, 30.0)]))
+	la("giá vốn bánh theo món mới", float(frappe.db.get_value("BOM", w.cha, "raw_material_cost")), 20.0 * 200 + 30.0 * 10)
+	la("bản bánh lưu lịch sử giữ nguyên đường nối, phân rã, giá", anh_luu(), goc_luu)
+	# Đem bản bánh lưu ra sửa: nhân tự theo công thức đang dùng, không vướng bản đã tắt.
+	la("nháp từ bản lưu trỏ nhân đang dùng", frappe.db.get_value("BOM Item", {"parent": _nhap(luu)["bom_nhap"], "item_code": w.nhan}, "bom_no"), n)
 
 
 @ca("v1086 bench: món đã ngừng chưa có món thay thì vẫn ra bản nháp, dòng đó có dấu; lưu và ghi sổ đều chặn tới khi thay xong")
@@ -127,3 +142,32 @@ def _tu_ban_cu():
 	la("chỉ bản vừa ghi sổ chạy", _dang_dung(w.nhan), [b3])
 	la("bánh và ô mặc định", (_tro(w), frappe.db.get_value("Item", w.nhan, "default_bom")), (b3, b3))
 	dung("nói rõ bản đang dùng đã lui", b2 in kq["ban_cu"])
+
+
+@ca("v1086 bench: món thay ngoài nhóm nguyên liệu thì không tự thay, để người soạn chọn")
+def _sai_nhom():
+	w = _the_gioi()
+	khac = _mon_thu("KT1086-CC-%s" % chu_thu(5).upper())
+	nhom = frappe.get_doc({"doctype": "Item Group", "item_group_name": "KT1086 dung cu %s" % chu_thu(5), "is_group": 0,
+		"parent_item_group": frappe.db.get_value("Item Group", {"is_group": 1, "parent_item_group": ["in", ["", None]]}, "name")})
+	nhom.insert(ignore_permissions=True)
+	nen._DA_TAO.append(("Item Group", nhom.name))
+	frappe.db.set_value("Item", khac, "item_group", nhom.name)
+	frappe.db.set_value("Item", w.cu, O_CHUNG, khac)
+	r = _nhap(w.b1)
+	la("bản nháp giữ dòng cũ", _dong(r["bom_nhap"]), sorted([(w.cu, 40.0, 40.0), (w.sua, 60.0, 60.0)]))
+	dung("nhắc chọn tay", "cần chọn món thay" in r["ghi_chu"])
+	la("phiếu đề xuất cũng không nhận", sorted(x["ma"] for x in dx.tu_cong_thuc(w.b1)["du_lieu"]["dong"]), sorted([w.cu, w.sua]))
+
+
+@ca("v1086 bench: món thay thuộc quy ước ghi Gram vẫn ra bản nháp với hệ số đúng")
+def _quy_uoc_gram():
+	from unittest.mock import patch
+
+	from vagabond import gram_bom_252 as g
+
+	w = _the_gioi(gram=1)
+	frappe.db.set_value("Item", w.cu, O_CHUNG, w.moi)
+	with patch.object(g, "MA_NGUYEN_LIEU", (w.moi,)):
+		la("đơn vị khác Gram thì để chọn tay", ct._khop_dvt(w.cu, w.moi, "KT-HOP"), False)
+		la("ra bản nháp", _dong(_nhap(w.b1)["bom_nhap"]), sorted([(w.moi, 40.0, 40.0), (w.sua, 60.0, 60.0)]))

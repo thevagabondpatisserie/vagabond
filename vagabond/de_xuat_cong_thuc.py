@@ -1118,7 +1118,7 @@ def tu_cong_thuc(bom):
 	"""Dòng sẵn cho phiếu điều chỉnh, chép từ công thức đang dùng."""
 	_kiem_lap()
 	b = frappe.get_doc("BOM", bom)
-	goc, _con, cau = _ct().chep_dong([{"ma": r.item_code, "ten": r.item_name, "dvt": r.uom, "sl": flt(r.qty)} for r in b.items])
+	goc, _con, cau = _ct().chep_dong([{"ma": r.item_code, "ten": r.item_name, "dvt": r.uom, "sl": flt(r.qty)} for r in b.items], b.item)
 	dong = [{"id": "d%d" % i, "ma": r["ma"], "ten": r["ten"], "dvt": r["dvt"], "gram": {"": flt(r["sl"])}}
 		for i, r in enumerate(goc, 1)]
 	return {"ghi_chu": cau, "ten_banh": frappe.db.get_value("Item", b.item, "item_name") or b.item,
