@@ -15,7 +15,26 @@ function doc(t, c) {
   }, c);
 }
 
+/* v1111: gõ như bộ gõ tiếng Việt trên Windows, bằng đúng đường soạn chữ của Chromium. */
+async function boGo(t, chu, chot) {
+  var s = await t.context().newCDPSession(t);
+  for (var i = 1; i <= chu.length; i++) await s.send('Input.imeSetComposition', { text: chu.slice(0, i), selectionStart: i, selectionEnd: i });
+  if (chot) await s.send('Input.insertText', { text: chu });
+}
+var POS = require('./kich_ban_989_ho_so_khach.cjs')[0];
+
 module.exports = [
+  { ten: 'v1111-bo-go-tinh-tien', cho: '.gwrap', du_lieu: POS.du_lieu, mo: async function (t) {
+    await POS.mo(t); await t.$eval('#posGiam', function (o) { o.scrollIntoView({ block: 'center' }); });
+  }, kiem: async function (t) {
+    var loi = [], d;
+    await t.click('#posGiam'); await boGo(t, '198108', true);
+    d = await doc(t, '#posGiam'); if (d.hien !== '198.108' || d.so !== '198108') loi.push('chốt cụm: ' + JSON.stringify(d));
+    await t.keyboard.press('Control+A'); await boGo(t, '50000', false);
+    await t.$eval('#posGiam', function (o) { o.blur(); }); await t.waitForTimeout(300);
+    d = await doc(t, '#posGiam'); if (d.hien !== '50.000' || d.so !== '50000') loi.push('rời ô khi đang soạn: ' + JSON.stringify(d));
+    return loi;
+  } },
   them(lay('v899-2-sheet-ngung-ban'), 'v1087-1-gia-hop-dong', async function (t) {
     var loi = [], o = '#bsiGia';
     function sai(vi, d, hien, so, tro) { if (d.hien !== hien || d.so !== so || (tro != null && d.tro !== tro)) loi.push(vi + ': ' + JSON.stringify(d) + ', phải là ' + hien + ' / ' + so); }

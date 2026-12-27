@@ -28,6 +28,7 @@ from vagabond import cong_viec as cv
 from vagabond import ho_so_nhan_su as hs_m
 from vagabond import kenh_zalo
 from vagabond import nhac_viec
+from vagabond import nhan_dieu_chuyen
 from vagabond import tin_kho
 from vagabond import xuat_kho
 from vagabond.khung.kiem_that import nen
@@ -184,6 +185,9 @@ def _chuyen_kho():
 	with ExitStack() as st:
 		_kenh(st, chat)
 		st.enter_context(patch.object(xuat_kho, "_kho_phu_trach", lambda *x, **k: list(kho["ds"])))
+		r0 = tin_kho.nhac_chuyen_chua_nhan(chi_ma=[goc.name], bay_gio=bg) or {}
+		la("v1102: kho không phải bấm Đã nhận thì không nhắc", (r0.get("tin"), len(_dong_tin(chat))), (0, 0))
+		st.enter_context(patch.object(nhan_dieu_chuyen, "KHO_PHAI_NHAN", (tin_kho.ten_kho(kho_nhan),)))
 		r1 = tin_kho.nhac_chuyen_chua_nhan(chi_ma=[goc.name], bay_gio=bg) or {}
 		la("lần đầu: một tin cho kho nhận", r1.get("tin"), 1)
 		d = _dong_tin(chat)

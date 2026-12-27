@@ -376,7 +376,8 @@
 ## Giấy cân của bếp in thành bộ theo bánh (anh Việt chốt 27/12/2026, v1095)
 - Mỗi bánh một bộ, mọi size chung một bộ; nhiều bán thành phẩm chung một tờ. Mỗi bếp một xấp; phần Bếp Baker làm cho bánh của Bếp Pastry nằm ở xấp Bếp Baker, ghi cho bánh nào.
 - Bán thành phẩm từ 2 bánh trong lần in cùng dùng thì nằm ở bộ Dùng chung, cân một lần, xếp trên cùng. Một nguồn: `giay_bep_bo.soan_bo`, lượng cần khớp Sổ kho máy soạn.
-- Tờ ráp bánh chỉ in công thức cho 1 cái như Phiếu cân mẻ thành phẩm, không in cột nhân sẵn theo số bánh (anh Việt 27/12/2026, v1106).
+- Tờ ráp bánh chỉ in công thức cho 1 cái như Phiếu cân mẻ thành phẩm, không in cột nhân sẵn theo số bánh (anh Việt 27/12/2026, v1115).
+- Tờ in theo bánh và phiếu cân mẻ thành phẩm có ảnh món ở góc để bếp nhận ra bánh, khỏi tìm ảnh nơi khác (anh Việt 27/12/2026, v1115).
 - Giấy in cho bếp: ô điền số nào cũng in sẵn đơn vị; số cái ghi vào ô từng size, không dùng một ô ghi gộp số cái với size. Ca chốt `thu_giay_bo_1095`.
 
 ## Web nhận bánh ổ đặt trước xa ngày (anh Việt chọn 27/12/2026)
@@ -395,3 +396,14 @@
 - Gộp chuyến, Xếp tuyến, In phiếu, Đối soát COD nằm trong nút Giao nhiều đơn. Ca chốt `thu_mot_man_don_hang_1090`.
 - Ô tìm ra cả đơn ngoài ngày và bộ lọc đang xem, ghi rõ là ngoài phần đang lọc. Bảng phân công ghi rõ đang phân công đơn nào. Chọn nhiều đơn có Chọn tất cả, Bỏ chọn tất cả. Mã đơn nằm trong ô nổi bật ở đầu thẻ và đầu bảng xem đơn (anh Việt 27/12/2026 12:08). Địa chỉ và ghi chú của khách không cắt đứt giữa chữ.
 - Chống nhầm đơn: anh Việt chọn làm cả 8 việc (27/12/2026 12:09), chi tiết ở [chong-nham-don-hang](chong-nham-don-hang-27-12-2026.md). Chỉ nhắc, không chặn. Mọi đường phân công (một đơn, gộp chuyến, xếp tuyến, gọi xe, tự nhận) đi qua một phép so `van_don._so_thay` sau khi khoá dòng. Ca chốt `thu_chong_nham_1090` (khung và bench).
+
+## Phiếu điều chuyển kho không qua Sales (anh Việt chọn "Bỏ hẳn khỏi Sales" ngày 27/12/2026 16:09, v1102)
+- Hàng đi thẳng từ kho giao sang kho nhận. Phiếu điều chuyển không sinh vận đơn, không có nút lập vận đơn, không làm kho đi đường.
+- Vận đơn kho cũ giữ nguyên trong hệ, chỉ ẩn khỏi màn của Sales qua một hàm `van_don.loc_don_khach`. Người giao vẫn thấy tờ đã phân công cho mình.
+- Chỉ Kho D1 và Kho NVHTN phải bấm Đã nhận và được nhắc (`nhan_dieu_chuyen.KHO_PHAI_NHAN`). Kho khác không phải bấm, vẫn khai được khi đếm thấy lệch.
+- Ca chốt `thu_dieu_chuyen_1102` (bench), `thu_so_don_745`, `thu_nhac_viec_802` (khung).
+
+## Đơn sỉ web có vận đơn như đơn lẻ (anh Việt 27/12/2026 15:48, v1102)
+- Đơn sỉ đã chốt ngày giao và đủ điều kiện tiền tự có đúng một vận đơn, phân công ở màn Đơn hàng. Quán điền địa chỉ giao lúc đặt, đơn sau tự điền.
+- Đơn sỉ chờ khách đồng ý ngày mới, hoặc bị rút phiếu thu, thì vận đơn tạm dừng, đủ điều kiện lại thì tự mở để phân công lại. Có hoá đơn mà vận đơn bị huỷ thì đơn vẫn Cần phân công.
+- Vận đơn đơn sỉ không thu tiền hộ: tiền theo công nợ. Ca chốt `thu_si_van_don_1102` (khung và bench).

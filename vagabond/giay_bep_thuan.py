@@ -36,7 +36,9 @@ TOI_DA_TO = 7
 
 # Gọi in sau khi phông chữ nạp xong (cùng cách mẫu in QR tại bàn).
 _GOI_IN = ('<script>window.onload=function(){var f=document.fonts&&document.fonts.ready;'
-	'(f||Promise.resolve()).then(function(){setTimeout(function(){window.print()},400)})}</script>')
+	'(f||Promise.resolve()).then(function(){setTimeout(function(){window.print()},400)})};'
+	# Ảnh món nằm ở máy chủ khác có thể treo: quá 8 giây thì bỏ ảnh chưa tải xong để trang vào lệnh in.
+	'setTimeout(function(){document.querySelectorAll("img.anhmon").forEach(function(a){if(!a.complete){a.src="data:,";a.remove()}})},8000)</script>')
 
 
 # v975: máy in công ty in đen trắng và trình duyệt mặc định bỏ màu nền khi in. Mọi mẫu giấy bếp
@@ -506,6 +508,9 @@ def _css_can_me():
 .tp { border-left: 5mm solid #1d2324; padding-left: 4mm; }
 .tp .bang { display: block; width: calc(100% + 4mm); margin: 0 0 5px -4mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .tp .dau h1 { font-size: 16pt; }
+.goc { position:relative; display:flex; gap:8px; align-items:flex-start; } .goc > div { flex:1; min-width:0; }
+.anhmon { width:98px; height:98px; object-fit:cover; border:1px solid #1d2324; flex:none; box-sizing:border-box; filter:url(#sang); }
+.tp .goc h1 { font-size:14.5pt; }
 """ + _CSS_DEN_TRANG
 
 
@@ -661,11 +666,28 @@ _BANG_TP = ('<svg class="bang" viewBox="0 0 1000 86" role="img" aria-label="Thà
 	'<g fill="#fff"><circle cx="925" cy="16" r="7"/><path d="M885 30h80a8 8 0 0 1 8 8v10h-96v-10a8 8 0 0 1 8-8z"/><path d="M877 53h96v18h-96z"/><path d="M867 74h116v5h-116z"/></g></svg>')
 
 
+# Ảnh bánh nền tối in đen trắng thành mảng đen: kéo sáng phần tối, phần sáng giữ nguyên.
+_LOC_SANG = ('<svg width="0" height="0" style="position:absolute"><filter id="sang" color-interpolation-filters="sRGB"><feComponentTransfer>'
+	'<feFuncR type="gamma" exponent="0.6"/><feFuncG type="gamma" exponent="0.6"/><feFuncB type="gamma" exponent="0.6"/></feComponentTransfer></filter></svg>')
+
+
+def kem_anh(trai, anh):
+	"""Phần đầu tờ và ảnh món ở góc phải (anh Việt 27/12/2026: bếp phải lên mạng tìm ảnh bánh). Không có ảnh
+	công khai thì giữ nguyên phần đầu; ảnh hỏng thì tự biến mất, tờ vẫn in. THUẦN."""
+	from vagabond.anh_web import anh_cong_khai
+
+	anh = anh_cong_khai(anh)
+	if not (anh.startswith("/files/") or anh.startswith("https://")):
+		return trai
+	return '<div class="goc"><div>%s</div>%s<img class="anhmon" src="%s" alt="" onerror="this.remove()"></div>' % (trai, _LOC_SANG, e(anh))
+
+
 def _trang_thanh_pham(tp):
 	cac_dong = tp.get("dong") or []
+	dau = kem_anh("""<div class="dau"><h1>%s</h1><span class="mato">%s</span></div>
+<div class="luat"><b>Tờ này chỉ ghi nguyên liệu lấy ra.</b> Số bánh làm ra vẫn ghi ở <b>Sổ lệnh sản xuất</b>, không ghi lần nữa từ tờ này. Cột "Cân lấy ra thật" ghi tổng cho <b>cả số bánh làm lần này</b>, kể cả phần sẽ bỏ.</div>""" % (e(ten_gon(tp.get("ten"))), e(tp.get("ma"))), tp.get("anh"))
 	return """<div class="trang tp">%(bang)s
-<div class="dau"><h1>%(ten)s</h1><span class="mato">%(ma)s</span></div>
-<div class="luat"><b>Tờ này chỉ ghi nguyên liệu lấy ra.</b> Số bánh làm ra vẫn ghi ở <b>Sổ lệnh sản xuất</b>, không ghi lần nữa từ tờ này. Cột "Cân lấy ra thật" ghi tổng cho <b>cả số bánh làm lần này</b>, kể cả phần sẽ bỏ.</div>
+%(dau)s
 <table class="thong">
   <tr><td class="n">Ngày</td><td style="width:32%%">&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ 20</td><td class="n">Người làm</td><td><span class="goi">họ tên người cân</span></td></tr>
   <tr><td class="n">Bếp</td><td>&#9744; Pastry &#9744; Baker &#9744; Lab &#9744; D1</td><td class="n" style="white-space:nowrap">★ Làm bao nhiêu</td><td class="vang"><span class="dvr">%(dv)s</span></td></tr>
@@ -683,7 +705,7 @@ def _trang_thanh_pham(tp):
   <tr><td class="n">Ghi chú<small>làm khác công thức, bánh hỏng...</small></td><td colspan="2"></td></tr>
 </table>
 <div class="ky"><div>Người làm ký, ghi rõ tên</div><div>Bếp trưởng kiểm</div></div>
-</div>""" % {"bang": _BANG_TP, "ten": e(ten_gon(tp.get("ten"))), "ma": e(tp.get("ma")), "bom": e(tp.get("bom")), "me": so_vn(tp.get("me") or 1),
+</div>""" % {"bang": _BANG_TP, "dau": dau, "bom": e(tp.get("bom")), "me": so_vn(tp.get("me") or 1),
 		"dv": e(don_vi_in(tp.get("dvt"))), "day": " day" if len(cac_dong) > 12 else "",
 		"dong": _dong_in_san(cac_dong), "them": _dong_them(3)}
 

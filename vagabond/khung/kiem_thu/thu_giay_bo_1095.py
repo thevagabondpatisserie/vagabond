@@ -152,3 +152,20 @@ def _tom_tat():
 		("Bánh Hoa", "BAWC90012", ["BAWC90012", "BAWC90016"], "Size 12: 2 cái, Size 16: 3 cái", [P, K]),
 		("Tart thử", "BANU90001", ["BANU90001"], "4 cái", [K])])
 	la("ngày trống", b.tom_tat_bo([], b.soan_bo([], {}, {}, {})), [])
+
+
+@ca("v1115 ảnh món ở góc tờ bộ bánh và phiếu thành phẩm, thiếu ảnh thì tờ như cũ")
+def _anh():
+	mon, btp, cai = _du_lieu()
+	mon[1]["anh"] = '/files/hoa "thu".jpg'
+	mon[2]["anh"] = "/private/files/la.jpg"
+	bo = _soan(mon, btp, cai)
+	la("size nào có ảnh thì cả bộ dùng ảnh đó, Dùng chung không có ảnh", {(x["ten"], bool(x["chung"])): x["anh"] for x in bo if x["anh"]},
+		{("Bánh Hoa", False): '/files/hoa "thu".jpg', ("Bánh <Lá>", False): "/private/files/la.jpg"})
+	h, so = b.html_bo(bo, "01/01/2096")
+	so_hoa = sum(len(b.chia_to(x)) for x in bo if x["ten"] == "Bánh Hoa" and not x["chung"])
+	la("mỗi tờ của Bánh Hoa một ảnh, địa chỉ được thoát, ảnh riêng tư không in", re.findall(r'class="anhmon" src="([^"]*)"', h), ["/files/hoa &quot;thu&quot;.jpg"] * so_hoa)
+	la("thêm ảnh không thêm tờ", so, b.html_bo([dict(x, anh="") for x in bo], "01/01/2096")[1])
+	tp = {"ma": "BAWC90016", "ten": "Bánh Hoa", "tp": 1, "bom": "BOM-GIA", "me": 1, "dvt": "Cái", "dong": []}
+	la("phiếu thành phẩm: có ảnh, thiếu ảnh, địa chỉ lạ", [g.html_can_me_in_san([dict(tp, anh=a)], 1).count("<img") for a in ("https://anh.example/a.jpg", None, "javascript:alert(1)")], [1, 0, 0])
+	la("chữ đầu phiếu còn nguyên khi có ảnh", [g.html_can_me_in_san([dict(tp, anh=a)], 1).count("<h1>Bánh Hoa</h1>") for a in ("/files/a.jpg", "")], [1, 1])

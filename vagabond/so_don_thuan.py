@@ -46,8 +46,6 @@ NGUON = (
 	# v975: đơn trong sổ đơn ERP không tới từ chat, web: Sales lên ngoài chat, đơn tặng.
 	("tay", "Sales lên"),
 	("pancake", "Pancake"),
-	# v1097: chuyến chở hàng giữa các kho cũng cần người giao, nên nằm chung danh sách.
-	("dieu_chuyen", "Điều chuyển kho"),
 )
 NHAN_NGUON = dict(NGUON)
 
@@ -65,7 +63,7 @@ NHOM = (
 # Các ô của Vận đơn mà màn cần để làm việc giao hàng ngay trên dòng và trong đơn.
 O_VAN_DON = ("name", "ma_don", "trang_thai", "kenh", "shipper", "diem_pickup", "dia_chi", "lat", "lng", "booking_id",
 	"tracking_url", "ly_do_loi", "chuyen", "tien_thu_ho", "da_doi_soat", "goi_truoc", "chup_truoc", "tre_khung_gio", "bao_quan",
-	"so_kien", "kiem_hop_luc", "roi_bep_luc", "la_dieu_chuyen", "dia_chi_lay", "chung_tu_goc", "tt_chung_tu")
+	"so_kien", "kiem_hop_luc", "roi_bep_luc")
 
 # Cửa sổ đọc mặc định: 7 ngày đã qua tới 60 ngày tới. Màn cho chọn ngày lẻ.
 NGAY_LUI = 7
@@ -77,7 +75,7 @@ KHOANG_TOI_DA = 92
 DAU_CUA_HANG = ("Nhận tại quầy:", "Cửa hàng làm và giao:")
 
 # Màn gốc của từng nguồn (khoá điều hướng của app /bep).
-MAN_GOC = {"chat": "HTK", "web": "VD", "tay": "VD", "pancake": "VD", "quay": "DGQ", "dat_truoc": "DDT", "si": "BSI", "dieu_chuyen": "VD"}
+MAN_GOC = {"chat": "HTK", "web": "VD", "tay": "VD", "pancake": "VD", "quay": "DGQ", "dat_truoc": "DDT", "si": "BSI"}
 
 
 def bo_dau(s):
@@ -320,6 +318,32 @@ def gop_van_don(rows, ds_vd):
 	return ra
 
 
+def gop_si(rows, ds_vd):
+	"""Ghép vận đơn vào dòng đơn sỉ cùng phiếu đặt. Vận đơn không có dòng đơn (người xem không có quyền
+	đơn sỉ) đứng riêng một dòng. THUẦN.
+
+	Đơn đã huỷ giữ Đã huỷ; vận đơn đã huỷ coi như chưa có, đơn có hoá đơn mà vận đơn huỷ (chua_toi)
+	thì vẫn Cần phân công. Còn lại việc giao theo vận đơn: hoá đơn xuất
+	lúc bánh rời kho nên có hoá đơn chưa phải là đã tới quán. Đã giao mà chưa có hoá đơn thì vào Cần xử
+	lý để không sót hoá đơn."""
+	theo = {v["don_si"]: v["dong"] for v in ds_vd or [] if v["dong"].get("nhan_tt") != "Huỷ"}
+	ra = []
+	for r in rows or []:
+		v = theo.pop(r.get("mo"), None)
+		if v and r.get("tt") != "da_huy":
+			co_hd = r.get("tt") == "da_giao"
+			r = dict(r, vd=v["vd"], vdo=v.get("vdo"), gio=v.get("gio") or r.get("gio"), dia_chi=v.get("dia_chi") or "",
+				sdt=v.get("sdt") or "")
+			if v["tt"] == "da_giao" and not co_hd:
+				r.update({"tt": "can_xu", "nhan_tt": "Đã giao, chưa xuất hoá đơn", "cho_hoa_don": 1})
+			elif v["tt"] == "can_xu" or co_hd:
+				r.update({"tt": v["tt"], "nhan_tt": NHAN_TT.get(v["tt"], "")})
+		elif r.get("chua_toi") and r.get("tt") == "da_giao":
+			r = dict(r, tt="cho_giao", nhan_tt=NHAN_TT["cho_giao"])
+		ra.append(r)
+	return ra + list(theo.values())
+
+
 def ap_phieu_dat(r, tien, da_giao, tien_mat):
 	"""Đơn chat lên thẳng ERP (v747, mã CHT) không có Van Don: tổng, còn phải thu
 	và huỷ đọc từ phiếu đặt qua don_chat_erp.tom_tat (MỘT nguồn tiền của đơn chat
@@ -426,7 +450,7 @@ def tong_mon(rows):
 	"""Số bánh cần chuẩn bị theo món, bỏ đơn huỷ: [{ma, ten, sl}] nhiều trước."""
 	dem = {}
 	for r in rows or []:
-		if r.get("tt") == "da_huy" or r.get("nguon") == "dieu_chuyen":
+		if r.get("tt") == "da_huy":
 			continue
 		for m in r.get("mon") or []:
 			k = m.get("ma") or m.get("ten")

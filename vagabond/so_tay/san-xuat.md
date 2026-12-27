@@ -317,6 +317,7 @@ Từ khoá: in thành bộ, in theo bánh, bộ bánh, bộ dùng chung, kẹp g
 - Tờ ráp bánh in công thức cho 1 cái, số bánh cần làm ở góc phải đầu mục. Cột Cân lấy ra thật ghi tổng cho cả số bánh làm.
 - Cột Lấy ở đâu chỉ đúng mục, đúng tờ. Phần bếp khác làm thì ghi tên bếp đó và nằm ở xấp của bếp đó.
 - Bán thành phẩm còn sẵn trong tủ thì gạch chéo cả mục.
+- Góc phải đầu mỗi tờ có ảnh món. Ảnh lấy từ hồ sơ món; thiếu hoặc sai ảnh thì đổi ảnh bìa ở thẻ Bánh.
 - Số bánh làm ra vẫn ghi ở Sổ lệnh sản xuất.
 - Bánh nằm sai bếp: sửa ô Bếp phụ trách trên món. Bánh chưa có công thức thì chưa in được bộ, tên hiện ở cuối danh sách.
 
