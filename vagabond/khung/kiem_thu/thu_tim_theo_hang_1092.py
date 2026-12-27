@@ -71,6 +71,42 @@ def _desk():
 	la("trang 2", [h[0] for h in T.gop_hang([], goi, hang, 1, 1)], ["MON00004"])
 
 
+@ca("v1098 máy tự nhớ hãng từ tên hàng đã mua, bỏ chữ trong tên món, chữ bao bì, dòng máy đoán")
+def _nho_da_mua():
+	ten = ["Kem sữa béo", "Phụ gia bánh mì", "Sữa tươi", None]
+	mua = [("MON00001", "Kem sữa Núi Tuyết 1L x 12 (Hộp)"), ("MON00001", "KEM SỮA HIỆU NÚI TUYẾT"),
+		("MON00004", "Phụ gia Đồng Nội túi 903"), ("MON00004", "Sữa tươi Sai Hãng [Máy đoán Món MON00004, chưa biết 1 Túi]"),
+		("", "Phí giao Tốc Hành"), ("MON00009", "Sữa tươi hộp"), ("MON00009", None)]
+	la("chữ nhớ được", K.chu_da_mua(mua, ten), {"MON00001": "nui tuyet", "MON00004": "dong noi"})
+
+
+@ca("v1098 hãng từng mua của mã đã gom ra cả mã chung, giữ hãng đã khai; tính lại lịch sử một lần rồi nhớ")
+def _nho_vao_bang():
+	kho, dem = {}, []
+
+	class Dem:
+		get_value = staticmethod(lambda k: kho.get(k))
+		set_value = staticmethod(lambda k, v, expires_in_sec=None: kho.update({k: v}) or dem.append(expires_in_sec))
+	hoi = []
+
+	def get_all(dt, **k):
+		hoi.append(k.get("or_filters"))
+		return [frappe._dict(d) for d in DONG]
+	local = type("L", (), {})()
+	with um.patch.object(K.frappe, "cache", lambda: Dem, create=True), um.patch.object(K.frappe, "local", local, create=True), \
+			um.patch.object(K.frappe, "get_all", get_all, create=True), \
+			um.patch.object(K.frappe.db, "has_column", lambda *a: True, create=True), \
+			um.patch.object(K, "_ten_mon_dang_dung", lambda: list(TEN.values())), \
+			um.patch.object(K, "_ten_da_mua", lambda: [("MON00002", "Kem Núi Tuyết"), ("MON00005", "Kem Gió Biển")]):
+		h = K.hang_cua_mon()
+		la("mã chung", h["MON00001"], "Hãng Sao; Biển Xanh; Đồng Nội; nui tuyet; gio bien")
+		la("mã chưa khai hãng", h["MON00005"], "gio bien")
+		la("hỏi cả mã chỉ có lịch sử mua", hoi[0][1], ["name", "in", ["MON00002", "MON00005"]])
+		local.vgb_hang_cua_mon = None
+		K.hang_cua_mon()
+	la("chỉ tính một lần, nhớ 30 phút", dem, [1800])
+
+
 @ca("v1092 lọc tại chỗ ở máy chủ (Tồn kho, tìm hàng xuất kho) nhận hãng")
 def _loc_py():
 	r = [{"ten": "Kem sữa béo", "ma": "MON00001", "hang": "Biển Xanh", "ton": 1}, {"ten": "Bột", "ma": "MON00009", "ton": 1}]

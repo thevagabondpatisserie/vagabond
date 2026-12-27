@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1098
+- Tìm mã hàng trong ô chọn: gõ vài chữ đầu
+Mới: Máy tự nhớ hãng của mọi món từng mua, gõ tên hãng là ra món mà không cần ai khai. | Tìm mã hàng trong ô chọn: gõ vài chữ đầu
+
 ## v1094
 - Tìm mã hàng trong ô chọn: gõ vài chữ đầu
 - Gom mã theo hãng về một mã chung
