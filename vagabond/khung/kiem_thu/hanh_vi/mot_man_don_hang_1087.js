@@ -1,9 +1,9 @@
-/* Ca kiểm HÀNH VI v1085 (anh Việt 27/12/2026): Vận đơn gộp vào màn Đơn hàng.
+/* Ca kiểm HÀNH VI v1087 (anh Việt 27/12/2026): Vận đơn gộp vào màn Đơn hàng.
  *
  * NẠP THẬT vào node với DOM giả: TOÀN BỘ 01-khung-app.js, 12-van-don.js, 15-khuon-danh-sach.js,
  * 63-don-dat-truoc.js. Bấm nút, bấm dòng bằng sự kiện click thật; chỉ giả biên API. Dữ liệu giả.
  *
- * Chạy:  node vagabond/khung/kiem_thu/hanh_vi/mot_man_don_hang_1085.js
+ * Chạy:  node vagabond/khung/kiem_thu/hanh_vi/mot_man_don_hang_1087.js
  */
 'use strict';
 var fs = require('fs');
@@ -82,10 +82,10 @@ function napApp(vai, rong) {
     'var root = document.getElementById("vgb");',
     'function h(s) { return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }',
     'function dSkin() {} function vgbCss() {} function busy() {} function errMsg(e) { return (e && e.message) || ""; } function today() { return "2026-11-20"; }',
-    'function isSales() { return hasRole("Sales User"); } function srchBox() { return ""; } function dateRow() { return ""; } function locTim() { return ""; } function locHang() { return ""; }',
+    'function isSales() { return hasRole("Sales User"); } function srchBox() { return ""; } function dateRow() { return ""; }',
     'async function scrHome() { frame(APPNAME, "<div>trang chu</div>"); }',
   ].concat(['money', 'dmy', 'anhMon', 'vgbChuan', 'vgbKhop', 'addDays'].map(function (x) { return layHam(doc('00-nen.js'), x); }))
-    .concat([layHam(doc('09-tinh-tien-quay.js'), 'posChipNut'), layHam(doc('13-khuyen-mai.js'), 'kmHangChip')]).join('\n'), g);
+    .concat([layHam(doc('09-tinh-tien-quay.js'), 'posChipNut'), layHam(doc('09-tinh-tien-quay.js'), 'locTim'), layHam(doc('09-tinh-tien-quay.js'), 'locHang'), layHam(doc('13-khuyen-mai.js'), 'kmHangChip')]).join('\n'), g);
   ['01-khung-app.js', '12-van-don.js', '15-khuon-danh-sach.js', '63-don-dat-truoc.js'].forEach(function (t) { vm.runInContext(doc(t), g, { filename: t }); });
   /* Màn đi tới: chỉ ghi tên và mã, có ca riêng cho từng màn. */
   vm.runInContext('var __den = []; S.user = "toi@vi-du.test";' + ['scrVdView', 'scrVdGoiXe', 'scrDonSiWebCt', 'scrVdCod', 'scrVdTuyen', 'ddeMoQr'].map(function (x) {

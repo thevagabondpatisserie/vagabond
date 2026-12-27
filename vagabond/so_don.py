@@ -369,6 +369,9 @@ def danh_sach(tu=None, den=None):
 	for r in rows:
 		if not r.get("anh"):
 			r["anh"] = next((anh[m["ma"]] for m in r["mon"] if m.get("ma") in anh), "")
+		# v1084: bảng xem đơn vẽ ảnh từng món (bánh, dĩa, nĩa, mua thêm), không chỉ ảnh đầu dòng.
+		for m in r["mon"]:
+			m["anh"] = anh.get(m.get("ma")) or ""
 	from vagabond import diem_ban
 
 	cua_toi = diem_ban.diem_cua_nguoi(diem_ban.ds(), frappe.session.user)

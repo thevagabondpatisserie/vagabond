@@ -12,6 +12,20 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1087
+- Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
+- Đơn hàng: giao nhiều đơn cùng lúc
+- Tạo vận đơn và giao bánh cho khách
+- Gọi xe GreenSM hoặc Ahamove cho vận đơn
+Mới: Vận đơn và Quản lý đơn hàng đặt trước gộp thành một màn Đơn hàng. Mỗi đơn một dòng, có sẵn nút của việc kế tiếp: Phân công, Gọi xe, Khách đã lấy, Gửi lại mã QR. | Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
+Mới: Sáu ô số ở đầu màn cho biết còn mấy đơn cần xử lý, chờ trả tiền, cần phân công, khách tự lấy, đang giao, đã giao; bấm ô nào chỉ còn đơn đó. | Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
+Sửa: Gộp chuyến, Xếp tuyến, In phiếu, Đối soát COD nằm trong nút Giao nhiều đơn. | Đơn hàng: giao nhiều đơn cùng lúc
+Việc Sales / Quầy: Mở Bán hàng, ô Đơn hàng để phân công và theo dõi giao hàng, không cần mở Vận đơn nữa. Nhân viên giao hàng vẫn dùng màn Vận đơn như cũ. | Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
+
+## v1084
+- Web đặt bánh: dĩa, nĩa tặng kèm thành món trên Pancake
+Mới: Biên nhận của khách trên web hiện ảnh dĩa giấy, nĩa gỗ và phụ kiện mua thêm, mỗi món một dòng. Bảng xem đơn ở Quản lý đơn hàng đặt trước cũng hiện ảnh từng món. | Web đặt bánh: dĩa, nĩa tặng kèm thành món trên Pancake
+
 ## v1082
 - Chat tư vấn khách: tên người đặt tự điền kèm Anh, Chị
 - Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm
@@ -1110,7 +1124,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Lô chi MB: MB trừ cả lô một dòng sao kê
 
 ## v860
-- Quản lý đơn hàng đặt trước: mọi đơn theo ngày nhận và điểm bán
+- Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
 
 ## v859
 - Kế hoạch mua hàng cho bánh theo mùa
@@ -1156,8 +1170,8 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Ghi nhận hết thử việc của người chuyển từ iPOS
 
 ## v840
-- Sửa đơn chat ngay ở Quản lý đơn hàng đặt trước
-- Quản lý đơn hàng đặt trước: mọi đơn theo ngày nhận và điểm bán
+- Sửa đơn chat ngay ở màn Đơn hàng
+- Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
 
 ## v839
 - Xuất hoá đơn công ty (hoá đơn đỏ, VAT) cho khách
@@ -1194,7 +1208,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Bánh mùa Giáng sinh trên web: sốt chấm và lịch nhận
 
 ## v822
-- Quản lý đơn hàng đặt trước: mọi đơn theo ngày nhận và điểm bán
+- Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
 
 ## v821
 - Lời mời thêm ngày sinh nhận quà (banner Mời vào Club)
@@ -1439,7 +1453,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Nối tin Facebook, Instagram, Zalo vào Chat tư vấn khách
 
 ## v748
-- Quản lý đơn hàng đặt trước: mọi đơn theo ngày nhận và điểm bán
+- Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
 
 ## v747
 - Chat tư vấn khách: lên đơn thẳng vào ERP, mã đơn VGB

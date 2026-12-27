@@ -325,6 +325,9 @@ def _ds_khac():
 	la("ảnh món", theo["91009"]["anh"], "/files/a.jpg")
 	dc = [r for r in kq["rows"] if r["nguon"] == "dieu_chuyen"]
 	la("điều chuyển kho là nguồn riêng, không tiền thu, cần phân công", [(r["khoa"], r["thu"], r["nhom"], r["vd"]) for r in dc], [("dieu_chuyen:VD-DC", None, "gan", "VD-DC")])
+	la("v1084 ảnh từng món, đơn Pancake tay", [m["anh"] for m in theo["91009"]["mon"]], ["/files/a.jpg"])
+	la("v1084 ảnh từng món, đơn chat", [m["anh"] for m in theo["91001"]["mon"]], ["/files/a.jpg"])
+	la("v1084 món chưa có ảnh thì ô rỗng", [m["anh"] for m in theo["91005"]["mon"]], [""])
 	dung("không có nháp", "DHT-3" not in theo)
 	dung("đơn 70 ngày ngoài khoảng mặc định", "91003" not in theo)
 	la("web tại quầy theo điểm", (theo["DW-3"]["nguon"], theo["DW-3"]["diem"], theo["DW-3"]["tt"]), ("quay", "TCV", "can_xu"))

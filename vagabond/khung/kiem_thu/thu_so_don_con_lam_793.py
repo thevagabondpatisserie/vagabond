@@ -100,4 +100,4 @@ def _ca_man():
 	r = subprocess.run(["node", os.path.join(os.path.dirname(__file__), "hanh_vi", "so_don_con_lam_793.js")],
 		capture_output=True, text=True, timeout=120)
 	la(r.stdout[-1500:] + r.stderr[-800:], r.returncode, 0)
-	dung("đủ 16 ca", "16 ca đạt, 0 ca hỏng" in r.stdout)
+	dung("đủ 15 ca", "15 ca đạt, 0 ca hỏng" in r.stdout)

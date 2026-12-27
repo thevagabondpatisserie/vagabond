@@ -1,4 +1,4 @@
-/* Màn Đơn hàng (v745 Quản lý đơn hàng đặt trước, v1085 gộp Vận đơn): chụp màn bằng ĐÚNG app_bep.js với máy chủ giả.
+/* Màn Đơn hàng (v745 Quản lý đơn hàng đặt trước, v1087 gộp Vận đơn): chụp màn bằng ĐÚNG app_bep.js với máy chủ giả.
  * Dữ liệu bịa (tên, số điện thoại, món, tiền), không lấy từ site thật. Giờ máy chụp cố định
  * 20/11/2026 09:30, nên ngày nhận dưới đây quanh mốc đó.
  *
@@ -65,6 +65,10 @@ function canh(ten, lam) { return { ten: ten, cho: '.gwrap', du_lieu: DU_LIEU, mo
 module.exports = [
   canh('so-don'),
   canh('so-don-cuon', async function (t) { await t.evaluate(function () { var s = document.querySelector('[data-sddthe]'); if (s) s.scrollIntoView(); }); }),
+  canh('so-don-cuon-dang-xem', async function (t) { await bamDon(t, 'VGB-1047'); await t.mouse.move(300, 500); await t.mouse.wheel(0, 700); await t.waitForTimeout(500);
+    /* Máy tính: danh sách cuộn, khung đơn đang xem phải còn trên màn. */
+    var o = await t.evaluate(function () { var e = document.getElementById('sddCt'), d = document.querySelector('[data-sddthe]'); return innerWidth > 1000 ? [d.getBoundingClientRect().top, e.getBoundingClientRect().top] : null; });
+    if (o && (o[0] > 0 || o[1] < 0 || o[1] > 300)) throw new Error('khung đơn không đứng yên khi cuộn: ' + o.join(' ')); }),
   canh('so-don-loc', async function (t) { await t.click('[data-sddso="gan"]'); }),
   canh('so-don-chi-tiet', async function (t) { await bamDon(t, 'VGB-1047'); }),
   canh('so-don-dieu-chuyen', async function (t) { await bamDon(t, 'PXC-26-11-0007'); }),

@@ -107,7 +107,7 @@ function napApp() {
   ].join('\n'), g);
   vm.runInContext(doc('01-khung-app.js'), g, { filename: '01-khung-app.js' });
   vm.runInContext(doc('15-khuon-danh-sach.js'), g, { filename: '15-khuon-danh-sach.js' });
-  /* Phần giao hàng nằm ở 12-van-don.js, có ca riêng (mot_man_don_hang_1085.js). */
+  /* Phần giao hàng nằm ở 12-van-don.js, có ca riêng (mot_man_don_hang_1087.js). */
   vm.runInContext('var VD_HANG_XE = [], VD_GOI_XE = {}; function isSales() { return true; } function vdTuLamMoi() {} function vdBatViTri() {} function vdCoTheoDoi() { return false; }', g);
   vm.runInContext(doc('63-don-dat-truoc.js'), g, { filename: '63-don-dat-truoc.js' });
   vm.runInContext('hasRole = function () { return true; };', g);
@@ -141,7 +141,7 @@ async function chuanBi(a) {
   await a.g.reset(a.g.scrHome);
   a.g.go(a.g.scrSoDonDatTruoc); await nghi();
   dung('màn mở, có thẻ đầu màn', !!a.tl.querySelector('[data-sddcon]'), a.tl.getElementById('vgb').textContent.slice(0, 300));
-  /* v1085: mở màn là đơn hôm nay, mọi điểm (24 + 2). */
+  /* v1087: mở màn là đơn hôm nay, mọi điểm (24 + 2). */
   la('mở màn: phạm vi hôm nay', phamVi(a), ['9 đơn còn phải làm', 'trong 26 đơn hôm nay, mọi điểm']);
   la('sáu ô số, không có ô Đã huỷ', a.tl.querySelectorAll('[data-sddso]').map(function (x) { return x.textContent; }),
     ['2Cần xử lý', '1Chờ trả tiền', '6Cần phân công', '0Khách tự lấy', '0Đang giao', '16Đã giao']);
