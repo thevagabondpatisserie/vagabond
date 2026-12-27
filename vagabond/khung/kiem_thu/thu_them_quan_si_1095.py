@@ -104,6 +104,10 @@ def _():
 	r1, _g = _chay(kho)
 	r2, _g = _chay(kho)
 	la("cùng bản ghi", [r1.name, r2.name, len(kho.chen)], [r1.name, r1.name, 1])
+	la("không trả khoá nội dung", "bam_noi_dung" in r1, False)
+	nem("Codex PR 1084: cùng mã lần gửi mà Sales đã sửa tên, số thì báo, không âm thầm trả bản cũ",
+		lambda: _chay(kho, dict(OK, ten_quan="Tên đã sửa", sdt="0900 000 456")))
+	la("vẫn một bản ghi", len(kho.chen), 1)
 	r3, _g = _chay(kho, dict(OK, ten_quan="Tên khác"), ma=MA.replace("a456", "b456"))
 	la("số đang chờ duyệt: mở đăng ký đó", [r3.name, r3.get("da_co"), len(kho.chen)], [r1.name, 1, 1])
 	kho = _Kho(khach=[{"name": "KH-SI-1", "customer_name": "Quán Thử", "vgb_si_web": 1, "vgb_si_sdt": "0900000123"}])

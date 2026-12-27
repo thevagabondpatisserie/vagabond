@@ -1463,12 +1463,19 @@ def them_quan(du_lieu, ma_lan_gui):
 		frappe.throw(str(e))
 	dk["nhu_cau"] = NHU_CAU_SALES
 	ten = hashlib.sha256(("bsi_dk:" + ma_lan_gui).encode()).hexdigest()[:40]
+	dau = hashlib.sha256(json.dumps(dk, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 	truong = ["name", "ten_quan", "mst", "sdt", "loai_hinh", "luong_tuan", "ghi_chu", "trang_thai", "khach", "xu_ly",
-		"creation", "nhu_cau"]
-	if not frappe.db.exists(DT_DK, ten):
+		"creation", "nhu_cau", "bam_noi_dung"]
+	if frappe.db.exists(DT_DK, ten):
+		# Codex PR 1084: lần gửi trước đã lưu mà màn không nhận được trả lời, Sales sửa rồi gửi lại cùng mã:
+		# không âm thầm trả bản cũ như thể đã lưu thông tin mới.
+		if frappe.db.get_value(DT_DK, ten, ["bam_noi_dung"], as_dict=True).bam_noi_dung != dau:
+			frappe.throw("Quán này đã được thêm với thông tin lần gửi trước. Đóng sheet, mở đăng ký ở tab Chờ duyệt để xem.")
+	else:
 		cho = frappe.get_all(DT_DK, filters={"sdt": dk["sdt"], "trang_thai": "Chờ duyệt"}, fields=truong,
 			order_by="creation desc", limit_page_length=1)
 		if cho:
+			cho[0].pop("bam_noi_dung", None)
 			return frappe._dict(cho[0], luc=str(cho[0].creation or "")[:16], da_co=1)
 		khac = frappe.get_all("Customer", filters={"vgb_si_web": 1, "vgb_si_sdt": dk["sdt"]},
 			fields=["name", "customer_name"], limit_page_length=1)
@@ -1476,12 +1483,12 @@ def them_quan(du_lieu, ma_lan_gui):
 			frappe.throw("Số %s đã là số đặt sỉ của %s. Mở thẻ Khách đang đặt để xem quán." % (
 				dk["sdt"], khac[0].customer_name or khac[0].name))
 		d = frappe.get_doc(dict(dk, doctype=DT_DK, name=ten, trang_thai="Chờ duyệt",
-			bam_noi_dung=hashlib.sha256(json.dumps(dk, sort_keys=True, ensure_ascii=False).encode()).hexdigest(),
-			xu_ly="Sales thêm quán ở màn Khách sỉ web."))
+			bam_noi_dung=dau, xu_ly="Sales thêm quán ở màn Khách sỉ web."))
 		d.flags.sales_them = True
 		d.insert(ignore_permissions=True)
 		frappe.db.commit()
 	r = frappe.db.get_value(DT_DK, ten, truong, as_dict=True)
+	r.pop("bam_noi_dung", None)
 	r["luc"] = str(r.creation or "")[:16]
 	return r
 
