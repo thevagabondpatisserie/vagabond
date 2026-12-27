@@ -132,7 +132,7 @@ def _dong(**k):
 		"nguoi_gui": "", "gui_luc": None, "link": "", "ma_google": "accounts/1/locations/2/reviews/R1", "dia_diem": HS["ma"], "nhat_ky": "", "khoa": T.khoa("accounts/1/locations/2/reviews/R1")}, **k)
 
 
-def _gui(dong, google, chu="Cảm ơn Quý khách", thay_luc="", bay_gio=datetime.datetime(2026, 12, 28, 9, 0)):
+def _gui(dong, google, chu="Cảm ơn Quý khách", thay="", bay_gio=datetime.datetime(2026, 12, 28, 9, 0)):
 	"""Chạy D.gui với một dòng giả và một Google giả. google(pt, đường, thân) trả JSON hoặc ném LoiDang."""
 	goi, chot, co_khoa = [], [], []
 
@@ -155,7 +155,7 @@ def _gui(dong, google, chu="Cảm ơn Quý khách", thay_luc="", bay_gio=datetim
 			um.patch.object(db, "get_value", doc, create=True), um.patch.object(db, "set_value", ghi, create=True), \
 			um.patch.object(db, "commit", lambda: chot.append(1), create=True):
 		try:
-			kq = D.gui("DGG-1", chu, thay_luc)
+			kq = D.gui("DGG-1", chu, thay)
 		except Exception as e:
 			kq = {"nem": str(e)}
 	return kq, goi, dong, chot, co_khoa
@@ -178,9 +178,14 @@ def _gui_da_co():
 	co = _rv(reviewReply={"comment": "Câu của người khác", "updateTime": "2026-12-28T01:00:00Z"})
 	kq, goi, d, _, _ = _gui(_dong(), lambda pt, u, t: co if pt == "GET" else {"comment": t["comment"]})
 	la("không gửi, trả câu đang có", ([g[0] for g in goi], kq["ok"], kq["da_co"], kq["dong"]["tra_loi"]), (["GET"], 0, 1, "Câu của người khác"))
-	kq, goi, d, _, _ = _gui(_dong(), lambda pt, u, t: co if pt == "GET" else {"comment": t["comment"]}, thay_luc="2026-12-28 08:00:00")
+	kq, goi, d, _, _ = _gui(_dong(), lambda pt, u, t: co if pt == "GET" else {"comment": t["comment"]}, thay="Câu của người khác")
 	la("đã xem thì thay", ([g[0] for g in goi], kq["ok"], d["tra_loi"]), (["GET", "PUT"], 1, "Cảm ơn Quý khách"))
 	dung("nhật ký ghi sửa", "sửa câu trả lời" in d["nhat_ky"])
+	# Hai câu lên trong cùng một giây: người bấm mới xem câu đầu thì câu thứ hai không bị thay ngầm (Codex #1108).
+	sau = _rv(reviewReply={"comment": "Câu thứ hai", "updateTime": "2026-12-28T01:00:00.900Z"})
+	dau = dict(trang_thai=T.XONG, tra_loi="Câu đầu", tra_loi_luc=datetime.datetime(2026, 12, 28, 8, 0))
+	kq, goi, d, _, _ = _gui(_dong(**dau), lambda pt, u, t: sau if pt == "GET" else {"comment": t["comment"]}, thay="Câu đầu")
+	la("cùng giây vẫn báo", ([g[0] for g in goi], kq["ok"], kq.get("da_co"), kq["dong"]["tra_loi"]), (["GET"], 0, 1, "Câu thứ hai"))
 
 
 @ca("v1127 gửi hai lần: lần sau thấy đúng câu đó thì không gửi lại, kể cả khi Google chưa kịp trả bản mới")
@@ -200,9 +205,9 @@ def _gui_ban_cu():
 	a_luc, b_luc = datetime.datetime(2026, 12, 28, 8, 0), datetime.datetime(2026, 12, 28, 8, 59)
 	co_a = _rv(reviewReply={"comment": "Câu A", "updateTime": "2026-12-28T01:00:00Z"})
 	vua = dict(trang_thai=T.XONG, tra_loi="Câu B", tra_loi_luc=b_luc, gui_luc=b_luc)
-	kq, goi, d, _, _ = _gui(_dong(**vua), lambda pt, u, t: co_a if pt == "GET" else {"comment": t["comment"]}, chu="Câu C", thay_luc=str(a_luc))
+	kq, goi, d, _, _ = _gui(_dong(**vua), lambda pt, u, t: co_a if pt == "GET" else {"comment": t["comment"]}, chu="Câu C", thay="Câu A")
 	la("không gửi, đưa câu B cho xem", ([g[0] for g in goi], kq["ok"], kq.get("da_co"), kq["dong"]["tra_loi"]), (["GET"], 0, 1, "Câu B"))
-	kq, goi, d, _, _ = _gui(_dong(**vua), lambda pt, u, t: co_a if pt == "GET" else {"comment": t["comment"]}, chu="Câu C", thay_luc=str(b_luc))
+	kq, goi, d, _, _ = _gui(_dong(**vua), lambda pt, u, t: co_a if pt == "GET" else {"comment": t["comment"]}, chu="Câu C", thay="Câu B")
 	la("đã xem B thì thay được", ([g[0] for g in goi], kq["ok"], d["tra_loi"]), (["GET", "PUT"], 1, "Câu C"))
 	bay_gio = datetime.datetime(2026, 12, 28, 9, 0)
 	bg = lambda chu, luc: {"tra_loi": chu, "tra_loi_luc": luc}
@@ -270,6 +275,28 @@ def _ma_khong_mat():
 		dung("về màn Đánh giá", frappe.local.response["location"].startswith("/bep/danh-gia-google?gg="))
 		mxh._ve_man("Đã nối", "https://la.example")
 		dung("nơi về lạ thì về Bài đăng", frappe.local.response["location"].startswith("/bep/bai-dang-mang-xa-hoi?gg="))
+
+
+@ca("v1127 hạn giữ nội dung khách vẫn chạy khi lượt đọc đầu dở dang rồi mất kết nối, hay Google trả lỗi lạ (Codex #1108)")
+def _don_du():
+	xep, don, ghi = [], [], []
+
+	def no(*a, **k):
+		raise ValueError("lạ")
+	with um.patch.object(D, "da_noi", lambda: False), um.patch.object(D, "_doc_tt", lambda: {}), um.patch.object(D, "_ghi_tt", ghi.append), \
+			um.patch.object(D, "_don", lambda *a, **k: don.append(a[1])), um.patch.object(D, "now_datetime", lambda: datetime.datetime(2026, 12, 28, 9, 0)), \
+			um.patch.object(frappe, "enqueue", lambda *a, **k: xep.append(a), create=True), um.patch.object(frappe, "log_error", lambda **k: None, create=True), \
+			um.patch.object(frappe, "get_traceback", lambda: "", create=True), um.patch.object(frappe.db, "rollback", lambda: None, create=True):
+		with um.patch.object(D, "_con_giu", lambda: True, create=True):
+			D.quet_nen()
+		la("chưa nối, chưa có mốc, còn nội dung: vẫn xếp lượt dọn", len(xep), 1)
+		with um.patch.object(D, "_con_giu", lambda: False, create=True):
+			D.quet_nen()
+		la("không còn gì thì khỏi xếp", len(xep), 1)
+		with um.patch.object(D, "_tok", lambda: ""):
+			la("không có mã kết nối", (D._quet(), don), ({"chua_noi": 1}, [[]]))
+		with um.patch.object(D, "_tok", lambda: "T"), um.patch.object(mxh, "_gg_ds_dia_diem", no):
+			dung("lỗi lạ: báo trên màn, vẫn dọn", "chưa đọc được" in D._quet().get("loi", "") and len(don) == 2 and ghi)
 
 
 @ca("v1127 lịch 15 phút, mã việc AI có trần chi tự động, doctype chỉ máy ghi và không ai sửa trên Desk")

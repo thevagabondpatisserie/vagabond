@@ -137,7 +137,7 @@ ca('bấm Gửi: hỏi lại trước; không đồng ý thì không gửi; đ�
   g.ra.k.con.dggChu.value = 'Gọi 0900 000 000 giúp chúng tôi';
   await bam(g, 'data-dgggui');
   var c = g.ra.api.filter(function (x) { return x[0] === 'gui'; });
-  dung('gửi một lần đúng câu', c.length === 1 && c[0][1].chu === 'Gọi 0900 000 000 giúp chúng tôi' && c[0][1].thay_luc === '');
+  dung('gửi một lần đúng câu', c.length === 1 && c[0][1].chu === 'Gọi 0900 000 000 giúp chúng tôi' && c[0][1].thay === '');
   dung('nhắc số điện thoại', g.ra.hoi[0].indexOf('số điện thoại') >= 0);
   dung('lùi về', g.ra.back === 1);
   g.ra.k.con.dggChu.value = '  ';
@@ -188,7 +188,7 @@ ca('AI đang soạn thì không gửi được; đang hỏi lại thì không so
   dung('ô giữ nguyên câu đã xác nhận', g.ra.k.con.dggChu === o && o.value === 'Câu soạn sẵn');
   thaHoi(true); await p;
   var c = g.ra.api[g.ra.api.length - 1];
-  dung('gửi đúng câu đã xác nhận, không nhận là đã xem câu mới về', c[0] === 'gui' && c[1].chu === 'Câu soạn sẵn' && c[1].thay_luc === '');
+  dung('gửi đúng câu đã xác nhận, không nhận là đã xem câu mới về', c[0] === 'gui' && c[1].chu === 'Câu soạn sẵn' && c[1].thay === '');
   g = moi(function () { return dong(); }, false);
   await g.scrDggMo('DGG-1', dong()); await bam(g, 'data-dgggui');
   dung('không đồng ý thì mở khoá ô', g.ra.k.con.dggChu.readOnly === false);
@@ -230,7 +230,7 @@ ca('Google đã có câu khác lúc bấm Gửi: không lùi, hiện câu đó, 
   await bam(g, 'data-dgggui');
   dung('ở lại', g.ra.back === 0 && g.ra.k.con.dggChu.value === 'Câu của tôi' && g.ra.k.con.dggThan.innerHTML.indexOf('Câu người khác') >= 0);
   await bam(g, 'data-dgggui');
-  dung('lần sau báo rõ đã xem câu nào', g.ra.api[g.ra.api.length - 1][1].thay_luc === '2026-12-27 10:00:00');
+  dung('lần sau báo rõ đã xem câu nào', g.ra.api[g.ra.api.length - 1][1].thay === 'Câu người khác');
 });
 ca('đánh giá đã gỡ: không còn ô trả lời', async function () {
   var g = moi(function () { return dong({ trang_thai: 'Đã gỡ trên Google', mau: 'x', noi_dung: '', ten_khach: '', nhap: '' }); });

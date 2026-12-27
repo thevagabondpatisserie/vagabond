@@ -81168,12 +81168,12 @@ async function scrDggMo(ma, r) {
       var chu = o().value.trim();
       if (!chu) { toast('Chưa có câu trả lời. Gõ hoặc bấm AI soạn rồi gửi.', 4000); return; }
       /* Khoá ô và nhớ câu trên Google đang thấy TRƯỚC khi hỏi: bản mới về lúc hộp hỏi còn mở không đổi được gì. */
-      var nh = dggNhac(chu), thay = r.tra_loi_luc || '', thoi = function () { ban = ''; if (o()) o().readOnly = false; };
+      var nh = dggNhac(chu), thay = r.tra_loi || '', thoi = function () { ban = ''; if (o()) o().readOnly = false; };
       ban = 'gui'; o().readOnly = true;
       if (!(await hoiCo('Gửi lên Google?', 'Mọi người xem hồ sơ của tiệm trên Google đều đọc được câu này.' + (r.tra_loi ? ' Câu đang có trên Google sẽ được thay.' : '') + (nh ? '\n\n' + nh : ''), 'Gửi lên Google'))) return thoi();
       clearTimeout(hen); t.disabled = true; t.textContent = 'Đang gửi...';
       try {
-        var kq = await api(DGG_P + 'gui', { ten: ma, chu: chu, thay_luc: thay });
+        var kq = await api(DGG_P + 'gui', { ten: ma, chu: chu, thay: thay });
         toast(kq.bao, kq.ok ? 3000 : 6000);
         if (!k.isConnected) return;
         if (kq.ok) { daGo = false; return back(); }

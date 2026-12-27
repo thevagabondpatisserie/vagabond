@@ -184,9 +184,16 @@ def quet(chi_nhanh=0):
 		frappe.db.sql("select release_lock(%s)", KHOA_QUET)
 
 
+def _con_giu():
+	"""Còn giữ nội dung khách nào không? Không nhìn mốc đọc xong lần đầu: lượt đầu dở dang cũng đã có nội dung."""
+	return bool(frappe.db.get_value("DocType", DT, "name")
+		and frappe.get_all(DT, or_filters=[[o, "!=", ""] for o in O_KHACH], pluck="name", limit_page_length=1))
+
+
 def quet_nen():
-	"""Nhịp 15 phút: chưa nối Google thì bỏ qua cho nhẹ, đã nối thì xếp lượt đọc vào hàng đợi dài."""
-	if da_noi() or _doc_tt().get("moc"):
+	"""Nhịp 15 phút: đã nối Google thì xếp lượt đọc vào hàng đợi dài. Chưa nối mà còn giữ nội dung khách thì vẫn xếp
+	để dọn đúng hạn; không có gì thì bỏ qua cho nhẹ."""
+	if da_noi() or _con_giu():
 		frappe.enqueue("vagabond.danh_gia_google.quet", queue="long", timeout=1200, job_id="vgb-danh-gia-google", deduplicate=True)
 
 
@@ -198,8 +205,7 @@ def _quet(chi_nhanh=0):
 	try:
 		tok = _tok()
 		if not tok:
-			if tt.get("moc"):
-				_don(bay_gio, [])  # mất kết nối thì hạn giữ nội dung vẫn chạy
+			_don(bay_gio, [])  # mất kết nối thì hạn giữ nội dung vẫn chạy
 			return {"chua_noi": 1}
 		ho_so = T.chon_ho_so(mxh._gg_ds_dia_diem(tok, cau_loi=_cau_loi))
 	except mxh.LoiDang as e:
@@ -207,6 +213,13 @@ def _quet(chi_nhanh=0):
 		_ghi_tt(tt)
 		_don(bay_gio, [])
 		return {"loi": e.chu}
+	except Exception:
+		frappe.db.rollback()
+		frappe.log_error(title="Đánh giá Google: đọc danh sách cửa hàng", message=frappe.get_traceback())
+		tt["loi"] = "Hệ thống chưa đọc được danh sách cửa hàng từ Google, quản trị hệ thống xem nhật ký lỗi."
+		_ghi_tt(tt)
+		_don(bay_gio, [])
+		return {"loi": tt["loi"]}
 	day_du = not chi_nhanh and (not tt.get("moc") or tt.get("day_du") != str(bay_gio)[:10])
 	cu = {x.get("ma"): x for x in tt.get("ho_so") or []}
 	ds, loi, du = [], "" if ho_so else "Tài khoản Google đã nối không có hồ sơ nào đã xác minh.", []
@@ -473,9 +486,9 @@ def _ten_toi():
 
 
 @frappe.whitelist(methods=["POST"])
-def gui(ten, chu, thay_luc=""):
-	"""Gửi câu trả lời lên Google, mọi người đều thấy. thay_luc: giờ của câu trả lời người bấm đang nhìn thấy
-	(trống là chưa có câu nào). Trên Google đã có câu khác thì KHÔNG đè, trả da_co để người bấm xem lại."""
+def gui(ten, chu, thay=""):
+	"""Gửi câu trả lời lên Google, mọi người đều thấy. thay: câu trả lời trên Google mà người bấm đang nhìn thấy
+	(trống là chưa có câu nào). So chữ chứ không so giờ: hai câu có thể lên trong cùng một giây. Trên Google đã có câu khác thì KHÔNG đè, trả da_co để người bấm xem lại."""
 	_kiem()
 	from vagabond import mxh
 
@@ -496,14 +509,14 @@ def gui(ten, chu, thay_luc=""):
 		bg = T.ban_ghi(rv, hs)
 		if not bg:
 			raise mxh.LoiDang("Google chưa trả đủ đánh giá này. Thử lại sau vài phút.")
-		co, co_luc = bg["tra_loi"], bg["tra_loi_luc"] or ""
+		co = bg["tra_loi"]
 		if T.google_cu(bg, g, luc):
-			co, co_luc = g.tra_loi, _chu(g.tra_loi_luc)  # vừa gửi xong, Google còn trả bản trước
+			co = g.tra_loi  # vừa gửi xong, Google còn trả bản trước
 		if co == chu and bg["trang_thai"] != T.TU_CHOI:
 			_ghi(bg, luc)
 			frappe.db.set_value(DT, ten, "nhap", "")
 			return {"ok": 1, "bao": "Câu này đã có trên Google.", "dong": _dong(_mot(ten))}
-		if co and co_luc != str(thay_luc or ""):
+		if co and str(co).split() != str(thay or "").split():
 			_ghi(bg, luc)
 			return {"ok": 0, "da_co": 1, "bao": "Đánh giá này vừa có người trả lời. Xem câu đang có trên Google rồi quyết định có thay không.", "dong": _dong(_mot(ten))}
 		try:

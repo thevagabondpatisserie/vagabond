@@ -72,6 +72,10 @@ def _():
 		la("đủ 62 dòng qua hai trang", (len(_cua(hs)), len(goi)), (62, 2))
 		D._doc_ho_so("T", hs, True)
 		la("đọc lại không trùng", len(_cua(hs)), 62)
+		xep = []
+		with patch.object(D, "da_noi", lambda: False), patch.object(frappe, "enqueue", lambda *x, **k: xep.append(x)):
+			D.quet_nen()
+		la("mất kết nối mà còn giữ lời khách thì vẫn xếp lượt dọn", (D._con_giu(), len(xep)), (True, 1))
 		del goi[:]
 		D._doc_ho_so("T", hs, False)
 		la("lượt nhanh dừng ở trang không có gì mới", len(goi), 1)
@@ -139,7 +143,7 @@ def _():
 		la("bấm lần hai không gửi thêm", (D.gui(c["R1"].name, "Trân trọng cảm ơn Quý khách.")["ok"], len([g for g in goi if g[0] == "PUT"])), (1, so))
 		kq = D.gui(c["R2"].name, "Câu khác")
 		la("không đè câu người khác", (kq["ok"], _cua(hs)["R2"].tra_loi), (0, "Câu trả lời thẳng trên Google"))
-		kq = D.gui(c["R2"].name, "Câu khác", kq["dong"]["tra_loi_luc"])
+		kq = D.gui(c["R2"].name, "Câu khác", kq["dong"]["tra_loi"])
 		D._ghi(T.ban_ghi(_rv(hs, 2, reviewReply={"comment": "Câu trả lời thẳng trên Google", "updateTime": _z(-30)}), hs), now_datetime())
 		la("đã xem rồi thì thay được, bản cũ không quay lại", (kq["ok"], _cua(hs)["R2"].tra_loi), (1, "Câu khác"))
 
