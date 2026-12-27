@@ -54,6 +54,7 @@ def _lui(dt, ten, phut):
 def _ve(ba, tien, nd=ND, phut=20):
 	g = _sao_ke(ba, tien, nd).name
 	_lui(N.BT, g, phut)
+	frappe.db.set_value(N.BT, g, "vgb_gio_gd", frappe.db.get_value(N.BT, g, "creation"), update_modified=False)
 	return g
 
 
@@ -107,10 +108,13 @@ def _khong():
 		with patch("vagabond.ung_truoc_don.chu_trong_khoa", lambda *k: {g: "phiếu khác"}):
 			la("đã có chủ", _quet([c], [g]), 0)
 		# Sao kê cũ vừa nạp bù: giờ tạo là bây giờ, nhưng ngân hàng ghi tiền về trước lúc lên đơn.
-		for o, v in (("date", add_to_date(today(), days=-9)), ("vgb_gio_gd", add_to_date(now_datetime(), hours=-5))):
+		# Sao kê nạp từ tệp chỉ có ngày: hôm trước, cùng ngày đều không chắc tiền về sau đơn. Ngày sau hẳn ngày lên đơn thì nối được.
+		len_don = frappe.utils.getdate(frappe.db.get_value(C.DT, c, "creation"))
+		for ten, o in (("có giờ cũ", {"vgb_gio_gd": add_to_date(now_datetime(), hours=-5)}), ("chín ngày trước", {"vgb_gio_gd": None, "date": add_to_date(len_don, days=-9)}),
+				("hôm trước", {"vgb_gio_gd": None, "date": add_to_date(len_don, days=-1)}), ("cùng ngày", {"vgb_gio_gd": None, "date": len_don})):
 			bu = _ve(ba, 123467)
-			frappe.db.set_value(N.BT, bu, o, v, update_modified=False)
-			la("nạp bù khoản cũ, " + o, _quet([c], [bu]), 0)
+			frappe.db.set_value(N.BT, bu, o, update_modified=False)
+			la("nạp bù khoản cũ, " + ten, _quet([c], [bu]), 0)
 		la("mọi đơn còn nguyên", [C.doc(x)["prepaid"] for x in (a, b, c)], [0, 0, 0])
 		la("hết vướng thì nối", (_quet([c], [g]), C.doc(c)["prepaid"]), (1, 123467))
 

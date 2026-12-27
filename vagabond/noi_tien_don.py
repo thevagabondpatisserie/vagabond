@@ -51,12 +51,21 @@ def cach_tra(ghi_chu):
 
 def luc_ve(gio, ngay, tao):
 	"""Tiền thật sự về lúc nào. THUẦN. Dòng nạp bù có giờ tạo là lúc nạp, không phải lúc tiền về (Codex #1103).
-	Không có giờ ngân hàng: ngày ngân hàng trước ngày tạo thì tính cuối ngày đó, cùng ngày thì tính giờ tạo."""
+	Không có giờ ngân hàng thì lấy lúc muộn nhất có thể, để khoản vẫn được tính khi xét phân vân; có tự nối hay không
+	thì hỏi chac_sau."""
 	if gio:
 		return min(gio, tao)
 	if ngay and ngay < tao.date():
 		return datetime.datetime.combine(ngay, datetime.time(23, 59, 59))
 	return tao
+
+
+def chac_sau(g, d):
+	"""Chắc chắn tiền về sau lúc lên đơn. THUẦN. Khoản chỉ có ngày (g["ngay"], sao kê nạp từ tệp) thì ngày ngân hàng phải
+	sau hẳn ngày lên đơn: cùng ngày có thể là tiền về trước đơn (Codex #1104)."""
+	if g.get("co_gio"):
+		return g["luc"] >= d["luc"]
+	return bool(g.get("ngay")) and g["ngay"] > d["luc"].date()
 
 
 def _gio(g, d):
@@ -72,11 +81,11 @@ def chon(dons, gds):
 
 	dons  mọi đơn còn thiếu tiền [{ma, con, luc, tu}]; tu=0 (chọn cách trả khác, đã trả một phần) thì máy không tự
 	      nối nhưng vẫn tính là một đường có thể.
-	gds   mọi khoản chưa có chủ, không mang mã, vào tài khoản ảo chung [{name, tien, luc}]"""
+	gds   mọi khoản chưa có chủ, không mang mã, vào tài khoản ảo chung [{name, tien, luc, co_gio, ngay}]"""
 	ra = {}
 	for g in gds or []:
 		hop = [d for d in dons or [] if _cung(g, d)]
-		if len(hop) != 1 or not hop[0]["tu"] or _gio(g, hop[0]) > GIO_TU_NOI:
+		if len(hop) != 1 or not hop[0]["tu"] or _gio(g, hop[0]) > GIO_TU_NOI or not chac_sau(g, hop[0]):
 			continue
 		if len([x for x in gds if _cung(x, hop[0])]) == 1:
 			ra[g["name"]] = hop[0]["ma"]
@@ -170,7 +179,8 @@ def _khoan_troi(chi=None):
 		loc["name"] = ["in", list(chi) or [""]]
 	ds = [r for r in frappe.get_all(BT, filters=loc, fields=["name", "deposit", "creation", "date", "vgb_gio_gd", "description", "reference_number", O, "vgb_ma_sepay"], limit_page_length=0)
 		if not r.get(O) and not r.get("vgb_ma_sepay") and _tk_chung(r.description) and khong_ma("%s %s" % (r.description or "", r.reference_number or ""))]
-	return [{"name": r.name, "tien": flt(r.deposit), "luc": _luc_ve(r), "tao": get_datetime(r.creation), "reference_number": r.reference_number} for r in ds]
+	return [{"name": r.name, "tien": flt(r.deposit), "luc": _luc_ve(r), "tao": get_datetime(r.creation), "co_gio": 1 if r.vgb_gio_gd else 0,
+		"ngay": getdate(r.date) if r.date else None, "reference_number": r.reference_number} for r in ds]
 
 
 def _phieu_dat_cho(gd):

@@ -19,7 +19,7 @@ def _d(ma, con, gio=0, tu=1):
 
 
 def _g(ten, tien, gio):
-	return {"name": ten, "tien": tien, "luc": GOC + datetime.timedelta(hours=gio)}
+	return {"name": ten, "tien": tien, "luc": GOC + datetime.timedelta(hours=gio), "co_gio": 1}
 
 
 @ca("v1124 tự nối: đúng số, sau lúc lên đơn, một đơn một khoản")
@@ -97,6 +97,10 @@ def _gio_that():
 	la("chỉ có ngày cũ", N.luc_ve(None, cu.date(), tao), datetime.datetime.combine(cu.date(), datetime.time(23, 59, 59)))
 	la("chỉ có ngày, cùng ngày tạo", N.luc_ve(None, tao.date(), tao), tao)
 	la("không có ngày", N.luc_ve(None, None, tao), tao)
-	la("khoản cũ nạp bù không vào đơn mới", N.chon([_d("A", 500000)], [dict(_g("G1", 500000, 2), luc=N.luc_ve(None, cu.date(), tao))]), {})
+	la("khoản cũ nạp bù không vào đơn mới", N.chon([_d("A", 500000)], [dict(_g("G1", 500000, 2), luc=N.luc_ve(None, cu.date(), tao), co_gio=0, ngay=cu.date())]), {})
+	ngay = lambda n: dict(_g("G1", 500000, 24), co_gio=0, ngay=(GOC + datetime.timedelta(days=n)).date())  # noqa: E731
+	la("sao kê chỉ có ngày: hôm trước, cùng ngày, hôm sau, không ngày", [N.chon([_d("A", 500000)], [g]) for g in (ngay(-1), ngay(0), ngay(1), dict(ngay(0), ngay=None))],
+		[{}, {}, {"G1": "A"}, {}])
+	la("khoản chỉ có ngày vẫn làm phân vân", N.chon([_d("A", 500000)], [_g("G2", 500000, 1), ngay(0)]), {})
 	la("đọc giờ SePay", [sepay.gio_gd(x) for x in ("2027-01-03 09:15:00", "2027-01-03T09:15:00+07:00", "2027-01-03", "2027-01-03 00:00:00", "", None, "abc")],
 		[datetime.datetime(2027, 1, 3, 9, 15)] * 2 + [None] * 5)
