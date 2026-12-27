@@ -40,6 +40,11 @@ def _user(tag, ten, vai, bp=None, web=False, profile=None):
                             'company': nen.cong_ty(), 'status': 'Active', 'user_id': email, 'department': bp})
         e.insert(ignore_permissions=True)
         nen._DA_TAO.append(('Employee', e.name))
+        if web:
+            # ERPNext gắn vai Employee (có vào bàn làm việc) khi lưu Employee nên
+            # tài khoản bị nâng thành System User. Ca cần người còn là tài khoản web.
+            frappe.db.delete('Has Role', {'parenttype': 'User', 'parent': email})
+            frappe.db.set_value('User', email, 'user_type', 'Website User')
     return email
 
 
