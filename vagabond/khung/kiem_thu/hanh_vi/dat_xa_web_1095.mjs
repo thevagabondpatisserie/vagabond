@@ -38,6 +38,14 @@ await ca('1. Lịch tab Đặt bánh trước: ngày mai tới 31/01/2027, bỏ 
   la('các ngày', lichTab(k), [1, 2, 3].concat(dai(5, 35)));
 });
 
+await ca('1b. Ngày cuối gần hơn hai tuần: lịch giỏ vẫn dài 14 ô nhưng ngày sau ngày cuối thì khoá', async () => {
+  const t = mo(); t.dt.xa.den = '2027-01-03';
+  const k = await moi(t);
+  la('các ngày của tab', lichTab(k), [1, 2, 3, 5, 6, 7]);
+  them(k);
+  la('04/01 khoá', k.ngayRail.value.find(d => d.i === 8).off, true);
+});
+
 await ca('2. Chưa mở (máy chủ không gửi xa): lịch ba ngày tới như trước, bấm ngày xa báo câu cũ', async () => {
   const s = xa(); delete s.xa_ngay;
   const k = await moi({dt: {nhom: [{ten: 'CANDLE', sizes: [s]}]}});
