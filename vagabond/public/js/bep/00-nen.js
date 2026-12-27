@@ -1795,15 +1795,27 @@ async function pwaXinQuyenThongBao(batBuocHoi) {
    Cho phép thì điện thoại hỏi lần lượt. Wifi không cần quyền của điện thoại.
    v1059 (anh Việt 25/12/2026 "nhắc liên tục cho đến khi phải bật thông báo"): lần nào mở app cũng nhắc, đang mở thì
    cách nhau 15 phút, ở mọi màn; máy tính cũng được nhắc nhưng chỉ về thông báo. Không khoá app: máy không bật được
-   vẫn chấm công, bán hàng bình thường. */
-var QD_GIAN = 15 * 60000, QD_LAN = 0;
+   vẫn chấm công, bán hàng bình thường.
+   v1101 (anh Việt 27/12/2026 "hiển thị liên tục cho đến khi nào các bạn đồng ý mỗi khi vào app"): hộp này nhắc thêm
+   các mục đồng ý chấm công đang tắt. Trước đó ai tắt mục ghi vị trí thì chính hộp này cũng thôi hỏi vị trí, nên
+   người cần nhắc nhất lại không bao giờ được nhắc. Quay lại app sau một phút cũng tính là một lần vào app. */
+var QD_GIAN = 15 * 60000, QD_LAN = 0, QD_VANG = 60000;
 /* Ngoài trang chủ thì đợi người dùng ngừng tay nửa phút mới nhắc: hộp bật lên giữa lúc đang bấm Ghi nhận thanh toán,
    In bill là bấm trượt (ca kiểm Hồ sơ thanh toán trên ERPNext thật bắt được). */
 var QD_NGHI = 30000, QD_CHAM = Date.now();
 
-/* THUẦN: máy này còn thiếu gì. m: { dien_thoai, ios, da_cai, co_day, tb, vt, hoi_vt }.
-   Trả [{ k, tt }], tt: can (bấm Cho phép được), chan (đã chặn, phải vào Cài đặt), lam (phải tự làm một bước). */
+/* Mục đồng ý chấm công: khoá trùng O_DONG_Y của cham_cong.py. */
+var QD_DY = {
+  vi_tri: ['📍', 'Ghi vị trí và mạng Wifi lúc chấm công', 'Để biết bạn chấm ở tiệm. Chỉ đúng lúc bấm, không theo dõi liên tục.'],
+  thiet_bi: ['📱', 'Đăng ký điện thoại chấm công', 'Để không ai chấm thay bạn. Đổi điện thoại thì quản lý duyệt.'],
+  anh: ['📷', 'Chụp ảnh khuôn mặt lúc chấm công', 'Để xác nhận đúng người chấm. Chỉ quản lý, Kế toán phụ trách lương và giám đốc xem được.']
+};
+/* THUẦN: còn thiếu gì, mục đồng ý chấm công đứng trước rồi tới quyền của máy. m: { dy, dien_thoai, ios, da_cai, co_day,
+   tb, vt, hoi_vt }. Trả [{ k, tt }], tt: can (bấm nút là được), chan (đã chặn, phải vào Cài đặt), lam (phải tự làm một bước). */
 function qdThieu(m) {
+  return (m.dy || []).filter(function (k) { return QD_DY[k]; }).map(function (k) { return { k: 'dy_' + k, tt: 'can' }; }).concat(qdThieuQuyen(m));
+}
+function qdThieuQuyen(m) {
   if (!m.dien_thoai) return !m.co_day || !m.tb || m.tb === 'granted' ? [] : [{ k: 'tb', tt: m.tb === 'denied' ? 'chan' : 'can' }];
   if (m.ios && !m.da_cai) return [{ k: 'cai', tt: 'lam' }];
   var ra = [];
@@ -1815,7 +1827,9 @@ function qdThieu(m) {
   return ra;
 }
 /* THUẦN: tên và câu chữ của một dòng. */
+function qdLaDongY(x) { return x.k.indexOf('dy_') === 0; }
 function qdChu(x, ios) {
+  if (qdLaDongY(x)) return QD_DY[x.k.slice(3)].slice(1);
   if (x.k === 'cai') return ['Thêm app ra màn hình chính', 'iPhone chỉ cho bật thông báo khi mở app từ màn hình chính. Mở trang này bằng Safari, bấm nút Chia sẻ, chọn Thêm vào MH chính, rồi mở app từ biểu tượng mới.'];
   if (x.k === 'doi_trinh_duyet') return ['Thông báo', ios ? 'iPhone này chưa nhận được thông báo của app. Vào Cài đặt, Cài đặt chung, Cập nhật phần mềm rồi mở lại app.' : 'Trình duyệt này không nhận được thông báo. Mở app bằng Chrome.'];
   var tb = x.k === 'tb';
@@ -1824,9 +1838,11 @@ function qdChu(x, ios) {
   return ['Vị trí đang bị chặn', ios ? 'Mở Cài đặt của iPhone, chọn Quyền riêng tư & Bảo mật, Dịch vụ định vị, Trang web Safari, chọn Khi dùng ứng dụng.' : 'Trong Chrome, bấm biểu tượng bên trái địa chỉ trang, chọn Quyền, bật Vị trí.'];
 }
 function qdLuu(k, v) { try { if (v == null) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); } catch (e) { } return ''; }
-async function qdDocMay(hoiVt) {
-  var ua = navigator.userAgent || '';
-  var m = { dien_thoai: Math.min(screen.width, screen.height) <= 500 && /iPhone|Android/i.test(ua), ios: /iPhone/i.test(ua), da_cai: pwaDaCaiRaManHinh(),
+function qdLaDienThoai() { return Math.min(screen.width, screen.height) <= 500 && /iPhone|Android/i.test(navigator.userAgent || ''); }
+/* t: kết quả thong_bao.tinh_hinh, không có thì chỉ đọc quyền của máy. */
+async function qdDocMay(t) {
+  var ua = navigator.userAgent || '', hoiVt = t && t.hoi_vi_tri;
+  var m = { dy: (t && t.dong_y_tat) || [], dien_thoai: qdLaDienThoai(), ios: /iPhone/i.test(ua), da_cai: pwaDaCaiRaManHinh(),
     co_day: 'Notification' in window && 'PushManager' in window && !!navigator.serviceWorker, tb: 'Notification' in window ? Notification.permission : '', vt: '', hoi_vt: +hoiVt ? 1 : 0 };
   try { m.vt = (await navigator.permissions.query({ name: 'geolocation' })).state; } catch (e) { }
   /* iPhone hỏi vị trí lại theo từng lần mở app nên vẫn báo prompt sau khi đã cho phép: nhớ lần đã cho. */
@@ -1843,45 +1859,56 @@ function qdXinViTri() {
   });
 }
 function qdVe(m, thieu, k) {
-  var than = '<div style="font-size:14px;color:var(--ui-text-2,#475467);line-height:1.5;margin-bottom:4px">' + (m.dien_thoai ? 'App cần các quyền này để báo việc và chấm công đúng.' : 'Bật để không lỡ việc cần xử lý.') + ' Hộp này còn hiện lại tới khi bật xong.</div>' +
+  var dy = thieu.filter(qdLaDongY), quyen = thieu.length > dy.length;
+  var dan = dy.length ? 'Bạn chưa đồng ý đủ nên chưa Vào ca, Ra ca được.' : m.dien_thoai ? 'App cần các quyền này để báo việc và chấm công đúng.' : 'Bật để không lỡ việc cần xử lý.';
+  var than = '<div style="font-size:14px;color:var(--ui-text-2,#475467);line-height:1.5;margin-bottom:4px">' + dan + ' Hộp này còn hiện lại mỗi lần vào app tới khi ' + (dy.length ? 'đồng ý và bật đủ' : 'bật xong') + '.</div>' +
     thieu.map(function (x) {
-      var c = qdChu(x, m.ios), ic = x.k === 'vt' ? '📍' : x.k === 'cai' ? '📱' : '🔔';
+      var c = qdChu(x, m.ios), ic = qdLaDongY(x) ? QD_DY[x.k.slice(3)][0] : x.k === 'vt' ? '📍' : x.k === 'cai' ? '📱' : '🔔';
       return '<div data-qd="' + x.k + '" style="display:flex;flex-direction:row;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid #f2f4f7"><span aria-hidden="true" style="font-size:22px;width:28px;text-align:center;flex:none">' + ic + '</span>' +
         '<div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:700;color:' + (x.tt === 'chan' ? 'var(--ui-loi,#b42318)' : 'var(--ui-ink,#101828)') + '">' + h(c[0]) + '</div>' +
         '<div style="font-size:14px;color:var(--ui-text-2,#475467);line-height:1.5;margin-top:2px">' + h(c[1]) + '</div></div></div>';
-    }).join('');
-  var can = thieu.some(function (x) { return x.tt === 'can'; });
+    }).join('') + (dy.length ? '<button type="button" class="btn gh" data-qddoc="1" style="margin:4px 0 0;min-height:44px">Đọc đủ nội dung đồng ý</button>' : '');
+  var can = thieu.some(function (x) { return x.tt === 'can'; }), canQuyen = thieu.some(function (x) { return x.tt === 'can' && !qdLaDongY(x); });
   if (k) k.dong();
-  k = hopKhung(m.dien_thoai ? 'Bật quyền cho điện thoại này' : 'Bật thông báo cho máy tính này', than, '<button type="button" class="btn gh" data-qdsau="1" style="flex:1;margin:0;min-height:48px">' + (can ? 'Để sau' : 'Đã hiểu') + '</button>' +
-    (can ? '<button type="button" class="btn" data-qdcho="1" style="flex:2;margin:0;min-height:48px">Cho phép</button>' : ''));
+  k = hopKhung(dy.length ? 'Đồng ý để chấm công' + (quyen ? ' và bật quyền' : '') : m.dien_thoai ? 'Bật quyền cho điện thoại này' : 'Bật thông báo cho máy tính này', than, '<button type="button" class="btn gh" data-qdsau="1" style="flex:1;margin:0;min-height:48px">' + (can ? 'Để sau' : 'Đã hiểu') + '</button>' +
+    (can ? '<button type="button" class="btn" data-qdcho="1" style="flex:2;margin:0;min-height:48px">' + (dy.length ? (canQuyen ? 'Đồng ý và cho phép' : 'Đồng ý') : 'Cho phép') + '</button>' : ''));
   var dang = 0;
   k.ov.onclick = function (e) { if (e.target === k.ov) k.dong(); };
   k.box.onclick = async function (e) {
     if (e.target.closest('.x') || e.target.closest('[data-qdsau]')) { k.dong(); return; }
+    if (e.target.closest('[data-qddoc]')) { k.dong(); go(scrCc); return; }
     if (!e.target.closest('[data-qdcho]') || dang) return;
     dang = 1;
     var kq = '';
     /* Thông báo phải hỏi TRƯỚC, ngay trong lượt bấm; vị trí không cần lượt bấm nên hỏi sau. */
     if (thieu.some(function (x) { return x.k === 'tb' && x.tt === 'can'; })) kq = await pwaXinQuyenThongBao(1);
-    if (thieu.some(function (x) { return x.k === 'vt' && x.tt === 'can'; })) await qdXinViTri();
-    var m2 = await qdDocMay(m.hoi_vt), con = qdThieu(m2);
+    var t2 = { hoi_vi_tri: m.hoi_vt, dong_y_tat: [] };
+    if (dy.length) {
+      try { t2 = await api('vagabond.cham_cong.dong_y_them', { muc: JSON.stringify(m.dy) }); }
+      catch (er) { toast(errMsg(er), 5000); dang = 0; return; }
+      /* Màn Chấm công đang mở sau hộp còn giữ lựa chọn cũ: tải lại để lượt chấm kế tiếp ghi đủ. */
+      if (document.querySelector('[data-ccdythe]')) go(scrCc, true);
+    }
+    /* Vừa đồng ý ghi vị trí thì tới lượt điện thoại hỏi quyền vị trí. */
+    var m2 = await qdDocMay(t2);
+    if (qdThieu(m2).some(function (x) { return x.k === 'vt' && x.tt === 'can'; })) { await qdXinViTri(); m2 = await qdDocMay(t2); }
+    var con = qdThieu(m2);
     if (con.length) { qdVe(m2, con, k); return; }
     k.dong();
     if (kq === 'loi' || kq === 'chua_khai_khoa') toast('Đã cho phép nhưng máy này chưa đăng ký được thông báo. Mở lại app để thử lại.', 5000);
-    else toast(m.dien_thoai ? 'Đã bật đủ quyền cho điện thoại này.' : 'Đã bật thông báo cho máy tính này.', 3000);
+    else toast(dy.length ? 'Đã lưu đồng ý' + (quyen ? ' và bật đủ quyền' : '') + '. Giờ Vào ca, Ra ca được.' : m.dien_thoai ? 'Đã bật đủ quyền cho điện thoại này.' : 'Đã bật thông báo cho máy tính này.', 3000);
   };
   return k;
 }
 async function qdNhac() {
-  /* Đang gõ, đang bấm việc hay đang mở hộp khác thì không chen, nhịp sau nhắc. */
-  function ban() { return document.querySelector('.sh') || qdDangGo() || (!tcConO(TC_LUOT) && Date.now() - QD_CHAM < QD_NGHI); }
+  /* Đang gõ, đang bấm việc, đang đọc lời đồng ý hay đang mở hộp khác thì không chen, nhịp sau nhắc. */
+  function ban() { return document.querySelector('.sh') || document.querySelector('[data-ccdyok]') || qdDangGo() || (!tcConO(TC_LUOT) && Date.now() - QD_CHAM < QD_NGHI); }
   if ((QD_LAN && Date.now() - QD_LAN < QD_GIAN) || ban()) return;
-  /* Chưa thiếu gì thì khỏi hỏi máy chủ. */
-  if (!qdThieu(await qdDocMay(1)).length) return;
-  var t = await api('vagabond.thong_bao.tinh_hinh', {});
-  var m = await qdDocMay(t && t.hoi_vi_tri), thieu = qdThieu(m);
-  if (thieu.length && ban()) return;
-  QD_LAN = Date.now();
+  /* Mục đồng ý chỉ máy chủ biết nên lần vào app nào cũng hỏi; hỏi hỏng thì đợi nhịp sau, không gọi dồn. */
+  var truoc = QD_LAN, t; QD_LAN = Date.now();
+  t = await api('vagabond.thong_bao.tinh_hinh', {});
+  var m = await qdDocMay(t), thieu = qdThieu(m);
+  if (thieu.length && ban()) { QD_LAN = truoc; return; }
   if (!thieu.length) return;
   qdVe(m, thieu);
 }
@@ -1890,7 +1917,7 @@ async function qdMoiSauVao() {
   /* Chung một nhịp với qdNhac (v1059): vừa nhắc rồi thì thôi, mời xong thì nhịp nhắc tính lại từ đây. */
   if (QD_LAN && Date.now() - QD_LAN < QD_GIAN) return;
   if (Date.now() - (+qdLuu('vgb_qd_vao') || 0) < 3 * 86400000) return;
-  var m = await qdDocMay(0), thieu = qdThieu(m);
+  var m = await qdDocMay(null), thieu = qdThieu(m);
   if (!thieu.length || document.querySelector('.sh') || !document.querySelector('[data-cccham]')) return;
   qdLuu('vgb_qd_vao', String(Date.now()));
   QD_LAN = Date.now();
@@ -1902,9 +1929,16 @@ function qdGan() {
   if (qdGan.roi) return;
   qdGan.roi = 1;
   qdHenNhac();
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) qdHenNhac(); });
+  document.addEventListener('visibilitychange', function () { qdRaVao(document.hidden, Date.now()); if (!document.hidden) qdHenNhac(); });
   ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(function (s) { document.addEventListener(s, function () { QD_CHAM = Date.now(); }, { capture: true, passive: true }); });
   setInterval(function () { if (!document.hidden) qdHenNhac(); }, 20000);
+}
+/* Điện thoại giữ app chạy ngầm, mở lại không nạp lại trang: rời app quá một phút rồi quay lại là một lần vào app mới.
+   Máy tính chuyển tab liên tục nên giữ nhịp 15 phút. */
+function qdRaVao(an, luc) {
+  if (an) { qdRaVao.ra = luc; return; }
+  if (qdRaVao.ra && luc - qdRaVao.ra >= QD_VANG && qdLaDienThoai()) QD_LAN = 0;
+  qdRaVao.ra = 0;
 }
 function qdHenNhac() {
   clearTimeout(qdHenNhac.hen);
