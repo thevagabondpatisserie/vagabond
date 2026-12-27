@@ -532,7 +532,8 @@ def _graph_trang(phuong_thuc, duong, **k):
 		return _graph(phuong_thuc, duong, _token_trang(lam_moi=True), **k)
 
 
-def _graph(phuong_thuc, duong, tok, params=None, than=None):
+def _graph(phuong_thuc, duong, tok, params=None, than=None, form=None, tep=None):
+	"""form, tep: gửi kèm nội dung tệp (tep_khach.py) thay cho thân JSON."""
 	import requests
 
 	from vagabond import mxh
@@ -541,7 +542,8 @@ def _graph(phuong_thuc, duong, tok, params=None, than=None):
 	p = dict(params or {})
 	p["access_token"] = tok
 	try:
-		r = requests.request(phuong_thuc, "%s/%s" % (mxh.GRAPH, duong), params=p, json=than, timeout=20)
+		r = requests.request(phuong_thuc, "%s/%s" % (mxh.GRAPH, duong), params=p, json=than, timeout=60 if tep else 20,
+			**({"data": form, "files": tep} if tep else {}))
 	except requests.exceptions.ConnectTimeout:
 		# Chưa nối được tới Meta: yêu cầu chưa đi, chắc chắn chưa gửi.
 		raise LoiGui("Chưa gọi được Meta (mất kết nối). Bấm gửi lại sau ít phút.")
@@ -582,6 +584,10 @@ def _gui_kenh(h, chu, msg=None):
 	msg (v764): thân tin đúng khuôn của kênh (thẻ món, hop_thu_thuan.goi_the_mon); không có thì gửi chữ."""
 	if frappe.flags.get("vagabond_kiem_that"):
 		raise LoiGui("Đang chạy kiểm thử tích hợp, không gửi tin ra ngoài.")
+	if (msg or {}).get("vgb_tep"):
+		from vagabond import tep_khach
+
+		return tep_khach.gui_kenh(h, msg["vgb_tep"], P.qua_pancake(cd(), h.kenh))
 	if P.qua_pancake(cd(), h.kenh):
 		from vagabond import pancake_tin
 
@@ -654,7 +660,7 @@ def gui_trong_khoa(ht, chu, nguon, nguoi, khoa_gui, du_thao=None, tin_khach_cuoi
 	kênh: bấm hai lần (cùng khoa_gui) thì lần sau trả dòng đã có, không gửi lại.
 	tin_khach_cuoi (trợ lý tự gửi): tin khách mà câu soạn trả lời; khách đã nhắn
 	thêm thì KHÔNG gửi, câu soạn nằm lại chờ Sales (Codex #671).
-	goi (v764 thẻ món): {"loai", "msg", "the"} một tin đúng khuôn kênh; chu là chữ lưu sổ của tin đó.
+	goi (v764 thẻ món, v1087 tệp): {"loai", "msg", "the", "tep"} một tin đúng khuôn kênh; chu là chữ lưu sổ của tin đó.
 	Trả dict {ok, tin, loi, chua_ro, bo_qua}."""
 	frappe.db.sql("select name from `tab%s` where name = %%s for update" % DT_HT, ht)
 	h = frappe.db.get_value(DT_HT, ht, "*", as_dict=True)
@@ -703,7 +709,7 @@ def gui_trong_khoa(ht, chu, nguon, nguoi, khoa_gui, du_thao=None, tin_khach_cuoi
 	else:
 		d = frappe.get_doc({"doctype": DT_TIN, "hoi_thoai": ht, "chieu": "Ra", "loai": (goi or {}).get("loai") or "Chữ",
 			"noi_dung": chu, "ma_tin": "gui:" + secrets.token_hex(10), "luc": bay_gio, "nguon": nguon, "nguoi": nguoi,
-			"trang_thai": "Đang gửi", "khoa_gui": khoa_gui or "",
+			"trang_thai": "Đang gửi", "khoa_gui": khoa_gui or "", "tep": (goi or {}).get("tep") or "",
 			"the_mon": json.dumps((goi or {}).get("the"), ensure_ascii=False) if (goi or {}).get("the") else ""})
 		d.insert(ignore_permissions=True)
 	frappe.db.commit()

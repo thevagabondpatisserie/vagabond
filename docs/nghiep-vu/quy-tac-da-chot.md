@@ -344,4 +344,6 @@
 - Thẻ qua link cho đơn trong sổ đơn ERP (`the_so_don.py`): OnePay báo thành công thì ghi vào ô OnePay của đơn, mỗi giao dịch một lần, không lập phiếu thu, không bút toán. Hoá đơn nháp mang phương thức OnePay, kế toán chốt như mọi đơn. Trả dư hay đơn đã huỷ thì kế toán nhận tin hoàn.
 - Trang của khách không lộ địa chỉ nhà, chỉ ghi phường và tỉnh. Chữ theo mục B1b của `docs/quy-tac-chu-erp.md`.
 - Khách bấm Trả lời một tin cũ thì khung chat hiện tin gốc như Pancake (anh Việt 27/12/2026). Một nguồn `trich_tin.py`: Pancake gửi kèm nội dung tin gốc; Meta, Zalo OA, WhatsApp chỉ gửi mã nên tra dòng tin đã lưu.
-- Ca chốt `thu_mot_link_1085`, `thu_the_so_don_1085`, `thu_trich_tin_1085`.
+- Khung chat ở giữa to như Pancake và nền giấy vàng (anh Việt 27/12/2026: "nhìn để phân biệt cho rõ, nhìn vào đỡ mỏi mắt"). Máy tính: ba cột khoảng 24, 49, 27 phần trăm, dùng hết bề ngang màn hình, bong bóng ôm vừa chữ.
+- Sales gửi ảnh, video, tài liệu (báo giá) ngay ở ô soạn tin (anh Việt 27/12/2026). Ảnh tự nén, tự đổi tên; tệp gửi khách chỉ giữ 30 ngày rồi xoá khỏi hệ thống, khách vẫn xem được trên chat của khách (`tep_khach.py`, mỗi đêm 03:25). Một tệp một khoá gửi, chưa rõ khách nhận chưa thì không tự gửi lại.
+- Ca chốt `thu_mot_link_1085`, `thu_the_so_don_1085`, `thu_trich_tin_1085`, `thu_tep_khach_1087`.

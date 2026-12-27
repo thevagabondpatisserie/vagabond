@@ -19,10 +19,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Chat tư vấn khách: xem lại đơn đã đặt và tiền của đơn
 - Chat tư vấn khách: tin tự động gửi khách và mời đánh giá Google
 - Chat tư vấn khách: khách chờ tiếp theo, gõ / ra câu mẫu
+- Chat tư vấn khách: gửi ảnh, video, báo giá cho khách
+Mới: Gửi ảnh, video, tài liệu (báo giá) cho khách ngay ở ô nhập tin. Ảnh tự nén, tự đổi tên, app xoá sau 30 ngày, khách vẫn xem được. | Chat tư vấn khách: gửi ảnh, video, báo giá cho khách
 Mới: Mỗi đơn một link. Khách chưa trả thì thấy mã QR, trả xong link đó thành trang trạng thái: đã thanh toán, đang giao, đã giao, có nút theo dõi tài xế. | Khách mở link của đơn: thanh toán và trạng thái đơn hàng
 Mới: Link thanh toán có hạn 24 giờ, trang đếm ngược từng giây. Quá hạn thì bấm Gửi QR hoặc Gửi link thẻ lại, khách có 24 giờ mới. | Khách mở link của đơn: thanh toán và trạng thái đơn hàng
 Mới: Đơn mã VGB trả được Thẻ qua link. Khách trả xong đơn tự thành Đã trả tiền. | Chat tư vấn khách: gửi link trả thẻ cho đơn
 Mới: Khách bấm Trả lời một tin cũ thì app hiện khung ghi tin đó, có ảnh nhỏ, bấm là nhảy tới tin gốc. | Chat tư vấn khách: khách chờ tiếp theo, gõ / ra câu mẫu
+Mới: Trên máy tính khung chat ở giữa rộng ra theo màn hình, vùng tin nhắn nền giấy vàng cho dễ phân biệt và đỡ mỏi mắt. | Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
 Sửa: 13 tin máy gửi khách viết trang trọng hơn. | Chat tư vấn khách: tin tự động gửi khách và mời đánh giá Google
 Sửa: Tin máy gửi cho khách hiện ngay trên khung chat, link trong tin bấm mở được. | Chat tư vấn khách: xem lại đơn đã đặt và tiền của đơn
 

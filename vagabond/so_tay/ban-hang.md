@@ -3029,6 +3029,29 @@ Thay nhóm Zalo "Tạo code món mới".
 - Nhóm chưa có tiền tố: Kế toán điền ô Tiền tố mã (2 đến 6 chữ in hoa) một lần.
 - Tin Zalo cho Bán hàng, Marketing không ghi giá; giá xem trên màn Đề xuất món mới.
 
+## Chat tư vấn khách: gửi ảnh, video, báo giá cho khách
+Từ khoá: gửi ảnh, gửi video, gửi tài liệu, gửi file, đính kèm, báo giá PDF, Word, Excel, chat tư vấn khách
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách (/chat-tu-van-khach) | [[Gửi ảnh]], [[Gửi video, tài liệu]], [[Gửi]] |
+
+Hai nút nằm ngay trước ô nhập tin: hình tấm ảnh là [[Gửi ảnh]], hình kẹp giấy là [[Gửi video, tài liệu]].
+
+**Các bước**
+1. Mở hội thoại của khách, bấm nút, chọn tệp. Mỗi lượt tối đa 10 tệp. Trên máy tính có thể dán ảnh chụp màn hình hoặc kéo tệp thả vào khung chat.
+2. Tệp nằm chờ trên ô nhập tin. Xem lại, bấm dấu nhân để bỏ tệp chọn nhầm.
+3. Gõ thêm lời nhắn nếu cần, bấm [[Gửi]]. Lời nhắn đi trước, tệp đi sau.
+
+Ảnh tự nén, tự đổi tên. App giữ tệp 30 ngày rồi xoá, khách vẫn xem được trong khung chat của khách.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Tệp nặng quá mức | Tối đa 24 MB. WhatsApp: video 16 MB. Zalo OA: tài liệu 5 MB. Cắt ngắn hoặc giảm dung lượng |
+| Kênh chỉ nhận dạng khác | Instagram chỉ nhận tài liệu PDF. Zalo OA nhận PDF, Word, không nhận video. Đổi dạng tệp hoặc gửi qua kênh khác |
+| Tệp chưa gửi được | Tệp còn nằm chờ, bấm [[Gửi]] lần nữa |
+
 ## Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
 Từ khoá: chat tư vấn khách, tin nhắn khách, inbox, Messenger, Instagram, TikTok, Zalo OA, WhatsApp, trả lời khách, thay Pancake, trợ lý soạn, câu mẫu
 
@@ -3036,7 +3059,7 @@ Từ khoá: chat tư vấn khách, tin nhắn khách, inbox, Messenger, Instagra
 |---|---|---|
 | Sales | Chat tư vấn khách (/chat-tu-van-khach) | [[Gửi]], [[Câu mẫu]], [[Gửi món]], [[Gửi menu]], [[Việc khác]] |
 
-Tin khách từ mọi kênh về chung một danh sách, Sales trả lời ngay trong app.
+Tin khách từ mọi kênh về chung một danh sách, Sales trả lời ngay trong app. Trên máy tính, khung chat nền vàng ở giữa, khách và đơn ở bên phải.
 
 **Các bước**
 1. Phân hệ Bán hàng, bấm [[Chat tư vấn khách]]. Tin mới nhất luôn trên cùng. Chip lọc theo trạng thái, kênh, khoảng ngày.

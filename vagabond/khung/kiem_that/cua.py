@@ -342,3 +342,5 @@ from vagabond.khung.kiem_that import thu_chat_1082  # noqa: F401,E402
 # v1085 trả thẻ OnePay cho đơn trong sổ đơn ERP, một link cho cả đơn.
 from vagabond.khung.kiem_that import thu_the_so_don_1085  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_trich_tin_1085  # noqa: F401,E402
+# v1087 gửi ảnh, video, tài liệu cho khách; app xoá sau 30 ngày.
+from vagabond.khung.kiem_that import thu_tep_khach_1087  # noqa: F401,E402
