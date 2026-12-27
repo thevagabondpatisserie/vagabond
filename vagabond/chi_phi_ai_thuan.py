@@ -43,6 +43,7 @@ HE_SO_GHI_CACHE_1H = 2.0
 TEN_VIEC = {
 	"tra_loi_khach": "Trợ lý trả lời khách",
 	"goi_y_sales": "Gợi ý cho Sales",
+	"tra_loi_danh_gia": "Soạn trả lời đánh giá Google",
 	"dien_don": "Điền đơn từ chat",
 	"soan_bai": "AI soạn bài đăng",
 	"chu_len_hinh": "AI gợi ý chữ lên hình",
@@ -64,7 +65,7 @@ TEN_VIEC = {
 UU_TIEN = frozenset()
 # v923: việc TỰ CHẠY theo tin khách hay hồ sơ mới (không ai bấm). Các việc này dừng ở MUC_TU_DONG
 # phần trăm của trần, phần còn lại để dành cho việc người bấm (soạn bài, đọc tem, Điền từ chat...).
-TU_DONG = frozenset(["tra_loi_khach", "goi_y_sales", "ho_so_ung_vien"])
+TU_DONG = frozenset(["tra_loi_khach", "goi_y_sales", "ho_so_ung_vien", "tra_loi_danh_gia"])
 MUC_TU_DONG = 80
 # Báo trước khi tới mức này (phần trăm của trần).
 MUC_BAO = 80

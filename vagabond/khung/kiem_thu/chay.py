@@ -859,6 +859,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_anh_mon_nen_1103,
 	# v1116 Chat tư vấn khách: đọc xong là rời Chưa trả lời (anh Việt chọn 27/12/2026).
 	thu_doc_la_roi_1116,
+	# v1124 Đánh giá Google trong phân hệ Khách hàng (anh Việt chọn 27/12/2026).
+	thu_danh_gia_google_1124,
 )
 
 

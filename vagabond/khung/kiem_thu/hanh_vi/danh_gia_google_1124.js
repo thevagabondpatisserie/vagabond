@@ -1,0 +1,158 @@
+/* Ca kiểm HÀNH VI v1124: màn Đánh giá Google (58-crm.js).
+ *
+ * Nạp THẬT 87-cham-cong.js và 58-crm.js với khung màn giả, máy chủ giả, dữ liệu giả. Kiểm: bộ lọc gom một
+ * hàng, chip từng dòng, ba trạng thái phụ, ai thấy nút Kết nối Google, bấm Gửi mới gửi và phải xác nhận,
+ * câu đang gõ không bị câu máy chủ trả muộn đè, chữ khách viết không thành mã trang.
+ *
+ * Chạy:  node vagabond/khung/kiem_thu/hanh_vi/danh_gia_google_1124.js
+ */
+'use strict';
+var fs = require('fs'), path = require('path'), vm = require('vm');
+var GOC = path.resolve(__dirname, '..', '..', '..', '..');
+function doc(t) { return fs.readFileSync(path.join(GOC, 'vagabond', 'public', 'js', 'bep', t), 'utf8'); }
+function bo(s) { return s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&'); }
+
+/* Khung màn giả: giữ HTML; ô soạn và hai vùng con là đối tượng riêng, dựng lại mỗi lần gán cả khung. */
+function khung(html) {
+  var k = { isConnected: true, con: {}, _h: '' };
+  Object.defineProperty(k, 'innerHTML', { get: function () { return k._h; }, set: function (v) {
+    k._h = v; k.con = {};
+    ['dggChu', 'dggThan', 'dggGhi', 'dggDs', 'dggTim'].forEach(function (id) {
+      if (v.indexOf('id="' + id + '"') < 0) return;
+      var m = id === 'dggChu' ? v.match(/<textarea[^>]*>([\s\S]*?)<\/textarea>/) : null;
+      k.con[id] = { value: m ? bo(m[1]) : '', innerHTML: '', textContent: '' };
+    });
+  } });
+  k.querySelector = function (s) { return k.con[s.replace('#', '')] || null; };
+  k.innerHTML = html;
+  return k;
+}
+function moi(traLoi, dongY) {
+  var ra = { toast: [], go: [], api: [], hoi: [], back: 0, k: null };
+  var g = {
+    ra: ra, console: console, Promise: Promise, JSON: JSON, Math: Math, Date: Date, String: String, Object: Object, Number: Number, URLSearchParams: URLSearchParams,
+    location: { pathname: '/danh-gia-google', search: '', href: '' }, window: {}, S: { user: 'nv@vi-du.test' },
+    h: function (s) { return (s == null ? '' : String(s)).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); },
+    money: function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); },
+    errMsg: function (e) { return (e && e.message) || 'Lỗi'; },
+    hasRole: function () { return false; }, bdBaoKetNoiGg: function () {},
+    posChipNut: function (attr, chu) { return '<button ' + attr + '>' + g.h(chu) + '</button>'; },
+    frame: function (t, html) { if (ra.k) ra.k.isConnected = false; ra.t = t; ra.k = khung(html); return ra.k; },
+    toast: function (m) { ra.toast.push(m); }, back: function () { ra.back++; },
+    go: function (f) { ra.go.push(f); return f(); },
+    api: function (m, a) { ra.api.push([m.replace('vagabond.danh_gia_google.', ''), a]); return Promise.resolve().then(function () { return traLoi(m.replace('vagabond.danh_gia_google.', ''), a); }); },
+    hoiCo: function (t, than) { ra.hoi.push(than); return Promise.resolve(dongY !== false); },
+    hopKhung: function () { return {}; }, hoiChon: function () { return Promise.resolve(null); }, rndXemAnh: function () {},
+    document: { querySelector: function () { return null; }, getElementById: function () { return null; }, activeElement: null },
+    setTimeout: function () { return 0; }, clearTimeout: function () {}, navigator: {}, localStorage: { getItem: function () { return ''; }, setItem: function () {} }
+  };
+  vm.createContext(g); require('./loc_gon_that.js')(g);
+  vm.runInContext(doc('87-cham-cong.js'), g, { filename: '87-cham-cong.js' });
+  vm.runInContext(doc('58-crm.js'), g, { filename: '58-crm.js' });
+  return g;
+}
+function bam(g, attr, gt) {
+  var el = { getAttribute: function () { return gt || ''; }, disabled: false, textContent: '', closest: function () { return null; } };
+  return g.ra.k.onclick({ target: { closest: function (s) { return s === '[' + attr + ']' ? el : null; } } });
+}
+var ket = { dat: 0, hong: 0 }, chuoi = Promise.resolve();
+function dung(mo, dk) { if (!dk) throw new Error(mo); }
+function ca(ten, ham) {
+  chuoi = chuoi.then(ham).then(function () { ket.dat++; console.log('  DAT   ' + ten); }, function (e) { ket.hong++; console.log('  HONG  ' + ten + '\n        ' + e.message); });
+}
+var nho = function () { return new Promise(function (r) { setImmediate(r); }); };
+
+function dong(them) {
+  var x = { name: 'DGG-1', trang_thai: 'Chưa trả lời', mau: 'r', sao: 2, ten_khach: 'Khách <b>Mẫu', ten_dia_diem: '9 Phố Mẫu', noi_dung: 'Bánh <script>x</script> khô', ban_dich: '', anh: [],
+    tao_luc: '2026-12-27 09:00:00', sua_luc: '2026-12-27 09:00:00', tra_loi: '', tra_loi_luc: '', ly_do_tu_choi: '', nhap: 'Câu soạn sẵn', nhap_boi: 'AI', nguoi_gui: '', khach_sua: 0, link: '' };
+  for (var k in (them || {})) x[k] = them[k];
+  return x;
+}
+function kq(them) {
+  var x = { noi: 1, da_doc: 1, quan_tri: 0, loi: '', luc: '2026-12-27 09:11:00', ho_so: [{ ten: '9 Phố Mẫu', tb: 4.66, tong: 1234 }], dong: [dong()], con_nua: 0,
+    dem_tt: [{ t: 'Chưa trả lời', so: 1 }, { t: 'Đã trả lời', so: 6 }], dem_sao: [5, 4, 3, 2, 1].map(function (s) { return { t: s, so: s === 2 ? 1 : 0 }; }), dem_cua_hang: [{ t: '9 Phố Mẫu', so: 1 }] };
+  for (var k in (them || {})) x[k] = them[k];
+  return x;
+}
+
+ca('mở màn: chỉ gọi hàm đọc, mặc định Chưa trả lời, bộ lọc có đếm, chip từng dòng, chữ khách không thành mã trang', async function () {
+  var g = moi(function () { return kq(); });
+  await g.scrDanhGiaGoogle();
+  var s = g.ra.k.innerHTML;
+  dung('một lời đọc', g.ra.api.length === 1 && g.ra.api[0][0] === 'danh_sach' && g.ra.api[0][1].tt === 'Chưa trả lời');
+  dung('bốn bộ lọc', ['Trạng thái', 'Số sao', 'Cửa hàng', 'Khoảng ngày'].every(function (x) { return s.indexOf(x) >= 0; }));
+  dung('đếm', /Chưa trả lời[^<]*1/.test(s) || s.indexOf('Chưa trả lời 1') >= 0);
+  dung('điểm của Google', s.indexOf('4,7') >= 0 && s.indexOf('1.234 đánh giá') >= 0);
+  dung('nói đã soạn sẵn', s.indexOf('Đã soạn sẵn câu trả lời') >= 0);
+  dung('đã thoát chữ khách', s.indexOf('<script>') < 0 && s.indexOf('Khách <b>') < 0);
+  dung('không có nút nối', s.indexOf('data-dggnoi') < 0);
+});
+ca('chưa nối Google: quản trị thấy nút Kết nối, người khác thấy câu nhờ ai; nối thì về lại màn này', async function () {
+  var g = moi(function () { return kq({ noi: 0, da_doc: 0, dong: [] }); });
+  await g.scrDanhGiaGoogle();
+  dung('không nút', g.ra.k.innerHTML.indexOf('data-dggnoi') < 0 && g.ra.k.innerHTML.indexOf('Quản trị hệ thống mở màn này') >= 0);
+  g = moi(function (m) { return m === 'vagabond.mxh.gg_bat_dau' ? { url: 'https://vi-du.test/noi' } : kq({ noi: 0, da_doc: 0, quan_tri: 1, dong: [] }); });
+  await g.scrDanhGiaGoogle();
+  await bam(g, 'data-dggnoi');
+  var c = g.ra.api[g.ra.api.length - 1];
+  dung('nối và về đúng màn', c[0] === 'vagabond.mxh.gg_bat_dau' && c[1].ve === 'danh_gia' && g.location.href === 'https://vi-du.test/noi');
+});
+ca('trả lời hết thì nói đã xong; lỗi máy chủ thì có Thử lại; lọc gửi đúng xuống máy chủ', async function () {
+  var g = moi(function () { return kq({ dong: [] }); });
+  await g.scrDanhGiaGoogle();
+  dung('hết việc', g.ra.k.innerHTML.indexOf('Đã trả lời hết đánh giá') >= 0);
+  await bam(g, 'data-dggsao', '1');
+  dung('lọc sao', g.ra.api[1][1].sao === '1' && g.ra.api[1][1].tt === 'Chưa trả lời');
+  g = moi(function () { throw new Error('Mất mạng'); });
+  await g.scrDanhGiaGoogle();
+  dung('thử lại', g.ra.k.innerHTML.indexOf('data-dggthu') >= 0 && g.ra.k.innerHTML.indexOf('Mất mạng') >= 0);
+});
+ca('mở một đánh giá: câu soạn sẵn nằm trong ô; chỉ đọc, không gửi gì', async function () {
+  var g = moi(function () { return dong(); });
+  await g.scrDggMo('DGG-1', dong());
+  dung('chỉ xem', g.ra.api.length === 1 && g.ra.api[0][0] === 'xem');
+  dung('câu soạn sẵn', g.ra.k.con.dggChu.value === 'Câu soạn sẵn');
+});
+ca('bấm Gửi: hỏi lại trước; không đồng ý thì không gửi; đồng ý thì gửi đúng câu đang thấy rồi lùi về', async function () {
+  var g = moi(function () { return dong(); }, false);
+  await g.scrDggMo('DGG-1', dong());
+  await bam(g, 'data-dgggui');
+  dung('không gửi', !g.ra.api.some(function (x) { return x[0] === 'gui'; }) && g.ra.hoi.length === 1);
+  g = moi(function (m) { return m === 'gui' ? { ok: 1, bao: 'Đã trả lời trên Google.', dong: dong() } : dong(); });
+  await g.scrDggMo('DGG-1', dong());
+  g.ra.k.con.dggChu.value = 'Gọi 0900 000 000 giúp chúng tôi';
+  await bam(g, 'data-dgggui');
+  var c = g.ra.api.filter(function (x) { return x[0] === 'gui'; });
+  dung('gửi một lần đúng câu', c.length === 1 && c[0][1].chu === 'Gọi 0900 000 000 giúp chúng tôi' && c[0][1].thay_luc === '');
+  dung('nhắc số điện thoại', g.ra.hoi[0].indexOf('số điện thoại') >= 0);
+  dung('lùi về', g.ra.back === 1);
+  g.ra.k.con.dggChu.value = '  ';
+  await bam(g, 'data-dgggui');
+  dung('câu trống không gửi', g.ra.api.filter(function (x) { return x[0] === 'gui'; }).length === 1);
+});
+ca('đang gõ mà bản mới từ Google về: giữ chữ đang gõ, vẫn hiện câu người khác vừa trả lời', async function () {
+  var tha, g = moi(function () { return new Promise(function (r) { tha = r; }); });
+  var p = g.scrDggMo('DGG-1', dong());
+  await nho();
+  var o = g.ra.k.con.dggChu; o.value = 'Tôi đang gõ'; o.oninput();
+  tha(dong({ trang_thai: 'Đã trả lời', mau: 'g', tra_loi: 'Câu người khác', tra_loi_luc: '2026-12-27 10:00:00', nhap: '' }));
+  await p;
+  dung('giữ ô', g.ra.k.con.dggChu === o && o.value === 'Tôi đang gõ');
+  dung('hiện câu mới', g.ra.k.con.dggThan.innerHTML.indexOf('Câu người khác') >= 0);
+});
+ca('Google đã có câu khác lúc bấm Gửi: không lùi, hiện câu đó, chữ của mình còn nguyên', async function () {
+  var g = moi(function (m) { return m === 'gui' ? { ok: 0, da_co: 1, bao: 'Đã có câu khác.', dong: dong({ trang_thai: 'Đã trả lời', tra_loi: 'Câu người khác', tra_loi_luc: '2026-12-27 10:00:00' }) } : dong(); });
+  await g.scrDggMo('DGG-1', dong());
+  var o = g.ra.k.con.dggChu; o.value = 'Câu của tôi'; o.oninput();
+  await bam(g, 'data-dgggui');
+  dung('ở lại', g.ra.back === 0 && g.ra.k.con.dggChu.value === 'Câu của tôi' && g.ra.k.con.dggThan.innerHTML.indexOf('Câu người khác') >= 0);
+  await bam(g, 'data-dgggui');
+  dung('lần sau báo rõ đã xem câu nào', g.ra.api[g.ra.api.length - 1][1].thay_luc === '2026-12-27 10:00:00');
+});
+ca('đánh giá đã gỡ: không còn ô trả lời', async function () {
+  var g = moi(function () { return dong({ trang_thai: 'Đã gỡ trên Google', mau: 'x', noi_dung: '', ten_khach: '', nhap: '' }); });
+  await g.scrDggMo('DGG-1', dong());
+  dung('không ô', !g.ra.k.con.dggChu && g.ra.k.innerHTML.indexOf('data-dgggui') < 0);
+});
+
+chuoi.then(function () { console.log('\n' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong'); process.exit(ket.hong ? 1 : 0); });

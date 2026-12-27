@@ -361,3 +361,5 @@ from vagabond.khung.kiem_that import thu_menu_dat_truoc_1100  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_anh_mon_nen_1103  # noqa: F401,E402
 # v1110 nút Thêm quán sỉ, giấy phép kinh doanh của quán: quyền thật, hook phiếu đăng ký.
 from vagabond.khung.kiem_that import thu_them_quan_si_1099  # noqa: F401,E402
+# v1124 đánh giá Google: doctype thật, đọc nhiều trang, gửi không đè, mã kết nối không mất.
+from vagabond.khung.kiem_that import thu_danh_gia_google_1124  # noqa: F401,E402

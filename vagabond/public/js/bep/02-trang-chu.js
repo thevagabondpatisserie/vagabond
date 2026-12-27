@@ -453,12 +453,15 @@ async function tcDungHtml(can) {
      Tặng quà VIP chỉ hiện với Sales như trước, vì máy chủ hai màn đó vẫn chặn
      theo quyền bán hàng. */
   if (tcCoBatKy(["HOMNAY","CRMGOI","KH"])) {
-    var crmn = 0;
+    var crmn = 0, dggn = 0;
     try { crmn = (await tcGoi(can, 'crm.tong_quan', function () { return api('vagabond.crm.tong_quan', {}); }, {})).viec_toi || 0; } catch (e) { }
+    if (tcCo('DGGOOG')) { try { dggn = (await tcGoi(can, 'danh_gia_google.dem', function () { return api('vagabond.danh_gia_google.dem', {}); }, {})).so || 0; } catch (e) { } }
     html += '<div class="sec">Khách hàng</div><div class="card">' +
       /* v818 (#760 M01, M02): cơ hội bán hàng máy tự tìm, chỉ mô phỏng (co_hoi.py). */
       card('🎯', 'Hôm nay', 'Khách đã muốn mua mà chưa xong: chat im, form bỏ dở, đơn web bị từ chối', 0, 'HOMNAY') +
       card('📞', 'Danh sách gọi của tôi', 'Khách được chia cho bạn: gọi, chép tin Zalo, ghi kết quả', crmn, 'CRMGOI') +
+      /* v1124: đánh giá Google, máy chủ đếm số chờ trả lời (danh_gia_google.dem). */
+      card('⭐', 'Đánh giá Google', 'Khách viết gì trên Google, câu trả lời soạn sẵn, gửi ngay tại đây', dggn, 'DGGOOG') +
       (tcCoBatKy(["KH"]) ? card('👤', 'Tra cứu khách hàng', 'Hồ sơ đầy đủ: món hay mua, dịp đã mua, nhật ký liên hệ, đồng ý nhận tin', 0, 'KH') : '') +
       '</div>';
   }
@@ -2343,6 +2346,7 @@ var VGB_DUONG = {
   'cong-thuc': 'CTBOM',
   'cong-viec': 'NSCV',
   'dang-ky-ca': 'NSDK',
+  'danh-gia-google': 'DGGOOG',
   'danh-muc-san-pham': 'CDSP',
   'danh-sach-goi-cua-toi': 'CRMGOI',
   'danh-sach-thanh-toan-noi-bo': 'DSTTNB',
@@ -2808,6 +2812,7 @@ function vgbGo(k) {
   /* v614 phân hệ Khách hàng (58-crm.js). */
   if (k === 'CRMGOI') return go(scrCrmGoi);
   if (k === 'HOMNAY') return go(scrHomNay);
+  if (k === 'DGGOOG') return go(scrDanhGiaGoogle);
   if (k === 'GRABLAI') return go(scrGrabLai);
   if (k === 'CRMNHOM') return go(scrCrmNhom);
   if (k === 'CRMDY') return go(scrCrmDongY);

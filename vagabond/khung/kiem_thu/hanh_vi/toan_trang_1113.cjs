@@ -63,6 +63,10 @@ async function open(app,c,typing,mode,ui){
  const bc=/(<div class="gn">Báo cáo<\/div><div class="gs">)[^<]*/;
  assert(bc.test(before.html),'mẫu phải có phân hệ Báo cáo');
  before.html=before.html.replace(bc,'$1123.456 đ hôm nay');
+ // v1124 thêm đúng một ô Đánh giá Google (DGGOOG) vào phân hệ Khách hàng, kèm một lời đếm. Mẫu gốc giữ nguyên.
+ const kh=/(<div class="gn">Khách hàng<\/div><div class="gs">)(\d+)( nghiệp vụ)/;
+ if(kh.test(before.html)){before.html=before.html.replace(kh,(_,a,n,b)=>a+(+n+1)+b);
+  before.calls=[...before.calls,JSON.stringify(['vagabond.danh_gia_google.dem',{}])].sort();}
 
  if(after.html!==before.html){fs.writeFileSync('/tmp/truoc-1113.html',before.html);fs.writeFileSync('/tmp/sau-1113.html',after.html);}
  assert.equal(after.html,before.html,name+' toàn trang');
