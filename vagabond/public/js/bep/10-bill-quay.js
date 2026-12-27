@@ -837,12 +837,17 @@ function pbKhoiDiem(st, suaMo) {
 function pbNoiDiem(d, veLai) {
   var st = pbLaKhachChung(String(d.vgb_khach_no || '').trim() || d.customer) ? null :
     { id: 'pbd', si: d.name, tuBill: 1, tru: null, phien: null, kenh: 'zalo', mo: false };
+  /* khoi là đúng khối của màn này. Mở bill khác thì #pbDiem đã là khối của bill khác:
+     câu trả lời về muộn phải bỏ, không vẽ đè, không kéo về bill cũ (Codex #1096). */
+  var khoi = document.getElementById('pbDiem');
+  function conDay() { return !!khoi && document.getElementById('pbDiem') === khoi; }
   function ve() {
-    var o = document.getElementById('pbDiem');
-    if (!o) return;
+    if (!conDay()) return;
     var tam = document.createElement('div');
     tam.innerHTML = pbKhoiDiem(st);
-    o.parentNode.replaceChild(tam.firstChild, o);
+    var moi = tam.firstChild;
+    khoi.parentNode.replaceChild(moi, khoi);
+    khoi = moi;
     gan();
   }
   async function doc() {
@@ -864,10 +869,10 @@ function pbNoiDiem(d, veLai) {
     if (n) n.onclick = function () { st.mo = true; ve(); };
     if (st && st.tru) diemDonGan(st);
   }
-  if (!document.getElementById('pbDiem')) return;
+  if (!khoi) return;
   if (!st) return gan();
   st.ve = ve;
-  st.napLai = async function () { veLai(); };
+  st.napLai = async function () { if (conDay()) veLai(); };
   return doc();
 }
 function pbDongKm(x) {

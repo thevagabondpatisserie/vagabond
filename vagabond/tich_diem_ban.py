@@ -260,9 +260,10 @@ def bo_diem(diem=None, ban=None, k=None):
 	if loi:
 		return loi
 	with uu_dai_ban._luu_bang_quyen_he_thong():
-		hoan = diem_otp.hoan_diem_don(si.name, "Khách số %s tự bỏ dùng điểm tại bàn %s" % (uu_dai_ban.che_sdt(nd), n))
-		if hoan and flt(frappe.db.get_value(SI, si.name, "vgb_giam_diem")) > 0:
-			# Trả điểm mà hoá đơn vẫn giảm là mất tiền: ném để máy chủ lùi cả lượt.
+		diem_otp.hoan_diem_don(si.name, "Khách số %s tự bỏ dùng điểm tại bàn %s" % (uu_dai_ban.che_sdt(nd), n))
+		# hoan_diem_don nuốt lỗi và trả 0 cả khi bút trả điểm ĐÃ ghi (Codex #1096), nên
+		# không tin số nó trả: còn giảm tiền hay còn điểm đang trừ thì ném để lùi cả lượt.
+		if flt(frappe.db.get_value(SI, si.name, "vgb_giam_diem")) > 0 or diem_otp._diem_da_tru(si.name, khoa=True) > 0:
 			frappe.throw("Chưa bỏ được phần giảm trên hoá đơn. Quý khách vui lòng thử lại.")
 	frappe.db.commit()
 	return _ket_qua(si.name, khach)

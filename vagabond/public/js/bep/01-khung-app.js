@@ -1023,9 +1023,10 @@ function diemDonGan(st) {
 /* Đếm ngược hạn của mã. Ô biến mất (màn đã vẽ lại, đã rời đi) thì dừng hẳn, không để đồng hồ chạy ngầm. */
 function diemDonDem(st) {
   if (st.dongHo) clearInterval(st.dongHo);
+  var o = document.getElementById(st.id + 'Dem');
   var nhip = function () {
-    var o = document.getElementById(st.id + 'Dem');
-    if (!o || !st.phien) { clearInterval(st.dongHo); st.dongHo = null; return; }
+    /* So đúng ô của mình: bill khác cũng có ô cùng id. */
+    if (!o || document.getElementById(st.id + 'Dem') !== o || !st.phien) { clearInterval(st.dongHo); st.dongHo = null; return; }
     var con = Math.max(0, Math.round((st.phien.het_luc - Date.now()) / 1000));
     if (con <= 0) {
       clearInterval(st.dongHo); st.dongHo = null; st.phien = null;

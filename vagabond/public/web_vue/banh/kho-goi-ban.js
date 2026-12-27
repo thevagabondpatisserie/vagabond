@@ -479,7 +479,7 @@ export function taoGoiBan(moiTruong, S) {
        hoá đơn | 'trong' hoá đơn còn đứng tên khách chung | 'gan' | 'khac'. */
     tv: {trang_thai: '', dangGan: false, loi: '', hoi: 0},
     /* v1114 khách tự dùng điểm: the là {so_du, toi_da, da_tru, tien, ly_do} máy chủ báo, null thì ẩn ô. */
-    diem: {the: null, dangGui: false, loi: ''},
+    diem: {the: null, dangGui: false, loi: '', lan: 0},
     /* v662 WEBORDER: đặt từ tab Tại quầy trên trang chủ, quầy giao hoặc khách tự lấy.
        diem: quầy của giỏ (đổi quầy thì giỏ cũ bỏ). gia: số máy chủ báo lần gần nhất. */
     web: {diem: '', tuLay: false, ten: '', sdt: '', diaChi: '', lat: null, lng: null, goiY: [], ma: '', pt: 'bank',
@@ -870,7 +870,7 @@ export function taoGoiBan(moiTruong, S) {
   const thamBan = () => ({diem: G.ban.diem, ban: G.ban.ban, k: G.link.k});
   const udHienTai = () => tom.value.uuDai;
   async function napUd() {
-    const c = G.ud;
+    const c = G.ud, lanDiem = G.diem.lan;
     c.buoc = 'dang'; c.loi = '';
     let m = null;
     try { m = await doc('vagabond.uu_dai_ban.ds', thamBan()); } catch (e) { m = null; }
@@ -883,7 +883,8 @@ export function taoGoiBan(moiTruong, S) {
     /* v677 (anh Việt chọn phương án A 20/11/2026): đăng nhập Zalo rồi thì hoá
        đơn bàn còn đứng tên khách chung tự gắn số này để tích điểm. */
     G.tv.trang_thai = (m.tv && m.tv.trang_thai) || '';
-    G.diem.the = m.diem || null; G.diem.loi = '';
+    /* Khách vừa bấm Dùng hay Bỏ trong lúc chờ: câu trả lời này đọc từ trước, không đè số mới. */
+    if (lanDiem === G.diem.lan) { G.diem.the = m.diem || null; G.diem.loi = ''; }
     if (G.tv.trang_thai === 'trong') void ganTv();
     return m;
   }
@@ -908,9 +909,10 @@ export function taoGoiBan(moiTruong, S) {
     if (c.dangGui || !c.the || cheDo.value !== 'goi') return null;
     const dangDung = Number(c.the.da_tru) > 0;
     if (!dangDung && !(Number(c.the.toi_da) > 0)) return null;
-    c.dangGui = true; c.loi = '';
+    c.dangGui = true; c.loi = ''; c.lan++;
     let m = null;
     try { m = await ghi(dangDung ? 'vagabond.tich_diem_ban.bo_diem' : 'vagabond.tich_diem_ban.dung_diem', thamBan()); } catch (e) { m = null; }
+    c.lan++;
     if (m && m.diem) c.the = m.diem;
     if (m && m.ok) toast(dangDung ? t('goi_ban_diem_da_bo', 'Đã trả lại điểm vào tài khoản của quý khách.') : t('goi_ban_diem_da_dung', 'Đã trừ điểm vào hoá đơn của bàn.'));
     else c.loi = (m && m.cau) || t('goi_ban_diem_loi', 'Chưa thực hiện được. Quý khách vui lòng thử lại hoặc báo nhân viên.');

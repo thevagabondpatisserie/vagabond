@@ -1050,6 +1050,17 @@ await ca('v1114 khách tự dùng điểm tại bàn (anh Việt 27/12/2026): s�
   await cho();
   dung('đọc lại thấy đã trừ', chu(theoId(goc, 'gbDiem')).includes('Đang dùng 92.500 điểm'));
   await dongDon();
+  /* Lượt đọc ưu đãi gửi trước lúc bấm Bỏ mà về sau: không đè số mới. */
+  const dsCu = mang['vagabond.uu_dai_ban.ds'];
+  let traMuon;
+  const cu = dsCu();
+  mang['vagabond.uu_dai_ban.ds'] = () => new Promise(r => { traMuon = () => r(cu); });
+  await bam(theoId(goc, 'gbBarDonChu'));
+  await bam(theoId(goc, 'gbDiem'));
+  traMuon(); await cho();
+  dung('giữ số sau khi bỏ: ' + chu(theoId(goc, 'gbDiem')), chu(theoId(goc, 'gbDiem')).includes('Điểm tích lũy: 120.000'));
+  mang['vagabond.uu_dai_ban.ds'] = dsCu;
+  await dongDon();
   bill = {khoa: 'b1', tong: 185000}; the = {so_du: 0, toi_da: 0, da_tru: 0, tien: 0, ly_do: 'Quý khách chưa có điểm để dùng.'};
   await bam(theoId(goc, 'gbBarDonChu'));
   await cho();

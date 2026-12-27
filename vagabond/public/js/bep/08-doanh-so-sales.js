@@ -928,9 +928,13 @@ async function scrDsView(name, can) {
       '</div>';
   }
 
+  /* Khối khách của đúng đơn này: đã sang đơn khác thì câu trả lời về muộn không vẽ đè
+     lên đơn đó, kẻo bấm Bỏ dùng điểm lại gửi mã đơn cũ (Codex #1096). */
+  var dsvHop = document.getElementById('dsvKhachBox');
   function veKhachNo() {
     var box = document.getElementById('dsvKhachBox');
-    if (!box) return;
+    if (!dsvHop) dsvHop = box;
+    if (!box || box !== dsvHop) return;
     var canNo = DSV_PT === 'Công nợ';
     box.style.borderColor = canNo && !dsvKhach.ma ? '#fcd34d' : '#e5e7eb';
     box.style.background = canNo && !dsvKhach.ma ? '#fffbeb' : '#fff';
@@ -1014,7 +1018,7 @@ async function scrDsView(name, can) {
 
   /* Trừ điểm: khối dùng chung diemDonHtml, diemDonGan (01-khung-app.js), cùng bản với màn bill Tạm tính. */
   var dsvDoi = { id: 'dsv', si: d.name, tru: null, phien: null, kenh: 'zalo',
-    ve: function () { veKhachNo(); }, napLai: function () { return dsvNapLai(); } };
+    ve: function () { veKhachNo(); }, napLai: async function () { if (dsvHop && document.getElementById('dsvKhachBox') === dsvHop) await dsvNapLai(); } };
 
   /* ---------------------------------------------------------- hoàn tiền
      Nút chỉ hiện với đơn ĐÃ GHI SỔ. Đơn còn nháp thì sửa hoặc huỷ thẳng

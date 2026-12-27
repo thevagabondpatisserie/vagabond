@@ -140,6 +140,48 @@ async function moBill(tra, d, o) {
     await m.id('pbdGoDiem').onclick();
     bang('không gọi', m.goi.length, 1);
   });
+  /* Codex #1096: mở bill A, sang bill B, câu trả lời của A về muộn. */
+  function doiBill(m, ten) {
+    var d = Object.assign({}, D, { name: ten });
+    m.goc.innerHTML = m.g.pbKhoiDiem({}) + m.g.pbKhoiTv(d);
+    m.g.pbNoiDiem(d, function () { m.ve.push(ten); });
+  }
+  await ca('đọc điểm của bill A về sau khi đã sang bill B: không đè khối của B, bấm Bỏ dùng điểm chỉ gửi tên B', async function () {
+    var xongA, m = await moBill({ 'vagabond.diem_otp.tinh_trang': function (ts) {
+      return ts.si_name === 'HD-MAU-1' ? new Promise(function (r) { xongA = r; }) : Object.assign({}, TT, { da_tru: 7000, giam_diem: 7000, dung_duoc: 0 }); },
+      'vagabond.diem_otp.go_luot_tru': function () { return { ok: 1, da_hoan: 1 }; } }, D);
+    doiBill(m, 'HD-MAU-2'); await nghi();
+    xongA(Object.assign({}, TT, { da_tru: 40000, giam_diem: 40000, dung_duoc: 0 })); await nghi();
+    dung('vẫn là số của B: ' + chu(m.id('pbDiem')), chu(m.id('pbDiem')).indexOf('7.000') >= 0 && chu(m.id('pbDiem')).indexOf('40.000') < 0);
+    await m.id('pbdGoDiem').onclick();
+    bang('gửi B', m.goi[m.goi.length - 1], ['vagabond.diem_otp.go_luot_tru', { si_name: 'HD-MAU-2', tu_bill: 1 }]);
+    bang('nạp lại B', m.ve, ['HD-MAU-2']);
+  });
+  await ca('gửi mã, trừ điểm của bill A về sau khi đã sang bill B: không vẽ ô mã của A lên B, không kéo về bill A, đồng hồ của A dừng', async function () {
+    var xong = {}, cho = function (k) { return function () { return new Promise(function (r) { xong[k] = r; }); }; };
+    var tra = { 'vagabond.diem_otp.tinh_trang': function () { return TT; }, 'vagabond.diem_otp.xin_ma': cho('ma'), 'vagabond.diem_otp.xac_nhan': cho('tru') };
+    var MA_TRA = { ok: 1, so_diem: 500, so_tien: 500, duoi_so: '3412', song_giay: 180, kenh: 'zalo' };
+    var m = await moBill(tra, D);
+    m.id('pbDiemMo').onclick(); m.id('pbdDiemNhap').value = '500';
+    var p = m.id('pbdXinMa').onclick();
+    doiBill(m, 'HD-MAU-2'); await nghi();
+    xong.ma(MA_TRA); await p;
+    bang('B không có ô mã của A', [!!m.id('pbdMaNhap'), !!m.id('pbDiemMo')], [false, true]);
+
+    m = await moBill(tra, D);
+    var nhip = []; m.g.setInterval = function (f) { nhip.push(f); return nhip.length; };
+    m.id('pbDiemMo').onclick(); m.id('pbdDiemNhap').value = '500';
+    p = m.id('pbdXinMa').onclick(); xong.ma(MA_TRA); await p;
+    m.id('pbdMaNhap').value = '246810';
+    p = m.id('pbdXacNhan').onclick();
+    doiBill(m, 'HD-MAU-2'); await nghi();
+    m.id('pbDiemMo').onclick(); m.id('pbdDiemNhap').value = '500';
+    var p2 = m.id('pbdXinMa').onclick(); xong.ma(MA_TRA); await p2;
+    m.id('pbdDem').textContent = 'của B'; nhip[0]();
+    bang('đồng hồ A không ghi lên B', m.id('pbdDem').textContent, 'của B');
+    xong.tru({ ok: 1, so_diem: 500, so_tien: 500 }); await p;
+    bang('không kéo về A', m.ve, []);
+  });
   await ca('không đọc được điểm: có nút đọc lại; khách không dùng được điểm thì nói lý do', async function () {
     var lan = 0, m = await moBill({ 'vagabond.diem_otp.tinh_trang': function () { if (!lan++) throw new Error('mạng'); return Object.assign({}, TT, { dung_duoc: 0, vi_sao: 'Khách chưa đủ điểm, hoặc đơn nhỏ quá.' }); } }, D);
     await m.id('pbDiemThu').onclick(); await nghi();

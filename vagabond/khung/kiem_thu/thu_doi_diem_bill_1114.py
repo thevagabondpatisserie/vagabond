@@ -297,6 +297,24 @@ def _khach_bo():
 		nem("báo lỗi để lùi cả lượt", lambda: t.bo_diem("TCV", 5, "k"), _Loi)
 
 
+@ca("v1114 bút trả điểm đã ghi mà tính lại số dư hỏng (Codex #1096): khách bấm Bỏ thì báo lỗi, KHÔNG chốt vào sổ; bill không dùng điểm thì Bỏ vẫn êm")
+def _bo_dang_do():
+	so = _So(_bill())
+	with _tai_ban(so):
+		t.dung_diem("TCV", 5, "k")
+
+		def ghi_hong(*a, **k):
+			so.ghi(*a, **k)
+			raise RuntimeError("tính lại số dư hỏng")
+		chot = []
+		with patch.object(sys.modules["vagabond.khach_hang"], "_ghi_so_diem", ghi_hong), patch.object(_fr.db, "commit", lambda: chot.append(1)):
+			nem("khách bỏ", lambda: t.bo_diem("TCV", 5, "k"), _Loi)
+			la("không chốt", (chot, so.si.vgb_giam_diem), ([], 92500.0))
+	so = _So(_bill())
+	with _tai_ban(so):
+		la("bill không dùng điểm", (t.bo_diem("TCV", 5, "k")["ok"], so.du()), (1, 100000))
+
+
 @ca("v1114 áp khuyến mãi khi bill đang dùng điểm: còn trong mức 50% thì áp, vượt mức thì báo bỏ dùng điểm trước, không lưu")
 def _ap_km():
 	for diem, ok in ((40000, 1), (90000, 0)):
