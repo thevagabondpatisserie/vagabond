@@ -50,7 +50,14 @@ def _chuyen():
 def _khong_moi():
 	for ten, k in (("huỷ", {"huy": 1}), ("tạm", {"tam": 1})):
 		r = t.dung_hanh(_don(link_the="https://x.vn/tra-the/1", **k), _vd(), NAY)
-		la(ten, (r["man"], r["con_tra"], r["the"]), ("hanh", 0, None))
+		la(ten, (r["man"], r["con_tra"], r["the"], r["tra_the"]), ("hanh", 0, None, None))
+	# Codex #1069: đơn trả thẻ còn nợ mà bánh đã đi, đã sẵn sàng hay đã giao thì vẫn còn nút trả thẻ, bên cạnh thẻ tài xế hoặc ảnh giao.
+	no_the = {"thanh_toan": "the", "con_ma_qr": 0, "link_the": "https://x.vn/tra-the/1"}
+	giao_xong = _vd(trang_thai="Đã giao", giao_luc=datetime.datetime(2026, 12, 31, 11, 52), anh_giao="/private/files/a.jpg")
+	for ten, k, v, the in (("xe chạy", {}, _vd(), "Tài xế Ahamove"), ("đã giao có ảnh", {}, giao_xong, "Hình ảnh giao hàng"), ("chờ khách lấy", {"tai_quay": 1}, _vd(trang_thai="Chờ khách lấy", kenh="", tracking_url=""), None)):
+		r = t.dung_hanh(_don(**dict(no_the, **k)), v, NAY)
+		la("nợ thẻ, " + ten, (r["tra_the"]["link"], (r["the"] or {}).get("ten")), ("https://x.vn/tra-the/1", the))
+		la("trả rồi, " + ten, t.dung_hanh(_don(da_tra=1, **dict(no_the, **k)), v, NAY)["tra_the"], None)
 	r = t.dung_hanh(_don(), _vd(), NAY)
 	la("xe chạy, chưa trả", (r["man"], r["con_tra"], r["the"]["nut"], _kieu(r)), ("hanh", 1, "Theo dõi tài xế", ["roi", "cho", "dang", "cho"]))
 	r = t.dung_hanh(_don(con_ma_qr=0), None, NAY)
@@ -64,7 +71,7 @@ def _cac_kieu():
 	r = t.dung_hanh(_don(thanh_toan="tien_mat", con_ma_qr=0), None, NAY)
 	la("tiền mặt", (r["man"], r["buoc"][1]["ten"], "khi nhận hàng" in r["cau"]), ("hanh", "Chuẩn bị", True))
 	r = t.dung_hanh(_don(thanh_toan="the", con_ma_qr=0, link_the="https://x.vn/tra-the/1"), None, NAY)
-	la("thẻ", (r["the"]["link"], _kieu(r)[1]), ("https://x.vn/tra-the/1", "dang"))
+	la("thẻ", (r["tra_the"]["link"], _kieu(r)[1]), ("https://x.vn/tra-the/1", "dang"))
 	nha = _vd(kenh="Shipper nội bộ", tracking_url="", roi_bep_luc=datetime.datetime(2026, 12, 31, 11, 20))
 	r = t.dung_hanh(_don(da_tra=1), nha, NAY, "Người Giả Tên", True)
 	la("người của tiệm, có bản đồ", (r["the"]["ten"], r["the"]["phu"], r["the"]["link"]), ("Người Giả Tên", "Nhân viên giao hàng nội bộ", G.link("abcdefghjk")))
@@ -173,7 +180,7 @@ def _han():
 	la("link cũ không hạn", (t.dung_hanh(_don(), None, NAY)["man"], t.dung_hanh(_don(), None, NAY)["con_giay"]), ("tra", None))
 	for ten, k in (("QR", {}), ("thẻ", {"thanh_toan": "the", "con_ma_qr": 0, "link_the": "https://x.vn/tra-the/1"})):
 		r = t.dung_hanh(_don(con_giay=0, **k), None, NAY)
-		la("hết hạn " + ten, (r["man"], r["con_tra"], r["the"], r["het_han"], r["da_tra"]), ("hanh", 0, None, 1, 0))
+		la("hết hạn " + ten, (r["man"], r["con_tra"], r["tra_the"], r["het_han"], r["da_tra"]), ("hanh", 0, None, 1, 0))
 	r = t.dung_hanh(_don(con_giay=0), _vd(), NAY)
 	la("bánh đang đi mà chưa trả", (r["con_tra"], r["het_han"], r["con_giay"]), (1, 0, None))
 	la("trả rồi thì hạn không còn nghĩa", t.dung_hanh(_don(con_giay=0, da_tra=1, con_ma_qr=0), None, NAY)["tieu"], "Đã thanh toán thành công")
@@ -207,7 +214,7 @@ def _node(tep):
 @ca("v1085 trang một link chạy thật: hiện thanh toán rồi tự thành trạng thái, có nút tài xế, chỉ nhận link https; chưa trả mà xe chạy vẫn bấm trả được")
 def _trang():
 	la("trang", _node("mot_link_1085.js"), {"tra": True, "tu_doi": True, "tai_xe": True, "link_xau": True, "nut_tra": True, "ma_link": True,
-		"dem": True, "dem_xuong": True, "het_han": True, "gui_lai": True, "doi_so_tien": True, "tra_khong_ve_lai": True, "han_moi": True, "khong_ve_lai": True})
+		"dem": True, "dem_xuong": True, "het_han": True, "gui_lai": True, "doi_so_tien": True, "tra_khong_ve_lai": True, "han_moi": True, "no_the_khi_giao": True, "khong_ve_lai": True})
 
 
 @ca("v1085 khung chat: link bấm được và không mở Lưu làm câu mẫu, chữ lạ không thành mã; gửi QR, gửi xác nhận, xác nhận đơn xong thì tin hiện ngay")

@@ -59,7 +59,7 @@ def _vong_doi():
 		dung("link mang mã đơn", duoi.startswith(d + "-") and "/don-hang/" in r["link"])
 		x = khong_nem("trang chờ trả", lambda: thanh_toan.xem(duoi)) or {}
 		h = x.get("hanh") or {}
-		dung("chờ trả, đếm ngược 24 giờ, có nút thẻ", h.get("tieu") == "Đang chờ thanh toán" and 86300 < (h.get("con_giay") or 0) <= 86400 and "/tra-the/" in h["the"]["link"])
+		dung("chờ trả, đếm ngược 24 giờ, có nút thẻ", h.get("tieu") == "Đang chờ thanh toán" and 86300 < (h.get("con_giay") or 0) <= 86400 and "/tra-the/" in h["tra_the"]["link"])
 		dung("không lộ địa chỉ", "Đường Giả" not in json.dumps(x, ensure_ascii=False))
 
 		dung("sang cổng OnePay", str((_khach_tao_gd(d) or {}).get("url")).startswith("https://mtf.onepay.vn/paygate/vpcpay.op?"))
@@ -72,7 +72,7 @@ def _vong_doi():
 		o = C.doc(d)
 		la("cộng một lần, đúng ô OnePay", (o["charged_by_onepay"], o["prepaid"], o["con_thu"], _nk(d)[0]["trang_thai"]), (200000, 200000, 0, "da_ghi"))
 		h = (khong_nem("cùng link, đã trả", lambda: thanh_toan.xem(duoi)) or {}).get("hanh") or {}
-		la("trang đổi ngay", (h.get("tieu"), h.get("da_tra"), h.get("the")), ("Đã thanh toán thành công", 1, None))
+		la("trang đổi ngay", (h.get("tieu"), h.get("da_tra"), h.get("the"), h.get("tra_the")), ("Đã thanh toán thành công", 1, None, None))
 		la("trang trả thẻ dẫn về đơn", (op.thong_tin_trang(d, op.khoa_phieu(d)) or {}).get("link_don"), r["link"])
 
 		khong_nem("khách chốt", lambda: E.doi_trang_thai(d, 1))
@@ -96,7 +96,7 @@ def _huy_va_han():
 		ten = frappe.db.get_value(D.DT, {"ma_don": d}, "name")
 		frappe.db.set_value(D.DT, ten, "han_tra", frappe.utils.add_to_date(None, seconds=-5), update_modified=False)
 		h = thanh_toan.xem(duoi)["hanh"]
-		la("hết hạn: không còn cách trả", (h["tieu"], h["het_han"], h["the"], h["con_tra"]), ("Link thanh toán đã hết hạn", 1, None, 0))
+		la("hết hạn: không còn cách trả", (h["tieu"], h["het_han"], h["tra_the"], h["con_tra"]), ("Link thanh toán đã hết hạn", 1, None, 0))
 		khong_nem("gửi lại", lambda: E.lay_qr(d))
 		dung("24 giờ mới, cùng link", thanh_toan.xem(duoi)["hanh"]["con_giay"] > 86300 and trang_don.link_cua_ma(d).endswith(duoi))
 		_khach_tao_gd(d)

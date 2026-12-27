@@ -193,15 +193,16 @@
   }
   /* Đã trả tiền (hoặc đơn không phải trả trước): cùng link này thành trang trạng thái đơn. */
   function veHanh(d) {
-    tat = !!k_(d).xong;
-    var k = d.hanh, t = k.the, don = d.don || {}, mon = (don.mon || []).filter(function (m) { return Number(m.sl) > 0; });
+    tat = !!k_(d).xong && !Number(k_(d).con_tra) && !k_(d).tra_the;
+    var k = d.hanh, don = d.don || {}, mon = (don.mon || []).filter(function (m) { return Number(m.sl) > 0; });
     var h = '<h1>Đơn hàng của Quý khách</h1><div class="don">Đơn <b>' + esc(d.ma_don) + '</b>' + (d.ten_khach ? ' · ' + esc(d.ten_khach) : '') + '</div>' + thanhBuoc(d) +
       '<div class="lon">' + tieuCho(k) + '</div>' + (k.cau ? '<div class="cau">' + esc(k.cau) + '</div>' : '');
-    if (t) {
+    [k.tra_the, k.the].forEach(function (t) {
+      if (!t) return;
       h += '<div class="the">' + (t.anh ? '<img class="anh-giao" src="' + esc(t.anh) + '" alt="Hình ảnh giao hàng">' : '') +
         '<div class="xe">' + (t.dau ? '<u>' + esc(t.dau) + '</u>' : '') + '<div>' + esc(t.ten) + (t.phu ? '<span>' + esc(t.phu) + '</span>' : '') + '</div></div>' +
         (/^https:\/\//.test(t.link || '') ? '<a class="nut chinh" href="' + esc(t.link) + '" target="_blank" rel="noopener">' + esc(t.nut) + '</a>' : '') + '</div>';
-    }
+    });
     if (Number(k.con_tra)) h += '<button class="nut chinh" id="ttTra">Thanh toán ' + vnd(d.so_tien) + '</button>';
     h += '<div class="the"><div class="tieu">Thông tin đơn hàng</div>' + mon.map(dongMon).join('') +
       '<div class="tong"><div>Tổng tiền' + (k.da_tra ? '<span class="da-tra">Đã thanh toán</span>' : '') + '</div><b>' + vnd(k.tong) + '</b></div></div>' +

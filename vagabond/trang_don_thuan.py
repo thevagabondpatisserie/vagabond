@@ -72,14 +72,14 @@ def dung_hanh(don, vd, bay_gio, nguoi_giao="", co_ban_do=False):
 
 	don: tong, thanh_toan, da_tra, huy, tam, tai_quay, ngay, khung_gio, ma_don, con_ma_qr (còn mã QR chờ trả),
 	link_the (trang trả thẻ), con_giay (hạn trả, xem con_giay()). vd: Vận đơn hoặc None.
-	Trả {"man": "tra" (trang thanh toán) hoặc "hanh", "tieu", "cau", "buoc", "the", "tong", "da_tra", "con_tra"}."""
+	Trả {"man": "tra" (trang thanh toán) hoặc "hanh", "tieu", "cau", "buoc", "the" (tài xế, ảnh giao), "tra_the" (nút trả thẻ), "tong", "da_tra", "con_tra"}."""
 	vd = vd or {}
 	tt = vd.get("trang_thai") or ""
 	tu_lay, truoc = bool(don.get("tai_quay")), don.get("thanh_toan") in TRA_TRUOC
 	da_tra, hen = bool(don.get("da_tra")), _hen(don)
 	giao, xong = dang_giao(vd), tt == "Đã giao"
 	san = tu_lay and tt == "Chờ khách lấy"
-	ra = {"man": "hanh", "tong": int(don.get("tong") or 0), "da_tra": 1 if da_tra else 0, "con_tra": 0, "the": None, "xong": 0,
+	ra = {"man": "hanh", "tong": int(don.get("tong") or 0), "da_tra": 1 if da_tra else 0, "con_tra": 0, "the": None, "tra_the": None, "xong": 0,
 		"con_giay": None, "het_han": 0}
 
 	def ket(tieu, cau, buoc=None):
@@ -110,7 +110,8 @@ def dung_hanh(don, vd, bay_gio, nguoi_giao="", co_ban_do=False):
 		if not (giao or san or xong):
 			ra["man"] = "tra"
 	if con_tra and don.get("link_the"):
-		ra["the"] = {"dau": "", "ten": "Thanh toán bằng thẻ", "phu": "Số tiền " + _tien(don.get("con_the") or don.get("tong")), "link": don["link_the"], "nut": "Thanh toán bằng thẻ"}
+		# Codex #1069: ô riêng, để thẻ tài xế hay ảnh giao không đè mất đường trả tiền.
+		ra["tra_the"] = {"dau": "", "ten": "Thanh toán bằng thẻ", "phu": "Số tiền " + _tien(don.get("con_the") or don.get("tong")), "link": don["link_the"], "nut": "Thanh toán bằng thẻ"}
 
 	if xong:
 		ra["xong"] = 1
@@ -134,7 +135,7 @@ def dung_hanh(don, vd, bay_gio, nguoi_giao="", co_ban_do=False):
 				the.update(link=G.link(vd["ma_theo_doi"]), nut="Xem trên bản đồ")
 		else:
 			the = None
-		ra["the"] = the or ra["the"]
+		ra["the"] = the
 		dau = ("%s đã nhận đơn hàng lúc %s.\n" % ("Tài xế" if hang else "Nhân viên giao hàng", luc.strftime("%H:%M"))) if luc else ""
 		return ket("Đơn hàng đang được giao", dau + "Quý khách vui lòng giữ liên lạc qua điện thoại.", buoc)
 	if tt == "Không giao được":

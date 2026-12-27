@@ -53,6 +53,9 @@ const hanh = (o) => Object.assign({man: 'hanh', tieu: 'Đơn hàng đang đượ
   ra.tra_khong_ve_lai = vh() === 'giu';
   v.gio += 3600000; v.tl = Object.assign({}, v.tl, {hanh: Object.assign({}, cho.hanh, {con_giay: 86400})}); v.nhip(); await nghi();
   ra.han_moi = vh().replace(/<[^>]*>/g, '').includes('trong 24:00:00');
+  /* Đơn trả thẻ còn nợ, tài xế đã nhận: trang có cả nút trả thẻ lẫn nút theo dõi. */
+  const u = trang({ok: 1, ma_don: '1', so_tien: 0, don, hanh: hanh({da_tra: 0, tra_the: {ten: 'Thanh toán bằng thẻ', link: 'https://x.vi-du.test/tra-the/1', nut: 'Thanh toán bằng thẻ'}, the: {ten: 'Tài xế', link: 'https://hang.vi-du.test/x', nut: 'Theo dõi tài xế'}})}); await nghi();
+  const hu = u.document.getElementById('than').innerHTML; ra.no_the_khi_giao = hu.includes('/tra-the/1"') && hu.includes('href="https://hang.vi-du.test/x"');
   const w = trang({ok: 1, ma_don: '1', so_tien: 0, don, hanh: hanh({da_tra: 0, con_giay: 500})}); await nghi();
   w.document.getElementById('than').innerHTML = 'giu'; w.tl = {ok: 1, ma_don: '1', so_tien: 0, don, hanh: hanh({da_tra: 0, con_giay: 480})}; w.nhip(); await nghi();
   ra.khong_ve_lai = w.document.getElementById('than').innerHTML === 'giu';
