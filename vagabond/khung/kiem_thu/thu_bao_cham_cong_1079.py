@@ -46,7 +46,7 @@ def _chu():
 	la("hai ca", hai, "Ra ca 16:50 · Bếp Mẫu\nCa Sáng (08:00 - 17:00) · Ca Tối (17:00 - 21:00)\nĐiểm chấm công: Điểm Một\nVào 08:12, ra 16:50 · Đi muộn 12 phút · Về sớm 3 phút")
 
 
-@ca("v1085 anh Việt 27/12/2026: tên nhân viên đứng một mình ở đầu tin, tên dài bỏ bớt họ để không bị cắt; giờ trong tên ca không hiện lần hai")
+@ca("v1088 anh Việt 27/12/2026: tên nhân viên đứng một mình ở đầu tin, tên dài bỏ bớt họ để không bị cắt; giờ trong tên ca không hiện lần hai")
 def _ten_dau():
 	luot = {"loai": "Vào ca", "luc": "2026-12-27 06:58:00", "ho_ten": "Trần Mẫu An"}
 	c = dict(CA, ten_ca="Full-Time Ca Sáng (7:00-15:30)", gio_vao="07:00", gio_ra="15:30")

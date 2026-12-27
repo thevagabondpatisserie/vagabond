@@ -255,7 +255,7 @@ def _chay(kho, ham, *a, da_tra=0, khoa_pc=None, doc_pc=None, cap_erp=None, cap_p
 	from vagabond import hop_thu_khach as hk
 	from vagabond import sua_don as sd
 
-	def sach(du_lieu):
+	def sach(du_lieu, *_a):
 		p = json.loads(du_lieu) if isinstance(du_lieu, str) else dict(du_lieu)
 		for o, v in (("phi_giao", 0), ("mien_phi", 0), ("giam", 0)):
 			p.setdefault(o, v)

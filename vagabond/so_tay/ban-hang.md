@@ -2453,6 +2453,26 @@ Quán trả giá tầng cao nhất mình có: giá hợp đồng, rồi bảng g
 - Giá riêng có từ trước giữ nguyên, coi như hợp đồng đã duyệt.
 - Món bấm Thôi bán ở bản cũ đã nằm sẵn ở thẻ Món đã ngừng bán. Món bấm Bỏ giá hợp đồng từ 17/12 vẫn bán giá bảng.
 
+## Mã bánh sỉ gộp về mã bánh lẻ
+Từ khoá: mã sỉ, BAWS, gộp mã, bánh sỉ chung công thức, giá sỉ khi lên đơn, Tạo đơn cho quán sỉ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách > Tạo đơn, Khách sỉ web > một quán | Tạo đơn, [[Lưu giá hợp đồng]] |
+
+Bánh sỉ dùng chung mã với bánh lẻ. Giá riêng của quán là giá hợp đồng trên mã lẻ, không còn mã sỉ mang tên quán.
+
+**Các bước**
+1. Quán sỉ nhắn đặt bánh: mở Tạo đơn như đơn lẻ, chọn món lẻ (Plain Croissant, Chocolatine...).
+2. Khách đã nối hồ sơ quán sỉ, hoặc số điện thoại trùng đúng một quán sỉ: giá món tự đổi sang giá của quán, dòng món ghi "Giá sỉ của quán".
+3. Dòng món vẫn ghi giá niêm yết thì quán chưa có giá cho món đó: thêm giá hợp đồng ở Khách sỉ web > quán.
+
+**Lưu ý**
+- Giá quán trả gần nhất cho mã sỉ cũ đã chuyển thành giá hợp đồng đã duyệt trên mã lẻ.
+- Ba mã sỉ khác quy cách vẫn giữ riêng: Biscotti túi lớn, bánh mì chuột set 10 cái, Micro croissant.
+- Hoá đơn, đơn đã lập trước giữ nguyên mã sỉ cũ. Mã sỉ còn đơn chưa giao xong thì tắt sau.
+- Đơn khách tự đặt trên web luôn giá niêm yết; quán sỉ tự đặt ở trang Bánh sỉ.
+
 ## Giá hợp đồng sỉ: Kế toán duyệt giá thấp hơn mức sàn
 Từ khoá: duyệt giá hợp đồng, giá sỉ thấp, giá dưới mức sàn, trả lại giá, kế toán duyệt giá sỉ
 

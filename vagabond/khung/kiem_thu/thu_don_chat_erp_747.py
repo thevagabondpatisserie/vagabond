@@ -106,7 +106,7 @@ def _chay_len_don(kho, ten, bat=1):
 	gan = []
 	with Moi(kho), um.patch.object(dce, "bat", lambda: bat), um.patch.object(dce, "lap_phieu_dat", lap_phieu), \
 			um.patch.object(dce, "khach_cua", lambda k, s, n: k or "KH-MOI"), \
-			um.patch.object(hd, "_sach", lambda p: (p, [])), um.patch.object(hd, "_them_gia", lambda x: x), \
+			um.patch.object(hd, "_sach", lambda p, *a: (p, [])), um.patch.object(hd, "_them_gia", lambda x, *a: x), \
 			um.patch.object(hd, "_gan_don", lambda d, ht, p, pid, did, phieu_dat=None: gan.append((d.name, pid, did, phieu_dat))), \
 			um.patch("vagabond.pickup.ds", lambda: [{"ma": "D1", "nhan": "Điểm D1"}], create=True), \
 			um.patch.object(frappe.db, "get_value", kho.get_value, create=True), \

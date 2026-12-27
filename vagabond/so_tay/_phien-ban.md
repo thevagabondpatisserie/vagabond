@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1089
+- Mã bánh sỉ gộp về mã bánh lẻ
+Sửa: Mã bánh sỉ mang tên quán gộp về mã bánh lẻ; giá cũ của từng quán thành giá hợp đồng trên mã lẻ. | Mã bánh sỉ gộp về mã bánh lẻ
+Mới: Tạo đơn cho quán sỉ tự tính giá của quán, dòng món ghi Giá sỉ của quán. | Mã bánh sỉ gộp về mã bánh lẻ
+Việc Sales / Quầy: Quán sỉ nhắn đặt thì lên đơn bằng món lẻ trong Tạo đơn, xem dòng món có chữ Giá sỉ của quán. | Mã bánh sỉ gộp về mã bánh lẻ
+Việc Bếp / Kho: Bánh sỉ làm theo công thức bánh lẻ cùng tên; Kiểm bánh không còn dòng mã sỉ riêng. | Mã bánh sỉ gộp về mã bánh lẻ
+
 ## v1088
 - Thông báo khi nhân viên vào ca, ra ca
 Sửa: Thông báo vào ca, ra ca có tên nhân viên ở đầu, không còn bị cắt; giờ và bộ phận nằm dòng dưới. | Thông báo khi nhân viên vào ca, ra ca

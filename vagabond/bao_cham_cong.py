@@ -62,7 +62,7 @@ def la_nguoi_quan_ly(cd, nguoi):
 
 
 def ten_gon(ho_ten):
-	"""THUẦN v1085: tên vừa một dòng tiêu đề. Dài quá thì bỏ bớt họ ở đầu, giữ tên gọi ở cuối để không bị điện thoại cắt."""
+	"""THUẦN v1088: tên vừa một dòng tiêu đề. Dài quá thì bỏ bớt họ ở đầu, giữ tên gọi ở cuối để không bị điện thoại cắt."""
 	tu = str(ho_ten or "").split()
 	while len(tu) > 1 and len(" ".join(tu)) > TEN_VUA:
 		tu.pop(0)
