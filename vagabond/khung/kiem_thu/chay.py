@@ -827,6 +827,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_banh_chup_hinh_1073,
 	# v1073 công thức hộp theo mùa ghi được bánh con đã khai ở Định mức (anh Việt chọn 26/12/2026).
 	thu_cong_thuc_hop_1073,
+	# v1095 web nhận bánh ổ đặt trước tới 31/01, có trần mỗi ngày (anh Việt chọn 27/12/2026).
+	thu_dat_xa_web_1095,
 )
 
 

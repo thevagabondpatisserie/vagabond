@@ -484,7 +484,7 @@ var KB_LOC = (function () {
 					/* v677 (Loan Anh 20/11/2026): ba ô Web nhận. v723: không còn nguồn đợt Refill. */
 					+ '<div class="kb-khoi kb-k-web"><div class="kb-kt">Web nhận đặt trước</div>'
 					+ '<div class="kb-so kb-l3">' + oWeb(d.ma_hang) + "</div>"
-					+ '<div class="kb-ghi">Khách thấy đúng số này. Ngày kia và ngày thứ ba dùng chung số BTP sẵn, web không nhận xa hơn.</div></div>'
+					+ '<div class="kb-ghi">Khách thấy đúng số này. Ngày kia và ngày thứ ba dùng chung số BTP sẵn. ' + chuXa(d.ma_hang) + '</div></div>'
 					+ '<div class="kb-khoi kb-k-tu"><div class="kb-kt">Tủ bán thành phẩm <em>Bếp đếm</em></div>'
 					+ '<div class="kb-so kb-l4">'
 					+ oBTP(d.ma_hang, "so_btp", "BTP sẵn")
@@ -1107,6 +1107,60 @@ var KB_LOC = (function () {
 		}).join("");
 	}
 
+	/* ---------- v1095 (anh Việt chọn 27/12/2026): web nhận xa hơn ba ngày, có trần mỗi ngày ----------
+	   Ngày cuối và số bánh lưu ở máy chủ (dat_xa_web), sửa ngay ở đây. Tấm sửa là phần con của màn
+	   Kiểm bánh, dùng lại khung tấm Refill. */
+	var WEB_XA = null, SUA_XA = false;
+	function ngayDu(iso) { return iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4); }
+	function chuXa(ma) {
+		if (!WEB_XA || !WEB_XA.mo) return "Web không nhận xa hơn.";
+		if ((WEB_XA.ma || []).indexOf(ma) < 0) return "Bánh này web không nhận xa hơn (cả các cỡ đều hết BTP sẵn, hoặc là bánh theo mùa).";
+		return "Từ " + fmtNgan(congNgay(homNay(), 4)) + " tới " + fmtNgan(WEB_XA.cuoi) + " web nhận tối đa " + WEB_XA.tran + " bánh mỗi ngày.";
+	}
+	function veWebXa() {
+		var el = document.getElementById("kb-web-xa"); if (!el) return;
+		if (!WEB_XA) { el.style.display = "none"; return; }
+		el.style.display = "";
+		el.innerHTML = '<div><b>' + (WEB_XA.mo ? "Web nhận đặt trước tới " + ngayDu(WEB_XA.cuoi) : "Web chỉ nhận đặt trước trong 3 ngày tới") + "</b><span>"
+			+ (WEB_XA.mo ? "Từ " + fmtNgan(congNgay(homNay(), 4)) + ", mỗi cỡ bánh tối đa " + WEB_XA.tran + " bánh một ngày." : "Khách chưa đặt được cho ngày xa hơn.")
+			+ (WEB_XA.nguoi ? " " + chuSach(WEB_XA.nguoi) + " đổi " + WEB_XA.luc.slice(11, 16) + " " + fmtNgan(WEB_XA.luc) + "." : "") + "</span></div>"
+			+ (SUA_XA ? '<button type="button" id="kb-wx-sua">Đổi</button>' : "");
+		var nut = document.getElementById("kb-wx-sua");
+		if (nut) nut.onclick = moWebXa;
+	}
+	/* Màn con của Kiểm bánh: đổi ngày cuối và số bánh web nhận mỗi ngày. */
+	function moWebXa() {
+		var cu = document.getElementById("kb-rf-lop"); if (cu) cu.remove();
+		DANG_SUA = "web_xa";
+		var lop = document.createElement("div");
+		lop.id = "kb-rf-lop"; lop.className = "kb-wx";
+		lop.innerHTML = '<div class="kb-rf-tam"><h3>Web nhận đặt trước</h3>'
+			+ '<label for="kb-wx-den">Nhận tới hết ngày</label><input id="kb-wx-den" type="date" min="' + homNay() + '" max="' + WEB_XA.xa_nhat + '" value="' + WEB_XA.den + '">'
+			+ '<div class="kb-rf-giai">Xa nhất ' + ngayDu(WEB_XA.xa_nhat) + ". Để trống thì web chỉ nhận trong 3 ngày tới.</div>"
+			+ '<label for="kb-wx-tran">Mỗi cỡ bánh, một ngày nhận tối đa</label><input id="kb-wx-tran" type="number" min="0" max="50" inputmode="numeric" value="' + WEB_XA.tran + '">'
+			+ '<div class="kb-rf-giai">Áp cho ngày nhận từ ' + fmtNgan(congNgay(homNay(), 4)) + ". Ngày mai vẫn theo Bán được, ngày kia và ngày thứ ba vẫn theo BTP sẵn. Chỉ đếm đơn khách đặt trên web.</div>"
+			+ '<div id="kb-rf-bao" class="kb-rf-giai" style="color:#b91c1c;font-weight:600"></div>'
+			+ '<div class="kb-rf-nut"><button type="button" id="kb-rf-huy">Đóng</button><button type="button" id="kb-rf-luu">Lưu</button></div></div>';
+		document.body.appendChild(lop);
+		lop.addEventListener("click", function (ev) {
+			if (ev.target.id === "kb-rf-lop" || ev.target.id === "kb-rf-huy") dongRefill();
+			if (ev.target.id === "kb-rf-luu") luuWebXa();
+		});
+	}
+	function luuWebXa() {
+		var nut = document.getElementById("kb-rf-luu"), oBao = document.getElementById("kb-rf-bao");
+		if (nut.disabled) return;
+		nut.disabled = true;
+		var h = { "Content-Type": "application/json", "Accept": "application/json" };
+		var tk = window.csrf_token || (window.frappe && frappe.csrf_token);
+		if (tk && tk !== "None") h["X-Frappe-CSRF-Token"] = tk;
+		fetch("/api/method/vagabond.btp.luu_web_nhan_xa", { method: "POST", headers: h, credentials: "same-origin",
+			body: JSON.stringify({ den: document.getElementById("kb-wx-den").value, tran: document.getElementById("kb-wx-tran").value }) })
+			.then(function (r) { if (!r.ok) { return r.text().then(function (t) { throw new Error(loiMayChu(t)); }); } return r.json(); })
+			.then(function () { dongRefill(); bao("Đã lưu. Trang đặt bánh đổi theo sau khoảng 1 phút."); taiBTP(); })
+			.catch(function (e) { nut.disabled = false; oBao.textContent = loiNguoiDoc(e.message); });
+	}
+
 	/* ---------- v646 Refill ---------- */
 	var THU = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
 	function ngayNgan(iso) { if (!iso) return ""; var d = new Date(iso + "T00:00:00"); return THU[d.getDay()] + " " + iso.slice(8, 10) + "/" + iso.slice(5, 7); }
@@ -1303,6 +1357,7 @@ var KB_LOC = (function () {
 				(m.dong || []).forEach(function (x) { moi[x.ma_hang] = x; });
 				BTP = moi;
 				BTP_XA = m.dat_xa || {}; LICH_RF = m.lich_refill || []; RF_LOI = m.refill_loi || ""; DOT_XONG = m.dot_xong || [];
+				WEB_XA = m.web_xa || null; veWebXa();
 				var el = document.getElementById("kb-btp-luc");
 				if (el) el.textContent = m.cap_nhat_luc
 					? "BTP bếp cập nhật " + m.cap_nhat_luc.slice(8, 10) + "/" + m.cap_nhat_luc.slice(5, 7) + " " + m.cap_nhat_luc.slice(11, 16)
@@ -1317,7 +1372,7 @@ var KB_LOC = (function () {
 		if (tk && tk !== "None") h["X-Frappe-CSRF-Token"] = tk;
 		fetch("/api/method/vagabond.btp.quyen_btp", { method: "POST", headers: h, credentials: "same-origin", body: "{}" })
 			.then(function (r) { return r.json(); })
-			.then(function (j) { BTP_SUA = !!(j.message && j.message.sua); ve(); })
+			.then(function (j) { BTP_SUA = !!(j.message && j.message.sua); SUA_XA = !!(j.message && j.message.sua_web_xa); veWebXa(); ve(); })
 			.catch(function () {});
 	}
 

@@ -24,6 +24,7 @@ from frappe.utils import add_days, getdate, now_datetime
 from vagabond.giu_vo import don_con_giu_vo
 from vagabond.kiem_banh import _co_that, _dang_ma_dung, _tra_anh_ten
 from vagabond.lib import cfg, key
+from vagabond.vai_cua_hang import VAI_QLCH
 
 # CHI BEP duoc sua so BTP (anh Viet chot 01/08: bep nhap thi bep chiu
 # trach nhiem so). Giam doc / System Manager van sua duoc de go roi.
@@ -49,7 +50,7 @@ def _duoc_sua_btp():
 @frappe.whitelist()
 def quyen_btp():
 	"""Man hinh hoi de biet co mo o sua BTP cho nguoi nay khong."""
-	return {"sua": 1 if _duoc_sua_btp() else 0}
+	return {"sua": 1 if _duoc_sua_btp() else 0, "sua_web_xa": 1 if _duoc_sua_web_xa() else 0}
 
 
 def chenh_sx(cu, moi):
@@ -379,7 +380,10 @@ def bang_btp():
 				"doi": doi.get(d.ma_hang) or {},
 			}
 		)
+	from vagabond import dat_xa_web
 	return {"cap_nhat_luc": str(doc.cap_nhat_luc or ""), "dong": dong,
+		# v1095: web nhận xa ngày tới đâu, tối đa mấy bánh mỗi cỡ một ngày, mã nào đang nhận.
+		"web_xa": dat_xa_web.cho_man(doc.dong, nay),
 		"dat_xa": so_rf.get("dat_xa") or {}, "refill_loi": so_rf.get("loi") or "",
 		"lich_refill": sorted((dict(v, ma_hang=m) for m, ds in (so_rf.get("refill") or {}).items() for v in ds), key=lambda x: (x["tu"], x["ma_hang"])),
 		# v660: đợt đã qua ngày nhận đơn, giữ 60 ngày để tra lại số làm, đã nhận, còn.
@@ -450,6 +454,31 @@ def luu_refill(ma_hang, so_refill=None, refill_tu=None, refill_den=None, dot=Non
 		frappe.cache().delete_value("vgb_refill_don:%s" % getdate().isoformat())
 	except Exception:
 		pass
+	return bang_btp()
+
+
+# v1095: ai được đổi ngày cuối và số bánh web nhận mỗi ngày. Bếp vì phải làm số bánh đó, quản
+# lý bán hàng và cửa hàng vì mở đóng nhận đơn. Nhân viên bán hàng xem được, không sửa.
+VAI_SUA_WEB_XA = BEP_ROLES | {"Sales Manager", VAI_QLCH, "Giám đốc"}
+
+
+def _duoc_sua_web_xa():
+	return frappe.session.user in BEP_EMAILS or bool(VAI_SUA_WEB_XA & set(frappe.get_roles(frappe.session.user)))
+
+
+@frappe.whitelist(methods=["POST"])
+def luu_web_nhan_xa(den=None, tran=None):
+	"""Màn Kiểm bánh: web nhận đặt trước tới ngày nào, mỗi cỡ tối đa mấy bánh một ngày (từ ngày
+	thứ tư). Để trống ngày cuối hay số 0 thì web chỉ nhận trong 3 ngày tới."""
+	from vagabond import dat_xa_web, ton_don_web
+
+	if not _duoc_sua_web_xa():
+		frappe.throw("Phần này do bếp trưởng, bếp phó hoặc quản lý bán hàng, cửa hàng đổi.", frappe.PermissionError)
+	try:
+		dat_xa_web.luu(den, tran, ton_don_web.hom_nay())
+	except dat_xa_web.LoiDatXa as e:
+		frappe.throw(str(e))
+	frappe.db.commit()
 	return bang_btp()
 
 

@@ -47,6 +47,16 @@ TRUONG_MOI = {
 			"hidden": 1,
 		},
 		{
+			# v1095: web nhận bánh ổ đặt trước tới ngày nào, trần mỗi cỡ một ngày (JSON), sửa ở
+			# màn Kiểm bánh (dat_xa_web). Ẩn trên Desk vì là dữ liệu máy ghi.
+			"fieldname": "vgb_web_dat_xa",
+			"insert_after": "vgb_don_dau_web",
+			"label": "Web nhận đặt trước xa ngày",
+			"fieldtype": "Long Text",
+			"read_only": 1,
+			"hidden": 1,
+		},
+		{
 			"fieldname": "khoa_so_ngay",
 			"insert_after": "sec_khoa_so",
 			"label": "Khoá sổ trước bao nhiêu ngày",

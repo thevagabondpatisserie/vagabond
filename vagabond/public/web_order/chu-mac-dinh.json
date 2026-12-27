@@ -7976,6 +7976,12 @@
     "mac_dinh": "Ngày này không còn nhận bánh đặt trước trong giỏ. Bánh đặt trước nhận trong 3 ngày tới, quý khách chọn ngày còn sáng hoặc nhắn Zalo cho chúng tôi.",
     "nhieu_dong": true
   },
+  "dat_truoc_ngay_het": {
+    "ten": "Đặt bánh trước: nhắc khi khách bấm ngày đã đủ số lượng hoặc chưa mở nhận",
+    "nhom": "dat_banh",
+    "mac_dinh": "Ngày này đã đủ số lượng nhận hoặc chưa mở nhận đặt trước. Quý khách vui lòng chọn ngày khác còn sáng trên lịch.",
+    "nhieu_dong": true
+  },
   "dat_truoc_ngay_me": {
     "ten": "Đặt bánh trước: ghi chú khi ngày nhận là ngày của mẻ refill hay của đợt",
     "nhom": "dat_banh",
@@ -7998,6 +8004,12 @@
     "ten": "Đặt bánh trước: nhắc khi bánh mới và bánh trong giỏ không có chung ngày nhận",
     "nhom": "dat_banh",
     "mac_dinh": "Bánh này và bánh trong giỏ không có chung ngày nhận (bánh đặt trước nhận trong 3 ngày tới theo số còn của từng ngày, bánh làm theo mẻ nhận trong khoảng của mẻ). Quý khách gửi đơn đang có trước rồi đặt tiếp.",
+    "nhieu_dong": true
+  },
+  "dat_truoc_khac_ngay_xa": {
+    "ten": "Đặt bánh trước: nhắc khi bánh mới và bánh trong giỏ không có chung ngày nhận (web đang nhận xa ngày)",
+    "nhom": "dat_banh",
+    "mac_dinh": "Bánh này và bánh trong giỏ không có chung ngày nhận. Quý khách vui lòng gửi đơn đang có trước, sau đó đặt đơn tiếp theo.",
     "nhieu_dong": true
   },
   "hom_nay_het_khung": {

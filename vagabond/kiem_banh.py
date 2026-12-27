@@ -2056,10 +2056,21 @@ def _dat_truoc_theo_decor():
 		so_rf, ton_don_web.da_lam_dot_vuot(so_rf, ngay)).items() if n - giu_xa.get(m, 0) > 0 and not m.upper().startswith("BAWS")
 		# Ngày kia và ngày thứ ba đều thuộc đợt refill còn nhận thì hai ngày đó theo đợt.
 		and any(not refill.ngay_cua_refill(rf_mo, m, add_days(ngay, i)) for i in range(2, ton_don_web.SO_NGAY_DAT_TRUOC + 1))}
+	# v1095 (anh Việt chọn 27/12/2026): từ ngày thứ tư tới ngày cuối của cài đặt, mỗi mã nhận
+	# tối đa một số bánh mỗi ngày, cùng phép với cửa nhận đơn và cửa giữ hàng (dat_xa_web).
+	from vagabond import dat_xa_web
+	mo_xa = dat_xa_web.cho_web(dong_btp, ngay) if dong_btp else None
+
+	def con_nhieu_nhat(ma):
+		"""Số còn của ngày xa trống nhất; 0 khi mã không nhận xa hoặc mọi ngày đã đủ."""
+		if not mo_xa or ma not in mo_xa["ma"]:
+			return 0
+		da = mo_xa["ma"][ma]
+		return mo_xa["tran"] if len(da) < mo_xa["so_ngay"] else max(da.values())
 	# Mỗi mã một dòng nguồn (tên, ảnh): phiếu ngày mai trước, bảng BTP cho mã chỉ còn refill hay BTP sẵn.
 	nguon = {}
 	for b in dong_btp:
-		if any((r.get("con") or 0) > 0 for r in rf.get(b.ma_hang) or []) or b.ma_hang in con_xa:
+		if any((r.get("con") or 0) > 0 for r in rf.get(b.ma_hang) or []) or b.ma_hang in con_xa or con_nhieu_nhat(b.ma_hang) > 0:
 			nguon[b.ma_hang] = b
 	for d in dong_mai:
 		if d.ma_hang in con_mai:
@@ -2092,7 +2103,8 @@ def _dat_truoc_theo_decor():
 		r = ds_rf[0] if ds_rf else None
 		con_rf = int((r or {}).get("con") or 0)
 		xa = con_xa.get(b.ma_hang, 0)
-		if con <= 0 and con_rf <= 0 and xa <= 0:
+		con_trong = con_nhieu_nhat(b.ma_hang)
+		if con <= 0 and con_rf <= 0 and xa <= 0 and con_trong <= 0:
 			continue
 		ten_day = x.get("item_name") or b.ten_banh or b.ma_hang
 		goc, cm = _tach_ten_size(ten_day)
@@ -2109,13 +2121,16 @@ def _dat_truoc_theo_decor():
 				"gia": int(x.get("standard_rate") or 0),
 				# v675: con giữ cho trang cũ (số đầu tiên còn nhận); con_mai là ngày mai
 				# theo phiếu, con_xa là ngày kia và ngày thứ ba theo BTP sẵn (v677).
-				"con": con if con > 0 else (xa if xa > 0 else con_rf),
+				"con": con if con > 0 else (xa if xa > 0 else (con_rf if con_rf > 0 else con_trong)),
 				"con_mai": con,
 				"con_xa": xa,
 				"_anh_erp": x.get("image") or "",
 				"_anh_dong": b.hinh or "",
 			}
 		)
+		if mo_xa and b.ma_hang in mo_xa["ma"]:
+			# Số còn từng ngày xa; ngày không ghi là còn đủ trần (dat_truoc.xa.tran).
+			g["sizes"][-1]["xa_ngay"] = mo_xa["ma"][b.ma_hang]
 		if con_rf > 0:
 			# Khoảng ngày nhận của refill; chỉ còn refill (phiếu ngày mai hết) thì web
 			# chỉ cho chọn ngày trong khoảng này.
@@ -2130,6 +2145,8 @@ def _dat_truoc_theo_decor():
 	return {
 		"cap_nhat_luc": cap_nhat,
 		"nhom": ra,
+		# v1095: ngày cuối và trần của các ngày xa; None là web chỉ nhận trong ba ngày tới.
+		"xa": {"den": mo_xa["den"], "tran": mo_xa["tran"]} if mo_xa else None,
 	}
 
 

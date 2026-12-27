@@ -33,7 +33,7 @@ export function taoKho(moiTruong) {
        giờ HIỆN TẠI (bài học #205: không dùng bản chụp giờ lúc tải trang). */
     nhip: 0,
     CAKES: cakesGoc(),
-    TODAY: {}, TRUOC: {}, TRUOC_RF: {}, TRUOC_MAI: {}, TRUOC_XA: {}, DBT: {}, chiHien: false, tonNapXong: false, tonLoi: false, tonDaThu: false, gioTon: null,
+    TODAY: {}, TRUOC: {}, TRUOC_RF: {}, TRUOC_MAI: {}, TRUOC_XA: {}, NHAN_XA: {}, MO_XA: null, DBT: {}, chiHien: false, tonNapXong: false, tonLoi: false, tonDaThu: false, gioTon: null,
     MUA: {co: 0, mon: []}, muaDaTai: false,
     STORE: {quay: []}, storeLoi: false, storeDaTai: false, quayChon: '', nhomQuay: '', tangQuay: '', timQuay: '',
     /* v980: bảng Tìm món toàn trang (tim-mon.js). */
@@ -149,12 +149,18 @@ export function taoKho(moiTruong) {
     return t('mv_ngay_day', 'Ngày này chỉ còn nhận {so} {ten}. Quý khách chọn ngày khác hoặc bớt số lượng.', {so: d.con, ten: o ? tenMonGio(o) : d.ma});
   }
   /* Lịch thường có 14 ngày. Giỏ có hàng mùa vụ mang luật thì lịch dài tới ngày kết thúc
-     mùa (đơn Giáng sinh đặt từ cuối tháng 11), không quá 62 ngày. */
+     mùa (đơn Giáng sinh đặt từ cuối tháng 11), không quá 62 ngày.
+     v1095 (anh Việt chọn 27/12/2026): giỏ trống hoặc có bánh đặt trước thường thì lịch dài
+     tới ngày cuối web nhận bánh ổ (S.MO_XA.den, cài ở màn Kiểm bánh). */
   const SO_NGAY_RAIL = 14, SO_NGAY_MUA_TOI_DA = 62;
   function soNgayRail(gio = S.CART) {
-    if (!luatCuaGio(gio) || !S.MUA.den_ngay) return SO_NGAY_RAIL;
-    const l = T.lechNgay(homNayIso(), S.MUA.den_ngay);
-    return Math.max(SO_NGAY_RAIL, Math.min(SO_NGAY_MUA_TOI_DA, (l === null ? 0 : l) + 1));
+    const toi = [];
+    if (luatCuaGio(gio) && S.MUA.den_ngay) toi.push(S.MUA.den_ngay);
+    if (S.MO_XA && (!gio.length || gio.some(laDatTruocThuong))) toi.push(S.MO_XA.den);
+    return toi.reduce((n, den) => {
+      const l = T.lechNgay(homNayIso(), den);
+      return Math.max(n, Math.min(SO_NGAY_MUA_TOI_DA, (l === null ? 0 : l) + 1));
+    }, SO_NGAY_RAIL);
   }
   /* v1043: tên khách đọc của một loại do máy chủ trả (mua_vu_web.ten_loai_mua): hộp Tết mượn
      lịch nhận của loại Panettone nhưng phải được gọi đúng tên. */
@@ -234,10 +240,20 @@ export function taoKho(moiTruong) {
      đặt trước thường còn nhận cho ngày i. Ngày mai theo cột Còn bán của phiếu
      Kiểm bánh ngày mai (TRUOC_MAI), ngày kia và ngày thứ ba theo BTP sẵn còn
      nhận (TRUOC_XA, v677; trước đó Đủ decor), xa hơn không nhận. Mã máy chủ không trả (null) thì ngày mai
-     để máy chủ quyết như v671. Cùng luật ton_don_web.kiem. */
+     để máy chủ quyết như v671. Cùng luật ton_don_web.kiem.
+     v1095: từ ngày thứ tư tới ngày cuối của cài đặt, mỗi mã nhận tối đa S.MO_XA.tran bánh
+     một ngày; NHAN_XA[id] chỉ ghi số còn của ngày đã có đơn. Cùng luật dat_xa_web. */
   const SO_NGAY_DAT_TRUOC = 3;
+  const ngayXaMo = i => i > SO_NGAY_DAT_TRUOC && !!S.MO_XA && isoNgayThu(i) <= S.MO_XA.den;
+  function soXa(id, i) {
+    const da = S.NHAN_XA[id];
+    if (!da || !ngayXaMo(i)) return 0;
+    const iso = isoNgayThu(i);
+    return iso in da ? da[iso] : S.MO_XA.tran;
+  }
   function soThuong(id, i) {
-    if (i < 1 || i > SO_NGAY_DAT_TRUOC) return 0;
+    if (i > SO_NGAY_DAT_TRUOC) return soXa(id, i);
+    if (i < 1) return 0;
     if (!(id in S.TRUOC_MAI || id in S.TRUOC_XA)) return null;
     return (i === 1 ? S.TRUOC_MAI[id] : S.TRUOC_XA[id]) || 0;
   }
@@ -250,6 +266,8 @@ export function taoKho(moiTruong) {
     return gio.some(o => {
       if (!laDatTruocThuong(o) || dotRefill(S.TRUOC_RF[o.id], iso)) return false;
       const n = soThuong(o.id, i);
+      /* Ngày xa mỗi mã chỉ vài bánh: giỏ đang có nhiều hơn số còn của ngày thì ngày đó cũng đóng. */
+      if (i > SO_NGAY_DAT_TRUOC) return n < gio.reduce((a, x) => a + (x.id === o.id && laDatTruocThuong(x) ? (x.qty || 1) : 0), 0);
       return n === null ? i > 1 : n <= 0;
     });
   }
@@ -260,6 +278,7 @@ export function taoKho(moiTruong) {
     if (i === 1) return true;
     if (i < 1) return false;
     if (i <= SO_NGAY_DAT_TRUOC && Object.values(S.TRUOC_XA).some(n => n > 0)) return true;
+    if (ngayXaMo(i) && Object.keys(S.NHAN_XA).some(id => soXa(id, i) > 0)) return true;
     const iso = isoNgayThu(i);
     if (Object.values(S.TRUOC_RF).some(r => dotRefill(r, iso))) return true;
     /* v693: giỏ có hàng mùa vụ mang luật thì ngày hợp luật của mùa cũng có trên lịch. */
@@ -283,7 +302,7 @@ export function taoKho(moiTruong) {
      hai loại không chung một đơn (cùng cách tách đơn của v649). */
   const tronMuaHomNay = (o, boDong = -1) => { const gio = S.CART.filter((_x, j) => j !== boDong).concat([o]); return !!luatCuaGio(gio) && luatCuaGio(gio).truoc > 0 && gio.some(T.laBanhHomNay); };
   const cauTachMua = () => cauBanhMua(t('mv_tach_don', 'Bánh có sẵn hôm nay nhận trong ngày, còn bánh mùa Giáng sinh trong giỏ cần đặt trước. Quý khách gửi đơn đang có trước rồi đặt tiếp.'));
-  const cauKhongNgayChung = () => t('dat_truoc_khac_ngay', 'Bánh này và bánh trong giỏ không có chung ngày nhận (bánh đặt trước nhận trong 3 ngày tới theo số còn của từng ngày, bánh làm theo mẻ nhận trong khoảng của mẻ). Quý khách gửi đơn đang có trước rồi đặt tiếp.');
+  const cauKhongNgayChung = () => S.MO_XA ? t('dat_truoc_khac_ngay_xa', 'Bánh này và bánh trong giỏ không có chung ngày nhận. Quý khách vui lòng gửi đơn đang có trước, sau đó đặt đơn tiếp theo.') : t('dat_truoc_khac_ngay', 'Bánh này và bánh trong giỏ không có chung ngày nhận (bánh đặt trước nhận trong 3 ngày tới theo số còn của từng ngày, bánh làm theo mẻ nhận trong khoảng của mẻ). Quý khách gửi đơn đang có trước rồi đặt tiếp.');
   const ngayRail = computed(() => {
     const goc = bay(); const ra = [];
     for (let i = 0, n = soNgayRail(); i < n; i++) { const nh = T.nhanNgay(i, goc, DAYS, t); ra.push({i, ten: nh.ten, ngay: nh.ngay, on: i === picked.value, best: i >= 2, off: !!refillChan(i) || dbtChan(i) || datTruocChan(i) || !!muaChan(i) || (i === 0 && homNayBiChan.value)}); }
@@ -318,7 +337,7 @@ export function taoKho(moiTruong) {
   function pick(i) {
     if (i === 0 && homNayBiChan.value) { toast(cauTachDon('')); return; }
     if (muaChan(i)) { toast(cauMuaChan(i)); return; }
-    if (datTruocChan(i)) { toast(t('dat_truoc_chi_mai', 'Ngày này không còn nhận bánh đặt trước trong giỏ. Bánh đặt trước nhận trong 3 ngày tới, quý khách chọn ngày còn sáng hoặc nhắn Zalo cho chúng tôi.')); return; }
+    if (datTruocChan(i)) { toast(S.MO_XA ? t('dat_truoc_ngay_het', 'Ngày này đã đủ số lượng nhận hoặc chưa mở nhận đặt trước. Quý khách vui lòng chọn ngày khác còn sáng trên lịch.') : t('dat_truoc_chi_mai', 'Ngày này không còn nhận bánh đặt trước trong giỏ. Bánh đặt trước nhận trong 3 ngày tới, quý khách chọn ngày còn sáng hoặc nhắn Zalo cho chúng tôi.')); return; }
     if (dbtChan(i)) { toast(t('dbt_chi_giao', 'Món cuối tuần chỉ giao, nhận vào {ngay}. Quý khách chọn một trong các ngày này.', {ngay: ngayGiaoDbt()})); return; }
     const rc = refillChan(i);
     if (rc) {
@@ -376,7 +395,7 @@ export function taoKho(moiTruong) {
     else if (p === 1) them = noi(thuong(' ' + t('dat_banh_473907822', 'Đơn cho ngày mai chỉ nhận') + ' '), dam(t('dat_banh_5d91a62f2', 'từ {gia_tri_a}h trở đi', {gia_tri_a: CONFIG.tomorrowFrom})), thuong(t('dat_banh_5551ce67c', ', vì bếp cần thời gian chuẩn bị nguyên liệu.')));
     /* v675: ngày kia và ngày thứ ba nhận bánh đặt trước theo Đủ decor (chữ cũ
        trước v671); xa hơn là ngày của mẻ refill hay của đợt. */
-    else if (p <= SO_NGAY_DAT_TRUOC) them = noi(thuong(' ' + t('dat_banh_62b9a66ce', 'Đặt trước từ 2 ngày là') + ' '), dam(t('dat_banh_dcc009366', 'tốt nhất')), thuong(t('dat_banh_223f30099', ', bếp chủ động được nguyên liệu và quý khách chọn được mọi khung giờ.')));
+    else if (p <= SO_NGAY_DAT_TRUOC || ngayXaMo(p)) them = noi(thuong(' ' + t('dat_banh_62b9a66ce', 'Đặt trước từ 2 ngày là') + ' '), dam(t('dat_banh_dcc009366', 'tốt nhất')), thuong(t('dat_banh_223f30099', ', bếp chủ động được nguyên liệu và quý khách chọn được mọi khung giờ.')));
     else them = noi(thuong(' ' + t('dat_truoc_ngay_me', 'Ngày này dành cho bánh làm theo mẻ hoặc món cuối tuần trong giỏ.')));
     return noi(dau, them);
   });
@@ -522,7 +541,7 @@ export function taoKho(moiTruong) {
     /* v675: số của đúng ngày đang chọn (ngày mai theo phiếu, ngày kia và ngày
        thứ ba theo BTP sẵn); chưa chọn ngày của tab thì số đầu tiên còn nhận. */
     const n = soThuong(id, picked.value);
-    if (n !== null && picked.value >= 1 && picked.value <= SO_NGAY_DAT_TRUOC) return n;
+    if (n !== null && picked.value >= 1 && (picked.value <= SO_NGAY_DAT_TRUOC || S.MO_XA)) return n;
     return S.TRUOC[id] || 0;
   }
   function gioiHanNhan(id, nguon) {
@@ -1761,6 +1780,11 @@ export function taoKho(moiTruong) {
         if (y.con_xa !== undefined) sXa[y.ma] = y.con_xa || 0;
       }));
       S.TRUOC_MAI = sMai; S.TRUOC_XA = sXa;
+      /* v1095: ngày xa (từ ngày thứ tư) theo trần mỗi ngày. */
+      const xaNgay = {};
+      dt.forEach(g => (g.sizes || []).forEach(y => { if (y.xa_ngay) xaNgay[y.ma] = y.xa_ngay; }));
+      S.NHAN_XA = xaNgay;
+      S.MO_XA = (m.dat_truoc && m.dat_truoc.xa) || null;
       /* v671 (Minh Vũ 18/11/2026): món của đợt Đặc biệt tuần này máy chủ trả riêng,
          theo đợt, không cần tồn tủ hay Đủ decor. Chỉ vào danh mục và bảng size
          của đợt, KHÔNG vào bảng số hai tab kia. Bánh chỉ có mặt nhờ đợt mang cờ chiDot. */
@@ -2184,7 +2208,7 @@ export function taoKho(moiTruong) {
     neoNgay(d.i); S.daChonNgay = false;
     if (fixSlot()) S.daChonGio = false;
   }
-  watch(() => [S.CART.map(o => o.id + ':' + (o.goi_y ? 1 : 0)).join(','), maDbt.value, picked.value, S.tab, S.TRUOC_RF, S.daPhucHoi, S.tonNapXong], theoNgayMai, {flush: 'sync', immediate: true});
+  watch(() => [S.CART.map(o => o.id + ':' + (o.goi_y ? 1 : 0)).join(','), maDbt.value, picked.value, S.tab, S.TRUOC_RF, S.MO_XA, S.daPhucHoi, S.tonNapXong], theoNgayMai, {flush: 'sync', immediate: true});
   /* v693: ngày đang chọn không hợp lịch của hàng mùa vụ trong giỏ (vừa thêm Panettone, giỏ
      lưu từ hôm trước, cài đặt mùa vừa đổi) thì dời sang ngày hợp lệ gần nhất và nhờ khách
      xác nhận lại lịch. */
