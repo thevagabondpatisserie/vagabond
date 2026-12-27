@@ -1230,7 +1230,7 @@ Từ khoá: vận đơn, giao hàng, shipper, book xe, Ahamove, GreenSM, gộp c
 | Máy báo | Cách gỡ |
 |---|---|
 | Chỉ sales tạo được vận đơn | Nhờ Sales tạo |
-| Chưa có tài khoản nào gắn role Shipper | Báo quản trị hệ thống |
+| Chưa có tài khoản nhân viên giao hàng nào | Báo quản trị hệ thống |
 | Pancake chưa nhận được, sales kiểm lại | Sales kiểm trạng thái đơn trên Pancake |
 
 **Lưu ý**
