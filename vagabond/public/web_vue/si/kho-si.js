@@ -39,7 +39,7 @@ export const SI = reactive({
   the: 'dk',
   dn: {sdt: '', ma: '', buoc: 'sdt', gui: false, loi: '', song: 0, kenh: 'zalo'},
   toi: null,
-  ngay: '', sl: {}, ghiChu: '', dangGui: false, loi: '', maLan: '', bao: '',
+  ngay: '', sl: {}, ghiChu: '', giao: {dia_chi: '', nguoi_nhan: '', sdt_nhan: ''}, dangGui: false, loi: '', maLan: '', bao: '',
   kq: null, trangThai: '', lanHoi: 0, henHoi: null,
   qrNo: null, dangQr: false, loiQr: '',
   dangQrDon: '', loiQrDon: '',
@@ -87,6 +87,8 @@ export function loiTruocGui() {
   if (!SI.ngay) return t('bsi_loi_ngay', 'Chọn ngày giao.');
   if (SI.toi && SI.ngay < SI.toi.ngay_som) return t('bsi_loi_ngay_som', 'Ngày giao sớm nhất là {ngay}.', {ngay: dm(SI.toi.ngay_som)});
   if (!dongChon().length) return t('bsi_loi_mon', 'Chọn ít nhất một món với số lượng lớn hơn 0.');
+  if (SI.giao.dia_chi.trim().length < 8) return t('bsi1102_loi_dc', 'Quý khách vui lòng điền địa chỉ giao: số nhà, tên đường, phường.');
+  if (SI.giao.sdt_nhan.trim() && !/^0\d{8,10}$/.test(SI.giao.sdt_nhan.replace(/[\s.()+-]/g, '').replace(/^84/, '0'))) return t('bsi1102_loi_sdt', 'Số điện thoại người nhận chưa đúng.');
   return '';
 }
 
@@ -106,6 +108,8 @@ export async function napToi() {
   if (!r || !r.ok) { SI.toi = null; if (SI.man !== 'xong') SI.man = 'ngoai'; return r; }
   SI.toi = r;
   if (!SI.ngay || SI.ngay < r.ngay_som) SI.ngay = r.ngay_som;
+  /* Nơi giao lấy từ sổ địa chỉ của quán; quán đang gõ thì giữ chữ đang gõ. */
+  if (!SI.giao.dia_chi && r.giao) Object.assign(SI.giao, {dia_chi: r.giao.dia_chi || '', nguoi_nhan: r.giao.nguoi_nhan || '', sdt_nhan: r.giao.sdt_nhan || ''});
   const co = new Set((r.mon || []).map(m => m.ma));
   for (const k of Object.keys(SI.sl)) if (!co.has(k)) delete SI.sl[k];
   if (SI.man === 'cho' || SI.man === 'ngoai') SI.man = 'dat';
@@ -136,6 +140,7 @@ export async function guiDon() {
   SI.dangGui = true; SI.loi = '';
   try {
     const kq = await MT.ghi('vagabond.banh_si.dat', {ma_lan_gui: SI.maLan, du_lieu: {ngay: SI.ngay, ghi_chu: SI.ghiChu.trim(),
+      giao: {dia_chi: SI.giao.dia_chi.trim(), nguoi_nhan: SI.giao.nguoi_nhan.trim(), sdt_nhan: SI.giao.sdt_nhan.trim()},
       dong: dongChon().map(d => ({ma: d.ma, sl: d.sl}))}});
     if (!kq || !kq.ma) throw new Error(docLoi(kq) || t('bsi_loi_gui', 'Chưa gửi được đơn. Kiểm tra mạng rồi bấm lại, đơn không bị gửi trùng.'));
     SI.kq = kq; SI.man = 'xong'; SI.trangThai = kq.trang_thai; SI.lanHoi = 0; SI.maLan = ''; SI.sl = {}; SI.ghiChu = '';
@@ -278,6 +283,6 @@ export async function xacThuc() {
 export async function thoat() {
   try { await MT.ghi('vagabond.banh_si.thoat', {}); } catch (e) { /* vẫn đưa về trang ngoài */ }
   dungHoi();
-  Object.assign(SI, {toi: null, man: 'ngoai', sl: {}, kq: null, qrNo: null, ngay: '', loiQrDon: ''});
+  Object.assign(SI, {toi: null, man: 'ngoai', sl: {}, kq: null, qrNo: null, ngay: '', loiQrDon: '', giao: {dia_chi: '', nguoi_nhan: '', sdt_nhan: ''}});
 }
 export function sangMan(m) { SI.man = m; SI.loi = ''; SI.loiQrDon = ''; if (m !== 'xong') dungHoi(); }

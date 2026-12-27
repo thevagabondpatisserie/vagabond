@@ -78,16 +78,16 @@ def _hop():
 	la("kiểm hộp không phải là đơn đổi sau phân công", c.doi(bc, doi), None)
 
 
-@ca("v1097 T3 một khách nhiều đơn khác với hai khách trùng tên; khác ngày, đơn huỷ, điều chuyển kho, khách lẻ không tính")
+@ca("v1097 T3 một khách nhiều đơn khác với hai khách trùng tên; khác ngày, đơn huỷ, khách lẻ không tính")
 def _khach():
 	def r(ma, khach, sdt, **k):
 		return dict({"ma": ma, "ngay": "2026-11-20", "khach": khach, "sdt": sdt, "nhom": "gan", "nguon": "web"}, **k)
 	ds = [r("1", "Chị Thu Mẫu", "0900 000 111"), r("2", "Thu Mẫu", "+84900000111"), r("3", "thu mau", "0900000222"), r("4", "Thu Mẫu", ""),
 		r("5", "Thu Mẫu", "0900000111", ngay="2026-11-21"), r("6", "Thu Mẫu", "0900000333", nhom="huy"), r("7", "Khách lẻ", ""), r("8", "Khách", ""),
-		r("9", "Hai Giả", "0900000444"), r("10", "Chị Hai Giả", "0900000444"), r("11", "Thu Mẫu", "", nguon="dieu_chuyen")]
+		r("9", "Hai Giả", "0900000444"), r("10", "Chị Hai Giả", "0900000444")]
 	ra = {x["ma"]: (x.get("cung_so"), x.get("trung_ten"), x.get("sdt4")) for x in c.dau_khach(ds)}
 	la("dấu", ra, {"1": (2, 1, "0111"), "2": (2, 1, "0111"), "3": (None, 1, "0222"), "4": (None, 1, ""), "5": (None, None, None), "6": (None, None, None),
-		"7": (None, None, None), "8": (None, None, None), "9": (2, None, "0444"), "10": (2, None, "0444"), "11": (None, None, None)})
+		"7": (None, None, None), "8": (None, None, None), "9": (2, None, "0444"), "10": (2, None, "0444")})
 
 
 @ca("v1097 T6 sắp tới giờ: chỉ đơn hôm nay cần phân công chưa có người, trong 90 phút hoặc đã quá giờ; lên đầu ngày của nó")
@@ -97,8 +97,8 @@ def _gap():
 	def phut(x, nay=8 * 60 + 20):
 		return c.con_phut(x, "2026-11-20", nay)
 	la("còn, vừa đủ 90, quá xa, quá giờ", [phut(r()), phut(r(), 450), phut(r(), 449), phut(r(), 600)], [40, 90, None, -60])
-	la("không thuộc diện nhắc", [phut(r(**k)) for k in ({"ngay": "2026-11-21"}, {"nhom": "lay"}, {"nhom": "tra"}, {"nguon": "dieu_chuyen"}, {"nguon": "si"},
-		{"gio": ""}, {"vdo": {"shipper": "a"}}, {"vdo": {"booking_id": "X"}})], [None] * 8)
+	la("không thuộc diện nhắc", [phut(r(**k)) for k in ({"ngay": "2026-11-21"}, {"nhom": "lay"}, {"nhom": "tra"}, {"nguon": "si"},
+		{"gio": ""}, {"vdo": {"shipper": "a"}}, {"vdo": {"booking_id": "X"}})], [None] * 7)
 	la("đơn chưa vào giao hàng vẫn nhắc", phut(r(vdo=None)), 40)
 	ds = [r(ma="1", gio="7h"), r(ma="2", con_phut=0), r(ma="3", ngay="2026-11-19", gio="20h"), r(ma="4", gio="6h", tt="da_huy", con_phut=0)]
 	la("thứ tự", [x["ma"] for x in t.sap_xep(ds)], ["3", "2", "1", "4"])

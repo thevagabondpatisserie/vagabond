@@ -1331,6 +1331,9 @@ def danh_sach(ngay=None, trang_thai=None, phuong=None, tag_gio=None, buoi=None,
 			loc[truong] = gt
 	if cint(chua_gan):
 		loc["shipper"] = ["in", ["", None]]
+	if not _chi_shipper():
+		# Người giao vẫn thấy mọi tờ đã phân công cho mình, kể cả vận đơn kho cũ.
+		loc = loc_don_khach(loc)
 	ds = frappe.get_all(
 		"Van Don",
 		filters=loc,
@@ -1414,6 +1417,8 @@ def bo_loc(ngay=None):
 	loc = {"ngay_giao": ngay or nowdate()}
 	if _chi_shipper():
 		loc["shipper"] = frappe.session.user
+	else:
+		loc = loc_don_khach(loc)
 	ds = frappe.get_all(
 		"Van Don",
 		filters=loc,
@@ -1682,6 +1687,8 @@ def giao_loi(name, ly_do):
 	_kiem_quyen_xem()
 	doc = frappe.get_doc("Van Don", name)
 	_kiem_don(doc)
+	if doc.trang_thai == "Huỷ":
+		frappe.throw("Đơn đã ở trạng thái Huỷ, không báo giao lỗi được.")
 	doc.trang_thai = "Không giao được"
 	doc.ly_do_loi = ly_do
 	doc.flags.ignore_permissions = True
@@ -2008,7 +2015,7 @@ def chuyen_dang_chay(ngay=None):
 	_kiem_quyen_xem()
 	rows = frappe.get_all(
 		"Van Don",
-		filters={"ngay_giao": ngay or nowdate(), "trang_thai": "Đang giao", "chuyen": ["!=", ""]},
+		filters=loc_don_khach({"ngay_giao": ngay or nowdate(), "trang_thai": "Đang giao", "chuyen": ["!=", ""]}),
 		fields=["chuyen", "shipper"],
 		limit_page_length=300,
 	)
@@ -2407,6 +2414,8 @@ def book_xe(name, kenh, service_id=None, requests_them=None, ma_gia=None, thay=N
 	doc = frappe.get_doc("Van Don", name, for_update=True)
 	if doc.booking_id:
 		frappe.throw("Đơn này đã book rồi (%s). Huỷ bên app kia trước nếu muốn book lại." % doc.booking_id)
+	if doc.trang_thai in ("Đã giao", "Huỷ"):
+		frappe.throw("Đơn đã ở trạng thái %s, không gọi xe được." % doc.trang_thai)
 	xung = _so_thay([doc], {name: chong_nham.doc_thay(thay)})
 	if xung:
 		return dict(xung, thay=xung["thay"][name])
@@ -3211,6 +3220,12 @@ def canh_bao_thanh_toan(so_ngay=7, ke_ca_nhap_lieu=0):
 #     roi kho. Ca 19 yeu cau dang co van don deu da "Transferred" bang phieu
 #     khac roi, tuc van don do vua thieu tin vua het han dung.
 #   - 146 to cu bo qua, chi lam cho tuong lai.
+#
+# v1102, ANH VIET CHOT LAI 27/12/2026: phieu dieu chuyen di thang tu kho giao
+# sang kho nhan, KHONG qua Sales, KHONG sinh van don nua (30 ngay gan nhat
+# khong to nao co nguoi giao). Bo cua lap van don tu phieu; to cu giu nguyen
+# trong he, chi an khoi moi man cua Sales qua `loc_don_khach`. Phan duoi day
+# con lai de xem, in va dong cac to cu.
 
 DC_BAO_QUAN = ("Thường", "Mát", "Đông")
 
@@ -3219,159 +3234,16 @@ DC_BAO_QUAN = ("Thường", "Mát", "Đông")
 # nao thi phai tu choi lo hang.
 DC_PHUT_NGOAI_LANH = {"Thường": 0, "Mát": 120, "Đông": 45}
 
-# Dia chi that cua tung noi. Kho o he nay KHONG co o dia chi nao duoc dien
-# (da kiem ca 22 kho ngay 04/09, address_line_1 va city deu rong), nen phai
-# suy tu TEN kho. Suy theo ten thi mong manh, vi vay thu tu uu tien la:
-# doc o dia chi cua chinh kho truoc, khong co moi suy theo ten.
-DC_DIA_CHI = (
-	("D1", "9 Trần Cao Vân, Quận 1"),
-	("TRẦN CAO VÂN", "9 Trần Cao Vân, Quận 1"),
-	("NVHTN", "21 Phạm Ngọc Thạch, Quận 3"),
-	("PHẠM NGỌC THẠCH", "21 Phạm Ngọc Thạch, Quận 3"),
-)
-DC_DIA_CHI_MAC_DINH = "307/1 Nguyễn Văn Trỗi, Phường 1, Quận Tân Bình"
+def loc_don_khach(loc):
+	"""Bộ lọc Van Don chỉ còn đơn của KHÁCH, dùng chung cho mọi màn của Sales.
 
-
-def dia_chi_kho(ten_kho, dia_chi_khai=""):
-	"""Dia chi that de shipper toi lay hoac giao. THUAN.
-
-	`dia_chi_khai` la o dia chi khai tren chinh phieu kho. Co thi dung ngay -
-	ai do dien tay bao gio cung dung hon may suy theo ten. Khong co thi do
-	ten kho; do khong ra thi ve xuong 307, vi phan lon kho nam o xuong.
-	"""
-	dc = str(dia_chi_khai or "").strip()
-	if dc:
-		return dc
-	ten = str(ten_kho or "").upper()
-	for khoa, dia in DC_DIA_CHI:
-		if khoa in ten:
-			return dia
-	return DC_DIA_CHI_MAC_DINH
-
-
-def doan_bao_quan(cac_ma_hang):
-	"""Lo hang nay phai di lanh khong. THUAN, tra ve (bao_quan, so_phut).
-
-	Doan theo tien to ma hang: hang dong lanh va hang mat deu bat dau bang
-	NVLD / NVLM neu co, con lai coi la hang thuong. Chi la GOI Y ban dau,
-	nguoi lap van don sua duoc tren man hinh - may doan sai mot lo bo thi
-	mat tien that, nen khong bao gio khoa cung.
-	"""
-	ma = [str(x or "").upper() for x in (cac_ma_hang or [])]
-	if any(x.startswith("NVLD") for x in ma):
-		return "Đông", DC_PHUT_NGOAI_LANH["Đông"]
-	if any(x.startswith("NVLM") for x in ma):
-		return "Mát", DC_PHUT_NGOAI_LANH["Mát"]
-	return "Thường", DC_PHUT_NGOAI_LANH["Thường"]
-
-
-def _kho_chan(doc):
-	"""Phieu nay co sinh van don duoc khong. Tra ve ly do neu khong."""
-	if (doc.get("purpose") or "") != "Material Transfer":
-		return "Phiếu %s không phải phiếu điều chuyển kho." % doc.name
-	if cint(doc.get("docstatus")) != 1:
-		return (
-			"Phiếu %s chưa ghi sổ hoặc đã huỷ. Chỉ phiếu đã ghi sổ mới lập được "
-			"vận đơn, vì hàng phải rời kho thật rồi mới có gì để chở." % doc.name)
-	if not doc.get("from_warehouse") or not doc.get("to_warehouse"):
-		return (
-			"Phiếu %s không ghi rõ kho xuất hoặc kho nhận nên không biết chở từ "
-			"đâu tới đâu." % doc.name)
-	if doc.get("from_warehouse") == doc.get("to_warehouse"):
-		return "Kho xuất và kho nhận trùng nhau, không có gì để chở."
-	return ""
-
-
-def van_don_cua_phieu(phieu):
-	"""Phieu nay da co van don chua. Tra ve so van don, khong co thi rong.
-
-	MOT PHIEU CHI MOT VAN DON. Bam hai lan thi mo lai to cu chu khong de hai
-	to cung so chay song song, roi hai shipper cung di lay mot lo hang.
-
-	DO THEO CA HAI O, khong chi o `chung_tu_goc`. Ly do: 146 van don lap
-	truoc ban v411 deu duoc go tay, chung chi co so phieu nam trong o
-	`ma_don` chu khong co o noi goc. Do bang mot o thi may khong thay chung,
-	va bam nut se sinh to thu hai cho cung mot phieu.
-
-	Do that ngay 04/09/2026 sau khi deploy v411: trong 30 phieu bay ra cho
-	nguoi ta bam, 27 phieu DA CO van don go tay tu truoc. Tuc neu chi do o
-	noi goc thi gan nhu bam cai nao cung ra to trung.
-	"""
-	if not phieu:
-		return ""
-	for loc in ({"chung_tu_goc": phieu}, {"ma_don": phieu}):
-		loc["trang_thai"] = ["!=", "Huỷ"]
-		ten = frappe.db.get_value("Van Don", loc, "name")
-		if ten:
-			return ten
-	return ""
-
-
-@frappe.whitelist()
-def tao_van_don_dieu_chuyen(phieu=None, ngay_giao=None, ghi_chu=""):
-	"""Sinh MOT van don day du tu MOT phieu dieu chuyen da ghi so.
-
-	Day la duong dung. Truoc ban nay nguoi ta go tay so phieu va ten kho vao
-	man tao van don khach le, nen khong co cho nao chua kho xuat, chung tu
-	goc, hay danh sach hang.
-	"""
-	if not _la_sales():
-		frappe.throw("Chỉ sales hoặc quản lý kho lập được vận đơn điều chuyển.")
-	phieu = (phieu or "").strip()
-	if not phieu or not frappe.db.exists("Stock Entry", phieu):
-		frappe.throw("Không tìm thấy phiếu điều chuyển %s." % (phieu or ""))
-
-	doc = frappe.get_doc("Stock Entry", phieu)
-	vi_sao = _kho_chan(doc)
-	if vi_sao:
-		frappe.throw(vi_sao)
-
-	cu = van_don_cua_phieu(phieu)
-	if cu:
-		return {"name": cu, "da_co": 1,
-			"nhan": "Phiếu %s đã có vận đơn %s rồi." % (phieu, cu)}
-
-	ma_hang = [d.item_code for d in doc.items]
-	bao_quan, phut = doan_bao_quan(ma_hang)
-	dc_lay = dia_chi_kho(doc.from_warehouse, doc.get("vgb_dia_chi_kho_xuat"))
-	dc_giao = dia_chi_kho(doc.to_warehouse, doc.get("vgb_dia_chi_kho_nhan"))
-
-	vd = frappe.new_doc("Van Don")
-	vd.ma_don = doc.name
-	vd.la_dieu_chuyen = 1
-	vd.chung_tu_goc = doc.name
-	vd.tt_chung_tu = "Đã ghi sổ"
-	vd.kho_xuat = doc.from_warehouse
-	vd.kho_nhan = doc.to_warehouse
-	vd.dia_chi_lay = dc_lay
-	vd.dia_chi = dc_giao
-	# O "Khach" tren van don la thu bay ra dau danh sach. Voi don noi bo thi
-	# thu can nhin nhat la CHIEU di, khong phai mot cai ten kho tro tren.
-	vd.khach = "%s → %s" % (_ten_kho_ngan(doc.from_warehouse), _ten_kho_ngan(doc.to_warehouse))
-	vd.ngay_giao = ngay_giao or nowdate()
-	vd.trang_thai = "Chờ giao"
-	vd.kenh = "Shipper nội bộ"
-	vd.tien_thu_ho = 0
-	vd.bao_quan = bao_quan
-	vd.phut_ngoai_lanh = phut
-	vd.so_kien = 0
-	vd.ghi_chu = (ghi_chu or "").strip() or (doc.remarks or "")
-
-	for d in doc.items:
-		vd.append("mon", {
-			"ma_hang": d.item_code,
-			"ten": d.item_name,
-			"so_luong": flt(d.qty),
-			"gia": 0,
-			"ghi_chu": (d.uom or ""),
-		})
-
-	vd.flags.ignore_permissions = True
-	vd.insert(ignore_permissions=True)
-	return {
-		"name": vd.name, "da_co": 0,
-		"nhan": "Đã lập vận đơn %s cho phiếu %s, %d món." % (vd.name, doc.name, len(doc.items)),
-	}
+	Hai loại vận đơn kho cũ phải bỏ: tờ lập từ phiếu (la_dieu_chuyen) và tờ do Server Script
+	trên site tự sinh (loai_van_don là Nội bộ, ô này chỉ có trên site nên phải dò cột)."""
+	ra = dict(loc or {})
+	ra["la_dieu_chuyen"] = ["in", [0, None]]
+	if frappe.db.has_column("Van Don", "loai_van_don"):
+		ra["loai_van_don"] = ["!=", "Nội bộ"]
+	return ra
 
 
 def _ten_kho_ngan(ten):
@@ -3381,54 +3253,6 @@ def _ten_kho_ngan(ten):
 		if t.endswith(duoi):
 			return t[: -len(duoi)]
 	return t
-
-
-@frappe.whitelist()
-def phieu_dieu_chuyen_lap_duoc(so_ngay=7):
-	"""Cac phieu dieu chuyen da ghi so ma CHUA co van don.
-
-	De man kho bay ra mot danh sach ngan cho nguoi ta bam, khoi phai nho so
-	phieu. Chi nhin lai vai ngay gan day: phieu cu hon thi hang da di roi.
-	"""
-	if not _la_sales():
-		frappe.throw("Chỉ sales hoặc quản lý kho xem được danh sách này.")
-	from frappe.utils import add_days
-
-	ds = frappe.get_all(
-		"Stock Entry",
-		filters={
-			"purpose": "Material Transfer",
-			"docstatus": 1,
-			"posting_date": [">=", add_days(nowdate(), -int(so_ngay or 7))],
-		},
-		fields=["name", "posting_date", "from_warehouse", "to_warehouse"],
-		order_by="posting_date desc, creation desc",
-		limit_page_length=60,
-	)
-	if not ds:
-		return []
-	# Do ca hai o vi cung ly do o `van_don_cua_phieu`: van don go tay truoc
-	# ban v411 chi mang so phieu trong `ma_don`.
-	ten_ds = [x.name for x in ds]
-	da_co = set()
-	for o in ("chung_tu_goc", "ma_don"):
-		for r in frappe.get_all(
-			"Van Don",
-			filters={o: ["in", ten_ds], "trang_thai": ["!=", "Huỷ"]},
-			fields=[o], limit_page_length=0,
-		):
-			if r.get(o):
-				da_co.add(r[o])
-	return [
-		{
-			"phieu": x.name,
-			"ngay": str(x.posting_date or ""),
-			"kho_xuat": x.from_warehouse,
-			"kho_nhan": x.to_warehouse,
-			"chieu": "%s → %s" % (_ten_kho_ngan(x.from_warehouse), _ten_kho_ngan(x.to_warehouse)),
-		}
-		for x in ds if x.name not in da_co
-	]
 
 
 def dong_van_don_khi_huy_phieu(doc, method=None):

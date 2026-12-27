@@ -193,7 +193,8 @@ async function bsiGoi(method, args, xong, man) {
   try {
     var kq = await api(method, args);
     busy(false);
-    if (xong) toast(xong, 3600);
+    if (kq && kq.nhac) toast(kq.nhac, 8000);
+    else if (xong) toast(xong, 3600);
     if (man) go(man, true);
     return kq || true;
   } catch (e) {
@@ -315,6 +316,41 @@ function bsiTheLich(r) {
     (r.xep_duoc ? '<button class="btn gh" data-bsidoilich="1" style="margin:8px 0 0;min-height:44px">' + (r.lich === 'cho_xep' ? 'Chốt ngày giao' : 'Dời ngày giao') + '</button>' : '') +
     '</div>';
 }
+/* Nơi giao của quán và người giao của đơn (anh Việt 27/12/2026: đơn sỉ phân công như đơn lẻ).
+   Địa chỉ dùng chung Sổ địa chỉ khách, chọn hay thêm ở chính sổ đó, đơn sau tự điền. */
+function bsiTheGiao(r) {
+  var g = r.giao, v = r.van_don || {}, xong = r.trang_thai === 'da_huy' || v.trang_thai === 'Đã giao';
+  if (!g) return '';
+  var dong = function (nhan, gt) {
+    return gt ? '<div style="display:flex;gap:10px;padding:8px 0;border-top:1px solid #eef0f3;font-size:14px"><span style="color:#475467;flex:none;width:96px">' + nhan +
+      '</span><span style="flex:1;min-width:0;overflow-wrap:anywhere">' + gt + '</span></div>' : '';
+  };
+  var con = v.name && !xong && v.trang_thai !== 'Huỷ', nut = 'class="btn gh" style="margin:0;flex:1 1 0;min-width:0;min-height:44px"';
+  return '<div class="card" data-bsithegiao="1" style="padding:10px 13px"><b style="display:block;font-size:13.5px;margin-bottom:4px">Giao tới quán</b>' +
+    dong('Địa chỉ', g.dia_chi ? h(g.dia_chi) : '<b style="color:#b42318">Quán chưa có địa chỉ giao</b>') +
+    dong('Người nhận', h([g.nguoi_nhan, g.sdt_nhan].filter(Boolean).join(' · '))) +
+    dong('Ghi chú', h(g.ghi_chu || '')) +
+    dong('Người giao', v.nguoi_giao ? '<b>' + h(v.nguoi_giao) + '</b>' : con ? '<b style="color:#c2410c">Chưa có</b>' : '') +
+    dong('Giao hàng', v.name ? h(v.nhan || v.trang_thai) : r.trang_thai === 'da_huy' || r.trang_thai === 'da_giao' ? '' : 'Chốt ngày giao và đủ điều kiện tiền thì đơn tự vào danh sách giao') +
+    (isSales() && !xong ? '<div style="display:flex;flex-direction:row;gap:9px;margin-top:8px"><button type="button" data-bsidiachi="1" ' + nut + '>' + (g.dia_chi ? 'Đổi địa chỉ' : 'Thêm địa chỉ') + '</button>' +
+      (con ? '<button type="button" data-bsiphancong="1" ' + nut + '>' + (v.nguoi_giao ? 'Đổi người giao' : 'Phân công giao hàng') + '</button>' : '') + '</div>' : '') + '</div>';
+}
+function bsiDoiDiaChi(r) {
+  var g = r.giao || {}, con = vgbManNay();
+  var p = { ten: '', dia_chi: g.dia_chi, phuong: g.phuong, lat: g.lat, lng: g.lng, ten_nhan: g.nguoi_nhan, sdt_nhan: g.sdt_nhan };
+  htkCss();
+  htkSoDiaChi(r.ma_khach, p, function () {
+    if (p.ma_dia_chi && con()) bsiGoi('vagabond.si_van_don.dat_dia_chi', { name: r.name, ma_dia_chi: p.ma_dia_chi }, 'Đã lưu địa chỉ giao', scrDonSiWebCt);
+  });
+}
+async function bsiPhanCong(r) {
+  var con = vgbManNay(), v = null;
+  busy(true);
+  try { v = (await api('vagabond.van_don.danh_sach', { ngay: bsiNgayHen(r) }) || []).filter(function (x) { return x.name === r.van_don.name; })[0]; }
+  catch (e) { busy(false); if (con()) toast(errMsg(e), 6000); return; }
+  busy(false);
+  if (con()) vdChonShipper(r.van_don.name, v, function () { go(scrDonSiWebCt, true); });
+}
 function bsiSheetLich(r) {
   var mac = r.ngay_xn || r.ngay_muon || today();
   var ov = bsiMoSheet('<div style="font-size:18px;font-weight:700;margin:2px 0 6px">' + (r.ngay_xn ? 'Dời ngày giao ' : 'Chốt ngày giao ') + h(r.ma) + '</div>' +
@@ -373,7 +409,7 @@ async function scrDonSiWebCt() {
       (r.tra_truoc ? money(r.con_lai) + 'đ' : 'Cuối kỳ 15 ngày') + '</b></div></div>' : '') +
     (r.ghi_chu ? '<div style="font-size:13px;color:#344054;margin-top:8px;padding:8px 10px;background:#f8fafc;border-radius:8px">📝 ' + h(r.ghi_chu) + '</div>' : '') +
     '</div>';
-  html += bsiTheLich(r);
+  html += bsiTheLich(r) + bsiTheGiao(r);
   html += '<div class="card" style="padding:6px 13px"><div style="font-size:13.5px;font-weight:700;margin:6px 0 2px">' + (r.dong || []).length + ' món · ' + money(r.so_cai) + ' cái</div>' +
     (r.dong || []).map(function (d) {
       return '<div data-bsidong="' + h(d.ma) + '" style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #eef0f3">' + anhMon(d.anh) +
@@ -406,6 +442,8 @@ async function scrDonSiWebCt() {
   than.addEventListener('click', function (e) {
     if (e.target.closest('[data-bsihuy]')) bsiSheetHuy(r);
     if (e.target.closest('[data-bsidoilich]')) bsiSheetLich(r);
+    if (e.target.closest('[data-bsidiachi]')) bsiDoiDiaChi(r);
+    if (e.target.closest('[data-bsiphancong]')) bsiPhanCong(r);
   });
   than.querySelectorAll('[data-bsighiso]').forEach(function (inp) {
     inp.addEventListener('change', async function () {

@@ -78,6 +78,7 @@ Cùng một việc mà mỗi màn gọi một kiểu thì người dùng nghĩ l
 | Huỷ chứng từ | Huỷ phiếu đã ghi sổ (ERPNext Cancel) | Xoá |
 | Xoá | Chỉ cho phiếu nháp hoặc một dòng chưa lưu | Huỷ |
 | Hàng có vấn đề | Hàng nhận về móp, thiếu, sai, đóng chung (anh Việt 24/12/2026: "Hàng hoá có vấn đề gì không?") | Vướng |
+| Phân công giao hàng | Nút chọn nhân viên giao hàng cho một đơn (anh Việt 27/12/2026: chữ Phân công một mình chưa rõ nghĩa) | Phân công |
 
 MISA dùng cặp **Ghi sổ / Bỏ ghi**, Odoo dùng **Vào sổ**. App mình đã dùng **Ghi sổ** ở hơn 100 chỗ, giữ nguyên.
 
