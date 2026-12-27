@@ -280,3 +280,17 @@ def _o_so():
 	la("ô số chưa khai", o_so_chua_khai(ma[dau:cuoi]), [])
 	dung("không còn type number", 'type="number"' not in ma[dau:cuoi])
 	la("đếm được hai ô", ma[dau:cuoi].count("data-khong-ngan="), 2)
+
+
+@ca("v1123 ô tích của menu tự vẽ đủ, không dựa vào ô gốc mà khung website đã bỏ (thấy trên site 27/12/2026)")
+def _o_tich():
+	import os
+	import re
+
+	goc = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+	with open(os.path.join(goc, "trang", "kiem-banh.html"), encoding="utf-8") as f:
+		css = f.read()
+	o = re.search(r"#kb-rf-lop \.kb-mn-dau input\{([^}]*)\}", css).group(1)
+	tich = re.search(r"#kb-rf-lop \.kb-mn-dau input:checked\{(.*)\}", css).group(1)
+	la("ô vuông 22, không co", [k in o for k in ("appearance:none", "width:22px", "min-width:22px", "height:22px", "border:")], [True] * 5)
+	dung("có dấu tích và nền riêng", "background:#0d9488 url(" in tich)
