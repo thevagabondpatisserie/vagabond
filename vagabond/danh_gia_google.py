@@ -116,6 +116,8 @@ def _ghi(bg, luc_hoi):
 	doi = {o: v for o, v in moi.items() if _chu_so(cu.get(o)) != _chu_so(v)}
 	if doi.get("tra_loi") and cu.nhap_boi in ("AI", "Câu mẫu"):
 		doi["nhap"] = ""  # đã có người trả lời thẳng trên Google, câu máy soạn hết việc
+	elif ("noi_dung" in doi or "sao" in doi) and cu.nhap_boi in ("AI", "Câu mẫu", "Chưa soạn được"):
+		doi.update({"nhap": "", "nhap_boi": ""})  # khách sửa đánh giá: câu máy soạn cho lời cũ không còn đúng, soạn lại
 	co_moi = bool(doi)
 	doi["doc_luc"] = luc_hoi
 	frappe.db.set_value(DT, ten, doi, update_modified=co_moi)
@@ -293,9 +295,9 @@ def _soan_san(moc, chi=None):
 		except Exception:
 			chu, boi = "", "Chưa soạn được"
 			frappe.log_error(title="Đánh giá Google: AI soạn câu trả lời", message=frappe.get_traceback())
-		# Trong lúc AI chạy, nhân viên có thể đã tự gõ hay đã gửi: chỉ ghi khi ô còn trống.
-		frappe.db.sql("update `tab%s` set nhap=%%s, nhap_boi=%%s where name=%%s and trang_thai=%%s and ifnull(nhap,'')='' and ifnull(nhap_boi,'')=''" % DT,
-			(chu, boi, d.name, T.CHUA))
+		# Trong lúc AI chạy, nhân viên có thể đã tự gõ hay đã gửi: khách có thể vừa sửa lời: chỉ ghi khi ô còn trống và đánh giá còn nguyên.
+		frappe.db.sql("update `tab%s` set nhap=%%s, nhap_boi=%%s where name=%%s and trang_thai=%%s and sua_luc=%%s and ifnull(nhap,'')='' and ifnull(nhap_boi,'')=''" % DT,
+			(chu, boi, d.name, T.CHUA, d.sua_luc))
 		frappe.db.commit()
 		n += 1
 	return n
@@ -463,8 +465,8 @@ def soan(ten):
 	# AI chạy vài giây: trong lúc đó người khác lưu câu khác, trả lời xong hay khách gỡ đánh giá thì giữ bản đó
 	# và nói rõ, không trả câu AI như đã lưu. Đọc sau khoá dòng để không lọt lượt lưu cùng lúc.
 	nay = frappe.db.get_value(DT, d.name, COT, as_dict=True, for_update=True)
-	if any((nay[o] or "") != (d[o] or "") for o in ("nhap", "tra_loi", "trang_thai")):
-		return {"giu": 1, "bao": "Đánh giá này vừa có người khác sửa, câu AI chưa được dùng. Xem câu đang có rồi bấm Soạn lại nếu cần.", "dong": _dong(nay)}
+	if any((nay[o] or "") != (d[o] or "") for o in ("nhap", "tra_loi", "trang_thai", "sao", "noi_dung")):
+		return {"giu": 1, "bao": "Đánh giá này vừa có thay đổi, câu AI chưa được dùng. Xem câu đang có rồi bấm Soạn lại nếu cần.", "dong": _dong(nay)}
 	frappe.db.set_value(DT, d.name, {"nhap": chu, "nhap_boi": boi})
 	return {"nhap": chu, "nhap_boi": boi}
 
@@ -509,36 +511,37 @@ def gui(ten, chu, thay=""):
 		bg = T.ban_ghi(rv, hs)
 		if not bg:
 			raise mxh.LoiDang("Google chưa trả đủ đánh giá này. Thử lại sau vài phút.")
-		co = bg["tra_loi"]
+		co, tt = bg["tra_loi"], bg["trang_thai"]
 		if T.google_cu(bg, g, luc):
-			co = g.tra_loi  # vừa gửi xong, Google còn trả bản trước
-		if co == chu and bg["trang_thai"] != T.TU_CHOI:
+			co, tt = g.tra_loi, g.trang_thai  # vừa gửi xong, Google còn trả bản trước
+		if T.cung_cau(co, chu) and tt != T.TU_CHOI:
 			_ghi(bg, luc)
 			frappe.db.set_value(DT, ten, "nhap", "")
-			return {"ok": 1, "bao": "Câu này đã có trên Google.", "dong": _dong(_mot(ten))}
-		if co and str(co).split() != str(thay or "").split():
+			return {"ok": 1, "bao": "Câu này đã gửi, đang chờ Google duyệt." if tt == T.CHO else "Câu này đã có trên Google.", "dong": _dong(_mot(ten))}
+		if co and not T.cung_cau(co, thay):
 			_ghi(bg, luc)
 			return {"ok": 0, "da_co": 1, "bao": "Đánh giá này vừa có người trả lời. Xem câu đang có trên Google rồi quyết định có thay không.", "dong": _dong(_mot(ten))}
 		try:
 			tl = _goi("PUT", g.ma_google + "/reply", tok, than={"comment": chu}, cong_bo=True)
+			sau = T.ban_ghi(dict(rv, reviewReply=dict({"comment": chu}, **{k: v for k, v in tl.items() if v})), hs)
 		except mxh.LoiDang as e:
 			if e.ro:
 				raise
 			# Mất mạng lúc gửi: hỏi lại Google xem câu đã lên chưa rồi mới kết luận.
-			lai = T.ban_ghi(_goi("GET", g.ma_google, tok), hs)
-			if not lai or lai["tra_loi"] != chu:
+			# Lên rồi thì giữ đúng trạng thái Google vừa trả: có thể đang chờ duyệt hay đã bị từ chối.
+			sau = T.ban_ghi(_goi("GET", g.ma_google, tok), hs)
+			if not sau or not T.cung_cau(sau["tra_loi"], chu):
 				raise mxh.LoiDang("Mất kết nối lúc gửi, Google chưa có câu trả lời này. Bấm Gửi lại.")
-			tl = {}
 	except mxh.LoiDang as e:
 		if e.ma == 404:
 			frappe.db.set_value(DT, ten, dict({o: "" for o in O_KHACH}, trang_thai=T.GO, nhap=""))
 			frappe.db.commit()
 		frappe.throw(e.chu)
 	xong = now_datetime()
-	sau = T.ban_ghi(dict(rv, reviewReply=dict({"comment": chu}, **{k: v for k, v in tl.items() if v})), hs)
 	ghi = {o: sau[o] for o in O_TRA_LOI}
 	ghi.update({"tra_loi_luc": sau["tra_loi_luc"] or _chu(xong), "nhap": "", "nhap_boi": _ten_toi(), "nguoi_gui": frappe.session.user, "gui_luc": xong,
 		"nhat_ky": "%s%s %s %s: %s" % (g.nhat_ky + "\n" if g.nhat_ky else "", _chu(xong), _ten_toi(), "sửa câu trả lời" if co else "trả lời", chu)})
 	frappe.db.set_value(DT, ten, ghi)
 	frappe.db.commit()
-	return {"ok": 1, "bao": "Đã gửi, đang chờ Google duyệt." if ghi["trang_thai"] == T.CHO else "Đã trả lời trên Google.", "dong": _dong(_mot(ten))}
+	ok, bao = T.ket_qua_gui(ghi["trang_thai"], ghi["ly_do_tu_choi"])
+	return {"ok": ok, "bao": bao, "dong": _dong(_mot(ten))}

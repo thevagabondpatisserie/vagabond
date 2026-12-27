@@ -79,6 +79,18 @@ def trang_thai(rv):
 	return {"PENDING": CHO, "REJECTED": TU_CHOI}.get(str(tl.get("reviewReplyState") or ""), XONG)
 
 
+def cung_cau(a, b):
+	"""Hai câu là một, không kể khoảng trắng: Google có thể trả lại câu với dấu cách, xuống dòng khác đi."""
+	return str(a or "").split() == str(b or "").split()
+
+
+def ket_qua_gui(tt, ly_do_tu_choi=""):
+	"""(xong chưa, câu báo) sau khi gửi, theo đúng trạng thái Google trả."""
+	if tt == TU_CHOI:
+		return 0, "Google từ chối câu này: %s Sửa câu rồi gửi lại." % (ly_do_tu_choi or "Google không ghi lý do.")
+	return 1, "Đã gửi, đang chờ Google duyệt." if tt == CHO else "Đã trả lời trên Google."
+
+
 def google_cu(bg, cu, luc_hoi):
 	"""Google còn trả câu trả lời CŨ hơn câu app vừa gửi? bg: bản Google đưa; cu: tra_loi, tra_loi_luc, gui_luc đang lưu;
 	luc_hoi: lúc bắt đầu hỏi Google. Google có thể trả bản trống, hoặc trả đúng câu trước đó."""
@@ -86,7 +98,7 @@ def google_cu(bg, cu, luc_hoi):
 		return False
 	if cu["gui_luc"] >= luc_hoi:
 		return True
-	return (cu["gui_luc"] >= luc_hoi - datetime.timedelta(minutes=CHO_LAN) and bg["tra_loi"] != (cu.get("tra_loi") or "")
+	return (cu["gui_luc"] >= luc_hoi - datetime.timedelta(minutes=CHO_LAN) and not cung_cau(bg["tra_loi"], cu.get("tra_loi"))
 		and str(bg.get("tra_loi_luc") or "")[:19] <= str(cu.get("tra_loi_luc") or "")[:19])
 
 

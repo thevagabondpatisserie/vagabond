@@ -122,6 +122,11 @@ def _():
 		la("và nói rõ, trả đúng câu đang lưu chứ không trả câu AI", (kq.get("giu"), kq["dong"]["nhap"], "nhap" in kq), (1, "Gõ lúc AI chạy", False))
 		la("không ai chen vào thì câu AI được lưu", (D.soan(c["R1"].name)["nhap"], _cua(hs)["R1"].nhap), ("Trân trọng cảm ơn Quý khách.",) * 2)
 		la("không đè, không soạn đánh giá cũ", (c["R2"].nhap, c["R3"].nhap or ""), ("Sales đang gõ", ""))
+		D._ghi(T.ban_ghi(_rv(hs, 4, comment="Khách viết thêm lời giả"), hs), now_datetime())
+		D._ghi(T.ban_ghi(_rv(hs, 2, comment="Khách sửa lời giả"), hs), now_datetime())
+		c = _cua(hs)
+		la("khách sửa lời: bỏ câu máy soạn cũ, giữ câu người gõ", (c["R4"].nhap or "", c["R2"].nhap), ("", "Sales đang gõ"))
+		la("rồi soạn lại theo lời mới", (D._soan_san(moc, chi), _cua(hs)["R4"].nhap_boi), (1, "AI"))
 
 
 @ca("1124 đánh giá Google: gửi một câu, lượt đọc trả bản cũ không đè, câu người khác không bị thay ngầm, nhật ký ghi người gửi")

@@ -229,6 +229,24 @@ def _gui_hong():
 	kq, goi, d, _, _ = _gui(_dong(), len_roi)
 	la("mất mạng nhưng đã lên", ([g[0] for g in goi], kq.get("ok"), d["trang_thai"]), (["GET", "PUT", "GET"], 1, T.XONG))
 
+	# Mất mạng mà câu đã lên: giữ đúng trạng thái, lý do và giờ Google trả lúc hỏi lại (Codex #1108).
+	for st, tt, ok, chu_bao in (("PENDING", T.CHO, 1, "chờ Google duyệt"), ("REJECTED", T.TU_CHOI, 0, "Có đường link")):
+		lan2 = []
+
+		def len_cho(pt, u, t):
+			if pt == "PUT":
+				lan2.append(1)
+				raise mxh.LoiDang("mất mạng", ro=False)
+			return _rv(reviewReply={"comment": "Cảm ơn  Quý khách", "reviewReplyState": st, "updateTime": "2026-12-28T01:59:00Z", "policyViolation": "Có đường link."}) if lan2 else _rv()
+		kq, _, d, _, _ = _gui(_dong(), len_cho)
+		la("hỏi lại thấy " + st, (kq["ok"], chu_bao in kq["bao"], d["trang_thai"], d["tra_loi_luc"]), (ok, True, tt, "2026-12-28 08:59:00"))
+	kq, _, d, _, _ = _gui(_dong(), lambda pt, u, t: _rv() if pt == "GET" else {"comment": t["comment"], "reviewReplyState": "REJECTED"})
+	la("gửi xong bị từ chối ngay: không báo là đã trả lời", (kq["ok"], "từ chối" in kq["bao"], d["trang_thai"]), (0, True, T.TU_CHOI))
+	luc = datetime.datetime(2026, 12, 28, 8, 59)
+	tu_choi = dict(trang_thai=T.TU_CHOI, tra_loi="Cảm ơn Quý khách", tra_loi_luc=luc, gui_luc=luc)
+	kq, goi, _, _, _ = _gui(_dong(**tu_choi), lambda pt, u, t: _rv() if pt == "GET" else {"comment": t["comment"]}, thay="Cảm ơn Quý khách")
+	la("câu vừa bị từ chối mà Google còn trả bản trống: gửi lại được, không báo là đã có", ([g[0] for g in goi], kq["ok"]), (["GET", "PUT"], 1))
+
 	def chua_len(pt, u, t):
 		if pt == "PUT":
 			raise mxh.LoiDang("mất mạng", ro=False)
@@ -242,6 +260,22 @@ def _gui_hong():
 	la("đã gỡ: xoá nội dung khách", (d["trang_thai"], d["noi_dung"], d["ten_khach"], len(chot)), (T.GO, "", "", 1))
 	kq, goi, _, _, _ = _gui(_dong(), lambda *a: _rv(), chu="  ")
 	la("câu trống không gọi Google", (goi, "Chưa có câu" in kq["nem"]), ([], True))
+
+
+@ca("v1127 khách sửa đánh giá thì câu máy soạn cho lời cũ bị bỏ để soạn lại, câu người gõ thì giữ")
+def _khach_sua():
+	hs = {"ma": "accounts/1/locations/2", "ten_ngan": "9 Phố Mẫu"}
+	luc = datetime.datetime(2026, 12, 28, 9, 0)
+
+	def chay(boi, **sua):
+		cu = Doi(T.ban_ghi(_rv(), hs), name="DGG-1", gui_luc=None, nhap="Câu đang có", nhap_boi=boi)
+		with um.patch.object(frappe.db, "get_value", lambda *a, **k: cu, create=True), um.patch.object(frappe.db, "set_value", lambda dt, ten, o, **k: cu.update(o), create=True):
+			D._ghi(T.ban_ghi(_rv(**sua), hs), luc)
+		return cu["nhap"], cu["nhap_boi"]
+	la("đổi lời", chay("AI", comment="Lời khác hẳn"), ("", ""))
+	la("đổi số sao", chay("Câu mẫu", starRating="ONE"), ("", ""))
+	la("người gõ thì giữ", chay("Nhân Viên Mẫu", comment="Lời khác hẳn"), ("Câu đang có", "Nhân Viên Mẫu"))
+	la("không đổi gì thì giữ", chay("AI"), ("Câu đang có", "AI"))
 
 
 @ca("v1127 không có đường nào tự gửi: lệnh PUT chỉ nằm trong hàm gui, lượt đọc và lượt soạn không gọi tới")
