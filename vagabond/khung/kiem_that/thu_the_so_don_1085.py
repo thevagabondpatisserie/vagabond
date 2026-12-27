@@ -101,6 +101,8 @@ def _huy_va_han():
 		dung("24 giờ mới, cùng link", thanh_toan.xem(duoi)["hanh"]["con_giay"] > 86300 and trang_don.link_cua_ma(d).endswith(duoi))
 		_khach_tao_gd(d)
 		khong_nem("huỷ đơn", lambda: C.sua(d, {"status": 6}))
+		h = thanh_toan.xem(duoi)["hanh"]
+		la("Sales vừa huỷ, chưa chờ nhịp đồng bộ: trang báo huỷ, hết đường trả", (h["tieu"], h["con_tra"], h["tra_the"]), ("Đơn hàng đã huỷ", 0, None))
 		bao.clear()
 		for i in range(2):
 			la("IPN vẫn được xác nhận", _goi_ipn(_ket_qua(d + "-1", 200000)), op.DAP_IPN_OK)

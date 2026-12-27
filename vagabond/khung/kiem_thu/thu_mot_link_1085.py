@@ -171,6 +171,36 @@ def _du_lieu():
 	la("đơn web đi trang biên nhận", _xem(yc, don_web="DW-1"), None)
 
 
+@ca("v1085 Sales huỷ đơn trong sổ đơn ERP thì trang khách và tin gửi khách biết ngay, không chờ nhịp đồng bộ ghi dấu huỷ")
+def _huy_ngay():
+	from vagabond import cua_don, hop_thu_don as hd
+
+	so, hoi = {"VGB2612270001": 1}, []
+
+	def get_value(dt, ma, o, **k):
+		hoi.append((dt, bool(k.get("for_update"))))
+		return so.get(ma)
+
+	yc = {"name": "Y1", "ma_don": "VGB2612270001", "tinh_trang": "Cho thanh toan", "ten_khach": "Khách Giả"}
+	that, d = hd.da_huy, Doi(huy_luc=None, phieu_dat="", ma_don="VGB2612270001")
+	with um.patch.object(hd.frappe, "db", Doi(get_value=get_value)), um.patch.object(cua_don, "la_ma", lambda ma: str(ma).startswith("VGB")):
+		la("còn hiệu lực", (that(d), _xem(yc, huy=that(d))["hanh"]["man"]), (False, "tra"))
+		for tt in (6, 7):
+			so["VGB2612270001"] = tt
+			r = _xem(yc, huy=that(d))
+			la("huỷ, trạng thái %s" % tt, (r["hanh"]["tieu"], r["hanh"]["con_tra"], "qr_text" in r), ("Đơn hàng đã huỷ", 0, False))
+		hoi.clear()
+		la("đọc có khoá khi nơi gọi đòi khoá", (that(d, khoa=True), hoi), (True, [(cua_don.DT, True)]))
+		hoi.clear()
+		la("đơn Pancake chỉ theo dấu huỷ", (that(Doi(huy_luc=None, phieu_dat="", ma_don="101450")), that(Doi(huy_luc="x", phieu_dat="", ma_don="101450")), hoi), (False, True, []))
+		la("không có trong sổ thì không đoán là huỷ", that(Doi(huy_luc=None, phieu_dat="", ma_don="VGB2612279999")), False)
+		# Hai đường tin tự gửi và Gửi xác nhận đọc cột riêng: phải kèm ma_don, thiếu là coi đơn huỷ còn sống.
+		cot = []
+		with um.patch.object(hd.frappe, "db", Doi(commit=lambda: None, get_value=lambda dt, ma, o, **k: cot.append(o))):
+			hd.giu_luot_xac_nhan("DHT-1")
+		dung("lượt gửi xác nhận đọc kèm mã đơn", "ma_don" in cot[0])
+
+
 @ca("v1085 hạn 24 giờ: còn hạn thì đếm ngược, hết hạn thì không phát mã QR, link gửi trước bản này không có hạn; tiền về muộn vẫn báo đã trả; bánh đã đi thì không khoá trả")
 def _han():
 	gio = datetime.timedelta

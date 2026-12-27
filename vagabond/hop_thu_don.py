@@ -1287,12 +1287,16 @@ def xac_nhan_don(ma=None):
 
 
 def da_huy(d, khoa=False):
-	"""Đơn đã lên còn hiệu lực không, MỘT nơi cho mọi chỗ báo khách. Dấu huy_luc chỉ theo đơn Pancake và sổ đơn;
-	đơn có phiếu đặt thì đọc chính phiếu đó, huỷ hay đóng ở Desk là thôi (Codex #1062)."""
+	"""Đơn đã lên còn hiệu lực không, MỘT nơi cho mọi chỗ báo khách. Dấu huy_luc do nhịp đồng bộ ghi nên tới trễ:
+	đơn có phiếu đặt thì đọc chính phiếu đó, huỷ hay đóng ở Desk là thôi (Codex #1062); đơn trong sổ đơn ERP thì đọc
+	thẳng trạng thái trên sổ đơn, Sales vừa huỷ là trang khách biết ngay (Codex #1069). d phải kèm ma_don."""
 	if d.get("huy_luc"):
 		return True
 	if not d.get("phieu_dat"):
-		return False
+		if not cua_don.la_ma(d.get("ma_don")):
+			return False
+		tt = frappe.db.get_value(cua_don.DT, str(d.get("ma_don")).strip().upper(), "trang_thai", for_update=bool(khoa))
+		return tt is not None and cint(tt) in SD.DA_HUY
 	from vagabond import don_chat_erp
 
 	tt = don_chat_erp.tom_tat(d.get("phieu_dat"), khoa=khoa)
@@ -1611,7 +1615,7 @@ def giu_luot_xac_nhan(ten_don):
 	khách không nhận hai tin dù hàng đợi chậm hay tin đi ở hai kênh đã gộp (Codex #1062). Khoá nhả khi
 	gui_trong_khoa ghi dòng Đang gửi. Commit trước để lượt đọc sau khoá không dùng ảnh chụp cũ của giao dịch."""
 	frappe.db.commit()
-	return frappe.db.get_value(DT, ten_don, ["huy_luc", "phieu_dat", "tam", "xac_nhan_luc"], as_dict=True, for_update=True) or frappe._dict()
+	return frappe.db.get_value(DT, ten_don, ["huy_luc", "phieu_dat", "ma_don", "tam", "xac_nhan_luc"], as_dict=True, for_update=True) or frappe._dict()
 
 
 def _tin_xac_nhan(ten_don, tay_thoi=False):

@@ -207,7 +207,7 @@ def gui_su_kien(ma, ht, gia_tri, khoa, don=None):
 		from vagabond import hop_thu_don
 
 		# Đơn có thể vừa bị huỷ trong lúc việc nền chờ tới lượt.
-		if hop_thu_don.da_huy(frappe.db.get_value(DT_DON, don, ["huy_luc", "phieu_dat"], as_dict=True) or {}):
+		if hop_thu_don.da_huy(frappe.db.get_value(DT_DON, don, ["huy_luc", "phieu_dat", "ma_don"], as_dict=True) or {}):
 			return "huy"
 	link = ""
 	if don and not frappe.db.exists(hop_thu.DT_TIN, {"hoi_thoai": ht, "khoa_gui": khoa}):
