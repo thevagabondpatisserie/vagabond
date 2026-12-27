@@ -446,9 +446,14 @@ def cai_dat():
 
 
 def co_ke_hoach(user=None):
-	"""Ô Kế hoạch marketing có hiện cho người này không: người lập, hoặc có việc được giao."""
+	"""Ô Kế hoạch marketing có hiện cho người này không: 2 có việc được giao, 1 người lập theo vai, 0 không.
+
+	v1101: như brief_thiet_ke.co_brief, trang chủ chỉ cho người lập theo vai thấy ô khi thuộc nhóm
+	Marketing; người được giao việc thì luôn thấy."""
 	user = user or frappe.session.user
-	return any(_bac(user)) or bool(frappe.db.exists(DT_VIEC, {"nguoi": user, "parenttype": DT}))
+	if frappe.db.exists(DT_VIEC, {"nguoi": user, "parenttype": DT}):
+		return 2
+	return 1 if any(_bac(user)) else 0
 
 
 @frappe.whitelist()

@@ -5584,10 +5584,14 @@ async function tcDungHtml(can) {
     if (mkH) html += '<div class="sec">Marketing</div><div class="card">' + mkH + '</div>';
   }
   /* v949 Brief thiết kế (75-bai-dang.js): đứng ngoài khối CRM vì designer không có vai CRM vẫn phải thấy việc của mình. */
-  if (S.coKeHoach || S.coBrief || S.coTimSi) {
+  /* v1101: máy chủ trả 2 khi người này được giao việc (luôn thấy), 1 khi chỉ có vai người soạn:
+     vai đó gói Sales cũng có (Sales Manager) nên phải thuộc nhóm Marketing mới thấy. */
+  var coKhMkt = S.coKeHoach === 2 || (!!S.coKeHoach && coQuyenMkt());
+  var coBrf = S.coBrief === 2 || (!!S.coBrief && coQuyenMkt());
+  if (coKhMkt || coBrf || S.coTimSi) {
     html += '<div class="sec">Kế hoạch, thiết kế</div><div class="card">' +
-      (S.coKeHoach ? card('🗓️', 'Kế hoạch marketing', 'Lịch các dịp, việc lùi ngày từ Ngày chính, ai làm, hạn nào, ngân sách', 0, 'KHMKT') : '') +
-      (S.coBrief ? card('🎨', 'Brief thiết kế', 'Giao việc cho designer, xem đang tới đâu, góp ý trên ảnh và duyệt', 0, 'BRIEF') : '') +
+      (coKhMkt ? card('🗓️', 'Kế hoạch marketing', 'Lịch các dịp, việc lùi ngày từ Ngày chính, ai làm, hạn nào, ngân sách', 0, 'KHMKT') : '') +
+      (coBrf ? card('🎨', 'Brief thiết kế', 'Giao việc cho designer, xem đang tới đâu, góp ý trên ảnh và duyệt', 0, 'BRIEF') : '') +
       (S.coTimSi ? card('📞', 'Tìm khách sỉ', 'Quán đang chào bánh: ai phụ trách, đã nói gì, hôm nay gọi lại quán nào', 0, 'TIMSI') : '') + '</div>';
   }
   /* Anh Viet 14/08/2026: doi ten nut 'Hop dong event, catering' thanh

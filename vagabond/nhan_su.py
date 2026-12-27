@@ -336,7 +336,7 @@ def _co_tim_si():
 def _co_ke_hoach_mkt():
 	try:
 		from vagabond import ke_hoach_marketing
-		return 1 if ke_hoach_marketing.co_ke_hoach() else 0
+		return int(ke_hoach_marketing.co_ke_hoach() or 0)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "nhan_su: o ke hoach marketing")
 		return 0
@@ -345,7 +345,7 @@ def _co_ke_hoach_mkt():
 def _co_brief():
 	try:
 		from vagabond import brief_thiet_ke
-		return 1 if brief_thiet_ke.co_brief() else 0
+		return int(brief_thiet_ke.co_brief() or 0)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "nhan_su: o brief thiet ke")
 		return 0
