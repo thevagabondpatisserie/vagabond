@@ -352,5 +352,5 @@
 
 - Web nhận bánh ổ đặt trước tới 31/01/2027. Ngày mai, ngày kia, ngày thứ ba giữ luật cũ (phiếu ngày mai, BTP sẵn).
 - Từ ngày thứ tư, mỗi cỡ của mỗi bánh nhận tối đa 5 bánh một ngày, chỉ đếm đơn khách đặt trên web. Ngày cuối và số bánh sửa ở màn Kiểm bánh, không cần cập nhật phần mềm.
-- Một nguồn cho thẻ web, cửa nhận đơn, cửa giữ hàng và màn Kiểm bánh: `dat_xa_web`. Đọc cài đặt hỏng thì web trở lại ba ngày. Ca chốt: `thu_dat_xa_web_1095` (khung và bench).
+- Một nguồn cho thẻ web, cửa nhận đơn, cửa giữ hàng và màn Kiểm bánh: `dat_xa_web`. Đọc cài đặt hỏng thì web trở lại ba ngày. Ca chốt: `thu_dat_xa_web_1096` (khung và bench).
 - Bánh mà mọi cỡ đều hết BTP sẵn thì không nhận ngày xa (cách máy hiểu là bếp đã thôi làm). Hộp bánh và bánh theo mùa vẫn theo lịch riêng của Bánh mùa.

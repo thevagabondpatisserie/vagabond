@@ -2056,7 +2056,7 @@ def _dat_truoc_theo_decor():
 		so_rf, ton_don_web.da_lam_dot_vuot(so_rf, ngay)).items() if n - giu_xa.get(m, 0) > 0 and not m.upper().startswith("BAWS")
 		# Ngày kia và ngày thứ ba đều thuộc đợt refill còn nhận thì hai ngày đó theo đợt.
 		and any(not refill.ngay_cua_refill(rf_mo, m, add_days(ngay, i)) for i in range(2, ton_don_web.SO_NGAY_DAT_TRUOC + 1))}
-	# v1095 (anh Việt chọn 27/12/2026): từ ngày thứ tư tới ngày cuối của cài đặt, mỗi mã nhận
+	# v1096 (anh Việt chọn 27/12/2026): từ ngày thứ tư tới ngày cuối của cài đặt, mỗi mã nhận
 	# tối đa một số bánh mỗi ngày, cùng phép với cửa nhận đơn và cửa giữ hàng (dat_xa_web).
 	from vagabond import dat_xa_web
 	mo_xa = dat_xa_web.cho_web(dong_btp, ngay) if dong_btp else None
@@ -2145,7 +2145,7 @@ def _dat_truoc_theo_decor():
 	return {
 		"cap_nhat_luc": cap_nhat,
 		"nhom": ra,
-		# v1095: ngày cuối và trần của các ngày xa; None là web chỉ nhận trong ba ngày tới.
+		# v1096: ngày cuối và trần của các ngày xa; None là web chỉ nhận trong ba ngày tới.
 		"xa": {"den": mo_xa["den"], "tran": mo_xa["tran"]} if mo_xa else None,
 	}
 

@@ -626,7 +626,7 @@ def danh_muc(ton):
 		cakes = [c for c in cakes if any(z["id"] in duoc for z in c["sizes"])]
 	return {"cakes": cakes, "hom_nay": hom_nay, "truoc": truoc, "rf": rf, "mai": mai, "xa": xa, "dbt": dbt, "chi_hien": chi_hien,
 		"co_truoc": chi_hien or bool(truoc),
-		# v1095: ngày xa theo trần mỗi ngày (dat_xa_web): số còn của ngày đã có đơn, ngày cuối và trần.
+		# v1096: ngày xa theo trần mỗi ngày (dat_xa_web): số còn của ngày đã có đơn, ngày cuối và trần.
 		"nhan_xa": nhan_xa, "mo_xa": (m.get("dat_truoc") or {}).get("xa")}
 
 

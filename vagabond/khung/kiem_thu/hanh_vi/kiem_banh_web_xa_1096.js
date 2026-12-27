@@ -1,8 +1,8 @@
-/* v1095 (anh Viet chon 27/12/2026): dong "Web nhan dat truoc toi" va tam doi ngay cuoi, so banh tren
+/* v1096 (anh Viet chon 27/12/2026): dong "Web nhan dat truoc toi" va tam doi ngay cuoi, so banh tren
  * trang /kiem-banh. Nap THAT khoi Kiem banh ngay vao DOM gia (khung chep tu kiem_banh_loc_571.js),
  * bam dung nhu nguoi dung.
  *
- * Chay:  node vagabond/khung/kiem_thu/hanh_vi/kiem_banh_web_xa_1095.js
+ * Chay:  node vagabond/khung/kiem_thu/hanh_vi/kiem_banh_web_xa_1096.js
  */
 'use strict';
 
@@ -259,7 +259,7 @@ ca('may chu tu choi: tam con nguyen so vua go, hien dung cau bao, bam Luu lai du
 /* ---------- chay ---------- */
 
 async function chay() {
-  console.log('Web nhan dat truoc tren trang /kiem-banh (v1095, DOM gia)');
+  console.log('Web nhan dat truoc tren trang /kiem-banh (v1096, DOM gia)');
   console.log('');
   for (var i = 0; i < CA.length; i++) {
     var ten = CA[i][0];

@@ -1107,7 +1107,7 @@ var KB_LOC = (function () {
 		}).join("");
 	}
 
-	/* ---------- v1095 (anh Việt chọn 27/12/2026): web nhận xa hơn ba ngày, có trần mỗi ngày ----------
+	/* ---------- v1096 (anh Việt chọn 27/12/2026): web nhận xa hơn ba ngày, có trần mỗi ngày ----------
 	   Ngày cuối và số bánh lưu ở máy chủ (dat_xa_web), sửa ngay ở đây. Tấm sửa là phần con của màn
 	   Kiểm bánh, dùng lại khung tấm Refill. */
 	var WEB_XA = null, SUA_XA = false;

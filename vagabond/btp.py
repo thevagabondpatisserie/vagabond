@@ -382,7 +382,7 @@ def bang_btp():
 		)
 	from vagabond import dat_xa_web
 	return {"cap_nhat_luc": str(doc.cap_nhat_luc or ""), "dong": dong,
-		# v1095: web nhận xa ngày tới đâu, tối đa mấy bánh mỗi cỡ một ngày, mã nào đang nhận.
+		# v1096: web nhận xa ngày tới đâu, tối đa mấy bánh mỗi cỡ một ngày, mã nào đang nhận.
 		"web_xa": dat_xa_web.cho_man(doc.dong, nay),
 		"dat_xa": so_rf.get("dat_xa") or {}, "refill_loi": so_rf.get("loi") or "",
 		"lich_refill": sorted((dict(v, ma_hang=m) for m, ds in (so_rf.get("refill") or {}).items() for v in ds), key=lambda x: (x["tu"], x["ma_hang"])),
@@ -457,7 +457,7 @@ def luu_refill(ma_hang, so_refill=None, refill_tu=None, refill_den=None, dot=Non
 	return bang_btp()
 
 
-# v1095: ai được đổi ngày cuối và số bánh web nhận mỗi ngày. Bếp vì phải làm số bánh đó, quản
+# v1096: ai được đổi ngày cuối và số bánh web nhận mỗi ngày. Bếp vì phải làm số bánh đó, quản
 # lý bán hàng và cửa hàng vì mở đóng nhận đơn. Nhân viên bán hàng xem được, không sửa.
 VAI_SUA_WEB_XA = BEP_ROLES | {"Sales Manager", VAI_QLCH, "Giám đốc"}
 

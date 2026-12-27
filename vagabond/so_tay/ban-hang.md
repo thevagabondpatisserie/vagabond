@@ -1625,7 +1625,7 @@ Từ khoá: đặt bánh trước, nhận ngày mai, ngày kia, 3 ngày tới, c
 Từ v676 (Sales đề xuất, giám đốc duyệt 18 và 19/11/2026).
 
 **Trước đây:** tab Đặt bánh trước theo ô Đủ decor cho cả 3 ngày tới.
-**Từ nay:** ngày mai lấy cột Còn bán (Có thể bán) của phiếu Kiểm bánh ngày mai, không tính Đủ decor. Từ v677 ngày kia và ngày thứ ba lấy BTP sẵn (không còn theo Đủ decor), xem mục "Bảng Kiểm bánh: ba ô Web nhận, ngày kia theo BTP sẵn". Từ v1095 xa hơn nhận theo số tối đa mỗi ngày, xem mục "Web nhận bánh ổ đặt trước tới tháng sau: ngày cuối và số bánh mỗi ngày".
+**Từ nay:** ngày mai lấy cột Còn bán (Có thể bán) của phiếu Kiểm bánh ngày mai, không tính Đủ decor. Từ v677 ngày kia và ngày thứ ba lấy BTP sẵn (không còn theo Đủ decor), xem mục "Bảng Kiểm bánh: ba ô Web nhận, ngày kia theo BTP sẵn". Từ v1096 xa hơn nhận theo số tối đa mỗi ngày, xem mục "Web nhận bánh ổ đặt trước tới tháng sau: ngày cuối và số bánh mỗi ngày".
 
 **Bạn cần làm**
 1. Bếp: trước giờ chốt hôm nay, mở Kiểm bánh ngày mai, nhập ô Bếp làm. Chưa nhập thì ngày mai bánh đó chưa nhận.
@@ -1643,7 +1643,7 @@ Từ khoá: đặt trước tháng 1, đặt xa ngày trên web, ngày cuối, t
 |---|---|---|
 | Bếp trưởng, bếp phó, quản lý bán hàng, quản lý cửa hàng, giám đốc sửa; Sales xem; khách đặt | Kiểm bánh (/kiem-banh); trang đặt bánh | Đổi |
 
-Từ v1095 (giám đốc chọn 27/12/2026).
+Từ v1096 (giám đốc chọn 27/12/2026).
 
 **Trước đây:** web chỉ nhận bánh ổ trong 3 ngày tới, cuối tháng 12 khách không đặt được cho tháng 1.
 **Từ nay:** web nhận tới ngày cuối ghi ở đầu màn Kiểm bánh, mới đầu là 31/01/2027. Ngày mai, ngày kia và ngày thứ ba vẫn như cũ. Từ ngày thứ tư, mỗi cỡ bánh nhận tối đa 5 bánh một ngày.
@@ -1676,7 +1676,7 @@ Từ v677 (Sales báo 20/11/2026, giám đốc chọn hướng A).
 - Ngày kia và ngày thứ ba: BTP sẵn trừ đơn chưa làm từ ngày mai tới ngày thứ ba, chung một số.
 - Từ v723 web không dùng đợt Refill: mọi bánh theo hai dòng trên.
 - Đủ decor chỉ để bếp theo dõi. Bảng BTP (/btp) cũng có ba ô Web nhận như trên.
-- Đặt xa ngày chỉ đếm đơn sau ngày thứ ba. Từ v1095 web nhận cả các ngày đó, xem mục "Web nhận bánh ổ đặt trước tới tháng sau: ngày cuối và số bánh mỗi ngày".
+- Đặt xa ngày chỉ đếm đơn sau ngày thứ ba. Từ v1096 web nhận cả các ngày đó, xem mục "Web nhận bánh ổ đặt trước tới tháng sau: ngày cuối và số bánh mỗi ngày".
 - Web: thẻ, chi tiết, giỏ cùng số của ngày đang chọn; cỡ hết ghi "hết ngày 21/11".
 
 **Bạn cần làm**
@@ -1700,7 +1700,7 @@ Từ v723 (Sales báo web lấy số theo đợt Refill thay BTP sẵn, giám đ
 **Từ nay:**
 - Mỗi thẻ chia ba khối. Tại quầy: số BÁN ĐƯỢC lớn kèm phép tính, các ô tồn, Bếp làm, Huỷ, đơn và tên khách. Web nhận đặt trước: ba ô Web nhận. Tủ bán thành phẩm: BTP sẵn, Đủ decor, Đặt xa ngày, Refill.
 - Dưới tên bánh có chip: Còn bán, Nhận lố, Hết, Khách chờ, Huỷ, Tắt web.
-- Web chỉ theo ba ô Web nhận: ngày mai theo phiếu ngày mai, ngày kia và ngày thứ ba theo BTP sẵn. Không nhận theo đợt Refill. Từ v1095 ngày xa hơn xem mục "Web nhận bánh ổ đặt trước tới tháng sau: ngày cuối và số bánh mỗi ngày".
+- Web chỉ theo ba ô Web nhận: ngày mai theo phiếu ngày mai, ngày kia và ngày thứ ba theo BTP sẵn. Không nhận theo đợt Refill. Từ v1096 ngày xa hơn xem mục "Web nhận bánh ổ đặt trước tới tháng sau: ngày cuối và số bánh mỗi ngày".
 - Ô Refill giữ lại làm ghi chú của bếp, kèm số còn của từng đợt. Lịch Refill nằm cuối màn.
 - Ô có bút là ô gõ được.
 

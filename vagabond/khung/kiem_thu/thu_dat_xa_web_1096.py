@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-"""v1095 (anh Việt chọn 27/12/2026): web nhận bánh ổ đặt trước tới ngày cuối của cài đặt
+"""v1096 (anh Việt chọn 27/12/2026): web nhận bánh ổ đặt trước tới ngày cuối của cài đặt
 (mặc định 31/01/2027), từ ngày thứ tư mỗi cỡ tối đa một số bánh mỗi ngày.
 
 Trước bản này web chỉ nhận ba ngày tới nên khách không đặt được cho tháng 1. Các ca chạy hàm
 THẬT (dat_xa_web, ton_don_web.kiem, giu_ton_web.kiem_va_giu, thẻ web, bản in sẵn), chỉ thay
-tầng Frappe. Trang khách: hanh_vi/dat_xa_web_1095.mjs. Màn Kiểm bánh: hanh_vi/kiem_banh_web_xa_1095.js.
-Hai khách đặt cùng lúc trên cơ sở dữ liệu thật: kiem_that/thu_dat_xa_web_1095.py.
+tầng Frappe. Trang khách: hanh_vi/dat_xa_web_1096.mjs. Màn Kiểm bánh: hanh_vi/kiem_banh_web_xa_1096.js.
+Hai khách đặt cùng lúc trên cơ sở dữ liệu thật: kiem_that/thu_dat_xa_web_1096.py.
 """
 import ast
 import datetime
@@ -89,7 +89,7 @@ def _hang(ma, so):
 
 # ------------------------------------------------------------ phần thuần
 
-@ca("v1095 cài đặt: mặc định trong mã là 31/01/2027 và 5 bánh; ô trống dùng mặc định; trần 0 hay bỏ trống ngày cuối là đóng ngày xa")
+@ca("v1096 cài đặt: mặc định trong mã là 31/01/2027 và 5 bánh; ô trống dùng mặc định; trần 0 hay bỏ trống ngày cuối là đóng ngày xa")
 def _chuan():
 	cay = ast.parse((GOC / "vagabond/dat_xa_web.py").read_text(encoding="utf-8"))
 	goc = [ast.literal_eval(n.value) for n in cay.body if isinstance(n, ast.Assign) and n.targets[0].id == "MAC_DINH"]
@@ -108,7 +108,7 @@ def _chuan():
 		(date(2026, 12, 30), date(2026, 12, 31), date(2027, 1, 31), date(2027, 2, 1))], [False, True, True, False])
 
 
-@ca("v1095 nhập ở màn Kiểm bánh: số từ 0 tới 50, ngày cuối từ hôm nay tới 61 ngày, để trống là đóng; sai thì báo, không lưu")
+@ca("v1096 nhập ở màn Kiểm bánh: số từ 0 tới 50, ngày cuối từ hôm nay tới 61 ngày, để trống là đóng; sai thì báo, không lưu")
 def _nhap():
 	la("đúng", x.kiem_nhap("2027-01-31", "7", NAY), ("2027-01-31", 7))
 	la("để trống ngày cuối", x.kiem_nhap("", 5, NAY), ("", 5))
@@ -119,7 +119,7 @@ def _nhap():
 		nem("từ chối %r, %r" % (den, tran), lambda den=den, tran=tran: x.kiem_nhap(den, tran, NAY), x.LoiDatXa)
 
 
-@ca("v1095 bánh được nhận xa: còn ít nhất một cỡ có BTP sẵn; bánh hết vỏ mọi cỡ, bánh sỉ, bánh mùa vụ thì không")
+@ca("v1096 bánh được nhận xa: còn ít nhất một cỡ có BTP sẵn; bánh hết vỏ mọi cỡ, bánh sỉ, bánh mùa vụ thì không")
 def _loc():
 	la("chỉ hai cỡ của Bánh Kem", sorted(x.loc_ma(BTP, None, {"NOEL"})), ["K12", "K16"])
 	la("số còn chỉ ghi ngày đã có đơn, không xuống dưới 0, bỏ mã lạ",
@@ -129,7 +129,7 @@ def _loc():
 
 # ------------------------------------------------------------ cửa nhận đơn và cửa giữ hàng
 
-@ca("v1095 cửa giữ hàng: tháng 1 nhận tới trần mỗi mã mỗi ngày, đếm cả đơn nhịp Kiểm bánh đã đếm, đơn ngày khác không tính; giữ cùng khối với ba ngày tới")
+@ca("v1096 cửa giữ hàng: tháng 1 nhận tới trần mỗi mã mỗi ngày, đếm cả đơn nhịp Kiểm bánh đã đếm, đơn ngày khác không tính; giữ cùng khối với ba ngày tới")
 def _giu():
 	m = _May(don=[_don("2027-01-05", 2), _don("2027-01-05", 1, dem=True, ten="DW2"), _don("2027-01-06", 5, ten="DW3")])
 	la("còn 2, đặt 2: nhận và giữ", m.chay(g.kiem_va_giu, _hang("K12", 2), "2027-01-05"), ([], {"dong": {"K12": 2}, "da_dem": False}))
@@ -141,7 +141,7 @@ def _giu():
 	la("nến, phụ kiện không có trên bảng BTP: không đụng", m.chay(g.kiem_va_giu, _hang("PKNEN01", 9), "2027-01-05"), ([], None))
 
 
-@ca("v1095 hai khách cùng lấy chiếc cuối: khoá TRƯỚC, rồi đọc lại cài đặt, bảng BTP và đơn dưới khoá")
+@ca("v1096 hai khách cùng lấy chiếc cuối: khoá TRƯỚC, rồi đọc lại cài đặt, bảng BTP và đơn dưới khoá")
 def _khoa():
 	m = _May(don=[_don("2027-01-05", 4)])
 	la("chiếc thứ năm", m.chay(g.kiem_va_giu, _hang("K12", 1), "2027-01-05")[0], [])
@@ -152,7 +152,7 @@ def _khoa():
 	dung("trần vừa hạ còn 1 trong lúc chờ khoá: theo số mới", "còn 0 cái" in ha.chay(g.kiem_va_giu, _hang("K12", 1), "2027-01-05")[0][0])
 
 
-@ca("v1095 cửa nhận đơn: trong khoảng thì theo trần, sau ngày cuối thì nói rõ ngày cuối, bánh không nhận xa nhắc 3 ngày tới; cài đặt đóng hoặc đọc hỏng thì như trước")
+@ca("v1096 cửa nhận đơn: trong khoảng thì theo trần, sau ngày cuối thì nói rõ ngày cuối, bánh không nhận xa nhắc 3 ngày tới; cài đặt đóng hoặc đọc hỏng thì như trước")
 def _cua():
 	m = _May(don=[_don("2027-01-05", 4)])
 	la("còn 1, đặt 1", m.chay(ton.kiem, _hang("K12", 1), "2027-01-05"), [])
@@ -179,7 +179,7 @@ def _the(xa, **k):
 		return _chay(kb._dat_truoc_theo_decor, **k)
 
 
-@ca("v1095 thẻ web: bánh hết phiếu ngày mai và hết BTP vẫn lên tab khi còn ngày xa; mọi ngày xa đã đủ thì không lên; đóng thì trả như trước")
+@ca("v1096 thẻ web: bánh hết phiếu ngày mai và hết BTP vẫn lên tab khi còn ngày xa; mọi ngày xa đã đủ thì không lên; đóng thì trả như trước")
 def _the_web():
 	btp = [_dong(ma_hang="BAWC00089", ten_banh="Very Berry", so_btp=0, so_decor=0, hinh="", so_refill=0, refill_tu=None, refill_den=None)]
 	xa = {"den": "2026-10-26", "tran": 5, "so_ngay": 2, "ma": {"BAWC00089": {"2026-10-25": 0}}}
@@ -193,7 +193,7 @@ def _the_web():
 	la("đóng: không có số ngày xa", (r["xa"], ["xa_ngay" in z for n in r["nhom"] for z in n["sizes"]]), (None, [False]))
 
 
-@ca("v1095 thẻ web và màn Kiểm bánh đọc cùng phép: mã nhận xa, số còn từng ngày; đếm đơn hỏng thì đóng ngày xa, tab vẫn lên")
+@ca("v1096 thẻ web và màn Kiểm bánh đọc cùng phép: mã nhận xa, số còn từng ngày; đếm đơn hỏng thì đóng ngày xa, tab vẫn lên")
 def _cho_web():
 	m = _May(don=[_don("2027-01-05", 2), _don("2026-12-29", 5, ten="DW9")])
 	la("cho_web", m.chay(x.cho_web, BTP, NAY), {"den": "2027-01-31", "tran": 5, "so_ngay": 32, "ma": {"K12": {"2027-01-05": 3}, "K16": {}}})
@@ -205,7 +205,7 @@ def _cho_web():
 	la("đếm hỏng", hong.chay(x.cho_web, BTP, NAY), None)
 
 
-@ca("v1095 lưu cài đặt: ghi đúng ô, có tên người và giờ đổi, để lại vết; người không đủ vai bị từ chối, nhập sai không ghi gì")
+@ca("v1096 lưu cài đặt: ghi đúng ô, có tên người và giờ đổi, để lại vết; người không đủ vai bị từ chối, nhập sai không ghi gì")
 def _luu():
 	from vagabond import btp
 
@@ -241,7 +241,7 @@ TON = {"banh": {}, "chi_hien": 1, "dat_truoc": {"xa": {"den": "2027-01-31", "tra
 	{"ten": "CANDLE", "sizes": [{"cm": 12, "ma": "BAWC00139", "gia": 650000, "con": 5, "con_mai": 0, "con_xa": 0, "xa_ngay": {"2026-12-31": 0, "2027-01-02": 2}}]}]}}
 
 
-@ca("v1095 bản in sẵn cho Google cùng luật với trang khách: lịch tới 31/01, ngày đã đủ thì ẩn, số còn đúng ngày")
+@ca("v1096 bản in sẵn cho Google cùng luật với trang khách: lịch tới 31/01, ngày đã đủ thì ẩn, số còn đúng ngày")
 def _in_san():
 	bay = datetime.datetime(2026, 12, 27, 10, 0)
 	dm = s.danh_muc(TON)
@@ -259,14 +259,14 @@ def _node(tep, cau):
 	dung("chạy được: " + r.stdout[-1500:] + r.stderr[-600:], r.returncode == 0 and cau in r.stdout)
 
 
-@ca("v1095 trang đặt bánh chạy thật trong node: lịch tới 31/01, ngày đã đủ thì khoá, giỏ đặt nhiều hơn số còn của ngày thì ngày đó khoá")
+@ca("v1096 trang đặt bánh chạy thật trong node: lịch tới 31/01, ngày đã đủ thì khoá, giỏ đặt nhiều hơn số còn của ngày thì ngày đó khoá")
 def _trang_khach():
-	_node("dat_xa_web_1095.mjs", " 0 hong")
+	_node("dat_xa_web_1096.mjs", " 0 hong")
 
 
-@ca("v1095 màn Kiểm bánh chạy thật trong node: dòng Web nhận đặt trước tới, nút Đổi theo quyền, lưu đúng cửa, lỗi thì tấm còn nguyên số vừa gõ")
+@ca("v1096 màn Kiểm bánh chạy thật trong node: dòng Web nhận đặt trước tới, nút Đổi theo quyền, lưu đúng cửa, lỗi thì tấm còn nguyên số vừa gõ")
 def _man_kiem_banh():
-	_node("kiem_banh_web_xa_1095.js", " 0 ca hong")
+	_node("kiem_banh_web_xa_1096.js", " 0 ca hong")
 
 
 assert NGAY  # ngày cố định của _chay (thu_len_web_606), ca thẻ web dựng số ngày xa quanh ngày này

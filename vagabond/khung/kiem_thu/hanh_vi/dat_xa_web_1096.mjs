@@ -1,8 +1,8 @@
-/* v1095 (anh Việt chọn 27/12/2026): web nhận bánh ổ đặt trước tới 31/01, từ ngày thứ tư mỗi cỡ
+/* v1096 (anh Việt chọn 27/12/2026): web nhận bánh ổ đặt trước tới 31/01, từ ngày thứ tư mỗi cỡ
    tối đa một số bánh mỗi ngày. Chạy THẬT kho trang đặt bánh (kho-banh.js), đồng hồ cố định, máy
    chủ giả trả tồn đúng hình dạng kiem_banh._dat_truoc_theo_decor.
 
-   Chạy: node vagabond/khung/kiem_thu/hanh_vi/dat_xa_web_1095.mjs */
+   Chạy: node vagabond/khung/kiem_thu/hanh_vi/dat_xa_web_1096.mjs */
 import {taoKho} from '../../../public/web_vue/banh/kho-banh.js';
 import {t0} from '../../../public/web_vue/kho/thuan.js';
 

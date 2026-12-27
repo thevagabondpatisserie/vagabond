@@ -20,7 +20,7 @@ còn một, hai ngày thì bếp kịp decor từ vỏ. Ngày mai vẫn theo phi
 còn là số theo dõi của bếp, không chặn web. Một phép con_btp cho thẻ web, cửa
 nhận đơn, cửa giữ hàng và bảng Kiểm bánh (so_web_ba_ngay).
 
-v1095 (anh Việt chọn 27/12/2026): từ ngày thứ tư tới ngày cuối của cài đặt, web nhận
+v1096 (anh Việt chọn 27/12/2026): từ ngày thứ tư tới ngày cuối của cài đặt, web nhận
 tối đa một số bánh mỗi cỡ một ngày (dat_xa_web). Ba ngày tới giữ nguyên.
 """
 from datetime import datetime, timedelta
@@ -304,7 +304,7 @@ def kiem(hang, ngay):
             if h["variation_id"] in ten_dt and h["variation_id"] not in ton:
                 ton[h["variation_id"]] = (0, ten_dt[h["variation_id"]])
     elif ng > mai:
-        # v671, v675: bánh đặt trước thường nhận tới ngày thứ ba. v1095: xa hơn theo
+        # v671, v675: bánh đặt trước thường nhận tới ngày thứ ba. v1096: xa hơn theo
         # trần mỗi ngày (dat_xa_web), ngoài khoảng mở thì chỉ còn bánh làm theo mẻ
         # (đã xét ở trên) và món của đợt (bên gọi đã bỏ ra).
         if not hang:

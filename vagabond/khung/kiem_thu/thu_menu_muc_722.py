@@ -61,7 +61,7 @@ def _():
 	for tep in ("mua_vu_web.py", "ton_don_web.py", "dat_ban.py"):
 		s = (APP / tep).read_text(encoding="utf-8")
 		la(tep + " còn câu mời gọi số tiệm", goi.findall(s), [])
-		# v1095: cửa bánh đặt trước hướng khách chọn ngày khác trên web, không mời nhắn Zalo (luật C13).
+		# v1096: cửa bánh đặt trước hướng khách chọn ngày khác trên web, không mời nhắn Zalo (luật C13).
 		dung(tep + " đúng cách hướng khách", ("hắn Zalo cho chúng tôi" in s) == (tep != "ton_don_web.py"))
 
 

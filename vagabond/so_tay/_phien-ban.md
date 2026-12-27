@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1095
+## v1096
 - Web nhận bánh ổ đặt trước tới tháng sau: ngày cuối và số bánh mỗi ngày
 - Tab Đặt bánh trước: ngày mai theo phiếu, ngày kia theo Đủ decor
 - Bảng Kiểm bánh: ba ô Web nhận, ngày kia theo BTP sẵn

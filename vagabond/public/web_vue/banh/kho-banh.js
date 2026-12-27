@@ -150,7 +150,7 @@ export function taoKho(moiTruong) {
   }
   /* Lịch thường có 14 ngày. Giỏ có hàng mùa vụ mang luật thì lịch dài tới ngày kết thúc
      mùa (đơn Giáng sinh đặt từ cuối tháng 11), không quá 62 ngày.
-     v1095 (anh Việt chọn 27/12/2026): giỏ trống hoặc có bánh đặt trước thường thì lịch dài
+     v1096 (anh Việt chọn 27/12/2026): giỏ trống hoặc có bánh đặt trước thường thì lịch dài
      tới ngày cuối web nhận bánh ổ (S.MO_XA.den, cài ở màn Kiểm bánh). */
   const SO_NGAY_RAIL = 14, SO_NGAY_MUA_TOI_DA = 62;
   function soNgayRail(gio = S.CART) {
@@ -241,7 +241,7 @@ export function taoKho(moiTruong) {
      Kiểm bánh ngày mai (TRUOC_MAI), ngày kia và ngày thứ ba theo BTP sẵn còn
      nhận (TRUOC_XA, v677; trước đó Đủ decor), xa hơn không nhận. Mã máy chủ không trả (null) thì ngày mai
      để máy chủ quyết như v671. Cùng luật ton_don_web.kiem.
-     v1095: từ ngày thứ tư tới ngày cuối của cài đặt, mỗi mã nhận tối đa S.MO_XA.tran bánh
+     v1096: từ ngày thứ tư tới ngày cuối của cài đặt, mỗi mã nhận tối đa S.MO_XA.tran bánh
      một ngày; NHAN_XA[id] chỉ ghi số còn của ngày đã có đơn. Cùng luật dat_xa_web. */
   const SO_NGAY_DAT_TRUOC = 3;
   const ngayXaMo = i => i > SO_NGAY_DAT_TRUOC && !!S.MO_XA && isoNgayThu(i) <= S.MO_XA.den;
@@ -1781,7 +1781,7 @@ export function taoKho(moiTruong) {
         if (y.con_xa !== undefined) sXa[y.ma] = y.con_xa || 0;
       }));
       S.TRUOC_MAI = sMai; S.TRUOC_XA = sXa;
-      /* v1095: ngày xa (từ ngày thứ tư) theo trần mỗi ngày. */
+      /* v1096: ngày xa (từ ngày thứ tư) theo trần mỗi ngày. */
       const xaNgay = {};
       dt.forEach(g => (g.sizes || []).forEach(y => { if (y.xa_ngay) xaNgay[y.ma] = y.xa_ngay; }));
       S.NHAN_XA = xaNgay;
