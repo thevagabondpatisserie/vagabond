@@ -74,7 +74,7 @@ def con_nhan(ngay, dm=None, bay=None):
 	except ValueError:
 		return None
 	dm = dm if dm is not None else _danh_muc_web()
-	if chon < 0 or chon >= W.SO_NGAY_RAIL:
+	if chon < 0 or chon >= W._so_ngay_lich(dm, bay):
 		return None
 	if chon > 0 and chon not in W.lich_dat_truoc(dm, bay)["ngay"]:
 		return None

@@ -60,6 +60,14 @@ _NGAN_CACH = (" ", ",", ".", "-", "/", "(", ")", "_", "+", "&", ":", ";", "'", "
 GIOI_HAN_DOC = 5000
 # Hãng ghi ở ô riêng của mã hàng, không nằm trong tên (anh Việt chốt 23/12/2026).
 O_HANG = "custom_thuong_hieu"
+# Chữ hay gặp trong tên hàng trên hoá đơn mà không giúp nhận ra hãng.
+_CHU_BAO_BI = ("tui thung loai hieu hang lieu lit chai lon hop goi bich loc khay giay vien thoi khoi cuon pack box bag "
+	"ctn pcs pet gram kilogram mien nga nhat ban nhap khau dung").split()
+# Lời máy đoán mã còn sót ở mô tả của dòng mà người đã chốt mã.
+_LOI_DOAN = re.compile(r"\[Máy đoán Món [^\]]*\]")
+SO_TEN_CHUNG = 5
+KHOA_DA_MUA = "vgb_chu_da_mua"
+GIU_DA_MUA = 1800
 # Kieu o duoc phep lam cot tim tu man hinh (xem `tim`).
 KIEU_O_TIM = {"Data", "Link", "Dynamic Link", "Select", "Small Text", "Text", "Read Only", "Phone"}
 
@@ -210,6 +218,27 @@ def sql_ung_vien(doctype, truong, cot, q, gioi_han=GIOI_HAN_DOC, ten="tg"):
 		", ".join("`%s`" % c for c in truong), doctype, dk, int(gioi_han)), tham)
 
 
+def chu_da_mua(da_mua, ten_mon):
+	"""THUẦN: {mã: chuỗi chữ riêng} đọc từ tên hàng đã từng mua, để gõ hãng nào từng mua cũng
+	ra món mà không ai phải khai ô hãng (anh Việt chốt 27/12/2026).
+
+	da_mua: [(mã, tên hàng nhà cung cấp ghi)]; ten_mon: tên các món đang dùng. Máy không biết
+	chữ nào là hãng nên bỏ chữ chung (có trong tên của từ SO_TEN_CHUNG món: sữa, kem, bột), chữ
+	bao bì và chữ có số: phần còn lại là hãng, dòng hàng. Giữ cả chữ "sữa" thì gõ "sữa" sẽ ra
+	kem, phô mai. Hãng còn nằm trong tên vài món khác thì vẫn được nhớ (Codex #1080)."""
+	dem = {}
+	for t in ten_mon or []:
+		for c in set(chuan(t).split()):
+			dem[c] = dem.get(c, 0) + 1
+	chung = set(_CHU_BAO_BI) | {c for c, n in dem.items() if n >= SO_TEN_CHUNG}
+	ra = {}
+	for ma, ten in da_mua or []:
+		for t in chuan(_LOI_DOAN.sub(" ", str(ten or ""))).split():
+			if ma and len(t) >= TU_NGAN and t.isalpha() and t not in chung and t not in ra.setdefault(ma, []):
+				ra[ma].append(t)
+	return {ma: " ".join(ds) for ma, ds in ra.items() if ds}
+
+
 def ghep_hang(dong, o_chung):
 	"""THUẦN: {mã: chuỗi hãng} từ các dòng mã hàng. Mã chung nhận thêm hãng của mã đã
 	gom vào nó (trừ mã đã ngừng), để gõ hãng nào cũng ra đúng mã chung đang dùng."""
@@ -250,13 +279,54 @@ def hang_cua_mon():
 
 	co = getattr(frappe.local, "vgb_hang_cua_mon", None)
 	if co is None:
-		co = {}
-		if frappe.db.has_column("Item", O_HANG):
-			o = ["name", "disabled", O_HANG] + ([O_CHUNG] if frappe.db.has_column("Item", O_CHUNG) else [])
-			co = ghep_hang(frappe.get_all("Item", filters={O_HANG: ["!=", ""]},
-				fields=o, limit_page_length=0), O_CHUNG)
+		mua = _chu_da_mua()
+		o_hang = frappe.db.has_column("Item", O_HANG)
+		o = ["name", "disabled"] + ([O_HANG] if o_hang else []) + ([O_CHUNG] if frappe.db.has_column("Item", O_CHUNG) else [])
+		hoac = ([[O_HANG, "!=", ""]] if o_hang else []) + ([["name", "in", sorted(mua)]] if mua else [])
+		dong = frappe.get_all("Item", or_filters=hoac, fields=o, limit_page_length=0) if hoac else []
+		for r in dong:
+			r[O_HANG] = "; ".join(x for x in (r.get(O_HANG), mua.get(r.name)) if x)
+		co = ghep_hang(dong, O_CHUNG)
 		frappe.local.vgb_hang_cua_mon = co
 	return co
+
+
+def _chu_da_mua():
+	"""chu_da_mua của toàn bộ lịch sử mua, nhớ 30 phút: ô tìm hỏi lại theo từng chữ gõ."""
+	co = frappe.cache().get_value(KHOA_DA_MUA)
+	if co is None:
+		co = chu_da_mua(_ten_da_mua(), _ten_mon_dang_dung())
+		frappe.cache().set_value(KHOA_DA_MUA, co, expires_in_sec=GIU_DA_MUA)
+	return co
+
+
+def _ten_mon_dang_dung():
+	"""Tên món đang dùng, trừ mã theo hãng đã gom: tên của chúng có hãng ("Bơ lạt, Anchor")."""
+	from vagabond.hang_duoc_mua import O_CHUNG
+
+	loc = {"disabled": 0}
+	if frappe.db.has_column("Item", O_CHUNG):
+		loc[O_CHUNG] = ["is", "not set"]
+	return frappe.get_all("Item", filters=loc, pluck="item_name", limit_page_length=0)
+
+
+def _ten_da_mua():
+	"""[(mã, tên hàng nhà cung cấp ghi)] từ bảng nối tên hàng, hoá đơn mua và đơn mua chưa huỷ."""
+	from vagabond.dvt_mua import dong_may_doan_chua_chot
+
+	ra = []
+	for dt, cot in (("MInvoice NCC Map", ("ten_ncc",)), ("Purchase Invoice Item", ("ten_hang_ncc", "description")),
+			("Purchase Order Item", ("vgb_hang_mua",))):
+		if not frappe.db.exists("DocType", dt):
+			continue
+		cot = [c for c in cot if frappe.db.has_column(dt, c)]
+		dau = ["vgb_mon_may_doan"] if frappe.db.has_column(dt, "vgb_mon_may_doan") else []
+		for d in frappe.get_all(dt, filters={"item_code": ["!=", ""], "docstatus": ["<", 2]},
+				fields=["item_code"] + cot + dau, distinct=True, order_by=None, limit_page_length=0):
+			# Máy mới đoán mã, người chưa chốt: bỏ CẢ DÒNG, kể cả tên nguyên văn (Codex #1080).
+			if not dong_may_doan_chua_chot([d]):
+				ra += [(d.item_code, d.get(c)) for c in cot if d.get(c)]
+	return ra
 
 
 def ma_theo_hang(q):

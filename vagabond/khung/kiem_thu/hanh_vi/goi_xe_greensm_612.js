@@ -44,7 +44,8 @@ function layKhoi(src, dau, cuoi) {
   if (j < 0) throw new Error('Khong thay ' + cuoi);
   return src.slice(i, j);
 }
-var HAM = ['h', 'money', 'num'].map(function (t) { return layHam(NEN, t); }).join('\n');
+var HAM = ['h', 'money', 'num'].map(function (t) { return layHam(NEN, t); }).join('\n') +
+  layKhoi(VD, 'var VD_O_THAY = [', '/* Đơn chưa trả tiền');
 var MAN = layKhoi(VD, 'var VD_GOI_XE = {', 'var VD_APPS = [');
 /* Nhánh 'book' của màn chi tiết vận đơn, nạp nguyên văn. */
 var BOOK = layKhoi(VD, "    if (k === 'book') {", "  });\n}\n\nvar vdTay");

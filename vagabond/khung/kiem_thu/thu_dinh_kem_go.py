@@ -178,7 +178,7 @@ def _():
 	"""
 	than = _doc("van_don.py", GOI)
 	khuc = than.split("def don_dep_anh_giao(")[1].split("\n@frappe.whitelist()")[0]
-	dung("bộ lọc phải chỉ đích danh ô anh_giao", '"attached_to_field": "anh_giao"' in khuc)
+	dung("bộ lọc phải chỉ đích danh ô anh_giao", '"attached_to_field": ["in", ["anh_giao", "anh_kiem_hop"]]' in khuc)
 	dung("và có lớp chặn thứ hai theo chữ ký", "chu_ky" in khuc)
 
 
@@ -198,7 +198,7 @@ def _():
 	khuc = _doc("van_don.py", GOI).split("def go_anh(")[1].split("\n@frappe.whitelist()")[0]
 	dung("có kiểm đã đối soát", "da_doi_soat" in khuc)
 	dung("chữ ký còn bị chặn thêm theo trạng thái", "TT_GO_DUOC_ANH" in khuc)
-	dung("chỉ nhận đúng hai ô", '("anh_giao", "chu_ky")' in khuc)
+	dung("chỉ nhận đúng ba ô", '("anh_giao", "chu_ky", "anh_kiem_hop")' in khuc)
 
 
 @ca("cửa gỡ ảnh bằng chứng chỉ mở khi phiếu còn chờ chi")

@@ -297,6 +297,28 @@ Từ khoá: in giấy, phiếu máy soạn, yêu cầu sản xuất, tồn trong
 - Tên nguyên liệu chép đúng Danh mục.
 - Ô ★ viền đậm chỉ ghi GRAM phần dùng được; số cái điền vào ô đúng size. Cách điền đã in sẵn trong ô.
 
+## In thành bộ theo bánh
+Từ khoá: in thành bộ, in theo bánh, bộ bánh, bộ dùng chung, kẹp giấy theo bánh, in theo bếp, bếp pastry, bếp baker
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp trưởng, kế toán | In giấy cho bếp (/in-giay-cho-bep) | [[Theo bánh]] |
+
+**Các bước**
+1. Trang chủ, [[In giấy cho bếp]], chọn ngày nhận, bấm [[Máy soạn phiếu ngày ...]].
+2. Chip [[Theo bánh]] mở sẵn. Chọn [[Bếp Pastry]], [[Bếp Baker]] hoặc [[Cả hai bếp]].
+3. Chạm bánh cần in hoặc [[Chọn tất cả]], bấm [[In bộ ...]] ở đáy màn.
+4. Kẹp các tờ cùng tên trên dải đen thành một bộ. Tờ 1/3, 2/3, 3/3 là đủ bộ.
+5. Cân bộ [[Dùng chung]] trước, rồi tới từng bánh.
+6. Ghi số cân thật, số mẻ; số cái ghi vào ô đúng size. Ô nào cũng in sẵn đơn vị.
+
+**Lưu ý**
+- Bộ Dùng chung gồm bán thành phẩm từ 2 bánh đã chọn trong lần in cùng dùng. Nên chọn hết bánh của bếp rồi in một lần.
+- Cột Lấy ở đâu chỉ đúng mục, đúng tờ. Phần bếp khác làm thì ghi tên bếp đó và nằm ở xấp của bếp đó.
+- Bán thành phẩm còn sẵn trong tủ thì gạch chéo cả mục.
+- Số bánh làm ra vẫn ghi ở Sổ lệnh sản xuất.
+- Bánh nằm sai bếp: sửa ô Bếp phụ trách trên món. Bánh chưa có công thức thì chưa in được bộ, tên hiện ở cuối danh sách.
+
 ## In phiếu cân mẻ thành phẩm
 Từ khoá: phiếu cân mẻ thành phẩm, in cấp thành phẩm, cân bánh thành phẩm, ruột bánh, bánh khuôn, công thức bánh
 
@@ -1293,8 +1315,9 @@ Trước đây: ô chọn chỉ ra món khi chữ gõ đứng liền nhau đúng
 **Lưu ý**
 - Món có tên khớp nguyên chuỗi vẫn đứng đầu như trước.
 - Các chữ quen viết sai trước đây (pitaschio, creamux, daquoise...) vẫn tìm ra món đã đổi sang tên đúng.
-- Gõ tên hãng cũng ra món, dù tên món không ghi hãng. Gõ Anchor ra Whipping cream, gõ "whipping anchor" cũng được.
-- Hãng lấy từ ô Thương hiệu của mã hàng. Gõ hãng mà không ra thì báo Kế toán ghi thêm hãng vào ô đó.
+- Gõ tên hãng cũng ra món, dù tên món không ghi hãng. Gõ Pauls ra Whipping cream, gõ "whipping pauls" cũng được.
+- Máy tự nhớ hãng từ mọi lần đã mua (hoá đơn mua, đơn mua) và từ ô Thương hiệu của mã hàng. Hàng mới mua thì khoảng 30 phút sau tải lại app là gõ ra.
+- Gõ hãng mà không ra: hoá đơn của hàng đó chưa được chọn mã hàng, hoặc tên trên hoá đơn không ghi hãng. Báo Kế toán ghi thêm hãng vào ô Thương hiệu.
 
 ## Hộp, túi trong công thức bánh trừ ở kho nhận bánh
 Từ khoá: bao bì, hộp bánh, túi bánh, Bûche, trừ hộp, xoá dòng bao bì, Kho Sales, hoàn tất lệnh

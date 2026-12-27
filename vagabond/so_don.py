@@ -14,7 +14,7 @@ import json
 import frappe
 from frappe.utils import add_days, flt, nowdate
 
-from vagabond import cua_don
+from vagabond import chong_nham, cua_don
 from vagabond import so_don_thuan as t
 
 QUYEN = ("Sales User", "Sales Manager", "System Manager", "VGB - Quản lý cửa hàng",
@@ -40,7 +40,7 @@ def _co_quyen(ds):
 
 def _kiem_quyen():
 	if not _co_quyen(QUYEN):
-		frappe.throw("Màn Quản lý đơn hàng đặt trước mở cho Sales, quản lý cửa hàng, kế toán và giám đốc.",
+		frappe.throw("Màn Đơn hàng mở cho Sales, quản lý cửa hàng, kế toán và giám đốc.",
 			frappe.PermissionError)
 
 
@@ -188,11 +188,12 @@ def _doc_quay(tu, den):
 
 
 def _doc_van_don(tu, den, ds_diem):
-	"""Van Don trong khoảng (bỏ điều chuyển kho nội bộ). Mỗi bản mang sẵn dòng
-	nguồn Pancake để gop_van_don dùng khi không thuộc đơn chat, web nào."""
-	ds = frappe.get_all("Van Don", filters={"ngay_giao": ["between", [tu, den]], "la_dieu_chuyen": ["in", [0, None]]},
-		fields=["name", "ma_don", "khach", "sdt", "dia_chi", "ngay_giao", "gio_giao", "tag_gio", "trang_thai", "kenh",
-			"diem_pickup", "ghi_chu", "pancake_id", "tien_thu_ho", "ghi_chu_in"], limit_page_length=0)
+	"""Van Don trong khoảng, kể cả điều chuyển kho (nguồn riêng, không lẫn đơn khách).
+	Mỗi bản mang sẵn dòng nguồn Pancake để gop_van_don dùng khi không thuộc đơn chat,
+	web nào, và khối vận đơn `vdo` để màn làm việc giao hàng."""
+	ds = frappe.get_all("Van Don", filters={"ngay_giao": ["between", [tu, den]]},
+		fields=sorted(set(t.O_VAN_DON) | {"khach", "sdt", "ngay_giao", "gio_giao", "tag_gio", "ghi_chu", "pancake_id",
+			"ghi_chu_in", "ban_chup"}), limit_page_length=0)
 	mon = {}
 	if ds:
 		for m in frappe.get_all("Van Don Mon", filters={"parent": ["in", [d.name for d in ds]]},
@@ -200,6 +201,9 @@ def _doc_van_don(tu, den, ds_diem):
 			mon.setdefault(m.parent, []).append({"ma": m.ma_hang, "ten": m.ten, "sl": m.so_luong})
 	ra = []
 	for d in ds:
+		if d.la_dieu_chuyen:
+			ra.append({"name": d.name, "dong": _dong_dieu_chuyen(d, mon.get(d.name))})
+			continue
 		tu_lay = d.kenh == "Khách tự lấy"
 		diem = (d.diem_pickup or "").upper() or t.diem_theo_ghi_chu(d.ghi_chu, ds_diem)
 		if not diem and tu_lay:
@@ -209,9 +213,32 @@ def _doc_van_don(tu, den, ds_diem):
 			gio=_gio_vd(d), tt=g, nhan_tt=d.trang_thai, tu_lay=tu_lay, mo=d.name,
 			sdt=d.sdt, dia_chi="" if tu_lay else d.dia_chi, pancake_id=d.pancake_id, thu=d.tien_thu_ho,
 			loi_chuc=d.ghi_chu_in)
+		dong.update({"vd": d.name, "vdo": _khoi_vd(d, mon.get(d.name))})
 		ra.append({"name": d.name, "pancake_id": d.pancake_id, "trang_thai": d.trang_thai, "tien_thu_ho": d.tien_thu_ho,
 			"dong": dong})
 	return ra
+
+
+def _khoi_vd(d, mon):
+	"""Khối vận đơn kèm hai dấu so với bản chụp: đổi gì sau khi phân công hay in phiếu, hộp đã kiểm chưa."""
+	v = t.khoi_van_don(d)
+	if d.get("ban_chup"):
+		nay = chong_nham.chup(d, mon)
+		doi, hop = chong_nham.doi(d.ban_chup, nay), chong_nham.hop(d.ban_chup, nay)
+		if doi:
+			v["doi"] = doi
+		if hop:
+			v["hop"] = hop
+	return v
+
+
+def _dong_dieu_chuyen(d, mon):
+	"""Chuyến chở hàng giữa hai kho. Không có tiền thu của khách (thu None), không tính vào bánh cần chuẩn bị."""
+	r = t.dong("dieu_chuyen", d.chung_tu_goc or d.name, d.ngay_giao, d.khach or "Điều chuyển kho", mon, gio=_gio_vd(d),
+		tt=t.tt_van_don(d.trang_thai) or "cho_giao", nhan_tt=d.trang_thai, mo=d.name, sdt=d.sdt, dia_chi=d.dia_chi)
+	# Một phiếu kho có thể chở nhiều lượt: khoá theo vận đơn, không theo số phiếu.
+	r.update({"khoa": "dieu_chuyen:%s" % d.name, "vd": d.name, "vdo": _khoi_vd(d, mon)})
+	return r
 
 
 def _gio_vd(d):
@@ -274,8 +301,9 @@ def _anh(rows):
 
 
 def _ten_sales(rows):
-	"""Sales phụ trách lưu bằng tài khoản: đổi ra họ tên (không hiện địa chỉ email)."""
-	tk = sorted({r["sales"] for r in rows if r.get("sales")})
+	"""Sales phụ trách và người giao lưu bằng tài khoản: đổi ra họ tên (không hiện địa chỉ email)."""
+	giao = {(r.get("vdo") or {}).get("shipper") for r in rows}
+	tk = sorted(({r["sales"] for r in rows if r.get("sales")} | giao) - {None, ""})
 	ten = {}
 	if tk:
 		ten = {u.name: u.full_name for u in frappe.get_all("User", filters={"name": ["in", tk]},
@@ -283,6 +311,9 @@ def _ten_sales(rows):
 	for r in rows:
 		if r.get("sales"):
 			r["sales"] = ten.get(r["sales"]) or r["sales"].split("@")[0]
+		tk_giao = (r.get("vdo") or {}).get("shipper")
+		if tk_giao:
+			r["nguoi_giao"] = ten.get(tk_giao) or tk_giao.split("@")[0]
 
 
 def _thu(ten, ham, an):
@@ -315,8 +346,12 @@ def _bo_thu_quay(rows):
 def danh_sach(tu=None, den=None):
 	"""Mọi đơn có ngày nhận trong khoảng, mọi nguồn, kèm điểm bán đã suy ra.
 	Lọc điểm, nguồn, trạng thái, ngày làm ở màn (đếm chip khớp số dòng)."""
+	from frappe.utils import now_datetime
+
 	_kiem_quyen()
 	hom_nay = nowdate()
+	gio_nay = now_datetime()
+	phut_nay = gio_nay.hour * 60 + gio_nay.minute
 	tu, den = t.chuan_khoang(tu, den, hom_nay, _ngay)
 	ds_diem = _ds_diem()
 	an = []
@@ -344,6 +379,14 @@ def danh_sach(tu=None, den=None):
 	rows = [t.chot_thu(r) for r in rows]
 	for r in rows:
 		r["tre"] = 1 if t.tre_giao(r, hom_nay) else 0
+		r["nhom"] = t.nhom_viec(r)
+		gap = chong_nham.con_phut(r, hom_nay, phut_nay)
+		if gap is not None:
+			r["con_phut"] = gap
+		# Đơn đã xong, đã huỷ thì thay đổi không còn ai phải báo.
+		if r["nhom"] in ("xong", "huy") and r.get("vdo"):
+			r["vdo"].pop("doi", None)
+	chong_nham.dau_khach(rows)
 	_ten_sales(rows)
 	don_ve_erp = _gan_erp(rows)
 	anh = _anh(rows)
@@ -365,7 +408,7 @@ def danh_sach(tu=None, den=None):
 		"len_don": 1 if cua_don.bat() and don_erp._duoc_ghi() else 0, "don_ve_erp": don_ve_erp, "rows": t.sap_xep(rows), "tu": tu, "den": den, "hom_nay": hom_nay,
 		"cac_diem": [{"ma": d["ma"], "ten": d.get("ten_ngan") or d.get("ngan") or d["ten"]} for d in ds_diem],
 		"diem_cua_toi": cua_toi[0] if cua_toi else "",
-		"nguon": [{"k": k, "ten": v} for k, v in t.NGUON], "tt": [{"k": k, "ten": v} for k, v in t.TT],
+		"nguon": [{"k": k, "ten": v} for k, v in t.NGUON], "nhom": [{"k": k, "ten": v} for k, v in t.NHOM],
 		"an": list({x["nguon"]: x for x in an}.values()), "diem_giao_web": diem_giao_web(), "sua_cai_dat": 1 if _co_quyen(QUYEN_CAI) else 0,
 	}
 

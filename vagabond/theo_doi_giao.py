@@ -98,6 +98,9 @@ def _bat_dau(doc, toi, luc):
 		return 0
 	if not doc.shipper:
 		doc.shipper = toi
+		from vagabond.van_don import chup_gan
+
+		chup_gan(doc)
 	doc.trang_thai = "Đang giao"
 	doc.roi_bep_luc = luc
 	doc.flags.ignore_permissions = True
