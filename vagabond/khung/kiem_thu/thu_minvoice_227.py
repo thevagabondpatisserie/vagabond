@@ -563,3 +563,63 @@ def _migrate_v454():
 			pass
 		else:
 			dung('patch không được nuốt lỗi rồi coi migrate đạt', False)
+
+
+def ban_nap_v454():
+	"""Dựng lại bản nạp đang chạy trên site trước v1119 từ bản hiện tại, bỏ đúng phần v1119 thêm."""
+	ma = kb.ban_moi("nap")
+	dau = ma.index("    # v1119:")
+	cuoi = ma.index("        continue\n", dau) + len("        continue\n")
+	return (ma[:dau] + ma[cuoi:]).replace(kb.MOC_NAP + "\n", kb.MOC + "\n", 1)
+
+
+@ca("v1119: đơn mã VGB nằm trong ERP thì nạp không hỏi Pancake, không báo lỗi, không đổi người mua; đơn Pancake vẫn hỏi như cũ")
+def _nap_don_vgb():
+	la("bản v454 dựng lại đúng bản đọc trên site 27/12/2026", kb.BAM_BAN_CU["nap"].get(kb.bam(ban_nap_v454())), "v454")
+	la("site đang chạy bản v454 thì nhận ra để vá", kb.doi_chieu("nap", ban_nap_v454()), "v454")
+	thiep = "Công ty Mẫu chúc mừng sinh nhật, 12 đường Giả, vui vẻ"
+	for ten_ban, ma, mong_loi in (("cũ", ban_nap_v454(), True), ("mới", kb.ban_moi("nap"), False)):
+		for pid, hien in (("VGB2612E0001", "VGB2612E0001"), ("", "vgb2612e0002")):
+			for ten in ("Bán cho người tiêu dùng", "Công ty Đã Điền"):
+				si = To(name="SI-VGB", custom_nguon="Pancake", custom_pancake_id=pid, custom_pancake_display_id=hien,
+					vgb_xhd_ten=ten, vgb_xhd_dia_chi="1 Đường Giả", vgb_pt_thanh_toan="")
+				truoc, goi = dict(vars(si)), []
+				f = nen_script(si)
+				f.make_get_request = lambda url, **kw: goi.append(url) or {"data": []}
+				exec(compile(ma, "nap-vgb", "exec"), {"frappe": f})
+				la("bản %s, có báo lỗi" % ten_ban, bool(f.response["message"]["loi"]), mong_loi)
+				la("bản %s, có hỏi Pancake" % ten_ban, bool(goi), mong_loi)
+				la("bản %s không đổi hoá đơn" % ten_ban, vars(si), truoc)
+	si = To(name="SI-PK", custom_nguon="Pancake", custom_pancake_id="98765", custom_pancake_display_id="98765", vgb_xhd_ten="")
+	f = nen_script(si)
+	f.make_get_request = lambda url, **kw: {"data": {"id": "98765", "note_print": thiep.replace(", 12", "\nĐịa chỉ: 12")}}
+	exec(compile(kb.ban_moi("nap"), "nap-pk", "exec"), {"frappe": f})
+	dung("đơn Pancake vẫn nạp từ ghi chú in", bool(si.get("vgb_xhd_ten")))
+
+
+@ca("v1119: cả lô xuất hoá đơn, đơn VGB tới m-invoice đúng một lần, giữ người mua đã có trên hoá đơn")
+def _phat_hanh_don_vgb():
+	for ma_nap, mong in ((ban_nap_v454(), 0), (kb.ban_moi("nap"), 1)):
+		si = To(name="SI-VGB", docstatus=1, custom_nguon="Pancake", custom_pancake_id="VGB2612E0001",
+			custom_pancake_display_id="VGB2612E0001", grand_total=108000, posting_date="2026-12-27",
+			vgb_xhd_ten="Bán cho người tiêu dùng", items=[To(amount=108000, qty=1, item_code="BANH", item_name="Bánh", uom="Hộp")])
+		f = nen_script(si)
+		goc, gui = f.get_doc, []
+
+		def nap(ma_nap=ma_nap, f=f):
+			exec(compile(ma_nap, "nap", "exec"), {"frappe": f})
+		f.get_doc = lambda dt, *a, **kw: To(execute_method=nap) if dt == "Server Script" else goc(dt, *a, **kw)
+		f.make_get_request = lambda *a, **kw: {"data": []}
+
+		def post(url, data, **kw):
+			if url.endswith("Login"):
+				return {"token": "thu"}
+			gui.append(json.loads(data))
+			return {"code": "00", "ok": True, "data": {"inv_invoiceAuth_id": "ID-THU", "inv_invoiceNumber": "THU"}}
+		f.make_post_request = post
+		f.call = lambda ten, **kw: at.chuan_goi(si, kw["goi"]) if ten.endswith("kiem_goi") else at.phan_loai_phan_hoi_thuan(kw.get("phan_hoi"), kw.get("loi"))
+		exec(compile(kb.ban_moi("phat_hanh"), "phat-vgb", "exec"), {"frappe": f, "json": json})
+		la("số tờ gửi m-invoice", len(gui), mong)
+		if mong:
+			la("đúng tổng tiền", gui[0]["data"][0]["inv_TotalAmount"], 108000)
+			la("đúng người mua", gui[0]["data"][0]["inv_buyerDisplayName"], "Bán cho người tiêu dùng")

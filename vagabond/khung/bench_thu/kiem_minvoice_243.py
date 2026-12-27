@@ -21,9 +21,10 @@ def _bang(nhan, duoc, mong):
         raise AssertionError('%s: %r != %r' % (nhan, duoc, mong))
 
 
-def _hoa_don():
+def _hoa_don(don_vgb=False):
     ct, tk, mau = _nen()
-    ma = 'KT243-' + frappe.generate_hash(length=12)
+    # v1119: đơn mã VGB nằm trong ERP. Mã giả năm 99, không trùng đơn thật.
+    ma = 'VGB9912E' + str(int(frappe.generate_hash(length=8), 16)) if don_vgb else 'KT243-' + frappe.generate_hash(length=12)
     hd = frappe.get_doc(dict(doctype='Sales Invoice', company=ct, currency='VND', conversion_rate=1,
         customer=frappe.db.get_value('Customer', {'disabled':0,'is_internal_customer':0}, 'name'),
         custom_nguon='Pancake', custom_pancake_display_id=ma, custom_pancake_id=ma,
@@ -140,18 +141,19 @@ def chay():
             try:
                 _cau_hinh()
                 # Mỗi cửa có SI riêng: ID từ cửa trước không được làm cửa sau bỏ qua.
-                for cua in ('tay_python','rai_server_script'):
-                    hd=_hoa_don()
+                for cua in ('tay_python','rai_server_script','vgb_tay_python','vgb_rai_server_script'):
+                    vgb=cua.startswith('vgb_')
+                    hd=_hoa_don(vgb)
                     truoc_gui=len(gui); truoc_nap=len(nap)
                     # Chỉ mở cờ sau khi toàn bộ HTTP đã bị thay bằng stub.
                     # Không sửa guard production để làm cho ca kiểm xanh.
                     frappe.flags.vagabond_kiem_that=False
                     try:
-                        if cua=='tay_python':
+                        if cua.endswith('tay_python'):
                             ra=script(kich_ban.TEN_NAP,hd.name)
                             _bang('nạp không lỗi',ra.get('loi') or [],[])
                             hd.reload()
-                            _bang('nạp đúng khách',hd.vgb_xhd_ten,'Khách kiểm thử 243')
+                            _bang('nạp đúng khách',hd.vgb_xhd_ten or '','' if vgb else 'Khách kiểm thử 243')
                             ban_hang.xuat_hoa_don_dien_tu(hd.name)
                         else:
                             ra=script(kich_ban.TEN_PHAT_HANH,hd.name)
@@ -161,12 +163,12 @@ def chay():
                     finally:
                         frappe.flags.vagabond_kiem_that=True
                     _bang('cửa gửi đúng một payload',len(gui)-truoc_gui,1)
-                    _bang('nạp đúng SI riêng',nap[truoc_nap:],[hd.custom_pancake_id])
+                    _bang('nạp đúng SI riêng',nap[truoc_nap:],[] if vgb else [hd.custom_pancake_id])
                     dong=_doi_chieu(hd,gui[-1]); dong['cua']=cua
                     _bang('ID ghi xuống DB',bool(hd.get('custom_hddt_id') or hd.get('custom_minvoice_id')),True)
                     _bang('cờ đối chiếu đã gỡ',int(hd.get('vgb_hddt_cho_doi_chieu') or 0),0)
                     kq.append(dong)
-                _bang('hai SI độc lập',len({x['phieu'] for x in kq}),2)
+                _bang('bốn SI độc lập',len({x['phieu'] for x in kq}),4)
             finally:
                 frappe.db.rollback(save_point=diem)
         for d in kq:
