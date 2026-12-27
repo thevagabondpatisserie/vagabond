@@ -1118,9 +1118,10 @@ def tu_cong_thuc(bom):
 	"""Dòng sẵn cho phiếu điều chỉnh, chép từ công thức đang dùng."""
 	_kiem_lap()
 	b = frappe.get_doc("BOM", bom)
-	dong = [{"id": "d%d" % i, "ma": r.item_code, "ten": r.item_name, "dvt": r.uom, "gram": {"": flt(r.qty)}}
-		for i, r in enumerate(b.items, 1)]
-	return {"ten_banh": frappe.db.get_value("Item", b.item, "item_name") or b.item,
+	goc, _con, cau = _ct().chep_dong([{"ma": r.item_code, "ten": r.item_name, "dvt": r.uom, "sl": flt(r.qty)} for r in b.items], b.item)
+	dong = [{"id": "d%d" % i, "ma": r["ma"], "ten": r["ten"], "dvt": r["dvt"], "gram": {"": flt(r["sl"])}}
+		for i, r in enumerate(goc, 1)]
+	return {"ghi_chu": cau, "ten_banh": frappe.db.get_value("Item", b.item, "item_name") or b.item,
 		"du_lieu": {"sizes": [], "dong": dong, "me": flt(b.quantity)}, "me": flt(b.quantity), "dvt": b.uom}
 
 
@@ -1138,6 +1139,9 @@ def gui(name):
 	loi += kiem_nhom_phieu(doc.loai, doc.du_lieu, doc.bom_goc)
 	if doc.loai == LOAI_MOI:
 		loi += kiem_ct_cho_ma(doc.du_lieu)
+	ngung = _ct().cau_con_ngung(set().union(*ma_cua_phieu(doc.loai, doc.du_lieu).values()))
+	if ngung:
+		loi.append(ngung)
 	if loi:
 		frappe.throw("Phiếu còn thiếu:<br>" + "<br>".join(loi[:8]))
 	doc.trang_thai = TT_CHO
@@ -1569,6 +1573,7 @@ def _tao_bom(ma, so_luong, dvt, dong, chang):
 	nhap = frappe.get_all("BOM", filters={"item": ma, "docstatus": 0}, pluck="name", limit_page_length=1)
 	if nhap:
 		frappe.throw("Mã %s đang có bản nháp công thức %s. Bỏ hoặc ghi sổ bản đó trên màn Danh mục công thức rồi bấm lại." % (ma, nhap[0]))
+	_ct().chan_ngung([m for m, _sl, _u in dong])
 	cu = frappe.db.get_value("BOM", {"item": ma, "is_default": 1, "docstatus": 1}, "name")
 	b = frappe.new_doc("BOM")
 	b.item = ma
