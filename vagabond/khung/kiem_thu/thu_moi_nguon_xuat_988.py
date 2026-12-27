@@ -136,9 +136,11 @@ def _mst():
 	cay.body = [n for n in cay.body if isinstance(n, ast.ClassDef)]
 	g.update(Document=object, frappe=types.SimpleNamespace(throw=nem))
 	exec(compile(cay, "hd", "exec"), g)
-	for so, duoc in (("0" * 10, 1), ("0" * 12, 1), ("0" * 10 + "-001", 1), ("0" * 11, 0), ("", 0), ("0" * 14, 0)):
+	# v1121: không có mã số thuế thì có tên là nhận; có tên mà mã gõ dở vẫn chặn.
+	for so, ten, duoc in (("0" * 10, "", 1), ("0" * 12, "", 1), ("0" * 10 + "-001", "", 1), ("0" * 11, "", 0), ("", "", 0), ("0" * 14, "", 0),
+			("", "Trường Mẫu", 1), ("0" * 11, "Trường Mẫu", 0)):
 		d = g["VagabondHoaDon"]()
-		d.ma_so_thue = so
+		d.ma_so_thue, d.ten_cong_ty = so, ten
 		try:
 			d.validate()
 			ra = 1
@@ -146,7 +148,7 @@ def _mst():
 			ra = 0
 		la("%d ký tự" % len(so), ra, duoc)
 	js = (GOC / "trang/xhd.js").read_text(encoding="utf-8")
-	la("trang khách điền hoá đơn cùng luật", js.count("so.length !== 12"), 2)
+	la("trang khách điền hoá đơn cùng luật", (js.count("so.length !== 12"), js.count("soMst(oM.value)")), (2, 2))
 
 
 @ca("v988 nhóm lỗi: câu lỗi Python không thành tên mô-đun, tiêu đề cũ về đúng nhóm, có tên nghiệp vụ")

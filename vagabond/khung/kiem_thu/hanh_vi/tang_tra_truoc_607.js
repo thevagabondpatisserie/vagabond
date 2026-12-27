@@ -309,7 +309,7 @@ function chuTrongKhoi(k) { return k.tl.getElementById('pbTgForm').innerHTML; }
       'function money(x) { return String(x); }', 'function num(x) { return Number(x) || 0; }',
       'function today() { return "2026-10-20"; }', 'function posNgayVn(x) { return x; }', 'function hasRole() { return true; }',
       'function errMsg(e) { return String((e && e.message) || e); }', 'function api(m, a) { return __mc.api(m, a); }',
-      'var DS_MAU_HD = {}, KHACH_NO = {};', 'async function scrHome() { frame(APPNAME, "<div></div>"); }',
+      'var DS_MAU_HD = {}, KHACH_NO = {}, XHD_NHAC_MST = "nhắc";', 'async function scrHome() { frame(APPNAME, "<div></div>"); }',
     ].concat(GIA_RONG.map(function (t) { return 'function ' + t + '() { return ""; }'; })).join('\n'),
     Object.assign(g, { __tin: tin, __mc: mc }));
     vm.runInContext(doc('01-khung-app.js'), g);
@@ -707,7 +707,7 @@ function chuTrongKhoi(k) { return k.tl.getElementById('pbTgForm').innerHTML; }
       'function money(x) { return String(x); }', 'function num(x) { return Number(x) || 0; }',
       'function today() { return "2026-10-20"; }', 'function posNgayVn(x) { return x; }', 'function hasRole() { return true; }',
       'function errMsg(e) { return String((e && e.message) || e); }', 'function api(m, a) { return __mc.api(m, a); }',
-      'var DS_MAU_HD = {}, KHACH_NO = {};', 'async function scrHome() { frame(APPNAME, "<div></div>"); }',
+      'var DS_MAU_HD = {}, KHACH_NO = {}, XHD_NHAC_MST = "nhắc";', 'async function scrHome() { frame(APPNAME, "<div></div>"); }',
       /* Hộp xác nhận: thu ngân bấm Đồng ý. Quyền bỏ món "tự do" để Sửa không đòi OTP. */
       'function confirmSheet() { return Promise.resolve(true); }', 'function posQuyenBoMon() { return "tu_do"; }',
       /* Khối mã QR chuyển khoản không phải phần đang kiểm. */

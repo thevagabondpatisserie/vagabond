@@ -10,6 +10,13 @@ function xhdTachMstNN(ten) {
   return m ? { ten: m[1].trim(), mst: m[2].trim() } : { ten: String(ten || '').trim(), mst: '' };
 }
 
+/* v1121 THUẦN: tờ có người mua thật để xuất hoá đơn: có mã số thuế, hoặc có tên riêng (cơ quan nhà nước,
+   trường, hội, khách nước ngoài không có mã số thuế). */
+function xhdCoNguoiMua(r) {
+  var ten = String((r || {}).vgb_xhd_ten || '').trim();
+  return !!String((r || {}).vgb_xhd_mst || '').trim() || (!!ten && ten !== 'Bán cho người tiêu dùng');
+}
+
 /* #296: cùng phạm vi quyền với máy chủ; không bày nút ghi sổ cho quầy. */
 function dsDuocGhiSo() {
   return ['Accounts User', 'Accounts Manager', 'System Manager'].some(hasRole);
@@ -55,7 +62,7 @@ function dsChips(r) {
   var mKho = tkChip(r);
   if (mKho) out += dsChip(mKho[2], mKho[0], mKho[1]);
   if (r.vgb_pt_thanh_toan) out += dsChip(h(r.vgb_pt_thanh_toan), '#e0f2fe', '#075985');
-  else out += dsChip('Chưa chọn thanh toán', '#fee2e2', '#991b1b');
+  else out += dsChip('Chưa nhận ra tiền', '#fee2e2', '#991b1b');
   /* SePay doc thang tu giao dich ngan hang, khong phu thuoc ai co go tay ma
      tham chieu hay khong. Truoc day chip nay bat theo o ma tham chieu nen
      don chuyen khoan da vao du tien van trong nhu chua nhan, con don ca the
@@ -64,13 +71,14 @@ function dsChips(r) {
   else if (r.sepay_nhan) out += dsChip('SePay thiếu ' + money(Number(r.grand_total || 0) - Number(r.sepay_nhan || 0)) + ' đ', '#ffedd5', '#9a3412');
   if (r.vgb_ma_tham_chieu) out += dsChip('Mã ' + h(r.vgb_ma_tham_chieu), '#ede9fe', '#5b21b6');
   if (r.vgb_xhd_mst) out += dsChip('Xuất cho công ty / HKD', '#fef9c3', '#854d0e');
+  else if (xhdCoNguoiMua(r)) out += dsChip('Xuất HĐ, không có MST', '#fef9c3', '#854d0e');
   /* Đơn có giảm giá cho khách thì phải nhìn ra ngay trên danh sách, khỏi mở
      từng đơn (anh Việt 24/08/2026). */
   if (r.giam_dong) out += dsChip('🏷️ Giảm ' + money(r.giam_dong) + ' đ', '#fef2f2', '#b3261e');
   if (r.trung) out += dsChip('⚠ Trùng phiếu', '#fee2e2', '#991b1b');
   /* Vi sao don nay chua ghi so duoc. Cau chu do may chu quyet dinh
      (ghi_so_dieu_kien.py) nen moi man noi giong het nhau. Bo don da chon
-     phuong thuc roi ma van thieu thu khac: chip "Chua chon thanh toan" o
+     phuong thuc roi ma van thieu thu khac: chip "Chua nhan ra tien" o
      tren da noi ro roi, them mot chip nua chi lam dai dong. */
   if (r.ly_do_treo && r.ly_do_treo !== 'tam_tinh' && r.ly_do_treo !== 'chua_pt') {
     out += dsChip('🚧 ' + h(r.ly_do_treo_chu || 'Chưa ghi sổ được'), '#fef2f2', '#b91c1c');
@@ -113,7 +121,7 @@ async function scrDoanhSo() {
     /* Cung mot chip, cung mot cau voi man tinh tien cua cac diem ban
        (anh Viet 27/08/2026). May chu tinh `ly_do_treo`, man hinh chi doc. */
     { k: 'ket', nhan: '🚧 Không ghi sổ được', loc: function (r) { return !!r.ly_do_treo && r.ly_do_treo !== 'tam_tinh'; } },
-    { k: 'chua_pt', nhan: '❓ Chưa chọn thanh toán', loc: function (r) { return r.docstatus === 0 && !r.vgb_pt_thanh_toan; } },
+    { k: 'chua_pt', nhan: '❓ Chưa nhận ra tiền', loc: function (r) { return r.docstatus === 0 && !r.vgb_pt_thanh_toan; } },
     /* Đơn đã giao xong mà Pancake không ghi nhận khoản nào. Máy CHỈ gắn cờ
        để sales rà lại, không bao giờ tự ghi là Công nợ - anh Việt chốt
        15/08/2026 sau khi đo thấy suy kiểu này ra 16 đơn trong khi sales chỉ
@@ -122,7 +130,7 @@ async function scrDoanhSo() {
     { k: 'chua_tien', nhan: '⏳ Chuyển khoản chưa về tiền', loc: function (r) { return posLaCk(r.vgb_pt_thanh_toan) && !r.sepay_du; } },
     { k: 'du_tien', nhan: '💰 SePay đã đủ tiền', loc: function (r) { return !!r.sepay_du; } },
     { k: 'chua_hddt', nhan: '📌 Chưa có hoá đơn điện tử', loc: function (r) { return r.docstatus === 1 && !r.custom_hddt_so; } },
-    { k: 'xhd_cty', nhan: '🏢 Xuất hoá đơn công ty', loc: function (r) { return !!(r.vgb_xhd_mst || r.can_hddt); } },
+    { k: 'xhd_cty', nhan: '🏢 Xuất hoá đơn công ty', loc: function (r) { return !!(xhdCoNguoiMua(r) || r.can_hddt); } },
     { k: 'trung', nhan: '⚠ Trùng phiếu', loc: function (r) { return !!r.trung; } }
   ].concat(tkLoc());
   var DSNG = locNguonPt(rows);

@@ -12,6 +12,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1122
+- Không đổi thao tác: máy tự ghi sổ và xuất hoá đơn điện tử cho đơn mã VGB như đơn Pancake trước đây, lấy đúng người mua trên đơn; đơn Sales trống cách trả nay báo là máy chưa nhận ra tiền.
+## v1121
+- Xuất hoá đơn cho cơ quan nhà nước, công đoàn, trường, hội, công ty nước ngoài (không có mã số thuế)
+Mới: Khách không có mã số thuế (cơ quan nhà nước, trường, hội) vẫn xuất hoá đơn được: để trống ô mã số thuế, điền tên và địa chỉ. | Xuất hoá đơn cho cơ quan nhà nước, công đoàn, trường, hội, công ty nước ngoài (không có mã số thuế)
+Sửa: Thông tin công ty Sales điền trên thẻ Tạo đơn tự sang hoá đơn điện tử, không phải gõ lại ở Doanh số. | Xuất hoá đơn cho cơ quan nhà nước, công đoàn, trường, hội, công ty nước ngoài (không có mã số thuế)
+Việc Sales / Quầy: Khách không có mã số thuế thì để trống ô Mã số thuế, đừng gõ số 0 hay số bịa; hỏi đủ tên và địa chỉ như khách muốn ghi trên hoá đơn. | Xuất hoá đơn cho cơ quan nhà nước, công đoàn, trường, hội, công ty nước ngoài (không có mã số thuế)
+
 ## v1118
 - In thành bộ theo bánh
 Mới: Tờ ráp bánh trong bộ theo bánh chỉ in công thức cho 1 cái, giống Phiếu cân mẻ thành phẩm. Số bánh cần làm ghi ở đầu mục. | In thành bộ theo bánh

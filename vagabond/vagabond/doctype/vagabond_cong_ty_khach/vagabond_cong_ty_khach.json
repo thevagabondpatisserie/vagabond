@@ -6,7 +6,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Cong Ty Khach",
- "modified": "2026-12-25 22:10:00.000000",
+ "modified": "2026-12-27 22:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Sổ công ty hay xuất hoá đơn của khách: mã số thuế, tên, địa chỉ, email nhận hoá đơn. Dùng ở Chat tư vấn khách.",
@@ -71,9 +71,8 @@
    "fieldname": "mst",
    "fieldtype": "Data",
    "label": "Mã số thuế",
-   "reqd": 1,
    "in_list_view": 1,
-   "description": "Chỉ chữ số: 10, 12 hoặc 13 số"
+   "description": "Chỉ chữ số: 10, 12 hoặc 13 số. Khách không có mã số thuế thì để trống"
   },
   {
    "fieldname": "ten_cty",

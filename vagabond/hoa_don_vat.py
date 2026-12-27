@@ -175,6 +175,49 @@ def chuan_mst(s):
 	return ""
 
 
+# v1121 (anh Việt 27/12/2026): "Có những trường hợp công ty nhưng không có mã số thuế, hoặc là các
+# cơ quan của nhà nước, nên phần này cũng không cần bắt buộc." Mọi cửa nhập (thẻ Tạo đơn, sửa đơn,
+# quầy, web, link khách tự điền) hỏi MỘT hàm doc_mst: để trống thì qua, gõ dở thì nhắc.
+LOI_MST = (
+	"Mã số thuế phải có 10, 12 hoặc 13 chữ số. Khách không có mã số thuế (cơ quan nhà nước, "
+	"trường, hội, công ty nước ngoài) thì để trống ô này."
+)
+LOI_THIEU_TEN = "Điền tên công ty hoặc cơ quan để xuất hoá đơn."
+# Chữ nhân viên hay gõ khi khách không có mã, sau khi bỏ dấu và viết hoa.
+CHU_KHONG_CO_MST = ("KHONG", "KHONG CO", "KHONG MST", "KHONG CO MST", "KHONG CO MA SO THUE", "KO", "KO CO", "K", "K CO", "NA", "N A")
+
+
+def doc_mst(s):
+	"""THUẦN: (mã số thuế đúng dạng, câu lỗi). Trống, toàn số 0, hay ghi "không có" là khách không có mã: ("", "")."""
+	chu = _got(s)
+	if not chu.replace(" ", "").strip("0") or chu in CHU_KHONG_CO_MST:
+		return "", ""
+	mst = chuan_mst(s)
+	return mst, "" if mst else LOI_MST
+
+
+def loi_nguoi_mua(mst, ten):
+	"""THUẦN: câu cần nhắc của khối hoá đơn trên thẻ đơn, rỗng là đủ. Có mã số thuế thì máy tra được tên;
+	không có mã thì tên là thứ duy nhất cho biết xuất cho ai, nên phải có."""
+	ma, loi = doc_mst(mst)
+	if loi or ma:
+		return loi
+	if not str(ten or "").strip():
+		return LOI_THIEU_TEN
+	return LOI_TEN_CUT if thieu_ten_rieng(ten) else ""
+
+
+def nguoi_mua_cua_don(o):
+	"""THUẦN: (mst, tên, địa chỉ, email) Sales hay khách điền ở khối hoá đơn của đơn (invoice_info_list).
+	Mã gõ sai dạng thì coi như chưa điền, để người xem lại chứ không xuất tờ thiếu mã."""
+	hd = (((o or {}).get("invoice_info_list") or [{}])[0] or {}).get("invoice_detail") or {}
+	mst, loi = doc_mst(hd.get("company_tax_id"))
+	if loi:
+		return "", "", "", ""
+	chu = lambda k: re.sub(r"\s+", " ", str(hd.get(k) or "")).strip()  # noqa: E731
+	return mst, chu("company_name"), sach_dia_chi_xhd(chu("company_address")), chu("company_email")
+
+
 # ------------------------------------------------------------- o email
 
 # v611 (anh Viet 25/10/2026): bill Pancake 95914 nam nhap ba ngay vi m-invoice

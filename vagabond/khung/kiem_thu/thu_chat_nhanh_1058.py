@@ -185,7 +185,7 @@ def _sach():
 	tot = {"mst": "0100000002-001", "ten_cty": " Công ty Thử ", "dia_chi": "1 Đường\nThử", "email": "a@thu.example", "mac_dinh": 1}
 	x, loi = k.sach(tot)
 	la("đúng", (x, loi), ({"mst": B, "ten_cty": "Công ty Thử", "dia_chi": "1 Đường Thử", "email": "a@thu.example", "mac_dinh": 1}, ""))
-	for o, sai, chu in (("mst", "01000", "Mã số thuế"), ("mst", "", "Mã số thuế"), ("ten_cty", " ", "tên công ty"),
+	for o, sai, chu in (("mst", "01000", "Mã số thuế"), ("ten_cty", " ", "tên công ty"),
 			("email", "a@thu", "Email"), ("email", "a@thu.example, b@thu.example", "Email")):
 		dung("%s=%r" % (o, sai), chu in k.sach(dict(tot, **{o: sai}))[1])
 	la("email trống được", k.sach(dict(tot, email=""))[1], "")
