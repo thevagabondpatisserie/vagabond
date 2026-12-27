@@ -19,36 +19,42 @@ const {chromium} = require('playwright');
     const p = await canh.newPage();
     const loi = [];
     p.on('pageerror', e => loi.push(e.message));
+    // v1097: link Vận đơn của Sales mở màn Đơn hàng. Ngày chọn ở ô Chọn ngày, kéo đơn ở Giao nhiều đơn.
     await p.goto(goc + '/van-don');
-    await p.locator('#vdDate').waitFor();
-    async function ngay(d) {
-      const oCu = await p.locator('#vdDate').elementHandle();
-      const doi = p.waitForResponse(r => r.url().includes('/api/method/vagabond.van_don.danh_sach'));
-      await p.locator('#vdDate').fill(d);
+    await p.locator('#sddNhieu').waitFor();
+    const laDanhSach = r => r.url().includes('/api/method/vagabond.so_don.danh_sach');
+    // Màn vẽ lại thì nút ở chân màn là nút mới: chờ nút cũ rời trang rồi mới đọc danh sách.
+    async function choVeLai(viec) {
+      const nutCu = await p.locator('#sddNhieu').elementHandle();
+      const doi = p.waitForResponse(laDanhSach);
+      await viec();
       const r = await doi;
-      if (!r.ok() || !(await r.json()).message) throw new Error('Không tải được ngày ' + d);
-      await p.waitForFunction(o => !o.isConnected, oCu);
-      await p.locator('#vdDate').waitFor({state: 'visible'});
-      if (await p.locator('#vdDate').inputValue() !== d) throw new Error('Màn đang hiện sai ngày');
-      await oCu.dispose();
+      if (!r.ok() || !(await r.json()).message) throw new Error('Không tải được danh sách đơn');
+      await p.waitForFunction(nut => !nut.isConnected, nutCu);
+      await p.locator('#sddNhieu').waitFor({state: 'visible'});
+      await nutCu.dispose();
     }
-    const the = p.locator('[data-vd="' + f.ten + '"]');
+    async function ngay(d) {
+      // Ô ngày ẩn sau chip Chọn ngày, máy thật mở lịch của điện thoại; ở đây điền thẳng ô đó.
+      await choVeLai(() => p.locator('#sddNgayO').evaluate((o, v) => {
+        o.value = v;
+        o.dispatchEvent(new Event('change', {bubbles: true}));
+      }, d));
+      if (await p.locator('#sddNgayO').inputValue() !== d) throw new Error('Màn đang hiện sai ngày');
+    }
+    const the = p.locator('#sddDs [data-sddthe]').filter({hasText: f.don.display_id});
     await ngay(f.ngay_cu);
     await the.waitFor({state: 'visible'});
     ket.buoc.push('Đơn có ở ngày cũ trước cập nhật');
     async function dongBo() {
-      const nutCu = await p.locator('#vdDongBo').elementHandle();
-      const doi = p.waitForResponse(r => r.url().includes('/api/method/vagabond.van_don.dong_bo_pancake'));
-      const taiLai = p.waitForResponse(r => r.url().includes('/api/method/vagabond.van_don.danh_sach'));
-      await p.locator('#vdDongBo').click();
-      const r = await doi;
-      const k = (await r.json()).message;
-      if (!r.ok() || !k || (k.loi || []).length) throw new Error('Đồng bộ trả lỗi');
-      const ds = await taiLai;
-      if (!ds.ok() || !(await ds.json()).message) throw new Error('Tải lại sau đồng bộ thất bại');
-      await p.waitForFunction(nut => !nut.isConnected, nutCu);
-      await p.locator('#vdDongBo').waitFor({state: 'visible'});
-      await nutCu.dispose();
+      await p.locator('#sddNhieu').click();
+      await choVeLai(async () => {
+        const doi = p.waitForResponse(r => r.url().includes('/api/method/vagabond.van_don.dong_bo_pancake'));
+        await p.locator('.sh .shi').filter({hasText: 'Cập nhật đơn ngày'}).click();
+        const r = await doi;
+        const k = (await r.json()).message;
+        if (!r.ok() || !k || (k.loi || []).length) throw new Error('Đồng bộ trả lỗi');
+      });
     }
     await dongBo();
     await the.waitFor({state: 'hidden'});

@@ -67,7 +67,7 @@ MAU = (
 		"tu_dong", 0, (), ("[Mã đơn]", "[Số tiền]", "[Giờ nhận]", "[Ngày nhận]"),
 		"The Vagabond đã nhận [Số tiền] đ thanh toán cho đơn hàng [Mã đơn]. Đơn hàng sẽ được chuẩn bị theo lịch hẹn [Giờ nhận] ngày [Ngày nhận]. Trân trọng cảm ơn [anh/chị]."),
 	("goi_xe", "Đã gọi xe, kèm link theo dõi",
-		"Tự gửi khi màn Vận đơn bấm Gọi xe Ahamove, GreenSM thành công cho đơn lên từ chat.",
+		"Tự gửi khi màn Đơn hàng bấm Gọi xe Ahamove, GreenSM thành công cho đơn lên từ chat.",
 		"tu_dong", 0, ("[Link theo dõi]",), ("[Mã đơn]", "[Hãng xe]", "[Link theo dõi]"),
 		"Đơn hàng [Mã đơn] đã có tài xế [Hãng xe] nhận giao. [anh/chị] có thể theo dõi đơn hàng tại: [Link theo dõi]. Vui lòng giữ liên lạc qua điện thoại để tài xế giao hàng."),
 	("tai_xe_huy", "Tài xế huỷ, đang gọi xe mới",
