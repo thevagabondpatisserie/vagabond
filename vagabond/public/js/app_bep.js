@@ -104411,7 +104411,7 @@ async function scrCc() {
 }
 
 var CC_DONG_Y = [
-  { k: 'anh', t: 'Đồng ý chụp và lưu ảnh khuôn mặt', p: 'Ảnh lúc vào ca, ra ca để xác nhận đúng người. Không đồng ý thì mỗi lượt chấm quản lý xác nhận.' },
+  { k: 'anh', t: 'Đồng ý chụp và lưu ảnh khuôn mặt', p: 'Ảnh lúc vào ca, ra ca để xác nhận đúng người. Tiệm đang chụp ảnh lúc chấm mà không đồng ý thì chưa Vào ca, Ra ca được.' },
   { k: 'vi_tri', t: 'Đồng ý ghi vị trí và địa chỉ mạng lúc chấm công', p: 'Chỉ đúng lúc bấm, không theo dõi liên tục.' },
   { k: 'thiet_bi', t: 'Đồng ý đăng ký thiết bị chấm công', p: 'Chỉ chấm trên điện thoại đã đăng ký; đổi máy thì quản lý duyệt.' }
 ];

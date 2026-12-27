@@ -94,6 +94,9 @@ def _chan_cham():
 		dung("chặn khi tắt " + k, chu in cau and "Xem lại lựa chọn" in cau)
 	la("đủ thì đi tiếp", bam(DY), "đi tiếp")
 	la("bấm lặp trong 60 giây vẫn trả lượt vừa ghi", bam(dict(DY, vi_tri=0), [{"name": "x"}]), "lap")
+	k = _k(ip="", dy={"anh": 1, "vi_tri": 0, "thiet_bi": 0}, chi_thiet_bi=1)
+	cach = [x["cach"] for x in k["dk"] if "chưa đồng ý" in x.get("cach", "")]
+	dung("chỉ dẫn từng điều kiện không còn hứa chờ quản lý xác nhận", len(cach) == 3 and all("bật lại mới chấm được" in x for x in cach))
 	la("không thiếu thì không có câu chặn", cc.cau_thieu_dong_y([]), "")
 
 

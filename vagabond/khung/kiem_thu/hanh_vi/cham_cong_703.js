@@ -133,6 +133,7 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     dung('thẻ nói đúng hai mục', the.indexOf('ghi vị trí và địa chỉ mạng, đăng ký thiết bị') >= 0 && the.indexOf('khuôn mặt') < 0);
     bam(q(m, '[data-ccdysua]')); await tick();
     bang('giữ lựa chọn cũ', [o('anh'), o('vi_tri'), o('thiet_bi')], ['true', 'false', 'false']);
+    dung('v1101 màn đồng ý nói đúng luật chặn, không hứa quản lý xác nhận', chu(m.khung).indexOf('chưa Vào ca, Ra ca được') >= 0 && !/quản lý xác nhận/i.test(chu(m.khung)));
     bam(q(m, '[data-ccdy="vi_tri"]')); await tick();
     bam(q(m, '[data-ccdythoi]')); await tick();
     dung('về màn Chấm công', !!q(m, '[data-cccham]'));

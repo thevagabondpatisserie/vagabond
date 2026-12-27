@@ -798,7 +798,7 @@ def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y, di_dong=""):
 	if dung_wifi:
 		khop = [d for d in diem_ds if ip and ip in (d.get("ip") or [])]
 		if khong_dong_y_vt:
-			dk.append({"k": "wifi", "ok": 0, "chu": "Wifi công ty", "cach": "Bạn chưa đồng ý ghi địa chỉ mạng: lượt chấm chờ quản lý xác nhận."})
+			dk.append({"k": "wifi", "ok": 0, "chu": "Wifi công ty", "cach": "Bạn chưa đồng ý ghi địa chỉ mạng: bật lại mới chấm được."})
 			ly_do_duyet.append("không đồng ý ghi mạng")
 		elif khop:
 			diem_khop = khop[0]["ma"]
@@ -816,7 +816,7 @@ def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y, di_dong=""):
 			dk.append({"k": "wifi", "ok": 0, "chu": "Wifi công ty", "cach": CAU_NOI_WIFI if cd["ngoai_vi_tri_cho_duyet"] else CAU_CHAN_WIFI})
 	if dung_dv:
 		if khong_dong_y_vt:
-			dk.append({"k": "vi_tri", "ok": 0, "chu": "Đúng vị trí", "cach": "Bạn chưa đồng ý ghi vị trí: lượt chấm chờ quản lý xác nhận."})
+			dk.append({"k": "vi_tri", "ok": 0, "chu": "Đúng vị trí", "cach": "Bạn chưa đồng ý ghi vị trí: bật lại mới chấm được."})
 			if "không đồng ý ghi mạng" not in ly_do_duyet:
 				ly_do_duyet.append("không đồng ý ghi vị trí")
 		elif vi_do is None or kinh_do is None:
@@ -836,7 +836,7 @@ def kiem_dieu_kien(cd, diem_ds, ip, vi_do, kinh_do, tb_tt, dong_y, di_dong=""):
 				dk.append({"k": "vi_tri", "ok": 0, "chu": "Đúng vị trí", "cach": cach})
 	if cd["chi_thiet_bi"]:
 		if not (dong_y or {}).get("thiet_bi"):
-			dk.append({"k": "thiet_bi", "ok": 0, "chu": "Thiết bị đúng", "cach": "Bạn chưa đồng ý đăng ký thiết bị: lượt chấm chờ quản lý xác nhận."})
+			dk.append({"k": "thiet_bi", "ok": 0, "chu": "Thiết bị đúng", "cach": "Bạn chưa đồng ý đăng ký thiết bị: bật lại mới chấm được."})
 			ly_do_duyet.append("không đồng ý đăng ký thiết bị")
 		elif tb_tt == "dung":
 			dk.append({"k": "thiet_bi", "ok": 1, "chu": "Thiết bị đúng", "cach": ""})
