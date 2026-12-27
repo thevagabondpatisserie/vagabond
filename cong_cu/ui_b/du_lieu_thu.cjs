@@ -9,7 +9,10 @@ var VAI = {
   'quay': ['Quầy', 'Sales User', 'Stock User'],
   'bep': ['Bếp', 'Manufacturing User', 'Stock User'],
   // v900: nhân viên Thu mua (không phải quản lý), dùng cho ảnh trợ lý tạo app.
-  'thu-mua': ['Purchase User', 'Stock User']
+  'thu-mua': ['Purchase User', 'Stock User'],
+  // v1101: đúng bộ vai gói Sales và gói Marketing (nguoi_dung.GOI), chụp hai phân hệ Khách hàng, Marketing.
+  'sales': ['Sales User', 'Sales Manager', 'VGB - Quản lý khuyến mãi', 'Vagabond Bao cao', 'Bộ phận đặt hàng', 'Nhan hang dieu chuyen', 'Kiểm kê viên'],
+  'marketing': ['Marketing', 'Bộ phận đặt hàng', 'Nhan hang dieu chuyen', 'Kiểm kê viên']
 };
 exports.dat = function (o) { ghiDe = o || {}; };
 exports.tra = function (duong, than, vai) {

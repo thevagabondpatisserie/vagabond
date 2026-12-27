@@ -1,5 +1,25 @@
 # Chăm sóc khách hàng
 
+## Phân hệ Khách hàng và phân hệ Marketing
+
+Từ khoá: phân hệ Marketing, phân hệ Khách hàng, không thấy Marketing, mất ô chiến dịch, Sales thấy Marketing, quyền phân hệ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, Quầy, Marketing, quản lý | Trang chủ | [[Khách hàng]], [[Marketing]] |
+
+Từ bản 1101, trang chủ tách hai phân hệ theo người làm:
+
+| Ai | Phân hệ | Ô |
+|---|---|---|
+| Sales, Quầy | Khách hàng | Hôm nay, Danh sách gọi của tôi, Tra cứu khách hàng, Tìm khách sỉ |
+| Marketing, quản lý cửa hàng, giám đốc | Marketing | Kế hoạch marketing, Brief thiết kế, Nhóm khách, Sổ đồng ý nhận tin, Chiến dịch, Hiệu quả chiến dịch, Tin Zalo tự động, Mẫu tin Zalo, Bài đăng mạng xã hội, Quảng cáo Meta, Food App, Món đi kèm |
+
+**Lưu ý**
+- Kế toán vẫn thấy Quảng cáo Meta, Lãi và quảng cáo Food App để đối soát.
+- Đề xuất món mới vẫn ở phân hệ Sản xuất, nhóm Công thức.
+- Link cũ phan-he-khach-hang vẫn mở phân hệ Khách hàng.
+
 ## Hỏi khách đồng ý nhận tin ưu đãi
 Từ khoá: đồng ý nhận tin, hỏi khách, nhận tin ưu đãi, chưa hỏi, từ chối, consent, opt in, opt out, Zalo, gọi điện, email, khách từ chối hết, quét mã Zalo OA, quan tâm OA
 
@@ -20,14 +40,14 @@ Máy chỉ gọi, nhắn quảng cáo qua kênh khách đã đồng ý.
 | Máy báo | Cách gỡ |
 |---|---|
 | Chọn đúng một khách có tên trước khi ghi đồng ý nhận tin. | Hoá đơn đang là khách lẻ gộp, chọn đúng hồ sơ khách |
-| Tài khoản của bạn chưa được ghi đồng ý nhận tin. | Cần gói có quyền phân hệ Khách hàng & Marketing |
+| Tài khoản của bạn chưa được ghi đồng ý nhận tin. | Cần gói có quyền phân hệ Khách hàng |
 
 **Lưu ý**
 - Bấm ra ngoài tấm hỏi là bỏ qua: khách vẫn là "chưa hỏi", lần sau quầy được hỏi lại. Dải nhắc không chặn thu tiền.
 - Tắt một kênh khách đang đồng ý là ghi khách rút lại (Từ chối).
 - Khách quét mã QR Zalo OA trong tấm hỏi, quan tâm OA rồi chia sẻ số, hoặc tự tích ô nhận ưu đãi trên trang đặt bánh: máy tự ghi đồng ý.
 - Mỗi lần ghi có một dòng ở Sổ đồng ý nhận tin.
-<!-- kiểm: dải nhắc ở quầy chỉ hiện với tài khoản có quyền phân hệ Khách hàng & Marketing; thu ngân không có gói đó thì không thấy dải -->
+<!-- kiểm: dải nhắc ở quầy chỉ hiện với tài khoản có quyền phân hệ Khách hàng; thu ngân không có gói đó thì không thấy dải -->
 
 ## Ghi liên hệ và đánh dấu không quảng cáo trong hồ sơ khách
 Từ khoá: chăm sóc khách, nhật ký liên hệ, ghi liên hệ, đã gọi khách, gặp tại quầy, danh sách không quảng cáo, không gọi, không nhắn, chặn quảng cáo, do not call, món hay mua, nhóm khách, CRM
@@ -67,7 +87,7 @@ Từ khoá: nhóm khách, phân nhóm, trung thành, khách mới, sắp rời �
 Máy chia khách thành sáu nhóm mỗi đêm theo mua gần đây, mua thường xuyên và chi bao nhiêu. Bộ lọc đã lưu dùng lại khi lập chiến dịch.
 
 **Các bước**
-1. Trang chủ, phân hệ Khách hàng & Marketing, bấm [[Nhóm khách]].
+1. Trang chủ, phân hệ Marketing, bấm [[Nhóm khách]].
 2. Bấm chip một nhóm: thẻ dưới cho biết số khách, bao nhiêu đã đồng ý Zalo, gọi điện, đã từ chối.
 3. Bấm [[Xem khách trong nhóm]] để xem tên khách, gõ ô tìm theo tên hoặc số điện thoại. Bấm một khách để mở hồ sơ.
 4. Lưu bộ lọc: bấm [[+ Lưu bộ lọc mới]], đặt TÊN BỘ LỌC, chọn nhóm, khoảng ngày mua lần cuối, số ngày chưa mua, món đã mua, kênh đã đồng ý.
@@ -96,7 +116,7 @@ Từ khoá: sổ đồng ý, bằng chứng đồng ý, ai đồng ý, ai từ c
 Mỗi lần khách đồng ý hay từ chối đều có một dòng: kênh nào, ghi ở đâu, ai ghi, lúc nào. Đây là bằng chứng khi khách hỏi lại.
 
 **Các bước**
-1. Phân hệ Khách hàng & Marketing, bấm [[Sổ đồng ý nhận tin]].
+1. Phân hệ Marketing, bấm [[Sổ đồng ý nhận tin]].
 2. Đầu màn: số đồng ý, từ chối, chưa hỏi của Zalo, Gọi điện, Email và số trong Danh sách không quảng cáo.
 3. Lọc chip [[Đồng ý]] hoặc [[Từ chối]], chip kênh, chip nơi ghi: Quầy, Web, Zalo OA, Sales gọi, Hồ sơ khách, Desk.
 4. Tìm một khách: gõ tên, mã khách hoặc vài số cuối điện thoại.
@@ -117,7 +137,7 @@ Từ khoá: chiến dịch, campaign, lập chiến dịch, gọi khách mùa l�
 Năm bước: Soạn nháp, Duyệt nội dung, Chốt danh sách, Đang liên hệ, Kết thúc.
 
 **Các bước**
-1. Phân hệ Khách hàng & Marketing, [[Chiến dịch]], [[+ Chiến dịch mới]].
+1. Phân hệ Marketing, [[Chiến dịch]], [[+ Chiến dịch mới]].
 2. Gõ TÊN CHIẾN DỊCH, bấm [[Chọn nhóm hoặc bộ lọc đã lưu]].
 3. Chọn KÊNH: [[Gọi điện]], [[Zalo cá nhân]], [[Zalo OA]]. Thêm món, mã ưu đãi, hạn nếu có.
 4. Bấm [[+ Thêm Sales]] chọn người nhận danh sách gọi.
@@ -226,7 +246,7 @@ Từ khoá: danh sách gọi, gọi khách, khách được chia, chép tin Zalo
 Khách quản lý chia cho bạn trong các chiến dịch đang chạy. Số đỏ trên ô là số khách bạn còn phải gọi.
 
 **Các bước**
-1. Phân hệ Khách hàng & Marketing, bấm [[Danh sách gọi của tôi]].
+1. Phân hệ Khách hàng, bấm [[Danh sách gọi của tôi]].
 2. Bấm [[Xem kịch bản gọi]] để đọc kịch bản đã duyệt.
 3. Bấm [[Gọi]] để gọi, hoặc [[Chép tin]] rồi mở Zalo của bạn dán tin gửi khách.
 4. Bấm [[Kết quả]], chọn Quan tâm, Đã đặt đơn, Không nghe máy, Hẹn gọi lại hoặc Không muốn nhận tin nữa.
@@ -256,7 +276,7 @@ Từ khoá: hiệu quả chiến dịch, đo chiến dịch, doanh thu chiến d
 So nhóm được liên hệ với nhóm đối chứng không được liên hệ, cùng một mốc thời gian, để biết chiến dịch mang về thêm bao nhiêu.
 
 **Các bước**
-1. Phân hệ Khách hàng & Marketing, bấm [[Hiệu quả chiến dịch]], chọn một chiến dịch đã chốt. Hoặc trong chiến dịch bấm [[Xem hiệu quả]].
+1. Phân hệ Marketing, bấm [[Hiệu quả chiến dịch]], chọn một chiến dịch đã chốt. Hoặc trong chiến dịch bấm [[Xem hiệu quả]].
 2. Xem hai thẻ Nhóm được liên hệ và Nhóm đối chứng: số khách, tỷ lệ có mua, bình quân mỗi khách.
 3. Xem CHIẾN DỊCH MANG VỀ THÊM, số đơn dùng mã, số khách xin ngừng nhận tin.
 4. Xem phần Theo từng Sales: số khách, đã gọi xong, số đơn.
@@ -282,7 +302,7 @@ Từ khoá: tin Zalo tự động, kịch bản Zalo, cảm ơn sau mua hàng, c
 Hệ thống gửi tin Zalo theo mẫu Zalo đã duyệt. Mỗi kịch bản một thẻ, có công tắc riêng.
 
 **Các bước**
-1. Phân hệ Khách hàng & Marketing, bấm [[Tin Zalo tự động]].
+1. Phân hệ Marketing, bấm [[Tin Zalo tự động]].
 2. Lọc bằng chip [[Đang chạy]], [[Cần xử lý]], [[Đang tắt]], [[Có ưu đãi]].
 3. Thẻ ghi mẫu, giá một tin, số gửi hôm nay, chờ, lỗi.
 4. Bấm [[Cài đặt]]: mã mẫu, số ngày, trần tin mỗi ngày, giờ gửi; kịch bản có ưu đãi thì chọn CHƯƠNG TRÌNH PHÁT VOUCHER. Bấm [[Lưu cài đặt]].
@@ -305,7 +325,7 @@ Từ khoá: mẫu tin Zalo, mẫu ZNS, ZBS, tạo mẫu, soạn mẫu, gửi th�
 | Sales Manager, quản trị hệ thống (vai khác chỉ xem) | Mẫu tin Zalo (/mau-tin-zalo) | [[Gửi thử]], [[+ Soạn mẫu mới]], [[Gửi Zalo duyệt]] |
 
 **Các bước**
-1. Phân hệ Khách hàng & Marketing, bấm [[Mẫu tin Zalo]].
+1. Phân hệ Marketing, bấm [[Mẫu tin Zalo]].
 2. Lọc bằng chip [[Đã duyệt]], [[Chờ Zalo duyệt]], [[Bị từ chối]], hoặc tìm tên, mã mẫu.
 3. Gửi thử: mở mẫu đã duyệt, bấm [[Gửi thử]], kiểm số nhận, bấm [[Gửi 1 tin thử]]. Tin thật, có phí.
 4. Tạo mẫu: bấm [[+ Soạn mẫu mới]], chọn loại tin, viết tiêu đề và đoạn. Chỗ thay theo từng khách thì bấm [[+ Chèn ô tự điền]]. Nút dẫn khách vào web thì chọn [[Mở web tiệm]].
@@ -354,7 +374,7 @@ Từ khoá: mức giảm tin Zalo, giảm bao nhiêu, sửa mức giảm, ưu đ
 Mức giảm của một tin ưu đãi nằm ở chương trình khuyến mãi gắn với kịch bản đó, không nằm trong mẫu Zalo.
 
 **Các bước**
-1. Phân hệ Khách hàng & Marketing, bấm [[Tin Zalo tự động]], bấm chip [[Có ưu đãi]].
+1. Phân hệ Marketing, bấm [[Tin Zalo tự động]], bấm chip [[Có ưu đãi]].
 2. Khối Ưu đãi trong tin trên thẻ ghi mức giảm đang áp (ví dụ Giảm 10%, tối đa 70.000đ) và tên chương trình.
 3. Bấm [[Sửa mức giảm]]: mở đúng chương trình ở màn Khuyến mãi. Sửa giá trị giảm, trần giảm, hoá đơn tối thiểu rồi lưu.
 4. Thẻ ghi Chưa chọn chương trình phát voucher thì bấm [[Chọn chương trình]], chọn rồi bấm [[Lưu cài đặt]].
@@ -398,7 +418,7 @@ Kịch bản Báo điểm Club đang có gửi khách có từ số điểm đã
 
 **Các bước**
 1. Marketing đăng ký mẫu Zalo Báo điểm The Vagabond Club, chờ Zalo duyệt, lấy ID mẫu.
-2. Phân hệ Khách hàng & Marketing, bấm [[Tin Zalo tự động]], thẻ Báo điểm Club đang có, bấm [[Cài đặt]].
+2. Phân hệ Marketing, bấm [[Tin Zalo tự động]], thẻ Báo điểm Club đang có, bấm [[Cài đặt]].
 3. Dán mã mẫu. Ô GỬI KHÁCH CÓ TỪ (ĐIỂM): mức điểm tối thiểu. Ô KHÔNG GỬI LẠI TRONG (NGÀY): mặc định 180. Chọn trần tin mỗi ngày, bấm [[Lưu cài đặt]].
 4. Bấm [[Gửi thử]] về số của mình, đọc tin rồi mới bật công tắc.
 

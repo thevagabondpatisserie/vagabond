@@ -326,28 +326,36 @@ async function tcDungHtml(can) {
   if (coQuyenCrm()) {
     var crmn = 0;
     try { crmn = (await tcGoi(can, 'crm.tong_quan', function () { return api('vagabond.crm.tong_quan', {}); }, {})).viec_toi || 0; } catch (e) { }
-    html += '<div class="sec">Khách hàng &amp; Marketing</div><div class="card">' +
+    html += '<div class="sec">Khách hàng</div><div class="card">' +
       /* v818 (#760 M01, M02): cơ hội bán hàng máy tự tìm, chỉ mô phỏng (co_hoi.py). */
       card('🎯', 'Hôm nay', 'Khách đã muốn mua mà chưa xong: chat im, form bỏ dở, đơn web bị từ chối', 0, 'HOMNAY') +
       card('📞', 'Danh sách gọi của tôi', 'Khách được chia cho bạn: gọi, chép tin Zalo, ghi kết quả', crmn, 'CRMGOI') +
       (isSales() ? card('👤', 'Tra cứu khách hàng', 'Hồ sơ đầy đủ: món hay mua, dịp đã mua, nhật ký liên hệ, đồng ý nhận tin', 0, 'KH') : '') +
-      card('🧩', 'Nhóm khách', '6 nhóm máy tự chia mỗi đêm và các bộ lọc đã lưu', 0, 'CRMNHOM') +
+      '</div>';
+  }
+  /* v1095 (anh Việt 27/12/2026: "Màn hình của nhân viên sales sao lại hiển thị phân hệ marketing",
+     anh chọn tách): ô Marketing ra phân hệ riêng, chỉ Marketing, quản lý cửa hàng, giám đốc thấy (coQuyenMkt,
+     58-crm.js). Máy chủ từng màn vẫn kiểm vai như cũ. */
+  {
+    /* Kế toán vẫn thấy Quảng cáo Meta, Lãi Food App theo điều kiện riêng của ô (đối soát). */
+    var mkH = (coQuyenCrm() && coQuyenMkt() ? card('🧩', 'Nhóm khách', '6 nhóm máy tự chia mỗi đêm và các bộ lọc đã lưu', 0, 'CRMNHOM') +
       card('✅', 'Sổ đồng ý nhận tin', 'Ai đồng ý, ai từ chối, qua kênh nào, ngày nào, ở đâu', 0, 'CRMDY') +
       card('📣', 'Chiến dịch', 'Chọn nhóm khách, món giới thiệu, mã ưu đãi riêng, chia cho Sales', 0, 'CRMCD') +
       card('📊', 'Hiệu quả chiến dịch', 'Doanh thu nhóm được liên hệ so với nhóm đối chứng', 0, 'CRMHQ') +
       card('🤖', 'Tin Zalo tự động', 'Máy tự gửi khách: cảm ơn sau mua hàng, sinh nhật, mời quay lại', 0, 'CRMZL') +
       /* v964 Mẫu tin Zalo (mau_zalo.py, cuối 58-crm.js): xem duyệt, gửi thử, tạo mẫu, khỏi đăng nhập trang Zalo. */
-      card('💬', 'Mẫu tin Zalo', 'Mẫu nào đã được Zalo duyệt, gửi thử tới số của bạn, soạn mẫu mới', 0, 'MAUZL') +
+      card('💬', 'Mẫu tin Zalo', 'Mẫu nào đã được Zalo duyệt, gửi thử tới số của bạn, soạn mẫu mới', 0, 'MAUZL') : '') +
       /* v662 Bài đăng mạng xã hội (75-bai-dang.js): Marketing tải ảnh, AI soạn chữ, duyệt, đăng tay. */
-      (coQuyenBaiDang() ? card('🗓️', 'Bài đăng mạng xã hội', 'Lịch đăng Facebook, Instagram, Threads, Zalo OA: tải ảnh, AI soạn chữ, duyệt', 0, 'BAIDANG') : '') +
+      (coQuyenBaiDang() && coQuyenMkt() ? card('🗓️', 'Bài đăng mạng xã hội', 'Lịch đăng Facebook, Instagram, Threads, Zalo OA: tải ảnh, AI soạn chữ, duyệt', 0, 'BAIDANG') : '') +
       /* v668 Gợi ý mua thêm (78-mon-di-kem.js): duyệt cặp Món đi kèm, mức giữ tại bếp, kết quả. */
       /* v674 Chi phí quảng cáo Meta theo ngày (80-chi-phi-meta.js): số tham khảo cho Marketing. */
-      (coQuyenQcMeta() ? card('📈', 'Quảng cáo Meta', 'Tiền tiêu theo ngày, chiến dịch, khung giờ và gợi ý ngân sách', 0, 'QCMETA') : '') +
+      (coQuyenQcMeta() && (coQuyenMkt() || hasRole('Accounts User') || hasRole('Accounts Manager') || hasRole('AP Kiểm soát (FIN)')) ? card('📈', 'Quảng cáo Meta', 'Tiền tiêu theo ngày, chiến dịch, khung giờ và gợi ý ngân sách', 0, 'QCMETA') : '') +
       /* v829 #760 M06a, v834 gộp ShopeeFood (80-chi-phi-meta.js): máy tự tính từ báo cáo của sàn, chỉ xem. */
       (coQuyenGrabLai() ? card('🛵', 'Lãi và quảng cáo Food App', 'Lãi theo ngày GrabFood, ShopeeFood từ báo cáo sàn và giá vốn thực tế', 0, 'GRABLAI') : '') +
       /* v958 phần 5 app Marketing (giam_gia_app.py): đợt nào cũng chờ giám đốc duyệt. */
       (coQuyenGrabLai() ? card('🏷️', 'Giảm giá Food App', 'Món nên giảm trên GrabFood, ShopeeFood, giảm bao nhiêu thì còn lãi, giám đốc duyệt', 0, 'GIAMGIA') : '') +
-      (coQuyenMonDiKem() ? card('🥐', 'Món đi kèm', 'Duyệt món gợi ý mua thêm trên web, mức giữ bánh khô tại bếp, kết quả', 0, 'MONDK') : '') + '</div>';
+      (coQuyenMonDiKem() ? card('🥐', 'Món đi kèm', 'Duyệt món gợi ý mua thêm trên web, mức giữ bánh khô tại bếp, kết quả', 0, 'MONDK') : '');
+    if (mkH) html += '<div class="sec">Marketing</div><div class="card">' + mkH + '</div>';
   }
   /* v949 Brief thiết kế (75-bai-dang.js): đứng ngoài khối CRM vì designer không có vai CRM vẫn phải thấy việc của mình. */
   if (S.coKeHoach || S.coBrief || S.coTimSi) {
@@ -830,18 +838,26 @@ var VGB_NHOM = [
   /* v614 phân hệ Khách hàng (CRM). Đứng ngay sau Bán hàng, anh Việt duyệt
      mẫu 27/10/2026. */
   {
-    k: 'KHG', ten: 'Khách hàng & Marketing', icon: '💝',
-    keys: ['HOMNAY', 'CRMGOI', 'KH', 'CRMNHOM', 'CRMDY', 'CRMCD', 'CRMHQ', 'CRMZL', 'MAUZL', 'KHMKT', 'BRIEF', 'TIMSI', 'BAIDANG', 'QCMETA', 'GRABLAI', 'GIAMGIA', 'MONDK', 'DXMON'],
+    k: 'KHG', ten: 'Khách hàng', icon: '💝',
+    keys: ['HOMNAY', 'CRMGOI', 'KH', 'TIMSI'],
     nhom: [
       { t: 'Việc hôm nay', p: '', keys: ['HOMNAY', 'CRMGOI'] },
-      { t: 'Hồ sơ khách', p: '', keys: ['KH', 'CRMNHOM', 'CRMDY'] },
-      { t: 'Chiến dịch', p: '', keys: ['CRMCD', 'CRMHQ'] },
-      { t: 'Tin tự động', p: '', keys: ['CRMZL', 'MAUZL'] },
+      { t: 'Hồ sơ khách', p: '', keys: ['KH'] },
+      { t: 'Khách sỉ mới', p: '', keys: ['TIMSI'] }
+    ]
+  },
+  /* v1095 (anh Việt chọn tách 27/12/2026): Sales, Quầy không thấy việc Marketing. Không đặt
+     DXMON ở đây: ô đó ai cũng thấy nên sẽ kéo phân hệ ra cho mọi người (vẫn ở Sản xuất). */
+  {
+    k: 'MKT', ten: 'Marketing', icon: '📣',
+    keys: ['CRMNHOM', 'CRMDY', 'CRMCD', 'CRMHQ', 'CRMZL', 'MAUZL', 'KHMKT', 'BRIEF', 'BAIDANG', 'QCMETA', 'GRABLAI', 'GIAMGIA', 'MONDK'],
+    nhom: [
       { t: 'Kế hoạch, thiết kế', p: '', keys: ['KHMKT', 'BRIEF'] },
-      { t: 'Khách sỉ mới', p: '', keys: ['TIMSI'] },
+      { t: 'Chiến dịch', p: '', keys: ['CRMNHOM', 'CRMDY', 'CRMCD', 'CRMHQ'] },
+      { t: 'Tin tự động', p: '', keys: ['CRMZL', 'MAUZL'] },
       { t: 'Mạng xã hội', p: '', keys: ['BAIDANG', 'QCMETA'] },
       { t: 'Food App', p: '', keys: ['GRABLAI', 'GIAMGIA'] },
-      { t: 'Web đặt bánh', p: '', keys: ['MONDK', 'DXMON'] }
+      { t: 'Web đặt bánh', p: '', keys: ['MONDK'] }
     ]
   },
   {
@@ -1462,8 +1478,8 @@ function vgbGomNhom() {
      nghẽn ở khâu nhận hàng"). Không khoá theo vai: ai có khai Kho phụ trách
      thì thấy hàng về kho mình, ai chưa khai thì màn tự nói phải làm gì. */
   /* v732 (anh Việt 07/12/2026): mọi tài khoản gửi đề xuất món mới, không khoá
-     theo vai. Ô nằm ở Sản xuất mục Công thức, Khách hàng & Marketing mục Web
-     đặt bánh: người ra món ở bộ phận nào cũng thấy. v914 bỏ khỏi Bán hàng
+     theo vai. Ô nằm ở Sản xuất mục Công thức (v1095 bỏ khỏi phân hệ Marketing vì ô
+     này ai cũng thấy): người ra món ở bộ phận nào cũng thấy. v914 bỏ khỏi Bán hàng
      vì Sản xuất ai cũng vào được. */
   VGB_HUB.DXMON = {
     cnt: 0,
@@ -2436,6 +2452,7 @@ var VGB_DUONG = {
   'phan-he-ke-toan': 'PH:KT',
   'phan-he-khach-hang': 'PH:KHG',
   'phan-he-kiem-ke': 'PH:KK',
+  'phan-he-marketing': 'PH:MKT',
   'phan-he-nhan-su': 'PH:NS',
   'phan-he-nhap-kho': 'PH:NK',
   'phan-he-san-xuat': 'PH:SX',

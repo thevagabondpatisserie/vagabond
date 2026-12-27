@@ -290,8 +290,8 @@ def _man_hinh():
 @ca("v709 #644: ô Tặng quà khách VIP nằm ở phân hệ Bán hàng, không còn ở Khách hàng & Marketing (anh Việt 02/12/2026)")
 def _phan_he():
 	js = _doc(BEP, "02-trang-chu.js")
-	bh = js[js.index("k: 'BH', ten: 'Bán hàng'"):js.index("k: 'KHG', ten: 'Khách hàng & Marketing'")]
-	khg = js[js.index("k: 'KHG', ten: 'Khách hàng & Marketing'"):]
+	bh = js[js.index("k: 'BH', ten: 'Bán hàng'"):js.index("k: 'KHG', ten: 'Khách hàng'")]
+	khg = js[js.index("k: 'KHG', ten: 'Khách hàng'"):]
 	khg = khg[:khg.index("  },")]
 	la("thanh bên Bán hàng có TQV ở keys và ở một nhóm", bh.count("'TQV'"), 2)
 	la("thanh bên Khách hàng & Marketing không còn TQV", khg.count("'TQV'"), 0)

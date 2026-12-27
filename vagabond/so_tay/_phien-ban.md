@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1101
+- Phân hệ Khách hàng và phân hệ Marketing
+Mới: Sales, Quầy chỉ thấy phân hệ Khách hàng. Việc Marketing (chiến dịch, tin Zalo, bài đăng, quảng cáo) nằm ở phân hệ Marketing riêng. | Phân hệ Khách hàng và phân hệ Marketing
+Việc Marketing: Mở phân hệ Marketing trên trang chủ thay cho Khách hàng & Marketing. | Phân hệ Khách hàng và phân hệ Marketing
+
 ## v1094
 - Tìm mã hàng trong ô chọn: gõ vài chữ đầu
 - Gom mã theo hãng về một mã chung

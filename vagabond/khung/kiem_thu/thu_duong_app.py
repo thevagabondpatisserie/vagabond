@@ -637,4 +637,5 @@ def _giu_duong_phan_he():
 	b = bang_duong()
 	la("đường cũ vẫn mở phân hệ", b.get("phan-he-khach-hang"), "PH:KHG")
 	la("chỉ một đường cho phân hệ này", sorted(s for s, k in b.items() if k == "PH:KHG"), ["phan-he-khach-hang"])
-	la("tên hiển thị mới", dict(PHAN_HE)["KHG"], "Khách hàng & Marketing")
+	la("tên hiển thị mới (v1095 tách Marketing ra phân hệ riêng)", dict(PHAN_HE)["KHG"], "Khách hàng")
+	la("phân hệ Marketing có đường riêng", b.get("phan-he-marketing"), "PH:MKT")

@@ -38,7 +38,7 @@ PR_THEO_NHOM = OrderedDict([
 	("BH", 2), ("GH", 2),
 	("DH", 3), ("SX", 3), ("NK", 3), ("XK", 3), ("KK", 3), ("TM", 3),
 	("KT", 4), ("TC", 4),
-	("KHG", 5), ("BC", 5), ("NS", 5), ("DM", 5), ("KHAC", 5),
+	("KHG", 5), ("MKT", 5), ("BC", 5), ("NS", 5), ("DM", 5), ("KHAC", 5),
 ])
 
 # Màn thuộc khung nền, PR 1 chuyển cùng khung chung.
