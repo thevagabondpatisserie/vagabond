@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1092
+- Ảnh món trong app tự theo ảnh bìa trên web
+Sửa: Đổi ảnh bìa ở thẻ Bánh là ảnh món trong app đổi theo cho mọi size, không còn cảnh web đúng mà app sai như bánh Hannari. | Ảnh món trong app tự theo ảnh bìa trên web
+Việc Marketing: Muốn đổi ảnh bánh thì chỉ sửa ở thẻ Bánh của trình biên tập web, tấm đầu tiên là ảnh bìa. | Ảnh món trong app tự theo ảnh bìa trên web
+
 ## v1085
 - Bếp đếm 10 món mỗi sáng: Đếm hôm nay
 - Ghi sổ phiếu kiểm kê và chọn lý do chênh lệch

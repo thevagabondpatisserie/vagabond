@@ -332,6 +332,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_doi_soat_643,
 	thu_doi_soat_644,
 	thu_banh_web_644,
+	# v1092: ảnh món trong app theo ảnh bìa của thẻ Bánh (Hannari sai ảnh trong app).
+	thu_anh_mon_theo_web_1092,
 	thu_thanh_toan_the_645,
 	thu_don_dau_web_645,
 	thu_uu_dai_vue_645,
