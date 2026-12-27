@@ -143,7 +143,7 @@ async function vdNapDanhSach() {
   ]);
 }
 
-/* v1087 (anh Việt 27/12/2026): Sales, quản lý, kế toán làm giao hàng ngay trên màn Đơn hàng. Màn này còn lại cho
+/* v1090 (anh Việt 27/12/2026): Sales, quản lý, kế toán làm giao hàng ngay trên màn Đơn hàng. Màn này còn lại cho
    nhân viên giao hàng (chỉ thấy đơn của mình) và Thu mua; link cũ của người khác mở thẳng màn mới. */
 async function scrVanDon() {
   if (coQuyenSdd()) { sdd.chon = null; return go(scrSoDonDatTruoc, true); }
@@ -1027,7 +1027,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1087';
+var APPVER = '1090';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }

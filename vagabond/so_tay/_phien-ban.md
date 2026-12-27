@@ -12,13 +12,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1087
+## v1090
 - Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
+- Đơn hàng: sáu ô số nghĩa là gì
 - Đơn hàng: giao nhiều đơn cùng lúc
 - Tạo vận đơn và giao bánh cho khách
 - Gọi xe GreenSM hoặc Ahamove cho vận đơn
 Mới: Vận đơn và Quản lý đơn hàng đặt trước gộp thành một màn Đơn hàng. Mỗi đơn một dòng, có sẵn nút của việc kế tiếp: Phân công, Gọi xe, Khách đã lấy, Gửi lại mã QR. | Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
-Mới: Sáu ô số ở đầu màn cho biết còn mấy đơn cần xử lý, chờ trả tiền, cần phân công, khách tự lấy, đang giao, đã giao; bấm ô nào chỉ còn đơn đó. | Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
+Mới: Sáu ô số ở đầu màn cho biết còn mấy đơn cần xử lý, chờ trả tiền, cần phân công, khách tự lấy, đang giao, đã giao; bấm ô nào chỉ còn đơn đó. | Đơn hàng: sáu ô số nghĩa là gì
 Sửa: Gộp chuyến, Xếp tuyến, In phiếu, Đối soát COD nằm trong nút Giao nhiều đơn. | Đơn hàng: giao nhiều đơn cùng lúc
 Việc Sales / Quầy: Mở Bán hàng, ô Đơn hàng để phân công và theo dõi giao hàng, không cần mở Vận đơn nữa. Nhân viên giao hàng vẫn dùng màn Vận đơn như cũ. | Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
 

@@ -421,11 +421,11 @@ async function scrDonDatTruocCt() {
   });
 }
 
-/* ---------- Màn Đơn hàng (v745 Quản lý đơn hàng đặt trước, v1087 gộp Vận đơn) ----------
+/* ---------- Màn Đơn hàng (v745 Quản lý đơn hàng đặt trước, v1090 gộp Vận đơn) ----------
 
    v745 (anh Việt 08/12/2026): đơn lên cho ngày nào thì nằm trong danh sách đơn của
    điểm bán cho ngày đó, kể cả ngày tương lai và mọi nguồn.
-   v1087 (anh Việt 27/12/2026, chọn phương án A): "quản lý 2 tab riêng... nhìn qua nhìn
+   v1090 (anh Việt 27/12/2026, chọn phương án A): "quản lý 2 tab riêng... nhìn qua nhìn
    lại dễ bị quáng gà". Vận đơn nhập vào đây: mỗi đơn một dòng, thuộc đúng một nhóm việc
    (máy chủ chốt ở so_don_thuan.nhom_viec), nút trên dòng là việc kế tiếp của đơn đó, bấm
    đơn thì giao hàng, món, tiền nằm một chỗ. Nhân viên giao hàng vẫn dùng màn Vận đơn, chỉ
@@ -584,7 +584,7 @@ function sddNut(viec, chu, chinh, them) {
   return '<button type="button" data-sddviec="' + viec + '" style="flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin:0;padding:0 15px;border-radius:999px;font:inherit;font-size:14.5px;font-weight:700;white-space:nowrap;cursor:pointer;' +
     (chinh ? 'background:#0b2a33;color:#fff;border:1.5px solid #0b2a33' : 'background:#fff;color:#0b2a33;border:1.5px solid #cfd6de') + (them || '') + '">' + chu + '</button>';
 }
-/* v821 thẻ đơn kiểu A (anh Việt chọn 15/12/2026), v1087 thêm nút việc kế tiếp: cột giờ tô màu nhóm
+/* v821 thẻ đơn kiểu A (anh Việt chọn 15/12/2026), v1090 thêm nút việc kế tiếp: cột giờ tô màu nhóm
    việc, bên phải khách, ảnh món, món, lời chúc, nơi giao, tiền thu hoặc người giao, nguồn và mã đơn. */
 function sddThe(r, kq) {
   var m = SDD_MAU[r.nhom] || SDD_MAU.gan, v = r.vdo || {}, chon = sdd.chon, vi = chon ? null : sddViec(r), ai = sddNguoiGiao(r);
@@ -935,7 +935,7 @@ function sddMo(r) {
   if (r.man === 'DGQ') return go(function () { return scrDonGiaoQuay(r.diem); });
   if (r.man === 'DDT') { ddtMo = r.mo; return go(scrDonDatTruocCt); }
   if (r.man === 'BSI') { bsiMo = r.mo; return go(scrDonSiWebCt); }
-  /* v1087: mở đúng vận đơn của đơn này, không mở danh sách cả ngày. */
+  /* v1090: mở đúng vận đơn của đơn này, không mở danh sách cả ngày. */
   return sddCoVd(r, function (v) { go(function () { return scrVdView(v.name); }); });
 }
 /* v828 (anh Việt 15/12/2026): chi tiết đơn vẽ lại thành khối, chip, ô điền (kiểu A). Chỉ đơn chat lên

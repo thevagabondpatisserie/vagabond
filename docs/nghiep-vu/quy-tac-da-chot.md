@@ -338,9 +338,9 @@
 - Tiền về thì khách nhận tin Đã nhận tiền (khi quản lý bật tin đó), mỗi đơn một lần cho mỗi số tiền. Ca chốt `thu_hanh_trinh_chat_1082`.
 - Lưu kết nối kênh chỉ gửi ô vừa đổi: màn mở từ lâu không được ghi đè công tắc người khác vừa bật.
 
-## Một màn Đơn hàng, gộp Vận đơn (anh Việt chọn phương án A ngày 27/12/2026 08:33, v1087)
+## Một màn Đơn hàng, gộp Vận đơn (anh Việt chọn phương án A ngày 27/12/2026 08:33, v1090)
 - "Quản lý 2 tab riêng... nhìn qua nhìn lại dễ bị quáng gà lắm". Vận đơn gộp vào Quản lý đơn hàng đặt trước, đổi tên thành Đơn hàng. Không làm lại danh sách vận đơn thứ hai cho Sales, quản lý, Kế toán.
 - Mỗi đơn một dòng, đúng một nhóm việc (một nguồn `so_don_thuan.nhom_viec`), trên dòng chỉ có một nút là việc kế tiếp (`sddViec`).
 - Đơn mã VGB sửa ngay trên màn. Đơn Pancake cũ phân công, gọi xe, thu tiền ở đây, nội dung vẫn sửa trên Pancake.
 - Nhân viên giao hàng giữ màn Vận đơn, chỉ thấy đơn của mình.
-- Gộp chuyến, Xếp tuyến, In phiếu, Đối soát COD nằm trong nút Giao nhiều đơn. Ca chốt `thu_mot_man_don_hang_1087`.
+- Gộp chuyến, Xếp tuyến, In phiếu, Đối soát COD nằm trong nút Giao nhiều đơn. Ca chốt `thu_mot_man_don_hang_1090`.

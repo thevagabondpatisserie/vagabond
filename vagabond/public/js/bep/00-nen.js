@@ -281,7 +281,7 @@ html.ui-b .hd-luoi .hd-chip.hd-do.on{background:#d93a2f;border-color:#d93a2f;col
 .buoc .xong .t{color:#027a48}
 .buoc .loi .t{color:#b42318;font-weight:700}
 .buoc .n{font-size:13px;font-weight:800;color:#344054;margin-top:2px}
-/* v1087: màn Đơn hàng. Máy tính chia hai cột, đơn đang xem đứng yên bên phải khi cuộn danh sách. */
+/* v1090: màn Đơn hàng. Máy tính chia hai cột, đơn đang xem đứng yên bên phải khi cuộn danh sách. */
 .sdd-so{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .sdd-nut{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
 .sdd-nut>button{padding:0 6px!important;white-space:normal!important;line-height:1.2}

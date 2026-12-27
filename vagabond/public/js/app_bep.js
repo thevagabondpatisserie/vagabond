@@ -2627,7 +2627,7 @@ html.ui-b .hd-luoi .hd-chip.hd-do.on{background:#d93a2f;border-color:#d93a2f;col
 .buoc .xong .t{color:#027a48}
 .buoc .loi .t{color:#b42318;font-weight:700}
 .buoc .n{font-size:13px;font-weight:800;color:#344054;margin-top:2px}
-/* v1087: màn Đơn hàng. Máy tính chia hai cột, đơn đang xem đứng yên bên phải khi cuộn danh sách. */
+/* v1090: màn Đơn hàng. Máy tính chia hai cột, đơn đang xem đứng yên bên phải khi cuộn danh sách. */
 .sdd-so{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .sdd-nut{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
 .sdd-nut>button{padding:0 6px!important;white-space:normal!important;line-height:1.2}
@@ -5459,7 +5459,7 @@ async function tcDungHtml(can) {
   }
   if (isSales() || hasRole('Shipper') || hasRole('Accounts User') || hasRole('Purchase User')) {
     html += '<div class="sec">Giao hàng</div><div class="card">'
-      /* v1087: Vận đơn gộp vào màn Đơn hàng. Sales đã có ô đó ở Bán hàng nên không lặp ở đây; kế toán, quản lý thấy
+      /* v1090: Vận đơn gộp vào màn Đơn hàng. Sales đã có ô đó ở Bán hàng nên không lặp ở đây; kế toán, quản lý thấy
          ô Đơn hàng; nhân viên giao hàng và Thu mua giữ ô Vận đơn. */
       + (!coQuyenSdd() ? card('🛵', 'Vận đơn', 'Đơn cần giao, nhận đơn, ảnh giao, ký nhận', 0, 'VD')
         : isSales() ? '' : card('📒', 'Đơn hàng', 'Mọi đơn của mọi nguồn: phân công giao, gọi xe, thu tiền, sửa đơn', 0, 'QLDT'))
@@ -6726,7 +6726,7 @@ var VGB_GHIM_NAP = null;
    loc thi la xoa ghim cua nguoi ta chi vi mang cham. VGB_KHUNG_CO con null
    nghia la CHUA BIET, khac han voi biet va tra ve rong. */
 function vgbLocGhim(ds) {
-  /* v1087: ô Vận đơn đã gộp vào Đơn hàng, ghim cũ của Sales, kế toán theo sang ô mới. */
+  /* v1090: ô Vận đơn đã gộp vào Đơn hàng, ghim cũ của Sales, kế toán theo sang ô mới. */
   if (typeof coQuyenSdd === 'function' && coQuyenSdd()) ds = (ds || []).map(function (k) { return k === 'VD' ? 'QLDT' : k; });
   return vgbChuanGhim(ds, VGB_KHUNG_CO ? function (k) { return !!VGB_HUB[k]; } : null);
 }
@@ -30792,7 +30792,7 @@ async function vdNapDanhSach() {
   ]);
 }
 
-/* v1087 (anh Việt 27/12/2026): Sales, quản lý, kế toán làm giao hàng ngay trên màn Đơn hàng. Màn này còn lại cho
+/* v1090 (anh Việt 27/12/2026): Sales, quản lý, kế toán làm giao hàng ngay trên màn Đơn hàng. Màn này còn lại cho
    nhân viên giao hàng (chỉ thấy đơn của mình) và Thu mua; link cũ của người khác mở thẳng màn mới. */
 async function scrVanDon() {
   if (coQuyenSdd()) { sdd.chon = null; return go(scrSoDonDatTruoc, true); }
@@ -31676,7 +31676,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1087';
+var APPVER = '1090';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -83119,11 +83119,11 @@ async function scrDonDatTruocCt() {
   });
 }
 
-/* ---------- Màn Đơn hàng (v745 Quản lý đơn hàng đặt trước, v1087 gộp Vận đơn) ----------
+/* ---------- Màn Đơn hàng (v745 Quản lý đơn hàng đặt trước, v1090 gộp Vận đơn) ----------
 
    v745 (anh Việt 08/12/2026): đơn lên cho ngày nào thì nằm trong danh sách đơn của
    điểm bán cho ngày đó, kể cả ngày tương lai và mọi nguồn.
-   v1087 (anh Việt 27/12/2026, chọn phương án A): "quản lý 2 tab riêng... nhìn qua nhìn
+   v1090 (anh Việt 27/12/2026, chọn phương án A): "quản lý 2 tab riêng... nhìn qua nhìn
    lại dễ bị quáng gà". Vận đơn nhập vào đây: mỗi đơn một dòng, thuộc đúng một nhóm việc
    (máy chủ chốt ở so_don_thuan.nhom_viec), nút trên dòng là việc kế tiếp của đơn đó, bấm
    đơn thì giao hàng, món, tiền nằm một chỗ. Nhân viên giao hàng vẫn dùng màn Vận đơn, chỉ
@@ -83282,7 +83282,7 @@ function sddNut(viec, chu, chinh, them) {
   return '<button type="button" data-sddviec="' + viec + '" style="flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin:0;padding:0 15px;border-radius:999px;font:inherit;font-size:14.5px;font-weight:700;white-space:nowrap;cursor:pointer;' +
     (chinh ? 'background:#0b2a33;color:#fff;border:1.5px solid #0b2a33' : 'background:#fff;color:#0b2a33;border:1.5px solid #cfd6de') + (them || '') + '">' + chu + '</button>';
 }
-/* v821 thẻ đơn kiểu A (anh Việt chọn 15/12/2026), v1087 thêm nút việc kế tiếp: cột giờ tô màu nhóm
+/* v821 thẻ đơn kiểu A (anh Việt chọn 15/12/2026), v1090 thêm nút việc kế tiếp: cột giờ tô màu nhóm
    việc, bên phải khách, ảnh món, món, lời chúc, nơi giao, tiền thu hoặc người giao, nguồn và mã đơn. */
 function sddThe(r, kq) {
   var m = SDD_MAU[r.nhom] || SDD_MAU.gan, v = r.vdo || {}, chon = sdd.chon, vi = chon ? null : sddViec(r), ai = sddNguoiGiao(r);
@@ -83633,7 +83633,7 @@ function sddMo(r) {
   if (r.man === 'DGQ') return go(function () { return scrDonGiaoQuay(r.diem); });
   if (r.man === 'DDT') { ddtMo = r.mo; return go(scrDonDatTruocCt); }
   if (r.man === 'BSI') { bsiMo = r.mo; return go(scrDonSiWebCt); }
-  /* v1087: mở đúng vận đơn của đơn này, không mở danh sách cả ngày. */
+  /* v1090: mở đúng vận đơn của đơn này, không mở danh sách cả ngày. */
   return sddCoVd(r, function (v) { go(function () { return scrVdView(v.name); }); });
 }
 /* v828 (anh Việt 15/12/2026): chi tiết đơn vẽ lại thành khối, chip, ô điền (kiểu A). Chỉ đơn chat lên

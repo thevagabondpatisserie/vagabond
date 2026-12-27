@@ -1211,13 +1211,13 @@ Từ khoá: vận đơn, giao hàng, shipper, book xe, Ahamove, GreenSM, gộp c
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales (phân công); nhân viên giao hàng (giao) | Sales: Bán hàng, ô Đơn hàng. Nhân viên giao hàng: Vận đơn (/van-don) | [[Phân công]], [[Tạo vận đơn]] |
+| Sales; nhân viên giao hàng | Đơn hàng (Sales); Vận đơn (nhân viên giao hàng) | [[Phân công]], [[Tạo vận đơn]] |
 
 **Các bước (Sales)**
-1. Đơn đặt trước đã có sẵn ở ô Đơn hàng: bấm [[Phân công]] ngay trên dòng. Giao món không có đơn thì bấm [[Giao nhiều đơn]], chọn Tạo vận đơn tay, bấm [[Lấy từ hoá đơn]] để tự điền khách và địa chỉ.
+1. Đơn đặt trước: vào ô Đơn hàng, bấm [[Phân công]] trên dòng. Món không có đơn: bấm [[Giao nhiều đơn]], Tạo vận đơn tay, [[Lấy từ hoá đơn]].
 2. Gõ địa chỉ rồi chọn gợi ý để lưu toạ độ. Gõ tiền thu hộ COD (0 nếu đã thanh toán).
 3. Chọn ngày, khung giờ, kênh giao (Shipper nội bộ, Ahamove, GreenSM, BE, Grab, Lalamove, Khách tự lấy). Bấm [[Tạo vận đơn]].
-4. Gom đơn cho một người giao: [[Giao nhiều đơn]], chọn Gộp chuyến. Xếp tuyến, in phiếu cũng ở nút này.
+4. Gộp chuyến, xếp tuyến, in phiếu: nút [[Giao nhiều đơn]].
 5. Book xe ngoài: mở đơn, bấm [[Book xe app]]; chi phí thực tế bấm [[Nhập phí]].
 
 **Các bước (shipper)**
@@ -1230,13 +1230,12 @@ Từ khoá: vận đơn, giao hàng, shipper, book xe, Ahamove, GreenSM, gộp c
 | Máy báo | Cách gỡ |
 |---|---|
 | Chỉ sales tạo được vận đơn | Nhờ Sales tạo |
-| Chưa có tài khoản nào gắn role Shipper | Anh Việt tạo tài khoản shipper trước |
+| Chưa có tài khoản nào gắn role Shipper | Báo quản trị hệ thống |
 | Pancake chưa nhận được, sales kiểm lại | Sales kiểm trạng thái đơn trên Pancake |
 
 **Lưu ý**
 - Khách sửa đơn trên Pancake thì vận đơn tự cập nhật, 5 phút một lần.
 - Tài xế Ahamove huỷ, giao không được: nhóm Zalo Bán hàng nhận tin, vận đơn về Chờ giao.
-- Từ v708: ghi chú in hiện đủ cả câu. Giao diện mới trên điện thoại: COD, bản đồ, [[Phân công]] ở hàng dưới cùng của đơn.
 
 ## Shipper chỉ thấy vận đơn của mình
 Từ khoá: shipper thấy hết đơn, vận đơn của tôi, không mở được đơn, đơn người khác, phân công giao hàng, quyền shipper
@@ -1286,10 +1285,8 @@ Từ khoá: gọi xe, book xe, đặt xe, GreenSM, Xanh SM, GSM, Ahamove, xem gi
 |---|---|---|
 | Sales | Bán hàng, ô Đơn hàng | [[Xem giá]], [[Gọi xe]] |
 
-GreenSM bắt xem cước trước rồi mới gọi được tài xế.
-
 **Các bước**
-1. Ở ô Đơn hàng, mở đơn, bấm [[🚕 Gọi xe]] rồi chọn hãng. Hoặc mở chi tiết vận đơn, bấm [[Book xe app]]. Đơn để khách lấy ở quầy thì nút ghi Book xe chở ra <tên điểm>.
+1. Ở ô Đơn hàng, mở đơn, bấm [[🚕 Gọi xe]], chọn hãng; hoặc mở chi tiết vận đơn, bấm [[Book xe app]]. Đơn để khách lấy ở quầy thì nút ghi Book xe chở ra <tên điểm>.
 2. Chọn [[GreenSM (xem giá rồi gọi xe)]]. Hoặc bấm [[Phân công]], chọn GreenSM hay Ahamove.
 3. Chọn Loại xe, tích Dịch vụ thêm nếu cần (tính thêm tiền).
 4. Bấm [[Xem giá]], đọc Cước.
@@ -3708,15 +3705,6 @@ Màn này gộp Vận đơn và Quản lý đơn hàng đặt trước. Nhân vi
 4. Bấm vào đơn để xem giao hàng, món, tiền, sửa đơn. Trên máy tính, đơn mở ở bên phải, danh sách vẫn còn.
 5. Bấm Cần chuẩn bị để xem tổng từng loại bánh.
 
-| Ô số | Đơn nào nằm ở đây |
-|---|---|
-| Cần xử lý | Không giao được, thiếu thông tin, chờ quầy xác nhận |
-| Chờ trả tiền | Chọn chuyển khoản hoặc thẻ mà tiền chưa về |
-| Cần phân công | Chưa có người giao |
-| Khách tự lấy | Chờ khách tới lấy |
-| Đang giao | Đã có người giao hoặc đã gọi xe |
-| Đã giao | Xong |
-
 **Đơn nằm ở điểm nào**
 | Nguồn | Điểm bán |
 |---|---|
@@ -3731,6 +3719,28 @@ Màn này gộp Vận đơn và Quản lý đơn hàng đặt trước. Nhân vi
 - Đơn chưa biết điểm nằm ở chip Chưa rõ điểm.
 - Lọc không ra đơn: câu báo ghi đúng phạm vi đang lọc.
 - Đơn Pancake ngày xa về sau tối đa 30 phút.
+
+## Đơn hàng: sáu ô số nghĩa là gì
+Từ khoá: cần xử lý, chờ trả tiền, cần phân công, khách tự lấy, đang giao, đã giao, đơn huỷ, còn phải làm
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quản lý cửa hàng, Kế toán, giám đốc | Bán hàng, ô Đơn hàng | Sáu ô số ở đầu màn |
+
+**Các bước**
+1. Bấm một ô số: danh sách chỉ còn đơn của ô đó. Bấm lại để xem đủ.
+2. Làm xong việc của đơn thì đơn tự sang ô kế tiếp.
+
+| Ô số | Đơn nào nằm ở đây |
+|---|---|
+| Cần xử lý | Không giao được, thiếu thông tin, chờ quầy xác nhận |
+| Chờ trả tiền | Chọn chuyển khoản hoặc thẻ mà tiền chưa về |
+| Cần phân công | Chưa có người giao |
+| Khách tự lấy | Chờ khách tới lấy |
+| Đang giao | Đã có người giao hoặc đã gọi xe |
+| Đã giao | Xong |
+
+**Lưu ý**
 - Cần chuẩn bị và Còn thu chỉ tính đơn chưa giao.
 - Đơn đã huỷ và chuyến chở hàng giữa các kho: chọn ở chip Trạng thái, chip Nguồn.
 
