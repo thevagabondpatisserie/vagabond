@@ -20,7 +20,8 @@ const {chromium} = require('playwright');
       if (!dangNhap.ok()) throw new Error('Không đăng nhập được site CI: ' + dangNhap.status());
       await canh.tracing.start({screenshots: true, snapshots: true});
       for (const [duong, nhan, sanSang] of [
-        ['van-don', 'Vận đơn', '#vdDate'],
+        // v1097: người có quyền Bán hàng, Kế toán mở link Vận đơn thì vào màn Đơn hàng.
+        ['van-don', 'Đơn hàng', '#sddNhieu'],
         ['ho-so-thanh-toan', 'Hồ sơ', '#hsTimO'],
         ['san-xuat', 'Lệnh sản xuất', '#mNoBom'],
         ['don-mua-hang', 'Đơn mua', '#poTim'],

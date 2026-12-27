@@ -1211,17 +1211,17 @@ Từ khoá: vận đơn, giao hàng, shipper, book xe, Ahamove, GreenSM, gộp c
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales (tạo, phân công); shipper (giao) | Vận đơn (/van-don) | [[Tạo vận đơn]] |
+| Sales; nhân viên giao hàng | Đơn hàng (Sales); Vận đơn (nhân viên giao hàng) | [[Phân công]], [[Tạo vận đơn]] |
 
 **Các bước (Sales)**
-1. Vào Vận đơn, bấm thêm mới. Bấm [[Lấy từ hoá đơn]] để tự điền khách và địa chỉ.
+1. Đơn đặt trước: vào ô Đơn hàng, bấm [[Phân công]] trên dòng. Món không có đơn: bấm [[Giao nhiều đơn]], Tạo vận đơn tay, [[Lấy từ hoá đơn]].
 2. Gõ địa chỉ rồi chọn gợi ý để lưu toạ độ. Gõ tiền thu hộ COD (0 nếu đã thanh toán).
 3. Chọn ngày, khung giờ, kênh giao (Shipper nội bộ, Ahamove, GreenSM, BE, Grab, Lalamove, Khách tự lấy). Bấm [[Tạo vận đơn]].
-4. Gom đơn cho một shipper: [[Gộp chuyến]], chọn đơn, chọn shipper. Có thêm [[Xếp tuyến]], [[In đơn]].
+4. Gộp chuyến, xếp tuyến, in phiếu: nút [[Giao nhiều đơn]].
 5. Book xe ngoài: mở đơn, bấm [[Book xe app]]; chi phí thực tế bấm [[Nhập phí]].
 
 **Các bước (shipper)**
-1. Mở đơn, bấm [[Nhận đơn]].
+1. Mở đơn, bấm [[Nhận đơn]]. Trước khi đi, bấm [[Kiểm hộp, chụp ảnh]].
 2. Giao xong bấm [[Đã giao]], chụp ảnh.
 3. Mời khách ký ở [[Khách ký nhận]], hoặc [[Khách không ký]] kèm lý do.
 4. Không giao được: bấm [[Không giao được]], ghi lý do.
@@ -1230,13 +1230,12 @@ Từ khoá: vận đơn, giao hàng, shipper, book xe, Ahamove, GreenSM, gộp c
 | Máy báo | Cách gỡ |
 |---|---|
 | Chỉ sales tạo được vận đơn | Nhờ Sales tạo |
-| Chưa có tài khoản nào gắn role Shipper | Anh Việt tạo tài khoản shipper trước |
+| Chưa có tài khoản nhân viên giao hàng nào | Báo quản trị hệ thống |
 | Pancake chưa nhận được, sales kiểm lại | Sales kiểm trạng thái đơn trên Pancake |
 
 **Lưu ý**
 - Khách sửa đơn trên Pancake thì vận đơn tự cập nhật, 5 phút một lần.
 - Tài xế Ahamove huỷ, giao không được: nhóm Zalo Bán hàng nhận tin, vận đơn về Chờ giao.
-- Từ v708: ghi chú in hiện đủ cả câu. Giao diện mới trên điện thoại: COD, bản đồ, [[Phân công]] ở hàng dưới cùng của đơn.
 
 ## Shipper chỉ thấy vận đơn của mình
 Từ khoá: shipper thấy hết đơn, vận đơn của tôi, không mở được đơn, đơn người khác, phân công giao hàng, quyền shipper
@@ -1284,12 +1283,10 @@ Từ khoá: gọi xe, book xe, đặt xe, GreenSM, Xanh SM, GSM, Ahamove, xem gi
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Vận đơn (/van-don) | [[Xem giá]], [[Gọi xe]] |
-
-GreenSM bắt xem cước trước rồi mới gọi được tài xế.
+| Sales | Bán hàng, ô Đơn hàng | [[Xem giá]], [[Gọi xe]] |
 
 **Các bước**
-1. Mở vận đơn, bấm [[Book xe app]]. Đơn để khách lấy ở quầy thì nút ghi Book xe chở ra <tên điểm>.
+1. Ở ô Đơn hàng, mở đơn, bấm [[🚕 Gọi xe]], chọn hãng; hoặc mở chi tiết vận đơn, bấm [[Book xe app]]. Đơn để khách lấy ở quầy thì nút ghi Book xe chở ra <tên điểm>.
 2. Chọn [[GreenSM (xem giá rồi gọi xe)]]. Hoặc bấm [[Phân công]], chọn GreenSM hay Ahamove.
 3. Chọn Loại xe, tích Dịch vụ thêm nếu cần (tính thêm tiền).
 4. Bấm [[Xem giá]], đọc Cước.
@@ -1317,7 +1314,7 @@ Từ khoá: COD, thu hộ, tiền shipper nộp, đối soát COD, nộp tiền 
 | Sales, kế toán | Đối soát COD (/doi-soat-cod) | [[Đã nhận đủ]] |
 
 **Các bước**
-1. Mở Đối soát COD (hoặc nút [[Đối soát COD]] trên Vận đơn), chọn ngày.
+1. Mở Đối soát COD (hoặc nút [[Giao nhiều đơn]] ở ô Đơn hàng), chọn ngày.
 2. Xem từng shipper: tổng COD phải nộp, còn chưa nộp về.
 3. Nhận đủ tiền thì bấm nút [[Đã nhận đủ]] ... đ từ tên shipper, xác nhận.
 
@@ -1325,7 +1322,7 @@ Từ khoá: COD, thu hộ, tiền shipper nộp, đối soát COD, nộp tiền 
 - Lập vận đơn mà máy báo Chưa đọc được đơn trên Pancake: chờ một phút rồi lập lại, hoặc gõ số tiền thu hộ. Khách đã trả đủ thì chọn lại phương thức thanh toán trên hoá đơn trước.
 - Bấm xong, mọi đơn Đã giao của shipper đó trong ngày được đánh dấu đã đối soát.
 - Đơn ghi chưa chọn phương thức thì con số còn có thể sai: vào Doanh số sửa đơn rồi mở lại màn.
-- Khách cọc trước: màn Vận đơn ghi đúng phần còn lại phải thu. Đối soát COD ghi "khách cọc trước" thì hỏi nhân viên giao hàng đã thu phần đó chưa.
+- Khách cọc trước: màn Đơn hàng ghi đúng phần còn lại phải thu. Đối soát COD ghi "khách cọc trước" thì hỏi nhân viên giao hàng đã thu phần đó chưa.
 
 ## Khai chi phí xăng xe, sửa xe, phí book app
 Từ khoá: xăng xe, sửa xe, chi phí giao hàng, hoàn ứng shipper, phí book app, phí Ahamove, công tác phí, chi phí vận đơn
@@ -2461,7 +2458,7 @@ Từ khoá: đơn bánh thiết kế riêng, đơn đặt trước, bánh thiế
 |---|---|---|
 | Thu ngân, Sales | Đơn bánh thiết kế riêng | [[Thu phần còn lại]], [[Giao bánh và xuất hoá đơn]] |
 
-Theo dõi cọc, thu phần còn lại, giao bánh của đơn bánh thiết kế riêng khách đặt và cọc trên web. Ô nằm ở phân hệ Bán hàng, nhóm Đơn khách (bản v914 đổi tên từ "Đơn đặt trước" cho khỏi trùng với Quản lý đơn hàng đặt trước). Mọi đơn khác theo ngày nhận xem ở màn Quản lý đơn hàng đặt trước.
+Theo dõi cọc, thu phần còn lại, giao bánh của đơn bánh thiết kế riêng khách đặt và cọc trên web. Ô nằm ở phân hệ Bán hàng, nhóm Đơn khách (bản v914 đổi tên từ "Đơn đặt trước" cho khỏi trùng với màn Đơn hàng). Mọi đơn khác theo ngày nhận xem ở màn Đơn hàng.
 
 **Các bước**
 1. Mở Đơn bánh thiết kế riêng, bấm một đơn để xem Chi tiết đơn đặt trước.
@@ -3728,14 +3725,14 @@ Từ khoá: huỷ đơn, đơn huỷ Pancake, huỷ trên POS, mã QR còn hiệ
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Pancake POS, Chat tư vấn khách, Quản lý đơn hàng đặt trước | Hủy đơn (trên Pancake POS) |
+| Sales | Pancake POS, Chat tư vấn khách, Đơn hàng | Hủy đơn (trên Pancake POS) |
 | Quản lý Sales, quản trị | Đơn đã huỷ chờ hoàn | [[Đồng bộ Pancake]] |
 
 **Các bước**
 1. Huỷ đơn trên Pancake POS như thường. Không cần huỷ riêng ở Chat.
 2. Trong 30 phút (bấm [[Đồng bộ Pancake]] ở màn Đơn đã huỷ chờ hoàn để kéo ngay), máy ghi Đã huỷ cho đơn lên từ Chat tư vấn khách, kể cả đơn khách tự lấy chưa có vận đơn. Chip tiền đổi thành Đã huỷ, nút Gửi QR ẩn.
 3. Mã QR chưa thu của đúng đơn tự huỷ: khách mở link thấy yêu cầu đã huỷ. Mã đã thu giữ nguyên.
-4. Quản lý đơn hàng đặt trước bỏ đơn khỏi Cần chuẩn bị, dòng "Cần thu khi giao" ghi "Đơn đã huỷ, không thu".
+4. Màn Đơn hàng bỏ đơn khỏi Cần chuẩn bị, dòng tiền thu ghi "Đơn đã huỷ, không thu".
 
 **Lưu ý**
 - Khách chuyển tiền vào mã cũ sau khi huỷ: tiền vào màn Đơn đã huỷ chờ hoàn, trạng thái Chờ hoàn. Máy không tự đảo sổ.
@@ -3850,22 +3847,21 @@ Từ khoá: bộ đề, chấm trợ lý, so mô hình, Muse Ember, Meta Model A
 **Lưu ý**
 - Câu gửi khách thật vẫn dùng mô hình đang chọn ở Cài đặt chung.
 
-## Quản lý đơn hàng đặt trước: mọi đơn theo ngày nhận và điểm bán
-Từ khoá: đơn đặt trước, đơn tương lai, đơn ngày mai, đơn của điểm bán, sổ đơn, danh sách đơn, đơn web, đơn chat, cần chuẩn bị bao nhiêu bánh
+## Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
+Từ khoá: đơn hàng, quản lý đơn hàng đặt trước, vận đơn, đơn đặt trước, đơn ngày mai, đơn của điểm bán, phân công, đang giao, chờ trả tiền, cần chuẩn bị bao nhiêu bánh
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, quản lý cửa hàng, Kế toán, giám đốc | Bán hàng, ô Quản lý đơn hàng đặt trước | [[Mở ...]] |
+| Sales, quản lý cửa hàng, Kế toán, giám đốc | Bán hàng, ô Đơn hàng | [[Phân công]], [[Gọi xe]], [[Khách đã lấy]] |
 
-Mọi đơn có ngày nhận nằm đúng ngày nhận, kể cả ngày xa. Đơn chat ERP sửa ngay trên màn; đơn khác xử lý ở màn gốc.
+Màn này gộp Vận đơn và Quản lý đơn hàng đặt trước. Nhân viên giao hàng vẫn dùng màn Vận đơn, chỉ thấy đơn của mình.
 
 **Các bước**
-1. Bán hàng, bấm ô Quản lý đơn hàng đặt trước (dưới Chat tư vấn khách).
-2. Chọn chip điểm bán (máy nhớ), rồi chip ngày. Chip Trễ giao: đã qua ngày nhận mà chưa giao xong.
-3. Số to đầu màn là đơn còn phải làm (chưa giao, chưa huỷ); dòng dưới là tổng của ngày, điểm, nguồn đang xem.
-4. Cần chuẩn bị và Cần thu khi giao chỉ tính đơn chưa giao (cả Cần xử lý).
-5. Mỗi đơn: cột giờ tô màu trạng thái; khách, món, ✍️ lời chúc, nơi giao, 💵 tiền thu.
-6. Bấm một đơn (có Sales phụ trách), rồi [[Mở ...]] để xử lý.
+1. Bán hàng, bấm ô Đơn hàng. Màn mở sẵn đơn hôm nay; đổi điểm bán, ngày, nguồn, người giao ở hàng chip. Khách hỏi đơn ngày khác: gõ tên, số điện thoại hoặc mã ở ô tìm, không cần đổi ngày.
+2. Bấm một trong sáu ô số để chỉ xem nhóm đó, bấm lại để xem đủ.
+3. Bấm nút trên dòng để làm việc kế tiếp. Đơn Pancake cũng phân công, gọi xe, thu tiền ở đây.
+4. Bấm vào đơn để xem giao hàng, món, tiền, sửa đơn. Trên máy tính, đơn mở ở bên phải, danh sách vẫn còn.
+5. Bấm Cần chuẩn bị để xem tổng từng loại bánh.
 
 **Đơn nằm ở điểm nào**
 | Nguồn | Điểm bán |
@@ -3873,7 +3869,7 @@ Mọi đơn có ngày nhận nằm đúng ngày nhận, kể cả ngày xa. Đơ
 | Chat tư vấn khách | Cửa hàng chọn ở thẻ Tạo đơn |
 | Web tự lấy | Điểm khách chọn |
 | Web giao tận nơi | District 1 (mặc định), đổi ở bánh răng của màn |
-| Pancake | Điểm pickup ở Vận đơn, hoặc cửa hàng trong ghi chú |
+| Pancake | Điểm khách lấy, hoặc cửa hàng trong ghi chú |
 | Thiết kế riêng | Điểm nhận khách chọn |
 | Sỉ web | Chưa gắn điểm |
 
@@ -3881,21 +3877,89 @@ Mọi đơn có ngày nhận nằm đúng ngày nhận, kể cả ngày xa. Đơ
 - Đơn chưa biết điểm nằm ở chip Chưa rõ điểm.
 - Lọc không ra đơn: câu báo ghi đúng phạm vi đang lọc.
 - Đơn Pancake ngày xa về sau tối đa 30 phút.
-- Vàng Chờ thanh toán: chọn chuyển khoản hoặc thẻ mà chưa thấy tiền về.
+
+## Đơn hàng: sáu ô số nghĩa là gì
+Từ khoá: cần xử lý, chờ trả tiền, cần phân công, khách tự lấy, đang giao, đã giao, đơn huỷ, còn phải làm
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quản lý cửa hàng, Kế toán, giám đốc | Bán hàng, ô Đơn hàng | Sáu ô số ở đầu màn |
+
+**Các bước**
+1. Bấm một ô số: danh sách chỉ còn đơn của ô đó. Bấm lại để xem đủ.
+2. Làm xong việc của đơn thì đơn tự sang ô kế tiếp.
+
+| Ô số | Đơn nào nằm ở đây |
+|---|---|
+| Cần xử lý | Không giao được, thiếu thông tin, chờ quầy xác nhận |
+| Chờ trả tiền | Chọn chuyển khoản hoặc thẻ mà tiền chưa về |
+| Cần phân công | Chưa có người giao |
+| Khách tự lấy | Chờ khách tới lấy |
+| Đang giao | Đã có người giao hoặc đã gọi xe |
+| Đã giao | Xong |
+
+**Lưu ý**
+- Cần chuẩn bị và Còn thu chỉ tính đơn chưa giao.
+- Đơn đã huỷ và chuyến chở hàng giữa các kho: chọn ở chip Trạng thái, chip Nguồn.
+
+## Đơn hàng: dấu nhắc để không nhầm đơn
+Từ khoá: nhầm đơn, nhầm khách, nhầm bánh, trùng tên, cùng số điện thoại, đổi giờ, đổi địa chỉ, kiểm hộp, đã báo, sắp tới giờ, chưa có người giao, phân công đè
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quầy; nhân viên giao hàng | Đơn hàng; Vận đơn (nhân viên giao hàng) | [[Kiểm hộp]], [[Đã báo người giao]], [[Đúng rồi, khách đã lấy]] |
+
+**Các bước**
+1. Đơn ghi "Còn 40 phút, chưa có người giao" nằm đầu danh sách: phân công trước.
+2. Đơn ghi "Đổi sau khi phân công": mở đơn xem cũ và mới, báo người giao, bấm [[Đã báo người giao]].
+3. Khách tới lấy: bấm [[Khách đã lấy]], hỏi bốn số cuối điện thoại, so món và lời chúc, rồi bấm [[Đúng rồi, khách đã lấy]].
+4. Trước khi bánh rời tiệm: bấm [[Kiểm hộp]], tích từng dòng, chụp một ảnh hộp.
+
+| Dấu trên đơn | Nghĩa là |
+|---|---|
+| 2 đơn cùng số | Một khách đặt nhiều đơn trong ngày |
+| Trùng tên khách | Hai khách tên giống nhau, nhìn bốn số cuối để phân biệt |
+| Đổi sau khi phân công, in phiếu | Giờ, địa chỉ, món, lời chúc hoặc tiền thu đã khác |
+| Bánh đổi sau khi kiểm hộp | Mở hộp kiểm lại |
+
+**Lưu ý**
+- Màn tự cập nhật mỗi phút. Đang chọn đơn, đang gõ thì màn để yên.
+- Đơn vừa có người khác phân công thì màn hỏi lại, ghi đang giao cho ai. Muốn đổi thì bấm [[Vẫn đổi]].
+- Mọi dấu chỉ để nhắc. Nhân viên giao hàng gấp vẫn bấm được [[Bỏ qua, đi giao luôn]].
+- Đơn phân công trước ngày có tính năng này thì không có dấu đổi.
+- Lọc riêng các đơn này ở chip Dấu hiệu. Ảnh kiểm hộp tự xoá cùng lúc với ảnh giao hàng.
+
+## Đơn hàng: giao nhiều đơn cùng lúc
+Từ khoá: gộp chuyến, xếp tuyến, in vận đơn, in nhiều đơn, đối soát COD, đồng bộ Pancake, tạo vận đơn tay
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales; Kế toán (đối soát) | Bán hàng, ô Đơn hàng | [[Giao nhiều đơn]] |
+
+**Các bước**
+1. Chọn ngày ở chip ngày, bấm [[Giao nhiều đơn]] ở đáy màn.
+2. Gộp chuyến: bấm từng đơn cùng ngày, bấm nút Gộp ở đáy, chọn người giao.
+3. In phiếu giao hàng: bấm từng đơn rồi bấm nút In ở đáy. Muốn lấy hết: bấm [[Chọn tất cả]]; chọn lại từ đầu: [[Bỏ chọn tất cả]].
+4. Xếp tuyến, Đối soát COD, Cập nhật đơn làm cho đúng ngày ghi trên nút.
+5. Tạo vận đơn tay (Sales): lấy sẵn ngày đang xem, dùng khi giao món không có đơn trên hệ thống.
+
+**Lưu ý**
+- Đơn vừa đặt chưa chọn được: bấm Cập nhật đơn rồi chọn lại.
+- Đơn đã giao, đơn khác ngày không gộp chung chuyến được.
 
 ## Mọi đơn thành đơn đặt trước ERP, nối yêu cầu sản xuất
 Từ khoá: đơn đặt trước ERP, công tắc 100% đơn, đơn Pancake vào ERP, gợi ý YCSX, yêu cầu sản xuất
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Quản trị hệ thống bật; Sales, quản lý cửa hàng dùng | Kết nối kênh; Quản lý đơn hàng đặt trước; Phiếu yêu cầu sản xuất | [[Gợi ý từ hệ thống]] |
+| Quản trị hệ thống bật; Sales, quản lý cửa hàng dùng | Kết nối kênh; Đơn hàng; Phiếu yêu cầu sản xuất | [[Gợi ý từ hệ thống]] |
 
 Bật công tắc thì đơn web, đơn chat, đơn tặng, đơn lên tay trên Pancake đều có một đơn đặt trước trong ERP. Sales vẫn lên và sửa đơn như cũ; đơn ERP tự đổi theo Pancake.
 
 **Các bước**
 1. Quản trị hệ thống: Chat tư vấn khách, bánh răng, mục Kết nối kênh, bật "Mọi đơn thành đơn đặt trước ERP", bấm [[Lưu kết nối]]. Đơn hôm nay, ngày mai vào trong khoảng 5 phút; đơn 30 ngày tới vào dần trong vài giờ.
 2. Lập Phiếu yêu cầu sản xuất cho ngày cần, bấm [[Gợi ý từ hệ thống]], [[Thêm vào phiếu]] rồi gửi bếp. Các đơn của những món đó thành Đã lên YCSX.
-3. Mở Quản lý đơn hàng đặt trước, bấm chip YCSX: xem đơn Chưa lên, Đã lên, Đổi sau YCSX, Chưa vào ERP.
+3. Mở màn Đơn hàng, bấm chip YCSX: xem đơn Chưa lên, Đã lên, Đổi sau YCSX, Chưa vào ERP.
 
 **Lưu ý**
 - Kiểm bánh, Vận đơn, hoá đơn chạy như cũ, không trừ bánh hai lần. Đơn đặt trước ERP chưa ghi doanh thu.
@@ -3907,7 +3971,7 @@ Từ khoá: chip YCSX, chưa lên YCSX, đã lên YCSX, đổi sau YCSX, huỷ s
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, quản lý cửa hàng | Bán hàng, ô Quản lý đơn hàng đặt trước | [[Đã báo bếp]] |
+| Sales, quản lý cửa hàng | Bán hàng, ô Đơn hàng | [[Đã báo bếp]] |
 
 Chip này chỉ hiện khi quản trị đã bật "Mọi đơn thành đơn đặt trước ERP".
 
@@ -3961,7 +4025,7 @@ Từ khoá: lên đơn, tạo đơn, bỏ Pancake, đơn điện thoại, khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, quản lý cửa hàng | Bán hàng, ô Quản lý đơn hàng đặt trước | [[+ Tạo đơn]], [[Tạo đơn]] |
+| Sales, quản lý cửa hàng | Bán hàng, ô Đơn hàng | [[+ Tạo đơn]], [[Tạo đơn]] |
 
 Nút này hiện khi quản trị đã bật "Bỏ Pancake, lên đơn trong ERP". Khách đang nhắn tin thì lên đơn ngay trong chat như cũ. Khách gọi điện, tới tiệm thì bấm nút này: mở đúng thẻ Tạo đơn của Chat tư vấn khách.
 
@@ -3974,7 +4038,7 @@ Nút này hiện khi quản trị đã bật "Bỏ Pancake, lên đơn trong ERP
 
 **Lưu ý**
 - Khách chuyển đúng nội dung có mã đơn thì tiền tự lên đơn trong khoảng 5 phút.
-- Đơn có ngay ở Vận đơn, Kiểm bánh. Bấm hai lần vẫn chỉ ra một đơn.
+- Đơn có ngay ở Đơn hàng, Kiểm bánh. Bấm hai lần vẫn chỉ ra một đơn.
 - Thẻ tự lưu nháp cho từng Sales. Lỡ thoát thì bấm lại [[+ Tạo đơn]], chữ còn đủ.
 - Khách trả ở quầy: Thu ngân tìm mã đơn ở thẻ Thu tại quầy rồi thu, Sales không ghi thêm gì.
 - Khách trả thẳng cho Sales, hay chuyển khoản quên ghi mã: mở đơn, bấm Ghi đã trả. Số này để nhân viên giao hàng biết còn thu bao nhiêu, không thay phiếu thu của Kế toán. Ghi nhầm thì bấm lại để sửa.
@@ -3984,7 +4048,7 @@ Từ khoá: sửa đơn ERP, sửa đơn web, đổi món, đổi ngày, huỷ �
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, quản lý cửa hàng | Quản lý đơn hàng đặt trước, mở đơn mã VGB | [[Sửa đơn]], [[Cập nhật đơn]] |
+| Sales, quản lý cửa hàng | Đơn hàng, mở đơn mã VGB | [[Sửa đơn]], [[Cập nhật đơn]] |
 
 **Các bước**
 1. Mở đơn mã VGB (chat, web, đơn tặng, Sales lên), bấm [[Sửa đơn]]. Thẻ Tạo đơn mở ra với đủ thông tin của đơn.
@@ -4006,12 +4070,12 @@ Từ khoá: sửa đơn ERP, sửa đơn web, đổi món, đổi ngày, huỷ �
 - Mỗi lần sửa có ghi lại ai đổi gì, lúc nào.
 - Đơn cũ trên Pancake vẫn sửa trên Pancake.
 
-## Sửa đơn chat ngay ở Quản lý đơn hàng đặt trước
+## Sửa đơn chat ngay ở màn Đơn hàng
 Từ khoá: sửa đơn, khách đổi ngày, đổi giờ nhận, đổi lời chúc, đổi điểm làm bánh, bớt món, xuất hoá đơn VAT, chi tiết đơn
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Bán hàng, ô Quản lý đơn hàng đặt trước | [[💾 Lưu thay đổi]] |
+| Sales | Bán hàng, ô Đơn hàng | [[💾 Lưu thay đổi]] |
 
 Chỉ đơn chat lên thẳng ERP (mã VGB hoặc CHT) sửa được ở đây. Đơn Pancake sửa trên Pancake POS; đơn web, thiết kế riêng, sỉ sửa ở màn gốc (dòng 🔒 ghi rõ chỗ sửa).
 
@@ -4130,7 +4194,7 @@ Từ bản v914 các ô trong phân hệ Bán hàng xếp thành năm nhóm theo
 
 | Nhóm | Ô |
 |---|---|
-| Đơn khách | Chat tư vấn khách, Quản lý đơn hàng đặt trước, Đơn bánh thiết kế riêng, Tặng quà khách VIP |
+| Đơn khách | Chat tư vấn khách, Đơn hàng, Đơn bánh thiết kế riêng, Tặng quà khách VIP |
 | Tại quầy | Tính tiền, Kiểm bánh hôm nay (thẻ Bánh mùa), Đơn giao của quầy (thẻ Thu tại quầy), Thông tin đặt bàn, Khách sự kiện, Biên nhận nộp tiền mặt, Mã OTP quản lý |
 | Bánh sỉ | Đơn sỉ web, Khách sỉ web (thẻ Bảng giá), Công nợ phải thu, Quản lý hợp đồng mua bán |
 | Tiền cần xử lý | Đơn còn treo, Đối soát chuyển khoản, Danh sách phiếu hoàn tiền, Số dư trả trước của khách, Sổ hàng tặng |

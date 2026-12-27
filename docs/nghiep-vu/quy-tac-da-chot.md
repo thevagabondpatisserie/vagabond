@@ -370,6 +370,11 @@
 - Chữ bảo quản: "BẢO QUẢN TỦ MÁT 2 - 4°C" (không ghi 0°C vì đó là đóng băng), "BẢO QUẢN TỦ ĐÔNG", "BẢO QUẢN NHIỆT ĐỘ PHÒNG", kèm hình. Một nguồn: `an_toan_mon.BAO_QUAN`; ca chốt `thu_tem_nhan_banh_1091`.
 - Ngày đóng gói do người nhận chọn, không lấy giờ hoàn tất lệnh sản xuất vì bếp hoàn tất gom. Món chưa có hạn dùng thì chừa chỗ viết tay, máy không đoán.
 
+## Giấy cân của bếp in thành bộ theo bánh (anh Việt chốt 27/12/2026, v1095)
+- Mỗi bánh một bộ, mọi size chung một bộ; nhiều bán thành phẩm chung một tờ. Mỗi bếp một xấp; phần Bếp Baker làm cho bánh của Bếp Pastry nằm ở xấp Bếp Baker, ghi cho bánh nào.
+- Bán thành phẩm từ 2 bánh trong lần in cùng dùng thì nằm ở bộ Dùng chung, cân một lần, xếp trên cùng. Một nguồn: `giay_bep_bo.soan_bo`, lượng cần khớp Sổ kho máy soạn.
+- Giấy in cho bếp: ô điền số nào cũng in sẵn đơn vị; số cái ghi vào ô từng size, không dùng một ô ghi gộp số cái với size. Ca chốt `thu_giay_bo_1095`.
+
 ## Web nhận bánh ổ đặt trước xa ngày (anh Việt chọn 27/12/2026)
 
 - Web nhận bánh ổ đặt trước tới 31/01/2027. Ngày mai, ngày kia, ngày thứ ba giữ luật cũ (phiếu ngày mai, BTP sẵn).
@@ -377,3 +382,12 @@
 - Một nguồn cho thẻ web, cửa nhận đơn, cửa giữ hàng và màn Kiểm bánh: `dat_xa_web`. Đọc cài đặt hỏng thì web trở lại ba ngày. Ca chốt: `thu_dat_xa_web_1096` (khung và bench).
 - Tháng chưa duyệt menu: bánh mà mọi cỡ đều hết BTP sẵn thì không nhận ngày xa (cách máy hiểu là bếp đã thôi làm). Hộp bánh và bánh theo mùa vẫn theo lịch riêng của Bánh mùa.
 - Menu đặt trước theo tháng (anh Việt đồng ý 27/12/2026): máy soạn từ bánh bán đều 60 ngày kèm số gợi ý, quản lý duyệt trong nút Đổi ở Kiểm bánh, không thêm màn. Tháng đã duyệt thì web nhận đúng theo menu, mỗi cỡ một số, không xét BTP hôm nay. Chưa duyệt thì không đổi gì. Từ ngày 20 máy nhắc riêng người giữ mảng `bh_menu_web`. Một nguồn: `menu_dat_truoc` và `dat_xa_web.tran_theo_thang`. Ca chốt: `thu_menu_dat_truoc_1100`.
+
+## Một màn Đơn hàng, gộp Vận đơn (anh Việt chọn phương án A ngày 27/12/2026 08:33, v1097)
+- "Quản lý 2 tab riêng... nhìn qua nhìn lại dễ bị quáng gà lắm". Vận đơn gộp vào Quản lý đơn hàng đặt trước, đổi tên thành Đơn hàng. Không làm lại danh sách vận đơn thứ hai cho Sales, quản lý, Kế toán.
+- Mỗi đơn một dòng, đúng một nhóm việc (một nguồn `so_don_thuan.nhom_viec`), trên dòng chỉ có một nút là việc kế tiếp (`sddViec`).
+- Đơn mã VGB sửa ngay trên màn. Đơn Pancake cũ phân công, gọi xe, thu tiền ở đây, nội dung vẫn sửa trên Pancake.
+- Nhân viên giao hàng giữ màn Vận đơn, chỉ thấy đơn của mình.
+- Gộp chuyến, Xếp tuyến, In phiếu, Đối soát COD nằm trong nút Giao nhiều đơn. Ca chốt `thu_mot_man_don_hang_1090`.
+- Ô tìm ra cả đơn ngoài ngày và bộ lọc đang xem, ghi rõ là ngoài phần đang lọc. Bảng phân công ghi rõ đang phân công đơn nào. Chọn nhiều đơn có Chọn tất cả, Bỏ chọn tất cả. Mã đơn nằm trong ô nổi bật ở đầu thẻ và đầu bảng xem đơn (anh Việt 27/12/2026 12:08). Địa chỉ và ghi chú của khách không cắt đứt giữa chữ.
+- Chống nhầm đơn: anh Việt chọn làm cả 8 việc (27/12/2026 12:09), chi tiết ở [chong-nham-don-hang](chong-nham-don-hang-27-12-2026.md). Chỉ nhắc, không chặn. Mọi đường phân công (một đơn, gộp chuyến, xếp tuyến, gọi xe, tự nhận) đi qua một phép so `van_don._so_thay` sau khi khoá dòng. Ca chốt `thu_chong_nham_1090` (khung và bench).

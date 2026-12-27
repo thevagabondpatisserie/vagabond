@@ -5,8 +5,10 @@ Anh Việt 08/12/2026: "Đơn hàng khi lên cho ngày nào thì sẽ nằm tron
 đơn hàng của điểm bán (trong tương lai) luôn, kể cả đơn web". Anh chọn màn mới
 gộp mọi nguồn, đặt ngay dưới ô Chat tư vấn khách, tên "Quản lý đơn hàng đặt trước".
 
-Màn CHỈ ĐỂ XEM. Mỗi dòng mở đúng màn gốc để xử lý (Vận đơn, Đơn giao của quầy,
-Đơn đặt trước, Đơn sỉ web, Chat tư vấn khách), không thêm nơi sửa đơn thứ hai.
+v1097 (anh Việt chọn 27/12/2026): màn mang tên "Đơn hàng" và gộp luôn Vận đơn. Mỗi
+dòng mang khối vận đơn của nó (khoá `vdo`) và thuộc đúng một nhóm việc (nhom_viec):
+Cần xử lý, Chờ trả tiền, Cần phân công, Khách tự lấy, Đang giao, Đã giao, Đã huỷ.
+Sửa nội dung đơn vẫn đi qua đúng một đường của từng nguồn, không thêm nơi sửa thứ hai.
 
 Nguồn đọc thẳng trong ERP, không chờ Pancake (anh Việt 08/12 chọn thôi lên đơn
 chat qua Pancake; việc đó làm ở thread riêng):
@@ -44,8 +46,26 @@ NGUON = (
 	# v975: đơn trong sổ đơn ERP không tới từ chat, web: Sales lên ngoài chat, đơn tặng.
 	("tay", "Sales lên"),
 	("pancake", "Pancake"),
+	# v1097: chuyến chở hàng giữa các kho cũng cần người giao, nên nằm chung danh sách.
+	("dieu_chuyen", "Điều chuyển kho"),
 )
 NHAN_NGUON = dict(NGUON)
+
+# v1097: nhóm việc trên màn Đơn hàng. Một dòng chỉ nằm trong đúng một nhóm.
+NHOM = (
+	("xu", "Cần xử lý"),
+	("tra", "Chờ trả tiền"),
+	("gan", "Cần phân công"),
+	("lay", "Khách tự lấy"),
+	("dang", "Đang giao"),
+	("xong", "Đã giao"),
+	("huy", "Đã huỷ"),
+)
+
+# Các ô của Vận đơn mà màn cần để làm việc giao hàng ngay trên dòng và trong đơn.
+O_VAN_DON = ("name", "ma_don", "trang_thai", "kenh", "shipper", "diem_pickup", "dia_chi", "lat", "lng", "booking_id",
+	"tracking_url", "ly_do_loi", "chuyen", "tien_thu_ho", "da_doi_soat", "goi_truoc", "chup_truoc", "tre_khung_gio", "bao_quan",
+	"so_kien", "kiem_hop_luc", "roi_bep_luc", "la_dieu_chuyen", "dia_chi_lay", "chung_tu_goc", "tt_chung_tu")
 
 # Cửa sổ đọc mặc định: 7 ngày đã qua tới 60 ngày tới. Màn cho chọn ngày lẻ.
 NGAY_LUI = 7
@@ -57,7 +77,7 @@ KHOANG_TOI_DA = 92
 DAU_CUA_HANG = ("Nhận tại quầy:", "Cửa hàng làm và giao:")
 
 # Màn gốc của từng nguồn (khoá điều hướng của app /bep).
-MAN_GOC = {"chat": "HTK", "web": "VD", "tay": "VD", "pancake": "VD", "quay": "DGQ", "dat_truoc": "DDT", "si": "BSI"}
+MAN_GOC = {"chat": "HTK", "web": "VD", "tay": "VD", "pancake": "VD", "quay": "DGQ", "dat_truoc": "DDT", "si": "BSI", "dieu_chuyen": "VD"}
 
 
 def bo_dau(s):
@@ -202,6 +222,33 @@ def dong(nguon, ma, ngay, khach, mon, diem="", gio="", tt="cho_giao", nhan_tt=No
 	}
 
 
+def khoi_van_don(d):
+	"""Khối vận đơn của một dòng: chỉ ô có giá trị, để gói gửi về máy không phình. THUẦN."""
+	return {k: d.get(k) for k in O_VAN_DON if d.get(k) not in (None, "", 0)}
+
+
+def nhom_viec(r):
+	"""Nhóm việc của MỘT dòng, nơi duy nhất quyết định (ô số, bộ lọc và nút trên dòng đều đọc r["nhom"]).
+
+	Đơn đã giao, đã huỷ, cần xử lý theo trạng thái chung. Đơn đang đi trên đường thì là Đang
+	giao dù khách chưa trả: việc kế tiếp là giao, không phải đòi tiền. Đơn chờ giao mà đã có
+	người giao cũng là Đang giao (anh Việt chốt 04/09/2026). Khách ra điểm lấy thì ở Khách tự
+	lấy kể cả lúc bánh đang được chở tới điểm đó (05/09/2026). THUẦN."""
+	tt = r.get("tt")
+	if tt in ("da_huy", "da_giao", "can_xu"):
+		return {"da_huy": "huy", "da_giao": "xong", "can_xu": "xu"}[tt]
+	v = r.get("vdo") or {}
+	ra_diem = bool(v.get("diem_pickup")) or v.get("trang_thai") == "Chờ khách lấy"
+	if not ra_diem and (v.get("trang_thai") == "Đang giao" or v.get("shipper")):
+		return "dang"
+	# Đơn web tại quầy không có vận đơn: xe đã gọi thì chữ trạng thái của quầy nói.
+	if r.get("nguon") == "quay" and r.get("nhan_tt") == "Đã gọi xe":
+		return "dang"
+	if tt == "cho_tt":
+		return "tra"
+	return "lay" if ra_diem or r.get("tu_lay") else "gan"
+
+
 def chot_diem_giao_web(gia_tri, mac_dinh, khong_chon):
 	"""Giá trị ô điểm đơn web giao: ô trống (chưa từng lưu) là mặc định anh chốt;
 	dấu khong_chon là người quản lý đã chọn "Chưa chọn" (trả rỗng)."""
@@ -252,6 +299,8 @@ def gop_van_don(rows, ds_vd):
 		goc = theo_id.get(pid) if pid else None
 		if goc is not None:
 			goc["vd"] = v.get("name") or ""
+			if v["dong"].get("vdo"):
+				goc["vdo"] = v["dong"]["vdo"]
 			goc["_vd_tt"] = v.get("trang_thai") or ""
 			goc["_vd_cod"] = v.get("tien_thu_ho")
 			# Tiền thu khi giao: Van Don (thu hộ Pancake) là nguồn hiện hành khi đã có.
@@ -377,7 +426,7 @@ def tong_mon(rows):
 	"""Số bánh cần chuẩn bị theo món, bỏ đơn huỷ: [{ma, ten, sl}] nhiều trước."""
 	dem = {}
 	for r in rows or []:
-		if r.get("tt") == "da_huy":
+		if r.get("tt") == "da_huy" or r.get("nguon") == "dieu_chuyen":
 			continue
 		for m in r.get("mon") or []:
 			k = m.get("ma") or m.get("ten")
@@ -401,6 +450,8 @@ def phut_gio(gio):
 
 
 def sap_xep(rows):
-	"""Theo ngày nhận, giờ bắt đầu (theo phút, không theo chữ), rồi mã; đơn huỷ xuống cuối ngày của nó."""
+	"""Theo ngày nhận, giờ bắt đầu (theo phút, không theo chữ), rồi mã; đơn huỷ xuống cuối ngày của nó.
+	v1097: đơn sắp tới giờ mà chưa có người giao (con_phut, chong_nham.con_phut) lên đầu ngày."""
 	return sorted(rows or [], key=lambda r: (r.get("ngay") or "9999", 1 if r.get("tt") == "da_huy" else 0,
+		0 if r.get("con_phut") is not None else 1,
 		phut_gio(r.get("gio")), r.get("ma") or ""))
