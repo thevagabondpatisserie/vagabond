@@ -2100,7 +2100,7 @@ def doi_soat_cod(ngay=None):
 		frappe.throw("Chỉ sales hoặc kế toán xem đối soát COD.")
 	rows = frappe.get_all(
 		"Van Don",
-		filters=loc_don_khach({"ngay_giao": ngay or nowdate(), "trang_thai": "Đã giao"}),
+		filters={"ngay_giao": ngay or nowdate(), "trang_thai": "Đã giao"},
 		fields=["name", "ma_don", "khach", "shipper", "kenh", "tien_thu_ho",
 			"da_doi_soat", "chuyen", "pancake_id", "hoa_don"],
 		order_by="shipper asc, creation asc",
