@@ -21,6 +21,10 @@ Mới: Bill Tạm tính trên app có mục Đổi điểm tích lũy để qu�
 Việc Sales / Quầy: Cuối ca nhìn thẻ bill tạm tính chưa thu ở màn Tính tiền, khách đã trả thì chốt, khách không lấy thì huỷ. | Bill tạm tính chưa thu trên màn Tính tiền
 Việc Sales / Quầy: Khách muốn dùng điểm thì mời khách mở Đơn của bàn, đăng nhập, bấm Dùng ở dòng Điểm tích lũy. | Đổi điểm tích lũy trên bill Tạm tính
 
+## v1111
+- Gõ số trong app: dấu ngăn cách hàng nghìn và số lẻ
+Sửa: Máy bật bộ gõ tiếng Việt gõ số tiền, số lượng không còn nhảy ra một dãy số dài. Áp cho mọi ô điền số. | Gõ số trong app: dấu ngăn cách hàng nghìn và số lẻ
+
 ## v1110
 - Khách sỉ web: thêm quán chưa đăng ký
 - Khách sỉ: người đặt hàng và giấy phép kinh doanh

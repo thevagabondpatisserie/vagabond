@@ -312,6 +312,12 @@ def _bo_dang_do():
 			la("không chốt", (chot, so.si.vgb_giam_diem), ([], 92500.0))
 	so = _So(_bill())
 	with _tai_ban(so):
+		t.dung_diem("TCV", 5, "k")
+		so.si.vgb_giam_diem = 0
+		with patch.object(sys.modules["vagabond.khach_hang"], "_ghi_so_diem", side_effect=RuntimeError("chưa ghi được")):
+			nem("bill hết giảm mà điểm chưa trả", lambda: t.bo_diem("TCV", 5, "k"), _Loi)
+	so = _So(_bill())
+	with _tai_ban(so):
 		la("bill không dùng điểm", (t.bo_diem("TCV", 5, "k")["ok"], so.du()), (1, 100000))
 
 
