@@ -3674,7 +3674,7 @@ Trước đây phải kéo cả màn dài để tìm một công tắc. Từ nay
 - Ô tìm chỉ ẩn bớt phần không khớp trên màn, không đổi cài đặt nào.
 
 ## Chat tư vấn khách: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
-Từ khoá: trợ lý không tự trả lời, chờ duyệt vì, trợ lý trễ, hỏi anh hay chị, thôi hỏi, gọi anh, gọi chị, thẻ món kèm câu trả lời, muốn đặt bánh
+Từ khoá: trợ lý không tự trả lời, chờ duyệt vì, trợ lý trễ, hỏi anh hay chị, gọi anh, gọi chị, thẻ món kèm câu trả lời, muốn đặt bánh
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -3684,12 +3684,12 @@ Từ khoá: trợ lý không tự trả lời, chờ duyệt vì, trợ lý tr�
 1. Dưới tin cuối có dòng "Trợ lý: ...": đang soạn, đã tự gửi (trễ bao lâu), chờ duyệt vì sao, hay chưa soạn được thì Sales trả lời tay.
 2. Câu soạn sẵn ghi "Chờ duyệt vì: ...". Bấm [[Gửi]], [[Sửa]] hoặc [[Bỏ]].
 3. Câu có dòng "Gửi kèm thẻ món" thì [[Gửi]] gửi cả thẻ có ảnh, giá. Thẻ lỗi thì bấm [[Gửi món]] gửi lại.
-4. Máy không hỏi khách là anh hay chị. Máy gọi theo hồ sơ khách, cách Sales đang gọi trong cuộc chat, rồi cách khách tự xưng; chưa rõ thì gọi "Quý khách".
+4. Máy không hỏi khách là anh hay chị: gọi theo hồ sơ, cách Sales đang gọi, cách khách tự xưng; chưa rõ thì "Quý khách".
 5. Khách chỉ nói muốn đặt, chưa nói món, ngày, số lượng: ở Duyệt tin quan trọng trợ lý tự hỏi và gửi link đặt trước. Đã nói món, ngày hay chốt thì chờ duyệt.
 6. Gợi ý cho Sales: khách vừa nhắn thì ghi "Trợ lý đang đọc tin mới", không hiện tóm tắt cũ; quá 3 phút thì ghi lý do.
 
 **Lưu ý**
-- Máy gọi sai thì bấm nút ba chấm, [[Gọi khách là]], chọn Anh hoặc Chị một lần, máy nhớ cho khách đó.
+- Máy gọi sai: nút ba chấm, [[Gọi khách là]], chọn một lần là nhớ.
 - Khách im hơn một ngày rồi nhắn lại: trợ lý theo lượt mới, vẫn nhớ món, ngày đã nói.
 
 ## Chat tư vấn khách: trợ lý đọc tư liệu mới, học câu mẫu Sales
