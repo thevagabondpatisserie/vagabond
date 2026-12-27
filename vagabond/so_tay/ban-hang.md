@@ -842,7 +842,7 @@ Từ khoá: đơn treo, đơn còn treo, chưa ghi sổ, không ghi sổ đượ
 **Lý do hay gặp**
 | Máy báo | Cách gỡ |
 |---|---|
-| Máy chưa nhận ra tiền khách trả cho đơn này | Dò sao kê (khách hay bỏ mã đơn), có tiền thì chọn phương thức |
+| Máy chưa nhận ra tiền khách trả cho đơn này | Dò sao kê, có tiền thì chọn phương thức |
 | Phương thức không dùng được cho nguồn đơn này | Đổi phương thức đúng nguồn |
 | Chuyển khoản nhưng ngân hàng chưa nhận đủ tiền, cũng chưa có mã tham chiếu | Dò tiền về hoặc gõ mã tham chiếu |
 | Bán công nợ nhưng chưa chọn khách công nợ | Chọn khách |
