@@ -318,19 +318,14 @@ def soan_thang(thang, thang_truoc, ky, ky_truoc, hh=None):
 
 # --- Tin 6: kiểm kê sáng của bếp
 
-def ten_bep(kho):
-	"""THUẦN: "Pastry - Nguyên liệu - TV" -> "Pastry"; "Kho Lab - TV" -> "Lab"."""
-	t = str(kho or "").strip()
-	if t.startswith("Kho "):
-		t = t[4:]
-	return t.split(" - ")[0].strip()
-
-
 def soan_kiem_ke_sang(kho, dong, so_den_han=0):
 	"""THUẦN: (tiêu đề, các dòng) tin kiểm kê sáng; dong: lich_hom_nay()["dong"]. Rỗng -> None."""
 	if not dong:
 		return None
-	b = ten_bep(kho)
+	from vagabond import kiem_ke
+
+	b = kiem_ke.ten_noi_dem(kho)
+	b = b[:1].lower() + b[1:] if b.startswith("Bếp ") else b
 	n = len(dong)
 	ra = []
 	for d in dong:
@@ -338,8 +333,8 @@ def soan_kiem_ke_sang(kho, dong, so_den_han=0):
 		ra.append(rut(d.get("ten") or d.get("ma_hang"), 70) + (" (%s)" % dvt.lower() if dvt else ""))
 	if so_den_han and int(so_den_han) > n:
 		ra.append("Kho còn %d món quá hạn đếm, mỗi sáng máy chia tiếp %d món" % (int(so_den_han), MON_DEM_SANG))
-	ra.append("Mở app, vào Kiểm kê, bấm \"Đếm hôm nay\" của bếp %s: phiếu tự điền sẵn %d món, chỉ cần cân và ghi số" % (b, n))
-	return "Kiểm kê sáng nay, bếp %s (%d món, khoảng %d phút)" % (b, n, n), ra
+	ra.append("Mở app, vào Kiểm kê, bấm \"Đếm hôm nay\" của %s: phiếu tự điền sẵn %d món, chỉ cần cân và ghi số" % (b, n))
+	return "Kiểm kê sáng nay, %s (%d món, khoảng %d phút)" % (b, n, n), ra
 
 
 # ------------------------------------------------------------- chạm Frappe
@@ -536,7 +531,7 @@ def gui_thang():
 
 
 def nhac_kiem_ke_sang():
-	"""Lịch 07:30: mỗi kho bếp một tin "việc cần làm" với các món máy chia hôm nay.
+	"""Lịch 07:30: mỗi kho một tin "việc cần làm" với các món máy chia hôm nay.
 
 	v646: tắt việc "Đếm hôm nay" trong Cài đặt tự động hoá thì không nhắn."""
 	from frappe.utils import nowdate
@@ -547,13 +542,16 @@ def nhac_kiem_ke_sang():
 		return
 
 	hom = nowdate()
-	for kho in kiem_ke.kho_bep():
+	for kho in kiem_ke.kho_dem_ngay():
 		try:
 			lich = kiem_ke.lich_kho(kho, MON_DEM_SANG)
 			kq = soan_kiem_ke_sang(kho, lich.get("dong"), lich.get("tong_den_han"))
 			if not kq:
 				continue
-			kenh_zalo.bao_hoac_ghi_loi("viec", "kho", kq[0], kq[1], link=_link("/kiem-ke"), han=HAN_DEM_SANG,
-				khoa="kiem-ke-sang:%s:%s" % (kho, hom), ma_tin="bep_kiem_ke_sang")
+			them = {"link": _link("/kiem-ke"), "han": HAN_DEM_SANG, "khoa": "kiem-ke-sang:%s:%s" % (kho, hom)}
+			if kiem_ke.la_kho_bep_dem(kho):
+				kenh_zalo.bao_hoac_ghi_loi("viec", "kho", kq[0], kq[1], ma_tin="bep_kiem_ke_sang", **them)
+			else:
+				kenh_zalo.bao_hoac_ghi_loi("viec", "kho", kq[0], kq[1], ma_tin="kho_kiem_ke_sang", **them)
 		except Exception:
 			_ghi_loi("kiểm kê sáng %s" % kho)
