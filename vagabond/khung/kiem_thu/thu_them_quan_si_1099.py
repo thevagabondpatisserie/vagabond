@@ -11,6 +11,7 @@ Chốt:
 Dữ liệu trong ca là dữ liệu giả cùng dạng.
 """
 
+import json
 import os
 import re
 import sys
@@ -258,3 +259,35 @@ def _():
 	src = open(bs.__file__, encoding="utf-8").read()
 	la("chỉ _ghi_nguoi_dat ghi bảng người đặt", src.count("DT_NGUOI, parent="), 1)
 	la("ô số chính chỉ đặt ở duyệt khách mới và luu_khach (sau khi qua _ghi_nguoi_dat)", src.count('"vgb_si_sdt"] ='), 2)
+
+
+def _ham_js(src, ten):
+	dau = src.index("function %s(" % ten)
+	i, sau = src.index("{", dau), 0
+	for j in range(i, len(src)):
+		sau += {"{": 1, "}": -1}.get(src[j], 0)
+		if not sau:
+			return src[dau:j + 1]
+
+
+@ca("Codex PR 1084 vòng 2: màn Giá khách sỉ tóm người đặt tối đa hai dòng; sheet của phần sỉ cuộn được tới nút Lưu")
+def _():
+	import subprocess
+	bep = os.path.join(os.path.dirname(bs.__file__), "public", "js", "bep")
+	src = open(os.path.join(bep, "64-banh-si.js"), encoding="utf-8").read()
+	nen_js = open(os.path.join(bep, "00-nen.js"), encoding="utf-8").read()
+	ma = _ham_js(nen_js, "h") + "\n" + _ham_js(src, "bsiTomNguoi") + """
+var ds = [];
+for (var i = 1; i <= 20; i++) ds.push({sdt: '09000001' + (i < 10 ? '0' : '') + i, ten: 'Người ' + i, chuc_vu: i === 1 ? 'Kế toán' : ''});
+console.log(JSON.stringify([bsiTomNguoi(ds), bsiTomNguoi(ds.slice(0, 2)), bsiTomNguoi([])]));"""
+	r = subprocess.run(["node", "-e", ma], capture_output=True, text=True, timeout=60)
+	la(r.stderr[-500:], r.returncode, 0)
+	hai_muoi, hai, rong = json.loads(r.stdout)
+	la("20 người: hai dòng", hai_muoi.count("<br>"), 1)
+	dung("20 người: báo còn 18 người", "18 người nữa" in hai_muoi and "Người 3 " not in hai_muoi)
+	la("2 người: đủ hai dòng", hai.count("<br>"), 1)
+	dung("chưa ai", "Chưa có số nào" in rong)
+	gia = src.split("async function scrGiaSi")[1].split("\nasync function ")[0]
+	dung("màn Giá khách sỉ dùng bản tóm", "bsiTomNguoi(k.nguoi)" in gia and ".join('<br>')" not in gia.split("Người đặt hàng ·")[1][:400])
+	# .shb chung để overflow:hidden; cuộn bằng chuột trên Playwright đã đo: bản cũ không tới nút Lưu, bản mới tới.
+	dung("sheet phần sỉ cuộn được", "overflow-y:auto" in _ham_js(src, "bsiMoSheet"))

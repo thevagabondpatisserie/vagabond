@@ -182,7 +182,8 @@ async function scrDonSiWeb() {
 
 function bsiMoSheet(html) {
   var ov = document.createElement('div'); ov.className = 'sh';
-  ov.innerHTML = '<div class="shb" style="padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 18px)">' +
+  /* v1099 (Codex PR 1084): .shb chung ẩn phần tràn; sheet dài (nhiều người đặt, Thêm quán) phải cuộn được tới nút Lưu. */
+  ov.innerHTML = '<div class="shb" style="padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 18px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain">' +
     '<div style="width:40px;height:4px;background:#d0d5dd;border-radius:2px;margin:0 auto 8px"></div>' + html + '</div>';
   document.body.appendChild(ov);
   ov.addEventListener('click', function (e) { if (e.target === ov) ov.remove(); });
@@ -582,6 +583,13 @@ function bsiSheetGpkd(k) {
 /* v1099 (anh Việt 27/12/2026): "nhiều người đặt hàng phụ trách cho công ty đó". Mỗi dòng một người: tên và số
    di động có Zalo; số nào cũng đăng nhập trang Bánh sỉ đặt cho quán, đơn ghi tên người đặt.
    Màn con của scrGiaSi: người đặt hàng của quán. */
+function bsiTomNguoi(ds) {
+  ds = ds || [];
+  if (!ds.length) return 'Chưa có số nào, quán chưa đăng nhập đặt được';
+  var dong = ds.slice(0, 2).map(function (n) { return h((n.ten || 'Chưa ghi tên') + (n.chuc_vu ? ' (' + n.chuc_vu + ')' : '') + ' · ' + n.sdt); });
+  if (ds.length > 2) dong[1] = h(ds[1].ten || 'Chưa ghi tên') + ' và ' + (ds.length - 2) + ' người nữa, bấm để xem';
+  return dong.join('<br>');
+}
 function bsiSheetNguoiDat(k, dsGoc) {
   var ds = (dsGoc || []).map(function (n) { return { ten: n.ten || '', chuc_vu: n.chuc_vu || '', sdt: n.sdt || '' }; });
   if (!ds.length) ds.push({ ten: '', chuc_vu: '', sdt: '' });
@@ -874,7 +882,8 @@ async function scrGiaSi() {
     /* v1099 (anh Việt 27/12/2026): một quán nhiều người đặt, mỗi người một số Zalo kèm tên người phụ trách. */
     '<button data-bsisdt="1" style="display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 0;background:none;border:none;text-align:left;cursor:pointer">' +
     '<span style="flex:1"><b style="font-size:14.5px">Người đặt hàng · ' + (k.nguoi || []).length + '</b><div style="font-size:13px;color:#667085">' +
-    ((k.nguoi || []).length ? (k.nguoi || []).map(function (n) { return h((n.ten || 'Chưa ghi tên') + (n.chuc_vu ? ' (' + n.chuc_vu + ')' : '') + ' · ' + n.sdt); }).join('<br>') : 'Chưa có số nào, quán chưa đăng nhập đặt được') +
+    /* Tóm tắt tối đa hai dòng (luật màn: khối phụ không đẩy phần giá xuống); đủ danh sách ở sheet Người đặt hàng. */
+    bsiTomNguoi(k.nguoi) +
     '</div></span><span>›</span></button>' +
     /* v1099: giấy phép kinh doanh không bắt buộc; quán trả cuối kỳ chưa có thì nhắc màu vàng. */
     '<button data-bsigpkd="1" style="display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 0;background:none;border:none;text-align:left;cursor:pointer">' +
