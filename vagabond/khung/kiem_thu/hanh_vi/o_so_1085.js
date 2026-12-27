@@ -127,6 +127,7 @@ la(soan(o('', TIEN), '198108', 'blur'), '198.108', '198108', 'rời ô khi bộ 
 e = soan(o('', TIEN), '198108'); assert.strictEqual(e.value, '198108', 'đang soạn dở mà bấm lưu vẫn đọc đúng số');
 e = o(1234); soan(e, '56', 'compositionend'); la(e, '123.456', '123456', 'gõ tiếp vào số có sẵn');
 e = o(1234); soan(e, '5'); assert.strictEqual(e.value, '12345', 'chấm máy chèn không thành số lẻ');
+e = o(1234); soan(e, '.5'); assert.strictEqual(e.value, '1234.5', 'chấm người gõ khi đang soạn là số lẻ');
 e = o(123456); soan(e, '9', 'compositionend', [2, 2]); la(e, '1.293.456', '1293456'); assert.strictEqual(e.selectionStart, 4, 'con trỏ sau số vừa gõ');
 la(soan(o(198108, TIEN), '50000', 'compositionend', [0, 7]), '50.000', '50000', 'chọn hết rồi gõ đè');
 la(soan(o(), '7.5', 'compositionend'), '7,5', '7.5');
