@@ -25,6 +25,7 @@ TRAN_BYTE = 4096  # Google giới hạn câu trả lời theo byte, chữ có d�
 # hằng ngày làm mới mốc này; quá 28 ngày không đọc lại được thì xoá nội dung của khách.
 NGAY_GIU = 28
 # Lượt đọc đủ mà 7 ngày liền không còn thấy đánh giá thì coi là khách hoặc Google đã gỡ.
+CHO_LAN = 10  # phút sau khi gửi mà Google còn có thể trả bản cũ
 NGAY_GO = 7
 KHOANG = {"30_ngay": 30, "90_ngay": 90, "tat_ca": 0}
 
@@ -76,6 +77,17 @@ def trang_thai(rv):
 	if not str(tl.get("comment") or "").strip():
 		return CHUA
 	return {"PENDING": CHO, "REJECTED": TU_CHOI}.get(str(tl.get("reviewReplyState") or ""), XONG)
+
+
+def google_cu(bg, cu, luc_hoi):
+	"""Google còn trả câu trả lời CŨ hơn câu app vừa gửi? bg: bản Google đưa; cu: tra_loi, tra_loi_luc, gui_luc đang lưu;
+	luc_hoi: lúc bắt đầu hỏi Google. Google có thể trả bản trống, hoặc trả đúng câu trước đó."""
+	if not cu.get("gui_luc"):
+		return False
+	if cu["gui_luc"] >= luc_hoi:
+		return True
+	return (cu["gui_luc"] >= luc_hoi - datetime.timedelta(minutes=CHO_LAN) and bg["tra_loi"] != (cu.get("tra_loi") or "")
+		and str(bg.get("tra_loi_luc") or "")[:19] <= str(cu.get("tra_loi_luc") or "")[:19])
 
 
 def sach_the(s):

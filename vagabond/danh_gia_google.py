@@ -23,7 +23,6 @@ KHOA_QUET = "vgb_danh_gia_google"
 TRANG_GG = 50  # mức cao nhất Google cho một lần đọc
 TRANG_MAN = 30
 SOAN_MOI_LUOT = 10
-CHO_LAN = 10  # phút sau khi gửi mà Google còn trả bản cũ
 
 VAI = ("Sales User", "Sales Manager", "System Manager", "VGB - Quản lý cửa hàng", "Marketing", "Giám đốc", "AP Giám đốc")
 VAI_BAO = ("Sales Manager", "VGB - Quản lý cửa hàng", "Giám đốc", "AP Giám đốc")
@@ -111,7 +110,7 @@ def _ghi(bg, luc_hoi):
 		return True
 	ten = cu.name
 	moi = dict(bg)
-	if cu.gui_luc and (cu.gui_luc >= luc_hoi or (bg["trang_thai"] == T.CHUA and cu.gui_luc >= add_to_date(luc_hoi, minutes=-CHO_LAN))):
+	if T.google_cu(bg, cu, luc_hoi):
 		for o in O_TRA_LOI:
 			moi.pop(o)
 	doi = {o: v for o, v in moi.items() if _chu_so(cu.get(o)) != _chu_so(v)}
@@ -289,14 +288,14 @@ def _soan_san(moc, chi=None):
 	return n
 
 
-def _soan(d):
-	"""(câu, do ai). Khách chỉ chấm sao thì dùng câu mẫu, khỏi gọi AI."""
+def _soan(d, viec="tra_loi_danh_gia"):
+	"""(câu, do ai). viec: mã việc để tính trần chi AI, máy tự soạn dừng sớm hơn người bấm. Khách chỉ chấm sao thì dùng câu mẫu, khỏi gọi AI."""
 	if not str(d.get("noi_dung") or "").strip():
 		return T.cau_khong_chu(int(d.get("sao") or 0)), "Câu mẫu"
 	from vagabond import hop_thu_tro_ly
 	from vagabond.lib import cfg
 
-	chu = T.sach_cau(hop_thu_tro_ly._goi(cfg(), T.LUAT, T.de_bai(d), viec="tra_loi_danh_gia"))
+	chu = T.sach_cau(hop_thu_tro_ly._goi(cfg(), T.LUAT, T.de_bai(d), viec=viec))
 	if not chu:
 		raise ValueError("AI trả câu trống")
 	return chu, "AI"
@@ -442,13 +441,14 @@ def soan(ten):
 	if d.trang_thai == T.GO:
 		frappe.throw("Đánh giá này không còn trên Google.")
 	try:
-		chu, boi = _soan(d)
+		chu, boi = _soan(d, "soan_danh_gia")
 	except AiTamDung as e:
 		frappe.throw(str(e))
 	except Exception:
 		frappe.log_error(title="Đánh giá Google: AI soạn câu trả lời", message=frappe.get_traceback())
 		frappe.throw("AI chưa soạn được câu này. Bấm Soạn lại sau ít phút hoặc tự gõ câu trả lời.")
-	frappe.db.set_value(DT, d.name, {"nhap": chu, "nhap_boi": boi})
+	# AI chạy vài giây: trong lúc đó có câu mới được lưu thì giữ câu đó.
+	frappe.db.sql("update `tab%s` set nhap=%%s, nhap_boi=%%s where name=%%s and ifnull(nhap,'')=%%s" % DT, (chu, boi, d.name, d.nhap or ""))
 	return {"nhap": chu, "nhap_boi": boi}
 
 
@@ -459,7 +459,8 @@ def luu_nhap(ten, chu=""):
 	d = _mot(ten)
 	chu = T.sach_cau(chu)[:T.TRAN_BYTE]
 	# Bấm Gửi cũng làm ô gõ mất con trỏ và gọi hàm này: câu đã lên Google rồi thì không giữ thành câu soạn dở nữa.
-	frappe.db.sql("update `tab%s` set nhap=%%s, nhap_boi=%%s where name=%%s and ifnull(tra_loi,'') != %%s" % DT, (chu, _ten_toi(), d.name, chu))
+	# Xoá trắng ô là ý của người gõ, phải lưu được.
+	frappe.db.sql("update `tab%s` set nhap=%%s, nhap_boi=%%s where name=%%s and (%%s = '' or ifnull(tra_loi,'') != %%s)" % DT, (chu, _ten_toi(), d.name, chu, chu))
 	return {"ok": 1}
 
 
@@ -492,8 +493,8 @@ def gui(ten, chu, thay_luc=""):
 		if not bg:
 			raise mxh.LoiDang("Google chưa trả đủ đánh giá này. Thử lại sau vài phút.")
 		co, co_luc = bg["tra_loi"], bg["tra_loi_luc"] or ""
-		if g.gui_luc and g.gui_luc >= add_to_date(luc, minutes=-CHO_LAN) and not co:
-			co, co_luc = g.tra_loi, _chu(g.tra_loi_luc)  # vừa gửi xong, Google chưa kịp trả bản mới
+		if T.google_cu(bg, g, luc):
+			co, co_luc = g.tra_loi, _chu(g.tra_loi_luc)  # vừa gửi xong, Google còn trả bản trước
 		if co == chu and bg["trang_thai"] != T.TU_CHOI:
 			_ghi(bg, luc)
 			frappe.db.set_value(DT, ten, "nhap", "")

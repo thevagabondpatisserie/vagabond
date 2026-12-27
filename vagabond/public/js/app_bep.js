@@ -81046,10 +81046,15 @@ async function scrDggMo(ma, r) {
     if ((t = e.target.closest('[data-dgganh]'))) return rndXemAnh(t.getAttribute('data-dgganh'));
     if ((t = e.target.closest('[data-dggsoan]'))) {
       if (daGo && o().value.trim() && !(await hoiCo('Soạn lại?', 'Câu bạn đang gõ sẽ được thay bằng câu mới.', 'Soạn lại'))) return;
+      var truoc = o().value;
       clearTimeout(hen); t.disabled = true; t.textContent = 'Đang soạn...';
       try {
         var s = await api(DGG_P + 'soan', { ten: ma });
         if (!k.isConnected) return;
+        if (o().value !== truoc) { /* gõ thêm trong lúc chờ: giữ chữ người gõ, lưu lại câu đó */
+          t.disabled = false; t.textContent = 'Soạn lại'; daLuu = null; luu();
+          toast('Đã giữ câu bạn đang gõ. Muốn câu AI thì bấm Soạn lại.', 4000); return;
+        }
         r.nhap = s.nhap; r.nhap_boi = s.nhap_boi; o().value = daLuu = s.nhap; daGo = false;
         k.querySelector('#dggGhi').textContent = dggGhi(r);
       } catch (e2) { toast(errMsg(e2), 5000); }
@@ -81061,7 +81066,7 @@ async function scrDggMo(ma, r) {
       if (!chu) { toast('Chưa có câu trả lời. Gõ hoặc bấm AI soạn rồi gửi.', 4000); return; }
       var nh = dggNhac(chu);
       if (!(await hoiCo('Gửi lên Google?', 'Mọi người xem hồ sơ của tiệm trên Google đều đọc được câu này.' + (r.tra_loi ? ' Câu đang có trên Google sẽ được thay.' : '') + (nh ? '\n\n' + nh : ''), 'Gửi lên Google'))) return;
-      clearTimeout(hen); t.disabled = true; t.textContent = 'Đang gửi...';
+      clearTimeout(hen); t.disabled = true; t.textContent = 'Đang gửi...'; o().readOnly = true; /* câu đang gửi không đổi giữa chừng */
       try {
         var kq = await api(DGG_P + 'gui', { ten: ma, chu: chu, thay_luc: r.tra_loi_luc || '' });
         toast(kq.bao, kq.ok ? 3000 : 6000);
@@ -81069,7 +81074,7 @@ async function scrDggMo(ma, r) {
         if (kq.ok) { daGo = false; return back(); }
         nhan(kq.dong);
       } catch (e3) { toast(errMsg(e3), 6000); }
-      t.disabled = false; t.textContent = 'Gửi lên Google';
+      t.disabled = false; t.textContent = 'Gửi lên Google'; if (o()) o().readOnly = false;
     }
   };
   try {

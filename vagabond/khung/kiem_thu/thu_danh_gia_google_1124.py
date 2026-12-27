@@ -195,6 +195,23 @@ def _gui_hai_lan():
 	la("bấm lại đúng câu vừa gửi: không gửi lần hai", ([g[0] for g in goi], kq["ok"]), (["GET"], 1))
 
 
+@ca("v1127 vừa sửa câu A thành B mà Google còn trả A: người đang xem A không đè được B, lượt đọc không trả lại A (Codex #1105)")
+def _gui_ban_cu():
+	a_luc, b_luc = datetime.datetime(2026, 12, 28, 8, 0), datetime.datetime(2026, 12, 28, 8, 59)
+	co_a = _rv(reviewReply={"comment": "Câu A", "updateTime": "2026-12-28T01:00:00Z"})
+	vua = dict(trang_thai=T.XONG, tra_loi="Câu B", tra_loi_luc=b_luc, gui_luc=b_luc)
+	kq, goi, d, _, _ = _gui(_dong(**vua), lambda pt, u, t: co_a if pt == "GET" else {"comment": t["comment"]}, chu="Câu C", thay_luc=str(a_luc))
+	la("không gửi, đưa câu B cho xem", ([g[0] for g in goi], kq["ok"], kq.get("da_co"), kq["dong"]["tra_loi"]), (["GET"], 0, 1, "Câu B"))
+	kq, goi, d, _, _ = _gui(_dong(**vua), lambda pt, u, t: co_a if pt == "GET" else {"comment": t["comment"]}, chu="Câu C", thay_luc=str(b_luc))
+	la("đã xem B thì thay được", ([g[0] for g in goi], kq["ok"], d["tra_loi"]), (["GET", "PUT"], 1, "Câu C"))
+	bay_gio = datetime.datetime(2026, 12, 28, 9, 0)
+	bg = lambda chu, luc: {"tra_loi": chu, "tra_loi_luc": luc}
+	dung("trả bản trống là cũ", T.google_cu(bg("", None), vua, bay_gio))
+	dung("cùng câu thì không cũ, để nhận trạng thái duyệt mới", not T.google_cu(bg("Câu B", str(b_luc)), vua, bay_gio))
+	dung("có người sửa thẳng trên Google sau đó: không cũ", not T.google_cu(bg("Câu D", "2026-12-28 08:59:30"), vua, bay_gio))
+	dung("quá 10 phút: tin Google", not T.google_cu(bg("Câu A", str(a_luc)), vua, datetime.datetime(2026, 12, 28, 9, 10)))
+
+
 @ca("v1127 gửi hỏng: mất mạng thì hỏi lại Google rồi mới kết luận; khách đã gỡ thì xoá nội dung; chưa nối thì nói ai làm gì")
 def _gui_hong():
 	lan = []
@@ -273,4 +290,4 @@ def _js():
 	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/danh_gia_google_1124.js"], cwd=GOC, capture_output=True, text=True, timeout=120)
 	la(r.stdout[-1500:] + r.stderr[-1500:], r.returncode, 0)
 	so = re.search(r"(\d+) ca dat, 0 ca hong", r.stdout)
-	dung("đủ số ca", so and int(so.group(1)) >= 9)
+	dung("đủ số ca", so and int(so.group(1)) >= 10)

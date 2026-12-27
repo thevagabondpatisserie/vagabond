@@ -43,7 +43,8 @@ HE_SO_GHI_CACHE_1H = 2.0
 TEN_VIEC = {
 	"tra_loi_khach": "Trợ lý trả lời khách",
 	"goi_y_sales": "Gợi ý cho Sales",
-	"tra_loi_danh_gia": "Soạn trả lời đánh giá Google",
+	"tra_loi_danh_gia": "Tự soạn trả lời đánh giá Google",
+	"soan_danh_gia": "Bấm soạn lại đánh giá Google",
 	"dien_don": "Điền đơn từ chat",
 	"soan_bai": "AI soạn bài đăng",
 	"chu_len_hinh": "AI gợi ý chữ lên hình",

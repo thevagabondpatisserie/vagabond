@@ -154,6 +154,19 @@ ca('đang gõ mà bản mới từ Google về: giữ chữ đang gõ, vẫn hi�
   dung('giữ ô', g.ra.k.con.dggChu === o && o.value === 'Tôi đang gõ');
   dung('hiện câu mới', g.ra.k.con.dggThan.innerHTML.indexOf('Câu người khác') >= 0);
 });
+ca('gõ thêm trong lúc chờ AI soạn: giữ chữ người gõ và lưu lại; không gõ gì thì nhận câu AI', async function () {
+  var tha, g = moi(function (m) { return m === 'soan' ? new Promise(function (r) { tha = r; }) : dong(); });
+  await g.scrDggMo('DGG-1', dong());
+  var p = bam(g, 'data-dggsoan'); await nho();
+  var o = g.ra.k.con.dggChu; o.value = 'Chữ gõ lúc chờ'; o.oninput();
+  tha({ nhap: 'Câu AI mới', nhap_boi: 'AI' }); await p; await nho();
+  dung('giữ chữ', o.value === 'Chữ gõ lúc chờ');
+  var c = g.ra.api[g.ra.api.length - 1];
+  dung('lưu lại chữ người gõ', c[0] === 'luu_nhap' && c[1].chu === 'Chữ gõ lúc chờ');
+  p = bam(g, 'data-dggsoan'); await nho(); await nho();
+  tha({ nhap: 'Câu AI mới', nhap_boi: 'AI' }); await p;
+  dung('nhận câu AI', o.value === 'Câu AI mới');
+});
 ca('Google đã có câu khác lúc bấm Gửi: không lùi, hiện câu đó, chữ của mình còn nguyên', async function () {
   var g = moi(function (m) { return m === 'gui' ? { ok: 0, da_co: 1, bao: 'Đã có câu khác.', dong: dong({ trang_thai: 'Đã trả lời', tra_loi: 'Câu người khác', tra_loi_luc: '2026-12-27 10:00:00' }) } : dong(); });
   await g.scrDggMo('DGG-1', dong());

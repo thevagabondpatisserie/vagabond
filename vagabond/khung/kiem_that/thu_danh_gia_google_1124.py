@@ -106,6 +106,15 @@ def _():
 		c = _cua(hs)
 		la("AI", (c["R1"].nhap, c["R1"].nhap_boi), ("Trân trọng cảm ơn Quý khách.", "AI"))
 		la("chỉ chấm sao thì câu mẫu", c["R4"].nhap_boi, "Câu mẫu")
+		D.luu_nhap(c["R1"].name, "")
+		la("xoá trắng câu soạn sẵn thì mở lại vẫn trống, máy không soạn lại", (_cua(hs)["R1"].nhap or "", D._soan_san(moc, chi)), ("", 0))
+
+		def ai(*a, **k):
+			D.luu_nhap(c["R1"].name, "Gõ lúc AI chạy")
+			return "Câu AI"
+		with patch.object(hop_thu_tro_ly, "_goi", ai):
+			D.soan(c["R1"].name)
+		la("AI xong muộn không đè câu vừa lưu", _cua(hs)["R1"].nhap, "Gõ lúc AI chạy")
 		la("không đè, không soạn đánh giá cũ", (c["R2"].nhap, c["R3"].nhap or ""), ("Sales đang gõ", ""))
 
 
@@ -122,12 +131,15 @@ def _():
 		dung("nhật ký", "trả lời: Trân trọng cảm ơn Quý khách." in (frappe.db.get_value(D.DT, c["R1"].name, "nhat_ky") or ""))
 		D._ghi(T.ban_ghi(_rv(hs, 1), hs), luc)
 		la("bản Google cũ không xoá câu vừa gửi", _cua(hs)["R1"].tra_loi, "Trân trọng cảm ơn Quý khách.")
+		D.luu_nhap(c["R1"].name, "Trân trọng cảm ơn Quý khách.")
+		la("câu đã lên Google không thành câu soạn dở", _cua(hs)["R1"].nhap or "", "")
 		so = len([g for g in goi if g[0] == "PUT"])
 		la("bấm lần hai không gửi thêm", (D.gui(c["R1"].name, "Trân trọng cảm ơn Quý khách.")["ok"], len([g for g in goi if g[0] == "PUT"])), (1, so))
 		kq = D.gui(c["R2"].name, "Câu khác")
 		la("không đè câu người khác", (kq["ok"], _cua(hs)["R2"].tra_loi), (0, "Câu trả lời thẳng trên Google"))
 		kq = D.gui(c["R2"].name, "Câu khác", kq["dong"]["tra_loi_luc"])
-		la("đã xem rồi thì thay được", (kq["ok"], _cua(hs)["R2"].tra_loi), (1, "Câu khác"))
+		D._ghi(T.ban_ghi(_rv(hs, 2, reviewReply={"comment": "Câu trả lời thẳng trên Google", "updateTime": _z(-30)}), hs), now_datetime())
+		la("đã xem rồi thì thay được, bản cũ không quay lại", (kq["ok"], _cua(hs)["R2"].tra_loi), (1, "Câu khác"))
 
 
 @ca("1124 đánh giá Google: đếm theo chip khớp danh sách, tìm có dấu phần trăm, sửa tay trên Desk bị chặn, vai lạ không xem được")
