@@ -304,3 +304,22 @@ def _hai_cach():
 def _chat():
 	la("chat", _node("chat_link_1085.js"), {"link": True, "an_toan": True, "dau_cau": True, "bam_link": True, "bam_tin": True, "qr": True, "xac_nhan": True, "chot": True,
 		"hoi_thoai_khac": True, "loi_khong_tai": True})
+
+
+@ca("v1120 khách trả đơn cả bằng thẻ lẫn chuyển khoản: kế toán nhận đúng số cần hoàn; trả đủ, không có thẻ, đơn đã huỷ thì không báo; đủ tiền thì xếp việc ghi lại cách trả")
+def _bao_hoan():
+	from vagabond import cua_don, tin_tu_dong
+
+	bao, xep = [], []
+	o = {"prepaid": 350000, "total_price_after_sub_discount": 200000, "charged_by_onepay": 150000, "transfer_money": 0, "bank_payments": {}, "status": 1}
+	with um.patch.dict("sys.modules", {"vagabond.kenh_zalo": Doi(bao=lambda *a, **k: bao.append((a[2], k["khoa"], k["ma_tin"])))}), um.patch.object(cua_don.t, "tu_ngan_hang", lambda o: 200000):
+		cua_don._bao_tra_hai_lan("VGB2612GIA1", o)
+		la("một tin, đủ số tiền hoàn", (len(bao), "150.000" in bao[0][0] if bao else "", bao[0][1:] if bao else ""), (1, True, ("tra_hai_lan:VGB2612GIA1:200000", "kt_the_onepay")))
+		bao.clear()
+		for k in ({"prepaid": 200000}, {"charged_by_onepay": 0}, {"status": cua_don.t.DA_HUY[0]}):
+			cua_don._bao_tra_hai_lan("VGB2612GIA1", dict(o, **k))
+		la("không báo nhầm", bao, [])
+	with um.patch.object(cua_don.frappe, "get_all", lambda *a, **k: [], create=True), um.patch.object(cua_don.frappe, "enqueue", lambda m, **k: xep.append((m, k["ma_don"], k["enqueue_after_commit"])), create=True), \
+			um.patch.object(tin_tu_dong, "nhan_tien_ma", lambda ma: None):
+		cua_don.xong_tien("VGB2612GIA1")
+	la("ghi lại cách trả sau khi tiền đã lưu", xep, [("vagabond.trang_don.doi_cach_tra", "VGB2612GIA1", True)])
