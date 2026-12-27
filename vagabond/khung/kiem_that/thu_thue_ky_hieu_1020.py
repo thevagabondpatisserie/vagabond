@@ -255,11 +255,11 @@ def _ban_va():
 	dung("giữ nguyên bản lạ", frappe.db.get_value("Server Script", ten, "script") == chu_la)
 
 
-@ca("v1119 bản vá: kịch bản nạp đang chạy trên site được thay bằng bản không hỏi Pancake về đơn VGB; chạy lại không đổi; kịch bản lạ giữ nguyên; không đụng hoá đơn")
+@ca("v1122 bản vá: kịch bản nạp đang chạy trên site được thay bằng bản không hỏi Pancake về đơn VGB; chạy lại không đổi; kịch bản lạ giữ nguyên; không đụng hoá đơn")
 def _ban_va_nap():
 	from vagabond import minvoice_kich_ban as kb
 	from vagabond.khung.kiem_thu.thu_minvoice_227 import ban_nap_v454
-	from vagabond.patches import minvoice_v1119
+	from vagabond.patches import minvoice_v1122
 
 	def doc():
 		return frappe.db.get_value("Server Script", kb.TEN_NAP, "script")
@@ -270,9 +270,9 @@ def _ban_va_nap():
 	truoc = frappe.db.sql("select count(*), max(modified) from `tabSales Invoice`")
 	dat(ban_nap_v454())
 	for lan in (1, 2):
-		minvoice_v1119.execute()
+		minvoice_v1122.execute()
 		dung("lượt %d ra bản mới" % lan, doc() == kb.ban_moi("nap"))
 	dat("# kich ban la\npass")
-	minvoice_v1119.execute()
+	minvoice_v1122.execute()
 	la("giữ nguyên bản lạ", doc(), "# kich ban la\npass")
 	la("không đụng hoá đơn", frappe.db.sql("select count(*), max(modified) from `tabSales Invoice`"), truoc)

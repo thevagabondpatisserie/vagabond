@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1119
+## v1122
 - Không đổi thao tác: máy tự ghi sổ và xuất hoá đơn điện tử cho đơn mã VGB như đơn Pancake trước đây.
 
 ## v1118

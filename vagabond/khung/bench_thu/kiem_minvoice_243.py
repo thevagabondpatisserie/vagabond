@@ -23,7 +23,7 @@ def _bang(nhan, duoc, mong):
 
 def _hoa_don(don_vgb=False):
     ct, tk, mau = _nen()
-    # v1119: đơn mã VGB nằm trong ERP. Mã giả năm 99, không trùng đơn thật.
+    # v1122: đơn mã VGB nằm trong ERP. Mã giả năm 99, không trùng đơn thật.
     ma = 'VGB9912E' + str(int(frappe.generate_hash(length=8), 16)) if don_vgb else 'KT243-' + frappe.generate_hash(length=12)
     hd = frappe.get_doc(dict(doctype='Sales Invoice', company=ct, currency='VND', conversion_rate=1,
         customer=frappe.db.get_value('Customer', {'disabled':0,'is_internal_customer':0}, 'name'),

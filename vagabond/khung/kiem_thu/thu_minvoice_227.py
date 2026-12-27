@@ -566,14 +566,14 @@ def _migrate_v454():
 
 
 def ban_nap_v454():
-	"""Dựng lại bản nạp đang chạy trên site trước v1119 từ bản hiện tại, bỏ đúng phần v1119 thêm."""
+	"""Dựng lại bản nạp đang chạy trên site trước v1122 từ bản hiện tại, bỏ đúng phần v1122 thêm."""
 	ma = kb.ban_moi("nap")
-	dau = ma.index("    # v1119:")
+	dau = ma.index("    # v1122:")
 	cuoi = ma.index("        continue\n", dau) + len("        continue\n")
 	return (ma[:dau] + ma[cuoi:]).replace(kb.MOC_NAP + "\n", kb.MOC + "\n", 1)
 
 
-@ca("v1119: đơn mã VGB nằm trong ERP thì nạp không hỏi Pancake, không báo lỗi, không đổi người mua; đơn Pancake vẫn hỏi như cũ")
+@ca("v1122: đơn mã VGB nằm trong ERP thì nạp không hỏi Pancake, không báo lỗi, không đổi người mua; đơn Pancake vẫn hỏi như cũ")
 def _nap_don_vgb():
 	la("bản v454 dựng lại đúng bản đọc trên site 27/12/2026", kb.BAM_BAN_CU["nap"].get(kb.bam(ban_nap_v454())), "v454")
 	la("site đang chạy bản v454 thì nhận ra để vá", kb.doi_chieu("nap", ban_nap_v454()), "v454")
@@ -597,7 +597,7 @@ def _nap_don_vgb():
 	dung("đơn Pancake vẫn nạp từ ghi chú in", bool(si.get("vgb_xhd_ten")))
 
 
-@ca("v1119: cả lô xuất hoá đơn, đơn VGB tới m-invoice đúng một lần, giữ người mua đã có trên hoá đơn")
+@ca("v1122: cả lô xuất hoá đơn, đơn VGB tới m-invoice đúng một lần, giữ người mua đã có trên hoá đơn")
 def _phat_hanh_don_vgb():
 	for ma_nap, mong in ((ban_nap_v454(), 0), (kb.ban_moi("nap"), 1)):
 		si = To(name="SI-VGB", docstatus=1, custom_nguon="Pancake", custom_pancake_id="VGB2612E0001",

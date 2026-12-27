@@ -22,8 +22,8 @@ TEN_NAP = "VGB - Nap thong tin xuat hoa don tu Pancake"
 MOC_V446 = "# VGB-227: kiểm đúng đơn và người nhận"
 MOC_V449 = "# VGB-227 v449: kiểm đúng đơn và người nhận, phân loại phản hồi M-Invoice"
 MOC = "# VGB-225 v454: nạp đúng nguồn Pancake"
-# v1119: đơn mã VGB nằm ở sổ đơn ERP, kịch bản nạp không đi hỏi Pancake nữa.
-MOC_NAP = MOC + "; v1119: đơn mã VGB không hỏi Pancake"
+# v1122: đơn mã VGB nằm ở sổ đơn ERP, kịch bản nạp không đi hỏi Pancake nữa.
+MOC_NAP = MOC + "; v1122: đơn mã VGB không hỏi Pancake"
 # v1020: chỉ kịch bản phát hành đổi; kịch bản nạp khi đó giữ nguyên bản v454.
 MOC_PHAT_HANH = MOC + "; v1020: ghi ký hiệu của đúng tờ đã gửi"
 MOC_V447 = "# VGB-227 v447: kiểm đúng đơn và người nhận, phân loại phản hồi M-Invoice"
@@ -185,7 +185,7 @@ def sua_nap(ma):
 	# Phiếu cũ thiếu nguồn vẫn đi qua kiểm ID nghiêm ngặt như trước.
 	ma = thay_mot(ma, "    can_xhd = ghi_de or not si.get('vgb_xhd_mst')", """    if str(si.get('custom_nguon') or '').strip() not in ('', 'Pancake'):
         continue
-    # v1119: đơn mã VGB nằm trong ERP. Người mua và phương thức trả đã theo đơn lúc lập hoá đơn (ban_hang),
+    # v1122: đơn mã VGB nằm trong ERP. Người mua và phương thức trả đã theo đơn lúc lập hoá đơn (ban_hang),
     # còn ô ghi chú in của đơn này là lời chúc trên thiệp, không phải thông tin xuất hoá đơn.
     if str(si.get('custom_pancake_id') or si.get('custom_pancake_display_id') or '').strip().upper().startswith('VGB'):
         continue
