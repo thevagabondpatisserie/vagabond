@@ -133,7 +133,7 @@ Cột "Odoo" là chữ trong bản dịch tiếng Việt chính thức của Odo
 | Settings | Cài đặt | Thiết lập | **Cài đặt** |
 | Attachment | Tệp đính kèm | Tệp đính kèm | **Ảnh chứng từ** (khi là ảnh), **Tệp đính kèm** |
 
-Tên nguyên liệu, bán thành phẩm dịch theo một chữ cho cả hệ (anh Việt 27/12/2026): **raspberry là "phúc bồn tử"**, không dùng "mâm xôi"; **blackberry là "mâm xôi đen"**. Trái cây đông lạnh nguyên trái ghi IQF, trái cây nghiền nhuyễn ghi Puree (anh Việt 27/12/2026). Tên mã mới hay sửa tên phải theo bảng này.
+Tên nguyên liệu, bán thành phẩm dịch theo một chữ cho cả hệ (anh Việt 27/12/2026): **raspberry là "phúc bồn tử"**, không dùng "mâm xôi"; **blackberry là "mâm xôi đen"**. Trái cây đông lạnh nguyên trái ghi IQF, trái cây nghiền nhuyễn ghi Puree (anh Việt 27/12/2026). Tên mã nguyên vật liệu (NVLT) ghi song ngữ theo khuôn 'tên Việt, tên Anh', không kèm hãng, đơn vị (anh Việt 27/12/2026). Tên mã mới hay sửa tên phải theo bảng này.
 
 Chữ tiếng Anh đã thành tên riêng thì giữ: Pancake, Ahamove, OnePay, m-invoice, Zalo, Desk.
 
