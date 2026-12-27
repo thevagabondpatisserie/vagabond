@@ -760,11 +760,11 @@ def luu(khoa=None, anh=None, mo_ta="", tang="", trang_thai=None, di_ung=None, ba
 		bg.trang_thai = DA_AN
 	bg.flags.ignore_permissions = True
 	bg.save()
-	# Đổi ảnh bìa thì ảnh món trong app đổi theo. Không đổi bìa thì không đụng hồ sơ món.
-	app = gan_anh_mon(bg) if moi and moi[0]["url"] != (truoc[0]["url"] if truoc else "") else 0
 	# v716: báo Bing (IndexNow) các trang /mon của bánh vừa lưu; hàm tự nuốt lỗi, không làm hỏng việc lưu.
 	from vagabond import indexnow
 	indexnow.bao_doi("banh", khoa)
+	# Đổi ảnh bìa thì ảnh món trong app đổi theo. Không đổi bìa thì không đụng hồ sơ món.
+	app = gan_anh_mon(bg) if moi and moi[0]["url"] != (truoc[0]["url"] if truoc else "") else 0
 	return dict(ds_bien_tap(), khoa=khoa, anh_app=app)
 
 
