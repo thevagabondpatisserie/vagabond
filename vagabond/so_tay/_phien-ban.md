@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1099
+## v1101
 - Đơn sỉ web: duyệt khách sỉ và giao đơn
 - Khách sỉ: người đặt hàng và giấy phép kinh doanh
 Mới: Nút Thêm quán ở màn Khách sỉ web: Sales điền hộ quán chưa đăng ký trên web rồi duyệt ngay. | Đơn sỉ web: duyệt khách sỉ và giao đơn
@@ -20,6 +20,13 @@ Mới: Một quán sỉ nhiều người đặt, mỗi người một số Zalo 
 Mới: Lưu giấy phép kinh doanh của quán sỉ, tên tệp tự đặt; không bắt buộc, quán trả cuối kỳ chưa có thì app nhắc. | Khách sỉ: người đặt hàng và giấy phép kinh doanh
 Việc Sales / Quầy: Quán sỉ mới chưa tự đăng ký thì vào Bán hàng > Bánh sỉ > Khách sỉ web, bấm Thêm quán, điền số Zalo của quán, duyệt, chọn bảng giá; rồi báo quán vào trang Bánh sỉ đăng nhập đặt. | Đơn sỉ web: duyệt khách sỉ và giao đơn
 Việc Sales / Quầy: Quán có nhiều người đặt thì mở quán ở Khách sỉ web, bấm dòng Người đặt hàng, thêm tên và số Zalo từng người. | Khách sỉ: người đặt hàng và giấy phép kinh doanh
+
+## v1100
+- Duyệt menu bánh đặt trước của tháng
+- Web nhận bánh ổ đặt trước tới tháng sau: ngày cuối và số bánh mỗi ngày
+Mới: Máy soạn sẵn menu bánh đặt trước của tháng từ các bánh bán đều. Duyệt xong khách đặt ngày xa thấy đủ menu, kể cả bánh hôm nay hết BTP. | Duyệt menu bánh đặt trước của tháng
+Việc Sales / Quầy: Quản lý mở Kiểm bánh, bấm [[Đổi]], bấm [[Xem, duyệt]] ở menu tháng 1, bỏ bánh không làm, sửa số rồi bấm [[Duyệt menu]]. | Duyệt menu bánh đặt trước của tháng
+Việc Bếp / Kho: Báo quản lý bánh nào tháng sau không làm để bỏ khỏi menu trước khi duyệt. | Duyệt menu bánh đặt trước của tháng
 
 ## v1098
 - Tìm mã hàng trong ô chọn: gõ vài chữ đầu

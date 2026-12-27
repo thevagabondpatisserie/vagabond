@@ -354,5 +354,6 @@ from vagabond.khung.kiem_that import thu_trich_tin_1085  # noqa: F401,E402
 # v1093 gửi ảnh, video, tài liệu cho khách; app xoá sau 30 ngày.
 from vagabond.khung.kiem_that import thu_tep_khach_1087  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_dat_xa_web_1096  # noqa: F401,E402
-# v1099 nút Thêm quán sỉ, giấy phép kinh doanh của quán: quyền thật, hook phiếu đăng ký.
+from vagabond.khung.kiem_that import thu_menu_dat_truoc_1100  # noqa: F401,E402
+# v1101 nút Thêm quán sỉ, giấy phép kinh doanh của quán: quyền thật, hook phiếu đăng ký.
 from vagabond.khung.kiem_that import thu_them_quan_si_1099  # noqa: F401,E402

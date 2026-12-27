@@ -98,7 +98,7 @@ TT_DK = ("Chờ duyệt", "Đã duyệt", "Từ chối")
 # v769 (#704): quán mới chọn nhu cầu khi đăng ký. Mã trùng si/kho-si.js NHU_CAU.
 NHU_CAU = (("thu_banh", "Thử bánh"), ("bang_gia", "Nhận bảng giá"))
 NHU_CAU_CU = "Nhận bảng giá"
-# v1099 (anh Việt 27/12/2026): Sales bấm Thêm quán ở màn Khách sỉ web thay quán điền form trang Bánh sỉ.
+# v1101 (anh Việt 27/12/2026): Sales bấm Thêm quán ở màn Khách sỉ web thay quán điền form trang Bánh sỉ.
 NHU_CAU_SALES = "Sales thêm"
 
 # Duyệt khách, bật công nợ, khai giá: Sales (anh Việt 06/10: "Sales giữ quyền
@@ -1036,7 +1036,7 @@ DT_NGUOI, O_NGUOI = "Vagabond Nguoi Dat Si", "vgb_si_nguoi"
 
 
 def khach_mang_so(so, tru="", chi_dang_mo=True, cot=("name", "customer_name")):
-	"""MỘT nguồn (v1099, anh Việt 27/12/2026: một công ty nhiều người đặt): khách sỉ web có số này ở ô
+	"""MỘT nguồn (v1101, anh Việt 27/12/2026: một công ty nhiều người đặt): khách sỉ web có số này ở ô
 	số chính hoặc ở bảng Người đặt hàng sỉ. Đăng nhập, chặn trùng số, Thêm quán, Tìm khách sỉ cùng gọi."""
 	if not so:
 		return []
@@ -1497,7 +1497,7 @@ def kiem_phieu_dang_ky(doc):
 
 @frappe.whitelist(methods=["POST"])
 def them_quan(du_lieu, ma_lan_gui):
-	"""v1099 (anh Việt 27/12/2026): Sales thêm quán sỉ ngay ở màn Khách sỉ web, cùng các ô của form
+	"""v1101 (anh Việt 27/12/2026): Sales thêm quán sỉ ngay ở màn Khách sỉ web, cùng các ô của form
 	trang Bánh sỉ, rồi duyệt tiếp như một đăng ký (sheet Duyệt). Không gửi bảng giá, không báo nhóm.
 	Số đó đã có đăng ký chờ duyệt thì trả đăng ký đó, không tạo thêm. Gửi lại cùng mã lần gửi thì
 	trả đúng đăng ký cũ."""
@@ -1621,7 +1621,7 @@ def duyet(name, khach="", ten_khach="", mst="", dat_web=1, cuoi_ky=0):
 		khach = c.name
 	_chan_trung_sdt(dk.sdt, khach)
 	doi = {"vgb_si_web": 1 if int(dat_web or 0) else 0, "vgb_si_cuoi_ky": 1 if int(cuoi_ky or 0) else 0}
-	# v1099: quán đã có người đặt khác thì số mới thêm thành một người đặt, không thay số chính của quán.
+	# v1101: quán đã có người đặt khác thì số mới thêm thành một người đặt, không thay số chính của quán.
 	co = [n["sdt"] for n in nguoi_dat_cua(khach)]
 	if not co:
 		doi["vgb_si_sdt"] = dk.sdt
@@ -1740,7 +1740,7 @@ def chuan_nguoi_dat(ds):
 
 @frappe.whitelist(methods=["POST"])
 def luu_nguoi_dat(khach, ds):
-	"""v1099 (anh Việt 27/12/2026: một công ty nhiều người đặt): Sales lưu danh sách người đặt của quán.
+	"""v1101 (anh Việt 27/12/2026: một công ty nhiều người đặt): Sales lưu danh sách người đặt của quán.
 	Số đầu là số chính (ô Số Zalo đặt sỉ, giữ cho mọi chỗ đang đọc ô đó). Số đã là số của khách sỉ khác bị chặn."""
 	_kiem_quyen_sales()
 	if not frappe.db.exists("Customer", khach):
@@ -1782,7 +1782,7 @@ def ten_gpkd(khach, ten_khach, cac_ten_cu, duoi):
 
 @frappe.whitelist(methods=["POST"])
 def luu_gpkd(khach, ds_url):
-	"""v1099 (anh Việt 27/12/2026, hỏi có cần hồ sơ như GPKD): Sales tải ảnh hoặc PDF giấy phép
+	"""v1101 (anh Việt 27/12/2026, hỏi có cần hồ sơ như GPKD): Sales tải ảnh hoặc PDF giấy phép
 	kinh doanh của quán ở màn Giá khách sỉ. Không bắt buộc; quán trả cuối kỳ thì màn nhắc.
 	Tệp buộc vào khách, tự đặt tên theo quy ước, ô Giấy phép kinh doanh giữ tệp mới nhất."""
 	_kiem_quyen_sales()
