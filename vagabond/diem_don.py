@@ -137,10 +137,11 @@ def _khach_duoc(sdt):
 
 
 def _mo(ma, o):
-	"""Đơn còn đổi số tiền được không: chưa huỷ, chưa giao, chưa gọi xe, hoá đơn chưa ghi sổ."""
-	from vagabond import don_erp
+	"""Đơn còn đổi số tiền được không: chưa huỷ, chưa giao, chưa gọi xe, hoá đơn chưa ghi sổ, quầy chưa thu hộ khoản nào.
+	Khoản quầy thu hộ không nằm trong ô đã trả của đơn: đổi số tiền sau đó mà khách trả theo số cũ thì máy không thấy khách trả dư."""
+	from vagabond import don_erp, thu_ho_quay
 
-	if don_erp._ly_do_khoa(dict(o, id=ma)):
+	if don_erp._ly_do_khoa(dict(o, id=ma)) or thu_ho_quay.da_thu_theo_don([ma]).get(ma):
 		return False
 	# Đã gọi xe thì hãng đang giữ số tiền thu hộ cũ.
 	return not frappe.db.exists("Van Don", {"pancake_id": ma, "trang_thai": ["!=", "Huỷ"], "booking_id": ["is", "set"]})
@@ -348,15 +349,21 @@ def _han_bo():
 	return get_datetime(add_days(nowdate(), -NGAY_BO_QUA))
 
 
-def _con_giu(chi=None):
-	"""Mã các đơn đã huỷ, hoặc quá ngày nhận mà chưa trả đồng nào, còn giữ điểm. Đọc từ sổ điểm nên không quét cả sổ đơn."""
+def ma_dang_giu(chi=None):
+	"""Mã các đơn còn giữ điểm, đọc từ sổ điểm nên không quét cả sổ đơn. chi: chỉ xét các mã này."""
 	from vagabond import diem_otp
 
 	dau = GHI_CHU % ""
-	ds = [r[0][len(dau):] for r in frappe.db.sql("select ghi_chu from `tab%s` where ghi_chu like %%s and loai in (%%s, %%s) group by ghi_chu having sum(diem) < 0"
-		% diem_otp.SO_DIEM, (dau + "VGB%", diem_otp.LOAI_TRU, diem_otp.LOAI_HOAN))]
-	if chi is not None:
-		ds = [x for x in ds if x in chi]
+	if chi is not None and not chi:
+		return []
+	loc, gt = ("in", tuple(dau + x for x in chi)) if chi is not None else ("like", dau + "VGB%")
+	return [r[0][len(dau):] for r in frappe.db.sql("select ghi_chu from `tab%s` where ghi_chu %s %%s and loai in (%%s, %%s) group by ghi_chu having sum(diem) < 0"
+		% (diem_otp.SO_DIEM, loc), (gt, diem_otp.LOAI_TRU, diem_otp.LOAI_HOAN))]
+
+
+def _con_giu(chi=None):
+	"""Mã các đơn đã huỷ, hoặc quá ngày nhận mà chưa trả đồng nào, còn giữ điểm."""
+	ds = ma_dang_giu(chi)
 	if not ds:
 		return []
 	return [r[0] for r in frappe.db.sql("select name from `tab%s` where name in %%s and (trang_thai in %%s or (ifnull(da_tra, 0) <= 0 and giao_luc < %%s))"

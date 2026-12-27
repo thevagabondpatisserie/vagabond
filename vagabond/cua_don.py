@@ -360,6 +360,7 @@ def quet_tien(chi=None):
 	"""Mỗi 5 phút: dòng sao kê mang mã đơn ERP thì ghi số đã trả lên đơn, trang QR của khách chuyển sang
 	Đã thanh toán. Việc Pancake từng làm với tài khoản ảo. Chỉ ghi trên đơn, không lập chứng từ.
 	Đơn đã qua ngày giao NGAY_DO_TIEN ngày thì thôi dò. chi: danh sách mã đơn (ca kiểm)."""
+	from vagabond import diem_don
 	from vagabond.ban_hang import _sepay_theo_don
 	from vagabond.lib import cfg
 
@@ -367,8 +368,10 @@ def quet_tien(chi=None):
 	if chi is not None:
 		loc["name"] = ["in", list(chi) or [""]]
 	# Đơn đã trả đủ bằng thẻ vẫn dò: trang của đơn có cả hai cách, khách chuyển khoản thêm lần nữa thì kế toán phải biết để hoàn.
+	# Đơn đủ tiền nhờ điểm cũng vẫn dò: khách có thể đã chuyển theo mã QR trước lúc dùng điểm, tiền về thì ghi và trả lại điểm (Codex #1098).
+	giu = set(diem_don.ma_dang_giu(chi))
 	ds = [r.name for r in frappe.get_all(DT, filters=loc, fields=["name", "phai_tra", "da_tra", "onepay_gd"], order_by="creation desc",
-		limit_page_length=0) if r.da_tra < r.phai_tra - 0.5 or "da_ghi" in str(r.onepay_gd or "")]
+		limit_page_length=0) if r.da_tra < r.phai_tra - 0.5 or "da_ghi" in str(r.onepay_gd or "") or r.name in giu]
 	ra = 0
 	for i in range(0, len(ds), 100):
 		theo = _sepay_theo_don(cfg().pancake_shop_id or "0", ds[i:i + 100])

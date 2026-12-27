@@ -3625,6 +3625,7 @@ Từ bản 1120 khách tự dùng điểm cho đơn Sales lên từ chat. Sales 
 Luật như trang đặt bánh: 1 điểm = 1 đ, tối đa 50% tiền bánh, không trừ phí giao. Hạng AMBASSADOR, FAMILY, OWNER và quán sỉ không dùng điểm.
 
 - Đơn huỷ: trả lại đủ điểm.
+- Quầy đã thu hộ một phần: link không đổi điểm nữa.
 - Sales bớt món, thêm giảm giá: hạ điểm về 50% tiền bánh mới, trả phần dư.
 - Khách đã chuyển theo số tiền cũ: trả lại phần điểm thừa, không phải hoàn tiền.
 - Quá ngày nhận 3 ngày mà khách chưa trả, bánh chưa giao: trả lại điểm.

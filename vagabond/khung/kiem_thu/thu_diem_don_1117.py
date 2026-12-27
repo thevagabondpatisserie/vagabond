@@ -309,3 +309,25 @@ def _lich():
 	dung("lịch", '"vagabond.diem_don.quet_tra_diem"' in h)
 	dung("chữ", not [x for x in ("tiệm", "nhé", " ạ") if x in " ".join(T.CAU.values()).lower()])
 	dung("hạn link dùng chung một phép", TT.con_giay(None, None) is None)
+
+
+@ca("v1120 cùng loại góp ý Codex #1098: quầy đã thu hộ một phần thì khách không đổi điểm trên link nữa; chưa thu thì đổi được")
+def _quay_da_thu():
+	for ten, thu, khoa, xe, mong in (("chưa thu", {}, "", 0, True), ("quầy đã thu", {MA: {"so": 50000}}, "", 0, False), ("đơn khoá", {}, "Đơn đã giao.", 0, False), ("đã gọi xe", {}, "", 1, False)):
+		with _mo_dun_gia("don_erp", _ly_do_khoa=lambda o: khoa), _mo_dun_gia("thu_ho_quay", da_thu_theo_don=lambda ds: thu), um.patch.object(frappe, "db", Doi(exists=lambda *a: xe), create=True):
+			la(ten, D._mo(MA, _o()), mong)
+
+
+@ca("v1120 Codex #1098: đơn đủ tiền nhờ điểm vẫn được dò sao kê; đơn đủ tiền không giữ điểm, không trả thẻ thì thôi dò")
+def _do_khi_giu_diem():
+	don = [Doi(name=n, phai_tra=p, da_tra=d, onepay_gd=g) for n, p, d, g in (("VGB1", 200, 150, ""), ("VGB2", 150, 150, ""), ("VGB3", 150, 150, ""), ("VGB4", 150, 150, '[{"trang_thai": "da_ghi"}]'))]
+	for ten, giu, mong in (("có điểm", ["VGB2"], ["VGB1", "VGB2", "VGB4"]), ("không điểm", [], ["VGB1", "VGB4"])):
+		do = []
+		with _mo_dun_gia("ban_hang", _sepay_theo_don=lambda shop, ds: do.extend(ds) or {}), um.patch.object(frappe, "get_all", lambda *a, **k: don, create=True), um.patch.object(D, "ma_dang_giu", lambda chi=None: giu), \
+				um.patch("vagabond.lib.cfg", lambda: Doi(pancake_shop_id="1")), um.patch.object(C, "add_days", lambda *a: "2026-12-01"), um.patch.object(C, "nowdate", lambda: "2026-12-27"):
+			C.quet_tien()
+		la(ten, do, mong)
+	hoi = []
+	with um.patch.object(frappe, "db", Doi(sql=lambda cau, ts: hoi.append((" in %s" in cau.split("and")[0], ts[0])) or [["Đơn đặt trước VGB2"]]), create=True):
+		la("chỉ hỏi đúng mã cần", (D.ma_dang_giu(["VGB2"]), D.ma_dang_giu([]), D.ma_dang_giu()), (["VGB2"], [], ["VGB2"]))
+	la("câu hỏi sổ điểm", hoi, [(True, ("Đơn đặt trước VGB2",)), (False, "Đơn đặt trước VGB%")])
