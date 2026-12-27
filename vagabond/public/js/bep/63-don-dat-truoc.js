@@ -1488,7 +1488,7 @@ function ddeVe(d) {
     sddKhoi('MÓN', mon) +
     (p.loi_chuc || p.ghi_chu || p.hd ? sddKhoi('LỜI CHÚC VÀ HOÁ ĐƠN', dong('Lời chúc', p.loi_chuc ? '<span style="color:#6d28d9;font-weight:700">' + h(p.loi_chuc) + '</span>' : '') +
       dong('Ghi chú', h(p.ghi_chu).replace(/\n/g, '<br>')) + dong('Hoá đơn VAT', p.hd ? h(p.mst) + ' · ' + h(p.ten_cty) : '')) : '') +
-    sddKhoi('THANH TOÁN', (t.giam ? dong('Giảm giá', '-' + money(t.giam) + ' đ') : '') + (t.phi ? dong('Phí giao', money(t.phi) + ' đ') : '') + dong('Tổng đơn', '<b>' + money(t.tong) + ' đ</b>') +
+    sddKhoi('THANH TOÁN', (t.giam ? dong('Giảm giá', '-' + money(t.giam) + ' đ') : '') + (t.diem ? dong('Điểm thành viên', '-' + money(t.diem) + ' đ') : '') + (t.phi ? dong('Phí giao', money(t.phi) + ' đ') : '') + dong('Tổng đơn', '<b>' + money(t.tong) + ' đ</b>') +
       dong('Đã trả', money(t.da_tra) + ' đ') + dong(t.da_tra > t.tong ? 'Khách trả dư' : 'Còn thu', '<b>' + money(t.da_tra > t.tong ? t.da_tra - t.tong : t.con) + ' đ</b>')) +
     /* Đã ghi đủ vẫn mở lại được: ghi nhầm mà không sửa được thì nhân viên giao hàng không thu phần còn thiếu. */
     (khoa ? '' : '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">' + (don.tt === 0 ? nut('ddeChot', 'Khách đã chốt đơn', ';grid-column:1/-1') : '') +

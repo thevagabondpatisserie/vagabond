@@ -401,6 +401,13 @@
 - Chỉ Kho D1 và Kho NVHTN phải bấm Đã nhận và được nhắc (`nhan_dieu_chuyen.KHO_PHAI_NHAN`). Kho khác không phải bấm, vẫn khai được khi đếm thấy lệch.
 - Ca chốt `thu_dieu_chuyen_1102` (bench), `thu_so_don_745`, `thu_nhac_viec_802` (khung).
 
+## Khách tự dùng điểm trên link của đơn chat (anh Việt 27/12/2026 21:39, v1117)
+- Nguyên văn: "Làm sao cho khách dùng điểm được khi chat để lên đơn, mà nhân viên không cần phải thao tác. Chắc là nên làm ở trong cái link thanh toán."
+- Luật điểm giữ như trang đặt bánh (v652). Mã xác thực chỉ gửi về số người đặt đọc từ đơn ở máy chủ, chưa xác thực thì không trả số dư.
+- Điểm nằm ở ô riêng của đơn (`giam_diem`, `diem_tru`), mọi lần đổi đi qua `cua_don.sua` dưới khoá đơn, cùng giao dịch với sổ điểm. Nơi đọc đơn thấy phần điểm trong `total_discount` (`so_don_erp_thuan.hien`), không nơi nào tự cộng.
+- Đơn huỷ, bớt món, trả theo số cũ, quá ngày nhận 3 ngày chưa trả: hệ thống tự trả điểm. Hoá đơn đã ghi sổ thì không đổi tổng đơn nữa.
+- Ca chốt `thu_diem_don_1117` (khung và bench).
+
 ## Đơn sỉ web có vận đơn như đơn lẻ (anh Việt 27/12/2026 15:48, v1102)
 - Đơn sỉ đã chốt ngày giao và đủ điều kiện tiền tự có đúng một vận đơn, phân công ở màn Đơn hàng. Quán điền địa chỉ giao lúc đặt, đơn sau tự điền.
 - Đơn sỉ chờ khách đồng ý ngày mới, hoặc bị rút phiếu thu, thì vận đơn tạm dừng, đủ điều kiện lại thì tự mở để phân công lại. Có hoá đơn mà vận đơn bị huỷ thì đơn vẫn Cần phân công.

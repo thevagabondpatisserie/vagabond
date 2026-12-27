@@ -16,6 +16,7 @@ import frappe
 from frappe.utils import flt, get_datetime, now_datetime
 
 from vagabond import cua_don
+from vagabond import diem_don
 from vagabond import hop_thu_don as D
 from vagabond import hop_thu_khach as hop_thu
 from vagabond import hop_thu_thuan as t
@@ -211,7 +212,7 @@ def mo_sua_don(ma=None):
 	n, _pc = _kiem_mo(d, p)
 	kq = D._the_tao_don(d.hoi_thoai)
 	kq["p"] = _p_cu(p)
-	kq["tong"] = t.tinh_tong(kq["p"].get("mon"), kq["p"].get("phi_giao"), kq["p"].get("mien_phi"), kq["p"].get("giam"), 0)
+	kq["tong"] = diem_don.tong_sua(d.don_pancake, kq["p"])
 	kq["ma"] = ""
 	kq["trang_thai"] = "Nháp"
 	kq["sua"] = {"ma": d.name, "ma_don": d.ma_don, "nguon": n, "tong_cu": int(d.tong or 0), "phien_ban": _phien_ban(d.modified),
@@ -232,7 +233,7 @@ def xem_sua(ma=None, du_lieu=None):
 	n = S.nguon(d.as_dict())
 	p_cu = _p_cu(p)
 	p_moi, loi = _p_moi(du_lieu, p_cu, d.get("khach"))
-	tong = t.tinh_tong(p_moi["mon"], p_moi["phi_giao"], p_moi["mien_phi"], p_moi["giam"], 0)["tong"]
+	tong = diem_don.tong_sua(d.don_pancake, p_moi)["tong"]
 	da = _da_tra(d, p, n)
 	c = S.chenh_lech(tong, da)
 	return {"thay_doi": S.thay_doi(p_cu, p_moi, D._ten_cua_hang(), _ten_sales()), "tong_cu": int(d.tong or 0), "tong_moi": tong,
@@ -367,4 +368,5 @@ def _cap_nhat_pancake(d, p, don_pc):
 		frappe.throw("Chưa chắc Pancake đã nhận bản sửa đơn %s (%s). Mở đơn trên Pancake POS để kiểm; dữ liệu ở đây "
 			"giữ bản cũ." % (d.ma_don or "", "Pancake trả lỗi" if ma_http and not 200 <= ma_http < 300 else "đọc lại chưa khớp"),
 			title="Chưa cập nhật được đơn")
-	return tong["tong"]
+	# Đơn trong sổ đơn ERP có thể đang trừ điểm khách tự dùng trên link: lấy đúng tổng sổ đơn vừa ghi.
+	return int(moi["total_price_after_sub_discount"]) if cua_don.la_ma(d.don_pancake) else tong["tong"]

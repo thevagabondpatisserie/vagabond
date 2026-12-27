@@ -72,8 +72,8 @@ def _xem(ma):
 	khoa = _ly_do_khoa(o)
 	return {"ma": r.name, "p": t.ra_man(o, giao, _ds_ch()), "tt": o["status"], "tt_ten": S.CHU_TT[o["status"]], "khoa": khoa,
 		"phien_ban": str(get_datetime(r.modified)), "nguon": r.nguon or "", "huy_ly_do": r.huy_ly_do or "", "len_luc": str(r.creation)[:16],
-		"tien": {"hang": o["total_price"], "giam": sum(int(S.so(x.get("total_discount"))) for x in o["items"]) + int(S.so(o.get("total_discount"))),
-			"phi": int(S.so(o.get("shipping_fee"))), "tong": o["total_price_after_sub_discount"], "da_tra": o["prepaid"], "con": o["con_thu"]},
+		"tien": {"hang": o["total_price"], "giam": sum(int(S.so(x.get("total_discount"))) for x in o["items"]) + int(S.so(o.get("total_discount"))) - int(S.so(o.get("tien_diem"))),
+			"diem": int(S.so(o.get("tien_diem"))), "phi": int(S.so(o.get("shipping_fee"))), "tong": o["total_price_after_sub_discount"], "da_tra": o["prepaid"], "con": o["con_thu"]},
 		"tra": [{"k": k, "ten": ten, "so": t.da_tra_cach(o, k)} for k, (_o, ten) in t.CACH_TRA.items()],
 		"tu_ngan_hang": int(S.tu_ngan_hang(o)), "erp": _erp(o)}
 

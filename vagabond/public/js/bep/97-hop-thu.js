@@ -2460,6 +2460,7 @@ function htkChiTietDon(x) {
     kv(x.tai_quay ? 'Nhận tại quầy' : 'Giao tới', x.tai_quay ? String(x.cua_hang || '').replace(/^Khách nhận tại /, '') : x.dia_chi) +
     kv('Người nhận', x.nguoi_nhan) + kv('Lời chúc', x.loi_chuc) + kv('Ghi chú', x.ghi_chu) +
     kv('Phí giao', x.mien_phi ? 'Miễn phí' : (x.phi_giao ? money(x.phi_giao) + ' đ' : '')) + kv('Giảm giá', x.giam ? '-' + money(x.giam) + ' đ' : '') +
+    kv('Điểm thành viên', (x.tien || {}).diem ? '-' + money(x.tien.diem) + ' đ' : '') +
     kv('Thanh toán', x.thanh_toan) +
     '<div class="hk-nh">' + h(['Lên ' + (x.noi_len || 'đơn') + ' ' + htkGio(x.gui_luc), x.so_lan_sua ? 'đã sửa ' + x.so_lan_sua + ' lần' : '',
       x.xac_nhan_luc ? 'đã gửi xác nhận ' + htkGio(x.xac_nhan_luc) : x.xn_dang ? 'đang tự gửi xác nhận' : '', x.da_gui_ma ? (x.the ? 'đã gửi link thẻ' : 'đã gửi mã QR') : ''].filter(Boolean).join(' · ')) + '</div></div>';
@@ -2795,7 +2796,7 @@ function htkVeDon(kb, ht, S2, o) {
   html += o1('giam', 'Giảm giá (đ)', p.giam || '', 'text', ' data-oso="tien" inputmode="numeric"' + (sua && sua.giu_giam ? ' disabled' : '')) +
     (sua && sua.giu_giam ? '<div class="hk-nh">Đơn ERP giữ giảm giá khi sửa. Cần đổi giảm giá thì huỷ đơn, lên đơn mới.</div>' : '') +
     (+p.giam ? o1('ly_do_giam', 'Lý do giảm (bắt buộc)', p.ly_do_giam) : '') +
-    (goc ? '' : '<div class="hk-g"><div class="g"><b>Điểm Club của khách: ' + money(d.diem_club) + '</b><span>Màn này chưa trừ điểm. Khách dùng điểm ở quầy hoặc trên web.</span></div></div>') +
+    (goc ? '' : '<div class="hk-g"><div class="g"><b>Điểm Club của khách: ' + money(d.diem_club) + '</b><span>Khách tự dùng điểm trên link của đơn, Sales không phải trừ.</span></div></div>') +
     '<div class="hk-g"><div class="g"><b>Xuất hoá đơn VAT</b><span>Tra mã số thuế, điền sẵn tên công ty</span></div>' + ct('vat', +p.vat) + '</div>';
   if (+p.vat) {
     var ctyDs = d.cong_ty || [];
@@ -3116,8 +3117,9 @@ function htkVeTong(kb, S2) {
   var phan = ['Món ' + money(t.tien_mon) + ' đ'];
   if (t.phi_khach) phan.push('phí giao ' + money(t.phi_khach) + ' đ');
   if (t.giam) phan.push('giảm ' + money(t.giam) + ' đ');
+  if (t.diem) phan.push('điểm khách dùng ' + money(t.diem) + ' đ');
   w.innerHTML = '<div class="hk-tong"><span>Khách cần trả</span><b>' + money(t.tong) + ' đ</b></div>' +
-    '<div class="hk-nh">' + h(phan.join(' + ').replace('+ giảm', '- giảm')) + '. Giá theo bảng giá niêm yết trong hệ thống. Khách nhận mã QR của đúng đơn này, không gửi số tài khoản.</div>' +
+    '<div class="hk-nh">' + h(phan.join(' + ').replace('+ giảm', '- giảm').replace('+ điểm', '- điểm')) + '. Giá theo bảng giá niêm yết trong hệ thống. Khách nhận mã QR của đúng đơn này, không gửi số tài khoản.</div>' +
     (S2.thieu && S2.thieu.length ? '<div class="hk-thieu"><b>Còn thiếu trước khi tạo đơn (bấm để tới ô):</b>' + S2.thieu.map(function (c, i) {
       var o = htkOCua(S2, i);
       return o ? '<button data-toi="' + h(o) + '"><span>' + h(c) + '</span></button>' : '<div>' + h(c) + '</div>';

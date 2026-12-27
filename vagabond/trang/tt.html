@@ -83,6 +83,14 @@
   #tt .tong{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px;font-family:var(--sans);font-size:15px}
   #tt .tong b{font-size:18px;font-weight:600}
   #tt .da-tra{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:999px;background:rgba(79,219,242,.16);color:var(--cyan);font-size:13px;font-weight:600}
+  #tt .diem{display:flex;justify-content:space-between;align-items:center;gap:12px;font-family:var(--sans);font-size:16px;line-height:1.4}
+  #tt .diem b{color:var(--cyan);font-weight:600;white-space:nowrap}
+  #tt .diem+.nut{margin-top:12px}
+  #tt .o-ma{display:block;width:100%;height:56px;margin-top:14px;border-radius:14px;border:1px solid var(--line);background:#000;color:var(--paper);
+      font-family:var(--sans);font-size:24px;letter-spacing:8px;text-align:center}
+  #tt .o-ma:focus{outline:2px solid var(--cyan);outline-offset:1px}
+  #tt .bao{font-family:var(--sans);font-size:14px;line-height:1.5;color:#FDB738;margin-top:10px;min-height:21px}
+  #tt button:disabled{opacity:.5}
   #tt .loi{text-align:center;color:var(--fog);font-family:var(--sans);font-size:15px;padding:60px 10px}
   #tt .cuoi{text-wrap:balance;text-align:center;color:var(--fog);font-family:var(--sans);font-size:14px;margin-top:24px}
   #tt .man{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:8;display:flex;align-items:flex-end;justify-content:center}
@@ -203,6 +211,7 @@
         '<div class="xe">' + (t.dau ? '<u>' + esc(t.dau) + '</u>' : '') + '<div>' + esc(t.ten) + (t.phu ? '<span>' + esc(t.phu) + '</span>' : '') + '</div></div>' +
         (/^https:\/\//.test(t.link || '') ? '<a class="nut chinh" href="' + esc(t.link) + '" target="_blank" rel="noopener">' + esc(t.nut) + '</a>' : '') + '</div>';
     });
+    h += theDiem(d);
     if (Number(k.con_tra)) h += '<button class="nut chinh" id="ttTra">Thanh toán ' + vnd(d.so_tien) + '</button>';
     h += '<div class="the"><div class="tieu">Thông tin đơn hàng</div>' + mon.map(dongMon).join('') +
       '<div class="tong"><div>Tổng tiền' + (k.da_tra ? '<span class="da-tra">Đã thanh toán</span>' : '') + '</div><b>' + vnd(k.tong) + '</b></div></div>' +
@@ -211,6 +220,7 @@
     $('#than').innerHTML = h;
     hetHan = !!Number(k.het_han);
     demNguoc(k);
+    noiDiem(d);
     var nutTra = $('#ttTra');
     if (nutTra) nutTra.onclick = function () { veTra(d); };
   }
@@ -227,6 +237,80 @@
   function dongTk(nhan, gt, id, lop) {
     return gt ? '<div class="r"><div><span>' + nhan + '</span><b' + (lop ? ' class="' + lop + '"' : '') + '>' + esc(gt) + '</b></div>' +
       (id ? '<button id="' + id + '">Sao chép</button>' : '') + '</div>' : '';
+  }
+
+  /* Khách tự dùng điểm thành viên (anh Việt 27/12/2026). Màn con của trang link đơn: chưa xác thực thì chỉ mời xác thực số
+     đặt bánh, không hiện số dư, vì link có thể đã chuyển cho người khác. Số điểm, số tiền do máy chủ tính. */
+  function soDiem(n) { return (Number(n) || 0).toLocaleString('vi-VN') + ' điểm'; }
+  function theDiem(d) {
+    var x = d.diem; if (!x) return '';
+    if (x.tt === 'da_dung') return '<div class="the"><div class="diem"><div>Đã dùng ' + soDiem(x.diem) + '</div><b>-' + vnd(x.tien) + '</b></div>' +
+      (Number(x.bo) ? '<button class="nut" id="ttDiemBo">Không dùng điểm nữa</button>' : '') + '</div>';
+    if (x.tt === 'dung_duoc') return '<div class="the"><div class="tieu">Điểm thành viên</div><div class="phu" style="margin-bottom:0">Quý khách có ' + soDiem(x.so_du) + '.<br>Đơn hàng này được giảm tối đa ' + vnd(x.tien) + '.</div>' +
+      '<button class="nut" id="ttDiemDung">Dùng ' + soDiem(x.diem) + '</button></div>';
+    return '<div class="the"><div class="tieu">Điểm thành viên</div><div class="phu" style="margin-bottom:0">Quý khách có thể dùng điểm thành viên<br>để giảm số tiền của đơn hàng này.</div><button class="nut" id="ttDiemMo">Dùng điểm thành viên</button></div>';
+  }
+  function goiDiem(ham, than) {
+    var f = new URLSearchParams(than); f.append('m', ma);
+    var dau = { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' }, tk = window.csrf_token || (window.frappe && window.frappe.csrf_token);
+    if (tk) dau['X-Frappe-CSRF-Token'] = tk;
+    return fetch('/api/method/vagabond.diem_don.' + ham, { method: 'POST', credentials: 'same-origin', headers: dau, body: f.toString() })
+      .then(function (r) { return r.json(); }).then(function (j) { return (j && j.message) || {}; }).catch(function () { return {}; });
+  }
+  function veMoi(d) { $('#ttBang').innerHTML = ''; dau = vet(d); ve(d); }
+  function doiDiem(ham, than, nut) {
+    nut.disabled = true;
+    goiDiem(ham, than).then(function (r) {
+      if (r.trang && r.trang.ok) veMoi(r.trang); else nut.disabled = false;
+      if (!r.ok) toast(r.cau || 'Chưa thực hiện được. Quý khách vui lòng thử lại.');
+      else toast(ham === 'dung' ? 'Đã dùng điểm, số tiền đã được cập nhật' : 'Đã trả lại điểm cho Quý khách');
+    });
+  }
+  function noiDiem(d) {
+    var dung = $('#ttDiemDung'), bo = $('#ttDiemBo'), mo = $('#ttDiemMo');
+    if (dung) dung.onclick = function () { doiDiem('dung', { diem: d.diem.diem }, dung); };
+    if (bo) bo.onclick = function () { doiDiem('bo', {}, bo); };
+    if (mo) mo.onclick = function () { moXacThuc(d.diem); };
+  }
+  var CAU_MA = {
+    chua_mo: 'Kênh này hiện chưa gửi được mã. Quý khách vui lòng chọn kênh khác.', gui_qua_nhieu: 'Đã gửi nhiều mã. Quý khách vui lòng thử lại sau 30 phút.',
+    khong_gui_duoc: 'Chưa gửi được mã. Quý khách vui lòng thử lại hoặc chọn kênh khác.', ma_het_han: 'Mã đã hết hiệu lực. Quý khách vui lòng nhận mã mới.',
+    ma_khong_dung: 'Mã chưa đúng. Quý khách vui lòng nhập lại.', sai_qua_nhieu: 'Mã đã nhập sai quá nhiều lần. Quý khách vui lòng nhận mã mới.',
+    thieu_du_lieu: 'Quý khách vui lòng nhập đủ 6 số của mã.'
+  };
+  function cauMa(r) { return r.cau || CAU_MA[r.ly_do] || 'Chưa thực hiện được. Quý khách vui lòng thử lại.'; }
+  function moXacThuc(x) {
+    var b = $('#ttBang'), kenh = x.kenh || [], TEN = { zalo: 'Zalo', whatsapp: 'WhatsApp' };
+    b.innerHTML = '<div class="man"><div class="bang" role="dialog" aria-label="Xác thực số điện thoại"><div class="tieu">Xác thực số điện thoại</div>' +
+      '<div class="phu" style="margin-bottom:0">Mã gồm 6 số được gửi tới số điện thoại<br>đặt bánh có ba số cuối là ' + esc(x.duoi) + '.</div>' +
+      '<div id="ttMaO" hidden><input class="o-ma" id="ttMa" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Mã xác thực"><button class="nut chinh" id="ttMaXac">Xác nhận</button></div>' +
+      '<div class="bao" id="ttMaBao" role="status"></div>' +
+      kenh.map(function (k, i) { return '<button class="nut' + (i ? '' : ' chinh') + '" id="ttMa_' + esc(k) + '">Nhận mã qua ' + esc(TEN[k] || k) + '</button>'; }).join('') +
+      '<button class="nut" id="ttMaDong">Đóng</button></div></div>';
+    var bao = $('#ttMaBao'), o = $('#ttMa'), xac = $('#ttMaXac');
+    $('#ttMaDong').onclick = function () { b.innerHTML = ''; };
+    kenh.forEach(function (k) {
+      var n = $('#ttMa_' + k);
+      n.onclick = function () {
+        n.disabled = true; bao.textContent = 'Đang gửi mã…';
+        goiDiem('gui_ma', { kenh: k }).then(function (r) {
+          if (!r.ok) { n.disabled = false; bao.textContent = cauMa(r); return; }
+          bao.textContent = 'Mã đã được gửi qua ' + (TEN[k] || k) + '.';
+          $('#ttMaO').hidden = false; n.className = 'nut'; n.textContent = 'Gửi lại mã qua ' + (TEN[k] || k);
+          setTimeout(function () { n.disabled = false; }, 60000);
+          if (o.focus) o.focus();
+        });
+      };
+    });
+    xac.onclick = function () {
+      var so = String(o.value || '').replace(/\D/g, '');
+      if (so.length !== 6) { bao.textContent = CAU_MA.thieu_du_lieu; return; }
+      xac.disabled = true;
+      goiDiem('xac_thuc', { ma: so }).then(function (r) {
+        if (!r.ok) { xac.disabled = false; bao.textContent = cauMa(r); return; }
+        return hoi().then(function (d) { if (d.ok) veMoi(d); });
+      }).catch(function () { xac.disabled = false; bao.textContent = cauMa({}); });
+    };
   }
 
   function ve(d) {
@@ -246,7 +330,7 @@
     var tien = Number(d.so_tien) || 0;
     var h = '<h1>Thông tin thanh toán<br>đơn hàng đặt trước</h1><div class="don">Đơn <b>' + esc(d.ma_don) + '</b>' + (d.ten_khach ? ' · ' + esc(d.ten_khach) : '') + '</div>' + thanhBuoc(d) +
       (k_(d).tieu && k_(d).man === 'tra' ? '<div class="lon">' + tieuCho(k_(d)) + '</div>' : '');
-    h += '<div class="tien">' + tien.toLocaleString('vi-VN') + '<small>đ</small></div><div class="nho">Số tiền cần chuyển</div>';
+    h += '<div class="tien">' + tien.toLocaleString('vi-VN') + '<small>đ</small></div><div class="nho">Số tiền cần chuyển</div>' + theDiem(d);
 
     if (app.length) {
       h += '<div class="the cho-dt"><div class="tieu">Chọn ngân hàng của Quý khách</div><div class="phu">Ứng dụng ngân hàng sẽ mở với số tiền<br>và nội dung chuyển khoản điền sẵn.</div>' +
@@ -266,16 +350,18 @@
       dongTk('Ngân hàng', nh.ten) + dongTk('Số tài khoản', nh.stk, 'ttStk') + dongTk('Chủ tài khoản', nh.chu_tk) +
       dongTk('Số tiền', vnd(tien), 'ttTien') + dongTk('Nội dung', d.noi_dung_ck, 'ttNd', 'ma') + '</div>';
 
+    var giam = d.diem && d.diem.tt === 'da_dung' ? d.diem.tien : 0;
     if (mon.length || d.tien_hang) {
       h += '<div class="the"><div class="tieu">Thông tin đơn hàng</div>' +
         (don.ngay ? '<div class="phu" style="margin-bottom:6px">' + (don.tai_quay ? 'Nhận tại cửa hàng ' : 'Giao tận nơi ') + esc([don.khung_gio, ngayVn(don.ngay)].filter(Boolean).join(', ')) + '</div>' : '') +
-        mon.map(dongMon).join('') + dongTk('Tiền bánh', d.tien_hang ? vnd(d.tien_hang) : '') + dongTk('Phí giao', d.phi_giao ? vnd(d.phi_giao) : '') +
+        mon.map(dongMon).join('') + dongTk('Tiền bánh', d.tien_hang || giam ? vnd(d.tien_hang + giam) : '') + dongTk('Điểm thành viên', giam ? '-' + vnd(giam) : '') + dongTk('Phí giao', d.phi_giao ? vnd(d.phi_giao) : '') +
         dongTk('Đã trả trước', d.da_tra ? vnd(d.da_tra) : '') + '</div>';
     }
     h += '<div class="cuoi">Nếu cần trợ giúp,<br>vui lòng nhắn lại cho The Vagabond</div>';
     $('#than').innerHTML = h;
     hetHan = false;
     demNguoc(k_(d));
+    noiDiem(d);
 
     /* Codex #688: mỗi nút một biến riêng. Dùng chung một biến thì hàm bấm của
        Ngân hàng khác đọc phải phần tử gán sau cùng (#ttApp) và xoá mất danh sách. */

@@ -157,7 +157,7 @@ def _noi_nhan(p):
 
 def xem(ma):
 	"""Dữ liệu trang của một đơn chat, None khi mã không ra đơn chat nào (thanh_toan.xem đi đường cũ)."""
-	from vagabond import hop_thu_don, thanh_toan
+	from vagabond import cua_don, diem_don, hop_thu_don, thanh_toan
 
 	d = tim(str(ma or "")[:64])
 	if not d:
@@ -176,12 +176,13 @@ def xem(ma):
 	nguoi, ban_do = _nguoi_giao(vd)
 	han = d.get("han_tra")
 	con_the, link_the = (0, "") if da_tra or huy else _link_the(d, p)
-	hanh = T.dung_hanh({"con_giay": T.con_giay(get_datetime(han) if han else None, now_datetime()), "tong": d.tong, "thanh_toan": p.get("thanh_toan"), "da_tra": da_tra, "huy": huy, "tam": d.tam,
+	hanh = T.dung_hanh({"con_giay": T.con_giay(get_datetime(han) if han else None, now_datetime()), "tong": frappe.db.get_value(cua_don.DT, d.ma_don, "phai_tra") if cua_don.la_ma(d.ma_don) else d.tong, "thanh_toan": p.get("thanh_toan"), "da_tra": da_tra, "huy": huy, "tam": d.tam,
 		"tai_quay": p.get("tai_quay"), "ngay": p.get("ngay"), "khung_gio": p.get("khung_gio"), "ma_don": d.ma_don,
 		"con_ma_qr": con_qr, "link_the": link_the, "con_the": con_the}, vd, now_datetime(), nguoi, ban_do)
 	# Hết phải trả, hay link đã hết hạn, thì không phát số tài khoản và mã QR ra trang nữa.
 	ra = thanh_toan.thong_tin_tra(yc) if con_qr and hanh["con_tra"] else {"ok": 1, "ma_don": d.ma_don, "so_tien": 0}
 	ra.update(hanh=hanh, ten_khach=(yc or {}).get("ten_khach") or p.get("ten") or "",
 		tinh_trang="Da thanh toan" if hanh["man"] == "hanh" else "Cho thanh toan")
+	ra["diem"] = None if huy else diem_don.cho_trang(d, da_tra, hanh["het_han"])
 	ra["don"] = dict(thanh_toan.mon_cua(p), noi_nhan=_noi_nhan(p), khung_gio=G.khung_gio(p.get("khung_gio")).replace("khung giờ ", ""))
 	return ra

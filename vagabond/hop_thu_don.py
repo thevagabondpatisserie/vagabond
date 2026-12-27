@@ -516,7 +516,7 @@ def tien_cac_don(ds, khoa=False):
 	for x in ds:
 		p = x.get("_p") or {}
 		pt = p.get("thanh_toan")
-		da, huy, khop = False, False, []
+		da, huy, khop, diem = False, False, [], 0
 		if p.get("don_web"):
 			da, huy = web.get(str(p["don_web"]), (False, False))
 		elif x.get("phieu_dat"):
@@ -534,6 +534,7 @@ def tien_cac_don(ds, khoa=False):
 			o = cua_don.doc(x.ma_don) or {}
 			da = flt(o.get("prepaid")) > 0 and flt(o.get("con_thu")) <= 0
 			huy = cint(o.get("status")) in SD.DA_HUY
+			diem = cint(o.get("tien_diem"))  # khách tự dùng điểm trên link của đơn
 		elif pt != "tien_mat":
 			cua = yc.get(str(x.get("ma_don") or ""), [])
 			da = any(y.tinh_trang == "Da thanh toan" for y in cua)
@@ -561,6 +562,7 @@ def tien_cac_don(ds, khoa=False):
 				da = k["moc"] + S.da_tra_pancake(sau, [a for a, _b in khop]) + S.LECH >= int(x.get("tong") or 0)
 		r = t.tt_tien(pt, da, bool(x.get("link_tt")), huy)
 		r["yc_khop"] = khop
+		r["diem"] = diem
 		ra[x.name] = r
 	return ra
 
@@ -798,7 +800,9 @@ def xem_tong(du_lieu=None, ma_sua=None, ht=None):
 		p, loi = sua_don.p_sua(ma_sua, du_lieu)
 	else:
 		p, loi = _sach(du_lieu, _ht(ht or None, ["khach"]).get("khach"))
-	return {"tong": t.tinh_tong(p["mon"], p["phi_giao"], p["mien_phi"], p["giam"], 0), "mon": p["mon"], "loi": loi,
+	from vagabond import diem_don
+
+	return {"tong": diem_don.tong_sua(frappe.db.get_value(DT, ma_sua, "don_pancake") if ma_sua else "", p), "mon": p["mon"], "loi": loi,
 		"thieu": [c for _o, c in _thieu_nhap(p, ma_sua)], "o_thieu": [o for o, _c in _thieu_nhap(p, ma_sua)]}
 
 
@@ -1367,14 +1371,14 @@ def _hoa_don(p):
 	return don_hang._hoa_don_pancake({"tax_code": p["mst"], "name": p.get("ten_cty"), "address": p.get("dia_chi_cty"), "email": p.get("email_hd")}) or []
 
 
-def _ghi_noi_bo(ht, chu):
+def _ghi_noi_bo(ht, chu, nguoi=None):
 	if not ht:
 		return
 	import secrets
 
 	frappe.get_doc({"doctype": hop_thu.DT_TIN, "hoi_thoai": ht, "chieu": "Nội bộ", "loai": "Chữ", "noi_dung": chu,
 		"ma_tin": "noi:" + secrets.token_hex(10), "luc": now_datetime(), "nguon": "Hệ thống",
-		"nguoi": frappe.session.user, "trang_thai": "Đã nhận"}).insert(ignore_permissions=True)
+		"nguoi": nguoi or frappe.session.user, "trang_thai": "Đã nhận"}).insert(ignore_permissions=True)
 
 
 @frappe.whitelist(methods=["POST"])

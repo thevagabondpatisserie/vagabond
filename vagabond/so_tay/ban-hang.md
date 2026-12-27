@@ -3542,6 +3542,29 @@ Sales đọc để trả lời khi khách hỏi. Mỗi đơn chỉ có một lin
 - Hết hạn chỉ ẩn cách trả tiền, đơn không tự huỷ. Khách đã chuyển tiền từ trước mà tiền về trễ thì đơn vẫn nhận tiền.
 - Link gửi trước bản này vẫn mở được và không có hạn.
 
+## Khách tự dùng điểm trên link của đơn chat
+Từ khoá: dùng điểm qua chat, trừ điểm đơn chat, điểm thành viên, link thanh toán, khách tự trừ điểm, trả lại điểm
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Khách mua | Link của đơn trong tin nhắn | "Dùng điểm thành viên" |
+| Sales | Chat tư vấn khách, tab Thông tin | Chỉ xem dòng "Điểm thành viên" |
+
+Từ bản 1117 khách tự dùng điểm cho đơn Sales lên từ chat. Sales không phải bấm gì.
+
+1. Khách mở link của đơn, bấm "Dùng điểm thành viên", nhập mã 6 số gửi về số điện thoại đặt bánh.
+2. Trang hiện số điểm của khách. Khách bấm "Dùng ... điểm".
+3. Số tiền, mã QR, link trả thẻ và tiền thu khi giao đổi theo. Chat có một dòng nội bộ báo số điểm.
+
+Luật như trang đặt bánh: 1 điểm = 1 đ, tối đa 50% tiền bánh, không trừ phí giao. Hạng AMBASSADOR, FAMILY, OWNER và quán sỉ không dùng điểm.
+
+- Đơn huỷ: trả lại đủ điểm.
+- Sales bớt món, thêm giảm giá: hạ điểm về 50% tiền bánh mới, trả phần dư.
+- Khách đã chuyển theo số tiền cũ: trả lại phần điểm thừa, không phải hoàn tiền.
+- Quá ngày nhận 3 ngày mà khách chưa trả, bánh chưa giao: trả lại điểm.
+
+Trang không hiện khối điểm khi: số đặt bánh chưa có hồ sơ hoặc trùng hồ sơ, không có điểm, đơn đang Tạm, đã trả đủ, đã gọi xe, hoá đơn đã ghi sổ, link hết hạn 24 tiếng.
+
 ## Chat tư vấn khách: gửi link trả thẻ cho đơn
 Từ khoá: thẻ qua link, link thẻ, OnePay, trả thẻ, Visa, Mastercard, đơn VGB, khách trả thẻ
 

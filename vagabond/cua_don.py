@@ -263,9 +263,10 @@ def tao(than, nguon="", trang_thai=None, khoa_gui=None):
 	return ra
 
 
-def sua(ma, than, ly_do=None):
+def sua(ma, than, ly_do=None, diem=None):
 	"""Sửa đơn. Khoá dòng rồi mới đọc: hai người sửa cùng lúc thì người sau sửa trên bản mới.
-	than là hàm thì nhận đơn vừa đọc dưới khoá và trả phần cần sửa; trả rỗng là không có gì để sửa."""
+	than là hàm thì nhận đơn vừa đọc dưới khoá và trả phần cần sửa; trả rỗng là không có gì để sửa.
+	diem: hàm của diem_don đổi số điểm khách dùng cho đơn, nhận đơn dưới khoá; trả rỗng là không đổi gì."""
 	ma = str(ma or "").strip().upper()
 	if not frappe.db.sql("select name from `tab%s` where name=%%s for update" % DT, (ma,)):
 		raise t.LoiDon("Không có đơn %s." % ma)
@@ -277,9 +278,19 @@ def sua(ma, than, ly_do=None):
 		if not than:
 			return _doi(d)
 	o, giao = _dung(cu, _than(than), get_datetime(d.giao_luc) if d.giao_luc else None)
+	if diem and not diem(o):
+		return _doi(d)
+	tra = 0
+	if not diem and o.get("diem_tru"):
+		# Khách đang dùng điểm mà đơn huỷ, bớt món hay đã trả dư: trả phần điểm thừa cùng giao dịch này.
+		from vagabond import diem_don
+
+		tra = diem_don.can_lai(ma, cu, o)
 	if ly_do is not None:
 		d.huy_ly_do = str(ly_do)[:140]
 	ra = _ghi(d, o, giao)
+	if tra:
+		diem_don.bao_tra_lai(ma, o, tra, cu.get("diem_khach"))
 	_keo_ngay(giao)
 	return ra
 

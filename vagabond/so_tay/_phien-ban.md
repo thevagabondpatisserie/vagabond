@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1117
+- Khách tự dùng điểm trên link của đơn chat
+Mới: Khách nhận link của đơn lên từ Chat tư vấn khách tự dùng điểm thành viên ngay trên link. Số tiền và mã QR đổi theo, Sales không phải trừ điểm. | Khách tự dùng điểm trên link của đơn chat
+Mới: Đơn huỷ, đơn bớt món hoặc khách đã chuyển theo số cũ thì hệ thống tự trả lại điểm cho khách. | Khách tự dùng điểm trên link của đơn chat
+Việc Sales / Quầy: Khách hỏi dùng điểm cho đơn đặt qua chat thì mời khách mở link của đơn và bấm Dùng điểm thành viên. | Khách tự dùng điểm trên link của đơn chat
+
 ## v1111
 - Gõ số trong app: dấu ngăn cách hàng nghìn và số lẻ
 Sửa: Máy bật bộ gõ tiếng Việt gõ số tiền, số lượng không còn nhảy ra một dãy số dài. Áp cho mọi ô điền số. | Gõ số trong app: dấu ngăn cách hàng nghìn và số lẻ
