@@ -1211,10 +1211,10 @@ Từ khoá: vận đơn, giao hàng, shipper, book xe, Ahamove, GreenSM, gộp c
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales; nhân viên giao hàng | Đơn hàng (Sales); Vận đơn (nhân viên giao hàng) | [[Phân công]], [[Tạo vận đơn]] |
+| Sales; nhân viên giao hàng | Đơn hàng (Sales); Vận đơn (nhân viên giao hàng) | [[Phân công giao hàng]], [[Tạo vận đơn]] |
 
 **Các bước (Sales)**
-1. Đơn đặt trước: vào ô Đơn hàng, bấm [[Phân công]] trên dòng. Món không có đơn: bấm [[Giao nhiều đơn]], Tạo vận đơn tay, [[Lấy từ hoá đơn]].
+1. Đơn đặt trước: vào ô Đơn hàng, bấm [[Phân công giao hàng]] trên dòng. Món không có đơn: bấm [[Giao nhiều đơn]], Tạo vận đơn tay, [[Lấy từ hoá đơn]].
 2. Gõ địa chỉ rồi chọn gợi ý để lưu toạ độ. Gõ tiền thu hộ COD (0 nếu đã thanh toán).
 3. Chọn ngày, khung giờ, kênh giao (Shipper nội bộ, Ahamove, GreenSM, BE, Grab, Lalamove, Khách tự lấy). Bấm [[Tạo vận đơn]].
 4. Gộp chuyến, xếp tuyến, in phiếu: nút [[Giao nhiều đơn]].
@@ -1242,14 +1242,14 @@ Từ khoá: shipper thấy hết đơn, vận đơn của tôi, không mở đư
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Shipper; Sales phân công | Vận đơn (/van-don) | [[Nhận đơn]], [[Phân công]] |
+| Shipper; Sales phân công | Vận đơn (/van-don) | [[Nhận đơn]], [[Phân công giao hàng]] |
 
 Shipper chỉ thấy đơn đã phân công cho mình. Đơn chưa có người giao thì mở bằng link rồi bấm [[Nhận đơn]].
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Đơn này không phân công cho bạn | Đơn của người giao khác. Cần đổi người thì nhờ Sales bấm [[Phân công]] |
+| Đơn này không phân công cho bạn | Đơn của người giao khác. Cần đổi người thì nhờ Sales bấm [[Phân công giao hàng]] |
 
 **Lưu ý**
 - Shipper thấy đơn của mọi người nghĩa là điện thoại đang đăng nhập tài khoản có quyền bán hàng. Mở Chấm công xem tên ở đầu màn, không đúng thì đổi tài khoản.
@@ -1287,7 +1287,7 @@ Từ khoá: gọi xe, book xe, đặt xe, GreenSM, Xanh SM, GSM, Ahamove, xem gi
 
 **Các bước**
 1. Ở ô Đơn hàng, mở đơn, bấm [[🚕 Gọi xe]], chọn hãng; hoặc mở chi tiết vận đơn, bấm [[Book xe app]]. Đơn để khách lấy ở quầy thì nút ghi Book xe chở ra <tên điểm>.
-2. Chọn [[GreenSM (xem giá rồi gọi xe)]]. Hoặc bấm [[Phân công]], chọn GreenSM hay Ahamove.
+2. Chọn [[GreenSM (xem giá rồi gọi xe)]]. Hoặc bấm [[Phân công giao hàng]], chọn hãng.
 3. Chọn Loại xe, tích Dịch vụ thêm nếu cần (tính thêm tiền).
 4. Bấm [[Xem giá]], đọc Cước.
 5. Bấm [[Gọi xe]], đọc lại cước trong hộp xác nhận rồi đồng ý. Vận đơn chuyển Đang giao.
@@ -1303,7 +1303,7 @@ Từ khoá: gọi xe, book xe, đặt xe, GreenSM, Xanh SM, GSM, Ahamove, xem gi
 **Lưu ý**
 - Khung vàng "GreenSM đang chạy thử" là giá giả, nút Gọi xe khoá.
 - Đổi loại xe hay dịch vụ thêm thì phải Xem giá lại.
-- Chọn Ahamove (chạy thật) ở hộp Book xe qua app là book luôn, không xem giá; muốn xem cước trước thì đi đường Phân công.
+- Chọn Ahamove (chạy thật) ở hộp Book xe qua app là book luôn, không xem giá; muốn xem cước trước thì bấm [[Phân công giao hàng]].
 - Dùng hãng nào, ai chịu cước: việc này do giám đốc quyết.
 
 ## Đối soát tiền COD shipper nộp về
@@ -2472,22 +2472,29 @@ Theo dõi cọc, thu phần còn lại, giao bánh của đơn bánh thiết k�
 - Huỷ đơn: [[Huỷ đơn]]. Đơn đã cọc huỷ thì làm hoàn tiền.
 
 ## Đơn sỉ web: duyệt khách sỉ và giao đơn
-Từ khoá: bánh sỉ, khách sỉ web, quán cà phê đặt sỉ, khách sạn, giá sỉ riêng, đơn sỉ, wholesale
+Từ khoá: bánh sỉ, khách sỉ web, quán cà phê đặt sỉ, khách sạn, giá sỉ riêng, đơn sỉ, wholesale, vận đơn đơn sỉ, địa chỉ quán
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Khách sỉ web, Đơn sỉ web | [[Duyệt và mở đặt sỉ]], [[Giao hàng và xuất hoá đơn]] |
+| Sales | Khách sỉ web, Đơn sỉ web, Đơn hàng | [[Duyệt và mở đặt sỉ]], [[Thêm địa chỉ]], [[Phân công giao hàng]], [[Giao hàng và xuất hoá đơn]] |
 
-Quán, khách sạn đăng ký đặt sỉ trên web. Sales duyệt, đặt giá riêng, rồi giao đơn.
+Quán đặt sỉ trên web. Sales duyệt, đặt giá, chốt ngày, phân công, xuất hoá đơn.
 
 **Các bước**
-1. Khách sỉ web: xem đăng ký, bấm [[Duyệt và mở đặt sỉ]] hoặc [[Từ chối đăng ký]].
-2. Chọn bảng giá của quán, thêm giá hợp đồng nếu đã thương lượng (xem mục Giá khách sỉ: bảng giá của quán và giá hợp đồng).
-3. Đơn sỉ web: xem theo ngày giao, bấm một đơn.
-4. Khách chuyển khoản: [[Khách đã chuyển, kiểm tiền về]]. Giao: [[Giao hàng và xuất hoá đơn]].
+1. Khách sỉ web: xem đăng ký, bấm [[Duyệt và mở đặt sỉ]] hoặc [[Từ chối đăng ký]]. Quán chưa đăng ký: bấm [[＋ Thêm quán]].
+2. Chọn bảng giá của quán, thêm giá hợp đồng nếu có (xem mục Giá khách sỉ: bảng giá của quán và giá hợp đồng).
+3. Đơn sỉ web: xem theo ngày giao, bấm một đơn, [[Chốt ngày giao]].
+4. Khách chuyển khoản: [[Khách đã chuyển, kiểm tiền về]].
+5. Quán chưa có địa chỉ giao: bấm [[Thêm địa chỉ]].
+6. Bán hàng, ô Đơn hàng: bấm [[Phân công giao hàng]] hoặc Gọi xe, như đơn lẻ.
+7. Bấm [[Giao hàng và xuất hoá đơn]] để trừ kho và xuất hoá đơn. Giao rồi mà chưa xuất thì đơn nằm ở ô Cần xử lý.
 
 **Lưu ý**
 - Giá sỉ và ai được duyệt: việc này do giám đốc quyết.
+- Quán điền nơi giao lúc đặt web, lần sau tự điền.
+- Chưa chốt ngày, hoặc trả trước chưa đủ tiền, thì chưa phân công được.
+- Dời ngày, huỷ đơn: vận đơn tự đổi theo. Khách chưa đồng ý ngày mới thì vận đơn tạm dừng. Đã gọi xe hãng thì tự sửa chuyến trên ứng dụng hãng.
+- Người giao không thu tiền đơn sỉ.
 - Đơn sỉ đặt trên web không đổ về Pancake. Đơn nằm ở màn Đơn sỉ web trên app, kèm tin báo vào nhóm Zalo Bán hàng (và nhóm Sản xuất khi tới ngày làm).
 
 ## Bảng giá sỉ: bảng cho quán mới và bảng của từng nhóm quán
@@ -2511,6 +2518,46 @@ Bánh sỉ dùng chung mã với bánh lẻ, chỉ khác giá. Mỗi bảng giá
 - Chỉ giám đốc sửa được bảng, kể cả trên Desk. Sales gửi giá riêng cho quán bằng giá hợp đồng.
 - Ba bảng Sỉ chung, Sỉ thường, Sỉ lớn có sẵn nhưng còn trống giá. Giám đốc phải điền giá bảng Sỉ chung thì quán mới mới thấy món và nhận được bảng giá.
 - Mức số lượng tính theo số cái từng món trong một đơn (mặc định 50 và 200). Đơn đã đặt giữ giá cũ.
+
+## Khách sỉ web: thêm quán chưa đăng ký
+Từ khoá: thêm quán sỉ, Thêm quán, quán chưa đăng ký, tạo khách sỉ, bánh sỉ, số Zalo của quán
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Khách sỉ web | [[＋ Thêm quán]], [[Thêm quán và duyệt]] |
+
+Quán chưa tự đăng ký trên web thì Sales thêm quán hộ rồi duyệt ngay.
+
+**Các bước**
+1. Vào Bán hàng, Bánh sỉ, Khách sỉ web, bấm [[＋ Thêm quán]].
+2. Điền tên quán, số Zalo, mã số thuế (nếu lấy hoá đơn công ty), loại hình, lượng bánh, bấm [[Thêm quán và duyệt]].
+3. Chọn bảng giá của quán, thêm giá hợp đồng nếu có.
+
+**Lưu ý**
+- Số Zalo của quán là số quán đăng nhập đặt sỉ ở trang thevagabondpatisserie.com/banh-si. Duyệt xong báo quán vào trang đó, bấm Đăng nhập đặt sỉ, nhận mã qua Zalo rồi đặt.
+- Số đã có đăng ký chờ duyệt thì Thêm quán mở đăng ký đó.
+- Một quán nhiều người đặt, giấy phép kinh doanh: xem mục Khách sỉ: người đặt hàng và giấy phép kinh doanh.
+
+## Khách sỉ: người đặt hàng và giấy phép kinh doanh
+Từ khoá: nhiều số điện thoại, người phụ trách đặt hàng, số Zalo đăng nhập sỉ, giấy phép kinh doanh, GPKD
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Khách sỉ web > một quán | [[＋ Thêm người đặt]], [[Lưu người đặt hàng]], [[Lưu giấy phép]] |
+
+Một công ty có nhiều người đặt: mỗi người một số di động có Zalo kèm tên, chức vụ nếu có. Số nào cũng đăng nhập trang Bánh sỉ đặt cho quán, đơn ghi tên người đặt.
+
+**Các bước**
+1. Mở Khách sỉ web, bấm một quán.
+2. Bấm dòng Người đặt hàng, bấm [[＋ Thêm người đặt]], gõ tên, chức vụ (nếu có) và số, bấm [[Lưu người đặt hàng]]. Bỏ một người: bấm ✕ ở dòng đó rồi lưu.
+3. Giấy phép kinh doanh (không bắt buộc): bấm dòng Giấy phép kinh doanh, chụp hoặc chọn ảnh, PDF, bấm [[Lưu giấy phép]].
+
+**Lưu ý**
+- Người đầu danh sách là số chính của quán.
+- Một số chỉ thuộc một quán; số đã là của quán khác thì app báo tên quán đó.
+- Duyệt đăng ký mới vào quán đã có người đặt thì số mới thêm thành một người đặt, không thay số chính.
+- Quán trả cuối kỳ 15 ngày chưa có giấy phép thì dòng Giấy phép kinh doanh nhắc chữ vàng. Tên tệp tự đặt theo tên quán.
+- Chi tiết đơn sỉ hiện Người đặt: tên và số của người đã đăng nhập đặt.
 
 ## Giá khách sỉ: bảng giá của quán và giá hợp đồng
 Từ khoá: giá hợp đồng, giá riêng khách sỉ, gán bảng giá cho quán, thương lượng giá sỉ, ngừng bán món cho quán
@@ -2589,7 +2636,7 @@ Khách sỉ gửi Ngày muốn nhận. Sales xem lịch Bếp rồi chốt Ngày
 1. Đơn sỉ web: mở đơn có chip Chờ xếp lịch, xem thẻ Lịch giao.
 2. Bấm [[Chốt ngày giao]], chọn ngày Bếp làm kịp, bấm [[Lưu ngày giao]].
 3. Trùng ngày khách muốn: đơn chốt ngay. Khác ngày: đơn sang Chờ khách đồng ý, nhắn Zalo để khách vào Tài khoản bấm Đồng ý.
-4. Phải đổi lịch: bấm [[Dời ngày giao]]. Khách đồng ý lại ngày mới.
+4. Phải đổi lịch: bấm [[Dời ngày giao]]. Khách đồng ý lại ngày mới. Vận đơn của đơn tự đổi ngày theo.
 5. Kiểm bánh: nhóm Đơn sỉ Bếp làm nằm dưới các thẻ bánh, theo ngày làm (xem mục Đơn sỉ web: ngày làm của Bếp). Đã chốt có tổng số sỉ phải làm; Chờ xếp lịch để Bếp cân đối.
 
 **Lưu ý**
@@ -3854,7 +3901,7 @@ Từ khoá: đơn hàng, quản lý đơn hàng đặt trước, vận đơn, đ
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, quản lý cửa hàng, Kế toán, giám đốc | Bán hàng, ô Đơn hàng | [[Phân công]], [[Gọi xe]], [[Khách đã lấy]] |
+| Sales, quản lý cửa hàng, Kế toán, giám đốc | Bán hàng, ô Đơn hàng | [[Phân công giao hàng]], [[Gọi xe]], [[Khách đã lấy]] |
 
 Màn này gộp Vận đơn và Quản lý đơn hàng đặt trước. Nhân viên giao hàng vẫn dùng màn Vận đơn, chỉ thấy đơn của mình.
 
@@ -3873,7 +3920,7 @@ Màn này gộp Vận đơn và Quản lý đơn hàng đặt trước. Nhân vi
 | Web giao tận nơi | District 1 (mặc định), đổi ở bánh răng của màn |
 | Pancake | Điểm khách lấy, hoặc cửa hàng trong ghi chú |
 | Thiết kế riêng | Điểm nhận khách chọn |
-| Sỉ web | Chưa gắn điểm |
+| Sỉ web | Không theo điểm, xem ở Mọi điểm |
 
 **Lưu ý**
 - Đơn chưa biết điểm nằm ở chip Chưa rõ điểm.

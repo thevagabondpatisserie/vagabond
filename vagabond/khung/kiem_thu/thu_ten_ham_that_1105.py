@@ -1,4 +1,4 @@
-"""v1105 Mọi chỗ gọi mo_dun.ten trong app phải trỏ tới tên có thật.
+"""v1112 Mọi chỗ gọi mo_dun.ten trong app phải trỏ tới tên có thật.
 
 27/12/2026: nút Mã QR của đơn VGB gọi qr_chuyen_khoan.anh_tu_chuoi, hàm chưa từng có, nên bấm là báo lỗi. pyflakes không thấy
 lỗi này, ca node giả câu trả lời của máy chủ nên cũng không thấy. Ca này đọc mã nguồn, không chạy, không cần Frappe."""
@@ -90,14 +90,14 @@ def soi(nguon):
 	return sorted(thieu)
 
 
-@ca("v1105 không chỗ nào trong app gọi hàm hay hằng không có thật ở mô đun khác (nút Mã QR đơn VGB 27/12/2026)")
+@ca("v1112 không chỗ nào trong app gọi hàm hay hằng không có thật ở mô đun khác (nút Mã QR đơn VGB 27/12/2026)")
 def _ca_app():
 	nguon = _doc(GOC)
 	dung("đọc đủ app", len(nguon) > 300 and "vagabond.don_erp" in nguon)
 	la("tên không có thật", [x for x in soi(nguon) if (x[0], x[2]) not in CO_SAN], [])
 
 
-@ca("v1105 phép soi tên bắt đúng: gọi sai trong hàm, nhập sai tên; bỏ qua biến che tên mô đun, tên lấy bằng import *")
+@ca("v1112 phép soi tên bắt đúng: gọi sai trong hàm, nhập sai tên; bỏ qua biến che tên mô đun, tên lấy bằng import *")
 def _phep():
 	b = "def co():\n\tpass\n\nHANG = 1\n"
 	a = ("from vagabond import b, d\nfrom vagabond.b import khong_co\n\ndef f():\n\tfrom vagabond import b as x\n\tx.co()\n\treturn x.mat()\n\n"

@@ -208,7 +208,10 @@ def dung():
 		# màn Sales đọc ba ô này, bench thiếu thì cửa toi, gui_ma trả 500.
 		{"fieldname": "vgb_si_web", "fieldtype": "Check", "label": "Đặt sỉ trên web", "insert_after": "customer_name"},
 		{"fieldname": "vgb_si_cuoi_ky", "fieldtype": "Check", "label": "Trả cuối kỳ 15 ngày", "insert_after": "customer_name"},
-		{"fieldname": "vgb_si_sdt", "fieldtype": "Data", "label": "Số Zalo đặt sỉ", "insert_after": "customer_name"}])
+		{"fieldname": "vgb_si_sdt", "fieldtype": "Data", "label": "Số Zalo đặt sỉ", "insert_after": "customer_name"},
+		# v1099: người đặt hàng sỉ (bảng con), giấy phép kinh doanh; màn Giá khách sỉ và đăng nhập đọc hai ô này.
+		{"fieldname": "vgb_si_nguoi", "fieldtype": "Table", "options": "Vagabond Nguoi Dat Si", "label": "Người đặt hàng sỉ", "insert_after": "customer_name"},
+		{"fieldname": "vgb_si_gpkd", "fieldtype": "Attach", "label": "Giấy phép kinh doanh", "insert_after": "customer_name"}])
 	_truong("Supplier", [{"fieldname": "custom_ma_ncc", "fieldtype": "Data", "label": "Mã NCC", "insert_after": "supplier_name"}, {"fieldname": "email_cc", "fieldtype": "Small Text", "label": "Email phụ cần CC", "insert_after": "email_id"}])
 	_truong("Purchase Invoice", [
 		{"fieldname": "custom_minvoice_id", "fieldtype": "Data", "label": "MInvoice id", "insert_after": "supplier"},

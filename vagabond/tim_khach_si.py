@@ -176,9 +176,9 @@ def _ben_khach_si(so):
 	if not so:
 		return {}
 	from vagabond import banh_si
-	k = frappe.db.get_value("Customer", {"vgb_si_web": 1, "disabled": 0, "vgb_si_sdt": so}, ["name", "customer_name"], as_dict=True)
-	if k:
-		return {"khach": k.customer_name or k.name}
+	ds = banh_si.khach_mang_so(so)
+	if ds:
+		return {"khach": ds[0].customer_name or ds[0].name}
 	tt = frappe.db.get_value(banh_si.DT_DK, {"sdt": so}, "trang_thai", order_by="creation desc")
 	return {"dang_ky": tt} if tt else {}
 

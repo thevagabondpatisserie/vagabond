@@ -260,7 +260,7 @@ def de_xuat_tuyen(ngay=None, buoi=None, so_tuyen=2, diem_lay="Bếp", chi_don_tr
 	chi_don_trong = 1: chi xep don CHUA gan shipper (khong dung vao chuyen
 	dang chay cua ai). De 0 thi xep lai toan bo don chua giao cua buoi do.
 	"""
-	from vagabond.van_don import _la_sales
+	from vagabond.van_don import _la_sales, loc_don_khach
 
 	if not _la_sales():
 		frappe.throw("Chỉ sales xếp tuyến được.")
@@ -274,7 +274,7 @@ def de_xuat_tuyen(ngay=None, buoi=None, so_tuyen=2, diem_lay="Bếp", chi_don_tr
 	if dung_goong is None:
 		dung_goong = cint(c.get("dung_goong_xep_tuyen"))
 
-	loc = {"ngay_giao": ngay, "trang_thai": "Chờ giao", "kenh": "Shipper nội bộ"}
+	loc = loc_don_khach({"ngay_giao": ngay, "trang_thai": "Chờ giao", "kenh": "Shipper nội bộ"})
 	ds = frappe.get_all(
 		"Van Don", filters=loc,
 		fields=["name", "ma_don", "khach", "sdt", "dia_chi", "phuong", "tag_gio", "buoi",
