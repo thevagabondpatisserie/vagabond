@@ -26,6 +26,7 @@ import frappe
 import requests
 from frappe.utils import cint, flt, nowdate
 
+from vagabond import chong_nham
 from vagabond.lib import GOONG, TIMEOUT, cfg, key
 
 # Khung buoi (gio bat dau, gio ket thuc)
@@ -277,7 +278,7 @@ def de_xuat_tuyen(ngay=None, buoi=None, so_tuyen=2, diem_lay="Bếp", chi_don_tr
 	ds = frappe.get_all(
 		"Van Don", filters=loc,
 		fields=["name", "ma_don", "khach", "sdt", "dia_chi", "phuong", "tag_gio", "buoi",
-			"tien_thu_ho", "lat", "lng", "shipper", "chuyen", "goi_truoc", "chup_truoc", "ghi_chu_in"],
+			"tien_thu_ho", "lat", "lng", "goi_truoc", "chup_truoc", "ghi_chu_in"] + list(chong_nham.O_THAY),
 		limit_page_length=500,
 	)
 	if cint(chi_don_trong):
@@ -323,6 +324,8 @@ def de_xuat_tuyen(ngay=None, buoi=None, so_tuyen=2, diem_lay="Bếp", chi_don_tr
 				"km_chang": round(km[truoc][i], 2),
 				"tre": 1 if (kg and moc[k2] > kg[1] + 0.5) else 0,
 				"lat": diem[i]["lat"], "lng": diem[i]["lng"],
+				# Ai đang giữ đơn lúc đề xuất: chốt tuyến gửi lại để máy chủ so (chống phân công đè).
+				"thay": chong_nham.thay_cua(d),
 			})
 			truoc = i
 		ra.append({
@@ -358,15 +361,20 @@ def chot_tuyen(tuyen):
 	"""Sales duyet de xuat: gan shipper + ghi thu tu, gio du kien vao tung don.
 
 	tuyen: json list [{"shipper": "...", "chuyen": "" hoac ma chuyen dang chay,
-	"diem": [{"name","thu_tu","gio_du_kien","km_chang","tre"}]}]
+	"diem": [{"name","thu_tu","gio_du_kien","km_chang","tre","thay"}]}]
+	Có đơn vừa được người khác phân công thì trả xung_dot, chưa ghi tuyến nào.
 	"""
-	from vagabond.van_don import _la_sales, gop_chuyen
+	from vagabond.van_don import _la_sales, _so_thay, gop_chuyen
 
 	if not _la_sales():
 		frappe.throw("Chỉ sales chốt tuyến được.")
 	if isinstance(tuyen, str):
 		tuyen = json.loads(tuyen)
 	ra = []
+	thay = {d["name"]: d.get("thay") for t in tuyen or [] for d in t.get("diem") or []}
+	xung = _so_thay([frappe.get_doc("Van Don", nm, for_update=True) for nm in sorted(thay)], thay)
+	if xung:
+		return xung
 	for t in tuyen or []:
 		diem = t.get("diem") or []
 		if not diem:

@@ -1,4 +1,4 @@
-"""v1095 nút Thêm quán và giấy phép kinh doanh của quán sỉ: ca tích hợp THẬT trên ERPNext (Codex PR 1084).
+"""v1099 nút Thêm quán và giấy phép kinh doanh của quán sỉ: ca tích hợp THẬT trên ERPNext (Codex PR 1084).
 
 Hỏi điều bản giả không trả lời được: vai thật của tài khoản (Sales thêm được, Kho bị chặn), hook phiếu đăng ký
 trên Frappe thật nhận cờ sales_them mà vẫn chặn bản tạo tay, Sales đọc lại được đăng ký vừa thêm ở màn Khách sỉ
@@ -32,7 +32,7 @@ def _gui(du, ma):
 	return bs.them_quan(json.dumps(du, ensure_ascii=False), ma)
 
 
-@ca("v1095 Thêm quán (bench): Sales thêm và đọc lại được, gửi lại cùng mã ra một bản ghi, sửa rồi gửi lại bị báo, Kho bị chặn, tạo tay không cờ bị chặn")
+@ca("v1099 Thêm quán (bench): Sales thêm và đọc lại được, gửi lại cùng mã ra một bản ghi, sửa rồi gửi lại bị báo, Kho bị chặn, tạo tay không cờ bị chặn")
 def _them_quan():
 	tag = "".join(random.choice("abcdefghijklmnop") for _ in range(6))
 	sales, kho = _nguoi(tag, "sales-1095", ["Sales User"]), _nguoi(tag, "kho-1095", ["Stock User"])
@@ -54,7 +54,7 @@ def _them_quan():
 	_nem("tạo tay không qua cửa", lambda: tay.insert(ignore_permissions=True), frappe.ValidationError)
 
 
-@ca("v1095 giấy phép kinh doanh (bench): Sales tải, tệp buộc vào khách đúng ô, có tên hồ sơ, ô khách giữ tệp; Kho bị chặn")
+@ca("v1099 giấy phép kinh doanh (bench): Sales tải, tệp buộc vào khách đúng ô, có tên hồ sơ, ô khách giữ tệp; Kho bị chặn")
 def _gpkd():
 	from vagabond import ten_ho_so
 
@@ -78,3 +78,23 @@ def _gpkd():
 			_nem("vai Kho tải giấy phép", lambda: bs.luu_gpkd(kh.name, json.dumps([url])), frappe.ValidationError)
 	finally:
 		nen.xoa_tep_thu(frappe.get_doc("File", tep))
+
+
+@ca("v1099 người đặt hàng (bench): Sales lưu hai người, số người thứ hai đăng nhập đúng quán, số chính theo người đầu, quán khác không lấy được số đó, Kho bị chặn")
+def _nguoi_dat():
+	tag = "".join(random.choice("abcdefghijklmnop") for _ in range(6))
+	sales, kho = _nguoi(tag, "sales-nd", ["Sales User"]), _nguoi(tag, "kho-nd", ["Stock User"])
+	a, b = _khach("Quán người đặt A %s" % tag, 0), _khach("Quán người đặt B %s" % tag, 0)
+	s1, s2 = _so_gia(), _so_gia()
+	while s2 == s1:
+		s2 = _so_gia()
+	ds = [{"ten": "Chị Lan %s" % tag, "chuc_vu": "Kế toán", "sdt": s1}, {"ten": "Anh Minh %s" % tag, "chuc_vu": "", "sdt": s2}]
+	with _Doi(sales):
+		bs.luu_nguoi_dat(a.name, json.dumps(ds, ensure_ascii=False))
+		la("đọc lại người đặt", bs.bang_gia(a.name)["khach"]["nguoi"], [{"sdt": s1, "ten": ds[0]["ten"], "chuc_vu": "Kế toán"}, {"sdt": s2, "ten": ds[1]["ten"], "chuc_vu": ""}])
+		_nem("quán B lấy số của Anh Minh", lambda: bs.luu_nguoi_dat(b.name, json.dumps([{"ten": "X", "sdt": s2}])), frappe.ValidationError)
+	la("số chính theo người đầu", frappe.db.get_value("Customer", a.name, "vgb_si_sdt"), s1)
+	k, ly = bs._khach_cua_sdt(s2)
+	la("số người thứ hai đăng nhập đúng quán", [k.name if k else None, ly, (k or {}).get("nguoi_dat", {}).get("ten")], [a.name, "", ds[1]["ten"]])
+	with _Doi(kho):
+		_nem("vai Kho sửa người đặt", lambda: bs.luu_nguoi_dat(a.name, "[]"), frappe.ValidationError)

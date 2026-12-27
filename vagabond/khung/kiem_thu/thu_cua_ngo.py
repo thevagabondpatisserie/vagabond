@@ -67,7 +67,7 @@ CUA_NGO = {
 	# tiền về, huỷ), QUYEN_XEM_SI (danh sách, bếp không thấy tiền).
 	# Codex #531 f4: qr_don mở lại QR một đơn trả trước của chính khách phiên.
 	"banh_si.py": ["san_sang", "gui_ma", "xac_thuc", "thoat", "toi", "dat", "trang_thai_don", "qr_no", "qr_don", "dang_ky",
-		"ds_dang_ky", "them_quan", "tim_khach", "duyet", "tu_choi", "ds_khach", "luu_khach", "luu_gpkd", "bang_gia", "tim_mon", "luu_gia",
+		"ds_dang_ky", "them_quan", "tim_khach", "duyet", "tu_choi", "ds_khach", "luu_khach", "luu_gpkd", "luu_nguoi_dat", "bang_gia", "tim_mon", "luu_gia",
 		"bo_gia", "ds_don", "xem_don", "kiem_tien_ve", "ghi_so_phieu", "giao_hang", "huy_don",
 		# v770: xep_lich (Sales chốt ngày giao, QUYEN_SALES_SI); dong_y_lich mở cho
 		# khách (trần lượt, chỉ đơn của khách phiên, đúng ngày đang đề xuất).
@@ -571,7 +571,7 @@ CUA_NGO = {
 	# Ban thanh pham tren mon, chot 04/09/2026. Bay ham nay da chay tren app
 	# tu truoc ma chua ai chot danh sach, nen mot decorator bam nham la khong
 	# ai biet. `quyen_btp` chi DOC quyen, van phai co ten o day.
-	"btp.py": ["bang_btp", "gieo_tu_kiem_banh", "lich_su_btp", "luu_btp", "luu_decor", "luu_refill",
+	"btp.py": ["bang_btp", "gieo_tu_kiem_banh", "lich_su_btp", "luu_btp", "luu_decor", "luu_refill", "luu_web_nhan_xa",
 		"quyen_btp", "them_ma_btp", "xoa_ma_btp"],
 	# Ke hoach san xuat trong ngay, 28/08/2026. `tu_lap_nua_dem`,
 	# `nhac_bep_sang` va `dung_mau_in` la nhip lap lich va after_migrate,
@@ -656,7 +656,7 @@ CUA_NGO = {
 	"ke_hoach_mua.py": ["luu_du_ban", "luu_hao", "nhap_excel", "tao_yeu_cau_mua", "xem", "xuat_excel"],
 	# v859 phiếu Đề xuất công thức: tải tệp mẫu, đọc tệp Excel thành dữ liệu phiếu (không lưu).
 	"de_xuat_cong_thuc_excel.py": ["doc_excel", "mau_excel"],
-	"giay_bep.py": ["danh_sach_btp", "danh_sach_thanh_pham", "danh_sach_mon_huong_dan", "tep_in", "tom_tat_ycsx", "tep_ycsx", "tep_can_me_chon"],
+	"giay_bep.py": ["danh_sach_btp", "danh_sach_thanh_pham", "danh_sach_mon_huong_dan", "tep_in", "tom_tat_ycsx", "tep_ycsx", "tep_can_me_chon", "tep_bo_banh"],
 	# v1073 bánh chụp hình: tinh_trang chỉ đọc (kiểm quyền đọc phiếu), soan kiểm vai xuất kho, chỉ ra nháp.
 	"banh_chup_hinh.py": ["soan", "tinh_trang"],
 	"in_bep.py": ["lay", "bao", "danh_sach", "in_lai", "luu_may", "in_thu", "tao_khoa"],
@@ -873,14 +873,14 @@ CUA_NGO = {
 		"bo_loc", "book_xe", "canh_bao_thanh_toan",
 		"chi_phi_danh_sach", "chi_phi_xuat_excel",
 		"chuyen_cua_toi", "chuyen_dang_chay",
-		"danh_sach", "doi_soat_cod", "dong_bo_pancake", "ds_diem_pickup", "ds_shipper",
+		"da_bao_doi", "danh_sach", "dau_chong_nham", "doi_soat_cod", "dong_bo_pancake", "ds_diem_pickup", "ds_shipper",
 		"duyet_chi_phi", "gan_anh", "gan_shipper", "giao_loi", "giao_xong",
 		# go_anh them 24/08/2026 (v294): nut X tren anh giao va chu ky.
 		# Chu ky chan chat hon anh giao, xem TT_GO_DUOC_ANH trong van_don.
 		"go_anh",
 		# Man "Phi giao hang book app" (anh Viet 03/10/2026).
 		"phi_book_app", "phi_book_app_xuat_excel",
-		"gop_chuyen", "huy_van_don", "khach_khong_ky", "luu_chu_ky",
+		"gop_chuyen", "huy_van_don", "khach_khong_ky", "kiem_hop", "luu_chu_ky",
 		"luu_dieu_chuyen",
 		"mon_van_don", "nap_mon_thieu", "nhan_don",
 		# Dieu chuyen kho noi bo, them 04/09/2026: nut "Tao van don" tren man

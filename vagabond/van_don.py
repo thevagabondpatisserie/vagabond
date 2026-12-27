@@ -20,6 +20,7 @@ import re
 import frappe
 from frappe.utils import add_days, cint, flt, get_datetime, now_datetime, nowdate
 
+from vagabond import chong_nham
 from vagabond import gia_pancake
 from vagabond import nhat_ky_dong_bo as nhat_ky
 from vagabond.kiem_banh import BO_QUA_TT, _keo_don, _khoang_unix
@@ -1490,7 +1491,7 @@ def phieu_in(names):
 		names = json.loads(names)
 	if not names:
 		frappe.throw("Chưa chọn vận đơn nào để in.")
-	ra = []
+	ra, da_in = [], {}
 	for nm in names[:60]:
 		_kiem_ten(nm)
 		d = frappe.db.get_value(
@@ -1529,6 +1530,8 @@ def phieu_in(names):
 				limit_page_length=100,
 			)
 		]
+		# Bản chụp lấy từ chính dữ liệu đang dựng phiếu, không đọc lại: đơn đổi giữa chừng thì dấu nhắc vẫn hiện.
+		da_in[d.name] = chong_nham.chup(d, [{"ma": m["item_code"], "ten": m["item_name"], "sl": m["qty"]} for m in d["mon"]])
 		if not d["mon"] and d.hoa_don:
 			d["mon"] = frappe.get_all(
 				"Sales Invoice Item",
@@ -1540,6 +1543,7 @@ def phieu_in(names):
 		d["duong_dan"] = "%s/bep?vd=%s" % (frappe.utils.get_url().rstrip("/"), d.name)
 		d["qr"] = _qr_svg(d["duong_dan"])
 		ra.append(d)
+	_chup_in(da_in)
 	# giu dung thu tu tuyen de shipper cam xap giay la chay theo thu tu
 	ra.sort(key=lambda x: (x.get("chuyen") or "", x.get("thu_tu") or 999, x.get("tag_gio") or ""))
 	return ra
@@ -1595,7 +1599,7 @@ def _maps_tu_don(don):
 
 
 @frappe.whitelist()
-def nhan_don(name):
+def nhan_don(name, thay=None):
 	"""Shipper nhan don ve minh, chuyen Dang giao."""
 	_kiem_quyen_xem()
 	# Khoá dòng trước khi đọc: hai người cùng bấm Nhận đơn thì người sau thấy đơn đã có chủ.
@@ -1603,8 +1607,12 @@ def nhan_don(name):
 	_kiem_don(doc)
 	if doc.trang_thai not in ("Chờ giao", "Đang giao"):
 		frappe.throw("Đơn đang ở trạng thái %s, không nhận được." % doc.trang_thai)
+	xung = _so_thay([doc], {doc.name: chong_nham.doc_thay(thay)})
+	if xung:
+		return dict(xung, thay=xung["thay"][doc.name])
 	doc.shipper = frappe.session.user
 	doc.trang_thai = "Đang giao"
+	chup_gan(doc)
 	doc.flags.ignore_permissions = True
 	doc.save()
 	return doc.name
@@ -1767,6 +1775,103 @@ def _noi_giao(doc):
 	}
 
 
+# ---------------------------------------------------------------- Chống nhầm đơn (v1097)
+
+def _ten_nguoi(user):
+	return (frappe.db.get_value("User", user, "full_name") or user) if user else ""
+
+
+def _mon_doc(doc):
+	return [{"ma": m.ma_hang, "ten": m.ten, "sl": m.so_luong} for m in doc.get("mon") or []]
+
+
+def _so_thay(docs, thay):
+	"""Một chỗ so cho mọi đường phân công (một đơn, gộp chuyến, xếp tuyến, gọi xe, tự nhận).
+	docs phải đọc SAU khi khoá dòng. Trả None khi không đơn nào đổi, hoặc việc màn cần để hỏi lại."""
+	doi = [d for d in docs if chong_nham.lech(d, thay.get(d.name))]
+	if not doi:
+		return None
+	return {
+		"xung_dot": [{"ten": " · ".join(x for x in (d.khach or "Khách", d.ma_don or "") if x),
+			"nay": chong_nham.mo_ta_giu(d, _ten_nguoi(d.shipper), chong_nham.doc_chup(d.get("ban_chup")).get("gan"))} for d in doi],
+		"thay": {d.name: chong_nham.thay_cua(d) for d in docs},
+	}
+
+
+def chup_gan(doc):
+	"""Ghi bản chụp lúc phân công vào doc (người gọi tự save). Đơn không còn ai chở thì bỏ bản chụp đó."""
+	cho = doc.get("shipper") or (doc.kenh if doc.get("kenh") in KENH_NGOAI else "")
+	doc.ban_chup = chong_nham.ghi_chup(doc.get("ban_chup"), "gan", chong_nham.chup(doc, _mon_doc(doc)) if cho else None,
+		boi=_ten_nguoi(frappe.session.user), cho=cho, luc=str(now_datetime())[:19])
+
+
+def _chup_in(da_in):
+	"""Ghi bản chụp lúc in phiếu. da_in: {vận đơn: nội dung đã lên phiếu}. Hỏng thì vẫn in được, chỉ mất dấu nhắc đổi."""
+	try:
+		for nm in sorted(da_in):
+			cu = frappe.db.get_value("Van Don", nm, "ban_chup", for_update=True)
+			frappe.db.set_value("Van Don", nm, "ban_chup",
+				chong_nham.ghi_chup(cu, "in", da_in[nm], luc=str(now_datetime())[:19]), update_modified=False)
+	except Exception:
+		frappe.log_error(title="van_don: bản chụp lúc in phiếu", message=frappe.get_traceback())
+
+
+@frappe.whitelist()
+def dau_chong_nham(name):
+	"""Chi tiết vận đơn: đơn đổi gì sau khi phân công, in phiếu; hộp đã kiểm chưa.
+	Kèm món, lời chúc để đối chiếu hộp và dấu của đúng nội dung đó: bấm lưu ảnh thì gửi lại dấu."""
+	_kiem_quyen_xem()
+	doc = frappe.get_doc("Van Don", name)
+	_kiem_don(doc)
+	nay = chong_nham.chup(doc, _mon_doc(doc))
+	con = doc.trang_thai not in ("Đã giao", "Huỷ")
+	ma = sorted({m.ma_hang for m in doc.get("mon") or [] if m.ma_hang})
+	anh = {i.name: i.image for i in frappe.get_all("Item", filters={"name": ["in", ma]}, fields=["name", "image"],
+		ignore_permissions=True) if i.image} if ma else {}
+	return {"doi": chong_nham.doi(doc.get("ban_chup"), nay) if con else None, "hop": chong_nham.hop(doc.get("ban_chup"), nay),
+		"loi_chuc": nay["loi_chuc"], "mon": [{"ten": m.ten or m.ma_hang, "sl": m.so_luong, "anh": anh.get(m.ma_hang) or ""} for m in doc.get("mon") or []],
+		"dau_hop": chong_nham.dau_hop(nay)}
+
+
+@frappe.whitelist(methods=["POST"])
+def da_bao_doi(name, dau):
+	"""Sales đã báo người giao về thay đổi. dau: dấu của bản đang hiện trên màn; đơn vừa đổi tiếp
+	thì chưa ghi, màn đọc lại để người bấm thấy thay đổi mới nhất."""
+	if not _la_sales():
+		frappe.throw("Chỉ Sales bấm được Đã báo người giao.")
+	doc = frappe.get_doc("Van Don", name, for_update=True)
+	nay = chong_nham.chup(doc, _mon_doc(doc))
+	if chong_nham.dau(nay) != str(dau or ""):
+		return {"doi_tiep": 1}
+	frappe.db.set_value("Van Don", name, "ban_chup", chong_nham.da_bao(doc.get("ban_chup"), nay), update_modified=False)
+	return {"ok": 1}
+
+
+@frappe.whitelist(methods=["POST"])
+def kiem_hop(name, file_url=None, dau=None):
+	"""Đã mở hộp đối chiếu món, lời chúc và chụp một ảnh trước khi bánh rời tiệm.
+	dau: dấu của nội dung đã hiện trong bảng (dau_chong_nham). Món hay lời chúc đổi lúc đang kiểm
+	thì chưa ghi, màn mở lại bảng với nội dung mới."""
+	_kiem_quyen_xem()
+	doc = frappe.get_doc("Van Don", name, for_update=True)
+	_kiem_don(doc)
+	if doc.trang_thai in ("Đã giao", "Huỷ"):
+		frappe.throw("Đơn đã ở trạng thái %s, không kiểm hộp được nữa." % doc.trang_thai)
+	if not file_url or not frappe.db.exists("File", {"file_url": file_url, "attached_to_doctype": "Van Don",
+			"attached_to_name": name, "attached_to_field": "anh_kiem_hop"}):
+		frappe.throw("Chưa có ảnh hộp bánh của đơn này. Chụp lại rồi bấm lưu.")
+	nay = chong_nham.chup(doc, _mon_doc(doc))
+	if chong_nham.dau_hop(nay) != str(dau or ""):
+		return {"doi_tiep": 1}
+	doc.anh_kiem_hop = file_url
+	doc.kiem_hop_luc = now_datetime()
+	doc.kiem_hop_boi = frappe.session.user
+	doc.ban_chup = chong_nham.ghi_chup(doc.get("ban_chup"), "hop", nay)
+	doc.flags.ignore_permissions = True
+	doc.save()
+	return {"name": doc.name, "kiem_hop_luc": str(doc.kiem_hop_luc)[:19]}
+
+
 KENH_NGOAI = {
 	"Ahamove": {"api": 1},
 	"GreenSM": {"api": 1},
@@ -1799,7 +1904,7 @@ def luu_phi_book(name, phi):
 
 
 @frappe.whitelist()
-def gan_shipper(name, shipper=None, kenh=None, diem=None, bo_diem=0):
+def gan_shipper(name, shipper=None, kenh=None, diem=None, bo_diem=0, thay=None):
 	"""Sales chi dinh NGUOI CHO va NOI KHACH LAY cho mot van don.
 
 	Day la hai viec khac nhau, khong loai tru nhau. Anh Viet 05/09/2026:
@@ -1824,10 +1929,17 @@ def gan_shipper(name, shipper=None, kenh=None, diem=None, bo_diem=0):
 	  co nguoi cho  -> Dang giao (hoac Cho giao neu doi bam Goi xe)
 	  khong nguoi cho, co diem -> Cho khach lay
 	  khong ca hai  -> Cho giao
+
+	thay: ai đang giữ đơn theo màn của người bấm (chong_nham.O_THAY). Đơn vừa có người khác
+	đổi thì chưa ghi gì, trả về xung_dot để màn hỏi lại (anh Việt 27/12/2026).
 	"""
 	if not _la_sales():
 		frappe.throw("Chỉ sales chỉ định người giao được.")
-	doc = frappe.get_doc("Van Don", name)
+	# Khoá dòng rồi mới đọc và so: hai người cùng bấm thì người sau thấy đúng việc người trước vừa làm.
+	doc = frappe.get_doc("Van Don", name, for_update=True)
+	xung = _so_thay([doc], {name: chong_nham.doc_thay(thay)})
+	if xung:
+		return dict(xung, thay=xung["thay"][name])
 	if doc.trang_thai in ("Đã giao", "Huỷ"):
 		frappe.throw("Đơn đã ở trạng thái %s, không đổi người giao được." % doc.trang_thai)
 	# Van don dieu chuyen: doc lai phieu goc NGAY LUC gan nguoi giao, khong
@@ -1875,6 +1987,7 @@ def gan_shipper(name, shipper=None, kenh=None, diem=None, bo_diem=0):
 		doc.chuyen = ""
 		doc.thu_tu = 0
 		doc.trang_thai = _tt_theo_gan(doc)
+	chup_gan(doc)
 	doc.flags.ignore_permissions = True
 	doc.save()
 	return {"name": doc.name, "shipper": doc.shipper, "kenh": doc.kenh,
@@ -1910,12 +2023,13 @@ def chuyen_dang_chay(ngay=None):
 
 
 @frappe.whitelist()
-def gop_chuyen(names, shipper, chuyen=None):
+def gop_chuyen(names, shipper, chuyen=None, thay=None):
 	"""Gop nhieu van don thanh mot chuyen cho shipper noi bo - thao tac
 	mot phat cho nhanh vi don hay phat sinh chen ngang (y Loan Anh).
 
 	names: json list ten Van Don. chuyen bo trong = tao chuyen moi;
-	truyen ma chuyen dang chay = chen them don vao chuyen do."""
+	truyen ma chuyen dang chay = chen them don vao chuyen do.
+	thay: {tên vận đơn: ai đang giữ theo màn}. Một đơn vừa có người khác đổi thì chưa ghi đơn nào."""
 	if not _la_sales():
 		frappe.throw("Chỉ sales gộp chuyến được.")
 	if isinstance(names, str):
@@ -1924,6 +2038,11 @@ def gop_chuyen(names, shipper, chuyen=None):
 		frappe.throw("Chưa chọn đơn nào.")
 	if not shipper:
 		frappe.throw("Chưa chọn shipper.")
+	# Khoá mọi đơn theo một thứ tự (hai người gộp chồng nhau không khoá chéo), so xong hết rồi mới ghi.
+	docs = {nm: frappe.get_doc("Van Don", nm, for_update=True) for nm in sorted(set(names))}
+	xung = _so_thay(list(docs.values()), chong_nham.doc_thay(thay) or {})
+	if xung:
+		return xung
 	if not chuyen:
 		d = now_datetime().strftime("%d%m")
 		n = 1
@@ -1935,7 +2054,7 @@ def gop_chuyen(names, shipper, chuyen=None):
 	bo_qua = []
 	gan = 0
 	for nm in names:
-		doc = frappe.get_doc("Van Don", nm)
+		doc = docs[nm]
 		if doc.trang_thai not in ("Chờ giao", "Đang giao", pickup.TRANG_THAI):
 			bo_qua.append("%s (%s)" % (doc.ma_don or nm, doc.trang_thai))
 			continue
@@ -1944,6 +2063,7 @@ def gop_chuyen(names, shipper, chuyen=None):
 		doc.trang_thai = "Đang giao"
 		if doc.kenh != "Shipper nội bộ":
 			doc.kenh = "Shipper nội bộ"
+		chup_gan(doc)
 		doc.flags.ignore_permissions = True
 		doc.save()
 		gan += 1
@@ -2275,7 +2395,7 @@ def _greensm_dat_don(doc, service_id=None, addon_ids=None, ma_gia=None):
 
 
 @frappe.whitelist()
-def book_xe(name, kenh, service_id=None, requests_them=None, ma_gia=None):
+def book_xe(name, kenh, service_id=None, requests_them=None, ma_gia=None, thay=None):
 	"""Dat xe cho van don qua app ngoai.
 
 	service_id va requests_them den tu man xac nhan trong app: nhan vien chon
@@ -2283,9 +2403,13 @@ def book_xe(name, kenh, service_id=None, requests_them=None, ma_gia=None):
 	"""
 	if not _la_sales():
 		frappe.throw("Chỉ sales book xe được.")
-	doc = frappe.get_doc("Van Don", name)
+	# Khoá tới khi ghi xong mã chuyến: hai người cùng bấm Gọi xe thì chỉ một xe được đặt.
+	doc = frappe.get_doc("Van Don", name, for_update=True)
 	if doc.booking_id:
 		frappe.throw("Đơn này đã book rồi (%s). Huỷ bên app kia trước nếu muốn book lại." % doc.booking_id)
+	xung = _so_thay([doc], {name: chong_nham.doc_thay(thay)})
+	if xung:
+		return dict(xung, thay=xung["thay"][name])
 	if isinstance(requests_them, str):
 		requests_them = json.loads(requests_them or "[]")
 	if kenh == "Ahamove":
@@ -2302,6 +2426,7 @@ def book_xe(name, kenh, service_id=None, requests_them=None, ma_gia=None):
 	if phi:
 		doc.phi_giao = phi
 	doc.trang_thai = "Đang giao"
+	chup_gan(doc)
 	doc.flags.ignore_permissions = True
 	doc.save()
 	# v757: tin Đã gọi xe kèm link theo dõi (nếu bật) cho đơn lên từ Chat tư vấn khách.
@@ -2542,6 +2667,17 @@ def gan_anh(doctype, name, fieldname, file_url):
 TT_GO_DUOC_ANH = ("Chờ giao", "Đang giao")
 
 
+def _xoa_o_anh(name, truong):
+	"""Xoá đường dẫn ảnh và mọi thứ đi kèm ô đó trên vận đơn."""
+	dat = {truong: None}
+	if truong == "chu_ky":
+		dat["ky_luc"] = None
+	if truong == "anh_kiem_hop":
+		bc = frappe.db.get_value("Van Don", name, "ban_chup", for_update=True)
+		dat.update(kiem_hop_luc=None, kiem_hop_boi=None, ban_chup=chong_nham.ghi_chup(bc, "hop", None))
+	frappe.db.set_value("Van Don", name, dat, update_modified=False)
+
+
 @frappe.whitelist()
 def go_anh(name=None, truong=None, tep=None):
 	"""Go anh giao hang hoac chu ky dinh nham khoi van don. KHONG xoa tep.
@@ -2555,14 +2691,14 @@ def go_anh(name=None, truong=None, tep=None):
 	"""
 	_kiem_quyen_xem()
 	truong = str(truong or "").strip()
-	if truong not in ("anh_giao", "chu_ky"):
-		frappe.throw("Chỉ gỡ được ảnh giao hàng hoặc chữ ký.")
+	if truong not in ("anh_giao", "chu_ky", "anh_kiem_hop"):
+		frappe.throw("Chỉ gỡ được ảnh giao hàng, ảnh kiểm hộp hoặc chữ ký.")
 	if not frappe.db.exists("Van Don", name):
 		frappe.throw("Không tìm thấy vận đơn %s. Vui lòng tải lại danh sách." % name)
 	_kiem_ten(name)
 
 	d = frappe.db.get_value(
-		"Van Don", name, ["trang_thai", "da_doi_soat", "anh_giao", "chu_ky"], as_dict=True
+		"Van Don", name, ["trang_thai", "da_doi_soat", "anh_giao", "chu_ky", "anh_kiem_hop"], as_dict=True
 	)
 	if cint(d.get("da_doi_soat")):
 		frappe.throw(
@@ -2592,10 +2728,7 @@ def go_anh(name=None, truong=None, tep=None):
 		# File nao. Van phai xoa duong dan trong o, khong thi man hinh ve mai
 		# mot tam anh khong ai go duoc.
 		if (d.get(truong) or "").strip():
-			dat = {truong: None}
-			if truong == "chu_ky":
-				dat["ky_luc"] = None
-			frappe.db.set_value("Van Don", name, dat, update_modified=False)
+			_xoa_o_anh(name, truong)
 			frappe.db.commit()
 			return {"ok": 1, "name": name, "truong": truong, "khong_thay_tep": 1}
 		frappe.throw(
@@ -2607,10 +2740,7 @@ def go_anh(name=None, truong=None, tep=None):
 	# O tren van don tro toi tep vua go thi phai xoa theo, khong thi man hinh
 	# van ve mot duong dan khong con ai giu.
 	if (d.get(truong) or "") == (f.get("file_url") or ""):
-		dat = {truong: None}
-		if truong == "chu_ky":
-			dat["ky_luc"] = None
-		frappe.db.set_value("Van Don", name, dat, update_modified=False)
+		_xoa_o_anh(name, truong)
 	try:
 		frappe.get_doc("Van Don", name).add_comment(
 			"Comment", "Gỡ %s (%s) khỏi vận đơn." % (truong, f.file_name or f.name)
@@ -2795,16 +2925,17 @@ def don_dep_anh_giao():
 		"File",
 		filters={
 			"attached_to_doctype": "Van Don",
-			"attached_to_field": "anh_giao",
+			"attached_to_field": ["in", ["anh_giao", "anh_kiem_hop"]],
 			"creation": ["<", moc],
 		},
-		fields=["name", "attached_to_name", "file_url"],
+		fields=["name", "attached_to_name", "attached_to_field", "file_url"],
 		limit_page_length=500,
 	)
 	for f in files:
 		try:
+			o_anh = f.get("attached_to_field") or "anh_giao"
 			vd, ky = frappe.db.get_value(
-				"Van Don", f.attached_to_name, ["anh_giao", "chu_ky"]
+				"Van Don", f.attached_to_name, [o_anh, "chu_ky"]
 			) or (None, None)
 			# Lop chan thu hai: tep dang la chu ky cua don thi khong dung toi,
 			# du bo loc tren da le ra loai no ra roi.
@@ -2812,7 +2943,7 @@ def don_dep_anh_giao():
 				continue
 			frappe.delete_doc("File", f.name, ignore_permissions=True, force=True)
 			if vd and vd == f.file_url:
-				frappe.db.set_value("Van Don", f.attached_to_name, "anh_giao", None)
+				frappe.db.set_value("Van Don", f.attached_to_name, o_anh, None)
 		except Exception:
 			frappe.log_error(title="Vagabond: don dep anh giao loi", message=frappe.get_traceback())
 	frappe.db.commit()

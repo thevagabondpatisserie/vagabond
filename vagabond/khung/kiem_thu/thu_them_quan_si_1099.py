@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1095: nút Thêm quán ở màn Khách sỉ web (anh Việt 27/12/2026).
+"""v1099: nút Thêm quán ở màn Khách sỉ web (anh Việt 27/12/2026).
 
 Chốt:
   1. chỉ Sales và giám đốc thêm được; dữ liệu qua cùng phép kiểm của form trang Bánh sỉ;
@@ -34,18 +34,21 @@ OK = {"ten_quan": "Cà phê Thử Nghiệm", "sdt": "0900 000 123", "mst": "", "
 class _Kho(object):
 	"""Bảng đăng ký và khách trong bộ nhớ cho một ca."""
 
-	def __init__(self, dk=None, khach=None):
+	def __init__(self, dk=None, khach=None, nguoi=None):
 		self.dk = {d["name"]: dict(d) for d in (dk or [])}
 		self.khach = list(khach or [])
+		self.nguoi = list(nguoi or [])
 		self.chen = []
 
 	def exists(self, dt, name=None):
 		return dt == bs.DT_DK and name in self.dk
 
-	def get_all(self, dt, filters=None, **k):
-		if dt == bs.DT_DK:
-			return [_fr._dict(d) for d in self.dk.values() if all(d.get(a) == b for a, b in (filters or {}).items())]
-		return [_fr._dict(x) for x in self.khach if all(x.get(a) == b for a, b in (filters or {}).items())]
+	def get_all(self, dt, filters=None, pluck=None, **k):
+		def hop(x):
+			return all((x.get(a) in b[1]) if isinstance(b, list) else x.get(a) == b for a, b in (filters or {}).items())
+		nguon = self.dk.values() if dt == bs.DT_DK else self.nguoi if dt == bs.DT_NGUOI else self.khach
+		ra = [_fr._dict(x) for x in nguon if hop(x)]
+		return [x[pluck] for x in ra] if pluck else ra
 
 	def get_value(self, dt, name, cot, as_dict=False, **k):
 		d = self.dk.get(name)
@@ -71,6 +74,7 @@ def _chay(kho, du_lieu=OK, ma=MA, vai=("Sales User",)):
 	gui = []
 	with mock.patch.object(bs, "_vai", lambda: set(vai)), mock.patch.object(_fr.db, "exists", kho.exists), \
 			mock.patch.object(_fr, "get_all", kho.get_all), mock.patch.object(_fr.db, "get_value", kho.get_value), \
+			mock.patch.object(_fr.db, "table_exists", lambda *a: True, create=True), \
 			mock.patch.object(_fr, "get_doc", kho.get_doc), mock.patch.object(_fr.db, "commit", lambda: None), \
 			mock.patch.object(bs, "_bao_dang_ky", lambda *a: gui.append(a)), \
 			mock.patch("vagabond.gia_si.gui_bang_gia", lambda *a: gui.append(a) or (1, "Đã gửi")):
@@ -78,7 +82,7 @@ def _chay(kho, du_lieu=OK, ma=MA, vai=("Sales User",)):
 		return bs.them_quan(json.dumps(du_lieu, ensure_ascii=False), ma), gui
 
 
-@ca("v1095 Thêm quán: Sales tạo đăng ký Chờ duyệt nhu cầu Sales thêm, cùng phép kiểm form web, không gửi bảng giá, không báo nhóm")
+@ca("v1099 Thêm quán: Sales tạo đăng ký Chờ duyệt nhu cầu Sales thêm, cùng phép kiểm form web, không gửi bảng giá, không báo nhóm")
 def _():
 	kho = _Kho()
 	r, gui = _chay(kho)
@@ -91,14 +95,14 @@ def _():
 	nem("mã lần gửi sai dạng", lambda: _chay(_Kho(), ma="abc"))
 
 
-@ca("v1095 Thêm quán: chỉ Sales và giám đốc; Kho, Bếp bị chặn")
+@ca("v1099 Thêm quán: chỉ Sales và giám đốc; Kho, Bếp bị chặn")
 def _():
 	nem("vai Kho", lambda: _chay(_Kho(), vai=("Stock User",)))
 	r, _g = _chay(_Kho(), vai=("Giám đốc",))
 	la("giám đốc thêm được", r.trang_thai, "Chờ duyệt")
 
 
-@ca("v1095 Thêm quán: bấm lại cùng mã lần gửi trả đúng đăng ký cũ; số đã chờ duyệt trả đăng ký đó; số đã là khách sỉ web thì chặn")
+@ca("v1099 Thêm quán: bấm lại cùng mã lần gửi trả đúng đăng ký cũ; số đã chờ duyệt trả đăng ký đó; số đã là khách sỉ web thì chặn")
 def _():
 	kho = _Kho()
 	r1, _g = _chay(kho)
@@ -115,7 +119,7 @@ def _():
 	la("không tạo gì", kho.chen, [])
 
 
-@ca("v1095 phiếu đăng ký: bản Sales thêm được nhận, bản tạo tay vẫn bị chặn")
+@ca("v1099 phiếu đăng ký: bản Sales thêm được nhận, bản tạo tay vẫn bị chặn")
 def _():
 	class D(_fr._dict):
 		def is_new(self):
@@ -124,7 +128,7 @@ def _():
 	nem("tạo tay", lambda: bs.kiem_phieu_dang_ky(D(flags=_fr._dict())))
 
 
-@ca("v1095 màn Thêm quán: loại hình và lượng bánh trên màn trùng mã và chữ của máy chủ")
+@ca("v1099 màn Thêm quán: loại hình và lượng bánh trên màn trùng mã và chữ của máy chủ")
 def _():
 	src = open(os.path.join(os.path.dirname(bs.__file__), "public", "js", "bep", "64-banh-si.js"), encoding="utf-8").read()
 
@@ -136,7 +140,7 @@ def _():
 	dung("có nút Thêm quán ở màn Khách sỉ web", "bsiSheetThemQuan" in src.split("async function scrKhachSiWeb")[1].split("\nfunction ")[0])
 
 
-@ca("v1095 giấy phép kinh doanh: tên tệp theo quy ước mã khách, loại giấy, tên quán, số thứ tự; tải lần hai không đè tên cũ")
+@ca("v1099 giấy phép kinh doanh: tên tệp theo quy ước mã khách, loại giấy, tên quán, số thứ tự; tải lần hai không đè tên cũ")
 def _():
 	la("lần đầu", bs.ten_gpkd("KH-0001", "Cà phê Thử Nghiệm", [], "jpg"), "KH-0001_giay-phep-kd_ca-phe-thu-nghiem_1.jpg")
 	la("lần hai", bs.ten_gpkd("KH-0001", "Cà phê Thử Nghiệm", ["KH-0001_giay-phep-kd_ca-phe-thu-nghiem_1.jpg"], "pdf"),
@@ -165,7 +169,7 @@ def _chay_gpkd(ds_url, vai=("Sales User",), tep=None):
 		return bs.luu_gpkd("KH-0001", ds_url), gan, ghi
 
 
-@ca("v1095 giấy phép kinh doanh: Sales tải, buộc vào khách đúng ô, tự đổi tên tệp, ô khách giữ tệp mới; thiếu tệp hay vai Kho bị chặn")
+@ca("v1099 giấy phép kinh doanh: Sales tải, buộc vào khách đúng ô, tự đổi tên tệp, ô khách giữ tệp mới; thiếu tệp hay vai Kho bị chặn")
 def _():
 	r, gan, ghi = _chay_gpkd('["/private/files/a.jpg"]')
 	la("buộc vào khách", [g[:3] + (g[4],) for g in gan], [("Customer", "KH-0001", bs.O_GPKD, bs.LOAI_GPKD)])
@@ -176,3 +180,57 @@ def _():
 	nem("vai Kho", lambda: _chay_gpkd('["/private/files/a.jpg"]', vai=("Stock User",)))
 	src = open(os.path.join(os.path.dirname(bs.__file__), "public", "js", "bep", "64-banh-si.js"), encoding="utf-8").read()
 	dung("màn Giá khách sỉ có dòng giấy phép", "data-bsigpkd" in src.split("async function scrGiaSi")[1].split("\nasync function ")[0])
+
+
+@ca("v1099 người đặt hàng: chuẩn số, tên gọn, số trùng, số sai, quá 20 người bị chặn; danh sách rỗng được")
+def _():
+	la("chuẩn", bs.chuan_nguoi_dat([{"ten": "  Chị  Lan ", "chuc_vu": " Kế  toán ", "sdt": "+84 900 000 111"}, {"ten": "", "sdt": "0900000222"}]),
+		[{"sdt": "0900000111", "ten": "Chị Lan", "chuc_vu": "Kế toán"}, {"sdt": "0900000222", "ten": "", "chuc_vu": ""}])
+	nem("chức vụ quá dài", lambda: bs.chuan_nguoi_dat([{"sdt": "0900000111", "chuc_vu": "x" * 61}]), ValueError)
+	la("rỗng", bs.chuan_nguoi_dat([]), [])
+	nem("số trùng", lambda: bs.chuan_nguoi_dat([{"sdt": "0900000111"}, {"sdt": "0900 000 111"}]), ValueError)
+	nem("số bàn", lambda: bs.chuan_nguoi_dat([{"sdt": "0283 822 9999", "ten": "Quầy"}]), ValueError)
+	nem("quá 20", lambda: bs.chuan_nguoi_dat([{"sdt": "09000001%02d" % i} for i in range(21)]), ValueError)
+	nem("không phải danh sách", lambda: bs.chuan_nguoi_dat({}), ValueError)
+
+
+@ca("v1099 người đặt hàng: số chính cũ chưa vào bảng đứng đầu chưa ghi tên; bảng không lặp số chính")
+def _():
+	la("khách cũ chỉ có số chính", bs.ds_nguoi_dat("0900000111", []), [{"sdt": "0900000111", "ten": "", "chuc_vu": ""}])
+	la("bảng có số chính", bs.ds_nguoi_dat("0900000111", [{"sdt": "0900000111", "ten": "Lan", "chuc_vu": "Kế toán"}, {"sdt": "0900000222", "ten": "Minh"}]),
+		[{"sdt": "0900000111", "ten": "Lan", "chuc_vu": "Kế toán"}, {"sdt": "0900000222", "ten": "Minh", "chuc_vu": ""}])
+	la("số chính đổi, bảng cũ", bs.ds_nguoi_dat("0900000333", [{"sdt": "0900000222", "ten": "Minh"}]),
+		[{"sdt": "0900000333", "ten": "", "chuc_vu": ""}, {"sdt": "0900000222", "ten": "Minh", "chuc_vu": ""}])
+
+
+@ca("v1099 người đặt hàng: số của người đặt thứ hai đăng nhập đúng quán, đơn biết ai đặt; Thêm quán và lưu người đặt chặn số đã thuộc quán khác")
+def _():
+	kh = {"name": "KH-SI-1", "customer_name": "Quán Thử", "vgb_si_web": 1, "disabled": 0, "vgb_si_sdt": "0900000111",
+		"vgb_si_cuoi_ky": 0, "tax_id": ""}
+	nguoi = [{"parent": "KH-SI-1", "parenttype": "Customer", "parentfield": bs.O_NGUOI, "sdt": "0900000123", "ten": "Anh Minh", "chuc_vu": "Quản lý"}]
+	kho = _Kho(khach=[kh], nguoi=nguoi)
+
+	def gv(dt, name, cot, as_dict=False, **k):
+		if dt == "Customer":
+			return kh.get(cot) if isinstance(cot, str) else _fr._dict({c: kh.get(c) for c in cot})
+		return kho.get_value(dt, name, cot, as_dict, **k)
+	with mock.patch.object(_fr, "get_all", kho.get_all), mock.patch.object(_fr.db, "get_value", gv), \
+			mock.patch.object(_fr.db, "table_exists", lambda *a: True, create=True):
+		k, ly = bs._khach_cua_sdt("0900000123")
+		la("đăng nhập bằng số người thứ hai", [k.name if k else None, ly, (k or {}).get("nguoi_dat")],
+			["KH-SI-1", "", {"sdt": "0900000123", "ten": "Anh Minh", "chuc_vu": "Quản lý"}])
+		la("số chính vẫn đăng nhập", bs._khach_cua_sdt("0900000111")[0].name, "KH-SI-1")
+		la("số lạ", bs._khach_cua_sdt("0900000999"), (None, "chua_mo_si"))
+		nem("lưu người đặt cho quán khác bằng số của Anh Minh", lambda: bs._chan_trung_sdt("0900000123", "KH-SI-2"))
+		bs._chan_trung_sdt("0900000123", "KH-SI-1")
+	nem("Thêm quán bằng số của một người đặt", lambda: _chay(kho))
+	la("không tạo gì", kho.chen, [])
+
+
+@ca("v1099 màn người đặt hàng: dòng Người đặt hàng ở màn Giá khách sỉ mở sheet nhiều người, đơn sỉ hiện tên người đặt")
+def _():
+	src = open(os.path.join(os.path.dirname(bs.__file__), "public", "js", "bep", "64-banh-si.js"), encoding="utf-8").read()
+	gia = src.split("async function scrGiaSi")[1].split("\nasync function ")[0]
+	dung("màn Giá khách sỉ mở sheet người đặt", "bsiSheetNguoiDat(k" in gia)
+	dung("sheet gọi luu_nguoi_dat", "vagabond.banh_si.luu_nguoi_dat" in src.split("function bsiSheetNguoiDat")[1].split("\nfunction ")[0])
+	dung("màn đơn hiện người đặt", "r.nguoi_dat" in src)

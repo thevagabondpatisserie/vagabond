@@ -366,6 +366,7 @@ async function scrDonSiWebCt() {
     '<div style="display:flex;align-items:center;gap:10px;margin-top:6px">' + bsiLogo(r.logo) +
     '<div style="font-size:15px;font-weight:700;flex:1;min-width:0">' + h(r.khach) + '</div></div>' +
     '<div style="font-size:13.5px;color:#475467;margin-top:2px">' + (r.lich && r.lich !== 'da_chot' ? 'Hẹn ' : 'Giao ') + h(bsiNhanNgay(bsiNgayHen(r), today())) + ' · đặt lúc ' + h(String(r.dat_luc || '').slice(11, 16)) + ' ' + h(bsiDdMm(r.dat_luc)) + '</div>' +
+    (r.nguoi_dat && r.nguoi_dat.sdt ? '<div style="font-size:13.5px;color:#475467;margin-top:2px">Người đặt: <b>' + h(r.nguoi_dat.ten || 'chưa ghi tên') + '</b>' + (r.nguoi_dat.chuc_vu ? ' (' + h(r.nguoi_dat.chuc_vu) + ')' : '') + ' · ' + h(r.nguoi_dat.sdt) + '</div>' : '') +
     (coTien ? '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px;font-size:12.5px;color:#475467">' +
       '<div>Tổng (gồm VAT)<br><b data-bsitong="1" style="font-size:15px;color:#101828">' + money(r.tong) + 'đ</b></div>' +
       '<div>Trong đó VAT<br><b style="font-size:15px;color:#101828">' + money(r.vat) + 'đ</b></div>' +
@@ -500,7 +501,7 @@ function bsiSheetDuyet(r) {
     if (ok) { ov.remove(); bsiKhMo = ok.khach; go(scrGiaSi); } else t.disabled = false;
   });
 }
-/* v1095 (anh Việt 27/12/2026): Sales thêm quán sỉ ngay ở màn Khách sỉ web, cùng các ô của form trang
+/* v1099 (anh Việt 27/12/2026): Sales thêm quán sỉ ngay ở màn Khách sỉ web, cùng các ô của form trang
    Bánh sỉ (mã trùng banh_si.LOAI_HINH, LUONG, ca kiểm chốt). Gửi xong mở tiếp sheet Duyệt của quán đó.
    Màn con của scrKhachSiWeb: thêm quán. */
 var BSI_LOAI_HINH = [['cafe', 'Quán cà phê'], ['khach_san', 'Khách sạn'], ['nha_hang', 'Nhà hàng'], ['khac', 'Khác']];
@@ -553,7 +554,7 @@ function bsiSheetThemQuan() {
   });
   return ov;
 }
-/* v1095 (anh Việt 27/12/2026 hỏi có cần hồ sơ như GPKD): tải giấy phép kinh doanh của quán, không bắt buộc.
+/* v1099 (anh Việt 27/12/2026 hỏi có cần hồ sơ như GPKD): tải giấy phép kinh doanh của quán, không bắt buộc.
    Màn con của scrGiaSi: tải giấy phép kinh doanh. Dùng ô tải tệp chung (nén ảnh), máy chủ tự đặt tên tệp. */
 function bsiSheetGpkd(k) {
   tdkXoaHet();
@@ -574,6 +575,51 @@ function bsiSheetGpkd(k) {
     if (!ds.length) { toast('Chụp hoặc chọn giấy phép trước.', 3000); return; }
     t.disabled = true;
     var r = await bsiGoi('vagabond.banh_si.luu_gpkd', { khach: k.name, ds_url: JSON.stringify(ds) }, 'Đã lưu giấy phép kinh doanh', scrGiaSi);
+    if (r) ov.remove(); else t.disabled = false;
+  });
+  return ov;
+}
+/* v1099 (anh Việt 27/12/2026): "nhiều người đặt hàng phụ trách cho công ty đó". Mỗi dòng một người: tên và số
+   di động có Zalo; số nào cũng đăng nhập trang Bánh sỉ đặt cho quán, đơn ghi tên người đặt.
+   Màn con của scrGiaSi: người đặt hàng của quán. */
+function bsiSheetNguoiDat(k, dsGoc) {
+  var ds = (dsGoc || []).map(function (n) { return { ten: n.ten || '', chuc_vu: n.chuc_vu || '', sdt: n.sdt || '' }; });
+  if (!ds.length) ds.push({ ten: '', chuc_vu: '', sdt: '' });
+  var ov = bsiMoSheet('<div style="font-size:18px;font-weight:700;margin:2px 0 4px">Người đặt hàng</div>' +
+    '<div style="font-size:13px;color:#475467">' + h(k.customer_name || k.name) + '. Mỗi người một số di động có Zalo: số nào cũng đăng nhập trang Bánh sỉ đặt cho quán, đơn ghi tên người đặt.</div>' +
+    '<div id="bsiNdDs"></div>' +
+    '<button class="btn gh" data-bsindthem="1" style="margin:12px 0 0">＋ Thêm người đặt</button>' +
+    '<button class="btn" data-bsindluu="1" style="margin:12px 0 0">Lưu người đặt hàng</button>' +
+    '<button class="btn gh" data-bsidong="1" style="margin-top:9px">Để sau</button>');
+  function doc() {
+    ov.querySelectorAll('[data-bsindi]').forEach(function (d) {
+      var i = +d.getAttribute('data-bsindi');
+      ds[i] = { ten: d.querySelector('[data-o="ten"]').value, chuc_vu: d.querySelector('[data-o="cv"]').value, sdt: d.querySelector('[data-o="sdt"]').value };
+    });
+  }
+  function ve() {
+    ov.querySelector('#bsiNdDs').innerHTML = ds.map(function (n, i) {
+      return '<div data-bsindi="' + i + '" style="display:grid;grid-template-columns:1fr 44px;gap:8px;align-items:end;padding:10px 0;border-bottom:1px solid #eef0f3">' +
+        '<div><div style="font-size:13.5px;font-weight:700;color:#344054;margin-bottom:6px">Người ' + (i + 1) + (i === 0 ? ' (số chính)' : '') + '</div>' +
+        '<input class="nt" data-o="ten" maxlength="80" placeholder="Tên người phụ trách" value="' + h(n.ten) + '" style="height:46px;padding:0 12px;width:100%;box-sizing:border-box;margin-bottom:8px">' +
+        '<input class="nt" data-o="cv" maxlength="60" placeholder="Chức vụ (nếu có)" value="' + h(n.chuc_vu) + '" style="height:46px;padding:0 12px;width:100%;box-sizing:border-box;margin-bottom:8px">' +
+        '<input class="nt" data-o="sdt" type="tel" inputmode="tel" data-khong-ngan="số điện thoại" maxlength="20" placeholder="Số di động có Zalo" value="' + h(n.sdt) + '" style="height:46px;padding:0 12px;width:100%;box-sizing:border-box"></div>' +
+        '<button class="btn gh" data-bsindxoa="' + i + '" aria-label="Bỏ người ' + (i + 1) + '" style="margin:0;width:44px;min-height:44px;padding:0">✕</button></div>';
+    }).join('');
+  }
+  ve();
+  ov.addEventListener('click', async function (e) {
+    if (e.target.closest('[data-bsidong]')) { ov.remove(); return; }
+    if (e.target.closest('[data-bsindthem]')) { doc(); ds.push({ ten: '', chuc_vu: '', sdt: '' }); ve(); return; }
+    var t = e.target.closest('[data-bsindxoa]');
+    if (t) { doc(); ds.splice(+t.getAttribute('data-bsindxoa'), 1); ve(); return; }
+    t = e.target.closest('[data-bsindluu]');
+    if (!t) return;
+    doc();
+    var gui = ds.filter(function (n) { return n.ten.trim() || n.chuc_vu.trim() || n.sdt.trim(); });
+    if (gui.some(function (n) { return !n.sdt.trim(); })) { toast('Điền số di động cho từng người, hoặc bấm ✕ bỏ dòng đó.', 3600); return; }
+    t.disabled = true;
+    var r = await bsiGoi('vagabond.banh_si.luu_nguoi_dat', { khach: k.name, ds: JSON.stringify(gui) }, 'Đã lưu người đặt hàng', scrGiaSi);
     if (r) ov.remove(); else t.disabled = false;
   });
   return ov;
@@ -825,9 +871,12 @@ async function scrGiaSi() {
     '<div style="font-size:13px;color:#667085;margin-bottom:4px">' + (k.tax_id ? 'MST ' + h(k.tax_id) : 'Chưa có mã số thuế') + '</div>' +
     bsiCongTac('web', 'Đặt sỉ trên web', 'Khách đăng nhập trang Bánh sỉ bằng mã Zalo hoặc WhatsApp', !!k.vgb_si_web) +
     bsiCongTac('ky', 'Trả cuối kỳ 15 ngày', 'Bật: hoá đơn ghi công nợ hạn 15 ngày. Tắt: chuyển khoản trước khi giao', !!k.vgb_si_cuoi_ky) +
+    /* v1099 (anh Việt 27/12/2026): một quán nhiều người đặt, mỗi người một số Zalo kèm tên người phụ trách. */
     '<button data-bsisdt="1" style="display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 0;background:none;border:none;text-align:left;cursor:pointer">' +
-    '<span style="flex:1"><b style="font-size:14.5px">Số Zalo đăng nhập</b><div style="font-size:13px;color:#667085">' + h(k.vgb_si_sdt || 'Chưa có, khách chưa đăng nhập được') + '</div></span><span>›</span></button>' +
-    /* v1095: giấy phép kinh doanh không bắt buộc; quán trả cuối kỳ chưa có thì nhắc màu vàng. */
+    '<span style="flex:1"><b style="font-size:14.5px">Người đặt hàng · ' + (k.nguoi || []).length + '</b><div style="font-size:13px;color:#667085">' +
+    ((k.nguoi || []).length ? (k.nguoi || []).map(function (n) { return h((n.ten || 'Chưa ghi tên') + (n.chuc_vu ? ' (' + n.chuc_vu + ')' : '') + ' · ' + n.sdt); }).join('<br>') : 'Chưa có số nào, quán chưa đăng nhập đặt được') +
+    '</div></span><span>›</span></button>' +
+    /* v1099: giấy phép kinh doanh không bắt buộc; quán trả cuối kỳ chưa có thì nhắc màu vàng. */
     '<button data-bsigpkd="1" style="display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 0;background:none;border:none;text-align:left;cursor:pointer">' +
     '<span style="flex:1"><b style="font-size:14.5px">Giấy phép kinh doanh</b><div style="font-size:13px;color:' + (!k.vgb_si_gpkd && k.vgb_si_cuoi_ky ? '#b45309' : '#667085') + '">' +
     (k.vgb_si_gpkd ? 'Đã có, bấm để xem hoặc thay' : k.vgb_si_cuoi_ky ? 'Chưa có. Quán trả cuối kỳ nên có bản chụp' : 'Chưa có, không bắt buộc') + '</div></span><span>›</span></button></div>';
@@ -893,11 +942,7 @@ async function scrGiaSi() {
       return;
     }
     if (e.target.closest('[data-bsigpkd]')) { bsiSheetGpkd(k); return; }
-    if (e.target.closest('[data-bsisdt]')) {
-      var s = await promptSheet('Số Zalo đăng nhập của khách', 'Ví dụ 0909123456');
-      if (s) await bsiGoi('vagabond.banh_si.luu_khach', { khach: k.name, sdt: s }, 'Đã đổi số Zalo đăng nhập', scrGiaSi);
-      return;
-    }
+    if (e.target.closest('[data-bsisdt]')) { bsiSheetNguoiDat(k, k.nguoi || []); return; }
     t = e.target.closest('[data-bsigiamon]');
     if (t) {
       var g = gia.filter(function (x) { return x.ma === t.getAttribute('data-bsigiamon'); })[0];

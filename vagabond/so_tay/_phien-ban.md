@@ -12,16 +12,55 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1095
+## v1099
 - Đơn sỉ web: duyệt khách sỉ và giao đơn
+- Khách sỉ: người đặt hàng và giấy phép kinh doanh
 Mới: Nút Thêm quán ở màn Khách sỉ web: Sales điền hộ quán chưa đăng ký trên web rồi duyệt ngay. | Đơn sỉ web: duyệt khách sỉ và giao đơn
-Mới: Lưu giấy phép kinh doanh của quán sỉ ở màn Giá khách sỉ, tên tệp tự đặt; không bắt buộc, quán trả cuối kỳ chưa có thì app nhắc. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Mới: Một quán sỉ nhiều người đặt, mỗi người một số Zalo kèm tên; số nào cũng đăng nhập đặt được, đơn ghi tên người đặt. | Khách sỉ: người đặt hàng và giấy phép kinh doanh
+Mới: Lưu giấy phép kinh doanh của quán sỉ, tên tệp tự đặt; không bắt buộc, quán trả cuối kỳ chưa có thì app nhắc. | Khách sỉ: người đặt hàng và giấy phép kinh doanh
 Việc Sales / Quầy: Quán sỉ mới chưa tự đăng ký thì vào Bán hàng > Bánh sỉ > Khách sỉ web, bấm Thêm quán, điền số Zalo của quán, duyệt, chọn bảng giá; rồi báo quán vào trang Bánh sỉ đăng nhập đặt. | Đơn sỉ web: duyệt khách sỉ và giao đơn
+Việc Sales / Quầy: Quán có nhiều người đặt thì mở quán ở Khách sỉ web, bấm dòng Người đặt hàng, thêm tên và số Zalo từng người. | Khách sỉ: người đặt hàng và giấy phép kinh doanh
+
+## v1098
+- Tìm mã hàng trong ô chọn: gõ vài chữ đầu
+Mới: Máy tự nhớ hãng của mọi món từng mua, gõ tên hãng là ra món mà không cần ai khai. | Tìm mã hàng trong ô chọn: gõ vài chữ đầu
+
+## v1097
+- Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
+- Đơn hàng: sáu ô số nghĩa là gì
+- Đơn hàng: dấu nhắc để không nhầm đơn
+- Đơn hàng: giao nhiều đơn cùng lúc
+- Tạo vận đơn và giao bánh cho khách
+- Gọi xe GreenSM hoặc Ahamove cho vận đơn
+Mới: Vận đơn và Quản lý đơn hàng đặt trước gộp thành một màn Đơn hàng. Mỗi đơn một dòng, có sẵn nút của việc kế tiếp: Phân công, Gọi xe, Khách đã lấy, Gửi lại mã QR. | Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
+Mới: Sáu ô số ở đầu màn cho biết còn mấy đơn cần xử lý, chờ trả tiền, cần phân công, khách tự lấy, đang giao, đã giao; bấm ô nào chỉ còn đơn đó. | Đơn hàng: sáu ô số nghĩa là gì
+Sửa: Gộp chuyến, Xếp tuyến, In phiếu, Đối soát COD nằm trong nút Giao nhiều đơn. | Đơn hàng: giao nhiều đơn cùng lúc
+Sửa: Gõ tên, số điện thoại hoặc mã ở ô tìm thì ra cả đơn ngày khác, ghi rõ ngày. Bảng phân công ghi đúng khách, giờ, địa chỉ của đơn đang chọn. Dòng đơn hiện đủ địa chỉ và ghi chú của khách. | Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
+Mới: Đơn tự nhắc khi sắp tới giờ mà chưa có người giao, khi khách đổi giờ, địa chỉ, món sau lúc phân công, khi hai khách trùng tên. Hai người cùng phân công một đơn thì màn hỏi lại. | Đơn hàng: dấu nhắc để không nhầm đơn
+Mới: Khách tới lấy thì màn hiện món, lời chúc, bốn số cuối để đối chiếu. Trước khi bánh rời tiệm có nút Kiểm hộp để tích từng món và chụp ảnh. | Đơn hàng: dấu nhắc để không nhầm đơn
+Việc Sales / Quầy: Đơn có dấu Đổi sau khi phân công thì báo người giao rồi bấm Đã báo người giao. Khách tới lấy bánh thì hỏi bốn số cuối trước khi trao. | Đơn hàng: dấu nhắc để không nhầm đơn
+Việc Sales / Quầy: Mở Bán hàng, ô Đơn hàng để phân công và theo dõi giao hàng, không cần mở Vận đơn nữa. Nhân viên giao hàng vẫn dùng màn Vận đơn như cũ. | Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
+
+## v1096
+- Web nhận bánh ổ đặt trước tới tháng sau: ngày cuối và số bánh mỗi ngày
+- Tab Đặt bánh trước: ngày mai theo phiếu, ngày kia theo Đủ decor
+- Bảng Kiểm bánh: ba ô Web nhận, ngày kia theo BTP sẵn
+- Bảng Kiểm bánh giao diện mới: Tại quầy, Web nhận, Tủ bán thành phẩm
+Mới: Khách đặt bánh ổ trên web cho tháng 1 được rồi, tới hết 31/01/2027. Từ ngày thứ tư mỗi cỡ bánh tối đa 5 bánh một ngày. | Web nhận bánh ổ đặt trước tới tháng sau: ngày cuối và số bánh mỗi ngày
+Mới: Màn Kiểm bánh có dòng [[Web nhận đặt trước tới]], bấm [[Đổi]] để sửa ngày cuối và số bánh mỗi ngày. | Web nhận bánh ổ đặt trước tới tháng sau: ngày cuối và số bánh mỗi ngày
+Việc Bếp / Kho: Giữ ô BTP sẵn đúng số trong tủ. Bánh nào mọi cỡ đều 0 thì web không nhận ngày xa cho bánh đó. | Web nhận bánh ổ đặt trước tới tháng sau: ngày cuối và số bánh mỗi ngày
+Việc Sales / Quầy: Ngày nào nhiều đơn quá thì nhờ quản lý hoặc bếp trưởng bấm [[Đổi]] để hạ số bánh mỗi ngày. | Web nhận bánh ổ đặt trước tới tháng sau: ngày cuối và số bánh mỗi ngày
+
+## v1095
+- In thành bộ theo bánh
+Mới: In giấy cho bếp có chip [[Theo bánh]]: mỗi bánh một bộ, mọi size chung một bộ, bên trong có phần ráp bánh và công thức từng bán thành phẩm của bánh đó. | In thành bộ theo bánh
+Mới: Bán thành phẩm từ 2 bánh cùng dùng nằm ở bộ Dùng chung, cân một lần. Bếp Pastry, Bếp Baker mỗi bếp một xấp riêng. | In thành bộ theo bánh
+Việc Bếp / Kho: Tối in giấy cho ngày mai thì chọn [[Theo bánh]], chọn bếp, bấm [[Chọn tất cả]] rồi in, khỏi xếp lại từng tờ. | In thành bộ theo bánh
 
 ## v1094
 - Tìm mã hàng trong ô chọn: gõ vài chữ đầu
 - Gom mã theo hãng về một mã chung
-Mới: Gõ tên hãng vào ô tìm món thì ra món, dù tên món không ghi hãng. Ví dụ gõ Anchor ra Whipping cream. | Tìm mã hàng trong ô chọn: gõ vài chữ đầu
+Mới: Gõ tên hãng vào ô tìm món thì ra món, dù tên món không ghi hãng. Ví dụ gõ Pauls ra Whipping cream. | Tìm mã hàng trong ô chọn: gõ vài chữ đầu
 Việc Kế toán / Thu mua: Mua thêm hãng mới cho một mã thì ghi hãng vào ô Thương hiệu, từ đó gõ tên hãng là tìm ra mã. | Tìm mã hàng trong ô chọn: gõ vài chữ đầu
 
 ## v1093
@@ -1191,7 +1230,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Lô chi MB: MB trừ cả lô một dòng sao kê
 
 ## v860
-- Quản lý đơn hàng đặt trước: mọi đơn theo ngày nhận và điểm bán
+- Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
 
 ## v859
 - Kế hoạch mua hàng cho bánh theo mùa
@@ -1237,8 +1276,8 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Ghi nhận hết thử việc của người chuyển từ iPOS
 
 ## v840
-- Sửa đơn chat ngay ở Quản lý đơn hàng đặt trước
-- Quản lý đơn hàng đặt trước: mọi đơn theo ngày nhận và điểm bán
+- Sửa đơn chat ngay ở màn Đơn hàng
+- Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
 
 ## v839
 - Xuất hoá đơn công ty (hoá đơn đỏ, VAT) cho khách
@@ -1275,7 +1314,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Bánh mùa Giáng sinh trên web: sốt chấm và lịch nhận
 
 ## v822
-- Quản lý đơn hàng đặt trước: mọi đơn theo ngày nhận và điểm bán
+- Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
 
 ## v821
 - Lời mời thêm ngày sinh nhận quà (banner Mời vào Club)
@@ -1520,7 +1559,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Nối tin Facebook, Instagram, Zalo vào Chat tư vấn khách
 
 ## v748
-- Quản lý đơn hàng đặt trước: mọi đơn theo ngày nhận và điểm bán
+- Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
 
 ## v747
 - Chat tư vấn khách: lên đơn thẳng vào ERP, mã đơn VGB

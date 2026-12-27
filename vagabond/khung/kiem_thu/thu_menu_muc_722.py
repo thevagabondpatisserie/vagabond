@@ -61,7 +61,8 @@ def _():
 	for tep in ("mua_vu_web.py", "ton_don_web.py", "dat_ban.py"):
 		s = (APP / tep).read_text(encoding="utf-8")
 		la(tep + " còn câu mời gọi số tiệm", goi.findall(s), [])
-		dung(tep + " có câu mời nhắn Zalo", "nhắn Zalo cho chúng tôi" in s or "Nhắn Zalo cho chúng tôi" in s)
+		# v1096: cửa bánh đặt trước hướng khách chọn ngày khác trên web, không mời nhắn Zalo (luật C13).
+		dung(tep + " đúng cách hướng khách", ("hắn Zalo cho chúng tôi" in s) == (tep != "ton_don_web.py"))
 
 
 @ca("v722 tagline của tiệm: một nguồn chu.js, chân trang và bảng chọn mục dùng nguồn đó, hệ thiết kế cùng câu")
