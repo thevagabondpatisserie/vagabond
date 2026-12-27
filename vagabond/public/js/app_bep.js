@@ -81104,6 +81104,7 @@ function dggThanHtml(r) {
 /* Màn con của scrDanhGiaGoogle: đọc và trả lời một đánh giá */
 async function scrDggMo(ma, r) {
   var k = frame('Trả lời đánh giá', r ? '' : ccCho('Đang mở đánh giá...')), daGo = false, hen = null, daLuu = '';
+  var sau = 0; /* lời đọc lúc mở màn về muộn: 1 là đã nhận câu AI mới hơn, 2 là đã nhận cả đánh giá mới hơn */
   var ban = ''; /* 'soan' hay 'gui': một lúc chỉ một việc, để câu gửi đi đúng là câu người bấm đã xác nhận */
   var o = function () { return k.querySelector('#dggChu'); };
   var luu = async function () {
@@ -81156,8 +81157,8 @@ async function scrDggMo(ma, r) {
           t.disabled = false; t.textContent = 'Soạn lại'; daLuu = null; luu();
           toast('Đã giữ câu bạn đang gõ. Muốn câu AI thì bấm Soạn lại.', 4000); return;
         }
-        if (s.giu) { r = s.dong; daGo = false; ve(); toast(s.bao, 6000); return; }
-        r.nhap = s.nhap; r.nhap_boi = s.nhap_boi; o().value = daLuu = s.nhap; daGo = false;
+        if (s.giu) { sau = 2; r = s.dong; daGo = false; ve(); toast(s.bao, 6000); return; }
+        sau = Math.max(sau, 1); r.nhap = s.nhap; r.nhap_boi = s.nhap_boi; o().value = daLuu = s.nhap; daGo = false;
         k.querySelector('#dggGhi').textContent = dggGhi(r);
       } catch (e2) { toast(errMsg(e2), 5000); }
       ban = ''; t.disabled = false; t.textContent = 'Soạn lại';
@@ -81177,7 +81178,7 @@ async function scrDggMo(ma, r) {
         toast(kq.bao, kq.ok ? 3000 : 6000);
         if (!k.isConnected) return;
         if (kq.ok) { daGo = false; return back(); }
-        daGo = true; nhan(kq.dong); /* giữ câu của mình trong ô, chỉ hiện câu đang có trên Google */
+        sau = 2; daGo = true; nhan(kq.dong); /* giữ câu của mình trong ô, chỉ hiện câu đang có trên Google */
       } catch (e3) { toast(errMsg(e3), 6000); }
       t.disabled = false; t.textContent = 'Gửi lên Google'; thoi();
     }
@@ -81185,7 +81186,11 @@ async function scrDggMo(ma, r) {
   try {
     var x = await api(DGG_P + 'xem', { ten: ma });
     if (!k.isConnected) return;
-    if (x.bao && x.trang_thai !== 'Đã gỡ trên Google') toast(x.bao, 4000);
+    if (x.trang_thai !== 'Đã gỡ trên Google') {
+      if (sau === 2) return;
+      if (sau) { x.nhap = r.nhap; x.nhap_boi = r.nhap_boi; }
+      if (x.bao) toast(x.bao, 4000);
+    }
     nhan(x);
   } catch (e) {
     if (!k.isConnected) return;

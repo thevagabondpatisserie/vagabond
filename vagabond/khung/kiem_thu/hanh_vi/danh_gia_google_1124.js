@@ -204,6 +204,24 @@ ca('người khác lưu câu khác trong lúc AI soạn: hiện đúng câu đan
   await bam(g, 'data-dggsoan');
   dung('bấm Soạn lại được ngay', g.ra.api.filter(function (x) { return x[0] === 'soan'; }).length === 2);
 });
+ca('lời đọc lúc mở màn về muộn: không thay câu AI vừa soạn, không lùi câu mới hơn; đã gỡ thì vẫn báo gỡ (Codex #1108)', async function () {
+  var thu = async function (tra, nut, muon) {
+    var tha, g = moi(function (m) { return m === 'xem' ? new Promise(function (r) { tha = r; }) : tra; });
+    var mo = g.scrDggMo('DGG-1', dong()); await nho();
+    await bam(g, nut); await nho();
+    tha(muon); await mo;
+    return g.ra;
+  };
+  var ra = await thu({ nhap: 'Câu AI mới', nhap_boi: 'AI' }, 'data-dggsoan', dong({ khach_sua: 1 }));
+  dung('giữ câu AI mới', ra.k.con.dggChu.value === 'Câu AI mới');
+  dung('phần trên vẫn theo bản đọc', ra.k.innerHTML.indexOf('Khách sửa đánh giá') >= 0);
+  ra = await thu({ giu: 1, bao: 'x', dong: dong({ nhap: 'Câu của người khác' }) }, 'data-dggsoan', dong());
+  dung('giữ câu người khác vừa lưu', ra.k.con.dggChu.value === 'Câu của người khác');
+  ra = await thu({ ok: 0, da_co: 1, bao: 'x', dong: dong({ tra_loi: 'Câu trên Google' }) }, 'data-dgggui', dong());
+  dung('không lùi câu trên Google', ra.k.con.dggThan.innerHTML.indexOf('Câu trên Google') >= 0);
+  ra = await thu({ nhap: 'Câu AI mới', nhap_boi: 'AI' }, 'data-dggsoan', dong({ trang_thai: 'Đã gỡ trên Google', noi_dung: '' }));
+  dung('đã gỡ thì hết ô', !ra.k.con.dggChu);
+});
 ca('chữ vừa gõ được lưu xong rồi mới nhờ AI soạn', async function () {
   var tha, g = moi(function (m) { return m === 'luu_nhap' ? new Promise(function (r) { tha = r; }) : m === 'soan' ? { nhap: 'Câu AI', nhap_boi: 'AI' } : dong(); });
   await g.scrDggMo('DGG-1', dong());
