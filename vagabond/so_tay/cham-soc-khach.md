@@ -258,7 +258,7 @@ Từ khoá: đánh giá Google, review Google, khách chấm sao, trả lời re
 Hệ thống đọc đánh giá của các cửa hàng đang mở về app 15 phút một lần và soạn sẵn câu trả lời. Không câu nào tự gửi.
 
 **Các bước**
-1. Phân hệ Khách hàng, bấm [[Đánh giá Google]]. Đang ở Chat tư vấn khách thì bấm nút ngôi sao trên đầu màn.
+1. Phân hệ Khách hàng, bấm [[Đánh giá Google]]. Đang ở Madeleine thì bấm nút ngôi sao trên đầu màn.
 2. Màn mở sẵn các đánh giá Chưa trả lời. Lọc theo số sao, cửa hàng, khoảng ngày hoặc gõ tên khách.
 3. Bấm một đánh giá, đọc câu soạn sẵn, sửa cho đúng chuyện của khách. Muốn câu khác thì bấm [[Soạn lại]].
 4. Bấm [[Gửi lên Google]], đọc câu hỏi lại rồi xác nhận. Tên người gửi được ghi lại.
@@ -360,7 +360,7 @@ Từ khoá: tin cảm ơn, báo điểm, giá trị hoá đơn, số tiền đơ
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales lên đơn giao trên Pancake hay thẻ Tạo đơn | Đơn Pancake, thẻ Tạo đơn trong Chat tư vấn khách | Không có, máy tự xét |
+| Sales lên đơn giao trên Pancake hay thẻ Tạo đơn | Đơn Pancake, thẻ Tạo đơn trong Madeleine | Không có, máy tự xét |
 
 Tin Zalo Cảm ơn khi khách nhận đơn, báo điểm có mã đơn, giá trị đơn và điểm. Tin chỉ gửi NGƯỜI ĐẶT. Đơn giao chỉ có tin khi máy chắc số trên đơn là của người đặt: người nhận có số riêng, hoặc người đặt tự nhận (cùng số, cùng tên). Cùng số mà khác tên (khách chỉ cho số người được tặng), hay cùng số mà thiếu tên một bên, thì KHÔNG gửi.
 
