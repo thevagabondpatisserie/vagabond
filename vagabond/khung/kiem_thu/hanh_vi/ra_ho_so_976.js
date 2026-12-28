@@ -58,7 +58,7 @@ function dung(rows, o) {
       return {};
     },
   };
-  that.globalThis = that; vm.createContext(that); vm.runInContext(MA, that, { filename: 'ra_976' });
+  that.globalThis = that; vm.createContext(that); require('./loc_gon_that.js')(that); vm.runInContext(MA, that, { filename: 'ra_976' });
   return { g: that, tai, goi, di, toast, khung, than: () => tai.getElementById('vgbBody'), duyet: () => goi.filter(x => x.duong === 'vagabond.ra_app.duyet') };
 }
 async function cho(n) { for (let i = 0; i < (n || 30); i++) await new Promise(r => setImmediate(r)); }

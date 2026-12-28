@@ -174,7 +174,7 @@ async function scrCongNo() {
       { k: 'Huy', nhan: '🚫 Đã huỷ', loc: function (p) { return p.trang_thai === 'Huy'; } }
     ];
     var fp = locTim(CPL, cnLocPhieu); cnLocPhieu = fp.k;
-    html += locGonThe([{ ten: 'Trạng thái', html: locHang(CPL, cnLocPhieu, 'data-cnlp', phieu) }]);
+    html += locGonThe([{ ten: 'Trạng thái', tap: cnLocPhieu, html: locHang(CPL, cnLocPhieu, 'data-cnlp', phieu) }]);
     var dsP = phieu.filter(fp.loc);
     if (!dsP.length) html += '<div class="card"><div class="emp" style="padding:26px"><div class="e1">📭</div><div>Chưa có phiếu nào thuộc nhóm này.</div></div></div>';
     dsP.forEach(function (p) {

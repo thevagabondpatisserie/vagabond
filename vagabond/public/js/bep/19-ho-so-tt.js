@@ -248,7 +248,7 @@ function hsVeDanhSach(kq) {
     return !n && x.k && x.k !== hsViec ? '' : posChipNut('data-hsviec="' + h(x.k) + '"', h(x.nhan) + ' (' + n + ')', x.k === hsViec);
   }).join(''));
   /* Một hàng chip gọn (luật 2b.3); hai câu giải thích bộ lọc đang bật luôn hiện ngay dưới. */
-  html += locGonThe([{ ten: 'Trạng thái', html: hTt }, { ten: 'Loại hồ sơ', html: hLoai }, { ten: 'Tình trạng hồ sơ', html: hViec },
+  html += locGonThe([{ ten: 'Trạng thái', tap: hsTT, html: hTt }, { ten: 'Loại hồ sơ', html: hLoai }, { ten: 'Tình trạng hồ sơ', html: hViec },
     { ten: 'Khoảng ngày', ngay: 1, chu: hsTu ? locGonKhoang(hsTu, hsDen) : '', html: hNgay },
     { ten: 'Loại chi phí', html: hCpt }, { ten: 'Tài khoản chi', html: hTkc }], { duoi: nhacTk +
     (hsViec && (kq.mo_ta_chip || {})[hsViec]
@@ -4391,7 +4391,7 @@ function lcDem(dong, k) { return (dong || []).filter(function (d) { return d.ket
 
 /* THUẦN: các dòng đang hiện theo hai hàng chip của màn lô. */
 function lcLocDong(dong, kq, sau, unc) {
-  return (dong || []).filter(function (d) { return (!kq || d.ket_qua === kq) && (!sau || d.sau_chi === sau) && (!unc || d.unc === unc); });
+  return (dong || []).filter(function (d) { return locKhop(kq, d.ket_qua) && locKhop(sau, d.sau_chi) && locKhop(unc, d.unc); });
 }
 
 /* THUẦN: lô đã xuất tệp hay đã xong thì hiện phần gửi UNC. */
@@ -4421,11 +4421,11 @@ async function scrLoChi() {
     { k: 'chan', nhan: 'Có dòng bị chặn', loc: function (r) { return r.so_chan > 0; } },
     { k: 'xem', nhan: 'Có dòng cần xem', loc: function (r) { return r.so_xem > 0; } },
     { k: 'cho_gd', nhan: 'Giám đốc chưa duyệt bản này', loc: function (r) { return !r.gd_dung_ban && r.trang_thai !== 'Huy'; } }];
-  if (!TT.some(function (x) { return x.k === LC.tt; })) LC.tt = '';
-  if (!NH.some(function (x) { return x.k === LC.nhom; })) LC.nhom = '';
+  LC.tt = locTim(TT, LC.tt).k;
+  LC.nhom = locTim(NH, LC.nhom).k;
   var theoTT = rows.filter(locTim(TT, LC.tt).loc);
-  html += locGonThe([{ ten: 'Trạng thái', html: locHang(TT, LC.tt, 'data-lctt', rows) },
-    { ten: 'Tình trạng lô', html: locHang(NH, LC.nhom, 'data-lcnh', theoTT) },
+  html += locGonThe([{ ten: 'Trạng thái', tap: LC.tt, html: locHang(TT, LC.tt, 'data-lctt', rows) },
+    { ten: 'Tình trạng lô', tap: LC.nhom, html: locHang(NH, LC.nhom, 'data-lcnh', theoTT) },
     { ten: 'Khoảng ngày', ngay: 1, html: kmHangChip([[7, '7 ngày'], [30, '30 ngày'], [90, '90 ngày']].map(function (x) {
       return posChipNut('data-lcng="' + x[0] + '"', x[1], LC.ngay === x[0]);
     }).join('')) }]);
@@ -4485,7 +4485,7 @@ function lcVeTao(rows) {
   var chon = rows.filter(function (r) { return LC.chon[r.ho_so]; });
   var tong = chon.reduce(function (a, r) { return a + Number(r.so_tien || 0); }, 0);
   var html = '<div class="card" style="padding:12px 14px;font-size:13.5px;line-height:1.6;color:#374151">Các khoản kế toán đã duyệt, chưa nằm lô nào. Một lô chỉ chi từ một tài khoản MB.</div>' +
-    '<div class="card" style="padding:10px 12px">' + locGon([{ ten: 'Trạng thái', html: locHang(TT, LC.uvTt, 'data-uvtt', rows) }, { ten: 'Loại hồ sơ', html: locHang(LOAI, LC.uvLoai, 'data-uvloai', rows) }]) +
+    '<div class="card" style="padding:10px 12px">' + locGon([{ ten: 'Trạng thái', tap: LC.uvTt, html: locHang(TT, LC.uvTt, 'data-uvtt', rows) }, { ten: 'Loại hồ sơ', tap: LC.uvLoai, html: locHang(LOAI, LC.uvLoai, 'data-uvloai', rows) }]) +
     '<input id="lcTim" class="tin" style="margin:8px 0 0;min-height:44px;font-size:14px" placeholder="Tìm người nhận hoặc mã hồ sơ" value="' + h(LC.uvTim) + '">' +
     '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' + posChipNut('data-uvall="1"', 'Chọn cả ' + loc.length + ' hồ sơ đang hiện', false) +
     posChipNut('data-uvbo="1"', 'Bỏ chọn hết', false, true) + '</div></div>';
@@ -4593,17 +4593,17 @@ function lcVeLo(lo) {
   ['chua', 'cho_gd', 'khop', 'lech', 'ghi'].forEach(function (k) {
     SAU.push({ k: k, nhan: ({ chua: 'Chưa thấy tiền ra', cho_gd: 'Chờ giám đốc', khop: 'Đã khớp sao kê', lech: 'Cần đối chiếu', ghi: 'Đã ghi nhận' })[k], loc: function (d) { return d.sau_chi === k; } });
   });
-  if (!KQ.some(function (x) { return x.k === LC.kq; })) LC.kq = '';
-  if (!SAU.some(function (x) { return x.k === LC.sau; })) LC.sau = '';
+  LC.kq = locTim(KQ, LC.kq).k;
+  LC.sau = locTim(SAU, LC.sau).k;
   var sauChi = lcSauChi(lo);
   var UNC = [{ k: '', nhan: 'Mọi UNC', loc: function () { return true; } }];
   ['gui', 'dang', 'cho', 'loi', 'khong_email', 'chia_se', 'chua_unc'].forEach(function (k) {
     UNC.push({ k: k, nhan: LC_UNC[k][0], loc: function (d) { return d.unc === k; } });
   });
-  if (!sauChi || !UNC.some(function (x) { return x.k === LC.unc; })) LC.unc = '';
-  html += locGonThe([{ ten: 'Kết quả kiểm', html: locHang(KQ, LC.kq, 'data-lckq', dong) },
-    { ten: 'Sau chi', html: locHang(SAU, LC.sau, 'data-lcsau', lcLocDong(dong, LC.kq, '')) },
-    { ten: 'Gửi UNC', html: sauChi ? locHang(UNC, LC.unc, 'data-lcunc', lcLocDong(dong, LC.kq, LC.sau)) : '' }]);
+  LC.unc = sauChi ? locTim(UNC, LC.unc).k : '';
+  html += locGonThe([{ ten: 'Kết quả kiểm', tap: LC.kq, html: locHang(KQ, LC.kq, 'data-lckq', dong) },
+    { ten: 'Sau chi', tap: LC.sau, html: locHang(SAU, LC.sau, 'data-lcsau', lcLocDong(dong, LC.kq, '')) },
+    { ten: 'Gửi UNC', tap: LC.unc, html: sauChi ? locHang(UNC, LC.unc, 'data-lcunc', lcLocDong(dong, LC.kq, LC.sau)) : '' }]);
   var loc = lcLocDong(dong, LC.kq, LC.sau, LC.unc);
   html += '<div class="sec">Từng lệnh · bấm để xem lý do</div><div class="card">';
   if (!loc.length) html += '<div class="emp" style="padding:24px"><div class="e1">🧺</div><div>Không có lệnh theo bộ lọc này. Bấm Mọi kết quả để xem lại.</div></div>';

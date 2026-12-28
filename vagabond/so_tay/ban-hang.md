@@ -4228,6 +4228,30 @@ Từ khoá: cần xử lý, chờ trả tiền, cần phân công, khách tự l
 - Cần chuẩn bị và Còn thu chỉ tính đơn chưa giao.
 - Đơn đã huỷ và chuyến chở hàng giữa các kho: chọn ở chip Trạng thái, chip Nguồn.
 
+## Đơn hàng và Chat: lọc theo nhân viên, khách cũ, ngày lên đơn, khách đợi lâu
+Từ khoá: lọc nhân viên lên đơn, sales lên đơn, khách cũ, khách mới, ngày lên đơn, khoảng ngày nhận, có số điện thoại, chưa có số, nhân viên phụ trách, đợi lâu nhất, khách chờ lâu, bộ lọc Pancake
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, Quầy | Đơn hàng | chip Nhân viên lên đơn, Khách cũ, mới, Ngày lên đơn |
+| Sales | Chat tư vấn khách | chip Thứ tự, Số điện thoại, Nhân viên |
+
+**Màn Đơn hàng**
+1. Nhân viên lên đơn: xem đơn của một hoặc nhiều người.
+2. Khách cũ, mới: khách cũ là người đã mua trước ngày lên đơn này, tính theo số điện thoại.
+3. Ngày lên đơn: xem đơn vừa lên hôm nay dù khách hẹn nhận ngày khác. Chọn được từ ngày tới ngày.
+4. Khoảng ngày nhận: chọn từ ngày tới ngày.
+5. Chip Đã lưu có sẵn các bộ dùng chung của từng điểm: giao sáng, giao chiều, tự lấy.
+
+**Màn Chat tư vấn khách**
+1. Thứ tự, chọn Đợi lâu nhất lên đầu: khách nhắn mà chưa ai trả lời xếp theo thời gian chờ, lâu nhất trên cùng. Mặc định vẫn là tin mới nhất trên cùng.
+2. Số điện thoại: lọc khách đã có số hoặc chưa có số để xin thêm.
+3. Nhân viên: xem khách đang do ai phụ trách, hoặc Chưa có người.
+
+**Lưu ý**
+- Đơn lên trên Pancake trước đây không ghi tên người lên đơn và ngày lên đơn nên nằm ở mục Chưa rõ.
+- Muốn chọn nhiều người hay loại trừ: xem mục Chọn nhiều, loại trừ và lưu bộ lọc hay dùng.
+
 ## Đơn hàng: tìm đơn bằng mã khách đọc
 Từ khoá: tìm đơn, mã đơn web, mã DW, mã WO, mã O2O, mã đơn hàng, khách khiếu nại, tra cứu đơn cũ, phiếu tặng
 

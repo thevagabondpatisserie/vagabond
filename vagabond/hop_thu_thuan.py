@@ -283,7 +283,39 @@ THU_TU_DS = "h.tin_cuoi_luc desc, h.name desc"
 DK_RIENG = "(h.kenh != '%s' or (h.chu_rieng = %%s and h.chu_rieng != ''))" % P.RIENG
 
 
-def dk_loc(tt, kenh, so_ngay, tim, nguoi, bay_gio_sql, giai_doan="", loai=""):
+# Khách đợi từ lúc nào: tin đầu tiên chưa được trả lời. MỘT câu cho nút Khách chờ tiếp theo và cách xếp Đợi lâu nhất.
+# tin: tên bảng tin nhắn.
+CHO_TU = """ifnull((select min(m.luc) from `tab%(tin)s` m where m.hoi_thoai = h.name and m.chieu = 'Vào'
+			and m.luc > ifnull((select max(r.luc) from `tab%(tin)s` r where r.hoi_thoai = h.name and r.chieu = 'Ra'
+				and r.trang_thai in ('Đã gửi', 'Đang gửi')), '2000-01-01')), h.khach_nhan_cuoi)"""
+SDT_CO, SDT_KHONG = "co", "khong"
+CHUA_CO_NGUOI = "_chua_co"
+
+
+def thu_tu(xep, bang_tin):
+	"""THUẦN: (mệnh đề order by, số tham số bay_gio). "doi" là khách đang chờ lên đầu, đợi lâu nhất trước; còn lại tin mới
+	nhất trước. Khách hết giờ nhắn không trả lời được nữa nên không đứng đầu hàng chờ."""
+	if xep != "doi":
+		return THU_TU_DS, 0
+	cho = "(h.cho_tra_loi = 1 and h.han_nhan > %s)"
+	return "%s desc, case when %s then %s end asc, %s" % (cho, cho, CHO_TU % {"tin": bang_tin}, THU_TU_DS), 2
+
+
+def _dk_nhieu(cot, v, hop_le=None, trong=None):
+	"""THUẦN: mệnh đề của một bộ lọc chọn nhiều hoặc loại trừ (bo_loc_luu.tri). trong: giá trị đại diện cho ô để trống."""
+	from vagabond.bo_loc_luu import tri
+
+	tru, ds = tri(v)
+	if not ds:
+		return "", []
+	if hop_le is not None and any(x not in hop_le for x in ds):
+		raise ValueError("giá trị lọc lạ")
+	if len(ds) == 1 and not tru and ds[0] != trong:
+		return cot + " = %s", ds
+	return "ifnull(%s, '') %s in %%s" % (cot, "not" if tru else ""), [tuple("" if x == trong else x for x in ds)]
+
+
+def dk_loc(tt, kenh, so_ngay, tim, nguoi, bay_gio_sql, giai_doan="", loai="", sdt="", sales=""):
 	"""Mệnh đề WHERE (chuỗi, tham số) cho danh sách hội thoại. THUẦN.
 
 	Mọi bộ lọc chạy trong SQL để số đếm và danh sách khớp nhau trên ĐỦ dữ
@@ -293,10 +325,9 @@ def dk_loc(tt, kenh, so_ngay, tim, nguoi, bay_gio_sql, giai_doan="", loai=""):
 	"""
 	dk, ts = ["ifnull(h.luu_tru, 0) = 0", DK_RIENG], [nguoi or ""]
 	if kenh:
-		if kenh not in KENH:
-			raise ValueError("kênh lạ")
-		dk.append("h.kenh = %s")
-		ts.append(kenh)
+		c, p = _dk_nhieu("h.kenh", kenh, KENH)
+		dk.extend([c] if c else [])
+		ts.extend(p)
 	if so_ngay:
 		# v1060 (anh Việt duyệt 25/12/2026): khách chưa được trả lời mà còn giờ nhắn thì luôn nằm trong danh sách, dù tin cuối
 		# đã quá khoảng ngày đang chọn (Zalo 7 ngày, TikTok 48 giờ). Đặt ở đây nên danh sách và mọi số đếm cùng một luật.
@@ -329,10 +360,19 @@ def dk_loc(tt, kenh, so_ngay, tim, nguoi, bay_gio_sql, giai_doan="", loai=""):
 		# v777 chip loại chat (goi_y_sales_thuan.LOAI_CHAT).
 		from vagabond.goi_y_sales_thuan import LOAI_CHAT
 
-		if loai not in LOAI_CHAT:
-			raise ValueError("loại chat lạ")
-		dk.append("h.loai_chat = %s")
-		ts.append(loai)
+		c, p = _dk_nhieu("h.loai_chat", loai, LOAI_CHAT)
+		dk.extend([c] if c else [])
+		ts.extend(p)
+	if sdt:
+		if sdt not in (SDT_CO, SDT_KHONG):
+			raise ValueError("bộ lọc số điện thoại lạ")
+		# Số Sales ghi trong chat, hoặc số của hồ sơ khách đã nối.
+		dk.append(("" if sdt == SDT_CO else "not ") + "(ifnull(h.sdt, '') != '' or exists (select 1 from `tabCustomer` c where c.name = h.khach"
+			" and ifnull(c.mobile_no, '') != ''))")
+	if sales:
+		c, p = _dk_nhieu("h.sales", sales, trong=CHUA_CO_NGUOI)
+		dk.extend([c] if c else [])
+		ts.extend(p)
 	tim = str(tim or "").strip()
 	if tim:
 		so = re.sub(r"\D", "", tim)

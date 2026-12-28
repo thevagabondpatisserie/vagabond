@@ -101,6 +101,14 @@ chín điều dưới đây (cùng điều 20 cho web chính) là bắt buộc c
    khai `data-mo-rong="1"` để nút không coi là đang lọc. Bộ lọc nằm NGOÀI hàng
    chip (ô số tiền, khoảng số, ô bước bấm để lọc) khai `data-oloc` và màn khai
    `boHien` khi nó đang lọc. Ca kiểm `thu_bo_loc_1163.py` canh.
+   Kiểu Pancake (anh Việt chọn 28/12/2026, v1168): chip đang lọc có dấu X riêng
+   và chip Đã lưu do hàng chip tự vẽ. Bộ lọc mới từ ba lựa chọn trở lên phải
+   cho chọn nhiều, loại trừ: khai `nhieu: 1` trong dsCongCu, hoặc
+   `tap: <giá trị đang chọn>` cho hàng chip tự vẽ trong locGon. Giá trị là
+   'a|b' hoặc '!a|b', so bằng `locKhop(v, x)` (máy chủ: `bo_loc_luu.khop_loc`),
+   không so `===`. Bộ lọc dùng làm THAO TÁC (điểm để trừ kho) thì không cho.
+   Chip mở ô chọn ngày khai `data-khong-luu="1"`. Hai màn dùng chung thuộc tính
+   chip thì khai `ma`. Ca kiểm `thu_loc_nhieu_1168.py` canh.
 4. **Chỗ nào có tên món thì có ảnh món** qua `anhMon(url)`; chưa có ảnh thì
    ô 🍰 giữ hàng. Ảnh thật từ danh mục, không ô chữ cái thay ảnh. Khách và
    nhà cung cấp có logo thì hiện logo, không thì biểu tượng nhóm. Ảnh cùng

@@ -1326,9 +1326,9 @@ try { TBI_MO = tbiMoTuDiaChi(location.search, location.pathname); } catch (eTbiM
 function tbiKhop(x, loc, homNay) {
   if (loc.tt === 'can_lam' && TBI_CAN.indexOf(x.tt) < 0) return false;
   if (loc.tt && loc.tt !== 'can_lam' && x.tt !== loc.tt) return false;
-  if (loc.diem && x.diem !== loc.diem) return false;
+  if (!locKhop(loc.diem, x.diem)) return false;
   if (loc.loai && x.loai !== loc.loai) return false;
-  if (loc.nhom && (x.nhom || 'Khác') !== loc.nhom) return false;
+  if (!locKhop(loc.nhom, x.nhom || 'Khác')) return false;
   if (loc.han && !(x.han && dsTrongKhoangToi(x.han, loc.han, homNay))) return false;
   if (loc.tim && !vgbKhop([x.ten_may, x.ten_diem, x.cho_dat, x.name, x.hang, x.model], String(loc.tim).toLowerCase())) return false;
   return true;
@@ -1419,8 +1419,8 @@ async function scrTbi() {
   var demHan = dsDemKhoangToi(nenHan.map(function (x) { return { ngay: x.han }; }), hn);
   var cc = { ma: 'tbi',
     chang: { ds: TBI_TT.map(function (c) { return { k: c[0], ten: c[1] }; }), dem: demTt, chon: TBI.tt || '', tatCa: 'Tất cả' },
-    ho: [{ k: 'diem', ds: (TBI.cai.diem || []).map(function (d) { return { k: d.ma, ten: dsNhanGon(d.ten) }; }), dem: demDiem, chon: TBI.diem, tatCa: 'Mọi điểm' },
-      { k: 'nhom', ds: (TBI.cai.nhom || []).map(function (n) { return { k: n.ten, ten: n.ten }; }), dem: demNhom, chon: TBI.nhom, tatCa: 'Mọi nhóm máy', mau: '#0f766e' },
+    ho: [{ k: 'diem', nhieu: 1, ds: (TBI.cai.diem || []).map(function (d) { return { k: d.ma, ten: dsNhanGon(d.ten) }; }), dem: demDiem, chon: TBI.diem, tatCa: 'Mọi điểm' },
+      { k: 'nhom', nhieu: 1, ds: (TBI.cai.nhom || []).map(function (n) { return { k: n.ten, ten: n.ten }; }), dem: demNhom, chon: TBI.nhom, tatCa: 'Mọi nhóm máy', mau: '#0f766e' },
       { k: 'han', ds: dsKhoangToi().map(function (x) { return { k: x.k, ten: x.k === 'da_qua' ? 'Hạn đã qua' : 'Hạn ' + x.ten.toLowerCase() }; }), dem: demHan, chon: TBI.han, tatCa: 'Mọi hạn', mau: '#b45309' }],
     tim: { gt: TBI.tim, goiY: 'Tìm mã TB, tên máy, hãng, model' } };
   var hien = TBI.ds.filter(function (x) { return tbiKhop(x, loc, hn); }).sort(tbiXep);

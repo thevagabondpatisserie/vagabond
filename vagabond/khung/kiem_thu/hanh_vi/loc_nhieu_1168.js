@@ -1,0 +1,95 @@
+/* v1168 bộ lọc kiểu Pancake: chọn nhiều, loại trừ, dấu X từng bộ lọc, lưu và áp bộ lọc. Nạp khối thật của
+   15-khuon-danh-sach.js, locHang và locTim thật của 09-tinh-tien-quay.js, go() thật của 01-khung-app.js. In JSON. */
+var fs = require('fs'), path = require('path'), vm = require('vm');
+var dg = require('./dom_gia.js'), tai = dg.taiLieuGia(), BEP = path.join(__dirname, '../../../public/js/bep/');
+var ve = 0, tin = [], goi = [], dsLuu = [];
+var g = {
+  document: tai, setTimeout: setTimeout, Date: Date, console: console, window: {}, location: { href: '' }, history: { pushState: function () {} },
+  Event: function (l, t) { return dg.suKien(l, t); }, KeyboardEvent: function (l, t) { return dg.suKien(l, t); },
+  h: function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); },
+  money: function (n) { return String(n); }, vgbKhop: function (ds, q) { return !q || ds.join(' ').toLowerCase().indexOf(q.toLowerCase()) >= 0; },
+  sheet: function () {}, busy: function () {}, toast: function (t) { tin.push(t); }, errMsg: String, S: { stack: [], duong: ['/thu'], cuon: [0] },
+  VGB_THAY_NAC: false, VGB_CUON: 0, VGB_DANG_GOI: 0, vgbNacDuong: function () { return ''; }, vgbApNac: function () {},
+  api: async function (m, a) { goi.push([m.split('.').pop(), a]); return m.slice(-3) === '.ds' ? { ds: dsLuu, duoc_chung: 1 } : { name: 'x' }; },
+  render: function () { ve++; return g.S.stack[g.S.stack.length - 1](); }
+};
+vm.createContext(g);
+tai.addEventListener = function (l, f) { tai.body.addEventListener(l, f); };
+var S15 = fs.readFileSync(BEP + '15-khuon-danh-sach.js', 'utf8'), Q = fs.readFileSync(BEP + '09-tinh-tien-quay.js', 'utf8'), K = fs.readFileSync(BEP + '01-khung-app.js', 'utf8');
+function ham(s, ten) { var a = s.indexOf('function ' + ten + '('); return s.slice(a, s.indexOf('\n}\n', a) + 3); }
+vm.runInContext(['locHang', 'locTim', 'posChipNut', 'kmHangChip'].map(function (t) { return ham(Q.indexOf('function ' + t + '(') >= 0 ? Q : S15, t); }).filter(Boolean).join('\n'), g);
+if (!g.kmHangChip) g.kmHangChip = function (s) { return '<div>' + s + '</div>'; };
+var a = K.indexOf('var VGB_GOM_GO'); vm.runInContext(K.slice(a, K.indexOf('\n}\n', a) + 3), g);
+require('./loc_gon_that.js')(g);
+vm.runInContext(S15.slice(S15.indexOf('function dsCongCu('), S15.indexOf('/* v631 (Codex #531')) + ham(S15, 'dsccHang') + ham(S15, 'dsCongCuNoi') + "\nvar DS_KY = [];\ndocument.addEventListener('click', locGonBam);", g);
+
+function nghi(ms) { return new Promise(function (ok) { setTimeout(ok, ms || 5); }); }
+async function xong() { await nghi(10); for (var i = 0; i < 300 && vm.runInContext('LCG_BO', g); i++) await nghi(10); await nghi(10); }
+function chu(e) { return e.textContent.replace(/\s+/g, ' ').trim(); }
+function b(s) { return tai.body.querySelector(s); }
+function tat(s) { return Array.prototype.slice.call(tai.body.querySelectorAll(s)); }
+function gon() { return tat('[data-lcgn]').filter(function (n) { return n.classList.contains('posc-on'); }).map(chu); }
+
+/* Màn 1: hàng chip tự vẽ kiểu locHang, bộ nghe riêng của màn. */
+var ROWS = [{ t: 'cho', k: 'A' }, { t: 'dang', k: 'A' }, { t: 'xong', k: 'B' }, { t: 'xong', k: 'C' }, { t: 'huy', k: 'B' }];
+var TT = [{ k: '', nhan: 'Tất cả', loc: function () { return true; } }].concat([['cho', 'Chờ'], ['dang', 'Đang giao'], ['xong', 'Đã giao'], ['huy', 'Đã huỷ'], ['treo', 'Treo']].map(function (x) {
+  return { k: x[0], nhan: x[1], loc: function (r) { return r.t === x[0]; } }; }));
+var KE = [{ k: '', nhan: 'Mọi kênh', loc: function () { return true; } }].concat(['A', 'B', 'C'].map(function (x) { return { k: x, nhan: 'Kênh ' + x, loc: function (r) { return r.k === x; } }; }));
+var L = { tt: '', k: '' }, ra;
+function man1() {
+  var f = g.locTim(TT, L.tt), e = g.locTim(KE, L.k); L.tt = f.k; L.k = e.k;
+  ra = ROWS.filter(f.loc).filter(e.loc).length;
+  tai.body.innerHTML = '<div id="vgbBody">' + g.locGonThe([{ ten: 'Trạng thái', tap: L.tt, html: g.locHang(TT, L.tt, 'data-tt', ROWS) }, { ten: 'Kênh', tap: L.k, html: g.locHang(KE, L.k, 'data-ke', ROWS) }]) + '</div>';
+  tat('[data-tt]').forEach(function (n) { n.onclick = function () { L.tt = n.getAttribute('data-tt'); g.go(man1, true); }; });
+  tat('[data-ke]').forEach(function (n) { n.onclick = function () { L.k = n.getAttribute('data-ke'); g.go(man1, true); }; });
+}
+/* Màn 2: dsCongCu, chip không có dòng nào thì ẩn. */
+var M = { diem: '', gio: '' };
+function man2() {
+  var c = { ma: 'thu', ho: [{ k: 'diem', nhieu: 1, tatCa: 'Mọi điểm', chon: M.diem, dem: { tat_ca: 3, D1: 2, D2: 1 }, ds: [{ k: 'D1', ten: 'Điểm Một' }, { k: 'D2', ten: 'Điểm Hai' }, { k: 'D3', ten: 'Điểm Ba' }] },
+    { k: 'gio', tatCa: 'Mọi khung giờ', chon: M.gio, dem: { tat_ca: 3, sang: 3 }, ds: [{ k: 'sang', ten: 'Sáng' }, { k: 'chieu', ten: 'Chiều' }] }] };
+  tai.body.innerHTML = '<div id="vgbBody">' + g.dsCongCu(c) + '</div>';
+  g.dsCongCuNoi(b('#vgbBody'), c, function (ho, v) { M[ho] = v; g.go(man2, true); });
+}
+
+(async function () {
+  var kq = { thuan: {
+    khop: [g.locKhop('', 'a'), g.locKhop('a', 'a'), g.locKhop('a|b', 'b'), g.locKhop('a|b', 'c'), g.locKhop('!a|b', 'b'), g.locKhop('!a|b', 'c'), g.locKhop('!a', ''), g.locKhop('a', ['c', 'a']), g.locKhop('!a', ['c', 'a'])],
+    chu: [g.locChu('a', String), g.locChu('!a|b', String), g.locChu('mot muc rat dai|hai muc rat dai|ba', String)],
+    tim: [g.locTim(TT, 'cho|la').k, g.locTim(TT, '!la').k, g.locTim(TT, '!cho|xong').nhan, g.locTim(TT, 'dang').nhan],
+    ghep: [g.locGhep([], true), g.locGhep(['a', 'b'], true), g.locGhep(['a'], false)]
+  } };
+  g.S.stack = [man1]; man1();
+  kq.dau = { gon: gon(), luu: chu(b('[data-lcgluu]')), nhieu: tat('[data-locnhieu]').length };
+  /* Mở bảng chọn nhiều của Trạng thái, chọn hai mục, loại trừ. */
+  b('[data-locnhieu]').click();
+  kq.bang = { muc: tat('[data-ln]').map(chu), tc: chu(b('[data-lntc]')) };
+  b('[data-ln="xong"]').click(); b('[data-ln="huy"]').click(); b('[data-lnk="1"]').click();
+  kq.nut = chu(b('[data-lnok]')); b('[data-lnok]').click(); await xong();
+  kq.tru = { tt: L.tt, ra: ra, gon: gon(), bang: !!b('.sh'), chip: tat('[data-tt]').map(function (n) { return n.getAttribute('data-tt'); }) };
+  b('[data-ke="A"]').click(); await xong();
+  kq.hai = { ra: ra, gon: gon() };
+  /* Lưu bộ đang chọn. */
+  b('[data-lcgluu]').click(); await xong(); b('[data-llm]').click(); b('[data-lsten]').value = 'Bộ thử'; b('[data-lschung]').checked = true; b('[data-lsok]').click(); await xong();
+  var l = goi[goi.length - 1]; kq.luu = [l[0], l[1].man, l[1].ten, JSON.parse(l[1].loc), l[1].chung];
+  /* X một bộ lọc: chỉ bộ đó về mặc định. */
+  b('[data-lcgdx="Kênh"]').click(); await xong(); kq.x = { L: Object.assign({}, L), ra: ra };
+  b('[data-lcgbo]').click(); await xong(); kq.bo = Object.assign({}, L);
+  /* Áp lại bộ đã lưu, có mục đang 0 dòng (treo) nên không có chip trên màn. */
+  dsLuu = [{ name: 'b1', ten: 'Bộ thử', loc: { 'Trạng thái': ['tt=!xong|huy'], 'Kênh': ['ke=A'] }, sua: 1, mo_ta: '' }, { name: 'b2', ten: 'Treo', loc: { 'Trạng thái': ['tt=treo'] }, sua: 1, mo_ta: '' },
+    { name: 'b3', ten: 'Cũ', loc: { 'Kênh': ['chu=Kênh lạ'] }, sua: 1, mo_ta: '' }];
+  b('[data-lcgluu]').click(); await xong(); b('[data-lla="b1"]').click(); await xong();
+  kq.ap = { L: Object.assign({}, L), ra: ra, ten: chu(b('[data-lcgluu]')), tin: tin.length };
+  b('[data-lcgluu]').click(); await xong(); b('[data-lla="b2"]').click(); await xong();
+  kq.ap_an = { L: Object.assign({}, L), ra: ra, ten: chu(b('[data-lcgluu]')) };
+  tin = []; b('[data-lcgluu]').click(); await xong(); b('[data-lla="b3"]').click(); await xong(); kq.ap_la = tin.length;
+  /* dsCongCu. */
+  g.S.stack = [man2]; g.S.duong = ['/thu2']; man2();
+  kq.cc_nhieu = tat('[data-locnhieu]').map(function (n) { return n.getAttribute('data-locnhieu'); });
+  dsLuu = [{ name: 'c1', ten: 'Ba chiều', loc: { 'Điểm': ['dscc=diem|D3'], 'Khung giờ': ['dscc=gio|chieu'] }, sua: 0, mo_ta: '' }];
+  b('[data-lcgluu]').click(); await xong(); b('[data-lla="c1"]').click(); await xong();
+  kq.cc = { M: Object.assign({}, M), gon: gon(), ten: chu(b('[data-lcgluu]')), man: goi[goi.length - 1][1].man };
+  b('[data-locnhieu]').click(); b('[data-ln="D1"]').click(); b('[data-lnok]').click(); await xong(); kq.cc2 = { diem: M.diem, gon: gon() };
+  process.stdout.write(JSON.stringify(kq));
+  process.exit(0);
+})().catch(function (e) { console.error(e && e.stack || e); process.exit(1); });

@@ -1677,7 +1677,7 @@ async function scrDonTreo() {
   });
   if (!locTim(DTL, dtLoc) || locTim(DTL, dtLoc).k !== dtLoc) dtLoc = '';
   var f = locTim(DTL, dtLoc);
-  html += locGonThe([{ ten: 'Lý do', html: locHang(DTL, dtLoc, 'data-dtloc', rows) }, { ten: 'Khoảng ngày', ngay: 1, html: hNgay }]);
+  html += locGonThe([{ ten: 'Lý do', tap: dtLoc, html: locHang(DTL, dtLoc, 'data-dtloc', rows) }, { ten: 'Khoảng ngày', ngay: 1, html: hNgay }]);
 
   var loc = rows.filter(f.loc);
   html += locKhoiTong(loc, dtLoc ? f.nhan : '');

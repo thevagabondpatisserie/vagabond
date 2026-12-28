@@ -110,7 +110,7 @@ function tdLocHs(rows, loc, homNay) {
        phải thấy (Codex #518 vòng 4). */
     if (!loc.tt && !loc.the && TD_XONG.indexOf(r.trang_thai) >= 0) return false;
     if (loc.tt && loc.tt !== TD_TAT_CA && r.trang_thai !== loc.tt) return false;
-    if (loc.vt && r.vi_tri !== loc.vt) return false;
+    if (!locKhop(loc.vt, r.vi_tri)) return false;
     if (loc.ai65 && tdDiemXep(r) < 65) return false;
     if (loc.qua24 && !+r.qua_han) return false;
     if (loc.nguon && r.nguon !== loc.nguon) return false;
@@ -793,7 +793,7 @@ async function scrTuyenDung() {
     var cc = {
       ma: 'td',
       ho: [
-        { k: 'vt', chon: tdVt, tatCa: 'Mọi vị trí', mau: '#4338ca', dem: Object.assign({ tat_ca: tdLocHs(rows, Object.assign({}, loc, { vt: '' })).length }, demVt),
+        { k: 'vt', nhieu: 1, chon: tdVt, tatCa: 'Mọi vị trí', mau: '#4338ca', dem: Object.assign({ tat_ca: tdLocHs(rows, Object.assign({}, loc, { vt: '' })).length }, demVt),
           ds: vts.map(function (v) { return { k: v.name, ten: v.tieu_de }; }) },
       ],
       tim: { gt: tdTim, goiY: '🔎 Tìm tên, số điện thoại' }, bo: 'khong',
@@ -1165,7 +1165,7 @@ async function scrTdThemHs() {
   var tieuDe = 'Thêm hồ sơ';
   if (!tdKq) { try { tdKq = await api('vagabond.tuyen_dung.tong_quan', {}); } catch (e) { frame(tieuDe, '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e)) + '</div></div>'); return; } }
   var vts = tdKq.vi_tri || [];
-  var s = { vi_tri: tdVt || (vts[0] && vts[0].name) || '', ho_ten: '', sdt: '', email: '', khu_vuc: '', ca_ranh: [], kinh_nghiem: '',
+  var s = { vi_tri: (/[!|]/.test(tdVt) ? '' : tdVt) || (vts[0] && vts[0].name) || '', ho_ten: '', sdt: '', email: '', khu_vuc: '', ca_ranh: [], kinh_nghiem: '',
     gioi_thieu: '', lien_ket_cv: '', nguoi_gioi_thieu: '', nguon: 'TopCV', dong_y: 0 };
   if (tdHsKhoiPhuc) s = Object.assign(s, tdHsKhoiPhuc);
   tdHsKhoiPhuc = null;

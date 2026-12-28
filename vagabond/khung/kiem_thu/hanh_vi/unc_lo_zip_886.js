@@ -132,7 +132,7 @@ function napApp(tep, traMayChu, tuyChon) {
     'function errMsg(e) { return (e && e.message) || ""; }',
     'async function scrHome() { frame(APPNAME, "<div>trang chu</div>"); }',
     layHam(NEN, 'money'), 'function csrfTok() { return "gia"; }', 'function refreshCsrf() { return Promise.resolve(false); }',
-    layHam(QUAY, 'locHang'),
+    layHam(QUAY, 'locHang'), layHam(QUAY, 'locTim'),
     layHam(HOP, 'hopKhung'), layHam(HOP, 'baoTin'),
   ].join('\n;\n'), g);
   vm.runInContext(KHUNG, g, { filename: '01-khung-app.js' });

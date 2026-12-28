@@ -312,7 +312,7 @@ function crmGoiLoc(ds, tt, cd, tim) {
   var so = String(tim || '').replace(/[^0-9]/g, '');
   var chiSo = so.length >= 3 && so.length === String(tim || '').replace(/[\s.+-]/g, '').length;
   return (ds || []).filter(function (r) {
-    if (cd && r.chien_dich !== cd) return false;
+    if (!locKhop(cd, r.chien_dich)) return false;
     if (tim) {
       if (chiSo) return String(r.sdt || '').replace(/[^0-9]/g, '').indexOf(so) >= 0;
       return vgbKhop([r.ten_khach, r.khach], tim);
@@ -349,7 +349,7 @@ async function scrCrmGoi(daCo) {
   var html = '';
   dsCd.forEach(function (k) {
     var c = cd[k];
-    if (crmGoiCd && crmGoiCd !== k) return;
+    if (!locKhop(crmGoiCd, k)) return;
     html += '<div class="card" data-crmcd="' + h(k) + '" style="padding:12px 14px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14.5px">' +
       '<span>' + h(c.ten) + '</span><b>Đã gọi ' + c.xong + ' / ' + c.tong + '</b></div>' +
       '<div style="height:8px;background:#f0f2f6;border-radius:4px;overflow:hidden;margin-top:6px"><i style="display:block;height:100%;background:#50DBF2;width:' +
@@ -361,14 +361,14 @@ async function scrCrmGoi(daCo) {
   /* Thanh công cụ chung (AGENTS 2b.3, 2b.5): chip trạng thái có đếm, chip
      chiến dịch khi có hơn một chiến dịch, ô tìm tên hoặc số điện thoại. */
   var dem = {}, demCd = {};
-  ds.filter(function (r) { return !crmGoiCd || r.chien_dich === crmGoiCd; }).forEach(function (r) {
+  ds.filter(function (r) { return locKhop(crmGoiCd, r.chien_dich); }).forEach(function (r) {
     dem[r.trang_thai] = (dem[r.trang_thai] || 0) + 1; dem.tat_ca = (dem.tat_ca || 0) + 1;
   });
   ds.forEach(function (r) { demCd[r.chien_dich] = (demCd[r.chien_dich] || 0) + 1; demCd.tat_ca = (demCd.tat_ca || 0) + 1; });
   var cc = {
     ma: 'crmGoi',
     chang: { ds: CRM_TT_GOI.map(function (t) { return { k: t, ten: t }; }), dem: dem, chon: crmGoiTt, tatCa: 'Tất cả' },
-    ho: dsCd.length > 1 ? [{ k: 'cd', tatCa: 'Mọi chiến dịch', chon: crmGoiCd, dem: demCd,
+    ho: dsCd.length > 1 ? [{ k: 'cd', nhieu: 1, tatCa: 'Mọi chiến dịch', chon: crmGoiCd, dem: demCd,
       ds: dsCd.map(function (k) { return { k: k, ten: cd[k].ten }; }) }] : [],
     tim: { gt: crmGoiTim, goiY: '🔎 Tìm tên khách, số điện thoại' }
   };

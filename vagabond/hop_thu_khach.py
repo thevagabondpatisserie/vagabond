@@ -953,7 +953,7 @@ def _dem_theo(cot, where, ts, gop):
 
 @frappe.whitelist()
 @chat_rieng.kin
-def danh_sach(tt="", kenh="", so_ngay=1, tim="", bat_dau=0, giai_doan="", loai=""):
+def danh_sach(tt="", kenh="", so_ngay=1, tim="", bat_dau=0, giai_doan="", loai="", sdt="", sales="", xep=""):
 	"""Màn Chat tư vấn khách: dòng hội thoại kèm số đếm từng chip trên ĐỦ bộ lọc."""
 	_kiem()
 	from vagabond import pancake_tin
@@ -970,40 +970,53 @@ def danh_sach(tt="", kenh="", so_ngay=1, tim="", bat_dau=0, giai_doan="", loai="
 	# v1060: một khách nhiều kênh là một dòng, mọi số đếm là số khách.
 	gop = tuple(ds_khach_gop())
 	tt = tt if tt in t.LOC_TT else ""
-	kenh = kenh if kenh in t.KENH else ""
-	gd = giai_doan if giai_doan in t.GIAI_DOAN else ""
 	from vagabond import goi_y_sales_thuan as G
+	from vagabond.bo_loc_luu import tri, tri_sach
 
-	loai = loai if loai in G.LOAI_CHAT else ""
+	kenh = tri_sach(kenh, t.KENH)
+	gd = giai_doan if giai_doan in t.GIAI_DOAN else ""
+	loai = tri_sach(loai, G.LOAI_CHAT)
+	sdt = sdt if sdt in (t.SDT_CO, t.SDT_KHONG) else ""
+	sales, xep = str(sales or "")[:2000], "doi" if xep == "doi" else ""
 	# Người đang xem: chat riêng chỉ hiện khi đúng chủ (dk_loc). Đăng nhập hộ thì ra chuỗi rỗng, không thấy chat riêng.
 	nguoi = chat_rieng.nguoi_xem()
 	try:
-		where, ts = t.dk_loc(tt, kenh, so_ngay, tim, nguoi, bg, gd, loai)
+		where, ts = t.dk_loc(tt, kenh, so_ngay, tim, nguoi, bg, gd, loai, sdt, sales)
 	except ValueError:
 		frappe.throw("Bộ lọc không hợp lệ.")
 	bat_dau = max(0, cint(bat_dau))
-	# Thứ tự lấy từ một nguồn t.THU_TU_DS, cùng thứ tự trên mọi trang.
+	# Thứ tự lấy từ một nguồn t.thu_tu, cùng thứ tự trên mọi trang.
+	xep_theo, so_bg = t.thu_tu(xep, DT_TIN)
 	dong = frappe.db.sql("select %s from `tab%s` h where %s order by %s limit %%s offset %%s"
-		% (", ".join("h." + x for x in COT_DS), DT_HT, gop_kenh.dk_mot_dong(where, DT_HT), t.THU_TU_DS),
-		tuple(ts) + (gop,) + tuple(ts) + (TRANG_DS + 1, bat_dau), as_dict=True)
+		% (", ".join("h." + x for x in COT_DS), DT_HT, gop_kenh.dk_mot_dong(where, DT_HT), xep_theo),
+		tuple(ts) + (gop,) + tuple(ts) + (bg,) * so_bg + (TRANG_DS + 1, bat_dau), as_dict=True)
 	con = 1 if len(dong) > TRANG_DS else 0
 	dong = dong[:TRANG_DS]
 	g = _giay(bay_gio)
 	dem_tt = {}
 	for ma in t.LOC_TT:
-		w, p = t.dk_loc(ma, kenh, so_ngay, tim, nguoi, bg, gd, loai)
+		w, p = t.dk_loc(ma, kenh, so_ngay, tim, nguoi, bg, gd, loai, sdt, sales)
 		dem_tt[ma] = _dem_khach(w, p, gop)
-	w, p = t.dk_loc(tt, "", so_ngay, tim, nguoi, bg, gd, loai)
+	w, p = t.dk_loc(tt, "", so_ngay, tim, nguoi, bg, gd, loai, sdt, sales)
 	dem_kenh = {"": _dem_khach(w, p, gop)}
 	for k, n in _dem_theo("h.kenh", w, p, gop):
 		dem_kenh[k] = cint(n)
 	# v777: chip loại chat có đếm trên ĐỦ bộ lọc đang xem (trừ chính chip loại).
-	w, p = t.dk_loc(tt, kenh, so_ngay, tim, nguoi, bg, gd)
+	w, p = t.dk_loc(tt, kenh, so_ngay, tim, nguoi, bg, gd, "", sdt, sales)
 	dem_loai = {"": _dem_khach(w, p, gop)}
 	for k, n in _dem_theo("ifnull(h.loai_chat, '')", w, p, gop):
 		if k:
 			dem_loai[k] = cint(n)
-	ten_sales = _ten_nguoi([r.sales for r in dong])
+	dem_sdt = {}
+	for ma in ("", t.SDT_CO, t.SDT_KHONG):
+		w, p = t.dk_loc(tt, kenh, so_ngay, tim, nguoi, bg, gd, loai, ma, sales)
+		dem_sdt[ma] = _dem_khach(w, p, gop)
+	w, p = t.dk_loc(tt, kenh, so_ngay, tim, nguoi, bg, gd, loai, sdt)
+	dem_sales = {"": _dem_khach(w, p, gop)}
+	for k, n in _dem_theo("ifnull(h.sales, '')", w, p, gop):
+		dem_sales[k or t.CHUA_CO_NGUOI] = cint(n)
+	dang = [x for x in tri(sales)[1] if x != t.CHUA_CO_NGUOI]
+	ten_sales = _ten_nguoi([r.sales for r in dong] + [x for x in dem_sales if x and x != t.CHUA_CO_NGUOI] + dang)
 	ra = []
 	for r in dong:
 		x = _ds_dong(r, g)
@@ -1014,7 +1027,9 @@ def danh_sach(tt="", kenh="", so_ngay=1, tim="", bat_dau=0, giai_doan="", loai="
 	c = cd()
 	return {
 		"ds": ra, "con_nua": con, "bat_dau": bat_dau, "dem_tt": dem_tt, "dem_kenh": dem_kenh, "giai_doan": gd,
-		"loai": loai, "dem_loai": dem_loai,
+		"loai": loai, "dem_loai": dem_loai, "dem_sdt": dem_sdt, "dem_sales": dem_sales,
+		"sales_ds": sorted(({"k": x, "ten": ten_sales.get(x) or x.split("@")[0]} for x in set(dem_sales) | set(dang) if x and x != t.CHUA_CO_NGUOI),
+			key=lambda x: x["ten"]) + [{"k": t.CHUA_CO_NGUOI, "ten": "Chưa có người"}],
 		"loai_ds": [{"ma": x, "mau": G.MAU_LOAI[x]} for x in G.LOAI_CHAT],
 		"tom": {"chua_tra_loi": dem_tt.get(t.TT_CHUA_TRA_LOI, 0), "cho_tt": dem_tt.get(t.TT_CHO_TT, 0),
 			"hua": dem_tt.get(t.TT_HUA, 0)},

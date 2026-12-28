@@ -2892,17 +2892,15 @@ def chi_phi_xuat_excel(tu_ngay=None, den_ngay=None, trang_thai=None, loai=None):
 	if not (_la_ke_toan() or _la_sales()):
 		frappe.throw("Chỉ kế toán, thu mua hoặc sales xuất được.")
 	ds = _chi_phi_quet(tu_ngay, den_ngay)
-	if trang_thai:
-		ds = [r for r in ds if (r.trang_thai or "") == trang_thai]
-	if loai:
-		ds = [r for r in ds if (r.loai or "") == loai]
+	from vagabond.bo_loc_luu import chu_loc, khop_loc
+	ds = [r for r in ds if khop_loc(trang_thai, r.trang_thai) and khop_loc(loai, r.loai)]
 
 	bang = [
 		["CHI PHÍ XĂNG XE - SỬA XE"],
 		["Từ %s đến %s%s%s" % (
 			tu_ngay or "đầu kỳ", den_ngay or "hôm nay",
-			(" · %s" % trang_thai) if trang_thai else "",
-			(" · %s" % loai) if loai else "",
+			(" · %s" % chu_loc(trang_thai)) if trang_thai else "",
+			(" · %s" % chu_loc(loai)) if loai else "",
 		)],
 		["Số khoản", len(ds), "Tổng tiền", sum(flt(r.so_tien) for r in ds)],
 		[],

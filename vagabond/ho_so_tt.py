@@ -32,6 +32,7 @@ from frappe.utils import add_days, cint, flt, getdate, now_datetime, nowdate
 
 from vagabond import ten_ho_so as ths
 from vagabond import chon_ncc, thu_ncc
+from vagabond.bo_loc_luu import chu_loc, khop_loc
 from vagabond.lib import cfg
 
 # Truoc buoc nao thi con go uy nhiem chi ra duoc. Lay tu tra_tien_app de hai
@@ -1926,7 +1927,7 @@ def danh_sach(trang_thai=None, ncc=None, tu=None, den=None, tu_khoa="", so_ngay=
 			tk_co.append(t)
 	tk_co.sort()
 
-	loc_ra = [o for o in ra if o["trang_thai"] == trang_thai] if trang_thai else ra
+	loc_ra = [o for o in ra if khop_loc(trang_thai, o["trang_thai"])]
 	if tk_chi:
 		loc_ra = [o for o in loc_ra if (o.get("tk_chi") or "") == tk_chi]
 	return {
@@ -4409,7 +4410,7 @@ def xuat_excel(trang_thai=None, ncc=None, tu=None, den=None, tu_khoa="", so_ngay
 		["HỒ SƠ THANH TOÁN NHÀ CUNG CẤP"],
 		["Từ %s đến %s%s" % (
 			tu or ("%d ngày gần đây" % int(so_ngay or 90)), den or nowdate(),
-			(" · %s" % NHAN.get(trang_thai, trang_thai)) if trang_thai else "",
+			(" · %s" % chu_loc(trang_thai, NHAN)) if trang_thai else "",
 		)],
 		["Số hồ sơ", len(rows), "Tổng đề nghị trả", kq["tong_tien"]],
 		[],
