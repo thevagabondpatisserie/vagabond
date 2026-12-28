@@ -170,6 +170,7 @@ Hàng của một nhà cung cấp về nhiều kho thì hệ thống lập mỗi
 **Lưu ý**
 - Kho nhận lấy từ phiếu xin của bộ phận.
 - Đơn cũ hoặc đơn lập tay trên máy tính có hàng về nhiều kho: bản in ghi Giao: tên kho dưới từng món.
+- Phiếu nhập trên máy tính của đơn có hàng về nhiều kho: mỗi dòng giữ đúng kho trên đơn mua, ô Nhập vào kho ở đầu phiếu để trống. Chọn kho ở ô đó là đổi kho của mọi dòng.
 
 ## Máy nhắc khi xin mua sai đơn vị
 Từ khoá: sai đơn vị, nhầm đơn vị, 3 ML, chai, gói, hộp, đơn vị mua, quy đổi, kiểm lại đơn vị, đổi thành chai

@@ -1266,7 +1266,7 @@ Từ khoá: link theo dõi, theo dõi đơn, delivery, hành trình đơn, đang
 Mỗi đơn giao có một link riêng delivery.thevagabondpatisserie.com/<mã>. Khách mở link thấy ba bước Tiệm đã xác nhận đơn, Đang vận chuyển, Đã giao; người giao (tên đầy đủ, Nhân viên giao hàng nội bộ); bánh trong đơn (không giá); ảnh giao hàng thành công khi đã giao. Bản đồ vị trí người giao chỉ hiện khi đơn là điểm kế tiếp. Link hết hạn 24 giờ sau khi giao.
 
 **Các bước (nhân viên giao hàng)**
-1. Lấy bánh xong, mở đơn, bấm [[Đã lấy bánh, bắt đầu giao]]. Máy ghi giờ rời tiệm, khách đơn chat nhận tin kèm link.
+1. Lấy bánh xong, mở đơn, bấm [[Đã lấy bánh, bắt đầu giao]]. Máy ghi giờ rời tiệm, trang của khách chuyển sang đang giao. Tin kèm link đã tự gửi khách đơn chat từ lúc phân công.
 2. Để màn Vận đơn mở khi chạy xe, cho app dùng vị trí khi điện thoại hỏi. Máy gửi vị trí mỗi phút khi còn đơn đang chở.
 3. Giao xong bấm [[Đã giao]], chụp ảnh như cũ. Khách đơn kế tiếp nhận tin Bánh sắp tới.
 
@@ -1277,7 +1277,7 @@ Mỗi đơn giao có một link riêng delivery.thevagabondpatisserie.com/<mã>.
 **Lưu ý**
 - Đơn khách tự lấy, điều chuyển nội bộ không có link.
 - Đơn gọi Ahamove, GreenSM: link của tiệm có nút Xem tài xế của hãng.
-- Tin Bánh đã rời tiệm, Bánh sắp tới bật tắt và sửa chữ ở Cài đặt trợ lý trả lời khách.
+- Tin Đã phân công giao, Bánh sắp tới bật tắt và sửa chữ ở Cài đặt trợ lý trả lời khách.
 - Tin gửi khách chưa rõ anh hay chị thì gọi "quý khách".
 
 ## Gọi xe GreenSM hoặc Ahamove cho vận đơn
@@ -1511,22 +1511,23 @@ Từ khoá: nhận bánh, sổ nhận bánh, nhận bánh đầu ngày, in tem h
 |---|---|---|
 | Sales, quầy | Nhận bánh (trang chủ, thẻ Nhận bánh đầu ngày; hoặc nhóm Nhập kho) | [[Đã nhận, in N tem]] |
 
-Nơi nào nhận bánh nơi đó in tem, bếp không in tem hộp. Tem có tên bánh, ngày đóng gói, Nên dùng trước, cách bảo quản, mã vạch. Màn chưa có đường dẫn riêng.
+Nơi nào nhận bánh nơi đó in tem, bếp không in tem hộp. Tem có tên bánh, ngày đóng gói, Nên dùng trước, cách bảo quản, mã vạch.
 
 **Các bước**
 1. Mở màn trên máy tính có máy in tem, xem đúng Điểm nhận. Bánh đã yêu cầu sản xuất hôm nay hiện sẵn, có sẵn số.
 2. Ngày đóng gói đang là Hôm nay. Bánh đóng từ hôm trước thì bấm [[Hôm qua]] hoặc [[Ngày khác]].
-3. Đếm bánh, sửa số món nào lệch. Bánh chưa về thì để 0. Bánh ổ và hộp bánh mỗi cái một tem; bánh lẻ một tem cho cả khay, bấm ô [[1 tem]] để đổi.
+3. Đếm bánh, sửa số món nào lệch. Bánh chưa về thì để 0. Bánh ổ và hộp bánh mỗi cái một tem; bánh lẻ một tem cho cả khay, muốn khác thì gõ vào ô tem.
 4. Bấm [[Đã nhận, in N tem]]. Máy ghi sổ và in tem một lượt.
 
 **Hay gặp**
 | Việc | Cách làm |
 |---|---|
-| Nhận bằng điện thoại | Bấm [[Ghi trước, in sau]]. Lát nữa mở màn này trên máy tính có máy in, bấm [[In N tem]] |
+| Nhận bằng điện thoại | Bấm [[Ghi trước, in sau]]. Lát nữa mở trên máy tính có máy in, bấm [[In N tem]] |
 | Bếp giao món không có trong danh sách | Bấm [[Nhận món khác]] |
 | Tem rách, in lại | Món đã nhận nằm cuối danh sách, bấm [[In lại]], chọn 1 tem hoặc đủ tem |
 | Món báo Chưa có hạn dùng | Tem chừa chỗ trống để viết tay. Nhờ bếp trưởng khai ở Hướng dẫn chế biến |
-| Máy báo có người vừa ghi | Danh sách đã tải lại, xem số mới rồi bấm tiếp |
+| Báo đang nối máy nơi khác | Bấm [[Đổi sang ...]] ở dòng báo |
+| Máy báo có người vừa ghi | Xem số mới rồi bấm tiếp |
 
 **Lưu ý**
 - Số yêu cầu sản xuất chỉ để điền sẵn, nhận nhiều hay ít hơn đều ghi được.
@@ -1556,10 +1557,11 @@ Từ khoá: máy in tem, Brother, cuộn 62mm, Sales Online, khai máy in, thêm
 | Quản lý | Cài đặt, Máy in | [[Thêm máy in]] |
 
 **Các bước** (làm một lần cho mỗi điểm)
-1. Trên máy tính ở điểm đó: cắm máy in, cài driver, in thử được từ Windows, mở QZ Tray.
+1. Trên máy tính ở điểm đó: cắm máy in, cài driver, in thử được từ Windows hoặc Mac, mở QZ Tray (tải ở qz.io).
 2. Bấm [[Thêm máy in]]: chọn điểm, loại Tem, đúng tên máy.
 3. Chọn khổ giấy. Máy Brother ở Sales: Tem cuộn 62mm, cắt 45mm. Máy tem ở D1, NVHTN: 40 x 30mm.
-4. Lưu, tải lại app, mở Nhận bánh rồi in thử một tem.
+4. Lưu, tải lại app, mở Nhận bánh. Dòng xanh "Máy in tem sẵn sàng" hiện lên là in thử được.
+5. Không có QZ Tray vẫn in được: trình duyệt hiện hộp in, tự chọn máy và khổ giấy.
 
 ## Nhập mẻ refill và xem đơn đặt xa ngày
 Từ khoá: refill, mẻ lớn, làm sẵn, đặt xa ngày, nhiều đợt refill, thêm đợt, đợt đã xong, có bánh từ ngày, nhận đơn tới ngày, còn nhận refill, lịch refill, đặt bánh trước trên web
@@ -3033,6 +3035,25 @@ Từ v684 (giám đốc duyệt 22/11/2026).
 
 **Bạn cần làm:** khách báo không nhận tin thì mở đơn trên Desk, xem Lý do chưa gửi (số sai, khách không dùng Zalo); gửi khách đường dẫn biên nhận qua kênh khác nếu cần.
 
+## Web đặt bánh: tin Zalo kèm link giao hàng cho khách
+Từ khoá: đơn web, tin Zalo đang giao, link theo dõi, Theo dõi đơn hàng, mã mẫu ZNS, tin chưa gửi
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Đơn hàng | [[Phân công giao hàng]] |
+| Quản trị hệ thống | Desk Vagabond Settings, Vagabond Don Web | Mã mẫu ZNS đang giao hàng cho đơn web |
+
+**Khi nào khách nhận tin**
+- Đơn đặt trên web đã phân công nhân viên giao hàng hoặc hãng xe: trong khoảng 5 phút người đặt nhận tin Zalo ghi mã đơn, khung giờ và nút Theo dõi đơn hàng. Phân công sớm thì tin chờ tới một tiếng trước khung giờ nhận.
+- Mỗi đơn một tin, khoảng 400đ một tin. Chỉ gửi số người đặt, không gửi người nhận bánh tặng.
+
+**Lưu ý**
+- Tin chỉ chạy khi ô **Mã mẫu ZNS đang giao hàng cho đơn web** trong Vagabond Settings có mã mẫu Zalo đã duyệt. Để trống là không gửi.
+- Khách báo không nhận tin: mở đơn trong Vagabond Don Web trên Desk, xem mục Tin Zalo đang giao hàng. Cần thì chép link theo dõi ở chi tiết vận đơn gửi khách.
+- Đơn khách tự lấy, đơn đã huỷ thì không gửi.
+- Khách điền đơn từ link trong khung chat: tin đi trong chat trước. Tin chat đang tắt hoặc không gửi được thì máy gửi Zalo; không gửi cả hai.
+- Trạng thái Chua ro: đã gọi Zalo nhưng không nhận được trả lời. Máy không gửi lại để khách khỏi nhận hai tin.
+
 ## Web đặt bánh: số dĩa, nĩa tặng tối đa theo cỡ bánh
 Từ khoá: dĩa giấy, nĩa gỗ, dụng cụ ăn tặng kèm, tối đa, size nhỏ, Đã chọn tối đa số lượng cho phép
 
@@ -3736,6 +3757,22 @@ Từ khoá: tin tự động, câu hẹn ngoài giờ, tin QR, xác nhận đơn
 - Tin gọi xe, giao xong, bánh sẵn sàng, Đã nhận tiền chỉ cho đơn lên từ chat.
 - Tin Xác nhận đơn tự kèm link thanh toán khi đơn trả chuyển khoản. Có lời chúc thì tin ghi lại lời chúc để khách soát chính tả. Đơn Tạm thì chưa gửi.
 - Quá giờ nhắn (24 giờ, Zalo 7 ngày) máy không gửi, ghi dòng nội bộ "Chưa gửi tin ...": Sales gọi khách.
+
+## Chat tư vấn khách: link giao hàng và tin bánh sẵn sàng tự gửi
+Từ khoá: link giao hàng, tin tự gửi, không tự gửi, phân công giao, BE, Grab, Lalamove, khách tự lấy, bánh sẵn sàng, bánh sắp tới
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Đơn hàng | [[Phân công giao hàng]] |
+
+**Khi nào khách nhận tin**
+- Phân công cho nhân viên giao hàng hoặc chọn BE, Grab, Lalamove xong: trong khoảng 5 phút khách nhận tin kèm link. Phân công sớm thì tin chờ tới một tiếng trước khung giờ nhận.
+- Đơn khách tự lấy đã gắn điểm lấy: tới khung giờ nhận khách nhận tin Bánh sẵn sàng. Bánh trễ thì gỡ điểm lấy trước giờ đó.
+- Tin Bánh sắp tới chỉ gửi khi nhân viên giao hàng bấm [[Đã lấy bánh, bắt đầu giao]] cho từng đơn lúc rời tiệm.
+
+**Lưu ý**
+- Mỗi đơn mỗi loại tin chỉ gửi một lần, quá khung giờ hơn một tiếng thì không gửi nữa.
+- Đơn tạo trên Pancake, đơn khách tự đặt trên web không có khung chat nên không nhận các tin này.
 
 ## Chat tư vấn khách: gửi menu bánh đang có hôm nay
 Từ khoá: gửi menu, menu bánh, bánh đang có, còn bánh gì, bánh có sẵn, kiểm bánh, gửi cả danh sách bánh

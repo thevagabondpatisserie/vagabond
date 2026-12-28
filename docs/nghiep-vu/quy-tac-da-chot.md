@@ -379,6 +379,7 @@
 
 ## Tem hộp bánh in lúc nhận bánh (anh Việt chọn 27/12/2026, v1091)
 - Nơi nào nhận bánh nơi đó in tem (Sales, D1, NVHTN), ngay trên màn Nhận bánh. Bếp không in tem hộp.
+- Không bắt cài QZ Tray: máy chưa có thì in từ hộp thoại trình duyệt, màn nhắc tên máy và khổ giấy (28/12/2026, v1136).
 - Tem ghi "Nên dùng trước", không ghi "Hạn dùng". Có mã vạch của món.
 - Chữ bảo quản: "BẢO QUẢN TỦ MÁT 2 - 4°C" (không ghi 0°C vì đó là đóng băng), "BẢO QUẢN TỦ ĐÔNG", "BẢO QUẢN NHIỆT ĐỘ PHÒNG", kèm hình. Một nguồn: `an_toan_mon.BAO_QUAN`; ca chốt `thu_tem_nhan_banh_1091`.
 - Ngày đóng gói do người nhận chọn, không lấy giờ hoàn tất lệnh sản xuất vì bếp hoàn tất gom. Món chưa có hạn dùng thì chừa chỗ viết tay, máy không đoán.
@@ -473,9 +474,17 @@
 - Nguồn đơn mới phải ghi mã của mình vào `r["ma_goc"]` ở `so_don`; chip dựng ở một nơi `so_don_thuan.ma_nguon`. Tìm ngoài khoảng ngày đi qua `tim_ma_don.tim`, nguồn mới thì thêm một phép đọc ở đó.
 - Trên thẻ đơn, bánh đứng trước phụ thu, dĩa, nĩa, cả chữ lẫn ảnh (`so_don_thuan.banh_truoc`, 28/12/2026 09:36).
 
+## Tin giao hàng tự gửi cho khách, không chờ người bấm (anh Việt 28/12/2026, v1139)
+- Nguyên văn: "tin gửi link giao hàng cho khách đã bật rồi nhưng mà không tự gửi, các tin khác cũng vậy".
+- Đơn lên từ Chat tư vấn khách: đã phân công nhân viên giao hàng hoặc đã chọn hãng xe thì khách tự nhận tin kèm link, sớm nhất một tiếng trước khung giờ. Khách tự lấy đã có điểm nhận thì nhận tin Bánh sẵn sàng từ đầu khung giờ.
+- Mỗi đơn mỗi loại tin một lần, dùng chung khoá với các nút. Đơn Tạm, đơn đã huỷ, xe chở bánh ra quầy thì không gửi.
+- Ca chốt `thu_tin_giao_tu_gui_1136` (khung và bench).
+- Đơn web chỉ có số điện thoại nên gửi tin Zalo theo mẫu, chỉ cho số người đặt; đơn Pancake thì không (anh Việt chọn trên thẻ 28/12/2026 11:35, v1141). Ca chốt `thu_tin_giao_web_1141`.
+
 ## Đơn mua: mỗi kho nhận một đơn (anh Việt 28/12/2026, v1142)
 - Nguyên văn: "cần ghi chú được kho nhận ở trên PO". Thu mua cần đơn tách theo chi nhánh để nhà cung cấp giao đúng địa chỉ.
 - Gom yêu cầu mua chốt một nhà cung cấp mà hàng về nhiều kho thì lập mỗi kho một đơn (`gom_mua.chot`). Đơn có sẵn nhiều kho thì bản in ghi kho dưới từng món (`in_don_mua.vgb_kho_giao`). Ca chốt `thu_gom_theo_kho_1142` (khung và bench).
+- Phiếu nhập trên Desk không tự điền ô Nhập vào kho khi các dòng khác kho: ERPNext chép ô đó xuống mọi dòng (`purchase_receipt.js`, v1147, ca `thu_pnk_kho_1147`).
 
 ## Đơn vị mua: máy tự chọn và nhắc (anh Việt 28/12/2026, v1143)
 - Nguyên văn: "làm sao để không gõ nhầm 3ML, máy phải nhắc hay tự map chứ".
