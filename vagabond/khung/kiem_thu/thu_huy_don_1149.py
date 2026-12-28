@@ -238,3 +238,34 @@ def _don_web():
 	la("đổi hỏng", web("DW-1", hong)[3:], ["lui huy_don_web", "ghi loi"])
 	la("khoá chết", web("DW-1", hong, True)[3:], ["nem"])
 	la("đơn vừa huỷ được đọc là huỷ", doi_chieu_don_web.ket_luan(o, "VGB2612E0001"), "huy")
+
+
+@ca("v1149 đơn từ Zalo riêng: chủ số thì máy mở bản mã để điền tài khoản; Sales khác không thấy chữ nào, không gửi được tin; không chép khung chat vào hồ sơ (Codex #1151)")
+def _zalo_rieng():
+	from types import SimpleNamespace
+	from unittest.mock import patch
+
+	from vagabond import don_huy, gop_kenh, hop_thu_khach
+	from vagabond import chat_rieng as R
+	from vagabond import huy_don as HD
+
+	kin, ro, gui = R.DAU + "x", "STK 0123456789012 vcb", []
+	dong = [HD.frappe._dict(noi_dung=kin, luc="2026-12-28 14:00:00")]
+	d = HD.frappe._dict(name="DC-1", ma_don="VGB2612E0001", hoi_thoai="HT-1", gui_luc="2026-12-28 13:00:00")
+	db = SimpleNamespace(get_value=lambda *a, **k: {} if k.get("as_dict") else "HS-1", exists=lambda *a, **k: None)
+	for ten, chu, toi, mong_tin, mong_ds, mong_anh in (("chủ số", "a@vi-du.test", "a@vi-du.test", 1, [ro], 0), ("Sales khác", "a@vi-du.test", "b@vi-du.test", 0, [], 0),
+			("hỏng dữ liệu, không rõ chủ", "", "", 0, [], 0), ("chat chung", None, "b@vi-du.test", 1, [kin], 1)):
+		del gui[:]
+		with patch.object(HD.frappe, "db", db), patch.object(HD.frappe, "get_all", lambda *a, **k: [HD.frappe._dict(x) for x in dong], create=True), \
+				patch.object(HD, "_don_chat", lambda ma: d), patch.object(HD, "_duoc_chat", lambda: True), patch.object(HD, "_cac_ht", lambda ht: [ht]), \
+				patch.object(R, "chu_cua", lambda ht, c=chu: c), patch.object(R, "nguoi_xem", lambda t=toi: t), \
+				patch.object(R, "mo_dong", lambda ds, c=chu, t=toi: [x.update(noi_dung=ro if c == t else R.CHU_KHONG_DOC) or x for x in ds] if c is not None else ds), \
+				patch.object(gop_kenh, "ht_gui", lambda d, ht: "HT-1"), patch.object(HD, "_tien", lambda o: (0, [])), patch.object(HD, "_tra_nh", lambda: tra), \
+				patch.object(hop_thu_khach, "gui_trong_khoa", lambda *a, **k: gui.append(a[0]) or {"ok": 1}):
+			la(ten + ": tin đọc được", [x.chu for x in HD._tin_khach("HT-1", "2026-12-28")], mong_ds)
+			la(ten + ": nhắn khách", (HD._bao_khach("VGB2612E0001", "Đã huỷ", "HT-1")["ok"], len(gui)), (mong_tin, mong_tin))
+			o = HD.dien_hoan("VGB2612E0001")
+			la(ten + ": ô điền sẵn", (o.get("so_tk"), o["co_chat"]), ("0123456789012" if mong_ds == [ro] else None, mong_anh))
+			if chu is not None:
+				with patch.object(don_huy, "_quyen", lambda: None), patch.object(hop_thu_khach, "_kiem", lambda *a: None):
+					la(ten + ": không chép khung chat", HD.bang_chung_chat("VGB2612E0001"), {})

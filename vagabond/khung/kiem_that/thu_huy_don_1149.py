@@ -16,6 +16,7 @@ from unittest.mock import patch
 import frappe
 from frappe.utils import add_to_date, flt, now_datetime
 
+from vagabond import chat_rieng as R
 from vagabond import cua_don as C
 from vagabond import don_erp as E
 from vagabond import don_huy as DH
@@ -34,9 +35,9 @@ def _tin(ht, chu, phut):
 		"trang_thai": "Đã nhận", "nguon": "Khách", "ma_tin": "kt1148-" + frappe.generate_hash(length=12)}).insert(ignore_permissions=True)
 
 
-def _chat(ma):
+def _chat(ma, **o):
 	"""Khung chat giả của ca, nối vào đơn vừa lên."""
-	ht = frappe.get_doc({"doctype": H.DT_HT, "kenh": "facebook", "khoa": "kt1148-" + frappe.generate_hash(length=8), "ma_kenh": "kiem-1148",
+	ht = frappe.get_doc({**{"doctype": H.DT_HT, "kenh": "facebook"}, **o, "khoa": "kt1148-" + frappe.generate_hash(length=8), "ma_kenh": "kiem-1148",
 		"ma_khach_kenh": frappe.generate_hash(length=8), "ten_hien": "Khách Giả 1148", "khach_nhan_cuoi": now_datetime()}).insert(ignore_permissions=True).name
 	d = frappe.db.get_value(HD.DT_DON, {"don_pancake": ma}, "name")
 	frappe.db.set_value(HD.DT_DON, d, {"hoi_thoai": ht, "gui_luc": add_to_date(now_datetime(), hours=-1)}, update_modified=False)
@@ -110,6 +111,41 @@ def _tron_luong():
 		la("ảnh riêng tư", frappe.db.get_value("File", a.get("ma"), "is_private"), 1)
 		la("mở lại dùng ảnh cũ", (HD.bang_chung_chat(ma) or {}).get("ma"), a.get("ma"))
 		la("H10.5: huỷ không sinh bút toán, hoá đơn, phiếu thu chi", _so_sach(ma), (0, 0, 0))
+
+
+@ca("v1149 đơn từ Zalo riêng: chủ số thì máy đọc tin để chọn lý do, điền tài khoản; Sales khác huỷ được đơn mà không đọc, không nhắn được; không ai chép khung chat vào hồ sơ")
+def _zalo_rieng():
+	from vagabond.khung.kiem_that.thu_chat_rieng_1144 import _nguoi
+
+	cu, chu, khac = frappe.session.user, _nguoi("Chủ Zalo Giả 1149", "Sales User", "Sales Manager"), _nguoi("Sales Khác Giả 1149", "Sales User", "Sales Manager")
+	with _canh(), _kenh() as gui:
+		d = _don()
+		if not d:
+			return
+		ma = d["ma"]
+		ht, _ = _chat(ma, kenh=R.RIENG, chu_rieng=chu)
+		_sao_ke(_tai_khoan_cong_ty_moi(_tk_ngan_hang(cong_ty())).name, d["tien"]["tong"], "CK %s" % ma)
+		_tin(ht, "Cho mình huỷ đơn giúp, đặt nhầm ngày rồi", -5)
+		_tin(ht, "STK 0001149000114 Techcombank, chủ tk: Khach Gia Hai", -4)
+		dung("bảng chỉ có bản mã", all(x.startswith(R.DAU) for x in frappe.get_all(H.DT_TIN, filters={"hoi_thoai": ht}, pluck="noi_dung")))
+		try:
+			frappe.set_user(chu)
+			x = khong_nem("chủ mở bảng Huỷ đơn", lambda: HD.xem(ma, ht)) or {}
+			la("chủ: lý do đọc từ tin, nhắn được", (x.get("ly_do"), bool((x.get("tin") or {}).get("chu"))), ("Khach dat nham ngay", True))
+			frappe.set_user(khac)
+			x = khong_nem("Sales khác mở bảng", lambda: HD.xem(ma, ht)) or {}
+			la("Sales khác: không lý do đọc từ tin, không căn cứ, không tin soạn sẵn", (x.get("ly_do") == "Khach dat nham ngay", x.get("can_cu"), x.get("tin")), (False, "", {"chan": R.CHU_CHAN, "chu": ""}))
+			r = khong_nem("Sales khác vẫn huỷ được", lambda: HD.huy(ma, "Khách đặt nhầm ngày", 1, "Tin tự gõ", ht)) or {}
+			la("đơn huỷ, tin không gửi", (r.get("ok"), r.get("tin"), gui), (1, {"ok": 0, "loi": R.CHU_CHAN}, {}))
+			f = khong_nem("Sales khác xem ô điền sẵn", lambda: HD.dien_hoan(ma)) or {}
+			la("không lộ tài khoản", (f.get("so_tk"), f.get("co_chat")), (None, 0))
+			la("không chép khung chat", HD.bang_chung_chat(ma), {})
+			frappe.set_user(chu)
+			f = khong_nem("chủ xem ô điền sẵn", lambda: HD.dien_hoan(ma)) or {}
+			la("chủ: tài khoản điền sẵn", (f.get("so_tk"), f.get("co_chat")), ("0001149000114", 0))
+			la("chủ cũng không chép khung chat vào hồ sơ", HD.bang_chung_chat(ma), {})
+		finally:
+			frappe.set_user(cu)
 
 
 @ca("v1149 H10.5 cặp phiếu hoàn của đơn vừa chuyển khoản vừa trả tiền mặt: phiếu nháp chỉ đúng phần chuyển khoản, Nợ Có đúng tài khoản; tiền mặt nằm riêng")

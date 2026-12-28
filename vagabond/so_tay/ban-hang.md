@@ -3559,6 +3559,7 @@ Từ khoá: huỷ đơn, khách xin huỷ, nút huỷ đơn, chat tư vấn khá
 **Lưu ý**
 - Đơn huỷ rồi không mở lại được. Thấy nhắc đơn trùng thì kiểm lại mã.
 - Tin gửi khách không hứa hoàn bao nhiêu. Giữ lại tiền nguyên liệu do giám đốc quyết.
+- Đơn từ Zalo riêng: chủ số Zalo mở thì tài khoản khách tự điền, còn ảnh bằng chứng phải tự chọn vì máy không chép chat riêng vào hồ sơ. Sales khác vẫn huỷ được đơn nhưng không đọc, không nhắn được khung chat đó.
 
 ## Madeleine: báo Sales khi khách nhắn, gửi lại tin hỏng, tự xếp loại
 Từ khoá: thông báo khách nhắn, chuông chat khách, tắt thông báo chat, gửi lại tin, đang gửi, xếp loại chat, thẻ phân loại, chat tư vấn khách
