@@ -75,6 +75,9 @@ def _luong():
 			la("đếm và ước mua", (k["dem_tt"]["mo"], k["dem_tt"][T.TT_THU], k["dem_hen"]["toi_hen"], k["dem_hen"]["7_ngay"], k["dem_ai"]["toi"], k["uoc"]), (3, 1, 1, 2, 3, 5000000))
 			la("lọc tới hẹn", [r["name"] for r in T.danh_sach("mo", hen="toi_hen", tim=w["tag"])["ds"]], [ma])
 			la("tìm theo số có khoảng trắng", [r["name"] for r in T.danh_sach("mo", tim="%s %s" % (so[:4], so[4:]))["ds"]], [ma])
+			dem = lambda tt: len(T.danh_sach(tt, tim=w["tag"])["ds"])
+			la("chọn nhiều, loại trừ, nhóm Đang theo ghép với trạng thái khác, mã lạ bị bỏ", [dem(T.TT_THU + "|" + T.TT_CHUA), dem("!" + T.TT_THU), dem("!mo"),
+				dem("mo|" + T.TT_DAT), dem("!mo|" + T.TT_DAT), dem("la' or 1=1")], [3, 2, 0, 3, 0, 3])
 			la("chữ có dấu phần trăm tìm đúng nghĩa đen", T.danh_sach("", tim="%")["ds"], [])
 		la("Việc cần làm của người giữ", [x["ma"] for x in T.viec(w["sale"], ["Sales User"])], [ma])
 		la("người khác không có", T.viec(w["mkt"], ["Marketing"]), [])

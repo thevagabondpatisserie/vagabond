@@ -173,9 +173,9 @@ _BO_QUA = {
 	"38-ke-hoach-sx.js": {"Bếp": _IT},
 	"40-phieu-hoan-huy.js": {"Điểm bán": _THAO_TAC},
 	"45-xuat-kho-them.js": {"Trạng thái": _IT, "Mọi hạn": "khoảng ngày"},
-	"49-tru-kho-bu.js": {"Cả các điểm": "điểm để trừ kho", "chang": "điểm để trừ kho"},
+	"49-tru-kho-bu.js": {"Cả các điểm": "điểm để trừ kho", "Tất cả tkLocChon": "điểm để trừ kho"},
 	"52-doi-soat-vendor.js": {"Trạng thái": _IT},
-	"58-crm.js": {"Mọi mẫu": _IT, "chang": _IT},
+	"58-crm.js": {"Mọi mẫu": _IT, "Tất cả crmDyLoc": _IT, "Tất cả crmHqTt": _IT},
 	"56-doi-soat-ck.js": {"Mọi bill": _IT},
 	"63-don-dat-truoc.js": {"Mọi cách nhận": _IT, "Mọi lúc lên đơn": "khoảng ngày"},
 	"64-banh-si.js": {"Mọi người": _IT},
@@ -193,6 +193,22 @@ _BO_QUA = {
 }
 
 
+def _khoi_quanh(s, i):
+	"""Cả khối { ... } chứa vị trí i, dù khai trên nhiều dòng hay có khối con ở giữa."""
+	def di(i, buoc, mo, dong):
+		sau = 0
+		while 0 <= i < len(s):
+			if s[i] == dong:
+				sau += 1
+			elif s[i] == mo:
+				if not sau:
+					return i
+				sau -= 1
+			i += buoc
+		return i
+	return s[di(i - 1, -1, "{", "}"):di(i, 1, "}", "{") + 1]
+
+
 @ca("v1168 mọi màn (anh Việt 28/12: \"Tưởng phải dùng được bộ lọc cho mọi màn\"): bộ lọc nào chưa cho chọn nhiều đều có lý do ghi sẵn")
 def _moi_man():
 	con, thua = [], {(t, n) for t, d in _BO_QUA.items() for n in d}
@@ -202,9 +218,11 @@ def _moi_man():
 			continue
 		s = open(os.path.join(_BEP, ten), encoding="utf-8").read()
 		tim = [(m.group(1), m.group(2)) for m in re.finditer(r"\{ *ten: '([^']+)'([^{}]*?)html:", s)]
-		tim += [(m.group(2), m.group(1) + s[m.end():m.end() + 120].split("}")[0])
-			for m in re.finditer(r"\{ *k: *'\w+'([^\n]*?)tatCa: *'([^']+)'", s)]
-		tim += [("chang", m.group(1)) for m in re.finditer(r"\bchang: *\{([^\n]{0,40})", s) if "ds:" in m.group(1)]
+		for m in re.finditer(r"\btatCa: *(?:\w+ \? )?'([^']+)'", s):
+			khoi = _khoi_quanh(s, m.start())
+			bien = re.search(r"\bchon: ([\w.]+)", khoi)
+			# Chữ "Tất cả" dùng ở nhiều bộ lọc: ghi kèm tên biến để lý do bỏ qua không trùm sang bộ khác.
+			tim.append((m.group(1) + (" " + bien.group(1) if m.group(1) == "Tất cả" and bien else ""), khoi))
 		for ho, khai in tim:
 			so += 1
 			if re.search(r"\btap: |\bnhieu: *1|\bngay: 1|\bphai: 1", khai) or ho.startswith("Mọi ngày"):
