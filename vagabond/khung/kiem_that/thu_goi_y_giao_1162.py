@@ -79,6 +79,7 @@ def _nhac_tra():
 			khong_nem("phân công", lambda: vd.gan_shipper(ten, shipper=frappe.session.user))
 			la("đã phân công, dời giờ: vẫn nhắc trả tiền", N.nhac([dict(r(), gio="1h - 2h")], viec="tra"), 1)
 			tien_ve(ba, don)
+			la("sao kê báo tiền về lúc đang giao: chưa chờ đồng bộ đã hết phải thu", flt(frappe.db.get_value("Van Don", ten, "tien_thu_ho")), 0.0)
 			_keo()
 			la("trả xong thì hết diện nhắc", phut(), None)
 

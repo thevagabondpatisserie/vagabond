@@ -404,6 +404,7 @@ def _ghi_tien(ma, ten_gd):
 	tay = t.so(o.get("transfer_money"))
 	o_truoc = o
 	o = sua(ma, than)
+	_thu_ngay(o)
 	if "transfer_money" in than:
 		frappe.get_doc({"doctype": "Comment", "comment_type": "Info", "reference_doctype": DT, "reference_name": ma,
 			"content": "Sao kê báo tiền về, trừ %s vào số chuyển khoản đã ghi trước để không cộng hai lần." % t.vnd(tay - than["transfer_money"])}).insert(ignore_permissions=True)
@@ -411,6 +412,13 @@ def _ghi_tien(ma, ten_gd):
 		xong_tien(ma, bao=t.so(o_truoc.get("con_thu")) > 0)
 	_bao_tra_hai_lan(ma, o)
 	return 1
+
+
+def _thu_ngay(o):
+	"""Tiền về lúc đơn đang giao: số phải thu trên vận đơn đổi luôn, nhân viên giao hàng không thu khách lần hai."""
+	from vagabond import van_don
+
+	van_don.cap_nhat_thu(o)
 
 
 def _bao_tra_hai_lan(ma, o):

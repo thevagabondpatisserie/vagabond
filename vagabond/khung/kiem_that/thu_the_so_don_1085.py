@@ -30,7 +30,7 @@ from vagabond.khung.kiem_that.thu_don_chat_erp_747 import _khach, _mau_thue, _mo
 from vagabond.khung.kiem_that.thu_ho_so_tt_v445 import _tk_ngan_hang
 from vagabond.khung.kiem_that.thu_onepay_633 import KHOA, _goi_ipn, _ket_qua, _pt_onepay
 from vagabond.khung.kiem_that.thu_sepay_mb_247 import _tai_khoan_cong_ty_moi
-from vagabond.khung.kiem_that.thu_so_don_erp_965 import _banh, _canh, _len, _p, _so_sach
+from vagabond.khung.kiem_that.thu_so_don_erp_965 import _banh, _canh, _keo, _len, _p, _so_sach, _vd
 
 
 def _khach_tao_gd(ma):
@@ -70,9 +70,12 @@ def _vong_doi():
 		la("giao dịch chờ", (gd["ma"], gd["so_tien"], gd["trang_thai"]), (d + "-1", 200000.0, "cho"))
 		la("chữ ký giả bị từ chối", _goi_ipn(_ket_qua(d + "-1", 200000, khoa="FFFF" + KHOA[4:])), op.DAP_IPN_SAI)
 		la("chưa cộng tiền", C.doc(d)["con_thu"], 200000)
+		_keo()
+		la("vận đơn còn phải thu", flt(_vd(d).tien_thu_ho), 200000.0)
 		for i in range(2):
 			la("IPN lượt %d" % i, _goi_ipn(_ket_qua(d + "-1", 200000)), op.DAP_IPN_OK)
 		o = C.doc(d)
+		la("thẻ về thì vận đơn hết phải thu ngay, không chờ đồng bộ", flt(_vd(d).tien_thu_ho), 0.0)
 		la("cộng một lần, đúng ô OnePay", (o["charged_by_onepay"], o["prepaid"], o["con_thu"], _nk(d)[0]["trang_thai"]), (200000, 200000, 0, "da_ghi"))
 		h = (khong_nem("cùng link, đã trả", lambda: thanh_toan.xem(duoi)) or {}).get("hanh") or {}
 		la("trang đổi ngay", (h.get("tieu"), h.get("da_tra"), h.get("the"), h.get("tra_the")), ("Đã thanh toán thành công", 1, None, None))
