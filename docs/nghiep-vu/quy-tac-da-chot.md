@@ -589,7 +589,7 @@
 ## Bộ lọc kiểu Pancake cho mọi màn (anh Việt chọn "Cả hai đợt" 28/12/2026 21:25)
 - Nguyên văn 21:28: "Tưởng phải dùng được bộ lọc cho mọi màn". Lưu bộ lọc, dấu X từng chip nằm ở khuôn chung `locGon` nên mọi màn đều có.
 - Bộ lọc đã lưu: của riêng từng người, hoặc dùng chung do quản lý lưu. Chỉ nhớ cách lọc, không mở thêm quyền xem.
-- Chọn nhiều, loại trừ: màn khai `nhieu: 1` (dsCongCu) hoặc `tap` (locGon), so bằng `locKhop` ở màn, `bo_loc_luu.khop_loc` ở máy chủ. Hàng dưới ba lựa chọn không cần.
+- Chọn nhiều, loại trừ phải có ở MỌI màn, mọi bộ lọc từ ba lựa chọn (anh Việt 28/12/2026 21:28: "Tưởng phải dùng được bộ lọc cho mọi màn"). Màn khai `nhieu: 1` (dsCongCu) hoặc `tap` (locGon), so bằng `locKhop`; máy chủ dùng `bo_loc_thuan`. Bộ lọc nào không cho thì ghi lý do trong ca `thu_loc_nhieu_1168.py`, ca này quét mọi màn.
 - Chat tư vấn khách vẫn mặc định tin mới nhất trên cùng (chốt 24/12); Đợi lâu nhất là lựa chọn thêm.
 - Khách cũ là khách đã mua TRƯỚC ngày lên đơn, theo số điện thoại; không có số thì ghi Chưa rõ.
 - Ca chốt `thu_loc_nhieu_1168` (khung và bench).

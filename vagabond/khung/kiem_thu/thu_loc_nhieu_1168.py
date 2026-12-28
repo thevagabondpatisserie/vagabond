@@ -13,6 +13,7 @@ import subprocess
 from vagabond.khung.kiem_thu.nen import ca, dung, la, nem
 
 from vagabond import bo_loc_luu as b
+from vagabond import bo_loc_thuan as bt
 from vagabond import hop_thu_thuan as t
 from vagabond import so_don_thuan as sd
 
@@ -125,3 +126,129 @@ def _khong_so_bang():
 			if re.search(r"\br\.\w+ (?:===|!==) %s\b" % bien, s):
 				loi.append(ten + " " + m.group(1))
 	la("còn so bằng", loi, [])
+
+
+# Bộ lọc cố ý không cho chọn nhiều, kèm lý do. Thêm bộ lọc mới mà không khai tap hay nhieu thì ca dưới đỏ.
+_IT = "dưới ba lựa chọn"
+_TAM = "lọc tạm trên kết quả vừa tính, đổi sang mục khác là xem lại từ đầu"
+_THAO_TAC = "chọn để làm việc tiếp, không phải để xem"
+_BO_QUA = {
+	"04-tao-phieu.js": {"Trạng thái": "ba tab hàng việc của người duyệt"},
+	"06-nhap-kho-kiem-ke.js": {"Cách xem": _IT, "Ngày lập phiếu": "khoảng ngày"},
+	"09-tinh-tien-quay.js": {"Tài khoản": _THAO_TAC},
+	"19-ho-so-tt.js": {"Loại chi phí": _IT},
+	"20-danh-muc-quyen.js": {"Gợi ý": _IT},
+	"21-ke-toan-khac.js": {"Sao kê": _IT, "Chiều tiền": _IT},
+	"23-khop-sepay.js": {"Tài khoản": _THAO_TAC, "Xếp theo": "cách xếp"},
+	"31-nhan-banh.js": {"Mọi trạng thái": _IT},
+	"35-tro-ly.js": {"Trạng thái": _IT},
+	"38-ke-hoach-sx.js": {"Bếp": _IT},
+	"40-phieu-hoan-huy.js": {"Điểm bán": _THAO_TAC},
+	"45-xuat-kho-them.js": {"Trạng thái": _IT, "Mọi hạn": "khoảng ngày"},
+	"49-tru-kho-bu.js": {"Cả các điểm": "điểm để trừ kho", "chang": "điểm để trừ kho"},
+	"52-doi-soat-vendor.js": {"Trạng thái": _IT},
+	"58-crm.js": {"Mọi mẫu": _IT, "chang": _IT},
+	"56-doi-soat-ck.js": {"Mọi bill": _IT},
+	"63-don-dat-truoc.js": {"Mọi cách nhận": _IT, "Mọi lúc lên đơn": "khoảng ngày"},
+	"64-banh-si.js": {"Mọi người": _IT},
+	"67-hoa-hong-gioi-thieu.js": {"Phạm vi": _IT},
+	"70-gom-mua.js": {"Trạng thái": _TAM, "Nguồn": _IT},
+	"73-ban-moi.js": {"Trạng thái": _IT},
+	"75-bai-dang.js": {"Chủ đề": "thư mục bài, bấm lại để sửa tên", "Lọc thẻ": "đi theo chủ đề", "Thương hiệu": _IT, "Người làm": _IT},
+	"76-don-giao-quay.js": {"Cách nhận": _IT},
+	"80-chi-phi-meta.js": {"Tài khoản": _THAO_TAC, "Mọi sàn": _IT},
+	"87-cham-cong.js": {"Tặng kèm": _IT},
+	"90-bang-cong.js": {"Trạng thái": _IT},
+	"94-nhan-su-them.js": {"Tình trạng bộ phận": _IT, "Kết quả": _IT, "Trạng thái": _IT},
+	"97-hop-thu.js": {"Kênh": "đã tự gắn chip Chọn nhiều", "Loại chat": "đã tự gắn chip Chọn nhiều", "Thứ tự": "cách xếp",
+		"Số điện thoại": _IT, "Nhân viên": "đã tự gắn chip Chọn nhiều"},
+}
+
+
+@ca("v1168 mọi màn (anh Việt 28/12: \"Tưởng phải dùng được bộ lọc cho mọi màn\"): bộ lọc nào chưa cho chọn nhiều đều có lý do ghi sẵn")
+def _moi_man():
+	con, thua = [], {(t, n) for t, d in _BO_QUA.items() for n in d}
+	so = 0
+	for ten in sorted(os.listdir(_BEP)):
+		if not ten.endswith(".js") or ten == "15-khuon-danh-sach.js":
+			continue
+		s = open(os.path.join(_BEP, ten), encoding="utf-8").read()
+		tim = [(m.group(1), m.group(2)) for m in re.finditer(r"\{ *ten: '([^']+)'([^{}]*?)html:", s)]
+		tim += [(m.group(2), m.group(1) + s[m.end():m.end() + 120].split("}")[0])
+			for m in re.finditer(r"\{ *k: *'\w+'([^\n]*?)tatCa: *'([^']+)'", s)]
+		tim += [("chang", m.group(1)) for m in re.finditer(r"\bchang: *\{([^\n]{0,40})", s) if "ds:" in m.group(1)]
+		for ho, khai in tim:
+			so += 1
+			if re.search(r"\btap: |\bnhieu: *1|\bngay: 1|\bphai: 1", khai) or ho.startswith("Mọi ngày"):
+				continue
+			if ho in _BO_QUA.get(ten, {}):
+				thua.discard((ten, ho))
+				continue
+			con.append(ten + ": " + ho)
+	la("chưa khai chọn nhiều, chưa có lý do", con, [])
+	la("lý do ghi thừa", sorted(thua), [])
+	dung("quét được đủ bộ lọc (%s)" % so, so > 230)
+
+
+@ca("v1168 máy chủ: câu SQL viết tay luôn đưa chữ chọn qua tham số; loại trừ giữ dòng để trống")
+def _dk_sql():
+	la("một giá trị giữ dấu bằng", bt.dk_sql("n.kenh", "A"), ("n.kenh = %s", "A"))
+	la("chọn nhiều", bt.dk_sql("n.kenh", "A|B"), ("n.kenh in %s", ("A", "B")))
+	la("loại trừ, tham số có tên", bt.dk_sql("n.kenh", "!A", None, "k"), ("ifnull(n.kenh, '') not in %(k)s", ("A",)))
+	la("giá trị lạ bị bỏ", bt.dk_sql("n.kenh", "x' or 1=1", ("A",)), ("", None))
+	la("theo điều kiện: trễ hoặc xong", [x for x in range(6) if bt.qua("le|lon", lambda k: x % 2 if k == "le" else x > 3)], [1, 3, 4, 5])
+	la("trừ cả hai", [x for x in range(6) if bt.qua("!le|lon", lambda k: x % 2 if k == "le" else x > 3)], [0, 2])
+
+
+@ca("v1168 Chat: Trạng thái chọn nhiều và loại trừ; mỗi trạng thái giữ đúng điều kiện cũ; tham số đúng thứ tự")
+def _chat_tt():
+	def dk(tt):
+		w, p = t.dk_loc(tt, "", 0, "", "toi@vi-du.test", "2026-12-28 10:00:00")
+		return w, list(p)
+	w, p = dk("cua_toi|chua_tra_loi")
+	dung("nối bằng or, có ngoặc", "((h.sales = %s) or (" in w)
+	la("tham số", p, ["toi@vi-du.test", "toi@vi-du.test", "2026-12-28 10:00:00"])
+	dung("loại trừ không làm rơi hội thoại chưa có hạn nhắn", "not ifnull((" in dk("!het_gio")[0])
+	la("số chỗ điền bằng số tham số", [x[0].count("%s") - len(x[1]) for x in (dk("cua_toi|chua_tra_loi"), dk("!het_gio|hua_nhan_lai|da_doc"), dk("het_gio"))], [0, 0, 0])
+	nem("trạng thái lạ lẫn vào", lambda: dk("cua_toi|la"), ValueError)
+
+
+@ca("v1168 máy chủ: từng màn lọc bằng Python hiểu chọn nhiều, loại trừ và nhóm gộp; chọn một mục ra đúng như trước")
+def _phep_thuan():
+	from vagabond import co_hoi_thuan, cong_no_ncc, doi_chieu_ncc_thuan as dc, doi_soat_vendor as v, ky_hieu_bep, mau_zalo, phan_tich, ton_chang
+
+	ds = [{"ma": "a", "chang": "SC"}, {"ma": "b", "chang": ""}, {"ma": "c", "chang": "TP", "sai_kho": 1}]
+	loc = lambda c: "".join(x["ma"] for x in ton_chang.loc_theo_chang(ds, c))  # noqa: E731
+	la("Tồn theo chặng", [loc("SC"), loc("chua"), loc("sai_kho"), loc("SC|chua"), loc("!sai_kho"), loc("!chua|SC")], ["a", "b", "c", "ab", "ab", "c"])
+
+	hd = [{"name": str(i), "supplier": "NCC giả", "outstanding_amount": no, "grand_total": 100, "account_currency": "VND", "due_date": han, "posting_date": "2026-08-01"}
+		for i, (no, han) in enumerate(((100, "2026-08-01"), (40, "2026-12-01"), (0, "2026-08-01")))]
+	goc = cong_no_ncc.tong_theo_so
+	cong_no_ncc.tong_theo_so = lambda r: r["grand_total"]
+	try:
+		loc = lambda tt: "".join(sorted(x["name"] for x in cong_no_ncc.tong_hop(hd, "2026-08-15", tt)["dong"]))  # noqa: E731
+		la("Công nợ phải trả", [loc("tat_ca"), loc("con_no"), loc("qua_han"), loc("mot_phan"), loc("het_no"), loc("qua_han|het_no"), loc("!qua_han")],
+			["012", "01", "0", "1", "2", "02", "12"])
+	finally:
+		cong_no_ncc.tong_theo_so = goc
+
+	ds = [{"nhom": "", "ten": x, "chip": x, "tong": {}} for x in ("lech", "xong", "cho")]
+	la("Đối chiếu công nợ", ["".join(r["ten"][0] for r in dc.loc(ds, c)[0]) for c in ("", "xong", "lech|cho", "!xong")], ["lcx", "x", "lc", "lc"])
+
+	ds = [{"name": "1", "trang_thai": "Cần xử lý", "vendor": "A", "nhom": "Tiền bán"}, {"name": "2", "so_chua_noi": 3, "vendor": "B", "nhom": "Tiền bán"},
+		{"name": "3", "xac_nhan_luc": "2026-08-01", "vendor": "A", "nhom": "Tiền bán"}]
+	loc = lambda tt: "".join(r["name"] for r in ds if v.hop_trang_thai(r, tt))  # noqa: E731
+	la("Đối soát nhà cung cấp", [loc(""), loc("Chưa nối đủ"), loc("Cần xử lý|Chưa nối đủ"), loc("!" + v.TT_HOAN_TAT)], ["123", "2", "12", "12"])
+	la("số đếm theo nguồn chọn nhiều", v.dem_nguon(ds, "Tiền bán", "!B")[0]["tat_ca"], 2)
+
+	ds = [{"viet": x, "khoa": x, "ten_day": x, "ten_ma": "", "ma": "", "nguon": n, "tat": tat} for x, n, tat in
+		(("a", "Bếp thêm", 0), ("b", "Máy nhớ", 0), ("c", "Có sẵn", 1))]
+	loc = lambda n: "".join(x["viet"] for x in ky_hieu_bep.loc_man(ds, n)["ds"])  # noqa: E731
+	la("Ký hiệu viết tắt", [loc(""), loc("tat"), loc("Bếp thêm|tat"), loc("!Bếp thêm"), loc("!tat")], ["ab", "c", "ac", "b", "ab"])
+
+	ds = [{"ngay": "2026-08-10", "ten": x, "ma": x, "dung": [], "tt": x} for x in "abc"]
+	la("Mẫu tin Zalo", ["".join(r["ma"] for r in mau_zalo.loc_dong(ds, tt)[0]) for tt in ("", "a|c", "!a")], ["abc", "ac", "bc"])
+
+	ds = {"xong": [{"bo_phan": ["kho", "bep"]}, {"bo_phan": ["marketing"]}, {}]}
+	la("Việc giao nhiều bộ phận", [phan_tich.dem_theo_loc(ds, bp, "", "2026-08-15")["xong"] for bp in ("", "bep", "kho|marketing", "!bep")], [3, 1, 2, 2])
+	dung("Cơ hội dùng chung phép lọc", "khop_loc(tt" in open(co_hoi_thuan.__file__, encoding="utf-8").read())

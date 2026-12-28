@@ -105,8 +105,11 @@ chín điều dưới đây (cùng điều 20 cho web chính) là bắt buộc c
    và chip Đã lưu do hàng chip tự vẽ. Bộ lọc mới từ ba lựa chọn trở lên phải
    cho chọn nhiều, loại trừ: khai `nhieu: 1` trong dsCongCu, hoặc
    `tap: <giá trị đang chọn>` cho hàng chip tự vẽ trong locGon. Giá trị là
-   'a|b' hoặc '!a|b', so bằng `locKhop(v, x)` (máy chủ: `bo_loc_luu.khop_loc`),
-   không so `===`. Bộ lọc dùng làm THAO TÁC (điểm để trừ kho) thì không cho.
+   'a|b' hoặc '!a|b', so bằng `locKhop(v, x)`, không so `===`; mục là một
+   điều kiện (trễ hạn, đang mở) thì `locQua(v, hàm)`. Máy chủ dùng
+   `vagabond/bo_loc_thuan.py`: `khop_loc`, `qua`, `dieu_kien` (get_all),
+   `dk_sql` (SQL viết tay, giữ dòng để trống khi loại trừ). Bộ lọc dùng làm
+   THAO TÁC (điểm để trừ kho) thì không cho, ghi lý do vào `_BO_QUA` của ca.
    Chip mở ô chọn ngày khai `data-khong-luu="1"`. Hai màn dùng chung thuộc tính
    chip thì khai `ma`. Ca kiểm `thu_loc_nhieu_1168.py` canh.
 4. **Chỗ nào có tên món thì có ảnh món** qua `anhMon(url)`; chưa có ảnh thì

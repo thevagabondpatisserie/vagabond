@@ -158,7 +158,7 @@ def _js():
 	def ham(nguon, ten):
 		i = nguon.index("function %s(" % ten)
 		return nguon[i:nguon.index("\n}", i) + 2]
-	js = loc_gon_ma.ma() + "\n".join([ham(nen, "vgbChuan"), ham(nen, "vgbKhop"), ham(gom, "khmLoc")]) + """
+	js = loc_gon_ma.ma() + "\n".join([ham(nen, "vgbChuan"), ham(nen, "vgbKhop"), ham(gom, "khmKhoaLoc"), ham(gom, "khmLoc")]) + """
 var ra = [vgbKhop(['Kem sữa béo', 'MON00001'], 'bien xanh'), vgbKhop(['Kem sữa béo', 'MON00001'], 'kem')];
 vgbKhop.hang = { MON00001: 'Biển Xanh' };
 ra.push(vgbKhop(['Kem sữa béo', 'MON00001'], 'kem bien xanh'), vgbKhop(['Bột', 'MON00002', null], 'bien xanh'),

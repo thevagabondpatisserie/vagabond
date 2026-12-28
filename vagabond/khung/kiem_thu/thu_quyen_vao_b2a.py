@@ -429,7 +429,7 @@ def html_chua_hieu_luc():
     from pathlib import Path
     p = Path(__file__).parent
     r = subprocess.run(['node', str(p / 'hanh_vi/quyen_vao_html_b2a.cjs')], capture_output=True, text=True, check=True)
-    # Chip Chọn nhiều (v1169) đứng cuối hàng chip lọc ở mọi màn, không liên quan quyền: bỏ ra rồi so với nền.
+    # Chip Chọn nhiều (v1168) đứng cuối hàng chip lọc ở mọi màn, không liên quan quyền: bỏ ra rồi so với nền.
     ra = re.sub(r'<button[^<>]*data-locnhieu.*?</button>', '', r.stdout)
     assert json.loads(ra) == json.loads((p / 'mau_html_b2a.json').read_text())
 

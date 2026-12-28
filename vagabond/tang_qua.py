@@ -70,7 +70,7 @@ Dùng `zalo.thu_mau()` đọc bộ tham số trước, hàm đó không tốn ti
 
 import re
 
-from vagabond.bo_loc_luu import dieu_kien, khop_loc, qua, tri
+from vagabond.bo_loc_luu import khop_loc, qua, tri
 
 # ------------------------------------------------------------ phần thuần
 #
@@ -1407,7 +1407,9 @@ def khach_co_hang(tu_khoa="", hang="", dot="", so_dong=200):
 	_kiem_quyen("chọn khách vào đợt tặng quà")
 	loc = {"disabled": 0, "vgb_hang": ["is", "set"]}
 	if (hang or "").strip():
-		loc["vgb_hang"] = dieu_kien((hang or "").strip())
+		tru, chon = tri(hang.strip())
+		# Loại trừ một hạng không kéo khách chưa có hạng vào: danh sách này chỉ có khách có hạng.
+		loc["vgb_hang"] = ["not in" if tru else "in", ([""] if tru else []) + chon]
 	from vagabond import tim_kiem
 
 	ds = frappe.get_all(

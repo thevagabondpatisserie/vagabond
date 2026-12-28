@@ -15,7 +15,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v1168
 - Chọn nhiều, loại trừ và lưu bộ lọc hay dùng
 - Đơn hàng và Chat: lọc theo nhân viên, khách cũ, ngày lên đơn, khách đợi lâu
-Mới: Mọi màn lưu được bộ lọc hay dùng, lần sau bấm một cái là ra; chip nào đang lọc thì có dấu X để bỏ riêng chip đó. Các màn chính chọn được nhiều mục một lúc hoặc loại trừ. | Chọn nhiều, loại trừ và lưu bộ lọc hay dùng
+Mới: Mọi màn lưu được bộ lọc hay dùng, lần sau bấm một cái là ra; chip nào đang lọc thì có dấu X để bỏ riêng chip đó. Bộ lọc nào có từ ba lựa chọn cũng chọn được nhiều mục một lúc hoặc loại trừ. | Chọn nhiều, loại trừ và lưu bộ lọc hay dùng
 Mới: Đơn hàng lọc được theo nhân viên lên đơn, khách cũ hay mới, ngày lên đơn. Chat tư vấn khách xếp được khách đợi lâu nhất lên đầu, lọc theo số điện thoại và nhân viên phụ trách. | Đơn hàng và Chat: lọc theo nhân viên, khách cũ, ngày lên đơn, khách đợi lâu
 Việc Sales / Quầy: Mở Đơn hàng, bấm chip Đã lưu để dùng bộ lọc có sẵn của điểm mình; lưu thêm bộ hay dùng. | Chọn nhiều, loại trừ và lưu bộ lọc hay dùng
 

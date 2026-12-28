@@ -1227,7 +1227,7 @@ Bộ lọc dùng hằng ngày chỉ cần chọn một lần rồi lưu lại, l
 **Lưu ý**
 - Bộ lọc của ai người đó thấy. Quản lý lưu được bộ lọc Dùng chung cho mọi người.
 - Bộ lọc chỉ nhớ cách lọc, không cho xem thêm dữ liệu ngoài quyền của người bấm.
-- Chọn nhiều, loại trừ có ở các bộ lọc từ ba lựa chọn trở lên của Đơn hàng, Chat tư vấn khách, Vận đơn, Doanh số Sales, bill quầy, Hồ sơ thanh toán, Lô chi, bánh sỉ, đơn event, tuyển dụng. Màn chưa thấy chip này thì vẫn chọn từng mục như cũ.
+**Lưu ý:** chọn nhiều, loại trừ có ở mọi màn, với bộ lọc có từ ba lựa chọn trở lên. Ba loại vẫn chọn từng mục: khoảng ngày; bộ lọc chỉ có một hoặc hai lựa chọn; bộ lọc phải chọn đúng một để làm việc tiếp, như điểm bán để trừ kho hay tài khoản để khớp tiền.
 
 ## Con số trên ô Trang chủ
 Từ khoá: số đỏ, con số trên ô, huy hiệu, số phiếu chờ, trang chủ chậm, số chưa cập nhật, số nhảy, đếm số

@@ -121,3 +121,82 @@ def _chat():
 	r = xem()[1]
 	la("số đếm", [r["dem_sdt"], r["dem_sales"].get(""), r["dem_sales"].get(sales), r["dem_sales"].get(t.CHUA_CO_NGUOI)], [{"": 4, "co": 1, "khong": 3}, 4, 1, 3])
 	la("tên nhân viên trên chip", [x["ten"] for x in r["sales_ds"]], ["Sales Giả Ba", "Chưa có người"])
+
+
+def _dung(dt, **k):
+	"""Bản ghi giả ghi thẳng bảng: chỉ kiểm phép lọc, không chạy luồng duyệt của phân hệ."""
+	d = frappe.get_doc(dict(k, doctype=dt))
+	d.name = "KT1168-" + frappe.generate_hash(length=10)
+	d.db_insert()
+	_DA_TAO.append((dt, d.name))
+	return d.name
+
+
+@ca("1168 máy chủ trên MariaDB thật: chọn nhiều, loại trừ ở Kế hoạch marketing, Brief, Giảm giá, Đề xuất món, Câu mẫu; dòng thiếu hạn, thiếu nhóm không rơi mất khi loại trừ")
+def _nhieu_man():
+	from vagabond import brief_thiet_ke as BR, de_xuat_mon as DX, giam_gia_app as GG, ke_hoach_marketing as KH, tro_ly_hoc as TL
+
+	tim, ngay = "KiemNhieu" + frappe.generate_hash(length=8), now_datetime().date()
+	mai, qua = add_to_date(ngay, days=3), add_to_date(ngay, days=-3)
+
+	def xem(ham, o="ds", **k):
+		r = khong_nem("%s %s" % (ham.__module__, k), lambda: ham(tim=tim, **k)) or {o: []}
+		return sorted(x["name"] for x in r[o])
+
+	a, b, c = (_dung(KH.DT, ten=tim, trang_thai=tt, mau=m, ngay=mai, nguoi_lap="Administrator") for tt, m in
+		((KH.TT_CHAY, list(KH.MAU)[0]), (KH.TT_XONG, list(KH.MAU)[1]), (KH.TT_HUY, None)))
+	la("kế hoạch: hai trạng thái, trừ một, trừ nhóm Đang mở, trừ mẫu", [
+		xem(KH.danh_sach, trang_thai="%s|%s" % (KH.TT_XONG, KH.TT_HUY)), xem(KH.danh_sach, trang_thai="!" + KH.TT_HUY),
+		xem(KH.danh_sach, trang_thai="!mo"), xem(KH.danh_sach, mau="!" + list(KH.MAU)[0]), xem(KH.danh_sach, trang_thai="la")],
+		[sorted([b, c]), sorted([a, b]), sorted([b, c]), sorted([b, c]), sorted([a, b, c])])
+
+	a, b, c = (_dung(BR.DT, ten=tim, trang_thai=tt, loai=BR.LOAI[0], han=han, nguoi_lam="Administrator") for tt, han in
+		((BR.TT_LAM, qua), (BR.TT_LAM, None), (BR.TT_XONG, mai)))
+	la("brief: Trễ hạn, trừ Trễ hạn giữ brief chưa có hạn, trễ hoặc đã duyệt", [
+		xem(BR.danh_sach, trang_thai="qua_han"), xem(BR.danh_sach, trang_thai="!qua_han"), xem(BR.danh_sach, trang_thai="qua_han|" + BR.TT_XONG),
+		xem(BR.danh_sach, loai="!" + BR.LOAI[0])], [[a], sorted([b, c]), sorted([a, c]), []])
+
+	a, b = (_dung(GG.DT, ten_mon=tim, kenh="GrabFood", trang_thai=tt, tu_ngay=qua, den_ngay=mai, muc=10) for tt in (GG.T.TT_CHO, GG.T.TT_DA))
+	la("giảm giá: trừ, chọn hai", [xem(GG.danh_sach, trang_thai="!" + GG.T.TT_CHO), xem(GG.danh_sach, trang_thai="%s|%s" % (GG.T.TT_CHO, GG.T.TT_DA))],
+		[[b], sorted([a, b])])
+
+	a, b = (_dung(DX.DT, ten_mon=tim, trang_thai=tt, nguoi_de_xuat="Administrator", ngay_gui=now_datetime()) for tt in (DX.TT_CHO, DX.TT_HUY))
+	la("đề xuất món: trừ trạng thái, trừ một nhóm giữ phiếu chưa chọn nhóm", [
+		xem(DX.danh_sach, trang_thai="!" + DX.TT_HUY), xem(DX.danh_sach, nhom="!Nhóm giả")], [[a], sorted([a, b])])
+
+	a, b, c = (_dung(TL.DT, cau=tim, trang_thai=tt, chu_de=cd) for tt, cd in (("Chờ duyệt", "gia"), ("Đã duyệt", None), ("Bỏ", "giao")))
+	la("câu mẫu: hai trạng thái, trừ chủ đề giữ câu chưa có chủ đề", [
+		xem(TL.ds_cau_mau, trang_thai="Chờ duyệt|Bỏ"), xem(TL.ds_cau_mau, trang_thai="!Bỏ", chu_de="!gia")], [sorted([a, c]), [b]])
+
+
+@ca("1168 máy chủ trên MariaDB thật: mọi danh sách còn lại chạy được với chọn nhiều và loại trừ, chữ lạ không chen được vào câu SQL")
+def _chay_duoc():
+	"""Ô tìm là chuỗi không bản ghi nào có, nên không đọc nội dung bản ghi thật."""
+	from vagabond import bao_gia, cong_no, cong_thuc, crm, danh_gia_google, de_xuat_cong_thuc, doi_soat_vendor, don_huy, ky_hieu_bep, ncc, nop_quy, tang_qua, zalo_kich_ban
+
+	la_ = "khongcogica" + frappe.generate_hash(length=8)
+	for gt in ("%s|%s", "!%s|%s", "!%s"):
+		def loc(*ds):
+			return gt % ds[:gt.count("%s")]
+		for ten, ham in (
+			("Sổ đồng ý", lambda: crm.so_dong_y(kenh=loc(*crm.KENH[:2]), trang_thai=loc("Đồng ý", "Từ chối"), noi_ghi=loc(*crm.NOI_GHI[:2]), tim=la_)),
+			("Tin Zalo", lambda: zalo_kich_ban.ds_tin(la_, loc(*zalo_kich_ban.TT_TIN[:2]), tim=la_)),
+			("Đánh giá Google", lambda: danh_gia_google.danh_sach(loc(*danh_gia_google.T.TRANG_THAI[:2]), loc("5", "4"), loc("A", "B"), tim=la_)),
+			("Đối soát nhà cung cấp", lambda: doi_soat_vendor.ds("Tiền bán", loc("Cần xử lý", "Chưa nối đủ"), loc("A", "B"), la_, duong=loc("thu", "cu"))),
+			("Đề xuất công thức", lambda: de_xuat_cong_thuc.danh_sach(loc("Nháp", "Đã huỷ"), la_)),
+			("Ký hiệu viết tắt", lambda: ky_hieu_bep.danh_sach(loc("Bếp thêm", "tat"), la_)),
+			("Tiền đã về", lambda: cong_no.ds_tien_da_ve(loc(*list(dict(cong_no.NGUON_VE))[:2]), "7_ngay", tim=la_)),
+			("Đơn huỷ", lambda: don_huy.ds(loc("Nháp", "Đã huỷ"), la_)),
+			("Phiếu hoàn tiền", lambda: don_huy.ds_phieu(loc("D1", "D3"), loc("A", "B"), loc("Nháp", "Đã huỷ"), la_)),
+			("Báo giá", lambda: bao_gia.danh_sach(loc("Nháp", "Đã huỷ"), tim=la_)),
+			("Công thức", lambda: cong_thuc.danh_sach(trang_thai=loc("Nháp", "Đang dùng"), tim=la_, huong_dan=loc("lech", "chua"))),
+			("Nhà cung cấp", lambda: ncc.danh_sach(la_, loc("A", "B"))),
+			("Nộp quỹ", lambda: nop_quy.danh_sach(loc("Nháp", "Đã huỷ"), tim=la_)),
+			("Khách có hạng", lambda: tang_qua.khach_co_hang(la_, loc("A", "B"))),
+		):
+			khong_nem("%s %s" % (ten, gt), ham)
+	khong_nem("dấu nháy trong chuỗi lọc", lambda: crm.so_dong_y(kenh="!x' or '1'='1", noi_ghi="a\"|b'", tim=la_))
+	kh = frappe.get_doc({"doctype": "Customer", "customer_name": "Khách Giả " + la_, "customer_type": "Individual"})
+	kh.insert(ignore_permissions=True)
+	_DA_TAO.append(("Customer", kh.name))
+	la("khách chưa có hạng không lọt vào danh sách khách có hạng khi loại trừ", [x.get("ma") for x in (tang_qua.khach_co_hang(la_, "!Vàng").get("ds") or [])], [])
