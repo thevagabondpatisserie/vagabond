@@ -132,6 +132,10 @@ def _luot(site, sites_path, parent_id):
                     assert v.kiem_doc_o('KH',lambda:'cũ')=='cũ'
                     frappe.set_user('Administrator')
                     fresh=_user(tag,'moi',[])
+                    # Như ho_so_nhan_su._tai_khoan: người mới mời có bộ phận, chưa có vai, nên
+                    # khung để là tài khoản web nhưng vẫn thuộc danh sách quản lý.
+                    assert frappe.get_meta('User').has_field('custom_phong_ban')
+                    frappe.db.set_value('User',fresh,'custom_phong_ban',g['bp'],update_modified=False)
                     g['ids'].append(fresh)
                     frappe.db.commit();h._xoa_nho()
                     frappe.set_user(fresh)
