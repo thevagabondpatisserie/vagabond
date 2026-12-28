@@ -515,7 +515,7 @@ async function scrTqSua() {
     catch (e) { return frame('Phiếu tặng quà',
       '<div class="emp"><div class="e1">⚠️</div><div class="e2">' + h(errMsg(e)) + '</div></div>'); }
   }
-  if (p.chi_doc) return frame('Phiếu tặng quà', '<div class="card"><b>' + h(p.ten_khach) + '</b><p>' + h(p.sdt_khach) + '</p>' + (p.mon || []).map(function (m) { return '<div>' + h(m.ten_mon || m.mon) + ' × ' + h(m.so_luong) + '</div>'; }).join('') + '</div>');
+  if (p.chi_doc) return frame('Phiếu tặng quà', '<div class="card" style="padding:12px 14px"><b>' + h(p.ten_khach) + '</b><p>' + h(p.sdt_khach) + '</p>' + (p.mon || []).map(function (m) { return '<div>' + h(m.ten_mon || m.mon) + ' × ' + h(m.so_luong) + '</div>'; }).join('') + '</div>');
   if (!p.mon) p.mon = [];
   if (!p.bo_phan_lam) p.bo_phan_lam = 'Sales';
   if (!p.tt_tang) p.tt_tang = 'Chua tang';
