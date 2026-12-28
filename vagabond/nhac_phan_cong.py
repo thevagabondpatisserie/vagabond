@@ -69,7 +69,8 @@ VIEC = {
 def _con_viec(d, viec):
 	"""THUẦN: đọc lại sau khoá, vận đơn này còn việc phải nhắc không."""
 	if viec == "tra":
-		return not d.diem_pickup and d.trang_thai in ("Chờ giao", "Đang giao")
+		# Tiền về thì số phải thu về 0 ngay dưới cùng khoá này (van_don.cap_nhat_thu), nên đọc ở đây là số mới nhất.
+		return not d.diem_pickup and d.trang_thai in ("Chờ giao", "Đang giao") and float(d.tien_thu_ho or 0) > 0
 	return not (d.shipper or d.booking_id or d.diem_pickup) and d.trang_thai == "Chờ giao"
 
 
@@ -77,7 +78,7 @@ def _giu(ds, viec):
 	"""Khoá vận đơn, bỏ đơn vừa xong việc hoặc đã báo, ghi đã báo TRƯỚC khi gửi. Trả các đơn còn phải báo."""
 	theo = {r["vdo"]["name"]: r for r in ds}
 	ra = []
-	for d in frappe.db.sql("""select name, ban_chup, shipper, booking_id, diem_pickup, trang_thai from `tabVan Don`
+	for d in frappe.db.sql("""select name, ban_chup, shipper, booking_id, diem_pickup, trang_thai, tien_thu_ho from `tabVan Don`
 		where name in %(ten)s order by name for update""", {"ten": tuple(theo)}, as_dict=True):
 		r = theo[d.name]
 		if not _con_viec(d, viec) or not chong_nham.can_nhac(d.ban_chup, hen(r), VIEC[viec][2]):
@@ -129,6 +130,7 @@ def quet():
 	rows = so_don.danh_sach(nay, nay)["rows"]
 	n = nhac(rows, frappe.db.commit)
 	frappe.db.commit()
-	n += nhac(rows, frappe.db.commit, "tra")
+	# Lượt trên chờ mạng của hãng điện thoại: đọc lại danh sách, đơn vừa trả hay vừa huỷ trong lúc đó thì thôi nhắc.
+	n += nhac(so_don.danh_sach(nay, nay)["rows"], frappe.db.commit, "tra")
 	frappe.db.commit()
 	return n

@@ -78,10 +78,40 @@ def _nhac_tra():
 			la("đúng tin", [(t[1], t[4]) for t in tin], [("1 đơn chưa phân công", N.TAG), ("1 đơn chưa trả tiền", N.TAG_TRA)])
 			khong_nem("phân công", lambda: vd.gan_shipper(ten, shipper=frappe.session.user))
 			la("đã phân công, dời giờ: vẫn nhắc trả tiền", N.nhac([dict(r(), gio="1h - 2h")], viec="tra"), 1)
+			doc_truoc = r()
 			tien_ve(ba, don)
+			la("danh sách đọc trước lúc tiền về, dời giờ: không nhắc đơn vừa trả", N.nhac([dict(doc_truoc, gio="3h - 4h")], viec="tra"), 0)
 			la("sao kê báo tiền về lúc đang giao: chưa chờ đồng bộ đã hết phải thu", flt(frappe.db.get_value("Van Don", ten, "tien_thu_ho")), 0.0)
 			_keo()
 			la("trả xong thì hết diện nhắc", phut(), None)
+
+
+@ca("v1162 thật: nhịp đồng bộ đã đọc đơn, khách trả xen giữa rồi nhịp mới ghi tiếp: số phải thu cũ không quay lại, bấm Đã giao cũng vậy")
+def _dong_bo_doc_truoc():
+	ma = _banh(270000)
+	with _canh():
+		don = _len(_p(ma, giam=0))
+		if not don:
+			return
+		_keo()
+		ten, con = _vd(don["ma"]).name, don["tien"]["con"]
+		khong_nem("phân công", lambda: vd.gan_shipper(ten, shipper=frappe.session.user))
+		that, da_xen = vd._bo_sung_don_da_co, []
+
+		def xen(*a, **k):
+			ds = that(*a, **k)
+			if not da_xen:
+				da_xen.append([flt(vd._thu_khi_giao(o, None, None)) for o in ds if o.get("id") == don["ma"]])
+				khong_nem("ghi đủ", lambda: E.ghi_da_tra(don["ma"], "tien_mat", con))
+			return ds
+
+		with patch.object(vd, "_bo_sung_don_da_co", xen):
+			_keo()
+		la("nhịp đã đọc bản chưa trả", da_xen, [[flt(con)]])
+		la("số phải thu không quay lại", flt(frappe.db.get_value("Van Don", ten, "tien_thu_ho")), 0.0)
+		frappe.db.set_value("Van Don", ten, "trang_thai", "Đã giao", update_modified=False)
+		_keo()
+		la("đã giao vẫn là 0", flt(frappe.db.get_value("Van Don", ten, "tien_thu_ho")), 0.0)
 
 
 @ca("v1162 thật: đơn đang giao thì ghi tay đã trả được, nhân viên giao hàng hết phải thu, không chứng từ kế toán; đã giao thì khoá; sửa nội dung vẫn khoá")

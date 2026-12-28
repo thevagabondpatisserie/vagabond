@@ -93,7 +93,8 @@ def _nhac_tra():
 	h = "2026-12-28 10h - 12h"
 	x = chong_nham.ghi_nhac("", h)
 	la("hai dấu độc lập", (chong_nham.can_nhac(x, h, "nhac_tra"), chong_nham.doc_chup(chong_nham.bo_nhac(chong_nham.ghi_nhac(x, h, "nhac_tra"), h, "nhac_tra"))), (True, {"nhac": h}))
-	la("đọc lại sau khoá", [n._con_viec(_D(shipper=s, trang_thai=t), v) for v, s, t in (("tra", A, "Đang giao"), ("tra", A, "Đã giao"), ("gan", A, "Chờ giao"), ("gan", "", "Chờ giao"))], [True, False, False, True])
+	la("đọc lại sau khoá", [n._con_viec(_D(shipper=s, trang_thai=t, tien_thu_ho=300000), v) for v, s, t in (("tra", A, "Đang giao"), ("tra", A, "Đã giao"), ("gan", A, "Chờ giao"), ("gan", "", "Chờ giao"))], [True, False, False, True])
+	la("tiền vừa về sau lúc đọc danh sách thì thôi nhắc", n._con_viec(_D(shipper=A, trang_thai="Đang giao", tien_thu_ho=0), "tra"), False)
 
 
 class _D(dict):

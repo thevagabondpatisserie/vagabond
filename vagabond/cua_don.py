@@ -323,6 +323,15 @@ def doc(ma):
 	return _doi(r) if r else None
 
 
+def ban_moi(o):
+	"""Khoá đơn ERP rồi đọc bản mới nhất. Nhịp đồng bộ đọc cả danh sách từ đầu lượt; tiền ghi vào đơn sau lúc đó thì bản
+	trên tay đã cũ, ghi tiếp xuống vận đơn là đè lại số phải thu cũ. Đơn Pancake: trả đúng bản đang có."""
+	ma = str((o or {}).get("id") or "").strip().upper()
+	if not la_ma(ma) or not frappe.db.sql("select name from `tab%s` where name=%%s for update" % DT, (ma,)):
+		return o
+	return _doi(frappe.get_doc(DT, ma, for_update=True))
+
+
 def tim(p):
 	"""Danh sách đơn ERP theo tham số của API Pancake: khoảng ngày giao, ngày cập nhật, ngày tạo, hoặc chữ tìm."""
 	dk, gt = [], []
