@@ -544,3 +544,8 @@
 - Máy đọc tin khách để gợi ý, chọn sẵn lý do, điền sẵn tài khoản hoàn; không tự huỷ đơn, không tự gửi tin khi Sales chưa bấm.
 - Huỷ không ghi sổ. Tiền trả lại vẫn qua hồ sơ hoàn, quản lý xác nhận, Kế toán chuyển. Tin gửi khách không hứa số hoàn.
 - `Vagabond Don Huy.da_nhan` chỉ là số trên sao kê vì phiếu thu lấy theo nó; phần trả thẻ, tiền mặt ở `tra_khac`. Hai phần hoàn hai đường, theo dõi riêng (`don_huy.tinh_hoan`): còn phần nào chưa hoàn thì đơn chưa rời danh sách. Ca chốt `thu_huy_don_1149` (khung và bench).
+
+## Ô Cần phân công gồm cả đơn chưa trả tiền (anh Việt chuyển lời Sales 28/12/2026 16:36, v1159)
+- Nguyên văn: "mục cần phân công e xin bao gồm các đơn chờ trả tiền luôn ạ để không bị miss đơn, cần phân công sẽ bao gồm tất cả đơn trong ngày luôn".
+- Trả tiền và phân công là hai việc riêng: đơn thiếu cả hai thì đếm và lọc ở cả hai ô; đã phân công mà tiền chưa về thì vẫn ở Chờ trả tiền. Một nguồn: `so_don_thuan.cac_o`, màn chỉ đọc `r.o`.
+- Đơn chưa phân công, còn 60 phút tới giờ thì máy báo điện thoại Sales trong ca, mỗi đơn một lần (`nhac_phan_cong`). Không vào nhóm Zalo, không tự phân công. Ca chốt `thu_can_phan_cong_1159` (khung và bench).

@@ -392,6 +392,7 @@ def danh_sach(tu=None, den=None):
 	for r in rows:
 		r["tre"] = 1 if t.tre_giao(r, hom_nay) else 0
 		r["nhom"] = t.nhom_viec(r)
+		r["o"] = t.cac_o(r)
 		gap = chong_nham.con_phut(r, hom_nay, phut_nay)
 		if gap is not None:
 			r["con_phut"] = gap

@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1159
+- Đơn hàng: sáu ô số nghĩa là gì
+- Đơn hàng: máy báo đơn sắp tới giờ chưa phân công
+Mới: Ô Cần phân công gồm mọi đơn chưa có người giao, kể cả đơn khách chưa trả tiền và đơn khách hẹn tự lấy. Phân công trước rồi thì đơn chưa trả vẫn ở ô Chờ trả tiền tới khi tiền về. | Đơn hàng: sáu ô số nghĩa là gì
+Mới: Còn 60 phút tới giờ giao mà đơn chưa phân công thì điện thoại của Sales đang trong ca nhận thông báo, mỗi đơn một lần. | Đơn hàng: máy báo đơn sắp tới giờ chưa phân công
+Việc Sales / Quầy: Mỗi sáng chỉ cần mở ô Cần phân công là thấy đủ đơn phải xếp người giao trong ngày. | Đơn hàng: sáu ô số nghĩa là gì
+
 ## v1158
 - Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi
 Mới: Hồ sơ thanh toán nhà cung cấp có mục Tiền đi từ, kế toán chọn được tài khoản chi, gồm tài khoản thấu chi. | Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi

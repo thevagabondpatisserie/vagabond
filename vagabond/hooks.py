@@ -1664,3 +1664,6 @@ scheduler_events.setdefault("cron", {}).setdefault("35 23 * * *", []).append("va
 # Hỏi khách xác nhận trước khi giao: nhắn mỗi 5 phút trong giờ; 07:05 báo Sales yêu cầu đổi khách gửi ban đêm (anh Việt 28/12/2026).
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.hoi_truoc_giao.quet")
 scheduler_events.setdefault("cron", {}).setdefault("5 7 * * *", []).append("vagabond.hoi_truoc_giao.bao_dem")
+
+# v1159: đơn sắp tới giờ mà chưa phân công thì báo Sales trong ca. Chỉ báo điện thoại, mỗi đơn một lần.
+scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("vagabond.nhac_phan_cong.quet")

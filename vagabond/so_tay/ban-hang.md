@@ -4186,13 +4186,14 @@ Từ khoá: cần xử lý, chờ trả tiền, cần phân công, khách tự l
 | Ô số | Đơn nào nằm ở đây |
 |---|---|
 | Cần xử lý | Không giao được, thiếu thông tin, chờ quầy xác nhận |
-| Chờ trả tiền | Chọn chuyển khoản hoặc thẻ mà tiền chưa về |
-| Cần phân công | Chưa có người giao, và đơn khách hẹn tự lấy chưa gắn điểm lấy |
+| Chờ trả tiền | Chọn chuyển khoản hoặc thẻ mà tiền chưa về, kể cả đơn đã phân công |
+| Cần phân công | Mọi đơn chưa có người giao hoặc chưa gắn điểm lấy, kể cả đơn chưa trả tiền |
 | Khách tự lấy | Đã gắn điểm lấy, chờ khách tới |
 | Đang giao | Đã có người giao hoặc đã gọi xe |
 | Đã giao | Xong |
 
 **Lưu ý**
+- Đơn chưa trả tiền mà chưa phân công được đếm ở cả hai ô, dòng đơn có đủ nút [[Phân công giao hàng]] và [[Mã QR]].
 - Cần chuẩn bị và Còn thu chỉ tính đơn chưa giao.
 - Đơn đã huỷ và chuyến chở hàng giữa các kho: chọn ở chip Trạng thái, chip Nguồn.
 
@@ -4222,6 +4223,22 @@ Khách chỉ biết mã của nơi khách đặt. Mã đó hiện trong chip tr�
 **Lưu ý**
 - Đơn gọi món tại bàn không giao đi nên không nằm trong danh sách. Ô tìm nói rõ điểm bán, bàn và số hoá đơn.
 
+## Đơn hàng: máy báo đơn sắp tới giờ chưa phân công
+Từ khoá: sót đơn, quên phân công, đơn chưa có người giao, thông báo điện thoại, nhắc phân công
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Bán hàng, ô Đơn hàng | [[Phân công giao hàng]] |
+
+**Các bước**
+1. Còn 60 phút tới khung giờ mà đơn chưa phân công, điện thoại nhận thông báo ghi số đơn và giờ sớm nhất.
+2. Bấm thông báo để mở Đơn hàng. Các đơn đó nằm đầu danh sách, có dòng đỏ ghi còn bao nhiêu phút.
+3. Bấm [[Phân công giao hàng]].
+
+**Lưu ý**
+- Báo cho Sales đang trong ca; không ai trong ca thì báo mọi Sales. Phải bật Thông báo trên điện thoại ở Cài đặt.
+- Mỗi đơn báo một lần, dời giờ thì báo lại. Đơn chưa trả tiền cũng được báo.
+
 ## Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
 Từ khoá: khách tự lấy, pickup, đổi cách nhận, đổi sang giao tận nơi, trả lại phí giao, trả lại tiền ship, thu thêm phí giao
 
@@ -4229,7 +4246,7 @@ Từ khoá: khách tự lấy, pickup, đổi cách nhận, đổi sang giao t�
 |---|---|---|
 | Sales, quản lý cửa hàng, Kế toán | Bán hàng, ô Đơn hàng | [[Phân công giao hàng]], [[Đổi điểm, đổi sang giao]], [[Chuyển lại tiền dư]] |
 
-Đơn hẹn tự lấy đã trả tiền nằm ở ô Cần phân công, gắn điểm lấy xong mới sang ô Khách tự lấy.
+Đơn hẹn tự lấy nằm ở ô Cần phân công, gắn điểm lấy xong mới sang ô Khách tự lấy.
 
 **Khách tới lấy như đã hẹn**
 1. Bấm [[Phân công giao hàng]], chọn dòng đầu, ví dụ Khách tự lấy tại 9TCV.
@@ -4237,7 +4254,7 @@ Từ khoá: khách tự lấy, pickup, đổi cách nhận, đổi sang giao t�
 **Khách tự lấy nay cần giao**
 1. Bấm [[Phân công giao hàng]], chọn Khách đổi ý, cần giao tận nơi. Đơn đã gắn điểm thì mở đơn, bấm [[Đổi điểm, đổi sang giao]].
 2. Thẻ Sửa đơn mở sẵn Giao tận nơi. Chọn địa chỉ, hệ thống tra phí giao, bấm Lưu.
-3. Còn thiếu tiền thì bảng mã QR tự mở, đơn ở Chờ trả tiền. Khách trả đủ thì đơn về Cần phân công để chọn người giao.
+3. Còn thiếu tiền thì bảng mã QR tự mở, đơn ở cả Chờ trả tiền và Cần phân công.
 
 **Khách giao tận nơi nay tự lấy**
 1. Bấm [[Phân công giao hàng]], chọn điểm lấy.
