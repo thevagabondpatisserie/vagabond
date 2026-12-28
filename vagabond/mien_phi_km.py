@@ -86,3 +86,79 @@ def gan_co(bao_phi, km_mien):
 	if not isinstance(bao_phi, dict):
 		return bao_phi
 	return dict(bao_phi, ngoai_km_mien_phi=not trong(bao_phi, km_mien))
+
+
+# ---------------------------------------------------------------- mức riêng của hộp theo mùa
+# 28/12/2026 (anh Việt chọn): hộp Tết miễn phí giao nội thành từ 5 hộp, bánh thường giữ mức tiền.
+# Đơn có cả hai thì đủ MỘT trong hai mức là miễn phí; tiền hộp không cộng vào mức tiền của bánh
+# thường. Khai ở bản ghi Mùa vụ, mục Miễn phí giao theo số hộp. Trang khách (kho/thuan.js
+# xetMienPhi) cùng luật. Chỉ xét lúc tạo đơn: đơn đã đặt giữ phí đã lưu.
+
+def hop_cua_mua(mua, km=None):
+	"""Mức miễn phí giao theo số hộp của một bản ghi Mùa vụ, hoặc None khi chưa khai đủ."""
+	if not mua:
+		return None
+	ma = str(mua.get("mp_ma_hang") or "").strip()
+	ten = " ".join(str(mua.get("mp_ten") or "").split())
+	try:
+		tu = int(mua.get("mp_tu_so") or 0)
+	except (TypeError, ValueError):
+		tu = 0
+	if not ma or not ten or tu <= 0:
+		return None
+	return {"ma": ma, "tu": tu, "ten": ten, "km": doc() if km is None else km}
+
+
+def hop_dang_ap():
+	"""Mức theo số hộp của mùa đang bán trên web. Đọc hỏng thì None, cửa cấu hình không được ngã."""
+	import frappe
+
+	try:
+		from vagabond import mua_vu
+
+		return hop_cua_mua(mua_vu.mua_cho_web())
+	except Exception:
+		frappe.log_error(title="Miễn phí giao theo số hộp: không đọc được Mùa vụ", message=frappe.get_traceback())
+		return None
+
+
+def loi_khai_hop(ma, so, ten, cac_ma):
+	"""THUẦN: câu báo khi khai thiếu mục Miễn phí giao theo số hộp. Rỗng là đủ hoặc để trống cả ba ô."""
+	ma, ten = str(ma or "").strip(), str(ten or "").strip()
+	try:
+		so = int(so or 0)
+	except (TypeError, ValueError):
+		so = 0
+	if not ma and not ten and not so:
+		return ""
+	if not ma or not ten or so <= 0:
+		return "Miễn phí giao theo số hộp: điền đủ Hộp được tính, Từ số hộp và Tên hiện trên web, hoặc để trống cả ba ô."
+	if ma not in set(cac_ma or ()):
+		return "Miễn phí giao theo số hộp: mã %s chưa có trong bảng sản phẩm của mùa." % ma
+	return ""
+
+
+def xet_hop(tien_banh, giam, dong, gia, hop):
+	"""THUẦN: (đủ số hộp chưa, tiền sau ưu đãi đem so với mức của bánh thường).
+
+	dong: [{variation_id, quantity}]; gia: {mã: giá}. Ưu đãi chia đều theo tiền cho hộp và bánh thường.
+	Không có hộp trong đơn, hoặc mùa không khai mức: trả đúng số cũ (tiền bánh trừ ưu đãi)."""
+	tien_banh, giam = int(tien_banh or 0), int(giam or 0)
+	so = tien_hop = 0
+	for h in dong or []:
+		if hop and h.get("variation_id") == hop["ma"]:
+			sl = int(h.get("quantity") or 0)
+			so += sl
+			tien_hop += sl * int((gia or {}).get(hop["ma"]) or 0)
+	if so <= 0:
+		return False, tien_banh - giam
+	thuong = max(0, tien_banh - tien_hop)
+	return so >= hop["tu"], thuong - (giam * thuong // tien_banh if tien_banh > 0 else 0)
+
+
+def cau_hop(hop, t):
+	"""THUẦN: câu khách đọc. t là hàm chữ của sổ nhãn (khoá, mặc định, tham số)."""
+	thay = {"ten": hop["ten"], "so": hop["tu"], "km": "%g" % float(hop.get("km") or 0)}
+	if float(hop.get("km") or 0) > 0:
+		return t("mp_hop_km", "{ten}: miễn phí giao nội thành từ {so} hộp, trong bán kính {km} km.", thay)
+	return t("mp_hop", "{ten}: miễn phí giao nội thành từ {so} hộp.", thay)

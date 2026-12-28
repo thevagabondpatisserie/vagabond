@@ -455,3 +455,9 @@
 - Chỉ bánh thành phẩm có công thức mặc định đã duyệt. Bánh còn ở kho khác thì thiếu phiếu chuyển, không làm thêm. Không ghi lùi ngày, không ghi âm kho.
 - Ghi theo công thức không đo được hao hụt, chỉ kiểm kê mới đo. Phiếu máy ghi không được tính là số bếp cân.
 - Một nguồn: `may_ghi_sx.py`. Ca chốt `thu_may_ghi_sx_1134` (khung và bench).
+
+## Trang hộp Tết và màu tiêu đề món (anh Việt 28/12/2026, v1136)
+- Tiêu đề món và tiêu đề mục trên nền đen của trang khách dùng xanh Robin, không dùng màu cam vì khó đọc. Màu cam còn ở nền nút, trạng thái và lời nhắc.
+- Hộp Tết Eau de Mùi miễn phí giao nội thành từ 5 hộp, nội thành là trong bán kính 7 km. Bánh thường giữ mức 1.000.000 đ.
+- Đơn có cả hai: đủ một trong hai mức là miễn phí, tiền hộp không cộng vào mức của bánh thường. Đơn đã đặt giữ phí cũ. Một nguồn: `mien_phi_km.xet_hop`, trang khách `xetMienPhi`. Ca chốt `thu_hop_tet_vi_phi_1135` (khung và bench).
+- Vị trong hộp hiện bằng thẻ có hình theo khung catalogue, chữ sửa ở Biên tập web. Mô tả giữ dấu xuống dòng như đã gõ.

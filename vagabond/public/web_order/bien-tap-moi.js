@@ -1416,6 +1416,7 @@
   function banhDangChon() { return BB && BB.banh.find(x => x.khoa === banhChon) || null; }
   /* v697: kem null là bánh đang theo bộ đồ kèm mặc định; mảng (kể cả rỗng) là Marketing đã chọn riêng. */
   function banSua(x) { return x ? {anh: x.anh.map(a => ({url: a.url})), mo_ta: x.mo_ta || '', tang: x.tang || '', di_ung: x.di_ung || '', bao_quan: x.bao_quan || '', seo_tieu_de: x.seo_tieu_de || '', seo_mo_ta: x.seo_mo_ta || '', duong_link: x.duong_link || '', hien: x.trang_thai === DANG_HIEN,
+    vi: (x.vi_hinh || []).map(v => ({ten: v.ten || '', luong: v.luong || '', mo_ta: v.mo_ta || '', anh: v.anh || ''})),
     kem: Array.isArray(x.kem_theo) ? x.kem_theo.map(e => ({ma: e.ma, size: e.size || ''})) : null} : null; }
   function moBanh(x) {
     banhChon = x ? x.khoa : ''; bBao = x && x.anh[0] && x.anh[0].cho_app ? CAU_ANH_APP : '';
@@ -1534,6 +1535,7 @@
       o('Mô tả', bSua.mo_ta, v => { bSua.mo_ta = v; }, {nhieuDong: true, dong: 5, ten: 'mo_ta_banh', chu: 'Vài câu khách đọc khi mở bánh.'}),
       o('Tầng hương vị', bSua.tang, v => { bSua.tang = v; }, {nhieuDong: true, dong: 5, ten: 'tang_banh', goi: 'Vỏ sô cô la đen - Dark chocolate shell', chu: 'Mỗi dòng một tầng: tên tầng - giải thích. Tối đa 12 dòng.'}));
     g.append(hai);
+    if (x.mua_vu) g.append(oTheVi());
     const haiThem = tao('div', 'bt-hai-cot');
     haiThem.append(
       o('Thành phần dễ gây dị ứng', bSua.di_ung, v => { bSua.di_ung = v; }, {nhieuDong: true, dong: 3, ten: 'di_ung_banh', goi: 'Sữa, trứng, gluten, các loại hạt', chu: 'Khách thấy dưới phần mô tả bánh. Để trống thì trang đặt bánh không hiện mục này.'}),
@@ -1567,6 +1569,40 @@
     const xem = tao('a', 'bt-nut', 'Xem như khách'); xem.href = '/banh'; xem.target = '_blank'; xem.rel = 'noopener';
     hang.append(luu, xem);
     g.append(hang);
+    return g;
+  }
+  /* 28/12/2026 (anh Việt): vị bánh trong hộp hiện bằng thẻ có hình trên trang khách, thay danh
+     sách chữ của ô Tầng hương vị. Chỉ bánh mùa vụ; không có thẻ thì trang giữ danh sách chữ. */
+  function oTheVi() {
+    const g = tao('div', 'bt-o bt-vi'); g.dataset.theVi = '1';
+    g.append(tao('span', 'bt-nhan', 'Thẻ vị bánh có hình'),
+      tao('span', 'bt-goi-y', 'Mỗi thẻ một vị, khách thấy thay cho danh sách ở ô Tầng hương vị. Mỗi thẻ cần tên và hình. Không có thẻ nào thì web hiện danh sách chữ như cũ. Tối đa 12 thẻ.'));
+    const ds = tao('div', 'bt-vi-ds');
+    bSua.vi.forEach((v, i) => {
+      const k = tao('div', 'bt-vi-the'); k.dataset.vi = String(i);
+      const nut = (chu, nhan, lam, an) => {
+        const b = tao('button', 'bt-nut nho', chu); b.type = 'button'; b.hidden = !!an; b.setAttribute('aria-label', nhan); b.title = nhan;
+        b.onclick = () => { if (choXong()) return; lam(); ve(); };
+        return b;
+      };
+      const doiCho = d => { const t = bSua.vi.splice(i, 1)[0]; bSua.vi.splice(i + d, 0, t); };
+      const hang = tao('div', 'bt-anh-nut');
+      hang.append(nut('◀', 'Đưa thẻ ' + (i + 1) + ' lên trước', () => doiCho(-1), i === 0),
+        nut('▶', 'Đưa thẻ ' + (i + 1) + ' ra sau', () => doiCho(1), i === bSua.vi.length - 1),
+        nut('Bỏ thẻ', 'Bỏ thẻ ' + (i + 1), () => { bSua.vi.splice(i, 1); }));
+      k.append(tao('b', '', 'Thẻ ' + (i + 1)),
+        o('Tên bánh', v.ten, t => { v.ten = t; }, {ten: 'vi_ten_' + i, goi: 'Bánh Xoài Me'}),
+        o('Số bánh và gram', v.luong, t => { v.luong = t; }, {ten: 'vi_luong_' + i, goi: '2 bánh, 35 g mỗi bánh'}),
+        o('Vỏ và nhân', v.mo_ta, t => { v.mo_ta = t; }, {ten: 'vi_mo_ta_' + i, nhieuDong: true, dong: 2, goi: 'Vỏ kiều mạch và Earl Grey, nhân xoài cát và me'}),
+        oAnh(v, () => {}, 'anh', 'Hình bánh', 'Hình nền trong suốt (PNG hoặc WebP), bánh nguyên và bánh cắt đôi.'), hang);
+      ds.append(k);
+    });
+    g.append(ds);
+    if (bSua.vi.length < 12) {
+      const them = tao('button', 'bt-nut vien', '+ Thêm thẻ vị'); them.type = 'button'; them.dataset.themVi = '1';
+      them.onclick = () => { if (choXong()) return; bSua.vi.push({ten: '', luong: '', mo_ta: '', anh: ''}); ve(); };
+      g.append(them);
+    }
     return g;
   }
   /* ------------------------------------------------ v697 kèm theo mỗi bánh
@@ -1703,7 +1739,7 @@
        mốc "đã lưu" sang bản máy chủ vừa nhận; không thay cả bản sửa. */
     const sua = bSua, gui = JSON.stringify(bSua);
     try {
-      BB = await api('luu', {khoa: khoaBanh, anh: sua.anh, mo_ta: sua.mo_ta, tang: sua.tang, di_ung: sua.di_ung, bao_quan: sua.bao_quan, seo_tieu_de: sua.seo_tieu_de, seo_mo_ta: sua.seo_mo_ta, duong_link: sua.duong_link, trang_thai: sua.hien ? DANG_HIEN : DA_AN,
+      BB = await api('luu', {khoa: khoaBanh, anh: sua.anh, mo_ta: sua.mo_ta, tang: sua.tang, di_ung: sua.di_ung, bao_quan: sua.bao_quan, seo_tieu_de: sua.seo_tieu_de, seo_mo_ta: sua.seo_mo_ta, duong_link: sua.duong_link, trang_thai: sua.hien ? DANG_HIEN : DA_AN, vi_hinh: sua.vi,
         kem_theo: Array.isArray(sua.kem) ? sua.kem : ''}, 'banh_web');
       if (B) B.banh_cho_anh = (BB.dem || {})[CHO_ANH] || 0;
       const x = BB.banh.find(y => y.khoa === khoaBanh) || null;

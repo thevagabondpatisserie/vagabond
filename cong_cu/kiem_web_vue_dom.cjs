@@ -1745,6 +1745,37 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth)<=390,'390 px không tràn');
     assert.deepEqual(loi,[]); await c.close();
   });
+  await test('T1135 hộp Tết: dải ảnh vuốt được, thẻ vị có hình thay danh sách chữ, mô tả giữ xuống dòng, tiêu đề xanh Robin, giỏ nói đúng mức 5 hộp', async()=>{
+    const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh',hasTouch:true,isMobile:true});
+    await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+    let mpHop={ma:'TETHOP01',tu:5,ten:'Hộp Tết Thử',km:7};
+    await c.route('**/api/method/vagabond.mua_vu.hang_theo_mua*',async r=>{ const q=await r.fetch({url:r.request().url().split('?')[0]+'?vgb_mua=tet'}); const d=await q.json(); d.message.mien_phi_hop=mpHop; await r.fulfill({response:q,json:d}); });
+    await c.route('**/api/method/vagabond.don_web.cau_hinh_web*',async r=>{ const q=await r.fetch(); const d=await q.json(); Object.assign(d.message,{mien_phi_tu:1000000,mien_phi_km:7,mien_phi_hop:mpHop}); await r.fulfill({response:q,json:d}); });
+    const p=await c.newPage(); const loi=[]; p.on('pageerror',e=>loi.push(e.message));
+    await p.goto(url+'/web_moi/banh#/in-season/tet-thu'); await p.locator('#sm-vi').waitFor(); await sleep(700); /* bảng trượt lên xong mới vuốt */
+    assert.equal(await p.locator('#sm-thumbs button').count(),3,'ba ảnh thì ba ô chọn');
+    const anh=()=>p.locator('#sm-img').getAttribute('src'); const dau=await anh();
+    const cdp=await c.newCDPSession(p);
+    const keo=async(x1,y1,x2,y2)=>{ await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x1,y:y1}]});
+      for(let i=1;i<=5;i++) await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x1+(x2-x1)*i/5,y:y1+(y2-y1)*i/5}]});
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]}); await sleep(150); };
+    await keo(320,180,90,184); assert.match(await anh(),/og-banh/,'vuốt trái sang ảnh kế');
+    await keo(90,180,320,184); assert.equal(await anh(),dau,'vuốt phải về ảnh trước');
+    await p.locator('#sm-thumbs button').nth(2).click(); assert.match(await anh(),/croquembouche/,'chạm ô nhỏ mở đúng ảnh');
+    assert.equal(await p.locator('#sm-vi .vi-the').count(),2); assert.equal(await p.locator('#sm-layers').count(),0,'có thẻ vị thì bỏ danh sách chữ');
+    assert.match(await p.locator('#sm-vi .vi-the').first().innerText(),/Bánh Thử Một\s+2 bánh, 35 g mỗi bánh\s+Vỏ vàng, nhân thử/);
+    await p.locator('#sm-vi img').first().scrollIntoViewIfNeeded(); await p.waitForFunction(()=>document.querySelector('#sm-vi img').naturalWidth>0);
+    assert.match(await p.locator('#sm-desc').innerText(),/Dòng một\.\nDòng hai\.\n\nĐoạn hai\./,'mô tả giữ dấu xuống dòng');
+    assert.equal(await p.locator('#sm-name').evaluate(e=>getComputedStyle(e).color),await p.locator('#sm-vi h2').evaluate(e=>getComputedStyle(e).color),'tiêu đề cùng màu xanh Robin');
+    assert.match(await p.locator('#sm-mp-hop').innerText(),/Hộp Tết Thử: miễn phí giao nội thành từ 5 hộp, trong bán kính 7 km\./);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth)<=390,'390 px không tràn');
+    await p.locator('#sm-cta').click(); await p.waitForURL(/#\/in-season$/); await p.locator('#bar .go').click(); await p.locator('#checkout.open').waitFor();
+    assert.match(await p.locator('#c-mp-hop').innerText(),/từ 5 hộp/);
+    /* Mùa không khai mức và giỏ hàng thường: không có dòng này. */
+    mpHop=null; await p.goto('about:blank'); await p.goto(url+'/web_moi/banh#/in-season/tet-thu'); await p.locator('#sm-cta').waitFor();
+    assert.equal(await p.locator('#sm-mp-hop').count(),0,'mùa không khai mức thì không có câu');
+    assert.deepEqual(loi,[]); await c.close();
+  });
   await test('L794 biên nhận trên iPhone: bảng Khác có logo ngân hàng (VPBank, HDBank) tải được, không app nào thiếu logo, dòng cao từ 44 px, 390 px không tràn', async()=>{
     const fs=require('node:fs');
     const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh',

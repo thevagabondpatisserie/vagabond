@@ -12,6 +12,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1136
+- Thẻ Bánh: thẻ vị bánh có hình cho hộp theo mùa
+- Miễn phí giao theo số hộp của mùa
+Mới: Trang hộp Tết hiện đủ ảnh, khách vuốt để xem, sáu vị bánh có hình. Marketing sửa chữ và hình của từng vị ở Biên tập web. | Thẻ Bánh: thẻ vị bánh có hình cho hộp theo mùa
+Mới: Hộp Tết Eau de Mùi miễn phí giao từ 5 hộp trong bán kính 7 km. Bánh khác giữ mức 1.000.000 đ, tiền hộp không cộng vào mức này. | Miễn phí giao theo số hộp của mùa
+Việc Marketing: Mở Biên tập web, thẻ Bánh, chọn hộp Tết, xem lại sáu thẻ vị và chỗ xuống dòng của ô Mô tả. | Thẻ Bánh: thẻ vị bánh có hình cho hộp theo mùa
+Việc Sales / Quầy: Đơn web từ 5 hộp Tết có dòng MIỄN PHÍ GIAO trong ghi chú thì không thu phí giao của khách. | Miễn phí giao theo số hộp của mùa
+
 ## v1135
 - Máy tự ghi sản xuất bánh mỗi đêm
 - Dữ liệu hao hụt: tin thứ Hai và báo cáo đủ danh sách
