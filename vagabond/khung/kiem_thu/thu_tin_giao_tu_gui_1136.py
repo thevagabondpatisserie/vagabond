@@ -149,3 +149,12 @@ def _doi_y():
 	la("đổi sang BE", chay(vd={"kenh": "BE"}), ("huy", 0))
 	la("đổi ra quầy", chay(vd={"diem_pickup": "Q3"}), ("huy", 0))
 	la("gọi xe khác", chay(vd={"booking_id": "AHA-9"}, **be), ("huy", 0))
+	la("BE đổi sang người của tiệm, vẫn Đang giao, chưa có mã xe", chay(vd={"kenh": "Shipper nội bộ", "shipper": "giao@thu.vn"}, **be), ("huy", 0))
+	la("BE đổi sang Grab: tin không nói sai hãng", chay(vd={"kenh": "Grab"}, **be), ("huy", 0))
+	la("khách tự lấy đổi điểm lấy: tin không chỉ sai cửa hàng", chay(vd={"diem_pickup": "Q1"}, **lay), ("huy", 0))
+	la("khách tự lấy vừa gỡ điểm lấy vì bánh trễ", chay(vd={"diem_pickup": ""}, **lay), ("huy", 0))
+	k = _kho_giao()
+	_them(k, 1, **be)
+	_quet(k)
+	k.bang["Van Don"]["VD-1"]["kenh"] = "Grab"
+	la("lượt quét sau xếp lại tin đúng hãng", (_quet(k)[0], k.hang_doi[0][1]["gia_tri"]["[Hãng xe]"]), (1, "Grab"))

@@ -199,9 +199,10 @@ def chu_xac_nhan(d, p, ht, o):
 	return soan("xac_nhan", ht, gt)
 
 
-def _con_giao(ma, vd, don, khoa):
+def _con_giao(ma, vd, don, khoa, gia_tri=None):
 	"""Vận đơn và đơn còn đáng nhận tin này không, đọc SAU khoá ngay trước lúc gửi (Codex #1121): trong lúc việc nền chờ,
-	Sales có thể đã huỷ đơn, chuyển về Tạm, rút phân công, gọi xe khác. Khoá đơn trước, Vận đơn sau; nhả khi gửi commit."""
+	Sales có thể đã huỷ đơn, chuyển về Tạm, rút phân công, gọi xe khác, đổi hãng, đổi điểm lấy.
+	Hãng xe và cửa hàng ghi trong tin phải còn đúng; sai thì thôi, lượt quét sau xếp lại tin đúng. Khoá đơn trước, Vận đơn sau; nhả khi gửi commit."""
 	from vagabond import hop_thu_don
 
 	frappe.db.commit()  # đọc sau khoá không dùng ảnh chụp cũ của giao dịch
@@ -212,12 +213,13 @@ def _con_giao(ma, vd, don, khoa):
 	if not v:
 		return False
 	if ma == "san_sang":
-		return v.trang_thai == "Chờ khách lấy"
+		diem = ten_cua_hang(v.diem_pickup)
+		return v.trang_thai == "Chờ khách lấy" and bool(v.diem_pickup) and (not diem or diem == (gia_tri or {}).get("[Cửa hàng]"))
 	if ma in ("goi_xe", "dang_giao", "sap_toi"):
 		if v.trang_thai != "Đang giao" or v.diem_pickup:
 			return False
 		if ma == "goi_xe":
-			return khoa_van_don(ma, v)[:60] == khoa
+			return khoa_van_don(ma, v)[:60] == khoa and (v.kenh or "") == (gia_tri or {}).get("[Hãng xe]")
 		return bool(v.shipper) and v.kenh not in T.KENH_HANG_XE
 	return True
 
@@ -252,7 +254,7 @@ def gui_su_kien(ma, ht, gia_tri, khoa, don=None, vd=None, don_giao=None):
 			return "huy"
 		if hop_thu_don.da_gui_tay(don, x):
 			return "da_co"
-	if vd and not _con_giao(ma, vd, don_giao, khoa):
+	if vd and not _con_giao(ma, vd, don_giao, khoa, gia_tri):
 		return "huy"
 	# Khoá hội thoại rồi mới đọc khoá gửi: hai lượt việc nền cùng lúc thì lượt sau thấy dòng của lượt trước.
 	frappe.db.sql("select name from `tab%s` where name = %%s for update" % hop_thu.DT_HT, ht)
