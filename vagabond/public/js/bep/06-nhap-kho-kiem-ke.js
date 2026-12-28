@@ -1998,7 +1998,7 @@ async function kkTem(i) {
     var go1 = await confirmSheet('Chưa điền hạn sử dụng', r.item_name + '\n\nTem in ra sẽ không có HSD. Điền hạn vào ô ngay phía trên rồi in lại sẽ đầy đủ hơn.', 'Cứ in không HSD');
     if (!go1) return;
   }
-  var nv = await promptSheet('In bao nhiêu tem cho ' + r.item_name + '?', 'Số tem, ví dụ 1');
+  var nv = await promptSheet('In bao nhiêu tem cho ' + r.item_name + '?', 'Số tem cần in', 'so', 1);
   if (nv === null) return;
   var n = Math.max(1, parseInt(nv, 10) || 1);
   /* Cua so nay mo o day chu khong doi toi sau khi luu phieu: sau vai await
