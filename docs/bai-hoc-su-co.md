@@ -3379,3 +3379,8 @@ kiểm vai cũ. `None` không phải là bị thu. Ca và đột biến giữ đ
 - Dính ở duyệt đợt dự chi, lập phiếu thu, ưu đãi và điểm tại bàn, xử hoá đơn ngày cũ và ghi sổ tại chỗ khi hàng đợi hỏng. `try/finally` trả lại tên người là chưa đủ.
 - Luật: trong lượt gọi của người dùng, đổi người bằng `vagabond.doi_nguoi.lam_thay`; gọi hàm việc nền tại chỗ thì bọc `giu_phien`. Ca `thu_doi_nguoi_1150` chặn chỗ mới gọi thẳng `frappe.set_user`.
 - Dấu hiệu nhận ra: người dùng bị văng đăng nhập NGAY SAU một nút duyệt hay lập phiếu, không phải sau thời gian dài không dùng.
+
+## Đổi tên cửa đọc của màn mà quên bộ kiểm bằng trình duyệt (29/12/2026, v1168)
+
+- Đổi API hay thêm hàm quyền vào một màn thì bench còn chạy `vagabond/khung/staging/*.cjs` sau hai lượt ca nghiệp vụ. Bộ này không nằm trong cổng máy, nên máy xanh, 1.240 ca bench xanh mà bước mở màn vẫn đỏ sau 30 phút.
+- Luật: trước khi đẩy, grep tên cửa vừa đổi trong `khung/staging/` và chạy các tệp không cần site: `thu_tai_van_don.cjs`, `thu_quyen_nen.cjs`, `do_the_cho_549.cjs`.
