@@ -28,7 +28,6 @@ frappe = gia_lap()
 from vagabond import tro_ly_tu_lieu_thuan as T  # noqa: E402
 
 DAY = os.path.dirname(os.path.abspath(__file__))
-MON = ["Panettone Classic", "Bûche Noël Chocolat", "Bánh Su Kem"]
 CAU_PAN = {"name": "CM-1", "chu_de": "bao_quan", "cau_khach": "Panettone bảo quản được bao lâu vậy shop",
 	"cau": "Dạ Panettone để nhiệt độ phòng 3 ngày, ngăn mát 7 ngày ạ. Chị dùng trong tuần là ngon nhất ạ."}
 CAU_QUAN = {"name": "CM-2", "chu_de": "thong_tin_quan", "cau_khach": "Tiệm mở cửa mấy giờ tới mấy giờ vậy",
@@ -39,7 +38,7 @@ CAU_QUAN = {"name": "CM-2", "chu_de": "thong_tin_quan", "cau_khach": "Tiệm m�
 def _do_giong():
 	dung("bỏ từ đệm", "shop" not in T.tu_chinh("Shop ơi bánh này để được bao lâu ạ"))
 	g, chung = T.do_giong("Panettone bảo quản bao lâu", "panettone bao quan duoc bao lau vay shop")
-	dung("không dấu vẫn giống (%.2f, %d)" % (g, chung), g >= T.GIONG_DUNG_LAI and chung >= 4)
+	dung("không dấu vẫn giống (%.2f, %d)" % (g, chung), g >= 0.6 and chung >= 4)
 	la("rỗng", T.do_giong("", "x y z"), (0.0, 0))
 
 
@@ -58,34 +57,39 @@ def _doi_xung():
 def _cau_dung_lai():
 	ds = [CAU_PAN, CAU_QUAN, {"name": "CM-3", "chu_de": "hoi_gia", "cau_khach": "Panettone bảo quản được bao lâu vậy shop",
 		"cau": "Dạ 780.000đ ạ"}]
-	x = T.cau_dung_lai("Panettone bảo quản bao lâu vậy em", 1, ds, "anh", MON)
+	x = T.cau_dung_lai("Panettone bảo quản bao lâu vậy em", 1, ds, "anh")
 	la("cùng món: dùng câu mẫu, đổi sang anh", (x or {}).get("cau"), CAU_PAN["cau"].replace("Chị", "Anh"))
 	la("chủ đề lấy từ câu mẫu", (x or {}).get("chu_de"), "bao_quan")
-	la("món khác (Bûche) không dùng câu Panettone", T.cau_dung_lai("Bûche Noël bảo quản bao lâu vậy em", 1, ds, "anh", MON), None)
-	la("hỏi chung không dùng câu về một món", T.cau_dung_lai("Bánh bảo quản được bao lâu vậy shop", 1, ds, "anh", MON), None)
-	la("khách nhắn hai tin liền: gọi AI", T.cau_dung_lai("Panettone bảo quản bao lâu vậy em", 2, ds, "anh", MON), None)
-	la("câu dài: gọi AI", T.cau_dung_lai("Panettone bảo quản bao lâu " + "x " * 100, 1, ds, "anh", MON), None)
-	la("chủ đề không tĩnh (hỏi giá) không dùng", T.cau_dung_lai("Panettone bảo quản bao lâu vậy em", 1, ds[2:], "anh", MON), None)
-	la("không đủ giống", T.cau_dung_lai("Panettone có ship Thủ Đức không", 1, ds, "anh", MON), None)
+	la("món khác (Bûche) không dùng câu Panettone", T.cau_dung_lai("Bûche Noël bảo quản bao lâu vậy em", 1, ds, "anh"), None)
+	la("hỏi chung không dùng câu về một món", T.cau_dung_lai("Bánh bảo quản được bao lâu vậy shop", 1, ds, "anh"), None)
+	la("khách nhắn hai tin liền: gọi AI", T.cau_dung_lai("Panettone bảo quản bao lâu vậy em", 2, ds, "anh"), None)
+	la("câu dài: gọi AI", T.cau_dung_lai("Panettone bảo quản bao lâu " + "x " * 100, 1, ds, "anh"), None)
+	la("chủ đề không tĩnh (hỏi giá) không dùng", T.cau_dung_lai("Panettone bảo quản bao lâu vậy em", 1, ds[2:], "anh"), None)
+	la("không đủ giống", T.cau_dung_lai("Panettone có ship Thủ Đức không", 1, ds, "anh"), None)
 	hoa = [CAU_PAN, dict(CAU_PAN, name="CM-9", cau="Dạ Panettone dùng trong 3 ngày ạ.")]
-	la("hai câu giống ngang nhau, chữ khác: không chọn", T.cau_dung_lai("Panettone bảo quản bao lâu vậy em", 1, hoa, "anh", MON), None)
+	la("hai câu giống ngang nhau, chữ khác: không chọn", T.cau_dung_lai("Panettone bảo quản bao lâu vậy em", 1, hoa, "anh"), None)
 	la("hai câu trùng chữ thì vẫn dùng", (T.cau_dung_lai("Panettone bảo quản bao lâu vậy em", 1, [CAU_PAN, dict(CAU_PAN, name="CM-8")],
-		"chị", MON) or {}).get("cau"), CAU_PAN["cau"])
-	la("không món: câu tiệm mở cửa", (T.cau_dung_lai("Tiệm mở cửa mấy giờ vậy ạ", 1, ds, "quý khách", MON) or {}).get("cau"), CAU_QUAN["cau"])
+		"chị") or {}).get("cau"), CAU_PAN["cau"])
+	la("không món: câu tiệm mở cửa", (T.cau_dung_lai("Tiệm mở cửa mấy giờ tới mấy giờ vậy ạ", 1, ds, "quý khách") or {}).get("cau"), CAU_QUAN["cau"])
 	# Codex #1122: số một chữ số (3 ngày, 7 ngày) phải được giữ và đối chiếu, không dùng câu 3 ngày cho câu hỏi 7 ngày.
 	ba = dict(CAU_PAN, cau_khach="Panettone bảo quản 3 ngày được không shop")
-	la("khác số ngày: gọi AI", T.cau_dung_lai("Panettone bảo quản 7 ngày được không", 1, [ba], "chị", MON), None)
+	la("khác số ngày: gọi AI", T.cau_dung_lai("Panettone bảo quản 7 ngày được không", 1, [ba], "chị"), None)
 	la("thêm số mà câu mẫu không có: gọi AI", T.cau_dung_lai("Panettone bảo quản 2 tuần được không shop", 1,
-		[dict(CAU_PAN, cau_khach="Panettone bảo quản được bao lâu tuần được không shop")], "chị", MON), None)
-	la("cùng số: dùng", (T.cau_dung_lai("Panettone bảo quản 3 ngày được không", 1, [ba], "chị", MON) or {}).get("cau"), CAU_PAN["cau"])
+		[dict(CAU_PAN, cau_khach="Panettone bảo quản được bao lâu tuần được không shop")], "chị"), None)
+	la("cùng số: dùng", (T.cau_dung_lai("Panettone bảo quản 3 ngày được không", 1, [ba], "chị") or {}).get("cau"), CAU_PAN["cau"])
 	# Codex #1122 vòng 2: cùng số, khác đơn vị (ngày, tuần) hay khác bất kỳ từ chính nào khách gõ thì gọi AI.
-	la("3 ngày khác 3 tuần: gọi AI", T.cau_dung_lai("Panettone bảo quản 3 tuần được không", 1, [ba], "chị", MON), None)
+	la("3 ngày khác 3 tuần: gọi AI", T.cau_dung_lai("Panettone bảo quản 3 tuần được không", 1, [ba], "chị"), None)
 	la("khách thêm từ chính câu mẫu không có (ngăn đông): gọi AI",
-		T.cau_dung_lai("Panettone bảo quản ngăn đông được bao lâu vậy shop", 1, [CAU_PAN], "chị", MON), None)
+		T.cau_dung_lai("Panettone bảo quản ngăn đông được bao lâu vậy shop", 1, [CAU_PAN], "chị"), None)
 	la("câu mẫu có điều kiện khách không nói (ngăn đông): gọi AI", T.cau_dung_lai("Panettone bảo quản được bao lâu vậy shop", 1,
-		[dict(CAU_PAN, cau_khach="Panettone bảo quản ngăn đông được bao lâu vậy shop")], "chị", MON), None)
+		[dict(CAU_PAN, cau_khach="Panettone bảo quản ngăn đông được bao lâu vậy shop")], "chị"), None)
+	# Codex #1122 vòng 3: chỉ một từ khác (chưa cắt / cắt, có / không) cũng là điều kiện khác. Luật: tập từ chính phải TRÙNG.
+	chua_cat = dict(CAU_PAN, cau_khach="Panettone chưa cắt bảo quản được bao lâu")
+	la("câu mẫu chưa cắt, khách hỏi đã cắt: gọi AI", T.cau_dung_lai("Panettone cắt rồi bảo quản được bao lâu", 1, [chua_cat], "chị"), None)
+	la("câu mẫu chưa cắt, khách hỏi cắt (dư đúng một từ): gọi AI", T.cau_dung_lai("Panettone cắt bảo quản được bao lâu", 1, [chua_cat], "chị"), None)
+	la("khách hỏi đúng chưa cắt: dùng", (T.cau_dung_lai("Panettone chưa cắt thì bảo quản được bao lâu ạ", 1, [chua_cat], "chị") or {}).get("cau"), CAU_PAN["cau"])
 	dung("giữ số một chữ số", {"3", "7"} <= T.tu_chinh("3 ngày hay 7 ngày"))
-	la("chưa rõ khách mà câu có chị: gọi AI", T.cau_dung_lai("Panettone bảo quản bao lâu vậy em", 1, ds, "quý khách", MON), None)
+	la("chưa rõ khách mà câu có chị: gọi AI", T.cau_dung_lai("Panettone bảo quản bao lâu vậy em", 1, ds, "quý khách"), None)
 
 
 @ca("v1131 câu gốc Gợi ý cho Sales: lấy câu hỏi phần còn thiếu giống chữ đã gửi nhất; Sales gõ câu khác hẳn hay gợi ý hỏng thì không ghi")
@@ -142,7 +146,7 @@ def _soan_dung_lai():
 	with um.patch.object(TL, "cau_mau_dung_lai", hong):
 		from vagabond import hop_thu_tro_ly as tl
 
-		la("đọc câu mẫu lỗi: trả None để gọi AI", tl._dung_lai([frappe._dict(chieu="Vào", noi_dung="x")], "anh", []), None)
+		la("đọc câu mẫu lỗi: trả None để gọi AI", tl._dung_lai([frappe._dict(chieu="Vào", noi_dung="x")], "anh"), None)
 
 
 def _gui(goi_y_luu, chu, goi_y=1, du_thao=None):

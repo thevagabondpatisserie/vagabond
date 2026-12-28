@@ -274,9 +274,7 @@ def khoi_so_tay(muc, chung=""):
 # trợ lý dùng thẳng câu đó, không gọi AI. Chủ đề cần số liệu sống (giá, còn bánh, ngày giao, đơn) KHÔNG dùng lại.
 CHU_DE_DUNG_LAI = ("bao_quan", "thong_tin_quan")
 DAI_HOI_DUNG_LAI = 160
-GIONG_DUNG_LAI = 0.6
 TU_CHUNG_TOI_THIEU = 3
-TU_DU_TOI_DA = 1
 # Từ đệm trong chữ KHÁCH gõ (bỏ dấu), không tính khi so câu. Đại từ khách gọi tiệm viết tách hai chữ cái để ca
 # thu_xung_ho (soi chuỗi hệ thống tự xưng) không nhầm đây là câu hệ thống nói.
 _TU_DEM = frozenset("a ah anh oi chi shop ben minh cho hoi voi nha nhe nhi e vay the la co khong ko k dc duoc "
@@ -287,11 +285,6 @@ def tu_chinh(chu):
 	"""THUẦN: tập từ chính của một câu (bỏ dấu, bỏ từ đệm và xưng hô), để so hai câu hỏi."""
 	# Codex #1122: số giữ cả một chữ số (3 ngày khác 7 ngày).
 	return {w for w in re.findall(r"[a-z0-9]+", t.bo_dau(chu)) if (len(w) >= 2 or w.isdigit()) and w not in _TU_DEM}
-
-
-def so_trong(chu):
-	"""THUẦN: tập các số trong câu (số ngày, số lượng, cỡ bánh) để không dùng lại câu mẫu khi số khác."""
-	return set(re.findall(r"\d+", str(chu or "")))
 
 
 def do_giong(a, b):
@@ -322,45 +315,26 @@ def doi_xung(cau, xung):
 	return _XUNG.sub(doi, cau)
 
 
-def tu_mon(ten_mon):
-	"""THUẦN: tập từ có trong tên món (để biết khách hỏi món nào)."""
-	ra = set()
-	for ten in ten_mon or []:
-		ra |= tu_chinh(ten)
-	return ra - _TU_CHUNG_MON
-
-
-# Từ có trong tên món nhưng không chỉ một món riêng (để "bánh" không làm hai câu hỏi khác món thành khác nhau).
-_TU_CHUNG_MON = frozenset("banh cake size cm hop set mini".split())
-
-
-def cau_dung_lai(hoi, so_tin_moi, ds, xung, ten_mon=()):
+def cau_dung_lai(hoi, so_tin_moi, ds, xung):
 	"""THUẦN: câu mẫu dùng thẳng cho tin khách này, hoặc None (gọi AI như thường).
 
 	hoi: chữ tin khách cuối; so_tin_moi: số tin khách từ câu tiệm gửi cuối (chỉ dùng lại khi khách hỏi đúng một
 	câu); ds: [{name, chu_de, cau, cau_khach}] câu mẫu đã duyệt; xung: cách gọi khách (tin_tu_dong.xung_cua).
-	ten_mon: tên các món đang bán. Hai câu hỏi phải nhắc ĐÚNG cùng các món và cùng các số, mọi từ chính khách gõ phải có trong câu đã duyệt (Codex #1122) (hỏi Bûche thì không dùng câu trả
-	lời về Panettone, hỏi chung thì không dùng câu về một món). Chọn câu có câu khách giống nhất (từ GIONG_DUNG_LAI, ít nhất TU_CHUNG_TOI_THIEU từ chung); hai câu giống
+	Hai câu hỏi phải có ĐÚNG cùng các từ chính (bỏ dấu, từ đệm, xưng hô), nên cùng món, cùng số, cùng điều kiện (Codex #1122) (hỏi Bûche thì không dùng câu trả
+	lời về Panettone, hỏi chung thì không dùng câu về một món). Câu hỏi cần ít nhất TU_CHUNG_TOI_THIEU từ chính; nhiều câu mẫu cùng khớp
 	ngang nhau mà chữ khác nhau thì không chọn."""
 	hoi = str(hoi or "").strip()
 	if so_tin_moi != 1 or not hoi or len(hoi) > DAI_HOI_DUNG_LAI or so_tai_khoan_trong(hoi):
 		return None
-	mon = tu_mon(ten_mon)
-	mon_hoi = tu_chinh(hoi) & mon
-	so_hoi = so_trong(hoi)
+	chinh = tu_chinh(hoi)
 	tot, nhat = [], -1.0
 	for x in ds or []:
 		if x.get("chu_de") not in CHU_DE_DUNG_LAI or not str(x.get("cau") or "").strip():
 			continue
 		g, chung = do_giong(hoi, x.get("cau_khach"))
-		mau = tu_chinh(x.get("cau_khach"))
-		if mau & mon != mon_hoi or so_trong(x.get("cau_khach")) != so_hoi:
-			continue
-		# Codex #1122 vòng 2: mọi từ chính khách gõ phải có trong câu khách đã duyệt (3 tuần không dùng câu 3 ngày,
-		# hỏi ngăn đông không dùng câu chung), và câu đã duyệt dư tối đa TU_DU_TOI_DA từ (dư "ngăn đông" là điều kiện khác).
-		if not tu_chinh(hoi) <= mau or len(mau - tu_chinh(hoi)) > TU_DU_TOI_DA:
-			continue
-		if g < GIONG_DUNG_LAI or chung < TU_CHUNG_TOI_THIEU:
+		# Codex #1122 vòng 1 tới 3 (số ngày, ngày với tuần, ngăn đông, chưa cắt với cắt): một từ chính khác là một điều
+		# kiện khác. Chỉ dùng lại khi tập từ chính của hai câu TRÙNG hẳn (chỉ khác từ đệm, xưng hô, dấu); không thì gọi AI.
+		if tu_chinh(x.get("cau_khach")) != chinh or chung < TU_CHUNG_TOI_THIEU:
 			continue
 		if g > nhat:
 			tot, nhat = [x], g
