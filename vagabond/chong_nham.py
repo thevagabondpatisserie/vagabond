@@ -123,21 +123,22 @@ def ghi_chup(cu, viec, anh, **them):
 	return json.dumps(ra, ensure_ascii=False) if ra else ""
 
 
-def can_nhac(cu, hen):
-	"""Đơn hẹn lúc này (ngày và giờ) đã nhắc Sales phân công chưa. Dời giờ thì nhắc lại một lần."""
-	return doc_chup(cu).get("nhac") != hen
+def can_nhac(cu, hen, viec="nhac"):
+	"""Đơn hẹn lúc này (ngày và giờ) đã nhắc Sales chưa. Dời giờ thì nhắc lại một lần.
+	viec: nhac (chưa phân công) hay nhac_tra (khách chưa trả tiền), hai việc nhắc riêng."""
+	return doc_chup(cu).get(viec) != hen
 
 
-def ghi_nhac(cu, hen):
+def ghi_nhac(cu, hen, viec="nhac"):
 	"""Ghi đã nhắc, giữ nguyên các bản chụp khác."""
-	return json.dumps(dict(doc_chup(cu), nhac=hen), ensure_ascii=False)
+	return json.dumps(dict(doc_chup(cu), **{viec: hen}), ensure_ascii=False)
 
 
-def bo_nhac(cu, hen):
+def bo_nhac(cu, hen, viec="nhac"):
 	"""Chưa máy nào nhận được tin của giờ hẹn này: bỏ dấu để lượt sau nhắc lại. Dấu của giờ hẹn khác giữ nguyên."""
 	ra = doc_chup(cu)
-	if ra.get("nhac") == hen:
-		del ra["nhac"]
+	if ra.get(viec) == hen:
+		del ra[viec]
 	return json.dumps(ra, ensure_ascii=False) if ra else ""
 
 
@@ -244,6 +245,21 @@ def con_phut(r, hom_nay, phut_nay):
 	if "gan" not in (r.get("o") or [r.get("nhom")]) or r.get("nguon") not in NGUON_GIAO or str(r.get("ngay") or "")[:10] != str(hom_nay)[:10]:
 		return None
 	if v.get("shipper") or v.get("booking_id"):
+		return None
+	phut = phut_gio(r.get("gio"))
+	if phut == 9999 or phut - phut_nay > GAP_PHUT:
+		return None
+	return phut - phut_nay
+
+
+def con_phut_tra(r, hom_nay, phut_nay):
+	"""Như con_phut, cho đơn khách giao tận nơi hôm nay mà tiền chưa về, đã phân công hay chưa (anh Việt 28/12/2026).
+	Đơn tự lấy (quầy thu lúc khách tới) thì không nhắc; đơn tiền mặt không mang cho_tt. Đừng dựa vào r["thu"]: đơn chuyển khoản
+	chưa trả thì vận đơn cũng ghi đủ số phải thu."""
+	v = r.get("vdo") or {}
+	if r.get("tt") != "cho_tt" or "tra" not in (r.get("o") or [r.get("nhom")]) or r.get("nguon") not in NGUON_GIAO:
+		return None
+	if str(r.get("ngay") or "")[:10] != str(hom_nay)[:10] or r.get("tu_lay") or v.get("diem_pickup"):
 		return None
 	phut = phut_gio(r.get("gio"))
 	if phut == 9999 or phut - phut_nay > GAP_PHUT:

@@ -2227,31 +2227,61 @@ Ba ô ở từng dòng sản phẩm quyết bánh hiện thế nào ở tab In s
 - Nhãn size có chữ Mini thì web ghi Hộp màu xanh turquoise, không thì Hộp màu nâu champagne.
 - Đơn có cả Panettone và Bûche theo lịch của Panettone. Ngày nhận không quá ngày kết thúc mùa.
 
-## Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên
-Từ khoá: hộp tết, eau de mùi, hộp bánh dứa, khăn bandana, tặng khăn, 150 đơn đầu tiên, quà tặng kèm, đơn đầu tiên, bánh mùa trước, in season
+## Hộp quà Tết trên web: tên hộp và lịch nhận
+Từ khoá: hộp tết, eau de mùi, hộp bánh dứa, khăn bandana, bánh mùa trước, in season
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Marketing | Desk, bản ghi Vagabond Mua Vu của mùa đang bán | Save |
 | Sales, đóng gói | Vận đơn; Kiểm bánh theo mùa | Chỉ xem |
 
-**Khai quà cho đơn đầu tiên**
-1. Mở bản ghi mùa, mục [[Quà cho đơn đầu tiên]].
-2. Điền [[Tên quà]] đúng chữ đang đăng trên web, chọn [[Bánh được tặng quà]].
-3. Điền [[Số đơn được tặng]] và [[Đặt trước ngày]]. Ghi 30/12 thì đơn đặt tới hết ngày 29/12 được tặng.
-
-**Máy tự làm**
-- Đếm chung đơn web và đơn Sales lên theo giờ đặt, tính cả đơn đã có, bỏ đơn huỷ.
-- Đơn được tặng có dòng Tặng khăn bandana ở ghi chú và ghi chú in. Sales đừng gõ thêm.
-- Đơn Pancake vừa sửa thì máy chờ 10 phút yên rồi mới ghi. Đơn huỷ mở lại khi đã hết suất thì máy gỡ dòng này.
-- Đơn huỷ hoặc bỏ hộp thì suất sang đơn đặt sớm nhất còn chờ.
-- Đủ số đơn hoặc hết hạn thì web tự bỏ câu nhắc quà, trong vài phút.
-- Đầu màn Kiểm bánh theo mùa hiện số đơn đã tặng.
+**Quà kèm hộp**
+- Khai ở màn Khuyến mãi, xem mục Quà tặng máy tự thêm vào đơn đặt.
+- Đầu màn Kiểm bánh theo mùa hiện số lượt đã tặng.
 
 **Tên hộp và lịch nhận**
 - Đổi tên hộp ở ô [[Nhóm trên web]]. Link cũ vẫn mở đúng hộp.
 - Hộp muốn nhận theo thứ như Panettone thì chọn loại Panettone. Web vẫn gọi đúng tên hộp.
 - Bánh mùa trước hệ thống tự kéo vào bảng không lên web cho tới khi nhập Bếp làm, Nhà in giao, Nhóm hoặc Loại Panettone, Bûche.
+
+## Quà tặng máy tự thêm vào đơn đặt
+Từ khoá: quà tặng, tặng món, mua x tặng y, mua 1 tặng 1, quà kèm đơn, khăn tặng, khăn bandana, 150 đơn đầu tiên, hết quà, hàng tặng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý Sales, Marketing | Khuyến mãi | [[Máy tự thêm vào đơn đặt]] |
+| Sales | Tạo đơn, Sửa đơn | Chỉ xem |
+
+**Khai chương trình**
+1. Màn Khuyến mãi, tạo chương trình, chọn cách thức Tặng món hoặc Mua X tặng Y.
+2. Thêm món Điều kiện (khách phải mua) và món Ưu đãi (được tặng). Tặng theo giá trị đơn thì điền hoá đơn tối thiểu.
+3. Bật [[Máy tự thêm vào đơn đặt]].
+4. Điền ngày kết thúc và tổng số lượt, bật chương trình, bấm Lưu.
+
+**Khác nhau:** Tặng món cho mỗi đơn một phần. Mua X tặng Y đủ bao nhiêu bộ tặng bấy nhiêu.
+
+**Sales**
+- Chọn món khách mua, dưới mục Món tự hiện quà 0 đ và số lượt còn.
+- Không cần thêm món quà, không giảm giá tay. Lỡ thêm thì máy đổi món đó sang 0 đ. Thêm lần nữa là khách mua thêm, có tính tiền.
+- Quà vừa hết lượt lúc bấm Tạo đơn: món đã đổi trở lại dòng tính tiền, máy báo và chưa tạo đơn. Khách không mua thì bỏ món đó, rồi bấm Tạo đơn lại.
+- Sửa đơn đã lên mà thẻ báo đang tính tiền món quà: bấm Bỏ ra nếu khách không mua thêm.
+
+**Máy tự làm**
+- Đơn web và đơn Sales có quà ngay lúc lưu. Hết lượt, hết hạn thì ngừng.
+- Đơn huỷ hoặc bỏ món phải mua thì trả lượt. Đơn đã có quà giữ quà.
+- Có điền chữ gọi quà trên web thì hết quà web tự bỏ câu đó.
+
+## Quà tặng kèm đơn trên hoá đơn và sổ kho
+Từ khoá: hoá đơn có quà tặng, dòng 0 đồng, chi phí biếu tặng, hạch toán quà tặng, trừ kho quà, 64181
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Hoá đơn bán | Chỉ xem |
+
+- Món quà nằm trên hoá đơn bán với giá 0 đ, giữ nguyên dòng này khi ghi sổ.
+- Ghi sổ thì kho trừ món quà, giá mua vào [[Tài khoản chi phí biếu tặng]] trong Cài đặt. Món bán vẫn vào 632.
+- Chưa khai tài khoản này thì giá món quà vào 632.
+- Đơn cũ bên Pancake đang giữ lượt: món quà tự có khi lập hoá đơn.
 
 ## Bánh mùa Giáng sinh trên web: sốt chấm và lịch nhận
 Từ khoá: sốt chấm, sốt panettone, sốt trứng muối, pastry cream, 2 hũ, lịch nhận panettone, thứ 2 4 6, đặt trước 3 ngày, bûche đặt trước 2 ngày, cài đặt mùa vụ
@@ -4240,6 +4270,41 @@ Từ khoá: sót đơn, quên phân công, đơn chưa có người giao, thông
 - Báo cho Sales đang trong ca; không ai trong ca thì báo mọi Sales. Phải bật Thông báo trên điện thoại ở Cài đặt.
 - Mỗi đơn báo một lần, dời giờ thì báo lại; lần báo nào chưa tới được điện thoại nào thì 15 phút sau báo lại. Đơn chưa trả tiền cũng được báo.
 
+## Đơn hàng: gợi ý sẵn người giao, hãng xe
+Từ khoá: gợi ý phân công, giao cho ai, chọn nhân viên giao hàng, chọn hãng xe, đặt BE hay nhân viên
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Bán hàng, ô Đơn hàng | [[Phân công giao hàng]] |
+
+**Các bước**
+1. Đơn cần phân công có dòng Gợi ý, ghi một hoặc hai cái tên.
+2. Bấm [[Phân công giao hàng]]. Gợi ý đứng đầu bảng, có ghi lý do.
+3. Bấm đúng tên là phân công xong. Muốn chọn người khác thì kéo xuống dưới.
+
+**Lưu ý**
+- Hệ thống dựa vào: ai đang trong ca, ai đang giữ đơn gần đó cùng giờ, phường nào ai hay giao, khung giờ nào tiệm thường đặt xe.
+- Nhân viên giao hàng phải chấm công vào ca thì mới có tên trong gợi ý.
+- Chỉ có ở đơn giao tận nơi trong hôm nay. Đơn chưa đủ căn cứ thì không có dòng Gợi ý, phân công như cũ.
+- Hệ thống không tự phân công. Chọn BE, Grab, Lalamove thì vẫn phải tự đặt xe trên app của hãng.
+
+## Đơn hàng: nhắc gửi lại mã QR khi gần giờ giao
+Từ khoá: khách chưa trả tiền, chưa chuyển khoản, nhắc khách trả tiền, gửi lại mã QR, gần giờ giao
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Bán hàng, ô Đơn hàng | [[Mã QR]], [[Gửi lại mã QR]] |
+
+**Các bước**
+1. Còn 90 phút tới khung giờ mà khách chưa trả tiền, điện thoại nhận thông báo ghi số đơn chưa trả.
+2. Mở ô Chờ trả tiền. Đơn cần nhắc có dòng đỏ ghi còn bao nhiêu phút.
+3. Bấm [[Mã QR]] hoặc [[Gửi lại mã QR]], chép link gửi khách hoặc bấm [[Gửi khách qua Zalo]].
+
+**Lưu ý**
+- Hệ thống chỉ nhắc Sales, không tự nhắn khách. Mỗi đơn nhắc một lần, dời giờ thì nhắc lại.
+- Không nhắc đơn thu tiền khi giao và đơn khách tự lấy.
+- Đơn cũ lên từ Pancake không có nút mã QR ở đây: nhắn khách trong khung chat.
+
 ## Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
 Từ khoá: khách tự lấy, pickup, đổi cách nhận, đổi sang giao tận nơi, trả lại phí giao, trả lại tiền ship, thu thêm phí giao
 
@@ -4435,7 +4500,7 @@ Nút này hiện khi quản trị đã bật "Bỏ Pancake, lên đơn trong ERP
 - Đơn có ngay ở Đơn hàng, Kiểm bánh. Bấm hai lần vẫn chỉ ra một đơn.
 - Thẻ tự lưu nháp cho từng Sales. Lỡ thoát thì bấm lại [[+ Tạo đơn]], chữ còn đủ.
 - Khách trả ở quầy: Thu ngân tìm mã đơn ở thẻ Thu tại quầy rồi thu, Sales không ghi thêm gì.
-- Khách trả thẳng cho Sales, hay chuyển khoản quên ghi mã: mở đơn, bấm Ghi đã trả. Số này để nhân viên giao hàng biết còn thu bao nhiêu, không thay phiếu thu của Kế toán. Ghi nhầm thì bấm lại để sửa.
+- Khách trả thẳng cho Sales, hay chuyển khoản quên ghi mã: mở đơn, bấm Ghi đã trả. Số này để nhân viên giao hàng biết còn thu bao nhiêu, không thay phiếu thu của Kế toán. Ghi nhầm thì bấm lại để sửa. Đơn đang giao vẫn ghi được, đã giao xong thì báo Kế toán.
 
 ## Mỗi đơn một số tài khoản riêng: khách xoá nội dung vẫn khớp tiền
 Từ khoá: số tài khoản riêng, tài khoản ảo, VA, mã QR của đơn, khách sửa nội dung, khách xoá nội dung, hết số, SePay

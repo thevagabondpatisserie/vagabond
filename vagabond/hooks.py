@@ -1055,6 +1055,8 @@ doc_events["Sales Invoice"]["on_submit"] = ([_cu_dw] if isinstance(_cu_dw, str) 
 	# v762: hoá đơn đơn chat, đơn quầy (không phải đơn web) báo Meta lượt mua thật,
 	# chỉ kèm số điện thoại đã băm; hai công tắc trong Cài đặt, mặc định tắt.
 	"vagabond.meta_don_that.khi_ghi_so_hoa_don",
+	# v1161: nối lượt quà tặng kèm của đơn với hoá đơn. Một câu cập nhật có chỉ mục, nuốt mọi lỗi.
+	"vagabond.qua_tang_don.khi_ghi_so_hoa_don",
 ]
 del _cu_dw
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.don_web.doi_soat_tu_dong")

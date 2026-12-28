@@ -323,6 +323,18 @@ def mon_cua(p):
 		"ngay": str(p.get("ngay") or "")[:10], "khung_gio": p.get("khung_gio") or "", "tai_quay": 1 if p.get("tai_quay") else 0}
 
 
+def them_qua(don, ma_don):
+	"""v1161: món quà máy thêm vào đơn ERP (chương trình tặng kèm) cũng hiện cho khách soát. Đọc hỏng thì khách vẫn trả tiền
+	được, chỉ thiếu dòng quà."""
+	from vagabond import qua_tang_don
+
+	try:
+		don["mon"] += [{k: m[k] for k in ("ten", "sl", "anh")} for m in qua_tang_don.mon_theo_don([ma_don]).get(ma_don) or []]
+	except Exception:
+		frappe.log_error(title="Trang đơn: chưa đọc được món quà của đơn", message=frappe.get_traceback())
+	return don
+
+
 def _don_cua_chat(ma_don):
 	"""Món và giờ nhận của đơn lên từ Chat tư vấn khách, cho khách soát lại trên trang thanh toán.
 	Không trả địa chỉ, số điện thoại. Đơn không từ chat hoặc đọc hỏng thì rỗng, trang vẫn chạy."""
@@ -332,7 +344,7 @@ def _don_cua_chat(ma_don):
 		x = frappe.get_all(hop_thu_don.DT, filters={"ma_don": str(ma_don or ""), "trang_thai": "Đã lên đơn"},
 			fields=["name", "du_lieu"], order_by="gui_luc desc", limit_page_length=1)
 		p = hop_thu_don._du_lieu(x[0]) if ma_don and x else {}
-		return mon_cua(p)
+		return them_qua(mon_cua(p), ma_don) if p else mon_cua(p)
 	except Exception:
 		frappe.log_error(title="Trang thanh toán: chưa đọc được món của đơn", message=frappe.get_traceback())
 		return {}

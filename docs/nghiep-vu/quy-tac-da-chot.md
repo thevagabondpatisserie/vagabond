@@ -505,6 +505,14 @@
 - Ca chốt `thu_tin_giao_tu_gui_1136` (khung và bench).
 - Đơn web chỉ có số điện thoại nên gửi tin Zalo theo mẫu, chỉ cho số người đặt; đơn Pancake thì không (anh Việt chọn trên thẻ 28/12/2026 11:35, v1141). Ca chốt `thu_tin_giao_web_1141`.
 
+## Quà tặng kèm đơn đặt là chương trình Khuyến mãi, máy tự thêm thành món 0 đ (anh Việt 28/12/2026 17:02 tới 17:30, v1161)
+- Nguyên văn: "máy sẽ tự đếm rồi tự cộng, chứ nghĩ sao làm tay thế này", "Nó phải thành một món chứ. Nó cũng có giá mua vào và được hạch toán như hàng tặng mà", "Sao cái này mà cũng cần phải deploy hả em? Rồi sau này muốn làm như vậy thì lại phải chờ em à?", "thực ra nó chỉ đơn giản là quà tặng... Phải làm những cái gì mang tính phổ quát chứ".
+- Một chỗ khai: màn Khuyến mãi trong app, Tặng món hoặc Mua X tặng Y, nút Máy tự thêm vào đơn đặt. Không khai ở mùa, không khai trên Desk, không viết riêng cho một món.
+- Đơn web và đơn Sales qua chung một cửa `cua_don`, quà vào đơn ngay lúc lưu. Sales không thêm món, không giảm tay. Lỡ thêm ở đơn mới thì máy đổi món đó sang 0 đ, không vừa tính tiền vừa tặng (anh Việt 28/12/2026 17:56: "Vẫn hiện giá tiền"). Quà không bao giờ chặn đơn. Riêng món Sales tự thêm đã đổi sang quà mà lượt cuối vừa hết lúc bấm Tạo đơn: máy trả món về dòng tính tiền và dừng đúng một lần cho Sales chọn, vì tiền khách trả khác đi. Đơn đã ghi sổ hoá đơn thì phần quà không đổi nữa.
+- Tặng món: mỗi đơn một phần. Mua X tặng Y: theo bộ. Đơn đã có quà thì giữ dù chương trình hết hạn; huỷ hoặc bỏ món phải mua thì trả lượt.
+- Ghi sổ hoá đơn: trừ kho món quà, giá mua vào Tài khoản chi phí biếu tặng trong Cài đặt, cùng ô với đơn Hàng tặng. Món bán vẫn vào 632.
+- Ca chốt `thu_qua_tang_1161` (khung và bench).
+
 ## Đơn mua: mỗi kho nhận một đơn (anh Việt 28/12/2026, v1144)
 - Nguyên văn: "cần ghi chú được kho nhận ở trên PO". Thu mua cần đơn tách theo chi nhánh để nhà cung cấp giao đúng địa chỉ.
 - Gom yêu cầu mua chốt một nhà cung cấp mà hàng về nhiều kho thì lập mỗi kho một đơn (`gom_mua.chot`). Đơn có sẵn nhiều kho thì bản in ghi kho dưới từng món (`in_don_mua.vgb_kho_giao`). Ca chốt `thu_gom_theo_kho_1142` (khung và bench).
@@ -549,3 +557,9 @@
 - Nguyên văn: "mục cần phân công e xin bao gồm các đơn chờ trả tiền luôn ạ để không bị miss đơn, cần phân công sẽ bao gồm tất cả đơn trong ngày luôn".
 - Trả tiền và phân công là hai việc riêng: đơn thiếu cả hai thì đếm và lọc ở cả hai ô; đã phân công mà tiền chưa về thì vẫn ở Chờ trả tiền. Một nguồn: `so_don_thuan.cac_o`, màn chỉ đọc `r.o`.
 - Đơn chưa phân công, còn 60 phút tới giờ thì máy báo điện thoại Sales trong ca, mỗi đơn một lần (`nhac_phan_cong`). Không vào nhóm Zalo, không tự phân công. Ca chốt `thu_can_phan_cong_1159` (khung và bench).
+
+## Gợi ý người giao, nhắc gửi lại mã QR (anh Việt 28/12/2026 16:59, v1162)
+- Nguyên văn: "Gợi ý sẵn người giao hoặc hãng xe cho từng đơn, mình chỉ bấm xác nhận", "Gần giờ giao mà khách chưa trả thì nhắc Sales gửi lại mã QR", "Ok. Làm luôn các ý này".
+- Gợi ý tính một nơi `goi_y_giao.py`, tối đa hai tên kèm lý do, đứng đầu bảng phân công. Không tự phân công: thử lại trên đơn cũ thì gợi ý đầu chỉ trùng người Sales chọn khoảng 4 trên 10 đơn.
+- Nhắc trả tiền dùng chung cách báo với nhắc phân công (`nhac_phan_cong.VIEC`), dấu riêng `nhac_tra`. Nhắc Sales, không tự nhắn khách.
+- Anh Việt chọn 28/12/2026 17:30 "Cho ghi khi đang giao": đơn đang giao vẫn ghi tay "đã trả" và lấy mã QR được. Nội dung đơn vẫn khoá; đã giao, đã huỷ, đã ghi sổ hoá đơn thì khoá cả hai. Một nguồn: `don_erp_thuan.ly_do_khoa_tra`.

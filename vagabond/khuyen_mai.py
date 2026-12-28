@@ -297,8 +297,9 @@ def _la_sdt_nhan_vien(sdt):
 
 # ------------------------------------------------------------ han muc dung
 
-def _dem_da_dung(ma_ctkm, ngay=None, thu_ngan=None, sdt=None):
-	"""Dem so lan mot chuong trinh da duoc ap - de chan vuot han muc."""
+def _dem_da_dung(ma_ctkm, ngay=None, thu_ngan=None, sdt=None, khoa=False):
+	"""Dem so lan mot chuong trinh da duoc ap - de chan vuot han muc.
+	khoa (v1161): đếm bằng lượt đọc có khoá, thấy cả lượt vừa ghi sau khi giao dịch này mở."""
 	# Codex #460 (QT-20): lượt đã trả (đơn web bị từ chối hoặc huỷ) giữ lại để
 	# tra, nhưng không còn tính vào hạn mức.
 	loc = {"ctkm": ma_ctkm, "da_tra": 0}
@@ -311,29 +312,32 @@ def _dem_da_dung(ma_ctkm, ngay=None, thu_ngan=None, sdt=None):
 		if not so:
 			return 0
 		loc["sdt"] = so
+	if khoa:
+		return cint(frappe.db.sql("select count(*) from `tabVagabond CTKM Su Dung` where %s for update"
+			% " and ".join("ifnull(da_tra, 0) = %s" if k == "da_tra" else "`%s` = %%s" % k for k in loc), tuple(loc.values()))[0][0])
 	try:
 		return frappe.db.count("Vagabond CTKM Su Dung", loc)
 	except Exception:
 		return 0
 
 
-def _hop_han_muc(km, sdt=None, ngay=None):
+def _hop_han_muc(km, sdt=None, ngay=None, khoa=False):
 	"""Tra (duoc_hay_khong, ly_do). Day la lop chan gian lan quan trong nhat:
 	mot chuong trinh giam sau ma khong co han muc thi mot thu ngan co the bam
 	ca tram lan trong mot ca."""
 	ma = km["name"]
 	ngay = ngay or nowdate()
 	if cint(km.get("so_lan_toi_da")):
-		if _dem_da_dung(ma) >= cint(km["so_lan_toi_da"]):
+		if _dem_da_dung(ma, khoa=khoa) >= cint(km["so_lan_toi_da"]):
 			return False, "chương trình đã dùng hết %d lượt" % cint(km["so_lan_toi_da"])
 	if cint(km.get("lan_moi_ngay")):
-		if _dem_da_dung(ma, ngay=ngay) >= cint(km["lan_moi_ngay"]):
+		if _dem_da_dung(ma, ngay=ngay, khoa=khoa) >= cint(km["lan_moi_ngay"]):
 			return False, "hôm nay đã dùng hết %d lượt của chương trình" % cint(km["lan_moi_ngay"])
 	if cint(km.get("lan_moi_ca")):
-		if _dem_da_dung(ma, ngay=ngay, thu_ngan=frappe.session.user) >= cint(km["lan_moi_ca"]):
+		if _dem_da_dung(ma, ngay=ngay, thu_ngan=frappe.session.user, khoa=khoa) >= cint(km["lan_moi_ca"]):
 			return False, "bạn đã dùng hết %d lượt của mình hôm nay" % cint(km["lan_moi_ca"])
 	if cint(km.get("lan_moi_khach")) and sdt:
-		if _dem_da_dung(ma, sdt=sdt) >= cint(km["lan_moi_khach"]):
+		if _dem_da_dung(ma, sdt=sdt, khoa=khoa) >= cint(km["lan_moi_khach"]):
 			return False, "số điện thoại này đã dùng hết %d lượt" % cint(km["lan_moi_khach"])
 	return True, ""
 
@@ -564,8 +568,8 @@ def _tinh_mot(km, gio, tong_hd):
 			thieu = can - co
 			if thieu > 0 and k == "Tang mien phi" and cach in ("Mua X tang Y", "Tang mon"):
 				thieu_dem[ma] = thieu_dem.get(ma, 0) + thieu
-		if not dieu_kien:
-			break  # Tang mon: chi mot suat cho moi hoa don
+		if not dieu_kien or cach == "Tang mon":
+			break  # Tang mon: chi mot suat cho moi hoa don, ke ca khi co mon dieu kien (v1161, cung luat voi qua_tang_don)
 
 	if so_bo < 1:
 		return {"giam": 0, "dien_giai": "chưa mua đủ món điều kiện", "them_mon": []}
@@ -796,7 +800,7 @@ def ds_ctkm(quay=None, nguon=None, khach=None, sdt=None, ngay=None, tat_ca=0):
 			"tu_ngay", "den_ngay", "gio_tu", "gio_den", "kenh", "quay",
 			"doi_tuong", "hang_khach", "nhom_khach", "nhom_mon", "da_dung",
 			"lan_moi_ngay", "lan_moi_ca", "lan_moi_khach", "so_lan_toi_da",
-			"hien_web", "web_anh", "web_mo_ta", "vi_phat", "vi_dip",
+			"hien_web", "web_anh", "web_mo_ta", "vi_phat", "vi_dip", "tu_them",
 		] + THU_TRONG_TUAN,
 		order_by="uu_tien asc, ten asc",
 		limit_page_length=0,
@@ -1650,7 +1654,7 @@ TRUONG_CTKM = [
 	"doi_tuong", "hang_khach", "nhom_khach", "cach_ma", "ma_co_dinh",
 	"han_ma", "can_otp", "lan_moi_ngay", "lan_moi_ca", "lan_moi_khach",
 	"so_lan_toi_da", "ghi_chu", "hien_web", "web_anh", "web_mo_ta",
-	"vi_phat", "vi_dip", "vi_so_lan", "vi_han_ngay",
+	"vi_phat", "vi_dip", "vi_so_lan", "vi_han_ngay", "tu_them", "ten_qua_web",
 ] + THU_TRONG_TUAN
 
 
@@ -1798,7 +1802,7 @@ TRUONG_WEB = [
 	"name", "ten", "cach_thuc", "kieu_giam", "gia_tri", "gia_dong", "giam_toi_da",
 	"bat", "cach_ma", "ma_co_dinh", "can_otp", "doi_tuong", "kenh", "quay",
 	"hd_toi_thieu", "sl_toi_thieu", "tu_ngay", "den_ngay", "gio_tu", "gio_den",
-	"hien_web", "web_mo_ta", "web_anh", "uu_tien", "cong_don",
+	"hien_web", "web_mo_ta", "web_anh", "uu_tien", "cong_don", "tu_them",
 ] + THU_TRONG_TUAN
 TEN_THU = {"thu_2": "T2", "thu_3": "T3", "thu_4": "T4", "thu_5": "T5", "thu_6": "T6", "thu_7": "T7", "thu_cn": "CN"}
 
@@ -1808,7 +1812,7 @@ def ly_do_khong_web(km, nguon=None):
 	la cau noi vi sao chi dung tai quay (hien ca o man ERP lan tren web)."""
 	if km.get("cach_thuc") == CACH_NHAN_DIEM:
 		return "Chương trình nhân điểm: máy cộng thêm điểm khi ghi sổ, không giảm tiền."
-	if km.get("cach_thuc") not in CACH_THUC_WEB:
+	if km.get("cach_thuc") not in CACH_THUC_WEB and not cint(km.get("tu_them")):
 		return "Chương trình tặng món chỉ dùng tại cửa hàng."
 	if cint(km.get("can_otp")):
 		return "Chương trình cần mã OTP quản lý nên chỉ dùng tại cửa hàng."
@@ -1833,6 +1837,8 @@ def _gio_phut(v):
 def mo_ta_muc_giam(km):
 	"""THUAN. Mot cau ngan noi muc giam, dung cho the uu dai tren web."""
 	ct = km.get("cach_thuc")
+	if ct in ("Tang mon", "Mua X tang Y"):
+		return "Tặng món kèm đơn"
 	if ct == "Dong gia":
 		return "Đồng giá %s" % _tien_chu(km.get("gia_dong"))
 	if ct == "Giam luy ke":
@@ -1945,7 +1951,7 @@ def ds_web_bien_tap(hom_nay=None):
 def _tu_ap_web(nguon=None):
 	"""Chuong trinh hien web, khong can ma, dung duoc tren web: tu ap."""
 	return [km for km in _ds_web_tho()
-		if (km.get("cach_ma") or "Khong can ma") == "Khong can ma" and not ly_do_khong_web(km, nguon)]
+		if (km.get("cach_ma") or "Khong can ma") == "Khong can ma" and km.get("cach_thuc") in CACH_THUC_WEB and not ly_do_khong_web(km, nguon)]
 
 
 def bo_thu_web(tu_ap, bo_ra=None):

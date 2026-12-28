@@ -1195,7 +1195,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1160';
+var APPVER = '1162';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -1709,6 +1709,14 @@ function vdOpsGiao(ds, d) {
   }
   return out.concat((ds || []).map(vdOpNguoi), diem, vdOpsHang());
 }
+/* THUẦN: đưa gợi ý của hệ thống lên đầu bảng, kèm lý do, không lặp ở dưới. Gợi ý không còn trong danh sách thì bỏ. */
+function vdDuaGoiY(ops, goiY) {
+  var dau = (goiY || []).map(function (g) {
+    var o = ops.filter(function (x) { return x.value === g.v; })[0];
+    return o ? Object.assign({}, o, { phu: '💡 Gợi ý: ' + g.vi }) : null;
+  }).filter(Boolean);
+  return dau.concat(ops.filter(function (x) { return !dau.some(function (y) { return y.value === x.value; }); }));
+}
 function vdOpNguoi(x) { return { value: x.user, label: x.ten, icon: '🛵' }; }
 function vdOpsHang() {
   return VD_APPS.map(function (a) { return { value: 'app:' + a.ten, label: a.ten + (a.api ? '' : ' (đặt tay trên app)'), img: vdLogoApp(a) }; });
@@ -1816,7 +1824,7 @@ async function vdChonShipper(name, dong, xong) {
      chua ma hien dong "Bo diem". Khong doc lai may chu vi danh sach vua
      tai xong dang nam san trong tay. */
   var r0 = dong || (vdDs || []).filter(function (x) { return x.name === name; })[0] || {};
-  var ops = vdOpsGiao(vtShipper, r0);
+  var ops = vdDuaGoiY(vdOpsGiao(vtShipper, r0), r0.goi_y);
   sheet('Phân công đơn này cho ai', ops, r0.shipper || '-', async function (o) {
     var them;
     try { them = await vdDoiCachNhan(o, r0); }

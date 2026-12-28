@@ -12,6 +12,25 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1162
+- Đơn hàng: gợi ý sẵn người giao, hãng xe
+- Đơn hàng: nhắc gửi lại mã QR khi gần giờ giao
+- Lên đơn đặt bánh ngay trong ERP, không qua Pancake
+Mới: Đơn cần phân công có sẵn gợi ý người giao hoặc hãng xe kèm lý do, đứng đầu bảng Phân công giao hàng, Sales bấm là xong. | Đơn hàng: gợi ý sẵn người giao, hãng xe
+Mới: Còn 90 phút tới giờ giao mà khách chưa trả tiền thì điện thoại của Sales đang trong ca nhận thông báo để gửi lại mã QR. | Đơn hàng: nhắc gửi lại mã QR khi gần giờ giao
+Mới: Đơn đang giao mà khách mới trả tiền thì Sales vẫn mở đơn bấm Ghi đã trả hoặc Mã QR, link được. Đơn đã giao xong hoặc đã ghi sổ vẫn khoá. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
+Việc Sales / Quầy: Nhân viên giao hàng nhớ chấm công vào ca thì mới có tên trong gợi ý. | Đơn hàng: gợi ý sẵn người giao, hãng xe
+
+## v1161
+- Quà tặng máy tự thêm vào đơn đặt
+- Quà tặng kèm đơn trên hoá đơn và sổ kho
+- Hộp quà Tết trên web: tên hộp và lịch nhận
+Mới: Chương trình Tặng món và Mua X tặng Y ở màn Khuyến mãi có nút Máy tự thêm vào đơn đặt. Đơn đủ điều kiện có quà 0 đ ngay lúc lưu, máy tự đếm lượt và tự ngừng. | Quà tặng máy tự thêm vào đơn đặt
+Mới: Khăn bandana kèm hộp Tết là chương trình đầu tiên chạy cách này. | Quà tặng máy tự thêm vào đơn đặt
+Việc Sales / Quầy: Lên đơn chỉ chọn món khách mua, không giảm giá tay. Lỡ thêm món quà thì máy đổi sang 0 đ, thêm lần nữa mới là khách mua thêm. | Quà tặng máy tự thêm vào đơn đặt
+Việc Marketing: Muốn chạy quà tặng mới thì khai ở màn Khuyến mãi, bật Máy tự thêm vào đơn đặt, không chờ bản mới. | Quà tặng máy tự thêm vào đơn đặt
+Việc Kế toán / Thu mua: Hoá đơn có dòng quà 0 đ thì giữ nguyên khi ghi sổ. | Quà tặng kèm đơn trên hoá đơn và sổ kho
+
 ## v1160
 - Không đổi thao tác: màn Đơn hàng hiện đúng bánh và tổng đơn mới nhất khi khách đổi bánh sau khi đặt web hoặc chat; trước đây còn hiện bánh lúc khách đặt.
 
@@ -634,11 +653,11 @@ Mới: Huỷ phần chưa giao của đơn mua thì chọn luôn được Mua l�
 Việc Kế toán / Thu mua: Dọn đơn cũ, hoặc bộ phận đã xin lại rồi, thì chọn Huỷ, không mua lại để khỏi mua trùng. | Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
 
 ## v1043
-- Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên
-Mới: Máy tự đếm những đơn đặt hộp Tết đầu tiên và ghi Tặng khăn bandana vào ghi chú đơn. Đủ 150 đơn hoặc hết hạn thì web tự bỏ câu nhắc quà. | Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên
-Sửa: Hộp Tết trên web tên là Hộp bánh dứa Tết 2027 "Eau de Mùi", dòng lịch nhận ghi đúng tên hộp, không còn ghi Panettone. | Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên
-Sửa: Bánh mùa trước có đơn giao rơi vào mùa mới không còn tự hiện trên web. | Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên
-Việc Sales / Quầy: Đơn có dòng Tặng khăn bandana thì bỏ khăn vào túi. Không gõ thêm dòng này bằng tay. | Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên
+- Hộp quà Tết trên web: tên hộp và lịch nhận
+Mới: Máy tự đếm những đơn đặt hộp Tết đầu tiên và ghi Tặng khăn bandana vào ghi chú đơn. Đủ 150 đơn hoặc hết hạn thì web tự bỏ câu nhắc quà. | Hộp quà Tết trên web: tên hộp và lịch nhận
+Sửa: Hộp Tết trên web tên là Hộp bánh dứa Tết 2027 "Eau de Mùi", dòng lịch nhận ghi đúng tên hộp, không còn ghi Panettone. | Hộp quà Tết trên web: tên hộp và lịch nhận
+Sửa: Bánh mùa trước có đơn giao rơi vào mùa mới không còn tự hiện trên web. | Hộp quà Tết trên web: tên hộp và lịch nhận
+Việc Sales / Quầy: Đơn có dòng Tặng khăn bandana thì bỏ khăn vào túi. Không gõ thêm dòng này bằng tay. | Hộp quà Tết trên web: tên hộp và lịch nhận
 
 ## v1042
 - Không đổi thao tác: phiếu Thanh toán nội bộ chỉ đổi trạng thái bằng các nút Gửi duyệt, Duyệt, Trả lại, Huỷ như trước giờ; máy chặn việc tự đổi trạng thái hoặc số tiền sau khi gửi mà không qua các nút đó

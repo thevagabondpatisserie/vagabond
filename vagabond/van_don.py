@@ -1049,6 +1049,22 @@ def _thu_cap_nhat(o, si, thu, web, dang_ghi):
 	return con if con is None or all(_o_tien(o)) else min(con, flt(dang_ghi))
 
 
+def cap_nhat_thu(o):
+	"""v1162: số tiền trên đơn vừa đổi thì số phải thu khi giao đổi NGAY trong cùng giao dịch, không chờ nhịp đồng bộ: chờ thì
+	nhân viên giao hàng còn thấy số cũ và thu khách lần hai; bấm Đã giao trước nhịp đó thì số cũ nằm lại luôn (QA #1154).
+	Đẩy cả mốc sửa: ai đang cầm bản vận đơn cũ mà lưu thì bị báo tải lại, không ghi đè số mới."""
+	pid = str(o.get("id") or "")
+	v = frappe.db.get_value("Van Don", {"pancake_id": pid, "trang_thai": ["not in", ["Đã giao", "Huỷ"]]}, ["name", "tien_thu_ho"], as_dict=True, for_update=True) if pid else None
+	if not v:
+		return
+	si = frappe.db.get_value("Sales Invoice", {"custom_pancake_id": pid, "docstatus": ["<", 2]}, COT_HOA_DON_THU, as_dict=True)
+	con = _thu_cap_nhat(o, si, _quay_da_thu([o]).get(pid.upper()), _web_da_tra([o]).get(pid.upper(), 0), v.tien_thu_ho)
+	if con is None or abs(flt(con) - flt(v.tien_thu_ho)) < 1:
+		return
+	frappe.db.set_value("Van Don", v.name, "tien_thu_ho", con)
+	nhat_ky.ghi_nhieu("van_don", str(o.get("display_id") or pid), "Van Don", v.name, "Ghi khách đã trả", {"tien_thu_ho": (v.tien_thu_ho, con)})
+
+
 def _thu_theo_hoa_don(o, si, pid):
 	"""Tien thu khi lap van don tay tu hoa don: cung mot phep voi nhip dong bo, ke ca khi khong doc duoc Pancake."""
 	ma, don = str(pid or "").upper(), [{"id": pid}]
@@ -1092,6 +1108,8 @@ def _dong_bo_pancake_ruot(ngay=None, den=None, don=None, nha_khoa=None):
 	v964: don (danh sách rỗng của bên gọi) nhận nguyên các đơn vừa đọc, cho don_ve_erp.
 	v1047: nha_khoa (hàm commit của bên gọi) chạy trước mỗi đơn, chốt đơn vừa xong. Bỏ trống thì cả lượt
 	nằm trong giao dịch của bên gọi (ca bench)."""
+	from vagabond import cua_don
+
 	ngay = str(ngay or nowdate())
 	c = cfg()
 	k = key(c, "pancake_api_key")
@@ -1119,6 +1137,12 @@ def _dong_bo_pancake_ruot(ngay=None, den=None, don=None, nha_khoa=None):
 		frappe.db.savepoint("van_don_mot_don")
 		dem_cu = (them, da_co, bo_qua, lam_moi, noi_hd)
 		try:
+			if cua_don.la_ma(o.get("id")):
+				# v1162: khoá đơn rồi vận đơn, cùng thứ tự với lúc ghi tiền và lúc bấm Đã giao. Danh sách đọc từ đầu lượt
+				# có thể cũ hơn khoản khách vừa trả; ghi theo bản cũ là nhân viên giao hàng thu khách lần hai.
+				o = cua_don.ban_moi(o)
+				ma_o = str(o.get("id") or "").upper()
+				da_quay[ma_o], da_web[ma_o] = _quay_da_thu([o]).get(ma_o), _web_da_tra([o]).get(ma_o, 0)
 			if cint(o.get("status")) in BO_QUA_TT:
 				bo_qua += 1
 				# Truoc 19/08/2026 cho nay bo qua HOAN TOAN, ke ca khi ben minh

@@ -1344,6 +1344,11 @@ def chuan_nhap(d, ma_mon_hop_le, sales_hop_le, cua_hang_hop_le=None):
 		# các thay đổi "cũ -> mới" Sales đã bỏ qua.
 		"sales_sua": [k for k in O_AI if k in (d.get("sales_sua") if isinstance(d.get("sales_sua"), list) else [])],
 		"ai_tin": chu(d.get("ai_tin"), 140),
+		# v1161: món quà Sales đã lỡ thêm tay và máy đã đổi sang 0 đ; thêm lần nữa là khách mua thêm.
+		"qua_da": [chu(x, 140) for x in (d.get("qua_da") if isinstance(d.get("qua_da"), list) else []) if chu(x, 140)][-20:],
+		# Số món đã đổi sang quà của từng mã: không giữ được quà thì món trở lại phần tính tiền.
+		"qua_tay": [{"ma": chu(x.get("ma"), 140), "sl": min(so(x.get("sl")), 999)} for x in (d.get("qua_tay") if isinstance(d.get("qua_tay"), list) else [])
+			if isinstance(x, dict) and chu(x.get("ma"), 140) and so(x.get("sl"))][-20:],
 		"ai_bo": [chu(x, 300) for x in (d.get("ai_bo") if isinstance(d.get("ai_bo"), list) else []) if chu(x, 300)][-30:],
 	}
 	if cua_hang_hop_le is not None and sach["cua_hang"] and sach["cua_hang"] not in cua_hang_hop_le:
