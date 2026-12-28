@@ -165,13 +165,13 @@ def _phan_loai():
 def _chon():
     nguon = {
         "thu_cu": "import frappe\n",
-        "thu_goi": "def f():\n\tfrom vagabond import ban_hang\n",
-        "thu_chuoi": "frappe.call('vagabond.ban_hang.lap')\n",
+        "thu_goi": "def f():\n\tfrom vagabond import mo_dun_gia\n",
+        "thu_chuoi": "frappe.call('vagabond.mo_dun_gia.lap')\n",
         "thu_bang": "frappe.new_doc('Vagabond Don')\n",
-        "thu_gan_ten": "from vagabond import ban_hang_khac\n",
+        "thu_gan_ten": "from vagabond import mo_dun_gia_khac\n",
         "thu_moi": "x = 1\n",
     }
-    doi = ["vagabond/ban_hang.py", chon_ca.CA_THAT + "thu_moi.py", chon_ca.CA_THAT + "cua.py",
+    doi = ["vagabond/mo_dun_gia.py", chon_ca.CA_THAT + "thu_moi.py", chon_ca.CA_THAT + "cua.py",
         "vagabond/vagabond/doctype/vagabond_don/vagabond_don.json"]
     chon = chon_ca.chon(doi, nguon, {doi[3]: "Vagabond Don"})
     la("ca của PR trước", chon[0], "thu_moi")
