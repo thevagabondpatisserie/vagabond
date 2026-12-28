@@ -400,3 +400,5 @@ from vagabond.khung.kiem_that import thu_tin_giao_web_1141  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_hoi_truoc_giao_1142  # noqa: F401,E402
 # v1150 đổi tạm người trong lượt gọi không làm văng phiên đăng nhập.
 from vagabond.khung.kiem_that import thu_doi_nguoi_1150  # noqa: F401,E402
+# v1154 hồ sơ nhà cung cấp chi từ tài khoản kế toán chọn (thấu chi): Có đúng tài khoản đã chọn.
+from vagabond.khung.kiem_that import thu_tk_chi_1154  # noqa: F401,E402

@@ -581,6 +581,31 @@ Từ khoá: duyệt APP, kế toán duyệt, giám đốc duyệt, ghi nhận đ
 - [[Bỏ đối chiếu]] chỉ làm được khi sao kê hết liên kết và hồ sơ không còn bút toán đã ghi sổ.
 - Không chuyển tiền thêm chỉ vì bút toán đã huỷ.
 
+## Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi
+Từ khoá: tài khoản chi, tài khoản thấu chi, chi từ thấu chi, tiền đi từ, đổi tài khoản chi, chọn ngân hàng chi
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Hồ sơ thanh toán, mở hồ sơ nhà cung cấp hoặc hoàn ứng có hoá đơn | [[Chọn tài khoản chi]] |
+
+Mục Tiền đi từ cho biết hồ sơ trừ tiền ở tài khoản nào. Chưa chọn thì hệ thống lấy tài khoản mặc định của hình thức chuyển khoản.
+
+**Các bước**
+1. Mở hồ sơ, ở mục Tiền đi từ bấm [[Chọn tài khoản chi]].
+2. Chọn tài khoản, ví dụ tài khoản thấu chi.
+3. Chuyển tiền từ đúng tài khoản đó, nội dung có mã hồ sơ, rồi đính uỷ nhiệm chi.
+4. Bấm [[Ghi nhận đã thanh toán]]. Phiếu chi ghi Có đúng tài khoản đã chọn.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Hồ sơ đã gắn giao dịch sao kê của tài khoản đang chọn. ... | Bấm [[Bỏ đối chiếu]] rồi chọn lại |
+| Hồ sơ đang nằm trong lô ... | Bỏ khỏi lô chi rồi chọn lại |
+
+**Lưu ý**
+- Chọn được từ lúc hồ sơ còn nháp tới trước khi ghi nhận. Đổi tài khoản chi không phải xin giám đốc duyệt lại, vì số tiền và người nhận giữ nguyên.
+- Một lô chi chỉ trừ tiền ở một tài khoản: hồ sơ chi từ thấu chi lập lô riêng.
+
 ## Tin Zalo hồ sơ thanh toán tới đúng người
 Từ khoá: tin hồ sơ thanh toán, chờ kế toán kiểm, chờ giám đốc duyệt, đã duyệt chờ chuyển tiền, hồ sơ bị từ chối, đã chuyển tiền, thư báo chưa gửi, mở đúng hồ sơ
 
