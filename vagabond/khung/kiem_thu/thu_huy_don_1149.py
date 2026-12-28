@@ -58,6 +58,15 @@ def _tk():
 	la("không có gì", [T.doc_tai_khoan([], tra), T.doc_tai_khoan(None, tra), T.doc_tai_khoan([{"chu": None}], tra)], [None, None, None])
 	la("số tiền đứng cạnh tên ngân hàng, chưa gửi số tài khoản", T.doc_tai_khoan(tin("mình trả qua vcb 1.250.000 nha"), tra), None)
 	la("có cả số điện thoại lẫn số tài khoản", T.doc_tai_khoan(tin("sđt 0900000003, stk 0123456789012 vcb"), tra)["so_tk"], "0123456789012")
+	stk = "STK 0123456789012 VCB, chủ tk: Khach Thu Mot"
+	for lien_he in ("Sđt liên hệ 0900000001", "gọi mình 0900000001 nha", "giao giúp mình số 0900000001", "zalo 0900000001", "liên hệ 02800000001", "hotline 1900000001"):
+		k = T.doc_tai_khoan(tin(lien_he, stk), tra)
+		la("số liên hệ nhắn sau không lấn số tài khoản: " + lien_he, (k["so_tk"], k["ngan_hang"], k["ten_tk"]), ("0123456789012", NH["vcb"], "KHACH THU MOT"))
+		la("nhắn trước cũng vậy: " + lien_he, T.doc_tai_khoan(tin(stk, lien_he), tra)["so_tk"], "0123456789012")
+	la("chỉ có ngân hàng và số liên hệ thì để trống", T.doc_tai_khoan(tin("Sđt liên hệ 0900000001", "mình dùng vcb"), tra), None)
+	la("chữ liên hệ ở xa, chữ tài khoản sát số", T.doc_tai_khoan(tin("gọi mình sau, stk 0123456789012 vcb"), tra)["so_tk"], "0123456789012")
+	la("số di động sát tên ngân hàng", T.doc_tai_khoan(tin("vcb 0900000002"), tra)["so_tk"], "0900000002")
+	la("vừa nhãn liên hệ vừa số tài khoản di động", T.doc_tai_khoan(tin("sđt 0900000003, stk 0900000002 mb"), tra)["so_tk"], "0900000002")
 	la("số tài khoản là số di động, tin nói rõ", T.doc_tai_khoan(tin("stk 0900000002 mb"), tra)["so_tk"], "0900000002")
 
 
@@ -68,7 +77,28 @@ def _tra_khac():
 	la("sao kê về sau thì thôi tính ghi tay", T.tra_khac({"transfer_money": 300000, "prepaid": 300000}, 300000), [])
 	la("không trả gì", [T.tra_khac({}), T.tra_khac(None)], [[], []])
 	la("đơn trả thẻ đứng ở Chờ hoàn", DH.trang_thai_don(0 + 500000, None, 0), DH.CHO_HOAN)
+	_hai_phan()
 	la("số đang giữ hộ gồm cả thẻ", DH.tien_cho_hoan([{"trang_thai": DH.CHO_HOAN, "da_nhan": 200000, "tra_khac": 500000}, {"trang_thai": DH.CHO_HOAN, "da_nhan": 1000}]), 701000)
+
+
+def _hai_phan():
+	"""Codex #1148: 300.000 chuyển khoản và 100.000 tiền mặt. Hoàn xong phần nào chỉ rời phần đó."""
+	def x(da_nhan, khac, xong, hs):
+		tt, ck = DH.tinh_hoan(da_nhan, khac, xong, hs)
+		return tt, DH.con_giu({"trang_thai": tt, "ck_xong": ck, "da_nhan": da_nhan, "tra_khac": khac, "tra_khac_xong": xong})
+	la("mới huỷ", x(300, 100, 0, None), (DH.CHO_HOAN, 400))
+	la("hồ sơ đang chạy", x(300, 100, 0, "Cho chi"), (DH.DANG_HOAN, 400))
+	la("chuyển khoản xong, tiền mặt còn nợ khách", x(300, 100, 0, "Hoan thanh"), (DH.CHO_HOAN, 100))
+	la("tiền mặt xong trước, chưa có hồ sơ", x(300, 100, 100, None), (DH.CHO_HOAN, 300))
+	la("tiền mặt xong trước, hồ sơ đang chạy", x(300, 100, 100, "Cho chi"), (DH.DANG_HOAN, 300))
+	la("tiền mặt xong, hồ sơ bị huỷ thì chuyển khoản quay lại chờ", x(300, 100, 100, "Da huy"), (DH.CHO_HOAN, 300))
+	la("xong cả hai", x(300, 100, 100, "Hoan thanh"), (DH.DA_HOAN, 0))
+	la("chỉ tiền mặt", [x(0, 100, 0, None), x(0, 100, 100, None)], [(DH.CHO_HOAN, 100), (DH.DA_HOAN, 0)])
+	la("ghi thêm tiền mặt sau khi đã hoàn thì đòi tiếp phần thêm", x(0, 150, 100, None), (DH.CHO_HOAN, 50))
+	la("khoản ghi tay đã hoàn, sao kê mới thấy: không đòi hoàn lần hai", x(100, 0, 100, None), (DH.DA_HOAN, 0))
+	la("chưa trả gì", x(0, 0, 0, None), (DH.KHONG_PHAI, 0))
+	la("bỏ qua thì giữ", DH.tinh_hoan(300, 100, 0, None, 1), (DH.BO_QUA, 0))
+	la("đơn chỉ chuyển khoản y như cũ", [DH.tinh_hoan(5, 0, 0, h)[0] == DH.trang_thai_don(5, h) for h in (None, "Cho chi", "Da huy", "Hoan thanh")], [True] * 4)
 
 
 @ca("v1149 câu tiền trong tin gửi khách: đã nhận bao nhiêu, xin tài khoản khi cần, không hứa số hoàn; chưa trả thì trống")
@@ -124,5 +154,7 @@ def _man():
 	la("nói rõ máy đọc từ đâu; tin hỏng có báo", [k.get("hoan_doc"), k.get("tin_hong")], [True, 1])
 	la("gửi hồ sơ xong ở lại chat", k.get("hoan_xong"), [2, False])
 	la("ảnh chép hỏng vẫn mở form", k.get("anh_hong"), [True, 0])
-	la("trả thẻ: ghi hoàn xong", k.get("the"), ["don_huy.xem_hoan", "don_huy.bo_qua", "go"])
+	la("trả thẻ: ghi hoàn xong", k.get("the"), ["don_huy.xem_hoan", "don_huy.xong_tra_khac", "go"])
+	la("đơn trả hai cách: hồ sơ chuyển khoản xong rồi vẫn ghi được phần tiền mặt", k.get("hai_cach"), ["don_huy.xem_hoan", "don_huy.xong_tra_khac", "go"])
+	la("chưa có hồ sơ: ghi phần tiền mặt ngay trong form, chữ đang gõ còn nguyên, form còn mở", k.get("hai_cach_form"), [1, "0123456789", True, False])
 	la("dòng đơn", k.get("dong_don"), {"mo": [1, 0], "gap": [0, 0], "huy": [0, 0], "cho_hoan_gap": [0, 1]})

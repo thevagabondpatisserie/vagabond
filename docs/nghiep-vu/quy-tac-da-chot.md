@@ -491,4 +491,4 @@
 - Một bảng Huỷ đơn (`hdyMo`, tệp 63) cho Chat và màn Đơn hàng, một đường ghi (`huy_don.huy` gọi `don_erp.doi_trang_thai`). Mã QR, đơn chat, Vận đơn, bảng Đơn đã huỷ đổi trong cùng giao dịch huỷ (`huy_don.sau_huy`), không chờ nhịp đồng bộ.
 - Máy đọc tin khách để gợi ý, chọn sẵn lý do, điền sẵn tài khoản hoàn; không tự huỷ đơn, không tự gửi tin khi Sales chưa bấm.
 - Huỷ không ghi sổ. Tiền trả lại vẫn qua hồ sơ hoàn, quản lý xác nhận, Kế toán chuyển. Tin gửi khách không hứa số hoàn.
-- `Vagabond Don Huy.da_nhan` chỉ là số trên sao kê vì phiếu thu lấy theo nó; phần trả thẻ, tiền mặt ở `tra_khac`. Ca chốt `thu_huy_don_1149` (khung và bench).
+- `Vagabond Don Huy.da_nhan` chỉ là số trên sao kê vì phiếu thu lấy theo nó; phần trả thẻ, tiền mặt ở `tra_khac`. Hai phần hoàn hai đường, theo dõi riêng (`don_huy.tinh_hoan`): còn phần nào chưa hoàn thì đơn chưa rời danh sách. Ca chốt `thu_huy_don_1149` (khung và bench).

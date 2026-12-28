@@ -449,7 +449,7 @@ Từ khoá: đơn huỷ Pancake, đơn đã huỷ, khách huỷ đơn online, ti
 
 **Các bước**
 1. Mở màn. Đơn huỷ trong ERP có ngay; đơn huỷ trên Pancake chưa thấy thì bấm [[Đồng bộ]]. Tìm theo mã đơn, tên khách, số điện thoại.
-2. Bấm vào đơn, kiểm ô Số tiền trả lại khách. Đơn lên từ chat thì lý do, tài khoản khách nhắn, ảnh khung chat đã điền sẵn, đọc lại từng ô.
+2. Bấm vào đơn, kiểm ô Số tiền trả lại khách. Đơn lên từ chat đã điền sẵn, đọc lại từng ô.
 3. Chọn lý do huỷ, bấm [[Tải lên bằng chứng]] (ảnh khung chat với khách).
 4. Chọn ngân hàng, gõ số tài khoản, tên chủ tài khoản.
 5. Gõ mã OTP của quản lý (quản lý tự bấm thì để trống), bấm [[Gửi kế toán duyệt]].
@@ -465,6 +465,7 @@ Từ khoá: đơn huỷ Pancake, đơn đã huỷ, khách huỷ đơn online, ti
 - Chuyển lại đúng tài khoản khách đã chuyển đến. Khách xin đổi tài khoản thì gọi điện xác minh trước, đây là kịch bản lừa đảo hay gặp.
 - Giữ lại một phần tiền nguyên liệu: việc này do giám đốc quyết; phần giữ lại phải xuất hoá đơn riêng.
 - Đơn trả hết bằng thẻ, tiền mặt: Kế toán hoàn theo đúng cách khách đã trả, xong thì bấm vào đơn, chọn [[Đã hoàn xong]].
+- Đơn trả hai cách: phần chuyển khoản theo hồ sơ, phần còn lại bấm [[Đã hoàn xong phần này]]. Xong cả hai mới rời danh sách.
 
 ## Xem phiếu hoàn tiền đang tới đâu
 Từ khoá: phiếu hoàn tiền, theo dõi hoàn tiền, khách hỏi tiền tới đâu, uỷ nhiệm chi, UNC, tải UNC gửi khách, cash back, lập phiếu hoàn, refund status

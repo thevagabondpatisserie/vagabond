@@ -24,8 +24,8 @@ var ctx = {
 vm.createContext(ctx);
 vm.runInContext('var hdyN = null, dhOv = null, dhF = null, dhXong = null;\n' +
   ['sddSheet', 'sddONhap', 'sddChipChon', 'hdyMo', 'hdyDoc', 'hdyVe', 'hdyBam'].map(function (t) { return cat(s63, t); }).join('\n') + '\n' +
-  ['dhDong', 'dhTraKhac', 'dhMo', 'dhVeForm', 'dhLaAnh', 'dhConThieu', 'dhDocO', 'dhFBam', 'dhGui'].map(function (t) { return cat(s29, t); }).join('\n') +
-  '\nasync function scrDonHuy() {}\nthis.hdyMo = hdyMo; this.dhMo = dhMo; this.hdyBam = hdyBam; this.dhGui = dhGui; this.layF = function () { return dhF; };', ctx);
+  ['dhDong', 'dhGhiKhac', 'dhTraKhac', 'dhMo', 'dhVeForm', 'dhLaAnh', 'dhConThieu', 'dhDocO', 'dhFBam', 'dhGui'].map(function (t) { return cat(s29, t); }).join('\n') +
+  '\nasync function scrDonHuy() {}\nthis.hdyMo = hdyMo; this.dhMo = dhMo; this.hdyBam = hdyBam; this.dhGui = dhGui; this.dhFBam = dhFBam; this.layF = function () { return dhF; };', ctx);
 
 async function xa() { for (var i = 0; i < 8; i++) await new Promise(function (r) { setImmediate(r); }); }
 function sheet() { var ds = tl.body.querySelectorAll('.sh'); return ds.length ? ds[ds.length - 1] : null; }
@@ -85,8 +85,15 @@ function guiDi() { return goi.filter(function (g) { return g[0] === 'huy_don.huy
     may['huy_don.bang_chung_chat'] = function () { return Promise.reject('hỏng'); };
     await ctx.dhMo('VGB2612E0001'); await xa(); kq.anh_hong = [!!sheet(), ctx.layF().bang_chung.length]; await ctx.dhGui(); dongHet();
     /* 10. Khách trả hết bằng thẻ: không mở form chuyển khoản, bấm Đã hoàn xong thì ghi. */
-    goi = []; may['don_huy.xem_hoan'] = { duoc: 0, ma_don: 'A', da_nhan: 0, tra_khac: 500000, tra_khac_chu: 'Thẻ OnePay 500.000 đ', trang_thai: 'Cho hoan', vi_sao: 'Khách trả bằng thẻ.' };
-    may['don_huy.bo_qua'] = {}; await ctx.dhMo('A'); await xa(); kq.the = goi.map(function (g) { return g[0]; });
+    goi = []; may['don_huy.xem_hoan'] = { duoc: 0, ma_don: 'A', da_nhan: 0, tra_khac: 500000, khac_con: 500000, tra_khac_chu: 'Thẻ OnePay 500.000 đ', trang_thai: 'Cho hoan', vi_sao: 'Khách trả bằng thẻ.' };
+    may['don_huy.xong_tra_khac'] = { con_giu: 0 }; await ctx.dhMo('A'); await xa(); kq.the = goi.map(function (g) { return g[0]; });
+    /* 10b. Đơn trả hai cách (Codex #1148): hồ sơ chuyển khoản đã xong, còn tiền mặt; và ghi phần tiền mặt ngay trong form. */
+    goi = []; may['don_huy.xem_hoan'] = { duoc: 0, ma_don: 'A', da_nhan: 300000, tra_khac: 100000, khac_con: 100000, tra_khac_chu: 'Tiền mặt 100.000 đ', trang_thai: 'Cho hoan', vi_sao: 'Đã có hồ sơ.' };
+    await ctx.dhMo('A'); await xa(); kq.hai_cach = goi.map(function (g) { return g[0]; });
+    goi = []; may['don_huy.xem_hoan'] = { duoc: 1, ma_don: 'A', da_nhan: 300000, muc_hoan: 300000, tra_khac: 100000, khac_con: 100000, tra_khac_chu: 'Tiền mặt 100.000 đ', trang_thai: 'Cho hoan', ly_do_chon: LD, dien: {} };
+    await ctx.dhMo('A'); await xa(); sheet().querySelector('#dhSTK').value = '0123456789';
+    await ctx.dhFBam({ target: sheet().querySelector('[data-dhkx]') }); await xa();
+    kq.hai_cach_form = [goi.filter(function (g) { return g[0] === 'don_huy.xong_tra_khac'; }).length, ctx.layF().so_tk, !!sheet(), !!sheet().querySelector('[data-dhkx]')]; dongHet();
     /* 11. Dòng đơn trong chat. */
     var c97 = vm.createContext({ h: ctx.h, money: ctx.money, htkChipNgay: function () { return ['', '']; }, htkConTra: function () { return 0; }, htkIc: function () { return ''; },
       htkTt: function () { return ''; }, anhMon: function () { return ''; }, htkChiTietDon: function () { return ''; }, String: String });

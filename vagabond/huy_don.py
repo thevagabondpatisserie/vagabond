@@ -150,8 +150,8 @@ def _cho_hoan(ma):
 	"""Đơn còn tiền phải hoàn mà chưa có hồ sơ: màn mở luôn form hoàn tiền."""
 	from vagabond import don_huy
 
-	r = frappe.db.get_value(don_huy.DT, {"ma_don": ma}, ["trang_thai", "da_nhan"], as_dict=True) or {}
-	return 1 if r.get("trang_thai") == don_huy.CHO_HOAN and S.so(r.get("da_nhan")) > 0 else 0
+	r = frappe.db.get_value(don_huy.DT, {"ma_don": ma}, ["trang_thai", "da_nhan", "ck_xong"], as_dict=True) or {}
+	return 1 if r.get("trang_thai") == don_huy.CHO_HOAN and S.so(r.get("da_nhan")) > 0 and not r.get("ck_xong") else 0
 
 
 def _bao_khach(ma, chu, ht):
@@ -222,7 +222,7 @@ def _bao_ke_toan(o):
 
 	bao("thong_bao", "cong_no", "Đơn %s đã huỷ, cần hoàn %s" % (o["id"], t.chu_tra_khac(khac)), [
 		"Khách trả bằng: %s." % t.chu_tra_khac(khac)] + (["Phần chuyển khoản %s Sales lập hồ sơ riêng." % S.vnd(nhan)] if nhan else []) + [
-		"Xem ở màn Đơn đã huỷ chờ hoàn."], khoa="huy_don_kt:%s" % o["id"], ma_tin="kt_the_onepay")
+		"Hoàn xong thì mở đơn ở màn Đơn đã huỷ chờ hoàn, bấm Đã hoàn xong."], khoa="huy_don_kt:%s" % o["id"], ma_tin="kt_the_onepay")
 
 
 # ---------------------------------------------------------------- hồ sơ hoàn tiền điền sẵn
@@ -321,7 +321,7 @@ def viec_goi_y(ht):
 		song = [x for x in song if vd.get(x.ma_don) != "Đã giao"]
 		if song:
 			ra.append({"ma": "huy_don", "don": song[0].ma_don, "chu": "Huỷ đơn " + song[0].ma_don, "phu": "Khách xin huỷ: bấm để xem máy sẽ làm gì rồi mới huỷ."})
-	cho = frappe.get_all(don_huy.DT, filters={"ma_don": ["in", [x.ma_don for x in ds if x.name in huy] or [""]], "trang_thai": don_huy.CHO_HOAN, "da_nhan": [">", 0]},
+	cho = frappe.get_all(don_huy.DT, filters={"ma_don": ["in", [x.ma_don for x in ds if x.name in huy] or [""]], "trang_thai": don_huy.CHO_HOAN, "da_nhan": [">", 0], "ck_xong": 0},
 		pluck="ma_don", order_by="huy_luc desc", limit_page_length=1)
 	if cho and t.doc_tai_khoan(tin, _tra_nh()):
 		ra.append({"ma": "hoan_don", "don": cho[0], "chu": "Hoàn tiền " + cho[0], "phu": "Khách đã gửi số tài khoản: hồ sơ hoàn tiền điền sẵn, đọc lại rồi gửi Kế toán."})

@@ -142,6 +142,23 @@ def _hai_cach():
 			ng = frappe.db.get_value("Bank Account", hoan_tien.tk_chi(ct), "account")
 			la("thu đúng số sao kê, không gồm tiền mặt; chi đúng số hoàn", (flt(thu.paid_amount), flt(chi.paid_amount)), (300000.0, 250000.0))
 			la("phiếu thu: Nợ ngân hàng, Có phải thu; phiếu chi ngược lại; đều nháp", (thu.paid_to, chi.paid_from, thu.paid_from == chi.paid_to, thu.docstatus, chi.docstatus), (ng, ng, True, 0, 0))
+		# Codex #1148: chuyển khoản hoàn xong không được làm biến mất phần tiền mặt còn nợ khách.
+		def dong():
+			DH.ghi_mot(C.doc(ma))
+			x = frappe.db.get_value(DH.DT, h.name, ["trang_thai", "ck_xong", "da_nhan", "tra_khac", "tra_khac_xong"], as_dict=True)
+			return x.trang_thai, flt(DH.con_giu(x))
+		la("hồ sơ đang chạy: còn giữ cả hai phần", dong(), (DH.DANG_HOAN, 400000.0))
+		frappe.db.set_value("Vagabond Hoan Tien", hs.name, "trang_thai", "Hoan thanh", update_modified=False)
+		la("chuyển khoản xong, tiền mặt vẫn chờ hoàn", dong(), (DH.CHO_HOAN, 100000.0))
+		f = DH.xem_hoan(ma)
+		la("mở đơn: không lập hồ sơ lần hai, ghi được phần tiền mặt", (f["duoc"], f["khac_con"]), (0, 100000.0))
+		truoc = _so_sach(ma)
+		r = khong_nem("ghi đã hoàn tiền mặt", lambda: DH.xong_tra_khac(ma)) or {}
+		la("xong cả hai", (r.get("trang_thai"), r.get("con_giu")), (DH.DA_HOAN, 0.0))
+		vet = frappe.db.get_value(DH.DT, h.name, "tra_khac_vet")
+		khong_nem("bấm lại", lambda: DH.xong_tra_khac(ma))
+		la("bấm lại không ghi thêm vết, nhịp sau không lùi", (frappe.db.get_value(DH.DT, h.name, "tra_khac_vet"), dong()), (vet, (DH.DA_HOAN, 0.0)))
+		la("ghi hoàn tiền mặt không sinh chứng từ", _so_sach(ma), truoc)
 
 
 @ca("v1149 đơn trả hết bằng tiền mặt vẫn đứng ở Chờ hoàn, không mở phiếu chuyển khoản; ghi Đã hoàn xong thì rời danh sách")
@@ -155,10 +172,10 @@ def _tien_mat():
 		r = khong_nem("huỷ", lambda: HD.huy(ma, "Khách đổi ý", 0)) or {}
 		f = DH.xem_hoan(ma)
 		la("chờ hoàn, không lập phiếu", (r.get("hoan"), f["trang_thai"], f["duoc"], f["da_nhan"], f["tra_khac"]), (0, DH.CHO_HOAN, 0, 0.0, 150000.0))
-		khong_nem("đã hoàn xong", lambda: DH.bo_qua(ma, "Đã hoàn cho khách"))
+		khong_nem("đã hoàn xong", lambda: DH.xong_tra_khac(ma))
 		DH.ghi_mot(C.doc(ma))
-		n = frappe.db.get_value(DH.DT, {"ma_don": ma}, ["trang_thai", "ghi_chu_don"], as_dict=True)
-		la("nhịp sau không dựng lại, còn vết ai báo hoàn xong", (n.trang_thai, "Đã hoàn cho khách" in (n.ghi_chu_don or "")), (DH.BO_QUA, True))
+		n = frappe.db.get_value(DH.DT, {"ma_don": ma}, ["trang_thai", "tra_khac_vet"], as_dict=True)
+		la("nhịp sau không dựng lại, còn vết ai báo hoàn xong", (n.trang_thai, "150.000" in (n.tra_khac_vet or "")), (DH.DA_HOAN, True))
 
 
 @ca("v1149 đơn đang giao: không huỷ, không gửi tin, không đổi gì; tin gửi hỏng thì đơn vẫn huỷ xong và nói rõ tin chưa tới")

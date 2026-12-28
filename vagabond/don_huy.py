@@ -167,6 +167,40 @@ def trang_thai_don(da_nhan, ho_so_trang_thai=None, bo_qua=0):
 	return DANG_HOAN
 
 
+def ck_con_hoan(da_nhan, tra_khac=0, tra_khac_xong=0):
+	"""Phần chuyển khoản còn phải hoàn. Khoản Sales ghi tay đã hoàn xong rồi sao kê mới thấy thì trừ ra, không hoàn hai lần."""
+	return max(0.0, flt(da_nhan) - max(0.0, flt(tra_khac_xong) - flt(tra_khac)))
+
+
+def tinh_hoan(da_nhan, tra_khac=0, tra_khac_xong=0, ho_so_trang_thai=None, bo_qua=0):
+	"""(trạng thái cả đơn, phần chuyển khoản xong chưa). Hai phần tiền hoàn hai đường nên theo dõi riêng (Codex #1148):
+	chuyển khoản theo hồ sơ hoàn, thẻ và tiền mặt theo `tra_khac_xong`. Còn phần nào chưa hoàn thì đơn chưa rời danh sách."""
+	hs = (ho_so_trang_thai or "").strip()
+	ck = flt(da_nhan) if hs and hs not in TT_HUY_HO_SO else ck_con_hoan(da_nhan, tra_khac, tra_khac_xong)
+	tt = trang_thai_don(ck, ho_so_trang_thai, bo_qua)
+	if tt == BO_QUA:
+		return tt, 0
+	xong = 1 if tt in (DA_HOAN, KHONG_PHAI) else 0
+	if xong and flt(tra_khac) > flt(tra_khac_xong):
+		return CHO_HOAN, 1
+	if tt == KHONG_PHAI and flt(tra_khac_xong) > 0:
+		return DA_HOAN, 1
+	return tt, xong
+
+
+def khac_con(d):
+	"""Phần trả bằng thẻ, tiền mặt chưa hoàn của một dòng."""
+	return max(0.0, flt(d.get("tra_khac")) - flt(d.get("tra_khac_xong")))
+
+
+def con_giu(d):
+	"""Tiền của khách còn ở công ty trên một dòng: phần chuyển khoản chưa hoàn cộng phần cách khác chưa hoàn."""
+	if (d.get("trang_thai") or "") not in (CHO_HOAN, DANG_HOAN):
+		return 0.0
+	ck = 0.0 if int(d.get("ck_xong") or 0) else ck_con_hoan(d.get("da_nhan"), d.get("tra_khac"), d.get("tra_khac_xong"))
+	return ck + khac_con(d)
+
+
 def muc_hoan(da_nhan):
 	"""Số tiền máy điền sẵn vào form hoàn.
 
@@ -191,8 +225,7 @@ def dem_theo_chip(cac_dong):
 
 def tien_cho_hoan(cac_dong):
 	"""Tổng tiền đang giữ hộ khách, chỉ tính đơn còn phải hoàn. Gồm cả phần trả bằng thẻ, tiền mặt (v1149)."""
-	return sum(flt(d.get("da_nhan")) + flt(d.get("tra_khac")) for d in (cac_dong or ())
-		if (d.get("trang_thai") or "") in (CHO_HOAN, DANG_HOAN))
+	return sum(con_giu(d) for d in cac_dong or ())
 
 
 def dien_giai_don(ma_don, ma_hien_thi=None, ten_khach=None):
@@ -555,6 +588,10 @@ def tien_ve(cac_ma):
 	return _sepay_theo_don(_shop()[1] or "0", sorted({str(m) for m in cac_ma if m})) or {}
 
 
+def _xep(doc, bo_qua=0):
+	doc.trang_thai, doc.ck_xong = tinh_hoan(doc.da_nhan, doc.tra_khac, doc.tra_khac_xong, _tt_ho_so(doc.ho_so_hoan), bo_qua)
+
+
 def _nap(o, d, tien):
 	"""Ghi một đơn huỷ vào bảng đệm. Trả True khi là dòng mới. KHÔNG đụng dòng người ta đã bấm Bỏ qua.
 
@@ -578,7 +615,7 @@ def _nap(o, d, tien):
 		d = {k: v for k, v in d.items() if k != "ghi_chu_don"}
 	doc.update(d)
 	doc.dong_bo_luc = now_datetime()
-	doc.trang_thai = trang_thai_don(d["da_nhan"] + d["tra_khac"], _tt_ho_so(doc.ho_so_hoan), 1 if cu == BO_QUA else 0)
+	_xep(doc, 1 if cu == BO_QUA else 0)
 	if ten:
 		doc.save(ignore_permissions=True)
 	else:
@@ -700,7 +737,7 @@ def ds(trang_thai="", tim="", so_dong=200):
 	if tt and tt in NHAN_TT:
 		loc["trang_thai"] = tt
 	truong = ["name", "ma_don", "ma_hien_thi", "ten_khach", "sdt", "tong_don",
-		"da_nhan", "tra_khac", "tra_khac_chu", "ngay_dat", "ngay_giao", "huy_luc", "trang_thai",
+		"da_nhan", "tra_khac", "tra_khac_chu", "tra_khac_xong", "tra_khac_vet", "ck_xong", "ngay_dat", "ngay_giao", "huy_luc", "trang_thai",
 		"ho_so_hoan", "hoa_don", "ghi_chu_don", "ma_gd"]
 	# Ô tìm chạy Ở MÁY CHỦ, không lọc lại bằng Python sau khi đã cắt dòng.
 	# Trước 31/08/2026 chỗ này cắt 200 dòng mới nhất rồi mới lọc, nên gõ mã
@@ -713,10 +750,11 @@ def ds(trang_thai="", tim="", so_dong=200):
 	# Số trên chip đếm theo ĐÚNG ô tìm đang gõ. Nếu không thì gõ một cái tên
 	# ra 2 dòng mà chip vẫn báo 40, và người đọc không biết tin con số nào.
 	tat_ca = frappe.get_all(DT, filters=tim_kiem.them_loc({}, DT, tim, TRUONG_TIM_DON),
-		fields=["trang_thai", "da_nhan", "tra_khac"], limit_page_length=0)
+		fields=["trang_thai", "da_nhan", "tra_khac", "tra_khac_xong", "ck_xong"], limit_page_length=0)
 	for d in dong:
 		d["nhan_trang_thai"] = NHAN_TT.get(d["trang_thai"], d["trang_thai"])
-		d["muc_hoan"] = muc_hoan(d["da_nhan"])
+		d["muc_hoan"] = muc_hoan(ck_con_hoan(d["da_nhan"], d["tra_khac"], d["tra_khac_xong"]))
+		d["con_giu"] = con_giu(d)
 	return {
 		"dong": dong,
 		"dem": dem_theo_chip(tat_ca),
@@ -755,6 +793,25 @@ def bo_qua(ma_don, ly_do=""):
 
 
 @frappe.whitelist()
+def xong_tra_khac(ma_don):
+	"""Kế toán đã hoàn phần khách trả bằng thẻ, tiền mặt. Chỉ ghi nhận, không sinh bút toán. Phần chuyển khoản vẫn đi
+	theo hồ sơ hoàn riêng, chưa xong thì đơn còn đứng ở danh sách. Bấm lại không đổi gì."""
+	_quyen()
+	ten = frappe.db.exists(DT, {"ma_don": str(ma_don or "").strip()})
+	if not ten:
+		frappe.throw("Không tìm thấy đơn %s trong danh sách đã huỷ." % ma_don)
+	doc = frappe.get_doc(DT, ten, for_update=True)
+	con = khac_con(doc)
+	if doc.trang_thai != BO_QUA and con > 0:
+		doc.tra_khac_xong = flt(doc.tra_khac)
+		doc.tra_khac_vet = ("%s [%s] %s ghi đã hoàn %s đ (%s)" % (doc.tra_khac_vet or "", str(now_datetime())[:16],
+			frappe.session.user, "{:,.0f}".format(con).replace(",", "."), doc.tra_khac_chu)).strip()[-500:]
+		_xep(doc)
+		doc.save(ignore_permissions=True)
+	return {"ma_don": doc.ma_don, "trang_thai": doc.trang_thai, "nhan": NHAN_TT.get(doc.trang_thai, ""), "con_giu": con_giu(doc)}
+
+
+@frappe.whitelist()
 def xuat_excel(trang_thai="", tim=""):
 	"""Xuất danh sách ra Excel cho kế toán đối chiếu."""
 	_quyen()
@@ -768,6 +825,8 @@ def xuat_excel(trang_thai="", tim=""):
 		("da_nhan", "Khach da chuyen"),
 		("tra_khac", "Tra cach khac"),
 		("tra_khac_chu", "Cach tra khac"),
+		("tra_khac_xong", "Da hoan phan tra cach khac"),
+		("con_giu", "Con giu cua khach"),
 		("muc_hoan", "Phai hoan"),
 		("nhan_trang_thai", "Trang thai"),
 		("ho_so_hoan", "Ho so hoan tien"),
@@ -1254,20 +1313,21 @@ def xem_hoan(ma_don):
 	cu = d.ho_so_hoan and frappe.db.get_value(
 		"Vagabond Hoan Tien", d.ho_so_hoan,
 		["name", "trang_thai", "so_tien"], as_dict=True)
-	duoc = 1 if (flt(d.da_nhan) > 0 and not d.ho_so_hoan) else 0
+	muc = muc_hoan(ck_con_hoan(d.da_nhan, d.tra_khac, d.tra_khac_xong))
+	duoc = 1 if (muc > 0 and not d.ho_so_hoan) else 0
 	from vagabond import huy_don
 
 	return {
 		# v1149: tài khoản khách nhắn trong chat và lý do lúc huỷ, máy điền sẵn, người lập đọc lại.
 		"dien": huy_don.dien_hoan(d.ma_don) if duoc else {},
-		"tra_khac": flt(d.tra_khac), "tra_khac_chu": d.tra_khac_chu or "",
+		"tra_khac": flt(d.tra_khac), "tra_khac_chu": d.tra_khac_chu or "", "khac_con": khac_con(d),
 		"ma_don": d.ma_don,
 		"ma_hien_thi": d.ma_hien_thi,
 		"ten_khach": d.ten_khach,
 		"sdt": d.sdt,
 		"tong_don": flt(d.tong_don),
 		"da_nhan": flt(d.da_nhan),
-		"muc_hoan": muc_hoan(d.da_nhan),
+		"muc_hoan": muc,
 		"trang_thai": d.trang_thai,
 		"duoc": duoc,
 		"da_co": cu or None,
@@ -1282,7 +1342,8 @@ def xem_hoan(ma_don):
 			("Đơn này đã có hồ sơ %s đang ở trạng thái \"%s\"." % (
 				cu["name"], cu["trang_thai"])) if cu
 			else ("Khách trả bằng %s, không qua sao kê ngân hàng. Kế toán hoàn theo đúng cách khách đã trả." % d.tra_khac_chu)
-			if flt(d.da_nhan) <= 0 and flt(d.tra_khac) > 0
+			if flt(d.da_nhan) <= 0 and khac_con(d) > 0
+			else "Khoản khách trả đã hoàn xong rồi." if d.trang_thai == DA_HOAN
 			else ("Chưa thấy đồng nào của đơn này về tài khoản công ty. Nếu khách "
 			      "có chuyển thật thì đối chiếu sao kê rồi bấm Đồng bộ lại."
 			      if flt(d.da_nhan) <= 0 else "")
@@ -1398,12 +1459,13 @@ def tao_hoan(ma_don, so_tien=0, ly_do="", ten_tk="", so_tk="", ngan_hang="",
 		frappe.throw("Chưa thấy tiền của đơn %s về tài khoản công ty. Không lập "
 			"phiếu hoàn cho một khoản chưa vào." % d.ma_don)
 
-	tien = flt(so_tien) or muc_hoan(d.da_nhan)
+	muc = muc_hoan(ck_con_hoan(d.da_nhan, d.tra_khac, d.tra_khac_xong))
+	tien = flt(so_tien) or muc
 	if tien <= 0:
 		frappe.throw("Số tiền hoàn phải lớn hơn 0.")
-	if tien > flt(d.da_nhan) + 0.5:
-		frappe.throw("Không hoàn quá số khách đã chuyển. Khách chuyển %s đ."
-			% "{:,.0f}".format(flt(d.da_nhan)))
+	if tien > muc + 0.5:
+		frappe.throw("Không hoàn quá số khách đã chuyển. Còn phải hoàn %s đ."
+			% "{:,.0f}".format(muc))
 	tk = re.sub(r"[^0-9]", "", str(so_tk or ""))
 	if not (tk and (ten_tk or "").strip() and (ngan_hang or "").strip()):
 		frappe.throw("Còn thiếu thông tin tài khoản nhận tiền. Điền đủ tên ngân "
@@ -1446,7 +1508,7 @@ def tao_hoan(ma_don, so_tien=0, ly_do="", ten_tk="", so_tk="", ngan_hang="",
 	noi_dung = noi_dung_chuyen_khoan(d.ma_don, d.ma_hien_thi)
 	ghi = ("[Huỷ đơn Pancake] %s. Lý do: %s. %s" % (
 		mo_ta, nhan_ly_do(ly_do) or "không ghi", (dien_giai or "").strip())).strip()
-	if flt(d.tra_khac) > 0:
+	if khac_con(d) > 0:
 		ghi += " Khách còn trả %s, phần này hoàn riêng theo đúng cách đã trả." % d.tra_khac_chu
 
 	ho_so = frappe.get_doc({

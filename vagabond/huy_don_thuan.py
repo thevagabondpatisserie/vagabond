@@ -59,20 +59,37 @@ _NHAN_TEN = re.compile(r"(?:chủ\s*tk|chủ\s*tài\s*khoản|tên\s*tk|tên\s*t
 _TIEN = re.compile(r"^\d{1,3}(?:[.]\d{3})+$")
 
 
-def _so_tk(chu, co_nh):
-	"""Số tài khoản trong một tin. Số di động chỉ nhận khi tin nói rõ là tài khoản."""
+# Chữ đứng ngay trước số cho biết đó là số liên hệ, và chữ cho biết đó là số tài khoản.
+_NHAN_DT = re.compile(r"\b(?:sdt|so dt|dt|dien thoai|phone|hotline|zalo|lien he|lien lac|lh|goi|alo)\b")
+_NHAN_TK = re.compile(r"\b(?:stk|so tk|so tai khoan|tai khoan|tk)\b")
+
+
+def _tu(chu):
+	return re.findall(r"[a-z0-9]+", bo_dau(chu).lower())
+
+
+def _so_tk(chu, co_nh, tra_nh):
+	"""Số tài khoản trong một tin. Số có nhãn liên hệ đứng trước thì không bao giờ nhận. Số di động chỉ nhận khi
+	chữ tài khoản hoặc tên ngân hàng nằm sát chính số đó trong cùng tin (Codex #1148)."""
 	tho = " %s " % re.sub(r"[^a-z0-9/]+", " ", bo_dau(chu).lower())
 	co_tu = co_nh or any(" %s " % k in tho for k in TU_KHOA_TK)
 	if not co_tu:
 		return ""
-	dt = ""
+	dt, het = "", 0
 	for m in _CUM_SO.finditer(chu):
 		cum = m.group(0)
 		so = re.sub(r"\D", "", cum)
+		truoc = " ".join(_tu(chu[het:m.start()])[-5:])
+		het = m.end()
 		if _TIEN.match(cum) or re.match(r"^\d{1,2}[.\-]\d{1,2}[.\-]\d{4}$", cum):
 			continue
+		nhan_tk = [x.end() for x in _NHAN_TK.finditer(truoc)]
+		nhan_dt = [x.end() for x in _NHAN_DT.finditer(truoc)]
+		if nhan_dt and (not nhan_tk or nhan_dt[-1] > nhan_tk[-1]):
+			continue
 		if _la_so_dien_thoai(so):
-			dt = dt or so
+			if not dt and (nhan_tk or _ngan_hang(" ".join(truoc.split()[-3:]), tra_nh) or _ngan_hang(" ".join(_tu(chu[m.end():])[:3]), tra_nh)):
+				dt = so
 			continue
 		return so
 	return dt
@@ -109,7 +126,7 @@ def doc_tai_khoan(tins, tra_nh):
 	nh = [_ngan_hang(str(x["chu"]), tra_nh) for x in tins]
 	for i, x in enumerate(tins):
 		gan = [i] + [j for j in (i - 1, i + 1, i - 2, i + 2) if 0 <= j < len(tins)]
-		so = _so_tk(str(x["chu"]), any(nh[j] for j in gan))
+		so = _so_tk(str(x["chu"]), any(nh[j] for j in gan), tra_nh)
 		if not so:
 			continue
 		return {"so_tk": so, "ngan_hang": next((nh[j] for j in gan if nh[j]), ""),

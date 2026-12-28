@@ -15,6 +15,9 @@
   "da_nhan",
   "tra_khac",
   "tra_khac_chu",
+  "tra_khac_xong",
+  "tra_khac_vet",
+  "ck_xong",
   "ngay_dat",
   "ngay_giao",
   "sec_tt",
@@ -79,6 +82,25 @@
    "fieldname": "tra_khac_chu",
    "fieldtype": "Data",
    "label": "Cách trả khác",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tra_khac_xong",
+   "fieldtype": "Currency",
+   "label": "Đã hoàn phần trả cách khác",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tra_khac_vet",
+   "fieldtype": "Small Text",
+   "label": "Ai ghi đã hoàn phần trả cách khác",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "ck_xong",
+   "fieldtype": "Check",
+   "label": "Phần chuyển khoản không còn phải hoàn",
    "read_only": 1
   },
   {

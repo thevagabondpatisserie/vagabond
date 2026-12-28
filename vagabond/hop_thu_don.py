@@ -596,7 +596,7 @@ def _ve_cac_don(ds):
 	ten = _ten_cua_hang()
 	ra = []
 	huy = [str(x.ma_don) for x in ds if (tien.get(x.name) or {}).get("ma") == "da_huy" and cua_don.la_ma(x.get("ma_don"))]
-	cho = set(frappe.get_all("Vagabond Don Huy", filters={"ma_don": ["in", huy], "trang_thai": "Cho hoan", "da_nhan": [">", 0]}, pluck="ma_don")) if huy else set()
+	cho = set(frappe.get_all("Vagabond Don Huy", filters={"ma_don": ["in", huy], "trang_thai": "Cho hoan", "da_nhan": [">", 0], "ck_xong": 0}, pluck="ma_don")) if huy else set()
 	for x in ds:
 		x["cho_hoan"] = str(x.get("ma_don")) in cho
 		x["xn_dang"] = _xn_dang(x)

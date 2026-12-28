@@ -39,5 +39,7 @@ module.exports = [
     await GOC_TD.mo(t); await t.waitForSelector('[data-xemdon]'); await giua(t, '[data-xemdon]'); } },
   { ten: 'form-hoan-dien-san', cho: '.gwrap', du_lieu: dl({}, HUY), mo: async function (t) {
     await GOC_TD.mo(t); await t.waitForSelector('[data-xemdon]'); await t.click('[data-hoandon]'); await t.waitForSelector('[data-dhok]'); await giua(t, '#dhSTK'); } },
+  { ten: 'form-hoan-hai-cach', cho: '.gwrap', du_lieu: Object.assign(dl({}, HUY), { 'vagabond.don_huy.xem_hoan': { message: Object.assign({}, HOAN, { da_nhan: 1489000, muc_hoan: 1489000, tra_khac: 100000, khac_con: 100000, tra_khac_chu: 'Tiền mặt 100.000 đ' }) } }), mo: async function (t) {
+    await GOC_TD.mo(t); await t.waitForSelector('[data-xemdon]'); await t.click('[data-hoandon]'); await t.waitForSelector('[data-dhkx]'); await t.waitForTimeout(300); } },
   { ten: 'the-sua-nut-huy', cho: '.gwrap', du_lieu: dl(), mo: async function (t) { await dong(t); await t.click('[data-suadon]'); await t.waitForSelector('.hk-suaw'); await t.waitForTimeout(500); } }
 ];
