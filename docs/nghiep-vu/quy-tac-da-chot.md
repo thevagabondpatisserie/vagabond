@@ -491,7 +491,7 @@
 - Gom yêu cầu mua chốt một nhà cung cấp mà hàng về nhiều kho thì lập mỗi kho một đơn (`gom_mua.chot`). Đơn có sẵn nhiều kho thì bản in ghi kho dưới từng món (`in_don_mua.vgb_kho_giao`). Ca chốt `thu_gom_theo_kho_1142` (khung và bench).
 - Phiếu nhập trên Desk không tự điền ô Nhập vào kho khi các dòng khác kho: ERPNext chép ô đó xuống mọi dòng (`purchase_receipt.js`, v1147, ca `thu_pnk_kho_1147`).
 
-## Hai phiếu xin cùng một món về cùng kho (anh Việt 28/12/2026, v1148)
+## Hai phiếu xin cùng một món về cùng kho (anh Việt 28/12/2026, v1157)
 - Cùng món, đơn vị, kho, giá, hãng thì đơn mua một dòng, để nhập kho và nối hoá đơn dễ hơn (14:20). Phần của từng phiếu xin ghi ở ô ẩn `vgb_gop_phieu` trên dòng đơn; chỉ `gop_dong_mua.py` đọc và ghi ô này. Hàng về một phần thì chia cho phiếu cần trước.
 - Món xin hai lần: máy nhắc, Thu mua bấm Lấy phiếu mới nhất hoặc Cần cả hai; không chặn, không tự bớt số (anh chọn trên thẻ 14:15). Lúc xin cũng nhắc nếu kho đó đã có phiếu chưa mua. Phiếu hệ thống tự soạn không tính là xin trùng.
 

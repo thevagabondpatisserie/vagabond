@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1148
+## v1157
 - Hai phiếu xin cùng một món
 Mới: Hai bộ phận xin cùng một món về cùng một kho thì đơn mua ghi một dòng, phiếu nhập và hoá đơn cũng một dòng. | Hai phiếu xin cùng một món
 Mới: Món được xin hai lần về cùng một kho thì máy nhắc, lúc xin và lúc gom. Thu mua bấm chọn, máy không tự bớt số. | Hai phiếu xin cùng một món
