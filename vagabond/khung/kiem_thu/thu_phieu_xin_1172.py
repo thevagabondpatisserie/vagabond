@@ -146,13 +146,31 @@ def _cong_bu():
 	la("phiếu thường", goi(1, [{"transfer_qty": 9}]), [])
 
 
-@ca("v1172 trả nhà cung cấp: phiếu nhập đọc dưới khoá khác bản đã thấy thì báo mở lại, giống thì ghi tiếp")
+@ca("v1172 trả nhà cung cấp: chốt giao dịch TRƯỚC khi khoá phiếu nhập, đọc số đã trả SAU khoá, trả quá thì không lập phiếu")
 def _tra_cung_luc():
 	from vagabond import tra_ncc
-	for nhan, moi, mong in (("không ai đụng", ("2026-12-28 10:00:00", 0), False), ("vừa có phiếu trả", ("2026-12-28 10:00:00", 20), True),
-			("vừa có người sửa", ("2026-12-28 10:00:05", 0), True)):
-		with patch.object(frappe, "db", types.SimpleNamespace(get_value=lambda *a, **k: _Dong(modified="2026-12-28 10:00:00", per_returned=0))):
-			la(nhan, tra_ncc._vua_co_nguoi_tra(_Dong(name="PN", modified=moi[0], per_returned=moi[1])), mong)
+	thu_tu = []
+
+	def bao(cau, *a, **k):
+		raise ValueError(cau)
+	goc = types.SimpleNamespace(name="PN", docstatus=1, get=lambda k: None, items=[_Dong(name="D1", item_code="A", qty=10, stock_qty=10, conversion_factor=1)])
+
+	def lay(dt, ten, for_update=False):
+		thu_tu.append("khoá" if for_update else "đọc không khoá")
+		return goc
+
+	def sql(cau, *a, **k):
+		thu_tu.append("đọc số đã trả")
+		return [_Dong(goc="D1", ma="A", sl_kho=-6)]
+	with patch.object(tra_ncc, "_kiem_quyen", lambda: None), patch.object(frappe, "get_doc", lay), patch.object(frappe, "throw", bao), \
+			patch.object(frappe, "db", types.SimpleNamespace(commit=lambda: thu_tu.append("chốt"), sql=sql)):
+		try:
+			tra_ncc.luu(phieu="PN", ly_do=tra_ncc.LY_DO[0], dong=json.dumps([{"dong": "D1", "sl": 6}]))
+			loi = ""
+		except ValueError as e:
+			loi = str(e)
+	dung("báo trả quá: " + loi, "vượt quá" in loi)
+	la("thứ tự", thu_tu, ["chốt", "khoá", "đọc số đã trả"])
 
 
 @ca("v1172 một nguồn: không nơi nào khác tự lấy số xin trừ số đã giao của yêu cầu điều chuyển")

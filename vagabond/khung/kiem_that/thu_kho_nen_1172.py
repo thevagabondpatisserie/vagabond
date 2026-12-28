@@ -96,7 +96,7 @@ def _giao_mot_phan():
 	du = _giao(tong, bep, [(ma, 30)], yeu_cau=mr)
 	la("giao dư: hết chờ, hàng vào kho đủ", (_con(mr), _ton(ma, bep)), ({}, 35.0))
 	la("phần dư là dòng không nối", sorted((flt(x.transfer_qty), bool(x.material_request_item)) for x in frappe.get_doc("Stock Entry", du["name"]).items),
-		[(15.0, True), (15.0, False)])
+		[(15.0, False), (15.0, True)])
 	la("hết việc", (xuat_kho.yeu_cau_cho_chuyen(tong), phieu_xin.viec([tong], "khong-ai@vi-du.vn")), ([], []))
 
 
@@ -231,9 +231,11 @@ def _xuat_huy():
 def _gio_ve():
 	ct = cong_ty()
 	# Công ty chưa có dòng sổ kho nào thì ERPNext coi phiếu kiểm kê đầu tiên là số dư đầu kỳ.
-	_nhap(ct, _mon(), _kho(ct, "NEN"), 1)
-	for tra_loi, mong in (("truoc", 10.0), ("sau", 20.0)):
-		kho, ma = _kho(ct, "VE"), _mon()
+	# Lập đủ kho trước phiếu đầu tiên: ERPNext nhớ bảng tài khoản kho theo lượt, kho lập sau không có trong đó.
+	nen_kho, ve = _kho(ct, "NEN"), [_kho(ct, "VE"), _kho(ct, "VE")]
+	_nhap(ct, _mon(), nen_kho, 1)
+	for kho, tra_loi, mong in ((ve[0], "truoc", 10.0), (ve[1], "sau", 20.0)):
+		ma = _mon()
 		pr = _pr_nhap(ct, _ncc(), ma, kho, 10)
 		_phieu_kk(ct, kho, [{"item_code": ma, "qty": 10, "valuation_rate": 1000}])
 		time.sleep(1.2)
@@ -265,7 +267,6 @@ def _tra_dong():
 	if not kq:
 		return
 	nen._DA_TAO.append(("Purchase Receipt", kq["name"]))
-	dung("ERPNext ghi đã trả lên phiếu nhập (tra_ncc._vua_co_nguoi_tra dựa vào ô này)", flt(frappe.db.get_value("Purchase Receipt", pr.name, "per_returned")) > 0)
 	t = frappe.get_doc("Purchase Receipt", kq["name"])
 	la("đúng dòng, đúng giá", [(x.purchase_receipt_item, flt(x.qty), flt(x.rate)) for x in t.items], [(d2, -2.0, 3000.0)])
 	la("tồn", _ton(ma, kho), 12.0)

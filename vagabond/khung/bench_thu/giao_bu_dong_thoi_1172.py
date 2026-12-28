@@ -2,7 +2,7 @@
 
 1. giao_bu: kho nhận khai thiếu 4, hai người cùng giao bù 4 cho một phiếu xin. Người sau phải thấy phần
    người trước vừa giao: phiếu xin chỉ ghi giao bù 4, không phải 8.
-2. tra_ncc: hai người cùng trả 6 trên một dòng nhập 10. Người sau phải được báo mở lại phiếu.
+2. tra_ncc: hai người cùng trả 6 trên một dòng nhập 10. Người sau phải thấy chỉ còn 4 và được báo trả quá.
 
 B mở ảnh chụp REPEATABLE READ trước khi A chốt rồi chờ khoá của A. Chỉ hàng rào thời gian là giả; SQL,
 khoá, commit chạy thật trên bench dùng một lần của GitHub. Mọi bản ghi là dữ liệu giả.
@@ -40,8 +40,11 @@ def con(viec, vai, folder):
     try:
         frappe.db.sql('set session innodb_lock_wait_timeout=20')
         if vai == 'A':
+            dau = frappe.db.count(cfg['dt'], {'docstatus': 1})
+
             def giu():
-                if not (folder / 'A.holds').exists():
+                # Chỉ giữ ở lần chốt SAU khi A đã ghi phiếu; lần chốt lấy ảnh chụp mới lúc chưa khoá thì cho qua.
+                if frappe.db.count(cfg['dt'], {'docstatus': 1}) > dau and not (folder / 'A.holds').exists():
                     (folder / 'A.holds').touch()
                     cho(folder, 'B.waiting')
                     time.sleep(2)
@@ -80,8 +83,10 @@ def _dung_giao_bu():
 def _dung_tra_ncc():
     from vagabond import tra_ncc
     from vagabond.khung.kiem_that import thu_kho_nen_1172 as t
+    from vagabond.khung.kiem_that.gram_bom_252 import _kho_rieng
     ct = t.cong_ty()
-    kho, ma = t._kho(ct, 'TRA'), t._mon()
+    # Kho có tài khoản riêng: ca trước để lại tài khoản 1551, nhập hàng mua vào đó bị chặn đúng luật.
+    kho, ma = _kho_rieng(ct, 'TRA1172')[0], t._mon()
     pr = t._pr_nhap(ct, t._ncc(), ma, kho, 10)
     pr.submit()
     ly = tra_ncc.khoi_dong()['ly_do'][0]
@@ -100,7 +105,7 @@ def _xet_giao_bu(cfg, a, b):
 
 
 def _xet_tra_ncc(cfg, a, b):
-    _dung(not b['dat'] and 'vừa có người trả hàng' in b['loi'], 'B được báo mở lại phiếu: ' + str(b))
+    _dung(not b['dat'] and 'vượt quá' in b['loi'], 'B được báo trả quá số còn lại: ' + str(b))
     _dung(frappe.db.count('Purchase Receipt', {'return_against': cfg['pr'], 'docstatus': 1}) == 1, 'Đúng một phiếu trả')
     _dung(flt(frappe.db.get_value('Bin', {'item_code': cfg['ma'], 'warehouse': cfg['kho']}, 'actual_qty')) == 4.0, 'Kho còn 4')
 

@@ -270,15 +270,6 @@ def _dong_goc(doc):
 	return [{"dong": d.name, "ma": d.item_code, "sl": flt(d.qty), "he_so": flt(d.conversion_factor) or 1.0} for d in doc.items]
 
 
-def _vua_co_nguoi_tra(doc):
-	"""Phiếu nhập đọc dưới khoá khác bản lượt này đã thấy: có người vừa trả hàng trong lúc chờ khoá.
-
-	ERPNext ghi `per_returned` lên phiếu nhập mỗi khi ghi sổ, huỷ phiếu trả. So ở đây thay vì khoá các
-	phiếu trả: `return_against` không có chỉ mục dùng được, khoá theo ô đó là khoá mọi phiếu nhập."""
-	cu = frappe.db.get_value("Purchase Receipt", doc.name, ["modified", "per_returned"], as_dict=True)
-	return str(cu.modified) != str(doc.modified) or abs(flt(cu.per_returned) - flt(doc.get("per_returned"))) > 1e-9
-
-
 def _con_cua_phieu(doc):
 	"""Còn trả được của từng dòng phiếu nhập."""
 	tra = frappe.db.sql("""select i.purchase_receipt_item as goc, i.item_code as ma,
@@ -353,13 +344,14 @@ def luu(phieu=None, ly_do=None, ghi_chu=None, dong=None, anh=None):
 		frappe.throw("Chưa chọn phiếu nhập gốc.")
 	if not la_ly_do_hop_le(ly_do):
 		frappe.throw("Chưa chọn lý do trả hàng.")
+	# Tới đây chưa ghi gì. Chốt trước khi khoá để mọi câu đọc sau khoá thấy phiếu trả người khác vừa ghi hay
+	# vừa huỷ, không dùng ảnh chụp cũ. Khoá theo `return_against` thì không được: ô đó không có chỉ mục.
+	frappe.db.commit()
 	goc = frappe.get_doc("Purchase Receipt", phieu, for_update=True)
 	if cint(goc.docstatus) != 1 or cint(goc.get("is_return")):
 		frappe.throw("Phiếu nhập gốc phải là phiếu đã ghi sổ và không phải phiếu trả.")
 
 	dong_goc = {d.name: d for d in goc.items}
-	if _vua_co_nguoi_tra(goc):
-		frappe.throw("Phiếu nhập này vừa có người trả hàng hoặc sửa. Mở lại phiếu để lấy số mới nhất rồi nhập lại.")
 	sach, loi = loc_dong_tra(dong, _con_cua_phieu(goc), _dong_goc(goc))
 	if loi:
 		frappe.throw(
