@@ -42,7 +42,8 @@ def _khoa_that():
 @ca("1144 Zalo riêng: chủ đọc, trả lời được; quản trị hệ thống không thấy ở màn chat, danh sách Desk, API; bảng chỉ có bản mã; không đổi chủ được")
 def _():
 	bay = int(time.time())
-	trang, bi_mat = "pzl_6%d" % bay, "chuyen rieng gia %s" % frappe.generate_hash(length=8)
+	# Chỉ chữ cái: mã băm có lúc toàn chữ số, lưới chặn số tài khoản không cho gửi nên ca đỏ ngẫu nhiên (bench #1151).
+	trang, bi_mat = "pzl_6%d" % bay, "chuyen rieng gia %s" % frappe.generate_hash(length=8).translate(str.maketrans("0123456789", "ghijklmnop"))
 	giay = lambda g: time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(g))  # noqa: E731
 	chu, qt = _nguoi("Chủ Zalo Giả", "Sales User"), _nguoi("Quản Trị Giả", "System Manager", "Sales Manager", "Sales User")
 	ma = "%d1" % bay
