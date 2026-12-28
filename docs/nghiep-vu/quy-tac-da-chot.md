@@ -494,3 +494,11 @@
 ## Đơn vị mua: máy tự chọn và nhắc (anh Việt 28/12/2026, v1143)
 - Nguyên văn: "làm sao để không gõ nhầm 3ML, máy phải nhắc hay tự map chứ".
 - Phiếu xin mua lấy đơn vị theo `don_vi_mua.chon_don_vi`: đơn vị mua đã khai, Kg cho hàng cân, đơn vị hay mua nhất trong một năm, quy cách duy nhất. Xin dưới một phần mười của một đơn vị mua thì nhắc, KHÔNG chặn, không tự đổi số đã gõ. Thu mua bấm tính lại ở Gom rồi chốt thì đơn vị trên phiếu xin được sửa theo (3 ML thành 3 Chai), có ghi vết; không sửa thì ERPNext giữ đơn mua ở dạng nháp vì vượt số xin. Ca chốt `thu_don_vi_mua_1143` (khung và bench).
+
+## Đơn mua: mỗi kho nhận một đơn (anh Việt 28/12/2026, v1142)
+- Nguyên văn: "cần ghi chú được kho nhận ở trên PO". Thu mua cần đơn tách theo chi nhánh để nhà cung cấp giao đúng địa chỉ.
+- Gom yêu cầu mua chốt một nhà cung cấp mà hàng về nhiều kho thì lập mỗi kho một đơn (`gom_mua.chot`). Đơn có sẵn nhiều kho thì bản in ghi kho dưới từng món (`in_don_mua.vgb_kho_giao`). Ca chốt `thu_gom_theo_kho_1142` (khung và bench).
+
+## Mua trên Shopee: hệ thống soạn sẵn, người bấm mua (anh Việt chọn 28/12/2026, v1145)
+- Hệ thống không tự đặt hàng, không đăng nhập, không trả tiền trên sàn. Nó nhớ link và phân loại theo cặp món và nhà cung cấp (`Vagabond Link Mua`), chia theo kho nhận, soạn địa chỉ và thông tin hoá đơn ngay trong chi tiết Đơn mua hàng (`dat_san.khoi`).
+- Không lưu link vào bảng Item Supplier: Gom yêu cầu mua đọc bảng đó trước, thêm dòng là đổi nhà mặc định của món.

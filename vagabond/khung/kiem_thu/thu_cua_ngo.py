@@ -655,6 +655,7 @@ CUA_NGO = {
 	# v1143 đơn vị mua gợi ý cho màn tạo Yêu cầu mua hàng, chỉ đọc.
 	"don_vi_mua.py": ["goi_y"],
 	"bo_ho_so.py": ["tai"],
+	"dat_san.py": ["luu_link"],
 	"bao_gia_mua.py": ["doc_bao_gia", "ket_qua", "tim_mon", "mon_da_chon", "xem_thu", "luu", "doi_thue", "xac_nhan", "them_ho_so", "tai_bo"],
 	"ten_ho_so.py": ["mo"],
 	# v930: chặn đặt trùng khi nhà cung cấp chưa giao (anh Việt họp Kho 21/12/2026).
