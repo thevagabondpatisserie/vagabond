@@ -65,7 +65,7 @@ def _luu_mau(rp):
 def _luot(site, sites_path, parent_id):
     from vagabond import quyen_hieu_luc as h, quyen_bo_phan as b, quyen_vao as v
     from vagabond import crm, vai_cua_hang as vc, nguoi_dung as nd
-    from vagabond import cham_cong, tai_chinh, atelier, onboard
+    from vagabond import cham_cong, tai_chinh, atelier, onboard, ho_so_nhan_su as hs
     from frappe.model.base_document import BaseDocument
     singles=(cham_cong.DT_CD,tai_chinh.DT_CAI,atelier.DT_CD,onboard.DT_CD,'Vagabond Settings')
     tag = 'b3-' + uuid.uuid4().hex
@@ -132,10 +132,11 @@ def _luot(site, sites_path, parent_id):
                     assert v.kiem_doc_o('KH',lambda:'cũ')=='cũ'
                     frappe.set_user('Administrator')
                     fresh=_user(tag,'moi',[])
-                    # Như ho_so_nhan_su._tai_khoan: người mới mời có bộ phận, chưa có vai, nên
-                    # khung để là tài khoản web nhưng vẫn thuộc danh sách quản lý.
-                    assert frappe.get_meta('User').has_field('custom_phong_ban')
-                    frappe.db.set_value('User',fresh,'custom_phong_ban',g['bp'],update_modified=False)
+                    # Người mới mời có hồ sơ và bộ phận nhưng chưa có vai: khung để là tài khoản
+                    # web, vẫn thuộc danh sách quản lý nhờ hồ sơ người mới.
+                    moi=frappe.new_doc(hs.DT);moi.name='KT-B3a-'+tag
+                    moi.nguoi_dung,moi.bo_phan,moi.trang_thai=fresh,g['bp'],hs.CHUA_GUI
+                    moi.db_insert()
                     g['ids'].append(fresh)
                     frappe.db.commit();h._xoa_nho()
                     frappe.set_user(fresh)
