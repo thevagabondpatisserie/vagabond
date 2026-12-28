@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1129
+- Không đổi thao tác: sửa hình ô tích bị bẹp ở màn duyệt menu bánh đặt trước
+
 ## v1128
 - Khách chuyển khoản không ghi mã đơn: máy tự nối tiền vào đơn VGB
 Mới: Khách chuyển khoản mà không ghi mã đơn, máy tự nối tiền vào đơn mã VGB khi đúng số tiền và chỉ có một đơn đang chờ số đó. | Khách chuyển khoản không ghi mã đơn: máy tự nối tiền vào đơn VGB
