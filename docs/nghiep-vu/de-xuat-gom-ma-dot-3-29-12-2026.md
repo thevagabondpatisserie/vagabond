@@ -70,7 +70,14 @@ Tìm theo hãng vẫn ra món, vì máy nhớ hãng từ lịch sử mua (v1098)
 
 Khai ô Đã gom vào mã (`vgb_ma_chung`) trên mã con, sửa tên mã chung, chuyển cỡ sang ô Quy cách. Mã còn tồn thì vẫn mở, dùng hết mới ngừng. Không gộp mã kiểu đổi tên, không đụng chứng từ cũ, không chuyển tồn. Lùi bằng cách xoá ô Đã gom vào mã. Mã trong công thức (nhóm B) cần thêm cặp thay thế hai chiều.
 
-**Việc phải làm trước nhóm A.** Người xin ghi cỡ được ở ô ghi chú của từng món (`04-tao-phieu.js`, vào `Material Request Item.description`), nhưng màn Gom yêu cầu mua không đọc ghi chú đó (`gom_mua.py`, `gop_dong_mua.py`, `70-gom-mua.js` không có chỗ nào). Gom mã trước thì Thu mua không biết mua phới 35 cm hay 60 cm. Đề nghị một PR nhỏ, mở rộng màn đang có: Gom hiện ghi chú dưới từng dòng xin; đơn mua ghi lại ghi chú dưới tên món; hai dòng khác ghi chú vẫn gộp số nhưng liệt kê đủ từng ghi chú kèm số. Lên app rồi mới khai nhóm A.
+**Việc phải làm trước nhóm A.** Mã đã bỏ cỡ thì cỡ phải đi theo dòng hàng từ lúc xin tới lúc nhận. Hiện cỡ bị rơi ở bốn chỗ (Codex chỉ thêm hai chỗ đầu và cuối):
+
+1. Đổi mã ở phiếu xin: `xinMaChung()` gộp hai dòng về một mã chung chỉ giữ ghi chú của dòng đầu; `hang_duoc_mua.ve_ma_chung()` thay tên cũ bằng tên chung mà không chép cỡ nằm trong tên. Sửa: lấy tên cũ (có cỡ) làm ghi chú, gộp thì liệt kê từng ghi chú kèm số.
+2. Gom yêu cầu mua không đọc ghi chú của người xin (`Material Request Item.description`). Sửa: hiện dưới từng dòng xin.
+3. Lập đơn mua: chép cỡ kèm số vào ô có sẵn Lời dặn nhà cung cấp, vì ô này đã in trên đơn và đã hiện khi nhận hàng. Không thêm ô mới.
+4. Màn nhận hàng và bản in không đọc mô tả dòng đơn mua, nên không được chỉ chép vào mô tả.
+
+Một PR, mở rộng các màn đang có, có ca kiểm: 1 cái cỡ 35 và 2 cái cỡ 60 phải còn đủ cỡ và số ở phiếu xin, Gom, đơn mua, bản in, nhận hàng. Lên app rồi mới khai nhóm A. Nhóm D và mục 6 không phụ thuộc việc này.
 
 ## 8. Câu hỏi cho Codex
 
