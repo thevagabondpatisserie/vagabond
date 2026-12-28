@@ -37,15 +37,15 @@ def _quyen():
 		frappe.throw("Không có quyền xem hợp đồng")
 
 
-def _tong(name):
+def _tong(name, cong_ty=None):
 	"""Tong hop hoa don cua mot hop dong."""
 	r = frappe.db.sql(
 		"""select count(name), coalesce(sum(grand_total), 0), coalesce(sum(outstanding_amount), 0)
-		from `tabSales Invoice` where custom_hop_dong = %s and docstatus = 1""",
-		name,
+		from `tabSales Invoice` where custom_hop_dong = %s and docstatus = 1""" + (" and company=%s" if cong_ty is not None else ""),
+		(name, cong_ty) if cong_ty is not None else name,
 	)[0]
 	so_nhap = frappe.db.count(
-		"Sales Invoice", {"custom_hop_dong": name, "docstatus": 0, "vgb_huy": 0}
+		"Sales Invoice", {"custom_hop_dong": name, "docstatus": 0, "vgb_huy": 0, **({"company": cong_ty} if cong_ty is not None else {})}
 	)
 	da_xuat = flt(r[1])
 	con_no = flt(r[2])
@@ -60,9 +60,21 @@ def _tong(name):
 
 @frappe.whitelist()
 def danh_sach(trang_thai=None):
-	_quyen()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDG", _quyen)
+	if not QUYEN & set(frappe.get_roles()):
+		from vagabond.ncc import _cong_ty_doc
+		return _doc_danh_sach(trang_thai, cong_ty=_cong_ty_doc(), chi_doc=True)
+	return _doc_danh_sach(trang_thai)
+
+
+def _doc_danh_sach(trang_thai=None, cong_ty=None, chi_doc=False):
+	if not chi_doc:
+		_quyen()
 	# Don event co man rieng (o Don event), khong hien o danh sach Hop dong.
 	loc = {"ma_event": ["is", "not set"]}
+	if chi_doc:
+		loc["name"] = ["in", _ten_doc_hdg(cong_ty) or ["__KHONG__"]]
 	if trang_thai:
 		loc["trang_thai"] = trang_thai
 	ds = frappe.get_all(
@@ -81,12 +93,14 @@ def danh_sach(trang_thai=None):
 	)
 	hom_nay = getdate(nowdate())
 	for hd in ds:
-		hd.update(_tong(hd["name"]))
+		hd.update(_tong(hd["name"], cong_ty=cong_ty) if chi_doc else _tong(hd["name"]))
+		if chi_doc and hd.get("tep_hop_dong_chot"):
+			hd["tep_hop_dong_chot"] = _url_tep_hdg(hd["name"], "tep_hop_dong_chot")
 		hd["nhan"] = NHAN_TT.get(hd["trang_thai"], hd["trang_thai"])
 		hd["co_nguoi_ky"] = 1 if (hd.get("nguoi_ky_a") and hd.get("nguoi_ky_b")) else 0
 		hd["co_ban_chot"] = 1 if (hd.get("tep_hop_dong_chot") or "").strip() else 0
 		hd["con_ngay"] = _con_ngay(hd.get("ngay_su_kien"), hom_nay)
-	return {"rows": ds, "dem": dem_chip(ds), "nhan": NHAN_TT}
+	return {"rows": ds, "dem": dem_chip(ds), "nhan": NHAN_TT, **({"chi_doc": 1} if chi_doc else {})}
 
 
 # Nhan tieng Viet cua trang thai hop dong. De o day chu khong o man hinh
@@ -149,11 +163,23 @@ def dem_chip(rows):
 
 @frappe.whitelist()
 def chi_tiet(name):
-	_quyen()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDG", _quyen)
+	if not QUYEN & set(frappe.get_roles()):
+		from vagabond.ncc import _cong_ty_doc
+		return _doc_chi_tiet(name, cong_ty=_cong_ty_doc(), chi_doc=True)
+	return _doc_chi_tiet(name)
+
+
+def _doc_chi_tiet(name, cong_ty=None, chi_doc=False):
+	if not chi_doc:
+		_quyen()
+	if chi_doc:
+		_kiem_doc_hdg(name, cong_ty)
 	doc = frappe.get_doc("Hop Dong Ban Hang", name)
 	hoa_don = frappe.get_all(
 		"Sales Invoice",
-		filters={"custom_hop_dong": name, "docstatus": ["<", 2], "vgb_huy": 0},
+		filters={"custom_hop_dong": name, "docstatus": ["<", 2], "vgb_huy": 0, **({"company": cong_ty} if chi_doc else {})},
 		fields=["name", "posting_date", "grand_total", "outstanding_amount", "docstatus", "customer_name"],
 		order_by="posting_date desc",
 		limit_page_length=100,
@@ -216,7 +242,12 @@ def chi_tiet(name):
 		},
 		"hoa_don": hoa_don,
 	}
-	kq.update(_tong(name))
+	kq.update(_tong(name, cong_ty=cong_ty) if chi_doc else _tong(name))
+	if chi_doc:
+		kq["chi_doc"] = 1
+		for field in ("phu_luc_scan", "tep_hop_dong_chot"):
+			if kq["hop_dong"].get(field):
+				kq["hop_dong"][field] = _url_tep_hdg(name, field)
 	# So phien ban da chot, de man hien nhan "Hop dong v3" ngay tren dau.
 	try:
 		kq["so_phien_ban"] = frappe.db.count("Hop Dong Phien Ban", {"hop_dong": name})
@@ -397,6 +428,8 @@ def hoa_don_chua_gan(khach_hang=None, tu_khoa="", ma_so_thue="", so_ngay=180):
 	may chu - tim duoc theo so hoa don, ten khach, ten va ma so thue tren
 	hoa don VAT. Bi cat thi noi ro con bao nhieu to nua.
 	"""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDG", _quyen)
 	_quyen()
 	tu_khoa = (tu_khoa or "").strip()
 	loc = {
@@ -444,3 +477,34 @@ def hoa_don_chua_gan(khach_hang=None, tu_khoa="", ma_so_thue="", so_ngay=180):
 	for r in ra:
 		r["hop_ly"] = _uu_tien(r) < 2
 	return {"hoa_don": ra, "con_lai": con, "tu_khoa": tu_khoa}
+
+
+def _ten_doc_hdg(cong_ty):
+	# Hợp đồng không có company; chưa nối hoá đơn là hồ sơ dùng chung.
+	# Đã nối thì mọi hoá đơn phải thuộc công ty đang xem, kể cả bản nháp.
+	return [r[0] for r in frappe.db.sql("""select h.name from `tabHop Dong Ban Hang` h
+		where ifnull(h.ma_event,'')='' and not exists
+		(select 1 from `tabSales Invoice` s where s.custom_hop_dong=h.name
+		and ifnull(s.company,'')!=%s)""", (cong_ty,))]
+
+
+def _kiem_doc_hdg(name, cong_ty):
+	if name not in _ten_doc_hdg(cong_ty):
+		frappe.throw("Hợp đồng không thuộc phạm vi đang xem.", frappe.PermissionError)
+
+
+def _url_tep_hdg(name, loai):
+	from urllib.parse import urlencode
+	return "/api/method/vagabond.hop_dong.tai_tep?" + urlencode(dict(name=name, loai=loai))
+
+
+@frappe.whitelist()
+def tai_tep(name, loai):
+	from vagabond.quyen_vao import kiem_doc_o
+	from vagabond.ncc import _cong_ty_doc
+	from vagabond.banh_si import _doc_tep_quan_he
+	kiem_doc_o("HDG", _quyen)
+	_kiem_doc_hdg(name, _cong_ty_doc())
+	if loai not in ("phu_luc_scan", "tep_hop_dong_chot"):
+		frappe.throw("Loại tệp không thuộc hợp đồng.", frappe.PermissionError)
+	_doc_tep_quan_he("Hop Dong Ban Hang", name, frappe.db.get_value("Hop Dong Ban Hang", name, loai))

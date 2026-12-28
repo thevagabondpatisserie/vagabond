@@ -107,6 +107,7 @@ function phDay(r, buoc) {
 }
 
 async function scrPhieuHoanHuy() {
+  if (qvChan('PHHUY')) return;
   frame('Danh sách phiếu hoàn tiền', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc danh sách...</div></div>');
   var conMan = vgbManNay(scrPhieuHoanHuy);
   var kq;
@@ -194,6 +195,7 @@ async function scrPhieuHoanHuy() {
     '<button class="btn gh" data-phb="don" style="flex:1">↩️ Đơn đã huỷ</button>' +
     '<button class="btn gh" data-phb="excel" style="flex:1">📄 Xuất Excel</button></div>';
 
+  if (!isSales() && !vdLaKeToan()) foot = '<button class="btn gh" data-phb="excel">📄 Xuất Excel</button>';
   if (!conMan()) return;
   frame('Danh sách phiếu hoàn tiền', html, { footer: foot });
   var o = document.getElementById('phTim');

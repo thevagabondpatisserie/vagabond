@@ -5859,7 +5859,7 @@ import hashlib
 RE_MA_BILL = ma_bill.RE_MA
 
 
-def _sepay_theo_ma_bill(ds_ma, so_ngay=45):
+def _sepay_theo_ma_bill(ds_ma, so_ngay=45, cong_ty=None):
 	"""Tien SePay da nhan theo MA BILL QUAY (VGBxxxxx trong noi dung CK).
 
 	Khac voi don Pancake khop mach S<shop>O<don>T, bill quay in ma VGB len
@@ -5895,8 +5895,9 @@ def _sepay_theo_ma_bill(ds_ma, so_ngay=45):
 			"""select name, description, deposit, withdrawal, reference_number
 			from `tabBank Transaction`
 			where docstatus < 2 and date >= %s
-			and (description regexp %s or reference_number regexp %s)""",
-			(add_days(nowdate(), -n), mau, mau), as_dict=True)
+			and (description regexp %s or reference_number regexp %s)""" +
+			(" and bank_account in (select name from `tabBank Account` where company=%s)" if cong_ty is not None else ""),
+			(add_days(nowdate(), -n), mau, mau) + ((cong_ty,) if cong_ty is not None else ()), as_dict=True)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "ban_hang: doc SePay theo ma bill")
 		return {}, []

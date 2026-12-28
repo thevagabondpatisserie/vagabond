@@ -293,11 +293,20 @@ def gop_ten_don(*cac_lo):
 	return ra
 
 
-def ten_don_man(o_ma, tien_to, tu, tran=400):
+def ten_don_man(o_ma, tien_to, tu, tran=400, cong_ty=None):
 	"""Tên phiếu đặt cho màn danh sách app (Đơn sỉ web, Đơn đặt trước): MỌI đơn
 	đang mở, kể cả đơn quá hạn giao từ trước cửa sổ ngày, cộng các đơn có ngày
 	giao từ `tu` (lịch sử, tối đa `tran`). Xếp theo ngày giao. Codex #531 v8:
 	đơn chờ giao quá 30 ngày không được biến mất khỏi màn vì nằm ngoài cửa sổ."""
+	if cong_ty is not None:
+		mo = frappe.db.sql("""select so.name, so.delivery_date, so.creation from `tabSales Order` so
+			where ifnull(so.`%s`, '') != '' and %s and so.company=%%s""" % (o_ma, dk_don_mo(o_ma, tien_to)), (cong_ty,), as_dict=True)
+		gan = frappe.db.sql("""select so.name, so.delivery_date, so.creation from `tabSales Order` so
+			where ifnull(so.`%s`, '') != '' and so.docstatus in (1, 2) and so.delivery_date >= %%s and so.company=%%s
+			order by so.delivery_date asc, so.creation asc limit %d""" % (o_ma, int(tran)), (tu, cong_ty), as_dict=True)
+		ds = gop_ten_don(mo, gan)
+		ds.sort(key=lambda r: (str(r.get("delivery_date") or ""), str(r.get("creation") or "")))
+		return [r["name"] for r in ds]
 	mo = frappe.db.sql("""select so.name, so.delivery_date, so.creation from `tabSales Order` so
 		where ifnull(so.`%s`, '') != '' and %s""" % (o_ma, dk_don_mo(o_ma, tien_to)), as_dict=True)
 	gan = frappe.db.sql("""select so.name, so.delivery_date, so.creation from `tabSales Order` so
@@ -308,7 +317,7 @@ def ten_don_man(o_ma, tien_to, tu, tran=400):
 	return [r["name"] for r in ds]
 
 
-def phieu_cua(so_name, khoa=False):
+def phieu_cua(so_name, khoa=False, cong_ty=None):
 	"""Phiếu thu chưa huỷ của phiếu đặt.
 
 	khoa=True là phép đọc HIỆN TẠI có khoá, dùng NGAY SAU khi đã khoá hàng phiếu
@@ -323,6 +332,10 @@ def phieu_cua(so_name, khoa=False):
 	trên Payment Entry là quét và khoá cả bảng. Phiếu thu ứng trước của luồng
 	này luôn có đúng một dòng tham chiếu phiếu đặt (`loi_phieu` chặn).
 	"""
+	if cong_ty is not None:
+		return frappe.get_all(PE, filters={"vgb_phieu_dat": so_name, "docstatus": ["<", 2], "payment_type": "Receive", "company": cong_ty},
+			fields=["name", "docstatus", "paid_amount", "received_amount", "mode_of_payment", "vgb_quay",
+				"vgb_gd_tkr", "posting_date", "creation"], order_by="creation asc", limit_page_length=0)
 	if khoa:
 		ds = frappe.db.sql("""select p.name, p.docstatus, p.paid_amount, p.received_amount, p.mode_of_payment,
 				p.vgb_quay, p.vgb_gd_tkr, p.posting_date, p.creation
@@ -342,10 +355,11 @@ def phieu_cua(so_name, khoa=False):
 			"vgb_gd_tkr", "posting_date", "creation"], order_by="creation asc", limit_page_length=0)
 
 
-def ds_phieu(so_name, khoa=False):
+def ds_phieu(so_name, khoa=False, cong_ty=None):
 	from vagabond.dat_banh import tien_thuc_thu
 
-	return [dict(p, so_tien=tien_thuc_thu(p)) for p in phieu_cua(so_name, khoa)]
+	rows = phieu_cua(so_name, khoa, cong_ty=cong_ty) if cong_ty is not None else phieu_cua(so_name, khoa)
+	return [dict(p, so_tien=tien_thuc_thu(p)) for p in rows]
 
 
 def khoa_dong_sao_ke(ds_gd):

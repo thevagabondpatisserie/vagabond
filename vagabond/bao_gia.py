@@ -18,7 +18,7 @@ import json
 import re
 
 import frappe
-from frappe.utils import add_days, flt, getdate, nowdate
+from frappe.utils import add_days, cint, flt, getdate, nowdate
 
 from vagabond.cong_no import (
 	TEN_NGAN_HANG_DAY_DU,
@@ -1004,7 +1004,17 @@ def _goi(doc):
 
 @frappe.whitelist()
 def cai_dat():
-	_quyen()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDG", _quyen)
+	if not QUYEN_XEM & set(frappe.get_roles()):
+		from vagabond.ncc import _cong_ty_doc
+		return _doc_cai_dat(cong_ty=_cong_ty_doc(), chi_doc=True)
+	return _doc_cai_dat()
+
+
+def _doc_cai_dat(cong_ty=None, chi_doc=False):
+	if not chi_doc:
+		_quyen()
 	return {
 		"trang_thai": TRANG_THAI,
 		"chip_hieu_luc": CHIP_HIEU_LUC,
@@ -1013,19 +1023,29 @@ def cai_dat():
 		"duoc_sua": bool(QUYEN_SUA & set(frappe.get_roles())),
 		"mau_in": MAU_IN,
 		"phan_loai": PHAN_LOAI,
-		"mac_dinh": _cd(),
+		"mac_dinh": _cd_doc() if chi_doc else _cd(),
 	}
 
 
 @frappe.whitelist()
 def danh_sach(trang_thai=None, loc=None, tim=None, ban_cu=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDG", _quyen)
+	if not QUYEN_XEM & set(frappe.get_roles()):
+		from vagabond.ncc import _cong_ty_doc
+		return _doc_danh_sach(trang_thai, loc, tim, ban_cu, cong_ty=_cong_ty_doc(), chi_doc=True)
+	return _doc_danh_sach(trang_thai, loc, tim, ban_cu)
+
+
+def _doc_danh_sach(trang_thai=None, loc=None, tim=None, ban_cu=None, cong_ty=None, chi_doc=False):
 	"""Danh sach bao gia kem so dem cho tung chip loc.
 
 	Mac dinh CHI hien ban moi nhat cua moi cuoc thuong luong. Mua trung thu
 	mot khach ba vong la danh sach gap ba, sales khong tim ra to nao that.
 	Chip "Bản cũ" mo ra xem lai lich su khi can.
 	"""
-	_quyen()
+	if not chi_doc:
+		_quyen()
 	# O tim chay o MAY CHU (QT-19, anh Viet nhac lai 31/08/2026). Truoc day
 	# cho nay doc 400 to moi sua nhat roi moi loc bang Python, nen mot to
 	# bao gia cu hon 400 to do la go ma vao o tim khong bao gio ra, va con
@@ -1038,7 +1058,7 @@ def danh_sach(trang_thai=None, loc=None, tim=None, ban_cu=None):
 		# Mau bao gia khong phai to that nen khong nam trong danh sach.
 		# Mau xem va quan ly rieng o man "Mau bao gia".
 		# v583: tim theo tung tu, bo dau, bo dau cau (tim_kiem.py).
-		filters=tim_kiem.them_loc({"la_mau": 0}, DT, q, ["name", "ten", "ten_khach"]),
+		filters=tim_kiem.them_loc({"la_mau": 0, **({"name": ["in", _ten_doc_hdg(cong_ty) or ["__KHONG__"]]} if chi_doc else {})}, DT, q, ["name", "ten", "ten_khach"]),
 		fields=[
 			"name", "ten", "trang_thai", "khach_hang", "ten_khach",
 			"ngay_bao_gia", "hieu_luc_den", "tong_cong", "hop_dong",
@@ -1106,8 +1126,22 @@ def danh_sach(trang_thai=None, loc=None, tim=None, ban_cu=None):
 
 @frappe.whitelist()
 def chi_tiet(name):
-	_quyen()
-	return _goi(_doc_cap_thue(name))
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDG", _quyen)
+	if not QUYEN_XEM & set(frappe.get_roles()):
+		from vagabond.ncc import _cong_ty_doc
+		return _doc_chi_tiet(name, cong_ty=_cong_ty_doc(), chi_doc=True)
+	return _doc_chi_tiet(name)
+
+
+def _doc_chi_tiet(name, cong_ty=None, chi_doc=False):
+	if not chi_doc:
+		_quyen()
+
+	if chi_doc:
+		_kiem_doc_hdg(name, cong_ty)
+	ra = _goi(_doc_cap_thue(name))
+	return _che_hdg(ra, name) if chi_doc else ra
 
 
 @frappe.whitelist()
@@ -1477,15 +1511,28 @@ def tao_phien_ban(name, ly_do=None):
 
 @frappe.whitelist()
 def lich_su(name):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDG", _quyen)
+	if not QUYEN_XEM & set(frappe.get_roles()):
+		from vagabond.ncc import _cong_ty_doc
+		return _doc_lich_su(name, cong_ty=_cong_ty_doc(), chi_doc=True)
+	return _doc_lich_su(name)
+
+
+def _doc_lich_su(name, cong_ty=None, chi_doc=False):
 	"""Moi vong cua cung mot cuoc thuong luong, kem muc nhuong bo tung vong.
 
 	Con so chenh lech tinh o may chu (QT-19), app chi in ra.
 	"""
-	_quyen()
+	if not chi_doc:
+		_quyen()
+	if chi_doc:
+		_kiem_doc_hdg(name, cong_ty)
 	goc = frappe.db.get_value(DT, name, "goc") or name
 	ds = frappe.get_all(
 		DT,
 		or_filters=[["name", "=", goc], ["goc", "=", goc]],
+		**({"filters": {"name": ["in", _ten_doc_hdg(cong_ty) or ["__KHONG__"]]}} if chi_doc else {}),
 		fields=[
 			"name", "phien_ban", "trang_thai", "ngay_bao_gia", "tam_tinh",
 			"chiet_khau_pt", "chiet_khau_tien", "phi_giao", "tong_cong",
@@ -1514,7 +1561,17 @@ def lich_su(name):
 
 @frappe.whitelist()
 def tv_danh_sach(loai=None, tim=None):
-	_quyen()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDG", _quyen)
+	if not QUYEN_XEM & set(frappe.get_roles()):
+		from vagabond.ncc import _cong_ty_doc
+		return _doc_tv_danh_sach(loai, tim, cong_ty=_cong_ty_doc(), chi_doc=True)
+	return _doc_tv_danh_sach(loai, tim)
+
+
+def _doc_tv_danh_sach(loai=None, tim=None, cong_ty=None, chi_doc=False):
+	if not chi_doc:
+		_quyen()
 	loc = {}
 	if loai:
 		loc["loai"] = loai
@@ -1537,14 +1594,29 @@ def tv_danh_sach(loai=None, tim=None):
 		]
 	dem = {}
 	for x in ds:
+		if chi_doc and x.get("hinh"):
+			x["hinh"] = _url_anh_hdg(x["name"], "thu_vien")
 		dem[x["loai"]] = dem.get(x["loai"], 0) + 1
 	return {"ds": ds, "dem": dem, "so_thieu_anh": len([x for x in ds if not x["hinh"]])}
 
 
 @frappe.whitelist()
 def tv_chi_tiet(name):
-	_quyen()
-	return frappe.get_doc(DT_TV, name).as_dict()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDG", _quyen)
+	if not QUYEN_XEM & set(frappe.get_roles()):
+		from vagabond.ncc import _cong_ty_doc
+		return _doc_tv_chi_tiet(name, cong_ty=_cong_ty_doc(), chi_doc=True)
+	return _doc_tv_chi_tiet(name)
+
+
+def _doc_tv_chi_tiet(name, cong_ty=None, chi_doc=False):
+	if not chi_doc:
+		_quyen()
+	d = frappe.get_doc(DT_TV, name).as_dict()
+	if chi_doc and d.get("hinh"):
+		d["hinh"] = _url_anh_hdg(name, "thu_vien")
+	return d
 
 
 @frappe.whitelist()
@@ -1630,8 +1702,18 @@ def cd_luu(du_lieu):
 
 @frappe.whitelist()
 def cd_doc():
-	_quyen()
-	return _cd()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDG", _quyen)
+	if not QUYEN_XEM & set(frappe.get_roles()):
+		from vagabond.ncc import _cong_ty_doc
+		return _doc_cd_doc(cong_ty=_cong_ty_doc(), chi_doc=True)
+	return _doc_cd_doc()
+
+
+def _doc_cd_doc(cong_ty=None, chi_doc=False):
+	if not chi_doc:
+		_quyen()
+	return _cd_doc() if chi_doc else _cd()
 
 
 # ------------------------------------------------------------ chon khach
@@ -1653,6 +1735,8 @@ def tim_khach(tim=None, so_dong=60):
 	loi go nham. Nay app hoi nguoc len day moi lan go, va day tim tren ca
 	43.186 khach.
 	"""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDG", _quyen)
 	_quyen()
 	q = (tim or "").strip()
 	truong = ["name", "customer_name", "tax_id", "mobile_no", "customer_group"]
@@ -1732,6 +1816,8 @@ def xem_truoc_tao_khach(name):
 	Bay het ra TRUOC khi bam, vi tao mot ho so khach la them mot dong vao
 	so 43.220 khach dang co - va dong rac thi khong ai di don.
 	"""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDG", _quyen)
 	_quyen()
 	doc = frappe.get_doc(DT, name)
 	ten = (doc.ten_khach or "").strip()
@@ -1868,6 +1954,8 @@ def tao_khach(name):
 
 @frappe.whitelist()
 def thong_tin_khach(khach):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDG", _quyen)
 	_quyen()
 	kh = frappe.db.get_value(
 		"Customer", khach, ["customer_name", "tax_id", "mobile_no"], as_dict=True
@@ -1988,7 +2076,7 @@ def _anh_data(url):
 		return ""
 
 
-def _html(name=None, d=None):
+def _html(name=None, d=None, cong_ty=None, chi_doc=False):
 	"""To bao gia song ngu, dung khuon to Loan Anh dang gui khach.
 
 	Nhan MOT trong hai: ten to da luu, hoac san cuc du lieu da goi. Duong
@@ -1997,8 +2085,8 @@ def _html(name=None, d=None):
 	cai se in ra, khong phai mot ban gan giong.
 	"""
 	if d is None:
-		d = chi_tiet(name)
-	c = _cd()
+		d = _doc_chi_tiet(name, cong_ty=cong_ty, chi_doc=True) if chi_doc else _doc_chi_tiet(name)
+	c = _cd_doc() if chi_doc else _cd()
 	sng = bool(d.get("song_ngu"))
 	ra = []
 	so_muc = [0]
@@ -2186,7 +2274,13 @@ def _html(name=None, d=None):
 			+ th("Minh hoạ", "Image", "88px") + "</tr>"
 		)
 		for i, x in enumerate(mons, 1):
-			anh = _anh_data(x.get("hinh"))
+			if chi_doc and x.get("hinh"):
+				import mimetypes
+				idx = (d.get("dong") or []).index(x)
+				f = _file_anh_hdg(name or d.get("name"), "bao_gia", idx, cong_ty)
+				anh = "data:" + (mimetypes.guess_type(f.file_name)[0] or "image/png") + ";base64," + base64.b64encode(f.get_content()).decode()
+			else:
+				anh = _anh_data(x.get("hinh"))
 			o_anh = (
 				'<img src="%s" style="width:80px;height:auto;max-height:70px;'
 				'object-fit:contain">' % anh
@@ -2348,7 +2442,7 @@ def _html(name=None, d=None):
 	from vagabond import tai_khoan
 
 	try:
-		qr = tai_khoan.tk_phieu_no() or {}
+		qr = {} if chi_doc else tai_khoan.tk_phieu_no() or {}
 	except Exception:
 		qr = {}
 	tien_qr = flt(d["dat_coc_tien"]) or flt(d["tong_cong"])
@@ -2457,8 +2551,18 @@ def _html(name=None, d=None):
 
 @frappe.whitelist()
 def xem_truoc(name):
-	_quyen()
-	return {"html": _html(name)}
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDG", _quyen)
+	if not QUYEN_XEM & set(frappe.get_roles()):
+		from vagabond.ncc import _cong_ty_doc
+		return _doc_xem_truoc(name, cong_ty=_cong_ty_doc(), chi_doc=True)
+	return _doc_xem_truoc(name)
+
+
+def _doc_xem_truoc(name, cong_ty=None, chi_doc=False):
+	if not chi_doc:
+		_quyen()
+	return {"html": (_html(name, cong_ty=cong_ty, chi_doc=True) if chi_doc else _html(name))}
 
 
 @frappe.whitelist()
@@ -2479,6 +2583,13 @@ def xem_truoc_nhap(du_lieu=None, name=None):
 	Con so trong to xem truoc do MAY CHU tinh lai bang _tinh (QT-19), nen
 	no dung bang con so se in ra chu khong phai con so app dang giu.
 	"""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDG", _quyen)
+	if not QUYEN_XEM & set(frappe.get_roles()):
+		from vagabond.ncc import _cong_ty_doc
+		if du_lieu or not name:
+			_quyen(sua=True)
+		return {"html": _html(name, cong_ty=_cong_ty_doc(), chi_doc=True), "name": name}
 	_quyen()
 	if not du_lieu:
 		if not name:
@@ -2508,8 +2619,18 @@ def _ten_tep(name):
 
 @frappe.whitelist()
 def xuat_pdf(name):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDG", _quyen)
+	if not QUYEN_XEM & set(frappe.get_roles()):
+		from vagabond.ncc import _cong_ty_doc
+		return _doc_xuat_pdf(name, cong_ty=_cong_ty_doc(), chi_doc=True)
+	return _doc_xuat_pdf(name)
+
+
+def _doc_xuat_pdf(name, cong_ty=None, chi_doc=False):
 	"""To bao gia ra PDF A4 doc de gui khach."""
-	_quyen()
+	if not chi_doc:
+		_quyen()
 	from frappe.utils.pdf import get_pdf
 	from vagabond.phong_chu import bao_dam_phong
 
@@ -2524,7 +2645,7 @@ def xuat_pdf(name):
 		"<html><head><meta charset='utf-8'>"
 		"<style>@page{margin:11mm 9mm}body{margin:0}" + khung_style(PHONG) +
 		"table{page-break-inside:auto}tr{page-break-inside:avoid}</style>"
-		"</head><body>" + _html(name) + "</body></html>"
+		"</head><body>" + (_html(name, cong_ty=cong_ty, chi_doc=True) if chi_doc else _html(name)) + "</body></html>"
 	)
 	noi_dung = get_pdf(khung, options={"page-size": "A4", "orientation": "Portrait"})
 	return {
@@ -2542,6 +2663,8 @@ def xem_nguoi_nhan(name, email=None):
 	nguoi bam phai nhin thay DU tung dia chi, ke ca cac dia chi noi bo duoc
 	them tu dong. Ham nay dung DUNG phep loc cua gui_email.
 	"""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDG", _quyen)
 	_quyen()
 	cd = _cd()
 	nhan, sai = _tach_email(email or frappe.db.get_value(DT, name, "email") or "")
@@ -2585,7 +2708,7 @@ def gui_email(name, email=None, loi_nhan=None):
 	toi_la = (frappe.session.user or "").strip().lower()
 	cc = [x for x in cc if x.lower() not in da_co and x.lower() != toi_la]
 
-	tep = xuat_pdf(name)
+	tep = _doc_xuat_pdf(name)
 	from vagabond import thu_khung as _tk
 
 	than = (
@@ -2656,6 +2779,8 @@ def goi_y_hop_dong(name):
 	  - Ben B lay dai dien khai trong Cai dat bao gia (Giam doc cong ty).
 	User van sua duoc ca ba o, may chi do san chu khong chot.
 	"""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDG", _quyen)
 	_quyen()
 	from vagabond.hop_dong_pdf import (
 		_ben_b,
@@ -2814,13 +2939,23 @@ def tao_hop_dong(name, so_hop_dong=None, ngay_ky=None, ngay_su_kien=None,
 
 @frappe.whitelist()
 def mau_ds():
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDG", _quyen)
+	if not QUYEN_XEM & set(frappe.get_roles()):
+		from vagabond.ncc import _cong_ty_doc
+		return _doc_mau_ds(cong_ty=_cong_ty_doc(), chi_doc=True)
+	return _doc_mau_ds()
+
+
+def _doc_mau_ds(cong_ty=None, chi_doc=False):
 	"""Danh sach mau cho bang chon khi sales bam nut lap bao gia moi.
 
 	Tra ve HOP cua hai nguon: bo mau khoi dau khai trong ma nguon, va cac
 	mau Loan Anh tu luu lai. Mau trong ma nguon mang ma "goc:<ten>" de
 	tu_mau() phan biet duoc no doc tu dau.
 	"""
-	_quyen()
+	if not chi_doc:
+		_quyen()
 	ra = [
 		{
 			"name": "goc:" + ma,
@@ -3037,6 +3172,8 @@ def sua_kieu_thue_bi_dat_mac_dinh():
 @frappe.whitelist()
 def soi_kieu_thue():
 	"""Xem truoc ham tren se dung vao nhung to nao. KHONG ghi gi."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDG", _quyen)
 	_quyen()
 	ds = frappe.get_all(DT, fields=["name", "creation", "kieu_thue", "tam_tinh",
 	                                "chiet_khau_tien", "thue_tien", "tong_cong",
@@ -3057,3 +3194,76 @@ def soi_kieu_thue():
 		r["truoc_moc"] = 1 if str(r["creation"]) < MOC_CO_O_KIEU_THUE else 0
 		ra.append(r)
 	return {"rows": ra, "moc": MOC_CO_O_KIEU_THUE}
+
+
+def _ten_doc_hdg(cong_ty):
+	return [r[0] for r in frappe.db.sql("""select b.name from `tabBao Gia Ban Hang` b
+		where not exists (select 1 from `tabHop Dong Ban Hang` h where
+		(h.name=b.hop_dong or h.bao_gia=b.name) and (ifnull(h.ma_event,'')!='' or exists
+		(select 1 from `tabSales Invoice` s where s.custom_hop_dong=h.name and ifnull(s.company,'')!=%s)))""", (cong_ty,))]
+
+
+def _kiem_doc_hdg(name, cong_ty):
+	if name not in _ten_doc_hdg(cong_ty):
+		frappe.throw("Báo giá không thuộc phạm vi đang xem.", frappe.PermissionError)
+
+
+def _cd_doc():
+	c = _cd()
+	for k in ("ngan_hang_vi", "ngan_hang_en"):
+		c[k] = ""
+	return c
+
+
+def _che_hdg(d, name):
+	for i, r in enumerate(d.get("dong") or []):
+		if r.get("hinh"):
+			r["hinh"] = _url_anh_hdg(name, "bao_gia", i)
+	return d
+
+
+def _url_anh_hdg(name, loai, dong=0):
+	from urllib.parse import urlencode
+	return "/api/method/vagabond.bao_gia.tai_anh?" + urlencode(dict(name=name, loai=loai, dong=dong))
+
+
+def _file_anh_hdg(name, loai, dong, cong_ty):
+	cap = []
+	if loai == "thu_vien":
+		d = frappe.db.get_value(DT_TV, name, ["hinh", "ma_item"], as_dict=True) or {}
+		url = d.get("hinh")
+		cap = [(DT_TV, name)] + ([("Item", d["ma_item"])] if d.get("ma_item") else [])
+	elif loai == "bao_gia":
+		_kiem_doc_hdg(name, cong_ty)
+		ds = frappe.get_doc(DT, name).get("dong") or []
+		i = cint(dong)
+		if i < 0 or i >= len(ds):
+			frappe.throw("Dòng không thuộc báo giá.", frappe.PermissionError)
+		r = ds[i]
+		url = r.get("hinh")
+		cap = [(DT, name)]
+		if r.get("ma_tv"):
+			cap.append((DT_TV, r.get("ma_tv")))
+		if r.get("ma_mon"):
+			cap.append(("Item", r.get("ma_mon")))
+	else:
+		frappe.throw("Ảnh không thuộc mục đang xem.", frappe.PermissionError)
+	if not url or not str(url).startswith(("/files/", "/private/files/")):
+		frappe.throw("Chưa có ảnh hợp lệ.", frappe.PermissionError)
+	for dt, ma in cap:
+		ten = frappe.db.get_value("File", {"file_url": url, "attached_to_doctype": dt, "attached_to_name": ma}, "name")
+		if ten:
+			f = frappe.get_doc("File", ten)
+			if f.file_url == url and f.attached_to_doctype == dt and f.attached_to_name == ma:
+				return f
+	frappe.throw("Ảnh chưa gắn đúng hồ sơ đang xem.", frappe.PermissionError)
+
+
+@frappe.whitelist()
+def tai_anh(name, loai, dong=0):
+	from vagabond.quyen_vao import kiem_doc_o
+	from vagabond.ncc import _cong_ty_doc
+	kiem_doc_o("HDG", _quyen)
+	f = _file_anh_hdg(name, loai, dong, _cong_ty_doc())
+	frappe.local.response.update(filename=f.file_name, filecontent=f.get_content(), type="download",
+		display_content_as="inline" if str(f.file_name).lower().endswith((".png", ".jpg", ".jpeg", ".webp", ".gif")) else "attachment")

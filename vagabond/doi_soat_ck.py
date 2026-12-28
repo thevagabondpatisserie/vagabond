@@ -474,13 +474,26 @@ def ds_bill_ck(ngay=None, diem=""):
 	Sales mã SOL), để khoản khách chuyển không theo mã QR có chỗ khớp tay.
 	`diem_ds` là chip điểm bán: mọi điểm đang bật luôn có mặt.
 	"""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("DSCK", _kiem_doc_dsck)
+	if not co_quyen_ngoai():
+		from vagabond.ncc import _cong_ty_doc
+		return _doc_ds_bill_ck(ngay, diem, cong_ty=_cong_ty_doc(), chi_doc=True)
+	return _doc_ds_bill_ck(ngay, diem)
+
+
+def _kiem_doc_dsck():
 	if not co_quyen_ngoai():
 		frappe.throw("Màn Đối soát chuyển khoản chỉ mở cho Quản lý cửa hàng và Kế toán.")
+
+
+def _doc_ds_bill_ck(ngay=None, diem="", cong_ty=None, chi_doc=False):
 	from vagabond import ban_hang as bh
 
 	ngay = str(getdate(ngay or nowdate()))
 	loc = {
 		"posting_date": ngay,
+		**({"company": cong_ty} if chi_doc else {}),
 		"docstatus": ["<", 2],
 		# v678: mọi phương thức chuyển khoản đối soát SePay (pt_ck.DS_CK).
 		"vgb_pt_thanh_toan": ["in", list(DS_CK)],
@@ -498,7 +511,8 @@ def ds_bill_ck(ngay=None, diem=""):
 		order_by="creation desc", limit_page_length=0)
 	diem_ds = _diem_ds_he()
 	theo_ma, _bo = bh._sepay_theo_ma_bill(
-		[r.vgb_ma_tham_chieu for r in ds] + [r.custom_pancake_display_id for r in ds])
+		[r.vgb_ma_tham_chieu for r in ds] + [r.custom_pancake_display_id for r in ds],
+		**({"cong_ty": cong_ty} if chi_doc else {}))
 	# Đơn Pancake còn nháp: tiền khớp theo mạch S<shop>O<đơn>T như cửa ghi sổ
 	# (`ban_hang._soat_sepay`). Đơn đã ghi sổ thì đã đủ tiền, khỏi hỏi.
 	theo_don = {}
@@ -507,7 +521,7 @@ def ds_bill_ck(ngay=None, diem=""):
 		and not bh.RE_MA_BILL.fullmatch(str(r.custom_pancake_display_id or "").strip().upper())]
 	if so_don:
 		try:
-			theo_don = bh._sepay_theo_don(bh.cfg().pancake_shop_id, so_don) or {}
+			theo_don = bh._sepay_theo_don(bh.cfg().pancake_shop_id, so_don, **({"cong_ty": cong_ty} if chi_doc else {})) or {}
 		except Exception:
 			frappe.log_error(frappe.get_traceback(), "doi_soat_ck: doc tien don Pancake")
 			theo_don = {}
@@ -527,15 +541,15 @@ def ds_bill_ck(ngay=None, diem=""):
 		# Bill đã ghi sổ là đủ tiền, khỏi hỏi sao kê theo số tham chiếu từng dòng
 		# (v646: điểm Sales có vài chục đơn mỗi ngày).
 		if cint(r.docstatus) == 0 and ma_tc and not bh.RE_MA_BILL.fullmatch(ma_tc):
-			nhan = max(nhan, flt((bh._sepay_theo_tham_chieu(ma_tc) or {}).get("nhan")))
+			nhan = max(nhan, flt((bh._sepay_theo_tham_chieu(ma_tc, **({"cong_ty": cong_ty} if chi_doc else {})) or {}).get("nhan")))
 		tt = TT_DU if cint(r.docstatus) == 1 else trang_thai_tien(nhan, bh._can_ck(r))
 		dem[tt] = dem.get(tt, 0) + 1
 		rows.append({
-			"name": r.name, "ma": ma, "ma_tc": ma_tc, "quay": r.vgb_quay or "", "diem": dm,
+			"name": r.name, "ma": (str(r.custom_pancake_display_id or "") or r.name) if chi_doc else ma, "ma_tc": "" if chi_doc else ma_tc, "quay": r.vgb_quay or "", "diem": dm,
 			"gio": str(r.creation or "")[11:16], "tong": flt(r.grand_total),
 			"nhan": nhan, "tt": tt, "ghi_so": cint(r.docstatus),
 			"khach": r.customer_name or "",
-			"vet": str(r.vgb_ghi_chu_doi_soat or "")[-160:],
+			"vet": "" if chi_doc else str(r.vgb_ghi_chu_doi_soat or "")[-160:],
 		})
 	# Chưa khớp lên đầu, rồi thiếu, rồi đủ; trong nhóm thì mới nhất trước.
 	thu_tu = {TT_CHUA: 0, TT_THIEU: 1, TT_DU: 2}

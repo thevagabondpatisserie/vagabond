@@ -115,6 +115,7 @@ function dsckChip(r) {
 }
 
 async function scrDoiSoatCk() {
+  if (qvChan('DSCK')) return;
   var tieuDe = 'Đối soát chuyển khoản';
   if (!dsckNgay) dsckNgay = today();
   frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc bill chuyển khoản...</div></div>');
@@ -186,7 +187,7 @@ async function scrDoiSoatCk() {
       (r.khach ? '<div style="font-size:12.5px;color:#475467;margin-top:1px">👤 ' + h(r.khach) + '</div>' : '') +
       '<div>' + dsckChip(r) + '</div></div>' +
       '<div style="text-align:right"><b style="white-space:nowrap">' + money(r.tong) + '</b>' +
-      (r.tt !== 'du' ? '<div style="font-size:12px;color:#0d9488;font-weight:700;margin-top:3px">Dò tiền &#8250;</div>' : '') +
+      (coQuyenDsck() && r.tt !== 'du' ? '<div style="font-size:12px;color:#0d9488;font-weight:700;margin-top:3px">Dò tiền &#8250;</div>' : '') +
       '</div></div>';
   });
   html += '</div>';
@@ -215,7 +216,7 @@ async function scrDoiSoatCk() {
   than.querySelectorAll('[data-dsckmo]').forEach(function (d) {
     d.onclick = function () {
       var r = ds[+d.getAttribute('data-dsckmo')];
-      if (!r) return;
+      if (!r || !coQuyenDsck()) return;
       /* v646: gửi mã điểm (Sales Online không có quầy) để bảng Dò tiền soi đúng
          tài khoản của điểm; chưa rõ điểm thì để máy chủ tự đoán theo bill. */
       var dq = dsckDiemDong(r);

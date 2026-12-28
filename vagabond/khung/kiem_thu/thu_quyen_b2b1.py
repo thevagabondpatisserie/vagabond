@@ -13,7 +13,7 @@ from vagabond.khung.kiem_thu.nen import ca
 CUA = {
     'SKCHO': [('sao_ke_cho','danh_sach',{}),('sao_ke_cho','but_toan_cho',{'giao_dich':'THU'})],
     'BT': [('but_toan','danh_sach',{}),('but_toan','xem_bt',{'ma':'THU'}),('but_toan','danh_sach_mau_bt',{})],
-    'HT': [('hoan_tien',f,{}) for f in ('ds','xuat_excel')] + [('hoan_tien','chi_tiet_ht',{'ho_so':'THU'})] + [('hoan_tien',f,{'ho_so':'THU','tep':'THU'}) for f in ('tai_tep_ht','anh_ht')] + [('don_huy','ds_phieu_ht',{})],
+    'HT': [('hoan_tien',f,{}) for f in ('ds','xuat_excel')] + [('hoan_tien','chi_tiet_ht',{'ho_so':'THU'})] + [('hoan_tien',f,{'ho_so':'THU','tep':'THU'}) for f in ('tai_tep_ht','anh_ht')],
     'DSVN': [('doi_soat_vendor', f, {}) for f in ('ds','chi_tiet','bill_doi_tac','suc_khoe','hop_thu','ds_thu','tai_thu_goc','xem_truoc','ung_vien_tien_ve')] + [('doi_soat_vendor', f, {'name':'THU'}) for f in ('tai_thu_nguon','tai_tep_nguon')],
     "DCM": [("doi_chieu_mua", "danh_sach", {})] + [("doi_chieu_mua", f, {"name": "THU"}) for f in ("xem", "so_sanh")],
     "HDMUA": [("ke_toan", "ds_hoa_don_mua", {}), ("ke_toan", "tai_tep_hdmua", {"hoa_don": "THU", "loai": "pdf"})],
@@ -83,7 +83,7 @@ def _call(mod, fn, args):
 
 @ca('B2b.1 27 ô: mọi cửa trực tiếp bị thu trước khi đọc dữ liệu')
 def tat_ca_cua():
-    assert q.O_THU_DUOC == CU_12 | set(CUA)
+    assert q.O_THU_DUOC == CU_12 | set(CUA) | {'BSI','BSIKH','HDG','DSCK','DSCOD','PHIAPP','CBTT','PHHUY'}
     with _world(roles=['Accounts Manager','Vagabond Bao cao']), patch.object(frappe,'get_all',side_effect=AssertionError('đọc khi bị thu')), patch.object(frappe,'get_doc',side_effect=AssertionError('đọc hồ sơ khi bị thu')), patch('vagabond.tai_san._cty',side_effect=AssertionError('đọc công ty khi bị thu')), patch.object(frappe.db,'get_value',side_effect=AssertionError('đọc giá trị khi bị thu')), patch.object(frappe.db,'sql',side_effect=AssertionError('SQL khi bị thu')), patch.object(frappe,'defaults',types.SimpleNamespace(get_user_default=lambda key: (_ for _ in ()).throw(AssertionError('đọc mặc định khi bị thu'))),create=True):
         for cell, entries in CUA.items():
             for mod, fn, args in entries:

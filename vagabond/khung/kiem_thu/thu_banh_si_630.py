@@ -98,7 +98,7 @@ def _mot_nguon_gia():
 	s = (GOC / "vagabond/banh_si.py").read_text(encoding="utf-8")
 	cay = ast.parse(s)
 	ham = {f.name: ast.unparse(f) for f in cay.body if isinstance(f, ast.FunctionDef)}
-	for t in ("toi", "dat", "bang_gia"):
+	for t in ("toi", "dat", "_doc_bang_gia"):
 		dung(t + " đọc giá qua gia_cua_khach", "gia_cua_khach(" in ham[t])
 	la("chỉ _dong_gia đọc Item Price của bảng riêng", sorted(t for t, m in ham.items() if "'Item Price', filters" in m), ["_dong_gia"])
 	# v890: gia_si.py ghi giá hợp đồng vào bảng giá riêng nhưng chỉ đọc qua banh_si._dong_gia.
@@ -526,7 +526,17 @@ def _cua_ngo():
 					dung("%s (gọi từ %s) không cổng nhân viên" % (g, t), "_kiem_quyen" not in than and "get_roles" not in than)
 		else:
 			than = [x for x in f.body if not (isinstance(x, ast.Expr) and isinstance(x.value, ast.Constant) and isinstance(x.value.value, str))]
-			dung(t + " kiểm vai đầu tiên", re.match(r"_kiem_quyen_(sales|giao|xem)\(\)", ast.unparse(than[0])))
+			cua = {"ds_dang_ky": ("BSIKH", "sales"), "tim_khach": ("BSIKH", "sales"),
+				"ds_khach": ("BSIKH", "sales"), "bang_gia": ("BSIKH", "sales"), "tim_mon": ("BSIKH", "sales"),
+				"ds_don": ("BSI", "xem"), "xem_don": ("BSI", "xem"), "anh_don": ("BSI", "xem"),
+				"tai_tep_khach": ("BSIKH", "sales")}
+			if t in cua:
+				# Chỉ import được đứng trước cổng; đúng mã ô và callback vai cũ.
+				than = [x for x in than if not isinstance(x, (ast.Import, ast.ImportFrom))]
+				ma, vai = cua[t]
+				la(t + " cửa đầu tiên giữ vai cũ", ast.unparse(than[0]), "kiem_doc_o('%s', _kiem_quyen_%s)" % (ma, vai))
+			else:
+				dung(t + " kiểm vai đầu tiên", re.match(r"_kiem_quyen_(sales|giao|xem)\(\)", ast.unparse(than[0])))
 
 
 @ca("v630 bánh sỉ phiên Guest: hàm dùng chung mô đun khác mà trang khách gọi (cong_no, ung_truoc_don) không có cổng quyền nhân viên")
@@ -547,18 +557,19 @@ def _guest_mo_dun_khac():
 @ca("v630 bánh sỉ quyền chạy thật: Guest bị chặn ở mọi hàm màn app; Sales không ghi sổ phiếu thu; bếp xem đơn không thấy tiền")
 def _quyen_that():
 	_, ds = _ham_whitelist()
-	nv = {"ds_dang_ky": {}, "them_quan": {"du_lieu": "{}", "ma_lan_gui": "x"}, "tim_khach": {}, "duyet": {"name": "x"}, "tu_choi": {"name": "x", "ly_do": "khong hop"}, "ds_khach": {},
+	nv = {"anh_don": {"name": "x"}, "tai_tep_khach": {"khach": "x", "loai": "logo"}, "ds_dang_ky": {}, "them_quan": {"du_lieu": "{}", "ma_lan_gui": "x"}, "tim_khach": {}, "duyet": {"name": "x"}, "tu_choi": {"name": "x", "ly_do": "khong hop"}, "ds_khach": {},
 		"luu_khach": {"khach": "x"}, "luu_gpkd": {"khach": "x", "ds_url": "[]"}, "luu_nguoi_dat": {"khach": "x", "ds": "[]"}, "bang_gia": {"khach": "x"}, "tim_mon": {}, "luu_gia": {"khach": "x", "ma": "y", "gia": 1},
 		"bo_gia": {"khach": "x", "ma": "y"}, "ngung_ban": {"khach": "x", "ma": "y"}, "ban_lai": {"khach": "x", "ma": "y"}, "ds_don": {}, "xem_don": {"name": "x"}, "kiem_tien_ve": {"name": "x"},
 		"ghi_so_phieu": {"name": "x", "phieu": "y"}, "giao_hang": {"name": "x", "kho": "y"}, "huy_don": {"name": "x", "ly_do": "khach doi y"},
 		"xep_lich": {"name": "x", "ngay": "2026-12-21"}, "xep_ngay_lam": {"name": "x", "ngay": "2026-12-20"}}
 	la("đủ hàm màn app", sorted(nv), sorted(t for t, (f, tr) in ds.items() if not any("allow_guest=True" in d for d in tr)))
 	cham = []
-	with mock.patch.object(_fr, "get_roles", lambda *a: ["Guest"]), mock.patch.object(_fr.db, "sql", lambda *a, **k: cham.append(a) or []), \
+	with mock.patch.object(_fr.local, "_vgb_b3a_dau", None, create=True), mock.patch.object(_fr, "get_roles", lambda *a: ["Guest"]), mock.patch.object(_fr.db, "sql", lambda *a, **k: cham.append(a) or []), \
 			mock.patch.object(_fr, "get_doc", lambda *a, **k: cham.append(a)), mock.patch.object(_fr, "get_all", lambda *a, **k: cham.append(a) or []):
 		for t, a in nv.items():
 			nem("Guest gọi " + t, lambda t=t, a=a: getattr(bs, t)(**a))
-	la("chặn trước khi chạm dữ liệu", cham, [])
+	la("chỉ đọc dấu đúng một lần, chưa chạm dữ liệu nghiệp vụ", cham, [("select value from `tabSingles` where doctype=%s and field=%s", ("Vagabond Hieu Luc Quyen", "trang_thai_json"))])
+	cham.clear()
 	with mock.patch.object(_fr, "get_roles", lambda *a: ["Sales User"]), mock.patch.object(bs, "_khoa_don", lambda n: cham.append(n)):
 		nem("Sales ghi sổ phiếu thu", lambda: bs.ghi_so_phieu("SO-1", "PE-1"))
 	la("chặn trước khi khoá đơn", cham, [])

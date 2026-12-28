@@ -10,6 +10,7 @@ vm.runInNewContext(process.binding('natives')['internal/deps/acorn/acorn/dist/ac
 const dir = 'vagabond/public/js/bep';
 let src = fs.readdirSync(dir).filter(x => x.endsWith('.js')).sort()
   .map(x => fs.readFileSync(path.join(dir, x), 'utf8')).join('\n');
+if (process.env.VGB_B2B2_THEM_API) src = src.replace('async function scrDonSiWeb() {', "async function scrDonSiWeb() { api('vagabond.thu_moi.chua_khai');");
 if (process.env.VGB_B2B_THEM_API) src = src.replace('async function scrKhungDs() {', "async function scrKhungDs() { api('vagabond.thu_moi.chua_khai');");
 if (process.env.VGB_B2A_THEM_API) {
   src = src.replace('async function scrQcMeta() {',
@@ -50,6 +51,8 @@ const roots = process.env.VGB_QUET_ROOTS ? JSON.parse(process.env.VGB_QUET_ROOTS
 // Hạ tầng dựng khung không phải màn con. Mở chat là chuyển hẳn sang ô HTK.
 const stop = new Set(['frame', 'go', 'render', 'api', 'rawCall', 'qvChan', 'qvLoi', 'vgbManNay',
   'toast', 'busy', 'h', 'confirmSheet', 'sheet', 'back', 'tcVe', 'vgbMo', 'vgbDi', 'vgbCapMan', 'vgbGo', 'scrHoiThoai']);
+// B2b.2 khai rõ màn chuyển sang ô khác, vẫn quét helper xuyên tệp.
+for (const name of JSON.parse(process.env.VGB_QUET_STOP || '[]')) stop.add(name);
 const dynamic = new Set(['crmGanHoSo', 'crmCdGoi', 'ggaLam', 'ggaHoi', 'lgPost']);
 const out = {};
 for (const root of roots) {

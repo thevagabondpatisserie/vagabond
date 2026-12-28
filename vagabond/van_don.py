@@ -2107,13 +2107,26 @@ def _cod_doi_soat(tren_vd, hd):
 
 @frappe.whitelist()
 def doi_soat_cod(ngay=None):
-	"""Tong COD da giao theo tung shipper trong ngay, tach phan chua
-	doi soat de ke toan thu tien shipper nop ve cuoi ngay."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("DSCOD", _kiem_doc_cod)
+	if not (_la_sales() or _la_ke_toan()):
+		from vagabond.ncc import _cong_ty_doc
+		return _doc_doi_soat_cod(ngay, cong_ty=_cong_ty_doc(), chi_doc=True)
+	return _doc_doi_soat_cod(ngay)
+
+
+def _kiem_doc_cod():
 	if not (_la_sales() or _la_ke_toan()):
 		frappe.throw("Chỉ sales hoặc kế toán xem đối soát COD.")
+
+
+def _doc_doi_soat_cod(ngay=None, cong_ty=None, chi_doc=False):
+	"""Tong COD da giao theo tung shipper trong ngay, tach phan chua
+	doi soat de ke toan thu tien shipper nop ve cuoi ngay."""
+
 	rows = frappe.get_all(
 		"Van Don",
-		filters={"ngay_giao": ngay or nowdate(), "trang_thai": "Đã giao"},
+		filters={"ngay_giao": ngay or nowdate(), "trang_thai": "Đã giao", **({"name": ["in", _ten_van_don_doc(cong_ty) or ["__KHONG__"]]} if chi_doc else {})},
 		fields=["name", "ma_don", "khach", "shipper", "kenh", "tien_thu_ho",
 			"da_doi_soat", "chuyen", "pancake_id", "hoa_don"],
 		order_by="shipper asc, creation asc",
@@ -2127,7 +2140,7 @@ def doi_soat_cod(ngay=None):
 	if ma_pancake:
 		for si in frappe.get_all(
 			"Sales Invoice",
-			filters={"custom_pancake_id": ["in", ma_pancake], "docstatus": ["<", 2]},
+			filters={"custom_pancake_id": ["in", ma_pancake], "docstatus": ["<", 2], **({"company": cong_ty} if chi_doc else {})},
 			fields=["custom_pancake_id"] + COT_HOA_DON_THU,
 			limit_page_length=0,
 		):
@@ -3113,12 +3126,24 @@ def canh_bao_thanh_toan(so_ngay=7, ke_ca_nhap_lieu=0):
 	  2. lech_cod   - hoá đơn ghi không thu tiền mặt mà vận đơn vẫn treo COD.
 	  3. no_khong_khach - ghi Công nợ mà không gán khách, sau này không đòi ai.
 	"""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CBTT", _kiem_doc_cbtt)
+	if not (_la_sales() or _la_ke_toan()):
+		from vagabond.ncc import _cong_ty_doc
+		return _doc_canh_bao_thanh_toan(so_ngay, ke_ca_nhap_lieu, cong_ty=_cong_ty_doc(), chi_doc=True)
+	return _doc_canh_bao_thanh_toan(so_ngay, ke_ca_nhap_lieu)
+
+
+def _kiem_doc_cbtt():
 	if not (_la_sales() or _la_ke_toan()):
 		frappe.throw("Chỉ Sales và kế toán xem được cảnh báo thanh toán.")
+
+
+def _doc_canh_bao_thanh_toan(so_ngay=7, ke_ca_nhap_lieu=0, cong_ty=None, chi_doc=False):
 	tu = add_days(nowdate(), -int(so_ngay or 7))
 	hd = frappe.get_all(
 		"Sales Invoice",
-		filters={"docstatus": 1, "posting_date": [">=", tu]},
+		filters={"docstatus": 1, "posting_date": [">=", tu], **({"company": cong_ty} if chi_doc else {})},
 		fields=[
 			"name", "posting_date", "customer", "grand_total", "outstanding_amount",
 			"vgb_pt_thanh_toan", "vgb_khach_no", "custom_nguon", "owner",
@@ -3133,7 +3158,7 @@ def canh_bao_thanh_toan(so_ngay=7, ke_ca_nhap_lieu=0):
 	cod = {}
 	for v in frappe.get_all(
 		"Van Don",
-		filters={"hoa_don": ["in", [x["name"] for x in hd]], "docstatus": ["<", 2]},
+		filters={"hoa_don": ["in", [x["name"] for x in hd]], "docstatus": ["<", 2], **({"name": ["in", _ten_van_don_doc(cong_ty) or ["__KHONG__"]]} if chi_doc else {})},
 		fields=["name", "hoa_don", "tien_thu_ho", "trang_thai"],
 		limit_page_length=0,
 	):
@@ -3345,10 +3370,11 @@ def luu_dieu_chuyen(name=None, so_kien=None, nguoi_giao=None, sdt_giao=None,
 PHI_APP_TT = "Đã giao"
 
 
-def _phi_app_quet(tu_ngay=None, den_ngay=None, app=None):
+def _phi_app_quet(tu_ngay=None, den_ngay=None, app=None, cong_ty=None):
 	"""Doc van don da giao qua app ngoai trong khoang ngay. Doc, khong ghi."""
 	loc = {
 		"trang_thai": PHI_APP_TT,
+		**({"name": ["in", _ten_van_don_doc(cong_ty) or ["__KHONG__"]]} if cong_ty is not None else {}),
 		"kenh": ["in", sorted(KENH_NGOAI.keys())],
 	}
 	if tu_ngay and den_ngay:
@@ -3419,10 +3445,21 @@ def _phi_app_thang(ds):
 
 @frappe.whitelist()
 def phi_book_app(tu_ngay=None, den_ngay=None, app=None, chi_tiet=0):
-	"""Tong hop phi giao hang book qua app ngoai, chia theo app va theo thang."""
+	from vagabond.quyen_vao import kiem_doc_o
+	def cu():
+		if not (_la_ke_toan() or _la_sales()):
+			frappe.throw("Chỉ kế toán, thu mua hoặc sales xem được phí book app.")
+	kiem_doc_o("PHIAPP", cu)
 	if not (_la_ke_toan() or _la_sales()):
-		frappe.throw("Chỉ kế toán, thu mua hoặc sales xem được phí book app.")
-	ds = _phi_app_quet(tu_ngay, den_ngay, app)
+		from vagabond.ncc import _cong_ty_doc
+		return _doc_phi_book_app(tu_ngay, den_ngay, app, chi_tiet, cong_ty=_cong_ty_doc(), chi_doc=True)
+	return _doc_phi_book_app(tu_ngay, den_ngay, app, chi_tiet)
+
+
+def _doc_phi_book_app(tu_ngay=None, den_ngay=None, app=None, chi_tiet=0, cong_ty=None, chi_doc=False):
+	"""Tong hop phi giao hang book qua app ngoai, chia theo app va theo thang."""
+
+	ds = _phi_app_quet(tu_ngay, den_ngay, app, cong_ty=cong_ty) if chi_doc else _phi_app_quet(tu_ngay, den_ngay, app)
 	ra = _phi_app_thang(ds)
 	ra["app_co"] = sorted(KENH_NGOAI.keys())
 	ra["tu_ngay"] = tu_ngay or ""
@@ -3437,10 +3474,21 @@ def phi_book_app(tu_ngay=None, den_ngay=None, app=None, chi_tiet=0):
 
 @frappe.whitelist()
 def phi_book_app_xuat_excel(tu_ngay=None, den_ngay=None, app=None):
-	"""Xuat hai sheet: bang thang x app, va danh sach tung van don."""
+	from vagabond.quyen_vao import kiem_doc_o
+	def cu():
+		if not (_la_ke_toan() or _la_sales()):
+			frappe.throw("Chỉ kế toán, thu mua hoặc sales xuất được.")
+	kiem_doc_o("PHIAPP", cu)
 	if not (_la_ke_toan() or _la_sales()):
-		frappe.throw("Chỉ kế toán, thu mua hoặc sales xuất được.")
-	ds = _phi_app_quet(tu_ngay, den_ngay, app)
+		from vagabond.ncc import _cong_ty_doc
+		return _doc_phi_book_app_xuat_excel(tu_ngay, den_ngay, app, cong_ty=_cong_ty_doc(), chi_doc=True)
+	return _doc_phi_book_app_xuat_excel(tu_ngay, den_ngay, app)
+
+
+def _doc_phi_book_app_xuat_excel(tu_ngay=None, den_ngay=None, app=None, cong_ty=None, chi_doc=False):
+	"""Xuat hai sheet: bang thang x app, va danh sach tung van don."""
+
+	ds = _phi_app_quet(tu_ngay, den_ngay, app, cong_ty=cong_ty) if chi_doc else _phi_app_quet(tu_ngay, den_ngay, app)
 	tt = _phi_app_thang(ds)
 	apps = [x["app"] for x in tt["apps"]]
 
@@ -3492,3 +3540,16 @@ def phi_book_app_xuat_excel(tu_ngay=None, den_ngay=None, app=None):
 		"ten_file": "phi-book-app-%s-%s.xlsx" % (tu_ngay or "dau", den_ngay or nowdate()),
 		"b64": base64.b64encode(noi_dung).decode(),
 	}
+
+
+def _ten_van_don_doc(cong_ty):
+	# Vận đơn không có company: buộc căn cứ hoá đơn/đơn sỉ cùng công ty.
+	# Không suy pháp nhân từ khách hàng hay điểm bán; thiếu căn cứ thì không đọc.
+	return [r[0] for r in frappe.db.sql("""select v.name from `tabVan Don` v
+		where (exists (select 1 from `tabSales Invoice` s where
+		(s.name=v.hoa_don or (ifnull(v.pancake_id,'')!='' and s.custom_pancake_id=v.pancake_id)) and s.company=%(ct)s)
+		or exists (select 1 from `tabSales Order` o where o.name=v.don_si and o.company=%(ct)s))
+		and (ifnull(v.hoa_don,'')='' or exists (select 1 from `tabSales Invoice` s where s.name=v.hoa_don and s.company=%(ct)s))
+		and (ifnull(v.don_si,'')='' or exists (select 1 from `tabSales Order` o where o.name=v.don_si and o.company=%(ct)s))
+		and not exists (select 1 from `tabSales Invoice` s where ifnull(v.pancake_id,'')!=''
+		and s.custom_pancake_id=v.pancake_id and ifnull(s.company,'')!=%(ct)s)""", {"ct": cong_ty})]

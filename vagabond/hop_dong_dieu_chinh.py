@@ -533,8 +533,21 @@ def _bao_giam_doc(doc, pb, khac):
 
 @frappe.whitelist()
 def lich_su(name):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDG", _quyen)
+	if not QUYEN_DOC_HDG & set(frappe.get_roles()):
+		from vagabond.ncc import _cong_ty_doc
+		return _doc_lich_su(name, cong_ty=_cong_ty_doc(), chi_doc=True)
+	return _doc_lich_su(name)
+
+
+def _doc_lich_su(name, cong_ty=None, chi_doc=False):
 	"""Nhật ký phiên bản của một hợp đồng, mới nhất lên đầu."""
-	_quyen()
+	if chi_doc:
+		from vagabond.hop_dong import _kiem_doc_hdg
+		_kiem_doc_hdg(name, cong_ty)
+	if not chi_doc:
+		_quyen()
 	ra = []
 	for r in frappe.get_all(
 		DT_PB, filters={"hop_dong": name},
@@ -547,6 +560,9 @@ def lich_su(name):
 		except ValueError:
 			r["khac_biet"] = []
 		r["luc"] = str(r.get("luc") or "")
+		if chi_doc:
+			r["tep_chot"] = ""
+			r["khac_biet"] = [x for x in r["khac_biet"] if x.get("truong") not in ("phu_luc_scan", "tep_hop_dong_chot")]
 		ra.append(r)
 	return {"ds": ra, "tong": len(ra)}
 
@@ -711,14 +727,35 @@ def ban_chot_cua(name):
 
 @frappe.whitelist()
 def tai_ve_ban_chot(name):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDG", _quyen)
+	if not QUYEN_DOC_HDG & set(frappe.get_roles()):
+		from vagabond.ncc import _cong_ty_doc
+		return _doc_tai_ve_ban_chot(name, cong_ty=_cong_ty_doc(), chi_doc=True)
+	return _doc_tai_ve_ban_chot(name)
+
+
+def _doc_tai_ve_ban_chot(name, cong_ty=None, chi_doc=False):
 	"""Trả bản đã chốt về cho màn hình tải xuống, dạng base64."""
-	_quyen()
+	if chi_doc:
+		from vagabond.hop_dong import _kiem_doc_hdg
+		_kiem_doc_hdg(name, cong_ty)
+	if not chi_doc:
+		_quyen()
 	duong = ban_chot_cua(name)
 	if not duong:
 		frappe.throw("Hợp đồng này chưa có bản đã chốt nào được tải lên.")
 	import base64
 
-	f = frappe.get_doc("File", {"file_url": duong})
+	if chi_doc:
+		ten = frappe.db.get_value("File", {"file_url": duong, "attached_to_doctype": DT, "attached_to_name": name}, "name")
+		if not ten:
+			frappe.throw("Tệp không thuộc hợp đồng đang xem.", frappe.PermissionError)
+		f = frappe.get_doc("File", ten)
+		if f.attached_to_doctype != DT or f.attached_to_name != name or f.file_url != duong:
+			frappe.throw("Tệp không thuộc hợp đồng đang xem.", frappe.PermissionError)
+	else:
+		f = frappe.get_doc("File", {"file_url": duong})
 	noi = f.get_content()
 	if isinstance(noi, str):
 		noi = noi.encode()
@@ -727,3 +764,6 @@ def tai_ve_ban_chot(name):
 		"kieu": "application/pdf",
 		"b64": base64.b64encode(noi).decode(),
 	}
+
+
+from vagabond.hop_dong import QUYEN as QUYEN_DOC_HDG

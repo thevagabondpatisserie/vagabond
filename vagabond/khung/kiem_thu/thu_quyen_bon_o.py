@@ -178,7 +178,7 @@ def du_lieu_ht(mod=None):
 def ht_cua():
     from vagabond import hoan_tien as ht, don_huy
     reads=[(ht.ds,()),(ht.xuat_excel,()),(ht.chi_tiet_ht,('HT-THU-A',)),
-           (ht.tai_tep_ht,('HT-THU-A','F-THU')),(ht.anh_ht,('HT-THU-A','F-THU')),(don_huy.ds_phieu_ht,())]
+           (ht.tai_tep_ht,('HT-THU-A','F-THU')),(ht.anh_ht,('HT-THU-A','F-THU'))]
     with _world(scope=['HT'],roles=['Accounts User']),patch.object(frappe,'get_all',side_effect=AssertionError('đọc trước cửa')):
         for fn,args in reads:assert bi_chan(fn,*args)[1]=='Bạn chưa được vào mục này.'
     with _world(['HT'],scope=['HT']),du_lieu_ht() as calls:
@@ -186,7 +186,7 @@ def ht_cua():
         assert ds['ds'][0]['so_hddt']=='SO-THU' and ds['ds'][0]['so_tk']=='' and ds['tk_chi']==''
         ct=ht.chi_tiet_ht('HT-THU-A');assert ct['so_hddt']=='SO-THU' and ct['don'] and ct['chi_doc']==1
         assert not ct['so_tk'] and not ct['noi_dung_ck'] and ct['duoc_tu_choi']==0
-        dh=don_huy.ds_phieu_ht();assert [r.name for r in dh['dong']]==['HT-THU-A'] and dh['dong'][0]['diem_ban']=='DIEM-THU'
+        dh=don_huy._doc_ds_phieu(cong_ty="CT-THU-A", chi_doc=True);assert [r.name for r in dh['dong']]==['HT-THU-A'] and dh['dong'][0]['diem_ban']=='DIEM-THU'
         assert not dh['dong'][0]['so_tk']
         assert not [r for r in calls if r[0] in ('write','commit')],calls
         bi_chan(ht.chi_tiet_ht,'HT-THU-B')
@@ -246,7 +246,7 @@ def ht_tep_chung():
     with _world(scope=['HT'],roles=['Accounts User']),du_lieu_ht():
         assert ht.chi_tiet('HT-THU-A')['name']=='HT-THU-A'
         assert len(don_huy.ds_phieu()['dong'])==2
-    with _world(scope=['HT']), patch.object(quyen_vao,'duoc_vao',return_value=False):
+    with _world(scope=['HT', 'PHHUY']), patch.object(quyen_vao,'duoc_vao',return_value=False):
         assert bi_chan(ht.chi_tiet,'HT-THU-A')[1]=='Bạn chưa được vào mục này.'
         assert bi_chan(don_huy.tai_tep)[1]=='Bạn chưa được vào mục này.'
     with _world(scope=['HT']),patch.object(quyen_vao,'duoc_vao',return_value=None):

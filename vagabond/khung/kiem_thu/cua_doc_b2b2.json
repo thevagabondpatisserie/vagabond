@@ -1,0 +1,1438 @@
+{
+  "man": {
+    "scrDonSiWeb": {
+      "ma_o": "BSI",
+      "api": [
+        "vagabond.banh_si.ds_don",
+        "vagabond.banh_si.ghi_so_phieu",
+        "vagabond.banh_si.giao_hang",
+        "vagabond.banh_si.huy_don",
+        "vagabond.banh_si.kiem_tien_ve",
+        "vagabond.banh_si.xem_don",
+        "vagabond.banh_si.xep_lich",
+        "vagabond.dia_chi.chi_tiet_dia_chi",
+        "vagabond.dia_chi.goi_y_dia_chi",
+        "vagabond.hop_thu_don.bo_dia_chi",
+        "vagabond.hop_thu_don.luu_dia_chi",
+        "vagabond.hop_thu_don.so_dia_chi",
+        "vagabond.khung.cong_cu_ds.xuat_excel",
+        "vagabond.si_van_don.dat_dia_chi",
+        "vagabond.sua_don.doi_tu_lay",
+        "vagabond.van_don.danh_sach",
+        "vagabond.van_don.ds_diem_pickup",
+        "vagabond.van_don.ds_shipper",
+        "vagabond.van_don.gan_shipper"
+      ],
+      "chua_ro": [
+        [
+          "bsiGoi",
+          "api(method, args)"
+        ],
+        [
+          "vdGoiThay",
+          "api(ham, thay ? Object.assign({}, ts, { thay: JSON.stringify(thay) }) : ts)"
+        ]
+      ],
+      "da_ra": true
+    },
+    "scrDonSiWebCt": {
+      "ma_o": "BSI",
+      "api": [
+        "vagabond.banh_si.ds_don",
+        "vagabond.banh_si.ghi_so_phieu",
+        "vagabond.banh_si.giao_hang",
+        "vagabond.banh_si.huy_don",
+        "vagabond.banh_si.kiem_tien_ve",
+        "vagabond.banh_si.xem_don",
+        "vagabond.banh_si.xep_lich",
+        "vagabond.dia_chi.chi_tiet_dia_chi",
+        "vagabond.dia_chi.goi_y_dia_chi",
+        "vagabond.hop_thu_don.bo_dia_chi",
+        "vagabond.hop_thu_don.luu_dia_chi",
+        "vagabond.hop_thu_don.so_dia_chi",
+        "vagabond.khung.cong_cu_ds.xuat_excel",
+        "vagabond.si_van_don.dat_dia_chi",
+        "vagabond.sua_don.doi_tu_lay",
+        "vagabond.van_don.danh_sach",
+        "vagabond.van_don.ds_diem_pickup",
+        "vagabond.van_don.ds_shipper",
+        "vagabond.van_don.gan_shipper"
+      ],
+      "chua_ro": [
+        [
+          "bsiGoi",
+          "api(method, args)"
+        ],
+        [
+          "vdGoiThay",
+          "api(ham, thay ? Object.assign({}, ts, { thay: JSON.stringify(thay) }) : ts)"
+        ]
+      ],
+      "da_ra": true
+    },
+    "scrKhachSiWeb": {
+      "ma_o": "BSIKH",
+      "api": [
+        "vagabond.banh_si.ban_lai",
+        "vagabond.banh_si.bang_gia",
+        "vagabond.banh_si.bo_gia",
+        "vagabond.banh_si.ds_dang_ky",
+        "vagabond.banh_si.ds_khach",
+        "vagabond.banh_si.duyet",
+        "vagabond.banh_si.luu_gia",
+        "vagabond.banh_si.luu_gpkd",
+        "vagabond.banh_si.luu_khach",
+        "vagabond.banh_si.luu_nguoi_dat",
+        "vagabond.banh_si.ngung_ban",
+        "vagabond.banh_si.them_quan",
+        "vagabond.banh_si.tim_khach",
+        "vagabond.banh_si.tim_mon",
+        "vagabond.banh_si.tu_choi",
+        "vagabond.gia_si.gan_bac",
+        "vagabond.khung.cong_cu_ds.xuat_excel",
+        "vagabond.tep_dinh_kem.go_ra",
+        "vagabond.tep_dinh_kem.nap_tam"
+      ],
+      "chua_ro": [
+        [
+          "bsiGoi",
+          "api(method, args)"
+        ]
+      ],
+      "da_ra": true
+    },
+    "scrGiaSi": {
+      "ma_o": "BSIKH",
+      "api": [
+        "vagabond.banh_si.ban_lai",
+        "vagabond.banh_si.bang_gia",
+        "vagabond.banh_si.bo_gia",
+        "vagabond.banh_si.ds_dang_ky",
+        "vagabond.banh_si.ds_khach",
+        "vagabond.banh_si.duyet",
+        "vagabond.banh_si.luu_gia",
+        "vagabond.banh_si.luu_gpkd",
+        "vagabond.banh_si.luu_khach",
+        "vagabond.banh_si.luu_nguoi_dat",
+        "vagabond.banh_si.ngung_ban",
+        "vagabond.banh_si.them_quan",
+        "vagabond.banh_si.tim_khach",
+        "vagabond.banh_si.tim_mon",
+        "vagabond.banh_si.tu_choi",
+        "vagabond.gia_si.gan_bac",
+        "vagabond.khung.cong_cu_ds.xuat_excel",
+        "vagabond.tep_dinh_kem.go_ra",
+        "vagabond.tep_dinh_kem.nap_tam"
+      ],
+      "chua_ro": [
+        [
+          "bsiGoi",
+          "api(method, args)"
+        ]
+      ],
+      "da_ra": true
+    },
+    "scrHopDongHub": {
+      "ma_o": "HDG",
+      "api": [
+        "upload_file",
+        "vagabond.bao_gia.cai_dat",
+        "vagabond.bao_gia.cd_doc",
+        "vagabond.bao_gia.cd_luu",
+        "vagabond.bao_gia.chi_tiet",
+        "vagabond.bao_gia.danh_sach",
+        "vagabond.bao_gia.doi_trang_thai",
+        "vagabond.bao_gia.goi_y_hop_dong",
+        "vagabond.bao_gia.gui_email",
+        "vagabond.bao_gia.lich_su",
+        "vagabond.bao_gia.luu",
+        "vagabond.bao_gia.mau_ds",
+        "vagabond.bao_gia.mau_luu",
+        "vagabond.bao_gia.mau_xoa",
+        "vagabond.bao_gia.moi",
+        "vagabond.bao_gia.nhan_ban",
+        "vagabond.bao_gia.tao_hop_dong",
+        "vagabond.bao_gia.tao_khach",
+        "vagabond.bao_gia.tao_phien_ban",
+        "vagabond.bao_gia.tu_mau",
+        "vagabond.bao_gia.tv_chi_tiet",
+        "vagabond.bao_gia.tv_danh_sach",
+        "vagabond.bao_gia.tv_luu",
+        "vagabond.bao_gia.tv_xoa",
+        "vagabond.bao_gia.xem_nguoi_nhan",
+        "vagabond.bao_gia.xem_truoc_nhap",
+        "vagabond.bao_gia.xem_truoc_tao_khach",
+        "vagabond.bao_gia.xoa",
+        "vagabond.bao_gia.xuat_pdf",
+        "vagabond.chon_mon.nguon",
+        "vagabond.dich.dich",
+        "vagabond.hop_dong.chi_tiet",
+        "vagabond.hop_dong.danh_sach",
+        "vagabond.hop_dong.doi_trang_thai",
+        "vagabond.hop_dong.gan_hoa_don",
+        "vagabond.hop_dong.go_phu_luc_scan",
+        "vagabond.hop_dong.hoa_don_chua_gan",
+        "vagabond.hop_dong.sua_nguoi_ky",
+        "vagabond.hop_dong_dieu_chinh.chot_dieu_chinh",
+        "vagabond.hop_dong_dieu_chinh.go_ban_chot",
+        "vagabond.hop_dong_dieu_chinh.huy_thuong_thao",
+        "vagabond.hop_dong_dieu_chinh.lich_su",
+        "vagabond.hop_dong_dieu_chinh.mo_thuong_thao",
+        "vagabond.hop_dong_dieu_chinh.tai_ban_chot",
+        "vagabond.hop_dong_dieu_chinh.tai_ve_ban_chot",
+        "vagabond.hop_dong_pdf.gui_email",
+        "vagabond.hop_dong_pdf.xem_nguoi_nhan",
+        "vagabond.hop_dong_pdf.xem_truoc",
+        "vagabond.hop_dong_pdf.xuat_pdf",
+        "vagabond.thu_hop_dong.ds_phieu",
+        "vagabond.thu_hop_dong.gui_email",
+        "vagabond.thu_hop_dong.xem_phieu",
+        "vagabond.thu_hop_dong.xem_truoc",
+        "vagabond.thu_hop_dong.xuat_pdf"
+      ],
+      "chua_ro": [
+        [
+          "bgTaiPhuLuc",
+          "fetch('/api/method/upload_file', { method: 'POST', headers: hd, body: fd })"
+        ],
+        [
+          "vgbTaiAnh",
+          "fetch('/api/method/upload_file', { method: 'POST', headers: hd, body: fd })"
+        ]
+      ],
+      "da_ra": true
+    },
+    "scrHopDong": {
+      "ma_o": "HDG",
+      "api": [
+        "upload_file",
+        "vagabond.bao_gia.cd_doc",
+        "vagabond.hop_dong.chi_tiet",
+        "vagabond.hop_dong.danh_sach",
+        "vagabond.hop_dong.doi_trang_thai",
+        "vagabond.hop_dong.gan_hoa_don",
+        "vagabond.hop_dong.go_phu_luc_scan",
+        "vagabond.hop_dong.hoa_don_chua_gan",
+        "vagabond.hop_dong.sua_nguoi_ky",
+        "vagabond.hop_dong_dieu_chinh.chot_dieu_chinh",
+        "vagabond.hop_dong_dieu_chinh.go_ban_chot",
+        "vagabond.hop_dong_dieu_chinh.huy_thuong_thao",
+        "vagabond.hop_dong_dieu_chinh.lich_su",
+        "vagabond.hop_dong_dieu_chinh.mo_thuong_thao",
+        "vagabond.hop_dong_dieu_chinh.tai_ban_chot",
+        "vagabond.hop_dong_dieu_chinh.tai_ve_ban_chot",
+        "vagabond.hop_dong_pdf.gui_email",
+        "vagabond.hop_dong_pdf.xem_nguoi_nhan",
+        "vagabond.hop_dong_pdf.xem_truoc",
+        "vagabond.hop_dong_pdf.xuat_pdf",
+        "vagabond.thu_hop_dong.ds_phieu",
+        "vagabond.thu_hop_dong.gui_email",
+        "vagabond.thu_hop_dong.xem_phieu",
+        "vagabond.thu_hop_dong.xem_truoc",
+        "vagabond.thu_hop_dong.xuat_pdf"
+      ],
+      "chua_ro": [
+        [
+          "bgTaiPhuLuc",
+          "fetch('/api/method/upload_file', { method: 'POST', headers: hd, body: fd })"
+        ]
+      ],
+      "da_ra": true
+    },
+    "scrHdView": {
+      "ma_o": "HDG",
+      "api": [
+        "upload_file",
+        "vagabond.bao_gia.cd_doc",
+        "vagabond.hop_dong.chi_tiet",
+        "vagabond.hop_dong.doi_trang_thai",
+        "vagabond.hop_dong.gan_hoa_don",
+        "vagabond.hop_dong.go_phu_luc_scan",
+        "vagabond.hop_dong.hoa_don_chua_gan",
+        "vagabond.hop_dong.sua_nguoi_ky",
+        "vagabond.hop_dong_dieu_chinh.chot_dieu_chinh",
+        "vagabond.hop_dong_dieu_chinh.go_ban_chot",
+        "vagabond.hop_dong_dieu_chinh.huy_thuong_thao",
+        "vagabond.hop_dong_dieu_chinh.lich_su",
+        "vagabond.hop_dong_dieu_chinh.mo_thuong_thao",
+        "vagabond.hop_dong_dieu_chinh.tai_ban_chot",
+        "vagabond.hop_dong_dieu_chinh.tai_ve_ban_chot",
+        "vagabond.hop_dong_pdf.gui_email",
+        "vagabond.hop_dong_pdf.xem_nguoi_nhan",
+        "vagabond.hop_dong_pdf.xem_truoc",
+        "vagabond.hop_dong_pdf.xuat_pdf",
+        "vagabond.thu_hop_dong.ds_phieu",
+        "vagabond.thu_hop_dong.gui_email",
+        "vagabond.thu_hop_dong.xem_phieu",
+        "vagabond.thu_hop_dong.xem_truoc",
+        "vagabond.thu_hop_dong.xuat_pdf"
+      ],
+      "chua_ro": [
+        [
+          "bgTaiPhuLuc",
+          "fetch('/api/method/upload_file', { method: 'POST', headers: hd, body: fd })"
+        ]
+      ],
+      "da_ra": true
+    },
+    "scrHdPhieu": {
+      "ma_o": "HDG",
+      "api": [
+        "vagabond.thu_hop_dong.gui_email",
+        "vagabond.thu_hop_dong.xem_phieu",
+        "vagabond.thu_hop_dong.xem_truoc",
+        "vagabond.thu_hop_dong.xuat_pdf"
+      ],
+      "chua_ro": [],
+      "da_ra": true
+    },
+    "scrBaoGia": {
+      "ma_o": "HDG",
+      "api": [
+        "upload_file",
+        "vagabond.bao_gia.cai_dat",
+        "vagabond.bao_gia.cd_doc",
+        "vagabond.bao_gia.chi_tiet",
+        "vagabond.bao_gia.danh_sach",
+        "vagabond.bao_gia.doi_trang_thai",
+        "vagabond.bao_gia.goi_y_hop_dong",
+        "vagabond.bao_gia.gui_email",
+        "vagabond.bao_gia.lich_su",
+        "vagabond.bao_gia.luu",
+        "vagabond.bao_gia.mau_ds",
+        "vagabond.bao_gia.mau_luu",
+        "vagabond.bao_gia.moi",
+        "vagabond.bao_gia.nhan_ban",
+        "vagabond.bao_gia.tao_hop_dong",
+        "vagabond.bao_gia.tao_khach",
+        "vagabond.bao_gia.tao_phien_ban",
+        "vagabond.bao_gia.tu_mau",
+        "vagabond.bao_gia.xem_nguoi_nhan",
+        "vagabond.bao_gia.xem_truoc_nhap",
+        "vagabond.bao_gia.xem_truoc_tao_khach",
+        "vagabond.bao_gia.xoa",
+        "vagabond.bao_gia.xuat_pdf",
+        "vagabond.hop_dong.chi_tiet",
+        "vagabond.hop_dong.doi_trang_thai",
+        "vagabond.hop_dong.gan_hoa_don",
+        "vagabond.hop_dong.go_phu_luc_scan",
+        "vagabond.hop_dong.hoa_don_chua_gan",
+        "vagabond.hop_dong.sua_nguoi_ky",
+        "vagabond.hop_dong_dieu_chinh.chot_dieu_chinh",
+        "vagabond.hop_dong_dieu_chinh.go_ban_chot",
+        "vagabond.hop_dong_dieu_chinh.huy_thuong_thao",
+        "vagabond.hop_dong_dieu_chinh.lich_su",
+        "vagabond.hop_dong_dieu_chinh.mo_thuong_thao",
+        "vagabond.hop_dong_dieu_chinh.tai_ban_chot",
+        "vagabond.hop_dong_dieu_chinh.tai_ve_ban_chot",
+        "vagabond.hop_dong_pdf.gui_email",
+        "vagabond.hop_dong_pdf.xem_nguoi_nhan",
+        "vagabond.hop_dong_pdf.xem_truoc",
+        "vagabond.hop_dong_pdf.xuat_pdf",
+        "vagabond.thu_hop_dong.ds_phieu",
+        "vagabond.thu_hop_dong.gui_email",
+        "vagabond.thu_hop_dong.xem_phieu",
+        "vagabond.thu_hop_dong.xem_truoc",
+        "vagabond.thu_hop_dong.xuat_pdf"
+      ],
+      "chua_ro": [
+        [
+          "bgTaiPhuLuc",
+          "fetch('/api/method/upload_file', { method: 'POST', headers: hd, body: fd })"
+        ]
+      ],
+      "da_ra": true
+    },
+    "scrBgXem": {
+      "ma_o": "HDG",
+      "api": [
+        "upload_file",
+        "vagabond.bao_gia.cai_dat",
+        "vagabond.bao_gia.cd_doc",
+        "vagabond.bao_gia.chi_tiet",
+        "vagabond.bao_gia.danh_sach",
+        "vagabond.bao_gia.doi_trang_thai",
+        "vagabond.bao_gia.goi_y_hop_dong",
+        "vagabond.bao_gia.gui_email",
+        "vagabond.bao_gia.lich_su",
+        "vagabond.bao_gia.luu",
+        "vagabond.bao_gia.mau_ds",
+        "vagabond.bao_gia.mau_luu",
+        "vagabond.bao_gia.moi",
+        "vagabond.bao_gia.nhan_ban",
+        "vagabond.bao_gia.tao_hop_dong",
+        "vagabond.bao_gia.tao_khach",
+        "vagabond.bao_gia.tao_phien_ban",
+        "vagabond.bao_gia.tu_mau",
+        "vagabond.bao_gia.xem_nguoi_nhan",
+        "vagabond.bao_gia.xem_truoc_nhap",
+        "vagabond.bao_gia.xem_truoc_tao_khach",
+        "vagabond.bao_gia.xoa",
+        "vagabond.bao_gia.xuat_pdf",
+        "vagabond.hop_dong.chi_tiet",
+        "vagabond.hop_dong.doi_trang_thai",
+        "vagabond.hop_dong.gan_hoa_don",
+        "vagabond.hop_dong.go_phu_luc_scan",
+        "vagabond.hop_dong.hoa_don_chua_gan",
+        "vagabond.hop_dong.sua_nguoi_ky",
+        "vagabond.hop_dong_dieu_chinh.chot_dieu_chinh",
+        "vagabond.hop_dong_dieu_chinh.go_ban_chot",
+        "vagabond.hop_dong_dieu_chinh.huy_thuong_thao",
+        "vagabond.hop_dong_dieu_chinh.lich_su",
+        "vagabond.hop_dong_dieu_chinh.mo_thuong_thao",
+        "vagabond.hop_dong_dieu_chinh.tai_ban_chot",
+        "vagabond.hop_dong_dieu_chinh.tai_ve_ban_chot",
+        "vagabond.hop_dong_pdf.gui_email",
+        "vagabond.hop_dong_pdf.xem_nguoi_nhan",
+        "vagabond.hop_dong_pdf.xem_truoc",
+        "vagabond.hop_dong_pdf.xuat_pdf",
+        "vagabond.thu_hop_dong.ds_phieu",
+        "vagabond.thu_hop_dong.gui_email",
+        "vagabond.thu_hop_dong.xem_phieu",
+        "vagabond.thu_hop_dong.xem_truoc",
+        "vagabond.thu_hop_dong.xuat_pdf"
+      ],
+      "chua_ro": [
+        [
+          "bgTaiPhuLuc",
+          "fetch('/api/method/upload_file', { method: 'POST', headers: hd, body: fd })"
+        ]
+      ],
+      "da_ra": true
+    },
+    "scrMauBg": {
+      "ma_o": "HDG",
+      "api": [
+        "vagabond.bao_gia.cai_dat",
+        "vagabond.bao_gia.mau_ds",
+        "vagabond.bao_gia.mau_xoa",
+        "vagabond.bao_gia.moi",
+        "vagabond.bao_gia.tu_mau"
+      ],
+      "chua_ro": [],
+      "da_ra": true
+    },
+    "scrThuVien": {
+      "ma_o": "HDG",
+      "api": [
+        "upload_file",
+        "vagabond.bao_gia.cai_dat",
+        "vagabond.bao_gia.tv_chi_tiet",
+        "vagabond.bao_gia.tv_danh_sach",
+        "vagabond.bao_gia.tv_luu",
+        "vagabond.bao_gia.tv_xoa",
+        "vagabond.chon_mon.nguon",
+        "vagabond.dich.dich"
+      ],
+      "chua_ro": [
+        [
+          "vgbTaiAnh",
+          "fetch('/api/method/upload_file', { method: 'POST', headers: hd, body: fd })"
+        ]
+      ],
+      "da_ra": true
+    },
+    "scrTvSua": {
+      "ma_o": "HDG",
+      "api": [
+        "upload_file",
+        "vagabond.bao_gia.cai_dat",
+        "vagabond.bao_gia.tv_chi_tiet",
+        "vagabond.bao_gia.tv_danh_sach",
+        "vagabond.bao_gia.tv_luu",
+        "vagabond.bao_gia.tv_xoa",
+        "vagabond.chon_mon.nguon",
+        "vagabond.dich.dich"
+      ],
+      "chua_ro": [
+        [
+          "vgbTaiAnh",
+          "fetch('/api/method/upload_file', { method: 'POST', headers: hd, body: fd })"
+        ]
+      ],
+      "da_ra": true
+    },
+    "scrBgCaiDat": {
+      "ma_o": "HDG",
+      "api": [
+        "vagabond.bao_gia.cai_dat",
+        "vagabond.bao_gia.cd_doc",
+        "vagabond.bao_gia.cd_luu"
+      ],
+      "chua_ro": [],
+      "da_ra": true
+    },
+    "scrDoiSoatCk": {
+      "ma_o": "DSCK",
+      "api": [
+        "vagabond.ban_hang.pos_do_tien",
+        "vagabond.ban_hang.pos_gan_tien",
+        "vagabond.doi_soat_ck.ds_bill_ck",
+        "vagabond.khung.cong_cu_ds.xuat_excel"
+      ],
+      "chua_ro": [],
+      "da_ra": true
+    },
+    "scrVdCod": {
+      "ma_o": "DSCOD",
+      "api": [
+        "vagabond.van_don.doi_soat_cod",
+        "vagabond.van_don.xac_nhan_cod"
+      ],
+      "chua_ro": [],
+      "da_ra": true
+    },
+    "scrVdPhiApp": {
+      "ma_o": "PHIAPP",
+      "api": [
+        "vagabond.van_don.phi_book_app",
+        "vagabond.van_don.phi_book_app_xuat_excel"
+      ],
+      "chua_ro": [],
+      "da_ra": true
+    },
+    "paChiTiet": {
+      "ma_o": "PHIAPP",
+      "api": [
+        "vagabond.van_don.phi_book_app"
+      ],
+      "chua_ro": [],
+      "da_ra": true
+    },
+    "scrCanhBaoTT": {
+      "ma_o": "CBTT",
+      "api": [
+        "vagabond.van_don.canh_bao_thanh_toan"
+      ],
+      "chua_ro": [],
+      "da_ra": true
+    },
+    "scrPhieuHoanHuy": {
+      "ma_o": "PHHUY",
+      "api": [
+        "vagabond.don_huy.ds_phieu",
+        "vagabond.don_huy.tai_tep",
+        "vagabond.don_huy.xuat_excel_phieu"
+      ],
+      "chua_ro": [],
+      "da_ra": true
+    }
+  },
+  "api": {
+    "upload_file": {
+      "loai": "dung_chung",
+      "ly_do": "Tải tệp để sửa hồ sơ theo quyền Frappe cũ; nút sửa không có ở người thêm ô."
+    },
+    "vagabond.ban_hang.pos_do_tien": {
+      "loai": "dung_chung",
+      "ly_do": "Bộ chọn giao dịch dùng cả bill và đối soát; chỉ vai thao tác cũ, người thêm DSCK không được dò giao dịch."
+    },
+    "vagabond.ban_hang.pos_gan_tien": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.banh_si.anh_don": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.banh_si.ban_lai": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.banh_si.bang_gia": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.banh_si.bo_gia": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.banh_si.ds_dang_ky": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.banh_si.ds_don": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.banh_si.ds_khach": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.banh_si.duyet": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.banh_si.ghi_so_phieu": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.banh_si.giao_hang": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.banh_si.huy_don": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.banh_si.kiem_tien_ve": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.banh_si.luu_gia": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.banh_si.luu_gpkd": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.banh_si.luu_khach": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.banh_si.luu_nguoi_dat": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.banh_si.ngung_ban": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.banh_si.tai_tep_khach": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.banh_si.them_quan": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.banh_si.tim_khach": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.banh_si.tim_mon": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.banh_si.tu_choi": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.banh_si.xem_don": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.banh_si.xep_lich": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.bao_gia.cai_dat": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.bao_gia.cd_doc": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.bao_gia.cd_luu": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.bao_gia.chi_tiet": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.bao_gia.danh_sach": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.bao_gia.doi_trang_thai": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.bao_gia.goi_y_hop_dong": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.bao_gia.gui_email": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.bao_gia.lich_su": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.bao_gia.luu": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.bao_gia.mau_ds": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.bao_gia.mau_luu": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.bao_gia.mau_xoa": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.bao_gia.moi": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.bao_gia.nhan_ban": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.bao_gia.soi_kieu_thue": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.bao_gia.tai_anh": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.bao_gia.tao_hop_dong": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.bao_gia.tao_khach": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.bao_gia.tao_phien_ban": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.bao_gia.thong_tin_khach": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.bao_gia.tim_khach": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.bao_gia.tu_mau": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.bao_gia.tv_chi_tiet": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.bao_gia.tv_danh_sach": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.bao_gia.tv_luu": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.bao_gia.tv_xoa": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.bao_gia.xem_nguoi_nhan": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.bao_gia.xem_truoc": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.bao_gia.xem_truoc_nhap": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.bao_gia.xem_truoc_tao_khach": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.bao_gia.xoa": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.bao_gia.xuat_pdf": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.chon_mon.nguon": {
+      "loai": "dung_chung",
+      "ly_do": "Bộ chọn dùng chung khi soạn báo giá; vai soạn cũ, không cấp quyền từ HDG."
+    },
+    "vagabond.dia_chi.chi_tiet_dia_chi": {
+      "loai": "dung_chung",
+      "ly_do": "Bộ chọn địa chỉ hoặc giao hàng chỉ mở từ thao tác giao/xếp theo vai cũ; vẫn dùng được ở ô khác khi thu BSI."
+    },
+    "vagabond.dia_chi.goi_y_dia_chi": {
+      "loai": "dung_chung",
+      "ly_do": "Bộ chọn địa chỉ hoặc giao hàng chỉ mở từ thao tác giao/xếp theo vai cũ; vẫn dùng được ở ô khác khi thu BSI."
+    },
+    "vagabond.dich.dich": {
+      "loai": "dung_chung",
+      "ly_do": "Dịch nội dung khi soạn, nút sửa chỉ hiện theo vai cũ. Không thêm quyền gọi dịch."
+    },
+    "vagabond.doi_soat_ck.ds_bill_ck": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.don_huy.ds_phieu": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.don_huy.tai_tep": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.don_huy.xuat_excel_phieu": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.gia_si.gan_bac": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.hop_dong.chi_tiet": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.hop_dong.danh_sach": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.hop_dong.doi_trang_thai": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.hop_dong.gan_hoa_don": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.hop_dong.go_phu_luc_scan": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.hop_dong.hoa_don_chua_gan": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.hop_dong.sua_nguoi_ky": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.hop_dong.tai_tep": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.hop_dong_dieu_chinh.chot_dieu_chinh": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.hop_dong_dieu_chinh.go_ban_chot": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.hop_dong_dieu_chinh.huy_thuong_thao": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.hop_dong_dieu_chinh.lich_su": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.hop_dong_dieu_chinh.mo_thuong_thao": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.hop_dong_dieu_chinh.tai_ban_chot": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.hop_dong_dieu_chinh.tai_ve_ban_chot": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.hop_dong_pdf._anh_data": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.hop_dong_pdf.chi_tiet": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.hop_dong_pdf.gui_email": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.hop_dong_pdf.xem_nguoi_nhan": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.hop_dong_pdf.xem_truoc": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.hop_dong_pdf.xuat_pdf": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.hop_thu_don.bo_dia_chi": {
+      "loai": "dung_chung",
+      "ly_do": "Helper của sổ địa chỉ, sửa đơn hoặc tải tệp dùng nhiều màn; giữ nguyên cửa quyền cũ, chỉ gọi từ nút thao tác theo vai cũ."
+    },
+    "vagabond.hop_thu_don.luu_dia_chi": {
+      "loai": "dung_chung",
+      "ly_do": "Helper của sổ địa chỉ, sửa đơn hoặc tải tệp dùng nhiều màn; giữ nguyên cửa quyền cũ, chỉ gọi từ nút thao tác theo vai cũ."
+    },
+    "vagabond.hop_thu_don.so_dia_chi": {
+      "loai": "dung_chung",
+      "ly_do": "Helper của sổ địa chỉ, sửa đơn hoặc tải tệp dùng nhiều màn; giữ nguyên cửa quyền cũ, chỉ gọi từ nút thao tác theo vai cũ."
+    },
+    "vagabond.khung.cong_cu_ds.xuat_excel": {
+      "loai": "dung_chung",
+      "ly_do": "Helper thanh công cụ dùng chung; các màn này không khai cấu hình Excel qua dispatcher. Adapter từng màn vẫn tự kiểm quyền cũ."
+    },
+    "vagabond.si_van_don.dat_dia_chi": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.sua_don.doi_tu_lay": {
+      "loai": "dung_chung",
+      "ly_do": "Helper của sổ địa chỉ, sửa đơn hoặc tải tệp dùng nhiều màn; giữ nguyên cửa quyền cũ, chỉ gọi từ nút thao tác theo vai cũ."
+    },
+    "vagabond.tep_dinh_kem.go_ra": {
+      "loai": "dung_chung",
+      "ly_do": "Helper của sổ địa chỉ, sửa đơn hoặc tải tệp dùng nhiều màn; giữ nguyên cửa quyền cũ, chỉ gọi từ nút thao tác theo vai cũ."
+    },
+    "vagabond.tep_dinh_kem.nap_tam": {
+      "loai": "dung_chung",
+      "ly_do": "Helper của sổ địa chỉ, sửa đơn hoặc tải tệp dùng nhiều màn; giữ nguyên cửa quyền cũ, chỉ gọi từ nút thao tác theo vai cũ."
+    },
+    "vagabond.thu_hop_dong.ds_phieu": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.thu_hop_dong.gui_email": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.thu_hop_dong.muc_goi_y": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.thu_hop_dong.xem_phieu": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.thu_hop_dong.xem_truoc": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.thu_hop_dong.xuat_pdf": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.van_don.canh_bao_thanh_toan": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.van_don.danh_sach": {
+      "loai": "dung_chung",
+      "ly_do": "Bộ chọn địa chỉ hoặc giao hàng chỉ mở từ thao tác giao/xếp theo vai cũ; vẫn dùng được ở ô khác khi thu BSI."
+    },
+    "vagabond.van_don.doi_soat_cod": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.van_don.ds_diem_pickup": {
+      "loai": "dung_chung",
+      "ly_do": "Bộ chọn địa chỉ hoặc giao hàng chỉ mở từ thao tác giao/xếp theo vai cũ; vẫn dùng được ở ô khác khi thu BSI."
+    },
+    "vagabond.van_don.ds_shipper": {
+      "loai": "dung_chung",
+      "ly_do": "Bộ chọn địa chỉ hoặc giao hàng chỉ mở từ thao tác giao/xếp theo vai cũ; vẫn dùng được ở ô khác khi thu BSI."
+    },
+    "vagabond.van_don.gan_shipper": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    },
+    "vagabond.van_don.phi_book_app": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.van_don.phi_book_app_xuat_excel": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
+    },
+    "vagabond.van_don.xac_nhan_cod": {
+      "loai": "ghi",
+      "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
+    }
+  },
+  "cua_may_chu": [
+    "vagabond.banh_si.anh_don",
+    "vagabond.banh_si.tai_tep_khach",
+    "vagabond.hop_dong.tai_tep",
+    "vagabond.bao_gia.tai_anh",
+    "vagabond.bao_gia.xem_truoc",
+    "vagabond.bao_gia.soi_kieu_thue",
+    "vagabond.hop_dong_pdf.chi_tiet",
+    "vagabond.hop_dong_pdf._anh_data",
+    "vagabond.bao_gia.tim_khach",
+    "vagabond.bao_gia.thong_tin_khach",
+    "vagabond.thu_hop_dong.muc_goi_y"
+  ],
+  "ranh_man": [
+    "scrAccount",
+    "scrAtelierApps",
+    "scrAtelierMo",
+    "scrAtelierTao",
+    "scrAtlAiTao",
+    "scrBaiDang",
+    "scrBaiDangSoan",
+    "scrBangCong",
+    "scrBangGia",
+    "scrBangGiaDiem",
+    "scrBangGiaSi",
+    "scrBangSang",
+    "scrBaoCao",
+    "scrBaoCaoXem",
+    "scrBcCa",
+    "scrBdTao",
+    "scrBgSua",
+    "scrBienDong",
+    "scrBienTapMenu",
+    "scrBillBep",
+    "scrBillBepCai",
+    "scrBmCacBan",
+    "scrBntDs",
+    "scrBntTao",
+    "scrBoAo",
+    "scrBoDeTroLy",
+    "scrBrfSoan",
+    "scrBrfXem",
+    "scrBrief",
+    "scrBtLap",
+    "scrBtmBanhMon",
+    "scrBtmDsBanh",
+    "scrBtmMon",
+    "scrBtmNhom",
+    "scrBtmXuat",
+    "scrButToan",
+    "scrButToanXem",
+    "scrCaiDatCuoiNgay",
+    "scrCaiDatKho",
+    "scrCaiDatLoi",
+    "scrCaiDatTroLy",
+    "scrCaiDatWeb",
+    "scrCauMauTroLy",
+    "scrCc",
+    "scrCdCc",
+    "scrCdcBp",
+    "scrCdcMot",
+    "scrCdcNhom",
+    "scrChiCongTyTao",
+    "scrChotCa",
+    "scrChuong",
+    "scrChuyenHs",
+    "scrChuyenPhantom",
+    "scrCnPhieu",
+    "scrCntPhiDt",
+    "scrCntTruocErp",
+    "scrCongNo",
+    "scrCongThuc",
+    "scrCongThucDaXoa",
+    "scrCongThucNhatKy",
+    "scrCongThucSua",
+    "scrCongThucXem",
+    "scrCp242",
+    "scrCrmCd",
+    "scrCrmCdDs",
+    "scrCrmDongY",
+    "scrCrmGoi",
+    "scrCrmHieuQua",
+    "scrCrmHoSo",
+    "scrCrmHqDs",
+    "scrCrmNhom",
+    "scrCrmZalo",
+    "scrCrmZaloTin",
+    "scrCv",
+    "scrCvCai",
+    "scrCvCt",
+    "scrCvDiem",
+    "scrCvQt",
+    "scrDanhGiaGoogle",
+    "scrDanhMuc",
+    "scrDatBan",
+    "scrDcmHachToan",
+    "scrDcmXem",
+    "scrDeNghiChi",
+    "scrDggMo",
+    "scrDgtv",
+    "scrDiemBan",
+    "scrDiemBanSua",
+    "scrDkCa",
+    "scrDoanhSo",
+    "scrDoiChieuCt",
+    "scrDoiChieuMua",
+    "scrDoiChieuNcc",
+    "scrDoiSoatCa",
+    "scrDonBaoGia",
+    "scrDonChungTuThu",
+    "scrDonDatTruoc",
+    "scrDonDatTruocCt",
+    "scrDonEvent",
+    "scrDonGiaoQuay",
+    "scrDonHuy",
+    "scrDonMua",
+    "scrDonMuaXem",
+    "scrDonTiec",
+    "scrDonTreo",
+    "scrDsMeta",
+    "scrDsMetaThang",
+    "scrDsNhapTay",
+    "scrDsView",
+    "scrDsvn",
+    "scrDsvnBill",
+    "scrDsvnCt",
+    "scrDsvnTai",
+    "scrDsvnThu",
+    "scrDuChi",
+    "scrDuChiSoan",
+    "scrDuChiThem",
+    "scrDuChiXem",
+    "scrDuyetTang",
+    "scrDxDs",
+    "scrDxKyHieu",
+    "scrDxMon",
+    "scrDxSua",
+    "scrDxmPhieu",
+    "scrEvSua",
+    "scrEvXem",
+    "scrEventSapToi",
+    "scrGga",
+    "scrGgaLap",
+    "scrGgaXem",
+    "scrGiaHdCho",
+    "scrGiaVonTam",
+    "scrGiaiDoanKhach",
+    "scrGmbInQr",
+    "scrGomMua",
+    "scrGrabLai",
+    "scrHangKhach",
+    "scrHangSua",
+    "scrHangVeKho",
+    "scrHdBan",
+    "scrHdGhiSo",
+    "scrHdMua",
+    "scrHdSuaSoLieu",
+    "scrHdTao",
+    "scrHdThu",
+    "scrHdThuTien",
+    "scrHhgt",
+    "scrHoSoTT",
+    "scrHoSoTTTao",
+    "scrHoSoTTView",
+    "scrHoanCoc",
+    "scrHoanTien",
+    "scrHoanUngTao",
+    "scrHoiThoai",
+    "scrHomNay",
+    "scrHomNayGd",
+    "scrHome",
+    "scrHomeVe",
+    "scrHopThu",
+    "scrHsDoiTk",
+    "scrHsTuSua",
+    "scrHsns",
+    "scrHuDau",
+    "scrHuSepay",
+    "scrHuongDan",
+    "scrHuongDanSoan",
+    "scrInGiay",
+    "scrKPI",
+    "scrKPICau",
+    "scrKPICt",
+    "scrKPIToi",
+    "scrKPITuKhai",
+    "scrKeHoachMua",
+    "scrKeHoachSX",
+    "scrKgTao",
+    "scrKhachChiTiet",
+    "scrKhachHang",
+    "scrKhachHt",
+    "scrKhachSuKien",
+    "scrKhachSuKienCt",
+    "scrKhauHao",
+    "scrKhoaSo",
+    "scrKhopSepay",
+    "scrKhsxDsPhieu",
+    "scrKhungDs",
+    "scrKhuyenMai",
+    "scrKitchen",
+    "scrKkDoc",
+    "scrKkList",
+    "scrKkNew",
+    "scrKkPost",
+    "scrKmk",
+    "scrKmkLich",
+    "scrKmkSoan",
+    "scrKmkXem",
+    "scrKmkY",
+    "scrLichChi",
+    "scrLichGoiY",
+    "scrLlv",
+    "scrLoChi",
+    "scrLoChiBgd",
+    "scrLoChiTao",
+    "scrLoChiXem",
+    "scrLogin",
+    "scrLoginMa",
+    "scrMRList",
+    "scrMRView",
+    "scrMauIn",
+    "scrMauIn0",
+    "scrMauZalo",
+    "scrMauZaloSoan",
+    "scrMauZaloXem",
+    "scrMayIn",
+    "scrMayIn0",
+    "scrMayInSua",
+    "scrMfgBtp",
+    "scrMfgDeclare",
+    "scrMfgLabel",
+    "scrMfgList",
+    "scrMfgNew",
+    "scrMfgView",
+    "scrMoiNv",
+    "scrMoiNvForm",
+    "scrMoiNvZalo",
+    "scrMonDiKem",
+    "scrMuaVu",
+    "scrMuaVuDs",
+    "scrNcc",
+    "scrNccGan",
+    "scrNccTao",
+    "scrNccXem",
+    "scrNguoiDung",
+    "scrNguoiDungXem",
+    "scrNhanBanh",
+    "scrNhanDcXacNhan",
+    "scrNhapSaoKe",
+    "scrNhom",
+    "scrNhpDon",
+    "scrNoPhaiTra",
+    "scrNoiDungCK",
+    "scrNopQuy",
+    "scrNopQuySua",
+    "scrNopQuyTao",
+    "scrNopQuyXem",
+    "scrNsBaoCao",
+    "scrNsCaiDat",
+    "scrNsCdGom",
+    "scrNsDuyet",
+    "scrNv",
+    "scrObPhieu",
+    "scrOtp",
+    "scrPU",
+    "scrPayList",
+    "scrPayView",
+    "scrPhLap",
+    "scrPhepIpos",
+    "scrPhieuHoanCoc",
+    "scrPosBill",
+    "scrPosChonQuay",
+    "scrPosChotCa",
+    "scrPosDs",
+    "scrPosQuay",
+    "scrPtSua",
+    "scrPtThanhToan",
+    "scrPuCau",
+    "scrPuChoi",
+    "scrPuDan",
+    "scrPuKho",
+    "scrQbDeXuat",
+    "scrQcMeta",
+    "scrQuyChotDau",
+    "scrQuyKiem",
+    "scrQuyNop",
+    "scrQuyTm",
+    "scrQuyen",
+    "scrQuyenNs",
+    "scrQuyenNsMot",
+    "scrQuyenQuay",
+    "scrQuyenXem",
+    "scrRaHoSo",
+    "scrRecvDoc",
+    "scrRecvList",
+    "scrRecvTransfer",
+    "scrRndDoc",
+    "scrRndList",
+    "scrRndNew",
+    "scrSaoKeCho",
+    "scrSaoKeChoGan",
+    "scrSaoKeChoLoat",
+    "scrSaoKeChoTraTruoc",
+    "scrSaoKeChoXem",
+    "scrSePay",
+    "scrSoDonDatTruoc",
+    "scrSoDuKhach",
+    "scrSoDuNap",
+    "scrSoDuTraTruoc",
+    "scrSoTay",
+    "scrStep1",
+    "scrStep2",
+    "scrStep3",
+    "scrStep4",
+    "scrStock",
+    "scrTTNB",
+    "scrTaiKhoan",
+    "scrTaiKhoanSua",
+    "scrTaiSan",
+    "scrTaiSanXem",
+    "scrTangBaoCao",
+    "scrTaoDonNgoai",
+    "scrTbi",
+    "scrTbiCt",
+    "scrTbiGhi",
+    "scrTbiSua",
+    "scrTcCaiDat",
+    "scrTcDong",
+    "scrTcDuBao",
+    "scrTcLaiLo",
+    "scrTcTiLe",
+    "scrTcTien",
+    "scrTcTongQuan",
+    "scrTdChiTiet",
+    "scrTdChiTietLai",
+    "scrTdThemHs",
+    "scrTdViTri",
+    "scrThongBao",
+    "scrThuDonWeb",
+    "scrTiecXem",
+    "scrTiecXuat",
+    "scrTimGiaoDich",
+    "scrTks",
+    "scrTksSoan",
+    "scrTksXem",
+    "scrTonChang",
+    "scrTqDan",
+    "scrTqDot",
+    "scrTqDs",
+    "scrTqLapDot",
+    "scrTqLenDon",
+    "scrTqSua",
+    "scrTqThemLoat",
+    "scrTraTruocTao",
+    "scrTrangNs",
+    "scrTroLyCaiDat",
+    "scrTroLyThieu",
+    "scrTruKho",
+    "scrTsGiao",
+    "scrTsNhan",
+    "scrTsThu",
+    "scrTuDongHoa",
+    "scrTuyenDung",
+    "scrTvCt",
+    "scrTvIpos",
+    "scrVanDon",
+    "scrVclList",
+    "scrVdChiPhi",
+    "scrVdGoiXe",
+    "scrVdKy",
+    "scrVdTao",
+    "scrVdTuyen",
+    "scrVdView",
+    "scrVdn",
+    "scrViSaoThieu",
+    "scrViecGoiY",
+    "scrXepLich",
+    "scrXepNgay",
+    "scrXetLaiHang",
+    "scrXkChonHang",
+    "scrXkCkList",
+    "scrXkCkNew",
+    "scrXkHuyList",
+    "scrXkHuyNew",
+    "scrXkNbList",
+    "scrXkNbNew",
+    "scrXkNbView",
+    "scrXkPvList",
+    "scrXkPvNew",
+    "scrXkPvView",
+    "scrXkSiList",
+    "scrXkSiNew",
+    "scrXkSiView",
+    "scrXkTraList",
+    "scrXkTraNew",
+    "scrXkTraView",
+    "scrXkView",
+    "scrYc",
+    "scrZaloRieng",
+    "scrZaloRiengDs"
+  ],
+  "o_cong_bo": [
+    "BSI",
+    "BSIKH",
+    "HDG",
+    "DSCK",
+    "DSCOD",
+    "PHIAPP",
+    "CBTT",
+    "PHHUY"
+  ]
+}
