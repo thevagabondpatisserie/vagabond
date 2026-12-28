@@ -64,7 +64,10 @@ def khong_bat():
     from pathlib import Path
     tree = ast.parse(Path(q.__file__).read_text())
     reader = next((n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'doc_chinh_sach_hieu_luc'))
-    assert len(reader.body) == 2 and isinstance(reader.body[-1], ast.Return) and isinstance(reader.body[-1].value, ast.Constant) and (reader.body[-1].value.value is None)
+    assert 'doc_dau' in ast.unparse(reader)
+    assert not any(isinstance(n, ast.Return) and isinstance(n.value, ast.Dict) and not n.value.keys for n in ast.walk(reader))
+    from vagabond import quyen_hieu_luc as h
+    assert h.CHAN_AP_DUNG_CHO_NGUNG_CAP_BU is False  # Mẩu B hoàn tất chốt cấp bù; dịch vụ vẫn gác quyền và schema.
     assert not any((isinstance(n, ast.FunctionDef) and n.decorator_list for n in tree.body))
     for n in ast.walk(tree):
         if isinstance(n, ast.Attribute):

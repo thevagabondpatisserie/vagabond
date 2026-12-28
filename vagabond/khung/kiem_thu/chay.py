@@ -868,6 +868,10 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 )
 
 
+from vagabond.khung.kiem_thu import thu_ngung_cap_bu_1132
+from vagabond.khung.kiem_thu import thu_quyen_hieu_luc_1132  # noqa: F401,E402
+
+
 def main():
 	im = "-im" in sys.argv
 	print("Bộ kiểm thử tầng khung Vagabond")

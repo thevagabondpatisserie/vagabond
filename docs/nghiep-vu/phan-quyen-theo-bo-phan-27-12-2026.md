@@ -138,3 +138,32 @@ PDF/ảnh/HTML qua cùng cửa biên lai, chỉ nhận hồ sơ; File phải có
 `quet_cua_b2a.cjs` đọc AST toàn bộ bep, lần theo callback/hàm xuyên tệp, cả API ghép tiền tố, đối số helper, fetch và tải lên. Danh sách đã rà nằm trong `cua_doc_b2a.json`: 117 API riêng gồm 39 cửa đã gắn, 18 cửa đọc/mở dùng chung, 55 thao tác và 5 API xác thực/tải lên. Trước sửa có 114 API; phần chênh đọc là 23, gồm 18 cửa dùng chung có lý do cụ thể, 3 cửa Trừ thẻ và 2 bộ chọn riêng của Chiến dịch đã sửa. Các lối đọc dùng chung gồm KH/Quầy, KM, bộ chọn món và xuất danh sách qua adapter; không gắn một ô lên những lõi này. GET HTML làm mới CSRF được khai riêng. Mỗi lời gọi động và đối số nơi gọi cũng được đối chiếu; thêm API chưa khai phải làm ca đỏ, không tự suy “thao tác ghi” từ tên hàm.
 
 Ca tái hiện Trừ thẻ đã đỏ trên mã cũ trước khi sửa. Mẫu ba thân hàm nền ebf09adf9f trong `mau_meta_b2a.json` so kết quả, lỗi và dấu vết truy vấn của cả cửa cũ/mới khi chưa hiệu lực: 3 cửa x 5 nhóm vai x 3 tình huống, 45 tổ hợp. Bench bổ sung dòng và tệp PDF riêng, Marketing bị thu, kế toán vẫn đọc, cấp riêng ô không mở cờ lập/duyệt, gửi ID tệp khác và URL gắn sai cha; so vai/profile sau từng lời gọi. Dữ liệu chỉ của ca; Role thiếu tạo trước mốc so, không mạng Meta. Bench mới cần CI chạy lại, không suy kết quả từ lần 1.124 ca của head trước sửa.
+
+## B3a: phần nền đang viết, chưa được áp dụng
+
+Quyết định được duyệt: ảnh chụp phân công cố định; tắt/quay lại không mở lại cấp bù; giữ cấp ban đầu một lần cho tài khoản thật sự mới. Chỉ dùng dấu DB trong Single, không ghi site config từ web worker. Không đưa các quyết định kỹ thuật này vào quy-tac-da-chot.md.
+
+Mốc phần nền trước mẩu A (đã được phần bên dưới thay thế): phép thuần chụp, kiểm nội dung, danh tính theo creation của User, phạm vi từng đợt, mã xem trước chuẩn hoá, so chênh lệch; hai doctype chỉ đọc trên Desk cho System Manager/Giám đốc, controller cấm ghi trực tiếp; bộ đọc dấu nhớ trong request, lỗi DB/JSON ngừng cấp bù. Nguồn này CHƯA được nối với cửa đọc hoặc đường cấp vai của sản phẩm. Không có API kích hoạt trong bản đang viết.
+
+Tại mốc phần nền, chưa hoàn tất: dịch vụ xem trước/áp dụng/quay lại/tắt/lịch sử và cứu hộ; khoá chung B1/B3 và kiểm sau khoá; ảnh chụp từ dữ liệu HR theo lô; người bảo vệ theo vai hiện tại trên cửa thực tế; override User/Role Profile; dấu cấp ban đầu một lần và mọi đường cấp bù; bench cách ly hai kết nối và dọn finally; version/sổ tay v1132. Không coi các ca thuần hoặc hai doctype là bằng chứng hoàn thành B3a, không đưa bản này đi phát hành.
+
+
+### B3a mẩu A: dịch vụ và cửa đọc
+
+Đã có xem trước cho áp dụng/quay lại/tắt, mã băm toàn đầu vào/kết quả, lịch sử, trạng thái, cứu hộ console không whitelist. Dịch vụ ghi POST, kiểm đúng cửa giám đốc B1. `CHAN_AP_DUNG_CHO_NGUNG_CAP_BU=True` chặn cả áp dụng và quay lại (quay lại cũng có thể bật chính sách). Chỉ ca kiểm thay hằng trong bộ nhớ. Chưa làm cấp bù, bench và màn ở mẩu này.
+
+Khóa dùng chung `vgb_b1_` cộng tên đề xuất B1. Điểm ghi phải là yêu cầu riêng, từ chối nếu transaction đã ghi; rollback giao dịch chỉ đọc trước khi chờ GET_LOCK để bỏ read view cũ. Không đọc dữ liệu nghiệp vụ trước khi đã giữ khóa. Sau khóa, đọc lại toàn bộ đầu vào và kiểm mã xem, phiên bản, thế hệ. Nhả khóa sau commit/rollback, lỗi ghi rollback cả sự kiện/con trỏ. Khoa_bam duy nhất, cùng người/nội dung trả kết quả cũ; dùng lại cho yêu cầu khác bị từ chối. Không có commit giữa lượt ghi.
+
+Bộ đọc dấu DB thêm tối đa một SQL mỗi request chưa hiệu lực, nhớ riêng request; các mẫu kết quả/lỗi B1/B2a giữ nguyên. Ca kiểm mới đo riêng chi phí +1 SQL này, không sửa mẫu kết quả. Khi hiệu lực, nội dung đệm theo thế hệ và ID, danh tính creation/enabled đọc hiện tại một lần/người/request; người bảo vệ kiểm vai hiện tại. Sự cố chỉ chặn phạm vi ghi trong dấu, thiếu phạm vi mới khoanh theo tập hỗ trợ của mã; boot cùng phạm vi với cửa. Tắt khẩn cấp không cần giải mã payload hỏng, vẫn cần DB ghi lịch sử và dấu hoạt động.
+
+Ca quét B2 “bộ đọc luôn return None” đã được thay bằng kiểm bộ đọc nối đúng dấu và hằng chặn kích hoạt vẫn bật. Đây là thay đổi hợp đồng B3, không đổi các mẫu đối chiếu B1/B2a. Chưa xác nhận giao dịch, callback và hai kết nối trên ERPNext thật; việc đó thuộc mẩu bench.
+
+### B3a mẩu B: ngừng cấp bù
+
+Hai helper `_gan_vao_ho_so`, `_luu_lai_nguoi_dung` đều có chốt riêng khi gọi trực tiếp. `_dung_vai` vẫn tạo định nghĩa Role. Đường cấp bù và User.save giữ cùng khóa B1/B3 tới commit/rollback, chờ tối đa 2 giây; hết hạn bỏ cấp bù và ghi log. User.save hết hạn báo thử lưu lại, không lưu liên kết profile mà bỏ mất việc đổi vai có chủ ý. Dấu được đọc bằng current read sau khóa, không rollback giao dịch đang tạo hồ sơ. Chi phí đường ghi có thêm GET_LOCK và RELEASE_LOCK ngoài SQL đọc dấu; giới hạn một SQL thêm của mẩu A vẫn áp dụng cho cửa đọc chưa hiệu lực, không thể áp nguyên số đó cho đường ghi cần khóa chống migrate chạy cùng áp dụng.
+
+Đã đối chiếu core version-16 do chủ repo cung cấp: User.validate gọi move_role_profile_name_to_role_profiles trước populate_role_profile_roles, sync_role_profile_name sau đó. Override giữ nguyên vai trên tài liệu khi liên kết profile không đổi; so với User trong DB, không tin flags client. Chưa từng bật, User mới và STANDARD_USERS vẫn gọi super. Đổi tập liên kết profile trong chính lần lưu vẫn gọi super. Role Profile.update_all_users gọi user.save; không đổi liên kết nên không trải vai trở lại. Không monkey-patch lõi.
+
+Trường User `custom_vgb_cho_cap_quyen` ẩn, chỉ đọc, mặc định 0, không copy. Máy chủ chỉ đặt 1 lúc tạo User sau khi đã bật; không hồi tố. Xếp gói tự động tiêu thụ dấu một lần; lưu vai/profile khác hoặc dùng `_dat_vai` có chủ ý xóa dấu, kể cả gói vốn đã đúng. Các callback HR đi chung xep_goi_nguoi_moi; đổi email không tự thu gói cũ sau khi đã bật. Mời/huỷ PNS và quản trị xếp gói/vai vẫn giữ cửa cũ. Người được mời từ trước chưa có quyền được báo “Tài khoản này chưa có quyền, mở Người dùng để xếp gói”, không ném lỗi chặn duyệt.
+
+Hằng chặn tạm của mẩu A chuyển False; API áp dụng/quay lại vẫn từ chối khi chưa migrate trường vé. Bản vá chỉ dựng trường, không tự bật chính sách. Mẫu lõi v16 và xep_goi v1131 nằm trong bộ khung; mẫu v1131 so cùng dữ liệu, kết quả, ghi gói và rollback, không nới đáp án cũ. Danh sách quét nguồn `cua_cap_vai_1132.json` ghi từng chỗ và lý do; thêm lời gọi chưa khai làm ca đỏ. Chưa làm bench hai kết nối, chưa kiểm trên ERPNext thật, chưa làm màn ở mẩu này.

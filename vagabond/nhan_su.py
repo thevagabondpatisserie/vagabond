@@ -141,7 +141,32 @@ def thu_dat_lai_mk_html(ten, lien_ket, phut=0):
 
 
 class NguoiDung(User):
-	"""Chi thay doi thu chao mung, con lai giu nguyen cua Frappe."""
+	"""Thư tài khoản và chốt trải bộ vai mẫu của User v16."""
+
+	def populate_role_profile_roles(self):
+		from vagabond.quyen_cap_ban_dau import khoa, TRUONG
+		with khoa() as dung:
+			if self.name in frappe.STANDARD_USERS:
+				return super().populate_role_profile_roles()
+			if not getattr(frappe.local, '_vgb_cap_khoa', False):
+				frappe.throw('Đang có người cập nhật quyền. Thử lưu lại sau ít giây.')
+			if self.is_new():
+				# Bỏ mọi dấu client gửi; chỉ tạo vé lúc tạo User sau lần bật.
+				self.set(TRUONG, int(dung and bool(getattr(frappe.local, '_vgb_cap_khoa', False))))
+				return super().populate_role_profile_roles()
+			if not dung:
+				self.set(TRUONG, 0)
+				return super().populate_role_profile_roles()
+			cu = frappe.get_doc('User', self.name, for_update=True)
+			# Core đã chuyển role_profile_name vào role_profiles trước hàm này.
+			profiles = lambda d: {r.role_profile for r in (d.get('role_profiles') or [])}
+			doi = profiles(cu) != profiles(self)
+			vai = lambda d: {r.role for r in (d.get('roles') or [])}
+			self.set(TRUONG, 0 if doi or vai(cu) != vai(self) else int(cu.get(TRUONG) or 0))
+			if doi:
+				return super().populate_role_profile_roles()
+			# Role Profile.update_all_users gọi User.save nhưng không đổi liên kết.
+			# Giữ nguyên roles trên tài liệu, kể cả vai vừa gỡ trên Desk.
 
 	def send_welcome_mail_to_user(self):
 		try:

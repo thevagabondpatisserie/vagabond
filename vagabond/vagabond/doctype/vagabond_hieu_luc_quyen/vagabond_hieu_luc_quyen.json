@@ -1,0 +1,33 @@
+{
+  "doctype": "DocType",
+  "name": "Vagabond Hieu Luc Quyen",
+  "module": "Vagabond",
+  "issingle": 1,
+  "autoname": "hash",
+  "engine": "InnoDB",
+  "fields": [
+    {
+      "fieldname": "trang_thai_json",
+      "fieldtype": "Long Text",
+      "label": "Dấu hiệu lực",
+      "read_only": 1,
+      "ignore_xss_filter": 1
+    }
+  ],
+  "field_order": [
+    "trang_thai_json"
+  ],
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1
+    },
+    {
+      "role": "Giám đốc",
+      "read": 1
+    }
+  ],
+  "sort_field": "creation",
+  "sort_order": "DESC",
+  "track_changes": 0
+}

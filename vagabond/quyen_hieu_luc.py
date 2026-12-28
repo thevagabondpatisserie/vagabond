@@ -1,0 +1,320 @@
+"""Hạ tầng bản hiệu lực B3a.
+
+Đã nối cửa đọc và hoàn tất chốt cấp bù ở mẩu B. Dịch vụ áp dụng
+không gán hoặc gỡ vai; chỉ mở khi đã migrate trường cấp ban đầu.
+"""
+from contextlib import contextmanager
+from contextvars import ContextVar
+from copy import deepcopy
+import json
+
+import frappe
+from frappe.model.document import Document
+from vagabond.quyen_hieu_luc_thuan import doc_chup
+
+DT = 'Vagabond Lan Quyen'
+SINGLE = 'Vagabond Hieu Luc Quyen'
+_GHI = ContextVar('vgb_b3a_ghi', default=False)
+
+
+def _cam():
+    frappe.throw('Bản quyền chỉ được ghi qua dịch vụ áp dụng quyền.', frappe.PermissionError)
+
+
+class BanQuyenBatBien(Document):
+    def validate(self):
+        if not _GHI.get() or (self.doctype == DT and not self.is_new()):
+            _cam()
+
+    def on_trash(self):
+        _cam()
+
+    def before_rename(self, *args, **kwargs):
+        _cam()
+
+    def check_permission(self, permtype='read', permlevel=None):
+        if _GHI.get():
+            return True
+        if permtype != 'read':
+            _cam()
+        return super().check_permission(permtype, permlevel)
+
+
+def doc_dau(current=False):
+    """Một SQL trên request chưa bật; lỗi đọc dấu phải ngừng cấp bù.
+
+    tabSingles thuộc lõi Frappe, đã có trước doctype B3a. Thiếu dòng Single
+    là trạng thái chưa migrate; thiếu bảng lõi hoặc DB lỗi là sự cố.
+    Không dùng site config làm nguồn thứ hai.
+    """
+    memo = getattr(frappe.local, '_vgb_b3a_dau', None)
+    if memo is not None:
+        return deepcopy(memo)
+    state = {}
+    try:
+        rows = frappe.db.sql('select value from `tabSingles` where doctype=%s and field=%s' + (' for update' if current else ''),
+                             (SINGLE, 'trang_thai_json'))
+        raw = rows[0][0] if rows else None
+        if not raw:
+            state = {'da_tung_bat':False, 'the_he':0, 'ban':'', 'pham_vi':[]}
+        else:
+            state = json.loads(raw)
+            if (not isinstance(state, dict) or type(state.get('da_tung_bat')) is not bool
+                    or type(state.get('the_he')) is not int or state['the_he'] < 0
+                    or not isinstance(state.get('ban'), str)
+                    or not isinstance(state.get('pham_vi'), list)
+                    or not all(isinstance(o,str) and o for o in state['pham_vi'])):
+                raise ValueError('Dấu hiệu lực không hợp lệ')
+            if state['ban'] and not state['da_tung_bat']:
+                raise ValueError('Bản hiệu lực thiếu dấu đã bật')
+    except Exception:
+        scope = state.get('pham_vi', []) if isinstance(state, dict) else []
+        scope = scope if isinstance(scope, list) and all(isinstance(x, str) for x in scope) else []
+        state = {'da_tung_bat':True, 'su_co':True, 'the_he':-1, 'ban':'', 'pham_vi':scope}
+    frappe.local._vgb_b3a_dau = deepcopy(state)
+    return state
+
+
+def da_ngung_cap_bu():
+    return doc_dau()['da_tung_bat']
+
+
+def doc_ban(state):
+    """Đệm nội dung bất biến; không đệm con trỏ giữa các request."""
+    if state.get('su_co'):
+        raise ValueError('Chưa đọc được dấu hiệu lực.')
+    if not state['ban']:
+        return None
+    def kiem(noi_dung, dau):
+        result = doc_chup(noi_dung, dau)
+        if set(result['pham_vi']) != set(state['pham_vi']):
+            raise ValueError('Phạm vi bản quyền không khớp dấu hiệu lực.')
+        return result
+    key = 'vgb_b3a:%s:%s' % (state['the_he'], state['ban'])
+    cache = frappe.cache
+    saved = None
+    try:
+        saved = cache.get_value(key)
+    except Exception:
+        pass
+    if saved is not None:
+        return kiem(saved['noi_dung'], saved['dau'])
+    row = frappe.db.get_value(DT, state['ban'], ['noi_dung','dau'], as_dict=True)
+    if not row:
+        raise ValueError('Không thấy bản quyền đã áp dụng.')
+    result = kiem(row.noi_dung, row.dau)
+    try:
+        cache.set_value(key, {'noi_dung':row.noi_dung,'dau':row.dau})
+    except Exception:
+        pass
+    return result
+
+
+# Mẩu B đã chặn cấp bù; vẫn phải migrate trường vé trước khi áp dụng.
+CHAN_AP_DUNG_CHO_NGUNG_CAP_BU = False
+
+
+def _quyen():
+    from vagabond import quyen_bo_phan as b1
+    if frappe.session.user in ('Guest', None, '') or not b1._gd():
+        frappe.throw('Chỉ Giám đốc hoặc Chủ công ty được áp dụng quyền.', frappe.PermissionError)
+
+
+def _xoa_nho():
+    frappe.local._vgb_b3a_dau = None
+    frappe.local._vgb_b3a_nguoi = {}
+
+
+@contextmanager
+def _khoa():
+    from vagabond import quyen_bo_phan as b1
+    # Điểm vào là một thao tác riêng. Không rollback việc ghi của người gọi.
+    if getattr(frappe.db, 'transaction_writes', 0):
+        frappe.throw('Áp dụng quyền phải là một yêu cầu riêng.')
+    frappe.db.rollback()
+    name = 'vgb_b1_' + b1.TEN
+    if not frappe.db.sql('select get_lock(%s, 10)', (name,))[0][0]:
+        frappe.throw('Đang có người lưu quyền. Thử lại sau ít giây.')
+    # GET_LOCK không mở read view InnoDB. Mọi đọc nghiệp vụ diễn ra sau khóa.
+    def nha():
+        try:
+            frappe.db.sql('select release_lock(%s)', (name,))
+        finally:
+            _xoa_nho()
+    frappe.db.after_commit.add(nha)
+    frappe.db.after_rollback.add(nha)
+    _xoa_nho()
+    token = _GHI.set(True)
+    try:
+        yield
+    except Exception:
+        frappe.db.rollback()
+        raise
+    finally:
+        _GHI.reset(token)
+
+
+def _dich(lan):
+    row = frappe.db.get_value(DT, lan, ['name','loai','noi_dung','dau'], as_dict=True)
+    if not row or row.loai != 'Áp dụng':
+        frappe.throw('Chọn một bản đã áp dụng trong lịch sử.')
+    return doc_chup(row.noi_dung, row.dau)
+
+
+def _du_lieu():
+    from vagabond import quyen_bo_phan as b1
+    from vagabond.quyen_hieu_luc_thuan import chup
+    from vagabond.quyen_vao_thuan import O_THU_DUOC
+    b = b1._bang()
+    people = b1._nguoi_hien_nay()
+    ids = [n['user'] for n in people]
+    identity = {r.name: str(r.creation) for r in frappe.get_all('User',
+                filters={'name':['in', ids or ['']]}, fields=['name','creation'], limit_page_length=0)}
+    for n in people:
+        n['creation'] = identity[n['user']]
+        # Nguồn HR cần JSON ổn định, không mang Document vào bộ băm.
+        if n.get('ho_so') is not None:
+            n['ho_so'] = dict(n['ho_so'])
+    people = json.loads(frappe.as_json(people))
+    pc = json.loads(frappe.as_json(b1._phan_cong_lo()))
+    snapshot = chup(people, b1._ds_dong(b), pc, O_THU_DUOC, b.phien_ban)
+    return b, people, snapshot
+
+
+def _xem(loai='Áp dụng', lan='', ly_do=''):
+    from vagabond.quyen_hieu_luc_thuan import doi_nguoi, duoc_doc, ma_xem, giu_cu
+    state = doc_dau()
+    b, people, draft = _du_lieu()
+    if loai not in ('Áp dụng','Quay lại','Tắt'):
+        frappe.throw('Thao tác quyền chưa đúng.')
+    if loai == 'Áp dụng' and not b.da_soan:
+        frappe.throw('Cần soạn đề xuất trước khi áp dụng.')
+    target = draft['noi_dung'] if loai == 'Áp dụng' else _dich(lan) if loai == 'Quay lại' else None
+    current_fault = bool(state.get('su_co'))
+    try:
+        current = doc_ban(state)
+    except Exception:
+        current = None
+        current_fault = True
+        if loai != 'Tắt':
+            frappe.throw('Bản hiện tại bị lỗi. Tắt áp dụng trước khi chọn bản khác.')
+    scope = sorted(set(state['pham_vi']) | set(target['pham_vi'] if target else []))
+    rows = []
+    for n in people:
+        old, new = set(n['hien_nay']), set(n['hien_nay'])
+        for snap, dest in ((current,old),(target,new)):
+            if snap and not giu_cu(n['user'],n['vai']):
+                dest.difference_update(snap['pham_vi'])
+                dest.update(o for o in snap['pham_vi'] if duoc_doc(snap,o,n['user'],n['creation'],n['vai']))
+        if current_fault and not giu_cu(n['user'], n['vai']):
+            old.difference_update(scope)
+        change = doi_nguoi(old,new,scope)
+        if loai == 'Áp dụng':
+            from vagabond.quyen_bo_phan_thuan import tinh_de_xuat
+            source = draft['noi_dung']['nguon']
+            pc = source['phan_cong'].get(n['user'], {})
+            proposed = tinh_de_xuat(n,source['dong'],pc.get('kiem_nhiem',()),pc.get('ngoai_le',()))
+            rest = doi_nguoi(old,proposed,scope)
+            change.update(chua_them=rest['chua_them'],chua_bot=rest['chua_bot'])
+        rows.append(dict(user=n['user'],ten=n['ten'], **change))
+    value = {'loai':loai,'lan':lan,'ly_do':str(ly_do).strip(),'phien_ban':int(b.phien_ban or 0),
+             'the_he':state['the_he'],'nguoi_bam':frappe.session.user,'trang_thai':state,
+             'du_lieu':draft,'dich':target,'nguoi':rows,'pham_vi':scope}
+    # Timestamp/datetime của nguồn HR chuẩn hoá thành chuỗi ISO trước khi băm.
+    value = json.loads(frappe.as_json(value))
+    return dict(value, ma_xem=ma_xem(value))
+
+
+@frappe.whitelist()
+def xem_truoc(loai='Áp dụng', lan='', ly_do=''):
+    _quyen()
+    return _xem(loai,lan,ly_do)
+
+
+def _luu_su_kien(loai, state, target, code, key, reason, fingerprint):
+    from vagabond.quyen_hieu_luc_thuan import chuan, ma_xem
+    if state['the_he'] < 0:
+        frappe.throw('Chưa đọc được thế hệ quyền. Quản trị cần khôi phục dấu DB trước khi ghi.')
+    generation = state['the_he'] + 1
+    doc = frappe.get_doc({'doctype':DT,'loai':loai,'nguoi':frappe.session.user,
+        'luc':frappe.utils.now_datetime(),'ly_do':reason,'ban_truoc':state['ban'],
+        'ban_dich':target if isinstance(target,str) else '', 'the_he':generation,
+        'khoa_bam':key, 'yeu_cau':fingerprint, 'ma_xem':code,
+        'noi_dung':chuan(target) if isinstance(target,dict) else '',
+        'dau':ma_xem(target) if isinstance(target,dict) else ''})
+    doc.insert(ignore_permissions=True)
+    pointer = doc.name if loai == 'Áp dụng' else target or ''
+    snapshot = target if isinstance(target,dict) else _dich(target) if target else None
+    new = {'da_tung_bat':state['da_tung_bat'] or loai == 'Áp dụng', 'the_he':generation,
+           'ban':pointer,'pham_vi':snapshot['pham_vi'] if snapshot else [],'lan_cuoi':doc.name}
+    frappe.db.set_single_value(SINGLE, 'trang_thai_json', chuan(new))
+    frappe.db.after_commit.add(_xoa_nho)
+    _xoa_nho()  # Chỉ memo trong request ghi; cache liên request chỉ đổi sau commit.
+    return {'lan':doc.name,'the_he':generation,'ban':pointer}
+
+
+def _thuc_hien(loai, phien_ban, the_he, ma_xem, khoa_bam, lan='', ly_do=''):
+    from vagabond.quyen_hieu_luc_thuan import ma_xem as bam, kiem_xem_truoc
+    if not isinstance(khoa_bam,str) or not 12 <= len(khoa_bam) <= 100:
+        frappe.throw('Mã lượt bấm chưa đúng.')
+    fingerprint = bam([frappe.session.user,loai,str(phien_ban),str(the_he),ma_xem,lan,ly_do])
+    with _khoa():
+        _quyen()
+        old = frappe.db.get_value(DT, {'khoa_bam':khoa_bam}, ['name','yeu_cau','the_he','loai','ban_dich'], as_dict=True)
+        if old:
+            if old.yeu_cau != fingerprint:
+                frappe.throw('Mã lượt bấm đã dùng cho yêu cầu khác.')
+            return {'lan':old.name,'the_he':old.the_he,'ban':old.name if old.loai == 'Áp dụng' else old.ban_dich or ''}
+        if loai in ('Áp dụng','Quay lại') and CHAN_AP_DUNG_CHO_NGUNG_CAP_BU:
+            frappe.throw('Chưa mở áp dụng quyền: đang hoàn tất ngừng cấp bù.')
+        if loai in ('Áp dụng','Quay lại'):
+            from vagabond.quyen_cap_ban_dau import TRUONG
+            if not frappe.get_meta('User').has_field(TRUONG):
+                frappe.throw('Cần cập nhật cấu trúc trước khi áp dụng quyền.')
+        value = _xem(loai,lan,ly_do)
+        value.pop('ma_xem')
+        try:
+            kiem_xem_truoc(ma_xem,value,phien_ban,the_he)
+        except ValueError as e:
+            frappe.throw(str(e))
+        target = value['dich'] if loai == 'Áp dụng' else lan if loai == 'Quay lại' else ''
+        return _luu_su_kien(loai,value['trang_thai'],target,ma_xem,khoa_bam,ly_do,fingerprint)
+
+
+@frappe.whitelist(methods=['POST'])
+def ap_dung(phien_ban, the_he, ma_xem, khoa_bam):
+    return _thuc_hien('Áp dụng',phien_ban,the_he,ma_xem,khoa_bam)
+
+
+@frappe.whitelist(methods=['POST'])
+def quay_lai(lan, phien_ban, the_he, ma_xem, khoa_bam, ly_do=''):
+    return _thuc_hien('Quay lại',phien_ban,the_he,ma_xem,khoa_bam,lan,ly_do)
+
+
+@frappe.whitelist(methods=['POST'])
+def tat(phien_ban, the_he, ma_xem, khoa_bam, ly_do=''):
+    return _thuc_hien('Tắt',phien_ban,the_he,ma_xem,khoa_bam,ly_do=ly_do)
+
+
+@frappe.whitelist()
+def trang_thai():
+    _quyen()
+    return dict(doc_dau(), chan_ap_dung=CHAN_AP_DUNG_CHO_NGUNG_CAP_BU)
+
+
+@frappe.whitelist()
+def lich_su():
+    _quyen()
+    return frappe.get_all(DT, fields=['name','loai','nguoi','luc','ly_do','the_he','ban_truoc','ban_dich'],
+                          order_by='the_he desc',limit_page_length=100)
+
+
+def tat_khan_cap(ly_do, the_he):
+    """Chỉ console; người gọi commit sau thành công. Không whitelist."""
+    if frappe.session.user != 'Administrator' or not str(ly_do).strip():
+        _cam()
+    with _khoa():
+        state = doc_dau()
+        if state['the_he'] != int(the_he):
+            frappe.throw('Thế hệ đã đổi. Đọc lại trước khi tắt.')
+        return _luu_su_kien('Khẩn cấp',state,'','',frappe.generate_hash(length=32),ly_do,'')
