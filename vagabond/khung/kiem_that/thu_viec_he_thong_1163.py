@@ -90,7 +90,7 @@ def _chan(x, ten):
 
 
 def _diem(x):
-	return [(n["so"], n["tb"]) for n in cv.lam_diem_thang(x.nay[:7], chi_lich=[x.lich], bay_gio="%s 23:00:00" % x.nay)["nguoi"]]
+	return [(n["so"], n["tb"]) for n in cv.lam_diem_thang(x.nay[:7], chi_lich=[x.lich], bay_gio="%s 23:59:59" % x.nay)["nguoi"]]  # Dòng việc mang giờ máy thật: mốc 23:00 làm ca đỏ khi bench chạy sau 23 giờ.
 
 
 @ca("v1163 thật: còn phiếu chuyển chưa bấm nhận thì không Ra ca dù công tắc chung tắt; bấm nhận xong Ra ca được, 10 điểm")
