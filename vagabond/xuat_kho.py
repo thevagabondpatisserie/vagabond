@@ -500,14 +500,6 @@ def luu_dieu_chuyen(kho_xuat=None, kho_nhan=None, ghi_chu=None, dong=None, yeu_c
 	sach = _doc_dong(dong)
 	_chan_qua_ton(kho_xuat, sach)
 
-	ct = _cong_ty()
-	doc = _phieu_moi("chuyen", ct)
-	doc.from_warehouse = kho_xuat
-	doc.to_warehouse = kho_nhan
-	doc.remarks = "Điều chuyển nội bộ%s" % ((". " + ghi_chu) if ghi_chu else "")
-	# Phieu chuyen kho khong ghi chi phi, nhung ERPNext van kiem tra o "TK chenh
-	# lech" cua tung dong nen van phai dien mot tai khoan chi phi that.
-	tk = _tk_chi_phi(ct)
 	# v655: chuyển theo phiếu yêu cầu thì mỗi dòng phải trỏ ĐÚNG dòng của phiếu
 	# (material_request_item); thiếu ô đó ERPNext không đếm được phần đã giao và
 	# validate_with_material_request còn ngã. Kho tổng giao NHIỀU hơn số xin
@@ -521,6 +513,26 @@ def luu_dieu_chuyen(kho_xuat=None, kho_nhan=None, ghi_chu=None, dong=None, yeu_c
 	if yeu_cau_ch:
 		from vagabond import chuyen_nhanh
 		dong_yc = dong_yc + chuyen_nhanh.dong_con_yeu_cau_ch(yeu_cau_ch, kho_nhan, khoa=True)
+	ten = lap_phieu_chuyen(kho_xuat, kho_nhan, sach, "Điều chuyển nội bộ%s" % ((". " + ghi_chu) if ghi_chu else ""),
+		dong_yc, yeu_cau)
+	frappe.db.commit()
+	return {"ok": 1, "name": ten, "trang_thai": "Đã ghi sổ"}
+
+
+def lap_phieu_chuyen(kho_xuat, kho_nhan, sach, ghi_chu, dong_yc=None, yeu_cau=None, cong_ty=None, them=None):
+	"""Lập và ghi sổ một phiếu điều chuyển. MỘT đường cho màn Lập phiếu điều chuyển và máy tự
+	chuyển (tu_chuyen_nvl). Không kiểm quyền, không commit: việc của người gọi. Trả tên phiếu.
+
+	sach: [{ma, sl}] theo đơn vị kho; dong_yc: xem chia_theo_yeu_cau; them: ô thêm trên phiếu."""
+	ct = cong_ty or _cong_ty()
+	doc = _phieu_moi("chuyen", ct)
+	doc.from_warehouse = kho_xuat
+	doc.to_warehouse = kho_nhan
+	doc.remarks = ghi_chu
+	doc.update(them or {})
+	# Phieu chuyen kho khong ghi chi phi, nhung ERPNext van kiem tra o "TK chenh
+	# lech" cua tung dong nen van phai dien mot tai khoan chi phi that.
+	tk = _tk_chi_phi(ct)
 	for d in chia_theo_yeu_cau(sach, dong_yc):
 		hang = {
 			"item_code": d["ma"],
@@ -536,8 +548,7 @@ def luu_dieu_chuyen(kho_xuat=None, kho_nhan=None, ghi_chu=None, dong=None, yeu_c
 	doc.flags.ignore_permissions = True
 	doc.insert(ignore_permissions=True)
 	doc.submit()
-	frappe.db.commit()
-	return {"ok": 1, "name": doc.name, "trang_thai": "Đã ghi sổ"}
+	return doc.name
 
 
 def chia_theo_yeu_cau(sach, dong_yc):

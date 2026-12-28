@@ -1350,11 +1350,26 @@ def _dong_nguyen_lieu(phieu):
 	return ra
 
 
+CO_LUI = "vgb_ghi_lui"
+
+
+def ton_luc_ghi(ma, kho):
+	"""Tồn một mã dùng được cho phiếu sắp ghi. Bình thường là tồn hiện tại; lượt tự ghi ban đêm ghi
+	trước mốc kiểm kê (may_ghi_sx._lam_mot_banh) thì là tồn tại mốc đó. Cờ chỉ máy chủ đặt."""
+	luc = frappe.flags.get(CO_LUI)
+	if luc:
+		from vagabond.lo_hang import _ton_khong_lo
+		return _ton_khong_lo(ma, kho, luc)
+	return flt(frappe.db.get_value("Bin", {"item_code": ma, "warehouse": kho}, "actual_qty"))
+
+
 def _ton_bep(dong):
 	ma = sorted({d["ma"] for d in dong if d.get("ma")})
 	kho = sorted({d["kho"] for d in dong if d.get("kho")})
 	if not ma or not kho:
 		return {}
+	if frappe.flags.get(CO_LUI):
+		return {(m, k): ton_luc_ghi(m, k) for m, k in {(d["ma"], d["kho"]) for d in dong if d.get("ma") and d.get("kho")}}
 	ton = {}
 	for b in frappe.get_all("Bin", filters={"item_code": ["in", ma], "warehouse": ["in", kho]},
 			fields=["item_code", "warehouse", "actual_qty"], limit_page_length=0):
@@ -1666,7 +1681,10 @@ def hoan_tat_phieu(phieu, q=None, can=None, lay_bu=None, hoi_lay_bu=None, lay_to
 	# Hoàn tất trên app là ghi nhận ngay lúc làm, không phải cửa ghi lùi ngày.
 	# ERPNext TransactionBase.validate_posting_time dùng giờ site khi cờ này
 	# tắt. Không tin đồng hồ điện thoại: UTC từng đặt xuất trước nhập 7 giờ.
+	# Ngoại lệ duy nhất: lượt tự ghi ban đêm ghi trước mốc kiểm kê (CO_LUI, máy chủ đặt).
 	phieu["set_posting_time"] = 0
+	if frappe.flags.get(CO_LUI):
+		phieu.update(frappe.flags[CO_LUI], set_posting_time=1)
 
 	# v655: không còn lấy bù từ Kho tổng 307 (xem NHAN_XIN_KHO_TONG). lay_bu,
 	# hoi_lay_bu, lay_toi_da giữ trong chữ ký cho app cũ còn trong bộ đệm máy
@@ -1728,7 +1746,7 @@ def _bu_thay_the(dong):
 			thay_cua[ma] = [m for m in lo_hang._cac_ma_thay_the(ma) if bool(lo_hang._theo_lo(m)) == lo]
 		for m in thay_cua[ma]:
 			if (m, kho) not in ton:
-				ton[(m, kho)] = flt(frappe.db.get_value("Bin", {"item_code": m, "warehouse": kho}, "actual_qty"))
+				ton[(m, kho)] = ton_luc_ghi(m, kho)
 	return lo_hang.bu_thay_the_nhom(dong, thay_cua, ton)
 
 

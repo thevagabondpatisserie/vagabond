@@ -443,6 +443,9 @@ def _cach_ly():
 
 	frappe.flags.pop("warehouse_account_map", None)
 	frappe.local.request_cache.clear()
+	# Ca trước đã lùi, số phiếu được cấp lại: bỏ bộ nhớ theo số phiếu của ERPNext (lo_hang.lui_diem_luu).
+	if getattr(frappe.local, "future_sle", None):
+		frappe.local.future_sle = {}
 	frappe.db.value_cache.clear()
 	frappe.db._disable_transaction_control = khoa_cu + 1
 	frappe.flags.vagabond_kiem_that = True

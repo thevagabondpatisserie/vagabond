@@ -20,6 +20,12 @@ Mới: Phiếu ghi theo ký mà kho tính gram thì phần nhận thiếu đư�
 Việc Sales / Quầy: Kho D1 và Kho NVHTN đếm theo món rồi bấm Xác nhận đã nhận như cũ. Một món chỉ còn một dòng để đếm. | Xác nhận hàng chuyển về kho tôi
 Mới: Màn Xuất huỷ hiện đủ mọi phiếu đang chờ ghi sổ, kể cả phiếu lập từ lâu, không còn lẫn phiếu máy trừ kho cho hoá đơn bán. | Xuất huỷ hàng hỏng, hết hạn
 
+## v1170
+- Máy tự ghi sản xuất bánh mỗi đêm
+Mới: Lượt ghi đêm tự chuyển nguyên liệu bếp còn thiếu từ Kho tổng, Lab hoặc bếp kia trước khi ghi. Hàng Kho tổng đi nguyên chai, nguyên bao. | Máy tự ghi sản xuất bánh mỗi đêm
+Mới: Bếp đếm kho giữa ngày rồi đêm máy ghi sản xuất thì số đếm giữ nguyên, nguyên liệu không bị trừ thêm lần nữa. | Máy tự ghi sản xuất bánh mỗi đêm
+Việc Kho: Thấy phiếu điều chuyển có dấu "Máy tự ghi mỗi đêm" mà hàng chưa rời kho thì soạn đưa bếp đúng phiếu đó, không lập phiếu mới. | Máy tự ghi sản xuất bánh mỗi đêm
+
 ## v1167
 - Lọc danh sách bằng hàng chip gọn
 Mới: Đang lọc gì thì đầu hàng bộ lọc có nút Bỏ lọc với dấu X: bấm một lần là tắt hết bộ lọc và chữ đang tìm. Ô tìm nào đang có chữ cũng có dấu X ở cuối ô để xoá nhanh. | Lọc danh sách bằng hàng chip gọn

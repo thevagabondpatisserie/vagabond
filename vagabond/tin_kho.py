@@ -1316,6 +1316,11 @@ def kiem_thieu_ton(doc):
 		"warehouse": ["in", sorted({i["kho"] for i in items})]}, fields=["item_code", "warehouse", "actual_qty", "valuation_rate"])
 	ton = {(b.item_code, b.warehouse): flt(b.actual_qty) for b in bins}
 	gia = {(b.item_code, b.warehouse): flt(b.valuation_rate) for b in bins}
+	from vagabond import lo_hang
+	luc = lo_hang.luc_cua_phieu(doc)
+	if luc:
+		# Phiếu ghi lùi: kho thiếu là thiếu TẠI lúc đó, tồn hôm nay có thể đã đủ.
+		ton = {(i["ma"], i["kho"]): lo_hang._ton_khong_lo(i["ma"], i["kho"], luc) for i in items}
 	return gom_thieu_ton(items, ton, gia)
 
 
