@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1154
+## v1158
 - Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi
 Mới: Hồ sơ thanh toán nhà cung cấp có mục Tiền đi từ, kế toán chọn được tài khoản chi, gồm tài khoản thấu chi. | Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi
 Việc Kế toán / Thu mua: Khoản chi từ thấu chi thì mở hồ sơ, bấm Chọn tài khoản chi, chọn thấu chi rồi mới bấm Ghi nhận đã thanh toán. | Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi
