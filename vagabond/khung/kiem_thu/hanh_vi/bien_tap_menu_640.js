@@ -132,6 +132,8 @@ function moApp(o) {
     }
   };
   g.window = g;
+  g.S = { user: 'thu@example.invalid', roles: [] };
+  require('./quyen_o_that.cjs')(g);
   vm.runInNewContext(MA, g, { filename: 'bien-tap-menu.js' });
   return { g: g, tai: tai, goi: goi, tin: tin, may: may, stack: stack, treo: treo, thaLuu: function () { while (treo.length) treo.shift()(); } };
 }

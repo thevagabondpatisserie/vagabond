@@ -115,6 +115,8 @@ def tim(ma=None):
 	"""Đơn mang mã này ở mọi ngày, mọi nguồn. Gõ có gạch hay không gạch, gõ phần đuôi (từ năm ký tự) đều được."""
 	from vagabond import so_don
 
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("QLDT", so_don._kiem_quyen)
 	so_don._kiem_quyen()
 	k = t.ma_tran(ma)
 	if not t.giong_ma(k):

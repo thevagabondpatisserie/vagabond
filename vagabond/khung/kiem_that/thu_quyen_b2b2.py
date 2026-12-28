@@ -159,7 +159,8 @@ from contextlib import contextmanager
 def _dem():
     dt=('Sales Invoice','Sales Order','Van Don','Customer','Hop Dong Ban Hang',
         'Chi Phi Shipper','Vagabond Don Web','Vagabond Dang Ky Tiec',
-        'Vagabond Mua Vu','Vagabond Mua Vu Dong','Vagabond So Diem')
+        'Vagabond Mua Vu','Vagabond Mua Vu Dong','Vagabond So Diem',
+        'Vagabond Menu','Vagabond Tang Qua VIP','Vagabond Dat Ban','Vagabond CTKM','Vagabond Voucher')
     truoc={d:frappe.db.count(d) for d in dt}
     with _chi_mua_dem(), patch.object(frappe.db,'commit',side_effect=AssertionError('Ca chỉ đọc không được commit')):
         yield
@@ -285,7 +286,8 @@ def cpx():
     _can_cot('Employee','user_id','company')
     with _nguoi_thu() as w:
         frappe.set_user('Administrator');tag='B2B2-CP-'+frappe.generate_hash(length=10)
-        for x,u in [('A',w['nv']),('B',w['khac'])]:
+        # Người riêng của ca: người trong _the_gioi() đã có hồ sơ ở công ty khác nên bị loại, đúng luật.
+        for x,u in [(x,(tag+x+'@example.invalid').lower()) for x in ('A','B')]:
             _chi_mua_fixture('Company',tag+x,company_name=tag+x,abbr=tag[-5:]+x,default_currency='VND')
             _chi_mua_fixture('Employee',tag+x,employee_name='Nhân viên thử',company=tag+x,user_id=u,status='Active')
             _chi_mua_fixture('Chi Phi Shipper',tag+x,shipper=u,ngay=frappe.utils.nowdate(),loai='Đổ xăng',so_tien=100,trang_thai='Chờ duyệt')
@@ -354,3 +356,135 @@ def kbm():
             _chi_mua_chan(m.luu_o,tag,tag,'san_xuat',20);_chi_mua_chan(m.xin_dong_bo,tag)
             _chi_mua_chan(m.ngung_ngay,tag,'2026-12-28',1)
             nen.la('số lượng không đổi',frappe.db.get_value('Vagabond Mua Vu Dong',tag,'san_xuat'),10)
+
+
+@nen.ca('B2b2 EVT và EVSAP bench: đọc đơn thử, chặn ghi, chứng từ và GL không đổi')
+def event():
+    from vagabond import don_event as ev, ncc
+    co_cot=frappe.db.has_column('Sales Invoice','custom_hop_dong')
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator');tag='B2B2-EV-'+frappe.generate_hash(length=10)
+        for x in ('A','B'):
+            _chi_mua_fixture('Company',tag+x,company_name=tag+x,abbr=tag[-5:]+x,default_currency='VND')
+            _chi_mua_fixture(ev.DT,tag+x,ten='Tiệc thử',ma_event=tag+x,loai='Teabreak',ngay_su_kien=frappe.utils.nowdate(),ban_so=1,gia_tri=100,trang_thai='Dang thuc hien')
+            _chi_mua_fixture('Sales Invoice',tag+x,company=tag+x,custom_hop_dong=tag+x,docstatus=0)
+        sql=frappe.db.sql
+        def rieng(query,values=None,**kw):
+            if 'select h.name from `tabHop Dong Ban Hang`' in query:
+                query=query.replace('where ', 'where h.name in ('+', '.join(frappe.db.escape(tag+x) for x in ('A','B'))+') and ',1)
+            if not co_cot:query=str(query).replace('s.custom_hop_dong','s.name')
+            return sql(query,values,**kw)
+        frappe.set_user(w['khac'])
+        for cell,suffix in [('EVT',''),('EVSAP','_evsap')]:
+            with _policy(w,[cell],scope=[cell]),_dem(),_chi_mua_doc_rieng({ev.DT:[tag+'A',tag+'B'],'Item':[]}),patch.object(ncc,'_cong_ty_doc',return_value=tag+'A'),patch.object(frappe.db,'sql',side_effect=rieng):
+                nen.la('chỉ công ty A',[r['name'] for r in getattr(ev,'danh_sach'+suffix)()['rows']],[tag+'A'])
+                nen.la('chỉ xem',getattr(ev,'chi_tiet'+suffix)(tag+'A')['chi_doc'],1)
+                _chi_mua_chan(getattr(ev,'chi_tiet'+suffix),tag+'B')
+                _chi_mua_chan(ev.luu);_chi_mua_chan(ev.tra_sau);_chi_mua_chan(ev.bep_da_xem)
+
+
+@nen.ca('B2b2 DDT và QLDT bench: đọc đơn thử cùng công ty, không thu tiền, GL không đổi')
+def don_thiet_ke():
+    from vagabond import thiet_ke_rieng as d, so_don, ncc, diem_ban, don_ve_erp
+    _can_cot('Sales Order','vgb_tkr_ma','vgb_tkr_coc','vgb_tkr_bang_ke','vgb_tkr_du_lieu')
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator');tag='B2B2-DDT-'+frappe.generate_hash(length=10)
+        for x in ('A','B'):
+            _chi_mua_fixture('Company',tag+x,company_name=tag+x,abbr=tag[-5:]+x,default_currency='VND')
+            _chi_mua_fixture('Sales Order',tag+x,company=tag+x,customer_name='Khách thử',docstatus=1,status='To Deliver and Bill',delivery_date=frappe.utils.nowdate(),vgb_tkr_ma=tag+x,grand_total=100,vgb_tkr_coc=50,vgb_tkr_du_lieu='{}')
+        sql=frappe.db.sql
+        def rieng(query,values=None,**kw):
+            if 'from `tabSales Order` so' in query:
+                query=query.replace('where ', 'where so.name in ('+', '.join(frappe.db.escape(tag+x) for x in ('A','B'))+') and ',1)
+            return sql(query,values,**kw)
+        frappe.set_user(w['khac'])
+        from contextlib import ExitStack
+        with _policy(w,['DDT','QLDT'],scope=['DDT','QLDT']),_dem(),_chi_mua_doc_rieng({'Sales Order':[tag+'A',tag+'B'],'Payment Entry':[],'Sales Invoice':[]}),patch.object(ncc,'_cong_ty_doc',return_value=tag+'A'),patch.object(frappe.db,'sql',side_effect=rieng),patch.object(d,'_ban',return_value={}),patch.object(d,'anh_cac_tac_pham',return_value={}),patch.object(d,'_ds_diem',return_value=[]):
+            nen.la('đúng đơn',[r['name'] for r in d.ds_don()['rows']],[tag+'A'])
+            nen.la('chỉ xem',d.xem(tag+'A')['chi_doc'],1)
+            _chi_mua_chan(d.xem,tag+'B');_chi_mua_chan(d.thu_tien_mat,tag+'A','THU')
+            with ExitStack() as st:
+                for fn in ('_doc_chat','_doc_web','_doc_quay','_doc_si','_doc_van_don'):st.enter_context(patch.object(so_don,fn,return_value=[]))
+                for obj,fn,value in [(so_don,'_ds_diem',[]),(so_don,'diem_giao_web',''),(so_don,'_anh',{}),(so_don,'_ten_sales',None),(diem_ban,'ds',[]),(diem_ban,'diem_cua_nguoi',[]),(don_ve_erp,'mon_bep_lam',{}),(so_don.cua_don,'bat',False)]:st.enter_context(patch.object(obj,fn,return_value=value))
+                r=so_don.danh_sach();nen.la('Đơn hàng đọc nguồn thiết kế',[x['ma'] for x in r['rows']],[tag+'A'])
+                _chi_mua_chan(so_don.luu_diem_giao_web,'THU')
+
+
+@nen.ca('B2b2 TQV bench: đọc phiếu thử cùng công ty, che liên hệ, không đổi phiếu hoặc GL')
+def tqv():
+    from vagabond import tang_qua as d, ncc
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator');tag='B2B2-TQ-'+frappe.generate_hash(length=10)
+        _chi_mua_fixture(d.DT_DOT,tag,ten_dot='Đợt thử',dip='Tet',nam=2026,trang_thai_dot='Nhap')
+        for x in ('A','B'):
+            _chi_mua_fixture('Company',tag+x,company_name=tag+x,abbr=tag[-5:]+x,default_currency='VND')
+            _chi_mua_fixture(d.DT,tag+x,dot=tag,ten_khach='Khách thử',tt_tang='Chua tang',tt_lien_he='Chua lien he',don_pancake_id=tag+x,huy=0)
+            _chi_mua_fixture('Sales Invoice',tag+x,company=tag+x,custom_pancake_id=tag+x,docstatus=0)
+        sql=frappe.db.sql
+        def rieng(query,values=None,**kw):
+            if 'select p.name from `tabVagabond Tang Qua VIP`' in query:
+                query=query.replace('where ', 'where p.name in ('+', '.join(frappe.db.escape(tag+x) for x in ('A','B'))+') and ',1)
+            return sql(query,values,**kw)
+        frappe.set_user(w['khac'])
+        with _policy(w,['TQV'],scope=['TQV']),_dem(),_chi_mua_doc_rieng({d.DT:[tag+'A',tag+'B'],d.DT_DOT:[tag],'Item':[],'User':[],'Vagabond Tang Qua VIP Mon':[]}),patch.object(ncc,'_cong_ty_doc',return_value=tag+'A'),patch.object(frappe.db,'sql',side_effect=rieng):
+            nen.la('phiếu công ty A',[r['name'] for r in d.danh_sach(tag)['ds']],[tag+'A'])
+            nen.dung('ẩn liên hệ',d.chi_tiet(tag+'A')['sdt_khach'].startswith('Đang ẩn'))
+            _chi_mua_chan(d.chi_tiet,tag+'B');_chi_mua_chan(d.luu);_chi_mua_chan(d.doi_trang_thai,tag+'A','tang','Da tang')
+
+
+@nen.ca('B2b2 DATBAN bench: đọc bàn thử, không xác nhận, huỷ hoặc ghi khách đến')
+def datban():
+    from vagabond import dat_ban as d
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator');tag='B2B2-BAN-'+frappe.generate_hash(length=10)
+        _chi_mua_fixture(d.DOCTYPE,tag,ten='Khách thử',ngay=frappe.utils.nowdate(),gio='10:00',so_khach=2,trang_thai='Chờ xác nhận',email='thu@example.invalid')
+        frappe.set_user(w['khac'])
+        dem=frappe.db.count
+        def dem_rieng(dt,filters=None,*args,**kw):
+            if dt==d.DOCTYPE and filters:
+                filters=dict(filters,name=tag)
+            return dem(dt,filters,*args,**kw)
+        with _policy(w,['DATBAN'],scope=['DATBAN']),_dem(),_chi_mua_doc_rieng({d.DOCTYPE:[tag]}),patch.object(d,'_co_so',return_value=('Điểm thử','Điểm thử','')),patch.object(frappe.db,'count',side_effect=dem_rieng):
+            r=d.ds_dat_ban();nen.la('đúng bàn',[x.name for x in r['rows']],[tag])
+            nen.dung('ẩn thư',r['rows'][0]['email'].startswith('Đang ẩn'))
+            _chi_mua_chan(d.xac_nhan,tag);_chi_mua_chan(d.huy,tag)
+
+
+@nen.ca('B2b2 BTM bench: nháp/menu thật trong DB, không lưu hay xuất bản')
+def btm():
+    from vagabond import bien_tap_menu as d
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator');tag='B2B2-MENU-'+frappe.generate_hash(length=10)
+        diem=dict(ma=tag,ten='Điểm thử');mon=[dict(ma='TRA-THU',ten='Trà thử',gia=100,nhom_goc='Trà')]
+        menu=d.menu_mac_dinh(mon,[],[])
+        for loai in (d.NHAP,d.XUAT):_chi_mua_fixture(d.DT,tag+loai,diem=tag,loai=loai,phien=1,noi_dung=json.dumps(menu),boi=w['khac'])
+        frappe.set_user(w['khac'])
+        with _policy(w,['BTM'],scope=['BTM']),_dem(),_chi_mua_doc_rieng({d.DT:[tag+d.NHAP,tag+d.XUAT]}),patch.object(d,'_chon_diem',return_value=(diem,[diem])),patch.object(d,'_du_lieu',return_value=(mon,[])),patch.object(d,'banh_cua_diem',return_value=[]):
+            r=d.mo(tag);nen.la('phiên đang chạy',r['phien'],1);nen.dung('có nháp',bool(r['nhap']))
+            _chi_mua_chan(d.luu_nhap,tag,'{}');_chi_mua_chan(d.xuat_ban,tag)
+
+
+@nen.ca('B2b2 KM bench: đọc chương trình thử, không bật tắt hoặc phát mã, GL không đổi')
+def km():
+    from vagabond import khuyen_mai as d
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator');tag='B2B2-KM-'+frappe.generate_hash(length=10)
+        _chi_mua_fixture('Vagabond CTKM',tag,ten='Chương trình thử',bat=1,cach_thuc='Giam tong hoa don',cach_ma='Khong can ma')
+        frappe.set_user(w['khac'])
+        with _policy(w,['KM'],scope=['KM']),_dem(),_chi_mua_doc_rieng({'Vagabond CTKM':[tag],'Vagabond CTKM Su Dung':[],'Vagabond CTKM Khach':[]}):
+            nen.la('chương trình thử',[x['name'] for x in d.ds_ctkm_km()['km']],[tag])
+            nen.la('chi tiết',d.xem_ctkm(tag)['km']['name'],tag)
+            _chi_mua_chan(d.bat_tat_ctkm,tag,0);_chi_mua_chan(d.luu_ctkm,{})
+
+
+@nen.ca('B2b2 GMBQR bench: điểm thử cách ly, chỉ đọc, không sửa sơ đồ')
+def gmbqr():
+    from vagabond import goi_mon_ban as d,diem_ban
+    with _nguoi_thu() as w:
+        # Điểm bán là cấu hình Single, dùng bản cách ly của khung bench.
+        with nen.singles_rieng('Vagabond Settings'):
+            diem=dict(ma='DIEM-THU',ten='Điểm thử',quay='QUAY-THU',so_do_ban=[dict(khu='A',tu=1,den=2)])
+            with _policy(w,['GMBQR'],scope=['GMBQR']),_dem(),patch.object(diem_ban,'ds',return_value=[diem]),patch.object(d,'link_ban',return_value='https://example.invalid/ban-thu'):
+                nen.la('đúng điểm',d.diem_in_qr()[0]['ma'],'DIEM-THU')
+                nen.la('một bàn',len(d.to_qr('DIEM-THU',ban=['A1'])['to']),1)
+                _chi_mua_chan(d.luu_so_do_ban,'DIEM-THU',[])

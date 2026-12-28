@@ -126,6 +126,8 @@ function khoi(o) {
   })(tai.createElement);
   if (!tai.head) tai.head = new dg.ElementGia('head');
   vm.createContext(g);
+  g.S = g.S || { user: 'thu@example.invalid', roles: [] };
+  require('./quyen_o_that.cjs')(g);
   vm.runInContext(MA, g, { filename: 'qr-ban-khu.js' });
   return { g: g, tai: tai, goi: goi, tin: tin, cuaSo: cuaSo, hoi: hoi, tai_ve: tai_ve };
 }

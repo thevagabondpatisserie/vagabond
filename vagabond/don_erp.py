@@ -96,6 +96,8 @@ def mo(ma=None):
 	"""Một đơn trong sổ đơn ERP cho bảng xem đơn ở Quản lý đơn hàng đặt trước."""
 	from vagabond import so_don
 
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("QLDT", so_don._kiem_quyen)
 	so_don._kiem_quyen()
 	return {"don": _xem(ma), "duoc_ghi": 1 if _duoc_ghi() else 0}
 

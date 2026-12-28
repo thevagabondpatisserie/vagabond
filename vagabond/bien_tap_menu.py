@@ -708,10 +708,15 @@ def _nha_khoa(ten):
 
 @frappe.whitelist()
 def mo(diem=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("BTM", _kiem_quyen)
+	return _doc_mo(diem, chi_doc=not bool(QUYEN & set(frappe.get_roles())))
+
+
+def _doc_mo(diem=None, chi_doc=False):
 	"""Dữ liệu cho màn Biên tập menu của một điểm: bản nháp (chưa có thì bằng
 	menu đang chạy), menu đang chạy, các món nước và topping của điểm (giá chỉ
 	xem), danh sách thay đổi, lịch sử xuất bản."""
-	_kiem_quyen()
 	d, ds = _chon_diem(diem)
 	do_uong, topping = _du_lieu(d["ma"])
 	dang, phien = menu_dang_chay(d["ma"])
@@ -728,12 +733,16 @@ def mo(diem=None):
 	ten = _ten_tra(do_uong, topping, banh)
 	lich_su = [{"phien": cint(r.phien), "luc": str(r.luc or ""), "boi": r.boi or "", "thay_doi": r.thay_doi or ""}
 		for r in _dong(d["ma"], XUAT)[:LICH_SU]]
+	if chi_doc:
+		for x in lich_su:
+			x["boi"] = ""
 	return {
+		**({"chi_doc": 1} if chi_doc else {}),
 		"diem": d["ma"], "ten_diem": d.get("ten_ngan") or d["ten"],
 		"cac_diem": [{"ma": x["ma"], "ten": x.get("ten_ngan") or x["ten"]} for x in ds],
 		"nhap": nhap, "dang_chay": dang_sach, "phien": phien,
 		"thay_doi": khac_nhau(dang_sach, nhap, ten),
-		"nhap_boi": (nhap_dong[0].get("boi") or "") if nhap_dong else "",
+		"nhap_boi": (nhap_dong[0].get("boi") or "") if nhap_dong and not chi_doc else "",
 		"nhap_luc": str(nhap_dong[0].get("luc") or "") if nhap_dong else "",
 		"mon": [{"ma": x["ma"], "ten": x["ten"], "gia": x["gia"], "anh": x.get("anh") or "", "goc": x.get("nhom_goc") or "",
 			"khong_pha": int(x.get("khong_pha") or 0), "mo_ta": x.get("mo_ta") or "", "ban_web": int(x.get("ban_web", 1))}

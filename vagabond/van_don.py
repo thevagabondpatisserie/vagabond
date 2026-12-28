@@ -1512,6 +1512,23 @@ def phieu_in(names):
 	return _doc_phieu_in(names)
 
 
+@frappe.whitelist()
+def phieu_in_qldt(names):
+	from vagabond.quyen_vao import kiem_doc_o
+	from vagabond.so_don import _cong_ty_doc_them
+	kiem_doc_o("QLDT", _kiem_quyen_xem)
+	cong_ty = _cong_ty_doc_them()
+	rows = _doc_phieu_in(names, cong_ty=cong_ty)
+	if cong_ty is None:
+		return rows
+	# Bản in của Đơn hàng không mang QR, ảnh vận đơn hoặc thông tin liên hệ.
+	return [{**{k: d.get(k) for k in ("name", "ma_don", "khach", "ngay_giao", "gio_giao", "trang_thai", "tien_thu_ho")},
+		"sdt": "Đang ẩn. Chỉ Bán hàng và Kế toán xem được.",
+		"dia_chi": "Đang ẩn. Chỉ Bán hàng và Kế toán xem được.",
+		"mon": [{k: m.get(k) for k in ("item_code", "item_name", "qty", "amount")} for m in d.get("mon", [])]}
+		for d in rows]
+
+
 def _doc_phieu_in(names, cong_ty=None):
 	"""Du lieu day du de in phieu giao hang cho cac van don duoc chon.
 

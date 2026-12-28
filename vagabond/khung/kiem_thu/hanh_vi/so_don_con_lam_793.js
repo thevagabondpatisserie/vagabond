@@ -109,6 +109,7 @@ function napApp() {
   vm.runInContext(doc('15-khuon-danh-sach.js'), g, { filename: '15-khuon-danh-sach.js' });
   /* Phần giao hàng nằm ở 12-van-don.js, có ca riêng (mot_man_don_hang_1090.js). */
   vm.runInContext('var VD_HANG_XE = [], VD_GOI_XE = {}; function isSales() { return true; } function vdTuLamMoi() {} function vdBatViTri() {} function vdCoTheoDoi() { return false; }', g);
+  var homeCu = g.scrHome; require('./quyen_o_that.cjs')(g); g.scrHome = homeCu;
   vm.runInContext(doc('63-don-dat-truoc.js'), g, { filename: '63-don-dat-truoc.js' });
   vm.runInContext('hasRole = function () { return true; };', g);
   return { g: g, tl: tl, goi: goi };

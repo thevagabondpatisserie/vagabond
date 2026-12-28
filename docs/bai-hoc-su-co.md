@@ -3371,3 +3371,17 @@ lúc đọc lại phiếu. QR đã in không mang ngữ cảnh này nên giữ c
 hành vi chạy app thật kiểm cả hai đường, không gác lõi dùng chung chỉ vì
 một ô bị thu. Tham số truy vấn công ty phải đặt trước lần gọi SQL đầu;
 ca lưu bản sao tham số ngay khi gọi để phát hiện việc bổ sung quá muộn.
+
+
+## 28/12/2026 - B2b.2 phần ba: che cả dấu suy ra và đường đọc lại
+
+Che số điện thoại trên dòng chưa đủ: `chong_nham.dau_khach` có thể đã
+sinh `sdt4`, bản in có địa chỉ và QR, ghi chú món có thông tin liên hệ.
+Ca chỉ đọc phải kiểm cả những trường suy ra, danh sách, chi tiết và bản
+in. Đột biến bỏ `_che_tq` phải bị ca danh sách bắt, không chỉ trông vào ca
+chi tiết. Bản in Đơn hàng dùng tập trường cho phép ở nhánh thêm ô.
+
+Đơn sự kiện mở từ Sắp tới phải truyền ngữ cảnh tới biểu mẫu sửa và lần
+mở lại sau lưu. Lõi trả kết quả sau thao tác không gọi lại cửa của ô khác.
+Menu chỉ đọc phải chặn cả tự lưu nháp và lối vào các bước sửa/xuất bản;
+ca hành vi nạp app thật để bắt cả hàm quyền chưa được định nghĩa.

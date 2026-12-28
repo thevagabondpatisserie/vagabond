@@ -73,8 +73,34 @@ def chay_phan_hai():
     return ra
 
 
+def chay_phan_ba():
+    from vagabond.khung.kiem_thu import thu_quyen_b2b2_3 as u
+    from vagabond import don_event as ev, thiet_ke_rieng as ddt, so_don as sd, tang_qua as tq, dat_ban as db, bien_tap_menu as bm, khuyen_mai as km, goi_mon_ban as qr
+    ra = []
+    for mod,fn,cell,check,test in (
+        (ev,'danh_sach','EVT','_kiem_xem',u.event_cua),
+        (ev,'danh_sach_evsap','EVSAP','_kiem_xem',u.event_cua),
+        (ddt,'ds_don','DDT','_kiem_quyen',u.ddt_cua),
+        (sd,'danh_sach','QLDT','_kiem_quyen',u.qldt_cua),
+        (tq,'danh_sach','TQV','_kiem_quyen',u.tqv_cua),
+        (db,'ds_dat_ban','DATBAN','_kiem_quyen',u.datban_cua),
+        (bm,'mo','BTM','_kiem_quyen',u.btm_cua),
+        (km,'ds_ctkm_km','KM','_kiem_quyen',u.km_cua),
+        (qr,'diem_in_qr','GMBQR','_kiem_quyen_in',u.gmbqr_cua),
+    ):
+        ra.append(thu(mod,fn,'kiem_doc_o("%s", %s)' % (cell,check),'None',test))
+    ra += [thu(ev,'_doc_chi_tiet','if cong_ty is not None and ten not in','if False and ten not in',u.event_cua),
+        thu(ddt,'_doc_ds_don','cong_ty=cong_ty','cong_ty=None',u.ddt_cua),
+        thu(sd,'_doc_danh_sach','_doc_chat(tu, den, ds_diem, cong_ty=cong_ty)','_doc_chat(tu, den, ds_diem)',u.qldt_cua),
+        thu(sd,'_doc_danh_sach','0 if cong_ty is not None else _gan_erp(rows)','_gan_erp(rows)',u.qldt_cua),
+        thu(sd,'_doc_danh_sach','_che_don(r)','None',u.qldt_cua),
+        thu(tq,'_doc_danh_sach','_che_tq(x)','None',u.tqv_cua),
+        thu(km,'_doc_ds_lo','if chi_doc:','if False:',u.km_cua)]
+    return ra
+
+
 if __name__=='__main__':
     import sys
-    ra=chay_phan_hai() if '--phan-hai' in sys.argv else chay()+chay_phan_hai()
+    ra=chay_phan_ba() if '--phan-ba' in sys.argv else chay_phan_hai() if '--phan-hai' in sys.argv else chay()+chay_phan_hai()+chay_phan_ba()
     print('%s/%s đột biến bắt được' % (sum(ra),len(ra)))
     raise SystemExit(0 if all(ra) else 1)

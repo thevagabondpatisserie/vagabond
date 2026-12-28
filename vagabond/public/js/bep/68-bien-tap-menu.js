@@ -122,6 +122,7 @@ function btmChuaXep() {
 
 /* ---------- lưu nháp: mọi thay đổi gom lại, 0,6 giây sau gửi một lần ---------- */
 function btmDoi(veLai) {
+  if (BTM && BTM.d.chi_doc) return;
   BTM_CHO_LUU++;
   if (BTM_HEN) clearTimeout(BTM_HEN);
   BTM_HEN = setTimeout(btmLuu, 600);
@@ -130,7 +131,7 @@ function btmDoi(veLai) {
 }
 function btmLuu() {
   BTM_HEN = null;
-  if (!BTM) return Promise.resolve();
+  if (!BTM || BTM.d.chi_doc) return Promise.resolve();
   var bt = BTM;
   /* TUẦN TỰ: lần lưu sau chỉ gửi khi lần trước đã xong, và gửi nội dung MỚI NHẤT lúc
      đó. Máy chủ ghi nguyên bản nháp không kiểm phiên, nên hai lần chạy song song có
@@ -375,7 +376,8 @@ async function btmTaiAnhMon(ma) {
 
 /* ---------- màn chính ---------- */
 async function scrBienTapMenu() {
-  if (!coQuyenBtm()) { frame('Biên tập menu', '<div class="emp"><div class="e1">🔒</div><div>Chỉ quản lý cửa hàng mới biên tập menu được.</div></div>'); return; }
+  if (qvChan('BTM')) return;
+  if (!qvCo('BTM', coQuyenBtm())) { frame('Biên tập menu', '<div class="emp"><div class="e1">🔒</div><div>Chỉ quản lý cửa hàng mới biên tập menu được.</div></div>'); return; }
   if (BTM && BTM.d && (!BTM_DIEM || BTM.d.diem === BTM_DIEM)) return btmVe();
   frame('Biên tập menu', '<div class="emp"><div class="e1">⏳</div><div>Đang tải menu...</div></div>');
   var conMan = vgbManNay(scrBienTapMenu);
@@ -413,6 +415,23 @@ async function btmDoiDiem(ma) {
 function btmVe() {
   BTM.ve = btmVe;
   var d = BTM.d, html = '';
+  if (d.chi_doc) {
+    html = '<div class="card">Chỉ xem menu và bản nháp. Quản lý cửa hàng được sửa và xuất bản.</div>' +
+      '<div class="chips">' + (d.cac_diem || []).map(function (x) { return btmChip('data-btmdiem="' + h(x.ma) + '"', h(x.ten), x.ma === d.diem); }).join('') + '</div>' +
+      ['dang_chay', 'nhap'].map(function (key) {
+        var menu = d[key] || {}, an = menu.an || [];
+        return '<div class="sec">' + (key === 'nhap' ? 'Bản nháp' : 'Menu đang chạy') + '</div>' + (menu.nhom || []).map(function (nh) {
+          return '<div class="card"><b>' + h(nh.ten) + '</b><div>' + (nh.hien ? 'Đang hiện' : 'Đang ẩn') + '</div>' + (nh.loai === 'banh' ? (d.banh || []).map(function (x) { return x.ma; }) : (nh.mon || [])).map(function (ma) {
+            var mon = (d.mon || []).concat(d.banh || []).filter(function (x) { return x.ma === ma; })[0] || {};
+            return '<div>' + h(mon.ten || ma) + (an.indexOf(ma) >= 0 ? ' · Đang ẩn' : '') + '</div>';
+          }).join('') + '</div>';
+        }).join('') + '<div class="card"><b>Tuỳ chọn</b>' + (menu.tuy_chon || []).map(function (x) { return '<div>' + h(x.ten) + ': ' + (x.muc || []).map(h).join(', ') + (x.mac_dinh ? ' · Mặc định: ' + h(x.mac_dinh) : '') + '</div>'; }).join('') + '<br><b>Phần thêm</b>' + Object.keys(menu.topping || {}).map(function (ma) { var tp = (d.topping || []).filter(function (x) { return x.ma === ma; })[0] || {}; return '<div>' + h(tp.ten || ma) + ' · ' + money(tp.gia || 0) + ' đ</div>'; }).join('') + '</div>';
+      }).join('') +
+      '<div class="sec">Thay đổi của bản nháp</div><div class="card">' + (d.thay_doi || []).map(function (x) { return h(x); }).join('<br>') + '</div>';
+    var b = frame('Biên tập menu', html);
+    b.onclick = function (e) { var x = e.target.closest('[data-btmdiem]'); if (x) { BTM_DIEM = x.getAttribute('data-btmdiem'); BTM = null; return scrBienTapMenu(); } };
+    return;
+  }
   if ((d.cac_diem || []).length > 1) {
     html += '<div style="display:flex;gap:8px;overflow-x:auto;padding:0 2px 10px">' +
       d.cac_diem.map(function (x) { return btmChip('data-btmdiem="' + h(x.ma) + '"', h(x.ten), x.ma === d.diem); }).join('') + '</div>';
@@ -592,6 +611,7 @@ async function btmBamChinh(e) {
 
 /* ---------- một nhóm: kéo thả món, ẩn hiện, xếp món mới ---------- */
 function scrBtmNhom() {
+  if (BTM && BTM.d.chi_doc) return btmVe();
   if (!BTM) return scrBienTapMenu();
   BTM.ve = scrBtmNhom;
   var g = btmNhom(BTM_NHOM);
@@ -683,6 +703,7 @@ async function btmBamNhom(e) {
 
 /* ---------- một món: mô tả web, chuyển nhóm, tắt riêng tuỳ chọn và topping ---------- */
 function scrBtmMon() {
+  if (BTM && BTM.d.chi_doc) return btmVe();
   if (!BTM) return scrBienTapMenu();
   BTM.ve = scrBtmMon;
   var m = btmMon(BTM_MON);
@@ -792,6 +813,7 @@ function btmBamMon(e) {
    nháp như đồ uống, khách thấy sau khi Xuất bản. Bánh vẫn lên menu theo tồn
    trên tủ trong ngày; ở đây không ẩn hiện, không đổi giá. */
 function scrBtmDsBanh() {
+  if (BTM && BTM.d.chi_doc) return btmVe();
   if (!BTM) return scrBienTapMenu();
   BTM.ve = scrBtmDsBanh;
   var ds = BTM.d.banh || [], r = BTM.d.nhap.mon || {};
@@ -835,6 +857,7 @@ function scrBtmDsBanh() {
   }
 }
 function scrBtmBanhMon() {
+  if (BTM && BTM.d.chi_doc) return btmVe();
   if (!BTM) return scrBienTapMenu();
   BTM.ve = scrBtmBanhMon;
   var m = btmBanh(BTM_BANH);
@@ -877,6 +900,7 @@ function scrBtmBanhMon() {
 
 /* ---------- xem và xuất bản ---------- */
 async function scrBtmXuat() {
+  if (BTM && BTM.d.chi_doc) return btmVe();
   if (!BTM) return scrBienTapMenu();
   var daLuu = await btmChoLuu();
   if (!BTM) return scrBienTapMenu();

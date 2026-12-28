@@ -1816,7 +1816,7 @@ async function vdChonShipper(name, dong, xong, cua) {
 async function vdInPhieu(names, cua) {
   busy(true);
   var ds;
-  try { ds = await api(cua === 'VD' ? 'vagabond.van_don.phieu_in_vd' : 'vagabond.van_don.phieu_in', { names: JSON.stringify(names) }); }
+  try { ds = await api(cua === 'VD' ? 'vagabond.van_don.phieu_in_vd' : cua === 'QLDT' ? 'vagabond.van_don.phieu_in_qldt' : 'vagabond.van_don.phieu_in', { names: JSON.stringify(names) }); }
   catch (e) { busy(false); baoTin((e && e.message) || 'Không lấy được dữ liệu để in'); return; }
   busy(false);
   if (!ds || !ds.length) { toast('Không có đơn nào để in.'); return; }

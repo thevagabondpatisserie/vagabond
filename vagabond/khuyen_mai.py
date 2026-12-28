@@ -752,13 +752,18 @@ def _quay_ds():
 
 @frappe.whitelist()
 def danh_muc():
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("KM", _kiem_quyen)
+	return _doc_danh_muc(chi_doc=not bool(QUYEN_KM & set(frappe.get_roles())))
+
+
+def _doc_danh_muc(chi_doc=False):
 	"""Danh muc de man cau hinh khuyen mai bay ra thanh CHIP cho bam.
 
 	Anh Viet 12/08/2026: "Lam thanh chip de chon het dum anh, hien khong
 	chon duoc tu o nay" - truoc day hang khach va nhom khach la o go tay,
 	go sai mot chu la chuong trinh khong bao gio ap duoc ma khong ai biet.
 	"""
-	_kiem_quyen()
 	hang = frappe.get_all(
 		"Vagabond Hang Khach", fields=["name"], order_by="idx asc, name asc", limit_page_length=0
 	)
@@ -778,13 +783,24 @@ def danh_muc():
 
 @frappe.whitelist()
 def ds_ctkm(quay=None, nguon=None, khach=None, sdt=None, ngay=None, tat_ca=0):
+	_kiem_quyen()
+	return _doc_ds_ctkm(quay, nguon, khach, sdt, ngay, tat_ca)
+
+
+@frappe.whitelist()
+def ds_ctkm_km(quay=None, nguon=None, khach=None, sdt=None, ngay=None, tat_ca=0):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("KM", _kiem_quyen)
+	return _doc_ds_ctkm(quay, nguon, khach, sdt, ngay, tat_ca, chi_doc=not bool(QUYEN_KM & set(frappe.get_roles())))
+
+
+def _doc_ds_ctkm(quay=None, nguon=None, khach=None, sdt=None, ngay=None, tat_ca=0, chi_doc=False):
 	"""Chuong trinh dang bat, kem co du dieu kien luc nay khong.
 
 	Van tra ve ca chuong trinh khong du dieu kien, kem ly do - de cashier
 	biet "chuong trinh nay co that nhung hom nay khong ap duoc" thay vi
 	tuong he thong hong.
 	"""
-	_kiem_quyen()
 	loc = {} if cint(tat_ca) else {"bat": 1}
 	ds = frappe.get_all(
 		"Vagabond CTKM",
@@ -806,7 +822,7 @@ def ds_ctkm(quay=None, nguon=None, khach=None, sdt=None, ngay=None, tat_ca=0):
 	# theo kenh: khong co don thi kenh nao cung khong khop, va man hinh bao
 	# "khong ap dung cho nguon don (trong)" trong khi nguoi ta khai dung -
 	# De bao ngay 12/08/2026. Chi kiem THOI GIAN, la thu doc duoc mot minh.
-	co_don = bool((nguon or "").strip() or (quay or "").strip())
+	co_don = not chi_doc and bool((nguon or "").strip() or (quay or "").strip())
 	ra = []
 	for km in ds:
 		o = dict(km)
@@ -821,21 +837,32 @@ def ds_ctkm(quay=None, nguon=None, khach=None, sdt=None, ngay=None, tat_ca=0):
 			ok, ly_do = False, "chương trình nhân điểm, máy tự cộng khi ghi sổ, không cần chọn"
 		if ok and co_don:
 			ok, ly_do = _hop_kenh(km, nguon, quay)
-		if ok and (co_don or khach or sdt):
+		if ok and not chi_doc and (co_don or khach or sdt):
 			ok, ly_do = _hop_doi_tuong(km, khach, sdt)
-		if ok:
+		if ok and not chi_doc:
 			ok, ly_do = _hop_han_muc(km, sdt=sdt, ngay=ngay)
 		o["dung_duoc"] = 1 if ok else 0
 		o["ly_do"] = ly_do
 		# v589: man cau hinh noi luon chuong trinh co dung duoc tren web khong.
 		o["ly_do_web"] = ly_do_khong_web(km)
 		ra.append(o)
-	return {"km": ra}
+	return {"km": ra, **({"chi_doc": 1} if chi_doc else {})}
 
 
 @frappe.whitelist()
 def ds_combo(quay=None, nguon=None, tat_ca=0):
 	_kiem_quyen()
+	return _doc_ds_combo(quay, nguon, tat_ca)
+
+
+@frappe.whitelist()
+def ds_combo_km(quay=None, nguon=None, tat_ca=0):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("KM", _kiem_quyen)
+	return _doc_ds_combo(quay, nguon, tat_ca, chi_doc=not bool(QUYEN_KM & set(frappe.get_roles())))
+
+
+def _doc_ds_combo(quay=None, nguon=None, tat_ca=0, chi_doc=False):
 	loc = {} if cint(tat_ca) else {"bat": 1}
 	ds = frappe.get_all(
 		"Vagabond Combo",
@@ -912,6 +939,10 @@ def ds_combo(quay=None, nguon=None, tat_ca=0):
 		]
 		# So bo da ban HOM NAY: anh Viet 11/08/2026 muon dem duoc combo ban
 		# trong ngay ngay tren man chon mon, khong phai mo bao cao.
+		if chi_doc:
+			o["so_hom_nay"] = None
+			ra.append(o)
+			continue
 		try:
 			o["so_hom_nay"] = frappe.db.count(
 				"Vagabond CTKM Su Dung",
@@ -920,7 +951,7 @@ def ds_combo(quay=None, nguon=None, tat_ca=0):
 		except Exception:
 			o["so_hom_nay"] = 0
 		ra.append(o)
-	return {"combo": ra}
+	return {"combo": ra, **({"chi_doc": 1} if chi_doc else {})}
 
 
 @frappe.whitelist()
@@ -1535,7 +1566,12 @@ def gui_lai_lo(lo):
 
 @frappe.whitelist()
 def ds_lo(ctkm=None):
-	_kiem_quyen()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("KM", _kiem_quyen)
+	return _doc_ds_lo(ctkm, chi_doc=not bool(QUYEN_KM & set(frappe.get_roles())))
+
+
+def _doc_ds_lo(ctkm=None, chi_doc=False):
 	loc = {}
 	if ctkm:
 		loc["ctkm"] = ctkm
@@ -1551,16 +1587,27 @@ def ds_lo(ctkm=None):
 		limit_page_length=200,
 	)
 	for r in ds:
-		_dem_lai_lo(r.name)
+		if chi_doc:
+			r.update(email_nhan="Đang ẩn. Chỉ Bán hàng xem được.", gui_cho="", nguoi_tao="", loi_gui="", ghi_chu="")
+		else:
+			_dem_lai_lo(r.name)
 	return {"lo": ds}
 
 
 @frappe.whitelist()
 def ds_ma_cua_lo(lo, trang_thai=None, gioi_han=500):
-	_kiem_quyen()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("KM", _kiem_quyen)
+	return _doc_ds_ma_cua_lo(lo, trang_thai, gioi_han, chi_doc=not bool(QUYEN_KM & set(frappe.get_roles())))
+
+
+def _doc_ds_ma_cua_lo(lo, trang_thai=None, gioi_han=500, chi_doc=False):
 	loc = {"lo": lo}
 	if trang_thai:
 		loc["trang_thai"] = trang_thai
+	if chi_doc:
+		from vagabond.ncc import _cong_ty_doc
+		loc["hoa_don"] = ["in", frappe.get_all("Sales Invoice", filters={"company": _cong_ty_doc()}, pluck="name", limit_page_length=0) or ["__KHONG__"]]
 	tong = frappe.db.count("Vagabond Voucher", loc)
 	ds = frappe.get_all(
 		"Vagabond Voucher",
@@ -1569,6 +1616,9 @@ def ds_ma_cua_lo(lo, trang_thai=None, gioi_han=500):
 		order_by="name asc",
 		limit_page_length=cint(gioi_han) or 500,
 	)
+	if chi_doc:
+		for r in ds:
+			r.update(name="Đang ẩn. Chỉ Bán hàng xem được.", thu_ngan="")
 	return {"ma": ds, "tong_so": tong}
 
 
@@ -1594,18 +1644,26 @@ def huy_ma(ma, ly_do=None):
 
 @frappe.whitelist()
 def bao_cao(tu=None, den=None, quay=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("KM", _kiem_quyen)
+	return _doc_bao_cao(tu, den, quay, chi_doc=not bool(QUYEN_KM & set(frappe.get_roles())))
+
+
+def _doc_bao_cao(tu=None, den=None, quay=None, chi_doc=False):
 	"""Tien da giam trong ky, xep hang thu ngan va chuong trinh.
 
 	Bao cao nay la de SOI: mot thu ngan bong nhien giam gap nhieu lan nguoi
 	khac la co chuyen (anh Viet 11/08/2026).
 	"""
-	_kiem_quyen()
 	den = str(getdate(den or nowdate()))
 	tu = str(getdate(tu or frappe.utils.add_days(den, -29)))
 	loc = {"ngay": ["between", [tu, den]]}
 	if quay:
 		loc["quay"] = quay
 	loc["da_tra"] = 0  # lượt đã trả của đơn web bị huỷ không tính (QT-20)
+	if chi_doc:
+		from vagabond.ncc import _cong_ty_doc
+		loc["hoa_don"] = ["in", frappe.get_all("Sales Invoice", filters={"company": _cong_ty_doc()}, pluck="name", limit_page_length=0) or ["__KHONG__"]]
 	ds = frappe.get_all(
 		"Vagabond CTKM Su Dung",
 		filters=loc,
@@ -1614,6 +1672,9 @@ def bao_cao(tu=None, den=None, quay=None):
 		order_by="ngay desc",
 		limit_page_length=0,
 	)
+	if chi_doc:
+		for r in ds:
+			r.update(sdt="Đang ẩn. Chỉ Bán hàng xem được.", voucher="", thu_ngan="Đang ẩn")
 	theo_nguoi, theo_ct, theo_ngay = {}, {}, {}
 	tong = 0.0
 	for r in ds:
@@ -1698,7 +1759,12 @@ def luu_ctkm(du_lieu, ma=None):
 
 @frappe.whitelist()
 def xem_ctkm(ma):
-	_kiem_quyen()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("KM", _kiem_quyen)
+	return _doc_xem_ctkm(ma, chi_doc=not bool(QUYEN_KM & set(frappe.get_roles())))
+
+
+def _doc_xem_ctkm(ma, chi_doc=False):
 	km = _doc_ctkm(ma)
 	km["nhan_cach"] = NHAN_CACH_THUC.get(km.get("cach_thuc"), km.get("cach_thuc"))
 	km["dong_khach"] = frappe.get_all(
@@ -1711,6 +1777,12 @@ def xem_ctkm(ma):
 	for r in km.get("dong_mon") or []:
 		if not r.get("ten_mon"):
 			r["ten_mon"] = _ten_mon(r.get("item_code"))
+	if chi_doc:
+		for r in km["dong_khach"]:
+			r["dien_thoai"] = "Đang ẩn. Chỉ Bán hàng xem được."
+		km.update(chi_doc=1, ghi_chu="")
+		km.pop("owner", None)
+		km.pop("modified_by", None)
 	return {"km": km}
 
 

@@ -68,8 +68,8 @@ function appMoi(khoChung, vai, diaChi) {
   g.__api = function (m, a) {
     goi.push({ m: m.replace('vagabond.', ''), a: a });
     const sua = vai === 'sales' ? 1 : 0, bep = vai === 'bep' ? 1 : 0;
-    if (m === 'vagabond.don_event.danh_sach') return Promise.resolve({ rows: DS, dem: {}, hom_nay: HOM_NAY, tu: '2026-10-22', loai: LOAI, tt: TT, sua: sua, bep_truong: bep });
-    if (m === 'vagabond.don_event.chi_tiet') {
+    if (['vagabond.don_event.danh_sach', 'vagabond.don_event.danh_sach_evsap'].includes(m)) return Promise.resolve({ rows: DS, dem: {}, hom_nay: HOM_NAY, tu: '2026-10-22', loai: LOAI, tt: TT, sua: sua, bep_truong: bep });
+    if (['vagabond.don_event.chi_tiet', 'vagabond.don_event.chi_tiet_evsap'].includes(m)) {
       const r = DS.find(x => x.name === a.ten) || DS[1];
       const d = Object.assign({}, r, { ten_loai: 'Tea break', sales: 'Sales giả', ghi_chu_bep: '', lich_su: [{ ban: 1, viec: 'Lên đơn', thay_doi: [], luc: '2026-12-18 16:40' }],
         cho: r.tt === 'xin_doi' ? { thay_doi: ['Giờ giao (trống) → 08:00'], luc: '2026-12-21 10:00', ten_nguoi: 'Sales giả' } : null,
@@ -165,7 +165,7 @@ process.on('unhandledRejection', function (e) { NO_NEN.push(String(e && e.messag
   /* Link Zalo mở thẳng đơn. */
   const z = appMoi(khoMoi(), 'bep', { pathname: '/event-sap-toi', search: '?mo=HDBH-2026-0003' });
   z.chay('go')(z.chay('scrEventSapToi')); await nghi(); await nghi();
-  kq.zalo = { goi: z.goi.filter(x => x.m === 'don_event.chi_tiet').map(x => x.a.ten), dong_y: cuoi(z).indexOf('id="evDongY"') >= 0 };
+  kq.zalo = { goi: z.goi.filter(x => x.m === 'don_event.chi_tiet_evsap').map(x => x.a.ten), dong_y: cuoi(z).indexOf('id="evDongY"') >= 0 };
   /* Mạng chậm: mở đơn rồi lùi trước khi máy chủ trả lời; trả lời cũ không vẽ đè danh sách. */
   const c = appMoi(khoMoi(), 'sales');
   c.chay('go')(c.chay('scrDonEvent')); await nghi(); await nghi();

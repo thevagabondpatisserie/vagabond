@@ -96,6 +96,13 @@ def thu_bon_o():
 
 
 
+if '--b2b2-3' in __import__('sys').argv:
+    from cong_cu.dot_bien_b2b2 import chay_phan_ba
+    ket_qua = chay_phan_ba()
+    print('%d/%d đột biến phần ba bắt được' % (sum(ket_qua), len(ket_qua)))
+    raise SystemExit(0 if all(ket_qua) else 1)
+
+
 if '--bon-o' in __import__('sys').argv:
     thu_bon_o()
     print('%d/%d đột biến bốn ô bắt được' % (sum(ok for _,ok in results),len(results)))

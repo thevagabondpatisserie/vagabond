@@ -112,7 +112,8 @@ function ddtVeDs(kq) {
 
 async function scrDonDatTruoc() {
   var tieuDe = 'Đơn bánh thiết kế riêng';
-  if (!coQuyenDdt()) {
+  if (qvChan('DDT')) return;
+  if (!qvCo('DDT', coQuyenDdt())) {
     frame(tieuDe, '<div class="emp"><div class="e1">🔒</div><div>Màn này mở cho Sales, quản lý cửa hàng, kế toán và giám đốc.</div></div>');
     return;
   }
@@ -372,7 +373,8 @@ function ddtNutChinh(r) {
 
 async function scrDonDatTruocCt() {
   var tieuDe = 'Chi tiết đơn đặt trước';
-  if (!coQuyenDdt() || !ddtMo) { go(scrDonDatTruoc, true); return; }
+  if (qvChan('DDT')) return;
+  if (!qvCo('DDT', coQuyenDdt()) || !ddtMo) { go(scrDonDatTruoc, true); return; }
   frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc đơn...</div></div>');
   var r;
   try { r = await api('vagabond.thiet_ke_rieng.xem', { name: ddtMo }); }
@@ -401,8 +403,8 @@ async function scrDonDatTruocCt() {
   html += '<details class="card" style="padding:12px 13px"><summary style="min-height:44px;display:flex;align-items:center;font-size:13.5px;font-weight:700;cursor:pointer">📝 Bảng kê ' + bk.length + ' dòng (in kèm hoá đơn)</summary>' +
     '<div style="font-size:13.5px;line-height:1.6;white-space:pre-line;color:#344054">' + bk.map(function (x) { return h(x); }).join('\n') + '</div></details>';
   if (r.hoa_don) html += '<div class="card" style="padding:12px 13px;font-size:13.5px">Hoá đơn ngày giao: <b>' + h(r.hoa_don) + '</b></div>';
-  if (r.trang_thai === 'cho_coc') html += '<button class="btn gh" data-ddthuy="1" style="margin:4px 14px 18px;width:calc(100% - 28px);border:1.5px solid #f04438;color:#d92d20">Huỷ đơn chưa cọc</button>';
-  var than = frame(tieuDe, html, { footer: ddtNutChinh(r) });
+  if (!r.chi_doc && r.trang_thai === 'cho_coc') html += '<button class="btn gh" data-ddthuy="1" style="margin:4px 14px 18px;width:calc(100% - 28px);border:1.5px solid #f04438;color:#d92d20">Huỷ đơn chưa cọc</button>';
+  var than = frame(tieuDe, html, { footer: r.chi_doc ? '' : ddtNutChinh(r) });
   var chinh = document.getElementById('ddtChinh');
   if (chinh) chinh.onclick = function () {
     if (chinh.hasAttribute('data-ddtthu')) ddtSheetThu(r, dsQuay);
@@ -616,6 +618,7 @@ function sddNguoiGiao(r) {
 }
 /* THUẦN (trừ vai đang đăng nhập): việc kế tiếp của đơn, là nút duy nhất trên dòng. null là không có việc. */
 function sddViec(r) {
+  if (r.chi_doc) return null;
   var v = r.vdo;
   if (r.nhom === 'xong' || r.nhom === 'huy') return null;
   if (sddRieng(r)) return { k: 'goc', chu: 'Mở đơn' };
@@ -769,6 +772,7 @@ function sddVeXa() {
 function sddNutXa(k, chu) { return '<button type="button" class="btn gh" data-sddxak="' + k + '" style="margin:0;width:100%;min-height:48px">' + chu + '</button>'; }
 /* Gọi máy chủ khi khối trên đang chờ. Gõ tiếp thì bỏ lượt cũ, câu trả lời muộn không đè lên mã mới. */
 function sddTimXa(ve) {
+  if (sdd.kq && sdd.kq.chi_doc) return;
   var q = sdd.tim;
   clearTimeout(sdd.henXa);
   if (!document.querySelector('[data-sddxa]') || (sdd.xa && sdd.xa.q === q)) return;
@@ -936,7 +940,7 @@ function sddNutChon() { return (sdd.chon.de === 'in' ? '🖨️ In ' : '🧺 G�
 async function sddXongChon() {
   var c = sdd.chon, ten = Object.keys(c.ds), xong = function () { sdd.chon = null; if (c.de === 'gop') sdd.tt = ''; };
   if (!ten.length) return toast(c.de === 'in' ? 'Chưa chọn đơn nào để in.' : 'Chưa chọn đơn nào, bấm vào các đơn cần gộp trước.');
-  if (c.de === 'in') { await vdInPhieu(ten); xong(); return sddVeLai(); }
+  if (c.de === 'in') { await vdInPhieu(ten, 'QLDT'); xong(); return sddVeLai(); }
   var ds = (sdd.kq.rows || []).filter(function (r) { return r.vdo && c.ds[r.vdo.name]; }), thay = {};
   if (!await vdHoiChuaTra(ds.map(sddChuaTra).filter(Boolean))) return;
   ds.forEach(function (r) { thay[r.vdo.name] = vdThay(r.vdo); });
@@ -945,11 +949,12 @@ async function sddXongChon() {
 
 async function scrSoDonDatTruoc() {
   var tieuDe = 'Đơn hàng';
-  if (!coQuyenSdd()) {
+  if (qvChan('QLDT')) return;
+  if (!qvCo('QLDT', coQuyenSdd())) {
     frame(tieuDe, '<div class="emp"><div class="e1">🔒</div><div>Màn này mở cho Sales, quản lý cửa hàng, kế toán và giám đốc. Báo quản trị hệ thống nếu cần mở.</div></div>');
     return;
   }
-  vdTuLamMoi(); vdBatViTri();
+  if (coQuyenSdd()) { vdTuLamMoi(); vdBatViTri(); }
   var suong = sdd.suong && sdd.kq && Date.now() - (sdd.luc || 0) < 60000, kq = sdd.kq, ovCu = sdd.ov;
   sdd.suong = 0;
   var conMan = vgbManNay(scrSoDonDatTruoc);
@@ -1035,7 +1040,7 @@ async function scrSoDonDatTruoc() {
     '. Đơn Pancake lên tay hiện điểm khi Sales gán điểm pickup hoặc ghi cửa hàng trong ghi chú.</div>');
   if (!conMan()) return;
   /* v965, v975: sổ đơn ERP bật thì Sales lên đơn ngay ở đây, bằng đúng thẻ Tạo đơn của Chat tư vấn khách. */
-  var chan = chonDe ? '<button class="btn gh" id="sddThoi" style="flex:1;margin:0">Thôi</button><button class="btn" id="sddChot" style="flex:2;margin:0">' + sddNutChon() + '</button>'
+  var chan = kq.chi_doc ? '' : chonDe ? '<button class="btn gh" id="sddThoi" style="flex:1;margin:0">Thôi</button><button class="btn" id="sddChot" style="flex:2;margin:0">' + sddNutChon() + '</button>'
     : '<button class="btn gh" id="sddNhieu" style="flex:1;margin:0">Giao nhiều đơn</button>' + (kq.len_don ? '<button class="btn" id="sddLenDon" style="flex:1;margin:0">+ Tạo đơn</button>' : '');
   var opt = { footer: '<div style="display:flex;flex-direction:row;gap:9px">' + chan + '</div>',
     dangDo: function () { return !!(sdd.ov && sdd.ov.isConnected && sdd.ov._do && sdd.ov._do()); } };
@@ -1211,6 +1216,7 @@ function sddMonDong(ten, anh, phai) {
     '<div style="flex:1;min-width:0;font-size:14.5px;font-weight:600">' + h(ten) + '</div>' + phai + '</div>';
 }
 function sddChanCt(r, chinh) {
+  if (r.chi_doc) return '';
   return '<div style="height:12px"></div><div style="position:sticky;bottom:-18px;background:#f8fafc;padding:10px 0;display:flex;flex-direction:row;gap:10px;border-top:1px solid #eaecf0">' +
     '<button class="btn gh" id="sddMoGoc" style="margin:0;flex:1 1 0;width:auto;min-width:0;min-height:48px">Mở ' +
     h(chinh ? (r.man === 'HTK' ? 'chat' : SDD_TEN_MAN[r.man] || 'màn gốc') : SDD_TEN_MAN[r.man] || 'màn gốc') + '</button>' + (chinh || '') + '</div>';
@@ -1260,7 +1266,7 @@ function sddLam(r, k) {
   if (k === 'hop') return sddCoVd(r, function () { vdKiemHop(sddDoiChieu(r), sddTaiLai); });
   if (k === 'td') return vdChepLinkTheoDoi(r.vdo.name);
   if (k === 'duong') return vdMoDuong(vdDich(r.vdo && (r.vdo.dia_chi || r.vdo.lat) ? r.vdo : r));
-  if (k === 'in') return sddCoVd(r, function (v) { return vdInPhieu([v.name]); });
+  if (k === 'in') return sddCoVd(r, function (v) { return vdInPhieu([v.name], 'QLDT'); });
   if (k === 'ct') return sddCoVd(r, function (v) { go(function () { return scrVdView(v.name); }); });
   if (k === 'xe') return sddCoVd(r, async function (v) {
     if (sddChuaTra(r) && !await vdHoiChuaTra([sddChuaTra(r)])) return;
@@ -1281,6 +1287,7 @@ function sddLam(r, k) {
 }
 /* Khối GIAO HÀNG đầu bảng xem đơn. Đơn có màn riêng của nguồn (quầy, thiết kế riêng, sỉ) thì không có khối này. */
 function sddKhoiGiao(r) {
+  if (r.chi_doc) return '';
   var v = r.vdo, ai = sddNguoiGiao(r), con = r.nhom !== 'xong' && r.nhom !== 'huy';
   if (sddRieng(r) || (!v && !con)) return '';
   var b = v ? buocVanDon(v) : { buoc: [{ ten: 'Tạo vận đơn' }, { ten: 'Phân công' }, { ten: 'Đang giao' }, { ten: 'Đã giao' }], hienTai: 0 };
@@ -1345,6 +1352,7 @@ function sddConXem(r) {
   return function () { return con() && !(sddRong() && sdd.mo && sdd.mo !== r.khoa); };
 }
 async function sddXem(r, kq) {
+  if (r.chi_doc) return sddXemChi(r, kq, 'Chỉ xem đơn có chứng từ cùng công ty. Liên hệ đang ẩn, chỉ Bán hàng và Kế toán xem được.');
   /* v965, v975: đơn trong sổ đơn ERP (mọi nguồn) có đủ nút sửa, tiền, huỷ ngay trên bảng xem đơn. */
   if (r.don_erp) return ddeXem(r, kq);
   var lyDo = sddLyDoKhoa(r);

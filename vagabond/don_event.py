@@ -339,13 +339,28 @@ def _tom_tat(doc, hom_nay):
 
 @frappe.whitelist()
 def danh_sach(tu=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("EVT", _kiem_xem)
+	return _doc_danh_sach(tu, cong_ty=_cong_ty_doc_them())
+
+
+@frappe.whitelist()
+def danh_sach_evsap(tu=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("EVSAP", _kiem_xem)
+	return _doc_danh_sach(tu, cong_ty=_cong_ty_doc_them())
+
+
+def _doc_danh_sach(tu=None, cong_ty=None):
 	"""Mọi đơn event từ 'tu' (mặc định 60 ngày trước) trở đi, không giới hạn số dòng
 	(sổ mẫu lỗi 2: không chỉ trang đầu). Lọc chip ở màn, đếm chip khớp số dòng."""
-	_kiem_xem()
 	hom_nay = nowdate()
 	tu = str(tu or "")[:10] or str(frappe.utils.add_days(hom_nay, -60))
 	ten = frappe.get_all(DT, filters={"ma_event": ["is", "set"], "ngay_su_kien": [">=", tu]},
 		pluck="name", order_by="ngay_su_kien asc", limit_page_length=0)
+	if cong_ty is not None:
+		duoc = set(_ten_doc_event(cong_ty))
+		ten = [n for n in ten if n in duoc]
 	rows = []
 	for n in ten:
 		doc = frappe.get_doc(DT, n)
@@ -354,6 +369,8 @@ def danh_sach(tu=None):
 		r["mon_tom_tat"] = t.tom_tat_mon(r["mon"], 4)
 		r["doi_chua_xem"] = t.doi_chua_xem(_json(doc.get("lich_su_event"), []), r["bep_xem_ban"])
 		r["anh"] = ""
+		if cong_ty is not None:
+			_che_event(r)
 		rows.append(r)
 	_gan_anh(rows)
 	return {"rows": rows, "dem": t.dem_tt(rows), "hom_nay": hom_nay, "tu": tu,
@@ -379,7 +396,21 @@ def _gan_anh(rows):
 
 @frappe.whitelist()
 def chi_tiet(ten=None):
-	_kiem_xem()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("EVT", _kiem_xem)
+	return _doc_chi_tiet(ten, cong_ty=_cong_ty_doc_them())
+
+
+@frappe.whitelist()
+def chi_tiet_evsap(ten=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("EVSAP", _kiem_xem)
+	return _doc_chi_tiet(ten, cong_ty=_cong_ty_doc_them())
+
+
+def _doc_chi_tiet(ten=None, cong_ty=None):
+	if cong_ty is not None and ten not in _ten_doc_event(cong_ty):
+		frappe.throw("Đơn không thuộc phạm vi đang xem.", frappe.PermissionError)
 	if not ten or not frappe.db.exists(DT, ten):
 		frappe.throw("Không thấy đơn event %s." % ten)
 	doc = frappe.get_doc(DT, ten)
@@ -387,6 +418,10 @@ def chi_tiet(ten=None):
 		frappe.throw("Đây là hợp đồng, không phải đơn event.")
 	r = _tom_tat(doc, nowdate())
 	_gan_anh([r])
+	if cong_ty is not None:
+		_che_event(r)
+		r.update(sua=0, bep=0, bep_truong=0, ke_toan=0, viec=[], bo_phan=[], lich_su=[], cho=None, tt_ds=_tt_ds())
+		return r
 	ls = _json(doc.get("lich_su_event"), [])
 	for x in ls:
 		x["ten_nguoi"] = _ten_nguoi(x.get("nguoi"))
@@ -509,7 +544,7 @@ def bo_phan_bam(ten=None, nut=None, ban_so=None):
 	r = _tom_tat(doc, nowdate())
 	luu = t.bam_xong(_json(doc.get("viec_bo_phan"), {}), r, nut, frappe.session.user, str(now_datetime())[:16])
 	frappe.db.set_value(DT, doc.name, "viec_bo_phan", json.dumps(luu, ensure_ascii=False), update_modified=False)
-	return chi_tiet(doc.name)
+	return _doc_chi_tiet(doc.name)
 
 
 def _tach_nguon(nguon):
@@ -661,7 +696,7 @@ def tra_sau(ten=None, bat=None, ban_so=None):
 	if moi != cint(doc.get("tra_sau_hd")):
 		frappe.db.set_value(DT, doc.name, "tra_sau_hd", moi, update_modified=False)
 		doc.add_comment("Comment", "Khách trả sau khi nhận hoá đơn" if moi else "Bỏ đánh dấu trả sau hoá đơn")
-	return chi_tiet(doc.name)
+	return _doc_chi_tiet(doc.name)
 
 
 @frappe.whitelist()
@@ -834,7 +869,7 @@ def bep_duyet_doi(ten=None, dong_y=None, ban_cho=None):
 	doc.flags.ignore_permissions = True
 	doc.flags.don_event = True
 	doc.save()
-	return chi_tiet(doc.name)
+	return _doc_chi_tiet(doc.name)
 
 
 @frappe.whitelist(methods=["POST"])
@@ -857,7 +892,7 @@ def huy(ten=None, ly_do=None):
 		frappe.throw("Ghi lý do huỷ để bếp biết.")
 	doc = _lay_khoa(ten)
 	if doc.trang_thai == t.TT_HUY:
-		return chi_tiet(doc.name)
+		return _doc_chi_tiet(doc.name)
 	if frappe.db.exists("Stock Entry", {"vgb_hop_dong": doc.name, "docstatus": 1}):
 		frappe.throw("Bếp đã xuất nguyên liệu cho đơn này. Báo bếp huỷ phiếu xuất trước, rồi mới huỷ đơn.")
 	doc.trang_thai = t.TT_HUY
@@ -867,7 +902,7 @@ def huy(ten=None, ly_do=None):
 	doc.flags.don_event = True
 	doc.save()
 	_bao_bep(doc, "huy")
-	return chi_tiet(doc.name)
+	return _doc_chi_tiet(doc.name)
 
 
 # ------------------------------------------------------------ ô chọn có tìm của form
@@ -896,3 +931,48 @@ def tim_khach(tim=None):
 		loc = tim_kiem.them_loc(loc, "Customer", q, ["name", "customer_name", "tax_id", "mobile_no"])
 	return frappe.get_all("Customer", filters=loc, fields=truong,
 		order_by="customer_name asc" if q else "modified desc", limit_page_length=40)
+
+
+def _cong_ty_doc_them():
+	from vagabond import hop_dong
+	from vagabond.xuat_kho import VAI_XUAT
+	if (hop_dong.QUYEN | QUYEN_BEP_TRUONG | set(VAI_XUAT) | {"AP Giám đốc", "Sales User"}) & _vai() or _bo_phan_cua():
+		return None
+	from vagabond.ncc import _cong_ty_doc
+	return _cong_ty_doc()
+
+
+def _ten_doc_event(cong_ty):
+	"""Đơn chưa có công ty riêng: cần hoá đơn làm căn cứ, không nhận hồ sơ trộn công ty."""
+	return [r[0] for r in frappe.db.sql("""select h.name from `tabHop Dong Ban Hang` h
+		where ifnull(h.ma_event,'')!=''
+		and exists (select 1 from `tabSales Invoice` s where s.custom_hop_dong=h.name and s.company=%s)
+		and not exists (select 1 from `tabSales Invoice` s where s.custom_hop_dong=h.name and ifnull(s.company,'')!=%s)
+		and not exists (select 1 from `tabPayment Entry` p join `tabVagabond Thu Hop Dong` t
+		on t.name=p.vgb_phieu_thu_hd where t.hop_dong=h.name and ifnull(p.company,'')!=%s)""", (cong_ty, cong_ty, cong_ty))]
+
+
+def _che_event(r):
+	an = "Đang ẩn. Chỉ người có vai đọc đơn sự kiện xem được."
+	r.update(chi_doc=1, sdt_khach=an, dia_diem=an, ghi_chu_bep="", noi_dung_in="", doi_chua_xem=[])
+	for m in r.get("mon", []):
+		m["ghi_chu"] = ""
+
+
+@frappe.whitelist()
+def danh_sach_chon():
+	"""Bộ chọn phiếu nguyên liệu, không mở hồ sơ khách hoặc lịch sử đơn."""
+	_kiem_xem()
+	kq = _doc_danh_sach()
+	return {"hom_nay": kq["hom_nay"], "rows": [
+		{k: r[k] for k in ("name", "ten", "ma", "ngay", "gio", "tt", "so_khach", "mon_tom_tat", "ban_so")}
+		for r in kq["rows"]]}
+
+
+@frappe.whitelist()
+def chi_tiet_viec(ten):
+	"""Việc bộ phận chỉ mở đơn còn việc thuộc đúng vai đang có."""
+	_kiem_xem()
+	if ten not in {r["ma"] for r in viec(frappe.session.user, _vai())}:
+		frappe.throw("Đơn không thuộc việc đang được giao.", frappe.PermissionError)
+	return _doc_chi_tiet(ten)

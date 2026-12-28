@@ -636,12 +636,13 @@ function kmHangChip(noiDung) {
 function kmTheChip(t, nhan) { return posChipNut('data-kmthe="' + t + '"', nhan, kmThe === t); }
 
 async function scrKhuyenMai() {
+  if (qvChan('KM')) return;
   frame('Khuyến mãi - combo', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc chương trình...</div></div>');
   var conMan = vgbManNay(scrKhuyenMai);
   var ct, cb;
   try {
-    ct = await api('vagabond.khuyen_mai.ds_ctkm', { tat_ca: 1 });
-    cb = await api('vagabond.khuyen_mai.ds_combo', { tat_ca: 1 });
+    ct = await api('vagabond.khuyen_mai.ds_ctkm_km', { tat_ca: 1 });
+    cb = await api('vagabond.khuyen_mai.ds_combo_km', { tat_ca: 1 });
     /* Hang khach, nhom khach, nhom mon va quay lay tu may de bay ra thanh
        chip cho bam, khoi go tay (anh Viet 12/08/2026). */
     await kmNapDm();
@@ -660,6 +661,13 @@ async function scrKhuyenMai() {
   kmDonDau = kmDd;
   kmData = { ct: (ct && ct.km) || [], cb: (cb && cb.combo) || [] };
   var dsCt = kmData.ct, dsCb = kmData.cb;
+  if (ct.chi_doc) {
+    var bDoc = frame('Khuyến mãi - combo', '<div class="card">Chỉ xem chương trình. Người có quyền quản lý khuyến mãi được sửa và phát mã.</div>' +
+      dsCt.map(function (x) { return '<button class="card" data-kmdoc="' + h(x.name) + '"><b>' + h(x.ten || x.name) + '</b><div>' + (x.bat ? 'Đang bật' : 'Đang tắt') + '</div><div>' + h(x.nhan_cach || '') + '</div></button>'; }).join('') +
+      dsCb.map(function (x) { return '<div class="card"><b>' + h(x.ten || x.name) + '</b><div>' + h(x.mo_ta || '') + '</div><div>Giá combo: ' + money(x.gia_combo || 0) + ' đ</div></div>'; }).join(''));
+    bDoc.onclick = function (e) { var x = e.target.closest('[data-kmdoc]'); if (x) return kmSheetCtkm(x.getAttribute('data-kmdoc')); };
+    return;
+  }
   var dangBat = dsCt.filter(function (x) { return x.bat; }).length;
   var cbBat = dsCb.filter(function (x) { return x.bat; }).length;
 
@@ -1175,6 +1183,15 @@ async function kmSheetCtkm(ma) {
     doi_tuong: 'Moi khach', cach_ma: 'Khong can ma', cong_don: 1, uu_tien: 10, bat: 0,
     dong_mon: [], dong_bac: []
   };
+  if (km.chi_doc) {
+    var docOv = document.createElement('div'); docOv.className = 'sh';
+    docOv.innerHTML = '<div class="shb"><h2>' + h(km.ten || ma) + '</h2><div>' + h(km.nhan_cach || '') + '</div><div>' + h(km.web_mo_ta || '') + '</div>' +
+      '<p>Thời gian: ' + h(km.tu_ngay || '') + ' tới ' + h(km.den_ngay || '') + '</p><p>Giá trị giảm: ' + h(km.gia_tri || 0) + ' · ' + h(km.kieu_giam || '') + '</p>' +
+      '<p>Đơn tối thiểu: ' + money(km.hd_toi_thieu || 0) + ' đ</p><p>Đang ẩn số điện thoại. Chỉ Bán hàng xem được.</p>' +
+      (km.dong_mon || []).map(function (x) { return '<div>' + h(x.ten_mon || x.item_code) + '</div>'; }).join('') + '<button class="btn" data-kmdong>Đóng</button></div>';
+    docOv.onclick = function (e) { if (e.target === docOv || e.target.closest('[data-kmdong]')) docOv.remove(); };
+    document.body.appendChild(docOv); return;
+  }
   kmSua = JSON.parse(JSON.stringify(km));
   /* v533: mo lai ban nhap tu luu (48-ban-soan-do.js) thi dung ban da go. */
   if (typeof sdGhep === 'function') kmSua = sdGhep('ctkm', kmSua);

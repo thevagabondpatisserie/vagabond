@@ -602,13 +602,18 @@ def _kiem_mau(doc, method=None):
 
 @frappe.whitelist()
 def ds_dot():
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("TQV", _kiem_quyen)
+	return _doc_ds_dot(cong_ty=_cong_ty_doc_them())
+
+
+def _doc_ds_dot(cong_ty=None):
 	"""Danh sách đợt tặng quà, kèm ba con số đếm lại từ phiếu con.
 
 	Đếm lại chứ không cất sẵn trong bản ghi đợt, theo QT-19: máy chủ chốt
 	số. Cất sẵn thì mỗi lần sửa một phiếu lại phải nhớ cộng trừ vào đợt, và
 	quên một lần là con số sai vĩnh viễn mà không ai biết.
 	"""
-	_kiem_quyen()
 	dot = frappe.get_all(
 		DT_DOT,
 		fields=["name", "ten_dot", "dip", "nam", "trang_thai_dot",
@@ -617,11 +622,12 @@ def ds_dot():
 		limit_page_length=60,
 	)
 	if not dot:
-		return {"ds": [], "chip_tt": chip_tt_dot([])}
+		return {"ds": [], "chip_tt": chip_tt_dot([]), **({"chi_doc": 1} if cong_ty is not None else {})}
 
 	dem = {}
 	for p in frappe.get_all(
-		DT, filters={"dot": ["in", [d["name"] for d in dot]], "huy": 0},
+		DT, filters={"dot": ["in", [d["name"] for d in dot]], "huy": 0,
+			**({"name": ["in", _ten_doc_tq(cong_ty) or ["__KHONG__"]]} if cong_ty is not None else {})},
 		fields=["name", "dot", "tt_tang", "tt_lien_he", "don_pancake"], limit_page_length=0,
 	):
 		o = dem.setdefault(p["dot"], {"tong": 0, "da_tang": 0, "da_lh": 0, "da_xn": 0, "phieu": []})
@@ -648,7 +654,7 @@ def ds_dot():
 		d["ten_dip"] = TEN_DIP.get(d.get("dip") or "", d.get("dip") or "")
 		d["trang_thai_dot"] = tt_dot_hien(d.get("trang_thai_dot"))
 		d["ten_tt_ngan"] = TEN_NGAN_TT_DOT.get(d["trang_thai_dot"], d["trang_thai_dot"])
-	return {"ds": dot, "chip_tt": chip_tt_dot(dot)}
+	return {"ds": dot, "chip_tt": chip_tt_dot(dot), **({"chi_doc": 1} if cong_ty is not None else {})}
 
 
 def _gia_ban(cac_ma):
@@ -692,19 +698,24 @@ def _anh_mon(cac_ma):
 
 @frappe.whitelist()
 def danh_sach(dot=None, loc="", nhom="", tim="", cua="", ngay=""):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("TQV", _kiem_quyen)
+	return _doc_danh_sach(dot, loc, nhom, tim, cua, ngay, cong_ty=_cong_ty_doc_them())
+
+
+def _doc_danh_sach(dot=None, loc="", nhom="", tim="", cua="", ngay="", cong_ty=None):
 	"""Phiếu tặng quà trong một đợt, đã lọc, kèm số đếm cho từng chip.
 
 	Đếm chip TRƯỚC khi lọc, để con số trên chip là số thật của cả đợt chứ
 	không phải số dòng đang hiện. Cùng cách màn Việc cần làm đang làm.
 	"""
-	_kiem_quyen()
 	ma_dot = (dot or "").strip()
 	if not ma_dot:
 		frappe.throw("Chưa chọn đợt tặng quà. Nhờ anh chị mở lại từ màn danh sách đợt.")
 
 	tat_ca = frappe.get_all(
 		DT,
-		filters={"dot": ma_dot},
+		filters={"dot": ma_dot, **({"name": ["in", _ten_doc_tq(cong_ty) or ["__KHONG__"]]} if cong_ty is not None else {})},
 		fields=["name", "ten_khach", "don_vi", "phan_loai", "title_rieng",
 			"khach", "khach_cua", "bo_phan_lam", "nguoi_lam",
 			"sdt_khach", "sdt_khach_loai", "sdt_nhan", "nguoi_nghe_may",
@@ -735,6 +746,9 @@ def danh_sach(dot=None, loc="", nhom="", tim="", cua="", ngay=""):
 		x["chua_sdt_rieng"] = 1 if (x.get("sdt_nhan") and not x.get("sdt_khach")) else 0
 		x["cua_toi"] = 1 if toi in (x.get("khach_cua"), x.get("nguoi_lam")) else 0
 
+	if cong_ty is not None:
+		for x in tat_ca:
+			_che_tq(x)
 	con = [x for x in tat_ca if not cint(x["huy"])]
 	# Đếm chip TRƯỚC khi lọc, mỗi hàng chip đếm trên cả đợt.
 	dem = {
@@ -804,6 +818,7 @@ def danh_sach(dot=None, loc="", nhom="", tim="", cua="", ngay=""):
 
 	return {
 		"ds": hien,
+		**({"chi_doc": 1} if cong_ty is not None else {}),
 		"dem": dem,
 		"loc": k,
 		"nhom": nh,
@@ -882,6 +897,8 @@ def tin_zalo(ma=None):
 	`doi_trang_thai`). Chỉ dùng số của CHÍNH khách (`sdt_khach`), không bao
 	giờ số người nhận thay, theo quyết định hai ô số ở đầu tệp.
 	"""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("TQV", lambda: _kiem_quyen("nhắn khách qua Zalo"))
 	_kiem_quyen("nhắn khách qua Zalo")
 	ma = str(ma or "").strip()
 	if not ma or not frappe.db.exists(DT, ma):
@@ -973,12 +990,18 @@ def luu_mau(ten_mau=None, dip=None, noi_dung=None):
 @frappe.whitelist()
 def xem_truoc_loi_chuc(mau=None, phan_loai=None, title_rieng=None,
 		ten_khach=None, don_vi=None, nam=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("TQV", _kiem_quyen)
+	return _doc_xem_truoc_loi_chuc(mau, phan_loai, title_rieng, ten_khach, don_vi, nam)
+
+
+def _doc_xem_truoc_loi_chuc(mau=None, phan_loai=None, title_rieng=None,
+		ten_khach=None, don_vi=None, nam=None):
 	"""Ráp thử một lời chúc để màn hình hiện ra ngay lúc đang gõ.
 
 	CHỈ ĐỌC, không ghi gì. Người nhập thấy ngay câu sẽ in lên thiệp, chứ
 	không phải lưu xong rồi mới biết mẫu vỡ.
 	"""
-	_kiem_quyen()
 	noi_dung = ""
 	if mau:
 		noi_dung = frappe.db.get_value(DT_MAU, mau, "noi_dung") or ""
@@ -1009,12 +1032,17 @@ def thu_boc_sdt(tho=None):
 
 @frappe.whitelist()
 def danh_muc():
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("TQV", _kiem_quyen)
+	return _doc_danh_muc()
+
+
+def _doc_danh_muc():
 	"""Nhóm khách, mẫu lời chúc và người phụ trách, cho các ô chọn trên app.
 
 	Trả về ĐỦ để màn hình dựng ô chọn mà không phải gọi thêm lần nào. Theo
 	QT-31, mọi ô ở đây đều là ô chọn trỏ vào danh mục thật, không ô gõ.
 	"""
-	_kiem_quyen()
 	return {
 		"nhom": frappe.get_all(
 			DT_NHOM, filters={"con_dung": 1},
@@ -1041,10 +1069,23 @@ def danh_muc():
 
 @frappe.whitelist()
 def chi_tiet(ma):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("TQV", _kiem_quyen)
+	return _doc_chi_tiet(ma, cong_ty=_cong_ty_doc_them())
+
+
+def _doc_chi_tiet(ma, cong_ty=None):
+	if cong_ty is not None and ma not in _ten_doc_tq(cong_ty):
+		frappe.throw("Phiếu không thuộc phạm vi đang xem.", frappe.PermissionError)
 	"""Một phiếu đầy đủ, kèm câu chặn gửi tin đã dịch sẵn cho màn hình."""
-	_kiem_quyen()
 	doc = frappe.get_doc(DT, ma)
 	d = doc.as_dict()
+	if cong_ty is not None:
+		# Chọn trường rõ ràng, không trả trường liên hệ/tệp mới từ doctype.
+		d = {k: d.get(k) for k in ("name", "dot", "ten_khach", "don_vi", "phan_loai", "tt_tang", "tt_lien_he", "ngay_giao", "khung_gio", "mon")}
+		d["mon"] = [{k: x.get(k) for k in ("mon", "ten_mon", "so_luong")} for x in d.get("mon") or []]
+		_che_tq(d)
+		return d
 	duoc, vi_sao = duoc_gui_zns(d, _bat_zns())
 	d["zns_duoc_gui"] = duoc
 	d["zns_vi_sao"] = cau_chan_zns(vi_sao)
@@ -1649,8 +1690,13 @@ def luu_dot(ma=None, du_lieu=None):
 
 @frappe.whitelist()
 def danh_muc_dot():
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("TQV", _kiem_quyen)
+	return _doc_danh_muc_dot()
+
+
+def _doc_danh_muc_dot():
 	"""Danh mục cho form lập đợt: dịp, trạng thái, mẫu lời chúc."""
-	_kiem_quyen()
 	try:
 		mau = frappe.get_all(
 			DT_MAU, filters={"con_dung": 1},
@@ -1718,12 +1764,17 @@ def doc_dong_dan(o):
 
 @frappe.whitelist()
 def xem_truoc_dan(van_ban=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("TQV", lambda: _kiem_quyen("nhập danh sách tặng quà"))
+	return _doc_xem_truoc_dan(van_ban)
+
+
+def _doc_xem_truoc_dan(van_ban=None):
 	"""CHỈ ĐỌC: dán vào trông sẽ ra những dòng nào.
 
 	Bắt buộc xem trước rồi mới cho nạp. Dán nhầm cột là ba mươi tư cái tên
 	khách nằm trong ô địa chỉ, mà lúc đó gỡ ra tốn hơn nhập tay từ đầu.
 	"""
-	_kiem_quyen("nhập danh sách tặng quà")
 	dong = [doc_dong_dan(o) for o in tach_dan(van_ban)]
 	return {
 		"cot": list(COT_DAN_NHAN),
@@ -1808,3 +1859,27 @@ def nap_dan(dot=None, van_ban=None, mon=None, phan_loai=None,
 			" Bỏ qua %s dòng không có tên khách." % bo_qua if bo_qua else "",
 			" %s dòng lỗi." % len(hong) if hong else ""),
 	}
+
+
+def _cong_ty_doc_them():
+	if QUYEN_CRM & set(frappe.get_roles()):
+		return None
+	from vagabond.ncc import _cong_ty_doc
+	return _cong_ty_doc()
+
+
+def _ten_doc_tq(cong_ty):
+	return [r[0] for r in frappe.db.sql("""select p.name from `tabVagabond Tang Qua VIP` p
+		where ifnull(p.don_pancake_id,'')!=''
+		and exists (select 1 from `tabSales Invoice` s where s.custom_pancake_id=p.don_pancake_id and s.company=%s)
+		and not exists (select 1 from `tabSales Invoice` s where s.custom_pancake_id=p.don_pancake_id and ifnull(s.company,'')!=%s)""", (cong_ty, cong_ty))]
+
+
+def _che_tq(r):
+	for k in ("sdt_khach", "sdt_nhan", "sdt_khach_tho", "sdt_nhan_tho", "dia_chi"):
+		r[k] = "Đang ẩn. Chỉ Bán hàng và Marketing xem được."
+	for k in ("ghi_chu", "ghi_chu_van_chuyen", "nguoi_nghe_may", "khach_cua", "nguoi_lam", "ten_khach_cua", "ten_nguoi_lam", "ten_don_boi", "canh_bao_sdt"):
+		r[k] = ""
+	for mon in r.get("mon", []):
+		mon["ghi_chu_mon"] = ""
+	r.update(chi_doc=1, zns_duoc_gui=0, co_so_goi=0)

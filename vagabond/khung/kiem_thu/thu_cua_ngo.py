@@ -517,7 +517,7 @@ CUA_NGO = {
 	"de_xuat_mon.py": ["cai_dat", "chi_tiet", "danh_sach", "duyet", "goi_y", "gui", "huy", "ma_du_kien", "tra_lai"],
 	# v838 sổ Thiết bị và bảo trì (hướng B #804): ghi, luu_may kiểm vai trong hàm, Báo hỏng mở cho mọi nhân viên.
 	"bao_tri.py": ["cai_dat", "chi_tiet", "danh_sach", "ds_de_nghi_chi", "ds_tho", "doc_tem", "ghi", "luu_may"],
-	"don_event.py": ["bep_da_xem", "bep_duyet_doi", "bo_phan_bam", "chi_tiet", "danh_sach", "huy", "luu", "tim_hop", "tim_khach", "tim_mon", "tinh_mon", "tra_sau"],
+	"don_event.py": ["danh_sach_evsap", "chi_tiet_evsap", "danh_sach_chon", "chi_tiet_viec", "bep_da_xem", "bep_duyet_doi", "bo_phan_bam", "chi_tiet", "danh_sach", "huy", "luu", "tim_hop", "tim_khach", "tim_mon", "tinh_mon", "tra_sau"],
 	# #825 Vagabond Atelier: app cá nhân, máy chủ kiểm quyền chủ app và phân hệ ở mọi cửa.
 	"atelier.py": ["bo_nguon", "chia_se", "cua_toi", "ds_app", "gui_email", "hieu_cau", "luu", "mo", "nguon", "nhan_nguon", "soan_email", "tat", "tim_nguon", "xem_truoc"],
 	"atelier_ai.py": ["chay", "lan_chay", "luu", "mo_app", "xem_truoc"],
@@ -889,10 +889,11 @@ CUA_NGO = {
 	"greensm.py": ["thu_ket_noi"],
 	# v645: công tắc ưu đãi đơn đầu tiên trên web trong màn Khuyến mãi.
 	"don_dau_web.py": ["doc_cai_dat", "luu_cai_dat"],
+	"khuyen_mai.py": ["danh_muc", "ds_ctkm", "ds_ctkm_km", "ds_combo", "ds_combo_km", "ra_combo", "tra_ma", "ma_cua_khach", "xem_truoc", "xuat_lo", "gui_lai_lo", "ds_lo", "ds_ma_cua_lo", "huy_ma", "bao_cao", "luu_ctkm", "xem_ctkm", "bat_tat_ctkm", "luu_combo", "bat_tat_combo"],
 	# v645: quản lý cấp mã đền bù cho đơn gặp sự cố (màn Khuyến mãi).
 	"den_bu.py": ["cap_ma", "xem_don"],
 	"van_don.py": [
-		"tai_tep_cpx", "danh_sach_vd", "bo_loc_vd", "phieu_in_vd", "ds_shipper_vd", "ds_diem_pickup_vd", "chi_tiet_vd", "tai_tep_vd",
+		"tai_tep_cpx", "danh_sach_vd", "bo_loc_vd", "phieu_in_qldt", "phieu_in_vd", "ds_shipper_vd", "ds_diem_pickup_vd", "chi_tiet_vd", "tai_tep_vd",
 		"aha_bao_gia", "aha_dich_vu", "aha_webhook", "luu_phi_book",
 		# v612: màn gọi xe GreenSM (xem giá giữ ở máy chủ rồi mới gọi xe).
 		"gsm_bao_gia", "gsm_dich_vu",
