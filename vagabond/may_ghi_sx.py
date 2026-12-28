@@ -445,11 +445,14 @@ def _la_thieu(e):
 
 
 def _ghi_nhat_ky(ngay, ket_qua):
+	"""Mỗi lượt một mã riêng (ngày giờ), dòng lỗi và dòng tổng cùng mã: chạy lại trong ngày thì báo cáo
+	chỉ đọc lượt cuối, không cộng lỗi của lượt trước (Codex #1117)."""
 	from vagabond import nhat_ky_dong_bo as nk
+	luot = "%s %s" % (ngay, now_datetime().strftime("%H:%M:%S.%f"))
 	for (ma, kho), r in sorted(ket_qua["chua"].items()):
-		nk.ghi(NHIP, ngay, "Item", ma, "Máy chưa ghi được sản xuất", kho, "", r["so"], 0, r["ly_do"])
+		nk.ghi(NHIP, luot, "Item", ma, "Máy chưa ghi được sản xuất", kho, "", r["so"], 0, r["ly_do"])
 	# Dòng tổng mỗi đêm: đêm nào ghi đủ thì bản tin không đọc nhầm lỗi của đêm trước.
-	nk.ghi(NHIP, ngay, "Luot", ngay, "Xong lượt máy tự ghi sản xuất", "", "", len(ket_qua["da"]), 0,
+	nk.ghi(NHIP, luot, "Luot", ngay, "Xong lượt máy tự ghi sản xuất", "", "", len(ket_qua["da"]), 0,
 		"%d món đã ghi, %d món chưa ghi đủ, %d hoá đơn trừ kho" % (len(ket_qua["da"]), len(ket_qua["chua"]), ket_qua["hd"]))
 
 
@@ -529,7 +532,7 @@ def cho_bao_cao(tu, den):
 			and s.posting_date between %(tu)s and %(den)s group by d.item_code""",
 		{"kho": tuple(kho), "tu": tu, "den": den}, as_dict=True)
 	from vagabond.nhat_ky_dong_bo import DT
-	cuoi = frappe.get_all(DT, filters={"nhip": NHIP, "doi_tuong": "Luot", "ma_don": ["between", [str(tu), str(den)]]},
+	cuoi = frappe.get_all(DT, filters={"nhip": NHIP, "doi_tuong": "Luot", "ten_doi_tuong": ["between", [str(tu), str(den)]]},
 		fields=["ma_don"], order_by="ma_don desc", limit_page_length=1)
 	chua = {}
 	if cuoi:

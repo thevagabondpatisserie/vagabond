@@ -159,3 +159,44 @@ def _tin():
 def _lich():
 	from vagabond import hooks
 	dung("có lịch", "vagabond.may_ghi_sx.xep" in hooks.scheduler_events["cron"]["35 23 * * *"])
+
+
+@ca("v1134 chạy lại trong cùng ngày: báo cáo chỉ đọc lỗi của lượt cuối, vẫn cộng các kho trong lượt đó")
+def _nhat_ky_theo_luot():
+	from vagabond import nhat_ky_dong_bo as nk
+	kho, luc = [], [0]
+
+	def ghi(nhip, ma_don, doi_tuong, ten, viec, truong="", cu="", moi="", can=0, ghi_chu=""):
+		kho.append(NS(nhip=nhip, ma_don=ma_don, doi_tuong=doi_tuong, ten_doi_tuong=ten, gia_tri_moi=str(moi), ghi_chu=ghi_chu))
+
+	def lay(dt, filters=None, order_by="", limit_page_length=0, **k):
+		def dat(d):
+			for o, v in filters.items():
+				x = getattr(d, o)
+				if not (v[1][0] <= x <= v[1][1] if isinstance(v, list) else x == v):
+					return False
+			return True
+		ra = [d for d in kho if dat(d)]
+		if order_by.endswith("desc"):
+			ra.sort(key=lambda d: getattr(d, order_by.split()[0]), reverse=True)
+		return ra[:limit_page_length or None]
+
+	def gio():
+		luc[0] += 1
+		from datetime import datetime
+		return datetime(2026, 12, 28, 23, 35, luc[0])
+
+	def thieu():
+		return [(x["ma"], x["sl"]) for x in M.cho_bao_cao("2026-12-28", "2026-12-28")["chua"]]
+	thieu_2_kho = {"da": {}, "hd": 0, "chua": {("B", SALES): {"so": 2, "ly_do": "x"}, ("B", D1): {"so": 3, "ly_do": "y"}}}
+	with um.patch.object(nk, "ghi", ghi), um.patch.object(M.frappe, "get_all", lay), um.patch.object(M, "now_datetime", gio), \
+			um.patch.object(M, "moc", lambda: date(2026, 12, 28)), um.patch.object(tb, "tat_ca_kho_diem", lambda: DIEM), \
+			um.patch.object(M, "getdate", lambda x: date.fromisoformat(str(x))), \
+			um.patch.object(M.frappe, "db", NS(sql=lambda *a, **k: [])), \
+			um.patch.object(M.frappe, "get_cached_value", lambda *a, **k: "Cái", create=True):
+		M._ghi_nhat_ky("2026-12-28", thieu_2_kho)
+		la("cộng hai kho", thieu(), [("B", 5.0)])
+		M._ghi_nhat_ky("2026-12-28", thieu_2_kho)
+		la("chạy lại vẫn thiếu: không cộng đôi", thieu(), [("B", 5.0)])
+		M._ghi_nhat_ky("2026-12-28", {"da": {("B", SALES): 5}, "hd": 1, "chua": {}})
+		la("lượt cuối đủ: hết thiếu", thieu(), [])

@@ -149,11 +149,22 @@ def _thieu_nvl():
 	r = M.cho_bao_cao(today(), today())
 	la("báo cáo: đã ghi", [(x["ma"], float(x["sl"])) for x in r["da"] if x["ma"] == w.tp], [(w.tp, 1.0)])
 	la("báo cáo: chưa ghi", [(x["ma"], x["sl"]) for x in r["chua"] if x["ma"] == w.tp], [(w.tp, 1.0)])
+	# Chạy lại trong ngày: vẫn thiếu thì báo cáo không cộng đôi.
+	M.chay(chi_hd=[hd.name], dem={}, commit=False)
+	r = M.cho_bao_cao(today(), today())
+	la("chạy lại vẫn thiếu: vẫn báo 1", [(x["ma"], x["sl"]) for x in r["chua"] if x["ma"] == w.tp], [(w.tp, 1.0)])
 	from vagabond import tin_hao_hut as th
 	d = th._doc_du_lieu(today(), today())
 	dung("BC18 có dòng máy chưa ghi đủ", any(x["muc"] == th.MUC_MAY for x in th.dong_bao_cao(d, today())))
 	dung("bánh máy ghi không bị nhắc thiếu lệnh", w.tp in d["da_lam"])
 	la("phiếu máy ghi không bị xét là bếp không cân", [x for x in d["phieu"] if x["kho"] in (w.kho_tp, w.bep)], [])
+	# Nhập đủ nguyên liệu rồi chạy lại: hết thiếu, lỗi của lượt trước không còn trong báo cáo.
+	_nhap(w.ct, w.bep, w.nvl, 260)
+	kq = M.chay(chi_hd=[hd.name], dem={}, commit=False)
+	la("ghi nốt 1: %r" % kq.get("chua"), kq.get("da"), {k: 1.0})
+	r = M.cho_bao_cao(today(), today())
+	la("báo cáo hết dòng thiếu", [x for x in r["chua"] if x["ma"] == w.tp], [])
+	la("báo cáo: đã ghi 2", [float(x["sl"]) for x in r["da"] if x["ma"] == w.tp], [2.0])
 
 
 @ca("v1134 chưa đặt ngày thì không ghi gì; đặt rồi thì hoá đơn trước ngày đó không được làm bù, không lấy bánh máy ghi; bấm tay vẫn trừ")
