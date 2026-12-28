@@ -31744,13 +31744,13 @@ function vdKhoiDoi(x, coNut) {
 }
 /* Khách xác nhận trước khi giao. x là ô xn máy chủ tính (hoi_truoc_giao_thuan.kem_xn), màn không tự suy. */
 var VD_XN = {
-  dung_gio: ['#15803d', '✅ Khách đã xác nhận'], nguoi_khac: ['#15803d', '✅ Nhờ nhận hộ'], da_xep: ['#15803d', '✅ Đã sắp xếp'],
+  dung_gio: ['#15803d', '✅ Khách đồng ý giao'], nguoi_khac: ['#15803d', '✅ Nhờ nhận hộ'], da_xep: ['#15803d', '✅ Đã sắp xếp'],
   da_hoi: ['#a16207', '⏳ Chưa trả lời'], khong_nhan: ['#a16207', '📞 Cần gọi khách'], xin_doi: ['#b42318', '🔁 Khách xin đổi']
 };
 /* THUẦN: các dấu [màu, chữ] của một đơn, dùng chung cho Vận đơn và Đơn hàng. */
 function vdDauXn(x) {
   var t = [];
-  if (x && VD_XN[x.k]) t.push([VD_XN[x.k][0], VD_XN[x.k][1] + (x.k === 'dung_gio' && x.kenh ? ' qua ' + h(x.kenh) : '')]);
+  if (x && VD_XN[x.k]) t.push(VD_XN[x.k]);
   if (x && x.thieu_sdt) t.push(['#b42318', '📞 Thiếu số ĐT']);
   if (x && x.thieu_dat) t.push(['#b42318', '🎁 Chỉ có số nhận']);
   return t;

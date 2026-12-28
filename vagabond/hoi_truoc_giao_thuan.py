@@ -252,8 +252,6 @@ def kem_xn(vd):
 	ra = {"k": k, "thieu_sdt": 1 if thieu else 0}
 	if thieu_dat:
 		ra["thieu_dat"] = 1
-	if k == "dung_gio":
-		ra["kenh"] = vd.get("xn_kenh") or ""
 	if k == "xin_doi":
 		ra.update({"nd": vd.get("xn_noi_dung") or "", "luc": str(vd.get("xn_luc") or "")})
 	if k == "nguoi_khac":

@@ -142,7 +142,7 @@ def _gui_chat(d, vd, link, khoa):
 
 
 def _kenh_chat(ht):
-	"""Tên kênh của khung chat để ghi lên dấu xác nhận; Zalo cá nhân hay Zalo của tiệm đều là Zalo."""
+	"""Tên kênh của khung chat để ghi vào Vận đơn, tra khi khách nói không nhận được tin; Zalo cá nhân hay Zalo của tiệm đều là Zalo."""
 	from vagabond import hop_thu_khach
 
 	k = frappe.db.get_value(hop_thu_khach.DT_HT, ht, "kenh") or ""

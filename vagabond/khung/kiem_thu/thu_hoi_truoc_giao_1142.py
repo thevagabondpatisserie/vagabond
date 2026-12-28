@@ -161,7 +161,7 @@ def _whatsapp():
 		la("Zalo hỏng cả lượt mã %s: chờ, không sang WhatsApp" % ma, chay(ma)[:2], ("cho", 0))
 	r = chay(0)
 	la("Zalo gửi được thì thôi", (r[:2], r[6]), (("gui", 0), "Zalo"))
-	la("app nhận tên kênh khi khách xác nhận", H.kem_xn(_vd(xn_tt=H.DUNG_GIO, xn_dau=H.dau(_vd()), xn_kenh="Zalo")), {"k": "dung_gio", "thieu_sdt": 0, "kenh": "Zalo"})
+	la("app không nhận tên kênh", H.kem_xn(_vd(xn_tt=H.DUNG_GIO, xn_dau=H.dau(_vd()), xn_kenh="Zalo")), {"k": "dung_gio", "thieu_sdt": 0})
 	la("đơn chỉ có số người nhận", chay(-118, v=_vd(sdt="0900000002", sdt_nhan="0900000002", sdt_dat=""))[:2], ("khong_kenh", 0))
 
 	ten, comp = kk.tham_so_wa("hoi_giao", H.gia_tri_zalo(_vd(tien_thu_ho=780000), MA))
@@ -460,12 +460,12 @@ def _dau_app():
 	dau = src[src.index("var VD_XN = {"):]
 	ma = ("var h=function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\"/g,'&quot;')};" + dau[:dau.index("};") + 2]
 		+ "".join(u._ham_js(src, x) for x in ("vdDauXn", "vdChipXn", "vdCanGoi", "vdKhoiXn")) +
-		"process.stdout.write(JSON.stringify({kenh:['Zalo','WhatsApp'].map(function(k){return vdChipXn({k:'dung_gio',kenh:k})}),trong_chip:vdChipXn(null),chu:['dung_gio','nguoi_khac','da_xep','da_hoi','khong_nhan','xin_doi',''].map(function(k){return vdDauXn({k:k}).map(function(x){return x[1].replace(/^\\S+ /,'')}).join()}),"
+		"process.stdout.write(JSON.stringify({chip:vdChipXn({k:'dung_gio'}),trong_chip:vdChipXn(null),chu:['dung_gio','nguoi_khac','da_xep','da_hoi','khong_nhan','xin_doi',''].map(function(k){return vdDauXn({k:k}).map(function(x){return x[1].replace(/^\\S+ /,'')}).join()}),"
 		"thieu:vdDauXn({k:'',thieu_sdt:1}).length,qua:[vdDauXn({k:'khong_nhan',thieu_dat:1}).map(function(x){return x[1].replace(/^\\S+ /,'')}).join(),vdKhoiXn({k:'khong_nhan',thieu_dat:1},false),vdKhoiXn({k:'khong_nhan'},false)],trong:vdDauXn(null).length,goi:['da_hoi','khong_nhan','dung_gio','xin_doi'].map(function(k){return vdCanGoi({k:k})}),"
 		"sales:vdKhoiXn({k:'xin_doi',nd:'<b>17h',luc:'L1'},true),giao:vdKhoiXn({k:'xin_doi',nd:'x',luc:'L1'},false),ho:vdKhoiXn({k:'nguoi_khac',ten:'Mẫu',sdt:'0900000009'})}))")
 	k = u._node(ma)
-	la("chữ trên dấu", k["chu"], ["Khách đã xác nhận", "Nhờ nhận hộ", "Đã sắp xếp", "Chưa trả lời", "Cần gọi khách", "Khách xin đổi", ""])
-	la("ghi rõ kênh (anh Việt 28/12/2026)", ["Khách đã xác nhận qua Zalo<" in k["kenh"][0], "Khách đã xác nhận qua WhatsApp<" in k["kenh"][1], k["trong_chip"]], [True, True, ""])
+	la("chữ trên dấu", k["chu"], ["Khách đồng ý giao", "Nhờ nhận hộ", "Đã sắp xếp", "Chưa trả lời", "Cần gọi khách", "Khách xin đổi", ""])
+	la("chip không ghi kênh (anh Việt 28/12/2026 23:58)", ["Khách đồng ý giao<" in k["chip"], k["trong_chip"]], [True, ""])
 	la("đơn chỉ có số người nhận", (k["qua"][0], "đừng gọi người nhận" in k["qua"][1], k["qua"][2]), ("Cần gọi khách,Chỉ có số nhận", True, ""))
 	la("dài tối đa 16 ký tự", [x for x in k["chu"][1:] if len(x) > 16], [])
 	la("thiếu số, trống, cần gọi", (k["thieu"], k["trong"], k["goi"]), (1, 0, [True, True, False, False]))

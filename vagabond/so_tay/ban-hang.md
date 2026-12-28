@@ -4374,7 +4374,7 @@ Từ 16h hôm trước hoặc sáng ngày giao, hệ thống nhắn người đ�
 
 | Dấu trên danh sách món | Nghĩa là |
 |---|---|
-| Khách đã xác nhận qua Zalo | Đúng giờ, địa chỉ: khỏi gọi |
+| Khách đồng ý giao | Đúng giờ, địa chỉ: khỏi gọi |
 | Chưa trả lời | Đã nhắn mà khách chưa bấm |
 | Cần gọi khách | Hệ thống chưa nhắn được |
 | Khách xin đổi | Khách muốn đổi giờ hoặc địa chỉ |

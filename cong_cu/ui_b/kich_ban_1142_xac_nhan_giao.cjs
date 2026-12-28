@@ -5,7 +5,7 @@
  * Hai cảnh giao-hang-*: chạy thêm --vai giao-hang (Sales mở Vận đơn thì vào màn Đơn hàng).
  */
 'use strict';
-var XN = [{ k: 'xin_doi', nd: 'Giao sau 17h, để ở sảnh A giúp', luc: '2026-11-20 08:40:00' }, { k: 'nguoi_khac', ten: 'Nguyễn Văn Mẫu', sdt: '0900000009' }, { k: 'da_hoi' }, { k: 'dung_gio', kenh: 'Zalo' }, { k: 'dung_gio', kenh: 'WhatsApp' }, { k: '', thieu_sdt: 1 }];
+var XN = [{ k: 'xin_doi', nd: 'Giao sau 17h, để ở sảnh A giúp', luc: '2026-11-20 08:40:00' }, { k: 'nguoi_khac', ten: 'Nguyễn Văn Mẫu', sdt: '0900000009' }, { k: 'da_hoi' }, { k: 'dung_gio' }, { k: 'dung_gio' }, { k: '', thieu_sdt: 1 }];
 var TEN = ['Ngọc Lan', 'Thu Hà', 'Quốc Bảo', 'Mai Phương', 'Thanh Trúc', 'Đức Minh'];
 var VD = XN.map(function (x, i) {
   return { name: 'VD-THU-' + i, ma_don: 'VGB2611D000' + i, khach: TEN[i], sdt: x.thieu_sdt ? '' : '090000000' + i, kenh: 'Shipper nội bộ', trang_thai: 'Đang giao', shipper: 'thu.nghiem@vagabond.thu',
