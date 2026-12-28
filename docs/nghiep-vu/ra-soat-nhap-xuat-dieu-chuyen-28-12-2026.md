@@ -73,13 +73,14 @@ Dòng cuối là hàng đang đi trên đường: 08:00 phiếu chuyển 10 ghi 
 
 Phần thiếu ở kho đi: giao 10 mà chỉ 8 rời kho, đếm sau giờ lập phiếu ra 12 thì giữ 12, không cộng lại 2. Kho đi chưa đếm lại thì cộng lại 2. Phần thất lạc trên đường, hoặc sau này mới tìm thấy, là việc đối chiếu của thủ kho.
 
-**Khi không biết giờ hàng về (nhập mua).** Không dựa vào giờ soạn nháp. Máy xem lần đếm gần nhất kể từ ngày đặt đơn: lần đếm đó không ra dư món này so với sổ thì hàng chưa nằm trong số đếm, ghi bình thường. Có ra dư thì màn nhận hỏi một câu: "Lần đếm lúc 10:00 đã gồm hàng này chưa?" với hai nút Đã gồm, Chưa gồm. Chưa trả lời thì vẫn nhận được hàng, phiếu vào việc chờ đối chiếu.
+**Khi không biết giờ hàng về (nhập mua).** Không dựa vào giờ soạn nháp, cũng không suy từ chênh lệch của lần đếm: sổ 100, thực còn 80, nhập 10 chưa ghi mà đếm ra 90 thì lần đếm vẫn báo thiếu dù đã gồm 10 món đó. Có món nào trên phiếu được đếm từ ngày đặt đơn tới lúc bấm nhận thì màn nhận hỏi một câu cho cả chuyến: "Hàng này về trước hay sau lần đếm lúc 10:00?" với hai nút Trước lần đếm, Sau lần đếm. Chưa trả lời thì vẫn nhận được hàng, phiếu vào việc chờ đối chiếu. Không có lần đếm nào trong khoảng đó thì không hỏi.
 
 Ca kiểm bench phải có đủ, kèm đối chiếu sổ cái và gửi lại lần hai:
 - phiếu trả thiếu: chỉ kho nhận đã đếm, chỉ kho đi đã đếm, cả hai, không kho nào;
 - đếm lúc hàng đang đi: nhận 8 ra tồn 8, nhận đủ 10 ra tồn 10, kho đi xét riêng;
 - hàng về 09:00, đếm 10:00 đã gồm, bấm nhận 11:00: tồn không cộng thêm, kể cả khi soạn nháp sau lần đếm;
-- đếm 10:00, hàng về 10:30, bấm nhận 11:00: tồn cộng đủ.
+- đếm 10:00, hàng về 10:30, bấm nhận 11:00: tồn cộng đủ;
+- sổ 100, thực còn 80, nhập 10 chưa ghi, đếm 90: hàng về trước lần đếm thì giữ 90, về sau thì thành 100; thử cả nhận một phần, đối chiếu tồn, giá trị kho và công nợ.
 
 Hàng di chuyển trước mốc đếm thì số lượng tồn không được đổi thêm. Phần tiền (giá vốn, công nợ nhà cung cấp) vẫn phải ghi đúng, và cách ghi phải có ca bench đối chiếu sổ cái trước khi dùng. Cùng ngày với lần đếm thì so theo giờ; chứng từ không có giờ thì máy nêu ra để người xem, không tự đoán.
 
