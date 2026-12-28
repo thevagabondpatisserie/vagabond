@@ -32,10 +32,18 @@ python -m pip install 'frappe-bench @ git+https://github.com/frappe/bench.git@c9
 npm install --global yarn@1.22.22
 nguon="$RUNNER_TEMP/vgb-core"
 mkdir -p "$nguon"
-git clone --branch version-16 --single-branch https://github.com/frappe/frappe.git "$nguon/frappe"
-git -C "$nguon/frappe" checkout -b vgb-pinned f33ac3f00ab818e21b25ddbec93efb653fd9aa1b
-git clone --branch version-16 --single-branch https://github.com/frappe/erpnext.git "$nguon/erpnext"
-git -C "$nguon/erpnext" checkout -b vgb-pinned de591661b9ba0bd3f62ac25b99b5c85c723515f6
+# #1120: chỉ tải đúng một bản đã ghim, không tải cả lịch sử (hai lần clone đầy đủ tốn khoảng 95 giây).
+# SHA vẫn do git kiểm nội dung, nên bản tải về không thể khác bản đã ghim.
+tai_nguon() {
+  git init -q -b vgb-pinned "$nguon/$1"
+  git -C "$nguon/$1" remote add origin "https://github.com/frappe/$1.git"
+  git -C "$nguon/$1" fetch -q --depth 1 origin "$2"
+  git -C "$nguon/$1" reset -q --hard "$2"
+}
+tai_nguon frappe f33ac3f00ab818e21b25ddbec93efb653fd9aa1b &
+tai_frappe=$!
+tai_nguon erpnext de591661b9ba0bd3f62ac25b99b5c85c723515f6
+wait "$tai_frappe"
 bench init "$VGB_BENCH" --python "$(command -v python)" --frappe-path "$nguon/frappe" --frappe-branch vgb-pinned --skip-assets --skip-redis-config-generation --no-backups
 cd "$VGB_BENCH"
 bench set-config -g redis_cache redis://127.0.0.1:6379/0
