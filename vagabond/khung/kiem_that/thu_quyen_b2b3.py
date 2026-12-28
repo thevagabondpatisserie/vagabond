@@ -275,15 +275,15 @@ def khsx():
 def ingiay():
     from vagabond import giay_bep as g,cong_thuc as ct
     with _nguoi_thu() as w:
-        frappe.set_user('Administrator');tag='B2B3-IG-'+frappe.generate_hash(length=10)
+        frappe.set_user('Administrator');tag='B2B3-IG-'+frappe.generate_hash(length=10);mon=[]
         for i,x in enumerate(('A','B')):
             _chi_mua_fixture('Company',tag+x,company_name=tag+x,abbr=tag[-5:]+x,default_currency='VND')
             from vagabond.khung.kiem_that.thu_giay_bep_929 import _ma_btp
-            ma=_ma_btp()
+            ma=_ma_btp();mon.append(ma)
             _chi_mua_fixture('Item',ma,item_name='Kem thử '+x,item_group='Products',stock_uom='Gram',disabled=0)
             _chi_mua_fixture('BOM',tag+x,item=ma,company=tag+x,uom='Gram',quantity=100,is_active=1,is_default=1,docstatus=1)
         w=_nguoi_cong_ty(w,tag)
-        with _policy(w,['INGIAY'],scope=['INGIAY']),_dem(),_chi_mua_doc_rieng({'BOM':[tag+'A',tag+'B']}):
+        with _policy(w,['INGIAY'],scope=['INGIAY']),_dem(),_chi_mua_doc_rieng({'BOM':[tag+'A',tag+'B'],'Item':mon}):
             r=g.danh_sach_btp()['ds'];nen.la('một công thức công ty A',len(r),1)
             nen.dung('đọc bản giấy',bool(g.tep_in('so_lenh')['html']))
             _chi_mua_chan(ct.tao_moi,'MON-THU',1)
@@ -441,7 +441,7 @@ def po():
         _chi_mua_fixture('File',tag,file_name=tag+'.txt',file_url='/private/files/'+tag+'.txt',is_private=1,
             attached_to_doctype='Purchase Order',attached_to_name=tag+'A')
         w=_nguoi_cong_ty(w,tag)
-        with _policy(w,['PO'],scope=['PO']),_dem(),_chi_mua_doc_rieng({'Purchase Order':[tag+'A',tag+'B']}):
+        with _policy(w,['PO'],scope=['PO']),_dem(),_chi_mua_doc_rieng({'Purchase Order':[tag+'A',tag+'B'],'Purchase Order Item':[tag+'-D-A',tag+'-D-B'],'Item':[tag]}):
             r=m.ds_po(0);nen.la('chỉ công ty A',[d['name'] for d in r['don']],[tag+'A'])
             r=m.xem_po(tag+'A');nen.la('đọc số lượng thật',(r['mon'][0]['sl'],r['mon'][0]['da_nhan'],r['mon'][0]['con_lai']),(10,3,7))
             nen.dung('không giá/hồ sơ/người lập',not {'tong','ho_so','owner','hoa_don','phieu_nhap','gui_thu','ghi_chu'} & set(r))
