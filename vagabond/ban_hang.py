@@ -4230,16 +4230,18 @@ def dem_don_treo(so_ngay=14):
 	return {"so": frappe.db.count("Sales Invoice", _loc_don_treo(so_ngay)), "so_ngay": int(so_ngay or 14)}
 
 
-def _quet_don_treo(so_ngay=14):
+def _quet_don_treo(so_ngay=14, chi_don=None):
 	"""Cac don Pancake con nhap trong so_ngay ngay gan day, kem ly do.
 
 	KHONG lay hoa don tam tinh (phieu giu mon, khach chua tra tien) va
 	khong lay don da huy mem. Bo loc o _loc_don_treo, dung chung voi
 	dem_don_treo.
+
+	chi_don: chỉ đọc các đơn có tên này, lọc ngay trong truy vấn (ca kiểm không đọc đơn thật, #592).
 	"""
 	ds = frappe.db.get_all(
 		"Sales Invoice",
-		filters=_loc_don_treo(so_ngay),
+		filters=_loc_don_treo(so_ngay) | ({} if chi_don is None else {"name": ["in", list(chi_don) or [""]]}),
 		fields=[
 			"name", "posting_date", "grand_total", "customer",
 			"custom_nguon", "custom_pancake_display_id",
@@ -4420,8 +4422,8 @@ def tu_keo_don_hom_truoc(chi_don=None):
 		except Exception:
 			khach_le = ""
 		hom_nay = nowdate()
-		cho = {r.name: r for r in _quet_don_treo(SO_NGAY_KEO)
-			if (chi_don is None or r.name in chi_don) and _duoc_tu_keo(r, hom_nay, khach_le)}
+		cho = {r.name: r for r in _quet_don_treo(SO_NGAY_KEO, chi_don)
+			if _duoc_tu_keo(r, hom_nay, khach_le)}
 		if not cho:
 			return None
 		ket = _keo_va_xep(list(cho), "đơn hôm trước đã đủ điều kiện", "máy tự chuyển", "keo-tu-dong",

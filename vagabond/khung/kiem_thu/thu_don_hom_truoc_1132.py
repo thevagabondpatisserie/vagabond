@@ -72,7 +72,7 @@ def _chay(treo, bat=1, hong=(), chi_don=None):
 		get_traceback=lambda: "vet", db=NS(commit=lambda: None, rollback=lambda: None), utils=NS(get_url=lambda d: "https://x" + d))
 	g = _g()
 	g.update(frappe=f, cint=lambda x: int(x or 0), flt=float, nowdate=lambda: NAY, now_datetime=lambda: datetime(2026, 12, 28, 7, 35),
-		cfg=lambda: {"tu_ghi_so_bat": bat}, _khach_le=lambda: "LE", _quet_don_treo=lambda n: treo, giau_khoa=lambda x: x,
+		cfg=lambda: {"tu_ghi_so_bat": bat}, _khach_le=lambda: "LE", _quet_don_treo=lambda n, chi=None: [r for r in treo if chi is None or r.name in chi], giau_khoa=lambda x: x,
 		_tien=lambda x: "%d" % x, loi_gian=NS(ghi=lambda t, n, fr=None: so.loi.append(t)),
 		hddt_cho_xuat=NS(xuat_ngay_cu_truoc=lambda: True), _doi_ngay_ban_nhap=doi_ngay,
 		_xep_ghi_so=lambda ds, ngay, cho_xuat=True, nguon="": so.xep.append((list(ds), ngay, cho_xuat, nguon)) or len(ds))
@@ -120,6 +120,21 @@ def _tran():
 	dung("chỉ báo số đơn và số tiền chuyển được", "40 đơn" in so.tin[0][0][2] and ", 4000000 đ" in so.tin[0][0][2])
 	so = _chay([_don("H")], hong=["H"])
 	la("hỏng hết thì không báo đã chuyển", so.tin, [])
+
+
+@ca("v1132 phạm vi đơn (Codex #1113): chi_don lọc ngay trong truy vấn, đơn ngoài không bị đọc cả SePay; lịch thật không giới hạn")
+def _pham_vi():
+	for chi, mong in ((None, None), (["A"], ["in", ["A"]]), ([], ["in", [""]])):
+		loc, sepay = [], []
+
+		def get_all(dt, filters=None, **kw):
+			loc.append(filters)
+			return [_don("A")]
+		g = dict(frappe=NS(db=NS(get_all=get_all)), _loc_don_treo=lambda n: {"docstatus": 0}, getdate=_ngay, nowdate=lambda: NAY, flt=lambda x: float(x or 0),
+			cfg=lambda: NS(pancake_shop_id="1"), _sepay_theo_don=lambda s, ds: sepay.append(list(ds)) or {}, _gan_can_ck=lambda ds: None,
+			_ly_do_treo=lambda r, s: "san_sang", LY_DO_TREO={}, )
+		nap("_quet_don_treo", g)(14, chi)
+		la("bộ lọc %r" % (chi,), (loc[0].get("name"), loc[0]["docstatus"], sepay), (mong, 0, [["A"]]))
 
 
 @ca("v1132 lịch: chạy sau chuông 07:30, trước bản tin kế toán 22:00 và chuỗi 23:00; tin vào bản tin, không báo khẩn")

@@ -85,6 +85,17 @@ def _ghi_so_that():
 	la("không thêm dòng sổ cái", len(_gl(hd)), len(so))
 
 
+@ca("v1132 bench: đơn ngoài phạm vi của ca không bị đọc, kể cả phần SePay (Codex #1113)")
+def _pham_vi():
+	trong, ngoai = _don(), _don()
+	hoi, goc = [], ban_hang._sepay_theo_don
+	with patch.object(ban_hang, "_sepay_theo_don", lambda shop, ds: hoi.append(list(ds)) or goc(shop, ds)):
+		ket, _ = _chay([trong])
+	la("chỉ hỏi SePay cho đơn của ca", hoi, [[trong.custom_pancake_display_id]])
+	la("chỉ chuyển đơn của ca", ket["keo"], [trong.name])
+	la("đơn ngoài đứng yên", str(frappe.db.get_value("Sales Invoice", ngoai.name, "posting_date")), str(QUA))
+
+
 @ca("v1132 bench: đơn chưa thấy tiền, đơn hôm nay, đơn tạm tính, đơn huỷ, đơn bán quá 14 ngày và khi tắt tự ghi sổ thì đứng yên")
 def _dung_yen():
 	chua_tien, hom_nay, tam, huy, cu = _don(pt="", ma=""), _don(ngay=NAY), _don(vgb_tam_tinh=1), _don(), _don()
