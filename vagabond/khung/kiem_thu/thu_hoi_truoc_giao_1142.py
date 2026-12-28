@@ -132,30 +132,35 @@ def _app():
 class Moi:
 	"""Một Vận đơn giả; ghi lại lượt khoá, lượt ghi, lượt gửi."""
 
-	def __init__(self, vd, chat="HT-1", kq="gui", zalo=0, mau_ok=1, giua=None, ra=0, them=()):
+	def __init__(self, vd, chat="HT-1", kq="gui", zalo=0, mau_ok=1, giua=None, tin=None, them=()):
 		self.ds = {v.name: v for v in (vd,) + tuple(them)}
-		self.ra = ra
+		self.tin, self.gio, self.token_hong = dict(tin or {}), CHIEU, 0
 		self.vd, self.chat, self.kq, self.zalo, self.mau_ok, self.giua = vd, chat, kq, zalo, mau_ok, giua
 		self.gui_chat, self.gui_zalo, self.viec, self.khoa = [], [], [], 0
 		self.cho_luu, self.gui_khi_chua_luu = False, 0
 
 	def __enter__(self):
-		from vagabond import hop_thu_don, lib, theo_doi_giao, tin_tu_dong, zalo
+		from vagabond import hop_thu_don, hop_thu_khach, lib, theo_doi_giao, tin_tu_dong, zalo
 
 		def gv(dtp, ten, cot, as_dict=False, for_update=False, **k):
+			if dtp == hop_thu_khach.DT_TIN:
+				return self.tin.get(ten["khoa_gui"])
 			if dtp != "Van Don":
 				return D(ma_don="VGB2612E0042")
 			self.khoa += 1 if for_update else 0
 			return D(self.ds[ten])
 
-		def sv(dtp, ten, gt, **k):
+		def sv(dtp, ten, gt, *a, **k):
+			if dtp == hop_thu_khach.DT_TIN:  # nhả khoá gửi
+				self.tin = {x: y for x, y in self.tin.items() if y.name != ten}
+				return
 			self.ds[ten].update(gt)
 			self.cho_luu = True
 
 		def luu():
 			self.cho_luu = False
 
-		db = types.SimpleNamespace(get_value=gv, set_value=sv, commit=luu, exists=lambda dtp, loc: self.ra if loc.get("chieu") == "Ra" else 1, rollback=lambda: None)
+		db = types.SimpleNamespace(get_value=gv, set_value=sv, commit=luu, rollback=lambda: None)
 		gia = types.SimpleNamespace(db=db, get_all=lambda *a, **k: [D(v) for v in self.ds.values()], utils=types.SimpleNamespace(add_days=lambda d, n: d + dt.timedelta(days=n)), log_error=lambda **k: self.viec.append("loi"), get_traceback=lambda: "",
 			enqueue=lambda m, **k: self.viec.append((m, k["name"])), throw=td757.frappe.throw)
 
@@ -164,7 +169,13 @@ class Moi:
 			self.gui_khi_chua_luu += 1 if self.cho_luu else 0
 			if self.giua:
 				self.giua(self.vd)
-			return self.kq
+			# Giống gui_su_kien thật: khoá đã có dòng thì da_co; kênh từ chối và chưa rõ đều trả "loi".
+			if khoa in self.tin:
+				return "da_co"
+			chieu, tt, tra = {"gui": ("Ra", "Đã gửi", "gui"), "chan": ("Nội bộ", "Đã nhận", "chan"), "tu_choi": ("Ra", "Lỗi", "loi"),
+				"loi": ("Ra", "Chưa rõ", "loi")}[self.kq]
+			self.tin[khoa] = D(name="T%d" % len(self.gui_chat), chieu=chieu, trang_thai=tt, loi="", luc=self.gio)
+			return tra
 
 		def gz(c, so, mau, data, vet):
 			self.gui_zalo.append((so, data))
@@ -172,10 +183,10 @@ class Moi:
 
 		ts = [{"name": x, "type": "STRING", "maxLength": 60, "require": True} for x in ("ma_don", "khung_gio", "ma_theo_doi")]
 		self.dong = ""
-		self.p = [um.patch.object(G, "frappe", gia), um.patch.object(G, "_chat_dong", lambda h, c: self.dong), um.patch.object(G, "now_datetime", lambda: CHIEU),
+		self.p = [um.patch.object(G, "frappe", gia), um.patch.object(G, "_chat_dong", lambda h, c: self.dong), um.patch.object(G, "now_datetime", lambda: self.gio), um.patch.object(G, "get_datetime", lambda x: x),
 			um.patch.object(tin_tu_dong, "don_cua_van_don", lambda v: D(name="DN-1", hoi_thoai=self.chat, ma_don="VGB2612E0042") if self.chat else None),
 			um.patch.object(hop_thu_don, "da_huy", lambda x: False), um.patch.object(tin_tu_dong, "gui_su_kien", chat),
-			um.patch.object(zalo, "doc_mau", lambda m: {"ok": self.mau_ok, "tham_so": ts, "loi": "hỏng"}), um.patch.object(zalo, "gui_mau", gz),
+			um.patch.object(zalo, "doc_mau", lambda m: {"ok": self.mau_ok, "tham_so": ts, "loi": "hỏng"}), um.patch.object(zalo, "gui_mau", gz), um.patch.object(zalo, "token", lambda c: 1 / (0 if self.token_hong else 1)),
 			um.patch.object(lib, "cfg", lambda: {}), um.patch.object(theo_doi_giao, "_tim", lambda m: D(self.vd) if m == MA else None),
 			um.patch.object(theo_doi_giao, "du_lieu", lambda m: {"xn": H.khoi_trang(self.vd, CHIEU)})]
 		for x in self.p:
@@ -216,7 +227,6 @@ def _gui_kenh():
 		la("đơn đổi mà không còn kênh: không sống lại câu trả lời cũ", (G.gui("VD-1", CHIEU, True, ""), H.kem_xn(m.vd)["k"]), ("khong_kenh", "khong_nhan"))
 	with Moi(_vd(), kq="chan", zalo=0, mau_ok=0) as m:
 		la("chat chặn, Zalo chờ: vào Cần gọi khách", (G.gui("VD-1", CHIEU, True, "M1"), H.kem_xn(m.vd)["k"]), ("cho", "khong_nhan"))
-		m.kq = "da_co"  # lượt sau gặp lại khoá cũ, trong khung chat chỉ có dòng nội bộ
 		la("vẫn chưa gửi được thì không coi là đã hỏi", (G.gui("VD-1", CHIEU, True, "M1"), m.vd.xn_so_lan), ("cho", 0))
 		m.mau_ok = 1
 		la("Zalo sống lại thì gửi Zalo", (G.gui("VD-1", CHIEU, True, "M1"), len(m.gui_zalo), H.kem_xn(m.vd)["k"]), ("gui", 1, "da_hoi"))
@@ -225,7 +235,20 @@ def _gui_kenh():
 		la("khung chat đóng: không gọi gửi, vào Cần gọi khách", (G.gui("VD-1", CHIEU, True, ""), m.gui_chat, H.kem_xn(m.vd)["k"], m.vd.xn_loi), ("chan", [], "khong_nhan", m.dong))
 		m.dong = ""
 		la("khách nhắn lại, khung chat mở: hỏi được", (G.gui("VD-1", CHIEU, True, ""), len(m.gui_chat)), ("gui", 1))
-	with Moi(_vd(), kq="da_co", ra=1) as m:
+	with Moi(_vd(), kq="tu_choi") as m:
+		la("kênh chat từ chối, chưa có Zalo", (G.gui("VD-1", CHIEU, True, ""), H.kem_xn(m.vd)["k"], len(m.gui_chat)), ("chan", "khong_nhan", 1))
+		m.kq = "gui"
+		la("5 phút sau chưa thử lại chat", (G.gui("VD-1", CHIEU, True, ""), len(m.gui_chat)), ("chan", 1))
+		m.gio = CHIEU + dt.timedelta(minutes=61)
+		la("một giờ sau thử lại được", (G.gui("VD-1", CHIEU, True, ""), len(m.gui_chat), H.kem_xn(m.vd)["k"]), ("gui", 2, "da_hoi"))
+	with Moi(_vd(), kq="tu_choi") as m:
+		la("kênh chat từ chối thì sang Zalo ngay", (G.gui("VD-1", CHIEU, True, "M1"), len(m.gui_zalo)), ("gui", 1))
+	with Moi(_vd(), chat=None) as m:
+		m.token_hong = 1
+		la("không lấy được khoá Zalo: chưa gửi, thử lại", (G.gui("VD-1", CHIEU, True, "M1"), m.gui_zalo, m.vd.xn_tt), ("cho", [], ""))
+	with Moi(_vd(), tin={"td:hg:VD-1:1": D(name="T", chieu="Ra", trang_thai="Đang gửi")}) as m:
+		la("tin cũ còn Đang gửi: chưa rõ, không gửi thêm", (G.gui("VD-1", CHIEU, True, "M1"), m.gui_zalo, m.vd.xn_tt), ("loi", [], H.KHONG_NHAN))
+	with Moi(_vd(), tin={"td:hg:VD-1:1": D(name="T", chieu="Ra", trang_thai="Đã gửi")}) as m:
 		la("tin đã ra khách thật thì không gửi Zalo", (G.gui("VD-1", CHIEU, True, "M1"), m.gui_zalo), ("gui", []))
 	with Moi(_vd(), chat=None, mau_ok=0) as m:
 		la("chưa đọc được mẫu thì lượt sau thử lại", (G.gui("VD-1", CHIEU, True, "M1"), m.vd.xn_tt, m.vd.xn_so_lan), ("cho", "", 0))
