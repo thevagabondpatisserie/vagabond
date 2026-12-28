@@ -126,6 +126,17 @@ def _don_qua():
 	la("đơn gốc xoá số người đặt thì xoá theo, phản hồi thiếu ô thì giữ", ["sdt_dat" in V._giu_truong_thieu(o, {"sdt_dat": ""}, False) for o in ({"bill_phone_number": ""}, {})], [True, False])
 
 
+@ca("hỏi trước giao (Codex #1151): đơn khách tự điền mà Sales chưa xác nhận thì chưa hỏi, kể cả khi đơn chưa ghi được vào khung chat; xác nhận rồi thì hỏi")
+def _cho_sales():
+	from vagabond.thanh_toan_web_thuan import CHO_XN, DA_XN
+
+	for ten, chat in (("chưa vào khung chat", None), ("đã vào khung chat", "HT-1")):
+		for o, nen in ((CHO_XN, "huy"), (DA_XN, "gui"), ("", "gui"), (None, "gui")):
+			with Moi(_vd(pancake_id="900001"), chat=chat) as m:
+				m.web = {"900001": o}
+				la("%s, ô %r" % (ten, o), (G.gui("VD-1", CHIEU, True, "M1"), len(m.gui_zalo) + len(m.gui_chat)), (nen, 0 if nen == "huy" else 1))
+
+
 @ca("hỏi trước giao: đọc khung giờ nhiều cách ghi; dấu không đổi vì viết hoa, dấu câu, nhưng đổi khi khác giờ, ngày, địa chỉ")
 def _dau():
 	la("khung", [H.khung({"tag_gio": x}) for x in ("14h - 16h", "14:00-16:30", "9h30-11h", "15h", "", "16h - 14h")],
@@ -198,6 +209,7 @@ class Moi:
 		self.vd, self.chat, self.kq, self.zalo, self.mau_ok, self.giua = vd, chat, kq, zalo, mau_ok, giua
 		self.gui_chat, self.gui_zalo, self.viec, self.khoa = [], [], [], 0
 		self.cho_luu, self.gui_khi_chua_luu, self.du_lieu = False, 0, "{}"
+		self.web = {}  # mã Pancake của đơn web: ô chờ Sales xác nhận
 
 	def __enter__(self):
 		from vagabond import hop_thu_don, hop_thu_khach, lib, theo_doi_giao, tin_tu_dong, zalo
@@ -205,6 +217,8 @@ class Moi:
 		def gv(dtp, ten, cot, as_dict=False, for_update=False, **k):
 			if dtp == hop_thu_khach.DT_TIN:
 				return self.tin.get(ten["khoa_gui"])
+			if dtp == "Vagabond Don Web":
+				return self.web.get(ten["pancake_id"])
 			if dtp != "Van Don":
 				return D(ma_don="VGB2612E0042")
 			self.khoa += 1 if for_update else 0

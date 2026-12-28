@@ -486,7 +486,8 @@ def luu(mac_dinh=None, theo_nguon=None, rieng_don=None):
 		tk["dung"] = 1 if cint(d.get("dung") if d.get("dung") is not None else 1) else 0
 		ds.append(tk)
 	_kiem(md, ds)
-	rieng = cai()["rieng_don"] if rieng_don is None else _kiem_rieng(rieng_don, md, ds)
+	# Dãy được giữ lại cũng phải kiểm: màn cũ không gửi dãy nhưng vẫn đổi được tài khoản chung hay tài khoản điểm bán.
+	rieng = _kiem_rieng(cai()["rieng_don"] if rieng_don is None else rieng_don, md, ds)
 	chuoi = json.dumps({"mac_dinh": md, "theo_nguon": ds, "rieng_don": rieng}, ensure_ascii=False, indent=1)
 	frappe.db.set_single_value("Vagabond Settings", TRUONG, chuoi)
 	frappe.db.commit()

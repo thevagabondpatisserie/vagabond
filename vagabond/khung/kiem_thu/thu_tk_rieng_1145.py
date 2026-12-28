@@ -3,6 +3,8 @@ nhận tiền theo số, nhận nội dung bị khách sửa. Ghi thật ở kie
 
 import datetime
 import json
+import sys
+import types
 from unittest import mock
 
 from vagabond.khung.kiem_thu.nen import ca, gia_lap, la, nem
@@ -89,6 +91,34 @@ def _cau_hinh():
 		nem("sai dạng", lambda: tai_khoan._kiem_rieng("123", md, []), Exception)
 		nem("trùng tài khoản mặc định", lambda: tai_khoan._kiem_rieng("VQRQKIEM9999", md, []), Exception)
 		nem("trùng số của điểm bán", lambda: tai_khoan._kiem_rieng(A, md, [{"stk": A.lower()}]), Exception)
+
+
+@ca("v1145 màn Tài khoản bản cũ lưu không kèm dãy số riêng: dãy được giữ, nhưng tài khoản chung hay điểm bán trùng một số trong dãy thì chặn (Codex #1151)")
+def _luu_man_cu():
+	# CI không có requests nên không nạp được ban_hang thật; quyền không thuộc ca này.
+	bh = types.SimpleNamespace(_kiem_quyen=lambda *a: None)
+
+	def luu(md, ds, dau=(A, B)):
+		kho = {"v": json.dumps({"mac_dinh": {"bank": "MB", "stk": "VQRQKIEM9999", "ten": "TIEM KIEM"}, "theo_nguon": [], "rieng_don": list(dau)})}
+		with mock.patch.object(tai_khoan, "cfg_o", lambda *a, **k: kho["v"]), mock.patch.object(tai_khoan, "_doc_o", lambda: kho["v"]), \
+				mock.patch.dict(sys.modules, {"vagabond.ban_hang": bh}), mock.patch.object(tai_khoan, "_ghi_vet", lambda *a: None), \
+				mock.patch.object(tai_khoan, "danh_sach", lambda: json.loads(kho["v"])), mock.patch.object(tai_khoan.frappe, "get_roles", lambda *a: list(tai_khoan.QUYEN_SUA), create=True), \
+				mock.patch.object(tai_khoan.frappe.db, "commit", lambda: None, create=True), \
+				mock.patch.object(tai_khoan.frappe.db, "set_single_value", lambda dt, o, v, **k: kho.update(v=v), create=True):
+			return tai_khoan.luu(md, ds)
+
+	def tk(stk, **k):
+		return dict({"bank": tai_khoan.NGAN_HANG[0]["bin"], "stk": stk, "ten": "TIEM KIEM"}, **k)
+
+	la("không trùng thì giữ dãy", luu(tk("VQRQKIEM8888"), [])["rieng_don"], [A, B])
+	la("chưa khai dãy thì lưu như cũ", luu(tk("VQRQKIEM8888"), [], ())["rieng_don"], [])
+	for ten, md, ds in (("tài khoản chung", tk(A), []), ("điểm bán", tk("VQRQKIEM8888"), [tk(B, nguon="Quầy kiểm", dung=1)])):
+		try:
+			luu(md, ds)
+			loi = ""
+		except Exception as e:
+			loi = str(e)
+		la(ten + " trùng số trong dãy", "không cấp riêng cho đơn được" in loi, True)
 
 
 @ca("v1145 Đối soát chuyển khoản gọi đúng tên số riêng, tài khoản chung vẫn đứng cuối")

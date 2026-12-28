@@ -21,6 +21,7 @@ from frappe.rate_limiter import rate_limit
 from frappe.utils import cint, get_datetime, now_datetime
 
 from vagabond import hoi_truoc_giao_thuan as H
+from vagabond.thanh_toan_web_thuan import CHO_XN
 
 DT = "Van Don"
 O_MAU = H.O_MAU
@@ -54,9 +55,13 @@ def _ghi(name, gt):
 # ---------------------------------------------------------------- gửi
 
 def _don_chat(vd):
+	"""(đơn chat, không được hỏi: đơn tạm, đã huỷ, hoặc khách tự điền mà Sales chưa xác nhận)."""
 	from vagabond import hop_thu_don, tin_tu_dong
 
 	d = tin_tu_dong.don_cua_van_don(vd)
+	# Đọc thẳng đơn web: đơn form có lúc chưa ghi được vào khung chat (cùng cách tin_giao_web.gui).
+	if vd.get("pancake_id") and frappe.db.get_value("Vagabond Don Web", {"pancake_id": vd.get("pancake_id")}, "vgb_cho_xn") == CHO_XN:
+		return d, True
 	if not d:
 		return None, False
 	x = frappe.db.get_value(tin_tu_dong.DT_DON, d.name, ["tam", "huy_luc", "phieu_dat", "ma_don"], as_dict=True) or {}
