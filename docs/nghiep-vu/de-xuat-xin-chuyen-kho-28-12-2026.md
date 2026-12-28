@@ -54,7 +54,7 @@ N5 đo trên site, từ 17/12 tới 25/12: 6 phiếu trả lập nhầm, tổng 
 
 **6. Phiếu xin lặp.** Món đang chờ mà xin lại thì báo và cho gộp.
 
-**7. Nhận thiếu thì phiếu xin mở lại phần thiếu** (N6), để Kho giao bù mà cửa hàng không phải xin lại.
+**7. Nhận thiếu thì phiếu xin mở lại phần còn thiếu thật, tính ròng** (N6), để Kho giao bù mà cửa hàng không phải xin lại.
 
 **8. Chống gửi hai lần cho đường Kho** (N8), dùng lại cách của `lan_nhan`.
 
@@ -64,10 +64,21 @@ N5 đo trên site, từ 17/12 tới 25/12: 6 phiếu trả lập nhầm, tổng 
 
 **Trước khi bật lại bộ lọc N2:** xử 79 phiếu đang mở. Đóng phiếu là đổi trạng thái, không đụng sổ kho, nhưng chỉ làm sau khi anh Việt duyệt danh sách. Riêng dòng xin nhầm đơn vị phải ngoài số cần mua.
 
-## Câu hỏi cho Codex
+## Chốt thêm sau phản biện của Codex (28/12/2026)
 
-1. N5 có đúng không, còn đường nào khác gom theo mã làm mất dòng?
-2. Mục 7: nối phiếu trả vào phiếu xin bằng cách nào mà không hỏng `update_completed_qty` và trạng thái của ERPNext? Hay để phần giao bù thành số tính riêng?
-3. Mục 4: khớp sai phiếu thì gỡ thế nào? Rủi ro khoá chéo với `kho_san_xuat.gui_xin_kho_tong`, `dong_phieu_cu`?
-4. Mục 5: chỗ nào có nguy cơ tính nhu cầu hai lần?
-5. Còn lỗ hổng nào ngoài mười mục trên? Nên chia mấy PR, thứ tự nào?
+Đã đối chiếu từng góp ý với mã, cả tám đều đúng.
+
+1. **Đơn vị khi đếm (mục 0).** Đếm, gộp, trả đều tính bằng đơn vị kho (`transfer_qty`), màn chỉ quy đổi để hiện. Hiện `_lap_phieu_tra_thieu` bỏ đơn vị: giao 2 kg nhận 1 kg thì trả 1 gram. Số từ tab cũ gửi nhiều dòng cùng mã phải cộng lại, không đè. Ca kiểm: hai dòng cùng mã, đơn vị khác đơn vị kho, nhận đủ, thiếu, thừa, tab cũ.
+2. **Ngừng đường nhận cũ ở máy chủ (mục 2).** `lan_nhan.nhan_theo_phieu` chỉ còn tra lại phiếu đã ghi theo mã lần nhận. Mã chưa có phiếu thì không tạo phiếu mới, trả câu chỉ sang "Hàng chuyển về kho tôi".
+3. **Phiếu còn hiệu lực (mục 4, 5, 10).** Một hàm duy nhất trả lời phiếu xin còn hiệu lực không và còn chờ bao nhiêu. `_phieu_xin_dang_cho` (không giới hạn ngày), `_bep_dang_xin` (bảy ngày), `_hua_hom_nay` (hôm nay), danh sách của Kho, Việc cần làm và Ra ca cùng đọc hàm đó. Quá tuổi thì không tự nối nhưng nhu cầu còn nguyên cho tới khi người xin thu lại hoặc Kho báo không giao; vẫn nối tay được.
+4. **Khoá (mục 4).** Thứ tự chung: khoá tên `KHOA_XIN` nếu có, phiếu xin theo tên tăng dần, rồi dòng. Khoá xong đọc lại trạng thái và chứng từ nối. `dong_phieu_cu` hiện chọn danh sách trước, khoá sau, không đọc lại: phải sửa. Ca bench hai kết nối, cả hai thứ tự.
+5. **Chuyển nhu cầu sang kho khác (mục 5).** Đổi kho là chuyển đúng lượng của đúng dòng sang phiếu mới trong một giao dịch, phiếu gốc giảm phần đó và ghi nối. Huỷ phiếu mới thì phần đó về lại phiếu gốc.
+6. **Quyền xuất kho (mục 2, 5).** `luu_dieu_chuyen` chỉ kiểm vai, không kiểm kho phụ trách. Theo luật chỉ nhắc, không chặn: ghi giảm kho người khác giữ thì màn nhắc, phiếu lưu vết và báo người giữ kho đó. Chặn hẳn chỉ khi anh Việt chọn. Máy tự soạn phiếu từ kho khác luôn là nháp chờ người giữ kho đó ghi sổ.
+7. **Phần giao bù tính ròng (mục 7).** Còn thiếu = số xin trừ (đã giao trừ đã trả, theo phiếu trả đã ghi sổ), không âm. Xin 200, giao 250, nhận 220: trả 30, còn thiếu 0. Phiếu trả hỏng hoặc bị huỷ thì không mở lại. Số này nằm trong hàm ở mục 1, không sửa `ordered_qty` của ERPNext.
+
+## Thứ tự làm
+
+- **PR riêng, làm trước:** mục 0 kèm chốt 1.
+- **PR chính, phần nền:** mục 1, 2, 3, 7, 8, 10 và chốt 2, 3, 6, 7.
+- **PR chính, phần máy làm thay:** mục 4, 5, 6, 9 và chốt 4, 5. Dựa trên phần nền nên làm sau, cùng một PR nếu kịp một đợt.
+- **Trước khi lên app:** anh Việt duyệt danh sách phiếu cũ cần đóng.
