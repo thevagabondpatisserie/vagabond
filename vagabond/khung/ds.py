@@ -410,6 +410,10 @@ def chay(ma, day_du=0, **tham):
 
 @frappe.whitelist()
 def danh_ba():
+	return danh_ba_theo_vai(set(frappe.get_roles()))
+
+
+def danh_ba_theo_vai(vai):
 	"""Cac man da co trong khung, kem ten - de app dung menu khong phai go tay."""
 	ra = []
 	for ma in sorted(NGUON_BANG):
@@ -417,6 +421,6 @@ def danh_ba():
 			b = lay_bang(ma)
 		except Exception:
 			continue
-		if b["quyen"] & set(frappe.get_roles()):
+		if b["quyen"] & set(vai):
 			ra.append({"ma": b["ma"], "ten": b["ten"]})
 	return ra

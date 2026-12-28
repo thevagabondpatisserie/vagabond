@@ -274,10 +274,10 @@ def _vai(user=None):
 	return set(frappe.get_roles(user or frappe.session.user))
 
 
-def _bac(user=None):
+def _bac(user=None, vai=None):
 	"""(soạn, duyệt, giám đốc) của người này, đọc đúng bộ quyền của Bài đăng mạng xã hội."""
 	from vagabond import bai_dang as bd
-	v = _vai(user)
+	v = set(vai) if vai is not None else _vai(user)
 	return bool(v & set(bd.QUYEN_SOAN)), bool(v & set(bd.QUYEN_DUYET)), bd.la_giam_doc(v)
 
 
@@ -467,15 +467,15 @@ def cai_dat():
 	return ra
 
 
-def co_brief(user=None):
+def co_brief(user=None, vai=None, da_giao=None):
 	"""Ô Brief thiết kế có hiện cho người này không: 2 đang/đã được giao brief, 1 người soạn theo vai, 0 không.
 
 	v1101: trang chủ cần biết lý do. Gói Sales có Sales Manager (người soạn theo vai) nhưng anh Việt
 	chọn Sales không thấy phân hệ Marketing; người được giao brief thì vẫn thấy việc của mình."""
 	user = user or frappe.session.user
-	if frappe.db.exists(DT, {"nguoi_lam": user}):
+	if da_giao if da_giao is not None else frappe.db.exists(DT, {"nguoi_lam": user}):
 		return 2
-	return 1 if any(_bac(user)) else 0
+	return 1 if any(_bac(user, vai)) else 0
 
 
 @frappe.whitelist()

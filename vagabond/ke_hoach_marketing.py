@@ -334,9 +334,9 @@ def _b():
 	return brief_thiet_ke
 
 
-def _bac(user=None):
+def _bac(user=None, vai=None):
 	"""(soạn, giám đốc): cùng bộ quyền với Bài đăng và Brief thiết kế."""
-	soan, _duyet, gd = _b()._bac(user)
+	soan, _duyet, gd = _b()._bac(user, vai)
 	return soan or gd, gd
 
 
@@ -445,15 +445,15 @@ def cai_dat():
 	return ra
 
 
-def co_ke_hoach(user=None):
+def co_ke_hoach(user=None, vai=None, da_giao=None):
 	"""Ô Kế hoạch marketing có hiện cho người này không: 2 có việc được giao, 1 người lập theo vai, 0 không.
 
 	v1101: như brief_thiet_ke.co_brief, trang chủ chỉ cho người lập theo vai thấy ô khi thuộc nhóm
 	Marketing; người được giao việc thì luôn thấy."""
 	user = user or frappe.session.user
-	if frappe.db.exists(DT_VIEC, {"nguoi": user, "parenttype": DT}):
+	if da_giao if da_giao is not None else frappe.db.exists(DT_VIEC, {"nguoi": user, "parenttype": DT}):
 		return 2
-	return 1 if any(_bac(user)) else 0
+	return 1 if any(_bac(user, vai)) else 0
 
 
 @frappe.whitelist()

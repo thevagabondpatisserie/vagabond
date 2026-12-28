@@ -433,3 +433,8 @@
 - Đơn sỉ đã chốt ngày giao và đủ điều kiện tiền tự có đúng một vận đơn, phân công ở màn Đơn hàng. Quán điền địa chỉ giao lúc đặt, đơn sau tự điền.
 - Đơn sỉ chờ khách đồng ý ngày mới, hoặc bị rút phiếu thu, thì vận đơn tạm dừng, đủ điều kiện lại thì tự mở để phân công lại. Có hoá đơn mà vận đơn bị huỷ thì đơn vẫn Cần phân công.
 - Vận đơn đơn sỉ không thu tiền hộ: tiền theo công nợ. Ca chốt `thu_si_van_don_1102` (khung và bench).
+
+## Đánh giá Google trong phân hệ Khách hàng (anh Việt chọn trên thẻ 27/12/2026, v1127)
+- Đánh giá của khách trên Google về app và trả lời tại app. Chỗ chính là ô riêng Đánh giá Google trong phân hệ Khách hàng; bên Chat chỉ có nút mở sang.
+- Hệ thống chỉ soạn sẵn, người bấm gửi từng câu, app ghi tên người gửi. Không có đường nào tự gửi (quy định của Google).
+- Đánh giá đã trả lời thẳng trên Google thì app không đè khi người bấm chưa xem câu đó. Ca chốt `thu_danh_gia_google_1124` (khung và bench).

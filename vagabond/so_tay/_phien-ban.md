@@ -12,6 +12,25 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1130
+- Quyền theo bộ phận: soạn đề xuất và xem trước
+Mới: Cài đặt nhân sự có dòng Quyền theo bộ phận: máy soạn bảng quyền đề xuất, xem trước từng người được thêm gì, bị bớt gì. Chưa ai bị đổi quyền. | Quyền theo bộ phận: soạn đề xuất và xem trước
+
+## v1129
+- Không đổi thao tác: sửa hình ô tích bị bẹp ở màn duyệt menu bánh đặt trước
+
+## v1128
+- Khách chuyển khoản không ghi mã đơn: máy tự nối tiền vào đơn VGB
+Mới: Khách chuyển khoản mà không ghi mã đơn, máy tự nối tiền vào đơn mã VGB khi đúng số tiền và chỉ có một đơn đang chờ số đó. | Khách chuyển khoản không ghi mã đơn: máy tự nối tiền vào đơn VGB
+Việc Sales / Quầy: Mở đơn thấy dòng "Máy đã nhận" mà không phải tiền của khách này thì bấm Gỡ. | Khách chuyển khoản không ghi mã đơn: máy tự nối tiền vào đơn VGB
+
+## v1127
+- Xem và trả lời đánh giá Google
+Mới: Ô Đánh giá Google trong phân hệ Khách hàng: xem đánh giá của khách trên Google, có câu trả lời soạn sẵn, sửa rồi gửi ngay trong app. Bên Chat tư vấn khách có nút ngôi sao mở sang. | Xem và trả lời đánh giá Google
+Mới: Khách chấm từ 1 tới 3 sao thì quản lý và giám đốc nhận chuông app. | Xem và trả lời đánh giá Google
+Việc Sales / Quầy: Mỗi ngày mở Đánh giá Google, đọc câu soạn sẵn, sửa cho đúng rồi bấm Gửi lên Google. Đánh giá chỉ hiện sau khi quản trị hệ thống bấm Kết nối Google ở màn này. | Xem và trả lời đánh giá Google
+Sửa: Kết nối Google không còn bị mất mỗi khi lưu Cài đặt. | Xem và trả lời đánh giá Google
+
 ## v1126
 - Gọi khách theo Danh sách gọi của tôi
 Mới: Sales, Quầy chỉ thấy phân hệ Khách hàng. Việc Marketing (chiến dịch, tin Zalo, bài đăng, quảng cáo) nằm ở phân hệ Marketing riêng. | Gọi khách theo Danh sách gọi của tôi
