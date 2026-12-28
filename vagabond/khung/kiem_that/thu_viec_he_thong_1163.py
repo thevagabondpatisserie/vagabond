@@ -222,7 +222,12 @@ def _nguon():
 		with patch.object(xuat_kho, "_kho_phu_trach", lambda *a: [kho]), patch.object(frappe, "log_error", lambda *a, **k: loi.append(str(a[0])[-300:])):
 			x = ht.doc(r, {ma: ld[ma]}, toi, luc or get_datetime(frappe.utils.now_datetime()))
 		la("%s đọc không lỗi" % ma, loi, [])
-		return (x.get(ma) or {}).get("con") or []
+		x = x.get(ma) or {}
+		con, mo = x.get("con") or [], x.get("mo") or {}
+		if ma not in ("chot_ket", "khach_cho", "thu_mua"):
+			# Đường mở phải chỉ tới đúng các phiếu đang đếm (Codex #1161).
+			la("%s: đường mở đủ phiếu" % ma, [i["ma"] for i in mo["ds"]] if mo.get("ds") else [i for i in [mo.get("ma")] if i], con)
+		return con
 
 	def treo(ma, ten):
 		return ht.con_treo(ma, [ten])

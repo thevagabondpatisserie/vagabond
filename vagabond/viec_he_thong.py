@@ -188,6 +188,19 @@ def _boi_canh(r, user, bay_gio):
 		nay=str(bay_gio)[:10], bay_gio=bay_gio, vao=_ra_luc(r.get("vao_luc")), kho=xuat_kho._kho_phu_trach(user), vai=set(frappe.get_roles(user)))
 
 
+def _mo(loai, ds):
+	"""THUẦN: đường mở của một việc. Một phiếu thì mở thẳng, nhiều phiếu thì gửi đủ các phiếu máy đang đếm cho người ta chọn:
+	danh sách của màn chung lọc theo ngày, loại phiếu hay số dòng riêng nên có thể thiếu (Codex #1161).
+	ds: [{ma, ten, ngay, phu}], dòng mở màn khác với loai thì có loai riêng."""
+	if len(ds) == 1:
+		return {"loai": ds[0].get("loai") or loai, "ma": ds[0]["ma"]}
+	return {"loai": loai, "ma": "", "ds": ds} if ds else {"loai": loai, "ma": ""}
+
+
+def _dong_mo(ten, d, ngay="", phu="", ma_hien=""):
+	return {"ma": d.name, "ten": "%s %s" % (ten, ma_hien or d.name), "ngay": str(ngay or "")[:10], "phu": phu or ""}
+
+
 def _la_bp(b, ten):
 	return b.bo_phan.split(" - ")[0].strip() == ten
 
@@ -241,20 +254,22 @@ def _nhan_hang(b, tu):
 		return None
 	moc = b.bay_gio - datetime.timedelta(hours=tin_kho.GIO_CHUA_NHAN_TU)
 	loc = {"docstatus": 1, "purpose": xuat_kho.LOAI["chuyen"], "to_warehouse": ["in", kho], "vgb_huy": ["!=", 1]}
-	con = frappe.get_all("Stock Entry", filters=dict(loc, creation=[">=", tu], vgb_nhan_tt=["is", "not set"], **{tin_kho.MOC_GHI_SO: ["<=", moc]}),
-		pluck="name", order_by="creation asc", limit_page_length=0)
+	ds = frappe.get_all("Stock Entry", filters=dict(loc, creation=[">=", tu], vgb_nhan_tt=["is", "not set"], **{tin_kho.MOC_GHI_SO: ["<=", moc]}),
+		fields=["name", "posting_date", "from_warehouse"], order_by="creation asc", limit_page_length=0)
+	con = [d.name for d in ds]
 	co = frappe.db.count("Stock Entry", dict(loc, vgb_nhan_boi=b.user, vgb_nhan_luc=[">=", b.vao or b.nay + " 00:00:00"]))
-	return {"con": con, "mo": {"loai": "nhan_hang", "ma": con[0] if len(con) == 1 else ""}} if con or co else None
+	return {"con": con, "mo": _mo("nhan_hang", [_dong_mo("Phiếu chuyển", d, d.posting_date, d.from_warehouse) for d in ds])} if con or co else None
 
 
 def _giao_hang(b, tu):
 	ds = frappe.get_all("Van Don", filters={"shipper": b.user, "ngay_giao": ["between", [str(tu)[:10], b.nay]], "la_dieu_chuyen": ["!=", 1]},
-		fields=["name", "trang_thai", "ngay_giao", "creation"], limit_page_length=0)
+		fields=["name", "trang_thai", "ngay_giao", "creation", "ma_don", "khach"], order_by="ngay_giao asc", limit_page_length=0)
 	# Đơn giao đúng ngày bật thì xét cả giờ lập: đơn có từ trước lúc bật không tính (Codex #1157). Đơn đặt trước mà giao từ
 	# hôm sau trở đi thì vẫn là việc phát sinh sau lúc bật.
 	ds = [d for d in ds if str(d.ngay_giao) > str(tu)[:10] or _ra_luc(d.creation) >= _ra_luc(tu)]
 	con = [d.name for d in ds if d.trang_thai == "Đang giao"]
-	return {"con": con, "mo": {"loai": "giao_hang"}} if con or any(str(d.ngay_giao) == b.nay for d in ds) else None
+	return {"con": con, "mo": _mo("giao_hang", [_dong_mo("Đơn", d, d.ngay_giao, d.khach, d.ma_don)
+		for d in ds if d.trang_thai == "Đang giao"])} if con or any(str(d.ngay_giao) == b.nay for d in ds) else None
 
 
 def _dem_nhap(b, tu):
@@ -262,13 +277,14 @@ def _dem_nhap(b, tu):
 		return None
 	from vagabond.don_mua_cho import _loc_pn_song
 
-	ds = frappe.db.sql("""select distinct pr.name, pr.docstatus from `tabPurchase Receipt` pr left join `tabPurchase Receipt Item` i on i.parent = pr.name
+	ds = frappe.db.sql("""select distinct pr.name, pr.docstatus, pr.posting_date, pr.supplier_name from `tabPurchase Receipt` pr left join `tabPurchase Receipt Item` i on i.parent = pr.name
 		where ifnull(pr.is_return, 0) = 0""" + _loc_pn_song() + """ and pr.creation >= %(tu)s and pr.posting_date <= %(nay)s
 			and (pr.docstatus = 0 or (pr.docstatus = 1 and pr.posting_date = %(nay)s))
 			and i.warehouse in %(kho)s order by pr.name""",
 		{"tu": tu, "nay": b.nay, "kho": tuple(b.kho)}, as_dict=True)
 	con = [d.name for d in ds if not d.docstatus]
-	return {"con": con, "mo": {"loai": "nhap_kho", "ma": con[0] if len(con) == 1 else ""}} if ds else None
+	return {"con": con, "mo": _mo("nhap_kho", [_dong_mo("Phiếu nhập", d, d.posting_date, d.supplier_name)
+		for d in ds if not d.docstatus])} if ds else None
 
 
 def _soan_hang(b, tu):
@@ -276,9 +292,10 @@ def _soan_hang(b, tu):
 		return None
 	ds = frappe.get_all("Material Request", filters={"docstatus": 1, "material_request_type": "Material Transfer", "set_from_warehouse": ["in", b.kho],
 		"creation": [">=", tu], "schedule_date": ["<=", b.nay], "status": ["not in", ["Stopped", "Cancelled"]]},
-		fields=["name", "status", "schedule_date"], order_by="schedule_date asc", limit_page_length=0)
+		fields=["name", "status", "schedule_date", "set_warehouse"], order_by="schedule_date asc", limit_page_length=0)
 	con = [d.name for d in ds if d.status in CHO_SOAN]
-	return {"con": con, "mo": {"loai": "chuyen_kho", "ma": con[0] if len(con) == 1 else ""}} if con or any(str(d.schedule_date) == b.nay for d in ds) else None
+	return {"con": con, "mo": _mo("chuyen_kho", [_dong_mo("Yêu cầu", d, d.schedule_date, d.set_warehouse)
+		for d in ds if d.status in CHO_SOAN])} if con or any(str(d.schedule_date) == b.nay for d in ds) else None
 
 
 CHO_SOAN = ("Pending", "Partially Ordered")
@@ -295,13 +312,8 @@ def _xuat_nhap(b, tu):
 		order_by="creation asc", limit_page_length=0)
 	con = [d.name for d in ds]
 	co = frappe.db.count("Stock Entry", dict(loc, docstatus=1, posting_date=b.nay, modified_by=b.user))
-	if not con and not co:
-		return None
-	mo = {"loai": "xuat_kho", "ma": con[0] if len(con) == 1 else ""}
-	if len(con) > 1:
-		# Hai loại phiếu nằm ở hai danh sách khác nhau, nên gửi đúng các phiếu còn lại cho người ta chọn (Codex #1161).
-		mo["ds"] = [{"ma": d.name, "ten": "Chuyển kho" if d.purpose == "Material Transfer" else "Xuất kho", "ngay": str(d.posting_date or ""), "toi": d.to_warehouse or ""} for d in ds]
-	return {"con": con, "mo": mo}
+	return {"con": con, "mo": _mo("xuat_kho", [_dong_mo("Chuyển kho" if d.purpose == "Material Transfer" else "Xuất kho", d, d.posting_date, d.to_warehouse)
+		for d in ds])} if con or co else None
 
 
 def _khach_cho(b, tu):
@@ -330,7 +342,8 @@ def _thu_mua(b, tu):
 	mr = sorted({d["phieu"] for d in gom_mua.dong_cho_gom()})
 	mr = frappe.get_all("Material Request", filters={"name": ["in", mr or [""]], "creation": [">=", tu], "schedule_date": ["<", b.nay]}, pluck="name")
 	po = _don_mua_no(creation=[">=", tu], schedule_date=["<", b.nay])
-	return {"con": mr + po, "mo": {"loai": "don_mua", "ma": po[0]} if len(po) == 1 and not mr else {"loai": "gom_mua" if mr else "don_mua_ds"}}
+	ds = [{"loai": "gom_mua", "ma": "", "ten": "Gom yêu cầu mua", "ngay": "", "phu": "%d yêu cầu quá ngày cần" % len(mr)}] if mr else []
+	return {"con": mr + po, "mo": _mo("don_mua", ds + [{"ma": x, "ten": "Đơn mua %s" % x, "ngay": "", "phu": "quá hẹn, chưa nhập đủ"} for x in po])}
 
 
 PO_CHO = ("To Receive", "To Receive and Bill")

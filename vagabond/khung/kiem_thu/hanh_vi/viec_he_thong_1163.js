@@ -62,24 +62,26 @@ ca('việc nhắc bấm là mở thẳng màn, đúng màn của từng loại, 
   function chay(mo) {
     goi = [];
     var g = ve([dong('x', 'chua', 0, mo)], 0);
-    ['scrPosChonQuay', 'scrVanDon', 'scrHopThu', 'scrDonMua', 'scrHangVeKho', 'scrRecvList', 'scrXkHuyList'].forEach(function (n) { g[n] = function () { goi.push(n); }; });
-    g.scrNhanDcXacNhan = function (m) { goi.push('nhan ' + m); }; g.scrMRList = function (t) { goi.push('mr ' + t); }; g.typeOf = function (t) { return t; };
+    ['scrPosChonQuay', 'scrHopThu'].forEach(function (n) { g[n] = function () { goi.push(n); }; });
+    g.scrNhanDcXacNhan = function (m) { goi.push('nhan ' + m); }; g.scrVdView = function (m) { goi.push('vd ' + m); };
     g.vclMo = function (x) { goi.push('vcl ' + x.loai + ' ' + (x.ma || '')); };
     g.go = function (f) { f(); };
     g.ccMoViec('ht:x');
     return goi.join('|');
   }
-  [[{ loai: 'chot_ket' }, 'scrPosChonQuay'], [{ loai: 'giao_hang' }, 'scrVanDon'], [{ loai: 'khach_cho' }, 'scrHopThu'], [{ loai: 'don_mua_ds' }, 'scrDonMua'],
-    [{ loai: 'nhan_hang', ma: 'P1' }, 'nhan P1'], [{ loai: 'nhan_hang', ma: '' }, 'scrHangVeKho'], [{ loai: 'nhap_kho', ma: '' }, 'scrRecvList'], [{ loai: 'nhap_kho', ma: 'N1' }, 'vcl nhap_kho N1'],
-    [{ loai: 'xuat_kho', ma: '' }, 'scrXkHuyList'], [{ loai: 'xuat_kho', ma: 'X1' }, 'vcl xuat_kho X1'], [{ loai: 'chuyen_kho', ma: '' }, 'mr Material Transfer'], [{ loai: 'chuyen_kho', ma: 'M1' }, 'vcl chuyen_kho M1'],
+  [[{ loai: 'chot_ket' }, 'scrPosChonQuay'], [{ loai: 'giao_hang', ma: 'V1' }, 'vd V1'], [{ loai: 'khach_cho' }, 'scrHopThu'],
+    [{ loai: 'nhan_hang', ma: 'P1' }, 'nhan P1'], [{ loai: 'nhap_kho', ma: 'N1' }, 'vcl nhap_kho N1'],
+    [{ loai: 'xuat_kho', ma: 'X1' }, 'vcl xuat_kho X1'], [{ loai: 'chuyen_kho', ma: 'M1' }, 'vcl chuyen_kho M1'],
     [{ loai: 'gom_mua' }, 'vcl gom_mua '], [{ loai: 'don_mua', ma: 'D1' }, 'vcl don_mua D1']]
     .forEach(function (x) { var c = chay(x[0]); dung(JSON.stringify(x[0]) + ' ra ' + c, c === x[1]); });
 });
-function chonPhieu(chon) {
-  var g = ve([dong('xuat_nhap', 'chua', 0, { loai: 'xuat_kho', ma: '', ds: [{ ma: 'X1', ten: 'Xuất kho', ngay: '2026-12-29', toi: '' }, { ma: 'X2', ten: 'Chuyển kho', ngay: '2026-12-29', toi: 'Kho D1 - KT' }] })], 0), x = { mo: [], g: g };
-  g.dmy = String; g.shortWh = function (k) { return k.split(' - ')[0]; }; g.scrXkHuyList = 'DS';
-  g.hoiChon = function (t, m, ds) { x.ds = ds; return Promise.resolve(chon); }; g.vclMo = function (o) { x.mo.push(o.loai + ' ' + o.ma); };
-  g.ccMoViec('ht:xuat_nhap');
+function chonPhieu(loai, ds, chon) {
+  var g = ve([dong('v', 'chua', 0, { loai: loai, ma: '', ds: ds })], 0), x = { mo: [], g: g };
+  g.dmy = String; g.shortWh = function (k) { return String(k || '').split(' - ')[0]; };
+  g.scrVdView = function (m) { x.mo.push('vd ' + m); }; g.scrNhanDcXacNhan = function (m) { x.mo.push('nhan ' + m); };
+  g.go = function (f) { f(); }; g.vclMo = function (o) { x.mo.push(o.loai + ' ' + o.ma); };
+  g.hoiChon = function (t, m, l) { x.ds = l; return Promise.resolve(chon); };
+  g.ccMoViec('ht:v');
   return x;
 }
 function hop(k) {
@@ -113,12 +115,16 @@ ca('màn cài đặt: mỗi việc một hàng chip, việc nhắc không có ch
 });
 (async function () {
   var x = hop('chua'); x.bam('khong');
-  var p = chonPhieu('1'), p0 = chonPhieu(null);
+  var hai = [{ ma: 'X1', ten: 'Phiếu X1', ngay: '2026-12-28', phu: '' }, { ma: 'X2', ten: 'Phiếu X2', ngay: '2026-12-29', phu: 'Kho D1 - KT' }];
+  var cac = ['xuat_kho', 'nhan_hang', 'giao_hang', 'nhap_kho', 'chuyen_kho', 'don_mua'].map(function (l) { return chonPhieu(l, hai, '1'); });
+  var p0 = chonPhieu('xuat_kho', hai, null), gm = chonPhieu('don_mua', [{ loai: 'gom_mua', ma: '', ten: 'Gom yêu cầu mua', ngay: '', phu: '2 yêu cầu' }, hai[0]], '0');
   await new Promise(function (r) { setTimeout(r, 20); });
   ca('Không làm được gửi đúng việc và lý do', function () { dung(JSON.stringify(x.gui), JSON.stringify(x.gui) === '[["vagabond.cong_viec.danh_dau",{"ma":"ht:nhan_hang","viec":"khong","ly_do":"Máy treo"}]]'); });
-  ca('còn nhiều phiếu xuất nháp: chọn trong đúng các phiếu máy đếm, kể cả phiếu chuyển kho; bấm Thôi thì không mở gì', function () {
-    dung(JSON.stringify(p.ds), p.ds.length === 2 && p.ds[1].nhan === 'Chuyển kho X2' && p.ds[1].mo_ta.indexOf('tới Kho D1') >= 0);
-    dung('mở đúng phiếu ' + p.mo, p.mo.join() === 'xuat_kho X2' && !p.g.ra.go.length && !p0.mo.length && !p0.g.ra.go.length);
+  ca('còn nhiều phiếu: việc nào cũng chọn trong đúng các phiếu máy đếm, mở đúng phiếu; bấm Thôi thì không mở gì', function () {
+    dung(JSON.stringify(cac[0].ds), cac[0].ds.length === 2 && cac[0].ds[1].nhan === 'Phiếu X2' && cac[0].ds[1].mo_ta === '2026-12-29 · Kho D1');
+    var ra = cac.map(function (x) { return x.mo.join(); }).join('|');
+    dung(ra, ra === 'xuat_kho X2|nhan X2|vd X2|nhap_kho X2|chuyen_kho X2|don_mua X2');
+    dung('Thôi', !p0.mo.length); dung('Gom yêu cầu mua ' + gm.mo, gm.mo.join() === 'gom_mua ');
   });
   console.log(ket.dat + ' dat, ' + ket.hong + ' hong');
   process.exit(ket.hong ? 1 : 0);

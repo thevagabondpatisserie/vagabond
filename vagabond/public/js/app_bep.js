@@ -107482,24 +107482,22 @@ function ccMoViec(ma) {
 /* v1163: việc trên hệ thống. Bấm là mở đúng màn làm việc đó; việc đang giữ Ra ca thì có thêm lối Không làm được. */
 function ccMoManHt(mo) {
   mo = mo || {};
+  if ((mo.ds || []).length) return ccChonPhieuHt(mo);
   if (mo.loai === 'chot_ket') return go(scrPosChonQuay);
-  if (mo.loai === 'giao_hang') return go(scrVanDon);
   if (mo.loai === 'khach_cho') return go(scrHopThu);
-  if (mo.loai === 'don_mua_ds') return go(scrDonMua);
+  if (mo.loai === 'giao_hang') return go(mo.ma ? function () { return scrVdView(mo.ma); } : scrVanDon);
   if (mo.loai === 'nhan_hang') return go(mo.ma ? function () { return scrNhanDcXacNhan(mo.ma); } : scrHangVeKho);
-  if (!mo.ma && mo.loai === 'nhap_kho') return go(scrRecvList);
-  if (!mo.ma && mo.loai === 'xuat_kho') return (mo.ds || []).length ? ccChonPhieuXuat(mo.ds) : go(scrXkHuyList);
-  if (!mo.ma && mo.loai === 'chuyen_kho') return go(function () { return scrMRList(typeOf('Material Transfer')); });
   return vclMo(mo);
 }
-/* Còn nhiều phiếu nháp: chọn đúng phiếu trong số máy đang đếm. Phiếu huỷ và phiếu chuyển nằm ở hai danh sách khác nhau nên
-   mở một danh sách là sót (Codex #1161). */
-async function ccChonPhieuXuat(ds) {
-  var k = await hoiChon('Chọn phiếu còn nháp', 'Mở từng phiếu để ghi sổ hoặc bỏ phiếu.', ds.map(function (x, i) {
-    return { k: String(i), nhan: x.ten + ' ' + x.ma, mo_ta: (x.ngay ? 'Ngày ' + dmy(x.ngay) : '') + (x.toi ? ' · tới ' + shortWh(x.toi) : '') };
+/* Còn nhiều phiếu: chọn trong đúng các phiếu máy đang đếm. Màn danh sách chung lọc theo ngày, theo loại phiếu nên có thể
+   thiếu phiếu (Codex #1161). */
+async function ccChonPhieuHt(mo) {
+  var k = await hoiChon('Còn ' + mo.ds.length + ' việc', 'Mở từng dòng để xử lý.', mo.ds.map(function (x, i) {
+    return { k: String(i), nhan: x.ten, mo_ta: [x.ngay ? dmy(x.ngay) : '', shortWh(x.phu)].filter(Boolean).join(' · ') };
   }));
   if (k == null || k === '') return;
-  vclMo({ loai: 'xuat_kho', ma: ds[+k].ma });
+  var x = mo.ds[+k];
+  ccMoManHt({ loai: x.loai || mo.loai, ma: x.ma });
 }
 function ccMoViecHt(v) {
   if (v.k === 'xong') return toast('Máy đã kiểm: việc này xong rồi.', 3000);
