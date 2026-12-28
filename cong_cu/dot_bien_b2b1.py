@@ -53,6 +53,8 @@ def thu_chi_mua():
            'APPTT nhận Bank Account khác công ty',cm.apptt_sql_pham_vi)
     mutate(hs,'_doc_chi_tiet','("stk_nhan", "ten_nhan"','("bo_qua", "ten_nhan"',
            'APPTT bỏ che tài khoản',cm.apptt_cua)
+    mutate(hs,'_doc_chi_tiet','None if chi_doc else _nguon_chi_cho_man(doc)', '_nguon_chi_cho_man(doc)',
+           'APPTT lộ tài khoản chi của công ty',cm.apptt_cua)
     mutate(hs,'_ho_tep','(hop_le is None or m in hop_le)', 'True',
            'APPTT đọc tên tệp ngoài quan hệ',cm.apptt_tep)
     mutate(hs,'_tai_tep_doc','if tep not in _tap_tep_doc(doc, cong_ty):', 'if False:',
@@ -154,7 +156,7 @@ mutate(cnpt,'tai_unc','not lien_ket','False','CNPT tệp bút toán khác',ct.cn
 from vagabond import hang_tang as ht
 mutate(ht,'ds_so_tang','kiem_doc_o("SOTANG", _quyen_ql)','pass','SOTANG bỏ cửa',t.tat_ca_cua)
 mutate(ht,'ds_duyet_tang','kiem_doc_o("DUYETTANG", _quyen_ql)','pass','DUYETTANG bỏ cửa',t.tat_ca_cua)
-mutate(ht,'_pham_vi_dtq','if duoc_vao("SOTANG") and duoc_vao("DUYETTANG"):','if True:','DTQ đọc lại toàn sổ',ct.tang_dtq)
+mutate(ht,'_pham_vi_dtq','if duoc_vao("SOTANG") is not False and duoc_vao("DUYETTANG") is not False:','if True:','DTQ đọc lại toàn sổ',ct.tang_dtq)
 mutate(ht,'_tai_anh_tang','f.attached_to_name != name','False','Tặng ảnh khác đơn',ct.tang_anh)
 from vagabond import nop_quy as nq
 mutate(nq,'danh_sach','kiem_doc_o("NQ", _kiem_quyen)','pass','NQ bỏ cửa',t.tat_ca_cua)
