@@ -100,6 +100,9 @@ def dung_hanh(don, vd, bay_gio, nguoi_giao="", co_ban_do=False):
 	ba = "roi" if xong else "dang" if giao or san else "cho"
 	buoc = [{"ten": a, "kieu": b} for a, b in zip(ten, ("roi", hai, ba, "roi" if xong else "cho"))]
 
+	if don.get("tam") and don.get("khach_da_gui"):
+		# Form 28/12 (anh Việt): khách đã gửi thông tin qua link, chờ Sales bấm Xác nhận đơn; xác nhận xong cùng link thành trang thanh toán.
+		return ket("Đang chờ xác nhận", "The Vagabond đã nhận thông tin\ncủa Quý khách. Sau khi xác nhận đơn hàng,\ntrang này sẽ tự chuyển sang thanh toán.", [dict(b, kieu="dang" if i == 0 else "cho") for i, b in enumerate(buoc)])
 	if don.get("tam"):
 		return ket("Đơn hàng đang được giữ", "The Vagabond sẽ xác nhận đơn hàng\nsau khi nhận được phản hồi của Quý khách.")
 	con_tra = truoc and not da_tra
