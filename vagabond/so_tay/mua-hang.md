@@ -187,6 +187,7 @@ Hai phiếu xin cùng món về cùng kho thì máy nhắc để Thu mua chọn.
 2. Xin lại vì phiếu cũ chưa mua: bấm [[Lấy phiếu mới nhất: ...]]. Phiếu cũ ghi từ chối kèm lý do trùng.
 3. Hai bộ phận đều cần: bấm [[Cần cả hai]] rồi chốt như thường. Đơn mua ra một dòng cộng cả hai.
 4. Bấm nhầm Lấy phiếu mới nhất thì vào Đã từ chối gần đây ở cuối màn, bấm [[Trả lại]].
+5. Đơn mua còn nháp mà phiếu xin đã huỷ thì máy không cho xác nhận. Bỏ dòng đó khỏi đơn rồi chốt lại ở Gom yêu cầu mua.
 
 **Lưu ý**
 - Máy chỉ nhắc, không chặn chốt và không tự bớt số.

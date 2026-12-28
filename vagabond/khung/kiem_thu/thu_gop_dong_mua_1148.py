@@ -40,18 +40,20 @@ def _rai():
 	la("phần trăm", [gd.phan_tram(x) for x in ([(48, 48), (0, 48)], [(100, 48), (0, 48)], [(48, 48)], [])], [50.0, 50.0, 100.0, 0.0])
 
 
-def _soat(qty, duyet, cu_the=None, mon="SUA"):
+def _soat(qty, duyet, mon="SUA", thang=(), docstatus=0, phan=(48000, 48000), gop_them=0, xem=lambda r: bool(r.vgb_gop_phieu)):
 	xin = [_Dong(name=t, item_code="SUA", sl_duyet=s, nguoi_duyet_dong=n, conversion_factor=1000) for t, s, n in duyet]
-	po = _Po(docstatus=0, items=[_Dong(item_code=mon, item_name="Sữa", qty=qty, conversion_factor=1000,
-		vgb_gop_phieu=json.dumps([["a", "P1", 48000], ["b", "P2", 48000]]))])
+	po = _Po(docstatus=docstatus, items=[_Dong(item_code=mon, item_name="Sữa", qty=qty, conversion_factor=1000,
+		vgb_gop_phieu=json.dumps([["a", "P1", phan[0]], ["b", "P2", phan[1]]]))]
+		* (1 + gop_them) + [_Dong(item_code="SUA", item_name="Sữa", qty=q, conversion_factor=1000, material_request_item=t) for t, q in thang])
 	r = po["items"][0]
-	object.__setattr__(r, "set", lambda k, v: setattr(r, k, v))
+	for x in po["items"]:
+		object.__setattr__(x, "set", lambda k, v, x=x: setattr(x, k, v))
 	with um.patch.object(gd.frappe, "get_all", lambda *a, **k: xin), um.patch.object(gd.frappe, "msgprint", lambda *a, **k: None, create=True):
 		try:
 			gd.theo_so_duyet(po)
 		except Exception as e:
 			return str(e)
-	return r.qty, bool(r.vgb_gop_phieu)
+	return r.qty, xem(r)
 
 
 @ca("v1148 dòng gộp vẫn chịu số Thu mua duyệt: vượt thì hạ, chưa duyệt hay phiếu xin mất dòng thì chặn, đổi món thì bỏ phần gộp")
@@ -64,6 +66,46 @@ def _duyet():
 	dung("chưa duyệt", "chưa được thu mua duyệt" in _soat(96, [("a", 48, "u"), ("b", 0, "")]))
 	dung("dòng phiếu xin không còn", "chưa được thu mua duyệt" in _soat(96, du[:1]))
 	la("đổi sang món khác", _soat(500, du, mon="KEM"), (500, False))
+	phan = lambda r: [x[2] for x in gd.doc_o(r.vgb_gop_phieu)]
+	la("phiếu sau đã có 36 ở dòng nối thẳng: 96 hạ về 60 (Codex PR 1147)", _soat(96, du, thang=[("b", 36)], phan=(48000, 12000), xem=phan), (60, [48000, 12000]))
+	la("phiếu trước bị duyệt bớt thì phần dồn sang phiếu còn chỗ", _soat(60, [("a", 20, "u"), ("b", 48, "u")], phan=(48000, 12000), xem=phan), (60, [20000, 40000]))
+	la("giữ phần đã ghi trước, thiếu mới lấy thêm", [x[2] for x in gd.chia_lai([("a", "P1", 10), ("b", "P2", 38)], 50, {"a": 48, "b": 48})], [12, 38])
+	dung("hai dòng gộp cùng hai phiếu: dòng sau không dùng lại phần dòng trước", "nằm hết ở các dòng khác" in _soat(96, du, gop_them=1))
+	dung("dòng khác đã đặt hết", "nằm hết ở các dòng khác" in _soat(5, du, thang=[("a", 48), ("b", 48)]))
+	la("xác nhận đúng số", _soat(96, du, docstatus=1), (96, True))
+	dung("xác nhận khi phiếu vừa bị duyệt bớt thì chặn, không tự hạ", "chỉ duyệt 58" in _soat(96, [("a", 48, "u"), ("b", 10, "u")], docstatus=1))
+	dung("xác nhận khi phiếu mất dấu duyệt", "chưa được thu mua duyệt" in _soat(96, [("a", 48, "u"), ("b", 48, "")], docstatus=1))
+
+
+@ca("v1148 xác nhận đơn gộp: phiếu xin vừa huỷ, vừa dừng hay các đơn cộng lại quá số thì chặn; huỷ đơn thì không (Codex PR 1147)")
+def _xac_nhan():
+	def chay(docstatus=1, status="Pending", nguon=48000, don="PO", xac_nhan=True):
+		ghi = []
+		dong = To(name="a", item_code="SUA", item_name="Sữa", stock_qty=48000, sl_duyet=48, conversion_factor=1000, stock_uom="ML", ordered_qty=0, received_qty=0)
+		dong.db_set = lambda v, **k: ghi.append(v["ordered_qty"])
+		mr = To(docstatus=docstatus, status=status, items=[dong], db_set=lambda *a, **k: None, set_status=lambda **k: None, update_requested_qty=lambda *a: None)
+		with um.patch.object(gd.frappe, "get_doc", lambda *a, **k: mr), um.patch.object(gd.frappe, "db", um.MagicMock(sql=lambda *a, **k: [[0]])), \
+				um.patch.object(gd, "da_dat", lambda ma, da=False, cot="stock_qty": {"a": nguon if cot == "stock_qty" else 0}):
+			try:
+				gd._tinh_lai({"P1": ["a"]}, don, xac_nhan)
+			except Exception as e:
+				return str(e), ghi
+		return "", ghi
+	la("còn hiệu lực", chay(), ("", [48000]))
+	for k in ({"docstatus": 2}, {"status": "Stopped"}):
+		loi, ghi = chay(**k)
+		dung("%s: %s" % (k, loi), "đã huỷ hoặc đã dừng" in loi and not ghi)
+		la("huỷ đơn thì không chặn", chay(don="", xac_nhan=False, **k)[0], "")
+	loi, ghi = chay(nguon=84000)
+	dung("quá số duyệt: " + loi, "cộng lại" in loi and not ghi)
+	goi = []
+	don = lambda ds: To(name="PO", docstatus=ds, items=[_Dong(item_code="SUA", vgb_gop_phieu=json.dumps([["a", "P1", 48000]]))])
+	with um.patch.object(gd, "_tinh_lai", lambda theo, d="", x=False: goi.append((theo, d, x))):
+		gd.khi_doi_don(don(1), "on_submit")
+		gd.khi_doi_don(don(1), "on_update_after_submit")
+		gd.khi_doi_don(don(2), "on_cancel")
+	la("chỉ bước xác nhận đòi phiếu còn hiệu lực, huỷ thì không soát gì", goi, [({"P1": ["a"]}, "PO", True), ({"P1": ["a"]}, "PO", False), ({"P1": ["a"]}, "", False)])
+	la("quá số nhưng đang huỷ đơn", chay(nguon=84000, don="", xac_nhan=False)[0], "")
 
 
 @ca("v1148 Gom trừ phần đã nằm trong đơn gộp, không bắt mua lần nữa; tin trễ hẹn vẫn tới đủ hai bộ phận")

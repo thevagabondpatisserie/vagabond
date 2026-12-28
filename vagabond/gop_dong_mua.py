@@ -74,6 +74,22 @@ def rai(phan, tong):
 	return ra
 
 
+def chia_lai(phan, tong, con):
+	"""Chia `tong` cho các phiếu, không phiếu nào quá số còn được đặt `con`: giữ phần đã ghi trước, thiếu thì lấy
+	thêm ở phiếu còn chỗ theo thứ tự. Trả danh sách để ghi lại ô gộp, bỏ phiếu không còn phần. THUẦN."""
+	cu, phieu = {}, {}
+	for t, p, sl in phan:
+		cu[t], phieu[t] = cu.get(t, 0) + sl, p
+	thieu, ra = flt(tong), dict.fromkeys(cu, 0.0)
+	for tran in (cu, None):
+		for t in cu:
+			muc = max(con.get(t, 0), 0) if tran is None else min(tran[t], max(con.get(t, 0), 0))
+			lay = max(min(thieu, muc - ra[t]), 0)
+			ra[t] += lay
+			thieu -= lay
+	return [[t, phieu[t], round(sl, 6)] for t, sl in ra.items() if sl > EPS]
+
+
 def phan_tram(cap):
 	"""cap: [(đã có, cần)]. Phần trăm theo phép của lõi: mỗi dòng không tính quá số cần. THUẦN."""
 	can = sum(flt(c) for _d, c in cap)
@@ -121,12 +137,19 @@ def con_don(phieu, da_ghi_so=False):
 # ================================================================== Ghi lại phần của phiếu xin
 
 
-def _tinh_lai(theo_phieu):
+def _tinh_lai(theo_phieu, don="", xac_nhan=False):
 	"""theo_phieu: {phiếu: [dòng phiếu xin]}. Tính lại đã đặt, đã nhận rồi trạng thái phiếu và số đang xin ở kho.
 
-	Khoá phiếu xin TRƯỚC rồi mới đọc số, để hai người xác nhận hai đơn cùng lúc không ghi đè số của nhau."""
+	Khoá phiếu xin TRƯỚC rồi mới đọc số, để hai người xác nhận hai đơn cùng lúc không ghi đè số của nhau.
+	don: đơn mua đang có hiệu lực vừa ghi, thì tổng mọi đơn không được quá số xin hay số duyệt (số lớn hơn).
+	xac_nhan: đúng bước xác nhận, thì phiếu xin phải còn hiệu lực. Lõi tự chặn hai điều này cho dòng nối thẳng."""
+	from vagabond.duyet_ycmh import _so
+
 	for phieu in sorted(theo_phieu):
 		mr = frappe.get_doc("Material Request", phieu, for_update=True)
+		if xac_nhan and (mr.docstatus != 1 or mr.status == "Stopped"):
+			frappe.throw("Phiếu xin %s đã huỷ hoặc đã dừng nên chưa xác nhận được đơn %s. Bỏ dòng gộp có phiếu này rồi chốt lại ở màn Gom yêu cầu mua."
+				% (phieu, don))
 		if mr.docstatus != 1:
 			continue
 		ten = set(theo_phieu[phieu])
@@ -136,7 +159,12 @@ def _tinh_lai(theo_phieu):
 		for r in dong:
 			thang = [flt(frappe.db.sql("select sum(stock_qty) from `tab%s` where material_request_item = %%s and docstatus = 1" % dt, r.name)[0][0])
 				for dt in ("Purchase Order Item", "Purchase Receipt Item")]
-			r.db_set({"ordered_qty": round(thang[0] + dat.get(r.name, 0), 6), "received_qty": round(thang[1] + nhan.get(r.name, 0), 6)},
+			da = round(thang[0] + dat.get(r.name, 0), 6)
+			tran = max(flt(r.stock_qty), flt(r.get("sl_duyet")) * (flt(r.conversion_factor) or 1))
+			if don and da > tran + EPS:
+				frappe.throw("%s: phiếu %s chỉ cho đặt %s %s nhưng các đơn mua cộng lại %s. Giảm số ở đơn %s."
+					% (r.item_name or r.item_code, phieu, _so(tran), r.stock_uom or "", _so(da), don))
+			r.db_set({"ordered_qty": da, "received_qty": round(thang[1] + nhan.get(r.name, 0), 6)},
 				update_modified=False)
 		mr.db_set({"per_ordered": phan_tram([(r.ordered_qty, r.stock_qty) for r in mr.items]),
 			"per_received": phan_tram([(r.received_qty, r.stock_qty) for r in mr.items])}, update_modified=False)
@@ -156,6 +184,7 @@ def _gom_phieu(cac_o):
 def khi_doi_don(doc, method=None):
 	"""Đơn mua xác nhận, huỷ hay sửa số sau xác nhận. Chạy SAU lõi: lõi vừa ghi số đã đặt chỉ theo dòng nối
 	thẳng, nên dòng phiếu xin nào còn phần nằm ở đơn gộp thì cũng phải tính lại."""
+	hieu_luc = cint(doc.get("docstatus")) == 1
 	theo = _gom_phieu(r.get(O_GOP) for r in doc.items)
 	thang = {r.material_request_item: r.material_request for r in doc.items if r.get("material_request_item")}
 	if thang:
@@ -163,7 +192,7 @@ def khi_doi_don(doc, method=None):
 		for ten, phieu in thang.items():
 			if ten in con:
 				theo.setdefault(phieu, []).append(ten)
-	_tinh_lai(theo)
+	_tinh_lai(theo, doc.name if hieu_luc else "", hieu_luc and method == "on_submit")
 
 
 def khi_doi_phieu_nhap(doc, method=None):
@@ -188,17 +217,25 @@ def giu_phieu_xin(doc, method=None):
 
 
 def theo_so_duyet(doc, method=None):
-	"""Dòng gộp cũng phải theo số Thu mua duyệt, như dòng nối thẳng (duyet_ycmh.dong_bo_don_mua_theo_duyet)."""
+	"""Dòng gộp cũng phải theo số Thu mua duyệt, như dòng nối thẳng (duyet_ycmh.dong_bo_don_mua_theo_duyet).
+
+	Đơn nháp thì hạ số và báo; lúc xác nhận thì chặn, vì phiếu xin có thể vừa đổi sau khi lưu nháp."""
 	from vagabond.duyet_ycmh import _da_duyet, _so
 
-	if cint(doc.get("docstatus")) != 0:
+	cac = {p[0] for r in doc.get("items") or [] for p in doc_o(r.get(O_GOP))}
+	if not cac or cint(doc.get("docstatus")) > 1:
 		return
+	xin = {m.name: m for m in frappe.get_all("Material Request Item", filters={"name": ["in", sorted(cac)]},
+		fields=["name", "item_code", "sl_duyet", "nguoi_duyet_dong", "conversion_factor"], limit_page_length=0)}
+	# Số duyệt là của CẢ dòng phiếu xin: trừ phần ở dòng nối thẳng trước, rồi trừ dần qua từng dòng gộp.
+	con = {t: flt(m.sl_duyet) * (flt(m.conversion_factor) or 1) for t, m in xin.items()}
+	for r in doc.get("items") or []:
+		if r.get("material_request_item") in con:
+			con[r.material_request_item] -= flt(r.qty) * (flt(r.conversion_factor) or 1)
 	for r in doc.get("items") or []:
 		phan = doc_o(r.get(O_GOP))
 		if not phan:
 			continue
-		xin = {m.name: m for m in frappe.get_all("Material Request Item", filters={"name": ["in", [p[0] for p in phan]]},
-			fields=["name", "item_code", "sl_duyet", "nguoi_duyet_dong", "conversion_factor"], limit_page_length=0)}
 		ten = r.get("item_name") or r.item_code
 		if any(xin[t].item_code != r.item_code for t, _p, _s in phan if t in xin):
 			# Đổi sang món khác thì dòng này không còn là phần của phiếu xin nào.
@@ -207,7 +244,16 @@ def theo_so_duyet(doc, method=None):
 		if any(t not in xin or not _da_duyet(xin[t]) for t, _p, _s in phan):
 			frappe.throw("%s chưa được thu mua duyệt. Mở màn Gom yêu cầu mua, bấm Chốt đơn cho nhà cung cấp đó là có đơn mua." % ten)
 		cf = flt(r.conversion_factor) or 1
-		cho = sum(flt(xin[t].sl_duyet) * (flt(xin[t].conversion_factor) or 1) for t, _p, _s in phan)
+		cho = sum(max(con[t], 0) for t in {p[0] for p in phan})
+		if cho <= EPS:
+			frappe.throw("%s: số thu mua duyệt đã nằm hết ở các dòng khác của đơn, hoặc đã bị từ chối. Bỏ dòng này khỏi đơn." % ten)
 		if flt(r.qty) * cf > cho + EPS:
+			if cint(doc.get("docstatus")):
+				frappe.throw("%s: thu mua chỉ duyệt %s nhưng đơn đang đặt %s. Lưu lại đơn để máy hạ số rồi xác nhận."
+					% (ten, _so(round(cho / cf, 6)), _so(r.qty)))
 			cu, r.qty = r.qty, round(cho / cf, 6)
 			frappe.msgprint("Hạ %s từ %s xuống %s theo số thu mua duyệt" % (ten, _so(cu), _so(r.qty)), indicator="orange")
+		moi = chia_lai(phan, flt(r.qty) * cf, con)
+		for t, _p, sl in moi:
+			con[t] -= sl
+		r.set(O_GOP, json.dumps(moi))

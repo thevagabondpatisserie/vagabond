@@ -111,6 +111,42 @@ def _hai_dot():
 	la("huỷ đơn nối thẳng thì phần gộp còn nguyên", ([x[0] for x in _xem(w)[0]], _xem(w)[1]), ([48, 12], 36.0))
 
 
+def _nhap_gop(w, dong):
+	"""Đơn nháp lập như trên Desk. dong: [(số, phần gộp [(phiếu thứ mấy, số)] hoặc phiếu thứ mấy)]."""
+	muc = []
+	for sl, p in dong:
+		d = {"item_code": w.ma, "qty": sl, "rate": 1000, "warehouse": w.kho, "schedule_date": add_days(today(), 1)}
+		if isinstance(p, int):
+			d.update(material_request=w.mr[p].name, material_request_item=w.mr[p].items[0].name)
+		else:
+			d[gop_dong_mua.O_GOP] = json.dumps([[w.mr[i].items[0].name, w.mr[i].name, s] for i, s in p])
+		muc.append(d)
+	return _luu(frappe.get_doc({"doctype": "Purchase Order", "supplier": w.ncc, "company": w.ct, "transaction_date": today(),
+		"schedule_date": add_days(today(), 1), "items": muc}))
+
+
+@ca("v1148 thật: đơn gộp nháp, phiếu xin huỷ mất thì không xác nhận được; hai dòng cùng phiếu không vượt số duyệt (Codex PR 1147)")
+def _nhap_roi_huy():
+	w = _dung()
+	for d in w.mr:
+		frappe.db.set_value("Material Request Item", d.items[0].name, {"sl_duyet": 48, "nguoi_duyet_dong": frappe.session.user}, update_modified=False)
+	po = _nhap_gop(w, [(96, [(0, 48), (1, 12)]), (36, 1)])
+	la("gộp hạ về 60, cả đơn đúng 96", [flt(r.qty) for r in po.items], [60.0, 36.0])
+	la("phần từng phiếu", [x[2] for x in gop_dong_mua.doc_o(po.items[0].get(gop_dong_mua.O_GOP))], [48.0, 12.0])
+	po.submit()
+	la("mỗi phiếu đúng 48", _xem(w), ([(48, 0, 100, 0)] * 2, 0.0))
+	po.reload()
+	po.cancel()
+	la("huỷ đơn trả lại hết", [x[0] for x in _xem(w)[0]], [0, 0])
+
+	po = _nhap_gop(w, [(96, [(0, 48), (1, 48)])])
+	w.mr[0].reload()
+	w.mr[0].cancel()
+	loi = nen_loi(po.submit)
+	dung("phiếu xin đã huỷ thì chặn: " + loi, w.mr[0].name in loi)
+	la("đơn còn nháp, phiếu kia chưa ghi đã đặt", (frappe.db.get_value("Purchase Order", po.name, "docstatus"), _xem(w)[0][1][0]), (0, 0))
+
+
 @ca("v1148 thật: món xin hai lần, Lấy phiếu mới nhất thì phiếu cũ ghi từ chối kèm lý do, phiếu mới còn nguyên trong Gom")
 def _lay_moi():
 	w = _dung()
