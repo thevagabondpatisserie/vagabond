@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1154
+- Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi
+Mới: Hồ sơ thanh toán nhà cung cấp có mục Tiền đi từ, kế toán chọn được tài khoản chi, gồm tài khoản thấu chi. | Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi
+Việc Kế toán / Thu mua: Khoản chi từ thấu chi thì mở hồ sơ, bấm Chọn tài khoản chi, chọn thấu chi rồi mới bấm Ghi nhận đã thanh toán. | Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi
+
 ## v1142
 - Madeleine là ô Chat tư vấn khách, tên mới
 Mới: Ô Chat tư vấn khách có tên mới là Madeleine, dòng nhỏ bên dưới vẫn ghi Chat tư vấn khách. Cách dùng và link giữ nguyên. | Madeleine là ô Chat tư vấn khách, tên mới
