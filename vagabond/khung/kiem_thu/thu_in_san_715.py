@@ -85,7 +85,7 @@ def _hom_nay():
 	h = s.html_hom_nay(TON, ND, BAY)
 	t = _than(h)
 	la("đúng một H1, lấy tiêu đề Marketing đặt", re.findall(r"<h1[^>]*>(.*?)</h1>", t, re.S), ['<span data-vgb-tieu-de="today" data-khoi="td-today">Bánh sinh nhật\nhôm nay</span><em id="bigDate"></em>'])
-	dung("dòng trạng thái: tổng bánh, khung sớm nhất sau 4 tiếng, giờ cập nhật", "<b>18</b> bánh có sẵn · nhận từ <b>14h - 16h</b> · " in t and '<span id="synced">cập nhật 10:00</span>' in t)
+	dung("dòng trạng thái: tổng bánh, khung sớm nhất sau 4 tiếng, giờ cập nhật", '<span class="dtt-phan"><b>18</b> bánh có sẵn ·</span> <span class="dtt-phan">nhận từ <b>14h - 16h</b> ·</span> ' in t and '<span id="synced">cập nhật 10:00</span>' in t)
 	dung("ghi chú bếp", "Bếp cần khoảng <b>4</b> tiếng để chuẩn bị và đóng gói, nên hôm nay nhận được từ khung <b>14h - 16h</b> trở đi." in t)
 	la("thẻ bánh là link tới trang bánh", re.findall(r'<a class="card" href="([^"]*)"', t), ["/banh/candle", "/banh/banh-moi-thu"])
 	la("tên", re.findall(r'<div class="c-name[^"]*">(.*?)</div>', t), ["CANDLE", "Bánh Mới &lt;Thử&gt;"])
@@ -97,13 +97,13 @@ def _hom_nay():
 	dung("lưới hiện, câu hết bánh ẩn", '<div class="grid" id="grid-today">' in t and 'id="empty-today" style="display:none"' in t)
 	het = _than(s.html_hom_nay(dict(TON, banh={}), ND, datetime.datetime(2026, 12, 4, 21, 0)))
 	dung("hết bánh, hết khung giờ: câu báo hiện, lưới ẩn, có link sang đặt trước", 'id="grid-today" style="display:none"' in het and 'id="empty-today" style="display:block"' in het
-		and "Hôm nay đã hết bánh" in het and '<a class="btn" href="/dat-truoc">' in het and "hôm nay đã hết khung giờ nhận · " in het
+		and "Hôm nay đã hết bánh" in het and '<a class="btn" href="/dat-truoc">' in het and "hôm nay đã hết khung giờ nhận ·</span> " in het
 		and "Hôm nay đã hết khung giờ nhận. Quý khách vui lòng chọn ngày mai." in het)
 	m = _moi(h)
 	la("dữ liệu mồi: đúng tồn vừa in, giờ cập nhật, khối tiêu đề của màn", (m["ton"], m["gio_ton"], [k["id"] for k in m["khoi"]]), (TON, "10:00", ["td-today"]))
 	nd = dict(ND, nhan={"cau_co_san": "Còn {so} chiếc", "dat_banh_9360a53fc": "01 / Hôm nay"}, san_pham={"GIA139": {"ten": "Nến", "theo_mua": "Mới"}})
 	t2 = s.html_hom_nay(TON, nd, BAY)
-	dung("chữ Marketing sửa thắng: nhãn, câu trạng thái, tên bánh, nhãn theo mùa", "Còn <b>18</b> chiếc · " in t2 and "<span>01 / Hôm nay</span>" in t2
+	dung("chữ Marketing sửa thắng: nhãn, câu trạng thái, tên bánh, nhãn theo mùa", "Còn <b>18</b> chiếc ·</span> " in t2 and "<span>01 / Hôm nay</span>" in t2
 		and '<div class="c-name">Nến</div>' in t2 and '<i class="tagline">Mới</i>' in t2)
 	la("mồi mang đúng các nhãn đã dùng và chữ của bánh trên màn", (_moi(t2)["nhan"], _moi(t2)["san_pham"]),
 		({"cau_co_san": "Còn {so} chiếc", "dat_banh_9360a53fc": "01 / Hôm nay"}, {"GIA139": {"ten": "Nến", "theo_mua": "Mới"}}))
@@ -120,9 +120,9 @@ def _dat_truoc():
 	la("đúng một H1", re.findall(r"<h1[^>]*>(.*?)</h1>", t), ['<span data-vgb-tieu-de="order">Đặt<br>bánh trước</span>'])
 	la("các ngày", re.findall(r'<button class="(day[^"]*)" type="button"><span>(.*?)</span><b>(.*?)</b>', t),
 		[("day", "Ngày mai", "05/12"), ("day on best", "Chủ nhật", "06/12"), ("day best", "Thứ 2", "07/12"), ("day best", "Thứ 4", "09/12"), ("day best", "Thứ 5", "10/12")])
-	la("14 khung giờ, ngày kia nhận mọi khung, đang chọn 13h - 15h", (len(re.findall(r'<button class="slot', t)), re.findall(r'<button class="slot on" type="button">(.*?)<', t),
-		t.count("disabled")), (14, ["13h - 15h"], 0))
-	dung("câu ngày nhận và thời gian đặt trước", "Nhận bánh <b>Chủ nhật 06/12</b>, khung <b>Vui lòng chọn khung giờ còn nhận</b>. Đặt trước từ 2 ngày là <b>tốt nhất</b>, bếp chủ động" in t)
+	la("14 khung giờ, ngày kia nhận mọi khung, chưa khung nào sáng vì khách chưa chọn (v1171)", (len(re.findall(r'<button class="slot', t)), re.findall(r'<button class="slot on" type="button">(.*?)<', t),
+		t.count("disabled")), (14, [], 0))
+	dung("câu ngày nhận và thời gian đặt trước", "Nhận bánh <b>Chủ nhật 06/12</b>. <b>Vui lòng chọn khung giờ còn nhận</b>. Đặt trước từ 2 ngày là <b>tốt nhất</b>, bếp chủ động" in t)
 	la("thẻ bánh", re.findall(r'<a class="card" href="([^"]*)"', t), ["/banh/candle", "/banh/kankin", "/banh/banh-me"])
 	la("giá từ cỡ nhỏ nhất còn nhận", re.findall(r'<div class="c-price"><b>(.*?)</b>', t), ["từ 650.000 đ", "từ 910.000 đ", "từ 990.000 đ"])
 	la("cỡ theo số của ngày kia: 16cm hết ngày đó thì ghi rõ và mờ", re.findall(r'<i class="(sz[^"]*)">(.*?)</i>', t),

@@ -110,6 +110,31 @@ JS_BAO_LOI = r"""(loi) => {
 }"""
 
 
+# v1171 (ảnh anh Việt 28/12/2026 hộp Chọn cỡ bánh: "chứng tỏ chưa sửa hoàn chỉnh"): dấu vết của bản giao diện
+# cũ còn sót. Đo trên màn đã dựng, không dò chữ trong CSS, vì lần này luật mới có đủ mà bị luật cũ ưu tiên
+# cao hơn đè mất. Bốn dấu vết: nút, ô nhập, hộp còn góc vuông; dấu X, dấu ? là ký tự chữ; chữ cam trên nền
+# đen (anh Việt 28/12: chữ dùng xanh Robin); mục hỏi đáp còn hình tam giác của trình duyệt.
+JS_BAN_CU = r"""() => {
+  const ra = new Map();
+  const mau = s => { const m = (s.match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number); return {r: m[0], g: m[1], b: m[2], a: m[3] === undefined ? 1 : m[3]}; };
+  const ten = e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : '');
+  const them = (loai, e, them_) => { const k = loai + ten(e); if (!ra.has(k)) ra.set(k, {loai, nut: ten(e), ...them_}); };
+  for (const e of document.querySelectorAll('body *')) {
+    if (e.closest('svg') || e.tabIndex === -1 && e.closest('[aria-hidden=true]')) continue;
+    const r = e.getBoundingClientRect(), s = getComputedStyle(e);
+    if (r.width < 24 || r.height < 20 || s.visibility === 'hidden') continue;
+    const vien = ['Top', 'Right', 'Bottom', 'Left'].every(x => parseFloat(s['border' + x + 'Width']) > 0 && s['border' + x + 'Style'] !== 'none' && mau(s['border' + x + 'Color']).a > 0.03);
+    const nut = e.matches('button, a') && r.height >= 36 && mau(s.backgroundColor).a > 0.5;
+    if ((vien || nut) && parseFloat(s.borderTopLeftRadius) < 6 && s.borderTopLeftRadius.indexOf('%') < 0) them('goc_vuong_ban_cu', e, {bo: s.borderTopLeftRadius});
+    const chu = [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent.trim()).join('');
+    if (chu && /^[\u00d7\u2715\u2716?]$/.test(chu) && e.closest('button, a')) them('bieu_tuong_la_chu', e, {chu});
+    const c = mau(s.color);
+    if (chu && c.r > 200 && c.g > 90 && c.g < 205 && c.g - c.b > 50) them('chu_cam', e, {mau: s.color, chu: chu.slice(0, 30)});
+    if (e.tagName === 'SUMMARY' && s.display === 'list-item' && s.listStyleType !== 'none') them('tam_giac_trinh_duyet', e, {});
+  }
+  return [...ra.values()];
+}"""
+
 # v762 (ảnh anh Việt 09/12/2026): nút có viên nhìn thấy vẽ bằng ::before lùi vào trong vùng
 # bấm 44 px (Đặt bàn, Khách sỉ, Thành viên). Khi rê chuột hay chọn bằng bàn phím, nếu chính
 # vùng bấm hiện viền, vòng sáng hay bóng thì thành hai vòng lồng nhau. Tìm mọi nút như vậy.
@@ -282,6 +307,7 @@ def chay(cong, anh, nguong=44, chi=None):
 							kq = page.evaluate(JS_DO, nguong)
 							# Bản cũ (cu:, trang/banh.html) chỉ để so, không còn phát cho khách.
 							if not co_loi and not canh.startswith('cu:'):
+								kq['loi'] += page.evaluate(JS_BAN_CU)
 								kq['loi'] += kiem_vong_lech(page)
 							ten = '%s-%s-%d' % (canh.replace(':', '_').replace('/', '_'), 'baoloi' if co_loi else 'thuong', rong)
 							if anh:

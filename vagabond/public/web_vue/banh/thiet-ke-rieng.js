@@ -208,7 +208,7 @@ function veXem(tp) {
   const gom = lines(tp.yeu_cau);
   return h('article', {class: 'tkr-tp', id: 'tkr-tp', 'data-tkr-buoc': 'xem'}, [
     h('div', {class: 'tkr-hero'}, [anToan(tp.anh) ? h('img', {src: tp.anh, alt: tp.mo_ta_anh || '', loading: 'eager'}) : null,
-      nut('tkr-lui', '←', () => moTkr(''), {'aria-label': t('tkr_ve_ds', 'Về danh sách tác phẩm')}),
+      nut('tkr-lui', h('svg', {viewBox: '0 0 24 24', 'aria-hidden': 'true'}, [h('path', {d: 'M15 5l-7 7 7 7'})]), () => moTkr(''), {'aria-label': t('tkr_ve_ds', 'Về danh sách tác phẩm')}),
       h('div', {class: 'tkr-hero-chu'}, [h('p', {class: 'tkr-nho'}, t('tkr_ten_tab', 'Thiết kế riêng')), h('h1', null, tp.tieu_de)])]),
     h('div', {class: 'tkr-than'}, [
       tp.noi_dung ? h('p', {class: 'tkr-lead'}, tp.noi_dung) : null,

@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1171
+- Không đổi thao tác: chỉ sửa giao diện web đặt bánh của khách. Hộp Chọn cỡ bánh, nút, ô nhập và dấu đóng về một kiểu bo tròn; bỏ câu khuyên "ăn thay bữa"; khung giờ chỉ sáng khi khách đã chọn.
+
 ## v1167
 - Lọc danh sách bằng hàng chip gọn
 Mới: Đang lọc gì thì đầu hàng bộ lọc có nút Bỏ lọc với dấu X: bấm một lần là tắt hết bộ lọc và chữ đang tìm. Ô tìm nào đang có chữ cũng có dấu X ở cuối ô để xoá nhanh. | Lọc danh sách bằng hàng chip gọn

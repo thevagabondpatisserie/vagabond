@@ -45,7 +45,7 @@
     if(coApp){
       const bang=tao('div','','kenh-bang');bang.id='kenh-dat-hang';bang.hidden=true;
       const dau=tao('div','','kenh-dau');dau.append(tao('strong',chu('kenh_noi_tieu_de','Đặt qua ứng dụng')));
-      const tat=tao('button','×','kenh-dong');tat.type='button';tat.setAttribute('aria-label',chu('kenh_noi_dong','Đóng kênh đặt hàng'));dau.append(tat);bang.append(dau);
+      const tat=tao('button','','kenh-dong');tat.type='button';tat.innerHTML='<svg class="dau-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';tat.setAttribute('aria-label',chu('kenh_noi_dong','Đóng kênh đặt hàng'));dau.append(tat);bang.append(dau);
       bang.append(tao('p',chu('kenh_noi_mo_ta','Quý khách chọn ứng dụng để xem thực đơn và đặt món.'),'kenh-mo-ta'));
       const ds=tao('div','','kenh-danh-sach');
       kenh.forEach(k=>{const a=tao('a','','kenh-lien-ket');a.href=linkAnToan(k.lien_ket);a.target='_blank';a.rel='noopener noreferrer';a.dataset.khoi=k.id;

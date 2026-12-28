@@ -117,7 +117,7 @@ function sheetVe(k, homNay) {
      hạn đăng ký, câu chuyện, danh sách Bao gồm) phải đọc được ở sheet, như thẻ
      Tiệc cũ (TheTiec) từng hiện. Ca F49 chốt từng trường. */
   const chiTiet = chiTietSuKien(k, tt);
-  const dong = h('button', {class: 'vsk-dong', type: 'button', 'aria-label': t('vsk_dong', 'Đóng'), onClick: dongSheet}, '✕');
+  const dong = h('button', {class: 'vsk-dong', type: 'button', 'aria-label': t('vsk_dong', 'Đóng'), onClick: dongSheet}, h('svg', {class: 'dau-x', viewBox: '0 0 24 24', 'aria-hidden': 'true'}, [h('path', {d: 'M5 5l14 14M19 5L5 19'})]));
   let than;
   if (VSK.xong[k.id]) {
     than = [h('div', {class: 'vsk-xong', role: 'status'}, [

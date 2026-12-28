@@ -361,7 +361,7 @@ export function khoiDong(goc = '#app') {
   /* Nút Chia sẻ trên ảnh bánh: đúng link của bánh đang mở. */
   async function chiaSeBanh(ten) {
     const kq = await chiaSe({title: ten + ' · The Vagabond Pâtisserie', url: theTrang.link(man())}, navigator);
-    if (kq === 'chep') kho.toast(t('cs_da_chep', 'Đã chép link bánh, quý khách dán để gửi.'));
+    if (kq === 'chep') kho.toast(t('cs_da_chep', 'Đã chép link bánh, quý khách dán để gửi.'), true);
     else if (kq === 'loi') kho.toast(t('cs_loi', 'Máy chưa cho chép link. Quý khách chép trên thanh địa chỉ.'));
   }
 

@@ -802,7 +802,7 @@ def html_hom_nay(ton, nd=None, bay=None, gio_ton="", the_ten="h1", them=""):
 		'<div class="meta"><span class="num"><span>%s</span></span><span id="dateline"></span></div>' % e(t("dat_banh_9360a53fc", "01 / Có sẵn")),
 		'<%s class="h1">%s<em id="bigDate"></em></%s>' % (the_ten, _tieu_de_muc(nd, "today", ["Bánh", "hôm nay"]), the_ten),
 		'<p class="dong-tt" id="dongTrangThai">%s<span class="live"><i class="dot"></i><span id="synced">%s %s</span></span></p></section><div class="wrap">' % (
-			"".join(p + " · " for p in phan), e(t("dat_banh_9c4a42cb2", "cập nhật")), e(gio_ton)),
+			"".join('<span class="dtt-phan">%s ·</span> ' % p for p in phan), e(t("dat_banh_9c4a42cb2", "cập nhật")), e(gio_ton)),
 		'<div class="note" id="prepNote">%s</div>' % ghi_chu,
 		'<div class="grid" id="grid-today"%s>%s</div>' % ("" if the else ' style="display:none"', _the_banh_html(the, t)),
 		'<div class="empty" id="empty-today" style="display:%s"><div class="big">%s</div><p>%s</p><a class="btn" href="/dat-truoc">%s</a></div></div></main>' % (
@@ -836,10 +836,10 @@ def html_dat_truoc(ton, nd=None, bay=None, gio_ton="", the_ten="h1", them=""):
 	khung = []
 	for i, k in enumerate(KHUNG):
 		tat = not _khung_ok(chon, k, bay.hour)
-		khung.append('<button class="slot%s%s" type="button"%s>%s</button>' % (" on" if i == lich["khung"] and not tat else "", " off" if tat else "",
+		khung.append('<button class="slot%s" type="button"%s>%s</button>' % (" off" if tat else "",
 			' disabled aria-disabled="true"' if tat else "", e(k["t"])))
 	d = bay.date() + datetime.timedelta(days=chon)
-	ghi = "%s <b>%s %s</b>, khung <b>%s</b>." % (e(t("dat_banh_c3baf86a6", "Nhận bánh")), THU[d.weekday()], dmy(d), e(t("chon_lai_gio", "Vui lòng chọn khung giờ còn nhận")))
+	ghi = "%s <b>%s %s</b>. <b>%s</b>." % (e(t("dat_banh_c3baf86a6", "Nhận bánh")), THU[d.weekday()], dmy(d), e(t("chon_lai_gio", "Vui lòng chọn khung giờ còn nhận")))
 	if chon == 0:
 		ghi += " %s <b>%s</b>." % (e(t("dat_banh_342df54b8", "Đơn trong ngày cần trước")), e(t("dat_banh_ebdea35ca", "{gia_tri_a} tiếng", {"gia_tri_a": GIO_CHUAN_BI})))
 	elif chon == 1:
@@ -1080,7 +1080,7 @@ def _bang_banh(c, dm, nd, t, bay):
 	if c.get("bao_quan"):
 		ra.append('<div class="them-tt" id="s-bao-quan"><h2 class="h-sec">%s</h2><p>%s</p></div>' % (e(t("ct675_bao_quan", "Bảo quản và sử dụng")), e(c["bao_quan"])))
 	ra.append('</details>')
-	ra.append('<div class="sec"><span class="n">01</span><h2><span>%s</span></h2><i class="rule"></i><button type="button" class="huong-size" id="s-huongsize" aria-haspopup="dialog" aria-controls="huongSize"><i aria-hidden="true">?</i><span>%s</span></button></div>' % (
+	ra.append('<div class="sec"><span class="n">01</span><h2><span>%s</span></h2><i class="rule"></i><button type="button" class="huong-size" id="s-huongsize" aria-haspopup="dialog" aria-controls="huongSize"><svg class="dau-hoi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.3 9.4a2.8 2.8 0 1 1 4.2 2.4c-1 .6-1.5 1.2-1.5 2.3"/><path d="M12 17.2v.1"/></svg><span>%s</span></button></div>' % (
 		e(t("dat_banh_0e619c4c4", "Giá bánh")), e(t("huong_size_nut", "Chọn cỡ bánh"))))
 	ra.append('<div class="sizes" id="s-sizes">%s</div>' % "".join('<button class="size%s" type="button" data-ma="%s"><b>%s</b><span>%s</span>%s%s</button>' % (
 		" on" if d["on"] else "", e(d["ma"]), e(tien_vn(d["gia"] or 0)), e(d["nhan"]), '<span class="size-kt">%s</span>' % e(d["kt"]) if d["kt"] else "",

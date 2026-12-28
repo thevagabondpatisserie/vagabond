@@ -77,7 +77,7 @@ export function taoKho(moiTruong) {
     cauHinh: null, mienPhiTu: 0, mienPhiKm: 0, mienPhiHop: null,
     /* v668 Gợi ý mua thêm ở giỏ đặt trước (goi_y_mua.goi_y_dat_truoc). */
     GY: {bat: 0, toi_da: 4, thanh: 0, mon: [], khoa: ''},
-    toast: {chu: '', on: false, so: 0},
+    toast: {chu: '', on: false, so: 0, xong: false},
     /* lớp giao diện: đang xem danh mục, chi tiết bánh, hàng mùa hay giỏ */
     trang: 'danh_muc', anhChon: 0, nhich: 0
   });
@@ -90,8 +90,9 @@ export function taoKho(moiTruong) {
 
   /* ---------------- toast ---------------- */
   let toastHen = null;
-  function toast(chu) {
-    S.toast.chu = chu; S.toast.on = true; S.toast.so++;
+  /* xong: chỉ báo việc ĐÃ làm được mới mang dấu tích; câu nhắc, câu báo thiếu mang chữ i. */
+  function toast(chu, xong) {
+    S.toast.chu = chu; S.toast.xong = xong === true; S.toast.on = true; S.toast.so++;
     huyHen(toastHen); toastHen = hen(() => { S.toast.on = false; }, 2200);
   }
 
@@ -324,7 +325,8 @@ export function taoKho(moiTruong) {
   const ngayCuoiDatTruoc = computed(() => { const c = ngayRailDatTruoc.value.filter(d => !d.off); return c.length ? c[c.length - 1].ngay : ''; });
   const khungRail = computed(() => SLOTS.map((s, i) => {
     const off = !slotOk(picked.value, s);
-    return {i, t: s.t, off, on: i === S.pickedSlot && !off};
+    /* Chỉ sáng khung khách ĐÃ chọn: khung mặc định của máy mà sáng thì khách tưởng đã chọn xong. */
+    return {i, t: s.t, off, on: S.daChonGio && i === S.pickedSlot && !off};
   }));
   function neoNgay(i) {
     const d = new Date(bay()); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i);
@@ -390,10 +392,13 @@ export function taoKho(moiTruong) {
     const gio = String(slotDangChon.value.from).padStart(2, '0');
     return `${T.isoNgay(ngayDangChon.value)}T${gio}:00:00`;
   }
+  /* Đuôi câu nhận bánh: đã chọn khung thì ", khung 13h - 15h.", chưa chọn thì tách thành câu nhắc riêng. */
+  const phanKhung = () => S.daChonGio && gioHopLe.value
+    ? [thuong(', khung '), dam(slotDangChon.value.t), thuong('.')]
+    : [thuong('. '), dam(t('chon_lai_gio', 'Vui lòng chọn khung giờ còn nhận')), thuong('.')];
   const ghiChuDatTruoc = computed(() => {
     const d = ngayDangChon.value, p = picked.value;
-    const khung = S.daChonGio && gioHopLe.value ? slotDangChon.value.t : t('chon_lai_gio', 'Vui lòng chọn khung giờ còn nhận');
-    const dau = noi(thuong(t('dat_banh_c3baf86a6', 'Nhận bánh') + ' '), dam(DAYS[d.getDay()] + ' ' + T.dmy(d)), thuong(', khung '), dam(khung), thuong('.'));
+    const dau = noi(thuong(t('dat_banh_c3baf86a6', 'Nhận bánh') + ' '), dam(DAYS[d.getDay()] + ' ' + T.dmy(d)), phanKhung());
     let them;
     if (p === 0) them = noi(thuong(' ' + t('dat_banh_342df54b8', 'Đơn trong ngày cần trước') + ' '), dam(t('dat_banh_ebdea35ca', '{gia_tri_a} tiếng', {gia_tri_a: CONFIG.prepHours})), thuong('.'));
     else if (p === 1) them = noi(thuong(' ' + t('dat_banh_473907822', 'Đơn cho ngày mai chỉ nhận') + ' '), dam(t('dat_banh_5d91a62f2', 'từ {gia_tri_a}h trở đi', {gia_tri_a: CONFIG.tomorrowFrom})), thuong(t('dat_banh_5551ce67c', ', vì bếp cần thời gian chuẩn bị nguyên liệu.')));
@@ -410,8 +415,7 @@ export function taoKho(moiTruong) {
     if (ngayQua) ra = [thuong(t('dat_banh_e8c542574', 'Ngày quý khách chọn lúc nãy đã qua rồi.'))];
     else if (p === 0) ra = noi(thuong(t('dat_banh_f7b357518', 'Nhận') + ' '), dam(t('dat_banh_95cee3e1c', 'hôm nay')), thuong(t('dat_banh_b3193b5f1', '. Bếp cần {gia_tri_a} tiếng nên các khung sớm hơn đã đóng.', {gia_tri_a: CONFIG.prepHours})));
     else if (p === 1) ra = noi(thuong(t('dat_banh_f7b357518', 'Nhận') + ' '), dam(t('dat_banh_02d0b5c10', 'ngày mai {gia_tri_a}', {gia_tri_a: T.dmy(d)})), thuong(t('dat_banh_90baf9c6b', ', chỉ từ {gia_tri_a}h trở đi.', {gia_tri_a: CONFIG.tomorrowFrom})));
-    else ra = noi(thuong(t('dat_banh_f7b357518', 'Nhận') + ' '), dam(DAYS[d.getDay()] + ' ' + T.dmy(d)), thuong(', khung '),
-      dam(S.daChonGio && gioHopLe.value ? slotDangChon.value.t : t('chon_lai_gio', 'Vui lòng chọn khung giờ còn nhận')), thuong('.'));
+    else ra = noi(thuong(t('dat_banh_f7b357518', 'Nhận') + ' '), dam(DAYS[d.getDay()] + ' ' + T.dmy(d)), phanKhung());
     if (!ngayQua) ra.push(thuong(' ' + t('dat_banh_7c2aa6fdc', 'Cả đơn được giao một lần vào khung này.')));
     if (ngayQua) ra.push(thuong(' '), dam(t('dat_banh_417ae3e9f', 'Quý khách chọn lại ngày nhận')));
     else if (hong) ra.push(thuong(' '), dam(t('dat_banh_967f3cc7d', 'Khung giờ quý khách chọn lúc nãy không còn kịp nữa, quý khách chọn lại một khung khác.')));
@@ -609,7 +613,7 @@ export function taoKho(moiTruong) {
         T.dongBoChiec(o);
         o.chiec.slice(coSan).forEach(c => { c.mau = maMau; });
         S.CART.splice(S.dongDangSua, 1, o); S.dongDangSua = -1;
-        toast(t('gio_da_sua', 'Đã cập nhật bánh trong giỏ'));
+        toast(t('gio_da_sua', 'Đã cập nhật bánh trong giỏ'), true);
       };
       if (mat && !S.hoiBo) {
         S.hoiBo = {chu: t('hoi_bo_chiec_sua', 'Giảm số lượng sẽ bỏ {so} chiếc cuối đã có lời chúc hoặc thiệp. Bỏ các chiếc này?', {so: mat}),
@@ -623,7 +627,7 @@ export function taoKho(moiTruong) {
     const hit = T.themVaoGio(S.CART, o);
     suKien('AddToCart', {content_ids: [o.id], contents: [{id: o.id, quantity: o.qty}], content_type: 'product', value: T.lineUnit(o) * o.qty, currency: 'VND'});
     toast(hit ? t('them_so_luong_banh', 'Đã thêm {so} bánh, giỏ có {tong} bánh', {so: o.qty, tong: T.cartCount(S.CART)})
-      : t('dat_banh_01548bfbc', 'Đã thêm {gia_tri_a} vào giỏ', {gia_tri_a: tenMonGio(o)}));
+      : t('dat_banh_01548bfbc', 'Đã thêm {gia_tri_a} vào giỏ', {gia_tri_a: tenMonGio(o)}), true);
     if (o.nguon === 'today') veHomNay();
     return 'them';
   }
@@ -647,7 +651,7 @@ export function taoKho(moiTruong) {
     const o = {k: c.k, img: c.img, id: sz.id, cm: sz.cm, price: sz.p, nguon: cheDo === 'today' ? 'today' : 'order', wish: '', adds: [], qty: 1, chiec: []};
     T.themVaoGio(S.CART, o);
     suKien('AddToCart', {content_ids: [o.id], contents: [{id: o.id, quantity: o.qty}], content_type: 'product', value: T.lineUnit(o) * o.qty, currency: 'VND'});
-    toast(t('them_nhanh_681', 'Đã thêm {gia_tri_a}{gia_tri_b}. Lời chúc và thiệp chọn ở bước Thông tin đơn hàng.', {gia_tri_a: tenMonGio(o), gia_tri_b: sz.cm ? ' ' + sz.cm + 'cm' : ''}));
+    toast(t('them_nhanh_681', 'Đã thêm {gia_tri_a}{gia_tri_b}. Lời chúc và thiệp chọn ở bước Thông tin đơn hàng.', {gia_tri_a: tenMonGio(o), gia_tri_b: sz.cm ? ' ' + sz.cm + 'cm' : ''}), true);
     if (o.nguon === 'today') veHomNay();
     return 'them';
   }
@@ -1130,7 +1134,7 @@ export function taoKho(moiTruong) {
     if (xd) { toast(cauTachDon(xd)); return false; }
     S.CART.push(o);
     suKien('AddToCart', {content_ids: [o.id], contents: [{id: o.id, quantity: 1}], content_type: 'product', value: o.price, currency: 'VND'});
-    toast(t('gy_da_them', 'Đã thêm {ten} vào giỏ', {ten: u.ten}));
+    toast(t('gy_da_them', 'Đã thêm {ten} vào giỏ', {ten: u.ten}), true);
     return true;
   }
   /* ---------------- Phường giao (v684, BẢN 2 mục 2.3) ----------------

@@ -189,6 +189,7 @@ def anh_nhan_hop_le(v):
 # đây: nội dung đã lưu trên site có thể còn giữ khoá đó, thiếu ở đây thì mọi lần lưu ở Biên tập
 # web bị chặn. Ca thu_nhan_da_go_727 đối chiếu với danh sách khoá đã phát hành để bắt việc quên.
 NHAN_DA_GO = frozenset((
+    'huong_size_meo_980',  # v1171: câu khuyên "ăn thay bữa", anh Việt bỏ 28/12/2026
     # v722 vẽ lại trang Khách sỉ.
     "bsi_dang_nhap", "bsi_dk_tieu_de", "bsi_dn_tieu_de", "bsi_goi", "bsi_meta_phai", "bsi_meta_trai", "bsi_tieu_de",
     "ct630_thuong_hieu", "db630_goi",

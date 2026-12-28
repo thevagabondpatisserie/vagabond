@@ -1426,6 +1426,11 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
       /* Toạ độ lẻ nửa điểm ảnh làm tròn có thể lệch 1 px giữa hai lần mở; chữ và số phần tử phải trùng hẳn. */
       /* Bảng chi tiết bánh chỉ in phần đầu (ảnh, tên, mô tả, size, giá, lịch nhận); phần chọn mua bên dưới Vue thêm vào làm cột chữ trên máy tính xê dịch tới 3 px. */
       const sau=await v.p.evaluate(DO,MAN[man]);
+      /* v1171: khung giờ mặc định của máy không được sáng như khách đã chọn; bấm rồi mới sáng. */
+      if (man==='/dat-truoc') {
+        assert.equal(await v.p.locator('#slots .slot.on').count(),0,'chưa chọn giờ thì không khung nào sáng');
+        await v.p.locator('#slots .slot:not([disabled])').first().click(); assert.equal(await v.p.locator('#slots .slot.on').count(),1,'bấm một khung thì khung đó sáng');
+      }
       const lech=Object.keys(Object.assign({},truoc,sau)).filter(k=>{const a=String(truoc[k]).split('|'),b=String(sau[k]).split('|');
         return truoc[k]===undefined||sau[k]===undefined||a[4]!==b[4]||[0,1,2,3].some(i=>Math.abs(a[i]-b[i])>(man.startsWith('/in-season/')&&k.indexOf('#sm-name')!==0?4:1));}).map(k=>k+': in sẵn '+truoc[k]+' ¦ Vue '+sau[k]);
       assert.deepEqual(lech.filter(k=>!k.startsWith('ngang')),[],'bố cục và chữ sau khi Vue dựng trùng bản in sẵn: '+man+' ở '+w+' px');
