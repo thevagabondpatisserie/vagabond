@@ -919,3 +919,4 @@ vagabond.patches.dong_bo_cau_truc #v1147
 vagabond.patches.dong_bo_cau_truc #v1148
 vagabond.patches.dong_bo_cau_truc #v1149
 vagabond.patches.dong_bo_cau_truc #v1150
+vagabond.patches.dong_bo_cau_truc #v1151

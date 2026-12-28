@@ -212,15 +212,16 @@ export const MAU = `
           <div class="bd"><div class="t">{{ d.ten }}</div>
             <div class="s">{{ d.phu }}</div><div class="ex" v-if="d.ex.length"><template v-for="(e,j) in d.ex" :key="j"><br v-if="j">
               <dong-chu :phan="e"/></template></div></div>
-          <button v-if="d.o.cm" type="button" class="nut-tron nut-sua" :aria-label="t('sua_banh','Sửa bánh')" :title="t('sua_banh','Sửa bánh')" @click="suaDongGio(d.i)"><bieu-tuong loai="sua"/><span class="chi-may-doc">{{ t('sua_banh','Sửa bánh') }}</span></button>
+          <template v-if="!kho.khoaDong(d.o)"><button v-if="d.o.cm" type="button" class="nut-tron nut-sua" :aria-label="t('sua_banh','Sửa bánh')" :title="t('sua_banh','Sửa bánh')" @click="suaDongGio(d.i)"><bieu-tuong loai="sua"/><span class="chi-may-doc">{{ t('sua_banh','Sửa bánh') }}</span></button>
           <span v-else class="nut-cho" aria-hidden="true"></span>
-          <button type="button" class="nut-tron nut-bo" :aria-label="t('bo_khoi_gio','Bỏ khỏi giỏ')" :title="t('bo_khoi_gio','Bỏ khỏi giỏ')" @click="kho.cartRemove(d.i); if(!S.CART.length) nav('#/',true)"><bieu-tuong loai="bo"/><span class="chi-may-doc">{{ t('bo_khoi_gio','Bỏ khỏi giỏ') }}</span></button></div>
-        <div class="dg-duoi"><div class="sl-vien" role="group" :aria-label="t('so_luong_cua','Số lượng {ten}',{ten:d.ten})">
+          <button type="button" class="nut-tron nut-bo" :aria-label="t('bo_khoi_gio','Bỏ khỏi giỏ')" :title="t('bo_khoi_gio','Bỏ khỏi giỏ')" @click="kho.cartRemove(d.i); if(!S.CART.length) nav('#/',true)"><bieu-tuong loai="bo"/><span class="chi-may-doc">{{ t('bo_khoi_gio','Bỏ khỏi giỏ') }}</span></button></template></div>
+        <div class="dg-duoi"><span v-if="kho.khoaDong(d.o)" class="sl-khoa">{{ t('form_sl_khoa','Số lượng: {n}', {n: d.o.qty}) }}</span><div v-else class="sl-vien" role="group" :aria-label="t('so_luong_cua','Số lượng {ten}',{ten:d.ten})">
             <button type="button" :disabled="d.o.qty<=1" :aria-label="t('sl_bot_1','Bớt 1')" @click="kho.cartQty(d.i,-1)"><bieu-tuong loai="tru"/></button>
             <output aria-live="polite">{{ d.o.qty }}</output><button type="button" :aria-label="t('sl_them_1','Thêm 1')" @click="kho.cartQty(d.i,1)"><bieu-tuong loai="cong"/></button></div>
           <div class="p">{{ d.tien }}</div></div></li>
     </ul>
-    <button class="cart-add" @click="navBack()"><bieu-tuong loai="cong"/><span>{{ t('dat_banh_7ddb8bc3b','Chọn thêm bánh') }}</span></button>
+    <p v-if="kho.gioKhoa()" class="hint form-gio-khoa" id="formGioKhoa">{{ t('form_gio_khoa','Bánh đã được chọn theo trao đổi với Quý khách. Cần đổi bánh, Quý khách vui lòng nhắn lại trong khung chat.') }}</p>
+    <button v-else class="cart-add" @click="navBack()"><bieu-tuong loai="cong"/><span>{{ t('dat_banh_7ddb8bc3b','Chọn thêm bánh') }}</span></button>
     <div class="fine mua-luat-ct" id="c-mp-hop" v-if="kho.dongHopGio.value && S.CO.mode!=='pick'" role="status"><span>{{ kho.dongHopGio.value }}</span></div>
     <div class="dc-don" id="c-dc" v-if="S.CART.length && kho.tranDc.value > 0">
       <div class="dc-tieu">{{ t('dc_don_tieu','Dụng cụ ăn tặng kèm') }}</div>
@@ -422,6 +423,8 @@ export const MAU = `
     </div>
     </template>
 
+    <!-- v1146: form Sales gửi: bánh như đã chốt, phần thanh toán chờ Sales xác nhận đơn (biên nhận sẽ mời trả). -->
+    <template v-if="!kho.gioKhoa()">
     <div class="sec"><span class="n">10</span><h2><span>{{ t('dat_banh_9d5a6614c','Thanh toán') }}</span></h2><i class="rule"></i></div>
     <!-- v681 (BẢN 2 mục 2.7): mỗi cách trả một dòng: biểu tượng, tên, logo, nút tròn. Logo là tệp trong repo (logo-tt/), thay tệp là xong. -->
     <div id="payList" role="radiogroup" :aria-label="t('dat_banh_9d5a6614c','Thanh toán')"><button v-for="x in kho.paysHien.value" :key="x.k" type="button" role="radio" class="pt-dong" :class="{on: S.CO.pay===x.k}" :aria-checked="S.CO.pay===x.k ? 'true' : 'false'" :data-pt="x.k" @click="S.CO.pay=x.k; S.CO.payBao=false">
@@ -430,6 +433,7 @@ export const MAU = `
         <span class="pt-logo"><img v-for="l in x.logo" :key="l" :src="LOGO_TT[l].src" :alt="LOGO_TT[l].ten"><em v-if="x.logoChu">{{ t('pt_ck_logo_chu','40+ ngân hàng') }}</em></span></span>
       <span class="tron" aria-hidden="true"></span></button></div>
     <p class="pay-bao" id="payBao" role="status" v-if="S.CO.payBao">{{ t('pay675_xem_lai','Cách thanh toán đã chọn trước đây không còn áp dụng. Quý khách xem lại cách thanh toán trước khi gửi đơn.') }}</p>
+    </template>
 
     <div class="fld"><label><span>{{ t('dat_banh_ma_uu_dai','Mã ưu đãi') }}</span></label>
       <div class="ma-hang"><input id="f-ma" autocomplete="off" autocapitalize="characters" maxlength="40" :aria-label="t('dat_banh_ma_uu_dai','Mã ưu đãi')" :placeholder="t('dat_banh_ma_uu_dai_goi','Ví dụ SINHNHAT10')" v-model="S.f.ma" @keydown.enter.prevent="kho.apMaUuDai()">

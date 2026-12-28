@@ -3832,22 +3832,24 @@ Từ khoá: gửi món, thẻ món, ảnh món, gửi ảnh bánh, gửi menu, b
 - Gửi lỗi giữa chừng thì bấm gửi lại: tin đã tới khách không gửi lại lần hai.
 
 ## Madeleine: gửi form đặt bánh để khách tự điền
-Từ khoá: gửi form, form đặt bánh, khách tự điền, link đặt bánh, botcake form, link hết hạn, chat tư vấn khách
+Từ khoá: gửi form, form đặt bánh, khách tự điền, link đặt bánh, botcake form, link hết hạn, chờ xác nhận, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Madeleine, khung soạn tin | [[Gửi form]] |
+| Sales | Madeleine, thẻ Tạo đơn và khung soạn tin | [[Gửi form]], [[Xác nhận đơn]] |
 
 **Cách dùng**
-1. Muốn điền sẵn bánh thì chọn bánh ở thẻ Tạo đơn trước (không cần bấm Tạo đơn). Bấm [[Gửi form]], đọc lại rồi bấm [[Gửi form]].
-2. Khách bấm link là mở trang đặt bánh đã điền sẵn bánh, tên, số và sổ địa chỉ: khách chạm chọn địa chỉ, chọn ngày giờ, lời chúc rồi bấm [[Gửi đơn]].
-3. Khách gửi là đơn lên luôn như đơn web. Thẻ Tạo đơn hiện đơn, hội thoại có dòng nội bộ "Khách tự điền form...", giai đoạn sang Thanh toán. [[Gửi lại QR]] gửi lại link biên nhận có mã QR.
-4. Giám đốc, quản lý Sales chỉnh ở bánh răng, mục Form đặt bánh gửi khách: tiêu đề, lời dặn, hạn link (12 giờ, 24 giờ, 3 ngày), ô Người nhận, Hoá đơn công ty, Ghi chú Hiện hay Ẩn.
+1. Tư vấn vị bánh, chọn bánh ở thẻ Tạo đơn rồi bấm [[Gửi form]]. Chưa chọn bánh thì chưa gửi được.
+2. Khách mở link là vào trang đặt bánh như trên web, bánh có sẵn và không đổi được. Khách điền cờ, thiệp, dĩa nĩa, ngày giờ, địa chỉ rồi bấm [[Gửi đơn]].
+3. Đơn vào hội thoại với chữ Tạm. Sales đọc dòng nội bộ, kiểm lại rồi bấm [[Xác nhận đơn]].
+4. Xác nhận xong khách nhận tin kèm link. Trang khách đang mở chuyển sang mời thanh toán, chọn chuyển khoản hoặc thẻ.
+5. Quản lý chỉnh chữ, hạn link, ô Hiện hay Ẩn ở bánh răng, mục Form đặt bánh gửi khách.
 
 **Lưu ý**
-- Link dùng một lần; gửi form mới thì link cũ hết dùng. Link hết hạn thì trang báo khách nhắn lấy link mới.
-- Chỉ điền sẵn được bánh đang bán trên web. Sổ địa chỉ chỉ có khi hội thoại đã nối hồ sơ khách.
-- Đơn cần sửa thì sửa trên Pancake POS như đơn web.
+- Chưa bấm [[Xác nhận đơn]] thì khách không trả tiền được. Đừng để đơn Tạm qua ca.
+- Khoản giảm, miễn phí giao ghi ở thẻ Tạo đơn không tự vào đơn khách gửi, dòng nội bộ có nhắc. Đơn cần giảm giá hay đổi bánh thì đừng xác nhận: huỷ đơn Tạm trên Pancake POS, rồi tự lên đơn ở thẻ Tạo đơn hoặc gửi form mới.
+- Gửi form mới thì link cũ hết dùng. Khách mở lại link đã gửi thì thấy đơn của mình.
+- Sửa đơn trên Pancake POS thì số tiền ở trang khách không đổi theo.
 
 ## Madeleine: form và Gửi món chỉ có món bán lẻ
 Từ khoá: form thiếu món, giỏ trống, Croissant Mini, Panettone, mã bánh sỉ, BAWS, giá sỉ, Gửi món, Chưa gửi được form, chat tư vấn khách

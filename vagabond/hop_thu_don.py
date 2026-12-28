@@ -1300,7 +1300,7 @@ def xac_nhan_don(ma=None):
 	if not d.tam:
 		return {"ok": 1, "lap": 1, "loi_nhan": "Đơn %s đã xác nhận rồi." % d.ma_don}
 	p = json.loads(d.du_lieu or "{}")
-	thieu = [c for _o, c in _thieu_nhap(p, d.name)]
+	thieu = _thieu_xac_nhan(p, d.name)
 	if thieu:
 		frappe.throw("Bấm Sửa đơn để điền thêm:<br>" + "<br>".join("- " + x for x in thieu), title="Chưa xác nhận được")
 	if d.don_pancake:
@@ -1332,10 +1332,20 @@ def da_huy(d, khoa=False):
 	return not tt or bool(tt["huy"])
 
 
+def _thieu_xac_nhan(p, ten):
+	"""Ô còn thiếu trước khi xác nhận đơn Tạm. Đơn khách tự lên qua form đã qua đủ phép soát của trang đặt bánh."""
+	return [] if (p or {}).get("don_web") else [c for _o, c in _thieu_nhap(p, ten)]
+
+
 def _het_tam(d, p):
 	from vagabond import tin_tu_dong
 
 	frappe.db.set_value(DT, d.name, {"tam": 0, "chot_luc": now_datetime()})
+	if (p or {}).get("don_web"):
+		# v1146: đơn khách lên qua form: biên nhận khách đang mở chuyển sang mời thanh toán.
+		from vagabond import thanh_toan_web
+
+		thanh_toan_web.mo_thanh_toan(p["don_web"])
 	_ghi_noi_bo(d.hoi_thoai, "Đã xác nhận đơn %s." % d.ma_don)
 	tin_tu_dong.sau_len_don(d, p)
 
@@ -1347,7 +1357,7 @@ def _don_tam_cua(ma_don):
 def kiem_don_tam(ma_don):
 	"""Trước khi xác nhận ở Quản lý đơn hàng đặt trước: đơn Tạm còn thiếu ô thì báo rõ ô nào, như nút ở chat."""
 	ten = _don_tam_cua(ma_don)
-	thieu = [c for _o, c in _thieu_nhap(json.loads(frappe.db.get_value(DT, ten, "du_lieu") or "{}"), ten)] if ten else []
+	thieu = _thieu_xac_nhan(json.loads(frappe.db.get_value(DT, ten, "du_lieu") or "{}"), ten) if ten else []
 	if thieu:
 		frappe.throw("Đơn đang Tạm, bấm Sửa đơn để điền thêm:<br>" + "<br>".join("- " + x for x in thieu), title="Chưa xác nhận được")
 

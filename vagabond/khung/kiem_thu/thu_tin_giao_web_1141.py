@@ -129,6 +129,15 @@ def _chat_nhin_zalo():
 			dung("tin Bánh sắp tới là tin khác, vẫn gửi", td._con_giao("sap_toi", "VD-1", "DON-1", "td:st:VD-1"))
 
 
+@ca("v1146 Codex #1141: đơn web chờ Sales xác nhận mà chưa ghi được đơn chat thì chưa gửi link giao, giữ trống để xét lại; xác nhận xong gửi đúng một lần")
+def _cho_xac_nhan():
+	k = _kho_web({"vgb_cho_xn": "Cho xac nhan"})
+	la("đang chờ xác nhận", (_chay(k, lan=2), k.bang["Vagabond Don Web"]["DW-1"].get("vgb_zgh") or ""), ((0, []), ""))
+	k.bang["Vagabond Don Web"]["DW-1"]["vgb_cho_xn"] = "Da xac nhan"
+	so, goi = _chay(k, lan=2)
+	la("xác nhận xong", (so, len(goi)), (1, 1))
+
+
 @ca("v1141 đổi ý giữa lúc quét và lúc gửi: huỷ đơn, rút phân công, lượt khác vừa gửi thì thôi")
 def _doi_y():
 	for ten, bang, ma, doi in (("huỷ đơn", "Vagabond Don Web", "DW-1", {"trang_thai": "Da huy"}), ("lượt khác đang gửi", "Vagabond Don Web", "DW-1", {"vgb_zgh": "Dang gui"}),

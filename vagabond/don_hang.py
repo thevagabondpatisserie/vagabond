@@ -1031,6 +1031,10 @@ def tao_don(don=None):
 
 		nv_gt = gioi_thieu.so_la_nhan_vien(don.get("ma_gioi_thieu"))
 	thanh_toan = ttt.chuan_pt_don_moi(don.get("thanh_toan"), the_dung=_op.dung_duoc(), nv_gioi_thieu=nv_gt)
+	# v1146: form Sales chọn sẵn bánh chưa hỏi cách trả; Sales xác nhận đơn xong biên nhận mới mời khách trả.
+	cho_xn = bool(form_ten and form_khach.la_gio_khoa(form_ten))
+	if cho_xn:
+		thanh_toan = ttt.PT_MAC_DINH
 	from vagabond import goi_y_mua
 
 	snapshot = {
@@ -1179,6 +1183,7 @@ def tao_don(don=None):
 			"ngay_nhan": (ngay or "").replace("T", " ") or None,
 			"tu_lay": 1 if tu_lay else 0,
 			"thanh_toan": thanh_toan,
+			"vgb_cho_xn": ttt.CHO_XN if cho_xn else "",
 			"tien_banh": tien_banh,
 			"phi_khach": phi.get("phi_khach") or 0,
 			"phi_ahamove": phi.get("phi_ahamove") or 0,
@@ -1289,7 +1294,9 @@ def tao_don(don=None):
 		# đúng trang biên nhận. Chưa khai mã mẫu thì thôi; không bao giờ chặn đơn.
 		from vagabond import tin_xac_nhan_don
 
-		tin_xac_nhan_don.xep(ban_ghi, nonce)
+		# v1146: đơn chờ Sales xác nhận thì khách nhận tin Xác nhận đơn trong chat khi Sales bấm, chưa nhắn Zalo lúc này.
+		if not cho_xn:
+			tin_xac_nhan_don.xep(ban_ghi, nonce)
 
 	if giam_tong and kq["ket_qua"] == "da_nhan":
 		ma_don = kq.get("pancake_id")

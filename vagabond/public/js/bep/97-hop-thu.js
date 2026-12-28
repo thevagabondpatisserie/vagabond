@@ -1711,11 +1711,13 @@ function htkChonXung(el, ht, o) {
 }
 
 /* v761 Gửi form đặt bánh: khách nhận link riêng mở trang đặt bánh đã điền sẵn bánh trong thẻ Tạo đơn,
-   tên, số và sổ địa chỉ; khách gửi là đơn lên luôn (anh Việt chọn 09/12), hiện trong thẻ Tạo đơn. */
+   tên, số và sổ địa chỉ. v1146 (anh Việt 28/12): khách không đổi bánh Sales chọn, phần còn lại như đặt trên web; đơn vào thẻ Tạo đơn
+   ở trạng thái Tạm, Sales bấm Xác nhận đơn thì khách mới được mời thanh toán. */
 async function htkGuiForm(el, ht, o, mo) {
   if (!mo) { toast('Không nhắn được lúc này nên chưa gửi được form.', 4000); return; }
-  var ok = await confirmSheet('Gửi form đặt bánh', 'Khách nhận link riêng mở trang đặt bánh, đã điền sẵn bánh trong thẻ Tạo đơn, tên, số điện thoại và sổ địa chỉ của khách. ' +
-    'Khách chọn địa chỉ, ngày giờ rồi bấm Gửi đơn là đơn lên luôn, hiện trong thẻ Tạo đơn.\nLink dùng một lần; gửi form mới thì link cũ hết dùng.', 'Gửi form');
+  var ok = await confirmSheet('Gửi form đặt bánh', 'Khách nhận link riêng mở trang đặt bánh, có sẵn bánh trong thẻ Tạo đơn, tên, số điện thoại và sổ địa chỉ của khách. ' +
+    'Khách không đổi được bánh, chỉ điền địa chỉ, ngày giờ, lời chúc, dĩa nĩa rồi bấm Gửi đơn.\n' +
+    'Đơn vào hội thoại ở trạng thái Tạm. Sales bấm Xác nhận đơn thì khách mới được mời thanh toán.\nGửi form mới thì link cũ hết dùng.', 'Gửi form');
   if (!ok) return;
   var khoa = htkKhoa();
   try {

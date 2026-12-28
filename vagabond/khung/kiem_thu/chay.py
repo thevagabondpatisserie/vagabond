@@ -894,6 +894,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_don_hom_truoc_1132,
 	# Hỏi khách xác nhận trước khi giao (anh Việt chọn 28/12/2026).
 	thu_hoi_truoc_giao_1142,
+	# v1146 form Sales gửi: khách lên đơn như web, Sales xác nhận mới mời thanh toán (anh Việt 28/12/2026).
+	thu_form_cho_xac_nhan_1145,
 	# v1143 ô Chat tư vấn khách tên Madeleine (anh Việt chốt 28/12/2026).
 	thu_ten_madeleine_1143,
 )

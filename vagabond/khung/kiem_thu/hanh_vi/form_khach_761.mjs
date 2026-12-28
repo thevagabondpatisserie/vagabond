@@ -180,5 +180,36 @@ await ca('link ngắn tám ký tự (v1082, /dat-banh/<mã>): trang hỏi máy c
   dung('mở được form', f.ok && k.dangForm() && !f.loi);
 });
 
+/* v1146 (anh Việt 28/12/2026): bánh do Sales chọn, phần còn lại y trang đặt bánh, thanh toán tách ra. */
+await ca('v1146 giỏ khoá: dòng Sales chọn thì khoá, món khách thêm từ gợi ý thì không; gửi bằng cách mặc định dù máy từng chọn thẻ; form cũ không khoá', async () => {
+  const gui = [];
+  let k, khoa = 1;
+  const {mt} = moiTruong({'vagabond.form_khach.mo_form': () => Object.assign(MO(k), khoa ? {khoa_gio: 1} : {}),
+    'vagabond.don_hang.tao_don': th => { gui.push(JSON.parse(th.don)); return {ok: 1, duong_dan: '/banh/xong/' + 'a'.repeat(43)}; }});
+  k = taoKho(mt);
+  await k.napForm(MA);
+  const dong = k.S.CART[0];
+  la('khoá dòng Sales', [k.gioKhoa(), k.khoaDong(dong), k.khoaDong(Object.assign({}, dong, {goi_y: 1})), k.khoaDong({id: 'KHAC'})], [true, true, false, false]);
+  k.S.cauHinh = Object.assign({}, k.S.cauHinh, {onepay: 1}); k.S.CO.pay = 'card';
+  dung('cổng thẻ đang bật', k.paysHien.value.some(p => p.k === 'card'));
+  dung('câu dưới tổng nói chưa cần trả', k.cauThanhToan.value.join(' ').includes('chưa cần thanh toán'));
+  dong.chiec.forEach(c => { c.co = true; c.wish = 'Chúc mừng'; }); chonNgay(k); k.S.CO.dongy = true;
+  la('gửi được', (await k.submitOrder()).buoc, 'xong');
+  la('không gửi cách trả khách chưa thấy', gui[0].thanh_toan, 'bank');
+  la('bánh, số lượng, cờ đúng như trang web', [gui[0].items[0].quantity, JSON.stringify(gui[0]).includes('Chúc mừng')], [2, true]);
+  khoa = 0;
+  await k.napForm(MA);
+  la('form phát trước bản này', [k.gioKhoa(), k.khoaDong(k.S.CART[0])], [false, false]);
+});
+
+await ca('v1146 mở lại link đã gửi: chỉ theo đường biên nhận đúng dạng, đường lạ thì đứng yên', async () => {
+  for (const [den, mong] of [['/banh/xong/' + 'b'.repeat(43), '/banh/xong/' + 'b'.repeat(43)], ['https://xau.example/' + 'b'.repeat(43), ''], ['//xau.example', ''], ['', '']]) {
+    const {mt} = moiTruong({'vagabond.form_khach.mo_form': () => ({ok: 0, ly_do: 'form_da_gui', den})});
+    const k = taoKho(mt);
+    await k.napForm(MA);
+    la('den ' + den.slice(0, 14), k.S.FORM_DEN, mong);
+  }
+});
+
 console.log('form_khach_761: ' + dat + ' đạt, ' + hong + ' hỏng');
 if (hong) { console.log(loi.join('\n')); process.exit(1); }
