@@ -142,18 +142,10 @@ def _dang_xin(cac_ma, kho_nhan):
 
 
 def _dong_yeu_cau(cac_ma, kho_xuat, kho_nhan):
-	"""Dòng phiếu yêu cầu chuyển về kho nhận còn chờ giao: nối vào thì kho không giao lần hai.
+	"""Dòng phiếu yêu cầu chuyển về kho nhận còn chờ giao: nối vào thì kho không giao lần hai."""
+	from vagabond import phieu_xin
 
-	Phiếu xin Kho tổng mà hàng thật lấy từ Lab, bếp kia thì phần xin đó cũng đã có hàng: vẫn đối trừ,
-	phiếu xin đúng kho xuất được trừ trước."""
-	return [{"ten": r.name, "ma": r.item_code, "con": flt(r.stock_qty) - flt(r.ordered_qty), "phieu": r.parent}
-		for r in frappe.db.sql("""select i.name, i.parent, i.item_code, i.stock_qty, i.ordered_qty
-			from `tabMaterial Request Item` i join `tabMaterial Request` m on m.name = i.parent
-			where m.docstatus = 1 and m.material_request_type = 'Material Transfer'
-				and m.status in ('Pending', 'Partially Ordered', 'Partially Received')
-				and i.warehouse = %(den)s and i.item_code in %(ma)s and i.stock_qty > i.ordered_qty
-			order by (m.set_from_warehouse = %(tu)s) desc, m.creation, i.idx for update""",
-			{"tu": kho_xuat, "den": kho_nhan, "ma": tuple(sorted(cac_ma))}, as_dict=True)]
+	return phieu_xin.dong_moi_kho_xuat(cac_ma, kho_xuat, kho_nhan)
 
 
 def bu(phieu, ghi_chu=""):

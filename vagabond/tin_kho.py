@@ -1298,7 +1298,7 @@ def nhac_ycdc_treo():
 		if not ds:
 			return
 		dong = ["%d phiếu chờ quá %d ngày" % (len(ds), NGAY_YCDC_TREO)] + dong_ycdc_treo(ds)
-		dong.append("Kho xuất soạn hàng, kho nhận bấm nhận; không cần nữa thì dừng phiếu.")
+		dong.append("Kho xuất soạn hàng; không giao được thì bấm Không giao, người xin không cần nữa thì bấm Thu lại.")
 		kenh_zalo.bao("viec", "kho", "Yêu cầu điều chuyển treo", dong,
 			link=_url("/app/material-request?material_request_type=Material%20Transfer"),
 			khoa="ycdc-treo:%s" % hom_nay, ma_tin="kho_ycdc_treo")

@@ -294,15 +294,13 @@ def _dem_nhap(b, tu):
 def _soan_hang(b, tu):
 	if not b.kho:
 		return None
-	ds = frappe.get_all("Material Request", filters={"docstatus": 1, "material_request_type": "Material Transfer", "set_from_warehouse": ["in", b.kho],
-		"creation": [">=", tu], "schedule_date": ["<=", b.nay], "status": ["not in", ["Stopped", "Cancelled"]]},
-		fields=["name", "status", "schedule_date", "set_warehouse"], order_by="schedule_date asc", limit_page_length=0)
-	con = [d.name for d in ds if d.status in CHO_SOAN]
-	return {"con": con, "mo": _mo("chuyen_kho", [_dong_mo("Yêu cầu", d, d.schedule_date, d.set_warehouse)
-		for d in ds if d.status in CHO_SOAN])} if con or any(str(d.schedule_date) == b.nay for d in ds) else None
+	from vagabond import phieu_xin
 
-
-CHO_SOAN = ("Pending", "Partially Ordered")
+	ds = [p for p in phieu_xin.soan_duoc(phieu_xin.dong_con(kho_xuat=b.kho, tu_ngay=str(tu)[:10])).values() if p["can_ngay"] and p["can_ngay"] <= b.nay]
+	co = ds or frappe.get_all("Material Request", filters={"docstatus": 1, "material_request_type": "Material Transfer", "set_from_warehouse": ["in", b.kho],
+		"schedule_date": b.nay, "status": ["not in", ["Stopped", "Cancelled"]]}, limit_page_length=1)
+	return {"con": [p["name"] for p in ds], "mo": _mo("chuyen_kho", [_dong_mo("Yêu cầu", frappe._dict(p), p["can_ngay"], p["kho_nhan"])
+		for p in sorted(ds, key=lambda p: p["can_ngay"])])} if co else None
 
 
 def _xuat_nhap(b, tu):
@@ -389,7 +387,8 @@ def con_treo(ma, cac_ma):
 		het = phieu_het_don(con)
 		return [x for x in con if x not in het]
 	if ma == "soan_hang":
-		return ds("Material Request", docstatus=1, status=["in", list(CHO_SOAN)])
+		from vagabond import phieu_xin
+		return sorted(phieu_xin.soan_duoc(phieu_xin.dong_con(phieu=cac_ma)))
 	if ma == "xuat_nhap":
 		return ds("Stock Entry", docstatus=0, vgb_huy=["!=", 1])
 	if ma == "khach_cho":

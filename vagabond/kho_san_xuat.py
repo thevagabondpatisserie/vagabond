@@ -1419,12 +1419,8 @@ def _hua_hom_nay(cac_ma):
 	nay: kho hay giao không theo phiếu, trừ cả phiếu cũ treo thì món còn hàng cũng thành hết."""
 	if not cac_ma:
 		return {}
-	return {r.ma: flt(r.sl) for r in frappe.db.sql("""select i.item_code as ma, sum(i.stock_qty - i.ordered_qty) as sl
-		from `tabMaterial Request Item` i join `tabMaterial Request` m on m.name = i.parent
-		where m.docstatus = 1 and m.material_request_type = 'Material Transfer' and m.set_from_warehouse = %(goc)s
-			and m.status in ('Pending', 'Partially Ordered', 'Partially Received') and m.transaction_date = %(nay)s
-			and i.item_code in %(ma)s and i.stock_qty > i.ordered_qty
-		group by i.item_code""", {"goc": KHO_GOC, "nay": frappe.utils.nowdate(), "ma": tuple(sorted(cac_ma))}, as_dict=True)}
+	from vagabond import phieu_xin
+	return phieu_xin.tong_theo_mon(phieu_xin.dong_con(kho_xuat=KHO_GOC, cac_ma=cac_ma, tu_ngay=frappe.utils.nowdate()))
 
 
 def _phan_con_thieu(sach):
@@ -1460,17 +1456,9 @@ def _phieu_xin_dang_cho(dong):
 	if not ma or not kho:
 		return {}
 	con_cua = _ma_theo_hang(ma)
-	rows = frappe.db.sql("""select i.item_code, i.warehouse, i.stock_qty, i.ordered_qty
-		from `tabMaterial Request Item` i join `tabMaterial Request` m on m.name = i.parent
-		where m.docstatus = 1 and m.material_request_type = 'Material Transfer'
-		and m.status in ('Pending', 'Partially Ordered', 'Partially Received')
-		and m.set_from_warehouse = %(goc)s
-		and i.item_code in %(ma)s and i.warehouse in %(kho)s for update""",
-		dict(goc=KHO_GOC, ma=tuple(sorted(set(ma) | {c for cac in con_cua.values() for c in cac})), kho=tuple(kho)), as_dict=True)
-	cho = {}
-	for r in rows:
-		k = (r.item_code, r.warehouse)
-		cho[k] = cho.get(k, 0.0) + max(0.0, flt(r.stock_qty) - flt(r.ordered_qty))
+	from vagabond import phieu_xin
+	cho = phieu_xin.tong_theo_mon(phieu_xin.dong_con(kho_xuat=KHO_GOC, kho_nhan=kho, khoa=True,
+		cac_ma=set(ma) | {c for cac in con_cua.values() for c in cac}), lambda d: (d["ma"], d["kho_nhan"]))
 	return don_cho_ve_ma_chung(dong, cho, con_cua)
 
 

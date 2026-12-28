@@ -179,6 +179,10 @@ def nhan_theo_phieu(ma_lan_nhan=None, phieu=None, kho_xuat=None, kho_nhan=None,
 	cu = _da_co(ma_lan)
 	if cu:
 		return _tra_phieu_cu(cu)
+	# v1172: yêu cầu điều chuyển chỉ ghi sổ MỘT lần, lúc kho xuất chuyển hàng. Bên nhận đếm ở "Hàng chuyển
+	# về kho tôi"; lập thêm phiếu ở đây là trừ kho xuất lần hai.
+	if phieu and frappe.db.get_value("Material Request", phieu, "material_request_type") == "Material Transfer":
+		frappe.throw("Yêu cầu %s do kho xuất chuyển và ghi sổ. Hàng đã tới thì mở \"Hàng chuyển về kho tôi\" để xác nhận." % phieu)
 
 	doc = frappe.new_doc("Stock Entry")
 	doc.company = (

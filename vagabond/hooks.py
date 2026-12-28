@@ -1323,6 +1323,8 @@ for _dt_v611, _sk_v611, _ham_v611 in (
 	# v948: Yêu cầu sản xuất tự in ra bill ở bếp.
 	("Material Request", "on_submit", "vagabond.in_bep.khi_gui"),
 	("Material Request", "on_cancel", "vagabond.in_bep.khi_huy"),
+	# v1172: huỷ phiếu xin kho khác thì phần đó quay lại phiếu gốc.
+	("Material Request", "on_cancel", "vagabond.phieu_xin.khi_huy"),
 	# v1073: bánh chụp hình, bếp làm xong thì soạn phiếu xuất dùng nháp và báo người xin.
 	("Stock Entry", "on_submit", "vagabond.banh_chup_hinh.khi_san_xuat"),
 	("Material Request", "on_update_after_submit", "vagabond.banh_chup_hinh.khi_sua"),

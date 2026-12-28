@@ -320,47 +320,9 @@ def _bo_phan(nguoi=None):
 
 
 def _viec_chuyen_kho(vai, kho):
-	ra = []
-	loc = {
-		"material_request_type": "Material Transfer",
-		"docstatus": 1,
-		"status": ["in", ["Pending", "Partially Ordered"]],
-	}
-	# Kho mình giữ thì phải SOẠN hàng. Không giữ kho nào thì không có việc
-	# soạn, chứ không phải thấy hết mọi kho.
-	if kho:
-		l2 = dict(loc)
-		l2["set_from_warehouse"] = ["in", kho]
-		for x in frappe.get_all(
-			"Material Request", filters=l2,
-			fields=["name", "set_from_warehouse", "set_warehouse", "schedule_date"],
-			order_by="schedule_date asc", limit_page_length=60,
-		):
-			ra.append({
-				"loai": "chuyen_kho", "ma": x["name"],
-				"nhom": "Kho bạn giữ phải soạn hàng",
-				"phu": "%s → %s" % (x.get("set_from_warehouse") or "", x.get("set_warehouse") or ""),
-				"ngay": str(x.get("schedule_date") or ""),
-				"tt": "tre_hen" if _tre(x.get("schedule_date")) else "cho_soan",
-			})
-		l3 = dict(loc)
-		l3["set_warehouse"] = ["in", kho]
-		da = {r["ma"] for r in ra}
-		for x in frappe.get_all(
-			"Material Request", filters=l3,
-			fields=["name", "set_from_warehouse", "set_warehouse", "schedule_date", "per_ordered"],
-			order_by="schedule_date asc", limit_page_length=60,
-		):
-			if x["name"] in da or not (x.get("per_ordered") or 0) > 0:
-				continue
-			ra.append({
-				"loai": "chuyen_kho", "ma": x["name"],
-				"nhom": "Hàng đã chuyển, chờ bạn xác nhận nhận",
-				"phu": "%s → %s" % (x.get("set_from_warehouse") or "", x.get("set_warehouse") or ""),
-				"ngay": str(x.get("schedule_date") or ""),
-				"tt": "cho_nhan",
-			})
-	return ra
+	from vagabond import phieu_xin
+
+	return phieu_xin.viec(kho, frappe.session.user)
 
 
 def _viec_san_xuat(vai, bo_phan):

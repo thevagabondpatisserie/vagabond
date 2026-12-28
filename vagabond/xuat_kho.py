@@ -533,7 +533,12 @@ def luu_dieu_chuyen(kho_xuat=None, kho_nhan=None, ghi_chu=None, dong=None, yeu_c
 	# (bếp xin 15 ml, kho giao nguyên chai 700 ml) thì phần trong số xin nối
 	# phiếu, phần dư thành dòng riêng không nối, để ERPNext không chặn "vượt
 	# số yêu cầu" mà hàng vẫn vào kho bếp đúng số thật giao.
-	dong_yc = _dong_con_cua_yeu_cau(yeu_cau, kho_xuat, kho_nhan) if yeu_cau else []
+	# v1172: người giao quên chọn phiếu thì máy tự nối vào phiếu đang chờ cùng kho, cùng món (107 phiếu
+	# Kho tổng lập trong một tháng chỉ 7 phiếu nối, phiếu xin cứ treo và bếp xin lại lần nữa).
+	from vagabond import phieu_xin
+	if yeu_cau:
+		_phieu_noi_duoc(yeu_cau)
+	dong_yc = phieu_xin.dong_de_noi(kho_xuat, kho_nhan, {d["ma"] for d in sach}, yeu_cau)
 	# v838 (hướng B): phiếu điền theo yêu cầu sản xuất của cửa hàng nối từng
 	# dòng vào đúng dòng phiếu yêu cầu, để lần sau phần đã giao tự trừ ra.
 	# Khoá dòng phiếu trước rồi mới cộng phần đã giao (chuyen_nhanh).
@@ -542,8 +547,9 @@ def luu_dieu_chuyen(kho_xuat=None, kho_nhan=None, ghi_chu=None, dong=None, yeu_c
 		dong_yc = dong_yc + chuyen_nhanh.dong_con_yeu_cau_ch(yeu_cau_ch, kho_nhan, khoa=True)
 	ten = lap_phieu_chuyen(kho_xuat, kho_nhan, sach, "Điều chuyển nội bộ%s" % ((". " + ghi_chu) if ghi_chu else ""),
 		dong_yc, yeu_cau)
+	noi = phieu_xin.phieu_da_noi(ten, bo=yeu_cau)
 	frappe.db.commit()
-	return {"ok": 1, "name": ten, "trang_thai": "Đã ghi sổ"}
+	return {"ok": 1, "name": ten, "trang_thai": "Đã ghi sổ", "noi": noi}
 
 
 def lap_phieu_chuyen(kho_xuat, kho_nhan, sach, ghi_chu, dong_yc=None, yeu_cau=None, cong_ty=None, them=None):
@@ -571,6 +577,8 @@ def lap_phieu_chuyen(kho_xuat, kho_nhan, sach, ghi_chu, dong_yc=None, yeu_cau=No
 		if d.get("mr_item"):
 			hang["material_request"] = d.get("phieu") or yeu_cau
 			hang["material_request_item"] = d["mr_item"]
+		elif d.get("bu"):
+			hang["vgb_giao_bu_cho"] = d["bu"]
 		doc.append("items", hang)
 	doc.flags.ignore_permissions = True
 	doc.insert(ignore_permissions=True)
@@ -585,7 +593,8 @@ def chia_theo_yeu_cau(sach, dong_yc):
 	chờ giao (theo thứ tự trên phiếu). Mỗi dòng hàng lấy dần phần còn chờ của
 	các dòng phiếu cùng mã; phần vượt thành dòng không nối phiếu. Trả
 	[{ma, sl, mr_item, phieu}] (mr_item rỗng là dòng không nối; phieu lấy từ
-	dòng yêu cầu nếu có, v838 nối nhiều phiếu yêu cầu cùng lúc)."""
+	dòng yêu cầu nếu có, v838 nối nhiều phiếu yêu cầu cùng lúc). Dòng yêu cầu có
+	`bu` là phần giao lại chỗ từng khai thiếu: không nối được ở lõi, trả ô `bu`."""
 	con = [dict(x, con=max(0.0, flt(x.get("con")))) for x in dong_yc or []]
 	ra = []
 	for d in sach or []:
@@ -596,7 +605,8 @@ def chia_theo_yeu_cau(sach, dong_yc):
 			if x["ma"] != ma or x["con"] <= 0.0005:
 				continue
 			lay = min(sl, x["con"])
-			ra.append({"ma": ma, "sl": lay, "mr_item": x["ten"], "phieu": x.get("phieu") or ""})
+			ra.append({"ma": ma, "sl": lay, "mr_item": "", "phieu": "", "bu": x["ten"]} if x.get("bu")
+				else {"ma": ma, "sl": lay, "mr_item": x["ten"], "phieu": x.get("phieu") or ""})
 			x["con"] -= lay
 			sl -= lay
 		if sl > 0.0005:
@@ -604,17 +614,10 @@ def chia_theo_yeu_cau(sach, dong_yc):
 	return ra
 
 
-def _dong_con_cua_yeu_cau(yeu_cau, kho_xuat, kho_nhan):
-	"""Dòng còn chờ giao của phiếu yêu cầu, khoá dòng để hai người giao cùng lúc
-	không cùng nối vào một phần còn chờ."""
-	mr = frappe.db.get_value("Material Request", yeu_cau,
-		["docstatus", "material_request_type", "set_from_warehouse"], as_dict=True)
+def _phieu_noi_duoc(yeu_cau):
+	mr = frappe.db.get_value("Material Request", yeu_cau, ["docstatus", "material_request_type"], as_dict=True)
 	if not mr or mr.docstatus != 1 or mr.material_request_type != "Material Transfer":
 		frappe.throw("Phiếu yêu cầu %s không còn chờ chuyển nên không nối được. Bỏ chọn phiếu rồi ghi sổ." % yeu_cau)
-	rows = frappe.db.sql("""select name, item_code, warehouse, stock_qty, ordered_qty
-		from `tabMaterial Request Item` where parent = %s order by idx for update""", (yeu_cau,), as_dict=True)
-	return [{"ten": r.name, "ma": r.item_code, "con": flt(r.stock_qty) - flt(r.ordered_qty)}
-		for r in rows if not r.warehouse or r.warehouse == kho_nhan]
 
 
 @frappe.whitelist()
@@ -625,20 +628,11 @@ def yeu_cau_cho_chuyen(kho_xuat=None):
 	nho, va so lieu dien san theo phieu.
 	"""
 	_duoc_xuat()
-	dieu_kien = {
-		"material_request_type": "Material Transfer",
-		"docstatus": 1,
-		"status": ["in", ["Pending", "Partially Ordered"]],
-	}
-	if kho_xuat:
-		dieu_kien["set_from_warehouse"] = kho_xuat
-	return frappe.get_all(
-		"Material Request",
-		filters=dieu_kien,
-		fields=["name", "transaction_date", "schedule_date", "set_warehouse", "status"],
-		order_by="transaction_date desc",
-		limit_page_length=30,
-	)
+	from vagabond import phieu_xin
+
+	ds = sorted(phieu_xin.gom_phieu(phieu_xin.dong_con(kho_xuat=kho_xuat or None)).values(), key=lambda p: (p["lap"], p["name"]), reverse=True)
+	return [{"name": p["name"], "transaction_date": p["lap"], "schedule_date": p["can_ngay"], "set_warehouse": p["kho_nhan"],
+		"so_mon": p["so_mon"], "mot_phan": p["mot_phan"]} for p in ds]
 
 
 @frappe.whitelist()
@@ -646,27 +640,26 @@ def dong_cua_yeu_cau(name=None):
 	"""Cac dong con thieu cua mot phieu Dat hang noi bo."""
 	_duoc_xuat()
 	doc = frappe.get_doc("Material Request", name)
-	# v655: dòng hiện TỒN THẬT của kho xuất (trước đây hiện số xin ở chỗ chữ
-	# "tồn"), để kho tổng giao nguyên chai, nguyên bao biết kho còn bao nhiêu.
-	ma = list({d.item_code for d in doc.items if d.item_code})
+	from vagabond import phieu_xin
+
+	# v655: dòng hiện TỒN THẬT của kho xuất, để kho tổng giao nguyên chai, nguyên bao biết kho còn bao nhiêu.
+	# v1172: mọi số theo đơn vị KHO, cùng đơn vị với tồn và với ô người giao gõ.
+	dong = phieu_xin.dong_con(phieu=name)
+	kho, ma = doc.set_from_warehouse, sorted({d["ma"] for d in dong})
 	ton = {b.item_code: flt(b.actual_qty) for b in frappe.get_all("Bin", filters={"item_code": ["in", ma or [""]],
-		"warehouse": doc.set_from_warehouse or ""}, fields=["item_code", "actual_qty"], limit_page_length=0)} \
-		if doc.set_from_warehouse else {}
+		"warehouse": kho or ""}, fields=["item_code", "actual_qty"], limit_page_length=0)} if kho else {}
+	khac = [d for d in phieu_xin.dong_con(kho_xuat=kho, cac_ma=ma) if d["phieu"] != name] if kho and ma else []
+	nham = phieu_xin.moc_thuong([d["ma"] for d in dong if flt(d["he_so"]) > 1])
 	ra = []
-	for d in doc.items:
-		con = flt(d.qty) - flt(d.ordered_qty)
-		if con <= 0:
-			continue
-		ra.append(
-			{
-				"ma": d.item_code,
-				"ten": d.item_name,
-				"dvt": d.uom,
-				"sl": con,
-				"ton": ton.get(d.item_code, 0.0) if doc.set_from_warehouse else None,
-				"kho_nhan": d.warehouse,
-			}
-		)
+	for m in ma:
+		cua = [d for d in dong if d["ma"] == m]
+		con, cho = sum(d["con"] for d in cua), [d for d in khac if d["ma"] == m]
+		o = {"ma": m, "ten": cua[0]["ten_mon"], "dvt": cua[0]["dvt"], "sl": con, "ton": ton.get(m, 0.0) if kho else None, "kho_nhan": cua[0]["kho_nhan"],
+			"cho_khac": len({d["phieu"] for d in cho}), "nghi": int(any(phieu_xin.nghi_nham(d["xin"], d["he_so"], nham.get(m)) for d in cua))}
+		if cho and kho and con + sum(d["con"] for d in cho) > ton.get(m, 0.0):
+			# Tồn không đủ cho mọi nơi: gợi ý phần của phiếu này, nơi cần sớm lấy trước.
+			o["nen_giao"] = phieu_xin.chia_theo_ngay(ton.get(m, 0.0), cua + cho).get(name, 0.0)
+		ra.append(o)
 	return {
 		"name": doc.name,
 		"kho_xuat": doc.set_from_warehouse,
