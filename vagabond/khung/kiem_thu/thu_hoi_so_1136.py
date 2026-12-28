@@ -56,6 +56,14 @@ def _chay():
 	la("QZ đã tắt thì không tin danh sách máy cũ", k["qz_tat_con_ten_cu"], k["khong_qz"])
 	dung("điện thoại", "Ghi trước, in sau" in k["dien_thoai"][1])
 	dung("chưa khai máy", "chưa khai máy in tem" in k["chua_khai"][1])
+	a = k["app"]
+	la("nguyên app: dòng món có hai ô số điền sẵn, bánh đóng hộp chỉ có ô bánh, không ô văn bản", [a["dau"], a["hop_van_ban"]], [["8", "1", False], False])
+	la("gõ 1200 thấy 1.200; để bánh về 0 thì tem về 0; nút đếm đủ tem", a["thay"], ["1.200", "1.500", "", "Đã nhận, in 1.503 tem"])
+	la("bộ gõ tiếng Việt", a["bo_go"], "2")
+	la("máy chủ nhận đúng số bánh, số tem; tem 0 là ý người gõ; món để 0 không gửi", [[d["ma_hang"], d["so_luong"], d["so_tem"]] for d in a["gui"]],
+		[["A", 1200, 1500], ["B", 6, 0], ["C", 3, 3]])
+	la("sửa đợt: ô số điền sẵn số cũ, gửi 1200, gõ 0 để xoá đợt", [a["dot_san"], a["dot"], a["dot_0"]], [["INPUT", "7"], [["D", "1", 1200]], 0])
+	la("mã OTP giữ số 0 đầu, không chấm", [a["otp_thay"], a["otp"]], ["012345", "012345"])
 
 
 @ca("v1136 máy in tem của nơi khác: bỏ chính điểm này, máy không gắn điểm, máy không in tem")
