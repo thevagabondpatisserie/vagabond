@@ -71,7 +71,7 @@ def tach_dong(s, toi_da=None):
 def giu_dong(s):
 	"""THUẦN: chữ nhiều dòng giữ chỗ xuống dòng như Marketing gõ; nhiều dòng trống liền nhau còn một.
 	28/12/2026: trước đó các đoạn mô tả bị nối thành một dòng trên trang khách."""
-	return re.sub(r"\n{3,}", "\n\n", "\n".join(" ".join(d.split()) for d in str(s or "").replace("\r", "").split("\n"))).strip()
+	return " ".join(str(s or "").split())
 
 
 # 28/12/2026 (anh Việt): vị bánh trong hộp hiện bằng thẻ có hình thay danh sách chữ.
