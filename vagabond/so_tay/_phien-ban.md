@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1134
+
+- Không đổi thao tác: chuẩn bị áp dụng quyền theo bộ phận và quay lại, chưa thêm màn. Chưa đổi quyền ai cho tới khi Giám đốc bấm áp dụng; người mới dùng quyền hiện có tới lần áp dụng kế tiếp.
+
 ## v1131
 
 - Không đổi thao tác: chuẩn bị cửa đọc Khách hàng và Marketing. Chưa ai đổi quyền, bảng vẫn là đề xuất.

@@ -55,20 +55,17 @@ def huy_dau(email):
 def cap_mot_lan(fn):
     @wraps(fn)
     def goi(email, bo_phan):
-        with khoa() as dung:
-            if not dung:
-                return fn(email, bo_phan)
-            # Khóa bận cũng không được cấp lần đầu dựa vào trạng thái cũ.
-            if not getattr(frappe.local, '_vgb_cap_khoa', False):
-                return '', CAU
-            from vagabond import nguoi_dung as nd
-            if not email or not frappe.db.exists('User', email):
-                return '', ''
-            pending = frappe.db.get_value('User', email, TRUONG, for_update=True)
-            if not pending:
-                return '', '' if nd._goi_da_luu(email) or nd._vai_cua(email) & nd.VAI_QUAN_LY else CAU
-            result = fn(email, bo_phan)
-            if result[0] or nd._goi_da_luu(email) or nd._vai_cua(email) & nd.VAI_QUAN_LY:
-                huy_dau(email)
-            return result
+        from vagabond.quyen_hieu_luc import da_ngung_cap_bu
+        if not da_ngung_cap_bu():
+            return fn(email, bo_phan)
+        from vagabond import nguoi_dung as nd
+        if not email or not frappe.db.exists('User', email):
+            return '', ''
+        pending = frappe.db.get_value('User', email, TRUONG, for_update=True)
+        if not pending:
+            return '', '' if nd._goi_da_luu(email) or nd._vai_cua(email) & nd.VAI_QUAN_LY else CAU
+        result = fn(email, bo_phan)
+        if result[0] or nd._goi_da_luu(email) or nd._vai_cua(email) & nd.VAI_QUAN_LY:
+            huy_dau(email)
+        return result
     return goi

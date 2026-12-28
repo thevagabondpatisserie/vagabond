@@ -26,7 +26,7 @@ def thu(ten, fn, loai=AssertionError):
 src = Path(q.__file__).read_text()
 base = dict(q.__dict__)
 mutants = [
-    ('bỏ cửa', 'if not duoc_vao(ma_o):', 'if False:'),
+    ('bỏ cửa', 'if not result:', 'if False:'),
     ('vai cũ vượt cửa', 'frappe.throw(message, frappe.PermissionError)', 'return kiem_cu()'),
     ('buộc vai đọc dù đã thêm ô', "if cs is None or ('luoc_do' in cs and ma_o not in cs['pham_vi']) or _giu_cu(cs, frappe.session.user):", 'if True:'),
     ('mất phiên bản boot', "cu['hieu_luc'] = cs['phien_ban']", "cu['hieu_luc'] = 0"),

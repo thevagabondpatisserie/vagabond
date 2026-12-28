@@ -26,8 +26,8 @@ def bat_bien():
 def danh_tinh():
     n,d=mau(); s=t.chup(n,d,{},['CRMCD'],1)['noi_dung']
     assert t.duoc_doc(s,'CRMCD',n[0]['user'],n[0]['creation']) is True
-    assert t.duoc_doc(s,'CRMCD',n[0]['user'],'mới') is False
-    assert t.duoc_doc(s,'CRMCD','moi@example.invalid',n[0]['creation']) is False
+    assert t.duoc_doc(s,'CRMCD',n[0]['user'],'mới') is None
+    assert t.duoc_doc(s,'CRMCD','moi@example.invalid',n[0]['creation']) is None
     assert t.duoc_doc(s,'CRMCD',n[0]['user'],n[0]['creation'],enabled=False) is False
 
 
@@ -84,15 +84,15 @@ def mat_vai():
     n,d=mau();n[0].update(vai=['Giám đốc'],hien_nay=['CRMCD'])
     s=t.chup(n,d,{},['CRMCD'],1)['noi_dung']
     assert t.duoc_doc(s,'CRMCD',n[0]['user'],n[0]['creation'],['Giám đốc']) is None
-    assert t.duoc_doc(s,'CRMCD',n[0]['user'],n[0]['creation'],[]) is False
+    assert t.duoc_doc(s,'CRMCD',n[0]['user'],n[0]['creation'],[]) is None
 
 
-@ca('B3a chưa migrate: dấu chỉ đọc một truy vấn trong yêu cầu, không tự bật')
+@ca('B3a dấu chưa bật hợp lệ chỉ đọc một truy vấn trong yêu cầu, không tự bật')
 def mot_truy_van():
     import frappe
     from unittest.mock import patch
     from vagabond import quyen_hieu_luc as q
-    with patch.object(frappe.local,'_vgb_b3a_dau',None,create=True), patch.object(frappe.db,'sql',return_value=[]) as sql:
+    with patch.object(frappe.local,'_vgb_b3a_dau',None,create=True), patch.object(frappe.db,'sql',return_value=[['{"da_tung_bat":false,"the_he":0,"ban":"","pham_vi":[]}']]) as sql:
         for _ in range(10):
             s=q.doc_dau();assert not s['da_tung_bat'];s['da_tung_bat']=True
         assert sql.call_count == 1
@@ -160,7 +160,7 @@ def may():
             (frappe,'get_doc',lambda dat:Doc(dat)),(frappe,'generate_hash',lambda **kw:'khoa-khan-cap-thu'),(frappe,'as_json',lambda x:__import__('json').dumps(x,default=str)),
             (frappe,'get_roles',lambda *a:[]),(frappe,'PermissionError',PermissionError),
             (frappe.session,'user','gd@example.invalid'),(b1,'_gd',lambda:True),
-            (q,'_du_lieu',draft),(q,'CHAN_AP_DUNG_CHO_NGUNG_CAP_BU',False),
+            (q,'_the_he_lich_su',lambda: max([r.the_he for r in state['events'].values()] or [0]) or None),(q,'_du_lieu',draft),(q,'CHAN_AP_DUNG_CHO_NGUNG_CAP_BU',False),
             (frappe.local,'_vgb_b3a_dau',None),(frappe.local,'_vgb_b3a_nguoi',{}),
             (frappe,'cache',SimpleNamespace(get_value=lambda k:None,set_value=lambda *a:None))]:
             st.enter_context(patch.object(obj,key,val,create=True))
@@ -224,7 +224,7 @@ def cua():
         with patch.object(frappe.session,'user',n[0]['user']):
             assert v.duoc_vao('CRMCD')
             assert v.duoc_vao('QCMETA')
-            n[0]['creation']='mới';q._xoa_nho();assert not v.duoc_vao('CRMCD')
+            n[0]['creation']='mới';q._xoa_nho();assert v.duoc_vao('CRMCD') is None
             s['events']['LAN-1'].noi_dung='{hong';q._xoa_nho()
             assert not v.duoc_vao('CRMCD') and v.duoc_vao('QCMETA')
             b={'o_trang_chu':{'ma':['ACC','CRMCD','QCMETA']}}
@@ -284,7 +284,7 @@ def cau_truc():
 def chua_bat_cua():
     import frappe
     from vagabond import quyen_vao as v
-    with patch.object(frappe.local,'_vgb_b3a_dau',None,create=True), patch.object(frappe.db,'sql',return_value=[]) as sql:
+    with patch.object(frappe.local,'_vgb_b3a_dau',None,create=True), patch.object(frappe.db,'sql',return_value=[['{"da_tung_bat":false,"the_he":0,"ban":"","pham_vi":[]}']]) as sql:
         for _ in range(5):
             try:v.kiem_doc_o('CRMCD',lambda:(_ for _ in ()).throw(ValueError('cửa cũ')))
             except ValueError as e:assert str(e)=='cửa cũ'
@@ -358,3 +358,59 @@ def lech_pham_vi():
             try:v.kiem_doc_o('QCMETA',lambda:True)
             except Exception as e:assert str(e)=='Chưa đọc được quyền của mục này. Các việc khác vẫn dùng được.'
             else:raise AssertionError('không báo sự cố')
+
+
+@ca('B3c tắt được dấu JSON hỏng, mất Single còn lịch sử và ảnh chụp hỏng')
+def cuu_ho():
+    import frappe
+    for broken in ('{hong', None, 'payload', '{"the_he":80}'):
+        for emergency in (False,True):
+            with may() as (q,s,c,r,n):
+                p=q.xem_truoc();q.ap_dung(1,0,p['ma_xem'],'khoa-bam-thu-01');c.run()
+                s['events']['LAN-30']=frappe._dict(dict(s['events']['LAN-1'],name='LAN-30',the_he=30,khoa_bam='khoa-bam-thu-30'))
+                if broken=='payload':s['events']['LAN-1'].noi_dung='{hong'
+                else:s['value']=broken
+                c.run();q._xoa_nho()
+                if emergency:
+                    with patch.object(frappe.session,'user','Administrator'):
+                        q.tat_khan_cap('Khôi phục thử',q.doc_dau()['the_he'])
+                else:
+                    p=q.xem_truoc('Tắt')
+                    assert p['pham_vi']  # Khớp phạm vi cửa lỗi, kể cả mất toàn bộ dấu.
+                    q.tat(1,p['the_he'],p['ma_xem'],'khoa-bam-thu-02')
+                c.run()
+                assert q.doc_dau()['da_tung_bat'] and q.doc_dau()['the_he']==(81 if broken=='{"the_he":80}' else 31) and not q.doc_dau()['ban']
+
+
+@ca('B3c người mới đi cửa cũ, boot giữ nguyên, trạng thái báo cần áp dụng lại')
+def nguoi_ngoai_ban():
+    import frappe
+    from vagabond import quyen_vao as v
+    with may() as (q,s,c,r,n):
+        p=q.xem_truoc();q.ap_dung(1,0,p['ma_xem'],'khoa-bam-thu-01');c.run()
+        n[0]['creation']='mới';q._xoa_nho()
+        assert q.trang_thai()['chua_co_trong_ban']==1 and q.trang_thai()['de_xuat_da_doi']
+        with patch.object(frappe.session,'user',n[0]['user']):
+            assert v.kiem_doc_o('CRMCD',lambda:'cũ')=='cũ'
+            boot={'o_trang_chu':{'ma':['ACC']}}
+            v.ghep_boot(boot);assert boot['o_trang_chu']['ma']==['ACC']
+
+
+@ca('B3c mất dấu phải kiểm lịch sử thật, không giấu truy vấn qua bản giả')
+def doc_khi_mat_dau():
+    import frappe
+    from vagabond import quyen_hieu_luc as q
+    for exists, generation in ((False,None),(True,None),(True,7)):
+        calls=[]
+        def sql(query, *args):
+            calls.append(query)
+            return [[generation]] if 'max(the_he)' in query else []
+        def table(*args):
+            calls.append('DocType')
+            return exists
+        with patch.object(frappe.local,'_vgb_b3a_dau',None,create=True), patch.object(frappe.db,'sql',sql), patch.object(frappe.db,'exists',table):
+            state=q.doc_dau()
+            assert state['da_tung_bat']==(generation is not None)
+            assert bool(state.get('su_co'))==(generation is not None)
+            q.doc_dau()
+            assert len(calls)==(3 if exists else 2)

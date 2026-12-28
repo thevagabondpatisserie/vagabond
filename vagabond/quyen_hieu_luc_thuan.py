@@ -60,6 +60,8 @@ def giu_cu(user, vai):
 
 def duoc_doc(snapshot, ma_o, user, creation, vai=(), enabled=True):
     """None là đi cửa cũ; True chỉ cho đọc, không đại diện quyền thao tác."""
+    if not enabled:
+        return False
     if giu_cu(user, vai):
         return None
     if ma_o not in snapshot['pham_vi']:
@@ -67,7 +69,9 @@ def duoc_doc(snapshot, ma_o, user, creation, vai=(), enabled=True):
     if not enabled or user in ('Guest', '', None):
         return False
     n = snapshot['nguoi'].get(user)
-    return bool(n and not n.get('bao_ve') and str(creation) == n['creation'] and ma_o in n['o'])
+    if not n or n.get('bao_ve') or str(creation) != n['creation']:
+        return None
+    return ma_o in n['o']
 
 
 def doi_nguoi(hien_nay, de_xuat, pham_vi):

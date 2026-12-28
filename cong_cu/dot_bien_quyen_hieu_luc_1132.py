@@ -8,12 +8,12 @@ from vagabond.khung.kiem_thu import thu_quyen_hieu_luc_1132 as test
 src = Path(t.__file__).read_text()
 base = dict(t.__dict__)
 mutants = [
-    ('bỏ danh tính', "str(creation) == n['creation']", 'True', test.danh_tinh),
+    ('bỏ danh tính', "str(creation) != n['creation']", 'False', test.danh_tinh),
     ('khóa ô ngoài đợt', "if ma_o not in snapshot['pham_vi']:\n        return None", "if ma_o not in snapshot['pham_vi']:\n        return False", test.pham_vi),
     ('bỏ kiểm nội dung', 'ma_xem(obj) != dau', 'False', test.toan_ven),
     ('bỏ so đầu vào', 'if da_xem != ma_xem(tinh_lai):', 'if False:', test.xac_nhan),
     ('trải lại profile', 'if not da_tung_bat or moi:', 'if True:', test.profile),
-    ('giữ bảo vệ cũ', "not n.get('bao_ve')", 'True', test.mat_vai),
+    ('giữ bảo vệ cũ', "n.get('bao_ve')", 'False', test.mat_vai),
 ]
 passed = 0
 for name, old, new, fn in mutants:

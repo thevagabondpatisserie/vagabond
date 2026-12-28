@@ -1970,9 +1970,9 @@ def _chuyen_tai_khoan(doc, cu, cu_moi, nguoi, co_ban):
 	# v900: gói máy tự xếp cho email sai được gỡ (để bước dưới còn tắt được tài khoản đó), email
 	# đúng được xếp gói theo bộ phận như lúc mời.
 	from vagabond.nguoi_dung import thu_goi_tu_dong
-	from vagabond.quyen_cap_ban_dau import khoa
-	with khoa() as ngung:
-		thu = thu_goi_tu_dong(cu) if cu and cu != nguoi and not ngung else ""
+	from vagabond.quyen_hieu_luc import da_ngung_cap_bu
+	ngung = da_ngung_cap_bu()
+	thu = thu_goi_tu_dong(cu) if cu and cu != nguoi and not ngung else ""
 	for cau in (thu, _xep_goi(nguoi, co_ban.get("bo_phan") or doc.bo_phan)):
 		if cau:
 			_ghi_nk(doc, "Gói quyền theo bộ phận", cau)

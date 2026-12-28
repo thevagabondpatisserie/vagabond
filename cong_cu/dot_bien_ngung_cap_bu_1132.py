@@ -26,7 +26,7 @@ with patch.object(v, '_gan_vao_ho_so', v._gan_vao_ho_so.__wrapped__), patch.obje
     except AssertionError:passed+=1;print('BẮT bỏ chốt ở helper thật')
     else:print('SÓT bỏ chốt ở helper thật')
 read=Path.read_text
-for name,old,new in [('trải profile dù không đổi', 'if doi:\n', 'if True:\n'), ('không cấp vé mới', 'int(dung and bool(getattr(frappe.local, \'_vgb_cap_khoa\', False)))', '0')]:
+for name,old,new in [('trải profile dù không đổi', 'if doi:\n', 'if True:\n'), ('không cấp vé mới', 'int(dung)', '0')]:
     def changed(p,*a,**kw):
         s=read(p,*a,**kw)
         return s.replace(old,new) if p.name=='nhan_su.py' else s

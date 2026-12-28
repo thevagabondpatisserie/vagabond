@@ -136,6 +136,8 @@ class _Gia(object):
 		from unittest.mock import patch
 		from types import SimpleNamespace
 		self.khoa = ExitStack()
+		from vagabond import quyen_hieu_luc as h
+		self.khoa.enter_context(patch.object(h, '_the_he_lich_su', return_value=None))
 		for obj, key, val in [(f.db, "sql", lambda query, *a, **kw: [[1]] if "get_lock" in query else []), (f.db, "after_commit", SimpleNamespace(add=lambda fn: None)), (f.db, "after_rollback", SimpleNamespace(add=lambda fn: None)), (f.local, "_vgb_cap_khoa", False), (f.local, "_vgb_b3a_dau", None)]:
 			self.khoa.enter_context(patch.object(obj, key, val, create=True))
 		self.cu = {"exists": f.db.exists, "savepoint": getattr(f.db, "savepoint", None),

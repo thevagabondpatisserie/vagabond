@@ -28,7 +28,8 @@ def trang_thai(bat):
     @contextmanager
     def khoa():
         yield bat
-    with patch.object(q, 'khoa', khoa), patch.object(frappe.local, '_vgb_cap_khoa', True, create=True):
+    from vagabond import quyen_hieu_luc as h
+    with patch.object(h, 'da_ngung_cap_bu', return_value=bat), patch.object(q, 'khoa', khoa), patch.object(frappe.local, '_vgb_cap_khoa', True, create=True):
         yield
 
 
@@ -50,6 +51,7 @@ def lop():
             if k==q.TRUONG:self.pending=v
             else:setattr(self,k,v)
         def is_new(self):return self.new
+        def get_doc_before_save(self):return None
         def has_value_changed(self,k):return False
         def append_roles(self,*roles):self.roles += [SimpleNamespace(role=r) for r in roles if r not in {x.role for x in self.roles}]
     return Doc
@@ -108,7 +110,7 @@ def khoa():
     from vagabond import quyen_hieu_luc as h
     callbacks=[];queries=[]
     def sql(s,*a):queries.append(s);return [[1]] if 'get_lock' in s else []
-    with patch.object(frappe.local,'_vgb_cap_khoa',False,create=True), patch.object(frappe.local,'_vgb_b3a_dau',None,create=True), patch.object(frappe.db,'sql',sql), patch.object(frappe.db,'after_commit',SimpleNamespace(add=callbacks.append),create=True), patch.object(frappe.db,'after_rollback',SimpleNamespace(add=lambda f:None),create=True):
+    with patch.object(h,'_the_he_lich_su',return_value=None), patch.object(frappe.local,'_vgb_cap_khoa',False,create=True), patch.object(frappe.local,'_vgb_b3a_dau',None,create=True), patch.object(frappe.db,'sql',sql), patch.object(frappe.db,'after_commit',SimpleNamespace(add=callbacks.append),create=True), patch.object(frappe.db,'after_rollback',SimpleNamespace(add=lambda f:None),create=True):
         with q.khoa() as stop:assert not stop
         assert 'get_lock' in queries[0] and 'for update' in queries[1]
         assert len(queries)==2
@@ -159,11 +161,11 @@ def profile_push():
     reads=[]
     def doc(*a,**kw):
         reads.append(kw)
-        return old if kw.get('for_update') else u
+        return old if len(reads)>1 else u
     with trang_thai(True),patch.object(frappe,'STANDARD_USERS',('Administrator','Guest'),create=True),patch.object(frappe,'get_all',return_value=[u.name]),patch.object(frappe,'get_doc',doc):
         u.update_all_users()
     assert {r.role for r in u.roles}=={'Vai riêng'}
-    assert reads==[{}, {'for_update':True}]
+    assert reads==[{}, {}]
 
 
 @ca('B3b chưa migrate vé thì không được bật chính sách')
@@ -176,3 +178,31 @@ def schema():
             except Exception as e:assert 'cấu trúc' in str(e)
             else:raise AssertionError('bật trước migrate')
         assert not s['events']
+
+
+@ca('B3c User.save và cấp ban đầu không lấy khóa toàn cục')
+def khong_khoa_user():
+    with patch.object(q,'khoa',side_effect=AssertionError('khóa toàn cục')):
+        # trang_thai của hai ca tự patch khoa; chặn ở SQL để không che lỗi.
+        with patch.object(frappe.db,'sql',side_effect=AssertionError('SQL khóa')):
+            user_save()
+            mot_lan()
+
+
+@ca('B3c cấp một lần chỉ khóa dòng User, không khóa chung khi dấu đã bật')
+def cap_khong_khoa():
+    from vagabond import quyen_hieu_luc as h, nguoi_dung as nd
+    @q.cap_mot_lan
+    def fn(u,b):return 'bep','đã cấp'
+    with patch.object(h,'da_ngung_cap_bu',return_value=True), patch.object(q,'khoa',side_effect=AssertionError('khóa chung')), patch.object(frappe.db,'exists',return_value=True), patch.object(frappe.db,'get_value',return_value=1) as get, patch.object(q,'huy_dau'), patch.object(nd,'_goi_da_luu',return_value=[]):
+        assert fn('thu@example.invalid','Bếp')[0]=='bep'
+        assert get.call_args.kwargs['for_update']
+
+
+@ca('B3c User.save dùng bản trước validate, không đọc DB lại khi đã có')
+def ban_truoc_validate():
+    D=lop();old=D();u=D();u.pending=1
+    with patch.object(frappe,'STANDARD_USERS',('Administrator','Guest'),create=True), patch.object(frappe,'get_doc',side_effect=AssertionError('Đọc lại User')), trang_thai(True):
+        u.get_doc_before_save=lambda:old
+        u.populate_role_profile_roles()
+        assert u.pending==old.pending and not u.roles

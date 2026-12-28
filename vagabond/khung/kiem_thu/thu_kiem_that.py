@@ -66,7 +66,15 @@ def _khong_commit():
 			if isinstance(n, ast.Call)
 			and isinstance(n.func, ast.Attribute)
 			and n.func.attr == "commit"]
-		la("%s số lời gọi commit" % ten, len(goi), 0)
+		if ten == "thu_quyen_hieu_luc.py":
+			# Chủ repo duyệt kết nối riêng B3a; kết nối nen vẫn bị cấm commit.
+			worker = next(n for n in cay.body if isinstance(n, ast.FunctionDef) and n.name == '_luot')
+			entry = next(n for n in cay.body if isinstance(n, ast.FunctionDef) and n.name == 'dich_vu')
+			dung('commit B3 chỉ trong worker', all(n in list(ast.walk(worker)) for n in goi))
+			dung('worker mở kết nối khác', 'with ket_noi(site, sites_path)' in ast.unparse(worker) and 'parent_id' in ast.unparse(worker))
+			dung('entry chạy worker trong thread', 'pool.submit(_luot' in ast.unparse(entry))
+		else:
+			la("%s số lời gọi commit" % ten, len(goi), 0)
 
 
 @ca("kiem that: duong gui thong bao phai ton trong co cam gui ra ngoai")

@@ -20,9 +20,20 @@ def doc_chinh_sach_hieu_luc():
                 'pham_vi':state['pham_vi'] or sorted(O_THU_DUOC)}
 
 
+def _danh_tinh(user):
+    memo = getattr(frappe.local, '_vgb_b3a_nguoi', None)
+    if memo is None:
+        memo = {}; frappe.local._vgb_b3a_nguoi = memo
+    if user not in memo:
+        memo[user] = frappe.db.get_value('User', user, ['creation','enabled'], as_dict=True) or {}
+    return memo[user]
+
+
 def _giu_cu(cs, user):
     if user == 'Administrator':
         return True
+    if 'luoc_do' in cs and not _danh_tinh(user).get('enabled'):
+        return False
     roles = frappe.get_roles(user) if 'luoc_do' in cs else cs['nguoi'].get(user, {}).get('vai', ())
     return bool(set(roles) & VAI_BAO_VE)
 
@@ -40,13 +51,8 @@ def duoc_vao(ma_o, user=None):
         return False
     if 'luoc_do' in cs:
         from vagabond.quyen_hieu_luc_thuan import duoc_doc
-        memo = getattr(frappe.local, '_vgb_b3a_nguoi', None)
-        if memo is None:
-            memo = {}; frappe.local._vgb_b3a_nguoi = memo
-        if user not in memo:
-            memo[user] = frappe.db.get_value('User', user, ['creation','enabled'], as_dict=True) or {}
-        n = memo[user]
-        return bool(duoc_doc(cs, ma_o, user, n.get('creation'), frappe.get_roles(user), bool(n.get('enabled'))))
+        n = _danh_tinh(user)
+        return duoc_doc(cs, ma_o, user, n.get('creation'), frappe.get_roles(user), bool(n.get('enabled')))
     n = cs['nguoi'].get(user)
     if not n or user == 'Guest':
         return False
@@ -58,7 +64,10 @@ def kiem_doc_o(ma_o, kiem_cu):
     cs = doc_chinh_sach_hieu_luc()
     if cs is None or ('luoc_do' in cs and ma_o not in cs['pham_vi']) or _giu_cu(cs, frappe.session.user):
         return kiem_cu()
-    if not duoc_vao(ma_o):
+    result = duoc_vao(ma_o)
+    if result is None:
+        return kiem_cu()
+    if not result:
         message = 'Chưa đọc được quyền của mục này. Các việc khác vẫn dùng được.' if cs.get('su_co') else 'Bạn chưa được vào mục này.'
         frappe.throw(message, frappe.PermissionError)
 
@@ -72,6 +81,8 @@ def ghep_boot(kq):
     if _giu_cu(cs, frappe.session.user):
         return
     scope = set(cs.get('pham_vi', O_THU_DUOC))
-    cu['ma'] = sorted((set(cu['ma']) - scope) | {ma for ma in scope if duoc_vao(ma)})
+    old = set(cu['ma'])
+    decisions = {ma: duoc_vao(ma) for ma in scope}
+    cu['ma'] = sorted((old - scope) | {ma for ma, allow in decisions.items() if allow is True or (allow is None and ma in old)})
     if cs.get('su_co'):
         cu['loi_quyen'] = 'Chưa đọc được quyền của mục này. Các việc khác vẫn dùng được.'

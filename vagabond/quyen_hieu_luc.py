@@ -40,11 +40,18 @@ class BanQuyenBatBien(Document):
         return super().check_permission(permtype, permlevel)
 
 
+def _the_he_lich_su():
+    if not frappe.db.exists('DocType', DT):
+        return None
+    rows = frappe.db.sql('select max(the_he) from `tabVagabond Lan Quyen`')
+    return int(rows[0][0]) if rows and rows[0][0] is not None else None
+
+
 def doc_dau(current=False):
-    """Một SQL trên request chưa bật; lỗi đọc dấu phải ngừng cấp bù.
+    """Một SQL khi có dấu hợp lệ; lỗi đọc dấu phải ngừng cấp bù.
 
     tabSingles thuộc lõi Frappe, đã có trước doctype B3a. Thiếu dòng Single
-    là trạng thái chưa migrate; thiếu bảng lõi hoặc DB lỗi là sự cố.
+    chỉ là chưa bật khi không còn lịch sử; thiếu bảng lõi hoặc DB lỗi là sự cố.
     Không dùng site config làm nguồn thứ hai.
     """
     memo = getattr(frappe.local, '_vgb_b3a_dau', None)
@@ -57,6 +64,8 @@ def doc_dau(current=False):
         raw = rows[0][0] if rows else None
         if not raw:
             state = {'da_tung_bat':False, 'the_he':0, 'ban':'', 'pham_vi':[]}
+            if _the_he_lich_su() is not None:
+                raise ValueError('Mất dấu nhưng còn lịch sử')
         else:
             state = json.loads(raw)
             if (not isinstance(state, dict) or type(state.get('da_tung_bat')) is not bool
@@ -70,7 +79,9 @@ def doc_dau(current=False):
     except Exception:
         scope = state.get('pham_vi', []) if isinstance(state, dict) else []
         scope = scope if isinstance(scope, list) and all(isinstance(x, str) for x in scope) else []
-        state = {'da_tung_bat':True, 'su_co':True, 'the_he':-1, 'ban':'', 'pham_vi':scope}
+        number = state.get('the_he', -1) if isinstance(state, dict) else -1
+        state = {'da_tung_bat':True, 'su_co':True, 'the_he':-1, 'ban':'', 'pham_vi':scope,
+                 'the_he_doc_duoc': number if type(number) is int else -1}
     frappe.local._vgb_b3a_dau = deepcopy(state)
     return state
 
@@ -181,6 +192,15 @@ def _du_lieu():
     return b, people, snapshot
 
 
+def _thong_tin_ban(current, draft, people):
+    from vagabond.quyen_hieu_luc_thuan import ma_xem
+    missing = sum(1 for n in people if current and
+                  (n['user'] not in current['nguoi'] or
+                   current['nguoi'][n['user']]['creation'] != str(n['creation'])))
+    changed = bool(current and ma_xem(current['nguon']) != ma_xem(draft['noi_dung']['nguon']))
+    return {'chua_co_trong_ban': missing, 'de_xuat_da_doi': changed}
+
+
 def _xem(loai='Áp dụng', lan='', ly_do=''):
     from vagabond.quyen_hieu_luc_thuan import doi_nguoi, duoc_doc, ma_xem, giu_cu
     state = doc_dau()
@@ -196,16 +216,23 @@ def _xem(loai='Áp dụng', lan='', ly_do=''):
     except Exception:
         current = None
         current_fault = True
+        state = dict(state, su_co=True)
         if loai != 'Tắt':
             frappe.throw('Bản hiện tại bị lỗi. Tắt áp dụng trước khi chọn bản khác.')
-    scope = sorted(set(state['pham_vi']) | set(target['pham_vi'] if target else []))
+    from vagabond.quyen_vao_thuan import O_THU_DUOC
+    current_scope = state['pham_vi'] or (O_THU_DUOC if current_fault else [])
+    scope = sorted(set(current_scope) | set(target['pham_vi'] if target else []))
     rows = []
     for n in people:
         old, new = set(n['hien_nay']), set(n['hien_nay'])
         for snap, dest in ((current,old),(target,new)):
             if snap and not giu_cu(n['user'],n['vai']):
-                dest.difference_update(snap['pham_vi'])
-                dest.update(o for o in snap['pham_vi'] if duoc_doc(snap,o,n['user'],n['creation'],n['vai']))
+                for o in snap['pham_vi']:
+                    allow = duoc_doc(snap,o,n['user'],n['creation'],n['vai'])
+                    if allow is True:
+                        dest.add(o)
+                    elif allow is False:
+                        dest.discard(o)
         if current_fault and not giu_cu(n['user'], n['vai']):
             old.difference_update(scope)
         change = doi_nguoi(old,new,scope)
@@ -219,7 +246,8 @@ def _xem(loai='Áp dụng', lan='', ly_do=''):
         rows.append(dict(user=n['user'],ten=n['ten'], **change))
     value = {'loai':loai,'lan':lan,'ly_do':str(ly_do).strip(),'phien_ban':int(b.phien_ban or 0),
              'the_he':state['the_he'],'nguoi_bam':frappe.session.user,'trang_thai':state,
-             'du_lieu':draft,'dich':target,'nguoi':rows,'pham_vi':scope}
+             'du_lieu':draft,'dich':target,'nguoi':rows,'pham_vi':scope,
+             **_thong_tin_ban(current, draft, people)}
     # Timestamp/datetime của nguồn HR chuẩn hoá thành chuỗi ISO trước khi băm.
     value = json.loads(frappe.as_json(value))
     return dict(value, ma_xem=ma_xem(value))
@@ -233,9 +261,9 @@ def xem_truoc(loai='Áp dụng', lan='', ly_do=''):
 
 def _luu_su_kien(loai, state, target, code, key, reason, fingerprint):
     from vagabond.quyen_hieu_luc_thuan import chuan, ma_xem
-    if state['the_he'] < 0:
-        frappe.throw('Chưa đọc được thế hệ quyền. Quản trị cần khôi phục dấu DB trước khi ghi.')
     generation = state['the_he'] + 1
+    if state.get('su_co') or loai == 'Khẩn cấp':
+        generation = max(_the_he_lich_su() or 0, state.get('the_he_doc_duoc', -1), state['the_he']) + 1
     doc = frappe.get_doc({'doctype':DT,'loai':loai,'nguoi':frappe.session.user,
         'luc':frappe.utils.now_datetime(),'ly_do':reason,'ban_truoc':state['ban'],
         'ban_dich':target if isinstance(target,str) else '', 'the_he':generation,
@@ -299,7 +327,14 @@ def tat(phien_ban, the_he, ma_xem, khoa_bam, ly_do=''):
 @frappe.whitelist()
 def trang_thai():
     _quyen()
-    return dict(doc_dau(), chan_ap_dung=CHAN_AP_DUNG_CHO_NGUNG_CAP_BU)
+    state = doc_dau()
+    _, people, draft = _du_lieu()
+    try:
+        current = doc_ban(state)
+    except Exception:
+        current = None
+        state = dict(state, su_co=True)
+    return dict(state, chan_ap_dung=CHAN_AP_DUNG_CHO_NGUNG_CAP_BU, **_thong_tin_ban(current, draft, people))
 
 
 @frappe.whitelist()
