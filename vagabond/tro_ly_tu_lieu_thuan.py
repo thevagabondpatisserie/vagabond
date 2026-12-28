@@ -276,6 +276,7 @@ CHU_DE_DUNG_LAI = ("bao_quan", "thong_tin_quan")
 DAI_HOI_DUNG_LAI = 160
 GIONG_DUNG_LAI = 0.6
 TU_CHUNG_TOI_THIEU = 3
+TU_DU_TOI_DA = 1
 # Từ đệm trong chữ KHÁCH gõ (bỏ dấu), không tính khi so câu. Đại từ khách gọi tiệm viết tách hai chữ cái để ca
 # thu_xung_ho (soi chuỗi hệ thống tự xưng) không nhầm đây là câu hệ thống nói.
 _TU_DEM = frozenset("a ah anh oi chi shop ben minh cho hoi voi nha nhe nhi e vay the la co khong ko k dc duoc "
@@ -338,7 +339,7 @@ def cau_dung_lai(hoi, so_tin_moi, ds, xung, ten_mon=()):
 
 	hoi: chữ tin khách cuối; so_tin_moi: số tin khách từ câu tiệm gửi cuối (chỉ dùng lại khi khách hỏi đúng một
 	câu); ds: [{name, chu_de, cau, cau_khach}] câu mẫu đã duyệt; xung: cách gọi khách (tin_tu_dong.xung_cua).
-	ten_mon: tên các món đang bán. Hai câu hỏi phải nhắc ĐÚNG cùng các món và cùng các số (Codex #1122) (hỏi Bûche thì không dùng câu trả
+	ten_mon: tên các món đang bán. Hai câu hỏi phải nhắc ĐÚNG cùng các món và cùng các số, mọi từ chính khách gõ phải có trong câu đã duyệt (Codex #1122) (hỏi Bûche thì không dùng câu trả
 	lời về Panettone, hỏi chung thì không dùng câu về một món). Chọn câu có câu khách giống nhất (từ GIONG_DUNG_LAI, ít nhất TU_CHUNG_TOI_THIEU từ chung); hai câu giống
 	ngang nhau mà chữ khác nhau thì không chọn."""
 	hoi = str(hoi or "").strip()
@@ -352,7 +353,12 @@ def cau_dung_lai(hoi, so_tin_moi, ds, xung, ten_mon=()):
 		if x.get("chu_de") not in CHU_DE_DUNG_LAI or not str(x.get("cau") or "").strip():
 			continue
 		g, chung = do_giong(hoi, x.get("cau_khach"))
-		if tu_chinh(x.get("cau_khach")) & mon != mon_hoi or so_trong(x.get("cau_khach")) != so_hoi:
+		mau = tu_chinh(x.get("cau_khach"))
+		if mau & mon != mon_hoi or so_trong(x.get("cau_khach")) != so_hoi:
+			continue
+		# Codex #1122 vòng 2: mọi từ chính khách gõ phải có trong câu khách đã duyệt (3 tuần không dùng câu 3 ngày,
+		# hỏi ngăn đông không dùng câu chung), và câu đã duyệt dư tối đa TU_DU_TOI_DA từ (dư "ngăn đông" là điều kiện khác).
+		if not tu_chinh(hoi) <= mau or len(mau - tu_chinh(hoi)) > TU_DU_TOI_DA:
 			continue
 		if g < GIONG_DUNG_LAI or chung < TU_CHUNG_TOI_THIEU:
 			continue

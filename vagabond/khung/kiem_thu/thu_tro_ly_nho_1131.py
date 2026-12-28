@@ -78,6 +78,12 @@ def _cau_dung_lai():
 	la("thêm số mà câu mẫu không có: gọi AI", T.cau_dung_lai("Panettone bảo quản 2 tuần được không shop", 1,
 		[dict(CAU_PAN, cau_khach="Panettone bảo quản được bao lâu tuần được không shop")], "chị", MON), None)
 	la("cùng số: dùng", (T.cau_dung_lai("Panettone bảo quản 3 ngày được không", 1, [ba], "chị", MON) or {}).get("cau"), CAU_PAN["cau"])
+	# Codex #1122 vòng 2: cùng số, khác đơn vị (ngày, tuần) hay khác bất kỳ từ chính nào khách gõ thì gọi AI.
+	la("3 ngày khác 3 tuần: gọi AI", T.cau_dung_lai("Panettone bảo quản 3 tuần được không", 1, [ba], "chị", MON), None)
+	la("khách thêm từ chính câu mẫu không có (ngăn đông): gọi AI",
+		T.cau_dung_lai("Panettone bảo quản ngăn đông được bao lâu vậy shop", 1, [CAU_PAN], "chị", MON), None)
+	la("câu mẫu có điều kiện khách không nói (ngăn đông): gọi AI", T.cau_dung_lai("Panettone bảo quản được bao lâu vậy shop", 1,
+		[dict(CAU_PAN, cau_khach="Panettone bảo quản ngăn đông được bao lâu vậy shop")], "chị", MON), None)
 	dung("giữ số một chữ số", {"3", "7"} <= T.tu_chinh("3 ngày hay 7 ngày"))
 	la("chưa rõ khách mà câu có chị: gọi AI", T.cau_dung_lai("Panettone bảo quản bao lâu vậy em", 1, ds, "quý khách", MON), None)
 
