@@ -394,3 +394,5 @@ from vagabond.khung.kiem_that import thu_tin_giao_tu_gui_1136  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tin_giao_web_1141  # noqa: F401,E402
 # Xác nhận trước khi giao: lịch hỏi, khách bấm, hai màn cùng đọc một nguồn.
 from vagabond.khung.kiem_that import thu_hoi_truoc_giao_1142  # noqa: F401,E402
+# v1150 đổi tạm người trong lượt gọi không làm văng phiên đăng nhập.
+from vagabond.khung.kiem_that import thu_doi_nguoi_1150  # noqa: F401,E402

@@ -3332,3 +3332,10 @@ Khách bấm quảng cáo Facebook vào web thì đường dẫn có `fbclid` d�
 
 - Màn Hoá đơn chưa trừ kho đã đọc theo lô từ v771 nhưng mỗi tờ vẫn đọc lại ngày bật trừ nguyên liệu và dựng lại danh sách điểm bán; hơn mười nghìn tờ là 7 tới 9 giây. Ca kiểm cũ thay luôn hai hàm đó bằng bản giả nên đếm câu đọc không thấy. Luật: ca đếm câu đọc phải đếm cả hàm đọc Cài đặt.
 - Link tiệm lên Facebook thì khoảng 50 máy quét của họ mở cùng trang trong một phút, trùng việc nền đầu giờ là cả app chậm. `may_quet.py` trả bản đã dựng cho máy quét. Thêm trang khách mang chuyện riêng của khách thì không được đưa vào `trang_duoc_nho`.
+
+## Duyệt xong bấm lùi thì ra màn đăng nhập (28/12/2026, v1150)
+
+- `frappe.set_user` đổi cả `session.sid` và làm trống `session.data`, không chỉ đổi tên người. Đổi sang người khác rồi `set_user` lại người cũ thì tên đúng mà phiên đã hỏng: trả lời xong, `Session.update` ghi bản trống vào bộ đệm dưới mã phiên thật, lượt gọi kế tiếp thành khách và app đưa ra màn đăng nhập.
+- Dính ở duyệt đợt dự chi, lập phiếu thu, ưu đãi và điểm tại bàn, xử hoá đơn ngày cũ và ghi sổ tại chỗ khi hàng đợi hỏng. `try/finally` trả lại tên người là chưa đủ.
+- Luật: trong lượt gọi của người dùng, đổi người bằng `vagabond.doi_nguoi.lam_thay`; gọi hàm việc nền tại chỗ thì bọc `giu_phien`. Ca `thu_doi_nguoi_1150` chặn chỗ mới gọi thẳng `frappe.set_user`.
+- Dấu hiệu nhận ra: người dùng bị văng đăng nhập NGAY SAU một nút duyệt hay lập phiếu, không phải sau thời gian dài không dùng.

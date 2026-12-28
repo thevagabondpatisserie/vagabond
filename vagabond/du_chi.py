@@ -336,6 +336,8 @@ def giu_lua_chon(cu, moi):
 import frappe  # noqa: E402
 from frappe.utils import cint, flt, getdate, now_datetime, nowdate  # noqa: E402
 
+from vagabond.doi_nguoi import lam_thay  # noqa: E402
+
 
 def _ho_so():
 	from vagabond import ho_so_tt
@@ -874,16 +876,9 @@ def _lap_app_thay(nguoi_lap, ncc, ds_dong, ma):
 	nên gọi thẳng thì mọi nhà cung cấp đều hỏng. Đợt đã qua đủ hai cấp duyệt,
 	nên máy lập thay đúng người đã lập đợt rồi trả lại phiên như cũ."""
 	ho = _ho_so()
-	cu = frappe.session.user
-	doi = bool(nguoi_lap) and nguoi_lap != cu
-	if doi:
-		frappe.set_user(nguoi_lap)
-	try:
+	with lam_thay(nguoi_lap):
 		r = ho.tao(ncc=ncc, hoa_don=[{"hoa_don": d["hoa_don"], "so_tien": flt(d["so_tra"])} for d in ds_dong],
 			ghi_chu=ghi_chu_app(ma), gui_luon=0)
-	finally:
-		if doi:
-			frappe.set_user(cu)
 	return r["ma"]
 
 
