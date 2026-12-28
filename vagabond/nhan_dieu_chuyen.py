@@ -400,6 +400,31 @@ def _nhan_da_khai(n):
 	return tong
 
 
+def kho_cua_phieu(doc):
+	"""(kho đi, kho nhận) của phiếu điều chuyển.
+
+	Phiếu lập trên Desk có thể chỉ ghi kho ở dòng, bỏ trống đầu phiếu. Mọi dòng cùng một
+	kho thì đó là kho của phiếu; nhiều kho thì trả rỗng, không chọn thay."""
+	def mot(dau, o):
+		if dau:
+			return dau
+		ds = {d.get(o) for d in doc.get("items") or [] if d.get(o)}
+		return ds.pop() if len(ds) == 1 else ""
+	return mot(doc.get("from_warehouse"), "s_warehouse"), mot(doc.get("to_warehouse"), "t_warehouse")
+
+
+def dien_kho_dau_phieu(doc, method=None):
+	"""Hook before_validate Stock Entry: phiếu điều chuyển trống kho đầu phiếu thì lấy kho chung
+	của các dòng, để bên nhận thấy phiếu và bấm nhận được."""
+	if doc.get("purpose") != "Material Transfer" or (doc.get("from_warehouse") and doc.get("to_warehouse")):
+		return
+	di, nhan = kho_cua_phieu(doc)
+	if di and not doc.get("from_warehouse"):
+		doc.from_warehouse = di
+	if nhan and not doc.get("to_warehouse"):
+		doc.to_warehouse = nhan
+
+
 def _kho_cua_toi():
 	return xuat_kho._kho_phu_trach()
 
@@ -419,8 +444,8 @@ def dong_de_nhan(phieu=None):
 	return {
 		"phieu": doc.name,
 		"ngay": str(doc.posting_date),
-		"kho_xuat": doc.from_warehouse or "",
-		"kho_nhan": doc.to_warehouse or "",
+		"kho_xuat": kho_cua_phieu(doc)[0],
+		"kho_nhan": kho_cua_phieu(doc)[1],
 		"da_xac_nhan": doc.get("vgb_nhan_tt") or "",
 		"nhan_boi": doc.get("vgb_nhan_boi") or "",
 		"nhan_luc": str(doc.get("vgb_nhan_luc") or ""),
@@ -451,10 +476,14 @@ def _chan_khong_phai_kho_nhan(doc):
 			"Tài khoản của bạn chưa khai Kho phụ trách nên máy chưa biết bạn "
 			"nhận hàng về kho nào. " + xuat_kho.CHI_DUONG_KHO
 		)
-	if doc.to_warehouse not in cua_toi:
+	kho_nhan = kho_cua_phieu(doc)[1]
+	if not kho_nhan:
+		frappe.throw("Phiếu %s chuyển về nhiều kho nên không xác nhận chung một lần được. Báo quản lý kho đối chiếu từng dòng."
+			% doc.name)
+	if kho_nhan not in cua_toi:
 		frappe.throw(
 			"Phiếu này chuyển về kho %s, không phải kho bạn phụ trách. Chỉ người "
-			"nhận hàng mới xác nhận được." % (doc.to_warehouse or "(trống)")
+			"nhận hàng mới xác nhận được." % kho_nhan
 		)
 
 
@@ -624,7 +653,7 @@ def _lap_phieu_tra_thieu(doc, thieu):
 	(doc.from_warehouse) dung so thieu tung dong; cung khuon xuat_kho.luu_dieu_chuyen
 	(tai khoan chi phi, chan qua ton). So thieu la DON VI KHO (_so_dem), va dong
 	khong ghi uom thi ERPNext lay don vi kho. Tra ten phieu da ghi so."""
-	kho_nhan, kho_di = doc.to_warehouse, doc.from_warehouse
+	kho_di, kho_nhan = kho_cua_phieu(doc)
 	if not kho_nhan or not kho_di or kho_nhan == kho_di:
 		raise ValueError("phiếu gốc thiếu kho đi hoặc kho nhận")
 	sach = [{"ma": d["ma"], "sl": flt(d["sl"]), "ghi_chu": ""} for d in thieu if flt(d.get("sl")) > EPS]

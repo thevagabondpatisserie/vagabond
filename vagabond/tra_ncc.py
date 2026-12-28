@@ -113,47 +113,73 @@ def con_tra_duoc(da_nhan, da_tra):
 	return con if con > EPS else 0.0
 
 
-def gop_da_tra(cac_dong_tra):
-	"""Gom so da tra theo ma hang. Ham THUAN.
+def con_theo_dong(dong_goc, dong_tra):
+	"""Còn trả được trên TỪNG dòng phiếu nhập, theo đơn vị của dòng đó. Ham THUAN.
 
-	Vao: danh sach {"ma": ..., "sl": ...} trong do `sl` la so AM vi ERPNext
-	ghi dong tra bang so am. Ra: {ma: tong so duong da tra}.
-
-	Doi dau ngay o day chu khong doi o cho goi: quen doi dau mot lan la
-	con lai tinh thanh da_nhan cong da_tra, tuc la cang tra cang duoc tra
-	nhieu hon.
+	Một món có thể nằm hai dòng (hai đơn mua, hai kho, hai đơn vị), nên không gom theo mã.
+	`dong_goc`: [{dong, ma, sl, he_so}]. `dong_tra`: [{goc, ma, sl_kho}] của các phiếu trả đã
+	ghi sổ; ERPNext ghi số ÂM, đổi dấu ngay ở đây. So với nhau theo đơn vị kho. Phiếu trả cũ
+	không ghi dòng gốc thì trừ lần lượt các dòng còn lại của đúng món.
+	Trả về {dong: {"da_tra", "con"}}.
 	"""
+	con = {d["dong"]: flt(d["sl"]) * (flt(d.get("he_so")) or 1.0) for d in dong_goc or []}
+	dau, troi = dict(con), []
+	for r in dong_tra or []:
+		sl = abs(flt(r.get("sl_kho")))
+		if r.get("goc") in con:
+			con[r["goc"]] -= sl
+		else:
+			troi.append((r.get("ma"), sl))
+	for ma, sl in troi:
+		for d in dong_goc or []:
+			if d["ma"] != ma or sl <= EPS:
+				continue
+			lay = min(max(con[d["dong"]], 0.0), sl)
+			con[d["dong"]] -= lay
+			sl -= lay
 	ra = {}
-	for d in cac_dong_tra or []:
-		ma = (d.get("ma") or d.get("item_code") or "").strip()
-		if not ma:
-			continue
-		ra[ma] = ra.get(ma, 0.0) + abs(flt(d.get("sl") or d.get("qty")))
+	for d in dong_goc or []:
+		k, hs = d["dong"], flt(d.get("he_so")) or 1.0
+		ra[k] = {"da_tra": (dau[k] - con[k]) / hs, "con": con_tra_duoc(dau[k] / hs, (dau[k] - con[k]) / hs)}
 	return ra
 
 
-def loc_dong_tra(dong, con_theo_ma):
-	"""Loc va kiem cac dong nguoi dung go. Ham THUAN.
+def loc_dong_tra(dong, con, dong_goc):
+	"""Lọc và kiểm các dòng người dùng gõ. Ham THUAN.
 
-	Tra ve (danh sach sach, danh sach cau loi). Dong so 0 bi bo im lang -
-	nguoi ta go roi xoa la chuyen thuong. Dong vuot so con tra duoc thi bao
-	loi kem ten ma va con so, khong bo im lang: bo im lang la ghi mot phieu
-	khac voi cai nguoi ta nhin thay tren man.
+	Trả về ([{dong, sl}], [câu lỗi]). Dòng số 0 bỏ im lặng. Dòng vượt số còn trả được thì báo
+	lỗi kèm tên mã và con số, không bỏ im lặng. Màn cũ chỉ gửi mã: món có đúng một dòng thì
+	nhận, món nhiều dòng thì bắt chọn lại phiếu, không đoán dòng.
 	"""
 	if isinstance(dong, str):
 		dong = json.loads(dong or "[]")
-	sach = []
-	loi = []
+	ma_cua, theo_ma, gom, loi = {}, {}, {}, []
+	for g in dong_goc or []:
+		ma_cua[g["dong"]] = g["ma"]
+		theo_ma.setdefault(g["ma"], []).append(g["dong"])
 	for d in dong or []:
 		ma = (d.get("ma") or d.get("item_code") or "").strip()
 		sl = flt(d.get("sl") or d.get("qty"))
-		if not ma or sl <= EPS:
+		if sl <= EPS:
 			continue
-		con = flt(con_theo_ma.get(ma, 0))
-		if sl > con + EPS:
-			loi.append("%s trả %s nhưng chỉ còn %s trả được" % (ma, _so(sl), _so(con)))
+		k = d.get("dong")
+		if not k:
+			cac = theo_ma.get(ma) or []
+			if len(cac) > 1:
+				loi.append("%s nằm trên %d dòng của phiếu nhập, chọn lại phiếu nhập gốc rồi nhập số trả cho từng dòng" % (ma, len(cac)))
+				continue
+			k = cac[0] if cac else None
+		if k not in ma_cua:
+			loi.append("%s không còn trên phiếu nhập gốc" % (ma or "Một món"))
 			continue
-		sach.append({"ma": ma, "sl": sl})
+		gom[k] = gom.get(k, 0.0) + sl
+	sach = []
+	for k, sl in gom.items():
+		c = flt((con.get(k) or {}).get("con"))
+		if sl > c + EPS:
+			loi.append("%s trả %s nhưng chỉ còn %s trả được" % (ma_cua[k], _so(sl), _so(c)))
+		else:
+			sach.append({"dong": k, "sl": sl})
 	return sach, loi
 
 
@@ -239,28 +265,19 @@ def phieu_cua_ncc(ncc=None, so_ngay=90):
 	return ds
 
 
-def _da_tra_theo_ma(phieu_goc):
-	"""So da tra ve cua tung ma tren mot phieu nhap goc.
+def _dong_goc(doc):
+	return [{"dong": d.name, "ma": d.item_code, "sl": flt(d.qty), "he_so": flt(d.conversion_factor) or 1.0} for d in doc.items]
 
-	Doc TAT CA phieu tra da ghi so co `return_against` tro ve phieu nay.
-	Khong doc thi tra hai lan cung mot mon deu duoc chap nhan, va tong tra
-	vuot qua tong nhan ma khong ai chan.
-	"""
-	cac_phieu_tra = frappe.get_all(
-		"Purchase Receipt",
-		filters={"return_against": phieu_goc, "docstatus": 1, "is_return": 1},
-		pluck="name",
-		limit_page_length=0,
-	)
-	if not cac_phieu_tra:
-		return {}
-	dong = frappe.get_all(
-		"Purchase Receipt Item",
-		filters={"parent": ["in", cac_phieu_tra], "parenttype": "Purchase Receipt"},
-		fields=["item_code", "qty"],
-		limit_page_length=0,
-	)
-	return gop_da_tra([{"ma": d.item_code, "sl": d.qty} for d in dong])
+
+def _con_cua_phieu(doc, khoa=False):
+	"""Còn trả được của từng dòng. `khoa`: đọc bản mới nhất sau khi đã khoá phiếu nhập, để hai
+	người cùng trả một phiếu không cùng thấy số cũ."""
+	tra = frappe.db.sql("""select i.purchase_receipt_item as goc, i.item_code as ma,
+			ifnull(nullif(i.stock_qty, 0), i.qty * ifnull(nullif(i.conversion_factor, 0), 1)) as sl_kho
+		from `tabPurchase Receipt Item` i join `tabPurchase Receipt` p on p.name = i.parent
+		where p.return_against = %(p)s and p.docstatus = 1 and p.is_return = 1
+		order by p.creation, i.idx""" + (" lock in share mode" if khoa else ""), {"p": doc.name}, as_dict=True)
+	return con_theo_dong(_dong_goc(doc), tra)
 
 
 @frappe.whitelist()
@@ -277,20 +294,20 @@ def dong_cua_phieu(phieu=None):
 		frappe.throw("Phiếu nhập %s chưa ghi sổ nên chưa trả hàng theo nó được." % phieu)
 	if cint(doc.get("is_return")):
 		frappe.throw("Phiếu %s đã là phiếu trả hàng, không trả tiếp theo nó được." % phieu)
-	da_tra = _da_tra_theo_ma(phieu)
+	so = _con_cua_phieu(doc)
 	anh = xuat_kho.anh_theo_ma([d.item_code for d in doc.items])
 	ra = []
 	for d in doc.items:
-		con = con_tra_duoc(d.qty, da_tra.get(d.item_code, 0))
 		ra.append(
 			{
+				"dong": d.name,
 				"ma": d.item_code,
 				"ten": d.item_name,
 				"dvt": d.uom,
 				"kho": d.warehouse,
 				"da_nhan": flt(d.qty),
-				"da_tra": flt(da_tra.get(d.item_code, 0)),
-				"con": con,
+				"da_tra": so[d.name]["da_tra"],
+				"con": so[d.name]["con"],
 				"don_gia": flt(d.rate),
 				"anh": anh.get(d.item_code, ""),
 			}
@@ -317,17 +334,12 @@ def luu(phieu=None, ly_do=None, ghi_chu=None, dong=None, anh=None):
 		frappe.throw("Chưa chọn phiếu nhập gốc.")
 	if not la_ly_do_hop_le(ly_do):
 		frappe.throw("Chưa chọn lý do trả hàng.")
-	goc = frappe.get_doc("Purchase Receipt", phieu)
+	goc = frappe.get_doc("Purchase Receipt", phieu, for_update=True)
 	if cint(goc.docstatus) != 1 or cint(goc.get("is_return")):
 		frappe.throw("Phiếu nhập gốc phải là phiếu đã ghi sổ và không phải phiếu trả.")
 
-	da_tra = _da_tra_theo_ma(phieu)
-	con_theo_ma = {}
-	dong_goc = {}
-	for d in goc.items:
-		con_theo_ma[d.item_code] = con_tra_duoc(d.qty, da_tra.get(d.item_code, 0))
-		dong_goc.setdefault(d.item_code, d)
-	sach, loi = loc_dong_tra(dong, con_theo_ma)
+	dong_goc = {d.name: d for d in goc.items}
+	sach, loi = loc_dong_tra(dong, _con_cua_phieu(goc, khoa=True), _dong_goc(goc))
 	if loi:
 		frappe.throw(
 			"Số trả vượt quá số còn trả được: %s. Mở lại phiếu để lấy số mới nhất "
@@ -348,20 +360,20 @@ def luu(phieu=None, ly_do=None, ghi_chu=None, dong=None, anh=None):
 		tra.vgb_anh_tra = anh
 	tra.remarks = dien_giai(ly_do, ghi_chu, goc.name)
 	for d in sach:
-		g = dong_goc.get(d["ma"])
+		g = dong_goc[d["dong"]]
 		tra.append(
 			"items",
 			{
-				"item_code": d["ma"],
+				"item_code": g.item_code,
 				# ERPNext ghi dong tra bang SO AM. Quen dau tru o day thi
 				# phieu tra lai lam TANG ton va TANG cong no.
 				"qty": -abs(d["sl"]),
-				"rate": flt(g.rate) if g else 0,
-				"uom": g.uom if g else None,
-				"stock_uom": g.stock_uom if g else None,
-				"conversion_factor": flt(g.conversion_factor) if g else 1,
-				"warehouse": g.warehouse if g else None,
-				"purchase_receipt_item": g.name if g else None,
+				"rate": flt(g.rate),
+				"uom": g.uom,
+				"stock_uom": g.stock_uom,
+				"conversion_factor": flt(g.conversion_factor) or 1,
+				"warehouse": g.warehouse,
+				"purchase_receipt_item": g.name,
 			},
 		)
 	tra.flags.ignore_permissions = True

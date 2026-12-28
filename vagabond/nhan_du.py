@@ -89,6 +89,23 @@ def co_o(dt, o):
 		return False
 
 
+def phieu_het_don(ds_phieu):
+	"""Tập phiếu nhập nháp mà MỌI dòng đều thuộc đơn mua đã đóng hoặc đã huỷ: không còn hàng để chờ.
+
+	Tính lúc đọc, không đánh dấu lên phiếu: mở lại đơn là phiếu tự hiện lại, còn phiếu gộp
+	nhiều đơn vẫn hiện khi còn một đơn sống. Dòng không có đơn mua thì coi như còn chờ."""
+	ds_phieu = [x for x in ds_phieu or [] if x]
+	if not ds_phieu:
+		return set()
+	dong = frappe.get_all("Purchase Receipt Item", filters={"parent": ["in", ds_phieu], "parenttype": "Purchase Receipt"},
+		fields=["parent", "purchase_order"], limit_page_length=0)
+	don = sorted({d["purchase_order"] for d in dong if d.get("purchase_order")})
+	het = {p["name"] for p in frappe.get_all("Purchase Order", filters={"name": ["in", don]}, fields=["name", "docstatus", "status"],
+		limit_page_length=0) if cint(p["docstatus"]) == 2 or p["status"] in ("Closed", "Cancelled")} if don else set()
+	song = {d["parent"] for d in dong if d.get("purchase_order") not in het}
+	return {d["parent"] for d in dong} - song
+
+
 def _o_phieu(phieu, them=()):
 	"""Các ô cần đọc của phiếu nhập gốc. Ba ô ảnh nhận hàng tạo trên Desk, không nằm trong
 	mã, nên site cài mới không có: chỉ đọc ô có thật."""

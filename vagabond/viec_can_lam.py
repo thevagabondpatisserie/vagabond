@@ -428,12 +428,18 @@ def _viec_sai_kho(vai, bo_phan, kho=None):
 
 
 def _viec_nhap_kho(vai, kho):
+	from vagabond import nhan_du
+
 	ra = []
-	for x in frappe.get_all(
-		"Purchase Receipt", filters={"docstatus": 0},
+	ds = frappe.get_all(
+		"Purchase Receipt", filters=dict({"docstatus": 0}, **({"vgb_huy": ["!=", 1]} if nhan_du.co_o("Purchase Receipt", "vgb_huy") else {})),
 		fields=["name", "supplier_name", "posting_date", "set_warehouse"],
-		order_by="posting_date asc", limit_page_length=60,
-	):
+		order_by="posting_date asc", limit_page_length=0,
+	)
+	het = nhan_du.phieu_het_don([x["name"] for x in ds])
+	for x in ds:
+		if x["name"] in het:
+			continue
 		# Lọc theo kho mình giữ. Bản cũ KHÔNG có dòng này, nên ai mở màn
 		# cũng thấy toàn bộ phiếu nhập nháp của cả tiệm - đúng chỗ anh Việt
 		# kêu. Người giữ kho thì thấy kho mình; thu mua và giám đốc thấy hết.

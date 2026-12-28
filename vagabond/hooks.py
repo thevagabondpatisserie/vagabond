@@ -448,6 +448,7 @@ doc_events = {
 	"Stock Entry": {
 		"validate": ["vagabond.hang_tang_kho.chan_xuat_tay", "vagabond.he_so_chung_tu.kiem", "vagabond.kho_san_xuat.nhac_nhap_sai_kho"],
 		"before_validate": [
+			"vagabond.nhan_dieu_chuyen.dien_kho_dau_phieu",
 			"vagabond.tai_khoan_chi_phi.kiem",
 			"vagabond.lo_het_han.mo_chot",
 			"vagabond.kho_san_xuat.gan_kho_thanh_pham",

@@ -906,7 +906,7 @@ async function scrXkTraNew() {
     try {
       var r = await api('vagabond.tra_ncc.luu', {
         phieu: st.phieu, ly_do: st.lyDo, ghi_chu: st.ghiChu, anh: st.anh,
-        dong: JSON.stringify(co.map(function (d) { return { ma: d.ma, sl: Number(d.sl) }; }))
+        dong: JSON.stringify(co.map(function (d) { return { dong: d.dong, ma: d.ma, sl: Number(d.sl) }; }))
       });
       st.dong = []; st.anh = ''; st.ghiChu = '';
       toast('Đã ghi sổ phiếu trả ' + r.name);

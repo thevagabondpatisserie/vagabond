@@ -301,14 +301,19 @@ def _doc_dong(dong):
 
 
 def _chan_qua_ton(kho, sach):
-	"""Khong cho xuat qua ton dang co - he thong dang chan ton am."""
-	thieu = []
+	"""Khong cho xuat qua ton dang co - he thong dang chan ton am.
+
+	Cộng các dòng cùng món trước khi so: từng dòng đủ tồn mà cộng lại vượt tồn thì phiếu
+	nháp lưu được rồi kẹt lúc ghi sổ."""
+	thieu, tong = [], {}
 	for d in sach:
+		tong[d["ma"]] = tong.get(d["ma"], 0.0) + flt(d["sl"])
+	for ma, sl in tong.items():
 		ton = flt(
-			frappe.db.get_value("Bin", {"item_code": d["ma"], "warehouse": kho}, "actual_qty")
+			frappe.db.get_value("Bin", {"item_code": ma, "warehouse": kho}, "actual_qty")
 		)
-		if d["sl"] > ton:
-			thieu.append("%s (tồn %s, xuất %s)" % (d["ma"], ton, d["sl"]))
+		if sl > ton + 0.0001:
+			thieu.append("%s (tồn %s, xuất %s)" % (ma, ton, sl))
 	if thieu:
 		frappe.throw("Số lượng xuất vượt quá tồn kho: " + "; ".join(thieu))
 
@@ -440,11 +445,13 @@ def ghi_so_xuat_huy(name=None):
 	"""Quan ly kho ghi so phieu huy - toi day ton moi thuc su tru."""
 	if not duoc_duyet():
 		frappe.throw("Chỉ quản lý kho mới được ghi sổ phiếu xuất huỷ.")
-	doc = frappe.get_doc("Stock Entry", name)
+	doc = frappe.get_doc("Stock Entry", name, for_update=True)
 	if doc.docstatus != 0:
 		frappe.throw("Phiếu này không còn ở trạng thái bản nháp.")
-	if doc.purpose != LOAI["huy"]:
-		frappe.throw("Phiếu này không phải phiếu xuất huỷ.")
+	# Xuất dùng nội bộ, phục vụ bán hàng và phiếu trừ kho bù cũng là Material Issue: mỗi loại có
+	# cửa ghi sổ riêng kèm việc riêng (Bảng kê 242, tài khoản theo mục đích).
+	if doc.purpose != LOAI["huy"] or doc.get("vgb_muc_dich_xuat") or doc.get("vgb_hd_tru_bu"):
+		frappe.throw("Phiếu này không phải phiếu xuất huỷ. Ghi sổ ở đúng màn đã lập ra nó.")
 	if cint(doc.get("vgb_huy")):
 		frappe.throw(
 			"Phiếu này đã bỏ nên không ghi sổ được. Lý do: %s. Muốn dùng lại thì "
