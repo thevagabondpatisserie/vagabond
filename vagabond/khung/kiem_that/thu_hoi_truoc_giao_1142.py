@@ -21,7 +21,7 @@ from vagabond.khung.kiem_that.thu_shipper_don_minh_942 import _la_nguoi, _nguoi
 
 @ca("1142 thật: lịch hỏi đúng đơn ngày mai một lần, link không giá; khách bấm xin đổi thì Đơn hàng, Vận đơn cùng thấy; Sales bấm Đã sắp xếp; nhân viên giao hàng không bấm được")
 def _():
-	khoa = frappe.generate_hash(length=8).upper()
+	khoa = nen.ma_chu()
 	mai = str(add_days(nowdate(), 1))
 	luc = get_datetime(nowdate() + " 16:10:00")
 	ma = "KT1142X" + khoa
