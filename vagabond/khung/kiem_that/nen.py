@@ -443,6 +443,9 @@ def _cach_ly():
 
 	frappe.flags.pop("warehouse_account_map", None)
 	frappe.local.request_cache.clear()
+	# Ca trước đã lùi, số phiếu được cấp lại: bỏ bộ nhớ theo số phiếu của ERPNext (lo_hang.lui_diem_luu).
+	if getattr(frappe.local, "future_sle", None):
+		frappe.local.future_sle = {}
 	frappe.db.value_cache.clear()
 	frappe.db._disable_transaction_control = khoa_cu + 1
 	frappe.flags.vagabond_kiem_that = True
@@ -512,7 +515,6 @@ def chay_het(im=1):
 	cai_dat_lech = []
 	truoc = _dem(DEM_CANH)
 	ket = []
-	from vagabond.lo_hang import lui_diem_luu
 	dat = hong = da_chay = 0
 	mat_diem_luu = False
 
@@ -529,7 +531,7 @@ def chay_het(im=1):
 					_LOI.append("nổ giữa chừng:\n" + traceback.format_exc())
 				finally:
 					try:
-						lui_diem_luu(DIEM_LUU)
+						frappe.db.rollback(save_point=DIEM_LUU)
 					except Exception:
 						mat_diem_luu = True
 						_LOI.append("KHÔNG lùi được về điểm lưu, DỪNG lượt kiểm: " + traceback.format_exc())
