@@ -853,10 +853,6 @@ def luu_nhap(ht=None, ma=None, du_lieu=None, phien_ban=None):
 				p_may = {}
 			frappe.db.commit()
 			return {"ok": 0, "xung_dot": 1, "ma": d.name, "p": p_may, "phien_ban": _phien_ban(d.modified)}
-		# v1139: dấu khách đã gửi thông tin qua form do máy chủ ghi; màn cũ chưa biết ô này lưu đè cũng không mất.
-		if (_du_lieu(d) or {}).get("khach_da_gui") and not p.get("khach_da_gui"):
-			p["khach_da_gui"] = 1
-			luu = json.dumps(p, ensure_ascii=False)
 		# Nháp theo kênh của máy vừa lưu: Sales đổi kênh trả lời lúc đang soạn thì tin Xác nhận đơn ra đúng kênh đó.
 		d.update({"hoi_thoai": ht, "du_lieu": luu, "tong": tong, "sales": p["sales"] or None, "khach": h.khach or None})
 		d.save(ignore_permissions=True)
@@ -1304,7 +1300,7 @@ def xac_nhan_don(ma=None):
 	if not d.tam:
 		return {"ok": 1, "lap": 1, "loi_nhan": "Đơn %s đã xác nhận rồi." % d.ma_don}
 	p = json.loads(d.du_lieu or "{}")
-	thieu = [c for _o, c in _thieu_nhap(p, d.name)]
+	thieu = _thieu_xac_nhan(p, d.name)
 	if thieu:
 		frappe.throw("Bấm Sửa đơn để điền thêm:<br>" + "<br>".join("- " + x for x in thieu), title="Chưa xác nhận được")
 	if d.don_pancake:
@@ -1336,10 +1332,20 @@ def da_huy(d, khoa=False):
 	return not tt or bool(tt["huy"])
 
 
+def _thieu_xac_nhan(p, ten):
+	"""Ô còn thiếu trước khi xác nhận đơn Tạm. Đơn khách tự lên qua form đã qua đủ phép soát của trang đặt bánh."""
+	return [] if (p or {}).get("don_web") else [c for _o, c in _thieu_nhap(p, ten)]
+
+
 def _het_tam(d, p):
 	from vagabond import tin_tu_dong
 
 	frappe.db.set_value(DT, d.name, {"tam": 0, "chot_luc": now_datetime()})
+	if (p or {}).get("don_web"):
+		# v1145: đơn khách lên qua form: biên nhận khách đang mở chuyển sang mời thanh toán.
+		from vagabond import thanh_toan_web
+
+		thanh_toan_web.mo_thanh_toan(p["don_web"])
 	_ghi_noi_bo(d.hoi_thoai, "Đã xác nhận đơn %s." % d.ma_don)
 	tin_tu_dong.sau_len_don(d, p)
 
@@ -1351,7 +1357,7 @@ def _don_tam_cua(ma_don):
 def kiem_don_tam(ma_don):
 	"""Trước khi xác nhận ở Quản lý đơn hàng đặt trước: đơn Tạm còn thiếu ô thì báo rõ ô nào, như nút ở chat."""
 	ten = _don_tam_cua(ma_don)
-	thieu = [c for _o, c in _thieu_nhap(json.loads(frappe.db.get_value(DT, ten, "du_lieu") or "{}"), ten)] if ten else []
+	thieu = _thieu_xac_nhan(json.loads(frappe.db.get_value(DT, ten, "du_lieu") or "{}"), ten) if ten else []
 	if thieu:
 		frappe.throw("Đơn đang Tạm, bấm Sửa đơn để điền thêm:<br>" + "<br>".join("- " + x for x in thieu), title="Chưa xác nhận được")
 

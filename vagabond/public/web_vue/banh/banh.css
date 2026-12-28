@@ -1276,8 +1276,6 @@ html body section.sheet.mua .cta button.btn:not(.btn-md):not(.btn-lg):not(.btn-x
 /* v761: đầu form đặt bánh Sales gửi từ Chat tư vấn khách. */
 .form-dau{margin:18px 0 4px;padding:14px 16px;border:1px solid rgba(79,219,242,.5);border-left:3px solid var(--cyan);background:rgba(79,219,242,.06);font-family:var(--sans)}
 .form-dau b{display:block;font-size:16px;color:var(--paper);font-weight:600;line-height:1.4}
-.sl-khoa{font-family:var(--sans);font-size:14px;color:var(--fog);min-height:44px;display:inline-flex;align-items:center}
-.form-gio-khoa{margin:10px 0 4px}
 .form-dau p{margin:6px 0 0;font-size:14px;line-height:1.55;color:var(--paper)}
 .form-dau .form-thieu{margin-top:10px;padding:8px 10px;border-left:3px solid #f5a524;background:rgba(245,165,36,.12);font-weight:600}
 .form-dau .form-thieu p{margin:0}
@@ -1329,3 +1327,5 @@ a.tbt-nut:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .vi-chu p{margin:4px 0 0;font:400 14px/1.45 var(--sans);color:#463FA6;text-wrap:pretty}
 .vi-the img{width:100%;height:auto;max-height:128px;object-fit:contain}
 @media(min-width:900px){.vi-ds{grid-template-columns:1fr 1fr}}
+.sl-khoa{font-family:var(--sans);font-size:14px;color:var(--fog);min-height:44px;display:inline-flex;align-items:center}
+.form-gio-khoa{margin:10px 0 4px}

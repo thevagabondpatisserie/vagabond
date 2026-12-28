@@ -30,8 +30,7 @@ def ma_link(ten, ma_don):
 	ma = frappe.db.get_value(_dt(), ten, "ma_link", for_update=True)
 	if T.ma_hop_le(ma):
 		return ma
-	# v1139: bản nháp khách gửi qua form chưa có mã đơn: đầu "DH" để mã vẫn đúng dạng link của đơn, lên đơn giữ nguyên link.
-	ma = link_ngan.ma_thanh_toan(ma_don or "DH")
+	ma = link_ngan.ma_thanh_toan(ma_don)
 	frappe.db.set_value(_dt(), ten, "ma_link", ma, update_modified=False)
 	return ma
 
@@ -76,14 +75,13 @@ def link_giao_cua(vd):
 def _cot():
 	from vagabond import hop_thu_don
 
-	return list(hop_thu_don.COT_DON) + ["don_pancake", "ma_link", "han_tra", "trang_thai"]
+	return list(hop_thu_don.COT_DON) + ["don_pancake", "ma_link", "han_tra"]
 
 
 def tim(ma):
 	"""Đơn chat của một mã trên link: mã của đơn, hoặc mã cũ của một yêu cầu thanh toán."""
 	if T.ma_hop_le(ma):
-		# v1139: bản nháp khách đã gửi thông tin qua form cũng có link (chờ Sales xác nhận); lên đơn thì giữ nguyên link.
-		r = frappe.get_all(_dt(), filters={"ma_link": ma, "trang_thai": ["in", ["Đã lên đơn", "Nháp"]]}, fields=_cot(), limit_page_length=1)
+		r = frappe.get_all(_dt(), filters={"ma_link": ma, "trang_thai": "Đã lên đơn"}, fields=_cot(), limit_page_length=1)
 		if r:
 			return r[0]
 	ma_don = frappe.db.get_value(YC, {"ma_bam": ma}, "ma_don")
@@ -193,8 +191,6 @@ def xem(ma):
 	p = hop_thu_don._du_lieu(d)
 	if p.get("don_web"):
 		return None
-	if d.get("trang_thai") == "Nháp":
-		return _xem_cho(d, p)
 	ds = frappe.get_all(YC, filters={"ma_don": d.ma_don, "tinh_trang": ["!=", "Da huy"]}, fields=thanh_toan.COT_XEM,
 		order_by="creation desc", limit_page_length=1)
 	yc = ds[0] if ds else None
@@ -208,7 +204,7 @@ def xem(ma):
 	con_the, link_the = (0, "") if da_tra or huy else _link_the(d, p)
 	hanh = T.dung_hanh({"con_giay": T.con_giay(get_datetime(han) if han else None, now_datetime()), "tong": frappe.db.get_value(cua_don.DT, d.ma_don, "phai_tra") if cua_don.la_ma(d.ma_don) else d.tong, "thanh_toan": p.get("thanh_toan"), "da_tra": da_tra, "huy": huy, "tam": d.tam,
 		"tai_quay": p.get("tai_quay"), "ngay": p.get("ngay"), "khung_gio": p.get("khung_gio"), "ma_don": d.ma_don,
-		"khach_da_gui": p.get("khach_da_gui"), "con_ma_qr": con_qr, "link_the": link_the, "con_the": con_the}, vd, now_datetime(), nguoi, ban_do)
+		"con_ma_qr": con_qr, "link_the": link_the, "con_the": con_the}, vd, now_datetime(), nguoi, ban_do)
 	# Hết phải trả, hay link đã hết hạn, thì không phát số tài khoản và mã QR ra trang nữa.
 	if con_qr and hanh["con_tra"]:
 		ra = thanh_toan.thong_tin_tra(yc)
@@ -221,17 +217,3 @@ def xem(ma):
 	ra["diem"] = None if huy else diem_don.cho_trang(d, da_tra, hanh["het_han"])
 	ra["don"] = dict(thanh_toan.mon_cua(p), noi_nhan=_noi_nhan(p), khung_gio=G.khung_gio(p.get("khung_gio")).replace("khung giờ ", ""))
 	return ra
-
-
-def _xem_cho(d, p):
-	"""v1139: bản nháp khách vừa gửi thông tin qua form, Sales chưa bấm Tạo đơn: trang Đang chờ xác nhận.
-	Không có mã đơn, không có tiền phải trả, không phát mã QR. Nháp chưa có thông tin khách thì không có trang."""
-	from vagabond import thanh_toan
-
-	if not p.get("khach_da_gui"):
-		return None
-	hanh = T.dung_hanh({"tong": d.tong, "thanh_toan": p.get("thanh_toan"), "tam": 1, "khach_da_gui": 1, "tai_quay": p.get("tai_quay"),
-		"ngay": p.get("ngay"), "khung_gio": p.get("khung_gio"), "ma_don": ""}, None, now_datetime())
-	return {"ok": 1, "ma_don": "", "so_tien": 0, "cach": "chuyen_khoan", "hanh": hanh, "ten_khach": p.get("ten") or "",
-		"tinh_trang": "Cho xac nhan", "diem": None,
-		"don": dict(thanh_toan.mon_cua(p), noi_nhan=_noi_nhan(p), khung_gio=G.khung_gio(p.get("khung_gio")).replace("khung giờ ", ""))}

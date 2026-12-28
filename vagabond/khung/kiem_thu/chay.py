@@ -294,8 +294,6 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_so_dia_chi_759,
 	# v761 form đặt bánh gửi khách tự điền từ Chat tư vấn khách (anh Việt chọn 09/12/2026).
 	thu_form_khach_761,
-	# v1139 form giỏ khoá: Sales chọn bánh, khách chỉ điền thông tin, link của đơn chờ xác nhận (anh Việt duyệt 28/12/2026).
-	thu_form_gio_khoa_1139,
 	# v764 Gửi món dạng thẻ có ảnh, hai nút Xem và đặt trên web, Đặt qua tin nhắn (anh Việt duyệt 09/12/2026).
 	thu_gui_mon_766,
 	thu_dem_nhom_769,
@@ -877,6 +875,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_noi_tien_don_1124,
 	# v1132 máy tự ghi sổ đơn Sales hôm trước đã đủ điều kiện (anh Việt chọn 28/12/2026).
 	thu_don_hom_truoc_1132,
+	# v1145 form Sales gửi: khách lên đơn như web, Sales xác nhận mới mời thanh toán (anh Việt 28/12/2026).
+	thu_form_cho_xac_nhan_1145,
 )
 
 

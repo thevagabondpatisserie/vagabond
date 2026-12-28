@@ -1320,7 +1320,8 @@ export function taoKho(moiTruong) {
      này hứa link OnePay, mã 15 phút, tự huỷ mà máy chủ không làm gì). */
   const cauThanhToan = computed(() => {
     const p = S.CO.pay;
-    const cau = p === 'quay' ? t('dat_banh_tt_quay', 'Gửi đơn xong, quý khách trả tại quầy cho nhân viên bằng tiền mặt hoặc quẹt thẻ.')
+    const cau = gioKhoa() ? t('form_tt_sau', 'Quý khách chưa cần thanh toán ở bước này. The Vagabond xác nhận đơn xong sẽ mời Quý khách thanh toán.')
+      : p === 'quay' ? t('dat_banh_tt_quay', 'Gửi đơn xong, quý khách trả tại quầy cho nhân viên bằng tiền mặt hoặc quẹt thẻ.')
       : (p === 'card' || p === 'atm') ? t('dat_banh_tt_the', 'Gửi đơn xong, quý khách bấm Thanh toán bằng thẻ trên trang biên nhận và nhập thẻ trên trang bảo mật OnePay.')
       : t('tt_ck_681', 'Sau khi gửi đơn, quý khách có thể mở app ngân hàng hoặc quét mã QR để thanh toán.');
     const ds = [cau];
@@ -1370,8 +1371,10 @@ export function taoKho(moiTruong) {
   function boLuotTra() { lanTra++; huyHen(phHen); }
   /* v761: chế độ form giữ sổ địa chỉ của khách (máy chủ gửi kèm form), không tra lại theo số. */
   const dangForm = () => !!(S.FORM && S.FORM.ok);
-  /* Form 28/12 (anh Việt): bánh Sales chọn sẵn trong chat, khách chỉ điền phần của mình, không đổi giỏ, chưa chọn cách trả. */
+  /* v1145 (anh Việt 28/12): Sales chọn sẵn bánh trong chat. Dòng bánh của Sales không sửa, không bỏ; món khách tự thêm
+     từ gợi ý vẫn sửa được. Thanh toán tách ra: Sales xác nhận đơn rồi biên nhận mới mời trả. */
   const gioKhoa = () => dangForm() && !!S.FORM.khoa_gio;
+  const khoaDong = o => gioKhoa() && !(o && o.goi_y) && (S.FORM.mon || []).some(m => m.id === (o && o.id));
   const anForm = k => dangForm() && (S.FORM.an || []).includes(k);
   /* Hạn link hiện kiểu "16:00 10/12" (giờ máy chủ, giờ Việt Nam). */
   /* BL-15: món Sales chọn mà giỏ chưa có (không bán qua trang đặt bánh, hết mùa, ngừng bán). Chỉ báo
@@ -1669,7 +1672,7 @@ export function taoKho(moiTruong) {
       note_print: lines.join('\n'), note, hoa_don: vat,
       nonce: S.CO.nonce, dong_y: true, nhan_uu_dai: S.CO.uudai === true,
       sinh_nhat: S.CO.snNgay && S.CO.snThang ? {ngay: S.CO.snNgay, thang: S.CO.snThang} : null,
-      thanh_toan: paysHien.value.some(p => p.k === S.CO.pay) ? S.CO.pay : 'bank', ma_gioi_thieu: soGioiThieu(),
+      thanh_toan: !gioKhoa() && paysHien.value.some(p => p.k === S.CO.pay) ? S.CO.pay : 'bank', ma_gioi_thieu: soGioiThieu(),
       diem_lay_ten: tuLay ? diemNhanChon.value.n : '', diem_lay_id: tuLay ? diemNhanChon.value.id : '',
       ma_uu_dai: S.CO.uuMa || '', giam_da_xem: giam.value, dung_diem: S.CO.dungDiem ? 1 : 0, fbp: fb.fbp, fbc: fb.fbc,
       nguon_den: T.docNguonDen(moiTruong.nguonDen ? moiTruong.nguonDen() : null, bayGio().getTime())
@@ -1751,12 +1754,6 @@ export function taoKho(moiTruong) {
     S.guiXong = true;
     S.CART.splice(0); S.CO.nonce = ''; S.CO.uuMa = ''; S.CO.uu = null; S.CO.dungDiem = false; S.CO.gc = []; S.CO.gcGio = '';
     S.DC.dia = 0; S.DC.nia = 0;
-    /* v1139: form giỏ khoá chỉ gửi thông tin; khách sang link của đơn (Đang chờ xác nhận, rồi thanh toán). */
-    if (m.form_cho && m.duong_dan && /^\/don-hang\/[A-Za-z0-9_-]+$/.test(m.duong_dan)) {
-      S.FORM = {ma: S.FORM ? S.FORM.ma : '', loi: lyDo('form_da_gui'), khoa: true};
-      S.goi.gui = noi(dam(t('form_da_nhan', 'The Vagabond đã nhận thông tin.'), 'cyan'), thuong(' ' + t('form_dang_mo_don', 'Đang mở thông tin đơn hàng...')));
-      return {buoc: 'xong', duong_dan: m.duong_dan, don};
-    }
     if (m.duong_dan && /^\/banh\/xong\/[A-Za-z0-9_-]+$/.test(m.duong_dan)) {
       S.goi.gui = noi(dam(t('dat_banh_01d9e68a4', 'Chúng tôi đã nhận yêu cầu.'), 'cyan'), thuong(' ' + t('dat_banh_f977b08ed', 'Đang mở biên nhận...')));
       return {buoc: 'xong', duong_dan: m.duong_dan, don};
@@ -2106,8 +2103,8 @@ export function taoKho(moiTruong) {
     if (!m) { S.FORM = {ma, loi: t('form_chua_mo', 'Chưa mở được form lúc này. Quý khách tải lại trang sau ít phút.')}; return S.FORM; }
     /* Codex #697: link đã gửi đơn thì khoá gửi trên trang này (tránh đơn trùng); lỗi khác vẫn cho đặt
        như đơn web thường. */
-    /* v1139: khách đã gửi thông tin thì link form mở thẳng link của đơn (chờ xác nhận hay thanh toán). */
-    if (!m.ok && m.ly_do === 'form_da_gui' && /^\/don-hang\/[A-Za-z0-9_-]+$/.test(String(m.den || ''))) S.FORM_DEN = String(m.den);
+    /* v1145: khách đã gửi đơn thì cùng link mở biên nhận của đơn (chờ xác nhận, rồi thanh toán). */
+    if (!m.ok && m.ly_do === 'form_da_gui' && /^\/banh\/xong\/[A-Za-z0-9_-]{43}$/.test(String(m.den || ''))) S.FORM_DEN = String(m.den);
     if (!m.ok) { S.FORM = {ma, loi: lyDo(m.ly_do) || String(m.chu || ''), khoa: m.ly_do === 'form_da_gui'}; return S.FORM; }
     const an = Array.isArray(m.an) ? m.an.filter(x => ['nguoi_nhan', 'hoa_don', 'ghi_chu'].includes(x)) : [];
     S.FORM = {ma, ok: true, khoa_gio: !!m.khoa_gio, tieu_de: String(m.tieu_de || ''), loi_dan: String(m.loi_dan || ''), an, het_han: String(m.het_han || ''), daVao: [], giam: []};
@@ -2275,5 +2272,5 @@ export function taoKho(moiTruong) {
     napTon, apTonMoi, napMua, napQuay, napCauHinh, coMua, timMonMua, themHangMua, hanMua,
     nhomMua, timNhomMua, sotMua, sotMoiBanh, moMua, dongMuaXem, muaDangXem, setSizeMua, doiSlMua, duocChonSot, soSotChon, doiSotMua, addsMuaXem, tienNutMua, themTuMuaXem,
     chuLuatLoai, luatTabMua, cauLuatMua, coChiecCamCo, tenMonGio, muaChan,
-    phucHoiGio, luuGio, toast, nhip: dongHoNhich, lyDo, napForm, dangForm, gioKhoa, anForm, hanForm, formThieu, formGiam};
+    phucHoiGio, luuGio, toast, nhip: dongHoNhich, lyDo, napForm, dangForm, gioKhoa, khoaDong, anForm, hanForm, formThieu, formGiam};
 }

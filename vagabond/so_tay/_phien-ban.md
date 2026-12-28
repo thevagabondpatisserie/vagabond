@@ -14,6 +14,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v1145
 - Chat tư vấn khách: gửi form đặt bánh để khách tự điền
+Mới: Khách mở link form là vào trang đặt bánh như trên web, bánh Sales chọn sẵn. Khách gửi xong, Sales bấm Xác nhận đơn thì khách mới được mời thanh toán. | Chat tư vấn khách: gửi form đặt bánh để khách tự điền
+Việc Sales / Quầy: Chọn bánh ở thẻ Tạo đơn trước khi bấm Gửi form. Thấy đơn Tạm do khách gửi thì kiểm lại rồi bấm Xác nhận đơn. | Chat tư vấn khách: gửi form đặt bánh để khách tự điền
+
+## v1138
+- Không đổi thao tác: link form đặt bánh Sales gửi khách (dạng ngắn /dat-banh/...) mở được, trước đây trang báo "Link đặt bánh này không đúng".
 
 ## v1137
 - Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy

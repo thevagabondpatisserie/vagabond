@@ -404,7 +404,7 @@ export function khoiDong(goc = '#app') {
   const CHO = {lich: '#c-days', ten: '#f-name', sdt: '#f-phone', diem_nhan: '#pickList', dia_chi: '#f-addr', cach_nhan: '#m-pick', dong_y: '#c-dongy', sinh_nhat: '#gioSn', uu_dai: '#sum', ghi_chu: '#f-note'};
   async function guiDon() {
     const kq = await kho.submitOrder();
-    if (kq.buoc === 'xong' && kq.duong_dan) { location.assign(location.pathname.startsWith('/web_moi/') && kq.duong_dan.startsWith('/banh/') ? '/web_moi' + kq.duong_dan : kq.duong_dan); return; }
+    if (kq.buoc === 'xong' && kq.duong_dan) { location.assign(location.pathname.startsWith('/web_moi/') ? '/web_moi' + kq.duong_dan : kq.duong_dan); return; }
     await cuonToi(kq.buoc, kq.sel);
   }
   /* Cuộn tới ô cần sửa. v681: thẻ tóm tắt bấm "Chọn giờ", "Nhập địa chỉ" cũng về đây;
@@ -516,8 +516,7 @@ export function khoiDong(goc = '#app') {
      đơn hàng khi máy chủ đã trả bánh, tên, số, sổ địa chỉ để điền sẵn. */
   const maForm = new URLSearchParams(location.search).get('f');
   if (maForm && !laXemThu(window)) kho.napForm(maForm).then(() => {
-    /* v1139: khách đã gửi thông tin qua link này thì sang link của đơn, cùng một link cho mọi bước. */
-    if (kho.S.FORM_DEN) { location.replace(kho.S.FORM_DEN); return; }
+    if (kho.S.FORM_DEN) { location.replace(location.pathname.startsWith('/web_moi/') ? '/web_moi' + kho.S.FORM_DEN : kho.S.FORM_DEN); return; }
     nav('#/gio-hang', true);
   });
   napNoiDung().then(() => {

@@ -738,23 +738,6 @@ def tao_don(don=None):
 	trung = don_web.tim_trung(khoa)
 	if trung:
 		return don_web.phan_hoi(trung, nonce, trung=True)
-	if form_ten and form_khach.la_gio_khoa(form_ten):
-		# v1139 (anh Việt 28/12): bánh Sales chọn sẵn, khách chỉ điền thông tin. Ghi vào bản nháp thẻ Tạo đơn,
-		# không lên đơn web; Sales kiểm rồi bấm Tạo đơn, khách thanh toán ở link của đơn.
-		cua_lay = ""
-		if tu_lay:
-			diem, ly_do = _diem_lay(ma_diem)
-			if ly_do:
-				return {"ok": 0, "ly_do": ly_do}
-			dia_chi = diem["a"]
-			cua_lay = form_khach._cua_hang({"tu_lay": True, "diem_lay_ten": diem["n"], "dia_chi": diem["a"]}, {})
-		so = form_so or {}
-		nn = don.get("nguoi_nhan") if isinstance(don.get("nguoi_nhan"), dict) else None
-		return form_khach.nop_thong_tin(form_ten, don, {
-			"ten": ten, "sdt": dien_thoai, "nguoi_nhan": nn, "tu_lay": tu_lay, "dia_chi": dia_chi, "cua_hang_lay": cua_lay,
-			"lat": so.get("lat", don.get("lat")), "lng": so.get("lng", don.get("lng")), "ma_dia_chi": so.get("ma_dia_chi"),
-			"ngay_nhan": ngay, "chiec": chiec or [], "ghi_chu": (don.get("note") or "").strip(),
-			"hoa_don": don.get("hoa_don") if isinstance(don.get("hoa_don"), dict) else None}, form_loi)
 	if don.get("form"):
 		form_loi = form_loi or (form_khach.kiem_form(form_ten) if form_ten else "form_khong_co")
 		if form_loi:
@@ -1048,6 +1031,10 @@ def tao_don(don=None):
 
 		nv_gt = gioi_thieu.so_la_nhan_vien(don.get("ma_gioi_thieu"))
 	thanh_toan = ttt.chuan_pt_don_moi(don.get("thanh_toan"), the_dung=_op.dung_duoc(), nv_gioi_thieu=nv_gt)
+	# v1145: form Sales chọn sẵn bánh chưa hỏi cách trả; Sales xác nhận đơn xong biên nhận mới mời khách trả.
+	cho_xn = bool(form_ten and form_khach.la_gio_khoa(form_ten))
+	if cho_xn:
+		thanh_toan = ttt.PT_MAC_DINH
 	from vagabond import goi_y_mua
 
 	snapshot = {
@@ -1196,6 +1183,7 @@ def tao_don(don=None):
 			"ngay_nhan": (ngay or "").replace("T", " ") or None,
 			"tu_lay": 1 if tu_lay else 0,
 			"thanh_toan": thanh_toan,
+			"vgb_cho_xn": ttt.CHO_XN if cho_xn else "",
 			"tien_banh": tien_banh,
 			"phi_khach": phi.get("phi_khach") or 0,
 			"phi_ahamove": phi.get("phi_ahamove") or 0,
@@ -1303,7 +1291,9 @@ def tao_don(don=None):
 		# đúng trang biên nhận. Chưa khai mã mẫu thì thôi; không bao giờ chặn đơn.
 		from vagabond import tin_xac_nhan_don
 
-		tin_xac_nhan_don.xep(ban_ghi, nonce)
+		# v1145: đơn chờ Sales xác nhận thì khách nhận tin Xác nhận đơn trong chat khi Sales bấm, chưa nhắn Zalo lúc này.
+		if not cho_xn:
+			tin_xac_nhan_don.xep(ban_ghi, nonce)
 
 	if giam_tong and kq["ket_qua"] == "da_nhan":
 		ma_don = kq.get("pancake_id")
