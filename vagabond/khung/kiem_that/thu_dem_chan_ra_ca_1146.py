@@ -62,10 +62,17 @@ def _chan_ra():
 		_gui(nay, bp, [a])
 		la("vào ca không bị chặn", cham("06:05")["loai"], "Vào ca")
 		bi_chan("chưa mở phiếu")
+		# Codex #1143: phiếu lập tay chép đúng ghi chú của máy, gửi thẳng Chờ duyệt, không mở khoá Ra ca.
+		gia = frappe.get_doc({"doctype": "Phieu Kiem Ke", "kho": kho, "ngay_kiem": nay, "pham_vi": "Tất cả", "trang_thai": "Chờ duyệt",
+			"ghi_chu": kiem_ke.GHI_CHU_LICH % nay, "vgb_may_chia": 1, "items": [{"item_code": mon[0], "item_name": mon[0], "dvt": "Gram", "so_luong": 0, "da_dem": 0}]})
+		gia.insert(ignore_permissions=True)
+		nen._DA_TAO.append(("Phieu Kiem Ke", gia.name))
+		bi_chan("phiếu lập tay giả làm phiếu máy chia")
 		r = kiem_ke.mo_phieu_hom_nay(kho)
 		nen._DA_TAO.append(("Phieu Kiem Ke", r["name"]))
 		bi_chan("mở phiếu mà chưa đếm")
 		p = frappe.get_doc("Phieu Kiem Ke", r["name"])
+		dung("mở phiếu máy chia, không mở phiếu lập tay", r["name"] != gia.name)
 		la("phiếu có đủ món", sorted(x.item_code for x in p.items), sorted(mon))
 		for x in p.items:
 			x.so_luong, x.da_dem = 90, 1

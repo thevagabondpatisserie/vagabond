@@ -2197,7 +2197,8 @@ async function kkFinishNgay() {
   if (con > 0) return toast('Còn ' + con + ' món chưa nhập số. Đếm đủ rồi chốt. Trong kho hết sạch thì nhập 0.', 5000);
   var khong = kk.rows.filter(function (r) { return !kkNum(r.so_luong); }).map(function (r) { return r.item_name; });
   var ok = await confirmSheet('Chốt và ghi vào sổ kho?', 'Đã đếm ' + dem + ' món. Tồn trên máy đổi theo số vừa đếm ngay, không phải chờ duyệt.' +
-    (khong.length ? '\n\nĐang ghi 0, nghĩa là trong kho hết sạch: ' + khong.join(', ') + '.' : '') +
+    (khong.length ? '\n\nĐang ghi 0 (' + khong.length + ' món), nghĩa là trong kho hết sạch: ' + khong.slice(0, 3).join(', ') +
+      (khong.length > 3 ? ' và ' + (khong.length - 3) + ' món nữa' : '') + '.' : '') +
     '\n\nVào sổ rồi thì không sửa lại trên app được.', 'Chốt phiếu');
   if (!ok) return;
   if (!await kkSave(0)) return toast('Chưa lưu được phiếu, kiểm tra mạng rồi chốt lại');

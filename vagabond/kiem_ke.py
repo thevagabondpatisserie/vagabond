@@ -411,12 +411,13 @@ def viec_dem_cua_toi(bo_phan_hs, ds_ngay_ca):
 
 
 def _phieu_hom_nay(kho, ngay):
-	"""Phieu may chia cua kho trong ngay, chua huy. Dem lai so mon da dem."""
+	"""Phieu may chia cua kho trong ngay, chua huy. Dem lai so mon da dem. Loc theo dau
+	`vgb_may_chia` may chu dat: phieu lap tay chep dung ghi chu khong mo khoa Ra ca (Codex #1143)."""
 	r = frappe.db.sql("""select p.name, p.trang_thai, p.so_mon,
 			(select count(*) from `tabChi Tiet Kiem Ke` c where c.parent = p.name and c.parenttype = 'Phieu Kiem Ke'
 				and c.da_dem = 1) da_dem
 		from `tabPhieu Kiem Ke` p
-		where p.kho = %s and p.ngay_kiem = %s and p.ghi_chu = %s and p.trang_thai != 'Đã huỷ'
+		where p.kho = %s and p.ngay_kiem = %s and p.ghi_chu = %s and p.vgb_may_chia = 1 and p.trang_thai != 'Đã huỷ'
 		order by p.creation asc limit 1""", (kho, ngay, GHI_CHU_LICH % ngay), as_dict=True)
 	return r[0] if r else None
 

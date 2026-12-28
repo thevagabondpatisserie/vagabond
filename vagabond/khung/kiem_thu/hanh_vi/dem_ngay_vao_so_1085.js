@@ -62,6 +62,10 @@ async function ca(ten, f) { try { await f(); dat++; } catch (e) { hong++; consol
     chac('báo món thiếu', /Còn 1 món chưa nhập số/.test(m.toast.join()));
     chac('không có nút bỏ món', m.g.kkRowHtml(m.g.kk.rows[1], 1, true).indexOf('data-x=') < 0);
     await m.g.kkDel(1);
+    m.g.kk.rows = []; for (var i = 1; i <= 10; i++) m.g.kk.rows.push({ item_code: 'Z' + i, item_name: 'Món ' + i, so_luong: 0, da_dem: 1 });
+    await m.g.kkFinishNgay();
+    chac('mười món ghi 0: nêu số lượng, ba tên đầu và số còn lại', m.hoi[0].indexOf('Đang ghi 0 (10 món), nghĩa là trong kho hết sạch: Món 1, Món 2, Món 3 và 7 món nữa.') >= 0);
+    m.g.kk.rows.length = 2; m.hoi.length = 0;
     bang('món vẫn còn, không hỏi bỏ', [m.g.kk.rows.length, m.hoi.length], [2, 0]);
     var t = await mo(0, [], [true, true], 1);
     chac('phiếu lập tay còn nút bỏ món', t.g.kkRowHtml(t.g.kk.rows[1], 1, true).indexOf('data-x=') >= 0);
