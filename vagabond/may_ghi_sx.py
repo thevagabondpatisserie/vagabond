@@ -103,8 +103,11 @@ def lam_tron(so, so_nguyen):
 	return float(math.ceil(so - LI)) if so_nguyen else round(so, 3)
 
 
-def cac_lan_thu(so, so_nguyen, toi_da=5):
-	"""THUẦN: các số thử lần lượt khi kho bếp thiếu nguyên liệu: cả số, một nửa, một phần tư..."""
+def cac_lan_thu(so, so_nguyen, toi_da=30):
+	"""THUẦN: các số thử lần lượt khi kho bếp thiếu nguyên liệu: cả số, một nửa, một phần tư...
+
+	Phải xuống tới số nhỏ nhất ghi được (1 cái, 0,001 đơn vị khác): dừng sớm thì nhu cầu lớn mà
+	kho chỉ đủ vài cái sẽ không ghi được gì, đêm nào cũng vậy (Codex #1117)."""
 	ra, s = [], _so(so)
 	while s > LI and len(ra) < toi_da:
 		v = float(math.floor(s + LI)) if so_nguyen else round(s, 3)

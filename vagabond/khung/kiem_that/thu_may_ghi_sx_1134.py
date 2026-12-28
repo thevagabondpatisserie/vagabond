@@ -11,6 +11,7 @@ Bánh ổ cần 2 bánh khuôn C2 + 30 NVL; C2 cần 1 ruột C1 + 100 NVL; C1 c
 """
 import functools
 import json
+from unittest.mock import patch
 
 import frappe
 from frappe.utils import add_days, today
@@ -19,6 +20,7 @@ from vagabond import diem_ban
 from vagabond import hach_toan_kho as hk
 from vagabond import may_ghi_sx as M
 from vagabond import tru_kho_bu as tb
+from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, la
 from vagabond.khung.kiem_that.thu_hach_toan_kho_542 import _bat, _gl, _hoa_don, _luu, _nen, _sach, _so
 from vagabond.khung.kiem_that.thu_tru_kho_bu_550 import _bu, _nhap, _ton
@@ -151,9 +153,7 @@ def _thieu_nvl():
 	d = th._doc_du_lieu(today(), today())
 	dung("BC18 có dòng máy chưa ghi đủ", any(x["muc"] == th.MUC_MAY for x in th.dong_bao_cao(d, today())))
 	dung("bánh máy ghi không bị nhắc thiếu lệnh", w.tp in d["da_lam"])
-	la("phiếu máy ghi không bị xét là bếp không cân", len(d["phieu"]), frappe.db.sql("""select count(*) from `tabStock Entry` s
-		join `tabStock Entry Detail` d on d.parent = s.name and d.is_finished_item = 1 where s.docstatus = 1
-		and s.purpose = 'Manufacture' and s.posting_date = %s and ifnull(s.vgb_may_ghi_sx, 0) = 0""", (today(),))[0][0])
+	la("phiếu máy ghi không bị xét là bếp không cân", [x for x in d["phieu"] if x["kho"] in (w.kho_tp, w.bep)], [])
 
 
 @ca("v1134 chưa đặt ngày thì không ghi gì; đặt rồi thì hoá đơn trước ngày đó không được làm bù, không lấy bánh máy ghi; bấm tay vẫn trừ")
@@ -169,7 +169,10 @@ def _ngay_bat():
 	_bat(M.O_TU)
 	kq = M.chay(chi_hd=[cu.name, moi.name], dem={w.tp: 2}, commit=False)
 	la("chỉ làm cho tờ hôm nay và phần dư", kq.get("da"), {(w.tp, w.kho_tp): 2.0})
-	tb.tru_bu_kho(kho=w.kho_tp)
+	# Chỉ hai tờ của ca (loại 15): lọc kết quả _hd_cho thật, không đụng tờ khác trên site thử.
+	goc, cua_ca = tb._hd_cho, {cu.name, moi.name}
+	with patch.object(tb, "_hd_cho", lambda *a, **k: [t for t in goc(*a, **k) if t in cua_ca]):
+		tb.tru_bu_kho(kho=w.kho_tp)
 	cu.reload()
 	moi.reload()
 	la("tờ hôm nay đủ, tờ hôm qua không lấy bánh dư", (moi.vgb_chua_tru_kho, cu.vgb_chua_tru_kho, _ton(w.tp, w.kho_tp)), (0, 1, 1.0))
@@ -265,3 +268,7 @@ def _mon_nuoc():
 		la("từng dòng bán", sorted((x["hd"], bool(x.get("da_ct"))) for x in d["ban"] if x["ma"] == ly),
 			sorted([(du.name, True), (cho.name, False)]))
 	chay()
+
+
+# Mọi ca đọc, ghi Cài đặt RIÊNG, không chạm Cài đặt của site thử (Codex #1117, loại 15).
+nen.cai_dat_rieng_cho_tep(__name__, "Vagabond Settings", "Stock Settings")

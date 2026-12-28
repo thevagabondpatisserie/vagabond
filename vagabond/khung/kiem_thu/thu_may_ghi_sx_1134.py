@@ -50,6 +50,9 @@ def _du():
 @ca("v1134 thiếu nguyên liệu: thử cả số, một nửa, một phần tư; bánh đếm cái tròn số nguyên")
 def _lan_thu():
 	la("cái", M.cac_lan_thu(9.0, True), [9.0, 4.0, 2.0, 1.0])
+	la("cần nhiều vẫn thử tới 1 cái", M.cac_lan_thu(100.0, True), [100.0, 50.0, 25.0, 12.0, 6.0, 3.0, 1.0])
+	la("cần rất nhiều", M.cac_lan_thu(5000.0, True)[-1], 1.0)
+	la("gram thử tới nhỏ nhất", M.cac_lan_thu(100.0, False)[-1] <= 0.002, True)
 	la("một cái", M.cac_lan_thu(1.0, True), [1.0])
 	la("gram", M.cac_lan_thu(1.5, False, 3), [1.5, 0.75, 0.375])
 	la("không", M.cac_lan_thu(0, True), [])
