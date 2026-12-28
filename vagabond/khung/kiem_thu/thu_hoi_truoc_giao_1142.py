@@ -66,6 +66,32 @@ def _loai():
 	la("đã phân công", H.can_hoi(_vd(trang_thai="Đang giao", shipper="a@x"), CHIEU), True)
 
 
+@ca("hỏi trước giao (Codex #1131): không phút nào trong ngày giao vừa hỏi khách vừa tới lượt tin đang giao, kể cả đơn không đọc được khung giờ, khung có phút lẻ, khung chat khác khung Vận đơn")
+def _khong_hai_tin():
+	from vagabond import tin_giao_web as W
+
+	hai, co_hoi, co_giao = [], 0, 0
+	for tag in ("", "Trong ngày", "14h - 16h", "9h30 - 11h", "14:30 - 16:30", "10h - 12h"):
+		for k in ({"trang_thai": "Chờ giao"}, {"trang_thai": "Đang giao", "shipper": "a@x"}, {"trang_thai": "Đang giao"}, {"trang_thai": "Đang giao", "kenh": "BE"}):
+			v = _vd(tag_gio=tag, **k)
+			for phut in range(0, 24 * 60):
+				luc = dt.datetime(2026, 12, 29, phut // 60, phut % 60)
+				hoi, giao = H.can_hoi(v, luc), bool(T.tin_giao_can_gui(v, tag, luc)) or W.can_gui(v, luc)
+				co_hoi, co_giao = co_hoi + hoi, co_giao + giao
+				if hoi and giao:
+					hai.append((tag, k, phut))
+	la("không trùng phút nào", hai[:3], [])
+	dung("cả hai tin vẫn có lúc được gửi", co_hoi and co_giao)
+	xep = {"trang_thai": "Đang giao", "shipper": "a@x"}
+	luc = dt.datetime(2026, 12, 29, 8, 5)
+	la("không khung: chưa phân công thì hỏi, đã phân công thì thôi", [H.can_hoi(_vd(tag_gio="", **k), luc) for k in ({}, xep)], [True, False])
+	la("có khung chiều, đã phân công: sáng vẫn hỏi", H.can_hoi(_vd(**xep), luc), True)
+	for khung, nen in (("9h - 11h", ("thoi", 0)), ("14h - 16h", ("gui", 1)), ("", ("gui", 1))):
+		with Moi(_vd(**xep)) as m:
+			m.du_lieu = json.dumps({"khung_gio": khung})
+			la("khung của đơn chat %r" % khung, (G.gui("VD-1", luc, True, ""), len(m.gui_chat)), nen)
+
+
 @ca("hỏi trước giao: đọc khung giờ nhiều cách ghi; dấu không đổi vì viết hoa, dấu câu, nhưng đổi khi khác giờ, ngày, địa chỉ")
 def _dau():
 	la("khung", [H.khung({"tag_gio": x}) for x in ("14h - 16h", "14:00-16:30", "9h30-11h", "15h", "", "16h - 14h")],
@@ -137,7 +163,7 @@ class Moi:
 		self.tin, self.gio, self.token_hong = dict(tin or {}), CHIEU, 0
 		self.vd, self.chat, self.kq, self.zalo, self.mau_ok, self.giua = vd, chat, kq, zalo, mau_ok, giua
 		self.gui_chat, self.gui_zalo, self.viec, self.khoa = [], [], [], 0
-		self.cho_luu, self.gui_khi_chua_luu = False, 0
+		self.cho_luu, self.gui_khi_chua_luu, self.du_lieu = False, 0, "{}"
 
 	def __enter__(self):
 		from vagabond import hop_thu_don, hop_thu_khach, lib, theo_doi_giao, tin_tu_dong, zalo
@@ -184,7 +210,7 @@ class Moi:
 		ts = [{"name": x, "type": "STRING", "maxLength": 60, "require": True} for x in ("ma_don", "khung_gio", "ma_theo_doi")]
 		self.dong = ""
 		self.p = [um.patch.object(G, "frappe", gia), um.patch.object(G, "_chat_dong", lambda h, c: self.dong), um.patch.object(G, "now_datetime", lambda: self.gio), um.patch.object(G, "get_datetime", lambda x: x),
-			um.patch.object(tin_tu_dong, "don_cua_van_don", lambda v: D(name="DN-1", hoi_thoai=self.chat, ma_don="VGB2612E0042") if self.chat else None),
+			um.patch.object(tin_tu_dong, "don_cua_van_don", lambda v: D(name="DN-1", hoi_thoai=self.chat, ma_don="VGB2612E0042", du_lieu=self.du_lieu) if self.chat else None),
 			um.patch.object(hop_thu_don, "da_huy", lambda x: False), um.patch.object(tin_tu_dong, "gui_su_kien", chat),
 			um.patch.object(zalo, "doc_mau", lambda m: {"ok": self.mau_ok, "tham_so": ts, "loi": "hỏng"}), um.patch.object(zalo, "gui_mau", gz), um.patch.object(zalo, "token", lambda c: 1 / (0 if self.token_hong else 1)),
 			um.patch.object(lib, "cfg", lambda: {}), um.patch.object(theo_doi_giao, "_tim", lambda m: D(self.vd) if m == MA else None),

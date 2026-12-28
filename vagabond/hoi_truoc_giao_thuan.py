@@ -21,6 +21,7 @@ import unicodedata
 from datetime import datetime, timedelta
 
 from vagabond import theo_doi_giao_thuan as TD
+from vagabond import tin_tu_dong_thuan as TT
 
 O_MAU = "zns_template_hoi_truoc_giao"
 TRUONG_MOI = {
@@ -139,6 +140,12 @@ def _bat_dau(vd):
 	return dau_ngay + (timedelta(minutes=k[0]) if k else timedelta(days=1))
 
 
+def toi_luot_tin_giao(vd, khung_gio, bay_gio):
+	"""Đơn đã tới lượt nhận tin đang giao (khung chat, Zalo đơn web): thôi hỏi, khách không nhận hai tin một lúc.
+	Hỏi thẳng phép của tin đó vì nó đọc khung giờ khác `khung` (chỉ giờ chẵn, không đọc được thì coi là 8h tới 21h)."""
+	return bool(TT.tin_giao_can_gui(vd, khung_gio, bay_gio))
+
+
 def can_hoi(vd, bay_gio):
 	"""Lúc này máy có nên nhắn hỏi đơn này không."""
 	if not la_don_giao(vd) or not con_cho(vd) or da_roi(vd) or tinh_trang(vd):
@@ -153,7 +160,7 @@ def can_hoi(vd, bay_gio):
 		return False
 	if d == bay_gio.date() + timedelta(days=1):
 		return GIO_HOI_TRUOC[0] <= bay_gio.hour < GIO_HOI_TRUOC[1]
-	if d != bay_gio.date() or bay_gio.hour < GIO_HOI_NGAY:
+	if d != bay_gio.date() or bay_gio.hour < GIO_HOI_NGAY or toi_luot_tin_giao(vd, vd.get("tag_gio"), bay_gio):
 		return False
 	if not khung(vd):
 		return bay_gio.hour < GIO_CUOI_KHONG_KHUNG

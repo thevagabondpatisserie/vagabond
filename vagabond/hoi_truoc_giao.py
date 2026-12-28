@@ -12,6 +12,7 @@
 Không nhắn thẳng người nhận khi khác người đặt: bánh có thể là quà bất ngờ.
 """
 
+import json
 import time
 from datetime import timedelta
 
@@ -136,8 +137,9 @@ def gui(name, bay_gio=None, bat_chat=None, mau=None):
 	bat_chat = _tin_bat() if bat_chat is None else bat_chat
 	mau = _mau() if mau is None else mau
 	frappe.db.commit()  # đọc sau khoá không dùng ảnh chụp cũ của giao dịch
+	bay_gio = bay_gio or now_datetime()
 	vd = _khoa(name)
-	if not vd or not H.can_hoi(vd, bay_gio or now_datetime()):
+	if not vd or not H.can_hoi(vd, bay_gio):
 		frappe.db.rollback()
 		return "thoi"
 	d, huy = _don_chat(vd)
@@ -145,6 +147,10 @@ def gui(name, bay_gio=None, bat_chat=None, mau=None):
 	if huy:
 		frappe.db.rollback()
 		return "huy"
+	# Tin đang giao trong khung chat đọc khung giờ của đơn chat trước, có thể khác khung trên Vận đơn.
+	if d and H.toi_luot_tin_giao(vd, json.loads(d.get("du_lieu") or "{}").get("khung_gio") or vd.get("tag_gio"), bay_gio):
+		frappe.db.rollback()
+		return "thoi"
 	if not ((bat_chat and d) or so):
 		# Không nhắn được thì phải hiện ở Cần gọi khách. Không ghi xn_tt để có kênh là máy hỏi ngay.
 		gt = {"xn_tt": "", "xn_dau": H.dau(vd), "xn_loi": KHONG_KENH}
@@ -202,7 +208,7 @@ def quet(chi=None, bay_gio=None):
 		"trang_thai": ["in", ["Chờ giao", "Đang giao"]]})
 	if chi is not None:
 		loc["name"] = ["in", list(chi) or ["__khong__"]]
-	ds = frappe.get_all(DT, filters=loc, fields=sorted(set(H.O_KEM) | {"name", "creation", "roi_bep_luc", "tracking_url", "booking_id"}),
+	ds = frappe.get_all(DT, filters=loc, fields=sorted(set(H.O_KEM) | {"name", "creation", "roi_bep_luc", "tracking_url", "booking_id", "shipper"}),
 		order_by="ngay_giao asc, tag_gio asc, creation asc", limit_page_length=0)
 	n, het = 0, time.monotonic() + GIAY_MOT_LUOT
 	for v in ds:
