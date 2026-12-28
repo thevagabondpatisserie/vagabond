@@ -215,6 +215,9 @@ def _noi_ycsx():
 		rows = [{"pancake_id": a, "tt": "cho_giao"}, {"pancake_id": b, "tt": "cho_giao"}, {"pancake_id": "KHONG-CO", "tt": "cho_giao"}]
 		D.gan_vao_dong(rows)
 		la("màn", [(r.get("so"), r.get("ycsx")) for r in rows], [(moi.name, "doi"), (_phieu(b).name, "chua"), (None, None)])
+		rows = [{"pancake_id": a, "tt": "cho_giao", "tien": 1}, {"pancake_id": b, "tt": "cho_giao", "tien": None}, {"pancake_id": "KHONG-CO", "tien": 7}]
+		D.gan_vao_dong(rows)
+		la("tiền trên màn theo phiếu đặt mới nhất, nguồn không ghi tiền thì để trống", [r["tien"] for r in rows], [flt(moi.grand_total), None, 7])
 		la("gợi ý chỉ còn phần thêm", D.goi_y_cho(ngay, set())[0][0]["can"], 3 + 4)
 		khong_nem("đã báo bếp", lambda: D.da_bao_bep(moi.name))
 		la("chốt lại", dau(a), (mr.name, 5.0))
