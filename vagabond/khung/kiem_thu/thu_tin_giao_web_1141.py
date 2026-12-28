@@ -13,8 +13,8 @@ GIO = dt.datetime(2026, 12, 22, 8, 30)
 THAM_SO = [{"name": n, "type": "STRING", "maxLength": 30, "require": True} for n in ("ten_khach", "ma_don", "khung_gio", "ma_theo_doi")]
 
 
-def _kho_web(don=None, vd=None):
-	k = _kho()
+def _kho_web(don=None, vd=None, tin=None):
+	k = _kho(tin)
 	k.bang["Vagabond Don Web"] = {"DW-1": dict({"name": "DW-1", "trang_thai": "Da nhan", "tu_lay": 0, "ho_ten": "Khách Giả", "dien_thoai": "0900000001",
 		"snapshot": json.dumps({"nguoi_dat": {"ho_ten": "Khách Đặt Giả"}, "nguoi_nhan": {"ho_ten": "Người Nhận Giả", "dien_thoai": "0900000002"}}),
 		"pancake_id": "P-9", "pancake_display_id": "90001", "vgb_kenh": ""}, **(don or {}))}
@@ -61,7 +61,7 @@ def _gui():
 	la("đơn đã ghi sổ", _chay(_kho_web({"trang_thai": "Da ghi so"}))[0], 1)
 
 
-@ca("v1141 không gửi: chưa khai mẫu, mẫu chưa duyệt, ngoài giờ, chưa tới lượt, đơn huỷ, tự lấy, đơn quầy, chưa phân công, xe chở ra quầy, khách đã có tin trong chat")
+@ca("v1141 không gửi: chưa khai mẫu, mẫu chưa duyệt, ngoài giờ, chưa tới lượt, đơn huỷ, tự lấy, đơn quầy, chưa phân công, xe chở ra quầy")
 def _khong_gui():
 	def khong(ten, don=None, vd=None, **k):
 		la(ten, _chay(_kho_web(don, vd), **k), (0, []))
@@ -80,10 +80,49 @@ def _khong_gui():
 	khong("ngày mai", vd={"ngay_giao": "2026-12-23"})
 	khong("xe chở ra quầy", vd={"diem_pickup": "Q3"})
 	khong("số sai", {"dien_thoai": "123"})
-	k = _kho_web()
-	_don(k, "DON-9", "P-9", "90001")
-	la("đơn web từ khung chat đã có tin trong chat", _chay(k), (0, []))
-	la("ghi lý do", k.bang["Vagabond Don Web"]["DW-1"]["vgb_zgh"], "Bo qua")
+
+
+@ca("v1141 Codex #1134: đơn web từ khung chat chỉ bỏ Zalo khi tin chat đã tới khách; đang chờ thì đợi; tin chat tắt, hỏng, bị chặn, nhóm chat thì đi Zalo; không trùng hai đường")
+def _hai_duong():
+	bat, tat = ({"dang_giao": {"bat": b}, "goi_xe": {"bat": b}} for b in (1, 0))
+
+	def thu(ten, muon, tin=bat, dong=None, ht=None, don=None, vd=None):
+		k = _kho_web(tin=tin, vd=vd)
+		_don(k, "DON-9", "P-9", "90001")
+		k.bang["Vagabond Don Hop Thu"]["DON-9"].update(don or {})
+		k.bang["Vagabond Hoi Thoai"]["HT-1"].update(ht or {})
+		if dong:
+			k.bang["Vagabond Tin Nhan"]["T-9"] = dict({"name": "T-9", "hoi_thoai": "HT-1", "khoa_gui": "td:dg:VD-9", "chieu": "Ra", "luc": GIO}, **dong)
+		la(ten, (_chay(k, lan=2)[0], k.bang["Vagabond Don Web"]["DW-1"].get("vgb_zgh") or ""), muon)
+	thu("tin chat tắt: đi Zalo", (1, "Da gui"), tin=tat)
+	thu("chỉ tin gọi xe tắt, đơn đi BE: đi Zalo", (1, "Da gui"), tin={"dang_giao": {"bat": 1}, "goi_xe": {"bat": 0}}, vd={"kenh": "BE", "shipper": None})
+	thu("tin chat bật, chưa có dòng: đợi", (0, ""))
+	thu("đang gửi trong chat: đợi", (0, ""), dong={"trang_thai": "Đang gửi"})
+	thu("chat đã gửi: bỏ", (0, "Bo qua"), dong={"trang_thai": "Đã gửi"})
+	thu("chat đã gửi link lúc gọi xe, sau đổi người của tiệm: bỏ", (0, "Bo qua"), dong={"trang_thai": "Đã gửi", "khoa_gui": "td:gx:VD-9:bk"})
+	thu("chat đã gửi rồi mới tắt tin: vẫn bỏ", (0, "Bo qua"), tin=tat, dong={"trang_thai": "Đã gửi"})
+	thu("chat chưa rõ: không gửi trùng", (0, "Bo qua"), dong={"trang_thai": "Chưa rõ"})
+	thu("lượt chat chết giữa chừng: không gửi trùng", (0, "Bo qua"), dong={"trang_thai": "Đang gửi", "luc": GIO - dt.timedelta(hours=1)})
+	thu("kênh từ chối: đi Zalo", (1, "Da gui"), dong={"trang_thai": "Lỗi"})
+	thu("bị chặn trước lúc gửi: đi Zalo", (1, "Da gui"), dong={"trang_thai": "Đã nhận", "chieu": "Nội bộ"})
+	thu("nhóm chat: máy không gửi vào nhóm nên đi Zalo", (1, "Da gui"), ht={"ma_khach_kenh": "pzl_g_1"})
+	thu("đơn chat đã huỷ: không gửi", (0, ""), don={"huy_luc": GIO})
+	thu("tin chat của Vận đơn khác không tính: đợi", (0, ""), dong={"trang_thai": "Đã gửi", "khoa_gui": "td:dg:VD-99"})
+
+
+@ca("v1141 Codex #1134 chiều ngược: Zalo đã gửi hay đang gửi thì cả lưới lẫn việc nền của chat không gửi thêm; Zalo lỗi thì chat vẫn gửi")
+def _chat_nhin_zalo():
+	from vagabond import tin_tu_dong as td
+	from vagabond.khung.kiem_thu.thu_tin_giao_tu_gui_1136 import _quet, _them, _kho_giao
+
+	for zgh, xep, con in (("Da gui", 0, False), ("Dang gui", 0, False), ("Loi", 1, True), ("", 1, True)):
+		k = _kho_giao({"dang_giao": {"bat": 1}, "goi_xe": {"bat": 1}})
+		_them(k, 1)
+		k.bang["Vagabond Don Web"] = {"DW-1": {"name": "DW-1", "pancake_id": "P-1", "vgb_zgh": zgh}}
+		la("lưới chat khi Zalo %r" % zgh, _quet(k)[0], xep)
+		with MoiTd(k):
+			la("ngay trước lúc gửi khi Zalo %r" % zgh, td._con_giao("dang_giao", "VD-1", "DON-1", "td:dg:VD-1"), con)
+			dung("tin Bánh sắp tới là tin khác, vẫn gửi", td._con_giao("sap_toi", "VD-1", "DON-1", "td:st:VD-1"))
 
 
 @ca("v1141 đổi ý giữa lúc quét và lúc gửi: huỷ đơn, rút phân công, lượt khác vừa gửi thì thôi")

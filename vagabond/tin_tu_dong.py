@@ -203,13 +203,13 @@ def _con_giao(ma, vd, don, khoa, gia_tri=None):
 	"""Vận đơn và đơn còn đáng nhận tin này không, đọc SAU khoá ngay trước lúc gửi (Codex #1121): trong lúc việc nền chờ,
 	Sales có thể đã huỷ đơn, chuyển về Tạm, rút phân công, gọi xe khác, đổi hãng, đổi điểm lấy.
 	Hãng xe và cửa hàng ghi trong tin phải còn đúng; sai thì thôi, lượt quét sau xếp lại tin đúng. Khoá đơn trước, Vận đơn sau; nhả khi gửi commit."""
-	from vagabond import hop_thu_don
+	from vagabond import hop_thu_don, tin_giao_web
 
 	frappe.db.commit()  # đọc sau khoá không dùng ảnh chụp cũ của giao dịch
 	x = frappe.db.get_value(DT_DON, don, ["tam", "huy_luc", "phieu_dat", "ma_don"], as_dict=True, for_update=True)
 	if not x or x.get("tam") or hop_thu_don.da_huy(x, khoa=True):
 		return False
-	v = frappe.db.get_value("Van Don", vd, ["name", "trang_thai", "kenh", "shipper", "diem_pickup", "booking_id"], as_dict=True, for_update=True)
+	v = frappe.db.get_value("Van Don", vd, ["name", "trang_thai", "kenh", "shipper", "diem_pickup", "booking_id", "pancake_id"], as_dict=True, for_update=True)
 	if not v:
 		return False
 	if ma == "san_sang":
@@ -218,6 +218,8 @@ def _con_giao(ma, vd, don, khoa, gia_tri=None):
 	if ma in ("goi_xe", "dang_giao", "sap_toi"):
 		if v.trang_thai != "Đang giao" or v.diem_pickup:
 			return False
+		if ma != "sap_toi" and tin_giao_web.zalo_da_bao(v.pancake_id, khoa=True):
+			return False  # v1141: khách đã nhận link này qua Zalo
 		if ma == "goi_xe":
 			return khoa_van_don(ma, v)[:60] == khoa and (v.kenh or "") == (gia_tri or {}).get("[Hãng xe]")
 		return bool(v.shipper) and v.kenh not in T.KENH_HANG_XE
@@ -417,7 +419,7 @@ def quet_giao(chi=None):
 	k = cai()["tin"]
 	if not any(k[m]["bat"] for m in ("goi_xe", "dang_giao", "san_sang")):
 		return 0
-	from vagabond import hop_thu_don
+	from vagabond import hop_thu_don, tin_giao_web
 
 	bay_gio = now_datetime()
 	loc = {"ngay_giao": bay_gio.strftime("%Y-%m-%d"), "trang_thai": ["in", ["Đang giao", "Chờ khách lấy"]], "la_dieu_chuyen": 0}
@@ -436,6 +438,8 @@ def quet_giao(chi=None):
 				continue
 			x = frappe.db.get_value(DT_DON, d.name, ["tam", "huy_luc", "phieu_dat", "ma_don"], as_dict=True) or {}
 			if x.get("tam") or hop_thu_don.da_huy(x):
+				continue
+			if ma != "san_sang" and tin_giao_web.zalo_da_bao(v.pancake_id):
 				continue
 			so += sau_van_don(frappe.get_doc("Van Don", v.name), ma)
 		except Exception:

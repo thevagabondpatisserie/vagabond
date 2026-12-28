@@ -12,7 +12,9 @@ Luật:
   - Chỉ gửi số NGƯỜI ĐẶT. Bánh tặng thì người nhận không biết trước.
   - Một đơn một tin, trạng thái ghi trên Vagabond Don Web (`vgb_zgh`). "Đang gửi" ghi trước khi gọi Zalo; lượt chết
     giữa chừng thì KHÔNG gửi lại vì không biết Zalo đã gửi chưa.
-  - Đơn web lên từ form trong khung chat đã có tin trong chat thì không gửi thêm, khỏi tốn phí.
+  - Đơn web lên từ form trong khung chat thì tin trong chat đi trước, khỏi tốn phí. Chỉ bỏ Zalo khi tin chat ĐÃ tới khách
+    (hay không rõ đã tới chưa); tin chat đang chờ thì đợi nhịp sau; tin chat tắt, bị chặn hay hỏng thì đi Zalo (Codex
+    #1134). Hai đường cùng khoá Vận đơn rồi nhìn dấu của nhau nên không gửi trùng.
 """
 
 import json
@@ -85,6 +87,47 @@ def _mau():
 	return str(cfg().get(O_MAU) or "").strip()
 
 
+def tin_chat(vd, bay_gio):
+	"""Tin giao hàng trong khung chat của Vận đơn này: "" không có hoặc không tới được khách, "cho" còn sẽ gửi,
+	"da_gui" đã tới khách, "chua_ro" không biết. Gọi SAU khi khoá Vận đơn."""
+	import frappe
+
+	from vagabond import hop_thu_don, hop_thu_khach as hop_thu, tin_tu_dong
+
+	d = tin_tu_dong.don_cua_van_don(vd)
+	if not d:
+		return ""
+	co = frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": d.hoi_thoai, "khoa_gui": ["like", "td:gx:%s:%%" % vd.name]},
+		fields=["chieu", "trang_thai", "luc"], limit_page_length=0)
+	co += frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": d.hoi_thoai, "khoa_gui": "td:dg:%s" % vd.name},
+		fields=["chieu", "trang_thai", "luc"], limit_page_length=0)
+	ra = [x for x in co if x.chieu == "Ra"]
+	if any(x.trang_thai == "Đã gửi" for x in ra):
+		return "da_gui"
+	if any(x.trang_thai == "Đang gửi" and not treo(x.luc, bay_gio) for x in ra):
+		return "cho"
+	if any(x.trang_thai in ("Chưa rõ", "Đang gửi") for x in ra):
+		return "chua_ro"
+	ma = T.tin_giao_can_gui(vd, vd.get("tag_gio"), bay_gio)
+	if not ma or not tin_tu_dong.cai()["tin"][ma]["bat"]:
+		return ""
+	if co:
+		return ""  # kênh từ chối (Lỗi) hay bị chặn trước lúc gửi (dòng Nội bộ): lưới chat không tự gửi lại
+	kenh = frappe.db.get_value(hop_thu.DT_HT, d.hoi_thoai, "ma_khach_kenh")
+	if kenh is None or hop_thu.P.la_nhom(kenh):
+		return ""  # hội thoại không còn, hay nhóm chat: máy không tự gửi vào đó
+	x = frappe.db.get_value(tin_tu_dong.DT_DON, d.name, ["huy_luc", "phieu_dat", "ma_don"], as_dict=True) or {}
+	return "huy" if hop_thu_don.da_huy(x) else "cho"
+
+
+def zalo_da_bao(pancake_id, khoa=False):
+	"""Đơn web này đã có (hay đang gửi) tin Zalo đang giao chưa. Đường chat gọi SAU khi khoá Vận đơn, khoa=True."""
+	import frappe
+
+	ten = frappe.db.get_value(DT, {"pancake_id": pancake_id}, "name") if pancake_id else None
+	return bool(ten) and frappe.db.get_value(DT, ten, O_TT, for_update=bool(khoa)) in (TT_DANG, TT_GUI)
+
+
 def _xong(ten, tt, loi=""):
 	import frappe
 
@@ -96,25 +139,30 @@ def _xong(ten, tt, loi=""):
 
 
 def gui(ten, ten_vd, mau, tham_so):
-	"""Gửi tin cho MỘT đơn. Khoá đơn web rồi Vận đơn, đọc lại, ghi Đang gửi, commit rồi mới gọi Zalo: hai lượt cùng
-	lúc không gửi hai tin, Sales vừa huỷ hay rút phân công thì không gửi."""
+	"""Gửi tin cho MỘT đơn. Khoá Vận đơn rồi đơn web (cùng thứ tự với tin_tu_dong._con_giao), đọc lại, ghi Đang gửi,
+	commit rồi mới gọi Zalo: hai lượt cùng lúc không gửi hai tin, Sales vừa huỷ hay rút phân công thì không gửi."""
 	import frappe
 
-	from vagabond import theo_doi_giao, tin_tu_dong, zalo, zalo_kich_ban
+	from vagabond import theo_doi_giao, zalo, zalo_kich_ban
 	from vagabond.lib import cfg, sdt84
 
 	frappe.db.commit()  # đọc sau khoá không dùng ảnh chụp cũ của giao dịch
+	v = frappe.db.get_value("Van Don", ten_vd, O_VD, as_dict=True, for_update=True)
 	d = frappe.db.get_value(DT, ten, ["name", "trang_thai", "tu_lay", "ho_ten", "dien_thoai", "snapshot", "pancake_id",
 		"pancake_display_id", O_TT], as_dict=True, for_update=True)
 	if not d or d.get(O_TT) or d.trang_thai not in DON_CON or d.tu_lay:
 		frappe.db.rollback()
 		return "khong_cho"
-	v = frappe.db.get_value("Van Don", ten_vd, O_VD, as_dict=True, for_update=True)
 	if not v or v.pancake_id != d.pancake_id or not can_gui(v, _bay_gio()):
 		frappe.db.rollback()
 		return "khong_cho"
-	if tin_tu_dong.don_cua_van_don(v):
-		_xong(ten, TT_BO, "Khách đã nhận tin trong khung chat.")
+	chat = tin_chat(v, _bay_gio())
+	if chat in ("cho", "huy"):
+		frappe.db.rollback()
+		return "khong_cho"
+	if chat:
+		_xong(ten, TT_BO, "Khách đã nhận tin trong khung chat." if chat == "da_gui"
+			else "Tin trong khung chat chưa rõ đã tới khách chưa nên không gửi thêm. Mở khung chat để xem.")
 		return "bo"
 	so = sdt84(d.dien_thoai or "")
 	if not so:
