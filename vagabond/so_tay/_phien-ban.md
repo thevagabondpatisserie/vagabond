@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1147
+## v1149
 - Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
 Mới: Hệ thống nhắn khách một link trước khi giao. Khách bấm nhận đúng giờ, xin đổi hoặc nhờ người khác nhận. Trang không hiện giá. Quản lý Sales bật tin thì mới chạy. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
 Mới: Đơn hàng và Vận đơn ghi rõ khách đã xác nhận, chưa trả lời, xin đổi hay nhờ nhận hộ, và đơn nào thiếu số điện thoại. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
