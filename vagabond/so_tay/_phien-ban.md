@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1148
+- Mời khách thêm ngày sinh nhận quà qua Zalo
+Mới: Khách từ hạng VOYAGER chưa có ngày sinh nhận một tin Zalo mời thêm ngày sinh để nhận quà sinh nhật. Đang tắt, bật ở màn Tin Zalo tự động. | Mời khách thêm ngày sinh nhận quà qua Zalo
+
 ## v1147
 - Bếp đếm 10 món mỗi sáng: Đếm hôm nay
 - Chưa đếm 10 món thì chưa Ra ca được
