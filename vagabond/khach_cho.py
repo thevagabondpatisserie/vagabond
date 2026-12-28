@@ -76,5 +76,5 @@ def tiep(ht=None):
 	"""Hội thoại của khách chờ kế tiếp, None khi không còn ai."""
 	from vagabond import gop_kenh, hop_thu_khach as H
 
-	H._kiem()
+	H._kiem(ht)
 	return {"ht": chon(_ds(H.cd(), now_datetime()), gop_kenh.nhom_cua(ht))}

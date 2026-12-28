@@ -76,11 +76,12 @@ from frappe.utils import cint, get_datetime, now_datetime
 
 def _cho_tu(bay_gio, chi_ht=None):
 	"""Mỗi hội thoại đang chờ trả lời, còn trong giờ được nhắn: lúc tin khách đầu tiên sau lần trả lời cuối VÀO hệ thống.
+	Chat riêng không tính: chuông rung máy mọi Sales trong ca.
 	chi_ht: chỉ xét các hội thoại này (ca kiểm trên bench)."""
 	from vagabond import hop_thu_khach as H
 
 	c = H.cd()
-	kenh = [k for k in H.O_KENH if H.nhan_bat(c, k)] if cint(c.get("bat")) else []
+	kenh = [k for k in H.O_KENH if k != H.P.RIENG and H.nhan_bat(c, k)] if cint(c.get("bat")) else []
 	if not kenh:
 		return []
 	loc = " and h.name in %(chi)s" if chi_ht else ""

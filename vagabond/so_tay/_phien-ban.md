@@ -12,6 +12,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1144
+- Madeleine: Zalo riêng, chỉ bạn xem được
+- Madeleine: bật Zalo riêng cho một người
+- Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm
+- Chat tư vấn khách: bật kênh Zalo cá nhân của tiệm
+Mới: Zalo riêng của một nhân viên vào Chat tư vấn khách, chỉ đúng tài khoản của người đó xem được. Đơn và hồ sơ khách vẫn dùng chung. | Madeleine: Zalo riêng, chỉ bạn xem được
+Việc Sales / Quầy: Ai được nối Zalo riêng thì bấm Không phải khách cho người nhà, bạn bè để tin riêng không vào app. | Madeleine: Zalo riêng, chỉ bạn xem được
+
 ## v1137
 - Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
 - Đơn hàng: tìm đơn bằng mã khách đọc

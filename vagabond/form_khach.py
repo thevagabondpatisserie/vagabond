@@ -50,7 +50,7 @@ def _link(ma):
 def tao_form(ht=None, khoa_gui=None):
 	"""Sales bấm Gửi form: tạo link riêng, gửi khách. Bấm lại cùng khoá (mạng chậm) thì
 	cửa gửi trả tin đã có, không tạo link thứ hai."""
-	hop_thu._kiem()
+	hop_thu._kiem(ht)
 	from vagabond import hop_thu_thuan as t
 	from vagabond import tin_tu_dong
 	from vagabond import trang_banh_vue

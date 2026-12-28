@@ -272,7 +272,7 @@ def _chay(kho, ham, *a, da_tra=0, khoa_pc=None, doc_pc=None, cap_erp=None, cap_p
 	va = [um.patch.object(frappe.db, "sql", kho.sql), um.patch.object(frappe.db, "get_value", kho.get_value),
 		um.patch.object(frappe.db, "exists", kho.exists), um.patch.object(frappe.db, "set_value", kho.set_value),
 		um.patch.object(frappe, "get_all", kho.get_all), um.patch.object(frappe, "get_doc", get_doc),
-		um.patch.object(hk, "_kiem", lambda: None),
+		um.patch.object(hk, "_kiem", lambda *a, **k: None),
 		um.patch.object(hk, "ds_sales", lambda: [{"ma": "sales@thu", "ten": "Sales Thử"}, {"ma": "sales2@thu", "ten": "Sales Hai"}]),
 		um.patch.object(D, "_sach", sach), um.patch.object(D, "_gia_mon", lambda ds: {m: {"ten": "Tên " + m, "gia": 1000, "anh": ""} for m in ds}),
 		um.patch.object(D, "_the_tao_don", lambda ht: {"ht": {"name": ht}, "p": {}, "ma": "", "da_len": [{"name": "DHT-1"}], "cua_hang": []}),

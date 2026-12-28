@@ -32343,7 +32343,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1137';
+var APPVER = '1144';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -80430,7 +80430,7 @@ function hnGiaTri(r) { return r.gia_tri_uoc_tinh == null ? 'Chưa ước tính �
 /* THUẦN: giờ phút ngày tháng từ 'YYYY-MM-DD HH:MM:SS'. */
 function hnLuc(s) { var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/); return m ? m[4] + ':' + m[5] + ' ' + m[3] + '/' + m[2] : ''; }
 /* THUẦN: tên kênh viết hoa như trên app (mã kênh lưu chữ thường). */
-var HN_KENH = { zalo: 'Zalo', zalo_cn: 'Zalo cá nhân', facebook: 'Facebook', instagram: 'Instagram', whatsapp: 'WhatsApp' };
+var HN_KENH = { zalo: 'Zalo', zalo_cn: 'Zalo cá nhân', zalo_rieng: 'Zalo riêng', facebook: 'Facebook', instagram: 'Instagram', whatsapp: 'WhatsApp' };
 function hnNguon(r) { return r.nguon + (r.kenh ? ' ' + (HN_KENH[r.kenh] || r.kenh) : ''); }
 /* THUẦN: đếm theo chữ từ máy chủ [{t, so}]. */
 function hnSo(ds, t) { var x = (ds || []).filter(function (y) { return y.t === t; })[0]; return x ? x.so : 0; }
@@ -111929,20 +111929,21 @@ async function dxmHuy() {
    Số đếm, tổng tiền, trạng thái đều do máy chủ tính; màn chỉ hiện. */
 
 var HTK_M = 'vagabond.hop_thu_khach.', HTK_D = 'vagabond.hop_thu_don.', HTK_T = 'vagabond.hop_thu_tro_ly.', HTK_D_SUA = 'vagabond.sua_don.';
-var HTK_TEN_KENH = { facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok', zalo: 'Zalo', zalo_cn: 'Zalo cá nhân', whatsapp: 'WhatsApp' };
+var HTK_TEN_KENH = { facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok', zalo: 'Zalo', zalo_cn: 'Zalo cá nhân', zalo_rieng: 'Zalo riêng', whatsapp: 'WhatsApp' };
 var HTK_LOGO = {
   facebook: '/assets/vagabond/images/kenh-mxh/facebook.svg',
   instagram: '/assets/vagabond/images/kenh-mxh/instagram.svg',
   tiktok: '/assets/vagabond/images/kenh-mxh/tiktok.svg',
   zalo: '/assets/vagabond/web_order/logo-kenh/zalo.png',
   zalo_cn: '/assets/vagabond/images/kenh-mxh/zalo-ca-nhan.png',
+  zalo_rieng: '/assets/vagabond/images/kenh-mxh/zalo-ca-nhan.png',
   whatsapp: '/assets/vagabond/images/kenh-mxh/whatsapp.svg'
 };
 /* Bộ lọc danh sách, giữ khi quay lại màn. */
 var HTK_LOC = { tt: '', kenh: '', so_ngay: 1, tim: '', giai_doan: '', loai: '' };
 var HTK_GD = { kenh: '', so_ngay: 7 };
 /* Giờ kênh cho nhắn tính từ tin cuối của khách (cùng số với CUA_SO_GIO của máy chủ). */
-var HTK_GIO_NHAN = { tiktok: '48 giờ', zalo: '7 ngày', zalo_cn: '30 ngày' };
+var HTK_GIO_NHAN = { tiktok: '48 giờ', zalo: '7 ngày', zalo_cn: '30 ngày', zalo_rieng: '30 ngày' };
 var HTK_MAY = 1100;
 
 function htkIc(ten, co) { return typeof uiBSvg === 'function' ? uiBSvg(ten, co || 18) : ''; }
@@ -112556,7 +112557,7 @@ function htkNhanPhu(r) {
   return r.giai_doan && r.giai_doan !== 'Mới hỏi' && r.tt !== 'cho_thanh_toan' ? htkTt('vi', r.giai_doan) : '';
 }
 function htkDong(r, chon) {
-  var chip = [htkTt(r.tt_mau, r.tt_chu)].concat(+r.la_nhom ? [htkTt('xm', 'Nhóm chat')] : []), phu = htkNhanPhu(r), soMoi = +r.so_chua_doc || 0;
+  var chip = [htkTt(r.tt_mau, r.tt_chu)].concat(+r.la_nhom ? [htkTt('xm', 'Nhóm chat')] : []).concat(r.kenh === 'zalo_rieng' ? [htkTt('vi', 'Chỉ bạn thấy', 'lock')] : []), phu = htkNhanPhu(r), soMoi = +r.so_chua_doc || 0;
   if (phu) chip.push(phu);
   /* v1060: khách nhắn nhiều kênh là một dòng; các kênh khác hiện bằng biểu tượng. */
   if ((r.kenh_khac || []).length) chip.push('<span class="hk-kk" title="Khách còn nhắn qua ' + h(r.kenh_khac.map(function (k) { return HTK_TEN_KENH[k] || k; }).join(', ')) + '">' + r.kenh_khac.map(function (k) { return htkLogo(k, 16); }).join('') + '</span>');
@@ -112915,7 +112916,7 @@ function htkVeDaiTin(el, ht, o) {
       (t.loai === 'Khác' && /^https?:\/\//.test(t.tep || '') ? ' <a href="' + h(t.tep) + '" target="_blank" rel="noopener noreferrer">Mở</a>' : '');
     var loi = t.trang_thai === 'Lỗi' || t.trang_thai === 'Chưa rõ';
     /* v811 (#774 mục 7.2): tin tiệm đã gửi bấm được: Lưu làm câu mẫu, đánh giá câu trợ lý. */
-    var bam = ra && t.trang_thai === 'Đã gửi' && (t.loai || 'Chữ') === 'Chữ' && t.noi_dung;
+    var bam = ra && x.kenh !== 'zalo_rieng' && t.trang_thai === 'Đã gửi' && (t.loai || 'Chữ') === 'Chữ' && t.noi_dung;
     if (!ra && t.nguoi_gui) html += '<div class="hk-ngn">' + h(t.nguoi_gui) + '</div>';
     html += '<div class="hk-bb ' + (ra ? 't' : 'k') + (loi ? ' loi' : '') + '" data-tin="' + h(t.name) + '"' + (bam ? ' data-tinra="' + h(t.name) + '" role="button" tabindex="0" data-phim="1" title="Lưu làm câu mẫu, đánh giá"' : '') + '>' + htkTrich(t.trich, x.ten_hien) + nd + '</div>';
     var phu = htkGio(t.luc);
@@ -113800,7 +113801,7 @@ function htkXemTruocMon(el, ht, o, mo) {
   htkCauKemTheoSo(st, htkCauKemMon(el, n));
   var ghi = kenh === 'zalo' ? 'Zalo nhận mỗi món một tin ảnh kèm tên, giá, mô tả, rồi một tin có nút xem trên web và nút Đặt qua tin nhắn.' :
     kenh === 'whatsapp' ? 'WhatsApp nhận mỗi món một tin ảnh có nút Đặt qua tin nhắn; link xem và đặt trên web nằm trong tin.' :
-    kenh === 'zalo_cn' ? 'Zalo cá nhân nhận mỗi món một tin chữ: tên, giá, mô tả và link đặt trên web.' :
+    kenh === 'zalo_cn' || kenh === 'zalo_rieng' ? 'Zalo cá nhân nhận mỗi món một tin chữ: tên, giá, mô tả và link đặt trên web.' :
     'Khách thấy ' + n + ' thẻ nằm ngang, vuốt để xem từng món.';
   var s = htkSheet('Xem trước: khách thấy trên ' + (HTK_TEN_KENH[kenh] || 'kênh của khách'), '<div class="hk-gmn">Câu gửi kèm (sửa được)</div>' +
     '<div class="hk-gmk"><textarea aria-label="Câu gửi kèm">' + h(st.chu) + '</textarea></div>' +
@@ -114019,9 +114020,11 @@ function htkViecKhac(el, ht, o) {
     { label: 'Cất hội thoại', phu: 'Ẩn khỏi danh sách. Khách nhắn lại thì tự hiện lại', value: 'cat' }
   ];
   /* v1066: Zalo tiệm còn có người nhà, nhà cung cấp nhắn. */
-  if (x.kenh === 'zalo_cn') ds.push({ label: 'Không phải khách', phu: +x.la_nhom ? 'Ẩn hẳn, từ giờ không đưa tin của nhóm này vào app' : 'Ẩn hẳn, từ giờ không đưa tin của người này vào app', value: 'kpk' });
+  if (x.kenh === 'zalo_cn' || x.kenh === 'zalo_rieng') ds.push({ label: 'Không phải khách', phu: +x.la_nhom ? 'Ẩn hẳn, từ giờ không đưa tin của nhóm này vào app' : 'Ẩn hẳn, từ giờ không đưa tin của người này vào app', value: 'kpk' });
   /* v1082: nhóm chat có nhiều người, trợ lý không soạn, không có một cách gọi, không mời đánh giá. */
   if (+x.la_nhom) ds = ds.filter(function (d) { return ['xung', 'dg', 'soan'].indexOf(d.value) < 0; });
+  /* v1144: chat Zalo riêng chỉ chủ số Zalo xem, trợ lý không đọc nên không soạn; không chuyển cho Sales khác. */
+  if (x.kenh === 'zalo_rieng') ds = ds.filter(function (d) { return ['soan', 'sales'].indexOf(d.value) < 0; });
   sheet('Việc khác', ds, null, async function (it) {
     try {
       if (it.value === 'chuadoc') {
@@ -114097,7 +114100,7 @@ async function htkChonSales(cur, chon) {
   try { ds = await api(HTK_M + 'ds_sales', {}); } catch (e) { toast(htkLoi(e)); return; }
   if (!ds.length) { toast('Chưa có tài khoản nào có vai Sales.'); return; }
   sheet('Chọn Sales', ds.map(function (x) { return { label: x.ten, phu: 'Tài khoản Sales đang dùng', value: x.ma }; }), cur, function (it) {
-    Promise.resolve(chon(it.value)).catch(function (e) { toast(htkLoi(e), 5000); });
+    Promise.resolve(chon(it.value, it.label)).catch(function (e) { toast(htkLoi(e), 5000); });
   }, ds.length > 7);
 }
 
@@ -115727,6 +115730,7 @@ function htkVeCaiDat(el, c) {
     '<div class="nu" style="display:flex;gap:8px;flex-wrap:wrap;padding:4px 16px 16px"><button class="hk-nb" data-camau>' + htkIc('book-open', 16) + 'Câu mẫu trợ lý</button>' +
     '<button class="hk-nb" data-bode>' + htkIc('flask-conical', 16) + 'Bộ đề, so mô hình</button></div></div>';
   if (sua) html += htkKetNoiHtml(c, !!el.hkKnLuu);
+  if (htkKnChuRieng(c.ket_noi) && !(sua && c.ket_noi.sua)) html += '<div class="sec">Zalo riêng của bạn</div><div class="card">' + htkRiengHtml(c.ket_noi, !!el.hkKnLuu) + htkKnNutLuu(!!el.hkKnLuu) + '</div>';
   if (sua && c.ket_noi && c.ket_noi.sua) html += htkNhapDcHtml();
   el.innerHTML = '<div class="hk-tim hk-timd">' + htkIc('search', 18) + '<input type="search" data-cdtim autocomplete="off" enterkeyhint="search" placeholder="Tìm cài đặt: Instagram, giờ, sổ tay..." aria-label="Tìm trong cài đặt" value="' + h(el.hkTim || '') + '">' +
     '<button type="button" class="hk-timx hk-an" data-cdxoa aria-label="Xoá chữ đang tìm">' + htkIc('x', 18) + '</button></div>' +
@@ -115736,6 +115740,7 @@ function htkVeCaiDat(el, c) {
   if (dangTim) el.querySelector('[data-cdtim]').focus({ preventScroll: true });
   el.querySelector('[data-camau]').onclick = function () { go(scrCauMauTroLy); };
   el.querySelector('[data-bode]').onclick = function () { go(scrBoDeTroLy); };
+  htkKetNoiGan(el, c);
   if (sua) {
     el.querySelector('[data-trolybat]').onclick = function () { c.tro_ly_bat = c.tro_ly_bat ? 0 : 1; htkVeCaiDat(el, htkGiuO(el, c)); };
     el.querySelector('[data-tlmoi]').onclick = function () { c.tl_tu_lieu_moi = c.tl_tu_lieu_moi ? 0 : 1; htkVeCaiDat(el, htkGiuO(el, c)); };
@@ -115752,7 +115757,6 @@ function htkVeCaiDat(el, c) {
     });
     htkTinTdGan(el, c);
     htkFormCdGan(el, c);
-    htkKetNoiGan(el, c);
     htkNhapDcGan(el);
     var dk = el.querySelector('[data-dktrang]');
     if (dk) dk.onclick = async function () {
@@ -115772,8 +115776,8 @@ function htkVeCaiDat(el, c) {
           gio_tu: c.gio_tu, gio_den: c.gio_den, so_tay: c.so_tay, tin_tu_dong: htkTinTdGoi(c), link_danh_gia: c.link_danh_gia || [],
           form_khach: htkFormCdGoi(c), tl_tu_lieu_moi: c.tl_tu_lieu_moi ? 1 : 0, so_tay_muc: c.so_tay_muc || [] }) });
         /* Công tắc, khoá ở mục Kết nối kênh lưu bằng nút riêng: chưa lưu thì giữ trên màn và nhắc. */
-        var kn = c.ket_noi, doi = kn && kn.sua && htkKnDoi(el, kn);
-        if (doi && r.ket_noi) { r.ket_noi.bat = kn.bat; r.ket_noi.len_don_erp = kn.len_don_erp; r.ket_noi.sua_don_pancake = kn.sua_don_pancake; r.ket_noi.don_ve_erp = kn.don_ve_erp; r.ket_noi.bo_pancake = kn.bo_pancake; r.ket_noi.bo_pancake_tu = kn.bo_pancake_tu; r.ket_noi.pancake_doc_cu = kn.pancake_doc_cu; r.ket_noi.pancake = kn.pancake; r.ket_noi.kenh = kn.kenh; r.ket_noi.nhap = kn.nhap; r.ket_noi.doi = 1; r.ket_noi.goc = kn.goc; }
+        var kn = c.ket_noi, doi = htkKnDuoc(kn) && htkKnDoi(el, kn);
+        if (doi && r.ket_noi) { r.ket_noi.bat = kn.bat; r.ket_noi.len_don_erp = kn.len_don_erp; r.ket_noi.sua_don_pancake = kn.sua_don_pancake; r.ket_noi.don_ve_erp = kn.don_ve_erp; r.ket_noi.bo_pancake = kn.bo_pancake; r.ket_noi.bo_pancake_tu = kn.bo_pancake_tu; r.ket_noi.pancake_doc_cu = kn.pancake_doc_cu; r.ket_noi.pancake = kn.pancake; r.ket_noi.kenh = kn.kenh; r.ket_noi.rieng = kn.rieng; r.ket_noi.nhap = kn.nhap; r.ket_noi.doi = 1; r.ket_noi.goc = kn.goc; }
         htkVeCaiDat(el, r);
         /* v1025 (anh Việt 24/12): bật công tắc kênh rồi bấm Lưu cài đặt thì lưu luôn mục Kết nối kênh,
            không bắt tìm nút Lưu kết nối riêng (anh bật Trả lời Instagram mà không lưu). */
@@ -115795,6 +115799,7 @@ function htkKnCongTac(kn) {
     len_don_erp: kn.len_don_erp ? 1 : 0, sua_don_pancake: kn.sua_don_pancake ? 1 : 0, don_ve_erp: kn.don_ve_erp ? 1 : 0 };
   (kn.pancake || []).forEach(function (p) { if (p.o_nguon) ra[p.o_nguon] = p.nguon; });
   (kn.kenh || []).forEach(function (k) { ra[k.o_nhan] = k.nhan ? 1 : 0; ra[k.o_gui] = k.gui ? 1 : 0; });
+  if (kn.rieng) ra.zcr_chu = kn.rieng.chu || '';
   return ra;
 }
 /* v1082: chỉ gửi công tắc người dùng vừa đổi. Trước đây gửi cả bảng, màn mở từ trước lưu đè công tắc
@@ -115834,12 +115839,13 @@ function htkPcHtml(kn, sua, dang) {
       }).join('') + '</div>';
     if (p.nguon !== 'Pancake') return html;
     var tr = nhap[p.o_trang] !== undefined ? nhap[p.o_trang] : p.trang;
-    html += '<div class="hk-o"><label>Mã trang trên Pancake</label><input inputmode="text" autocomplete="off" data-kntrang="' + p.o_trang + '" value="' + h(tr || '') + '"' + (khoaLai ? ' disabled' : '') + ' placeholder="' + ({ instagram: 'igo_ và dãy số', tiktok: 'ttm_ và dãy chữ số', zalo_cn: 'pzl_ và dãy số' }[p.kenh] || 'Dãy số của trang') + '"></div>';
+    html += '<div class="hk-o"><label>Mã trang trên Pancake</label><input inputmode="text" autocomplete="off" data-kntrang="' + p.o_trang + '" value="' + h(tr || '') + '"' + (khoaLai ? ' disabled' : '') + ' placeholder="' + ({ instagram: 'igo_ và dãy số', tiktok: 'ttm_ và dãy chữ số', zalo_cn: 'pzl_ và dãy số', zalo_rieng: 'pzl_ và dãy số' }[p.kenh] || 'Dãy số của trang') + '"></div>';
     html += '<div class="hk-o"><label>Mã truy cập trang ' + htkTt(p.co_ma ? 'xa' : 'xm', p.co_ma ? 'Đã khai' : 'Chưa khai') + '</label>' +
       (sua ? '<input type="password" autocomplete="new-password" data-knkhoa="' + p.o_ma + '"' + (dang ? ' disabled' : '') + ' value="' + h(nhap[p.o_ma] || '') + '" placeholder="' + (p.co_ma ? 'Đã khai. Dán mã mới để đổi' : 'Dán mã rồi bấm Lưu kết nối') + '">' : '') +
       '<div class="hk-nh" style="padding:4px 0 0">Lấy ở Pancake: mở trang, Cài đặt trang, Công cụ, ô Public API access token, bấm Tạo Token rồi Sao chép. Mỗi trang một mã. Cần quyền quản trị trang.</div></div>' + htkPcTt(p);
     if (p.kenh === 'zalo_cn') html += '<div class="hk-nh" style="padding:4px 16px 8px">Nhận tin nhắn riêng và nhóm chat của số Zalo tiệm. Nhân viên của tiệm nhắn riêng thì không đưa vào app. Người hay nhóm không liên quan tới khách thì bấm Việc khác, Không phải khách.</div>' +
       '<div class="hk-o"><button class="btn gh" data-kpkds style="width:100%">Xem người, nhóm không phải khách</button></div>';
+    if (p.kenh === 'zalo_rieng' && (kn.rieng || {}).la_chu) html += '<div class="hk-o"><button class="btn gh" data-kpkds style="width:100%">Xem người không phải khách</button></div>';
     if (sua) html += '<div class="hk-o"><button class="btn gh" data-pcthu="' + p.kenh + '" style="width:100%"' + (dang ? ' disabled' : '') + '>Thử kết nối Pancake</button></div>';
     return html;
   }).join('');
@@ -115875,6 +115881,29 @@ function htkBoPcHtml(kn, dis) {
     '<div class="hk-g"><div class="g"><b>Vẫn đọc đơn cũ trên Pancake</b><span>' + (kn.pancake_doc_cu ? 'Đang bật: đơn đã nằm trên Pancake vẫn hiện ở màn Đơn hàng, Kiểm bánh tới khi giao xong' : 'Đang tắt: hệ thống không hỏi Pancake về đơn nữa. Chỉ tắt khi đơn cũ đã giao hết') + '</span></div>' +
     '<button class="hk-ct' + (kn.pancake_doc_cu ? ' on' : '') + '" role="switch" aria-checked="' + (kn.pancake_doc_cu ? 'true' : 'false') + '" aria-label="Vẫn đọc đơn cũ trên Pancake" data-kn="pancake_doc_cu"' + dis + '><i></i></button></div>';
 }
+/* v1144 (anh Việt 28/12/2026): Zalo riêng của một người, chỉ người đó đọc được chat trên tài khoản của mình.
+   Quản trị khai được, chủ số Zalo cũng tự khai được phần này trên tài khoản của mình. Máy chủ chặn, màn chỉ hiện. THUẦN. */
+function htkKnChuRieng(kn) { return !!(kn && kn.rieng && kn.rieng.la_chu); }
+function htkKnDuoc(kn) { return !!kn && (!!kn.sua || htkKnChuRieng(kn)); }
+function htkKnNutLuu(dang) {
+  return '<div class="hk-o"><button class="btn" data-luukn style="width:100%"' + (dang ? ' disabled>Đang lưu...' : '>Lưu kết nối') + '</button></div>';
+}
+function htkKnKenhHtml(ds, kn, dis) {
+  return ds.map(function (k) {
+    return '<div class="hk-g"><div class="hk-am" style="background:transparent">' + htkLogo(k.ma, 28) + '</div><div class="g"><b>' + h(k.ten) + '</b><span>' + htkKnTt(kn, k) + '</span></div>' +
+      '<div class="hk-sw"><button class="hk-ct' + (k.nhan ? ' on' : '') + '" role="switch" aria-checked="' + (k.nhan ? 'true' : 'false') + '" aria-label="Nhận tin ' + h(k.ten) + '" data-kn="' + k.o_nhan + '"' + dis + '><i></i></button><span>Nhận</span></div>' +
+      '<div class="hk-sw"><button class="hk-ct' + (k.gui ? ' on' : '') + '" role="switch" aria-checked="' + (k.gui ? 'true' : 'false') + '" aria-label="Trả lời ' + h(k.ten) + ' từ hệ thống" data-kn="' + k.o_gui + '"' + dis + '><i></i></button><span>Trả lời</span></div></div>';
+  }).join('');
+}
+function htkRiengHtml(kn, dang) {
+  var r = kn.rieng || {}, dis = dang ? ' disabled' : '';
+  return '<div class="sec2" style="padding:12px 16px 0;font-weight:600">Zalo riêng, chỉ một người xem</div>' +
+    '<div class="hk-nh" style="padding:4px 16px 8px">Chat của số Zalo này chỉ hiện trên tài khoản của người được chọn. Sales khác, quản lý, quản trị và trợ lý không xem được. Hồ sơ khách và đơn hàng vẫn dùng chung.</div>' +
+    '<div class="hk-g"><div class="g"><b>Người xem được</b><span>' + h(r.ten || r.chu || 'Chưa chọn. Chọn người trước, rồi mới bật Nhận') + (r.duoc_doi ? '' : '. Chỉ chính người này đổi được') + '</span></div>' +
+    '<button class="hk-nb" data-knchu' + (dang || !r.duoc_doi ? ' disabled' : '') + '>' + (r.chu ? 'Đổi' : 'Chọn') + '</button></div>' +
+    htkKnKenhHtml((kn.kenh || []).filter(function (k) { return k.ma === 'zalo_rieng'; }), kn, dis) +
+    htkPcHtml(Object.assign({}, kn, { pancake: (kn.pancake || []).filter(function (p) { return p.kenh === 'zalo_rieng'; }) }), 1, dang);
+}
 function htkKetNoiHtml(c, dang) {
   var kn = c.ket_noi;
   if (!kn) return '';
@@ -115897,13 +115926,10 @@ function htkKetNoiHtml(c, dang) {
   /* v780 (anh Việt chọn 1A, 10/12): Sửa đơn sửa thẳng đơn Pancake cùng mã. Mặc định tắt tới khi thử xong một đơn thử. */
   html += '<div class="hk-g"><div class="g"><b>Cập nhật đơn Pancake</b><span>' + (kn.sua_don_pancake ? 'Đang bật: nút Sửa đơn sửa thẳng đơn Pancake cùng mã, đọc lại đơn để chắc Pancake đã nhận' : 'Đang tắt: đơn Pancake sửa trên Pancake POS. Đơn ERP vẫn sửa được ở màn Đơn. Thử một đơn thử trước khi bật') + '</span></div>' +
     '<button class="hk-ct' + (kn.sua_don_pancake ? ' on' : '') + '" role="switch" aria-checked="' + (kn.sua_don_pancake ? 'true' : 'false') + '" aria-label="Cập nhật đơn Pancake" data-kn="sua_don_pancake"' + dis + '><i></i></button></div>';
-  html += kn.kenh.map(function (k) {
-    return '<div class="hk-g"><div class="hk-am" style="background:transparent">' + htkLogo(k.ma, 28) + '</div><div class="g"><b>' + h(k.ten) + '</b><span>' + htkKnTt(kn, k) + '</span></div>' +
-      '<div class="hk-sw"><button class="hk-ct' + (k.nhan ? ' on' : '') + '" role="switch" aria-checked="' + (k.nhan ? 'true' : 'false') + '" aria-label="Nhận tin ' + h(k.ten) + '" data-kn="' + k.o_nhan + '"' + dis + '><i></i></button><span>Nhận</span></div>' +
-      '<div class="hk-sw"><button class="hk-ct' + (k.gui ? ' on' : '') + '" role="switch" aria-checked="' + (k.gui ? 'true' : 'false') + '" aria-label="Trả lời ' + h(k.ten) + ' từ hệ thống" data-kn="' + k.o_gui + '"' + dis + '><i></i></button><span>Trả lời</span></div></div>';
-  }).join('');
+  html += htkKnKenhHtml(kn.kenh.filter(function (k) { return k.ma !== 'zalo_rieng'; }), kn, dis);
   html += '<div class="hk-nh" style="padding:8px 16px">Nhận: tin khách nhắn kênh đó hiện trong Chat tư vấn khách. Trả lời: Sales gửi được tin từ app; tắt thì trả lời trên Pancake.</div>';
-  html += htkPcHtml(kn, sua, dang);
+  html += htkPcHtml(Object.assign({}, kn, { pancake: (kn.pancake || []).filter(function (p) { return p.kenh !== 'zalo_rieng'; }) }), sua, dang);
+  if (sua && kn.rieng) html += htkRiengHtml(kn, dang);
   html += '<div class="sec2" style="padding:12px 16px 0;font-weight:600">Facebook và Instagram (Meta)</div>';
   html += HTK_KN_KHOA.map(function (x) {
     var co = !!khoa[x.o];
@@ -115920,7 +115946,7 @@ function htkKetNoiHtml(c, dang) {
     '<div class="hk-nh" style="padding:4px 16px 8px">Khoá Zalo khai ở Cài đặt lõi và API, nhóm Tin nhắn và cảnh báo.</div>' +
     htkZaloKy(kn.zalo_ky);
   if (sua) html += '<div class="hk-o"><button class="btn gh" data-cdloi style="width:100%">Mở Cài đặt lõi và API</button></div>' +
-    '<div class="hk-o"><button class="btn" data-luukn style="width:100%"' + (dang ? ' disabled>Đang lưu...' : '>Lưu kết nối') + '</button></div>';
+    htkKnNutLuu(dang);
   return html + '</div>';
 }
 function htkKnGiu(el, kn) {
@@ -115950,9 +115976,17 @@ async function htkKhongPhaiKhach() {
 function htkKetNoiGan(el, c) {
   var kn = c.ket_noi;
   if (kn && !kn.goc) kn.goc = htkKnCongTac(kn); /* vừa đọc từ máy chủ, chưa ai bấm gì trên màn này */
-  var kpk = el.querySelector('[data-kpkds]');
-  if (kpk) kpk.onclick = htkKhongPhaiKhach;
-  if (!kn || !kn.sua) return;
+  el.querySelectorAll('[data-kpkds]').forEach(function (b) { b.onclick = htkKhongPhaiKhach; });
+  if (!htkKnDuoc(kn)) return;
+  var chu = el.querySelector('[data-knchu]');
+  if (chu) chu.onclick = function () {
+    if (el.hkKnLuu) return;
+    htkChonSales(kn.rieng.chu, function (ma, ten) {
+      kn.rieng.chu = ma; kn.rieng.ten = ten; kn.doi = 1;
+      htkKnGiu(el, kn);
+      htkVeCaiDat(el, htkGiuO(el, c));
+    });
+  };
   el.querySelectorAll('[data-kn]').forEach(function (b) {
     b.onclick = function () {
       if (el.hkKnLuu) return;
@@ -116002,6 +116036,7 @@ function htkKetNoiGan(el, c) {
     htkKnGiu(el, kn);
     var goi = htkKnThayDoi(kn);
     (kn.pancake || []).forEach(function (p) {
+      if (!kn.sua && p.kenh !== 'zalo_rieng') return;
       if (p.nguon === 'Pancake' && kn.nhap[p.o_trang] !== undefined) goi[p.o_trang] = kn.nhap[p.o_trang].trim();
       var ma = (kn.nhap[p.o_ma] || '').trim(); if (ma) goi[p.o_ma] = ma;
     });
