@@ -382,8 +382,9 @@ function cvCtVe() {
   var nx = (+x.cham_duoc || +x.xet_duoc) ? '<div class="card" style="padding:12px 16px 14px"><div style="font-size:15px;font-weight:700;margin-bottom:6px">Nhận xét</div>' +
     '<input class="nt" id="cvNx" placeholder="Không bắt buộc, ví dụ: còn dầu ở góc trái" value="' + h(c.nx) + '" style="height:46px;text-align:left;font-size:15px;font-weight:400;padding:0 14px"></div>'
     : (x.nhan_xet ? '<div class="card" style="padding:12px 16px;font-size:14px">' + h('Nhận xét: ' + x.nhan_xet) + '</div>' : '');
+  var sot = (x.con_sot || []).length ? '<div class="card" style="padding:12px 16px"><div style="font-size:15px;font-weight:700">Còn sót lúc Ra ca</div><div style="font-size:14px;color:var(--ui-text-2,#475467);margin-top:4px;line-height:1.6;overflow-wrap:anywhere">' + h(x.con_sot.slice(0, 10).join(', ') + (x.con_sot.length > 10 ? ' và ' + (x.con_sot.length - 10) + ' phiếu nữa' : '')) + '</div></div>' : '';
   var vp = +x.vi_pham ? '<div class="card" style="padding:12px 16px;font-size:14px;color:#b42318;line-height:1.5">Vi phạm 1 lần' + (+x.tien ? ' · ' + money(x.tien) + ' đ' : '') + '. Trừ vào thưởng hoặc KPI, không trừ lương.</div>' : '';
-  var k = frame('Chi tiết việc', the1 + ly + cham + nx + vp + '<div style="height:20px"></div>',
+  var k = frame('Chi tiết việc', the1 + sot + ly + cham + nx + vp + '<div style="height:20px"></div>',
     (+x.cham_duoc || +x.xet_duoc) ? { footer: '<button type="button" class="btn" data-cvluu="1" style="min-height:48px">' + (+x.xet_duoc ? 'Lưu xét lý do' : 'Lưu điểm') + '</button>' } : {});
   var o = k.querySelector('#cvNx');
   if (o) o.oninput = function () { c.nx = o.value; };
@@ -512,6 +513,20 @@ function cvCaiDs() {
       ccChip(+q.hoat_dong ? 'Đang bật' : 'Đã tắt', +q.hoat_dong ? 'g' : 'x') + '</div>';
   }).join('') + '</div>';
 }
+/* v1163: tám việc trên hệ thống, mỗi việc một công tắc riêng (anh Việt 28/12/2026: "nhớ cho công tắc để tắt"). */
+function cvTheHt(kq) {
+  var ht = ((kq || {}).cv || {}).he_thong || {}, ds = (kq || {}).viec_ht || [];
+  if (!ds.length) return '';
+  return '<div class="card" style="padding:4px 16px 12px"><div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#667085);margin:10px 0 2px">VIỆC TRÊN HỆ THỐNG TRƯỚC KHI RA CA</div>' +
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.5;margin-bottom:6px">Máy tự biết xong khi phiếu được xử lý. Khoá Ra ca: chưa xong thì chưa Ra ca được. Chỉ nhắc: vẫn Ra ca, việc còn sót tính 0 điểm và báo quản lý. Tắt: thôi nhắc, thôi giữ, có tác dụng ngay.</div>' +
+    ds.map(function (v) {
+      var cd = +((ht[v.ma] || {}).che_do) || 0;
+      var chip = function (k, t, mau) { return ccNutChip('data-cvht="' + v.ma + ':' + k + '" aria-pressed="' + (cd === k) + '"', t, null, cd === k, mau); };
+      return '<div style="border-top:1px solid #f2f4f7;padding:10px 0"><div style="font-size:15px;font-weight:700">' + h(v.ten) + '</div>' +
+        '<div style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.4;margin:2px 0 6px">' + h(v.phu) + '</div>' +
+        ccHang((+v.khoa_duoc ? chip(2, 'Khoá Ra ca', '#b42318') : '') + chip(1, 'Chỉ nhắc', '#0d9488') + chip(0, 'Tắt', '#475467')) + '</div>';
+    }).join('') + '</div>';
+}
 function cvCaiVe() {
   var kq = cvCKq || {}, cv = kq.cv || {}, cd = cv.cai_dat || {}, qt = cv.quy_tac || [];
   var bat = qt.filter(function (x) { return +x.hoat_dong; }).length;
@@ -531,7 +546,7 @@ function cvCaiVe() {
     return '<div role="button" tabindex="0" data-phim="1" data-cvmau="' + i + '" style="display:flex;flex-direction:row;align-items:center;gap:10px;min-height:56px;padding:6px 0;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' +
       '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:700">' + h(m.ten) + '</div><div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h((m.viec || []).length + ' việc: ' + cvTomTen((m.viec || []).map(function (v) { return v.ten; }))) + '</div></div>' + ccChip('Mẫu', 'x') + '</div>';
   }).join('') : '<div style="font-size:14px;color:var(--ui-text-2,#475467);padding:8px 0 12px">Chưa có mẫu. Trong một cấu hình, bấm Mẫu công việc, chọn Lưu danh sách việc thành mẫu.</div>') + '</div>';
-  var k = frame('Giao việc tự động', chung + loc + '<div id="cvCDs">' + cvCaiDs() + '</div>' + theMau + '<div style="height:20px"></div>', {
+  var k = frame('Giao việc tự động', chung + cvTheHt(kq) + loc + '<div id="cvCDs">' + cvCaiDs() + '</div>' + theMau + '<div style="height:20px"></div>', {
     footer: '<button type="button" class="btn" data-cvqmoi="1" style="min-height:48px">+ Thêm cấu hình</button>' });
   var o = k.querySelector('#cvCTim');
   if (o) o.oninput = function () { cvC.tim = o.value; var d = document.getElementById('cvCDs'); if (d) d.innerHTML = cvCaiDs(); };
@@ -558,6 +573,11 @@ async function cvCaiBam(e) {
   if ((t = e.target.closest('[data-cvcong]'))) {
     var kk = t.getAttribute('data-cvcong'), p = {}; p[kk] = +cv.cai_dat[kk] ? 0 : 1;
     if (await cvLuuKhoi({ cai_dat: p })) cvCaiVe();
+    return;
+  }
+  if ((t = e.target.closest('[data-cvht]'))) {
+    var ph = t.getAttribute('data-cvht').split(':'), g = {}; g[ph[0]] = +ph[1];
+    if (await cvLuuKhoi({ he_thong: g })) cvCaiVe();
     return;
   }
   if ((t = e.target.closest('[data-cvso]'))) {

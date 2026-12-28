@@ -656,9 +656,18 @@ function ccConViec(kq) {
 }
 /* THUẦN: lời dặn cuối thẻ. v1146: việc đếm 10 món mở phiếu, không có lối Không làm được. */
 function ccCauTheViec(ds) {
-  var dem = ds.some(function (v) { return +v.dem && v.k !== 'xong'; }), khac = ds.some(function (v) { return !+v.dem; });
+  var dem = ds.some(function (v) { return +v.dem && v.k !== 'xong'; }), khac = ds.some(function (v) { return !+v.dem && !+v.ht; });
+  /* v1163: việc trên hệ thống máy tự biết xong, không có nút Đã xong. */
+  if (ds.some(function (v) { return +v.ht; })) {
+    var giu = ds.some(function (v) { return +v.ht && +v.chan_ra && v.k === 'chua'; });
+    return ccCauTheViec0(dem, khac, 1) + 'Việc trên hệ thống: bấm vào để mở đúng màn, làm xong phiếu thì máy tự ghi Đã xong.' +
+      (giu ? ' Việc có chữ đỏ phải xong mới Ra ca được.' : '');
+  }
+  return ccCauTheViec0(dem, khac, 0);
+}
+function ccCauTheViec0(dem, khac, ht) {
   return (dem ? 'Bấm vào việc đếm để mở phiếu, nhập đủ số rồi bấm Chốt phiếu. Chưa đếm xong thì chưa Ra ca được. ' : '') +
-    (khac ? 'Bấm vào việc để đánh dấu Đã xong. Việc không làm được thì chọn Không làm được và ghi lý do, quản lý sẽ xem.' : (dem ? '' : 'Hôm nay đã đếm xong.'));
+    (khac ? 'Bấm vào việc để đánh dấu Đã xong. Việc không làm được thì chọn Không làm được và ghi lý do, quản lý sẽ xem.' + (ht ? ' ' : '') : (dem || ht ? '' : 'Hôm nay đã đếm xong.'));
 }
 /* THUẦN: thẻ "Việc của ca trước khi Ra ca". */
 function ccTheViec(cv) {
@@ -668,7 +677,7 @@ function ccTheViec(cv) {
     var o = (v.k === 'xong' || v.k === 'xong_muon') ? '<span aria-hidden="true" style="flex:none;width:30px;height:30px;border-radius:50%;background:#15803d;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700">✓</span>'
       : (v.tt === 'Không làm được') ? '<span aria-hidden="true" style="flex:none;width:30px;height:30px;border-radius:50%;background:#fef3f2;color:#b42318;border:2px solid #fda29b;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700">!</span>'
         : '<span aria-hidden="true" style="flex:none;width:30px;height:30px;border-radius:50%;border:2px solid ' + (v.k === 'qua_han' ? '#f04438' : '#98a2b3') + ';background:#fff"></span>';
-    var phu = +v.dem ? v.phu : 'Hạn ' + v.han + (v.bang_chung === 'anh' ? ' · cần chụp ảnh' : (v.bang_chung === 'video' ? ' · cần video hoặc ảnh' : '')) +
+    var phu = +v.dem || +v.ht ? v.phu : 'Hạn ' + v.han + (v.bang_chung === 'anh' ? ' · cần chụp ảnh' : (v.bang_chung === 'video' ? ' · cần video hoặc ảnh' : '')) +
       (v.ai_xong ? ' · ' + v.ai_xong : '') + (v.ly_do ? ' · ' + v.ly_do : '');
     var gach = (v.k === 'xong' || v.k === 'xong_muon');
     return '<div role="button" tabindex="0" data-phim="1" data-ccviec="' + h(v.ma) + '" style="display:flex;flex-direction:row;align-items:center;gap:12px;min-height:60px;padding:8px 0;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' + o +
@@ -709,6 +718,7 @@ function ccMoViec(ma) {
   var v = (((ccKq || {}).viec || {}).ds || []).filter(function (x) { return x.ma === ma; })[0];
   if (!v) return;
   if (+v.dem) return kkMoHomNay(v.kho); /* v1146: mở thẳng phiếu Đếm hôm nay */
+  if (+v.ht) return ccMoViecHt(v);
   var dau = '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:-4px 0 10px">Hạn ' + h(v.han) + (+v.chung ? ' · một người trong ca làm là xong' : '') + '</div>';
   if (v.tt !== 'Chưa làm') {
     var k0 = hopKhung(v.ten, dau + '<div style="display:flex;flex-direction:row;align-items:center;gap:8px">' + ccChip(v.chu, v.mau) + '</div>' +
@@ -739,6 +749,41 @@ function ccMoViec(ma) {
     if (loai === 'video') { ccGuiViec(v, 'xong', ccQuayVideo().then(function (a) { return a ? { video: a } : null; })); return; }
     if (loai === 'xong') { ccGuiViec(v, 'xong', Promise.resolve({})); return; }
     ccGuiViec(v, 'khong', hoiChu('Không làm được', h(v.ten) + '. Ghi lý do để quản lý xem, ví dụ: hết khăn lau, đã báo quản lý.', '',
+      { nhieu_dong: 1, bat_buoc: 1, nut: 'Gửi', kiem: function (x) { return x.length < 3 ? 'Ghi rõ lý do (ít nhất vài chữ).' : ''; } })
+      .then(function (ly) { return ly ? { ly_do: ly } : null; }));
+  };
+}
+/* v1163: việc trên hệ thống. Bấm là mở đúng màn làm việc đó; việc đang giữ Ra ca thì có thêm lối Không làm được. */
+function ccMoManHt(mo) {
+  mo = mo || {};
+  if (mo.loai === 'chot_ket') return go(scrPosChonQuay);
+  if (mo.loai === 'giao_hang') return go(scrVanDon);
+  if (mo.loai === 'khach_cho') return go(scrHopThu);
+  if (mo.loai === 'don_mua_ds') return go(scrDonMua);
+  if (mo.loai === 'nhan_hang') return go(mo.ma ? function () { return scrNhanDcXacNhan(mo.ma); } : scrHangVeKho);
+  if (!mo.ma && mo.loai === 'nhap_kho') return go(scrRecvList);
+  if (!mo.ma && mo.loai === 'xuat_kho') return go(scrXkHuyList);
+  if (!mo.ma && mo.loai === 'chuyen_kho') return go(function () { return scrMRList(typeOf('Material Transfer')); });
+  return vclMo(mo);
+}
+function ccMoViecHt(v) {
+  if (v.k === 'xong') return toast('Máy đã kiểm: việc này xong rồi.', 3000);
+  if (!+v.chan_ra) return ccMoManHt(v.mo);
+  var ds = [{ k: 'mo', ic: '📱', t: 'Mở màn làm việc này', p: 'Làm xong thì máy tự ghi Đã xong' }];
+  if (v.k === 'chua') ds.push({ k: 'khong', ic: '⚠️', t: 'Không làm được', p: 'Ghi lý do rồi Ra ca. Quản lý chưa chấp nhận thì việc vẫn tính 0 điểm.', mau: '#b42318' });
+  var k = hopKhung(v.ten, '<div style="font-size:14px;color:var(--ui-text-2,#475467);margin:-4px 0 10px;line-height:1.5">' + h(v.phu) + '</div>' + ds.map(function (o) {
+    return '<div role="button" tabindex="0" data-phim="1" data-ccht="' + o.k + '" style="display:flex;flex-direction:row;align-items:center;gap:12px;min-height:64px;padding:8px 4px;border-top:1px solid #f2f4f7;cursor:pointer">' +
+      '<span aria-hidden="true" style="font-size:24px;width:34px;text-align:center">' + o.ic + '</span><div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:700;color:' + (o.mau || 'var(--ui-ink,#101828)') + '">' + h(o.t) + '</div>' +
+      '<div style="font-size:13px;color:var(--ui-text-2,#475467)">' + h(o.p) + '</div></div><span aria-hidden="true" style="color:#475467">›</span></div>';
+  }).join(''), '');
+  k.ov.onclick = function (e) { if (e.target === k.ov) k.dong(); };
+  k.box.onclick = function (e) {
+    if (e.target.closest('.x')) { k.dong(); return; }
+    var c = e.target.closest('[data-ccht]');
+    if (!c) return;
+    k.dong();
+    if (c.getAttribute('data-ccht') === 'mo') { ccMoManHt(v.mo); return; }
+    ccGuiViec(v, 'khong', hoiChu('Không làm được', h(v.ten) + '. Ghi lý do để quản lý xem, ví dụ: máy bán hàng treo, đã báo quản lý.', '',
       { nhieu_dong: 1, bat_buoc: 1, nut: 'Gửi', kiem: function (x) { return x.length < 3 ? 'Ghi rõ lý do (ít nhất vài chữ).' : ''; } })
       .then(function (ly) { return ly ? { ly_do: ly } : null; }));
   };

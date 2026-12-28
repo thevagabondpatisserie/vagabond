@@ -188,7 +188,7 @@ def _kiem_ra_ca():
 		cv.dam_bao = lambda ds, c: da_dung.extend(ds)
 		cv.viec_cua_dong = lambda r: viec.get(r, [])
 		cv.frappe.throw = nem
-		cv.cai_dat = lambda: {"cai_dat": {"chan_ra": 1, "chan_dem": 0}}
+		cv.cai_dat = lambda: cv.lay_cai_dat({"cai_dat": {"chan_ra": 1, "chan_dem": 0}})
 		try:
 			cv.kiem_ra_ca(["r1", "r2"])
 			dung("còn việc chặn phải ném lỗi", False)
@@ -197,7 +197,7 @@ def _kiem_ra_ca():
 		la("dựng việc còn thiếu trước khi đọc", da_dung, ["r1", "r2"])
 		cv.kiem_ra_ca(["r2"])
 		cv.kiem_ra_ca([])
-		cv.cai_dat = lambda: {"cai_dat": {"chan_ra": 0, "chan_dem": 0}}
+		cv.cai_dat = lambda: cv.lay_cai_dat({"cai_dat": {"chan_ra": 0, "chan_dem": 0}})
 		cv.kiem_ra_ca(["r1"])
 		dung("Không làm được, rỗng, công tắc tắt đều cho ra", True)
 	finally:

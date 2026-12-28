@@ -362,6 +362,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v1085: phiếu Đếm hôm nay chốt là vào sổ, không chờ duyệt.
 	thu_dem_ngay_vao_so_1085,
 	thu_dem_chan_ra_ca_1146,
+	thu_viec_he_thong_1163,
 	# v646 Cài đặt tự động hoá: việc máy soạn sẵn, nhịp 15 phút, quá hạn báo một lần.
 	thu_viec_tu_dong_646,
 	# v653 Dự chi công nợ: đợt trả nhà cung cấp 10 và 20, duyệt cả đợt, máy lập APP.
