@@ -287,7 +287,7 @@ def _chan_qr():
 
 	d = Doi(name="DHT-9", trang_thai="Đã lên đơn", ma_don="90805", du_lieu=json.dumps({"thanh_toan": "chuyen_khoan"}),
 		phieu_dat="", huy_luc="2026-12-11 13:30:00")
-	with um.patch.object(hop_thu, "_kiem", lambda: None), um.patch.object(frappe, "get_doc", lambda *a: d), \
+	with um.patch.object(hop_thu, "_kiem", lambda *a, **k: None), um.patch.object(frappe, "get_doc", lambda *a: d), \
 			um.patch.object(thanh_toan, "chuan_bi_yeu_cau", lambda *a: (_ for _ in ()).throw(AssertionError("không được xin mã"))):
 		nem("đơn chat đã huỷ", lambda: hd.gui_qr("DHT-9"), frappe.ValidationError)
 	xin = []

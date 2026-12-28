@@ -95,7 +95,8 @@ def _quet():
 			patch.object(c, "get_datetime", doc), patch.object(thong_bao, "gui", gui), \
 			patch.object(c, "_cho_tu", lambda t: [_g(9, 50), nay[0] - datetime.timedelta(minutes=3)]), \
 			patch.object(c, "_sales", lambda: ["a@vi-du.test", "b@vi-du.test"]), \
-			patch.object(c, "_dang_lam", lambda t: {"a@vi-du.test"}), patch.object(c, "_da_tat", lambda u: 0):
+			patch.object(c, "_dang_lam", lambda t: {"a@vi-du.test"}), patch.object(c, "_da_tat", lambda u: 0), \
+			patch.object(c, "_quet_rieng", lambda t: 0):
 		la("rung một người", c.quet(), 1)
 		la("nội dung", goi, [("a@vi-du.test", "Madeleine", "2 khách đang chờ trả lời, lâu nhất 10 phút.", "/chat-tu-van-khach", "chat-khach", True)])
 		nay[0] = _g(10, 9)

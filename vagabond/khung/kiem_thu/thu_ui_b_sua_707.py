@@ -170,7 +170,7 @@ def _van_don_dong_v708():
 	src = _doc(BEP, "12-van-don.js")
 	gc = "15h30 / COD HAPPY BIRTHDAY, viết chữ lên bánh màu xanh, kèm nến số 3 và thiệp nhỏ ghi tên bé"
 	ma = ("var h=function(s){return String(s==null?'':s)};var VD_TT_MAU={};var VD_TT_ICON={};var vdDiemNgan=function(x){return x};" +
-		_ham_js(src, "vdThe") + _ham_js(src, "vdHuyHieu") +
+		_ham_js(src, "vdThe") + _ham_js(src, "vdDauXn") + _ham_js(src, "vdHuyHieu") +
 		"var a=vdHuyHieu({trang_thai:'Chờ giao',ghi_chu_in:" + json.dumps(gc + "\n") + "});" +
 		"var m=a.match(/<span class=\"vdgc\"[^>]*>([^<]*)<\\/span>/);" +
 		"process.stdout.write(JSON.stringify({gc:m?m[1]:null,lop_tag:a.indexOf('class=\"vdtag\"')>0," +

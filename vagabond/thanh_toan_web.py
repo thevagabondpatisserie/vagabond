@@ -78,6 +78,9 @@ TRUONG_MOI = {
 			"insert_after": "vgb_tt_pancake", "read_only": 1, "no_copy": 1},
 		{"fieldname": O_NK, "label": "Nhật ký thẻ OnePay", "fieldtype": "Long Text",
 			"insert_after": "vgb_tt_bao_luc", "read_only": 1, "hidden": 1, "no_copy": 1},
+		{"fieldname": "vgb_cho_xn", "label": "Sales xác nhận trước khi thu", "fieldtype": "Select",
+			"options": "\n%s\n%s" % (ttt.CHO_XN, ttt.DA_XN), "insert_after": O_NK, "read_only": 1, "no_copy": 1,
+			"description": "Đơn khách lên qua form Sales gửi trong chat: Sales bấm Xác nhận đơn thì biên nhận mới mời thanh toán. Rỗng là đơn web thường."},
 	],
 	"Vagabond Settings": [
 		{"fieldname": O_TAT_PANCAKE, "label": "Tạm không ghi tiền đơn web đã trả lên Pancake", "fieldtype": "Check",
@@ -89,7 +92,7 @@ TRUONG_MOI = {
 
 F_DOC = ["name", "trang_thai", "thanh_toan", "tien_banh", "trang_thai_phi", "snapshot", "creation",
 	"pancake_id", "pancake_display_id", "vgb_tt_trang_thai", "vgb_tt_da_thu", "vgb_tt_cach",
-	"vgb_tt_ma_gd", "vgb_tt_pancake", "vgb_tt_bao_luc", O_NK, "vgb_kenh"] + list(thq.O_THU)
+	"vgb_tt_ma_gd", "vgb_tt_pancake", "vgb_tt_bao_luc", O_NK, "vgb_kenh", "vgb_cho_xn"] + list(thq.O_THU)
 
 
 def _snap(d):
@@ -135,6 +138,9 @@ def khoi_thanh_toan(d, snap=None):
 		d.get("vgb_tt_cach"), d.get("trang_thai") == "Da huy")
 	# v801: quầy đã thu hộ (khách trả tại cửa hàng): ĐÃ THANH TOÁN, không còn nút trả online.
 	k = thq.khoi_bien_nhan(k, d)
+	k = ttt.khoi_cho_xac_nhan(k, d.get("vgb_cho_xn"))
+	if d.get("vgb_cho_xn") == ttt.DA_XN:
+		k["da_xn"] = 1  # Sales đã xác nhận: biên nhận không nói "xác nhận sau khi thanh toán"
 	if k["trang_thai"] not in ("cho", "thieu"):
 		return k
 	try:
@@ -147,21 +153,36 @@ def khoi_thanh_toan(d, snap=None):
 				return k
 			# Cổng thẻ vừa tắt sau khi khách đặt: cho chuyển khoản thay, không bỏ khách đứng đó.
 			k["the_tat"] = 1
-		from vagabond import cong_no, qr_chuyen_khoan
+		from vagabond import cong_no, qr_chuyen_khoan, tk_rieng
 
-		tk = _tk()
+		tk = tk_rieng.ap(_tk(), d.get("pancake_id"))
 		nd = ttt.noi_dung_ck(_shop(), d.get("name"), d.get("pancake_display_id"))
 		# v684: ma_nh (mã ngân hàng VietQR, ví dụ MB) để nút Mở app ngân hàng dựng link
 		# VietQR deeplink; link chỉ mang tài khoản Vagabond, số tiền, nội dung có mã đơn.
 		k["ck"] = {"ma_nh": tk.get("bank") or "", "ngan_hang": cong_no.TEN_NGAN_HANG_DAY_DU.get(tk.get("bank") or "", tk.get("bank") or ""),
 			"stk": tk.get("stk") or "", "ten": tk.get("ten") or "", "noi_dung": nd,
 			"anh": qr_chuyen_khoan.anh_qr(tk, k["con"], nd)}
+		if d.get("vgb_cho_xn") == ttt.DA_XN and k["con"] >= 10000 and _onepay_dung():
+			# v1146: đơn qua form chưa hỏi cách trả lúc đặt, nên biên nhận cho khách chọn chuyển khoản hoặc thẻ.
+			from vagabond import onepay as op
+
+			ma = ttt.ma_dw(d.get("name"))
+			k["the"] = {"ma": ma, "k": op.khoa_phieu(ma), "duong": op.duong_trang(ma, op.khoa_phieu(ma))}
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "thanh_toan_web: khối thanh toán biên nhận")
 	return k
 
 
 # ------------------------------------------------------------ chuyển khoản
+
+def mo_thanh_toan(ten):
+	"""Sales đã xác nhận đơn khách lên qua form (hop_thu_don._het_tam): biên nhận chuyển sang mời thanh toán.
+	Đơn web thường không có dấu chờ thì không đổi gì. Bên gọi commit."""
+	if ten and frappe.db.get_value(DT, ten, "vgb_cho_xn", for_update=True) == ttt.CHO_XN:
+		frappe.db.set_value(DT, ten, "vgb_cho_xn", ttt.DA_XN, update_modified=False)
+		return 1
+	return 0
+
 
 def _gd_sao_ke(d):
 	"""Dòng tiền vào trong sao kê có thể là của đơn này (sơ lọc bằng SQL, lọc
@@ -192,7 +213,7 @@ def ten_cua_don(pid, khoa=False):
 def cho_ck(ten, con):
 	"""Đơn web đang chờ khách chuyển khoản đúng `con` đồng: chưa ghi đồng nào, quầy chưa thu hộ."""
 	d = _doc(ten)
-	return bool(d and d.trang_thai != "Da huy" and not d.vgb_tt_trang_thai and thq.trang_thai(d) != thq.TT_QUAY
+	return bool(d and d.trang_thai != "Da huy" and d.get("vgb_cho_xn") != ttt.CHO_XN and not d.vgb_tt_trang_thai and thq.trang_thai(d) != thq.TT_QUAY
 		and ttt.chuan_pt(d.thanh_toan) in QUET_CACH and abs(flt(ttt.so_tien_online(d, _snap(d))) - flt(con)) < 1)
 
 
@@ -427,6 +448,13 @@ def quet():
 			except Exception:
 				frappe.db.rollback()
 				frappe.log_error(frappe.get_traceback(), "thanh_toan_web: %s %s" % (ham.__name__, ten))
+	try:
+		from vagabond import form_khach
+
+		form_khach.quet_sot()
+	except Exception:
+		frappe.db.rollback()
+		frappe.log_error(frappe.get_traceback(), "thanh_toan_web: ghi bù đơn form vào hội thoại")
 
 
 # ------------------------------------------------------------ cửa khách hỏi
@@ -580,6 +608,8 @@ def tao_gd(ma, k):
 	d = _doc(ten, khoa=True)
 	if d.trang_thai == "Da huy":
 		frappe.throw("Đơn này đã huỷ. Quý khách liên hệ The Vagabond để được hỗ trợ.")
+	if d.get("vgb_cho_xn") == ttt.CHO_XN:
+		frappe.throw("Đơn đang chờ The Vagabond xác nhận. Quý khách thanh toán sau khi đơn được xác nhận.")
 	con = _con(d)
 	if con < 1:
 		frappe.throw("Đơn này đã được thanh toán. Cảm ơn quý khách.")

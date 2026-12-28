@@ -168,7 +168,7 @@ def _gui_mon(mon, kenh="facebook", hong=None, chu_kem="Dạ tiệm gửi ạ.", 
 		ghi["da_toi"].add(khoa_gui)
 		return {"ok": 1, "tin": "T", "loi": ""}
 
-	va = [um.patch.object(hk, "_kiem", lambda: ghi.__setitem__("kiem", ghi["kiem"] + 1)),
+	va = [um.patch.object(hk, "_kiem", lambda *a, **k: ghi.__setitem__("kiem", ghi["kiem"] + 1)),
 		um.patch.object(hk, "gui_trong_khoa", gtk), um.patch.object(frappe, "throw", _nem),
 		um.patch.object(hd, "the_mon_cua", lambda ds: [m for m in the if m["ma"] in ds]),
 		um.patch.object(gop_kenh, "da_tra_loi", lambda *a: None),

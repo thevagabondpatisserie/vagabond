@@ -197,6 +197,18 @@ def tien_ra(phai, sp, goi_y=None):
 	return TIEN_MOT_PHAN, "Mới ra %s đ." % lc.tien_vn(chi), []
 
 
+def soat_mua(nhap, gia, cd):
+	"""Hoá đơn so phiếu nhập và so giá lần mua trước. THUẦN. Trả (ly, nhac). Một
+	nguồn cho hồ sơ thanh toán và đợt dự chi (`ra_du_chi`).
+
+	Món phiếu nhập chưa ghi giá đã so giá ở `kiem_nhap` rồi, không báo lần hai (theo
+	mã DÒNG hoá đơn: cùng món có thể có hai dòng, một dòng có giá)."""
+	da_so = {d["dong"] for d in nhap or [] if d.get("dong") and lc.nhap_chua_gia(d)}
+	ly, nhac = lc.kiem_nhap(nhap, cd)
+	a, b = so_gia_mua([d for d in gia or [] if d.get("dong") not in da_so], cd["lo_chi_lech_tran"])
+	return ly + a, nhac + b
+
+
 def xep(x, cd):
 	"""Xếp một hồ sơ. THUẦN. x: xem `_doc`. Trả {muc, ly, nhac, tien_ra, tien_ra_cau}."""
 	ly, nhac = [], []
@@ -226,15 +238,11 @@ def xep(x, cd):
 	v = vuot_muc_thuong(so_tien, x.get("muc_da_tra"))
 	if v:
 		ly.append((XEM, v))
-	# Hoá đơn dịch vụ không qua phiếu nhập là bình thường, không nhắc giám đốc. Món
-	# phiếu nhập chưa ghi giá đã so giá ở đó rồi, không báo lần hai (theo mã DÒNG hoá
-	# đơn: cùng món có thể có hai dòng, một dòng có giá).
+	# Hoá đơn dịch vụ không qua phiếu nhập là bình thường, không nhắc giám đốc.
 	nhap = [d for d in x.get("nhap") or [] if d.get("co_nhap", 1)]
-	da_so = {d["dong"] for d in nhap if d.get("dong") and lc.nhap_chua_gia(d)}
-	gia = [d for d in x.get("gia") or [] if d.get("dong") not in da_so]
-	for a, b in (lc.kiem_nhap(nhap, cd), so_gia_mua(gia, cd["lo_chi_lech_tran"])):
-		ly += a
-		nhac += b
+	a, b = soat_mua(nhap, x.get("gia"), cd)
+	ly += a
+	nhac += b
 	if int(x.get("cho_hoa_don") or 0):
 		ly.append((XEM, "%d khoản chưa có hoá đơn mua, hoá đơn về sau." % int(x["cho_hoa_don"])))
 	for t in x.get("thieu_ct") or []:

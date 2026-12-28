@@ -906,8 +906,8 @@ sdKhai('mau_zalo', 'scrMauZaloSoan', {
    phiếu xin mới, điền lại số cũ vào ô là sai. Chốt một nhóm chỉ tính là xong
    bản nháp khi không còn món đã sửa ở nhóm khác. */
 sdKhai('gom_mua', 'scrGomMua', {
-  ten: 'Gom yêu cầu mua', khongO: 1, lay: function () { return GM.d ? { sua: gmGiuSua(GM.sua, GM.d), hang: gmGiuSua(GM.hang, GM.d), dan: gmGiuSua(GM.dan, GM.d) } : null; },
-  dat: function (v) { gmKhoiPhuc = (v && v.sua) || null; gmKhoiPhucHang = (v && v.hang) || null; gmKhoiPhucDan = (v && v.dan) || null; },
+  ten: 'Gom yêu cầu mua', khongO: 1, lay: function () { return GM.d ? { sua: gmGiuSua(GM.sua, GM.d), hang: gmGiuSua(GM.hang, GM.d), dan: gmGiuSua(GM.dan, GM.d), dvm: gmGiuSua(GM.dvm, GM.d), trung: gmGiuSua(GM.trung, GM.d) } : null; },
+  dat: function (v) { gmKhoiPhucTrung = (v && v.trung) || null; gmKhoiPhucDvm = (v && v.dvm) || null; gmKhoiPhuc = (v && v.sua) || null; gmKhoiPhucHang = (v && v.hang) || null; gmKhoiPhucDan = (v && v.dan) || null; },
   tieuDe: function (v) {
     var n = v && v.sua ? Object.keys(v.sua).length : 0, k = v && v.hang ? Object.keys(v.hang).length : 0;
     var c = v && v.dan ? Object.keys(v.dan).length : 0;

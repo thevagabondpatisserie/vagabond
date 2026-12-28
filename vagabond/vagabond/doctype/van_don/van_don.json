@@ -27,6 +27,18 @@
   "tracking_url",
   "ma_theo_doi",
   "roi_bep_luc",
+  "sec_xac_nhan",
+  "xn_tt",
+  "xn_hoi_luc",
+  "xn_luc",
+  "xn_noi_dung",
+  "cb_xac_nhan",
+  "xn_ten",
+  "xn_sdt",
+  "xn_so_lan",
+  "xn_dau",
+  "xn_loi",
+  "sdt_dat",
   "sec_giao",
   "anh_kiem_hop",
   "kiem_hop_luc",
@@ -220,6 +232,88 @@
    "label": "Rời tiệm lúc",
    "no_copy": 1,
    "read_only": 1
+  },
+  {
+   "fieldname": "sec_xac_nhan",
+   "fieldtype": "Section Break",
+   "label": "Xác nhận trước khi giao",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "xn_tt",
+   "fieldtype": "Select",
+   "label": "Khách trả lời",
+   "options": "\nĐã hỏi\nNhận đúng giờ\nXin đổi\nNgười khác nhận\nĐã sắp xếp\nChưa nhắn được",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "xn_hoi_luc",
+   "fieldtype": "Datetime",
+   "label": "Máy hỏi lúc",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "xn_luc",
+   "fieldtype": "Datetime",
+   "label": "Khách trả lời lúc",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "xn_noi_dung",
+   "fieldtype": "Small Text",
+   "label": "Khách muốn đổi",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "cb_xac_nhan",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "xn_ten",
+   "fieldtype": "Data",
+   "label": "Người nhận hộ",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "xn_sdt",
+   "fieldtype": "Data",
+   "label": "Số điện thoại người nhận hộ",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "xn_so_lan",
+   "fieldtype": "Int",
+   "label": "Số lần đã hỏi",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "xn_dau",
+   "fieldtype": "Data",
+   "label": "Dấu ngày, giờ, địa chỉ lúc hỏi",
+   "hidden": 1,
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "xn_loi",
+   "fieldtype": "Small Text",
+   "label": "Lý do chưa nhắn được",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "sdt_dat",
+   "fieldtype": "Data",
+   "label": "Số điện thoại người đặt theo đơn gốc",
+   "read_only": 1,
+   "no_copy": 1
   },
   {
    "fieldname": "sec_giao",
@@ -540,7 +634,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-28 10:00:00.000000",
+ "modified": "2026-12-28 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Van Don",

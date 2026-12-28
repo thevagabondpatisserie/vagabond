@@ -8,6 +8,7 @@ bản in đọc đúng mức đơn đã tính.
 import json
 
 from vagabond import thue_don_mua as thue
+from vagabond.bo_phan_nguoi import ten_ngan_kho
 
 TK_THUE_VAO = "1331"
 MAU_IN = "Vagabond - Đơn đặt hàng"
@@ -55,6 +56,29 @@ def vgb_thue_in(doc, row):
 	return {"nhan": "%g%%" % muc, "vat": vat, "tien": tien if gom else tien + vat}
 
 
+O_TEN = "{{ row.item_name }}"
+DAU_KHO = "vgb_kho_giao(doc, row)"
+
+
+def vgb_kho_giao(doc, row):
+	"""THUẦN: câu "Giao: Kho D1" dưới từng món khi đơn có hàng về nhiều kho; một kho thì rỗng.
+
+	Khối Giao tới ở đầu tờ chỉ ghi một địa chỉ. Gom yêu cầu mua đã lập mỗi kho một đơn (v1142);
+	câu này cho đơn đã lập từ trước và đơn lập tay trên Desk."""
+	kho = {d.get("warehouse") for d in doc.get("items") or [] if d.get("warehouse")}
+	return "Giao: %s" % ten_ngan_kho(row.get("warehouse")) if len(kho) > 1 and row.get("warehouse") else ""
+
+
+def chen_kho_giao(html):
+	"""THUẦN: mẫu in ghi kho nhận dưới tên món. Đã có thì giữ nguyên; không đúng một ô tên món thì None."""
+	html = str(html or "")
+	if DAU_KHO in html:
+		return html
+	if html.count(O_TEN) != 1:
+		return None
+	return html.replace(O_TEN, O_TEN + "{% set vgb_kg = " + DAU_KHO + " %}{% if vgb_kg %}<br><b>{{ vgb_kg | e }}</b>{% endif %}")
+
+
 def sua_mau_in(html):
 	"""THUẦN: mẫu in đọc thuế theo đơn. Đã sửa thì giữ nguyên; không thấy đủ bốn chỗ thì None."""
 	html = str(html or "")
@@ -68,7 +92,7 @@ def sua_mau_in(html):
 
 
 def sua_mau_in_tren_site(ten=MAU_IN):
-	"""after_migrate. Mẫu đã bị sửa khác đi thì ghi nhật ký, không đoán, không làm ngã lượt cập nhật."""
+	"""after_migrate, chạy sau ten_hang_ncc và bao_bi vì hai chỗ đó tìm ô tên món còn nguyên. Mẫu đã bị sửa khác đi thì ghi nhật ký, không đoán, không làm ngã lượt cập nhật."""
 	import frappe
 
 	try:
@@ -78,7 +102,11 @@ def sua_mau_in_tren_site(ten=MAU_IN):
 		moi = sua_mau_in(cu)
 		if moi is None:
 			frappe.log_error("Mẫu in %s không còn đủ bốn chỗ tính thuế, bản in vẫn lấy thuế theo tên mẫu." % ten, "in_don_mua: mẫu in đơn mua")
-			return 0
+			moi = cu
+		co_kho = chen_kho_giao(moi)
+		if co_kho is None:
+			frappe.log_error("Mẫu in %s không còn đúng một ô tên món, chưa ghi được kho nhận từng món." % ten, "in_don_mua: mẫu in đơn mua")
+		moi = co_kho or moi
 		if moi == cu:
 			return 0
 		frappe.db.set_value("Print Format", ten, "html", moi)
