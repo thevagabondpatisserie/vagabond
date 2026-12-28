@@ -3007,6 +3007,23 @@ Từ v684 (giám đốc duyệt 22/11/2026).
 
 **Bạn cần làm:** khách báo không nhận tin thì mở đơn trên Desk, xem Lý do chưa gửi (số sai, khách không dùng Zalo); gửi khách đường dẫn biên nhận qua kênh khác nếu cần.
 
+## Web đặt bánh: tin Zalo kèm link giao hàng cho khách
+Từ khoá: đơn web, tin Zalo đang giao, link theo dõi, Theo dõi đơn hàng, mã mẫu ZNS, tin chưa gửi
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Đơn hàng | [[Phân công giao hàng]] |
+| Quản trị hệ thống | Desk Vagabond Settings, Vagabond Don Web | Mã mẫu ZNS đang giao hàng cho đơn web |
+
+**Khi nào khách nhận tin**
+- Đơn đặt trên web đã phân công nhân viên giao hàng hoặc hãng xe: trong khoảng 5 phút người đặt nhận tin Zalo ghi mã đơn, khung giờ và nút Theo dõi đơn hàng. Phân công sớm thì tin chờ tới một tiếng trước khung giờ nhận.
+- Mỗi đơn một tin, khoảng 400đ một tin. Chỉ gửi số người đặt, không gửi người nhận bánh tặng.
+
+**Lưu ý**
+- Tin chỉ chạy khi ô **Mã mẫu ZNS đang giao hàng cho đơn web** trong Vagabond Settings có mã mẫu Zalo đã duyệt. Để trống là không gửi.
+- Khách báo không nhận tin: mở đơn trong Vagabond Don Web trên Desk, xem mục Tin Zalo đang giao hàng. Cần thì chép link theo dõi ở chi tiết vận đơn gửi khách.
+- Đơn khách tự lấy, đơn đã huỷ thì không gửi.
+
 ## Web đặt bánh: số dĩa, nĩa tặng tối đa theo cỡ bánh
 Từ khoá: dĩa giấy, nĩa gỗ, dụng cụ ăn tặng kèm, tối đa, size nhỏ, Đã chọn tối đa số lượng cho phép
 

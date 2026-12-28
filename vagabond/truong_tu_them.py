@@ -336,6 +336,10 @@ def dung():
 	from vagabond import thu_ho_quay
 
 	_dung_nhom(thu_ho_quay.TRUONG_MOI, "thu_ho_quay")
+	# v1141: tin Zalo đang giao cho đơn web (neo sau ô cuối của nhóm thu_ho_quay).
+	from vagabond import tin_giao_web
+
+	_dung_nhom(tin_giao_web.TRUONG_MOI, "tin_giao_web")
 	# v664: ô Google Analytics ID ngay dưới ô Meta Pixel ID trong Cài đặt.
 	from vagabond import do_luong_ga
 
