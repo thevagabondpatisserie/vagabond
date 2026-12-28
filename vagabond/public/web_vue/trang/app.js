@@ -191,7 +191,7 @@ export function taoTrang(D, mt = {}) {
     if (k.trang_thai === 'tai_quay') return h('section', {class: 'bn6-tt', id: 'bn-tt'}, [
       h('p', {class: 'bn6-nhan'}, chu('bn808_tai_quay', 'TRẢ TẠI CỬA HÀNG')), h('p', {class: 'bn6-so', id: 'bn-con'}, k.con_chu),
       h('p', {class: 'bn6-phu'}, chu('bn808_tai_quay_mo', 'Quý khách trả tại quầy cửa hàng bằng tiền mặt hoặc quẹt thẻ. Nhân viên thu xong, đơn hiện Đã thanh toán.'))]);
-    /* v1145 (anh Việt 28/12): đơn khách lên qua form Sales gửi: Sales xác nhận xong khối này tự thành phần thanh toán. */
+    /* v1146 (anh Việt 28/12): đơn khách lên qua form Sales gửi: Sales xác nhận xong khối này tự thành phần thanh toán. */
     if (k.trang_thai === 'cho_xn') return h('section', {class: 'bn6-tt', id: 'bn-tt', role: 'status'}, [
       h('p', {class: 'bn6-nhan'}, chu('bn1145_cho_xn', 'CHỜ XÁC NHẬN ĐƠN')), h('p', {class: 'bn6-so', id: 'bn-con'}, k.con_chu),
       h('p', {class: 'bn6-phu'}, chu('bn1145_cho_xn_mo', 'Quý khách chưa cần thanh toán lúc này. The Vagabond xác nhận đơn xong, phần thanh toán sẽ hiện tại đây.'))]);
@@ -200,7 +200,7 @@ export function taoTrang(D, mt = {}) {
       k.cach_thu ? h('p', {class: 'bn6-phu'}, k.cach_thu) : null]);
     const con = [h('p', {class: 'bn6-nhan'}, chu('bn684_cho_tt', 'CÒN CHỜ THANH TOÁN')), h('p', {class: 'bn6-so', id: 'bn-con'}, k.con_chu)];
     if (k.trang_thai === 'thieu') con.push(h('p', {class: 'bn6-phu'}, chu('bn684_thieu', 'Đã nhận {da}, còn thiếu {con}').replace('{da}', k.da_thu_chu || '').replace('{con}', k.con_chu || '')));
-    /* v1145: đơn qua form có cả hai cách (máy chủ gửi ck lẫn the): khách chọn tại đây. Đơn web thường chỉ có một cách như lúc đặt. */
+    /* v1146: đơn qua form có cả hai cách (máy chủ gửi ck lẫn the): khách chọn tại đây. Đơn web thường chỉ có một cách như lúc đặt. */
     const haiCach = !!(k.the && k.ck), traBangThe = k.the && (!haiCach || st.cachTra === 'the');
     if (haiCach) con.push(h('div', {class: 'bn6-hai', role: 'radiogroup', id: 'bn-cach'}, [['ck', chu('bn1145_ck', 'Chuyển khoản')], ['the', chu('bn1145_the', 'Thẻ')]].map(x =>
       h('button', {type: 'button', role: 'radio', 'data-cach': x[0], 'aria-checked': (st.cachTra === x[0]) ? 'true' : 'false', class: {on: st.cachTra === x[0]}, onClick: () => { st.cachTra = x[0]; }}, x[1]))));

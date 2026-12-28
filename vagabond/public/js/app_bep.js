@@ -32343,7 +32343,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1145';
+var APPVER = '1146';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -113621,7 +113621,7 @@ function htkChonXung(el, ht, o) {
 }
 
 /* v761 Gửi form đặt bánh: khách nhận link riêng mở trang đặt bánh đã điền sẵn bánh trong thẻ Tạo đơn,
-   tên, số và sổ địa chỉ. v1145 (anh Việt 28/12): khách không đổi bánh Sales chọn, phần còn lại như đặt trên web; đơn vào thẻ Tạo đơn
+   tên, số và sổ địa chỉ. v1146 (anh Việt 28/12): khách không đổi bánh Sales chọn, phần còn lại như đặt trên web; đơn vào thẻ Tạo đơn
    ở trạng thái Tạm, Sales bấm Xác nhận đơn thì khách mới được mời thanh toán. */
 async function htkGuiForm(el, ht, o, mo) {
   if (!mo) { toast('Không nhắn được lúc này nên chưa gửi được form.', 4000); return; }

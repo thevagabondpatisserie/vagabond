@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1145
+## v1146
 - Chat tư vấn khách: gửi form đặt bánh để khách tự điền
 Mới: Khách mở link form là vào trang đặt bánh như trên web, bánh Sales chọn sẵn. Khách gửi xong, Sales bấm Xác nhận đơn thì khách mới được mời thanh toán. | Chat tư vấn khách: gửi form đặt bánh để khách tự điền
 Việc Sales / Quầy: Chọn bánh ở thẻ Tạo đơn trước khi bấm Gửi form. Thấy đơn Tạm do khách gửi thì kiểm lại rồi bấm Xác nhận đơn. | Chat tư vấn khách: gửi form đặt bánh để khách tự điền

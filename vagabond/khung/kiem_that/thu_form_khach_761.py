@@ -64,7 +64,7 @@ def _don(ma_mon, nonce, ma_form, dc):
 
 
 def _cho_xac_nhan(ht, ma, dw, r1, form, link):
-	"""v1145 (anh Việt 28/12/2026): đơn khách gửi nằm ở trạng thái Tạm, chưa có đường trả nào; Sales bấm Xác nhận đơn
+	"""v1146 (anh Việt 28/12/2026): đơn khách gửi nằm ở trạng thái Tạm, chưa có đường trả nào; Sales bấm Xác nhận đơn
 	thì biên nhận mời trả đúng số tiền, khách nhận đúng một tin. Không có bút toán nào sinh ra ở cả đoạn này."""
 	so = lambda: (frappe.db.count("GL Entry"), frappe.db.count("Payment Entry"))  # noqa: E731
 	truoc, xep = so(), []
@@ -148,14 +148,14 @@ def _():
 	mo = form_khach.mo_form(ma)
 	la("mở được", mo.get("ok"), 1)
 	# v788 BL-15: món mang thêm tên (Item item_name) để trang báo món chưa đặt được.
-	la("v1145 bánh Sales chọn sẵn: trang khoá giỏ", mo.get("khoa_gio"), 1)
+	la("v1146 bánh Sales chọn sẵn: trang khoá giỏ", mo.get("khoa_gio"), 1)
 	la("món điền sẵn", mo["mon"], [{"id": mon.item_code, "qty": 1,
 		"ten": frappe.db.get_value("Item", mon.item_code, "item_name") or mon.item_code}])
 	la("sổ địa chỉ của khách", [(d["ma"], d["sdt_nhan"]) for d in mo["dia_chi"]], [(dc.name, "0900 *** 761")])
 	dung("không lộ số người nhận", "0900000761" not in json.dumps(mo))
 	la("mã sai", form_khach.mo_form("b" * 43).get("ly_do"), "form_khong_co")
 
-	# v1145: lần đầu ghi vào hội thoại hỏng (rollback thật sẽ lùi cả điểm lưu của ca nên thay bằng rỗng).
+	# v1146: lần đầu ghi vào hội thoại hỏng (rollback thật sẽ lùi cả điểm lưu của ca nên thay bằng rỗng).
 	def hong(*a):
 		raise RuntimeError("giả lập ghi hội thoại hỏng")
 

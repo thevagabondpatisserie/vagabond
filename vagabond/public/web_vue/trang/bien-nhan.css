@@ -67,7 +67,7 @@
 .bn6-vien{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:999px;border:1px solid rgba(79,219,242,.6);background:transparent;color:inherit;font-family:inherit;font-weight:600;font-size:15px;line-height:1;text-decoration:none;cursor:pointer}
 @media print{.in-an,.bn6-cuoi,.bn6-luoi,.bn6-nut,.bn6-bang,.bn6-gach,.bn6-chep em,.bn-banner,header,footer{display:none!important}
   body{background:#fff!important;color:#000!important}.bn6-tt,.bn6-the{border-color:#999;background:none}.bn6-so,.bn6-tong b{color:#000}}
-/* v1145: chọn chuyển khoản hay thẻ ở đơn khách lên qua form */
+/* v1146: chọn chuyển khoản hay thẻ ở đơn khách lên qua form */
 .bn6-hai{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
 .bn6-hai button{min-height:48px;border:1px solid rgba(255,255,255,.28);border-radius:14px;background:none;color:inherit;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
 .bn6-hai button.on{border:2px solid #4FDBF2;background:rgba(79,219,242,.14)}

@@ -180,8 +180,8 @@ await ca('link ngắn tám ký tự (v1082, /dat-banh/<mã>): trang hỏi máy c
   dung('mở được form', f.ok && k.dangForm() && !f.loi);
 });
 
-/* v1145 (anh Việt 28/12/2026): bánh do Sales chọn, phần còn lại y trang đặt bánh, thanh toán tách ra. */
-await ca('v1145 giỏ khoá: dòng Sales chọn thì khoá, món khách thêm từ gợi ý thì không; gửi bằng cách mặc định dù máy từng chọn thẻ; form cũ không khoá', async () => {
+/* v1146 (anh Việt 28/12/2026): bánh do Sales chọn, phần còn lại y trang đặt bánh, thanh toán tách ra. */
+await ca('v1146 giỏ khoá: dòng Sales chọn thì khoá, món khách thêm từ gợi ý thì không; gửi bằng cách mặc định dù máy từng chọn thẻ; form cũ không khoá', async () => {
   const gui = [];
   let k, khoa = 1;
   const {mt} = moiTruong({'vagabond.form_khach.mo_form': () => Object.assign(MO(k), khoa ? {khoa_gio: 1} : {}),
@@ -202,7 +202,7 @@ await ca('v1145 giỏ khoá: dòng Sales chọn thì khoá, món khách thêm t�
   la('form phát trước bản này', [k.gioKhoa(), k.khoaDong(k.S.CART[0])], [false, false]);
 });
 
-await ca('v1145 mở lại link đã gửi: chỉ theo đường biên nhận đúng dạng, đường lạ thì đứng yên', async () => {
+await ca('v1146 mở lại link đã gửi: chỉ theo đường biên nhận đúng dạng, đường lạ thì đứng yên', async () => {
   for (const [den, mong] of [['/banh/xong/' + 'b'.repeat(43), '/banh/xong/' + 'b'.repeat(43)], ['https://xau.example/' + 'b'.repeat(43), ''], ['//xau.example', ''], ['', '']]) {
     const {mt} = moiTruong({'vagabond.form_khach.mo_form': () => ({ok: 0, ly_do: 'form_da_gui', den})});
     const k = taoKho(mt);

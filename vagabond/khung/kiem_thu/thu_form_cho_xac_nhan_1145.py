@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1145 form đặt bánh Sales gửi khách: bánh Sales chọn sẵn, phần còn lại y trang đặt bánh; riêng thanh toán tách ra,
+"""v1146 form đặt bánh Sales gửi khách: bánh Sales chọn sẵn, phần còn lại y trang đặt bánh; riêng thanh toán tách ra,
 Sales bấm Xác nhận đơn thì khách mới được mời trả (anh Việt chốt 28/12/2026).
 
 Cổng chặn phải giữ: khi đơn còn chờ xác nhận, biên nhận KHÔNG có tài khoản, mã QR, nút thẻ, và cổng thẻ KHÔNG tạo
@@ -31,7 +31,7 @@ def _khoi(onepay=True, **them):
 	return w._chay(vat, lambda: tw.khoi_thanh_toan(dbg.get_value(tw.DT, w.TEN, tw.F_DOC, as_dict=True)))
 
 
-@ca("v1145 biên nhận đơn chờ Sales xác nhận: có số tiền, KHÔNG tài khoản, mã QR, nút thẻ; đơn web thường vẫn mời trả ngay")
+@ca("v1146 biên nhận đơn chờ Sales xác nhận: có số tiền, KHÔNG tài khoản, mã QR, nút thẻ; đơn web thường vẫn mời trả ngay")
 def _cho():
 	k = _khoi(vgb_cho_xn=ttt.CHO_XN)
 	la("trạng thái", k["trang_thai"], "cho_xn")
@@ -42,14 +42,14 @@ def _cho():
 	la("đơn web thường", (t["trang_thai"], "ck" in t, "the" in t, t.get("da_xn")), ("cho", True, False, None))
 
 
-@ca("v1145 Sales xác nhận xong: biên nhận mời trả, khách chọn chuyển khoản hoặc thẻ; cổng thẻ tắt thì chỉ chuyển khoản")
+@ca("v1146 Sales xác nhận xong: biên nhận mời trả, khách chọn chuyển khoản hoặc thẻ; cổng thẻ tắt thì chỉ chuyển khoản")
 def _da():
 	k = _khoi(vgb_cho_xn=ttt.DA_XN)
 	la("mời trả cả hai cách", (k["trang_thai"], "ck" in k, bool((k.get("the") or {}).get("duong")), k.get("da_xn")), ("cho", True, True, 1))
 	la("cổng tắt", "the" in _khoi(onepay=False, vgb_cho_xn=ttt.DA_XN), False)
 
 
-@ca("v1145 khối chờ xác nhận là phép thuần: đã trả đủ, đã huỷ giữ nguyên; thiếu tiền cũng chưa mời trả thêm; giá trị rỗng không đổi")
+@ca("v1146 khối chờ xác nhận là phép thuần: đã trả đủ, đã huỷ giữ nguyên; thiếu tiền cũng chưa mời trả thêm; giá trị rỗng không đổi")
 def _thuan():
 	for tt, mong in (("cho", "cho_xn"), ("thieu", "cho_xn"), ("tai_quay", "cho_xn"), ("da_thu", "da_thu"), ("huy", "huy")):
 		k = ttt.khoi_cho_xac_nhan({"trang_thai": tt, "ck": 1, "the": 1, "the_tat": 1}, ttt.CHO_XN)
@@ -58,7 +58,7 @@ def _thuan():
 		la("giá trị %s" % g, ttt.khoi_cho_xac_nhan({"trang_thai": "cho", "ck": 1}, g), {"trang_thai": "cho", "ck": 1})
 
 
-@ca("v1145 cổng thẻ không tạo giao dịch khi đơn chờ xác nhận, đọc trong khoá; xác nhận xong thì qua được chốt này")
+@ca("v1146 cổng thẻ không tạo giao dịch khi đơn chờ xác nhận, đọc trong khoá; xác nhận xong thì qua được chốt này")
 def _the_chan():
 	from vagabond import onepay as op
 
@@ -75,7 +75,7 @@ def _the_chan():
 		dung("đọc trong khoá", w.TEN in dbg.khoa)
 
 
-@ca("v1145 đơn chờ xác nhận mà tiền đã về (khách tự chuyển đúng nội dung) thì vẫn ghi đã thu, không bỏ rơi tiền")
+@ca("v1146 đơn chờ xác nhận mà tiền đã về (khách tự chuyển đúng nội dung) thì vẫn ghi đã thu, không bỏ rơi tiền")
 def _tien_ve():
 	dbg = w._Db([w._dw(vgb_cho_xn=ttt.CHO_XN)], [{"name": "BT-9", "description": "S67355O91853T", "deposit": 936000}])
 	la("ghi đã thu", (w._chay(w._vat(dbg), lambda: tw.khop_ck(w.TEN)), dbg.dw[w.TEN]["vgb_tt_trang_thai"]), (ttt.TT_DA_THU, "Da thu"))
@@ -85,7 +85,7 @@ def _tien_ve():
 	la("xác nhận rồi thì nối được", w._chay(w._vat(dbg), lambda: tw.cho_ck(w.TEN, 936000)), True)
 
 
-@ca("v1145 mở thanh toán: chỉ đổi đơn đang chờ, bấm hai lần đổi một lần, đơn web thường không đụng")
+@ca("v1146 mở thanh toán: chỉ đổi đơn đang chờ, bấm hai lần đổi một lần, đơn web thường không đụng")
 def _mo():
 	dbg = w._Db([w._dw(vgb_cho_xn=ttt.CHO_XN), w._dw(name="DW-2611-00124")])
 	r = w._chay(w._vat(dbg), lambda: [tw.mo_thanh_toan(x) for x in (w.TEN, w.TEN, "DW-2611-00124", "", None)])
@@ -93,7 +93,7 @@ def _mo():
 	la("dấu trên đơn", (dbg.dw[w.TEN]["vgb_cho_xn"], dbg.dw["DW-2611-00124"].get("vgb_cho_xn")), (ttt.DA_XN, None))
 
 
-@ca("v1145 nút Xác nhận đơn của đơn khách tự điền: mở thanh toán đúng đơn web một lần, xếp một tin; thiếu ô của thẻ Tạo đơn không chặn; huỷ hay chưa đẩy được thì chưa mở")
+@ca("v1146 nút Xác nhận đơn của đơn khách tự điền: mở thanh toán đúng đơn web một lần, xếp một tin; thiếu ô của thẻ Tạo đơn không chặn; huỷ hay chưa đẩy được thì chưa mở")
 def _nut():
 	web = json.dumps(_p(don_web="DW-GIA-1", dia_chi="", thanh_toan=""))
 	mo = []
@@ -117,7 +117,7 @@ def _nut():
 		la("đơn Tạm Sales tự lên: không đụng đơn web nào", mo, [])
 
 
-@ca("v1145 gói mở form: form mới mang cờ khoá giỏ; form đã phát trước bản này không có cờ thì giữ cách cũ; lời dặn cũ hứa mã thanh toán đổi sang câu mới")
+@ca("v1146 gói mở form: form mới mang cờ khoá giỏ; form đã phát trước bản này không có cờ thì giữ cách cũ; lời dặn cũ hứa mã thanh toán đổi sang câu mới")
 def _goi():
 	ch = F.doc_cau_hinh("")
 	la("mới", F.goi_mo(ch, {"mon": [{"ma": "M1", "sl": 1}], "khoa_gio": 1}, [], "")["khoa_gio"], 1)
@@ -127,7 +127,7 @@ def _goi():
 	dung("câu mới không hứa trả ngay", "trang sau có mã thanh toán" not in F.MAC_DINH["loi_dan"])
 
 
-@ca("v1145 nhắc Sales chỗ đơn khách gửi khác bản nháp: thiếu bánh, khoản giảm, miễn phí giao; khớp thì không nhắc")
+@ca("v1146 nhắc Sales chỗ đơn khách gửi khác bản nháp: thiếu bánh, khoản giảm, miễn phí giao; khớp thì không nhắc")
 def _khac():
 	mon = [{"ma": "M1", "ten": "Bánh Giả", "sl": 2}]
 	la("khớp", F.khac_ban_nhap({"mon": mon}, {"mon": mon, "phi_giao": 36000}), [])
@@ -137,7 +137,7 @@ def _khac():
 	la("nháp rỗng", F.khac_ban_nhap(None, {"mon": mon}), [])
 
 
-@ca("v1145 khách mở lại link sau khi gửi: máy chủ chỉ đưa đường biên nhận đúng dạng của chính đơn đó")
+@ca("v1146 khách mở lại link sau khi gửi: máy chủ chỉ đưa đường biên nhận đúng dạng của chính đơn đó")
 def _den():
 	from vagabond import form_khach as fk
 
@@ -148,7 +148,7 @@ def _den():
 			la("%s %s %s" % (link[-12:], nhap, dw), fk._duong_bien_nhan(Doi(nhap=nhap, don_web=dw)), mong)
 
 
-@ca("v1145 nhịp ghi bù: chỉ ghi lại đơn đang chờ xác nhận chưa vào hội thoại; đơn đã ghi, đã huỷ, đơn web thường thì bỏ qua")
+@ca("v1146 nhịp ghi bù: chỉ ghi lại đơn đang chờ xác nhận chưa vào hội thoại; đơn đã ghi, đã huỷ, đơn web thường thì bỏ qua")
 def _bu():
 	from vagabond import form_khach as fk
 

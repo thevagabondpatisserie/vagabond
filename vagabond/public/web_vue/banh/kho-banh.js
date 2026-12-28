@@ -1371,7 +1371,7 @@ export function taoKho(moiTruong) {
   function boLuotTra() { lanTra++; huyHen(phHen); }
   /* v761: chế độ form giữ sổ địa chỉ của khách (máy chủ gửi kèm form), không tra lại theo số. */
   const dangForm = () => !!(S.FORM && S.FORM.ok);
-  /* v1145 (anh Việt 28/12): Sales chọn sẵn bánh trong chat. Dòng bánh của Sales không sửa, không bỏ; món khách tự thêm
+  /* v1146 (anh Việt 28/12): Sales chọn sẵn bánh trong chat. Dòng bánh của Sales không sửa, không bỏ; món khách tự thêm
      từ gợi ý vẫn sửa được. Thanh toán tách ra: Sales xác nhận đơn rồi biên nhận mới mời trả. */
   const gioKhoa = () => dangForm() && !!S.FORM.khoa_gio;
   const khoaDong = o => gioKhoa() && !(o && o.goi_y) && (S.FORM.mon || []).some(m => m.id === (o && o.id));
@@ -2103,7 +2103,7 @@ export function taoKho(moiTruong) {
     if (!m) { S.FORM = {ma, loi: t('form_chua_mo', 'Chưa mở được form lúc này. Quý khách tải lại trang sau ít phút.')}; return S.FORM; }
     /* Codex #697: link đã gửi đơn thì khoá gửi trên trang này (tránh đơn trùng); lỗi khác vẫn cho đặt
        như đơn web thường. */
-    /* v1145: khách đã gửi đơn thì cùng link mở biên nhận của đơn (chờ xác nhận, rồi thanh toán). */
+    /* v1146: khách đã gửi đơn thì cùng link mở biên nhận của đơn (chờ xác nhận, rồi thanh toán). */
     if (!m.ok && m.ly_do === 'form_da_gui' && /^\/banh\/xong\/[A-Za-z0-9_-]{43}$/.test(String(m.den || ''))) S.FORM_DEN = String(m.den);
     if (!m.ok) { S.FORM = {ma, loi: lyDo(m.ly_do) || String(m.chu || ''), khoa: m.ly_do === 'form_da_gui'}; return S.FORM; }
     const an = Array.isArray(m.an) ? m.an.filter(x => ['nguoi_nhan', 'hoa_don', 'ghi_chu'].includes(x)) : [];

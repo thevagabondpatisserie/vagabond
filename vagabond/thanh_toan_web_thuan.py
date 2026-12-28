@@ -54,7 +54,7 @@ LOAI_CACH = {"ck": "Chuyển khoản", "the": "OnePay"}
 TT_DA_THU = "Da thu"
 TT_THIEU = "Thu thieu"
 
-# v1145 (anh Việt 28/12/2026): đơn khách lên qua form Sales gửi: Sales xác nhận xong mới mời thanh toán.
+# v1146 (anh Việt 28/12/2026): đơn khách lên qua form Sales gửi: Sales xác nhận xong mới mời thanh toán.
 # Ô vgb_cho_xn của Vagabond Don Web; rỗng là đơn web thường, thanh toán ngay như trước.
 CHO_XN = "Cho xac nhan"
 DA_XN = "Da xac nhan"

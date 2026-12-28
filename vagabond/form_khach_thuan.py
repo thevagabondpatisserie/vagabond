@@ -7,7 +7,7 @@ Khách gửi là đơn đi đúng đường đơn web (don_hang.tao_don): phí g
 ưu đãi, biên nhận có mã QR. Anh Việt chốt 09/12/2026: link web (1A), khách gửi là
 máy lên đơn luôn (2B), link hạn 24 giờ không OTP (3A).
 
-v1145 (anh Việt 28/12/2026): form là lời mời khách lên đơn trên web. Bánh do Sales tư vấn và chọn sẵn nên khách
+v1146 (anh Việt 28/12/2026): form là lời mời khách lên đơn trên web. Bánh do Sales tư vấn và chọn sẵn nên khách
 không đổi bánh; mọi phần khác giữ y trang đặt bánh (cờ, thiệp, dĩa, nĩa, phí giao, ưu đãi). Riêng thanh toán tách
 ra: đơn lên ở trạng thái Tạm, Sales bấm Xác nhận đơn thì biên nhận của khách mới mời thanh toán.
 
@@ -54,7 +54,7 @@ LOI = {
 	"form_dia_chi": "Địa chỉ đã chọn không còn trong sổ. Quý khách chọn lại hoặc gõ địa chỉ mới.",
 }
 
-# Lời dặn mặc định trước v1145 hứa trang sau có mã thanh toán: Cài đặt đã lưu nguyên câu này thì đọc ra câu mới.
+# Lời dặn mặc định trước v1146 hứa trang sau có mã thanh toán: Cài đặt đã lưu nguyên câu này thì đọc ra câu mới.
 LOI_DAN_CU = ("Quý khách kiểm lại bánh, chọn địa chỉ và giờ nhận rồi bấm Gửi đơn. "
 	"Đơn đến chúng tôi ngay, trang sau có mã thanh toán.")
 

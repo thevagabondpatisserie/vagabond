@@ -1342,7 +1342,7 @@ def _het_tam(d, p):
 
 	frappe.db.set_value(DT, d.name, {"tam": 0, "chot_luc": now_datetime()})
 	if (p or {}).get("don_web"):
-		# v1145: đơn khách lên qua form: biên nhận khách đang mở chuyển sang mời thanh toán.
+		# v1146: đơn khách lên qua form: biên nhận khách đang mở chuyển sang mời thanh toán.
 		from vagabond import thanh_toan_web
 
 		thanh_toan_web.mo_thanh_toan(p["don_web"])

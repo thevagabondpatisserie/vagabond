@@ -426,7 +426,7 @@ await ca('v731 thẻ ĐƠN HÀNG: chiếc có màu bánh thì màu đứng đầ
   dung('chữ theo bảng chữ', s2.includes('Bánh màu Đỏ · Không cờ') && !s2.includes('Màu Đỏ ·'));
 });
 
-await ca('v1145 đơn khách lên qua form: chờ Sales xác nhận thì không có gì để trả, hỏi lại mỗi 5 giây; xác nhận xong cùng trang mời trả, chọn chuyển khoản hoặc thẻ', async () => {
+await ca('v1146 đơn khách lên qua form: chờ Sales xác nhận thì không có gì để trả, hỏi lại mỗi 5 giây; xác nhận xong cùng trang mời trả, chọn chuyển khoản hoặc thẻ', async () => {
   const cho_xn = ttCho({trang_thai: 'cho_xn'}); delete cho_xn.ck;
   const the = {ma: 'DW261100123', k: 'khoa'};
   const b = await veBienNhan(bienNhan(cho_xn), {'vagabond.thanh_toan_web.trang_thai': () => ttCho({da_xn: 1, the})});

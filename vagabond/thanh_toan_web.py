@@ -163,7 +163,7 @@ def khoi_thanh_toan(d, snap=None):
 			"stk": tk.get("stk") or "", "ten": tk.get("ten") or "", "noi_dung": nd,
 			"anh": qr_chuyen_khoan.anh_qr(tk, k["con"], nd)}
 		if d.get("vgb_cho_xn") == ttt.DA_XN and k["con"] >= 10000 and _onepay_dung():
-			# v1145: đơn qua form chưa hỏi cách trả lúc đặt, nên biên nhận cho khách chọn chuyển khoản hoặc thẻ.
+			# v1146: đơn qua form chưa hỏi cách trả lúc đặt, nên biên nhận cho khách chọn chuyển khoản hoặc thẻ.
 			from vagabond import onepay as op
 
 			ma = ttt.ma_dw(d.get("name"))

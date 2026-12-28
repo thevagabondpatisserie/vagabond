@@ -423,7 +423,7 @@ export const MAU = `
     </div>
     </template>
 
-    <!-- v1145: form Sales gửi: bánh như đã chốt, phần thanh toán chờ Sales xác nhận đơn (biên nhận sẽ mời trả). -->
+    <!-- v1146: form Sales gửi: bánh như đã chốt, phần thanh toán chờ Sales xác nhận đơn (biên nhận sẽ mời trả). -->
     <template v-if="!kho.gioKhoa()">
     <div class="sec"><span class="n">10</span><h2><span>{{ t('dat_banh_9d5a6614c','Thanh toán') }}</span></h2><i class="rule"></i></div>
     <!-- v681 (BẢN 2 mục 2.7): mỗi cách trả một dòng: biểu tượng, tên, logo, nút tròn. Logo là tệp trong repo (logo-tt/), thay tệp là xong. -->

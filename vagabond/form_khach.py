@@ -11,7 +11,7 @@ Luồng:
    biên nhận có mã QR). tao_don gọi ba móc ở đây: doc_form (thay địa chỉ trong sổ),
    chot_form (đánh dấu Đã gửi trong cùng giao dịch với bản ghi đơn web), sau_dat
    (ghi đơn vào hội thoại như Sales vừa lên đơn) hoặc tra_lai (Pancake từ chối).
-4. v1145: form do Sales chọn sẵn bánh (khoa_gio) thì đơn vào hội thoại ở trạng thái Tạm và biên nhận chưa mời
+4. v1146: form do Sales chọn sẵn bánh (khoa_gio) thì đơn vào hội thoại ở trạng thái Tạm và biên nhận chưa mời
    thanh toán (Vagabond Don Web, ô vgb_cho_xn). Sales bấm Xác nhận đơn thì hop_thu_don._het_tam mở thanh toán.
 """
 
@@ -88,7 +88,7 @@ def tao_form(ht=None, khoa_gui=None):
 	ten = _ten_mon([m["ma"] for m in mon])
 	# BL-15 (kiểm thử Sales 11/12): món trang đặt bánh không đặt được thì báo Sales TRƯỚC khi gửi,
 	# liệt kê đủ món, không để khách mở form thấy giỏ trống.
-	# v1145 (anh Việt 28/12): Sales tư vấn và chọn bánh trong chat, khách không tự chọn bánh ở form.
+	# v1146 (anh Việt 28/12): Sales tư vấn và chọn bánh trong chat, khách không tự chọn bánh ở form.
 	if not mon:
 		frappe.throw("Chọn bánh trong thẻ Tạo đơn trước rồi bấm Gửi form. Khách điền phần còn lại như đặt trên web.",
 			title="Chưa gửi được form")
@@ -165,7 +165,7 @@ def mo_form(ma=None):
 		return {"ok": 0, "ly_do": "form_khong_co", "chu": F.LOI["form_khong_co"]}
 	loi = F.loi_mo(f.trang_thai, get_datetime(f.het_han) if f.het_han else None, now_datetime())
 	if loi:
-		# v1145: khách đã gửi đơn thì cùng link mở thẳng biên nhận của đơn.
+		# v1146: khách đã gửi đơn thì cùng link mở thẳng biên nhận của đơn.
 		den = _duong_bien_nhan(f) if loi == "form_da_gui" else ""
 		return dict({"ok": 0, "ly_do": loi, "chu": F.LOI[loi]}, **({"den": den} if den else {}))
 	if not f.mo_luc:
@@ -195,7 +195,7 @@ def _dien(ten):
 
 
 def la_gio_khoa(ten):
-	"""Form do Sales chọn sẵn bánh (v1145): đơn chờ Sales xác nhận rồi mới mời khách thanh toán."""
+	"""Form do Sales chọn sẵn bánh (v1146): đơn chờ Sales xác nhận rồi mới mời khách thanh toán."""
 	return bool(_dien(ten).get("khoa_gio"))
 
 
@@ -351,7 +351,7 @@ def _ghi_vao_hoi_thoai(ten, ban_ghi, duong_dan, them):
 			else "Sales kiểm lại, sửa trên Pancake nếu cần.", (" Cần xem: " + "; ".join(khac) + ".") if khac else ""))
 	# Trang biên nhận khách vừa thấy đã có mã QR, thẻ OnePay: hội thoại sang Thanh toán để nhịp
 	# kiểm tiền 5 phút chuyển Đã nhận khi khách trả đủ. Sales vừa đổi giai đoạn tay thì không đè.
-	# v1145: đơn chờ Sales xác nhận thì ở Lên đơn, tin Xác nhận đơn gửi đi mới sang Thanh toán.
+	# v1146: đơn chờ Sales xác nhận thì ở Lên đơn, tin Xác nhận đơn gửi đi mới sang Thanh toán.
 	if not cho and frappe.db.get_value(hop_thu.DT_HT, f.hoi_thoai, "giai_doan") in ("Mới hỏi", "Tư vấn", "Lên đơn"):
 		frappe.db.set_value(hop_thu.DT_HT, f.hoi_thoai, "giai_doan", "Thanh toán")
 	frappe.db.commit()
