@@ -48,7 +48,7 @@ def _don_vi():
 	la("Gom nhắc và tính lại", (m["don_vi_nho"]["dvt"], m["don_vi_nho"]["nen"], [p["phieu"] for p in m["don_vi_nho"]["phieu"]]), (chai, 5400.0, [mr.name]))
 
 	# Codex PR 1140: tính lại rồi chốt thì mỗi kho nhận đúng phần của phiếu xin về kho đó.
-	r = gom_mua.chot(ncc, json.dumps([{"ma": ma, "sl": 5400, "theo_dvt": 1}]), cho={d["ten"]: d["xin"] for d in gom_mua.dong_cho_gom([ma])})
+	r = gom_mua.chot(ncc, json.dumps([{"ma": ma, "sl": 5400, "theo_dvt": {"dvt": chai, "he_so": 900}}]), cho={d["ten"]: d["xin"] for d in gom_mua.dong_cho_gom([ma])})
 	don = [frappe.get_doc("Purchase Order", t) for t in r["cac_don"]]
 	nen._DA_TAO.extend(("Purchase Order", d.name) for d in don)
 	la("đơn đã xác nhận, không còn nháp (%s)" % r["ghi_chu"], (r["da_xac_nhan"], [d.docstatus for d in don]), (1, [1, 1]))

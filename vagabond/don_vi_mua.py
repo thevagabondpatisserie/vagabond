@@ -93,6 +93,11 @@ def gan_nhac(nhom, dong, goi_y):
 # ============================================================ PHẦN CHẠM HỆ
 
 
+def cung_quy_cach(xem, y):
+	"""Quy cách người bấm đã xem {"dvt", "he_so"} có đúng quy cách bây giờ không. THUẦN."""
+	return isinstance(xem, dict) and bool(y) and xem.get("dvt") == y["dvt"] and abs(flt(xem.get("he_so")) - flt(y["he_so"])) < 1e-6
+
+
 def cua_mon(cac_ma):
 	"""{mã: {"dvt", "he_so"}} cho các mã đưa vào."""
 	cac_ma = sorted({m for m in cac_ma or [] if m})

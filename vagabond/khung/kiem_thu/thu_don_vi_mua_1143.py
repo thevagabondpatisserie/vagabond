@@ -83,8 +83,12 @@ def _chot_kho():
 		la("không lỗi", r.get("loi"), None)
 		return ([(x.warehouse, x.qty * x.conversion_factor) for d in don for x in d.items], [phieu[p].items[0].sl_duyet for p in ("YC-1", "YC-2")],
 			[(phieu[p].items[0].get("uom"), phieu[p].items[0].get("stock_qty")) for p in ("YC-1", "YC-2")], don[0].items[0].uom)
-	la("tính lại: mỗi kho đúng phần, phiếu gõ sai được sửa đơn vị, giữ con số 5.000", kho(theo_dvt=1), ([("K1", 9000.0), ("K2", 1000.0)], [5000, 1000], [("Bao", 9000.0), (None, None)], "Bao"))
-	la("phiếu xin 5 Hộp đúng ra 5 Bao: đơn mua cũng ghi Bao", kho(hop=True, theo_dvt=1)[1:], ([5, 1], [("Bao", 9000.0), (None, None)], "Bao"))
+	la("tính lại: mỗi kho đúng phần, phiếu gõ sai được sửa đơn vị, giữ con số 5.000", kho(theo_dvt={"dvt": "Bao", "he_so": 1.8}), ([("K1", 9000.0), ("K2", 1000.0)], [5000, 1000], [("Bao", 9000.0), (None, None)], "Bao"))
+	la("phiếu xin 5 Hộp đúng ra 5 Bao: đơn mua cũng ghi Bao", kho(hop=True, theo_dvt={"dvt": "Bao", "he_so": 1800})[1:], ([5, 1], [("Bao", 9000.0), (None, None)], "Bao"))
+	for xem in ({"dvt": "Bao", "he_so": 2}, {"dvt": "Túi", "he_so": 1.8}, 1):
+		with um.patch.object(dv, "cua_mon", lambda ma: {"KEM": {"dvt": "Bao", "he_so": 1.8}}):
+			r, don, phieu = chot([dict(ma="KEM", sl=10000, theo_dvt=xem)], kho=("K1", "K2"))
+		la("quy cách đổi sau khi bấm (%s): báo tải lại, không đơn, không duyệt (Codex PR 1145)" % xem, ("vừa đổi" in r.get("loi", ""), don, phieu["YC-1"].items[0].get("sl_duyet")), (True, [], None))
 	la("số đang xin của kho tính lại đúng dòng vừa sửa", kho_lai, [("YC-1", ["r1"])] * 2)
 	la("chỉ gõ tăng số: phần dôi vào phiếu cuối như cũ", kho(), ([("K1", 5000.0), ("K2", 5000.0)], [5000, 5000], [(None, None)] * 2, "ML"))
 
