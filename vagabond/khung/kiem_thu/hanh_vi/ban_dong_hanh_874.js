@@ -30,7 +30,7 @@ function moi(traLoi) {
     h: function (s) { return (s == null ? '' : String(s)).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); },
     errMsg: function (e) { return (e && e.message) || 'Lỗi'; },
     money: function (n) { return String(n); },
-    posChipNut: function (attr, chu, dang) { return '<button type="button" ' + attr + ' data-dang="' + (dang ? 1 : 0) + '" style="">' + g.h(chu) + '</button>'; },
+    posChipNut: function (attr, chu, dang) { return '<button type="button" ' + attr + ' data-dang="' + (dang ? 1 : 0) + '" style="">' + chu + '</button>'; },
     frame: function (t, html, o) { ra.t = t; ra.html = html; ra.footer = (o && o.footer) || ''; ra.khung.push(html); return { querySelector: function () { return null; }, parentNode: null }; },
     toast: function (m) { ra.toast.push(m); },
     go: function () {}, sheet: function () {},
