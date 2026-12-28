@@ -303,4 +303,4 @@ def _hanh_vi():
 	js = GOI / "khung" / "kiem_thu" / "hanh_vi" / "dem_ngay_vao_so_1085.js"
 	r = subprocess.run(["node", str(js)], capture_output=True, text=True, timeout=60, cwd=str(GOI.parent))
 	la(r.stdout + r.stderr, r.returncode, 0)
-	dung("đủ 6 ca", "PASS 6 ca" in r.stdout)
+	dung("đủ 7 ca", "PASS 7 ca" in r.stdout)

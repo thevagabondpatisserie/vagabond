@@ -1029,10 +1029,12 @@ def _ung_vien_hd(kieu, tu, den, cong_ty):
 	ra = []
 	tt = TIEN_TO_THEO_KIEU.get(kieu, {})
 	if kieu in NGUON_THEO_KIEU and meta.has_field("custom_nguon"):
-		for r in frappe.db.sql("select %s from `tabSales Invoice` s where %s and s.custom_nguon in %%(nguon)s limit 5000"
-				% (cot, dk), dict(tham, nguon=tuple(NGUON_THEO_KIEU[kieu])), as_dict=True):
+		ds = frappe.db.sql("select %s from `tabSales Invoice` s where %s and s.custom_nguon in %%(nguon)s limit 5000"
+			% (cot, dk), dict(tham, nguon=tuple(NGUON_THEO_KIEU[kieu])), as_dict=True)
+		ma_tt = _ma_dong_tt([r.name for r in ds])
+		for r in ds:
 			ra.append(dict(name=r.name, ngay=str(r.ngay), tien=int(round(r.rounded_total or r.grand_total or 0)),
-				tien_goc=int(round(r.total or 0)), ma=[r.get("vgb_ma_tham_chieu") or ""] + _ma_dong_tt(r.name),
+				tien_goc=int(round(r.total or 0)), ma=[r.get("vgb_ma_tham_chieu") or ""] + ma_tt.get(r.name, []),
 				tien_to=tt.get("nguon", ""), quay=r.get("vgb_quay") or ""))
 	pt = PT_THEO_KIEU.get(kieu, ())
 	if not pt:
@@ -1114,11 +1116,11 @@ def du_lieu_bill(tu, den, cong_ty_ds, hom_nay=None):
 def _du_lieu_bill_ct(tu, den, ct, hom_nay):
 	from vagabond import diem_ban
 
-	bill = []
+	bill, ma_quay = [], diem_ban.tra_ma_quay()
 	for kieu in KIEU_BILL:
 		for u in _ung_vien_hd(kieu, tu, den, ct):
 			bill.append(dict(name=u["name"], pe=u.get("pe") or "", kieu=kieu, ngay=u["ngay"], tien=u["tien"], tien_goc=u.get("tien_goc"), ma=u["ma"],
-				tien_to=u.get("tien_to") or "", diem=diem_ban.ma_theo_quay(u.get("quay") or ""), company=ct))
+				tien_to=u.get("tien_to") or "", diem=ma_quay(u.get("quay") or ""), company=ct))
 	if not bill:
 		return []
 	ten = list({b["name"] for b in bill})
@@ -1268,11 +1270,18 @@ def bill_doi_tac(ky=None, tu=None, den=None, diem=None, trang_thai=None, kieu=No
 		ten_kieu=khop.TEN_KIEU, tu=tu, den=den, cat=cat, moi_trang=BILL_MOI_TRANG)
 
 
-def _ma_dong_tt(si):
-	if not frappe.db.table_exists("Vagabond Dong Thanh Toan"):
-		return []
-	return [m for m in frappe.get_all("Vagabond Dong Thanh Toan", filters={"parent": si, "parenttype": "Sales Invoice"},
-		pluck="ma_tham_chieu") if m]
+def _ma_dong_tt(ten):
+	"""{hoá đơn: [mã tham chiếu các dòng thanh toán]} đọc theo lô (v1146, trước đây mỗi bill một câu)."""
+	ra = {}
+	if not ten or not frappe.db.table_exists("Vagabond Dong Thanh Toan"):
+		return ra
+	ten = list(ten)
+	for i in range(0, len(ten), 500):
+		for r in frappe.get_all("Vagabond Dong Thanh Toan", filters={"parent": ["in", ten[i:i + 500]], "parenttype": "Sales Invoice"},
+				fields=["parent", "ma_tham_chieu"], limit_page_length=0):
+			if r.ma_tham_chieu:
+				ra.setdefault(r.parent, []).append(r.ma_tham_chieu)
+	return ra
 
 
 def _tien_ve(nguon):

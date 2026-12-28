@@ -19,7 +19,7 @@ function layHam(src, ten) {
   throw new Error(ten);
 }
 var g = {
-  GM: { d: null, sua: {}, mo: {}, tim: '', loc: '', hang: {} },
+  GM: { d: null, sua: {}, mo: {}, tim: '', loc: '', hang: {}, trung: {} },
   h: function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); },
   kl: function (v, d) { return String(v).replace('.', ',') + ' ' + d; },
   num: function (v) { return String(v); }, money: function (v) { return Number(v).toLocaleString('vi-VN'); },
@@ -30,7 +30,7 @@ vm.createContext(g); require('./loc_gon_that.js')(g);
 var NEN = fs.readFileSync(path.join(GOC, 'vagabond', 'public', 'js', 'bep', '00-nen.js'), 'utf8');
 ['slDoc', 'slCham', 'slChuoi'].forEach(function (t) { vm.runInContext(layHam(NEN, t), g); });
 vm.runInContext(layHam(fs.readFileSync(path.join(GOC, 'vagabond', 'public', 'js', 'bep', '06-nhap-kho-kiem-ke.js'), 'utf8'), 'hdmDong'), g);
-['gmDuTon', 'gmSoMua', 'gmTimHang', 'gmPhan', 'gmTienMon', 'gmMoTaHang', 'gmKhoiHang', 'gmTien', 'gmCachNgay', 'gmGap', 'gmChipMon', 'gmHopLoc', 'gmThue', 'gmCauTien', 'gmStChip', 'gmDaiChip', 'gmDan', 'gmHanDat', 'gmNutDu', 'gmVuong', 'gmKhoiDan', 'gmCacBo', 'gmKhoiBo', 'gmMon', 'gmNhom', 'gmTienDo', 'gmChipLoc'].forEach(function (t) {
+['gmDuTon', 'gmSoMua', 'gmTimHang', 'gmPhan', 'gmTienMon', 'gmMoTaHang', 'gmKhoiHang', 'gmTien', 'gmCachNgay', 'gmGap', 'gmChipMon', 'gmCacKho', 'gmChipKho', 'gmHopLoc', 'gmThue', 'gmCauTien', 'gmStChip', 'gmDaiChip', 'gmDan', 'gmHanDat', 'gmNutDu', 'gmVuong', 'gmKhoiDan', 'gmCacBo', 'gmKhoiBo', 'gmDonViNho', 'gmDauTrung', 'gmConTrung', 'gmPhieuTrung', 'gmSoMoi', 'gmKhoiTrung', 'gmMon', 'gmNhom', 'gmTienDo', 'gmChipLoc'].forEach(function (t) {
   var ma = layHam(SRC, t); if (ma) vm.runInContext(ma, g);
 });
 

@@ -426,5 +426,24 @@ await ca('v731 thẻ ĐƠN HÀNG: chiếc có màu bánh thì màu đứng đầ
   dung('chữ theo bảng chữ', s2.includes('Bánh màu Đỏ · Không cờ') && !s2.includes('Màu Đỏ ·'));
 });
 
+await ca('v1146 đơn khách lên qua form: chờ Sales xác nhận thì không có gì để trả, hỏi lại mỗi 5 giây; xác nhận xong cùng trang mời trả, chọn chuyển khoản hoặc thẻ', async () => {
+  const cho_xn = ttCho({trang_thai: 'cho_xn'}); delete cho_xn.ck;
+  const the = {ma: 'DW261100123', k: 'khoa'};
+  const b = await veBienNhan(bienNhan(cho_xn), {'vagabond.thanh_toan_web.trang_thai': () => ttCho({da_xn: 1, the})});
+  const c1 = chu(b.goc);
+  dung('nói chờ xác nhận, có số tiền', chu(theoId(b.goc, 'bn-tt')).includes('CHỜ XÁC NHẬN ĐƠN') && c1.includes('936.000 đ') && c1.includes('chưa cần thanh toán'));
+  dung('không hứa xác nhận sau khi trả', !c1.includes('xác nhận sau khi quý khách thanh toán') && !c1.includes('Chuyển khoản'));
+  dung('bỏ hẳn câu dưới tiến trình (anh Việt 28/12)', !c1.includes('đặt lại') && tim(b.goc, n => n.props && n.props.class === 'bn-cau').length === 0);
+  la('không có đường trả', ['nut-the', 'nut-chep', 'bn-qr', 'bn-cach'].map(i => !!theoId(b.goc, i)), [false, false, false, false]);
+  la('hẹn hỏi lại', b.hen.map(x => x.ms), [NHIP_HOI]);
+  await b.chayHen();
+  dung('đã xác nhận, mời trả', chu(b.goc).includes('đã xác nhận đơn') && !!theoId(b.goc, 'nut-chep'));
+  la('mở sẵn chuyển khoản', [!!theoId(b.goc, 'bn-cach'), !!theoId(b.goc, 'nut-the')], [true, false]);
+  tim(theoId(b.goc, 'bn-cach'), n => n.props['data-cach'] === 'the')[0].props.onClick(); await cho();
+  la('chọn thẻ', [!!theoId(b.goc, 'nut-the'), !!theoId(b.goc, 'nut-chep')], [true, false]);
+  const t2 = await veBienNhan(bienNhan(ttCho()));
+  la('đơn web thường không có ô chọn cách', !!theoId(t2.goc, 'bn-cach'), false);
+});
+
 console.log(dat + ' ca dat, ' + hong + ' ca hong, tong ' + (dat + hong) + ' ca.');
 process.exit(hong ? 1 : 0);

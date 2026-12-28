@@ -33,6 +33,7 @@ import requests
 from frappe.utils import add_days, cint, flt, fmt_money, get_datetime, getdate, now_datetime, nowdate
 
 from vagabond import chiem_sao_ke, gia_pancake, hoa_don_vat
+from vagabond.doi_nguoi import giu_phien
 
 # Khoa dung chung giua dong bo Pancake va chuoi cuoi ngay. Nhap phong thu:
 # ten module nay tung doi giua cac ban Frappe, ma neu import hong thi CA
@@ -3210,7 +3211,8 @@ def _xep_ghi_so(ds, ngay, cho_xuat=True, nguon=""):
 			)
 		except Exception:
 			frappe.log_error(frappe.get_traceback(), "ban_hang: khong xep duoc ghi so %s" % ten)
-			ghi_so_mot_don_nen(ten, str(ngay), cho_xuat=cho_xuat, nguon=nguon)
+			with giu_phien():
+				ghi_so_mot_don_nen(ten, str(ngay), cho_xuat=cho_xuat, nguon=nguon)
 		so += 1
 	return so
 
@@ -3601,7 +3603,8 @@ def _giao_luot_cho(ngay, ds, cho_xuat, noi_goi, job_id):
 		# Khong day duoc viec sang hang doi thi lam ngay tai cho, con hon la
 		# khong lam. Bi cat thi nhip bu moi gio con do.
 		frappe.log_error(frappe.get_traceback(), "ban_hang %s: khong day duoc luot cho" % noi_goi)
-		cho_ghi_so_roi_phat_hanh(str(ngay), ds, cho_xuat=cho_xuat, noi_goi=noi_goi)
+		with giu_phien():
+			cho_ghi_so_roi_phat_hanh(str(ngay), ds, cho_xuat=cho_xuat, noi_goi=noi_goi)
 
 
 def _job_dang_chay(ten):

@@ -459,6 +459,26 @@ Từ khoá: nhắc sinh nhật, sinh nhật sắp tới, trước sinh nhật 7 
 - Lúc gửi hệ thống xem lại: khách rút đồng ý, vào Danh sách không quảng cáo hay sinh nhật đã qua thì bỏ qua.
 - Hai tin chạy độc lập. Đặt cùng số ngày thì khách nhận hai tin trong cùng một ngày.
 
+## Mời khách thêm ngày sinh nhận quà qua Zalo
+Từ khoá: thêm ngày sinh, thiếu ngày sinh, mời thêm ngày sinh, quà sinh nhật theo hạng, hoàn thiện hồ sơ thành viên, tin Zalo ngày sinh
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý Sales, Marketing | Tin Zalo tự động (/tin-zalo-tu-dong) | [[Cài đặt]], [[Gửi thử]] |
+
+**Trước đây:** khách có hạng được quà sinh nhật nhưng hồ sơ thiếu ngày sinh thì không nhận được quà, và không có tin nào nhắc khách.
+
+**Từ nay:** kịch bản Mời thêm ngày sinh nhận quà gửi khách hạng VOYAGER, VAGABONDER, AMBASSADOR, FAMILY chưa có ngày sinh một lời mời. Nút trong tin mở thẳng mục Hồ sơ ở trang Thành viên. Mỗi khách một tin, không gửi lại. Khách mới lên hạng mà thiếu ngày sinh thì tự được mời. Mặc định TẮT.
+
+**Bạn cần làm**
+1. Bấm [[Tin Zalo tự động]], thẻ Mời thêm ngày sinh nhận quà, bấm [[Cài đặt]], dán mã mẫu Zalo đã duyệt. Chọn trần tin mỗi ngày, bấm [[Lưu cài đặt]].
+2. Bấm [[Gửi thử]] về số của mình rồi mới bật công tắc.
+
+**Lưu ý**
+- Lúc gửi hệ thống xem lại: khách vừa thêm ngày sinh, xuống hạng hay vào Danh sách không quảng cáo thì bỏ qua.
+- Hạng EXPLORER chưa có quà sinh nhật nên không được mời.
+- Quà sinh nhật gửi qua Zalo chỉ tới khách đã đồng ý nhận tin Zalo. Khách tích ô đồng ý ngay ở mục Hồ sơ.
+
 ## Mời đặt sớm hộp Tết Eau de Mùi qua Zalo
 Từ khoá: đặt sớm hộp Tết, Eau de Mùi, Tết Đinh Mùi, mời đặt Tết, tin Zalo Tết, hộp quà Tết
 

@@ -10798,5 +10798,50 @@
     "ten": "Bánh sỉ: Số điện thoại người nhận (không bắt buộc)",
     "nhom": "banh_si",
     "mac_dinh": "Số điện thoại người nhận (không bắt buộc)"
+  },
+  "form_tt_sau": {
+    "ten": "Form đặt bánh: Quý khách chưa cần thanh toán ở bước này. The Vagabond xác nhận đơn xong sẽ mời Quý khách thanh toán.",
+    "nhom": "Form đặt bánh",
+    "mac_dinh": "Quý khách chưa cần thanh toán ở bước này. The Vagabond xác nhận đơn xong sẽ mời Quý khách thanh toán."
+  },
+  "form_sl_khoa": {
+    "ten": "Form đặt bánh: Số lượng: {n}",
+    "nhom": "Form đặt bánh",
+    "mac_dinh": "Số lượng: {n}"
+  },
+  "form_thieu_khoa": {
+    "ten": "Form đặt bánh: Chưa đặt được qua trang này: {ds}. Quý khách vui lòng nhắn lại trong khung chat để được hỗ trợ.",
+    "nhom": "Form đặt bánh",
+    "mac_dinh": "Chưa đặt được qua trang này: {ds}. Quý khách vui lòng nhắn lại trong khung chat để được hỗ trợ."
+  },
+  "form_gio_khoa": {
+    "ten": "Form đặt bánh: Bánh đã được chọn theo trao đổi với Quý khách. Cần đổi bánh, Quý khách vui lòng nhắn lại trong khung chat.",
+    "nhom": "Form đặt bánh",
+    "mac_dinh": "Bánh đã được chọn theo trao đổi với Quý khách. Cần đổi bánh, Quý khách vui lòng nhắn lại trong khung chat."
+  },
+  "bn1145_cho_xn": {
+    "ten": "CHỜ XÁC NHẬN ĐƠN",
+    "nhom": "bien_nhan",
+    "mac_dinh": "CHỜ XÁC NHẬN ĐƠN"
+  },
+  "bn1145_cho_xn_mo": {
+    "ten": "Quý khách chưa cần thanh toán lúc này. The Vagabond xác nhận đơn xong, phần thanh toán sẽ hiện tại đây.",
+    "nhom": "bien_nhan",
+    "mac_dinh": "Quý khách chưa cần thanh toán lúc này. The Vagabond xác nhận đơn xong, phần thanh toán sẽ hiện tại đây."
+  },
+  "bn1145_ck": {
+    "ten": "Chuyển khoản",
+    "nhom": "bien_nhan",
+    "mac_dinh": "Chuyển khoản"
+  },
+  "bn1145_the": {
+    "ten": "Thẻ",
+    "nhom": "bien_nhan",
+    "mac_dinh": "Thẻ"
+  },
+  "bn1145_da_xn": {
+    "ten": "The Vagabond đã xác nhận đơn. Quý khách vui lòng thanh toán để hoàn tất đơn hàng.",
+    "nhom": "bien_nhan",
+    "mac_dinh": "The Vagabond đã xác nhận đơn. Quý khách vui lòng thanh toán để hoàn tất đơn hàng."
   }
 }

@@ -166,4 +166,4 @@ def _thay():
 @ca("v1014 before_request có hàm thay, đặt SAU hook tên miền")
 def _hook_truoc():
 	from vagabond import hooks
-	la("before_request", hooks.before_request, ["vagabond.ten_mien.truoc_request", "vagabond.tim_mon.gan_vao_erpnext"])
+	la("before_request", hooks.before_request, ["vagabond.ten_mien.truoc_request", "vagabond.tim_mon.gan_vao_erpnext", "vagabond.may_quet.truoc_request"])

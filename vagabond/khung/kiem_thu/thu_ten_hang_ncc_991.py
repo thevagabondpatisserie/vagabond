@@ -97,9 +97,11 @@ def _mo_ta():
 	la("lưu lại không đổi", th.mo_ta_moi(b, Y), b)
 
 
-def _chot(so, lua=None, ncc="A", ncc_chon=None, hop=False):
+def _chot(so, lua=None, ncc="A", ncc_chon=None, hop=False, kho=("K", "K")):
 	dong = [dict(ten="r1", phieu="YC-1", ma="KEM", xin=5000, cf=1, uom="ML", dvt="ML", kho="K", ngay="2026-12-24", cong_ty="TV"),
 		dict(ten="r2", phieu="YC-2", ma="KEM", xin=1000, cf=1, uom="ML", dvt="ML", kho="K", ngay="2026-12-25", cong_ty="TV")]
+	for d, k in zip(dong, kho):
+		d["kho"] = k
 	if hop:
 		for d in dong:
 			d.update(cf=1000, uom="Hộp")
@@ -134,8 +136,9 @@ def _chot_hai_hang():
 	la("hai đơn, nhà của nhóm trước", (r["cac_don"], [d.supplier for d in don]), (["PO-1", "PO-2"], ["A", "B"]))
 	la("đơn A: 4 hộp 1L giá 100.000", [(x.qty, x.uom, x.rate, x.vgb_hang_mua, x.material_request_item) for x in don[0].items],
 		[(4.0, "Hộp", 100000, X, "r1")])
-	la("đơn B: 2 + 2 hộp 500ml giá 60.000", [(x.qty, x.uom, x.rate, x.vgb_hang_mua, x.material_request_item) for x in don[1].items],
-		[(2.0, "Hộp 500ml", 60000, Y, "r1"), (2.0, "Hộp 500ml", 60000, Y, "r2")])
+	la("đơn B: 4 hộp 500ml giá 60.000 cho hai phiếu", [(x.qty, x.uom, x.rate, x.vgb_hang_mua, x.material_request_item) for x in don[1].items],
+		[(4.0, "Hộp 500ml", 60000, Y, None)])
+	la("phần của từng phiếu", don[1].items[0].vgb_gop_phieu, '[["r1", "YC-1", 1000.0], ["r2", "YC-2", 1000.0]]')
 	la("duyệt đủ hai phiếu", [phieu[p].items[0].sl_duyet for p in ("YC-1", "YC-2")], [5000, 1000])
 	la("tổng đặt theo đơn vị kho", sum(x.qty * x.conversion_factor for d in don for x in d.items), 6000)
 
@@ -154,8 +157,8 @@ def _chot_khac():
 	la("Codex #971: xin theo Hộp 1000, mua hãng hộp 500 số lẻ: đơn ghi 750 ML đúng tiền", (r.get("loi"),
 		[(x.qty, x.uom, x.conversion_factor, x.rate) for x in don[0].items]), (None, [(750.0, "ML", 1.0, 120)]))
 	r, don, _ = _chot([{"ma": "KEM", "sl": 6000}])
-	la("không gửi tên: đơn vị và giá như cũ", [(x.qty, x.uom, x.rate, x.get("vgb_hang_mua")) for x in don[0].items],
-		[(5000.0, "ML", 105, None), (1000.0, "ML", 105, None)])
+	la("không gửi tên: đơn vị và giá như cũ, hai phiếu cùng kho chung một dòng (v1148)", [(x.qty, x.uom, x.rate, x.get("vgb_hang_mua")) for x in don[0].items],
+		[(6000.0, "ML", 105, None)])
 
 
 class _Po(dict):

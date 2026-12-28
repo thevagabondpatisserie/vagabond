@@ -90,7 +90,7 @@ def _tao_form(mon, kb=KB, mv=MV):
 			return []  # v1082: đọc cách gọi khách để bỏ Anh, Chị khỏi tên trên form
 		raise AssertionError("bảng lạ " + dt)
 
-	va = [um.patch.object(hop_thu_khach, "_kiem", lambda: None),
+	va = [um.patch.object(hop_thu_khach, "_kiem", lambda *a, **k: None),
 		um.patch.object(frappe.db, "get_value", lambda *a, **k: Doi(name="HT-1", khach="", sdt="0900000111", ten_hien="Khách")),
 		um.patch.object(frappe.db, "exists", lambda *a, **k: None), um.patch.object(frappe.db, "sql", lambda *a, **k: []),
 		um.patch.object(frappe, "get_all", get_all), um.patch.object(fk, "cau_hinh", lambda c=None: F.doc_cau_hinh("")),
@@ -158,7 +158,7 @@ def _loc():
 	with um.patch.object(tim_kiem, "ten_khop", lambda *a: ["BAWS001"]):
 		la("chỉ ra mã sỉ thì rỗng", hd._loc_ban_le("đối tác")["name"], ["in", ["__khong__"]])
 	hoi = []
-	with um.patch.object(hk, "_kiem", lambda: None), um.patch.object(dem_nhom, "dem_theo", lambda dt, c, loc: hoi.append(loc) or {}), \
+	with um.patch.object(hk, "_kiem", lambda *a, **k: None), um.patch.object(dem_nhom, "dem_theo", lambda dt, c, loc: hoi.append(loc) or {}), \
 			um.patch.object(frappe, "get_all", lambda dt, filters=None, **k: hoi.append(filters) or []), \
 			um.patch.object(hd, "_the_tu_item", lambda rows: []):
 		hd.mon_de_gui()
@@ -187,7 +187,7 @@ def _gui():
 	from vagabond import hop_thu_don as hd, hop_thu_khach as hk
 
 	gui = []
-	with um.patch.object(hk, "_kiem", lambda: None), um.patch.object(hk, "gui_trong_khoa", lambda *a, **k: gui.append(a)), \
+	with um.patch.object(hk, "_kiem", lambda *a, **k: None), um.patch.object(hk, "gui_trong_khoa", lambda *a, **k: gui.append(a)), \
 			um.patch.object(hd, "the_mon_cua", lambda ds: (_ for _ in ()).throw(AssertionError("không được dựng thẻ"))):
 		e = None
 		try:

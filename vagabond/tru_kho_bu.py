@@ -259,7 +259,7 @@ def can_cua(si, kho):
 		si.get("vgb_nvl_ct"))
 
 
-def can_tu_dong(items, packed, kho, ngay=None, ct_luu=None):
+def can_tu_dong(items, packed, kho, ngay=None, ct_luu=None, moc=None):
 	"""Một nguồn cho số cần trừ: dùng cho cả một tờ (can_cua) lẫn cả lô (_dung).
 
 	items: dòng hàng có item_code, stock_qty; packed: thành phần bộ có
@@ -267,6 +267,7 @@ def can_tu_dong(items, packed, kho, ngay=None, ct_luu=None):
 	món không theo dõi tồn (v877, tru_nvl_cong_thuc) khi hoá đơn ghi từ ngày bật.
 	ct_luu: số nguyên liệu công thức đã chốt lúc ghi sổ (ô vgb_nvl_ct); có thì
 	dùng đúng số đó, không đọc lại công thức mặc định hiện tại (Codex #833 P1).
+	moc: ngày bật đã đọc sẵn khi tính cả lô; None thì tự đọc (nút Trừ bù).
 	"""
 	from vagabond.hach_toan_kho import nhu_cau_kho
 	from vagabond.tru_nvl_cong_thuc import can_cong_thuc, doc_luu
@@ -276,7 +277,7 @@ def can_tu_dong(items, packed, kho, ngay=None, ct_luu=None):
 		for p in packed if _la_hang_ton(p.get("item_code"))]
 	chot = doc_luu(ct_luu)
 	if chot is None:
-		chot = can_cong_thuc(items, kho, ngay)
+		chot = can_cong_thuc(items, kho, ngay, moc)
 	tp += [frappe._dict(item_code=ma, warehouse=k, qty=sl) for (ma, k), sl in sorted(chot.items())]
 	return nhu_cau_kho(dong, tp)
 
@@ -699,10 +700,16 @@ def _dung(rows):
 	da_ds = da_tru_nhieu(ten_ds)
 	phieu_ds = _phieu_nhieu(ten_ds)
 	tam, cap_ton = [], set()
+	# v1146: ngày bật đọc một lần cho cả lượt, trước đây mỗi tờ một câu đọc cơ sở dữ liệu.
+	from vagabond.tru_nvl_cong_thuc import moc_ap_dung
+	moc = moc_ap_dung() if rows else ""
+	ma_quay, kho_quay = diem_ban.tra_ma_quay(), {}
 	for r in rows:
-		kho = _kho_diem_ban(r)
+		if r.vgb_quay not in kho_quay:
+			kho_quay[r.vgb_quay] = _kho_diem_ban(r)
+		kho = kho_quay[r.vgb_quay]
 		can = can_tu_dong(items.get(r.name, []), packed.get(r.name, []), kho, r.get("posting_date"),
-			r.get("vgb_nvl_ct")) if kho else {}
+			r.get("vgb_nvl_ct"), moc) if kho else {}
 		cap_ton.update(can)
 		tam.append((r, kho, can, da_ds.get(r.name, {})))
 	ton = _ton(cap_ton)
@@ -717,7 +724,7 @@ def _dung(rows):
 		o = dict(r)
 		o["tt_kho"] = trang_thai_kho(r)
 		o["kho_nay"] = nhan_hoa_don([d["nhan"] for d in dong]) if cint(r.vgb_chua_tru_kho) else ""
-		o["diem"] = diem_ban.ma_theo_quay(r.vgb_quay) or "SALES"
+		o["diem"] = ma_quay(r.vgb_quay) or "SALES"
 		o["ten_diem"] = ten_diem.get(o["diem"], o["diem"])
 		o["kho"] = kho
 		o["dong"] = dong
@@ -761,7 +768,8 @@ def _tap(diem=None, ky=None, tu=None, den=None, tim=None):
 		fields=_O_DS, order_by="posting_date desc, posting_time desc", limit_page_length=0)
 	chon = (diem or "").strip().upper()
 	if chon:
-		ds = [r for r in ds if (diem_ban.ma_theo_quay(r.vgb_quay) or "SALES") == chon]
+		ma_quay = diem_ban.tra_ma_quay()
+		ds = [r for r in ds if (ma_quay(r.vgb_quay) or "SALES") == chon]
 	return _dung(ds)
 
 

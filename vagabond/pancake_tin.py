@@ -17,7 +17,7 @@ from urllib.parse import quote
 import frappe
 from frappe.utils import add_to_date, cint, now_datetime
 
-from vagabond import pancake_tin_thuan as P
+from vagabond import chat_rieng, pancake_tin_thuan as P
 
 GOC = "https://pages.fm/api/public_api"
 KHOA = "vgb_pancake_tin"
@@ -149,8 +149,8 @@ def _tin_cua(trang, tok, ma, tu):
 def _ghi_hoi_thoai(H, kenh, trang, tok, h, doc_tu, tu):
 	"""Đọc và ghi tin của một hội thoại. Trả số tin mới."""
 	lan_dau = False
-	if kenh == "zalo_cn":
-		cu = frappe.db.get_value(H.DT_HT, {"khoa": H.t.khoa_hoi_thoai(kenh, P.ma_kenh(trang), P.ma_khach(h, trang))}, ["name", "khong_nhan", "khach_nhan_cuoi"], as_dict=True)
+	if kenh in ("zalo_cn", P.RIENG):
+		cu = frappe.db.get_value(H.DT_HT, {"khoa": chat_rieng.khoa_ht(kenh, P.ma_kenh(trang), P.ma_khach(h, trang))}, ["name", "khong_nhan", "khach_nhan_cuoi"], as_dict=True)
 		if (cu and cint(cu.khong_nhan)) or _la_nhan_vien(P.so_zalo(h)):
 			return 0
 		lan_dau = not cu
@@ -167,7 +167,7 @@ def _ghi_hoi_thoai(H, kenh, trang, tok, h, doc_tu, tu):
 		return 0
 	n = sum(1 for tin in ds if H.ghi_tin(tin, "Pancake"))
 	if ds:
-		ten = frappe.db.get_value(H.DT_HT, {"khoa": H.t.khoa_hoi_thoai(kenh, ds[0]["ma_kenh"], ds[0]["ma_khach"])})
+		ten = frappe.db.get_value(H.DT_HT, {"khoa": chat_rieng.khoa_ht(kenh, ds[0]["ma_kenh"], ds[0]["ma_khach"])})
 		if ten:
 			frappe.db.set_value(H.DT_HT, ten, "pc_hoi_thoai", str(h["id"])[:140], update_modified=False)
 			_ghi_ho_so(H, ten, P.ho_so(h, dau, trang))
@@ -312,7 +312,7 @@ def _quet_kenh(c, kenh, han):
 			if lien >= 3:
 				raise
 			if not isinstance(e, LoiPancakeTin):
-				loi_gian.ghi("pancake_tin: lỗi xử lý tin %s" % kenh, frappe.get_traceback(), gio=1, fr=frappe)
+				loi_gian.ghi("pancake_tin: lỗi xử lý tin %s" % kenh, _vet_loi(kenh, e), gio=1, fr=frappe)
 			continue
 		frappe.db.commit()
 		frappe.cache().set_value(khoa_ht, doi, expires_in_sec=86400)
@@ -320,6 +320,11 @@ def _quet_kenh(c, kenh, han):
 		_ghi_o(o["moc"], bat_dau)
 		frappe.db.commit()
 	return n
+
+
+def _vet_loi(kenh, e):
+	"""Vết lỗi cho Error Log. Zalo riêng chỉ ghi loại lỗi: vết đầy đủ có thể mang chữ trong tin."""
+	return "Loại lỗi: %s" % type(e).__name__ if kenh == P.RIENG else frappe.get_traceback()
 
 
 def _kenh_dang_nhan(c):
@@ -363,10 +368,10 @@ def quet():
 				frappe.db.rollback()
 				_bao(k, False, str(e))
 				loi_gian.ghi("pancake_tin: chưa lấy được tin %s" % k, str(e), gio=1, fr=frappe)
-			except Exception:
+			except Exception as e:
 				frappe.db.rollback()
 				_bao(k, False, "Hệ thống chưa xử lý được tin Pancake. Báo quản trị hệ thống.")
-				loi_gian.ghi("pancake_tin: lỗi xử lý tin %s" % k, frappe.get_traceback(), gio=1, fr=frappe)
+				loi_gian.ghi("pancake_tin: lỗi xử lý tin %s" % k, _vet_loi(k, e), gio=1, fr=frappe)
 		han_bu = time.monotonic() + TRAN_GIAY_BU
 		for k in ds + muon:
 			try:
@@ -375,7 +380,7 @@ def quet():
 				# Hồ sơ là phần thêm: hỏng thì tin vẫn vào bình thường.
 				frappe.db.rollback()
 				loi_gian.ghi("pancake_tin: chưa lấy được tên khách %s" % k,
-					str(e) if isinstance(e, LoiPancakeTin) else frappe.get_traceback(), gio=6, fr=frappe)
+					str(e) if isinstance(e, LoiPancakeTin) else _vet_loi(k, e), gio=6, fr=frappe)
 	finally:
 		frappe.db.sql("select release_lock(%s)", (khoa[:64],))
 	return n
@@ -430,11 +435,11 @@ def gui(h, chu, tep=None):
 
 @frappe.whitelist(methods=["POST"])
 def thu_ket_noi(kenh=None):
-	"""Nút Thử kết nối Pancake: hỏi hội thoại một ngày qua, không ghi gì. Chỉ quản trị hệ thống."""
+	"""Nút Thử kết nối Pancake: hỏi hội thoại một ngày qua, không ghi gì. Quản trị hệ thống; Zalo riêng thì thêm chủ số Zalo."""
 	from vagabond import hop_thu_khach as H
 
 	H._kiem()
-	if not H._co(H.VAI_KET_NOI):
+	if not (H._co(H.VAI_KET_NOI) or (kenh == P.RIENG and chat_rieng.la_chu(H.cd()))):
 		frappe.throw("Chỉ quản trị hệ thống thử kết nối kênh được.", frappe.PermissionError)
 	if kenh not in P.KENH:
 		frappe.throw("Kênh này không nhận tin qua Pancake.")
@@ -446,4 +451,6 @@ def thu_ket_noi(kenh=None):
 			"until": int(time.time()), "order_by": "updated_at"}, phien="v2").get("conversations") or []
 	except LoiPancakeTin as e:
 		frappe.throw(str(e), title="Chưa nối được Pancake")
+	if kenh == P.RIENG and not chat_rieng.la_chu(H.cd()):
+		return {"ok": 1, "rieng": 1}  # số cuộc chat riêng cũng chỉ chủ biết (Codex #1132)
 	return {"ok": 1, "so": len(ds), "du": 1 if len(ds) >= P.TRANG_HT else 0}

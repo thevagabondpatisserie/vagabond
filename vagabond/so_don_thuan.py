@@ -305,6 +305,24 @@ def nhom_viec(r):
 	return "lay" if ra_diem or (r.get("tu_lay") and r.get("nguon") in KHONG_VAN_DON) else "gan"
 
 
+def cac_o(r):
+	"""Các ô số mà một dòng được đếm và lọc, từ nhom và tt đã chốt. Nơi duy nhất quyết định, màn chỉ đọc r["o"].
+
+	Trả tiền và phân công là hai việc riêng, đơn thiếu cả hai thì nằm ở cả hai ô (anh Việt 28/12/2026 16:36):
+	- chưa ai nhận giao, chưa gắn điểm lấy thì ở Cần phân công dù khách chưa trả;
+	- phân công trước rồi mà tiền chưa về thì vẫn ở Chờ trả tiền, không mất dấu khoản phải đòi. THUẦN."""
+	nhom = r.get("nhom")
+	if nhom in ("xu", "xong", "huy"):
+		return [nhom]
+	v = r.get("vdo") or {}
+	ra = {nhom}
+	if r.get("tt") == "cho_tt":
+		ra.add("tra")
+		if nhom == "tra" and r.get("nguon") not in KHONG_VAN_DON and not (v.get("diem_pickup") or v.get("trang_thai") == "Chờ khách lấy"):
+			ra.add("gan")
+	return [k for k, _ten in NHOM if k in ra]
+
+
 def hen_tu_lay(d):
 	"""Khách hẹn tự lấy hay giao tận nơi, theo ĐƠN chứ không theo người đang chở. Vận đơn lập trước v1134
 	chưa có ô cach_nhan thì đọc theo kênh như cũ. THUẦN."""
@@ -400,7 +418,7 @@ def gop_van_don(rows, ds_vd):
 			for k in ("gio", "dia_chi", "loi_chuc"):
 				if v["dong"].get(k):
 					goc[k] = v["dong"][k]
-			# Khách đổi bánh sau khi đặt: đơn web, đơn chat giữ món lúc khách gửi, vận đơn theo đơn mới nhất (v1161, đơn 101077).
+			# Khách đổi bánh sau khi đặt: đơn web, đơn chat giữ món lúc khách gửi, vận đơn theo đơn mới nhất (v1160, đơn 101077).
 			if v["dong"].get("mon"):
 				goc["mon"] = v["dong"]["mon"]
 			# Khách đổi cách nhận sau khi đặt: đơn web giữ cách nhận lúc khách gửi, vận đơn theo đơn mới nhất.

@@ -336,6 +336,8 @@ def giu_lua_chon(cu, moi):
 import frappe  # noqa: E402
 from frappe.utils import cint, flt, getdate, now_datetime, nowdate  # noqa: E402
 
+from vagabond.doi_nguoi import lam_thay  # noqa: E402
+
 
 def _ho_so():
 	from vagabond import ho_so_tt
@@ -425,6 +427,26 @@ def _so_du_tk_chi():
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "du_chi: so du ngan hang")
 		return None
+
+
+def _so_du_man(doc):
+	"""{so_du, so_du_thieu} cho màn đợt.
+
+	v1149 (anh Việt 28/12/2026): một tài khoản chưa chốt số dư đầu thì tổng là None,
+	mà ô tiền `so_du_mb` lưu None thành 0, nên màn báo số dư 0 đ và "Thiếu" cả đợt.
+	Đợt còn hiệu lực nay đọc số hiện tại, kèm tên tài khoản chưa tính được. Đợt đã
+	chốt hay huỷ giữ số lúc soạn, 0 là không đọc được."""
+	if doc.trang_thai not in TT_SONG:
+		return {"so_du": flt(doc.so_du_mb) or None, "so_du_thieu": []}
+	try:
+		from vagabond import lich_du_chi
+
+		v = lich_du_chi.so_du_kha_dung()
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "du_chi: so du ngan hang")
+		return {"so_du": None, "so_du_thieu": []}
+	so = v["da_biet"]
+	return {"so_du": flt(so) if so is not None else None, "so_du_thieu": v["thieu"]}
 
 
 def dong_dot_giu(tru_ma="", hoa_don=None):
@@ -644,13 +666,13 @@ def _cho_man(doc):
 			"ket_qua": d.ket_qua or "",
 		})
 	so = so_ngay_no_cua({d["ncc"] for d in dong})
-	return {
+	xem_so_du = _xem_so_du()
+	return dict(_so_du_man(doc) if xem_so_du else {"so_du": None, "so_du_thieu": []}, **{
 		"ma": doc.name, "ngay_dot": str(doc.ngay_dot), "trang_thai": doc.trang_thai,
 		"nhan": NHAN.get(doc.trang_thai, doc.trang_thai), "tong_de_nghi": flt(doc.tong_de_nghi),
 		"tong_tra": flt(doc.tong_tra), "tong_gia_han": flt(doc.tong_gia_han),
 		# anh Việt 13/11: Thu mua không biết số dư; chỉ người được xem mục Tài chính thấy.
-		"so_du": (doc.so_du_mb if doc.so_du_mb not in (None, "") else None) if _xem_so_du() else None,
-		"an_so_du": 0 if _xem_so_du() else 1,
+		"an_so_du": 0 if xem_so_du else 1,
 		"nguoi_lap": doc.nguoi_lap, "ten_nguoi_lap": ho._ten_nguoi(doc.nguoi_lap) if doc.nguoi_lap else "",
 		"fin_boi": ho._ten_nguoi(doc.fin_boi) if doc.fin_boi else "", "fin_luc": str(doc.fin_luc or ""),
 		"gd_boi": ho._ten_nguoi(doc.gd_boi) if doc.gd_boi else "", "gd_luc": str(doc.gd_luc or ""),
@@ -659,7 +681,7 @@ def _cho_man(doc):
 		"tra_truoc": tra_truoc_chua_noi({d["ncc"] for d in dong if not d["app"]}),
 		"quyen": {"sua": 1 if (_vai() & ho.VAI_LAP) else 0, "fin": 1 if (_vai() & ho.VAI_FIN) else 0,
 			"gd": 1 if (_vai() & ho.VAI_GD) else 0},
-	}
+	})
 
 
 @frappe.whitelist()
@@ -874,16 +896,9 @@ def _lap_app_thay(nguoi_lap, ncc, ds_dong, ma):
 	nên gọi thẳng thì mọi nhà cung cấp đều hỏng. Đợt đã qua đủ hai cấp duyệt,
 	nên máy lập thay đúng người đã lập đợt rồi trả lại phiên như cũ."""
 	ho = _ho_so()
-	cu = frappe.session.user
-	doi = bool(nguoi_lap) and nguoi_lap != cu
-	if doi:
-		frappe.set_user(nguoi_lap)
-	try:
+	with lam_thay(nguoi_lap):
 		r = ho.tao(ncc=ncc, hoa_don=[{"hoa_don": d["hoa_don"], "so_tien": flt(d["so_tra"])} for d in ds_dong],
 			ghi_chu=ghi_chu_app(ma), gui_luon=0)
-	finally:
-		if doi:
-			frappe.set_user(cu)
 	return r["ma"]
 
 
