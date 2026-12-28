@@ -37901,7 +37901,7 @@ function dsaKhoi(d) {
           var k = i + '-' + j;
           return '<div style="display:flex;gap:11px;padding:11px 0 0;margin-top:11px;border-top:1px solid #f0f2f6">' + anhMon(m.anh) +
             '<div style="flex:1;min-width:0"><div style="font-size:14px">' + h(m.ten || m.ma) + '</div>' +
-            '<div style="font-size:14px"><b>' + money(m.sl) + ' ' + h(m.dvt) + '</b> · ' + money(m.gia) + ' đ' + (m.so_dong > 1 ? ' · gộp ' + m.so_dong + ' dòng, xem lại có trùng không' : '') + '</div>' +
+            '<div style="font-size:14px"><b>' + h(kl(m.sl, m.dvt)) + '</b> · ' + money(m.gia) + ' đ' + (m.so_dong > 1 ? ' · gộp ' + m.so_dong + ' dòng, xem lại có trùng không' : '') + '</div>' +
             (m.hang ? '<div style="font-size:13px;font-weight:700;color:#0B7C93">' + h(m.hang) + '</div>' : '') +
             (m.dan ? '<div style="font-size:13px;color:#4b5563">Dặn: ' + h(m.dan) + '</div>' : '') +
             (m.link && m.loai ? '<div style="font-size:13px">Chọn phân loại: <b>' + h(m.loai) + '</b></div>' : '') +
@@ -37977,9 +37977,9 @@ async function scrDonMuaXem() {
         (m.hang ? '<div style="font-size:13px;font-weight:700;color:#0B7C93;word-break:break-word">' + h(m.hang) + '</div>' : '') + hdmDong(m) +
         nhkGiao({ giao: m.giao, dan: m.dan }) +
         (khoNhan.length > 1 && m.kho ? '<div style="font-size:13px;font-weight:700">Giao về ' + h(m.kho) + '</div>' : '') +
-        '<div style="color:#5a6070;font-size:13px">đặt ' + money(m.sl) + ' ' + h(m.dvt || '') +
-        ' · đã nhận ' + money(m.da_nhan) +
-        (m.con_lai > 0.0001 ? ' · <b style="color:#b45309">còn ' + money(m.con_lai) + '</b>' : '') +
+        '<div style="color:#5a6070;font-size:13px">đặt ' + h(kl(m.sl, m.dvt)) +
+        ' · đã nhận ' + h(kl(m.da_nhan, m.dvt)) +
+        (m.con_lai > 0.0001 ? ' · <b style="color:#b45309">còn ' + h(kl(m.con_lai, m.dvt)) + '</b>' : '') +
         ' · ' + money(m.gia) + ' đ</div></div>' +
         '<b style="white-space:nowrap">' + money(m.tien) + '</b></div>';
     }).join('') +
