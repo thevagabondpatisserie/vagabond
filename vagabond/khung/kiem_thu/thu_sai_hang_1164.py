@@ -129,6 +129,8 @@ def _sua_don():
 			um.patch.object(sd.frappe, "get_doc", lambda *a, **k: _Dm(name="PO-1", supplier="A", items=[r])), \
 			um.patch.object(th, "lua_chon", lambda m: {"TRA-F": [_o(F, 190), dict(_o("Tên nhà khác", 5), ncc="B")]}):
 		la("hộp sửa chỉ đưa tên của đúng nhà cung cấp, giá theo Kg", [(x["ten"], x["gia"]) for x in sd.xem("PO-1", "R1")["hang"]], [(F, 190000.0)])
+		with um.patch.object(th, "lua_chon", lambda m: {"TRA-F": [dict(_o(F, 190), gia=33.3333 / 1000)]}):
+			la("giá nhiều số lẻ: máy chủ không làm tròn trước (Codex #1162)", sd.xem("PO-1", "R1")["hang"][0]["gia"], 33.3333)
 		ax = lambda *t: [_Dm(charge_type=k, account_head=tk, rate=m, included_in_print_rate=g, add_deduct_tax="Add") for k, tk, m, g in t]  # noqa: E731
 		for ten, thue, rieng, mong in (
 				("chưa gồm VAT", ax(("On Net Total", "1331", 8, 0)), "", (0, 190000.0)),
@@ -152,7 +154,7 @@ def _sua_chan():
 			("đã đóng", _sua(1, F, status="Closed"), "đã đóng"), ("giá 0", _sua(0, F), "lớn hơn 0"), ("giá chữ", _sua("x", F), "lớn hơn 0"),
 			("giá vô hạn", _sua("inf", F), "lớn hơn 0"), ("tên bịa", _sua(1, "Bịa"), "không còn trong danh sách"),
 			("tên của nhà cung cấp khác", _sua(1, "Tên nhà khác"), "không còn trong danh sách"),
-			("người khác vừa sửa giá", _sua(1, F, cu=250000), "vừa có người sửa"), ("người khác vừa đổi tên", _sua(1, F, hang=F), "vừa có người sửa")):
+			("người khác vừa sửa giá", _sua(1, F, cu=250000), "vừa có người sửa"), ("người khác vừa sửa phần lẻ", _sua(1, F, cu=300000.004), "vừa có người sửa"), ("người khác vừa đổi tên", _sua(1, F, hang=F), "vừa có người sửa")):
 		dung("%s: %s" % (ten, kq[0]), co in kq[0] and "ghi" not in kq[2])
 	la("chưa nối gì thì sửa được, nháp cũng vậy", [sd.ly_do_khoa({"docstatus": x, "status": "Draft"}, []) for x in (0, 1)], ["", ""])
 

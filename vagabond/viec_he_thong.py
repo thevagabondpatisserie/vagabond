@@ -145,6 +145,16 @@ def ket_qua_moi(cu, con, bay_gio):
 	return None if cu and cu.get("trang_thai") == "Không làm được" else "Chưa làm"
 
 
+def da_chot(cu):
+	"""THUẦN: lượt này máy đã ghi kết quả cuối chưa. cu: {mã việc: dòng đã có}. Dòng Không làm được nhân viên báo giữa ca chưa
+	phải kết quả cuối (hạn trùng giờ báo); ghi_ket_qua đẩy hạn tới lúc ghi thì mới là đã chốt (Codex #1161)."""
+	for v in cu.values():
+		luc, han = _ra_luc(v.get("luc_xong")), _ra_luc(v.get("han_den"))
+		if v.get("trang_thai") != "Không làm được" or not luc or not han or han > luc:
+			return True
+	return False
+
+
 def cau_con_sot(ds):
 	"""THUẦN: dòng Còn sót trong thông báo Ra ca gửi quản lý, rỗng khi xong hết."""
 	ten = []
@@ -176,6 +186,19 @@ def _boi_canh(r, user, bay_gio):
 	from vagabond import xuat_kho
 	return frappe._dict(user=user, nv=r.get("nhan_vien"), bo_phan=str(r.get("bo_phan") or ""), diem=r.get("diem") or "", ngay=str(r.get("ngay"))[:10],
 		nay=str(bay_gio)[:10], bay_gio=bay_gio, vao=_ra_luc(r.get("vao_luc")), kho=xuat_kho._kho_phu_trach(user), vai=set(frappe.get_roles(user)))
+
+
+def _mo(loai, ds):
+	"""THUẦN: đường mở của một việc. Một phiếu thì mở thẳng, nhiều phiếu thì gửi đủ các phiếu máy đang đếm cho người ta chọn:
+	danh sách của màn chung lọc theo ngày, loại phiếu hay số dòng riêng nên có thể thiếu (Codex #1161).
+	ds: [{ma, ten, ngay, phu}], dòng mở màn khác với loai thì có loai riêng."""
+	if len(ds) == 1:
+		return {"loai": ds[0].get("loai") or loai, "ma": ds[0]["ma"]}
+	return {"loai": loai, "ma": "", "ds": ds} if ds else {"loai": loai, "ma": ""}
+
+
+def _dong_mo(ten, d, ngay="", phu="", ma_hien=""):
+	return {"ma": d.name, "ten": "%s %s" % (ten, ma_hien or d.name), "ngay": str(ngay or "")[:10], "phu": phu or ""}
 
 
 def _la_bp(b, ten):
@@ -231,20 +254,22 @@ def _nhan_hang(b, tu):
 		return None
 	moc = b.bay_gio - datetime.timedelta(hours=tin_kho.GIO_CHUA_NHAN_TU)
 	loc = {"docstatus": 1, "purpose": xuat_kho.LOAI["chuyen"], "to_warehouse": ["in", kho], "vgb_huy": ["!=", 1]}
-	con = frappe.get_all("Stock Entry", filters=dict(loc, creation=[">=", tu], vgb_nhan_tt=["is", "not set"], **{tin_kho.MOC_GHI_SO: ["<=", moc]}),
-		pluck="name", order_by="creation asc", limit_page_length=0)
+	ds = frappe.get_all("Stock Entry", filters=dict(loc, creation=[">=", tu], vgb_nhan_tt=["is", "not set"], **{tin_kho.MOC_GHI_SO: ["<=", moc]}),
+		fields=["name", "posting_date", "from_warehouse"], order_by="creation asc", limit_page_length=0)
+	con = [d.name for d in ds]
 	co = frappe.db.count("Stock Entry", dict(loc, vgb_nhan_boi=b.user, vgb_nhan_luc=[">=", b.vao or b.nay + " 00:00:00"]))
-	return {"con": con, "mo": {"loai": "nhan_hang", "ma": con[0] if len(con) == 1 else ""}} if con or co else None
+	return {"con": con, "mo": _mo("nhan_hang", [_dong_mo("Phiếu chuyển", d, d.posting_date, d.from_warehouse) for d in ds])} if con or co else None
 
 
 def _giao_hang(b, tu):
 	ds = frappe.get_all("Van Don", filters={"shipper": b.user, "ngay_giao": ["between", [str(tu)[:10], b.nay]], "la_dieu_chuyen": ["!=", 1]},
-		fields=["name", "trang_thai", "ngay_giao", "creation"], limit_page_length=0)
+		fields=["name", "trang_thai", "ngay_giao", "creation", "ma_don", "khach"], order_by="ngay_giao asc", limit_page_length=0)
 	# Đơn giao đúng ngày bật thì xét cả giờ lập: đơn có từ trước lúc bật không tính (Codex #1157). Đơn đặt trước mà giao từ
 	# hôm sau trở đi thì vẫn là việc phát sinh sau lúc bật.
 	ds = [d for d in ds if str(d.ngay_giao) > str(tu)[:10] or _ra_luc(d.creation) >= _ra_luc(tu)]
 	con = [d.name for d in ds if d.trang_thai == "Đang giao"]
-	return {"con": con, "mo": {"loai": "giao_hang"}} if con or any(str(d.ngay_giao) == b.nay for d in ds) else None
+	return {"con": con, "mo": _mo("giao_hang", [_dong_mo("Đơn", d, d.ngay_giao, d.khach, d.ma_don)
+		for d in ds if d.trang_thai == "Đang giao"])} if con or any(str(d.ngay_giao) == b.nay for d in ds) else None
 
 
 def _dem_nhap(b, tu):
@@ -252,13 +277,14 @@ def _dem_nhap(b, tu):
 		return None
 	from vagabond.don_mua_cho import _loc_pn_song
 
-	ds = frappe.db.sql("""select distinct pr.name, pr.docstatus from `tabPurchase Receipt` pr left join `tabPurchase Receipt Item` i on i.parent = pr.name
+	ds = frappe.db.sql("""select distinct pr.name, pr.docstatus, pr.posting_date, pr.supplier_name from `tabPurchase Receipt` pr left join `tabPurchase Receipt Item` i on i.parent = pr.name
 		where ifnull(pr.is_return, 0) = 0""" + _loc_pn_song() + """ and pr.creation >= %(tu)s and pr.posting_date <= %(nay)s
 			and (pr.docstatus = 0 or (pr.docstatus = 1 and pr.posting_date = %(nay)s))
 			and i.warehouse in %(kho)s order by pr.name""",
 		{"tu": tu, "nay": b.nay, "kho": tuple(b.kho)}, as_dict=True)
 	con = [d.name for d in ds if not d.docstatus]
-	return {"con": con, "mo": {"loai": "nhap_kho", "ma": con[0] if len(con) == 1 else ""}} if ds else None
+	return {"con": con, "mo": _mo("nhap_kho", [_dong_mo("Phiếu nhập", d, d.posting_date, d.supplier_name)
+		for d in ds if not d.docstatus])} if ds else None
 
 
 def _soan_hang(b, tu):
@@ -266,9 +292,10 @@ def _soan_hang(b, tu):
 		return None
 	ds = frappe.get_all("Material Request", filters={"docstatus": 1, "material_request_type": "Material Transfer", "set_from_warehouse": ["in", b.kho],
 		"creation": [">=", tu], "schedule_date": ["<=", b.nay], "status": ["not in", ["Stopped", "Cancelled"]]},
-		fields=["name", "status", "schedule_date"], order_by="schedule_date asc", limit_page_length=0)
+		fields=["name", "status", "schedule_date", "set_warehouse"], order_by="schedule_date asc", limit_page_length=0)
 	con = [d.name for d in ds if d.status in CHO_SOAN]
-	return {"con": con, "mo": {"loai": "chuyen_kho", "ma": con[0] if len(con) == 1 else ""}} if con or any(str(d.schedule_date) == b.nay for d in ds) else None
+	return {"con": con, "mo": _mo("chuyen_kho", [_dong_mo("Yêu cầu", d, d.schedule_date, d.set_warehouse)
+		for d in ds if d.status in CHO_SOAN])} if con or any(str(d.schedule_date) == b.nay for d in ds) else None
 
 
 CHO_SOAN = ("Pending", "Partially Ordered")
@@ -281,9 +308,12 @@ def _xuat_nhap(b, tu):
 	if not b.kho or not xuat_kho.VAI_DUYET & b.vai:
 		return None
 	loc = {"purpose": ["in", ["Material Issue", "Material Transfer"]], "from_warehouse": ["in", b.kho], "vgb_huy": ["!=", 1]}
-	con = frappe.get_all("Stock Entry", filters=dict(loc, docstatus=0, creation=[">=", tu]), pluck="name", order_by="creation asc", limit_page_length=0)
+	ds = frappe.get_all("Stock Entry", filters=dict(loc, docstatus=0, creation=[">=", tu]), fields=["name", "purpose", "posting_date", "to_warehouse"],
+		order_by="creation asc", limit_page_length=0)
+	con = [d.name for d in ds]
 	co = frappe.db.count("Stock Entry", dict(loc, docstatus=1, posting_date=b.nay, modified_by=b.user))
-	return {"con": con, "mo": {"loai": "xuat_kho", "ma": con[0] if len(con) == 1 else ""}} if con or co else None
+	return {"con": con, "mo": _mo("xuat_kho", [_dong_mo("Chuyển kho" if d.purpose == "Material Transfer" else "Xuất kho", d, d.posting_date, d.to_warehouse)
+		for d in ds])} if con or co else None
 
 
 def _khach_cho(b, tu):
@@ -312,7 +342,8 @@ def _thu_mua(b, tu):
 	mr = sorted({d["phieu"] for d in gom_mua.dong_cho_gom()})
 	mr = frappe.get_all("Material Request", filters={"name": ["in", mr or [""]], "creation": [">=", tu], "schedule_date": ["<", b.nay]}, pluck="name")
 	po = _don_mua_no(creation=[">=", tu], schedule_date=["<", b.nay])
-	return {"con": mr + po, "mo": {"loai": "don_mua", "ma": po[0]} if len(po) == 1 and not mr else {"loai": "gom_mua" if mr else "don_mua_ds"}}
+	ds = [{"loai": "gom_mua", "ma": "", "ten": "Gom yêu cầu mua", "ngay": "", "phu": "%d yêu cầu quá ngày cần" % len(mr)}] if mr else []
+	return {"con": mr + po, "mo": _mo("don_mua", ds + [{"ma": x, "ten": "Đơn mua %s" % x, "ngay": "", "phu": "quá hẹn, chưa nhập đủ"} for x in po])}
 
 
 PO_CHO = ("To Receive", "To Receive and Bill")
@@ -389,7 +420,7 @@ def _da_ghi(dong):
 	Ra ca lại đóng cả ca sau (Codex #1157). Trùng việc thì ca sau thắng."""
 	thu_tu = {r.get("name"): i for i, r in enumerate(dong)}
 	ds = frappe.get_all(_dt().DT, filters={"cau_hinh": MA_CH, "lich_ca": ["in", list(thu_tu)]},
-		fields=["name", "lich_ca", "ma_viec", "trang_thai", "ly_do", "xet", "diem_qly", "gia_tri"], limit_page_length=0)
+		fields=["name", "lich_ca", "ma_viec", "trang_thai", "ly_do", "xet", "diem_qly", "gia_tri", "han_den", "luc_xong"], limit_page_length=0)
 	return {v.ma_viec: v for v in sorted(ds, key=lambda v: thu_tu.get(v.lich_ca, 0))}
 
 
@@ -467,6 +498,9 @@ def ghi_ket_qua(dong, cd, user=None, bay_gio=None, co=None):
 			gt.update(_nguoi_xong(r, bay_gio) if tt == _dt().XONG else CHUA_XONG)
 			_luu(r, ma, gt, cu.get(ma), bay_gio)
 			n += 1
+		for v in cu.values():
+			if v.trang_thai == _dt().KHONG:
+				frappe.db.set_value(_dt().DT, {"name": v.name, "trang_thai": _dt().KHONG}, "han_den", bay_gio, update_modified=False)
 	except Exception as e:
 		if chet_giao_dich(e):
 			raise
@@ -530,7 +564,7 @@ def quet(chi_ma=None, bay_gio=None):
 		return n
 	for r in cc.dong_lich({"ngay": ["between", [bg.date() - datetime.timedelta(days=1), bg.date()]], "trang_thai": cc.DA_GUI}, chi_ma):
 		_bd, kt = cc.khung_ca(r.ngay, r.gio_vao, r.gio_ra)
-		if not r.vao_luc or r.ra_luc or bg < kt + datetime.timedelta(hours=QUEN_RA_GIO) or _da_ghi([r]):
+		if not r.vao_luc or r.ra_luc or bg < kt + datetime.timedelta(hours=QUEN_RA_GIO) or da_chot(_da_ghi([r])):
 			continue
 		user = frappe.db.get_value(hs_m.DT, {"nhan_vien": r.nhan_vien, "nguoi_dung": ["is", "set"]}, "nguoi_dung")
 		if user:

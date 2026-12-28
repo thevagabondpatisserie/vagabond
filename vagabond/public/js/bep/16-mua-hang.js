@@ -394,11 +394,13 @@ function dsaHopLink(d, m) {
    Hộp dùng chung cho dòng đơn mua và Gom yêu cầu mua, không phải màn mới. o = { ten, dvt, gia, gom, hang: tên đang
    ghi hoặc null khi chỉ sửa giá, lua: [{ten, gia, ngay, khac_hang}], luu: async (giá, tên) }. */
 function sgHop(o) {
-  var hang = o.hang, dangGui = false, coHang = o.hang != null;
+  /* Ô chỉ hiện hai số lẻ. goc giữ giá đủ số lẻ: người dùng không gõ lại thì gửi đúng giá đó, không gửi số đã làm tròn (Codex #1161). */
+  var hang = o.hang, dangGui = false, coHang = o.hang != null, goc = o.gia > 0 ? o.gia : 0;
+  function hien(g) { return Math.round(g * 100) / 100; }
   var k = hopKhung(coHang ? 'Sửa giá, tên hàng' : 'Sửa giá mua', '<div style="font-size:14.5px;font-weight:700;line-height:1.45;margin-bottom:12px">' + h(o.ten) + '</div>' +
     (coHang ? '<div style="font-size:14px;font-weight:700">Tên hàng nhà cung cấp</div><button type="button" data-sgten style="display:flex;gap:8px;align-items:center;width:100%;min-height:48px;margin:6px 0 14px;padding:8px 12px;border:1.5px solid #d7dce5;border-radius:11px;background:#fff;font:inherit;font-size:15px;text-align:left"></button>' : '') +
     '<label for="sgGia" style="font-size:14px;font-weight:700">Giá mỗi ' + h(o.dvt) + (o.gom ? ', đã gồm VAT' : ', chưa VAT') + '</label>' +
-    '<input class="tin" id="sgGia" type="text" data-oso="1" inputmode="decimal" autocomplete="off" value="' + (o.gia > 0 ? Math.round(o.gia * 100) / 100 : '') + '" style="width:100%;height:48px;font-size:17px;text-align:right;margin:6px 0 8px;padding:0 12px">' +
+    '<input class="tin" id="sgGia" type="text" data-oso="1" inputmode="decimal" autocomplete="off" value="' + (goc ? hien(goc) : '') + '" style="width:100%;height:48px;font-size:17px;text-align:right;margin:6px 0 8px;padding:0 12px">' +
     '<div data-sgloi role="alert" style="color:#b3261e;font-size:14px;font-weight:700;line-height:1.45"></div>',
     '<button class="btn gh" data-sgthoi style="flex:1;margin:0">Thôi</button><button class="btn" data-sgluu style="flex:2;margin:0">Lưu</button>');
   var gia = k.box.querySelector('#sgGia'), loi = k.box.querySelector('[data-sgloi]');
@@ -415,11 +417,12 @@ function sgHop(o) {
       if (c == null || c === '') return;
       var x = c === 'khong' ? null : o.lua[+c];
       hang = x ? x.ten : '';
-      if (x && x.gia > 0) gia.value = String(Math.round(x.gia * 100) / 100);
+      if (x && x.gia > 0) { goc = x.gia; gia.value = String(hien(goc)); }
       return veTen();
     }
     if (!e.target.closest('[data-sgluu]')) return;
     var v = Number(gia.value);
+    if (goc && v === hien(goc)) v = goc;
     if (!(v > 0)) { loi.textContent = 'Gõ giá mua lớn hơn 0.'; return; }
     dangGui = true; loi.textContent = '';
     try { await o.luu(v, hang); }

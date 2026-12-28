@@ -99,7 +99,7 @@ def xem(don, dong):
 		frappe.throw(vi)
 	r = _dong(d, dong)
 	he_so = 0 if _ngoai_te(d) else flt(r.conversion_factor) * (he_so_gom(d.get("taxes"), r.get("item_tax_rate")) or 0)
-	return {"gom": int(gia_gom_thue(d.get("taxes"))), "hang": [{"ten": o["ten"], "gia": flt(o["gia"] * he_so, 2), "ngay": o["ngay"],
+	return {"gom": int(gia_gom_thue(d.get("taxes"))), "hang": [{"ten": o["ten"], "gia": flt(o["gia"] * he_so, 6), "ngay": o["ngay"],
 		"khac_hang": o["khac_hang"]} for o in _lua(d, r)]}
 
 
@@ -118,7 +118,7 @@ def sua(don, dong, gia, ten="", gia_cu=None, ten_cu=""):
 	if moi is None:
 		frappe.throw("Giá mua chưa đúng, gõ số lớn hơn 0.")
 	cu, hang_cu = flt(r.rate), str(r.get(th.O_HANG) or "")
-	if gia_cu is not None and abs(flt(gia_cu) - cu) > 0.01 or th.khoa(ten_cu) != th.khoa(hang_cu):
+	if gia_cu is not None and abs(flt(gia_cu) - cu) > 1e-6 or th.khoa(ten_cu) != th.khoa(hang_cu):
 		frappe.throw("Dòng này vừa có người sửa. Tải lại màn rồi sửa lại.")
 	ten = str(ten or "").strip()
 	if th.khoa(ten) == th.khoa(hang_cu):

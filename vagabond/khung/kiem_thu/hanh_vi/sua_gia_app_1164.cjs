@@ -16,13 +16,13 @@ async function bam(m, chon) {
 function goLai(m, chu) { const o = m.o('sgGia'); o.value = ''; m.phim(o, chu); }
 
 async function donMua() {
-  const xemPo = khoa => ({ name: 'PO-MAU', ncc: 'A', ten_ncc: 'Nhà mẫu', ngay: '2026-11-20', hen: '2026-11-21', da_nhan: 0, da_hoa_don: 0, con_nhan: 2, so_mon_con: 1,
+  const xemPo = (khoa, giaDong) => ({ name: 'PO-MAU', ncc: 'A', ten_ncc: 'Nhà mẫu', ngay: '2026-11-20', hen: '2026-11-21', da_nhan: 0, da_hoa_don: 0, con_nhan: 2, so_mon_con: 1,
     docstatus: 1, nhom: 'cho_nhan', tre_ngay: 0, khoa_sua: khoa, tong_hang: 600000, thue: 48000, tong: 648000, ho_so: [], lich_su_nhan: [], phieu_nhap: [], hoa_don: [], gui_thu: {},
     thue_dong: { chon: '8%', nhan: '8%', tien: 48000, phi: 0, thieu: 0, gom: 0 },
     mon: [{ dong: 'R0', ma: 'DUONG', ten: 'Đường mẫu', hang: '', sl: 1, dvt: 'Kg', gia: 1000, tien: 1000, da_nhan: 0, con_lai: 1, thue: '', kho: 'Kho mẫu' },
-      { dong: 'R1', ma: 'TRA', ten: 'Trà F50', hang: M, sl: 2, dvt: 'Kg', gia: 324000, tien: 648000, da_nhan: 0, con_lai: 2, thue: '', kho: 'Kho mẫu' }] });
-  const mo = async (khoa, gia = 205200) => {
-    const m = moApp({ 'vagabond.mua_hang.xem_po': xemPo(khoa), 'vagabond.sua_don_mua.sua': { ok: 1, doi: 1 },
+      { dong: 'R1', ma: 'TRA', ten: 'Trà F50', hang: M, sl: 2, dvt: 'Kg', gia: giaDong || 324000, tien: 648000, da_nhan: 0, con_lai: 2, thue: '', kho: 'Kho mẫu' }] });
+  const mo = async (khoa, gia = 205200, giaDong) => {
+    const m = moApp({ 'vagabond.mua_hang.xem_po': xemPo(khoa, giaDong), 'vagabond.sua_don_mua.sua': { ok: 1, doi: 1 },
       'vagabond.sua_don_mua.xem': { gom: 1, hang: [{ ten: M, gia: 324000, ngay: '2026-11-01', khac_hang: 1 }, { ten: F, gia, ngay: '2026-11-02', khac_hang: 0 }] } });
     m.chay('poXem = "PO-MAU"; go(scrDonMuaXem)'); await nghi();
     return m;
@@ -59,6 +59,17 @@ async function donMua() {
   assert.equal(m.o('sgGia')._v, '324.000');
   await bam(m, '[data-sgluu]');
   assert.deepEqual(m.gui('vagabond.sua_don_mua.sua').map(a => [a.gia, a.ten]), [[324000, F]]);
+  /* Giá nhiều số lẻ: ô chỉ hiện hai số lẻ, không gõ lại thì gửi đúng giá gốc; chọn tên cũng vậy; gõ thì gửi số đã gõ (Codex #1161). */
+  m = await mo('', 33.3333);
+  await bam(m, '[data-sgdong="R1"]'); await bam(m, '[data-sgten]'); await bam(m, '[data-hc="1"]');
+  assert.equal(m.o('sgGia')._v, '33,33');
+  await bam(m, '[data-sgluu]');
+  await bam(m, '[data-sgdong="R1"]'); await bam(m, '[data-sgten]'); await bam(m, '[data-hc="1"]');
+  goLai(m, '33,34'); await bam(m, '[data-sgluu]');
+  assert.deepEqual(m.gui('vagabond.sua_don_mua.sua').map(a => a.gia), [33.3333, 33.34]);
+  m = await mo('', 1, 33.3333);
+  await bam(m, '[data-sgdong="R1"]'); await bam(m, '[data-sgten]'); await bam(m, '[data-hc="khong"]'); await bam(m, '[data-sgluu]');
+  assert.deepEqual(m.gui('vagabond.sua_don_mua.sua').map(a => a.gia), [33.3333], 'chỉ bỏ tên hàng thì giá giữ nguyên');
   /* Đơn khoá: không có nút, có lý do. */
   m = await mo('Đơn đã có phiếu nhập PN-MAU.');
   assert(!m.nut('[data-sgdong]') && /PN-MAU/.test(m.tl.body.innerHTML));
