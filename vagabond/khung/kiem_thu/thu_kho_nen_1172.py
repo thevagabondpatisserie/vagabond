@@ -208,7 +208,7 @@ def _dong(ma, sl):
 def _xuat_huy():
 	sau = {("A", "K"): LUC + datetime.timedelta(days=1)}
 	d = Phieu([_dong("A", 3), _dong("B", 1)])
-	r, _bo = _ghi_huy(d, sau)
+	r, _bo = _ghi_huy(d, sau, bo_mon_da_dem=0)
 	la("lần đầu chỉ hỏi, chưa ghi", (r["hoi"], r["het"], len(r["mon"]), d.ghi_so, len(d.items)), (1, 0, 1, 0, 2))
 	r, _bo = _ghi_huy(d, sau, bo_mon_da_dem=1)
 	la("đồng ý: ghi phần còn lại", (r["ok"], d.ghi_so, [x.item_code for x in d.items]), (1, 1, ["B"]))
@@ -264,3 +264,53 @@ def _viec_nhap():
 		ra = v._viec_nhap_kho({list(v.VAI_KHO)[0]}, ["K"])
 	la("đủ phiếu của kho mình", [x["ma"] for x in ra], ["P070", "P072", "P073", "P074"])
 	la("không lấy phiếu đã bỏ", bat["filters"].get("vgb_huy"), ["!=", 1])
+
+
+@ca("v1172 nhận hàng nhập máy muộn: chỉ hỏi khi lần kiểm kê gần đây đã thấy dư đúng món đang nhận")
+def _gio_ve():
+	from vagabond import nhan_hang
+	h = datetime.timedelta(hours=1)
+	k = ("A", "K")
+	la("dư đủ số nhận", moc_dem.lan_dem_thua({k: 10}, [("A", "K", LUC, 10)]), {k: LUC})
+	la("dư quá nửa vẫn hỏi: bếp đã lấy bớt trước khi đếm", moc_dem.lan_dem_thua({k: 10}, [("A", "K", LUC, 6)]), {k: LUC})
+	la("khớp sổ, thiếu, dư lẻ, kho khác thì không hỏi",
+		moc_dem.lan_dem_thua({k: 10}, [("A", "K", LUC, 0), ("A", "K", LUC, -10), ("A", "K", LUC, 1), ("A", "KHAC", LUC, 10)]), {})
+	la("hai lần dư: lấy lần đầu", moc_dem.lan_dem_thua({k: 10}, [("A", "K", LUC + h, 10), ("A", "K", LUC, 9)]), {k: LUC})
+	r = D(doctype="Purchase Receipt Item", item_code="A", item_name="Bơ", warehouse="K", conversion_factor=1000, purchase_order="PO1", parent="PR1")
+	nhan = []
+
+	def thua(n, tu):
+		nhan.append(n)
+		return {k: LUC}
+
+	def goi(tl, ngay_dat="2026-12-18"):
+		with patch.object(moc_dem, "dem_thua_gan_day", thua), patch.object(frappe, "get_all", lambda *a, **kk: [ngay_dat]), \
+				patch.object(nhan_hang, "nowdate", lambda: "2026-12-21"), patch.object(nhan_hang, "add_days", lambda a, b: "2026-12-14"):
+			return nhan_hang._gio_ve([(r, 2), (r, 1)], tl)
+	hoi, luc = goi("hoi")
+	la("hỏi, chưa đặt giờ", (hoi["luc"], len(hoi["mon"]), luc), ("09:00 20/12", 1, None))
+	la("số nhận quy về đơn vị kho, cộng hai dòng", nhan, [{k: 3000.0}])
+	la("về trước: ghi trước lần đếm một phút", goi("truoc"), (None, LUC - datetime.timedelta(minutes=1)))
+	la("về sau, app cũ không gửi: ghi như thường", (goi("sau"), goi(None)), ((None, None), (None, None)))
+	la("đếm trước ngày đặt đơn thì dư vì lý do khác", goi("hoi", "2026-12-21"), (None, None))
+
+
+@ca("v1172 app bản cũ ghi sổ phiếu huỷ có món đã kiểm kê: báo lỗi rõ, không im lặng trả câu hỏi")
+def _app_cu():
+	sau = {("A", "K"): LUC + datetime.timedelta(days=1)}
+	d = Phieu([_dong("A", 3)])
+	dung("báo tải lại app", "Tải lại app" in _nem(lambda: _ghi_huy(d, sau)) and not d.ghi_so)
+
+
+@ca("v1172 tab Chờ nhận và ô Nhập kho: bỏ phiếu đã huỷ, phiếu của đơn đã đóng, giữ phiếu còn lại")
+def _cho_nhan():
+	from vagabond import nhan_hang
+	bat = {}
+
+	def get_all(dt, **k):
+		bat.update(k["filters"])
+		return ["P1", "P2", "P3"]
+	with patch.object(nhan_hang, "_kiem_quyen", lambda: None), patch.object(frappe, "get_all", get_all), \
+			patch.object(nhan_du, "co_o", lambda *a: True), patch.object(nhan_du, "phieu_het_don", lambda x: {"P2"}):
+		la("còn hai", nhan_hang.phieu_cho_nhan(), ["P1", "P3"])
+	la("loại phiếu trả và phiếu đã huỷ", (bat["is_return"], bat["vgb_huy"]), (0, ["!=", 1]))

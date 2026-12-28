@@ -4,7 +4,7 @@
 Số đếm đã phản ánh lượng hàng đó, nên ghi thêm vào hôm nay là tính hai lần. Cả tiệm chỉ có một
 chỗ trả lời câu "món này ở kho này đã đếm sau lúc đó chưa" là tệp này. Nơi dùng:
 trừ bù hoá đơn (tru_kho_bu), hoá đơn đổi ngày (hach_toan_kho), ghi sổ xuất huỷ (xuat_kho),
-duyệt phần giao dư (nhan_du). Máy ghi sản xuất ban đêm có phép riêng vì phải tách một mẻ
+duyệt phần giao dư (nhan_du), nhận hàng nhập máy muộn (nhan_hang). Máy ghi sản xuất ban đêm có phép riêng vì phải tách một mẻ
 thành hai phần quanh lần đếm (may_ghi_sx).
 
 Đọc cả hai nguồn: sổ kho của Stock Reconciliation, và Phiếu kiểm kê đã ghi sổ. Chỉ đọc sổ kho
@@ -14,6 +14,7 @@ thì sót món đếm KHỚP sổ, vì ERPNext bỏ dòng không đổi khỏi p
 import datetime
 
 import frappe
+
 
 def _gio(v):
 	"""Thời điểm từ datetime, date hoặc chuỗi "ngày giờ" của MariaDB (giờ có thể một chữ số). THUẦN."""
@@ -69,6 +70,32 @@ def dem_sau(cap, luc_di):
 		if x:
 			ra[k] = x
 	return ra
+
+
+def lan_dem_thua(nhan, dem):
+	"""{(mã, kho): lần đếm đầu tiên thấy DƯ từ nửa số vừa nhận trở lên}. THUẦN.
+
+	nhan: {(mã, kho): số nhận theo đơn vị kho}; dem: [(mã, kho, thời điểm, dư)]. Kho đếm khớp sổ
+	hay chỉ dư vài lẻ thì chuyến hàng chưa nằm trong kho lúc đếm: không hỏi, để khỏi hỏi oan mỗi
+	sáng ở kho đếm hằng ngày."""
+	ra = {}
+	for ma, kho, luc, du in sorted(dem or [], key=lambda x: x[2]):
+		can = (nhan or {}).get((ma, kho)) or 0
+		if can > 0 and du >= can / 2 and (ma, kho) not in ra:
+			ra[(ma, kho)] = luc
+	return ra
+
+
+def dem_thua_gan_day(nhan, tu):
+	"""lan_dem_thua đọc từ phiếu điều chỉnh kiểm kê đã ghi sổ từ `tu`."""
+	nhan = {k: v for k, v in (nhan or {}).items() if k[0] and k[1] and v > 0}
+	if not nhan:
+		return {}
+	ds = frappe.db.sql("""select i.item_code, i.warehouse, timestamp(s.posting_date, s.posting_time), i.qty - ifnull(i.current_qty, 0)
+		from `tabStock Reconciliation Item` i join `tabStock Reconciliation` s on s.name = i.parent
+		where s.docstatus = 1 and s.posting_date >= %(tu)s and i.item_code in %(ma)s and i.warehouse in %(kho)s""",
+		{"tu": str(tu)[:10], "ma": tuple(sorted({m for m, _k in nhan})), "kho": tuple(sorted({k for _m, k in nhan}))})
+	return lan_dem_thua(nhan, [(m, k, _gio(luc), float(du or 0)) for m, k, luc, du in ds if luc])
 
 
 def luc_ban(hd):

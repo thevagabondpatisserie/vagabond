@@ -330,7 +330,7 @@ async function tcDungHtml(can) {
   html += '<div id="mvCanhBao"></div>';
   if (tcCoBatKy(["RCV"])) {
     var rcn = 0;
-    try { rcn = (await tcGoi(can, 'ds_Purchase_Receipt', function () { return nenDemDanhSach('Purchase Receipt', { fields: ['name'], filters: { docstatus: 0 }, limit_page_length: 0 }); }, [])).length; } catch (e) { }
+    try { rcn = (await tcGoi(can, 'ds_Purchase_Receipt', function () { return api('vagabond.nhan_hang.phieu_cho_nhan'); }, [])).length; } catch (e) { }
     html += '<div class="sec">Kho</div><div class="card">' +
       card('\ud83d\udce5', 'Nhập kho', 'Quét mã phiếu, đếm hàng rồi nhập máy', rcn, 'RCV') + '</div>';
   }

@@ -954,6 +954,7 @@ CUA_NGO = {
 	"nhan_du.py": ["duyet", "tra_ncc"],
 	"doc_phieu_giao.py": ["doc"],
 	"nhan_hang.py": [
+		"phieu_cho_nhan",
 		"chi_tiet", "danh_sach", "dong_con_lai", "go_anh_nhan",
 		"mo_lai", "tao_phieu", "ghi_phieu_nhap",
 		# v838: nhận một chuyến nhiều phiếu nháp, xác nhận một lần.

@@ -443,7 +443,7 @@ def go_anh_xuat_huy(name=None):
 
 
 @frappe.whitelist()
-def ghi_so_xuat_huy(name=None, bo_mon_da_dem=0):
+def ghi_so_xuat_huy(name=None, bo_mon_da_dem=None):
 	"""Quan ly kho ghi so phieu huy - toi day ton moi thuc su tru.
 
 	v1172: hàng bỏ đi lúc lập phiếu. Món đã kiểm kê sau lúc đó thì số đếm đã không còn phần
@@ -472,6 +472,9 @@ def ghi_so_xuat_huy(name=None, bo_mon_da_dem=0):
 		ke = ["%s %s %s (đếm %s)" % (d.item_name or d.item_code, ("%g" % flt(d.qty)), d.uom or "",
 			moc_dem.gio_vn(dem[(d.item_code, d.s_warehouse)])) for d in da_dem]
 		het = len(da_dem) == len(doc.items)
+		if bo_mon_da_dem is None:
+			# App bản cũ không gửi ô này và không biết hiện câu hỏi: báo lỗi rõ, đừng để màn tưởng đã ghi sổ.
+			frappe.throw("Đã kiểm kê sau khi lập phiếu: %s. Tải lại app rồi bấm Ghi sổ, máy sẽ bỏ phần đã kiểm kê." % "; ".join(ke))
 		if not cint(bo_mon_da_dem):
 			return {"ok": 0, "hoi": 1, "mon": ke, "het": int(het)}
 		vet = "Đã nằm trong kiểm kê, không trừ thêm: " + "; ".join(ke) + "."

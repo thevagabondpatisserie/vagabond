@@ -282,6 +282,10 @@ def _dem_nhap(b, tu):
 			and (pr.docstatus = 0 or (pr.docstatus = 1 and pr.posting_date = %(nay)s))
 			and i.warehouse in %(kho)s order by pr.name""",
 		{"tu": tu, "nay": b.nay, "kho": tuple(b.kho)}, as_dict=True)
+	from vagabond.nhan_du import phieu_het_don
+
+	het = phieu_het_don([d.name for d in ds if not d.docstatus])
+	ds = [d for d in ds if d.name not in het]
 	con = [d.name for d in ds if not d.docstatus]
 	return {"con": con, "mo": _mo("nhap_kho", [_dong_mo("Phiếu nhập", d, d.posting_date, d.supplier_name)
 		for d in ds if not d.docstatus])} if ds else None
@@ -379,7 +383,11 @@ def con_treo(ma, cac_ma):
 	if ma == "giao_hang":
 		return ds("Van Don", trang_thai="Đang giao")
 	if ma == "dem_nhap":
-		return ds("Purchase Receipt", docstatus=0, **({"vgb_huy": ["!=", 1]} if frappe.db.has_column("Purchase Receipt", "vgb_huy") else {}))
+		from vagabond.nhan_du import phieu_het_don
+
+		con = ds("Purchase Receipt", docstatus=0, **({"vgb_huy": ["!=", 1]} if frappe.db.has_column("Purchase Receipt", "vgb_huy") else {}))
+		het = phieu_het_don(con)
+		return [x for x in con if x not in het]
 	if ma == "soan_hang":
 		return ds("Material Request", docstatus=1, status=["in", list(CHO_SOAN)])
 	if ma == "xuat_nhap":

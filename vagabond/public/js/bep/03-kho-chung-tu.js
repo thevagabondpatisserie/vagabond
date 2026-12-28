@@ -871,7 +871,7 @@ async function scrXkView(name) {
   if (g) g.onclick = async function () {
     this.disabled = true;
     try {
-      var gs = await api('vagabond.xuat_kho.ghi_so_xuat_huy', { name: name });
+      var gs = await api('vagabond.xuat_kho.ghi_so_xuat_huy', { name: name, bo_mon_da_dem: 0 });
       if (gs && gs.hoi) {
         /* Món đã kiểm kê sau lúc lập phiếu: số đếm đã không còn phần bỏ đi. */
         if (!await confirmSheet(gs.het ? 'Cả phiếu đã nằm trong kiểm kê' : 'Có món đã kiểm kê sau khi lập phiếu',
