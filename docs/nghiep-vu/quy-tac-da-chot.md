@@ -260,7 +260,7 @@
 - Tiền chuyển khoản có mã đơn chỉ được CỘNG LÊN ĐƠN, không ghi sổ. Đường hoá đơn giữ như cũ: máy lập nháp, Kế toán ghi sổ.
 - Đơn đang giao, đã giao, hay hoá đơn đã ghi sổ thì khoá sửa.
 
-## Tên Madeleine cho ô Chat tư vấn khách (anh Việt chốt 28/12/2026, v1142)
+## Tên Madeleine cho ô Chat tư vấn khách (anh Việt chốt 28/12/2026, v1143)
 - Ô, đầu màn, thông báo, cài đặt, sổ tay gọi là Madeleine; dòng nhỏ "Chat tư vấn khách" giữ dưới tên để người mới hiểu và tìm vẫn ra.
 - Tên nội bộ: không đưa vào tin gửi khách hay trang khách. Link `/chat-tu-van-khach` và mã ô HTK giữ nguyên.
 - Giá trị đã lưu trong dữ liệu (nguồn tiền, nguồn địa chỉ, mã nháp trên đơn, tiêu đề Error Log) giữ chữ cũ, đổi là mất khớp.

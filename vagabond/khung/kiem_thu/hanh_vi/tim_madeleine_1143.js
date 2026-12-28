@@ -1,5 +1,5 @@
-/* v1142: chạy THẬT vgbDocNhanHub, vgbTimNghiepVu của 02-trang-chu.js với ô đã có tên sẵn từ danh bạ quyền.
-   node tim_madeleine_1142.js <02-trang-chu.js>. DOM giả chỉ đọc ba lớp h1, h2, hi. */
+/* v1143: chạy THẬT vgbDocNhanHub, vgbTimNghiepVu của 02-trang-chu.js với ô đã có tên sẵn từ danh bạ quyền.
+   node tim_madeleine_1143.js <02-trang-chu.js>. DOM giả chỉ đọc ba lớp h1, h2, hi. */
 const fs = require('fs'), vm = require('vm');
 const s = fs.readFileSync(process.argv[2], 'utf8');
 function ham(ten) {

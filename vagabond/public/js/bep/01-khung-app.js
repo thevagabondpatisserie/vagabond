@@ -621,7 +621,7 @@ function vgbKhungCho(html) {
   return !/<(button|input|select|textarea|a)\b/i.test(s) && /^\s*Đang\b.{0,80}$/.test(s.replace(/<[^>]*>/g, ' '));
 }
 
-/* v1142: dòng nhỏ dưới tên màn (opt.phu), cho màn có tên riêng như Madeleine. */
+/* v1143: dòng nhỏ dưới tên màn (opt.phu), cho màn có tên riêng như Madeleine. */
 function vgbDongPhu(opt) {
   return opt.phu ? ' <small style="display:block;font-size:13px;font-weight:500;opacity:.75">' + h(opt.phu) + '</small>' : '';
 }

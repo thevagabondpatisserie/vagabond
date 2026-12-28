@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1142
+## v1143
 - Madeleine là ô Chat tư vấn khách, tên mới
 Mới: Ô Chat tư vấn khách có tên mới là Madeleine, dòng nhỏ bên dưới vẫn ghi Chat tư vấn khách. Cách dùng và link giữ nguyên. | Madeleine là ô Chat tư vấn khách, tên mới
 Việc Sales / Quầy: Mở ô Madeleine ở phân hệ Bán hàng để trả lời khách. Gõ "chat tư vấn" ở ô tìm vẫn ra. Tên này chỉ gọi trong nội bộ, không ghi vào tin gửi khách. | Madeleine là ô Chat tư vấn khách, tên mới

@@ -875,8 +875,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_noi_tien_don_1124,
 	# v1132 máy tự ghi sổ đơn Sales hôm trước đã đủ điều kiện (anh Việt chọn 28/12/2026).
 	thu_don_hom_truoc_1132,
-	# v1142 ô Chat tư vấn khách tên Madeleine (anh Việt chốt 28/12/2026).
-	thu_ten_madeleine_1142,
+	# v1143 ô Chat tư vấn khách tên Madeleine (anh Việt chốt 28/12/2026).
+	thu_ten_madeleine_1143,
 )
 
 
