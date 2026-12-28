@@ -141,31 +141,45 @@ def _khac():
 def _den():
 	from vagabond import form_khach as fk
 
-	bn = "/banh/xong/" + "b" * 43
-	for link, nhap, dw, mong in (("https://x.vn" + bn, "DHT-1", "DW-1", bn), ("https://x.vn/don-hang/90001-k7m2xq9p", "DHT-1", "DW-1", ""),
-			("", "DHT-1", "DW-1", ""), ("https://x.vn" + bn, "", "DW-1", ""), ("https://x.vn" + bn, "DHT-1", "", "")):
-		with um.patch.object(f761.frappe.db, "get_value", lambda *a, **k: link, create=True):
-			la("%s %s %s" % (link[-12:], nhap, dw), fk._duong_bien_nhan(Doi(nhap=nhap, don_web=dw)), mong)
+	bn, khac = "/banh/xong/" + "b" * 43, "/banh/xong/" + "k" * 43
+	for ten, link, cua, giu, dw, mong in (
+			("đơn của form", "https://x.vn" + bn, "DW-1", "", "DW-1", bn),
+			("link không phải biên nhận", "https://x.vn/don-hang/90001-k7m2xq9p", "DW-1", "", "DW-1", ""),
+			("bản nháp mang đơn web khác: không lộ biên nhận đơn đó", "https://x.vn" + khac, "DW-9", "", "DW-1", ""),
+			("chưa ghi vào hội thoại: đường giữ lại", "", "", bn, "DW-1", bn),
+			("form chưa có đơn web", "https://x.vn" + bn, "", bn, "", "")):
+		def lay(dt, ten_bg, o=None, **k):
+			if o == "link_tt":
+				return link
+			if dt == fk.DT:
+				return json.dumps({"bien_nhan": giu})
+			return Doi(trang_thai="Đã lên đơn" if cua else "Nháp", du_lieu=json.dumps({"don_web": cua}))
+		with um.patch.object(f761.frappe.db, "get_value", lay, create=True):
+			la(ten, fk._duong_bien_nhan(Doi(name="F1", nhap="DHT-1", don_web=dw)), mong)
+
 
 
 @ca("v1146 nhịp ghi bù: chỉ ghi lại đơn đang chờ xác nhận chưa vào hội thoại; đơn đã ghi, đã huỷ, đơn web thường thì bỏ qua")
 def _bu():
 	from vagabond import form_khach as fk
 
-	ds = [Doi(name="F%d" % i, don_web="DW-%d" % i, nhap="N%d" % i) for i in range(1, 5)]
-	web = {"DW-1": (ttt.CHO_XN, "Da nhan"), "DW-2": (ttt.CHO_XN, "Da nhan"), "DW-3": (ttt.CHO_XN, "Da huy"), "DW-4": ("", "Da nhan")}
+	ds = [Doi(name="F%d" % i, don_web="DW-%d" % i, nhap="N%d" % i) for i in range(1, 6)]
+	web = {"DW-1": (ttt.CHO_XN, "Da nhan"), "DW-2": (ttt.CHO_XN, "Da nhan"), "DW-3": (ttt.CHO_XN, "Da huy"), "DW-4": ("", "Da nhan"),
+		"DW-5": (ttt.CHO_XN, "Da nhan")}
 	hoi, ghi = [], []
 
 	def lay(dt, ten, o=None, **k):
 		if dt == "Vagabond Don Web":
 			return Doi(vgb_cho_xn=web[ten][0], trang_thai=web[ten][1])
-		return "Đã lên đơn" if ten == "N2" else "Nháp"
+		# N5: Codex #1141, bản nháp đã thành đơn Sales tự lên, không phải đơn web của form.
+		tt = "Đã lên đơn" if ten in ("N2", "N5") else "Nháp"
+		return tt if o == "trang_thai" else Doi(trang_thai=tt, du_lieu=json.dumps({"don_web": "DW-2"} if ten == "N2" else {}))
 	with um.patch.object(f761.frappe, "get_all", lambda dt, filters=None, **k: hoi.append(filters) or ds), \
 			um.patch.object(f761.frappe.db, "get_value", lay, create=True), \
 			um.patch.object(fk, "now_datetime", lambda: datetime.datetime(2026, 12, 28, 13, 0)), \
 			um.patch.object(fk, "add_to_date", lambda d, days=0, minutes=0: d + datetime.timedelta(days=days, minutes=minutes)), \
 			um.patch.object(fk, "_dien", lambda ten: {"bien_nhan": "/banh/xong/" + ten, "so_dia_chi": {"ma_dia_chi": "DC-1"}}), \
 			um.patch.object(fk, "sau_dat", lambda *a: ghi.append(a)):
-		la("ghi một đơn", fk.quet_sot(["F1", "F2", "F3", "F4"]), 1)
-	la("đúng đơn, đúng đường biên nhận", ghi, [("F1", "DW-1", "/banh/xong/F1", {"ma_dia_chi": "DC-1"})])
-	la("chỉ form của lượt gọi", hoi[0]["name"], ["in", ["F1", "F2", "F3", "F4"]])
+		la("ghi hai đơn", fk.quet_sot(["F1", "F2", "F3", "F4", "F5"]), 2)
+	la("đúng đơn, đúng đường biên nhận", ghi, [("F1", "DW-1", "/banh/xong/F1", {"ma_dia_chi": "DC-1"}), ("F5", "DW-5", "/banh/xong/F5", {"ma_dia_chi": "DC-1"})])
+	la("chỉ form của lượt gọi", hoi[0]["name"], ["in", ["F1", "F2", "F3", "F4", "F5"]])

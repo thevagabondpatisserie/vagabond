@@ -182,7 +182,13 @@ def _duong_bien_nhan(f):
 	"""Đường biên nhận (/banh/xong/<mã>) của đơn khách đã gửi qua form này, "" khi chưa ghi được vào hội thoại."""
 	from vagabond import hop_thu_don
 
-	link = frappe.db.get_value(hop_thu_don.DT, f.nhap, "link_tt") if f.nhap and f.don_web else ""
+	# Chỉ lấy link của đúng đơn web này; chưa ghi được vào hội thoại thì dùng đường giữ lại cho nhịp ghi bù.
+	if not f.don_web:
+		return ""
+	if f.nhap and don_web_cua(f.nhap, khoa=False) == f.don_web:
+		link = frappe.db.get_value(hop_thu_don.DT, f.nhap, "link_tt")
+	else:
+		link = _dien(f.name).get("bien_nhan")
 	m = re.search(r"/banh/xong/[A-Za-z0-9_-]{43}$", str(link or ""))
 	return m.group(0) if m else ""
 
@@ -294,11 +300,11 @@ def sau_dat(ten, ban_ghi, duong_dan, them=None):
 			frappe.db.commit()
 
 
-def don_web_cua(nhap):
+def don_web_cua(nhap, khoa=True):
 	"""Mã đơn web của một đơn ĐÃ LÊN trong hội thoại, "" khi còn là bản nháp hay không phải đơn web."""
 	from vagabond import hop_thu_don
 
-	r = frappe.db.get_value(hop_thu_don.DT, nhap, ["trang_thai", "du_lieu"], as_dict=True, for_update=True)
+	r = frappe.db.get_value(hop_thu_don.DT, nhap, ["trang_thai", "du_lieu"], as_dict=True, for_update=khoa)
 	if not r or r.trang_thai != "Đã lên đơn":
 		return ""
 	try:
@@ -362,7 +368,6 @@ def quet_sot(cac_form=None):
 	"""Nhịp 5 phút (thanh_toan_web.quet): đơn form đang chờ Sales xác nhận mà lần đầu chưa ghi được vào hội thoại
 	thì ghi lại, nếu không Sales không có nút Xác nhận đơn và khách chờ mãi. Bỏ qua đơn vừa gửi trong 2 phút
 	(lượt gửi đang chạy). `cac_form`: ca bench truyền đúng form của ca."""
-	from vagabond import hop_thu_don
 	from vagabond import thanh_toan_web_thuan as ttt
 
 	nay = now_datetime()
@@ -372,7 +377,8 @@ def quet_sot(cac_form=None):
 		loc["name"] = ["in", list(cac_form)]
 	n = 0
 	for f in frappe.get_all(DT, filters=loc, fields=["name", "don_web", "nhap"], limit_page_length=0):
-		if f.nhap and frappe.db.get_value(hop_thu_don.DT, f.nhap, "trang_thai") == "Đã lên đơn":
+		# Đối chiếu đúng mã đơn web: bản nháp có thể đã thành đơn Sales tự lên trước khi khách gửi (Codex #1141).
+		if f.nhap and don_web_cua(f.nhap, khoa=False) == f.don_web:
 			continue
 		bg = frappe.db.get_value("Vagabond Don Web", f.don_web, ["vgb_cho_xn", "trang_thai"], as_dict=True)
 		if not bg or bg.vgb_cho_xn != ttt.CHO_XN or bg.trang_thai == "Da huy":
