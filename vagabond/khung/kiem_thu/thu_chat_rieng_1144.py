@@ -373,7 +373,7 @@ def _chuong():
 			um.patch.object(frappe, "cache", cache, create=True), um.patch.object(cc, "_sales", lambda chi=None: sorted(sales & set(chi or sales))), \
 			um.patch.object(cc, "_dang_lam", lambda t: {KHAC}), um.patch.object(cc, "_da_tat", lambda u: u in tat), \
 			um.patch.object(thong_bao, "gui", lambda *a: goi.append(a) or {"gui": 1}):
-		chung, rieng = (KHAC, "Chat khách", "chat-khach"), (CHU, "Zalo riêng", "chat-rieng")
+		chung, rieng = (KHAC, "Madeleine", "chat-khach"), (CHU, "Zalo riêng", "chat-rieng")
 		la("chủ không trong ca vẫn nhận chuông riêng, Sales trong ca chỉ nhận chuông chung", quet(), sorted([chung, rieng]))
 		la("chữ không có tên, nội dung", [a[2] for a in goi if a[0] == CHU], ["1 cuộc chat đang chờ trả lời, lâu nhất 5 phút."])
 		goi.clear()

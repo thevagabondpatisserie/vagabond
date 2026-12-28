@@ -56,7 +56,7 @@ def chu(so, lau, rieng=False):
 	cho = "%d phút" % lau if lau < 60 else "%d giờ" % (lau // 60)
 	if rieng:
 		return "Zalo riêng", "%d cuộc chat đang chờ trả lời, lâu nhất %s." % (so, cho)
-	return "Chat khách", "%d khách đang chờ trả lời, lâu nhất %s." % (so, cho)
+	return "Madeleine", "%d khách đang chờ trả lời, lâu nhất %s." % (so, cho)
 
 
 def chon_nguoi(sales, dang_lam, tat):
