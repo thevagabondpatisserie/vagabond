@@ -488,6 +488,7 @@
 
 ## Nút Bỏ lọc ở mọi màn (anh Việt 28/12/2026)
 - Nguyên văn: "một nút dấu X tắt tất cả toàn bộ các bộ lọc đang có, em làm cho mọi màn, mọi ô tìm kiếm luôn".
+- Nút ghi chữ "Bỏ lọc", dấu X nằm kế bên phải chữ (anh Việt 28/12/2026 18:57).
 - Đang lọc thì đầu hàng chip có nút Bỏ lọc, bấm một lần tắt hết bộ lọc và chữ trong ô tìm. Ô tìm nào có chữ thì có dấu X ở cuối ô để chỉ xoá chữ.
-- Bộ lọc bắt buộc phải chọn một (điểm bán, bảng giá) và khoảng ngày không có mục Tất cả thì giữ nguyên.
+- Bộ lọc bắt buộc phải chọn một (điểm bán, bảng giá) và khoảng ngày chọn sẵn đang xem (30 ngày, 60 ngày) thì giữ nguyên. Khoảng ngày tự điền thì về Tất cả, hàng ngày không có Tất cả thì về khoảng mặc định của màn.
 - Ca chốt `thu_bo_loc_1163`.

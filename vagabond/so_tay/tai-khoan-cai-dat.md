@@ -1197,7 +1197,7 @@ Các hàng chip lọc xếp chồng trước đây nay gom thành một hàng. M
 **Lưu ý**
 - Danh sách ít hơn bình thường: nhìn chip tô đậm đầu hàng trước, có thể đang lọc.
 - Nút Bỏ lọc chỉ hiện khi đang lọc. Màn Đơn hàng bỏ lọc là hiện đơn mọi điểm, mọi ngày tới.
-- Chip bắt buộc phải chọn một (điểm bán, bảng giá, điểm làm) và khoảng ngày đang xem không có mục Tất cả thì giữ nguyên.
+- Chip bắt buộc phải chọn một (điểm bán, bảng giá, điểm làm) và khoảng ngày chọn sẵn (30 ngày, 60 ngày) thì giữ nguyên.
 - Chip trạng thái trên từng dòng, chip để điền phiếu và các thẻ chuyển màn giữ như cũ.
 
 ## Con số trên ô Trang chủ

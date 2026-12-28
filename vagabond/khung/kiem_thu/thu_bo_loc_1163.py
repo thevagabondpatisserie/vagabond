@@ -40,7 +40,7 @@ def _hien():
 @ca("v1163 Bỏ lọc: một lần bấm tắt hết chip, khoảng ngày tự chọn, chip bật tắt và chữ tìm, màn chỉ vẽ một lần; bộ lọc bắt buộc chọn giữ nguyên")
 def _mot_lan():
 	k = _chay()["mot_lan"]
-	la("biến lọc của màn", k["L"], {"tt": "", "diem": "", "ng": "60", "tu": "", "han": "", "ban": "q2", "gom": False, "tim": ""})
+	la("biến lọc của màn", k["L"], {"tt": "", "diem": "", "ng": "0", "tu": "", "han": "", "ban": "q2", "gom": False, "tim": ""})
 	la("số lần vẽ", k["ve"], 1)
 	la("nút tự ẩn", k["con_x"], False)
 
@@ -72,12 +72,44 @@ def _rieng():
 		la(tep + " nút tự vẽ", len(re.findall(rf"data-{ma}(?:=\"1\"|\s)", s)), 0)
 
 
+@ca("v1163 Codex #1158: khoảng ngày tự điền có mục Tất cả thì bỏ lọc về Tất cả; không có thì về khoảng mặc định đã khai")
+def _ngay():
+	k = _chay()
+	la("có Tất cả, không có Tất cả", [k["ngay_co_ca"], k["ngay_khong_ca"]], ["0", "60"])
+
+
+@ca("v1163 Codex #1158: chỉ bật chip đứng riêng cũng có nút Bỏ lọc, còn nút khi hàng chip dựng lại; chip mở rộng danh sách thì không tính, không bị tắt")
+def _chip_rieng():
+	k = _chay()
+	la("chip riêng", k["chip_rieng"], [True, True, False, False])
+	la("chip mở rộng", k["mo_rong"], [False, True, False])
+
+
+@ca("v1163 Codex #1158: ô tra cứu mà chữ gợi ý không có chữ Tìm phải khai data-otim, và CSS vẽ dấu X nhận khai báo đó")
+def _khai_o_tim():
+	dung("CSS nhận data-otim", "input:is([data-otim]," in _doc("00-nen.js"))
+	mau = re.compile(r"<input\b(?:(?!<input)[\s\S]){0,600}?>")
+	thieu = []
+	for tep in sorted(os.listdir(_BEP)):
+		if not tep.endswith(".js"):
+			continue
+		for t in mau.findall(_doc(tep)):
+			ph = re.search(r'placeholder="([^"]*)', t)
+			chu = ph.group(1) if ph else ""
+			tra_cuu = re.search(r'id="\w*Tim\w*"', t) or re.search(r"đơn Pancake|gõ đúng mã", chu) or 'data-kgtxt="' in t and "h(moTa)" in t
+			nhan = "data-otim" in t or 'type="search"' in t or re.search(r"[Tt]ìm|^Gõ tên", chu) or re.search(r'id="\w*Tim"', t)
+			if chu and tra_cuu and not nhan:
+				thieu.append(tep + " " + chu[:40])
+	la("ô thiếu khai", thieu, [])
+
+
 @ca("v1163 ô tìm: chạm dấu X cuối ô thì xoá chữ và báo cho màn; chạm giữa ô, ô ghi chú, ô số, ô trống thì không đụng")
 def _o_tim():
 	k = _chay()["o"]
 	la("cuối ô", k["cuoi"], ["", "input: change:"])
 	la("ô chỉ nghe Enter", k["enter"], ["", "input: change: keydownEnter:"])
 	la("ô Gõ tên", k["go_ten"], ["", "input: change:"])
+	la("ô khai data-otim", k["khai"], ["", "input: change:"])
 	for ten, gt in (("giua", "abc"), ("thuong", "abc"), ("so", "12"), ("trong", "")):
 		la(ten, k[ten], [gt, ""])
 

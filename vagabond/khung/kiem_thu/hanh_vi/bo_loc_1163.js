@@ -84,6 +84,21 @@ async function man2() {
   kq.rieng = [g.locGon(ds, { bo: 'pbo' }).indexOf('data-pbo="1"') > 0, g.locGon(ds, { bo: 'pbo' }).indexOf('data-lcgbo=') < 0, g.locGon(ds, { bo: 'khong' }).indexOf('lcg-x') < 0,
     g.locGon([{ ten: 'Trạng thái', html: hang('tt', TT, '') }], { bo: 'pbo', boHien: 1 }).indexOf('data-pbo="1"') > 0];
 
+  /* Codex #1158: khoảng ngày tự điền có mục Tất cả thì về Tất cả dù khai mac; chip bật tắt riêng cũng là đang lọc. */
+  var NGAY = [['30', '30 ngày'], ['60', '60 ngày'], ['0', 'Tất cả']], KG;
+  function man3() {
+    tai.body.innerHTML = '<div id="vgbBody">' + g.locGonThe([{ ten: 'Mọi ngày', ngay: 1, mac: 1, chu: KG.tu ? '01/12 đến 05/12' : '', html: hang('ng', KG.ds, KG.tu ? '' : KG.ng) }],
+      { nut: chip('gom', '1', 'Ẩn đã gom', KG.gom) + (KG.cu === undefined ? '' : chip('mo-rong="1" data-cu', '1', 'Xem cả bản cũ', KG.cu)) }) + '</div>';
+    noi('ng', function (k) { KG.ng = k; KG.tu = ''; g.go(man3, true); }); noi('gom', function () { KG.gom = !KG.gom; g.go(man3, true); }); noi('cu', function () { KG.cu = !KG.cu; g.go(man3, true); });
+  }
+  async function bam() { if (x()) x().click(); await xong(); }
+  g.S.stack = [man3];
+  KG = { ds: NGAY, tu: '2026-12-01', ng: '60', gom: false }; man3(); await bam(); kq.ngay_co_ca = KG.ng;
+  KG = { ds: NGAY.slice(0, 2), tu: '2026-12-01', ng: '30', gom: false }; man3(); await bam(); kq.ngay_khong_ca = KG.ng;
+  KG = { ds: NGAY, tu: '', ng: '60', gom: true }; man3(); kq.chip_rieng = [!!x()]; g.locGonLamMoi(tai.body.querySelector('[data-lcg]')); kq.chip_rieng.push(!!x());
+  await bam(); kq.chip_rieng.push(KG.gom, !!x());
+  KG = { ds: NGAY, tu: '', ng: '60', gom: false, cu: true }; man3(); kq.mo_rong = [!!x()]; KG.gom = true; man3(); await bam(); kq.mo_rong.push(KG.cu, KG.gom);
+
   /* Ô tìm: chạm cuối ô thì xoá và báo cho màn; chạm giữa ô, ô số, ô trống thì không. */
   function o(thuoc, gt) {
     tai.body.innerHTML = '<input ' + thuoc + '>'; var n = tai.body.querySelector('input'); n.value = gt; n.tagName = 'INPUT';
@@ -95,7 +110,7 @@ async function man2() {
   kq.o = {
     cuoi: cham(o('type="search" placeholder="Mã vé"', 'abc'), 280), giua: cham(o('type="search" placeholder="Mã vé"', 'abc'), 150),
     enter: cham(o('placeholder="Tìm mã phiếu" data-tim-enter="1"', 'abc'), 280), go_ten: cham(o('placeholder="Gõ tên khách"', 'abc'), 280),
-    thuong: cham(o('placeholder="Ghi chú"', 'abc'), 280), so: cham(o('placeholder="Tìm số" data-oso="1"', '12'), 280), trong: cham(o('type="search" placeholder="Tìm"', ''), 280)
+    khai: cham(o('placeholder="Mã hoá đơn" data-otim="1"', 'abc'), 280), thuong: cham(o('placeholder="Ghi chú"', 'abc'), 280), so: cham(o('placeholder="Tìm số" data-oso="1"', '12'), 280), trong: cham(o('type="search" placeholder="Tìm"', ''), 280)
   };
   process.stdout.write(JSON.stringify(kq));
 })().catch(function (e) { process.stderr.write(String(e.stack || e)); process.exit(1); });
