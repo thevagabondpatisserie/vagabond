@@ -486,9 +486,10 @@
 - Ca chốt `thu_tin_giao_tu_gui_1136` (khung và bench).
 - Đơn web chỉ có số điện thoại nên gửi tin Zalo theo mẫu, chỉ cho số người đặt; đơn Pancake thì không (anh Việt chọn trên thẻ 28/12/2026 11:35, v1141). Ca chốt `thu_tin_giao_web_1141`.
 
-## Quà cho đơn đặt đầu tiên là một món trong đơn (anh Việt 28/12/2026 17:02 và 17:07, v1161)
-- Nguyên văn: "máy sẽ tự đếm rồi tự cộng, chứ nghĩ sao làm tay thế này", "Nó phải thành một món chứ. Nó cũng có giá mua vào và được hạch toán như hàng tặng mà. Em phải làm nó thành một cái combo thì phải. Và máy tự đếm chỉ cho 150 combo."
-- Máy giữ suất rồi thêm một dòng món quà giảm 100 phần trăm vào đơn ERP; Sales không thêm món, không giảm tay. Không tạo mã combo riêng: combo rã giá sẽ chia tiền hộp sang khăn, và Sales, web phải chọn đúng mã.
-- Đếm theo đơn: mỗi đơn một phần, không theo số hộp.
+## Quà tặng kèm đơn đặt là chương trình Khuyến mãi, máy tự thêm thành món 0 đ (anh Việt 28/12/2026 17:02 tới 17:30, v1161)
+- Nguyên văn: "máy sẽ tự đếm rồi tự cộng, chứ nghĩ sao làm tay thế này", "Nó phải thành một món chứ. Nó cũng có giá mua vào và được hạch toán như hàng tặng mà", "Sao cái này mà cũng cần phải deploy hả em? Rồi sau này muốn làm như vậy thì lại phải chờ em à?", "thực ra nó chỉ đơn giản là quà tặng... Phải làm những cái gì mang tính phổ quát chứ".
+- Một chỗ khai: màn Khuyến mãi trong app, Tặng món hoặc Mua X tặng Y, nút Máy tự thêm vào đơn đặt. Không khai ở mùa, không khai trên Desk, không viết riêng cho một món.
+- Đơn web và đơn Sales qua chung một cửa `cua_don`, quà vào đơn ngay lúc lưu. Sales không thêm món, không giảm tay. Quà không bao giờ chặn đơn.
+- Tặng món: mỗi đơn một phần. Mua X tặng Y: theo bộ. Đơn đã có quà thì giữ dù chương trình hết hạn; huỷ hoặc bỏ món phải mua thì trả lượt.
 - Ghi sổ hoá đơn: trừ kho món quà, giá mua vào Tài khoản chi phí biếu tặng trong Cài đặt, cùng ô với đơn Hàng tặng. Món bán vẫn vào 632.
-- Ca chốt `thu_qua_don_dau_1043` (khung và bench).
+- Ca chốt `thu_qua_tang_1161` (khung và bench).

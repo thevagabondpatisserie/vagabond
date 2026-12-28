@@ -17,6 +17,7 @@
   "sb_ma", "cach_ma", "ma_co_dinh", "cbm", "han_ma",
   "sb_vi", "vi_phat", "vi_dip", "cbvi", "vi_so_lan", "vi_han_ngay",
   "sb_cgl", "ht_cgl", "can_otp", "lan_moi_ngay", "lan_moi_ca", "cbc", "lan_moi_khach", "so_lan_toi_da", "da_dung",
+  "sb_tt", "tu_them", "cbtt", "ten_qua_web",
   "sb_web", "hien_web", "web_anh", "cbw", "web_mo_ta",
   "sb_gc", "ghi_chu", "nguoi_tao"
  ],
@@ -103,6 +104,10 @@
   {"fieldname": "so_lan_toi_da", "fieldtype": "Int", "label": "Toi da ca chuong trinh"},
   {"fieldname": "da_dung", "fieldtype": "Int", "label": "Da dung", "read_only": 1, "in_list_view": 1},
 
+  {"fieldname": "sb_tt", "fieldtype": "Section Break", "label": "Quà tặng kèm đơn đặt"},
+  {"fieldname": "tu_them", "fieldtype": "Check", "label": "Máy tự thêm vào đơn đặt", "default": "0", "description": "Chỉ cho Tặng món và Mua X tặng Y. Đơn web và đơn Sales lên đủ điều kiện thì có thêm món tặng 0 đ ngay lúc lưu, hết lượt hoặc hết hạn thì ngừng."},
+  {"fieldname": "cbtt", "fieldtype": "Column Break"},
+  {"fieldname": "ten_qua_web", "fieldtype": "Data", "label": "Chữ gọi quà trên web", "description": "Gõ đúng chữ đang đăng trên web, ví dụ khăn bandana. Hết quà thì web tự bỏ các câu có chữ này."},
   {"fieldname": "sb_web", "fieldtype": "Section Break", "label": "Website"},
   {"fieldname": "hien_web", "fieldtype": "Check", "label": "Hien tren website", "default": "0", "description": "Tich la trang dat banh tu hien uu dai nay khi chuong trinh dang bat va con han. ERP la nguon duy nhat, khong nhap lai tren trinh bien tap web."},
   {"fieldname": "web_anh", "fieldtype": "Attach Image", "label": "Anh tren website"},
@@ -113,7 +118,7 @@
   {"fieldname": "nguoi_tao", "fieldtype": "Data", "label": "Nguoi tao", "read_only": 1}
  ],
  "links": [],
- "modified": "2026-11-12 15:30:00.000000",
+ "modified": "2026-12-28 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond CTKM",

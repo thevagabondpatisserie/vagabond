@@ -151,25 +151,30 @@ var CA = {
     await a.bam('[data-diania="0"]'); bang('không', await mon(), [['M1', 1]]);
     bang('giữ dòng cũ', sao(a.g.htkDatDiaNia(DN, [{ dong: 'x', ma: 'D', sl: 2 }], 6)).map(function (m) { return [m.dong || '', m.ma, m.sl]; }), [['x', 'D', 6], ['', 'N', 6]]);
   },
-  'v1161 quà cho đơn đầu tiên: có hộp thì tự hiện món quà 0 đ, nháp không kèm dòng này; lỡ thêm món quà tính tiền thì có nút bỏ đúng dòng đó': async function () {
-    var may = mayChu(), a = appMoi(may), Q = [{ ma_hang: 'HOP', ten: 'Khăn giả', dong: 'Tặng khăn giả', con: 130, co_suat: 0, mon: 'KHAN', ten_mon: 'Khăn Kho Giả', anh: '' }];
-    may.nhap = the({ qua_mua: Q });
-    may.api = (function (cu) { return async function (m, x) { var r = await cu(m, x); if (may.nhap) may.nhap.qua_mua = Q; return r; }; })(may.api);
+  'v1161 quà tặng kèm đơn: máy chủ báo được tặng gì thì hiện món 0 đ, nháp không kèm dòng này; hết điều kiện thì mất dòng; lỡ thêm món tính tiền thì có nút bỏ đúng dòng đó': async function () {
+    var may = mayChu(), a = appMoi(may);
+    may.nhap = the();
+    /* Máy chủ giả: có HOP thì tặng, như chương trình ở màn Khuyến mãi. */
+    may.api = (function (cu) { return async function (m, x) {
+      var r = await cu(m, x);
+      if (/xem_tong$/.test(m)) r.qua_tang = JSON.parse(x.du_lieu).mon.some(function (y) { return y.ma === 'HOP'; }) ? [{ ma: 'KHAN', ten: 'Khăn Kho Giả', anh: '', sl: 1, con: 1130, da_giu: 0 }] : [];
+      return r;
+    }; })(may.api);
     await a.ds(); a.g.go(function () { return a.g.scrTaoDonNgoai(''); }); await nghi();
-    var them = async function (m) { a.g.htkSheetTim = function (x) { a.tim = x; }; await a.bam('[data-themmon]'); a.tim.chon(m); await nghi(); };
-    var mon = async function () { await a.tua(); var l = may.da('luu_nhap'); return JSON.parse(l[l.length - 1].du_lieu).mon.map(function (m) { return [m.ma, m.sl]; }); };
-    await them({ ma: 'M1', ten: 'Bánh Giả', gia: 100000 }); bang('món khác không có quà', !!a.q('[data-quamua]'), false);
+    var them = async function (m) { a.g.htkSheetTim = function (x) { a.tim = x; }; await a.bam('[data-themmon]'); a.tim.chon(m); await a.tua(); };
+    var mon = async function () { var l = may.da('luu_nhap'); return JSON.parse(l[l.length - 1].du_lieu).mon.map(function (m) { return [m.ma, m.sl]; }); };
+    await them({ ma: 'M1', ten: 'Bánh Giả', gia: 100000 }); bang('món khác không có quà', !!a.q('[data-quatang]'), false);
     await them({ ma: 'HOP', ten: 'Hộp Giả', gia: 500000 });
-    bang('dòng quà', ['Khăn Kho Giả', 'Quà tặng, 0 đ', 'Máy tự thêm vào đơn', 'Còn 130 suất'].map(function (x) { return a.chu().indexOf(x) >= 0; }), [true, true, true, true]);
+    bang('dòng quà', ['Khăn Kho Giả', 'Quà tặng, 0 đ', 'Máy tự thêm khi lên đơn', 'Còn ' + a.g.money(1130) + ' lượt'].map(function (x) { return a.chu().indexOf(x) >= 0; }), [true, true, true, true]);
     bang('không thêm dòng món, không có nút bỏ', [await mon(), !!a.q('[data-boqua]')], [[['M1', 1], ['HOP', 1]], false]);
-    await them({ ma: 'KHAN', ten: 'Khăn Mẫu Khác Tên', gia: 60000 });
-    bang('nhắc đang tính tiền', a.chu().indexOf('Đơn đang tính tiền Khăn Mẫu Khác Tên') >= 0, true);
-    await a.bam('[data-boqua]'); bang('bỏ đúng dòng khăn', [await mon(), !!a.q('[data-boqua]'), !!a.q('[data-quamua]')], [[['M1', 1], ['HOP', 1]], false, true]);
-    bang('dòng quà tặng sẵn, món 0 đ, chính hộp và món khác loại không bị nhắc', a.g.htkMonQua({ ma_hang: 'HOP', ten: 'Hộp quà' }, [{ ma: 'HOP', ten: 'Hộp Giả', gia: 5 }, { ma: 'A', ten: 'Hộp A', gia: 0 }, { ma: 'B', ten: 'Hộp B', gia: 5, qua: 1 }, { ma: 'C', ten: 'Bánh hộp', gia: 5 }]), -1);
-    bang('đơn đang sửa đã giữ suất', a.g.htkQuaMua([Object.assign({}, Q[0], { co_suat: 1, con: 0 })], [{ ma: 'HOP', sl: 1 }]).indexOf('Đơn này đã giữ một suất.') >= 0, true);
-    bang('khăn khác không phải món quà', a.g.htkMonQua(Q[0], [{ ma: 'K2', ten: 'Khăn khác', gia: 5 }]), -1);
-    bang('đơn đã có món quà thì không hiện lần hai', a.g.htkQuaMua(Q, [{ ma: 'HOP', sl: 1 }, { ma: 'KHAN', sl: 1, qua: 1, qua_may: 1, gia: 60000 }]), '');
-    bang('thẻ bản cũ không có ô quà', a.g.htkQuaMua(undefined, [{ ma: 'HOP', sl: 1 }]), '');
+    await them({ ma: 'KHAN', ten: 'Khăn Kho Giả', gia: 60000 });
+    bang('nhắc đang tính tiền', a.chu().indexOf('Đơn đang tính tiền Khăn Kho Giả') >= 0, true);
+    await a.bam('[data-boqua]'); await a.tua(); bang('bỏ đúng dòng khăn', [await mon(), !!a.q('[data-boqua]'), !!a.q('[data-quatang]')], [[['M1', 1], ['HOP', 1]], false, true]);
+    await a.bam('[data-bot="1"]'); await a.tua(); bang('bỏ hộp thì mất dòng quà', [await mon(), !!a.q('[data-quatang]')], [[['M1', 1]], false]);
+    var H = a.g.htkQuaTangHtml, qua = { ma: 'KHAN', ten: 'Khăn', sl: 1, qua: 1, qua_may: 1, gia: 60000 };
+    bang('đơn đang sửa: chưa có trả lời thì hiện món trong đơn, không nhắc bỏ ra', [H(undefined, [qua]).indexOf('Đơn này đã được tặng.') >= 0, H(undefined, [qua]).indexOf('data-boqua')], [true, -1]);
+    bang('không giới hạn lượt thì không ghi số còn', H([{ ma: 'KHAN', ten: 'K', sl: 1, con: null }], []).indexOf('Còn'), -1);
+    bang('máy chủ báo không còn quà', H([], [qua]), '');
   },
   'đơn vừa khoá: chỉ báo lý do, không hiện thẻ trống để lên nhầm đơn mới': async function () {
     var may = mayChu(), a = appMoi(may); may.khoa = 1;

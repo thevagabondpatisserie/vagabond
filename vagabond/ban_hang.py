@@ -53,7 +53,7 @@ except Exception:  # pragma: no cover
 		yield
 
 from vagabond import chung_tu, diem_ban, mau_in_quay, may_in, noi_bo, pancake_nhip, pt_thanh_toan, quyen_quay, so_do_ban, tai_khoan
-from vagabond import ghi_so_dieu_kien, hddt_bu, hddt_cho_xuat, khop_tien, loi_gian, luat_thanh_toan, ma_bill, pt_ck, qua_don_dau, the_pancake, thue_ban_ra
+from vagabond import ghi_so_dieu_kien, hddt_bu, hddt_cho_xuat, khop_tien, loi_gian, luat_thanh_toan, ma_bill, pt_ck, qua_tang_don, the_pancake, thue_ban_ra
 from vagabond.kiem_banh import _keo_don, _khoang_unix
 from vagabond.vagabond.doctype.anh_xa_ma_si.anh_xa_ma_si import doi_ma as doi_ma_si
 from vagabond.lib import TIMEOUT, cache_get, cache_set, cfg, cfg_o, giau_khoa, key
@@ -370,10 +370,10 @@ def _dong_hang(o):
 		ma = doi_ma_si(ma)
 		dong = _dong_co_giam(ma, sl, bo_gia)
 		if it.get("qua_cho") and not bo_gia["gia_ban"]:
-			dong.update(qua_don_dau.DONG_TANG)
+			dong.update(qua_tang_don.DONG_TANG)
 		rows.append(dong)
 	if rows:
-		rows += qua_don_dau.dong_hoa_don(o)
+		rows += qua_tang_don.dong_hoa_don(o)
 	phi_giao = gia_pancake.phi_thu_khach(o)
 	if phi_giao > 0:
 		rows.append({"item_code": _item_phi_giao(), "qty": 1, "rate": phi_giao})

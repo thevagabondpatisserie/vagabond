@@ -3527,13 +3527,12 @@ function mvChuMoc(d) {
     (d.dong_bo_luc ? ' · đồng bộ ' + h(String(d.dong_bo_luc).slice(11, 16)) : '') + mvChuQua(d.qua);
 }
 
-/* v1043: suất quà cho đơn đặt đầu tiên của mùa, máy đếm (vagabond/qua_don_dau.py). */
-function mvChuQua(q) {
-  if (!q) return '';
-  return '<div id="mvQua" style="margin-top:6px;font-size:13px;color:' + (q.con ? '#067a5f' : '#667085') + '">🎁 Tặng ' + h(q.ten) + ': ' +
-    money(q.da) + '/' + money(q.so) + ' đơn' + (q.truoc_ngay ? ', đặt trước ' + mvNgay(q.truoc_ngay) : '') +
-    (q.con ? '' : '. Đã ngừng tặng, web đã bỏ câu nhắc quà') + '</div>' +
-    (q.loi ? '<div style="font-size:13px;color:#b42318">' + money(q.loi) + ' đơn được tặng chưa ghi được dòng quà, Sales ghi tay giúp</div>' : '');
+/* v1161: các chương trình tặng quà kèm hộp của mùa, máy đếm lượt (vagabond/qua_tang_don.py). Khai ở màn Khuyến mãi. */
+function mvChuQua(ds) {
+  return (ds || []).map(function (q, i) {
+    return '<div' + (i ? '' : ' id="mvQua"') + ' style="margin-top:6px;font-size:13px;color:' + (q.con ? '#067a5f' : '#667085') + '">🎁 ' + h(q.ten) + ': ' +
+      money(q.da) + (q.so ? '/' + money(q.so) : '') + ' đơn' + (q.den_ngay ? ', tới hết ' + mvNgay(q.den_ngay) : '') + (q.con ? '' : '. Đã ngừng tặng') + '</div>';
+  }).join('');
 }
 
 function mvGanNutSx(root) {

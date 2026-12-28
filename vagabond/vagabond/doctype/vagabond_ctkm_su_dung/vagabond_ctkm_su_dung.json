@@ -7,13 +7,13 @@
  "field_order": [
   "ngay", "luc", "loai", "ctkm", "ten_ctkm", "cb0", "voucher", "combo",
   "hoa_don", "tien_giam", "sb1", "thu_ngan", "quay", "kenh", "cb1",
-  "khach", "sdt", "cach_duyet", "ghi_chu", "da_tra"
+  "khach", "sdt", "cach_duyet", "don", "ghi_chu", "da_tra"
  ],
  "fields": [
   {"fieldname": "ngay", "fieldtype": "Date", "label": "Ngay", "reqd": 1, "in_list_view": 1, "in_standard_filter": 1},
   {"fieldname": "luc", "fieldtype": "Datetime", "label": "Luc", "read_only": 1},
   {"fieldname": "loai", "fieldtype": "Select", "label": "Loai", "options": "CTKM\nCombo", "default": "CTKM", "in_list_view": 1, "in_standard_filter": 1},
-  {"fieldname": "ctkm", "fieldtype": "Link", "options": "Vagabond CTKM", "label": "Chuong trinh", "in_standard_filter": 1},
+  {"fieldname": "ctkm", "fieldtype": "Link", "options": "Vagabond CTKM", "label": "Chuong trinh", "in_standard_filter": 1, "search_index": 1},
   {"fieldname": "ten_ctkm", "fieldtype": "Data", "label": "Ten chuong trinh", "in_list_view": 1},
   {"fieldname": "cb0", "fieldtype": "Column Break"},
   {"fieldname": "voucher", "fieldtype": "Data", "label": "Ma voucher"},
@@ -29,11 +29,12 @@
   {"fieldname": "khach", "fieldtype": "Data", "label": "Khach"},
   {"fieldname": "sdt", "fieldtype": "Data", "label": "Dien thoai"},
   {"fieldname": "cach_duyet", "fieldtype": "Data", "label": "Cach duyet"},
+  {"fieldname": "don", "fieldtype": "Data", "label": "Đơn đặt", "read_only": 1, "search_index": 1},
   {"fieldname": "ghi_chu", "fieldtype": "Small Text", "label": "Ghi chu"},
   {"fieldname": "da_tra", "fieldtype": "Check", "label": "Da tra luot (don web bi huy)", "default": "0", "read_only": 1, "description": "Don web bi Pancake tu choi hoac huy: luot da tra lai, khong tinh vao han muc. Dong giu nguyen de tra (QT-20)."}
  ],
  "links": [],
- "modified": "2026-10-11 09:00:00.000000",
+ "modified": "2026-12-28 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond CTKM Su Dung",

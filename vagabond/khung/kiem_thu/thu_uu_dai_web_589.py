@@ -54,6 +54,9 @@ BANG_WEB = [
     ({"quay": "TCV\nSALES"}, ""),
     # Codex #557: CTKM Nhân điểm (v652) phải có cùng câu ở máy chủ và màn app.
     ({"cach_thuc": "Nhan diem"}, "nhân điểm"),
+    # v1161: tặng món bật Máy tự thêm vào đơn đặt thì chạy cả trên web.
+    ({"cach_thuc": "Tang mon", "tu_them": 1}, ""),
+    ({"cach_thuc": "Mua X tang Y", "tu_them": 0}, "tặng món"),
 ]
 
 
@@ -69,7 +72,8 @@ def _():
     src = open(os.path.join(GOC, "public", "js", "bep", "13-khuyen-mai.js"), encoding="utf-8").read()
     a = src.index("var KM_WEB_CACH"); b = src.index("function kmHtmlWeb")
     ca_js = [dict(_ct(**doi), hien_web=1) for doi, _m in BANG_WEB]
-    kich = src[a:b] + "\nconsole.log(JSON.stringify(" + json.dumps(ca_js, ensure_ascii=False) + ".map(kmLyDoWeb)));"
+    tang = "".join(d + "\n" for d in src.split("\n") if d.startswith(("function kmLaTang", "function kmTuThem")))
+    kich = tang + src[a:b] + "\nconsole.log(JSON.stringify(" + json.dumps(ca_js, ensure_ascii=False) + ".map(kmLyDoWeb)));"
     r = subprocess.run(["node", "-e", kich], capture_output=True, text=True, timeout=30)
     la("node chạy", r.returncode, 0)
     la("từng ca trùng nguyên câu", json.loads(r.stdout), [km.ly_do_khong_web(c) for c in ca_js])

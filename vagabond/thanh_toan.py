@@ -324,12 +324,12 @@ def mon_cua(p):
 
 
 def them_qua(don, ma_don):
-	"""v1161: món quà máy thêm vào đơn ERP (quà cho đơn đặt đầu tiên) cũng hiện cho khách soát. Đọc hỏng thì khách vẫn trả tiền
+	"""v1161: món quà máy thêm vào đơn ERP (chương trình tặng kèm) cũng hiện cho khách soát. Đọc hỏng thì khách vẫn trả tiền
 	được, chỉ thiếu dòng quà."""
-	from vagabond import qua_don_dau
+	from vagabond import qua_tang_don
 
 	try:
-		don["mon"] += [{k: m[k] for k in ("ten", "sl", "anh")} for m in qua_don_dau.mon_theo_don([ma_don]).get(ma_don) or []]
+		don["mon"] += [{k: m[k] for k in ("ten", "sl", "anh")} for m in qua_tang_don.mon_theo_don([ma_don]).get(ma_don) or []]
 	except Exception:
 		frappe.log_error(title="Trang đơn: chưa đọc được món quà của đơn", message=frappe.get_traceback())
 	return don

@@ -40,7 +40,7 @@ O_CHU = ("bill_full_name", "bill_phone_number", "note", "note_print", "account_n
 O_SO = ("shipping_fee", "partner_fee", "total_discount", "prepaid", "surcharge") + O_TIEN
 O_CO = ("received_at_shop", "is_free_shipping")
 O_SUA = O_CHU + O_SO + O_CO + ("account", "invoice_info_list", "shipping_address", "items", "tags", "status", "bank_payments",
-	"payment_purchase_histories", "bo_qua_mua")
+	"payment_purchase_histories")
 
 
 class LoiDon(Exception):
@@ -114,16 +114,26 @@ def dong_mon(items, sp):
 	return ra
 
 
-def giu_qua_mua(items, cu):
-	"""THUẦN (v1161). Dòng quà máy thêm cho đơn đặt đầu tiên (ô qua_cho giữ mã món được tặng, xem qua_don_dau.py) không do
-	màn sửa đơn quyết: màn không gửi lại hay đổi số thì vẫn đúng một phần; bỏ món được tặng thì quà bỏ theo."""
+def giu_qua(items, cu):
+	"""THUẦN (v1161). Dòng quà máy thêm (ô qua_cho giữ mã chương trình, xem qua_tang_don.py) không do màn sửa đơn quyết: màn
+	không gửi lại hay đổi số thì quà vẫn còn nguyên, cua_don xét lại điều kiện ngay sau đó."""
 	qua = [x for x in cu or [] if x.get("qua_cho")]
-	if not qua or any((x or {}).get("qua_cho") for x in items or []):
-		return items
 	la_qua = lambda x: bool((x or {}).get("is_bonus_product")) and any(str(x.get("variation_id") or "") == g["variation_id"] for g in qua)  # noqa: E731
 	ra = [x for x in items or [] if not la_qua(x)]
-	co = {str((x or {}).get("variation_id") or "") for x in ra}
-	return ra + [g for g in qua if g["qua_cho"] in co]
+	return ra + qua if ra else ra
+
+
+def dat_qua(o, qua, sp):
+	"""THUẦN. Đơn mang đúng các dòng quà này [(mã, số lượng, chương trình)], giảm 100 phần trăm nên khách không trả thêm.
+	Món khách mua giữ nguyên từng dòng. Quà không đổi thì trả nguyên đơn."""
+	mua = [x for x in o.get("items") or [] if not x.get("qua_cho")]
+	cu = [(x["variation_id"], so(x["quantity"]), x["qua_cho"]) for x in o.get("items") or [] if x.get("qua_cho")]
+	if sorted(cu) == sorted((m, so(sl), ct) for m, sl, ct in qua or []):
+		return o
+	moi = dong_mon([{"variation_id": m, "quantity": sl, "discount_each_product": 100, "is_discount_percent": True, "is_bonus_product": True,
+		"qua_cho": ct} for m, sl, ct in qua], sp) if qua else []
+	dau = max([int(so(x.get("id"))) for x in mua] or [0])
+	return tinh_tien(dict(o, items=mua + [dict(x, id=dau + i + 1) for i, x in enumerate(moi)]))
 
 
 def doi_the(tags, ten_the):
@@ -193,7 +203,7 @@ def ap_than(o, than, sp, ten_the, giao_vn=None):
 		# Món đã có trong đơn giữ giá, tên lúc lên đơn: bảng giá đổi hay món ngừng bán không đổi đơn cũ.
 		cu = {x["variation_id"]: {"ten": x["variation_info"]["name"], "gia": x["variation_info"]["retail_price"],
 			"anh": (x["variation_info"].get("images") or [""])[0]} for x in o.get("items") or []}
-		o["items"] = dong_mon(than["items"] if than.get("bo_qua_mua") else giu_qua_mua(than["items"], o.get("items")), dict(sp, **cu))
+		o["items"] = dong_mon(giu_qua(than["items"], o.get("items")), dict(sp, **cu))
 	if not o.get("items"):
 		raise LoiDon("Đơn chưa có món nào.")
 	if "tags" in than:

@@ -13,11 +13,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 
 ## v1161
-- Lên đơn hộp Tết: khăn tặng máy tự thêm
-- Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên
-Mới: Đơn hộp Tết được tặng khăn có thêm một món khăn 0 đ, máy tự đếm 150 suất và tự thêm vào đơn. Ghi sổ thì trừ kho khăn, giá mua vào chi phí biếu tặng. | Lên đơn hộp Tết: khăn tặng máy tự thêm
-Việc Sales / Quầy: Lên đơn hộp Tết chỉ chọn hộp, không thêm món khăn, không giảm giá tay. Lỡ thêm thì bấm Bỏ ra. | Lên đơn hộp Tết: khăn tặng máy tự thêm
-Việc Kế toán / Thu mua: Hoá đơn có hộp Tết sẽ có dòng khăn 0 đ, giữ nguyên dòng này khi ghi sổ. | Lên đơn hộp Tết: khăn tặng máy tự thêm
+- Quà tặng máy tự thêm vào đơn đặt
+- Quà tặng kèm đơn trên hoá đơn và sổ kho
+- Hộp quà Tết trên web: tên hộp và lịch nhận
+Mới: Chương trình Tặng món và Mua X tặng Y ở màn Khuyến mãi có nút Máy tự thêm vào đơn đặt. Đơn đủ điều kiện có quà 0 đ ngay lúc lưu, máy tự đếm lượt và tự ngừng. | Quà tặng máy tự thêm vào đơn đặt
+Mới: Khăn bandana kèm hộp Tết là chương trình đầu tiên chạy cách này. | Quà tặng máy tự thêm vào đơn đặt
+Việc Sales / Quầy: Lên đơn chỉ chọn món khách mua, không thêm món quà, không giảm giá tay. Lỡ thêm thì bấm Bỏ ra. | Quà tặng máy tự thêm vào đơn đặt
+Việc Marketing: Muốn chạy quà tặng mới thì khai ở màn Khuyến mãi, bật Máy tự thêm vào đơn đặt, không chờ bản mới. | Quà tặng máy tự thêm vào đơn đặt
+Việc Kế toán / Thu mua: Hoá đơn có dòng quà 0 đ thì giữ nguyên khi ghi sổ. | Quà tặng kèm đơn trên hoá đơn và sổ kho
 
 ## v1142
 - Madeleine là ô Chat tư vấn khách, tên mới
@@ -539,11 +542,11 @@ Mới: Huỷ phần chưa giao của đơn mua thì chọn luôn được Mua l�
 Việc Kế toán / Thu mua: Dọn đơn cũ, hoặc bộ phận đã xin lại rồi, thì chọn Huỷ, không mua lại để khỏi mua trùng. | Đơn cũ quá hẹn: Huỷ phần chưa giao hoặc Hẹn lại ngày giao
 
 ## v1043
-- Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên
-Mới: Máy tự đếm những đơn đặt hộp Tết đầu tiên và ghi Tặng khăn bandana vào ghi chú đơn. Đủ 150 đơn hoặc hết hạn thì web tự bỏ câu nhắc quà. | Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên
-Sửa: Hộp Tết trên web tên là Hộp bánh dứa Tết 2027 "Eau de Mùi", dòng lịch nhận ghi đúng tên hộp, không còn ghi Panettone. | Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên
-Sửa: Bánh mùa trước có đơn giao rơi vào mùa mới không còn tự hiện trên web. | Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên
-Việc Sales / Quầy: Đơn có dòng Tặng khăn bandana thì bỏ khăn vào túi. Không gõ thêm dòng này bằng tay. | Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên
+- Hộp quà Tết trên web: tên hộp và lịch nhận
+Mới: Máy tự đếm những đơn đặt hộp Tết đầu tiên và ghi Tặng khăn bandana vào ghi chú đơn. Đủ 150 đơn hoặc hết hạn thì web tự bỏ câu nhắc quà. | Hộp quà Tết trên web: tên hộp và lịch nhận
+Sửa: Hộp Tết trên web tên là Hộp bánh dứa Tết 2027 "Eau de Mùi", dòng lịch nhận ghi đúng tên hộp, không còn ghi Panettone. | Hộp quà Tết trên web: tên hộp và lịch nhận
+Sửa: Bánh mùa trước có đơn giao rơi vào mùa mới không còn tự hiện trên web. | Hộp quà Tết trên web: tên hộp và lịch nhận
+Việc Sales / Quầy: Đơn có dòng Tặng khăn bandana thì bỏ khăn vào túi. Không gõ thêm dòng này bằng tay. | Hộp quà Tết trên web: tên hộp và lịch nhận
 
 ## v1042
 - Không đổi thao tác: phiếu Thanh toán nội bộ chỉ đổi trạng thái bằng các nút Gửi duyệt, Duyệt, Trả lại, Huỷ như trước giờ; máy chặn việc tự đổi trạng thái hoặc số tiền sau khi gửi mà không qua các nút đó

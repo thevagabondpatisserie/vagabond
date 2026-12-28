@@ -2826,9 +2826,10 @@ function htkVeDon(kb, ht, S2, o) {
   }
   html += '</div>';
   html += '<div class="sec">Món</div><div class="card">' + (p.mon || []).map(function (m, i) {
+    if (+m.qua_may) return '';
     return '<div class="hk-g">' + anhMon(m.anh) + '<div class="g"><b>' + h(m.ten) + '</b><span data-giamon="' + i + '">' + (+m.qua ? 'Quà tặng' : htkGiaMon(m) + (+m.giam ? ' · đã giảm ' + money(m.giam) + ' đ' : '')) + '</span></div>' +
-      (+m.qua_may ? '<div class="ph">x' + m.sl + '</div>' : '<div class="hk-sl"><button data-bot="' + i + '" aria-label="Bớt">−</button><b>' + m.sl + '</b><button data-them="' + i + '" aria-label="Thêm">+</button></div>') + '</div>';
-  }).join('') + htkQuaMua(d.qua_mua, p.mon) + htkDiaNia(d.dia_nia, p.mon) + htkGoiYMon(S2.goi_y_mon) + '<div class="hk-g bam" data-themmon><div class="hk-am" style="background:transparent;border:1px dashed #AEB4B8">' + htkIc('plus', 18) + '</div><div class="g"><b>Thêm món</b><span>Tìm theo tên, có ảnh và giá niêm yết</span></div></div></div>';
+      '<div class="hk-sl"><button data-bot="' + i + '" aria-label="Bớt">−</button><b>' + m.sl + '</b><button data-them="' + i + '" aria-label="Thêm">+</button></div></div>';
+  }).join('') + '<div class="hk-quaw">' + htkQuaTangHtml(S2.quaTang, p.mon) + '</div>' + htkDiaNia(d.dia_nia, p.mon) + htkGoiYMon(S2.goi_y_mon) + '<div class="hk-g bam" data-themmon><div class="hk-am" style="background:transparent;border:1px dashed #AEB4B8">' + htkIc('plus', 18) + '</div><div class="g"><b>Thêm món</b><span>Tìm theo tên, có ảnh và giá niêm yết</span></div></div></div>';
   var homNay = new Date(); var minNgay = homNay.getFullYear() + '-' + ('0' + (homNay.getMonth() + 1)).slice(-2) + '-' + ('0' + homNay.getDate()).slice(-2);
   html += '<div class="sec">Ngày giờ nhận</div><div class="card">' + o1('ngay', 'Ngày nhận', p.ngay, 'date', ' min="' + minNgay + '"') +
     '<div class="hk-wrap">' + (d.khung_gio || []).map(function (k) { return '<button class="chip' + (p.khung_gio === k ? ' on' : '') + '" data-khung="' + h(k) + '">' + h(k) + '</button>'; }).join('') + '</div></div>';
@@ -2876,10 +2877,26 @@ function htkVeDon(kb, ht, S2, o) {
     api(HTK_D + 'xem_tong', { du_lieu: JSON.stringify(p), ma_sua: sua ? sua.ma : '', ht: S2.ht || '' }).then(function (r) {
       if (!song() || S2.oThieu != null) return;
       S2.tong = r.tong; S2.thieu = (r.loi || []).concat(r.thieu || []); S2.oThieu = htkOThieu(r);
-      htkGiaTuMay(kb, p, r); htkVeTong(kb, S2); htkDanhDau(kb, S2);
+      htkGiaTuMay(kb, p, r); veQua(r); htkVeTong(kb, S2); htkDanhDau(kb, S2);
     }).catch(function () { });
   }
   if (khoa) kb.querySelectorAll('input,button.chip,.hk-sl button,.hk-ct').forEach(function (e) { e.disabled = true; });
+
+  function veQua(r) {
+    S2.quaTang = r.qua_tang;
+    var w = kb.querySelector('.hk-quaw');
+    if (w) { w.innerHTML = htkQuaTangHtml(S2.quaTang, p.mon); ganBoQua(); }
+  }
+  function ganBoQua() {
+    if (khoa) return;
+    kb.querySelectorAll('[data-boqua]').forEach(function (b) {
+      b.onclick = function () {
+        p.mon.splice(+b.dataset.boqua, 1);
+        htkBoAi(p, 'mon'); htkSuaTay(p, 'mon');
+        doi(true);
+      };
+    });
+  }
 
   var hen = null;
   function doi(ve) {
@@ -2891,7 +2908,7 @@ function htkVeDon(kb, ht, S2, o) {
         var r = await api(HTK_D + 'xem_tong', { du_lieu: JSON.stringify(p), ma_sua: sua ? sua.ma : '', ht: S2.ht || '' });
         if (!song()) return;
         S2.tong = r.tong; S2.thieu = (r.loi || []).concat(r.thieu || []); S2.oThieu = htkOThieu(r);
-        if (kb.isConnected) { htkGiaTuMay(kb, p, r); htkVeTong(kb, S2); htkDanhDau(kb, S2); }
+        if (kb.isConnected) { htkGiaTuMay(kb, p, r); veQua(r); htkVeTong(kb, S2); htkDanhDau(kb, S2); } else S2.quaTang = r.qua_tang;
       } catch (e) { }
     }, 350);
     /* Tự lưu nháp lên máy chủ 1,5 giây sau lần sửa cuối, kể cả khi thẻ đã đóng; rời màn
@@ -2984,14 +3001,7 @@ function htkVeDon(kb, ht, S2, o) {
       doi(true);
     };
   });
-  kb.querySelectorAll('[data-boqua]').forEach(function (b) {
-    if (khoa) return;
-    b.onclick = function () {
-      p.mon.splice(+b.dataset.boqua, 1);
-      htkBoAi(p, 'mon'); htkSuaTay(p, 'mon');
-      doi(true);
-    };
-  });
+  ganBoQua();
   kb.querySelectorAll('[data-diania]').forEach(function (b) {
     if (khoa) return;
     b.onclick = function () {
@@ -3301,20 +3311,16 @@ function htkDatDiaNia(ds, mon, sl) {
   });
   return sl ? ra.concat(con.map(function (x) { return { ma: x.ma, sl: sl, ten: x.ten, gia: x.gia, anh: x.anh }; })) : ra;
 }
-/* v1161 (anh Việt 28/12/2026): "Nó phải thành một món chứ... máy tự đếm chỉ cho 150". Đơn có món được tặng quà thì
-   thẻ tự hiện món quà 0 đ; máy giữ suất rồi thêm đúng một món quà vào đơn (qua_don_dau.py), Sales không thêm tay.
-   Sales lỡ thêm món quà có tính tiền thì có nút bỏ ra, khách mua thêm thì giữ được. */
-function htkMonQua(q, mon) {
-  /* THUẦN: vị trí dòng món quà đang tính tiền. Mùa chưa khai mã món quà thì so chữ đầu của tên (Khăn). */
-  var dau = function (s) { return String(s || '').normalize('NFC').trim().toLowerCase().split(/\s+/)[0]; };
-  return (mon || []).map(function (m) { return !+m.qua && +m.gia > 0 && m.ma !== q.ma_hang && (q.mon ? m.ma === q.mon : dau(m.ten) === dau(q.ten)); }).indexOf(true);
-}
-function htkQuaMua(ds, mon) {
-  return (ds || []).filter(function (q) { return (mon || []).some(function (m) { return m.ma === q.ma_hang && +m.sl > 0; }); }).map(function (q) {
-    var i = htkMonQua(q, mon), da = (mon || []).some(function (m) { return +m.qua_may; });
-    /* Đơn đang sửa đã có món quà thì món đó nằm sẵn trong danh sách món, không hiện hai lần. */
-    return (da ? '' : '<div class="hk-g" data-quamua>' + (q.anh ? anhMon(q.anh) : '<div class="hk-am">' + htkIc('gift', 22) + '</div>') + '<div class="g"><b>' + h(q.ten_mon || q.ten) + '</b><span>Quà tặng, 0 đ. ' +
-      (+q.co_suat ? 'Đơn này đã giữ một suất.' : 'Máy tự thêm vào đơn sau vài phút, mỗi đơn một phần. Còn ' + q.con + ' suất.') + '</span></div><div class="ph">x1</div></div>') +
+/* v1161 (anh Việt 28/12/2026): "Nó phải thành một món chứ... máy tự đếm". Chương trình ở màn Khuyến mãi bật "Máy tự thêm
+   vào đơn đặt" thì máy chủ báo đơn đang soạn được tặng gì (xem_tong, qua_tang_don.py); lưu đơn là món quà 0 đ nằm trong đơn.
+   Sales không thêm tay. Lỡ thêm món đó có tính tiền thì có nút bỏ ra, khách mua thêm thì giữ được. */
+function htkQuaTangHtml(ds, mon) {
+  /* THUẦN. ds chưa có (máy chủ chưa trả lời) thì hiện món quà đang nằm trong đơn. */
+  ds = ds || (mon || []).filter(function (m) { return +m.qua_may; }).map(function (m) { return { ma: m.ma, ten: m.ten, anh: m.anh, sl: m.sl, da_giu: 1 }; });
+  return ds.map(function (q) {
+    var i = (mon || []).map(function (m) { return m.ma === q.ma && !+m.qua && +m.gia > 0; }).indexOf(true);
+    return '<div class="hk-g" data-quatang>' + (q.anh ? anhMon(q.anh) : '<div class="hk-am">' + htkIc('gift', 22) + '</div>') + '<div class="g"><b>' + h(q.ten) + '</b><span>Quà tặng, 0 đ. ' +
+      (+q.da_giu ? 'Đơn này đã được tặng.' : 'Máy tự thêm khi lên đơn.' + (q.con == null ? '' : ' Còn ' + money(q.con) + ' lượt.')) + '</span></div><div class="ph">x' + h(q.sl) + '</div></div>' +
       (i < 0 ? '' : '<div class="hk-g"><div class="g"><b>Đơn đang tính tiền ' + h(mon[i].ten) + '</b><span>Quà tặng máy đã lo. Khách mua thêm thì mới giữ dòng này.</span></div><button class="hk-nb d" data-boqua="' + i + '">Bỏ ra</button></div>');
   }).join('');
 }

@@ -998,6 +998,9 @@ def tao_don(don=None):
 		ten_sales = frappe.db.get_value("User", frappe.db.get_value(form_khach.DT, form_ten, "sales"), "full_name") or ""
 		body["note"] = _them_dong(body.get("note"), form_khach.F.dong_sales(ten_sales))
 
+	if cua_don.bat():
+		# v1161: chương trình tặng kèm chọn kênh Website đọc dấu này. Pancake không nhận ô lạ nên chỉ gửi vào sổ đơn ERP.
+		body["tu_web"] = 1
 	nguon = str(c.pancake_order_source_id or "").strip()
 	if nguon:
 		try:
