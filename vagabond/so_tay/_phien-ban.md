@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1149
+## v1156
 - Madeleine: huỷ đơn, báo khách và hoàn tiền
 - Sửa, huỷ đơn đặt bánh trong ERP
 - Hoàn tiền đơn Pancake đã huỷ
