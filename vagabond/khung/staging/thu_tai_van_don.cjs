@@ -13,8 +13,8 @@ async function thu(cache, loiChinh) {
   const k = ctx.vdNapDanhSach().then(r=>({r}),e=>({e}));
   assert.equal(calls.length,cache?3:4,'Các API phải bắt đầu trước khi API đầu trả về');
   for (const p of pending) {
-    if (p.name.endsWith('danh_sach')) loiChinh?p.reject(new Error('loi danh sach')):p.resolve(['don']);
-    else if (p.name.endsWith('bo_loc') || p.name.endsWith('ds_shipper')) p.reject(new Error('loi phu'));
+    if (p.name.endsWith('danh_sach_vd')) loiChinh?p.reject(new Error('loi danh sach')):p.resolve(['don']);
+    else if (p.name.endsWith('bo_loc_vd') || p.name.endsWith('ds_shipper_vd')) p.reject(new Error('loi phu'));
     else p.resolve([]);
   }
   const tra=await k;

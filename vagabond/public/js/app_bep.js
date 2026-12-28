@@ -31477,7 +31477,7 @@ async function vdNapDanhSach() {
   return Promise.all([
     api('vagabond.van_don.danh_sach_vd', vdThamSo()),
     api('vagabond.van_don.bo_loc_vd', { ngay: vdNgay }).catch(function () { return null; }),
-    api('vagabond.van_don.ds_shipper_vd').catch(function () { return []; }),
+    vtShipper ? Promise.resolve(vtShipper) : api('vagabond.van_don.ds_shipper_vd').catch(function () { return []; }),
     vdNapDiem('VD')
   ]);
 }
