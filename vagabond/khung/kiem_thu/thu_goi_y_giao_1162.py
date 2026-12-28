@@ -49,6 +49,17 @@ def _khong_don():
 	la("mỗi người tối đa, còn lại đi hãng", (dau.count(A), dau.count(B), dau.count("app:BE")), (g.TOI_DA_KHUNG, g.TOI_DA_KHUNG, 4))
 
 
+@ca("v1162 gợi ý: đơn đã giao xong hay đã huỷ không tính là đang giữ, người vừa rảnh được gợi ý lại (Codex #1154)")
+def _da_xong():
+	def thu(nhom):
+		cu = [_don("c%d" % i, "9h - 11h", {"shipper": A}, (nhom,)) for i in range(g.TOI_DA_KHUNG)]
+		r = _don("moi", "10h - 12h")
+		_gan(cu + [r], dict({"c%d" % i: "Phường Một" for i in range(g.TOI_DA_KHUNG)}, moi="Phường Một"), (A,))
+		return [(x["v"], x["vi"].startswith("Đang giữ")) for x in r["gy"]]
+	la("đang giữ đủ đơn thì thôi", thu("dang"), [("app:BE", False)])
+	la("đã giao xong, đã huỷ thì rảnh", [thu(n)[0] for n in ("xong", "huy")], [(A, False)] * 2)
+
+
 @ca("v1162 không gợi ý khi không có căn cứ: tự lấy, đã có người, đã chọn hãng, đã gọi xe, ngày khác, không ở ô Cần phân công, chưa ai vào ca")
 def _khong():
 	rows = [_don("lay", "9h - 11h", tu_lay=1), _don("co", "9h - 11h", {"shipper": A}), _don("hang", "9h - 11h", {"kenh": "Ahamove"}), _don("xe", "9h - 11h", {"booking_id": "X"}),

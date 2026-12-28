@@ -4469,7 +4469,7 @@ Nút này hiện khi quản trị đã bật "Bỏ Pancake, lên đơn trong ERP
 - Đơn có ngay ở Đơn hàng, Kiểm bánh. Bấm hai lần vẫn chỉ ra một đơn.
 - Thẻ tự lưu nháp cho từng Sales. Lỡ thoát thì bấm lại [[+ Tạo đơn]], chữ còn đủ.
 - Khách trả ở quầy: Thu ngân tìm mã đơn ở thẻ Thu tại quầy rồi thu, Sales không ghi thêm gì.
-- Khách trả thẳng cho Sales, hay chuyển khoản quên ghi mã: mở đơn, bấm Ghi đã trả. Số này để nhân viên giao hàng biết còn thu bao nhiêu, không thay phiếu thu của Kế toán. Ghi nhầm thì bấm lại để sửa.
+- Khách trả thẳng cho Sales, hay chuyển khoản quên ghi mã: mở đơn, bấm Ghi đã trả. Số này để nhân viên giao hàng biết còn thu bao nhiêu, không thay phiếu thu của Kế toán. Ghi nhầm thì bấm lại để sửa. Đơn đang giao vẫn ghi được, đã giao xong thì báo Kế toán.
 
 ## Mỗi đơn một số tài khoản riêng: khách xoá nội dung vẫn khớp tiền
 Từ khoá: số tài khoản riêng, tài khoản ảo, VA, mã QR của đơn, khách sửa nội dung, khách xoá nội dung, hết số, SePay

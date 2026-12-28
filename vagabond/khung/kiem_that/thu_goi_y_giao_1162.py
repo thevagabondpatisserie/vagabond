@@ -5,11 +5,14 @@ Dữ liệu giả, cách ly như thu_so_don_erp_965. Không gửi thông báo th
 from unittest.mock import patch
 
 import frappe
+from frappe.utils import flt
 
 from vagabond import chong_nham, chuong_chat, don_erp as E, goi_y_giao as G, nhac_phan_cong as N, thong_bao, van_don as vd
 from vagabond.khung.kiem_that.nen import ca, dung, khong_nem, la
 from vagabond.khung.kiem_that.thu_khach_tu_lay_1134 import _dong
-from vagabond.khung.kiem_that.thu_so_don_erp_965 import _banh, _canh, _keo, _len, _p, _vd
+from vagabond.khung.kiem_that.thu_so_don_erp_965 import _banh, _canh, _keo, _len, _p, _so_sach, _vd, nem
+from vagabond.khung.kiem_that.thu_can_phan_cong_1159 import tai_khoan, tien_ve
+from vagabond.khung.kiem_that.thu_shipper_don_minh_942 import _nguoi
 
 GIAO = "giao-1162@vi-du.test"
 
@@ -43,14 +46,21 @@ def _goi_y():
 		khoa = "vgb_goi_y_giao:2001-03-01"
 		try:
 			la("đọc lịch sử thật, khoảng rỗng", khong_nem("đọc", lambda: G._hoc("2001-03-01")) and frappe.cache.get_value(khoa)["n"], 0)
-			khong_nem("đọc vai", G._nguoi_giao)
 		finally:
 			frappe.cache.delete_value(khoa)
 
 
+@ca("v1162 thật: danh sách nhân viên giao hàng đọc đúng vai, đúng tài khoản đang mở; chỉ hỏi về tài khoản giả của ca")
+def _doc_vai():
+	co, tat = _nguoi("Shipper"), _nguoi("Shipper")
+	frappe.db.set_value("User", tat, "enabled", 0, update_modified=False)
+	la("có vai, đang mở", G._nguoi_giao([co, tat, "Administrator"]), {co: frappe.db.get_value("User", co, "full_name")})
+	la("không hỏi ai", G._nguoi_giao([]), {})
+
+
 @ca("v1162 thật: nhắc gửi lại mã QR đúng một lần, kể cả đơn đã phân công, dấu riêng với nhắc phân công; khách trả xong thì hết nhắc")
 def _nhac_tra():
-	ma = _banh(270000)
+	ma, ba = _banh(270000), tai_khoan()
 	with _canh():
 		don = _len(_p(ma, giam=0))
 		if not don:
@@ -68,6 +78,32 @@ def _nhac_tra():
 			la("đúng tin", [(t[1], t[4]) for t in tin], [("1 đơn chưa phân công", N.TAG), ("1 đơn chưa trả tiền", N.TAG_TRA)])
 			khong_nem("phân công", lambda: vd.gan_shipper(ten, shipper=frappe.session.user))
 			la("đã phân công, dời giờ: vẫn nhắc trả tiền", N.nhac([dict(r(), gio="1h - 2h")], viec="tra"), 1)
-			khong_nem("khách trả đủ", lambda: E.ghi_da_tra(don["ma"], "chuyen_khoan", don["tien"]["con"]))
+			tien_ve(ba, don)
 			_keo()
 			la("trả xong thì hết diện nhắc", phut(), None)
+
+
+@ca("v1162 thật: đơn đang giao thì ghi tay đã trả được, nhân viên giao hàng hết phải thu, không chứng từ kế toán; đã giao thì khoá; sửa nội dung vẫn khoá")
+def _ghi_khi_giao():
+	ma = _banh(270000)
+	with _canh():
+		don = _len(_p(ma, giam=0))
+		if not don:
+			return
+		_keo()
+		ten, con = _vd(don["ma"]).name, don["tien"]["con"]
+		khong_nem("phân công", lambda: vd.gan_shipper(ten, shipper=frappe.session.user))
+		thu = lambda: flt(frappe.db.get_value("Van Don", ten, "tien_thu_ho"))
+		la("đang giao, còn phải thu đủ", (frappe.db.get_value("Van Don", ten, "trang_thai"), thu()), ("Đang giao", flt(con)))
+		x = khong_nem("ghi một phần", lambda: E.ghi_da_tra(don["ma"], "tien_mat", 100000)) or {}
+		la("tiền trên đơn", ((x.get("tien") or {}).get("da_tra"), (x.get("tien") or {}).get("con")), (100000, con - 100000))
+		la("nội dung vẫn khoá, ghi tiền thì mở", (bool(x.get("khoa")), x.get("khoa_tra")), (True, ""))
+		_keo()
+		la("nhân viên giao hàng thu phần còn lại", thu(), flt(con - 100000))
+		khong_nem("ghi đủ", lambda: E.ghi_da_tra(don["ma"], "tien_mat", con))
+		_keo()
+		la("hết phải thu", thu(), 0.0)
+		frappe.db.set_value("Van Don", ten, "trang_thai", "Đã giao", update_modified=False)
+		nem("đã giao thì khoá", lambda: E.ghi_da_tra(don["ma"], "tien_mat", 0))
+		la("số đã trả giữ nguyên", E.mo(don["ma"])["don"]["tien"]["da_tra"], con)
+		la("không bút toán, hoá đơn, phiếu thu", _so_sach(don["ma"]), (0, 0, 0))

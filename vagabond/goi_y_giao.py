@@ -166,7 +166,7 @@ def gan_goi_y(rows, mh, trong_ca, ten, phuong_cua, hom_nay, phut_nay):
 	for r in rows:
 		v = r.get("vdo") or {}
 		ai = ai_cho(v.get("kenh"), v.get("shipper"))
-		if ai and str(r.get("ngay") or "")[:10] == str(hom_nay)[:10] and r.get("nhom") not in ("huy",):
+		if ai and str(r.get("ngay") or "")[:10] == str(hom_nay)[:10] and r.get("nhom") not in ("huy", "xong"):
 			giu.append((ai, phuong_cua.get(v.get("name")) or "", khung(r.get("gio"))))
 	for r in sorted((x for x in rows if can_goi_y(x, hom_nay)), key=lambda x: (phut_gio(x.get("gio")), x.get("ma") or "")):
 		p, g = phuong_cua.get(r["vdo"]["name"]) or "", khung(r.get("gio"))
@@ -198,11 +198,12 @@ def _hoc(hom_nay):
 	return mh
 
 
-def _nguoi_giao():
-	"""{tài khoản: tên} của người có vai Shipper đang mở tài khoản."""
+def _nguoi_giao(chi=None):
+	"""{tài khoản: tên} của người có vai Shipper đang mở tài khoản. chi: danh sách tài khoản (ca kiểm)."""
 	return {r[0]: r[1] or r[0] for r in frappe.db.sql("""select distinct u.name, u.full_name from `tabUser` u
 		join `tabHas Role` h on h.parent = u.name and h.parenttype = 'User' and h.role = 'Shipper'
-		where u.enabled = 1 and u.name not in ('Administrator', 'Guest')""")}
+		where u.enabled = 1 and u.name not in ('Administrator', 'Guest')"""
+		+ (" and u.name in %(chi)s" if chi is not None else ""), {"chi": tuple(chi or [""])})}
 
 
 def gan(rows, hom_nay, phut_nay):
