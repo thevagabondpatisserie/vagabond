@@ -121,6 +121,30 @@ def _ham_ghi(f, doc):
     return ham
 
 
+@ca("bench vắt qua nửa đêm: ca hỏng vì sang ngày mới được chạy lại trọn một lần và vẫn phải đạt; không đổi ngày thì đỏ là đỏ")
+def _qua_nua_dem():
+    def chay(ngay, dat_lan, ro_ri=False):
+        """ngay: ngày đọc được lần lượt; dat_lan: lượt thứ mấy của ca thì đạt."""
+        f, n = _nap(ro_ri)
+        con, lan = list(ngay), []
+
+        def ham():
+            lan.append(1)
+            f.db.sql("insert into `tabSingles` (doctype, field, value) values (%s, %s, %s)", (CD, "o", "gia"))
+            n["dung"]("phép so của ca", len(lan) == dat_lan)
+        n["CA"].append(("ca đêm", ham))
+        with patch.dict(n, nowdate=lambda: con.pop(0) if len(con) > 1 else con[0]):
+            k = n["chay_het"](im=0)
+        return len(lan), k["dat"], k["hong"], k["sach"], len(k["qua_nua_dem"])
+    a, b = "2026-12-28", "2026-12-29"
+    la("đổi ngày giữa ca, lượt lại đạt", chay([a, b], 2), (2, 1, 0, 1, 1))
+    la("lượt lại vẫn hỏng thì đỏ, không thử tiếp", chay([a, b], 3), (2, 0, 1, 1, 1))
+    la("không đổi ngày thì đỏ ngay", chay([a, a], 2), (1, 0, 1, 1, 0))
+    la("đạt lúc đổi ngày thì không chạy lại", chay([a, b], 1), (1, 1, 0, 1, 0))
+    la("lượt đầu để sót Cài đặt thì vẫn đỏ, không sạch", chay([a, b], 2, ro_ri=True)[1:4], (0, 1, 0))
+    la("mất điểm lưu thì không chạy lại", clt.hong_vi_doi_ngay(["x"], True, a, b), False)
+
+
 @ca("#793 singles_rieng: đọc, ghi Cài đặt đi sang tên giả; dòng thật giữ nguyên; bộ đệm dọn trước và sau")
 def _singles_rieng():
     f, n = _nap()

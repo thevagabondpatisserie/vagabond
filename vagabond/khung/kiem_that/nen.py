@@ -63,6 +63,7 @@ from contextlib import contextmanager
 from unittest.mock import patch
 
 import frappe
+from frappe.utils import nowdate
 
 from vagabond import thue_ban_ra
 from vagabond.khung.kiem_that import cach_ly_thuan as clt
@@ -502,6 +503,30 @@ DEM_CANH = ("Purchase Receipt", "Purchase Invoice", "Stock Ledger Entry",
 	"Warehouse", "Account", "Batch", "Serial and Batch Bundle")
 
 
+def _chay_mot(ham):
+	"""Chạy một ca trong điểm lưu riêng rồi lùi. Trả (các lỗi, mất điểm lưu)."""
+	global _LOI
+	_LOI = []
+	mat_diem_luu = False
+	try:
+		with _cach_ly():
+			frappe.db.savepoint(DIEM_LUU)
+			try:
+				ham()
+			except Exception:
+				_LOI.append("nổ giữa chừng:\n" + traceback.format_exc())
+			finally:
+				try:
+					frappe.db.rollback(save_point=DIEM_LUU)
+				except Exception:
+					mat_diem_luu = True
+					_LOI.append("KHÔNG lùi được về điểm lưu, DỪNG lượt kiểm: " + traceback.format_exc())
+	except Exception:
+		mat_diem_luu = True
+		_LOI.append("Lỗi bảo vệ khung kiểm, DỪNG lượt kiểm: " + traceback.format_exc())
+	return _LOI, mat_diem_luu
+
+
 def chay_het(im=1):
 	"""Chạy mọi ca trong điểm lưu riêng; mất điểm lưu thì dừng cả lượt."""
 	global _LOI
@@ -511,30 +536,20 @@ def chay_het(im=1):
 	_DA_CHAN.clear()
 	cai_dat_lech = []
 	truoc = _dem(DEM_CANH)
-	ket = []
+	ket, qua_nua_dem = [], []
 	dat = hong = da_chay = 0
 	mat_diem_luu = False
 
 	for ten, ham in clt.xep_ca(CA):
-		_LOI = []
 		da_chay += 1
 		sg_truoc = _doc_singles()
-		try:
-			with _cach_ly():
-				frappe.db.savepoint(DIEM_LUU)
-				try:
-					ham()
-				except Exception:
-					_LOI.append("nổ giữa chừng:\n" + traceback.format_exc())
-				finally:
-					try:
-						frappe.db.rollback(save_point=DIEM_LUU)
-					except Exception:
-						mat_diem_luu = True
-						_LOI.append("KHÔNG lùi được về điểm lưu, DỪNG lượt kiểm: " + traceback.format_exc())
-		except Exception:
-			mat_diem_luu = True
-			_LOI.append("Lỗi bảo vệ khung kiểm, DỪNG lượt kiểm: " + traceback.format_exc())
+		ngay = nowdate()
+		_LOI, mat_diem_luu = _chay_mot(ham)
+		if clt.hong_vi_doi_ngay(_LOI, mat_diem_luu, ngay, nowdate()):
+			# Ca đọc "hôm nay" nhiều lần: nửa đêm rơi vào giữa thì phiếu lập ngày cũ, phép so tính ngày mới. Kết quả đó
+			# không nói gì về mã. Đã lùi về điểm lưu, chạy lại trọn ca trong ngày mới, đúng một lần, vẫn phải đạt đủ.
+			qua_nua_dem.append({"ca": ten, "loi_luot_dau": list(_LOI)})
+			_LOI, mat_diem_luu = _chay_mot(ham)
 		if not mat_diem_luu:
 			lech_sg = clt.singles_lech(sg_truoc, _doc_singles())
 			if lech_sg:
@@ -559,7 +574,7 @@ def chay_het(im=1):
 		"dat": dat, "hong": hong, "ket_qua": ket,
 		"mat_diem_luu": mat_diem_luu,
 		"chung_tu_con_sot": rac, "so_luong_lech": lech,
-		"cai_dat_lech": cai_dat_lech,
+		"cai_dat_lech": cai_dat_lech, "qua_nua_dem": qua_nua_dem,
 		"da_chan": {"tac_vu": sum(1 for k, _ in _DA_CHAN if k == "tac_vu"),
 			"goi_ra_ngoai": sorted({c for k, c in _DA_CHAN if k == "goi_ra_ngoai"})[:20]},
 		"sach": 1 if (not mat_diem_luu and not rac and not lech and not cai_dat_lech) else 0,
