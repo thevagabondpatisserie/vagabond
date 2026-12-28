@@ -85,6 +85,16 @@ def _chip_rieng():
 	la("chip mở rộng", k["mo_rong"], [False, True, False])
 
 
+@ca("v1163 Codex #1158 vòng 2: bộ lọc ngoài hàng chip (số tiền, khoảng số, ô bước) cũng làm hiện nút và được tắt cùng lượt, màn vẽ một lần")
+def _ngoai():
+	la("màn thử", _chay()["ngoai"], [True, "", "", "", "", 1, False])
+	s = _doc("21-ke-toan-khac.js")
+	dung("Tìm giao dịch: ô số tiền khai data-oloc", 'id="tgdT" data-oloc="1"' in s)
+	dung("Tìm giao dịch: chỉ lọc số tiền vẫn có nút", "boHien: !tgdHoSo && !!tgdSoTien" in s)
+	s = _doc("52-doi-soat-vendor.js")
+	dung("Đối soát nhà cung cấp: ô bước đang chọn", "(chon ? ' data-oloc=\"1\"' : '')" in s and "boHien: !!DSVN.buoc" in s)
+
+
 @ca("v1163 Codex #1158: ô tra cứu mà chữ gợi ý không có chữ Tìm phải khai data-otim, và CSS vẽ dấu X nhận khai báo đó")
 def _khai_o_tim():
 	dung("CSS nhận data-otim", "input:is([data-otim]," in _doc("00-nen.js"))

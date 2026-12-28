@@ -99,6 +99,20 @@ async function man2() {
   await bam(); kq.chip_rieng.push(KG.gom, !!x());
   KG = { ds: NGAY, tu: '', ng: '60', gom: false, cu: true }; man3(); kq.mo_rong = [!!x()]; KG.gom = true; man3(); await bam(); kq.mo_rong.push(KG.cu, KG.gom);
 
+  /* Codex #1158 vòng 2: bộ lọc ngoài hàng chip. Khoảng số vẽ bằng kgThanhLoc thật; ô bước bấm lại là tắt. */
+  var P = { ts: { so_ngay: 0, tien_tu: '5000', tien_den: '0', khach: 'KH1', ma: 'M1' }, buoc: '4' };
+  vm.runInContext('var kgLocThu; function kgTs() { return kgLocThu; } function money(x) { return String(x); } function kmHangChip(s) { return s; } function posChipNut(a, c, on) { return "<button class=\\"posc" + (on ? " posc-on" : "") + "\\" " + a + ">" + c + "</button>"; }', g);
+  var M15 = fs.readFileSync(path.join(__dirname, '../../../public/js/bep/15-khuon-danh-sach.js'), 'utf8'), ka = M15.indexOf('function kgThanhLoc');
+  vm.runInContext(M15.slice(ka, M15.indexOf('\n}\n', ka) + 3), g);
+  function man4() {
+    g.kgLocThu = P.ts;
+    tai.body.innerHTML = '<div id="vgbBody"><div data-buoc="4"' + (P.buoc ? ' data-oloc="1"' : '') + '>Bước 4</div>' + g.kgThanhLoc({ ma: 'x', loc: [{ kieu: 'ngay' }, { kieu: 'tim_chu', k: 'ma', nhan: 'Mã' }, { kieu: 'chon_mot', k: 'khach', nhan: 'Khách' }, { kieu: 'khoang_so', k: 'tien', nhan: 'Tiền' }] }) + '</div>';
+    noi('buoc', function (k) { P.buoc = P.buoc === k ? '' : k; g.go(man4, true); });
+    Array.prototype.forEach.call(tai.body.querySelectorAll('[data-kgtxt]'), function (n) { n.tagName = 'INPUT'; n.value = n.getAttribute('value') || ''; n.addEventListener('change', function () { P.ts[n.getAttribute('data-kgtxt')] = n.value; g.go(man4, true); }); });
+  }
+  g.S.stack = [man4]; man4(); kq.ngoai = [!!x()]; ve = 0; await bam();
+  kq.ngoai.push(P.ts.tien_tu, P.ts.khach, P.ts.ma, P.buoc, ve, !!x());
+
   /* Ô tìm: chạm cuối ô thì xoá và báo cho màn; chạm giữa ô, ô số, ô trống thì không. */
   function o(thuoc, gt) {
     tai.body.innerHTML = '<input ' + thuoc + '>'; var n = tai.body.querySelector('input'); n.value = gt; n.tagName = 'INPUT';
