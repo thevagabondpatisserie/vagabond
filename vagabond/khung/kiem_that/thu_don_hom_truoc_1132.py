@@ -19,12 +19,19 @@ QUA = add_days(NAY, -1)
 
 
 def _don(ngay=QUA, pt="Chuyển khoản", ma="KT1132", **kw):
+	if pt and not frappe.db.exists("Mode of Payment", pt):
+		frappe.get_doc({"doctype": "Mode of Payment", "mode_of_payment": pt, "type": "Bank"}).insert(ignore_permissions=True)
 	hd = _hoa_don(False)
 	khoa = "KT1132-" + frappe.generate_hash(length=10)
 	hd.update({"set_posting_time": 1, "posting_date": ngay, "due_date": ngay, "payment_schedule": [], "custom_pancake_id": khoa,
-		"custom_pancake_display_id": khoa, "custom_nguon": "", "vgb_quay": "", "vgb_pt_thanh_toan": pt, "vgb_ma_tham_chieu": ma})
+		"custom_pancake_display_id": khoa, "custom_nguon": "Pancake", "vgb_quay": "", "vgb_pt_thanh_toan": pt, "vgb_ma_tham_chieu": ma})
 	hd.update(kw)
-	hd.save(ignore_permissions=True)
+	# Đơn chưa thấy tiền chỉ do nhịp đồng bộ tạo ra, đúng cờ của nhịp đó (ban_hang.kiem_truoc_khi_luu).
+	frappe.local.vgb_dong_bo = not pt
+	try:
+		hd.save(ignore_permissions=True)
+	finally:
+		frappe.local.vgb_dong_bo = False
 	hd.reload()
 	return hd
 
