@@ -486,7 +486,7 @@
 - Ca chốt `thu_tin_giao_tu_gui_1136` (khung và bench).
 - Đơn web chỉ có số điện thoại nên gửi tin Zalo theo mẫu, chỉ cho số người đặt; đơn Pancake thì không (anh Việt chọn trên thẻ 28/12/2026 11:35, v1141). Ca chốt `thu_tin_giao_web_1141`.
 
-## Đợt dự chi công nợ có kết quả rà cho người duyệt (anh Việt 28/12/2026, v1149)
+## Đợt dự chi công nợ có kết quả rà cho người duyệt (anh Việt 28/12/2026, v1155)
 - Anh hỏi: "Phần dự chi công nợ này thì máy có đề xuất được gì cho giám đốc để duyệt không?". Thẻ kết quả rà nằm ngay trên màn đợt đang chờ Kế toán soát hoặc giám đốc duyệt (`ra_du_chi.dot`), cùng luật với màn Rà hồ sơ chờ duyệt. Chỉ nhắc, không chặn, không tự duyệt.
 - Trả nốt nửa còn lại của khoản đã cọc là đúng, chỉ nhắc nối phiếu. Trả trước cộng đợt này vượt số còn nợ mới là Cần xem.
 - Tài khoản ngân hàng chưa chốt số dư đầu thì màn cộng các tài khoản đọc được và ghi tên tài khoản còn thiếu, không hiện 0 đ.
