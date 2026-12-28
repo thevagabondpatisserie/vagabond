@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1149
+- Soát và duyệt đợt dự chi công nợ
+Mới: Đợt dự chi chờ duyệt có thẻ Hệ thống rà trước khi duyệt: nhà cung cấp nào cần xem, vì sao, nhà nào quá hạn chưa chọn trả. Thẻ chỉ nhắc, không chặn. | Soát và duyệt đợt dự chi công nợ
+Sửa: Số dư ngân hàng trên đợt dự chi không còn hiện 0 đ khi có tài khoản chưa chốt số dư đầu; hệ thống cộng các tài khoản đọc được và ghi tên tài khoản còn thiếu. | Soát và duyệt đợt dự chi công nợ
+Việc Kế toán / Thu mua: Chốt số dư đầu của tài khoản thấu chi trong mục Tài chính để số dư ngân hàng đủ. | Soát và duyệt đợt dự chi công nợ
+
 ## v1142
 - Madeleine là ô Chat tư vấn khách, tên mới
 Mới: Ô Chat tư vấn khách có tên mới là Madeleine, dòng nhỏ bên dưới vẫn ghi Chat tư vấn khách. Cách dùng và link giữ nguyên. | Madeleine là ô Chat tư vấn khách, tên mới
