@@ -269,6 +269,30 @@ def _():
 	la("nháp giữ số đã đổi, bỏ rác", t.chuan_nhap({"qua_tay": [{"ma": "KHAN", "sl": "2"}, {"ma": "", "sl": 1}, {"ma": "X", "sl": 0}, "rác"]}, set(), set())[0]["qua_tay"], [{"ma": "KHAN", "sl": 2}])
 
 
+@ca("v1161 khách sỉ có giá theo bậc: đổi một món sang quà thì phần còn lại tính đúng bậc của số còn lại, lúc xem thẻ và lúc lên đơn cùng một phép (Codex #1160)")
+def _():
+	import inspect
+	from vagabond import hop_thu_don as D
+
+	khan, con = {"ma": "KHAN", "ten": "Khăn", "sl": 1, "da_giu": 0, "mua": 0}, []
+	bac = lambda p, k: {x["ma"]: 40000 if x["sl"] >= 3 else 50000 for x in p["mon"] if x["ma"] == "KHAN"} if k == "SI" else {}  # noqa: E731
+	gia = lambda ds: {m: {"ten": m, "gia": 60000, "anh": ""} for m in ds}  # noqa: E731
+	xem = lambda p: [(x["sl"], x["gia"]) for x in p["mon"] if x["ma"] == "KHAN"]  # noqa: E731
+	ra = []
+	with patch.object(D, "_gia_si", bac), patch.object(D, "_gia_mon", gia), patch.object(q, "cho_the", lambda p, don=None: list(con)):
+		for k in ("SI", None):
+			con[:] = [khan]
+			p = D._them_gia({"mon": [{"ma": "HOP", "sl": 1}, {"ma": "KHAN", "sl": 3}]}, k)
+			truoc = xem(p)
+			D._doi_qua(p, k)
+			doi = xem(p)
+			con.clear()
+			D._doi_qua(p, k)
+			ra.append((truoc, doi, xem(p)))
+	la("bậc giá", ra, [([(3, 40000)], [(2, 50000)], [(3, 40000)]), ([(3, 60000)], [(2, 60000)], [(3, 60000)])])
+	la("không chỗ nào đổi mà quên đọc lại giá", [("thay_mon_tay" in inspect.getsource(h), "_doi_qua(" in inspect.getsource(h)) for h in (D.xem_tong, D.len_don)], [(False, True)] * 2)
+
+
 @ca("v1161 đơn đã ghi sổ hoá đơn: phần quà của đơn không đổi nữa dù đang giữ lượt; đơn huỷ vẫn trả lượt")
 def _():
 	da_xet = []

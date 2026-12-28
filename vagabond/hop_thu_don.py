@@ -100,6 +100,17 @@ def _sach(du_lieu, khach=None):
 	return _them_gia(p, khach), loi
 
 
+def _doi_qua(p, khach):
+	"""Đổi món Sales lỡ thêm tay sang quà 0 đ rồi đọc lại giá: giá sỉ theo bậc số lượng, bớt hay thêm một cái là có thể
+	đổi bậc, mà sổ đơn tính theo số cái còn lại (Codex #1160)."""
+	from vagabond import qua_tang_don
+
+	qua, doi, lai = qua_tang_don.thay_mon_tay(p)
+	if doi or lai:
+		_them_gia(p, khach)
+	return qua, doi, lai
+
+
 def la_ma_si(ma):
 	"""Mã bánh sỉ (BAWS...): chỉ bán cho khách sỉ theo giá riêng (banh_si), không vào danh mục bán lẻ
 	của Chat tư vấn khách. Cùng luật trang đặt bánh, Kiểm bánh (anh Việt 10/08/2026). BL-02."""
@@ -811,9 +822,7 @@ def xem_tong(du_lieu=None, ma_sua=None, ht=None):
 
 	don = frappe.db.get_value(DT, ma_sua, "don_pancake") if ma_sua else ""
 	# Đơn mới: món quà Sales lỡ thêm tay đổi luôn sang 0 đ. Đơn đã lên thì khách có thể đã trả tiền, chỉ nhắc trên thẻ.
-	qua, doi, lai = (qua_tang_don.cho_the(p, don), [], []) if ma_sua else qua_tang_don.thay_mon_tay(p)
-	if lai:
-		p = _them_gia(p, khach)
+	qua, doi, lai = (qua_tang_don.cho_the(p, don), [], []) if ma_sua else _doi_qua(p, khach)
 	return {"tong": diem_don.tong_sua(don, p), "qua_tang": qua, "qua_doi": doi, "qua_lai": lai, "mon": p["mon"], "loi": loi,
 		"thieu": [c for _o, c in _thieu_nhap(p, ma_sua)], "o_thieu": [o for o, _c in _thieu_nhap(p, ma_sua)]}
 
@@ -1472,7 +1481,7 @@ def len_don(ma=None, soat=0, tam=0):
 	from vagabond import qua_tang_don
 
 	# Sales bấm Tạo đơn trước khi thẻ kịp đổi: cửa ghi đổi cùng một phép.
-	qua, _doi, lai = qua_tang_don.thay_mon_tay(p)
+	qua, _doi, lai = _doi_qua(p, d.get("khach"))
 	if lai:
 		_dung_vi_qua(d, p, lai)
 	if not dang_gui:  # gửi lại một lần gửi dở thì giữ lựa chọn Tạm hay Tạo đơn của lần đó
