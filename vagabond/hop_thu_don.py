@@ -101,14 +101,11 @@ def _sach(du_lieu, khach=None):
 
 
 def _doi_qua(p, khach):
-	"""Đổi món Sales lỡ thêm tay sang quà 0 đ rồi đọc lại giá: giá sỉ theo bậc số lượng, bớt hay thêm một cái là có thể
-	đổi bậc, mà sổ đơn tính theo số cái còn lại (Codex #1160)."""
+	"""Đổi món Sales lỡ thêm tay sang quà 0 đ. Giá sỉ theo bậc số lượng, bớt hay thêm một cái là có thể đổi bậc, mà sổ đơn
+	tính theo số cái còn lại: giỏ vừa đổi được đọc lại giá ngay trong phép đổi (Codex #1160)."""
 	from vagabond import qua_tang_don
 
-	qua, doi, lai = qua_tang_don.thay_mon_tay(p)
-	if doi or lai:
-		_them_gia(p, khach)
-	return qua, doi, lai
+	return qua_tang_don.thay_mon_tay(p, lambda gio: _them_gia(gio, khach))
 
 
 def la_ma_si(ma):

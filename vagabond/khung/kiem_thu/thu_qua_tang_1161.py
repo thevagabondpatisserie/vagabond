@@ -290,6 +290,21 @@ def _():
 			D._doi_qua(p, k)
 			ra.append((truoc, doi, xem(p)))
 	la("bậc giá", ra, [([(3, 40000)], [(2, 50000)], [(3, 40000)]), ([(3, 60000)], [(2, 60000)], [(3, 60000)])])
+	# Đơn từ 600.000: hộp 500.000, ba khăn bậc 40.000; bớt một khăn thì hai khăn lên bậc 50.000, vẫn đủ 600.000 nên vẫn đổi.
+	# Mức 610.000 thì ba khăn đủ (620.000) mà hai khăn không đủ: giữ nguyên ba khăn tính tiền, giá bậc cũ.
+	ra = []
+	for muc in (600000, 610000):
+		du = lambda p, don=None: [khan] if sum(x["sl"] * x["gia"] for x in p["mon"]) >= muc else []  # noqa: E731
+		hop_gia = lambda ds: {m: {"ten": m, "gia": 500000 if m == "HOP" else 60000, "anh": ""} for m in ds}  # noqa: E731
+		with patch.object(D, "_gia_si", bac), patch.object(D, "_gia_mon", hop_gia), patch.object(q, "cho_the", du):
+			p = D._them_gia({"mon": [{"ma": "HOP", "sl": 1}, {"ma": "KHAN", "sl": 3}]}, "SI")
+			ds, doi, _l = D._doi_qua(p, "SI")
+			dau = (xem(p), len(ds), len(doi))
+			# Bỏ hộp: hết điều kiện, khăn trở lại phần tính tiền và về bậc ba cái.
+			p["mon"] = [x for x in p["mon"] if x["ma"] != "HOP"]
+			ds, _d, lai = D._doi_qua(p, "SI")
+			ra.append((dau, (xem(p), len(ds), len(lai))))
+	la("mức tiền xét trên giá mới", ra, [(([(2, 50000)], 1, 1), ([(3, 40000)], 0, 1)), (([(3, 40000)], 1, 0), ([(3, 40000)], 0, 0))])
 	la("không chỗ nào đổi mà quên đọc lại giá", [("thay_mon_tay" in inspect.getsource(h), "_doi_qua(" in inspect.getsource(h)) for h in (D.xem_tong, D.len_don)], [(False, True)] * 2)
 
 

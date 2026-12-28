@@ -315,10 +315,12 @@ def tra_mon_tay(p, thieu):
 	p["qua_tay"] = [dict(x, sl=x["sl"] - bot.get(x["ma"], 0)) for x in p.get("qua_tay") or [] if x["sl"] > bot.get(x["ma"], 0)]
 
 
-def thay_mon_tay(p):
+def thay_mon_tay(p, doc_gia=None):
 	"""Thẻ Tạo đơn: đổi món quà Sales lỡ thêm tay sang quà 0 đ, sửa thẳng vào p. Bỏ phần tính tiền rồi mà đơn không còn đủ
 	điều kiện tặng thì giữ nguyên. Đã đổi mà sau đó đơn không còn được tặng (hết lượt, bỏ hộp) thì đưa món trở lại phần tính tiền.
+	doc_gia(giỏ): đọc lại giá của giỏ vừa đổi số cái TRƯỚC khi xét mức tiền, vì giá sỉ theo bậc số lượng (Codex #1160).
 	Trả (các dòng quà, [món vừa đổi], [món vừa đưa lại])."""
+	doc_gia = doc_gia or (lambda gio: gio)
 	ds = cho_the(p)
 	co = {}
 	for x in ds:
@@ -327,11 +329,12 @@ def thay_mon_tay(p):
 	if lai:
 		tra_mon_tay(p, lai)
 		p["qua_da"] = [m for m in p.get("qua_da") or [] if m not in {x["ma"] for x in lai}]
+		doc_gia(p)
 		return cho_the(p), [], lai
 	mon, doi = doi_mon_tay(p, ds, p.get("qua_da"))
 	if not doi:
 		return ds, [], []
-	moi = cho_the(dict(p, mon=mon))
+	moi = cho_the(doc_gia(dict(p, mon=mon)))
 	con = {x["ma"]: x["sl"] for x in moi}
 	if any(con.get(x["ma"], 0) < x["sl"] for x in doi):
 		return ds, [], []
