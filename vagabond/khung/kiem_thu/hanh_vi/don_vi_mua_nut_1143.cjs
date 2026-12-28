@@ -70,7 +70,7 @@ async function manGom() {
   a.g.confirmSheet = (t, m) => { hoi = m; return Promise.resolve(true); };
   await a.bamChot(0);
   assert(/Hàng về 2 kho: KA, KB/.test(hoi), hoi);
-  assert.deepEqual(dongGui(a), [{ ma: 'DAU', sl: 5400, theo_dvt: 1 }], 'gửi cờ tính lại để máy chủ chia theo từng kho');
+  assert.deepEqual(dongGui(a), [{ ma: 'DAU', sl: 5400, theo_dvt: { dvt: 'Chai', he_so: 900 } }], 'gửi cờ tính lại để máy chủ chia theo từng kho');
   /* QA PR 1140: bấm tính lại cho phiếu A, chưa chốt. Phiếu A có người khác xử lý xong, phiếu B cùng món cũng
      xin 3 ML thật. Tải lại (cùng phiên hay mở bản nháp) thì bỏ cờ và số cũ, chốt đúng 3 ML. */
   const mot = dong => { const x = du(), n = x.nhom[0].mon[0]; Object.assign(n, { mua: 3, xin: 3, phieu: [{ phieu: 'YC-' + dong, dong, xin: 3, dung: 2700, kho: 'KA' }] });
@@ -90,7 +90,7 @@ async function manGom() {
   for (const cungPhien of [true, false]) {
     assert.deepEqual(await doi(mot('D-B'), cungPhien), [{ ma: 'DAU', sl: 3 }], 'phiếu khác: bỏ cờ và số cũ');
     assert.deepEqual(await doi(quyCach(), cungPhien), [{ ma: 'DAU', sl: 3 }], 'đổi quy cách: bỏ');
-    assert.deepEqual(await doi(mot('D-A'), cungPhien), [{ ma: 'DAU', sl: 2700, theo_dvt: 1 }], 'vẫn phiếu A thì giữ');
+    assert.deepEqual(await doi(mot('D-A'), cungPhien), [{ ma: 'DAU', sl: 2700, theo_dvt: { dvt: 'Chai', he_so: 900 } }], 'vẫn phiếu A thì giữ');
   }
   /* Bấm lần nữa: trả về số trên phiếu xin, chốt không có cờ. */
   a = GOM.appMoi(GOM.khoMay(), { d: du(), so: 0 });

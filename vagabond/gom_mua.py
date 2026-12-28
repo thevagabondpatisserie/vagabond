@@ -680,12 +680,17 @@ def chot(ncc, dong, ncc_chon=None, cho=None):
 
 	# v1143: món Thu mua đã bấm tính lại đơn vị thì chia theo số đúng của TỪNG phiếu, không dồn phần
 	# tăng vào phiếu cuối (3 ML về kho A, 3 Chai về kho B: mỗi kho phải nhận 3 Chai). Máy chủ tự tính lại.
-	tinh_lai = {str(x.get("ma") or "").strip() for x in goc or [] if (x or {}).get("theo_dvt")}
+	# `theo_dvt` là quy cách người bấm đã xem: khác bây giờ thì không sửa phiếu xin theo số chưa ai xác nhận.
+	tinh_lai = {str(x.get("ma") or "").strip(): x["theo_dvt"] for x in goc or [] if (x or {}).get("theo_dvt")}
 	dung, doi_dvt = {}, {}
 	if tinh_lai:
 		from vagabond import don_vi_mua
 
 		goi_y = don_vi_mua.cua_mon(tinh_lai)
+		doi = [ma for ma, xem in tinh_lai.items() if not don_vi_mua.cung_quy_cach(xem, goi_y.get(ma))]
+		if doi:
+			frappe.throw("Đơn vị mua của %s vừa đổi. Tải lại màn, xem lại số rồi chốt lại."
+				% ", ".join(sorted({d.get("ten_mon") or d["ma"] for d in dong if d["ma"] in doi})))
 		dung = {d["ten"]: don_vi_mua.so_dung(d, goi_y.get(d["ma"])) for d in dong if d["ma"] in tinh_lai}
 		doi_dvt = {d["ten"]: goi_y[d["ma"]] for d in dong if dung.get(d["ten"]) is not None}
 		for d in dong:

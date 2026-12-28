@@ -90007,8 +90007,9 @@ function gmDongChot(nhom) {
     return ra.concat(gmPhan(m).map(function (p) {
       var x = p.o ? { ma: m.ma, sl: p.sl, ten: p.o.ten, ncc: p.o.ncc } : { ma: m.ma, sl: p.sl };
       if (GM.dan[m.ma] || (GM.d && GM.d.bao_bi && nhom.ncc && (x.ncc || nhom.ncc) === nhom.ncc)) { var d = gmDan(m); x.dan = d.dan; x.giao = d.giao; }
-      /* v1143: đã bấm tính lại đơn vị thì máy chủ chia theo số đúng của từng phiếu. */
-      if ((GM.dvm || {})[m.ma] && m.don_vi_nho) x.theo_dvt = 1;
+      /* v1143: đã bấm tính lại đơn vị thì máy chủ chia theo số đúng của từng phiếu. Gửi kèm quy cách
+         đang xem: món vừa đổi quy cách thì máy chủ báo tải lại (Codex PR 1145). */
+      if ((GM.dvm || {})[m.ma] && m.don_vi_nho) x.theo_dvt = { dvt: m.don_vi_nho.dvt, he_so: m.don_vi_nho.he_so };
       return x;
     }));
   }, []);

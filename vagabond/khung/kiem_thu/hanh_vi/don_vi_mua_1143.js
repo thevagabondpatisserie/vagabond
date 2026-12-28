@@ -60,7 +60,7 @@ function moi(gy, loai) {
   assert(/đang tính là 3 Chai/.test(g.gmDonViNho(m)) && /Trả về số trên phiếu xin/.test(g.gmDonViNho(m)), 'bấm rồi thì có nút trả về');
   /* Codex PR 1140: 3 ML về kho A, 3 Chai về kho B. */
   const n = { ncc: 'N', mon: [Object.assign({}, m, { mua: 2703, xin: 2703, phieu: [{ xin: 3, dung: 2700, kho: 'A' }, { xin: 2700, kho: 'B' }] })] };
-  assert.equal(g.gmDongChot(n)[0].theo_dvt, 1, 'gửi máy chủ để chia theo từng phiếu');
+  assert.deepEqual(JSON.parse(JSON.stringify(g.gmDongChot(n)[0].theo_dvt)), { dvt: 'Chai', he_so: 900 }, 'gửi quy cách đang xem để máy chủ chia theo từng phiếu');
   g.GM.sua.DAU = 2700; assert.deepEqual(Array.from(g.gmCacKho(n)), ['A'], 'kho đếm theo số đã tính lại');
   g.gmDoiDvm(m);
   assert.deepEqual([g.GM.sua.DAU, g.GM.dvm.DAU, g.gmDongChot(n)[0].theo_dvt], [undefined, undefined, undefined], 'bấm lần nữa thì trả về');
