@@ -101,7 +101,7 @@ PYTHONPATH=/tmp/chanreq sh kiem_truoc_deploy.sh
 - Lệnh:
   - `@codex review` chỉ để rà;
   - muốn Codex sửa thì `@codex fix <finding, PR, SHA, phạm vi, ca hồi quy>`, rồi fetch nhánh kiểm có commit mới chưa.
-- Tự rà theo [sổ mẫu lỗi](docs/van-hanh-agent/so-mau-loi.md) trước khi gọi. Sửa theo loại lỗi: quét cả PR tìm mọi chỗ cùng loại, sửa trong một lượt đẩy.
+- Tự rà theo [sổ mẫu lỗi](docs/van-hanh-agent/so-mau-loi.md) trước khi gọi, kèm `python3 cong_cu/mau_loi.py --chay` (mẫu nào áp cho diff, chạy ca nào). Sửa theo loại lỗi: quét cả PR tìm mọi chỗ cùng loại, sửa trong một lượt đẩy.
 - Suy nghĩ độc lập: góp ý của bên rà là điều cần kiểm, không phải lệnh. Kiểm trên mã rồi mới sửa. Đúng thì sửa; sai thì trả lời kèm bằng chứng và giữ nguyên mã. Chỉ lỗi có sẵn trên main hoặc cải tiến độc lập mới được ghi là ngoài phạm vi; hỏng do chính PR gây ra thì phải sửa dù nằm ở hàm hay màn khác. Chưa sửa được thì PR dừng chờ anh Việt quyết, không coi góp ý là đã đóng. Lỗi có sẵn chạm tiền, kho, quyền thì báo anh ngay. Bên rà cũng làm vậy với câu trả lời của người viết.
 - Luật dừng: cùng một finding đã gọi 3 vòng trong 24 giờ mà không có bằng chứng mới thì không gọi nữa; viết ngắn chỗ bất đồng, mời anh phân xử.
 - Không trả lời comment chỉ cảm ơn. Không tự hẹn giờ chờ bên kia.

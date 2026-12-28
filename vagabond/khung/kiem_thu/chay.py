@@ -875,6 +875,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_noi_tien_don_1124,
 	# v1132 máy tự ghi sổ đơn Sales hôm trước đã đủ điều kiện (anh Việt chọn 28/12/2026).
 	thu_don_hom_truoc_1132,
+	# #1120 sổ mẫu lỗi chạy được, Claude, Codex và CI cùng đọc.
+	thu_mau_loi_1120,
 )
 
 

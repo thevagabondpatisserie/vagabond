@@ -41,6 +41,11 @@ jobs:
       - name: 3b. Chot chan tu dong
         run: python3 cong_cu/chot_chan.py
 
+      # So mau loi chay duoc (#1120): mau nao ap cho diff thi dua loi cu tro lai
+      # tren ban chep rieng, ca phai do. Khong mau nao ap thi buoc nay xong ngay.
+      - name: 3c. So mau loi
+        run: python3 cong_cu/mau_loi.py --thu-do
+
       - name: 4. Nap thu khai bao cac man danh sach
         run: |
           python3 - <<'PY'
