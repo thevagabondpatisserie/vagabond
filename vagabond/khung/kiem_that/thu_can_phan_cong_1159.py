@@ -43,13 +43,45 @@ def _bao():
 		r = dict(_dong(don["ma"]), con_phut=45)
 		ten = _vd(don["ma"]).name
 		frappe.db.set_value("Van Don", ten, "ban_chup", chong_nham.ghi_chup("", "in", {"gio": "x"}), update_modified=False)
-		tin = []
+		tin, may = [], [1]
 		with patch.object(chuong_chat, "_sales", lambda chi=None: ["sales@vi-du.test"]), patch.object(chuong_chat, "_dang_lam", lambda *a: set()), \
-			patch.object(thong_bao, "gui", lambda *a, **k: tin.append(a)):
+			patch.object(thong_bao, "gui", lambda *a, **k: tin.append(a + (k,)) or {"gui": may[0]}):
 			la("báo lần đầu, lần sau thôi", (N.nhac([r]), N.nhac([r]), len(tin)), (1, 0, 1))
-			la("đúng người, đúng màn", (tin[0][0], tin[0][1], tin[0][3]), ("sales@vi-du.test", "1 đơn chưa phân công", N.DUONG))
+			la("đúng người, đúng màn", (tin[0][0], tin[0][1], tin[0][3], tin[0][-1]), ("sales@vi-du.test", "1 đơn chưa phân công", N.DUONG, {"giu_phut": 45}))
 			la("bản chụp in phiếu còn nguyên", chong_nham.doc_chup(frappe.db.get_value("Van Don", ten, "ban_chup")).get("in"), {"anh": {"gio": "x"}})
 			doi = dict(r, gio="23h - 23h30")
 			la("dời giờ thì báo lại", N.nhac([doi]), 1)
 			khong_nem("phân công", lambda: vd.gan_shipper(ten, shipper=frappe.session.user))
 			la("dòng cũ còn trên tay nhưng đơn đã có người nhận: không báo", (N.nhac([dict(r, gio="1h - 2h")]), len(tin)), (0, 2))
+
+
+@ca("v1159 thật: gửi hỏng hết thì lượt sau báo lại; đang gửi mà lượt khác quét thì không báo đôi; gửi được một lần là thôi")
+def _gui_hong():
+	ma = _banh(270000)
+	with _canh():
+		don = _len(_p(ma, giam=0))
+		if not don:
+			return
+		_keo()
+		r = dict(_dong(don["ma"]), con_phut=5)
+		ten = _vd(don["ma"]).name
+		frappe.db.set_value("Van Don", ten, "ban_chup", chong_nham.ghi_chup("", "in", {"gio": "x"}), update_modified=False)
+		tin, may, chen = [], [0], []
+
+		def gui(*a, **k):
+			tin.append(k)
+			if not chen:
+				chen.append(1)
+				chen.append(N.nhac([r]))
+			return {"gui": may[0]}
+
+		with patch.object(chuong_chat, "_sales", lambda chi=None: ["sales@vi-du.test"]), patch.object(chuong_chat, "_dang_lam", lambda *a: set()), \
+			patch.object(thong_bao, "gui", gui):
+			la("lượt đầu hỏng, lượt chen giữa không gửi thêm", (N.nhac([r]), chen, len(tin)), (0, [1, 0], 1))
+			la("bỏ dấu nhắc, giữ bản chụp in", chong_nham.doc_chup(frappe.db.get_value("Van Don", ten, "ban_chup")), {"in": {"anh": {"gio": "x"}}})
+			may[0] = 1
+			la("lượt sau gửi được, lượt nữa thì thôi", (N.nhac([r]), N.nhac([r]), len(tin)), (1, 0, 2))
+			la("giữ tin ít nhất 15 phút", tin[1], {"giu_phut": 15})
+		with patch.object(chuong_chat, "_sales", lambda chi=None: []), patch.object(chuong_chat, "_dang_lam", lambda *a: set()):
+			doi = dict(r, gio="23h - 23h30")
+			la("không ai để báo thì không ghi dấu", (N.nhac([doi]), chong_nham.can_nhac(frappe.db.get_value("Van Don", ten, "ban_chup"), N.hen(doi))), (0, True))

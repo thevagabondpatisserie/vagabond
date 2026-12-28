@@ -6,6 +6,7 @@ ngày, kể cả đơn chờ trả tiền, nằm ở ô Cần phân công "để
 
   - Danh sách đơn lấy đúng từ màn Đơn hàng (so_don.danh_sach), nên máy báo và màn luôn cùng một luật.
   - Còn NHAC_PHUT phút tới khung giờ thì báo, gộp mọi đơn trong một thông báo, mỗi đơn một lần; dời giờ thì báo lại.
+    Chưa máy nào nhận được (gửi hỏng, không ai để gửi) thì lượt quét sau báo lại.
   - Chỉ thông báo trên điện thoại cho người trong ca, không vào nhóm Zalo. Không ghi tên khách: màn khoá ai cũng đọc được.
   - Chỉ nhắc, không chặn, không tự phân công.
 """
@@ -17,6 +18,8 @@ from vagabond import chong_nham
 NHAC_PHUT = 60
 # Quá giờ lâu hơn chừng này thì thôi báo, dòng báo trễ trên màn đã nói.
 QUA_PHUT = 60
+# Điện thoại mất mạng thì hãng giữ tin tới giờ hẹn của đơn sớm nhất, ít nhất chừng này phút.
+GIU_IT_NHAT = 15
 DUONG = "/quan-ly-don-hang-dat-truoc"
 TAG = "chua-phan-cong"
 
@@ -56,18 +59,35 @@ def _giu(ds):
 	return ra
 
 
-def nhac(rows):
-	"""Báo một lượt từ các dòng của màn Đơn hàng. Trả số đơn vừa báo."""
+def _nha(ds):
+	"""Không máy nào nhận được tin: khoá lại, đọc lại rồi bỏ đúng dấu của lượt này để lượt quét sau báo lại."""
+	theo = {r["vdo"]["name"]: r for r in ds}
+	for d in frappe.db.sql("select name, ban_chup from `tabVan Don` where name in %(ten)s order by name for update", {"ten": tuple(theo)}, as_dict=True):
+		moi = chong_nham.bo_nhac(d.ban_chup, hen(theo[d.name]))
+		if moi != (d.ban_chup or ""):
+			frappe.db.set_value("Van Don", d.name, "ban_chup", moi, update_modified=False)
+
+
+def nhac(rows, chot=None):
+	"""Báo một lượt từ các dòng của màn Đơn hàng. Trả số đơn vừa báo tới ít nhất một máy.
+
+	chot: việc làm ngay sau khi ghi dấu, trước khi gửi (lịch chạy truyền commit để nhả khoá vận đơn, Sales không phải
+	chờ mạng của hãng điện thoại mới lưu được phân công)."""
 	from vagabond import chuong_chat, thong_bao
 
 	ds = chon(rows)
-	ds = _giu(ds) if ds else []
+	nguoi = chuong_chat.chon_nguoi(chuong_chat._sales(), chuong_chat._dang_lam(frappe.utils.now_datetime()), set()) if ds else []
+	ds = _giu(ds) if nguoi else []
 	if not ds:
 		return 0
+	if chot:
+		chot()
 	tieu_de, than = chu(ds)
-	for u in chuong_chat.chon_nguoi(chuong_chat._sales(), chuong_chat._dang_lam(frappe.utils.now_datetime()), set()):
-		thong_bao.gui(u, tieu_de, than, DUONG, TAG)
-	return len(ds)
+	giu = max(GIU_IT_NHAT, min(r["con_phut"] for r in ds))
+	if sum((thong_bao.gui(u, tieu_de, than, DUONG, TAG, giu_phut=giu) or {}).get("gui") or 0 for u in nguoi):
+		return len(ds)
+	_nha(ds)
+	return 0
 
 
 def quet():
@@ -77,6 +97,6 @@ def quet():
 	if not chuong_chat.GIO_TU <= frappe.utils.now_datetime().hour < chuong_chat.GIO_DEN:
 		return 0
 	nay = frappe.utils.nowdate()
-	n = nhac(so_don.danh_sach(nay, nay)["rows"])
+	n = nhac(so_don.danh_sach(nay, nay)["rows"], frappe.db.commit)
 	frappe.db.commit()
 	return n
