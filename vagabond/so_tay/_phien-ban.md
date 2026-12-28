@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1138
+- Không đổi thao tác: link form đặt bánh Sales gửi khách (dạng ngắn /dat-banh/...) mở được, trước đây trang báo "Link đặt bánh này không đúng".
+
 ## v1130
 - Quyền theo bộ phận: soạn đề xuất và xem trước
 Mới: Cài đặt nhân sự có dòng Quyền theo bộ phận: máy soạn bảng quyền đề xuất, xem trước từng người được thêm gì, bị bớt gì. Chưa ai bị đổi quyền. | Quyền theo bộ phận: soạn đề xuất và xem trước

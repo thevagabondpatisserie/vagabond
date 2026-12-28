@@ -2085,7 +2085,8 @@ export function taoKho(moiTruong) {
   /* v761: khách mở link form Sales gửi: giỏ là bánh Sales đã chọn, tên, số điền sẵn, sổ địa chỉ của
      khách để chạm chọn. Ghi đè giỏ đang lưu trong máy (link mới nhất là ý của Sales và khách). */
   async function napForm(ma) {
-    if (!/^[A-Za-z0-9_-]{20,64}$/.test(String(ma || ''))) { S.FORM = {ma: '', loi: lyDo('form_khong_co')}; return S.FORM; }
+    /* v1138: mã link form dài 8 tới 64 ký tự, cùng luật máy chủ (form_khach_thuan._MA): v1082 đổi link ngắn /dat-banh/<8 ký tự> mà trang còn đòi 20 nên báo "link không đúng". */
+    if (!/^[A-Za-z0-9_-]{8,64}$/.test(String(ma || ''))) { S.FORM = {ma: '', loi: lyDo('form_khong_co')}; return S.FORM; }
     S.FORM = {ma, dangTai: true};
     let m = null;
     try { m = await ghi('vagabond.form_khach.mo_form', {ma}); } catch (e) { m = null; }
