@@ -78,6 +78,18 @@ var P_WEB = { ten: 'Khách Web', sdt: '0900000001', nguoi_nhan_la_nguoi_dat: 1, 
   mon: [{ dong: 'a', ma: 'M1', ten: 'Bánh Giả', sl: 1, gia: 0, giam: 0, qua: 1, anh: '' }, { dong: 'b', ma: 'M1', ten: 'Bánh Giả', sl: 2, gia: 100000, giam: 20000, qua: 0, anh: '' }], thanh_toan: '', sales: '', the: [] };
 
 var CA = {
+  'v1128 khoản máy nối không có mã đơn: hiện số tiền, giờ; bấm Gỡ thì hỏi lại, đồng ý mới gỡ đúng khoản; đơn đã khoá vẫn gỡ được, người chỉ xem thì không có nút': async function () {
+    var may = mayChu({ VGB1: don('VGB1', { khoa: 'Đã giao.', noi: [{ gd: 'GD-1', tien: 200000, luc: '14:40 27/12' }] }) }), a = appMoi(may), api = may.api;
+    may.api = async function (m, x) { if (m === 'vagabond.noi_tien_don.go') { may.don[x.ma].noi = []; return Object.assign(sao(may.don[x.ma]), { loi_nhan: 'Đã gỡ.' }); } return api(m, x); };
+    await a.mo('VGB1');
+    bang('dòng tiền', [a.chu().indexOf('Máy đã nhận 200000 đ') >= 0, a.chu().indexOf('14:40 27/12') >= 0], [true, true]);
+    var goc = a.g.confirmSheet; a.g.confirmSheet = async function () { return false; };
+    await a.bam('[data-dde-go]'); bang('chưa đồng ý thì chưa gỡ', may.da('noi_tien_don.go'), []);
+    a.g.confirmSheet = goc; await a.bam('[data-dde-go]');
+    bang('gỡ đúng khoản', may.da('noi_tien_don.go'), [{ ma: 'VGB1', gd: 'GD-1' }]); bang('hết dòng', !!a.q('[data-dde-noi]'), false);
+    may.chi_xem = 1; may.don.VGB1.noi = [{ gd: 'GD-1', tien: 1, luc: 'x' }]; await a.mo('VGB1');
+    bang('chỉ xem', [!!a.q('[data-dde-noi]'), !!a.q('[data-dde-go]')], [true, false]);
+  },
   'lên đơn ngoài chat: nháp tự lưu không kèm hội thoại, gõ số điện thoại thì nhận ra khách cũ, tạo xong hiện mã QR': async function () {
     var may = mayChu(), a = appMoi(may); may.khach = 'KH-1';
     await a.ds(); a.g.go(function () { return a.g.scrTaoDonNgoai(''); }); await nghi();

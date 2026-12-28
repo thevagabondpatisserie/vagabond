@@ -865,6 +865,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_hoa_don_khong_mst_1121,
 	# v1127 Đánh giá Google trong phân hệ Khách hàng (anh Việt chọn 27/12/2026).
 	thu_danh_gia_google_1124,
+	# v1128 nối tiền chuyển khoản không mang mã vào đơn ERP (anh Việt 27/12/2026).
+	thu_noi_tien_don_1124,
 )
 
 

@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1128
+- Khách chuyển khoản không ghi mã đơn: máy tự nối tiền vào đơn VGB
+Mới: Khách chuyển khoản mà không ghi mã đơn, máy tự nối tiền vào đơn mã VGB khi đúng số tiền và chỉ có một đơn đang chờ số đó. | Khách chuyển khoản không ghi mã đơn: máy tự nối tiền vào đơn VGB
+Việc Sales / Quầy: Mở đơn thấy dòng "Máy đã nhận" mà không phải tiền của khách này thì bấm Gỡ. | Khách chuyển khoản không ghi mã đơn: máy tự nối tiền vào đơn VGB
+
 ## v1127
 - Xem và trả lời đánh giá Google
 Mới: Ô Đánh giá Google trong phân hệ Khách hàng: xem đánh giá của khách trên Google, có câu trả lời soạn sẵn, sửa rồi gửi ngay trong app. Bên Chat tư vấn khách có nút ngôi sao mở sang. | Xem và trả lời đánh giá Google

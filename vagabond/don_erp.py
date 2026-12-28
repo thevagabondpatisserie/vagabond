@@ -12,6 +12,7 @@ from frappe.utils import cint, get_datetime, nowdate
 from vagabond import cua_don
 from vagabond import don_erp_thuan as t
 from vagabond import hop_thu_don as D
+from vagabond import noi_tien_don
 from vagabond import so_don_erp_thuan as S
 
 QUYEN_GHI = ("Sales User", "Sales Manager", "System Manager", "VGB - Quản lý cửa hàng")
@@ -75,7 +76,7 @@ def _xem(ma):
 		"tien": {"hang": o["total_price"], "giam": sum(int(S.so(x.get("total_discount"))) for x in o["items"]) + int(S.so(o.get("total_discount"))) - int(S.so(o.get("tien_diem"))),
 			"diem": int(S.so(o.get("tien_diem"))), "phi": int(S.so(o.get("shipping_fee"))), "tong": o["total_price_after_sub_discount"], "da_tra": o["prepaid"], "con": o["con_thu"]},
 		"tra": [{"k": k, "ten": ten, "so": t.da_tra_cach(o, k)} for k, (_o, ten) in t.CACH_TRA.items()],
-		"tu_ngan_hang": int(S.tu_ngan_hang(o)), "erp": _erp(o)}
+		"tu_ngan_hang": int(S.tu_ngan_hang(o)), "noi": noi_tien_don.cua_don_nay(r.name), "erp": _erp(o)}
 
 
 @frappe.whitelist()

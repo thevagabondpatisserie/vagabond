@@ -2016,6 +2016,10 @@ def _sepay_theo_don(shop_id, ma_dons):
 		# v965: mã đứng đầu hoặc cuối nội dung cũng là của đơn (mã QR chỉ ghi đúng mã đơn).
 		ve.append("(^|[^0-9A-Za-z])%s([^0-9A-Za-z]|$)" % re.escape(m))
 	mau = "(%s)" % "|".join(ve)
+	# v1128: khoản không mang mã mà máy đã nối vào đơn ERP theo số tiền (noi_tien_don) cũng là tiền của đơn.
+	from vagabond import cua_don, noi_tien_don
+
+	don_erp = [m for m in khac if cua_don.la_ma(m)]
 	try:
 		gds = frappe.db.sql(
 			"""select name, description, deposit, withdrawal, reference_number
@@ -2024,6 +2028,11 @@ def _sepay_theo_don(shop_id, ma_dons):
 			mau,
 			as_dict=True,
 		)
+		if don_erp and noi_tien_don.co_o():
+			gds = list(gds) + list(frappe.db.sql(
+				"""select name, description, deposit, withdrawal, reference_number, vgb_don_noi
+				from `tabBank Transaction` where docstatus < 2 and vgb_don_noi in %(ds)s""",
+				{"ds": tuple(don_erp)}, as_dict=True))
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "ban_hang: doc giao dich SePay")
 		return {}
@@ -2049,6 +2058,9 @@ def _sepay_theo_don(shop_id, ma_dons):
 			o["ma"] = (g.get("reference_number") or "").strip()
 
 	for g in gds:
+		if g.get("vgb_don_noi"):
+			_cong(g["vgb_don_noi"], g)
+			continue
 		mo_ta = g.get("description") or ""
 		# Mot giao dich chi duoc cong cho MOT don. Uu tien ma hien thi khong
 		# phai so: don WOO co ca hai dau trong noi dung, cong ca hai la mot
@@ -6489,6 +6501,13 @@ def _gan_tien_vao(name=None, gd=None, tu_bill=None):
 			"unallocated_amount", "creation"], as_dict=True)
 	if not g or cint(g.docstatus) == 2:
 		frappe.throw("Không tìm thấy dòng sao kê %s." % ma_gd)
+	# v1128: máy nối khoản không mã vào đơn ERP cũng khoá dòng sao kê này trước khi ghi.
+	# Khoá rồi đọc hiện tại, để hai bên không cùng nhận một khoản.
+	from vagabond import noi_tien_don
+
+	chu_don = noi_tien_don.chu_cua([g.name], bo_qua_hoa_don=ten, khoa=True).get(g.name)
+	if chu_don:
+		frappe.throw("Khoản này đã thuộc %s. Nếu không phải tiền của đơn đó thì mở đơn, bấm Gỡ ở khối Thanh toán rồi gắn lại." % chu_don)
 	# v610: khoan KHONG vao tai khoan ao cua diem (vao thang tai khoan chinh,
 	# hoac tai khoan ao cua diem khac, cua khach si) thi chi quan ly cua hang
 	# va ke toan duoc gan (anh Viet 24/10/2026). Kiem o CUA GHI, man hinh an
