@@ -829,6 +829,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v976 rà hồ sơ chờ giám đốc duyệt, một nút duyệt nhóm Nên duyệt (anh Việt 22/12/2026).
 	thu_ra_app_976,
 	thu_ra_du_chi_1149,
+	thu_lo_chi_nhieu_dot_1169,
 	# v977 đối chiếu công nợ với nhà cung cấp, trang supplier (anh Việt 22/12/2026).
 	thu_doi_chieu_ncc_977,
 	# v1060 Cổng nhà cung cấp: đăng nhập bắt buộc, đơn mua, thanh toán, lịch nghỉ, quà (anh Việt 25/12/2026).

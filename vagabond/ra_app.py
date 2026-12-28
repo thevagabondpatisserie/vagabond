@@ -187,6 +187,8 @@ def tien_ra(phai, sp, goi_y=None):
 		return TIEN_CHUA, "Chưa thấy tiền ra trên sao kê.", []
 	if abs(chi - phai) <= lc.DUNG_SAI:
 		return TIEN_ROI, "Tiền đã ra đúng %s đ%s." % (lc.tien_vn(chi), " trong lô chi" if sp.get("gop") else ""), []
+	if sp.get("du"):
+		return TIEN_ROI, "Tiền của cả lô chi đã ra đủ, chuyển làm %d đợt." % sp["du"], []
 	if sp.get("gop"):
 		return TIEN_LECH, "Lô chi đã trừ tiền nhưng tổng chưa khớp, Kế toán đang phải đối chiếu.", [
 			(XEM, "Lô chi chứa hồ sơ này đã trừ tiền nhưng tổng không khớp các lệnh.")]

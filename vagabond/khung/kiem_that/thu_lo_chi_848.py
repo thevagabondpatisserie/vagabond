@@ -292,6 +292,41 @@ def _gop_lech_tung_ho_so():
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 
 
+@ca("v1169 lô chi: lô chuyển làm HAI đợt, hai dòng sao kê: mỗi hồ sơ ghi đúng số vào đúng dòng của đợt nó, Nợ 331 đúng hoá đơn, Có đúng ngân hàng; bấm lại không ghi thêm")
+def _hai_dot_ghi():
+	truoc = _dem_that()
+	tk_ba = _ngan_hang_gia(cong_ty())
+	tien = [1340000, 2495000, 7125000]
+	cap = [_ho_so_chung(tk_ba, t) for t in tien]
+	lo = _tao_lo([h.name for _hd, h in cap])
+	g1 = _dong_gop_gia(tk_ba[1], lo["ma"], tien[0] + tien[1], 2)
+	man = lc._cho_man(frappe.get_doc(lc.DT, lo["ma"]))
+	la("mới ra một đợt: chưa đủ tổng, máy không tách", (man["gop"]["ket_qua"], man["gop"]["du"]), ("lech", 0))
+	g2 = _dong_gop_gia(tk_ba[1], lo["ma"] + " DOT 2", tien[2], 1)
+	man = lc._cho_man(frappe.get_doc(lc.DT, lo["ma"]))
+	la("đủ hai đợt: khớp cả ba", (man["gop"]["ket_qua"], [d["sau_chi"] for d in man["dong"]]), ("khop", ["khop"] * 3))
+	kq = _ghi(lo)
+	la("ghi nhận đủ", sorted((x["ho_so"], x["ok"]) for x in kq["ket_qua"]), sorted((h.name, 1) for _hd, h in cap))
+	tk_nh = frappe.db.get_value("Bank Account", tk_ba[1], "account")
+	phieu = {}
+	for (hd, h), t, g in zip(cap, tien, (g1, g1, g2)):
+		bo = hs._but_toan_cua_ho_so(h.name)
+		_DA_TAO.extend((b["doctype"], b["name"]) for b in bo)
+		la("%s một bút toán" % h.name, len(bo), 1)
+		phieu.setdefault(g.name, []).append((bo[0]["name"], float(t)))
+		gl = frappe.get_all("GL Entry", filters={"voucher_type": bo[0]["doctype"], "voucher_no": bo[0]["name"], "is_cancelled": 0},
+			fields=["account", "debit", "credit", "party"])
+		la("%s Nợ 331 đúng hoá đơn" % h.name, [(r.account, float(r.debit), r.party) for r in gl if float(r.debit) > 0], [(hd.credit_to, float(t), hd.supplier)])
+		la("%s Có đúng ngân hàng" % h.name, [(r.account, float(r.credit)) for r in gl if float(r.credit) > 0], [(tk_nh, float(t))])
+		la("%s hoá đơn hết nợ" % h.name, float(frappe.db.get_value("Purchase Invoice", hd.name, "outstanding_amount")), 0.0)
+	for g in (g1, g2):
+		g.reload()
+		la("dòng %s nối đúng phiếu của đợt" % g.withdrawal, sorted((r.payment_entry, float(r.allocated_amount)) for r in g.payment_entries), sorted(phieu[g.name]))
+		la("dòng %s đối chiếu lõi đủ" % g.withdrawal, g.status, "Reconciled")
+	la("bấm lại không ghi thêm", [x["cau"] for x in _ghi(lo)["ket_qua"]], ["Đã ghi nhận từ trước."] * 3)
+	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
+
+
 @ca("v848 lô chi: dòng gộp lệch tổng lô (MB trừ kèm phí) thì máy không tách, không ghi sổ hồ sơ nào")
 def _gop_lech():
 	truoc = _dem_that()
