@@ -13,6 +13,7 @@ import frappe
 from vagabond.quyen_vao import kiem_doc_o
 from frappe.utils import add_to_date, cint, get_datetime, now_datetime
 
+from vagabond import chat_rieng
 from vagabond import co_hoi_thuan as T
 
 DT = "Vagabond Co Hoi"
@@ -118,13 +119,13 @@ def _ung_vien(quy_tac, moc, bay_gio, cd, gh):
 	"""Bản ghi nguồn đủ điều kiện của một quy tắc: [(bản ghi, lúc sự kiện)]."""
 	ra = []
 	if quy_tac == "m01_chat":
-		from vagabond.pancake_tin_thuan import la_nhom
+		from vagabond.pancake_tin_thuan import RIENG, la_nhom
 
 		gio_im = T.so_nguyen(cd.get("co_hoi_gio_im"), T.GIO_IM_MAC_DINH)
 		loc = _gioi_han([["tin_cuoi_luc", ">=", moc], ["tin_cuoi_chieu", "=", "Ra"]], gh.get("hoi_thoai"))
 		for x in _doc_het(DT_HT, loc, COT_HT):
-			if la_nhom(x.get("ma_khach_kenh")):
-				continue  # v1082: nhóm chat không phải một khách hỏi dở
+			if la_nhom(x.get("ma_khach_kenh")) or x.get("kenh") == RIENG:
+				continue  # v1082: nhóm chat không phải một khách hỏi dở; v1144: chat riêng không đưa ra cho Sales khác nhắc
 			dk, luc = T.chat_chua_chot(x, bay_gio, gio_im, moc)
 			if dk:
 				ra.append((x, luc))
@@ -133,7 +134,7 @@ def _ung_vien(quy_tac, moc, bay_gio, cd, gh):
 			["mo_luc", "is", "set"]], gh.get("form"))
 		for x in _doc_het(DT_FORM, loc, ["name", "hoi_thoai", "khach", "sales", "trang_thai", "het_han", "mo_luc"]):
 			dk, luc = T.form_bo_do(x, bay_gio, moc)
-			if dk:
+			if dk and chat_rieng.chu_cua(x.get("hoi_thoai")) is None:
 				ra.append((x, luc))
 	elif quy_tac == "m01_web":
 		loc = _gioi_han([["trang_thai", "=", "Da huy"], ["modified", ">=", moc]], gh.get("don_web"))
@@ -204,7 +205,7 @@ def _nguon_doi(ch):
 def _khieu_nai(ch, bay_gio):
 	if not ch.get("khach"):
 		return False
-	return bool(frappe.get_all(DT_HT, filters=[["khach", "=", ch["khach"]], ["loai_chat", "=", "Khiếu nại"],
+	return bool(frappe.get_all(DT_HT, filters=[["khach", "=", ch["khach"]], ["kenh", "!=", chat_rieng.RIENG], ["loai_chat", "=", "Khiếu nại"],
 		["tin_cuoi_luc", ">=", add_to_date(bay_gio, days=-14)]], pluck="name", limit_page_length=1, ignore_permissions=True))
 
 

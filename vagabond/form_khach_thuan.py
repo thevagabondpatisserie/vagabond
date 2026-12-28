@@ -7,6 +7,10 @@ Khách gửi là đơn đi đúng đường đơn web (don_hang.tao_don): phí g
 ưu đãi, biên nhận có mã QR. Anh Việt chốt 09/12/2026: link web (1A), khách gửi là
 máy lên đơn luôn (2B), link hạn 24 giờ không OTP (3A).
 
+v1146 (anh Việt 28/12/2026): form là lời mời khách lên đơn trên web. Bánh do Sales tư vấn và chọn sẵn nên khách
+không đổi bánh; mọi phần khác giữ y trang đặt bánh (cờ, thiệp, dĩa, nĩa, phí giao, ưu đãi). Riêng thanh toán tách
+ra: đơn lên ở trạng thái Tạm, Sales bấm Xác nhận đơn thì biên nhận của khách mới mời thanh toán.
+
 Link chỉ mang mã ngẫu nhiên (v1082: 8 ký tự, trước đó 43; link_ngan.py); máy chủ lưu mã băm sha256, không lưu link.
 """
 
@@ -36,8 +40,8 @@ LOI_DAN_TOI_DA = 300
 
 MAC_DINH = {
 	"tieu_de": "Đặt bánh cùng The Vagabond",
-	"loi_dan": "Quý khách kiểm lại bánh, chọn địa chỉ và giờ nhận rồi bấm Gửi đơn. "
-		"Đơn đến chúng tôi ngay, trang sau có mã thanh toán.",
+	"loi_dan": "Quý khách kiểm lại bánh, điền thông tin nhận bánh rồi bấm Gửi đơn. "
+		"The Vagabond xác nhận đơn xong sẽ gửi Quý khách phần thanh toán.",
 	"han_gio": HAN_MAC_DINH,
 	"o": {"nguoi_nhan": "hien", "hoa_don": "hien", "ghi_chu": "hien"},
 }
@@ -49,6 +53,10 @@ LOI = {
 	"form_da_huy": "Link đặt bánh này đã được thay bằng link mới. Quý khách mở link mới nhất chúng tôi gửi.",
 	"form_dia_chi": "Địa chỉ đã chọn không còn trong sổ. Quý khách chọn lại hoặc gõ địa chỉ mới.",
 }
+
+# Lời dặn mặc định trước v1146 hứa trang sau có mã thanh toán: Cài đặt đã lưu nguyên câu này thì đọc ra câu mới.
+LOI_DAN_CU = ("Quý khách kiểm lại bánh, chọn địa chỉ và giờ nhận rồi bấm Gửi đơn. "
+	"Đơn đến chúng tôi ngay, trang sau có mã thanh toán.")
 
 _MA = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
 
@@ -66,7 +74,7 @@ def doc_cau_hinh(chuoi):
 	td = x.get("tieu_de")
 	ra["tieu_de"] = MAC_DINH["tieu_de"] if td is None or not str(td).strip() else str(td).strip()[:TIEU_DE_TOI_DA]
 	ld = x.get("loi_dan")
-	ra["loi_dan"] = MAC_DINH["loi_dan"] if ld is None else str(ld).strip()[:LOI_DAN_TOI_DA]
+	ra["loi_dan"] = MAC_DINH["loi_dan"] if ld is None or str(ld).strip() == LOI_DAN_CU else str(ld).strip()[:LOI_DAN_TOI_DA]
 	han = x.get("han_gio")
 	try:
 		han = int(han) if han is not None else None
@@ -220,6 +228,7 @@ def goi_mo(cau_hinh, dien_san, so, het_han_chu):
 		"an": [m for m in MA_O if cau_hinh["o"].get(m) == "an"],
 		"ten": str(ds.get("ten") or "").strip(), "sdt": re.sub(r"\D", "", str(ds.get("sdt") or "")),
 		"mon": mon, "dia_chi": dia_chi_cong_khai(so), "het_han": het_han_chu,
+		"khoa_gio": 1 if ds.get("khoa_gio") else 0,
 	}
 
 
@@ -308,6 +317,28 @@ def vao_nhap(snap, cu, cua_hang_mac, don_web, them=None):
 	if not tu_lay and them.get("lat") is not None and them.get("lng") is not None:
 		p["lat"], p["lng"] = them["lat"], them["lng"]
 	return p
+
+
+def khac_ban_nhap(cu, p):
+	"""Câu nhắc Sales trước khi bấm Xác nhận đơn: đơn khách gửi khác bản nháp Sales ở chỗ nào. [] khi khớp.
+	Bánh thiếu, khác số (giỏ chỉ giữ số còn bán); khoản giảm, miễn phí giao Sales ghi ở nháp mà đơn web không tính. THUẦN."""
+	def _so(ds):
+		ra = {}
+		for m in ds or []:
+			if isinstance(m, dict) and m.get("ma"):
+				ra[m["ma"]] = ra.get(m["ma"], 0) + int(m.get("sl") or 0)
+		return ra
+	cu, p, ra = cu or {}, p or {}, []
+	moi, ten = _so(p.get("mon")), {m.get("ma"): m.get("ten") for m in (cu.get("mon") or []) if isinstance(m, dict)}
+	for ma, sl in _so(cu.get("mon")).items():
+		if moi.get(ma, 0) != sl:
+			ra.append("%s: Sales chọn %d, đơn có %d" % (ten.get(ma) or ma, sl, moi.get(ma, 0)))
+	giam = int(cu.get("giam") or 0)
+	if giam > int(p.get("giam") or 0):
+		ra.append("khoản giảm {:,} đ ở bản nháp chưa vào đơn".format(giam).replace(",", "."))
+	if cu.get("mien_phi") and not p.get("mien_phi") and int(p.get("phi_giao") or 0) > 0:
+		ra.append("bản nháp ghi miễn phí giao nhưng đơn có phí giao")
+	return ra
 
 
 def chu_han(han_gio):

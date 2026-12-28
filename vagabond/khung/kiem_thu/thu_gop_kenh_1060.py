@@ -108,7 +108,7 @@ def _nhom():
 		return [x for x in theo.get(filters["khach"], []) if x != filters["name"][1]]
 
 	with _khach_hang_gia(), um.patch.object(frappe, "get_all", get_all, create=True), \
-			um.patch.object(frappe, "db", Doi(get_value=lambda dt, ht, cot: khach.get(ht)), create=True):
+			um.patch.object(frappe, "db", Doi(get_value=lambda dt, ht, cot, **k: khach.get(ht) if isinstance(cot, str) else None), create=True):
 		la("cùng khách", g.nhom_cua("IG1"), ["IG1", "FB1"])
 		la("khách lẻ dùng chung", g.nhom_cua("FB4"), ["FB4"])
 		la("chưa nối", g.nhom_cua("FB2"), ["FB2"])
@@ -160,8 +160,8 @@ def _khach_cho():
 @ca("v1060 khách chưa được trả lời còn giờ nhắn thì luôn trong danh sách, dù tin cuối quá khoảng ngày; đã trả lời hay hết giờ thì theo ngày")
 def _khong_sot():
 	db = sqlite3.connect(":memory:")
-	db.execute("create table h (name text, luu_tru int, tin_cuoi_luc text, cho_tra_loi int, han_nhan text)")
-	db.executemany("insert into h values (?,?,?,?,?)", [
+	db.execute("create table h (name text, luu_tru int, tin_cuoi_luc text, cho_tra_loi int, han_nhan text, kenh text default 'zalo', chu_rieng text)")
+	db.executemany("insert into h (name, luu_tru, tin_cuoi_luc, cho_tra_loi, han_nhan) values (?,?,?,?,?)", [
 		("moi", 0, "2026-12-25 09:00:00", 0, "2026-12-26 09:00:00"),
 		("zalo_cho", 0, "2026-12-22 09:00:00", 1, "2026-12-29 09:00:00"),
 		("zalo_xong", 0, "2026-12-22 09:00:00", 0, "2026-12-29 09:00:00"),

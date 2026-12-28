@@ -581,6 +581,31 @@ Từ khoá: duyệt APP, kế toán duyệt, giám đốc duyệt, ghi nhận đ
 - [[Bỏ đối chiếu]] chỉ làm được khi sao kê hết liên kết và hồ sơ không còn bút toán đã ghi sổ.
 - Không chuyển tiền thêm chỉ vì bút toán đã huỷ.
 
+## Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi
+Từ khoá: tài khoản chi, tài khoản thấu chi, chi từ thấu chi, tiền đi từ, đổi tài khoản chi, chọn ngân hàng chi
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Hồ sơ thanh toán, mở hồ sơ nhà cung cấp hoặc hoàn ứng có hoá đơn | [[Chọn tài khoản chi]] |
+
+Mục Tiền đi từ cho biết hồ sơ trừ tiền ở tài khoản nào. Chưa chọn thì hệ thống lấy tài khoản mặc định của hình thức chuyển khoản.
+
+**Các bước**
+1. Mở hồ sơ, ở mục Tiền đi từ bấm [[Chọn tài khoản chi]].
+2. Chọn tài khoản, ví dụ tài khoản thấu chi.
+3. Chuyển tiền từ đúng tài khoản đó, nội dung có mã hồ sơ, rồi đính uỷ nhiệm chi.
+4. Bấm [[Ghi nhận đã thanh toán]]. Phiếu chi ghi Có đúng tài khoản đã chọn.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Hồ sơ đã gắn giao dịch sao kê của tài khoản đang chọn. ... | Bấm [[Bỏ đối chiếu]] rồi chọn lại |
+| Hồ sơ đang nằm trong lô ... | Bỏ khỏi lô chi rồi chọn lại |
+
+**Lưu ý**
+- Chọn được từ lúc hồ sơ còn nháp tới trước khi ghi nhận. Đổi tài khoản chi không phải xin giám đốc duyệt lại, vì số tiền và người nhận giữ nguyên.
+- Một lô chi chỉ trừ tiền ở một tài khoản: hồ sơ chi từ thấu chi lập lô riêng.
+
 ## Tin Zalo hồ sơ thanh toán tới đúng người
 Từ khoá: tin hồ sơ thanh toán, chờ kế toán kiểm, chờ giám đốc duyệt, đã duyệt chờ chuyển tiền, hồ sơ bị từ chối, đã chuyển tiền, thư báo chưa gửi, mở đúng hồ sơ
 
@@ -1980,19 +2005,20 @@ Phiếu đề nghị thanh toán có khối TRẢ BẰNG THẺ (ONEPAY): một l
 - Link luôn hiện số còn phải trả lúc khách mở, gửi lại nhiều lần vẫn đúng.
 
 ## Soát và duyệt đợt dự chi công nợ
-Từ khoá: dự chi, duyệt đợt, trả nhà cung cấp, đợt 10, đợt 20, APP tự lập
+Từ khoá: dự chi, duyệt đợt, trả nhà cung cấp, đợt 10, đợt 20, APP tự lập, máy đề xuất, cần xem
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Kế toán, Giám đốc | Dự chi công nợ (/du-chi-cong-no) | [[Kế toán đã soát]], [[Duyệt và lập APP]], [[Trả lại]] |
 
-Trước đây: duyệt từng APP. Từ nay: duyệt cả đợt một lần; giám đốc duyệt xong máy lập APP từng nhà cung cấp, đã có dấu duyệt của đợt, chờ chuyển tiền như APP thường.
+Trước đây: duyệt từng APP. Từ nay: duyệt cả đợt một lần; giám đốc duyệt xong hệ thống lập APP ở bước Nháp cho từng nhà cung cấp, bổ sung chứng từ rồi gửi duyệt như APP thường.
 
 **Các bước**
 1. Việc cần làm báo đợt chờ mình. Mở Dự chi công nợ, chọn đợt.
-2. Xem tổng trả, gia hạn ở đầu màn. Số dư ngân hàng (lấy từ mục Tài chính) chỉ hiện với người được xem mục Tài chính.
-3. Kế toán bấm [[Kế toán đã soát]]; giám đốc bấm [[Duyệt và lập APP]]. Sai thì bấm [[Trả lại]] và ghi lý do.
-4. Có nhà cung cấp chưa lập được APP (dòng đỏ): sửa theo câu báo rồi bấm [[Lập APP cho phần còn lỗi]].
+2. Xem tổng trả, gia hạn ở đầu màn. Số dư ngân hàng (lấy từ mục Tài chính) chỉ hiện với người được xem mục Tài chính; tài khoản chưa chốt số dư đầu được ghi tên bên dưới.
+3. Đọc thẻ Hệ thống rà trước khi duyệt: nhà cung cấp nào Cần xem, vì sao, và nhà nào quá hạn chưa chọn trả. Thẻ nêu ba nhà đầu, bấm dòng Xem ... nhà cần xem còn lại để mở hết. Thẻ chỉ nhắc, không chặn duyệt.
+4. Kế toán bấm [[Kế toán đã soát]]; giám đốc bấm [[Duyệt và lập APP]]. Sai thì bấm [[Trả lại]] và ghi lý do.
+5. Có nhà cung cấp chưa lập được APP (dòng đỏ): sửa theo câu báo rồi bấm [[Lập APP cho phần còn lỗi]].
 
 **Lưu ý**
 - Người lập đợt không tự soát; hai cấp duyệt phải là hai người.

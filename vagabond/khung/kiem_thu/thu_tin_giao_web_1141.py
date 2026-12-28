@@ -106,6 +106,7 @@ def _hai_duong():
 	thu("kênh từ chối: đi Zalo", (1, "Da gui"), dong={"trang_thai": "Lỗi"})
 	thu("bị chặn trước lúc gửi: đi Zalo", (1, "Da gui"), dong={"trang_thai": "Đã nhận", "chieu": "Nội bộ"})
 	thu("nhóm chat: máy không gửi vào nhóm nên đi Zalo", (1, "Da gui"), ht={"ma_khach_kenh": "pzl_g_1"})
+	thu("v1144 chat Zalo riêng: máy không gửi vào đó nên đi Zalo", (1, "Da gui"), ht={"kenh": "zalo_rieng", "chu_rieng": "chu@thu.vn"})
 	thu("đơn chat đã huỷ: không gửi", (0, ""), don={"huy_luc": GIO})
 	thu("huỷ khi chat tắt", (0, ""), tin=tat, don={"huy_luc": GIO})
 	thu("huỷ khi chat lỗi", (0, ""), don={"huy_luc": GIO}, dong={"trang_thai": "Lỗi"})
@@ -127,6 +128,15 @@ def _chat_nhin_zalo():
 		with MoiTd(k):
 			la("ngay trước lúc gửi khi Zalo %r" % zgh, td._con_giao("dang_giao", "VD-1", "DON-1", "td:dg:VD-1"), con)
 			dung("tin Bánh sắp tới là tin khác, vẫn gửi", td._con_giao("sap_toi", "VD-1", "DON-1", "td:st:VD-1"))
+
+
+@ca("v1146 Codex #1141: đơn web chờ Sales xác nhận mà chưa ghi được đơn chat thì chưa gửi link giao, giữ trống để xét lại; xác nhận xong gửi đúng một lần")
+def _cho_xac_nhan():
+	k = _kho_web({"vgb_cho_xn": "Cho xac nhan"})
+	la("đang chờ xác nhận", (_chay(k, lan=2), k.bang["Vagabond Don Web"]["DW-1"].get("vgb_zgh") or ""), ((0, []), ""))
+	k.bang["Vagabond Don Web"]["DW-1"]["vgb_cho_xn"] = "Da xac nhan"
+	so, goi = _chay(k, lan=2)
+	la("xác nhận xong", (so, len(goi)), (1, 1))
 
 
 @ca("v1141 đổi ý giữa lúc quét và lúc gửi: huỷ đơn, rút phân công, lượt khác vừa gửi thì thôi")

@@ -77,10 +77,12 @@ def gan(ds):
 
 	from vagabond.hop_thu_khach import DT_TIN
 
+	from vagabond import chat_rieng
+
 	doc = [(x, doc_o(x.get("trich"))) for x in ds]
 	khoa = list({tr["goc"] for _x, tr in doc if tr.get("goc")})
-	goc = {r.ma_tin: r for r in frappe.get_all(DT_TIN, filters={"ma_tin": ["in", khoa]}, limit_page_length=len(khoa),
-		fields=["name", "ma_tin", "hoi_thoai", "chieu", "loai", "noi_dung", "tep", "nguoi_gui"])} if khoa else {}
+	goc = {r.ma_tin: r for r in chat_rieng.mo_dong(frappe.get_all(DT_TIN, filters={"ma_tin": ["in", khoa]}, limit_page_length=len(khoa),
+		fields=["name", "ma_tin", "hoi_thoai", "chieu", "loai", "noi_dung", "tep", "nguoi_gui"]))} if khoa else {}
 	for x, tr in doc:
 		x["trich"] = gop(tr, goc.get(tr.get("goc"))) if tr else None
 

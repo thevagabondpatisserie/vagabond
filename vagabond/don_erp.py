@@ -12,6 +12,8 @@ from frappe.utils import cint, get_datetime, nowdate
 from vagabond import cua_don
 from vagabond import don_erp_thuan as t
 from vagabond import hop_thu_don as D
+from vagabond import huy_don
+from vagabond import huy_don_thuan
 from vagabond import noi_tien_don
 from vagabond import so_don_erp_thuan as S
 
@@ -48,6 +50,13 @@ def _ly_do_khoa(o):
 	vd = frappe.db.get_value("Van Don", {"pancake_id": o["id"]}, "trang_thai") or ""
 	hd = frappe.db.exists("Sales Invoice", {"custom_pancake_id": o["id"], "docstatus": 1})
 	return t.ly_do_khoa(o["status"], vd, 1 if hd else 0)
+
+
+def _khoa_huy(o):
+	"""v1149: vì sao không huỷ được, kèm việc làm tiếp. Bảng Huỷ đơn và lúc bấm huỷ cùng hỏi hàm này."""
+	vd = frappe.db.get_value("Van Don", {"pancake_id": o["id"]}, "trang_thai") or ""
+	hd = frappe.db.exists("Sales Invoice", {"custom_pancake_id": o["id"], "docstatus": 1})
+	return huy_don_thuan.cau_khoa(o["status"], vd, 1 if hd else 0)
 
 
 def _ds_ch():
@@ -250,22 +259,27 @@ def luu_the(ma, du_lieu, phien_ban):
 def doi_trang_thai(ma=None, tt=None, ly_do=None):
 	"""Xác nhận hoặc huỷ đơn. Đơn huỷ đã có tiền thì vào màn Đơn huỷ để hoàn cho khách."""
 	_kiem_ghi()
-	r, o = _doc(ma, khoa=True)
 	sang = cint(tt)
-	loi = t.loi_doi_tt(o["status"], sang, ly_do, _ly_do_khoa(o))
+	if sang == S.TT_HUY:
+		huy_don.khoa_don_chat(_ma(ma))
+	r, o = _doc(ma, khoa=True)
+	loi = t.loi_doi_tt(o["status"], sang, ly_do, _khoa_huy(o) if sang == S.TT_HUY else _ly_do_khoa(o))
 	if loi:
 		frappe.throw(loi, title="Chưa đổi được")
 	if sang == S.TT_XAC_NHAN:
 		from vagabond import hop_thu_don
 
 		hop_thu_don.kiem_don_tam(r.name)
-	_ghi(lambda: cua_don.sua(r.name, {"status": sang}, ly_do=ly_do if sang == S.TT_HUY else None))
+	bep = sang == S.TT_HUY and _erp(o)["ycsx"] in huy_don.YC_DA_LEN
+	moi = _ghi(lambda: cua_don.sua(r.name, {"status": sang}, ly_do=ly_do if sang == S.TT_HUY else None))
+	if sang == S.TT_HUY:
+		huy_don.sau_huy(moi, str(ly_do).strip(), bep)
 	_vet(r.name, "Huỷ đơn: %s" % ly_do if sang == S.TT_HUY else "Xác nhận đơn")
 	if sang == S.TT_XAC_NHAN:
 		hop_thu_don.khi_don_xac_nhan(r.name)
 	chu = "Đã huỷ đơn %s." % r.name if sang == S.TT_HUY else "Đã xác nhận đơn %s." % r.name
 	if sang == S.TT_HUY and o["prepaid"] > 0:
-		chu += " Khách đã trả %s, làm hoàn tiền ở màn Đơn huỷ." % S.vnd(o["prepaid"])
+		chu += " Khách đã trả %s, làm hoàn tiền ở màn Đơn đã huỷ chờ hoàn." % S.vnd(o["prepaid"])
 	return dict(_xem(r.name), loi_nhan=chu)
 
 

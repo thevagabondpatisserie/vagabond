@@ -300,11 +300,17 @@ def _():
 
 @ca("v1161 bench: hoá đơn có khăn tặng ghi sổ: khách trả đúng tiền hộp, xuất kho cả hai, giá vốn hộp vào 632, giá mua khăn vào chi phí biếu tặng")
 def _():
+	from vagabond.khung.kiem_that import nen
+
+	# Ca đổi Stock Settings và Vagabond Settings: chạy trên Cài đặt riêng, so dòng thật ngay sau ca.
+	nen._boc_rieng(_hoa_don_ghi_so, ("Vagabond Settings", "Stock Settings"))()
+
+
+def _hoa_don_ghi_so():
 	from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
 
 	from vagabond import ban_hang as B
 	from vagabond import hach_toan_kho as hk
-	from vagabond.khung.kiem_that import nen
 	from vagabond.khung.kiem_that import thu_hach_toan_kho_542 as K
 
 	hop, khan = (K._mon_thu("KT1161-%s-%s" % (x, frappe.generate_hash(length=8))) for x in "HK")
@@ -315,8 +321,12 @@ def _():
 			ph = make_stock_entry(item_code=ma, qty=10, company=ct, to_warehouse=kho, rate=gia, do_not_save=True)
 			K._luu(ph)
 			ph.submit()
-		o = {"id": "", "items": [{"quantity": 2, "variation_info": {"display_id": hop, "retail_price": 108000}},
-			{"quantity": 1, "qua_cho": "KM-THU", "variation_info":{"display_id": khan, "retail_price": 60000}}]}
+		for ma, gia in ((hop, 108000), (khan, 60000)):
+			frappe.db.set_value("Item", ma, {"standard_rate": gia, "is_sales_item": 1}, update_modified=False)
+		with _canh():  # đơn thật: qua cửa cua_don, chương trình tự thêm khăn
+			_ct([(hop, 1)], [(khan, 1)])
+			o = _dat((hop, 2))
+		la("đơn nguồn", (_hang(o), o["total_price_after_sub_discount"]), ([(hop, 2), (khan, 1)], 216000))
 		with patch.object(hk, "_tk_mon_tang", lambda cty: tk_tang):
 			hd = K._hoa_don(ct, hop, 2)
 			hd.set("items", [])
@@ -337,11 +347,10 @@ def _():
 		la("632 chỉ có giá vốn hộp, biếu tặng đúng giá khăn", (K._so(gl, tk632), K._so(gl, tk_tang)), (round(xuat[hop][1], 2), round(xuat[khan][1], 2)))
 		la("sổ cân, phải thu", (round(sum(d.debit - d.credit for d in gl), 2), hd.outstanding_amount), (0, 216000))
 		# Chưa khai tài khoản, khai sai: về 632, không chặn hoá đơn.
-		with nen.singles_rieng("Vagabond Settings"):
-			doi = []
-			for tk in ("", "Không có thật", tk_tang):
-				with patch("vagabond.lib.cfg", lambda: frappe._dict(tk_chi_phi_qua_tang=tk)):
-					doi.append(hk._tk_mon_tang(ct))
-			la("đọc tài khoản biếu tặng", doi, ["", "", tk_tang])
+		doi = []
+		for tk in ("", "Không có thật", tk_tang):
+			with patch("vagabond.lib.cfg", lambda: frappe._dict(tk_chi_phi_qua_tang=tk)):
+				doi.append(hk._tk_mon_tang(ct))
+		la("đọc tài khoản biếu tặng", doi, ["", "", tk_tang])
 	finally:
 		K._tat()

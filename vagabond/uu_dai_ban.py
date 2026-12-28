@@ -27,6 +27,8 @@ import frappe
 from frappe.rate_limiter import rate_limit
 from frappe.utils import cint, flt, getdate, now_datetime, nowdate
 
+from vagabond.doi_nguoi import lam_thay
+
 SI = "Sales Invoice"
 DT_CTKM = "Vagabond CTKM"
 CACH_DUYET = "Khách xác minh Zalo tại bàn"
@@ -400,7 +402,7 @@ def ds(diem=None, ban=None, k=None):
 		"tv": tich_diem_ban.tv_cho_ds(si, nd, khach), "diem": tich_diem_ban.diem_cho_khach(si, khach)}
 
 
-class _luu_bang_quyen_he_thong(object):
+class _luu_bang_quyen_he_thong(lam_thay):
 	"""Bench #546 (07/11/2026): khách là Guest. Lưu hoá đơn tạm tính (dù có
 	ignore_permissions) vẫn chạy set_missing_values của ERPNext, mà
 	get_party_account kiểm quyền đọc Tài khoản của NGƯỜI ĐANG ĐĂNG NHẬP nên
@@ -410,18 +412,8 @@ class _luu_bang_quyen_he_thong(object):
 	(cùng cách thu_tien.nang_quyen_lap_phieu). Trả lại hỏng thì ném lỗi, không
 	chạy tiếp bằng quyền Administrator."""
 
-	def __enter__(self):
-		self.goc = frappe.session.user
-		if self.goc != "Administrator":
-			frappe.set_user("Administrator")
-		return self.goc
-
-	def __exit__(self, *loi):
-		if frappe.session.user != self.goc:
-			frappe.set_user(self.goc)
-		if frappe.session.user != self.goc:
-			raise frappe.PermissionError("Không trả lại được người dùng sau khi lưu ưu đãi.")
-		return False
+	def __init__(self):
+		super().__init__("Administrator")
 
 
 def _luu_cho_khach(si):

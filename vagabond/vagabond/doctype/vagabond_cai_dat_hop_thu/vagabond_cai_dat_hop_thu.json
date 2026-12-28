@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Cai Dat Hop Thu",
- "modified": "2026-12-28 12:00:00.000000",
+ "modified": "2026-12-28 13:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Cài đặt Madeleine (Chat tư vấn khách): kênh nhận và gửi tin, khoá Meta, chế độ trợ lý trả lời khách.",
@@ -40,6 +40,7 @@
   "tt_nhan",
   "zl_nhan",
   "zcn_nhan",
+  "zcr_nhan",
   "wa_nhan",
   "cb_kenh",
   "fb_gui",
@@ -47,6 +48,7 @@
   "tt_gui",
   "zl_gui",
   "zcn_gui",
+  "zcr_gui",
   "wa_gui",
   "sb_meta",
   "meta_verify_token",
@@ -73,6 +75,12 @@
   "pc_zcn_ma",
   "pc_zcn_tu",
   "pc_zcn_moc",
+  "cb_pancake_zcr",
+  "zcr_chu",
+  "pc_zcr_trang",
+  "pc_zcr_ma",
+  "pc_zcr_tu",
+  "pc_zcr_moc",
   "sb_tro_ly",
   "tro_ly_bat",
   "che_do",
@@ -175,6 +183,11 @@
    "label": "Nhận tin Zalo cá nhân"
   },
   {
+   "fieldname": "zcr_nhan",
+   "fieldtype": "Check",
+   "label": "Nhận tin Zalo riêng"
+  },
+  {
    "fieldname": "wa_nhan",
    "fieldtype": "Check",
    "label": "Nhận tin WhatsApp"
@@ -207,6 +220,11 @@
    "fieldname": "zcn_gui",
    "fieldtype": "Check",
    "label": "Trả lời Zalo cá nhân từ hệ thống"
+  },
+  {
+   "fieldname": "zcr_gui",
+   "fieldtype": "Check",
+   "label": "Trả lời Zalo riêng từ hệ thống"
   },
   {
    "fieldname": "wa_gui",
@@ -362,6 +380,43 @@
    "fieldname": "pc_zcn_moc",
    "fieldtype": "Int",
    "label": "Zalo cá nhân: mốc đã đọc Pancake (giây)",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_pancake_zcr",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "zcr_chu",
+   "fieldtype": "Link",
+   "options": "User",
+   "label": "Chủ Zalo riêng",
+   "description": "Chỉ tài khoản này xem và trả lời được tin của Zalo riêng."
+  },
+  {
+   "fieldname": "pc_zcr_trang",
+   "fieldtype": "Data",
+   "label": "Mã trang Zalo riêng trên Pancake"
+  },
+  {
+   "fieldname": "pc_zcr_ma",
+   "fieldtype": "Password",
+   "length": 4000,
+   "label": "Mã truy cập trang Zalo riêng trên Pancake",
+   "description": "Lấy ở Pancake, Cài đặt trang, Công cụ, ô Public API access token. Chủ số Zalo hoặc quản trị trang tự dán. Lưu dạng mã hoá, không đọc lại được."
+  },
+  {
+   "fieldname": "pc_zcr_tu",
+   "fieldtype": "Int",
+   "label": "Zalo riêng: nhận tin Pancake từ (giây)",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "pc_zcr_moc",
+   "fieldtype": "Int",
+   "label": "Zalo riêng: mốc đã đọc Pancake (giây)",
    "hidden": 1,
    "read_only": 1
   },

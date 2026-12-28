@@ -448,8 +448,8 @@ Từ khoá: đơn huỷ Pancake, đơn đã huỷ, khách huỷ đơn online, ti
 Đơn huỷ bên Pancake mà khách đã chuyển tiền thì không bao giờ có hoá đơn, nên không tìm được ở Doanh số. Các đơn này chờ hoàn ở màn này.
 
 **Các bước**
-1. Mở màn, chưa thấy đơn thì bấm [[Đồng bộ Pancake]]. Tìm theo mã đơn, tên khách, số điện thoại.
-2. Bấm vào đơn, kiểm ô Số tiền trả lại khách.
+1. Mở màn. Đơn huỷ trong ERP có ngay; đơn huỷ trên Pancake chưa thấy thì bấm [[Đồng bộ]]. Tìm theo mã đơn, tên khách, số điện thoại.
+2. Bấm vào đơn, kiểm ô Số tiền trả lại khách. Đơn lên từ chat đã điền sẵn, đọc lại từng ô.
 3. Chọn lý do huỷ, bấm [[Tải lên bằng chứng]] (ảnh khung chat với khách).
 4. Chọn ngân hàng, gõ số tài khoản, tên chủ tài khoản.
 5. Gõ mã OTP của quản lý (quản lý tự bấm thì để trống), bấm [[Gửi kế toán duyệt]].
@@ -464,6 +464,8 @@ Từ khoá: đơn huỷ Pancake, đơn đã huỷ, khách huỷ đơn online, ti
 **Lưu ý**
 - Chuyển lại đúng tài khoản khách đã chuyển đến. Khách xin đổi tài khoản thì gọi điện xác minh trước, đây là kịch bản lừa đảo hay gặp.
 - Giữ lại một phần tiền nguyên liệu: việc này do giám đốc quyết; phần giữ lại phải xuất hoá đơn riêng.
+- Đơn trả hết bằng thẻ, tiền mặt: Kế toán hoàn theo đúng cách khách đã trả, xong thì bấm vào đơn, chọn [[Đã hoàn xong]].
+- Đơn trả hai cách: phần chuyển khoản theo hồ sơ, phần còn lại bấm [[Đã hoàn xong phần này]]. Xong cả hai mới rời danh sách.
 
 ## Xem phiếu hoàn tiền đang tới đâu
 Từ khoá: phiếu hoàn tiền, theo dõi hoàn tiền, khách hỏi tiền tới đâu, uỷ nhiệm chi, UNC, tải UNC gửi khách, cash back, lập phiếu hoàn, refund status
@@ -3429,6 +3431,46 @@ Khách nhắn số Zalo cá nhân của tiệm thì tin vào chung Madeleine. Bi
 - Chỉ nhận tin từ lúc bật. Gửi món qua Zalo cá nhân là tin chữ kèm link đặt trên web.
 - Thả cảm xúc và dòng Zalo nhắc sinh nhật không tính là khách nhắn.
 
+## Madeleine: Zalo riêng, chỉ bạn xem được
+Từ khoá: Madeleine, Chat tư vấn khách, Zalo riêng, riêng tư, khách VIP, khách quen, chỉ bạn thấy, không phải khách
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales có số Zalo riêng đã nối | Madeleine, dòng có nhãn Chỉ bạn thấy | [[Gửi]], [[Đơn]], [[Việc khác]], [[Không phải khách]] |
+
+Khách nhắn số Zalo riêng của bạn thì tin hiện trên tài khoản của bạn, kèm nhãn Chỉ bạn thấy. Người khác không thấy, kể cả quản trị.
+
+**Các bước**
+1. Mở Madeleine bằng tài khoản của bạn, chọn dòng có nhãn Chỉ bạn thấy, trả lời như các kênh khác. Khách nhận tin từ số Zalo của bạn.
+2. Bấm [[Đơn]] để lên đơn. Đơn và hồ sơ khách dùng chung: Sales khác thấy đơn, không thấy tin nhắn.
+3. Người nhà, bạn bè, nhóm không liên quan: bấm [[Việc khác]], [[Không phải khách]]. Tin sau của người hay nhóm đó không vào app nữa. Tin đã vào thì vẫn giữ, chỉ bạn mở được.
+
+**Lưu ý**
+- Nhóm chat cũng vào app, chỉ bạn thấy; bấm [[Gửi]] là cả nhóm thấy. Chỉ nhận tin từ lúc bật.
+- Tin chờ quá 2 phút thì máy của bạn báo Zalo riêng, từ 7 giờ tới 22 giờ, kể cả ngoài ca. Tắt ở Thông báo, công tắc Madeleine.
+- Trợ lý không đọc, không soạn trả lời ở chat này. Máy không tự gửi tin: bạn tự gửi QR, link giao hàng.
+- Ô tìm chỉ tìm được tên và số điện thoại ở chat riêng, không tìm được chữ trong tin.
+- Khách vừa nhắn Zalo của bạn vừa nhắn kênh chung thì vẫn là hai khung chat. Kênh chung ai có vai Sales cũng đọc được.
+- Ghi chú ở hồ sơ khách, đơn hàng thì mọi người đọc được.
+
+## Madeleine: bật Zalo riêng cho một người
+Từ khoá: Madeleine, Zalo riêng, kết nối kênh, Pancake, mã trang, Tạo Token, người xem được, quyền
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản trị hệ thống, chủ số Zalo | Cài đặt trợ lý trả lời khách, phần Zalo riêng | [[Chọn]], [[Lưu kết nối]], [[Thử kết nối Pancake]] |
+
+**Các bước**
+1. Quản trị hệ thống mở mục Kết nối kênh, phần Zalo riêng, chỉ một người xem. Bấm [[Chọn]] ở dòng Người xem được, chọn tài khoản của chủ số Zalo, bấm [[Lưu kết nối]]. Tài khoản đó phải có vai Sales.
+2. Chủ số Zalo mở Madeleine, bấm bánh răng, xuống phần Zalo riêng của bạn.
+3. Trên Pancake, mở trang Zalo riêng, Cài đặt, Công cụ, ô Public API access token, bấm Tạo Token rồi Sao chép. Dán Mã trang và Mã truy cập trang vào app.
+4. Bật Nhận và Trả lời, bấm [[Lưu kết nối]], rồi [[Thử kết nối Pancake]].
+5. Bên Pancake, bỏ quyền trang Zalo này của những người không cần xem: ai còn quyền thì vẫn đọc được tin ở Pancake.
+
+**Lưu ý**
+- Đã có chat riêng thì chỉ chủ số Zalo đổi được người xem. Tài khoản chủ đã khoá thì quản trị hệ thống chọn người mới.
+- Người mới chỉ nhận tin từ lúc đổi, không đọc được chat của người trước.
+
 ## Madeleine: bật kênh Zalo cá nhân của tiệm
 Từ khoá: Zalo cá nhân, kết nối kênh, Pancake, mã trang, Tạo Token, pzl, chat tư vấn khách
 
@@ -3436,7 +3478,7 @@ Từ khoá: Zalo cá nhân, kết nối kênh, Pancake, mã trang, Tạo Token, 
 |---|---|---|
 | Quản trị hệ thống | Cài đặt trợ lý trả lời khách, mục Kết nối kênh | [[Lưu kết nối]], [[Thử kết nối Pancake]] |
 
-Tin Zalo cá nhân đi qua Pancake. Chỉ nối số Zalo của tiệm.
+Tin Zalo cá nhân đi qua Pancake. Phần này chỉ dành cho số Zalo của tiệm, mọi Sales đều đọc được. Số Zalo riêng của một người thì khai ở phần Zalo riêng, xem mục Madeleine: bật Zalo riêng cho một người.
 
 **Các bước**
 1. Trên Pancake, mở trang Zalo của tiệm, Cài đặt, Công cụ, ô Public API access token, bấm Tạo Token rồi Sao chép.
@@ -3515,6 +3557,39 @@ Lên đơn trong hội thoại: đơn vào Pancake POS như đơn tạo tay, r�
 **Lưu ý**
 - Bấm Tạo đơn hai lần không ra hai đơn.
 - Đổi điểm Club chưa có ở màn này: đổi trên Pancake như cũ.
+
+## Madeleine: huỷ đơn, báo khách và hoàn tiền
+Từ khoá: huỷ đơn, khách xin huỷ, nút huỷ đơn, chat tư vấn khách, cancel, đơn trùng, trả bánh về Kiểm bánh, hoàn tiền đơn huỷ, báo khách đã huỷ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Madeleine, khối Đơn của khách | [[Huỷ đơn]], [[Hoàn tiền]] |
+| Sales | Đơn hàng, mở đơn mã VGB | [[Huỷ đơn]] |
+
+**Các bước**
+1. Bấm vào đơn ở khối Đơn của khách, bấm [[Huỷ đơn]]. Khách nhắn xin huỷ thì phần gợi ý có sẵn nút này.
+2. Đọc số tiền khách đã trả, lý do máy chọn sẵn. Chưa đúng thì chọn lại.
+3. Đọc tin báo khách, sửa nếu cần, hoặc chọn [[Không nhắn]].
+4. Bấm [[Huỷ đơn và nhắn khách]].
+5. Khách đã chuyển khoản: hồ sơ hoàn tiền tự mở, đã điền sẵn. Khách chưa gửi số tài khoản thì bấm [[Đóng]].
+6. Khách gửi số tài khoản: bấm [[Hoàn tiền]] ở đơn đó. Tài khoản đã điền sẵn, đọc lại rồi bấm [[Gửi kế toán duyệt]].
+
+**Máy tự làm khi huỷ**
+- Khoá link thanh toán và mã QR, trả bánh về Kiểm bánh, huỷ vận đơn, trả lại điểm.
+- Đơn đã vào yêu cầu sản xuất thì nhóm Zalo Bếp nhận tin bớt bánh.
+- Khách trả thẻ, tiền mặt: Kế toán nhận tin, đơn vào màn Đơn đã huỷ chờ hoàn.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Bánh đang trên đường giao | Gọi xe quay về, ghi Không giao được ở Vận đơn, rồi huỷ |
+| Đơn đã ghi sổ hoá đơn, đơn đã giao xong | Làm phiếu hoàn tiền từ hoá đơn ở màn Doanh thu |
+| Đơn này lên trên Pancake từ trước | Huỷ trên Pancake |
+
+**Lưu ý**
+- Đơn huỷ rồi không mở lại được. Thấy nhắc đơn trùng thì kiểm lại mã.
+- Tin gửi khách không hứa hoàn bao nhiêu. Giữ lại tiền nguyên liệu do giám đốc quyết.
+- Đơn từ Zalo riêng: chủ số Zalo mở thì tài khoản khách tự điền, còn ảnh bằng chứng phải tự chọn vì máy không chép chat riêng vào hồ sơ. Sales khác vẫn huỷ được đơn nhưng không đọc, không nhắn được khung chat đó.
 
 ## Madeleine: báo Sales khi khách nhắn, gửi lại tin hỏng, tự xếp loại
 Từ khoá: thông báo khách nhắn, chuông chat khách, tắt thông báo chat, gửi lại tin, đang gửi, xếp loại chat, thẻ phân loại, chat tư vấn khách
@@ -3862,22 +3937,24 @@ Từ khoá: gửi món, thẻ món, ảnh món, gửi ảnh bánh, gửi menu, b
 - Gửi lỗi giữa chừng thì bấm gửi lại: tin đã tới khách không gửi lại lần hai.
 
 ## Madeleine: gửi form đặt bánh để khách tự điền
-Từ khoá: gửi form, form đặt bánh, khách tự điền, link đặt bánh, botcake form, link hết hạn, chat tư vấn khách
+Từ khoá: gửi form, form đặt bánh, khách tự điền, link đặt bánh, botcake form, link hết hạn, chờ xác nhận, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Madeleine, khung soạn tin | [[Gửi form]] |
+| Sales | Madeleine, thẻ Tạo đơn và khung soạn tin | [[Gửi form]], [[Xác nhận đơn]] |
 
 **Cách dùng**
-1. Muốn điền sẵn bánh thì chọn bánh ở thẻ Tạo đơn trước (không cần bấm Tạo đơn). Bấm [[Gửi form]], đọc lại rồi bấm [[Gửi form]].
-2. Khách bấm link là mở trang đặt bánh đã điền sẵn bánh, tên, số và sổ địa chỉ: khách chạm chọn địa chỉ, chọn ngày giờ, lời chúc rồi bấm [[Gửi đơn]].
-3. Khách gửi là đơn lên luôn như đơn web. Thẻ Tạo đơn hiện đơn, hội thoại có dòng nội bộ "Khách tự điền form...", giai đoạn sang Thanh toán. [[Gửi lại QR]] gửi lại link biên nhận có mã QR.
-4. Giám đốc, quản lý Sales chỉnh ở bánh răng, mục Form đặt bánh gửi khách: tiêu đề, lời dặn, hạn link (12 giờ, 24 giờ, 3 ngày), ô Người nhận, Hoá đơn công ty, Ghi chú Hiện hay Ẩn.
+1. Tư vấn vị bánh, chọn bánh ở thẻ Tạo đơn rồi bấm [[Gửi form]]. Chưa chọn bánh thì chưa gửi được.
+2. Khách mở link là vào trang đặt bánh như trên web, bánh có sẵn và không đổi được. Khách điền cờ, thiệp, dĩa nĩa, ngày giờ, địa chỉ rồi bấm [[Gửi đơn]].
+3. Đơn vào hội thoại với chữ Tạm. Sales đọc dòng nội bộ, kiểm lại rồi bấm [[Xác nhận đơn]].
+4. Xác nhận xong khách nhận tin kèm link. Trang khách đang mở chuyển sang mời thanh toán, chọn chuyển khoản hoặc thẻ.
+5. Quản lý chỉnh chữ, hạn link, ô Hiện hay Ẩn ở bánh răng, mục Form đặt bánh gửi khách.
 
 **Lưu ý**
-- Link dùng một lần; gửi form mới thì link cũ hết dùng. Link hết hạn thì trang báo khách nhắn lấy link mới.
-- Chỉ điền sẵn được bánh đang bán trên web. Sổ địa chỉ chỉ có khi hội thoại đã nối hồ sơ khách.
-- Đơn cần sửa thì sửa trên Pancake POS như đơn web.
+- Chưa bấm [[Xác nhận đơn]] thì khách không trả tiền được. Đừng để đơn Tạm qua ca.
+- Khoản giảm, miễn phí giao ghi ở thẻ Tạo đơn không tự vào đơn khách gửi, dòng nội bộ có nhắc. Đơn cần giảm giá hay đổi bánh thì đừng xác nhận: huỷ đơn Tạm trên Pancake POS, rồi tự lên đơn ở thẻ Tạo đơn hoặc gửi form mới.
+- Gửi form mới thì link cũ hết dùng. Khách mở lại link đã gửi thì thấy đơn của mình.
+- Sửa đơn trên Pancake POS thì số tiền ở trang khách không đổi theo.
 
 ## Madeleine: form và Gửi món chỉ có món bán lẻ
 Từ khoá: form thiếu món, giỏ trống, Croissant Mini, Panettone, mã bánh sỉ, BAWS, giá sỉ, Gửi món, Chưa gửi được form, chat tư vấn khách
@@ -4073,6 +4150,8 @@ Từ khoá: duyệt câu mẫu, rút câu mẫu, hội thoại cũ, chủ đề 
 3. Lần đầu bấm [[Rút câu mẫu từ hội thoại cũ]]: máy lấy tối đa 200 câu Sales trả lời, chia đều theo loại chat (cả khách hỏi rồi im, khiếu nại).
 4. Bảng trên cùng: 14 ngày Sales gửi nguyên văn, sửa, bỏ câu trợ lý theo chủ đề. Chủ đề có nhãn Nên mở thì bật công tắc để trợ lý tự gửi ở Duyệt tin quan trọng.
 
+5. Sales chèn câu từ bong bóng Gợi ý cho Sales, sửa rồi gửi: mỗi đêm máy đưa câu đã sửa vào chip Chờ duyệt (nguồn Sales sửa).
+
 **Lưu ý**
 - Chỉ câu đã duyệt mới vào tư liệu trợ lý.
 - Thanh toán, hỏi đơn đã đặt luôn chờ Sales duyệt.
@@ -4138,13 +4217,14 @@ Từ khoá: cần xử lý, chờ trả tiền, cần phân công, khách tự l
 | Ô số | Đơn nào nằm ở đây |
 |---|---|
 | Cần xử lý | Không giao được, thiếu thông tin, chờ quầy xác nhận |
-| Chờ trả tiền | Chọn chuyển khoản hoặc thẻ mà tiền chưa về |
-| Cần phân công | Chưa có người giao, và đơn khách hẹn tự lấy chưa gắn điểm lấy |
+| Chờ trả tiền | Chọn chuyển khoản hoặc thẻ mà tiền chưa về, kể cả đơn đã phân công |
+| Cần phân công | Mọi đơn chưa có người giao hoặc chưa gắn điểm lấy, kể cả đơn chưa trả tiền |
 | Khách tự lấy | Đã gắn điểm lấy, chờ khách tới |
 | Đang giao | Đã có người giao hoặc đã gọi xe |
 | Đã giao | Xong |
 
 **Lưu ý**
+- Đơn chưa trả tiền mà chưa phân công được đếm ở cả hai ô, dòng đơn có đủ nút [[Phân công giao hàng]] và [[Mã QR]].
 - Cần chuẩn bị và Còn thu chỉ tính đơn chưa giao.
 - Đơn đã huỷ và chuyến chở hàng giữa các kho: chọn ở chip Trạng thái, chip Nguồn.
 
@@ -4174,6 +4254,22 @@ Khách chỉ biết mã của nơi khách đặt. Mã đó hiện trong chip tr�
 **Lưu ý**
 - Đơn gọi món tại bàn không giao đi nên không nằm trong danh sách. Ô tìm nói rõ điểm bán, bàn và số hoá đơn.
 
+## Đơn hàng: máy báo đơn sắp tới giờ chưa phân công
+Từ khoá: sót đơn, quên phân công, đơn chưa có người giao, thông báo điện thoại, nhắc phân công
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Bán hàng, ô Đơn hàng | [[Phân công giao hàng]] |
+
+**Các bước**
+1. Còn 60 phút tới khung giờ mà đơn chưa phân công, điện thoại nhận thông báo ghi số đơn và giờ sớm nhất.
+2. Bấm thông báo để mở Đơn hàng. Các đơn đó nằm đầu danh sách, có dòng đỏ ghi còn bao nhiêu phút.
+3. Bấm [[Phân công giao hàng]].
+
+**Lưu ý**
+- Báo cho Sales đang trong ca; không ai trong ca thì báo mọi Sales. Phải bật Thông báo trên điện thoại ở Cài đặt.
+- Mỗi đơn báo một lần, dời giờ thì báo lại; lần báo nào chưa tới được điện thoại nào thì 15 phút sau báo lại. Đơn chưa trả tiền cũng được báo.
+
 ## Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
 Từ khoá: khách tự lấy, pickup, đổi cách nhận, đổi sang giao tận nơi, trả lại phí giao, trả lại tiền ship, thu thêm phí giao
 
@@ -4181,7 +4277,7 @@ Từ khoá: khách tự lấy, pickup, đổi cách nhận, đổi sang giao t�
 |---|---|---|
 | Sales, quản lý cửa hàng, Kế toán | Bán hàng, ô Đơn hàng | [[Phân công giao hàng]], [[Đổi điểm, đổi sang giao]], [[Chuyển lại tiền dư]] |
 
-Đơn hẹn tự lấy đã trả tiền nằm ở ô Cần phân công, gắn điểm lấy xong mới sang ô Khách tự lấy.
+Đơn hẹn tự lấy nằm ở ô Cần phân công, gắn điểm lấy xong mới sang ô Khách tự lấy.
 
 **Khách tới lấy như đã hẹn**
 1. Bấm [[Phân công giao hàng]], chọn dòng đầu, ví dụ Khách tự lấy tại 9TCV.
@@ -4189,7 +4285,7 @@ Từ khoá: khách tự lấy, pickup, đổi cách nhận, đổi sang giao t�
 **Khách tự lấy nay cần giao**
 1. Bấm [[Phân công giao hàng]], chọn Khách đổi ý, cần giao tận nơi. Đơn đã gắn điểm thì mở đơn, bấm [[Đổi điểm, đổi sang giao]].
 2. Thẻ Sửa đơn mở sẵn Giao tận nơi. Chọn địa chỉ, hệ thống tra phí giao, bấm Lưu.
-3. Còn thiếu tiền thì bảng mã QR tự mở, đơn ở Chờ trả tiền. Khách trả đủ thì đơn về Cần phân công để chọn người giao.
+3. Còn thiếu tiền thì bảng mã QR tự mở, đơn ở cả Chờ trả tiền và Cần phân công.
 
 **Khách giao tận nơi nay tự lấy**
 1. Bấm [[Phân công giao hàng]], chọn điểm lấy.
@@ -4225,6 +4321,37 @@ Từ khoá: nhầm đơn, nhầm khách, nhầm bánh, trùng tên, cùng số �
 - Mọi dấu chỉ để nhắc. Nhân viên giao hàng gấp vẫn bấm được [[Bỏ qua, đi giao luôn]].
 - Đơn phân công trước ngày có tính năng này thì không có dấu đổi.
 - Lọc riêng các đơn này ở chip Dấu hiệu. Ảnh kiểm hộp tự xoá cùng lúc với ảnh giao hàng.
+
+## Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Từ khoá: gọi trước, gọi trước khi giao, xác nhận giao hàng, chưa trả lời, khách xin đổi, nhờ nhận hộ, người nhận, cần gọi khách, thiếu số điện thoại, đã sắp xếp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales; nhân viên giao hàng | Đơn hàng; Vận đơn | [[Đã sắp xếp]] |
+
+Từ 16h hôm trước hoặc sáng ngày giao, hệ thống nhắn người đặt một link. Khách bấm một trong ba nút: Nhận đúng giờ, Đổi giờ hoặc địa chỉ, Nhờ người khác nhận.
+
+**Các bước**
+1. Đơn ghi "Khách xin đổi": mở đơn, đọc yêu cầu, sửa đơn, báo lại khách rồi bấm [[Đã sắp xếp]].
+2. Chip Dấu hiệu, chọn Cần gọi khách: gọi các đơn này.
+3. Chip Dấu hiệu, chọn Thiếu số ĐT: xin số người đặt, ghi vào đơn. "Chỉ có số nhận" có thể là quà: đừng gọi người nhận.
+4. Nhân viên giao hàng: đơn ghi "Nhờ nhận hộ" thì mở đơn, gọi đúng tên và số người nhận hộ.
+
+| Dấu trên đơn | Nghĩa là |
+|---|---|
+| Đã xác nhận | Khách nhận đúng giờ, đúng địa chỉ |
+| Chưa trả lời | Đã nhắn mà khách chưa bấm |
+| Cần gọi khách | Hệ thống chưa nhắn được |
+| Khách xin đổi | Khách muốn đổi giờ hoặc địa chỉ |
+| Nhờ nhận hộ | Người khác nhận bánh |
+
+**Lưu ý**
+- Quản lý Sales bật tin Hỏi trước khi giao ở Cài đặt trợ lý trả lời khách. Chưa bật thì hệ thống không nhắn.
+- Đơn không lên từ khung chat cần mẫu Zalo được duyệt và số người đặt.
+- Trang khách mở không hiện giá.
+- Người đặt khác người nhận: hệ thống chỉ nhắn người đặt.
+- Đơn đổi giờ hoặc địa chỉ sau khi khách xác nhận thì hệ thống hỏi lại, tối đa ba lần.
+- Bánh rời tiệm hoặc tới giờ giao thì khách không đổi được nữa.
 
 ## Đơn hàng: giao nhiều đơn cùng lúc
 Từ khoá: gộp chuyến, xếp tuyến, in vận đơn, in nhiều đơn, đối soát COD, đồng bộ Pancake, tạo vận đơn tay
@@ -4340,6 +4467,28 @@ Nút này hiện khi quản trị đã bật "Bỏ Pancake, lên đơn trong ERP
 - Khách trả ở quầy: Thu ngân tìm mã đơn ở thẻ Thu tại quầy rồi thu, Sales không ghi thêm gì.
 - Khách trả thẳng cho Sales, hay chuyển khoản quên ghi mã: mở đơn, bấm Ghi đã trả. Số này để nhân viên giao hàng biết còn thu bao nhiêu, không thay phiếu thu của Kế toán. Ghi nhầm thì bấm lại để sửa.
 
+## Mỗi đơn một số tài khoản riêng: khách xoá nội dung vẫn khớp tiền
+Từ khoá: số tài khoản riêng, tài khoản ảo, VA, mã QR của đơn, khách sửa nội dung, khách xoá nội dung, hết số, SePay
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quản lý cửa hàng | Đơn hàng, mở đơn mã VGB, khối Thanh toán | Không cần bấm |
+| Quản trị | Cài đặt, Tài khoản nhận tiền, ô Số riêng cho từng đơn đặt trước | [[Lưu]] |
+
+Gửi mã QR cho khách, hay khách tự đặt ở trang bánh và chọn chuyển khoản, thì máy cấp cho đơn một số tài khoản riêng. Khách sửa hay xoá nội dung, tiền vẫn vào đúng đơn trong khoảng 5 phút. Cách làm của Sales không đổi.
+
+**Lưu ý**
+- Luôn gửi khách mã QR hoặc link của đúng đơn đó, đừng gửi lại mã QR của đơn cũ.
+- Khách chuyển thiếu hay chuyển dư mà nội dung không còn mã đơn thì máy không tự nhận. Mở đơn, bấm Ghi đã trả như trước.
+- Đơn trả xong hoặc đã huỷ, số của đơn nghỉ một ngày rồi cấp cho đơn khác. Đơn chưa trả thì giữ số ba ngày.
+- Khách trả trễ khi số đã sang đơn khác, mà hai đơn cùng số tiền, thì máy không đoán. Mở đúng đơn, bấm Ghi đã trả.
+- Hết số thì đơn mới dùng tài khoản chung như trước, vẫn nhận tiền bình thường.
+
+**Quản trị khai số**
+1. Tạo tài khoản ảo của tài khoản MB công ty bên SePay.
+2. Chép cột Số VA vào ô Số riêng cho từng đơn đặt trước, mỗi dòng một số, rồi bấm [[Lưu]].
+3. Số đã khai ở đây thì không chọn làm tài khoản mặc định hay tài khoản điểm bán được, kể cả sau khi bỏ khỏi ô này mà đơn cũ còn ghi số đó.
+
 ## Khách chuyển khoản không ghi mã đơn: máy tự nối tiền vào đơn VGB
 Từ khoá: chuyển khoản quên mã, sai nội dung, xoá nội dung, máy đã nhận, gỡ khoản, nối tiền, tiền chưa vào đơn
 
@@ -4366,7 +4515,7 @@ Từ khoá: sửa đơn ERP, sửa đơn web, đổi món, đổi ngày, huỷ �
 1. Mở đơn mã VGB (chat, web, đơn tặng, Sales lên), bấm [[Sửa đơn]]. Thẻ Tạo đơn mở ra với đủ thông tin của đơn.
 2. Sửa ô cần đổi, bấm [[Cập nhật đơn]], đọc các thay đổi và tổng mới rồi xác nhận. Vận đơn, Kiểm bánh đổi theo.
 3. Đơn có chip Đổi sau YCSX hoặc Huỷ sau YCSX: báo bếp rồi bấm [[Đã báo bếp]].
-4. Khách bỏ đơn: mở đơn, bấm Huỷ đơn, ghi lý do. Đơn huỷ không mở lại được, lên đơn mới.
+4. Khách bỏ đơn: mở đơn, bấm [[Huỷ đơn]], chọn lý do. Bảng này giống trong Madeleine, xem mục Madeleine: huỷ đơn, báo khách và hoàn tiền. Đơn huỷ không mở lại được, lên đơn mới.
 
 **Khi không sửa được**
 | Màn báo | Việc cần làm |
@@ -4378,7 +4527,7 @@ Từ khoá: sửa đơn ERP, sửa đơn web, đổi món, đổi ngày, huỷ �
 **Lưu ý**
 - Món giữ giá lúc lên đơn, quà tặng giữ nguyên dù bảng giá đổi sau đó.
 - Bản đang sửa không tự lưu: thoát trước khi bấm Cập nhật đơn thì đơn giữ như cũ.
-- Khách đã trả tiền mà huỷ: làm hoàn tiền ở màn Đơn huỷ.
+- Khách đã trả tiền mà huỷ: hồ sơ hoàn tiền tự mở ngay sau khi huỷ, làm sau thì vào màn Đơn đã huỷ chờ hoàn.
 - Mỗi lần sửa có ghi lại ai đổi gì, lúc nào.
 - Đơn cũ trên Pancake vẫn sửa trên Pancake.
 

@@ -211,6 +211,18 @@ def ma_theo_quay(quay):
 	return "SALES" if not q else q
 
 
+def tra_ma_quay():
+	"""Hàm tra mã điểm từ mã quầy cho danh sách dài: mỗi quầy chỉ tra một lần trong lượt (v1146, trước đây
+	mỗi bill dựng lại cả danh sách điểm bán)."""
+	nho = {}
+
+	def tra(quay):
+		if quay not in nho:
+			nho[quay] = ma_theo_quay(quay)
+		return nho[quay]
+	return tra
+
+
 def ten_diem():
 	"""Bang tra ma -> ten ngan, dung cho bao cao va chip tren app."""
 	return {d["ma"]: d["ten_ngan"] for d in ds()}

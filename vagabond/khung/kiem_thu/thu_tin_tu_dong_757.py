@@ -41,11 +41,11 @@ LINK = "https://g.page/r/thu-q3/review"
 
 @ca("v757 chữ mặc định: mười tin đều lưu được, không tin nào gọi khách là \"mình\", tin có link bắt buộc ô link")
 def _mac_dinh():
-	la("đủ mười ba tin (v761 thêm tin Gửi form đặt bánh, v930 thêm tin phân công giao kèm link, Bánh sắp tới)", len(T.MAU), 13)
+	la("đủ mười lăm tin (v761 thêm tin Gửi form đặt bánh, v930 thêm tin phân công giao kèm link, Bánh sắp tới, v1149 Hỏi trước khi giao, v1156 Báo đơn đã huỷ)", len(T.MAU), 15)
 	for m in T.MAU:
 		la("chữ mặc định lưu được: " + m[1], T.kiem_chu(m[0], m[7]), [])
 		dung("không gọi mình: " + m[1], "mình" not in m[7].lower())
-	la("tin Sales bấm không có công tắc", sorted(m[0] for m in T.MAU if m[3] == "sales"), ["danh_gia", "form", "qr", "the"])
+	la("tin Sales bấm không có công tắc", sorted(m[0] for m in T.MAU if m[3] == "sales"), ["danh_gia", "form", "huy_don", "qr", "the"])
 	la("bật sẵn: câu hẹn và hai tin theo dõi giao hàng v930 (anh duyệt 21/12), tin khác tắt", [m[0] for m in T.MAU if m[4]], ["hen", "dang_giao", "sap_toi"])
 
 

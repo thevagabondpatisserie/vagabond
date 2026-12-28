@@ -32,6 +32,7 @@ DONG_LINK_TT = "Thanh toán và theo dõi đơn hàng: " + O_LINK_TT
 # v1085: đơn không phải trả qua link (trả lúc nhận, đã trả đủ) vẫn nhận link của đơn để xem trạng thái.
 O_LINK_DON = "[Link đơn]"
 DONG_LINK_DON = "Theo dõi đơn hàng: " + O_LINK_DON
+O_HOAN = "[Hoàn tiền]"
 
 # v1085 (anh Việt chọn "Đổi cả 13 tin" 27/12/2026): chữ mặc định viết trang trọng, cùng giọng với trang đơn hàng.
 # Mã tin, tên, khi nào gửi, kiểu ("tu_dong": máy gửi theo sự kiện, có công tắc;
@@ -50,7 +51,7 @@ MAU = (
 		"sales", None, ("[Link thẻ]",), ("[Mã đơn]", "[Số tiền]", "[Link thẻ]", "[Hạn link]"),
 		"The Vagabond xin gửi [anh/chị] link thanh toán bằng thẻ cho đơn hàng [Mã đơn], số tiền [Số tiền] đ: [Link thẻ]\nThời hạn của link: [Hạn link]"),
 	("form", "Gửi form đặt bánh",
-		"Gửi khi Sales bấm Gửi form trong Madeleine. Khách mở link, chọn địa chỉ, giờ nhận rồi gửi là tiệm có đơn.",
+		"Gửi khi Sales bấm Gửi form trong Madeleine. Bánh Sales đã chọn sẵn, khách điền phần còn lại như đặt trên web. Sales bấm Xác nhận đơn thì khách mới được mời thanh toán.",
 		"sales", None, ("[Link form]",), ("[Link form]", "[Hạn link]"),
 		"The Vagabond xin gửi [anh/chị] phiếu đặt bánh đã điền sẵn thông tin. Vui lòng mở link, chọn địa chỉ, thời gian nhận và bấm Gửi đơn: [Link form]. Link có hiệu lực trong [Hạn link]."),
 	("xac_nhan", "Xác nhận đơn",
@@ -67,6 +68,11 @@ MAU = (
 		"Tự gửi khi tiền chuyển khoản về khớp đơn lên từ chat.",
 		"tu_dong", 0, (), ("[Mã đơn]", "[Số tiền]", "[Giờ nhận]", "[Ngày nhận]"),
 		"The Vagabond đã nhận [Số tiền] đ thanh toán cho đơn hàng [Mã đơn]. Đơn hàng sẽ được chuẩn bị theo lịch hẹn [Giờ nhận] ngày [Ngày nhận]. Trân trọng cảm ơn [anh/chị]."),
+	# Anh Việt 28/12/2026: hỏi trước khi giao, link KHÔNG có giá (người nhận có khi là người được tặng).
+	("hoi_giao", "Hỏi trước khi giao",
+		"Tự gửi chiều hôm trước hoặc sáng ngày giao cho đơn lên từ chat. Khách bấm nhận đúng giờ, xin đổi hoặc nhờ người khác nhận.",
+		"tu_dong", 0, ("[Link xác nhận]",), ("[Mã đơn]", "[Thời gian giao]", "[Link xác nhận]", "[Dặn người nhận]"),
+		"Đơn hàng [Mã đơn] của [anh/chị] dự kiến giao [Thời gian giao]. Vui lòng xác nhận thời gian và địa chỉ nhận bánh tại: [Link xác nhận]\n[Dặn người nhận]"),
 	("goi_xe", "Đã gọi xe, kèm link theo dõi",
 		"Tự gửi khi đơn lên từ chat đi xe hãng: gọi xe Ahamove, GreenSM thành công, hoặc phân công cho BE, Grab, Lalamove.",
 		"tu_dong", 0, ("[Link theo dõi]",), ("[Mã đơn]", "[Hãng xe]", "[Link theo dõi]"),
@@ -98,6 +104,11 @@ MAU = (
 		"Tự gửi khi nhân viên giao hàng đưa bánh tới quầy, hoặc tới khung giờ nhận mà đơn đang Chờ khách lấy.",
 		"tu_dong", 0, (), ("[Mã đơn]", "[Cửa hàng]", "[Giờ nhận]"),
 		"Đơn hàng [Mã đơn] đã sẵn sàng tại [Cửa hàng]. Vui lòng đến nhận trong khung giờ [Giờ nhận] và cung cấp mã đơn tại quầy."),
+	# v1149 (anh Việt 28/12/2026): Sales huỷ đơn trong app thì báo khách, xin luôn tài khoản nhận hoàn nếu khách đã trả.
+	("huy_don", "Báo đơn đã huỷ",
+		"Gửi khi Sales bấm Huỷ đơn và để bật Báo khách. Khách đã trả tiền thì máy thêm câu xin tài khoản nhận hoàn ở ô [Hoàn tiền].",
+		"sales", None, (), ("[Mã đơn]", O_HOAN),
+		"The Vagabond xin thông báo đơn hàng [Mã đơn] của [anh/chị] đã được huỷ.\n" + O_HOAN + "\nTrân trọng cảm ơn [anh/chị]."),
 	("danh_gia", "Mời đánh giá Google",
 		"Gửi khi Sales bấm Mời đánh giá trên hội thoại. Không kèm quà: Google cấm đổi quà lấy đánh giá.",
 		"sales", None, ("[Link đánh giá]",), ("[Cửa hàng]", "[Link đánh giá]"),
@@ -114,7 +125,9 @@ MAU_THU = {
 	"[Danh sách món]": "- 2 x Panettone Classic\n- 1 x Bûche Noël", "[Cách nhận]": "Giao tận nơi", "[Giờ nhận]": "14:00-16:00",
 	"[Ngày nhận]": "24/12", "[Địa chỉ]": "12 đường Số 3, phường Bến Thành", "[Thanh toán]": "Chuyển khoản QR",
 	"[Cửa hàng]": "The Vagabond Quận 1", "[Hãng xe]": "Ahamove", "[Link theo dõi]": "https://delivery.thevagabondpatisserie.com/VGB2612D0042-k7m2xq9p",
-	"[Link đánh giá]": "https://g.page/r/thu/review",
+	"[Link đánh giá]": "https://g.page/r/thu/review", "[Thời gian giao]": "khung giờ 14h - 16h, Thứ 5, 24/12",
+	"[Link xác nhận]": "https://delivery.thevagabondpatisserie.com/k7m2xq9pab", "[Dặn người nhận]": "",
+	O_HOAN: "The Vagabond đã nhận 780.000 đ cho đơn hàng này. Để làm thủ tục hoàn tiền, vui lòng cung cấp tên ngân hàng, số tài khoản và tên chủ tài khoản.",
 	"[Link form]": "https://thevagabondpatisserie.com/dat-banh/k7m2xq9p", "[Hạn link]": "24 giờ",
 }
 

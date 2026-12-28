@@ -290,6 +290,7 @@ async function scrDonMua() {
         '<b style="font-size:14.5px">' + h(d.supplier_name || d.supplier) + '</b>' +
         '<div style="font-size:12px;color:#5a6070">' + h(d.name) + ' · đặt ' + ngayNgan(d.ngay) +
         (d.hen ? ' · hẹn ' + (d.hen_lai ? 'lại ' : '') + ngayNgan(d.hen) : '') + '</div>' +
+        ((d.kho || []).length ? '<div style="font-size:13px;color:#374151;margin-top:3px">Giao về <b>' + h(pvRutGon(d.kho, 2, 'kho')) + '</b></div>' : '') +
         '<div style="font-size:12px;color:' + mau + ';font-weight:600;margin-top:3px">' + h(ten) +
         (d.tre_ngay ? ' ' + d.tre_ngay + ' ngày' : '') +
         (d.nhom === 'nhan_mot_phan' ? ' · đã nhận ' + Math.round(d.per_received) + '%' : '') +
@@ -317,16 +318,91 @@ async function scrDonMua() {
   document.getElementById('bgmTep').onchange = function () { bgmChonTep(this.files); };
 }
 
+/* ---------------- Đặt trên sàn: soạn sẵn trong chi tiết đơn mua (v1145) ----------------
+   Khối trong scrDonMuaXem, không phải màn mới (anh Việt chọn 28/12/2026). Hệ thống nhớ link từng món,
+   chia theo kho nhận, soạn sẵn địa chỉ và thông tin hoá đơn; người bấm mua và trả tiền. */
+function dsaChuHoaDon(x) {
+  return [['Tên công ty', x.ten], ['Mã số thuế', x.mst], ['Địa chỉ', x.dia_chi], ['Email nhận hoá đơn', x.email]]
+    .filter(function (a) { return a[1]; }).map(function (a) { return a[0] + ': ' + a[1]; }).join('\n');
+}
+function dsaChuDiaChi(n) { return [n.nguoi_nhan, n.dia_chi].filter(Boolean).join('\n'); }
+function dsaKhoi(d) {
+  var s = d.dat_san;
+  if (!s) return '';
+  var nut = 'min-height:44px;margin:0;font-size:14px;padding:0 14px;width:auto;flex:none;display:inline-flex;align-items:center;justify-content:center;text-decoration:none';
+  return '<div class="sec">Đặt hàng trên ' + h(d.ten_ncc || d.ncc) + '</div>' +
+    '<div class="card" style="padding:13px 14px;line-height:1.55"><b style="font-size:14px">Trước khi đặt, yêu cầu hoá đơn cho công ty</b>' +
+    '<div style="font-size:13px;margin-top:3px">Shopee: ở trang Thanh toán, mở mục Hoá đơn điện tử, bấm Yêu cầu, chọn Công ty rồi điền thông tin dưới đây.</div>' +
+    '<div style="font-size:13px;color:#4b5563;margin:4px 0 9px;white-space:pre-line;overflow-wrap:anywhere">' + h(dsaChuHoaDon(s.hoa_don)) + '</div>' +
+    '<button type="button" class="btn gh" data-dsahd style="' + nut + '">Chép thông tin hoá đơn</button></div>' +
+    s.nhom.map(function (n, i) {
+      return '<div class="card" style="padding:13px 14px;line-height:1.55"><b style="font-size:15px">Giao về ' + h(n.kho || 'kho chưa ghi trên đơn') + '</b>' +
+        (s.nhom.length > 1 ? '<div style="font-size:13px;font-weight:700;color:#92400e">Đặt riêng một lần cho kho này</div>' : '') +
+        (n.dia_chi ? '<div style="font-size:13px;color:#4b5563;margin:4px 0 9px;white-space:pre-line">' + h(dsaChuDiaChi(n)) + '</div><button type="button" class="btn gh" data-dsadc="' + i + '" style="' + nut + '">Chép địa chỉ</button>'
+          : '<div style="font-size:13px;color:#92400e;margin-top:4px">Mẫu in Đơn đặt hàng chưa có địa chỉ của kho này.</div>') +
+        n.mon.map(function (m, j) {
+          var k = i + '-' + j;
+          return '<div style="display:flex;gap:11px;padding:11px 0 0;margin-top:11px;border-top:1px solid #f0f2f6">' + anhMon(m.anh) +
+            '<div style="flex:1;min-width:0"><div style="font-size:14px">' + h(m.ten || m.ma) + '</div>' +
+            '<div style="font-size:14px"><b>' + h(kl(m.sl, m.dvt)) + '</b> · ' + money(m.gia) + ' đ' + (m.so_dong > 1 ? ' · gộp ' + m.so_dong + ' dòng, xem lại có trùng không' : '') + '</div>' +
+            (m.hang ? '<div style="font-size:13px;font-weight:700;color:#0B7C93">' + h(m.hang) + '</div>' : '') +
+            (m.dan ? '<div style="font-size:13px;color:#4b5563">Dặn: ' + h(m.dan) + '</div>' : '') +
+            (m.link && m.loai ? '<div style="font-size:13px">Chọn phân loại: <b>' + h(m.loai) + '</b></div>' : '') +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:7px">' +
+            (m.link ? '<a class="btn" href="' + h(m.link) + '" target="_blank" rel="noopener noreferrer" style="' + nut + '">Mở sản phẩm</a><button type="button" class="btn gh" data-dsalink="' + k + '" style="' + nut + '">Sửa link</button>'
+              : '<button type="button" class="btn gh" data-dsalink="' + k + '" style="' + nut + '">Dán link sản phẩm</button>') +
+            '</div></div></div>';
+        }).join('') + '</div>';
+    }).join('');
+}
+/* Trả true khi cú bấm thuộc khối này. */
+function dsaBam(e, d) {
+  var s = d.dat_san, t;
+  if (!s) return false;
+  if (e.target.closest('[data-dsahd]')) { hsCopy(dsaChuHoaDon(s.hoa_don), 'thông tin hoá đơn'); return true; }
+  if ((t = e.target.closest('[data-dsadc]'))) { hsCopy(dsaChuDiaChi(s.nhom[Number(t.getAttribute('data-dsadc'))]), 'địa chỉ'); return true; }
+  if ((t = e.target.closest('[data-dsalink]'))) {
+    var v = t.getAttribute('data-dsalink').split('-');
+    dsaHopLink(d, s.nhom[Number(v[0])].mon[Number(v[1])]);
+    return true;
+  }
+  return false;
+}
+function dsaHopLink(d, m) {
+  var o = 'style="width:100%;height:46px;font-size:16px;font-weight:400;text-align:left;margin:6px 0 12px;padding:0 12px"', dangGui = false;
+  var k = hopKhung('Link sản phẩm', '<div style="font-size:14px;line-height:1.5;margin-bottom:12px"><b>' + h(m.ten || m.ma) + '</b><br>Mở đúng sản phẩm trên sàn, bấm Chia sẻ, chọn Sao chép liên kết rồi dán vào đây. Lần sau hệ thống tự nhớ.</div>' +
+    '<label for="dsaLink" style="font-size:14px;font-weight:700">Link sản phẩm</label><input class="tin" id="dsaLink" autocomplete="off" value="' + h(m.link) + '" ' + o + '>' +
+    '<label for="dsaLoai" style="font-size:14px;font-weight:700">Phân loại cần chọn (không bắt buộc)</label><input class="tin" id="dsaLoai" maxlength="140" autocomplete="off" placeholder="Ví dụ: chai 900 ml" value="' + h(m.loai) + '" ' + o + '>' +
+    '<div data-dsaloi role="alert" style="color:#b3261e;font-size:14px;font-weight:700"></div>',
+    '<button class="btn gh" data-dsathoi style="flex:1;margin:0">Thôi</button><button class="btn" data-dsaluu style="flex:2;margin:0">Lưu link</button>');
+  k.ov.onclick = function (e) { if (e.target === k.ov && !dangGui) k.dong(); };
+  k.box.onclick = async function (e) {
+    if (dangGui) return;
+    if (e.target.closest('.x') || e.target.closest('[data-dsathoi]')) return k.dong();
+    if (!e.target.closest('[data-dsaluu]')) return;
+    var link = k.box.querySelector('#dsaLink').value.trim(), loi = k.box.querySelector('[data-dsaloi]');
+    if (!link && !m.link) { loi.textContent = 'Chưa dán link.'; return; }
+    dangGui = true; loi.textContent = ''; busy(1);
+    try { await api('vagabond.dat_san.luu_link', { ncc: d.ncc, mon: m.ma, link: link, loai: k.box.querySelector('#dsaLoai').value }); }
+    catch (x) { dangGui = false; busy(0); loi.textContent = errMsg(x); return; }
+    busy(0); k.dong(); toast(link ? 'Đã nhớ link.' : 'Đã bỏ link.', 2500);
+    if (poXem === d.name) go(scrDonMuaXem, true);
+  };
+}
+
 async function scrDonMuaXem() {
   frame('Đơn mua hàng', '<div class="emp"><div class="e1">⏳</div></div>');
   var d;
   try { d = await api('vagabond.mua_hang.xem_po', { name: poXem }); }
   catch (e) { frame('Đơn mua hàng', '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || 'Không đọc được') + '</div></div>'); return; }
 
+  /* v1142: một kho thì ghi ở đầu đơn, nhiều kho (đơn cũ, đơn lập trên Desk) thì ghi dưới từng món. */
+  var khoNhan = d.mon.map(function (m) { return m.kho; }).filter(function (k, i, ds) { return k && ds.indexOf(k) === i; });
   var html = gduKhoi(d) + ntlKhoi(d) + '<div class="card" style="padding:13px 14px;line-height:1.7">' +
     '<b style="font-size:15px">' + h(d.ten_ncc || d.ncc) + '</b>' +
     '<div style="font-size:12.5px;color:#6b7280">' + h(d.name) + ' · đặt ngày ' + ngayNgan(d.ngay) +
     (d.hen ? ' · hẹn giao ' + ngayNgan(d.hen) : '') + (d.hen_lai ? ' · hẹn lại ' + ngayNgan(d.hen_lai) : '') + '</div>' +
+    (khoNhan.length ? '<div style="font-size:13px;margin-top:6px">Giao về <b>' + h(pvRutGon(khoNhan, 2, 'kho')) + '</b></div>' : '') +
     '<div style="font-size:13px;margin-top:6px">Đã nhận <b>' + Math.round(d.da_nhan) + '%</b> · đã lên hoá đơn <b>' + Math.round(d.da_hoa_don) + '%</b></div>' +
     (d.docstatus === 0 && !d.giao_du
       ? '<div style="margin-top:9px;background:#f2f7f8;border:1.5px solid #cfe1e6;border-radius:9px;padding:10px 12px;font-size:14px;line-height:1.5;color:#33505a">Đơn đang là bản nháp, chưa có hiệu lực. Kiểm giá, thuế, hồ sơ rồi bấm Xác nhận đơn mua.</div>'
@@ -337,15 +413,16 @@ async function scrDonMuaXem() {
     dcDonNay(d) +
     '</div>';
 
-  html += '<div class="sec">Mặt hàng</div><div class="card" style="padding:6px 14px">' +
+  html += dsaKhoi(d) + '<div class="sec">Mặt hàng</div><div class="card" style="padding:6px 14px">' +
     d.mon.map(function (m) {
       return '<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f0f2f6">' +
         '<div style="flex:1;min-width:0">' + h(m.ten || m.ma) +
         (m.hang ? '<div style="font-size:13px;font-weight:700;color:#0B7C93;word-break:break-word">' + h(m.hang) + '</div>' : '') + hdmDong(m) +
         nhkGiao({ giao: m.giao, dan: m.dan }) +
-        '<div style="color:#5a6070;font-size:13px">đặt ' + money(m.sl) + ' ' + h(m.dvt || '') +
-        ' · đã nhận ' + money(m.da_nhan) +
-        (m.con_lai > 0.0001 ? ' · <b style="color:#b45309">còn ' + money(m.con_lai) + '</b>' : '') +
+        (khoNhan.length > 1 && m.kho ? '<div style="font-size:13px;font-weight:700">Giao về ' + h(m.kho) + '</div>' : '') +
+        '<div style="color:#5a6070;font-size:13px">đặt ' + h(kl(m.sl, m.dvt)) +
+        ' · đã nhận ' + h(kl(m.da_nhan, m.dvt)) +
+        (m.con_lai > 0.0001 ? ' · <b style="color:#b45309">còn ' + h(kl(m.con_lai, m.dvt)) + '</b>' : '') +
         ' · ' + money(m.gia) + ' đ</div></div>' +
         '<b style="white-space:nowrap">' + money(m.tien) + '</b></div>';
     }).join('') +
@@ -396,6 +473,7 @@ async function scrDonMuaXem() {
     if (e.target.closest('[data-bgmdoithue]')) return bgmDoiThue(d);
     if (e.target.closest('[data-bgmthem]')) return bgmThemHoSo(d);
     if (e.target.closest('[data-bgmhsthem]')) { document.getElementById('bgmHsThem').innerHTML = d.ho_so.slice(BGM_HS).map(bgmDongTep).join(''); return; }
+    if (dsaBam(e, d)) return;
     var tl = await ntlBam(e, d);
     if (tl !== null) { if (tl) go(scrDonMuaXem, true); return; }
     var du = await gduBam(e);

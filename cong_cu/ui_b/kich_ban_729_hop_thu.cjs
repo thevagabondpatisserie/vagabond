@@ -181,6 +181,27 @@ CD_ZCN.message.ket_noi = { sua: 1, bat: 1, don_ve_erp: 0, len_don_erp: 0, khoa: 
   kenh: [{ ma: 'zalo', ten: 'Zalo', o_nhan: 'zl_nhan', o_gui: 'zl_gui', nhan: 1, gui: 1 }, { ma: 'zalo_cn', ten: 'Zalo cá nhân', o_nhan: 'zcn_nhan', o_gui: 'zcn_gui', nhan: 1, gui: 0 }] };
 var DU_ZCN = Object.assign({}, DU_LIEU, { 'vagabond.hop_thu_khach.mo': MO_ZCN, 'vagabond.hop_thu_khach.danh_sach': DS_ZCN, 'vagabond.hop_thu_khach.cai_dat': CD_ZCN,
   'vagabond.hop_thu_khach.ds_khong_phai_khach': { message: [{ ht: 'HT-8', ten: 'Người nhà minh hoạ', luc: '2026-11-20 08:00:00' }] } });
+/* v1144: Zalo riêng chỉ chủ số Zalo xem: danh sách, khung chat, Việc khác, phần khai của quản trị và của chủ. */
+var MO_ZR = JSON.parse(JSON.stringify(MO_ZCN));
+Object.assign(MO_ZR.message.ht, { kenh: 'zalo_rieng', ten_kenh: 'Zalo riêng' }); MO_ZR.message.du_thao = []; 
+var DS_ZR = JSON.parse(JSON.stringify(DS_ZCN));
+Object.assign(DS_ZR.message.ds[0], { kenh: 'zalo_rieng', co_du_thao: 0 });
+Object.assign(DS_ZR.message.ds[1], { kenh: 'zalo_rieng', la_nhom: 1, ten_hien: 'Nhóm Lớp Minh Hoạ', tin_cuoi: 'Bạn Giả: cuối tuần họp nhé' });
+DS_ZR.message.kenh.push({ ma: 'zalo_rieng', ten: 'Zalo riêng', nhan: 1 });
+function cdZr(quanTri) {
+  var c = JSON.parse(JSON.stringify(CD_ZCN)), k = c.message.ket_noi;
+  k.sua = c.message.duoc_sua = quanTri ? 1 : 0;
+  k.rieng = { chu: 'chu@vagabond.thu', ten: 'Sales Minh Hoạ', la_chu: quanTri ? 0 : 1, duoc_doi: quanTri ? 0 : 1 };
+  k.kenh.push({ ma: 'zalo_rieng', ten: 'Zalo riêng', o_nhan: 'zcr_nhan', o_gui: 'zcr_gui', nhan: 1, gui: 1 });
+  k.pancake.push({ kenh: 'zalo_rieng', ten: 'Zalo riêng', o_nguon: '', o_trang: 'pc_zcr_trang', o_ma: 'pc_zcr_ma', nguon: 'Pancake', trang: 'pzl_800000000000000002', co_ma: 1, tt: { luc: '2026-11-20 09:29:00', ok: 1 } });
+  return c;
+}
+function duZr(quanTri) { return Object.assign({}, DU_ZCN, { 'vagabond.hop_thu_khach.mo': MO_ZR, 'vagabond.hop_thu_khach.danh_sach': DS_ZR, 'vagabond.hop_thu_khach.cai_dat': cdZr(quanTri) }); }
+async function moChatZr(t) { await moHopThu(t); await t.click('.hk-d'); await t.waitForSelector('.hk-dai [data-them]'); await t.waitForTimeout(700); }
+async function moCdZr(t) {
+  await moHopThu(t); await t.click('#vgbAct'); await t.waitForSelector('[data-knchu]');
+  await t.evaluate(function () { document.querySelector('[data-knchu]').scrollIntoView({ block: 'center' }); }); await t.waitForTimeout(400);
+}
 /* v1082: nhóm chat, tên người đặt chưa rõ Anh hay Chị, menu bánh đang có. */
 var MO_NHOM = JSON.parse(JSON.stringify(MO_ZCN));
 Object.assign(MO_NHOM.message, { nhom: 1, du_thao: [] }); Object.assign(MO_NHOM.message.ht, { ten_hien: 'Nhóm đặt bánh Công ty Minh Hoạ', ma_khach_kenh: 'pzl_g_1', la_nhom: 1, khach: '', sdt: '' });
@@ -245,6 +266,11 @@ module.exports = [
   { ten: 'zcn-viec-khac', cho: '.gwrap', chi: ['390x844'], du_lieu: DU_ZCN, mo: async function (t) { await moHoiThoai(t); await t.click('.hk-dai [data-them]'); await t.waitForSelector('.sh .shi'); await t.waitForTimeout(300); } },
   { ten: 'zcn-cai-dat', cho: '.gwrap', chi: ['390x844'], du_lieu: DU_ZCN, mo: moCdZcn },
   { ten: 'zcn-nhan-lai', cho: '.gwrap', chi: ['390x844'], du_lieu: DU_ZCN, mo: async function (t) { await moCdZcn(t); await t.click('[data-kpkds]'); await t.waitForSelector('.sh .shi'); await t.waitForTimeout(300); } },
+  { ten: 'zr-ds', cho: '.gwrap', chi: ['390x844'], du_lieu: duZr(0), mo: moHopThu },
+  { ten: 'zr-chat', cho: '.gwrap', chi: ['390x844'], du_lieu: duZr(0), mo: moChatZr },
+  { ten: 'zr-viec-khac', cho: '.gwrap', chi: ['390x844'], du_lieu: duZr(0), mo: async function (t) { await moChatZr(t); await t.click('.hk-dai [data-them]'); await t.waitForSelector('.sh .shi'); await t.waitForTimeout(300); } },
+  { ten: 'zr-cai-dat-chu', cho: '.gwrap', chi: ['390x844'], du_lieu: duZr(0), mo: moCdZr },
+  { ten: 'zr-cai-dat-quan-tri', cho: '.gwrap', chi: ['390x844'], du_lieu: duZr(1), mo: moCdZr },
   { ten: 'nhom-ds', cho: '.gwrap', chi: ['390x844'], du_lieu: DU_1082, mo: moHopThu },
   { ten: 'nhom-chat', cho: '.gwrap', chi: ['390x844'], du_lieu: DU_1082, mo: moHoiThoai },
   { ten: 'ten-nguoi-dat', cho: '.gwrap', chi: ['390x844'], du_lieu: DU_1082, mo: function (t) { return moKhach(t, 1); } },

@@ -486,7 +486,7 @@ def _ngoai_chat():
 	with um.patch.object(D.frappe.db, "get_value", lambda *a, **k: doc.append(a) or types.SimpleNamespace(name="HT-NGUOI-KHAC")):
 		la("mã rỗng", [dict(D._ht(x, ["name", "khach"])) for x in (None, "")], [{}, {}])
 	la("không hỏi cơ sở dữ liệu", doc, [])
-	with um.patch.object(D.frappe, "throw", _nem_ra, create=True), um.patch.object(D.hop_thu, "_kiem", lambda: None), um.patch.object(D.cua_don, "bat", lambda: False), \
+	with um.patch.object(D.frappe, "throw", _nem_ra, create=True), um.patch.object(D.hop_thu, "_kiem", lambda *a, **k: None), um.patch.object(D.cua_don, "bat", lambda: False), \
 			um.patch.object(D, "_sach", lambda d, *a: ({"mon": [], "sdt": "", "phi_giao": 0, "mien_phi": 0, "giam": 0}, [])):
 		nem("mở", lambda: D.mo_tao_don(), _Dung)
 		nem("mở với chuỗi rỗng", lambda: D.mo_tao_don(""), _Dung)

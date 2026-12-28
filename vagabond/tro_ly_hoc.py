@@ -18,6 +18,7 @@ import json
 import frappe
 from frappe.utils import add_days, cint, now_datetime
 
+from vagabond import chat_rieng
 from vagabond import hop_thu_khach as hop_thu
 from vagabond import hop_thu_thuan as t
 from vagabond import tro_ly_tu_lieu_thuan as T
@@ -63,6 +64,8 @@ def _chu_de_cua(tin):
 
 
 def _tao(tin, cau, nguon):
+	if chat_rieng.chu_cua(tin.hoi_thoai) is not None:
+		return None  # câu mẫu ai cũng đọc được, không lấy từ chat riêng
 	cau = T.che(cau).strip()
 	if not (DAI_TOI_THIEU <= len(cau) <= DAI_TOI_DA):
 		return None
@@ -78,10 +81,13 @@ def _tao(tin, cau, nguon):
 def luu_cau_mau(tin=None):
 	"""Nút "Lưu làm câu mẫu" trên tin tiệm đã gửi khách: thành câu mẫu chờ duyệt."""
 	hop_thu._kiem()
+	chat_rieng.kiem_tin(tin)
 	x = frappe.db.get_value(hop_thu.DT_TIN, str(tin or ""), ["name", "hoi_thoai", "chieu", "noi_dung", "luc", "trang_thai",
 		"chu_de"], as_dict=True)
 	if not x or x.chieu != "Ra" or x.trang_thai != "Đã gửi":
 		frappe.throw("Chỉ lưu được tin tiệm đã gửi khách.")
+	if chat_rieng.chu_cua(x.hoi_thoai) is not None:
+		frappe.throw("Tin ở chat riêng không lưu làm câu mẫu được vì câu mẫu ai cũng xem được.")
 	ten = _tao(x, x.noi_dung, "Sales gửi")
 	if not ten:
 		frappe.throw("Câu này đã có trong câu mẫu, hoặc quá ngắn hay quá dài (từ %d tới %d ký tự)." % (DAI_TOI_THIEU, DAI_TOI_DA))
@@ -93,6 +99,7 @@ def luu_cau_mau(tin=None):
 def danh_gia(tin=None, muc=None, ly_do=None):
 	"""Đánh giá nhanh câu trợ lý soạn: muc 'tot' | 'chua_tot' (kèm lý do)."""
 	hop_thu._kiem()
+	chat_rieng.kiem_tin(tin)
 	x = frappe.db.get_value(hop_thu.DT_TIN, str(tin or ""), ["name", "chu_de"], as_dict=True)
 	if not x or not x.chu_de:
 		frappe.throw("Chỉ đánh giá được câu trợ lý soạn.")
@@ -171,7 +178,7 @@ def rut(so=TRAN_RUT):
 
 	theo = {}
 	for loai in G.LOAI_CHAT + ("",):
-		theo[loai] = frappe.get_all(hop_thu.DT_HT, filters={"loai_chat": loai or ["is", "not set"]}, pluck="name",
+		theo[loai] = frappe.get_all(hop_thu.DT_HT, filters={"loai_chat": loai or ["is", "not set"], "kenh": ["!=", chat_rieng.RIENG]}, pluck="name",
 			order_by="tin_cuoi_luc desc", limit_page_length=so)
 	chon, i = [], 0
 	while len(chon) < so and any(i < len(v) for v in theo.values()):

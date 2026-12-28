@@ -82,7 +82,7 @@ def _():
 	with patch.object(V.frappe, "get_meta", lambda dt: NS(has_field=lambda f: True), create=True), \
 			patch.object(V.frappe.db, "sql", sql, create=True), \
 			patch.object(V.frappe.db, "table_exists", lambda t: False, create=True), \
-			patch.object(V, "_ma_dong_tt", lambda name: []):
+			patch.object(V, "_ma_dong_tt", lambda ten: {}):
 		uv = V._ung_vien_hd("grab", "2026-11-09", "2026-11-09", "CT")
 	dung("câu hỏi có s.total", all("s.total" in q for q in hoi))
 	la("ứng viên mang tien_goc", [(u["name"], u["tien"], u.get("tien_goc")) for u in uv][:1], [("HDB-26-11-01815", 339500, 385000)])

@@ -120,7 +120,18 @@ def ghi(viec, mo_hinh, usage):
 				cache_creation={"ephemeral_1h_input_tokens": t["ghi_cache_1h"]}),
 			luc=str(frappe.utils.now_datetime()), nguoi=frappe.session.user if frappe.session else None)
 	except Exception:
-		pass
+		# v1131 (anh Việt 28/12/2026, lượt Haiku 4.5 lạ ngày 23/12): lần gọi đã trả tiền mà không vào sổ thì
+		# phải để lại dấu, không im lặng. Giãn một dòng mỗi 6 giờ để không đầy Error Log.
+		if frappe.flags.get("vagabond_kiem_that"):
+			return  # ca bench không được để lại Error Log ngoài điểm lưu
+		from vagabond import loi_gian
+
+		loi_gian.ghi(TIEU_DE_SOT, "Một lượt gọi AI chưa ghi được vào sổ Chi phí AI: việc %s, mô hình %s.\n%s" % (
+			viec, mo_hinh, frappe.get_traceback()), gio=6, fr=frappe)
+
+
+# Đầu tiêu đề là tên mô-đun để màn Hôm nay xếp đúng nhóm; có trong loi_gian.TIEN_TO_GIAN và CHUYEN_LOI (Codex #1122).
+TIEU_DE_SOT = "chi_phi_ai: có lượt gọi chưa ghi vào sổ"
 
 
 def ghi_dong(viec, mo_hinh, usage, luc=None, nguoi=None):
