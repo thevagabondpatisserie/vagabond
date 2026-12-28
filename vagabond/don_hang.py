@@ -1273,6 +1273,9 @@ def tao_don(don=None):
 	kq = don_web.phan_loai_pancake(ma_http, du_lieu, loi_mang)
 	don_web.cap_nhat_sau_pancake(ban_ghi, kq)
 	frappe.db.commit()
+	from vagabond import tk_rieng
+
+	tk_rieng.cap_don_web(ban_ghi)  # trước khi khách mở biên nhận có mã QR
 
 	if kq["ket_qua"] == "da_nhan":
 		# v609: tin "Đơn web mới" cho Sales, sau khi Pancake đã nhận. Không chặn đơn.

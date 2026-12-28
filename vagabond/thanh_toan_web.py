@@ -147,9 +147,9 @@ def khoi_thanh_toan(d, snap=None):
 				return k
 			# Cổng thẻ vừa tắt sau khi khách đặt: cho chuyển khoản thay, không bỏ khách đứng đó.
 			k["the_tat"] = 1
-		from vagabond import cong_no, qr_chuyen_khoan
+		from vagabond import cong_no, qr_chuyen_khoan, tk_rieng
 
-		tk = _tk()
+		tk = tk_rieng.ap(_tk(), d.get("pancake_id"))
 		nd = ttt.noi_dung_ck(_shop(), d.get("name"), d.get("pancake_display_id"))
 		# v684: ma_nh (mã ngân hàng VietQR, ví dụ MB) để nút Mở app ngân hàng dựng link
 		# VietQR deeplink; link chỉ mang tài khoản Vagabond, số tiền, nội dung có mã đơn.

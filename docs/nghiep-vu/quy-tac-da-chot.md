@@ -472,3 +472,9 @@
 - Nguyên văn: "Cả đơn o2o hay đơn gì nó cũng có mã đơn riêng của nó thì phải ghi vào trong đơn khi đổ về màn quản lý hết chứ để có thể tra cứu, tìm kiếm", "khách nói chuyện bằng mã đơn web chứ đâu có biết cái mã đơn VGB nội bộ".
 - Nguồn đơn mới phải ghi mã của mình vào `r["ma_goc"]` ở `so_don`; chip dựng ở một nơi `so_don_thuan.ma_nguon`. Tìm ngoài khoảng ngày đi qua `tim_ma_don.tim`, nguồn mới thì thêm một phép đọc ở đó.
 - Trên thẻ đơn, bánh đứng trước phụ thu, dĩa, nĩa, cả chữ lẫn ảnh (`so_don_thuan.banh_truoc`, 28/12/2026 09:36).
+
+## Mỗi đơn một số tài khoản riêng (anh Việt 27/12/2026 23:30 và 23:36, v1145)
+- Nguyên văn: "Cái này là bởi vì khách được phép sửa thông tin chuyển khoản", "hồi trước dùng Pancake thì đã có mã QR ảo nên khách không sửa được. Nên là chuyển về một cái là khớp luôn". Anh chọn "Cho tạo 50 số".
+- Số khai ở màn Tài khoản nhận tiền, không ghi vào repo. Cấp xoay vòng ở một nơi `tk_rieng.cap`; số đơn đang cầm nằm ở ô `stk_rieng` của sổ đơn.
+- Tiền vào số riêng mà nội dung hết mã thì nối vào đơn từng cầm số đó còn thiếu đúng số tiền ấy (`noi_tien_don.quet_so_rieng`). Nội dung mang mã chứng từ khác thì mã đó được ưu tiên.
+- Không có đường ghi sổ mới: hoá đơn vẫn qua cửa chốt đang chạy. Hết số thì dùng tài khoản chung, không chặn đơn.

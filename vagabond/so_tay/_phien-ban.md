@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1145
+- Mỗi đơn một số tài khoản riêng: khách xoá nội dung vẫn khớp tiền
+Mới: Đơn của Sales và đơn trang bánh trả chuyển khoản có số tài khoản riêng. Khách sửa hay xoá nội dung thì tiền vẫn tự vào đúng đơn, không ai phải dò. | Mỗi đơn một số tài khoản riêng: khách xoá nội dung vẫn khớp tiền
+
 ## v1137
 - Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
 - Đơn hàng: tìm đơn bằng mã khách đọc
