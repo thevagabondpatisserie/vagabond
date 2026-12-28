@@ -240,24 +240,17 @@ def _lo_trong_kho(kho, ds_ma):
 @frappe.whitelist()
 def ton_kho(kho=None, tim=None, chip=None, sap=None):
 	from vagabond.quyen_vao import kiem_doc_o
-	from vagabond.ncc import _cong_ty_doc
-	cu = []
-	kiem_doc_o("STOCK", lambda: cu.append(True))
-	return _doc_ton_kho(kho, tim, chip, sap, cong_ty=None if cu else _cong_ty_doc())
+	kiem_doc_o("STOCK", lambda: None)
+	return _doc_ton_kho(kho, tim, chip, sap)
 
 
-def _doc_ton_kho(kho=None, tim=None, chip=None, sap=None, cong_ty=None):
+def _doc_ton_kho(kho=None, tim=None, chip=None, sap=None):
 	"""Danh sách tồn của một kho, đã phân loại, kèm cảnh báo lô và ảnh món."""
 	kho = (kho or "").strip()
-	if not kho and cong_ty is not None:
-		ds_kho = _kho_doc(cong_ty)
-		kho = ds_kho[0] if ds_kho else ""
 	if not kho:
 		frappe.throw("Chưa chọn kho.")
 	if not frappe.db.exists("Warehouse", kho):
 		frappe.throw("Không có kho %s." % kho)
-	if cong_ty is not None:
-		_kiem_kho_doc(kho, cong_ty)
 	bins = frappe.get_all(
 		"Bin",
 		filters={"warehouse": kho, "actual_qty": ["!=", 0]},
@@ -286,7 +279,7 @@ def _doc_ton_kho(kho=None, tim=None, chip=None, sap=None, cong_ty=None):
 			"ma": b["item_code"],
 			"ten": it.get("item_name") or b["item_code"],
 			"nhom": it.get("item_group") or "",
-			"anh": (_url_anh_doc("vagabond.tra_ton.tai_anh", ma=b["item_code"], kho=kho) if cong_ty is not None and it.get("image") else (it.get("image") or "")),
+			"anh": it.get("image") or "",
 			"ton": flt(b["actual_qty"]),
 			"dvt": b.get("stock_uom") or "",
 			"loai": loai_cua_ma(b["item_code"]),
@@ -311,7 +304,6 @@ def _doc_ton_kho(kho=None, tim=None, chip=None, sap=None, cong_ty=None):
 	gt_loc = sum(flt(r.get("gia_tri")) for r in ds) if xem_gt else None
 	return {
 		"kho": kho,
-		**({"kho_doc": _kho_doc(cong_ty)} if cong_ty is not None else {}),
 		"ds": ds[:300],
 		"tong_dong": len(ds),
 		"dem": dem_chip(tat_ca),
@@ -327,13 +319,11 @@ def _doc_ton_kho(kho=None, tim=None, chip=None, sap=None, cong_ty=None):
 @frappe.whitelist()
 def chi_tiet_ma(ma=None):
 	from vagabond.quyen_vao import kiem_doc_o
-	from vagabond.ncc import _cong_ty_doc
-	cu = []
-	kiem_doc_o("STOCK", lambda: cu.append(True))
-	return _doc_chi_tiet_ma(ma, cong_ty=None if cu else _cong_ty_doc())
+	kiem_doc_o("STOCK", lambda: None)
+	return _doc_chi_tiet_ma(ma)
 
 
-def _doc_chi_tiet_ma(ma=None, cong_ty=None):
+def _doc_chi_tiet_ma(ma=None):
 	"""Một mã nằm ở kho nào bao nhiêu, lô nào hết hạn ngày nào."""
 	ma = (ma or "").strip()
 	if not ma or not frappe.db.exists("Item", ma):
@@ -341,14 +331,14 @@ def _doc_chi_tiet_ma(ma=None, cong_ty=None):
 	it = frappe.db.get_value("Item", ma, ["item_name", "item_group", "image", "stock_uom", "has_batch_no"], as_dict=True)
 	kho = frappe.get_all(
 		"Bin",
-		filters={"item_code": ma, "actual_qty": ["!=", 0], **({"warehouse": ["in", _kho_doc(cong_ty)]} if cong_ty is not None else {})},
+		filters={"item_code": ma, "actual_qty": ["!=", 0]},
 		fields=["warehouse", "actual_qty"],
 		order_by="actual_qty desc",
 		limit_page_length=0,
 	)
 	lo = []
 	if it.get("has_batch_no"):
-		so = _so_lo({"item_code": ma, **({"warehouse": ["in", _kho_doc(cong_ty)]} if cong_ty is not None else {})})
+		so = _so_lo({"item_code": ma})
 		han = {b["name"]: b.get("expiry_date") for b in frappe.get_all(
 			"Batch", filters={"item": ma}, fields=["name", "expiry_date"], limit_page_length=0)}
 		hom_nay = nowdate()
@@ -364,7 +354,7 @@ def _doc_chi_tiet_ma(ma=None, cong_ty=None):
 		"ma": ma,
 		"ten": it.get("item_name") or ma,
 		"nhom": it.get("item_group") or "",
-		"anh": (_url_anh_doc("vagabond.tra_ton.tai_anh", ma=ma) if cong_ty is not None and it.get("image") else (it.get("image") or "")),
+		"anh": it.get("image") or "",
 		"dvt": it.get("stock_uom") or "",
 		"loai": loai_cua_ma(ma),
 		"tong": sum(flt(k["actual_qty"]) for k in kho),
@@ -375,9 +365,7 @@ def _doc_chi_tiet_ma(ma=None, cong_ty=None):
 	}
 
 
-def _kho_doc(cong_ty):
-	"""Kho cùng công ty cho đường đọc được cấp theo ảnh chụp."""
-	return frappe.get_all("Warehouse", filters={"company": cong_ty, "is_group": 0, "disabled": 0}, pluck="name", limit_page_length=0)
+
 
 
 def _kiem_kho_doc(kho, cong_ty):
@@ -399,18 +387,3 @@ def _tai_anh_mon(ma):
 		frappe.throw("Ảnh không gắn với món đang xem.", frappe.PermissionError)
 	f = frappe.get_doc("File", ten)
 	frappe.local.response.update({"filename": f.file_name, "filecontent": f.get_content(), "type": "download", "display_content_as": cach_mo_tep(f.file_name)})
-
-
-@frappe.whitelist()
-def tai_anh(ma, kho=None):
-	from vagabond.quyen_vao import kiem_doc_o
-	from vagabond.ncc import _cong_ty_doc
-	cu = []
-	kiem_doc_o("STOCK", lambda: cu.append(True))
-	if not cu:
-		ct = _cong_ty_doc()
-		if kho: _kiem_kho_doc(kho, ct)
-		loc = {"item_code": ma, "warehouse": kho if kho else ["in", _kho_doc(ct)], "actual_qty": ["!=", 0]}
-		if not frappe.db.exists("Bin", loc):
-			frappe.throw("Món không có trong kho đang xem.", frappe.PermissionError)
-	return _tai_anh_mon(ma)

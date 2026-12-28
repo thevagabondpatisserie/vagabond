@@ -83,7 +83,7 @@ def _call(mod, fn, args):
 
 @ca('B2b.1 27 ô: mọi cửa trực tiếp bị thu trước khi đọc dữ liệu')
 def tat_ca_cua():
-    assert q.O_THU_DUOC == CU_12 | set(CUA) | {'STOCK','NHANDC','NBANH','XKH','XKNB','XKPV','XKD','XKTRA','XKSI','TONCHANG','EVSAP','EVT','QLDT','DDT','TQV','DATBAN','BTM','KM','GMBQR','KH','KSK','VD','CPX','OTP','TDW','DGQ','KBM','BSI','BSIKH','HDG','DSCK','DSCOD','PHIAPP','CBTT','PHHUY'}
+    assert q.O_THU_DUOC == CU_12 | set(CUA) | {'KHSX','INGIAY','BILLBEP','CTBOM','DXCT','TIEC','GOMMUA','KHMUA','STOCK','NHANDC','NBANH','XKH','XKNB','XKPV','XKD','XKTRA','XKSI','TONCHANG','EVSAP','EVT','QLDT','DDT','TQV','DATBAN','BTM','KM','GMBQR','KH','KSK','VD','CPX','OTP','TDW','DGQ','KBM','BSI','BSIKH','HDG','DSCK','DSCOD','PHIAPP','CBTT','PHHUY'}
     with _world(roles=['Accounts Manager','Vagabond Bao cao']), patch.object(frappe,'get_all',side_effect=AssertionError('đọc khi bị thu')), patch.object(frappe,'get_doc',side_effect=AssertionError('đọc hồ sơ khi bị thu')), patch('vagabond.tai_san._cty',side_effect=AssertionError('đọc công ty khi bị thu')), patch.object(frappe.db,'get_value',side_effect=AssertionError('đọc giá trị khi bị thu')), patch.object(frappe.db,'sql',side_effect=AssertionError('SQL khi bị thu')), patch.object(frappe,'defaults',types.SimpleNamespace(get_user_default=lambda key: (_ for _ in ()).throw(AssertionError('đọc mặc định khi bị thu'))),create=True):
         for cell, entries in CUA.items():
             for mod, fn, args in entries:
@@ -240,8 +240,14 @@ def _kiem_ke(env=None):
     import subprocess, os
     p=Path(__file__).parent
     declared=json.loads((p/'cua_doc_b2b1.json').read_text())
-    en=dict(os.environ, **(env or {}), VGB_QUET_ROOTS=json.dumps(list(declared['man'])))
-    actual=json.loads(subprocess.run(['node',str(p/'quet_cua_b2a.cjs')],env=en,capture_output=True,text=True,check=True).stdout)
+    # Mỗi ranh giới chỉ dừng ở màn khác; vẫn quét đủ tab, sheet và helper của ô.
+    nhom={}
+    for name,row in declared['man'].items():
+        nhom.setdefault(tuple(row.get('ranh_man', [])), []).append(name)
+    actual={}
+    for ranh,roots in nhom.items():
+        en=dict(os.environ, **(env or {}), VGB_QUET_ROOTS=json.dumps(roots), VGB_QUET_STOP=json.dumps(ranh))
+        actual.update(json.loads(subprocess.run(['node',str(p/'quet_cua_b2a.cjs')],env=en,capture_output=True,text=True,check=True).stdout))
     for name, got in actual.items():
         # Màn chưa công bố không chốt, để PR khác sửa màn đó không bị đỏ oan.
         if not declared['man'][name]['da_ra']: continue

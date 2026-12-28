@@ -497,7 +497,7 @@ async function xktBootNb() {
 
 async function scrXkNbList() {
   if (qvChan('XKNB')) return;
-  XKT.bootNb = null;
+  if (qvHieuLuc()) XKT.bootNb = null;
   xktCss();
   frame('Xuất dùng nội bộ', '<div class="emp"><div class="e1">⏳</div></div>');
   var b = await xktBootNb();
@@ -753,7 +753,7 @@ async function xktBootTra() {
 }
 
 async function scrXkTraList() {
-  XKT.bootTra = null;
+  if (qvHieuLuc()) XKT.bootTra = null;
   if (qvChan('XKTRA')) return;
   xktCss();
   frame('Xuất trả nhà cung cấp', '<div class="emp"><div class="e1">⏳</div></div>');
@@ -960,7 +960,7 @@ async function xktBootSi() {
 }
 
 async function scrXkSiList() {
-  XKT.bootSi = null;
+  if (qvHieuLuc()) XKT.bootSi = null;
   if (qvChan('XKSI')) return;
   xktCss();
   frame('Xuất bán sỉ', '<div class="emp"><div class="e1">⏳</div></div>');

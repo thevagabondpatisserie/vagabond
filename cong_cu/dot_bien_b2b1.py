@@ -2,6 +2,12 @@
 TZ=UTC PYTHONPATH=/tmp/chanreq:. python3 -B cong_cu/dot_bien_b2b1.py
 """
 import ast
+import sys
+if __name__ == '__main__' and '--b2b3' in sys.argv:
+    from cong_cu.dot_bien_b2b3 import chay
+    ket_qua = chay()
+    print('%d/%d đột biến B2b.3 bị bắt' % (sum(ket_qua), len(ket_qua)))
+    raise SystemExit(0 if all(ket_qua) else 1)
 from pathlib import Path
 from vagabond.khung.kiem_thu import nen
 nen.gia_lap()

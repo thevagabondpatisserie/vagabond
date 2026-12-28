@@ -291,9 +291,17 @@ def danh_sach(tab=None, trang_thai=None, tim=None, huong_dan=None, chang=None,
 	cấp" thì ra cả công thức ghi "BTP thành phần" lẫn công thức ghi "Ruột
 	bánh (C1)" - đó chính là ý của việc gom.
 	"""
-	_kiem_xem()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CTBOM", _kiem_xem)
+	cong_ty = _cong_ty_doc_them()
+	return _doc_danh_sach(tab, trang_thai, tim, huong_dan, chang, _tat_ca, cong_ty)
+
+
+def _doc_danh_sach(tab=None, trang_thai=None, tim=None, huong_dan=None, chang=None,
+		_tat_ca=False, cong_ty=None):
 	boms = frappe.get_all(
 		"BOM",
+		**({"filters": {"company": cong_ty}} if cong_ty is not None else {}),
 		fields=["name", "item", "item_name", "docstatus", "is_active",
 			"is_default", "quantity", "uom", "custom_chang",
 			"custom_ban_truoc", "modified"],
@@ -329,7 +337,7 @@ def danh_sach(tab=None, trang_thai=None, tim=None, huong_dan=None, chang=None,
 		ra.append({"bom": b.name, "ma": b.item, "ten": ten, "tab": t,
 			"trang_thai": tt, "so_luong": b.quantity, "dvt": b.uom,
 			"chang": ten_chang_gom(b.custom_chang),
-			"ban_truoc": b.custom_ban_truoc or "",
+			"ban_truoc": (b.custom_ban_truoc or "") if cong_ty is None or not b.custom_ban_truoc or frappe.db.exists("BOM", {"name": b.custom_ban_truoc, "company": cong_ty}) else "",
 			"phien_ban": duoi_phien_ban(b.name),
 			"sua_luc": str(b.modified)[:16]})
 	# Gan tinh trang huong dan che bien len tung the. Mot truy van cho ca
@@ -350,7 +358,7 @@ def danh_sach(tab=None, trang_thai=None, tim=None, huong_dan=None, chang=None,
 		for x in ra:
 			theo_tab[x["tab"]] = theo_tab.get(x["tab"], 0) + 1
 	return {"ds": ra if _tat_ca else ra[:400], "tong": len(ra), "theo_tab": theo_tab,
-		"bo_loc_tab": 1 if (tab and not tab_loc) else 0}
+		"bo_loc_tab": 1 if (tab and not tab_loc) else 0, **({"chi_doc": 1} if cong_ty is not None else {})}
 
 
 def _so_dep(x):
@@ -424,11 +432,13 @@ def _kiem_xuat():
 def xuat_excel(tab=None, trang_thai=None, tim=None, huong_dan=None, chang=None,
 		bom=None):
 	"""Xuất đúng tập đang lọc, mỗi dòng nguyên liệu là một dòng Excel."""
-	_kiem_xuat()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CTBOM", _kiem_xuat)
+	cong_ty = _cong_ty_doc_them()
 	if bom:
 		cac_bom = [bom]
 	else:
-		kq = danh_sach(tab, trang_thai, tim, huong_dan, chang, _tat_ca=True)
+		kq = _doc_danh_sach(tab, trang_thai, tim, huong_dan, chang, _tat_ca=True, cong_ty=cong_ty)
 		cac_bom = [x["bom"] for x in kq["ds"]]
 	bang = [["Bộ lọc: khu=%s; trạng thái=%s; tìm=%s; hướng dẫn=%s; chặng=%s; giờ xuất=%s; người xuất=%s" % (
 		tab or "tất cả", trang_thai or "tất cả", tim or "", huong_dan or "",
@@ -437,14 +447,15 @@ def xuat_excel(tab=None, trang_thai=None, tim=None, huong_dan=None, chang=None,
 		"Mã NVL", "Tên NVL", "Số lượng", "Đơn vị NVL", "Đơn giá", "Thành tiền",
 		"Tổng giá vốn", "Giá vốn một đơn vị", "Người tạo", "Người sửa cuối", "Ngày sửa cuối"])
 	for ten in cac_bom:
+		_kiem_bom_doc(ten, cong_ty)
 		b = frappe.get_doc("BOM", ten)
 		trang = trang_thai_bom(b.docstatus, b.is_active, b.is_default)
 		for d in b.items or []:
 			bang.append([str(b.item), b.item_name or "", str(b.name),
 				{"nhap": "Nháp", "dang_dung": "Đang dùng", "ban_cu": "Bản cũ", "da_huy": "Đã huỷ"}.get(trang, trang),
 				flt(b.quantity), b.uom or "", str(d.item_code), d.item_name or "", flt(d.qty),
-				d.uom or "", flt(d.rate), flt(d.amount), flt(b.total_cost),
-				flt(b.total_cost) / flt(b.quantity) if flt(b.quantity) else 0,
+				d.uom or "", (None if cong_ty is not None else flt(d.rate)), (None if cong_ty is not None else flt(d.amount)), (None if cong_ty is not None else flt(b.total_cost)),
+				(None if cong_ty is not None else flt(b.total_cost) / flt(b.quantity) if flt(b.quantity) else 0),
 				b.owner or "", b.modified_by or "", b.modified])
 	from frappe.utils.xlsxutils import make_xlsx
 	tep = make_xlsx(bang, "Cong thuc BOM")
@@ -506,8 +517,11 @@ def _lich_su_cua(cac_bom, tu_ngay=None, den_ngay=None, nguoi=None):
 
 @frappe.whitelist()
 def lich_su(name):
-	_kiem_xem()
-	return _lich_su_cua(_chuoi_bom(name))
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CTBOM", _kiem_xem)
+	cong_ty = _cong_ty_doc_them()
+	_kiem_bom_doc(name, cong_ty)
+	return _lich_su_doc(_chuoi_doc(name, cong_ty), cong_ty)
 
 
 def _ban_da_xoa(data):
@@ -527,9 +541,13 @@ def _ban_da_xoa(data):
 @frappe.whitelist()
 def ban_da_xoa(name):
 	"""Chỉ đọc bản lưu của BOM đã xoá, không nạp hay phục hồi BOM."""
-	_kiem_xem()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CTBOM", _kiem_xem)
+	cong_ty = _cong_ty_doc_them()
 	d = frappe.db.get_value("Deleted Document", {"name": name, "deleted_doctype": "BOM"},
 		["data", "deleted_name"], as_dict=True)
+	if cong_ty is not None and (not d or not _ban_cung_cong_ty(d.data, cong_ty)):
+		frappe.throw("Công thức không thuộc công ty đang xem.", frappe.PermissionError)
 	ra = _ban_da_xoa(d.data) if d else None
 	if not ra:
 		frappe.throw("Không còn bản lưu công thức này. Nhờ quản lý kiểm tra lịch sử.")
@@ -539,26 +557,32 @@ def ban_da_xoa(name):
 @frappe.whitelist()
 def nhat_ky(nguoi=None, mon=None, tu_ngay=None, den_ngay=None):
 	"""Nhật ký tập trung, mặc định bảy ngày và trả lựa chọn cho bộ lọc."""
-	_kiem_xem()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CTBOM", _kiem_xem)
+	cong_ty = _cong_ty_doc_them()
 	tu_ngay = tu_ngay or str(add_days(nowdate(), -6))
 	den_ngay = den_ngay or nowdate()
 	loc = {"item": mon} if mon else {}
+	if cong_ty is not None:
+		loc["company"] = cong_ty
 	boms = frappe.get_all("BOM", filters=loc,
 		fields=["name", "item", "item_name"], limit_page_length=0)
 	cac = [x.name for x in boms]
-	ds = _lich_su_cua(cac, tu_ngay, den_ngay, nguoi) if cac else []
+	ds = _lich_su_doc(cac, cong_ty, tu_ngay, den_ngay, nguoi) if cac else []
 	mon_theo = {x.item: x.item_name or x.item for x in boms}
 	loc_xoa = {"deleted_doctype": "BOM", "creation": ["between", [tu_ngay, "%s 23:59:59" % den_ngay]]}
 	if nguoi:
 		loc_xoa["owner"] = nguoi
 	for x in frappe.get_all("Deleted Document", filters=loc_xoa,
 			fields=["name", "deleted_name", "owner", "creation", "data"], limit_page_length=0):
+		if cong_ty is not None and not _ban_cung_cong_ty(x.data, cong_ty):
+			continue
 		ban = _ban_da_xoa(x.data)
 		if not ban or (mon and ban["ma"] != mon):
 			continue
 		mon_theo[ban["ma"]] = ban["ten"] or ban["ma"]
 		ds.append({"bom": x.deleted_name, "da_xoa": x.name, "luc": str(x.creation),
-			"nguoi": _ten_nguoi([x.owner])[x.owner], "email": x.owner,
+			"nguoi": "" if cong_ty is not None else _ten_nguoi([x.owner])[x.owner], "email": "" if cong_ty is not None else x.owner,
 			"cau": ["Đã xoá công thức. Bấm để xem bản lưu chỉ đọc."]})
 	ds.sort(key=lambda x: x["luc"], reverse=True)
 	return {"ds": ds[:500], "tong": len(ds), "tu_ngay": tu_ngay, "den_ngay": den_ngay,
@@ -703,7 +727,10 @@ def chan_ngung(cac_ma):
 @frappe.whitelist()
 def chi_tiet(name):
 	"""Một công thức: đầu phiếu, dòng nguyên liệu, và chuỗi phiên bản."""
-	_kiem_xem()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CTBOM", _kiem_xem)
+	cong_ty = _cong_ty_doc_them()
+	_kiem_bom_doc(name, cong_ty)
 	b = frappe.get_doc("BOM", name)
 	dong = [{"ma": d.item_code, "ten": d.item_name, "sl": d.qty,
 		"dvt": d.uom, "note": d.get("custom_note") or ""}
@@ -716,9 +743,11 @@ def chi_tiet(name):
 	for _ in range(10):
 		if not x:
 			break
+		if cong_ty is not None and not frappe.db.exists("BOM", {"name": x, "company": cong_ty}):
+			break
 		chuoi.append(x)
 		x = frappe.db.get_value("BOM", x, "custom_ban_truoc")
-	ban_sau = frappe.get_all("BOM", filters={"custom_ban_truoc": name},
+	ban_sau = frappe.get_all("BOM", filters={"custom_ban_truoc": name, **({"company": cong_ty} if cong_ty is not None else {})},
 		pluck="name", limit_page_length=5)
 	return {
 		"bom": b.name, "ma": b.item,
@@ -728,9 +757,10 @@ def chi_tiet(name):
 		"chang": ten_chang_gom(b.get("custom_chang")),
 		"dong": dong, "ban_truoc": chuoi, "ban_sau": ban_sau,
 		"phien_ban": duoi_phien_ban(b.name),
-		"lich_su": _lich_su_cua(_chuoi_bom(b.name))[:20],
+		"lich_su": _lich_su_doc(_chuoi_doc(b.name, cong_ty), cong_ty)[:20],
 		# v656 (anh Việt 13/11): giá vốn và % giá bán ngay trên màn, cho bếp, Lab, Khải, anh.
-		"gia_von": _gia_von(b),
+		"gia_von": None if cong_ty is not None else _gia_von(b),
+		**({"chi_doc": 1} if cong_ty is not None else {}),
 	}
 
 
@@ -816,7 +846,11 @@ def _chan_nhom(mon, cac_ma):
 def banh_trong_hop(ma_item):
 	"""Bánh trong MỘT hộp cho màn sửa công thức, theo Định mức mùa mới nhất (v1073):
 	[{ma, ten, sl, dvt}]. Món không phải hộp thì rỗng, màn không hiện nút."""
-	_kiem_soan()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CTBOM", _kiem_soan)
+	cong_ty = _cong_ty_doc_them()
+	if cong_ty is not None and not frappe.db.exists("BOM", {"item": ma_item, "company": cong_ty}):
+		frappe.throw("Món không có công thức trong công ty đang xem.", frappe.PermissionError)
 	from vagabond import hop_qua
 	duoc = hop_qua.banh_con_cua_hop(ma_item)
 	return [x for x in hop_qua.gom_banh(hop_qua.ruot_mua_moi_nhat(ma_item)) if x["ma"] in duoc]
@@ -1011,3 +1045,48 @@ def bo_nhap(bom_nhap):
 			"chỉnh ra bản mới." % bom_nhap)
 	frappe.delete_doc("BOM", bom_nhap, ignore_permissions=True)
 	return {"ok": 1, "ghi_chu": "Đã bỏ bản nháp %s." % bom_nhap}
+
+
+def _cong_ty_doc_them():
+	if _vai_xem() & set(frappe.get_roles()):
+		return None
+	from vagabond.ncc import _cong_ty_doc
+	return _cong_ty_doc()
+
+
+def _kiem_bom_doc(name, cong_ty):
+	if cong_ty is not None and not frappe.db.exists("BOM", {"name": name, "company": cong_ty}):
+		frappe.throw("Công thức không thuộc công ty đang xem.", frappe.PermissionError)
+
+
+def _chuoi_doc(name, cong_ty):
+	if cong_ty is None:
+		return _chuoi_bom(name)
+	ra = []
+	while name and name not in ra and len(ra) < 30:
+		if not frappe.db.exists("BOM", {"name": name, "company": cong_ty}):
+			break
+		ra.append(name)
+		name = frappe.db.get_value("BOM", name, "custom_ban_truoc")
+	return ra
+
+
+def _lich_su_doc(cac, cong_ty, *args):
+	if cong_ty is None:
+		return _lich_su_cua(cac, *args)
+	# Nội dung Version/Comment có thể chứa giá vốn hoặc lời tự do.
+	loc = {"ref_doctype": "BOM", "docname": ["in", cac]}
+	if args and args[0]:
+		loc["creation"] = ["between", [args[0], str(args[1]) + " 23:59:59"]]
+	if len(args) > 2 and args[2]:
+		loc["owner"] = args[2]
+	return [{"bom": d.docname, "luc": str(d.creation), "nguoi": "", "email": "", "cau": ["Đã cập nhật công thức."]}
+		for d in frappe.get_all("Version", filters=loc, fields=["docname", "creation"], order_by="creation desc", limit_page_length=0)]
+
+
+def _ban_cung_cong_ty(data, cong_ty):
+	try:
+		d = json.loads(data or "{}")
+		return isinstance(d, dict) and d.get("company") == cong_ty
+	except (ValueError, TypeError):
+		return False

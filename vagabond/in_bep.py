@@ -349,9 +349,15 @@ def _kiem(quyen, cau):
 @frappe.whitelist()
 def danh_sach(ngay=None, bep=None):
 	"""Sổ bill in ra từ một ngày trở lại (mặc định hôm nay), kèm tình trạng chương trình in và máy từng bếp."""
-	_kiem(QUYEN_XEM, "Chỉ bếp, quản lý sản xuất và giám đốc xem được màn Bill bếp.")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("BILLBEP", lambda: _kiem(QUYEN_XEM, "Chỉ bếp, quản lý sản xuất và giám đốc xem được màn Bill bếp."))
+	chi_doc = not bool(_vai() & QUYEN_XEM)
 	ngay = str(getdate(ngay or nowdate()))
 	loc = {"creation": [">=", ngay]}
+	if chi_doc:
+		from vagabond.ncc import _cong_ty_doc
+		phieu_doc = frappe.get_all("Material Request", filters={"company": _cong_ty_doc(), "material_request_type": "Manufacture"}, pluck="name", limit_page_length=0)
+		loc["phieu"] = ["in", phieu_doc or [""]]
 	if bep:
 		loc["bep"] = bep
 	ds = frappe.get_all(BILL, filters=loc, fields=["name", "phieu", "bep", "loai", "lan", "trang_thai", "creation", "in_luc",
@@ -363,12 +369,16 @@ def danh_sach(ngay=None, bep=None):
 				fields=["parent", "item_name", "item_code", "qty"], order_by="parent, idx", limit_page_length=0):
 			mon.setdefault(i.parent, []).append(i)
 		meta = frappe.get_meta("Material Request")  # hai ô này tạo trên site, không nằm trong mã
-		co = [f for f in ("bo_phan_yeu_cau", "nguoi_yeu_cau") if meta.has_field(f)]
+		co = [] if chi_doc else [f for f in ("bo_phan_yeu_cau", "nguoi_yeu_cau") if meta.has_field(f)]
 		tt = {p.name: p for p in frappe.get_all("Material Request", filters={"name": ["in", phieu]},
 			fields=["name", "schedule_date", "docstatus"] + co, limit_page_length=0)}
-	anh = _anh_mon({i.item_code for ds_mon in mon.values() for i in ds_mon})
+	anh = {} if chi_doc else _anh_mon({i.item_code for ds_mon in mon.values() for i in ds_mon})
 	for d in ds:
 		p, m = tt.get(d.phieu) or {}, mon.get(d.phieu) or []
+		if chi_doc:
+			d.loi = ""
+			d.nguoi_in_lai = ""
+			d.chi_doc = 1
 		d.can = str(p.get("schedule_date") or "")
 		d.ai = ", ".join([x for x in (p.get("bo_phan_yeu_cau"), p.get("nguoi_yeu_cau")) if x])
 		d.huy = 1 if p.get("docstatus") == 2 else 0
@@ -376,7 +386,7 @@ def danh_sach(ngay=None, bep=None):
 		d.mon = "; ".join("%s x %s" % (t.so_luong(i.qty), i.item_name or i.item_code) for i in m[:2])
 		d.anh = next((anh[i.item_code] for i in m if anh.get(i.item_code)), "")
 		d.creation, d.in_luc = str(d.creation)[:16], str(d.in_luc or "")[:16]
-	return {"ds": ds, "ngay": ngay, "may": _ds_may(), "hop": _tinh_trang_hop(), "duoc_cai": 1 if _vai() & QUYEN_CAI else 0}
+	return {"ds": ds, "ngay": ngay, "may": _ds_may(), "hop": _tinh_trang_hop(), "duoc_cai": 1 if _vai() & QUYEN_CAI else 0, **({"chi_doc": 1} if chi_doc else {})}
 
 
 def _anh_mon(ma):

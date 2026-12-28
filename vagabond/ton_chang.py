@@ -298,13 +298,11 @@ def _chang_cua_ma(ma, ten, khai_tay, tu_bom):
 @frappe.whitelist()
 def ton_theo_chang(bep=None, chang=None, tim=None, gioi_han=300):
 	from vagabond.quyen_vao import kiem_doc_o
-	from vagabond.ncc import _cong_ty_doc
-	cu = []
-	kiem_doc_o("TONCHANG", lambda: cu.append(True))
-	return _doc_ton_theo_chang(bep, chang, tim, gioi_han, cong_ty=None if cu else _cong_ty_doc())
+	kiem_doc_o("TONCHANG", lambda: None)
+	return _doc_ton_theo_chang(bep, chang, tim, gioi_han)
 
 
-def _doc_ton_theo_chang(bep=None, chang=None, tim=None, gioi_han=300, cong_ty=None):
+def _doc_ton_theo_chang(bep=None, chang=None, tim=None, gioi_han=300):
 	"""Tồn kho hiện tại xếp theo chặng, cho màn Tồn kho theo chặng.
 
 	Chỉ ĐỌC. Trả về ba thứ màn hình cần: bảng đếm từng chặng để vẽ chip,
@@ -320,10 +318,6 @@ def _doc_ton_theo_chang(bep=None, chang=None, tim=None, gioi_han=300, cong_ty=No
 	gioi_han = cint(gioi_han) or 300
 
 	kho = kho_cua_bep(bep)
-	if cong_ty is not None:
-		from vagabond.tra_ton import _kho_doc
-		duoc = set(_kho_doc(cong_ty))
-		kho = [k for k in kho if k["kho"] in duoc]
 	ten_kho = [k["kho"] for k in kho]
 	if not ten_kho:
 		return {"bep": bep or "", "chang": chang, "kho": [], "bang": gop_dong([]),

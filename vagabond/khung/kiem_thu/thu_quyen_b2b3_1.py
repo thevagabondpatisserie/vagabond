@@ -44,15 +44,15 @@ def kho_data():
         yield calls,rows
 
 
-@ca('B2b3 STOCK: thu trước dữ liệu, thêm chỉ kho công ty và che giá trị, lõi vẫn đọc')
+@ca('B2b3 STOCK: thu trước dữ liệu, có ô giữ mọi kho và che giá trị theo vai, lõi vẫn đọc')
 def stock_cua():
     for fn,args in ((tt.ton_kho,('KHO-A',)),(tt.chi_tiet_ma,('BANH-THU',))):
         with _world(scope=['STOCK']),patch.object(frappe,'get_all',side_effect=AssertionError('đọc trước cửa')):
             assert bi_chan(fn,*args)[1]=='Bạn chưa được vào mục này.'
     with _world(['STOCK'],scope=['STOCK']),kho_data():
         r=tt.ton_kho('KHO-A');assert r['ds'] and not r['xem_gia_tri'] and 'gia_tri' not in r['ds'][0]
-        assert tt.chi_tiet_ma('BANH-THU')['kho']==[{'kho':'KHO-A','sl':2.0}]
-        bi_chan(tt.ton_kho,'KHO-B')
+        assert len(tt.chi_tiet_ma('BANH-THU')['kho'])==2
+        assert tt.ton_kho('KHO-B')['ds']
     with _world(scope=['STOCK']),kho_data():
         assert tt._doc_ton_kho('KHO-B')['ds']
 
@@ -61,10 +61,10 @@ def stock_cua():
 def stock_nen():
     old=nen_cu(tt)
     for fn,args in [('ton_kho',('KHO-A',)),('chi_tiet_ma',('BANH-THU',))]:
-        for scope in ([],CU_12):
+        for scope in ([],CU_12,['STOCK']):
             out=[]
             for mod in (old,tt):
-                with _world(scope=scope),kho_data() as (calls,_):out.append((getattr(mod,fn)(*args),copy.deepcopy(calls)))
+                with _world(['STOCK'],scope=scope),kho_data() as (calls,_):out.append((getattr(mod,fn)(*args),copy.deepcopy(calls)))
             assert out[0]==out[1],fn
     for mod in (old,tt):
         with _world(scope=[]),kho_data():assert bi_chan(mod.ton_kho,'')[1]=='Chưa chọn kho.'
@@ -80,19 +80,20 @@ def nhan_data(mod=None):
         yield calls,rows
 
 
-@ca('B2b3 NHANDC: thu, thêm chỉ hàng tới công ty, không nhận và nền giữ kho phụ trách')
+@ca('B2b3 NHANDC: thu, có ô giữ kho phụ trách, không nhận và nền giữ kho phụ trách')
 def nhandc():
     from vagabond import xuat_kho as xk,nhan_dieu_chuyen as ndc
     with _world(scope=['NHANDC']),patch.object(frappe,'get_all',side_effect=AssertionError('trước cửa')):bi_chan(xk.hang_chuyen_ve)
     with _world(['NHANDC'],scope=['NHANDC']),nhan_data():
-        r=xk.hang_chuyen_ve();assert [x['ma'] for x in r['ds']]==['DC-A'];assert r['ds'][0]['chi_doc']==1
+        r=xk.hang_chuyen_ve();assert r['co_kho']==0 and r['nhac'] and not r['ds']
         bi_chan(xk.hang_chuyen_ve,kho='KHO-B')
         bi_chan(ndc.xac_nhan,phieu='DC-A',dong=[])
+
     old=nen_cu(xk)
-    for scope in ([],CU_12):
+    for scope in ([],CU_12,['NHANDC']):
         out=[]
         for mod in (old,xk):
-            with _world(scope=scope),nhan_data(mod) as (calls,_),patch.dict(mod.__dict__,{'_kho_phu_trach':lambda:['KHO-A']}):
+            with _world(['NHANDC'],scope=scope),nhan_data(mod) as (calls,_),patch.dict(mod.__dict__,{'_kho_phu_trach':lambda:['KHO-A']}):
                 r=mod.hang_chuyen_ve();assert r['ds'];out.append((r,copy.deepcopy(calls)))
         assert out[0]==out[1]
 
@@ -299,19 +300,19 @@ def chang_data(mod):
         yield calls
 
 
-@ca('B2b3 TONCHANG: thu trước dữ liệu, tồn cùng công ty, lõi việc khác và nền giữ nguyên')
+@ca('B2b3 TONCHANG: thu trước dữ liệu, giữ tồn mọi công ty, lõi việc khác và nền giữ nguyên')
 def tonchang():
     from vagabond import ton_chang as tc
     with _world(scope=['TONCHANG']),patch.object(frappe,'get_all',side_effect=AssertionError('trước cửa')):bi_chan(tc.ton_theo_chang)
     with _world(['TONCHANG'],scope=['TONCHANG']),chang_data(tc):
-        r=tc.ton_theo_chang();assert r['ds'][0]['sl']==2 and not r['lap_duoc']
-        assert [k['kho'] for k in r['ds'][0]['kho']]==['KHO-A']
+        r=tc.ton_theo_chang();assert r['ds'][0]['sl']==4 and not r['lap_duoc']
+        assert [k['kho'] for k in r['ds'][0]['kho']]==['KHO-A','KHO-B']
         bi_chan(tc.tao_phieu_ve_dung_kho,'BANH-THU','KHO-A',2)
     old=nen_cu(tc)
-    for scope in ([],CU_12):
+    for scope in ([],CU_12,['TONCHANG']):
         out=[]
         for mod in (old,tc):
-            with _world(scope=scope),chang_data(mod) as calls:out.append((mod.ton_theo_chang(),copy.deepcopy(calls)))
+            with _world(['TONCHANG'],scope=scope),chang_data(mod) as calls:out.append((mod.ton_theo_chang(),copy.deepcopy(calls)))
         assert out[0]==out[1]
     with _world(scope=['TONCHANG']),chang_data(tc):assert tc._doc_ton_theo_chang()['ds'][0]['sl']==4
 
@@ -365,28 +366,29 @@ def cua_cheo():
 @ca('B2b3: dấu chỉ đọc một lần mỗi yêu cầu, không tải ảnh chụp ngoài phạm vi')
 def dau_mot_lan():
     from vagabond import quyen_hieu_luc as h
+    from vagabond.khung.kiem_thu.thu_quyen_ncc_no import cua_ban_that
     for api,fn,kw in cua_doc():
         for state in ({'da_tung_bat':False,'the_he':0,'ban':'','pham_vi':[]},{'da_tung_bat':True,'the_he':1,'ban':'BAN-THU','pham_vi':sorted(CU_12)}):
             calls=[]
             def sql(query,*a,**k):
                 assert 'tabSingles' in query,api
                 calls.append(query);return [(json.dumps(state),)]
-            with patch.object(frappe,'PermissionError',PermissionError,create=True),patch.object(frappe.local,'_vgb_b3a_dau',None,create=True),patch.object(frappe.db,'sql',side_effect=sql),patch.object(frappe,'get_roles',return_value=[]),patch.object(h,'doc_ban',side_effect=AssertionError('ảnh ngoài đợt')),patch.object(frappe,'get_all',return_value=[]),patch.object(frappe.db,'get_value',return_value=None),patch.object(frappe.db,'exists',return_value=False):
+            with cua_ban_that(),patch.object(frappe,'PermissionError',PermissionError,create=True),patch.object(frappe.local,'_vgb_b3a_dau',None,create=True),patch.object(frappe.db,'sql',side_effect=sql),patch.object(frappe,'get_roles',return_value=[]),patch.object(h,'doc_ban',side_effect=AssertionError('ảnh ngoài đợt')),patch.object(frappe,'get_all',return_value=[]),patch.object(frappe.db,'get_value',return_value=None),patch.object(frappe.db,'exists',return_value=False):
                 for _ in range(2):
                     try:fn(**kw)
                     except (frappe.ValidationError,PermissionError):pass
                 assert len(calls)==1,(api,calls)
 
 
-def _kiem_ke(env=None):
+def _kiem_ke(cwd=None):
     import os,subprocess
     d=json.loads(Path(__file__).with_name('cua_doc_b2b3.json').read_text())
     from vagabond.quyen_vao_thuan import O_THU_DUOC
-    assert set(d['o_cong_bo'])=={'STOCK','NHANDC','NBANH','XKH','XKNB','XKPV','XKD','XKTRA','XKSI','TONCHANG'}
+    assert set(d['o_cong_bo'])=={'STOCK','NHANDC','NBANH','XKH','XKNB','XKPV','XKD','XKTRA','XKSI','TONCHANG','KHSX','INGIAY','BILLBEP','CTBOM','DXCT','TIEC','GOMMUA','KHMUA'}
     assert set(d['o_cong_bo'])<=O_THU_DUOC
     assert not set(d['man']) & set(d['ranh_man'])
-    en=dict(os.environ,**(env or {}),VGB_QUET_ROOTS=json.dumps(list(d['man'])),VGB_QUET_STOP=json.dumps(d['ranh_man']))
-    actual=json.loads(subprocess.check_output(['node',str(Path(__file__).with_name('quet_cua_b2a.cjs'))],env=en,text=True))
+    en=dict(os.environ,VGB_QUET_ROOTS=json.dumps(list(d['man'])),VGB_QUET_STOP=json.dumps(d['ranh_man']))
+    actual=json.loads(subprocess.check_output(['node',str(Path(__file__).with_name('quet_cua_b2a.cjs').resolve())],env=en,text=True,cwd=cwd))
     for root,v in actual.items():
         r=d['man'][root];assert r['da_ra'] and v['apis'],root
         assert set(v['apis'])==set(r['api']),(root,set(v['apis'])^set(r['api']))
@@ -410,9 +412,15 @@ def kiem_ke():
     d=json.loads(Path(__file__).with_name('cua_doc_b2b3.json').read_text())
     assert set(cua)==set(d['o_cong_bo'])
     assert sum(map(len,cua.values()))==sum(1 for _ in cua_doc())
-    try:_kiem_ke({'VGB_B2B3_THEM_API':'1'})
-    except AssertionError:pass
-    else:raise AssertionError('lọt API mới')
+    import tempfile, shutil
+    with tempfile.TemporaryDirectory() as tmp:
+        bep=Path(tmp)/'vagabond/public/js/bep'
+        shutil.copytree('vagabond/public/js/bep',bep)
+        p=bep/'05-san-xuat.js'
+        p.write_text(p.read_text().replace('async function scrStock() {', "async function scrStock() { api('vagabond.thu_moi.chua_khai');"))
+        try:_kiem_ke(tmp)
+        except AssertionError:pass
+        else:raise AssertionError('lọt API mới')
 
 
 @ca('B2b3: nguyên app mở mười ô, chỉ đọc không hiện nút ghi hoặc tự in')
@@ -448,12 +456,6 @@ def nen_loi():
 @ca('B2b3 ảnh món: URL hẹp, đổi món hoặc kho bị từ chối trước File')
 def anh_mon():
     from vagabond import xuat_kho as xk,xuat_phuc_vu_ban as pv,nhan_banh as nb
-    with _world(['STOCK'],scope=['STOCK']),kho_data() as (_,rows):
-        rows['Item'][0]['image']='/private/files/banh.jpg'
-        assert 'tra_ton.tai_anh?' in tt.ton_kho('KHO-A')['ds'][0]['anh']
-        assert 'tra_ton.tai_anh?' in tt.chi_tiet_ma('BANH-THU')['anh']
-        bi_chan(tt.tai_anh,'BANH-THU','KHO-B')
-        with patch.object(tt,'_tai_anh_mon',side_effect=AssertionError('món không có trong kho')):bi_chan(tt.tai_anh,'MA-KHAC','KHO-A')
     with _world(['XKPV'],scope=['XKPV']),xuat_data(),patch.object(xk,'anh_theo_ma',return_value={'BANH-THU':'/private/files/banh.jpg'}):
         assert 'xuat_phuc_vu_ban.tai_anh?' in pv.chi_tiet('pv-A')['dong'][0]['anh']
         with patch.object(tt,'_tai_anh_mon',side_effect=AssertionError('món không thuộc phiếu')):bi_chan(pv.tai_anh,'pv-A','MON-KHAC')

@@ -582,7 +582,7 @@ CUA_NGO = {
 	"atelier_ai.py": ["chay", "lan_chay", "luu", "mo_app", "xem_truoc"],
 	# v889 bàn giao tài sản cho nhân viên (anh Việt 17/12/2026).
 	"tai_san_ban_giao.py": ["ban_giao", "bien_ban", "cua_toi", "ds_nhan_vien", "huy", "nhan", "thu_ve", "xu_ly_thieu"],
-	"de_xuat_cong_thuc.py": ["chi_tiet", "danh_sach", "duyet_dieu_chinh", "ghi_so_tat_ca", "gia_ma", "goi_y_ma", "goi_y_size_dong",
+	"de_xuat_cong_thuc.py": ["tai_anh", "chi_tiet", "danh_sach", "duyet_dieu_chinh", "ghi_so_tat_ca", "gia_ma", "goi_y_ma", "goi_y_size_dong",
 		"gui", "huy", "luu", "tao_nhap", "tra_lai", "tu_cong_thuc"],
 	# Loi ke toan mua hang, them 21/08/2026. `giu_tk_theo_phieu_nhap` la hook
 	# nen KHONG whitelist, chi hai cua nay mo cho ke toan truong.
@@ -648,7 +648,7 @@ CUA_NGO = {
 	# `kho_cua_bep` la phep thuan hoac ham noi bo, KHONG mo ra ngoai.
 	"ton_chang.py": ["gom_chang", "tao_phieu_ve_dung_kho", "ton_theo_chang"],
 	# v513: man Tra ton kho doc qua may chu (anh Viet 20/09/2026).
-	"tra_ton.py": ["tai_anh", "chi_tiet_ma", "ton_kho"],
+	"tra_ton.py": ["chi_tiet_ma", "ton_kho"],
 	"phan_tich.py": ["bang_sang", "bo_qua", "bo_qua_viec", "cap_nhat_viec", "dem_trang_chu", "giao", "hien_lai", "nguoi_de_giao", "tinh_lai", "viec"],
 	# Ban thanh pham tren mon, chot 04/09/2026. Bay ham nay da chay tren app
 	# tu truoc ma chua ai chot danh sach, nen mot decorator bam nham la khong

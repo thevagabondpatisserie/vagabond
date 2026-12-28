@@ -76,6 +76,7 @@ async function tcTai() {
 }
 
 async function scrDonTiec() {
+  if (qvChan('TIEC', 'Đơn tiệc / B2B')) return;
   /* Danh muc kho phai co truoc: man xuat kho ben duoi doc thang tu S.wh,
      ma S.wh chi duoc nap mot lan trong ca phien. Thieu buoc nay thi vao
      thang bang dia chi /don-tiec se ra o chon kho rong tron. */
@@ -126,6 +127,7 @@ async function scrDonTiec() {
 /* ------------------------------------------------------ chi tiet */
 
 async function scrTiecXem(hopDong) {
+  if (qvChan('TIEC', 'Đơn tiệc / B2B')) return;
   frame('Đơn tiệc', '<div class="emp"><div class="e1">⏳</div></div>');
   var d;
   try { d = await api('vagabond.tiec.chi_tiet_tiec', { hop_dong: hopDong }); }
@@ -143,7 +145,7 @@ async function scrTiecXem(hopDong) {
     '<div class="stk">' +
     '<div><div class="s1">Ngày sự kiện</div><div class="s2">' + h(dmy(d.ngay_su_kien)) + '</div></div>' +
     '<div><div class="s1">Giao lúc</div><div class="s2">' + h(d.gio_giao || '-') + '</div></div>' +
-    '<div><div class="s1">Giá trị</div><div class="s2">' + money(d.gia_tri) + '</div></div></div>';
+    '<div><div class="s1">Giá trị</div><div class="s2">' + (d.chi_doc ? 'Đang ẩn' : money(d.gia_tri)) + '</div></div></div>';
   if (d.khach || d.dia_diem) {
     html += '<div style="padding:0 14px 12px;font-size:13px;color:#5a6070;line-height:1.6">' +
       (d.khach ? '👤 ' + h(d.khach) + '<br>' : '') +
@@ -167,7 +169,7 @@ async function scrTiecXem(hopDong) {
         '<div class="l2">' + h(dmy(p.ngay)) + (p.gio ? ' · ' + h(p.gio) : '') +
         (p.da_ghi_so ? '' : ' · <b style="color:#b3261e">đã huỷ</b>') + '</div></div>' +
         '<div style="text-align:right;white-space:nowrap">' +
-        '<div class="amt">' + money(p.gia_tri) + '</div>' +
+        '<div class="amt">' + (d.chi_doc ? 'Đang ẩn' : money(p.gia_tri)) + '</div>' +
         (p.da_ghi_so && d.duoc_xuat
           ? '<button class="tc-huy" data-huy="' + h(p.phieu) + '">✕ Huỷ</button>'
           : '') + '</div></div>' +

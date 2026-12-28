@@ -2,11 +2,11 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const {taiLieuGia,ElementGia}=require('./dom_gia.js');
 const document=taiLieuGia(),calls=[];
 let reply,fail=false,resolve;
-const box={document,console,Date,Math,JSON,Promise,setTimeout,clearTimeout,h:x=>String(x==null?'':x),num:String,
+const box={S:{},document,console,Date,Math,JSON,Promise,setTimeout,clearTimeout,h:x=>String(x==null?'':x),num:String,
  hasRole:()=>false,go:f=>f(),sheet:()=>{},errMsg:e=>e.message,
  api:async(url,args)=>{calls.push({url,args});if(fail)throw Error('Mất kết nối');return reply===undefined?await new Promise(r=>resolve=r):reply;},
  frame:(t,html,o={})=>{document.body.innerHTML='';let b=new ElementGia('div');b.setAttribute('id','vgbBody');b.innerHTML=html+(o.footer||'');document.body.children.push(b);return b;}};
-vm.createContext(box); require('./loc_gon_that.js')(box);vm.runInContext(fs.readFileSync('vagabond/public/js/bep/26-cong-thuc.js','utf8'),box);
+vm.createContext(box); require('./quyen_o_that.cjs')(box); require('./loc_gon_that.js')(box);vm.runInContext(fs.readFileSync('vagabond/public/js/bep/26-cong-thuc.js','utf8'),box);
 const html=()=>document.getElementById('vgbBody').innerHTML;
 const row={bom:'BOM-X',nguoi:'Linh',luc:'2026-10-13',cau:['Đổi lượng 1 thành 2']};
 (async()=>{

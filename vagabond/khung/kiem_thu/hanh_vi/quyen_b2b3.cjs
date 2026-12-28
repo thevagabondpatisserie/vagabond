@@ -26,11 +26,11 @@ const {run,g,tl}=require('./phan_quyen_a_1113.cjs');
   run('TC_QUYEN.ma={};');calls=[];await run(fn);assert(!calls.length,cell+' thu trước API');
   run('TC_QUYEN.ma={'+cell+':true};');calls=[];
   if(cell==='NBANH')run('S.stack=[scrNhanBanh];nb.diem="Kho thử";nb.ngay="2099-01-01";');
-  if(cell==='NHANDC')run('HVK.mo="DC-THU";');
+
   await run(fn);
   assert(calls.length,cell+' đọc được');
   assert(!tl.getElementById('vgbBody').textContent.includes('API chưa dự kiến'),cell);
-  assert(!tl.querySelector('[data-hvx]'),cell+' không nhận');
+  if(cell!=='NHANDC')assert(!tl.querySelector('[data-hvx]'),cell+' không nhận');
   assert(!tl.getElementById('nbIn')&&!tl.getElementById('nbThem')&&!tl.getElementById('nbChot'),cell+' không ghi/in');
   assert(!calls.some(x=>/in_ngam|\.ghi_|\.luu|\.xac_nhan|in_tem/.test(x[0])),cell+' không tự ghi/in');
   if(['XKH','XKD'].includes(cell)){
@@ -40,5 +40,17 @@ const {run,g,tl}=require('./phan_quyen_a_1113.cjs');
   const view={XKNB:'scrXkNbView',XKPV:'scrXkPvView',XKTRA:'scrXkTraView',XKSI:'scrXkSiView'}[cell];
   if(view){await run(view+'("PHIEU-THU")');assert(tl.getElementById('vgbBody').textContent.includes('Đang ẩn'),cell+' nói rõ che');}
  }
- console.log('B2b3 giao diện 10 ô đạt');
+ for(const effective of [0,1]) {
+  run('TC_QUYEN.hieu_luc='+effective+';TC_QUYEN.ma={XKH:true,XKD:true,XKNB:true,XKTRA:true,XKSI:true,XKPV:true};XK.boot=null;XKT.bootNb=null;XKT.bootTra=null;XKT.bootSi=null;XPV.boot=null;');
+  for(const fn of ['scrXkHuyList()','scrXkCkList()','scrXkNbList()','scrXkTraList()','scrXkSiList()','scrXkPvList()']) {
+   const before=calls.length;await run(fn);const once=calls.slice(before).filter(x=>x[0].endsWith('.khoi_dong')).length;
+   const second=calls.length;await run(fn);const twice=calls.slice(second).filter(x=>x[0].endsWith('.khoi_dong')).length;
+   assert.strictEqual(twice,effective?1:0,fn+' giữ bộ nhớ trước áp dụng');
+   if(effective)assert.strictEqual(once,1);
+  }
+ }
+ calls=[];run('TC_QUYEN.hieu_luc=1;');
+ const reply=g.reply;g.reply=async(m,a)=>{calls.push([m,a]);throw Error('Kho thử lỗi');};
+ await assert.rejects(()=>run('stkTai()'));assert.strictEqual(calls.length,1,'không gọi lại tồn khi lỗi');g.reply=reply;
+ console.log('B2b3 giao diện và bộ nhớ 10 ô đạt');
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -527,7 +527,7 @@ def _chon_mua(mua, ds):
 	return ds[0]["name"] if ds else None
 
 
-def _don_vi(cac_ma):
+def _don_vi(cac_ma, chi_doc=False):
 	"""Đơn vị kho, đơn vị mua, hệ số và giá một đơn vị mua của từng mã.
 
 	#825: giá lấy từ gia_mua.gia_kho (bảng giá mua mặc định mà đơn mua đọc, rồi
@@ -541,12 +541,12 @@ def _don_vi(cac_ma):
 			fields=["name", "item_name", "stock_uom", "purchase_uom", "image", O_HAO], limit_page_length=0):
 		ra[i["name"]] = {"ten": i.get("item_name") or i["name"], "dvt": i.get("stock_uom") or "",
 			"dvt_mua": i.get("purchase_uom") or "", "he_so": 1.0, "gia_mua": None, "nguon_gia": "",
-			"anh": i.get("image") or "", "hao": _so(i.get(O_HAO))}
+			"anh": "" if chi_doc else i.get("image") or "", "hao": _so(i.get(O_HAO))}
 	hs = {}
 	for r in frappe.get_all("UOM Conversion Detail", filters={"parent": ["in", cac_ma], "parenttype": "Item"},
 			fields=["parent", "uom", "conversion_factor"], limit_page_length=0):
 		hs[(r["parent"], r["uom"])] = _so(r.get("conversion_factor"))
-	gia = gia_mua.gia_kho(list(ra))
+	gia = {} if chi_doc else gia_mua.gia_kho(list(ra))
 	for ma, o in ra.items():
 		if o["dvt_mua"] and o["dvt_mua"] != o["dvt"] and hs.get((ma, o["dvt_mua"]), 0) > EPS:
 			o["he_so"] = hs[(ma, o["dvt_mua"])]
@@ -558,7 +558,7 @@ def _don_vi(cac_ma):
 	return ra
 
 
-def _doc_cong_thuc(goc):
+def _doc_cong_thuc(goc, cong_ty=None):
 	"""Công thức và dòng công thức của cây bắt đầu từ các mã `goc`, đọc từng tầng.
 
 	Chỉ đọc công thức của các mã nằm trong cây của mùa này (không quét cả danh
@@ -571,7 +571,7 @@ def _doc_cong_thuc(goc):
 		if not cho:
 			break
 		da.update(cho)
-		ds = frappe.get_all("BOM", filters={"docstatus": ["<", 2], "item": ["in", cho]},
+		ds = frappe.get_all("BOM", filters={"docstatus": ["<", 2], "item": ["in", cho], **({"company": cong_ty} if cong_ty is not None else {})},
 			fields=["name", "item", "quantity", "is_default", "is_active", "docstatus", "modified"], limit_page_length=0)
 		moi = chon_cong_thuc(ds)
 		ct.update(moi)
@@ -588,7 +588,7 @@ def _doc_cong_thuc(goc):
 	return ct, dong, trong_cay
 
 
-def _tinh(mua, du_ban_moi=None):
+def _tinh(mua, du_ban_moi=None, cong_ty=None):
 	"""Kế hoạch đầy đủ của một mùa (chưa lọc theo quyền).
 
 	du_ban_moi: [{ma, du_ban}] thì tính theo dự bán sắp ghi (xem ap_du_ban)."""
@@ -603,13 +603,13 @@ def _tinh(mua, du_ban_moi=None):
 	banh = nhu_cau_banh(dong, dinh_muc)
 	can = {b["ma"]: b["can_lam"] for b in banh if b["can_lam"] > 0}
 	ma_mua = [b["ma"] for b in banh]
-	ct, dong_bom, trong_cay = _doc_cong_thuc(ma_mua)
+	ct, dong_bom, trong_cay = _doc_cong_thuc(ma_mua, **({"cong_ty": cong_ty} if cong_ty is not None else {}))
 	trong_cay -= set(ma_mua)
 	# ton là tồn Kho tổng (cho nguyên liệu), ton_tat_ca là mọi kho (cho bán thành phẩm).
-	bc = boi_canh_hang(sorted(trong_cay), kho=KHO_GOC) if trong_cay else {}
+	bc = boi_canh_hang(sorted(trong_cay), kho=KHO_GOC, **({"cong_ty": cong_ty} if cong_ty is not None else {})) if trong_cay else {}
 	ton = {m: _so(o.get("ton_tat_ca")) for m, o in bc.items()}
 	kq = no_cong_thuc(can, ct, dong_bom, ton, ma_mua)
-	dv = _don_vi(sorted(set(kq["nvl"]) | set(kq["btp"])))
+	dv = _don_vi(sorted(set(kq["nvl"]) | set(kq["btp"])), **({"chi_doc": True} if cong_ty is not None else {}))
 	ten_banh = {b["ma"]: b["ten"] for b in banh}
 
 	def dung_cho(ds):
@@ -631,6 +631,8 @@ def _tinh(mua, du_ban_moi=None):
 			"dung_cho": dung_cho(o["dung_cho"]), "trang_thai": "lam" if o["lam"] > EPS else "du"})
 	btp.sort(key=lambda x: (0 if x["trang_thai"] == "lam" else 1, x["ten"]))
 	for b in banh:
+		if cong_ty is not None:
+			b["anh"] = b["du_ban_boi"] = ""
 		b["cong_thuc"] = "thieu" if b["ma"] not in ct else ("nhap" if ct[b["ma"]].get("nhap") else "co")
 	banh.sort(key=lambda b: (b["co_du_ban"], b["ten"]))
 	thieu = [x for x in nvl if x["trang_thai"] == "thieu"]
@@ -639,8 +641,8 @@ def _tinh(mua, du_ban_moi=None):
 			"da_dong": 1 if doc.tinh_trang == "Da dong" else 0},
 		"banh": banh, "btp": btp, "nvl": nvl,
 		"tong": {
-			"so_thieu": len(thieu), "tien": sum(x["tien"] or 0 for x in thieu),
-			"so_chua_gia": len([x for x in thieu if x["gia_mua"] is None]),
+			"so_thieu": len(thieu), "tien": None if cong_ty is not None else sum(x["tien"] or 0 for x in thieu),
+			"so_chua_gia": 0 if cong_ty is not None else len([x for x in thieu if x["gia_mua"] is None]),
 			"so_btp_lam": len([x for x in btp if x["trang_thai"] == "lam"]),
 			"chua_du_ban": [b["ten"] for b in banh if not b["co_du_ban"]],
 			"thieu_cong_thuc": [ten_banh.get(m, m) for m in kq["thieu"]],
@@ -653,17 +655,24 @@ def _tinh(mua, du_ban_moi=None):
 @frappe.whitelist()
 def xem(mua=None):
 	"""Dữ liệu màn Kế hoạch mua hàng. Sales chỉ nhận phần Dự bán, không có giá."""
-	_chan_xem()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("KHMUA", _chan_xem)
+	return _doc_xem(mua, _cong_ty_doc_them())
+
+
+def _doc_xem(mua=None, cong_ty=None):
 	ds = _cac_mua()
 	mua = _chon_mua(mua, ds)
 	quyen = {"mua": 1 if _duoc_mua() else 0, "du_ban": 1 if _duoc_du_ban() else 0}
 	for d in ds:
 		d["tu_ngay"], d["den_ngay"] = str(d.get("tu_ngay") or ""), str(d.get("den_ngay") or "")
 	if not mua:
-		return {"cac_mua": [], "quyen": quyen, "mua": None, "banh": [], "btp": [], "nvl": [], "tong": {}}
-	kq = _tinh(mua)
+		return {**({"chi_doc": 1} if cong_ty is not None else {}), "cac_mua": [], "quyen": quyen, "mua": None, "banh": [], "btp": [], "nvl": [], "tong": {}}
+	kq = _tinh(mua, **({"cong_ty": cong_ty} if cong_ty is not None else {}))
 	kq.update({"cac_mua": ds, "quyen": quyen})
-	if not quyen["mua"]:
+	if cong_ty is not None:
+		kq["chi_doc"] = 1
+	if cong_ty is None and not quyen["mua"]:
 		kq["btp"], kq["nvl"] = [], []
 		kq["tong"] = {"chua_du_ban": kq["tong"]["chua_du_ban"]}
 	return kq
@@ -830,18 +839,19 @@ def _ten_tep(ten_mua):
 @frappe.whitelist()
 def xuat_excel(mua=None):
 	"""Tệp Excel ba sheet. Tệp này cũng là mẫu để sửa cột Dự bán, Số mua rồi nhập lại."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("KHMUA", _chan_xem)
 	import base64
 	import io
 
 	from openpyxl import Workbook
 	from openpyxl.styles import Font, PatternFill
 
-	_chan_xem()
-	kq = xem(mua)
+	kq = _doc_xem(mua, _cong_ty_doc_them())
 	if not kq.get("mua"):
 		frappe.throw("Chưa có mùa vụ nào. Lập mùa ở màn Kiểm bánh theo mùa trước.")
 	bang = bang_xuat(kq)
-	if not kq["quyen"]["mua"]:
+	if not kq["quyen"]["mua"] and not kq.get("chi_doc"):
 		bang = [b for b in bang if b[0] == TEN_SHEET_DU_BAN]
 	wb = Workbook()
 	wb.remove(wb.active)
@@ -940,3 +950,10 @@ def nhap_excel(mua=None, b64=None, that_su=0):
 			_ghi_du_ban(mua, [{"ma": x["ma"], "du_ban": x["moi"]} for x in ra["du_ban"]])
 			frappe.db.commit()
 	return ra
+
+
+def _cong_ty_doc_them():
+	if _duoc_du_ban():
+		return None
+	from vagabond.ncc import _cong_ty_doc
+	return _cong_ty_doc()

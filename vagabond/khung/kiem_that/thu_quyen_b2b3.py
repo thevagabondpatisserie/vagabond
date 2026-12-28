@@ -62,7 +62,7 @@ def _nguoi_cong_ty(w, tag):
 
 @contextmanager
 def _dem():
-    dts=('Stock Entry','Stock Entry Detail','Stock Ledger Entry','Bin','Purchase Receipt','Delivery Note','Vagabond Nhan Banh')
+    dts=('Stock Entry','Stock Entry Detail','Stock Ledger Entry','Bin','Purchase Receipt','Delivery Note','Vagabond Nhan Banh','Production Plan','BOM','Material Request','Purchase Order','Vagabond De Xuat Cong Thuc','Vagabond Bill Bep','Hop Dong Ban Hang')
     truoc={d:frappe.db.count(d) for d in dts}
     with _chi_mua_dem(),patch.object(frappe.db,'commit',side_effect=AssertionError('Không commit khi đọc')):yield
     nen.la('Kho và chứng từ không đổi',{d:frappe.db.count(d) for d in dts},truoc)
@@ -82,12 +82,12 @@ def stock():
         with _policy(w,['STOCK'],scope=['STOCK']),_dem(),_chi_mua_doc_rieng({'Warehouse':[tag+'A',tag+'B'],'Bin':[tag+'A',tag+'B'],'Item':[tag]}):
             r=tt.ton_kho(tag+'A');nen.la('đọc tồn',r['ds'][0]['ton'],2)
             nen.la('che giá trị',r['xem_gia_tri'],0)
-            nen.la('đúng kho',tt.chi_tiet_ma(tag)['kho'],[{'kho':tag+'A','sl':2.0}])
-            _chi_mua_chan(tt.ton_kho,tag+'B')
+            nen.la('giữ hai kho',len(tt.chi_tiet_ma(tag)['kho']),2)
+            nen.la('đọc kho B',tt.ton_kho(tag+'B')['ds'][0]['ton'],2)
             _chi_mua_chan(tc.tao_phieu_ve_dung_kho,tag,tag+'A',2)
 
 
-@nen.ca('B2b3 NHANDC bench: chỉ hàng tới công ty, không mở nhận, GL không đổi')
+@nen.ca('B2b3 NHANDC bench: giữ kho phụ trách, không mở nhận, GL không đổi')
 def nhandc():
     from vagabond import xuat_kho as xk,nhan_dieu_chuyen as ndc
     with _nguoi_thu() as w:
@@ -99,8 +99,10 @@ def nhandc():
             _chi_mua_fixture('Stock Entry Detail',tag+x,parent=tag+x,parenttype='Stock Entry',parentfield='items',docstatus=1,item_code=tag,item_name='Bánh thử',qty=2,uom='Nos',s_warehouse=tag+x,t_warehouse=tag+x)
         w=_nguoi_cong_ty(w,tag)
         with _policy(w,['NHANDC'],scope=['NHANDC']),_dem(),_chi_mua_doc_rieng({'Warehouse':[tag+'A',tag+'B'],'Stock Entry':[tag+'A',tag+'B'],'Stock Entry Detail':[tag+'A',tag+'B']}),patch.object(xk,'_kho_phu_trach',return_value=[]):
-            got=xk.hang_chuyen_ve();nen.la('chỉ công ty A',[r['ma'] for r in got['ds']],[tag+'A'])
-            nen.la('chỉ xem',got['ds'][0]['chi_doc'],1)
+            got=xk.hang_chuyen_ve();nen.la('chưa khai kho',got['co_kho'],0)
+            nen.dung('giữ lời nhắc',bool(got['nhac']))
+            with patch.object(xk,'_kho_phu_trach',return_value=[tag+'A',tag+'B']):
+                nen.la('giữ hai kho',len(xk.hang_chuyen_ve()['ds']),2)
             _chi_mua_chan(ndc.xac_nhan,tag+'A',[])
 
 
@@ -209,7 +211,7 @@ def tonchang():
             _chi_mua_fixture('Bin',tag+x,item_code=tag,warehouse=tag+x,actual_qty=2,stock_uom='Nos')
         w=_nguoi_cong_ty(w,tag)
         with _policy(w,['TONCHANG'],scope=['TONCHANG']),_dem(),_chi_mua_doc_rieng({'Warehouse':[tag+'A',tag+'B'],'Bin':[tag+'A',tag+'B'],'Item':[tag],'BOM':[]}),patch.object(tc,'kho_cua_bep',return_value=[{'kho':tag+x,'bep':'baker','chang':'thanh_pham'} for x in ('A','B')]),patch.object(tc,'_chang_theo_bom',return_value={tag:'thanh_pham'}):
-            r=tc.ton_theo_chang();nen.la('chỉ kho A',r['ds'][0]['sl'],2)
+            r=tc.ton_theo_chang();nen.la('giữ hai kho',r['ds'][0]['sl'],4)
             nen.la('không lập',r['lap_duoc'],0)
             _chi_mua_chan(tc.tao_phieu_ve_dung_kho,tag,tag+'A',2)
 
@@ -238,3 +240,167 @@ def anh():
             _chi_mua_chan(nb.tai_anh,tag,tag)
             doc.assert_called_once()
             nen.la('không đổi riêng tư',frappe.db.get_value('File',tag+'-F','is_private'),1)
+
+
+@nen.ca('B2b3 KHSX bench: đọc kế hoạch giả, không lập hoặc tạo lệnh, GL giữ nguyên')
+def khsx():
+    from vagabond import ke_hoach_sx as m
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator');tag='B2B3-KH-'+frappe.generate_hash(length=10)
+        for x in ('A','B'):
+            _chi_mua_fixture('Company',tag+x,company_name=tag+x,abbr=tag[-5:]+x,default_currency='VND')
+            _chi_mua_fixture('Production Plan',tag+'-PP-'+x,company=tag+x,posting_date=frappe.utils.nowdate(),docstatus=0,status='Draft',total_planned_qty=2)
+        w=_nguoi_cong_ty(w,tag)
+        with _policy(w,['KHSX'],scope=['KHSX']),_dem(),_chi_mua_doc_rieng({'Production Plan':[tag+'-PP-A',tag+'-PP-B'],'Production Plan Item':[], 'BOM':[], 'Warehouse':[], 'Item':[]}):
+            r=m.xem(ten=tag+'-PP-A');nen.la('đọc phiếu',r['ten'],tag+'-PP-A')
+            nen.la('chỉ đọc',r['chi_doc'],1)
+            _chi_mua_chan(m.xem,None,tag+'-PP-B')
+            _chi_mua_chan(m.lap)
+            _chi_mua_chan(m.chot,tag+'-PP-A')
+            _chi_mua_chan(m.tao_lenh,tag+'-PP-A','DONG-THU')
+
+
+@nen.ca('B2b3 INGIAY bench: công thức thật cùng công ty, không lập, chứng từ giữ nguyên')
+def ingiay():
+    from vagabond import giay_bep as g,cong_thuc as ct
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator');tag='B2B3-IG-'+frappe.generate_hash(length=10)
+        for i,x in enumerate(('A','B')):
+            _chi_mua_fixture('Company',tag+x,company_name=tag+x,abbr=tag[-5:]+x,default_currency='VND')
+            from vagabond.khung.kiem_that.thu_giay_bep_929 import _ma_btp
+            ma=_ma_btp()
+            _chi_mua_fixture('Item',ma,item_name='Kem thử '+x,item_group='Products',stock_uom='Gram',disabled=0)
+            _chi_mua_fixture('BOM',tag+x,item=ma,company=tag+x,uom='Gram',quantity=100,is_active=1,is_default=1,docstatus=1)
+        w=_nguoi_cong_ty(w,tag)
+        with _policy(w,['INGIAY'],scope=['INGIAY']),_dem(),_chi_mua_doc_rieng({'BOM':[tag+'A',tag+'B']}):
+            r=g.danh_sach_btp()['ds'];nen.la('một công thức công ty A',len(r),1)
+            nen.dung('đọc bản giấy',bool(g.tep_in('so_lenh')['html']))
+            _chi_mua_chan(ct.tao_moi,'MON-THU',1)
+
+
+@nen.ca('B2b3 BILLBEP bench: bill thuộc phiếu công ty, không in lại, chứng từ giữ nguyên')
+def billbep():
+    from vagabond import in_bep as m
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator');tag='B2B3-BB-'+frappe.generate_hash(length=10)
+        for x in ('A','B'):
+            _chi_mua_fixture('Company',tag+x,company_name=tag+x,abbr=tag[-5:]+x,default_currency='VND')
+            _chi_mua_fixture('Material Request',tag+'-MR-'+x,company=tag+x,material_request_type='Manufacture',docstatus=1,schedule_date=frappe.utils.nowdate())
+            _chi_mua_fixture(m.BILL,tag+'-BILL-'+x,phieu=tag+'-MR-'+x,bep='Pastry',loai='Mới',lan=1,trang_thai='Đã in',loi='Liên hệ thử cần che')
+        w=_nguoi_cong_ty(w,tag)
+        with _policy(w,['BILLBEP'],scope=['BILLBEP']),_dem(),_chi_mua_doc_rieng({'Material Request':[tag+'-MR-A',tag+'-MR-B'],m.BILL:[tag+'-BILL-A',tag+'-BILL-B'],'Material Request Item':[],m.MAY:[]}):
+            r=m.danh_sach();nen.la('bill công ty A',[d['name'] for d in r['ds']],[tag+'-BILL-A'])
+            nen.la('che lời tự do',r['ds'][0]['loi'],'')
+            _chi_mua_chan(m.in_lai,tag+'-BILL-A')
+            _chi_mua_chan(m.in_thu,'Pastry')
+
+
+@nen.ca('B2b3 CTBOM bench: công thức hai công ty, che giá và không ghi sổ')
+def ctbom():
+    from vagabond import cong_thuc as m
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator');tag='B2B3-CT-'+frappe.generate_hash(length=10)
+        _chi_mua_fixture('Item',tag,item_name='Bánh thử',item_group='Products',stock_uom='Nos')
+        for x in ('A','B'):
+            _chi_mua_fixture('Company',tag+x,company_name=tag+x,abbr=tag[-5:]+x,default_currency='VND')
+            _chi_mua_fixture('BOM',tag+x,company=tag+x,item=tag,item_name='Bánh thử',quantity=1,uom='Nos',docstatus=1,is_active=1,is_default=1,total_cost=98765)
+            _chi_mua_fixture('BOM Item',tag+'-D-'+x,parent=tag+x,parenttype='BOM',parentfield='items',item_code=tag,item_name='Bánh thử',qty=2,uom='Nos',rate=100,amount=200)
+        w=_nguoi_cong_ty(w,tag)
+        with _policy(w,['CTBOM'],scope=['CTBOM']),_dem(),_chi_mua_doc_rieng({'BOM':[tag+'A',tag+'B'],'BOM Item':[tag+'-D-A',tag+'-D-B'],'Item':[tag],'Version':[],'Comment':[]}):
+            r=m.chi_tiet(tag+'A');nen.la('đọc dòng',r['dong'][0]['sl'],2)
+            nen.la('che giá',r['gia_von'],None)
+            _chi_mua_chan(m.chi_tiet,tag+'B')
+            _chi_mua_chan(m.ghi_so,tag+'A')
+            _chi_mua_chan(m.tao_moi,tag,1)
+
+
+@nen.ca('B2b3 DXCT bench: phiếu theo người lập, ảnh quan hệ thật, AI và ghi không mở')
+def dxct():
+    from vagabond import de_xuat_cong_thuc as m,doc_so_cong_thuc as ai
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator');tag='B2B3-DX-'+frappe.generate_hash(length=10)
+        for x in ('A','B'):
+            _chi_mua_fixture('Company',tag+x,company_name=tag+x,abbr=tag[-5:]+x,default_currency='VND')
+        w=_nguoi_cong_ty(w,tag)
+        user=w['khac'];frappe.set_user('Administrator')
+        _chi_mua_fixture('BOM',tag,company=tag+'A',item=tag,quantity=1)
+        _chi_mua_fixture(m.DT,tag,bom_goc=tag,nguoi_de_xuat=user,loai='Mới',ten_banh='Bánh thử',trang_thai='Nháp',du_lieu=json.dumps({'sizes':['16'],'dong':[{'id':'d1','ma':'NL-THU','gram':{'16':2},'bank_account':'KIN-THU'}]}),anh_so=json.dumps(['/private/files/'+tag+'.svg']))
+        _chi_mua_fixture('File',tag,file_name=tag+'.svg',file_url='/private/files/'+tag+'.svg',is_private=1,attached_to_doctype=m.DT,attached_to_name=tag)
+        with _policy(w,['DXCT'],scope=['DXCT']),_dem(),_chi_mua_doc_rieng({m.DT:[tag],'Employee':[tag+'-NV']}):
+            r=m.chi_tiet(tag);nen.la('đọc dòng',r['du_lieu']['dong'][0]['gram']['16'],2)
+            nen.dung('không lộ trường lạ','KIN-THU' not in str(r))
+            _chi_mua_chan(m.luu,tag)
+            _chi_mua_chan(m.gui,tag)
+            _chi_mua_chan(ai.doc_anh,[])
+            from frappe.core.doctype.file.file import File
+            with patch.object(File,'get_content',return_value=b'<svg/>'),patch.object(frappe.local,'response',frappe._dict(),create=True):
+                m.tai_anh(tag);nen.la('ảnh đúng phiếu',frappe.local.response.filecontent,b'<svg/>')
+                frappe.db.set_value('File',tag,'attached_to_name',tag+'-KHAC',update_modified=False)
+                _chi_mua_chan(m.tai_anh,tag)
+            nen.la('giữ quyền riêng tư',frappe.db.get_value('File',tag,'is_private'),1)
+
+
+@nen.ca('B2b3 TIEC bench: hợp đồng có xuất kho cùng công ty, che tiền, không xuất thêm')
+def tiec():
+    from vagabond import tiec as m
+    for dt,fields in [('Stock Entry',['vgb_hop_dong']),('Hop Dong Ban Hang',['vgb_du_an'])]:
+        _can_cot(dt,*fields)
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator');tag='B2B3-TI-'+frappe.generate_hash(length=10)
+        for x in ('A','B'):
+            _chi_mua_fixture('Company',tag+x,company_name=tag+x,abbr=tag[-5:]+x,default_currency='VND')
+            _chi_mua_fixture('Hop Dong Ban Hang',tag+x,ten='Tiệc thử',loai='Event - Catering',trang_thai='Đang thực hiện',ngay_su_kien=frappe.utils.nowdate(),gia_tri=98765,dia_diem_giao='Liên hệ thử')
+            _chi_mua_fixture('Stock Entry',tag+x,company=tag+x,vgb_hop_dong=tag+x,docstatus=1,posting_date=frappe.utils.nowdate(),total_outgoing_value=98765)
+            _chi_mua_fixture('Stock Entry Detail',tag+'-D'+x,parent=tag+x,parenttype='Stock Entry',parentfield='items',item_code=tag,item_name='Bánh thử',qty=2,uom='Nos',amount=98765)
+        w=_nguoi_cong_ty(w,tag)
+        with _policy(w,['TIEC'],scope=['TIEC']),_dem(),_chi_mua_doc_rieng({'Hop Dong Ban Hang':[tag+'A',tag+'B'],'Stock Entry':[tag+'A',tag+'B'],'Stock Entry Detail':[tag+'-DA',tag+'-DB']}):
+            r=m.chi_tiet_tiec(tag+'A');nen.la('đọc dòng',r['phieu'][0]['dong'][0]['sl'],2)
+            nen.la('che tiền',r['phieu'][0]['gia_tri'],None)
+            _chi_mua_chan(m.chi_tiet_tiec,tag+'B');_chi_mua_chan(m.xuat_nvl)
+            nen.la('che lãi lỗ',m.lai_lo(tag+'A')['doanh_thu'],None)
+
+
+@nen.ca('B2b3 GOMMUA bench: phiếu yêu cầu hai công ty, không chốt đơn và không đổi GL')
+def gommua():
+    from vagabond import gom_mua as m
+    _can_cot('Material Request Item','nguoi_duyet_dong','duyet_luc','sl_duyet')
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator');tag='B2B3-GM-'+frappe.generate_hash(length=10)
+        _chi_mua_fixture('Item',tag,item_name='Bột thử',item_group='Products',stock_uom='Nos')
+        for x in ('A','B'):
+            _chi_mua_fixture('Company',tag+x,company_name=tag+x,abbr=tag[-5:]+x,default_currency='VND')
+            _chi_mua_fixture('Material Request',tag+x,company=tag+x,material_request_type='Purchase',docstatus=1,status='Pending',schedule_date=frappe.utils.nowdate())
+            _chi_mua_fixture('Material Request Item',tag+'-D'+x,parent=tag+x,parenttype='Material Request',parentfield='items',item_code=tag,item_name='Bột thử',qty=2,stock_qty=2,ordered_qty=0,conversion_factor=1,stock_uom='Nos',uom='Nos',schedule_date=frappe.utils.nowdate())
+        w=_nguoi_cong_ty(w,tag)
+        with _policy(w,['GOMMUA'],scope=['GOMMUA']),_dem(),_chi_mua_doc_rieng({'Material Request':[tag+'A',tag+'B'],'Item':[tag]}):
+            r=m.ds();nen.la('một phiếu công ty',r['so_phieu'],1)
+            nen.la('số mua',r['nhom'][0]['mon'][0]['xin'],2)
+            nen.la('che giá',r['nhom'][0]['mon'][0]['gia'],None)
+            _chi_mua_chan(m.chot,'NCC-THU',[])
+
+
+@nen.ca('B2b3 KHMUA bench: kế hoạch chung, tồn/công thức công ty, Excel che giá và không lập')
+def khmua():
+    from vagabond import ke_hoach_mua as m,kho_san_xuat as ksx
+    import base64,io,openpyxl
+    _can_cot('Vagabond Mua Vu Dong','du_ban','du_ban_luc')
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator');tag='B2B3-KM-'+frappe.generate_hash(length=10)
+        for ma in (tag,tag+'-NL'):
+            _chi_mua_fixture('Item',ma,item_name='Bánh thử' if ma==tag else 'Bột thử',item_group='Products',stock_uom='Nos',purchase_uom='Nos',is_stock_item=1)
+        for x in ('A','B'):
+            _chi_mua_fixture('Company',tag+x,company_name=tag+x,abbr=tag[-5:]+x,default_currency='VND')
+            _chi_mua_fixture('Warehouse',tag+x,warehouse_name=tag+x,company=tag+x,is_group=0,disabled=0)
+            _chi_mua_fixture('Bin',tag+x,item_code=tag+'-NL',warehouse=tag+x,actual_qty=2 if x=='A' else 100,stock_uom='Nos')
+            _chi_mua_fixture('BOM',tag+x,company=tag+x,item=tag,quantity=1,is_active=1,is_default=1,docstatus=1)
+            _chi_mua_fixture('BOM Item',tag+'-D'+x,parent=tag+x,parenttype='BOM',parentfield='items',item_code=tag+'-NL',stock_qty=3,qty=3,conversion_factor=1,uom='Nos')
+        _chi_mua_fixture('Vagabond Mua Vu',tag,ten_mua='Mùa thử',tinh_trang='Dang ban',tu_ngay=frappe.utils.nowdate(),den_ngay=frappe.utils.nowdate())
+        _chi_mua_fixture('Vagabond Mua Vu Dong',tag,parent=tag,parenttype='Vagabond Mua Vu',parentfield='dong',ma_hang=tag,ten_banh='Bánh thử',du_ban=10,du_ban_luc=frappe.utils.now_datetime(),san_xuat=2)
+        w=_nguoi_cong_ty(w,tag)
+        with _policy(w,['KHMUA'],scope=['KHMUA']),_dem(),patch.object(ksx,'KHO_GOC',tag+'A'),_chi_mua_doc_rieng({'Vagabond Mua Vu':[tag],'BOM':[tag+'A',tag+'B'],'BOM Item':[tag+'-DA',tag+'-DB'],'Item':[tag,tag+'-NL'],'UOM Conversion Detail':[]}):
+            r=m.xem(tag);nen.la('nhu cầu',r['nvl'][0]['can'],24)
+            nen.la('tồn công ty',r['nvl'][0]['ton'],2)
+            nen.la('che giá',r['nvl'][0]['gia_mua'],None)
+            wb=openpyxl.load_workbook(io.BytesIO(base64.b64decode(m.xuat_excel(tag)['b64'])),read_only=True,data_only=True)
+            row=list(wb[m.TEN_SHEET_NVL].values)[1];nen.la('Excel che giá',row[14:16],(None,None))
+            _chi_mua_chan(m.luu_du_ban,tag,[]);_chi_mua_chan(m.tao_yeu_cau_mua,tag,[])

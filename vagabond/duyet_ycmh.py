@@ -248,7 +248,7 @@ def soat_so_duyet(sl, xin, da_dat, ly_do, ten):
 # --------------------------------------------------------- ba con so nen
 
 
-def boi_canh_hang(ma_hang, bo_qua_phieu=None, kho=None, ve_dung_kho=0):
+def boi_canh_hang(ma_hang, bo_qua_phieu=None, kho=None, ve_dung_kho=0, cong_ty=None):
 	"""Ba con so giup thu mua quyet dinh, quy ve DON VI KHO cua tung mat hang.
 
 	Tra ve {ma_hang: {ton, ton_tat_ca, cho_ve, so_don_cho_ve, hen_gan_nhat,
@@ -292,8 +292,8 @@ def boi_canh_hang(ma_hang, bo_qua_phieu=None, kho=None, ve_dung_kho=0):
 	#    dung de quyet dinh co mua nua hay khong.
 	for r in frappe.db.sql(
 		"""select item_code, sum(actual_qty) as sl
-		from `tabBin` where item_code in %(ds)s group by item_code""",
-		{"ds": ds},
+		from `tabBin` where item_code in %(ds)s""" + (" and warehouse in (select name from `tabWarehouse` where company = %(cong_ty)s)" if cong_ty is not None else "") + " group by item_code",
+		{"ds": ds, **({"cong_ty": cong_ty} if cong_ty is not None else {})},
 		as_dict=True,
 	):
 		ra[r["item_code"]]["ton_tat_ca"] = flt(r["sl"])
@@ -303,9 +303,9 @@ def boi_canh_hang(ma_hang, bo_qua_phieu=None, kho=None, ve_dung_kho=0):
 		for r in frappe.db.sql(
 			"""select item_code, sum(actual_qty) as sl
 			from `tabBin`
-			where item_code in %(ds)s and warehouse = %(kho)s
+			where item_code in %(ds)s and warehouse = %(kho)s""" + (" and warehouse in (select name from `tabWarehouse` where company = %(cong_ty)s)" if cong_ty is not None else "") + """
 			group by item_code""",
-			{"ds": ds, "kho": kho},
+			{"ds": ds, "kho": kho, **({"cong_ty": cong_ty} if cong_ty is not None else {})},
 			as_dict=True,
 		):
 			ra[r["item_code"]]["ton"] = flt(r["sl"])
@@ -329,10 +329,11 @@ def boi_canh_hang(ma_hang, bo_qua_phieu=None, kho=None, ve_dung_kho=0):
 			and po.status not in ('Closed', 'Completed')
 			and ifnull(po.vgb_huy, 0) = 0
 			and poi.qty - poi.received_qty > %(eps)s"""
+		+ (" and po.company = %(cong_ty)s" if cong_ty is not None else "")
 		+ (" and coalesce(nullif(poi.warehouse, ''), %(kho)s) = %(kho)s" if ve_dung_kho and kho else "")
 		+ """
 		group by poi.item_code""",
-		{"ds": ds, "eps": EPS, "kho": kho},
+		{"ds": ds, "eps": EPS, "kho": kho, **({"cong_ty": cong_ty} if cong_ty is not None else {})},
 		as_dict=True,
 	):
 		o = ra[r["item_code"]]
@@ -357,9 +358,10 @@ def boi_canh_hang(ma_hang, bo_qua_phieu=None, kho=None, ve_dung_kho=0):
 			and mr.status not in ('Stopped', 'Cancelled')
 			and """ + SQL_SO_HIEU_LUC + """ - mri.ordered_qty > %(eps)s"""
 		+ dk_bo_qua
+		+ (" and mr.company = %(cong_ty)s" if cong_ty is not None else "")
 		+ """
 		group by mri.item_code""",
-		{"ds": ds, "loai": LOAI, "eps": EPS, "bo_qua": bo_qua_phieu or ""},
+		{"ds": ds, "loai": LOAI, "eps": EPS, "bo_qua": bo_qua_phieu or "", **({"cong_ty": cong_ty} if cong_ty is not None else {})},
 		as_dict=True,
 	):
 		o = ra[r["item_code"]]

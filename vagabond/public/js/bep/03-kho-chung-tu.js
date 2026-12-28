@@ -7,7 +7,7 @@ Hai luat khac nhau, co y:
 var XK = { boot: null, gio: [], kho: '', khoNhan: '', lyDo: '', ghiChu: '', anh: '', yc: '' };
 
 async function xkBoot(cua) {
-  if (cua) { XK.boot = await api('vagabond.xuat_kho.khoi_dong', { cua: cua }); return XK.boot; }
+  if (cua && qvHieuLuc()) { XK.boot = await api('vagabond.xuat_kho.khoi_dong', { cua: cua }); return XK.boot; }
   if (!XK.boot) XK.boot = await api('vagabond.xuat_kho.khoi_dong');
   return XK.boot;
 }
@@ -1652,7 +1652,7 @@ async function scrHangVeKho() {
              02/09/2026). Man nay von CHI DOC; nut nay van khong dung toi so
              kho, no chi ghi lai loi khai cua nguoi nhan. Xem doan dai o dau
              vagabond/nhan_dieu_chuyen.py. */
-          (x.chi_doc ? '<div class="l2">Chỉ xem. Người phụ trách kho mới xác nhận nhận hàng.</div>' : x.da_nhan
+          (x.da_nhan
             ? '<div style="font-size:11.5px;color:#0f766e;margin-top:10px;font-weight:600">' +
               '\u2713 ' + h(x.da_nhan) + (x.nhan_boi ? ' - ' + h(x.nhan_boi) : '') + '</div>'
             : (x.can_nhan === 0

@@ -149,11 +149,7 @@ def _kiem_quyen():
 @frappe.whitelist()
 def khoi_dong():
 	from vagabond.quyen_vao import kiem_doc_o
-	cu = []
-	def vai_cu():
-		_kiem_quyen()
-		cu.append(True)
-	kiem_doc_o("XKSI", vai_cu)
+	kiem_doc_o("XKSI", _kiem_quyen)
 	ct = xuat_kho._cong_ty_doc_them(QUYEN_BAN)
 	return _doc_khoi_dong(cong_ty=ct)
 
@@ -174,11 +170,7 @@ def _doc_khoi_dong(cong_ty=None):
 @frappe.whitelist()
 def tim_khach(tu_khoa=None, gioi_han=30):
 	from vagabond.quyen_vao import kiem_doc_o
-	cu = []
-	def vai_cu():
-		_kiem_quyen()
-		cu.append(True)
-	kiem_doc_o("XKSI", vai_cu)
+	kiem_doc_o("XKSI", _kiem_quyen)
 	ct = xuat_kho._cong_ty_doc_them(QUYEN_BAN)
 	return _doc_tim_khach(tu_khoa, gioi_han, cong_ty=ct)
 
@@ -252,11 +244,7 @@ def luu(khach=None, kho=None, nguoi_nhan=None, hop_dong=None, ghi_chu=None, dong
 @frappe.whitelist()
 def ds_phieu(gioi_han=40, so_ngay=60):
 	from vagabond.quyen_vao import kiem_doc_o
-	cu = []
-	def vai_cu():
-		_kiem_quyen()
-		cu.append(True)
-	kiem_doc_o("XKSI", vai_cu)
+	kiem_doc_o("XKSI", _kiem_quyen)
 	ct = xuat_kho._cong_ty_doc_them(QUYEN_BAN)
 	return _doc_ds_phieu(gioi_han, so_ngay, cong_ty=ct)
 

@@ -19,12 +19,7 @@ function stkTag(x) {
   return t.length ? '<div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap">' + t.join('') + '</div>' : '';
 }
 async function stkTai() {
-  try { stk.d = await api('vagabond.tra_ton.ton_kho', { kho: stk.wh, tim: stk.q, chip: stk.chip, sap: stk.sap }); }
-  catch (e) {
-    if (!qvHieuLuc()) throw e;
-    stk.d = await api('vagabond.tra_ton.ton_kho', { tim: stk.q, chip: stk.chip, sap: stk.sap });
-  }
-  if (stk.d && stk.d.kho) stk.wh = stk.d.kho;
+  stk.d = await api('vagabond.tra_ton.ton_kho', { kho: stk.wh, tim: stk.q, chip: stk.chip, sap: stk.sap });
 }
 async function scrStock() {
   if (qvChan('STOCK')) return;
@@ -47,7 +42,6 @@ async function scrStock() {
     var b = frame('Tra tồn kho',
       '<div class="card"><div class="fld" data-w><div class="fi">🏬</div><div class="ft"><div class="fl">Kho</div>' +
       '<div class="fv">' + h(shortWh(stk.wh)) + '</div></div><div class="fc">&#8250;</div></div></div>' +
-      (!d.xem_gia_tri ? '<div class="card">Đang ẩn giá trị tồn. Chỉ quản lý kho, kế toán và giám đốc xem được.</div>' : '') +
       srchBox('sq', 'Tìm tên hoặc mã hàng', stk.q, true) +
       locGonThe([{ ten: 'Loại hàng', html: '<div class="chips">' + chips + '</div>' }]) +
       '<div style="display:flex;align-items:center;gap:8px;margin:-2px 0 9px;flex-wrap:wrap">' +
@@ -86,7 +80,7 @@ async function scrStock() {
       draw();
     };
     b.onclick = async function (e) {
-      if (e.target.closest('[data-w]')) return sheet('Chọn kho', d.kho_doc ? d.kho_doc.map(function (k) { return { value: k, label: shortWh(k) }; }) : whOpts(), stk.wh, async function (o) { stk.wh = o.value; stk.q = ''; stk.chip = ''; scrStock(); }, true);
+      if (e.target.closest('[data-w]')) return sheet('Chọn kho', whOpts(), stk.wh, async function (o) { stk.wh = o.value; stk.q = ''; stk.chip = ''; scrStock(); }, true);
       /* Doi chip hay sap xep: tai lai xong MOI nhan; tai hong thi tra lai
          lua chon cu va bao loi, khong ve danh sach cu duoi chip moi (Codex #350). */
       var c = e.target.closest('[data-sc]');
@@ -3059,6 +3053,7 @@ async function igYcSoan() {
 }
 
 function scrInGiay() {
+  if (qvChan('INGIAY', 'In giấy bếp')) return;
   try { var t = parseInt(localStorage.getItem('vgb_ig_so_to'), 10); if (t >= 1 && t <= 7) IG.soTo = t; } catch (e) { }
   if (!IG.ngay) IG.ngay = ngayCong(today(), 1);
   var n = igSoTo(IG.chon.length, IG.soTo);

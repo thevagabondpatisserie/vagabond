@@ -815,13 +815,11 @@ def _kho_phu_trach(nguoi=None):
 @frappe.whitelist()
 def hang_chuyen_ve(so_ngay=14, kho=None):
 	from vagabond.quyen_vao import kiem_doc_o
-	from vagabond.ncc import _cong_ty_doc
-	cu = []
-	kiem_doc_o("NHANDC", lambda: cu.append(True))
-	return _doc_hang_chuyen_ve(so_ngay, kho, cong_ty=None if cu or _kho_phu_trach() else _cong_ty_doc(), chi_doc=not cu and not _kho_phu_trach())
+	kiem_doc_o("NHANDC", lambda: None)
+	return _doc_hang_chuyen_ve(so_ngay, kho)
 
 
-def _doc_hang_chuyen_ve(so_ngay=14, kho=None, cong_ty=None, chi_doc=False):
+def _doc_hang_chuyen_ve(so_ngay=14, kho=None):
 	"""Cac phieu dieu chuyen da ghi so co kho NHAN la kho minh phu trach.
 
 	Tra ve kem so dong va tong so luong de nhin phat biet phieu to hay nho,
@@ -830,7 +828,7 @@ def _doc_hang_chuyen_ve(so_ngay=14, kho=None, cong_ty=None, chi_doc=False):
 	from vagabond.nhan_dieu_chuyen import phai_bam_nhan
 
 	so_ngay = max(1, min(cint(so_ngay) or 14, 90))
-	cua_toi = _kho_phu_trach() if cong_ty is None else [k["name"] for k in _kho_that(cong_ty)]
+	cua_toi = _kho_phu_trach()
 	# Chua khai kho phu trach thi KHONG duoc truyen kho tuy y. Bo qua cho
 	# nay la ai chua khai cung xem duoc moi kho, tuc la man khoa nguoc: nguoi
 	# duoc khai thi bi gioi han, nguoi chua khai thi mo toang.
@@ -869,7 +867,6 @@ def _doc_hang_chuyen_ve(so_ngay=14, kho=None, cong_ty=None, chi_doc=False):
 				"name": ["in", cac_phieu],
 				"docstatus": 1,
 				"stock_entry_type": "Material Transfer",
-				**({"company": cong_ty} if cong_ty is not None else {}),
 				"posting_date": [">=", tu],
 			},
 			# vgb_nhan_tt / vgb_nhan_boi: kho nhan da bam xac nhan chua (them
@@ -894,11 +891,10 @@ def _doc_hang_chuyen_ve(so_ngay=14, kho=None, cong_ty=None, chi_doc=False):
 				"ngay": str(p["posting_date"]),
 				"gio": _gio_hhmm(p["posting_time"]),
 				"nguoi": p["owner"],
-				"ghi_chu": "" if chi_doc else (p.get("remarks") or ""),
+				"ghi_chu": p.get("remarks") or "",
 				"kho_xuat": d.get("s_warehouse") or "",
 				"kho_nhan": d.get("t_warehouse") or "",
 				"da_nhan": p.get("vgb_nhan_tt") or "",
-				**({"chi_doc": 1} if chi_doc else {}),
 				"can_nhan": 1 if phai_bam_nhan(d.get("t_warehouse")) else 0,
 				"nhan_boi": p.get("vgb_nhan_boi") or "",
 				"so_dong": 0,

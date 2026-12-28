@@ -51,6 +51,7 @@ function dxId() { return 'd' + Date.now().toString(36) + Math.floor(Math.random(
 /* Danh sách phiếu: thanh công cụ chung (chip trạng thái có đếm, ô tìm mã phiếu
    hoặc tên bánh lọc ở máy chủ), 50 phiếu một trang, Trang trước, Trang sau. */
 async function scrDxDs() {
+  if (qvChan('DXCT', 'Đề xuất công thức')) return;
   var lan = DX.lanDs = (DX.lanDs || 0) + 1, kq;
   frame('Phiếu đề xuất công thức', '<div class="emp"><div class="e1">⏳</div><div class="e2">Đang đọc phiếu...</div></div>');
   try { kq = await api('vagabond.de_xuat_cong_thuc.danh_sach', { trang_thai: DX.tt || null, tim: DX.tim || '', trang: DX.trang || 0 }); }
@@ -64,7 +65,7 @@ async function scrDxDs() {
     chang: { ds: DX_TT.slice(1).map(function (c) { return { k: c[0], ten: c[1] }; }),
       dem: Object.assign({ '': (kq.dem || {}).tat_ca || 0 }, kq.dem || {}), chon: DX.tt || '', tatCa: 'Tất cả' } };
   /* v880 (Khải 16/12, anh Việt chọn A): Bếp viết sổ như cũ, chụp trang sổ, máy đọc thành phiếu. */
-  var body = '<button id="dxChup" style="display:flex;gap:14px;align-items:center;width:100%;min-height:84px;padding:14px 16px;border:0;border-radius:22px;' +
+  var body = (kq.chi_doc ? '<div class="card" style="padding:12px 14px">Chỉ xem. Giá vốn đang ẩn; người có quyền lập công thức mới được sửa hoặc chụp sổ.</div>' : '<button id="dxChup" style="display:flex;gap:14px;align-items:center;width:100%;min-height:84px;padding:14px 16px;border:0;border-radius:22px;' +
     'background:linear-gradient(135deg,#2a2c6b,#3c7fa8);color:#fff;text-align:left;font:inherit;margin-bottom:12px;cursor:pointer">' +
     '<span style="flex:none;width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:26px">📷</span>' +
     '<span style="flex:1;min-width:0"><b style="font-size:17px;display:block">Chụp trang sổ công thức</b>' +
@@ -75,7 +76,7 @@ async function scrDxDs() {
     'background:#fff;color:#20242e;text-align:left;font:inherit;margin:0 0 12px;cursor:pointer">' +
     '<span style="flex:none;font-size:22px">📝</span><span style="flex:1;min-width:0"><b style="font-size:15px;display:block">Ký hiệu viết tắt của Bếp</b>' +
     '<span style="font-size:13px;line-height:1.4;color:#4b5563">Whip, Gel, White C... máy đọc sổ hiểu là nguyên liệu nào</span></span>' +
-    '<span style="flex:none;color:#6b7280;font-size:18px">›</span></button>' +
+    '<span style="flex:none;color:#6b7280;font-size:18px">›</span></button>') +
     dsCongCu(cc) +
     (DX.ds.length ? '<div class="lst">' + DX.ds.map(function (x) {
       return '<div class="li" data-dxmo="' + h(x.name) + '" style="min-height:44px;cursor:pointer"><div class="lt">' +
@@ -83,10 +84,10 @@ async function scrDxDs() {
         '<div class="l2">' + h(x.name) + ' · ' + h(x.loai) + ' · ' + h(x.ten_nguoi_de_xuat) + ' · ' + h(x.modified) + '</div></div>' +
         '<div style="text-align:right"><div class="st ' + (DX_MAU_TT[x.trang_thai] || 'n') + '">' + h(x.trang_thai) + '</div></div></div>';
     }).join('') + '</div>' : '<div class="emp"><div class="e1">📝</div><div class="e2">' +
-      (DX.tim || DX.tt ? 'Không có phiếu khớp bộ lọc. Bấm Tất cả hoặc xoá ô tìm.' : 'Chưa có phiếu nào. Bấm nút tròn dấu cộng để lập phiếu.') + '</div></div>') +
+      (DX.tim || DX.tt ? 'Không có phiếu khớp bộ lọc. Bấm Tất cả hoặc xoá ô tìm.' : (kq.chi_doc ? 'Chưa có phiếu nào trong công ty đang xem.' : 'Chưa có phiếu nào. Bấm nút tròn dấu cộng để lập phiếu.')) + '</div></div>') +
     ((DX.trang || kq.con_nua) ? '<div class="row2" style="margin-top:9px"><button class="btn gh" id="dxTruoc" style="' + DX_NUT + '"' + (DX.trang ? '' : ' disabled') + '>Trang trước</button>' +
       '<button class="btn gh" id="dxSau" style="' + DX_NUT + '"' + (kq.con_nua ? '' : ' disabled') + '>Trang sau</button></div>' : '');
-  var b = frame('Phiếu đề xuất công thức', body, { fab: true, onFab: dxMoi });
+  var b = frame('Phiếu đề xuất công thức', body, { fab: !kq.chi_doc, onFab: kq.chi_doc ? null : dxMoi });
   b.onclick = function (e) {
     var m = e.target.closest('[data-dxmo]');
     if (m) return dxMo(m.getAttribute('data-dxmo'));

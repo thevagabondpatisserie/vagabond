@@ -117,7 +117,7 @@ function xpvCss() {
    ================================================================ */
 
 async function scrXkPvList() {
-  XPV.boot = null;
+  if (qvHieuLuc()) XPV.boot = null;
   if (qvChan('XKPV')) return;
   xpvCss();
   frame('Xuất kho phục vụ bán hàng', '<div class="emp"><div class="e1">⏳</div></div>');
