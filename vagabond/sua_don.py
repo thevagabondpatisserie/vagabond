@@ -111,7 +111,7 @@ def _kiem_mo(d, p, khoa=False):
 	n = S.nguon(d.as_dict())
 	# v965: đơn nằm ở sổ đơn ERP đi chung đường sửa này nhưng không cần công tắc của Pancake.
 	if n == "Pancake" and not cua_don.la_ma(d.don_pancake) and not _cong_tac_pancake():
-		frappe.throw("Sửa đơn Pancake từ Chat tư vấn đang tắt. Sửa đơn %s trên Pancake POS, hoặc nhờ quản trị bật "
+		frappe.throw("Sửa đơn Pancake từ Madeleine đang tắt. Sửa đơn %s trên Pancake POS, hoặc nhờ quản trị bật "
 			"Cập nhật đơn Pancake ở Cài đặt trợ lý, mục Kết nối kênh." % (d.ma_don or ""), title="Chưa sửa được")
 	don_pc = _doc_pancake(d) if n == "Pancake" and d.trang_thai == "Đã lên đơn" and not p.get("don_web") else None
 	n, tt = _tinh_trang(d, p, khoa, don_pc)
