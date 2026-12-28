@@ -4154,7 +4154,7 @@ Từ 16h hôm trước hoặc sáng ngày giao, hệ thống nhắn người đ�
 
 **Các bước**
 1. Đơn ghi "Khách xin đổi": mở đơn, đọc yêu cầu, sửa đơn, báo lại khách rồi bấm [[Đã sắp xếp]].
-2. Chip Dấu hiệu, chọn Cần gọi khách: gọi các đơn chưa trả lời.
+2. Chip Dấu hiệu, chọn Cần gọi khách: gọi các đơn này.
 3. Chip Dấu hiệu, chọn Thiếu số ĐT: hỏi người đặt để thêm số.
 4. Nhân viên giao hàng: đơn ghi "Nhờ nhận hộ" thì mở đơn, gọi đúng tên và số người nhận hộ.
 
@@ -4162,7 +4162,7 @@ Từ 16h hôm trước hoặc sáng ngày giao, hệ thống nhắn người đ�
 |---|---|
 | Đã xác nhận | Khách nhận đúng giờ, đúng địa chỉ |
 | Chưa trả lời | Đã nhắn mà khách chưa bấm |
-| Cần gọi khách | Hệ thống không nhắn được |
+| Cần gọi khách | Hệ thống chưa nhắn được |
 | Khách xin đổi | Khách muốn đổi giờ hoặc địa chỉ |
 | Nhờ nhận hộ | Người khác nhận bánh |
 

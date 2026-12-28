@@ -40,6 +40,11 @@ def _():
 
 	v1 = vd("", mon=[{"ten": "Bánh thử", "so_luong": 1, "gia": 780000, "ghi_chu": "Ít ngọt; thu 780.000đ"}])
 	v2, v3 = vd("B"), vd("C", kenh="Khách tự lấy")
+	ht2 = _luu(frappe.get_doc({"doctype": H.DT_HT, "kenh": "facebook", "khoa": "kiem1142b-" + khoa, "ma_khach_kenh": "kb" + khoa,
+		"ten_hien": "Khách Giả 1142 B", "khach_nhan_cuoi": add_days(frappe.utils.now_datetime(), -60)})).name
+	_luu(frappe.get_doc({"doctype": D.DT, "hoi_thoai": ht2, "trang_thai": "Đã lên đơn", "ma_don": ma + "D", "tong": 780000,
+		"du_lieu": json.dumps({"khung_gio": "14h - 16h", "ngay": mai}, ensure_ascii=False)}))
+	v4 = vd("D")
 	cua_ca, gui, viec = [v1, v2, v3], [], []
 
 	def gui_gia(h, chu, nguon, nguoi, khoa_gui, *a, **k):
@@ -59,6 +64,8 @@ def _():
 		la("đúng hội thoại, đúng khoá", (gui[0][0], gui[0][2]), (ht, "td:hg:%s:1" % v1))
 		dung("link theo dõi, không giá", ("delivery.thevagabondpatisserie.com/" + theo) in gui[0][1] and "780" not in gui[0][1])
 		la("đơn khác không đụng", [frappe.db.get_value("Van Don", x, "xn_so_lan") or 0 for x in (v2, v3)], [0, 0])
+		la("đơn không có kênh nhắn vào Cần gọi khách", [(x.get("xn") or {}).get("k") for x in van_don.danh_sach(mai) if x.name == v2], ["khong_nhan"])
+		_dong_chat(v4, luc, gui)
 		tra = getattr(G.tra_loi, "__wrapped__", G.tra_loi)
 		trang = theo_doi_giao.du_lieu(theo)
 		dung("trang không có giá", "780" not in json.dumps(trang, ensure_ascii=False, default=str) and trang["xn"]["k"] == "")
@@ -81,6 +88,24 @@ def _():
 		_la_nguoi(giao, lambda: _phai_chan(lambda: G.da_sap_xep(v1, moc)))
 		la("Sales bấm", _la_nguoi(sales, lambda: G.da_sap_xep(v1, moc)), {"ok": 1})
 		la("đã ghi", frappe.db.get_value("Van Don", v1, "xn_tt"), "Đã sắp xếp")
+
+
+def _dong_chat(v4, luc, gui):
+	"""Codex #1131: khung chat hết giờ nhắn, Zalo lỗi tạm. Lượt sau gặp lại khoá gửi cũ của dòng nội bộ thì KHÔNG coi là đã nhắn khách."""
+	from vagabond import zalo
+
+	truoc, zl = len(gui), []
+	ts = [{"name": "ma_don", "type": "STRING", "maxLength": 60, "require": True}]
+
+	def gui_mau(c, so, mau, data, vet):
+		zl.append(so)
+		return {"error": 0}
+
+	with patch.object(zalo, "doc_mau", lambda m: {"ok": 0, "loi": "tạm hỏng"}):
+		la("hai lượt đều chờ", [G.gui(v4, luc, True, "M1") for _ in range(2)], ["cho", "cho"])
+	la("chưa tính là đã hỏi", (frappe.db.get_value("Van Don", v4, "xn_tt") or "", frappe.db.get_value("Van Don", v4, "xn_so_lan") or 0), ("", 0))
+	with patch.object(zalo, "doc_mau", lambda m: {"ok": 1, "tham_so": ts}), patch.object(zalo, "gui_mau", gui_mau):
+		la("Zalo chạy lại thì gửi một tin", (G.gui(v4, luc, True, "M1"), G.gui(v4, luc, True, "M1"), len(zl), len(gui) - truoc), ("gui", "thoi", 1, 0))
 
 
 def _phai_chan(ham):

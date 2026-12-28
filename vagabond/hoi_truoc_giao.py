@@ -22,6 +22,7 @@ from vagabond import hoi_truoc_giao_thuan as H
 
 DT = "Van Don"
 O_MAU = H.O_MAU
+KHONG_KENH = "Đơn không có khung chat hoặc số Zalo để nhắn."
 GIAY_MOT_LUOT = 200  # lịch chạy tối đa chừng này rồi nhường, đơn còn lại để lượt sau
 
 
@@ -76,6 +77,13 @@ def _gui_zalo(vd, so, mau, ma, lan):
 	return ("cho" if loi != -1 and loi in zalo_kich_ban.LOI_DUNG_LUOT else "loi"), cau
 
 
+def _da_ra_khach(ht, khoa):
+	"""Khoá gửi này đã có tin đi ra cho khách, không phải dòng nội bộ báo chưa gửi được."""
+	from vagabond import hop_thu_khach
+
+	return bool(frappe.db.exists(hop_thu_khach.DT_TIN, {"hoi_thoai": ht, "khoa_gui": khoa, "chieu": "Ra"}))
+
+
 def gui(name, bay_gio=None, bat_chat=None, mau=None):
 	"""Nhắn hỏi MỘT đơn. Ghi "Đã hỏi" và nhả khoá TRƯỚC khi gọi kênh: hai lượt cùng lúc không nhắn hai tin,
 	khách bấm trả lời ngay cũng không bị ghi đè. Trả chữ ngắn cho ca kiểm."""
@@ -91,9 +99,18 @@ def gui(name, bay_gio=None, bat_chat=None, mau=None):
 		return "thoi"
 	d, huy = _don_chat(vd)
 	so = sdt84(vd.get("sdt") or "") if mau else ""
-	if huy or not ((bat_chat and d) or so):
+	if huy:
 		frappe.db.rollback()
-		return "huy" if huy else "khong_kenh"
+		return "huy"
+	if not ((bat_chat and d) or so):
+		# Không nhắn được thì phải hiện ở Cần gọi khách. Không ghi xn_tt để có kênh là máy hỏi ngay.
+		gt = {"xn_tt": "", "xn_dau": H.dau(vd), "xn_loi": KHONG_KENH}
+		if any((vd.get(k) or "") != v for k, v in gt.items()):
+			_ghi(name, gt)
+			frappe.db.commit()
+		else:
+			frappe.db.rollback()
+		return "khong_kenh"
 	ma = theo_doi_giao.ma_cua(vd)
 	lan, dau = cint(vd.get("xn_so_lan")) + 1, H.dau(vd)
 	_ghi(name, {"xn_tt": H.DA_HOI, "xn_dau": dau, "xn_hoi_luc": now_datetime(), "xn_so_lan": lan, "xn_loi": "",
@@ -104,7 +121,10 @@ def gui(name, bay_gio=None, bat_chat=None, mau=None):
 		if bat_chat and d:
 			# LUẬT 28/12/2026: link theo dõi giao hàng (không có giá), không phải link đơn hàng.
 			gt = H.gia_tri_tin(vd, d.ma_don, theo_doi_giao_thuan.link(ma))
-			kq = tin_tu_dong.gui_su_kien("hoi_giao", d.hoi_thoai, gt, "td:hg:%s:%s" % (name, lan))
+			khoa = "td:hg:%s:%s" % (name, lan)
+			kq = tin_tu_dong.gui_su_kien("hoi_giao", d.hoi_thoai, gt, khoa)
+			if kq == "da_co" and not _da_ra_khach(d.hoi_thoai, khoa):
+				kq = "chan"  # lượt trước chỉ để lại dòng nội bộ "Chưa gửi", khách chưa nhận gì
 			if kq in ("gui", "da_co"):
 				return "gui"
 			ly_do = "Khung chat không nhận được tin."
@@ -161,9 +181,7 @@ def quet(chi=None, bay_gio=None):
 		if kq == "gui":
 			n += 1
 		if kq == "cho":
-			mau = ""  # Zalo đang hỏng cả lượt (hết hạn mức, mẫu chưa duyệt): đơn khác chỉ thử khung chat
-			if not bat_chat:
-				break
+			mau = ""  # Zalo đang hỏng cả lượt (hết hạn mức, mẫu chưa duyệt): đơn khác chỉ thử khung chat, không có thì vào Cần gọi khách
 	return n
 
 

@@ -40,7 +40,7 @@ KHOA = {DA_HOI: "da_hoi", DUNG_GIO: "dung_gio", XIN_DOI: "xin_doi", NGUOI_KHAC: 
 # Việc khách bấm trên trang -> giá trị ô xn_tt.
 VIEC = {"dung_gio": DUNG_GIO, "xin_doi": XIN_DOI, "nguoi_khac": NGUOI_KHAC}
 
-O_DOC = ("xn_tt", "xn_hoi_luc", "xn_luc", "xn_noi_dung", "xn_ten", "xn_sdt", "xn_dau", "xn_so_lan")
+O_DOC = ("xn_tt", "xn_hoi_luc", "xn_luc", "xn_noi_dung", "xn_ten", "xn_sdt", "xn_dau", "xn_so_lan", "xn_loi")
 # Ô Vận đơn cần đọc để tính dòng xác nhận (kem_xn) ở mọi danh sách.
 O_KEM = O_DOC + ("trang_thai", "kenh", "cach_nhan", "diem_pickup", "la_dieu_chuyen", "don_si", "ngay_giao",
 	"tag_gio", "gio_giao", "dia_chi", "sdt", "sdt_nhan")
@@ -225,11 +225,17 @@ def khoi_trang(vd, bay_gio):
 		"thoi_gian": tg[:1].upper() + tg[1:], "dia_chi": str(vd.get("dia_chi") or "").strip()}
 
 
+def phai_goi(vd):
+	"""Máy chưa hỏi được đơn này (không có kênh nhắn, kênh đang lỗi chờ thử lại, đã hỏi đủ số lần mà đơn lại đổi):
+	hiện Cần gọi khách. Máy vẫn hỏi lại khi có kênh, vì `can_hoi` không đọc ô này."""
+	return bool(vd.get("xn_loi")) and vd.get("xn_dau") == dau(vd) or int(vd.get("xn_so_lan") or 0) >= TRAN_LAN
+
+
 def kem_xn(vd):
 	"""Dòng xác nhận cho app: một nơi tính cho mọi danh sách và chi tiết. None khi không có gì để hiện."""
 	if not la_don_giao(vd) or not con_cho(vd):
 		return None
-	k = tinh_trang(vd)
+	k = tinh_trang(vd) or ("khong_nhan" if phai_goi(vd) else "")
 	thieu = not str(vd.get("sdt") or "").strip() and not str(vd.get("sdt_nhan") or "").strip()
 	if not k and not thieu:
 		return None

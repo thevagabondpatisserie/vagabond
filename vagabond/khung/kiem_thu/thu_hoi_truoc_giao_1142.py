@@ -122,6 +122,8 @@ def _app():
 	la("chưa hỏi, đủ số", H.kem_xn(_vd()), None)
 	la("thiếu số", H.kem_xn(_vd(sdt="")), {"k": "", "thieu_sdt": 1})
 	la("nhận hộ", H.kem_xn(_tl(_vd(), H.NGUOI_KHAC, xn_ten="Mẫu", xn_sdt="0900000009")), {"k": "nguoi_khac", "thieu_sdt": 0, "ten": "Mẫu", "sdt": "0900000009"})
+	la("hỏi đủ ba lần mà đơn lại đổi", H.kem_xn(_vd(xn_so_lan=3, xn_tt=H.DUNG_GIO, xn_dau="cu"))["k"], "khong_nhan")
+	la("đơn đổi sau khi nhắn lỗi thì chờ máy hỏi lại", H.kem_xn(_vd(xn_loi="x", xn_dau="cu")), None)
 	la("gắn danh sách, bỏ ô thô", sorted(k for k in G.gan([_tl(_vd(), H.DA_HOI)])[0] if k.startswith("xn")), ["xn"])
 
 
@@ -130,7 +132,8 @@ def _app():
 class Moi:
 	"""Một Vận đơn giả; ghi lại lượt khoá, lượt ghi, lượt gửi."""
 
-	def __init__(self, vd, chat="HT-1", kq="gui", zalo=0, mau_ok=1, giua=None):
+	def __init__(self, vd, chat="HT-1", kq="gui", zalo=0, mau_ok=1, giua=None, ra=0):
+		self.ra = ra
 		self.vd, self.chat, self.kq, self.zalo, self.mau_ok, self.giua = vd, chat, kq, zalo, mau_ok, giua
 		self.gui_chat, self.gui_zalo, self.viec, self.khoa = [], [], [], 0
 		self.cho_luu, self.gui_khi_chua_luu = False, 0
@@ -151,7 +154,7 @@ class Moi:
 		def luu():
 			self.cho_luu = False
 
-		db = types.SimpleNamespace(get_value=gv, set_value=sv, commit=luu, rollback=lambda: None)
+		db = types.SimpleNamespace(get_value=gv, set_value=sv, commit=luu, exists=lambda dtp, loc: self.ra if loc.get("chieu") == "Ra" else 1, rollback=lambda: None)
 		gia = types.SimpleNamespace(db=db, log_error=lambda **k: self.viec.append("loi"), get_traceback=lambda: "",
 			enqueue=lambda m, **k: self.viec.append((m, k["name"])), throw=td757.frappe.throw)
 
@@ -203,7 +206,19 @@ def _gui_kenh():
 	with Moi(_vd(), kq="chan") as m:
 		la("chat chặn, chưa có mẫu", (G.gui("VD-1", CHIEU, True, ""), m.vd.xn_tt), ("chan", H.KHONG_NHAN))
 	with Moi(_vd(), chat=None) as m:
-		la("không kênh", (G.gui("VD-1", CHIEU, True, ""), m.vd.xn_tt, m.gui_chat), ("khong_kenh", None, []))
+		la("không kênh thì vào Cần gọi khách", (G.gui("VD-1", CHIEU, True, ""), H.kem_xn(m.vd)["k"], m.gui_chat), ("khong_kenh", "khong_nhan", []))
+		la("có mẫu Zalo thì hỏi ngay", (G.gui("VD-1", CHIEU, True, "M1"), H.kem_xn(m.vd)["k"], m.vd.xn_so_lan), ("gui", "da_hoi", 1))
+	with Moi(_tl(_vd(), H.DUNG_GIO), chat=None) as m:
+		m.vd.tag_gio = "17h - 19h"
+		la("đơn đổi mà không còn kênh: không sống lại câu trả lời cũ", (G.gui("VD-1", CHIEU, True, ""), H.kem_xn(m.vd)["k"]), ("khong_kenh", "khong_nhan"))
+	with Moi(_vd(), kq="chan", zalo=0, mau_ok=0) as m:
+		la("chat chặn, Zalo chờ: vào Cần gọi khách", (G.gui("VD-1", CHIEU, True, "M1"), H.kem_xn(m.vd)["k"]), ("cho", "khong_nhan"))
+		m.kq = "da_co"  # lượt sau gặp lại khoá cũ, trong khung chat chỉ có dòng nội bộ
+		la("vẫn chưa gửi được thì không coi là đã hỏi", (G.gui("VD-1", CHIEU, True, "M1"), m.vd.xn_so_lan), ("cho", 0))
+		m.mau_ok = 1
+		la("Zalo sống lại thì gửi Zalo", (G.gui("VD-1", CHIEU, True, "M1"), len(m.gui_zalo), H.kem_xn(m.vd)["k"]), ("gui", 1, "da_hoi"))
+	with Moi(_vd(), kq="da_co", ra=1) as m:
+		la("tin đã ra khách thật thì không gửi Zalo", (G.gui("VD-1", CHIEU, True, "M1"), m.gui_zalo), ("gui", []))
 	with Moi(_vd(), chat=None, mau_ok=0) as m:
 		la("chưa đọc được mẫu thì lượt sau thử lại", (G.gui("VD-1", CHIEU, True, "M1"), m.vd.xn_tt, m.vd.xn_so_lan), ("cho", "", 0))
 	with Moi(_vd(), chat=None, zalo=-1) as m:
