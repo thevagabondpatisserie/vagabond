@@ -762,7 +762,7 @@ function bdBangGd(bai) {
     return '<div class="card" style="order:0;margin:0 0 12px;padding:12px 14px;background:' + nen + ';border:1px solid ' + vien + '"><div style="font-size:14px;font-weight:800;color:' + chu + '">' + than[0] + '</div>' +
       (than[1] ? '<div style="font-size:14px;line-height:1.5;color:#344054;margin-top:4px;white-space:pre-line">' + than[1] + '</div>' : '') + '</div>';
   };
-  if (bai.cho_gd) return o('#fffaeb', '#fedf89', '#b54708', ['👔 Đang chờ giám đốc duyệt', h((bai.gui_gd ? bai.gui_gd + ' gửi ' : 'Gửi ') + (bdLucChu(bai.gui_gd_luc) || '')) +
+  if (bai.cho_gd) return o('#fffaeb', '#fedf89', '#b54708', ['🕐 Đang chờ giám đốc duyệt', h((bai.gui_gd ? bai.gui_gd + ' gửi ' : 'Gửi ') + (bdLucChu(bai.gui_gd_luc) || '')) +
     (BD.laGd ? '<br>Bấm Đồng ý nội dung khi chữ đã ổn, Duyệt để đăng luôn, hoặc Trả lại kèm góp ý. Sửa chữ trực tiếp được.' : '')]);
   if (bai.ly_do_tra && bai.sua) return o('#fef3f2', '#fecdca', '#b42318', ['↩ Giám đốc trả lại, góp ý:', h(bai.ly_do_tra) + '<br><span style="color:#667085">Sửa xong bấm Gửi giám đốc duyệt, hoặc tự duyệt.</span>']);
   if (bai.gd_dong_y_luc && bai.sua) return o('#ecfdf3', '#abefc6', '#067647', ['✓ Giám đốc đã đồng ý nội dung ' + h(bdLucChu(bai.gd_dong_y_luc)), 'Thêm ảnh, chọn giờ rồi bấm Duyệt để đăng.']);

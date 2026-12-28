@@ -77,11 +77,13 @@ def _ca_nhom():
 	la("hồ sơ sạch, lý do %s" % r[h.name]["ly"], r[h.name]["muc"], ra.DAT)
 	la("thấy tiền đã ra", r[h.name]["tien_ra"], ra.TIEN_ROI)
 	la("hồ sơ chưa khai tài khoản nhận", r[h2.name]["muc"], ra.CHAN)
+	la("màn từng hồ sơ nói đúng kết quả của màn Rà", [ra.mot(x.name)["row"] for x in (h, h2)], [r[h.name], r[h2.name]])
 	kq = _duyet([{"ma": h.name, "dau": r[h.name]["dau"]}, {"ma": h2.name, "dau": r[h2.name]["dau"]}])
 	bo, bo2 = _bo(h), _bo(h2)
 	la("kết quả %s" % kq, (kq[h.name]["ok"], kq[h2.name]["ok"]), (1, 0))
 	la("hồ sơ Chưa nên duyệt giữ nguyên", frappe.db.get_value(DT, h2.name, "trang_thai"), hs.TT_CHO_GD)
 	la("không có bút toán", bo2, [])
+	la("duyệt rồi thì màn hồ sơ thôi hiện kết quả rà", ra.mot(h.name), {"row": None})
 	la("ghi nhận theo v727", (kq[h.name]["da_tra"], frappe.db.get_value(DT, h.name, "trang_thai")), (1, hs.TT_DA_TRA))
 	la("một bút toán", len(bo), 1)
 	gl = frappe.get_all("GL Entry", filters={"voucher_type": bo[0]["doctype"], "voucher_no": bo[0]["name"], "is_cancelled": 0},
@@ -170,6 +172,24 @@ def _nhap_0d():
 	frappe.db.set_value("Purchase Receipt Item", p0.items[0].name, "is_free_item", 1, update_modified=False)
 	ly, nhac = ra.lc.kiem_nhap(ra.lc._nhap_cua([nay.name]), cd)
 	la("hàng hứa tặng mà hoá đơn tính tiền", [m for m, _c in ly], [ra.XEM])
+
+
+@ca("v1133 hoá đơn đồ ăn, sửa chữa, dịch vụ ghi thẳng chi phí không bị nhắc phiếu nhập; hàng treo ở tài khoản chờ phiếu nhập thì vẫn nhắc")
+def _khong_can_nhap():
+	pi = _phieu([("Đồ ăn thử v1133", 10, 50000)])
+	if not khong_nem("lưu hoá đơn", lambda: _luu(pi)):
+		return
+	cty = nen.cong_ty()
+
+	def voi(loc):
+		tk = frappe.db.get_value("Account", dict(loc, company=cty, is_group=0), "name")
+		dung("có tài khoản %s" % loc, tk)
+		frappe.db.set_value("Purchase Invoice Item", pi.items[0].name, "expense_account", tk, update_modified=False)
+		return ra.lc.kiem_nhap(ra.lc._nhap_cua([pi.name]), dict(ra.lc.MAC_DINH))
+	la("ghi thẳng chi phí", voi({"root_type": "Expense", "account_type": ["!=", ra.lc.LOAI_TK_CHO_NHAP]}), ([], []))
+	ly, nhac = voi({"account_type": ra.lc.LOAI_TK_CHO_NHAP})
+	la("hàng nhập kho chưa nối phiếu", (ly, len(nhac)), ([], 1))
+	dung("nói đúng tờ: %s" % nhac, pi.name in nhac[0])
 
 
 def _phieu_nhap_0d(mon, ncc):

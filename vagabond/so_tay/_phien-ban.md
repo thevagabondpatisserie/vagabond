@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1134
+- Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
+- Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô
+Mới: Giám đốc mở từng hồ sơ thanh toán thấy ngay kết quả rà Nên duyệt, Cần xem hoặc Chưa nên duyệt kèm lý do. | Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
+Sửa: Hoá đơn đồ ăn, sửa chữa, in ấn, dịch vụ không còn bị nhắc thiếu phiếu nhập trong Lô chi. | Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô
+
 ## v1133
 - Không đổi thao tác: kế hoạch sản xuất nửa đêm không còn hỏng cả phiếu khi phiếu yêu cầu cũ mang mã sỉ đã gộp (tự đổi sang mã bánh lẻ) hay mã đã ngừng (bỏ riêng dòng đó, ghi chú trên phiếu kế hoạch).
 

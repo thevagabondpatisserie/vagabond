@@ -158,9 +158,9 @@ def ke_hoach_gop(rows, gd_ds, ngay):
 	phai = nhom["Bi chan"] + nhom["Can xem"]
 	for r in phai[:SO_NEU]:
 		ly = (r.get("ly") or [{}])[0].get("cau") or "mở hồ sơ để xem"
-		dong.append("- %s, %s đ: %s" % (_gon(r.get("ten") or r.get("ma"), 40), tien(r.get("tien")), _gon(ly)))
+		dong.append("%s, %s đ: %s" % (_gon(r.get("ten") or r.get("ma"), 40), tien(r.get("tien")), _gon(ly)))
 	if len(phai) > SO_NEU:
-		dong.append("- và %d hồ sơ nữa phải xem" % (len(phai) - SO_NEU))
+		dong.append("và %d hồ sơ nữa phải xem" % (len(phai) - SO_NEU))
 	dong.append("Bấm link để duyệt cả nhóm Nên duyệt bằng một nút." if nhom["Dat"] else "Bấm link để xem từng hồ sơ.")
 	return {"loai": "viec", "chu_de": "cong_no", "ma_tin": "bgd_hstt_cho_duyet", "kiem": "hstt_con_cho_gd",
 		"link": DUONG + "?ra=1", "nguon": "cho-giam-doc", "khoa": "hstt_gop:%s" % ngay,
