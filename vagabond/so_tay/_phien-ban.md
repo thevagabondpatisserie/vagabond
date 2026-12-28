@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1146
+## v1147
 - Bếp đếm 10 món mỗi sáng: Đếm hôm nay
 - Chưa đếm 10 món thì chưa Ra ca được
 - Việc của ca: xong việc mới được Ra ca
