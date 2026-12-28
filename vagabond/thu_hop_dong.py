@@ -225,6 +225,8 @@ def muc_goi_y(hop_dong=None):
 	50: có tờ ghi 30%, có tờ ghi 40%. Hợp đồng không khai tỷ lệ nào thì
 	rơi về 50 và màn hình nói rõ đó là con số mặc định.
 	"""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDG", _quyen)
 	_quyen()
 	hd = _hop_dong(hop_dong)
 	gt = flt(hd.gia_tri)
@@ -297,7 +299,7 @@ def tao_phieu(hop_dong=None, muc_pt=None, so_tien=None, ghi_chu=""):
 
 	doc = _lap_phieu(hd, pt, tien, ghi_chu)
 	frappe.db.commit()
-	return xem_phieu(doc.name)
+	return _doc_xem_phieu(doc.name)
 
 
 def _lap_phieu(hd, pt, tien, ghi_chu=""):
@@ -338,11 +340,21 @@ def _lap_phieu(hd, pt, tien, ghi_chu=""):
 
 @frappe.whitelist()
 def ds_phieu(hop_dong=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDG", _quyen)
+	if not QUYEN_DOC_HDG & set(frappe.get_roles()):
+		from vagabond.ncc import _cong_ty_doc
+		return _doc_ds_phieu(hop_dong, cong_ty=_cong_ty_doc(), chi_doc=True)
+	return _doc_ds_phieu(hop_dong)
+
+
+def _doc_ds_phieu(hop_dong=None, cong_ty=None, chi_doc=False):
 	"""Các phiếu thanh toán của một hợp đồng, mới nhất trước."""
-	_quyen()
+	if not chi_doc:
+		_quyen()
 	ds = frappe.get_all(
 		DT,
-		filters={"hop_dong": hop_dong} if hop_dong else {},
+		filters=({"hop_dong": hop_dong} if hop_dong else {}) | ({"hop_dong": ["in", _hop_dong_doc(cong_ty, hop_dong)]} if chi_doc else {}),
 		fields=[
 			"name", "ma_phieu", "hop_dong", "so_hop_dong", "ten_khach", "muc_pt",
 			"so_tien", "da_thu", "trang_thai", "ngay_tao", "han_tt", "noi_dung_ck",
@@ -352,6 +364,8 @@ def ds_phieu(hop_dong=None):
 		limit_page_length=100,
 	)
 	for d in ds:
+		if chi_doc:
+			d["noi_dung_ck"] = ""
 		d["nhan"] = NHAN_TT.get(d["trang_thai"], d["trang_thai"])
 		d["con_thieu"] = max(0.0, flt(d["so_tien"]) - flt(d["da_thu"]))
 	return {"rows": ds}
@@ -359,14 +373,33 @@ def ds_phieu(hop_dong=None):
 
 @frappe.whitelist()
 def xem_phieu(name=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDG", _quyen)
+	if not QUYEN_DOC_HDG & set(frappe.get_roles()):
+		from vagabond.ncc import _cong_ty_doc
+		return _doc_xem_phieu(name, cong_ty=_cong_ty_doc(), chi_doc=True)
+	return _doc_xem_phieu(name)
+
+
+def _doc_xem_phieu(name=None, cong_ty=None, chi_doc=False):
 	"""Một phiếu, kèm thông tin tài khoản nhận tiền để màn hình vẽ."""
-	_quyen()
+	if not chi_doc:
+		_quyen()
+	if chi_doc:
+		_hd = frappe.db.get_value(DT, name, "hop_dong")
+		if not _hd:
+			frappe.throw("Phiếu chưa có hợp đồng.", frappe.PermissionError)
+		_hop_dong_doc(cong_ty, _hd)
 	if not frappe.db.exists(DT, name):
 		frappe.throw("Không tìm thấy phiếu %s." % (name or "(trống)"))
 	d = frappe.get_doc(DT, name).as_dict()
 	from vagabond import tai_khoan
 
-	d["qr"] = tai_khoan.tk_phieu_no() or {}
+	d["qr"] = {} if chi_doc else tai_khoan.tk_phieu_no() or {}
+	if chi_doc:
+		for field in ("noi_dung_ck", "ma_giao_dich", "tk_nhan", "so_tk"):
+			d[field] = ""
+		d["chi_doc"] = 1
 	d["nhan"] = NHAN_TT.get(d.get("trang_thai"), d.get("trang_thai"))
 	d["con_thieu"] = max(0.0, flt(d.get("so_tien")) - flt(d.get("da_thu")))
 	d["dot"] = _bang_dot(d)
@@ -426,7 +459,7 @@ def kiem_sepay(name=None):
 	theo số tiền là khớp nhầm.
 	"""
 	_quyen()
-	d = xem_phieu(name)
+	d = _doc_xem_phieu(name)
 	ma = sach_ma_hd(d.get("so_hop_dong") or "")
 	if not ma:
 		return {"so_gd": 0, "da_ve": 0, "vi_sao": "Hợp đồng chưa có số nên không dò được."}
@@ -465,13 +498,13 @@ def ghi_da_thu(name=None, so_tien=None, ma_giao_dich="", ngay=None):
 	doc.flags.ignore_permissions = True
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
-	return xem_phieu(name)
+	return _doc_xem_phieu(name)
 
 
 # ------------------------------------------------ tờ phiếu gửi khách
 
 
-def _phieu_html(name):
+def _phieu_html(name, cong_ty=None, chi_doc=False):
 	"""Tờ A4 gửi khách, dùng đúng khuôn bản in của phiếu công nợ.
 
 	Dùng lại khuôn có sẵn chứ không vẽ khuôn thứ hai: khách sỉ đã nhận
@@ -484,7 +517,7 @@ def _phieu_html(name):
 	)
 	from vagabond.qr_chuyen_khoan import anh_qr as _qr_data_uri
 
-	d = xem_phieu(name)
+	d = _doc_xem_phieu(name, cong_ty=cong_ty, chi_doc=True) if chi_doc else _doc_xem_phieu(name)
 	qr = d.get("qr") or {}
 	esc = frappe.utils.escape_html
 
@@ -663,22 +696,42 @@ def _phieu_html(name):
 
 @frappe.whitelist()
 def xem_truoc(name=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDG", _quyen)
+	if not QUYEN_DOC_HDG & set(frappe.get_roles()):
+		from vagabond.ncc import _cong_ty_doc
+		return _doc_xem_truoc(name, cong_ty=_cong_ty_doc(), chi_doc=True)
+	return _doc_xem_truoc(name)
+
+
+def _doc_xem_truoc(name=None, cong_ty=None, chi_doc=False):
 	"""HTML tờ phiếu để xem trước trên app trước khi tải PDF."""
-	_quyen()
-	return {"html": _phieu_html(name)}
+	if not chi_doc:
+		_quyen()
+	return {"html": (_phieu_html(name, cong_ty=cong_ty, chi_doc=True) if chi_doc else _phieu_html(name))}
 
 
 @frappe.whitelist()
 def xuat_pdf(name=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDG", _quyen)
+	if not QUYEN_DOC_HDG & set(frappe.get_roles()):
+		from vagabond.ncc import _cong_ty_doc
+		return _doc_xuat_pdf(name, cong_ty=_cong_ty_doc(), chi_doc=True)
+	return _doc_xuat_pdf(name)
+
+
+def _doc_xuat_pdf(name=None, cong_ty=None, chi_doc=False):
 	"""Tờ phiếu ra PDF A4 dọc để gửi khách."""
-	_quyen()
+	if not chi_doc:
+		_quyen()
 	from frappe.utils.pdf import get_pdf
 
 	# Đi qua khung chuẩn: nó chép bộ phông tiếng Việt vào máy chủ rồi ép
 	# phông cho cả tờ. Xem vagabond/phong_chu.py.
 	from vagabond import mau_chuan
 
-	khung = mau_chuan.khung_trang(_phieu_html(name), name, le="12mm 10mm")
+	khung = mau_chuan.khung_trang((_phieu_html(name, cong_ty=cong_ty, chi_doc=True) if chi_doc else _phieu_html(name)), name, le="12mm 10mm")
 	noi_dung = get_pdf(khung, options={"page-size": "A4", "orientation": "Portrait"})
 	return {
 		"ten_file": "Phieu-thanh-toan-%s.pdf" % name,
@@ -696,7 +749,7 @@ def gui_email(name=None, email=None):
 	họ, mà kế toán vẫn thấy đã hẹn gì với khách.
 	"""
 	_quyen()
-	d = xem_phieu(name)
+	d = _doc_xem_phieu(name)
 	toi = (email or d.get("email") or "").strip()
 	if not toi or "@" not in toi:
 		frappe.throw(
@@ -709,7 +762,7 @@ def gui_email(name=None, email=None):
 	from vagabond import thu_khung as _tk
 
 	_o_nhat = lambda x: _tk.o_kem(x, goc_anh=_tk.goc_anh())
-	tep = xuat_pdf(name)
+	tep = _doc_xuat_pdf(name)
 	h = frappe.utils.escape_html
 	than = (
 		"<p style='margin:0 0 14px'>Kính gửi <b>%s</b>,</p>"
@@ -748,3 +801,14 @@ def gui_email(name=None, email=None):
 	}, update_modified=False)
 	frappe.db.commit()
 	return {"ok": 1, "toi": toi}
+
+
+from vagabond.hop_dong import QUYEN as QUYEN_DOC_HDG
+
+
+def _hop_dong_doc(cong_ty, name=None):
+	from vagabond.hop_dong import _ten_doc_hdg, _kiem_doc_hdg
+	if name:
+		_kiem_doc_hdg(name, cong_ty)
+		return [name]
+	return _ten_doc_hdg(cong_ty) or ["__KHONG__"]

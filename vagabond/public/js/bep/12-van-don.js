@@ -493,6 +493,7 @@ async function vdDongBoNgay(ngay) {
 }
 
 async function scrVdCod() {
+  if (qvChan('DSCOD')) return;
   frame('Đối soát COD', '<div class="emp"><div class="e1">⏳</div></div>');
   var conMan = vgbManNay(scrVdCod);
   var ng = vdNgay || today();
@@ -2367,6 +2368,7 @@ function paThangChu(t) {
 }
 
 async function scrVdPhiApp() {
+  if (qvChan('PHIAPP')) return;
   frame('Phí giao hàng book app', '<div class="emp"><div class="e1">⏳</div><div>Đang cộng phí giao...</div></div>');
   var conMan = vgbManNay(scrVdPhiApp);
   var kq;
@@ -2501,6 +2503,7 @@ async function scrVdPhiApp() {
 }
 
 async function paChiTiet(thang, app) {
+  if (qvChan('PHIAPP')) return;
   /* Mot thang la mot khoang ngay tron: lay ngay dau va ngay cuoi cua thang do
      roi hoi may chu, khong cat tu bang dang hien - bang chi giu con so gop. */
   var y = +String(thang).slice(0, 4), m = +String(thang).slice(5, 7);

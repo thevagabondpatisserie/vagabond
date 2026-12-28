@@ -130,8 +130,9 @@ function bsiVeDs(kq) {
 }
 
 async function scrDonSiWeb() {
+  if (qvChan('BSI')) return;
   var tieuDe = 'Đơn sỉ web';
-  if (!coQuyenBsiXem()) {
+  if (!qvCo('BSI', coQuyenBsiXem())) {
     frame(tieuDe, '<div class="emp"><div class="e1">🔒</div><div>Màn này mở cho Sales, cửa hàng, kho, bếp, kế toán và giám đốc.</div></div>');
     return;
   }
@@ -391,8 +392,9 @@ function bsiNutChinh(r) {
 }
 
 async function scrDonSiWebCt() {
+  if (qvChan('BSI')) return;
   var tieuDe = 'Chi tiết đơn sỉ web';
-  if (!coQuyenBsiXem() || !bsiMo) { go(scrDonSiWeb, true); return; }
+  if (!qvCo('BSI', coQuyenBsiXem()) || !bsiMo) { go(scrDonSiWeb, true); return; }
   frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc đơn...</div></div>');
   var r;
   try { r = await api('vagabond.banh_si.xem_don', { name: bsiMo }); }
@@ -721,8 +723,9 @@ function bsiSheetTuChoi(r) {
 }
 
 async function scrKhachSiWeb() {
+  if (qvChan('BSIKH')) return;
   var tieuDe = 'Khách sỉ web';
-  if (!coQuyenBsiSales()) {
+  if (!qvCo('BSIKH', coQuyenBsiSales())) {
     frame(tieuDe, '<div class="emp"><div class="e1">🔒</div><div>Màn này mở cho Sales và giám đốc.</div></div>');
     return;
   }
@@ -753,7 +756,7 @@ async function scrKhachSiWeb() {
   }
   if (!conMan()) return;
   var than = frame(tieuDe, (typeof vgbCapMan === 'function' ? vgbCapMan('BSIKH') : '') + html,
-    { footer: '<button class="btn" id="bsiThemQuan" style="margin:0">＋ Thêm quán</button>' });
+    { footer: coQuyenBsiSales() ? '<button class="btn" id="bsiThemQuan" style="margin:0">＋ Thêm quán</button>' : '' });
   var nutThem = document.getElementById('bsiThemQuan');
   if (nutThem) nutThem.onclick = bsiSheetThemQuan;
   dsCongCuNoi(than, cc, function (ho, k) {
@@ -766,7 +769,7 @@ async function scrKhachSiWeb() {
     var t = e.target.closest('[data-bsidk]');
     if (t) {
       var r = (dk.rows || []).filter(function (x) { return x.name === t.getAttribute('data-bsidk'); })[0];
-      if (r && r.trang_thai === 'Chờ duyệt') bsiSheetDuyet(r);
+      if (r && r.trang_thai === 'Chờ duyệt' && coQuyenBsiSales()) bsiSheetDuyet(r);
       else if (r && r.khach) { bsiKhMo = r.khach; go(scrGiaSi); }
       return;
     }
@@ -903,8 +906,9 @@ function bsiGanTim(than, id, idRong, ds, thuocTinh) {
 }
 
 async function scrGiaSi() {
+  if (qvChan('BSIKH')) return;
   var tieuDe = 'Giá khách sỉ';
-  if (!coQuyenBsiSales() || !bsiKhMo) { go(scrKhachSiWeb, true); return; }
+  if (!qvCo('BSIKH', coQuyenBsiSales()) || !bsiKhMo) { go(scrKhachSiWeb, true); return; }
   frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc giá của quán...</div></div>');
   var kq;
   try { kq = await api('vagabond.banh_si.bang_gia', { khach: bsiKhMo }); }
@@ -965,13 +969,20 @@ async function scrGiaSi() {
           '<span style="font-size:14px;color:#0369a1;font-weight:700">' + money(g.gia) + 'đ ›</span></div>';
       }).join('') + '</div>';
   }
-  var than = frame(tieuDe, html, { footer: '<button class="btn" id="bsiThemMon" style="margin:0">+ Thêm giá hợp đồng</button>' });
-  document.getElementById('bsiThemMon').onclick = function () { bsiSheetThemMon(k.name); };
+  var than = frame(tieuDe, html, { footer: coQuyenBsiSales() ? '<button class="btn" id="bsiThemMon" style="margin:0">+ Thêm giá hợp đồng</button>' : '' });
+  if (document.getElementById('bsiThemMon')) document.getElementById('bsiThemMon').onclick = function () { bsiSheetThemMon(k.name); };
   /* Ô tìm cho từng danh sách món (Codex PR 851, PR 863): giá đang trả, món đã ngừng bán, gợi ý. */
   bsiGanTim(than, 'bsiGiaTim', 'bsiGiaRong', gia, 'data-bsigiamon');
   bsiGanTim(than, 'bsiNgungTim', 'bsiNgungRong', ngung, 'data-bsingungmon');
   bsiGanTim(than, 'bsiGoiYTim', 'bsiGoiYRong', goiY, 'data-bsigoiy');
+  if (!coQuyenBsiSales()) {
+    than.querySelectorAll('[data-bsict],[data-bsibac],[data-bsisdt],[data-bsibanlai]').forEach(function (el) { el.disabled = true; });
+  }
   than.addEventListener('click', async function (e) {
+    if (!coQuyenBsiSales()) {
+      if (e.target.closest('[data-bsigpkd]') && k.vgb_si_gpkd) window.open(k.vgb_si_gpkd, '_blank', 'noopener');
+      return;
+    }
     var t = e.target.closest('[data-bsict]');
     if (t) {
       var la = t.getAttribute('data-bsict') === 'web';

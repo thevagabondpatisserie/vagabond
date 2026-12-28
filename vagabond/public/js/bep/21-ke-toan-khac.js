@@ -1224,6 +1224,7 @@ async function scrTimGiaoDich(maHoSo, soTien) {
 var cbNgay = 7, cbLoai = null;
 
 async function scrCanhBaoTT() {
+  if (qvChan('CBTT')) return;
   frame('Cảnh báo thanh toán', '<div class="emp"><div class="e1">⏳</div><div>Đang soát hoá đơn...</div></div>');
   var conMan = vgbManNay(scrCanhBaoTT);
   var d;
@@ -1283,7 +1284,7 @@ async function scrCanhBaoTT() {
     el.onclick = function () { cbLoai = el.getAttribute('data-cbl') || null; go(scrCanhBaoTT, true); };
   });
   b.addEventListener('click', function (e) {
-    var r = e.target.closest('[data-cbhd]'); if (!r) return;
+    var r = e.target.closest('[data-cbhd]'); if (!r || !(isSales() || vdLaKeToan())) return;
     go(function () { return scrDsView(r.getAttribute('data-cbhd'), true); });
   });
 }

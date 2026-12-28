@@ -35,6 +35,19 @@ GOI = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 
 # Danh sach cua ngo tung mo dun. Chot ngay 19/08/2026.
 CUA_NGO = {
+	# B2b.2: ảnh báo giá và tệp hợp đồng kiểm quan hệ hồ sơ trước nội dung.
+	"bao_gia.py": [
+		"cai_dat", "danh_sach", "chi_tiet", "moi", "luu", "doi_trang_thai",
+		"xoa", "nhan_ban", "tao_phien_ban", "lich_su", "tv_danh_sach", "tv_chi_tiet",
+		"tv_luu", "tv_xoa", "tv_tu_dong", "cd_luu", "cd_doc", "tim_khach",
+		"xem_truoc_tao_khach", "tao_khach", "thong_tin_khach", "xem_truoc", "xem_truoc_nhap", "xuat_pdf",
+		"xem_nguoi_nhan", "gui_email", "goi_y_hop_dong", "tao_hop_dong", "mau_ds", "mau_luu",
+		"mau_xoa", "tu_mau", "soi_kieu_thue", "tai_anh",
+	],
+	"hop_dong.py": [
+		"danh_sach", "chi_tiet", "tao", "doi_trang_thai", "sua_nguoi_ky", "go_phu_luc_scan",
+		"gan_hoa_don", "hoa_don_chua_gan", "tai_tep",
+	],
 	"ho_so_tt.py": ["hoa_don_cho_tra", "ds_ncc_chon", "ly_do_thieu_hd", "ds_ncc_con_no", "_buoc_ke_tiep_khi_gui", "tao", "tao_hoan_ung", "tao_chi_cong_ty", "sepay_ocb", "ds_nguoi_ung", "ds_tk_cong_ty", "ds_tai_khoan", "danh_sach", "chi_tiet", "dinh_tep", "go_tep", "duyet", "kiem_sepay", "danh_dau_da_tra", "gui_email_ncc", "noi_dung_chuyen_khoan", "sua_tk_nhan", "doi_tk_nhan", "xuat_ho_so", "xem_to_app", "xuat_excel", "tim_giao_dich", "gan_giao_dich", "ds_loai_chung_tu", "ds_phieu_noi_bo", "xem_phieu_noi_bo", "dinh_tep_dong", "go_tep_dong", "xoa_dong", "soat_chung_tu", "tk_quy_tam_ung", "ds_tk_hoan_ung", "dinh_tep_hoa_don", "go_tep_hoa_don", "dem_tep_hoa_don", "chi_tiet_duchi", "xuat_ho_so_duchi", "xem_to_app_duchi", "tai_tep_duchi", "danh_sach_apptt", "xuat_excel_apptt", "chi_tiet_apptt", "xuat_ho_so_apptt", "xem_to_app_apptt", "tai_tep_apptt", "phieu_tra_truoc_apptt", "tep_tra_truoc_apptt"],
 	"ke_toan.py": ["ds_hoa_don_ban", "ds_hoa_don_mua", "tai_tep_hdmua"],
 	"quyen_bo_phan.py": ["xem", "soan_de_xuat", "xem_truoc", "luu_bo_phan", "xem_nguoi", "luu_nguoi"],
@@ -70,7 +83,7 @@ CUA_NGO = {
 	# app kiểm vai ở máy chủ: QUYEN_SALES_SI (duyệt, giá), QUYEN_GIAO_SI (giao,
 	# tiền về, huỷ), QUYEN_XEM_SI (danh sách, bếp không thấy tiền).
 	# Codex #531 f4: qr_don mở lại QR một đơn trả trước của chính khách phiên.
-	"banh_si.py": ["san_sang", "gui_ma", "xac_thuc", "thoat", "toi", "dat", "trang_thai_don", "qr_no", "qr_don", "dang_ky",
+	"banh_si.py": ["anh_don", "tai_tep_khach", "san_sang", "gui_ma", "xac_thuc", "thoat", "toi", "dat", "trang_thai_don", "qr_no", "qr_don", "dang_ky",
 		"ds_dang_ky", "them_quan", "tim_khach", "duyet", "tu_choi", "ds_khach", "luu_khach", "luu_gpkd", "luu_nguoi_dat", "bang_gia", "tim_mon", "luu_gia",
 		"bo_gia", "ds_don", "xem_don", "kiem_tien_ve", "ghi_so_phieu", "giao_hang", "huy_don",
 		# v770: xep_lich (Sales chốt ngày giao, QUYEN_SALES_SI); dong_y_lich mở cho
@@ -555,7 +568,7 @@ CUA_NGO = {
 	"bo_ao.py": ["chay", "xem"],
 	"thu_tien.py": ["chan_doan_ghi_so", "ghi_so_phieu_thu", "nhan_tien_ve", "soat_hinh_thuc_chua_khai", "soat_thieu_chung_tu", "tom_tat", "ung_vien_tien_ve"],
 	"don_huy.py": ["bo_qua", "dem_cho_hoan", "dem_phieu_cho", "dong_bo", "ds",
-		"ds_phieu", "ds_phieu_ht", "tai_tep", "tao_hoan", "tim_don_de_hoan", "xem_hoan",
+		"ds_phieu", "tai_tep", "tao_hoan", "tim_don_de_hoan", "xem_hoan",
 		"xuat_excel", "xuat_excel_phieu"],
 	# Cay kho bon chang, them 21/08/2026. `gan_kho_nguon` la hook validate
 	# cua Work Order nen KHONG whitelist.

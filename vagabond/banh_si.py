@@ -1552,7 +1552,15 @@ def them_quan(du_lieu, ma_lan_gui):
 
 @frappe.whitelist()
 def ds_dang_ky(trang_thai=""):
-	_kiem_quyen_sales()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("BSIKH", _kiem_quyen_sales)
+	if not set(QUYEN_SALES_SI) & _vai():
+		from vagabond.ncc import _cong_ty_doc
+		return _doc_ds_dang_ky(trang_thai, cong_ty=_cong_ty_doc(), chi_doc=True)
+	return _doc_ds_dang_ky(trang_thai)
+
+
+def _doc_ds_dang_ky(trang_thai="", cong_ty=None, chi_doc=False):
 	truong = ["name", "ten_quan", "mst", "sdt", "loai_hinh", "luong_tuan", "ghi_chu", "trang_thai", "khach", "xu_ly",
 		"creation", "luc_duyet", "nhu_cau"]
 	cho = TT_DK[0]
@@ -1580,6 +1588,8 @@ def ds_dang_ky(trang_thai=""):
 @frappe.whitelist()
 def tim_khach(tu_khoa=""):
 	"""Tìm khách có sẵn để gắn đăng ký (tên, mã, số điện thoại, MST)."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("BSIKH", _kiem_quyen_sales)
 	_kiem_quyen_sales()
 	tu = str(tu_khoa or "").strip()
 	loc = {"disabled": 0}
@@ -1670,7 +1680,15 @@ def tu_choi(name, ly_do=""):
 @frappe.whitelist()
 def ds_khach(tim=""):
 	"""Khách đã mở đặt sỉ trên web, kèm số món có giá riêng."""
-	_kiem_quyen_sales()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("BSIKH", _kiem_quyen_sales)
+	if not set(QUYEN_SALES_SI) & _vai():
+		from vagabond.ncc import _cong_ty_doc
+		return _doc_ds_khach(tim, cong_ty=_cong_ty_doc(), chi_doc=True)
+	return _doc_ds_khach(tim)
+
+
+def _doc_ds_khach(tim="", cong_ty=None, chi_doc=False):
 	loc = {"vgb_si_web": 1}
 	tu = str(tim or "").strip()
 	if tu:
@@ -1689,6 +1707,8 @@ def ds_khach(tim=""):
 		r["bac"] = gia_si.bac_cua_khach(r.name) or moi or ""
 		r.pop("vgb_si_bang_gia", None)
 		r["logo"] = logo_khach(r.pop("image", None))
+		if chi_doc and r["logo"]:
+			r["logo"] = _url_tep_khach(r.name, "logo")
 	return {"rows": rows}
 
 
@@ -1828,31 +1848,44 @@ def _anh_xa_si():
 		fields=["ma_si", "ma_goc"], limit_page_length=0)}
 
 
-def _lich_su_gia(khach, so_ngay=180):
+def _lich_su_gia(khach, so_ngay=180, cong_ty=None):
 	return frappe.db.sql(
 		"""select i.item_code, i.rate, s.posting_date as ngay, s.name as hoa_don
 		from `tabSales Invoice Item` i join `tabSales Invoice` s on s.name = i.parent
 		where s.docstatus = 1 and s.is_return = 0 and (s.customer = %s or s.vgb_khach_no = %s)
-		and s.posting_date >= %s and i.rate > 0""",
-		(khach, khach, frappe.utils.add_days(_hom_nay(), -so_ngay)), as_dict=True)
+		and s.posting_date >= %s and i.rate > 0""" + (" and s.company=%s" if cong_ty is not None else ""),
+		(khach, khach, frappe.utils.add_days(_hom_nay(), -so_ngay)) + ((cong_ty,) if cong_ty is not None else ()), as_dict=True)
 
 
 @frappe.whitelist()
 def bang_gia(khach):
 	"""Màn Giá riêng của một khách: giá đang áp và gợi ý giá đã trả gần nhất
 	(hoá đơn 180 ngày, mã sỉ BAWS gộp về mã gốc qua Anh Xa Ma Si)."""
-	_kiem_quyen_sales()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("BSIKH", _kiem_quyen_sales)
+	if not set(QUYEN_SALES_SI) & _vai():
+		from vagabond.ncc import _cong_ty_doc
+		return _doc_bang_gia(khach, cong_ty=_cong_ty_doc(), chi_doc=True)
+	return _doc_bang_gia(khach)
+
+
+def _doc_bang_gia(khach, cong_ty=None, chi_doc=False):
+	if chi_doc:
+		_kiem_khach_doc(khach)
 	kh = frappe.db.get_value("Customer", khach, ["name", "customer_name", "vgb_si_web", "vgb_si_cuoi_ky", "vgb_si_gpkd",
 		"vgb_si_sdt", "tax_id", "image"], as_dict=True)
 	if not kh:
 		frappe.throw("Không tìm thấy khách %s." % khach)
 	kh["logo"] = logo_khach(kh.pop("image", None))
+	if chi_doc:
+		kh["logo"] = _url_tep_khach(khach, "logo") if kh["logo"] else ""
+		kh["vgb_si_gpkd"] = _url_tep_khach(khach, "giay_phep") if kh.get("vgb_si_gpkd") else ""
 	gia = gia_cua_khach(khach)
 	from vagabond import gia_si
 
 	# Gợi ý bỏ qua món đã có giá hợp đồng và món đang ngừng bán; món chỉ có giá bảng vẫn gợi ý được.
 	ngung = _ds_ngung(khach)
-	goi_y = goi_y_gia(_lich_su_gia(khach), _anh_xa_si(),
+	goi_y = goi_y_gia(_lich_su_gia(khach, cong_ty=cong_ty) if chi_doc else _lich_su_gia(khach), _anh_xa_si(),
 		{m for m, v in gia.items() if v["nguon"] == gia_si.NGUON_HD} | {r["ma"] for r in ngung})
 	ten = {r.name: r for r in frappe.get_all("Item", filters={"name": ["in", [g["ma"] for g in goi_y] or ["__"]],
 		"disabled": 0, "is_sales_item": 1, "has_variants": 0}, fields=["name", "item_name", "image", "stock_uom"],
@@ -1862,9 +1895,14 @@ def bang_gia(khach):
 	bac = gia_si.bac_cua_khach(khach)
 	kh["nguoi"] = nguoi_dat_cua(khach, kh.get("vgb_si_sdt") or "")
 	moi = gia_si.bang_quan_moi()
+	if chi_doc:
+		for r in list(gia.values()) + goi_y + ngung:
+			if r.get("anh"):
+				ma = r.get("ma") or next((k for k, v in gia.items() if v is r), None)
+				r["anh"] = _url_tep_khach(khach, "mon", ma)
 	return {"khach": kh, "gia": [dict(v, ma=k) for k, v in sorted(gia.items(), key=lambda x: x[1]["ten"])],
 		"goi_y": goi_y, "bac": bac or "", "bang_moi": moi or "", "ds_bang": gia_si.ds_bang_chon(),
-		"hd": gia_si.hd_cua_khach(khach), "san": gia_si.bang_muc_san() or "", "san_mon": gia_si.san_tung_mon(),
+		"hd": _hd_khach_doc(khach) if chi_doc else gia_si.hd_cua_khach(khach), "san": gia_si.bang_muc_san() or "", "san_mon": gia_si.san_tung_mon(),
 		"ngung": ngung}
 
 
@@ -1881,6 +1919,8 @@ def _ds_ngung(khach):
 @frappe.whitelist()
 def tim_mon(tu_khoa=""):
 	"""Tìm món bán (không mẫu biến thể) để thêm giá riêng."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("BSIKH", _kiem_quyen_sales)
 	_kiem_quyen_sales()
 	tu = str(tu_khoa or "").strip()
 	loc = {"disabled": 0, "is_sales_item": 1, "has_variants": 0}
@@ -2004,8 +2044,9 @@ def quet():
 	si_van_don.quet()
 
 
-def _hoa_don_cua(ma, khoa=False):
-	return frappe.db.get_value(SI, {"custom_pancake_id": "%s-%s" % (TIEN_TO_MA, ma), "docstatus": ["<", 2]},
+def _hoa_don_cua(ma, khoa=False, cong_ty=None):
+	return frappe.db.get_value(SI, {"custom_pancake_id": "%s-%s" % (TIEN_TO_MA, ma), "docstatus": ["<", 2],
+		**({"company": cong_ty} if cong_ty is not None else {})},
 		["name", "docstatus", "due_date", "outstanding_amount"], as_dict=True, for_update=khoa)
 
 
@@ -2020,12 +2061,14 @@ def _phieu_giao_cua(so_name, khoa=False):
 		on i.parent = p.name where i.against_sales_order = %s and p.docstatus = 1""", (so_name,))
 
 
-def tom_tat(so_name, khoa=False):
+def tom_tat(so_name, khoa=False, cong_ty=None):
 	"""Một đơn sỉ cho trang khách và màn app. Mọi con số tính ở đây.
 
 	khoa=True: mọi phép đọc (phiếu đặt, phiếu thu, hoá đơn, dòng hàng) là đọc
 	hiện tại, dùng khi dựng phản hồi cho lần gửi lại sau khoá (Codex #531 vòng 3)."""
 	from vagabond.ung_truoc_don import con_phai_thu, ds_phieu
+	if cong_ty is not None and not frappe.db.exists(SO, {"name": so_name, "company": cong_ty, "vgb_si_ma": ["is", "set"]}):
+		frappe.throw("Đơn không thuộc công ty đang xem.", frappe.PermissionError)
 
 	so = frappe.db.get_value(SO, so_name, ["name", "docstatus", "customer", "customer_name", "delivery_date",
 		"transaction_date", "grand_total", "rounded_total", "net_total", "total_taxes_and_charges", "vgb_si_ma",
@@ -2033,8 +2076,8 @@ def tom_tat(so_name, khoa=False):
 		"vgb_si_ngay_lam"], as_dict=True, for_update=khoa)
 	tong = flt(so.rounded_total) or flt(so.grand_total)
 	tra_truoc = so.vgb_si_tt == PT_TRA_TRUOC
-	cac_phieu = ds_phieu(so_name, khoa) if tra_truoc else []
-	hd = _hoa_don_cua(so.vgb_si_ma, khoa)
+	cac_phieu = (ds_phieu(so_name, khoa, cong_ty=cong_ty) if cong_ty is not None else ds_phieu(so_name, khoa)) if tra_truoc else []
+	hd = _hoa_don_cua(so.vgb_si_ma, khoa, cong_ty=cong_ty) if cong_ty is not None else _hoa_don_cua(so.vgb_si_ma, khoa)
 	ma, nhan = xet_trang_thai(tra_truoc, tong, cac_phieu, bool(hd and int(hd.docstatus) == 1), int(so.docstatus) == 2)
 	don = json.loads(so.vgb_si_du_lieu or "{}")
 	dong = _hang_don(so_name, khoa)
@@ -2084,16 +2127,28 @@ def _logo_cac_khach(ds_khach):
 @frappe.whitelist()
 def ds_don(trang_thai_loc="", tim=""):
 	"""Đơn sỉ web theo ngày giao (30 ngày qua tới mọi ngày tới)."""
-	_kiem_quyen_xem()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("BSI", _kiem_quyen_xem)
+	if not set(QUYEN_XEM_SI) & _vai():
+		from vagabond.ncc import _cong_ty_doc
+		return _doc_ds_don(trang_thai_loc, tim, cong_ty=_cong_ty_doc(), chi_doc=True)
+	return _doc_ds_don(trang_thai_loc, tim)
+
+
+def _doc_ds_don(trang_thai_loc="", tim="", cong_ty=None, chi_doc=False):
 	tu = str(frappe.utils.add_days(_hom_nay(), -30))
 	from vagabond.ung_truoc_don import ten_don_man
 
-	ten = ten_don_man("vgb_si_ma", TIEN_TO_MA, tu)
+	ten = ten_don_man("vgb_si_ma", TIEN_TO_MA, tu, cong_ty=cong_ty) if chi_doc else ten_don_man("vgb_si_ma", TIEN_TO_MA, tu)
 	co_tien = _co_tien()
-	rows = [tom_tat(t) if co_tien else _an_tien(tom_tat(t)) for t in ten]
+	rows = [tom_tat(t, cong_ty=cong_ty) if chi_doc else tom_tat(t) for t in ten]
+	if not co_tien:
+		rows = [_an_tien(t) for t in rows]
 	logo = _logo_cac_khach([r.get("ma_khach") for r in rows])
 	for r in rows:
 		r["logo"] = logo.get(r.get("ma_khach"), "")
+		if chi_doc:
+			_anh_don_doc(r)
 	dem = {k: 0 for k, _ in TRANG_THAI}
 	for r in rows:
 		dem[r["trang_thai"]] = dem.get(r["trang_thai"], 0) + 1
@@ -2113,9 +2168,23 @@ def _la_ke_toan():
 
 @frappe.whitelist()
 def xem_don(name):
-	_kiem_quyen_xem()
-	t = tom_tat(name)
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("BSI", _kiem_quyen_xem)
+	if not set(QUYEN_XEM_SI) & _vai():
+		from vagabond.ncc import _cong_ty_doc
+		return _doc_xem_don(name, cong_ty=_cong_ty_doc(), chi_doc=True)
+	return _doc_xem_don(name)
+
+
+def _doc_xem_don(name, cong_ty=None, chi_doc=False):
+	if chi_doc:
+		from vagabond.ung_truoc_don import ten_don_man
+		if name not in ten_don_man("vgb_si_ma", TIEN_TO_MA, str(frappe.utils.add_days(_hom_nay(), -30)), cong_ty=cong_ty):
+			frappe.throw("Đơn không thuộc danh sách đang xem.", frappe.PermissionError)
+	t = tom_tat(name, cong_ty=cong_ty) if chi_doc else tom_tat(name)
 	t["logo"] = _logo_cac_khach([t.get("ma_khach")]).get(t.get("ma_khach"), "")
+	if chi_doc:
+		_anh_don_doc(t)
 	if _co_tien():
 		t["giao"], t["van_don"] = si_van_don.giao_cua_don(t["ma_khach"], si_van_don._du_lieu(name)), si_van_don.cua_don(name)
 	if not _co_tien():
@@ -2488,3 +2557,96 @@ def mien_so_nguon(doc):
 	ma_cua_so = {r.name: r.vgb_si_ma for r in frappe.get_all(SO, filters={"name": ["in", co or ["__"]]},
 		fields=["name", "vgb_si_ma"], limit_page_length=0)} if co else {}
 	return la_hoa_don_si_web(pt, ma, ds, ma_cua_so)
+
+
+def _kiem_khach_doc(khach):
+	# Customer và đăng ký sỉ là danh mục dùng chung, không có cột công ty.
+	if not (frappe.db.exists("Customer", {"name": khach, "vgb_si_web": 1}) or
+		frappe.db.exists(DT_DK, {"khach": khach})):
+		frappe.throw("Khách không thuộc danh sách đang xem.", frappe.PermissionError)
+
+
+def _url_tep_khach(khach, loai, name=None):
+	from urllib.parse import urlencode
+	return "/api/method/vagabond.banh_si.tai_tep_khach?" + urlencode(dict(khach=khach, loai=loai, name=name or ""))
+
+
+def _hd_khach_doc(khach):
+	from vagabond import gia_si
+	rows = gia_si.hd_cua_khach(khach)
+	for r in rows:
+		if r.tep:
+			r.tep = _url_tep_khach(khach, "hop_dong", r.name)
+	return rows
+
+
+@frappe.whitelist()
+def tai_tep_khach(khach, loai, name=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	from vagabond import gia_si
+	kiem_doc_o("BSIKH", _kiem_quyen_sales)
+	_kiem_khach_doc(khach)
+	dt, ma = "Customer", khach
+	if loai == "hop_dong":
+		rows = gia_si.hd_cua_khach(khach)
+		r = next((r for r in rows if r.name == name), None)
+		if not r:
+			frappe.throw("Hợp đồng không thuộc khách đang xem.", frappe.PermissionError)
+		dt, ma, url = gia_si.DT_HD, name, r.tep
+	elif loai == "mon":
+		from vagabond.ncc import _cong_ty_doc
+		d = _doc_bang_gia(khach, cong_ty=_cong_ty_doc(), chi_doc=True)
+		if name not in {r["ma"] for k in ("gia", "goi_y", "ngung") for r in d[k]}:
+			frappe.throw("Món không thuộc bảng giá đang xem.", frappe.PermissionError)
+		dt, ma = "Item", name
+		url = frappe.db.get_value(dt, ma, "image")
+	elif loai in ("logo", "giay_phep"):
+		url = frappe.db.get_value(dt, ma, "image" if loai == "logo" else O_GPKD)
+	else:
+		frappe.throw("Loại tệp không thuộc khách đang xem.", frappe.PermissionError)
+	_doc_tep_quan_he(dt, ma, url)
+
+
+def _file_tep_quan_he(dt, ma, url):
+	if not url or not str(url).startswith(("/files/", "/private/files/")):
+		frappe.throw("Chưa có tệp hợp lệ.", frappe.PermissionError)
+	ten = frappe.db.get_value("File", {"file_url": url, "attached_to_doctype": dt, "attached_to_name": ma}, "name")
+	if not ten:
+		frappe.throw("Tệp chưa gắn đúng hồ sơ đang xem.", frappe.PermissionError)
+	f = frappe.get_doc("File", ten)
+	if f.attached_to_doctype != dt or f.attached_to_name != ma or f.file_url != url:
+		frappe.throw("Tệp không thuộc hồ sơ đang xem.", frappe.PermissionError)
+	return f
+
+
+def _doc_tep_quan_he(dt, ma, url):
+	f = _file_tep_quan_he(dt, ma, url)
+	frappe.local.response.update(filename=f.file_name, filecontent=f.get_content(), type="download",
+		display_content_as="inline" if str(f.file_name).lower().endswith((".png", ".jpg", ".jpeg", ".webp", ".gif")) else "attachment")
+
+
+def _anh_don_doc(d):
+	from urllib.parse import urlencode
+	def url(mon=None):
+		return "/api/method/vagabond.banh_si.anh_don?" + urlencode(dict(name=d["name"], mon=mon or ""))
+	if d.get("logo"):
+		d["logo"] = url()
+	for r in d.get("dong") or []:
+		if r.get("anh"):
+			r["anh"] = url(r["ma"])
+
+
+@frappe.whitelist()
+def anh_don(name, mon=""):
+	from vagabond.quyen_vao import kiem_doc_o
+	from vagabond.ncc import _cong_ty_doc
+	kiem_doc_o("BSI", _kiem_quyen_xem)
+	ct = _cong_ty_doc() if not set(QUYEN_XEM_SI) & _vai() else None
+	d = _doc_xem_don(name, cong_ty=ct, chi_doc=ct is not None)
+	if mon:
+		if mon not in {r["ma"] for r in d.get("dong") or []}:
+			frappe.throw("Món không thuộc đơn đang xem.", frappe.PermissionError)
+		dt, ma = "Item", mon
+	else:
+		dt, ma = "Customer", d.get("ma_khach")
+	_doc_tep_quan_he(dt, ma, frappe.db.get_value(dt, ma, "image"))

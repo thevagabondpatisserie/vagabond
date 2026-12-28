@@ -282,7 +282,8 @@ def _doc_si(tu, den):
 	from vagabond.si_van_don import can_van_don, chua_toi
 
 	ra = []
-	for r in banh_si.ds_don().get("rows") or []:
+	banh_si._kiem_quyen_xem()
+	for r in banh_si._doc_ds_don().get("rows") or []:
 		# v770: đơn sỉ xếp theo ngày đang hẹn (ngày chốt, hoặc ngày khách muốn khi
 		# chưa chốt) và ghi rõ trạng thái lịch khi chưa chốt.
 		ngay = r.get("ngay_hen") or r.get("ngay")

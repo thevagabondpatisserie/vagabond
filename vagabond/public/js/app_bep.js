@@ -26653,6 +26653,7 @@ function hdChipDong(r) {
 }
 
 async function scrHopDong() {
+  if (qvChan('HDG')) return;
   frame('Hợp đồng Event', '<div class="emp"><div class="e1">⏳</div><div>Đang tải hợp đồng...</div></div>');
   var kq;
   try { kq = await api('vagabond.hop_dong.danh_sach', hdLoc ? { trang_thai: hdLoc } : {}); }
@@ -26707,7 +26708,7 @@ async function scrHopDong() {
       '<div style="margin-top:4px">' + hdChipDong(r) + '</div></div></div>';
   });
   html += '</div>';
-  var b = frame('Hợp đồng Event', html, { action: '➕', onAction: function () { go(scrHdTao); } });
+  var b = frame('Hợp đồng Event', html, kq.chi_doc ? {} : { action: '➕', onAction: function () { go(scrHdTao); } });
   b.addEventListener('click', function (e) {
     var c = e.target.closest('[data-hdchip]');
     if (c) {
@@ -26723,6 +26724,7 @@ async function scrHopDong() {
 }
 
 async function scrHdView(name) {
+  if (qvChan('HDG')) return;
   frame('Chi tiết hợp đồng', '<div class="emp"><div class="e1">⏳</div></div>');
   var d;
   try { d = await api('vagabond.hop_dong.chi_tiet', { name: name }); }
@@ -26800,6 +26802,12 @@ async function scrHdView(name) {
   html += hdKhoiThuTien(hd, d);
   html += hdKhoiLichSu(d);
   var b = frame('Chi tiết hợp đồng', html, { footer: '<button class="btn" id="hdGan">🔗 Gắn hoá đơn vào hợp đồng</button>' });
+  if (d.chi_doc) {
+    b.querySelectorAll('button,input[type="file"]').forEach(function (el) {
+      if (['hdXem','hdPdf','hdTaiChot','hdLichSu'].indexOf(el.id) < 0) { el.disabled = true; el.style.display = 'none'; }
+    });
+    var gan = document.getElementById('hdGan'); if (gan) { gan.disabled = true; gan.style.display = 'none'; }
+  }
   hdGanNutThuTien(hd, d);
   var nXem = document.getElementById('hdXem');
   if (nXem) nXem.onclick = async function () {
@@ -26883,7 +26891,7 @@ async function scrHdView(name) {
      chữ đó trên số hoá đơn, tên khách, tên và mã số thuế trên hoá đơn VAT. */
   document.getElementById('hdGan').onclick = function () { hdGanHoaDon(name, hd, ''); };
   b.addEventListener('click', function (e) {
-    var r = e.target.closest('[data-si]'); if (!r) return;
+    var r = e.target.closest('[data-si]'); if (!r || d.chi_doc) return;
     var nm = r.getAttribute('data-si');
     sheet('Hoá đơn ' + nm, [
       { value: 'xem', label: 'Xem chi tiết hoá đơn', icon: '👁️' },
@@ -30824,6 +30832,7 @@ async function scrHdGhiSo(name) {
 
 /* ---------------- MAN MOT PHIEU DA LAP ---------------- */
 async function scrHdPhieu(ma) {
+  if (qvChan('HDG')) return;
   frame('Phiếu ' + ma, '<div class="emp"><div class="e1">⏳</div></div>');
   var d;
   try { d = await api('vagabond.thu_hop_dong.xem_phieu', { name: ma }); }
@@ -30883,6 +30892,7 @@ async function scrHdPhieu(ma) {
       toast('Đã tải ' + fl.ten_file, 4200);
     } catch (e) { busy(false); baoTin(errMsg(e) || 'Không xuất được PDF'); }
   };
+  if (d.chi_doc) { document.getElementById('hdPhMail').remove(); return; }
   document.getElementById('hdPhMail').onclick = async function () {
     var toi = await hoiNhap('Gửi phiếu tới email nào?', d.email || '');
     if (!toi) return;
@@ -30897,6 +30907,7 @@ async function scrHdPhieu(ma) {
 }
 
 function hdKhoiThuTien(hd, d) {
+  if (d.chi_doc) return '<div class="card" id="hdPhieuDs"></div>';
   var duoc = hdThuDuoc(hd);
   var o = '<div class="sec">Thu tiền và ghi sổ</div><div class="card" style="padding:12px 14px">';
   if (!duoc) {
@@ -31700,6 +31711,7 @@ async function vdDongBoNgay(ngay) {
 }
 
 async function scrVdCod() {
+  if (qvChan('DSCOD')) return;
   frame('Đối soát COD', '<div class="emp"><div class="e1">⏳</div></div>');
   var conMan = vgbManNay(scrVdCod);
   var ng = vdNgay || today();
@@ -33574,6 +33586,7 @@ function paThangChu(t) {
 }
 
 async function scrVdPhiApp() {
+  if (qvChan('PHIAPP')) return;
   frame('Phí giao hàng book app', '<div class="emp"><div class="e1">⏳</div><div>Đang cộng phí giao...</div></div>');
   var conMan = vgbManNay(scrVdPhiApp);
   var kq;
@@ -33708,6 +33721,7 @@ async function scrVdPhiApp() {
 }
 
 async function paChiTiet(thang, app) {
+  if (qvChan('PHIAPP')) return;
   /* Mot thang la mot khoang ngay tron: lay ngay dau va ngay cuoi cua thang do
      roi hoi may chu, khong cat tu bang dang hien - bang chi giu con so gop. */
   var y = +String(thang).slice(0, 4), m = +String(thang).slice(5, 7);
@@ -53494,6 +53508,7 @@ async function scrTimGiaoDich(maHoSo, soTien) {
 var cbNgay = 7, cbLoai = null;
 
 async function scrCanhBaoTT() {
+  if (qvChan('CBTT')) return;
   frame('Cảnh báo thanh toán', '<div class="emp"><div class="e1">⏳</div><div>Đang soát hoá đơn...</div></div>');
   var conMan = vgbManNay(scrCanhBaoTT);
   var d;
@@ -53553,7 +53568,7 @@ async function scrCanhBaoTT() {
     el.onclick = function () { cbLoai = el.getAttribute('data-cbl') || null; go(scrCanhBaoTT, true); };
   });
   b.addEventListener('click', function (e) {
-    var r = e.target.closest('[data-cbhd]'); if (!r) return;
+    var r = e.target.closest('[data-cbhd]'); if (!r || !(isSales() || vdLaKeToan())) return;
     go(function () { return scrDsView(r.getAttribute('data-cbhd'), true); });
   });
 }
@@ -54666,6 +54681,7 @@ async function vgbChonMon(o) {
 
 /* ---------- Cua vao: Quan ly hop dong mua ban ---------- */
 async function scrHopDongHub() {
+  if (qvChan('HDG')) return;
   frame('Quản lý hợp đồng mua bán', '<div class="emp"><div class="e1">⏳</div><div>Đang đếm...</div></div>');
   var conMan = vgbManNay(scrHopDongHub);
   var dem = {}, shd = 0, stv = 0, smau = 0;
@@ -54712,6 +54728,7 @@ async function scrHopDongHub() {
 /* ---------- Danh sach bao gia: chip loc theo viec can lam ---------- */
 var bgLoc = null, bgTT = null, bgTim = '', bgBanCu = 0;
 async function scrBaoGia() {
+  if (qvChan('HDG')) return;
   frame('Báo giá', '<div class="emp"><div class="e1">⏳</div><div>Đang tải báo giá...</div></div>');
   var kq, ci;
   try {
@@ -54780,6 +54797,7 @@ async function scrBaoGia() {
 
 /* ---------- Xem mot to ---------- */
 async function scrBgXem(name) {
+  if (qvChan('HDG')) return;
   frame('Báo giá', '<div class="emp"><div class="e1">⏳</div></div>');
   var d, ci, ls;
   try {
@@ -55839,9 +55857,11 @@ async function bgMoiHoi() {
 
 /* ---------- Mau bao gia ---------- */
 async function scrMauBg() {
+  if (qvChan('HDG')) return;
+  await bgCaiDat();
   frame('Mẫu báo giá', '<div class="emp"><div class="e1">⏳</div></div>');
   var ds;
-  try { ds = await api('vagabond.bao_gia.mau_ds', {}); }
+  try { ds = await api('vagabond.bao_gia.mau_ds', {}); ds = ds.ds || ds; }
   catch (e) { frame('Mẫu báo giá', '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || 'Không tải được') + '</div></div>'); return; }
   var html = '<div class="card" style="padding:12px 14px;font-size:13.5px;color:#6b7280;line-height:1.65">' +
     'Mẫu giữ sẵn câu chữ, điều khoản, quy trình vận hành, dịch vụ thêm và cả các dòng sản phẩm. ' +
@@ -55858,7 +55878,7 @@ async function scrMauBg() {
   html += '</div>';
   var b = frame('Mẫu báo giá', html);
   b.addEventListener('click', function (e) {
-    var r = e.target.closest('[data-m]'); if (!r) return;
+    var r = e.target.closest('[data-m]'); if (!r || !BG_CAI || !BG_CAI.duoc_sua) return;
     var nm = r.getAttribute('data-m');
     var ten = (ds.filter(function (x) { return x.name === nm; })[0] || {}).ten_mau || nm;
     sheet('Mẫu ' + ten, [
@@ -56480,6 +56500,7 @@ async function bgLuu(raPdf) {
 /* ---------- Thu vien bao gia ---------- */
 var tvLoai = null, tvTay = null;
 async function scrThuVien() {
+  if (qvChan('HDG')) return;
   frame('Thư viện báo giá', '<div class="emp"><div class="e1">⏳</div></div>');
   var kq, ci;
   try { ci = await bgCaiDat(); kq = await api('vagabond.bao_gia.tv_danh_sach', tvLoai ? { loai: tvLoai } : {}); }
@@ -56524,6 +56545,7 @@ function tvDoc() {
 }
 
 async function scrTvSua(name) {
+  if (qvChan('HDG')) return;
   if (!tvTay) {
     if (name) {
       busy(true);
@@ -56568,6 +56590,8 @@ async function scrTvSua(name) {
   if (d.name) chan = '<button class="btn dg" id="tvXoa" style="margin:0;flex:1">Xoá</button>' + chan;
   var b = frame(d.name ? 'Sửa mục thư viện' : 'Thêm vào thư viện', html, { footer: '<div style="display:flex;gap:8px">' + chan + '</div>' });
 
+  var tvQuyen = await bgCaiDat();
+  if (!tvQuyen.duoc_sua) { document.querySelectorAll('#tvLuu,#tvXoa,#tvTai,#tvAnh,#tvDich').forEach(function(el){el.remove();}); b.querySelectorAll('input,textarea,button').forEach(function(el){el.disabled=true;}); return; }
   b.addEventListener('click', async function (e) {
     var el;
     if ((el = e.target.closest('[data-tvk]'))) { tvDoc(); tvTay.loai = el.getAttribute('data-tvk'); return go(function () { return scrTvSua(name); }, true); }
@@ -56631,6 +56655,8 @@ async function scrTvSua(name) {
 /* ---------- Cai dat cau chu khung to ---------- */
 var cdTay = null;
 async function scrBgCaiDat() {
+  if (qvChan('HDG')) return;
+  var quyenCd = await bgCaiDat();
   if (!cdTay) {
     busy(true);
     try { cdTay = await api('vagabond.bao_gia.cd_doc', {}); busy(false); }
@@ -56658,6 +56684,7 @@ async function scrBgCaiDat() {
     '<div ' + BGNHAN + '>Chính sách huỷ và thay đổi</div>' + ota('chinh_sach_huy_vi', d.chinh_sach_huy_vi, 4) + ota('chinh_sach_huy_en', d.chinh_sach_huy_en, 4) +
     '<div ' + BGNHAN + '>Lưu ý</div>' + ota('luu_y_vi', d.luu_y_vi, 3) + ota('luu_y_en', d.luu_y_en, 3) + '</div>';
   frame('Câu chữ khung tờ báo giá', html, { footer: '<button class="btn" id="cdLuu">Lưu cài đặt</button>' });
+  if (!quyenCd.duoc_sua) { document.getElementById('cdLuu').remove(); document.querySelectorAll('[id^=cd_]').forEach(function(el){el.disabled=true;}); return; }
   document.getElementById('cdLuu').onclick = async function () {
     var g = function (id) { var el = document.getElementById('cd_' + id); return el ? el.value : undefined; };
     var o = {};
@@ -66619,6 +66646,7 @@ function phDay(r, buoc) {
 }
 
 async function scrPhieuHoanHuy() {
+  if (qvChan('PHHUY')) return;
   frame('Danh sách phiếu hoàn tiền', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc danh sách...</div></div>');
   var conMan = vgbManNay(scrPhieuHoanHuy);
   var kq;
@@ -66706,6 +66734,7 @@ async function scrPhieuHoanHuy() {
     '<button class="btn gh" data-phb="don" style="flex:1">↩️ Đơn đã huỷ</button>' +
     '<button class="btn gh" data-phb="excel" style="flex:1">📄 Xuất Excel</button></div>';
 
+  if (!isSales() && !vdLaKeToan()) foot = '<button class="btn gh" data-phb="excel">📄 Xuất Excel</button>';
   if (!conMan()) return;
   frame('Danh sách phiếu hoàn tiền', html, { footer: foot });
   var o = document.getElementById('phTim');
@@ -78484,6 +78513,7 @@ function dsckChip(r) {
 }
 
 async function scrDoiSoatCk() {
+  if (qvChan('DSCK')) return;
   var tieuDe = 'Đối soát chuyển khoản';
   if (!dsckNgay) dsckNgay = today();
   frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc bill chuyển khoản...</div></div>');
@@ -78555,7 +78585,7 @@ async function scrDoiSoatCk() {
       (r.khach ? '<div style="font-size:12.5px;color:#475467;margin-top:1px">👤 ' + h(r.khach) + '</div>' : '') +
       '<div>' + dsckChip(r) + '</div></div>' +
       '<div style="text-align:right"><b style="white-space:nowrap">' + money(r.tong) + '</b>' +
-      (r.tt !== 'du' ? '<div style="font-size:12px;color:#0d9488;font-weight:700;margin-top:3px">Dò tiền &#8250;</div>' : '') +
+      (coQuyenDsck() && r.tt !== 'du' ? '<div style="font-size:12px;color:#0d9488;font-weight:700;margin-top:3px">Dò tiền &#8250;</div>' : '') +
       '</div></div>';
   });
   html += '</div>';
@@ -78584,7 +78614,7 @@ async function scrDoiSoatCk() {
   than.querySelectorAll('[data-dsckmo]').forEach(function (d) {
     d.onclick = function () {
       var r = ds[+d.getAttribute('data-dsckmo')];
-      if (!r) return;
+      if (!r || !coQuyenDsck()) return;
       /* v646: gửi mã điểm (Sales Online không có quầy) để bảng Dò tiền soi đúng
          tài khoản của điểm; chưa rõ điểm thì để máy chủ tự đoán theo bill. */
       var dq = dsckDiemDong(r);
@@ -86056,8 +86086,9 @@ function bsiVeDs(kq) {
 }
 
 async function scrDonSiWeb() {
+  if (qvChan('BSI')) return;
   var tieuDe = 'Đơn sỉ web';
-  if (!coQuyenBsiXem()) {
+  if (!qvCo('BSI', coQuyenBsiXem())) {
     frame(tieuDe, '<div class="emp"><div class="e1">🔒</div><div>Màn này mở cho Sales, cửa hàng, kho, bếp, kế toán và giám đốc.</div></div>');
     return;
   }
@@ -86317,8 +86348,9 @@ function bsiNutChinh(r) {
 }
 
 async function scrDonSiWebCt() {
+  if (qvChan('BSI')) return;
   var tieuDe = 'Chi tiết đơn sỉ web';
-  if (!coQuyenBsiXem() || !bsiMo) { go(scrDonSiWeb, true); return; }
+  if (!qvCo('BSI', coQuyenBsiXem()) || !bsiMo) { go(scrDonSiWeb, true); return; }
   frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc đơn...</div></div>');
   var r;
   try { r = await api('vagabond.banh_si.xem_don', { name: bsiMo }); }
@@ -86647,8 +86679,9 @@ function bsiSheetTuChoi(r) {
 }
 
 async function scrKhachSiWeb() {
+  if (qvChan('BSIKH')) return;
   var tieuDe = 'Khách sỉ web';
-  if (!coQuyenBsiSales()) {
+  if (!qvCo('BSIKH', coQuyenBsiSales())) {
     frame(tieuDe, '<div class="emp"><div class="e1">🔒</div><div>Màn này mở cho Sales và giám đốc.</div></div>');
     return;
   }
@@ -86679,7 +86712,7 @@ async function scrKhachSiWeb() {
   }
   if (!conMan()) return;
   var than = frame(tieuDe, (typeof vgbCapMan === 'function' ? vgbCapMan('BSIKH') : '') + html,
-    { footer: '<button class="btn" id="bsiThemQuan" style="margin:0">＋ Thêm quán</button>' });
+    { footer: coQuyenBsiSales() ? '<button class="btn" id="bsiThemQuan" style="margin:0">＋ Thêm quán</button>' : '' });
   var nutThem = document.getElementById('bsiThemQuan');
   if (nutThem) nutThem.onclick = bsiSheetThemQuan;
   dsCongCuNoi(than, cc, function (ho, k) {
@@ -86692,7 +86725,7 @@ async function scrKhachSiWeb() {
     var t = e.target.closest('[data-bsidk]');
     if (t) {
       var r = (dk.rows || []).filter(function (x) { return x.name === t.getAttribute('data-bsidk'); })[0];
-      if (r && r.trang_thai === 'Chờ duyệt') bsiSheetDuyet(r);
+      if (r && r.trang_thai === 'Chờ duyệt' && coQuyenBsiSales()) bsiSheetDuyet(r);
       else if (r && r.khach) { bsiKhMo = r.khach; go(scrGiaSi); }
       return;
     }
@@ -86829,8 +86862,9 @@ function bsiGanTim(than, id, idRong, ds, thuocTinh) {
 }
 
 async function scrGiaSi() {
+  if (qvChan('BSIKH')) return;
   var tieuDe = 'Giá khách sỉ';
-  if (!coQuyenBsiSales() || !bsiKhMo) { go(scrKhachSiWeb, true); return; }
+  if (!qvCo('BSIKH', coQuyenBsiSales()) || !bsiKhMo) { go(scrKhachSiWeb, true); return; }
   frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc giá của quán...</div></div>');
   var kq;
   try { kq = await api('vagabond.banh_si.bang_gia', { khach: bsiKhMo }); }
@@ -86891,13 +86925,20 @@ async function scrGiaSi() {
           '<span style="font-size:14px;color:#0369a1;font-weight:700">' + money(g.gia) + 'đ ›</span></div>';
       }).join('') + '</div>';
   }
-  var than = frame(tieuDe, html, { footer: '<button class="btn" id="bsiThemMon" style="margin:0">+ Thêm giá hợp đồng</button>' });
-  document.getElementById('bsiThemMon').onclick = function () { bsiSheetThemMon(k.name); };
+  var than = frame(tieuDe, html, { footer: coQuyenBsiSales() ? '<button class="btn" id="bsiThemMon" style="margin:0">+ Thêm giá hợp đồng</button>' : '' });
+  if (document.getElementById('bsiThemMon')) document.getElementById('bsiThemMon').onclick = function () { bsiSheetThemMon(k.name); };
   /* Ô tìm cho từng danh sách món (Codex PR 851, PR 863): giá đang trả, món đã ngừng bán, gợi ý. */
   bsiGanTim(than, 'bsiGiaTim', 'bsiGiaRong', gia, 'data-bsigiamon');
   bsiGanTim(than, 'bsiNgungTim', 'bsiNgungRong', ngung, 'data-bsingungmon');
   bsiGanTim(than, 'bsiGoiYTim', 'bsiGoiYRong', goiY, 'data-bsigoiy');
+  if (!coQuyenBsiSales()) {
+    than.querySelectorAll('[data-bsict],[data-bsibac],[data-bsisdt],[data-bsibanlai]').forEach(function (el) { el.disabled = true; });
+  }
   than.addEventListener('click', async function (e) {
+    if (!coQuyenBsiSales()) {
+      if (e.target.closest('[data-bsigpkd]') && k.vgb_si_gpkd) window.open(k.vgb_si_gpkd, '_blank', 'noopener');
+      return;
+    }
     var t = e.target.closest('[data-bsict]');
     if (t) {
       var la = t.getAttribute('data-bsict') === 'web';

@@ -847,7 +847,7 @@ def thu_ht_san_pham():
             nen.la('che tài khoản khách',kq['ds'][0]['so_tk'],'')
             # Hai danh sách dùng SQL thật; trường quầy có thể chưa cài ở site thử.
             with patch.object(don_huy,'diem_cua_phieu',return_value='DIEM-THU'):
-                nen.la('điểm tính ra, không ghi',don_huy.ds_phieu_ht()['dong'][0]['diem_ban'],'DIEM-THU')
+                nen.la('điểm tính ra, không ghi',don_huy._doc_ds_phieu(cong_ty=tag+"-A", chi_doc=True)['dong'][0]['diem_ban'],'DIEM-THU')
             _chi_mua_chan(ht.chi_tiet_ht,tag+'-B')
             _chi_mua_chan(ht.chi_tiet_ht,tron.name)
             _chi_mua_chan(ht.tu_choi,tag+'-A','Thử từ chối')

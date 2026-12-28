@@ -246,7 +246,7 @@ def _vao(bang, vai=("Sales User",), mac_dinh="", tkr=None, si=None, cht=None):
 
 	b = Bang(bang)
 	tkr_mod = types.SimpleNamespace(ds_don=tkr or (lambda: {"rows": []}), QUYEN_TKR=("Sales User",))
-	si_mod = types.SimpleNamespace(ds_don=si or (lambda: {"rows": []}), QUYEN_XEM_SI=("Sales User",))
+	si_mod = types.SimpleNamespace(_doc_ds_don=si or (lambda: {"rows": []}), _kiem_quyen_xem=lambda: None, QUYEN_XEM_SI=("Sales User",))
 	db = types.ModuleType("vagabond.diem_ban")
 	db.ds = lambda chi_bat=False: [dict(d, bat=1) for d in DIEM]
 	db.diem_cua_nguoi = lambda ds, u: ["TCV"]

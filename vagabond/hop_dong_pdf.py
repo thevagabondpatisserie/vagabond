@@ -317,8 +317,21 @@ def _bao_gia_theo_hop_dong(bg, d):
 
 @frappe.whitelist()
 def chi_tiet(name):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDG", _quyen)
+	if not QUYEN_DOC_HDG & set(frappe.get_roles()):
+		from vagabond.ncc import _cong_ty_doc
+		return _doc_chi_tiet(name, cong_ty=_cong_ty_doc(), chi_doc=True)
+	return _doc_chi_tiet(name)
+
+
+def _doc_chi_tiet(name, cong_ty=None, chi_doc=False):
 	"""Mot hop dong, du thu de man hinh ve va de dung to PDF."""
-	_quyen()
+	if not chi_doc:
+		_quyen()
+	if chi_doc:
+		from vagabond.hop_dong import _kiem_doc_hdg
+		_kiem_doc_hdg(name, cong_ty)
 	if not frappe.db.exists(DT, name):
 		frappe.throw("Không tìm thấy hợp đồng %s. Anh chị vui lòng mở lại danh sách." % name)
 	d = frappe.get_doc(DT, name).as_dict()
@@ -326,12 +339,21 @@ def chi_tiet(name):
 		if k.startswith("_"):
 			d.pop(k, None)
 	d["ben_b"] = _ben_b()
+	if chi_doc:
+		d["ben_b"]["ngan_hang"] = ""
+		from vagabond.hop_dong import _url_tep_hdg
+		for f in ("phu_luc_scan", "tep_hop_dong_chot"):
+			if d.get(f):
+				d[f] = _url_tep_hdg(name, f)
 	d["so_goi_y"] = so_hop_dong(d.get("ngay_ky") or nowdate(), d.get("ten_khach") or "")
 	dot1, dot2 = chia_hai_dot(d.get("gia_tri"), d.get("dat_coc_pt"))
 	d["tien_dot1"] = dot1
 	d["tien_dot2"] = dot2
 	d["dong_bao_gia"] = []
 	if d.get("bao_gia") and frappe.db.exists(DT_BG, d["bao_gia"]):
+		if chi_doc:
+			from vagabond.bao_gia import _kiem_doc_hdg as kiem_bao_gia
+			kiem_bao_gia(d["bao_gia"], cong_ty)
 		bg = _bao_gia_theo_hop_dong(frappe.get_doc(DT_BG, d["bao_gia"]), d)
 		d["dong_bao_gia"] = [
 			{
@@ -662,9 +684,9 @@ def _gach(vi, en):
 	)
 
 
-def _html(name):
+def _html(name, cong_ty=None, chi_doc=False):
 	"""To hop dong mua ban hang hoa song ngu, cau truc hanh chinh Viet Nam."""
-	d = chi_tiet(name)
+	d = _doc_chi_tiet(name, cong_ty=cong_ty, chi_doc=True) if chi_doc else _doc_chi_tiet(name)
 	b = dict(d["ben_b"])
 	# O "Dai dien" cua khoi thong tin Ben B phai la NGUOI KY, khong phai o
 	# "dai dien" khai trong Cai dat bao gia.
@@ -1056,13 +1078,30 @@ def _so_chu(n):
 
 @frappe.whitelist()
 def xem_truoc(name):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDG", _quyen)
+	if not QUYEN_DOC_HDG & set(frappe.get_roles()):
+		from vagabond.ncc import _cong_ty_doc
+		return _doc_xem_truoc(name, cong_ty=_cong_ty_doc(), chi_doc=True)
+	return _doc_xem_truoc(name)
+
+
+def _doc_xem_truoc(name, cong_ty=None, chi_doc=False):
 	"""HTML to hop dong, de xem tren app truoc khi xuat PDF."""
-	_quyen()
-	return _html(name)
+	if not chi_doc:
+		_quyen()
+	return _html(name, cong_ty=cong_ty, chi_doc=True) if chi_doc else _html(name)
 
 
 @frappe.whitelist()
 def _anh_data(url):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDG", _quyen)
+	_quyen()
+	return _doc_anh_data(url)
+
+
+def _doc_anh_data(url):
 	"""Doc mot tep dinh kem thanh chuoi data: de nhung thang vao HTML.
 
 	wkhtmltopdf khong tai duoc anh qua duong dan noi bo cua site (no chay o
@@ -1091,7 +1130,7 @@ def _anh_data(url):
 		return "", ""
 
 
-def _khoi_phu_luc(name, so_hd):
+def _khoi_phu_luc(name, so_hd, cong_ty=None, chi_doc=False):
 	"""Trang Phu luc 01. Uu tien BAN DA KY do Sales tai len.
 
 	Anh Viet 18/08/2026: "Bao gia dinh kem lam phu luc phai la ban da duoc
@@ -1105,6 +1144,9 @@ def _khoi_phu_luc(name, so_hd):
 	qua email va chua ky giay. Nhung to nao dung ban tu dung thi phai NOI RO
 	tren trang phu luc, de nguoi doc biet day chua phai ban co chu ky.
 	"""
+	if chi_doc:
+		from vagabond.hop_dong import _kiem_doc_hdg
+		_kiem_doc_hdg(name, cong_ty)
 	tep = frappe.db.get_value(DT, name, "phu_luc_scan")
 	bg = frappe.db.get_value(DT, name, "bao_gia")
 	dau = (
@@ -1116,7 +1158,14 @@ def _khoi_phu_luc(name, so_hd):
 	)
 
 	if tep:
-		kieu, b64 = _anh_data(tep)
+		if chi_doc:
+			import mimetypes
+			from vagabond.banh_si import _file_tep_quan_he
+			f = _file_tep_quan_he(DT, name, tep)
+			kieu = mimetypes.guess_type(f.file_name)[0] or "application/octet-stream"
+			b64 = base64.b64encode(f.get_content()).decode()
+		else:
+			kieu, b64 = _doc_anh_data(tep)
 		ghi = (
 			'<div style="font-family:%s;text-align:center;font-size:11.5px;margin:0 0 12px">'
 			"Bản báo giá đã được hai Bên xác nhận, là bộ phận không tách rời của "
@@ -1143,6 +1192,8 @@ def _khoi_phu_luc(name, so_hd):
 
 	if bg and frappe.db.exists(DT_BG, bg):
 		from vagabond import bao_gia as mod_bg
+		if chi_doc:
+			mod_bg._kiem_doc_hdg(bg, cong_ty)
 
 		return dau + (
 			'<div style="font-family:%s;text-align:center;font-size:11.5px;margin:0 0 4px">'
@@ -1155,19 +1206,32 @@ def _khoi_phu_luc(name, so_hd):
 		) + mod_bg._html(d=dict(mod_bg._goi(_bao_gia_theo_hop_dong(
 			frappe.get_doc(DT_BG, bg),
 			frappe.db.get_value(DT, name, ["gia_tri", "ngay_su_kien", "ngay_ky"], as_dict=True),
-		)), name=bg))
+		)), name=bg), **(dict(name=bg, cong_ty=cong_ty, chi_doc=True) if chi_doc else {}))
 	return ""
 
 
 @frappe.whitelist()
 def xuat_pdf(name, kem_phu_luc=1):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDG", _quyen)
+	if not QUYEN_DOC_HDG & set(frappe.get_roles()):
+		from vagabond.ncc import _cong_ty_doc
+		return _doc_xuat_pdf(name, kem_phu_luc, cong_ty=_cong_ty_doc(), chi_doc=True)
+	return _doc_xuat_pdf(name, kem_phu_luc)
+
+
+def _doc_xuat_pdf(name, kem_phu_luc=1, cong_ty=None, chi_doc=False):
 	"""To hop dong PDF, tu dinh kem bao gia lam Phu luc 01.
 
 	Gop bang cach noi HAI khoi HTML trong cung mot lan dung PDF, ngan bang
 	mot ngat trang cung. Khong gop hai tep PDF roi lai voi nhau: lam vay
 	phai them thu vien, ma canh le va phong chu cua hai to se lech nhau.
 	"""
-	_quyen()
+	if not chi_doc:
+		_quyen()
+	if chi_doc:
+		from vagabond.hop_dong import _kiem_doc_hdg
+		_kiem_doc_hdg(name, cong_ty)
 	from frappe.utils.pdf import get_pdf
 	from vagabond.hop_dong_dieu_chinh import ban_chot_cua
 	from vagabond.phong_chu import bao_dam_phong
@@ -1189,9 +1253,9 @@ def xuat_pdf(name, kem_phu_luc=1):
 	bao_dam_phong()
 
 	so_hd = frappe.db.get_value(DT, name, "so_hop_dong") or name
-	than = _html(name)
+	than = _html(name, cong_ty=cong_ty, chi_doc=True) if chi_doc else _html(name)
 	if cint(kem_phu_luc):
-		than += _khoi_phu_luc(name, so_hd)
+		than += _khoi_phu_luc(name, so_hd, cong_ty=cong_ty, chi_doc=True) if chi_doc else _khoi_phu_luc(name, so_hd)
 
 	# Font Arial dat o CAP KHUNG, khong chi trong tung khoi (anh Viet
 	# 18/08/2026: "toan bo hop dong va phu luc bat buoc su dung font Arial").
@@ -1221,6 +1285,8 @@ def xem_nguoi_nhan(name, email=None):
 	Dung DUNG phep loc cua gui_email, khong chep lai - neu khong thi bang
 	xac nhan noi mot dang ma thu gui mot neo.
 	"""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDG", _quyen)
 	_quyen()
 	from vagabond.bao_gia import _cd, _tach_email
 
@@ -1268,10 +1334,10 @@ def gui_email(name, email=None, loi_nhan=None):
 	# Tep dinh kem: uu tien BAN DA CHOT hai ben tu redline. Doc qua mot
 	# cong duy nhat (`ban_chot_cua`) chu khong tu doc truong o day - de hom
 	# nao them mot duong gui thu nua thi khong ai quen hoi.
-	from vagabond.hop_dong_dieu_chinh import ban_chot_cua, tai_ve_ban_chot
+	from vagabond.hop_dong_dieu_chinh import ban_chot_cua, _doc_tai_ve_ban_chot
 
 	la_ban_chot = bool(ban_chot_cua(name))
-	tep = tai_ve_ban_chot(name) if la_ban_chot else xuat_pdf(name)
+	tep = _doc_tai_ve_ban_chot(name) if la_ban_chot else _doc_xuat_pdf(name)
 	so = d.get("so_hop_dong") or name
 	from vagabond import thu_khung as _tk
 
@@ -1338,3 +1404,6 @@ def gui_email(name, email=None, loi_nhan=None):
 		"ok": 1, "nhan": nhan, "cc": cc, "ten_file": tep["ten_file"],
 		"la_ban_chot": 1 if la_ban_chot else 0,
 	}
+
+
+from vagabond.hop_dong import QUYEN as QUYEN_DOC_HDG

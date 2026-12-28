@@ -4022,11 +4022,6 @@
       "ham_gac": "kiem_doc_o",
       "ly_do": "Cửa HT cố định; người thêm ô đọc phiếu cùng công ty qua chứng từ liên kết, không ghi bù hay mở quyền thao tác."
     },
-    "vagabond.don_huy.ds_phieu_ht": {
-      "loai": "cua",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa HT cố định; người thêm ô đọc phiếu cùng công ty qua chứng từ liên kết, không ghi bù hay mở quyền thao tác."
-    },
     "vagabond.don_huy.tai_tep": {
       "loai": "dung_chung",
       "ly_do": "Đơn bán và PHHUY cùng dùng; chỉ chặn khi mọi ô dùng đều bị thu tường minh, sau đó vẫn kiểm vai cũ."
@@ -5081,11 +5076,6 @@
           "ho_so": "THU",
           "tep": "THU"
         }
-      ],
-      [
-        "don_huy",
-        "ds_phieu_ht",
-        {}
       ]
     ],
     "BT": [

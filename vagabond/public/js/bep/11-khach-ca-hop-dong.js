@@ -1019,6 +1019,7 @@ function hdChipDong(r) {
 }
 
 async function scrHopDong() {
+  if (qvChan('HDG')) return;
   frame('Hợp đồng Event', '<div class="emp"><div class="e1">⏳</div><div>Đang tải hợp đồng...</div></div>');
   var kq;
   try { kq = await api('vagabond.hop_dong.danh_sach', hdLoc ? { trang_thai: hdLoc } : {}); }
@@ -1073,7 +1074,7 @@ async function scrHopDong() {
       '<div style="margin-top:4px">' + hdChipDong(r) + '</div></div></div>';
   });
   html += '</div>';
-  var b = frame('Hợp đồng Event', html, { action: '➕', onAction: function () { go(scrHdTao); } });
+  var b = frame('Hợp đồng Event', html, kq.chi_doc ? {} : { action: '➕', onAction: function () { go(scrHdTao); } });
   b.addEventListener('click', function (e) {
     var c = e.target.closest('[data-hdchip]');
     if (c) {
@@ -1089,6 +1090,7 @@ async function scrHopDong() {
 }
 
 async function scrHdView(name) {
+  if (qvChan('HDG')) return;
   frame('Chi tiết hợp đồng', '<div class="emp"><div class="e1">⏳</div></div>');
   var d;
   try { d = await api('vagabond.hop_dong.chi_tiet', { name: name }); }
@@ -1166,6 +1168,12 @@ async function scrHdView(name) {
   html += hdKhoiThuTien(hd, d);
   html += hdKhoiLichSu(d);
   var b = frame('Chi tiết hợp đồng', html, { footer: '<button class="btn" id="hdGan">🔗 Gắn hoá đơn vào hợp đồng</button>' });
+  if (d.chi_doc) {
+    b.querySelectorAll('button,input[type="file"]').forEach(function (el) {
+      if (['hdXem','hdPdf','hdTaiChot','hdLichSu'].indexOf(el.id) < 0) { el.disabled = true; el.style.display = 'none'; }
+    });
+    var gan = document.getElementById('hdGan'); if (gan) { gan.disabled = true; gan.style.display = 'none'; }
+  }
   hdGanNutThuTien(hd, d);
   var nXem = document.getElementById('hdXem');
   if (nXem) nXem.onclick = async function () {
@@ -1249,7 +1257,7 @@ async function scrHdView(name) {
      chữ đó trên số hoá đơn, tên khách, tên và mã số thuế trên hoá đơn VAT. */
   document.getElementById('hdGan').onclick = function () { hdGanHoaDon(name, hd, ''); };
   b.addEventListener('click', function (e) {
-    var r = e.target.closest('[data-si]'); if (!r) return;
+    var r = e.target.closest('[data-si]'); if (!r || d.chi_doc) return;
     var nm = r.getAttribute('data-si');
     sheet('Hoá đơn ' + nm, [
       { value: 'xem', label: 'Xem chi tiết hoá đơn', icon: '👁️' },
@@ -5190,6 +5198,7 @@ async function scrHdGhiSo(name) {
 
 /* ---------------- MAN MOT PHIEU DA LAP ---------------- */
 async function scrHdPhieu(ma) {
+  if (qvChan('HDG')) return;
   frame('Phiếu ' + ma, '<div class="emp"><div class="e1">⏳</div></div>');
   var d;
   try { d = await api('vagabond.thu_hop_dong.xem_phieu', { name: ma }); }
@@ -5249,6 +5258,7 @@ async function scrHdPhieu(ma) {
       toast('Đã tải ' + fl.ten_file, 4200);
     } catch (e) { busy(false); baoTin(errMsg(e) || 'Không xuất được PDF'); }
   };
+  if (d.chi_doc) { document.getElementById('hdPhMail').remove(); return; }
   document.getElementById('hdPhMail').onclick = async function () {
     var toi = await hoiNhap('Gửi phiếu tới email nào?', d.email || '');
     if (!toi) return;
@@ -5263,6 +5273,7 @@ async function scrHdPhieu(ma) {
 }
 
 function hdKhoiThuTien(hd, d) {
+  if (d.chi_doc) return '<div class="card" id="hdPhieuDs"></div>';
   var duoc = hdThuDuoc(hd);
   var o = '<div class="sec">Thu tiền và ghi sổ</div><div class="card" style="padding:12px 14px">';
   if (!duoc) {
