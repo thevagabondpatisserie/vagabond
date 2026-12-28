@@ -2281,11 +2281,13 @@ function htCtVe() {
     '</div>';
 
   html += '<div class="sec">Tài khoản nhận tiền của khách</div><div class="card" style="padding:2px 14px 8px">' +
+    /* Người chỉ xem: máy chủ đã che số tài khoản. Nói rõ là đang ẩn, đừng để đọc nhầm thành phiếu chưa có. */
+    (d.chi_doc ? htCtDong('Số tài khoản', 'Đang ẩn. Chỉ Bán hàng và Kế toán xem được.') + htCtDong('Điện thoại', d.sdt || '') :
     htCtDong('Chủ tài khoản', d.ten_tk || '', 1) +
     htCtDong('Số tài khoản', d.so_tk || '', 1) +
     htCtDong('Ngân hàng', d.ngan_hang || '') +
     htCtDong('Điện thoại', d.sdt || '') +
-    htCtDong('Nội dung chuyển khoản', d.noi_dung_ck || '', 1) +
+    htCtDong('Nội dung chuyển khoản', d.noi_dung_ck || '', 1)) +
     '</div>';
 
   html += '<div class="sec">Ảnh bằng chứng</div>';

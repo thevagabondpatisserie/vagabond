@@ -902,7 +902,7 @@ def thu_skcho_san_pham():
             kq=sk.danh_sach()
             nen.la('chỉ sao kê A',[r['name'] for r in kq['rows']],[tag+'-GD-A'])
             nen.la('tổng công ty A',kq['tong']['ra'],100)
-            nen.la('che nội dung có tài khoản',kq['rows'][0]['mo_ta'],'')
+            nen.la('che nội dung có tài khoản',kq['rows'][0]['mo_ta'],'(nội dung chỉ Kế toán xem)')
             nen.la('bộ chọn đọc đúng dòng',sk.but_toan_cho(tag+'-GD-A')['con'],100)
             _chi_mua_chan(sk.but_toan_cho,tag+'-GD-B')
             for fn,args in [(bt.tao,([],)),(bt.ghi_so,(tag+'-JE',)),(bsk.gan,(tag+'-JE',tag+'-TK-A',[])),
