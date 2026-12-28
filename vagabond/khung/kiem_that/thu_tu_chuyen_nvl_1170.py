@@ -15,7 +15,7 @@ from vagabond import may_ghi_sx as M
 from vagabond import tu_chuyen_nvl as T
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, la
-from vagabond.khung.kiem_that.thu_hach_toan_kho_542 import _bat, _gl, _luu, _so
+from vagabond.khung.kiem_that.thu_hach_toan_kho_542 import _bat, _gl, _hoa_don, _luu, _so
 from vagabond.khung.kiem_that.thu_may_ghi_sx_1134 import _ban, _dung, _phieu_may, _sach_may, _so_lenh
 from vagabond.khung.kiem_that.thu_tru_kho_bu_550 import _ton
 
@@ -135,13 +135,17 @@ def _dem_kho(w, kho, ma, sl, ngay, gio):
 	return _phieu_kk(w.cty, kho, [{"item_code": ma, "qty": sl, "valuation_rate": 1000}], ngay=ngay, gio=gio)
 
 
-def _ban_hom_qua(w, sl):
+def _ban_hom_qua(w, sl, gio="10:00:00"):
 	"""Bánh bán hôm qua, đêm qua máy chưa ghi được: đêm nay ghi bù."""
 	qua = add_days(today(), -1)
 	for o in (hk.O_BAN_TU, hk.O_SX_TU, M.O_TU):
 		_bat(o, add_days(today(), -5))
-	hd = _ban(w, sl, ngay=qua)
-	la("hoá đơn mang ngày hôm qua", str(hd.posting_date), qua)
+	hd = _hoa_don(w.ct, w.tp, sl)
+	hd.update({"set_posting_time": 1, "posting_date": qua, "due_date": qua, "posting_time": gio})
+	hd.save()
+	hd.submit()
+	hd.reload()
+	la("hoá đơn hôm qua, chưa trừ kho", (str(hd.posting_date), hd.vgb_chua_tru_kho), (qua, 1))
 	return hd
 
 
@@ -228,6 +232,76 @@ def _hang_ve_sau():
 	la("không ghi, tồn giữ nguyên", (kq.get("da"), _ton(w.nvl, w.bep), _so_lenh(w)), ({}, 920.0, [0, 0, 0]))
 	ly_do = kq["chua"][(w.tp, w.kho_tp)]["ly_do"]
 	dung("nêu lý do: %s" % ly_do, "ghi trước lần đếm kho" in ly_do and "chưa đủ nguyên liệu" in ly_do)
+
+
+@ca("v1170 CỔNG CHẶN hoá đơn hôm qua chưa làm được, hôm nay làm được: chỉ trừ bánh cho hoá đơn hôm nay, tờ cũ vẫn chờ, chạy lần hai không làm thêm")
+@_sach_may
+def _hai_hoa_don():
+	w = _dung(nvl=700)  # về hôm nay, đủ hai bánh
+	qua = add_days(today(), -1)
+	_nhap_lui(w, w.nvl, w.bep, 100, add_days(today(), -3))
+	cu = _ban_hom_qua(w, 1)
+	_dem_kho(w, w.bep, w.nvl, 20, qua, "18:00:00")
+	moi = _ban(w, 1)
+	for lan in (1, 2):
+		with patch.object(ksx, "KHO_GOC", "KT1170 khong co"), patch.object(T, "_kho_nguon", lambda: []):
+			kq = M.chay(chi_hd=[cu.name, moi.name], dem={}, commit=False)
+		cu.reload()
+		moi.reload()
+		la("lượt %d: tờ cũ chờ, tờ mới xong" % lan, (cu.vgb_chua_tru_kho, moi.vgb_chua_tru_kho), (1, 0))
+		la("lượt %d: đã ghi" % lan, kq.get("da"), {(w.tp, w.kho_tp): 1.0} if lan == 1 else {})
+		la("lượt %d: 20 + 700 - 330, một lệnh" % lan, (_ton(w.nvl, w.bep), _so_lenh(w)[0], _ton(w.tp, w.kho_tp)), (390.0, 1, 0.0))
+	dung("tờ cũ nêu lý do", "ghi trước lần đếm kho" in kq["chua"][(w.tp, w.kho_tp)]["ly_do"])
+
+
+def _mot_lan_dem(dem, gio, so):
+	"""Sổ bếp 1.000 từ trước; hôm qua đếm còn `dem` lúc `gio`, bán `so` bánh lúc 15:00. Trả (w, kết quả, phiếu đếm)."""
+	w = _dung(nvl=1)
+	_nhap_lui(w, w.nvl, w.bep, 1000, add_days(today(), -3))
+	hd = _ban_hom_qua(w, so, "15:00:00")
+	sr = _dem_kho(w, w.bep, w.nvl, dem, add_days(today(), -1), gio)
+	kq = _dem_bu(w, hd)
+	_chay_lai_gia_von(w)
+	return w, kq, sr
+
+
+def _soat(w, kq, sr, da, ton, lech):
+	la("đã ghi: %r" % kq.get("chua"), kq.get("da"), {(w.tp, w.kho_tp): da} if da else {})
+	la("tồn bếp, lệch của lần đếm", (_ton(w.nvl, w.bep), _lech_dem(sr, w.nvl)), (ton, lech))
+	gia = frappe.db.get_value("Bin", {"item_code": w.nvl, "warehouse": w.bep}, "stock_value")
+	la("giá trị tồn bếp", round(gia, 2), ton * 1000)
+	gl = _gl("Stock Reconciliation", sr.name)
+	la("sổ cái phiếu đếm: kho theo phần lệch, cân", (_so(gl, w.tk_bep), round(sum(d.debit - d.credit for d in gl), 2)), (lech * 1000, 0))
+
+
+@ca("v1170 đếm TRƯỚC khi làm bánh (08:00 đếm 900, 14:00 làm): trừ sau lần đếm, bếp còn 570, lần đếm giữ lệch 100")
+@_sach_may
+def _dem_truoc():
+	_soat(*_mot_lan_dem(900, "08:00:00", 1), 1.0, 571.0, -100.0)
+
+
+@ca("v1170 đếm SAU khi làm hai bánh, bán sau lúc đếm: số đếm 340 giữ nguyên, lần đếm hết lệch")
+@_sach_may
+def _dem_sau():
+	_soat(*_mot_lan_dem(340, "12:00:00", 2), 2.0, 341.0, 0.0)
+
+
+@ca("v1170 đếm GIỮA hai mẻ cùng ngày: một bánh ghi trước, một bánh ghi sau lần đếm")
+@_sach_may
+def _dem_giua():
+	w, kq, sr = _mot_lan_dem(670, "12:00:00", 2)
+	_soat(w, kq, sr, 2.0, 341.0, 0.0)
+	la("hai phiếu bánh, hai mốc", sorted(str(frappe.db.get_value("Stock Entry", p, "posting_date")) for p in _phieu_may(w.tp)),
+		[add_days(today(), -1), today()])
+
+
+@ca("v1170 đếm hụt nửa chừng: chưa rõ làm trước hay sau thì không ghi gì, nêu lý do để đối chiếu")
+@_sach_may
+def _chua_ro():
+	w, kq, sr = _mot_lan_dem(835, "12:00:00", 1)
+	_soat(w, kq, sr, 0, 836.0, -165.0)
+	la("không lệnh nào", _so_lenh(w), [0, 0, 0])
+	dung("lý do: %r" % kq["chua"], "chưa rõ bánh làm trước hay sau lần đếm" in kq["chua"][(w.tp, w.kho_tp)]["ly_do"])
 
 
 @ca("v1170 điểm bán đã kiểm kê bánh sau khi bếp đếm: máy không ghi, nêu lý do cho kế toán")

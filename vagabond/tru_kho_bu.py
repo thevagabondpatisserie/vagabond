@@ -431,11 +431,12 @@ def _lap_cac_phieu(si, kho, tk632, lay, nguon):
 	return phieu, da_lay, cac_loi
 
 
-def tru_bu(ten_si, nguon="máy", tay=False):
+def tru_bu(ten_si, nguon="máy", tay=False, tran=None):
 	"""Trừ phần còn thiếu của một hoá đơn bằng tồn hiện có. Không bao giờ ném.
 
 	tay=True: người bấm nút, được trừ lại cả tờ "Gỡ tay". Lượt tự động bỏ
 	qua tờ đó để không lập lại phiếu kế toán vừa huỷ có chủ ý.
+	tran: {(mã, kho): số tối đa} lượt tự ghi sản xuất dành cho tờ này (v1170), mã không có thì không giới hạn.
 	"""
 	from vagabond import hach_toan_kho as hk
 	if frappe.flags.get("vgb_dang_tru_bu"):
@@ -462,6 +463,8 @@ def tru_bu(ten_si, nguon="máy", tay=False):
 		da = da_tru_cua(si.name)
 		thieu = con_thieu(can_cua(si, kho), da)
 		ton = _ton(thieu, khoa=True)
+		if tran:
+			ton = {k: min(v, flt(tran[k])) if k in tran else v for k, v in ton.items()}
 		lay = ke_hoach(thieu, ton)
 		phieu, da_lay, cac_loi = _lap_cac_phieu(si, kho, tk632, lay, nguon) if lay else ([], {}, [])
 		con = con_thieu(thieu, da_lay)

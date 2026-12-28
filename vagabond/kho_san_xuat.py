@@ -1355,7 +1355,7 @@ CO_LUI = "vgb_ghi_lui"
 
 def ton_luc_ghi(ma, kho):
 	"""Tồn một mã dùng được cho phiếu sắp ghi. Bình thường là tồn hiện tại; lượt tự ghi ban đêm ghi
-	trước mốc kiểm kê (may_ghi_sx.moc_lui) thì là tồn tại mốc đó. Cờ chỉ máy chủ đặt."""
+	trước mốc kiểm kê (may_ghi_sx._lam_mot_banh) thì là tồn tại mốc đó. Cờ chỉ máy chủ đặt."""
 	luc = frappe.flags.get(CO_LUI)
 	if luc:
 		from vagabond.lo_hang import _ton_khong_lo

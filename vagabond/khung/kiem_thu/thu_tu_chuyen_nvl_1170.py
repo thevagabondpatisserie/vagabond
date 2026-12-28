@@ -2,6 +2,7 @@
 """Ca kiểm v1170: lượt đêm tự chuyển nguyên liệu, Kho tổng đi nguyên chai, nguyên bao. Dữ liệu giả cùng dạng."""
 
 import unittest.mock as um
+from datetime import datetime
 from types import SimpleNamespace as NS
 
 from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
@@ -123,16 +124,51 @@ def _phieu_xin_ma_khac():
 		raise AssertionError("đang xin A mà vẫn chuyển B")
 
 
-@ca("v1170 chia bánh theo ngày bán: bánh có sẵn phục vụ ngày cũ trước; ngày nào sau lần đếm nào thì ghi vào mốc đó")
-def _theo_ngay():
-	n = {"2027-01-05": 3, "2027-01-06": 2}
-	la("phải làm đủ 5", M.chia_ngay(5, n, "2027-01-07"), [("2027-01-05", 3), ("2027-01-06", 2)])
-	la("đã có 3 cho ngày cũ", M.chia_ngay(2, n, "2027-01-07"), [("2027-01-06", 2)])
-	la("dư hơn số đếm: vào ngày cũ nhất", M.chia_ngay(6, n, "2027-01-07"), [("2027-01-05", 4), ("2027-01-06", 2)])
-	la("không rõ ngày: hôm nay", M.chia_ngay(1, None, "2027-01-07"), [("2027-01-07", 1)])
-	p = [("2027-01-05", 3), ("2027-01-06", 2)]
-	la("cùng mốc thì một phiếu", M.gop_moc(p, lambda d: {}), [({}, 5)])
-	la("khác mốc thì tách", M.gop_moc(p, lambda d: {"d": 1} if d == "2027-01-05" else {}), [({"d": 1}, 3), ({}, 2)])
+def _t(ngay, gio):
+	return datetime(2027, 1, ngay, gio)
+
+
+@ca("v1170 phần phải làm thuộc hoá đơn nào: bánh có sẵn phục vụ hoá đơn cũ trước; bánh làm cho hoá đơn mới không đem trừ cho hoá đơn cũ còn chờ")
+def _theo_hoa_don():
+	a, b = (_t(5, 9), "HD-A"), (_t(6, 9), "HD-B")
+	n = {a: 3, b: 2}
+	la("phải làm đủ 5", M.chia_ngay(5, n, None), [(a, 3), (b, 2)])
+	la("đã có 3 cho hoá đơn cũ", M.chia_ngay(2, n, None), [(b, 2)])
+	la("dư hơn số chờ: vào tờ cũ nhất", M.chia_ngay(6, n, None), [(a, 4), (b, 2)])
+	la("không rõ: mặc định", M.chia_ngay(1, None, "x"), [("x", 1)])
+	la("làm được 4: cũ trước", M.chia_da_lam([(a, 3), (b, 2)], 4), {"HD-A": 3, "HD-B": 1})
+	cho = [(a, 1), (b, 1)]
+	la("chỉ làm được bánh của tờ mới", M.tran_hoa_don(cho, cho, 0, {"HD-B": 1}), {"HD-A": 0, "HD-B": 1})
+	la("tờ cũ có bánh sẵn", M.tran_hoa_don(cho, [(b, 1)], 1, {"HD-B": 1}), {"HD-A": 1, "HD-B": 1})
+	la("bánh còn ở kho khác: không lấy bánh của tờ mới", M.tran_hoa_don(cho, [(b, 1)], 0, {"HD-B": 1}), {"HD-A": 0, "HD-B": 1})
+
+
+@ca("v1170 gom theo lần đếm: bán trước lần đếm thì chắc chắn làm trước; đếm trước lúc bán thì phải xem số đếm")
+def _gom_theo_dem():
+	tu = lambda luc: _t(luc.day - 1, 0)  # noqa: E731
+	dem = [_t(5, 18), _t(6, 8), _t(6, 18)]
+	p = [((_t(5, 9), "A"), 1), ((_t(5, 10), "B"), 2), ((_t(6, 9), "C"), 1), ((_t(6, 20), "D"), 1)]
+	ra = [(x["sau"], x["ngo"], x["so"]) for x in M.gom_theo_dem(p, dem, tu)]
+	la("ba nhóm", ra, [(_t(5, 18), (), 3), (_t(6, 18), (_t(5, 18), _t(6, 8)), 1), (None, tuple(dem), 1)])
+	la("không đếm lần nào: một nhóm, giờ hiện tại", [(x["sau"], x["ngo"], x["so"]) for x in M.gom_theo_dem(p, [], tu)], [(None, (), 5)])
+	la("đếm quá hai ngày trước lúc bán: không xét", M.gom_theo_dem([((_t(9, 9), "A"), 1)], dem, tu)[0]["ngo"], ())
+
+
+@ca("v1170 CỔNG CHẶN đếm trước hay sau khi làm bánh: xem số đếm hụt bao nhiêu; hụt nửa chừng thì chưa rõ, để chờ đối chiếu")
+def _truoc_hay_sau():
+	def t(so, *bang, nguyen=True):
+		return M.truoc_dem(so, [(g, u, 1.0) for g, u in bang], nguyen)
+	la("sổ 1.000, đếm 900, bánh cần 300: làm sau", t(1, (100, 300)), (0.0, True))
+	la("đếm hụt đúng 300: làm trước", t(1, (300, 300)), (1.0, True))
+	la("đếm hụt hơn phần dùng (hao): vẫn làm trước", t(1, (420, 300)), (1.0, True))
+	la("đếm dư hơn sổ: làm sau", t(1, (-500, 300)), (0.0, True))
+	la("đếm giữa hai mẻ", t(4, (600, 300)), (2.0, True))
+	la("hụt đúng một nửa: chưa rõ", t(1, (150, 300)), (0.0, False))
+	la("hai bánh, hụt một bánh rưỡi: một bánh rõ, một bánh chờ", t(2, (450, 300)), (1.0, False))
+	la("nhiều nguyên liệu cùng nói làm trước", t(2, (660, 330), (20, 10)), (2.0, True))
+	la("hai nguyên liệu trái nhau ngang giá trị: chưa rõ", t(1, (300, 300), (0, 300)), (0.0, False))
+	la("đơn vị lẻ", t(1.5, (200, 400), nguyen=False), (0.5, True))
+	la("không có số để so", t(3), (0.0, True))
 
 
 @ca("v1170 tồn cho phiếu ghi trước lần đếm: chỉ xét tới phiếu kiểm kê đầu tiên, không lấy số sau khi đếm")
