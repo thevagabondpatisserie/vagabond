@@ -5,10 +5,10 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Cai Dat Hop Thu",
- "modified": "2026-12-26 08:00:00.000000",
+ "modified": "2026-12-28 12:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
- "description": "Cài đặt Chat tư vấn khách: kênh nhận và gửi tin, khoá Meta, chế độ trợ lý trả lời khách.",
+ "description": "Cài đặt Madeleine (Chat tư vấn khách): kênh nhận và gửi tin, khoá Meta, chế độ trợ lý trả lời khách.",
  "permissions": [
   {
    "role": "System Manager",
@@ -95,7 +95,7 @@
   {
    "fieldname": "bat",
    "fieldtype": "Check",
-   "label": "Bật Chat tư vấn khách",
+   "label": "Bật Madeleine",
    "description": "Tắt thì hệ thống không ghi tin mới từ các kênh."
   },
   {
@@ -134,7 +134,7 @@
   {
    "fieldname": "sua_don_pancake",
    "fieldtype": "Check",
-   "label": "Cập nhật đơn Pancake từ Chat tư vấn",
+   "label": "Cập nhật đơn Pancake từ Madeleine",
    "description": "Bật: nút Sửa đơn sửa thẳng đơn Pancake cùng mã (món, ngày giờ, địa chỉ, phí giao), đọc lại đơn để chắc Pancake đã nhận. Thử trên một đơn thử trước khi bật. Tắt: đơn Pancake sửa trên Pancake POS; đơn ERP vẫn sửa được."
   },
   {
@@ -459,7 +459,7 @@
    "fieldtype": "Long Text",
    "label": "Tin tự động gửi khách",
    "read_only": 1,
-   "description": "Chữ mẫu, công tắc từng tin và link đánh giá Google của từng cửa hàng. Sửa ở app: Chat tư vấn khách, bánh răng, mục Tin tự động gửi khách."
+   "description": "Chữ mẫu, công tắc từng tin và link đánh giá Google của từng cửa hàng. Sửa ở app: Madeleine, bánh răng, mục Tin tự động gửi khách."
   },
   {
    "fieldname": "form_khach",
@@ -467,7 +467,7 @@
    "fieldtype": "Long Text",
    "label": "Form đặt bánh gửi khách",
    "read_only": 1,
-   "description": "Tiêu đề, lời dặn, hạn link và các ô hiện trên form khách tự điền. Sửa ở app: Chat tư vấn khách, bánh răng, mục Form đặt bánh gửi khách."
+   "description": "Tiêu đề, lời dặn, hạn link và các ô hiện trên form khách tự điền. Sửa ở app: Madeleine, bánh răng, mục Form đặt bánh gửi khách."
   }
  ],
  "issingle": 1

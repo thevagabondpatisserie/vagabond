@@ -49,7 +49,7 @@ MAU = (
 		"sales", None, ("[Link thẻ]",), ("[Mã đơn]", "[Số tiền]", "[Link thẻ]", "[Hạn link]"),
 		"The Vagabond xin gửi [anh/chị] link thanh toán bằng thẻ cho đơn hàng [Mã đơn], số tiền [Số tiền] đ: [Link thẻ]\nThời hạn của link: [Hạn link]"),
 	("form", "Gửi form đặt bánh",
-		"Gửi khi Sales bấm Gửi form trong Chat tư vấn khách. Khách mở link, chọn địa chỉ, giờ nhận rồi gửi là tiệm có đơn.",
+		"Gửi khi Sales bấm Gửi form trong Madeleine. Khách mở link, chọn địa chỉ, giờ nhận rồi gửi là tiệm có đơn.",
 		"sales", None, ("[Link form]",), ("[Link form]", "[Hạn link]"),
 		"The Vagabond xin gửi [anh/chị] phiếu đặt bánh đã điền sẵn thông tin. Vui lòng mở link, chọn địa chỉ, thời gian nhận và bấm Gửi đơn: [Link form]. Link có hiệu lực trong [Hạn link]."),
 	("xac_nhan", "Xác nhận đơn",
