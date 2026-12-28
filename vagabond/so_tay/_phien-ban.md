@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1170
+- Máy tự ghi sản xuất bánh mỗi đêm
+Mới: Lượt ghi đêm tự chuyển nguyên liệu bếp còn thiếu từ Kho tổng, Lab hoặc bếp kia trước khi ghi. Hàng Kho tổng đi nguyên chai, nguyên bao. | Máy tự ghi sản xuất bánh mỗi đêm
+Việc Kho: Thấy phiếu điều chuyển có dấu "Máy tự ghi mỗi đêm" mà hàng chưa rời kho thì soạn đưa bếp đúng phiếu đó, không lập phiếu mới. | Máy tự ghi sản xuất bánh mỗi đêm
+
 ## v1167
 - Lọc danh sách bằng hàng chip gọn
 Mới: Đang lọc gì thì đầu hàng bộ lọc có nút Bỏ lọc với dấu X: bấm một lần là tắt hết bộ lọc và chữ đang tìm. Ô tìm nào đang có chữ cũng có dấu X ở cuối ô để xoá nhanh. | Lọc danh sách bằng hàng chip gọn

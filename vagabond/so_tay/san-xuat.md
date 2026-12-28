@@ -372,23 +372,22 @@ Khoảng 23:35 mỗi đêm hệ thống ghi sản xuất cho bánh đã bán ch�
 
 **Các bước**
 1. Sales ghi đúng ô Bếp làm và Huỷ ở Kiểm bánh như thường ngày.
-2. Đêm: hệ thống ghi lệnh theo số bán và phần dư ở Kiểm bánh, trừ nguyên liệu kho bếp, nhập bánh vào kho điểm bán, trừ kho cho hoá đơn.
+2. Đêm: hệ thống ghi lệnh theo số bán và phần dư ở Kiểm bánh, trừ nguyên liệu kho bếp, nhập bánh vào kho điểm bán, trừ kho cho hoá đơn. Kho bếp thiếu thì chuyển từ Kho tổng (nguyên chai, nguyên bao), Lab hoặc bếp kia sang.
 3. Bếp thấy tồn lệch: báo kế toán giá thành huỷ phiếu sai hoặc kiểm kê lại. Phiếu đã huỷ không được ghi lại.
 4. Kế toán giá thành: mở Dữ liệu hao hụt, xem "Máy chưa ghi đủ sản xuất đêm gần nhất".
 
 **Lý do máy chưa ghi**
 | Ghi chú | Cách xử lý |
 |---|---|
-| Chưa đủ nguyên liệu | Nhập hoặc chuyển nguyên liệu vào kho bếp, đêm sau ghi tiếp |
+| Chưa đủ nguyên liệu | Các kho không còn đủ, hoặc món chưa khai quy cách chai, bao. Nhập hàng hoặc khai Đơn vị mua, đêm sau ghi tiếp |
 | Bánh còn tồn ở kho khác, thiếu phiếu chuyển kho | Lập phiếu điều chuyển sang kho điểm bán |
 | Đang có lệnh sản xuất mở | Bấm [[Hoàn tất]] lệnh đó, hoặc huỷ nếu tạo nhầm |
 | Chưa có công thức đang dùng | Lập và ghi sổ công thức |
 
 **Lưu ý**
 - Bếp vẫn hoàn tất lệnh tay được; phần đã ghi không ghi lại.
-- Hoá đơn trước ngày bật không được làm bù.
-- Bánh huỷ trong ngày không được ghi sản xuất.
-- Số trừ là theo công thức; hao hụt thật chỉ thấy khi kiểm kê kho bếp.
+- Hoá đơn trước ngày bật và bánh huỷ không được ghi.
+- Hao hụt thật chỉ thấy khi kiểm kê kho bếp.
 
 ## Vì sao không hoàn tất được lệnh sản xuất
 Từ khoá: không hoàn tất được, lỗi hoàn tất, bị chặn, thiếu hàng, thiếu nguyên liệu, không đủ tồn, kho không đủ, thiếu lô, batch mandatory, lệnh treo, lỗi sản xuất

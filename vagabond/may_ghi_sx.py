@@ -20,8 +20,9 @@ Mỗi đêm, sau chuỗi ghi sổ hoá đơn cuối ngày:
      qua ĐÚNG cửa của nút Hoàn tất trên app (kho_san_xuat.hoan_tat_phieu), nên kho,
      bao bì, lô, mã thay thế, tài khoản 621/154 theo cùng một luật.
   4. Trừ kho cho chính các hoá đơn đó bằng đường trừ bù có sẵn (tru_kho_bu.tru_bu).
-Thiếu nguyên liệu thì ghi phần làm được, phần còn lại ghi lý do vào nhật ký, bản tin thứ
-Hai và báo cáo Dữ liệu hao hụt (BC18) đọc ra.
+Kho bếp thiếu nguyên liệu mà Kho tổng, Lab hay bếp kia còn thì máy chuyển về trước, Kho tổng
+đi nguyên chai, nguyên bao (tu_chuyen_nvl.py, v1170). Vẫn thiếu thì ghi phần làm được, phần còn lại
+ghi lý do vào nhật ký, bản tin thứ Hai và báo cáo Dữ liệu hao hụt (BC18) đọc ra.
 
 CHỖ DỪNG
 --------
@@ -167,7 +168,7 @@ TRUONG_MOI = {
 	"Stock Entry": [
 		dict(fieldname=O_MAY, label="Máy tự ghi mỗi đêm", fieldtype="Check", read_only=1, no_copy=1,
 			in_standard_filter=1, insert_after="vgb_hd_tru_bu",
-			description="Phiếu sản xuất máy lập theo số bán và Kiểm bánh, không phải số bếp cân."),
+			description="Phiếu sản xuất, phiếu chuyển nguyên liệu máy lập theo số bán và Kiểm bánh, không phải số bếp cân."),
 	],
 }
 
@@ -358,7 +359,11 @@ def _hoan_tat(wo, sl, ghi_chu):
 	"""Hoàn tất một lệnh qua đúng cửa của nút Hoàn tất trên app."""
 	from vagabond.bao_bi_sx import phieu_tu_lenh
 	from vagabond.kho_san_xuat import hoan_tat_phieu
+	from vagabond.tu_chuyen_nvl import bu
 	se = phieu_tu_lenh(wo.name, sl)
+	# v1170: kho bếp còn thiếu mà Kho tổng, Lab, bếp kia có thì chuyển về trước, rồi dựng lại phiếu theo giá kho mới.
+	if bu(se, ghi_chu.split(",")[0] + "."):
+		se = phieu_tu_lenh(wo.name, sl)
 	me = _tao_me(wo.production_item, sl, wo.name)
 	for d in se.get("items") or []:
 		if me and cint(d.get("is_finished_item")):
@@ -545,7 +550,14 @@ def cho_bao_cao(tu, den):
 			o["sl"] += _so(r.gia_tri_moi)
 			if r.ghi_chu and r.ghi_chu not in o["ly_do"]:
 				o["ly_do"].append(r.ghi_chu)
-	return {"da": [dict(x) for x in da], "chua": [dict(v, ly_do="; ".join(v["ly_do"])) for v in chua.values()]}
+	chuyen = frappe.db.sql("""select d.item_code ma, max(d.item_name) ten, sum(d.transfer_qty) sl, max(d.stock_uom) dvt,
+			d.s_warehouse tu, d.t_warehouse den, count(distinct s.name) phieu
+		from `tabStock Entry Detail` d join `tabStock Entry` s on s.name = d.parent
+		where s.docstatus = 1 and s.vgb_may_ghi_sx = 1 and s.purpose = 'Material Transfer'
+			and s.posting_date between %(tu)s and %(den)s
+		group by d.item_code, d.s_warehouse, d.t_warehouse order by d.s_warehouse, max(d.item_name)""",
+		{"tu": tu, "den": den}, as_dict=True)
+	return {"da": [dict(x) for x in da], "chuyen": [dict(x) for x in chuyen], "chua": [dict(v, ly_do="; ".join(v["ly_do"])) for v in chua.values()]}
 
 
 @frappe.whitelist()
