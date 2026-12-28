@@ -79,9 +79,9 @@ def _duyet():
 
 @ca("v1148 xác nhận đơn gộp: phiếu xin vừa huỷ, vừa dừng hay các đơn cộng lại quá số thì chặn; huỷ đơn thì không (Codex PR 1147)")
 def _xac_nhan():
-	def chay(docstatus=1, status="Pending", nguon=48000, don="PO", xac_nhan=True):
+	def chay(docstatus=1, status="Pending", nguon=48000, don="PO", xac_nhan=True, duyet=48):
 		ghi = []
-		dong = To(name="a", item_code="SUA", item_name="Sữa", stock_qty=48000, sl_duyet=48, conversion_factor=1000, stock_uom="ML", ordered_qty=0, received_qty=0)
+		dong = To(name="a", item_code="SUA", item_name="Sữa", stock_qty=48000, sl_duyet=duyet, conversion_factor=1000, stock_uom="ML", ordered_qty=0, received_qty=0)
 		dong.db_set = lambda v, **k: ghi.append(v["ordered_qty"])
 		mr = To(docstatus=docstatus, status=status, items=[dong], db_set=lambda *a, **k: None, set_status=lambda **k: None, update_requested_qty=lambda *a: None)
 		with um.patch.object(gd.frappe, "get_doc", lambda *a, **k: mr), um.patch.object(gd.frappe, "db", um.MagicMock(sql=lambda *a, **k: [[0]])), \
@@ -98,6 +98,9 @@ def _xac_nhan():
 		la("huỷ đơn thì không chặn", chay(don="", xac_nhan=False, **k)[0], "")
 	loi, ghi = chay(nguon=84000)
 	dung("quá số duyệt: " + loi, "cộng lại" in loi and not ghi)
+	loi, ghi = chay(nguon=17000, duyet=12)
+	dung("xin 48 duyệt 12, các đơn cộng 17: " + loi, "cộng lại" in loi and not ghi)
+	la("mua nhiều hơn số xin nhưng đã duyệt", chay(nguon=60000, duyet=60), ("", [60000]))
 	goi = []
 	don = lambda ds: To(name="PO", docstatus=ds, items=[_Dong(item_code="SUA", vgb_gop_phieu=json.dumps([["a", "P1", 48000]]))])
 	with um.patch.object(gd, "_tinh_lai", lambda theo, d="", x=False: goi.append((theo, d, x))):

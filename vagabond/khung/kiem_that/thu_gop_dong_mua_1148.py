@@ -104,6 +104,11 @@ def _hai_dot():
 	tay = _luu(frappe.get_doc({"doctype": "Purchase Order", "supplier": w.ncc, "company": w.ct, "transaction_date": today(),
 		"schedule_date": add_days(today(), 1), "items": [{"item_code": w.ma, "qty": 5, "rate": 1000, "warehouse": w.kho,
 			"schedule_date": add_days(today(), 1), "material_request": w.mr[1].name, "material_request_item": xin.name}]}))
+	loi = nen_loi(tay.submit)
+	dung("phiếu sau chỉ duyệt 12 thì đơn tay 5 nữa bị chặn: " + loi, "cộng lại" in loi)
+	la("chặn xong số còn nguyên", [x[0] for x in _xem(w)[0]], [48, 12])
+	frappe.db.set_value("Material Request Item", xin.name, "sl_duyet", 17, update_modified=False)
+	tay = frappe.get_doc("Purchase Order", tay.name)
 	tay.submit()
 	la("phiếu sau 12 gộp + 5 nối thẳng", ([x[0] for x in _xem(w)[0]], _xem(w)[1]), ([48, 17], 31.0))
 	tay.reload()

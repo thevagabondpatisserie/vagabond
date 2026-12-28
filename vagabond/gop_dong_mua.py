@@ -141,7 +141,8 @@ def _tinh_lai(theo_phieu, don="", xac_nhan=False):
 	"""theo_phieu: {phiếu: [dòng phiếu xin]}. Tính lại đã đặt, đã nhận rồi trạng thái phiếu và số đang xin ở kho.
 
 	Khoá phiếu xin TRƯỚC rồi mới đọc số, để hai người xác nhận hai đơn cùng lúc không ghi đè số của nhau.
-	don: đơn mua đang có hiệu lực vừa ghi, thì tổng mọi đơn không được quá số xin hay số duyệt (số lớn hơn).
+	don: đơn mua đang có hiệu lực vừa ghi, thì tổng mọi đơn không được quá số Thu mua duyệt
+	(số duyệt cộng dồn các đợt, xem gom_mua._ghi_duyet).
 	xac_nhan: đúng bước xác nhận, thì phiếu xin phải còn hiệu lực. Lõi tự chặn hai điều này cho dòng nối thẳng."""
 	from vagabond.duyet_ycmh import _so
 
@@ -160,9 +161,9 @@ def _tinh_lai(theo_phieu, don="", xac_nhan=False):
 			thang = [flt(frappe.db.sql("select sum(stock_qty) from `tab%s` where material_request_item = %%s and docstatus = 1" % dt, r.name)[0][0])
 				for dt in ("Purchase Order Item", "Purchase Receipt Item")]
 			da = round(thang[0] + dat.get(r.name, 0), 6)
-			tran = max(flt(r.stock_qty), flt(r.get("sl_duyet")) * (flt(r.conversion_factor) or 1))
+			tran = flt(r.get("sl_duyet")) * (flt(r.conversion_factor) or 1)
 			if don and da > tran + EPS:
-				frappe.throw("%s: phiếu %s chỉ cho đặt %s %s nhưng các đơn mua cộng lại %s. Giảm số ở đơn %s."
+				frappe.throw("%s: thu mua chỉ duyệt phiếu %s %s %s nhưng các đơn mua cộng lại %s. Giảm số ở đơn %s."
 					% (r.item_name or r.item_code, phieu, _so(tran), r.stock_uom or "", _so(da), don))
 			r.db_set({"ordered_qty": da, "received_qty": round(thang[1] + nhan.get(r.name, 0), 6)},
 				update_modified=False)
