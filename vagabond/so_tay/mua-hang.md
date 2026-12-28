@@ -1238,3 +1238,25 @@ App AI làm theo lời dặn, ví dụ: Mỗi sáng liệt kê nguyên liệu s�
 - Trần tiền AI: 50.000 đ mỗi app, 300.000 đ cả tiệm một tháng; mỗi người chạy tối đa 10 lần một ngày.
 - Chia sẻ là chia sẻ cách làm: ai chạy thì AI đọc theo quyền người đó.
 
+
+## Đặt hàng Shopee từ đơn mua
+Từ khoá: shopee, lazada, mua trên sàn, mua online, link sản phẩm, dán link, phân loại, chép địa chỉ, thông tin hoá đơn, hoá đơn shopee
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Thu mua, Đơn mua hàng, mở đơn của Shopee | [[Mở sản phẩm]] |
+
+Đơn mua của Shopee có sẵn khối đặt hàng chia theo kho nhận. Hệ thống không tự đặt hàng và không trả tiền: người bấm mua trên Shopee.
+
+**Cách làm**
+1. Mở đơn mua đã xác nhận, xem khối Đặt hàng trên Shopee.
+2. Món đã có link: bấm [[Mở sản phẩm]], chọn đúng phân loại ghi trên màn, thêm vào giỏ đúng số lượng.
+3. Món chưa có link: tìm trên Shopee, bấm Chia sẻ, chọn Sao chép liên kết, rồi bấm [[Dán link sản phẩm]]. Ghi thêm phân loại cần chọn, bấm [[Lưu link]]. Lần sau hệ thống tự nhớ.
+4. Bấm [[Chép địa chỉ]] để dán địa chỉ kho vào Shopee.
+5. Ở trang Thanh toán của Shopee, mở mục Hoá đơn điện tử, bấm Yêu cầu, chọn Công ty. Bấm [[Chép thông tin hoá đơn]] để lấy sẵn chữ. Làm xong mới đặt hàng.
+
+**Lưu ý**
+- Đơn có hàng về nhiều kho thì đặt riêng mỗi kho một lần.
+- Shop không hiện mục Hoá đơn điện tử thì không yêu cầu được trên Shopee: hỏi shop trước khi mua.
+- Khối này hiện với Shopee, sàn khác và nhà cung cấp có Kênh đặt hàng mặc định là App nhà cung cấp, hoặc nhà đã có món được dán link. Nhận đủ hàng thì khối ẩn.
+- Địa chỉ kho lấy từ mẫu in Đơn đặt hàng.

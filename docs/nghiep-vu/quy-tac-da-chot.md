@@ -476,3 +476,7 @@
 ## Đơn mua: mỗi kho nhận một đơn (anh Việt 28/12/2026, v1142)
 - Nguyên văn: "cần ghi chú được kho nhận ở trên PO". Thu mua cần đơn tách theo chi nhánh để nhà cung cấp giao đúng địa chỉ.
 - Gom yêu cầu mua chốt một nhà cung cấp mà hàng về nhiều kho thì lập mỗi kho một đơn (`gom_mua.chot`). Đơn có sẵn nhiều kho thì bản in ghi kho dưới từng món (`in_don_mua.vgb_kho_giao`). Ca chốt `thu_gom_theo_kho_1142` (khung và bench).
+
+## Mua trên Shopee: hệ thống soạn sẵn, người bấm mua (anh Việt chọn 28/12/2026, v1145)
+- Hệ thống không tự đặt hàng, không đăng nhập, không trả tiền trên sàn. Nó nhớ link và phân loại theo cặp món và nhà cung cấp (`Vagabond Link Mua`), chia theo kho nhận, soạn địa chỉ và thông tin hoá đơn ngay trong chi tiết Đơn mua hàng (`dat_san.khoi`).
+- Không lưu link vào bảng Item Supplier: Gom yêu cầu mua đọc bảng đó trước, thêm dòng là đổi nhà mặc định của món.

@@ -224,7 +224,7 @@ def xem_po(name):
 				"thue": r.get(thue_don_mua.O_DONG) or "",
 			}
 		)
-	from vagabond import hang_duoc_mua, ncc_tra_loi, nhan_du, ten_ho_so
+	from vagabond import dat_san, hang_duoc_mua, ncc_tra_loi, nhan_du, ten_ho_so
 
 	hang_duoc_mua.gan(mon)
 	pnk = frappe.get_all(
@@ -287,6 +287,8 @@ def xem_po(name):
 		# xuong ca cau - de mot ngay doi cau chu thi sua mot cho.
 		"gui_thu": _tinh_trang_gui_thu("Purchase Order", name),
 		"giao_du": nhan_du.thong_tin(d),
+		# v1145: link sản phẩm, địa chỉ kho, thông tin hoá đơn để Thu mua đặt trên sàn. None thì màn không hiện.
+		"dat_san": dat_san.khoi(d, mon),
 		# v1060: nhà cung cấp trả lời đơn, báo lịch nghỉ trên Cổng nhà cung cấp.
 		"ncc_tra_loi": ncc_tra_loi.hien(ncc_tra_loi.con_hieu_luc([d.name]).get(d.name)),
 		"ncc_nghi": ncc_tra_loi.lich_nghi(d.supplier, d.company),

@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1145
+- Đặt hàng Shopee từ đơn mua
+Mới: Đơn mua của Shopee có sẵn khối đặt hàng: hệ thống nhớ link từng món, chia theo kho nhận, chép được địa chỉ giao và thông tin hoá đơn. | Đặt hàng Shopee từ đơn mua
+Việc Kế toán / Thu mua: Lần đầu đặt mỗi món trên Shopee, bấm Dán link sản phẩm để lần sau hệ thống mở đúng sản phẩm. | Đặt hàng Shopee từ đơn mua
+
 ## v1142
 - Đơn mua tách theo kho nhận
 Sửa: Chốt đơn cho một nhà cung cấp mà hàng về nhiều kho thì hệ thống lập mỗi kho một đơn mua, bản gửi nhà cung cấp ghi đúng kho và địa chỉ giao. | Đơn mua tách theo kho nhận
