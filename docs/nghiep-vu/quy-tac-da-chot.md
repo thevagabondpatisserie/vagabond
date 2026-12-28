@@ -472,3 +472,7 @@
 - Nguyên văn: "Cả đơn o2o hay đơn gì nó cũng có mã đơn riêng của nó thì phải ghi vào trong đơn khi đổ về màn quản lý hết chứ để có thể tra cứu, tìm kiếm", "khách nói chuyện bằng mã đơn web chứ đâu có biết cái mã đơn VGB nội bộ".
 - Nguồn đơn mới phải ghi mã của mình vào `r["ma_goc"]` ở `so_don`; chip dựng ở một nơi `so_don_thuan.ma_nguon`. Tìm ngoài khoảng ngày đi qua `tim_ma_don.tim`, nguồn mới thì thêm một phép đọc ở đó.
 - Trên thẻ đơn, bánh đứng trước phụ thu, dĩa, nĩa, cả chữ lẫn ảnh (`so_don_thuan.banh_truoc`, 28/12/2026 09:36).
+
+## Đơn mua: mỗi kho nhận một đơn (anh Việt 28/12/2026, v1142)
+- Nguyên văn: "cần ghi chú được kho nhận ở trên PO". Thu mua cần đơn tách theo chi nhánh để nhà cung cấp giao đúng địa chỉ.
+- Gom yêu cầu mua chốt một nhà cung cấp mà hàng về nhiều kho thì lập mỗi kho một đơn (`gom_mua.chot`). Đơn có sẵn nhiều kho thì bản in ghi kho dưới từng món (`in_don_mua.vgb_kho_giao`). Ca chốt `thu_gom_theo_kho_1142` (khung và bench).

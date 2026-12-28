@@ -3311,3 +3311,8 @@ Khách bấm quảng cáo Facebook vào web thì đường dẫn có `fbclid` d�
 - v1094 cho lõi tự chấm hàng nghìn ở mọi ô số. Quầy dùng Windows bật bộ gõ tiếng Việt, gõ hai số ở ô giảm giá đơn ShopeeFood mà ô nhảy ra cả dãy. Đã thử gõ từng phím, dán, sửa giữa số, nhưng chưa thử bộ gõ.
 - Bộ gõ giữ cả cụm đang soạn và thay cả cụm ở mỗi phím. Mã trang ghi vào ô giữa chừng thì cụm cũ nằm lại, phím sau chèn thêm cả cụm nữa. Ô `class="tien"`, `data-sl` cũ hơn cũng dính.
 - Luật: từ compositionstart tới compositionend không mã nào ghi vào ô đang gõ. Sửa ô gõ thì thử thêm bằng CDP `Input.imeSetComposition` (kịch bản `kich_ban_1085_o_so.cjs`), không chỉ bằng bàn phím thường.
+
+## Gom đơn mua gộp hai kho vào một đơn, nhà cung cấp không biết giao đâu (28/12/2026, v1142)
+
+- Gom yêu cầu mua nhóm theo nhà cung cấp. Từng dòng đơn vẫn đúng kho, nhưng bản in chỉ có một khối Giao tới, nên giấy gửi đi sai địa chỉ cho phần hàng của kho kia. Không ca nào đỏ vì mọi ca kiểm chỉ dùng một kho.
+- Luật: gộp chứng từ gửi ra ngoài thì khoá gộp phải gồm mọi thứ bản in chỉ ghi được một lần (nhà cung cấp, kho nhận). Ca kiểm của việc gộp phải có ít nhất hai giá trị cho từng khoá.

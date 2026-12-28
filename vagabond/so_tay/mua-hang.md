@@ -153,6 +153,24 @@ Gom mọi yêu cầu mua chưa lên đơn theo nhà cung cấp, cộng phiếu c
 - Mua ít hơn tổng xin: phiếu cần sớm nhất được trước.
 - VAT theo mẫu thuế của món, 8% tính 10% từ 01/01/2027; chip Món chưa khai VAT thì sửa món trước khi chốt.
 
+## Đơn mua tách theo kho nhận
+Từ khoá: tách đơn theo kho, kho nhận, chi nhánh, địa chỉ giao, giao tới, giao về, nhà cung cấp giao nhầm chỗ, hai đơn cùng nhà cung cấp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Thu mua, Gom yêu cầu mua | [[Chốt đơn N món]] |
+
+Hàng của một nhà cung cấp về nhiều kho thì hệ thống lập mỗi kho một đơn mua, bản in ghi đúng kho và địa chỉ.
+
+**Cách làm**
+1. Ở Gom yêu cầu mua, thẻ nhà cung cấp có chip Giao 2 kho là sẽ ra hai đơn. Bấm chip [[N phiếu xin]] để xem phiếu nào giao về kho nào.
+2. Bấm [[Chốt đơn N món]] rồi [[Chốt đơn]]. Màn mở danh sách Đơn mua hàng, mỗi đơn ghi Giao về kho nào.
+3. Gửi đủ từng đơn cho nhà cung cấp.
+
+**Lưu ý**
+- Kho nhận lấy từ phiếu xin của bộ phận.
+- Đơn cũ hoặc đơn lập tay trên máy tính có hàng về nhiều kho: bản in ghi Giao: tên kho dưới từng món.
+
 ## Tạo mã hàng mới: khi nào dùng mã cũ, khi nào cần mã riêng
 Từ khoá: tạo mã, mã trùng, trùng tên, đã có mã, mã cùng loại, mã riêng, mã mới, hãng mới, danh mục sản phẩm, master code
 

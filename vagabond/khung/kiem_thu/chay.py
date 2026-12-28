@@ -485,6 +485,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_thue_ky_hieu_1020,
 	# v1054 thuế đơn mua, phiếu nhập, Gom yêu cầu mua theo ngày (anh Việt 25/12/2026).
 	thu_thue_mua_1054,
+	# v1142 Gom yêu cầu mua: mỗi kho nhận một đơn mua (Thu mua báo 28/12/2026).
+	thu_gom_theo_kho_1142,
 	thu_don_mua_1056,
 	thu_bo_ho_so_1066,
 	thu_thue_bao_gia_1055,

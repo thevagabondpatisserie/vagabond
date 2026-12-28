@@ -27,6 +27,8 @@ jinja = {
 		"vagabond.an_toan_mon.chu_in",
 		# v1054: thuế từng món trên bản in Đơn đặt hàng đúng mức đơn đã tính.
 		"vagabond.in_don_mua.vgb_thue_in",
+		# v1142: đơn về nhiều kho thì ghi kho nhận dưới từng món.
+		"vagabond.in_don_mua.vgb_kho_giao",
 	]
 }
 

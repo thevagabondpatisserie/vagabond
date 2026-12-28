@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1142
+- Đơn mua tách theo kho nhận
+Sửa: Chốt đơn cho một nhà cung cấp mà hàng về nhiều kho thì hệ thống lập mỗi kho một đơn mua, bản gửi nhà cung cấp ghi đúng kho và địa chỉ giao. | Đơn mua tách theo kho nhận
+Mới: Danh sách Đơn mua hàng ghi Giao về kho nào. Đơn cũ có hàng về nhiều kho thì bản in ghi kho nhận dưới từng món. | Đơn mua tách theo kho nhận
+Việc Kế toán / Thu mua: Chốt đơn xong thấy nhiều đơn cùng nhà cung cấp thì gửi đủ từng đơn, mỗi đơn là một kho nhận. | Đơn mua tách theo kho nhận
+
 ## v1137
 - Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
 - Đơn hàng: tìm đơn bằng mã khách đọc
