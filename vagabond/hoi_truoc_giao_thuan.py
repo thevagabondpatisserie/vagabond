@@ -202,8 +202,8 @@ def giu_xin_doi(vd, gt):
 	return {"xn_tt": XIN_DOI, "xn_noi_dung": nd, "xn_ten": "", "xn_sdt": ""}
 
 
-CHU_DA = {
-	"dung_gio": "Quý khách đã xác nhận nhận bánh đúng thời gian và địa chỉ này. Trân trọng cảm ơn Quý khách.",
+CHU_DA = {  # \u00a0: không để máy cắt đôi từ ghép khi xuống dòng
+	"dung_gio": "Quý khách đã xác nhận nhận bánh đúng thời gian và địa chỉ này. Trân\u00a0trọng cảm\u00a0ơn Quý\u00a0khách.",
 	"xin_doi": "The Vagabond đã ghi nhận yêu cầu thay đổi và sẽ liên hệ lại. Lịch giao chỉ thay đổi sau khi The Vagabond xác nhận với Quý khách.",
 	"nguoi_khac": "The Vagabond đã ghi nhận người nhận bánh.",
 	"da_xep": "The Vagabond đã sắp xếp theo yêu cầu của Quý khách.",

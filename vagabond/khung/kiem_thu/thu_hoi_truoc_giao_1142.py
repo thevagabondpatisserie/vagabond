@@ -107,6 +107,7 @@ def _tra_loi():
 	v = _vd()
 	la("mốc", [H.duoc_tra_loi(v, x) for x in (dt.datetime(2026, 12, 27, 23, 59), dt.datetime(2026, 12, 28, 0, 0), dt.datetime(2026, 12, 29, 13, 59),
 		dt.datetime(2026, 12, 29, 14, 0))], [False, True, True, False])
+	dung("không cắt đôi Trân trọng", "Trân\u00a0trọng" in H.CHU_DA["dung_gio"])
 	la("rời tiệm", H.khoi_trang(_vd(roi_bep_luc=CHIEU), CHIEU), None)
 	la("trống", bool(H.kiem_tra_loi("xin_doi", "  ")[1]), True)
 	la("việc lạ", H.kiem_tra_loi("xoa")[0], None)
