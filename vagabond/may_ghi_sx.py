@@ -143,6 +143,18 @@ def gom_theo_dem(phan, cac_dem, tu_cua):
 RO = 0.3
 
 
+def _so_khop(dung, dich, tran):
+	"""THUẦN: số bánh (tới 0,001) có lượng dùng khớp `dich`; dung(n) không giảm theo n nhưng không tỉ lệ thẳng."""
+	thap, cao = 0.0, float(tran)
+	while cao - thap > 0.0005:
+		giua = (thap + cao) / 2
+		if dung(giua) < dich:
+			thap = giua
+		else:
+			cao = giua
+	return round(cao, 3)
+
+
 def truoc_dem(so, hut, gia, can, nguyen):
 	"""THUẦN: trong `so` bánh, bao nhiêu cái đã làm TRƯỚC một lần đếm kho. Trả (số, phần còn lại có rõ không).
 
@@ -167,11 +179,11 @@ def truoc_dem(so, hut, gia, can, nguyen):
 	if gia_tri(so) <= 0:
 		return 0.0, True
 	if nguyen:
-		buoc = max(1, int(math.ceil(so / 50)))
-		thu = {float(i) for i in range(0, int(so) + 1, buoc)} | {so}
+		# Thử từng bánh, không nhảy bước: lệch một bánh là trừ dư nguyên liệu của bánh đó (Codex #1167).
+		thu = {float(i) for i in range(int(so) + 1)} | {so}
 	else:
 		thu = {round(so * i / 20.0, 3) for i in range(21)} | {so}
-		thu |= {round(min(max(hut[k] / tri(so)[k], 0.0), 1.0) * so, 3) for k in hut if tri(so)[k] > 0}
+		thu |= {_so_khop(lambda n, k=k: tri(n)[k], hut[k], so) for k in hut if tri(so)[k] > 0}
 	n = min(sorted(thu), key=lech)
 	if n > LI and lech(0.0) - lech(n) < RO * gia_tri(n):
 		return 0.0, False

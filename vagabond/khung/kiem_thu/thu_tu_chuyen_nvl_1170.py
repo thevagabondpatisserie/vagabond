@@ -174,6 +174,11 @@ def _truoc_hay_sau():
 	san = lambda n: {"N": 100 * max(0, 4 * n - 3)}  # noqa: E731
 	la("có sẵn bán thành phẩm, đếm hụt 100: làm trước", M.truoc_dem(1, {"N": 100}, {"N": 1.0}, san, True), (1.0, True))
 	la("hai bánh, đếm hụt 100: một trước, một sau", M.truoc_dem(2, {"N": 100}, {"N": 1.0}, san, True), (1.0, True))
+	la("51 bánh, đếm hụt đúng 25 bánh (nằm giữa hai bước nhảy cũ)",
+		M.truoc_dem(51, {"N": 8250}, {"N": 1.0}, lambda n: {"N": 330 * n}, True), (25.0, True))
+	la("401 bánh, đếm hụt đúng 203", M.truoc_dem(401, {"N": 1015}, {"N": 1.0}, lambda n: {"N": 5 * n}, True), (203.0, True))
+	la("bánh lẻ cân, có sẵn bán thành phẩm: khớp tới 0,001",
+		M.truoc_dem(10, {"N": 333}, {"N": 1.0}, lambda n: {"N": max(0, 100 * n - 300)}, False), (6.33, True))
 	la("số lớn", M.truoc_dem(400, {"N": 1000}, {"N": 1.0}, lambda n: {"N": 5 * n}, True), (200.0, True))
 
 
