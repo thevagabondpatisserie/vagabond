@@ -9689,14 +9689,14 @@ function mrDcKhoi(dc, loi) {
   if (!dc) return '';
   var MAU = { 'Đã nhận đủ': 'g', 'Nhận thiếu': 'r' };
   var s = '';
-  if (dc.chuyen.length) {
+  if ((dc.chuyen || []).length) {
     s += '<div class="sec">Phiếu chuyển của kho xuất</div><div class="lst">' + dc.chuyen.map(function (c) {
       var chu = c.nhap ? 'Đang soạn' : (c.nhan || 'Đã chuyển');
       return '<div class="li" role="button" tabindex="0" data-phim="1" data-dcx="' + h(c.name) + '"' + (c.nhap ? ' data-dcnhap="1"' : '') + ' style="min-height:44px"><div class="lt"><div class="l1">' + h(c.name) + '</div><div class="l2">' + dmy(c.ngay) +
         (c.tra ? ' &middot; phần thiếu đã trả lại kho xuất' : '') + '</div></div><span class="st ' + (MAU[c.nhan] || (c.nhap ? 'w' : 'b')) + '">' + h(chu) + '</span></div>';
     }).join('') + '</div><div style="padding:6px 4px 0;font-size:13px;color:#475467;line-height:1.5">Hàng đã tới thì bấm vào phiếu chuyển để đếm và xác nhận.</div>';
   }
-  if (dc.tiep.length) s += '<div class="sec">Đã chuyển sang xin kho khác</div><div class="lst">' + dc.tiep.map(function (n) {
+  if ((dc.tiep || []).length) s += '<div class="sec">Đã chuyển sang xin kho khác</div><div class="lst">' + dc.tiep.map(function (n) {
     return '<div class="li" role="button" tabindex="0" data-phim="1" data-dctiep="' + h(n) + '" style="min-height:44px"><div class="lt"><div class="l1">' + h(n) + '</div></div></div>';
   }).join('') + '</div>';
   var nut = [];

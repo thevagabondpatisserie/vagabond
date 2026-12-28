@@ -16,7 +16,7 @@ from types import SimpleNamespace as NS
 from unittest.mock import patch
 
 from vagabond import kho_san_xuat as ksx
-from vagabond import lo_hang, xuat_kho
+from vagabond import lo_hang, phieu_xin, xuat_kho
 from vagabond.khung.kiem_thu.nen import ca, dung, la
 
 BEP = "Pastry - Nguyên liệu - TV"
@@ -154,6 +154,10 @@ def _():
 	dung("không còn trỏ màn Kế hoạch", "Xin chuyển nguyên liệu" not in cau)
 
 
+class frappe_dict(dict):
+	__getattr__ = dict.get
+
+
 class _Xin:
 	"""Hệ giả cho xin_kho_tong: khoá có tên, tồn Bin, phiếu đang chờ, lập phiếu."""
 
@@ -177,24 +181,18 @@ class _Xin:
 			return [[self.khoa]]
 		if "release_lock" in q:
 			return [[1]]
-		if "sum(i.stock_qty" in q:
-			hua = {}
-			for r in self.cho:
-				if r[0] in args["ma"] and (len(r) < 5 or r[4] == str(args["nay"]) or "m.transaction_date = %(nay)s" not in q):
-					hua[r[0]] = hua.get(r[0], 0) + r[2] - r[3]
-			return [NS(ma=m, sl=s) for m, s in hua.items()]
+		if "vgb_tra_thieu_cua" in q or "vgb_giao_bu_cho" in q or q.startswith("select name from `tabMaterial Request`"):
+			return []  # chưa phiếu nào nhận thiếu; câu khoá đầu phiếu không đọc số
 		if "Material Request Item" in q:
-			assert "for update" in q, "đọc phiếu chờ phải khoá"
-			hom_nay = "2026-11-13"
+			# phieu_xin.dong_con: lượt có khoá phải đọc lại bằng for update.
+			assert "khoa" not in args or "for update" in q, "đọc phiếu chờ phải khoá"
 			ra = []
-			for r in self.cho:
+			for i, r in enumerate(self.cho):
 				m, w, s, o = r[:4]
-				if m not in args["ma"] or w not in args["kho"]:
+				ngay = r[4] if len(r) > 4 else "2026-11-13"
+				if m not in args["ma"] or w not in args.get("den", (w,)) or s <= o or ngay < str(args.get("ngay", "")):
 					continue
-				ngay = r[4] if len(r) > 4 else hom_nay
-				if "transaction_date >=" in q and ngay < str((args or {}).get("tu")):
-					continue
-				ra.append(NS(item_code=m, warehouse=w, stock_qty=s, ordered_qty=o))
+				ra.append(frappe_dict(ten="D%d" % i, phieu="YC%d" % i, ma=m, kho_nhan=w, kho_xuat=ksx.KHO_GOC, xin=s, dat=o, bo=0, tt="Pending"))
 			return ra
 		raise AssertionError(q)
 
@@ -353,19 +351,27 @@ def _():
 
 @ca("v655 chọn phiếu yêu cầu ở Xuất điều chuyển: dòng hiện TỒN THẬT của kho xuất (trước hiện số xin ở chỗ chữ tồn), số điền sẵn vẫn là số còn chờ")
 def _():
-	mr = NS(name="YCDC-1", set_from_warehouse=TONG, set_warehouse=BEP2, items=[
-		NS(item_code="RHUM", item_name="Rượu Rhum vàng", uom="ML", qty=23, ordered_qty=0, warehouse=BEP2),
-		NS(item_code="BOT", item_name="Bột", uom="Gram", qty=70, ordered_qty=70, warehouse=BEP2)])
+	mr = NS(name="YCDC-1", set_from_warehouse=TONG, set_warehouse=BEP2)
+
+	def d(phieu, ma, con, xin=0, he_so=1, can="2026-12-20"):
+		return dict(phieu=phieu, ma=ma, ten_mon="Tên " + ma, dvt="ML", con=con, xin=xin or con, he_so=he_so, kho_nhan=BEP2, can_ngay=can, lap="2026-12-18")
 	loc = []
+
+	def dong_con(phieu=None, kho_xuat=None, cac_ma=None, **k):
+		return [d("YCDC-1", "RHUM", 23), d("YCDC-1", "DIA", 300000, he_so=1000), d("YCDC-1", "TRA", 60)] if phieu else [
+			d("YCDC-1", "RHUM", 23), d("YCDC-2", "TRA", 80, can="2026-12-19")]
 
 	def get_all(dt, filters=None, **k):
 		loc.append((dt, filters))
-		return [NS(item_code="RHUM", actual_qty=1400)]
+		return [NS(item_code="RHUM", actual_qty=1400), NS(item_code="DIA", actual_qty=500), NS(item_code="TRA", actual_qty=100)]
 	with patch.object(xuat_kho.frappe, "get_roles", lambda *a: ["Stock User", "Stock Manager"], create=True), \
 			patch.object(xuat_kho.frappe, "get_doc", lambda dt, ten: mr, create=True), \
-			patch.object(xuat_kho.frappe, "get_all", get_all, create=True):
-		ra = xuat_kho.dong_cua_yeu_cau("YCDC-1")
-	la("dòng còn chờ, tồn thật", [(d["ma"], d["sl"], d["ton"]) for d in ra["dong"]], [("RHUM", 23.0, 1400.0)])
+			patch.object(xuat_kho.frappe, "get_all", get_all, create=True), \
+			patch.object(phieu_xin, "dong_con", dong_con), patch.object(phieu_xin, "moc_thuong", lambda ma: {"DIA": 500}):
+		ra = {x["ma"]: x for x in xuat_kho.dong_cua_yeu_cau("YCDC-1")["dong"]}
+	la("dòng còn chờ, tồn thật", (ra["RHUM"]["sl"], ra["RHUM"]["ton"], ra["RHUM"]["cho_khac"], ra["RHUM"]["nghi"]), (23, 1400.0, 0, 0))
+	la("300 thùng dĩa: nghi nhầm đơn vị", ra["DIA"]["nghi"], 1)
+	la("trà 100, bếp kia cần sớm hơn xin 80: phiếu này nên giao 20", (ra["TRA"]["cho_khac"], ra["TRA"]["nen_giao"]), (1, 20.0))
 	la("đọc tồn ở kho xuất", loc[0][1]["warehouse"], TONG)
 	src = open(xuat_kho.__file__.replace("xuat_kho.py", "public/js/bep/03-kho-chung-tu.js"), encoding="utf-8").read()
 	dung("app dùng tồn thật", "ton: d.ton != null ? d.ton : d.sl" in src)

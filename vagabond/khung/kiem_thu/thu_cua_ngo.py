@@ -997,6 +997,9 @@ CUA_NGO = {
 		"luu_dieu_chuyen", "luu_xuat_huy", "tim_hang", "xoa_ban_nhap",
 		"yeu_cau_cho_chuyen",
 	],
+	# v1172 yêu cầu điều chuyển: hai hàm đọc; ba hàm ghi chỉ đổi phần còn chờ của phiếu xin, tự
+	# kiểm người lập, kho nhận hoặc kho xuất, không ghi sổ kho.
+	"phieu_xin.py": ["dang_cho", "khong_giao", "thu_lai", "tinh_trang", "xin_kho_khac"],
 	# Doi don vi tinh TRUNG trong BOM sang Qua (them 25/08/2026, v301).
 	# `doi_het` GHI VAO BOM that nen chot ky: chi ba cua, khong hon.
 	"doi_dvt_bom.py": ["doi_het", "soi_ghi_nham", "sua_ghi_nham", "xem_truoc"],
