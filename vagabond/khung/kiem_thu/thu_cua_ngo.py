@@ -475,7 +475,8 @@ CUA_NGO = {
 	"ca_quay.py": ["chi_tiet", "chot_ca", "danh_sach", "mo_ca", "tinh_trang"],
 	# `huy` va `sua` them 04/09/2026: cua sua/huy cua cap giam doc. Ca hai
 	# deu chan vai o may chu qua `giam_doc_sua_huy.chan`, khong tin nut an.
-	"nop_quy.py": ["ca_cho_nop", "chi_tiet", "danh_sach", "doanh_thu_diem",
+	"nop_quy.py": ["danh_sach_bntm", "chi_tiet_bntm", "xuat_excel_bntm", "xuat_pdf_bntm",
+		"tai_anh_bntm", "tai_anh_nq", "diem_bntm", "diem_nq", "xem_de_sua", "ca_cho_nop", "chi_tiet", "danh_sach", "doanh_thu_diem",
 		"huy", "ky_giao", "ky_nhan", "sua", "tao", "tao_theo_ngay",
 		"tim_nguoi_nhan", "xuat_excel", "xuat_pdf"],
 	# Trang thai gui thu tren chung tu. `danh_dau_cho_gui` la hook va
@@ -630,7 +631,8 @@ CUA_NGO = {
 	# ham hook (truoc_khi_luu, truoc_khi_ghi_so, sau_khi_ghi_so, khi_huy) do
 	# hooks.py goi, KHONG duoc mo ra ngoai; `bo_sung_mac_dinh` ben
 	# pt_thanh_toan cung vay, no chi chay trong after_migrate.
-	"hang_tang.py": ["cai_dat", "luu_thong_tin", "dem_cho_duyet", "ds_don",
+	"hang_tang.py": ["ds_so_tang", "chi_tiet_so_tang", "bao_cao_so_tang", "tai_anh_so_tang",
+		"ds_duyet_tang", "chi_tiet_duyet_tang", "bao_cao_duyet_tang", "tai_anh_duyet_tang", "cai_dat", "luu_thong_tin", "dem_cho_duyet", "ds_don",
 		"chi_tiet", "duyet", "tu_choi", "bao_cao",
 		# v607: một nút lưu đơn tặng, gợi ý tên khách và ghi chú Pancake,
 		# giám đốc nhắc người lập khai nốt.
@@ -819,9 +821,9 @@ CUA_NGO = {
 	"but_toan_sao_ke.py": ["bo_gan", "gan", "ung_vien"],
 	"sao_ke_cho.py": ["but_toan_cho", "danh_sach"],
 	"sao_ke_duyet.py": ["duyet_doi_tac", "duyet_loat", "ghi_tra_truoc", "goi_y_tra_truoc"],
-	"cong_no_ncc.py": ["bo_truoc_erp", "danh_sach", "duyet_truoc_erp", "khoan_da_tra", "lap_truoc_erp",
+	"cong_no_ncc.py": ["tai_unc", "bo_truoc_erp", "danh_sach", "duyet_truoc_erp", "khoan_da_tra", "lap_truoc_erp",
 		"luu_unc", "xem_truoc_erp"],
-	"cong_no.py": ["ds_khach_no", "ds_phieu", "ds_tien_da_ve", "gui_thu_da_nhan", "huy_phieu",
+	"cong_no.py": ["tai_unc", "ds_khach_no", "ds_phieu", "ds_tien_da_ve", "gui_thu_da_nhan", "huy_phieu",
 		"khop_tay", "kiem_sepay", "tao_phieu", "thong_tin_xhd", "tim_giao_dich_thu", "tim_khach",
 		"xem_phieu", "xem_truoc_phieu", "xem_truoc_thu", "xuat_phieu"],
 	# v534 (#380): cua xuat Excel dung chung cho moi man danh sach.

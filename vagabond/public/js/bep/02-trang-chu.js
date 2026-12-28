@@ -2091,12 +2091,12 @@ function vclMo(x) {
      loai viec he trong, nen ba loai do bat buoc phai bam mo duoc ngay tren
      app. Man Viec can lam ma day nguoi ta sang may tinh thi coi nhu khong
      co man. */
-  if (l === 'nop_quy') return go(function () { nqXem = x.ma; return scrNopQuyXem(); });
+  if (l === 'nop_quy') return go(function () { BNT_TOI = 0; nqXem = x.ma; return scrNopQuyXem(); });
   /* Chi loc san o tim ve dung don do, KHONG mo san phan chi tiet: phan do
      doc chi tiet bang mot loi goi rieng luc nguoi ta bam vao, mo san ma
      chua goi thi no dung mai o cau "Dang doc tung mon". */
   if (l === 'hang_tang') return go(function () {
-    dtgChang = ''; dtgKy = ''; dtgDiem = ''; dtgLoai = ''; dtgTim = x.ma; return scrDuyetTang();
+    dtgChang = ''; dtgKy = ''; dtgDiem = ''; dtgLoai = ''; dtgTim = x.ma; dtgCua = 'DUYETTANG'; return scrDuyetTang();
   });
   /* v641: tệp đối soát tải tay (hay thư không chữ ký) chờ giám đốc duyệt: mở
      thẳng màn chi tiết nguồn, có nút Duyệt và Từ chối. */
@@ -2845,10 +2845,10 @@ function vgbGo(k) {
   if (k === 'TRUKHO') { tkDiem = ''; tkLocChon = 'cho'; return go(scrTruKho); }
   if (k === 'APPTT') return go(scrHoSoTT);
   if (k === 'DSTTNB') return go(scrTTNB);
-  if (k === 'DUYETTANG') { dtgChang = ''; return go(scrDuyetTang); }
-  if (k === 'SOTANG') { dtgChang = 'hoan_tat'; return go(scrDuyetTang); }
+  if (k === 'DUYETTANG') { dtgCua = 'DUYETTANG'; dtgChang = ''; return go(scrDuyetTang); }
+  if (k === 'SOTANG') { dtgCua = 'SOTANG'; dtgChang = 'hoan_tat'; return go(scrDuyetTang); }
   /* v838: quản lý mở từ tin Zalo, chip Chờ quản lý bật sẵn. */
-  if (k === 'DTQ') { dtgChang = 'cho_quan_ly'; dtgDiem = ''; dtgLoai = ''; dtgTim = ''; dtgKy = ''; return go(scrDuyetTang); }
+  if (k === 'DTQ') { dtgCua = 'DTQ'; dtgChang = 'cho_quan_ly'; dtgDiem = ''; dtgLoai = ''; dtgTim = ''; dtgKy = ''; return go(scrDuyetTang); }
   if (k === 'SODU') return go(scrSoDuTraTruoc);
   if (k === 'HDMUA') return go(scrHdMua);
   if (k === 'DCM') return go(scrDoiChieuMua);

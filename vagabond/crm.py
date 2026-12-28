@@ -1637,7 +1637,7 @@ def ds_ctkm_ma():
 def tong_quan():
 	"""Số khách mình còn phải gọi, cho số đỏ trên ô Khách hàng."""
 	from vagabond.quyen_vao import duoc_vao
-	if not duoc_vao('CRMGOI'):
+	if duoc_vao('CRMGOI') is False:
 		return {'viec_toi': 0}
 	if not _co(CRM_XEM):
 		return {"viec_toi": 0}

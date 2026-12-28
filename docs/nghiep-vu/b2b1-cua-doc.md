@@ -2,9 +2,9 @@
 
 ## Đã công bố
 
-33 ô mới, cộng 12 ô B2a thành 45 ô trong O_THU_DUOC:
+39 ô mới, cộng 12 ô B2a thành 51 ô trong O_THU_DUOC:
 BCSANG, BCHUB, BC:BC03, BC:BC04, BC:BC05, BC:BC08, BC:BC07,
-BGIA, TRUKHO, CP242, DSMETA, GVT, BGSI, TS, NCC, GHDSI, SODU và 16 ô DM (DMSP, DMNSP, DMDVT, DMQD,
+BGIA, TRUKHO, CP242, DSMETA, GVT, BGSI, TS, NCC, GHDSI, SODU, CN, CNPT, SOTANG, DUYETTANG, BNTM, NQ và 16 ô DM (DMSP, DMNSP, DMDVT, DMQD,
 DMKHO, DMBOM, DMNCC, DMNNCC, DMGIA, DMKH, DMNKH, DMPT, DMNH, DMTK,
 DMTHUE, DMTHUEM). Ảnh chụp cũ 12 ô vẫn chỉ tác động đúng 12 ô đó.
 
@@ -20,16 +20,13 @@ DMTHUE, DMTHUEM). Ảnh chụp cũ 12 ô vẫn chỉ tác động đúng 12 ô �
 - B3a đã lấy số mục từ phạm vi bản. Kịch bản ảnh chuyển số cố định sang
   đọc hằng thật; mẫu kiểm ảnh chụp cũ vẫn giữ 12.
 
-## Chưa hoàn tất, để ngoài (15 ô)
+## Chưa hoàn tất, để ngoài (9 ô)
 
 Đây là phần còn thiếu của lượt 2, không phải kết luận không thể tách được.
 Không đổi các đường sản phẩm này để tránh công bố cửa chưa đủ bằng chứng.
 
 | Ô | Cửa còn phải tách và kiểm |
 |---|---|
-| BNTM, NQ | nop_quy.danh_sach/chi_tiet/xuat_pdf dùng hai lối vào; PDF và ảnh phải theo đúng phiếu |
-| CN, CNPT | cong_no.xem_phieu/xuat_phieu, cong_no_ncc.danh_sach còn dùng ở tài chính; giữ pháp nhân và che thông tin theo vai |
-| SOTANG, DUYETTANG | hang_tang.chi_tiet/xuat_ds dùng cả sổ và duyệt; chưa kiểm đầy đủ phạm vi tệp |
 | DUCHI, APPTT, DSTTNB | Lịch dự chi đi tới ho_so_tt.chi_tiet/xuat_ho_so/xem_to_app; de_nghi_chi.chi_tiet còn set_value bù nội dung chuyển khoản |
 | HDMUA, DCM | hoá đơn thư, PDF/XML và frappe.client; doc_ngay/tai_xml là kéo và cập nhật, không phải đọc |
 | DSVN | doi_soat_vendor.chi_tiet được gọi sau ghi ở dòng 716, 1419, 1437; còn thư gốc và tệp cần ràng nguồn |
@@ -80,7 +77,6 @@ việc còn phải làm, KHÔNG phải bằng chứng chúng không thể tách 
 
 | Ô | Chỗ còn thiếu và cách tách tối giản |
 |---|---|
-| SOTANG, DUYETTANG | hang_tang.ds_don/chi_tiet/xuat_ds chung hai ô; tách mã ô cố định và kiểm chặng ở máy chủ, tách hồ sơ đơn đọc khỏi đường quầy |
 | CN | cong_no.xem_phieu được gọi sau ghi ở dòng 642, 1088, 1462 và xuất ở 1736; tách lõi và cửa PDF theo phiếu |
 | CNPT | cong_no_ncc.danh_sach trả file_url của Journal Entry; cần cửa tải UNC theo hoá đơn và bút toán liên kết, giữ kiểm pháp nhân |
 
@@ -209,3 +205,69 @@ codex/phan-quyen-b2b1b; SHA nền/HEAD không đổi:
 9c503bb373cc3d346a0bf72cb905ca43afaf9545. Chưa có SHA cho phần sửa này.
 Không gọi mạng/site/GitHub; không commit, push, merge, deploy hoặc đổi
 APPVER, patches.txt, _phien-ban.md. Chưa hoàn tất phân quyền CN/CNPT.
+
+## Lượt CN, CNPT, SOTANG, DUYETTANG, BNTM, NQ
+
+CN đã thêm vào phạm vi mã nguồn. Người chỉ thêm ô đọc mọi tổng, danh sách
+và tab tiền về theo công ty mặc định. Phiếu gom chỉ đọc khi mọi hoá đơn
+cùng công ty và đúng khách của dòng. UNC qua cửa tai_unc nhận phiếu thu,
+hoá đơn và mã File, kiểm khách/công ty/quan hệ. QR, link trả thẻ, thông tin
+giao dịch và nút ghi không mở cho người chỉ thêm ô. Vai cũ giữ tổng gộp và
+URL cũ. Tài chính, khách sỉ và phản hồi sau ghi dùng lõi không gác ô.
+Ca khung có hai công ty, so nền, thu/thêm, cửa ghi và tệp đã đạt. Có ca
+bench dùng dữ liệu giả trong DB, chưa chạy ERPNext. Màn mới: không.
+
+CNPT đã thêm vào phạm vi mã nguồn, gồm thẻ hoá đơn và Đối chiếu. Vai cũ
+vẫn dùng get_list và User Permission; người chỉ thêm ô dùng công ty mặc
+định, không trả tài khoản hay diễn giải chuyển tiền. UNC chờ duyệt nhận
+mã hoá đơn và File, kiểm Journal Entry cùng công ty, dòng tham chiếu đúng
+hoá đơn/nhà cung cấp/tài khoản nguồn. Thẻ Đối chiếu gác riêng bốn cửa đọc,
+không gác doc_so/bien_ban_pdf mà web nhà cung cấp dùng. Cửa tệp kiểm File
+gắn đúng biên bản. Không mở gửi, cấp link hay duyệt. Có ca khung so nền,
+phạm vi, ghi và tệp; có ca bench SQL thật, chưa chạy ERPNext.
+
+SOTANG và DUYETTANG đã thêm vào phạm vi mã nguồn. Mỗi ô có cửa danh sách,
+chi tiết, báo cáo, Excel và ảnh cố định. Người chỉ thêm ô đọc đúng công ty,
+không nhận mã bảo mật hoá đơn, không mở duyệt/nhắc. Cửa DTQ cũ tự thu phạm
+vi khi Sổ hoặc Duyệt bị bỏ: chỉ đơn chưa ghi sổ, chưa huỷ, đang chờ quản lý
+và xin chính người đang xem duyệt, loại đơn tự xin. Mọi tổng, chi tiết,
+Excel và báo cáo của cửa cũ theo cùng tập này. DTQ không bị chặn theo ô
+Sổ/Duyệt. Trước khi áp dụng hoặc ngoài ảnh chụp, cửa cũ giữ truy vấn và
+kết quả cũ. Ảnh của người thêm ô đi qua cửa theo đơn và File. Ca khung so
+nền, thu/thêm độc lập, DTQ và tệp đạt; có ca bench, chưa chạy ERPNext.
+
+BNTM và NQ đã thêm vào phạm vi mã nguồn. BNTM có cửa danh sách/chi tiết/
+Excel/PDF/ảnh/bộ chọn điểm riêng; NQ giữ tên API cũ và gác mã NQ cố định.
+Người chỉ thêm ô đọc các điểm bán đang có trong cấu hình, kể cả điểm tắt;
+BNTM thêm điều kiện người giao là mình, cả khi sửa chi_toi từ client.
+Chi tiết, ảnh minh chứng, chữ ký và PDF kiểm lại cùng phạm vi phiếu.
+Ảnh lưu trong trường được trả qua cửa hẹp; ảnh File phải gắn đúng phiếu,
+không thay quyền File cũ. PDF đọc ảnh tại máy chủ sau kiểm phiếu, không
+kéo URL riêng qua HTTP. Cửa sửa giám đốc và bộ chọn doanh thu của màn lập
+phiếu giữ quyền thao tác cũ. Ca nền có ảnh/PDF/Excel, thu/thêm, ghi, đổi
+người/điểm và File đạt. Có ca bench dữ liệu giả, chưa chạy ERPNext.
+
+Kết quả kiểm lượt này: 500/500 ca khung liên quan đạt; lượt kiểm riêng
+kiểm kê/cửa đọc B2b và hồi quy NCC/GHDSI/SODU đạt 54/54. Đột biến bắt
+41/41. 15 bộ ca Node liên quan đạt, gồm ca mới nạp toàn app để đi qua
+sáu ô, chi tiết, tab Đối chiếu, ảnh/PDF, cờ thao tác và đổi ngữ cảnh quyền.
+Các bộ ca cũ chỉ nạp vài phần app đã nạp thêm phần quyền thật, không thay
+hàm quyền bằng giá trị giả. Không chạy chay.py đầy đủ. Bench đã viết cho
+sáu ô với chứng từ giả, so số chứng từ/GL và vai, không commit; chưa chạy
+trên ERPNext. Chưa kiểm được hành vi DB thật và kết xuất PDF thật.
+Pyflakes không có trong môi trường này; kiểm cú pháp Python/JavaScript,
+chốt chặn và git diff --check đạt.
+
+Tệp sản phẩm: cong_no.py, cong_no_ncc.py, doi_chieu_ncc.py, hang_tang.py,
+nop_quy.py, thu_tien.py, tai_chinh.py, quyen_vao_thuan.py,
+khung/cong_cu_ds.py; bep/02, 11, 16, 21, 39, 41 và app_bep.js đã ghép.
+Ca mới: thu_quyen_cn_tang_quy.py, bốn mẫu mau_b2b_*.json, ca giao diện
+quyen_cn_tang_quy.cjs; bổ sung bench thu_quyen_b2b1.py, sổ cửa
+cua_doc_b2b1.json, thu_cua_ngo.py và dot_bien_b2b1.py. Sáu ô đều đã có
+trong O_THU_DUOC, các màn đã công bố được đánh da_ra=true. Không để ô
+nào ngoài danh sách lượt này. Màn mới: không.
+
+Bản sửa còn ở working tree để Claude rà và commit; SHA nền/HEAD:
+3b6be87162ea0cce3dc7bcc5b5a7ef43b023eb94. Chưa có SHA cho phần sửa này.
+Không gọi mạng/site/GitHub; không commit, push, đổi nhánh, merge, deploy
+hoặc đổi APPVER, patches.txt, _phien-ban.md.

@@ -1650,6 +1650,9 @@ function nqKyTay(tuaDe) {
 
 /* ---- Danh sach phieu nop quy ---- */
 async function scrNopQuy() {
+  BNT_TOI = 0;
+  if (qvChan('NQ')) return;
+  var suaNq = ['System Manager', 'Sales User', 'Sales Manager', 'Accounts User', 'Accounts Manager'].some(hasRole);
   frame('Nộp quỹ tiền mặt', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc phiếu nộp quỹ...</div></div>');
   var kq;
   try {
@@ -1669,7 +1672,7 @@ async function scrNopQuy() {
     }).join('') + '</div>' },
     { ten: 'Khoảng ngày', ngay: 1, html: mkChipNgay([[7, '7 ngày'], [30, '30 ngày'], [90, '3 tháng'], [0, 'Tất cả']], nqNgay, 'data-nqngay') }]);
   html += '<div style="display:flex;gap:9px;margin:2px 0 6px">' +
-    '<button class="btn" id="nqTao" style="flex:2;margin:0">＋ Lập phiếu nộp quỹ</button>' +
+    (suaNq ? '<button class="btn" id="nqTao" style="flex:2;margin:0">＋ Lập phiếu nộp quỹ</button>' : '') +
     '<button class="btn gh" id="nqXls" style="flex:1;margin:0">⬇ Tải Excel</button></div>';
   if (!ds.length) {
     html += '<div class="card"><div class="emp" style="padding:26px"><div class="e1">🫙</div><div>Không có phiếu nào ở nhóm này.</div></div></div>';
@@ -1694,7 +1697,7 @@ async function scrNopQuy() {
     t = e.target.closest('[data-nq]');
     if (t) { nqXem = t.getAttribute('data-nq'); return go(scrNopQuyXem, true); }
   };
-  document.getElementById('nqTao').onclick = function () { go(scrNopQuyTao); };
+  if (document.getElementById('nqTao')) document.getElementById('nqTao').onclick = function () { go(scrNopQuyTao); };
   /* Xuat DUNG bo loc dang xem - tep khac man hinh la co ngay hai ben cai
      nhau ve mot con so. */
   document.getElementById('nqXls').onclick = async function () {
@@ -1819,9 +1822,11 @@ async function scrNopQuyTao() {
 
 /* ---- Chi tiet phieu: bang ke, hai chu ky, Ky nhan tien, Tai PDF ---- */
 async function scrNopQuyXem() {
+  if (BNT_TOI ? qvChan('BNTM') : qvChan('NQ')) return;
+  var suaBnt = ['System Manager', 'Sales User', 'Sales Manager', 'Accounts User', 'Accounts Manager'].some(hasRole);
   frame('Phiếu nộp quỹ', '<div class="emp"><div class="e1">⏳</div></div>');
   var d;
-  try { d = await api('vagabond.nop_quy.chi_tiet', { ma: nqXem }); }
+  try { d = BNT_TOI ? await api('vagabond.nop_quy.chi_tiet_bntm', { ma: nqXem }) : await api('vagabond.nop_quy.chi_tiet', { ma: nqXem }); }
   catch (e) { frame('Phiếu nộp quỹ', '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || '') + '</div></div>'); return; }
   /* Ky doanh thu cua phieu: phieu theo NGAY thi ghi khoang ngay, phieu
      theo CA thi giu nguyen bang ca nhu cu. Bay bang ca RONG tren mot phieu
@@ -1882,7 +1887,7 @@ async function scrNopQuyXem() {
       'nhưng không còn giữ chỗ khoảng ngày của điểm bán nữa.</div></div>' + html;
   }
   var nut = '';
-  if (d.trang_thai === 'Nháp') {
+  if (suaBnt && d.trang_thai === 'Nháp') {
     nut += '<button class="btn" id="nqKyGiao" style="width:100%">Ký bên giao</button>';
   }
   /* Nut Ky nhan tien: chi ve ra khi may chu bao nguoi nay du vai. May chu
@@ -1946,7 +1951,7 @@ async function scrNopQuyXem() {
   document.getElementById('nqPdf').onclick = async function () {
     busy(true);
     try {
-      var fl = await api('vagabond.nop_quy.xuat_pdf', { ma: d.ma });
+      var fl = BNT_TOI ? await api('vagabond.nop_quy.xuat_pdf_bntm', { ma: d.ma }) : await api('vagabond.nop_quy.xuat_pdf', { ma: d.ma });
       busy(false);
       bcTaiVe(fl.ten_file, fl.b64, fl.kieu || 'application/pdf');
       toast('Đã tải ' + fl.ten_file, 3500);
@@ -1967,7 +1972,7 @@ async function scrNopQuyXem() {
 async function scrNopQuySua() {
   frame('Sửa phiếu nộp quỹ', '<div class="emp"><div class="e1">⏳</div></div>');
   var d;
-  try { d = await api('vagabond.nop_quy.chi_tiet', { ma: nqSuaMa }); }
+  try { d = await api('vagabond.nop_quy.xem_de_sua', { ma: nqSuaMa }); }
   catch (e) { frame('Sửa phiếu nộp quỹ', '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || '') + '</div></div>'); return; }
   if (!d.duoc_sua_huy) {
     frame('Sửa phiếu nộp quỹ', '<div class="emp"><div class="e1">🔒</div><div>Chỉ cấp giám đốc mới sửa được phiếu.</div></div>');

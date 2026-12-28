@@ -37,23 +37,28 @@ function bntSo(o) {
 
 /* ---- Danh sach phieu ---- */
 async function scrBntDs() {
+  if (BNT_TOI ? qvChan('BNTM') : qvChan('NQ')) return;
+  var suaBnt = ['System Manager', 'Sales User', 'Sales Manager', 'Accounts User', 'Accounts Manager'].some(hasRole);
   var tua = bntTuaDe();
   frame(tua, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc phiếu...</div></div>');
   var conMan = vgbManNay(scrBntDs);
   var kq, dsDiem = [];
   try {
-    kq = await api('vagabond.nop_quy.danh_sach', {
+    var locDoc = {
       trang_thai: bntLoc, tu_ngay: bntTuNgay(), den_ngay: bntNgay ? today() : null,
       tim: bntTim, diem: bntDiem, chi_toi: BNT_TOI
-    });
+    };
+    if (BNT_TOI) kq = await api('vagabond.nop_quy.danh_sach_bntm', locDoc);
+    else kq = await api('vagabond.nop_quy.danh_sach', locDoc);
   } catch (e) {
     if (!conMan()) return;
+    if (qvLoi(e, BNT_TOI ? 'BNTM' : 'NQ')) return;
     frame(tua, '<div class="emp"><div class="e1">🔒</div><div>' + h((e && e.message) || 'Không mở được') + '</div></div>');
     return;
   }
   /* Danh sach diem ban lay tu chinh cua doanh thu, khong go tay ba diem
      vao day: them diem thu tu ma man nay khong biet la bat dau lech. */
-  try { dsDiem = (await api('vagabond.nop_quy.doanh_thu_diem', {})).diem || []; } catch (e) { }
+  try { dsDiem = (BNT_TOI ? await api('vagabond.nop_quy.diem_bntm', {}) : await api('vagabond.nop_quy.diem_nq', {})).diem || []; } catch (e) { }
   if (!conMan()) return;
   var ds = kq.ds || [], dem = kq.dem || {};
 
@@ -80,7 +85,7 @@ async function scrBntDs() {
     '<b style="font-size:19px">' + money(tongNhan) + ' đ</b></div></div>';
 
   html += '<div style="display:flex;gap:9px;margin:2px 0 6px">' +
-    '<button class="btn" id="bntTao" style="flex:2;margin:0">＋ Lập biên nhận nộp tiền</button>' +
+    (suaBnt ? '<button class="btn" id="bntTao" style="flex:2;margin:0">＋ Lập biên nhận nộp tiền</button>' : '') +
     '<button class="btn gh" id="bntXls" style="flex:1;margin:0">⬇ Tải Excel</button></div>';
 
   if (!ds.length) {
@@ -123,14 +128,15 @@ async function scrBntDs() {
     bntTim = v;
     hen = setTimeout(function () { go(scrBntDs, true); }, 450);
   };
-  document.getElementById('bntTao').onclick = function () { go(scrBntTao); };
+  if (suaBnt) document.getElementById('bntTao').onclick = function () { go(scrBntTao); };
   document.getElementById('bntXls').onclick = async function () {
     busy(true);
     try {
-      var fl = await api('vagabond.nop_quy.xuat_excel', {
+      var locXuat = {
         trang_thai: bntLoc, tu_ngay: bntTuNgay(), den_ngay: bntNgay ? today() : null,
         tim: bntTim, diem: bntDiem, chi_toi: BNT_TOI, so_dong: 500
-      });
+      };
+      var fl = BNT_TOI ? await api('vagabond.nop_quy.xuat_excel_bntm', locXuat) : await api('vagabond.nop_quy.xuat_excel', locXuat);
       busy(false);
       bcTaiVe(fl.ten_file, fl.b64);
       toast('Đã tải ' + fl.ten_file + ' · ' + fl.so_dong + ' phiếu', 4000);

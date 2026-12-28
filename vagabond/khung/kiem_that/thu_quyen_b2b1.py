@@ -26,8 +26,8 @@ def _nguoi_thu():
 
 
 @contextmanager
-def _policy(w, allow=(), scope=None):
-    user=w['khac']
+def _policy(w, allow=(), scope=None, user=None):
+    user=user or w['khac']
     created=frappe.db.get_value('User',user,'creation')
     cs={'luoc_do':1,'phien_ban':2,'pham_vi':list(CUA if scope is None else scope),
         'nguoi':{user:{'creation':str(created),'bao_ve':False,'o':list(allow)}}}
@@ -229,7 +229,11 @@ def nha_cung_cap_doc():
         before=_vai_toan_bo()
         read=frappe.get_all
         def own(dt,*args,**kw):
-            if dt=='Supplier':kw['filters']={'name':doc.name}
+            if dt=='Supplier':
+                kw['filters']={'name':doc.name}
+                # Bench cài mới thiếu ô chỉ có trên site thật; giữ mọi ô có cột.
+                if isinstance(kw.get('fields'),list):
+                    kw['fields']=[f for f in kw['fields'] if not f.startswith('custom_') or frappe.db.has_column('Supplier',f)]
             elif dt=='Item':kw['filters']={'name':tag+'-KHONG-CO'}
             elif dt=='Item Supplier':kw['filters']={'supplier':doc.name}
             return read(dt,*args,**kw)
@@ -321,3 +325,163 @@ def so_du_khach_doc():
                 else:raise AssertionError('Mở ghi '+fn.__name__)
         nen.la('chứng từ và GL không đổi',{dt:frappe.db.count(dt) for dt in counts},counts)
         nen.la('vai không đổi',_vai_toan_bo(),before)
+
+
+@nen.ca('B2b CN đọc hoá đơn và quan hệ phiếu giả trong DB, không mở thu/huỷ/gửi')
+def cong_no_doc():
+    from vagabond import cong_no as c, thu_tien as tt, ncc
+    from frappe.core.doctype.file.file import File
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator')
+        tag='B2B-CN-'+frappe.generate_hash(length=12)
+        def fixture(dt,suffix,**fields):
+            d=frappe.get_doc(dict(doctype=dt,name=tag+suffix,**fields));d.db_insert()
+            nen._DA_TAO.append((dt,d.name));return d.name
+        kh=fixture('Customer','-KH',customer_name='Khách thử')
+        for suffix,cty,amount in [('-A',tag,100),('-B',tag+'-KHAC',200)]:
+            hd=fixture('Sales Invoice',suffix,company=cty,customer=kh,customer_name='Khách thử',docstatus=1,
+                posting_date='2026-12-01',grand_total=amount,outstanding_amount=amount,vgb_pt_thanh_toan='Công nợ')
+            p=fixture('Vagabond Cong No','-P'+suffix,khach=kh,ten_khach='Khách thử',ma_phieu=tag+suffix,
+                tong_tien=amount,trang_thai='Cho thu')
+            fixture('Vagabond Cong No Dong','-D'+suffix,parent=p,parenttype='Vagabond Cong No',parentfield='dong',
+                hoa_don=hd,khach=kh,so_tien=amount)
+        account=fixture('Account','-TK',company=tag,account_currency='VND')
+        bank=fixture('Bank Account','-NH',company=tag,account=account,is_company_account=1)
+        fixture('Bank Transaction','-GD',bank_account=bank,docstatus=1,reference_number=tag+'-REF',
+            date='2026-12-01',deposit=100,withdrawal=0,unallocated_amount=100,allocated_amount=0,currency='VND')
+        pe=fixture('Payment Entry','-PE',company=tag,party_type='Customer',party=kh,party_name='Khách thử',
+            payment_type='Receive',docstatus=0,vgb_huy=0,posting_date='2026-12-01',reference_no=tag+'-REF',
+            paid_amount=100,received_amount=100,paid_to=account,paid_from_account_currency='VND',paid_to_account_currency='VND',
+            source_exchange_rate=1,target_exchange_rate=1,vgb_thu_unc=json.dumps(['/private/files/'+tag+'.pdf']))
+        fixture('Payment Entry Reference','-REF',parent=pe,parenttype='Payment Entry',parentfield='references',
+            docstatus=0,reference_doctype='Sales Invoice',reference_name=tag+'-A',allocated_amount=100)
+        file=fixture('File','-F',file_name='thu.pdf',file_url='/private/files/'+tag+'.pdf',attached_to_doctype='Payment Entry',
+            attached_to_name=pe,attached_to_field='vgb_thu_unc',is_private=1)
+        wrong_file=fixture('File','-F-KHAC',file_name='khac.pdf',file_url='/private/files/'+tag+'-khac.pdf',
+            attached_to_doctype='Payment Entry',attached_to_name=tag+'-PE-KHAC',attached_to_field='vgb_thu_unc',is_private=1)
+        frappe.set_user(w['khac'])
+        counts={dt:frappe.db.count(dt) for dt in ['Sales Invoice','Payment Entry','Vagabond Cong No','GL Entry']}
+        before=_vai_toan_bo()
+        with _policy(w,['CN']),patch.object(ncc,'_cong_ty_doc',return_value=tag),patch.object(tt,'si_co_dong_cong_no',return_value=[]),patch.object(c,'_hd_da_gom',return_value=set()),patch.object(c,'_tien_da_ve_theo_hd',return_value={}),patch.object(File,'get_content',return_value=b'THU'):
+            nen.la('tổng đúng công ty',c.ds_khach_no()['tong_ca_phieu'],100)
+            nen.la('quan hệ phiếu SQL thật',c._phieu_trong_cong_ty(tag),[tag+'-P-A'])
+            try:c.xem_phieu(tag+'-P-B')
+            except frappe.PermissionError:frappe.clear_messages()
+            else:raise AssertionError('đọc khác pháp nhân')
+            nen.la('tiền về cùng công ty',c.ds_tien_da_ve()['tien'],100)
+            c.tai_unc(pe,tag+'-A',file);nen.la('UNC đúng phiếu giả',frappe.local.response.filecontent,b'THU')
+            for fn,args in [(c.tai_unc,(pe,tag+'-A',wrong_file)),(c.tai_unc,(pe,tag+'-B',file)),(c.tao_phieu,(kh,[])),(c.kiem_sepay,(tag+'-P-A',)),(c.huy_phieu,(tag+'-P-A',)),(c.gui_thu_da_nhan,(tag+'-P-A',))]:
+                try:fn(*args)
+                except (frappe.ValidationError,frappe.PermissionError):frappe.clear_messages()
+                else:raise AssertionError('Mở ghi '+fn.__name__)
+        nen.la('chứng từ và GL giữ nguyên',{dt:frappe.db.count(dt) for dt in counts},counts)
+        nen.la('vai giữ nguyên',_vai_toan_bo(),before)
+
+
+@nen.ca('B2b CNPT hoá đơn và File giả, SQL kiểm bút toán đúng nguồn, GL giữ nguyên')
+def cong_no_phai_tra_doc():
+    from vagabond import cong_no_ncc as c, ncc, du_chi
+    from frappe.core.doctype.file.file import File
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator')
+        tag='B2B-CNPT-'+frappe.generate_hash(length=12)
+        def fixture(dt,suffix,**fields):
+            d=frappe.get_doc(dict(doctype=dt,name=tag+suffix,**fields));d.db_insert()
+            nen._DA_TAO.append((dt,d.name));return d.name
+        co=fixture('Company','-CT',company_name='Công ty thử',default_currency='VND')
+        supplier=fixture('Supplier','-N',supplier_name='Nhà cung cấp thử')
+        account=fixture('Account','-TK',company=co,account_currency='VND')
+        hd=fixture('Purchase Invoice','-HD',company=co,supplier=supplier,supplier_name='Nhà cung cấp thử',credit_to=account,
+            currency='VND',posting_date='2026-12-01',docstatus=1,is_return=0,grand_total=100,base_grand_total=100,outstanding_amount=100)
+        je=fixture('Journal Entry','-JE',owner=w['nv'],company=co,docstatus=0,user_remark=c.DAU_TRUOC_ERP+'Thử',cheque_date='2026-12-01')
+        fixture('Journal Entry Account','-JEA',parent=je,parenttype='Journal Entry',parentfield='accounts',
+            account=account,party_type='Supplier',party=supplier,reference_type='Purchase Invoice',reference_name=hd,debit_in_account_currency=100)
+        file=fixture('File','-F',file_name='thu.pdf',file_url='/private/files/'+tag+'.pdf',attached_to_doctype='Journal Entry',attached_to_name=je,is_private=1)
+        khac=fixture('File','-F-KHAC',file_name='khac.pdf',file_url='/private/files/'+tag+'-khac.pdf',attached_to_doctype='Journal Entry',attached_to_name=tag+'-KHAC',is_private=1)
+        frappe.set_user(w['khac'])
+        counts={dt:frappe.db.count(dt) for dt in ['Purchase Invoice','Payment Entry','Journal Entry','GL Entry']};before=_vai_toan_bo()
+        with _policy(w,['CNPT']),patch.object(ncc,'_cong_ty_doc',return_value=co),patch.object(du_chi,'gan_han_du_tinh',return_value=None),patch.object(File,'get_content',return_value=b'THU'):
+            got=c.danh_sach();nen.la('đúng hoá đơn',[r['name'] for r in got['dong']],[hd])
+            nen.dung('tệp qua cửa hẹp','tai_unc?' in got['dong'][0]['cho_duyet'][0]['unc'][0])
+            c.tai_unc(hd,file);nen.la('nội dung giả',frappe.local.response.filecontent,b'THU')
+            for fn,args in [(c.tai_unc,(hd,khac)),(c.lap_truoc_erp,(hd,100,'2026-12-01')),(c.duyet_truoc_erp,(je,)),(c.bo_truoc_erp,(je,))]:
+                try:fn(*args)
+                except (frappe.ValidationError,frappe.PermissionError):frappe.clear_messages()
+                else:raise AssertionError('Mở ngoài quyền '+fn.__name__)
+        nen.la('chứng từ và GL giữ nguyên',{dt:frappe.db.count(dt) for dt in counts},counts)
+        nen.la('vai giữ nguyên',_vai_toan_bo(),before)
+
+
+@nen.ca('B2b SOTANG DUYETTANG đọc đơn/ảnh giả thật, không duyệt/nhắc, DTQ giữ đúng đơn mình')
+def hang_tang_doc():
+    from vagabond import hang_tang as t, ncc
+    from frappe.core.doctype.file.file import File
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator')
+        tag='B2B-TANG-'+frappe.generate_hash(length=12)
+        def fixture(dt,suffix,**fields):
+            d=frappe.get_doc(dict(doctype=dt,name=tag+suffix,owner=w['nv'],**fields));d.db_insert()
+            nen._DA_TAO.append((dt,d.name));return d.name
+        hd=fixture(t.SI,'-A',company=tag,customer_name='Khách thử',vgb_pt_thanh_toan=t.PT_TANG,docstatus=1,posting_date='2026-12-01',grand_total=100)
+        other=fixture(t.SI,'-B',company=tag+'-KHAC',customer_name='Khách thử',vgb_pt_thanh_toan=t.PT_TANG,docstatus=1,posting_date='2026-12-01',grand_total=200)
+        ql=fixture(t.SI,'-QL',company=tag+'-DTQ',customer_name='Khách thử',vgb_pt_thanh_toan=t.PT_TANG,
+            docstatus=0,vgb_huy=0,posting_date='2026-12-01',grand_total=30,vgb_tang_ql_tt=t.QL_CHO,
+            vgb_tang_ql=w['kt'],vgb_tang_ql_nguoi_xin=w['nv'])
+        file=fixture('File','-F',file_name='thu.jpg',file_url='/private/files/'+tag+'.jpg',attached_to_doctype=t.SI,attached_to_name=hd,is_private=1)
+        frappe.set_user(w['khac'])
+        counts={dt:frappe.db.count(dt) for dt in [t.SI,'Journal Entry','GL Entry','Comment']};before=_vai_toan_bo()
+        for suffix,cell in [('so_tang','SOTANG'),('duyet_tang','DUYETTANG')]:
+            with _policy(w,[cell]),patch.object(ncc,'_cong_ty_doc',return_value=tag),patch.object(t,'_ten_diem',return_value=[]),patch.object(t,'_diem_cua_don',return_value=tag+'-DB'),patch.object(t,'_thieu_tai_khoan',return_value=0),patch.object(File,'get_content',return_value=b'THU'):
+                nen.la('chỉ đơn đúng công ty',[r['name'] for r in getattr(t,'ds_'+suffix)()['dong']],[hd])
+                nen.la('báo cáo cùng tập',getattr(t,'bao_cao_'+suffix)()['tien'],100)
+                nen.la('Excel cùng tập',[r['name'] for r in getattr(t,'xuat_'+suffix)()[2]],[hd])
+                nen.dung('chi tiết đọc món',getattr(t,'chi_tiet_'+suffix)(hd)['name']==hd)
+                getattr(t,'tai_anh_'+suffix)(hd,file);nen.la('ảnh giả',frappe.local.response.filecontent,b'THU')
+                for fn,args in [(getattr(t,'chi_tiet_'+suffix),(other,)),(getattr(t,'tai_anh_'+suffix),(other,file)),
+                        (t.duyet,(hd,)),(t.tu_choi,(hd,)),(t.ql_duyet,(hd,)),(t.nhac_nguoi_lap,(hd,))]:
+                    try:fn(*args)
+                    except (frappe.ValidationError,frappe.PermissionError):frappe.clear_messages()
+                    else:raise AssertionError('Mở ngoài quyền '+fn.__name__)
+        frappe.set_user(w['kt'])
+        with _policy(w,[],user=w['kt']),patch.object(t,'_ten_diem',return_value=[]),patch.object(t,'_diem_cua_don',return_value=tag+'-DB'),patch.object(t,'_thieu_tai_khoan',return_value=0):
+            nen.la('DTQ đúng đơn xin mình',[r['name'] for r in t.ds_don()['dong']],[ql])
+            nen.la('Excel cũ chỉ cùng tập',[r['name'] for r in t.xuat_ds()[2]],[ql])
+            nen.la('báo cáo cũ không lấy toàn sổ',t.bao_cao()['tien'],0)
+            try:t.chi_tiet(hd)
+            except frappe.PermissionError:frappe.clear_messages()
+            else:raise AssertionError('DTQ đọc lại đơn trong sổ')
+        frappe.set_user(w['khac'])
+        nen.la('chứng từ và GL giữ nguyên',{dt:frappe.db.count(dt) for dt in counts},counts)
+        nen.la('vai giữ nguyên',_vai_toan_bo(),before)
+
+
+@nen.ca('B2b BNTM NQ đọc phiếu/ảnh/PDF giả thật, không ký/lập/huỷ và không đổi GL')
+def nop_quy_doc():
+    from vagabond import nop_quy as n, diem_ban
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator')
+        tag='B2B-NQ-'+frappe.generate_hash(length=12)
+        def fixture(suffix,**fields):
+            d=frappe.get_doc(dict(doctype=n.NQ,name=tag+suffix,**fields));d.db_insert()
+            nen._DA_TAO.append((n.NQ,d.name));return d.name
+        a=fixture('-A',diem_ban=tag+'-A',nguoi_giao=w['khac'],ten_nguoi_giao='Người thử',ngay='2026-12-01',
+            trang_thai=n.TT_NHAP,tong_thuc_nhan=100,anh_minh_chung='data:image/png;base64,VEhV',chu_ky_ben_giao='data:image/png;base64,VEhV')
+        b=fixture('-B',diem_ban=tag+'-B',nguoi_giao=w['nv'],ngay='2026-12-01',trang_thai=n.TT_NHAP,tong_thuc_nhan=200)
+        x=fixture('-X',diem_ban=tag+'-X',nguoi_giao=w['khac'],ngay='2026-12-01',trang_thai=n.TT_NHAP,tong_thuc_nhan=400)
+        frappe.set_user(w['khac'])
+        counts={dt:frappe.db.count(dt) for dt in [n.NQ,'Journal Entry','GL Entry']};before=_vai_toan_bo()
+        for suffix,cell,expected in [('_bntm','BNTM',{a}),('','NQ',{a,b})]:
+            with _policy(w,[cell]),patch.object(diem_ban,'ds',return_value=[{'ma':tag+'-A','ten':'Điểm thử A','ten_ngan':'A'},{'ma':tag+'-B','ten':'Điểm thử B','ten_ngan':'B'}]),patch('frappe.utils.pdf.get_pdf',side_effect=lambda html,**kw:html.encode()),patch('vagabond.mau_chuan.khung_trang',side_effect=lambda html,*args,**kw:html):
+                nen.la('đúng tập phiếu',{r['name'] for r in getattr(n,'danh_sach'+suffix)(chi_toi=0)['ds']},expected)
+                nen.la('chi tiết',getattr(n,'chi_tiet'+suffix)(a)['ma'],a)
+                nen.dung('PDF đọc được',bool(getattr(n,'xuat_pdf'+suffix)(a)['b64']))
+                nen.la('Excel cùng tập',getattr(n,'xuat_excel'+suffix)(chi_toi=0)['so_dong'],len(expected))
+                fn=n.tai_anh_bntm if suffix else n.tai_anh_nq
+                fn(a);nen.la('ảnh giả',frappe.local.response.filecontent,b'THU')
+                for fn,args in [(getattr(n,'chi_tiet'+suffix),(x,)),(n.ky_giao,(a,'anh')),(n.ky_nhan,(a,'anh')),
+                        (n.huy,(a,'Thử')),(n.sua,(a,'Thử')),(n.tao,([],[])),(n.tao_theo_ngay,(tag+'-A',[]))]:
+                    try:fn(*args)
+                    except (frappe.ValidationError,frappe.PermissionError):frappe.clear_messages()
+                    else:raise AssertionError('Mở ngoài quyền '+fn.__name__)
+        nen.la('chứng từ và GL giữ nguyên',{dt:frappe.db.count(dt) for dt in counts},counts)
+        nen.la('vai giữ nguyên',_vai_toan_bo(),before)

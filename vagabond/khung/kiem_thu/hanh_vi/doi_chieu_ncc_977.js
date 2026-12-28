@@ -20,9 +20,11 @@ async function app(api, tim) {
     open: (u) => mo.push(u), sheet() {}, api: async (m, a) => { goi.push([m.split('.').pop(), a]); const r = api(m.split('.').pop(), a); if (r instanceof Error) throw r; return r; } };
   g.window = g; vm.createContext(g);
   vm.runInContext(doc('public/js/bep/01-khung-app.js'), g); vm.runInContext(doc('public/js/bep/15-khuon-danh-sach.js'), g);
+  const quyen = doc('public/js/bep/02-trang-chu.js');
+  vm.runInContext('var TC_QUYEN={user:null,ma:{},hieu_luc:0};\n'+quyen.slice(quyen.indexOf('/* B2a chỉ đổi cửa')),g);
   const h7 = doc('public/js/bep/07-hop-thoai.js'); vm.runInContext(h7.slice(h7.indexOf('function hopKhung'), h7.indexOf('/* Chon mot')), g);
   const s = doc('public/js/bep/16-mua-hang.js'); vm.runInContext(s.slice(s.indexOf('/* Công nợ NCC:'), s.indexOf('/* ---------------- Hoa don ban ra')), g);
-  g.render = () => {}; vm.runInContext('S.stack = [scrNoPhaiTra]; S.duong = [""]; S.cuon = [0];', g);
+  g.render = () => {}; vm.runInContext('S.roles = ["Purchase User"]; S.stack = [scrNoPhaiTra]; S.duong = [""]; S.cuon = [0];', g);
   await g.scrNoPhaiTra(); await nghi();
   return { g, root, document, goi, mo, tin, async bam(sel) { const el = document.querySelector ? document.body.querySelector(sel) : root.querySelector(sel); assert(el, 'không thấy ' + sel); el.dispatchEvent(dom.suKien('click', {}, el)); await nghi(); } };
 }

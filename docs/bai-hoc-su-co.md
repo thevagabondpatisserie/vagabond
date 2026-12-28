@@ -6,6 +6,13 @@ sửa những chỗ có liên quan, vì phần lớn các lỗi đó KHÔNG có 
 
 Tệp này chỉ giữ bài học rút gọn. Nhật ký đầy đủ từng ngày nằm ngoài repo.
 
+## 28/12/2026 - Đột biến phải chạy đúng mô đun đã sửa trong bộ nhớ
+
+Ca giả lập dùng `patch.dict(sys.modules)` rồi nhập thêm mô đun đã khôi phục cả
+bảng mô đun khi thoát. Lần gọi sau nạp lại nguồn sạch, khiến đột biến không còn
+nằm trên hàm được kiểm. Chỉ thay và trả lại đúng mục giả lập; kiểm cả cửa đọc
+bị bỏ và phạm vi dữ liệu bị nới, không tính lỗi thiếu môi trường là bắt được lỗi quyền.
+
 ## 27/12/2026 - Dời quyền ô về máy chủ phải kiểm cả vòng đời và các công cụ đọc danh bạ
 
 PR A v1113: mẫu trước phải đo từ nguyên app gốc, giữ cả nhãn và thứ tự, không tự viết lại đáp án theo luật vừa chuyển. Khi nguồn danh bạ đổi từ JS sang Python, công cụ định tuyến, thống kê UI, OTP và máy chủ giả của ca UI cũng phải đọc nguồn mới; biểu thức chính quy không tìm thấy bảng cũ có thể làm mất phạm vi kiểm. Quyền, ghim và lời đáp chậm phải gắn tài khoản/lượt gọi. Cùng tài khoản giữ quyền đã tải để tránh nháy ô; chỉ làm mới nền sau 5 phút, lỗi nền giữ bản cũ, đổi tài khoản xoá sạch. Lỗi đọc chấm công một phần phải được báo ra để dùng ô chung, không trả danh sách thành công nhưng thiếu Chấm công.

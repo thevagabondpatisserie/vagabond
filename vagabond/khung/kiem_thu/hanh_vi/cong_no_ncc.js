@@ -22,7 +22,7 @@ async function moi(fin=true,loi=false){
    return {cong_ty:'CTY',cac_cong_ty:['CTY'],cac_nhom:['Hàng'],ngay_doc:'2026-10-01',so_hd:65,so_ncc:1,tong_theo_tien:{VND:100},dem:{tat_ca:65,con_no:65,qua_han:65},con_nua:!a.trang,dong:a.tu_khoa==='rỗng'?[]:[row]};}
  };
  g.window=g;g.root=root;vm.createContext(g);
- vm.runInContext(doc('01-khung-app.js'),g);vm.runInContext(doc('15-khuon-danh-sach.js'),g);
+ vm.runInContext(doc('01-khung-app.js'),g);require('./nap_quyen_vao_that.cjs')(g, fin ? ['Accounts User'] : ['Purchase User']);vm.runInContext(doc('15-khuon-danh-sach.js'),g);
  const src=doc('16-mua-hang.js');vm.runInContext(src.slice(src.indexOf('/* Công nợ NCC:'),src.indexOf('/* ---------------- Hoa don ban ra')),g);
  await g.scrNoPhaiTra();
  return {g,root,document,calls,writes,opened,downloads,row,async click(sel){const el=root.querySelector(sel);assert(el,sel);el.dispatchEvent(dom.suKien('click',{},el));await nghi();}};
