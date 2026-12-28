@@ -1,10 +1,7 @@
 # Sổ tay theo từng bản phát hành
 
 Tệp bắt đầu bằng dấu gạch dưới nên trợ lý và màn Sổ tay KHÔNG nạp. Đây là sổ
-đối chiếu: mỗi bản deploy (APPVER) có một mục `## v1138
-- Không đổi thao tác: link form đặt bánh Sales gửi khách (dạng ngắn /dat-banh/...) mở được, trước đây trang báo "Link đặt bánh này không đúng".
-
-## vNNN` liệt kê tên các mục sổ
+đối chiếu: mỗi bản deploy (APPVER) có một mục `## vNNN` liệt kê tên các mục sổ
 tay đã thêm hoặc sửa cho bản đó, đúng từng chữ như dòng `## ` trong chương.
 
 Anh Việt chốt 08/11/2026: mỗi lần deploy gì cũng phải kèm hướng dẫn trong sổ tay.
@@ -14,6 +11,9 @@ bản đó chưa có mục ở đây, hay tên mục ghi ở đây không có tr
 Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi đúng một dòng
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
+
+## v1138
+- Không đổi thao tác: link form đặt bánh Sales gửi khách (dạng ngắn /dat-banh/...) mở được, trước đây trang báo "Link đặt bánh này không đúng".
 
 ## v1137
 - Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
