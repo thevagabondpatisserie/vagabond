@@ -1621,3 +1621,9 @@ scheduler_events.setdefault("cron", {}).setdefault("25 3 * * *", []).append("vag
 
 # v1100 Menu đặt trước theo tháng: 08:40 nhắc người giữ mảng duyệt menu tháng sau (từ ngày 20, 3 ngày một lần).
 scheduler_events.setdefault("cron", {}).setdefault("40 8 * * *", []).append("vagabond.menu_dat_truoc.nhac_duyet")
+
+# v1130: dữ liệu quyền đề xuất chỉ đi qua dịch vụ, không mở Desk/API tài liệu.
+for _dt_b1 in ("Vagabond Bang Quyen", "Vagabond Phan Cong Quyen", "Vagabond Bang Quyen Dong",
+               "Vagabond Quyen Kiem Nhiem", "Vagabond Quyen Ngoai Le"):
+    permission_query_conditions[_dt_b1] = "vagabond.quyen_bo_phan.loc_tai_lieu"
+    has_permission[_dt_b1] = "vagabond.quyen_bo_phan.quyen_tai_lieu"

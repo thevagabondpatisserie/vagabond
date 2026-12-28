@@ -1,0 +1,95 @@
+# Phân quyền theo bộ phận, chốt ngày 27/12/2026
+
+Đề bài gốc và thiết kế còn dùng cho B2, B3. Bản gọn cho repo công khai, không chứa dữ liệu người thật hoặc đường dẫn máy. Issue B1: #1107. Nền khảo sát: main 4357773b, v1126.
+
+## Đề bài gốc
+
+Hiện gói chức vụ, điều kiện ô trên app, danh bạ phân hệ, cửa máy chủ và bộ phận Nhân sự cùng quyết ai thấy gì. Sales và Quầy vẫn gặp Marketing; người giao hàng thấy Sản xuất, Xuất kho. Mục tiêu là một nơi khai quyền vào phân hệ theo bộ phận ở Nhân sự. Máy chủ quyết danh sách ô, app chỉ vẽ theo danh sách. Mã ô giữ nguyên để đường dẫn và ô ghim không gãy.
+
+- Department của Nhân sự là nguồn bộ phận. Employee.designation là chức danh, không cấp quyền. Cấp quản lý gồm Nhân viên, Quản lý bộ phận, Quản lý điểm bán, Quản lý nhân sự.
+- Một người hai bộ phận thì cộng quyền. Chưa xếp bộ phận chỉ có ô ai cũng vào.
+- Ô ai cũng vào: Của tôi gồm Chấm công, Lịch làm và Đăng ký ca; Thanh toán nội bộ; Yêu cầu mua; Đề xuất món mới; Thiết bị và bảo trì; Báo máy hỏng; Tài khoản; Thông báo; Nhận tin việc qua Zalo; Hoa hồng giới thiệu của mình. Nhận bánh đầu ngày không khoá bằng quyền kho.
+- Sales, Quầy không thấy Marketing. Khách hàng tách khỏi Marketing. Kế toán vẫn có Thu mua. Giám đốc vận hành không có Tài chính, không duyệt chi.
+- Brief thiết kế, Kế hoạch marketing, Tài chính và Tìm khách sỉ có điều kiện theo người. Bảng bộ phận không thay được điều kiện đó.
+- Chỉ Giám đốc hoặc Chủ công ty được cấp quyền giám đốc; không tự thêm quyền cho mình. Không gỡ quyền Administrator hoặc làm mất người quản trị cuối cùng. Nhân viên tài khoản web vẫn hiện trong quản lý.
+- Sửa các màn có sẵn: Nhân sự, Cài đặt nhân sự, Bộ phận và người phụ trách. Không thêm màn riêng. Nút “Ai được vào” trong phân hệ là lối tắt, dành cho PR C.
+- Hàm `duoc_vao(ma_o, user)` chỉ gác quyền vào màn. Quyền lập, duyệt, chi, xoá và phạm vi bản ghi giữ nguyên. Không thêm chặn vào ghi sổ, xuất hoá đơn, nhận ca, chấm công. API dùng chung phải tách cửa hẹp trước khi thu quyền một ô.
+- Khi bảng có hiệu lực, bỏ mọi đường cập nhật site tự cấp lại vai đã gỡ. Trước khi áp dụng giữ đường cũ. Vai gán tay ngoài gói, cả vai Desk không thuộc ô, phải có nguồn giữ rõ ràng, không lặng lẽ gỡ.
+
+PR A đã dời danh bạ ô về Python, giữ hành vi theo vai và ngữ cảnh người. PR B dựng đề xuất, kiểm trước người đổi quyền, rồi mới có áp dụng do Giám đốc hoặc Chủ công ty bấm. Có quay lại nguyên trạng vai. PR C thêm lối tắt và gom dần danh sách vai xem còn rải.
+
+## Quyết định khi làm B1, ngày 28/12/2026
+
+Phần này do Claude chọn khi giao việc, theo hướng ít đổi quyền nhất. CHƯA phải luật anh Việt chốt; anh xem ở PR rồi mới chép sang `quy-tac-da-chot.md`.
+
+0. Người có vai Giám đốc, AP Giám đốc, Chủ công ty hoặc System Manager giữ nguyên các ô hiện nay, không đổi theo bảng, kể cả khi chưa xếp bộ phận. Không cho sửa phân công quyền của nhóm này trong B1.
+1. Tối đa hai DocType chính cùng bảng con cần thiết. Bảng quyền có phiên bản, B1 chỉ có trạng thái **Đề xuất**, dòng Bộ phận, Cấp quản lý, Mã ô. Phân công theo người chứa bộ phận kiêm nhiệm và ngoại lệ thêm/bớt, lý do, người cấp, lúc cấp do máy chủ ghi. Bộ phận chính đọc Nhân sự, không lưu nguồn thứ hai. Cấm đọc/ghi thẳng qua API tài liệu.
+2. Cấp quản lý riêng từng bộ phận, cộng ô từ mọi bộ phận. Ngoại lệ bớt thắng, trừ ô ai cũng vào.
+3. Tập ô chung riêng theo luật trên, không dùng 30 cờ PR A; không có Xuất kho hoặc Kiểm kê. Ô theo người không tick, có dòng giải thích.
+4. **Soạn đề xuất** bằng nút, không gieo từ bản vá. Mỗi bộ phận/cấp lấy gói phổ biến nhất của người đang bật, hoà lấy bậc thấp; không có gói thì dùng phép xếp mặc định đang có. Không lấy người giám đốc/quản trị làm mẫu. Máy soạn ngoại lệ **Giữ như hiện nay** cho ô hơn mẫu, đánh dấu máy soạn, chờ xem; không giữ Marketing cho Sales/Quầy. Người chưa xếp bộ phận không được máy soạn ngoại lệ, lên đầu với việc **Xếp bộ phận**. Soạn lại giữ phần đã sửa, trừ khi xác nhận **Soạn lại từ đầu**.
+5. Ô hiện nay dùng `danh_ba_o.tinh_o`, cùng đường tính với boot, vai và ngữ cảnh thật. Đọc theo lô, không nhân truy vấn theo 60 người.
+6. B1 không đụng `after_migrate` cấp vai, không gọi thêm/gỡ vai hoặc lưu User. Bản vá chỉ dựng cấu trúc. Có ca quét mã giữ điều này.
+7. Xem/soạn cùng cửa Cài đặt nhân sự. Phần giám đốc chỉ Giám đốc/Chủ công ty sửa, không tự sửa ngoại lệ. Khoá ghi tới cuối giao dịch; số phiên bản cũ phải từ chối, không ghi đè.
+
+## B1 được triển khai
+
+Hai bảng chính `Vagabond Bang Quyen`, `Vagabond Phan Cong Quyen`. Ba bảng con chứa dòng bộ phận, kiêm nhiệm, ngoại lệ. `phien_ban` tăng sau mỗi lần ghi. `nhom_da_sua` giữ cả dấu nhóm đã bỏ hết ô; `sua_ngoai_le` giữ phần người đã sửa. Đây là dấu soạn đề xuất, không phải snapshot áp dụng. Lịch sử dùng Version sẵn có.
+
+Chỉ dịch vụ `quyen_bo_phan` được ghi, có ngữ cảnh nội bộ không nhận từ JSON. DocType không có quyền tài liệu; hook lọc và controller chặn cả đường API đọc, ghi, xoá. Khoá có tên cho toàn bảng giữ tới commit hoặc rollback; đọc lại bản trong khoá rồi so phiên bản. Mọi API ghi chỉ nhận POST.
+
+Ô hiện nay đi qua `nhan_su.tinh_o_hien_nay` và chính `danh_ba_o.tinh_o`. Dữ liệu lô đọc vai hiệu lực Has Role, loại User, Employee, hồ sơ Nhân sự, gói đã lưu, người được giao brief/kế hoạch, người được chọn Tài chính và cấu hình quản lý. Huy hiệu đếm việc chờ và quyền DocType không tham gia phép tính ô nên không truy vấn lại cho từng người. Cửa cũ vẫn được dùng khi đọc các điều kiện này.
+
+Chữ màn: **Quyền theo bộ phận**, **Đề xuất, chưa áp dụng**, **Đây là bản xem trước, chưa ai bị đổi quyền.** Danh sách có bộ lọc đếm, tìm người và mở chi tiết ô thêm/bớt theo phân hệ. Bộ phận có **Phân hệ được vào**, chọn cấp rồi tick. Chi tiết Nhân viên có **Bộ phận kiêm nhiệm**, **Ngoại lệ theo người**, người cấp và ngày cấp.
+
+Các lựa chọn thận trọng khi triển khai:
+
+- Quyền Chủ công ty theo nguồn `nguoi_dung.loi_leo_quyen`: gói Chủ công ty giữ System Manager; không đòi một vai mới tên Chủ công ty. Vai AP Giám đốc riêng lẻ không đủ cấp quyền giám đốc.
+- Không dùng gói Giám đốc vận hành làm mẫu cho cả bộ phận. Người có vai giám đốc/quản trị cũng bị loại khỏi mẫu.
+- Ngoại lệ của người đang bấm soạn được giữ nguyên, báo nhờ người khác xem. Người không đủ quyền bỏ qua phần giám đốc khi máy soạn, có thông báo cần Giám đốc/Chủ công ty xem; phần cũ giữ lại.
+- B1 cấm tự sửa cả phân công kiêm nhiệm, và tự thêm ô qua nhóm bộ phận mình thuộc, để không lách luật tự thêm quyền. Soạn từ đầu giữ bộ phận kiêm nhiệm, chỉ dựng lại bảng và ngoại lệ trong phạm vi được sửa.
+- Vai ngoài gói và profile giữ nguyên hoàn toàn. Xem trước B1 là chênh lệch ô, chưa phải danh sách vai sẽ gán/gỡ của B3.
+- Danh sách lấy tài khoản nhân viên đang bật, gồm tài khoản web và người đã nghỉ nhưng tài khoản chưa khoá. Danh sách dài hiện 20 người trước, có nút xem thêm; số trên chip tính toàn bộ người.
+
+## B2 còn phải làm
+
+Lập danh sách cửa whitelist từng ô, phân biệt cửa đọc màn và API dùng chung. Gắn `duoc_vao` chỉ ở cửa riêng, giữ nguyên quyền thao tác và phạm vi. Ô chưa có cửa được đánh dấu **Chưa thu được**, không được thu khi áp dụng. Tiếp tục đo ma trận 14 gói và ngữ cảnh Brief/Kế hoạch/Tài chính/Tìm khách sỉ.
+
+Ca bắt buộc: bỏ ô Chiến dịch nhưng giữ Sales User thì gọi thẳng cửa màn phải bị từ chối; thêm ô Chiến dịch chỉ cho đọc, không tự được lập/duyệt. Bỏ ô không làm hỏng API mà màn khác, quầy, ca làm hoặc ghi sổ đang dùng. Có ảnh 390px của Sales, Quầy, người giao hàng, Marketing, Bếp.
+
+## B3 còn phải làm
+
+Chỉ sau khi B2 đủ cửa, thiết kế lần áp dụng và snapshot vai. Giám đốc/Chủ công ty đọc danh sách người thêm/bớt ô và vai, xác nhận đúng phiên bản rồi mới áp dụng. Khoá toàn giao dịch, tái kiểm quyền người bấm, nguồn Nhân sự và vai hiện tại; thay đổi trong lúc duyệt thì yêu cầu xem lại. Không áp dụng nền lúc deploy.
+
+Trước khi ghi vai, lưu nguyên trạng Has Role, profile và dấu nguồn. Vai gán tay ngoài phạm vi quản lý luôn giữ; vai trùng gói nhưng không chứng minh được nguồn thì không gỡ âm thầm. Không gỡ Administrator, không mất người quản trị cuối cùng. Quay lại theo lần áp dụng phải phát hiện quyền đã sửa sau đó, không đè thay đổi mới.
+
+Khi trạng thái hiệu lực bật, thay mọi đường tự cấp lại: `after_migrate`, bản vá chạy lại `dong_bo_cau_truc`, `vai_cua_hang`, `nguoi_dung`, `moi_nhan_vien`, hồ sơ/biến động Nhân sự, hook User/Employee và lịch chạy. Trước hiệu lực giữ như cũ. Mời/đổi bộ phận/cấp dùng cùng phép tính sau hiệu lực. Phân nhóm PR tự đứng được; mỗi phần deploy không đổi quyền ai cho đến thao tác áp dụng được duyệt.
+
+Rủi ro giữa ca: làm mới cache chỉ sau commit, lỗi áp dụng rollback toàn lượt, không thêm chặn ghi sổ/hoá đơn/nhận ca/chấm công, không gỡ vai dùng chung chỉ vì bỏ một ô. Cần bench giả có hai người thao tác, nguồn đổi lúc duyệt, rollback, ngoại lệ, vai lẻ và profile; không đụng người thật.
+
+## Kiểm B1
+
+- Khung: public set, cộng bộ phận/cấp riêng, bớt thắng, mẫu phổ biến và hoà, bỏ người quản trị khỏi mẫu, giữ phần sửa và nhóm rỗng, ngoại lệ đúng người, dấu người cấp/giờ máy chủ, cửa quyền, API tài liệu, POST, phiên bản, quét không ghi vai; nhập phép thuần khi không có Frappe/requests.
+- Hành vi: `gia_lap_trang.js --quyen-bo-phan` chạy nguyên app, ba màn, 0/1/60 người, lọc/tìm/chi tiết, lưu, lỗi/thử lại. DOM giả không thay ảnh CSS.
+- Bench đã đăng ký trong `kiem_that/cua.py`: soạn/soạn lại/từ đầu/sửa/đọc, từ chối phiên bản, cửa dịch vụ và frappe.client, tự sửa, dấu cấp, so vai/profile toàn hệ trước/sau, dữ liệu lô đối chiếu boot. Dữ liệu và khoá riêng, khung rollback dọn.
+- Đột biến: bỏ cửa quyền, bớt thua, cấp lan bộ phận, bỏ phiên bản, ghi vai. Chạy trong RAM, không để mã hỏng trong repo.
+- Ảnh: `cong_cu/ui_b/kich_ban_quyen_bo_phan_1128.cjs`, 12 cảnh ở 390x844, máy chủ giả. Người phụ trách chạy ngoài hộp cát; chưa thay việc nghiệm thu máy thật.
+
+
+## Quyết định sau rà B1, ngày 28/12/2026
+
+Quyết định này thắng mô tả B1 trước đó: người có vai Giám đốc, AP Giám đốc, Chủ công ty hoặc System Manager giữ nguyên mọi ô hiện nay, kể cả chưa xếp bộ phận và chính người soạn. Không soạn ngoại lệ cho họ, không cho sửa phân công quyền; bảng xem trước ghi Giữ nguyên.
+
+Nhóm Quyền chỉ có một dòng mở màn con Quyền theo bộ phận. Màn con tự hiện người có thay đổi, chip theo thứ tự Tất cả, Chưa xếp bộ phận, Bị bớt, Được thêm. Một người có cả hai chiều được đếm ở cả hai và hiện cả hai số. Soạn lại có xác nhận, mặc định giữ phần sửa tay. Chi tiết quyền nhân viên nằm trong sheet; danh sách và ô tìm không bị đẩy xuống. Chữ đầu màn: Đây là bản xem trước, chưa ai bị đổi quyền. Không hiện lời kỹ thuật về cửa máy chủ.
+
+
+## Rà loại 7 trên PR #1109, giữ v1130
+
+Ba đường ghi `soan_de_xuat`, `luu_bo_phan`, `luu_nguoi` gọi chung `_kiem_hieu_dung` trong khoá, trước khi lưu. Hàm dùng `tinh_de_xuat` so quyền hiệu dụng từng người, gồm tất cả bộ phận và ngoại lệ. Người không phải Giám đốc/Chủ công ty không được thêm hoặc bớt ô bảo vệ của bất kỳ ai. Không ai tự tăng ô đề xuất của mình. Với lần soạn đầu, mốc tự tăng là ô hiện nay của người bấm; những lần sau là đề xuất đã lưu.
+
+Soạn làm trên dữ liệu tạm, chưa lưu phân công trước khi kiểm. Nhóm vi phạm giữ dòng cũ và dấu đã sửa; phân công liên quan giữ bản cũ. Lần đầu chưa có dòng cũ thì bỏ ô vượt. Kiểm lại toàn bộ sau khi thu hẹp vì hai bộ phận cộng quyền. Câu trả về `thong_bao`, số `nhom_can_xem` được app hiển thị. Chọn giữ cả nhóm liên quan để ít thay đổi nhất, không tự đặt ngoại lệ bớt để lách luật.
+
+Đã dựng hai ca đỏ trên mã head 6ca71b3e2b trước sửa: Accounts Manager thêm kiêm nhiệm có HNGD; người soạn tự lấy lại KIT qua soạn thường và từ đầu. Ca mới xanh; thêm kiểm bỏ kiêm nhiệm, sửa bảng ảnh hưởng người khác và lần soạn đầu. Đột biến bổ sung bỏ kiểm ô bảo vệ hiệu dụng, bỏ kiểm tự tăng hiệu dụng.
+
+Rà bốn ca bench từ fixture tới dọn: dựng Role thiếu của gói Bếp và vai người soạn trước Role Profile/User, đăng ký dọn; để Frappe xử lý profile thật rồi kiểm vai đã trải xuống User. Vai tay ngoài profile có trên tài khoản người soạn riêng. Employee có ngày sinh, ngày vào, giới tính, công ty và trạng thái; dùng cách dựng Department hiện có của khung. Override User của app chỉ đổi thư, `send_welcome_email=0`; không thêm hook bỏ validation. Sau khi tạo User/Employee mới xoá cache vai và lấy mốc so sánh. Kiểm Website User vẫn là web. Dữ liệu đọc giới hạn ID của ca; singles cách ly Chấm công, Tài chính, Atelier và Cài đặt nhân sự. Khoá có tên riêng, nhả riêng sau ca vì rollback savepoint không phải cuối request. Mọi API B1 được bọc so Has Role/profile trước sau; frappe.client kiểm whitelist thật và quyền tài liệu thật. Ca lô đối chiếu vai tự động/boot và giới hạn truy vấn vẫn giữ.
+
+Chưa tìm thấy mã nguồn Frappe trong repo, thư mục tạm hoặc cache đã kiểm. Chưa chạy bench trong máy này: chưa xác nhận trên đúng ERPNext v16 của CI việc Role Profile trải vai, Employee cập nhật User/web, bộ đệm vai và lớp decorator của frappe.client. Các phép kiểm fixture và bench được giữ để báo đỏ tại đúng bước nếu môi trường khác dự kiến. Không coi kiểm khung là bench đạt.

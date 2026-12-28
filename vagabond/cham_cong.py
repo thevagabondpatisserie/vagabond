@@ -1691,15 +1691,15 @@ def dong_y_cua(hs):
 	return d
 
 
-def quan_ly_cua(vai=None, nguoi=None, chuc=None):
+def quan_ly_cua(vai=None, nguoi=None, chuc=None, cd=None, pns=None):
 	"""Phạm vi quản lý: (tất cả?, bộ phận, điểm). Kế toán, giám đốc, Phòng Nhân sự thấy mọi nơi;
 	người phụ trách bộ phận thấy bộ phận đó; người phụ trách quầy thấy điểm đó. v706: cộng thêm
 	phạm vi được gán ở Quyền nhân sự cho đúng nút (chuc: duyet, xep_lich, bang_cong; None là bất kỳ)."""
 	vai = vai if vai is not None else _vai()
 	nguoi = nguoi or frappe.session.user
-	if la_ke_toan_gd(vai) or pns_chuc(vai, chuc):
+	if la_ke_toan_gd(vai) or pns_chuc(vai, chuc, pns):
 		return True, set(), set()
-	cd = _cd()
+	cd = _cd() if cd is None else cd
 	bp = {ma for ma, v in cd["bo_phan"].items() if nguoi in (v.get("phu_trach") or [])}
 	diem = {d["ma"] for d in cd["diem"] if d.get("phu_trach") == nguoi}
 	g = pham_vi_quyen(cd.get("quyen"), nguoi, chuc)
@@ -1710,24 +1710,24 @@ def quan_ly_cua(vai=None, nguoi=None, chuc=None):
 	return False, bp, diem
 
 
-def la_quan_ly(vai=None, nguoi=None, chuc=None):
-	tat, bp, diem = quan_ly_cua(vai, nguoi, chuc)
+def la_quan_ly(vai=None, nguoi=None, chuc=None, cd=None, pns=None):
+	tat, bp, diem = quan_ly_cua(vai, nguoi, chuc, cd, pns)
 	return tat or bool(bp or diem)
 
 
-def pham_vi_nv(vai=None, nguoi=None):
+def pham_vi_nv(vai=None, nguoi=None, cd=None):
 	"""v706: phạm vi xem ô Nhân viên của người được gán ở Quyền nhân sự. None: không gán; True:
 	toàn tiệm; tập mã bộ phận. (Kế toán, giám đốc, Phòng Nhân sự xem theo vai như trước.)"""
 	vai = vai if vai is not None else _vai()
 	if la_ke_toan_gd(vai) or VAI_PNS in vai:
 		return True
-	v = (_cd().get("quyen") or {}).get(nguoi or frappe.session.user) or {}
+	v = ((_cd() if cd is None else cd).get("quyen") or {}).get(nguoi or frappe.session.user) or {}
 	if not v.get("nhan_vien"):
 		return None
 	return set(v.get("bo_phan") or []) or True
 
 
-def pns_chuc(vai, chuc):
+def pns_chuc(vai, chuc, pns=None):
 	"""v787 (Codex #737): Phòng Nhân sự xem bảng công, xuất tệp như trước; duyệt yêu cầu, xếp lịch chỉ
 	khi bật duyệt trên app (tắt là tài khoản chỉ xem). Sửa giờ chặn riêng ở sua_gio."""
 	if VAI_PNS not in set(vai or ()):
@@ -1735,11 +1735,11 @@ def pns_chuc(vai, chuc):
 	if chuc in (None, "bang_cong"):
 		return True
 	from vagabond.onboard import pns_thao_tac_duoc
-	return pns_thao_tac_duoc(vai)
+	return pns_thao_tac_duoc(vai) if pns is None else pns
 
 
-def la_quan_ly_nv(vai=None, nguoi=None):
-	return pham_vi_nv(vai, nguoi) is not None
+def la_quan_ly_nv(vai=None, nguoi=None, cd=None):
+	return pham_vi_nv(vai, nguoi, cd) is not None
 
 
 def _kiem_quan_ly(chuc=None):
