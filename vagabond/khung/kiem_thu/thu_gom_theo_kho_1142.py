@@ -7,6 +7,7 @@ Bench tạo đơn thật ở kiem_that/thu_gom_theo_kho_1142.py.
 import datetime
 import os
 import subprocess
+import unittest.mock as um
 
 from vagabond import gom_mua as gm, in_don_mua as im
 from vagabond.khung.kiem_thu.nen import ca, dung, la
@@ -49,6 +50,17 @@ def _thue():
 		return [m["thue"] for m in g["mon"]], g["tien_thue"]
 	la("hai kho hai mức", tinh(("A", "2026-12-29", K1), ("B", "2027-01-02", K2)), ([8, 10], 18000))
 	la("cùng kho thì theo ngày sớm nhất", tinh(("A", "2026-12-29", K1), ("B", "2027-01-02", K1)), ([8, 8], 16000))
+
+
+@ca("v1142 thứ tự phiếu trên màn Gom đúng thứ tự chia hàng lúc chốt, kể cả tên dòng ngược thứ tự dòng (Codex PR 1129)")
+def _thu_tu():
+	d = [{"ten": "z", "phieu": "P1", "ma": "A", "xin": 5, "ngay": "2026-12-29", "kho": K1},
+		{"ten": "a", "phieu": "P1", "ma": "A", "xin": 1, "ngay": "2026-12-29", "kho": K2},
+		{"ten": "b", "phieu": "P0", "ma": "A", "xin": 2, "ngay": "2026-12-28", "kho": K2}]
+	la("hai nơi một thứ tự", [[p["dong"] for p in gm.gom(d, {})[0]["mon"][0]["phieu"]], [x["ten"] for x in gm.xep_dong(d)]], [["b", "z", "a"]] * 2)
+	with um.patch.object(gm, "_gan_con_lai", lambda r: d[:2]), um.patch.object(gm, "_da_duyet_chua_dat", lambda m: d[2:]), \
+			um.patch.object(gm.frappe, "db", um.MagicMock()):
+		la("dòng đã duyệt trước mà cần sớm thì cũng được chia trước", [x["ten"] for x in gm.dong_cho_gom()], ["b", "z", "a"])
 
 
 @ca("v1142 bản in: đơn nhiều kho ghi kho dưới từng món, một kho thì không; chèn đúng một lần, mẫu lạ thì không đoán")

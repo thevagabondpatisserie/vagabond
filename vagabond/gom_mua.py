@@ -87,6 +87,14 @@ def thue_cua_mon(mau_cua_mon, chi_tiet_mau, tk_vao="1331"):
 	return ra
 
 
+def xep_dong(dong):
+	"""Thứ tự chia hàng: cần sớm trước, rồi mã phiếu; cùng phiếu giữ thứ tự dòng. THUẦN.
+
+	Màn Gom và lúc chốt cùng dùng thứ tự này, kể cả dòng đã duyệt trước, để số kho máy báo
+	trước khi chốt đúng bằng số đơn lập ra."""
+	return sorted(dong or [], key=lambda x: (str(x.get("ngay") or "9"), x.get("phieu") or ""))
+
+
 def gom(dong_yc, ncc_cua, boi_canh=None, gia=None, anh=None, ten_ncc=None, thue=None):
 	"""Dòng phiếu xin -> nhóm theo nhà cung cấp, mỗi nhóm cộng theo món. THUẦN.
 
@@ -95,7 +103,7 @@ def gom(dong_yc, ncc_cua, boi_canh=None, gia=None, anh=None, ten_ncc=None, thue=
 	cuối để thu mua chọn tay."""
 	boi_canh, gia, anh, ten_ncc, thue = boi_canh or {}, gia or {}, anh or {}, ten_ncc or {}, thue or {}
 	nhom = {}
-	for d in sorted(dong_yc or [], key=lambda x: (str(x.get("ngay") or "9"), x.get("phieu") or "", x.get("ten") or "")):
+	for d in xep_dong(dong_yc):
 		ncc = ncc_cua.get(d["ma"]) or CHUA_CO_NCC
 		g = nhom.setdefault(ncc, {"ncc": ncc, "ten_ncc": ten_ncc.get(ncc) or ncc or "Chưa có nhà cung cấp",
 			"mon": {}, "so_phieu": set()})
@@ -331,7 +339,7 @@ def dong_cho_gom(ma_hang=None):
 	rows = _gan_con_lai(frappe.db.sql(_COT_DONG + """
 			and coalesce(mri.nguoi_duyet_dong, '') = ''
 			and mri.stock_qty > mri.ordered_qty""" + dk + _XEP_DONG, ts, as_dict=True))
-	return rows + _da_duyet_chua_dat(ma_hang)
+	return xep_dong(rows + _da_duyet_chua_dat(ma_hang))
 
 
 def _ncc_cua(cac_ma):
