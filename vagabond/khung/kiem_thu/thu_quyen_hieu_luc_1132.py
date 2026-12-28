@@ -344,6 +344,24 @@ def doc_va_cam_ghi():
         finally:q._GHI.reset(token)
 
 
+@ca('B3a cài app mới: lõi dựng dòng Single rỗng được, mọi lối tạo khác vẫn bị cấm')
+def cai_moi():
+    import frappe
+    from types import SimpleNamespace
+    with may() as (q,s,c,r,n):
+        def thu(dt=q.SINGLE, co=True, dau='', san=()):
+            fake=SimpleNamespace(doctype=dt,flags=SimpleNamespace(ignore_validate=co),get=lambda f:dau)
+            fake._khung_trong=lambda:q.BanQuyenBatBien._khung_trong(fake)
+            with patch.object(frappe.db,'sql',lambda *a,**k:list(san)):
+                try:return q.BanQuyenBatBien.check_permission(fake,'create')
+                except Exception:return 'cấm'
+        assert thu() is True
+        assert thu(co=False)=='cấm', 'thiếu cờ của lõi'
+        assert thu(dau='{}')=='cấm', 'mang dấu tự khai'
+        assert thu(san=[(1,)])=='cấm', 'DB đã có dấu'
+        assert thu(dt=q.DT)=='cấm', 'tạo thẳng lần áp dụng'
+
+
 @ca('B3a snapshot lệch phạm vi dấu chỉ khóa đúng phạm vi dấu')
 def lech_pham_vi():
     import frappe

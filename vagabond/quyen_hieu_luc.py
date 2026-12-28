@@ -35,9 +35,22 @@ class BanQuyenBatBien(Document):
     def check_permission(self, permtype='read', permlevel=None):
         if _GHI.get():
             return True
+        if permtype == 'create' and self._khung_trong():
+            return True
         if permtype != 'read':
             _cam()
         return super().check_permission(permtype, permlevel)
+
+    def _khung_trong(self):
+        """frappe.installer.init_singles dựng dòng rỗng cho mọi Single lúc cài app.
+
+        Chỉ cho đúng việc đó: Single, không mang dấu, do lõi gọi với cờ bỏ validate
+        (trình duyệt không đặt được cờ này) và DB chưa có dấu nào.
+        """
+        return bool(self.doctype == SINGLE and self.flags.ignore_validate
+                    and not self.get('trang_thai_json')
+                    and not frappe.db.sql('select 1 from `tabSingles` where doctype=%s and field=%s and value<>%s',
+                                          (SINGLE, 'trang_thai_json', '')))
 
 
 def _the_he_lich_su():
