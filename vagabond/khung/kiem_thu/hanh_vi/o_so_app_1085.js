@@ -94,6 +94,9 @@ let hong = 0;
 async function ca(ten, f) { try { await f(); } catch (e) { hong++; console.log('HONG ' + ten + '\n  ' + (e && e.stack || e)); } }
 function bang(t, a, b) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(t + ': duoc ' + JSON.stringify(a) + ', mong ' + JSON.stringify(b)); }
 
+/* Ca khác mượn khung chạy nguyên app này (hoi_so_1136.js) thì chỉ lấy đồ nghề, không chạy ca của tệp này. */
+module.exports = { moApp, nghi, dom, bang };
+
 const CAI_DAT = { 'vagabond.tai_chinh.cai_dat': { hom_nay: '2026-12-27', la_giam_doc: 0, nguon: [{ nguon: 'nh:GIA', loai: 'Ngân hàng', ten: 'Ngân hàng giả', lich_su: [] }] } };
 async function moChot() {
   const m = moApp(CAI_DAT);
@@ -103,7 +106,7 @@ async function moChot() {
 }
 async function luu(m) { m.nut('[data-tcluu="nh:GIA"]').click(); await nghi(); return m.gui('vagabond.tai_chinh.luu_moc').map(a => a.so_du); }
 
-(async function () {
+if (require.main === module) (async function () {
   await ca('Cài đặt tài chính: gõ mốc chốt số dư âm, máy chủ nhận đúng số âm', async function () {
     const m = await moChot();
     m.phim(m.o('tcSoDu'), '-5000');

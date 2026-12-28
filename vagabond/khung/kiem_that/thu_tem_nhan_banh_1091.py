@@ -48,6 +48,8 @@ def _nhan_va_in():
 	g = nb.bang(hn, kho)
 	la("chờ nhận", {c["ma_hang"]: (c["so_luong"], c["dien_san"], c["han_ngay"]) for c in g["cho"]}, {a: (6, 6, 3), b: (6, 6, None)})
 	dung("có khổ tem", cint(g["noi_in"]["kho_tem"]["rong"]) > 0)
+	la("v1136 có tên máy in của điểm và danh sách máy nơi khác, không lẫn chính kho này",
+		[isinstance(g["noi_in"]["may_tem"], str), [x for x in g["noi_in"]["noi_khac"] if x["kho"] == g["diem"]]], [True, []])
 
 	kq = nb.ghi_nhan(hn, kho, cac_dong=json.dumps([{"ma_hang": a, "so_luong": 5, "so_tem": 5, "da_nhan": 0},
 		{"ma_hang": b, "so_luong": 6, "so_tem": 1, "da_nhan": 0}]), ngay_dong_goi=add_days(hn, -1), da_in=1)
