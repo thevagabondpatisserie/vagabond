@@ -546,7 +546,6 @@ def ds_ncc_con_no():
 # ------------------------------------------------------------------ lập hồ sơ
 
 
-@frappe.whitelist()
 def _buoc_ke_tiep_khi_gui(nguoi=None):
 	"""Gửi đi duyệt thì rơi vào bước nào.
 
