@@ -105,6 +105,7 @@ function dungMoi(vai, traLoi) {
   };
   that.window = that;
   require('./loc_gon_that.js')(that);
+  require('./quyen_vao_gia.cjs')(that);
   vm.runInNewContext(HAM, that, { filename: 'ham-nen.js' });
   vm.runInNewContext(MAN, that, { filename: '75-bai-dang.js' });
   return { g: that, tai: tai, goc: goc, goi: goi, toast: toastDs, hoi: hoi };
@@ -851,7 +852,7 @@ var MKT = ['Marketing'];
   });
 
   await ca('v668 lưới Facebook xem trước: mỗi ô đúng khung máy chủ gửi (bo_cuc_fb), đúng bảng cỡ ảnh anh Việt gửi', async function () {
-    var c = {}; vm.createContext(c); vm.runInContext(layHam(MAN, 'bdLuoiFb'), c);
+    var c = {}; require('./quyen_vao_gia.cjs')(c); vm.createContext(c); vm.runInContext(layHam(MAN, 'bdLuoiFb'), c);
     var ty = function (k) { var p = k.split(':'); return +p[0] / +p[1]; };
     /* [số ảnh, khung từng ô] lấy đúng như bo_cuc_fb trả (thu_bai_dang_668.py). */
     [[1, ['4:5']], [1, ['1:1']], [1, ['3:2']], [2, ['2:1', '2:1']], [2, ['1:2', '1:2']], [2, ['1:1', '1:1']],

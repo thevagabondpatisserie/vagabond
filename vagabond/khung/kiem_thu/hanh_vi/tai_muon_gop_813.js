@@ -34,7 +34,7 @@ function nap() {
     glVe: function () { ve.push('gl:' + JSON.stringify(g.glQc)); },
     glQcGiu: function () {}, tctVe: function () { ve.push('tct'); },
     cho: cho, ve: ve };
-  vm.createContext(g);
+  require('./quyen_vao_gia.cjs')(g); vm.createContext(g);
   var K = doc('01-khung-app.js'), M = doc('80-chi-phi-meta.js'), C = doc('86-chuyen-ho-so.js');
   vm.runInContext([
     'var VGB_SO_VE = 0;', ham(K, 'vgbManNay'),
@@ -56,7 +56,7 @@ function nap2() {
     sddLyDoKhoa: function () { return ''; }, sddXemChi: function () { ve.push('chi'); },
     sddFormSua: function () { ve.push('form'); },
     cho: cho, ve: ve };
-  vm.createContext(g);
+  require('./quyen_vao_gia.cjs')(g); vm.createContext(g);
   var K = doc('01-khung-app.js');
   vm.runInContext([
     'var VGB_SO_VE = 0;', ham(K, 'vgbManNay'), 'var hngdKq = null, dtgChiTiet = {};',
@@ -75,7 +75,7 @@ async function thuHoiQl(doiThe) {
     toast: function () {},
     document: { getElementById: function () { return hien; } },
     setInterval: function (f) { hen.push(f); return hen.length; }, clearInterval: function (i) { hen[i - 1] = null; } };
-  vm.createContext(g);
+  require('./quyen_vao_gia.cjs')(g); vm.createContext(g);
   vm.runInContext('var tangHoiQl = {}, tangChon = {}, TANG_QL = { cho: "cho", duyet: "duyet" };\n' +
     ham(doc('54-ly-do-tang.js'), 'tangTheoQl'), g);
   g.sauLuu = function () { sau++; };

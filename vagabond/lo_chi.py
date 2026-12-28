@@ -212,8 +212,8 @@ def kiem_nhap(dong_nhap, cd):
 
 	dong_nhap: mỗi DÒNG hoá đơn có nối phiếu nhập {dong, hoa_don, mon, sl_hd, tien_hd,
 	sl_nhap, tien_nhap, sl_moi_hd, hang_tang, gia_truoc, ngay_truoc,
-	ncc_khac_truoc}; hoá đơn không qua phiếu nhập là {hoa_don, co_nhap: 0}, chỉ
-	nhắc. Số lượng theo đơn vị kho. sl_moi_hd là tổng số lượng MỌI hoá đơn đã ghi
+	ncc_khac_truoc}; hoá đơn có hàng nhập kho mà
+	chưa nối phiếu nhập là {hoa_don, co_nhap: 0}, chỉ nhắc. Số lượng theo đơn vị kho. sl_moi_hd là tổng số lượng MỌI hoá đơn đã ghi
 	sổ nối cùng dòng phiếu nhập đó: một phiếu nhập chia nhiều hoá đơn không phải
 	là lệch.
 
@@ -224,7 +224,7 @@ def kiem_nhap(dong_nhap, cd):
 	for d in dong_nhap or []:
 		hd = d.get("hoa_don") or "?"
 		if not d.get("co_nhap", 1):
-			nhac.append("Hoá đơn %s không nối phiếu nhập (thường là dịch vụ), máy không so số lượng." % hd)
+			nhac.append("Hoá đơn %s có hàng nhập kho nhưng chưa nối phiếu nhập, chưa so được số lượng." % hd)
 			continue
 		sl_nhap, sl_hd, tien = float(d.get("sl_nhap") or 0), float(d.get("sl_hd") or 0), float(d.get("tien_hd") or 0)
 		moi = max(float(d.get("sl_moi_hd") or 0), sl_hd)
@@ -1092,16 +1092,26 @@ def _ncc_khac(stk, ncc):
 	return sorted({h.party for h in hang if sach_so_tk(h.get("bank_account_no") or h.get("iban") or "") == stk})
 
 
+LOAI_TK_CHO_NHAP = "Stock Received But Not Billed"
+
+
 def _nhap_cua(ds_hd):
 	"""Từng dòng hoá đơn có nối phiếu nhập, kèm tổng mọi hoá đơn cùng dòng; hoá
-	đơn không nối phiếu nhập thì một mục co_nhap = 0."""
+	đơn có hàng nhập kho mà chưa nối phiếu nhập thì một mục co_nhap = 0.
+
+	Đồ ăn, sửa chữa, in ấn, dịch vụ ghi thẳng chi phí không bao giờ có phiếu nhập
+	(anh Việt 28/12/2026) nên không có mục nào: chỉ dòng treo ở tài khoản chờ phiếu
+	nhập mới là hàng phải nhập kho."""
 	if not ds_hd:
 		return []
 	dong = frappe.get_all("Purchase Invoice Item", filters={"parent": ["in", list(ds_hd)], "pr_detail": ["is", "set"]},
 		fields=["name", "parent", "item_code", "item_name", "stock_qty", "net_amount", "base_net_amount", "pr_detail"],
 		order_by="parent asc, idx asc", limit_page_length=0)
 	co = {d.parent for d in dong}
-	ra = [{"hoa_don": hd, "co_nhap": 0} for hd in ds_hd if hd not in co]
+	con = [hd for hd in ds_hd if hd not in co]
+	cho = set(frappe.get_all("Purchase Invoice Item", filters={"parent": ["in", con], "expense_account": ["in", frappe.get_all(
+		"Account", filters={"account_type": LOAI_TK_CHO_NHAP}, pluck="name", limit_page_length=0)]}, pluck="parent", limit_page_length=0)) if con else set()
+	ra = [{"hoa_don": hd, "co_nhap": 0} for hd in con if hd in cho]
 	if not dong:
 		return ra
 	ma = sorted({d.pr_detail for d in dong})

@@ -50,6 +50,8 @@ function tcNhanQuyen(kq, user, luot, giuCu) {
   if (!kq || kq.loi || kq.user !== user || !Array.isArray(kq.ma) || !kq.ma.length) {
     if (!giuCu) tcLoiQuyen(); return false;
   }
+  var hieuLucCu = q.hieu_luc || 0;
+  q.hieu_luc = kq.hieu_luc || 0;
   var cu = Object.keys(q.ma).sort().join('|');
   var nenCu = JSON.stringify([S.roles, S.quyenNen, S.chamCong, S.hoSoNv, S.coBrief, S.coKeHoach, S.coTimSi, VGB_KHUNG_CO]);
   q.ma = {};
@@ -63,7 +65,7 @@ function tcNhanQuyen(kq, user, luot, giuCu) {
   if (Object.prototype.hasOwnProperty.call(kq, 'brief')) S.coBrief = kq.brief;
   if (Object.prototype.hasOwnProperty.call(kq, 'ke_hoach_mkt')) S.coKeHoach = kq.ke_hoach_mkt;
   if (Object.prototype.hasOwnProperty.call(kq, 'tim_si')) S.coTimSi = kq.tim_si;
-  return cu !== Object.keys(q.ma).sort().join('|') ||
+  return hieuLucCu !== q.hieu_luc || cu !== Object.keys(q.ma).sort().join('|') ||
     nenCu !== JSON.stringify([S.roles, S.quyenNen, S.chamCong, S.hoSoNv, S.coBrief, S.coKeHoach, S.coTimSi, VGB_KHUNG_CO]);
 }
 function tcLoiQuyen() {
@@ -2945,3 +2947,21 @@ function vgbGo(k) {
     VGB_KHOA_MO = '';
   }
 }
+
+/* B2a chỉ đổi cửa vào khi máy chủ báo đang hiệu lực. */
+function qvHieuLuc() { return TC_QUYEN.user === S.user && !!TC_QUYEN.hieu_luc; }
+function qvCo(ma, cu) { return qvHieuLuc() ? tcCo(ma) : cu; }
+function qvBaoChan(ten) {
+  var b = frame(ten, '<div class="card"><p>Bạn chưa được vào mục này.</p><button class="btn" data-qvhome="1" style="min-height:44px">Về trang chủ</button></div>');
+  b.querySelector('[data-qvhome]').onclick = function () { go(scrHome); };
+}
+function qvChan(ma, ten) {
+  if (!qvHieuLuc() || tcCo(ma)) return false;
+  qvBaoChan(ten); return true;
+}
+function qvLoi(e, ten) {
+  if (!qvHieuLuc() || !e || e.exc_type !== 'PermissionError') return false;
+  busy(false); qvBaoChan(ten); return true;
+}
+/* Chỉ áp điều kiện mới ở chế độ hiệu lực, giữ nguyên HTML cũ trước đó. */
+function qvGhi(cu) { return !qvHieuLuc() || !!cu; }

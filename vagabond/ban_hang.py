@@ -4242,21 +4242,23 @@ def dem_don_treo(so_ngay=14):
 	return {"so": frappe.db.count("Sales Invoice", _loc_don_treo(so_ngay)), "so_ngay": int(so_ngay or 14)}
 
 
-def _quet_don_treo(so_ngay=14):
+def _quet_don_treo(so_ngay=14, chi_don=None):
 	"""Cac don Pancake con nhap trong so_ngay ngay gan day, kem ly do.
 
 	KHONG lay hoa don tam tinh (phieu giu mon, khach chua tra tien) va
 	khong lay don da huy mem. Bo loc o _loc_don_treo, dung chung voi
 	dem_don_treo.
+
+	chi_don: chỉ đọc các đơn có tên này, lọc ngay trong truy vấn (ca kiểm không đọc đơn thật, #592).
 	"""
 	ds = frappe.db.get_all(
 		"Sales Invoice",
-		filters=_loc_don_treo(so_ngay),
+		filters=_loc_don_treo(so_ngay) | ({} if chi_don is None else {"name": ["in", list(chi_don) or [""]]}),
 		fields=[
 			"name", "posting_date", "grand_total", "customer",
 			"custom_nguon", "custom_pancake_display_id",
 			"vgb_pt_thanh_toan", "vgb_ma_tham_chieu", "remarks",
-			"vgb_tang_duyet",
+			"vgb_tang_duyet", "vgb_ngay_ban",
 		],
 		order_by="posting_date asc, name asc",
 		limit_page_length=0,
@@ -4353,6 +4355,18 @@ def keo_va_ghi_so(ds=None, so_ngay=14, chay_thu=1):
 	if chay_thu:
 		return kq
 
+	ket = _keo_va_xep([r.name for r in cho], "kéo hoá đơn treo hàng loạt", "hàng loạt", "keo",
+		{r.name: r.custom_pancake_display_id for r in cho})
+	kq["keo"], kq["da_xep"], kq["loi"] = len(ket["keo"]), ket["da_xep"], [x[1] for x in ket["loi"][:50]]
+	return kq
+
+
+def _keo_va_xep(ds, ly_do, cach, nguon, nhan=None, toi_da=None):
+	"""Chuyển các đơn nháp trong ds sang hôm nay rồi xếp ghi sổ từng đơn. MỘT nguồn cho nút của kế toán
+	(keo_va_ghi_so) và máy (tu_keo_don_hom_truoc). Không kiểm quyền: nơi gọi tự kiểm.
+
+	toi_da: dừng sau chừng đó đơn chuyển ĐƯỢC; đơn lỗi không tính, nên đơn cũ kẹt không chặn đơn sau.
+	Trả {"keo": [tên đã đổi ngày], "da_xep": số, "loi": [(tên, câu)]}."""
 	# v602: kéo ngày đi CÙNG cửa với nút Chuyển đơn sang hôm nay
 	# (_doi_ngay_ban_nhap): giữ ngày bán gốc cho Kiểm kho, Kiểm bánh (v573) và
 	# ghi vết. Rồi xếp mỗi đơn một lượt ghi sổ riêng như chuỗi 23h, không ghi
@@ -4360,26 +4374,88 @@ def keo_va_ghi_so(ds=None, so_ngay=14, chay_thu=1):
 	# của trang, và một đơn kẹt sẽ kéo cả loạt (đêm 17/10/2026).
 	moi = nowdate()
 	cho_xuat = hddt_cho_xuat.xuat_ngay_cu_truoc()
-	xep = []
-	for r in cho:
-		nhan_don = r.custom_pancake_display_id or r.name
+	xep, keo, loi = [], [], []
+	for ten in ds:
+		if toi_da and len(xep) >= toi_da:
+			break
 		try:
-			si = frappe.get_doc("Sales Invoice", r.name)
+			si = frappe.get_doc("Sales Invoice", ten)
 			if si.docstatus != 0 or cint(si.get("vgb_huy")) or cint(si.get("vgb_tam_tinh")) or si.get("custom_hddt_so"):
 				continue
 			if str(si.posting_date) != moi:
-				_doi_ngay_ban_nhap(si, moi, "kéo hoá đơn treo hàng loạt", "hàng loạt")
-				kq["keo"] += 1
+				_doi_ngay_ban_nhap(si, moi, ly_do, cach)
+				keo.append(ten)
 			frappe.db.commit()
-			xep.append(si.name)
+			xep.append(ten)
 		except Exception as e:
 			frappe.db.rollback()
 			frappe.local.message_log = []
-			if len(kq["loi"]) < 50:
-				kq["loi"].append("Đơn %s: %s" % (nhan_don, str(e)[:200]))
-	kq["da_xep"] = _xep_ghi_so(xep, moi, cho_xuat=cho_xuat, nguon="keo")
+			loi.append((ten, "Đơn %s: %s" % ((nhan or {}).get(ten) or ten, str(e)[:200])))
+	da_xep = _xep_ghi_so(xep, moi, cho_xuat=cho_xuat, nguon=nguon)
 	frappe.db.commit()
-	return kq
+	return {"keo": keo, "da_xep": da_xep, "loi": loi}
+
+
+# Trần mỗi lượt để không dồn hàng đợi ghi sổ; ba lượt một ngày.
+TRAN_KEO_HOM_TRUOC = 40
+SO_NGAY_KEO = 14
+
+
+def _duoc_tu_keo(r, hom_nay, khach_le=""):
+	"""THUẦN: máy có tự chuyển đơn còn treo này sang hôm nay không.
+
+	Chỉ đơn đã đủ điều kiện của ngày trước. Tính theo ngày bán gốc (vgb_ngay_ban): đơn ghi sổ hỏng hoài
+	thì quá SO_NGAY_KEO ngày là thôi, để người xem. Đơn bán năm trước KHÔNG tự chuyển: sang 01/01/2027
+	thuế 8% thành 10%, chuyển ngày là sai thuế suất, kế toán quyết."""
+	from vagabond import ngay_ban
+
+	nay = getdate(hom_nay)
+	if r.get("ly_do") != "san_sang" or getdate(r.get("posting_date")) >= nay:
+		return False
+	if ghi_so_dieu_kien.ly_do(r, khach_le=khach_le) == "thieu_khach_no":
+		return False
+	goc = getdate(ngay_ban.ngay_dem(r))
+	return goc.year == nay.year and (nay - goc).days <= SO_NGAY_KEO
+
+
+def tu_keo_don_hom_truoc(chi_don=None):
+	"""Cron 07:35, 13:35, 21:35: đơn Sales hôm trước nay đã đủ điều kiện thì máy chuyển sang hôm nay,
+	ghi sổ, xuất hoá đơn (anh Việt chọn "Máy tự làm" 28/12/2026). Chuỗi 23h chỉ quét đơn của chính ngày
+	đó, nên tiền về sau nửa đêm là đơn nằm nháp chờ người bấm.
+
+	Đi đúng công tắc "tự ghi sổ" của chuỗi cuối ngày. Báo kế toán số đơn trong bản tin 22:00, không việc
+	phải làm. chi_don: danh sách tên của ca kiểm, để không chạm đơn thật (#592)."""
+	try:
+		c = cfg()
+		if not cint(c.get("tu_ghi_so_bat") if c.get("tu_ghi_so_bat") is not None else 1):
+			return None
+		try:
+			khach_le = _khach_le()
+		except Exception:
+			khach_le = ""
+		hom_nay = nowdate()
+		cho = {r.name: r for r in _quet_don_treo(SO_NGAY_KEO, chi_don)
+			if _duoc_tu_keo(r, hom_nay, khach_le)}
+		if not cho:
+			return None
+		ket = _keo_va_xep(list(cho), "đơn hôm trước đã đủ điều kiện", "máy tự chuyển", "keo-tu-dong",
+			{t: r.custom_pancake_display_id for t, r in cho.items()}, toi_da=TRAN_KEO_HOM_TRUOC)
+		for ten, cau in ket["loi"]:
+			loi_gian.ghi("ban_hang tu ghi so, chuyen ngay: %s" % ten, giau_khoa(cau), fr=frappe)
+		if ket["keo"]:
+			from vagabond import kenh_zalo
+
+			kenh_zalo.bao_hoac_ghi_loi("thong_bao", "hoa_don",
+				"Máy đã chuyển %d đơn hôm trước sang hôm nay để ghi sổ và xuất hoá đơn, %s đ. Không cần làm gì" % (
+					len(ket["keo"]), _tien(sum(flt(cho[t].grand_total) for t in ket["keo"]))),
+				link=frappe.utils.get_url("/don-con-treo"),
+				khoa="don-hom-truoc:%s" % now_datetime().strftime("%Y-%m-%d %H:%M"), ma_tin="kt_don_hom_truoc")
+		frappe.db.commit()
+		return ket
+	except Exception:
+		frappe.db.rollback()
+		frappe.log_error(frappe.get_traceback(), "ban_hang: tu chuyen don hom truoc")
+		return None
 
 
 def _bill_quay_nhap_cu(ten, so_ngay=14):

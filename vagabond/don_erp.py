@@ -67,6 +67,18 @@ def _erp(o):
 	return {k: r.get(k) or "" for k in ("tt", "so", "erp_loi", "ycsx")} | {"ycsx_phieu": r.get("ycsx_phieu") or []}
 
 
+def _tra_lai(o):
+	"""Khách trả dư: số phải trả lại, hoá đơn đã ghi sổ để lập phiếu Chuyển lại tiền dư, đã có phiếu chưa."""
+	from vagabond import hoan_tien
+	from vagabond.so_don_thuan import con_tra_lai
+
+	so = con_tra_lai(o["total_price_after_sub_discount"], o["prepaid"])
+	if not so or o["status"] in S.DA_HUY:
+		return None
+	hd = frappe.db.get_value("Sales Invoice", {"custom_pancake_id": o["id"], "docstatus": 1, "is_return": 0}, ["name", "custom_hddt_so"], as_dict=True) or {}
+	return {"so": so, "hoa_don": hd.get("name") or "", "hddt": hd.get("custom_hddt_so") or "", "co_phieu": 1 if hoan_tien.don_da_co_phieu([o["id"]]) else 0}
+
+
 def _xem(ma):
 	r, o = _doc(ma)
 	giao = get_datetime(r.giao_luc) if r.giao_luc else None
@@ -76,7 +88,7 @@ def _xem(ma):
 		"tien": {"hang": o["total_price"], "giam": sum(int(S.so(x.get("total_discount"))) for x in o["items"]) + int(S.so(o.get("total_discount"))) - int(S.so(o.get("tien_diem"))),
 			"diem": int(S.so(o.get("tien_diem"))), "phi": int(S.so(o.get("shipping_fee"))), "tong": o["total_price_after_sub_discount"], "da_tra": o["prepaid"], "con": o["con_thu"]},
 		"tra": [{"k": k, "ten": ten, "so": t.da_tra_cach(o, k)} for k, (_o, ten) in t.CACH_TRA.items()],
-		"tu_ngan_hang": int(S.tu_ngan_hang(o)), "noi": noi_tien_don.cua_don_nay(r.name), "erp": _erp(o)}
+		"tu_ngan_hang": int(S.tu_ngan_hang(o)), "noi": noi_tien_don.cua_don_nay(r.name), "erp": _erp(o), "tra_lai": _tra_lai(o)}
 
 
 @frappe.whitelist()
@@ -224,7 +236,9 @@ def luu_the(ma, du_lieu, phien_ban):
 	moi = _ghi(lambda: cua_don.sua(r.name, _than(m, o)))
 	_vet(r.name, "Sửa đơn: " + "; ".join(thay))
 	tong, c = moi["total_price_after_sub_discount"], SS.chenh_lech(moi["total_price_after_sub_discount"], moi["prepaid"])
-	return {"ok": 1, "ma_don": r.name, "tong": tong, "tong_cu": o["total_price_after_sub_discount"], "chenh": c, "gui_qr": 0,
+	return {"ok": 1, "ma_don": r.name, "tong": tong, "tong_cu": o["total_price_after_sub_discount"], "chenh": c,
+		# Khách đã trả trước mà đơn tăng tiền (thường là thêm phí giao): mở luôn mã QR phần còn thiếu.
+		"gui_qr": 1 if c["loai"] == "thu_them" else 0,
 		"loi_nhan": "Đã cập nhật đơn %s, tổng mới %s. %s" % (r.name, S.vnd(tong), t.cau_tien(c))}
 
 

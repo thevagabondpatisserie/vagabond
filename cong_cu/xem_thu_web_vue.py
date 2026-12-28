@@ -258,6 +258,9 @@ def mua_noel():
 		'sot_moi_banh': mua_vu_web.SOT_MOI_BANH}
 
 
+MP_HOP = {'ma': 'TETHOP01', 'tu': 5, 'ten': 'Hộp Tết Thử', 'km': 7}
+
+
 def mua_tet():
 	"""v1043: mùa Tết GIẢ, hộp quà mượn lịch nhận của loại Panettone. Gọi hang_theo_mua?vgb_mua=tet."""
 	d = mua_noel()
@@ -266,7 +269,13 @@ def mua_tet():
 		'nhom': 'Hộp Tết Thử', 'nhan_size': 'Hộp 9 bánh', 'loai': 'panettone'}]
 	nhom = mua_vu_web.gom_nhom(mon)
 	nhom[0]['kem_theo'] = []  # Marketing chọn không ghi đồ kèm, như site
-	return dict(d, ten_mua='Tết (thử)', mon=mon, nhom=nhom, sot=[], ten_loai=mua_vu_web.ten_loai_mua(mon))
+	# v1135: nhiều ảnh, thẻ vị có hình, mô tả nhiều dòng, miễn phí giao theo số hộp.
+	A = '/assets/vagabond/web_order/'
+	nhom[0].update(anhs=[d['mon'][0]['anh'], A + 'og-banh.jpg', A + 'croquembouche.jpg'], mo_ta='Dòng một.\nDòng hai.\n\nĐoạn hai.',
+		tang=['Vị thử một', 'Vị thử hai'], vi_hinh=[
+			{'ten': 'Bánh Thử Một', 'luong': '2 bánh, 35 g mỗi bánh', 'mo_ta': 'Vỏ vàng, nhân thử', 'anh': A + 'vi-hop-tet/dua.webp'},
+			{'ten': 'Bánh Thử Hai', 'luong': '1 bánh, 40 g', 'mo_ta': '', 'anh': A + 'vi-hop-tet/sakura.webp'}])
+	return dict(d, ten_mua='Tết (thử)', mien_phi_hop=MP_HOP, mon=mon, nhom=nhom, sot=[], ten_loai=mua_vu_web.ten_loai_mua(mon))
 
 
 QUAY = {'cap_nhat': '2026-10-11 09:41:00', 'quay': [

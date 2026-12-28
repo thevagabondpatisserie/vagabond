@@ -43,6 +43,16 @@ class VagabondMuaVu(Document):
 			if thieu:
 				frappe.throw(thieu)
 
+		# 28/12/2026: khai mức miễn phí giao theo số hộp thiếu thì báo ngay lúc sửa.
+		if any(self.has_value_changed(o) for o in ("mp_ma_hang", "mp_tu_so", "mp_ten")):
+			import frappe
+
+			from vagabond import mien_phi_km
+
+			thieu = mien_phi_km.loi_khai_hop(self.mp_ma_hang, self.mp_tu_so, self.mp_ten, [d.ma_hang for d in self.dong])
+			if thieu:
+				frappe.throw(thieu)
+
 		# v693: bốn ô lịch của web người điền tay, ghi sai thì chặn ngay ở cửa nhập.
 		from vagabond import mua_vu_web
 

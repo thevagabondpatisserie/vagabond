@@ -2893,7 +2893,7 @@ def hang_theo_mua():
 	if not doc:
 		return rong
 
-	from vagabond import mua_vu_web
+	from vagabond import mien_phi_km, mua_vu_web
 
 	# v693 (Codex #625): loại hiệu lực của từng mã, cùng phép với lúc tạo đơn.
 	loai_theo_ma = mua_vu_web.loai_cua_mua(doc)
@@ -2983,4 +2983,6 @@ def hang_theo_mua():
 		"sot": sot,
 		"sot_moi_banh": mua_vu_web.SOT_MOI_BANH,
 		"han_ngay": han_ngay,
+		# 28/12/2026: câu miễn phí giao theo số hộp hiện dưới giá (mien_phi_km.cau_hop).
+		"mien_phi_hop": mien_phi_km.hop_cua_mua(doc),
 	}

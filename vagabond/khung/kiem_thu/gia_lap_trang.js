@@ -21,6 +21,11 @@
 
 // Màn nghiệp vụ dùng cây DOM của bộ hành vi, cùng điểm vào chạy Node.
 // Nhánh này kiểm thao tác; ảnh và CSS vẫn phải kiểm bằng trình duyệt.
+if (process.argv[2] === '--quyen-vao-b2a') {
+  require('./hanh_vi/quyen_vao_b2a.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });
+  return;
+}
+
 if (process.argv[2] === '--quyen-bo-phan') {
   require('./hanh_vi/quyen_bo_phan_1128.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });
   return;

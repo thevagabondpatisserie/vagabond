@@ -74,7 +74,7 @@ export function taoKho(moiTruong) {
        thường; {ma, dangTai} lúc nạp; {ma, loi} link hỏng, hết hạn; {ma, ok, tieu_de, loi_dan, an, het_han}. */
     FORM: null,
     PICKUPS: PICKUPS_GOC.slice(),
-    cauHinh: null, mienPhiTu: 0, mienPhiKm: 0,
+    cauHinh: null, mienPhiTu: 0, mienPhiKm: 0, mienPhiHop: null,
     /* v668 Gợi ý mua thêm ở giỏ đặt trước (goi_y_mua.goi_y_dat_truoc). */
     GY: {bat: 0, toi_da: 4, thanh: 0, mon: [], khoa: ''},
     toast: {chu: '', on: false, so: 0},
@@ -1094,7 +1094,9 @@ export function taoKho(moiTruong) {
   /* Codex #594: có luật bán kính mà CHƯA biết khoảng cách (chưa gõ địa chỉ, mới có
      phí dự kiến theo khu vực, chưa định vị được) thì không hứa miễn phí giao. */
   const chuaBietKm = computed(() => S.mienPhiKm > 0 && S.CO.mode !== 'pick' && (S.CO.shipKm === null || S.CO.shipKm === undefined));
-  const mienPhi = computed(() => T.laMienPhi(tienBanh.value - (giam.value - tienDiem.value), S.mienPhiTu) && trongKmMien.value && !chuaBietKm.value);
+  /* 28/12/2026: hộp Tết có mức riêng theo số hộp. Mọi chỗ xét miễn phí giao đọc chung số này. */
+  const xetPhi = computed(() => T.xetMienPhi(tienBanh.value, giam.value - tienDiem.value, S.CART, S.mienPhiHop));
+  const mienPhi = computed(() => (xetPhi.value.duHop || T.laMienPhi(xetPhi.value.tien, S.mienPhiTu)) && trongKmMien.value && !chuaBietKm.value);
   /* ---------------- v668 gợi ý mua thêm ---------------- */
   /* Món gốc là BÁNH ĐẶT TRƯỚC khách chọn, phân theo NGUỒN dòng giỏ, không theo đường
      kính (bánh một cỡ có cm 0). Món thêm từ gợi ý chỉ để không gợi ý lại. Giỏ có bánh
@@ -1116,8 +1118,8 @@ export function taoKho(moiTruong) {
     S.GY.mon = Array.isArray(m.mon) ? m.mon.filter(u => u && typeof u.ma === 'string' && Number(u.gia) > 0 && u.ma !== T.MA_THIEP_EP_KIM) : [];
   }
   const goiYGio = computed(() => (S.GY.bat && !coHomNay() ? monBay(S.GY.mon, S.CART.map(o => o.id), S.GY.toi_da) : []));
-  const thanhMienPhiGio = computed(() => (S.CART.length ? thanhMienPhi(tienBanh.value - (giam.value - tienDiem.value), S.mienPhiTu,
-    S.CO.mode !== 'pick' && trongKmMien.value, !!S.GY.thanh) : null));
+  const thanhMienPhiGio = computed(() => (S.CART.length ? thanhMienPhi(xetPhi.value.tien, S.mienPhiTu,
+    !xetPhi.value.duHop && S.CO.mode !== 'pick' && trongKmMien.value, !!S.GY.thanh) : null));
   function themGoiY(u) {
     /* Bấm + là thêm NGAY một cái. Món gợi ý không cần chọn size hay tuỳ chọn. */
     if (!u || S.CART.some(o => o.id === u.ma)) return false;
@@ -1297,7 +1299,10 @@ export function taoKho(moiTruong) {
       dayPhu: tuLay ? '' : kieuPhi === 'du_kien' ? t('tt_gom_phi_du_kien', 'đã gồm phí giao dự kiến') : daGom ? t('tt_gom_phi', 'đã gồm phí giao') : t('tt_chua_gom_phi', 'chưa gồm phí giao'),
       tong: T.tienVN(tong.value.total)};
   });
-  const dongMienPhi = computed(() => T.dongMienPhi(tienBanh.value, S.mienPhiTu, t, S.mienPhiKm, trongKmMien.value, chuaBietKm.value));
+  /* Câu của giỏ có hộp theo mùa, null khi giỏ không có hộp. */
+  const dongHopGio = computed(() => (xetPhi.value.coHop
+    ? T.dongMienPhiHop(xetPhi.value, S.mienPhiHop, S.mienPhiTu, t, S.mienPhiKm, trongKmMien.value, chuaBietKm.value) : null));
+  const dongMienPhi = computed(() => dongHopGio.value || T.dongMienPhi(tienBanh.value, S.mienPhiTu, t, S.mienPhiKm, trongKmMien.value, chuaBietKm.value));
 
   /* ---------------- thanh toán (v638) ---------------- */
   /* Cách thanh toán hiện cho khách: hai cách thẻ chỉ hiện khi máy chủ báo cổng
@@ -1859,7 +1864,7 @@ export function taoKho(moiTruong) {
     try {
       const ch = await doc('vagabond.don_web.cau_hinh_web');
       if (!ch || typeof ch !== 'object') return null;
-      S.cauHinh = ch; S.mienPhiTu = Number(ch.mien_phi_tu) || 0; S.mienPhiKm = Number(ch.mien_phi_km) || 0;
+      S.cauHinh = ch; S.mienPhiTu = Number(ch.mien_phi_tu) || 0; S.mienPhiKm = Number(ch.mien_phi_km) || 0; S.mienPhiHop = ch.mien_phi_hop && ch.mien_phi_hop.ma ? ch.mien_phi_hop : null;
       return ch;
     } catch (e) { return null; }
   }
@@ -2253,7 +2258,7 @@ export function taoKho(moiTruong) {
     giaThiep, bangMau, mauSheet, chonMauSheet, datMau, dsChiec, datCo, datThiep, batThiep, moMauCo, chiecMauCo, soThiepEpKim, dongYBo, giuLai,
     gcHien, gioTreChon, doiGc, chonGioTre, theTomTat, khoaUuDai, uuHienTai, giam, xemUuDai, apMaUuDai, goiYMa,
     theDonDau, guiMaDonDau, kenhDdMo, xacThucDonDau, theDiem, dungDiem, tienDiem, theThanhVien, daXacThuc, nhapMa, xoaLuiMa, doiSo,
-    mienPhi, quoteShip, apPhiGiao, setMode, phuongDangChon, goiYPhuong, theoPhuong, moPhuong, goPhuong, dongPhuong, chonPhuong, boPhuong, diemNhanChon, setPickup, capNhatDiemNhan, tong, dongMienPhi,
+    dongHopGio, mienPhi, quoteShip, apPhiGiao, setMode, phuongDangChon, goiYPhuong, theoPhuong, moPhuong, goPhuong, dongPhuong, chonPhuong, boPhuong, diemNhanChon, setPickup, capNhatDiemNhan, tong, dongMienPhi,
     paysHien, cauThanhToan, kiemGioiThieu, coGioiThieu,
     lookupPhone, diaChiLuu, selAddr, goiYDiaChi, chonGoiY, lookupMst,
     moGio, roiGio, submitOrder,

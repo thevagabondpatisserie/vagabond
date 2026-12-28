@@ -438,3 +438,37 @@
 - Đánh giá của khách trên Google về app và trả lời tại app. Chỗ chính là ô riêng Đánh giá Google trong phân hệ Khách hàng; bên Chat chỉ có nút mở sang.
 - Hệ thống chỉ soạn sẵn, người bấm gửi từng câu, app ghi tên người gửi. Không có đường nào tự gửi (quy định của Google).
 - Đánh giá đã trả lời thẳng trên Google thì app không đè khi người bấm chưa xem câu đó. Ca chốt `thu_danh_gia_google_1124` (khung và bench).
+
+## Đơn Sales hôm trước đã đủ điều kiện thì máy tự ghi sổ (anh Việt chọn "Máy tự làm" 28/12/2026 08:11, v1132)
+- Đơn còn nháp của ngày trước mà nay đủ điều kiện (tiền về sau nửa đêm): máy chuyển sang hôm nay, ghi sổ, xuất hoá đơn ngày đó. Báo số đơn cho Kế toán để biết, không phải bấm. Đây là chính sách tự động cho đường ghi sổ này (H10.5).
+- Một nguồn với nút của kế toán: `ban_hang._keo_va_xep`. Theo công tắc tự ghi sổ cuối ngày. Tối đa 14 ngày tính theo ngày bán gốc.
+- Không tự chuyển đơn qua năm: từ 01/01/2027 thuế 10%, đơn bán năm 2026 để kế toán quyết. Bill quầy ngày cũ chưa nằm trong việc này.
+- Ca chốt `thu_don_hom_truoc_1132` (khung và bench).
+
+## Kết quả rà hiện trong từng hồ sơ thanh toán; đồ ăn, dịch vụ không cần phiếu nhập (anh Việt 28/12/2026, v1134)
+- Giám đốc mở từng hồ sơ đang chờ mình duyệt thì thấy kết quả rà (Nên duyệt, Cần xem, Chưa nên duyệt) và lý do, cùng một phép rà với màn Rà hồ sơ chờ duyệt (`ra_app.mot`, `ra_app.ds`). Chỉ nhắc, không chặn nút Giám đốc duyệt.
+- Đồ ăn, sửa chữa, in ấn, dịch vụ mua về dùng ngay, ghi thẳng chi phí thì không có phiếu nhập kho. Không màn nào nhắc thiếu phiếu nhập cho các hoá đơn này. Chỉ hàng còn treo ở tài khoản chờ phiếu nhập mới được nhắc (`lo_chi._nhap_cua`).
+
+## Máy tự ghi sản xuất bánh mỗi đêm (anh Việt 28/12/2026, v1135)
+- Anh chọn "Từ nay máy tự ghi, không ai bấm": đêm nào máy cũng ghi sổ kho theo số bán và Kiểm bánh, bếp chỉ báo khi lệch. Đây là chính sách tự động đã duyệt cho đường ghi sổ này (H10.5).
+- Chỉ xét hoá đơn từ ngày ở ô "Máy tự ghi sản xuất từ ngày"; trống là tắt. Ngày bật do Giám đốc quyết, không đặt sẵn lúc cài.
+- Chỉ bánh thành phẩm có công thức mặc định đã duyệt. Bánh còn ở kho khác thì thiếu phiếu chuyển, không làm thêm. Không ghi lùi ngày, không ghi âm kho.
+- Ghi theo công thức không đo được hao hụt, chỉ kiểm kê mới đo. Phiếu máy ghi không được tính là số bếp cân.
+- Một nguồn: `may_ghi_sx.py`. Ca chốt `thu_may_ghi_sx_1134` (khung và bench).
+
+## Trang hộp Tết và màu tiêu đề món (anh Việt 28/12/2026, v1136)
+- Tiêu đề món và tiêu đề mục trên nền đen của trang khách dùng xanh Robin, không dùng màu cam vì khó đọc. Màu cam còn ở nền nút, trạng thái và lời nhắc.
+- Hộp Tết Eau de Mùi miễn phí giao nội thành từ 5 hộp, nội thành là trong bán kính 7 km. Bánh thường giữ mức 1.000.000 đ.
+- Đơn có cả hai: đủ một trong hai mức là miễn phí, tiền hộp không cộng vào mức của bánh thường. Đơn đã đặt giữ phí cũ. Một nguồn: `mien_phi_km.xet_hop`, trang khách `xetMienPhi`. Ca chốt `thu_hop_tet_vi_phi_1135` (khung và bench).
+- Vị trong hộp hiện bằng thẻ có hình theo khung catalogue, chữ sửa ở Biên tập web. Mô tả giữ dấu xuống dòng như đã gõ.
+
+## Đơn khách tự lấy qua bước phân công (anh Việt 28/12/2026 09:04, v1137)
+- Nguyên văn: "Hệ thống không tự xếp đơn vào mục "Khách tự lấy" nữa. Tất cả các đơn này chuyển về mục "Cần phân công" để gắn thẻ vận chuyển. Thẻ "Khách tự lấy" sẽ được gắn sau, ở bước phân công".
+- Đơn ở ô Khách tự lấy là đơn đã gắn điểm lấy (`so_don_thuan.nhom_viec`). Khách hẹn gì đọc ở `Van Don.cach_nhan`, không suy từ người chở (`so_don_thuan.hen_tu_lay`).
+- Khách đổi qua lại thì máy hỗ trợ tối đa: đổi sang tự lấy bỏ phí giao và nhắc số phải trả lại; đổi sang giao thì tra phí, mời gửi mã QR phần thiếu. Luôn có lối chỉ phân công, không chặn.
+- Tiền trả lại chỉ ra khi Kế toán duyệt phiếu Chuyển lại tiền dư; bước đổi đơn không ghi sổ. Ca chốt `thu_khach_tu_lay_1134` (khung và bench).
+
+## Đơn mang và tìm được bằng mã riêng của nguồn (anh Việt 28/12/2026 09:31, v1137)
+- Nguyên văn: "Cả đơn o2o hay đơn gì nó cũng có mã đơn riêng của nó thì phải ghi vào trong đơn khi đổ về màn quản lý hết chứ để có thể tra cứu, tìm kiếm", "khách nói chuyện bằng mã đơn web chứ đâu có biết cái mã đơn VGB nội bộ".
+- Nguồn đơn mới phải ghi mã của mình vào `r["ma_goc"]` ở `so_don`; chip dựng ở một nơi `so_don_thuan.ma_nguon`. Tìm ngoài khoảng ngày đi qua `tim_ma_don.tim`, nguồn mới thì thêm một phép đọc ở đó.
+- Trên thẻ đơn, bánh đứng trước phụ thu, dĩa, nĩa, cả chữ lẫn ảnh (`so_don_thuan.banh_truoc`, 28/12/2026 09:36).

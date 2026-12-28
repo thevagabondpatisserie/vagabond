@@ -27,10 +27,10 @@ function vd(so, tt, them) { return Object.assign({ name: 'VD-2026-' + so, trang_
 var GIAO = 'giao.thu@example.com';
 var ROWS = [
   dong('chat', 'VGB-1009', '2026-11-19', '15h - 17h', 'Anh Hoàng Nam', [M_TART], 'TCV', 'cho_giao', { tre: 1, thu: 320000, vdo: vd('00009', 'Chờ giao', { dia_chi: '9 Đường Mẫu' }), dia_chi: '9 Đường Mẫu' }),
-  dong('web', 'VGB-1042', '2026-11-20', '9h - 11h', 'Ngọc Lan', [M_KC], 'TCV', 'can_xu', { anh: ANH[0] || '', nhan_tt: 'Không giao được', dia_chi: '18 Đường Mẫu, Phường Tân Định', nguoi_giao: 'Nhân viên Thử', vdo: vd('00042', 'Không giao được', { shipper: GIAO, dia_chi: '18 Đường Mẫu, Phường Tân Định', ly_do_loi: 'Khách không nghe máy' }) }),
+  dong('web', 'VGB-1042', '2026-11-20', '9h - 11h', 'Ngọc Lan', [M_KC], 'TCV', 'can_xu', { ma_nguon: [{ nhan: 'Mã web', ma: 'DW-2611-00042' }], anh: ANH[0] || '', nhan_tt: 'Không giao được', dia_chi: '18 Đường Mẫu, Phường Tân Định', nguoi_giao: 'Nhân viên Thử', vdo: vd('00042', 'Không giao được', { shipper: GIAO, dia_chi: '18 Đường Mẫu, Phường Tân Định', ly_do_loi: 'Khách không nghe máy' }) }),
   dong('chat', 'VGB-1047', '2026-11-20', '11h - 13h', 'Thu Hà', [M_PAN], 'SALES', 'cho_giao', { anh: ANH[1] || '', dia_chi: '5 Đường Minh Hoạ, Phường Thảo Điền', tien: 1577000, thu: 1577000, loi_chuc: 'Merry Christmas cô Lan', sales: 'Sales ca sáng', vdo: vd('00047', 'Chờ giao', { dia_chi: '5 Đường Minh Hoạ, Phường Thảo Điền', tien_thu_ho: 1577000, goi_truoc: 1, chup_truoc: 1 }) }),
   dong('pancake', '102418', '2026-11-20', '13h - 15h', 'Quốc Bảo', [M_TART, { ma: 'M-THIEP', ten: 'Thiệp chúc mừng', sl: 1 }], '', 'cho_giao', { anh: ANH[2] || '', dia_chi: '42 Đường Ví Dụ, Phường Bến Thành', vdo: vd('00118', 'Chờ giao', { kenh: 'Ahamove', dia_chi: '42 Đường Ví Dụ, Phường Bến Thành', tre_khung_gio: 1 }) }),
-  dong('web', 'VGB-1051', '2026-11-20', '13h - 15h', 'Emily Carter', [M_KC], 'TCV', 'cho_giao', { anh: ANH[3] || '', nhom: 'dang', dia_chi: '7 Đường Thử, Phường An Khánh', nguoi_giao: 'Nhân viên Thử', vdo: vd('00051', 'Đang giao', { shipper: GIAO, dia_chi: '7 Đường Thử, Phường An Khánh' }) }),
+  dong('web', 'VGB-1051', '2026-11-20', '13h - 15h', 'Emily Carter', [M_KC], 'TCV', 'cho_giao', { ma_nguon: [{ nhan: 'Mã web', ma: 'DW-2611-00051' }], anh: ANH[3] || '', nhom: 'dang', dia_chi: '7 Đường Thử, Phường An Khánh', nguoi_giao: 'Nhân viên Thử', vdo: vd('00051', 'Đang giao', { shipper: GIAO, dia_chi: '7 Đường Thử, Phường An Khánh' }) }),
   dong('chat', 'VGB-1053', '2026-11-20', '15h - 17h', 'Hoàng Nam', [M_PAN], 'TCV', 'cho_giao', { anh: ANH[5] || '', nhom: 'lay', tu_lay: 1, thu: 650000, tien: 650000, vdo: vd('00053', 'Chờ khách lấy', { kenh: 'Khách tự lấy', diem_pickup: 'TCV', tien_thu_ho: 650000 }) }),
   dong('chat', 'VGB-1056', '2026-11-20', '17h - 19h', 'Mai Phương', [M_KC], 'SALES', 'cho_tt', { anh: ANH[6] || '', don_erp: 'VGB-1056', dia_chi: '88 Đường Mẫu, Phường Xuân Hoà', tien: 697000, vdo: vd('00056', 'Chờ giao', { dia_chi: '88 Đường Mẫu, Phường Xuân Hoà' }) }),
   dong('quay', 'WEBORDER-0031', '2026-11-20', '10:15', 'Khách tại quầy', [M_CRO], 'NVHTN', 'da_giao', { anh: ANH[4] || '', tu_lay: 1 }),
@@ -46,7 +46,8 @@ var DANH_SACH = { message: {
   nguon: Object.keys(NHAN_NGUON).map(function (k) { return { k: k, ten: NHAN_NGUON[k] }; }),
   nhom: Object.keys(NHOM).map(function (k) { return { k: k, ten: NHOM[k] }; }), len_don: 1,
   an: [], diem_giao_web: '', sua_cai_dat: 1 } };
-var DU_LIEU = { 'vagabond.so_don.danh_sach': DANH_SACH, 'vagabond.so_don.luu_diem_giao_web': { message: { ok: 1 } },
+var DU_LIEU = { 'vagabond.so_don.danh_sach': DANH_SACH,
+  'vagabond.tim_ma_don.tim': { message: { ds: [{ ma: 'DW-2610-00017', nguon: 'Web', ngay: '2026-10-12', khach: 'Khách Mẫu', ghi_chu: '', khoa: 'x', man: '', mo: '' }] } }, 'vagabond.so_don.luu_diem_giao_web': { message: { ok: 1 } },
   'vagabond.van_don.ds_shipper': { message: [{ user: GIAO, ten: 'Nhân viên Thử' }, { user: 'giao2.thu@example.com', ten: 'Nhân viên Mẫu' }] },
   'vagabond.van_don.ds_diem_pickup': { message: [{ ma: 'TCV', ngan: '9TCV', nhan: 'Pickup tại 9TCV', dia_chi: '9 Đường Mẫu' }] } };
 
@@ -62,7 +63,17 @@ async function bamDon(t, ma) { await t.click('[data-sddthe$="' + ma + '"]', { po
 function canh(ten, lam) { return { ten: ten, cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) { await moSoDon(t); if (lam) await lam(t); await t.waitForTimeout(300); } }; }
 
 module.exports = [
-  canh('so-don'),
+  canh('so-don', async function (t) {
+    /* Nút việc không được đè lên tiền thu, người giao (v1134: ở 390 px nút Phân công giao hàng che số tiền). */
+    var de = await t.evaluate(function () { return [].slice.call(document.querySelectorAll('[data-sddthe] [data-sddviec]')).filter(function (n) {
+      var a = n.getBoundingClientRect();
+      return [].slice.call(n.parentNode.querySelectorAll('b')).some(function (b) { var c = b.getBoundingClientRect(); return c.width && c.right > a.left + 1 && c.left < a.right - 1 && c.bottom > a.top + 1 && c.top < a.bottom - 1; });
+    }).length; });
+    if (de) throw new Error(de + ' nút đè lên chữ bên cạnh');
+    var tran = await t.evaluate(function () { return [].slice.call(document.querySelectorAll('[data-sddmanguon]')).filter(function (n) {
+      return n.scrollWidth > n.clientWidth + 1 || n.getBoundingClientRect().right > n.closest('[data-sddthe]').getBoundingClientRect().right - 8; }).length; });
+    if (tran) throw new Error(tran + ' chip mã tràn khỏi thẻ'); }),
+  canh('so-don-tim-ma', async function (t) { await t.fill('#sddDsTim', 'DW-2610-00017'); await t.waitForSelector('[data-sddxak]', { timeout: 5000 }); }),
   canh('so-don-cuon', async function (t) { await t.evaluate(function () { var s = document.querySelector('[data-sddthe]'); if (s) s.scrollIntoView(); }); }),
   canh('so-don-cuon-dang-xem', async function (t) { await bamDon(t, 'VGB-1047'); await t.mouse.move(300, 500); await t.mouse.wheel(0, 700); await t.waitForTimeout(500);
     /* Máy tính: danh sách cuộn, khung đơn đang xem phải còn trên màn. */
