@@ -57,7 +57,10 @@ Bốn điểm này là một lỗi: chứng từ vào sổ sau lần đếm, tro
 | Trừ bù và hoá đơn tự trừ kho | ngày bán gốc |
 | Máy ghi sản xuất ban đêm (#1167) | ngày làm bánh |
 | Duyệt phần giao dư | lúc nhận chuyến hàng |
-| Phiếu nhập nháp ghi sổ sau | lúc lập phiếu |
+| Phiếu nhập nháp ghi sổ sau | lúc Kho bấm nhận với số thực nhận, không phải lúc soạn nháp: nháp có thể soạn trước khi hàng về |
+| Phiếu tự trả phần nhận thiếu | lúc chuyến hàng giao tới, xét riêng từng kho |
+
+Phiếu có hai kho thì xét từng phía. Ví dụ giao 10 thực nhận 8, cửa hàng kiểm kê chốt 8 rồi mới khai thiếu 2: kho cửa hàng giữ 8, còn kho đi chưa kiểm kê thì vẫn cộng lại 2. Cả hai kho đã đếm thì cả hai giữ nguyên. Ca kiểm phải có đủ: chỉ kho nhận đã đếm, chỉ kho đi đã đếm, cả hai, không kho nào.
 
 Hàng di chuyển trước mốc đếm thì số lượng tồn không được đổi thêm. Phần tiền (giá vốn, công nợ nhà cung cấp) vẫn phải ghi đúng, và cách ghi phải có ca bench đối chiếu sổ cái trước khi dùng. Cùng ngày với lần đếm thì so theo giờ; chứng từ không có giờ thì máy nêu ra để người xem, không tự đoán.
 
@@ -77,4 +80,4 @@ Hàng di chuyển trước mốc đếm thì số lượng tồn không được
 
 ## Codex soi (28/12/2026)
 
-Năm góp ý, đã đối chiếu với mã, đều đúng và đã đưa vào X3, X4, X5, X6, X8. Vòng 2 thêm X16, X17, đã đối chiếu với mã và đều đúng.
+Năm góp ý, đã đối chiếu với mã, đều đúng và đã đưa vào X3, X4, X5, X6, X8. Vòng 2 thêm X16, X17. Vòng 3 sửa bảng mốc đếm: giờ nhận thật của phiếu nhập nháp, và phiếu tự trả phần thiếu xét riêng từng kho. Tất cả đã đối chiếu với mã và đều đúng.
