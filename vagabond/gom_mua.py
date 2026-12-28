@@ -441,6 +441,13 @@ def ds():
 				m["don_qua_hen"] = don_mua_cho.don_chan(cu, [m["ma"]])
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "gom_mua: đơn cũ quá hẹn")
+	# v1143: phiếu xin ghi 3 ML trong khi món mua theo Chai 900 ML thì nhắc trên thẻ món.
+	try:
+		from vagabond import don_vi_mua
+
+		don_vi_mua.gan_nhac(nhom, dong, don_vi_mua.cua_mon(cac_ma))
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "gom_mua: đơn vị mua")
 	# v991: tên hàng từng nhà cung cấp của món (hãng, quy cách, giá), điền sẵn lần mua gần nhất.
 	try:
 		_gan_ten_hang(nhom, cac_ma)
@@ -542,7 +549,7 @@ def _lap_don(ncc, dong, chia, phan=None, lua_chon=None, dan=None):
 	phan: [(tên dòng phiếu xin, lựa chọn tên hàng hoặc None, lượng theo đơn vị kho)] của
 	riêng nhà này. Không truyền thì lập theo `chia`, không ghi tên hàng.
 	dan: {mã: (lời dặn, bộ phận nhận)} thu mua đã xem trên màn; mã không có thì hook điền."""
-	from vagabond import bao_bi
+	from vagabond import bao_bi, don_vi_mua
 	from vagabond import ten_hang_ncc as th
 
 	po = frappe.new_doc("Purchase Order")
@@ -557,11 +564,13 @@ def _lap_don(ncc, dong, chia, phan=None, lua_chon=None, dan=None):
 	ngay = [getdate(d["ngay"]) for d in dong if d.get("ngay") and d["ten"] in co_mat]
 	po.schedule_date = max(min(ngay), getdate(nowdate())) if ngay else getdate(nowdate())
 	gia, _ = _gia_anh(sorted({d["ma"] for d in dong}))
+	dv_mua = don_vi_mua.cua_mon({d["ma"] for d in dong})
 	for ten, hang, sl_kho in phan:
 		if flt(sl_kho) <= EPS:
 			continue
 		d = theo_ten[ten]
-		sl, dvt, cf = th.don_vi_dat(sl_kho, hang, d.get("uom") or d.get("dvt"), d.get("cf"), d.get("dvt"))
+		dvt, cf = don_vi_mua.dvt_dat(sl_kho, d.get("uom") or d.get("dvt"), d.get("cf"), dv_mua.get(d["ma"]))
+		sl, dvt, cf = th.don_vi_dat(sl_kho, hang, dvt, cf, d.get("dvt"))
 		dong_po = {"item_code": d["ma"], "qty": sl, "uom": dvt,
 			"stock_uom": d.get("dvt"), "conversion_factor": cf, "warehouse": d.get("kho"),
 			"schedule_date": max(getdate(d["ngay"]), po.schedule_date) if d.get("ngay") else po.schedule_date,

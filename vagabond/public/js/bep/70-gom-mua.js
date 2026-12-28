@@ -382,7 +382,7 @@ function gmMon(m, i, nccNhom) {
     '<div data-gmchips="' + h(m.ma) + '" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">' + gmDaiChip(m) + '</div></div>' +
     '<input class="tin" data-gmsl="' + h(m.ma) + '" inputmode="decimal" data-sl="1" value="' + h(slChuoi(gmSoMua(m))) + '" ' +
     'style="width:120px;margin:0;padding-left:4px;padding-right:4px;text-align:center;flex:none' + (lech ? ';border-color:#0B7C93;font-weight:700' : '') + '" aria-label="Số mua ' + h(m.ten) + '">' +
-    '</div>' + gmKhoiHang(m, nccNhom) + gmKhoiDan(m, mo) +
+    '</div>' + gmDonViNho(m) + gmKhoiHang(m, nccNhom) + gmKhoiDan(m, mo) +
     ((m.don_qua_hen || []).length ? '<div style="padding:0 14px 10px 14px">' + dcKhoi(m.don_qua_hen, !!(GM.dcMo || {})[m.ma], m.ma) + '</div>' : '') +
     (mo ? '<div style="padding:0 14px 10px 14px;font-size:13px;color:#5a6070;line-height:1.7">' +
       m.phieu.map(function (p) {
@@ -391,6 +391,19 @@ function gmMon(m, i, nccNhom) {
           (m.phieu.length > 1 ? '<button type="button" data-gmtc="' + h(m.ma) + '" data-gmtcd="' + h(p.dong) + '" style="' + GM_NUT_TC + '">Từ chối</button>' : '') + '</div>';
       }).join('') + '<button type="button" data-gmtc="' + h(m.ma) + '" style="' + GM_NUT_TC + '">' + (m.phieu.length > 1 ? 'Từ chối cả ' + m.phieu.length + ' phiếu' : 'Từ chối món này') + '</button></div>' : '') +
     '</div>';
+}
+
+/* THUẦN: v1143 phiếu xin ghi số quá nhỏ so với đơn vị mua. Chỉ nhắc, vẫn chốt được. */
+function gmDonViNho(m) {
+  var x = m.don_vi_nho;
+  if (!x) return '';
+  var daSua = GM.sua[m.ma] != null && Math.abs(Number(GM.sua[m.ma]) - x.nen) < 0.0001;
+  return '<div style="padding:0 14px 10px 14px"><div style="background:#fff6e5;border:1.5px solid #fde3a7;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.55;color:#8a5b00">' +
+    '<b>Kiểm lại đơn vị trên phiếu xin.</b><div>Món này thường mua theo ' + h(x.dvt) + ', 1 ' + h(x.dvt) + ' = ' + kl(x.he_so, m.dvt) + '.</div>' +
+    x.phieu.slice(0, 3).map(function (p) { return '<div>' + h(p.phieu) + ' xin ' + kl(p.so, p.dvt) + (daSua ? ', đang tính là ' + kl(p.so, x.dvt) : '') + '</div>'; }).join('') +
+    (x.phieu.length > 3 ? '<div>và ' + (x.phieu.length - 3) + ' phiếu nữa</div>' : '') +
+    (daSua ? '' : '<button type="button" class="btn gh" data-gmdonvi="' + h(m.ma) + '" style="margin:8px 0 0;min-height:44px;font-size:13px">Tính theo ' + h(x.dvt) + ': mua ' + kl(x.nen, m.dvt) + '</button>') +
+    '</div></div>';
 }
 
 /* Dải chip của một món, vẽ lại được khi gõ số mua. */
@@ -548,6 +561,8 @@ async function scrGomMua(giu) {
     if (lc) { GM.loc = lc.getAttribute('data-gmloc') || ''; return scrGomMua(1); }
     var c = e.target.closest('[data-gmchot]');
     if (c) return gmChot(nhom[+c.dataset.gmchot]);
+    var dv = e.target.closest('[data-gmdonvi]');
+    if (dv) { var mv = gmTimMon(dv.dataset.gmdonvi); if (mv) GM.sua[mv.ma] = mv.don_vi_nho.nen; return scrGomMua(1); }
     var hg = e.target.closest('[data-gmhang],[data-gmthemhang]');
     if (hg) return gmDoiHang(hg.dataset.gmhang || hg.dataset.gmthemhang, hg.dataset.gmhang ? +hg.dataset.gmphan : -1);
     var dn = e.target.closest('[data-gmdan]');
