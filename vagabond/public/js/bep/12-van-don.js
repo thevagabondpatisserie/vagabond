@@ -232,7 +232,7 @@ async function scrVanDon() {
         ? '<div class="h2">📤 Lấy: ' + h((r.dia_chi_lay || '').slice(0, 60)) + '</div>' +
           '<div class="h2">📥 Giao: ' + h((r.dia_chi || '').slice(0, 60)) + '</div>'
         : '<div class="h2">' + h((r.dia_chi || '').slice(0, 70)) + '</div>') +
-      (mon1 ? '<div class="h2" style="color:#7a5b2e">🎂 ' + mon1 + '</div>' : '') + vdHuyHieu(r) + '</div>' +
+      vdChipXn(r.xn) + (mon1 ? '<div class="h2" style="color:#7a5b2e">🎂 ' + mon1 + '</div>' : '') + vdHuyHieu(r) + '</div>' +
       '<div class="vdnut" style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:0 0 auto">'
       + (r.tien_thu_ho ? '<b class="vdcod" style="white-space:nowrap;font-size:13px">COD ' + money(r.tien_thu_ho) + '</b>' : '')
       + vdNutDong(r, chonMode) + '</div></div>';
@@ -450,16 +450,24 @@ function vdKhoiDoi(x, coNut) {
 }
 /* Khách xác nhận trước khi giao. x là ô xn máy chủ tính (hoi_truoc_giao_thuan.kem_xn), màn không tự suy. */
 var VD_XN = {
-  dung_gio: ['#15803d', '✅ Đã xác nhận'], nguoi_khac: ['#15803d', '✅ Nhờ nhận hộ'], da_xep: ['#15803d', '✅ Đã sắp xếp'],
+  dung_gio: ['#15803d', '✅ Khách đã xác nhận'], nguoi_khac: ['#15803d', '✅ Nhờ nhận hộ'], da_xep: ['#15803d', '✅ Đã sắp xếp'],
   da_hoi: ['#a16207', '⏳ Chưa trả lời'], khong_nhan: ['#a16207', '📞 Cần gọi khách'], xin_doi: ['#b42318', '🔁 Khách xin đổi']
 };
-/* THUẦN: các dấu [màu, chữ] của một đơn, dùng chung cho dòng Vận đơn và thẻ Đơn hàng. */
+/* THUẦN: các dấu [màu, chữ] của một đơn, dùng chung cho Vận đơn và Đơn hàng. */
 function vdDauXn(x) {
   var t = [];
-  if (x && VD_XN[x.k]) t.push(VD_XN[x.k]);
+  if (x && VD_XN[x.k]) t.push([VD_XN[x.k][0], VD_XN[x.k][1] + (x.k === 'dung_gio' && x.kenh ? ' qua ' + h(x.kenh) : '')]);
   if (x && x.thieu_sdt) t.push(['#b42318', '📞 Thiếu số ĐT']);
   if (x && x.thieu_dat) t.push(['#b42318', '🎁 Chỉ có số nhận']);
   return t;
+}
+/* Hàng chip nằm ngay trên danh sách món, Sales và nhân viên giao hàng đều thấy (anh Việt 28/12/2026). */
+function vdChipXn(x) {
+  var nen = { '#15803d': '#ecfdf3;border:1px solid #a6f4c5', '#a16207': '#fffaeb;border:1px solid #fedf89', '#b42318': '#fef3f2;border:1px solid #fecdca' };
+  var t = vdDauXn(x).map(function (d) {
+    return '<span style="display:inline-block;background:' + nen[d[0]] + ';color:' + d[0] + ';border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;line-height:18px;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere">' + d[1] + '</span>';
+  }).join('');
+  return t ? '<div data-chipxn style="display:flex;flex-direction:row;flex-wrap:wrap;gap:5px;margin:6px 0 4px">' + t + '</div>' : '';
 }
 function vdCanGoi(x) { return !!x && (x.k === 'da_hoi' || x.k === 'khong_nhan'); }
 /* Khối trong chi tiết đơn: khách xin đổi gì, ai nhận hộ. coNut: Sales có nút Đã sắp xếp. */
@@ -679,7 +687,7 @@ async function scrVdView(name) {
         '</div>'
       : '<div style="font-size:13px">' + h(d.dia_chi || '(chưa có địa chỉ)') + '</div>') +
     '<div style="color:#6b7280;font-size:13px">' + h(d.kenh) + (d.gio_giao ? ' · khung ' + h(d.gio_giao) : '') + (d.shipper ? ' · ' + h(vdTen(d.shipper)) : '') + (d.chuyen ? ' · 🧺' + h(d.chuyen) : '') + '</div>' +
-    ((d.mon && d.mon.length) ? '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #e5e7eb">' +
+    vdChipXn(cn.xn) + ((d.mon && d.mon.length) ? '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #e5e7eb">' +
       '<div style="font-size:12px;color:#6b7280;letter-spacing:.4px">HÀNG TRONG ĐƠN</div>' +
       d.mon.map(function (m) {
         return '<div style="display:flex;gap:8px;align-items:flex-start;padding:4px 0">' +
@@ -1195,7 +1203,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1167';
+var APPVER = '1170';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -1936,7 +1944,6 @@ function vdHuyHieu(r) {
   if (r.diem_pickup) t.push(vdThe('#7c3aed', '🏬 ' + h(vdDiemNgan(r.diem_pickup))));
   if (tt === 'Đã giao' && r.tien_thu_ho && !r.da_doi_soat) t.push(vdThe('#a16207', '💵 COD chưa đối soát'));
   if (r.thu_tu) t.push(vdThe('#0f766e', '#' + r.thu_tu + (r.gio_du_kien ? ' ~' + h(r.gio_du_kien) : '')));
-  vdDauXn(r.xn).forEach(function (x) { t.push(vdThe(x[0], x[1])); });
   if (r.goi_truoc) t.push(vdThe('#b45309', '📞 Gọi trước'));
   if (r.chup_truoc) t.push(vdThe('#7c3aed', '📷 Gửi ảnh trước'));
   if (r.tre_khung_gio) t.push(vdThe('#b91c1c', '⚠️ Dễ trễ giờ'));
@@ -2282,7 +2289,7 @@ async function scrVdTuyen() {
           + '<div class="h1">#' + d.thu_tu + ' · ' + h(d.ma_don || '') + ' · ' + h(d.khach || '') + '</div>'
           + '<div class="h2">' + (d.gio_du_kien ? 'đến ~' + h(d.gio_du_kien) + ' · ' : '') + (d.tag_gio ? h(d.tag_gio) + ' · ' : '') + h(vdPhuongNgan(d.phuong || '')) + ' · ' + d.km_chang + ' km</div>'
           + '<div class="h2">' + h((d.dia_chi || '').slice(0, 70)) + '</div>'
-          + vdHuyHieu({ xn: d.xn, goi_truoc: d.goi_truoc, chup_truoc: d.chup_truoc, tre_khung_gio: d.tre, ghi_chu_in: d.ghi_chu_in })
+          + vdChipXn(d.xn) + vdHuyHieu({ goi_truoc: d.goi_truoc, chup_truoc: d.chup_truoc, tre_khung_gio: d.tre, ghi_chu_in: d.ghi_chu_in })
           + '</div>'
           + (d.tien_thu_ho ? '<b style="white-space:nowrap;font-size:13px">' + money(d.tien_thu_ho) + '</b>' : '')
           + '</div>';

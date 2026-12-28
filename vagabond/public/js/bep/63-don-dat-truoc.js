@@ -687,9 +687,9 @@ function sddThe(r, kq) {
   var daChon = chon ? !!chon.ds[v.name] : sdd.mo === r.khoa;
   var noi = r.tu_lay || r.nhom === 'lay' ? (sddTrongO(r, 'gan') ? '🏬 Khách hẹn tự lấy' : '🏬 Tự lấy') + (sddTenDiem(kq, v.diem_pickup || r.diem) ? ' tại ' + h(sddTenDiem(kq, v.diem_pickup || r.diem)) : '')
     : '📍 ' + (r.dia_chi ? h(r.dia_chi) : 'Giao tận nơi');
-  var dau = vdDauXn(v.xn).map(function (x) { return '<b style="color:' + x[0] + ';white-space:nowrap">' + x[1] + '</b>'; }).concat([v.goi_truoc ? '📞 Gọi trước' : '', v.chup_truoc ? '📷 Gửi ảnh trước' : '', v.tre_khung_gio ? '⚠️ Dễ trễ giờ' : '',
+  var dau = [v.goi_truoc ? '📞 Gọi trước' : '', v.chup_truoc ? '📷 Gửi ảnh trước' : '', v.tre_khung_gio ? '⚠️ Dễ trễ giờ' : '',
     v.bao_quan === 'Đông' ? '🧊 Hàng đông' : v.bao_quan === 'Mát' ? '❄️ Hàng mát' : '', v.tt_chung_tu === 'Đã huỷ' ? '⛔ Phiếu gốc đã huỷ' : '',
-    v.chuyen ? '🧺 ' + h(v.chuyen) : '']).filter(Boolean).join(' · ');
+    v.chuyen ? '🧺 ' + h(v.chuyen) : ''].filter(Boolean).join(' · ');
   return '<div class="card" data-sddthe="' + h(r.khoa) + '" role="button" tabindex="0" data-phim="1"' + (daChon ? ' aria-current="true"' : '') + ' style="padding:0;cursor:pointer;min-height:44px;display:flex;flex-direction:row;overflow:hidden' +
     (daChon ? ';outline:2.5px solid #0b7c93;outline-offset:-1px' : '') + '">' +
     '<div style="flex:none;width:68px;background:' + m.nen + ';color:' + m.chu + ';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;padding:10px 4px;text-align:center;line-height:1.15">' +
@@ -699,6 +699,7 @@ function sddThe(r, kq) {
     sddHangMa(r.ma, h(r.nhan_nguon)) + sddChipTt(r, kq) + '</div>' + sddChipMa(r.ma_nguon) +
     '<div style="font-size:15.5px;font-weight:800;color:#0b2a33;margin-top:5px;overflow-wrap:anywhere">' + h(r.khach || 'Khách') + '</div>' + sddDauNham(r) +
     /* Ảnh món (2b.4, Codex #783): có tên món thì có ảnh, thiếu ảnh giữ ô 🍰. */
+    vdChipXn(v.xn) +
     '<div style="display:flex;flex-direction:row;align-items:center;gap:9px;margin-top:5px">' + anhMon(r.anh) +
     '<div style="flex:1;min-width:0"><div style="font-size:14px;color:#1d2939">' + sddMonChu(r) + '</div>' +
     (r.loi_chuc ? '<div style="font-size:13.5px;margin-top:3px;color:#6d28d9;overflow-wrap:anywhere">✍️ ' + h(r.loi_chuc) + '</div>' : '') +
@@ -1369,7 +1370,7 @@ function sddXemChi(r, kq, lyDo) {
       sddKhoi('LỜI CHÚC VÀ HOÁ ĐƠN', sddDongXem('Lời chúc', t.loi_chuc ? '<span style="color:#6d28d9;font-weight:700">' + h(t.loi_chuc) + '</span>' : 'Không có') +
       sddDongXem('Hoá đơn', h(t.hd)) +
       (r.ghi_chu && r.ghi_chu !== r.loi_chuc ? sddDongXem('Ghi chú', h(r.ghi_chu)) : '')) +
-    sddKhoi('MÓN', mon) +
+    sddKhoi('MÓN', vdChipXn((r.vdo || {}).xn) + mon) +
     sddKhoiErp(r) +
     sddKhoi('THANH TOÁN', (r.tien ? sddDongXem('Tổng đơn', money(r.tien) + ' đ') : '') +
       sddDongXem('Cần thu khi giao', Number(r.thu) > 0 ? '<b>' + money(r.thu) + ' đ</b>' : h(r.nhan_thu || 'Không thu'))) +
@@ -1449,7 +1450,7 @@ function sddFormSua(r, kq, d) {
       '</div><div style="flex:1;min-width:0">' + sddONhap('sdt', 'Số điện thoại', gt('sdt')) + '</div></div>') +
     sddKhoi('NHẬN BÁNH', '<div id="sddKNhan">' + veNhan() + '</div>') +
     sddKhoi('LỜI CHÚC VÀ HOÁ ĐƠN', '<div id="sddKHd">' + veHd() + '</div>') +
-    sddKhoi('MÓN', '<div id="sddKMon">' + veMon() + '</div>') +
+    sddKhoi('MÓN', vdChipXn((r.vdo || {}).xn) + '<div id="sddKMon">' + veMon() + '</div>') +
     sddKhoiErp(r) +
     sddKhoi('THANH TOÁN', sddDongXem('Tổng đơn', money(sua.tong_cu || r.tien || 0) + ' đ') + sddDongXem('Cần thu khi giao', thu) +
       '<div style="font-size:13px;color:#475467;margin-top:6px">Cách trả và giảm giá giữ như lúc lên đơn. Đổi món thì máy tính lại tổng và tiền còn thiếu khi bấm Lưu thay đổi.</div>') +
@@ -1596,7 +1597,7 @@ function ddeVe(d) {
     sddKhoi('NHẬN BÁNH', dong('Ngày nhận', p.ngay ? h(sddNgayThuong(p.ngay, d.kq.hom_nay)) + (p.khung_gio ? ' · <b>' + h(p.khung_gio) + '</b>' : '') : '') +
       dong('Điểm làm bánh', ch ? h(sddTenDiem(d.kq, ch) || ch) : '<b style="color:#b42318">Chưa rõ điểm</b>') + dong('Cách nhận', p.tu_lay ? 'Khách tự lấy' : 'Giao tận nơi') +
       dong('Địa chỉ', p.tu_lay ? '' : h(p.dia_chi)) + dong('Người đặt', h(p.sdt)) + dong('Người nhận', nhan)) +
-    sddKhoi('MÓN', mon) +
+    sddKhoi('MÓN', vdChipXn((r.vdo || {}).xn) + mon) +
     (p.loi_chuc || p.ghi_chu || p.hd ? sddKhoi('LỜI CHÚC VÀ HOÁ ĐƠN', dong('Lời chúc', p.loi_chuc ? '<span style="color:#6d28d9;font-weight:700">' + h(p.loi_chuc) + '</span>' : '') +
       dong('Ghi chú', h(p.ghi_chu).replace(/\n/g, '<br>')) + dong('Hoá đơn VAT', p.hd ? h([p.mst || 'Không có mã số thuế', p.ten_cty].filter(Boolean).join(' · ')) : '')) : '') +
     sddKhoi('THANH TOÁN', (t.giam ? dong('Giảm giá', '-' + money(t.giam) + ' đ') : '') + (t.diem ? dong('Điểm thành viên', '-' + money(t.diem) + ' đ') : '') + (t.phi ? dong('Phí giao', money(t.phi) + ' đ') : '') + dong('Tổng đơn', '<b>' + money(t.tong) + ' đ</b>') +

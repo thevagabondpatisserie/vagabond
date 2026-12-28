@@ -43,7 +43,7 @@ KHOA = {DA_HOI: "da_hoi", DUNG_GIO: "dung_gio", XIN_DOI: "xin_doi", NGUOI_KHAC: 
 # Việc khách bấm trên trang -> giá trị ô xn_tt.
 VIEC = {"dung_gio": DUNG_GIO, "xin_doi": XIN_DOI, "nguoi_khac": NGUOI_KHAC}
 
-O_DOC = ("xn_tt", "xn_hoi_luc", "xn_luc", "xn_noi_dung", "xn_ten", "xn_sdt", "xn_dau", "xn_so_lan", "xn_loi", "sdt_dat")
+O_DOC = ("xn_tt", "xn_hoi_luc", "xn_luc", "xn_noi_dung", "xn_ten", "xn_sdt", "xn_dau", "xn_so_lan", "xn_loi", "xn_kenh", "sdt_dat")
 # Ô Vận đơn cần đọc để tính dòng xác nhận (kem_xn) ở mọi danh sách.
 O_KEM = O_DOC + ("trang_thai", "kenh", "cach_nhan", "diem_pickup", "la_dieu_chuyen", "don_si", "ngay_giao",
 	"tag_gio", "gio_giao", "dia_chi", "sdt", "sdt_nhan")
@@ -252,6 +252,8 @@ def kem_xn(vd):
 	ra = {"k": k, "thieu_sdt": 1 if thieu else 0}
 	if thieu_dat:
 		ra["thieu_dat"] = 1
+	if k == "dung_gio":
+		ra["kenh"] = vd.get("xn_kenh") or ""
 	if k == "xin_doi":
 		ra.update({"nd": vd.get("xn_noi_dung") or "", "luc": str(vd.get("xn_luc") or "")})
 	if k == "nguoi_khac":

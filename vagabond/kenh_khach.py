@@ -66,11 +66,15 @@ def noi_dung_uu_dai(ten_uu_dai, ma=None, dieu_kien=None):
 BASE_BIEN_NHAN = "https://thevagabondpatisserie.com/banh/xong?token="
 MAU_WA = {
 	"xac_nhan_don": ("vgb_xac_nhan_don", ("ten_khach", "ma_don", "ngay_nhan", "cach_nhan", "so_tien", "trang_thai")),
+	# Anh Việt 28/12/2026: "Zalo mà không gửi được thì gửi Whatsapp". Không có giá.
+	"hoi_giao": ("vgb_hoi_giao", ("ten_khach", "ma_don", "ngay_giao", "khung_gio")),
 	"sau_mua": ("vgb_cam_on_don", ("ten_khach", "ma_hoa_don", "ngay_mua", "tong_tien", "diem_tich", "tong_diem", "hang")),
 	"hoan_diem": ("vgb_hoan_diem", ("ten_khach", "ma_don", "diem_hoan", "tong_diem", "hang")),
 	"bao_diem": ("vgb_bao_diem", ("ten_khach", "ma_khach", "tong_diem", "hang")),
 	"nhac_diem": ("vgb_nhac_diem", ("ten_khach", "diem_het_han", "ngay_het_han", "tong_diem", "hang")),
 }
+# Mẫu có nút mở trang riêng của đơn: ô giữ phần đuôi của đường dẫn.
+NUT_WA = {"xac_nhan_don": "ma_xem", "hoi_giao": "ma_theo_doi"}
 
 
 def tien_chu(v):
@@ -89,15 +93,16 @@ def tham_so_wa(loai, gt):
 	ten_mau, o = MAU_WA[loai]
 	gt = gt or {}
 	thieu = [k for k in o if gt.get(k) is None or str(gt.get(k)).strip() == ""]
-	if loai == "xac_nhan_don" and not str(gt.get("ma_xem") or "").strip():
-		thieu.append("ma_xem")
+	nut = NUT_WA.get(loai)
+	if nut and not str(gt.get(nut) or "").strip():
+		thieu.append(nut)
 	if thieu:
 		return "", "Thiếu giá trị cho mẫu WhatsApp: " + ", ".join(thieu)
 	ts = [tien_chu(gt[k]) if k == "so_tien" else " ".join(str(gt[k]).split()) for k in o]
 	comp = [{"type": "body", "parameters": [{"type": "text", "text": x[:900]} for x in ts]}]
-	if loai == "xac_nhan_don":
+	if nut:
 		comp.append({"type": "button", "sub_type": "url", "index": "0",
-			"parameters": [{"type": "text", "text": str(gt["ma_xem"]).strip()}]})
+			"parameters": [{"type": "text", "text": str(gt[nut]).strip()}]})
 	return ten_mau, comp
 
 

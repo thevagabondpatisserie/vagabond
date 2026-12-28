@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1170
+- Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Mới: Khi hệ thống hỏi khách trước lúc giao, số không nhận được Zalo thì nhận tin qua WhatsApp. Quản lý Sales bật tin thì mới chạy. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Việc Sales / Quầy: Đơn có chip "Khách đã xác nhận qua Zalo" trên danh sách món thì nhân viên giao hàng khỏi gọi trước. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+
 ## v1167
 - Lọc danh sách bằng hàng chip gọn
 Mới: Đang lọc gì thì đầu hàng bộ lọc có nút Bỏ lọc với dấu X: bấm một lần là tắt hết bộ lọc và chữ đang tìm. Ô tìm nào đang có chữ cũng có dấu X ở cuối ô để xoá nhanh. | Lọc danh sách bằng hàng chip gọn

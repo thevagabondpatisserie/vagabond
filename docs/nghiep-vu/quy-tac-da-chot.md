@@ -547,6 +547,8 @@
 ## Người nhận bánh không thấy giá; xác nhận trước khi giao (anh Việt 28/12/2026, v1149)
 - Nguyên văn: "nhớ là không có giá tiền em nhé vì người nhận nhiều khi là người được tặng". Link, tin, trang gửi người nhận không có giá, tổng tiền, mã QR hay nút thanh toán. Dùng trang theo dõi giao hàng (`theo_doi_giao_thuan.link`), không dùng trang đơn hàng.
 - Máy nhắn người đặt; người nhận là người khác thì chỉ dặn người đặt chuyển link, không nhắn thẳng. Zalo chỉ gửi tới `Van Don.sdt_dat` (số người đặt chép từ đơn gốc); ô `sdt` có khi là số người nhận nên không dùng để tự nhắn. Đơn chỉ có số người nhận thì nhắc Sales xin số người đặt, không gọi xác nhận trước với người nhận.
+- "Zalo mà không gửi được thì gửi Whatsapp" (anh Việt 28/12/2026 23:07). Chỉ khi Zalo từ chối riêng số đó; chưa rõ đã gửi chưa thì không gửi thêm.
+- Khách bấm nhận đúng giờ thì đơn hiện chip "Khách đã xác nhận qua Zalo" (hoặc kênh khách nhận tin) ngay trên danh sách món, Sales và nhân viên giao hàng đều thấy để khỏi gọi (anh Việt 28/12/2026 23:12).
 - Câu trả lời gắn với đúng ngày, khung giờ, địa chỉ (`hoi_truoc_giao_thuan.dau`); đơn đổi thì hỏi lại. Yêu cầu đổi giữ tới khi Sales bấm Đã sắp xếp. Chỉ nhắc, không chặn phân công hay giao hàng.
 - Đơn đã tới lượt tin đang giao thì máy thôi hỏi, khách không nhận hai tin một lúc. Hỏi thẳng phép `tin_tu_dong_thuan.tin_giao_can_gui`, không tự tính lại mốc giờ.
 - Trạng thái cho mọi màn tính ở một nơi `hoi_truoc_giao_thuan.kem_xn`. Ca chốt `thu_hoi_truoc_giao_1142` (khung và bench).

@@ -137,6 +137,39 @@ def _cho_sales():
 				la("%s, ô %r" % (ten, o), (G.gui("VD-1", CHIEU, True, "M1"), len(m.gui_zalo) + len(m.gui_chat)), (nen, 0 if nen == "huy" else 1))
 
 
+@ca("hỏi trước giao, WhatsApp (anh Việt 28/12/2026): Zalo từ chối riêng số đó thì gửi WhatsApp đúng số người đặt, không giá; Zalo chưa rõ hay hỏng cả lượt thì KHÔNG gửi")
+def _whatsapp():
+	from vagabond import kenh_khach as kk
+
+	goi = []
+
+	def chay(zalo_ma, wa=(True, ""), v=None, **k):
+		goi.clear()
+		with Moi(v or _vd(), chat=None, zalo=zalo_ma, **k) as m, \
+				um.patch.object(kk, "gui_du_phong", lambda c, so, loai, gt: goi.append((so, loai, gt)) or wa):
+			kq = G.gui("VD-1", CHIEU, True, "M1")
+			return kq, len(goi), m.vd.xn_tt, G.gui("VD-1", CHIEU, True, "M1") if kq != "cho" else "", len(goi), m.vd.xn_loi or "", m.vd.xn_kenh or ""
+
+	for ma in (-108, -114, -118, -119, -139, -141):
+		r = chay(ma)
+		la("Zalo mã %s: gửi WhatsApp một lần" % ma, (r[:5], r[6]), (("gui", 1, H.DA_HOI, "thoi", 1), "WhatsApp"))
+	la("đúng số người đặt, đúng mẫu", goi[0][:2], ("84900000001", "hoi_giao"))
+	r = chay(-118, wa=(False, "Mẫu chưa duyệt"))
+	la("WhatsApp cũng hỏng: Chưa nhắn được, ghi đủ lý do", (r[:5], "Mẫu chưa duyệt" in r[5]), (("loi", 1, H.KHONG_NHAN, "thoi", 1), True))
+	la("Zalo chưa rõ đã gửi chưa: không gửi thêm", chay(-1)[:3], ("loi", 0, H.KHONG_NHAN))
+	for ma in (-115, -131, -144, -1122):
+		la("Zalo hỏng cả lượt mã %s: chờ, không sang WhatsApp" % ma, chay(ma)[:2], ("cho", 0))
+	r = chay(0)
+	la("Zalo gửi được thì thôi", (r[:2], r[6]), (("gui", 0), "Zalo"))
+	la("app nhận tên kênh khi khách xác nhận", H.kem_xn(_vd(xn_tt=H.DUNG_GIO, xn_dau=H.dau(_vd()), xn_kenh="Zalo")), {"k": "dung_gio", "thieu_sdt": 0, "kenh": "Zalo"})
+	la("đơn chỉ có số người nhận", chay(-118, v=_vd(sdt="0900000002", sdt_nhan="0900000002", sdt_dat=""))[:2], ("khong_kenh", 0))
+
+	ten, comp = kk.tham_so_wa("hoi_giao", H.gia_tri_zalo(_vd(tien_thu_ho=780000), MA))
+	la("mẫu, thân", (ten, [p["text"] for p in comp[0]["parameters"]]), ("vgb_hoi_giao", ["Khách Thử", "VGB2612E0042", "29/12/2026", "14h - 16h"]))
+	la("nút mở trang theo dõi", comp[1]["parameters"][0]["text"], MA)
+	la("thiếu mã trang thì không gửi", kk.tham_so_wa("hoi_giao", H.gia_tri_zalo(_vd(), ""))[0], "")
+
+
 @ca("hỏi trước giao: đọc khung giờ nhiều cách ghi; dấu không đổi vì viết hoa, dấu câu, nhưng đổi khi khác giờ, ngày, địa chỉ")
 def _dau():
 	la("khung", [H.khung({"tag_gio": x}) for x in ("14h - 16h", "14:00-16:30", "9h30-11h", "15h", "", "16h - 14h")],
@@ -219,6 +252,8 @@ class Moi:
 				return self.tin.get(ten["khoa_gui"])
 			if dtp == "Vagabond Don Web":
 				return self.web.get(ten["pancake_id"])
+			if dtp == hop_thu_khach.DT_HT:
+				return "zalo_cn"
 			if dtp != "Van Don":
 				return D(ma_don="VGB2612E0042")
 			self.khoa += 1 if for_update else 0
@@ -277,6 +312,7 @@ def _gui_chat():
 	with Moi(_vd()) as m:
 		la("gửi", G.gui("VD-1", CHIEU, True, ""), "gui")
 		la("lượt hai", G.gui("VD-1", CHIEU, True, ""), "thoi")
+		la("ghi kênh khung chat", m.vd.xn_kenh, "Zalo")
 		la("một tin, đã ghi trước khi gửi", m.gui_chat, [("hoi_giao", "HT-1", "td:hg:VD-1:1", H.DA_HOI)])
 		m.vd.tag_gio = "17h - 19h"
 		la("đổi giờ thì hỏi lại", (G.gui("VD-1", CHIEU, True, ""), m.gui_chat[-1][2]), ("gui", "td:hg:VD-1:2"))
@@ -423,14 +459,15 @@ def _dau_app():
 	src = u._doc(u.BEP, "12-van-don.js")
 	dau = src[src.index("var VD_XN = {"):]
 	ma = ("var h=function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\"/g,'&quot;')};" + dau[:dau.index("};") + 2]
-		+ "".join(u._ham_js(src, x) for x in ("vdDauXn", "vdCanGoi", "vdKhoiXn")) +
-		"process.stdout.write(JSON.stringify({chu:['dung_gio','nguoi_khac','da_xep','da_hoi','khong_nhan','xin_doi',''].map(function(k){return vdDauXn({k:k}).map(function(x){return x[1].replace(/^\\S+ /,'')}).join()}),"
+		+ "".join(u._ham_js(src, x) for x in ("vdDauXn", "vdChipXn", "vdCanGoi", "vdKhoiXn")) +
+		"process.stdout.write(JSON.stringify({kenh:['Zalo','WhatsApp'].map(function(k){return vdChipXn({k:'dung_gio',kenh:k})}),trong_chip:vdChipXn(null),chu:['dung_gio','nguoi_khac','da_xep','da_hoi','khong_nhan','xin_doi',''].map(function(k){return vdDauXn({k:k}).map(function(x){return x[1].replace(/^\\S+ /,'')}).join()}),"
 		"thieu:vdDauXn({k:'',thieu_sdt:1}).length,qua:[vdDauXn({k:'khong_nhan',thieu_dat:1}).map(function(x){return x[1].replace(/^\\S+ /,'')}).join(),vdKhoiXn({k:'khong_nhan',thieu_dat:1},false),vdKhoiXn({k:'khong_nhan'},false)],trong:vdDauXn(null).length,goi:['da_hoi','khong_nhan','dung_gio','xin_doi'].map(function(k){return vdCanGoi({k:k})}),"
 		"sales:vdKhoiXn({k:'xin_doi',nd:'<b>17h',luc:'L1'},true),giao:vdKhoiXn({k:'xin_doi',nd:'x',luc:'L1'},false),ho:vdKhoiXn({k:'nguoi_khac',ten:'Mẫu',sdt:'0900000009'})}))")
 	k = u._node(ma)
-	la("chữ trên dấu", k["chu"], ["Đã xác nhận", "Nhờ nhận hộ", "Đã sắp xếp", "Chưa trả lời", "Cần gọi khách", "Khách xin đổi", ""])
+	la("chữ trên dấu", k["chu"], ["Khách đã xác nhận", "Nhờ nhận hộ", "Đã sắp xếp", "Chưa trả lời", "Cần gọi khách", "Khách xin đổi", ""])
+	la("ghi rõ kênh (anh Việt 28/12/2026)", ["Khách đã xác nhận qua Zalo<" in k["kenh"][0], "Khách đã xác nhận qua WhatsApp<" in k["kenh"][1], k["trong_chip"]], [True, True, ""])
 	la("đơn chỉ có số người nhận", (k["qua"][0], "đừng gọi người nhận" in k["qua"][1], k["qua"][2]), ("Cần gọi khách,Chỉ có số nhận", True, ""))
-	la("dài tối đa 16 ký tự", [x for x in k["chu"] if len(x) > 16], [])
+	la("dài tối đa 16 ký tự", [x for x in k["chu"][1:] if len(x) > 16], [])
 	la("thiếu số, trống, cần gọi", (k["thieu"], k["trong"], k["goi"]), (1, 0, [True, True, False, False]))
 	dung("thoát HTML, có nút cho Sales", "&lt;b>17h" in k["sales"] and 'data-xnxong="L1"' in k["sales"])
 	dung("nhân viên giao hàng không có nút", "data-xnxong" not in k["giao"])

@@ -124,7 +124,7 @@ function sddMo(r) { ghi.mo.push(r.ma); }
 function htkMoSua(ht, x, sang) { ghi.htk = [ht, x.name]; sang(); }
 async function confirmSheet(t, m, ok) { ghi.xac.push([t, m, ok]); return true; }
 /* Khối giao hàng có ca riêng: thu_mot_man_don_hang_1090. */
-function sddKhoiGiao() { return ''; } function sddGanGiao() {} function sddRong() { return false; }
+function sddKhoiGiao() { return ''; } function vdChipXn() { return ''; } function sddGanGiao() {} function sddRong() { return false; }
 var OV = null;
 function phanTu(id) { return { id: id, innerHTML: '', isConnected: true, remove: function () {} }; }
 function sddMoSheetCt(html) {
