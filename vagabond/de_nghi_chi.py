@@ -2197,8 +2197,9 @@ def _doc_chi_tiet(ma_phieu=None, cong_ty=None, chi_doc=False):
 			"nhac": nhac,
 		}
 	if chi_doc:
+		from vagabond.bo_sao_ke_db import O_BO
 		ra["chi_doc"] = 1
-		for key in ("so_tk", "ten_tk", "ngan_hang", "noi_dung_ck", "ma_gd", "bo_sao_ke", "tk_chi", "tai_khoan_chi"):
+		for key in ("so_tk", "ten_tk", "ngan_hang", "noi_dung_ck", "ma_gd", "tk_chi", "tai_khoan_chi", O_BO):
 			ra[key] = ""
 		for key in ("gui_duoc", "khop_duoc", "bo_sao_ke_duoc", "duoc_duyet_buoc_nay", "huy_duoc", "duoc_sua_huy"):
 			ra[key] = 0
