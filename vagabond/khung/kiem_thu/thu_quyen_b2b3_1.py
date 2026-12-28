@@ -238,7 +238,8 @@ def xkpv():
         bi_chan(xuat_phuc_vu_ban.bang_dem,'KHO-B')
         rows['Item'][0]['image']='/private/files/banh.jpg'
         with patch.object(xuat_phuc_vu_ban,'trong_pham_vi',return_value=True):
-            assert xuat_phuc_vu_ban.bang_dem('KHO-A')['dong'][0]['anh']==''
+            bi_chan(xuat_phuc_vu_ban.bang_dem,'KHO-A')
+            assert xuat_phuc_vu_ban._doc_bang_dem('KHO-A',cong_ty='CT-A')['dong'][0]['anh']==''
 
 
 @ca('B2b3 XKD: điều chuyển không tráo huỷ, cửa cũ giữ bộ chọn và None')
@@ -267,11 +268,7 @@ def xktra():
     thu_xuat(tr,'XKTRA','tra')
     with _world(['XKTRA'],scope=['XKTRA']),xuat_data():
         bi_chan(tr.chi_tiet,'nhap-A');bi_chan(tr.dong_cua_phieu,'nhap-B')
-        assert [r['name'] for r in tr.phieu_cua_ncc('NCC-THU')]==['nhap-A']
-        # Returned quantities read through same-company return parents.
-        with patch.object(tr,'_da_tra_theo_ma',return_value={}) as read:
-            r=tr.dong_cua_phieu('nhap-A');assert r['dong'][0]['don_gia'] is None
-            assert read.call_args.kwargs['cong_ty']=='CT-A'
+        bi_chan(tr.phieu_cua_ncc,'NCC-THU');bi_chan(tr.dong_cua_phieu,'nhap-A')
     with _world(scope=['XKTRA']):
         bi_chan(tr.dong_cua_phieu,'nhap-A');bi_chan(tr.phieu_cua_ncc,'NCC-THU')
 
@@ -287,7 +284,7 @@ def xksi():
         docs['Delivery Note','si-B']['customer']='KH-B'
         for x in ('A','B'):
             docs['Customer','KH-'+x]=Dong(name='KH-'+x,customer_name='Khách thử '+x,disabled=0)
-        assert [d['name'] for d in xb.tim_khach()]==['KH-A']
+        bi_chan(xb.tim_khach)
         docs['Delivery Note','si-A']['vgb_dien_giai']='Số điện thoại thử'
         r=xb.ds_phieu()[0];assert not r['vgb_dien_giai'] and not r['remarks']
         docs['Delivery Note','si-A']['is_return']=1
@@ -384,7 +381,7 @@ def _kiem_ke(cwd=None):
     import os,subprocess
     d=json.loads(Path(__file__).with_name('cua_doc_b2b3.json').read_text())
     from vagabond.quyen_vao_thuan import O_THU_DUOC
-    assert set(d['o_cong_bo'])=={'STOCK','NHANDC','NBANH','XKH','XKNB','XKPV','XKD','XKTRA','XKSI','TONCHANG','KHSX','INGIAY','BILLBEP','CTBOM','DXCT','TIEC','GOMMUA','KHMUA'}
+    assert set(d['o_cong_bo'])=={'STOCK','NHANDC','NBANH','XKH','XKNB','XKPV','XKD','XKTRA','XKSI','TONCHANG','KHSX','INGIAY','BILLBEP','CTBOM','DXCT','TIEC','GOMMUA','KHMUA','PO'}
     assert set(d['o_cong_bo'])<=O_THU_DUOC
     assert not set(d['man']) & set(d['ranh_man'])
     en=dict(os.environ,VGB_QUET_ROOTS=json.dumps(list(d['man'])),VGB_QUET_STOP=json.dumps(d['ranh_man']))

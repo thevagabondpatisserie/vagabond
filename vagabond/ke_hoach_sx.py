@@ -522,8 +522,8 @@ def ycsx_can_lam(ngay, gom_qua_han=1, cong_ty=None, so_ngay=None):
 
 def _phieu_cua_ngay(ngay, cong_ty=None):
 	"""Phiếu kế hoạch còn hiệu lực của một ngày, nếu đã có."""
-	return frappe.db.get_value("Production Plan", {
-		"vgb_ngay_bep": getdate(ngay), **({"company": cong_ty} if cong_ty is not None else {}), "docstatus": ["<", 2]}, "name")
+	loc_doc = {"vgb_ngay_bep": getdate(ngay), **({"company": cong_ty} if cong_ty is not None else {}), "docstatus": ["<", 2]}
+	return frappe.db.get_value("Production Plan", loc_doc, "name")
 
 
 # ------------------------------------------------------------ lập phiếu
@@ -920,9 +920,10 @@ def _chang_cua(cac_ma, cong_ty=None):
 		return {}
 	ra = {}
 	for i in range(0, len(cac_ma), 400):
-		for b in frappe.get_all("BOM", filters={
+		loc_doc = {
 			**({"company": cong_ty} if cong_ty is not None else {}), "item": ["in", cac_ma[i:i + 400]], "docstatus": 1, "is_active": 1,
-		}, fields=["item", "custom_chang", "is_default"], limit_page_length=0):
+		}
+		for b in frappe.get_all("BOM", filters=loc_doc, fields=["item", "custom_chang", "is_default"], limit_page_length=0):
 			c = tc.chang_cua_nhan(b.get("custom_chang"))
 			if not c:
 				continue
@@ -1155,7 +1156,7 @@ def xem(ngay=None, ten=None):
 	ton_nay = _ton_hien_tai(cac_ma, kho_bep)
 	ton_dau = _ton_dau_ngay(cac_ma, kho_bep, ngay)
 	ton_goc = _ton_kho_goc(cac_ma) if cong_ty is None else _ton_hien_tai(cac_ma, [ksx.KHO_GOC] if ksx.KHO_GOC in kho_doc else [])
-	chang = _chang_cua(cac_ma, **({"cong_ty": cong_ty} if cong_ty is not None else {}))
+	chang = _chang_cua(cac_ma, cong_ty=cong_ty)
 
 	def _dong(ma, ten_mon, dvt, can, da_lenh, kho, khoa, them=None):
 		t_nay = flt(ton_nay.get(ma, 0))
@@ -1850,6 +1851,7 @@ def ton_dong(truoc_ngay=None, gioi_han=200):
 	truoc = getdate(truoc_ngay) if truoc_ngay else add_days(
 		getdate(nowdate()), -SO_NGAY_QUA_HAN)
 	gioi_han = cint(gioi_han) or 200
+	tham_doc = {"truoc": truoc, "gioi_han": gioi_han, **({"cong_ty": cong_ty} if cong_ty is not None else {})}
 	ds = frappe.db.sql("""
 		select mr.name, mri.schedule_date, mri.item_code, mri.item_name,
 			mri.qty - ifnull(mri.ordered_qty, 0) as con_lai, mri.uom,
@@ -1862,7 +1864,7 @@ def ton_dong(truoc_ngay=None, gioi_han=200):
 			and mri.schedule_date < %(truoc)s""" + (" and mr.company = %(cong_ty)s" if cong_ty is not None else "") + """
 		order by mri.schedule_date asc
 		limit %(gioi_han)s
-	""", {"truoc": truoc, "gioi_han": gioi_han, **({"cong_ty": cong_ty} if cong_ty is not None else {})}, as_dict=True)
+	""", tham_doc, as_dict=True)
 	phieu = sorted({d.name for d in ds})
 	som = str(ds[0].schedule_date) if ds else ""
 	return {
@@ -2160,9 +2162,10 @@ def ds_phieu(so_ngay=14):
 	cong_ty = _cong_ty_doc_them()
 	so_ngay = cint(so_ngay) or 14
 	tu = add_days(nowdate(), -so_ngay)
-	ds = frappe.get_all("Production Plan", filters={
+	loc_doc = {
 		"vgb_ngay_bep": [">=", tu], **({"company": cong_ty} if cong_ty is not None else {}), "docstatus": ["<", 2],
-	}, fields=["name", "vgb_ngay_bep", "docstatus", "status", "total_planned_qty",
+	}
+	ds = frappe.get_all("Production Plan", filters=loc_doc, fields=["name", "vgb_ngay_bep", "docstatus", "status", "total_planned_qty",
 		"vgb_tu_dong"], order_by="vgb_ngay_bep desc", limit_page_length=40)
 	return [{"ten": d.name, "ngay": str(d.vgb_ngay_bep),
 		"da_chot": 1 if d.docstatus == 1 else 0, "trang_thai": d.status,

@@ -412,6 +412,9 @@ def chay(ma, day_du=0, **tham):
 	"""
 	tham.pop("cmd", None)
 	b = lay_bang(ma)
+	if b["ma"] == "PO":
+		from vagabond.quyen_vao import kiem_doc_o
+		kiem_doc_o("PO", lambda: None)
 	if b["ma"] in NGUON_BANG and b["ma"].startswith("DM"):
 		from vagabond.quyen_vao import kiem_doc_o
 		kiem_doc_o("DM:" + b["ma"], lambda: _cong_quyen(b))

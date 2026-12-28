@@ -333,7 +333,7 @@ function xktManDanhSach(cfg) {
       rows = xktLoiHtml(cfg.loi);
     } else if (!loc.length) {
       rows = '<div class="emp"><div class="e1">' + (cfg.ds.length ? '🔎' : '📭') + '</div><div class="e2">' +
-        h(cfg.ds.length ? 'Không có phiếu nào khớp bộ lọc. Chạm chip để bỏ bớt điều kiện.' : (cfg.rong || 'Chưa có phiếu nào. Bấm nút + để lập phiếu.')) + '</div></div>';
+        h(cfg.ds.length ? 'Không có phiếu nào khớp bộ lọc. Chạm chip để bỏ bớt điều kiện.' : (cfg.chi_doc ? 'Chưa có phiếu nào.' : cfg.rong || 'Chưa có phiếu nào. Bấm nút + để lập phiếu.')) + '</div></div>';
     }
     return (cfg.moTa ? '<div style="font-size:11.5px;color:#98a2b3;padding:0 2px 8px;line-height:1.6">' + cfg.moTa + '</div>' : '') +
       srchBox('xktTim', cfg.timNhac || 'Tìm số phiếu, tên, người lập...', st.tim) +
@@ -354,7 +354,7 @@ function xktManDanhSach(cfg) {
         : '') +
       '<div id="xktLst">' + rows + '</div>';
   }
-  var body = frame(cfg.tieuDe, (cfg.chi_doc ? '<div class="card">Đang ẩn giá trị và ghi chú. Chỉ người có vai xuất kho xem được.</div>' : '') + '<div class="vxf">' + ve() + '</div>', { fab: !cfg.chi_doc, onFab: cfg.onFab });
+  var body = frame(cfg.tieuDe, (cfg.chi_doc ? '<div class="card" style="padding:12px 14px">Đang ẩn giá trị và ghi chú. Chỉ người có vai xuất kho xem được.</div>' : '') + '<div class="vxf">' + ve() + '</div>', { fab: !cfg.chi_doc, onFab: cfg.onFab });
   function veLai() {
     var el = body.querySelector('.vxf'); if (el) el.innerHTML = ve();
     var inp = body.querySelector('#xktTim');
@@ -464,7 +464,7 @@ function xktDongXem(rows) {
 }
 
 function xktDauPhieu(d, dongPhu) {
-  return (d.chi_doc ? '<div class="card">Đang ẩn giá trị, liên hệ và ghi chú. Chỉ người có vai của màn này xem được.</div>' : '') + '<div class="xkttt" style="display:flex;align-items:center;gap:10px">' +
+  return (d.chi_doc ? '<div class="card" style="padding:12px 14px">Đang ẩn giá trị, liên hệ và ghi chú. Chỉ người có vai của màn này xem được.</div>' : '') + '<div class="xkttt" style="display:flex;align-items:center;gap:10px">' +
     '<div style="flex:1;min-width:0"><div class="n" style="font-size:17px">' + h(d.name) + '</div>' +
     '<div class="m">' + h(dongPhu || '') + '</div></div>' +
     xktChipTT(xktLoaiTT(d), d.trang_thai || '') + '</div>';
@@ -716,7 +716,7 @@ async function scrXkNbView(name) {
     (d.anh ? '<div class="vf"><div class="vfh"><span class="ic">📷</span><b>Ảnh</b></div><img src="' + h(d.anh) + '" style="width:100%;border-radius:12px;display:block;margin:4px 0 8px"></div>' : '') +
     '<div class="vxl">Hàng trong phiếu (' + d.dong.length + ' món)</div>' + xktDongXem(d.dong) +
     (d.tong_tien ? '<div style="text-align:right;font-weight:800;margin-top:4px">Giá trị: ' + vxSo(d.tong_tien) + ' đ</div>' : '') +
-    (d.chi_doc ? '<div class="l2">Đang ẩn giá trị và ghi chú. Chỉ người có vai xuất kho xem được.</div>' : xktVet(d)) +
+    (d.chi_doc ? '' : xktVet(d)) +
     (nut ? '<div class="xktnut">' + nut + '</div>' : '') + '</div>');
 
   var k242 = body.querySelector('#nbk242');

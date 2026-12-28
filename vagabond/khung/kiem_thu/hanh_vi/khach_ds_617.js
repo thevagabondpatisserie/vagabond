@@ -42,6 +42,7 @@ function dungMoi(traLoi) {
   tai.body.children.push(khung);
   var goi = [];
   var that = {
+    S: {user: 'thu@example.invalid', roles: []},
     document: tai, console: console, Math: Math, JSON: JSON, String: String, Array: Array, Object: Object,
     RegExp: RegExp, Promise: Promise, Number: Number, Date: Date, setTimeout: setTimeout, clearTimeout: clearTimeout, isNaN: isNaN,
     frame: function (t, html) { khung.innerHTML = html; khung.onclick = null; that._t = t; return khung; },
@@ -54,6 +55,7 @@ function dungMoi(traLoi) {
     },
   };
   that.window = that;
+  require('./quyen_o_that.cjs')(that);
   vm.runInNewContext(HAM, that, { filename: 'ham.js' });
   return { g: that, tai: tai, khung: khung, goi: goi };
 }
@@ -88,7 +90,7 @@ function dsMay(ts) {
   console.log('v617 Danh sách khách hàng và thanh bước');
 
   await ca('dòng tổng là số máy chủ cộng trên đủ nhóm, không cộng lại từ dòng đã tải', async function () {
-    var m = dungMoi({ 'vagabond.khach_hang.ds_khach': dsMay, 'vagabond.khach_hang.ds_hang': HANG });
+    var m = dungMoi({ 'vagabond.khach_hang.ds_khach': dsMay, 'vagabond.khach_hang.ds_hang_kh': HANG });
     await m.g.scrKhachHang();
     var t = chu(mot(m.khung, '[data-khtong]'));
     dung('số khách của nhóm: ' + t, t.indexOf('4.812 khách') >= 0 && t.indexOf('12 sỉ · 4.800 lẻ') >= 0);
@@ -97,7 +99,7 @@ function dsMay(ts) {
   });
 
   await ca('giữ đúng thứ tự máy chủ (chi nhiều nhất trước), khách chỉ có chi tiêu Fabi ghi rõ, khách chưa mua ghi rõ', async function () {
-    var m = dungMoi({ 'vagabond.khach_hang.ds_khach': dsMay, 'vagabond.khach_hang.ds_hang': HANG });
+    var m = dungMoi({ 'vagabond.khach_hang.ds_khach': dsMay, 'vagabond.khach_hang.ds_hang_kh': HANG });
     await m.g.scrKhachHang();
     bang('thứ tự', m.khung.querySelectorAll('[data-khx]').map(function (x) { return x.getAttribute('data-khx'); }), ['KH-9', 'KH-3', 'KH-1']);
     var d3 = chu(mot(m.khung, '[data-khx="KH-3"]'));
@@ -109,7 +111,7 @@ function dsMay(ts) {
   });
 
   await ca('chip hạng: ảnh thẻ và chữ cùng một khuôn .chip-anh; không còn nhãn 8px dưới thẻ', async function () {
-    var m = dungMoi({ 'vagabond.khach_hang.ds_khach': dsMay, 'vagabond.khach_hang.ds_hang': HANG });
+    var m = dungMoi({ 'vagabond.khach_hang.ds_khach': dsMay, 'vagabond.khach_hang.ds_hang_kh': HANG });
     await m.g.scrKhachHang();
     var c = mot(m.khung, '[data-khh="Vàng"]');
     dung('chip có khuôn ảnh và chữ', !!mot(c, '.chip-anh') && !!mot(c, 'img') && chu(c).indexOf('Vàng · −5%') >= 0);
@@ -120,7 +122,7 @@ function dsMay(ts) {
   });
 
   await ca('bấm chip Khách sỉ hỏi máy chủ đúng nhóm; chip đang chọn được đánh dấu', async function () {
-    var m = dungMoi({ 'vagabond.khach_hang.ds_khach': dsMay, 'vagabond.khach_hang.ds_hang': HANG });
+    var m = dungMoi({ 'vagabond.khach_hang.ds_khach': dsMay, 'vagabond.khach_hang.ds_hang_kh': HANG });
     await m.g.scrKhachHang();
     bam(mot(m.khung, '[data-khd="si"]'));
     await choDen(function () { return m.goi.filter(function (x) { return x.duong === 'vagabond.khach_hang.ds_khach'; }).length > 1; });

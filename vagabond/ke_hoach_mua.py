@@ -571,7 +571,8 @@ def _doc_cong_thuc(goc, cong_ty=None):
 		if not cho:
 			break
 		da.update(cho)
-		ds = frappe.get_all("BOM", filters={"docstatus": ["<", 2], "item": ["in", cho], **({"company": cong_ty} if cong_ty is not None else {})},
+		loc_doc = {"docstatus": ["<", 2], "item": ["in", cho], **({"company": cong_ty} if cong_ty is not None else {})}
+		ds = frappe.get_all("BOM", filters=loc_doc,
 			fields=["name", "item", "quantity", "is_default", "is_active", "docstatus", "modified"], limit_page_length=0)
 		moi = chon_cong_thuc(ds)
 		ct.update(moi)
@@ -603,13 +604,13 @@ def _tinh(mua, du_ban_moi=None, cong_ty=None):
 	banh = nhu_cau_banh(dong, dinh_muc)
 	can = {b["ma"]: b["can_lam"] for b in banh if b["can_lam"] > 0}
 	ma_mua = [b["ma"] for b in banh]
-	ct, dong_bom, trong_cay = _doc_cong_thuc(ma_mua, **({"cong_ty": cong_ty} if cong_ty is not None else {}))
+	ct, dong_bom, trong_cay = _doc_cong_thuc(ma_mua, cong_ty=cong_ty)
 	trong_cay -= set(ma_mua)
 	# ton là tồn Kho tổng (cho nguyên liệu), ton_tat_ca là mọi kho (cho bán thành phẩm).
-	bc = boi_canh_hang(sorted(trong_cay), kho=KHO_GOC, **({"cong_ty": cong_ty} if cong_ty is not None else {})) if trong_cay else {}
+	bc = boi_canh_hang(sorted(trong_cay), kho=KHO_GOC, cong_ty=cong_ty) if trong_cay else {}
 	ton = {m: _so(o.get("ton_tat_ca")) for m, o in bc.items()}
 	kq = no_cong_thuc(can, ct, dong_bom, ton, ma_mua)
-	dv = _don_vi(sorted(set(kq["nvl"]) | set(kq["btp"])), **({"chi_doc": True} if cong_ty is not None else {}))
+	dv = _don_vi(sorted(set(kq["nvl"]) | set(kq["btp"])), chi_doc=cong_ty is not None)
 	ten_banh = {b["ma"]: b["ten"] for b in banh}
 
 	def dung_cho(ds):
@@ -668,7 +669,7 @@ def _doc_xem(mua=None, cong_ty=None):
 		d["tu_ngay"], d["den_ngay"] = str(d.get("tu_ngay") or ""), str(d.get("den_ngay") or "")
 	if not mua:
 		return {**({"chi_doc": 1} if cong_ty is not None else {}), "cac_mua": [], "quyen": quyen, "mua": None, "banh": [], "btp": [], "nvl": [], "tong": {}}
-	kq = _tinh(mua, **({"cong_ty": cong_ty} if cong_ty is not None else {}))
+	kq = _tinh(mua, cong_ty=cong_ty)
 	kq.update({"cac_mua": ds, "quyen": quyen})
 	if cong_ty is not None:
 		kq["chi_doc"] = 1

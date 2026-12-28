@@ -214,7 +214,7 @@ async function mo(kenh, dangThu) {
     var m = dungMoi(false);
     var mo2 = [];
     m.g.scrVdGoiXe = function (name, kenh) { mo2.push([name, kenh]); };
-    vm.runInNewContext('var k = "book", name = "VD-1"; (async function(){' + BOOK + '})()', m.g);
+    vm.runInNewContext('var k = "book", name = "VD-1", cua = null; (async function(){' + BOOK + '})()', m.g);
     await tick();
     var s = m.sheetCb[0];
     dung('có hộp chọn', !!s);

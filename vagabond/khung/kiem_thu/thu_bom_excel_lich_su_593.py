@@ -69,7 +69,7 @@ function q(r){roles=r;return box.ctGhiSoDuoc();}
 const k=q(['VGB - Quản lý công thức']),l=q(['Manufacturing Manager']);
 const ngoai=[q(['Bếp phó']),q(['Quầy Bar']),q(['Stock User'])];
 if(!k||!l||ngoai.some(Boolean)) process.exit(3);
-if(!src.includes("ctGhiSoDuoc() || ctD.chiDoc ? '<button")||!src.includes('id="ctExcel"')) process.exit(4);
+if(!src.includes("ctGhiSoDuoc() ? '<button")||!src.includes('id="ctExcel"')) process.exit(4);
 '''
 	r = subprocess.run(["node", "-e", ma, JS], check=False, capture_output=True, text=True)
 	la("node chạy hành vi quyền và nút", r.returncode, 0)
@@ -130,7 +130,7 @@ def _():
 	with _vai(["Manufacturing Manager"]), patch.object(ct, "_doc_danh_sach", return_value={"ds": []}) as ds, \
 			patch.object(xl, "make_xlsx", return_value=b"xlsx"):
 		ct.xuat_excel(tab="baker", trang_thai="ban_cu", tim="brioche", huong_dan="lech", chang="btp")
-		ds.assert_called_once_with("baker", "ban_cu", "brioche", "lech", "btp", _tat_ca=True, cong_ty=None)
+		ds.assert_called_once_with("baker", "ban_cu", "brioche", "lech", "btp", _tat_ca=True)
 
 
 @ca("#469: BOM đã xoá đọc bản lưu, không gọi get_doc và không phục hồi")
@@ -231,7 +231,7 @@ def _():
 	with _vai(["Manufacturing Manager"]), patch.object(ct, "_doc_danh_sach", return_value={"ds": []}) as ds, \
 			patch.object(xl, "make_xlsx", side_effect=lambda b, _: bang.append(b) or b"xlsx"):
 		ct.xuat_excel(trang_thai=None)
-		ds.assert_called_once_with(None, None, None, None, None, _tat_ca=True, cong_ty=None)
+		ds.assert_called_once_with(None, None, None, None, None, _tat_ca=True)
 		dung("đầu tệp Tất cả", "trạng thái=tất cả;" in bang[0][0][0])
 
 

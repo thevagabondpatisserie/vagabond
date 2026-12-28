@@ -41,7 +41,7 @@ def chay():
         (pv,'chi_tiet','xuat_kho._kiem_phieu_doc("Stock Entry", name, "pv", ct)','None',t.xkpv),
         (tr,'ds_phieu','kiem_doc_o("XKTRA", _kiem_quyen)','None',t.cac_cua),
         (si,'ds_phieu','kiem_doc_o("XKSI", _kiem_quyen)','None',t.cac_cua),
-        (si,'_doc_tim_khach','"company": cong_ty','"company": "CT-B"',t.xksi),
+        (si,'tim_khach','_kiem_quyen()','None',t.xksi),
         (pv,'_doc_bang_dem','"" if cong_ty is not None else (m.get("image") or "")','m.get("image") or ""',t.xkpv),
         (tc,'ton_theo_chang','kiem_doc_o("TONCHANG", lambda: None)','None',t.tonchang),
         (xk,'_can_kiem_loai_doc','duoc_vao(o) is False','False',t.cua_cheo),
@@ -78,6 +78,23 @@ def chay():
         (km,'_don_vi','{} if chi_doc else gia_mua.gia_kho(list(ra))','gia_mua.gia_kho(list(ra))',u.khmua),
         (dy,'boi_canh_hang','" and po.company = %(cong_ty)s"','""',u.khmua),
     ]
+    from vagabond.khung.kiem_thu import thu_quyen_b2b3_po as po
+    from vagabond import mua_hang, bao_gia_mua
+    cases += [
+        (mua_hang,'ds_po','kiem_doc_o("PO", _kiem_quyen)','None',po.po),
+        (mua_hang,'xem_po','kiem_doc_o("PO", _kiem_quyen)','None',po.po),
+        (mua_hang,'_doc_ds_po_them','"company": cong_ty','"company": "CT-B"',po.po),
+        (mua_hang,'_doc_xem_po_them','"company": cong_ty','"company": "CT-B"',po.po),
+        (mua_hang,'_po_doc','"chi_doc": 1','"chi_doc": 1, "grand_total": 987650',po.po),
+        (bao_gia_mua,'tai_bo','kiem_doc_o("PO", lambda: None)','None',po.po_tep),
+        (bao_gia_mua,'tai_bo','_quyen("xem đơn mua hàng")','None',po.po_tep),
+    ]
+    for mod,fn,role in [(ct,'xuat_excel','_kiem_xuat()'),(ct,'banh_trong_hop','_kiem_soan()'),
+                        (dx,'tu_cong_thuc','_kiem_lap()'),(dx,'goi_y_ma','_kiem_lap()'),
+                        (dx,'goi_y_size_dong','_kiem_lap()'),(dx,'gia_ma','_kiem_lap()'),
+                        (gm,'tim_ncc','_kiem_quyen()'),(pv,'bang_dem','xuat_kho._duoc_xuat()'),(nb,'tim_mon','_quyen()'),(nb,'mon_hay_nhan','_quyen()'),
+                        (tr,'phieu_cua_ncc','_kiem_quyen()'),(tr,'dong_cua_phieu','_kiem_quyen()')]:
+        cases.append((mod,fn,role,'None',po.cua_phu))
     return [thu(*args) for args in cases]
 
 

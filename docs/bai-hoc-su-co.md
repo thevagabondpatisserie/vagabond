@@ -3425,3 +3425,12 @@ ca hành vi nạp app thật để bắt cả hàm quyền chưa được địn
 
 - Đổi API hay thêm hàm quyền vào một màn thì bench còn chạy `vagabond/khung/staging/*.cjs` sau hai lượt ca nghiệp vụ. Bộ này không nằm trong cổng máy, nên máy xanh, 1.240 ca bench xanh mà bước mở màn vẫn đỏ sau 30 phút.
 - Luật: trước khi đẩy, grep tên cửa vừa đổi trong `khung/staging/` và chạy các tệp không cần site: `thu_tai_van_don.cjs`, `thu_quyen_nen.cjs`, `do_the_cho_549.cjs`.
+
+
+## 28/12/2026 - Quyền ô không thay vai của cửa phụ
+
+Cửa phục vụ lập phiếu hoặc có vai xuất riêng phải gọi `kiem_doc_o` với
+hàm rỗng rồi luôn kiểm vai cũ. Không dùng vai đó làm hàm dự phòng của
+`kiem_doc_o`, vì người được thêm ô sẽ đi qua mà không được kiểm vai.
+Ca `thu_quyen_b2b3_po.cua_phu`, hành vi `quyen_b2b3_2.cjs` và bộ
+`dot_bien_b2b3.py` giữ cả cửa máy chủ và việc màn chỉ đọc không gọi cửa phụ.

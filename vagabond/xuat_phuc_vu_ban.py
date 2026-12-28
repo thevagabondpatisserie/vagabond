@@ -434,9 +434,9 @@ def _doc_khoi_dong(cong_ty=None):
 @frappe.whitelist()
 def bang_dem(kho=None):
 	from vagabond.quyen_vao import kiem_doc_o
-	kiem_doc_o("XKPV", xuat_kho._duoc_xuat)
-	ct = xuat_kho._cong_ty_doc_them()
-	return _doc_bang_dem(kho, cong_ty=ct)
+	kiem_doc_o("XKPV", lambda: None)
+	xuat_kho._duoc_xuat()
+	return _doc_bang_dem(kho)
 
 
 def _doc_bang_dem(kho=None, cong_ty=None):

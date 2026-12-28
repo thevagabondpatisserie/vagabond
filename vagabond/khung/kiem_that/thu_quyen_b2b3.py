@@ -311,6 +311,8 @@ def ctbom():
             nen.la('che giá',r['gia_von'],None)
             _chi_mua_chan(m.chi_tiet,tag+'B')
             _chi_mua_chan(m.ghi_so,tag+'A')
+            _chi_mua_chan(lambda: m.xuat_excel(bom=tag+'A'))
+            _chi_mua_chan(m.banh_trong_hop,tag)
             _chi_mua_chan(m.tao_moi,tag,1)
 
 
@@ -332,6 +334,8 @@ def dxct():
             _chi_mua_chan(m.luu,tag)
             _chi_mua_chan(m.gui,tag)
             _chi_mua_chan(ai.doc_anh,[])
+            for fn,args in [(m.tu_cong_thuc,(tag,)),(m.goi_y_ma,('Bột',)),(m.goi_y_size_dong,({},[])),(m.gia_ma,(tag,))]:
+                _chi_mua_chan(fn,*args)
             from frappe.core.doctype.file.file import File
             with patch.object(File,'get_content',return_value=b'<svg/>'),patch.object(frappe.local,'response',frappe._dict(),create=True):
                 m.tai_anh(tag);nen.la('ảnh đúng phiếu',frappe.local.response.filecontent,b'<svg/>')
@@ -376,6 +380,7 @@ def gommua():
             r=m.ds();nen.la('một phiếu công ty',r['so_phieu'],1)
             nen.la('số mua',r['nhom'][0]['mon'][0]['xin'],2)
             nen.la('che giá',r['nhom'][0]['mon'][0]['gia'],None)
+            _chi_mua_chan(m.tim_ncc)
             _chi_mua_chan(m.chot,'NCC-THU',[])
 
 
@@ -404,3 +409,49 @@ def khmua():
             wb=openpyxl.load_workbook(io.BytesIO(base64.b64decode(m.xuat_excel(tag)['b64'])),read_only=True,data_only=True)
             row=list(wb[m.TEN_SHEET_NVL].values)[1];nen.la('Excel che giá',row[14:16],(None,None))
             _chi_mua_chan(m.luu_du_ban,tag,[]);_chi_mua_chan(m.tao_yeu_cau_mua,tag,[])
+
+
+@nen.ca('B2b3 PO bench: hai công ty, số lượng thật, không tải hồ sơ/lập/duyệt; GL không đổi')
+def po():
+    from vagabond import mua_hang as m, bao_gia_mua as bg, sua_don_mua, don_mua_cho, nhan_du, ten_ho_so
+    from frappe.core.doctype.file.file import File
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator');tag='B2B3-PO-'+frappe.generate_hash(length=10)
+        _chi_mua_fixture('Supplier',tag,supplier_name='Nhà cung cấp thử',supplier_group='All Supplier Groups',supplier_type='Company')
+        _chi_mua_fixture('Item',tag,item_name='Bột thử',item_group='Products',stock_uom='Nos')
+        for x in ('A','B'):
+            _chi_mua_fixture('Company',tag+x,company_name=tag+x,abbr=tag[-5:]+x,default_currency='VND')
+            _chi_mua_fixture('Purchase Order',tag+x,company=tag+x,supplier=tag,supplier_name='Nhà cung cấp thử',
+                transaction_date=frappe.utils.nowdate(),schedule_date=frappe.utils.nowdate(),docstatus=1,status='To Receive and Bill',
+                currency='VND',grand_total=987650,net_total=987650,total_qty=10,per_received=30,per_billed=0,terms='Thông tin thử đang che')
+            _chi_mua_fixture('Purchase Order Item',tag+'-D-'+x,parent=tag+x,parenttype='Purchase Order',parentfield='items',idx=1,
+                item_code=tag,item_name='Bột thử',qty=10,received_qty=3,uom='Nos',stock_uom='Nos',conversion_factor=1,rate=98765,amount=987650)
+        _chi_mua_fixture('File',tag,file_name=tag+'.txt',file_url='/private/files/'+tag+'.txt',is_private=1,
+            attached_to_doctype='Purchase Order',attached_to_name=tag+'A')
+        w=_nguoi_cong_ty(w,tag)
+        with _policy(w,['PO'],scope=['PO']),_dem(),_chi_mua_doc_rieng({'Purchase Order':[tag+'A',tag+'B']}):
+            r=m.ds_po(0);nen.la('chỉ công ty A',[d['name'] for d in r['don']],[tag+'A'])
+            r=m.xem_po(tag+'A');nen.la('đọc số lượng thật',(r['mon'][0]['sl'],r['mon'][0]['da_nhan'],r['mon'][0]['con_lai']),(10,3,7))
+            nen.dung('không giá/hồ sơ/người lập',not {'tong','ho_so','owner','hoa_don','phieu_nhap','gui_thu','ghi_chu'} & set(r))
+            _chi_mua_chan(m.xem_po,tag+'B')
+            for fn,args in [(bg.tai_bo,(tag+'A',)),(bg.xac_nhan,(tag+'A',)),(bg.them_ho_so,(tag+'A',[])),(bg.doc_bao_gia,([],)),
+                            (sua_don_mua.sua,(tag+'A',tag+'-D-A',1)),(don_mua_cho.hen_lai,(tag+'A','2099-01-03')),(nhan_du.duyet,(tag+'A',))]:
+                _chi_mua_chan(fn,*args)
+            with patch.object(File,'get_content',side_effect=AssertionError('Không đọc bytes hồ sơ')):
+                _chi_mua_chan(lambda: ten_ho_so.mo(tep=tag))
+        with _policy(w,[],scope=['PO']),_dem():
+            _chi_mua_chan(m.ds_po)
+            _chi_mua_chan(m.xem_po,tag+'A')
+            _chi_mua_chan(bg.tai_bo,tag+'A')
+
+
+@nen.ca('B2b3 kho bench: thêm ô không mở sáu cửa phụ phục vụ lập phiếu')
+def cua_phu_kho():
+    from vagabond import nhan_banh as nb, xuat_ban as xb, tra_ncc as tr, xuat_phuc_vu_ban as pv
+    with _nguoi_thu() as w:
+        with _dem():
+            for cell,fn,args in [('NBANH',nb.tim_mon,()),('NBANH',nb.mon_hay_nhan,()),
+                                 ('XKSI',xb.tim_khach,()),('XKTRA',tr.phieu_cua_ncc,()),
+                                 ('XKTRA',tr.dong_cua_phieu,('PHIEU-THU-KHONG-CO',)),('XKPV',pv.bang_dem,())]:
+                with _policy(w,[cell],scope=[cell]):
+                    _chi_mua_chan(fn,*args)

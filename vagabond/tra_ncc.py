@@ -227,9 +227,9 @@ def _doc_khoi_dong(cong_ty=None):
 @frappe.whitelist()
 def phieu_cua_ncc(ncc=None, so_ngay=90):
 	from vagabond.quyen_vao import kiem_doc_o
-	kiem_doc_o("XKTRA", _kiem_quyen)
-	ct = xuat_kho._cong_ty_doc_them(QUYEN_TRA)
-	return _doc_phieu_cua_ncc(ncc, so_ngay, cong_ty=ct)
+	kiem_doc_o("XKTRA", lambda: None)
+	_kiem_quyen()
+	return _doc_phieu_cua_ncc(ncc, so_ngay)
 
 
 def _doc_phieu_cua_ncc(ncc=None, so_ngay=90, cong_ty=None):
@@ -282,14 +282,9 @@ def _da_tra_theo_ma(phieu_goc, cong_ty=None):
 @frappe.whitelist()
 def dong_cua_phieu(phieu=None):
 	from vagabond.quyen_vao import kiem_doc_o
-	cu = []
-	def vai_cu():
-		_kiem_quyen()
-		cu.append(True)
-	kiem_doc_o("XKTRA", vai_cu)
-	ct = xuat_kho._cong_ty_doc_them(QUYEN_TRA)
-	if not cu: xuat_kho._kiem_phieu_doc("Purchase Receipt", phieu, "nhap", ct)
-	return _doc_dong_cua_phieu(phieu, cong_ty=ct)
+	kiem_doc_o("XKTRA", lambda: None)
+	_kiem_quyen()
+	return _doc_dong_cua_phieu(phieu)
 
 
 def _doc_dong_cua_phieu(phieu=None, cong_ty=None):

@@ -493,7 +493,7 @@ async function scrXkPvView(name) {
   /* Gom dong theo nhan tai khoan, va cong tien tung nhom: day la con so ke
      toan can khi doi chieu cuoi thang. */
   function nhomTien() {
-    if (d.chi_doc) return '<div class="l2">Đang ẩn giá trị và ghi chú. Chỉ người có vai xuất kho xem được.</div>';
+    if (d.chi_doc) return '';
     var g = {};
     for (var i = 0; i < d.dong.length; i++) {
       var n = d.dong[i].nhan || 'Khác';

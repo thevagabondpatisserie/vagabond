@@ -195,7 +195,6 @@ def ct_data(mod):
 @ca('B2b3 CTBOM: chi tiết, lịch sử, bản xoá và Excel cùng công ty, không lộ giá hoặc mở ghi')
 def ctbom():
     from vagabond import cong_thuc as m
-    import sys,io
     with _world(scope=['CTBOM']),patch.object(ncc,'_cong_ty_doc',side_effect=AssertionError('phạm vi trước cửa')),patch.object(frappe,'get_all',side_effect=AssertionError('trước cửa')):
         for fn,args in [(m.danh_sach,()),(m.chi_tiet,('BOM-A',)),(m.lich_su,('BOM-A',)),(m.ban_da_xoa,('XOA-A',)),(m.nhat_ky,()),(m.banh_trong_hop,('BANH-THU',)),(m.xuat_excel,())]:bi_chan(fn,*args)
     with _world(['CTBOM'],scope=['CTBOM']),ct_data(m) as (_,rows):
@@ -207,10 +206,7 @@ def ctbom():
             else:bi_chan(fn,*args)
         assert m.ban_da_xoa('XOA-A')['bom']=='BOM-X-A'
         assert all(d['bom'].endswith('A') for d in m.nhat_ky()['ds'])
-        bang=[];xlsx=types.ModuleType('frappe.utils.xlsxutils');xlsx.make_xlsx=lambda b,*a:bang.extend(b) or io.BytesIO(b'xlsx-thu')
-        with patch.dict(sys.modules,{'frappe.utils.xlsxutils':xlsx}):
-            assert m.xuat_excel(bom='BOM-A')['so_dong']==1
-        assert bang[-1][10:14]==[None]*4
+        bi_chan(m.xuat_excel,bom='BOM-A');bi_chan(m.banh_trong_hop,'BANH-THU')
         for fn,args in [(m.tao_moi,('BANH-THU',1)),(m.ghi_so,('BOM-A',)),(m.dieu_chinh,('BOM-A',))]:bi_chan(fn,*args)
     with _world(scope=['CTBOM'],roles=['Manufacturing User']),ct_data(m):
         assert m._doc_danh_sach()['ds']
@@ -254,7 +250,8 @@ def dxct():
         assert [d['name'] for d in m.danh_sach()['ds']]==['DX-A']
         r=m.chi_tiet('DX-A');assert r['du_lieu']['dong'][0]['gram']['16']==200 and not any(r['quyen'].values())
         assert 'KIN-THU' not in str(r) and '98765' not in str(r) and 'tai_anh?' in r['anh_so'][0]
-        bi_chan(m.chi_tiet,'DX-B');assert m.gia_ma('NL-THU')['don_gia'] is None
+        bi_chan(m.chi_tiet,'DX-B')
+        for fn,args in [(m.gia_ma,('NL-THU',)),(m.tu_cong_thuc,('BOM-A',)),(m.goi_y_ma,('Bột',)),(m.goi_y_size_dong,({},[]))]:bi_chan(fn,*args)
         for fn,args in [(m.luu,()),(m.gui,('DX-A',)),(m.tao_nhap,('DX-A',)),(m.ghi_so_tat_ca,('DX-A',)),(ai.doc_anh,([],)),(ai.doc_lai,('DX-A',))]:bi_chan(fn,*args)
         rows[m.DT][0]['bom_goc']='';bi_chan(m.chi_tiet,'DX-A');rows[m.DT][0]['bom_goc']='BOM-A'
         rows['Employee'].append(Dong(user_id='nguoi-A@example.invalid',company='CT-B',status='Active'))
@@ -359,7 +356,7 @@ def gommua():
         for q,p,kw in sqls:
             if 'tabPurchase Order' in q:assert 'po.company = %(cong_ty)s' in q
         bi_chan(m.chot,'NCC-A',[])
-        assert all(not d['mst'] for d in m.tim_ncc()['ds'])
+        bi_chan(m.tim_ncc)
     with _world(scope=['GOMMUA']),gom_data(m):assert len(m.dong_cho_gom())==2
 
 
@@ -374,39 +371,6 @@ def gommua_nen():
         assert out[0]==out[1]
     for scope in ([],CU_12):
         with _world(scope=scope):assert bi_chan(old.ds)==bi_chan(m.ds)
-
-
-def thu_zip_theo_quan_he(name, cong_ty):
-    """Bản thử PO: gác công ty và từng File rồi chạy bộ nén sản phẩm thật.
-
-    Chỉ ở ca kiểm, không whitelist và không đưa vào O_THU_DUOC: quan hệ đúng
-    vẫn không che được thông tin ngân hàng nằm trong nội dung báo giá.
-    """
-    from vagabond import bao_gia_mua as m,ten_ho_so
-    if not frappe.db.exists('Purchase Order',{'name':name,'company':cong_ty}):
-        frappe.throw('Khác công ty.',frappe.PermissionError)
-    for t in ten_ho_so.tep_cua('Purchase Order',name):
-        f=frappe.get_doc('File',t['tep'])
-        if f.attached_to_doctype!='Purchase Order' or f.attached_to_name!=name:
-            frappe.throw('Khác phiếu.',frappe.PermissionError)
-    with patch.object(m,'_quyen',return_value=None):m.tai_bo(name)
-
-
-@ca('B2b3 PO để ngoài: đã thử ZIP đúng công ty và File vẫn lộ nội dung tài chính')
-def po_thu_zip():
-    import io,zipfile
-    from vagabond import bao_gia_mua as m,ten_ho_so,quyen_vao_thuan as qt
-    assert 'PO' not in qt.O_THU_DUOC
-    noidung='Báo giá thử; số tài khoản: TK-THU-KIN; đơn giá: 98765'.encode()
-    file=types.SimpleNamespace(attached_to_doctype='Purchase Order',attached_to_name='PO-A',is_downloadable=lambda:True)
-    with _world(['PO'],scope=['PO']),patch.object(frappe.db,'exists',side_effect=lambda dt,k:k=={'name':'PO-A','company':'CT-A'}),patch.object(frappe.db,'get_value',return_value='Nhà cung cấp thử'),patch.object(frappe,'get_doc',return_value=file),patch.object(ten_ho_so,'tep_cua',return_value=[{'tep':'FILE-THU','ten':'bao-gia.txt'}]),patch.object(ten_ho_so,'noi_dung',return_value=noidung),patch.object(frappe.local,'response',Dong(),create=True):
-        bi_chan(m.tai_bo,'PO-A')
-        bi_chan(thu_zip_theo_quan_he,'PO-B','CT-A')
-        file.attached_to_name='PO-B';bi_chan(thu_zip_theo_quan_he,'PO-A','CT-A');file.attached_to_name='PO-A'
-        thu_zip_theo_quan_he('PO-A','CT-A')
-        with zipfile.ZipFile(io.BytesIO(frappe.local.response.filecontent)) as z:
-            assert b'TK-THU-KIN' in z.read('bao-gia.txt')
-
 
 
 @ca('B2b3 KHSX: nguồn BOM/kho khác công ty bị chặn, tồn đọng giữ truy vấn nền')

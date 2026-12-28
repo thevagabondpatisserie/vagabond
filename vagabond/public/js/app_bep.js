@@ -8730,7 +8730,7 @@ async function scrXkHuyList() {
     var ls = D[XK.tabH] || [];
     if (!ls.length) {
       return '<div style="text-align:center;color:#98a2b3;padding:40px 20px;font-size:14px">' +
-        (XK.tabH === 'cho' ? 'Không có phiếu nào chờ ghi sổ.<br>Bấm nút + để lập phiếu.' :
+        (XK.tabH === 'cho' ? 'Không có phiếu nào chờ ghi sổ.' + (XK.boot.chi_doc ? '' : '<br>Bấm nút + để lập phiếu.') :
           XK.tabH === 'xong' ? 'Chưa có phiếu huỷ nào đã ghi sổ.' : 'Không có phiếu bị huỷ trong 30 ngày qua.') + '</div>';
     }
     var c = TAG[XK.tabH], s = '';
@@ -8946,8 +8946,8 @@ async function scrXkCkList() {
     var ls = D[XK.tabC] || [];
     if (!ls.length) {
       return '<div style="text-align:center;color:#98a2b3;padding:40px 20px;font-size:14px">' +
-        (XK.tabC === 'cho' ? 'Không có phiếu nào chờ ghi sổ.<br>Bấm nút + để lập phiếu.' :
-          XK.tabC === 'xong' ? 'Chưa có phiếu điều chuyển nào.<br>Bấm nút + để lập phiếu.' : 'Không có phiếu bị huỷ trong 30 ngày qua.') + '</div>';
+        (XK.tabC === 'cho' ? 'Không có phiếu nào chờ ghi sổ.' + (XK.boot.chi_doc ? '' : '<br>Bấm nút + để lập phiếu.') :
+          XK.tabC === 'xong' ? 'Chưa có phiếu điều chuyển nào.' + (XK.boot.chi_doc ? '' : '<br>Bấm nút + để lập phiếu.') : 'Không có phiếu bị huỷ trong 30 ngày qua.') + '</div>';
     }
     var c = TAG[XK.tabC], s = '';
     for (var i = 0; i < ls.length; i++) {
@@ -9317,7 +9317,7 @@ async function scrXkView(name, cua) {
     '<div class="vxl">Hàng trong phiếu (' + d.dong.length + ' món)</div>' + rows +
     (d.tong_tien ? '<div style="text-align:right;font-weight:700;margin-top:8px">Giá trị: ' +
       vxSo(d.tong_tien) + 'đ</div>' : '') +
-    (d.chi_doc ? '<div class="l2">Đang ẩn giá trị và ghi chú. Chỉ người có vai xuất kho xem được.</div>' : nut) + '</div>');
+    (d.chi_doc ? '<div class="card" style="padding:12px 14px;margin-top:12px">Đang ẩn giá trị và ghi chú. Chỉ người có vai xuất kho xem được.</div>' : nut) + '</div>');
 
   var ga = body.querySelector('#vxGoAnh');
   if (ga) ga.onclick = async function () {
@@ -38182,6 +38182,7 @@ async function ntlBam(e, d) {
 }
 
 async function scrDonMua() {
+  if (qvChan("PO", "Đơn mua hàng")) return;
   if (PO_MO) { poXem = PO_MO; PO_MO = null; return go(scrDonMuaXem); }
   frame('Đơn mua hàng', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc đơn mua hàng...</div></div>');
   var kq;
@@ -38198,9 +38199,10 @@ async function scrDonMua() {
     '<span style="flex:none;width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:26px">📄</span>' +
     '<span style="flex:1;min-width:0"><b style="font-size:17px;display:block">Soạn đơn từ báo giá</b><span style="font-size:14px;line-height:1.45;display:block;margin-top:2px">Chọn tệp PDF hoặc chụp ảnh báo giá. Hệ thống soạn sẵn đơn mua để bạn kiểm.</span></span></button>';
 
+  if (kq.chi_doc) html = '<div class="card" style="padding:13px 14px">Chỉ xem số lượng. Giá, công nợ và hồ sơ đang ẩn.</div>';
   html += '<div class="card" style="padding:13px 14px">' +
     '<div style="font-size:12px;color:#5a6070">ĐƠN MUA HÀNG ' + (poNgay ? h(poNgay) + ' NGÀY GẦN ĐÂY' : 'TẤT CẢ') + '</div>' +
-    '<div style="font-size:24px;font-weight:800">' + money(kq.tong_tien) + ' đ</div>' +
+    (kq.chi_doc ? '' : '<div style="font-size:24px;font-weight:800">' + money(kq.tong_tien) + ' đ</div>') +
     '<div style="font-size:12.5px;color:#6b7280">' + money(kq.tong_dong) + ' đơn · đang xem ' + money(ds.length) + '</div>' +
     mkNhacCat(kq.bi_cat, 'đơn') + '</div>';
 
@@ -38223,13 +38225,13 @@ async function scrDonMua() {
         ((d.kho || []).length ? '<div style="font-size:13px;color:#374151;margin-top:3px">Giao về <b>' + h(pvRutGon(d.kho, 2, 'kho')) + '</b></div>' : '') +
         '<div style="font-size:12px;color:' + mau + ';font-weight:600;margin-top:3px">' + h(ten) +
         (d.tre_ngay ? ' ' + d.tre_ngay + ' ngày' : '') +
-        (d.nhom === 'nhan_mot_phan' ? ' · đã nhận ' + Math.round(d.per_received) + '%' : '') +
+        (!kq.chi_doc && d.nhom === 'nhan_mot_phan' ? ' · đã nhận ' + Math.round(d.per_received) + '%' : '') +
         (d.con_nhan > 0.0001 ? ' · <span style="color:#b45309">còn ' + money(d.con_nhan) + ' của ' + d.so_mon_con + ' món</span>' : '') + '</div>' +
         (d.giao_du && d.nhom === 'nhap' ? '<div style="margin-top:5px"><span style="display:inline-block;background:#fef3c7;color:#92400e;border-radius:9px;padding:3px 9px;font-size:13px;font-weight:700">Giao dư, chờ duyệt</span></div>' : '') +
         (d.ncc_cho ? '<div style="margin-top:5px"><span style="display:inline-block;background:#fef3c7;color:#92400e;border-radius:9px;padding:3px 9px;font-size:13px;font-weight:700">Cần trả lời nhà cung cấp</span></div>' : '') +
         (d.trang_thai_gui_email ? '<div style="margin-top:5px">' + thuChip(d.trang_thai_gui_email) + '</div>' : '') +
         '</div>' +
-        '<b style="white-space:nowrap">' + money(d.grand_total) + ' đ</b></div>';
+        (kq.chi_doc ? '' : '<b style="white-space:nowrap">' + money(d.grand_total) + ' đ</b>') + '</div>';
     }).join('') + '</div>';
   }
 
@@ -38245,7 +38247,8 @@ async function scrDonMua() {
   };
   var o = document.getElementById('poTim');
   if (o) o.onchange = function () { poTim = o.value; go(scrDonMua, true); };
-  document.getElementById('bgmTep').onchange = function () { bgmChonTep(this.files); };
+  var bgmTep = document.getElementById('bgmTep');
+  if (bgmTep) bgmTep.onchange = function () { bgmChonTep(this.files); };
 }
 
 /* ---------------- Đặt trên sàn: soạn sẵn trong chi tiết đơn mua (v1145) ----------------
@@ -38383,10 +38386,23 @@ async function sgMoDon(d, m) {
 }
 
 async function scrDonMuaXem() {
+  if (qvChan("PO", "Đơn mua hàng")) return;
   frame('Đơn mua hàng', '<div class="emp"><div class="e1">⏳</div></div>');
   var d;
   try { d = await api('vagabond.mua_hang.xem_po', { name: poXem }); }
   catch (e) { frame('Đơn mua hàng', '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || 'Không đọc được') + '</div></div>'); return; }
+
+  if (d.chi_doc) {
+    var nhan = {nhap:'Còn nháp',cho_nhan:'Chờ nhận hàng',nhan_mot_phan:'Nhận một phần',tre_hen:'Trễ hẹn',cho_hoa_don:'Chưa có hoá đơn',xong:'Xong',dong:'Đã đóng',huy:'Đã huỷ'};
+    frame('Đơn mua hàng', '<div class="card" style="padding:13px 14px;line-height:1.7"><b>' + h(d.ten_ncc || d.ncc) + '</b>' +
+      '<div>' + h(d.name) + ' · đặt ' + ngayNgan(d.ngay) + (d.hen ? ' · hẹn ' + ngayNgan(d.hen) : '') + '</div>' +
+      '<div>' + h(nhan[d.nhom] || d.trang_thai) + '</div><div>Chỉ xem số lượng. Giá, công nợ và hồ sơ đang ẩn.</div></div>' +
+      '<div class="sec">Mặt hàng</div><div class="card" style="padding:6px 14px">' + (d.mon || []).map(function (m) {
+        return '<div style="padding:12px 0;border-bottom:1px solid #f0f2f6"><b>' + h(m.ten || m.ma) + '</b><div>' + h(m.ma) +
+          '</div><div>Đặt ' + h(kl(m.sl, m.dvt)) + ' · đã nhận ' + h(kl(m.da_nhan, m.dvt)) + ' · còn ' + h(kl(m.con_lai, m.dvt)) + '</div></div>';
+      }).join('') + '</div>');
+    return;
+  }
 
   /* v1142: một kho thì ghi ở đầu đơn, nhiều kho (đơn cũ, đơn lập trên Desk) thì ghi dưới từng món. */
   var khoNhan = d.mon.map(function (m) { return m.kho; }).filter(function (k, i, ds) { return k && ds.indexOf(k) === i; });
@@ -58171,7 +58187,7 @@ async function scrCongThuc() {
           h(x.ma) + ' · mẻ ' + num(x.so_luong) + ' ' + h(x.dvt || '') +
           (x.phien_ban ? ' · bản ' + h(x.phien_ban) : '') +
           (x.ban_truoc ? ' · có bản trước' : '') + '</div>' +
-          ctNutHd(x) + '</div>' +
+          (ctD.chiDoc ? '' : ctNutHd(x)) + '</div>' +
           '<div style="text-align:right" data-n="' + h(x.bom) + '"><div class="st ' + (CT_MAU_TT[x.trang_thai] || 'n') + '">' +
           h(CT_TEN_TT[x.trang_thai] || x.trang_thai) + '</div>' +
           '<div class="l2" style="margin-top:4px">' + h(x.sua_luc.slice(0, 10)) + '</div></div></div>';
@@ -58180,9 +58196,9 @@ async function scrCongThuc() {
         : '<div class="emp"><div class="e1">📖</div><div class="e2">Không có công thức nào khớp bộ lọc</div></div>');
 
     /* v656: nut mo Phieu de xuat cong thuc (72-de-xuat-cong-thuc.js). */
-    var chan = '<button class="btn gh" id="ctDeXuat" style="margin-bottom:9px">📝 Phiếu đề xuất công thức</button>' +
+    var chan = (ctD.chiDoc ? '' : '<button class="btn gh" id="ctDeXuat" style="margin-bottom:9px">📝 Phiếu đề xuất công thức</button>') +
       '<div class="row2"><button class="btn gh" id="ctNhatKy">Nhật ký sửa</button>' +
-      (ctGhiSoDuoc() || ctD.chiDoc ? '<button class="btn" id="ctExcel">Xuất Excel</button>' : '') + '</div>';
+      (ctGhiSoDuoc() ? '<button class="btn" id="ctExcel">Xuất Excel</button>' : '') + '</div>';
     var b = frame('Danh mục công thức', body,
       { fab: ctSoanDuoc(), onFab: ctSoanDuoc() ? ctTaoMoi : null, footer: chan });
     b.onclick = function (e) {
@@ -58309,10 +58325,10 @@ async function scrCongThucXem(name) {
       '<div class="emp" style="padding:24px"><div class="e2">Chưa có lần sửa nào được ghi nhận.</div></div>');
 
   var nut = '';
-  if (d.trang_thai !== 'da_huy') {
+  if (d.trang_thai !== 'da_huy' && !d.chi_doc) {
     nut = '<button class="btn gh" id="ctHd" style="margin-bottom:9px">📖 Hướng dẫn chế biến</button>';
   }
-  if (ctGhiSoDuoc() || d.chi_doc) nut += '<button class="btn gh" id="ctExcelMot" style="margin-bottom:9px">Xuất Excel</button>';
+  if (ctGhiSoDuoc()) nut += '<button class="btn gh" id="ctExcelMot" style="margin-bottom:9px">Xuất Excel</button>';
   if (ctSoanDuoc()) {
     if (d.trang_thai === 'nhap') {
       /* Nguoi soan thay Sua nhap va Bo nhap. Nut Ghi so CHI hien cho nguoi
@@ -58330,7 +58346,7 @@ async function scrCongThucXem(name) {
          Dieu chinh thang. */
       nut += '<button class="btn' + (ctGhiSoDuoc() ? ' gh' : '') + '" id="ctDxDc"' + (ctGhiSoDuoc() ? ' style="margin-bottom:9px"' : '') +
         '>📝 Đề xuất điều chỉnh</button>';
-      if (ctGhiSoDuoc() || d.chi_doc) nut += '<button class="btn" id="ctDc">🔁 Điều chỉnh (ra phiên bản mới)</button>';
+      if (ctGhiSoDuoc()) nut += '<button class="btn" id="ctDc">🔁 Điều chỉnh (ra phiên bản mới)</button>';
     }
   }
   var b = frame('Công thức', html, nut ? { footer: nut } : {});
@@ -61959,7 +61975,7 @@ async function scrDonTiec() {
         (x.so_lan_xuat
           ? '<b style="color:#0b6bcb">đã xuất NVL ' + x.so_lan_xuat + ' lần</b>'
           : '<b style="color:#8a5a00">chưa xuất NVL</b>') + '</div></div>' +
-        '<div style="text-align:right"><div class="amt">' + money(x.gia_tri) + '</div>' +
+        '<div style="text-align:right"><div class="amt">' + (x.chi_doc ? 'Đang ẩn' : money(x.gia_tri)) + '</div>' +
         '<div class="l2" style="margin-top:4px">' + h(dmy(x.ngay_su_kien)) + '</div></div></div>';
     }).join('') + '</div>'
       : '<div class="emp"><div class="e1">🍽️</div><div class="e2">' +
@@ -69708,7 +69724,7 @@ function xktManDanhSach(cfg) {
       rows = xktLoiHtml(cfg.loi);
     } else if (!loc.length) {
       rows = '<div class="emp"><div class="e1">' + (cfg.ds.length ? '🔎' : '📭') + '</div><div class="e2">' +
-        h(cfg.ds.length ? 'Không có phiếu nào khớp bộ lọc. Chạm chip để bỏ bớt điều kiện.' : (cfg.rong || 'Chưa có phiếu nào. Bấm nút + để lập phiếu.')) + '</div></div>';
+        h(cfg.ds.length ? 'Không có phiếu nào khớp bộ lọc. Chạm chip để bỏ bớt điều kiện.' : (cfg.chi_doc ? 'Chưa có phiếu nào.' : cfg.rong || 'Chưa có phiếu nào. Bấm nút + để lập phiếu.')) + '</div></div>';
     }
     return (cfg.moTa ? '<div style="font-size:11.5px;color:#98a2b3;padding:0 2px 8px;line-height:1.6">' + cfg.moTa + '</div>' : '') +
       srchBox('xktTim', cfg.timNhac || 'Tìm số phiếu, tên, người lập...', st.tim) +
@@ -69729,7 +69745,7 @@ function xktManDanhSach(cfg) {
         : '') +
       '<div id="xktLst">' + rows + '</div>';
   }
-  var body = frame(cfg.tieuDe, (cfg.chi_doc ? '<div class="card">Đang ẩn giá trị và ghi chú. Chỉ người có vai xuất kho xem được.</div>' : '') + '<div class="vxf">' + ve() + '</div>', { fab: !cfg.chi_doc, onFab: cfg.onFab });
+  var body = frame(cfg.tieuDe, (cfg.chi_doc ? '<div class="card" style="padding:12px 14px">Đang ẩn giá trị và ghi chú. Chỉ người có vai xuất kho xem được.</div>' : '') + '<div class="vxf">' + ve() + '</div>', { fab: !cfg.chi_doc, onFab: cfg.onFab });
   function veLai() {
     var el = body.querySelector('.vxf'); if (el) el.innerHTML = ve();
     var inp = body.querySelector('#xktTim');
@@ -69839,7 +69855,7 @@ function xktDongXem(rows) {
 }
 
 function xktDauPhieu(d, dongPhu) {
-  return (d.chi_doc ? '<div class="card">Đang ẩn giá trị, liên hệ và ghi chú. Chỉ người có vai của màn này xem được.</div>' : '') + '<div class="xkttt" style="display:flex;align-items:center;gap:10px">' +
+  return (d.chi_doc ? '<div class="card" style="padding:12px 14px">Đang ẩn giá trị, liên hệ và ghi chú. Chỉ người có vai của màn này xem được.</div>' : '') + '<div class="xkttt" style="display:flex;align-items:center;gap:10px">' +
     '<div style="flex:1;min-width:0"><div class="n" style="font-size:17px">' + h(d.name) + '</div>' +
     '<div class="m">' + h(dongPhu || '') + '</div></div>' +
     xktChipTT(xktLoaiTT(d), d.trang_thai || '') + '</div>';
@@ -70091,7 +70107,7 @@ async function scrXkNbView(name) {
     (d.anh ? '<div class="vf"><div class="vfh"><span class="ic">📷</span><b>Ảnh</b></div><img src="' + h(d.anh) + '" style="width:100%;border-radius:12px;display:block;margin:4px 0 8px"></div>' : '') +
     '<div class="vxl">Hàng trong phiếu (' + d.dong.length + ' món)</div>' + xktDongXem(d.dong) +
     (d.tong_tien ? '<div style="text-align:right;font-weight:800;margin-top:4px">Giá trị: ' + vxSo(d.tong_tien) + ' đ</div>' : '') +
-    (d.chi_doc ? '<div class="l2">Đang ẩn giá trị và ghi chú. Chỉ người có vai xuất kho xem được.</div>' : xktVet(d)) +
+    (d.chi_doc ? '' : xktVet(d)) +
     (nut ? '<div class="xktnut">' + nut + '</div>' : '') + '</div>');
 
   var k242 = body.querySelector('#nbk242');
@@ -72157,7 +72173,7 @@ async function scrXkPvView(name) {
   /* Gom dong theo nhan tai khoan, va cong tien tung nhom: day la con so ke
      toan can khi doi chieu cuoi thang. */
   function nhomTien() {
-    if (d.chi_doc) return '<div class="l2">Đang ẩn giá trị và ghi chú. Chỉ người có vai xuất kho xem được.</div>';
+    if (d.chi_doc) return '';
     var g = {};
     for (var i = 0; i < d.dong.length; i++) {
       var n = d.dong[i].nhan || 'Khác';
@@ -95421,7 +95437,7 @@ function scrDxSua(name) {
         /* v859: người làm công thức tính thử trên bảng tính rồi nhập cả tệp, khỏi gõ từng dòng. */
         (dc ? '' : '<div class="row2" style="margin-top:8px"><button class="btn gh" id="dxExcel" style="' + DX_NUT + '">⬆️ Nhập từ Excel</button>' +
           '<button class="btn gh" id="dxMau" style="' + DX_NUT + '">⬇️ Tải tệp mẫu</button></div>') : '');
-    body += '<div class="sec">Giá vốn dự kiến</div><div class="card" style="padding:12px 13px">' + hopGia() + '</div>' + thieuGia() + ketQua();
+    body += '<div class="sec">Giá vốn dự kiến</div><div class="card" style="padding:12px 13px">' + (f.chi_doc ? 'Đang ẩn giá vốn. Chỉ người lập công thức xem được.' : hopGia()) + '</div>' + (f.chi_doc ? '' : thieuGia()) + ketQua();
     var demSo = dxDem(dl);
     /* v880: còn dòng vàng thì nút Gửi mờ đi; bấm thì đưa tới dòng vàng đầu tiên (máy chủ cũng chặn). */
     var nut = sua ? '<div class="row2"><button class="btn gh" id="dxLuu" style="' + DX_NUT + '">💾 Lưu nháp</button>' +

@@ -56,8 +56,8 @@ function khoi(o) {
     document: tai, __goi: goi, __tin: tin };
   g.__api = function (m, a) {
     goi.push({ m: m, a: JSON.parse(JSON.stringify(a || {})) });
-    if (m === 'vagabond.khuyen_mai.ds_ctkm') return Promise.resolve({ km: [] });
-    if (m === 'vagabond.khuyen_mai.ds_combo') return Promise.resolve({ combo: [] });
+    if (m === 'vagabond.khuyen_mai.ds_ctkm_km') return Promise.resolve({ km: [] });
+    if (m === 'vagabond.khuyen_mai.ds_combo_km') return Promise.resolve({ combo: [] });
     if (m === 'vagabond.don_dau_web.doc_cai_dat') return Promise.resolve({ cai_dat: { bat: 1, giam: 50000, toi_thieu: 300000, can_otp: 1, hien_thanh_toan: 1, hien_uu_dai: 1 }, otp_mo: 1 });
     if (m === 'vagabond.den_bu.xem_don') {
       if (!a.q) return Promise.resolve({ ok: 0, muc: MUC, ds_ly_do: LY, ly_do: '' });
@@ -70,6 +70,8 @@ function khoi(o) {
     return Promise.reject(new Error('api la: ' + m));
   };
   g.window = g;
+  g.S = {user: 'thu@example.invalid', roles: []};
+  require('./quyen_o_that.cjs')(g);
   vm.createContext(g); require('./loc_gon_that.js')(g);
   vm.runInContext([
     /* v690: màn hỏi vgbManNay (phần 01) trước khi vẽ; giả hàm đó luôn còn đứng. */

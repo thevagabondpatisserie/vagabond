@@ -170,9 +170,9 @@ def _doc_khoi_dong(cong_ty=None):
 @frappe.whitelist()
 def tim_khach(tu_khoa=None, gioi_han=30):
 	from vagabond.quyen_vao import kiem_doc_o
-	kiem_doc_o("XKSI", _kiem_quyen)
-	ct = xuat_kho._cong_ty_doc_them(QUYEN_BAN)
-	return _doc_tim_khach(tu_khoa, gioi_han, cong_ty=ct)
+	kiem_doc_o("XKSI", lambda: None)
+	_kiem_quyen()
+	return _doc_tim_khach(tu_khoa, gioi_han)
 
 
 def _doc_tim_khach(tu_khoa=None, gioi_han=30, cong_ty=None):

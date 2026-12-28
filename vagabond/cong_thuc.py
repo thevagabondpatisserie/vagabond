@@ -299,9 +299,10 @@ def danh_sach(tab=None, trang_thai=None, tim=None, huong_dan=None, chang=None,
 
 def _doc_danh_sach(tab=None, trang_thai=None, tim=None, huong_dan=None, chang=None,
 		_tat_ca=False, cong_ty=None):
+	loc_doc = {"filters": {"company": cong_ty}} if cong_ty is not None else {}
 	boms = frappe.get_all(
 		"BOM",
-		**({"filters": {"company": cong_ty}} if cong_ty is not None else {}),
+		**loc_doc,
 		fields=["name", "item", "item_name", "docstatus", "is_active",
 			"is_default", "quantity", "uom", "custom_chang",
 			"custom_ban_truoc", "modified"],
@@ -433,12 +434,12 @@ def xuat_excel(tab=None, trang_thai=None, tim=None, huong_dan=None, chang=None,
 		bom=None):
 	"""Xuất đúng tập đang lọc, mỗi dòng nguyên liệu là một dòng Excel."""
 	from vagabond.quyen_vao import kiem_doc_o
-	kiem_doc_o("CTBOM", _kiem_xuat)
-	cong_ty = _cong_ty_doc_them()
+	kiem_doc_o("CTBOM", lambda: None)
+	_kiem_xuat()
 	if bom:
 		cac_bom = [bom]
 	else:
-		kq = _doc_danh_sach(tab, trang_thai, tim, huong_dan, chang, _tat_ca=True, cong_ty=cong_ty)
+		kq = _doc_danh_sach(tab, trang_thai, tim, huong_dan, chang, _tat_ca=True)
 		cac_bom = [x["bom"] for x in kq["ds"]]
 	bang = [["Bộ lọc: khu=%s; trạng thái=%s; tìm=%s; hướng dẫn=%s; chặng=%s; giờ xuất=%s; người xuất=%s" % (
 		tab or "tất cả", trang_thai or "tất cả", tim or "", huong_dan or "",
@@ -447,15 +448,14 @@ def xuat_excel(tab=None, trang_thai=None, tim=None, huong_dan=None, chang=None,
 		"Mã NVL", "Tên NVL", "Số lượng", "Đơn vị NVL", "Đơn giá", "Thành tiền",
 		"Tổng giá vốn", "Giá vốn một đơn vị", "Người tạo", "Người sửa cuối", "Ngày sửa cuối"])
 	for ten in cac_bom:
-		_kiem_bom_doc(ten, cong_ty)
 		b = frappe.get_doc("BOM", ten)
 		trang = trang_thai_bom(b.docstatus, b.is_active, b.is_default)
 		for d in b.items or []:
 			bang.append([str(b.item), b.item_name or "", str(b.name),
 				{"nhap": "Nháp", "dang_dung": "Đang dùng", "ban_cu": "Bản cũ", "da_huy": "Đã huỷ"}.get(trang, trang),
 				flt(b.quantity), b.uom or "", str(d.item_code), d.item_name or "", flt(d.qty),
-				d.uom or "", (None if cong_ty is not None else flt(d.rate)), (None if cong_ty is not None else flt(d.amount)), (None if cong_ty is not None else flt(b.total_cost)),
-				(None if cong_ty is not None else flt(b.total_cost) / flt(b.quantity) if flt(b.quantity) else 0),
+				d.uom or "", flt(d.rate), flt(d.amount), flt(b.total_cost),
+				(flt(b.total_cost) / flt(b.quantity) if flt(b.quantity) else 0),
 				b.owner or "", b.modified_by or "", b.modified])
 	from frappe.utils.xlsxutils import make_xlsx
 	tep = make_xlsx(bang, "Cong thuc BOM")
@@ -747,7 +747,8 @@ def chi_tiet(name):
 			break
 		chuoi.append(x)
 		x = frappe.db.get_value("BOM", x, "custom_ban_truoc")
-	ban_sau = frappe.get_all("BOM", filters={"custom_ban_truoc": name, **({"company": cong_ty} if cong_ty is not None else {})},
+	loc_doc = {"custom_ban_truoc": name, **({"company": cong_ty} if cong_ty is not None else {})}
+	ban_sau = frappe.get_all("BOM", filters=loc_doc,
 		pluck="name", limit_page_length=5)
 	return {
 		"bom": b.name, "ma": b.item,
@@ -847,10 +848,8 @@ def banh_trong_hop(ma_item):
 	"""Bánh trong MỘT hộp cho màn sửa công thức, theo Định mức mùa mới nhất (v1073):
 	[{ma, ten, sl, dvt}]. Món không phải hộp thì rỗng, màn không hiện nút."""
 	from vagabond.quyen_vao import kiem_doc_o
-	kiem_doc_o("CTBOM", _kiem_soan)
-	cong_ty = _cong_ty_doc_them()
-	if cong_ty is not None and not frappe.db.exists("BOM", {"item": ma_item, "company": cong_ty}):
-		frappe.throw("Món không có công thức trong công ty đang xem.", frappe.PermissionError)
+	kiem_doc_o("CTBOM", lambda: None)
+	_kiem_soan()
 	from vagabond import hop_qua
 	duoc = hop_qua.banh_con_cua_hop(ma_item)
 	return [x for x in hop_qua.gom_banh(hop_qua.ruot_mua_moi_nhat(ma_item)) if x["ma"] in duoc]

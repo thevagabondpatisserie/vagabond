@@ -290,22 +290,24 @@ def boi_canh_hang(ma_hang, bo_qua_phieu=None, kho=None, ve_dung_kho=0, cong_ty=N
 	#    Dem hai con so: rieng kho nhan hang (thuong la Kho tong 307) va tong
 	#    moi kho. Man duyet in con so cua kho nhan hang, vi do moi la so Uyen
 	#    dung de quyet dinh co mua nua hay khong.
+	tham_doc = {"ds": ds, **({"cong_ty": cong_ty} if cong_ty is not None else {})}
 	for r in frappe.db.sql(
 		"""select item_code, sum(actual_qty) as sl
 		from `tabBin` where item_code in %(ds)s""" + (" and warehouse in (select name from `tabWarehouse` where company = %(cong_ty)s)" if cong_ty is not None else "") + " group by item_code",
-		{"ds": ds, **({"cong_ty": cong_ty} if cong_ty is not None else {})},
+		tham_doc,
 		as_dict=True,
 	):
 		ra[r["item_code"]]["ton_tat_ca"] = flt(r["sl"])
 
 	kho = str(kho or "").strip()
 	if kho:
+		tham_doc = {"ds": ds, "kho": kho, **({"cong_ty": cong_ty} if cong_ty is not None else {})}
 		for r in frappe.db.sql(
 			"""select item_code, sum(actual_qty) as sl
 			from `tabBin`
 			where item_code in %(ds)s and warehouse = %(kho)s""" + (" and warehouse in (select name from `tabWarehouse` where company = %(cong_ty)s)" if cong_ty is not None else "") + """
 			group by item_code""",
-			{"ds": ds, "kho": kho, **({"cong_ty": cong_ty} if cong_ty is not None else {})},
+			tham_doc,
 			as_dict=True,
 		):
 			ra[r["item_code"]]["ton"] = flt(r["sl"])
@@ -317,6 +319,7 @@ def boi_canh_hang(ma_hang, bo_qua_phieu=None, kho=None, ve_dung_kho=0, cong_ty=N
 	#    Bo don da huy mem va don da dong: hai loai do khong con hang se ve.
 	#    Nhan he so quy doi vi qty tren don nam o don vi mua (thung, hop),
 	#    con ton kho o tren nam o don vi kho (kg, cai).
+	tham_doc = {"ds": ds, "eps": EPS, "kho": kho, **({"cong_ty": cong_ty} if cong_ty is not None else {})}
 	for r in frappe.db.sql(
 		"""select poi.item_code,
 			sum((poi.qty - poi.received_qty) * poi.conversion_factor) as sl,
@@ -333,7 +336,7 @@ def boi_canh_hang(ma_hang, bo_qua_phieu=None, kho=None, ve_dung_kho=0, cong_ty=N
 		+ (" and coalesce(nullif(poi.warehouse, ''), %(kho)s) = %(kho)s" if ve_dung_kho and kho else "")
 		+ """
 		group by poi.item_code""",
-		{"ds": ds, "eps": EPS, "kho": kho, **({"cong_ty": cong_ty} if cong_ty is not None else {})},
+		tham_doc,
 		as_dict=True,
 	):
 		o = ra[r["item_code"]]
@@ -345,6 +348,7 @@ def boi_canh_hang(ma_hang, bo_qua_phieu=None, kho=None, ve_dung_kho=0, cong_ty=N
 	#    hai dat muoi chua ve, thu nam lai dat tiep. Dem theo SO DA DUYET neu
 	#    thu mua da duyet roi, chua duyet thi dem theo so yeu cau.
 	dk_bo_qua = " and mri.parent != %(bo_qua)s" if bo_qua_phieu else ""
+	tham_doc = {"ds": ds, "loai": LOAI, "eps": EPS, "bo_qua": bo_qua_phieu or "", **({"cong_ty": cong_ty} if cong_ty is not None else {})}
 	for r in frappe.db.sql(
 		"""select mri.item_code,
 			sum((""" + SQL_SO_HIEU_LUC + """ - mri.ordered_qty)
@@ -361,7 +365,7 @@ def boi_canh_hang(ma_hang, bo_qua_phieu=None, kho=None, ve_dung_kho=0, cong_ty=N
 		+ (" and mr.company = %(cong_ty)s" if cong_ty is not None else "")
 		+ """
 		group by mri.item_code""",
-		{"ds": ds, "loai": LOAI, "eps": EPS, "bo_qua": bo_qua_phieu or "", **({"cong_ty": cong_ty} if cong_ty is not None else {})},
+		tham_doc,
 		as_dict=True,
 	):
 		o = ra[r["item_code"]]

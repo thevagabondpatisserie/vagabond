@@ -109,7 +109,7 @@ async function scrDonTiec() {
         (x.so_lan_xuat
           ? '<b style="color:#0b6bcb">đã xuất NVL ' + x.so_lan_xuat + ' lần</b>'
           : '<b style="color:#8a5a00">chưa xuất NVL</b>') + '</div></div>' +
-        '<div style="text-align:right"><div class="amt">' + money(x.gia_tri) + '</div>' +
+        '<div style="text-align:right"><div class="amt">' + (x.chi_doc ? 'Đang ẩn' : money(x.gia_tri)) + '</div>' +
         '<div class="l2" style="margin-top:4px">' + h(dmy(x.ngay_su_kien)) + '</div></div></div>';
     }).join('') + '</div>'
       : '<div class="emp"><div class="e1">🍽️</div><div class="e2">' +

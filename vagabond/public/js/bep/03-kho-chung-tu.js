@@ -249,7 +249,7 @@ async function scrXkHuyList() {
     var ls = D[XK.tabH] || [];
     if (!ls.length) {
       return '<div style="text-align:center;color:#98a2b3;padding:40px 20px;font-size:14px">' +
-        (XK.tabH === 'cho' ? 'Không có phiếu nào chờ ghi sổ.<br>Bấm nút + để lập phiếu.' :
+        (XK.tabH === 'cho' ? 'Không có phiếu nào chờ ghi sổ.' + (XK.boot.chi_doc ? '' : '<br>Bấm nút + để lập phiếu.') :
           XK.tabH === 'xong' ? 'Chưa có phiếu huỷ nào đã ghi sổ.' : 'Không có phiếu bị huỷ trong 30 ngày qua.') + '</div>';
     }
     var c = TAG[XK.tabH], s = '';
@@ -465,8 +465,8 @@ async function scrXkCkList() {
     var ls = D[XK.tabC] || [];
     if (!ls.length) {
       return '<div style="text-align:center;color:#98a2b3;padding:40px 20px;font-size:14px">' +
-        (XK.tabC === 'cho' ? 'Không có phiếu nào chờ ghi sổ.<br>Bấm nút + để lập phiếu.' :
-          XK.tabC === 'xong' ? 'Chưa có phiếu điều chuyển nào.<br>Bấm nút + để lập phiếu.' : 'Không có phiếu bị huỷ trong 30 ngày qua.') + '</div>';
+        (XK.tabC === 'cho' ? 'Không có phiếu nào chờ ghi sổ.' + (XK.boot.chi_doc ? '' : '<br>Bấm nút + để lập phiếu.') :
+          XK.tabC === 'xong' ? 'Chưa có phiếu điều chuyển nào.' + (XK.boot.chi_doc ? '' : '<br>Bấm nút + để lập phiếu.') : 'Không có phiếu bị huỷ trong 30 ngày qua.') + '</div>';
     }
     var c = TAG[XK.tabC], s = '';
     for (var i = 0; i < ls.length; i++) {
@@ -836,7 +836,7 @@ async function scrXkView(name, cua) {
     '<div class="vxl">Hàng trong phiếu (' + d.dong.length + ' món)</div>' + rows +
     (d.tong_tien ? '<div style="text-align:right;font-weight:700;margin-top:8px">Giá trị: ' +
       vxSo(d.tong_tien) + 'đ</div>' : '') +
-    (d.chi_doc ? '<div class="l2">Đang ẩn giá trị và ghi chú. Chỉ người có vai xuất kho xem được.</div>' : nut) + '</div>');
+    (d.chi_doc ? '<div class="card" style="padding:12px 14px;margin-top:12px">Đang ẩn giá trị và ghi chú. Chỉ người có vai xuất kho xem được.</div>' : nut) + '</div>');
 
   var ga = body.querySelector('#vxGoAnh');
   if (ga) ga.onclick = async function () {

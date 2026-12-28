@@ -103,17 +103,18 @@ def _dong_gop(ma, da_ghi_so=False, cong_ty=None):
 	"""Dòng đơn mua gộp còn hiệu lực của các món. da_ghi_so: chỉ đơn đã xác nhận, đúng phép đếm của lõi."""
 	if not ma:
 		return []
+	tham_doc = dict({"ma": tuple(ma)}, **({"cong_ty": cong_ty} if cong_ty is not None else {}))
 	return frappe.db.sql("""select poi.name, poi.parent, poi.stock_qty, poi.received_qty * poi.conversion_factor as nhan, poi.`{o}` as o
 		from `tabPurchase Order Item` poi join `tabPurchase Order` po on po.name = poi.parent
 		where poi.item_code in %(ma)s and coalesce(poi.`{o}`, '') != '' and {dk}""".format(o=O_GOP,
 			dk="po.docstatus = 1" if da_ghi_so else "po.docstatus < 2 and coalesce(po.vgb_huy, 0) = 0") + (" and po.company = %(cong_ty)s" if cong_ty is not None else ""),
-		dict({"ma": tuple(ma)}, **({"cong_ty": cong_ty} if cong_ty is not None else {})), as_dict=True)
+		tham_doc, as_dict=True)
 
 
 def da_dat(ma, da_ghi_so=False, cot="stock_qty", cong_ty=None):
 	"""{dòng phiếu xin: lượng nằm trong các dòng gộp, theo đơn vị kho}."""
 	ra = {}
-	for r in _dong_gop(ma, da_ghi_so, **({"cong_ty": cong_ty} if cong_ty is not None else {})):
+	for r in _dong_gop(ma, da_ghi_so, cong_ty=cong_ty):
 		for ten, sl in rai(doc_o(r.o), r[cot]).items():
 			ra[ten] = ra.get(ten, 0) + sl
 	return ra

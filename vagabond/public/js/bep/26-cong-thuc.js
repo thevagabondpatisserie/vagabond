@@ -162,7 +162,7 @@ async function scrCongThuc() {
           h(x.ma) + ' · mẻ ' + num(x.so_luong) + ' ' + h(x.dvt || '') +
           (x.phien_ban ? ' · bản ' + h(x.phien_ban) : '') +
           (x.ban_truoc ? ' · có bản trước' : '') + '</div>' +
-          ctNutHd(x) + '</div>' +
+          (ctD.chiDoc ? '' : ctNutHd(x)) + '</div>' +
           '<div style="text-align:right" data-n="' + h(x.bom) + '"><div class="st ' + (CT_MAU_TT[x.trang_thai] || 'n') + '">' +
           h(CT_TEN_TT[x.trang_thai] || x.trang_thai) + '</div>' +
           '<div class="l2" style="margin-top:4px">' + h(x.sua_luc.slice(0, 10)) + '</div></div></div>';
@@ -171,9 +171,9 @@ async function scrCongThuc() {
         : '<div class="emp"><div class="e1">📖</div><div class="e2">Không có công thức nào khớp bộ lọc</div></div>');
 
     /* v656: nut mo Phieu de xuat cong thuc (72-de-xuat-cong-thuc.js). */
-    var chan = '<button class="btn gh" id="ctDeXuat" style="margin-bottom:9px">📝 Phiếu đề xuất công thức</button>' +
+    var chan = (ctD.chiDoc ? '' : '<button class="btn gh" id="ctDeXuat" style="margin-bottom:9px">📝 Phiếu đề xuất công thức</button>') +
       '<div class="row2"><button class="btn gh" id="ctNhatKy">Nhật ký sửa</button>' +
-      (ctGhiSoDuoc() || ctD.chiDoc ? '<button class="btn" id="ctExcel">Xuất Excel</button>' : '') + '</div>';
+      (ctGhiSoDuoc() ? '<button class="btn" id="ctExcel">Xuất Excel</button>' : '') + '</div>';
     var b = frame('Danh mục công thức', body,
       { fab: ctSoanDuoc(), onFab: ctSoanDuoc() ? ctTaoMoi : null, footer: chan });
     b.onclick = function (e) {
@@ -300,10 +300,10 @@ async function scrCongThucXem(name) {
       '<div class="emp" style="padding:24px"><div class="e2">Chưa có lần sửa nào được ghi nhận.</div></div>');
 
   var nut = '';
-  if (d.trang_thai !== 'da_huy') {
+  if (d.trang_thai !== 'da_huy' && !d.chi_doc) {
     nut = '<button class="btn gh" id="ctHd" style="margin-bottom:9px">📖 Hướng dẫn chế biến</button>';
   }
-  if (ctGhiSoDuoc() || d.chi_doc) nut += '<button class="btn gh" id="ctExcelMot" style="margin-bottom:9px">Xuất Excel</button>';
+  if (ctGhiSoDuoc()) nut += '<button class="btn gh" id="ctExcelMot" style="margin-bottom:9px">Xuất Excel</button>';
   if (ctSoanDuoc()) {
     if (d.trang_thai === 'nhap') {
       /* Nguoi soan thay Sua nhap va Bo nhap. Nut Ghi so CHI hien cho nguoi
@@ -321,7 +321,7 @@ async function scrCongThucXem(name) {
          Dieu chinh thang. */
       nut += '<button class="btn' + (ctGhiSoDuoc() ? ' gh' : '') + '" id="ctDxDc"' + (ctGhiSoDuoc() ? ' style="margin-bottom:9px"' : '') +
         '>📝 Đề xuất điều chỉnh</button>';
-      if (ctGhiSoDuoc() || d.chi_doc) nut += '<button class="btn" id="ctDc">🔁 Điều chỉnh (ra phiên bản mới)</button>';
+      if (ctGhiSoDuoc()) nut += '<button class="btn" id="ctDc">🔁 Điều chỉnh (ra phiên bản mới)</button>';
     }
   }
   var b = frame('Công thức', html, nut ? { footer: nut } : {});

@@ -17,7 +17,8 @@
     "DXCT",
     "TIEC",
     "GOMMUA",
-    "KHMUA"
+    "KHMUA",
+    "PO"
   ],
   "man": {
     "scrStock": {
@@ -1521,6 +1522,54 @@
         ]
       },
       "chua_ro": []
+    },
+    "scrDonMua": {
+      "api": [
+        "vagabond.bao_gia_mua.doc_bao_gia",
+        "vagabond.bao_gia_mua.doi_thue",
+        "vagabond.bao_gia_mua.ket_qua",
+        "vagabond.bao_gia_mua.luu",
+        "vagabond.bao_gia_mua.mon_da_chon",
+        "vagabond.bao_gia_mua.them_ho_so",
+        "vagabond.bao_gia_mua.tim_mon",
+        "vagabond.bao_gia_mua.xac_nhan",
+        "vagabond.bao_gia_mua.xem_thu",
+        "vagabond.dat_san.luu_link",
+        "vagabond.don_mua_cho.hen_lai",
+        "vagabond.don_mua_cho.huy_phan_chua_giao",
+        "vagabond.gom_mua.tim_ncc",
+        "vagabond.mua_hang.ds_po",
+        "vagabond.mua_hang.xem_po",
+        "vagabond.ncc_tra_loi.xu",
+        "vagabond.nhan_du.duyet",
+        "vagabond.nhan_du.tra_ncc",
+        "vagabond.sua_don_mua.sua",
+        "vagabond.sua_don_mua.xem",
+        "vagabond.tep_dinh_kem.go_ra",
+        "vagabond.tep_dinh_kem.nap_tam"
+      ],
+      "chua_ro": [],
+      "da_ra": true
+    },
+    "scrDonMuaXem": {
+      "api": [
+        "vagabond.bao_gia_mua.doi_thue",
+        "vagabond.bao_gia_mua.them_ho_so",
+        "vagabond.bao_gia_mua.xac_nhan",
+        "vagabond.dat_san.luu_link",
+        "vagabond.don_mua_cho.hen_lai",
+        "vagabond.don_mua_cho.huy_phan_chua_giao",
+        "vagabond.mua_hang.xem_po",
+        "vagabond.ncc_tra_loi.xu",
+        "vagabond.nhan_du.duyet",
+        "vagabond.nhan_du.tra_ncc",
+        "vagabond.sua_don_mua.sua",
+        "vagabond.sua_don_mua.xem",
+        "vagabond.tep_dinh_kem.go_ra",
+        "vagabond.tep_dinh_kem.nap_tam"
+      ],
+      "chua_ro": [],
+      "da_ra": true
     }
   },
   "api": {
@@ -1552,12 +1601,12 @@
     "vagabond.nhan_banh.tim_mon": {
       "loai": "cua",
       "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc NBANH: kiểm ảnh chụp trước dữ liệu; vai cũ giữ phạm vi, người thêm ô chỉ đọc."
+      "ly_do": "Cửa phụ phục vụ thao tác hoặc có vai riêng: kiểm ô trước rồi luôn kiểm vai cũ; thêm ô không mở cửa này."
     },
     "vagabond.nhan_banh.mon_hay_nhan": {
       "loai": "cua",
       "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc NBANH: kiểm ảnh chụp trước dữ liệu; vai cũ giữ phạm vi, người thêm ô chỉ đọc."
+      "ly_do": "Cửa phụ phục vụ thao tác hoặc có vai riêng: kiểm ô trước rồi luôn kiểm vai cũ; thêm ô không mở cửa này."
     },
     "vagabond.xuat_kho.khoi_dong": {
       "loai": "cua",
@@ -1656,7 +1705,7 @@
     "vagabond.xuat_phuc_vu_ban.bang_dem": {
       "loai": "cua",
       "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc XKPV: kiểm ảnh chụp trước dữ liệu; vai cũ giữ phạm vi, người thêm ô chỉ đọc."
+      "ly_do": "Cửa phụ phục vụ thao tác hoặc có vai riêng: kiểm ô trước rồi luôn kiểm vai cũ; thêm ô không mở cửa này."
     },
     "vagabond.tra_ncc.khoi_dong": {
       "loai": "cua",
@@ -1676,12 +1725,12 @@
     "vagabond.tra_ncc.phieu_cua_ncc": {
       "loai": "cua",
       "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc XKTRA: kiểm ảnh chụp trước dữ liệu; vai cũ giữ phạm vi, người thêm ô chỉ đọc."
+      "ly_do": "Cửa phụ phục vụ thao tác hoặc có vai riêng: kiểm ô trước rồi luôn kiểm vai cũ; thêm ô không mở cửa này."
     },
     "vagabond.tra_ncc.dong_cua_phieu": {
       "loai": "cua",
       "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc XKTRA: kiểm ảnh chụp trước dữ liệu; vai cũ giữ phạm vi, người thêm ô chỉ đọc."
+      "ly_do": "Cửa phụ phục vụ thao tác hoặc có vai riêng: kiểm ô trước rồi luôn kiểm vai cũ; thêm ô không mở cửa này."
     },
     "vagabond.tra_ncc.tai_anh": {
       "loai": "cua",
@@ -1706,7 +1755,7 @@
     "vagabond.xuat_ban.tim_khach": {
       "loai": "cua",
       "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc XKSI: kiểm ảnh chụp trước dữ liệu; vai cũ giữ phạm vi, người thêm ô chỉ đọc."
+      "ly_do": "Cửa phụ phục vụ thao tác hoặc có vai riêng: kiểm ô trước rồi luôn kiểm vai cũ; thêm ô không mở cửa này."
     },
     "vagabond.ton_chang.ton_theo_chang": {
       "loai": "cua",
@@ -1966,7 +2015,7 @@
     },
     "vagabond.cong_thuc.banh_trong_hop": {
       "loai": "cua",
-      "ly_do": "Cửa đọc CTBOM: kiểm ảnh chụp trước dữ liệu; vai cũ giữ phạm vi, người thêm ô chỉ đọc."
+      "ly_do": "Cửa phụ phục vụ thao tác hoặc có vai riêng: kiểm ô trước rồi luôn kiểm vai cũ; thêm ô không mở cửa này."
     },
     "vagabond.cong_thuc.bo_nhap": {
       "loai": "ghi",
@@ -2002,7 +2051,7 @@
     },
     "vagabond.cong_thuc.xuat_excel": {
       "loai": "cua",
-      "ly_do": "Cửa đọc CTBOM: kiểm ảnh chụp trước dữ liệu; vai cũ giữ phạm vi, người thêm ô chỉ đọc."
+      "ly_do": "Cửa phụ phục vụ thao tác hoặc có vai riêng: kiểm ô trước rồi luôn kiểm vai cũ; thêm ô không mở cửa này."
     },
     "vagabond.de_xuat_cong_thuc.chi_tiet": {
       "loai": "cua",
@@ -2014,15 +2063,15 @@
     },
     "vagabond.de_xuat_cong_thuc.gia_ma": {
       "loai": "cua",
-      "ly_do": "Cửa đọc DXCT: kiểm ảnh chụp trước dữ liệu; vai cũ giữ phạm vi, người thêm ô chỉ đọc."
+      "ly_do": "Cửa phụ phục vụ thao tác hoặc có vai riêng: kiểm ô trước rồi luôn kiểm vai cũ; thêm ô không mở cửa này."
     },
     "vagabond.de_xuat_cong_thuc.goi_y_ma": {
       "loai": "cua",
-      "ly_do": "Cửa đọc DXCT: kiểm ảnh chụp trước dữ liệu; vai cũ giữ phạm vi, người thêm ô chỉ đọc."
+      "ly_do": "Cửa phụ phục vụ thao tác hoặc có vai riêng: kiểm ô trước rồi luôn kiểm vai cũ; thêm ô không mở cửa này."
     },
     "vagabond.de_xuat_cong_thuc.goi_y_size_dong": {
       "loai": "cua",
-      "ly_do": "Cửa đọc DXCT: kiểm ảnh chụp trước dữ liệu; vai cũ giữ phạm vi, người thêm ô chỉ đọc."
+      "ly_do": "Cửa phụ phục vụ thao tác hoặc có vai riêng: kiểm ô trước rồi luôn kiểm vai cũ; thêm ô không mở cửa này."
     },
     "vagabond.de_xuat_cong_thuc.gui": {
       "loai": "ghi",
@@ -2034,7 +2083,7 @@
     },
     "vagabond.de_xuat_cong_thuc.tu_cong_thuc": {
       "loai": "cua",
-      "ly_do": "Cửa đọc DXCT: kiểm ảnh chụp trước dữ liệu; vai cũ giữ phạm vi, người thêm ô chỉ đọc."
+      "ly_do": "Cửa phụ phục vụ thao tác hoặc có vai riêng: kiểm ô trước rồi luôn kiểm vai cũ; thêm ô không mở cửa này."
     },
     "vagabond.de_xuat_cong_thuc_excel.doc_excel": {
       "loai": "dung_chung",
@@ -2274,19 +2323,19 @@
     },
     "vagabond.gom_mua.tim_ncc": {
       "loai": "cua",
-      "ly_do": "Cửa đọc GOMMUA: kiểm ảnh chụp trước dữ liệu; vai cũ giữ phạm vi, người thêm ô chỉ đọc."
+      "ly_do": "Cửa phụ phục vụ thao tác hoặc có vai riêng: kiểm ô trước rồi luôn kiểm vai cũ; thêm ô không mở cửa này."
     },
     "vagabond.gom_mua.tu_choi": {
       "loai": "ghi",
       "ly_do": "Thao tác trên màn hiện có, giữ nguyên cửa vai thao tác; thêm ô không mở quyền ghi."
     },
     "vagabond.mua_hang.ds_po": {
-      "loai": "dung_chung",
-      "ly_do": "Đọc ở màn khác hoặc chuẩn bị thao tác có vai cũ; người chỉ thêm ô không mở bộ soạn, bộ chọn hay dữ liệu này."
+      "loai": "cua",
+      "ly_do": "Cửa PO cố định; danh sách và chi tiết dùng DTO hẹp, tải ZIP luôn giữ vai Thu mua cũ."
     },
     "vagabond.mua_hang.xem_po": {
-      "loai": "dung_chung",
-      "ly_do": "Đọc ở màn khác hoặc chuẩn bị thao tác có vai cũ; người chỉ thêm ô không mở bộ soạn, bộ chọn hay dữ liệu này."
+      "loai": "cua",
+      "ly_do": "Cửa PO cố định; danh sách và chi tiết dùng DTO hẹp, tải ZIP luôn giữ vai Thu mua cũ."
     },
     "vagabond.ncc_tra_loi.xu": {
       "loai": "ghi",
@@ -2391,6 +2440,10 @@
     "vagabond.doc_so_cong_thuc.doc_lai": {
       "loai": "ghi",
       "ly_do": "Thao tác in, cấu hình, ghi hoặc gọi AI qua helper động; giữ nguyên kiểm vai thao tác, thêm ô không mở quyền."
+    },
+    "vagabond.bao_gia_mua.tai_bo": {
+      "loai": "cua",
+      "ly_do": "Cửa PO cố định; danh sách và chi tiết dùng DTO hẹp, tải ZIP luôn giữ vai Thu mua cũ."
     }
   },
   "ranh_man": [

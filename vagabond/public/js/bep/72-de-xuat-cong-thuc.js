@@ -526,7 +526,7 @@ function scrDxSua(name) {
         /* v859: người làm công thức tính thử trên bảng tính rồi nhập cả tệp, khỏi gõ từng dòng. */
         (dc ? '' : '<div class="row2" style="margin-top:8px"><button class="btn gh" id="dxExcel" style="' + DX_NUT + '">⬆️ Nhập từ Excel</button>' +
           '<button class="btn gh" id="dxMau" style="' + DX_NUT + '">⬇️ Tải tệp mẫu</button></div>') : '');
-    body += '<div class="sec">Giá vốn dự kiến</div><div class="card" style="padding:12px 13px">' + hopGia() + '</div>' + thieuGia() + ketQua();
+    body += '<div class="sec">Giá vốn dự kiến</div><div class="card" style="padding:12px 13px">' + (f.chi_doc ? 'Đang ẩn giá vốn. Chỉ người lập công thức xem được.' : hopGia()) + '</div>' + (f.chi_doc ? '' : thieuGia()) + ketQua();
     var demSo = dxDem(dl);
     /* v880: còn dòng vàng thì nút Gửi mờ đi; bấm thì đưa tới dòng vàng đầu tiên (máy chủ cũng chặn). */
     var nut = sua ? '<div class="row2"><button class="btn gh" id="dxLuu" style="' + DX_NUT + '">💾 Lưu nháp</button>' +

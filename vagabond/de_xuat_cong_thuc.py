@@ -1124,9 +1124,8 @@ def luu(name=None, ten_banh=None, du_lieu=None, loai=None, bom_goc=None, ly_do=N
 def tu_cong_thuc(bom):
 	"""Dòng sẵn cho phiếu điều chỉnh, chép từ công thức đang dùng."""
 	from vagabond.quyen_vao import kiem_doc_o
-	kiem_doc_o("DXCT", _kiem_lap)
-	cong_ty = _cong_ty_doc_them()
-	_ct()._kiem_bom_doc(bom, cong_ty)
+	kiem_doc_o("DXCT", lambda: None)
+	_kiem_lap()
 	b = frappe.get_doc("BOM", bom)
 	goc, _con, cau = _ct().chep_dong([{"ma": r.item_code, "ten": r.item_name, "dvt": r.uom, "sl": flt(r.qty)} for r in b.items], b.item)
 	dong = [{"id": "d%d" % i, "ma": r["ma"], "ten": r["ten"], "dvt": r["dvt"], "gram": {"": flt(r["sl"])}}
@@ -1230,12 +1229,12 @@ def goi_y_ma(ten, bao_bi=None):
 	thứ tự), bỏ dấu, rồi xếp theo số chữ trùng. bao_bi=1 chỉ cho dòng thành phần
 	của bánh thành phẩm (hộp, đế)."""
 	from vagabond.quyen_vao import kiem_doc_o
-	kiem_doc_o("DXCT", _kiem_lap)
-	cong_ty = _cong_ty_doc_them()
+	kiem_doc_o("DXCT", lambda: None)
+	_kiem_lap()
 	from vagabond import ky_hieu_bep as kh
-	ra = ung_vien_ma(ten, bao_bi=str(bao_bi or "") in ("1", "true", "True"), cach=kh.cach_cua(kh.tu_dien_site(), ten), **({"cong_ty": cong_ty} if cong_ty is not None else {}))
+	ra = ung_vien_ma(ten, bao_bi=str(bao_bi or "") in ("1", "true", "True"), cach=kh.cach_cua(kh.tu_dien_site(), ten))
 	# 21/12: mã bán thành phẩm chưa có công thức thì bấm dùng vẫn giữ công thức con Bếp đang ghi.
-	chua = ma_chua_ct([u["ma"] for u in ra]) if cong_ty is None else set()
+	chua = ma_chua_ct([u["ma"] for u in ra])
 	for u in ra:
 		u["chua_ct"] = 1 if u["ma"] in chua else 0
 	return ra
@@ -1267,7 +1266,7 @@ def kiem_ct_cho_ma(du_lieu):
 		"(muốn sửa công thức đang dùng thì lập Đề xuất điều chỉnh)." % m for m in ma if m not in duoc]
 
 
-def ung_vien_ma(ten, bao_bi=False, cach=None, cong_ty=None):
+def ung_vien_ma(ten, bao_bi=False, cach=None):
 	"""Một nguồn tìm mã gần giống (nút gợi ý của phiếu và máy đọc sổ v880).
 
 	Chỉ mã trong nhóm nguyên liệu, bán thành phẩm và nhóm con (luật lõi 19/12/2026);
@@ -1301,10 +1300,10 @@ def ung_vien_ma(ten, bao_bi=False, cach=None, cong_ty=None):
 	# CSDL so có dấu theo bảng mã của nó; xếp lại bằng tên đã bỏ dấu cho chắc.
 	uv = [{"ma": r.name, "ten": r.item_name, "dvt": r.stock_uom, "nvl": bool(r.nvl)} for r in rows]
 	xep = xep_nhieu_cach(cach, uv, toi_da=60)
-	return uu_tien_mua(xep, ngay_mua_gan([u["ma"] for u in xep], **({"cong_ty": cong_ty} if cong_ty is not None else {})), getdate())[:8]
+	return uu_tien_mua(xep, ngay_mua_gan([u["ma"] for u in xep]), getdate())[:8]
 
 
-def ngay_mua_gan(cac_ma, cong_ty=None):
+def ngay_mua_gan(cac_ma):
 	"""Ngày mua gần nhất của từng mã: hoá đơn mua hoặc phiếu nhập mua đã ghi sổ."""
 	if not cac_ma:
 		return {}
@@ -1312,8 +1311,8 @@ def ngay_mua_gan(cac_ma, cong_ty=None):
 	for bang, cha in (("Purchase Invoice Item", "Purchase Invoice"), ("Purchase Receipt Item", "Purchase Receipt")):
 		for ma, ngay in frappe.db.sql(
 				"""select c.item_code, max(p.posting_date) from `tab%s` c join `tab%s` p on p.name = c.parent
-				where p.docstatus = 1 and c.item_code in %%(ma)s""" % (bang, cha) + (" and p.company = %(cong_ty)s" if cong_ty is not None else "") + " group by c.item_code",
-				{"ma": tuple(cac_ma), **({"cong_ty": cong_ty} if cong_ty is not None else {})}):
+				where p.docstatus = 1 and c.item_code in %%(ma)s""" % (bang, cha) + " group by c.item_code",
+				{"ma": tuple(cac_ma)}):
 			d = getdate(ngay) if ngay else None
 			if d and (ma not in ra or d > ra[ma]):
 				ra[ma] = d
@@ -1431,7 +1430,8 @@ def xep_nhieu_cach(cach, ung_vien, toi_da=8):
 def goi_y_size_dong(dong, sizes):
 	"""Gram gợi ý cho các size còn trống của một dòng (theo diện tích khuôn)."""
 	from vagabond.quyen_vao import kiem_doc_o
-	kiem_doc_o("DXCT", _kiem_lap)
+	kiem_doc_o("DXCT", lambda: None)
+	_kiem_lap()
 	if isinstance(dong, str):
 		dong = json.loads(dong or "{}")
 	if isinstance(sizes, str):
@@ -1443,9 +1443,8 @@ def goi_y_size_dong(dong, sizes):
 def gia_ma(ma, dvt=None):
 	"""Đơn giá một mã để phiếu tính giá vốn dự kiến ngay lúc chọn."""
 	from vagabond.quyen_vao import kiem_doc_o
-	kiem_doc_o("DXCT", _kiem_lap)
-	if not _la_lap():
-		return {"ma": ma, "don_gia": None, "dvt_kho": "", "ten": "", "chua_ct": 0}
+	kiem_doc_o("DXCT", lambda: None)
+	_kiem_lap()
 	it = frappe.db.get_value("Item", ma, ["stock_uom", "item_name"], as_dict=True) or {}
 	return {"ma": ma, "don_gia": don_gia_ma(ma, dvt), "dvt_kho": it.get("stock_uom"), "ten": it.get("item_name") or ma,
 		"chua_ct": 1 if ma in ma_chua_ct([ma]) else 0}

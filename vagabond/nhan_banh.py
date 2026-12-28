@@ -332,6 +332,7 @@ def _yeu_cau_ngay(ngay, kho, cong_ty=None):
 	goc = frappe.db.get_value("Item Group", GOC_HANG, ["lft", "rgt"])
 	if not goc:
 		return []
+	tham_doc = {"ngay": getdate(ngay), "kho": kho, "lft": goc[0], "rgt": goc[1], **({"cong_ty": cong_ty} if cong_ty is not None else {})}
 	return [
 		dict(d, so_luong=cint(d["so_luong"]))
 		for d in frappe.db.sql(
@@ -347,7 +348,7 @@ def _yeu_cau_ngay(ngay, kho, cong_ty=None):
 				and g.lft >= %(lft)s and g.rgt <= %(rgt)s""" + (" and m.company = %(cong_ty)s" if cong_ty is not None else "") + """
 			group by i.item_code, t.item_name, t.item_group
 			order by t.item_group, t.item_name""",
-			{"ngay": getdate(ngay), "kho": kho, "lft": goc[0], "rgt": goc[1], **({"cong_ty": cong_ty} if cong_ty is not None else {})},
+			tham_doc,
 			as_dict=True,
 		)
 	]
@@ -454,9 +455,10 @@ def diem_nhan():
 
 def _doc_diem_nhan(cong_ty=None):
 	"""Cac diem nhan mo ra cho man hinh chon."""
+	loc_doc = {"is_group": 0, "disabled": 0, **({"company": cong_ty} if cong_ty is not None else {})}
 	ds = frappe.get_all(
 		"Warehouse",
-		filters={"is_group": 0, "disabled": 0, **({"company": cong_ty} if cong_ty is not None else {})},
+		filters=loc_doc,
 		fields=["name"],
 		order_by="name",
 		limit_page_length=0,
@@ -497,7 +499,7 @@ def _doc_bang(ngay=None, diem=None, cong_ty=None):
 	hom_qua, _sd = _bang_tho(_ban_ghi(add_days(ng, -1), kho))
 	goi_y = goi_y_ton_dau(hom_qua)
 
-	cho = ghep_cho_nhan(_yeu_cau_ngay(ng, kho, **({"cong_ty": cong_ty} if cong_ty is not None else {})), dong)
+	cho = ghep_cho_nhan(_yeu_cau_ngay(ng, kho, cong_ty=cong_ty), dong)
 	ma = [d["ma_hang"] for d in dong] + [c["ma_hang"] for c in cho]
 	tt = _ten_mon(ma)
 	han = _han_mon(ma)
@@ -535,9 +537,9 @@ def _doc_bang(ngay=None, diem=None, cong_ty=None):
 @frappe.whitelist()
 def tim_mon(tu_khoa="", diem=None):
 	from vagabond.quyen_vao import kiem_doc_o
-	from vagabond.ncc import _cong_ty_doc
-	kiem_doc_o("NBANH", _quyen)
-	return _doc_tim_mon(tu_khoa, diem, cong_ty=_cong_ty_doc() if not QUYEN_GHI & set(frappe.get_roles()) else None)
+	kiem_doc_o("NBANH", lambda: None)
+	_quyen()
+	return _doc_tim_mon(tu_khoa, diem)
 
 
 def _doc_tim_mon(tu_khoa="", diem=None, cong_ty=None):
@@ -575,9 +577,9 @@ def _doc_tim_mon(tu_khoa="", diem=None, cong_ty=None):
 @frappe.whitelist()
 def mon_hay_nhan(diem=None, so_ngay=30):
 	from vagabond.quyen_vao import kiem_doc_o
-	from vagabond.ncc import _cong_ty_doc
-	kiem_doc_o("NBANH", _quyen)
-	return _doc_mon_hay_nhan(diem, so_ngay, cong_ty=_cong_ty_doc() if not QUYEN_GHI & set(frappe.get_roles()) else None)
+	kiem_doc_o("NBANH", lambda: None)
+	_quyen()
+	return _doc_mon_hay_nhan(diem, so_ngay)
 
 
 def _doc_mon_hay_nhan(diem=None, so_ngay=30, cong_ty=None):
