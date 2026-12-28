@@ -2897,12 +2897,10 @@ function ttnbVe(kq) {
   var html = '';
 
   html += '<div style="display:flex;gap:7px;margin-bottom:9px">' +
-    '<input id="ttnbTim" value="' + h(ttnbLoc.tim) + '" placeholder="Tìm mã phiếu hoặc nội dung" ' +
+    '<input id="ttnbTim" data-tim-enter="1" value="' + h(ttnbLoc.tim) + '" placeholder="Tìm mã phiếu hoặc nội dung" ' +
     'style="flex:1;border:1.5px solid #e5e7eb;border-radius:9px;padding:9px 12px;font-size:13px">' +
     '<button id="ttnbTimNut" style="flex:none;border:1.5px solid #0f766e;background:#ccfbf1;color:#0f766e;' +
-    'border-radius:9px;padding:0 14px;font-size:15px;font-weight:800">🔍</button>' +
-    (ttnbLoc.tim ? '<button id="ttnbTimXoa" style="flex:none;border:1.5px solid #e5e7eb;background:#fff;' +
-      'color:#6b7280;border-radius:9px;padding:0 13px;font-size:14px">✕</button>' : '') + '</div>';
+    'border-radius:9px;padding:0 14px;font-size:15px;font-weight:800">🔍</button></div>';
 
   /* Chip trạng thái. Con số là số THẬT của cả sổ trong khoảng thời gian
      đang chọn, không phải số dòng đang hiện. */
@@ -2973,8 +2971,6 @@ function ttnbVe(kq) {
   var nTim = document.getElementById('ttnbTimNut');
   if (nTim) nTim.onclick = function () { ttnbLoc.tim = (oTim && oTim.value || '').trim(); chay(); };
   if (oTim) oTim.onkeydown = function (e) { if (e.key === 'Enter') nTim.onclick(); };
-  var nXoa = document.getElementById('ttnbTimXoa');
-  if (nXoa) nXoa.onclick = function () { ttnbLoc.tim = ''; chay(); };
 
   b.querySelectorAll('[data-ttnbgop]').forEach(function (n) {
     n.onclick = function () { ttnbDuyetGop(kq.gop[Number(n.getAttribute('data-ttnbgop'))], chay); };

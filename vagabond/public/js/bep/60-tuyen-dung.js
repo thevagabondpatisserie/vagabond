@@ -163,7 +163,10 @@ function tdChipLoc(rows, loc) {
     them.push(chip('data-tdnguon="' + h(n) + '"', h(TD_NGUON_NGAN[n] || n), demNg[n], tdThem.nguon === n, '#4338ca'));
   });
   return '<div class="card" data-tdchiploc="1" style="padding:10px 12px;display:flex;flex-direction:column;gap:9px">' +
-    locGon([{ ten: 'Trạng thái', html: kmHangChip(tt.join('')) }, { ten: 'Lọc thêm', nhieu: 1, html: kmHangChip(them.join('')) }]) + '</div>';
+    locGon([{ ten: 'Trạng thái', html: kmHangChip(tt.join('')) }, { ten: 'Lọc thêm', nhieu: 1, html: kmHangChip(them.join('')) }], { bo: 'tdbo', boHien: tdDangLoc() }) + '</div>';
+}
+function tdDangLoc() {
+  return !!(tdTim || tdLoc || tdTt || tdVt || tdThem.ai65 || tdThem.qua24 || tdThem.onb || tdThem.nguon);
 }
 
 function tdTomTatHtml(t) {
@@ -793,7 +796,7 @@ async function scrTuyenDung() {
         { k: 'vt', chon: tdVt, tatCa: 'Mọi vị trí', mau: '#4338ca', dem: Object.assign({ tat_ca: tdLocHs(rows, Object.assign({}, loc, { vt: '' })).length }, demVt),
           ds: vts.map(function (v) { return { k: v.name, ten: v.tieu_de }; }) },
       ],
-      tim: { gt: tdTim, goiY: '🔎 Tìm tên, số điện thoại' },
+      tim: { gt: tdTim, goiY: '🔎 Tìm tên, số điện thoại' }, bo: 'khong',
     };
     html += tdTomTatHtml(kq.tom_tat || {});
     html += tdChipLoc(rows, loc);
@@ -806,11 +809,10 @@ async function scrTuyenDung() {
         '<div style="font-size:12px;color:#667085;margin-top:4px">' + (tdXepAi ? 'Hồ sơ điểm cao lên trước; hồ sơ AI chưa đọc xếp cuối.' : 'Đang xếp hồ sơ mới nộp lên trước.') + '</div></div>';
     }
     if (tdXepAi) ds = ds.slice().sort(function (a, b) { return tdDiemXep(b) - tdDiemXep(a); });
-    var dangLoc = tdTim || tdLoc || tdTt || tdVt || tdThem.ai65 || tdThem.qua24 || tdThem.nguon;
+    var dangLoc = tdDangLoc();
     if (dangLoc) {
       html += '<div data-tdloc="1" style="display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 14px 6px;' +
-        'padding:8px 10px;border-radius:8px;background:#fffaeb;font-size:13px;color:#101828"><span>Đang lọc: ' + ds.length + ' hồ sơ. Hồ sơ khác đang ẩn.</span>' +
-        '<button type="button" data-tdbo="1" style="margin:0;min-height:36px;width:auto;padding:0 12px;border-radius:999px;border:1.5px solid #d0d5dd;background:#fff;cursor:pointer;font-weight:700">✕ Bỏ lọc</button></div>';
+        'padding:8px 10px;border-radius:8px;background:#fffaeb;font-size:13px;color:#101828"><span>Đang lọc: ' + ds.length + ' hồ sơ. Hồ sơ khác đang ẩn.</span></div>';
     }
     if (!ds.length) {
       /* Đang ở Đang xử lý mà hồ sơ cần tìm đã loại hay đã nhận việc: chỉ đường sang Tất cả. */

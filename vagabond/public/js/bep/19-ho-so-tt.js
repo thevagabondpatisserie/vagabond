@@ -163,7 +163,7 @@ function hsVeDanhSach(kq) {
      dang loc A ma go B, dong nhac van noi dang loc A; doi chip cho hien loi
      cho B roi go tiep C thi no van ghi B. */
   html += '<div class="card" style="padding:10px 12px">' +
-    '<input class="tin" id="hsTimO" type="search" autocomplete="off" style="margin:0" ' +
+    '<input class="tin" id="hsTimO" data-tim-enter="1" type="search" autocomplete="off" style="margin:0" ' +
     'placeholder="🔎 Gõ mã hồ sơ, tên nhà cung cấp hoặc ghi chú rồi bấm Enter">' +
     '<div id="hsTimNhac" style="font-size:11.5px;margin-top:7px;line-height:1.5"></div>' +
     '</div>';
@@ -702,7 +702,7 @@ function hsMoChonBenNhan(o) {
     '<div class="shh"><b>' + h(o.tieu_de || 'Chọn bên nhận tiền') + '</b>' +
     '<div class="x" data-hsbn-dong="1">&times;</div></div>' +
     '<div style="flex:0 0 auto;padding:10px 14px 4px">' +
-    '<input class="nt" id="hsbnTim" type="search" autocomplete="off" placeholder="' +
+    '<input class="nt" id="hsbnTim" data-tim-enter="1" type="search" autocomplete="off" placeholder="' +
     h(o.goi_y || '🔎 Gõ tên để tìm') + '" style="height:46px;padding:0 12px;width:100%;box-sizing:border-box"></div>' +
     '<div class="shl" id="hsbnDs"></div>' +
     (o.tao_moi
@@ -917,7 +917,7 @@ var hsVsNcc = '', hsVsDl = null, hsVsTu = '';
    hàm đó chứ không đọc chuỗi nguồn. Giữ nguyên hình dạng thẻ như `vgbOTim`
    để `vgbNoiOTim` nối vào được. */
 function hsOTimLuon(idO, goiY) {
-  return '<input class="tin" id="' + h(idO) + '" type="search" autocomplete="off" ' +
+  return '<input class="tin" id="' + h(idO) + '" data-tim-enter="1" type="search" autocomplete="off" ' +
     'placeholder="' + h(goiY) + '" style="margin:0 0 9px">' +
     '<div id="' + h(idO) + 'Trong" style="display:none;font-size:12.5px;color:#b45309;' +
     'padding:6px 2px 9px;line-height:1.55">Không có tờ nào khớp trong danh sách đang bày. ' +

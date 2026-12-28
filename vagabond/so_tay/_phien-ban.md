@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1167
+- Lọc danh sách bằng hàng chip gọn
+Mới: Đang lọc gì thì đầu hàng bộ lọc có nút Bỏ lọc với dấu X: bấm một lần là tắt hết bộ lọc và chữ đang tìm. Ô tìm nào đang có chữ cũng có dấu X ở cuối ô để xoá nhanh. | Lọc danh sách bằng hàng chip gọn
+Việc Sales / Quầy: Ở màn Đơn hàng, đang lọc theo người giao, điểm, khung giờ mà muốn xem lại đủ đơn thì bấm Bỏ lọc ở đầu hàng chip. | Lọc danh sách bằng hàng chip gọn
+
 ## v1166
 - Quyền theo bộ phận: soạn đề xuất và xem trước
 Mới: Bảng quyền theo bộ phận quản được thêm 27 mục Báo cáo, Danh mục, Thu mua, Kế toán. Quyền chỉ đổi từ lần Giám đốc bấm Áp dụng kế tiếp. | Quyền theo bộ phận: soạn đề xuất và xem trước
