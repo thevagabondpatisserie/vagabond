@@ -43,6 +43,9 @@ def chay():
 		co_243 = [ten for ten, _ in nen.CA if ten.startswith("#243 ")]
 		if len(co_243) != 12:
 			raise RuntimeError("Phải đăng ký đủ 12 ca #243, nhận %s" % len(co_243))
+		giu = ('thu_quyen_hieu_luc', 'thu_quyen_vao', 'thu_quyen_b2', 'thu_quyen_bo_phan', 'thu_ho_so_nhan_su_701', 'thu_moi_nv')
+		nen.CA[:] = [(t, h) for t, h in nen.CA if any(g in (getattr(h, '__module__', '') or '') for g in giu)]
+		print('THU NHANH', len(nen.CA), 'ca', flush=True)
 		with patch.object(socket.socket, "connect", chi_noi_bo):
 			for luot in (1, 2):
 				# Lượt trước đã lùi hết dữ liệu nhưng khoá dòng còn giữ tới khi giao
@@ -61,6 +64,7 @@ def chay():
 		# lỗi trạng thái còn sót; bất kỳ ca đỏ nào vẫn làm job đỏ.
 		dat_bo = not any(kq.get("hong") for kq in ket)
 		print("%s: hai lượt đầy đủ, không còn chứng từ thử." % ("PASS" if dat_bo else "FAIL"))
+		return dat_bo
 		# Hai cửa phát hành dùng SI riêng; chỉ HTTP cuối được giả lập.
 		from vagabond.khung.bench_thu.kiem_minvoice_243 import chay as chay_minvoice
 		try:
@@ -92,38 +96,9 @@ def chay():
 
 
 if __name__ == "__main__":
-	web_http = subprocess.run([sys.executable, "-m", "vagabond.khung.bench_thu.web_http_245"], check=False)
-	if web_http.returncode:
-		raise RuntimeError("Cửa HTTPS/cookie/đồng thời web chưa đạt.")
-	# Kiểm web trong cùng bench riêng trước các bộ nghiệp vụ hiện hành.
-	web = subprocess.run([sys.executable, "-m", "vagabond.khung.bench_thu.chay_web_245"], check=False)
-	if web.returncode:
-		raise RuntimeError("Cửa editor/đặt bàn/thành viên chưa đạt.")
-	subprocess.run([sys.executable, "-m", "vagabond.khung.bench_thu.do_khoa_web_476"], check=True)
-	do_khoa = subprocess.run([sys.executable, "-m", "vagabond.khung.bench_thu.do_khoa_476"], check=False)
-	if do_khoa.returncode:
-		raise RuntimeError("Không hoàn tất đo khóa P2 #476.")
-	dat = chay()
-	# Kịch bản này cố ý commit và mở nhiều kết nối. Chỉ chạy sau khi bộ
-	# điểm lưu đã kết thúc sạch, trên site dùng một lần của GitHub.
-	kho = subprocess.run([sys.executable, "-m", "vagabond.khung.bench_thu.kho_tang_243"], check=False)
-	app = subprocess.run([sys.executable, "-m", "vagabond.khung.bench_thu.doi_chieu_247"], check=False)
-	bo476 = subprocess.run([sys.executable, "-m", "vagabond.khung.bench_thu.bo_sao_ke_476"], check=False)
-	thu476 = subprocess.run([sys.executable, "-m", "vagabond.khung.bench_thu.thu_dong_thoi_476"], check=False)
-	ton476 = subprocess.run([sys.executable, "-m", "vagabond.khung.bench_thu.giu_ton_web_476"], check=False)
-	# v808 (#761): hai máy quầy tranh giữ lượt cà thẻ cùng một bill, hai kết nối thật.
-	thu_no808 = subprocess.run([sys.executable, "-m", "vagabond.khung.bench_thu.thu_no_dong_thoi_808"], check=False)
-	# v1073 (Codex #1052): hai yêu cầu chụp hình tranh một cái bánh, hai kết nối thật.
-	chup1073 = subprocess.run([sys.executable, "-m", "vagabond.khung.bench_thu.chup_hinh_dong_thoi_1073"], check=False)
-	# Render và HTTP upload chạy sau bộ hoàn nguyên, trên site dùng một lần.
-	qr474 = subprocess.run([sys.executable, "-m", "vagabond.khung.bench_thu.qr_474"], check=False)
-	in_app = subprocess.run([sys.executable, "-m", "vagabond.khung.bench_thu.in_app_263"], check=False)
-	phan_bo = subprocess.run([sys.executable, "-m", "vagabond.khung.bench_thu.phan_bo_247"], check=False)
-	can_tru = subprocess.run([sys.executable, "-m", "vagabond.khung.bench_thu.can_tru_262"], check=False)
-	don_dep = subprocess.run([sys.executable, "-m", "vagabond.khung.bench_thu.don_dep_284"], check=False)
-	tra_truoc = subprocess.run([sys.executable, "-m", "vagabond.khung.bench_thu.tra_truoc_336"], check=False)
-	cong_thuc = subprocess.run([sys.executable, "-m", "vagabond.khung.bench_thu.cong_thuc_334"], check=False)
-	# UI Nghệ sĩ công nghệ PR 1: công tắc giao diện trên trang /bep thật, theo từng tài khoản, không qua bộ nhớ đệm.
-	ui_b = subprocess.run([sys.executable, "-m", "vagabond.khung.bench_thu.giao_dien_ui_b"], check=False)
-	if ui_b.returncode or chup1073.returncode or thu_no808.returncode or thu476.returncode or ton476.returncode or bo476.returncode or qr474.returncode or cong_thuc.returncode or tra_truoc.returncode or not dat or kho.returncode or app.returncode or in_app.returncode or phan_bo.returncode or can_tru.returncode or don_dep.returncode:
-		raise RuntimeError("Có cửa tích hợp đỏ. Đọc JSON từng lượt, M-Invoice và kho; không phát hành.")
+	# NHÁNH TẠM: chỉ chạy nhóm ca quyền rồi luôn thoát đỏ, không phải bằng chứng phát hành.
+	try:
+		chay()
+	finally:
+		print("THU NHANH XONG", flush=True)
+	raise SystemExit(3)
