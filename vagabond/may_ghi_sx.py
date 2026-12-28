@@ -299,8 +299,10 @@ def _kho_nguon(ma, bom, cong_ty):
 	from vagabond import kho_san_xuat as ksx
 	from vagabond.san_xuat_desktop import kho_tren_mon
 	hau_to = " - " + (frappe.get_cached_value("Company", cong_ty, "abbr") or "")
-	for k in (kho_tren_mon(ma), frappe.db.get_value("BOM", bom, "default_source_warehouse"),
-			ksx.ten_kho_cua(ksx._bep_cua_mon(ma), ksx.NGUYEN_LIEU, hau_to)):
+	# Đọc lần lượt, thấy kho dùng được là dừng: ô Bếp phụ trách của món chỉ có trên site.
+	for doc in (lambda: kho_tren_mon(ma), lambda: frappe.db.get_value("BOM", bom, "default_source_warehouse"),
+			lambda: ksx.ten_kho_cua(ksx._bep_cua_mon(ma), ksx.NGUYEN_LIEU, hau_to)):
+		k = doc()
 		if k and frappe.db.exists("Warehouse", {"name": k, "company": cong_ty, "is_group": 0, "disabled": 0}):
 			return k
 	return None
