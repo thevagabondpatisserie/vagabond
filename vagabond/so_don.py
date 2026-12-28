@@ -206,7 +206,7 @@ def _doc_van_don(tu, den, ds_diem):
 		if d.don_si:
 			ra.append({"name": d.name, "don_si": d.don_si, "dong": _dong_vd_si(d, mon.get(d.name))})
 			continue
-		tu_lay = d.kenh == "Khách tự lấy"
+		tu_lay = t.hen_tu_lay(d)
 		diem = (d.diem_pickup or "").upper() or t.diem_theo_ghi_chu(d.ghi_chu, ds_diem)
 		if not diem and tu_lay:
 			diem = t.diem_theo_dia_chi(d.dia_chi, ds_diem)
@@ -404,6 +404,7 @@ def danh_sach(tu=None, den=None):
 		# v1084: bảng xem đơn vẽ ảnh từng món (bánh, dĩa, nĩa, mua thêm), không chỉ ảnh đầu dòng.
 		for m in r["mon"]:
 			m["anh"] = anh.get(m.get("ma")) or ""
+	_gan_tra_lai(rows)
 	from vagabond import diem_ban
 
 	cua_toi = diem_ban.diem_cua_nguoi(diem_ban.ds(), frappe.session.user)
@@ -419,6 +420,25 @@ def danh_sach(tu=None, den=None):
 		"nguon": [{"k": k, "ten": v} for k, v in t.NGUON], "nhom": [{"k": k, "ten": v} for k, v in t.NHOM],
 		"an": list({x["nguon"]: x for x in an}.values()), "diem_giao_web": diem_giao_web(), "sua_cai_dat": 1 if _co_quyen(QUYEN_CAI) else 0,
 	}
+
+
+def _gan_tra_lai(rows):
+	"""Khách trả dư (thường là đổi sang tự lấy, bỏ phí giao) mà chưa có phiếu Chuyển lại tiền dư: ghi số phải
+	trả lại lên dòng để không ai quên. Có phiếu rồi thì việc nằm ở màn Hoàn tiền của Kế toán."""
+	ma = [r["pancake_id"] for r in rows if cua_don.la_ma(r.get("pancake_id")) and r["nhom"] != "huy"]
+	if not ma:
+		return
+	du = {d.name: t.con_tra_lai(d.phai_tra, d.da_tra) for d in frappe.get_all(cua_don.DT, filters={"name": ["in", ma]},
+		fields=["name", "phai_tra", "da_tra"], limit_page_length=0)}
+	du = {k: v for k, v in du.items() if v}
+	if not du:
+		return
+	from vagabond import hoan_tien
+
+	co = hoan_tien.don_da_co_phieu(list(du))
+	for r in rows:
+		if du.get(r.get("pancake_id")) and r["pancake_id"] not in co:
+			r["tra_lai"] = du[r["pancake_id"]]
 
 
 def _gan_erp(rows):

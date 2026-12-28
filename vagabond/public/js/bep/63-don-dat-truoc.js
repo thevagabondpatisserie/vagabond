@@ -603,7 +603,8 @@ function sddViec(r) {
   if (r.nhom === 'tra') return r.don_erp ? { k: 'qr', chu: 'Gửi lại mã QR' } : r.man === 'HTK' && r.mo ? { k: 'goc', chu: 'Mở chat' } : null;
   if (r.nhom === 'lay') return { k: 'lay', chu: 'Khách đã lấy', chinh: 1 };
   if (r.nhom === 'dang') return vdCoTheoDoi(v) ? { k: 'td', chu: 'Link theo dõi' } : null;
-  if (!isSales()) return null;
+  /* Khách hẹn tự lấy mà chưa gắn điểm: quầy vẫn trao bánh được, không phải chờ Sales. */
+  if (!isSales()) return r.tu_lay && v ? { k: 'lay', chu: 'Khách đã lấy', chinh: 1 } : null;
   /* Đã chọn hãng xe mà chưa đặt được chuyến: việc còn lại là gọi xe. */
   return v && VD_GOI_XE[v.kenh] && !v.booking_id ? { k: 'xe', chu: 'Gọi xe', chinh: 1 } : { k: 'gan', chu: 'Phân công giao hàng', chinh: 1 };
 }
@@ -619,9 +620,10 @@ function sddConPhut(n) {
 /* Dấu chống nhầm dưới tên khách (anh Việt chọn 27/12/2026): tới giờ chưa có người, đơn vừa đổi, trùng khách, hộp đã kiểm. */
 function sddDauNham(r, trongDon) {
   var v = r.vdo || {}, d = [], dong = function (mau, chu) { return '<div style="color:' + mau + ';font-size:13.5px;font-weight:700;line-height:1.45;margin-top:2px;overflow-wrap:anywhere">' + chu + '</div>'; };
-  if (r.con_phut !== undefined && r.con_phut !== null) d.push(dong('#b42318', '⏰ ' + sddConPhut(Number(r.con_phut)) + ', chưa có người giao'));
+  if (r.con_phut !== undefined && r.con_phut !== null) d.push(dong('#b42318', '⏰ ' + sddConPhut(Number(r.con_phut)) + (r.tu_lay ? ', chưa gắn điểm khách lấy' : ', chưa có người giao')));
   if (sddThieuDiaChi(r)) d.push(dong('#b42318', '📍 Quán chưa có địa chỉ giao'));
   if (v.doi && !trongDon) d.push(dong('#93370d', '🔁 Đổi sau khi ' + h(v.doi.viec) + ': ' + v.doi.ds.map(function (x) { return h(x.nhan.toLowerCase()); }).join(', ')));
+  if (Number(r.tra_lai) > 0) d.push(dong('#b42318', '💸 Trả lại khách ' + money(r.tra_lai) + ' đ'));
   if (r.cung_so) d.push(dong('#1d4ed8', '👥 ' + r.cung_so + ' đơn cùng số ...' + h(r.sdt4)));
   if (r.trung_ten) d.push(dong('#1d4ed8', '👥 Trùng tên khách, ' + (r.sdt4 ? 'số ...' + h(r.sdt4) : 'đơn này chưa có số')));
   if (r.nhom !== 'xong' && r.nhom !== 'huy') {
@@ -635,7 +637,7 @@ function sddDauNham(r, trongDon) {
 function sddThe(r, kq) {
   var m = SDD_MAU[r.nhom] || SDD_MAU.gan, v = r.vdo || {}, chon = sdd.chon, vi = chon ? null : sddViec(r), ai = sddNguoiGiao(r);
   var daChon = chon ? !!chon.ds[v.name] : sdd.mo === r.khoa;
-  var noi = r.tu_lay || r.nhom === 'lay' ? '🏬 Tự lấy' + (sddTenDiem(kq, v.diem_pickup || r.diem) ? ' tại ' + h(sddTenDiem(kq, v.diem_pickup || r.diem)) : '')
+  var noi = r.tu_lay || r.nhom === 'lay' ? (r.nhom === 'gan' ? '🏬 Khách hẹn tự lấy' : '🏬 Tự lấy') + (sddTenDiem(kq, v.diem_pickup || r.diem) ? ' tại ' + h(sddTenDiem(kq, v.diem_pickup || r.diem)) : '')
     : '📍 ' + (r.dia_chi ? h(r.dia_chi) : 'Giao tận nơi');
   var dau = [v.goi_truoc ? '📞 Gọi trước' : '', v.chup_truoc ? '📷 Gửi ảnh trước' : '', v.tre_khung_gio ? '⚠️ Dễ trễ giờ' : '',
     v.bao_quan === 'Đông' ? '🧊 Hàng đông' : v.bao_quan === 'Mát' ? '❄️ Hàng mát' : '', v.tt_chung_tu === 'Đã huỷ' ? '⛔ Phiếu gốc đã huỷ' : '',
@@ -657,8 +659,9 @@ function sddThe(r, kq) {
     (r.ghi_chu && r.ghi_chu !== r.loi_chuc && r.ghi_chu !== v.ly_do_loi ? '<div data-sddghichu style="color:#1d2939">' + sddGonDong(3, '📝 ' + h(r.ghi_chu)) + '</div>' : '') +
     (v.ly_do_loi && (r.nhom === 'xu' || r.nhom === 'gan') ? '<div style="color:#b42318;font-weight:700">' + h(v.ly_do_loi) + '</div>' : '') +
     (dau ? '<div style="font-size:13px">' + dau + '</div>' : '') + '</div>' +
-    '<div style="display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;margin-top:6px">' +
-    '<div style="flex:1;min-width:0;font-size:13px;color:#667085;line-height:1.5;display:flex;flex-direction:row;flex-wrap:wrap;gap:2px 10px">' +
+    /* Tiền thu và nút không vừa một hàng (390 px) thì nút xuống dòng, không đè lên số tiền. */
+    '<div style="display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;margin-top:6px">' +
+    '<div style="flex:1 1 0;min-width:min-content;font-size:13px;color:#667085;line-height:1.5;display:flex;flex-direction:row;flex-wrap:wrap;gap:2px 10px">' +
     (Number(r.thu) > 0 ? '<b style="color:#1d2939;font-size:14px;white-space:nowrap">💵 Thu ' + money(r.thu) + 'đ</b>' : '') +
     (ai.ten ? '<b style="color:#1d2939;font-size:14px">🛵 ' + h(ai.ten) + '</b>' : '') +
     (sddThieuDiem(r) ? '<b style="color:#b45309">Chưa rõ điểm</b>' : '') + sddYcChip(r) + '</div>' +
@@ -833,7 +836,8 @@ function sddNhieuDon(kq) {
 /* Các đơn đang thấy mà việc này nhận: có vận đơn; gộp chuyến thì chưa giao và cùng một ngày (ngày đã chọn, chưa có thì ngày đầu). */
 function sddChonDuoc(ds) {
   var c = sdd.chon, co = ds.filter(function (r) {
-    return r.vdo && r.vdo.name && r.nhom !== 'huy' && r.nhom !== 'xong' && (c.de === 'in' || r.vdo.trang_thai === 'Chờ giao' || r.vdo.trang_thai === 'Đang giao');
+    /* Chọn tất cả để gộp chuyến thì bỏ đơn khách hẹn tự lấy, muốn chở ra điểm thì bấm tay từng đơn. */
+    return r.vdo && r.vdo.name && r.nhom !== 'huy' && r.nhom !== 'xong' && !(c.de !== 'in' && r.tu_lay) && (c.de === 'in' || r.vdo.trang_thai === 'Chờ giao' || r.vdo.trang_thai === 'Đang giao');
   });
   if (c.de === 'in' || !co.length) return co;
   var ngay = c.ngay || co[0].ngay;
@@ -1186,7 +1190,7 @@ function sddDoiChieu(r) { return { name: (r.vdo || {}).name, khach: r.khach, ma:
 function sddLam(r, k) {
   if (k === 'goc') return sddMo(r);
   if (k === 'qr') return ddeMoQr(r.don_erp);
-  if (k === 'gan') return sddCoVd(r, function (v) { return vdChonShipper(v.name, Object.assign({}, v, { khach: r.khach, gio_giao: r.gio, ma_don: r.ma, chua_tra: sddChuaTra(r) }), sddTaiLai); });
+  if (k === 'gan') return sddCoVd(r, function (v) { return vdChonShipper(v.name, Object.assign({}, v, { khach: r.khach, gio_giao: r.gio, ma_don: r.don_erp || r.ma, hen_lay: r.tu_lay ? 1 : 0, diem_hen: r.diem, chua_tra: sddChuaTra(r) }), sddTaiLai); });
   if (k === 'hop') return sddCoVd(r, function () { vdKiemHop(sddDoiChieu(r), sddTaiLai); });
   if (k === 'td') return vdChepLinkTheoDoi(r.vdo.name);
   if (k === 'duong') return vdMoDuong(vdDich(r.vdo && (r.vdo.dia_chi || r.vdo.lat) ? r.vdo : r));
@@ -1216,13 +1220,13 @@ function sddKhoiGiao(r) {
   var b = v ? buocVanDon(v) : { buoc: [{ ten: 'Tạo vận đơn' }, { ten: 'Phân công' }, { ten: 'Đang giao' }, { ten: 'Đã giao' }], hienTai: 0 };
   v = v || {};
   var nut = [];
-  if (con && isSales() && !r.cho_hoa_don) nut.push(sddNut('gan', '🛵 ' + (ai.ten ? 'Đổi người giao' : 'Chọn người giao'), 1));
+  if (con && isSales() && !r.cho_hoa_don) nut.push(sddNut('gan', '🛵 ' + (r.nhom === 'lay' ? 'Đổi điểm, đổi sang giao' : ai.ten ? 'Đổi người giao' : 'Phân công giao hàng'), 1));
   if (con && isSales() && !v.booking_id && !r.cho_hoa_don) nut.push(sddNut('xe', '🚕 Gọi xe'));
   if (v.dia_chi || v.lat || r.dia_chi) nut.push(sddNut('duong', '🗺️ Chỉ đường'));
   if (v.name) nut.push(sddNut('in', '🖨️ In phiếu'));
   if (r.nhom === 'dang' && vdCoTheoDoi(v)) nut.push(sddNut('td', '🔗 Link theo dõi'));
   if (con && v.name && !v.roi_bep_luc && !r.cho_hoa_don) nut.push(sddNut('hop', '📦 ' + (v.hop === 1 ? 'Kiểm lại hộp' : 'Kiểm hộp')));
-  if (r.nhom === 'lay') nut.push(sddNut('lay', '✓ Khách đã lấy'));
+  if (r.nhom === 'lay' || (r.nhom === 'gan' && r.tu_lay && v.name)) nut.push(sddNut('lay', '✓ Khách đã lấy'));
   if (v.name) nut.push(sddNut('ct', con ? 'Đã giao, ảnh, ký nhận' : 'Ảnh giao, ký nhận'));
   return sddDauNham(r, 1) + sddKhoi('GIAO HÀNG', vdKhoiDoi(v.doi, isSales()) + '<div style="margin-bottom:8px">' + veBuoc(b.buoc, b.hienTai, 'Tiến độ giao hàng') + '</div>' +
     sddDongXem('Người giao', ai.ten ? '<b>' + h(ai.ten) + '</b>' + (v.chuyen ? ' · 🧺 ' + h(v.chuyen) : '') : r.nhom === 'lay' ? 'Khách tự lấy' : con ? '<b style="color:#c2410c">Chưa có</b>' : '') +
@@ -1490,6 +1494,9 @@ function ddeVe(d) {
       dong('Ghi chú', h(p.ghi_chu).replace(/\n/g, '<br>')) + dong('Hoá đơn VAT', p.hd ? h([p.mst || 'Không có mã số thuế', p.ten_cty].filter(Boolean).join(' · ')) : '')) : '') +
     sddKhoi('THANH TOÁN', (t.giam ? dong('Giảm giá', '-' + money(t.giam) + ' đ') : '') + (t.diem ? dong('Điểm thành viên', '-' + money(t.diem) + ' đ') : '') + (t.phi ? dong('Phí giao', money(t.phi) + ' đ') : '') + dong('Tổng đơn', '<b>' + money(t.tong) + ' đ</b>') +
       dong('Đã trả', money(t.da_tra) + ' đ') + dong(t.da_tra > t.tong ? 'Khách trả dư' : 'Còn thu', '<b>' + money(t.da_tra > t.tong ? t.da_tra - t.tong : t.con) + ' đ</b>')) +
+    (don.tra_lai ? '<div style="background:#fef3f2;border:1px solid #fecdca;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px;line-height:1.5"><b style="color:#b42318">💸 Trả lại khách ' + money(don.tra_lai.so) + ' đ</b><div style="color:#475467">' +
+      (don.tra_lai.co_phieu ? 'Đã có phiếu hoàn tiền, Kế toán xử lý ở màn Hoàn tiền.' : don.tra_lai.hoa_don ? 'Gửi Kế toán chuyển lại phần khách trả dư.' : 'Lập phiếu được sau khi hoá đơn của đơn ghi sổ. Dấu này còn trên đơn tới khi có phiếu.') + '</div>' +
+      (don.tra_lai.hoa_don && !don.tra_lai.co_phieu ? '<button type="button" class="btn" id="ddeDu" style="margin:10px 0 0;width:100%;min-height:48px">Chuyển lại tiền dư</button>' : '') + '</div>' : '') +
     /* Đã ghi đủ vẫn mở lại được: ghi nhầm mà không sửa được thì nhân viên giao hàng không thu phần còn thiếu. */
     (khoa ? '' : '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">' + (don.tt === 0 ? nut('ddeChot', 'Khách đã chốt đơn', ';grid-column:1/-1') : '') +
       (con ? nut('ddeQr', 'Mã QR, link') : '') + (tra ? nut('ddeTra', 'Ghi đã trả', con ? '' : ';grid-column:1/-1') : '') +
@@ -1506,6 +1513,7 @@ function ddeVe(d) {
     if (b.id === 'ddeSua') { ov.remove(); return go(function () { return scrTaoDonNgoai(d.ma); }); }
     if (b.id === 'ddeChot') return ddeGui('vagabond.don_erp.doi_trang_thai', { ma: d.ma, tt: 1 });
     if (b.id === 'ddeQr') return ddeMoQr(d.ma);
+    if (b.id === 'ddeDu') return hoanMoFormDu({ name: don.tra_lai.hoa_don, custom_hddt_so: don.tra_lai.hddt });
     if (b.id === 'ddeTra') return ddeGhiTra();
     if (b.id === 'ddeHuy') return ddeHoiHuy();
   });

@@ -62,7 +62,13 @@ async function bamDon(t, ma) { await t.click('[data-sddthe$="' + ma + '"]', { po
 function canh(ten, lam) { return { ten: ten, cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) { await moSoDon(t); if (lam) await lam(t); await t.waitForTimeout(300); } }; }
 
 module.exports = [
-  canh('so-don'),
+  canh('so-don', async function (t) {
+    /* Nút việc không được đè lên tiền thu, người giao (v1134: ở 390 px nút Phân công giao hàng che số tiền). */
+    var de = await t.evaluate(function () { return [].slice.call(document.querySelectorAll('[data-sddthe] [data-sddviec]')).filter(function (n) {
+      var a = n.getBoundingClientRect();
+      return [].slice.call(n.parentNode.querySelectorAll('b')).some(function (b) { var c = b.getBoundingClientRect(); return c.width && c.right > a.left + 1 && c.left < a.right - 1 && c.bottom > a.top + 1 && c.top < a.bottom - 1; });
+    }).length; });
+    if (de) throw new Error(de + ' nút đè lên chữ bên cạnh'); }),
   canh('so-don-cuon', async function (t) { await t.evaluate(function () { var s = document.querySelector('[data-sddthe]'); if (s) s.scrollIntoView(); }); }),
   canh('so-don-cuon-dang-xem', async function (t) { await bamDon(t, 'VGB-1047'); await t.mouse.move(300, 500); await t.mouse.wheel(0, 700); await t.waitForTimeout(500);
     /* Máy tính: danh sách cuộn, khung đơn đang xem phải còn trên màn. */

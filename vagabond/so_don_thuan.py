@@ -63,7 +63,12 @@ NHOM = (
 # Các ô của Vận đơn mà màn cần để làm việc giao hàng ngay trên dòng và trong đơn.
 O_VAN_DON = ("name", "ma_don", "trang_thai", "kenh", "shipper", "diem_pickup", "dia_chi", "lat", "lng", "booking_id",
 	"tracking_url", "ly_do_loi", "chuyen", "tien_thu_ho", "da_doi_soat", "goi_truoc", "chup_truoc", "tre_khung_gio", "bao_quan",
-	"so_kien", "kiem_hop_luc", "roi_bep_luc")
+	"so_kien", "kiem_hop_luc", "roi_bep_luc", "cach_nhan")
+
+# Cách khách nhận bánh theo đơn (Van Don.cach_nhan).
+TU_LAY, GIAO_TAN_NOI = "Tự lấy", "Giao tận nơi"
+# Nguồn không có vận đơn nên không có bước phân công.
+KHONG_VAN_DON = ("quay", "dat_truoc")
 
 # Cửa sổ đọc mặc định: 7 ngày đã qua tới 60 ngày tới. Màn cho chọn ngày lẻ.
 NGAY_LUI = 7
@@ -231,7 +236,9 @@ def nhom_viec(r):
 	Đơn đã giao, đã huỷ, cần xử lý theo trạng thái chung. Đơn đang đi trên đường thì là Đang
 	giao dù khách chưa trả: việc kế tiếp là giao, không phải đòi tiền. Đơn chờ giao mà đã có
 	người giao cũng là Đang giao (anh Việt chốt 04/09/2026). Khách ra điểm lấy thì ở Khách tự
-	lấy kể cả lúc bánh đang được chở tới điểm đó (05/09/2026). THUẦN."""
+	lấy kể cả lúc bánh đang được chở tới điểm đó (05/09/2026). Khách mới HẸN tự lấy thì vẫn Cần
+	phân công: Sales gắn điểm lấy mới sang Khách tự lấy (28/12/2026). Đơn không có vận đơn để phân
+	công (tại quầy, bánh thiết kế riêng) thì giữ ở Khách tự lấy. THUẦN."""
 	tt = r.get("tt")
 	if tt in ("da_huy", "da_giao", "can_xu"):
 		return {"da_huy": "huy", "da_giao": "xong", "can_xu": "xu"}[tt]
@@ -244,7 +251,40 @@ def nhom_viec(r):
 		return "dang"
 	if tt == "cho_tt":
 		return "tra"
-	return "lay" if ra_diem or r.get("tu_lay") else "gan"
+	return "lay" if ra_diem or (r.get("tu_lay") and r.get("nguon") in KHONG_VAN_DON) else "gan"
+
+
+def hen_tu_lay(d):
+	"""Khách hẹn tự lấy hay giao tận nơi, theo ĐƠN chứ không theo người đang chở. Vận đơn lập trước v1134
+	chưa có ô cach_nhan thì đọc theo kênh như cũ. THUẦN."""
+	cach = d.get("cach_nhan")
+	return cach == TU_LAY if cach else d.get("kenh") == "Khách tự lấy"
+
+
+def theo_cach_nhan(cu, tu_lay):
+	"""Đơn gốc đổi giữa tự lấy và giao tận nơi thì vận đơn đổi theo. Trả các ô phải ghi, rỗng là không đổi. THUẦN.
+
+	Đang có người chở hay đã đặt xe thì chỉ ghi cách nhận mới, không gỡ người chở: bánh đang trên đường,
+	Sales thấy dấu đơn vừa đổi rồi tự gọi. Vận đơn cũ đã gắn điểm mà chưa ghi cách nhận thì không biết
+	khách hẹn gì lúc đầu nên chỉ ghi lần đầu, không gỡ điểm Sales đã gắn."""
+	moi = TU_LAY if tu_lay else GIAO_TAN_NOI
+	truoc = cu.get("cach_nhan")
+	if truoc == moi:
+		return {}
+	ra = {"cach_nhan": moi}
+	if cu.get("shipper") or cu.get("booking_id") or cu.get("trang_thai") == "Đang giao" or (not truoc and cu.get("diem_pickup")):
+		return ra
+	if not truoc and hen_tu_lay(cu) == bool(tu_lay):
+		return ra
+	if tu_lay:
+		return ra if cu.get("diem_pickup") else dict(ra, kenh="Khách tự lấy", trang_thai="Chờ giao")
+	return dict(ra, kenh="Shipper nội bộ", diem_pickup="", trang_thai="Chờ giao")
+
+
+def con_tra_lai(phai_tra, da_tra):
+	"""Khách trả dư bao nhiêu, dưới một đồng là không dư. THUẦN."""
+	du = round(float(da_tra or 0) - float(phai_tra or 0))
+	return int(du) if du >= 1 else 0
 
 
 def chot_diem_giao_web(gia_tri, mac_dinh, khong_chon):
@@ -309,6 +349,10 @@ def gop_van_don(rows, ds_vd):
 			for k in ("gio", "dia_chi", "loi_chuc"):
 				if v["dong"].get(k):
 					goc[k] = v["dong"][k]
+			# Khách đổi cách nhận sau khi đặt: đơn web giữ cách nhận lúc khách gửi, vận đơn theo đơn mới nhất.
+			if (v["dong"].get("vdo") or {}).get("cach_nhan") and bool(goc.get("tu_lay")) != bool(v["dong"].get("tu_lay")):
+				goc.update({"tu_lay": v["dong"].get("tu_lay"), "dia_chi": v["dong"].get("dia_chi") or "",
+					"diem": v["dong"].get("diem") or goc.get("diem")})
 			if not goc.get("diem") and v["dong"].get("diem"):
 				goc["diem"] = v["dong"]["diem"]
 			continue

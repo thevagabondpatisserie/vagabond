@@ -17,6 +17,7 @@
   "kenh",
   "shipper",
   "diem_pickup",
+  "cach_nhan",
   "chuyen",
   "sec_tien",
   "tien_thu_ho",
@@ -157,6 +158,14 @@
    "fieldtype": "Data",
    "in_standard_filter": 1,
    "label": "Diem khach tu lay"
+  },
+  {
+   "description": "Theo đơn gốc: khách hẹn tự lấy hay giao tận nơi. Máy ghi theo đơn, không sửa tay.",
+   "fieldname": "cach_nhan",
+   "fieldtype": "Select",
+   "label": "Cách khách nhận",
+   "options": "\nTự lấy\nGiao tận nơi",
+   "read_only": 1
   },
   {
    "fieldname": "chuyen",
@@ -531,7 +540,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-27 18:00:00.000000",
+ "modified": "2026-12-28 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Van Don",

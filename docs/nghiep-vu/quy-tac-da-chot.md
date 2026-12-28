@@ -433,3 +433,9 @@
 - Đơn sỉ đã chốt ngày giao và đủ điều kiện tiền tự có đúng một vận đơn, phân công ở màn Đơn hàng. Quán điền địa chỉ giao lúc đặt, đơn sau tự điền.
 - Đơn sỉ chờ khách đồng ý ngày mới, hoặc bị rút phiếu thu, thì vận đơn tạm dừng, đủ điều kiện lại thì tự mở để phân công lại. Có hoá đơn mà vận đơn bị huỷ thì đơn vẫn Cần phân công.
 - Vận đơn đơn sỉ không thu tiền hộ: tiền theo công nợ. Ca chốt `thu_si_van_don_1102` (khung và bench).
+
+## Đơn khách tự lấy qua bước phân công (anh Việt 28/12/2026 09:04, v1134)
+- Nguyên văn: "Hệ thống không tự xếp đơn vào mục "Khách tự lấy" nữa. Tất cả các đơn này chuyển về mục "Cần phân công" để gắn thẻ vận chuyển. Thẻ "Khách tự lấy" sẽ được gắn sau, ở bước phân công".
+- Đơn ở ô Khách tự lấy là đơn đã gắn điểm lấy (`so_don_thuan.nhom_viec`). Khách hẹn gì đọc ở `Van Don.cach_nhan`, không suy từ người chở (`so_don_thuan.hen_tu_lay`).
+- Khách đổi qua lại thì máy hỗ trợ tối đa: đổi sang tự lấy bỏ phí giao và nhắc số phải trả lại; đổi sang giao thì tra phí, mời gửi mã QR phần thiếu. Luôn có lối chỉ phân công, không chặn.
+- Tiền trả lại chỉ ra khi Kế toán duyệt phiếu Chuyển lại tiền dư; bước đổi đơn không ghi sổ. Ca chốt `thu_khach_tu_lay_1134` (khung và bench).

@@ -12,6 +12,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1134
+- Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
+- Đơn hàng: sáu ô số nghĩa là gì
+Mới: Đơn khách hẹn tự lấy vào ô Cần phân công, gắn điểm lấy ở bước phân công rồi mới sang ô Khách tự lấy. | Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
+Mới: Khách đổi giữa tự lấy và giao tận nơi thì hệ thống tính sẵn tiền thu thêm hoặc trả lại, và nhắc tới khi có phiếu trả lại. | Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
+Việc Sales / Quầy: Mỗi sáng mở ô Cần phân công, đơn hẹn tự lấy bấm Phân công giao hàng rồi chọn điểm lấy. | Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
+Việc Kế toán / Thu mua: Duyệt phiếu Chuyển lại tiền dư khi khách đổi sang tự lấy mà đã trả phí giao. | Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
+
 ## v1126
 - Gọi khách theo Danh sách gọi của tôi
 Mới: Sales, Quầy chỉ thấy phân hệ Khách hàng. Việc Marketing (chiến dịch, tin Zalo, bài đăng, quảng cáo) nằm ở phân hệ Marketing riêng. | Gọi khách theo Danh sách gọi của tôi
