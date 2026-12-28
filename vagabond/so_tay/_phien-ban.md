@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1133
+- Không đổi thao tác: kế hoạch sản xuất nửa đêm không còn hỏng cả phiếu khi phiếu yêu cầu cũ mang mã sỉ đã gộp (tự đổi sang mã bánh lẻ) hay mã đã ngừng (bỏ riêng dòng đó, ghi chú trên phiếu kế hoạch).
+
 ## v1132
 - Đơn hôm trước máy tự ghi sổ
 - Vì sao đơn còn treo, chưa ghi sổ được
