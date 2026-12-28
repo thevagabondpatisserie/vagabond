@@ -212,17 +212,19 @@ def soan(ht, ep=0):
 		# từng byte giữa các hội thoại tới khi có món đổi giá hay thêm món.
 		on_dinh = phan_dau_cu(c.get("so_tay"), ds_mon)
 		tu_lieu = "Hôm nay: %s.\n" % bay_gio.strftime("%d/%m/%Y %H:%M")
-	hoi = mo_hinh_ai.HaiPhan(on_dinh, tu_lieu + "\nHỘI THOẠI (cũ trước, mới sau; đầu dòng là lúc gửi tin):\n"
-		+ t.hoi_thoai_theo_luot(tin))
-	try:
-		kq = t.doc_tra_loi_tro_ly(_goi(cfg(), he_thong, hoi))
-	except AiTamDung as e:
-		ghi("khong_soan", e.ngan[:200])
-		return ""
-	except Exception:
-		frappe.log_error(title="Chat tư vấn khách: trợ lý chưa soạn được", message=frappe.get_traceback())
-		ghi("loi", "Trợ lý gọi AI lỗi, quản trị xem Error Log")
-		return ""
+	kq = _dung_lai(tin, xung, ds_mon) if TL.bat(c) else None
+	if kq is None:
+		hoi = mo_hinh_ai.HaiPhan(on_dinh, tu_lieu + "\nHỘI THOẠI (cũ trước, mới sau; đầu dòng là lúc gửi tin):\n"
+			+ t.hoi_thoai_theo_luot(tin))
+		try:
+			kq = t.doc_tra_loi_tro_ly(_goi(cfg(), he_thong, hoi))
+		except AiTamDung as e:
+			ghi("khong_soan", e.ngan[:200])
+			return ""
+		except Exception:
+			frappe.log_error(title="Chat tư vấn khách: trợ lý chưa soạn được", message=frappe.get_traceback())
+			ghi("loi", "Trợ lý gọi AI lỗi, quản trị xem Error Log")
+			return ""
 	tra_loi = kq["tra_loi"]
 	if not tra_loi:
 		ghi("khong_soan", "Trợ lý không soạn được câu")
@@ -274,6 +276,33 @@ def soan(ht, ep=0):
 	else:
 		ghi("cho_duyet", ly_do)
 	return d.name
+
+
+DUA_TREN_DUNG_LAI = "Câu mẫu đã duyệt (dùng lại, không gọi AI)"
+
+
+def _dung_lai(tin, xung, ds_mon):
+	"""v1131 (anh Việt 28/12/2026): khách hỏi câu tĩnh gần như trùng câu khách của một câu mẫu đã duyệt thì
+	dùng thẳng câu đó, không gọi AI. Trả kết quả cùng khuôn doc_tra_loi_tro_ly, hoặc None (gọi AI như thường).
+	Câu dùng lại vẫn qua cùng luật quyết gửi (chủ đề mới chưa mở thì chờ Sales duyệt)."""
+	from vagabond import tro_ly_tu_lieu as TL
+	from vagabond import tro_ly_tu_lieu_thuan as T
+
+	moi = 0
+	for x in reversed(tin):
+		if x.chieu != "Vào":
+			break
+		moi += 1
+	try:
+		ds = TL.cau_mau_dung_lai()
+	except Exception:
+		return None
+	x = T.cau_dung_lai(tin[-1].noi_dung if tin and tin[-1].chieu == "Vào" else "", moi, ds, xung,
+		[m.ten for m in ds_mon or []])
+	if not x:
+		return None
+	return {"tra_loi": x["cau"], "chu_de": x["chu_de"], "can_nguoi": 0, "mon": [], "giai_doan": "",
+		"dua_tren": DUA_TREN_DUNG_LAI}
 
 
 def _gui_the_kem(ht, mon, khoa, nguon="Trợ lý", nguoi=None, tin_khach=None):

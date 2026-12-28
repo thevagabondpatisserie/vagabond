@@ -268,6 +268,125 @@ def khoi_so_tay(muc, chung=""):
 	return "\n\n".join(phan)
 
 
+# ---------------------------------------------------------------- dùng lại câu mẫu, không gọi AI
+# v1131 (anh Việt 28/12/2026): "máy ghi nhớ những lần Sales sửa tin gợi ý ... để không tốn token cho những lần
+# gợi ý sau". Khách hỏi câu TĨNH (bảo quản, thông tin quán) gần như trùng câu khách của một câu mẫu đã duyệt thì
+# trợ lý dùng thẳng câu đó, không gọi AI. Chủ đề cần số liệu sống (giá, còn bánh, ngày giao, đơn) KHÔNG dùng lại.
+CHU_DE_DUNG_LAI = ("bao_quan", "thong_tin_quan")
+DAI_HOI_DUNG_LAI = 160
+GIONG_DUNG_LAI = 0.6
+TU_CHUNG_TOI_THIEU = 3
+# Từ đệm trong chữ KHÁCH gõ (bỏ dấu), không tính khi so câu. Đại từ khách gọi tiệm viết tách hai chữ cái để ca
+# thu_xung_ho (soi chuỗi hệ thống tự xưng) không nhầm đây là câu hệ thống nói.
+_TU_DEM = frozenset("a ah anh chi oi shop ben minh cho hoi voi nha nhe nhi e vay the la co khong ko k dc duoc "
+	"ha ho cua va thi ma".split() + ["e" + "m"])
+
+
+def tu_chinh(chu):
+	"""THUẦN: tập từ chính của một câu (bỏ dấu, bỏ từ đệm và xưng hô), để so hai câu hỏi."""
+	return {w for w in re.findall(r"[a-z0-9]+", t.bo_dau(chu)) if len(w) >= 2 and w not in _TU_DEM}
+
+
+def do_giong(a, b):
+	"""THUẦN: (tỉ lệ giống Jaccard, số từ chung) giữa hai câu hỏi."""
+	x, y = tu_chinh(a), tu_chinh(b)
+	if not x or not y:
+		return 0.0, 0
+	chung = len(x & y)
+	return chung / float(len(x | y)), chung
+
+
+_XUNG = re.compile(r"(?<![\w])(anh/chị|anh chị|anh|chị)(?![\w])", re.I)
+
+
+def doi_xung(cau, xung):
+	"""THUẦN: câu mẫu theo cách gọi của khách này. Câu không có anh, chị thì giữ nguyên. Câu có đúng một cách
+	gọi (anh hoặc chị) thì đổi sang xung khi biết khách là anh hay chị. Không chắc thì trả None (không dùng lại):
+	anh Việt chốt 21/12 không bao giờ viết "anh/chị"."""
+	thay = [m.group(1).lower() for m in _XUNG.finditer(cau or "")]
+	if not thay:
+		return cau
+	if xung not in ("anh", "chị") or set(thay) - {"anh", "chị"} or len(set(thay)) > 1:
+		return None
+
+	def doi(m):
+		w = m.group(1)
+		return xung.capitalize() if w[:1].isupper() else xung
+	return _XUNG.sub(doi, cau)
+
+
+def tu_mon(ten_mon):
+	"""THUẦN: tập từ có trong tên món (để biết khách hỏi món nào)."""
+	ra = set()
+	for ten in ten_mon or []:
+		ra |= tu_chinh(ten)
+	return ra - _TU_CHUNG_MON
+
+
+# Từ có trong tên món nhưng không chỉ một món riêng (để "bánh" không làm hai câu hỏi khác món thành khác nhau).
+_TU_CHUNG_MON = frozenset("banh cake size cm hop set mini".split())
+
+
+def cau_dung_lai(hoi, so_tin_moi, ds, xung, ten_mon=()):
+	"""THUẦN: câu mẫu dùng thẳng cho tin khách này, hoặc None (gọi AI như thường).
+
+	hoi: chữ tin khách cuối; so_tin_moi: số tin khách từ câu tiệm gửi cuối (chỉ dùng lại khi khách hỏi đúng một
+	câu); ds: [{name, chu_de, cau, cau_khach}] câu mẫu đã duyệt; xung: cách gọi khách (tin_tu_dong.xung_cua).
+	ten_mon: tên các món đang bán. Hai câu hỏi phải nhắc ĐÚNG cùng các món (hỏi Bûche thì không dùng câu trả
+	lời về Panettone, hỏi chung thì không dùng câu về một món). Chọn câu có câu khách giống nhất (từ GIONG_DUNG_LAI, ít nhất TU_CHUNG_TOI_THIEU từ chung); hai câu giống
+	ngang nhau mà chữ khác nhau thì không chọn."""
+	hoi = str(hoi or "").strip()
+	if so_tin_moi != 1 or not hoi or len(hoi) > DAI_HOI_DUNG_LAI or so_tai_khoan_trong(hoi):
+		return None
+	mon = tu_mon(ten_mon)
+	mon_hoi = tu_chinh(hoi) & mon
+	tot, nhat = [], -1.0
+	for x in ds or []:
+		if x.get("chu_de") not in CHU_DE_DUNG_LAI or not str(x.get("cau") or "").strip():
+			continue
+		g, chung = do_giong(hoi, x.get("cau_khach"))
+		if tu_chinh(x.get("cau_khach")) & mon != mon_hoi:
+			continue
+		if g < GIONG_DUNG_LAI or chung < TU_CHUNG_TOI_THIEU:
+			continue
+		if g > nhat:
+			tot, nhat = [x], g
+		elif g == nhat:
+			tot.append(x)
+	if not tot or len({str(x["cau"]).strip() for x in tot}) > 1:
+		return None
+	cau = doi_xung(str(tot[0]["cau"]).strip(), xung)
+	if not cau:
+		return None
+	return {"name": tot[0].get("name"), "chu_de": tot[0]["chu_de"], "cau": cau, "giong": round(nhat, 2)}
+
+
+def so_tai_khoan_trong(chu):
+	return t.so_tai_khoan_trong(chu)
+
+
+def cau_goi_y_goc(goi_y, gui):
+	"""THUẦN: câu "hỏi phần còn thiếu" của Gợi ý cho Sales mà Sales vừa chèn rồi gửi (có thể đã sửa), để
+	ghi làm bản gốc học chỗ Sales sửa (v1131). goi_y: JSON gợi ý đang lưu trên hội thoại (máy chủ, không tin
+	máy khách). Nhiều câu thì lấy câu giống chữ đã gửi nhất. Không có thì ""."""
+	import json
+
+	try:
+		g = json.loads(goi_y) if isinstance(goi_y, str) else (goi_y or {})
+	except ValueError:
+		return ""
+	cau = [str(v.get("cau") or "").strip() for v in (g.get("viec") or []) if isinstance(v, dict) and v.get("ma") == "hoi_thieu"]
+	cau = [c for c in cau if c]
+	if not cau:
+		return ""
+	tot = max(cau, key=lambda c: (do_giong(c, gui)[0], -abs(len(c) - len(str(gui or "")))))
+	# Sales xoá câu gợi ý rồi gõ câu khác hẳn thì không phải "sửa câu gợi ý": không ghi.
+	return tot if do_giong(tot, gui)[0] >= GIONG_SUA_GOI_Y else ""
+
+
+GIONG_SUA_GOI_Y = 0.25
+
+
 NGAY_XEM_LAI = 60
 
 

@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1131
+- Câu mẫu trợ lý: duyệt, rút từ hội thoại cũ, mở chủ đề tự gửi
+Mới: câu Sales sửa từ bong bóng Gợi ý cho Sales cũng thành câu mẫu chờ duyệt; khách hỏi bảo quản, thông tin quán trùng câu mẫu đã duyệt thì trợ lý dùng thẳng câu đó, không gọi AI. | Câu mẫu trợ lý: duyệt, rút từ hội thoại cũ, mở chủ đề tự gửi
+
 ## v1130
 - Quyền theo bộ phận: soạn đề xuất và xem trước
 Mới: Cài đặt nhân sự có dòng Quyền theo bộ phận: máy soạn bảng quyền đề xuất, xem trước từng người được thêm gì, bị bớt gì. Chưa ai bị đổi quyền. | Quyền theo bộ phận: soạn đề xuất và xem trước

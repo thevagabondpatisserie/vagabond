@@ -128,6 +128,13 @@ def cau_mau_da_duyet(tran=60):
 		order_by="modified desc", limit_page_length=tran)
 
 
+def cau_mau_dung_lai(tran=200):
+	"""v1131: câu mẫu đã duyệt của các chủ đề tĩnh, kèm câu khách, để trợ lý dùng thẳng không gọi AI."""
+	return frappe.get_all(DT_CAU_MAU, filters={"trang_thai": "Đã duyệt", "chu_de": ["in", list(T.CHU_DE_DUNG_LAI)],
+		"cau_khach": ["is", "set"]}, fields=["name", "chu_de", "cau", "cau_khach"], order_by="modified desc",
+		limit_page_length=tran)
+
+
 def muc_so_tay(c):
 	return [{"tieu_de": r.get("tieu_de"), "noi_dung": r.get("noi_dung"), "cap_nhat": str(r.get("cap_nhat") or "")}
 		for r in (c.get("so_tay_muc") or [])]

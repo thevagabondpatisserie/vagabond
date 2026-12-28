@@ -696,6 +696,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_mau_zalo_964,
 	# v811 Trợ lý trả lời khách: tư liệu mới, câu mẫu, học từ Sales, sổ tay chia mục, bộ đề (#774 mục 7, anh Việt 14/12/2026).
 	thu_tro_ly_811,
+	thu_tro_ly_nho_1131,
 	# v824 phiếu onboard: thời hạn hợp đồng, không thử việc là 100% lương (anh Việt 15/12/2026).
 	thu_onboard_824,
 	# v888 phiếu onboard: chức danh, giờ chuẩn theo bộ phận, BHXH, thoả thuận thực tập (#793, anh Việt 17/12/2026).
