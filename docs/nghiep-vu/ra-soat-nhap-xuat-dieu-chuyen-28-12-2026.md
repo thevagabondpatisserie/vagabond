@@ -60,13 +60,25 @@ Bốn điểm này là một lỗi: chứng từ vào sổ sau lần đếm, tro
 | Phiếu nhập nháp ghi sổ sau | lúc hàng thật sự vào kho. Không lấy lúc soạn nháp (có thể trước khi hàng về), cũng không lấy lúc bấm nhận (có thể sau khi đã đếm) |
 | Phiếu tự trả phần nhận thiếu | kho nhận: lúc hàng tới. Kho đi: lúc lập phiếu chuyển, vì phần thiếu có thể chưa từng rời kho |
 
-Phiếu có hai kho thì xét từng phía. Ví dụ giao 10 thực nhận 8, cửa hàng kiểm kê chốt 8 rồi mới khai thiếu 2: kho cửa hàng giữ 8. Kho đi có 20, phiếu chuyển 10 lập lúc 08:00 mà chỉ 8 món rời kho, đếm lúc 09:00 ra 12: giữ 12, không cộng lại 2. Kho đi chưa đếm lại sau 08:00 thì cộng lại 2. Phần thiếu thất lạc trên đường, hoặc sau này mới tìm thấy, không phải ca này: thủ kho đối chiếu.
+**Cách tính, xét riêng từng kho và từng món.** Có ba giờ: giờ ghi sổ, giờ hàng thật sự đi hoặc về, giờ đếm gần nhất. Sau lần đếm, mỗi lượng hàng chỉ được tính đúng một lần:
 
-Khi có lần đếm nằm giữa lúc soạn phiếu và lúc bấm nhận thì máy không tự suy. Màn nhận hỏi đúng một câu: "Lần đếm lúc 10:00 đã gồm hàng này chưa?" với hai nút Đã gồm, Chưa gồm. Chưa trả lời thì vẫn nhận được hàng, phiếu vào việc chờ đối chiếu của thủ kho. Không có lần đếm nào ở giữa thì không hỏi.
+| Ghi sổ | Hàng đi, về | Việc phải làm |
+|---|---|---|
+| trước lần đếm | trước lần đếm | không làm gì: số đếm đã đúng |
+| sau lần đếm | sau lần đếm | ghi sổ bình thường |
+| sau lần đếm | trước lần đếm | không đổi tồn thêm: số đếm đã gồm |
+| trước lần đếm | sau lần đếm | ghi bù đúng lượng thật đi, về: lần đếm đã xoá phần ghi trước |
 
-Ca kiểm phải có đủ, kèm đối chiếu sổ cái và gửi lại lần hai:
+Dòng cuối là hàng đang đi trên đường: 08:00 phiếu chuyển 10 ghi sổ, 09:00 kho nhận đếm ra 0 vì hàng chưa tới, 10:00 nhận 8 thì tồn phải là 8, nhận đủ 10 thì phải là 10. Máy nêu phiếu này cho thủ kho bấm một lần để ghi bù, không tự lập phiếu trả 2.
+
+Phần thiếu ở kho đi: giao 10 mà chỉ 8 rời kho, đếm sau giờ lập phiếu ra 12 thì giữ 12, không cộng lại 2. Kho đi chưa đếm lại thì cộng lại 2. Phần thất lạc trên đường, hoặc sau này mới tìm thấy, là việc đối chiếu của thủ kho.
+
+**Khi không biết giờ hàng về (nhập mua).** Không dựa vào giờ soạn nháp. Máy xem lần đếm gần nhất kể từ ngày đặt đơn: lần đếm đó không ra dư món này so với sổ thì hàng chưa nằm trong số đếm, ghi bình thường. Có ra dư thì màn nhận hỏi một câu: "Lần đếm lúc 10:00 đã gồm hàng này chưa?" với hai nút Đã gồm, Chưa gồm. Chưa trả lời thì vẫn nhận được hàng, phiếu vào việc chờ đối chiếu.
+
+Ca kiểm bench phải có đủ, kèm đối chiếu sổ cái và gửi lại lần hai:
 - phiếu trả thiếu: chỉ kho nhận đã đếm, chỉ kho đi đã đếm, cả hai, không kho nào;
-- hàng về 09:00, đếm 10:00 đã gồm, bấm nhận 11:00: tồn không cộng thêm;
+- đếm lúc hàng đang đi: nhận 8 ra tồn 8, nhận đủ 10 ra tồn 10, kho đi xét riêng;
+- hàng về 09:00, đếm 10:00 đã gồm, bấm nhận 11:00: tồn không cộng thêm, kể cả khi soạn nháp sau lần đếm;
 - đếm 10:00, hàng về 10:30, bấm nhận 11:00: tồn cộng đủ.
 
 Hàng di chuyển trước mốc đếm thì số lượng tồn không được đổi thêm. Phần tiền (giá vốn, công nợ nhà cung cấp) vẫn phải ghi đúng, và cách ghi phải có ca bench đối chiếu sổ cái trước khi dùng. Cùng ngày với lần đếm thì so theo giờ; chứng từ không có giờ thì máy nêu ra để người xem, không tự đoán.
