@@ -188,10 +188,10 @@ def _don_thieu(chi=None):
 
 def _tk_chung(mo_ta):
 	"""Khoản này có vào đúng tài khoản mà mã QR của đơn ERP dùng không."""
-	from vagabond import doi_soat_ck, tai_khoan
+	from vagabond import tai_khoan
+	from vagabond.tk_rieng import so_trong
 
-	dau = doi_soat_ck.dau_tk((tai_khoan.tk_cho("Pancake") or {}).get("stk"))
-	return bool(dau) and dau in str(mo_ta or "").upper()
+	return bool(so_trong(mo_ta, [(tai_khoan.tk_cho("Pancake") or {}).get("stk")]))
 
 
 def _luc_ve(r):

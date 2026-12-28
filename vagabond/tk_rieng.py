@@ -57,14 +57,14 @@ def chon_don(gd, dons):
 	"""Đơn nhận khoản này, rỗng khi chưa chắc. THUẦN.
 
 	gd    {tien, luc, co_gio, ngay, stk}
-	dons  MỌI đơn từng cầm số này, kể cả đơn cũ, đã huỷ, đã trả [{ma, con, tong, stk, stk_luc, nhan}]. nhan=0: không được
-	      tự nhận tiền. Khách cầm mã QR cũ có thể trả sau khi số đã sang đơn khác: đơn cũ có tổng hay phần còn thiếu đúng
-	      bằng khoản này thì không biết khách nào chuyển, để người xem."""
+	dons  MỌI đơn từng cầm số này, kể cả đơn cũ, đã huỷ, đã trả [{ma, con, tung, stk, stk_luc, nhan}]. nhan=0: không được
+	      tự nhận tiền. Khách cầm mã QR cũ có thể trả sau khi số đã sang đơn khác: tung là mọi số tiền đơn từng
+	      đòi khách (tổng, số trên mã QR đã phát). Đơn khác từng đòi đúng số này thì không biết khách nào chuyển, để người xem."""
 	from vagabond.noi_tien_don import chac_sau
 
 	def dung(so):
 		return abs(float(so) - float(gd["tien"])) <= SAI_SO
-	hop = [d for d in dons or [] if d.get("stk") and d["stk"] == gd.get("stk") and (dung(d["con"]) or dung(d["tong"]))
+	hop = [d for d in dons or [] if d.get("stk") and d["stk"] == gd.get("stk") and any(dung(x) for x in [d["con"], *d["tung"]])
 		and chac_sau(gd, {"luc": d["stk_luc"]})]
 	return hop[0]["ma"] if len(hop) == 1 and hop[0]["nhan"] and dung(hop[0]["con"]) else ""
 
@@ -112,11 +112,16 @@ def tung_cam(stk, chi=None):
 	ra = []
 	for r in frappe.get_all(cua_don.DT, filters=loc, fields=["name", "trang_thai", "phai_tra", "da_tra", "stk_rieng", "stk_rieng_luc"], limit_page_length=0):
 		con, nhan = (r.phai_tra or 0) - (r.da_tra or 0), 0
+		web = tw.ten_cua_don(r.name)
+		# Đơn sửa sau khi gửi mã QR: khách vẫn có thể trả theo mã cũ mang số tiền cũ (Codex #1137).
+		tung = [r.phai_tra or 0] + frappe.get_all("Vagabond Yeu Cau TT", filters={"ma_don": r.name}, pluck="so_tien", limit_page_length=0)
+		if web:
+			d = tw._doc(web)
+			tung.append(tw.ttt.so_tien_online(d, tw._snap(d)))
 		if con > 0.5 and r.trang_thai not in cua_don.t.DA_HUY and not frappe.db.exists("Sales Invoice", {"custom_pancake_id": r.name, "docstatus": 1}):
 			# Đơn trang bánh có sổ thu riêng: sổ đó cũng phải đang chờ chuyển khoản đúng số này.
-			web = tw.ten_cua_don(r.name)
 			nhan = 1 if not web or tw.cho_ck(web, con) else 0
-		ra.append({"ma": r.name, "con": con, "tong": r.phai_tra or 0, "stk": stk, "stk_luc": get_datetime(r.stk_rieng_luc), "nhan": nhan})
+		ra.append({"ma": r.name, "con": con, "tung": [x or 0 for x in tung], "stk": stk, "stk_luc": get_datetime(r.stk_rieng_luc), "nhan": nhan})
 	return ra
 
 
@@ -182,8 +187,8 @@ def cap_don_web(d):
 
 
 def so_trong(mo_ta, so):
-	"""Khoản này vào số riêng nào. Rỗng khi không phải."""
+	"""Khoản này vào số tài khoản ảo nào trong `so`. Rỗng khi không phải. THUẦN. Khớp trọn dấu, vì số này có thể là phần đầu của số kia."""
 	from vagabond.doi_soat_ck import dau_tk
 
-	chu = str(mo_ta or "").upper()
-	return next((x for x in so or [] if dau_tk(x) in chu), "")
+	tu = set(re.split(r"[^0-9A-Z]+", str(mo_ta or "").upper()))
+	return next((x for x in so or [] if dau_tk(x) and dau_tk(x) in tu), "")

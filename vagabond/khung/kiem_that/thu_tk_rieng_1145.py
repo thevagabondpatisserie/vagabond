@@ -148,11 +148,21 @@ def _tra_tre():
 		la("đơn cũ đã huỷ cùng số tiền", _quet([a, b], [g]), 0)
 		frappe.db.set_value(C.DT, a, {"trang_thai": tt, "da_tra": 114513}, update_modified=False)
 		la("đơn cũ đã trả đúng số tiền này", _quet([a, b], [g]), 0)
+		# Đơn cũ đổi món còn số khác, nhưng mã QR đã gửi khách ghi đúng số tiền này.
+		frappe.db.set_value(C.DT, a, {"da_tra": 0, "phai_tra": 100000}, update_modified=False)
+		yc = frappe.get_doc({"doctype": "Vagabond Yeu Cau TT", "ma_don": a, "ma_bam": frappe.generate_hash(length=16), "so_tien": 114513, "tinh_trang": "Da huy"}).insert(ignore_permissions=True)
+		la("mã QR cũ của đơn cũ mang đúng số tiền này", _quet([a, b], [g]), 0)
+		frappe.db.set_value(yc.doctype, yc.name, "ma_don", "KT1145")
+		w = _don_web(114513)
+		frappe.db.set_value("Vagabond Don Web", w, "pancake_id", a)
+		la("biên nhận trang bánh của đơn cũ ghi đúng số tiền này", _quet([a, b], [g]), 0)
+		frappe.db.set_value("Vagabond Don Web", w, "pancake_id", "KT1145")
 		la("cả hai còn nguyên", (frappe.db.get_value(N.BT, g, N.O) or "", C.doc(b)["prepaid"]), ("", 0))
 		c = _don(m2)
 		frappe.db.set_value(C.DT, c, {"stk_rieng": SO[0], "stk_rieng_luc": add_to_date(now_datetime(), days=-11),
 			"creation": add_to_date(now_datetime(), days=-12)}, update_modified=False)
 		la("khác số tiền: về đúng đơn cũ", (_quet([a, b, c], [_ve(ba, 114517, _nd(SO[0]))]), C.doc(c)["prepaid"], C.doc(b)["prepaid"]), (1, 114517, 0))
+		la("hết vướng thì khoản đầu về đơn đang cầm số", (_quet([a, b, c], [g]), C.doc(b)["prepaid"]), (1, 114513))
 
 
 @ca("v1145 đơn trang bánh: cấp số khi đơn được nhận và trả chuyển khoản; biên nhận chỉ đọc số, chưa có thì tài khoản chung; đơn trả thẻ không tốn số")
