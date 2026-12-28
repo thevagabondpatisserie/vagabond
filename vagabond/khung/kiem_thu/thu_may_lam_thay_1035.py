@@ -83,9 +83,12 @@ def _tin_gop():
 	la("tiêu đề đếm cả ba nhóm", k["tieu_de"], "15 hồ sơ thanh toán chờ giám đốc duyệt")
 	la("bốn dòng đầu", k["dong"][:4], ["Tổng: 25.000.000 đ", "Nên duyệt: 8 hồ sơ, 8.000.000 đ",
 		"Cần xem: 6 hồ sơ, 12.000.000 đ", "Chưa nên duyệt: 1 hồ sơ, 5.000.000 đ"])
-	neu = [d for d in k["dong"] if d.startswith("- ")]
+	neu = k["dong"][4:-1]
 	dung("chưa nên duyệt nêu trước", "Giả X1" in neu[0])
-	la("tối đa 5 hồ sơ rồi đếm phần còn lại", (len(neu), neu[-1]), (6, "- và 2 hồ sơ nữa phải xem"))
+	la("tối đa 5 hồ sơ rồi đếm phần còn lại", (len(neu), neu[-1]), (6, "và 2 hồ sơ nữa phải xem"))
+	from vagabond.kenh_zalo import soan_tin
+	tin = soan_tin(k["loai"], k["tieu_de"], k["dong"], link=k["link"])
+	dung("mỗi dòng tin chỉ một gạch đầu dòng", "- - " not in tin and tin.count("\n- ") == len(k["dong"]))
 	dung("lý do dài bị cắt", len(neu[0]) < 200 and neu[0].endswith("..."))
 	la("link mở thẳng màn Rà", k["link"], "/ho-so-thanh-toan?ra=1")
 	la("đúng người, đúng mã", (k["nguoi_giu"], k["ma_tin"], k["kiem"]), ([["gd@vi-du.vn"]], "bgd_hstt_cho_duyet", "hstt_con_cho_gd"))

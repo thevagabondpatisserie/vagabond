@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1132
+- Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
+- Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô
+Mới: Giám đốc mở từng hồ sơ thanh toán thấy ngay kết quả rà Nên duyệt, Cần xem hoặc Chưa nên duyệt kèm lý do. | Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
+Sửa: Hoá đơn đồ ăn, sửa chữa, in ấn, dịch vụ không còn bị nhắc thiếu phiếu nhập trong Lô chi. | Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô
+
 ## v1126
 - Gọi khách theo Danh sách gọi của tôi
 Mới: Sales, Quầy chỉ thấy phân hệ Khách hàng. Việc Marketing (chiến dịch, tin Zalo, bài đăng, quảng cáo) nằm ở phân hệ Marketing riêng. | Gọi khách theo Danh sách gọi của tôi

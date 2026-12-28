@@ -275,3 +275,39 @@ def _man():
 		capture_output=True, text=True, timeout=120)
 	dung("bộ hành vi chạy đạt:\n" + (r.stdout + r.stderr)[-2500:], r.returncode == 0)
 	dung("đủ 10 ca", "10 ca dat, 0 ca hong" in r.stdout)
+
+
+@ca("v1132 kết quả rà trong từng hồ sơ: cùng một phép rà với màn Rà; hồ sơ không còn chờ thì không rà; người không phải giám đốc bị chặn")
+def _mot():
+	xem, da_ra = _xep(cho_hoa_don=2), []
+	docs = {m: SimpleNamespace(name=m, trang_thai=tt, ten_ncc="CTY GIA", ten_nguoi_ung="", nha_cung_cap="", ngay=HOM, get=lambda k, d=None: d)
+		for m, tt in (("A", lc.HS_CHO_GD), ("B", "Da duyet"))}
+
+	def ra_gia(doc, cd, nho):
+		da_ra.append(doc.name)
+		return _x(ma=doc.name), xem
+	hs = SimpleNamespace(VAI_GD={"GD"}, _sepay_theo_ma_app=lambda ds: {})
+	with patch.object(lc, "_hs", lambda: hs), patch.object(lc, "_chan", lambda *a: None), patch.object(lc, "cai_dat", lambda: CD), \
+			patch.object(fr, "get_doc", lambda dt_, ma: docs[ma]), patch.object(fr, "get_all", lambda *a, **k: ["A"]), \
+			patch.object(ra, "_ra", ra_gia):
+		la("cùng kết quả với danh sách", ra.mot("A")["row"], ra.ds()["rows"][0])
+		la("mức và nhãn", (ra.mot("A")["row"]["muc"], ra.mot("A")["row"]["nhan"]), (ra.XEM, "Cần xem"))
+		da_ra.clear()
+		la("đã duyệt thì không rà", (ra.mot("B"), da_ra), ({"row": None}, []))
+
+	def chan(vai, viec):
+		raise fr.ValidationError(viec)
+	with patch.object(lc, "_hs", lambda: hs), patch.object(lc, "_chan", chan), patch.object(fr, "get_doc", lambda *a: da_ra.append("đọc")):
+		try:
+			ra.mot("A")
+			dung("phải chặn", False)
+		except fr.ValidationError:
+			la("chặn trước khi đọc hồ sơ", da_ra, [])
+
+
+@ca("v1132 màn từng hồ sơ: thẻ kết quả rà, câu hỏi lại khi duyệt, rà lỗi vẫn duyệt được, lời đáp muộn không đè (hanh_vi/ra_trong_ho_so_1132.js)")
+def _man_mot():
+	r = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "ra_trong_ho_so_1132.js")],
+		capture_output=True, text=True, timeout=120)
+	dung("bộ hành vi chạy đạt:\n" + (r.stdout + r.stderr)[-2500:], r.returncode == 0)
+	dung("đủ 7 ca", "7 ca dat, 0 ca hong" in r.stdout)
