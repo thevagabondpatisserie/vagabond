@@ -166,9 +166,22 @@ def _luot(site, sites_path, parent_id):
                             with patch.object(frappe.db,'set_single_value',single_rieng(single)), nen.singles_rieng(*singles):
                                 connection=frappe.db.sql('select connection_id()')[0][0]
                                 barrier.wait(timeout=20)
+                                import time as _t, traceback as _tb
+                                _goc=frappe.db.sql;_vet=[]
+                                def _ghi(q,*aa,**kk):
+                                    t0=_t.time();r=_goc(q,*aa,**kk);x=' '.join(str(q).split()).lower()
+                                    if any(w in x for w in ('get_lock','release_lock','commit','rollback','start tr','tabsingles','lan quyen')) and 'savepoint' not in x:
+                                        kq=str(r)[:160] if ('lock' in x or single in str(aa)) else ''
+                                        ng=[f.name for f in _tb.extract_stack()[-9:-1]] if x.startswith(('commit','rollback')) else ''
+                                        _vet.append((round(t0%1000,3),round(_t.time()%1000,3),x[:90],str(aa)[:90],kq,ng))
+                                    return r
+                                frappe.db.sql=_ghi
                                 try:
                                     h.ap_dung(p['phien_ban'],p['the_he'],p['ma_xem'],tag+'-race-'+str(i))
-                                    frappe.db.commit();return True,connection
+                                    frappe.db.commit()
+                                    print('DO THANG',i,connection,p['the_he'],flush=True)
+                                    for _v in _vet: print('DO',i,_v,flush=True)
+                                    return True,connection
                                 except frappe.ValidationError as error:
                                     assert 'Xem lại' in str(error)
                                     frappe.db.rollback()
