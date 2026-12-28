@@ -3452,6 +3452,7 @@ Khách nhắn số Zalo riêng của bạn thì tin hiện trên tài khoản c�
 - Ô tìm chỉ tìm được tên và số điện thoại ở chat riêng, không tìm được chữ trong tin.
 - Khách vừa nhắn Zalo của bạn vừa nhắn kênh chung thì vẫn là hai khung chat. Kênh chung ai có vai Sales cũng đọc được.
 - Ghi chú ở hồ sơ khách, đơn hàng thì mọi người đọc được.
+- Hoàn tiền đơn huỷ: tài khoản khách tự điền cho bạn, ảnh bằng chứng bạn tự chọn.
 
 ## Madeleine: bật Zalo riêng cho một người
 Từ khoá: Madeleine, Zalo riêng, kết nối kênh, Pancake, mã trang, Tạo Token, người xem được, quyền
@@ -3589,7 +3590,6 @@ Từ khoá: huỷ đơn, khách xin huỷ, nút huỷ đơn, chat tư vấn khá
 **Lưu ý**
 - Đơn huỷ rồi không mở lại được. Thấy nhắc đơn trùng thì kiểm lại mã.
 - Tin gửi khách không hứa hoàn bao nhiêu. Giữ lại tiền nguyên liệu do giám đốc quyết.
-- Đơn từ Zalo riêng: chủ số Zalo mở thì tài khoản khách tự điền, còn ảnh bằng chứng phải tự chọn vì máy không chép chat riêng vào hồ sơ. Sales khác vẫn huỷ được đơn nhưng không đọc, không nhắn được khung chat đó.
 
 ## Madeleine: báo Sales khi khách nhắn, gửi lại tin hỏng, tự xếp loại
 Từ khoá: thông báo khách nhắn, chuông chat khách, tắt thông báo chat, gửi lại tin, đang gửi, xếp loại chat, thẻ phân loại, chat tư vấn khách
