@@ -52,7 +52,7 @@ def _co(vai):
 
 def _kiem():
 	if not _co(VAI_XEM):
-		frappe.throw("Tài khoản của bạn chưa được mở Chat tư vấn khách. Báo quản trị hệ thống cấp vai Sales.",
+		frappe.throw("Tài khoản của bạn chưa được mở Madeleine (Chat tư vấn khách). Báo quản trị hệ thống cấp vai Sales.",
 			frappe.PermissionError)
 
 
@@ -651,7 +651,7 @@ def kiem_truoc_gui(h, chu, c, bay_gio):
 			"thanh toán của đơn thay cho số tài khoản." % so)
 	if not gui_bat(c, h.kenh):
 		return ("Kênh %s chưa bật trả lời từ hệ thống (đang chạy song song với Pancake). Trả lời trên Pancake, "
-			"hoặc nhờ quản trị hệ thống bật ở Cài đặt Chat tư vấn khách." % t.TEN_KENH[h.kenh])
+			"hoặc nhờ quản trị hệ thống bật ở Cài đặt Madeleine." % t.TEN_KENH[h.kenh])
 	cs = t.cua_so(h.kenh, _giay(h.khach_nhan_cuoi), _giay(bay_gio))
 	if not cs["mo"]:
 		return ("Đã quá thời gian được nhắn của %s (khách nhắn lần cuối quá %d giờ). Gọi điện hoặc nhắn Zalo cho khách."

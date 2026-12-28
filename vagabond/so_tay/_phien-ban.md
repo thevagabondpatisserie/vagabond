@@ -16,6 +16,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Câu mẫu trợ lý: duyệt, rút từ hội thoại cũ, mở chủ đề tự gửi
 Mới: câu Sales sửa từ bong bóng Gợi ý cho Sales cũng thành câu mẫu chờ duyệt. | Câu mẫu trợ lý: duyệt, rút từ hội thoại cũ, mở chủ đề tự gửi
 
+## v1142
+- Madeleine là ô Chat tư vấn khách, tên mới
+Mới: Ô Chat tư vấn khách có tên mới là Madeleine, dòng nhỏ bên dưới vẫn ghi Chat tư vấn khách. Cách dùng và link giữ nguyên. | Madeleine là ô Chat tư vấn khách, tên mới
+Việc Sales / Quầy: Mở ô Madeleine ở phân hệ Bán hàng để trả lời khách. Gõ "chat tư vấn" ở ô tìm vẫn ra. Tên này chỉ gọi trong nội bộ, không ghi vào tin gửi khách. | Madeleine là ô Chat tư vấn khách, tên mới
+
 ## v1141
 - Web đặt bánh: tin Zalo kèm link giao hàng cho khách
 Mới: Đơn đặt trên web phân công giao xong thì người đặt tự nhận tin Zalo có nút Theo dõi đơn hàng. Chạy sau khi Zalo duyệt mẫu và mã mẫu được khai trong Cài đặt. | Web đặt bánh: tin Zalo kèm link giao hàng cho khách
@@ -24,10 +29,10 @@ Mới: Đơn đặt trên web phân công giao xong thì người đặt tự nh
 - Không đổi thao tác: link form đặt bánh Sales gửi khách (dạng ngắn /dat-banh/...) mở được, trước đây trang báo "Link đặt bánh này không đúng".
 
 ## v1139
-- Chat tư vấn khách: link giao hàng và tin bánh sẵn sàng tự gửi
-Sửa: Đơn lên từ chat phân công xong là khách tự nhận link giao hàng, kể cả đơn đi BE, Grab, Lalamove. Không chờ nhân viên giao hàng bấm nút. | Chat tư vấn khách: link giao hàng và tin bánh sẵn sàng tự gửi
-Sửa: Đơn khách tự lấy đã gắn điểm lấy thì tới khung giờ nhận khách tự nhận tin Bánh sẵn sàng. | Chat tư vấn khách: link giao hàng và tin bánh sẵn sàng tự gửi
-Việc Sales / Quầy: Lên đơn từ Chat tư vấn khách thì khách mới nhận đủ tin. Bánh khách tự lấy bị trễ thì gỡ điểm lấy trước khung giờ nhận. | Chat tư vấn khách: link giao hàng và tin bánh sẵn sàng tự gửi
+- Madeleine: link giao hàng và tin bánh sẵn sàng tự gửi
+Sửa: Đơn lên từ chat phân công xong là khách tự nhận link giao hàng, kể cả đơn đi BE, Grab, Lalamove. Không chờ nhân viên giao hàng bấm nút. | Madeleine: link giao hàng và tin bánh sẵn sàng tự gửi
+Sửa: Đơn khách tự lấy đã gắn điểm lấy thì tới khung giờ nhận khách tự nhận tin Bánh sẵn sàng. | Madeleine: link giao hàng và tin bánh sẵn sàng tự gửi
+Việc Sales / Quầy: Lên đơn từ Chat tư vấn khách thì khách mới nhận đủ tin. Bánh khách tự lấy bị trễ thì gỡ điểm lấy trước khung giờ nhận. | Madeleine: link giao hàng và tin bánh sẵn sàng tự gửi
 
 ## v1138
 - Nhận bánh và in tem hộp bánh
@@ -131,12 +136,12 @@ Việc Sales / Quầy: Khách không có mã số thuế thì để trống ô M
 ## v1120
 - Khách tự dùng điểm trên link của đơn chat
 - Khách mở link của đơn: thanh toán và trạng thái đơn hàng
-- Chat tư vấn khách: gửi link trả thẻ cho đơn
+- Madeleine: gửi link trả thẻ cho đơn
 Mới: Khách nhận link của đơn lên từ Chat tư vấn khách tự dùng điểm thành viên ngay trên link. Số tiền và mã QR đổi theo, Sales không phải trừ điểm. | Khách tự dùng điểm trên link của đơn chat
 Mới: Đơn huỷ, đơn bớt món hoặc khách đã chuyển theo số cũ thì hệ thống tự trả lại điểm cho khách. | Khách tự dùng điểm trên link của đơn chat
 Mới: Link của đơn thành trang thanh toán chung: khách chọn chuyển khoản hoặc trả thẻ qua OnePay. Đơn tự ghi đúng cách khách đã trả. | Khách mở link của đơn: thanh toán và trạng thái đơn hàng
-Mới: Khách trả đơn hai lần bằng thẻ và chuyển khoản thì kế toán nhận tin cần hoàn tiền. | Chat tư vấn khách: gửi link trả thẻ cho đơn
-Việc Kế toán / Thu mua: Nhận tin "Khách trả hai lần cho đơn" thì hoàn số tiền ghi trong tin. | Chat tư vấn khách: gửi link trả thẻ cho đơn
+Mới: Khách trả đơn hai lần bằng thẻ và chuyển khoản thì kế toán nhận tin cần hoàn tiền. | Madeleine: gửi link trả thẻ cho đơn
+Việc Kế toán / Thu mua: Nhận tin "Khách trả hai lần cho đơn" thì hoàn số tiền ghi trong tin. | Madeleine: gửi link trả thẻ cho đơn
 Việc Sales / Quầy: Khách đổi ý cách trả thì không phải gửi link khác, khách chọn trên link đang có. | Khách mở link của đơn: thanh toán và trạng thái đơn hàng
 Việc Sales / Quầy: Khách hỏi dùng điểm cho đơn đặt qua chat thì mời khách mở link của đơn, bấm Đăng nhập ở thẻ Dùng điểm thành viên. | Khách tự dùng điểm trên link của đơn chat
 
@@ -147,19 +152,19 @@ Mới: Góc mỗi tờ của bánh có ảnh món để nhận ra bánh khi đi 
 Việc Bếp / Kho: Ở tờ ráp bánh, cột Cân lấy ra thật ghi tổng cho cả số bánh làm lần này. | In thành bộ theo bánh
 
 ## v1116
-- Chat tư vấn khách: đọc xong là rời Chưa trả lời, đánh dấu chưa đọc
-- Chat tư vấn khách: khách chờ tiếp theo, gõ / ra câu mẫu
-Mới: Mở đọc tin là khách rời lọc Chưa trả lời, không đợi tới lúc trả lời; khách nhắn tiếp thì hiện lại. | Chat tư vấn khách: đọc xong là rời Chưa trả lời, đánh dấu chưa đọc
-Mới: Nút Đánh dấu chưa đọc ở Việc khác đưa khách trở lại Chưa trả lời để trả lời sau. | Chat tư vấn khách: đọc xong là rời Chưa trả lời, đánh dấu chưa đọc
-Việc Sales / Quầy: Cuối ca chọn lọc Đã đọc, chưa trả lời, lướt một lượt xem còn khách nào cần trả lời không. | Chat tư vấn khách: đọc xong là rời Chưa trả lời, đánh dấu chưa đọc
+- Madeleine: đọc xong là rời Chưa trả lời, đánh dấu chưa đọc
+- Madeleine: khách chờ tiếp theo, gõ / ra câu mẫu
+Mới: Mở đọc tin là khách rời lọc Chưa trả lời, không đợi tới lúc trả lời; khách nhắn tiếp thì hiện lại. | Madeleine: đọc xong là rời Chưa trả lời, đánh dấu chưa đọc
+Mới: Nút Đánh dấu chưa đọc ở Việc khác đưa khách trở lại Chưa trả lời để trả lời sau. | Madeleine: đọc xong là rời Chưa trả lời, đánh dấu chưa đọc
+Việc Sales / Quầy: Cuối ca chọn lọc Đã đọc, chưa trả lời, lướt một lượt xem còn khách nào cần trả lời không. | Madeleine: đọc xong là rời Chưa trả lời, đánh dấu chưa đọc
 
 ## v1112
-- Chat tư vấn khách: lên đơn và gửi QR thanh toán
+- Madeleine: lên đơn và gửi QR thanh toán
 - Khách mở link của đơn: thanh toán và trạng thái đơn hàng
-- Chat tư vấn khách: gửi ảnh, video, báo giá cho khách
-Sửa: Nút Mã QR của đơn mã VGB ở màn Đơn hàng mở được mã QR và link để gửi khách, không còn báo lỗi. | Chat tư vấn khách: lên đơn và gửi QR thanh toán
+- Madeleine: gửi ảnh, video, báo giá cho khách
+Sửa: Nút Mã QR của đơn mã VGB ở màn Đơn hàng mở được mã QR và link để gửi khách, không còn báo lỗi. | Madeleine: lên đơn và gửi QR thanh toán
 Sửa: Ảnh giao hàng trên trang đơn của khách phủ hết khung, không hở mép phải. | Khách mở link của đơn: thanh toán và trạng thái đơn hàng
-Sửa: Chọn video hay tài liệu ở kênh TikTok thì app báo ngay TikTok chỉ nhận ảnh. | Chat tư vấn khách: gửi ảnh, video, báo giá cho khách
+Sửa: Chọn video hay tài liệu ở kênh TikTok thì app báo ngay TikTok chỉ nhận ảnh. | Madeleine: gửi ảnh, video, báo giá cho khách
 
 ## v1111
 - Gõ số trong app: dấu ngăn cách hàng nghìn và số lẻ
@@ -253,22 +258,22 @@ Việc Kế toán / Thu mua: Mua thêm hãng mới cho một mã thì ghi hãng 
 
 ## v1093
 - Khách mở link của đơn: thanh toán và trạng thái đơn hàng
-- Chat tư vấn khách: lên đơn và gửi QR thanh toán
-- Chat tư vấn khách: gửi link trả thẻ cho đơn
-- Chat tư vấn khách: xem lại đơn đã đặt và tiền của đơn
-- Chat tư vấn khách: tin tự động gửi khách và mời đánh giá Google
-- Chat tư vấn khách: khách chờ tiếp theo, gõ / ra câu mẫu
-- Chat tư vấn khách: gửi ảnh, video, báo giá cho khách
-- Chat tư vấn khách: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
-Mới: Gửi ảnh, video, tài liệu (báo giá) cho khách ngay ở ô nhập tin. Ảnh tự nén, tự đổi tên, app xoá sau 30 ngày, khách vẫn xem được. | Chat tư vấn khách: gửi ảnh, video, báo giá cho khách
+- Madeleine: lên đơn và gửi QR thanh toán
+- Madeleine: gửi link trả thẻ cho đơn
+- Madeleine: xem lại đơn đã đặt và tiền của đơn
+- Madeleine: tin tự động gửi khách và mời đánh giá Google
+- Madeleine: khách chờ tiếp theo, gõ / ra câu mẫu
+- Madeleine: gửi ảnh, video, báo giá cho khách
+- Madeleine: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
+Mới: Gửi ảnh, video, tài liệu (báo giá) cho khách ngay ở ô nhập tin. Ảnh tự nén, tự đổi tên, app xoá sau 30 ngày, khách vẫn xem được. | Madeleine: gửi ảnh, video, báo giá cho khách
 Mới: Mỗi đơn một link. Chưa trả thì là mã QR đếm ngược 24 giờ, trả xong thành trang trạng thái, có nút theo dõi tài xế. | Khách mở link của đơn: thanh toán và trạng thái đơn hàng
-Mới: Đơn mã VGB trả được Thẻ qua link. Khách trả xong đơn tự thành Đã trả tiền. | Chat tư vấn khách: gửi link trả thẻ cho đơn
-Mới: Khách bấm Trả lời một tin cũ thì app hiện khung ghi tin đó, có ảnh nhỏ, bấm là nhảy tới tin gốc. | Chat tư vấn khách: khách chờ tiếp theo, gõ / ra câu mẫu
-Mới: Trên máy tính khung chat ở giữa rộng ra theo màn hình, vùng tin nhắn nền giấy vàng cho dễ phân biệt và đỡ mỏi mắt. | Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
-Sửa: 13 tin máy gửi khách viết trang trọng hơn. | Chat tư vấn khách: tin tự động gửi khách và mời đánh giá Google
-Sửa: Bấm vào ảnh trong khung chat thì phóng to, bấm tiếp vào chỗ cần đọc thì to thêm. Hết chữ [Ảnh] thừa dưới ảnh. | Chat tư vấn khách: gửi ảnh, video, báo giá cho khách
-Sửa: Máy thôi tự hỏi khách là anh hay chị, tự gọi theo cách Sales đang gọi; chưa rõ thì ghi Quý khách. | Chat tư vấn khách: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
-Sửa: Tin máy gửi cho khách hiện ngay trên khung chat, link trong tin bấm mở được. | Chat tư vấn khách: xem lại đơn đã đặt và tiền của đơn
+Mới: Đơn mã VGB trả được Thẻ qua link. Khách trả xong đơn tự thành Đã trả tiền. | Madeleine: gửi link trả thẻ cho đơn
+Mới: Khách bấm Trả lời một tin cũ thì app hiện khung ghi tin đó, có ảnh nhỏ, bấm là nhảy tới tin gốc. | Madeleine: khách chờ tiếp theo, gõ / ra câu mẫu
+Mới: Trên máy tính khung chat ở giữa rộng ra theo màn hình, vùng tin nhắn nền giấy vàng cho dễ phân biệt và đỡ mỏi mắt. | Madeleine: trả lời tin Facebook, Instagram, Zalo, WhatsApp
+Sửa: 13 tin máy gửi khách viết trang trọng hơn. | Madeleine: tin tự động gửi khách và mời đánh giá Google
+Sửa: Bấm vào ảnh trong khung chat thì phóng to, bấm tiếp vào chỗ cần đọc thì to thêm. Hết chữ [Ảnh] thừa dưới ảnh. | Madeleine: gửi ảnh, video, báo giá cho khách
+Sửa: Máy thôi tự hỏi khách là anh hay chị, tự gọi theo cách Sales đang gọi; chưa rõ thì ghi Quý khách. | Madeleine: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
+Sửa: Tin máy gửi cho khách hiện ngay trên khung chat, link trong tin bấm mở được. | Madeleine: xem lại đơn đã đặt và tiền của đơn
 
 ## v1092
 - In giấy cho bếp
@@ -321,27 +326,27 @@ Việc Kế toán / Thu mua: Không phải duyệt phiếu Đếm hôm nay nữa
 Mới: Biên nhận của khách trên web hiện ảnh dĩa giấy, nĩa gỗ và phụ kiện mua thêm, mỗi món một dòng. Bảng xem đơn ở Quản lý đơn hàng đặt trước cũng hiện ảnh từng món. | Web đặt bánh: dĩa, nĩa tặng kèm thành món trên Pancake
 
 ## v1082
-- Chat tư vấn khách: tên người đặt tự điền kèm Anh, Chị
-- Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm
-- Chat tư vấn khách: gửi menu bánh đang có hôm nay
-- Chat tư vấn khách: xem lại đơn đã đặt và tiền của đơn
-- Chat tư vấn khách: đơn Tạm giữ bánh cho khách
+- Madeleine: tên người đặt tự điền kèm cách xưng hô
+- Madeleine: tin nhắn Zalo cá nhân của tiệm
+- Madeleine: gửi menu bánh đang có hôm nay
+- Madeleine: xem lại đơn đã đặt và tiền của đơn
+- Madeleine: đơn Tạm giữ bánh cho khách
 - Khách mở link của đơn: thanh toán và trạng thái đơn hàng
-- Chat tư vấn khách: lên đơn và gửi QR thanh toán
-- Chat tư vấn khách: tin tự động gửi khách và mời đánh giá Google
-Mới: Khách chưa chốt thì bấm Giữ tạm để giữ bánh trên Kiểm bánh; khách chốt thì bấm Xác nhận đơn. | Chat tư vấn khách: đơn Tạm giữ bánh cho khách
-Mới: Đơn của khách nằm đầu tab Thông tin, có ảnh bánh, ngày nhận, nút Gửi xác nhận. | Chat tư vấn khách: xem lại đơn đã đặt và tiền của đơn
+- Madeleine: lên đơn và gửi QR thanh toán
+- Madeleine: tin tự động gửi khách và mời đánh giá Google
+Mới: Khách chưa chốt thì bấm Giữ tạm để giữ bánh trên Kiểm bánh; khách chốt thì bấm Xác nhận đơn. | Madeleine: đơn Tạm giữ bánh cho khách
+Mới: Đơn của khách nằm đầu tab Thông tin, có ảnh bánh, ngày nhận, nút Gửi xác nhận. | Madeleine: xem lại đơn đã đặt và tiền của đơn
 Mới: Tin Xác nhận đơn kèm luôn link thanh toán ngắn, khách mở ra thấy món, mã QR, app ngân hàng. | Khách mở link của đơn: thanh toán và trạng thái đơn hàng
-Sửa: Thẻ Tạo đơn tự điền tên người đặt kèm Anh, Chị. | Chat tư vấn khách: tên người đặt tự điền kèm Anh, Chị
-Sửa: Đơn chốt từ chat tự vào cột Đã đặt của Kiểm bánh, khỏi trừ tay. | Chat tư vấn khách: đơn Tạm giữ bánh cho khách
-Mới: Khách hỏi còn bánh gì thì bấm Gửi menu, máy soạn sẵn tên, cỡ, giá bánh đang có theo Kiểm bánh. | Chat tư vấn khách: gửi menu bánh đang có hôm nay
-Sửa: Gửi tin Facebook, Instagram nhanh hơn, tin khách mới hiện sau khoảng 3 giây, mở thông tin khách nhanh hơn. | Chat tư vấn khách: xem lại đơn đã đặt và tiền của đơn
-Mới: Nhóm chat trên Zalo của tiệm vào app, có tên từng người nhắn. | Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm
-Việc Sales / Quầy: Nhóm nội bộ hiện lên thì bấm Việc khác, Không phải khách một lần. | Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm
+Sửa: Thẻ Tạo đơn tự điền tên người đặt kèm Anh, Chị. | Madeleine: tên người đặt tự điền kèm cách xưng hô
+Sửa: Đơn chốt từ chat tự vào cột Đã đặt của Kiểm bánh, khỏi trừ tay. | Madeleine: đơn Tạm giữ bánh cho khách
+Mới: Khách hỏi còn bánh gì thì bấm Gửi menu, máy soạn sẵn tên, cỡ, giá bánh đang có theo Kiểm bánh. | Madeleine: gửi menu bánh đang có hôm nay
+Sửa: Gửi tin Facebook, Instagram nhanh hơn, tin khách mới hiện sau khoảng 3 giây, mở thông tin khách nhanh hơn. | Madeleine: xem lại đơn đã đặt và tiền của đơn
+Mới: Nhóm chat trên Zalo của tiệm vào app, có tên từng người nhắn. | Madeleine: tin nhắn Zalo cá nhân của tiệm
+Việc Sales / Quầy: Nhóm nội bộ hiện lên thì bấm Việc khác, Không phải khách một lần. | Madeleine: tin nhắn Zalo cá nhân của tiệm
 
 ## v1080
-- Chat tư vấn khách: tên, ảnh, giới tính, ngày sinh của khách
-Sửa: Khách mới nhắn qua Facebook hiện lại tên và ảnh thật, không còn "Khách Facebook". Tên hiện sau khoảng một tới hai phút. | Chat tư vấn khách: tên, ảnh, giới tính, ngày sinh của khách
+- Madeleine: tên, ảnh, giới tính, ngày sinh của khách
+Sửa: Khách mới nhắn qua Facebook hiện lại tên và ảnh thật, không còn "Khách Facebook". Tên hiện sau khoảng một tới hai phút. | Madeleine: tên, ảnh, giới tính, ngày sinh của khách
 
 ## v1079
 - Thông báo khi nhân viên vào ca, ra ca
@@ -376,8 +381,8 @@ Việc Bếp / Kho: Bill có dải KHÔNG BÁN thì để bánh lại kho thành
 ## v1072
 - Biết khách đã xem tin nhắn của tiệm
 Mới: Dưới tin tiệm gửi có chữ "Khách đã xem" với khách nhắn Instagram, WhatsApp, Zalo OA. | Biết khách đã xem tin nhắn của tiệm
-- Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
-Sửa: Gõ trả lời khách trên iPhone thì tên khách và hàng nút đầu màn đứng yên, ô trả lời nằm sát bàn phím; chat ít tin thì ô trả lời vẫn sát đáy màn. | Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
+- Madeleine: trả lời tin Facebook, Instagram, Zalo, WhatsApp
+Sửa: Gõ trả lời khách trên iPhone thì tên khách và hàng nút đầu màn đứng yên, ô trả lời nằm sát bàn phím; chat ít tin thì ô trả lời vẫn sát đáy màn. | Madeleine: trả lời tin Facebook, Instagram, Zalo, WhatsApp
 
 ## v1071
 - Nhóm Zalo nội bộ bớt tin: tin nào còn báo nhóm
@@ -408,9 +413,9 @@ Mới: Báo cáo có Bộ hồ sơ chứng từ: chọn tháng rồi tải mọi
 Việc Kế toán / Thu mua: Đầu mỗi tháng, kế toán trưởng vào Báo cáo, Bộ hồ sơ chứng từ, tải bộ của tháng trước rồi chép vào nơi sao lưu. | Tải bộ hồ sơ chứng từ của tháng để sao lưu
 
 ## v1066
-- Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm
-Mới: Khách nhắn Zalo cá nhân của tiệm cũng vào Chat tư vấn khách, trả lời ngay trong app. Nhóm chat và nhân viên không đưa vào. | Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm
-Việc Sales / Quầy: Khách nhắn Zalo riêng của mình thì mời khách nhắn qua số Zalo của tiệm. Người không mua bánh thì bấm Việc khác, Không phải khách. | Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm
+- Madeleine: tin nhắn Zalo cá nhân của tiệm
+Mới: Khách nhắn Zalo cá nhân của tiệm cũng vào Chat tư vấn khách, trả lời ngay trong app. Nhóm chat và nhân viên không đưa vào. | Madeleine: tin nhắn Zalo cá nhân của tiệm
+Việc Sales / Quầy: Khách nhắn Zalo riêng của mình thì mời khách nhắn qua số Zalo của tiệm. Người không mua bánh thì bấm Việc khác, Không phải khách. | Madeleine: tin nhắn Zalo cá nhân của tiệm
 
 ## v1064
 - Không đổi thao tác: email mã đăng nhập Cổng nhà cung cấp mang banner "Đăng nhập cổng nhà cung cấp", email trả lời đơn mua mang banner "Đơn mua hàng"; tổng hoá đơn chưa trả cộng đủ khi nhà cung cấp có trên 1.000 hoá đơn
@@ -435,15 +440,15 @@ Mới: Nhà cung cấp đính kèm biên bản đối chiếu PDF ngay khi báo 
 Việc Kế toán / Thu mua: Đơn có nhãn Cần trả lời nhà cung cấp thì mở ra bấm Đồng ý hoặc Không đồng ý. | Nhà cung cấp nhận đơn, xin đổi ngày, báo thiếu món trên Cổng nhà cung cấp
 
 ## v1060
-- Chat tư vấn khách: khách nhắn nhiều kênh chung một khung chat
-- Chat tư vấn khách: khách chờ tiếp theo, gõ / ra câu mẫu
-- Chat tư vấn khách: lên đơn và gửi QR thanh toán
-- Chat tư vấn khách: tin tự động gửi khách và mời đánh giá Google
+- Madeleine: khách nhắn nhiều kênh chung một khung chat
+- Madeleine: khách chờ tiếp theo, gõ / ra câu mẫu
+- Madeleine: lên đơn và gửi QR thanh toán
+- Madeleine: tin tự động gửi khách và mời đánh giá Google
 
 ## v1059
 - Bật thông báo trên điện thoại
-- Chat tư vấn khách: báo Sales khi khách nhắn, gửi lại tin hỏng, tự xếp loại
-- Chat tư vấn khách: công ty hay xuất hoá đơn của khách
+- Madeleine: báo Sales khi khách nhắn, gửi lại tin hỏng, tự xếp loại
+- Madeleine: công ty hay xuất hoá đơn của khách
 
 ## v1058
 - Soạn đơn mua từ báo giá
@@ -614,8 +619,8 @@ Mới: Mỗi đêm 00:15 máy tự gửi phiếu xin Kho tổng 307 chuyển đ�
 Việc Bếp / Kho: Kho mở Việc cần làm, soạn và ghi sổ theo đúng phiếu máy gửi, đừng lập phiếu chuyển riêng. Bếp nhận tin món để riêng thì sửa theo chỗ ghi trong tin. | Xin chuyển nguyên liệu từ kho tổng về bếp
 
 ## v1032
-- Nối tin Facebook, Instagram, Zalo vào Chat tư vấn khách
-Mới: Lưu cài đặt lưu luôn công tắc Kết nối kênh; tin Pancake (liên kết, trả lời story) hiện đúng chữ kèm nút Mở; hết lặp "Bạn: Bạn:". | Nối tin Facebook, Instagram, Zalo vào Chat tư vấn khách
+- Nối tin Facebook, Instagram, Zalo vào Madeleine
+Mới: Lưu cài đặt lưu luôn công tắc Kết nối kênh; tin Pancake (liên kết, trả lời story) hiện đúng chữ kèm nút Mở; hết lặp "Bạn: Bạn:". | Nối tin Facebook, Instagram, Zalo vào Madeleine
 
 ## v1031
 - Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
@@ -656,10 +661,10 @@ Việc Bếp / Kho: Kho chuyển hộp, túi từ Kho tổng 307 sang kho Sales 
 Mới: Ô chọn mã hàng trên Desk (công thức, phiếu kho, đơn mua, hoá đơn) tìm theo từng chữ, không cần liền nhau, không cần dấu; gõ "pitaschio s" vẫn ra Pistachio sponge. | Tìm mã hàng trong ô chọn: gõ vài chữ đầu
 
 ## v1025
-- Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
-- Chat tư vấn khách: loại chat, Gợi ý cho Sales và tự điền nháp đơn
-Mới: Chat tư vấn khách xếp tin mới nhất luôn trên cùng; khiếu nại không còn đứng đầu, vẫn có nhãn đỏ. | Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
-Việc Sales / Quầy: Muốn xem hết khiếu nại chưa xong thì bấm Loại chat, chọn Khiếu nại. | Chat tư vấn khách: loại chat, Gợi ý cho Sales và tự điền nháp đơn
+- Madeleine: trả lời tin Facebook, Instagram, Zalo, WhatsApp
+- Madeleine: loại chat, Gợi ý cho Sales và tự điền nháp đơn
+Mới: Chat tư vấn khách xếp tin mới nhất luôn trên cùng; khiếu nại không còn đứng đầu, vẫn có nhãn đỏ. | Madeleine: trả lời tin Facebook, Instagram, Zalo, WhatsApp
+Việc Sales / Quầy: Muốn xem hết khiếu nại chưa xong thì bấm Loại chat, chọn Khiếu nại. | Madeleine: loại chat, Gợi ý cho Sales và tự điền nháp đơn
 
 ## v1024
 - Khách của Sales trả tiền tại quầy
@@ -848,12 +853,12 @@ Việc Sales / Quầy: Gửi bánh cho khách thì mở bánh đó trên web, b�
 Việc Marketing: Ghi vị bánh (cherry, sô cô la, trà) vào mô tả bánh vì khách tìm được theo mô tả. | Khách tìm món toàn trang và chia sẻ đúng bánh
 
 ## v985
-- Chat tư vấn khách: tên, ảnh, giới tính, ngày sinh của khách
+- Madeleine: tên, ảnh, giới tính, ngày sinh của khách
 - Nhận tin Facebook, Instagram, TikTok qua Pancake
-Mới: Chat tư vấn khách hiện tên và ảnh thật của khách thay cho "Khách Facebook", thêm giới tính, ngày sinh khi khách có khai. | Chat tư vấn khách: tên, ảnh, giới tính, ngày sinh của khách
+Mới: Chat tư vấn khách hiện tên và ảnh thật của khách thay cho "Khách Facebook", thêm giới tính, ngày sinh khi khách có khai. | Madeleine: tên, ảnh, giới tính, ngày sinh của khách
 Mới: Tin khách nhắn TikTok về chung Chat tư vấn khách, trả lời trong 48 giờ. Quản trị hệ thống khai mã trang và bật ở Kết nối kênh. | Nhận tin Facebook, Instagram, TikTok qua Pancake
 Mới: Tin khách nhắn Instagram đã vào Chat tư vấn khách, trước đó bị kẹt không ghi được. | Nhận tin Facebook, Instagram, TikTok qua Pancake
-Việc Sales / Quầy: Mở Chat tư vấn khách, bấm tên khách để xem giới tính, ngày sinh; hỏi lại khách trước khi nhập ngày sinh vào hồ sơ. | Chat tư vấn khách: tên, ảnh, giới tính, ngày sinh của khách
+Việc Sales / Quầy: Mở Chat tư vấn khách, bấm tên khách để xem giới tính, ngày sinh; hỏi lại khách trước khi nhập ngày sinh vào hồ sơ. | Madeleine: tên, ảnh, giới tính, ngày sinh của khách
 
 ## v984
 - Hỏi bot Zalo cách dùng app, gửi ảnh màn hình
@@ -1524,7 +1529,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Lô chi MB cho hồ sơ TK công ty và hoàn ứng
 
 ## v816
-- Chat tư vấn khách: trợ lý đọc tư liệu mới, học câu mẫu Sales
+- Madeleine: trợ lý đọc tư liệu mới, học câu mẫu Sales
 - Câu mẫu trợ lý: duyệt, rút từ hội thoại cũ, mở chủ đề tự gửi
 - Bộ đề trợ lý: chấm 60 câu, so mô hình Muse Ember
 
@@ -1547,7 +1552,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Đặt bánh web cho khách tại quầy: Trả tại cửa hàng
 
 ## v809
-- Chat tư vấn khách: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
+- Madeleine: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
 
 ## v808
 - Cà thẻ tại quầy cho bill còn nợ
@@ -1606,13 +1611,13 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Hoàn thiện hồ sơ nhân sự của người mới
 
 ## v791
-- Chat tư vấn khách: Đổi món và gợi ý theo đúng ý khách
+- Madeleine: Đổi món và gợi ý theo đúng ý khách
 
 ## v790
-- Chat tư vấn khách: form và Gửi món chỉ có món bán lẻ
+- Madeleine: form và Gửi món chỉ có món bán lẻ
 
 ## v789
-- Chat tư vấn khách: đơn huỷ trên Pancake tự báo Đã huỷ
+- Madeleine: đơn huỷ trên Pancake tự báo Đã huỷ
 
 ## v788
 - Không đổi thao tác: nút Chấm công lớn đầu phân hệ Nhân sự đổi sang nền xanh ngọc sáng, đồng hồ nằm đúng giữa vòng tròn
@@ -1635,10 +1640,10 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Không đổi thao tác: Chat tư vấn khách xếp chat khách mới nhắn (trợ lý chưa xếp loại) lên đầu danh sách như trước bản v782; Khiếu nại đang chờ trả lời vẫn trên cùng
 
 ## v782
-- Chat tư vấn khách: loại chat, Gợi ý cho Sales và tự điền nháp đơn
+- Madeleine: loại chat, Gợi ý cho Sales và tự điền nháp đơn
 
 ## v781
-- Chat tư vấn khách: sửa đơn đã lên, giữ mã đơn
+- Madeleine: sửa đơn đã lên, giữ mã đơn
 
 ## v780
 - Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô
@@ -1647,7 +1652,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Không đổi thao tác: đăng bài, WhatsApp, Chat tư vấn khách, gửi đơn thật và chi phí quảng cáo gọi Meta bằng Graph API v25.0 (v21.0 bị Meta tắt ngày 21/01/2027)
 
 ## v778
-- Chat tư vấn khách: lên đơn thẳng vào ERP, mã đơn VGB
+- Madeleine: lên đơn thẳng vào ERP, mã đơn VGB
 
 ## v777
 - Chưa ưng chữ AI: Sửa bằng AI theo góp ý, đổi câu mở bài, sửa giọng văn
@@ -1657,7 +1662,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Giám đốc sửa nội dung gốc bài đăng: chép xuống các kênh và báo người gửi
 
 ## v775
-- Chat tư vấn khách: nối hồ sơ khách và tự nối khi trùng số WhatsApp
+- Madeleine: nối hồ sơ khách và tự nối khi trùng số WhatsApp
 
 ## v774
 - Tin tự động: Zalo không gửi được thì gửi WhatsApp
@@ -1686,7 +1691,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Ưu đãi đơn đầu tiên trên web: bật, tắt, mức giảm, mã Zalo
 
 ## v766
-- Chat tư vấn khách: gửi món dạng thẻ có ảnh
+- Madeleine: gửi món dạng thẻ có ảnh
 
 ## v765
 - Đối soát beFood: tải tay Báo cáo kinh doanh
@@ -1704,35 +1709,35 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Không đổi thao tác: nút Đặt bàn, Khách sỉ, Thành viên trên đầu trang web khách không còn hiện vòng viền thứ hai khi rê chuột hay chọn bằng bàn phím.
 
 ## v761
-- Chat tư vấn khách: gửi form đặt bánh để khách tự điền
+- Madeleine: gửi form đặt bánh để khách tự điền
 
 ## v760
-- Chat tư vấn khách: Điền từ chat
+- Madeleine: Điền từ chat
 
 ## v759
 - Web đặt bánh: chọn ngày nhận trên lịch tháng
 
 ## v758
-- Chat tư vấn khách: xem lại đơn đã đặt và tiền của đơn
+- Madeleine: xem lại đơn đã đặt và tiền của đơn
 
 ## v757
-- Chat tư vấn khách: tin tự động gửi khách và mời đánh giá Google
+- Madeleine: tin tự động gửi khách và mời đánh giá Google
 
 ## v756
 - Ảnh bài đăng bị mờ: cỡ ảnh tối thiểu
 
 ## v755
-- Chat tư vấn khách: Điền từ chat
+- Madeleine: Điền từ chat
 
 ## v754
 - Việc của ca: xong việc mới được Ra ca
 - Công việc: theo dõi, chấm điểm, điểm tháng
 
 ## v753
-- Chat tư vấn khách: ô còn thiếu, địa chỉ gợi ý và sổ địa chỉ tự có
+- Madeleine: ô còn thiếu, địa chỉ gợi ý và sổ địa chỉ tự có
 
 ## v752
-- Chat tư vấn khách: lên đơn thẳng vào ERP, mã đơn VGB
+- Madeleine: lên đơn thẳng vào ERP, mã đơn VGB
 
 ## v751
 - Không đổi thao tác: ô tìm khách trên màn Tính tiền lại xổ danh sách khách ở giao diện mới (gõ tên, mã khách, MST hay số điện thoại), báo rõ khi máy chủ lỗi; nút Lưu và Lưu và thêm khách tiếp theo trên phiếu Thêm khách nhận quà bấm được lại; nút Hoá đơn mới, Chốt ca trên danh sách hoá đơn bấm trúng biểu tượng cũng chạy.
@@ -1744,13 +1749,13 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Chấm công: vào ca, ra ca
 
 ## v749
-- Nối tin Facebook, Instagram, Zalo vào Chat tư vấn khách
+- Nối tin Facebook, Instagram, Zalo vào Madeleine
 
 ## v748
 - Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
 
 ## v747
-- Chat tư vấn khách: lên đơn thẳng vào ERP, mã đơn VGB
+- Madeleine: lên đơn thẳng vào ERP, mã đơn VGB
 
 ## v746
 - Cài đặt trợ lý (khoá, hạn mức lượt hỏi, mô hình AI)
@@ -1762,7 +1767,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Hoá đơn tách một món thành nhiều dòng
 
 ## v743
-- Nối tin Facebook, Instagram, Zalo vào Chat tư vấn khách
+- Nối tin Facebook, Instagram, Zalo vào Madeleine
 
 ## v741
 - Đề xuất onboard người mới và gửi Phòng Nhân sự
@@ -1772,7 +1777,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Không đổi thao tác: Chuyển lại tiền dư và Đối soát nhận khoản OnePay khách trả thẻ ngay trên web (bảng kê mang mã đơn web), cùng nút, cùng màn.
 
 ## v739
-- Nối tin Facebook, Instagram, Zalo vào Chat tư vấn khách
+- Nối tin Facebook, Instagram, Zalo vào Madeleine
 
 ## v738
 - Trang Thành viên, Đặt bàn, Ứng tuyển: giao diện theo trang chủ
@@ -1786,12 +1791,12 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Blog: viết, xem thử và đăng bài trong Biên tập web
 
 ## v735
-- Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
+- Madeleine: trả lời tin Facebook, Instagram, Zalo, WhatsApp
 
 ## v734
-- Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
-- Chat tư vấn khách: lên đơn và gửi QR thanh toán
-- Chat tư vấn khách: bật kênh và chọn cách trợ lý trả lời
+- Madeleine: trả lời tin Facebook, Instagram, Zalo, WhatsApp
+- Madeleine: lên đơn và gửi QR thanh toán
+- Madeleine: bật kênh và chọn cách trợ lý trả lời
 
 ## v733
 - Duyệt bút toán máy soạn cho tiền đối tác về
