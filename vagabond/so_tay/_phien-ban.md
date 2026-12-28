@@ -12,6 +12,15 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1163
+- Việc trên hệ thống trước khi Ra ca
+- Việc trên hệ thống: khoá, chỉ nhắc hay tắt từng việc
+Mới: Thẻ Việc của ca có thêm việc trên hệ thống, máy tự biết xong khi phiếu được xử lý. Chốt két, nhận hàng chuyển, kết thúc đơn đang giao phải xong mới Ra ca được. | Việc trên hệ thống trước khi Ra ca
+Mới: Thông báo Ra ca của quản lý có dòng Còn sót. Mỗi việc chọn được Khoá Ra ca, Chỉ nhắc hay Tắt. | Việc trên hệ thống: khoá, chỉ nhắc hay tắt từng việc
+Việc Bếp / Kho: Trước khi về, bấm vào các dòng còn số trong thẻ Việc của ca để đếm phiếu nhập, soạn hàng nơi khác yêu cầu, bấm Đã nhận với hàng chuyển tới. | Việc trên hệ thống trước khi Ra ca
+Việc Sales / Quầy: Người về sau cùng ở quầy phải chốt két, nhân viên giao hàng phải kết thúc đơn đang giao thì mới Ra ca được. | Việc trên hệ thống trước khi Ra ca
+Việc Kế toán / Thu mua: Thu mua xem dòng Đặt mua và theo đơn mua quá hẹn trước khi về. | Việc trên hệ thống trước khi Ra ca
+
 ## v1162
 - Đơn hàng: gợi ý sẵn người giao, hãng xe
 - Đơn hàng: nhắc gửi lại mã QR khi gần giờ giao

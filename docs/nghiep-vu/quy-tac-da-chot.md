@@ -391,6 +391,16 @@
   Không giữ người lại khi tắt Đếm hôm nay, ca của hôm qua, kho không có món đến hạn, tài khoản không có quyền đếm, hay máy đọc lỗi.
   Một nguồn: `kiem_ke.viec_dem_cua_toi`; chặn ở `cong_viec.kiem_ra_ca`; công tắc riêng `chan_dem`. Ca chốt: `thu_dem_chan_ra_ca_1146`.
 
+## Việc trên hệ thống trước khi Ra ca (anh Việt chốt 28/12/2026, v1163)
+- Nguyên văn: "Phải làm được việc trên hệ thống nữa. Và hệ thống phải là người giám sát nhân viên." Anh chọn "Cả 8 việc: khoá 3, nhắc 5".
+- Khoá Ra ca: chốt két, nhận hàng chuyển tới, kết thúc đơn đang giao. Chỉ nhắc: đếm phiếu nhập, soạn hàng, phiếu xuất nháp, khách chờ quá 2 giờ, đặt mua và đơn mua quá hẹn.
+- Máy tự biết xong từ phiếu. Không có nút tự bấm Đã xong ở bất cứ đường nào.
+- "Phần việc bắt buộc khi ra ca em nhớ cho công tắc để tắt nhé phòng mấy bạn khiếu nại": mọi việc giữ Ra ca phải có công tắc tắt riêng trong Cài đặt nhân sự, kèm ca kiểm tắt là hết giữ.
+- Kẹt thật thì báo lý do rồi vẫn Ra ca, điểm 0 tới khi quản lý chấp nhận. Máy đọc lỗi thì không giữ người lại.
+- Chỉ tính phiếu phát sinh từ lúc bật, không bắt gánh tồn cũ. Chốt két và khách chưa ai nhận là việc của người về sau cùng.
+- Bỏ việc Bếp ghi sản lượng (anh Việt 28/12/2026 18:09): tháng đầu nhập từ ảnh tờ giấy bếp, hết tháng hỏi lại.
+- Một nguồn: `viec_he_thong.py`; chặn ở `cong_viec.kiem_ra_ca`. Ca chốt: `thu_viec_he_thong_1163` (khung và bench).
+
 ## Số ở mọi ô điền có dấu ngăn cách (anh Việt chốt 23/12/2026, nhắc lại 27/12/2026, v1087)
 - Số thì luôn có dấu ngăn cách ở mọi ô điền, không chỉ ở chữ bên cạnh: 26.500, 1.234,5. Dấu chấm ngăn hàng nghìn, dấu phẩy là số lẻ, máy tự chấm khi gõ.
 - Làm ở lõi app, không sửa từng màn. Số điện thoại, mã xác nhận, số tài khoản, mã số thuế, số căn cước, năm thì để nguyên dãy số.
