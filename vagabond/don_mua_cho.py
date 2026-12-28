@@ -521,7 +521,29 @@ def mon_da_dat(ma_hang):
 	for ma, ds in theo.items():
 		ra[ma] = [{"don": x["don"], "ten_ncc": x["ten_ncc"], "hen": x["hen"], "con_lai": x["con_lai"], "dvt": x["dvt"],
 			"qua_hen": x["qua_hen"], "tre_ngay": x["tre_ngay"], "cau": dong_bao_bep(x)} for x in ds]
-	return {"mon": ra}
+	return {"mon": ra, "cho_mua": dang_cho_mua(ma_hang)}
+
+
+def dang_cho_mua(ma_hang):
+	"""v1148: {món: [phiếu xin đã gửi mà Thu mua chưa mua]}, để người xin sau thấy mà khỏi xin trùng.
+
+	Màn chỉ hiện dòng về đúng kho đang chọn. Phiếu hệ thống tự soạn không tính. Lỗi thì coi như không có,
+	không làm hỏng màn lập phiếu."""
+	if not ma_hang:
+		return {}
+	try:
+		from vagabond.gom_mua import dong_cho_gom
+
+		ra = {}
+		for d in dong_cho_gom(ma_hang):
+			if not int(d.get("may") or 0):
+				ra.setdefault(d["ma"], []).append({"phieu": d["phieu"], "kho": d.get("kho") or "", "bo_phan": d.get("bo_phan") or "",
+					"nguoi": d.get("nguoi") or "", "sl": round(_so(d["xin"]) / (_so(d.get("cf")) or 1), 6), "dvt": d.get("uom") or d.get("dvt") or "",
+					"tao": str(d.get("tao") or "")[:10]})
+		return ra
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "don_mua_cho: phiếu xin đang chờ mua")
+		return {}
 
 
 @frappe.whitelist(methods=["POST"])

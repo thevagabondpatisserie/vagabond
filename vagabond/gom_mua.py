@@ -95,6 +95,23 @@ def xep_dong(dong):
 	return sorted(dong or [], key=lambda x: (str(x.get("ngay") or "9"), x.get("phieu") or ""))
 
 
+def xin_trung(dong):
+	"""Các món được xin từ hai phiếu trở lên về cùng một kho, chưa phiếu nào mua. THUẦN.
+
+	Anh Việt chọn 28/12/2026 (chuyện bột tảo: phiếu cũ chưa mua, người khác xin lại, Thu mua chốt cả hai):
+	máy nhắc, Thu mua bấm chọn, không chặn và không tự bớt số. Phiếu hệ thống tự soạn không tính là người xin.
+	Trả {món: [[dòng phiếu xin, phiếu lập trước đứng trước]]}."""
+	theo = {}
+	for d in dong or []:
+		if not cint(d.get("may")):
+			theo.setdefault((d["ma"], d.get("kho") or ""), []).append(d)
+	ra = {}
+	for (ma, _k), ds_ in theo.items():
+		if len({d.get("phieu") for d in ds_}) > 1:
+			ra.setdefault(ma, []).append(sorted(ds_, key=lambda d: (str(d.get("tao") or ""), str(d.get("phieu") or ""))))
+	return ra
+
+
 def gom(dong_yc, ncc_cua, boi_canh=None, gia=None, anh=None, ten_ncc=None, thue=None):
 	"""Dòng phiếu xin -> nhóm theo nhà cung cấp, mỗi nhóm cộng theo món. THUẦN.
 
@@ -114,16 +131,17 @@ def gom(dong_yc, ncc_cua, boi_canh=None, gia=None, anh=None, ten_ncc=None, thue=
 			"gia": flt(gia.get(d["ma"])), "thue": thue.get(d["ma"])})
 		m["xin"] = round(m["xin"] + flt(d.get("xin")), 6)
 		m["phieu"].append({"phieu": d.get("phieu"), "dong": d.get("ten"), "bo_phan": d.get("bo_phan") or "", "xin": flt(d.get("xin")),
-			"kho": ten_ngan_kho(d.get("kho")),
+			"kho": ten_ngan_kho(d.get("kho")), "nguoi": d.get("nguoi") or "", "tao": str(d.get("tao") or "")[:16],
 			"ngay": str(d.get("ngay") or ""), "may": cint(d.get("may")), "da_duyet": 1 if (d.get("nguoi_duyet") or "").strip() else 0})
 		if d.get("ngay") and (not m["ngay_can"] or str(d["ngay"]) < m["ngay_can"]):
 			m["ngay_can"] = str(d["ngay"])
 		g["so_phieu"].add(d.get("phieu"))
-	ra = []
+	ra, trung = [], xin_trung(dong_yc)
 	for ncc, g in nhom.items():
 		mon = sorted(g["mon"].values(), key=lambda x: x["ten"])
 		for m in mon:
 			m["mua"] = m["xin"]
+			m["trung"] = [[d.get("ten") for d in ds_] for ds_ in trung.get(m["ma"], [])]
 		ra.append({"ncc": ncc, "ten_ncc": g["ten_ncc"], "mon": mon, "so_mon": len(mon), "so_phieu": len(g["so_phieu"]),
 			"tien": round(sum(m["mua"] * m["gia"] for m in mon)),
 			"tien_thue": round(sum(m["mua"] * m["gia"] * flt(m.get("thue")) / 100 for m in mon))})
@@ -327,7 +345,8 @@ _PHIEU_SONG = "mr.material_request_type = 'Purchase' and mr.docstatus = 1 and mr
 _COT_DONG = """
 		select mri.name as ten, mri.parent as phieu, mri.item_code as ma, mri.item_name as ten_mon,
 			mri.qty, mri.ordered_qty, mri.conversion_factor as cf, mri.uom, mri.stock_uom as dvt,
-			mri.warehouse as kho, mri.schedule_date as ngay, mr.company as cong_ty,
+			mri.warehouse as kho, mri.schedule_date as ngay, mr.company as cong_ty, mr.creation as tao,
+			(select u.full_name from `tabUser` u where u.name = mr.owner) as nguoi,
 			mr.bo_phan_yeu_cau as bo_phan, mr.vgb_may_soan as may, mri.nguoi_duyet_dong as nguoi_duyet, mri.duyet_luc, mri.sl_duyet
 		from `tabMaterial Request Item` mri
 		join `tabMaterial Request` mr on mr.name = mri.parent
@@ -786,6 +805,40 @@ def tu_choi(ma, ly_do, dong=None, cho=None):
 	_ghi_duyet(theo, frappe.session.user, now_datetime(), ly, dau, {d["ten"]: flt(d.get("len_don")) for d in cac})
 	frappe.db.commit()
 	return {"ok": 1, "so_dong": len(cac), "xin": _so(sum(d["xin"] for d in cac)), "dvt": cac[0].get("dvt") or ""}
+
+
+@frappe.whitelist(methods=["POST"])
+def lay_phieu_moi(ma, cho):
+	"""Món được xin hai lần về cùng một kho: giữ phiếu lập sau cùng, các phiếu trước ghi từ chối kèm lý do.
+
+	`cho`: số chờ mua của ĐÚNG các dòng trong khung nhắc người bấm đang nhìn (xem `dung_man`). Phiếu nào là
+	phiếu mới do máy chủ tự xác định. Khoá phiếu giữ lại rồi mới ghi, để không từ chối phiếu cũ trong khi
+	phiếu mới vừa bị người khác huỷ hay mua mất."""
+	_kiem_quyen()
+	cac, loi = dung_man(dong_cho_gom([ma]), cho)
+	if loi:
+		frappe.throw(loi)
+	nhom = xin_trung(cac).get(ma) or []
+	if len(nhom) != 1 or len(nhom[0]) != len(cac):
+		frappe.throw("Các phiếu xin món này vừa đổi. Tải lại màn rồi chọn lại.")
+	moi = nhom[0][-1]["phieu"]
+	bo = [d for d in nhom[0] if d["phieu"] != moi]
+	giu = frappe.get_doc("Material Request", moi, for_update=True)
+	con = {r.name: r for r in giu.items}
+	for d in nhom[0]:
+		if d["phieu"] != moi:
+			continue
+		r = con.get(d["ten"])
+		if giu.docstatus != 1 or giu.status == "Stopped" or not r or flt(r.ordered_qty) > flt(d.get("len_don")) + EPS \
+				or _dau_duyet(r.get("nguoi_duyet_dong"), r.get("duyet_luc")) != _dau_duyet(d.get("nguoi_duyet"), d.get("duyet_luc")):
+			frappe.throw("Phiếu %s vừa có người xử lý. Tải lại màn rồi chọn lại." % moi)
+	theo = {}
+	for d in bo:
+		theo.setdefault(d["phieu"], {})[d["ten"]] = 0
+	_ghi_duyet(theo, frappe.session.user, now_datetime(), "Trùng với phiếu %s xin sau" % moi,
+		{d["ten"]: _dau_duyet(d.get("nguoi_duyet"), d.get("duyet_luc")) for d in bo}, {d["ten"]: flt(d.get("len_don")) for d in bo})
+	frappe.db.commit()
+	return {"ok": 1, "giu": moi, "bo": sorted(theo)}
 
 
 SO_NGAY_XEM_TU_CHOI = 3

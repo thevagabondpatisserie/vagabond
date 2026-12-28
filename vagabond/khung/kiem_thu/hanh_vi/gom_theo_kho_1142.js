@@ -18,12 +18,12 @@ function lay(dau, MA) {
 const mon = (ma, kho) => ({ ma, ten: 'Món ' + ma, dvt: 'Hộp', xin: 5, mua: 5, gia: 10, thue: 8, hang: [], hang_chon: -1,
   phieu: kho.map((k, i) => ({ phieu: 'P' + i, dong: ma + i, xin: 5, kho: k })) });
 function moi(nhom, tra) {
-  const g = { console, JSON, Math, Number, String, Object, Array, isNaN, GM: { d: { nhom: [nhom] }, sua: {}, hang: {}, dan: {}, dvm: {} }, poXem: null, poNhom: 'xong', poTim: 'cũ',
+  const g = { console, JSON, Math, Number, String, Object, Array, isNaN, GM: { d: { nhom: [nhom] }, sua: {}, hang: {}, dan: {}, dvm: {}, trung: {} }, poXem: null, poNhom: 'xong', poTim: 'cũ',
     hoi: '', mo: [], busy: () => 0, toast: () => 0, money: String, num: String, h: String, errMsg: e => { throw e; },
     confirmSheet: async (t, m) => { g.hoi = m; return true; }, api: async () => tra, go: f => g.mo.push(f), scrDonMua: 'DANH SÁCH', scrDonMuaXem: 'MỘT ĐƠN', scrGomMua: async () => 0 };
   vm.createContext(g);
   vm.runInContext(['function gmGiuSua', 'function gmSoMua', 'function gmTimHang', 'function gmPhan', 'function gmDongChot', 'function gmChoMua', 'function gmCacKho',
-    'function gmTienMon', 'function gmTien', 'function gmThue', 'async function gmChot'].map(t => lay(t, MA)).join('\n') + '\n' + lay('function pvRutGon', TAO), g);
+    'function gmTienMon', 'function gmTien', 'function gmThue', 'function gmDauTrung', 'function gmConTrung', 'async function gmChot'].map(t => lay(t, MA)).join('\n') + '\n' + lay('function pvRutGon', TAO), g);
   return g;
 }
 (async () => {

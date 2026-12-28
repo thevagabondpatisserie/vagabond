@@ -111,6 +111,19 @@ def _hai_dot():
 	la("huỷ đơn nối thẳng thì phần gộp còn nguyên", ([x[0] for x in _xem(w)[0]], _xem(w)[1]), ([48, 12], 36.0))
 
 
+@ca("v1148 thật: món xin hai lần, Lấy phiếu mới nhất thì phiếu cũ ghi từ chối kèm lý do, phiếu mới còn nguyên trong Gom")
+def _lay_moi():
+	w = _dung()
+	m = [x for g in gom_mua.ds()["nhom"] for x in g["mon"] if x["ma"] == w.ma][0]
+	la("máy nhắc, số mua không tự bớt", ([[p["phieu"] for p in m["phieu"] if p["dong"] in n] for n in m["trung"]], m["mua"]), ([sorted(d.name for d in w.mr)], 96.0))
+	frappe.db.set_value("Material Request", w.mr[1].name, "creation", add_days(frappe.utils.now_datetime(), 1), update_modified=False)
+	r = gom_mua.lay_phieu_moi(w.ma, json.dumps({d["ten"]: d["xin"] for d in gom_mua.dong_cho_gom([w.ma])}))
+	la("giữ phiếu sau", (r["giu"], r["bo"]), (w.mr[1].name, [w.mr[0].name]))
+	w.mr[0].reload()
+	la("phiếu cũ", (flt(w.mr[0].items[0].qty), flt(w.mr[0].items[0].sl_duyet), w.mr[0].items[0].ly_do_duyet), (48.0, 0.0, "Trùng với phiếu %s xin sau" % w.mr[1].name))
+	la("Gom còn đúng phiếu mới", [(d["phieu"], d["xin"]) for d in gom_mua.dong_cho_gom([w.ma])], [(w.mr[1].name, 48.0)])
+
+
 def nen_loi(viec):
 	frappe.db.savepoint("kt1148")
 	try:
