@@ -510,16 +510,19 @@ def _dau_duyet(nguoi, luc):
 	return "%s|%s" % (nguoi, str(luc or "")[:19]) if nguoi else ""
 
 
-def _ghi_duyet(dong_theo_phieu, nguoi, luc, ly_do_0, da_duyet=None, len_don=None):
+def _ghi_duyet(dong_theo_phieu, nguoi, luc, ly_do_0, da_duyet=None, len_don=None, doi_dvt=None):
 	"""Ghi phần duyệt lên từng phiếu xin, dùng đúng luật soát của màn Duyệt.
 
 	Số chốt là phần mua THÊM, nên số duyệt của dòng là lượng đã nằm trong đơn mua cộng số chốt.
-	len_don: {tên dòng: lượng đã nằm trong đơn mua lúc đọc danh sách, theo đơn vị kho}."""
+	len_don: {tên dòng: lượng đã nằm trong đơn mua lúc đọc danh sách, theo đơn vị kho}.
+	doi_dvt: {tên dòng: đơn vị mua} của dòng Thu mua đã xác nhận bộ phận gõ sai đơn vị: 3 ML sửa
+	thành 3 Chai ngay trên phiếu xin, giữ con số. Không sửa thì ERPNext chặn đơn mua 2.700 ML vì vượt
+	số xin 3 ML và đơn kẹt ở dạng nháp."""
 	from vagabond import duyet_ycmh as dy
 
 	for phieu, chia in dong_theo_phieu.items():
 		d = frappe.get_doc("Material Request", phieu, for_update=True)
-		vet = []
+		vet, doi = [], []
 		for r in d.items:
 			if r.name not in chia:
 				continue
@@ -531,6 +534,12 @@ def _ghi_duyet(dong_theo_phieu, nguoi, luc, ly_do_0, da_duyet=None, len_don=None
 			if flt(r.ordered_qty) > da_len + EPS:
 				frappe.throw("Dòng %s của phiếu %s vừa lên thêm đơn mua. Tải lại màn rồi chốt lại."
 					% (r.item_name or r.item_code, phieu))
+			y = (doi_dvt or {}).get(r.name)
+			if y and flt(chia[r.name]) > EPS:
+				doi.append(r.name)
+				vet.append("%s sửa đơn vị %s %s thành %s %s" % (r.item_name or r.item_code, dy._so(r.qty), r.uom, dy._so(r.qty), y["dvt"]))
+				# Dòng phiếu đã gửi không cho sửa đơn vị qua save(), nên ghi thẳng dòng đang khoá.
+				r.db_set({"uom": y["dvt"], "conversion_factor": y["he_so"], "stock_qty": flt(r.qty) * flt(y["he_so"])}, update_modified=False)
 			cf = flt(r.conversion_factor) or 1
 			sl_duyet = round((da_len + flt(chia[r.name])) / cf, 6)
 			# Bỏ phần còn lại của dòng đã mua một đợt cũng phải để lại lý do cho người xin.
@@ -547,6 +556,8 @@ def _ghi_duyet(dong_theo_phieu, nguoi, luc, ly_do_0, da_duyet=None, len_don=None
 			vet.append("%s xin %s, duyệt %s" % (r.item_name or r.item_code, dy._so(r.qty), dy._so(sl_duyet)))
 		d.flags.ignore_permissions = True
 		d.save()
+		if doi:
+			d.update_requested_qty(doi)
 		if vet:
 			dy._ghi_vet(phieu, "Gom yêu cầu mua: " + "; ".join(vet))
 
@@ -670,12 +681,16 @@ def chot(ncc, dong, ncc_chon=None, cho=None):
 	# v1143: món Thu mua đã bấm tính lại đơn vị thì chia theo số đúng của TỪNG phiếu, không dồn phần
 	# tăng vào phiếu cuối (3 ML về kho A, 3 Chai về kho B: mỗi kho phải nhận 3 Chai). Máy chủ tự tính lại.
 	tinh_lai = {str(x.get("ma") or "").strip() for x in goc or [] if (x or {}).get("theo_dvt")}
-	dung = {}
+	dung, doi_dvt = {}, {}
 	if tinh_lai:
 		from vagabond import don_vi_mua
 
 		goi_y = don_vi_mua.cua_mon(tinh_lai)
 		dung = {d["ten"]: don_vi_mua.so_dung(d, goi_y.get(d["ma"])) for d in dong if d["ma"] in tinh_lai}
+		doi_dvt = {d["ten"]: goi_y[d["ma"]] for d in dong if dung.get(d["ten"]) is not None}
+		for d in dong:
+			if d["ten"] in doi_dvt:
+				d.update(uom=doi_dvt[d["ten"]]["dvt"], cf=doi_dvt[d["ten"]]["he_so"])
 
 	chia = {}
 	theo_phieu = {}
@@ -703,7 +718,7 @@ def chot(ncc, dong, ncc_chon=None, cho=None):
 	cac_po = []
 	frappe.db.savepoint("gom_mua_chot")
 	try:
-		_ghi_duyet(theo_phieu, nguoi, luc, ly_do_0, da_duyet, len_don)
+		_ghi_duyet(theo_phieu, nguoi, luc, ly_do_0, da_duyet, len_don, doi_dvt)
 		if not theo_don:
 			frappe.db.commit()
 			return {"ok": 1, "don": "", "cac_don": [], "ghi_chu": "Đã ghi: mọi món nhóm này để 0, không lập đơn mua."}

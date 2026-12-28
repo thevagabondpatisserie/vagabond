@@ -70,15 +70,23 @@ def _chot_kho():
 	import unittest.mock as um
 
 	from vagabond.khung.kiem_thu.thu_ten_hang_ncc_991 import _chot as chot
+	from vagabond.khung.kiem_thu.thu_viec_tu_dong_646 import _Dong, _Phieu
+
+	kho_lai = []
 
 	# Phiếu 1 xin 5.000 ML về K1 mà đúng ra là 9.000, phiếu 2 xin đúng 1.000 ML về K2.
-	def kho(**k):
-		with um.patch.object(dv, "cua_mon", lambda ma: {}), um.patch.object(dv, "so_dung", lambda d, y: 9000.0 if d["ten"] == "r1" else None):
-			r, don, phieu = chot([dict(ma="KEM", sl=10000, **k)], kho=("K1", "K2"))
+	def kho(hop=False, **k):
+		with um.patch.object(dv, "cua_mon", lambda ma: {"KEM": {"dvt": "Bao", "he_so": 1800 if hop else 1.8}}), um.patch.object(dv, "so_dung", lambda d, y: 9000.0 if d["ten"] == "r1" else None), \
+				um.patch.object(_Dong, "db_set", lambda s, v, **k: s.update(v), create=True), \
+				um.patch.object(_Phieu, "update_requested_qty", lambda s, ten: kho_lai.append((s.name, ten)), create=True):
+			r, don, phieu = chot([dict(ma="KEM", sl=10000, **k)], kho=("K1", "K2"), hop=hop)
 		la("không lỗi", r.get("loi"), None)
-		return [(x.warehouse, x.qty) for d in don for x in d.items], [phieu[p].items[0].sl_duyet for p in ("YC-1", "YC-2")]
-	la("tính lại: mỗi kho đúng phần, số duyệt ghi đúng phiếu", kho(theo_dvt=1), ([("K1", 9000.0), ("K2", 1000.0)], [9000, 1000]))
-	la("chỉ gõ tăng số: phần dôi vào phiếu cuối như cũ", kho(), ([("K1", 5000.0), ("K2", 5000.0)], [5000, 5000]))
+		return ([(x.warehouse, x.qty * x.conversion_factor) for d in don for x in d.items], [phieu[p].items[0].sl_duyet for p in ("YC-1", "YC-2")],
+			[(phieu[p].items[0].get("uom"), phieu[p].items[0].get("stock_qty")) for p in ("YC-1", "YC-2")], don[0].items[0].uom)
+	la("tính lại: mỗi kho đúng phần, phiếu gõ sai được sửa đơn vị, giữ con số 5.000", kho(theo_dvt=1), ([("K1", 9000.0), ("K2", 1000.0)], [5000, 1000], [("Bao", 9000.0), (None, None)], "Bao"))
+	la("phiếu xin 5 Hộp đúng ra 5 Bao: đơn mua cũng ghi Bao", kho(hop=True, theo_dvt=1)[1:], ([5, 1], [("Bao", 9000.0), (None, None)], "Bao"))
+	la("số đang xin của kho tính lại đúng dòng vừa sửa", kho_lai, [("YC-1", ["r1"])] * 2)
+	la("chỉ gõ tăng số: phần dôi vào phiếu cuối như cũ", kho(), ([("K1", 5000.0), ("K2", 5000.0)], [5000, 5000], [(None, None)] * 2, "ML"))
 
 
 @ca("v1143 màn: món mới tự ra đơn vị mua, khối nhắc và câu hỏi khi xin 3 ML, nút tính lại ở Gom")

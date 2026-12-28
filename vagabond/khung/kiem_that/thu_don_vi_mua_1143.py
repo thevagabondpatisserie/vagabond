@@ -30,7 +30,7 @@ def _don_vi():
 	goc = mon.stock_uom
 	mon.append("uoms", {"uom": chai, "conversion_factor": 900})
 	mon.purchase_uom = None
-	_luu(mon)
+	mon.save(ignore_permissions=True)
 	_luu(frappe.get_doc({"doctype": "Item Price", "item_code": ma, "uom": goc, "price_list_rate": 100,
 		"price_list": frappe.db.get_single_value("Buying Settings", "buying_price_list")}))
 	mai = add_days(today(), 1)
@@ -48,12 +48,15 @@ def _don_vi():
 	la("Gom nhắc và tính lại", (m["don_vi_nho"]["dvt"], m["don_vi_nho"]["nen"], [p["phieu"] for p in m["don_vi_nho"]["phieu"]]), (chai, 5400.0, [mr.name]))
 
 	# Codex PR 1140: tính lại rồi chốt thì mỗi kho nhận đúng phần của phiếu xin về kho đó.
-	r = gom_mua.chot("", json.dumps([{"ma": ma, "sl": 5400, "theo_dvt": 1}]), ncc, cho={d["ten"]: d["xin"] for d in gom_mua.dong_cho_gom([ma])})
+	r = gom_mua.chot(ncc, json.dumps([{"ma": ma, "sl": 5400, "theo_dvt": 1}]), cho={d["ten"]: d["xin"] for d in gom_mua.dong_cho_gom([ma])})
 	don = [frappe.get_doc("Purchase Order", t) for t in r["cac_don"]]
 	nen._DA_TAO.extend(("Purchase Order", d.name) for d in don)
 	la("đơn đã xác nhận, không còn nháp (%s)" % r["ghi_chu"], (r["da_xac_nhan"], [d.docstatus for d in don]), (1, [1, 1]))
 	la("mỗi kho một đơn, 3 theo quy cách", sorted((d.warehouse, d.uom, flt(d.qty), flt(d.stock_qty)) for p in don for d in p.items),
 		sorted([(kho, chai, 3.0, 2700.0), (kho2, chai, 3.0, 2700.0)]))
-	la("tiền hàng bằng số kho nhân giá", [flt(d.amount) for p in don for d in p.items],
-		[flt(flt(d.stock_uom_rate) * 2700, 2) for p in don for d in p.items])
+	la("tiền hàng mỗi đơn 3 lần giá 90.000", [flt(d.amount) for p in don for d in p.items], [270000.0, 270000.0])
+	mr.reload()
+	la("phiếu xin sửa 3 đơn vị kho thành 3 theo quy cách, đặt đủ", [(d.uom, flt(d.qty), flt(d.stock_qty), flt(d.sl_duyet), flt(d.ordered_qty)) for d in mr.items],
+		[(chai, 3.0, 2700.0, 3.0, 2700.0)] * 2)
+	la("kho không còn treo số xin", [flt(frappe.db.get_value("Bin", {"item_code": ma, "warehouse": k}, "indented_qty")) for k in (kho, kho2)], [0.0, 0.0])
 	la("món hết chờ gom", gom_mua.dong_cho_gom([ma]), [])
