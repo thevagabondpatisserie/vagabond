@@ -158,7 +158,7 @@ Khuôn ba vế, tối đa hai câu:
 
 Giữ như AGENTS 2b.14: tiền có dấu chấm nghìn và chữ đ (120.000 đ), ngày dd/mm, giờ HH:MM, khối lượng qua hàm chung. Không dấu gạch dài.
 
-Số trong Ô GÕ cũng phải có dấu chấm hàng nghìn như chữ bên cạnh (24.000), dấu phẩy là số lẻ (7,5), máy tự chấm khi gõ (anh Việt 23/12/2026). Từ v1087 (anh Việt 27/12/2026: "số thì luôn luôn phải có dấu ngăn cách ở mọi ô điền") việc này nằm ở lõi app: ô có số lẻ khai `data-oso="1"`, ô tiền và số đếm khai `data-oso="tien"`, màn đọc và gán `value` như số thường. Dãy chữ số không phải con số (điện thoại, mã, số tài khoản, mã số thuế, năm) khai `data-khong-ngan="lý do"`. Ô cũ khai `class="tien"` hoặc `data-sl` vẫn chạy. Ca `thu_o_so_1085` chặn ô số chưa khai.
+Số trong Ô GÕ cũng phải có dấu chấm hàng nghìn như chữ bên cạnh (24.000), dấu phẩy là số lẻ (7,5), máy tự chấm khi gõ (anh Việt 23/12/2026). Từ v1087 (anh Việt 27/12/2026: "số thì luôn luôn phải có dấu ngăn cách ở mọi ô điền") việc này nằm ở lõi app: ô có số lẻ khai `data-oso="1"`, ô tiền và số đếm khai `data-oso="tien"`, màn đọc và gán `value` như số thường. Dãy chữ số không phải con số (điện thoại, mã, số tài khoản, mã số thuế, năm) khai `data-khong-ngan="lý do"`. Ô cũ khai `class="tien"` hoặc `data-sl` vẫn chạy. Ca `thu_o_so_1085` chặn ô số chưa khai. Hỏi một con số thì dùng ô số một dòng, gõ ngay trên dòng món nếu được, không mở hộp văn bản nhiều dòng (28/12/2026, ca `thu_hoi_so_1136`).
 
 ---
 

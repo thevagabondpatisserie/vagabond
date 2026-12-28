@@ -1392,6 +1392,8 @@ scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("v
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.thanh_toan_web.quet")
 # v684: tin Zalo xác nhận đơn web chờ giờ gửi (22h tới 6h) hay lần trước hỏng mạng.
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.tin_xac_nhan_don.quet")
+# v1141: đơn web đã phân công giao thì gửi người đặt tin Zalo kèm link theo dõi.
+scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.tin_giao_web.quet")
 # v638: đơn gọi món tại bàn chờ quá 10 phút không ai nhận thì chuyển Hết hạn.
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.goi_mon_ban.quet_het_han")
 
@@ -1575,6 +1577,8 @@ scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vaga
 scheduler_events.setdefault("cron", {}).setdefault("* * * * *", []).append("vagabond.chuong_chat.quet")
 # v1074 Món trên Grab, ShopeeFood: món vừa hết hoặc có lại ở Kiểm bánh thì báo Sales đang trong ca tắt, mở trên từng sàn.
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.nhac_mon_san.quet")
+# v1136 Tin tự động gửi khách: đơn chat đã phân công, đã gọi xe, đang chờ khách lấy mà chưa có tin thì máy tự gửi.
+scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.tin_tu_dong.quet_giao")
 # v811 Trợ lý trả lời khách: mỗi ngày câu trợ lý Sales sửa rồi gửi thành câu mẫu chờ duyệt.
 scheduler_events.setdefault("daily", []).append("vagabond.tro_ly_hoc.gom_cau_sua")
 
