@@ -468,6 +468,10 @@ def dung():
 	from vagabond import co_hoi
 
 	_dung_nhom(co_hoi.TRUONG_MOI, "co_hoi")
+	# v1127: ô hệ thống ghi lượt đọc đánh giá Google, đứng SAU nhóm cơ hội bán hàng.
+	from vagabond import danh_gia_google
+
+	_dung_nhom(danh_gia_google.TRUONG_MOI, "danh_gia_google")
 	# O ly do tra va anh hang loi tren phieu nhap mua tra lai.
 	from vagabond import tra_ncc
 
