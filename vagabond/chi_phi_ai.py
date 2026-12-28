@@ -130,7 +130,8 @@ def ghi(viec, mo_hinh, usage):
 			viec, mo_hinh, frappe.get_traceback()), gio=6, fr=frappe)
 
 
-TIEU_DE_SOT = "Chi phí AI: có lượt gọi chưa ghi vào sổ"
+# Đầu tiêu đề là tên mô-đun để màn Hôm nay xếp đúng nhóm; có trong loi_gian.TIEN_TO_GIAN và CHUYEN_LOI (Codex #1122).
+TIEU_DE_SOT = "chi_phi_ai: có lượt gọi chưa ghi vào sổ"
 
 
 def ghi_dong(viec, mo_hinh, usage, luc=None, nguoi=None):

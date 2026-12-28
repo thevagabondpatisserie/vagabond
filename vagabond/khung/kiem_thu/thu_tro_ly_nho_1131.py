@@ -12,6 +12,7 @@ Ca kiểm tầng khung:
 Dữ liệu giả cùng dạng, không đụng site.
 """
 
+import datetime as dt
 import json
 import os
 import subprocess
@@ -87,6 +88,15 @@ def _chi_phi_sot():
 		with um.patch.dict(C.frappe.flags, {"vagabond_kiem_that": 1}):
 			C.ghi("tra_loi_khach", "claude-haiku-5-5", {"input_tokens": 10})
 		la("ca bench: không ghi Error Log", ghi, [])
+	# Codex #1122 vòng 6: dòng giãn (một dòng mỗi 6 giờ, nên chỉ 4 dòng một ngày) vẫn phải hiện trên màn Hôm nay.
+	from vagabond import suc_khoe_thuan as S
+
+	lan = dt.datetime(2099, 3, 1, 8, 0)
+	g = S.gom_loi_lap([(C.TIEU_DE_SOT, lan + dt.timedelta(hours=6 * i)) for i in range(4)])
+	la("4 dòng trong 24 giờ: thành một nhóm lỗi lặp", sorted(g), ["chi_phi_ai"])
+	muc, anh, viec = S.loi_lap("chi_phi_ai", g["chi_phi_ai"]) if g.get("chi_phi_ai") else (None, "", "")
+	la("mức Ảnh hưởng bộ phận, nói rõ chuyện", (muc, "sổ Chi phí AI" in anh, "(4 lần)" in anh), (S.VUA, True, True))
+	dung("có việc cần làm cho kỹ thuật", "Kỹ thuật" in viec)
 
 
 @ca("v1131 màn Chat tư vấn khách chạy thật trong node: chèn câu Gợi ý rồi Gửi thì báo goi_y=1 (kể cả ô soạn vẽ lại giữa chừng); gõ tay, Bỏ, nháp trợ lý thì không; ô khoá vẫn báo như cũ")
