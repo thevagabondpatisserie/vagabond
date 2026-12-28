@@ -57,10 +57,17 @@ Bốn điểm này là một lỗi: chứng từ vào sổ sau lần đếm, tro
 | Trừ bù và hoá đơn tự trừ kho | ngày bán gốc |
 | Máy ghi sản xuất ban đêm (#1167) | ngày làm bánh |
 | Duyệt phần giao dư | lúc nhận chuyến hàng |
-| Phiếu nhập nháp ghi sổ sau | lúc Kho bấm nhận với số thực nhận, không phải lúc soạn nháp: nháp có thể soạn trước khi hàng về |
-| Phiếu tự trả phần nhận thiếu | lúc chuyến hàng giao tới, xét riêng từng kho |
+| Phiếu nhập nháp ghi sổ sau | lúc hàng thật sự vào kho. Không lấy lúc soạn nháp (có thể trước khi hàng về), cũng không lấy lúc bấm nhận (có thể sau khi đã đếm) |
+| Phiếu tự trả phần nhận thiếu | kho nhận: lúc hàng tới. Kho đi: lúc lập phiếu chuyển, vì phần thiếu có thể chưa từng rời kho |
 
-Phiếu có hai kho thì xét từng phía. Ví dụ giao 10 thực nhận 8, cửa hàng kiểm kê chốt 8 rồi mới khai thiếu 2: kho cửa hàng giữ 8, còn kho đi chưa kiểm kê thì vẫn cộng lại 2. Cả hai kho đã đếm thì cả hai giữ nguyên. Ca kiểm phải có đủ: chỉ kho nhận đã đếm, chỉ kho đi đã đếm, cả hai, không kho nào.
+Phiếu có hai kho thì xét từng phía. Ví dụ giao 10 thực nhận 8, cửa hàng kiểm kê chốt 8 rồi mới khai thiếu 2: kho cửa hàng giữ 8. Kho đi có 20, phiếu chuyển 10 lập lúc 08:00 mà chỉ 8 món rời kho, đếm lúc 09:00 ra 12: giữ 12, không cộng lại 2. Kho đi chưa đếm lại sau 08:00 thì cộng lại 2. Phần thiếu thất lạc trên đường, hoặc sau này mới tìm thấy, không phải ca này: thủ kho đối chiếu.
+
+Khi có lần đếm nằm giữa lúc soạn phiếu và lúc bấm nhận thì máy không tự suy. Màn nhận hỏi đúng một câu: "Lần đếm lúc 10:00 đã gồm hàng này chưa?" với hai nút Đã gồm, Chưa gồm. Chưa trả lời thì vẫn nhận được hàng, phiếu vào việc chờ đối chiếu của thủ kho. Không có lần đếm nào ở giữa thì không hỏi.
+
+Ca kiểm phải có đủ, kèm đối chiếu sổ cái và gửi lại lần hai:
+- phiếu trả thiếu: chỉ kho nhận đã đếm, chỉ kho đi đã đếm, cả hai, không kho nào;
+- hàng về 09:00, đếm 10:00 đã gồm, bấm nhận 11:00: tồn không cộng thêm;
+- đếm 10:00, hàng về 10:30, bấm nhận 11:00: tồn cộng đủ.
 
 Hàng di chuyển trước mốc đếm thì số lượng tồn không được đổi thêm. Phần tiền (giá vốn, công nợ nhà cung cấp) vẫn phải ghi đúng, và cách ghi phải có ca bench đối chiếu sổ cái trước khi dùng. Cùng ngày với lần đếm thì so theo giờ; chứng từ không có giờ thì máy nêu ra để người xem, không tự đoán.
 
@@ -80,4 +87,4 @@ Hàng di chuyển trước mốc đếm thì số lượng tồn không được
 
 ## Codex soi (28/12/2026)
 
-Năm góp ý, đã đối chiếu với mã, đều đúng và đã đưa vào X3, X4, X5, X6, X8. Vòng 2 thêm X16, X17. Vòng 3 sửa bảng mốc đếm: giờ nhận thật của phiếu nhập nháp, và phiếu tự trả phần thiếu xét riêng từng kho. Tất cả đã đối chiếu với mã và đều đúng.
+Năm góp ý, đã đối chiếu với mã, đều đúng và đã đưa vào X3, X4, X5, X6, X8. Vòng 2 thêm X16, X17. Vòng 3 sửa bảng mốc đếm: giờ nhận thật của phiếu nhập nháp, và phiếu tự trả phần thiếu xét riêng từng kho. Tất cả đã đối chiếu với mã và đều đúng. Bản rà QA thêm hai ca phản ví dụ về giờ bấm nhận và mốc của kho đi, đã đưa vào bảng.
