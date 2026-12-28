@@ -334,7 +334,7 @@ Dưới mỗi món ghi sẵn hãng của lần mua gần nhất: tên hàng, quy
 
 **Các bước**
 1. Đúng hãng rồi thì không bấm gì, chốt đơn như thường.
-2. Muốn hãng khác: bấm [[Đổi]], chọn tên hàng.
+2. Muốn hãng khác: bấm [[Đổi]], chọn tên hàng. Không muốn ghi hãng nào: chọn [[Không ghi tên hàng]].
 3. Mua hai hãng cùng lúc: bấm [[＋ Mua thêm hãng khác]], gõ số cho hãng thêm. Hãng đầu tự trừ còn lại.
 4. Hai hãng của hai nhà cung cấp thì máy lập hai đơn, hộp xác nhận ghi tên từng nhà.
 
@@ -350,6 +350,30 @@ Dưới mỗi món ghi sẵn hãng của lần mua gần nhất: tên hàng, quy
 - Bản in đơn đặt hàng gửi nhà cung cấp ghi tên hàng ngay dưới tên món. Kho thấy cùng tên đó khi nhận.
 - Số mua không chẵn hộp của hãng đã chọn thì đơn ghi theo gram hoặc ml, không ghi số hộp lẻ của cỡ khác.
 - Tên hàng lấy từ hoá đơn mua đã ghi sổ và tên trên hoá đơn đã gắn món. Hãng chưa mua lần nào thì chưa có: lần đầu ghi hãng vào ghi chú của đơn, lần sau máy tự có.
+
+## Sửa giá mua, tên hàng trước và sau khi chốt đơn
+Từ khoá: sửa giá đơn mua, sai giá, sai tên hàng, khác hạng, giá mua khác lần trước, đơn đã xác nhận, đổi giá PO
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Gom yêu cầu mua (/gom-yeu-cau-mua), Đơn mua hàng (/don-mua-hang) | [[Sửa giá]], [[Sửa]] |
+
+Máy điền giá, tên hàng của lần mua gần nhất. Khác thực tế thì sửa ngay trên màn.
+
+**Trước khi chốt, ở Gom yêu cầu mua**
+1. Bấm [[Sửa giá]] dưới tên món.
+2. Gõ giá chưa VAT theo đơn vị ghi trên hộp (Kg, Hộp), bấm [[Lưu]]. Đơn ghi theo giá vừa gõ.
+
+**Đơn đã xác nhận, hàng chưa về**
+1. Mở Đơn mua hàng, bấm vào đơn, bấm [[Sửa]] ở dòng hàng.
+2. Sửa giá, hoặc bấm [[Đổi]] để chọn tên hàng, rồi bấm [[Lưu]]. Tiền hàng, thuế, tổng tự tính lại.
+3. Đơn đã gửi nhà cung cấp thì gửi lại bản mới.
+
+**Lưu ý**
+- Đơn có phiếu nhập, hoá đơn hay phiếu trả trước, kể cả phiếu nháp, thì không còn nút [[Sửa]]. Cần đổi thì báo Kế toán.
+- Tên hàng ghi hạng khác hạng của món (món F50 mà tên ghi MK4) thì máy không tự điền, có dòng cam nhắc. Đúng ý thì vẫn chọn được.
+- Tên từng gắn nhầm món: máy theo món đã chọn trên hoá đơn ghi sổ gần nhất.
+- Mỗi lần sửa có ghi chú trên đơn: ai sửa, giá cũ, giá mới.
 
 ## Kế hoạch mua hàng cho bánh theo mùa
 Từ khoá: kế hoạch mua hàng, bánh mùa, bánh Tết, nguyên liệu cần mua, bán thành phẩm làm thêm, purchase plan

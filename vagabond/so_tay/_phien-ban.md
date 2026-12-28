@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1164
+- Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
+- Sửa giá mua, tên hàng trước và sau khi chốt đơn
+Mới: Gom yêu cầu mua không còn lấy tên và giá của hàng khác hạng cho món đang mua. Thu mua sửa được giá, bỏ được tên hàng trước khi chốt. | Sửa giá mua, tên hàng trước và sau khi chốt đơn
+Mới: Đơn mua đã xác nhận mà hàng chưa về thì Thu mua sửa được giá, tên hàng ngay trên đơn. | Sửa giá mua, tên hàng trước và sau khi chốt đơn
+Việc Kế toán / Thu mua: Thấy dòng cam nhắc hạng khác ở Gom yêu cầu mua thì kiểm tên hàng và giá trước khi bấm Chốt đơn. | Sửa giá mua, tên hàng trước và sau khi chốt đơn
+
 ## v1163
 - Việc trên hệ thống trước khi Ra ca
 - Việc trên hệ thống: khoá, chỉ nhắc hay tắt từng việc
