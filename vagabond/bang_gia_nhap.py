@@ -66,6 +66,8 @@ BO_KHONG_MA = "khong_ma_hang"
 BO_GIA_KHONG = "gia_khong"
 BO_KHONG_DON_VI = "khong_don_vi"
 BO_DON_VI_CHUA_KHAI = "don_vi_chua_khai"
+# Tên hàng trên hoá đơn ghi hạng khác hạng của món: giá đó không phải giá của món này.
+BO_KHAC_HANG = "khac_hang"
 
 
 def ly_do_bo_qua(ma_hang, dvt_dong, he_so_dong, gia, dvt_ncc=""):
@@ -134,9 +136,11 @@ def _chay(doc):
 	ngay = str(doc.get("posting_date") or nowdate())
 	so_hd = (doc.get("bill_no") or "").strip()
 	kq = {"sua": 0, "them": 0, "giu_nguyen": 0, "bo_qua": {}}
+	from vagabond import ten_hang_ncc
+	mon = ten_hang_ncc.ten_de_so([d.get("item_code") for d in doc.get("items") or [] if d.get("ten_hang_ncc")])
 	for d in doc.get("items") or []:
 		dvt_ncc = dvt_mua.dvt_tren_hoa_don(d.get("description"))
-		vi_sao = ly_do_bo_qua(
+		vi_sao = BO_KHAC_HANG if ten_hang_ncc.khac_hang(mon.get(d.get("item_code")), d.get("ten_hang_ncc")) else ly_do_bo_qua(
 			d.get("item_code"), d.get("uom"), d.get("conversion_factor"),
 			d.get("rate"), dvt_ncc,
 		)

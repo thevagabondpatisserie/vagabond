@@ -60,6 +60,17 @@ def _vua_chon_mon(doc):
     return bool(callable(doi) and doi('item_code'))
 
 
+def _nhac_khac_hang(ma, ten):
+    """Tên hàng ghi hạng khác hạng của món thì nhắc lúc nối, không chặn (matcha 28/12/2026)."""
+    from vagabond import ten_hang_ncc
+    if not any(ten_hang_ncc.dau_hang(ten)):
+        return
+    if ten_hang_ncc.khac_hang(ten_hang_ncc.ten_de_so([ma]).get(ma), ten):
+        frappe.msgprint('Tên hàng "%s" ghi hạng khác với món %s. Kiểm lại món đã chọn; nối nhầm thì lần mua sau '
+                        'không có giá đúng của món này.' % (frappe.utils.escape_html(str(ten)), ma),
+                        title='Kiểm lại món đã nối', indicator='orange')
+
+
 def kiem(doc, method=None):
     doc.supplier_mst = (doc.get('supplier_mst') or '').strip().split('-')[0]
     ma = (doc.get('item_code') or '').strip()
@@ -68,6 +79,8 @@ def kiem(doc, method=None):
     if ma and _vua_chon_mon(doc) and _mon_tat(ma):
         frappe.throw('Món %s đã tắt (ngừng dùng), không ánh xạ vào được. '
                      'Chọn mã đang dùng thay cho món này.' % ma)
+    if ma and _vua_chon_mon(doc):
+        _nhac_khac_hang(ma, doc.get('ten_ncc'))
     uom = (doc.get(TRUONG) or '').strip()
     if not uom:
         return

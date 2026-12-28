@@ -23,7 +23,7 @@ function moi(nhom, tra) {
     confirmSheet: async (t, m) => { g.hoi = m; return true; }, api: async () => tra, go: f => g.mo.push(f), scrDonMua: 'DANH SÁCH', scrDonMuaXem: 'MỘT ĐƠN', scrGomMua: async () => 0 };
   vm.createContext(g);
   vm.runInContext(['function gmGiuSua', 'function gmSoMua', 'function gmTimHang', 'function gmPhan', 'function gmDongChot', 'function gmChoMua', 'function gmCacKho',
-    'function gmTienMon', 'function gmTien', 'function gmThue', 'function gmDauTrung', 'function gmConTrung', 'async function gmChot'].map(t => lay(t, MA)).join('\n') + '\n' + lay('function pvRutGon', TAO), g);
+    'function gmTienMon', 'function gmGiaPhan', 'function gmTien', 'function gmThue', 'function gmDauTrung', 'function gmConTrung', 'async function gmChot'].map(t => lay(t, MA)).join('\n') + '\n' + lay('function pvRutGon', TAO), g);
   return g;
 }
 (async () => {

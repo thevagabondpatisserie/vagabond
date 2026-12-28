@@ -17,7 +17,8 @@ KHÔNG điền, để nguyên 0 đ:
     thì hệ thống không điền lại;
   - giá lần trước lệch từ 10 lần so với giá mua đang khai: một trong hai đang
     sai đơn vị (giá cả gói ghi thành giá một gram), phải có người xem;
-  - món chưa mua lần nào trong một năm;
+  - món chưa mua lần nào trong một năm, hoặc các lần mua trước là hàng khác hạng
+    (món hạng F50 mà hoá đơn ghi MOK4, xem ten_hang_ncc.khac_hang);
   - thuế của đơn đã gồm trong giá (Codex #1008): giá trên hoá đơn trước là giá
     trước thuế, điền vào ô giá đã gồm thuế thì tiền hàng bị hụt mất phần thuế.
 Ba trường hợp cuối thì nhắc người lập. Không chặn lưu đơn.
@@ -57,8 +58,8 @@ def can_dien(r):
 def chon_lan(ds, ncc):
 	"""Lần mua gần nhất, ưu tiên cùng nhà cung cấp. THUẦN.
 
-	ds: [{ncc, ngay, luc, hd, gia}] giá theo một đơn vị kho."""
-	ds = [d for d in ds or [] if flt(d.get("gia")) > 0]
+	ds: [{ncc, ngay, luc, hd, gia, khac_hang}] giá theo một đơn vị kho. Lần mua hạng khác thì bỏ."""
+	ds = [d for d in ds or [] if flt(d.get("gia")) > 0 and not d.get("khac_hang")]
 	cung = [d for d in ds if ncc and d.get("ncc") == ncc]
 	return max(cung or ds, key=lambda d: (str(d.get("ngay")), str(d.get("luc"))), default=None)
 
@@ -92,15 +93,18 @@ def _so(v):
 
 def _lan_mua(ma, cong_ty):
 	"""Các lần mua đã ghi sổ của từng món: {mã: [{ncc, ngay, luc, hd, gia}]}."""
-	ra = {}
+	from vagabond import ten_hang_ncc
+
+	ra, mon = {}, ten_hang_ncc.ten_de_so(ma)
 	for r in frappe.db.sql(
-			"""select i.item_code, i.parent, i.stock_qty, i.base_net_amount, p.supplier, p.posting_date, p.creation
+			"""select i.item_code, i.ten_hang_ncc, i.parent, i.stock_qty, i.base_net_amount, p.supplier, p.posting_date, p.creation
 			from `tabPurchase Invoice Item` i join `tabPurchase Invoice` p on p.name = i.parent
 			where p.docstatus = 1 and p.is_return = 0 and p.company = %s and p.posting_date >= %s
 			and i.item_code in %s and i.stock_qty > 0 and i.base_net_amount > 0""",
 			(cong_ty, add_days(nowdate(), -SO_NGAY), tuple(ma)), as_dict=True):
 		ra.setdefault(r.item_code, []).append({"ncc": r.supplier, "ngay": r.posting_date, "luc": r.creation,
-			"hd": r.parent, "gia": flt(r.base_net_amount) / flt(r.stock_qty)})
+			"hd": r.parent, "gia": flt(r.base_net_amount) / flt(r.stock_qty),
+			"khac_hang": ten_hang_ncc.khac_hang(mon.get(r.item_code), r.ten_hang_ncc)})
 	return ra
 
 
@@ -155,8 +159,11 @@ def dien_gia_trong(doc, method=None):
 			continue
 		l = chon_lan(lan.get(r.item_code), doc.get("supplier"))
 		gia, vi_sao = tinh(l, (khai.get(r.item_code) or {}).get("gia"), _he_so(r))
+		khac = any(x.get("khac_hang") for x in lan.get(r.item_code) or [])
+		if khac and not l:
+			vi_sao = "các lần mua trước là hàng khác hạng"
 		if gia is None:
-			if l:
+			if l or khac:
 				r.price_list_rate = 0
 			chua.append((r, "%s: %s." % (ten, vi_sao)))
 			continue

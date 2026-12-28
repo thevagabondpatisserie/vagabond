@@ -224,7 +224,7 @@ def xem_po(name):
 				"thue": r.get(thue_don_mua.O_DONG) or "",
 			}
 		)
-	from vagabond import dat_san, hang_duoc_mua, ncc_tra_loi, nhan_du, ten_ho_so
+	from vagabond import dat_san, hang_duoc_mua, ncc_tra_loi, nhan_du, sua_don_mua, ten_ho_so
 
 	hang_duoc_mua.gan(mon)
 	pnk = frappe.get_all(
@@ -275,6 +275,8 @@ def xem_po(name):
 		"da_nhan": flt(d.per_received),
 		"da_hoa_don": flt(d.per_billed),
 		"mon": mon,
+		# Vì sao không sửa được giá, tên hàng trên đơn này; rỗng là sửa được (sua_don_mua.py).
+		"khoa_sua": sua_don_mua.khoa_vi(d),
 		"phieu_nhap": sorted({r.parent for r in pnk}),
 		"hoa_don": sorted({r.parent for r in hd}),
 		"ghi_chu": d.get("terms") or "",

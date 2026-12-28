@@ -549,3 +549,8 @@
 - Nguyên văn: "mục cần phân công e xin bao gồm các đơn chờ trả tiền luôn ạ để không bị miss đơn, cần phân công sẽ bao gồm tất cả đơn trong ngày luôn".
 - Trả tiền và phân công là hai việc riêng: đơn thiếu cả hai thì đếm và lọc ở cả hai ô; đã phân công mà tiền chưa về thì vẫn ở Chờ trả tiền. Một nguồn: `so_don_thuan.cac_o`, màn chỉ đọc `r.o`.
 - Đơn chưa phân công, còn 60 phút tới giờ thì máy báo điện thoại Sales trong ca, mỗi đơn một lần (`nhac_phan_cong`). Không vào nhóm Zalo, không tự phân công. Ca chốt `thu_can_phan_cong_1159` (khung và bench).
+
+## Tên, giá của hàng khác không chạy sang món đang mua (Thu mua báo, anh Việt giao "Sửa triệt để" 28/12/2026, v1164)
+- Tên hàng nhà cung cấp là món nào: ánh xạ hoá đơn điện tử và hoá đơn mua đã ghi sổ, bên nào mới hơn thì theo (`ten_hang_ncc.mon_theo_chung_tu`). Hệ thống vẫn không tự sửa ánh xạ.
+- Tên ghi hạng khác hạng của món (F50 và MOK4, số 8 và số 13, khác phần trăm) thì máy không tự điền tên, không lấy giá, không ghi vào Bảng giá nhập (`ten_hang_ncc.khac_hang`). Chỉ nhắc, người mua vẫn chọn được.
+- Đơn mua đã xác nhận mà chưa có phiếu nhập, hoá đơn, phiếu trả trước thì Thu mua sửa được giá, tên hàng (`sua_don_mua`). Ca chốt `thu_sai_hang_1164` (khung và bench).
