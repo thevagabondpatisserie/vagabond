@@ -278,13 +278,19 @@ GIONG_DUNG_LAI = 0.6
 TU_CHUNG_TOI_THIEU = 3
 # Từ đệm trong chữ KHÁCH gõ (bỏ dấu), không tính khi so câu. Đại từ khách gọi tiệm viết tách hai chữ cái để ca
 # thu_xung_ho (soi chuỗi hệ thống tự xưng) không nhầm đây là câu hệ thống nói.
-_TU_DEM = frozenset("a ah anh chi oi shop ben minh cho hoi voi nha nhe nhi e vay the la co khong ko k dc duoc "
+_TU_DEM = frozenset("a ah anh oi chi shop ben minh cho hoi voi nha nhe nhi e vay the la co khong ko k dc duoc "
 	"ha ho cua va thi ma".split() + ["e" + "m"])
 
 
 def tu_chinh(chu):
 	"""THUẦN: tập từ chính của một câu (bỏ dấu, bỏ từ đệm và xưng hô), để so hai câu hỏi."""
-	return {w for w in re.findall(r"[a-z0-9]+", t.bo_dau(chu)) if len(w) >= 2 and w not in _TU_DEM}
+	# Codex #1122: số giữ cả một chữ số (3 ngày khác 7 ngày).
+	return {w for w in re.findall(r"[a-z0-9]+", t.bo_dau(chu)) if (len(w) >= 2 or w.isdigit()) and w not in _TU_DEM}
+
+
+def so_trong(chu):
+	"""THUẦN: tập các số trong câu (số ngày, số lượng, cỡ bánh) để không dùng lại câu mẫu khi số khác."""
+	return set(re.findall(r"\d+", str(chu or "")))
 
 
 def do_giong(a, b):
@@ -296,7 +302,7 @@ def do_giong(a, b):
 	return chung / float(len(x | y)), chung
 
 
-_XUNG = re.compile(r"(?<![\w])(anh/chị|anh chị|anh|chị)(?![\w])", re.I)
+_XUNG = re.compile(r"(?<![\w])(anh\s*/?\s*chị|anh|chị)(?![\w])", re.I)
 
 
 def doi_xung(cau, xung):
@@ -332,7 +338,7 @@ def cau_dung_lai(hoi, so_tin_moi, ds, xung, ten_mon=()):
 
 	hoi: chữ tin khách cuối; so_tin_moi: số tin khách từ câu tiệm gửi cuối (chỉ dùng lại khi khách hỏi đúng một
 	câu); ds: [{name, chu_de, cau, cau_khach}] câu mẫu đã duyệt; xung: cách gọi khách (tin_tu_dong.xung_cua).
-	ten_mon: tên các món đang bán. Hai câu hỏi phải nhắc ĐÚNG cùng các món (hỏi Bûche thì không dùng câu trả
+	ten_mon: tên các món đang bán. Hai câu hỏi phải nhắc ĐÚNG cùng các món và cùng các số (Codex #1122) (hỏi Bûche thì không dùng câu trả
 	lời về Panettone, hỏi chung thì không dùng câu về một món). Chọn câu có câu khách giống nhất (từ GIONG_DUNG_LAI, ít nhất TU_CHUNG_TOI_THIEU từ chung); hai câu giống
 	ngang nhau mà chữ khác nhau thì không chọn."""
 	hoi = str(hoi or "").strip()
@@ -340,12 +346,13 @@ def cau_dung_lai(hoi, so_tin_moi, ds, xung, ten_mon=()):
 		return None
 	mon = tu_mon(ten_mon)
 	mon_hoi = tu_chinh(hoi) & mon
+	so_hoi = so_trong(hoi)
 	tot, nhat = [], -1.0
 	for x in ds or []:
 		if x.get("chu_de") not in CHU_DE_DUNG_LAI or not str(x.get("cau") or "").strip():
 			continue
 		g, chung = do_giong(hoi, x.get("cau_khach"))
-		if tu_chinh(x.get("cau_khach")) & mon != mon_hoi:
+		if tu_chinh(x.get("cau_khach")) & mon != mon_hoi or so_trong(x.get("cau_khach")) != so_hoi:
 			continue
 		if g < GIONG_DUNG_LAI or chung < TU_CHUNG_TOI_THIEU:
 			continue

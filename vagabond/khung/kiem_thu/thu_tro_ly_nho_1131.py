@@ -72,6 +72,13 @@ def _cau_dung_lai():
 	la("hai câu trùng chữ thì vẫn dùng", (T.cau_dung_lai("Panettone bảo quản bao lâu vậy em", 1, [CAU_PAN, dict(CAU_PAN, name="CM-8")],
 		"chị", MON) or {}).get("cau"), CAU_PAN["cau"])
 	la("không món: câu tiệm mở cửa", (T.cau_dung_lai("Tiệm mở cửa mấy giờ vậy ạ", 1, ds, "quý khách", MON) or {}).get("cau"), CAU_QUAN["cau"])
+	# Codex #1122: số một chữ số (3 ngày, 7 ngày) phải được giữ và đối chiếu, không dùng câu 3 ngày cho câu hỏi 7 ngày.
+	ba = dict(CAU_PAN, cau_khach="Panettone bảo quản 3 ngày được không shop")
+	la("khác số ngày: gọi AI", T.cau_dung_lai("Panettone bảo quản 7 ngày được không", 1, [ba], "chị", MON), None)
+	la("thêm số mà câu mẫu không có: gọi AI", T.cau_dung_lai("Panettone bảo quản 2 tuần được không shop", 1,
+		[dict(CAU_PAN, cau_khach="Panettone bảo quản được bao lâu tuần được không shop")], "chị", MON), None)
+	la("cùng số: dùng", (T.cau_dung_lai("Panettone bảo quản 3 ngày được không", 1, [ba], "chị", MON) or {}).get("cau"), CAU_PAN["cau"])
+	dung("giữ số một chữ số", {"3", "7"} <= T.tu_chinh("3 ngày hay 7 ngày"))
 	la("chưa rõ khách mà câu có chị: gọi AI", T.cau_dung_lai("Panettone bảo quản bao lâu vậy em", 1, ds, "quý khách", MON), None)
 
 
@@ -176,7 +183,7 @@ def _chi_phi_sot():
 		la("ca bench: không ghi Error Log", ghi, [])
 
 
-@ca("v1131 màn Chat tư vấn khách chạy thật trong node: chèn câu Gợi ý rồi Gửi thì báo goi_y=1; gõ tay, Bỏ, nháp trợ lý thì không; ô khoá vẫn báo như cũ")
+@ca("v1131 màn Chat tư vấn khách chạy thật trong node: chèn câu Gợi ý rồi Gửi thì báo goi_y=1 (kể cả ô soạn vẽ lại giữa chừng); gõ tay, Bỏ, nháp trợ lý thì không; ô khoá vẫn báo như cũ")
 def _man():
 	r = subprocess.run(["node", os.path.join(DAY, "hanh_vi", "goi_y_hoc_1131.js")], capture_output=True, text=True, timeout=60)
 	kq = json.loads(r.stdout or "{}")
@@ -187,6 +194,7 @@ def _man():
 	la("Bỏ rồi gõ câu khác", kq.get("bo"), [True, ""])
 	la("gửi nháp trợ lý", kq.get("du_thao"), ["dt1", ""])
 	la("ô khoá: báo, không đánh dấu", kq.get("khoa"), [1, False])
+	la("Codex #1122: ô soạn vẽ lại giữa chừng vẫn giữ dấu", kq.get("ve_lai"), [1, "Dạ chị nhận bánh hôm nào ạ?"])
 
 
 _ = dt

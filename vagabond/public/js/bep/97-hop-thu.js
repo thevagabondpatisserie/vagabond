@@ -1382,7 +1382,7 @@ function htkVeSoan(el, ht, o) {
   var m = el.hkM, x = m.ht;
   var soan = el.querySelector('.hk-soan');
   var cu = soan.querySelector('textarea');
-  var giu = cu ? { v: cu.value, dt: cu.hkDuThao } : null;
+  var giu = cu ? { v: cu.value, dt: cu.hkDuThao, gy: cu.hkGoiY } : null;
   var nhac = '';
   var mo = m.cua_so.mo && m.gui_bat;
   if (!m.gui_bat) nhac = '<div class="nhac">Kênh ' + h(HTK_TEN_KENH[x.kenh]) + ' chưa bật gửi trong hệ thống. Trả lời khách trên Pancake.</div>';
@@ -1417,7 +1417,7 @@ function htkVeSoan(el, ht, o) {
     b.onclick = function () { HTK_TAY = { ht: b.dataset.qua, moc: htkMocKhach(el.hkM) }; return htkDoiKenh(el, b.dataset.qua, o); };
   });
   var ta = soan.querySelector('textarea');
-  if (giu) { if (ta.value !== giu.v) ta.value = giu.v; ta.hkDuThao = giu.dt; if (giu.dt) soan.querySelector('.hk-sua').style.display = 'flex'; htkCaoTa(ta); }
+  if (giu) { if (ta.value !== giu.v) ta.value = giu.v; ta.hkDuThao = giu.dt; ta.hkGoiY = giu.gy || 0; if (giu.dt) soan.querySelector('.hk-sua').style.display = 'flex'; htkCaoTa(ta); }
   var cn = rong ? htkCauNhanh(soan.querySelector('.hk-cnw'), ta, m.cau_mau || []) : null;
   ta.oninput = function () { htkCaoTa(ta); if (cn) cn.ve(); };
   soan.querySelector('[data-bosua]').onclick = function () { ta.value = ''; ta.hkDuThao = null; ta.hkGoiY = 0; soan.querySelector('.hk-sua').style.display = 'none'; htkCaoTa(ta); };

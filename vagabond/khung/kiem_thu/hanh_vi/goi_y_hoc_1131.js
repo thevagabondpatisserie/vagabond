@@ -87,5 +87,12 @@ var kq = {};
   el = man('D', du([])); var ta2 = el.querySelector('.hk-soan textarea'); ta2.disabled = true; var n0 = baoLoi.length;
   ctx.htkLamViec(el, 'D', {}, { ma: 'hoi_thieu', cau: 'Dạ ạ' });
   kq.khoa = [baoLoi.length - n0, !!ta2.hkGoiY];
+  /* 6. Codex #1122: chèn câu gợi ý, sửa, ô soạn được vẽ lại (tải lại, nhịp cập nhật) rồi mới Gửi: vẫn báo goi_y=1. */
+  cho = []; el = man('H', du([tin('h1', 'Vào', 'Cho hỏi giá')]));
+  ctx.htkLamViec(el, 'H', {}, { ma: 'hoi_thieu', cau: 'Dạ quý khách nhận bánh ngày nào ạ?' });
+  el.querySelector('.hk-soan textarea').value = 'Dạ chị nhận bánh hôm nào ạ?';
+  ctx.htkVeSoan(el, 'H', {});
+  gui(el); await xa();
+  kq.ve_lai = cho[0] ? [cho[0].d.goi_y, cho[0].d.noi_dung] : 'chua_goi';
   console.log(JSON.stringify(kq));
 })().catch(function (e) { console.log(JSON.stringify({ loi: String(e && e.stack || e) })); });
