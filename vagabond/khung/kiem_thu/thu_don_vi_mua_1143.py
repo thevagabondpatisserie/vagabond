@@ -88,3 +88,11 @@ def _man():
 	r = subprocess.run(["node", os.path.join(os.path.dirname(__file__), "hanh_vi", "don_vi_mua_1143.js"), json.dumps(NHAM)],
 		capture_output=True, text=True, timeout=60)
 	la("hành vi (%s)" % (r.stderr or "")[-400:], r.returncode, 0)
+
+
+@ca("v1143 bấm nút thật trên cả hai màn: đổi đơn vị rồi gửi phiếu, tính lại rồi chốt đơn")
+def _nut():
+	r = subprocess.run(["node", os.path.join(os.path.dirname(__file__), "gia_lap_trang.js"), "--don-vi-mua"],
+		capture_output=True, text=True, timeout=60)
+	la("hành vi (%s)" % (r.stderr or "")[-400:], r.returncode, 0)
+	la("đã chạy tới cuối", "don_vi_mua_nut_1143: đạt" in r.stdout, True)
