@@ -68,6 +68,67 @@ def tach_dong(s, toi_da=None):
 	return ds[:toi_da] if toi_da else ds
 
 
+def giu_dong(s):
+	"""THUẦN: chữ nhiều dòng giữ chỗ xuống dòng như Marketing gõ; nhiều dòng trống liền nhau còn một.
+	28/12/2026: trước đó các đoạn mô tả bị nối thành một dòng trên trang khách."""
+	return re.sub(r"\n{3,}", "\n\n", "\n".join(" ".join(d.split()) for d in str(s or "").replace("\r", "").split("\n"))).strip()
+
+
+# 28/12/2026 (anh Việt): vị bánh trong hộp hiện bằng thẻ có hình thay danh sách chữ.
+SO_VI_TOI_DA = 12
+TRAN_VI = {"ten": 60, "luong": 80, "mo_ta": 160}
+
+
+def _anh_vi(u):
+	"""Hình thẻ vị chỉ nhận tệp công khai của chính site."""
+	u = anh_cong_khai(u)
+	return u if u.startswith(("/files/", "/assets/vagabond/")) else ""
+
+
+def _gon_vi(s):
+	"""Gộp khoảng trắng nhưng giữ dấu cách dính (U+00A0): chữ có nghĩa không bị cắt đôi khi xuống dòng."""
+	return re.sub(r"[^\S\u00a0]+", " ", str(s or "")).strip()
+
+
+def doc_vi(s):
+	"""THUẦN: ô vi_hinh đã lưu thành [{ten, luong, mo_ta, anh}]. Có thẻ thiếu tên hay thiếu hình, hoặc
+	ô hỏng, thì trả rỗng: trang khách giữ danh sách chữ."""
+	try:
+		ds = json.loads(s or "[]") if not isinstance(s, (list, tuple)) else s
+	except (TypeError, ValueError):
+		return []
+	ra = []
+	for x in ds if isinstance(ds, (list, tuple)) else []:
+		x = x if isinstance(x, dict) else {}
+		v = {k: _gon_vi(x.get(k)) for k in TRAN_VI}
+		v["anh"] = _anh_vi(x.get("anh"))
+		if not v["ten"] or not v["anh"]:
+			return []
+		ra.append(v)
+	return ra[:SO_VI_TOI_DA]
+
+
+def chuan_vi(s):
+	"""THUẦN: kiểm các thẻ vị gửi lên lúc Lưu bánh, ValueError kèm cách sửa."""
+	try:
+		ds = json.loads(s or "[]") if not isinstance(s, (list, tuple)) else s
+	except (TypeError, ValueError):
+		ds = None
+	if not isinstance(ds, (list, tuple)) or not all(isinstance(x, dict) for x in ds):
+		raise ValueError("Thẻ vị bánh không đọc được. Tải lại thẻ Bánh.")
+	if len(ds) > SO_VI_TOI_DA:
+		raise ValueError("Mỗi bánh tối đa %d thẻ vị." % SO_VI_TOI_DA)
+	for i, x in enumerate(ds, 1):
+		if not _gon_vi(x.get("ten")):
+			raise ValueError("Thẻ vị thứ %d chưa có tên. Điền tên hoặc bỏ thẻ đó." % i)
+		if not _anh_vi(x.get("anh")):
+			raise ValueError("Thẻ vị thứ %d chưa có hình. Tải hình hoặc bỏ thẻ đó." % i)
+		for k, tran in TRAN_VI.items():
+			if len(_gon_vi(x.get(k))) > tran:
+				raise ValueError("Thẻ vị thứ %d: mỗi dòng chữ quá dài, tối đa %d ký tự." % (i, tran))
+	return doc_vi(ds)
+
+
 def doc_anh(s):
 	"""THUẦN: danh sách ảnh lưu trong bản ghi ([{url, bam}]), rỗng khi hỏng."""
 	if isinstance(s, (list, tuple)):
@@ -250,9 +311,8 @@ def ap_nhom(ds_nhom, so_ghi):
 		if not hien_duoc(bg):
 			continue
 		anhs = [x["url"] for x in doc_anh(bg.get("anh"))][:SO_ANH_TOI_DA]
-		dong = tach_dong(bg.get("mo_ta"))
 		g["anh"], g["anhs"] = anhs[0], anhs
-		g["mo_ta"] = " ".join(dong)
+		g["mo_ta"] = giu_dong(bg.get("mo_ta"))
 		g["tang"] = tach_dong(bg.get("tang"), SO_TANG_TOI_DA)
 		# v675: dị ứng, bảo quản do Marketing điền ở thẻ Bánh; trống thì trang khách ẩn mục.
 		# v928: Bếp đã chọn ở Hướng dẫn chế biến (nguồn chung trên Món, gắn vào
@@ -626,7 +686,7 @@ def _the(bg, sizes=None):
 	return {"khoa": bg["khoa"], "ten": bg["ten"], "trang_thai": bg["trang_thai"], "anh": doc_anh(bg.get("anh")),
 		"mo_ta": bg.get("mo_ta") or "", "tang": bg.get("tang") or "",
 		"di_ung": bg.get("di_ung") or "", "bao_quan": bg.get("bao_quan") or "", "ma_hang": tach_dong(bg.get("ma_hang")),
-		"kem_theo": doc_kem(bg.get("kem_theo")), "loai": bg.get("loai") or "",
+		"kem_theo": doc_kem(bg.get("kem_theo")), "vi_hinh": doc_vi(bg.get("vi_hinh")), "loai": bg.get("loai") or "",
 		# v708: ba ô SEO của trang riêng /mon của bánh (áp cho size lớn của thẻ).
 		"seo_tieu_de": bg.get("seo_tieu_de") or "", "seo_mo_ta": bg.get("seo_mo_ta") or "", "duong_link": bg.get("duong_link") or "",
 		"sizes": sizes or [], "dua_luc": str(bg.get("dua_luc") or ""), "mua_vu": 1 if bg.get("mua_vu") else 0}
@@ -668,7 +728,7 @@ def ds_bien_tap():
 	_kiem_marketing()
 	if not _bang_co():
 		return {"banh": [], "dem": {}}
-	ds = frappe.get_all(DT, fields=["khoa", "ten", "trang_thai", "anh", "mo_ta", "tang", "di_ung", "bao_quan", "kem_theo", "ma_hang", "dua_luc", "mua_vu"] + O_SEO,
+	ds = frappe.get_all(DT, fields=["khoa", "ten", "trang_thai", "anh", "mo_ta", "tang", "vi_hinh", "di_ung", "bao_quan", "kem_theo", "ma_hang", "dua_luc", "mua_vu"] + O_SEO,
 		limit_page_length=0, ignore_permissions=True)
 	sz = _sizes({m for x in ds for m in tach_dong(x.ma_hang)})
 	if any(x.mua_vu for x in ds):
@@ -721,7 +781,7 @@ def them_anh(khoa=None, url=None):
 
 @frappe.whitelist(methods=["POST"])
 def luu(khoa=None, anh=None, mo_ta="", tang="", trang_thai=None, di_ung=None, bao_quan=None, kem_theo=None,
-		seo_tieu_de=None, seo_mo_ta=None, duong_link=None):
+		seo_tieu_de=None, seo_mo_ta=None, duong_link=None, vi_hinh=None):
 	"""Lưu một bánh: thứ tự ảnh (ảnh đầu là ảnh bìa), mô tả, tầng hương vị,
 	Hiện trên web, đồ kèm theo mỗi bánh. Lưu là khách thấy ngay.
 
@@ -737,6 +797,12 @@ def luu(khoa=None, anh=None, mo_ta="", tang="", trang_thai=None, di_ung=None, ba
 				bg.kem_theo = json.dumps(chuan_kem(kem_theo, tach_dong(bg.ma_hang)), ensure_ascii=False)
 			except ValueError as e:
 				frappe.throw(str(e))
+	# None là màn cũ không gửi, giữ nguyên; danh sách rỗng là bỏ thẻ, về danh sách chữ.
+	if vi_hinh is not None:
+		try:
+			bg.vi_hinh = json.dumps(chuan_vi(vi_hinh), ensure_ascii=False)
+		except ValueError as e:
+			frappe.throw(str(e))
 	truoc = doc_anh(bg.anh)
 	cu = {x["url"]: x for x in truoc}
 	moi = []

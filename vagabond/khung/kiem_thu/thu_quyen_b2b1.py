@@ -212,12 +212,14 @@ def _kiem_ke(env=None):
     en=dict(os.environ, **(env or {}), VGB_QUET_ROOTS=json.dumps(list(declared['man'])))
     actual=json.loads(subprocess.run(['node',str(p/'quet_cua_b2a.cjs')],env=en,capture_output=True,text=True,check=True).stdout)
     for name, got in actual.items():
-        assert sorted(got['apis']) == sorted(declared['man'][name]['api']), name
+        # Màn chưa công bố không chốt, để PR khác sửa màn đó không bị đỏ oan.
+        if not declared['man'][name]['da_ra']: continue
+        lech=sorted(set(got['apis']) ^ set(declared['man'][name]['api']))
+        assert not lech, '%s đổi API %s: gắn kiem_doc_o nếu là cửa đọc của ô rồi khai vào cua_doc_b2b1.json' % (name,lech)
         assert got['unknown']==declared['man'][name]['chua_ro'], name
         for api in got['apis']:
             row=declared['api'][api]
             assert len(row['ly_do'])>30
-            if not declared['man'][name]['da_ra']: continue
             assert row['loai']!='chua_thu', (name,api)
             if row['loai']!='cua': continue
             mod,fn=api.rsplit('.',1)

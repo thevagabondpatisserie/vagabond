@@ -487,7 +487,8 @@ def khi_ghi_so_phieu_kho(doc, method=None):
 		_bao_ke_toan_gia_von_huy(doc)
 	elif loai == "noi_bo":
 		_bao_xuat_noi_bo(doc)
-	elif loai == "san_xuat":
+	elif loai == "san_xuat" and not frappe.flags.get("vgb_dang_may_ghi_sx"):
+		# v1134: lượt máy tự ghi mỗi đêm có hàng chục phiếu, không báo từng phiếu vào nhóm.
 		_bao_bep_xuat_nvl(doc)
 
 

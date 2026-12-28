@@ -221,6 +221,7 @@ export const MAU = `
           <div class="p">{{ d.tien }}</div></div></li>
     </ul>
     <button class="cart-add" @click="navBack()"><bieu-tuong loai="cong"/><span>{{ t('dat_banh_7ddb8bc3b','Chọn thêm bánh') }}</span></button>
+    <div class="fine mua-luat-ct" id="c-mp-hop" v-if="kho.dongHopGio.value && S.CO.mode!=='pick'" role="status"><span>{{ kho.dongHopGio.value }}</span></div>
     <div class="dc-don" id="c-dc" v-if="S.CART.length && kho.tranDc.value > 0">
       <div class="dc-tieu">{{ t('dc_don_tieu','Dụng cụ ăn tặng kèm') }}</div>
       <div class="dc-mo">{{ t('dc_don_mo','The Vagabond gửi kèm chỉ khi quý khách cần nhằm hạn chế dụng cụ ăn uống sử dụng một lần. Quý khách cần bao nhiêu vui lòng nhập số lượng.') }}</div>
@@ -483,18 +484,23 @@ export const MAU = `
 
 <section class="sheet mua" id="sheetMua" :class="{open: S.trang==='mua'}" role="dialog" aria-modal="true" aria-labelledby="sm-name">
   <template v-if="muaXem">
-  <div class="wrap"><div class="hero-img">
+  <div class="wrap"><div class="hero-img vuot" @touchstart.passive="vuotBat" @touchend.passive="vuotTha($event, muaXem.anhs.length)">
     <button class="close" type="button" :aria-label="t('dong_chi_tiet_banh','Đóng chi tiết bánh')" @click="nav('#/in-season')"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     <button class="chia-se" type="button" :aria-label="t('cs_nut','Chia sẻ bánh này')" @click="chiaSeBanh(muaXem.ten)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg></button>
-    <anh-mon id="sm-img" :src="muaXem.anh" :lazy="false"/>
+    <anh-mon id="sm-img" :src="muaXem.anhs[anhChon] || muaXem.anh" :alt="muaXem.ten" :lazy="false"/>
   </div></div>
   <div class="wrap">
+    <!-- 28/12/2026: dải ảnh của bánh ổ dùng lại cho bánh theo mùa; một ảnh thì không có dải. -->
+    <div class="thumbs" id="sm-thumbs" v-if="muaXem.anhs.length >= 2"><button v-for="(u,i) in muaXem.anhs" :key="i" type="button" class="th" :class="{on: i===anhChon}" @click="anhChon=i" :aria-label="t('anh_thu_tu','Ảnh {so}',{so:i+1})"><img loading="lazy" :src="u" alt=""></button></div>
     <div class="s-head"><h2 id="sm-name">{{ muaXem.ten }}</h2><div id="sm-avail"><div class="avail">{{ muaXem.tinh }}</div></div></div>
     <!-- v693: mô tả, nguyên liệu, dị ứng, bảo quản Marketing nhập ở trình biên tập; ô để trống thì không hiện mục đó. -->
     <details class="tuy-chon" id="sm-thong-tin" v-if="muaXem.coNoiDung" :key="'ttm' + muaXem.g.khoa" open>
       <summary><span>{{ t('chi_tiet_huong_vi','Mô tả và hương vị') }}</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></summary>
       <div class="desc" id="sm-desc" v-if="muaXem.moTa">{{ muaXem.moTa }}</div>
-      <div id="sm-layers" v-if="muaXem.tang.length"><h2 class="h-sec"><template v-if="muaXem.laBuche">{{ t('dat_banh_f84afdac6','Tầng hương') }} <em>{{ t('dat_banh_17a765496','lớp vị') }}</em></template><template v-else>{{ t('mv_nguyen_lieu','Nguyên liệu') }} <em>{{ t('mv_nguyen_lieu_chinh','chính') }}</em></template></h2>
+      <!-- 28/12/2026: vị bánh trong hộp bằng thẻ có hình; bánh chưa có hình giữ danh sách chữ. -->
+      <div id="sm-vi" v-if="muaXem.vi.length"><h2 class="h-sec">{{ t('mv_vi_banh','Vị bánh') }} <em>{{ t('mv_vi_trong_hop','trong hộp') }}</em></h2>
+        <div class="vi-ds"><div class="vi-the" v-for="(v,i) in muaXem.vi" :key="i"><div class="vi-chu"><h3>{{ v.ten }}</h3><b v-if="v.luong">{{ v.luong }}</b><p v-if="v.mo_ta">{{ v.mo_ta }}</p></div><img :src="v.anh" :alt="v.ten" loading="lazy"></div></div></div>
+      <div id="sm-layers" v-else-if="muaXem.tang.length"><h2 class="h-sec"><template v-if="muaXem.laBuche">{{ t('dat_banh_f84afdac6','Tầng hương') }} <em>{{ t('dat_banh_17a765496','lớp vị') }}</em></template><template v-else>{{ t('mv_nguyen_lieu','Nguyên liệu') }} <em>{{ t('mv_nguyen_lieu_chinh','chính') }}</em></template></h2>
         <div class="layers"><div class="layer" v-for="(l,i) in muaXem.tang" :key="i"><span class="i">{{ String(i+1).padStart(2,'0') }}</span><div><b>{{ l }}</b></div></div></div></div>
       <div class="them-tt" id="sm-di-ung" v-if="muaXem.diUng"><h2 class="h-sec">{{ t('ct675_di_ung','Thành phần dễ gây dị ứng') }}</h2><p>{{ muaXem.diUng }}</p></div>
       <div class="them-tt" id="sm-bao-quan" v-if="muaXem.baoQuan"><h2 class="h-sec">{{ t('ct675_bao_quan','Bảo quản và sử dụng') }}</h2><p>{{ muaXem.baoQuan }}</p></div>
@@ -510,6 +516,7 @@ export const MAU = `
       <div class="size-hop" id="sm-size" v-if="muaXem.co.kt || muaXem.co.kp"><span class="size-hop-nhan">{{ t('kt703_size','Size bánh') }}</span><b v-if="muaXem.co.kt">{{ muaXem.co.kt }}</b><span v-if="muaXem.co.kp">{{ muaXem.co.kp }}</span></div>
     </template>
     <div class="fine"><span>{{ t('dat_banh_c02f89b47','Giá đã gồm thuế GTGT. Chưa gồm phí vận chuyển nếu có.') }}</span></div>
+    <div class="fine mua-luat-ct" id="sm-mp-hop" v-if="muaXem.mpHop"><span>{{ muaXem.mpHop }}</span></div>
     <div class="fine mua-luat-ct" id="sm-luat" v-if="muaXem.luat"><span>{{ t('mv_luat_tieu','Lịch nhận bánh:') }} {{ muaXem.luat }}.</span></div>
 
     <div class="chon-so-luong" v-if="!muaXem.z.het"><span id="sm-qty-label">{{ t('so_luong_banh','Số lượng bánh') }}</span><div class="qty"><button type="button" id="sm-minus" :disabled="muaXem.sl<=1" @click="kho.doiSlMua(-1)" :aria-label="t('giam_so_luong','Giảm số lượng')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><output id="sm-qty" aria-labelledby="sm-qty-label" aria-live="polite">{{ muaXem.sl }}</output><button type="button" id="sm-plus" @click="kho.doiSlMua(1)" :aria-label="t('tang_so_luong','Tăng số lượng')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div></div>
@@ -568,7 +575,7 @@ export const MAU = `
 
 <section class="sheet" id="sheet" :class="{open: S.trang==='banh'}" role="dialog" aria-modal="true" aria-labelledby="s-name">
   <template v-if="chiTiet">
-  <div class="wrap"><div class="hero-img">
+  <div class="wrap"><div class="hero-img vuot" @touchstart.passive="vuotBat" @touchend.passive="vuotTha($event, chiTiet.anhs.length)">
     <button class="close" type="button" :aria-label="t('dong_chi_tiet_banh','Đóng chi tiết bánh')" @click="navBack()"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     <button class="chia-se" type="button" :aria-label="t('cs_nut','Chia sẻ bánh này')" @click="chiaSeBanh(chiTiet.ten)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg></button>
     <anh-mon id="s-img" :src="chiTiet.anhs[anhChon] || chiTiet.c.img" :lazy="false"/>

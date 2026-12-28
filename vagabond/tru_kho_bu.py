@@ -508,6 +508,13 @@ def _hd_cho(kho=None, tu_dong=True):
 	from vagabond import hach_toan_kho as hk
 	loc = {"docstatus": 1, "vgb_tru_kho_ban": 1, "vgb_chua_tru_kho": 1}
 	moc = hk._moc(hk.O_BAN_TU)
+	if tu_dong:
+		# v1134: đã bật máy tự ghi sản xuất thì bánh máy ghi là của hoá đơn từ ngày bật; tờ
+		# cũ hơn không tự lấy phần đó, chỉ trừ khi người bấm Trừ bù (may_ghi_sx.py).
+		from vagabond.may_ghi_sx import moc_hieu_luc
+		may = moc_hieu_luc()
+		if may and (not moc or str(may) > str(moc)):
+			moc = str(may)
 	if moc:
 		loc["posting_date"] = [">=", moc]
 	ds = frappe.get_all("Sales Invoice", filters=loc, fields=["name", "vgb_quay", "vgb_tru_bu"],
@@ -621,6 +628,9 @@ def khi_nhap_kho(doc, method=None):
 	không để lỗi trừ bù làm hỏng phiếu nhập.
 	"""
 	if doc.get("vgb_hd_tru_bu"):
+		return
+	if frappe.flags.get("vgb_dang_may_ghi_sx"):
+		# v1134: lượt máy ghi sản xuất tự trừ kho đúng các hoá đơn của nó ngay sau đó.
 		return
 	try:
 		kho_ds = kho_bi_cham(doc.get("items") or [], tat_ca_kho_diem())

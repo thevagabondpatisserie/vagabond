@@ -115,6 +115,26 @@ def _vong_doi():
 		la("huỷ đơn còn nháp: giữ dấu vết", frappe.db.get_value("Sales Order", ten, "docstatus"), 2)
 
 
+@ca("v1134 đơn còn nháp sửa vào hôm sau: phiếu đặt nhận số mới, hạn thanh toán lập lại, vẫn một phiếu, xác nhận thì ghi sổ được")
+def _sua_hom_sau():
+	ma, pid = _mon(None), "THU1134-" + frappe.generate_hash(length=10)
+	qua = str(add_days(today(), -1))
+	with _Canh(ma):
+		_lam(_don(pid, ma))
+		so = _phieu(pid)
+		frappe.db.set_value("Sales Order", so.name, "transaction_date", qua)
+		frappe.db.sql("update `tabPayment Schedule` set due_date=%s where parent=%s and parenttype='Sales Order'", (qua, so.name))
+		dung("phiếu hôm qua có lịch thanh toán", len(_phieu(pid).payment_schedule) == 1)
+		_lam(_don(pid, ma, sl=5))
+		moi = _phieu(pid)
+		la("cùng phiếu, nhận số mới, hạn không còn ở hôm qua", (moi.name, flt(moi.items[0].qty), str(moi.transaction_date),
+			[str(r.due_date) >= today() for r in moi.payment_schedule], frappe.db.count("Sales Order", {"vgb_pc_id": pid})),
+			(so.name, 5.0, today(), [True], 1))
+		la("lịch thanh toán đúng tổng phiếu", sum(flt(r.payment_amount) for r in moi.payment_schedule), flt(moi.rounded_total) or flt(moi.grand_total))
+		_lam(_don(pid, ma, sl=5, tt=1))
+		la("xác nhận thì ghi sổ", _phieu(pid).docstatus, 1)
+
+
 def _chia_theo_so(ma, ngay, a, b, dau):
 	"""Codex #948: đơn a cần 5, đơn b cần 4, danh sách gợi ý có cả hai."""
 	ds = {_phieu(a).name: [ma], _phieu(b).name: [ma]}
