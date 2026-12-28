@@ -361,6 +361,35 @@ Hao hụt chỉ đo được khi số nhập kho là số cân thật của mẻ
 - Tin thứ Hai nêu dấu hiệu cần kiểm số cân (mẻ đơn vị gram, ml có số nhập trùng đúng số của lệnh; mẻ đếm cái không xét), bánh giữ tồn bán ra không thấy phiếu hoàn tất lệnh và kho bếp lâu chưa kiểm kê. Đó là dấu hiệu, không phải kết luận bếp không cân. Xem mục "Dữ liệu hao hụt: tin thứ Hai và báo cáo đủ danh sách" (chương Kế toán).
 - Hoàn tất lệnh trừ nguyên liệu đúng theo công thức, nên hao hụt nguyên liệu thật chỉ đo được bằng kiểm kê kho bếp.
 
+## Máy tự ghi sản xuất bánh mỗi đêm
+Từ khoá: máy tự ghi, tự hoàn tất lệnh, ghi sản xuất theo số bán, không bấm hoàn tất, Kiểm bánh, Bếp làm, chưa trừ kho
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp, kế toán giá thành, Giám đốc | Sản xuất (/san-xuat), Dữ liệu hao hụt (/du-lieu-hao-hut) | [[Hoàn tất]] |
+
+Khoảng 23:35 mỗi đêm hệ thống ghi sản xuất cho bánh đã bán chưa có phiếu làm, tính từ ngày ở ô "Máy tự ghi sản xuất từ ngày" (Vagabond Settings). Ô trống là tắt.
+
+**Các bước**
+1. Sales ghi đúng ô Bếp làm và Huỷ ở Kiểm bánh như thường ngày.
+2. Đêm: hệ thống ghi lệnh theo số bán và phần dư ở Kiểm bánh, trừ nguyên liệu kho bếp, nhập bánh vào kho điểm bán, trừ kho cho hoá đơn.
+3. Bếp thấy tồn lệch: báo kế toán giá thành huỷ phiếu sai hoặc kiểm kê lại. Phiếu đã huỷ không được ghi lại.
+4. Kế toán giá thành: mở Dữ liệu hao hụt, xem "Máy chưa ghi đủ sản xuất đêm gần nhất".
+
+**Lý do máy chưa ghi**
+| Ghi chú | Cách xử lý |
+|---|---|
+| Chưa đủ nguyên liệu | Nhập hoặc chuyển nguyên liệu vào kho bếp, đêm sau ghi tiếp |
+| Bánh còn tồn ở kho khác, thiếu phiếu chuyển kho | Lập phiếu điều chuyển sang kho điểm bán |
+| Đang có lệnh sản xuất mở | Bấm [[Hoàn tất]] lệnh đó, hoặc huỷ nếu tạo nhầm |
+| Chưa có công thức đang dùng | Lập và ghi sổ công thức |
+
+**Lưu ý**
+- Bếp vẫn hoàn tất lệnh tay được; phần đã ghi không ghi lại.
+- Hoá đơn trước ngày bật không được làm bù.
+- Bánh huỷ trong ngày không được ghi sản xuất.
+- Số trừ là theo công thức; hao hụt thật chỉ thấy khi kiểm kê kho bếp.
+
 ## Vì sao không hoàn tất được lệnh sản xuất
 Từ khoá: không hoàn tất được, lỗi hoàn tất, bị chặn, thiếu hàng, thiếu nguyên liệu, không đủ tồn, kho không đủ, thiếu lô, batch mandatory, lệnh treo, lỗi sản xuất
 

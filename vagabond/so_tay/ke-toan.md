@@ -1721,6 +1721,7 @@ Thứ Hai 08:00 máy báo chỗ dữ liệu tuần trước còn cần kiểm. M
 | Mục | Ai xử lý |
 |---|---|
 | Bánh giữ tồn bán ra, không thấy phiếu hoàn tất lệnh trong 14 ngày | Bếp |
+| Máy chưa ghi đủ sản xuất đêm gần nhất (kèm lý do) | Kế toán giá thành |
 | Món không giữ tồn bán theo công thức, chưa xác minh tiêu hao | Kế toán giá thành |
 | Dấu hiệu cần kiểm số cân (đơn vị cân đong) | Bếp |
 | Kho bếp lâu chưa kiểm kê | Bếp |
@@ -1730,6 +1731,7 @@ Thứ Hai 08:00 máy báo chỗ dữ liệu tuần trước còn cần kiểm. M
 - Bán và lệnh tính theo ngày ghi sổ; tồn, giá vốn, công thức là số lúc đọc, ghi ở dòng "Đọc lúc".
 - Hết dòng cảnh báo chưa có nghĩa là đủ dữ liệu tính hao hụt.
 - Máy chỉ nêu số công thức ghi % hao hụt lớn hơn 0, không phân biệt 0% với chưa khai.
+- Món nước đã trừ nguyên liệu theo công thức thì không bị nhắc.
 
 ## Đối soát nhà cung cấp tự động qua hộp thư doisoat@
 Từ khoá: hộp thư đối soát, doisoat, email đối soát, ShopeeFood, GrabFood, GreenSM, chữ ký số, DKIM, tải tay, thư gốc, eml, đọc lại thư, sao kê đối tác

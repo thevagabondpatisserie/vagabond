@@ -448,3 +448,10 @@
 ## Kết quả rà hiện trong từng hồ sơ thanh toán; đồ ăn, dịch vụ không cần phiếu nhập (anh Việt 28/12/2026, v1134)
 - Giám đốc mở từng hồ sơ đang chờ mình duyệt thì thấy kết quả rà (Nên duyệt, Cần xem, Chưa nên duyệt) và lý do, cùng một phép rà với màn Rà hồ sơ chờ duyệt (`ra_app.mot`, `ra_app.ds`). Chỉ nhắc, không chặn nút Giám đốc duyệt.
 - Đồ ăn, sửa chữa, in ấn, dịch vụ mua về dùng ngay, ghi thẳng chi phí thì không có phiếu nhập kho. Không màn nào nhắc thiếu phiếu nhập cho các hoá đơn này. Chỉ hàng còn treo ở tài khoản chờ phiếu nhập mới được nhắc (`lo_chi._nhap_cua`).
+
+## Máy tự ghi sản xuất bánh mỗi đêm (anh Việt 28/12/2026, v1135)
+- Anh chọn "Từ nay máy tự ghi, không ai bấm": đêm nào máy cũng ghi sổ kho theo số bán và Kiểm bánh, bếp chỉ báo khi lệch. Đây là chính sách tự động đã duyệt cho đường ghi sổ này (H10.5).
+- Chỉ xét hoá đơn từ ngày ở ô "Máy tự ghi sản xuất từ ngày"; trống là tắt. Ngày bật do Giám đốc quyết, không đặt sẵn lúc cài.
+- Chỉ bánh thành phẩm có công thức mặc định đã duyệt. Bánh còn ở kho khác thì thiếu phiếu chuyển, không làm thêm. Không ghi lùi ngày, không ghi âm kho.
+- Ghi theo công thức không đo được hao hụt, chỉ kiểm kê mới đo. Phiếu máy ghi không được tính là số bếp cân.
+- Một nguồn: `may_ghi_sx.py`. Ca chốt `thu_may_ghi_sx_1134` (khung và bench).

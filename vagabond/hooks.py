@@ -1630,3 +1630,6 @@ for _dt_b1 in ("Vagabond Bang Quyen", "Vagabond Phan Cong Quyen", "Vagabond Bang
                "Vagabond Quyen Kiem Nhiem", "Vagabond Quyen Ngoai Le"):
     permission_query_conditions[_dt_b1] = "vagabond.quyen_bo_phan.loc_tai_lieu"
     has_permission[_dt_b1] = "vagabond.quyen_bo_phan.quyen_tai_lieu"
+
+# v1134 máy tự ghi sản xuất bánh theo số bán và Kiểm bánh: 23:35, sau chuỗi ghi sổ hoá đơn 23:00 (anh Việt 28/12/2026).
+scheduler_events.setdefault("cron", {}).setdefault("35 23 * * *", []).append("vagabond.may_ghi_sx.xep")
