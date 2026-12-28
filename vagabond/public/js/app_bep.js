@@ -17060,7 +17060,7 @@ function kkRowHtml(r, i, live) {
     '<div class="in">' + h(r.item_name) +
     '<div class="ig">' + h(r.item_code) + (r.item_group ? ' · ' + h(r.item_group) : '') +
     (kk.mu ? '' : (kkNum(r.ton_he_thong) ? ' · máy ' + num(r.ton_he_thong) + ' ' + h(r.dvt) : ' · máy chưa có tồn')) + '</div></div>' +
-    (live ? '<div class="del" data-x="' + i + '">&times;</div>' : '<div class="rok">&#10003;</div>') + '</div>' +
+    (live && kk.tuGhi && !r.da_dem ? '' : live && !kk.tuGhi ? '<div class="del" data-x="' + i + '">&times;</div>' : '<div class="rok">&#10003;</div>') + '</div>' +
     '<div class="qw"><div style="flex:1;min-width:0">' +
     '<div class="lb">Số lượng thực đếm' + (r.da_dem ? '' : ' <b class="lbw">(chưa nhập)</b>') + '</div>' +
     '<div class="qr"><div class="stp">' +
@@ -17155,6 +17155,7 @@ async function kkNote(i) {
 }
 
 async function kkDel(i) {
+  if (kk.tuGhi) return toast('Phiếu Đếm hôm nay không bỏ bớt món. Trong kho hết sạch thì nhập 0.', 4000);
   var ok = await confirmSheet('Bỏ món này khỏi phiếu?', kk.rows[i].item_name + '\n' + kk.rows[i].item_code, 'Bỏ ra', true);
   if (!ok) return;
   kk.rows.splice(i, 1);
@@ -17288,9 +17289,13 @@ async function kkSave(loud) {
 async function kkFinishNgay() {
   var dem = kk.rows.filter(function (r) { return r.da_dem; }).length;
   if (!dem) return toast('Phiếu chưa có món nào được đếm');
+  /* v1146: đếm đủ mới chốt, vì chốt phiếu là được Ra ca. */
   var con = kk.rows.length - dem;
+  if (con > 0) return toast('Còn ' + con + ' món chưa nhập số. Đếm đủ rồi chốt. Trong kho hết sạch thì nhập 0.', 5000);
+  var khong = kk.rows.filter(function (r) { return !kkNum(r.so_luong); }).map(function (r) { return r.item_name; });
   var ok = await confirmSheet('Chốt và ghi vào sổ kho?', 'Đã đếm ' + dem + ' món. Tồn trên máy đổi theo số vừa đếm ngay, không phải chờ duyệt.' +
-    (con > 0 ? '\n\nCòn ' + con + ' món chưa nhập số, tồn của những món này giữ nguyên.' : '') +
+    (khong.length ? '\n\nĐang ghi 0 (' + khong.length + ' món), nghĩa là trong kho hết sạch: ' + khong.slice(0, 3).join(', ') +
+      (khong.length > 3 ? ' và ' + (khong.length - 3) + ' món nữa' : '') + '.' : '') +
     '\n\nVào sổ rồi thì không sửa lại trên app được.', 'Chốt phiếu');
   if (!ok) return;
   if (!await kkSave(0)) return toast('Chưa lưu được phiếu, kiểm tra mạng rồi chốt lại');
@@ -32418,7 +32423,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1146';
+var APPVER = '1147';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -106690,6 +106695,12 @@ function ccConViec(kq) {
   if (!v || !+v.chan_bat || ((kq.nut || {}).viec !== 'ra')) return 0;
   return +v.con_chan || 0;
 }
+/* THUẦN: lời dặn cuối thẻ. v1146: việc đếm 10 món mở phiếu, không có lối Không làm được. */
+function ccCauTheViec(ds) {
+  var dem = ds.some(function (v) { return +v.dem && v.k !== 'xong'; }), khac = ds.some(function (v) { return !+v.dem; });
+  return (dem ? 'Bấm vào việc đếm để mở phiếu, nhập đủ số rồi bấm Chốt phiếu. Chưa đếm xong thì chưa Ra ca được. ' : '') +
+    (khac ? 'Bấm vào việc để đánh dấu Đã xong. Việc không làm được thì chọn Không làm được và ghi lý do, quản lý sẽ xem.' : (dem ? '' : 'Hôm nay đã đếm xong.'));
+}
 /* THUẦN: thẻ "Việc của ca trước khi Ra ca". */
 function ccTheViec(cv) {
   if (!cv || !(cv.ds || []).length) return '';
@@ -106698,7 +106709,7 @@ function ccTheViec(cv) {
     var o = (v.k === 'xong' || v.k === 'xong_muon') ? '<span aria-hidden="true" style="flex:none;width:30px;height:30px;border-radius:50%;background:#15803d;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700">✓</span>'
       : (v.tt === 'Không làm được') ? '<span aria-hidden="true" style="flex:none;width:30px;height:30px;border-radius:50%;background:#fef3f2;color:#b42318;border:2px solid #fda29b;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700">!</span>'
         : '<span aria-hidden="true" style="flex:none;width:30px;height:30px;border-radius:50%;border:2px solid ' + (v.k === 'qua_han' ? '#f04438' : '#98a2b3') + ';background:#fff"></span>';
-    var phu = 'Hạn ' + v.han + (v.bang_chung === 'anh' ? ' · cần chụp ảnh' : (v.bang_chung === 'video' ? ' · cần video hoặc ảnh' : '')) +
+    var phu = +v.dem ? v.phu : 'Hạn ' + v.han + (v.bang_chung === 'anh' ? ' · cần chụp ảnh' : (v.bang_chung === 'video' ? ' · cần video hoặc ảnh' : '')) +
       (v.ai_xong ? ' · ' + v.ai_xong : '') + (v.ly_do ? ' · ' + v.ly_do : '');
     var gach = (v.k === 'xong' || v.k === 'xong_muon');
     return '<div role="button" tabindex="0" data-phim="1" data-ccviec="' + h(v.ma) + '" style="display:flex;flex-direction:row;align-items:center;gap:12px;min-height:60px;padding:8px 0;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' + o +
@@ -106708,7 +106719,7 @@ function ccTheViec(cv) {
   return '<div class="card" data-ccthe-viec="1" style="padding:4px 16px 8px"><div style="display:flex;flex-direction:row;align-items:center;gap:8px;margin:10px 0 2px">' +
     '<div style="flex:1;font-size:13px;font-weight:700;color:var(--ui-text-2,#667085)">VIỆC CỦA CA TRƯỚC KHI RA CA</div>' + ccChip(xong + '/' + tong + ' xong', xong >= tong ? 'g' : 'y') + '</div>' +
     '<div aria-hidden="true" style="height:8px;border-radius:99px;background:#f2f4f7;margin:6px 0"><div style="height:8px;border-radius:99px;background:#15803d;width:' + Math.round(100 * xong / Math.max(1, tong)) + '%"></div></div>' + dong +
-    '<div style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.5;padding:6px 0 4px">Bấm vào việc để đánh dấu Đã xong. Việc không làm được thì chọn Không làm được và ghi lý do, quản lý sẽ xem.</div></div>';
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.5;padding:6px 0 4px">' + h(ccCauTheViec(cv.ds)) + '</div></div>';
 }
 /* THUẦN: vì sao chưa bấm Đã xong được: chưa tới đầu khung giờ (Codex #690) hay đã quá hạn. */
 function ccCauKhongXong(v) {
@@ -106738,6 +106749,7 @@ var ccMoSau = '';
 function ccMoViec(ma) {
   var v = (((ccKq || {}).viec || {}).ds || []).filter(function (x) { return x.ma === ma; })[0];
   if (!v) return;
+  if (+v.dem) return kkMoHomNay(v.kho); /* v1146: mở thẳng phiếu Đếm hôm nay */
   var dau = '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:-4px 0 10px">Hạn ' + h(v.han) + (+v.chung ? ' · một người trong ca làm là xong' : '') + '</div>';
   if (v.tt !== 'Chưa làm') {
     var k0 = hopKhung(v.ten, dau + '<div style="display:flex;flex-direction:row;align-items:center;gap:8px">' + ccChip(v.chu, v.mau) + '</div>' +
@@ -110506,6 +110518,7 @@ function cvCaiVe() {
   var bat = qt.filter(function (x) { return +x.hoat_dong; }).length;
   var chung = '<div class="card" style="padding:0 16px 6px">' +
     ccCongTac('data-cvcong="chan_ra"', cd.chan_ra, 'Xong việc mới được Ra ca', 'Bật: nút Ra ca khoá tới khi mọi việc chặn Ra ca là Đã xong hoặc Không làm được. Tắt: không chặn ở mọi cấu hình.') +
+    ccCongTac('data-cvcong="chan_dem"', cd.chan_dem, 'Đếm 10 món mới được Ra ca', 'Bật: bếp, bộ phận Kho chưa chốt phiếu Đếm hôm nay thì chưa Ra ca được, kể cả khi công tắc trên đang tắt.') +
     ccCongTac('data-cvcong="bao_khong"', cd.bao_khong, 'Báo quản lý khi có việc Không làm được', 'Qua Zalo nhóm Nhân sự, kèm lý do') +
     '<div role="button" tabindex="0" data-phim="1" data-cvso="muc_dat" style="display:flex;flex-direction:row;align-items:center;gap:12px;min-height:56px;border-top:1px solid #f2f4f7;cursor:pointer"><div style="flex:1"><div style="font-size:14px;font-weight:700">Mức điểm đạt mỗi tháng</div><div style="font-size:13px;color:var(--ui-text-2,#475467)">Dưới mức này thì vào danh sách Dưới mức trên màn Điểm hoàn thành việc</div></div>' + ccChip(cd.muc_dat + ' điểm', 'b') + '</div>' +
     '<div role="button" tabindex="0" data-phim="1" data-cvso="giu_video_ngay" style="display:flex;flex-direction:row;align-items:center;gap:12px;min-height:56px;border-top:1px solid #f2f4f7;cursor:pointer"><div style="flex:1"><div style="font-size:14px;font-weight:700">Giữ video bằng chứng</div><div style="font-size:13px;color:var(--ui-text-2,#475467)">Quá hạn thì tự xoá video; ảnh giữ theo hạn ảnh chấm công</div></div>' + ccChip(cd.giu_video_ngay + ' ngày', 'b') + '</div></div>';

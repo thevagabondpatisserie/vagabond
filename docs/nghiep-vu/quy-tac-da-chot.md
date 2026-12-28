@@ -377,6 +377,10 @@
 - Số gõ gấp 10 lần hoặc dưới 1/10 tồn sổ thì hỏi lại người đếm một lần, không chặn, không cho thấy tồn sổ.
 - Không ghi được (chưa có giá vốn, sổ kho khoá) thì giữ số đếm, để Chờ duyệt kèm lý do cho kế toán.
 - Phiếu kiểm kê lập tay (cả kho, cuối tháng, tồn đầu kỳ) vẫn do người có quyền ghi sổ. Ca chốt: `thu_dem_ngay_vao_so_1085` (khung và bench).
+- Chưa đếm xong thì không Ra ca (anh Việt 28/12/2026: "đưa luôn vào việc phải làm nếu không làm thì không được check out", v1146). Áp cho bộ phận có phiếu:
+  Bếp Pastry, Bếp Baker, Sonneto Lab, Kho; một người đếm là cả bộ phận xong. Xong nghĩa là đã nhập đủ món và chốt phiếu, không có lối Không làm được.
+  Không giữ người lại khi tắt Đếm hôm nay, ca của hôm qua, kho không có món đến hạn, tài khoản không có quyền đếm, hay máy đọc lỗi.
+  Một nguồn: `kiem_ke.viec_dem_cua_toi`; chặn ở `cong_viec.kiem_ra_ca`; công tắc riêng `chan_dem`. Ca chốt: `thu_dem_chan_ra_ca_1146`.
 
 ## Số ở mọi ô điền có dấu ngăn cách (anh Việt chốt 23/12/2026, nhắc lại 27/12/2026, v1087)
 - Số thì luôn có dấu ngăn cách ở mọi ô điền, không chỉ ở chữ bên cạnh: 26.500, 1.234,5. Dấu chấm ngăn hàng nghìn, dấu phẩy là số lẻ, máy tự chấm khi gõ.

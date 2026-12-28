@@ -88,7 +88,7 @@ VIEC = (
 		"ten": "Đếm hôm nay",
 		"mo": "Mỗi sáng đếm 10 món mỗi kho bếp và Kho tổng 307, món đắt đếm dày hơn.",
 		"may": "7:30 chia 10 món cho mỗi kho theo hạng A, B, C và nhắn nhóm Bếp, nhóm Kho tên các món cần đếm.",
-		"nguoi": "Bếp, bộ phận Kho bấm Đếm hôm nay, nhập số đếm, bấm Chốt phiếu là vào sổ kho luôn, không chờ duyệt. Máy không hiện số tồn trên máy trước khi nhập.",
+		"nguoi": "Bếp, bộ phận Kho bấm Đếm hôm nay, nhập số đếm, bấm Chốt phiếu là vào sổ kho luôn, không chờ duyệt. Chưa chốt phiếu thì chưa Ra ca được. Máy không hiện số tồn trên máy trước khi nhập.",
 		"o": "trong", "gio": "07:30", "gio_sua": 0, "han": "", "han_kieu": "",
 		"bao": "",
 		"mac_dinh": 1, "co_san": 1, "man": "KK",

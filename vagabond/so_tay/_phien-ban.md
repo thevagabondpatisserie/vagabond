@@ -12,6 +12,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1147
+- Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+- Chưa đếm 10 món thì chưa Ra ca được
+- Việc của ca: xong việc mới được Ra ca
+Mới: Bếp Pastry, Baker, Lab và bộ phận Kho chưa đếm xong 10 món hôm nay thì chưa Ra ca được. Một người đếm là cả bộ phận xong. | Chưa đếm 10 món thì chưa Ra ca được
+Mới: Phiếu Đếm hôm nay phải nhập đủ số mới chốt được, không bỏ bớt món. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+Việc Bếp / Kho: Vào ca xong mở Chấm công, bấm việc Đếm 10 món trong thẻ Việc của ca, nhập đủ số rồi bấm Chốt phiếu. | Chưa đếm 10 món thì chưa Ra ca được
+
 ## v1146
 - Không đổi thao tác: màn Hoá đơn chưa trừ kho và Bill chưa khớp đối tác mở nhanh hơn, cách bấm và số liệu như cũ; máy quét của Facebook thôi làm app chậm khi tiệm đăng link.
 
