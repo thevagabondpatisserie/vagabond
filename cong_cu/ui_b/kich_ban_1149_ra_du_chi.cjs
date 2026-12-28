@@ -27,6 +27,8 @@ module.exports = [
   man('v1149-can-xem', XEM),
   man('v1149-cuon', XEM, async function (t) { await t.evaluate(function () { document.getElementById('dcnRa').scrollIntoView({ block: 'start' }); }); await t.waitForTimeout(300); }),
   man('v1149-mo-du', XEM, async function (t) { await t.click('#dcnRa [data-ra="mo"]'); await t.evaluate(function () { document.getElementById('dcnRa').scrollIntoView({ block: 'start' }); }); await t.waitForTimeout(300); }),
+  man('v1149-nhieu-nha', ket([0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 0, 1].map(function (i) { return r(i, 'Can xem', 'Cần xem', ['Bơ mẫu tăng giá 24% so lần mua 01/12/2026, dòng này chênh 950.000 đ.']); }), 'Can xem', 'Cần xem'),
+    async function (t) { await t.evaluate(function () { document.getElementById('dcnRa').scrollIntoView({ block: 'start' }); }); await t.waitForTimeout(300); }),
   man('v1149-nen-duyet', ket(DAT, 'Dat', 'Nên duyệt')),
   man('v1149-hoi-lai', XEM, async function (t) { await t.click('#dcnGd'); await t.waitForTimeout(500); })
 ];

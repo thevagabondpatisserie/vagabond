@@ -85,15 +85,25 @@ from frappe.utils import add_days, cint, flt, getdate, nowdate  # noqa: E402
 from vagabond import du_chi as dc  # noqa: E402
 
 
-def _doc_ncc(ncc, dong, giu, tra_truoc, con_tra):
+def _no_nay(ds_hd):
+	"""{hoá đơn: {docstatus, con}}: phần còn đề nghị được LÚC NÀY = dư nợ trừ phần hồ
+	sơ khác đang giữ. MỘT nguồn cho mọi phép so của đợt; số lưu trên dòng là lúc soạn,
+	có thể đã cũ (Codex PR #1149)."""
+	if not ds_hd:
+		return {}
+	giu = dc._dang_giu(ds_hd)
+	return {r.name: {"docstatus": cint(r.docstatus), "con": max(0.0, flt(r.outstanding_amount) - flt(giu.get(r.name)))}
+		for r in frappe.get_all("Purchase Invoice", filters={"name": ["in", ds_hd]}, fields=["name", "docstatus", "outstanding_amount"], limit_page_length=0)}
+
+
+def _doc_ncc(ncc, dong, nay, tra_truoc, con_tra):
 	"""Đọc mọi thứ `xep_ncc` cần cho một nhà cung cấp trong đợt."""
 	hom_nay, ds_hd = getdate(nowdate()), [d.hoa_don for d in dong]
 	so_tien = sum(flt(d.so_tra) for d in dong)
 	hoa_don = []
 	for d in dong:
-		v = frappe.db.get_value("Purchase Invoice", d.hoa_don, ["docstatus", "outstanding_amount"], as_dict=True) or {}
-		hoa_don.append({"ten": d.hoa_don, "docstatus": cint(v.get("docstatus")) if v else None,
-			"con_no": flt(v.get("outstanding_amount")) - flt(giu.get(d.hoa_don)), "so_tien": flt(d.so_tra)})
+		v = nay.get(d.hoa_don) or {}
+		hoa_don.append({"ten": d.hoa_don, "docstatus": v.get("docstatus"), "con_no": v.get("con"), "so_tien": flt(d.so_tra)})
 	su = ra._lich_su(frappe._dict(nha_cung_cap=ncc, name=""))
 	cung = [h for h in su if ra.cung_tien(h, so_tien, so_tien)]
 	moc_trung, moc_thuong = add_days(hom_nay, -lc.SO_NGAY_TRUNG), add_days(hom_nay, -ra.SO_NGAY_THUONG)
@@ -126,17 +136,18 @@ def dot(ma):
 	if doc.trang_thai not in (dc.TT_CHO_FIN, dc.TT_CHO_GD):
 		return {"ket": None}
 	nhom = dc.gop_theo_ncc(doc.dong)
-	giu = dc._dang_giu([d.hoa_don for _k, ds in nhom for d in ds])
+	nay = _no_nay([d.hoa_don for d in doc.dong if d.hoa_don])
+	con_nay = lambda d: flt((nay.get(d.hoa_don) or {}).get("con"))  # noqa: E731
 	truoc = dc.tra_truoc_chua_noi([k for k, _ds in nhom])
 	con, cd, rows = {}, lc.cai_dat(), []
 	for d in doc.dong:
-		con[d.nha_cung_cap] = con.get(d.nha_cung_cap, 0.0) + flt(d.co_the_tra)
+		con[d.nha_cung_cap] = con.get(d.nha_cung_cap, 0.0) + con_nay(d)
 	for ncc, ds in nhom:
-		kq = _ra_ncc(ncc, ds, giu, flt((truoc.get(ncc) or {}).get("tien")), con[ncc], cd=cd)
+		kq = _ra_ncc(ncc, ds, nay, flt((truoc.get(ncc) or {}).get("tien")), con[ncc], cd=cd)
 		rows.append({"ncc": ncc, "ten": ds[0].ten_ncc or ncc, "tien": sum(flt(d.so_tra) for d in ds), "so_hd": len(ds),
 			"muc": kq["muc"], "nhan": ra.NHAN[kq["muc"]], "ly": [{"muc": m, "cau": c} for m, c in kq["ly"]], "nhac": kq["nhac"]})
 	rows = sap(rows)
 	muc = rows[0]["muc"] if rows else DAT
 	bo = qua_han_chua_chon([{"ncc": d.nha_cung_cap, "ten_ncc": d.ten_ncc, "han": str(d.han_du_tinh or ""), "so_tra": d.so_tra,
-		"co_the_tra": d.co_the_tra, "app": d.ho_so_app} for d in doc.dong], nowdate())
+		"co_the_tra": con_nay(d), "app": d.ho_so_app} for d in doc.dong], nowdate())
 	return {"ket": {"ma": doc.name, "muc": muc, "nhan": ra.NHAN[muc], "rows": rows, "qua_han": bo}}

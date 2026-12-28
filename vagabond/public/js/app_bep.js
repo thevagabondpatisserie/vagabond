@@ -93124,6 +93124,14 @@ function dcnRaNcc(r) {
     (r.muc === 'Bi chan' ? '<div style="margin-top:6px">' + lcChip(r.nhan, m) + '</div>' : '') +
     raKhungLy(((r.ly || [])[0] || {}).cau || '', m) + raDuDiem({ ma: r.ncc, ly: r.ly, nhac: r.nhac }) + '</div>';
 }
+/* THUẦN: các nhà cần xem ngoài mấy nhà đầu, đóng sẵn: đợt nhiều cảnh báo thì danh sách
+   hoá đơn vẫn ở gần (luật 17). Nhà nặng nhất, tiền lớn nhất đã đứng đầu từ máy chủ. */
+var DCN_RA_NEU = 3;
+function dcnRaConLai(ds) {
+  if (!ds.length) return '';
+  return '<div style="border-top:1px solid #eaecf0"><button type="button" data-ra="mo" aria-expanded="false" style="display:block;width:100%;min-height:44px;margin-top:6px;padding:0;border:0;background:none;text-align:left;font-size:14px;font-weight:600;color:#0e7490">' +
+    'Xem ' + ds.length + ' nhà cần xem còn lại, ' + money(dcnRaDem(ds, 0).tien) + '\u00a0đ ›</button><div data-rathem="con" style="display:none">' + ds.map(dcnRaNcc).join('') + '</div></div>';
+}
 /* THUẦN: thân thẻ kết quả rà của đợt. */
 function dcnRaThan(k) {
   var dau = '<div style="font-size:13px;color:#6b7280">Hệ thống rà trước khi duyệt</div>';
@@ -93133,7 +93141,7 @@ function dcnRaThan(k) {
   var qh = k.qua_han || [], tienQh = qh.reduce(function (a, x) { return a + (Number(x.tien) || 0); }, 0);
   return dau + '<div style="font-size:18px;font-weight:700;margin-top:6px;color:' + m[2] + '">' + h(k.nhan) + (can.so ? ' ' + can.so + ' nhà cung cấp' : '') + '</div>' +
     '<div style="font-size:14px;line-height:1.5;color:#374151;margin:4px 0 10px">' + (dat.so ? dat.so + ' nhà cung cấp' + (can.so ? ' còn lại' : '') + ', ' + money(dat.tien) + '\u00a0đ, không thấy điểm bất thường.' : '') + '</div>' +
-    can.ds.map(dcnRaNcc).join('') +
+    can.ds.slice(0, DCN_RA_NEU).map(dcnRaNcc).join('') + dcnRaConLai(can.ds.slice(DCN_RA_NEU)) +
     (luuY.length ? '<div style="border-top:1px solid #eaecf0">' + raThem('dat', luuY.length + ' lưu ý ở nhóm nên duyệt', luuY) + '</div>' : '') +
     (qh.length ? '<div style="border-top:1px solid #eaecf0">' + raThem('qua', qh.length + ' nhà cung cấp quá hạn chưa chọn trả, ' + money(tienQh) + '\u00a0đ',
       qh.map(function (x) { return x.ten + ': ' + x.so + ' hoá đơn, ' + money(x.tien) + ' đ'; })) + '</div>' : '') +

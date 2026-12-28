@@ -79,6 +79,17 @@ async function ca(ten, f) { try { await f(); dat++; console.log('  DAT   ' + ten
     m.treo[0].tra(KET); await cho();
     await m.g.dcnDuyet('gd'); assert(m.hoi[1].includes('cần xem 1 nhà cung cấp') && m.hoi[1].includes('- NHÀ A: 3.000.000 đ') && !m.hoi[1].includes('NHÀ B'), m.hoi[1]);
   });
+  await ca('nhieu nha can xem (Codex #1149): chi hien 3 nha dau, con lai dong san, cham mo, mo tiep diem cua mot nha ben trong', async () => {
+    const m = dung(dot()); await m.g.scrDuChiXem();
+    m.treo[0].tra(Object.assign({}, KET, { rows: Array.from({ length: 12 }, (_, i) => Object.assign({}, KET.rows[0], { ncc: 'X' + i, ten: 'NHÀ X' + i })) })); await cho();
+    const con = m.the().querySelector('[data-rathem="con"]');
+    assert.equal(m.the().querySelectorAll('[data-dcnrancc]').length - con.querySelectorAll('[data-dcnrancc]').length, 3);
+    assert.equal(con.querySelectorAll('[data-dcnrancc]').length, 9); assert.equal(con.style.display, 'none');
+    assert(m.the().textContent.includes('Xem 9 nhà cần xem còn lại, 27.000.000'));
+    await m.bam(con.parentNode.querySelector('[data-ra="mo"]')); assert.notEqual(con.style.display, 'none');
+    const trong = con.querySelector('[data-ra="mo"]'); await m.bam(trong);
+    assert.notEqual(trong.parentNode.querySelector('[data-rathem]').style.display, 'none'); assert.notEqual(con.style.display, 'none');
+  });
   await ca('ra loi: khong chan nut, bam Ra lai goi lai; loi dap muon cua luot cu khong de', async () => {
     const m = dung(dot()); await m.g.scrDuChiXem(); m.treo[0].loi('mất mạng'); await cho();
     assert(m.the().textContent.includes('Chưa rà được') && m.tai.getElementById('dcnGd'));

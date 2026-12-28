@@ -88,6 +88,25 @@ def _so_du_man():
 		la("số dư thật bằng 0 vẫn là 0", dc._so_du_man(cho)["so_du"], 0.0)
 
 
+@ca("v1149 rà đợt dự chi (Codex #1149): so theo dư nợ HIỆN TẠI trừ phần hồ sơ khác giữ, không theo số lưu lúc soạn")
+def _no_hien_tai():
+	D = lambda **k: fr._dict(dict({"ho_so_app": "", "han_du_tinh": "2020-01-01", "so_tra": 0, "co_the_tra": 10000000}, **k))  # noqa: E731
+	doc = SimpleNamespace(name="DC-GIA", trang_thai=dc.TT_CHO_GD, dong=[
+		D(nha_cung_cap="A", ten_ncc="A", hoa_don="PI-A", so_tra=5000000), D(nha_cung_cap="B", ten_ncc="B", hoa_don="PI-B"),
+		D(nha_cung_cap="C", ten_ncc="C", hoa_don="PI-C")])
+	# A còn 5 triệu (lúc soạn 10), đã trả trước 5; B đã trả hết; C còn 10 mà hồ sơ khác giữ 4.
+	pi = [fr._dict(name="PI-A", docstatus=1, outstanding_amount=5000000), fr._dict(name="PI-B", docstatus=1, outstanding_amount=0),
+		fr._dict(name="PI-C", docstatus=1, outstanding_amount=10000000)]
+	with patch.object(fr, "get_doc", lambda *a, **k: doc), patch.object(fr, "get_all", lambda *a, **k: pi), \
+			patch.object(dc, "_ho_so", lambda: SimpleNamespace(VAI_FIN={"F"}, VAI_GD={"G"})), patch.object(dc, "_chan", lambda *a: None), \
+			patch.object(dc, "_dang_giu", lambda ds, khoa=False: {"PI-C": Decimal(4000000)}), \
+			patch.object(dc, "tra_truoc_chua_noi", lambda ds: {"A": {"tien": 5000000, "phieu": []}}), patch.object(lc, "cai_dat", lambda: CD), \
+			patch.object(r.ra, "_lich_su", lambda d: []), patch.object(lc, "_nhap_cua", lambda ds: []), patch.object(r.ra, "_gia_cua", lambda ds: []):
+		k = r.dot("DC-GIA")["ket"]
+	la("trả trước đã đủ bù nợ hiện tại thì Cần xem", (k["rows"][0]["muc"], "trả hai lần" in k["rows"][0]["ly"][0]["cau"]), (r.XEM, True))
+	la("quá hạn: bỏ hoá đơn đã trả hết, trừ phần đang giữ", [(x["ten"], x["tien"]) for x in k["qua_han"]], [("C", 6000000.0)])
+
+
 @ca("v1149 màn đợt dự chi: bấm thật trong node")
 def _man():
 	kq = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "ra_du_chi_1149.js")], capture_output=True, text=True, timeout=120)
