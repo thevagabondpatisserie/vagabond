@@ -1011,7 +1011,8 @@ async function scrMRList(T) {
       if (q && !vgbKhop([d.name, d.title], q)) return false; /* v583: tim theo tung tu, bo dau, bo dau cau (vgbKhop). */
       return true;
     });
-    var hienEv = T.key === 'Manufacture' && locQua(mrFilter.status, function (s) { return s === 'Tất cả' || s === 'Event'; }) && (!mrFilter.bep || mrFilter.bep === 'Tất cả');
+    /* Đơn event không gán bếp nào: chọn bếp thì ẩn, loại trừ bếp thì vẫn còn (Codex #1164). */
+    var hienEv = T.key === 'Manufacture' && locQua(mrFilter.status, function (s) { return s === 'Tất cả' || s === 'Event'; }) && (mrFilter.bep === 'Tất cả' || locKhop(mrFilter.bep, ''));
     var evRows = hienEv ? evs.filter(function (r) { return !q || vgbKhop([r.ma, r.ten, r.ten_khach, r.mon_tom_tat], q); }) : [];
     if (mrFilter.status === 'Event') rows = [];
     var chips = STATS.map(function (s) {

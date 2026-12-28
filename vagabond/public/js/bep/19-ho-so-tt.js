@@ -196,7 +196,7 @@ function hsVeDanhSach(kq) {
        Nay: he bo loc dang bat thi hang chip LUON hien, du dang o loai nao.
        Chu dong tu xoa bo loc thi khong lam: xoa lang le mot lua chon nguoi
        ta vua bam la kieu hong nguoc lai. */
-  var hCpt = (hsLoai === 'TK cong ty' || hsCpThue ? kmHangChip(
+  var hCpt = ((hsLoai && locKhop(hsLoai, 'TK cong ty')) || hsCpThue ? kmHangChip(
       [['', '🧾 Mọi loại chi phí'], ['Chi phi hop le', '✅ Hợp lệ tính thuế'], ['Chi phi khong hop le', '🚫 Không hợp lệ']].map(function (x) {
         return posChipNut('data-hscpt="' + x[0] + '"', x[1], hsCpThue === x[0]);
       }).join('')) : '');

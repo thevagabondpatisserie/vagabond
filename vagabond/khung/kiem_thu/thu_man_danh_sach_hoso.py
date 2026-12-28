@@ -141,7 +141,7 @@ def _con_bat_loc_thi_con_duong_go():
 	"""
 	than = _man_danh_sach()
 	dung("còn bật lọc chi phí thuế thì vẫn bày hàng chip",
-		"hsLoai === 'TK cong ty' || hsCpThue ?" in than)
+		"((hsLoai && locKhop(hsLoai, 'TK cong ty')) || hsCpThue ?" in than)
 	dung("còn bật lọc tài khoản thì vẫn bày hàng chip",
 		"if (tkCo.length <= 1 && !hsTkChi) return '';" in than)
 	# Cai dang chon phai luon co mat trong hang chip, khong thi bam tat bang gi.

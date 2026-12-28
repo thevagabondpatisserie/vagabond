@@ -158,7 +158,8 @@ async function scrBntTao() {
   var hqua = new Date(); hqua.setDate(hqua.getDate() - 1);
   var NG_MAC_DINH = hqua.toISOString().slice(0, 10);
 
-  var BNT = { diem: bntDiem || dsDiem[0].ma, pham_vi: 'Một ngày',
+  /* Danh sách đang lọc nhiều điểm thì phiếu mới lấy điểm đầu, không mang cả chuỗi lọc vào phiếu. */
+  var BNT = { diem: (dsDiem.filter(function (d) { return d.ma === bntDiem; })[0] || dsDiem[0]).ma, pham_vi: 'Một ngày',
     tu: NG_MAC_DINH, den: NG_MAC_DINH, kyVong: 0, anh: '', nhan: '', nhanTen: '' };
 
   var html = '<div class="vf"><div class="vfh"><span class="ic">🏪</span><b>Nộp cho điểm bán nào, doanh thu ngày nào</b></div>' +

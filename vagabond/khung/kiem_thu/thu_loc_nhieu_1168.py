@@ -137,6 +137,10 @@ def _giu_dong_trong():
 		raise AssertionError(r.stderr[-800:])
 	k = json.loads(r.stdout)
 	la("Chuyển hồ sơ: người chưa có ngày gia nhập khi loại trừ thâm niên", k.pop("tham_nien"), [["thieu", "lau"], ["thieu"], ["moi"], ["moi", "lau"]])
+	a, b, c, ev = "PX-GIA-1", "PX-GIA-2", "PX-GIA-3", "EV-GIA"
+	la("Phiếu yêu cầu sản xuất: đơn event không gán bếp, loại trừ bếp thì vẫn còn, chọn đích danh bếp thì ẩn", k.pop("event"),
+		[[ev, a, b, c], [ev, b, c], [ev], [a, b], [ev, a, b, c], [ev, c], [a, c]])
+	la("Lập biên nhận nộp tiền: đang lọc nhiều điểm thì phiếu mới vẫn mang đúng một điểm", k.pop("nop_tien"), ["D1", "D2", "D1", "D1"])
 	dung("đủ màn", len(k) >= 15)
 	for man, so in k.items():
 		la(man + ": tất cả, trừ một, trừ hết, chọn một, chọn hết", so, [1, 1, 1, 0, 0])

@@ -33,4 +33,33 @@ Object.keys(MAN).forEach(function (t) {
 kq.tham_nien = ['!1', '!1|3|9', '1', '1|9'].map(function (v) {
   return g.chsLoc([{ ho_ten: 'thieu' }, { ho_ten: 'moi', ngay_vao: '2026-08-01' }, { ho_ten: 'lau', ngay_vao: '2020-01-01' }], { nam: v }, N).map(function (r) { return r.ho_ten; });
 });
-process.stdout.write(JSON.stringify(kq));
+/* Màn thật: đơn event không gán bếp nào ở Phiếu yêu cầu sản xuất; phiếu nộp tiền mới lập khi danh sách đang lọc nhiều điểm. */
+(async function () {
+  var goiDiem = [];
+  /* Hàm nền ở phần không nạp được ngoài trình duyệt. */
+  if (!g.h) g.h = function (x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); };
+  ['vnSt', 'dmy', 'shortWh', 'money', 'srchBox', 'today', 'busy', 'toast', 'errMsg', 'dsCho'].forEach(function (t) { if (!g[t]) g[t] = String; });
+  g.srchBox = function () { return '<input id="mrq"><button id="mrqscan"></button>'; };
+  g.frame = function (t, html) { tai.body.innerHTML = '<div id="vgbBody">' + html + '</div>'; return tai.body.querySelector('#vgbBody'); };
+  g.getList = async function () { return [{ name: 'PX-GIA-1', docstatus: 1, status: 'Pending', custom_bep_nhan: 'Bếp Pastry' }, { name: 'PX-GIA-2', docstatus: 1, status: 'Pending', custom_bep_nhan: 'Bếp Lab' }, { name: 'PX-GIA-3', docstatus: 0, status: 'Draft' }]; };
+  g.api = async function (m, a) {
+    if (/don_event/.test(m)) return { rows: [{ name: 'EV-GIA', ma: 'EV-GIA', ten: 'Tiệc giả', tt: 'sap_toi', ngay: '2099-01-01' }], hom_nay: N };
+    if (/doanh_thu_diem/.test(m)) { goiDiem.push((a || {}).diem || ''); return { diem: [{ ma: 'D1', ten: 'Điểm Một' }, { ma: 'D2', ten: 'Điểm Hai' }, { ma: 'D3', ten: 'Điểm Ba' }] }; }
+    return {};
+  };
+  await g.scrMRList({ key: 'Manufacture', title: 'Phiếu yêu cầu sản xuất' });
+  var xem = function (tt, bep) {
+    vm.runInContext('mrFilter.status = ' + JSON.stringify(tt) + '; mrFilter.bep = ' + JSON.stringify(bep) + ';', g);
+    var o = tai.body.querySelector('#mrq'); o.oninput({ target: { value: '' } });
+    return Array.prototype.map.call(tai.body.querySelectorAll('[data-evxem],[data-n]'), function (n) { return n.getAttribute('data-evxem') || n.getAttribute('data-n'); });
+  };
+  kq.event = [['Tất cả', 'Tất cả'], ['Tất cả', '!Bếp Pastry'], ['Event', '!Bếp Pastry|Bếp Lab'], ['Tất cả', 'Bếp Pastry|Bếp Lab'], ['Tất cả', ''], ['Draft|Event', 'Tất cả'], ['!Event', '!Bếp Lab']].map(function (x) { return xem(x[0], x[1]); });
+  kq.nop_tien = [];
+  for (var v of ['', 'D2', 'D2|D3', '!D1']) {
+    vm.runInContext('bntDiem = ' + JSON.stringify(v) + ';', g); goiDiem = [];
+    try { await g.scrBntTao(); } catch (e) { kq.nop_loi = String(e); }
+    await new Promise(function (ok) { setTimeout(ok, 5); });
+    kq.nop_tien.push(goiDiem[goiDiem.length - 1]);
+  }
+  process.stdout.write(JSON.stringify(kq)); process.exit(0);
+})().catch(function (e) { console.error(e && e.stack || e); process.exit(1); });

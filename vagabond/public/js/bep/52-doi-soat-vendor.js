@@ -336,7 +336,7 @@ async function scrDsvnBill() {
     return;
   }
   var dem = kq.dem || {}, tenDiem = kq.ten_diem || {}, tenKieu = kq.ten_kieu || {};
-  var chuThich = (DSVN_BILL_TT.filter(function (x) { return x[0] === L.tt; })[0] || DSVN_BILL_TT[0])[2];
+  var chuThich = locLaNhieu(L.tt) ? 'Đang xem: ' + locChu(L.tt, String) + '.' : (DSVN_BILL_TT.filter(function (x) { return x[0] === L.tt; })[0] || DSVN_BILL_TT[0])[2];
   var html = '<div class="card" style="padding:12px 14px;font-size:13.5px;color:#475467">Từng bill thu ngân chọn Shinhan POS, Payoo, ' +
     'GrabFood, ShopeeFood, Xanh SM Ngon từ ' + h(dsvnNgay(kq.tu)) + ' đến ' + h(dsvnNgay(kq.den)) +
     ' được dò trong báo cáo đối tác gửi về cho đúng ngày đó, theo mã chuẩn chi hoặc mã đơn và số tiền.' +
