@@ -28,7 +28,7 @@ def _nem(ham):
 def _con():
 	for nhan, vao, mong in (("chưa giao", (20, 0), 20), ("giao 5", (20, 5), 15), ("giao đủ", (20, 20), 0), ("giao dư", (20, 25), 0),
 			("giao đủ, khai thiếu 4", (10, 10, 4), 4), ("đã giao bù 4", (10, 10, 4, 0, 4), 0), ("thu lại 6 sau khi giao 5", (20, 5, 0, 6), 9),
-			("thu lại hết", (20, 5, 0, 15), 0), ("phiếu chuyển vừa huỷ, phiếu trả của nó còn đếm được", (10, 0, 4), 10), ("300 Thùng ghi 300.000 cái, giao 200 cái", (300000, 200), 299800)):
+			("thu lại hết", (20, 5, 0, 15), 0), ("chuyến bù cũng nhận thiếu: trả 10 rồi trả thêm 4", (10, 10, 14, 0, 10), 4), ("trả đủ 10, bù 10, nhận đủ", (10, 10, 10, 0, 10), 0), ("phiếu chuyển vừa huỷ, phiếu trả của nó còn đếm được", (10, 0, 4), 10), ("300 Thùng ghi 300.000 cái, giao 200 cái", (300000, 200), 299800)):
 		la(nhan, px.con_thieu(*vao), mong)
 
 

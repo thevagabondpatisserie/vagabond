@@ -60,7 +60,7 @@ TRUONG_MOI = {
 def con_thieu(xin, da_dat, da_tra=0, bo=0, bu=0):
 	"""Còn phải giao, theo đơn vị kho. Kho giao dư, bên nhận trả lại phần dư thì vẫn là 0, không âm.
 	Phiếu chuyển vừa bị huỷ mà phiếu trả của nó còn đếm được thì không cộng quá số xin."""
-	con = flt(xin) - max(0.0, flt(da_dat) - flt(da_tra)) - flt(bu) - flt(bo)
+	con = flt(xin) - max(0.0, flt(da_dat) + flt(bu) - flt(da_tra)) - flt(bo)
 	return round(con, 6) if con > EPS else 0.0
 
 
