@@ -237,9 +237,9 @@ function stDsHtml() {
         '<div class="stOs">' + (c.muc || []).length + ' việc</div></div>';
     }).join('') + '</div>';
   }
-  var c = null;
-  (d.chuong || []).forEach(function (x) { if (x.ma === stS.chuong) c = x; });
-  return c ? (c.muc || []).map(function (m, j) { return stTheMuc(c, m, c.ma + ':' + j, 0); }).join('')
+  /* Chọn nhiều chương thì mỗi mục ghi thêm tên chương, như khi tìm. */
+  var cs = (d.chuong || []).filter(function (x) { return locKhop(stS.chuong, x.ma); }), nhieu = locLaNhieu(stS.chuong) ? 1 : 0;
+  return cs.length ? cs.map(function (c) { return (c.muc || []).map(function (m, j) { return stTheMuc(c, m, c.ma + ':' + j, nhieu); }).join(''); }).join('')
     : '<div class="stRong">Không thấy chương này.</div>';
 }
 
@@ -252,7 +252,7 @@ function stMoMuc(ten) {
 
 function stChipHtml() {
   var d = stS.d || { chuong: [] };
-  return '<div id="stChip" style="padding-bottom:12px">' + locGon([{ ten: 'Chương', html: '<div class="chips"><div class="chip' + (!stS.chuong ? ' on' : '') + '" data-stc="">Tất cả chương</div>' +
+  return '<div id="stChip" style="padding-bottom:12px">' + locGon([{ ten: 'Chương', tap: stS.chuong, html: '<div class="chips"><div class="chip' + (!stS.chuong ? ' on' : '') + '" data-stc="">Tất cả chương</div>' +
     (d.chuong || []).map(function (c) {
       return '<div class="chip' + (stS.chuong === c.ma ? ' on' : '') + '" data-stc="' + h(c.ma) + '">' + h(c.ten) + '</div>';
     }).join('') + '</div>' }]) + '</div>';

@@ -27,7 +27,7 @@ function hhgtCacKy(homNay) {
 function hhgtNhom(tt) { return tt === 'hoan' ? 'huy' : tt; }
 function hhgtLoc(rows, tt, tim, nguoi) {
   return (rows || []).filter(function (r) {
-    if (tt && hhgtNhom(r.tt) !== tt) return false;
+    if (!locKhop(tt, hhgtNhom(r.tt))) return false;
     if (nguoi && r.nguoi !== nguoi) return false;
     if (tim && !vgbKhop([r.hien, r.ten_nguoi, r.nhan_loai], tim)) return false;
     return true;
@@ -114,7 +114,7 @@ function hhgtVe() {
     var dem = hhgtDem(rows), loc = hhgtLoc(rows, HHGT.tt, HHGT.tim);
     var chip = function (k, chu) { return posChipNut('data-hhgttt-chon="' + k + '"', chu + (dem[k || 'tat_ca'] ? ' · ' + dem[k || 'tat_ca'] : ''), HHGT.tt === k, false, '#4338ca'); };
     html += '<div class="card" style="padding:10px 12px;display:flex;flex-direction:column;gap:9px">' +
-      locGon([{ ten: 'Trạng thái', html: kmHangChip(chip('', 'Mọi đơn') + chip('ghi_so', 'Đã ghi sổ') + chip('cho', 'Chờ') + chip('huy', 'Đơn huỷ')) }]) +
+      locGon([{ ten: 'Trạng thái', tap: HHGT.tt, html: kmHangChip(chip('', 'Mọi đơn') + chip('ghi_so', 'Đã ghi sổ') + chip('cho', 'Chờ') + chip('huy', 'Đơn huỷ')) }]) +
       '<input class="tin" id="hhgtTim" type="search" placeholder="🔎 Tìm mã đơn" value="' + h(HHGT.tim) + '" style="width:100%;margin:0;height:44px"></div>';
     html += '<div class="card" style="padding:2px 12px">' + (loc.length ? loc.map(function (r) { return hhgtDongDon(r, false); }).join('')
       : '<div style="padding:18px 4px;color:#667085;text-align:center;line-height:1.6">' + (rows.length ? 'Không có đơn nào khớp bộ lọc. Bấm Mọi đơn để xem hết.'

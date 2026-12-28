@@ -1095,9 +1095,7 @@ function gsDsDoi() {
 }
 function gsLoc(mon, chip, tim) {
   return (mon || []).filter(function (m) {
-    if (chip === 'co_gia' && !(+m.g1 > 0)) return false;
-    if (chip === 'chua_gia' && +m.g1 > 0) return false;
-    if (String(chip || '').indexOf('nhom:') === 0 && m.nhom !== chip.slice(5)) return false;
+    if (!locQua(chip, function (k) { return k === 'co_gia' ? +m.g1 > 0 : k === 'chua_gia' ? !(+m.g1 > 0) : k.indexOf('nhom:') === 0 ? m.nhom === k.slice(5) : true; })) return false;
     if (tim && !vgbKhop([m.ten, m.ma, m.nhom], tim)) return false;
     return true;
   });
@@ -1152,7 +1150,7 @@ function gsVe() {
      khoảng ngày nên bỏ hàng chip ngày (như Bảng giá theo điểm bán). */
   var chip = function (k, chu, so) { return posChipNut('data-gschip="' + h(k) + '"', chu + ' · ' + money(so), GS.chip === k, false, '#4338ca'); };
   html += '<div class="card" style="padding:10px 12px;display:flex;flex-direction:column;gap:9px">' +
-    locGon([{ ten: 'Nhóm món', html: kmHangChip(chip('co_gia', 'Có giá', co.length) + chip('chua_gia', 'Chưa có giá', mon.length - co.length) +
+    locGon([{ ten: 'Nhóm món', tap: GS.chip === 'tat_ca' ? '' : GS.chip, html: kmHangChip(chip('co_gia', 'Có giá', co.length) + chip('chua_gia', 'Chưa có giá', mon.length - co.length) +
       Object.keys(nhom).sort().map(function (n) { return chip('nhom:' + n, h(dsNhanGon(n)), nhom[n]); }).join('') +
       chip('tat_ca', 'Tất cả món bán', mon.length)) }]) +
     '<input class="tin" id="gsTim" type="search" placeholder="🔎 Tìm tên món, nhóm" value="' + h(GS.tim) + '" style="width:100%;margin:0;height:44px"></div>';

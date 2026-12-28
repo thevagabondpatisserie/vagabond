@@ -70,10 +70,10 @@ function dtgCongCu(kq) {
   var tong = (kq.dem_chang || {}).tat_ca || 0;
   return {
     ma: 'dtg',
-    chang: { ds: kq.cac_chang || [], dem: kq.dem_chang || {}, chon: dtgChang, tatCa: 'Mọi chặng' },
+    chang: { nhieu: 1, ds: kq.cac_chang || [], dem: kq.dem_chang || {}, chon: dtgChang, tatCa: 'Mọi chặng' },
     ho: [
-      { k: 'diem', ds: kq.diem || [], dem: kq.dem_diem || {}, chon: dtgDiem, tatCa: 'Mọi điểm bán', mau: '#4338ca' },
-      { k: 'loai', ds: kq.loai || [], dem: kq.dem_loai || {}, chon: dtgLoai, tatCa: 'Mọi loại tặng', mau: '#b45309' },
+      { k: 'diem', nhieu: 1, ds: kq.diem || [], dem: kq.dem_diem || {}, chon: dtgDiem, tatCa: 'Mọi điểm bán', mau: '#4338ca' },
+      { k: 'loai', nhieu: 1, ds: kq.loai || [], dem: kq.dem_loai || {}, chon: dtgLoai, tatCa: 'Mọi loại tặng', mau: '#b45309' },
     ],
     ky: { chon: dtgKy, tu: dtgTu, den: dtgDen },
     tim: { gt: dtgTim, goiY: 'Tìm mã đơn, tên khách, lý do' },

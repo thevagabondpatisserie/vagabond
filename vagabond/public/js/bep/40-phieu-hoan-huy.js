@@ -68,7 +68,7 @@ function phHangChip(thuoc, dsc, dem, chon, nhan_tat_ca, mau) {
     (dem.tat_ca || 0), chon === '', 0, mau);
   (dsc || []).forEach(function (o) {
     var n = dem[o.k] || 0;
-    if (!n && chon !== o.k) return;
+    if (!n && locTri(chon).ds.indexOf(o.k) < 0) return;
     s += posChipNut(thuoc + '="' + h(o.k) + '"', o.ten + ' · ' + n, chon === o.k, 0, mau);
   });
   return '<div style="display:flex;gap:7px;flex-wrap:wrap">' + s + '</div>';
@@ -142,9 +142,9 @@ async function scrPhieuHoanHuy() {
     '</div>';
 
   html += '<div style="margin:9px 0">' + locGon([
-    { ten: 'Trạng thái', html: phHangChip('data-phl', phDsTt(kq), kq.dem || {}, phLoc, 'Mọi trạng thái', PH_MAU_CHIP.tt) },
-    { ten: 'Điểm bán', html: phHangChip('data-phd', kq.diem, kq.dem_diem || {}, phDiem, 'Mọi điểm bán', PH_MAU_CHIP.diem) },
-    { ten: 'Loại phiếu', html: phHangChip('data-phlo', kq.loai, kq.dem_loai || {}, phLoai, 'Mọi loại phiếu', PH_MAU_CHIP.loai) }]) + '</div>';
+    { ten: 'Trạng thái', tap: phLoc, html: phHangChip('data-phl', phDsTt(kq), kq.dem || {}, phLoc, 'Mọi trạng thái', PH_MAU_CHIP.tt) },
+    { ten: 'Điểm bán', tap: phDiem, html: phHangChip('data-phd', kq.diem, kq.dem_diem || {}, phDiem, 'Mọi điểm bán', PH_MAU_CHIP.diem) },
+    { ten: 'Loại phiếu', tap: phLoai, html: phHangChip('data-phlo', kq.loai, kq.dem_loai || {}, phLoai, 'Mọi loại phiếu', PH_MAU_CHIP.loai) }]) + '</div>';
 
   html += '<div class="card" style="padding:9px 11px"><input id="phTim" type="search" ' +
     'placeholder="Tìm theo mã đơn, hoá đơn, tên khách, số tài khoản, mã phiếu" value="' + h(phTim) + '" ' +

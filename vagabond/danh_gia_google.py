@@ -16,6 +16,8 @@ from frappe.utils import add_to_date, cint, now_datetime
 
 from vagabond import danh_gia_google_thuan as T
 
+from vagabond.bo_loc_luu import khop_loc, tri, tri_sach
+
 DT = "Vagabond Danh Gia Google"
 CAI_DAT = "Vagabond Settings"
 O_TT = "danh_gia_google_tt"
@@ -362,22 +364,28 @@ def _danh_sach(tt=T.CHUA, sao="", cua_hang="", khoang="90_ngay", tim="", bat_dau
 		gt["chi"] = tuple(chi) or ("__khong__",)
 	nhom = frappe.db.sql("select trang_thai, sao, ten_dia_diem, count(*) so from `tab%s` where %s group by trang_thai, sao, ten_dia_diem"
 		% (DT, " and ".join(dk)), gt, as_dict=True)
-	loc = {"tt": tt if tt in T.TRANG_THAI else "", "sao": cint(sao) if cint(sao) in (1, 2, 3, 4, 5) else 0, "ch": str(cua_hang or "")}
+	loc = {"tt": tri_sach(tt, T.TRANG_THAI), "sao": tri_sach(sao, "12345"), "ch": str(cua_hang or "")}
+
+	an_go = not loc["tt"] or tri(loc["tt"])[0]
 
 	def khop(x, bo=""):
 		# Đánh giá đã gỡ chỉ hiện khi bấm đúng chip đó, không lẫn vào Tất cả.
-		return ((bo == "tt" or (x.trang_thai == loc["tt"] if loc["tt"] else x.trang_thai != T.GO))
-			and (bo == "sao" or not loc["sao"] or x.sao == loc["sao"]) and (bo == "ch" or not loc["ch"] or x.ten_dia_diem == loc["ch"]))
+		# Loại trừ một trạng thái cũng không kéo đánh giá đã gỡ vào.
+		return ((bo == "tt" or (khop_loc(loc["tt"], x.trang_thai) and (x.trang_thai != T.GO or not an_go)))
+			and (bo == "sao" or khop_loc(loc["sao"], str(x.sao or 0))) and (bo == "ch" or khop_loc(loc["ch"], x.ten_dia_diem)))
 
 	def dem(bo, o, gtri):
 		return sum(int(x.so) for x in nhom if khop(x, bo) and x.get(o) == gtri)
 	tong = sum(int(x.so) for x in nhom if khop(x))
-	dk.append("trang_thai = %(tt)s" if loc["tt"] else "trang_thai != %(go)s")
-	gt.update({"tt": loc["tt"], "go": T.GO, "sao": loc["sao"], "ch": loc["ch"], "bd": max(0, cint(bat_dau)), "sl": TRANG_MAN})
-	if loc["sao"]:
-		dk.append("sao = %(sao)s")
-	if loc["ch"]:
-		dk.append("ten_dia_diem = %(ch)s")
+	gt.update({"go": T.GO, "bd": max(0, cint(bat_dau)), "sl": TRANG_MAN})
+	if an_go:
+		dk.append("trang_thai != %(go)s")
+	# Tên cột nằm trong mã, giá trị luôn đi qua tham số.
+	for k, cot in (("tt", "ifnull(trang_thai, '')"), ("sao", "ifnull(sao, 0)"), ("ch", "ifnull(ten_dia_diem, '')")):
+		tru, chon = tri(loc[k])
+		if chon:
+			dk.append("%s %s %%(%s)s" % (cot, "not in" if tru else "in", k))
+			gt[k] = tuple(cint(x) for x in chon) if k == "sao" else tuple(chon)
 	ds = frappe.db.sql("select %s from `tab%s` where %s order by sua_luc desc, name desc limit %%(bd)s, %%(sl)s"
 		% (", ".join(COT), DT, " and ".join(dk)), gt, as_dict=True)
 	st = _doc_tt()

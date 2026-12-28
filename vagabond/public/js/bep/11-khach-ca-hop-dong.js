@@ -319,7 +319,7 @@ function cnCongCuVe(kv) {
   kv = kv || {};
   return {
     ma: 'cnve',
-    ho: [{ k: 'nguon', ds: kv.cac_nguon || [], dem: kv.dem || {}, chon: cnNguon, tatCa: 'Mọi nguồn', mau: '#15803d' }],
+    ho: [{ k: 'nguon', nhieu: 1, ds: kv.cac_nguon || [], dem: kv.dem || {}, chon: cnNguon, tatCa: 'Mọi nguồn', mau: '#15803d' }],
     ky: { chon: cnKy, tu: cnTu, den: cnDen },
     tim: { gt: cnTimVe, goiY: 'Tìm khách, hoá đơn, mã giao dịch' },
     xuat: { man: 'tien_da_ve', so: kv.tong_dong || 0, loc: cnLocVe },
@@ -964,6 +964,9 @@ function hdViecKhop(r, viec) {
   var la_song = song.indexOf(tt) >= 0 ||
     ['Nháp', 'Đã gửi khách', 'Đang thương thảo', 'Đang thực hiện'].indexOf(tt) >= 0;
   if (!la_song) return false;
+  return locQua(viec, function (k) { return hdMotViec(r, k); });
+}
+function hdMotViec(r, viec) {
   if (viec === 'con_no') return Number(r.con_no || 0) > 0;
   if (viec === 'chua_hoa_don') return !(Number(r.so_hd_chot || 0) + Number(r.so_hd_nhap || 0));
   if (viec === 'sap_toi') return r.con_ngay !== null && r.con_ngay !== undefined && Number(r.con_ngay) >= 0 && Number(r.con_ngay) <= 7;
@@ -978,7 +981,7 @@ function hdChip(nhan, dem, dang, ma, kieu) {
     : (kieu === 'viec'
       ? 'background:#fffbeb;border-color:#fde68a;color:#92400e'
       : 'background:#fff;border-color:#e5e7eb;color:#4b5563');
-  return '<button class="posc' + (dang ? ' posc-on' : '') + '" data-hdchip="' + h(ma) + '" data-hdkieu="' + h(kieu) + '" ' +
+  return '<button class="posc' + (dang ? ' posc-on' : '') + '" data-hd' + kieu + '="' + h(ma) + '" ' +
     'style="margin:0;width:auto;flex:none;white-space:nowrap;padding:5px 12px;font-size:12.5px;' +
     'border-radius:999px;font-weight:700;' + mau + '">' + h(nhan) +
     (dem === null || dem === undefined ? '' : ' <span style="opacity:.72;font-weight:500">' + dem + '</span>') +
@@ -1033,7 +1036,7 @@ async function scrHopDong() {
   var hTt = '', hViec = '';
   tt.forEach(function (o) {
     if (o[0] && !o[2]) return;
-    hTt += hdChip(o[1], o[2] || 0, (hdLoc || '') === o[0], 'tt:' + o[0], 'tt');
+    hTt += hdChip(o[1], o[2] || 0, (hdLoc || '') === o[0], o[0], 'tt');
   });
 
   /* Chip nao dem ra 0 thi tu an. Bay mot hang chip rong la bat sales doc
@@ -1045,8 +1048,8 @@ async function scrHopDong() {
     ['chua_nguoi_ky', '✍️ Chưa có người ký', dem.chua_nguoi_ky],
     ['chua_ban_chot', '📎 Chưa có bản chốt', dem.chua_ban_chot]
   ].filter(function (o) { return Number(o[2] || 0) > 0; });
-  viec.forEach(function (o) { hViec += hdChip(o[1], o[2], hdViec === o[0], 'viec:' + o[0], 'viec'); });
-  var html = locGonThe([{ ten: 'Trạng thái', html: kmHangChip(hTt) }, { ten: 'Việc cần làm', chon: 1, html: hViec && kmHangChip(hViec) }]);
+  viec.forEach(function (o) { hViec += hdChip(o[1], o[2], hdViec === o[0], o[0], 'viec'); });
+  var html = locGonThe([{ ten: 'Trạng thái', tap: hdLoc || '', html: kmHangChip(hTt) }, { ten: 'Việc cần làm', chon: 1, tap: hdViec, html: hViec && kmHangChip(hViec) }]);
 
   var loc = ds.filter(function (r) { return hdViecKhop(r, hdViec); });
   html += '<div class="sec">' + loc.length + ' hợp đồng · bấm vào để xem chi tiết</div><div class="card">';
@@ -1069,11 +1072,10 @@ async function scrHopDong() {
   html += '</div>';
   var b = frame('Hợp đồng Event', html, { action: '➕', onAction: function () { go(scrHdTao); } });
   b.addEventListener('click', function (e) {
-    var c = e.target.closest('[data-hdchip]');
+    var c = e.target.closest('[data-hdtt],[data-hdviec]');
     if (c) {
-      var pp = c.getAttribute('data-hdchip').split(':');
-      if (pp[0] === 'tt') { hdLoc = pp[1] || null; }
-      else { hdViec = (hdViec === pp[1]) ? '' : pp[1]; }
+      if (c.hasAttribute('data-hdtt')) hdLoc = c.getAttribute('data-hdtt') || null;
+      else { var pp = c.getAttribute('data-hdviec'); hdViec = hdViec === pp ? '' : pp; }
       return go(scrHopDong, true);
     }
     var r = e.target.closest('[data-hd]'); if (!r) return;
@@ -2043,7 +2045,7 @@ function htDsVe() {
     'border-radius:9px;padding:0 14px;font-size:15px;font-weight:800">🔍</button>' +
     '</div>';
 
-  html += '<div style="padding:2px 0 10px">' + locGon([{ ten: 'Trạng thái', html: '<div style="display:flex;gap:7px">' +
+  html += '<div style="padding:2px 0 10px">' + locGon([{ ten: 'Trạng thái', tap: htDsLoc === 'tat_ca' ? '' : htDsLoc, html: '<div style="display:flex;gap:7px">' +
     loc.map(function (x) {
       var on = htDsLoc === x[0];
       return '<button class="posc htf' + (on ? ' posc-on' : '') + '" data-htf="' + x[0] + '" style="flex:none;border:1.5px solid ' +
@@ -3627,7 +3629,7 @@ function mvKhop(x, q) {
 
 function mvLocDs(ds) {
   var r = mvSapXep(ds).filter(function (x) { return mvKhop(x, MV.tim); });
-  if (MV.loc !== 'all') r = r.filter(function (x) { return mvNhomCua(x) === MV.loc; });
+  r = r.filter(function (x) { return locQua(MV.loc, function (k) { return k === 'all' || mvNhomCua(x) === k; }); });
   return r;
 }
 
@@ -3646,7 +3648,7 @@ function mvVeSanPham(ds) {
     ['con', 'Còn bán', '#0a8a4a'],
     ['hop', 'Theo hộp', '#7c3aed']
   ];
-  return '<div style="padding:0 2px 9px">' + locGon([{ ten: 'Tình trạng', html: '<div style="display:flex;gap:6px">' +
+  return '<div style="padding:0 2px 9px">' + locGon([{ ten: 'Tình trạng', tap: MV.loc === 'all' ? '' : MV.loc, html: '<div style="display:flex;gap:6px">' +
     CHIP.map(function (c) {
       if (!dem[c[0]] && c[0] !== 'all') return '';
       var on = MV.loc === c[0];

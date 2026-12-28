@@ -21,6 +21,7 @@ def tong_theo_so(r):
 
 def tong_hop(ds, hom_nay, trang_thai="con_no", tu_khoa="", ky="", nhom=""):
     """THUẦN: chỉ nhận hóa đơn cùng công ty, không cộng lẫn các đồng tiền."""
+    from vagabond.bo_loc_thuan import qua
     from vagabond.khung.cong_cu_ds import khoang_ky
     tu, den = khoang_ky(ky, hom_nay)
     tim = str(tu_khoa or "").strip().casefold()
@@ -48,9 +49,8 @@ def tong_hop(ds, hom_nay, trang_thai="con_no", tu_khoa="", ky="", nhom=""):
         dem["con_no"] += int(no > 0)
         dem["qua_han"] += int(no > 0 and tre > 0)
         dem["mot_phan"] += int(phan)
-        if trang_thai == "con_no" and no <= 0 or trang_thai == "qua_han" and not (no > 0 and tre > 0):
-            continue
-        if trang_thai == "mot_phan" and not phan or trang_thai == "het_no" and not het:
+        thuoc = {"tat_ca": True, "con_no": no > 0, "qua_han": no > 0 and tre > 0, "mot_phan": phan, "het_no": het}
+        if not qua(trang_thai, thuoc.get):
             continue
         dong.append(dict(r, ngay=ngay, han=han, tre_ngay=tre if no > 0 else 0,
             con_no=float(no),
@@ -111,7 +111,8 @@ def _doc(cong_ty=None):
 
 
 def _ket_qua(cong_ty=None, trang_thai="con_no", tu_khoa="", ky="", nhom="", **bo_qua):
-    if trang_thai not in ("tat_ca", "con_no", "qua_han", "mot_phan", "het_no"):
+    from vagabond.bo_loc_thuan import tri_sach
+    if not trang_thai or tri_sach(trang_thai, ("tat_ca", "con_no", "qua_han", "mot_phan", "het_no")) != trang_thai:
         frappe.throw("Chọn lại trạng thái công nợ rồi tải lại.")
     cty, co, ds = _doc(cong_ty)
     from vagabond.du_chi import gan_han_du_tinh

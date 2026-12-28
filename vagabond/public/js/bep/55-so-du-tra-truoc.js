@@ -162,15 +162,13 @@ async function scrSoDuTraTruoc() {
     if (x.hoan_cho) dem.hoan = (dem.hoan || 0) + 1;
   });
   var ds = tatCa.filter(function (x) {
-    if (!sdtTt) return true;
-    if (sdtTt === 'hoan') return !!x.hoan_cho;
-    return sdtTt === 'cho' ? !!x.cho_ghi_so : sdtTtCua(x) === sdtTt;
+    return locQua(sdtTt, function (k) { return k === 'hoan' ? !!x.hoan_cho : k === 'cho' ? !!x.cho_ghi_so : sdtTtCua(x) === k; });
   });
   var tong = 0, cho = 0;
   tatCa.forEach(function (x) { tong += x.kha_dung_tam || 0; cho += x.cho_ghi_so || 0; });
   var cc = {
     ma: 'sdt',
-    ho: [{ k: 'tt', ds: SDT_TT, dem: dem, chon: sdtTt, tatCa: 'Mọi khách', mau: '#0d9488' }],
+    ho: [{ k: 'tt', nhieu: 1, ds: SDT_TT, dem: dem, chon: sdtTt, tatCa: 'Mọi khách', mau: '#0d9488' }],
     tim: { gt: sdtTim, goiY: 'Tìm tên hoặc mã khách' },
   };
   var html = '<div class="card" style="padding:12px 13px">' +

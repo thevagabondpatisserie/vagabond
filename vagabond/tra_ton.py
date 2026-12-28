@@ -21,6 +21,8 @@ from frappe.utils import add_days, flt, getdate, nowdate
 
 from vagabond.kho_san_xuat import TIEN_TO_BTP, TIEN_TO_THANH_PHAM
 
+from vagabond.bo_loc_luu import qua
+
 # Loại hàng trên màn tra tồn. Bao bì và công cụ tách khỏi nguyên liệu vì
 # quầy hỏi "còn bao nhiêu túi" nhiều hơn hỏi "còn bao nhiêu bột".
 LOAI = (
@@ -102,18 +104,15 @@ def loc(rows, chip="", tim=""):
 	"""Lọc theo chip và ô tìm. THUẦN.
 
 	chip: "" tất cả, một mã LOAI, "can_han" (có lô cận hạn hoặc quá hạn),
-	"am" (tồn âm), "het" (tồn 0 nhưng có trong danh sách vì có lô hay từng có).
+	"am" (tồn âm), "het" (tồn 0 nhưng có trong danh sách vì có lô hay từng có). Chọn nhiều, loại trừ: 'a|b', '!a|b'.
 	"""
 	from vagabond import tim_kiem
 
 	q = (tim or "").strip()
 	ra = []
 	for r in rows or []:
-		if chip in TEN_LOAI and r.get("loai") != chip:
-			continue
-		if chip == "can_han" and not (r.get("can_han") or r.get("qua_han")):
-			continue
-		if chip == "am" and flt(r.get("ton")) >= 0:
+		if not qua(chip, lambda k: (r.get("can_han") or r.get("qua_han")) if k == "can_han" else flt(r.get("ton")) < 0 if k == "am"
+				else r.get("loai") == k if k in TEN_LOAI else True):
 			continue
 		if q and not tim_kiem.khop([r.get("ten"), r.get("ma"), r.get("hang")], q):
 			continue

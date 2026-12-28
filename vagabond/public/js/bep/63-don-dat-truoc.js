@@ -1113,7 +1113,7 @@ async function scrSoDonDatTruoc() {
       { k: 'dau', nhieu: 1, chon: sdd.dau, tatCa: 'Mọi dấu hiệu', dem: demDau, ds: SDD_DAU.map(function (x) { return { k: x.k, ten: x.ten, ic: x.ic }; }) },
       { k: 'sales', nhieu: 1, chon: sdd.sales, ten: 'Nhân viên lên đơn', tatCa: 'Mọi nhân viên', dem: dsDemTheo(theoNhan, khoaSales),
         ds: sddLuaChon(theoNhan, function (r) { return { k: r.sales, ten: r.sales }; }, sdd.sales).concat([{ k: SDD_CHUA_GIAO, ten: 'Chưa rõ' }]) },
-      { k: 'khach', chon: sdd.khach, ten: 'Khách cũ, mới', tatCa: 'Mọi khách', dem: dsDemTheo(theoSales, sddKhachKhoa), ds: SDD_KHACH },
+      { k: 'khach', nhieu: 1, chon: sdd.khach, ten: 'Khách cũ, mới', tatCa: 'Mọi khách', dem: dsDemTheo(theoSales, sddKhachKhoa), ds: SDD_KHACH },
       { k: 'len', chon: sdd.len, ten: 'Ngày lên đơn', tatCa: 'Mọi lúc lên đơn', dem: demLen, mau: '#0d9488', them: chipLen,
         ds: SDD_LEN.map(function (x) { return { k: x.k, ten: sdd.len === x.k && x.k !== SDD_CHUA_RO ? 'Lên đơn ' + x.ten.toLowerCase() : x.ten }; }) }
     ].concat(kq.don_ve_erp ? [{ k: 'yc', nhieu: 1, chon: sdd.yc, tatCa: 'Mọi YCSX', dem: dsDemTheo(theoTt, sddYcKhoa),

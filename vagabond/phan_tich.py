@@ -46,6 +46,8 @@ site (vagabond/khung/kiem_thu/thu_bang_sang_351.py).
 import datetime
 import json
 
+from vagabond.bo_loc_luu import khop_loc
+
 # phần thuần
 # Codex #356 (AGENTS.md mục "Tách phần thuần và phần cần Frappe"): phần trên
 # dòng `import frappe` phải chạy được khi KHÔNG có Frappe, để bộ kiểm tầng
@@ -814,7 +816,7 @@ def dem_theo_loc(nhom, bo_phan, ky, hom_nay):
 	sách đã lọc, nên số không khớp dòng. Khoảng ngày không áp cho Cần giao."""
 	ra = {}
 	for k, v in (nhom or {}).items():
-		ds = [x for x in v if not bo_phan or bo_phan in (x.get("bo_phan") or [])]
+		ds = [x for x in v if khop_loc(bo_phan, x.get("bo_phan") or [])]
 		if k != "can_giao":
 			ds = loc_theo_ky(ds, ky, hom_nay)
 		ra[k] = len(ds)
@@ -1206,7 +1208,7 @@ def _doc_bang_sang(tab="can_giao", bo_phan="", ky=""):
 		for k in x.get("bo_phan") or []:
 			if k in dem_bp:
 				dem_bp[k] += 1
-	hien = [x for x in cua_tab if not bo_phan or bo_phan in (x.get("bo_phan") or [])]
+	hien = [x for x in cua_tab if khop_loc(bo_phan, x.get("bo_phan") or [])]
 	if tab != "can_giao":
 		hien = loc_theo_ky(hien, ky, hom_nay)
 	dem = dem_theo_loc(nhom, bo_phan, ky, hom_nay)

@@ -206,7 +206,7 @@ function hsVeDanhSach(kq) {
        Cong them cai dang chon, de no luon co mat ma bam tat. */
   var nhacTk = '', hTkc = (function () {
       var tkCo = (kq.tk_chi_co || []).slice();
-      if (hsTkChi && tkCo.indexOf(hsTkChi) < 0) tkCo.push(hsTkChi);
+      locTri(hsTkChi).ds.forEach(function (t) { if (tkCo.indexOf(t) < 0) tkCo.push(t); });
       if (tkCo.length <= 1 && !hsTkChi) return '';
       var hang = kmHangChip(
         [['', '🏦 Mọi tài khoản chi']].concat(tkCo.map(function (t) {
@@ -218,9 +218,9 @@ function hsVeDanhSach(kq) {
            co rong khong. Codex neu tren PR #207: dang loc theo A ma ky moi
            chi con B thi `tk_chi_co` van khac rong, cau cu im lang trong khi
            danh sach van trong tron. */
-        nhacTk = (hsTkChi && (kq.tk_chi_co || []).indexOf(hsTkChi) < 0
+        nhacTk = (hsTkChi && !locTri(hsTkChi).ds.some(function (t) { return (kq.tk_chi_co || []).indexOf(t) >= 0; })
           ? '<div style="font-size:11.5px;color:#b45309;margin-top:7px;line-height:1.5">Đang lọc theo tài khoản <b>' +
-            h(hsTkChi) + '</b> nhưng nhóm đang xem không có hồ sơ nào chi từ tài khoản đó. ' +
+            h(locChu(hsTkChi, String)) + '</b> nhưng nhóm đang xem không có hồ sơ nào chi từ tài khoản đó. ' +
             'Bấm <b>Mọi tài khoản chi</b> để bỏ lọc.</div>'
           : '');
         return hang;
@@ -242,25 +242,25 @@ function hsVeDanhSach(kq) {
   Object.keys(nhanChip).forEach(function (ma) {
     viec.push({ k: ma, nhan: nhanChip[ma], loc: function (r) { return hsCoChip(r, ma); } });
   });
-  if (!viec.some(function (x) { return x.k === hsViec; })) hsViec = '';
+  if (!locTri(hsViec).ds.every(function (k) { return nhanChip[k]; })) hsViec = '';
   var hViec = kmHangChip(viec.map(function (x) {
     var n = theoTT.filter(x.loc).length;
     return !n && x.k && x.k !== hsViec ? '' : posChipNut('data-hsviec="' + h(x.k) + '"', h(x.nhan) + ' (' + n + ')', x.k === hsViec);
   }).join(''));
   /* Một hàng chip gọn (luật 2b.3); hai câu giải thích bộ lọc đang bật luôn hiện ngay dưới. */
-  html += locGonThe([{ ten: 'Trạng thái', tap: hsTT, html: hTt }, { ten: 'Loại hồ sơ', html: hLoai }, { ten: 'Tình trạng hồ sơ', html: hViec },
+  html += locGonThe([{ ten: 'Trạng thái', tap: hsTT, html: hTt }, { ten: 'Loại hồ sơ', tap: hsLoai, html: hLoai }, { ten: 'Tình trạng hồ sơ', tap: hsViec, html: hViec },
     { ten: 'Khoảng ngày', ngay: 1, chu: hsTu ? locGonKhoang(hsTu, hsDen) : '', html: hNgay },
-    { ten: 'Loại chi phí', html: hCpt }, { ten: 'Tài khoản chi', html: hTkc }], { duoi: nhacTk +
+    { ten: 'Loại chi phí', html: hCpt }, { ten: 'Tài khoản chi', tap: hsTkChi, html: hTkc }], { duoi: nhacTk +
     (hsViec && (kq.mo_ta_chip || {})[hsViec]
       ? '<div id="hsViecMoTa" style="font-size:13px;color:#92400e;background:#fffbeb;border-radius:9px;padding:8px 10px;margin-top:8px;line-height:1.55"><b>' + h(nhanChip[hsViec]) + ':</b> ' + h(kq.mo_ta_chip[hsViec]) + '</div>'
       : '') +
     '<div style="font-size:13px;color:#6b7280;margin-top:8px">Một hồ sơ có thể thuộc nhiều nhóm. Đã chi không có nghĩa là đã đủ chứng từ; nối hóa đơn bổ sung chưa xác nhận đã cấn nợ. Bấm một nhóm để xem giải thích và lọc danh sách.</div>' });
-  var loc = theoTT.filter(function (r) { return !hsViec || hsCoChip(r, hsViec); });
+  var loc = theoTT.filter(function (r) { return locQua(hsViec, function (k) { return hsCoChip(r, k); }); });
   var tong = loc.reduce(function (a, r) { return a + Number(r.tong_tien || 0); }, 0);
   var treN = loc.filter(function (r) { return r.tre_ngay > 0; });
   html += '<div class="card" style="padding:12px 14px;background:#f0fdfa;border:1.5px solid #99f6e4">' +
     '<div style="font-size:11.5px;color:#0f766e;font-weight:800;letter-spacing:.3px">TỔNG THEO BỘ LỌC' +
-    (hsTT ? ' · ' + h(f.nhan) : '') + (hsViec ? ' · ' + h(nhanChip[hsViec]) : '') + '</div>' +
+    (hsTT ? ' · ' + h(f.nhan) : '') + (hsViec ? ' · ' + h(locChu(hsViec, function (k) { return nhanChip[k]; })) : '') + '</div>' +
     '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:5px">' +
     '<span style="font-size:13.5px;color:#374151">' + loc.length + ' hồ sơ</span>' +
     '<b style="font-size:20px;color:#0f766e">' + money(tong) + ' đ</b></div>' +

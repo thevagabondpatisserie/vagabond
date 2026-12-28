@@ -9,6 +9,8 @@ Phần màn: khối Bộ lọc đã lưu trong 15-khuon-danh-sach.js.
 import json
 import re
 
+from vagabond.bo_loc_thuan import chu_loc, dieu_kien, dk_sql, khop_loc, qua, tri, tri_sach  # noqa: F401 (máy chủ mọi màn nhập từ đây)
+
 DT = "Vagabond Bo Loc Man"
 # Ai lưu được bộ dùng chung.
 QUAN_LY = ("System Manager", "Giám đốc", "Sales Manager", "VGB - Quản lý cửa hàng", "Accounts Manager", "HR Manager",
@@ -17,32 +19,6 @@ TOI_DA = 40
 
 
 # ------------------------------------------------------------- phép thuần
-
-def tri(v):
-	"""THUẦN: (loại trừ, [giá trị]) của một bộ lọc chọn nhiều, cùng kiểu chuỗi với locTri của màn: 'a|b' hoặc '!a|b'."""
-	v = str(v or "")
-	tru = v.startswith("!")
-	return tru, [x for x in (v[1:] if tru else v).split("|") if x]
-
-
-def khop_loc(v, gia_tri):
-	"""THUẦN: dòng mang gia_tri có qua bộ lọc v không, y như locKhop của màn."""
-	tru, ds = tri(v)
-	return not ds or ((str(gia_tri or "") in ds) != tru)
-
-
-def chu_loc(v, ten=None):
-	"""THUẦN: chữ ghi vào tệp xuất."""
-	tru, ds = tri(v)
-	return ("Trừ " if tru else "") + ", ".join((ten or {}).get(x, x) for x in ds)
-
-
-def tri_sach(v, hop_le):
-	"""THUẦN: bỏ giá trị lạ khỏi chuỗi lọc, giữ dấu loại trừ. Không còn giá trị nào thì rỗng."""
-	tru, ds = tri(v)
-	ds = [x for x in ds if x in hop_le]
-	return ("!" if tru else "") + "|".join(ds) if ds else ""
-
 
 def loc_sach(loc):
 	"""THUẦN: {tên bộ lọc: [mã chip]} chỉ gồm chữ, có trần. Sai dạng thì ValueError."""

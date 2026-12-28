@@ -1985,7 +1985,7 @@ function vclVe(kq) {
           ' · ' + (dt[c.k] || 0) + '</button>';
       }).join('') + '</div>';
   }
-  body += locGonThe([{ ten: 'Trạng thái', html: hTt }, { ten: 'Loại phiếu', html: hLoai }]);
+  body += locGonThe([{ ten: 'Trạng thái', tap: vclLoc.trang_thai, html: hTt }, { ten: 'Loại phiếu', tap: vclLoc.loai, html: hLoai }]);
 
   if (!ds.length) {
     body += '<div class="emp"><div class="e1">🎉</div><div class="e2">' +

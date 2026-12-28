@@ -109,7 +109,7 @@ function tdLocHs(rows, loc, homNay) {
        thì số đó quyết, không ẩn thêm: công làm thử còn nợ của hồ sơ đã loại vẫn
        phải thấy (Codex #518 vòng 4). */
     if (!loc.tt && !loc.the && TD_XONG.indexOf(r.trang_thai) >= 0) return false;
-    if (loc.tt && loc.tt !== TD_TAT_CA && r.trang_thai !== loc.tt) return false;
+    if (loc.tt !== TD_TAT_CA && !locKhop(loc.tt, r.trang_thai)) return false;
     if (!locKhop(loc.vt, r.vi_tri)) return false;
     if (loc.ai65 && tdDiemXep(r) < 65) return false;
     if (loc.qua24 && !+r.qua_han) return false;
@@ -163,7 +163,7 @@ function tdChipLoc(rows, loc) {
     them.push(chip('data-tdnguon="' + h(n) + '"', h(TD_NGUON_NGAN[n] || n), demNg[n], tdThem.nguon === n, '#4338ca'));
   });
   return '<div class="card" data-tdchiploc="1" style="padding:10px 12px;display:flex;flex-direction:column;gap:9px">' +
-    locGon([{ ten: 'Trạng thái', html: kmHangChip(tt.join('')) }, { ten: 'Lọc thêm', nhieu: 1, html: kmHangChip(them.join('')) }], { bo: 'tdbo', boHien: tdDangLoc() }) + '</div>';
+    locGon([{ ten: 'Trạng thái', tap: tdTt === TD_TAT_CA ? '' : tdTt, html: kmHangChip(tt.join('')) }, { ten: 'Lọc thêm', nhieu: 1, html: kmHangChip(them.join('')) }], { bo: 'tdbo', boHien: tdDangLoc() }) + '</div>';
 }
 function tdDangLoc() {
   return !!(tdTim || tdLoc || tdTt || tdVt || tdThem.ai65 || tdThem.qua24 || tdThem.onb || tdThem.nguon);

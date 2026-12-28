@@ -45,6 +45,8 @@ from frappe.utils import cint, flt, getdate, now_datetime, nowdate
 from vagabond import ten_ho_so as ths
 from vagabond import giam_doc_sua_huy, tep_dinh_kem
 
+from vagabond.bo_loc_luu import tri
+
 DT = "Vagabond De Nghi Chi"
 # Ô mà mọi tệp đính kèm của phiếu này nằm vào. Ghi rõ một chỗ để nhịp dọn
 # rác và các phép đếm sau này đều hỏi được câu "tệp nằm ở ô nào".
@@ -237,10 +239,13 @@ def trang_thai_theo_chip(chip):
 
 	Tra ve None nghia la khong loc (chip Tat ca).
 	"""
-	for k, _ten, ds in CHIP_TRANG_THAI:
-		if k == (chip or "").strip():
-			return list(ds) if ds else None
-	return None
+	tru, chon = tri((chip or "").strip())
+	bang = {k: ds for k, _ten, ds in CHIP_TRANG_THAI if ds}
+	co = [t for k in chon for t in bang.get(k, ())]
+	if not co:
+		return None
+	# Loại trừ: mọi trạng thái đã khai trừ các trạng thái của chip được chọn.
+	return [t for t in NHAN_TRANG_THAI if t not in co] if tru else co
 
 # Anh Việt chốt 19/08/2026. Từ ngưỡng này trở lên thì thêm một cấp giám đốc.
 # Một phiếu 50 nghìn tiền đá và một phiếu 50 triệu mua máy không nên đi cùng

@@ -955,12 +955,9 @@ function kmHtmlCt(ds) {
   KM_CACH.forEach(function (c) { LOC.push({ k: c.k, nhan: c.ic + ' ' + c.nhan }); });
   var loc = kmLocCt;
   var d2 = ds.filter(function (x) {
-    if (!loc) return true;
-    if (loc === 'bat') return !!x.bat;
-    if (loc === 'tat') return !x.bat;
-    return x.cach_thuc === loc;
+    return locQua(loc, function (k) { return k === 'bat' ? x.bat : k === 'tat' ? !x.bat : x.cach_thuc === k; });
   });
-  var html = locGonThe([{ ten: 'Chương trình', html: kmHangChip(
+  var html = locGonThe([{ ten: 'Chương trình', tap: loc, html: kmHangChip(
     LOC.map(function (c) { return posChipNut('data-kmloc="' + h(c.k) + '"', c.nhan, c.k === loc); }).join('')) }]);
   html += '<div class="sec">Chương trình</div><div class="card" style="padding:6px 14px">';
   if (!d2.length) html += '<div class="emp" style="padding:24px"><div class="e1">🎫</div><div>Chưa có chương trình nào ở nhóm này.<br>Bấm nút <b>+</b> góc dưới để tạo.</div></div>';

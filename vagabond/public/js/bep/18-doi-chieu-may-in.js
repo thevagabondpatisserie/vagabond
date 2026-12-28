@@ -53,7 +53,7 @@ async function scrDoiChieuMua() {
     'Một nút <b>Khớp và ghi sổ</b> làm cả hai việc: nối phiếu rồi ghi sổ.</div>' +
     mkNhacCat(kq.bi_cat, 'hoá đơn') + '</div>';
 
-  html += locGonThe([{ ten: 'Trạng thái', html: kmHangChip(
+  html += locGonThe([{ ten: 'Trạng thái', tap: dcmNhom, html: kmHangChip(
     (kq.nhom || []).map(function (n) {
       var so = (kq.dem || {})[n.k] || 0;
       if (!so && n.k) return '';

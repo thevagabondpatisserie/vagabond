@@ -29,6 +29,8 @@ import json
 import frappe
 from frappe.utils import add_months, cint, flt, getdate, nowdate, today
 
+from vagabond.bo_loc_luu import khop_loc, qua
+
 CTY_TRUONG = "company"
 
 QUYEN_XEM = {
@@ -349,17 +351,13 @@ def danh_sach(chip=None, tu_khoa=None, nhom=None):
 	}
 	tat_ca = len(rows)
 
-	if chip == "dang_dung":
-		rows = [r for r in rows if r["status"] in ("Submitted", "Partially Depreciated")]
-	elif chip == "nhap":
-		rows = [r for r in rows if r["docstatus"] == 0]
-	elif chip == "het_khau_hao":
-		rows = [r for r in rows if r["status"] == "Fully Depreciated"]
-	elif chip == "da_thanh_ly":
-		rows = [r for r in rows if r["status"] in ("Sold", "Scrapped")]
-
-	if nhom:
-		rows = [r for r in rows if r["asset_category"] == nhom]
+	nhom_chip = {
+		"dang_dung": lambda r: r["status"] in ("Submitted", "Partially Depreciated"),
+		"nhap": lambda r: r["docstatus"] == 0,
+		"het_khau_hao": lambda r: r["status"] == "Fully Depreciated",
+		"da_thanh_ly": lambda r: r["status"] in ("Sold", "Scrapped"),
+	}
+	rows = [r for r in rows if qua(chip, lambda k: nhom_chip[k](r) if k in nhom_chip else True) and khop_loc(nhom, r["asset_category"])]
 	if tu_khoa:
 		# v583: tim theo tung tu, bo dau, bo dau cau (tim_kiem.py).
 		from vagabond import tim_kiem

@@ -17,6 +17,8 @@ from frappe.utils import cint, getdate, now_datetime, nowdate
 
 from vagabond import doi_chieu_ncc_thuan as t
 
+from vagabond.bo_loc_luu import tri_sach
+
 DT = "Vagabond Doi Chieu NCC"
 DT_CONG = "Vagabond Cong NCC"
 MOI_TRANG = 30
@@ -185,7 +187,7 @@ def _tat_ca(co, ky, x):
 def danh_sach(cong_ty=None, ky=None, trang_thai="", nhom="", tu_khoa="", trang=0):
 	"""Danh sách nhà cung cấp của kỳ, trạng thái đối chiếu và số còn nợ cuối kỳ."""
 	cty, co = _cong_ty(cong_ty)
-	if trang_thai and trang_thai not in dict(t.CHIP):
+	if trang_thai and tri_sach(trang_thai, dict(t.CHIP)) != trang_thai:
 		frappe.throw("Chọn lại trạng thái đối chiếu.")
 	k, x = _ky(ky)
 	ds = _tat_ca(co, k, x) if co else []

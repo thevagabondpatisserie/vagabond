@@ -30,6 +30,8 @@ cái nào nữa.
 import frappe
 from frappe.utils import getdate, nowdate
 
+from vagabond.bo_loc_luu import khop_loc
+
 # ------------------------------------------------------------------ vai
 #
 # Tên vai lấy từ site thật, không bịa: kiểm ngày 19/08/2026 thì Uyên giữ
@@ -1088,12 +1090,12 @@ def danh_sach(loai="", trang_thai=""):
 	for v in tat_ca:
 		dem_loai[v["loai"]] = dem_loai.get(v["loai"], 0) + 1
 	loai = (loai or "").strip()
-	trong_loai = [v for v in tat_ca if not loai or v["loai"] == loai]
+	trong_loai = [v for v in tat_ca if khop_loc(loai, v["loai"])]
 	for v in trong_loai:
 		dem_tt[v["tt"]] = dem_tt.get(v["tt"], 0) + 1
 
 	tt = (trang_thai or "").strip()
-	hien = [v for v in trong_loai if not tt or v["tt"] == tt]
+	hien = [v for v in trong_loai if khop_loc(tt, v["tt"])]
 	# Việc trễ hẹn lên đầu, rồi tới hạn gần nhất.
 	hien.sort(key=lambda v: (0 if v.get("tt") in ("tre_hen", "qua_han") else 1, v.get("ngay") or "9"))
 

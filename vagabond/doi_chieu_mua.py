@@ -27,6 +27,8 @@ from frappe.utils import cint, flt, getdate, nowdate, add_days
 from vagabond import dvt_mua, ten_hang_ncc
 from vagabond.quy_cach_doi_chieu import dong_hieu_luc, luong_da_ghi
 
+from vagabond.bo_loc_luu import khop_loc
+
 QUYEN = {
 	"System Manager",
 	"Accounts Manager",
@@ -447,7 +449,7 @@ def danh_sach(so_ngay=60, nhom=None, tu_khoa=""):
 	for o in ra:
 		dem[o["nhom"]] = dem.get(o["nhom"], 0) + 1
 	chon = (nhom or "").strip()
-	loc = [o for o in ra if o["nhom"] == chon] if chon else ra
+	loc = [o for o in ra if khop_loc(chon, o["nhom"])]
 	return {
 		"hd": loc[:TRAN_DONG],
 		"tong_dong": len(loc),

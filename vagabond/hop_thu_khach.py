@@ -29,6 +29,8 @@ from frappe.utils import cint, get_datetime, now_datetime
 from vagabond import hop_thu_thuan as t
 from vagabond import chat_rieng, pancake_tin_thuan as P, trich_tin
 
+from vagabond.bo_loc_luu import tri_sach
+
 DT_HT = "Vagabond Hoi Thoai"
 DT_TIN = "Vagabond Tin Nhan"
 DT_DC = "Vagabond Dia Chi Khach"
@@ -969,9 +971,9 @@ def danh_sach(tt="", kenh="", so_ngay=1, tim="", bat_dau=0, giai_doan="", loai="
 
 	# v1060: một khách nhiều kênh là một dòng, mọi số đếm là số khách.
 	gop = tuple(ds_khach_gop())
-	tt = tt if tt in t.LOC_TT else ""
+	tt = tri_sach(tt, t.LOC_TT)
 	from vagabond import goi_y_sales_thuan as G
-	from vagabond.bo_loc_luu import tri, tri_sach
+	from vagabond.bo_loc_luu import tri
 
 	kenh = tri_sach(kenh, t.KENH)
 	gd = giai_doan if giai_doan in t.GIAI_DOAN else ""
@@ -1365,7 +1367,7 @@ def giai_doan(kenh="", so_ngay=7):
 	so_ngay = cint(so_ngay)
 	if so_ngay not in t.LOC_NGAY:
 		so_ngay = 7
-	kenh = kenh if kenh in t.KENH else ""
+	kenh = tri_sach(kenh, t.KENH)
 	nguoi, c = chat_rieng.nguoi_xem(), cd()
 	w, p = t.dk_loc("", kenh, so_ngay, "", nguoi, _sql_luc(bay_gio))
 	dem = dict(frappe.db.sql("select h.giai_doan, count(*) from `tab%s` h where %s group by h.giai_doan" % (DT_HT, w), tuple(p)))

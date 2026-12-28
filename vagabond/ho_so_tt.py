@@ -32,7 +32,7 @@ from frappe.utils import add_days, cint, flt, getdate, now_datetime, nowdate
 
 from vagabond import ten_ho_so as ths
 from vagabond import chon_ncc, thu_ncc
-from vagabond.bo_loc_luu import chu_loc, khop_loc
+from vagabond.bo_loc_luu import chu_loc, dieu_kien, khop_loc, qua, tri
 from vagabond.lib import cfg
 
 # Truoc buoc nao thi con go uy nhiem chi ra duoc. Lay tu tra_tien_app de hai
@@ -1801,7 +1801,7 @@ def danh_sach(trang_thai=None, ncc=None, tu=None, den=None, tu_khoa="", so_ngay=
 	if ncc:
 		loc["nha_cung_cap"] = ncc
 	if loai:
-		loc["loai"] = loai
+		loc["loai"] = dieu_kien(loai)
 	if loai_cp_thue:
 		loc["loai_cp_thue"] = loai_cp_thue
 	ds = frappe.get_all(
@@ -1893,7 +1893,7 @@ def danh_sach(trang_thai=None, ncc=None, tu=None, den=None, tu_khoa="", so_ngay=
 	# Chi ghep khi nguoi dung dang xem "tat ca" hoac dang loc dung chip tra
 	# truoc. Hong thi bo qua chu khong lam chet ca man: danh sach ho so that
 	# quan trong hon cai cua so nhin them nay.
-	if not loai or loai == LOAI_TRA_TRUOC:
+	if khop_loc(loai, LOAI_TRA_TRUOC):
 		try:
 			from vagabond import tra_truoc as tt
 
@@ -1929,7 +1929,7 @@ def danh_sach(trang_thai=None, ncc=None, tu=None, den=None, tu_khoa="", so_ngay=
 
 	loc_ra = [o for o in ra if khop_loc(trang_thai, o["trang_thai"])]
 	if tk_chi:
-		loc_ra = [o for o in loc_ra if (o.get("tk_chi") or "") == tk_chi]
+		loc_ra = [o for o in loc_ra if khop_loc(tk_chi, o.get("tk_chi"))]
 	return {
 		"rows": loc_ra,
 		"tong_dong": len(loc_ra),
@@ -4389,9 +4389,9 @@ def xuat_excel(trang_thai=None, ncc=None, tu=None, den=None, tu_khoa="", so_ngay
 	rows = kq["rows"]
 	if chip:
 		from vagabond.chip_ho_so_tt import NHAN as NHAN_CHIP
-		if chip not in NHAN_CHIP:
+		if any(k not in NHAN_CHIP for k in tri(chip)[1]):
 			frappe.throw("Bộ lọc nghiệp vụ không còn hợp lệ. Tải lại danh sách rồi xuất Excel.")
-		rows = [r for r in rows if chip in r.get("chip_nghiep_vu", [])]
+		rows = [r for r in rows if qua(chip, lambda k: k in r.get("chip_nghiep_vu", []))]
 		kq["tong_tien"] = sum(flt(r["tong_tien"]) for r in rows)
 	chi_tiet_dong = {}
 	if rows:

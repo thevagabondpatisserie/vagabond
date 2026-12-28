@@ -2444,7 +2444,7 @@ async function scrVdPhiApp() {
   (kq.app_co || []).forEach(function (a) {
     chip += posChipNut('data-paapp="' + h(a) + '"', h(a) + (demApp[a] ? ' ' + demApp[a] : ''), paApp === a);
   });
-  var html = locGonThe([{ ten: 'App', html: kmHangChip(chip) },
+  var html = locGonThe([{ ten: 'App', tap: paApp, html: kmHangChip(chip) },
     { ten: 'Khoảng ngày', ngay: 1, mac: 2, chu: locGonKhoang(ts.tu_ngay, ts.den_ngay), html: hNgay }]);
 
   html += '<div class="card" style="padding:12px">' +

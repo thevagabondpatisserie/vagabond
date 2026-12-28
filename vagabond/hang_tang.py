@@ -58,6 +58,8 @@ tiền xong sẽ thấy thiếu đúng bằng số hàng đã tặng, mà không
 
 import hashlib
 
+from vagabond.bo_loc_luu import khop_loc, tri_sach
+
 # --------------------------------------------------------------- phần thuần
 #
 # Đặt trên `import frappe` để bộ kiểm thử tầng khung chạy được ở CI tay
@@ -1578,7 +1580,7 @@ def _tap(diem="", chang="", loai="", tim="", ky="", tu="", den="", trang_thai=""
 	loc = {"vgb_pt_thanh_toan": PT_TANG, "docstatus": ["<", 2]}
 	ch = chuoi(chang)
 	tt_cu = ""
-	if ch not in KHOA_CHANG:
+	if not ch or tri_sach(ch, KHOA_CHANG) != ch:
 		ch = ""
 		# Bản app cũ lọc theo ô duyệt chứ không theo chặng. Giữ ĐÚNG phép
 		# lọc cũ (Codex #382): "Đã duyệt" là cả đơn chờ ghi sổ lẫn đơn đã
@@ -1644,9 +1646,9 @@ def _tap(diem="", chang="", loai="", tim="", ky="", tu="", den="", trang_thai=""
 
 	dm = chuoi(diem).upper()
 	lo = chuoi(loai)
-	hop_diem = lambda r: not dm or r["diem_ban"] == dm
-	hop_loai = lambda r: not lo or chuoi(r.get("vgb_tang_loai")) == lo
-	hop_chang = lambda r: (not ch or r["chang"] == ch) and hop_trang_thai_cu(tt_cu, r.get("vgb_tang_duyet"))
+	hop_diem = lambda r: khop_loc(dm, r["diem_ban"])
+	hop_loai = lambda r: khop_loc(lo, chuoi(r.get("vgb_tang_loai")))
+	hop_chang = lambda r: khop_loc(ch, r["chang"]) and hop_trang_thai_cu(tt_cu, r.get("vgb_tang_duyet"))
 
 	dem_diem, dem_chang, dem_loai, dem_tt = {}, {}, {}, {}
 	for r in dong:

@@ -894,6 +894,7 @@ function llvKhoang(k, homNay) {
 }
 /* THUẦN: lọc dòng ca theo chip trạng thái. can: cần xử lý (đỏ); cho: chờ duyệt, vàng. */
 function llvLoc(dong, tt) {
+  if (locLaNhieu(tt)) return (dong || []).filter(function (r) { return locQua(tt, function (k) { return llvLoc([r], k).length > 0; }); });
   return (dong || []).filter(function (r) {
     if (tt === 'can') return r.mau === 'r';
     if (tt === 'cho') return r.mau === 'y';
@@ -907,6 +908,7 @@ function llvLoc(dong, tt) {
 var LLV_TT_YC = [['', 'Tất cả'], ['cho', 'Đang chờ'], ['duyet', 'Đã duyệt'], ['khong', 'Từ chối, đã huỷ']];
 /* THUẦN: lọc yêu cầu theo chip. */
 function llvLocYc(ds, tt) {
+  if (locLaNhieu(tt)) return (ds || []).filter(function (r) { return locQua(tt, function (k) { return llvLocYc([r], k).length > 0; }); });
   return (ds || []).filter(function (r) {
     if (tt === 'cho') return r.mau === 'y';
     if (tt === 'duyet') return r.mau === 'g';
@@ -953,7 +955,7 @@ function llvVe() {
   /* Yêu cầu là các yêu cầu gần nhất, không theo khoảng ngày của lịch: ẩn hàng Khoảng ngày cho khỏi hiểu nhầm. */
   var laYc = s.nguon === 'yc' || s.nguon === 'cho_toi';
   var loc = '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' + ccNhanHang('Xem') + ccHang(hN) +
-    locGon([{ ten: 'Trạng thái', html: ccHang(hT) }, { ten: 'Khoảng ngày', ngay: 1, html: laYc ? '' : ccHang(hK) }]) +
+    locGon([{ ten: 'Trạng thái', tap: s.tt || '', html: ccHang(hT) }, { ten: 'Khoảng ngày', ngay: 1, html: laYc ? '' : ccHang(hK) }]) +
     (laYc ? '<div style="font-size:13px;color:var(--ui-text-2,#475467)">Các yêu cầu gần đây nhất, mới nhất ở trên.</div>' : '') + '</div>';
   var than;
   if (s.nguon === 'yc' || s.nguon === 'cho_toi') {

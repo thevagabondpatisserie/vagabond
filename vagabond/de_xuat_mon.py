@@ -24,6 +24,8 @@ Phần THUẦN đứng trước vạch, phần chạm hệ đứng sau.
 import json
 import re
 
+from vagabond.bo_loc_luu import dk_sql
+
 # ------------------------------------------------------------ phần thuần
 
 DT = "Vagabond De Xuat Mon"
@@ -429,9 +431,10 @@ def danh_sach(trang_thai=None, nhom=None, ky=None, tu=None, den=None, tim=None, 
 			tuple(ts_nen + ts_them))
 		return {r[0]: cint(r[1]) for r in rows}
 
-	them_nhom, ts_nhom = (["nhom=%s"], [nhom]) if nhom else ([], [])
-	trang_thai = trang_thai if trang_thai in TRANG_THAI else None
-	them_tt, ts_tt = (["trang_thai=%s"], [trang_thai]) if trang_thai else ([], [])
+	m, v = dk_sql("nhom", nhom)
+	them_nhom, ts_nhom = ([m], [v]) if m else ([], [])
+	m, v = dk_sql("trang_thai", trang_thai, TRANG_THAI)
+	them_tt, ts_tt = ([m], [v]) if m else ([], [])
 	dem_tt = dem("trang_thai", them_nhom, ts_nhom)
 	dem_nhom = dem("nhom", them_tt, ts_tt)
 	so = max(1, min(100, cint(so_dong) or 30))

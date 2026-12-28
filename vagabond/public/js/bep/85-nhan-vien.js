@@ -47,15 +47,13 @@ function nvLoc(rows, loc, homNay, bo) {
     if (loc.tim && !vgbKhop([r.ho_ten, r.ten_bo_phan, r.chi_nhanh, r.chuc_danh, r.chuc_vu], loc.tim)) return false;
     for (var i = 0; i < NV_THEM.length; i++) {
       var x = NV_THEM[i];
-      if (bo !== x.k && loc[x.k] && nvGt(r, x.o) !== loc[x.k]) return false;
+      if (bo !== x.k && !locKhop(loc[x.k], nvGt(r, x.o))) return false;
     }
     if (bo !== 'the' && loc.the && !nvThe(r, loc.the, homNay)) return false;
     if (bo !== 'nhom') {
-      var n = loc.nhom || 'dang';
-      if (n === 'dang' && r.nhom === 'nghi') return false;
-      if (n !== 'dang' && n !== 'tat_ca' && r.nhom !== n) return false;
+      if (!locQua(loc.nhom || 'dang', function (n) { return n === 'tat_ca' || (n === 'dang' ? r.nhom !== 'nghi' : r.nhom === n); })) return false;
     }
-    if (bo !== 'bp' && loc.bp && r.bo_phan !== loc.bp) return false;
+    if (bo !== 'bp' && !locKhop(loc.bp, r.bo_phan)) return false;
     if (bo !== 'ngay' && loc.ngay) {
       var c = nvCach(r.ngay_vao, homNay);
       if (c == null) return false;
@@ -124,8 +122,8 @@ function nvVe() {
     var ds = Object.keys(gt).sort(function (a, b) { return a === '-' ? 1 : (b === '-' ? -1 : a.localeCompare(b, 'vi')); });
     if (ds.length < 2 && !loc[x.k]) return null;
     var m = dem.them[x.k] || {};
-    return { ten: x.t, html: hang([chip('data-nvthem="' + x.k + '" data-gt=""', x.tat, m[''], !loc[x.k], '#7c3aed')].concat(ds.map(function (g) {
-      return chip('data-nvthem="' + x.k + '" data-gt="' + h(g) + '"', h(g === '-' ? 'Chưa ghi' : g), m[g] || 0, loc[x.k] === g, '#7c3aed');
+    return { ten: x.t, tap: loc[x.k] || '', html: hang([chip('data-nvt' + x.k + '=""', x.tat, m[''], !loc[x.k], '#7c3aed')].concat(ds.map(function (g) {
+      return chip('data-nvt' + x.k + '="' + h(g) + '"', h(g === '-' ? 'Chưa ghi' : g), m[g] || 0, loc[x.k] === g, '#7c3aed');
     })).join('')) };
   });
   var hangNgay = NV_NGAY.map(function (x) { return chip('data-nvngay="' + x.k + '"', x.t, dem.ngay[x.k], (loc.ngay || '') === x.k, '#075985'); }).join('');
@@ -139,7 +137,7 @@ function nvVe() {
     oThe('sap', 'Sắp hết thử việc', dem.sap, '#92400e') + oThe('qua', 'Quá hạn đánh giá', dem.qua, '#b42318') + '</div></div>';
   var tim = '<div style="margin:0 12px 8px"><input class="nt" id="nv_tim" type="search" style="height:46px" placeholder="Tìm theo tên, bộ phận, chức danh" value="' + h(loc.tim || '') + '" aria-label="Tìm nhân viên"></div>';
   var loc3 = '<div class="card" data-nvchip="1" style="padding:12px;display:flex;flex-direction:column;gap:9px">' +
-    locGon([{ ten: 'Trạng thái', html: hang(hangNhom) }, { ten: 'Bộ phận', html: hang(hangBp) }].concat(hangThem, [{ ten: 'Ngày vào làm', ngay: 1, html: hang(hangNgay) }])) + '</div>';
+    locGon([{ ten: 'Trạng thái', tap: loc.nhom === 'tat_ca' ? '' : loc.nhom || 'dang', html: hang(hangNhom) }, { ten: 'Bộ phận', tap: loc.bp || '', html: hang(hangBp) }].concat(hangThem, [{ ten: 'Ngày vào làm', ngay: 1, html: hang(hangNgay) }])) + '</div>';
   var dong;
   if (!rows.length) {
     dong = '<div class="emp"><div class="e1">👥</div><div style="line-height:1.55">Chưa có nhân viên nào trên app.<br>Người mới hiện ở đây sau khi Phòng Nhân sự duyệt onboard. ' +
@@ -186,7 +184,10 @@ function nvVe() {
     if ((t = e.target.closest('[data-nvnhom]'))) { nvLocS.nhom = t.getAttribute('data-nvnhom'); nvVe(); return; }
     if ((t = e.target.closest('[data-nvbp]'))) { nvLocS.bp = t.getAttribute('data-nvbp'); nvVe(); return; }
     if ((t = e.target.closest('[data-nvngay]'))) { nvLocS.ngay = t.getAttribute('data-nvngay'); nvVe(); return; }
-    if ((t = e.target.closest('[data-nvthem]'))) { nvLocS[t.getAttribute('data-nvthem')] = t.getAttribute('data-gt'); nvVe(); return; }
+    for (var i = 0; i < NV_THEM.length; i++) {
+      var o = 'data-nvt' + NV_THEM[i].k;
+      if ((t = e.target.closest('[' + o + ']'))) { nvLocS[NV_THEM[i].k] = t.getAttribute(o); nvVe(); return; }
+    }
     if ((t = e.target.closest('[data-nvthe]'))) {
       var th = t.getAttribute('data-nvthe');
       nvLocS.the = nvLocS.the === th ? '' : th;

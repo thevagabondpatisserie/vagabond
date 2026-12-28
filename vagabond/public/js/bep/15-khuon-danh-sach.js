@@ -147,7 +147,7 @@ function kgThanhLoc(kq) {
   var ts = kgTs(kq.ma), ra = '', ho = [], nut = '', soLoc = 0, c = kq.chip || {}, dem = c.dem || {};
   /* Hàng chip trạng thái kèm số đếm đứng đầu, rồi khoảng ngày; ô bật tắt nằm luôn trên hàng. */
   if ((c.ds || []).length) {
-    ho.push({ ten: 'Trạng thái', html: kmHangChip(c.ds.map(function (x) {
+    ho.push({ ten: 'Trạng thái', tap: String(c.chon || ''), html: kmHangChip(c.ds.map(function (x) {
       return posChipNut('data-kgchip="' + h(x.k) + '"', x.ic + ' ' + h(x.ten) + ' <b>' + money(dem[x.k] || 0) + '</b>', String(c.chon || '') === String(x.k));
     }).join('')) });
   }
@@ -952,6 +952,13 @@ function locKhop(v, co) {
   var trung = [].concat(co).some(function (x) { return t.ds.indexOf(String(x == null ? '' : x)) >= 0; });
   return t.tru ? !trung : trung;
 }
+/* THUẦN: như locKhop nhưng mỗi mã là một điều kiện (còn nợ, sắp hết hạn...): co(mã) trả đúng hay sai. */
+function locQua(v, co) {
+  var t = locTri(v);
+  return !t.ds.length || t.ds.some(function (k) { return !!co(k); }) !== t.tru;
+}
+/* THUẦN: giá trị có phải chọn nhiều hay loại trừ không. Hàm lọc cũ chỉ hiểu một mã thì gặp giá trị này gọi locQua với chính nó. */
+function locLaNhieu(v) { var t = locTri(v); return t.tru || t.ds.length > 1; }
 /* THUẦN: chữ gọn của giá trị. ten(k) trả tên hiện. */
 function locChu(v, ten) {
   var t = locTri(v), ds = t.ds.map(ten), c = ds.join(', ');
@@ -974,7 +981,7 @@ function locTapTen(chu) {
 function locTapDs(html) {
   var thuoc = '', ds = [];
   locGonDoc(html).forEach(function (c) {
-    var m = /^([a-z0-9-]+)=([^&]*)$/.exec(c.ma);
+    var m = /^([a-z0-9-]+)=((?:(?!&[a-z0-9-]+=)[\s\S])*)$/.exec(c.ma);
     if (!m || m[1] === 'chu' || (thuoc && m[1] !== thuoc)) return;
     thuoc = m[1];
     if (!c.ca && m[2] && m[2].charAt(0) !== '!' && m[2].indexOf('|') < 0) ds.push({ k: m[2], ten: locTapTen(c.chu), n: +((/<(b|span)\b[^>]*>\s*\(?([\d.,]+)\)?\s*<\/\1>/.exec(c.chu) || [])[2] || '').replace(/[.,]/g, '') || 0 });
@@ -1170,13 +1177,18 @@ function dsTenHo(tatCa) {
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
+/* Chip Chọn nhiều của một bộ lọc khai nhieu: 1 (chang, ho). Dưới 3 lựa chọn thì chọn nhiều không có nghĩa. */
+function dsccNhieu(f) {
+  return f.nhieu && ((f.ds || []).length > 2 || /[!|]/.test(f.chon || '')) ? locNhieuChip(f.k, f.chon, f.ds, f.mau || '#4338ca') : '';
+}
+
 function dsCongCu(c) {
   c = c || {};
   var ma = c.ma || 'ds';
   var ho = [], hang = [];
-  if (c.chang) ho.push({ ten: c.chang.ten || dsTenHo(c.chang.tatCa || 'Mọi chặng'), html: dsccHang('chang', c.chang.ds, c.chang.dem, c.chang.chon || '', c.chang.tatCa || 'Mọi chặng', '#0d9488') });
+  if (c.chang) ho.push({ ten: c.chang.ten || dsTenHo(c.chang.tatCa || 'Mọi chặng'), html: dsccHang('chang', c.chang.ds, c.chang.dem, c.chang.chon || '', c.chang.tatCa || 'Mọi chặng', '#0d9488', false, dsccNhieu(Object.assign({ k: 'chang', mau: '#0d9488' }, c.chang))) });
   (c.ho || []).forEach(function (f) {
-    ho.push({ ten: f.ten || dsTenHo(f.tatCa), ngay: /^Mọi ngày/.test(f.tatCa || ''), html: dsccHang(f.k, f.ds, f.dem, f.chon || '', f.tatCa, f.mau || '#4338ca', f.hienDu, (f.them || '') + (f.nhieu && ((f.ds || []).length > 2 || /[!|]/.test(f.chon || '')) ? locNhieuChip(f.k, f.chon, f.ds, f.mau || '#4338ca') : '')) });
+    ho.push({ ten: f.ten || dsTenHo(f.tatCa), ngay: /^Mọi ngày/.test(f.tatCa || ''), html: dsccHang(f.k, f.ds, f.dem, f.chon || '', f.tatCa, f.mau || '#4338ca', f.hienDu, (f.them || '') + dsccNhieu(f)) });
   });
   /* hoThem: hàng chip màn tự vẽ với bộ nghe riêng, đứng chung hàng chip gọn: [{ ten, html, ... }] như locGon. */
   ho = ho.concat(c.hoThem || []);
@@ -1272,8 +1284,8 @@ function dsCongCuNoi(khung, c, doi) {
   khung.addEventListener('click', function (e) {
     var n = e.target.closest('[data-locnhieu]');
     if (n) {
-      var kn = n.getAttribute('data-locnhieu').split('|')[0], fn = (c.ho || []).filter(function (f) { return f.k === kn; })[0];
-      if (fn) locNhieuMo({ ten: fn.ten || dsTenHo(fn.tatCa), ds: fn.ds, dem: fn.dem, v: fn.chon, xong: function (v) { doi(kn, v); } });
+      var kn = n.getAttribute('data-locnhieu').split('|')[0], fn = kn === 'chang' ? c.chang : (c.ho || []).filter(function (f) { return f.k === kn; })[0];
+      if (fn) locNhieuMo({ ten: fn.ten || dsTenHo(fn.tatCa || 'Mọi chặng'), ds: fn.ds, dem: fn.dem, v: fn.chon, xong: function (v) { doi(kn, v); } });
       return;
     }
     var t = e.target.closest('[data-dscc]');

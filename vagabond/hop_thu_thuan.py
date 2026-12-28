@@ -303,7 +303,7 @@ def thu_tu(xep, bang_tin):
 
 def _dk_nhieu(cot, v, hop_le=None, trong=None):
 	"""THUẦN: mệnh đề của một bộ lọc chọn nhiều hoặc loại trừ (bo_loc_luu.tri). trong: giá trị đại diện cho ô để trống."""
-	from vagabond.bo_loc_luu import tri
+	from vagabond.bo_loc_thuan import tri
 
 	tru, ds = tri(v)
 	if not ds:
@@ -313,6 +313,28 @@ def _dk_nhieu(cot, v, hop_le=None, trong=None):
 	if len(ds) == 1 and not tru and ds[0] != trong:
 		return cot + " = %s", ds
 	return "ifnull(%s, '') %s in %%s" % (cot, "not" if tru else ""), [tuple("" if x == trong else x for x in ds)]
+
+
+def _dk_tt(tt, nguoi, bay_gio_sql):
+	"""THUẦN: mệnh đề của bộ lọc Trạng thái, chọn được nhiều và loại trừ. Mỗi mã là một điều kiện riêng nên nối bằng or."""
+	from vagabond.bo_loc_thuan import tri
+
+	mot = {
+		TT_CHUA_TRA_LOI: (DK_CHUA_DOC + " and h.han_nhan > %s", [bay_gio_sql]),
+		TT_DA_DOC: (DK_DA_DOC + " and h.han_nhan > %s", [bay_gio_sql]),
+		TT_HUA: ("h.hua_nhan_lai = 1", []),
+		TT_CHO_TT: ("h.giai_doan = 'Thanh toán'", []),
+		TT_HET_GIO: ("(h.han_nhan is null or h.han_nhan <= %s) and (h.cho_tra_loi = 1 or h.hua_nhan_lai = 1)", [bay_gio_sql]),
+		"cua_toi": ("h.sales = %s", [nguoi or ""]),
+	}
+	tru, ds = tri(tt)
+	if not ds or any(x not in mot for x in ds):
+		raise ValueError("bộ lọc lạ")
+	if len(ds) == 1 and not tru:
+		return mot[ds[0]]
+	c = " or ".join("(%s)" % mot[x][0] for x in ds)
+	# ifnull: hội thoại chưa có hạn nhắn hay chưa có người phụ trách cho ra NULL, loại trừ thì vẫn phải còn trong danh sách.
+	return ("not ifnull((%s), 0)" if tru else "(%s)") % c, [v for x in ds for v in mot[x][1]]
 
 
 def dk_loc(tt, kenh, so_ngay, tim, nguoi, bay_gio_sql, giai_doan="", loai="", sdt="", sales=""):
@@ -333,24 +355,10 @@ def dk_loc(tt, kenh, so_ngay, tim, nguoi, bay_gio_sql, giai_doan="", loai="", sd
 		# đã quá khoảng ngày đang chọn (Zalo 7 ngày, TikTok 48 giờ). Đặt ở đây nên danh sách và mọi số đếm cùng một luật.
 		dk.append("(h.tin_cuoi_luc >= date_sub(%s, interval %s day) or (h.cho_tra_loi = 1 and h.han_nhan > %s))")
 		ts.extend([bay_gio_sql, int(so_ngay), bay_gio_sql])
-	if tt == TT_CHUA_TRA_LOI:
-		dk.append(DK_CHUA_DOC + " and h.han_nhan > %s")
-		ts.append(bay_gio_sql)
-	elif tt == TT_DA_DOC:
-		dk.append(DK_DA_DOC + " and h.han_nhan > %s")
-		ts.append(bay_gio_sql)
-	elif tt == TT_HUA:
-		dk.append("h.hua_nhan_lai = 1")
-	elif tt == TT_CHO_TT:
-		dk.append("h.giai_doan = 'Thanh toán'")
-	elif tt == TT_HET_GIO:
-		dk.append("(h.han_nhan is null or h.han_nhan <= %s) and (h.cho_tra_loi = 1 or h.hua_nhan_lai = 1)")
-		ts.append(bay_gio_sql)
-	elif tt == "cua_toi":
-		dk.append("h.sales = %s")
-		ts.append(nguoi or "")
-	elif tt:
-		raise ValueError("bộ lọc lạ")
+	if tt:
+		c, p = _dk_tt(tt, nguoi, bay_gio_sql)
+		dk.append(c)
+		ts.extend(p)
 	if giai_doan:
 		if giai_doan not in GIAI_DOAN:
 			raise ValueError("giai đoạn lạ")

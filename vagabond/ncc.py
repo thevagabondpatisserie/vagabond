@@ -26,6 +26,8 @@ from vagabond.quyen_phan_he import QUYEN_THU_MUA
 
 from frappe.utils import add_days, cint, flt, getdate, nowdate
 
+from vagabond.bo_loc_luu import khop_loc, qua
+
 # Ai duoc dung phan he nay. Khop voi QUYEN_MUA ben mua_hang.py: gia mua va
 # nha cung cap la thong tin nhay cam, khong mo cho ca tiem.
 QUYEN_NCC = QUYEN_THU_MUA | {"AP Giám đốc"}
@@ -63,12 +65,8 @@ def danh_sach(tu_khoa="", nhom=None, chip=None, so_ngay=180):
 	thì cuộn mỏi tay cũng không tìm ra ai.
 	"""
 	_kiem("xem danh mục nhà cung cấp")
-	loc = {}
-	if nhom:
-		loc["supplier_group"] = nhom
 	ds = frappe.get_all(
 		"Supplier",
-		filters=loc,
 		fields=[
 			"name", "supplier_name", "supplier_group", "disabled",
 			"email_id", "mobile_no", "tax_id",
@@ -103,7 +101,11 @@ def danh_sach(tu_khoa="", nhom=None, chip=None, so_ngay=180):
 	moc = str(add_days(nowdate(), -int(so_ngay or 180)))
 	q = (tu_khoa or "").strip().lower()
 	ra = []
+	# Hàng chip nhóm lấy từ MỌI nhà cung cấp: lấy từ bộ đã lọc thì chọn một nhóm xong các nhóm khác biến mất.
+	cac_nhom = sorted({r.supplier_group for r in ds if r.supplier_group})
 	for r in ds:
+		if not khop_loc(nhom, r.supplier_group):
+			continue
 		o = dict(r)
 		o["so_mon"] = so_mon.get(r.name, 0)
 		o["con_no"] = con_no.get(r.name, 0.0)
@@ -127,14 +129,14 @@ def danh_sach(tu_khoa="", nhom=None, chip=None, so_ngay=180):
 		"da_tat": lambda x: cint(x.get("disabled")),
 	}
 	dem = {k: len([x for x in ra if f(x)]) for k, f in CHIP.items()}
-	loc_ra = [x for x in ra if CHIP[chip](x)] if chip in CHIP else ra
+	loc_ra = [x for x in ra if qua(chip, lambda k: CHIP[k](x) if k in CHIP else True)]
 
 	return {
 		"rows": loc_ra,
 		"tat_ca": len(ra),
 		"dem": dem,
 		"tong_con_no": sum(x["con_no"] for x in loc_ra),
-		"nhom": sorted({x["supplier_group"] for x in ra if x.get("supplier_group")}),
+		"nhom": cac_nhom,
 		"quyen": 1,
 	}
 

@@ -33,6 +33,9 @@ from vagabond import doi_soat_mau as mau_bc
 from vagabond import ghi_moc
 from vagabond import so_don_erp_thuan
 
+from vagabond.bo_loc_luu import dieu_kien, qua, tri
+from vagabond.bo_loc_luu import khop_loc as khop_nhieu
+
 DT_NGUON = "Vagabond Doi Soat Nguon"
 DT_DONG = "Vagabond Doi Soat Dong"
 # v655: nguồn kế toán đã xác nhận xong (trước gọi là "Đã khép").
@@ -1250,8 +1253,8 @@ def bill_doi_tac(ky=None, tu=None, den=None, diem=None, trang_thai=None, kieu=No
 	can = sum(dem.get(t, 0) for t in khop.TT_BILL_CAN_XU_LY)
 	if frappe.utils.cint(chi_dem):
 		return dict(can_xu_ly=can, dem=dem, tu=tu, den=den)
-	hang = [x for x in ds if (not trang_thai and x["trang_thai"] in khop.TT_BILL_CAN_XU_LY) or x["trang_thai"] == trang_thai
-		or trang_thai == "tat_ca"]
+	hang = [x for x in ds if (not trang_thai and x["trang_thai"] in khop.TT_BILL_CAN_XU_LY)
+		or trang_thai == "tat_ca" or (trang_thai and khop_nhieu(trang_thai, x["trang_thai"]))]
 	t = (tim or "").strip().upper()
 	if t:
 		hang = [x for x in hang if t in x["name"].upper() or any(t in str(m).upper() for m in x.get("ma") or [])]
@@ -1259,7 +1262,7 @@ def bill_doi_tac(ky=None, tu=None, den=None, diem=None, trang_thai=None, kieu=No
 	for x in hang:
 		dem_diem[x["diem"]] = dem_diem.get(x["diem"], 0) + 1
 		dem_kieu[x["kieu"]] = dem_kieu.get(x["kieu"], 0) + 1
-	hang = [x for x in hang if (not diem or x["diem"] == diem) and (not kieu or x["kieu"] == kieu)]
+	hang = [x for x in hang if khop_nhieu(diem, x["diem"]) and khop_nhieu(kieu, x["kieu"])]
 	hang.sort(key=lambda x: (x["ngay"], x["name"]), reverse=True)
 	so = max(0, frappe.utils.cint(trang))
 	dau = so * BILL_MOI_TRANG
@@ -1714,17 +1717,22 @@ def ds(nhom=None, trang_thai=None, vendor=None, tim=None, ky=None, tu=None, den=
 	if nhom:
 		loc["nhom"] = nhom
 	if vendor:
-		loc["vendor"] = vendor
-	loc.update(loc_trang_thai(trang_thai))
+		loc["vendor"] = dieu_kien(vendor)
+	# Chọn nhiều hay loại trừ: mỗi mã là một bộ điều kiện trên nhiều cột, không ghép được vào một filters,
+	# nên tính ra danh sách tên như khi lọc theo bước.
+	nhieu = any(t[0] or len(t[1]) > 1 for t in (tri(trang_thai), tri(duong)))
+	if not nhieu:
+		loc.update(loc_trang_thai(trang_thai))
 	trang = int(trang or 0)
 	truong_tat_ca = ["name", "nhom", "vendor", "trang_thai", "trang_thai_tien", "so_chua_noi", "thuc_nhan",
 		"kenh_nhan", "duong_vao", "so_da_noi", "kiem_so_du", "phi_vuot", "xac_nhan_luc"]
-	loc.update(dst.loc_duong(duong))
-	if buoc:
+	if not nhieu:
+		loc.update(dst.loc_duong(duong))
+	if buoc or nhieu:
 		# Lọc theo bước đang kẹt: tính ở máy chủ trên đúng phạm vi đang xem
 		# (lượt đọc thêm này chỉ chạy khi đang lọc theo bước).
 		pv = frappe.get_all(DT_NGUON, filters=loc, or_filters=or_loc, fields=truong_tat_ca, limit_page_length=0)
-		chon = [r["name"] for r in pv if buoc_ket(r, buoc)]
+		chon = [r["name"] for r in pv if (not buoc or buoc_ket(r, buoc)) and hop_trang_thai(r, trang_thai) and hop_duong(r, duong)]
 		loc["name"] = ["in", chon or [""]]
 	hang = frappe.get_all(DT_NGUON, filters=loc, or_filters=or_loc, fields=["name", "nhom", "vendor", "ten_mau",
 		"tu_ngay", "den_ngay", "ngay_tien_ve", "trang_thai", "trang_thai_tien", "thuc_nhan", "so_dong", "so_moi",
@@ -1740,13 +1748,13 @@ def ds(nhom=None, trang_thai=None, vendor=None, tim=None, ky=None, tu=None, den=
 		r["duong"] = dst.duong_vao(r)
 	tat_ca = frappe.get_all(DT_NGUON, filters=loc_chung, or_filters=or_loc, fields=truong_tat_ca, limit_page_length=0)
 	dem, dem_vendor = dem_nguon(tat_ca, nhom, vendor)
-	pham_vi = [r for r in tat_ca if khop_loc(r, {k: v for k, v in (("nhom", nhom), ("vendor", vendor)) if v})]
+	pham_vi = [r for r in tat_ca if (not nhom or r["nhom"] == nhom) and khop_nhieu(vendor, r["vendor"])]
 	dem_duong = {}
-	for r in [r for r in pham_vi if khop_loc(r, loc_trang_thai(trang_thai))]:
+	for r in [r for r in pham_vi if hop_trang_thai(r, trang_thai)]:
 		k = dst.duong_vao(r)
 		dem_duong[k] = dem_duong.get(k, 0) + 1
 	dem_duong["tat_ca"] = sum(dem_duong.values())
-	dem_b = dst.dem_buoc([r for r in pham_vi if khop_loc(r, dst.loc_duong(duong))])
+	dem_b = dst.dem_buoc([r for r in pham_vi if hop_duong(r, duong)])
 	# Codex #450 vòng 16: các pháp nhân được nhận tệp tải tay (màn Tải file
 	# hiện chip chọn khi có từ hai pháp nhân trở lên).
 	return dict(hang=hang[:50], con=len(hang) > 50, dem=dem, vendor=sorted(dem_vendor.keys() - {"tat_ca"}),
@@ -1806,6 +1814,18 @@ def khop_loc(r, loc):
 	return True
 
 
+def hop_trang_thai(r, trang_thai):
+	"""Nguồn r có qua bộ lọc trạng thái không, kể cả chọn nhiều và loại trừ. THUẦN."""
+	return qua(trang_thai, lambda k: khop_loc(r, loc_trang_thai(k)))
+
+
+def hop_duong(r, duong):
+	"""Như hop_trang_thai, cho chip Đường vào. THUẦN."""
+	from vagabond import doi_soat_thu as dst
+
+	return qua(duong, lambda k: khop_loc(r, dst.loc_duong(k)))
+
+
 def _tong_duy_nhat(ten):
 	"""Tổng thực nhận của tập nguồn ten, mỗi sự kiện một lần (Codex #450 vòng
 	14). Cùng nghĩa với khop.tong_duy_nhat: dòng hiệu lực của các nguồn trong
@@ -1829,16 +1849,10 @@ def tong_tien(rows, nhom=None, vendor=None, trang_thai=None, tinh=None):
 	Vòng 14: tinh(tên các nguồn) trả tổng mỗi sự kiện một lần trên ĐÚNG tập
 	nguồn đang thấy (báo cáo ngày và tháng chồng nhau không cộng hai lần, chỉ
 	thấy báo cáo tháng thì vẫn ra đủ tổng báo cáo tháng)."""
-	loc = {}
-	if nhom:
-		loc["nhom"] = nhom
-	if vendor:
-		loc["vendor"] = vendor
-	chung = [r for r in rows if khop_loc(r, loc)]
+	chung = [r for r in rows if (not nhom or r.get("nhom") == nhom) and khop_nhieu(vendor, r.get("vendor"))]
 	ra = dict(tat_ca=float(tinh([r["name"] for r in chung])))
-	loc_tt = loc_trang_thai(trang_thai)
-	if loc_tt:
-		ra["theo_loc"] = float(tinh([r["name"] for r in chung if khop_loc(r, loc_tt)]))
+	if any(loc_trang_thai(k) for k in tri(trang_thai)[1]):
+		ra["theo_loc"] = float(tinh([r["name"] for r in chung if hop_trang_thai(r, trang_thai)]))
 	return ra
 
 
@@ -1851,7 +1865,7 @@ def dem_nguon(rows, nhom=None, vendor=None):
 		dem["nhom:" + nh] = dem.get("nhom:" + nh, 0) + 1
 		if (nhom or "Tiền bán") == nh:
 			dem_vendor[vd] = dem_vendor.get(vd, 0) + 1
-		if (nhom and nh != nhom) or (vendor and vd != vendor):
+		if (nhom and nh != nhom) or not khop_nhieu(vendor, vd):
 			continue
 		dem["tat_ca"] = dem.get("tat_ca", 0) + 1
 		if r.get("trang_thai") in ("Cần xử lý", "Lỗi tệp"):

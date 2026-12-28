@@ -24,6 +24,8 @@ from vagabond import don_mua_cho as _cho
 from vagabond import thue_don_mua
 from vagabond.bo_phan_nguoi import ten_ngan_bo_phan, ten_ngan_kho
 
+from vagabond.bo_loc_luu import khop_loc
+
 # Danh sach nay o vagabond/quyen_phan_he.py, dung chung voi duyet YCMH,
 # danh muc nha cung cap va bang gia mua. Mot noi khai, khong co ban sao -
 # truoc 18/08/2026 bon noi giu bon ban va deu lot vai "Bo phan dat hang".
@@ -178,7 +180,7 @@ def ds_po(so_ngay=60, tu_khoa="", ncc=None, nhom=None):
 	# Dem va tong tinh tren TOAN BO tap khop dieu kien, cat danh sach sau -
 	# khong bao gio tinh tren phan da cat.
 	chon = (nhom or "").strip()
-	loc_ra = [o for o in ra if o["nhom"] == chon] if chon else ra
+	loc_ra = [o for o in ra if khop_loc(chon, o["nhom"])]
 	return {
 		"don": loc_ra[:300],
 		"tong_dong": len(loc_ra),
