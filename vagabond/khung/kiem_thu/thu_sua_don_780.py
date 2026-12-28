@@ -147,6 +147,10 @@ def _pancake_thuan():
 		{"variation_id": "u1", "quantity": 1}]}, hang))
 	dung("khớp theo variation_info", S.khop_pancake({"items": [{"variation_info": {"id": "u1"}, "quantity": 2},
 		{"variation_info": {"id": "u2"}, "quantity": 1}]}, hang))
+	mua = [{"variation_id": "u1", "quantity": 2}, {"variation_id": "u2", "quantity": 1}]
+	dung("v1161 quà máy thêm, trùng mã món mua hay không: vẫn khớp", all(S.khop_pancake({"items": mua + [{"variation_id": v, "quantity": 1, "qua_cho": "KM"}]}, hang) for v in ("u1", "k9")))
+	dung("món lạ không phải quà: không", not S.khop_pancake({"items": mua + [{"variation_id": "k9", "quantity": 1}]}, hang))
+	dung("quà không bù cho món mua thiếu", not S.khop_pancake({"items": [mua[0], {"variation_id": "u2", "quantity": 1, "qua_cho": "KM"}]}, hang))
 	dung("sai số lượng: không", not S.khop_pancake({"items": [{"variation_id": "u1", "quantity": 1}, {"variation_id": "u2", "quantity": 1}]}, hang))
 	dung("không đọc được: không", not S.khop_pancake(None, hang))
 	dung("đơn rỗng: không", not S.khop_pancake({"items": []}, hang))

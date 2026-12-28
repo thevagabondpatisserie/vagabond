@@ -267,9 +267,11 @@ def than_sua_pancake(body):
 
 def khop_pancake(don, hang):
 	"""Đơn Pancake đọc lại sau khi sửa có đúng món và số lượng đã gửi không. don: data đơn đọc về
-	(None khi không đọc được); hang: [{variation_id, quantity}]. Gộp theo món, không theo thứ tự."""
+	(None khi không đọc được); hang: [{variation_id, quantity}]. Gộp theo món, không theo thứ tự.
+	v1161: dòng quà máy tự thêm (qua_cho) không nằm trong món Sales gửi, không so (Codex #1156)."""
 	if not isinstance(don, dict):
 		return False
+	don = dict(don, items=[x for x in don.get("items") or [] if not (isinstance(x, dict) and x.get("qua_cho"))])
 
 	def gop(ds, ma, sl):
 		ra = {}

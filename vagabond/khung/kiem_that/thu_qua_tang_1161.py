@@ -148,6 +148,35 @@ def _():
 			dung("đơn không thêm tay: vẫn đi, nói rõ không có quà", "vừa hết lượt nên đơn này không có" in r["loi_nhan"])
 
 
+@ca("v1161 bench: Sales sửa đơn đang có quà bằng thẻ Sửa đơn (số lượng, địa chỉ, ngày nhận, mua thêm khăn, bỏ hộp) đều lưu được, đơn lên từ thẻ và đơn web")
+def _():
+	hop, khan, banh = _mon("BASS-KIEM-1161-H", "Hộp Thử 1161", 100000), _mon("BPKG-KIEM-1161-K", "Khăn Thử 1161", 60000), _mon("BASS-KIEM-1161-B", "Bánh Thử 1161", 50000)
+	dong = lambda ma: [(x["variation_id"], x["quantity"], bool(x.get("qua_cho"))) for x in C.doc(ma)["items"]]  # noqa: E731
+
+	def sua(ma, **k):
+		m = T.SD.mo_sua_don(ma)
+		p = dict(m["p"], **k)
+		x = T.SD.xem_sua(ma, json.dumps(p))
+		r = T._sua(ma, p, m["sua"]["phien_ban"])
+		la("xem trước và lưu cùng tổng với sổ đơn", (x["loi"], x["tong_moi"], r["tong"]), ([], r["tong"], C.doc(ma)["total_price_after_sub_discount"]))
+		return dong(ma)
+
+	with _canh():
+		km = _ct([(hop, 1)], [(khan, 1)], so_lan_toi_da=9)
+		ma = D.len_don(T._nhap(T._p(hop, 1)))["ma_don"]
+		la("lúc lên", dong(ma), [(hop, 1, False), (khan, 1, True)])
+		la("đổi số, địa chỉ", sua(ma, mon=[{"ma": hop, "sl": 3}], dia_chi="2 Đường Mới, Phường Mẫu"), [(hop, 3, False), (khan, 1, True)])
+		la("dời ngày", sua(ma, ngay=str(add_days(T.NGAY, 1))), [(hop, 3, False), (khan, 1, True)])
+		la("mua thêm khăn", sua(ma, mon=[{"ma": hop, "sl": 3}, {"ma": khan, "sl": 2}]), [(hop, 3, False), (khan, 2, False), (khan, 1, True)])
+		la("bỏ hộp", (sua(ma, mon=[{"ma": banh, "sl": 1}]), _luot(km)), ([(banh, 1, False)], {ma: 1}))
+		la("thêm lại hộp", sua(ma, mon=[{"ma": hop, "sl": 1}]), [(hop, 1, False), (khan, 1, True)])
+		w = _dat((hop, 1), tu_web=1, received_at_shop=False, shipping_address={"full_name": "Khách Thử", "phone_number": "0900001161", "address": "1 Đường Giả, Phường Mẫu"})["id"]
+		m = T.SD.mo_sua_don(w)
+		p = dict(m["p"], dia_chi="2 Đường Mới, Phường Mẫu", mon=[dict(x, sl=2) if x["ma"] == hop else x for x in m["p"]["mon"]])
+		T._sua(w, p, m["sua"]["phien_ban"])
+		la("đơn web", (dong(w), C.doc(w)["total_price_after_sub_discount"]), ([(hop, 2, False), (khan, 1, True)], 200000))
+
+
 @ca("v1161 bench: Mua X tặng Y theo bộ, đơn từ mức tiền, mỗi số điện thoại một lần, kênh Website, không cộng dồn, món tặng ngưng dùng; khai sai thì màn báo")
 def _():
 	that = _that()
