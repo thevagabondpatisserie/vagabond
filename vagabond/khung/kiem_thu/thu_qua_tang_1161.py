@@ -269,6 +269,22 @@ def _():
 	la("nháp giữ số đã đổi, bỏ rác", t.chuan_nhap({"qua_tay": [{"ma": "KHAN", "sl": "2"}, {"ma": "", "sl": 1}, {"ma": "X", "sl": 0}, "rác"]}, set(), set())[0]["qua_tay"], [{"ma": "KHAN", "sl": 2}])
 
 
+@ca("v1161 hai chương trình cộng dồn cùng tặng một món: Sales thêm tay hai cái thì cả hai thành quà; hết một chương trình thì đúng một cái trở lại (Codex #1160)")
+def _():
+	khan = {"ma": "KHAN", "ten": "Khăn", "sl": 1, "da_giu": 0, "mua": 0}
+	con, ra = [khan, dict(khan)], []
+	with patch.object(q, "cho_the", lambda p, don=None: list(con)):
+		for n in (1, 2, 3):
+			p = {"mon": [{"ma": "HOP", "sl": 1, "gia": 500000}, {"ma": "KHAN", "sl": n, "gia": 60000}]}
+			q.thay_mon_tay(p)
+			ra.append(([(x["ma"], x["sl"]) for x in p["mon"]], p["qua_tay"]))
+		la("một, hai, ba khăn", ra, [([("HOP", 1)], [{"ma": "KHAN", "sl": 1}]), ([("HOP", 1)], [{"ma": "KHAN", "sl": 2}]),
+			([("HOP", 1), ("KHAN", 1)], [{"ma": "KHAN", "sl": 2}])])
+		con.pop()
+		la("hết một chương trình", (q.thay_mon_tay(p)[2], [(x["ma"], x["sl"]) for x in p["mon"]], p["qua_tay"]),
+			([{"ma": "KHAN", "sl": 1}], [("HOP", 1), ("KHAN", 2)], [{"ma": "KHAN", "sl": 1}]))
+
+
 @ca("v1161 khách sỉ có giá theo bậc: đổi một món sang quà thì phần còn lại tính đúng bậc của số còn lại, lúc xem thẻ và lúc lên đơn cùng một phép (Codex #1160)")
 def _():
 	import inspect
