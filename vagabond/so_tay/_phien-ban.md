@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1136
+- Chat tư vấn khách: link giao hàng và tin bánh sẵn sàng tự gửi
+Sửa: Đơn lên từ chat phân công xong là khách tự nhận link giao hàng, kể cả đơn đi BE, Grab, Lalamove. Không chờ nhân viên giao hàng bấm nút. | Chat tư vấn khách: link giao hàng và tin bánh sẵn sàng tự gửi
+Sửa: Đơn khách tự lấy đã gắn điểm lấy thì tới khung giờ nhận khách tự nhận tin Bánh sẵn sàng. | Chat tư vấn khách: link giao hàng và tin bánh sẵn sàng tự gửi
+Việc Sales / Quầy: Lên đơn từ Chat tư vấn khách thì khách mới nhận đủ tin. Bánh khách tự lấy bị trễ thì gỡ điểm lấy trước khung giờ nhận. | Chat tư vấn khách: link giao hàng và tin bánh sẵn sàng tự gửi
+
 ## v1130
 - Quyền theo bộ phận: soạn đề xuất và xem trước
 Mới: Cài đặt nhân sự có dòng Quyền theo bộ phận: máy soạn bảng quyền đề xuất, xem trước từng người được thêm gì, bị bớt gì. Chưa ai bị đổi quyền. | Quyền theo bộ phận: soạn đề xuất và xem trước

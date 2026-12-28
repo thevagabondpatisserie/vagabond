@@ -355,6 +355,8 @@ def sau_van_don(vd, ma):
 		d = don_cua_van_don(vd)
 		if not d:
 			return 0
+		if vd.get("diem_pickup") and ma in ("goi_xe", "dang_giao", "sap_toi"):
+			return 0  # xe chở bánh ra quầy, khách tự tới lấy: không báo khách là bánh đang tới nhà
 		p = json.loads(d.du_lieu or "{}")
 		lk = ""
 		if ma in ("goi_xe", "dang_giao", "sap_toi", "giao_xong"):
@@ -379,6 +381,39 @@ def sau_van_don(vd, ma):
 	except Exception:
 		frappe.log_error(title="Tin tự động gửi khách: Vận đơn %s" % ma, message=frappe.get_traceback())
 		return 0
+
+
+def quet_giao(chi=None):
+	"""v1136 (anh Việt 28/12/2026 "đã bật rồi nhưng mà không tự gửi"): mỗi 5 phút soát Vận đơn hôm nay của đơn lên từ
+	chat, đơn nào đáng nhận tin theo trạng thái mà chưa có tin thì xếp gửi. Cùng khoá gửi với các nút (khoa_van_don):
+	nút đã gửi thì lưới thôi, lưới đã gửi thì nút thôi. `chi`: chỉ soát các Vận đơn này (ca kiểm). Trả số tin vừa xếp."""
+	k = cai()["tin"]
+	if not any(k[m]["bat"] for m in ("goi_xe", "dang_giao", "san_sang")):
+		return 0
+	from vagabond import hop_thu_don
+
+	bay_gio = now_datetime()
+	loc = {"ngay_giao": bay_gio.strftime("%Y-%m-%d"), "trang_thai": ["in", ["Đang giao", "Chờ khách lấy"]], "la_dieu_chuyen": 0}
+	if chi is not None:
+		loc["name"] = ["in", list(chi)]
+	vds = frappe.get_all("Van Don", filters=loc, fields=["name", "ma_don", "pancake_id", "ngay_giao", "trang_thai", "kenh", "shipper", "diem_pickup",
+		"booking_id", "tag_gio", "la_dieu_chuyen"], limit_page_length=0)
+	so = 0
+	for v in vds:
+		try:
+			d = don_cua_van_don(v)
+			if not d:
+				continue
+			ma = T.tin_giao_can_gui(v, json.loads(d.du_lieu or "{}").get("khung_gio") or v.get("tag_gio"), bay_gio)
+			if not ma or not k[ma]["bat"] or frappe.db.exists(hop_thu.DT_TIN, {"hoi_thoai": d.hoi_thoai, "khoa_gui": khoa_van_don(ma, v)[:60]}):
+				continue
+			x = frappe.db.get_value(DT_DON, d.name, ["tam", "huy_luc", "phieu_dat", "ma_don"], as_dict=True) or {}
+			if x.get("tam") or hop_thu_don.da_huy(x):
+				continue
+			so += sau_van_don(frappe.get_doc("Van Don", v.name), ma)
+		except Exception:
+			frappe.log_error(title="Tin tự động gửi khách: soát Vận đơn", message="%s\n%s" % (v.name, frappe.get_traceback()))
+	return so
 
 
 # ---------------------------------------------------------------- mời đánh giá Google

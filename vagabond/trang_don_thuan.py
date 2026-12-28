@@ -56,7 +56,7 @@ def dang_giao(vd):
 	"""Bánh đã rời tiệm: người của tiệm bấm Bắt đầu giao, hoặc hãng xe đã nhận chuyến."""
 	if not vd or vd.get("trang_thai") != "Đang giao":
 		return False
-	return bool(vd.get("roi_bep_luc") or (vd.get("kenh") in G.KENH_HANG_XE and vd.get("tracking_url")))
+	return bool(vd.get("roi_bep_luc") or vd.get("kenh") in G.KENH_TU_DAT or (vd.get("kenh") in G.KENH_HANG_XE and vd.get("tracking_url")))
 
 
 def cach_da_tra(o):
