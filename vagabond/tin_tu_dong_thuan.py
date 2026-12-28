@@ -19,6 +19,7 @@ import json
 import re
 
 from vagabond import hop_thu_thuan as t
+from vagabond.theo_doi_giao_thuan import KENH_HANG_XE
 
 TRAN_CHU = 1000
 
@@ -49,7 +50,7 @@ MAU = (
 		"sales", None, ("[Link thẻ]",), ("[Mã đơn]", "[Số tiền]", "[Link thẻ]", "[Hạn link]"),
 		"The Vagabond xin gửi [anh/chị] link thanh toán bằng thẻ cho đơn hàng [Mã đơn], số tiền [Số tiền] đ: [Link thẻ]\nThời hạn của link: [Hạn link]"),
 	("form", "Gửi form đặt bánh",
-		"Gửi khi Sales bấm Gửi form trong Chat tư vấn khách. Khách mở link, chọn địa chỉ, giờ nhận rồi gửi là tiệm có đơn.",
+		"Gửi khi Sales bấm Gửi form trong Madeleine. Khách mở link, chọn địa chỉ, giờ nhận rồi gửi là tiệm có đơn.",
 		"sales", None, ("[Link form]",), ("[Link form]", "[Hạn link]"),
 		"The Vagabond xin gửi [anh/chị] phiếu đặt bánh đã điền sẵn thông tin. Vui lòng mở link, chọn địa chỉ, thời gian nhận và bấm Gửi đơn: [Link form]. Link có hiệu lực trong [Hạn link]."),
 	("xac_nhan", "Xác nhận đơn",
@@ -67,7 +68,7 @@ MAU = (
 		"tu_dong", 0, (), ("[Mã đơn]", "[Số tiền]", "[Giờ nhận]", "[Ngày nhận]"),
 		"The Vagabond đã nhận [Số tiền] đ thanh toán cho đơn hàng [Mã đơn]. Đơn hàng sẽ được chuẩn bị theo lịch hẹn [Giờ nhận] ngày [Ngày nhận]. Trân trọng cảm ơn [anh/chị]."),
 	("goi_xe", "Đã gọi xe, kèm link theo dõi",
-		"Tự gửi khi màn Đơn hàng bấm Gọi xe Ahamove, GreenSM thành công cho đơn lên từ chat.",
+		"Tự gửi khi đơn lên từ chat đi xe hãng: gọi xe Ahamove, GreenSM thành công, hoặc phân công cho BE, Grab, Lalamove.",
 		"tu_dong", 0, ("[Link theo dõi]",), ("[Mã đơn]", "[Hãng xe]", "[Link theo dõi]"),
 		"Đơn hàng [Mã đơn] đã có tài xế [Hãng xe] nhận giao. [anh/chị] có thể theo dõi đơn hàng tại: [Link theo dõi]. Vui lòng giữ liên lạc qua điện thoại để tài xế giao hàng."),
 	("tai_xe_huy", "Tài xế huỷ, đang gọi xe mới",
@@ -76,11 +77,14 @@ MAU = (
 		"Tài xế vừa huỷ chuyến giao đơn hàng [Mã đơn]. The Vagabond đang sắp xếp tài xế khác và sẽ gửi link theo dõi mới. Kính mong [anh/chị] thông cảm."),
 	# v930 (anh Việt 21/12/2026): link theo dõi giao hàng của tiệm
 	# delivery.thevagabondpatisserie.com/<mã> gửi khách khi bánh rời tiệm.
-	("dang_giao", "Bánh đã rời tiệm, kèm link theo dõi",
-		"Tự gửi khi nhân viên giao hàng của tiệm bấm Bắt đầu giao (đã lấy bánh) cho đơn lên từ chat. "
-		"Đơn gọi Ahamove, GreenSM dùng tin Đã gọi xe.",
-		"tu_dong", 1, ("[Link theo dõi]",), ("[Mã đơn]", "[Link theo dõi]"),
-		"Đơn hàng [Mã đơn] đang được nhân viên giao hàng của The Vagabond giao đến [anh/chị]. Theo dõi đơn hàng tại: [Link theo dõi]"),
+	# v1136: câu chữ không nói bánh đã rời tiệm, vì máy tự gửi lúc đơn vừa có người giao, chưa chắc bánh đã đi.
+	("dang_giao", "Đã phân công giao, kèm link theo dõi",
+		"Tự gửi khi đơn lên từ chat đã phân công cho nhân viên giao hàng của tiệm, sớm nhất một tiếng trước khung giờ nhận. "
+		"Đơn đi xe hãng dùng tin Đã gọi xe.",
+		"tu_dong", 1, ("[Link theo dõi]",), ("[Mã đơn]", "[Giờ nhận]", "[Link theo dõi]"),
+		"Đơn hàng [Mã đơn] đã được phân công cho nhân viên giao hàng của The Vagabond.\n"
+		"Khung giờ giao: [Giờ nhận]\n"
+		"Theo dõi đơn hàng tại: [Link theo dõi]"),
 	("sap_toi", "Bánh sắp tới",
 		"Tự gửi khi nhân viên giao hàng giao xong điểm trước và đơn này là điểm kế tiếp.",
 		"tu_dong", 1, (), ("[Mã đơn]", "[Link theo dõi]"),
@@ -91,9 +95,9 @@ MAU = (
 		"Đơn hàng [Mã đơn] đã được giao thành công. Trân trọng cảm ơn [anh/chị] đã lựa chọn The Vagabond. Mọi góp ý xin vui lòng nhắn lại tại đây.\n"
 		"Hình ảnh giao hàng: [Link theo dõi]"),
 	("san_sang", "Bánh sẵn sàng tại cửa hàng",
-		"Tự gửi khi đơn khách tự lấy đã tới quầy (Vận đơn chuyển sang Chờ khách lấy).",
+		"Tự gửi khi nhân viên giao hàng đưa bánh tới quầy, hoặc tới khung giờ nhận mà đơn đang Chờ khách lấy.",
 		"tu_dong", 0, (), ("[Mã đơn]", "[Cửa hàng]", "[Giờ nhận]"),
-		"Đơn hàng [Mã đơn] đã sẵn sàng tại [Cửa hàng]. Vui lòng đến nhận trước [Giờ nhận] và cung cấp mã đơn tại quầy."),
+		"Đơn hàng [Mã đơn] đã sẵn sàng tại [Cửa hàng]. Vui lòng đến nhận trong khung giờ [Giờ nhận] và cung cấp mã đơn tại quầy."),
 	("danh_gia", "Mời đánh giá Google",
 		"Gửi khi Sales bấm Mời đánh giá trên hội thoại. Không kèm quà: Google cấm đổi quà lấy đánh giá.",
 		"sales", None, ("[Link đánh giá]",), ("[Cửa hàng]", "[Link đánh giá]"),
@@ -401,6 +405,34 @@ def gia_tri_don(p, ma_don, tong, ten_cua_hang=""):
 		"[Thanh toán]": dict((a, b) for a, b, _ in t.THANH_TOAN).get(p.get("thanh_toan"), ""),
 		"[Cửa hàng]": ten_cua_hang or "",
 	}
+
+
+# ---------------------------------------------------------------- lưới tự gửi tin giao hàng (v1136)
+
+PHUT_TRUOC_GIAO = 60  # đơn phân công từ hôm trước: tin link theo dõi chờ tới một tiếng trước khung giờ
+PHUT_SAU_KHUNG = 60  # quá khung một tiếng thì thôi: bánh thường đã tới, chỉ là chưa ai bấm Giao xong
+KHUNG_MAC_DINH = (8, 21)  # đơn không đọc được khung giờ
+
+
+def tin_giao_can_gui(vd, khung, bay_gio):
+	"""Tin giao hàng mà Vận đơn này đáng được gửi LÚC NÀY, hoặc "". THUẦN.
+
+	Đọc trạng thái Vận đơn, không chờ ai bấm Bắt đầu giao: đo 20 tới 28/12/2026 nhân viên giao hàng chỉ bấm nút đó
+	vài giây trước khi bấm Giao xong, còn BE, Grab, Lalamove đặt xe ngoài app nên không có lượt Gọi xe nào."""
+	if vd.get("la_dieu_chuyen") or str(vd.get("ngay_giao") or "")[:10] != bay_gio.strftime("%Y-%m-%d"):
+		return ""
+	tu, den = t._khung(khung) or KHUNG_MAC_DINH
+	phut = bay_gio.hour * 60 + bay_gio.minute
+	if phut > den * 60 + PHUT_SAU_KHUNG:
+		return ""
+	tt, diem = vd.get("trang_thai"), vd.get("diem_pickup")
+	if tt == "Chờ khách lấy":
+		return "san_sang" if diem and phut >= tu * 60 else ""
+	if tt != "Đang giao" or diem or phut < tu * 60 - PHUT_TRUOC_GIAO:
+		return ""
+	if vd.get("kenh") in KENH_HANG_XE:
+		return "goi_xe"
+	return "dang_giao" if vd.get("shipper") else ""
 
 
 # ---------------------------------------------------------------- mời đánh giá Google

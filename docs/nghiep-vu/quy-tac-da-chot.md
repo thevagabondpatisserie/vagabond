@@ -260,6 +260,11 @@
 - Tiền chuyển khoản có mã đơn chỉ được CỘNG LÊN ĐƠN, không ghi sổ. Đường hoá đơn giữ như cũ: máy lập nháp, Kế toán ghi sổ.
 - Đơn đang giao, đã giao, hay hoá đơn đã ghi sổ thì khoá sửa.
 
+## Tên Madeleine cho ô Chat tư vấn khách (anh Việt chốt 28/12/2026, v1142)
+- Ô, đầu màn, thông báo, cài đặt, sổ tay gọi là Madeleine; dòng nhỏ "Chat tư vấn khách" giữ dưới tên để người mới hiểu và tìm vẫn ra.
+- Tên nội bộ: không đưa vào tin gửi khách hay trang khách. Link `/chat-tu-van-khach` và mã ô HTK giữ nguyên.
+- Giá trị đã lưu trong dữ liệu (nguồn tiền, nguồn địa chỉ, mã nháp trên đơn, tiêu đề Error Log) giữ chữ cũ, đổi là mất khớp.
+
 ## Chat tư vấn khách xếp theo tin mới nhất (anh Việt 24/12/2026, v1003)
 - Danh sách luôn xếp tin mới nhất trên cùng, không đưa loại chat nào (kể cả Khiếu nại) lên đầu. Thứ tự lấy từ `hop_thu_thuan.THU_TU_DS`; ca chốt `thu_thu_tu_chat_783` (khung và bench).
 
@@ -379,6 +384,7 @@
 
 ## Tem hộp bánh in lúc nhận bánh (anh Việt chọn 27/12/2026, v1091)
 - Nơi nào nhận bánh nơi đó in tem (Sales, D1, NVHTN), ngay trên màn Nhận bánh. Bếp không in tem hộp.
+- Không bắt cài QZ Tray: máy chưa có thì in từ hộp thoại trình duyệt, màn nhắc tên máy và khổ giấy (28/12/2026, v1136).
 - Tem ghi "Nên dùng trước", không ghi "Hạn dùng". Có mã vạch của món.
 - Chữ bảo quản: "BẢO QUẢN TỦ MÁT 2 - 4°C" (không ghi 0°C vì đó là đóng băng), "BẢO QUẢN TỦ ĐÔNG", "BẢO QUẢN NHIỆT ĐỘ PHÒNG", kèm hình. Một nguồn: `an_toan_mon.BAO_QUAN`; ca chốt `thu_tem_nhan_banh_1091`.
 - Ngày đóng gói do người nhận chọn, không lấy giờ hoàn tất lệnh sản xuất vì bếp hoàn tất gom. Món chưa có hạn dùng thì chừa chỗ viết tay, máy không đoán.
@@ -478,3 +484,10 @@
 - Số khai ở màn Tài khoản nhận tiền, không ghi vào repo. Cấp xoay vòng ở một nơi `tk_rieng.cap`; số đơn đang cầm nằm ở ô `stk_rieng` của sổ đơn.
 - Tiền vào số riêng mà nội dung hết mã thì nối vào đơn từng cầm số đó còn thiếu đúng số tiền ấy (`noi_tien_don.quet_so_rieng`). Nội dung mang mã chứng từ khác thì mã đó được ưu tiên.
 - Không có đường ghi sổ mới: hoá đơn vẫn qua cửa chốt đang chạy. Hết số thì dùng tài khoản chung, không chặn đơn.
+
+## Tin giao hàng tự gửi cho khách, không chờ người bấm (anh Việt 28/12/2026, v1139)
+- Nguyên văn: "tin gửi link giao hàng cho khách đã bật rồi nhưng mà không tự gửi, các tin khác cũng vậy".
+- Đơn lên từ Chat tư vấn khách: đã phân công nhân viên giao hàng hoặc đã chọn hãng xe thì khách tự nhận tin kèm link, sớm nhất một tiếng trước khung giờ. Khách tự lấy đã có điểm nhận thì nhận tin Bánh sẵn sàng từ đầu khung giờ.
+- Mỗi đơn mỗi loại tin một lần, dùng chung khoá với các nút. Đơn Tạm, đơn đã huỷ, xe chở bánh ra quầy thì không gửi.
+- Ca chốt `thu_tin_giao_tu_gui_1136` (khung và bench).
+- Đơn web chỉ có số điện thoại nên gửi tin Zalo theo mẫu, chỉ cho số người đặt; đơn Pancake thì không (anh Việt chọn trên thẻ 28/12/2026 11:35, v1141). Ca chốt `thu_tin_giao_web_1141`.

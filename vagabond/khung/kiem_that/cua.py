@@ -379,3 +379,5 @@ from vagabond.khung.kiem_that import thu_ma_ngung_ke_hoach_1133  # noqa: F401,E4
 from vagabond.khung.kiem_that import thu_may_ghi_sx_1134  # noqa: F401,E402
 # v1135 hộp Tết: phí giao từ 5 hộp qua đúng cửa tạo đơn, thẻ vị có hình, bản vá chạy thật.
 from vagabond.khung.kiem_that import thu_hop_tet_vi_phi_1135  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_tin_giao_tu_gui_1136  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_tin_giao_web_1141  # noqa: F401,E402
