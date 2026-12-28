@@ -1493,8 +1493,7 @@ function ddeVe(d) {
     (p.loi_chuc || p.ghi_chu || p.hd ? sddKhoi('LỜI CHÚC VÀ HOÁ ĐƠN', dong('Lời chúc', p.loi_chuc ? '<span style="color:#6d28d9;font-weight:700">' + h(p.loi_chuc) + '</span>' : '') +
       dong('Ghi chú', h(p.ghi_chu).replace(/\n/g, '<br>')) + dong('Hoá đơn VAT', p.hd ? h([p.mst || 'Không có mã số thuế', p.ten_cty].filter(Boolean).join(' · ')) : '')) : '') +
     sddKhoi('THANH TOÁN', (t.giam ? dong('Giảm giá', '-' + money(t.giam) + ' đ') : '') + (t.diem ? dong('Điểm thành viên', '-' + money(t.diem) + ' đ') : '') + (t.phi ? dong('Phí giao', money(t.phi) + ' đ') : '') + dong('Tổng đơn', '<b>' + money(t.tong) + ' đ</b>') +
-      dong('Đã trả', money(t.da_tra) + ' đ') + dong(t.da_tra > t.tong ? 'Khách trả dư' : 'Còn thu', '<b>' + money(t.da_tra > t.tong ? t.da_tra - t.tong : t.con) + ' đ</b>')) +
-    (don.tra_lai ? '<div style="background:#fef3f2;border:1px solid #fecdca;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px;line-height:1.5"><b style="color:#b42318">💸 Trả lại khách ' + money(don.tra_lai.so) + ' đ</b><div style="color:#475467">' +
+      dong('Đã trả', money(t.da_tra) + ' đ') + (don.noi || []).map(function (x) { return ddeDongNoi(x, d.ghi); }).join('') + dong(t.da_tra > t.tong ? 'Khách trả dư' : 'Còn thu', '<b>' + money(t.da_tra > t.tong ? t.da_tra - t.tong : t.con) + ' đ</b>')) +
       (don.tra_lai.co_phieu ? 'Đã có phiếu hoàn tiền, Kế toán xử lý ở màn Hoàn tiền.' : don.tra_lai.hoa_don ? 'Gửi Kế toán chuyển lại phần khách trả dư.' : 'Lập phiếu được sau khi hoá đơn của đơn ghi sổ. Dấu này còn trên đơn tới khi có phiếu.') + '</div>' +
       (don.tra_lai.hoa_don && !don.tra_lai.co_phieu ? '<button type="button" class="btn" id="ddeDu" style="margin:10px 0 0;width:100%;min-height:48px">Chuyển lại tiền dư</button>' : '') + '</div>' : '') +
     /* Đã ghi đủ vẫn mở lại được: ghi nhầm mà không sửa được thì nhân viên giao hàng không thu phần còn thiếu. */
@@ -1516,7 +1515,20 @@ function ddeVe(d) {
     if (b.id === 'ddeDu') return hoanMoFormDu({ name: don.tra_lai.hoa_don, custom_hddt_so: don.tra_lai.hddt });
     if (b.id === 'ddeTra') return ddeGhiTra();
     if (b.id === 'ddeHuy') return ddeHoiHuy();
+    var gdGo = b.getAttribute('data-dde-go');
+    if (gdGo) return ddeGoNoi((don.noi || []).filter(function (x) { return x.gd === gdGo; })[0]);
   });
+}
+/* v1128: khoản chuyển khoản không ghi mã đơn, máy nối theo số tiền và giờ. Nối nhầm thì gỡ được. */
+function ddeDongNoi(x, ghi) {
+  return '<div data-dde-noi style="display:flex;align-items:center;gap:10px;background:#eff8ff;border-radius:12px;padding:10px 12px;margin:6px 0"><span style="flex:1 1 0;min-width:0;font-size:14px;line-height:1.45;color:#175cd3">' +
+    '<b>Máy đã nhận ' + money(x.tien) + ' đ</b> lúc ' + h(x.luc) + '. Khách không ghi mã đơn, số tiền khớp đúng đơn này.</span>' +
+    (ghi ? '<button type="button" class="btn gh" data-dde-go="' + h(x.gd) + '" style="margin:0;flex:none;width:auto;min-height:44px;padding:0 14px">Gỡ</button>' : '') + '</div>';
+}
+async function ddeGoNoi(x) {
+  var ma = dde.ma;
+  if (!await confirmSheet('Gỡ khoản này khỏi đơn?', 'Chỉ gỡ khi ' + money(x.tien) + ' đ là tiền của khách khác. Đơn ' + ma + ' sẽ trở lại còn thu, máy không tự nối lại khoản này.', 'Gỡ')) return;
+  return ddeGui('vagabond.noi_tien_don.go', { ma: ma, gd: x.gd });
 }
 /* Ghi xong thì danh sách phía sau và bảng xem đơn cùng theo bản mới. */
 async function ddeGui(ham, dl) {

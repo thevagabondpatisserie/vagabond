@@ -434,6 +434,11 @@
 - Đơn sỉ chờ khách đồng ý ngày mới, hoặc bị rút phiếu thu, thì vận đơn tạm dừng, đủ điều kiện lại thì tự mở để phân công lại. Có hoá đơn mà vận đơn bị huỷ thì đơn vẫn Cần phân công.
 - Vận đơn đơn sỉ không thu tiền hộ: tiền theo công nợ. Ca chốt `thu_si_van_don_1102` (khung và bench).
 
+## Đánh giá Google trong phân hệ Khách hàng (anh Việt chọn trên thẻ 27/12/2026, v1127)
+- Đánh giá của khách trên Google về app và trả lời tại app. Chỗ chính là ô riêng Đánh giá Google trong phân hệ Khách hàng; bên Chat chỉ có nút mở sang.
+- Hệ thống chỉ soạn sẵn, người bấm gửi từng câu, app ghi tên người gửi. Không có đường nào tự gửi (quy định của Google).
+- Đánh giá đã trả lời thẳng trên Google thì app không đè khi người bấm chưa xem câu đó. Ca chốt `thu_danh_gia_google_1124` (khung và bench).
+
 ## Đơn khách tự lấy qua bước phân công (anh Việt 28/12/2026 09:04, v1134)
 - Nguyên văn: "Hệ thống không tự xếp đơn vào mục "Khách tự lấy" nữa. Tất cả các đơn này chuyển về mục "Cần phân công" để gắn thẻ vận chuyển. Thẻ "Khách tự lấy" sẽ được gắn sau, ở bước phân công".
 - Đơn ở ô Khách tự lấy là đơn đã gắn điểm lấy (`so_don_thuan.nhom_viec`). Khách hẹn gì đọc ở `Van Don.cach_nhan`, không suy từ người chở (`so_don_thuan.hen_tu_lay`).

@@ -546,7 +546,9 @@ function htkVeDs(el, d, o) {
     '';
   /* v751: thẻ Giai đoạn khách thu thành nút cạnh ô tìm cho danh sách lên cao. */
   html += '<div class="hk-timw"><div class="hk-tim">' + htkIc('search', 18) + '<input type="search" data-htktim="1" placeholder="Tìm tên, số điện thoại, nội dung" value="' + h(L.tim) + '" aria-label="Tìm hội thoại"></div>' +
-    '<button class="hk-gdn" data-gd title="Phễu Mới hỏi tới Đã nhận, việc cần làm hôm nay">' + htkIc('chart-column', 16) + 'Giai đoạn</button></div>';
+    '<button class="hk-gdn" data-gd title="Phễu Mới hỏi tới Đã nhận, việc cần làm hôm nay">' + htkIc('chart-column', 16) + 'Giai đoạn</button>' +
+    /* v1127 (anh Việt 27/12/2026): trả lời đánh giá Google nằm ở phân hệ Khách hàng, ở đây chỉ có nút mở sang. */
+    (tcCo('DGGOOG') ? '<button class="hk-gdn" data-dggo aria-label="Đánh giá Google" title="Đánh giá Google: xem và trả lời">' + htkIc('star', 18) + '<b data-dggso hidden></b></button>' : '') + '</div>';
   var hTt = '<div class="chips">' + (d.loc_tt || []).map(function (x) {
     return '<button class="chip' + (L.tt === x.ma ? ' on' : '') + '" data-tt="' + x.ma + '">' + h(x.ten) + ' <b>' + ((d.dem_tt || {})[x.ma] || 0) + '</b></button>';
   }).join('') + '</div>';
@@ -578,6 +580,8 @@ function htkVeDs(el, d, o) {
   var bg = el.querySelector('[data-bogd]'); if (bg) bg.onclick = function () { L.giai_doan = ''; lai(); };
   el.querySelectorAll('[data-loailoc]').forEach(function (b) { b.onclick = function () { L.loai = b.dataset.loailoc; lai(); }; });
   var gd = el.querySelector('[data-gd]'); if (gd) gd.onclick = function () { go(scrGiaiDoanKhach); };
+  var dgo = el.querySelector('[data-dggo]');
+  if (dgo) { dgo.onclick = function () { vgbGo('DGGOOG'); }; htkSoDgg(dgo); }
   el.querySelectorAll('.hk-lcg .lcg-h').forEach(htkLuotNgang);
   var th = el.querySelector('[data-them]'); if (th) th.onclick = function () { th.disabled = true; htkNapDs(el, { con: o.con, chon: o.chon, dangChon: o.dangChon, them: 1 }); };
   var inp = el.querySelector('.hk-tim input'), hen = null;
@@ -596,6 +600,16 @@ function htkVeDs(el, d, o) {
       o.chon(r.dataset.ht);
     };
   });
+}
+
+/* v1127: số đánh giá Google chờ trả lời trên nút, máy chủ đếm; hỏi lại tối đa 2 phút một lần vì danh sách tự tải lại luôn. */
+var HTK_DGG = { luc: 0, so: 0 };
+async function htkSoDgg(nut) {
+  var ghi = function () { var b = nut.querySelector('[data-dggso]'); if (b) { b.hidden = !HTK_DGG.so; b.textContent = HTK_DGG.so > 99 ? '99+' : HTK_DGG.so; } nut.setAttribute('aria-label', 'Đánh giá Google' + (HTK_DGG.so ? ', ' + HTK_DGG.so + ' chờ trả lời' : '')); };
+  ghi();
+  if (Date.now() - HTK_DGG.luc < 120000) return;
+  HTK_DGG.luc = Date.now();
+  try { HTK_DGG.so = +((await api('vagabond.danh_gia_google.dem', {})) || {}).so || 0; ghi(); } catch (e) { /* nút vẫn mở được */ }
 }
 
 /* v751: hàng chip một dòng; lăn bánh xe chuột (dọc) thì lướt ngang hàng đó, hết chỗ lướt thì trả cho trang cuộn. */

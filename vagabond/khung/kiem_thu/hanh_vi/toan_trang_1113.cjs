@@ -63,6 +63,15 @@ async function open(app,c,typing,mode,ui){
  const bc=/(<div class="gn">Báo cáo<\/div><div class="gs">)[^<]*/;
  assert(bc.test(before.html),'mẫu phải có phân hệ Báo cáo');
  before.html=before.html.replace(bc,'$1123.456 đ hôm nay');
+ // v1127 thêm đúng một ô Đánh giá Google (DGGOOG) vào phân hệ Khách hàng, kèm một lời đếm. Mẫu gốc giữ nguyên.
+ const kh=/(<div class="gn">Khách hàng<\/div><div class="gs">)(\d+)( nghiệp vụ)/;
+ if(kh.test(before.html)){before.html=before.html.replace(kh,(_,a,n,b)=>a+(+n+1)+b);
+  before.calls=[...before.calls,JSON.stringify(['vagabond.danh_gia_google.dem',{}])].sort();}
+ else if(name==='giamdoc'){
+  // Giám đốc trước không có phân hệ Khách hàng, nay có vì nhận chuông đánh giá thấp: đúng một phân hệ, đúng một ô.
+  const mkt='<div class="gt" data-nhom="MKT">';assert.equal(before.html.split(mkt).length,2,'mẫu giám đốc phải có một phân hệ Marketing');
+  before.html=before.html.replace(mkt,'<div class="gt" data-nhom="KHG"><div class="gi">💝</div><div><div class="gn">Khách hàng</div><div class="gs">1 nghiệp vụ</div></div></div>'+mkt);
+  before.calls=[...before.calls,JSON.stringify(['vagabond.danh_gia_google.dem',{}])].sort();}
 
  if(after.html!==before.html){fs.writeFileSync('/tmp/truoc-1113.html',before.html);fs.writeFileSync('/tmp/sau-1113.html',after.html);}
  assert.equal(after.html,before.html,name+' toàn trang');
