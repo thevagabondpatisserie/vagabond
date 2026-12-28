@@ -8,6 +8,7 @@ from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
 
 frappe = gia_lap()
 
+from vagabond import may_ghi_sx as M  # noqa: E402
 from vagabond import tin_hao_hut as th  # noqa: E402
 from vagabond import tu_chuyen_nvl as T  # noqa: E402
 
@@ -25,6 +26,11 @@ def _quy_cach():
 	la("mua cân theo Kg, có khai bao: theo bao", q("Kg", 1000, "Gram", {"Gram": 1, "Kg": 1000, "Bao": 25000}), 25000.0)
 	la("mua cân theo Kg, chỉ khai thùng", q("Kg", 1000, "Gram", {"Kg": 1000, "Thùng": 10000}), 10000.0)
 	la("mua cân theo Kg, có thùng và túi: theo túi", q("Kg", 1000, "Gram", {"Kg": 1000, "Thùng": 10000, "Túi": 2500}), 2500.0)
+	la("kho và mua cùng Kg, khai bao 25", q("Kg", 1, "Kg", {"Kg": 1, "Bao": 25}), 25.0)
+	la("kho và mua cùng Kg, túi nửa ký", q("Kg", 1, "Kg", {"Kg": 1, "Túi": 0.5}), 0.5)
+	la("kho và mua cùng Kg, chưa khai bao", q("Kg", 1, "Kg", {"Kg": 1}), 0.0)
+	la("thiếu 1 Kg, bao 25, tồn 50: đi 25", T.so_nguyen_goi(1, 50, 25), 25.0)
+	la("chưa có gợi ý đơn vị mua nhưng có khai bao", T.quy_cach(None, "Gram", {"Gram": 1, "Bao": 25000}), 25000.0)
 	la("Kg không phải bao gói", q("Kg", 1000, "Gram", {"Gram": 1, "Kg": 1000}), 0.0)
 	la("gram, ml chưa khai gói", (q("ML", 1), q("Gram", 1, "Gram"), T.quy_cach(None, "Gram")), (0.0, 0.0, 0.0))
 	la("đếm cái thì từng cái", q("Cái", 1, "Cái"), 1.0)
@@ -62,14 +68,14 @@ def _chia():
 	la("chưa khai quy cách: Kho tổng không đi, Lab đi", c([_x("NUOCHOA", 3)], {("NUOCHOA", GOC): 300, ("NUOCHOA", LAB): 50}),
 		{(LAB, PASTRY): {"NUOCHOA": 3.0}})
 	la("một món không đủ thì thôi cả", c([_x("RUOU", 5), _x("MAU", 1)], {("RUOU", GOC): 1500}), None)
-	la("mã theo hãng thay được", c([_x("WHIP", 100)], {("ELLE", GOC): 12000}, {"WHIP": 1000, "ELLE": 1000}, {"WHIP": ["ELLE"]}),
+	la("mã theo hãng thay được", c([_x("WHIP", 100)], {("ELLE", GOC): 12000}, {"WHIP": 1000, "ELLE": 1000}, {"WHIP": ["WHIP", "ELLE"]}),
 		{(GOC, PASTRY): {"ELLE": 1000.0}})
 	la("hai dòng dùng chung chai vừa chuyển", c([_x("ELLE", 100), _x("WHIP", 300)], {("ELLE", GOC): 12000},
-		{"WHIP": 1000, "ELLE": 1000}, {"WHIP": ["ELLE"]}), {(GOC, PASTRY): {"ELLE": 1000.0}})
+		{"WHIP": 1000, "ELLE": 1000}, {"WHIP": ["WHIP", "ELLE"]}), {(GOC, PASTRY): {"ELLE": 1000.0}})
 	la("hai kho nhận không lấy trùng một chai", c([_x("RUOU", 5), _x("RUOU", 5, "Sales thử")], {("RUOU", GOC): 750}), None)
 
 
-def _chay(xin, co_bom=(), het_han=(), ton=None):
+def _chay(xin, co_bom=(), het_han=(), ton=None, hang=None, dang_xin=()):
 	"""Chạy bu() thật với kho giả; trả (kết quả, các phiếu đã lập)."""
 	from vagabond import kho_san_xuat as ksx
 	from vagabond import xuat_kho
@@ -80,11 +86,12 @@ def _chay(xin, co_bom=(), het_han=(), ton=None):
 		return "PDC-%d" % len(lap)
 	with um.patch.object(ksx, "_dong_nguyen_lieu", lambda p: [dict(x, can=x["thieu"]) for x in xin]), \
 			um.patch.object(ksx, "_phan_con_thieu", lambda s: list(xin)), um.patch.object(ksx, "KHO_GOC", GOC), \
-			um.patch.object(ksx, "_ma_theo_hang", lambda m: {}), um.patch.object(ksx, "_ma_het_han", lambda m: m in het_han), \
+			um.patch.object(ksx, "_ma_theo_hang", lambda m: hang or {}), um.patch.object(ksx, "_ma_het_han", lambda m: m in het_han), \
 			um.patch.object(T, "_kho_nguon", lambda: NGUON), um.patch.object(T, "_quy_cach_cua", lambda m: {x: 750 for x in m}), \
 			um.patch.object(T, "_ton_khoa", lambda ma, kho: {k: v for k, v in (ton or {("RUOU", GOC): 1500}).items() if k[0] in ma}), \
-			um.patch.object(T, "_dong_yeu_cau", lambda ma, tu, den: ["YC"]), \
+			um.patch.object(T, "_dong_yeu_cau", lambda ma, tu, den: ["YC"] if tu else [{"ma": m} for m in dang_xin]), \
 			um.patch.object(T.frappe, "get_all", lambda dt, filters=None, **k: [m for m in filters["item"][1] if m in co_bom], create=True), \
+			um.patch.object(T.frappe, "get_cached_value", lambda dt, m, o: "Tên " + m, create=True), \
 			um.patch.object(T.frappe, "db", NS(get_value=lambda *a, **k: "Cty")), um.patch.object(xuat_kho, "lap_phieu_chuyen", phieu):
 		return T.bu(NS(), "Máy."), lap
 
@@ -97,6 +104,44 @@ def _bu():
 	la("thiếu cả bán thành phẩm", _chay([_x("RUOU", 5), _x("KEM", 1)], co_bom=("KEM",), ton={("RUOU", GOC): 1500, ("KEM", LAB): 9}), ([], []))
 	la("hết hạn dùng", _chay([_x("RUOU", 5)], het_han=("RUOU",)), ([], []))
 	la("một món không đủ", _chay([_x("RUOU", 5), _x("MAU", 1)]), ([], []))
+
+
+@ca("v1170 đang có phiếu xin mã nào thì chỉ chuyển mã đó: chuyển mã hãng khác thì phiếu xin treo, Kho tổng giao hai lần (Codex #1167)")
+def _phieu_xin_ma_khac():
+	la("không xin gì: cả nhóm", T.ma_duoc_lay("A", ["B", "C"], set()), ["A", "B", "C"])
+	la("xin mã chung", T.ma_duoc_lay("A", ["B"], {"A", "KHAC"}), ["A"])
+	la("xin đích danh mã hãng", T.ma_duoc_lay("A", ["B"], {"B"}), ["B"])
+	la("xin cả hai mã: để kho giao", T.ma_duoc_lay("A", ["B"], {"A", "B"}), [])
+	ton, hang = {("B", LAB): 100}, {"A": ["B"]}
+	la("không có phiếu xin: lấy mã hãng ở Lab", _chay([_x("A", 100)], ton=ton, hang=hang)[1][0][:3], (LAB, PASTRY, [{"ma": "B", "sl": 100.0}]))
+	la("đang xin đích danh B: vẫn lấy B", len(_chay([_x("A", 100)], ton=ton, hang=hang, dang_xin=("B",))[1]), 1)
+	try:
+		_chay([_x("A", 100)], ton=ton, hang=hang, dang_xin=("A",))
+	except Exception as e:
+		dung("nêu lý do: %s" % e, "chưa đủ nguyên liệu: Tên A đang có phiếu xin" in str(e))
+	else:
+		raise AssertionError("đang xin A mà vẫn chuyển B")
+
+
+@ca("v1170 chia bánh theo ngày bán: bánh có sẵn phục vụ ngày cũ trước; ngày nào sau lần đếm nào thì ghi vào mốc đó")
+def _theo_ngay():
+	n = {"2027-01-05": 3, "2027-01-06": 2}
+	la("phải làm đủ 5", M.chia_ngay(5, n, "2027-01-07"), [("2027-01-05", 3), ("2027-01-06", 2)])
+	la("đã có 3 cho ngày cũ", M.chia_ngay(2, n, "2027-01-07"), [("2027-01-06", 2)])
+	la("dư hơn số đếm: vào ngày cũ nhất", M.chia_ngay(6, n, "2027-01-07"), [("2027-01-05", 4), ("2027-01-06", 2)])
+	la("không rõ ngày: hôm nay", M.chia_ngay(1, None, "2027-01-07"), [("2027-01-07", 1)])
+	p = [("2027-01-05", 3), ("2027-01-06", 2)]
+	la("cùng mốc thì một phiếu", M.gop_moc(p, lambda d: {}), [({}, 5)])
+	la("khác mốc thì tách", M.gop_moc(p, lambda d: {"d": 1} if d == "2027-01-05" else {}), [({"d": 1}, 3), ({}, 2)])
+
+
+@ca("v1170 tồn cho phiếu ghi trước lần đếm: chỉ xét tới phiếu kiểm kê đầu tiên, không lấy số sau khi đếm")
+def _toi_lan_dem():
+	from vagabond.lo_hang import toi_lan_dem
+	sr, se = "Stock Reconciliation", "Stock Entry"
+	la("dừng ở lần đếm", toi_lan_dem([{"actual_qty": -5, "voucher_type": se}, {"actual_qty": -300, "voucher_type": sr},
+		{"actual_qty": -9, "voucher_type": se}]), ([-5.0], True))
+	la("không có lần đếm", toi_lan_dem([{"actual_qty": -5, "voucher_type": se}]), ([-5.0], False))
 
 
 @ca("v1170 báo cáo nêu nguyên liệu máy đã chuyển, từ kho nào sang kho nào")

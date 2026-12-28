@@ -7,8 +7,9 @@ hai kho, chi phí (cổng kế toán H10.5). Kho tổng, Lab trong ca là kho ri
 from unittest.mock import patch
 
 import frappe
-from frappe.utils import today
+from frappe.utils import add_days, today
 
+from vagabond import hach_toan_kho as hk
 from vagabond import kho_san_xuat as ksx
 from vagabond import may_ghi_sx as M
 from vagabond import tu_chuyen_nvl as T
@@ -117,6 +118,164 @@ def _chua_khai():
 	with patch.object(T, "_quy_cach_cua", lambda cac: {m: T.quy_cach({"dvt": "Gram", "he_so": 1}, "Gram") for m in cac}):
 		kq = _dem(w, hd, tong=w.tong)
 	la("không ghi, không chuyển", (kq.get("da"), _phieu_chuyen(w.nvl), _ton(w.nvl, w.tong)), ({}, [], 1000.0))
+
+
+def _nhap_lui(w, ma, kho, sl, ngay):
+	from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry as nhap
+	d = nhap(item_code=ma, qty=sl, company=w.cty, to_warehouse=kho, rate=1000, do_not_save=True)
+	d.update({"set_posting_time": 1, "posting_date": ngay, "posting_time": "08:00:00"})
+	d.insert()
+	nen._DA_TAO.append(("Stock Entry", d.name))
+	d.submit()
+
+
+def _dem_kho(w, kho, ma, sl, ngay, gio):
+	"""Phiếu kiểm kê thật, ghi vào mốc bếp chốt đếm như phiếu Đếm hôm nay."""
+	from vagabond.khung.kiem_that.gia_von_kiem_ke_547 import _phieu_kk
+	return _phieu_kk(w.cty, kho, [{"item_code": ma, "qty": sl, "valuation_rate": 1000}], ngay=ngay, gio=gio)
+
+
+def _ban_hom_qua(w, sl):
+	"""Bánh bán hôm qua, đêm qua máy chưa ghi được: đêm nay ghi bù."""
+	qua = add_days(today(), -1)
+	for o in (hk.O_BAN_TU, hk.O_SX_TU, M.O_TU):
+		_bat(o, add_days(today(), -5))
+	hd = _ban(w, sl, ngay=qua)
+	la("hoá đơn mang ngày hôm qua", str(hd.posting_date), qua)
+	return hd
+
+
+def _dem_bu(w, hd, tong=None):
+	with patch.object(ksx, "KHO_GOC", tong or "KT1170 khong co"), patch.object(T, "_kho_nguon", lambda: [k for k in (tong,) if k]):
+		return M.chay(chi_hd=[hd.name], dem={}, commit=False)
+
+
+def _chay_lai_gia_von(w):
+	"""Chạy thật việc tính lại giá trị kho mà ERPNext xếp hàng cho phiếu ghi lùi của ca."""
+	from erpnext.stock.doctype.repost_item_valuation.repost_item_valuation import repost
+	gioi_han, co = frappe.db.MAX_WRITES_PER_TRANSACTION, frappe.flags.get("through_repost_item_valuation")
+	phieu = frappe.db.sql_list("select distinct voucher_no from `tabStock Ledger Entry` where item_code in %s", ((w.nvl, w.c1, w.c2, w.tp),))
+	try:
+		for ten in frappe.get_all("Repost Item Valuation", filters={"docstatus": 1, "status": ["in", ["Queued", "In Progress"]]},
+				or_filters={"voucher_no": ["in", phieu], "item_code": ["in", [w.nvl, w.c1, w.c2, w.tp]]}, pluck="name", order_by="creation asc"):
+			repost(frappe.get_doc("Repost Item Valuation", ten))
+			la("tính lại xong", frappe.db.get_value("Repost Item Valuation", ten, "status"), "Completed")
+	finally:
+		frappe.db.MAX_WRITES_PER_TRANSACTION = gioi_han
+		frappe.flags.through_repost_item_valuation = co
+
+
+def _lech_dem(sr, ma):
+	return float(frappe.db.sql("""select sum(actual_qty) from `tabStock Ledger Entry` where voucher_no = %s and item_code = %s
+		and is_cancelled = 0""", (sr.name, ma))[0][0] or 0)
+
+
+@ca("v1170 CỔNG CHẶN bánh hôm qua chưa ghi, bếp đã đếm kho: phiếu ghi trước lần đếm, số đếm giữ nguyên, hàng về sau không bị trừ; 621 vẫn đủ 660.000, chênh lệch kiểm kê co về 0")
+@_sach_may
+def _khong_tru_hai_lan():
+	w = _dung(nvl=500)  # 500 về hôm nay, sau lần đếm
+	truoc, qua = add_days(today(), -3), add_days(today(), -1)
+	_nhap_lui(w, w.nvl, w.bep, 1000, truoc)
+	hd = _ban_hom_qua(w, 2)
+	sr = _dem_kho(w, w.bep, w.nvl, 340, qua, "18:00:00")  # làm 2 bánh ăn 660, đếm còn 340
+	la("lúc đếm: lệch 660 vì chưa ghi sản xuất", (_lech_dem(sr, w.nvl), _ton(w.nvl, w.bep)), (-660.0, 840.0))
+	kq = _dem_bu(w, hd)
+	la("ghi đủ 2: %r" % kq.get("chua"), (kq.get("da"), kq.get("hd")), ({(w.tp, w.kho_tp): 2.0}, 1))
+	la("số đếm 340 cộng 500 mới về, không trừ lần hai", _ton(w.nvl, w.bep), 840.0)
+	moc = {str(x) for m in (w.c1, w.c2, w.tp) for p in _phieu_may(m)
+		for x in frappe.db.get_value("Stock Entry", p, ["posting_date", "posting_time"])}
+	la("cả chuỗi ghi ngay trước lần đếm", moc, {qua, "17:59:59"})
+	_chay_lai_gia_von(w)
+	la("tồn sau khi tính lại", (_ton(w.nvl, w.bep), _ton(w.tp, w.kho_tp)), (840.0, 0.0))
+	la("lần đếm hết lệch", _lech_dem(sr, w.nvl), 0.0)
+	la("sổ cái phiếu đếm về 0", round(sum(abs(d.debit - d.credit) for d in _gl("Stock Reconciliation", sr.name)), 2), 0)
+	la("nhập bánh đúng giá thành", _so(_gl("Stock Entry", _phieu_may(w.tp)[0]), w.tk_tp), 660000.0)
+	gia_tri = frappe.db.get_value("Bin", {"item_code": w.nvl, "warehouse": w.bep}, "stock_value")
+	la("giá trị tồn kho bếp", round(gia_tri, 2), 840000.0)
+	hd.reload()
+	la("hoá đơn trừ đủ", hd.vgb_chua_tru_kho, 0)
+	la("chạy lại không ghi thêm", _dem_bu(w, hd).get("da"), {})
+
+
+@ca("v1170 trước lần đếm sổ bếp thiếu 260: chuyển một chai từ Kho tổng cũng ghi trước lần đếm, số đếm bếp giữ nguyên")
+@_sach_may
+def _chuyen_truoc_dem():
+	w = _dung(nvl=500, tong=1)
+	_khai_chai(w.nvl)
+	truoc, qua = add_days(today(), -3), add_days(today(), -1)
+	_nhap_lui(w, w.nvl, w.bep, 400, truoc)
+	_nhap_lui(w, w.nvl, w.tong, 1000, truoc)
+	hd = _ban_hom_qua(w, 2)
+	_dem_kho(w, w.bep, w.nvl, 40, qua, "18:00:00")
+	kq = _dem_bu(w, hd, tong=w.tong)
+	la("ghi đủ 2: %r" % kq.get("chua"), kq.get("da"), {(w.tp, w.kho_tp): 2.0})
+	may = [p for p in _phieu_chuyen(w.nvl) if p.may]
+	la("đi đúng một chai", [float(p.sl) for p in may], [300.0])
+	la("ghi trước lần đếm", [str(x) for x in frappe.db.get_value("Stock Entry", may[0].name, ["posting_date", "posting_time"])],
+		[qua, "17:59:59"])
+	la("bếp 40 đếm được + 500 về sau; Kho tổng 1001 - 300", (_ton(w.nvl, w.bep), _ton(w.nvl, w.tong)), (540.0, 701.0))
+
+
+@ca("v1170 hàng chỉ về SAU lần đếm: không ghi lùi được thì để chờ và nêu lý do, không trừ vào hàng mới về")
+@_sach_may
+def _hang_ve_sau():
+	w = _dung(nvl=900)
+	qua = add_days(today(), -1)
+	_nhap_lui(w, w.nvl, w.bep, 100, add_days(today(), -3))
+	hd = _ban_hom_qua(w, 1)
+	_dem_kho(w, w.bep, w.nvl, 20, qua, "18:00:00")
+	kq = _dem_bu(w, hd)
+	la("không ghi, tồn giữ nguyên", (kq.get("da"), _ton(w.nvl, w.bep), _so_lenh(w)), ({}, 920.0, [0, 0, 0]))
+	ly_do = kq["chua"][(w.tp, w.kho_tp)]["ly_do"]
+	dung("nêu lý do: %s" % ly_do, "ghi trước lần đếm kho" in ly_do and "chưa đủ nguyên liệu" in ly_do)
+
+
+@ca("v1170 điểm bán đã kiểm kê bánh sau khi bếp đếm: máy không ghi, nêu lý do cho kế toán")
+@_sach_may
+def _da_dem_banh():
+	w = _dung(nvl=500)
+	qua = add_days(today(), -1)
+	_nhap_lui(w, w.nvl, w.bep, 1000, add_days(today(), -3))
+	hd = _ban_hom_qua(w, 2)
+	_dem_kho(w, w.bep, w.nvl, 340, qua, "18:00:00")
+	_dem_kho(w, w.kho_tp, w.tp, 1, qua, "21:00:00")
+	kq = _dem_bu(w, hd)
+	la("không lập lệnh nào", (kq.get("da"), _so_lenh(w), _ton(w.nvl, w.bep)), ({}, [0, 0, 0], 840.0))
+	dung("lý do: %r" % kq["chua"], M.LD_DEM_BANH in kq["chua"][(w.tp, w.kho_tp)]["ly_do"])
+
+
+@ca("v1170 CỔNG CHẶN mã thay thế: đang xin mã chung thì không chuyển mã hãng (ERPNext chỉ đối trừ đúng mã); xin đích danh mã hãng 100 thì giao 60 rồi 40, chờ còn 40 rồi 0, chạy lại không giao thêm")
+def _ma_thay_the():
+	from vagabond.khung.kiem_that.thu_chuyen_con_hang_1063 import _dung as _dung_hang
+	w = _dung_hang()  # "Lab" của ca có 400 mã hãng boh, thay được cho mã chung bo
+
+	def xin(ma, so):
+		w.nvl = ma
+		return _phieu_xin(w, w.kho_tp, so)
+
+	def bu(can):
+		phieu = frappe._dict(items=[{"item_code": w.bo, "s_warehouse": w.bep, "transfer_qty": can}])
+		with patch.object(ksx, "KHO_GOC", "KT1170 khong co"), patch.object(T, "_kho_nguon", lambda: [w.tong]):
+			return T.bu(phieu, "Ca kiểm.")
+
+	mr = xin(w.bo, 100)
+	try:
+		bu(100)
+	except frappe.ValidationError as e:
+		dung("nêu lý do: %s" % e, "đang có phiếu xin chờ giao" in str(e))
+	else:
+		dung("đang xin mã chung mà vẫn chuyển mã hãng", False)
+	la("không phiếu nào, tồn giữ nguyên", (_phieu_chuyen(w.boh), _ton(w.boh, w.tong)), ([], 400.0))
+	mr.reload()
+	mr.cancel()
+	mr = xin(w.boh, 100)
+	for can, con, bep in ((60, 40.0, 60.0), (100, 0.0, 100.0)):
+		la("một phiếu", len(bu(can)), 1)
+		mr.reload()
+		d = mr.items[0]
+		la("còn chờ giao, tồn bếp", (float(d.stock_qty) - float(d.ordered_qty), _ton(w.boh, w.bep)), (con, bep))
+	la("chạy lại không giao thêm", (bu(100), _ton(w.boh, w.tong)), ([], 300.0))
+	la("phiếu xin xong", mr.status, "Transferred")
 
 
 # Mọi ca đọc, ghi Cài đặt RIÊNG, không chạm Cài đặt của site thử (loại 15).

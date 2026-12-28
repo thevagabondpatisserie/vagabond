@@ -21,7 +21,8 @@ Mỗi đêm, sau chuỗi ghi sổ hoá đơn cuối ngày:
      bao bì, lô, mã thay thế, tài khoản 621/154 theo cùng một luật.
   4. Trừ kho cho chính các hoá đơn đó bằng đường trừ bù có sẵn (tru_kho_bu.tru_bu).
 Kho bếp thiếu nguyên liệu mà Kho tổng, Lab hay bếp kia còn thì máy chuyển về trước, Kho tổng
-đi nguyên chai, nguyên bao (tu_chuyen_nvl.py, v1170). Vẫn thiếu thì ghi phần làm được, phần còn lại
+đi nguyên chai, nguyên bao (tu_chuyen_nvl.py, v1170). Bếp đếm kho sau khi làm bánh thì cả chuỗi
+phiếu ghi ngay trước lần đếm đó (moc_lui), để không trừ nguyên liệu hai lần. Vẫn thiếu thì ghi phần làm được, phần còn lại
 ghi lý do vào nhật ký, bản tin thứ Hai và báo cáo Dữ liệu hao hụt (BC18) đọc ra.
 
 CHỖ DỪNG
@@ -51,6 +52,8 @@ LD_KHONG_CT = "chưa có công thức đang dùng"
 LD_LENH_MO = "đang có lệnh sản xuất mở, hoàn tất lệnh đó"
 LD_KHO_NGUON = "chưa khai bếp phụ trách hoặc kho nguyên liệu"
 LD_CHUYEN = "bánh còn tồn ở kho khác, thiếu phiếu chuyển kho"
+LD_DEM_BANH = "điểm bán đã kiểm kê bánh này sau khi bếp đếm nguyên liệu, kế toán xem lại"
+LD_TRUOC_DEM = "ghi trước lần đếm kho ngày %s: "
 LD_HET_GIO = "chưa kịp ghi trong đêm, đêm sau ghi tiếp"
 
 
@@ -96,6 +99,37 @@ def tinh_can_lam(thieu, ton, kho_diem, dem=None, da_vao=None, kho_dem=None):
 			if du > LI:
 				lam[(ma, kho_dem)] = round(lam.get((ma, kho_dem), 0) + du, 6)
 	return lam, cho
+
+
+def chia_ngay(so, theo_ngay, hom_nay):
+	"""THUẦN: số phải làm thuộc bánh của ngày nào. Trả [(ngày, số)] cũ trước.
+
+	theo_ngay: {ngày: số hoá đơn chờ hoặc số Kiểm bánh ngày đó}. Bánh đã có trong kho phục vụ ngày cũ
+	trước, nên phần còn phải làm tính từ ngày mới nhất ngược lại."""
+	con, ra = _so(so), []
+	for ngay in sorted(theo_ngay or {}, reverse=True):
+		lay = min(con, _so(theo_ngay[ngay]))
+		if lay > LI:
+			ra.append([ngay, lay])
+			con -= lay
+	if con > LI:
+		if ra:
+			ra[-1][1] += con
+		else:
+			ra = [[hom_nay, con]]
+	return [(n, round(s, 6)) for n, s in reversed(ra)]
+
+
+def gop_moc(phan, moc_cua):
+	"""THUẦN: gộp các ngày cùng mốc ghi sổ. moc_cua(ngày) trả None (ghi giờ hiện tại) hoặc mốc. Trả [(mốc, số)]."""
+	ra = []
+	for ngay, so in phan:
+		m = moc_cua(ngay)
+		if ra and ra[-1][0] == m:
+			ra[-1] = (m, round(ra[-1][1] + so, 6))
+		else:
+			ra.append((m, so))
+	return ra
 
 
 def lam_tron(so, so_nguyen):
@@ -227,6 +261,18 @@ def _dem_kiem_banh(tu, den):
 		where k.ngay between %s and %s and ifnull(d.ma_hang, '') != '' group by d.ma_hang""", (tu, den))}
 
 
+def _dem_theo_ngay(cac_ma, tu, den):
+	"""{mã: {ngày: Bếp làm - Huỷ}} của các phiếu Kiểm bánh."""
+	ra = {}
+	for ma, ngay, sl in frappe.db.sql("""select d.ma_hang, k.ngay, sum(ifnull(d.sx, 0) - ifnull(d.huy, 0))
+			from `tabKiem Banh Dong` d join `tabKiem Banh Ngay` k on k.name = d.parent
+			where k.ngay between %s and %s and d.ma_hang in %s group by d.ma_hang, k.ngay""",
+			(tu, den, tuple(sorted(cac_ma)))) if cac_ma else []:
+		if flt(sl) > 0:
+			ra.setdefault(ma, {})[str(ngay)] = flt(sl)
+	return ra
+
+
 def _da_vao(cac_ma, tu, den):
 	"""{mã: số đã vào kho} trong khoảng ngày, cả công ty: phiếu sản xuất, nhập kho, kiểm kê.
 
@@ -261,13 +307,14 @@ def _kho_kiem_banh():
 
 def ke_hoach(tu, chi_hd=None, dem=None):
 	"""Số máy sẽ ghi đêm nay. CHỈ ĐỌC. Trả {"lam","cho","hd": {(mã, kho): [hoá đơn]}, "tat_ca_hd",
-	"san": các (mã, kho) còn tồn sẵn ở điểm bán để trừ cho hoá đơn mà không phải làm thêm}.
+	"san": các (mã, kho) còn tồn sẵn ở điểm bán để trừ cho hoá đơn mà không phải làm thêm,
+	"ngay": {(mã, kho): [(ngày bán hoặc ngày Kiểm bánh, số)]} của phần phải làm}.
 
 	dem: ca kiểm truyền số Kiểm bánh của ca; None là đọc phiếu thật."""
 	from frappe.utils import add_days
 	from vagabond import tru_kho_bu as tb
 	hd = _hoa_don(tu, chi_hd)
-	thieu, cua = {}, {}
+	thieu, cua, ngay_so = {}, {}, {}
 	for o in hd:
 		for d in o["dong"]:
 			c = flt(d["can"]) - flt(d["da_tru"])
@@ -275,8 +322,11 @@ def ke_hoach(tu, chi_hd=None, dem=None):
 				k = (d["ma"], o["kho"])
 				thieu[k] = thieu.get(k, 0) + c
 				cua.setdefault(k, []).append(o["name"])
+				n = ngay_so.setdefault(k, {})
+				n[str(o["posting_date"])] = n.get(str(o["posting_date"]), 0) + c
 	den = nowdate()
 	tu_dem = max(getdate(tu), getdate(add_days(den, -(SO_NGAY_DEM - 1))))
+	that = dem is None and chi_hd is None
 	if dem is None:
 		dem = _dem_kiem_banh(tu_dem, den) if chi_hd is None else {}
 	dem = {m: v for m, v in dem.items() if v > 0}
@@ -284,10 +334,15 @@ def ke_hoach(tu, chi_hd=None, dem=None):
 	thieu = {k: v for k, v in thieu.items() if k[0] in banh}
 	dem = {m: v for m, v in dem.items() if m in banh}
 	ton = _ton_moi_kho(banh)
-	lam, cho = tinh_can_lam(thieu, ton, tb.tat_ca_kho_diem(), dem, _da_vao(set(dem), tu_dem, den),
-		_kho_kiem_banh())
+	kho_dem = _kho_kiem_banh()
+	lam, cho = tinh_can_lam(thieu, ton, tb.tat_ca_kho_diem(), dem, _da_vao(set(dem), tu_dem, den), kho_dem)
+	for ma, theo in (_dem_theo_ngay(set(dem), tu_dem, den) if that else {}).items():
+		n = ngay_so.setdefault((ma, kho_dem), {})
+		for ngay, sl in theo.items():
+			n[ngay] = max(n.get(ngay, 0), sl)
 	return {"lam": lam, "cho": cho, "hd": {k: v for k, v in cua.items() if k[0] in banh}, "tat_ca_hd": [o["name"] for o in hd],
-		"san": {k for k in thieu if _so(ton.get(k)) > LI}}
+		"san": {k for k in thieu if _so(ton.get(k)) > LI},
+		"ngay": {k: chia_ngay(so, ngay_so.get(k), den) for k, so in lam.items()}}
 
 
 def _cong_thuc(ma):
@@ -321,6 +376,47 @@ def _lenh_mo(ma, them=None):
 		order_by="creation asc", limit_page_length=0) if _con_lai(w) > LI]
 
 
+def _ma_trong_cay(bom, da=None, cap=0):
+	"""Mọi mã nguyên liệu, bán thành phẩm trong cây công thức, kèm mã thay thế đã khai."""
+	from vagabond import lo_hang
+	da = set() if da is None else da
+	for ma, con in frappe.db.sql("select item_code, bom_no from `tabBOM Item` where parent = %s", (bom,)):
+		if ma in da:
+			continue
+		da.add(ma)
+		da.update(lo_hang._cac_ma_thay_the(ma))
+		con = con or _cong_thuc(ma)
+		if con and cap <= CAP_TOI_DA:
+			_ma_trong_cay(con, da, cap + 1)
+	return da
+
+
+def _lan_dem(cac_ma, cac_kho, tu, sau=None):
+	"""Lần kiểm kê đầu tiên đặt lại tồn của một trong các mã, từ đầu ngày `tu` hoặc sau thời điểm `sau`."""
+	r = frappe.db.sql("""select min(posting_datetime) from `tabStock Ledger Entry`
+		where voucher_type = 'Stock Reconciliation' and is_cancelled = 0 and item_code in %s and warehouse in %s
+			and posting_datetime > %s""", (tuple(sorted(cac_ma)), tuple(cac_kho), sau or "%s 00:00:01" % tu)) if cac_ma else None
+	return r[0][0] if r and r[0][0] else None
+
+
+def moc_lui(ma, bom, nguon, kho, ngay):
+	"""Bánh của ngày `ngay` phải ghi sổ vào lúc nào. Trả {} là giờ hiện tại, hoặc {posting_date, posting_time}.
+
+	Bếp đếm kho SAU khi làm bánh thì số đếm đã trừ nguyên liệu rồi. Ghi sản xuất sau lần đếm là trừ hai
+	lần, nên ghi vào ngay trước lần đếm đầu tiên kể từ ngày bán: ERPNext giữ nguyên số đếm, phần chênh
+	lệch kiểm kê tự co lại. Điểm bán đã kiểm kê chính bánh này sau mốc đó thì không ghi được: bánh nhập
+	trước lần kiểm sẽ mất khỏi sổ. Khi đó ném lỗi để nêu lý do."""
+	from datetime import timedelta
+	from frappe.utils import get_datetime
+	dem = _lan_dem(_ma_trong_cay(bom), (nguon, kho), ngay)
+	if not dem:
+		return {}
+	luc = get_datetime(dem) - timedelta(seconds=1)
+	if _lan_dem({ma}, (kho,), ngay, luc):
+		frappe.throw(LD_DEM_BANH)
+	return {"posting_date": luc.strftime("%Y-%m-%d"), "posting_time": luc.strftime("%H:%M:%S")}
+
+
 # ------------------------------------------------------------ ghi sổ
 
 def _tao_lenh(ma, bom, sl, nguon, dich, cong_ty):
@@ -336,11 +432,13 @@ def _tao_lenh(ma, bom, sl, nguon, dich, cong_ty):
 
 def _tao_me(ma, sl, ten_lenh):
 	"""Mẻ của thành phẩm theo lô, cùng các ô app ghi (mfgMakeBatch). Món không theo lô trả None."""
-	from frappe.utils import add_days, add_to_date
+	from frappe.utils import add_days, add_to_date, get_datetime
+	from vagabond.kho_san_xuat import CO_LUI
 	it = frappe.get_cached_doc("Item", ma)
 	if not cint(it.has_batch_no):
 		return None
-	luc = now_datetime()
+	lui = frappe.flags.get(CO_LUI)
+	luc = get_datetime("%(posting_date)s %(posting_time)s" % lui) if lui else now_datetime()
 	d = {"doctype": "Batch", "item": ma, "manufacturing_date": str(luc.date()), "custom_gio_san_xuat": luc.strftime("%H:%M"),
 		"custom_dieu_kien_bao_quan": it.get("custom_dieu_kien_bao_quan") or None, "custom_trang_thai_qc": "Chờ kiểm",
 		"custom_so_tem": max(1, int(math.ceil(sl or 1))), "custom_lenh_san_xuat": ten_lenh}
@@ -377,7 +475,7 @@ def _hoan_tat(wo, sl, ghi_chu):
 def _lam(ma, bom, sl, nguon, dich, cong_ty, ghi_chu, giu=None, cap=1, dung_lenh_mo=False):
 	"""Lệnh của một món: làm bán thành phẩm còn thiếu trước, rồi hoàn tất. Trả [tên phiếu]."""
 	import json
-	from vagabond.kho_san_xuat import mon_tu_lam
+	from vagabond.kho_san_xuat import mon_tu_lam, ton_luc_ghi
 	wo = None
 	if dung_lenh_mo:
 		# v649: bán thành phẩm đang có lệnh mở đủ số thì dùng lệnh đó, không đẻ lệnh trùng.
@@ -391,7 +489,7 @@ def _lam(ma, bom, sl, nguon, dich, cong_ty, ghi_chu, giu=None, cap=1, dung_lenh_
 		ti_le = sl / flt(wo.qty) if flt(wo.qty) > sl else 1
 		vat_tu = [{"ma": d.item_code, "can": d.required_qty} for d in wo.required_items]
 		tu_lam = set(mon_tu_lam(json.dumps([m["ma"] for m in vat_tu])))
-		ton = {m: flt(frappe.db.get_value("Bin", {"item_code": m, "warehouse": nguon}, "actual_qty")) for m in tu_lam}
+		ton = {m: ton_luc_ghi(m, nguon) for m in tu_lam}
 		giu_con = giu_cua_lenh(vat_tu, ti_le, giu)
 		for con, so in ke_hoach_con(vat_tu, ti_le, ton, tu_lam, giu):
 			ct = _cong_thuc(con)
@@ -400,9 +498,10 @@ def _lam(ma, bom, sl, nguon, dich, cong_ty, ghi_chu, giu=None, cap=1, dung_lenh_
 	return phieu + [_hoan_tat(wo, sl, ghi_chu)]
 
 
-def _lam_mot_banh(ma, kho, so, ngay, commit):
-	"""Ghi một bánh vào một kho điểm bán. Trả (số đã ghi, lý do phần chưa ghi). Không ném."""
-	from vagabond.loi_csdl import chet_giao_dich
+def _lam_mot_banh(ma, kho, so, ngay, commit, cac_ngay=None):
+	"""Ghi một bánh vào một kho điểm bán. Trả (số đã ghi, lý do phần chưa ghi). Không ném.
+
+	cac_ngay: [(ngày bán, số)]; mỗi phần ghi vào đúng mốc của nó (moc_lui)."""
 	bom = _cong_thuc(ma)
 	if not bom:
 		return 0, LD_KHONG_CT
@@ -414,8 +513,34 @@ def _lam_mot_banh(ma, kho, so, ngay, commit):
 		return 0, LD_KHO_NGUON
 	dvt = frappe.get_cached_value("Item", ma, "stock_uom")
 	nguyen = bool(cint(frappe.get_cached_value("UOM", dvt, "must_be_whole_number"))) if dvt else False
-	so = lam_tron(so, nguyen)
 	ghi_chu = "Máy tự ghi đêm %s theo số bán và Kiểm bánh, trừ nguyên liệu theo công thức." % ngay
+	try:
+		phan = gop_moc(cac_ngay or [(ngay, so)], lambda n: moc_lui(ma, bom, nguon, kho, n))
+	except frappe.ValidationError as e:
+		frappe.local.message_log = []
+		return 0, gon_ly_do(e)
+	dat, ly_do = 0, []
+	for luc, sl in phan:
+		d, l = _lam_mot_moc(ma, bom, lam_tron(sl, nguyen), nguyen, nguon, kho, cong_ty, ghi_chu, commit, luc)
+		dat += d
+		if l and l not in ly_do:
+			ly_do.append(l)
+	return dat, "; ".join(ly_do)
+
+
+def _lam_mot_moc(ma, bom, so, nguyen, nguon, kho, cong_ty, ghi_chu, commit, luc):
+	"""Ghi `so` bánh vào một mốc sổ (luc rỗng là giờ hiện tại). Trả (số đã ghi, lý do phần chưa ghi)."""
+	from vagabond.kho_san_xuat import CO_LUI
+	frappe.flags[CO_LUI] = luc or None
+	try:
+		dat, ly_do = _thu_lam(ma, bom, so, nguyen, nguon, kho, cong_ty, ghi_chu, commit)
+	finally:
+		frappe.flags[CO_LUI] = None
+	return dat, "%s%s" % (LD_TRUOC_DEM % getdate(luc["posting_date"]).strftime("%d/%m"), ly_do) if ly_do and luc else ly_do
+
+
+def _thu_lam(ma, bom, so, nguyen, nguon, kho, cong_ty, ghi_chu, commit):
+	from vagabond.loi_csdl import chet_giao_dich
 	loi = ""
 	for sl in cac_lan_thu(so, nguyen):
 		diem = "vgb_mgsx_" + frappe.generate_hash(length=10)
@@ -481,7 +606,7 @@ def chay(chi_hd=None, dem=None, commit=True):
 			if nowdate() != ngay:
 				dat, ly_do = 0, LD_HET_GIO
 			else:
-				dat, ly_do = _lam_mot_banh(k[0], k[1], so, ngay, commit)
+				dat, ly_do = _lam_mot_banh(k[0], k[1], so, ngay, commit, kh["ngay"].get(k))
 			if dat:
 				da[k] = dat
 			if ly_do:

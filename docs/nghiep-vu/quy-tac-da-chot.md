@@ -486,7 +486,9 @@
 - Một nguồn: `may_ghi_sx.py`. Ca chốt `thu_may_ghi_sx_1134` (khung và bench).
 - Kho bếp thiếu nguyên liệu thì lượt đêm tự chuyển về trước khi ghi (v1170). Nguyên văn anh Việt 28/12/2026 23:13: "Khi chuyển từ kho tổng thì có những cái như kiểu là rượu là một chai 750ml thì phải chuyển cả chai, đừng làm cho kho tổng bị lẻ."
 - LUẬT Kho tổng 307: hàng rời kho đi nguyên chai, bao, hộp theo quy cách khai trên món (`tu_chuyen_nvl.quy_cach`). Sổ đang có phần lẻ đủ dùng thì chuyển hết phần lẻ đó. Kg, Lít không phải quy cách. Món chưa khai quy cách thì máy không tự chuyển. Lab và bếp kia chuyển đúng số thiếu.
-- Chỉ lượt đêm được tự chuyển. Bếp bấm Hoàn tất mà thiếu thì vẫn gửi phiếu xin như v655. Ca chốt `thu_tu_chuyen_nvl_1170` (khung và bench).
+- Đang có phiếu xin chờ giao mã nào thì máy chỉ chuyển đúng mã đó, không thay bằng mã hãng khác: phần đối trừ phiếu xin chỉ nhận đúng mã, chuyển mã khác là Kho tổng giao hai lần.
+- Bếp đếm kho SAU khi làm bánh thì số đếm đã trừ nguyên liệu. Lượt đêm ghi cả chuỗi phiếu (chuyển, bán thành phẩm, bánh) ngay trước lần đếm đầu tiên kể từ ngày bán (`may_ghi_sx.moc_lui`), kể cả bánh chờ nhiều ngày. Trước lần đếm sổ không đủ thì để chờ và nêu lý do, không trừ vào hàng về sau.
+- Chỉ lượt đêm được tự chuyển và ghi lùi. Bếp bấm Hoàn tất mà thiếu thì vẫn gửi phiếu xin như v655. Ca chốt `thu_tu_chuyen_nvl_1170` (khung và bench).
 
 ## Trang hộp Tết và màu tiêu đề món (anh Việt 28/12/2026, v1136)
 - Tiêu đề món và tiêu đề mục trên nền đen của trang khách dùng xanh Robin, không dùng màu cam vì khó đọc. Màu cam còn ở nền nút, trạng thái và lời nhắc.
