@@ -101,8 +101,26 @@ for name, code in [
 code = source.replace('kiem_doc_o("CRMCD",', 'kiem_doc_o(ma_o,')
 thu('quét mã: mã ô client', lambda: t.kiem_ma_co_dinh(code))
 
+from vagabond import meta_tru_the as mt
+with patch.object(mt, '_kiem_doc_qc', lambda: None):
+    thu('bỏ cửa Trừ thẻ', t.tru_the_ba_cua)
+
+# Bỏ riêng từng cửa bộ chọn, giữ nguyên thân đọc để ca bắt truy vấn vượt cửa.
+source = Path(crm.__file__).read_text()
+for name in ('ds_sales', 'ds_ctkm_ma'):
+    node = next(n for n in ast.parse(source).body if isinstance(n, ast.FunctionDef) and n.name == name)
+    node.decorator_list = []
+    node.body = [n for n in node.body if not (isinstance(n, ast.Expr) and isinstance(n.value, ast.Call)
+                and isinstance(n.value.func, ast.Name) and n.value.func.id == 'kiem_doc_o')]
+    saved = getattr(crm, name)
+    try:
+        exec(compile(ast.fix_missing_locations(ast.Module(body=[node], type_ignores=[])), crm.__file__, 'exec'), crm.__dict__)
+        thu('bỏ cửa bộ chọn '+name, t.tat_ca_cua)
+    finally:
+        setattr(crm, name, saved)
+
 so = sum(ok for _, ok in KET_QUA)
-print('Kết quả: %d/%d bắt được (11 hành vi, 3 quét mã).' % (so, len(KET_QUA)))
+print('Kết quả: %d/%d bắt được (14 hành vi, 3 quét mã).' % (so, len(KET_QUA)))
 
 
 # Đột biến giao diện trong VM, không ghi mã hỏng vào repo.

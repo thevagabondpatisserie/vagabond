@@ -1597,6 +1597,8 @@ def ket_thuc_chien_dich(name=None):
 @frappe.whitelist()
 def ds_sales():
 	"""Người dùng đang bật có vai Sales, để chọn người nhận danh sách gọi."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CRMCD", lambda: None)  # bộ chọn để LẬP: được vào mục chưa đủ, vẫn cần quyền lập
 	_kiem(CRM_LAP, "lập chiến dịch")
 	ds = frappe.db.sql(
 		"""
@@ -1614,6 +1616,8 @@ def ds_sales():
 def ds_ctkm_ma():
 	"""Chương trình khuyến mãi đang bật có mã: mã cố định (cả chiến dịch chung
 	một mã) hoặc mã dùng một lần (v617: mỗi khách một mã, phát lúc chốt)."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CRMCD", lambda: None)  # bộ chọn để LẬP: được vào mục chưa đủ, vẫn cần quyền lập
 	_kiem(CRM_LAP, "lập chiến dịch")
 	ds = frappe.get_all("Vagabond CTKM", filters={"bat": 1, "cach_ma": ["in", ["Ma co dinh", "Ma dung mot lan"]]},
 		fields=["name", "ten", "ma_co_dinh", "den_ngay", "cach_ma"], order_by="modified desc", limit_page_length=200)

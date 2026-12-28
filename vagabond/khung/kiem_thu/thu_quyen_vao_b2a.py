@@ -96,7 +96,7 @@ def phan_cong():
         cs['nguoi']['thu@example.invalid']['bo_phan'] = ''
         assert not q.duoc_vao('CRMCD')
 
-@ca('B2a so nền af3f49763d: 24 cửa nhân 14 gói và Guest, kết quả lỗi và truy vấn bằng nhau')
+@ca('B2a so nền af3f49763d: 26 cửa nhân 14 gói và Guest, kết quả lỗi và truy vấn bằng nhau')
 def so_nen():
     import ast, pathlib
     from contextlib import ExitStack
@@ -249,7 +249,7 @@ def kiem_ma_co_dinh(src):
 @ca('B2a mọi cửa nghiệp vụ dùng mã ô cố định, không lấy từ client')
 def ma_co_dinh():
     from pathlib import Path
-    for mod in ('crm','co_hoi','mau_zalo','zalo_kich_ban','grab_lai','grab_qc','giam_gia_app','goi_y_mua','quang_cao_meta','quang_cao_meta_gio'):
+    for mod in ('crm','co_hoi','mau_zalo','zalo_kich_ban','grab_lai','grab_qc','giam_gia_app','goi_y_mua','quang_cao_meta','quang_cao_meta_gio','meta_tru_the'):
         kiem_ma_co_dinh(Path('vagabond/'+mod+'.py').read_text())
 
 
@@ -260,11 +260,11 @@ CUA_DOC = {
     'CRMGOI': [('crm', 'ds_goi_cua_toi'), ('crm', 'ho_so_goi')],
     'CRMNHOM': [('crm', 'nhom_khach'), ('crm', 'ds_khach_loc'), ('crm', 'ho_so_nhom')],
     'CRMDY': [('crm', 'so_dong_y'), ('crm', 'ho_so_dong_y')],
-    'CRMCD': [('crm', 'ds_chien_dich'), ('crm', 'doc_chien_dich'), ('crm', 'bo_loc_cho_chien_dich')],
+    'CRMCD': [('crm', 'ds_sales'), ('crm', 'ds_ctkm_ma'), ('crm', 'ds_chien_dich'), ('crm', 'doc_chien_dich'), ('crm', 'bo_loc_cho_chien_dich')],
     'CRMHQ': [('crm', 'ds_chien_dich_hieu_qua'), ('crm', 'hieu_qua_chien_dich')],
     'CRMZL': [('zalo_kich_ban', 'ds_kich_ban'), ('zalo_kich_ban', 'ds_tin'), ('crm', 'ho_so_tin')],
     'MAUZL': [('mau_zalo', 'ds'), ('mau_zalo', 'xem'), ('mau_zalo', 'doc_ban')],
-    'QCMETA': [('quang_cao_meta', 'tong_quan'), ('quang_cao_meta', 'chi_tiet_ngay'), ('quang_cao_meta_gio', 'tong_hop')],
+    'QCMETA': [('meta_tru_the', 'danh_sach_qc'), ('meta_tru_the', 'xem_qc'), ('meta_tru_the', 'tai_bien_lai_qc'), ('quang_cao_meta', 'tong_quan'), ('quang_cao_meta', 'chi_tiet_ngay'), ('quang_cao_meta_gio', 'tong_hop')],
     'GRABLAI': [('grab_lai', 'lai_grab'), ('grab_qc', 'ds_nhap')],
     'GIAMGIA': [('giam_gia_app', 'de_xuat'), ('giam_gia_app', 'danh_sach'), ('giam_gia_app', 'chi_tiet')],
     'MONDK': [('goi_y_mua', 'man_hinh'), ('goi_y_mua', 'danh_muc'), ('goi_y_mua', 'duoi_muc_giu'), ('goi_y_mua', 'bao_cao_goi_y')],
@@ -281,14 +281,14 @@ def _tu_choi(fn):
         raise AssertionError('Cửa đọc đã bỏ vẫn mở')
 
 
-@ca('B2a 31 cửa: giữ vai đọc nhưng bỏ ô, chặn trước SQL và trước lớp lấy dữ liệu')
+@ca('B2a 36 cửa: giữ vai đọc nhưng bỏ ô, chặn trước SQL và trước lớp lấy dữ liệu')
 def tat_ca_cua():
     import importlib
     import frappe
     from contextlib import ExitStack
     cs = _cs(); cs['dong'] = []
     assert set(CUA_DOC) == q.O_THU_DUOC
-    assert sum(map(len, CUA_DOC.values())) == 31
+    assert sum(map(len, CUA_DOC.values())) == 36
     with ExitStack() as s:
         s.enter_context(patch.object(frappe.session, 'user', 'thu@example.invalid'))
         s.enter_context(chinh_sach_thu(cs))
@@ -425,3 +425,161 @@ def html_chua_hieu_luc():
     p = Path(__file__).parent
     r = subprocess.run(['node', str(p / 'hanh_vi/quyen_vao_html_b2a.cjs')], capture_output=True, text=True, check=True)
     assert json.loads(r.stdout) == json.loads((p / 'mau_html_b2a.json').read_text())
+
+@ca('B2a thu Quảng cáo Meta chặn cả Trừ thẻ trước khi đọc dữ liệu')
+def tru_the_bi_thu():
+    import frappe
+    from vagabond import meta_tru_the as m
+    cs = _cs(); cs['dong'] = []
+    def throw(msg, cls=None, **kw):
+        raise PermissionError(msg)
+    with patch.object(frappe.session, 'user', 'thu@example.invalid'), chinh_sach_thu(cs), patch.object(frappe, 'get_roles', return_value=['Marketing']), patch.object(frappe, 'PermissionError', PermissionError, create=True), patch.object(frappe, 'throw', side_effect=throw), patch.object(frappe, 'get_all', side_effect=AssertionError('Đã đọc dữ liệu khi ô bị thu')):
+        try:
+            m.danh_sach('2026-12-01', '2026-12-28')
+        except PermissionError as e:
+            assert 'Bạn chưa được vào mục này.' in str(e)
+        else:
+            raise AssertionError('Trừ thẻ bỏ lọt cửa')
+
+
+def _kiem_ke_cua(env=None):
+    import json, subprocess
+    from pathlib import Path
+    p = Path(__file__).parent
+    actual = json.loads(subprocess.run(['node', str(p / 'quet_cua_b2a.cjs')],
+                        capture_output=True, text=True, check=True, env=env).stdout)
+    declared = json.loads((p / 'cua_doc_b2a.json').read_text())
+    assert set(actual) == set(declared['man'])
+    seen = set()
+    for screen, got in actual.items():
+        expected = declared['man'][screen]
+        assert sorted(got['apis']) == expected['api'], (screen, set(got['apis']) ^ set(expected['api']))
+        assert got['unknown'] == expected['dong'], (screen, 'Lời gọi động chưa rà')
+        assert got['indirect'] == expected['qua_ham'], (screen, 'Đối số qua helper chưa rà')
+        assert all(f in declared['goi_dong'] for f, _ in got['unknown'])
+        seen.update(got['apis'])
+    assert seen == set(declared['api'])
+    import ast
+    for api, row in declared['api'].items():
+        assert row['loai'] in ('cua', 'doc_chung', 'thao_tac', 'ha_tang') and len(row['ly_do']) > 25, api
+        if row['loai'] != 'cua':
+            continue
+        mod, fn = api.rsplit('.', 1)
+        source = Path(mod.replace('.', '/') + '.py').read_text()
+        node = next(n for n in ast.parse(source).body if isinstance(n, ast.FunctionDef) and n.name == fn)
+        text = ast.get_source_segment(source, node)
+        assert any(guard in text for guard in ('kiem_doc_o(', '_kiem_doc_qc(', '_kiem_doc_the(')), api
+    return declared
+
+
+@ca('B2a kiểm kê AST 12 màn, tab, sheet, xem thêm và tệp; mọi chênh cửa có lý do')
+def kiem_ke_cua():
+    _kiem_ke_cua()
+
+
+@ca('B2a thêm lời gọi API chưa khai trong màn thu được phải làm ca kiểm đỏ')
+def kiem_ke_bat_cua_moi():
+    import os
+    try:
+        _kiem_ke_cua(dict(os.environ, VGB_B2A_THEM_API='1'))
+    except AssertionError as e:
+        assert 'vagabond.thu_moi.chua_khai' in str(e)
+    else:
+        raise AssertionError('Quét không bắt API mới')
+
+
+@ca('B2a Trừ thẻ: ba cửa hẹp, app cũ, kế toán và kết quả ghi tách quyền đọc')
+def tru_the_ba_cua():
+    import frappe
+    from contextlib import ExitStack
+    from vagabond import meta_tru_the as m
+    cs = _cs(); cs['dong'] = []
+    pairs = [('danh_sach', ()), ('xem', ('HS-THU',)), ('tai_bien_lai', ('HS-THU',))]
+    def throw(msg, cls=None, **kw): raise PermissionError(msg)
+    with ExitStack() as st:
+        st.enter_context(patch.object(frappe.session, 'user', 'thu@example.invalid'))
+        st.enter_context(chinh_sach_thu(cs))
+        st.enter_context(patch.object(frappe, 'PermissionError', PermissionError, create=True))
+        st.enter_context(patch.object(frappe, 'throw', side_effect=throw))
+        cores = [st.enter_context(patch.object(m, '_doc_'+name, return_value={'gia': name})) for name, _ in pairs]
+        for roles in (['Marketing'], ['Accounts User'], ['Accounts Manager']):
+            with patch.object(frappe, 'get_roles', return_value=roles):
+                for (name, args), core in zip(pairs, cores):
+                    for fn in (name, name+'_qc'):
+                        core.reset_mock()
+                        if fn == name and roles != ['Marketing']:
+                            assert getattr(m, fn)(*args) == {'gia':name}
+                        else:
+                            try: getattr(m, fn)(*args)
+                            except PermissionError: pass
+                            else: raise AssertionError('Bỏ lọt '+fn)
+                            core.assert_not_called()
+        # Thêm ô chỉ mở đọc; chưa có vai thao tác vẫn vào lõi.
+        cs['dong'] = [{'bo_phan':'Bếp thử','cap':'nhan_vien','ma_o':'QCMETA'}]
+        with patch.object(frappe, 'get_roles', return_value=[]):
+            for name, args in pairs:
+                assert getattr(m, name+'_qc')(*args) == {'gia':name}
+        cs['dong'] = []
+        with patch.object(frappe, 'get_roles', return_value=['Marketing']):
+            assert m._xem_sau_ghi('HS-THU') == {'gia':'xem'}
+            with patch.object(m, '_khoa'), patch.object(m, '_doi', return_value='Chờ duyệt'):
+                assert m.lap_ho_so('HS-THU', ghi_chu='Ghi chú thử') == {'trang_thai':'Chờ duyệt'}
+        with patch.object(frappe, 'get_roles', return_value=['Accounts Manager']), patch.object(m, '_khoa'), patch.object(m, '_duyet_mot', return_value='Đã duyệt'):
+            assert m.duyet('HS-THU') == {'trang_thai':'Đã duyệt'}
+    with patch.object(m, 'xem', side_effect=ValueError('lỗi cũ')):
+        try: m._xem_sau_ghi('HS-THU')
+        except ValueError as e: assert str(e) == 'lỗi cũ'
+        else: raise AssertionError('Không giữ đường trả cũ')
+
+
+@ca('B2a Trừ thẻ chưa hiệu lực: kết quả, lỗi và từng truy vấn bằng ebf09adf9f')
+def tru_the_so_nen():
+    import json, types
+    from pathlib import Path
+    from contextlib import ExitStack
+    import frappe
+    from vagabond import meta_tru_the as m, hoan_tien
+    base = types.ModuleType('meta_nen')
+    base.__dict__.update(m.__dict__)
+    src = '\n\n'.join(json.loads(Path(__file__).with_name('mau_meta_b2a.json').read_text()).values())
+    exec(compile(src, 'ebf09adf9f-meta_tru_the.py', 'exec'), base.__dict__)
+    row = frappe._dict(dict.fromkeys(m.TRUONG_DS + ['ghi_chu','ly_do_tra','nguon','nguoi_lap','luc_lap','nguoi_duyet','luc_duyet']))
+    row.update(name='HS-THU', ma_gd='GD-THU', luc_tru='2026-12-28 10:00:00', so_tien=100,
+               tien_te='VND', trang_thai='Chưa lập', bien_lai='/private/files/thu.pdf')
+    for roles in ([], ['Marketing'], ['Accounts User'], ['Accounts Manager'], ['Giám đốc']):
+        for mode in ('co', 'rong', 'tep_sai'):
+            for name, args in [('danh_sach', ('2026-12-01','2026-12-28')), ('xem', ('HS-THU',)), ('tai_bien_lai', ('HS-THU',))]:
+                results = []
+                for fn in (getattr(base,name), getattr(m,name), getattr(m,name+'_qc')):
+                    queries = []
+                    def all_(*a, **k):
+                        queries.append(('all',a,k)); return [row] if mode != 'rong' else []
+                    def doc(*a, **k):
+                        queries.append(('doc',a,k)); return row
+                    def value(dt, key, field, **kw):
+                        queries.append(('value',dt,key,field,kw))
+                        if dt == m.DT: return row.bien_lai if mode != 'rong' else None
+                        assert dt == 'File' and key == {'file_url':row.bien_lai,'attached_to_doctype':m.DT,'attached_to_name':'HS-THU'}
+                        return None if mode == 'tep_sai' else frappe._dict(name='FILE-THU',file_name='thu.pdf',file_url=row.bien_lai)
+                    def single(*a): queries.append(('single',a)); return 0
+                    def throw(msg, cls=None, **kw): raise (cls or ValueError)(msg)
+                    with ExitStack() as st:
+                        st.enter_context(patch.object(frappe, 'get_roles', return_value=roles))
+                        st.enter_context(patch.object(frappe, 'PermissionError', PermissionError, create=True))
+                        st.enter_context(patch.object(frappe, 'throw', side_effect=throw))
+                        st.enter_context(patch.object(frappe, 'get_all', side_effect=all_))
+                        st.enter_context(patch.object(frappe, 'get_doc', side_effect=doc))
+                        st.enter_context(patch.object(frappe.db, 'get_value', side_effect=value))
+                        st.enter_context(patch.object(frappe.db, 'get_single_value', side_effect=single, create=True))
+                        st.enter_context(patch.object(m, '_khop_quanh', return_value={}))
+                        st.enter_context(patch.dict(base.__dict__, {'_khop_quanh':m._khop_quanh}))
+                        st.enter_context(patch.object(hoan_tien, 'ruot_tep_b64', return_value={'mime':'application/pdf','b64':'VEhV'}))
+                        try: r = ('ok', fn(*args))
+                        except Exception as e: r = ('loi', type(e).__name__, str(e))
+                        results.append((r, queries))
+                assert results[0] == results[1] == results[2], (roles, mode, name, results)
+                if roles and mode == 'co':
+                    assert results[0][0][0] == 'ok', results[0]
+                if not roles:
+                    assert results[0][0][1] == 'PermissionError', results[0]
+    assert q.doc_chinh_sach_hieu_luc() is None

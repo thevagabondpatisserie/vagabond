@@ -18,11 +18,11 @@ CUA = {'HOMNAY': [('co_hoi', 'hom_nay')],
  'CRMGOI': [('crm', 'ds_goi_cua_toi'), ('crm', 'ho_so_goi')],
  'CRMNHOM': [('crm', 'nhom_khach'), ('crm', 'ds_khach_loc'), ('crm', 'ho_so_nhom')],
  'CRMDY': [('crm', 'so_dong_y'), ('crm', 'ho_so_dong_y')],
- 'CRMCD': [('crm', 'ds_chien_dich'), ('crm', 'doc_chien_dich'), ('crm', 'bo_loc_cho_chien_dich')],
+ 'CRMCD': [('crm', 'ds_sales'), ('crm', 'ds_ctkm_ma'), ('crm', 'ds_chien_dich'), ('crm', 'doc_chien_dich'), ('crm', 'bo_loc_cho_chien_dich')],
  'CRMHQ': [('crm', 'ds_chien_dich_hieu_qua'), ('crm', 'hieu_qua_chien_dich')],
  'CRMZL': [('zalo_kich_ban', 'ds_kich_ban'), ('zalo_kich_ban', 'ds_tin'), ('crm', 'ho_so_tin')],
  'MAUZL': [('mau_zalo', 'ds'), ('mau_zalo', 'xem'), ('mau_zalo', 'doc_ban')],
- 'QCMETA': [('quang_cao_meta', 'tong_quan'),
+ 'QCMETA': [('meta_tru_the', 'danh_sach'), ('meta_tru_the', 'xem'), ('meta_tru_the', 'tai_bien_lai'), ('meta_tru_the', 'danh_sach_qc'), ('meta_tru_the', 'xem_qc'), ('meta_tru_the', 'tai_bien_lai_qc'), ('quang_cao_meta', 'tong_quan'),
             ('quang_cao_meta', 'chi_tiet_ngay'),
             ('quang_cao_meta_gio', 'tong_hop')],
  'GRABLAI': [('grab_lai', 'lai_grab'), ('grab_qc', 'ds_nhap')],
@@ -46,6 +46,8 @@ def cac_cua():
                 for ma, ds in CUA.items():
                     for mod, name in ds:
                         args = {'ngay':'2026-12-28'} if name == 'chi_tiet_ngay' else {}
+                        if mod == 'meta_tru_the' and name in ('xem','tai_bien_lai'):
+                            args = {'ten':'B2A-KHONG-CO'}
                         fn = getattr(importlib.import_module('vagabond.'+mod), name)
                         frappe.is_whitelisted(fn)
                         try:
@@ -193,5 +195,65 @@ def doc_va_desk():
                 except frappe.ValidationError: frappe.clear_messages()
                 else: raise AssertionError('Quyền xem mẫu mở sửa')
                 la('DocPerm không mở theo ô',desk(),truoc)
+        finally:
+            frappe.set_user(cu)
+
+
+@ca('B2a bench Trừ thẻ: ô bị thu, lối kế toán, PDF đúng hồ sơ và app cũ')
+def tru_the():
+    import base64, uuid
+    from vagabond import meta_tru_the as m
+    from vagabond.khung.kiem_that import nen
+    from vagabond.khung.kiem_that.thu_quyen_bo_phan_1128 import _user
+    from vagabond.khung.kiem_that.thu_doi_soat_vendor_579 import _pdf_hop_le
+    with _the_gioi() as w, nen.singles_rieng(m.CAI_DAT):
+        tag = uuid.uuid4().hex
+        if not frappe.db.exists('Role', 'Marketing'):
+            _them('Role', role_name='Marketing', desk_access=1)
+        mk = _user(tag, 'marketing', ['Marketing'], w['bp'])
+        frappe.clear_cache(user=mk)
+        docs = [_them(m.DT, ma_gd='B2a-'+tag+'-'+str(i), luc_tru='2026-12-28 10:00:00',
+                     so_tien=100, tien_te='VND', trang_thai='Chưa lập') for i in range(2)]
+        files = []
+        for i, doc in enumerate(docs):
+            content = _pdf_hop_le('B2a du lieu gia '+tag+' '+str(i))
+            f = _them('File', file_name='b2a-'+tag+'-'+str(i)+'.pdf', content=content,
+                      is_private=1, attached_to_doctype=m.DT, attached_to_name=doc.name,
+                      attached_to_field='bien_lai')
+            doc.db_set('bien_lai', f.file_url)
+            files.append((f, content))
+        cu = frappe.session.user
+        try:
+            # Chỉ dòng thử, không đọc hồ sơ thẻ hoặc gọi Meta thật.
+            with patch.object(m, '_PHAM_VI', lambda: [d.name for d in docs]), patch.object(m, '_gd_the', return_value=[]):
+                frappe.set_user(mk)
+                cs = _policy(w)
+                cs['nguoi'][mk] = {'vai':list(frappe.get_roles()),'bo_phan':w['bp'],'cap':'nhan_vien','hien_nay':[]}
+                with chinh_sach_thu(cs):
+                    for name in ('danh_sach','xem','tai_bien_lai','danh_sach_qc','xem_qc','tai_bien_lai_qc'):
+                        _chan_doc(getattr(m,name), **({} if name.startswith('danh_sach') else {'ten':docs[0].name}))
+                    # Accounts Manager vẫn dùng Việc cần làm; không được đi nhờ cửa QCMETA.
+                    frappe.set_user(w['kt'])
+                    r = _goi(m.xem, ten=docs[0].name)
+                    la('kế toán đọc đúng hồ sơ', r['name'], docs[0].name)
+                    la('PDF qua lối kế toán', base64.b64decode(_goi(m.tai_bien_lai,ten=docs[0].name)['b64']), files[0][1])
+                    _chan_doc(m.xem_qc, ten=docs[0].name)
+                    # Chỉ được ô: đọc được, cả hai cờ thao tác vẫn tắt.
+                    frappe.set_user(w['khac'])
+                    cs['nguoi'][w['khac']] = {'vai':list(frappe.get_roles()),'bo_phan':w['bp'],'cap':'nhan_vien','hien_nay':[]}
+                    cs['dong'] = [{'bo_phan':w['bp'],'cap':'nhan_vien','ma_o':'QCMETA'}]
+                    r = _goi(m.xem_qc,ten=docs[0].name)
+                    la('cờ lập/duyệt không mở theo ô', (r['duoc_lap'],r['duoc_duyet']), (0,0))
+                    r = _goi(m.danh_sach_qc,tu='2026-12-28',den='2026-12-28')
+                    la('chỉ danh sách giả',set(x['name'] for x in r['rows']),{d.name for d in docs})
+                    for fn in (m.tai_bien_lai_qc, m.tai_bien_lai):
+                        # frappe.call bỏ tham số lạ: không được lấy File khác client gửi.
+                        r = _goi(fn,ten=docs[0].name,tep=files[1][0].name)
+                        la('PDF đúng cha dù gửi ID khác',base64.b64decode(r['b64']),files[0][1])
+                    frappe.db.set_value(m.DT,docs[0].name,'bien_lai',files[1][0].file_url)
+                    try: _goi(m.tai_bien_lai_qc,ten=docs[0].name)
+                    except frappe.ValidationError as e:
+                        dung('từ chối URL gắn sai cha','Không thấy tệp biên lai' in str(e)); frappe.clear_messages()
+                    else: raise AssertionError('Đọc được tệp của hồ sơ khác')
         finally:
             frappe.set_user(cu)

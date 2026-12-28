@@ -100342,9 +100342,10 @@ async function qmtScr() {
   var conMan = function () { return con() && luot === QCM.luot && QCM.tab === 'the'; };
   frame(tieuDe, qcmTabs() + '<div class="emp"><div class="e1">⏳</div><div>Đang đọc các lần Meta trừ tiền...</div></div>').onclick = qcmBamTab;
   var kh = qmtKhoang(QMT.khoang), d, b;
-  try { d = await api(QMT_P + 'danh_sach', { tu: kh[0], den: kh[1], trang_thai: QMT.tt }); }
+  try { d = await api(QMT_P + (qvHieuLuc() ? 'danh_sach_qc' : 'danh_sach'), { tu: kh[0], den: kh[1], trang_thai: QMT.tt }); }
   catch (e) {
     if (!conMan()) return;
+    if (qvLoi(e, tieuDe)) return;
     b = frame(tieuDe, qcmTabs() + '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e) || 'Không đọc được.') + '</div><button class="btn gh" id="qcmLai" style="margin-top:12px;min-height:48px">Thử lại</button></div>');
     b.onclick = qcmBamTab;
     return;
@@ -100412,7 +100413,7 @@ async function qmtScr() {
     if ((n = ev.target.closest('[data-qcmtab]'))) { QCM.tab = n.getAttribute('data-qcmtab'); return scrQcMeta(); }
     if ((n = ev.target.closest('[data-qmttt]'))) { QMT.tt = n.getAttribute('data-qmttt'); return qmtScr(); }
     if ((n = ev.target.closest('[data-qmtkh]'))) { QMT.khoang = n.getAttribute('data-qmtkh'); return qmtScr(); }
-    if ((n = ev.target.closest('[data-qmtmo]'))) return go(function () { return qmtHoSo(n.getAttribute('data-qmtmo')); });
+    if ((n = ev.target.closest('[data-qmtmo]'))) return go(function () { return qmtHoSo(n.getAttribute('data-qmtmo'), true); });
   };
 }
 async function qmtUpTep(f) {
@@ -100433,14 +100434,15 @@ async function qmtUpTep(f) {
 /* Codex #850: ghi chú Marketing đang gõ, giữ qua lần vẽ lại sau khi đính biên lai
    (ghi chú chưa gửi lên máy chủ). Bản nháp tự lưu khi rời màn nằm ở 48-ban-soan-do.js. */
 var QMT_GC_GIU = null;
-async function qmtHoSo(ten) {
+async function qmtHoSo(ten, tuQc) {
   var tieuDe = 'Hồ sơ trừ tiền Meta', conMan = vgbManNay(qmtHoSo), d, b;
   frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang mở hồ sơ...</div></div>');
-  try { d = await api(QMT_P + 'xem', { ten: ten }); }
+  try { d = await api(QMT_P + (qvHieuLuc() && tuQc ? 'xem_qc' : 'xem'), { ten: ten }); }
   catch (e) {
     if (!conMan()) return;
+    if (qvLoi(e, tieuDe)) return;
     b = frame(tieuDe, '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e) || 'Không mở được hồ sơ.') + '</div><button class="btn gh" id="qmtLai" style="margin-top:12px;min-height:48px">Thử lại</button></div>');
-    document.getElementById('qmtLai').onclick = function () { qmtHoSo(ten); };
+    document.getElementById('qmtLai').onclick = function () { qmtHoSo(ten, tuQc); };
     return;
   }
   if (!conMan()) return;
@@ -100481,7 +100483,7 @@ async function qmtHoSo(ten) {
   else if (d.duoc_duyet) nut = '<div style="display:flex;gap:8px"><button class="btn gh" id="qmtTra" style="flex:1;min-height:50px;margin:0">Trả lại</button><button class="btn" id="qmtDuyet" style="flex:2;min-height:50px;margin:0">Duyệt</button></div>';
   b = frame(tieuDe, html, nut ? { footer: nut } : undefined);
   var xemBl = document.getElementById('qmtXemBl');
-  if (xemBl) xemBl.onclick = function () { qmtXemBienLai(ten, xemBl, /\.pdf$/i.test(String(d.bien_lai || ''))); };
+  if (xemBl) xemBl.onclick = function () { qmtXemBienLai(ten, xemBl, /\.pdf$/i.test(String(d.bien_lai || '')), tuQc); };
   var tep = document.getElementById('qmtTep');
   if (tep) tep.onclick = function () {
     var inp = document.createElement('input');
@@ -100496,7 +100498,7 @@ async function qmtHoSo(ten) {
         if (!conMan()) return;
         var gcO = document.getElementById('qmtGc');
         if (gcO) QMT_GC_GIU = { ten: ten, v: gcO.value };
-        return qmtHoSo(ten);
+        return qmtHoSo(ten, tuQc);
       }
       catch (e) { tep.disabled = false; toast(errMsg(e)); }
     };
@@ -100506,7 +100508,7 @@ async function qmtHoSo(ten) {
   if (gui) gui.onclick = async function () {
     gui.disabled = true;
     var gc = document.getElementById('qmtGc');
-    try { await api('vagabond.meta_tru_the.lap_ho_so', { ten: ten, ghi_chu: gc ? gc.value : '' }); toast('Đã gửi kế toán duyệt.'); if (conMan()) return qmtHoSo(ten); }
+    try { await api('vagabond.meta_tru_the.lap_ho_so', { ten: ten, ghi_chu: gc ? gc.value : '' }); toast('Đã gửi kế toán duyệt.'); if (conMan()) return qmtHoSo(ten, tuQc); }
     catch (e) { gui.disabled = false; toast(errMsg(e)); }
   };
   var du = document.getElementById('qmtDuyet');
@@ -100514,7 +100516,7 @@ async function qmtHoSo(ten) {
     if ((d.soat || []).length && !await xacNhan('Máy soát hồ sơ này còn: ' + d.soat.join(', ') + '. Vẫn duyệt?', 'Duyệt hồ sơ', 'Duyệt')) return;
     if (!(d.soat || []).length && !d.bien_lai && !await xacNhan('Hồ sơ này chưa có biên lai. Vẫn duyệt?', 'Duyệt hồ sơ', 'Duyệt')) return;
     du.disabled = true;
-    try { await api(QMT_P + 'duyet', { ten: ten }); toast('Đã duyệt.'); if (conMan()) return qmtHoSo(ten); }
+    try { await api(QMT_P + 'duyet', { ten: ten }); toast('Đã duyệt.'); if (conMan()) return qmtHoSo(ten, tuQc); }
     catch (e) { du.disabled = false; toast(errMsg(e)); }
   };
   var tr = document.getElementById('qmtTra');
@@ -100523,7 +100525,7 @@ async function qmtHoSo(ten) {
     if (ly == null) return;
     if (!String(ly).trim()) return toast('Ghi lý do trả lại.');
     tr.disabled = true;
-    try { await api(QMT_P + 'tra_lai', { ten: ten, ly_do: ly }); toast('Đã trả lại cho Marketing.'); if (conMan()) return qmtHoSo(ten); }
+    try { await api(QMT_P + 'tra_lai', { ten: ten, ly_do: ly }); toast('Đã trả lại cho Marketing.'); if (conMan()) return qmtHoSo(ten, tuQc); }
     catch (e) { tr.disabled = false; toast(errMsg(e)); }
   };
 }
@@ -100532,7 +100534,7 @@ async function qmtHoSo(ten) {
    Forbidden vì app trên màn hình chính iPhone mở link ở khung không có phiên đăng nhập,
    và vai Giám đốc không có quyền đọc doctype). Máy kiểm quyền theo hồ sơ rồi trả ruột tệp:
    PDF mở thẻ mới, thư biên lai HTML hiện trong khung khoá chặt (không chạy script). */
-async function qmtXemBienLai(ten, nut, laPdf) {
+async function qmtXemBienLai(ten, nut, laPdf, tuQc) {
   /* Codex #888: Safari iPhone chỉ cho mở cửa sổ ngay trong lúc chạm (xem 27-in-ngam.js).
      Biên lai PDF thì giữ cửa sổ NGAY khi bấm, tải xong mới gán địa chỉ. Trình duyệt vẫn
      chặn thì hiện sheet có nút Mở PDF (lần chạm mới). */
@@ -100541,7 +100543,7 @@ async function qmtXemBienLai(ten, nut, laPdf) {
   var dongCua = function () { try { if (cua && !cua.closed) cua.close(); } catch (e1) { /* bỏ qua */ } };
   if (nut) nut.disabled = true;
   var r;
-  try { r = await api(QMT_P + 'tai_bien_lai', { ten: ten }); }
+  try { r = await api(QMT_P + (qvHieuLuc() && tuQc ? 'tai_bien_lai_qc' : 'tai_bien_lai'), { ten: ten }); }
   catch (e) { if (nut) nut.disabled = false; dongCua(); return toast(errMsg(e), 6000); }
   if (nut) nut.disabled = false;
   if (!r || !r.b64) { dongCua(); return toast('Máy không đọc được tệp biên lai này.', 5000); }

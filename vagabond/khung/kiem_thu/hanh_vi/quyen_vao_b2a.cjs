@@ -68,12 +68,49 @@ async function main(){
   assert.equal(meta.includes('data-qcgap'),can);assert.equal(meta.includes('data-qcgdd'),can);
   assert.equal(run('ggaMon({item:"THU",nhom:"chua",bang:[{}]},window.can)').includes('data-ggalap'),can);
  }
+ // Trừ thẻ: tab, hồ sơ và PDF dùng đúng lối vào; phiên cũ giữ API cũ.
+ const mt='vagabond.meta_tru_the.';
+ g.atob=x=>Buffer.from(x,'base64').toString('binary');g.Blob=Blob;
+ for(const active of [false,true]){
+  run('S.roles=["Marketing"];TC_QUYEN.ma.QCMETA=true;QCM.tab="the";TC_QUYEN.hieu_luc='+Number(active)+';');
+  calls=[];
+  g.reply=async(m,a)=>{
+   calls.push({m,a});
+   if(m.includes('danh_sach'))return {rows:[{name:'HS-THU',ma_gd:'GD-THU',trang_thai:'Chưa lập',so_tien:100,luc_tru:'2026-12-28 10:00:00'}],dem:{},duoc_lap:0,duoc_duyet:0};
+   if(m.includes('tai_bien_lai'))return {mime:'application/pdf',b64:Buffer.from('%PDF-1.4 thu').toString('base64')};
+   return {name:'HS-THU',trang_thai:'Chưa lập',so_tien:100,bien_lai:'/private/files/thu.pdf',duoc_lap:0,duoc_duyet:0};
+  };
+  await run('scrQcMeta()');
+  assert(calls.some(x=>x.m===mt+(active?'danh_sach_qc':'danh_sach')));
+  await run('qmtHoSo("HS-THU",true)');
+  assert(calls.some(x=>x.m===mt+(active?'xem_qc':'xem')));
+  assert(!tl.getElementById('qmtGui'));assert(!tl.getElementById('qmtDuyet'));
+  g.open=()=>({closed:false,location:{},close(){this.closed=true;}});
+  g.URL.createObjectURL=()=> 'blob:thu';g.URL.revokeObjectURL=()=>{};
+  await run('qmtXemBienLai("HS-THU",null,true,true)');
+  assert(calls.some(x=>x.m===mt+(active?'tai_bien_lai_qc':'tai_bien_lai')));
+  // Việc cần làm của kế toán giữ API cũ khi hiệu lực.
+  calls=[];await run('qmtHoSo("HS-THU")');
+  assert(calls.some(x=>x.m===mt+'xem'));
+ }
+ run('TC_QUYEN.hieu_luc=1;');
+ g.reply=async()=>{throw Object.assign(new Error('Lỗi quyền thử'),{exc_type:'PermissionError'});};
+ await run('qmtHoSo("HS-THU",true)');assert(tl.querySelector('[data-qvhome]'));
+ // Lỗi gửi chỉ báo, giữ nội dung đang soạn và không thay màn bằng qvLoi.
+ g.reply=async(m)=>{
+  if(m===mt+'lap_ho_so')throw Object.assign(new Error('Không gửi được'),{exc_type:'PermissionError'});
+  return {name:'HS-THU',trang_thai:'Chưa lập',so_tien:100,bien_lai:'/private/files/thu.pdf',co_bien_lai:1,duoc_lap:1,duoc_duyet:0};
+ };
+ await run('qmtHoSo("HS-THU",true)');
+ tl.getElementById('qmtGc').value='Ghi chú thử còn nguyên';
+ await tl.getElementById('qmtGui').onclick();
+ assert.equal(tl.getElementById('qmtGc').value,'Ghi chú thử còn nguyên');assert(!tl.querySelector('[data-qvhome]'));
  // Cùng tập ô nhưng phiên bản thay đổi vẫn báo cần vẽ lại; đổi người không mượn dấu active.
  run('TC_QUYEN.user=S.user;');
  const boot=run('({user:S.user,ma:["ACC","CRMCD"],hieu_luc:2,vai:[],danh_muc:{}})');
  run('tcNhanQuyen')(boot,run('S.user'));assert(!run('tcNhanQuyen')(boot,run('S.user')));
  boot.hieu_luc=3;assert(run('tcNhanQuyen')(boot,run('S.user')));
  run('S.user="khac@example.invalid";');assert(!run('qvHieuLuc()'));
- console.log('B2a hành vi: 12 nhóm ca đạt, gồm 12 màn bị thu');
+ console.log('B2a hành vi: 14 nhóm ca đạt, gồm 12 màn bị thu');
 }
 module.exports={main};
