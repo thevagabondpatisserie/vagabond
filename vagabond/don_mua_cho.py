@@ -421,6 +421,9 @@ def _xin_mua_lai(don, ly_do):
 		join `tabItem` i on i.name = poi.item_code
 		left join `tabMaterial Request` mr on mr.name = poi.material_request
 		where poi.parent = %s order by poi.idx""", don, as_dict=True)
+	bp_gop = _bo_phan_xin([don])
+	for d in dong:
+		d.bo_phan = d.bo_phan or (bp_gop.get((don, d.ma)) or [None])[0]
 	thieu = [d for d in dong if _so(d.qty) - _so(d.nhan) > EPS]
 	if not thieu:
 		frappe.throw("Đơn %s đã nhận đủ, không có phần nào để mua lại." % don)
@@ -618,8 +621,13 @@ def _bo_phan_xin(cac_don):
 	"""{(đơn, món): [bộ phận đã xin]} qua dòng phiếu xin nối vào dòng đơn mua."""
 	if not cac_don:
 		return {}
+	from vagabond import gop_dong_mua
+
+	gop = gop_dong_mua.phieu_cua_don(cac_don)
+	cua = dict(frappe.get_all("Material Request", filters={"name": ["in", sorted({p for _d, _m, p in gop})]},
+		fields=["name", "bo_phan_yeu_cau"], as_list=True, limit_page_length=0)) if gop else {}
 	ra = {}
-	for r in frappe.db.sql("""select poi.parent as don, poi.item_code as ma, mr.bo_phan_yeu_cau as bo_phan
+	for r in [{"don": d, "ma": m, "bo_phan": cua.get(p)} for d, m, p in gop] + frappe.db.sql("""select poi.parent as don, poi.item_code as ma, mr.bo_phan_yeu_cau as bo_phan
 		from `tabPurchase Order Item` poi
 		join `tabMaterial Request` mr on mr.name = poi.material_request
 		where poi.parent in %(ds)s and ifnull(poi.material_request, '') != ''""", {"ds": list(cac_don)}, as_dict=True):

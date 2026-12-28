@@ -32,7 +32,7 @@ def _hai_kho():
 @ca("v1142 cùng một kho vẫn một đơn; kho sau không được mua thì không ra đơn rỗng; hai nhà hai kho thì tách theo cả hai")
 def _canh():
 	_r, don, _ = _chot([{"ma": "KEM", "sl": 6000}], kho=(K1, K1))
-	la("một kho một đơn", [len(d.items) for d in don], [2])
+	la("một kho một đơn, hai phiếu chung một dòng (v1148)", [_dong(d) for d in don], [[(K1, 6000, None)]])
 	_r, don, _ = _chot([{"ma": "KEM", "sl": 5000}], kho=(K1, K2))
 	la("mua đủ cho kho đầu", [_dong(d) for d in don], [[(K1, 5000, "r1")]])
 	_r, don, _ = _chot([{"ma": "KEM", "sl": 4000, "ten": X, "ncc": "A"}, {"ma": "KEM", "sl": 2000, "ten": Y, "ncc": "B"}], kho=(K1, K2))

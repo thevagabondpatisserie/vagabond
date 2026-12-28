@@ -264,6 +264,10 @@ def _gan_con_lai(dong):
 		from `tabPurchase Order Item` poi join `tabPurchase Order` po on po.name = poi.parent
 		where po.docstatus < 2 and coalesce(po.vgb_huy, 0) = 0 and poi.material_request_item in %(ten)s
 		group by poi.material_request_item""", {"ten": tuple(r["ten"] for r in dong)}, as_dict=True)}
+	from vagabond import gop_dong_mua
+
+	for ten, sl in gop_dong_mua.da_dat(sorted({r["ma"] for r in dong})).items():
+		co[ten] = co.get(ten, 0.0) + sl
 	for r in dong:
 		r["cf"] = flt(r.get("cf")) or 1
 		r["len_don"] = max(flt(r.get("ordered_qty")), co.get(r["ten"], 0.0))
@@ -312,6 +316,7 @@ def _da_duyet_chua_dat(ma_hang=None):
 			""" + sql_sl_da_lo() + """ * poi.conversion_factor as sl
 		from `tabPurchase Order Item` poi join `tabPurchase Order` po on po.name = poi.parent
 		where po.docstatus < 2 and coalesce(po.vgb_huy, 0) = 0 and coalesce(poi.material_request_item, '') = ''
+			and coalesce(poi.vgb_gop_phieu, '') = ''
 			and po.creation >= %(tu)s and poi.item_code in %(ma)s""", {"tu": tu, "ma": tuple({r.ma for r in dong})}, as_dict=True)
 	return bo_da_dat_tay(dong, tay)
 
@@ -563,12 +568,13 @@ def _ghi_duyet(dong_theo_phieu, nguoi, luc, ly_do_0, da_duyet=None, len_don=None
 
 
 def _lap_don(ncc, dong, chia, phan=None, lua_chon=None, dan=None):
-	"""Đơn mua cho một nhà cung cấp, mỗi dòng nối về đúng dòng phiếu xin.
+	"""Đơn mua cho một nhà cung cấp, mỗi dòng nối về đúng dòng phiếu xin. Hai phiếu xin cùng món, cùng kho,
+	cùng giá thì chung một dòng (gop_dong_mua.py).
 
 	phan: [(tên dòng phiếu xin, lựa chọn tên hàng hoặc None, lượng theo đơn vị kho)] của
 	riêng nhà này. Không truyền thì lập theo `chia`, không ghi tên hàng.
 	dan: {mã: (lời dặn, bộ phận nhận)} thu mua đã xem trên màn; mã không có thì hook điền."""
-	from vagabond import bao_bi, don_vi_mua
+	from vagabond import bao_bi, don_vi_mua, gop_dong_mua
 	from vagabond import ten_hang_ncc as th
 
 	po = frappe.new_doc("Purchase Order")
@@ -584,6 +590,7 @@ def _lap_don(ncc, dong, chia, phan=None, lua_chon=None, dan=None):
 	po.schedule_date = max(min(ngay), getdate(nowdate())) if ngay else getdate(nowdate())
 	gia, _ = _gia_anh(sorted({d["ma"] for d in dong}))
 	dv_mua = don_vi_mua.cua_mon({d["ma"] for d in dong})
+	cac_dong = []
 	for ten, hang, sl_kho in phan:
 		if flt(sl_kho) <= EPS:
 			continue
@@ -601,6 +608,8 @@ def _lap_don(ncc, dong, chia, phan=None, lua_chon=None, dan=None):
 		g = th.gia_mot_don_vi_kho(hang, (lua_chon or {}).get(d["ma"]), gia.get(d["ma"]))
 		if g:
 			dong_po["rate"] = round(g * cf, 4)
+		cac_dong.append(dong_po)
+	for dong_po in gop_dong_mua.gop(cac_dong):
 		po.append("items", dong_po)
 	return po
 
