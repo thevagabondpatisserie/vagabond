@@ -115,6 +115,8 @@ def _tim_ma():
 		_keo()
 		dw = _web(pancake_id=m, pancake_display_id=m, ngay_nhan=NGAY + " 09:00:00",
 			snapshot=json.dumps({"mon": [{"ma": kem, "ten": "Dĩa kiểm", "sl": 5}, {"ma": ma, "ten": "Bánh kiểm", "sl": 2}]}))
+		# Màn Đơn hàng lấy món theo vận đơn (v1160): vận đơn đủ dĩa như đơn thật, dĩa nằm trước để phép xếp có việc làm.
+		_them("Van Don Mon", parent=_vd(m).name, parenttype="Van Don", parentfield="mon", idx=0, ma_hang=kem, ten="Dĩa kiểm", so_luong=5)
 		hau = frappe.generate_hash(length=6)
 		tang = _them("Vagabond Tang Qua VIP", name="TQV-1134-" + hau, ten_khach="Khách Kiểm 1134", don_pancake=m, don_pancake_id=m)
 		ban = _them("Vagabond Goi Mon Ban", name="O2O-113401-" + hau, diem="KT965", ban="5", trang_thai="Moi")

@@ -21,6 +21,7 @@ import secrets
 import frappe
 from frappe.utils import cint, now_datetime
 
+from vagabond import chat_rieng
 from vagabond import hop_thu_khach as hop_thu
 from vagabond import hop_thu_thuan as t
 
@@ -170,7 +171,7 @@ def soan(ht, ep=0):
 	if not cint(c.get("tro_ly_bat")):
 		return ""
 	h = frappe.db.get_value(hop_thu.DT_HT, ht, "*", as_dict=True)
-	if not h or not (cint(h.cho_tra_loi) or cint(ep)) or la_nhom(h.get("ma_khach_kenh")):
+	if not h or not (cint(h.cho_tra_loi) or cint(ep)) or la_nhom(h.get("ma_khach_kenh")) or chat_rieng.la_rieng(h):
 		return ""
 	tin = frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": ht, "chieu": ["!=", "Nội bộ"],
 		"trang_thai": ["not in", ["Chờ duyệt", "Đã bỏ", "Lỗi"]]}, fields=["name", "chieu", "noi_dung", "luc"],
@@ -330,7 +331,9 @@ def _gui_cau_hen(ht, c, bay_gio):
 @frappe.whitelist(methods=["POST"])
 def soan_lai(ht=None):
 	"""Nút Soạn lại trên màn Hội thoại: bỏ câu đang chờ, soạn câu mới."""
-	hop_thu._kiem()
+	hop_thu._kiem(ht)
+	if chat_rieng.chu_cua(ht) is not None:
+		frappe.throw("Trợ lý không đọc chat riêng nên không soạn được câu trả lời.")
 	for x in frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": ht, "trang_thai": "Chờ duyệt"}, pluck="name"):
 		frappe.db.set_value(hop_thu.DT_TIN, x, "trang_thai", "Đã bỏ")
 	frappe.db.set_value(hop_thu.DT_HT, ht, "co_du_thao", 0, update_modified=False)

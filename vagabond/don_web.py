@@ -1233,6 +1233,9 @@ def _doi_soat_mot(r, dons, gan):
 		d.save(ignore_permissions=True)
 		gan.update([d.pancake_id, d.pancake_display_id])
 		frappe.db.commit()
+		from vagabond import tk_rieng
+
+		tk_rieng.cap_don_web(d)
 		return
 	if can_bao_sales(r, now_datetime()):
 		_bao_sales(r)

@@ -57,6 +57,8 @@ function mayChu(kho) {
   may.api = async function (m, a) {
     if (m === E + 'mo') return { don: sao(may.don[a.ma]), duoc_ghi: may.chi_xem ? 0 : 1 };
     if (m === E + 'doi_trang_thai') { may.don[a.ma].tt = a.tt; if (a.tt === 6) may.don[a.ma].khoa = 'Đơn đã huỷ.'; return sao(may.don[a.ma]); }
+    if (m === 'vagabond.huy_don.xem') return { ma: a.ma, ten: 'Khách Giả', khoa: '', ly_do_ds: [{ k: 'Khach doi y', ten: 'Khách đổi ý' }, { k: 'Khac', ten: 'Khác' }], ly_do: '', can_cu: '', trung: [], viec: [], da_nhan: 0, khac: '', tong_tra: 0, tin: null };
+    if (m === 'vagabond.huy_don.huy') { may.don[a.ma].tt = 6; may.don[a.ma].khoa = 'Đơn đã huỷ.'; return { ok: 1, ma: a.ma, loi_nhan: 'Đã huỷ.', tin: null, hoan: 0 }; }
     if (m === E + 'ghi_da_tra') return sao(may.don[a.ma]);
     if (m === E + 'lay_qr') return { link: 'https://x/tt/1', so_tien: 5, noi_dung: a.ma, anh: '' };
     if (m === 'vagabond.don_ve_erp.da_bao_bep') { Object.keys(may.don).forEach(function (k) { if (may.don[k].erp.so === a.so) may.don[k].erp.ycsx = 'du'; }); return {}; }
@@ -177,12 +179,12 @@ var CA = {
     o.value = '100000'; await a.bam('#ddeTraOk');
     bang('gửi', may.da('ghi_da_tra').map(function (x) { return [x.ma, x.cach, x.so]; }), [['A', 'the', 100000]]);
   },
-  'chốt đơn, huỷ đơn: hỏi lý do, danh sách tải lại và bảng xem đơn theo trạng thái mới; bấm hai lần chỉ gửi một': async function () {
+  'chốt đơn, huỷ đơn: bảng Huỷ đơn hỏi lý do, danh sách tải lại; bấm hai lần chỉ gửi một': async function () {
     var may = mayChu({ A: don('A', { tt: 0, tt_ten: 'Mới' }) }), a = appMoi(may); await a.mo('A');
     var n = may.ds; a.bam('#ddeChot'); await a.bam('#ddeChot'); bang('một lần', [may.da('doi_trang_thai').length, may.ds, !!a.q('#ddeChot'), !!a.q('#ddeHuy')], [1, n + 1, false, true]);
-    await a.bam('#ddeHuy'); await a.bam('#ddeHuyOk'); bang('thiếu lý do', may.da('doi_trang_thai').length, 1);
-    a.q('[data-sddo="ld"]').value = 'Khách đổi ý'; await a.bam('#ddeHuyOk');
-    bang('huỷ xong', [may.da('doi_trang_thai')[1].ly_do, a.chu().indexOf('Đơn đã huỷ.') >= 0, !!a.q('#ddeSua')], ['Khách đổi ý', true, false]);
+    var m = may.ds; await a.bam('#ddeHuy'); await a.bam('[data-hd="ok"]'); bang('chưa chọn lý do thì chưa huỷ', may.da('huy_don.huy').length, 0);
+    await a.bam('[data-hdld="Khach doi y"]'); a.bam('[data-hd="ok"]'); await a.bam('[data-hd="ok"]');
+    bang('huỷ xong về danh sách mới', [may.da('huy_don.huy').map(function (x) { return x.ly_do; }), may.ds, !!a.q('#ddeSua'), !!a.q('[data-hd]')], [['Khách đổi ý'], m + 1, false, false]);
   }
 };
 (async function () {

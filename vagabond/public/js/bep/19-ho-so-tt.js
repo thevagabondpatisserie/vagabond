@@ -2551,6 +2551,8 @@ async function scrHoSoTTView(name) {
   });
   html += '</div>';
 
+  html += hsKhoiNguonChi(hs);
+
   /* Tai khoan nhan tien va noi dung chuyen khoan cho file lo cua MB. */
   html += '<div class="sec">Chuyển tiền tới</div><div class="card" style="padding:12px 14px;font-size:13px;line-height:1.75;color:#374151">' +
     '<div>Người thụ hưởng: <b>' + h(hs.ten_nhan || hs.ten_ncc || hs.ncc) + '</b></div>' +
@@ -2835,6 +2837,21 @@ function hsCanhBaoDoiChieu(hs) {
   return hs.canh_bao_doi_chieu ? '<div style="margin-top:6px;padding:8px;background:#fffbeb;color:#92400e;font-size:13px;line-height:1.5;border-radius:8px">' + h(hs.canh_bao_doi_chieu) + '</div>' : '';
 }
 
+/* v1154: tiền của hồ sơ đi ra từ tài khoản nào. Kế toán đổi được, ví dụ sang
+   tài khoản thấu chi. Hồ sơ Chi từ TK công ty đã có dòng riêng ở thẻ đầu. */
+function hsTenTk(t) {
+  return [t.ngan_hang, t.ten].filter(Boolean).join(' · ') + (t.so_tk ? ' · ' + String(t.so_tk).slice(-4) : '');
+}
+function hsKhoiNguonChi(hs) {
+  var n = hs.nguon_chi;
+  if (!n) return '';
+  return '<div class="sec">Tiền đi từ</div><div class="card" style="padding:12px 14px;font-size:14px;line-height:1.6;color:#374151">' +
+    '<div><b>' + h(n.ma || n.ten ? hsTenTk(n) : 'Chưa xác định tài khoản chi') + '</b></div>' +
+    (n.mac_dinh ? '<div style="font-size:13px;color:#4b5563">Tài khoản mặc định của hình thức chuyển khoản.</div>' : '') +
+    (n.doi_duoc ? '<button class="btn gh" data-hsv="chontkchi" style="width:100%;min-height:44px;margin:10px 0 0">🏦 Chọn tài khoản chi</button>' : '') +
+    '</div>';
+}
+
 async function hsHanh(k, hs) {
   if (k === 'canung') {
     try {
@@ -2941,6 +2958,21 @@ async function hsHanh(k, hs) {
     busy(true);
     try { await api('vagabond.ho_so_tt.doi_tk_nhan', { name: hs.ma, tk_hoan: c }); busy(false); toast('Đã chọn tài khoản nhận'); }
     catch (e) { busy(false); return baoTin((e && e.message) || 'Lưu lỗi'); }
+    return go(function () { return scrHoSoTTView(hs.ma); }, true);
+  }
+  if (k === 'chontkchi') {
+    busy(true);
+    var dsc;
+    try { dsc = (await api('vagabond.ho_so_tt.ds_tk_chi', { name: hs.ma })).tk || []; }
+    catch (e) { busy(false); return baoTin((e && e.message) || 'Không tải được danh sách tài khoản'); }
+    busy(false);
+    if (!dsc.length) return baoTin('Chưa có tài khoản ngân hàng nào của công ty gắn với tài khoản sổ cái. Kế toán khai ở mục Tài khoản ngân hàng trên ERPNext rồi mở lại hồ sơ.');
+    var cc = await hoiChon('Tiền đi từ tài khoản nào', 'Phiếu chi sẽ ghi Có đúng tài khoản này, và máy dò sao kê ở tài khoản này.',
+      dsc.map(function (x) { return { k: x.ma, icon: '🏦', nhan: hsTenTk(x), mo_ta: 'Sổ cái ' + x.tk_so_cai }; }), (hs.nguon_chi || {}).ma);
+    if (!cc) return;
+    busy(true);
+    try { await api('vagabond.ho_so_tt.chon_tk_chi', { name: hs.ma, tk_chi: cc }); busy(false); toast('Đã chọn tài khoản chi'); }
+    catch (e) { busy(false); return baoTin((e && e.message) || 'Chưa lưu được tài khoản chi'); }
     return go(function () { return scrHoSoTTView(hs.ma); }, true);
   }
   if (k === 'suatk') {

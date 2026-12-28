@@ -24,6 +24,7 @@ import json
 import frappe
 from frappe.utils import cint
 
+from vagabond import tk_rieng
 from vagabond.lib import cfg_o
 
 TRUONG = "vgb_tai_khoan_nhan"
@@ -280,7 +281,7 @@ def cai():
 		tk["dung"] = 1 if cint(d.get("dung") if d.get("dung") is not None else 1) else 0
 		da_co[n] = 1
 		ra.append(tk)
-	return {"mac_dinh": md, "theo_nguon": ra}
+	return {"mac_dinh": md, "theo_nguon": ra, "rieng_don": tk_rieng.tach(tho.get("rieng_don"))[0]}
 
 
 def tk_cho(nguon=None, diem=None):
@@ -407,6 +408,7 @@ def danh_sach():
 	return {
 		"mac_dinh": c["mac_dinh"],
 		"theo_nguon": c["theo_nguon"],
+		"rieng_don": c["rieng_don"],
 		"thieu_diem": thieu_diem,
 		"nguon": nguon,
 		"muc_dich": MUC_DICH,
@@ -450,8 +452,30 @@ def _kiem(md, ds):
 		frappe.throw("Ngân hàng của tài khoản mặc định không nằm trong danh sách Napas.")
 
 
+def _kiem_rieng(chu, md, ds):
+	"""Dãy số riêng cho từng đơn: đúng dạng số tài khoản ảo MB, không trùng số đang dùng cho điểm bán hay mặc định."""
+	dung_dang, sai = tk_rieng.tach(chu)
+	if sai:
+		frappe.throw("Số tài khoản riêng cho từng đơn chưa đúng: %s. Chép nguyên cột Số VA bên SePay, số nào cũng bắt đầu bằng VQR." % ", ".join(sai[:5]))
+	trung = sorted({md["stk"].upper()} & set(dung_dang) | {t["stk"].upper() for t in ds} & set(dung_dang))
+	if trung:
+		frappe.throw("Số %s đang dùng cho điểm bán hoặc tài khoản mặc định, không cấp riêng cho đơn được." % ", ".join(trung))
+	return dung_dang
+
+
+def _kiem_da_cap(md, ds, cu):
+	"""Số từng cấp riêng thì không làm tài khoản chung hay điểm bán, kể cả khi vừa bỏ khỏi dãy: tiền vào số đó luôn được
+	dò cho đơn cũ trước. cu: dãy đang khai trước lần lưu này, tính luôn vì đơn có thể vừa được cấp số trong lúc lưu."""
+	tung = set(cu) | set(tk_rieng.so_da_cap())
+	trung = sorted({t["stk"].upper() for t in [md, *ds] if t["stk"]} & tung)
+	if trung:
+		frappe.throw("Số %s thuộc dãy số riêng của từng đơn, không dùng làm tài khoản mặc định hoặc tài khoản điểm bán được. "
+			"Chọn số khác. Số chưa cấp cho đơn nào thì bỏ khỏi dãy, bấm lưu, rồi mới chọn." % ", ".join(trung))
+
+
 @frappe.whitelist()
-def luu(mac_dinh=None, theo_nguon=None):
+def luu(mac_dinh=None, theo_nguon=None, rieng_don=None):
+	"""rieng_don: dãy số tài khoản ảo cấp riêng cho từng đơn (v1145). Không gửi thì giữ dãy đang có."""
 	from vagabond.ban_hang import _kiem_quyen
 
 	_kiem_quyen()
@@ -472,7 +496,11 @@ def luu(mac_dinh=None, theo_nguon=None):
 		tk["dung"] = 1 if cint(d.get("dung") if d.get("dung") is not None else 1) else 0
 		ds.append(tk)
 	_kiem(md, ds)
-	chuoi = json.dumps({"mac_dinh": md, "theo_nguon": ds}, ensure_ascii=False, indent=1)
+	# Dãy được giữ lại cũng phải kiểm: màn cũ không gửi dãy nhưng vẫn đổi được tài khoản chung hay tài khoản điểm bán.
+	cu = cai()["rieng_don"]
+	rieng = _kiem_rieng(cu if rieng_don is None else rieng_don, md, ds)
+	_kiem_da_cap(md, ds, cu)
+	chuoi = json.dumps({"mac_dinh": md, "theo_nguon": ds, "rieng_don": rieng}, ensure_ascii=False, indent=1)
 	frappe.db.set_single_value("Vagabond Settings", TRUONG, chuoi)
 	frappe.db.commit()
 	# GHI XONG PHAI DOC LAI.
@@ -498,6 +526,7 @@ def luu(mac_dinh=None, theo_nguon=None):
 				for t in ds
 			),
 		)
+		+ "; %d số riêng cho từng đơn" % len(rieng)
 	)
 	return danh_sach()
 

@@ -60,6 +60,8 @@ không bao giờ đòi khách số tiền họ đã trả.
 import frappe
 from frappe.utils import flt, nowdate
 
+from vagabond.doi_nguoi import lam_thay
+
 SI = "Sales Invoice"
 
 # "Công nợ" và "Chưa thu" là NHÃN CỦA PHẦN CHƯA TRẢ, không phải tiền vào.
@@ -983,7 +985,7 @@ def chia_tien_cho_hd(tien, ds_hd):
 	return ra
 
 
-class nang_quyen_lap_phieu(object):
+class nang_quyen_lap_phieu(lam_thay):
 	"""Lap phieu thu bang quyen he thong, roi TRA LAI dung nguoi goi.
 
 	Vi sao (v571, 04/10/2026). Loan Anh la Sales Manager, bam "Khach da
@@ -1002,21 +1004,8 @@ class nang_quyen_lap_phieu(object):
 	Administrator). Chu phieu ghi la nguoi goi, khong phai Administrator.
 	"""
 
-	def __enter__(self):
-		self.goc = frappe.session.user
-		if self.goc != "Administrator":
-			frappe.set_user("Administrator")
-		return self.goc
-
-	def __exit__(self, *loi):
-		# Codex #437 vòng 4: trả lại người gọi hỏng thì KHÔNG được nuốt lỗi
-		# rồi chạy tiếp bằng quyền Administrator. Để lỗi bay ra cho request
-		# dừng và lùi giao dịch, và soát lại cho chắc đã đổi được.
-		if frappe.session.user != self.goc:
-			frappe.set_user(self.goc)
-		if frappe.session.user != self.goc:
-			raise frappe.PermissionError("Không trả lại được người dùng sau khi lập phiếu thu.")
-		return False
+	def __init__(self):
+		super().__init__("Administrator")
 
 
 def _giu_chu(pe, goc):
