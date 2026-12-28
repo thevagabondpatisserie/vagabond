@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1147
+- Mời khách thêm ngày sinh nhận quà qua Zalo
+Mới: Khách từ hạng VOYAGER chưa có ngày sinh nhận một tin Zalo mời thêm ngày sinh để nhận quà sinh nhật. Đang tắt, bật ở màn Tin Zalo tự động. | Mời khách thêm ngày sinh nhận quà qua Zalo
+
 ## v1141
 - Web đặt bánh: tin Zalo kèm link giao hàng cho khách
 Mới: Đơn đặt trên web phân công giao xong thì người đặt tự nhận tin Zalo có nút Theo dõi đơn hàng. Chạy sau khi Zalo duyệt mẫu và mã mẫu được khai trong Cài đặt. | Web đặt bánh: tin Zalo kèm link giao hàng cho khách

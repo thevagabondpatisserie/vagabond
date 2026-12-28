@@ -32348,7 +32348,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1141';
+var APPVER = '1147';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -80146,7 +80146,7 @@ async function scrCrmHieuQua(name) {
    do: mỗi kịch bản gắn một mã mẫu, màn hiện mẫu đã duyệt chưa.
    Máy chủ: vagabond/zalo_kich_ban.py. Màn chỉ hiện số máy chủ trả (QT-19). */
 var CRM_ZL_IC = { sau_mua: '🧾', sinh_nhat: '🎂', quay_lai: '👋', quay_lai_2: '👋', den_bu_nhe: '🤝', den_bu_vua: '🤝', den_bu_nang: '🤝',
-  nhac_dip: '📅', don_thu_hai: '🔁', gioi_thieu: '💌', nhac_han: '⏳', nhac_sinh_nhat: '🔔', dat_som_tet: '🎁' };
+  nhac_dip: '📅', don_thu_hai: '🔁', gioi_thieu: '💌', nhac_han: '⏳', nhac_sinh_nhat: '🔔', them_ngay_sinh: '📝', dat_som_tet: '🎁' };
 var crmZlDl = null;
 
 function crmZlTrangThai(k) {
