@@ -382,6 +382,9 @@ def _cach_ly():
 		"role_permissions", "new_doc_templates", "user_perms")
 	request_cu = {k: (hasattr(frappe.local, k), getattr(frappe.local, k, None))
 		for k in truong_phien}
+	# Mẫu bản ghi mới của Frappe giữ luôn ngày mặc định "Today" của lần tạo đầu tiên. Trên site mỗi yêu cầu, mỗi việc nền bắt
+	# đầu với bộ mẫu trống; bench chạy một tiến trình dài nên qua nửa đêm phiếu mới vẫn mang ngày hôm trước. Cho mỗi ca như site.
+	frappe.local.new_doc_templates = {}
 	co_cu = frappe.flags.get("vagabond_kiem_that")
 	co_co = "vagabond_kiem_that" in frappe.flags
 	khoa_cu = frappe.db._disable_transaction_control

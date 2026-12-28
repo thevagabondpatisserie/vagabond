@@ -142,6 +142,14 @@ def _qua_nua_dem():
     la("không đổi ngày thì đỏ ngay", chay([a, a], 2), (1, 0, 1, 1, 0))
     la("đạt lúc đổi ngày thì không chạy lại", chay([a, b], 1), (1, 1, 0, 1, 0))
     la("lượt đầu để sót Cài đặt thì vẫn đỏ, không sạch", chay([a, b], 2, ro_ri=True)[1:4], (0, 1, 0))
+    f, n = _nap()
+    f.local.new_doc_templates = ngoai = {"Phiếu": a}
+    thay = []
+    for _ in range(2):
+        n["CA"].append(("ca tạo phiếu", lambda: thay.append(f.local.new_doc_templates.setdefault("Phiếu", b))))
+    n["chay_het"](im=0)
+    la("mỗi ca bắt đầu với bộ mẫu bản ghi trống, không giữ ngày của ca trước", thay, [b, b])
+    dung("sau ca trả lại bộ mẫu của phiên", f.local.new_doc_templates is ngoai and ngoai == {"Phiếu": a})
     la("mất điểm lưu thì không chạy lại", clt.hong_vi_doi_ngay(["x"], True, a, b), False)
 
 
