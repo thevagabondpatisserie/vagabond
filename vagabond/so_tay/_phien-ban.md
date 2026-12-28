@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1146
+- Không đổi thao tác: màn Hoá đơn chưa trừ kho và Bill chưa khớp đối tác mở nhanh hơn, cách bấm và số liệu như cũ; máy quét của Facebook thôi làm app chậm khi tiệm đăng link.
+
 ## v1137
 - Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
 - Đơn hàng: tìm đơn bằng mã khách đọc
