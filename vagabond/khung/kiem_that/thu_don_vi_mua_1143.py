@@ -51,6 +51,7 @@ def _don_vi():
 	r = gom_mua.chot("", json.dumps([{"ma": ma, "sl": 5400, "theo_dvt": 1}]), ncc, cho={d["ten"]: d["xin"] for d in gom_mua.dong_cho_gom([ma])})
 	don = [frappe.get_doc("Purchase Order", t) for t in r["cac_don"]]
 	nen._DA_TAO.extend(("Purchase Order", d.name) for d in don)
+	la("đơn đã xác nhận, không còn nháp (%s)" % r["ghi_chu"], (r["da_xac_nhan"], [d.docstatus for d in don]), (1, [1, 1]))
 	la("mỗi kho một đơn, 3 theo quy cách", sorted((d.warehouse, d.uom, flt(d.qty), flt(d.stock_qty)) for p in don for d in p.items),
 		sorted([(kho, chai, 3.0, 2700.0), (kho2, chai, 3.0, 2700.0)]))
 	la("tiền hàng bằng số kho nhân giá", [flt(d.amount) for p in don for d in p.items],
