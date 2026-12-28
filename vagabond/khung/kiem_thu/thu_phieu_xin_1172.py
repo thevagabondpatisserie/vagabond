@@ -78,7 +78,8 @@ def _cua():
 
 	def goi(quyen, ham):
 		with patch.object(px, "_doc_phieu", lambda n: doc), patch.object(px, "_quyen_tren", lambda *a: quyen), \
-				patch.object(px, "_chon_dong", lambda *a: ghi.append(1)), patch.object(px, "_ghi_bo", lambda *a: ghi.append(2)):
+				patch.object(px, "_chon_dong", lambda *a: ghi.append(1)), patch.object(px, "_ghi_bo", lambda *a: ghi.append(2)), \
+				patch.object(frappe, "db", types.SimpleNamespace(exists=lambda *a: "KHO", commit=lambda: None)):
 			return _nem(ham)
 	dung("thu lại", "người lập phiếu" in goi((False, True), lambda: px.thu_lai("P")))
 	dung("không giao, sai người", "giữ kho xuất" in goi((True, False), lambda: px.khong_giao("P", "hết")))
