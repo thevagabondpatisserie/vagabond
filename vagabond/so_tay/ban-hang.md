@@ -3336,8 +3336,8 @@ Từ khoá: khách đã xem, đã đọc, seen, khách xem mà không trả lờ
 - Không thấy chữ chưa chắc là khách chưa đọc: khách có thể tắt báo đã xem.
 - Quản trị hệ thống bật một lần: Meta for Developers, Webhooks, Instagram, messaging_seen; Zalo Developers, Webhook, sự kiện người dùng đã xem tin nhắn.
 
-## Madeleine: tên người đặt tự điền kèm Anh, Chị
-Từ khoá: tên người đặt, tự điền tên, Anh, Chị, gọi khách, xưng hô, thẻ Tạo đơn, dùng tên, chat tư vấn khách
+## Madeleine: tên người đặt tự điền kèm cách xưng hô
+Từ khoá: tên người đặt, tự điền tên, Anh, Chị, gọi khách, xưng hô, thẻ Tạo đơn, dùng tên
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -3731,7 +3731,7 @@ Từ khoá: loại chat, hỏi mua, chốt đơn, khiếu nại, hỏi thông ti
 - Chỉ Sales thấy; trợ lý không tự tạo đơn, gửi tin hay hoàn tiền. Hội thoại Khiếu nại luôn chờ Sales duyệt.
 - Dùng chung 300 lượt/ngày của Điền từ chat, chừa 60 lượt cho Sales bấm tay.
 ## Madeleine: tin tự động gửi khách và mời đánh giá Google
-Từ khoá: tin tự động, câu hẹn ngoài giờ, tin QR, xác nhận đơn, đã nhận tiền, gọi xe, link theo dõi, tài xế huỷ, giao xong, bánh sẵn sàng, đánh giá Google, xưng anh chị, chat tư vấn khách
+Từ khoá: tin tự động, câu hẹn ngoài giờ, tin QR, xác nhận đơn, đã nhận tiền, gọi xe, link theo dõi, tài xế huỷ, giao xong, bánh sẵn sàng, đánh giá Google, xưng anh chị
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
