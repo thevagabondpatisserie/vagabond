@@ -84,7 +84,7 @@ def _mon_moi():
 		loi = ""
 	except frappe.ValidationError as e:
 		loi = str(e)
-	la("Lên đơn tặng bị chặn, chỉ đường lên đơn bán", ("Chat tư vấn khách" in loi,
+	la("Lên đơn tặng bị chặn, chỉ đường lên đơn bán", ("Madeleine" in loi,
 		tuple(x or "" for x in frappe.db.get_value(p.doctype, p.name, ["don_trang_thai", "don_pancake"]))), (True, ("", "")))
 	frappe.db.set_value(p.doctype, p.name, {"don_trang_thai": tang_qua_don.TT_DON_DA_LEN, "don_pancake": "GIA914"},
 		update_modified=False)
@@ -104,7 +104,7 @@ def _mon_moi():
 	ph = qua_tang_hoa_don._nap_phieu(p.name)
 	ph.update(don_pancake="", don_trang_thai="")
 	la("hoá đơn quà tay chặn phiếu đợt Món mới", (ph["dot_dip"],
-		any("Chat tư vấn khách" in x for x in qua_tang_hoa_don.loi_phieu(ph, ph.get("khach")))), ("Mon moi", True))
+		any("Madeleine" in x for x in qua_tang_hoa_don.loi_phieu(ph, ph.get("khach")))), ("Mon moi", True))
 
 	# Codex #875 P2: số kèm ghi chú trợ lý bóc ra vẫn vào sdt_khach nhưng không chính chủ: không trả số, không link.
 	p2 = frappe.new_doc("Vagabond Tang Qua VIP")

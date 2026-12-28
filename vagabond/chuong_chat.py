@@ -49,7 +49,7 @@ def nen_rung(cho_tu, lan_cuoi, bay_gio):
 def chu(so, lau):
 	"""THUẦN: (tiêu đề, thân) của thông báo."""
 	cho = "%d phút" % lau if lau < 60 else "%d giờ" % (lau // 60)
-	return "Chat khách", "%d khách đang chờ trả lời, lâu nhất %s." % (so, cho)
+	return "Madeleine", "%d khách đang chờ trả lời, lâu nhất %s." % (so, cho)
 
 
 def chon_nguoi(sales, dang_lam, tat):
