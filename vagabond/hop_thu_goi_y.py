@@ -247,7 +247,23 @@ def _tin_khach_cuoi(ht):
 
 
 def cho_hoi_thoai(h):
-	"""Phần Gợi ý cho Sales của màn hội thoại (hop_thu_khach.mo). h: dòng hội thoại đủ cột."""
+	"""Phần Gợi ý cho Sales của màn hội thoại (hop_thu_khach.mo). h: dòng hội thoại đủ cột.
+	v1149: khách xin huỷ đơn, gửi tài khoản nhận hoàn thì việc đó đứng đầu, máy thấy ngay không chờ trợ lý đọc."""
+	ra = _cho_hoi_thoai(h)
+	if not ra["bat"]:
+		return ra
+	from vagabond import huy_don
+
+	try:
+		may = huy_don.viec_goi_y(h["name"])
+	except Exception:
+		frappe.log_error(title="Gợi ý huỷ đơn", message=frappe.get_traceback())
+		may = []
+	ra["viec"] = (may + ra["viec"])[:G.TRAN_VIEC]
+	return ra
+
+
+def _cho_hoi_thoai(h):
 	c = hop_thu.cd()
 	gy = G.doc_luu(h.get("goi_y"))
 	doc = not chat_rieng.la_rieng(h)  # chat riêng: trợ lý không đọc

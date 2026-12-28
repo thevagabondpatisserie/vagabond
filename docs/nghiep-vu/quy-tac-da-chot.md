@@ -533,3 +533,10 @@
 - Anh hỏi: "Phần dự chi công nợ này thì máy có đề xuất được gì cho giám đốc để duyệt không?". Thẻ kết quả rà nằm ngay trên màn đợt đang chờ Kế toán soát hoặc giám đốc duyệt (`ra_du_chi.dot`), cùng luật với màn Rà hồ sơ chờ duyệt. Chỉ nhắc, không chặn, không tự duyệt.
 - Trả nốt nửa còn lại của khoản đã cọc là đúng, chỉ nhắc nối phiếu. Trả trước cộng đợt này vượt số còn nợ mới là Cần xem.
 - Tài khoản ngân hàng chưa chốt số dư đầu thì màn cộng các tài khoản đọc được và ghi tên tài khoản còn thiếu, không hiện 0 đ.
+
+## Huỷ đơn từ Chat tư vấn khách (anh Việt 28/12/2026, v1156)
+- Nguyên văn: "hiện đang chưa có luồng để hủy đơn, chưa có nút huỷ đơn luôn. Tính luồng này sao cho máy can thiệp được nhiều nhất".
+- Một bảng Huỷ đơn (`hdyMo`, tệp 63) cho Chat và màn Đơn hàng, một đường ghi (`huy_don.huy` gọi `don_erp.doi_trang_thai`). Mã QR, đơn chat, Vận đơn, bảng Đơn đã huỷ đổi trong cùng giao dịch huỷ (`huy_don.sau_huy`), không chờ nhịp đồng bộ.
+- Máy đọc tin khách để gợi ý, chọn sẵn lý do, điền sẵn tài khoản hoàn; không tự huỷ đơn, không tự gửi tin khi Sales chưa bấm.
+- Huỷ không ghi sổ. Tiền trả lại vẫn qua hồ sơ hoàn, quản lý xác nhận, Kế toán chuyển. Tin gửi khách không hứa số hoàn.
+- `Vagabond Don Huy.da_nhan` chỉ là số trên sao kê vì phiếu thu lấy theo nó; phần trả thẻ, tiền mặt ở `tra_khac`. Hai phần hoàn hai đường, theo dõi riêng (`don_huy.tinh_hoan`): còn phần nào chưa hoàn thì đơn chưa rời danh sách. Ca chốt `thu_huy_don_1149` (khung và bench).

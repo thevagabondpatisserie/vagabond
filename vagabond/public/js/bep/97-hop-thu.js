@@ -1636,16 +1636,19 @@ function htkGoiYHtml(g) {
     (g.tom_tat ? '<div class="tt">' + h(g.tom_tat) + '</div>' : '') +
     ((g.viec || []).length ? '<div class="nu">' + g.viec.map(function (v, i) {
       /* BL-07 (kiểm thử Sales 11/12): khách vừa nhắn thêm, trợ lý đang đọc lại: việc theo tin cũ tạm khoá tới khi có gợi ý mới. */
-      return '<button class="hk-nb" data-gyv="' + i + '"' + (+g.dang_doc ? ' disabled aria-disabled="true"' : '') + '>' + htkIc(HTK_IC_VIEC[v.ma] || 'arrow-right', 16) + '<span>' + h(v.chu || '') + '</span></button>';
+      return '<button class="hk-nb" data-gyv="' + i + '"' + (+g.dang_doc && !v.don ? ' disabled aria-disabled="true"' : '') + '>' + htkIc(HTK_IC_VIEC[v.ma] || 'arrow-right', 16) + '<span>' + h(v.chu || '') + '</span></button>';
     }).join('') + '</div>' : '') + (phu ? '<div class="ph">' + h(phu) + '</div>' : '') + '</div>';
 }
-var HTK_IC_VIEC = { lap_lai: 'repeat', mo_tao_don: 'shopping-cart', gui_mon: 'cake', hoi_thieu: 'message-circle', cau_mau: 'book-open', gui_form: 'clipboard-list', gui_qr: 'scan' };
+var HTK_IC_VIEC = { lap_lai: 'repeat', mo_tao_don: 'shopping-cart', gui_mon: 'cake', hoi_thieu: 'message-circle', cau_mau: 'book-open', gui_form: 'clipboard-list', gui_qr: 'scan', huy_don: 'x', hoan_don: 'repeat' };
 /* v777: bấm một việc gợi ý chỉ MỞ đúng màn hay chèn câu vào ô soạn; Sales vẫn tự bấm Gửi.
    Danh sách việc cố định (máy chủ lọc, goi_y_sales_thuan.VIEC): không chạy gì ngoài danh sách này. */
 function htkLamViec(el, ht, o, v) {
   var m = el.hkM || {}, mo = !!(m.cua_so && m.cua_so.mo && m.gui_bat);
   var ta = el.querySelector('.hk-soan textarea');
   if (v.ma === 'mo_tao_don') return o.khach(1);
+  /* v1149: việc máy tự thấy theo tin khách, không phụ thuộc trợ lý đang đọc. */
+  if (v.ma === 'huy_don') return htkHuyDon(v.don);
+  if (v.ma === 'hoan_don') return dhMo(v.don, function () { htkHienTinVuaGui(ht); });
   if (v.ma === 'lap_lai') return htkLapLai(el, ht, o);
   if (v.ma === 'gui_mon') return htkGuiMon(el, ht, o, mo, v.tim || '');
   /* v1131: đánh dấu ô soạn có câu từ Gợi ý; gửi đi thì máy chủ ghi câu gốc để học chỗ Sales sửa. */
@@ -2494,15 +2497,17 @@ function htkDongDon(x, tt, hom, ngoai) {
   var nutQr = !con ? '' : '<button class="hk-nb" data-qr="' + h(x.name) + '">' + htkIc(x.the ? 'credit-card' : 'scan', 16) +
     (x.the ? (x.da_gui_ma ? 'Gửi lại link' : 'Gửi link thẻ') : (x.da_gui_ma ? 'Gửi lại QR' : 'Gửi QR')) + '</button>';
   var nutSua = x.sua_duoc ? '<button class="hk-nb" data-suadon="' + h(x.name) + '">' + htkIc('pencil', 16) + 'Sửa đơn</button>' : '';
+  var nutHuy = x.huy_duoc ? '<button class="hk-nb" data-huydon="' + h(x.name) + '" style="color:#b42318">' + htkIc('x', 16) + 'Huỷ đơn</button>' :
+    x.cho_hoan ? '<button class="hk-nb c" data-hoandon="' + h(x.name) + '">' + htkIc('repeat', 16) + 'Hoàn tiền</button>' : '';
   if (x.tam && !huy) nutXn = '<button class="hk-nb c" data-chotdon="' + h(x.name) + '">' + htkIc('circle-check', 16) + 'Xác nhận đơn</button>';
   /* Việc còn phải làm thì nút nằm ngay ngoài, không phải xổ đơn mới thấy. */
-  var can = (x.tam || (sapToi && !x.xac_nhan_luc) ? nutXn : '') + (x.da_gui_ma ? '' : nutQr);
+  var can = (x.tam || (sapToi && !x.xac_nhan_luc) ? nutXn : '') + (x.da_gui_ma ? '' : nutQr) + (x.cho_hoan ? nutHuy : '');
   return '<div class="hk-dh' + (mo ? ' mo' : '') + '"><div class="hk-g bam" data-xemdon="' + h(x.name) + '" role="button" tabindex="0" data-phim="1" aria-expanded="' + (mo ? 'true' : 'false') + '">' +
     '<div class="am">' + anhMon((mon[0] || {}).anh) + (mon.length > 1 ? '<i>+' + (mon.length - 1) + '</i>' : '') + '</div>' +
     '<div class="g"><div class="t"><b>Đơn ' + h(x.ma_don) + '</b>' + htkTt(chip[0], chip[1], 'calendar-days') + '</div><span>' + h(tenMon || 'Đơn không có món') + '</span>' +
     '<div class="t"><b class="tg">' + money(x.tong) + ' đ</b>' + (x.tam && !huy ? htkTt('va', 'Tạm') : tien.chu ? htkTt(tien.mau, tien.chu) : '') + '</div></div>' +
     '<span class="mt">' + htkIc(mo ? 'chevron-up' : 'chevron-down', 20) + '</span></div>' +
-    (mo ? htkChiTietDon(x) + '<div class="nn">' + nutXn + nutQr + nutSua + '</div>' : can ? '<div class="nn">' + can + '</div>' : '') + '</div>';
+    (mo ? htkChiTietDon(x) + '<div class="nn">' + nutXn + nutQr + nutSua + nutHuy + '</div>' : can ? '<div class="nn">' + can + '</div>' : '') + '</div>';
 }
 /* Chi tiết gọn của một đơn: món, nhận lúc nào ở đâu, ai nhận, lời chúc, ghi chú. Ô trống thì không hiện. */
 function htkChiTietDon(x) {
@@ -2527,11 +2532,18 @@ function htkGanDon(kb, ds, tt, o) {
   });
   var them = kb.querySelector('[data-themdon]'); if (them) them.onclick = function () { tt.het = 1; o.ve(); };
   kb.querySelectorAll('[data-suadon]').forEach(function (b) { b.onclick = function () { o.sua(cua(b.dataset.suadon)); }; });
+  kb.querySelectorAll('[data-huydon]').forEach(function (b) { b.onclick = function () { return htkHuyDon(cua(b.dataset.huydon).ma_don, o.lai); }; });
+  kb.querySelectorAll('[data-hoandon]').forEach(function (b) { b.onclick = function () { return dhMo(cua(b.dataset.hoandon).ma_don, o.lai); }; });
   kb.querySelectorAll('[data-qr]').forEach(function (b) {
     b.onclick = function () { var x = cua(b.dataset.qr); return o.qr ? o.qr(x) : htkGuiQr(x, o.lai); };
   });
   kb.querySelectorAll('[data-chotdon]').forEach(function (b) { b.onclick = function () { return htkChotDon(cua(b.dataset.chotdon), o.lai); }; });
   kb.querySelectorAll('[data-guixn]').forEach(function (b) { b.onclick = function () { return htkGuiXacNhan(cua(b.dataset.guixn), o.lai); }; });
+}
+/* v1149: mở bảng Huỷ đơn dùng chung (hdyMo, 63); huỷ xong thì tin vừa nhắn khách hiện ngay ở khung chat. */
+function htkHuyDon(ma, xong) {
+  var ht = (HTK_MO || {}).ht || '';
+  return hdyMo({ ma: ma, ht: ht, xong: function () { htkHienTinVuaGui(ht); if (xong) return xong(); } });
 }
 /* Đơn Tạm, khách đã chốt: bánh sang Đã đặt, khách nhận tin xác nhận kèm link thanh toán. */
 async function htkChotDon(x, xong) {
@@ -3082,7 +3094,7 @@ function htkVeDon(kb, ht, S2, o) {
       qr: o.ngoai ? function (z) { return ddeMoQr(z.ma_don); } : null });
   })();
 
-  var nut = sua ? '<div style="display:flex;gap:8px"><button class="btn gh" data-huysua style="flex:1">Bỏ sửa</button><button class="btn" data-capnhat style="flex:1.4">Cập nhật đơn</button></div>' :
+  var nut = sua ? '<div style="display:flex;gap:8px"><button class="btn gh" data-huydonnay style="flex:1;width:calc(50% - 4px);color:#b42318">Huỷ đơn</button><button class="btn gh" data-huysua style="flex:1;width:calc(50% - 4px)">Bỏ sửa</button></div><button class="btn" data-capnhat style="margin-top:8px">Cập nhật đơn</button>' :
     khoa ? '<button class="btn" data-lendon>Kiểm lại đơn</button>' :
     '<div class="hk-nh" style="padding:0 0 8px;text-align:center">Nháp tự lưu. Giữ tạm: giữ bánh, chưa báo khách.</div>' +
     '<div style="display:flex;gap:8px"><button class="btn gh" data-tam style="flex:1">Giữ tạm</button><button class="btn" data-lendon style="flex:1.4">Tạo đơn</button></div>';
@@ -3091,6 +3103,9 @@ function htkVeDon(kb, ht, S2, o) {
   if (!vf) { kb.insertAdjacentHTML('beforeend', '<div class="hk-chanmay" style="margin:4px 0 16px">' + nut + '</div>'); cho = kb.querySelector('.hk-chanmay'); }
   if (sua) {
     cho.querySelector('[data-huysua]').onclick = function () { if (o.ngoai) return back(); htkTaoDonLai(kb, S2.ht, o); };
+    cho.querySelector('[data-huydonnay]').onclick = function () {
+      return htkHuyDon(sua.ma_don, function () { if (o.ngoai) return go(scrSoDonDatTruoc, true); htkTaoDonLai(kb, S2.ht, o); });
+    };
     cho.querySelector('[data-capnhat]').onclick = function () { htkCapNhat(this, kb, S2.ht, S2, o); };
     return;
   }

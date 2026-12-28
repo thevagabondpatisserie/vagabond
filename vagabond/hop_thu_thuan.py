@@ -1573,7 +1573,7 @@ def ve_don(d, p, tien, ten_cua_hang=None):
 	tg = tinh_tong(mon, phi_goc, p.get("mien_phi"), p.get("giam"), 0)
 	return {
 		"name": d.get("name"), "ma_don": str(d.get("ma_don") or ""), "tong": int(d.get("tong") or 0),
-		"gui_luc": str(d.get("gui_luc") or ""), "noi_len": "ERP" if d.get("phieu_dat") else "Pancake",
+		"gui_luc": str(d.get("gui_luc") or ""), "noi_len": "ERP" if d.get("phieu_dat") or la_so_don(d.get("ma_don")) else "Pancake",
 		"ten": str(p.get("ten") or ""), "sdt": str(p.get("sdt") or ""), "ngay": str(p.get("ngay") or "")[:10],
 		"khung_gio": str(p.get("khung_gio") or ""), "tai_quay": tai_quay,
 		"cua_hang": ("Khách nhận tại " if tai_quay else "Làm và giao từ ") + ch if ch else "",
@@ -1589,6 +1589,8 @@ def ve_don(d, p, tien, ten_cua_hang=None):
 		"the": 1 if (d.get("phieu_dat") or p.get("don_web") or la_so_don(d.get("ma_don"))) and p.get("thanh_toan") == "the" else 0,
 		# v780: nút Sửa đơn trên bảng xem lại; máy chủ kiểm lại mọi điều kiện khi mở và khi cập nhật.
 		"sua_duoc": 0 if (tien or {}).get("ma") == "da_huy" or p.get("don_web") else 1,
+		# v1149: đơn còn sống thì có nút Huỷ đơn; đơn đã huỷ mà còn giữ tiền khách thì có nút Hoàn tiền.
+		"huy_duoc": 0 if (tien or {}).get("ma") == "da_huy" else 1, "cho_hoan": 1 if d.get("cho_hoan") else 0,
 		"so_lan_sua": len([x for x in p.get("sua") or [] if isinstance(x, dict)]),
 	}
 
