@@ -30,6 +30,7 @@ import json
 import frappe
 
 from vagabond import bo_phan_nguoi as bpn
+from vagabond.bo_phan_nguoi import ten_ngan_kho
 
 from vagabond.quyen_phan_he import ROLE_GIAM_DOC, ROLE_THU_MUA
 
@@ -776,15 +777,6 @@ def tach_kho(chuoi):
 		if t and t not in ra:
 			ra.append(t)
 	return ra
-
-
-def ten_ngan_kho(ten):
-	"""Bo duoi cong ty: "Kho Hàng Hoá - TV" thanh "Kho Hàng Hoá". THUAN."""
-	t = str(ten or "").strip()
-	for duoi in (" - TVD", " - TV"):
-		if t.endswith(duoi):
-			return t[: -len(duoi)]
-	return t
 
 
 def cac_kho_chon(ds):

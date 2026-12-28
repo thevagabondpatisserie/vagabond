@@ -70,6 +70,9 @@ def dung():
 	# v991: tên hàng nhà cung cấp (hãng, quy cách) trên dòng đơn mua và phiếu nhập.
 	from vagabond import ten_hang_ncc
 	_dung_nhom(ten_hang_ncc.TRUONG_MOI, "ten_hang_ncc")
+	# v1148: hai phiếu xin cùng món cùng kho chung một dòng đơn mua.
+	from vagabond import gop_dong_mua
+	_dung_nhom(gop_dong_mua.TRUONG_MOI, "gop_dong_mua")
 	# v992: ô Vì sao cần mã riêng trên Món (chặn tạo mã trùng).
 	from vagabond import ma_trung
 	_dung_nhom(ma_trung.TRUONG_MOI, "ma_trung")
@@ -347,6 +350,10 @@ def dung():
 	from vagabond import tin_giao_web
 
 	_dung_nhom(tin_giao_web.TRUONG_MOI, "tin_giao_web")
+	# Mã mẫu hỏi khách trước khi giao neo sau mã mẫu của tin_giao_web nên đứng sau nhóm đó.
+	from vagabond import hoi_truoc_giao_thuan
+
+	_dung_nhom(hoi_truoc_giao_thuan.TRUONG_MOI, "hoi_truoc_giao_thuan")
 	# v664: ô Google Analytics ID ngay dưới ô Meta Pixel ID trong Cài đặt.
 	from vagabond import do_luong_ga
 

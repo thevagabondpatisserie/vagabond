@@ -1327,3 +1327,5 @@ a.tbt-nut:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .vi-chu p{margin:4px 0 0;font:400 14px/1.45 var(--sans);color:#463FA6;text-wrap:pretty}
 .vi-the img{width:100%;height:auto;max-height:128px;object-fit:contain}
 @media(min-width:900px){.vi-ds{grid-template-columns:1fr 1fr}}
+.sl-khoa{font-family:var(--sans);font-size:14px;color:var(--fog);min-height:44px;display:inline-flex;align-items:center}
+.form-gio-khoa{margin:10px 0 4px}

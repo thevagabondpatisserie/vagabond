@@ -8,7 +8,7 @@
  "module": "Vagabond",
  "name": "Vagabond So Don",
  "naming_rule": "Expression (old style)",
- "modified": "2026-12-27 09:30:00.000000",
+ "modified": "2026-12-28 13:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Sổ đơn ERP: đơn web, chat, tặng, lên tay khi đã bỏ Pancake. Không bút toán, không kho.",
@@ -60,6 +60,8 @@
   "cb1",
   "phai_tra",
   "da_tra",
+  "stk_rieng",
+  "stk_rieng_luc",
   "nguon",
   "huy_ly_do",
   "sb_dl",
@@ -124,6 +126,21 @@
    "fieldtype": "Currency",
    "label": "Khách đã trả",
    "options": "VND",
+   "read_only": 1
+  },
+  {
+   "fieldname": "stk_rieng",
+   "fieldtype": "Data",
+   "label": "Số tài khoản riêng của đơn",
+   "search_index": 1,
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "stk_rieng_luc",
+   "fieldtype": "Datetime",
+   "label": "Cấp số tài khoản lúc",
+   "no_copy": 1,
    "read_only": 1
   },
   {

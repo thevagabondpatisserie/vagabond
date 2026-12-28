@@ -703,7 +703,7 @@ def _():
 	with patch.object(V.frappe, "get_meta", lambda dt: NS(has_field=lambda f: True), create=True), \
 			patch.object(V.frappe.db, "sql", sql, create=True), \
 			patch.object(V.frappe.db, "table_exists", lambda dt: True, create=True), \
-			patch.object(V, "_ma_dong_tt", lambda si: []):
+			patch.object(V, "_ma_dong_tt", lambda ten: {}):
 		ra = V._ung_vien_hd("grab", "2026-10-01", "2026-10-01", "CT")
 	la("ba truy vấn", len(cau_ds), 3)
 	dung("mọi truy vấn lọc theo ngày bán và đúng pháp nhân",

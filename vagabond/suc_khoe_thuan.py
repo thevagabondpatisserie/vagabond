@@ -240,6 +240,8 @@ CHUYEN_LOI = (
 		"Kế toán xem các tờ chưa có số hoá đơn điện tử."),
 	("Vagabond: bù HĐĐT", NANG, "lượt bù hoá đơn điện tử còn tờ chưa ra, giờ sau máy bù tiếp", "Kế toán xem các tờ chưa có số hoá đơn điện tử."),
 	("Vagabond: không gửi được mã xác thực", VUA, "có khách không nhận được mã xác thực", "Sales hỗ trợ khách qua chat nếu khách báo."),
+	("chi_phi_ai: có lượt gọi chưa ghi vào sổ", VUA, "có lượt gọi AI chưa ghi vào sổ Chi phí AI, tiền AI trên sổ đang thấp hơn thật",
+		"Kỹ thuật đọc nhật ký lỗi rồi sửa chỗ ghi sổ; tới lúc đó đối chiếu tiền AI với trang tính tiền của Anthropic."),
 	("Vagabond: ZNS khong gui duoc", VUA, "có tin Zalo cho khách không gửi được", "Sales báo khách qua chat nếu khách hỏi."),
 )
 KHONG_VIEC = "Không ai phải làm gì trên app."

@@ -87,7 +87,7 @@ export function bienNhan(D, win = window) {
 export const NHIP_HOI = 5000, SO_LAN_HOI = 360;
 const RE_ANH_QR = /^data:image\/svg\+xml;base64,[A-Za-z0-9+/=]+$/;
 /* v808 Codex #771: Trả tại cửa hàng cũng hỏi lại, để quầy thu xong khách thấy Đã thanh toán. */
-const CON_CHO = ['cho', 'thieu', 'tai_quay'];
+const CON_CHO = ['cho', 'thieu', 'tai_quay', 'cho_xn'];
 
 /* Thành phần trang khách (biên nhận, chính sách). `mt` tiêm môi trường cho bộ
    kiểm node: cửa sổ, mạng, hẹn giờ, chuyển trang, chép chữ. */
@@ -114,7 +114,7 @@ export function taoTrang(D, mt = {}) {
   const dong = (nhan, gia, lop = '') => h('div', {class:lop}, [h('dt', nhan), h('dd', gia || '')]);
 
   /* ---------------- thanh toán (v638) ---------------- */
-  const st = reactive({tt: (bn && bn.tt) || null, dangTra: false, loiThe: '', daChep: false, lan: 0});
+  const st = reactive({tt: (bn && bn.tt) || null, dangTra: false, loiThe: '', daChep: false, lan: 0, cachTra: 'ck'});
   const canHoi = () => !!(token && st.tt && CON_CHO.includes(st.tt.trang_thai) && st.tt.cach !== 'cash');
   async function hoiLai() {
     if (!canHoi()) return;
@@ -162,6 +162,7 @@ export function taoTrang(D, mt = {}) {
     /* 1 = đang ở Thanh toán (chưa trả, trả thiếu); 2 = đang ở Nhận bánh (đã trả, tiền mặt). */
     const k = st.tt;
     if (!k || !k.trang_thai) return 1;
+    if (k.trang_thai === 'cho_xn') return 0;
     return k.trang_thai === 'da_thu' || k.trang_thai === 'tien_mat' ? 2 : 1;
   }
   function tienTrinh(huy) {
@@ -190,13 +191,21 @@ export function taoTrang(D, mt = {}) {
     if (k.trang_thai === 'tai_quay') return h('section', {class: 'bn6-tt', id: 'bn-tt'}, [
       h('p', {class: 'bn6-nhan'}, chu('bn808_tai_quay', 'TRẢ TẠI CỬA HÀNG')), h('p', {class: 'bn6-so', id: 'bn-con'}, k.con_chu),
       h('p', {class: 'bn6-phu'}, chu('bn808_tai_quay_mo', 'Quý khách trả tại quầy cửa hàng bằng tiền mặt hoặc quẹt thẻ. Nhân viên thu xong, đơn hiện Đã thanh toán.'))]);
+    /* v1146 (anh Việt 28/12): đơn khách lên qua form Sales gửi: Sales xác nhận xong khối này tự thành phần thanh toán. */
+    if (k.trang_thai === 'cho_xn') return h('section', {class: 'bn6-tt', id: 'bn-tt', role: 'status'}, [
+      h('p', {class: 'bn6-nhan'}, chu('bn1145_cho_xn', 'CHỜ XÁC NHẬN ĐƠN')), h('p', {class: 'bn6-so', id: 'bn-con'}, k.con_chu),
+      h('p', {class: 'bn6-phu'}, chu('bn1145_cho_xn_mo', 'Quý khách chưa cần thanh toán lúc này. The Vagabond xác nhận đơn xong, phần thanh toán sẽ hiện tại đây.'))]);
     if (k.trang_thai === 'da_thu') return h('section', {class: 'bn6-tt ok', id: 'bn-tt', role: 'status'}, [
       h('p', {class: 'bn6-nhan'}, chu('bn684_da_tt', 'ĐÃ THANH TOÁN')), h('p', {class: 'bn6-so'}, ['✓ ', k.da_thu_chu || k.so_chu]),
       k.cach_thu ? h('p', {class: 'bn6-phu'}, k.cach_thu) : null]);
     const con = [h('p', {class: 'bn6-nhan'}, chu('bn684_cho_tt', 'CÒN CHỜ THANH TOÁN')), h('p', {class: 'bn6-so', id: 'bn-con'}, k.con_chu)];
     if (k.trang_thai === 'thieu') con.push(h('p', {class: 'bn6-phu'}, chu('bn684_thieu', 'Đã nhận {da}, còn thiếu {con}').replace('{da}', k.da_thu_chu || '').replace('{con}', k.con_chu || '')));
-    con.push(h('p', {class: 'bn6-cach'}, [logoCach(k.the ? 'the' : 'bank'), h('span', giaTri(bn.thanh_toan))]));
-    if (k.the) {
+    /* v1146: đơn qua form có cả hai cách (máy chủ gửi ck lẫn the): khách chọn tại đây. Đơn web thường chỉ có một cách như lúc đặt. */
+    const haiCach = !!(k.the && k.ck), traBangThe = k.the && (!haiCach || st.cachTra === 'the');
+    if (haiCach) con.push(h('div', {class: 'bn6-hai', role: 'radiogroup', id: 'bn-cach'}, [['ck', chu('bn1145_ck', 'Chuyển khoản')], ['the', chu('bn1145_the', 'Thẻ')]].map(x =>
+      h('button', {type: 'button', role: 'radio', 'data-cach': x[0], 'aria-checked': (st.cachTra === x[0]) ? 'true' : 'false', class: {on: st.cachTra === x[0]}, onClick: () => { st.cachTra = x[0]; }}, x[1]))));
+    else con.push(h('p', {class: 'bn6-cach'}, [logoCach(k.the ? 'the' : 'bank'), h('span', giaTri(bn.thanh_toan))]));
+    if (traBangThe) {
       con.push(h('button', {type: 'button', class: 'bn6-nut', id: 'nut-the', disabled: st.dangTra, onClick: traThe},
         [h('svg', {viewBox: '0 0 24 24', 'aria-hidden': 'true'}, [h('path', {d: 'M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z'})]),
           st.dangTra ? chu('bien_nhan_tt_dang_chuyen', 'Đang chuyển sang OnePay...') : chu('bn684_nut_onepay', 'THANH TOÁN QUA ONEPAY')]));
@@ -291,7 +300,7 @@ export function taoTrang(D, mt = {}) {
       h('dl', {class: 'bn6-tien'}, [
         bn.giam ? dong6(chu('bien_nhan_uu_dai', 'Ưu đãi') + (bn.uu_dai ? ' (' + bn.uu_dai + ')' : ''), bn.giam.replace(/^- /, '− '), 'giam') : null,
         dong6(chu('bien_nhan_06a446f5c', 'Phí giao'), giaTri(bn.phi_giao)),
-        dong6(chu('bien_nhan_9d5a6614c', 'Thanh toán'), giaTri(bn.thanh_toan))]),
+        k.trang_thai === 'cho_xn' || (k.the && k.ck) ? null : dong6(chu('bien_nhan_9d5a6614c', 'Thanh toán'), giaTri(bn.thanh_toan))]),
       h('div', {class: 'bn6-tong'}, [h('span', chu('bn684_tong', 'Tổng cộng')), h('b', giaTri(bn.tong))]),
       k.trang_thai === 'thieu' ? h('dl', {class: 'bn6-tien'}, [dong6(chu('bn684_da_tra', 'Đã trả'), k.da_thu_chu), dong6(chu('bn684_con_thieu', 'Còn thiếu'), k.con_chu, 'thieu')]) : null]);
   }
@@ -317,8 +326,11 @@ export function taoTrang(D, mt = {}) {
           h('button', {type: 'button', class: 'bn6-ma', id: 'bn-ma', onClick: chepMa, 'aria-label': chu('bn684_chep_ma', 'Chép mã đơn') + ' ' + bn.ma},
             st.daChep === 'ma' ? chu('bn684_da_chep_ma', 'Đã chép mã đơn') : bn.ma)]),
         tienTrinh(huy),
-        huy ? null : h('p', {class: 'bn-cau'}, buocMoi() === 2 && st.tt && st.tt.trang_thai === 'da_thu'
+        /* Đơn từ form chờ xác nhận: thẻ bên dưới đã nói đủ, anh Việt bỏ câu này 28/12/2026. */
+        huy || (st.tt && st.tt.trang_thai === 'cho_xn') ? null : h('p', {class: 'bn-cau'}, buocMoi() === 2 && st.tt && st.tt.trang_thai === 'da_thu'
           ? chu('bien_nhan_da_xac_nhan', 'The Vagabond đã nhận thanh toán và xác nhận đơn của quý khách.')
+          : st.tt && st.tt.da_xn && st.tt.trang_thai === 'cho'
+          ? chu('bn1145_da_xn', 'The Vagabond đã xác nhận đơn. Quý khách vui lòng thanh toán để hoàn tất đơn hàng.')
           : chu('bien_nhan_' + (bn.dang_xac_nhan ? 'cho' : 'nhan'), bn.dang_xac_nhan ? 'Chúng tôi đã tiếp nhận yêu cầu và đang kiểm tra. Quý khách không cần đặt lại.' : 'The Vagabond đã nhận yêu cầu. Đơn được xác nhận sau khi quý khách thanh toán.')),
         huy ? null : theTraTien(),
         theNhan(),

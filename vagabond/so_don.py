@@ -14,7 +14,7 @@ import json
 import frappe
 from frappe.utils import add_days, flt, nowdate
 
-from vagabond import chong_nham, cua_don
+from vagabond import chong_nham, cua_don, hoi_truoc_giao_thuan
 from vagabond import so_don_thuan as t
 
 QUYEN = ("Sales User", "Sales Manager", "System Manager", "VGB - Quản lý cửa hàng",
@@ -196,7 +196,7 @@ def _doc_van_don(tu, den, ds_diem):
 
 	ds = frappe.get_all("Van Don", filters=van_don.loc_don_khach({"ngay_giao": ["between", [tu, den]]}),
 		fields=sorted(set(t.O_VAN_DON) | {"khach", "sdt", "ngay_giao", "gio_giao", "tag_gio", "ghi_chu", "pancake_id",
-			"ghi_chu_in", "ban_chup", "don_si"}), limit_page_length=0)
+			"ghi_chu_in", "ban_chup", "don_si"} | set(hoi_truoc_giao_thuan.O_KEM)), limit_page_length=0)
 	mon = {}
 	if ds:
 		for m in frappe.get_all("Van Don Mon", filters={"parent": ["in", [d.name for d in ds]]},
@@ -225,6 +225,9 @@ def _doc_van_don(tu, den, ds_diem):
 def _khoi_vd(d, mon):
 	"""Khối vận đơn kèm hai dấu so với bản chụp: đổi gì sau khi phân công hay in phiếu, hộp đã kiểm chưa."""
 	v = t.khoi_van_don(d)
+	xn = hoi_truoc_giao_thuan.kem_xn(d)
+	if xn:
+		v["xn"] = xn
 	if d.get("ban_chup"):
 		nay = chong_nham.chup(d, mon)
 		doi, hop = chong_nham.doi(d.ban_chup, nay), chong_nham.hop(d.ban_chup, nay)
@@ -389,13 +392,22 @@ def danh_sach(tu=None, den=None):
 	for r in rows:
 		r["tre"] = 1 if t.tre_giao(r, hom_nay) else 0
 		r["nhom"] = t.nhom_viec(r)
+		r["o"] = t.cac_o(r)
 		gap = chong_nham.con_phut(r, hom_nay, phut_nay)
 		if gap is not None:
 			r["con_phut"] = gap
+		doi = chong_nham.con_phut_tra(r, hom_nay, phut_nay)
+		if doi is not None:
+			r["con_phut_tra"] = doi
 		# Đơn đã xong, đã huỷ thì thay đổi không còn ai phải báo.
 		if r["nhom"] in ("xong", "huy") and r.get("vdo"):
 			r["vdo"].pop("doi", None)
 	chong_nham.dau_khach(rows)
+	from vagabond import goi_y_giao, van_don
+
+	if van_don._la_sales():
+		# Gợi ý hỏng thì bảng phân công vẫn đủ như cũ, chỉ ghi Error Log.
+		_thu("gợi ý người giao", lambda: goi_y_giao.gan(rows, hom_nay, phut_nay), [])
 	_ten_sales(rows)
 	don_ve_erp = _gan_erp(rows)
 	_gan_ma_nguon(rows)

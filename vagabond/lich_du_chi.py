@@ -364,7 +364,9 @@ def kha_dung_tai_chinh(dong, chi_sau_theo_ba):
 	tiền đã ghi sổ ra khỏi tài khoản đó SAU giờ đọc (chi_sau_theo_ba {Bank
 	Account: tiền}); dòng tính từ mốc chốt cộng phát sinh sổ đã gồm mọi bút toán.
 	Một tài khoản tính hỏng hoặc CHƯA CHỐT số dư thì KHÔNG đoán: trả None và
-	nêu tên, vì cộng phần đã biết sẽ ra số thiếu mà trông như đủ (Codex #561 vòng 5)."""
+	nêu tên, vì cộng phần đã biết sẽ ra số thiếu mà trông như đủ (Codex #561 vòng 5).
+	`da_biet` là đúng phần cộng được đó: bên nào hiện nó phải hiện kèm tên tài khoản
+	còn thiếu (v1149, màn đợt dự chi)."""
 	tong, chi, co, hong, chua = Decimal(0), Decimal(0), 0, [], []
 	for d in dong or ():
 		if d.get("loai") != "Ngân hàng" or d.get("tam_ung") or d.get("dang_chuyen"):
@@ -377,8 +379,10 @@ def kha_dung_tai_chinh(dong, chi_sau_theo_ba):
 		if lay_so_sepay(d):
 			chi += _tien((chi_sau_theo_ba or {}).get(d.get("bank_account")) or 0)
 	if hong or chua or not co:
-		return {"so_tien": None, "so_du_tk": None, "chi_sau": Decimal(0), "hong": hong, "chua_chot": chua}
-	return {"so_tien": tong - chi, "so_du_tk": tong, "chi_sau": chi, "hong": [], "chua_chot": []}
+		return {"so_tien": None, "so_du_tk": None, "chi_sau": Decimal(0), "hong": hong, "chua_chot": chua,
+			"da_biet": tong - chi if co else None}
+	return {"so_tien": tong - chi, "so_du_tk": tong, "chi_sau": chi, "hong": [], "chua_chot": [],
+		"da_biet": tong - chi}
 
 
 def an_so_tien(kq):
@@ -521,7 +525,8 @@ def so_du_kha_dung():
 		nguon = "Chưa có số dư ngân hàng nào trong mục Tài chính"
 	else:
 		nguon = "Số dư ngân hàng theo mục Tài chính"
-	return {"so_tien": kq["so_tien"], "so_du_tk": kq["so_du_tk"], "chi_sau": flt(kq["chi_sau"]), "luc": luc, "nguon": nguon}
+	return {"so_tien": kq["so_tien"], "so_du_tk": kq["so_du_tk"], "chi_sau": flt(kq["chi_sau"]), "luc": luc, "nguon": nguon,
+		"da_biet": kq["da_biet"], "thieu": kq["hong"] + kq["chua_chot"]}
 
 
 def _phai_thu_hd():

@@ -425,7 +425,7 @@ def gan_vao_dong(rows):
 	so_ds = sorted({r["so"] for r in rows if r.get("so")})
 	if not (pids or so_ds):
 		return dang_bat
-	truong = ["name", "vgb_pc_id", "vgb_pc_doi", "docstatus"]
+	truong = ["name", "vgb_pc_id", "vgb_pc_doi", "docstatus", "grand_total"]
 	phieu = {}
 	if pids:
 		for s in frappe.get_all(SO, filters={"vgb_pc_id": ["in", pids]}, fields=truong, order_by="creation asc", limit_page_length=0):
@@ -455,6 +455,9 @@ def gan_vao_dong(rows):
 		k = t.tinh_trang_ycsx(ds, cint(s.vgb_pc_doi), s.docstatus == 2)
 		r.update({"so": s.name, "ycsx": k, "ycsx_ten": t.YC_NHAN.get(k, ""),
 			"ycsx_phieu": sorted({p for m in ds for p in t.cac_phieu(m)})})
+		# Tiền của đơn gốc là lúc khách gửi; phiếu đặt theo lần đổi món, giảm giá mới nhất.
+		if r.get("tien") is not None and s.docstatus < 2:
+			r["tien"] = flt(s.grand_total)
 	return dang_bat
 
 

@@ -21,7 +21,7 @@ async function app(buoc, items, hong) {
     localStorage: { get length() { return kho.size; }, key: i => Array.from(kho.keys())[i] || null, getItem: k => (kho.has(k) ? kho.get(k) : null), setItem: (k, v) => kho.set(k, String(v)), removeItem: k => kho.delete(k) } };
   g.window = g; g.addEventListener = () => 0;
   vm.createContext(g); require('./loc_gon_that.js')(g);
-  g.__api = async (m, a) => { goi.push({ m, a }); if (m === 'frappe.client.insert') { if (hong.mua && a.doc.material_request_type === 'Purchase') throw new Error('mất mạng'); return { name: 'YC-THU' }; } if (m === 'frappe.client.get') return { name: a.name }; return {}; };
+  g.__api = async (m, a) => { goi.push({ m, a }); if (m === 'frappe.client.insert') { if (hong.mua && a.doc.material_request_type === 'Purchase') throw new Error('mất mạng'); return { name: 'YC-THU' }; } if (m === 'frappe.client.get') return { name: a.name }; if (m === 'vagabond.don_vi_mua.goi_y') return { mon: hong.goi_y || {} }; return {}; };
   g.__ds = async (dt, a) => {
     if (hong.v) throw new Error('mất mạng');
     const f = a.filters, co = v => (f.name || f.parent || f.item_code)[1].indexOf(v) >= 0;
@@ -48,12 +48,14 @@ async function app(buoc, items, hong) {
   kho.set(k, JSON.stringify({ v: 1, loai: 'phieu_kho', man: buoc, ma: 'Purchase', luc: 1, js: JSON.stringify({ s: { type: 'Purchase', schedule_date: '2026-12-25', set_warehouse: 'K', note: '', items }, o: {} }) }));
   await g.reset(g.scrHome); await nghi();
   g.sdMoLai(k); await nghi(); await nghi();
-  return { g, goi, nhap: () => { const r = JSON.parse(kho.get(k) || 'null'); return r && JSON.parse(r.js).s.items.map(x => x.item_code); }, ds: () => vm.runInContext('S.draft.items', g).map(x => [x.item_code, x.qty, x.uom]), coNut: id => !!tl.getElementById(id),
+  return { g, tl, goi, nhap: () => { const r = JSON.parse(kho.get(k) || 'null'); return r && JSON.parse(r.js).s.items.map(x => x.item_code); }, ds: () => vm.runInContext('S.draft.items', g).map(x => [x.item_code, x.qty, x.uom]), coNut: id => !!tl.getElementById(id),
     chu: () => tl.getElementById('vgbBody').innerHTML, bam: async id => { const el = tl.getElementById(id); assert(el, 'thiếu nút ' + id); await el.onclick({ target: el }); await nghi(); },
     luu: () => goi.filter(x => x.m === 'frappe.client.insert').map(x => Array.from(x.a.doc.items, i => [i.item_code, i.qty, i.uom])) };
 }
 
-(async () => {
+/* v1143: ca khác mượn nguyên bộ nạp màn này. */
+module.exports = { app, mon, nghi };
+if (require.main === module) (async () => {
   let a = await app('scrStep3', [mon('HX', 3, 'Hộp', 1000), mon('DUONG', 2, 'Kg', 1000)], {});
   assert.deepEqual(a.ds().sort(), [['CHUNG', 3, 'Hộp'], ['DUONG', 2, 'Kg']], 'mở lại ở bước 3: đổi ngay trên màn');
   assert(a.chu().indexOf('HX') < 0 && a.chu().indexOf('CHUNG') > 0, 'màn vẽ lại, không còn mã theo hãng');

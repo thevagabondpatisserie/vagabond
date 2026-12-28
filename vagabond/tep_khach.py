@@ -163,7 +163,7 @@ def gui_tep(ht, b, ten_goc, khoa, nguoi):
 	import frappe
 	from frappe.utils import get_url, now_datetime
 
-	from vagabond import hop_thu_khach as H, hop_thu_thuan as t, pancake_tin_thuan as P
+	from vagabond import chat_rieng, hop_thu_khach as H, hop_thu_thuan as t, pancake_tin_thuan as P
 
 	if not khoa:
 		frappe.throw("Thiếu mã lượt gửi. Tải lại màn rồi thử lại.")
@@ -171,6 +171,9 @@ def gui_tep(ht, b, ten_goc, khoa, nguoi):
 	if not h:
 		frappe.throw("Không tìm thấy hội thoại.")
 	cu = frappe.db.get_value(H.DT_TIN, {"hoi_thoai": ht, "khoa_gui": khoa}, ["trang_thai", "loai", "noi_dung", "tep"], as_dict=True)
+	rieng = h.kenh == P.RIENG
+	if cu and rieng:
+		chat_rieng.mo_dong([cu])
 	if cu and cu.trang_thai != "Lỗi":
 		return dict(H.gui_trong_khoa(ht, cu.noi_dung, "Sales", nguoi, khoa), tep=cu.tep, loai=cu.loai)
 	if len(b) > TRAN:
@@ -184,16 +187,18 @@ def gui_tep(ht, b, ten_goc, khoa, nguoi):
 	if chan:
 		frappe.throw(chan, title="Chưa gửi được")
 	ten = ten_dep(loai, duoi, ten_goc, now_datetime().strftime("%d-%m-%Y"))
-	f = _cat(ht, b, ten)
-	url = get_url(f.file_url)
+	# Chat riêng: tệp công khai ai có link cũng mở được, nên không cất. Đẩy thẳng lên Pancake, link tới sau theo tin vọng (chat_rieng.bu).
+	f = None if rieng else _cat(ht, b, ten)
+	url = get_url(f.file_url) if f else ""
 	kq = H.gui_trong_khoa(ht, chu, "Sales", nguoi, khoa,
 		goi={"loai": LOAI_TIN[loai], "tep": url, "msg": {"vgb_tep": {"loai": loai, "duoi": duoi, "ten": ten, "url": url, "b": b}}})
 	if kq.get("lap"):
 		# Hai lượt cùng khoá tới một lúc: lượt kia đã gửi, bản cất thừa này bỏ.
-		_bo(f.name)
-		frappe.db.commit()
-		return dict(kq, tep=frappe.db.get_value(H.DT_TIN, kq["tin"], "tep") or "", loai=LOAI_TIN[loai])
-	if not kq["ok"] and not kq.get("chua_ro"):
+		if f:
+			_bo(f.name)
+			frappe.db.commit()
+		return dict(kq, tep=chat_rieng.mo_chu(frappe.db.get_value(H.DT_TIN, kq["tin"], "tep"), chat_rieng.nguoi_xem()) or "", loai=LOAI_TIN[loai])
+	if f and not kq["ok"] and not kq.get("chua_ro"):
 		_bo(f.name)
 		if frappe.db.get_value(H.DT_TIN, kq["tin"], "tep") == url:
 			frappe.db.set_value(H.DT_TIN, kq["tin"], "tep", "")
@@ -271,15 +276,18 @@ def don_cu(bay_gio=None, hoi_thoai=None):
 
 import frappe  # noqa: E402
 
+from vagabond import chat_rieng  # noqa: E402
+
 
 @frappe.whitelist(methods=["POST"])
+@chat_rieng.kin
 def gui(ht=None, khoa_gui=None):
 	"""Sales gửi một ảnh, video hay tài liệu (tệp gửi kèm tên "tep")."""
 	from frappe.utils import now_datetime
 
 	from vagabond import gop_kenh, hop_thu_khach as H
 
-	H._kiem()
+	H._kiem(ht)
 	f = frappe.request.files.get("tep") if getattr(frappe, "request", None) and frappe.request.files else None
 	if not f:
 		frappe.throw("Chưa chọn tệp.")

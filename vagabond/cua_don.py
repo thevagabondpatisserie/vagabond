@@ -151,7 +151,7 @@ def _tra(ham):
 	try:
 		return TraLoi(200, {"success": True, "data": ham()})
 	except t.LoiDon as e:
-		return TraLoi(422, {"success": False, "message": str(e)})
+		return TraLoi(422, {"success": False, "message": str(e), "het_qua": 1 if isinstance(e, t.LoiQua) else 0})
 
 
 def qua(mang):
@@ -229,6 +229,26 @@ def _dung(o, than, giao_goc=None):
 	return moi, giao
 
 
+def _dat_qua(o, luc, ma=None):
+	"""v1161: quà tặng của các chương trình bật "Máy tự thêm vào đơn đặt" (qua_tang_don.py). Lỗi ở đây không chặn đơn của khách:
+	đơn đi như chưa có gì đổi về quà, có dòng Error Log. Trả (đơn, các lượt vừa giữ)."""
+	from vagabond import qua_tang_don
+
+	try:
+		frappe.db.savepoint("vgb_dat_qua")
+		return qua_tang_don.ap(o, luc, ma)
+	except frappe.QueryDeadlockError:
+		# Kho dữ liệu đã bỏ cả giao dịch: ghi tiếp là mất khoá đơn, để người bấm lại.
+		raise
+	except Exception:
+		loi = frappe.get_traceback()
+		frappe.db.rollback(save_point="vgb_dat_qua")
+		if frappe.flags.get("vgb_qua_phai_dat"):  # bản vá chuyển đơn cũ: phải biết đơn nào chưa chuyển được
+			raise
+		frappe.log_error(title="Sổ đơn ERP: chưa xét được quà tặng kèm", message=loi)
+		return o, []
+
+
 def _giu_ben():
 	"""Đơn vừa lập phải còn dù bước sau của bên gọi hỏng, như đơn đã sang Pancake. Bên gọi đã commit
 	dấu "Đang gửi" ngay trước đó nên không có việc dở nào bị ghi kèm."""
@@ -241,6 +261,8 @@ def tao(than, nguon="", trang_thai=None, khoa_gui=None):
 		cu = frappe.db.get_value(DT, {"khoa_gui": khoa_gui}, "name")
 		if cu:
 			return doc(cu)
+	tu_web = bool((than or {}).get("tu_web")) if isinstance(than, dict) else False
+	phai_co = (than or {}).get("qua_phai_co") if isinstance(than, dict) else None
 	than = _than(than)
 	if trang_thai is not None:
 		than["status"] = trang_thai
@@ -252,8 +274,22 @@ def tao(than, nguon="", trang_thai=None, khoa_gui=None):
 	d.khoa_gui = khoa_gui or None
 	d.nguon = str(nguon or o.get("account_name") or "Lên tay trong ERP")[:140]
 	o["order_sources_name"] = d.nguon
+	if tu_web:
+		o["tu_web"] = 1
+	o, luot = _dat_qua(o, now_datetime())
+	if phai_co:
+		from vagabond import qua_tang_don
+
+		if qua_tang_don.thieu_qua(phai_co, qua_tang_don.qua_trong_don(o["items"])):
+			if luot:
+				frappe.db.rollback(save_point="vgb_dat_qua")  # trả các lượt vừa giữ, đơn này không lập
+			raise t.LoiQua("Món quà vừa hết lượt tặng hoặc chưa giữ được.")
 	try:
 		ra = _ghi(d, o, giao)
+		if luot:
+			from vagabond import qua_tang_don
+
+			qua_tang_don.gan_don(luot, d.name)
 	except frappe.UniqueValidationError:
 		# Hai lần bấm tới cùng lúc: lần kia đã lập đơn này rồi.
 		frappe.db.rollback()
@@ -277,7 +313,11 @@ def sua(ma, than, ly_do=None, diem=None):
 		than = than(cu)
 		if not than:
 			return _doi(d)
-	o, giao = _dung(cu, _than(than), get_datetime(d.giao_luc) if d.giao_luc else None)
+	than = _than(than)
+	o, giao = _dung(cu, than, get_datetime(d.giao_luc) if d.giao_luc else None)
+	if "items" in than or "status" in than:
+		# Đổi món, huỷ hay mở lại đơn thì xét lại quà. Ghi tiền, đổi địa chỉ thì không.
+		o, _luot = _dat_qua(o, get_datetime(d.creation), ma)
 	if diem and not diem(o):
 		return _doi(d)
 	tra = 0
@@ -321,6 +361,15 @@ def _doi(r):
 def doc(ma):
 	r = frappe.db.get_value(DT, str(ma or "").strip().upper(), ["name", "du_lieu", "creation", "modified"], as_dict=True)
 	return _doi(r) if r else None
+
+
+def ban_moi(o):
+	"""Khoá đơn ERP rồi đọc bản mới nhất. Nhịp đồng bộ đọc cả danh sách từ đầu lượt; tiền ghi vào đơn sau lúc đó thì bản
+	trên tay đã cũ, ghi tiếp xuống vận đơn là đè lại số phải thu cũ. Đơn Pancake: trả đúng bản đang có."""
+	ma = str((o or {}).get("id") or "").strip().upper()
+	if not la_ma(ma) or not frappe.db.sql("select name from `tab%s` where name=%%s for update" % DT, (ma,)):
+		return o
+	return _doi(frappe.get_doc(DT, ma, for_update=True))
 
 
 def tim(p):
@@ -404,6 +453,7 @@ def _ghi_tien(ma, ten_gd):
 	tay = t.so(o.get("transfer_money"))
 	o_truoc = o
 	o = sua(ma, than)
+	_thu_ngay(o)
 	if "transfer_money" in than:
 		frappe.get_doc({"doctype": "Comment", "comment_type": "Info", "reference_doctype": DT, "reference_name": ma,
 			"content": "Sao kê báo tiền về, trừ %s vào số chuyển khoản đã ghi trước để không cộng hai lần." % t.vnd(tay - than["transfer_money"])}).insert(ignore_permissions=True)
@@ -411,6 +461,13 @@ def _ghi_tien(ma, ten_gd):
 		xong_tien(ma, bao=t.so(o_truoc.get("con_thu")) > 0)
 	_bao_tra_hai_lan(ma, o)
 	return 1
+
+
+def _thu_ngay(o):
+	"""Tiền về lúc đơn đang giao: số phải thu trên vận đơn đổi luôn, nhân viên giao hàng không thu khách lần hai."""
+	from vagabond import van_don
+
+	van_don.cap_nhat_thu(o)
 
 
 def _bao_tra_hai_lan(ma, o):

@@ -236,38 +236,44 @@
   {
    "fieldname": "sec_qua",
    "fieldtype": "Section Break",
-   "label": "Quà cho đơn đầu tiên",
-   "description": "Máy đếm đơn theo giờ đặt, gồm đơn web và đơn Sales lên, bỏ đơn huỷ. Đơn được tặng có dòng Tặng và tên quà trong ghi chú. Đủ số đơn hoặc hết hạn thì web tự bỏ câu nhắc quà."
+   "label": "Quà cho đơn đầu tiên (cũ)",
+   "description": "Từ v1161 khai ở màn Khuyến mãi, bật Máy tự thêm vào đơn đặt. Các ô này chỉ để tra lại.",
+   "hidden": 1
   },
   {
    "fieldname": "qua_ten",
    "fieldtype": "Data",
    "label": "Tên quà",
-   "description": "Ví dụ: khăn bandana. Gõ đúng chữ đang dùng trên web để web bỏ được câu đó khi hết quà. Để trống là không tặng."
+   "description": "Ví dụ: khăn bandana. Gõ đúng chữ đang dùng trên web để web bỏ được câu đó khi hết quà. Để trống là không tặng.",
+   "hidden": 1
   },
   {
    "fieldname": "qua_ma_hang",
    "fieldtype": "Link",
    "label": "Bánh được tặng quà",
    "options": "Item",
-   "description": "Đơn có mã này thì được tính. Mã phải có trong bảng sản phẩm của mùa."
+   "description": "Đơn có mã này thì được tính. Mã phải có trong bảng sản phẩm của mùa.",
+   "hidden": 1
   },
   {
    "fieldname": "cb_qua",
-   "fieldtype": "Column Break"
+   "fieldtype": "Column Break",
+   "hidden": 1
   },
   {
    "fieldname": "qua_so_don",
    "fieldtype": "Int",
    "label": "Số đơn được tặng",
    "non_negative": 1,
-   "description": "Mỗi đơn một phần quà, không tính theo số hộp."
+   "description": "Mỗi đơn một phần quà, không tính theo số hộp.",
+   "hidden": 1
   },
   {
    "fieldname": "qua_truoc_ngay",
    "fieldtype": "Date",
    "label": "Đặt trước ngày",
-   "description": "Ghi 30/12 thì đơn đặt tới hết ngày 29/12 được tặng. Để trống là không hạn."
+   "description": "Ghi 30/12 thì đơn đặt tới hết ngày 29/12 được tặng. Để trống là không hạn.",
+   "hidden": 1
   },
   {
    "fieldname": "sec_mp",
@@ -317,7 +323,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-28 10:00:00.000000",
+ "modified": "2026-12-28 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Mua Vu",

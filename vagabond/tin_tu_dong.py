@@ -24,6 +24,7 @@ from datetime import timedelta
 import frappe
 from frappe.utils import flt, get_datetime, now_datetime
 
+from vagabond import chat_rieng
 from vagabond import hop_thu_khach as hop_thu
 from vagabond import hop_thu_thuan as t
 from vagabond import tin_tu_dong_thuan as T
@@ -102,18 +103,19 @@ def xem_thu(ma=None, chu=None, xung=None):
 # ---------------------------------------------------------------- xưng hô
 
 def _tin_khach(hts, so=20, tu=None):
+	# Chữ của chat riêng là bản mã: máy không đọc để đoán gì, kể cả khi lọt vào danh sách.
 	loc = {"hoi_thoai": ["in", list(hts) or ["__khong__"]], "chieu": "Vào", "loai": "Chữ"}
 	if tu is not None:
 		loc["luc"] = [">=", tu]
 	return [x for x in frappe.get_all(hop_thu.DT_TIN, filters=loc, pluck="noi_dung", order_by="luc desc",
-		limit_page_length=so) if x]
+		limit_page_length=so) if x and not str(x).startswith(chat_rieng.DAU)]
 
 
 def _tin_sales(ht, so=20):
 	"""v1093: tin người của tiệm gõ cho khách (trên app hay trên Pancake, Facebook), mới trước; không lấy tin máy, trợ lý."""
 	return [x for x in frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": ht, "chieu": "Ra", "loai": "Chữ",
 		"nguon": ["in", ["Sales", "Trang hoặc Pancake"]], "trang_thai": "Đã gửi"}, pluck="noi_dung", order_by="luc desc",
-		limit_page_length=so) if x]
+		limit_page_length=so) if x and not str(x).startswith(chat_rieng.DAU)]
 
 
 def xung_cua(ht):
@@ -128,7 +130,7 @@ def xung_cua(ht):
 @frappe.whitelist(methods=["POST"])
 def luu_xung_ho(ht=None, xung=None):
 	"""Chip Gọi khách trên hội thoại: Anh, Chị, hoặc "" (máy tự đoán)."""
-	hop_thu._kiem()
+	hop_thu._kiem(ht)
 	x = str(xung or "")
 	if x not in XUNG_CHON:
 		frappe.throw("Chỉ chọn Anh, Chị hoặc Để máy đoán.")
@@ -228,7 +230,7 @@ def _con_giao(ma, vd, don, khoa, gia_tri=None):
 
 def gui_su_kien(ma, ht, gia_tri, khoa, don=None, vd=None, don_giao=None):
 	"""Việc nền: gửi tin `ma` cho hội thoại `ht`. Trả một chữ ngắn cho ca kiểm:
-	tat, khong_ht, nhom, huy, da_co, chan, gui, loi. `vd`, `don_giao`: Vận đơn và đơn chat của tin giao hàng."""
+	tat, khong_ht, nhom, rieng, huy, da_co, chan, gui, loi. `vd`, `don_giao`: Vận đơn và đơn chat của tin giao hàng."""
 	c = hop_thu.cd()
 	k = cai(c)
 	if ma not in T.MA or not k["tin"][ma]["bat"]:
@@ -237,6 +239,8 @@ def gui_su_kien(ma, ht, gia_tri, khoa, don=None, vd=None, don_giao=None):
 		return "khong_ht"
 	if hop_thu.P.la_nhom(frappe.db.get_value(hop_thu.DT_HT, ht, "ma_khach_kenh")):
 		return "nhom"  # v1082: nhóm chat không nhận tin tự động
+	if chat_rieng.chu_cua(ht) is not None:
+		return "rieng"  # v1144: máy không tự nhắn từ Zalo riêng của một người
 	khoa = str(khoa)[:60]
 	if don:
 		from vagabond import hop_thu_don
@@ -452,7 +456,7 @@ def quet_giao(chi=None):
 def _hts_cua_khach(ht, khach):
 	if not khach:
 		return [ht]
-	ds = frappe.get_all(hop_thu.DT_HT, filters={"khach": khach}, pluck="name", limit_page_length=0)
+	ds = frappe.get_all(hop_thu.DT_HT, filters={"khach": khach, "kenh": ["!=", chat_rieng.RIENG]}, pluck="name", limit_page_length=0)
 	return list(set(ds) | {ht})
 
 
@@ -503,7 +507,7 @@ def _co_van_don_loi(hts, tu):
 @frappe.whitelist(methods=["POST"])
 def moi_danh_gia(ht=None, cua_hang=None, khoa_gui=None):
 	"""Sales bấm Mời đánh giá Google, chọn cửa hàng: gửi tin mời kèm link đánh giá."""
-	hop_thu._kiem()
+	hop_thu._kiem(ht)
 	if not frappe.db.exists(hop_thu.DT_HT, ht):
 		frappe.throw("Không tìm thấy hội thoại.")
 	khoa = "dg:" + str(khoa_gui or secrets.token_hex(8))[:50]

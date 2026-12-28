@@ -1635,6 +1635,27 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     assert.ok(t.url().startsWith(url+'/web_moi/banh')&&!/gio-hang/.test(t.url()),'Quay lại về danh mục, không ra trang trắng: '+t.url());
     assert.deepEqual(loi,[]); await c.close();
   });
+  await test('F1145 form Sales gửi: checkout y trang web (cờ, dĩa, nĩa, ngày, phí, tổng), bánh Sales không sửa bỏ, không có mục cách trả; link đã gửi mở biên nhận',async()=>{
+    const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh'});
+    await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
+    const loi=[]; const t=await c.newPage(); t.on('pageerror',e=>loi.push(e.message));
+    let goi={ok:1,khoa_gio:1,tieu_de:'Đặt bánh cùng The Vagabond',loi_dan:'',an:[],ten:'Khách Giả',sdt:'0900000111',het_han:'2099-01-01 08:00:00',
+      mon:[{id:'BAWC00139',qty:2,ten:'Bánh giả'}],dia_chi:[]};
+    await t.route('**/api/method/vagabond.form_khach.mo_form*',r=>r.fulfill({contentType:'application/json',body:JSON.stringify({message:goi})}));
+    await t.goto(url+'/web_moi/banh?f=k7m2xq9p'); await t.waitForURL(/gio-hang/);
+    await t.locator('#formGioKhoa').waitFor({state:'visible'});
+    assert.match(await t.locator('.sl-khoa').innerText(),/Số lượng: 2/);
+    assert.deepEqual(await Promise.all(['.nut-bo','.nut-sua','.cart-add','#payList','#checkout .bk'].map(x=>t.locator(x).count())),[0,0,0,0,0]);
+    const chu=await t.locator('#checkout').innerText();
+    for(const x of [/Cờ cắm lời chúc/i,/Dĩa giấy/i,/Nĩa gỗ/i,/Ngày và giờ nhận/i,/Mã ưu đãi/i,/chưa cần thanh toán ở bước này/i])assert.match(chu,x);
+    assert.match(await t.locator('#sum').innerText(),/1.300.000/);
+    assert.match(await t.locator('#btnSend').innerText(),/gửi đơn/i);
+    const rong=await t.evaluate(()=>document.documentElement.scrollWidth); assert.ok(rong<=390,'390 px không tràn: '+rong);
+    goi={ok:0,ly_do:'form_da_gui',den:'/banh/xong/'+'b'.repeat(43)};
+    await t.route(u=>new URL(String(u)).pathname.startsWith('/web_moi/banh/xong/'),r=>r.fulfill({contentType:'text/html',body:'<p>Biên nhận giả</p>'}));
+    await t.goto(url+'/web_moi/banh?f=k7m2xq9q'); await t.waitForURL('**/web_moi/banh/xong/'+'b'.repeat(43));
+    assert.deepEqual(loi,[]); await c.close();
+  });
   await test('F89 v788 Codex #735: nhiều món chưa đặt được thì báo 3 tên đầu và số món còn lại, bấm Xem đủ mới hiện cả danh sách',async()=>{
     const c=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Ho_Chi_Minh'});
     await c.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());

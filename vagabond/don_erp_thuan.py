@@ -84,7 +84,8 @@ def ra_man(o, giao_vn, ds_ch):
 		"ngay": giao_vn.strftime("%Y-%m-%d") if giao_vn else "", "khung_gio": khung_cua(o, giao_vn),
 		"mon": [{"dong": x.get("id"), "ma": x["variation_id"], "ten": x["variation_info"]["name"], "sl": x["quantity"],
 			"gia": x["variation_info"]["retail_price"], "giam": x.get("total_discount") or 0,
-			"anh": (x["variation_info"].get("images") or [""])[0], "qua": 1 if x.get("is_bonus_product") else 0} for x in o.get("items") or []],
+			"anh": (x["variation_info"].get("images") or [""])[0], "qua": 1 if x.get("is_bonus_product") else 0,
+			"qua_may": 1 if x.get("qua_cho") else 0} for x in o.get("items") or []],
 		"phi_giao": int(S.so(o.get("shipping_fee"))), "giam": int(S.so(o.get("total_discount"))), "loi_chuc": o.get("note_print") or "", "ghi_chu": ghi_chu,
 		"the": [x for x in THE_CHON if x in the], "hd": 1 if hd.get("company_tax_id") or hd.get("company_name") else 0, "mst": hd.get("company_tax_id") or "",
 		"ten_cty": hd.get("company_name") or "", "dia_chi_cty": hd.get("company_address") or "", "email_hd": hd.get("company_email") or ""}
@@ -250,6 +251,15 @@ def ly_do_khoa(tt, vd="", hoa_don_ghi_so=0):
 	if tt >= S.TT_DA_GUI or vd in VD_KHOA:
 		return "Đơn đang giao hoặc đã giao, không sửa nội dung nữa."
 	return ""
+
+
+def ly_do_khoa_tra(tt, vd="", hoa_don_ghi_so=0):
+	"""Vì sao không ghi khách đã trả được; rỗng là ghi được. Anh Việt 28/12/2026 chọn "Cho ghi khi đang giao": đơn phân công trước
+	khi có tiền thì Sales vẫn ghi được. Đã giao, đã ghi sổ, đã huỷ thì khoá như sửa đơn."""
+	if tt == S.TT_DA_GUI and vd != "Đã giao":
+		tt = S.TT_XAC_NHAN
+	khoa = ly_do_khoa(tt, "" if vd == "Đang giao" else vd, hoa_don_ghi_so)
+	return "Đơn đã giao, không ghi tiền ở đây nữa. Báo Kế toán." if khoa.startswith("Đơn đang giao") else khoa
 
 
 def loi_doi_tt(tu, sang, ly_do, khoa):

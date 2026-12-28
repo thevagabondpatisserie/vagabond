@@ -54,6 +54,11 @@ LOAI_CACH = {"ck": "Chuyển khoản", "the": "OnePay"}
 TT_DA_THU = "Da thu"
 TT_THIEU = "Thu thieu"
 
+# v1146 (anh Việt 28/12/2026): đơn khách lên qua form Sales gửi: Sales xác nhận xong mới mời thanh toán.
+# Ô vgb_cho_xn của Vagabond Don Web; rỗng là đơn web thường, thanh toán ngay như trước.
+CHO_XN = "Cho xac nhan"
+DA_XN = "Da xac nhan"
+
 # v670: đơn kênh WEBORDER mang mã WO-YYMMDD-5 số (vagabond/ma_don.py); mã giao dịch,
 # nội dung chuyển khoản bỏ gạch thành WO + 11 số. Đơn đặt bánh giữ DW-YYMM-5 số.
 RE_TEN_DW = re.compile(r"^(?:DW-[0-9]{4}-[0-9]{5}|WO-[0-9]{6}-[0-9]{5})$")
@@ -343,6 +348,16 @@ def khoi_bien_nhan(pt, tien, tt_thu, da_thu, cach_thu, huy):
 		"da_thu_chu": dinh_tien(da_thu) if da_thu > 0.5 else "",
 		"cach_thu": NHAN_CACH_THU.get(cach_thu or "", cach_thu or ""),
 	}
+
+
+def khoi_cho_xac_nhan(k, cho_xn):
+	"""Đơn đang chờ Sales xác nhận: biên nhận chưa mời trả, không tài khoản, không mã QR, không nút thẻ. Tiền đã
+	về đủ hay đơn đã huỷ thì giữ nguyên trạng thái đó. THUẦN."""
+	if cho_xn != CHO_XN or (k or {}).get("trang_thai") not in ("cho", "thieu", "tai_quay"):
+		return k
+	k = {x: v for x, v in k.items() if x not in ("ck", "the", "the_tat")}
+	k["trang_thai"] = "cho_xn"
+	return k
 
 
 def so_theo_cach(ds):
