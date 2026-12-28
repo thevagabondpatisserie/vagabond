@@ -153,7 +153,7 @@ def _ket():
 @ca("v1163 (Codex #1157): đơn giao cùng ngày bật mà lập trước giờ bật thì không tính; đơn đặt trước giao từ hôm sau vẫn tính")
 def _moc_giao():
 	def d(ten, giao, lap):
-		return _fr._dict(name=ten, trang_thai="Đang giao", ngay_giao=giao, creation=lap)
+		return _fr._dict(name=ten, trang_thai="Đang giao", ngay_giao=giao, creation=lap, ma_don=ten, khach="Khách giả")
 	ds = [d("truoc", NAY, NAY + " 08:00:00"), d("sau", NAY, NAY + " 14:00:01"), d("dat_truoc", "2026-12-30", "2026-12-20 09:00:00")]
 	with um.patch.object(_fr, "get_all", lambda *a, **k: ds):
 		b = _fr._dict(user="u", nay="2026-12-30")
@@ -178,6 +178,29 @@ def _da_ghi_hai_ca():
 	with um.patch.object(_fr, "get_all", lambda dt, filters=None, **k: hoi.append(filters["lich_ca"]) or ds):
 		x = ht._da_ghi([{"name": "LC-1"}, {"name": "LC-2"}])
 	la("đọc cả hai ca", (hoi, x["nhan_hang"].name, x["giao_hang"].name), ([["in", ["LC-1", "LC-2"]]], "V2", "V3"))
+
+
+@ca("v1163 (Codex #1161): một phiếu thì mở thẳng, nhiều phiếu thì gửi đủ từng phiếu; Thu mua có cả yêu cầu lẫn đơn mua thì chọn được cả hai")
+def _duong_mo():
+	d = [_fr._dict(name="P%d" % i) for i in (1, 2)]
+	la("một", ht._mo("nhap_kho", [ht._dong_mo("Phiếu nhập", d[0])]), {"loai": "nhap_kho", "ma": "P1"})
+	x = ht._mo("nhap_kho", [ht._dong_mo("Phiếu nhập", i, NAY + " 00:00:00", "Kho") for i in d])
+	la("hai", (x["ma"], [i["ma"] for i in x["ds"]], x["ds"][0]), ("", ["P1", "P2"], {"ma": "P1", "ten": "Phiếu nhập P1", "ngay": NAY, "phu": "Kho"}))
+	from vagabond import gom_mua
+	b = _fr._dict(bo_phan="Thu mua - TV", nay=NAY)
+	for mr, po, mong in ((["MR1"], [], {"loai": "gom_mua", "ma": ""}), ([], ["PO1"], {"loai": "don_mua", "ma": "PO1"}), (["MR1"], ["PO1"], ["gom_mua", None])):
+		with um.patch.object(gom_mua, "dong_cho_gom", lambda: [{"phieu": "MR1"}], create=True), um.patch.object(_fr, "get_all", lambda *a, **k: list(mr)), \
+				um.patch.object(ht, "_don_mua_no", lambda **k: list(po)):
+			x = ht._thu_mua(b, TU)
+		la("thu mua %s %s" % (mr, po), [i.get("loai") for i in x["mo"]["ds"]] if x["mo"].get("ds") else x["mo"], mong)
+
+
+@ca("v1163 (Codex #1161): báo Không làm được giữa ca chưa phải kết quả cuối; ghi xong thì là đã chốt")
+def _chot():
+	sau = NAY + " 17:00:00"
+	bao = {"trang_thai": cv.KHONG, "luc_xong": BG, "han_den": BG}
+	la("chưa có, mới báo, đã ghi, việc khác đã ghi", [ht.da_chot(x) for x in ({}, {"a": bao}, {"a": dict(bao, han_den=sau)}, {"a": bao, "b": {"trang_thai": cv.CHUA, "han_den": sau}})],
+		[False, False, True, True])
 
 
 @ca("v1163: điểm lúc Ra ca: xong 10, còn sót 0, xử lý xong trong 24 giờ là Xong muộn 5; không tự bấm Đã xong được")

@@ -36,6 +36,13 @@
   },
   {
     "ma": [
+      "goi_y_giao.py",
+      "join `tabHas Role` h on h.parent = u.name and h.parenttype = 'User' and h.role = 'Shipper'"
+    ],
+    "ly_do": "Chỉ đọc danh sách tài khoản/vai để lọc phạm vi hoặc người nhận thông báo; không ghi Has Role."
+  },
+  {
+    "ma": [
       "hang_tang.py",
       "dong = frappe.get_all(\"Has Role\", filters={\"parenttype\": \"User\", \"role\": [\"in\", sorted(VAI_QL)]},"
     ],

@@ -187,6 +187,22 @@ def _nhac():
 		la("quên Ra ca quá hai giờ", (ht.quet([x.lich], get_datetime("%s 17:00:00" % x.nay)), _viec([x.lich])["nhan_hang"].trang_thai), (1, cv.CHUA))
 
 
+@ca("v1163 thật (Codex #1161): báo Không làm được một việc rồi quên Ra ca: máy vẫn ghi việc còn lại, giữ lý do, lượt sau không ghi lại")
+def _bao_roi_quen():
+	cty, nguon, den, mon, co = _kho_co_hang()
+	if not co:
+		return
+	with _nguoi_lam(ht.KHOA, den) as x:
+		_hang_chuyen(mon, nguon, den, cty)
+		x.cvc["he_thong"]["soan_hang"] = dict(x.cvc["he_thong"]["nhan_hang"], che_do=ht.NHAC)
+		_yeu_cau(mon, den, nguon, 5, cty)
+		frappe.db.set_value(hs_m.DT, x.hs, "nguoi_dung", frappe.session.user, update_modified=False)
+		ht.bao_khong(x.ho, "ht:nhan_hang", "Hàng chưa tới nơi", "%s 14:20:00" % x.nay)
+		tt = lambda: {k: v.trang_thai for k, v in _viec([x.lich]).items()}
+		la("máy ghi việc còn lại", (ht.quet([x.lich], get_datetime("%s 17:00:00" % x.nay)), tt()), (1, {"nhan_hang": cv.KHONG, "soan_hang": cv.CHUA}))
+		la("lượt sau thôi", (ht.quet([x.lich], get_datetime("%s 18:00:00" % x.nay)), tt()), (0, {"nhan_hang": cv.KHONG, "soan_hang": cv.CHUA}))
+
+
 @ca("v1163 thật: bảy nguồn còn lại đọc đúng bảng thật: phiếu của ca hiện ra, xử lý xong thì hết")
 def _nguon():
 	from vagabond import ca_quay, gom_mua, khach_cho
@@ -206,7 +222,12 @@ def _nguon():
 		with patch.object(xuat_kho, "_kho_phu_trach", lambda *a: [kho]), patch.object(frappe, "log_error", lambda *a, **k: loi.append(str(a[0])[-300:])):
 			x = ht.doc(r, {ma: ld[ma]}, toi, luc or get_datetime(frappe.utils.now_datetime()))
 		la("%s đọc không lỗi" % ma, loi, [])
-		return (x.get(ma) or {}).get("con") or []
+		x = x.get(ma) or {}
+		con, mo = x.get("con") or [], x.get("mo") or {}
+		if ma not in ("chot_ket", "khach_cho", "thu_mua"):
+			# Đường mở phải chỉ tới đúng các phiếu đang đếm (Codex #1161).
+			la("%s: đường mở đủ phiếu" % ma, [i["ma"] for i in mo["ds"]] if mo.get("ds") else [i for i in [mo.get("ma")] if i], con)
+		return con
 
 	def treo(ma, ten):
 		return ht.con_treo(ma, [ten])
