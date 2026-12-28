@@ -137,11 +137,11 @@ def quet():
 
 
 def _quet_rieng(bay_gio):
-	"""Chuông của Zalo riêng: chỉ chủ đang khai ở Kết nối kênh, còn vai Sales, chưa tắt công tắc Chat khách."""
-	from vagabond import hop_thu_khach as H, thong_bao
+	"""Chuông của Zalo riêng: chỉ chủ đang khai ở Kết nối kênh, còn mở được Chat tư vấn khách, chưa tắt công tắc Chat khách."""
+	from vagabond import chat_rieng, hop_thu_khach as H, thong_bao
 
 	chu_so = H.cd().get("zcr_chu")
-	if not chu_so or chu_so not in _sales([chu_so]) or _da_tat(chu_so):
+	if not chu_so or not chat_rieng.lam_chu_duoc(chu_so) or _da_tat(chu_so):
 		return 0
 	r = _den_luc(KHOA_RIENG + chu_so, _cho_tu(bay_gio, chu_rieng=chu_so), bay_gio)
 	return (thong_bao.gui(chu_so, *chu(*r, rieng=True), DUONG, TAG_RIENG) or {}).get("gui", 0) if r else 0
@@ -162,17 +162,24 @@ def _quet_chung(bay_gio):
 	return n
 
 
+def _duoc_nhan():
+	"""Người đang đăng nhập có nhận loại thông báo này không: vai Sales, hoặc chủ Zalo riêng chỉ có vai Sales Manager."""
+	from vagabond import chat_rieng, hop_thu_khach as H
+
+	return VAI in frappe.get_roles() or chat_rieng.la_chu(H.cd())
+
+
 @frappe.whitelist()
 def cua_toi():
 	"""Công tắc Chat khách của chính người đang đăng nhập. la_sales = 0 thì màn không vẽ công tắc."""
-	return {"la_sales": 1 if VAI in frappe.get_roles() else 0, "bat": 0 if _da_tat(frappe.session.user) else 1,
+	return {"la_sales": 1 if _duoc_nhan() else 0, "bat": 0 if _da_tat(frappe.session.user) else 1,
 		"cho_phut": CHO_PHUT, "gian_phut": GIAN_PHUT, "gio_tu": GIO_TU, "gio_den": GIO_DEN}
 
 
 @frappe.whitelist(methods=["POST"])
 def dat(bat=1):
 	"""Tắt, bật chuông Chat khách cho chính mình."""
-	if VAI not in frappe.get_roles():
+	if not _duoc_nhan():
 		frappe.throw("Thông báo Chat khách chỉ dành cho vai Sales.", frappe.PermissionError)
 	frappe.defaults.set_user_default(KHOA_TAT, "0" if cint(bat) else "1", user=frappe.session.user)
 	return cua_toi()

@@ -336,7 +336,7 @@ def _chuong():
 		return sorted((a[0], a[1], a[4]) for a in goi)
 
 	cache = types.SimpleNamespace(get_value=kho.get, set_value=kho.__setitem__)
-	with _gia(nguoi="Administrator"), um.patch.object(frappe.db, "sql", sql), um.patch.object(H, "cd", lambda: c), um.patch.object(cc, "now_datetime", lambda: nay), \
+	with _gia(nguoi="Administrator") as bang, um.patch.object(frappe.db, "sql", sql), um.patch.object(H, "cd", lambda: c), um.patch.object(cc, "now_datetime", lambda: nay), \
 			um.patch.object(cc, "get_datetime", lambda x: x if isinstance(x, datetime.datetime) else datetime.datetime.fromisoformat(str(x))), \
 			um.patch.object(frappe, "cache", cache, create=True), um.patch.object(cc, "_sales", lambda chi=None: sorted(sales & set(chi or sales))), \
 			um.patch.object(cc, "_dang_lam", lambda t: {KHAC}), um.patch.object(cc, "_da_tat", lambda u: u in tat), \
@@ -351,7 +351,16 @@ def _chuong():
 		tat.add(CHU)
 		la("chủ tắt công tắc", quet(), [chung])
 		tat.clear(), sales.discard(CHU)
-		la("chủ hết vai Sales hay bị khoá", quet(), [chung])
+		for vai, mong in (("Sales Manager", sorted([chung, rieng])), ("Stock User", [chung])):
+			with um.patch.object(frappe, "get_roles", lambda *a: [vai]):
+				la("chủ chỉ có vai %s (Codex #1132)" % vai, quet(), mong)
+				with um.patch.object(frappe, "session", types.SimpleNamespace(user=CHU, data=None)):
+					la("công tắc của chủ", cc.cua_toi()["la_sales"], 1)
+		with um.patch.object(frappe, "get_roles", lambda *a: ["Sales Manager"]), um.patch.object(frappe, "session", types.SimpleNamespace(user=QT, data=None)):
+			la("quản lý không phải chủ thì không có công tắc", cc.cua_toi()["la_sales"], 0)
+		bang.khoa_user.add(CHU)
+		la("tài khoản chủ bị khoá", quet(), [chung])
+		bang.khoa_user.clear()
 		sales.add(CHU)
 		c["zcr_nhan"] = 0
 		la("kênh tắt nhận", quet(), [chung])

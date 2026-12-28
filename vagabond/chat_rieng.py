@@ -244,11 +244,16 @@ def kin(ham):
 
 # ---------------------------------------------------------------- cài đặt
 
-def kiem_nguoi(u):
-	"""Chủ phải là tài khoản đang dùng và có vai xem Chat tư vấn khách, không thì tin vào mà không ai mở được."""
+def lam_chu_duoc(u):
+	"""Tài khoản đang dùng và có vai xem Chat tư vấn khách. MỘT nguồn cho lúc chọn chủ và lúc rung chuông riêng."""
 	from vagabond.hop_thu_khach import VAI_XEM
 
-	if u and (u in ("Administrator", "Guest") or not frappe.db.exists("User", {"name": u, "enabled": 1}) or not set(VAI_XEM) & set(frappe.get_roles(u))):
+	return bool(u) and u not in ("Administrator", "Guest") and bool(frappe.db.exists("User", {"name": u, "enabled": 1})) and bool(set(VAI_XEM) & set(frappe.get_roles(u)))
+
+
+def kiem_nguoi(u):
+	"""Chủ mà không mở được Chat tư vấn khách thì tin vào không ai đọc được."""
+	if u and not lam_chu_duoc(u):
 		frappe.throw("Tài khoản chủ Zalo riêng phải đang dùng và có vai Sales.")
 
 
