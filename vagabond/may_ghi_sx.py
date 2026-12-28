@@ -143,13 +143,27 @@ def gom_theo_dem(phan, cac_dem, tu_cua):
 RO = 0.3
 
 
+def _so_khop(dung, dich, tran):
+	"""THUẦN: số bánh (tới 0,001) có lượng dùng khớp `dich`; dung(n) không giảm theo n nhưng không tỉ lệ thẳng."""
+	thap, cao = 0.0, float(tran)
+	while cao - thap > 0.0005:
+		giua = (thap + cao) / 2
+		if dung(giua) < dich:
+			thap = giua
+		else:
+			cao = giua
+	return round(cao, 3)
+
+
 def truoc_dem(so, hut, gia, can, nguyen):
-	"""THUẦN: trong `so` bánh, bao nhiêu cái đã làm TRƯỚC một lần đếm kho. Trả (số, phần còn lại có rõ không).
+	"""THUẦN: trong `so` bánh, bao nhiêu cái đã làm TRƯỚC một lần đếm kho. Trả (số chắc làm trước, số chưa rõ);
+	phần còn lại chắc làm sau.
 
 	hut: {khoá: số đếm hụt so với sổ} của nguyên liệu được đếm; gia: {khoá: giá}; can(n): {khoá: số n bánh
 	lấy ở kho}, đã bớt bán thành phẩm có sẵn nên không tỉ lệ thẳng với n. Làm trước lúc đếm thì số đếm hụt
-	phần đã dùng; làm sau thì chưa hụt. Chọn số bánh khiến phần hụt không giải thích được là ít nhất. Hai
-	cách giải thích gần ngang nhau (chênh dưới RO giá trị nguyên liệu) là chưa rõ: để chờ đối chiếu."""
+	phần đã dùng; làm sau thì chưa hụt. Chọn số bánh khiến phần hụt không giải thích được là ít nhất, rồi so
+	với MỌI số bánh khác: cách nào giải thích gần ngang (chênh dưới RO giá trị nguyên liệu của số bánh lệch
+	nhau) thì những bánh nằm giữa hai cách là chưa rõ, để chờ đối chiếu."""
 	nho = {}
 
 	def tri(n):
@@ -165,17 +179,16 @@ def truoc_dem(so, hut, gia, can, nguyen):
 		return sum(gia[k] * tri(n)[k] for k in hut)
 	so = float(so)
 	if gia_tri(so) <= 0:
-		return 0.0, True
+		return 0.0, 0.0
 	if nguyen:
-		buoc = max(1, int(math.ceil(so / 50)))
-		thu = {float(i) for i in range(0, int(so) + 1, buoc)} | {so}
+		# Thử từng bánh, không nhảy bước: lệch một bánh là trừ dư nguyên liệu của bánh đó (Codex #1167).
+		thu = {float(i) for i in range(int(so) + 1)} | {so}
 	else:
 		thu = {round(so * i / 20.0, 3) for i in range(21)} | {so}
-		thu |= {round(min(max(hut[k] / tri(so)[k], 0.0), 1.0) * so, 3) for k in hut if tri(so)[k] > 0}
+		thu |= {_so_khop(lambda n, k=k: tri(n)[k], hut[k], so) for k in hut if tri(so)[k] > 0}
 	n = min(sorted(thu), key=lech)
-	if n > LI and lech(0.0) - lech(n) < RO * gia_tri(n):
-		return 0.0, False
-	return n, so - n <= LI or lech(so) - lech(n) >= RO * (gia_tri(so) - gia_tri(n))
+	ngang = [m for m in thu if m == n or lech(m) - lech(n) < RO * abs(gia_tri(m) - gia_tri(n))]
+	return min(ngang), round(max(ngang) - min(ngang), 6)
 
 
 def chia_da_lam(phan, dat):
@@ -532,7 +545,7 @@ def _so_mot_giay_truoc(luc):
 
 
 def _xet_dem(ma, bom, so, nguyen, nguon, dich, cong_ty, luc, dem):
-	"""Trong `so` bánh, bao nhiêu cái làm trước lần đếm `luc`. Trả (số, phần còn lại có rõ không), None khi
+	"""Trong `so` bánh, bao nhiêu cái làm trước lần đếm `luc`. Trả (số, số chưa rõ), None khi
 	lần đếm đó không đếm nguyên liệu nào của bánh ở đúng kho tiêu hao."""
 	from erpnext.stock.utils import get_stock_balance
 	from vagabond import lo_hang
@@ -688,12 +701,13 @@ def _lam_mot_banh(ma, kho, so, ngay, commit, phan=None):
 			xet = _xet_dem(ma, bom, con, nguyen, nguon, kho, cong_ty, luc, dem[luc]) if con > LI else None
 			if not xet:
 				continue
-			n, ro = xet
+			n, chua_ro = xet
 			d += lam(n, luc)
-			con -= n
-			if not ro:
+			con = round(con - n, 6)
+			if chua_ro > LI:
 				ly_do.append(LD_CHUA_RO % luc.strftime("%H:%M ngày %d/%m"))
-				con = 0
+				# Còn lần đếm sau nữa thì phần chưa rõ làm nhiễu luôn số hụt của lần đó: chờ hết.
+				con = 0 if luc != nhom["ngo"][-1] else round(con - chua_ro, 6)
 		d += lam(con, nhom["sau"])
 		dat += d
 		for hd, sl in chia_da_lam(nhom["phan"], d).items():

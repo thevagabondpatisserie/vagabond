@@ -354,6 +354,15 @@ def _chua_ro():
 	dung("lý do: %r" % kq["chua"], "chưa rõ bánh làm trước hay sau lần đếm" in kq["chua"][(w.tp, w.kho_tp)]["ly_do"])
 
 
+@ca("v1170 ba bánh, đếm hụt một bánh rưỡi: một bánh ghi trước, một bánh ghi sau, bánh chưa rõ để chờ")
+@_sach_may
+def _chua_ro_mot_banh():
+	w, kq, sr = _mot_lan_dem(505, "08:00:00", 3)
+	_soat(w, kq, sr, 2.0, 176.0, -165.0)
+	ly_do = kq["chua"][(w.tp, w.kho_tp)]["ly_do"]
+	dung("nêu lý do: %s" % ly_do, "chưa rõ bánh làm trước hay sau" in ly_do)
+
+
 @ca("v1170 điểm bán đã kiểm kê bánh sau khi bếp đếm: máy không ghi, nêu lý do cho kế toán")
 @_sach_may
 def _da_dem_banh():
