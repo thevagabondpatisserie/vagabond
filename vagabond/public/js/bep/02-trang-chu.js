@@ -391,8 +391,9 @@ async function tcDungHtml(can) {
          anh Việt duyệt mẫu 27/10/2026.
          v709 (#644, anh Việt 02/12/2026): ô Tặng quà khách VIP trở về phân hệ
          Bán hàng, "vì bên đó cần hơn": Sales là người liên hệ khách và lên đơn tặng. */
-      /* v729 Chat tư vấn khách đa kênh (97-hop-thu.js), anh Việt duyệt bản vẽ 07/12/2026. */
-      card('💬', 'Chat tư vấn khách', 'Facebook, Instagram, Zalo, WhatsApp: trả lời khách, lên đơn', htk, 'HTK') +
+      /* v729 Chat tư vấn khách đa kênh (97-hop-thu.js), anh Việt duyệt bản vẽ 07/12/2026.
+         v1143 (anh Việt chốt 28/12/2026): ô tên Madeleine, dòng nhỏ giữ chữ Chat tư vấn khách. */
+      card('💬', 'Madeleine', 'Chat tư vấn khách: Facebook, Instagram, Zalo, WhatsApp, lên đơn', htk, 'HTK') +
       /* v745 (anh Việt 08/12/2026): mọi đơn theo ngày nhận và điểm bán, ngay dưới Chat tư vấn khách. */
       (tcCoBatKy(["QLDT"]) ? card('📒', 'Đơn hàng', 'Mọi đơn của mọi nguồn: phân công giao, gọi xe, thu tiền, sửa đơn', 0, 'QLDT') : '') +
       /* v930 (anh Việt chọn A 21/12/2026): đơn event, tea break lên trên app có chi tiết gói, thôi Pancake. */
@@ -1101,10 +1102,12 @@ function vgbDocNhanHub() {
   var tam = document.createElement('div');
   for (var k in VGB_HUB) {
     var o = VGB_HUB[k];
-    if (!o || o.ten !== undefined) continue;
+    /* v1143: từ v1113 tên ô lấy sẵn ở danh bạ quyền, nên chỉ có tên chưa phải là đã đọc: thiếu mô tả
+       thì ô tìm không ra ô nào theo chữ mô tả (gõ "chat tư vấn" phải ra Madeleine). */
+    if (!o || (o.ten !== undefined && o.mo !== undefined)) continue;
     tam.innerHTML = o.html;
     var e1 = tam.querySelector('.h1'), e2 = tam.querySelector('.h2'), ei = tam.querySelector('.hi');
-    o.ten = e1 ? (e1.textContent || '').trim() : '';
+    if (o.ten === undefined) o.ten = e1 ? (e1.textContent || '').trim() : '';
     o.mo = e2 ? (e2.textContent || '').trim() : '';
     o.ic = ei ? (ei.textContent || '').trim() : '';
   }
@@ -2091,12 +2094,12 @@ function vclMo(x) {
      loai viec he trong, nen ba loai do bat buoc phai bam mo duoc ngay tren
      app. Man Viec can lam ma day nguoi ta sang may tinh thi coi nhu khong
      co man. */
-  if (l === 'nop_quy') return go(function () { nqXem = x.ma; return scrNopQuyXem(); });
+  if (l === 'nop_quy') return go(function () { BNT_TOI = 0; nqXem = x.ma; return scrNopQuyXem(); });
   /* Chi loc san o tim ve dung don do, KHONG mo san phan chi tiet: phan do
      doc chi tiet bang mot loi goi rieng luc nguoi ta bam vao, mo san ma
      chua goi thi no dung mai o cau "Dang doc tung mon". */
   if (l === 'hang_tang') return go(function () {
-    dtgChang = ''; dtgKy = ''; dtgDiem = ''; dtgLoai = ''; dtgTim = x.ma; return scrDuyetTang();
+    dtgChang = ''; dtgKy = ''; dtgDiem = ''; dtgLoai = ''; dtgTim = x.ma; dtgCua = 'DUYETTANG'; return scrDuyetTang();
   });
   /* v641: tệp đối soát tải tay (hay thư không chữ ký) chờ giám đốc duyệt: mở
      thẳng màn chi tiết nguồn, có nút Duyệt và Từ chối. */
@@ -2845,10 +2848,10 @@ function vgbGo(k) {
   if (k === 'TRUKHO') { tkDiem = ''; tkLocChon = 'cho'; return go(scrTruKho); }
   if (k === 'APPTT') return go(scrHoSoTT);
   if (k === 'DSTTNB') return go(scrTTNB);
-  if (k === 'DUYETTANG') { dtgChang = ''; return go(scrDuyetTang); }
-  if (k === 'SOTANG') { dtgChang = 'hoan_tat'; return go(scrDuyetTang); }
+  if (k === 'DUYETTANG') { dtgCua = 'DUYETTANG'; dtgChang = ''; return go(scrDuyetTang); }
+  if (k === 'SOTANG') { dtgCua = 'SOTANG'; dtgChang = 'hoan_tat'; return go(scrDuyetTang); }
   /* v838: quản lý mở từ tin Zalo, chip Chờ quản lý bật sẵn. */
-  if (k === 'DTQ') { dtgChang = 'cho_quan_ly'; dtgDiem = ''; dtgLoai = ''; dtgTim = ''; dtgKy = ''; return go(scrDuyetTang); }
+  if (k === 'DTQ') { dtgCua = 'DTQ'; dtgChang = 'cho_quan_ly'; dtgDiem = ''; dtgLoai = ''; dtgTim = ''; dtgKy = ''; return go(scrDuyetTang); }
   if (k === 'SODU') return go(scrSoDuTraTruoc);
   if (k === 'HDMUA') return go(scrHdMua);
   if (k === 'DCM') return go(scrDoiChieuMua);

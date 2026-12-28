@@ -64,5 +64,28 @@ mutate(sd,'ds','kiem_doc_o("SODU", _quyen)','pass','SODU bỏ cửa danh sách',
 mutate(sd,'xem_hoan_coc','"khach": chuoi(khach)','"khach": "KH-THU"','SODU đọc phiếu khách khác',nn.sodu_them)
 mutate(sd,'so_khach','chi_doc=True','chi_doc=False','SODU lộ tài khoản hoàn',nn.sodu_them)
 mutate(sd,'so_khach','"company": _cong_ty(), "customer": khach','"customer": khach','SODU hoá đơn phân bổ khác công ty',nn.sodu_hoa_don)
+from vagabond.khung.kiem_thu import thu_quyen_cn_tang_quy as ct
+with nn.cua_ban_that():
+    from vagabond import cong_no as cn
+    mutate(cn,'ds_khach_no','kiem_doc_o("CN", _kiem_quyen_cong_no)','pass','CN bỏ cửa',t.tat_ca_cua)
+    mutate(cn,'ds_khach_no','cong_ty=_cong_ty_doc_cn()','cong_ty=None','CN mất công ty',ct.cn_them)
+    mutate(cn,'tai_unc','f.attached_to_name != phieu','False','CN tệp khác phiếu',ct.cn_tep)
+from vagabond import cong_no_ncc as cnpt
+mutate(cnpt,'danh_sach','kiem_doc_o("CNPT", lambda: True)','None','CNPT bỏ cửa',t.tat_ca_cua)
+mutate(cnpt,'_cong_ty_doc_cnpt','if cong_ty and cong_ty != ten:','if False:','CNPT đổi công ty',ct.cnpt_them)
+mutate(cnpt,'tai_unc','not lien_ket','False','CNPT tệp bút toán khác',ct.cnpt_tep)
+from vagabond import hang_tang as ht
+mutate(ht,'ds_so_tang','kiem_doc_o("SOTANG", _quyen_ql)','pass','SOTANG bỏ cửa',t.tat_ca_cua)
+mutate(ht,'ds_duyet_tang','kiem_doc_o("DUYETTANG", _quyen_ql)','pass','DUYETTANG bỏ cửa',t.tat_ca_cua)
+mutate(ht,'_pham_vi_dtq','if duoc_vao("SOTANG") and duoc_vao("DUYETTANG"):','if True:','DTQ đọc lại toàn sổ',ct.tang_dtq)
+mutate(ht,'_tai_anh_tang','f.attached_to_name != name','False','Tặng ảnh khác đơn',ct.tang_anh)
+from vagabond import nop_quy as nq
+mutate(nq,'danh_sach','kiem_doc_o("NQ", _kiem_quyen)','pass','NQ bỏ cửa',t.tat_ca_cua)
+mutate(nq,'danh_sach_bntm','kiem_doc_o("BNTM", lambda: (_kiem_quyen(), True)[1])','None','BNTM bỏ cửa',t.tat_ca_cua)
+mutate(nq,'_pham_vi_quy','if chi_toi:','if False:','BNTM mất người nộp',ct.quy_them)
+mutate(nq,'_noi_dung_anh_quy','f.attached_to_name != ma','False','NQ ảnh khác phiếu',ct.quy_file)
+with nn.cua_ban_that():
+    from vagabond import cong_no as cn
+    mutate(cn,'_sepay_theo_ma_cn','if cong_ty else ""','if False else ""','CN SePay khác công ty',ct.cn_tong_cong_ty)
 print('%d/%d đột biến bắt được' % (sum(ok for _,ok in results),len(results)))
 raise SystemExit(0 if all(ok for _,ok in results) else 1)

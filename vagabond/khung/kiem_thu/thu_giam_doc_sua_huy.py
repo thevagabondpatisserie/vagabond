@@ -163,7 +163,7 @@ def _nq_o_vet():
 
 @ca("v418 chi_tiet nộp quỹ trả về quyền sửa huỷ và cả lý do huỷ")
 def _nq_chi_tiet():
-	than = _ham(_py("nop_quy.py"), "chi_tiet")
+	than = _ham(_py("nop_quy.py"), "_doc_chi_tiet")
 	for o in ('"duoc_sua_huy"', '"ly_do_huy"', '"ten_nguoi_huy"', '"huy_luc"'):
 		dung("trả %s" % o, o in than)
 

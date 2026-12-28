@@ -58,7 +58,8 @@ async function nbTai() {
   if (!conMan()) return;
   nb.bang = kq;
   /* Dò máy in tem của đúng điểm này ngay bây giờ, để lúc bấm in không phải chờ. */
-  inNgamDo(0, (kq.noi_in || {}).diem || '');
+  var diem = (kq.noi_in || {}).diem || '';
+  inNgamDo(0, diem).then(function () { if (conMan() && ((nb.bang || {}).noi_in || {}).diem === diem) nbMayVe(); });
   nbVe();
 }
 
@@ -114,6 +115,39 @@ function nbChipTt(chu, mau) {
   var m = { xanh: '#dcfce7;color:#166534', vang: '#fef3c7;color:#854d0e', do: '#fee2e2;color:#991b1b' }[mau];
   return '<span style="display:inline-flex;align-items:center;font-size:13px;font-weight:700;border-radius:99px;padding:3px 10px;background:' + m + '">' + h(chu) + '</span>';
 }
+/* THUẦN: máy tính đang mở màn này có in được tem của điểm nhận đang chọn không, và phải làm gì.
+   xong, co, may là kết quả dò QZ Tray; ten là máy in tem khớp điểm này. Trả {mau, chu, kho: kho nên đổi sang,
+   qz: mời cài QZ Tray}. Anh Việt 28/12/2026: không bắt cài QZ Tray, chưa có thì in từ hộp thoại trình duyệt. */
+function nbMayIn(noi, xong, co, may, ten, dienThoai) {
+  noi = noi || {};
+  var k = noi.kho_tem || {}, kho = (k.rong || 40) + ' x ' + (k.cao || 30) + 'mm';
+  if (ten) return { mau: 'xanh', chu: 'Máy in tem sẵn sàng: ' + ten };
+  if (!xong) return { mau: 'vang', chu: 'Đang tìm máy in tem trên máy này...' };
+  var khac = co ? (noi.noi_khac || []).filter(function (x) {
+    return may.some(function (t) { return String(t).toLowerCase().indexOf(String(x.manh).toLowerCase()) >= 0; });
+  })[0] : null;
+  if (khac) return { mau: 'vang', chu: 'Máy tính này đang nối máy in tem của ' + shortWh(khac.kho) + ', chưa phải của ' + shortWh(nb.diem) + '.', kho: khac.kho };
+  if (!noi.co_may) return { mau: 'vang', chu: 'Điểm nhận này chưa khai máy in tem. Quản lý khai ở Cài đặt, mục Máy in.' };
+  if (co) return { mau: 'vang', chu: 'Không thấy máy in tem của ' + shortWh(nb.diem) + ' trên máy tính này. Bấm in thì tự chọn máy, khổ ' + kho + '.' };
+  if (dienThoai) return { mau: 'vang', chu: 'Điện thoại không nối máy in tem. Bấm Ghi trước, in sau rồi in trên máy tính.' };
+  return { mau: 'vang', chu: 'Bấm in thì hộp in của trình duyệt hiện ra: chọn máy ' + (noi.may_tem || 'in tem') + ', khổ ' + kho + '.', qz: 1 };
+}
+function nbMayHtml() {
+  var m = nbMayIn((nb.bang || {}).noi_in, IN_QZ.do_roi, IN_QZ.co, IN_QZ.may || [], IN_QZ.do_roi && IN_QZ.co ? inChonMay('tem') : '', /iPhone|iPad|Android/i.test(navigator.userAgent));
+  return '<div class="nbw' + (m.mau === 'xanh' ? ' ok' : '') + '" style="font-size:13px;display:flex;align-items:center;gap:10px' + (m.mau === 'xanh' ? ';color:#134e4a' : '') + '"><span style="flex:1;min-width:0;overflow-wrap:anywhere">' + h(m.chu) +
+    (m.qz ? '<br><a href="https://qz.io/download/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:700;text-decoration:underline">Cài QZ Tray để tem ra thẳng, khỏi hiện hộp in</a>' : '') + '</span>' +
+    (m.kho ? '<button class="btn gh" data-nbdoi="' + h(m.kho) + '" style="width:auto;flex:none;margin:0;padding:0 12px;min-height:44px;font-size:14px">Đổi sang ' + h(shortWh(m.kho)) + '</button>' : '') + '</div>';
+}
+/* Chỉ thay dòng báo, không vẽ lại cả màn: người dùng có thể đang gõ số. */
+function nbMayVe() { var o = document.getElementById('nbMay'); if (o) o.innerHTML = nbMayHtml(); }
+
+/* Ô số gõ ngay trên dòng, kèm đơn vị; chạm vào là chọn cả số để gõ đè. */
+function nbOSo(ten, ma, gt, donVi, nhan) {
+  return '<label class="nbo">' +
+    '<input type="text" inputmode="numeric" data-oso="tien" min="0" ' + ten + '="' + h(ma) + '" aria-label="' + h(nhan) + '" value="' + (gt || '') + '" placeholder="0" onfocus="this.select()" ' +
+    'style="flex:1;width:100%;min-width:0;height:42px;border:0;outline:0;background:transparent;text-align:right;font:inherit;font-size:18px;font-weight:700;padding:0 6px 0 0;margin:0">' +
+    '<span style="flex:none;width:34px;font-size:13px;color:#4b5563">' + donVi + '</span></label>';
+}
 function nbDongKhung(x, phu, chip, phai) {
   return '<div class="nbr" style="align-items:center">' + anhMon(x.hinh) + '<div class="nbt"><div class="n1">' + h(x.ten_banh) + '</div>' +
     '<div style="font-size:13px;color:#4b5563;margin:3px 0 6px">' + h(phu) + '</div>' + chip + '</div>' + phai + '</div>';
@@ -123,9 +157,9 @@ function nbDongCho(c) {
   var phu = c.da_nhan ? 'Đã nhận ' + money(c.da_nhan) + ' trên ' + money(c.so_luong) + ' bánh yêu cầu' :
     coHan ? 'Nên dùng trước ' + dmy(addDays(nbNgayGoi(), c.han_ngay)) : 'Yêu cầu ' + money(c.so_luong) + ' bánh';
   var chip = !coHan ? nbChipTt('Chưa có hạn dùng', 'do') : c.da_nhan ? nbChipTt('Còn thiếu ' + money(c.so_luong - c.da_nhan), 'vang') : nbChipTt('Chờ nhận', 'vang');
-  return nbDongKhung(c, phu, chip, '<div style="flex:none;display:flex;flex-direction:column;gap:6px;align-items:stretch;width:72px">' +
-    '<input class="nt" type="text" inputmode="numeric" data-oso="tien" data-nbso="' + h(c.ma_hang) + '" aria-label="Số bánh nhận, ' + h(c.ten_banh) + '" value="' + (d.so || '') + '" placeholder="0" style="width:72px;height:46px;text-align:center;font-size:18px;font-weight:700;padding:0;margin:0">' +
-    (c.moi_banh_mot_tem ? '' : '<button class="btn gh" data-nbtem="' + h(c.ma_hang) + '" aria-label="Sửa số tem, ' + h(c.ten_banh) + '" style="width:72px;margin:0;padding:0;min-height:44px;font-size:14px">' + money(d.so > 0 ? d.tem : 0) + ' tem</button>') + '</div>');
+  return nbDongKhung(c, phu, chip, '<div style="flex:none;display:flex;flex-direction:column;gap:6px">' +
+    nbOSo('data-nbso', c.ma_hang, d.so, 'bánh', 'Số bánh nhận, ' + c.ten_banh) +
+    (c.moi_banh_mot_tem ? '' : nbOSo('data-nbtem', c.ma_hang, d.tem, 'tem', 'Số tem in, ' + c.ten_banh)) + '</div>');
 }
 function nbDongDa(x) {
   var phu = (x.han_dung ? 'Nên dùng trước ' + dmy(x.han_dung) + ' · ' : '') + 'nhận ' + money(x.tong_nhan) + ' bánh';
@@ -158,7 +192,7 @@ function nbVeTem() {
   var html = nbTab() + '<div class="card" style="padding:6px 14px"><div class="fld" data-a="diem" style="padding-left:0;background:none"><div class="fi">🏬</div>' +
     '<div class="ft"><div class="fl">Điểm nhận</div><div class="fv">' + h(shortWh(b.diem)) + '</div></div><div class="fc">&#8250;</div></div></div>' +
     '<div style="padding:0 14px 12px"><div style="font-size:14px;font-weight:700;margin:0 0 8px">Ngày đóng gói in trên tem</div>' + kmHangChip(goi) + '</div>' +
-    ((b.noi_in || {}).co_may ? '' : '<div class="nbw" style="font-size:13px">Điểm nhận này chưa khai máy in tem. Quản lý khai ở Cài đặt, mục Máy in.</div>') +
+    '<div id="nbMay">' + nbMayHtml() + '</div>' +
     (chot ? '<div class="nbw" style="font-size:13px">Sổ hôm nay đã chốt, chỉ in lại tem được. Cần nhận thêm thì mở lại sổ ở Sổ trong ngày.</div>' : '');
   if (cho.length || da.length) {
     html += dsCongCu(cc);
@@ -185,12 +219,13 @@ function nbVeTem() {
   if (!chot) document.getElementById('nbThem').onclick = nbChonMon;
   dsCongCuNoi(body, cc, function (ho, k) { nb[ho] = k; nbVe(); });
   body.oninput = function (e) {
-    var o = e.target.closest('[data-nbso]'); if (!o) return;
-    var ma = o.dataset.nbso, so = Math.max(0, parseInt(o.value, 10) || 0);
-    nbSua(ma).so = so;
+    var o = e.target.closest('[data-nbso],[data-nbtem]'); if (!o) return;
+    var laTem = o.dataset.nbtem !== undefined, ma = laTem ? o.dataset.nbtem : o.dataset.nbso, so = Math.max(0, parseInt(o.value, 10) || 0);
+    nbSua(ma)[laTem ? 'tem' : 'so'] = so;
+    if (laTem) return nut();
     var c = cho.filter(function (x) { return x.ma_hang === ma; })[0];
     var t = body.querySelector('[data-nbtem="' + ma + '"]');
-    if (c && t) t.textContent = money(nbDangDien(c).tem) + ' tem';
+    if (c && t) t.value = nbDangDien(c).tem || '';
     nut();
   };
   body.onclick = function (e) {
@@ -204,20 +239,11 @@ function nbVeTem() {
       return sheet('Ngày đóng gói', o, nb.goi, function (x) { nb.goi = x.value; nbVe(); });
     }
     if (e.target.closest('[data-nbxoaso]')) { nb.xoaSo = !nb.xoaSo; nb.sua = {}; return nbVe(); }
-    t = e.target.closest('[data-nbtem]');
-    if (t) return nbSuaTem(t.dataset.nbtem);
+    t = e.target.closest('[data-nbdoi]');
+    if (t) return nbDoiDiem(t.dataset.nbdoi);
     t = e.target.closest('[data-nblai]');
     if (t) return nbInLai(t.dataset.nblai);
   };
-}
-
-async function nbSuaTem(ma) {
-  var v = await promptSheet('Số tem cần in cho món này', 'Nhập 0 nếu không cần tem');
-  if (v === null) return;
-  var so = parseInt(v, 10);
-  if (isNaN(so) || so < 0) return toast('Số không hợp lệ');
-  nbSua(ma).tem = so;
-  nbVe();
 }
 
 /* Nút chính: ghi sổ các món vừa nhận rồi in luôn, gồm cả tem của lần ghi trước mà
@@ -381,17 +407,18 @@ function nbVe() {
   var bm = document.getElementById('nbMo'); if (bm) bm.onclick = function () { nbChot(1); };
 }
 
+function nbDoiDiem(kho) { nb.diem = kho; nb.sua = {}; nb.nhom = ''; qdLuu('vgbNhanBanhKho_' + S.user, kho); nbTai(); }
 async function nbChonDiem() {
   var kq = null;
   busy(1);
   try { kq = await api('vagabond.nhan_banh.diem_nhan', {}); } catch (e) { busy(0); return toast(errMsg(e)); }
   busy(0);
   sheet('Điểm nhận', (kq.ds || []).map(function (x) { return { value: x, label: shortWh(x), tim: x }; }),
-    nb.diem, function (o) { nb.diem = o.value; nb.sua = {}; nb.nhom = ''; qdLuu('vgbNhanBanhKho_' + S.user, o.value); nbTai(); }, true);
+    nb.diem, function (o) { nbDoiDiem(o.value); }, true);
 }
 
 async function nbSuaTon(ma, goi) {
-  var v = await promptSheet('Tồn đầu ngày của món này', goi ? String(goi) : 'Nhập số đếm được');
+  var v = await promptSheet('Tồn đầu ngày của món này', 'Nhập số đếm được', 'so', goi);
   if (v === null) return;
   var so = parseInt(v, 10);
   if (isNaN(so) || so < 0) return toast('Số không hợp lệ');
@@ -402,7 +429,7 @@ async function nbSuaTon(ma, goi) {
 }
 
 async function nbSuaDot(ma, dot) {
-  var v = await promptSheet('Số nhận ở đợt ' + dot, 'Nhập 0 để xoá đợt này');
+  var v = await promptSheet('Số nhận ở đợt ' + dot, 'Nhập 0 để xoá đợt này', 'so', (((nb.bang.dong || []).filter(function (x) { return x.ma_hang === ma; })[0] || {}).cac_dot || {})[String(dot)]);
   if (v === null) return;
   var so = parseInt(v, 10);
   if (isNaN(so) || so < 0) return toast('Số không hợp lệ');

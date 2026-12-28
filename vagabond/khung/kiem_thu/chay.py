@@ -852,6 +852,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_cong_thuc_hop_1073,
 	# v1091 in tem hộp bánh lúc nhận bánh (anh Việt chọn 27/12/2026).
 	thu_tem_nhan_banh_1091,
+	# v1136 hỏi số bằng ô số, dòng báo máy in ở Nhận bánh (anh Việt 28/12/2026).
+	thu_hoi_so_1136,
 	thu_dieu_chinh_cong_thuc_1086,
 	thu_tim_theo_hang_1092,
 	# v1101 tách phân hệ Khách hàng và Marketing (anh Việt 27/12/2026).
@@ -862,6 +864,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_quyen_b2b1,
 	thu_quyen_bang_gia_tai_san,
 	thu_quyen_ncc_no,
+	thu_quyen_cn_tang_quy,
 	thu_quyen_gvt_b2b1b,
 	# v1096 web nhận bánh ổ đặt trước tới 31/01, có trần mỗi ngày (anh Việt chọn 27/12/2026).
 	thu_dat_xa_web_1096,
@@ -875,10 +878,14 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_hoa_don_khong_mst_1121,
 	# v1127 Đánh giá Google trong phân hệ Khách hàng (anh Việt chọn 27/12/2026).
 	thu_danh_gia_google_1124,
+	thu_tin_giao_tu_gui_1136,
+	thu_tin_giao_web_1141,
 	# v1128 nối tiền chuyển khoản không mang mã vào đơn ERP (anh Việt 27/12/2026).
 	thu_noi_tien_don_1124,
 	# v1132 máy tự ghi sổ đơn Sales hôm trước đã đủ điều kiện (anh Việt chọn 28/12/2026).
 	thu_don_hom_truoc_1132,
+	# v1143 ô Chat tư vấn khách tên Madeleine (anh Việt chốt 28/12/2026).
+	thu_ten_madeleine_1143,
 )
 
 

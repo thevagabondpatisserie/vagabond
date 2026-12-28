@@ -119,6 +119,7 @@ function appMoi() {
   ].join('\n'), Object.assign(g, { __tin: tin, __mc: mc, __hoi: hoi, __tep: tep }));
   vm.runInContext(require('./tim_chung.js'), g);
   vm.runInContext(doc('01-khung-app.js'), g);
+  require('./nap_quyen_vao_that.cjs')(g, ['Accounts User']);
   vm.runInContext(doc('07-hop-thoai.js'), g);
   var kh = doc('11-khach-ca-hop-dong.js');
   vm.runInContext(doc('15-khuon-danh-sach.js'), g);

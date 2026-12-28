@@ -38,6 +38,8 @@ PHUT_VI_TRI_MOI = 10
 NHAN_NOI_BO = "(Nhân viên giao hàng nội bộ)"
 KENH_NOI_BO = "Shipper nội bộ"
 KENH_HANG_XE = ("Ahamove", "GreenSM", "BE", "Grab", "Lalamove")
+# Đặt xe trên app của hãng, không có link tài xế: Vận đơn Đang giao nghĩa là Sales đã đặt xe (van_don.gan_shipper).
+KENH_TU_DAT = ("BE", "Grab", "Lalamove")
 BUOC = ("Tiệm đã xác nhận đơn", "Đang vận chuyển", "Đã giao")
 CHU_NHAN_TIEM = "Xin hãy nhắn tin cho The Vagabond nếu quý khách cần hỗ trợ về đơn hàng."
 
@@ -199,7 +201,8 @@ def dung_trang(vd, mon, bay_gio, ten_nguoi_giao="", vi_tri=None, ke_tiep=False):
 	da_giao = tt == "Đã giao"
 	roi = vd.get("roi_bep_luc")
 	# Hãng xe: có tài xế (đã gọi xe xong) là đang vận chuyển.
-	dang_chay = not da_giao and (bool(roi) or (hang_xe and bool(vd.get("tracking_url"))))
+	dang_chay = not da_giao and (bool(roi) or (hang_xe and bool(vd.get("tracking_url")))
+		or (kenh in KENH_TU_DAT and tt == "Đang giao"))
 	khung = khung_gio(vd.get("gio_giao"))
 
 	if da_giao:

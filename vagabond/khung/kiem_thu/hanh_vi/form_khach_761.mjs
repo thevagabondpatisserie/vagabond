@@ -170,5 +170,15 @@ await ca('máy chủ báo địa chỉ trong sổ không còn: giữ form, khác
   la('chọn lại rồi gửi được', (await k.submitOrder()).buoc, 'xong');
 });
 
+await ca('link ngắn tám ký tự (v1082, /dat-banh/<mã>): trang hỏi máy chủ, không tự báo link không đúng', async () => {
+  let k;
+  const NGAN = 'k7m2xq9p';
+  const {mt, vet} = moiTruong({'vagabond.form_khach.mo_form': () => MO(k)});
+  k = taoKho(mt);
+  const f = await k.napForm(NGAN);
+  la('hỏi máy chủ đúng mã', vet.filter(x => x[1] === 'vagabond.form_khach.mo_form').map(x => x[2]), [{ma: NGAN}]);
+  dung('mở được form', f.ok && k.dangForm() && !f.loi);
+});
+
 console.log('form_khach_761: ' + dat + ' đạt, ' + hong + ' hỏng');
 if (hong) { console.log(loi.join('\n')); process.exit(1); }

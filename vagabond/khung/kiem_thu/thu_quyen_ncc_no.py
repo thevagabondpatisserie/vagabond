@@ -181,7 +181,14 @@ def cua_ban_that():
     for n in ast.parse(src).body:
         if isinstance(n,ast.Assign) and any(isinstance(v,ast.Name) and v.id in wanted for v in n.targets) or isinstance(n,ast.FunctionDef) and n.name in wanted:
             exec(ast.get_source_segment(src,n),mod.__dict__)
-    with patch.dict(sys.modules,{'vagabond.ban_hang':mod}):yield
+    # Chỉ trả lại đúng mô đun giả. patch.dict(sys.modules) khôi phục cả bảng,
+    # làm mất các mô đun vừa nạp và khiến ca đột biến chạy nhầm bản nguồn.
+    old=sys.modules.get('vagabond.ban_hang')
+    sys.modules['vagabond.ban_hang']=mod
+    try:yield
+    finally:
+        if old is None:sys.modules.pop('vagabond.ban_hang',None)
+        else:sys.modules['vagabond.ban_hang']=old
 
 
 @contextmanager
@@ -264,103 +271,6 @@ def sodu_thu():
         with patch.object(h,'chi_tiet',return_value={'cu':1}) as old:
             with _world(scope=CU_12,roles=['Sales User']):assert t.xem_hoan_coc('KH-THU','HC-THU')=={'cu':1}
             old.assert_called_once_with('HC-THU')
-
-
-def thu_tach_cua(mod, fn, cell, old_guard, core):
-    """Biên dịch thân thật thành lõi và cửa cố định, chỉ trong bộ nhớ ca thử."""
-    from vagabond import quyen_vao as q
-    src=Path(mod.__file__).read_text()
-    node=next(n for n in ast.parse(src).body if isinstance(n,ast.FunctionDef) and n.name==fn)
-    body=ast.get_source_segment(src,node).replace('def '+fn+'(', 'def '+core+'(',1)
-    body=body.replace(old_guard,'',1)
-    trial=dict(mod.__dict__,kiem_doc_o=q.kiem_doc_o)
-    exec(body,trial)
-    exec('def '+fn+'(*args, **kwargs):\n    kiem_doc_o('+repr(cell)+', _kiem_quyen_cong_no)\n    return '+core+'(*args, **kwargs)\n',trial)
-    return trial
-
-
-@ca('B2b thử CN thật: gác ô và tách lõi đọc được nhưng tổng còn gộp hai công ty, chưa công bố')
-@cua_ban_that()
-def cn_thu_pham_vi():
-    from vagabond import cong_no as c, thu_tien as tt, quyen_vao as q
-    trial=thu_tach_cua(c,'ds_khach_no','CN','\t_kiem_quyen_cong_no()\n','_doc_khach_no')
-    def read(dt,**kw):
-        if dt!='Sales Invoice':return []
-        rows=[Row(name='HD-A',customer='KH-THU',customer_name='Khách thử',posting_date='2026-12-01',
-            grand_total=100,outstanding_amount=100,vgb_pt_thanh_toan='Công nợ',company='Công ty A'),
-            Row(name='HD-B',customer='KH-THU',customer_name='Khách thử',posting_date='2026-12-01',
-            grand_total=200,outstanding_amount=200,vgb_pt_thanh_toan='Công nợ',company='Công ty B')]
-        loc=kw.get('filters',{})
-        return [r for r in rows if not loc.get('company') or r.company==loc['company']]
-    with _world(['CN'],scope=['CN']),patch.object(frappe,'get_all',side_effect=read),patch.object(frappe.db,'sql',return_value=[]),patch.object(tt,'bang_dong_cua',return_value={}),patch.object(tt,'si_co_dong_cong_no',return_value=[]),patch.object(tt,'phieu_thu_nhap',return_value=[]):
-        got=trial['ds_khach_no']()
-        assert got['tong']==300 and [d['name'] for d in got['khach'][0]['hd']]==['HD-A','HD-B']
-        # Chỉ có ô đọc thì cửa thử đã mở, nhưng lõi còn mất ranh giới pháp nhân.
-        # Bộ trường TRUONG_NO cũng không trả company để lọc an toàn sau cộng.
-        assert 'company' not in c.TRUONG_NO
-        bi_chan(c.tao_phieu,khach='KH-THU',hoa_don=['HD-A'])
-    with _world(scope=['CN'],roles=['Sales Manager']),patch.object(frappe,'get_all',side_effect=AssertionError('đọc khi thu')):
-        bi_chan(trial['ds_khach_no'])
-    assert 'CN' not in q.O_THU_DUOC
-
-
-@ca('B2b thử CN tab tiền về thật: cửa mở nhưng còn trả URL UNC gốc, chưa an toàn cho người thêm ô')
-@cua_ban_that()
-def cn_thu_tep():
-    from vagabond import cong_no as c, thu_tien as tt
-    trial=thu_tach_cua(c,'ds_tien_da_ve','CN','\t_kiem_quyen_cong_no()\n','_doc_tien_da_ve')
-    receipt=dict(pe='PE-THU',hd=[('HD-THU',100)],da_xac_minh=1,tien=100,ly_do='',ten_khach='Khách thử',
-        ngay_ve='2026-12-01',ma_gd='GD-THU',so_tep=1,tep_unc=['/private/files/unc-thu.pdf'])
-    with _world(['CN'],scope=['CN']),patch.object(tt,'phieu_thu_nhap',return_value=[receipt]),patch.object(tt,'si_co_dong_cong_no',return_value=[]),patch.object(frappe,'get_all',return_value=[Row(name='HD-THU',customer_name='Khách thử',vgb_pt_thanh_toan='Công nợ',posting_date='2026-12-01')]):
-        got=trial['ds_tien_da_ve']()
-        assert got['dong'][0]['tep_unc']==['/private/files/unc-thu.pdf']
-        assert got['ke_toan']==0
-
-
-@ca('B2b thử CNPT thật: lõi theo công ty đọc được nhưng danh sách còn URL UNC gốc, chưa công bố')
-def cnpt_thu_cua():
-    from vagabond import cong_no_ncc as c, quyen_vao as q, du_chi
-    src=Path(c.__file__).read_text()
-    trial=dict(c.__dict__,kiem_doc_o=q.kiem_doc_o,_kiem_cu=c.chon_cong_ty)
-    # Thử tách quyền mua khỏi bộ chọn công ty và đọc theo công ty cố định.
-    # Dùng get_all chỉ bên trong lõi thử, không nới get_list của sản phẩm.
-    for name in ('_doc','_ket_qua','danh_sach'):
-        node=next(n for n in ast.parse(src).body if isinstance(n,ast.FunctionDef) and n.name==name)
-        body=ast.get_source_segment(src,node)
-        if name=='_doc':body=body.replace('frappe.get_list(', 'frappe.get_all(')
-        if name=='danh_sach':body=body.replace('def danh_sach(', 'def _doc_ds(')
-        exec(body,trial)
-    def company(cong_ty=None):
-        if cong_ty not in (None,'Công ty A'):frappe.throw('Khác công ty.',frappe.PermissionError)
-        co=Row(name='Công ty A',default_currency='VND');return [co],co
-    trial['chon_cong_ty']=company
-    trial['_nhan_tk']=lambda tk:tk
-    exec('def danh_sach(**loc):\n    kiem_doc_o("CNPT", lambda: _kiem_cu())\n    return _doc_ds(**loc)\n',trial)
-    def read(dt,**kw):
-        if dt=='Purchase Invoice':
-            assert kw['filters']['company']=='Công ty A'
-            return [Row(name='PI-THU',company='Công ty A',supplier='NCC-THU',supplier_name='Nhà thử',
-                posting_date='2026-12-01',due_date='2026-12-31',grand_total=100,outstanding_amount=100,
-                currency='VND',credit_to='331-THU')]
-        if dt=='Supplier':return [Row(name='NCC-THU',supplier_group='Nhóm thử')]
-        if dt=='Account':return [('331-THU','VND')]
-        if dt=='File':return [Row(attached_to_name='JE-THU',file_url='/private/files/unc-thu.pdf')]
-        return []
-    def sql(text,args,**kw):
-        if 'sum(a.debit_in_account_currency)' in text:
-            return [('PI-THU','JE-THU',100,'thu@example.invalid','2026-12-01','2026-12-01',c.DAU_TRUOC_ERP+'Thử')]
-        return []
-    with _world(['CNPT'],scope=['CNPT']),patch.object(frappe,'get_all',side_effect=read),patch.object(frappe.db,'sql',side_effect=sql),patch.object(frappe.utils,'get_fullname',return_value='Người thử',create=True),patch.object(du_chi,'gan_han_du_tinh',return_value=None):
-        got=trial['danh_sach']()
-        assert got['cong_ty']=='Công ty A' and got['so_hd']==1 and not got['ke_toan']
-        # Đã tách công ty và cờ ghi, nhưng URL chưa kiểm lại phiếu ở lúc tải.
-        assert got['dong'][0]['cho_duyet'][0]['unc']==['/private/files/unc-thu.pdf']
-        bi_chan(trial['danh_sach'],cong_ty='Công ty B')
-        bi_chan(c.lap_truoc_erp,'PI-THU',100,'2026-12-01')
-        bi_chan(c.duyet_truoc_erp,'JE-THU')
-    with _world(scope=['CNPT']),patch.object(frappe,'get_all',side_effect=AssertionError('đọc khi bị thu')):
-        bi_chan(trial['danh_sach'])
-    assert 'CNPT' not in q.O_THU_DUOC
 
 
 @ca('B2b ba ô mới dùng cửa thật: chưa bật hoặc bản cũ chỉ thêm một SQL dấu mỗi yêu cầu')

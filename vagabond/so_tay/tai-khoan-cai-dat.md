@@ -1062,20 +1062,20 @@ Từ khoá: cài đặt trợ lý, khoá API, API key, Anthropic, hạn mức, l
 - Mô hình đang dùng bị Anthropic ngừng thì hệ thống tự chuyển sang bản mới nhất cùng dòng, AI vẫn chạy, và màn này hiện khung vàng cảnh báo. Chọn lại mô hình rồi lưu là tắt cảnh báo.
 - Trợ lý trong app mở cho quản lý. Nhân viên hỏi qua bot Zalo, bật ở khung Bot Zalo trên màn này.
 
-## Nối tin Facebook, Instagram, Zalo vào Chat tư vấn khách
-Từ khoá: nối kênh, webhook, đăng ký nhận tin Trang, Instagram, Messenger, Zalo OA, OA Secret Key, token nhắn tin
+## Nối tin Facebook, Instagram, Zalo vào Madeleine
+Từ khoá: nối kênh, webhook, đăng ký nhận tin Trang, Instagram, Messenger, Zalo OA, OA Secret Key, token nhắn tin, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Quản trị hệ thống | Chat tư vấn khách, bánh răng, mục Kết nối kênh | [[Lưu kết nối]], [[Đăng ký nhận tin Trang]] |
+| Quản trị hệ thống | Madeleine, bánh răng, mục Kết nối kênh | [[Lưu kết nối]], [[Đăng ký nhận tin Trang]] |
 
 **Các bước**
 1. Facebook, Instagram: tạo lại token người dùng hệ thống Vagabond ERP, tích thêm pages_messaging, pages_manage_metadata, instagram_manage_messages; dán vào Cài đặt lõi và API.
-2. Mở Chat tư vấn khách, bấm bánh răng, kéo xuống mục Kết nối kênh. Gõ Verify token và App Secret, bấm [[Lưu kết nối]].
+2. Mở Madeleine, bấm bánh răng, kéo xuống mục Kết nối kênh. Gõ Verify token và App Secret, bấm [[Lưu kết nối]].
 3. Trên Meta for Developers, thẻ Cài đặt API Messenger và thẻ Cài đặt Instagram: dán URL gọi lại và Verify token như ở bước 2.
 4. Bấm [[Đăng ký nhận tin Trang]].
 5. Zalo: dán OA Secret Key vào Cài đặt lõi và API, ô Khoá bí mật OA (OA Secret Key).
-6. Ở mục Kết nối kênh: bật Chat tư vấn khách, bật Nhận và Trả lời của từng kênh, bấm [[Lưu kết nối]].
+6. Ở mục Kết nối kênh: bật Madeleine, bật Nhận và Trả lời của từng kênh, bấm [[Lưu kết nối]].
    Lưu cài đặt cũng lưu công tắc này.
 7. Nhắn thử vào OA: dòng "Tin Zalo gửi về" ở mục Kết nối kênh phải là Nhận được.
 
@@ -1094,12 +1094,12 @@ Từ khoá: Pancake còn giữ, chưa gửi được Instagram, sót tin Instagr
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, Quản trị hệ thống | Chat tư vấn khách | [[Đăng ký nhận tin Trang]] |
+| Sales, Quản trị hệ thống | Madeleine | [[Đăng ký nhận tin Trang]] |
 
 **Các bước**
 1. Quản trị hệ thống: trên Meta for Developers, mục Webhooks, đối tượng Instagram và Page, bật cả messages, standby và messaging_seen (khách đã xem).
-2. Mở Chat tư vấn khách, bấm bánh răng, mục Kết nối kênh, bấm [[Đăng ký nhận tin Trang]].
-3. Từ đó tin của khách đang nhắn dở trên Pancake vẫn vào Chat tư vấn khách.
+2. Mở Madeleine, bấm bánh răng, mục Kết nối kênh, bấm [[Đăng ký nhận tin Trang]].
+3. Từ đó tin của khách đang nhắn dở trên Pancake vẫn vào Madeleine.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -1111,7 +1111,7 @@ Từ khoá: bỏ Pancake, công tắc chuyển đơn, ngày chuyển, sổ đơn
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Quản trị hệ thống | Chat tư vấn khách, bánh răng, Kết nối kênh | [[Lưu kết nối]] |
+| Quản trị hệ thống | Madeleine, bánh răng, Kết nối kênh | [[Lưu kết nối]] |
 
 **Các bước**
 1. Bật "Bỏ Pancake, lên đơn trong ERP". Chọn ngày bắt đầu, để trống là chuyển ngay khi lưu.
@@ -1130,13 +1130,13 @@ Từ khoá: Pancake, Meta, nguồn tin, tin nhắn Pancake, mã truy cập trang
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Quản trị hệ thống | Chat tư vấn khách, bánh răng, mục Kết nối kênh | [[Lưu kết nối]], [[Thử kết nối Pancake]] |
+| Quản trị hệ thống | Madeleine, bánh răng, mục Kết nối kênh | [[Lưu kết nối]], [[Thử kết nối Pancake]] |
 
 Chọn riêng cho từng kênh.
 
 **Các bước**
 1. Pancake: mở trang, vào Cài đặt trang, Công cụ, ô Public API access token: Tạo Token rồi Sao chép. Mỗi trang một mã. Cần quyền quản trị trang.
-2. Hệ thống: Chat tư vấn khách, bánh răng, mục Kết nối kênh. Ở "Facebook lấy tin từ" (hoặc Instagram) chọn Pancake. TikTok chỉ có Pancake, không phải chọn.
+2. Hệ thống: Madeleine, bánh răng, mục Kết nối kênh. Ở "Facebook lấy tin từ" (hoặc Instagram) chọn Pancake. TikTok chỉ có Pancake, không phải chọn.
 3. Điền Mã trang trên Pancake (Instagram có igo_, TikTok có ttm_ đứng trước), dán Mã truy cập trang, bấm [[Lưu kết nối]].
 4. Bấm [[Thử kết nối Pancake]]: máy báo số hội thoại trong 24 giờ qua.
 5. Bật Nhận (và Trả lời) của kênh, bấm [[Lưu kết nối]]. Tin mới vào sau vài phút, mở màn chat thì nhanh hơn.

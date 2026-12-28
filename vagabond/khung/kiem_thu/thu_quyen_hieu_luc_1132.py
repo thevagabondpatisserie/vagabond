@@ -233,6 +233,25 @@ def cua():
                 assert v.duoc_vao('CRMCD')
 
 
+@ca('PR 1125 hai người bấm Áp dụng cùng lúc: người chờ khóa phải đọc lại bản người trước vừa lưu, không dùng số liệu trước lúc chờ')
+def cho_khoa_doc_moi():
+    import frappe
+    with may() as (q,s,c,r,n):
+        p=q.xem_truoc();cu={'value':s['value'],'events':deepcopy(s['events'])}
+        q.ap_dung(1,0,p['ma_xem'],'khoa-bam-nguoi-1');c.run()
+        goc=frappe.db.sql
+        def sql(query,args):
+            ket=goc(query,args)
+            if 'get_lock' in query and 'release' not in query:
+                s.update(value=cu['value'],events=deepcopy(cu['events']))  # Đang nhìn ảnh cũ mở lúc chờ.
+            return ket
+        with patch.object(frappe.db,'sql',sql):
+            try:q.ap_dung(1,0,p['ma_xem'],'khoa-bam-nguoi-2')
+            except Exception as e:assert 'Xem lại' in str(e),e
+            else:raise AssertionError('hai lượt cùng áp dụng')
+        assert len(s['events'])==1
+
+
 @ca('B3a khóa bận không ghi; nhả sau rollback; lỗi ghi không để memo bản mới')
 def khoa_va_loi():
     import frappe
