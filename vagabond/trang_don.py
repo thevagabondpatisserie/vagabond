@@ -215,5 +215,5 @@ def xem(ma):
 	ra.update(hanh=hanh, ten_khach=(yc or {}).get("ten_khach") or p.get("ten") or "",
 		tinh_trang="Da thanh toan" if hanh["man"] == "hanh" else "Cho thanh toan")
 	ra["diem"] = None if huy else diem_don.cho_trang(d, da_tra, hanh["het_han"])
-	ra["don"] = dict(thanh_toan.mon_cua(p), noi_nhan=_noi_nhan(p), khung_gio=G.khung_gio(p.get("khung_gio")).replace("khung giờ ", ""))
+	ra["don"] = dict(thanh_toan.them_qua(thanh_toan.mon_cua(p), d.ma_don), noi_nhan=_noi_nhan(p), khung_gio=G.khung_gio(p.get("khung_gio")).replace("khung giờ ", ""))
 	return ra

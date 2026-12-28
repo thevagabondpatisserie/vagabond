@@ -190,6 +190,11 @@ html.ui-b .hd-luoi .hd-chip.hd-do.on{background:#d93a2f;border-color:#d93a2f;col
 .lcg-c{display:contents}
 #vgb .posc.lcg-n,.sh .posc.lcg-n,html.ui-b .posc.lcg-n{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;max-width:260px;padding:0 12px!important;border:1.5px solid #d7dce5;border-radius:999px;background:#fff;color:#374151;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap!important}
 #vgb .posc.lcg-n.posc-on,.sh .posc.lcg-n.posc-on{background:#0d9488;border-color:#0d9488;color:#fff;font-weight:800}
+.posc.lcg-x{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 12px!important;border:1.5px solid #f0b4a8!important;border-radius:999px;background:#fff!important;color:#b42318!important;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap!important}
+/* v1163: dấu X xoá chữ trong mọi ô tìm (oTimPhai, oTimBam phần 15 nhận đúng các ô này). */
+:root{--o-x:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475467' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E")}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+input:is([data-otim],[type=search],[placeholder*="Tìm"],[placeholder*="tìm"],[placeholder^="Gõ tên"],[id$="Tim"])[placeholder]:not(:placeholder-shown):not([data-oso]):not([data-cdtim]):not(:disabled):not(:read-only){padding-right:44px!important;background-image:var(--o-kinh,none),var(--o-x)!important;background-repeat:no-repeat!important;background-position:14px center,right 13px center!important;background-size:20px 20px,18px 18px!important}
 .lcg-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lcg-m{flex:none;transition:transform .15s}
 .lcg-n[aria-expanded=true]{outline:2px solid #0B7C93;outline-offset:-2px}
@@ -1197,7 +1202,12 @@ async function phienDaMat() {
     return !j.message || j.message === 'Guest';
   } catch (e) { return false; }
 }
+var VGB_DANG_GOI = 0; /* số lượt hỏi máy chủ đang chờ trả lời (nút Bỏ lọc, phần 15) */
 async function api(method, args) {
+  VGB_DANG_GOI++;
+  try { return await apiGoi(method, args); } finally { VGB_DANG_GOI--; }
+}
+async function apiGoi(method, args) {
   try { return await rawCall(method, args); }
   catch (e) {
     if (e && e.exc_type === 'CSRFTokenError') {

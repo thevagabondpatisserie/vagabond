@@ -13,6 +13,11 @@
   "cb1",
   "tong_don",
   "da_nhan",
+  "tra_khac",
+  "tra_khac_chu",
+  "tra_khac_xong",
+  "tra_khac_vet",
+  "ck_xong",
   "ngay_dat",
   "ngay_giao",
   "sec_tt",
@@ -66,6 +71,37 @@
    "fieldtype": "Currency",
    "in_list_view": 1,
    "label": "Khach da chuyen"
+  },
+  {
+   "fieldname": "tra_khac",
+   "fieldtype": "Currency",
+   "label": "Trả cách khác (thẻ, tiền mặt)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tra_khac_chu",
+   "fieldtype": "Data",
+   "label": "Cách trả khác",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tra_khac_xong",
+   "fieldtype": "Currency",
+   "label": "Đã hoàn phần trả cách khác",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tra_khac_vet",
+   "fieldtype": "Small Text",
+   "label": "Ai ghi đã hoàn phần trả cách khác",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "ck_xong",
+   "fieldtype": "Check",
+   "label": "Phần chuyển khoản không còn phải hoàn",
+   "read_only": 1
   },
   {
    "fieldname": "ngay_dat",
@@ -137,7 +173,7 @@
   }
  ],
  "links": [],
- "modified": "2026-08-21 18:00:00.000000",
+ "modified": "2026-12-28 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Don Huy",

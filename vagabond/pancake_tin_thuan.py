@@ -26,8 +26,10 @@ import html
 import re
 from urllib.parse import quote
 
-KENH = ("facebook", "instagram", "tiktok", "zalo_cn")
-TEN = {"facebook": "Facebook", "instagram": "Instagram", "tiktok": "TikTok", "zalo_cn": "Zalo cá nhân"}
+# v1144: Zalo riêng của một nhân viên, chỉ người đó xem được. Luật khoá ở chat_rieng.py.
+RIENG = "zalo_rieng"
+KENH = ("facebook", "instagram", "tiktok", "zalo_cn", RIENG)
+TEN = {"facebook": "Facebook", "instagram": "Instagram", "tiktok": "TikTok", "zalo_cn": "Zalo cá nhân", RIENG: "Zalo riêng"}
 NGUON = ("Meta", "Pancake")
 # Tên ô trên Vagabond Cai Dat Hop Thu của từng kênh.
 O = {
@@ -36,6 +38,7 @@ O = {
 	# TikTok không có đường Meta nên không có ô nguồn: luôn là Pancake.
 	"tiktok": {"nguon": "", "trang": "pc_tt_trang", "ma": "pc_tt_ma", "tu": "pc_tt_tu", "moc": "pc_tt_moc", "bat": ("tt_nhan", "tt_gui")},
 	"zalo_cn": {"nguon": "", "trang": "pc_zcn_trang", "ma": "pc_zcn_ma", "tu": "pc_zcn_tu", "moc": "pc_zcn_moc", "bat": ("zcn_nhan", "zcn_gui")},
+	RIENG: {"nguon": "", "trang": "pc_zcr_trang", "ma": "pc_zcr_ma", "tu": "pc_zcr_tu", "moc": "pc_zcr_moc", "bat": ("zcr_nhan", "zcr_gui")},
 }
 O_NGUON = tuple(O[k]["nguon"] for k in KENH if O[k]["nguon"])
 O_TRANG = tuple(O[k]["trang"] for k in KENH)
@@ -65,8 +68,8 @@ def loi_trang(o, chu):
 	"""Câu lỗi của ô mã trang, rỗng nếu đúng dạng. o: tên ô."""
 	if o == O["tiktok"]["trang"]:
 		return "" if RE_TRANG_TT.match(chu) else "Mã trang TikTok trên Pancake bắt đầu bằng ttm_, chép nguyên từ địa chỉ trang Pancake."
-	if o == O["zalo_cn"]["trang"]:
-		return "" if RE_TRANG_ZCN.match(chu) else "Mã trang Zalo cá nhân trên Pancake gồm pzl_ và dãy số, chép nguyên từ địa chỉ trang Pancake."
+	if o in (O["zalo_cn"]["trang"], O[RIENG]["trang"]):
+		return "" if RE_TRANG_ZCN.match(chu) else "Mã trang Zalo trên Pancake gồm pzl_ và dãy số, chép nguyên từ địa chỉ trang Pancake."
 	return "" if RE_TRANG.match(chu) else "Mã trang trên Pancake chỉ gồm chữ số (Instagram có igo_ đứng trước)."
 
 
@@ -191,8 +194,9 @@ def ma_nhom(ht):
 
 def bo_hoi_thoai(kenh, ht, trang):
 	"""Zalo cá nhân: nhận hội thoại CHẮC là với một người, hoặc chắc là một nhóm chat (anh Việt 26/12/2026: "Nhóm chat cũng
-	phải vào"). Cuộc nhắn với chính mình và khuôn lạ (Pancake đổi cách ghi, không rõ người hay nhóm) thì bỏ."""
-	if kenh != "zalo_cn" or ma_nhom(ht):
+	phải vào"). Cuộc nhắn với chính mình và khuôn lạ (Pancake đổi cách ghi, không rõ người hay nhóm) thì bỏ.
+	Zalo riêng cũng nhận nhóm (anh Việt 28/12/2026: "nhóm chat cũng cho vào luôn"), vẫn chỉ chủ số Zalo xem được."""
+	if kenh not in ("zalo_cn", RIENG) or ma_nhom(ht):
 		return False
 	ht = ht or {}
 	tu = ht.get("from") if isinstance(ht.get("from"), dict) else {}
@@ -341,13 +345,18 @@ def doc_tin(kenh, trang, ht, ds_tin, tu_giay):
 
 def kiem_nguon(c, thay):
 	"""Câu lỗi khi một kênh chọn Pancake mà thiếu mã trang hoặc mã truy cập. c: đọc giá trị
-	SAU khi ghi (hàm lấy theo tên ô). TikTok, Zalo cá nhân không có ô nguồn: xét khi bật Nhận hoặc Trả lời."""
+	SAU khi ghi (hàm lấy theo tên ô). TikTok, Zalo không có ô nguồn: xét khi bật Nhận hoặc Trả lời."""
 	loi = []
+	rieng = c(O[RIENG]["trang"])
+	if rieng and rieng == c(O["zalo_cn"]["trang"]):
+		loi.append("Zalo cá nhân và Zalo riêng đang khai cùng một Mã trang. Mỗi số Zalo chỉ khai ở một kênh.")
 	for k, ten in TEN.items():
 		o = O[k]
 		dung = str(c(o["nguon"]) or "") == "Pancake" if o["nguon"] else any(str(c(x) or 0) == "1" for x in o["bat"])
 		if dung and not (c(o["trang"]) and c(o["ma"])):
 			loi.append("%s nhận tin từ Pancake cần đủ Mã trang và Mã truy cập trang của Pancake." % ten)
+		if dung and k == RIENG and not c("zcr_chu"):
+			loi.append("Zalo riêng cần chọn chủ số Zalo trước khi bật.")
 	return loi
 
 

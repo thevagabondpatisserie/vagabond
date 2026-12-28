@@ -154,7 +154,7 @@ function dsvnDaiTienDo(ht, dem) {
     '<div style="display:flex;gap:6px;margin-top:8px">' + so.map(function (n, i) {
       var mau = !n ? DSVN_MAU_BUOC.x : (i < 4 ? DSVN_MAU_BUOC.d : DSVN_MAU_BUOC.v);
       var chon = String(DSVN.buoc) === String(i + 1);
-      return '<div data-dsvnbuoc="' + (i + 1) + '" style="flex:1;min-width:0;background:' + (chon ? '#e1f8fc' : '#f5f7fa') +
+      return '<div data-dsvnbuoc="' + (i + 1) + '"' + (chon ? ' data-oloc="1"' : '') + ' style="flex:1;min-width:0;background:' + (chon ? '#e1f8fc' : '#f5f7fa') +
         ';border-radius:10px;padding:7px 2px;text-align:center;cursor:pointer;min-height:44px;' + (chon ? 'outline:2px solid #08788e;' : '') + '">' +
         '<span style="display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:11px;font-weight:700;background:' +
         mau[0] + ';color:' + mau[1] + '">' + (n ? (i + 1) : '✓') + '</span>' +
@@ -433,7 +433,8 @@ function dsvnCongCu(kq) {
         ds: (kq.vendor || []).map(function (v) { return { k: v, ten: v.length > 16 ? v.slice(0, 15) + '…' : v }; }) }
     ],
     ky: { chon: DSVN.ky, tu: DSVN.tu, den: DSVN.den },
-    tim: { gt: DSVN.tim, goiY: 'Tìm nguồn, tên tệp, mã nguồn...' }
+    tim: { gt: DSVN.tim, goiY: 'Tìm nguồn, tên tệp, mã nguồn...' },
+    boHien: !!DSVN.buoc
   };
 }
 

@@ -833,7 +833,7 @@ async function kmSheetDenBu() {
       box.innerHTML = html; return;
     }
     html += nhan('ĐƠN GẶP SỰ CỐ') +
-      '<div style="display:flex;gap:8px"><input id="kmDbQ" class="tin" placeholder="Mã hoá đơn hoặc mã đơn Pancake" value="' + h(q) + '" style="flex:1;min-width:0;margin:0;box-sizing:border-box">' +
+      '<div style="display:flex;gap:8px"><input id="kmDbQ" data-otim="1" data-tim-enter="1" class="tin" placeholder="Mã hoá đơn hoặc mã đơn Pancake" value="' + h(q) + '" style="flex:1;min-width:0;margin:0;box-sizing:border-box">' +
       '<button type="button" class="btn gh" id="kmDbTim" style="margin:0;flex:none;width:auto;min-height:44px;padding:0 14px">Tìm đơn</button></div>';
     if (dl && !+dl.ok && dl.ly_do) html += '<div style="font-size:13px;color:#b42318;margin-top:6px">' + h(dl.ly_do) + '</div>';
     if (dl && +dl.ok) {
@@ -987,7 +987,7 @@ function kmHtmlCt(ds) {
         kmChipNho('🎁 Ví quà', '#fdf4ff', '#86198f') + '</span>' : '') +
       (x.can_otp ? kmChipNho('🔐 cần OTP', '#fef2f2', '#b3261e') : '') +
       (x.bat && !x.dung_duoc ? kmChipNho(h(x.ly_do), '#fff7ed', '#9a3412') : '') +
-      (x.da_dung ? kmChipNho('đã dùng ' + x.da_dung, '#f6f7f9', '#6b7280') : '') +
+      (kmTuThem(x) ? kmChipNho('Máy tự thêm', '#ecfdf3', '#067647') : '') + (x.da_dung ? kmChipNho('đã dùng ' + x.da_dung + (x.so_lan_toi_da ? '/' + x.so_lan_toi_da : ''), '#f6f7f9', '#6b7280') : '') +
       (x.hien_web ? kmChipNho(x.ly_do_web ? '🌐 hiện web, chỉ dùng tại quầy' : '🌐 hiện web', '#e0f2fe', '#075985') : '') +
       '</div>' +
       '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:4px">' + kmChipPhamVi(x) + '</div>' +
@@ -1221,7 +1221,7 @@ async function kmSheetCtkm(ma) {
       '<div style="font-size:11.5px;color:#98a2b3;margin-bottom:12px;line-height:1.5">' + c.mo + '</div>';
 
     /* --- muc uu dai theo tung cach thuc --- */
-    var nd = k.cach_thuc === 'Nhan diem';
+    var nd = k.cach_thuc === 'Nhan diem', tt = kmTuThem(k);
     if (nd) {
       html += kmO('HỆ SỐ NHÂN ĐIỂM', 'kmGiaTri', k.gia_tri, '2', 'number', 'Ví dụ 2 là khách được gấp đôi điểm của hạng. Nhiều chương trình nhân điểm cùng khớp thì máy lấy hệ số lớn nhất, không nhân chồng.');
     } else if (k.cach_thuc === 'Dong gia') {
@@ -1260,7 +1260,7 @@ async function kmSheetCtkm(ma) {
     if (nd) {
       /* Nhân điểm: không có món, điều kiện tiền, mã hay hạn mức. */
     } else if (k.cach_thuc !== 'Giam tong hoa don' && k.cach_thuc !== 'Giam luy ke') {
-      html += kmHtmlDongMon(k);
+      html += kmHtmlDongMon(k) + kmHtmlTuThem(k);
     } else if (k.pham_vi === 'Mon chi dinh') {
       html += kmHtmlDongMon(k);
     }
@@ -1320,8 +1320,8 @@ async function kmSheetCtkm(ma) {
 
     /* --- ma voucher, chong gian lan: Nhan diem khong co (may chu cung dat Khong can ma) --- */
     if (!nd) {
-    /* --- ma voucher --- */
-    html += '<div style="font-size:12.5px;color:#6b7280;font-weight:700;margin:14px 0 6px">CÁCH PHÁT MÃ</div>' +
+    /* --- ma voucher: may tu them vao don thi khong ai go ma, khong ai nhap OTP (v1161) --- */
+    if (!tt) html += '<div style="font-size:12.5px;color:#6b7280;font-weight:700;margin:14px 0 6px">CÁCH PHÁT MÃ</div>' +
       '<div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px">' +
       [['Khong can ma', 'Không cần mã'], ['Ma co dinh', 'Mã cố định'], ['Ma dung mot lan', 'Mã dùng một lần']]
         .map(function (d) { return posChipNut('data-kmcm="' + d[0] + '"', d[1], k.cach_ma === d[0]); }).join('') + '</div>';
@@ -1334,11 +1334,11 @@ async function kmSheetCtkm(ma) {
       '<div style="background:#fff7ed;border:1.5px solid #fed7aa;border-radius:9px;padding:11px 13px;margin-bottom:10px;font-size:12px;color:#9a3412;line-height:1.6">' +
       'Để 0 là không giới hạn. Nên đặt ít nhất trần giảm hoặc bắt buộc OTP với chương trình giảm sâu - nếu không, một thu ngân có thể bấm cả trăm lần trong ca cho người quen.</div>' +
       '<div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px">' +
-      posChipNut('data-kmotp="1"', '🔐 Bắt buộc OTP quản lý', !!k.can_otp) +
+      (tt ? '' : posChipNut('data-kmotp="1"', '🔐 Bắt buộc OTP quản lý', !!k.can_otp)) +
       posChipNut('data-kmcd="1"', '➕ Cho cộng dồn chương trình khác', !!k.cong_don) + '</div>' +
-      kmO('TRẦN GIẢM MỖI HOÁ ĐƠN (đ)', 'kmTran', k.giam_toi_da, '0', 'number') +
+      (tt ? '' : kmO('TRẦN GIẢM MỖI HOÁ ĐƠN (đ)', 'kmTran', k.giam_toi_da, '0', 'number')) +
       kmO('TỐI ĐA MỖI NGÀY (toàn hệ thống)', 'kmLanNgay', k.lan_moi_ngay, '0', 'number') +
-      kmO('TỐI ĐA MỖI THU NGÂN MỖI NGÀY', 'kmLanCa', k.lan_moi_ca, '0', 'number') +
+      (tt ? '' : kmO('TỐI ĐA MỖI THU NGÂN MỖI NGÀY', 'kmLanCa', k.lan_moi_ca, '0', 'number')) +
       kmO('TỐI ĐA MỖI SỐ ĐIỆN THOẠI KHÁCH', 'kmLanKhach', k.lan_moi_khach, '0', 'number') +
       kmO('TỔNG SỐ LƯỢT CẢ CHƯƠNG TRÌNH', 'kmTongLan', k.so_lan_toi_da, '0', 'number') +
       kmOta('GHI CHÚ', 'kmGhiChu', k.ghi_chu, '');
@@ -1382,6 +1382,7 @@ async function kmSheetCtkm(ma) {
     if (document.getElementById('kmLanKhach')) k.lan_moi_khach = kmN('kmLanKhach');
     if (document.getElementById('kmTongLan')) k.so_lan_toi_da = kmN('kmTongLan');
     if (document.getElementById('kmGhiChu')) k.ghi_chu = kmV('kmGhiChu');
+    if (document.getElementById('kmTenQua')) k.ten_qua_web = kmV('kmTenQua');
     if (document.getElementById('kmWebMoTa')) k.web_mo_ta = kmV('kmWebMoTa');
     box.querySelectorAll('[data-bac]').forEach(function (o) {
       var i = parseInt(o.getAttribute('data-bac'), 10);
@@ -1397,7 +1398,11 @@ async function kmSheetCtkm(ma) {
 
   function noiSuKien() {
     box.querySelector('.x').onclick = function () { ov.remove(); };
-    bat('[data-kmc]', function (o) { kmSua.cach_thuc = o.getAttribute('data-kmc'); });
+    bat('[data-kmc]', function (o) { kmSua.cach_thuc = o.getAttribute('data-kmc'); if (!kmLaTang(kmSua)) kmSua.tu_them = 0; });
+    bat('[data-kmtt]', function () {
+      kmSua.tu_them = kmSua.tu_them ? 0 : 1;
+      if (kmSua.tu_them) { kmSua.cach_ma = 'Khong can ma'; kmSua.can_otp = 0; kmSua.vi_phat = 0; }
+    });
     bat('[data-kmkieu]', function (o) { kmSua.kieu_giam = o.getAttribute('data-kmkieu'); });
     bat('[data-kmpv]', function (o) { kmSua.pham_vi = o.getAttribute('data-kmpv'); });
     bat('[data-kmdt]', function (o) { kmSua.doi_tuong = o.getAttribute('data-kmdt'); });
@@ -1457,7 +1462,7 @@ async function kmSheetCtkm(ma) {
           gia_tri: 0
         });
         return 1;
-      }, function () { ve(); });
+      }, function () { ve(); }, kmLaTang(kmSua));
     };
     box.querySelector('#kmLuu').onclick = async function () {
       thu();
@@ -1490,7 +1495,7 @@ var KM_WEB_CACH = ['Giam tong hoa don', 'Giam gia mon', 'Mua A giam B', 'Dong gi
 function kmLyDoWeb(k) {
   /* Codex #557: CTKM Nhan diem (v652) trung cau may chu (khuyen_mai.ly_do_khong_web). */
   if (k.cach_thuc === 'Nhan diem') return 'Chương trình nhân điểm: máy cộng thêm điểm khi ghi sổ, không giảm tiền.';
-  if (KM_WEB_CACH.indexOf(k.cach_thuc) < 0) return 'Chương trình tặng món chỉ dùng tại cửa hàng.';
+  if (KM_WEB_CACH.indexOf(k.cach_thuc) < 0 && !kmTuThem(k)) return 'Chương trình tặng món chỉ dùng tại cửa hàng.';
   if (k.can_otp) return 'Chương trình cần mã OTP quản lý nên chỉ dùng tại cửa hàng.';
   if ((k.doi_tuong || 'Moi khach') !== 'Moi khach') return 'Chương trình theo hạng hoặc nhóm khách chỉ dùng tại cửa hàng.';
   var kenh = (k.kenh || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
@@ -1510,7 +1515,7 @@ function kmHtmlWeb(k) {
   html += '<div style="font-size:12px;line-height:1.55;margin-bottom:10px;padding:9px 11px;border-radius:9px;' +
     (ly ? 'background:#fff7ed;color:#9a3412">Khách thấy ưu đãi trên web nhưng đặt bánh trên web KHÔNG áp được. ' + h(ly)
         : 'background:#ecfdf3;color:#067647">Khách đặt bánh trên web ' +
-          (k.cach_ma === 'Ma co dinh' ? 'gõ mã ' + h(k.ma_co_dinh || '...') + ' ở bước thanh toán là được giảm.'
+          (kmTuThem(k) ? 'được tự tặng món khi đơn đủ điều kiện.' : k.cach_ma === 'Ma co dinh' ? 'gõ mã ' + h(k.ma_co_dinh || '...') + ' ở bước thanh toán là được giảm.'
             : k.cach_ma === 'Ma dung mot lan' ? 'gõ mã riêng tiệm gửi là được giảm.' : 'được tự giảm khi đơn đủ điều kiện.')) +
     ' Web hiện khi chương trình đang bật và còn hạn, tắt chương trình là web tự ẩn.</div>' +
     kmOta('MÔ TẢ TRÊN WEBSITE', 'kmWebMoTa', k.web_mo_ta, 'Câu giới thiệu ngắn cho khách. Mức giảm, hạn và điều kiện máy tự ghi.') +
@@ -1612,6 +1617,21 @@ function kmChonAnhWeb(xong, tuy) {
   inp.click();
 }
 
+function kmLaTang(k) { return k.cach_thuc === 'Tang mon' || k.cach_thuc === 'Mua X tang Y'; }
+function kmTuThem(k) { return kmLaTang(k) && !!+k.tu_them; }
+/* v1161 (anh Việt 28/12/2026): "nó chỉ đơn giản là quà tặng... Phải làm những cái gì mang tính phổ quát". Quà kèm đơn đặt khai
+   ngay ở phiếu chương trình này, không qua Desk, không chờ bản mới. Máy chủ thêm quà lúc lưu đơn (qua_tang_don.py). */
+function kmHtmlTuThem(k) {
+  if (!kmLaTang(k)) return '';
+  var html = '<div style="font-size:12.5px;color:#6b7280;font-weight:700;margin:14px 0 6px">ĐƠN ĐẶT</div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px">' +
+    posChipNut('data-kmtt="1"', '🎁 Máy tự thêm vào đơn đặt', !!+k.tu_them) + '</div>';
+  if (!+k.tu_them) return html + '<div style="font-size:13px;color:#667085;margin-bottom:10px;line-height:1.5">Bật thì đơn web và đơn Sales lên đủ điều kiện có thêm món Ưu đãi 0 đ ngay lúc lưu, không ai thêm tay.</div>';
+  return html + '<div style="font-size:13px;line-height:1.55;margin-bottom:10px;padding:9px 11px;border-radius:9px;background:#ecfdf3;color:#067647">' +
+    'Đơn có món Điều kiện thì máy thêm món Ưu đãi giá 0&nbsp;đ. ' + (k.cach_thuc === 'Tang mon' ? 'Mỗi đơn một phần, dù mua nhiều.' : 'Đủ bao nhiêu bộ thì tặng bấy nhiêu.') +
+    ' Muốn giới hạn thì điền ngày kết thúc và tổng số lượt, đủ là máy ngừng. Đơn huỷ thì trả lượt.<br>Ở KÊNH BÁN, đơn Sales lên trong app tính là Pancake, đơn khách tự đặt là Website.</div>' +
+    kmO('CHỮ GỌI QUÀ TRÊN WEB', 'kmTenQua', k.ten_qua_web, 'khăn bandana', 'text', 'Điền đúng chữ đang đăng trên web thì hết quà web tự bỏ câu đó. Không đăng web thì để trống.');
+}
 function kmHtmlDongMon(k) {
   var canDk = (k.cach_thuc === 'Mua A giam B' || k.cach_thuc === 'Mua X tang Y');
   var html = '<div style="font-size:12.5px;color:#6b7280;font-weight:700;margin:14px 0 6px">MÓN' +
@@ -1635,19 +1655,23 @@ function kmHtmlDongMon(k) {
 
 /* Mo bang chon mon dung chung cua quay. Dung lai dsItemsCache de khong
    phai tai lai danh muc mon lan nua. */
-async function kmChonMon(onPick, onDong) {
-  if (!dsItemsCache) {
+/* Món tặng có thể là khăn, túi, thiệp trong nhóm Bao bì: danh sách riêng, không lẫn vào bảng chọn món của quầy. */
+var kmDsQua = null;
+async function kmChonMon(onPick, onDong, laTang) {
+  var ds = laTang ? kmDsQua : dsItemsCache;
+  if (!ds) {
     busy(true);
     try {
-      dsItemsCache = await getList('Item', {
-        filters: { is_sales_item: 1, disabled: 0, item_group: ['not in', ['Nguyên vật liệu Thô', 'Bán thành phẩm Bánh', 'Bán thành phẩm Nước', 'Nhân bán thành phẩm', 'Công cụ Dụng cụ', 'Bao bì', 'Văn phòng phẩm', 'Tài sản Cố định']] },
+      ds = await getList('Item', {
+        filters: { is_sales_item: 1, disabled: 0, item_group: ['not in', ['Nguyên vật liệu Thô', 'Bán thành phẩm Bánh', 'Bán thành phẩm Nước', 'Nhân bán thành phẩm', 'Tài sản Cố định'].concat(laTang ? [] : ['Công cụ Dụng cụ', 'Bao bì', 'Văn phòng phẩm'])] },
         fields: ['name', 'item_name', 'image', 'standard_rate', 'item_group'],
         limit_page_length: 0, order_by: 'item_name'
       });
     } catch (e) { busy(false); return toast('Không tải được danh mục món'); }
     busy(false);
+    if (laTang) kmDsQua = ds; else dsItemsCache = ds;
   }
-  posSheetMon(dsItemsCache.map(function (x) {
+  posSheetMon(ds.map(function (x) {
     return {
       value: x.name, label: x.item_name, icon: '🎂', img: x.image || '',
       gia: x.standard_rate || 0, nhom: x.item_group || '',

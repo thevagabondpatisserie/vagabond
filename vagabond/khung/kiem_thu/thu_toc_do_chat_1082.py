@@ -118,7 +118,7 @@ def _nhip():
 	from vagabond import pancake_tin
 
 	nho, sau = _Nho(), []
-	db = Doi(after_commit=Doi(add=sau.append))
+	db = Doi(after_commit=Doi(add=sau.append), get_value=lambda *a, **k: None)
 	with Moi(Kho()) as hk, um.patch.object(frappe, "cache", lambda: nho, create=True), \
 			um.patch.object(frappe, "publish_realtime", lambda *a, **k: None, create=True), \
 			um.patch.object(pancake_tin, "nhac_quet", lambda: None):

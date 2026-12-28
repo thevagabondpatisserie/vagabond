@@ -55,6 +55,7 @@ NHAN_CTY = "Vào thẳng tài khoản chính công ty"
 # kế toán không biết của điểm nào. Thật ra nó nhận tiền đơn web (mã DW, kể cả link Sales gửi
 # khách) và điểm chưa khai tài khoản riêng (Sự kiện), không phải D1 hay Sales.
 NHAN_MAC_DINH = "Tài khoản ảo chung (đơn web, điểm chưa khai riêng)"
+NHAN_RIENG_DON = "Tài khoản riêng của từng đơn đặt trước"
 
 # Trạng thái tiền của một bill chuyển khoản.
 TT_DU = "du"        # ngân hàng đã nhận đủ
@@ -98,6 +99,11 @@ def bang_dau(cau_hinh, ten_diem=None):
 			nhan = khoa or "Tài khoản ảo"
 		ra.append({"dau": d, "khoa": khoa, "nhan": nhan})
 		da.add(d)
+	for stk in (cau_hinh or {}).get("rieng_don") or []:
+		d = dau_tk(stk)
+		if d and d not in da:
+			ra.append({"dau": d, "khoa": "@rieng_don", "nhan": NHAN_RIENG_DON})
+			da.add(d)
 	md = dau_tk(((cau_hinh or {}).get("mac_dinh") or {}).get("stk"))
 	if md and md not in da:
 		ra.append({"dau": md, "khoa": "@mac_dinh", "nhan": NHAN_MAC_DINH})

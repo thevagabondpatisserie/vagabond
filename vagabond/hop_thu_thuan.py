@@ -26,8 +26,8 @@ import unicodedata
 from vagabond import pancake_tin_thuan as P, trich_tin
 from vagabond.so_don_erp_thuan import la_ma as la_so_don
 
-KENH = ("facebook", "instagram", "tiktok", "zalo", "zalo_cn", "whatsapp")
-TEN_KENH = {"facebook": "Facebook", "instagram": "Instagram", "tiktok": "TikTok", "zalo": "Zalo", "zalo_cn": "Zalo cá nhân", "whatsapp": "WhatsApp"}
+KENH = ("facebook", "instagram", "tiktok", "zalo", "zalo_cn", "zalo_rieng", "whatsapp")
+TEN_KENH = {"facebook": "Facebook", "instagram": "Instagram", "tiktok": "TikTok", "zalo": "Zalo", "zalo_cn": "Zalo cá nhân", "zalo_rieng": "Zalo riêng", "whatsapp": "WhatsApp"}
 
 # Cửa sổ được nhắn tính từ tin cuối của KHÁCH (giờ).
 # - Messenger, Instagram: 24 giờ (chuẩn của Meta). Ngoài 24 giờ phải có thẻ
@@ -37,8 +37,8 @@ TEN_KENH = {"facebook": "Facebook", "instagram": "Instagram", "tiktok": "TikTok"
 # - Zalo OA: tin tư vấn gửi được trong 7 ngày sau tương tác của khách, trong
 #   48 giờ đầu không tính phí (bảng giá gói Tăng trưởng).
 # - Zalo cá nhân: Zalo không đặt hạn; 30 ngày để khách cũ không nằm mãi ở Chưa trả lời (v1066).
-CUA_SO_GIO = {"facebook": 24, "instagram": 24, "tiktok": 48, "whatsapp": 24, "zalo": 168, "zalo_cn": 720}
-MIEN_PHI_GIO = {"facebook": 24, "instagram": 24, "tiktok": 48, "whatsapp": 24, "zalo": 48, "zalo_cn": 720}
+CUA_SO_GIO = {"facebook": 24, "instagram": 24, "tiktok": 48, "whatsapp": 24, "zalo": 168, "zalo_cn": 720, "zalo_rieng": 720}
+MIEN_PHI_GIO = {"facebook": 24, "instagram": 24, "tiktok": 48, "whatsapp": 24, "zalo": 48, "zalo_cn": 720, "zalo_rieng": 720}
 
 GIAI_DOAN = ("Mới hỏi", "Tư vấn", "Lên đơn", "Thanh toán", "Đã nhận")
 GIAI_THICH_GIAI_DOAN = {
@@ -279,14 +279,19 @@ def trang_thai_dong(ht, bay_gio):
 THU_TU_DS = "h.tin_cuoi_luc desc, h.name desc"
 
 
+# MỘT câu cho mọi truy vấn danh sách, số đếm: chat riêng chỉ chủ thấy. Một tham số: người đang xem.
+DK_RIENG = "(h.kenh != '%s' or (h.chu_rieng = %%s and h.chu_rieng != ''))" % P.RIENG
+
+
 def dk_loc(tt, kenh, so_ngay, tim, nguoi, bay_gio_sql, giai_doan="", loai=""):
 	"""Mệnh đề WHERE (chuỗi, tham số) cho danh sách hội thoại. THUẦN.
 
 	Mọi bộ lọc chạy trong SQL để số đếm và danh sách khớp nhau trên ĐỦ dữ
 	liệu (sổ mẫu lỗi loại 2), không lọc sau khi đã cắt trang.
+	nguoi: người đang xem. Chat Zalo riêng chỉ ra khi nguoi đúng là chủ; nguoi rỗng thì loại hẳn (v1144).
 	bay_gio_sql: chuỗi 'YYYY-MM-DD HH:MM:SS' giờ của site.
 	"""
-	dk, ts = ["ifnull(h.luu_tru, 0) = 0"], []
+	dk, ts = ["ifnull(h.luu_tru, 0) = 0", DK_RIENG], [nguoi or ""]
 	if kenh:
 		if kenh not in KENH:
 			raise ValueError("kênh lạ")
@@ -1339,6 +1344,11 @@ def chuan_nhap(d, ma_mon_hop_le, sales_hop_le, cua_hang_hop_le=None):
 		# các thay đổi "cũ -> mới" Sales đã bỏ qua.
 		"sales_sua": [k for k in O_AI if k in (d.get("sales_sua") if isinstance(d.get("sales_sua"), list) else [])],
 		"ai_tin": chu(d.get("ai_tin"), 140),
+		# v1161: món quà Sales đã lỡ thêm tay và máy đã đổi sang 0 đ; thêm lần nữa là khách mua thêm.
+		"qua_da": [chu(x, 140) for x in (d.get("qua_da") if isinstance(d.get("qua_da"), list) else []) if chu(x, 140)][-20:],
+		# Số món đã đổi sang quà của từng mã: không giữ được quà thì món trở lại phần tính tiền.
+		"qua_tay": [{"ma": chu(x.get("ma"), 140), "sl": min(so(x.get("sl")), 999)} for x in (d.get("qua_tay") if isinstance(d.get("qua_tay"), list) else [])
+			if isinstance(x, dict) and chu(x.get("ma"), 140) and so(x.get("sl"))][-20:],
 		"ai_bo": [chu(x, 300) for x in (d.get("ai_bo") if isinstance(d.get("ai_bo"), list) else []) if chu(x, 300)][-30:],
 	}
 	if cua_hang_hop_le is not None and sach["cua_hang"] and sach["cua_hang"] not in cua_hang_hop_le:
@@ -1399,11 +1409,14 @@ def ket_qua_dang_ky_trang(j):
 # lời khách, mục Kết nối kênh, thay cho trang Desk (anh không mở được Desk).
 # v965: ô ngày của mục Kết nối kênh.
 O_KET_NOI_NGAY = ("bo_pancake_tu",)
-O_KET_NOI_BAT = ("bat", "bo_pancake", "pancake_doc_cu", "len_don_erp", "don_ve_erp", "sua_don_pancake", "fb_nhan", "fb_gui", "ig_nhan", "ig_gui", "tt_nhan", "tt_gui", "zl_nhan", "zl_gui", "zcn_nhan", "zcn_gui", "wa_nhan", "wa_gui")
-O_KET_NOI_KHOA = ("meta_verify_token", "meta_app_secret", "pc_fb_ma", "pc_ig_ma", "pc_tt_ma", "pc_zcn_ma")
+O_KET_NOI_BAT = ("bat", "bo_pancake", "pancake_doc_cu", "len_don_erp", "don_ve_erp", "sua_don_pancake", "fb_nhan", "fb_gui", "ig_nhan", "ig_gui", "tt_nhan", "tt_gui", "zl_nhan", "zl_gui", "zcn_nhan", "zcn_gui", "zcr_nhan", "zcr_gui", "wa_nhan", "wa_gui")
+# v1144: các ô chủ Zalo riêng tự khai được dù không phải quản trị.
+O_RIENG = ("zcr_nhan", "zcr_gui", "zcr_chu", "pc_zcr_trang", "pc_zcr_ma")
+O_KET_NOI_KHOA = ("meta_verify_token", "meta_app_secret", "pc_fb_ma", "pc_ig_ma", "pc_tt_ma", "pc_zcn_ma", "pc_zcr_ma")
 TEN_KHOA = {"meta_verify_token": "Verify token Messenger", "meta_app_secret": "App Secret của ứng dụng Meta",
 	"pc_fb_ma": "Mã truy cập trang Facebook trên Pancake", "pc_ig_ma": "Mã truy cập trang Instagram trên Pancake",
-	"pc_tt_ma": "Mã truy cập trang TikTok trên Pancake", "pc_zcn_ma": "Mã truy cập trang Zalo cá nhân trên Pancake"}
+	"pc_tt_ma": "Mã truy cập trang TikTok trên Pancake", "pc_zcn_ma": "Mã truy cập trang Zalo cá nhân trên Pancake",
+	"pc_zcr_ma": "Mã truy cập trang Zalo riêng trên Pancake"}
 # Mã truy cập trang của Pancake là chuỗi JWT, dài hơn khoá Meta.
 TRAN_KHOA = {o: 2000 for o in P.O_MA}
 
@@ -1432,6 +1445,12 @@ def kiem_ket_noi(d):
 				ra[k] = 1 if v in (1, "1", True) else 0
 			else:
 				loi.append("Công tắc %s chỉ nhận bật hoặc tắt." % k)
+		elif k == "zcr_chu":
+			# Tài khoản có thật, có vai Sales hay không thì chat_rieng.giu_cai_dat kiểm lúc lưu.
+			if v is not None and not isinstance(v, str):
+				loi.append("Chủ Zalo riêng không hợp lệ.")
+			else:
+				ra[k] = (v or "").strip()
 		elif k in O_KET_NOI_NGAY:
 			chu = "" if v is None else str(v).strip()
 			if chu and not re.fullmatch(r"20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])", chu):
@@ -1559,7 +1578,7 @@ def ve_don(d, p, tien, ten_cua_hang=None):
 	tg = tinh_tong(mon, phi_goc, p.get("mien_phi"), p.get("giam"), 0)
 	return {
 		"name": d.get("name"), "ma_don": str(d.get("ma_don") or ""), "tong": int(d.get("tong") or 0),
-		"gui_luc": str(d.get("gui_luc") or ""), "noi_len": "ERP" if d.get("phieu_dat") else "Pancake",
+		"gui_luc": str(d.get("gui_luc") or ""), "noi_len": "ERP" if d.get("phieu_dat") or la_so_don(d.get("ma_don")) else "Pancake",
 		"ten": str(p.get("ten") or ""), "sdt": str(p.get("sdt") or ""), "ngay": str(p.get("ngay") or "")[:10],
 		"khung_gio": str(p.get("khung_gio") or ""), "tai_quay": tai_quay,
 		"cua_hang": ("Khách nhận tại " if tai_quay else "Làm và giao từ ") + ch if ch else "",
@@ -1575,6 +1594,8 @@ def ve_don(d, p, tien, ten_cua_hang=None):
 		"the": 1 if (d.get("phieu_dat") or p.get("don_web") or la_so_don(d.get("ma_don"))) and p.get("thanh_toan") == "the" else 0,
 		# v780: nút Sửa đơn trên bảng xem lại; máy chủ kiểm lại mọi điều kiện khi mở và khi cập nhật.
 		"sua_duoc": 0 if (tien or {}).get("ma") == "da_huy" or p.get("don_web") else 1,
+		# v1149: đơn còn sống thì có nút Huỷ đơn; đơn đã huỷ mà còn giữ tiền khách thì có nút Hoàn tiền.
+		"huy_duoc": 0 if (tien or {}).get("ma") == "da_huy" else 1, "cho_hoan": 1 if d.get("cho_hoan") else 0,
 		"so_lan_sua": len([x for x in p.get("sua") or [] if isinstance(x, dict)]),
 	}
 

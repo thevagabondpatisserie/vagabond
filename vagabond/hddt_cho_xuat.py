@@ -464,6 +464,8 @@ import frappe
 from uuid import uuid4
 from frappe.utils import cint, flt, getdate, now_datetime, nowdate
 
+from vagabond.doi_nguoi import lam_thay
+
 TRUONG_MOI = {"Sales Invoice": [{
 	"fieldname": TRUONG_NGAY_XUAT, "label": "HĐĐT chờ xuất cho ngày",
 	"fieldtype": "Date", "read_only": 1, "no_copy": 1,
@@ -820,16 +822,10 @@ def chay_nen(ngay, che_do, nguoi="", ngay_tham_chieu="", ngay_dich="", chi_giu_c
 	# (QUYEN_KEO), nen mot lan Redis truc trac la ke toan chay tiep request
 	# voi quyen Administrator. Nay nang quyen trong try/finally va tra lai
 	# dung nguoi goi.
-	nguoi_goc = frappe.session.user
-	frappe.set_user("Administrator")
-	try:
+	# v1150: trả lại cả mã phiên và dữ liệu phiên, không chỉ tên người.
+	with lam_thay("Administrator"):
 		return _chay_nen_da_nang_quyen(
 			ngay, che_do, nguoi, ngay_tham_chieu, ngay_dich, chi_giu_co=chi_giu_co)
-	finally:
-		try:
-			frappe.set_user(nguoi_goc)
-		except Exception:
-			pass
 
 
 def _chay_nen_da_nang_quyen(

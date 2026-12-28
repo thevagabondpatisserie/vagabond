@@ -1631,6 +1631,15 @@ function tkVe() {
     }).join('') + '</div>';
   }
 
+  var rd = tkData.rieng_don || [], rdChu = Array.isArray(rd) ? rd.join('\n') : String(rd);
+  html += '<div class="sec">Số riêng cho từng đơn đặt trước</div><div class="card" style="padding:12px 14px">' +
+    '<div style="font-size:14px;color:#374151;line-height:1.6;margin-bottom:8px"><b>' +
+    (Array.isArray(rd) && rd.length ? 'Đang khai ' + num(rd.length) + ' số.' : 'Chưa khai số nào, mọi đơn dùng tài khoản mặc định.') + '</b><br>' +
+    'Mỗi đơn cầm một số trong lúc chờ khách chuyển khoản, nên khách sửa hay xoá nội dung thì tiền vẫn vào đúng đơn. ' +
+    'Đơn trả xong, số nghỉ một ngày rồi cấp cho đơn khác. Hết số thì đơn dùng tài khoản mặc định.</div>' +
+    '<textarea class="tin" id="tkRieng" rows="5" aria-label="Số riêng cho từng đơn đặt trước" style="width:100%;margin:0;height:150px;font-size:16px;font-weight:500;line-height:1.5;text-align:left"' + (sua ? '' : ' readonly') + '>' + h(rdChu) + '</textarea>' +
+    '<div style="font-size:13px;color:#6b7280;margin-top:6px;line-height:1.5">Mỗi dòng một số, chép từ cột Số VA của tài khoản MB công ty bên SePay.</div></div>';
+
   var b = frame('Tài khoản nhận tiền', html, sua ? {
     footer: '<div style="display:flex;gap:8px">' +
       '<button class="btn gh" id="tkThem" style="margin:0;flex:0 0 44%">➕ Thêm nguồn</button>' +
@@ -1659,6 +1668,7 @@ function tkDocMd() {
   if ((g = v('tkMdBank')) !== null) tkData.mac_dinh.bank = g;
   if ((g = v('tkMdStk')) !== null) tkData.mac_dinh.stk = g;
   if ((g = v('tkMdTen')) !== null) tkData.mac_dinh.ten = g;
+  if ((g = v('tkRieng')) !== null) tkData.rieng_don = g;
 }
 
 function scrTaiKhoanSua() {
@@ -1736,7 +1746,8 @@ async function tkLuu(daBo) {
   try {
     var kq = await api('vagabond.tai_khoan.luu', {
       mac_dinh: JSON.stringify(tkData.mac_dinh || {}),
-      theo_nguon: JSON.stringify(tkData.theo_nguon || [])
+      theo_nguon: JSON.stringify(tkData.theo_nguon || []),
+      rieng_don: Array.isArray(tkData.rieng_don) ? tkData.rieng_don.join('\n') : (tkData.rieng_don || '')
     });
     tkData = kq;
     tkMoi = 0;
@@ -2237,7 +2248,7 @@ function dmVeXem() {
   html += '<div class="card" style="padding:14px;margin-top:12px">' +
     '<div style="font-weight:800;font-size:14px">Tìm mã cũ</div>' +
     '<div style="font-size:13px;color:#6b7280;margin-top:2px">Để đẩy sang Pancake, hoặc sửa thông tin mua của bao bì. Gõ mã hoặc tên món. Bỏ trống thì hiện mã mới mở gần đây.</div>' +
-    '<input id="dmTimMa" class="inp" style="width:100%;box-sizing:border-box;min-height:44px;padding:8px 11px;border:1.5px solid #e5e7eb;border-radius:9px;font-size:15px;font-family:inherit;margin-top:8px" placeholder="Ví dụ BAWC00148 hoặc Very Cherry" value="' + h(dmTimTu) + '">' +
+    '<input id="dmTimMa" data-otim="1" class="inp" style="width:100%;box-sizing:border-box;min-height:44px;padding:8px 11px;border:1.5px solid #e5e7eb;border-radius:9px;font-size:15px;font-family:inherit;margin-top:8px" placeholder="Ví dụ BAWC00148 hoặc Very Cherry" value="' + h(dmTimTu) + '">' +
     '<div id="dmTimKq" style="margin-top:8px"></div></div>';
 
   o.innerHTML = html;

@@ -32,12 +32,12 @@ from frappe.utils import now_datetime
 def _loc(c, bay_gio, chi=None):
 	"""(where, tham số) của khách đang chờ, dựng trên cùng bộ lọc Chưa trả lời của danh sách. chi: chỉ xét các hội thoại này
 	(ca kiểm trên bench)."""
-	from vagabond import hop_thu_khach as H
+	from vagabond import chat_rieng, hop_thu_khach as H
 
 	kenh = [k for k in H.t.KENH if H.gui_bat(c, k)]
 	if not kenh:
 		return None, []
-	w, p = H.t.dk_loc(H.t.TT_CHUA_TRA_LOI, "", 0, "", "", H._sql_luc(bay_gio))
+	w, p = H.t.dk_loc(H.t.TT_CHUA_TRA_LOI, "", 0, "", chat_rieng.nguoi_xem(), H._sql_luc(bay_gio))
 	return w + " and h.kenh in %s" + (" and h.name in %s" if chi else ""), list(p) + [tuple(kenh)] + ([tuple(chi)] if chi else [])
 
 
@@ -76,5 +76,5 @@ def tiep(ht=None):
 	"""Hội thoại của khách chờ kế tiếp, None khi không còn ai."""
 	from vagabond import gop_kenh, hop_thu_khach as H
 
-	H._kiem()
+	H._kiem(ht)
 	return {"ht": chon(_ds(H.cd(), now_datetime()), gop_kenh.nhom_cua(ht))}

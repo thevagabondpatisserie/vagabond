@@ -15,6 +15,7 @@ không bao giờ được đặt; trên mã mới các đơn khác vẫn đượ
 """
 
 import ast
+import contextlib
 from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace as NS
@@ -34,6 +35,7 @@ class D(dict):
 def nap(ten, g):
 	"""Nạp đúng MỘT hàm từ ban_hang.py vào không gian tên giả."""
 	fn = next(n for n in ast.parse(SRC.read_text()).body if isinstance(n, ast.FunctionDef) and n.name == ten)
+	g.setdefault("giu_phien", contextlib.nullcontext)  # v1150: giữ phiên có ca riêng (thu_doi_nguoi_1150)
 	exec(compile(ast.Module(body=[fn], type_ignores=[]), str(SRC), "exec"), g)
 	return g[ten]
 

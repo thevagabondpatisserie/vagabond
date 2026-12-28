@@ -30,7 +30,7 @@ def _bo(so, khoa, don=None, **vd):
 	return _luu(w).name, _luu(frappe.get_doc(d)).name
 
 
-@ca("1141 thật: đơn web đã phân công thì người đặt nhận đúng một tin Zalo có mã theo dõi của Vận đơn; đi BE cũng có; đơn huỷ, tự lấy, chưa phân công thì không; quét lại không gửi thêm")
+@ca("1141 thật: đơn web đã phân công thì người đặt nhận đúng một tin Zalo có mã theo dõi của Vận đơn; đi BE cũng có; đơn huỷ, tự lấy, chưa phân công, chờ Sales xác nhận thì không; quét lại không gửi thêm")
 def _():
 	khoa = frappe.generate_hash(length=8).upper()
 	goi = []
@@ -42,7 +42,7 @@ def _():
 	def luc(gio):
 		return get_datetime("%s %s" % (nowdate(), gio))
 	bo = [_bo(1, khoa), _bo(2, khoa, kenh="BE", shipper=None), _bo(3, khoa, {"trang_thai": "Da huy"}), _bo(4, khoa, {"tu_lay": 1}),
-		_bo(5, khoa, trang_thai="Chờ giao", shipper=None)]
+		_bo(5, khoa, trang_thai="Chờ giao", shipper=None), _bo(6, khoa, {"vgb_cho_xn": "Cho xac nhan"})]
 	cua_ca = [v for _w, v in bo]
 	with patch.object(W, "_mau", lambda: "700001"), patch.object(zalo, "gui_mau", gui_gia), \
 			patch.object(zalo, "doc_mau", lambda m: {"ok": 1, "trang_thai": "ENABLE", "tham_so": THAM_SO}):
@@ -56,7 +56,7 @@ def _():
 	la("mã theo dõi là của đúng Vận đơn", sorted(b["ma_theo_doi"] for _a, b, _c in goi),
 		sorted(frappe.db.get_value("Van Don", v, "ma_theo_doi") for v in cua_ca[:2]))
 	dung("khung giờ có ngày", all(b["khung_gio"].startswith("9h - 11h, ") for _a, b, _c in goi))
-	la("trạng thái từng đơn", [frappe.db.get_value(X.DT, w, W.O_TT) or "" for w, _v in bo], ["Da gui", "Da gui", "", "", ""])
+	la("trạng thái từng đơn", [frappe.db.get_value(X.DT, w, W.O_TT) or "" for w, _v in bo], ["Da gui", "Da gui", "", "", "", ""])
 	dung("có giờ gửi", frappe.db.get_value(X.DT, bo[0][0], W.O_LUC))
 	dung("dữ liệu tin đọc được", json.dumps(goi[0][1], ensure_ascii=False))
 

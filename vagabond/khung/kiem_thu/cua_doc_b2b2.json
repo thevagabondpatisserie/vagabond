@@ -340,6 +340,38 @@
         "vagabond.van_don.xac_nhan_cod": [
           "scrVdCod",
           "scrVdCod"
+        ],
+        "vagabond.don_huy.tao_hoan": [
+          "dhGui",
+          "dhGui"
+        ],
+        "vagabond.don_huy.xem_hoan": [
+          "dhMo",
+          "dhMo"
+        ],
+        "vagabond.don_huy.xong_tra_khac": [
+          "dhGhiKhac",
+          "dhGhiKhac"
+        ],
+        "vagabond.ho_so_bo_sung.nen_tep": [
+          "huUpTep",
+          "huUpTep"
+        ],
+        "vagabond.hoi_truoc_giao.da_sap_xep": [
+          "vdXnXong",
+          "vdXnXong"
+        ],
+        "vagabond.huy_don.bang_chung_chat": [
+          "dhMo",
+          "dhMo"
+        ],
+        "vagabond.huy_don.huy": [
+          "hdyBam",
+          "hdyBam"
+        ],
+        "vagabond.huy_don.xem": [
+          "hdyMo",
+          "hdyMo"
         ]
       },
       "chua_ro": [
@@ -366,6 +398,14 @@
         [
           "ddeGui",
           "api(ham, dl)"
+        ],
+        [
+          "huUpTep",
+          "fetch('/api/method/upload_file', {\n      method: 'POST', credentials: 'same-origin', cache: 'no-store',\n      headers: { 'X-Frappe-CSRF-Token': csrfTok() }, body: fd\n    })"
+        ],
+        [
+          "refreshCsrf",
+          "fetch(location.pathname + '?nc=' + (new Date()).getTime(), { credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'text/html' } })"
         ]
       ],
       "da_ra": true
@@ -710,6 +750,38 @@
         "vagabond.van_don.xac_nhan_cod": [
           "scrVdCod",
           "scrVdCod"
+        ],
+        "vagabond.don_huy.tao_hoan": [
+          "dhGui",
+          "dhGui"
+        ],
+        "vagabond.don_huy.xem_hoan": [
+          "dhMo",
+          "dhMo"
+        ],
+        "vagabond.don_huy.xong_tra_khac": [
+          "dhGhiKhac",
+          "dhGhiKhac"
+        ],
+        "vagabond.ho_so_bo_sung.nen_tep": [
+          "huUpTep",
+          "huUpTep"
+        ],
+        "vagabond.hoi_truoc_giao.da_sap_xep": [
+          "vdXnXong",
+          "vdXnXong"
+        ],
+        "vagabond.huy_don.bang_chung_chat": [
+          "dhMo",
+          "dhMo"
+        ],
+        "vagabond.huy_don.huy": [
+          "hdyBam",
+          "hdyBam"
+        ],
+        "vagabond.huy_don.xem": [
+          "hdyMo",
+          "hdyMo"
         ]
       },
       "chua_ro": [
@@ -736,6 +808,14 @@
         [
           "ddeGui",
           "api(ham, dl)"
+        ],
+        [
+          "huUpTep",
+          "fetch('/api/method/upload_file', {\n      method: 'POST', credentials: 'same-origin', cache: 'no-store',\n      headers: { 'X-Frappe-CSRF-Token': csrfTok() }, body: fd\n    })"
+        ],
+        [
+          "refreshCsrf",
+          "fetch(location.pathname + '?nc=' + (new Date()).getTime(), { credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'text/html' } })"
         ]
       ],
       "da_ra": true
@@ -2538,6 +2618,38 @@
         "vagabond.van_don.xac_nhan_cod": [
           "scrVdCod",
           "scrVdCod"
+        ],
+        "vagabond.don_huy.tao_hoan": [
+          "dhGui",
+          "dhGui"
+        ],
+        "vagabond.don_huy.xem_hoan": [
+          "dhMo",
+          "dhMo"
+        ],
+        "vagabond.don_huy.xong_tra_khac": [
+          "dhGhiKhac",
+          "dhGhiKhac"
+        ],
+        "vagabond.ho_so_bo_sung.nen_tep": [
+          "huUpTep",
+          "huUpTep"
+        ],
+        "vagabond.hoi_truoc_giao.da_sap_xep": [
+          "vdXnXong",
+          "vdXnXong"
+        ],
+        "vagabond.huy_don.bang_chung_chat": [
+          "dhMo",
+          "dhMo"
+        ],
+        "vagabond.huy_don.huy": [
+          "hdyBam",
+          "hdyBam"
+        ],
+        "vagabond.huy_don.xem": [
+          "hdyMo",
+          "hdyMo"
         ]
       },
       "chua_ro": [
@@ -2564,6 +2676,14 @@
         [
           "ddeGui",
           "api(ham, dl)"
+        ],
+        [
+          "huUpTep",
+          "fetch('/api/method/upload_file', {\n      method: 'POST', credentials: 'same-origin', cache: 'no-store',\n      headers: { 'X-Frappe-CSRF-Token': csrfTok() }, body: fd\n    })"
+        ],
+        [
+          "refreshCsrf",
+          "fetch(location.pathname + '?nc=' + (new Date()).getTime(), { credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'text/html' } })"
         ]
       ]
     },
@@ -2908,6 +3028,38 @@
         "vagabond.van_don.xac_nhan_cod": [
           "scrVdCod",
           "scrVdCod"
+        ],
+        "vagabond.don_huy.tao_hoan": [
+          "dhGui",
+          "dhGui"
+        ],
+        "vagabond.don_huy.xem_hoan": [
+          "dhMo",
+          "dhMo"
+        ],
+        "vagabond.don_huy.xong_tra_khac": [
+          "dhGhiKhac",
+          "dhGhiKhac"
+        ],
+        "vagabond.ho_so_bo_sung.nen_tep": [
+          "huUpTep",
+          "huUpTep"
+        ],
+        "vagabond.hoi_truoc_giao.da_sap_xep": [
+          "vdXnXong",
+          "vdXnXong"
+        ],
+        "vagabond.huy_don.bang_chung_chat": [
+          "dhMo",
+          "dhMo"
+        ],
+        "vagabond.huy_don.huy": [
+          "hdyBam",
+          "hdyBam"
+        ],
+        "vagabond.huy_don.xem": [
+          "hdyMo",
+          "hdyMo"
         ]
       },
       "chua_ro": [
@@ -2934,6 +3086,14 @@
         [
           "ddeGui",
           "api(ham, dl)"
+        ],
+        [
+          "huUpTep",
+          "fetch('/api/method/upload_file', {\n      method: 'POST', credentials: 'same-origin', cache: 'no-store',\n      headers: { 'X-Frappe-CSRF-Token': csrfTok() }, body: fd\n    })"
+        ],
+        [
+          "refreshCsrf",
+          "fetch(location.pathname + '?nc=' + (new Date()).getTime(), { credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'text/html' } })"
         ]
       ]
     },
@@ -3759,6 +3919,38 @@
         "vagabond.van_don.xac_nhan_cod": [
           "scrVdCod",
           "scrVdCod"
+        ],
+        "vagabond.don_huy.tao_hoan": [
+          "dhGui",
+          "dhGui"
+        ],
+        "vagabond.don_huy.xem_hoan": [
+          "dhMo",
+          "dhMo"
+        ],
+        "vagabond.don_huy.xong_tra_khac": [
+          "dhGhiKhac",
+          "dhGhiKhac"
+        ],
+        "vagabond.ho_so_bo_sung.nen_tep": [
+          "huUpTep",
+          "huUpTep"
+        ],
+        "vagabond.hoi_truoc_giao.da_sap_xep": [
+          "vdXnXong",
+          "vdXnXong"
+        ],
+        "vagabond.huy_don.bang_chung_chat": [
+          "dhMo",
+          "dhMo"
+        ],
+        "vagabond.huy_don.huy": [
+          "hdyBam",
+          "hdyBam"
+        ],
+        "vagabond.huy_don.xem": [
+          "hdyMo",
+          "hdyMo"
         ]
       },
       "chua_ro": [
@@ -3785,6 +3977,14 @@
         [
           "ddeGui",
           "api(ham, dl)"
+        ],
+        [
+          "huUpTep",
+          "fetch('/api/method/upload_file', {\n      method: 'POST', credentials: 'same-origin', cache: 'no-store',\n      headers: { 'X-Frappe-CSRF-Token': csrfTok() }, body: fd\n    })"
+        ],
+        [
+          "refreshCsrf",
+          "fetch(location.pathname + '?nc=' + (new Date()).getTime(), { credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'text/html' } })"
         ]
       ],
       "da_ra": true
@@ -5868,6 +6068,38 @@
       "loai": "cua",
       "ham_gac": "kiem_doc_o",
       "ly_do": "Cửa cố định của ô trong thân hàm, thu trước dữ liệu. Thêm ô chỉ đọc theo phạm vi; quyền thao tác cũ giữ nguyên."
+    },
+    "vagabond.huy_don.xem": {
+      "loai": "dung_chung",
+      "ly_do": "Hộp huỷ đơn: hàm đòi quyền ghi đơn của Bán hàng trước khi đọc. Người chỉ thêm ô không có nút Huỷ nên không gọi."
+    },
+    "vagabond.huy_don.huy": {
+      "loai": "ghi",
+      "ly_do": "Huỷ đơn giữ nguyên quyền ghi đơn của Bán hàng ngay trong hàm, không cấp từ quyền đọc ô."
+    },
+    "vagabond.huy_don.bang_chung_chat": {
+      "loai": "dung_chung",
+      "ly_do": "Ảnh bằng chứng từ khung chat: hàm đòi cả quyền đơn huỷ lẫn quyền Hộp thư. Người chỉ thêm ô không gọi."
+    },
+    "vagabond.don_huy.xem_hoan": {
+      "loai": "dung_chung",
+      "ly_do": "Hộp lập phiếu hoàn: hàm đòi quyền đơn huỷ trước khi đọc. Người chỉ thêm ô không có nút Lập phiếu nên không gọi."
+    },
+    "vagabond.don_huy.tao_hoan": {
+      "loai": "ghi",
+      "ly_do": "Lập phiếu hoàn giữ nguyên quyền đơn huỷ và mã xác nhận, không cấp từ quyền đọc ô."
+    },
+    "vagabond.don_huy.xong_tra_khac": {
+      "loai": "ghi",
+      "ly_do": "Ghi đã hoàn khoản khác giữ nguyên quyền đơn huỷ ngay trong hàm, không cấp từ quyền đọc ô."
+    },
+    "vagabond.ho_so_bo_sung.nen_tep": {
+      "loai": "ghi",
+      "ly_do": "Nén tệp riêng vừa tải lên: hàm đòi vai lập hồ sơ thanh toán và đúng người tải tệp."
+    },
+    "vagabond.hoi_truoc_giao.da_sap_xep": {
+      "loai": "ghi",
+      "ly_do": "Đã sắp xếp yêu cầu của khách: hàm chỉ nhận Bán hàng, không cấp từ quyền đọc ô."
     }
   },
   "cua_may_chu": [
@@ -6276,6 +6508,8 @@
     "crmGanHoSo": "Cửa động theo ngữ cảnh CRM/Hộp thư, không chạy khi ho_so_kh trả chi_doc. Quyền CRM giữ nguyên.",
     "vdGoiThay": "Các hàm truyền vào: nhan_don, gan_shipper, book_xe; giữ cổng thao tác, không gọi khi chi_doc.",
     "vdUpload": "upload_file giữ quyền Frappe cũ; các nút tải ảnh không có cho người thêm ô.",
-    "dqGoi": "xac_nhan, tu_choi, goi_xe, tai_xe_huy, xong giữ quyền cũ; dqViec trả rỗng cho chi_doc."
+    "dqGoi": "xac_nhan, tu_choi, goi_xe, tai_xe_huy, xong giữ quyền cũ; dqViec trả rỗng cho chi_doc.",
+    "huUpTep": "upload_file trong hộp huỷ đơn, chỉ mở sau huy_don.xem đã đòi quyền ghi đơn.",
+    "refreshCsrf": "Đọc lại mã phiên của chính trang, không đọc dữ liệu nghiệp vụ."
   }
 }

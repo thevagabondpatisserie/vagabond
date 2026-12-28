@@ -22,7 +22,7 @@ from vagabond.quyen_phan_he import QUYEN_THU_MUA, chan_neu_khong_thu_mua
 from vagabond.khung import tinh as _tinh
 from vagabond import don_mua_cho as _cho
 from vagabond import thue_don_mua
-from vagabond.bo_phan_nguoi import ten_ngan_bo_phan
+from vagabond.bo_phan_nguoi import ten_ngan_bo_phan, ten_ngan_kho
 
 # Danh sach nay o vagabond/quyen_phan_he.py, dung chung voi duyet YCMH,
 # danh muc nha cung cap va bang gia mua. Mot noi khai, khong co ban sao -
@@ -98,6 +98,17 @@ NHOM_PO = [
 ]
 
 
+def kho_cua_don(cac_don):
+	"""{mã đơn mua: [tên ngắn các kho nhận]}. Một nhà cung cấp hai kho là hai đơn cùng ngày, nhìn kho mới phân biệt được."""
+	ra = {}
+	for r in frappe.get_all("Purchase Order Item", filters={"parent": ["in", cac_don], "parenttype": "Purchase Order"},
+			fields=["parent", "warehouse"], order_by="parent asc, idx asc", limit_page_length=0) if cac_don else []:
+		k = ten_ngan_kho(r.warehouse)
+		if k and k not in ra.setdefault(r.parent, []):
+			ra[r.parent].append(k)
+	return ra
+
+
 @frappe.whitelist()
 def ds_po(so_ngay=60, tu_khoa="", ncc=None, nhom=None):
 	"""Danh sach don mua hang trong khoang ngay gan day.
@@ -134,10 +145,12 @@ def ds_po(so_ngay=60, tu_khoa="", ncc=None, nhom=None):
 	from vagabond import ncc_tra_loi
 
 	cho_ncc = ncc_tra_loi.don_cho_xu([d.name for d in ds])
+	kho = kho_cua_don([d.name for d in ds])
 	q = (tu_khoa or "").strip().lower()
 	ra = []
 	for d in ds:
 		o = dict(d)
+		o["kho"] = kho.get(d.name) or []
 		o["ncc_cho"] = 1 if d.name in cho_ncc else 0
 		o["nhom"] = _nhom_po(d)
 		c = con_nhan.get(d.name) or {}
@@ -201,6 +214,7 @@ def xem_po(name):
 				"hang": r.get("vgb_hang_mua") or "",
 				"dan": r.get("vgb_dan_ncc") or "",
 				"giao": ten_ngan_bo_phan(r.get("vgb_giao_cho") or ""),
+				"kho": ten_ngan_kho(r.warehouse),
 				"sl": dat,
 				"da_nhan": nhan,
 				"con_lai": con if con > 0.0001 else 0.0,
@@ -210,7 +224,7 @@ def xem_po(name):
 				"thue": r.get(thue_don_mua.O_DONG) or "",
 			}
 		)
-	from vagabond import hang_duoc_mua, ncc_tra_loi, nhan_du, ten_ho_so
+	from vagabond import dat_san, hang_duoc_mua, ncc_tra_loi, nhan_du, sua_don_mua, ten_ho_so
 
 	hang_duoc_mua.gan(mon)
 	pnk = frappe.get_all(
@@ -261,6 +275,8 @@ def xem_po(name):
 		"da_nhan": flt(d.per_received),
 		"da_hoa_don": flt(d.per_billed),
 		"mon": mon,
+		# Vì sao không sửa được giá, tên hàng trên đơn này; rỗng là sửa được (sua_don_mua.py).
+		"khoa_sua": sua_don_mua.khoa_vi(d),
 		"phieu_nhap": sorted({r.parent for r in pnk}),
 		"hoa_don": sorted({r.parent for r in hd}),
 		"ghi_chu": d.get("terms") or "",
@@ -273,6 +289,8 @@ def xem_po(name):
 		# xuong ca cau - de mot ngay doi cau chu thi sua mot cho.
 		"gui_thu": _tinh_trang_gui_thu("Purchase Order", name),
 		"giao_du": nhan_du.thong_tin(d),
+		# v1145: link sản phẩm, địa chỉ kho, thông tin hoá đơn để Thu mua đặt trên sàn. None thì màn không hiện.
+		"dat_san": dat_san.khoi(d, mon),
 		# v1060: nhà cung cấp trả lời đơn, báo lịch nghỉ trên Cổng nhà cung cấp.
 		"ncc_tra_loi": ncc_tra_loi.hien(ncc_tra_loi.con_hieu_luc([d.name]).get(d.name)),
 		"ncc_nghi": ncc_tra_loi.lich_nghi(d.supplier, d.company),
