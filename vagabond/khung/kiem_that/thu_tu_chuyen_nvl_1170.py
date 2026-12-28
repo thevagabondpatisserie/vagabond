@@ -120,9 +120,9 @@ def _chua_khai():
 	la("không ghi, không chuyển", (kq.get("da"), _phieu_chuyen(w.nvl), _ton(w.nvl, w.tong)), ({}, [], 1000.0))
 
 
-def _nhap_lui(w, ma, kho, sl, ngay):
+def _nhap_lui(w, ma, kho, sl, ngay, gia=1000):
 	from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry as nhap
-	d = nhap(item_code=ma, qty=sl, company=w.cty, to_warehouse=kho, rate=1000, do_not_save=True)
+	d = nhap(item_code=ma, qty=sl, company=w.cty, to_warehouse=kho, rate=gia, do_not_save=True)
 	d.update({"set_posting_time": 1, "posting_date": ngay, "posting_time": "08:00:00"})
 	d.insert()
 	nen._DA_TAO.append(("Stock Entry", d.name))
@@ -293,6 +293,39 @@ def _dem_giua():
 	_soat(w, kq, sr, 2.0, 341.0, 0.0)
 	la("hai phiếu bánh, hai mốc", sorted(str(frappe.db.get_value("Stock Entry", p, "posting_date")) for p in _phieu_may(w.tp)),
 		[add_days(today(), -1), today()])
+
+
+@ca("v1170 có sẵn một trong hai bánh khuôn: làm bánh chỉ tốn 180, đếm hụt 180 là làm trước; số đếm giữ nguyên, lượt hai không ghi thêm")
+@_sach_may
+def _co_san_btp():
+	w = _dung(nvl=1)
+	truoc, qua = add_days(today(), -3), add_days(today(), -1)
+	_nhap_lui(w, w.nvl, w.bep, 1000, truoc)
+	_nhap_lui(w, w.c2, w.bep, 1, truoc, gia=150000)
+	hd = _ban_hom_qua(w, 1, "15:00:00")
+	sr = _dem_kho(w, w.bep, w.nvl, 820, qua, "12:00:00")
+	kq = _dem_bu(w, hd)
+	_chay_lai_gia_von(w)
+	_soat(w, kq, sr, 1.0, 821.0, 0.0)
+	la("dùng hết bánh khuôn có sẵn, làm thêm đúng một", (_ton(w.c2, w.bep), _so_lenh(w)), (0.0, [1, 1, 1]))
+	la("lượt hai", (_dem_bu(w, hd).get("da"), _ton(w.nvl, w.bep)), ({}, 821.0))
+
+
+@ca("v1170 chỉ điểm bán đếm hụt cùng mã nguyên liệu: không liên quan kho bếp, trừ kho bếp như thường")
+@_sach_may
+def _diem_ban_hut():
+	w = _dung(nvl=1)
+	truoc, qua = add_days(today(), -3), add_days(today(), -1)
+	_nhap_lui(w, w.nvl, w.bep, 1000, truoc)
+	_nhap_lui(w, w.nvl, w.kho_tp, 400, truoc)
+	hd = _ban_hom_qua(w, 1, "15:00:00")
+	sr = _dem_kho(w, w.kho_tp, w.nvl, 70, qua, "12:00:00")  # hụt đúng 330 nhưng ở điểm bán
+	kq = _dem_bu(w, hd)
+	_chay_lai_gia_von(w)
+	la("đã ghi: %r" % kq.get("chua"), kq.get("da"), {(w.tp, w.kho_tp): 1.0})
+	la("bếp 1.001 - 330, điểm bán giữ 70", (_ton(w.nvl, w.bep), _ton(w.nvl, w.kho_tp)), (671.0, 70.0))
+	la("lệch của điểm bán giữ nguyên", _lech_dem(sr, w.nvl), -330.0)
+	la("ghi giờ hiện tại", str(frappe.db.get_value("Stock Entry", _phieu_may(w.tp)[0], "posting_date")), today())
 
 
 @ca("v1170 đếm hụt nửa chừng: chưa rõ làm trước hay sau thì không ghi gì, nêu lý do để đối chiếu")

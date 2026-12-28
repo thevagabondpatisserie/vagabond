@@ -143,26 +143,39 @@ def gom_theo_dem(phan, cac_dem, tu_cua):
 RO = 0.3
 
 
-def truoc_dem(so, bang, nguyen):
+def truoc_dem(so, hut, gia, can, nguyen):
 	"""THUẦN: trong `so` bánh, bao nhiêu cái đã làm TRƯỚC một lần đếm kho. Trả (số, phần còn lại có rõ không).
 
-	bang: [(số đếm hụt so với sổ, số một bánh dùng, giá)] của các nguyên liệu được đếm. Làm trước lúc đếm
-	thì số đếm hụt đúng phần đã dùng; làm sau thì chưa hụt. Chọn số bánh khiến phần hụt không giải thích
-	được là ít nhất. Hai cách giải thích gần ngang nhau (chênh dưới RO giá trị nguyên liệu) là chưa rõ:
-	để chờ đối chiếu, không đoán (Codex #1167)."""
+	hut: {khoá: số đếm hụt so với sổ} của nguyên liệu được đếm; gia: {khoá: giá}; can(n): {khoá: số n bánh
+	lấy ở kho}, đã bớt bán thành phẩm có sẵn nên không tỉ lệ thẳng với n. Làm trước lúc đếm thì số đếm hụt
+	phần đã dùng; làm sau thì chưa hụt. Chọn số bánh khiến phần hụt không giải thích được là ít nhất. Hai
+	cách giải thích gần ngang nhau (chênh dưới RO giá trị nguyên liệu) là chưa rõ: để chờ đối chiếu."""
+	nho = {}
+
+	def tri(n):
+		if n not in nho:
+			dung = can(n) if n > LI else {}
+			nho[n] = {k: _so(dung.get(k)) for k in hut}
+		return nho[n]
+
 	def lech(n):
-		return sum(v * abs(g - n * u) for g, u, v in bang)
-	mot = sum(v * u for _, u, v in bang)
-	if mot <= 0:
+		return sum(gia[k] * abs(hut[k] - tri(n)[k]) for k in hut)
+
+	def gia_tri(n):
+		return sum(gia[k] * tri(n)[k] for k in hut)
+	so = float(so)
+	if gia_tri(so) <= 0:
 		return 0.0, True
-	thu = {0.0, float(so)}
-	for g, u, _ in bang:
-		n = min(max(g / u, 0.0), so) if u > 0 else 0.0
-		thu |= {float(math.floor(n + LI)), min(float(math.ceil(n - LI)), float(so))} if nguyen else {round(n, 3)}
+	if nguyen:
+		buoc = max(1, int(math.ceil(so / 50)))
+		thu = {float(i) for i in range(0, int(so) + 1, buoc)} | {so}
+	else:
+		thu = {round(so * i / 20.0, 3) for i in range(21)} | {so}
+		thu |= {round(min(max(hut[k] / tri(so)[k], 0.0), 1.0) * so, 3) for k in hut if tri(so)[k] > 0}
 	n = min(sorted(thu), key=lech)
-	if n > LI and lech(0) - lech(n) < RO * mot * n:
+	if n > LI and lech(0.0) - lech(n) < RO * gia_tri(n):
 		return 0.0, False
-	return n, so - n <= LI or lech(so) - lech(n) >= RO * mot * (so - n)
+	return n, so - n <= LI or lech(so) - lech(n) >= RO * (gia_tri(so) - gia_tri(n))
 
 
 def chia_da_lam(phan, dat):
@@ -479,20 +492,37 @@ def _cac_lan_dem(cac_ma, cac_kho, tu):
 	return ra
 
 
-def _dinh_muc(bom, sl, nguon, luc, ra=None, cap=0):
-	"""{mã: số phải lấy ở kho} để làm `sl` bánh tại thời điểm `luc`: bán thành phẩm sổ có đủ thì lấy sẵn,
-	không thì tính xuống nguyên liệu của nó, như lượt ghi thật (_lam)."""
+def _kho_tieu_hao(ma_banh, cac_ma, nguon, dich):
+	"""{mã: kho phiếu hoàn tất thật sẽ trừ}: nguyên liệu ở kho bếp, bao bì và bánh trong hộp ở kho nhận bánh."""
+	from vagabond.bao_bi_sx import _dat_kho_lenh
+	dong = [frappe._dict(item_code=m, source_warehouse=nguon) for m in cac_ma]
+	_dat_kho_lenh(frappe._dict(skip_transfer=1, fg_warehouse=dich, production_item=ma_banh, required_items=dong), False)
+	return {d.item_code: d.source_warehouse for d in dong}
+
+
+def _dinh_muc(ma_banh, bom, sl, nguon, dich, cong_ty, luc, giu=None, cap=1):
+	"""{(mã, kho): số lấy ở kho} để làm `sl` bánh tại thời điểm `luc`, cùng phép tính với lượt ghi thật
+	(_lam): bán thành phẩm sổ có sẵn thì lấy, chỉ làm thêm phần thiếu, phần giữ cho lệnh cấp trên để lại."""
+	import json
+	from erpnext.manufacturing.doctype.bom.bom import get_bom_items_as_dict
+	from vagabond.kho_san_xuat import mon_tu_lam
 	from vagabond.lo_hang import _ton_khong_lo
-	ra = {} if ra is None else ra
-	goc = flt(frappe.db.get_value("BOM", bom, "quantity")) or 1
-	for ma, so, con in frappe.db.sql("select item_code, stock_qty, bom_no from `tabBOM Item` where parent = %s", (bom,)):
-		can = flt(so) * sl / goc
-		con = con or _cong_thuc(ma)
-		if con and cap <= CAP_TOI_DA and _ton_khong_lo(ma, nguon, luc) + LI < can:
-			_dinh_muc(con, can, nguon, luc, ra, cap + 1)
-		else:
-			ra[ma] = ra.get(ma, 0) + can
-	return ra
+	vat_tu = [{"ma": m, "can": flt(d.qty)} for m, d in get_bom_items_as_dict(bom, cong_ty, qty=sl, fetch_exploded=1).items()]
+	kho = _kho_tieu_hao(ma_banh, [m["ma"] for m in vat_tu], nguon, dich)
+	ra = {(m["ma"], kho[m["ma"]]): m["can"] for m in vat_tu}
+	if cap > CAP_TOI_DA:
+		return ra
+	tu_lam = set(mon_tu_lam(json.dumps([m["ma"] for m in vat_tu])))
+	giu_con = giu_cua_lenh(vat_tu, 1, giu)
+	for con, so in ke_hoach_con(vat_tu, 1, {m: _ton_khong_lo(m, nguon, luc) for m in tu_lam}, tu_lam, giu):
+		ct = _cong_thuc(con)
+		if not ct:
+			continue
+		k = (con, kho[con])
+		ra[k] = round(ra[k] - so, 6)
+		for x, v in _dinh_muc(con, ct, so, nguon, nguon, cong_ty, luc, giu_con, cap + 1).items():
+			ra[x] = ra.get(x, 0) + v
+	return {k: v for k, v in ra.items() if v > 0}
 
 
 def _so_mot_giay_truoc(luc):
@@ -501,19 +531,22 @@ def _so_mot_giay_truoc(luc):
 	return {"posting_date": luc.strftime("%Y-%m-%d"), "posting_time": luc.strftime("%H:%M:%S")}
 
 
-def _bang_dem(bom, so, nguon, luc, dem):
-	"""Bảng cho truoc_dem: nguyên liệu nào của bánh được đếm lần này, đếm hụt bao nhiêu so với sổ lúc đó."""
+def _xet_dem(ma, bom, so, nguyen, nguon, dich, cong_ty, luc, dem):
+	"""Trong `so` bánh, bao nhiêu cái làm trước lần đếm `luc`. Trả (số, phần còn lại có rõ không), None khi
+	lần đếm đó không đếm nguyên liệu nào của bánh ở đúng kho tiêu hao."""
 	from erpnext.stock.utils import get_stock_balance
 	from vagabond import lo_hang
-	truoc, ra = _so_mot_giay_truoc(luc), []
-	for ma, can in _dinh_muc(bom, so, nguon, truoc).items():
-		nhom = {ma} | set(lo_hang._cac_ma_thay_the(ma))
-		cap = [k for k in dem if k[0] in nhom]
-		if cap and can > 0:
-			hut = sum(flt(get_stock_balance(k[0], k[1], truoc["posting_date"], truoc["posting_time"])) - dem[k] for k in cap)
-			gia = max([flt(frappe.db.get_value("Bin", {"item_code": k[0], "warehouse": k[1]}, "valuation_rate")) for k in cap])
-			ra.append((hut, can / so, gia or 1.0))
-	return ra
+	truoc = _so_mot_giay_truoc(luc)
+
+	def can(n):
+		return _dinh_muc(ma, bom, n, nguon, dich, cong_ty, truoc)
+	hut, gia = {}, {}
+	for m, kho in can(so):
+		cap = [k for k in dem if k[1] == kho and (k[0] == m or k[0] in lo_hang._cac_ma_thay_the(m))]
+		if cap:
+			hut[(m, kho)] = sum(flt(get_stock_balance(k[0], kho, truoc["posting_date"], truoc["posting_time"])) - dem[k] for k in cap)
+			gia[(m, kho)] = max(flt(frappe.db.get_value("Bin", {"item_code": k[0], "warehouse": kho}, "valuation_rate")) for k in cap) or 1.0
+	return truoc_dem(so, hut, gia, can, nguyen) if hut else None
 
 
 def _da_dem_banh(ma, kho, moc):
@@ -627,7 +660,13 @@ def _lam_mot_banh(ma, kho, so, ngay, commit, phan=None):
 	def tu_cua(luc):
 		# Bánh bán hôm nay có thể làm từ hôm trước; không lùi quá ngày bật máy.
 		return max(bat, _luc(luc.date() - timedelta(days=1), "00:00:00"))
-	dem = _cac_lan_dem(_ma_trong_cay(bom), (nguon, kho), tu_cua(phan[0][0][0]))
+	# Chỉ lần đếm đúng kho tiêu hao mới liên quan: điểm bán đếm hụt bột không nói gì về kho bếp.
+	cho_dung = _kho_tieu_hao(ma, _ma_trong_cay(bom), nguon, kho)
+	dem = {}
+	for luc, dong in _cac_lan_dem(set(cho_dung), (nguon, kho), tu_cua(phan[0][0][0])).items():
+		dong = {k: v for k, v in dong.items() if cho_dung[k[0]] == k[1]}
+		if dong:
+			dem[luc] = dong
 	dat, ly_do, da_lam = 0, [], {}
 
 	def lam(sl, luc):
@@ -646,10 +685,10 @@ def _lam_mot_banh(ma, kho, so, ngay, commit, phan=None):
 	for nhom in gom_theo_dem(phan, sorted(dem), tu_cua):
 		con, d = lam_tron(nhom["so"], nguyen), 0
 		for luc in nhom["ngo"]:
-			bang = _bang_dem(bom, con, nguon, luc, dem[luc]) if con > LI else []
-			if not bang:
+			xet = _xet_dem(ma, bom, con, nguyen, nguon, kho, cong_ty, luc, dem[luc]) if con > LI else None
+			if not xet:
 				continue
-			n, ro = truoc_dem(con, bang, nguyen)
+			n, ro = xet
 			d += lam(n, luc)
 			con -= n
 			if not ro:

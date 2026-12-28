@@ -157,7 +157,8 @@ def _gom_theo_dem():
 @ca("v1170 CỔNG CHẶN đếm trước hay sau khi làm bánh: xem số đếm hụt bao nhiêu; hụt nửa chừng thì chưa rõ, để chờ đối chiếu")
 def _truoc_hay_sau():
 	def t(so, *bang, nguyen=True):
-		return M.truoc_dem(so, [(g, u, 1.0) for g, u in bang], nguyen)
+		return M.truoc_dem(so, {i: g for i, (g, _) in enumerate(bang)}, {i: 1.0 for i in range(len(bang))},
+			lambda n: {i: n * u for i, (_, u) in enumerate(bang)}, nguyen)
 	la("sổ 1.000, đếm 900, bánh cần 300: làm sau", t(1, (100, 300)), (0.0, True))
 	la("đếm hụt đúng 300: làm trước", t(1, (300, 300)), (1.0, True))
 	la("đếm hụt hơn phần dùng (hao): vẫn làm trước", t(1, (420, 300)), (1.0, True))
@@ -169,6 +170,11 @@ def _truoc_hay_sau():
 	la("hai nguyên liệu trái nhau ngang giá trị: chưa rõ", t(1, (300, 300), (0, 300)), (0.0, False))
 	la("đơn vị lẻ", t(1.5, (200, 400), nguyen=False), (0.5, True))
 	la("không có số để so", t(3), (0.0, True))
+	# Bánh cần 4 phần, sẵn 3, làm thêm 1 tốn 100: chỉ tính 100, không tính 400 (Codex #1167).
+	san = lambda n: {"N": 100 * max(0, 4 * n - 3)}  # noqa: E731
+	la("có sẵn bán thành phẩm, đếm hụt 100: làm trước", M.truoc_dem(1, {"N": 100}, {"N": 1.0}, san, True), (1.0, True))
+	la("hai bánh, đếm hụt 100: một trước, một sau", M.truoc_dem(2, {"N": 100}, {"N": 1.0}, san, True), (1.0, True))
+	la("số lớn", M.truoc_dem(400, {"N": 1000}, {"N": 1.0}, lambda n: {"N": 5 * n}, True), (200.0, True))
 
 
 @ca("v1170 tồn cho phiếu ghi trước lần đếm: chỉ xét tới phiếu kiểm kê đầu tiên, không lấy số sau khi đếm")
