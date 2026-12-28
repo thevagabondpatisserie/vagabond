@@ -129,6 +129,18 @@ def _sua_don():
 			um.patch.object(sd.frappe, "get_doc", lambda *a, **k: _Dm(name="PO-1", supplier="A", items=[r])), \
 			um.patch.object(th, "lua_chon", lambda m: {"TRA-F": [_o(F, 190), dict(_o("Tên nhà khác", 5), ncc="B")]}):
 		la("hộp sửa chỉ đưa tên của đúng nhà cung cấp, giá theo Kg", [(x["ten"], x["gia"]) for x in sd.xem("PO-1", "R1")["hang"]], [(F, 190000.0)])
+		ax = lambda *t: [_Dm(charge_type=k, account_head=tk, rate=m, included_in_print_rate=g, add_deduct_tax="Add") for k, tk, m, g in t]  # noqa: E731
+		for ten, thue, rieng, mong in (
+				("chưa gồm VAT", ax(("On Net Total", "1331", 8, 0)), "", (0, 190000.0)),
+				("đã gồm VAT 8%: quy ra giá có thuế", ax(("On Net Total", "1331", 8, 1)), "", (1, 205200.0)),
+				("món có mức riêng 10%", ax(("On Net Total", "1331", 0, 1)), '{"1331": 10}', (1, 209000.0)),
+				("món có mức riêng 0%", ax(("On Net Total", "1331", 8, 1)), '{"1331": 0}', (1, 190000.0)),
+				("kèm phí cộng ngoài", ax(("On Net Total", "1331", 8, 1), ("Actual", "phí", 0, 0)), "", (1, 205200.0)),
+				("thuế tính chồng dòng trước: không đoán giá", ax(("On Previous Row Total", "1331", 8, 1)), "", (1, 0.0))):
+			r["item_tax_rate"] = rieng
+			with um.patch.object(sd.frappe, "get_doc", lambda *a, **k: _Dm(name="PO-1", supplier="A", items=[r], taxes=thue)):
+				x = sd.xem("PO-1", "R1")
+				la(ten, (x.get("gom"), x["hang"][0]["gia"]), mong)
 	la("bỏ tên hàng", (loi, r.vgb_hang_mua, "Hàng đặt" in r.description), ("", "", False))
 
 

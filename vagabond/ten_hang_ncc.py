@@ -382,6 +382,11 @@ def _mon_song(cac_ma):
 		fields=["name"] + ([O_CHUNG] if co_chung else []), limit_page_length=0) if not i.get(O_CHUNG)}
 
 
+# Giá của mọi tên hàng là giá TRƯỚC thuế. Hoá đơn ghi giá đã gồm VAT thì base_rate còn lẫn thuế.
+GIA_TRUOC_THUE = """if(exists(select 1 from `tabPurchase Taxes and Charges` tx where tx.parent = pi.name
+	and tx.parenttype = 'Purchase Invoice' and tx.included_in_print_rate = 1), pii.base_net_rate, pii.base_rate)"""
+
+
 def lua_chon(cac_ma):
 	"""{mã món: [lựa chọn]} cho mọi nhà cung cấp đang dùng. Xem gom_lua_chon. `khac_hang` là 1
 	khi tên hàng ghi một hạng khác hạng của món.
@@ -424,7 +429,7 @@ def lua_chon(cac_ma):
 	cot_huy = " and ifnull(pi.vgb_huy, 0) = 0" if frappe.db.has_column("Purchase Invoice", "vgb_huy") else ""
 	ten_ax = sorted({a["ten"] for a in anh_xa}) or [""]
 	hd = frappe.db.sql("""select pii.item_code as ma, pii.ten_hang_ncc as ten, pi.supplier as ncc, pii.uom as dvt,
-			pii.conversion_factor as cf, pii.base_rate as gia, pi.posting_date as ngay, pii.stock_uom as dvt_kho, pi.creation as luc
+			pii.conversion_factor as cf, """ + GIA_TRUOC_THUE + """ as gia, pi.posting_date as ngay, pii.stock_uom as dvt_kho, pi.creation as luc
 		from `tabPurchase Invoice Item` pii join `tabPurchase Invoice` pi on pi.name = pii.parent
 		where pi.docstatus = 1 and ifnull(pii.ten_hang_ncc, '') != '' and pi.posting_date >= %(tu)s
 			and (pii.item_code in %(ma)s or pii.ten_hang_ncc in %(ten)s)""" + cot_huy + sql_bo_to_chenh("pi") + """

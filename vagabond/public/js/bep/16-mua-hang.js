@@ -411,7 +411,7 @@ function sgHop(o) {
     if (dangGui) return;
     if (e.target.closest('.x') || e.target.closest('[data-sgthoi]')) return k.dong();
     if (e.target.closest('[data-sgten]')) {
-      var c = await hoiChon('Mua hàng nào?', h(o.ten) + '. Tên đúng như nhà cung cấp ghi trên hoá đơn.', sgLuaChon(o.lua, function (x) { return (x.gia ? money(x.gia) + ' đ/' + o.dvt : 'chưa có giá mua') + (x.ngay ? ' · mua ' + dmy(x.ngay) : ''); }));
+      var c = await hoiChon('Mua hàng nào?', h(o.ten) + '. Tên đúng như nhà cung cấp ghi trên hoá đơn.', sgLuaChon(o.lua, function (x) { return (x.gia ? money(x.gia) + ' đ/' + o.dvt : 'chưa có giá để điền') + (x.ngay ? ' · mua ' + dmy(x.ngay) : ''); }));
       if (c == null || c === '') return;
       var x = c === 'khong' ? null : o.lua[+c];
       hang = x ? x.ten : '';
@@ -439,7 +439,7 @@ async function sgMoDon(d, m) {
   try { r = await api('vagabond.sua_don_mua.xem', { don: d.name, dong: m.dong }); }
   catch (e) { toast(errMsg(e), 7000); return; }
   finally { busy(0); }
-  sgHop({ ten: m.ten || m.ma, dvt: m.dvt, gia: m.gia, gom: d.thue_dong && d.thue_dong.gom, hang: m.hang || '', lua: r.hang,
+  sgHop({ ten: m.ten || m.ma, dvt: m.dvt, gia: m.gia, gom: r.gom, hang: m.hang || '', lua: r.hang,
     luu: async function (gia, ten) {
       busy(1);
       try { await api('vagabond.sua_don_mua.sua', { don: d.name, dong: m.dong, gia: gia, ten: ten, gia_cu: m.gia, ten_cu: m.hang || '' }); }

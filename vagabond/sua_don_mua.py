@@ -82,14 +82,19 @@ def _lua(d, r):
 
 @frappe.whitelist()
 def xem(don, dong):
-	"""Các tên hàng chọn được cho một dòng, giá theo đơn vị của dòng."""
+	"""Các tên hàng chọn được cho một dòng, giá theo đơn vị của dòng và theo cách đơn ghi giá: giá lần mua
+	trước là giá trước thuế, đơn ghi giá đã gồm VAT thì cộng thuế của món vào (Codex #1159)."""
+	from vagabond.gia_don_mua import gia_gom_thue
+	from vagabond.thue_don_mua import he_so_gom
+
 	_quyen()
 	d = frappe.get_doc(PO, don)
 	vi = khoa_vi(d)
 	if vi:
 		frappe.throw(vi)
 	r = _dong(d, dong)
-	return {"hang": [{"ten": o["ten"], "gia": flt(o["gia"] * flt(r.conversion_factor), 2), "ngay": o["ngay"],
+	he_so = flt(r.conversion_factor) * (he_so_gom(d.get("taxes"), r.get("item_tax_rate")) or 0)
+	return {"gom": int(gia_gom_thue(d.get("taxes"))), "hang": [{"ten": o["ten"], "gia": flt(o["gia"] * he_so, 2), "ngay": o["ngay"],
 		"khac_hang": o["khac_hang"]} for o in _lua(d, r)]}
 
 

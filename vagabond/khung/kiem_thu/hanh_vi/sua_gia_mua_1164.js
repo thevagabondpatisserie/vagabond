@@ -21,7 +21,7 @@ function moi(m, traLoi) {
   const g = { console, JSON, Math, Number, String, Object, Array, isNaN, GM: { d: { nhom: [{ ncc: 'A', mon: [m] }] }, sua: {}, hang: {}, dan: {}, dvm: {}, trung: {} },
     h: s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;'), kl: (s, d) => s + ' ' + d, num: String, money: v => String(Math.round(v)), dmy: String, slChuoi: String,
     hdmDong: () => '', errMsg: e => e.message, busy: () => 0, toast: t => { g.baoTin = t; }, scrGomMua: async () => 0, scrDonMuaXem: 'XEM', go: f => { g.den = f; }, poXem: 'PO-1', gui: [],
-    hoiChon: async (t, m2, ds) => { g.ds = ds; return traLoi; }, api: async (ten, a) => { g.gui.push([ten, a]); return ten.endsWith('.xem') ? { hang: [o(F, 190000)] } : {}; },
+    hoiChon: async (t, m2, ds) => { g.ds = ds; return traLoi; }, api: async (ten, a) => { g.gui.push([ten, a]); return ten.endsWith('.xem') ? { gom: 1, hang: [o(F, 205200)] } : {}; },
     hopKhung: (t, than, chan) => {
       const oSo = { value: (than.match(/id="sgGia"[^>]*value="([^"]*)"/) || [])[1] }, loi = { textContent: '' }, nutTen = { innerHTML: '' };
       return g.hop = { than, chan, oSo, loi, nutTen, dongRoi: false, ov: {}, dong() { this.dongRoi = true; },
@@ -87,16 +87,16 @@ function moi(m, traLoi) {
 
   /* Đơn mua: chọn tên thì điền giá của tên đó, gửi kèm giá và tên đang nhìn; lỗi máy chủ thì hộp còn mở. */
   g = moi(mon([], -1), '0');
-  const d = { name: 'PO-1', thue_dong: { gom: 1 }, gui_thu: { trang_thai: 'Đã gửi' } }, r = { dong: 'R1', ten: 'Trà F50', dvt: 'Kg', gia: 300000, hang: M };
+  const d = { name: 'PO-1', thue_dong: { gom: 0 }, gui_thu: { trang_thai: 'Đã gửi' } }, r = { dong: 'R1', ten: 'Trà F50', dvt: 'Kg', gia: 300000, hang: M };
   await g.sgMoDon(d, r);
   assert(/đã gồm VAT/.test(g.hop.than) && g.hop.oSo.value === '300000');
   await g.bam('data-sgten');
-  assert.equal(g.hop.oSo.value, '190000');
+  assert.equal(g.hop.oSo.value, '205200');
   const apiCu = g.api; g.api = async () => { throw new Error('Dòng này vừa có người sửa.'); };
   await g.bam('data-sgluu');
   assert(!g.hop.dongRoi && /vừa có người sửa/.test(g.hop.loi.textContent));
   g.api = apiCu; await g.bam('data-sgluu');
-  assert.deepEqual(JSON.parse(JSON.stringify(g.gui.at(-1))), ['vagabond.sua_don_mua.sua', { don: 'PO-1', dong: 'R1', gia: 190000, ten: F, gia_cu: 300000, ten_cu: M }]);
+  assert.deepEqual(JSON.parse(JSON.stringify(g.gui.at(-1))), ['vagabond.sua_don_mua.sua', { don: 'PO-1', dong: 'R1', gia: 205200, ten: F, gia_cu: 300000, ten_cu: M }]);
   assert(g.hop.dongRoi && g.den === 'XEM' && /gửi lại bản mới/.test(g.baoTin));
   console.log('sua_gia_mua_1164: đạt');
 })().catch(e => { console.error(e.stack); process.exit(1); });

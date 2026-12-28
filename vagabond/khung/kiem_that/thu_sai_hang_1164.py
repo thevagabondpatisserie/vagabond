@@ -46,8 +46,8 @@ def _the_gioi():
 	return w
 
 
-def _don(w, gia, ten):
-	po = frappe.get_doc({"doctype": "Purchase Order", "company": w.ct, "supplier": w.ncc, "currency": "VND", "conversion_rate": 1,
+def _don(w, gia, ten, **them):
+	po = frappe.get_doc({**them, "doctype": "Purchase Order", "company": w.ct, "supplier": w.ncc, "currency": "VND", "conversion_rate": 1,
 		"transaction_date": today(), "schedule_date": add_days(today(), 1), "ignore_pricing_rule": 1,
 		"items": [{"item_code": w.f, "qty": 2, "uom": w.kg, "conversion_factor": 1000, "rate": gia, "warehouse": w.kho,
 			"schedule_date": add_days(today(), 1), ten_hang_ncc.O_HANG: ten}]})
@@ -126,3 +126,28 @@ def _sua():
 	tk_kho = frappe.db.get_value("Warehouse", w.kho, "account") or frappe.db.get_value("Company", w.ct, "default_inventory_account")
 	la("sổ cái Nợ đúng tài khoản kho", round(sum(flt(x.debit) - flt(x.credit) for x in gl if x.account == tk_kho)), 380000)
 	la("Nợ bằng Có", round(sum(flt(x.debit) for x in gl)), round(sum(flt(x.credit) for x in gl)))
+
+
+@ca("v1164 thật: đơn ghi giá đã gồm VAT thì giá của tên hàng quy ra giá có thuế, lưu xong tiền hàng đúng bằng giá trước thuế")
+def _gom_vat():
+	from vagabond.khung.kiem_that.thu_thue_mua_1054 import _tk
+
+	w = _the_gioi()
+	hd = _phieu([(F, 1, 216000)], w.f, w.ncc)
+	hd.items[0].update({"uom": w.kg, "conversion_factor": 1000, "warehouse": w.kho})
+	hd.set("taxes", [])
+	hd.append("taxes", {"charge_type": "On Net Total", "account_head": _tk(w), "rate": 8, "description": "VAT 8%", "category": "Total",
+		"add_deduct_tax": "Add", "included_in_print_rate": 1})
+	_luu(hd)
+	hd.submit()
+	la("hoá đơn ghi giá đã gồm VAT: lấy giá trước thuế", [round(o["gia"], 2) for o in ten_hang_ncc.lua_chon([w.f])[w.f]], [200.0])
+	po = _don(w, 324000, M, vgb_thue_chon="8%", vgb_thue_gom=1)
+	muc = flt(po.taxes[0].rate)
+	la("đơn có thuế gồm trong giá", (po.taxes[0].included_in_print_rate, round(flt(po.net_total))), (1, round(648000 / (1 + muc / 100))))
+	x = sua_don_mua.xem(po.name, po.items[0].name)
+	la("giá điền sẵn đã gồm VAT", (x["gom"], [(o["ten"], o["gia"]) for o in x["hang"]]), (1, [(F, flt(200000 * (1 + muc / 100), 2))]))
+	sua_don_mua.sua(po.name, po.items[0].name, x["hang"][0]["gia"], F, gia_cu=324000, ten_cu=M)
+	po.reload()
+	la("tiền hàng, thuế, tổng", (round(flt(po.net_total)), round(flt(po.total_taxes_and_charges)), round(flt(po.grand_total))),
+		(400000, round(4000 * muc), 400000 + round(4000 * muc)))
+	la("lịch trả bằng tổng đơn", round(sum(flt(p.payment_amount) for p in po.payment_schedule)), round(flt(po.rounded_total) or flt(po.grand_total)))
