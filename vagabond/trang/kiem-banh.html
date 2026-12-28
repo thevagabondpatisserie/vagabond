@@ -330,7 +330,9 @@ body{background:linear-gradient(180deg,#EAF4F3 0,#F3EFE7 320px) fixed,#F3EFE7}
 #kb-rf-lop .kb-mn-banh.tat{border-color:#e5e7eb;background:#fff}
 #kb-rf-lop .kb-mn-banh.tat .kb-mn-co{display:none}
 #kb-rf-lop.kb-mn .kb-mn-dau{display:flex;align-items:center;gap:10px;min-height:48px;margin:0;color:#1f2937;cursor:pointer}
-#kb-rf-lop .kb-mn-dau input{width:22px;height:22px;flex:none;margin:0;padding:0;accent-color:#0d9488}
+/* v1128: khung website của Frappe đặt cho mọi ô tích appearance none và width !important, nên phải tự vẽ đủ ô, bề rộng giữ bằng min-width. */
+#kb-rf-lop .kb-mn-dau input{-webkit-appearance:none;appearance:none;width:22px;min-width:22px;height:22px;flex:none;margin:0;padding:0;border:1.5px solid #9ca3af;border-radius:6px;background:#fff}
+#kb-rf-lop .kb-mn-dau input:checked{border-color:#0d9488;background:#0d9488 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 5.2 4.6 8.2 10.5 1.8'/%3E%3C/svg%3E") center/12px 10px no-repeat}
 #kb-rf-lop .kb-mn-dau img,#kb-rf-lop .kb-mn-dau .kb-noimg{width:44px;height:44px;flex:none;object-fit:cover;border-radius:10px;border:1px solid #e5e7eb;background:#f9fafb;box-sizing:border-box}
 #kb-rf-lop .kb-mn-dau span{min-width:0}
 #kb-rf-lop .kb-mn-dau b{display:block;font-size:15px}
@@ -338,7 +340,7 @@ body{background:linear-gradient(180deg,#EAF4F3 0,#F3EFE7 320px) fixed,#F3EFE7}
 #kb-rf-lop .kb-mn-co{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:8px;padding:6px 0 4px}
 #kb-rf-lop.kb-mn .kb-mn-o{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;color:#1f2937;font-size:14px}
 #kb-rf-lop .kb-mn-o input{width:58px;height:44px;padding:0 4px;text-align:center;flex:none;background:#fff}
-#kb-rf-lop .kb-mn-day{position:sticky;bottom:0;background:#fff;border-top:1px solid #e5e7eb;margin:14px -16px 0;padding:8px 16px 16px}
+#kb-rf-lop .kb-mn-day{position:sticky;bottom:0;background:#fff;border-top:1px solid #e5e7eb;margin:14px -16px 0;padding:8px 16px 16px;z-index:1;box-shadow:0 12px 0 #fff}
 #kb-rf-lop .kb-mn-day .kb-rf-nut{margin-top:8px}
 #kb-rf-lop.kb-wx label,#kb-rf-lop.kb-wx .kb-rf-giai{font-size:13px}
 #kb .kb-rf-tieu{font-size:13px}

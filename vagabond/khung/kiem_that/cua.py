@@ -307,6 +307,7 @@ from vagabond.khung.kiem_that import thu_ra_app_976  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_doi_chieu_ncc_977  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_cong_ncc_1060  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_so_don_erp_965  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_noi_tien_don_1124  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_zalo_tro_ly_967  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_ho_so_khach_quay_989  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_ten_hang_ncc_991  # noqa: F401,E402
@@ -366,5 +367,6 @@ from vagabond.khung.kiem_that import thu_doi_diem_bill_1114  # noqa: F401,E402
 # v1110 nút Thêm quán sỉ, giấy phép kinh doanh của quán: quyền thật, hook phiếu đăng ký.
 from vagabond.khung.kiem_that import thu_them_quan_si_1099  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_chay_lai_1099  # noqa: F401,E402
-
+# v1127 đánh giá Google: doctype thật, đọc nhiều trang, gửi không đè, mã kết nối không mất.
+from vagabond.khung.kiem_that import thu_danh_gia_google_1124  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_quyen_vao_b2a  # noqa: F401,E402

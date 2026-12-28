@@ -247,6 +247,36 @@ Khách được chia trong các chiến dịch đang chạy. Số đỏ trên ô
 - Chọn Không muốn nhận tin nữa là khách bị loại khỏi mọi chiến dịch sau.
 - Bản 1126: chiến dịch, tin Zalo chuyển sang phân hệ Marketing.
 
+## Xem và trả lời đánh giá Google
+Từ khoá: đánh giá Google, review Google, khách chấm sao, trả lời review, Google Maps, một sao
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, Marketing, quản lý | Đánh giá Google (/danh-gia-google) | [[Gửi lên Google]], [[Soạn lại]], [[Đọc lại từ Google]] |
+| Quản trị hệ thống | Đánh giá Google | [[Kết nối Google]] |
+
+Hệ thống đọc đánh giá của các cửa hàng đang mở về app 15 phút một lần và soạn sẵn câu trả lời. Không câu nào tự gửi.
+
+**Các bước**
+1. Phân hệ Khách hàng, bấm [[Đánh giá Google]]. Đang ở Chat tư vấn khách thì bấm nút ngôi sao trên đầu màn.
+2. Màn mở sẵn các đánh giá Chưa trả lời. Lọc theo số sao, cửa hàng, khoảng ngày hoặc gõ tên khách.
+3. Bấm một đánh giá, đọc câu soạn sẵn, sửa cho đúng chuyện của khách. Muốn câu khác thì bấm [[Soạn lại]].
+4. Bấm [[Gửi lên Google]], đọc câu hỏi lại rồi xác nhận. Tên người gửi được ghi lại.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Chưa nối Google | Quản trị hệ thống mở màn này, bấm [[Kết nối Google]], đăng nhập tài khoản quản lý hồ sơ Google của tiệm rồi bấm Cho phép. Làm một lần |
+| Đánh giá này vừa có người trả lời | Đọc câu đang có trên Google rồi mới quyết định thay |
+| Google từ chối | Sửa câu, bỏ số điện thoại, đường link rồi gửi lại |
+
+**Lưu ý**
+- Nối Google xong, đánh giá mới hiện. Lần đọc đầu mất vài phút.
+- Đánh giá mới từ 1 tới 3 sao báo chuông app cho quản lý và giám đốc.
+- Chỉ đánh giá viết sau khi nối Google được soạn sẵn; đánh giá cũ thì bấm [[AI soạn]].
+- Khách gỡ đánh giá thì app xoá lời khách theo quy định của Google.
+- Bản 1127.
+
 ## Xem hiệu quả chiến dịch
 Từ khoá: hiệu quả chiến dịch, đo chiến dịch, doanh thu chiến dịch, nhóm đối chứng, mang về thêm, tỷ lệ mua, bình quân mỗi khách, đơn dùng mã, kết thúc chiến dịch, ROI
 
