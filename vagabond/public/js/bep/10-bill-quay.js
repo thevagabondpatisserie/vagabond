@@ -1787,7 +1787,7 @@ async function scrPosBill(name) {
         return go(function () { return scrPosBill(name); }, true);
       }
       if (r && r.can_otp && !otp) {
-        otp = await promptSheet('Mã OTP của quản lý', ((r.cau || 'Cần quản lý duyệt.') + ' Nhập mã OTP 6 số').trim());
+        otp = await promptSheet('Mã OTP của quản lý', ((r.cau || 'Cần quản lý duyệt.') + ' Nhập mã OTP 6 số').trim(), 'ma');
         if (!otp) return;
         continue;
       }

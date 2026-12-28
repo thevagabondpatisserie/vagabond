@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1138
+- Nhận bánh và in tem hộp bánh
+- Khai máy in tem hộp bánh
+Mới: Màn Nhận bánh: gõ số tem ngay trên dòng món, có dòng báo máy in tem đã sẵn sàng chưa. | Nhận bánh và in tem hộp bánh
+
 ## v1137
 - Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
 - Đơn hàng: tìm đơn bằng mã khách đọc

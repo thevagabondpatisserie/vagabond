@@ -379,6 +379,7 @@
 
 ## Tem hộp bánh in lúc nhận bánh (anh Việt chọn 27/12/2026, v1091)
 - Nơi nào nhận bánh nơi đó in tem (Sales, D1, NVHTN), ngay trên màn Nhận bánh. Bếp không in tem hộp.
+- Không bắt cài QZ Tray: máy chưa có thì in từ hộp thoại trình duyệt, màn nhắc tên máy và khổ giấy (28/12/2026, v1136).
 - Tem ghi "Nên dùng trước", không ghi "Hạn dùng". Có mã vạch của món.
 - Chữ bảo quản: "BẢO QUẢN TỦ MÁT 2 - 4°C" (không ghi 0°C vì đó là đóng băng), "BẢO QUẢN TỦ ĐÔNG", "BẢO QUẢN NHIỆT ĐỘ PHÒNG", kèm hình. Một nguồn: `an_toan_mon.BAO_QUAN`; ca chốt `thu_tem_nhan_banh_1091`.
 - Ngày đóng gói do người nhận chọn, không lấy giờ hoàn tất lệnh sản xuất vì bếp hoàn tất gom. Món chưa có hạn dùng thì chừa chỗ viết tay, máy không đoán.
