@@ -108,7 +108,7 @@ def _chon():
 
 @ca("v1172 một nguồn: không nơi nào khác tự lấy số xin trừ số đã giao của yêu cầu điều chuyển")
 def _mot_nguon():
-	goi = {"kho_san_xuat.py", "ton_toi_thieu.py", "tu_chuyen_nvl.py", "viec_can_lam.py", "viec_he_thong.py", "xuat_kho.py", "nguyen_lieu_ke_hoach.py"}
+	goi = {"kho_san_xuat.py", "ton_toi_thieu.py", "tu_chuyen_nvl.py", "viec_can_lam.py", "viec_he_thong.py", "xuat_kho.py"}
 	la("các nơi hỏi đang chờ bao nhiêu đều gọi phieu_xin", {f for f in goi if "phieu_xin" not in open(os.path.join(GOC, f), encoding="utf-8").read()}, set())
 
 

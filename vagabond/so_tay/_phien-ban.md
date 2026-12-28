@@ -12,6 +12,22 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1172
+- Tạo yêu cầu điều chuyển nội bộ (xin kho khác xuất hàng)
+- Nhận hàng điều chuyển không được vì kho xuất chưa đủ hàng
+- Xác nhận hàng chuyển về kho tôi
+- Xuất điều chuyển hàng sang kho khác
+- Tạo phiếu nhập kho khi nhà cung cấp giao hàng
+- Xuất huỷ hàng hỏng, hết hạn
+- Xuất trả hàng cho nhà cung cấp
+Mới: Phiếu yêu cầu điều chuyển cho thấy từng món đã giao bao nhiêu, còn thiếu bao nhiêu, kho nào đang có. Bỏ nút Đã nhận hàng. | Tạo yêu cầu điều chuyển nội bộ (xin kho khác xuất hàng)
+Mới: Phần còn thiếu thì xin từ kho đang có hàng bằng một nút, hoặc thu lại khi không cần nữa. | Nhận hàng điều chuyển không được vì kho xuất chưa đủ hàng
+Mới: Bấm lưu hai lần hay mạng chập chờn thì vẫn chỉ ra một phiếu kho. | Xuất điều chuyển hàng sang kho khác
+Mới: Hàng đã kiểm kê thì phiếu huỷ, phiếu nhập ghi sổ sau không trừ hay cộng lần nữa, máy hỏi trước khi ghi. | Tạo phiếu nhập kho khi nhà cung cấp giao hàng
+Việc Kho: Phiếu xin giao một phần vẫn nằm trong Việc cần làm tới khi giao đủ. Hết hàng thì mở phiếu, bấm Không giao phần còn thiếu và ghi lý do. | Xuất điều chuyển hàng sang kho khác
+Việc Bếp: Xin hàng theo cái, gram. Hàng tới không phải bấm Đã nhận hàng trên phiếu xin nữa. | Tạo yêu cầu điều chuyển nội bộ (xin kho khác xuất hàng)
+Việc Sales / Quầy: Kho D1, Kho NVHTN đếm ở Hàng chuyển về kho tôi như cũ. Khai thiếu thì phần thiếu tự chờ giao tiếp. | Xác nhận hàng chuyển về kho tôi
+
 ## v1171
 - Xác nhận hàng chuyển về kho tôi
 - Xuất huỷ hàng hỏng, hết hạn

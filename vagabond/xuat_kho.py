@@ -331,8 +331,9 @@ def _phieu_moi(loai, cong_ty):
 
 # Uu tien tai khoan nao khi ghi gia tri hang huy. Theo che do ke toan Viet Nam,
 # hao hut trong dinh muc tinh vao gia von hang ban (632); ngoai dinh muc thi
-# ke toan chuyen tay sang 811. Dat 632 lam mac dinh cho dung ban chat nhat.
-UU_TIEN_TK = ("632", "811", "6278", "642")
+# ke toan chuyen tay sang 811. Site co ca 632 va 6328 (chenh lech ton kho), phep tim theo dau ma nen
+# truoc v1172 ra so nao la do thu tu bang; moi phieu huy tu truoc toi nay deu vao 6328, giu dung so do.
+UU_TIEN_TK = ("6328", "632", "811", "6278", "642")
 
 
 def _tk_chi_phi(cong_ty):

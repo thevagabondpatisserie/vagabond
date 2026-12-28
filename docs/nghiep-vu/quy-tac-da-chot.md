@@ -591,3 +591,10 @@
 - Đang lọc thì đầu hàng chip có nút Bỏ lọc, bấm một lần tắt hết bộ lọc và chữ trong ô tìm. Ô tìm nào có chữ thì có dấu X ở cuối ô để chỉ xoá chữ.
 - Bộ lọc bắt buộc phải chọn một (điểm bán, bảng giá) và khoảng ngày chọn sẵn đang xem (30 ngày, 60 ngày) thì giữ nguyên. Khoảng ngày tự điền thì về Tất cả, hàng ngày không có Tất cả thì về khoảng mặc định của màn.
 - Ca chốt `thu_bo_loc_1163`.
+
+## Yêu cầu điều chuyển kho (anh Việt 28/12/2026, v1172)
+- Nguyên văn: "sửa phần này thật triệt để và máy có thể tham gia vào ở khâu nào". Kho xuất ghi sổ một lần lúc chuyển, không làm kho đi đường. Bên nhận chỉ đếm; chỉ Kho D1 và Kho NVHTN phải bấm nhận.
+- Còn thiếu bao nhiêu tính ở một nơi: `phieu_xin.dong_con`, theo đơn vị kho. Không nơi nào khác tự lấy số xin trừ số đã giao.
+- Kho quên chọn phiếu thì máy tự nối phiếu đang chờ trong 14 ngày. Chỉ nhắc, không chặn người đang giao.
+- Chuyển sang xin kho khác thì bớt ở phiếu gốc và lập phiếu mới trong một giao dịch, không nhu cầu nào nằm ở hai phiếu.
+- Mốc kiểm kê (`moc_dem.py`): chứng từ vào sổ sau lần đếm mà hàng đã đi hoặc đã về trước lần đếm thì không đổi tồn thêm. Xét riêng từng kho.
