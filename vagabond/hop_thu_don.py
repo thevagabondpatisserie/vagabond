@@ -30,7 +30,7 @@ import json
 import frappe
 from frappe.utils import cint, flt, get_datetime, now_datetime, nowdate
 
-from vagabond import cua_don
+from vagabond import chat_rieng, cua_don
 from vagabond import hop_thu_khach as hop_thu
 from vagabond import hop_thu_thuan as t
 from vagabond import so_don_erp_thuan as SD
@@ -235,7 +235,7 @@ def _banh_dang_co():
 def menu_dang_co(ht=None):
 	"""v1082 nút Gửi menu: tin soạn sẵn gồm tên, cỡ, giá mọi bánh đang có và link xem ảnh. Chỉ soạn, không gửi.
 	`ngoai`: bánh Kiểm bánh còn bán mà khách không thấy trên web, để Sales biết vì sao không có trong tin."""
-	hop_thu._kiem()
+	hop_thu._kiem(ht)
 	kenh = frappe.db.get_value(hop_thu.DT_HT, str(ht or ""), "kenh")
 	if not kenh:
 		frappe.throw("Không tìm thấy hội thoại.")
@@ -304,7 +304,7 @@ def _kiem_ngoai_chat():
 def mo_tao_don(ht=None):
 	"""Dữ liệu cho thẻ Tạo đơn: bản nháp đang dở (nếu có), điền sẵn từ hồ sơ
 	khách, sổ địa chỉ, cửa hàng, khung giờ, cách thanh toán, Sales. ht trống: thẻ mở ngoài chat."""
-	hop_thu._kiem()
+	hop_thu._kiem(ht)
 	if not ht:
 		_kiem_ngoai_chat()
 	return _the_tao_don(ht)
@@ -386,7 +386,7 @@ def _the_tao_don(ht):
 		"cong_ty": cong_ty_khach.cua(h.khach),
 		"cua_hang": pickup.ds(), "khung_gio": list(tang_qua_don.KHUNG_GIO),
 		"thanh_toan": [{"ma": a, "ten": b, "giai_thich": g, "dung": 1 if a != "the" or the_dung_nay else 0} for a, b, g in t.THANH_TOAN],
-		"sales": hop_thu.ds_sales(), "diem_club": diem, "erp": erp, "the_dung": the_dung_nay, "ai": _co_ai() if ht else 0,
+		"sales": hop_thu.ds_sales(), "diem_club": diem, "erp": erp, "the_dung": the_dung_nay, "ai": _co_ai() if ht and not chat_rieng.la_rieng(h) else 0,
 		# v777: phiên bản nháp để hai máy cùng sửa không đè nhau; phần tự điền sau tin khách.
 		"phien_ban": _phien_ban(nhap[0].modified) if nhap else "", "tu_dien": _tu_dien(ht) if ht else {},
 		"dia_nia": _dia_nia(),
@@ -581,7 +581,7 @@ def _xn_dang(x):
 		return 0
 	from frappe.utils import get_datetime, time_diff_in_seconds
 
-	if time_diff_in_seconds(now_datetime(), get_datetime(luc)) > 120:
+	if time_diff_in_seconds(now_datetime(), get_datetime(luc)) > 120 or chat_rieng.chu_cua(x.get("hoi_thoai")) is not None:
 		return 0
 	from vagabond import tin_tu_dong
 
@@ -595,7 +595,10 @@ def _ve_cac_don(ds):
 	tien = tien_cac_don(ds)
 	ten = _ten_cua_hang()
 	ra = []
+	huy = [str(x.ma_don) for x in ds if (tien.get(x.name) or {}).get("ma") == "da_huy" and cua_don.la_ma(x.get("ma_don"))]
+	cho = set(frappe.get_all("Vagabond Don Huy", filters={"ma_don": ["in", huy], "trang_thai": "Cho hoan", "da_nhan": [">", 0], "ck_xong": 0}, pluck="ma_don")) if huy else set()
 	for x in ds:
+		x["cho_hoan"] = str(x.get("ma_don")) in cho
 		x["xn_dang"] = _xn_dang(x)
 		tt = dict(tien.get(x.name) or {})
 		tt.pop("yc_khop", None)
@@ -789,7 +792,7 @@ def xem_tong(du_lieu=None, ma_sua=None, ht=None):
 	đơn (v780) thì món đã có giữ giá lúc lên đơn, cùng phép với xem_sua và cap_nhat_don (Codex #722).
 	ht: hội thoại của thẻ. Codex #1067: giá sỉ tính theo CÙNG hồ sơ khách đã nối như luu_nhap và
 	_len_don_erp, để giá Sales thấy là giá lên đơn."""
-	hop_thu._kiem()
+	hop_thu._kiem(ht)
 	if ma_sua:
 		from vagabond import don_erp, sua_don
 
@@ -820,7 +823,7 @@ def luu_nhap(ht=None, ma=None, du_lieu=None, phien_ban=None):
 	"""Lưu bản nháp. Nháp đã gửi Pancake thì không sửa được nữa.
 	v777: máy gửi kèm phiên bản nháp đã đọc; nháp đã được máy khác lưu sau đó thì KHÔNG lưu đè,
 	trả bản trên máy chủ để màn hình gộp phần mình vừa sửa vào rồi lưu lại."""
-	hop_thu._kiem()
+	hop_thu._kiem(ht)
 	ht = ht or None
 	h = _ht(ht, ["name", "khach"])
 	if ht and not h:
@@ -910,7 +913,9 @@ def _dem_dien():
 def dien_tu_chat(ht=None):
 	"""Nút "Điền từ chat" trên thẻ Tạo đơn: trợ lý đọc 40 tin gần nhất, trả các ô đọc được đã làm
 	sạch. KHÔNG lưu nháp, KHÔNG lên đơn: màn hình chỉ điền vào ô còn trống, viền xanh để Sales kiểm."""
-	hop_thu._kiem()
+	hop_thu._kiem(ht)
+	if chat_rieng.chu_cua(ht) is not None:
+		frappe.throw("Trợ lý không đọc chat riêng. Điền tay các ô.")
 	from vagabond import hop_thu_tro_ly
 	from vagabond.lib import cfg, key
 
@@ -1300,7 +1305,7 @@ def xac_nhan_don(ma=None):
 	if not d.tam:
 		return {"ok": 1, "lap": 1, "loi_nhan": "Đơn %s đã xác nhận rồi." % d.ma_don}
 	p = json.loads(d.du_lieu or "{}")
-	thieu = [c for _o, c in _thieu_nhap(p, d.name)]
+	thieu = _thieu_xac_nhan(p, d.name)
 	if thieu:
 		frappe.throw("Bấm Sửa đơn để điền thêm:<br>" + "<br>".join("- " + x for x in thieu), title="Chưa xác nhận được")
 	if d.don_pancake:
@@ -1332,10 +1337,20 @@ def da_huy(d, khoa=False):
 	return not tt or bool(tt["huy"])
 
 
+def _thieu_xac_nhan(p, ten):
+	"""Ô còn thiếu trước khi xác nhận đơn Tạm. Đơn khách tự lên qua form đã qua đủ phép soát của trang đặt bánh."""
+	return [] if (p or {}).get("don_web") else [c for _o, c in _thieu_nhap(p, ten)]
+
+
 def _het_tam(d, p):
 	from vagabond import tin_tu_dong
 
 	frappe.db.set_value(DT, d.name, {"tam": 0, "chot_luc": now_datetime()})
+	if (p or {}).get("don_web"):
+		# v1146: đơn khách lên qua form: biên nhận khách đang mở chuyển sang mời thanh toán.
+		from vagabond import thanh_toan_web
+
+		thanh_toan_web.mo_thanh_toan(p["don_web"])
 	_ghi_noi_bo(d.hoi_thoai, "Đã xác nhận đơn %s." % d.ma_don)
 	tin_tu_dong.sau_len_don(d, p)
 
@@ -1347,7 +1362,7 @@ def _don_tam_cua(ma_don):
 def kiem_don_tam(ma_don):
 	"""Trước khi xác nhận ở Quản lý đơn hàng đặt trước: đơn Tạm còn thiếu ô thì báo rõ ô nào, như nút ở chat."""
 	ten = _don_tam_cua(ma_don)
-	thieu = [c for _o, c in _thieu_nhap(json.loads(frappe.db.get_value(DT, ten, "du_lieu") or "{}"), ten)] if ten else []
+	thieu = _thieu_xac_nhan(json.loads(frappe.db.get_value(DT, ten, "du_lieu") or "{}"), ten) if ten else []
 	if thieu:
 		frappe.throw("Đơn đang Tạm, bấm Sửa đơn để điền thêm:<br>" + "<br>".join("- " + x for x in thieu), title="Chưa xác nhận được")
 
@@ -1389,7 +1404,7 @@ def len_don(ma=None, soat=0, tam=0):
 	from vagabond import don_hang, don_web
 	from vagabond.lib import cfg, key
 
-	hop_thu._kiem()
+	hop_thu._kiem(frappe.db.get_value(DT, ma, "hoi_thoai") if ma else None)
 	nhac = _nhac(ma) if cint(soat) else []
 	if nhac:
 		return {"ok": 0, "nhac": nhac}
@@ -1617,6 +1632,7 @@ def gui_xac_nhan(ma=None, khoa_gui=None, ht=None, da_xn=None, chac=0):
 	from vagabond import gop_kenh, tin_tu_dong
 
 	ht = gop_kenh.ht_gui(d, ht)
+	chat_rieng.kiem(ht)
 	p = json.loads(d.du_lieu or "{}")
 	link = tin_tu_dong.link_kem(d.name)
 	o_link = tin_tu_dong.o_link(d.name, link)
@@ -1685,9 +1701,11 @@ def ghi_da_xac_nhan(ten_don, ht, link):
 
 
 def _tin_tu_gui(d):
-	"""Tin Xác nhận đơn có đang tự gửi cho đơn này không (đơn từ chat, tin đang bật)."""
+	"""Tin Xác nhận đơn có đang tự gửi cho đơn này không (đơn từ chat, tin đang bật). Chat riêng thì máy không tự gửi."""
 	from vagabond import tin_tu_dong
 
+	if chat_rieng.chu_cua(d.get("hoi_thoai")) is not None:
+		return 0
 	try:
 		return 1 if d.get("hoi_thoai") and tin_tu_dong.cai()["tin"]["xac_nhan"]["bat"] else 0
 	except Exception:
@@ -1715,6 +1733,7 @@ def gui_qr(ma=None, khoa_gui=None, ht=None):
 	from vagabond import gop_kenh
 
 	ht = gop_kenh.ht_gui(d, ht)
+	chat_rieng.kiem(ht)
 	p = json.loads(d.du_lieu or "{}")
 	if p.get("don_web"):
 		return _gui_bien_nhan(d, p, khoa_gui, ht)

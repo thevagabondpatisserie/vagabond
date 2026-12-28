@@ -37,6 +37,16 @@ if (process.argv[2] === '--phan-quyen-a') {
   return;
 }
 
+if (process.argv[2] === '--don-vi-mua') {
+  require('./hanh_vi/don_vi_mua_nut_1143.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });
+  return;
+}
+
+if (process.argv[2] === '--xin-trung') {
+  require('./hanh_vi/xin_trung_1148.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });
+  return;
+}
+
 if (process.argv[2] === '--bo-sao-ke') {
   const r = require('child_process').spawnSync(process.execPath,
     [require('path').join(__dirname, 'hanh_vi/bo_sao_ke_476.js')], {stdio:'inherit'});

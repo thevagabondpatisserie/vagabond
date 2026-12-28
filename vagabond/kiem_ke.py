@@ -254,6 +254,22 @@ def giu_dau_may_chia(doc, method=None):
 	giu = cu and cint(cu.get("vgb_may_chia")) and cu.get("kho") == doc.get("kho") \
 		and str(cu.get("ngay_kiem")) == str(doc.get("ngay_kiem")) and duoc_dem_kho(doc.get("kho"))
 	doc.vgb_may_chia = 1 if giu else 0
+	if giu:
+		con = {r.get("item_code") for r in doc.get("items") or []}
+		bo = [r.get("item_name") or r.get("item_code") for r in cu.get("items") or [] if r.get("item_code") not in con]
+		if bo:
+			frappe.throw("Phiếu Đếm hôm nay không bỏ bớt món: %s. Trong kho hết sạch thì nhập 0." % ", ".join(bo[:3]))
+		# Vao trang thai da dem tu bat ky dau, ke ca khoi phuc phieu da huy (Codex #1143).
+		if doc.get("trang_thai") in TRANG_THAI_DA_DEM and cu.get("trang_thai") not in TRANG_THAI_DA_DEM:
+			phai_dem_du(doc)
+
+
+def phai_dem_du(doc):
+	"""Phieu Dem hom nay chot xong la duoc Ra ca, nen con mon chua nhap so thi khong chot."""
+	chua = [r.get("item_name") or r.get("item_code") for r in doc.get("items") or [] if not cint(r.get("da_dem"))]
+	if chua:
+		frappe.throw("Còn %d món chưa nhập số: %s. Đếm đủ rồi chốt. Trong kho hết sạch thì nhập 0."
+			% (len(chua), ", ".join(chua[:3]) + (" và %d món nữa" % (len(chua) - 3) if len(chua) > 3 else "")))
 
 
 LECH_LA = 10
@@ -355,13 +371,54 @@ def ten_noi_dem(kho):
 	return "Bếp " + (ten[4:] if ten.startswith("Kho ") else ten)
 
 
+def kho_dem_cua_phong(phong_ban, ds_kho):
+	"""THUAN: phong ban nay dem kho nao trong cac kho co phieu Dem hom nay.
+	"Bếp Baker - TV" dem kho cua Bep Baker, "Sonneto Lab" dem Kho Lab, "Kho" dem Kho tong."""
+	from vagabond.kho_san_xuat import KHO_GOC
+	from vagabond.zalo_rieng import ten_phong_ban
+
+	pb = ten_phong_ban(phong_ban)
+	if not pb:
+		return None
+	for kho in ds_kho:
+		ten = ten_noi_dem(kho)
+		if pb == ("Kho" if kho == KHO_GOC else ten) or (la_kho_bep_dem(kho) and pb == "Sonneto " + ten[4:]):
+			return kho
+	return None
+
+
+def viec_dem_cua_toi(bo_phan_hs, ds_ngay_ca):
+	"""Viec "Đếm 10 món" cua nguoi dang dang nhap truoc khi Ra ca (anh Viet 28/12/2026: "đưa
+	luôn vào việc phải làm nếu không làm thì không được check out"). Mot nguoi trong bo phan dem la
+	ca bo phan xong. None la khong co viec nay: viec Dem hom nay dang tat, ca khong phai cua hom nay
+	(phieu cua hom qua khong mo lai duoc), kho khong co mon den han, hay tai khoan khong co quyen dem
+	(khong giu nguoi lai vi viec ho khong lam duoc)."""
+	from vagabond import viec_can_lam, viec_tu_dong
+
+	ngay = nowdate()
+	if ngay not in [str(x)[:10] for x in ds_ngay_ca] or not VAI_DEM & set(frappe.get_roles()) or not viec_tu_dong.bat("dem_hom_nay"):
+		return None
+	ds = kho_dem_ngay()
+	# Phong ban tren tai khoan truoc: nguoi lam o Lab co ho so nhan su ghi Bep Pastry.
+	kho = kho_dem_cua_phong(viec_can_lam._bo_phan(), ds) or kho_dem_cua_phong(bo_phan_hs, ds)
+	if not kho or not duoc_dem_kho(kho):
+		return None
+	p = _phieu_hom_nay(kho, ngay)
+	if p:
+		return {"kho": kho, "ten": ten_noi_dem(kho), "so_mon": cint(p.get("so_mon")), "da_dem": cint(p.get("da_dem")),
+			"xong": 1 if p.get("trang_thai") in TRANG_THAI_DA_DEM else 0}
+	so = len(lich_kho(kho, MOI_NGAY_BEP)["dong"])
+	return {"kho": kho, "ten": ten_noi_dem(kho), "so_mon": so, "da_dem": 0, "xong": 0} if so else None
+
+
 def _phieu_hom_nay(kho, ngay):
-	"""Phieu may chia cua kho trong ngay, chua huy. Dem lai so mon da dem."""
+	"""Phieu may chia cua kho trong ngay, chua huy. Dem lai so mon da dem. Loc theo dau
+	`vgb_may_chia` may chu dat: phieu lap tay chep dung ghi chu khong mo khoa Ra ca (Codex #1143)."""
 	r = frappe.db.sql("""select p.name, p.trang_thai, p.so_mon,
 			(select count(*) from `tabChi Tiet Kiem Ke` c where c.parent = p.name and c.parenttype = 'Phieu Kiem Ke'
 				and c.da_dem = 1) da_dem
 		from `tabPhieu Kiem Ke` p
-		where p.kho = %s and p.ngay_kiem = %s and p.ghi_chu = %s and p.trang_thai != 'Đã huỷ'
+		where p.kho = %s and p.ngay_kiem = %s and p.ghi_chu = %s and p.vgb_may_chia = 1 and p.trang_thai != 'Đã huỷ'
 		order by p.creation asc limit 1""", (kho, ngay, GHI_CHU_LICH % ngay), as_dict=True)
 	return r[0] if r else None
 
@@ -966,6 +1023,7 @@ def chot_dem_hang_ngay(name, da_xac_nhan=0):
 	if doc.trang_thai == "Đang kiểm":
 		if not any(cint(r.da_dem) for r in doc.get("items") or []):
 			frappe.throw("Phiếu chưa có món nào được đếm. Nhập số rồi chốt lại.")
+		phai_dem_du(doc)
 		la = [] if cint(da_xac_nhan) else so_dem_la(doc.get("items"))
 		if la:
 			return {"ok": 0, "hoi": la}

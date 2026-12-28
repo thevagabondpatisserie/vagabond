@@ -248,14 +248,21 @@ def _la_ton(ma):
 	return bool(ma and frappe.get_cached_value("Item", ma, "is_stock_item"))
 
 
-def ap_dung(ngay):
+def moc_ap_dung():
+	"""Ngày bật trừ nguyên liệu theo công thức, đọc thẳng bảng Cài đặt. Màn danh sách đọc MỘT lần cho cả lượt."""
 	from vagabond import hach_toan_kho as hk
-	return hk.ap_dung(ngay, hk._moc(hk.O_CT_TU))
+	return hk._moc(hk.O_CT_TU) or ""
 
 
-def can_cong_thuc(items, kho, ngay):
+def ap_dung(ngay, moc=None):
+	"""moc None là tự đọc; chuỗi rỗng là đã đọc và đang tắt."""
+	from vagabond import hach_toan_kho as hk
+	return hk.ap_dung(ngay, moc_ap_dung() if moc is None else moc)
+
+
+def can_cong_thuc(items, kho, ngay, moc=None):
 	"""{(mã, kho): số} nguyên liệu theo công thức của các dòng hàng một hoá đơn."""
-	if not kho or not ap_dung(ngay):
+	if not kho or not ap_dung(ngay, moc):
 		return {}
 	dong = [(d.get("item_code"), d.get("stock_qty")) for d in items or []]
 	return bung_ca_bill(dong, kho, _la_ton, bom_cua)

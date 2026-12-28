@@ -475,6 +475,7 @@ def _tra_lai_quyen():
 		raise RuntimeError("hỏng giữa chừng")
 
 	with unittest.mock.patch.object(hddt_cho_xuat, "frappe", gia), \
+			unittest.mock.patch("vagabond.doi_nguoi.frappe", gia), \
 			unittest.mock.patch.object(hddt_cho_xuat, "_chay_nen_da_nang_quyen", no_ra):
 		try:
 			hddt_cho_xuat.chay_nen("2026-09-09", "giu_ngay", "x")
@@ -484,6 +485,7 @@ def _tra_lai_quyen():
 
 	ghi = []
 	with unittest.mock.patch.object(hddt_cho_xuat, "frappe", gia), \
+			unittest.mock.patch("vagabond.doi_nguoi.frappe", gia), \
 			unittest.mock.patch.object(hddt_cho_xuat, "_chay_nen_da_nang_quyen",
 				lambda *a, **k: ghi.append(ai["user"]) or {"ok": 1}):
 		hddt_cho_xuat.chay_nen("2026-09-09", "giu_ngay", "x")

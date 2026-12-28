@@ -515,7 +515,10 @@ export function khoiDong(goc = '#app') {
   /* v761: link form đặt bánh Sales gửi từ Chat tư vấn khách (?f=<mã>): mở thẳng trang Thông tin
      đơn hàng khi máy chủ đã trả bánh, tên, số, sổ địa chỉ để điền sẵn. */
   const maForm = new URLSearchParams(location.search).get('f');
-  if (maForm && !laXemThu(window)) kho.napForm(maForm).then(() => nav('#/gio-hang', true));
+  if (maForm && !laXemThu(window)) kho.napForm(maForm).then(() => {
+    if (kho.S.FORM_DEN) { location.replace(location.pathname.startsWith('/web_moi/') ? '/web_moi' + kho.S.FORM_DEN : kho.S.FORM_DEN); return; }
+    nav('#/gio-hang', true);
+  });
   napNoiDung().then(() => {
     if (ND.diem_nhan) kho.capNhatDiemNhan(ND.diem_nhan);
     /* Link chia sẻ #/thiet-ke-rieng/<mã> mở trước khi nội dung về: chọn sẵn size sau khi có tác phẩm. */

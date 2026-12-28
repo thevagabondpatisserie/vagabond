@@ -55,8 +55,8 @@ async function scrDonHuy() {
 
   var html = '<div class="card" style="padding:12px 13px">' +
     '<div style="font-size:13px;color:#344054;line-height:1.6">' +
-    'Đơn Pancake <b>đã huỷ</b> mà tiền khách vẫn nằm ở công ty. Những đơn này ' +
-    'không bao giờ có hoá đơn trong ERPNext nên không tìm được ở màn Doanh thu.' +
+    'Đơn đặt trước <b>đã huỷ</b> mà tiền khách vẫn nằm ở công ty. Những đơn này ' +
+    'không có hoá đơn nên không tìm được ở màn Doanh thu.' +
     '</div>' +
     '<div style="margin-top:9px;display:flex;align-items:baseline;gap:8px">' +
     '<span style="font-size:12px;color:#8a8f9c">ĐANG GIỮ HỘ KHÁCH</span>' +
@@ -74,7 +74,7 @@ async function scrDonHuy() {
   html += '<div class="sec">' + dong.length + ' đơn · bấm vào đơn để hoàn tiền</div><div class="card">';
   if (!dong.length) {
     html += '<div class="emp" style="padding:24px"><div class="e1">✅</div>' +
-      '<div>Không có đơn nào trong nhóm này. Bấm Đồng bộ để kéo lại từ Pancake.</div></div>';
+      '<div>Không có đơn nào trong nhóm này. Đơn vừa huỷ ở đâu đó mà chưa thấy thì bấm Đồng bộ.</div></div>';
   }
   dong.forEach(function (r) {
     var m = dhMau(r.trang_thai);
@@ -87,15 +87,15 @@ async function scrDonHuy() {
       '<span style="background:' + m[0] + ';border:1px solid ' + m[1] + ';color:' + m[2] +
       ';border-radius:20px;padding:1px 9px;font-size:11.5px">' + h(r.nhan_trang_thai) + '</span>' +
       (r.ho_so_hoan ? ' <span style="font-size:11.5px;color:#98a2b3">' + h(r.ho_so_hoan) + '</span>' : '') +
-      '</div></div>' +
+      '</div>' + (+r.tra_khac ? '<div class="h2" style="margin-top:4px;color:#93370d;white-space:normal">Trả cách khác: ' + h(r.tra_khac_chu) + (+r.tra_khac_xong >= +r.tra_khac ? ' (đã hoàn)' : '') + '</div>' : '') + '</div>' +
       '<div style="text-align:right;white-space:nowrap">' +
-      '<b style="font-size:13.5px">' + money(r.da_nhan) + '</b>' +
-      '<div style="font-size:11px;color:#98a2b3">đơn ' + money(r.tong_don) + '</div></div></div>';
+      '<b style="font-size:13.5px">' + money((+r.da_nhan || 0) + (+r.tra_khac || 0)) + '</b>' +
+      '<div style="font-size:11px;color:#98a2b3">đơn ' + money(r.tong_don) + '</div>' + (+r.con_giu && +r.con_giu < (+r.da_nhan || 0) + (+r.tra_khac || 0) ? '<div style="font-size:13px;color:#b3261e">còn ' + money(r.con_giu) + '</div>' : '') + '</div></div>';
   });
   html += '</div>';
 
   var foot = '<div style="display:flex;gap:9px">' +
-    '<button class="btn gh" data-dhb="dongbo" style="flex:1">🔄 Đồng bộ Pancake</button>' +
+    '<button class="btn gh" data-dhb="dongbo" style="flex:1">🔄 Đồng bộ</button>' +
     '<button class="btn gh" data-dhb="excel" style="flex:1">📄 Xuất Excel</button></div>';
 
   frame('Đơn đã huỷ chờ hoàn', html, { footer: foot });
@@ -181,19 +181,40 @@ var dhOv = null;  // thẻ phủ
 
 function dhDong() { if (dhOv) { dhOv.remove(); dhOv = null; } dhF = null; }
 
-async function dhMo(ma) {
+/* v1149: xong là hàm gọi sau khi lập hồ sơ, để mở từ Chat tư vấn khách thì ở lại khung chat. */
+var dhXong = null;
+/* Phần khách trả bằng thẻ, tiền mặt không lập phiếu chuyển trả: Kế toán hoàn đúng cách đó rồi ghi xong. Phần chuyển khoản
+   của cùng đơn theo hồ sơ riêng, ghi xong phần này không đụng tới nó. Trả true khi đã ghi. */
+async function dhGhiKhac(ma, hien, chu) {
+  if (!(await confirmSheet('Đơn ' + (hien || ma) + ' đã huỷ', 'Khách trả bằng ' + chu + '. Kế toán hoàn theo đúng cách khách đã trả, hoàn xong rồi thì bấm Đã hoàn xong.', 'Đã hoàn xong'))) return false;
+  busy(1);
+  var kq;
+  try { kq = await api('vagabond.don_huy.xong_tra_khac', { ma_don: ma }); }
+  catch (e) { busy(0); toast(errMsg(e), 6000); return false; }
+  busy(0);
+  toast('Đã ghi hoàn xong ' + chu + '.' + (+kq.con_giu ? ' Còn ' + money(kq.con_giu) + ' đ khách chuyển khoản chưa hoàn.' : ''), 5000);
+  return true;
+}
+async function dhTraKhac(t, xong) {
+  if (!(await dhGhiKhac(t.ma_don, t.ma_hien_thi, t.tra_khac_chu))) return;
+  return typeof xong === 'function' ? xong() : go(scrDonHuy, true);
+}
+async function dhMo(ma, xong) {
   busy(1);
   var t;
   try { t = await api('vagabond.don_huy.xem_hoan', { ma_don: ma }); }
   catch (e) { busy(0); return toast(errMsg(e), 6000); }
   busy(0);
+  if (!t.duoc && +t.khac_con && t.trang_thai !== 'Bo qua') return dhTraKhac(t, xong);
   if (!t.duoc) return toast(t.vi_sao || 'Đơn này chưa hoàn được.', 7000);
+  dhXong = typeof xong === 'function' ? xong : null;
+  var dien = t.dien || {};
 
   dhF = {
     ma: t.ma_don, hien: t.ma_hien_thi, ten: t.ten_khach, sdt: t.sdt,
-    tong: t.tong_don, da_nhan: t.da_nhan, tien: t.muc_hoan,
-    ly_do: '', dien_giai: '', ten_tk: t.ten_khach || '', so_tk: '',
-    ngan_hang: '', otp: '', noi_dung_ck: t.noi_dung_ck,
+    tong: t.tong_don, da_nhan: t.da_nhan, muc: t.muc_hoan, tien: t.muc_hoan,
+    ly_do: dien.ly_do || '', dien_giai: dien.dien_giai || '', ten_tk: dien.ten_tk || t.ten_khach || '', so_tk: dien.so_tk || '',
+    ngan_hang: dien.ngan_hang || '', doc_chat: dien.so_tk ? String(dien.luc || '') : '', tra_khac_chu: +t.khac_con ? t.tra_khac_chu : '', otp: '', noi_dung_ck: t.noi_dung_ck,
     /* Bảng lý do và câu gợi ý đều lấy từ máy chủ, màn không tự chế. Xem
        ghi chú ở LY_DO_HUY trong don_huy.py. Có bản dự phòng ở đây phòng
        khi máy chủ cũ hơn bản app, nhưng bản dự phòng cũng phải có dấu. */
@@ -211,6 +232,14 @@ async function dhMo(ma) {
   };
   /* v533: mo lai ban nhap tu luu (48-ban-soan-do.js) thi ghep phan da go vao. */
   if (typeof sdGhep === 'function') dhF = sdGhep('don_huy_hoan', dhF);
+  /* v1149: đơn lên từ chat thì máy chép sẵn khung chat làm bằng chứng. Chép không được thì người lập tự chọn ảnh như cũ. */
+  var f0 = dhF;
+  if (dien.co_chat && !dhF.bang_chung.length) {
+    busy(1);
+    try { var bc = await api('vagabond.huy_don.bang_chung_chat', { ma: ma }); if (bc && bc.ma) f0.bang_chung.push(bc); } catch (e) { }
+    busy(0);
+    if (dhF !== f0) return;
+  }
   dhOv = document.createElement('div');
   dhOv.className = 'sh';
   dhOv.innerHTML = '<div class="shb" style="padding:16px 15px calc(env(safe-area-inset-bottom,0px) + 14px);max-height:90vh;overflow:auto"></div>';
@@ -224,30 +253,33 @@ function dhVeForm() {
   var s = '<div style="font-size:17.5px;font-weight:700">Hoàn tiền đơn đã huỷ</div>' +
     '<div style="font-size:13px;color:#344054;margin-top:2px">#' + h(f.hien || f.ma) +
     ' · ' + h(f.ten || 'Khách lẻ') + '</div>' +
-    '<div style="font-size:12px;color:#98a2b3;margin-bottom:12px">Khách đã chuyển ' +
+    '<div style="font-size:13px;color:#667085;margin-bottom:12px">Khách đã chuyển ' +
     money(f.da_nhan) + ' đ · giá trị đơn ' + money(f.tong) + ' đ</div>';
+  if (f.tra_khac_chu) s += '<div style="font-size:13px;color:#93370d;background:#fffaeb;border-radius:9px;padding:9px 11px;margin-bottom:10px;line-height:1.6">Khách còn trả thêm: ' +
+    h(f.tra_khac_chu) + '. Phần này Kế toán hoàn riêng theo đúng cách khách đã trả.' +
+    '<button class="btn gh" data-dhkx style="margin-top:9px;min-height:44px">Đã hoàn xong phần này</button></div>';
 
   /* Ba câu này là thứ chị Dung đọc trước khi duyệt, và cũng là thứ giữ cho
      không ai nghĩ tới việc ghi sổ một đơn chưa từng có để "có cái mà đính". */
-  s += '<div style="font-size:12px;color:#065f46;background:#ecfdf5;border:1px solid #a7f3d0;' +
+  s += '<div style="font-size:13px;color:#065f46;background:#ecfdf5;border:1px solid #a7f3d0;' +
     'border-radius:9px;padding:9px 11px;margin-bottom:10px;line-height:1.6">' +
     'Đơn này <b>chưa bao giờ có hoá đơn</b> trong hệ, nên không có doanh thu để khử. ' +
     'Máy <b>không lập hoá đơn trả hàng</b> và <b>không đụng hoá đơn điện tử</b>. ' +
     'Khoản này là tiền khách chuyển trước, công ty giữ hộ và nay trả lại.</div>';
-  s += '<div style="font-size:12px;color:#1e40af;background:#eff6ff;border:1px solid #bfdbfe;' +
+  s += '<div style="font-size:13px;color:#1e40af;background:#eff6ff;border:1px solid #bfdbfe;' +
     'border-radius:9px;padding:9px 11px;margin-bottom:10px;line-height:1.6">' +
     'Máy sinh sẵn <b>hai phiếu ở dạng nháp</b>: phiếu thu cho khoản khách đã chuyển ' +
     'và phiếu chi cho khoản trả lại. Kế toán đính giấy báo Có và uỷ nhiệm chi tải từ ' +
     'e-banking rồi mới ghi sổ.</div>';
-  s += '<div style="font-size:12px;color:#7c2d12;background:#fff7ed;border:1px solid #fed7aa;' +
+  s += '<div style="font-size:13px;color:#7c2d12;background:#fff7ed;border:1px solid #fed7aa;' +
     'border-radius:9px;padding:9px 11px;margin-bottom:12px;line-height:1.6">' +
     'Chuyển lại <b>đúng số tài khoản khách đã chuyển đến</b>. Khách nhắn xin đổi tài ' +
     'khoản thì gọi điện xác minh trước, đây là kịch bản lừa đảo phổ biến.</div>';
 
   s += rndLbl('Số tiền trả lại khách') +
     '<input class="nt" id="dhTien" data-oso="tien" inputmode="numeric" value="' + h(money(f.tien)) + '">' +
-    '<div style="font-size:11.5px;color:#9ca3af;margin:5px 0 12px">Tối đa ' +
-    money(f.da_nhan) + ' đ, đúng bằng số máy thấy đã nhận. Sửa xuống được nếu có ' +
+    '<div style="font-size:13px;color:#667085;margin:5px 0 12px">Tối đa ' +
+    money(f.muc) + ' đ, đúng bằng số khách chuyển khoản còn phải hoàn. Sửa xuống được nếu có ' +
     'thoả thuận trừ tiền nguyên liệu, nhưng phần giữ lại là doanh thu và phải ' +
     'xuất hoá đơn riêng.</div>';
 
@@ -257,7 +289,7 @@ function dhVeForm() {
     s += '<button data-dhly="' + h(r.k) + '" style="border:1.5px solid ' +
       (on ? '#0f766e' : '#e5e7eb') + ';background:' + (on ? '#ccfbf1' : '#fff') +
       ';color:' + (on ? '#0f766e' : '#374151') + ';border-radius:20px;padding:6px 12px;' +
-      'font-size:12.5px;font-weight:' + (on ? '700' : '500') + '">' + h(r.ten) + '</button>';
+      'font-size:13px;min-height:44px;font-weight:' + (on ? '700' : '500') + '">' + h(r.ten) + '</button>';
   });
   s += '</div>';
 
@@ -282,7 +314,7 @@ function dhVeForm() {
   }
   s += '<button class="btn gh" data-dhbc style="height:40px">📎 ' +
     (f.bang_chung.length ? 'Thêm ảnh nữa' : 'Chọn ảnh bằng chứng') + '</button>' +
-    '<div style="font-size:11.5px;color:' + (f.bang_chung.length ? '#0f766e' : '#b3261e') +
+    '<div style="font-size:13px;color:' + (f.bang_chung.length ? '#0f766e' : '#b3261e') +
     ';margin-top:7px;line-height:1.5">' + h(f.goi_y_bc) + '</div></div>' +
     '<div style="height:12px"></div>';
 
@@ -294,6 +326,8 @@ function dhVeForm() {
      Dùng lại nhChon() của tệp 11 chứ không dựng danh sách riêng: 581 ngân
      hàng chỉ có MỘT nguồn, và nhChon đã lo phần tải một lần rồi giữ lại. */
   s += rndLbl('Tài khoản nhận tiền của khách') +
+    (f.doc_chat ? '<div style="font-size:13px;color:#065f46;background:#ecfdf5;border-radius:9px;padding:9px 11px;margin-bottom:8px;line-height:1.5">Máy đọc từ tin khách lúc ' +
+      h(f.doc_chat.slice(11, 16) + ' ngày ' + f.doc_chat.slice(8, 10) + '/' + f.doc_chat.slice(5, 7)) + '. Đọc lại một lượt trước khi gửi.</div>' : '') +
     '<button class="nt" data-dhnh style="text-align:left;display:flex;' +
     'align-items:center;justify-content:space-between;gap:8px;cursor:pointer">' +
     '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;' +
@@ -312,7 +346,7 @@ function dhVeForm() {
 
   s += rndLbl('Mã OTP của quản lý') +
     '<input class="nt" id="dhOtp" data-khong-ngan="mã xác nhận" inputmode="numeric" placeholder="Quản lý tự bấm thì để trống" value="' + h(f.otp) + '">' +
-    '<div style="font-size:11.5px;color:#9ca3af;margin:5px 0 12px">Nội dung chuyển khoản sẽ là <b>' +
+    '<div style="font-size:13px;color:#667085;margin:5px 0 12px">Nội dung chuyển khoản sẽ là <b>' +
     h(f.noi_dung_ck) + '</b></div>';
 
   /* Nút mờ khi chưa đủ điều kiện, kèm câu nói RÕ còn thiếu gì. Làm mờ mà
@@ -323,7 +357,7 @@ function dhVeForm() {
   s += '<button class="btn" data-dhok' + (thieu ? ' disabled' : '') +
     ' style="margin-top:4px' + (thieu ? ';opacity:.45' : '') + '">Gửi kế toán duyệt</button>';
   if (thieu) {
-    s += '<div style="font-size:11.5px;color:#b3261e;text-align:center;margin-top:6px">' +
+    s += '<div style="font-size:13px;color:#b3261e;text-align:center;margin-top:6px">' +
       h('Còn thiếu: ' + thieu) + '</div>';
   }
   s += '<button class="btn gh" data-dhhuy style="margin-top:9px">Đóng</button>';
@@ -401,6 +435,12 @@ async function dhFBam(ev) {
     dhF.bang_chung.splice(Number(el.getAttribute('data-dhgo')), 1);
     return dhVeForm();
   }
+  if (ev.target.closest('[data-dhkx]')) {
+    dhDocO();
+    var f1 = dhF;
+    if (await dhGhiKhac(f1.ma, f1.hien, f1.tra_khac_chu)) { f1.tra_khac_chu = ''; if (dhF === f1) dhVeForm(); }
+    return;
+  }
   if (ev.target.closest('[data-dhok]')) return dhGui();
 }
 
@@ -408,7 +448,7 @@ async function dhGui() {
   dhDocO();
   var f = dhF;
   if (!f.tien) return toast('Điền số tiền trả lại khách.', 4000);
-  if (f.tien > f.da_nhan) return toast('Không hoàn quá số khách đã chuyển (' + money(f.da_nhan) + ' đ).', 5000);
+  if (f.tien > f.muc) return toast('Không hoàn quá số khách đã chuyển (' + money(f.muc) + ' đ).', 5000);
   var thieu = dhConThieu(f);
   if (thieu) return toast('Còn thiếu: ' + thieu, 5000);
   busy(1);
@@ -422,8 +462,9 @@ async function dhGui() {
     });
   } catch (e) { busy(0); return toast(errMsg(e), 7000); }
   busy(0);
+  var xong = dhXong;
   dhDong();
   toast('Đã lập hồ sơ ' + kq.ho_so + ' · phiếu thu ' + (kq.phieu_thu || '?') +
     ' · phiếu chi ' + (kq.phieu_chi || '?') + '. Hai phiếu đang ở dạng nháp.', 8000);
-  return go(scrDonHuy, true);
+  return xong ? xong() : go(scrDonHuy, true);
 }
