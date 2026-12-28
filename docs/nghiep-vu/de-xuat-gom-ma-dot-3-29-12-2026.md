@@ -74,10 +74,10 @@ Khai ô Đã gom vào mã (`vgb_ma_chung`) trên mã con, sửa tên mã chung, 
 
 1. Đổi mã ở phiếu xin: `xinMaChung()` gộp hai dòng về một mã chung chỉ giữ ghi chú của dòng đầu; `hang_duoc_mua.ve_ma_chung()` thay tên cũ bằng tên chung mà không chép cỡ nằm trong tên. Sửa: lấy tên cũ (có cỡ) làm ghi chú, gộp thì liệt kê từng ghi chú kèm số.
 2. Gom yêu cầu mua không đọc ghi chú của người xin (`Material Request Item.description`). Sửa: hiện dưới từng dòng xin.
-3. Lập đơn mua: chép cỡ kèm số vào ô có sẵn Lời dặn nhà cung cấp, vì ô này đã in trên đơn và đã hiện khi nhận hàng. Không thêm ô mới.
-4. Màn nhận hàng và bản in không đọc mô tả dòng đơn mua, nên không được chỉ chép vào mô tả.
+3. Lập đơn mua: **khác cỡ thì mỗi cỡ một dòng**, không gộp. `gop_dong_mua.gop()` thêm cỡ vào khoá gộp, vì `rai()` chia số đã nhận theo thứ tự phiếu nên dòng gộp hai cỡ sẽ ghi sai phiếu nào đã nhận khi giao từng đợt. Cùng cỡ thì vẫn gộp một dòng như luật 28/12.
+4. Cỡ đi theo từng dòng đơn mua và phiếu nhập, hiện ở bản in và màn nhận hàng. Không dùng chung ô Lời dặn nhà cung cấp: `bao_bi.doc_dan()` chỉ giữ một lời dặn cho mỗi cặp nhà cung cấp và mã, cắt ở 300 ký tự.
 
-Một PR, mở rộng các màn đang có, có ca kiểm: 1 cái cỡ 35 và 2 cái cỡ 60 phải còn đủ cỡ và số ở phiếu xin, Gom, đơn mua, bản in, nhận hàng. Lên app rồi mới khai nhóm A. Nhóm D và mục 6 không phụ thuộc việc này.
+Một PR, mở rộng các màn đang có, có ca kiểm: 1 cái cỡ 35 và 2 cái cỡ 60 phải còn đủ cỡ và số ở phiếu xin, Gom, đơn mua, bản in, nhận hàng. Ca bench trong `thu_gop_dong_mua_1148`: hai phiếu xin 1 cái cỡ 35 và 2 cái cỡ 60, đợt đầu chỉ giao 2 cái cỡ 60 thì ghi đã nhận 0 và 2; huỷ đợt đầu về 0 và 0; nhận đủ hai đợt là 1 và 2. Lên app rồi mới khai nhóm A. Nhóm D và mục 6 không phụ thuộc việc này.
 
 ## 8. Câu hỏi cho Codex
 
