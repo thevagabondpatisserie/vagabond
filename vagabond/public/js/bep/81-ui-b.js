@@ -1474,8 +1474,8 @@ function uiBCss() {
   /* Hop dung chung (Codex UI04, UI05): bieu tuong trong hop chon, o tim, nut dong, focus. */
   var hop =
     'html.ui-b .shic,html.ui-b .hcic{display:inline-flex;align-items:center;justify-content:center;width:24px;flex:none;color:var(--ui-ink)}' +
-    'html.ui-b input.uitim,html.ui-b input.uitim:focus{padding-left:44px;background-image:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23596169\' stroke-width=\'1.6\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Ccircle cx=\'11\' cy=\'11\' r=\'8\'/%3E%3Cpath d=\'m21 21-4.34-4.34\'/%3E%3C/svg%3E");' +
-    'background-repeat:no-repeat;background-position:14px center;background-size:20px 20px}' +
+    'html.ui-b input.uitim{--o-kinh:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23596169\' stroke-width=\'1.6\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Ccircle cx=\'11\' cy=\'11\' r=\'8\'/%3E%3Cpath d=\'m21 21-4.34-4.34\'/%3E%3C/svg%3E")}' +
+    'html.ui-b input.uitim,html.ui-b input.uitim:focus{padding-left:44px;background-image:var(--o-kinh);background-repeat:no-repeat;background-position:14px center;background-size:20px 20px}' +
     'html.ui-b #tlDong{width:var(--ui-tap);height:var(--ui-tap);border-radius:var(--ui-r-999);font-size:20px;flex:none}' +
     'html.ui-b #tlSoTay{height:var(--ui-tap);border-radius:var(--ui-r-999);font-size:15px;padding:0 16px}' +
     'html.ui-b #tlGui{min-height:var(--ui-tap);border-radius:var(--ui-r-999);font-size:15px;padding:0 20px}' +

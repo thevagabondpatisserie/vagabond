@@ -94,7 +94,7 @@ function dung_trang(toi) {
     layDong(NEN, 'var goneOnce ='), layHam(NEN, 'sessionGone'), layHam(NEN, 'srvErr'),
     layDong(NEN, 'var API_HAN_GIO ='), layDong(NEN, 'var VGB_SO_GOI ='), layHam(NEN, 'rawCall'),
     layDong(NEN, 'var PHIEN_MAT_CAU ='), layDong(NEN, 'var PHIEN_HOI_HAN ='), layHam(NEN, 'phienHetGio'),
-    layHam(NEN, 'phienDaMat'), layHam(NEN, 'api'),
+    layHam(NEN, 'phienDaMat'), layDong(NEN, 'var VGB_DANG_GOI ='), layHam(NEN, 'api'), layHam(NEN, 'apiGoi'),
     layHam(TDK, 'tdkMotTep')
   ].join('\n'), g);
   return { g: g, goi: goi, ve: ve, tuaGio: function () { while (gio.length) gio.shift()(); } };

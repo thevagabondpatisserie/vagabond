@@ -92,6 +92,11 @@ chín điều dưới đây (cùng điều 20 cho web chính) là bắt buộc c
    cho màn theo dõi việc nhiều bước, không gắn cho đủ. Ngoại lệ bỏ ba bộ
    lọc chỉ cho sheet chọn dưới 8 lựa chọn; ghi lý do trong bàn giao. Tránh
    lặp cùng ý ở chip, tiêu đề và dòng phụ.
+   Đang lọc thì đầu hàng có nút Bỏ lọc (dấu X) tắt hết một lần, và ô tìm có
+   chữ thì có dấu X ở cuối ô (anh Việt chốt 28/12/2026, v1163). Hàng chip tự
+   vẽ nút này, màn không tự vẽ thêm. Màn giữ nhiều biến lọc thì khai
+   `bo: 'tên'` rồi tự nghe `[data-tên]`. Ô tìm chỉ nghe phím Enter phải khai
+   `data-tim-enter="1"`. Ca kiểm `thu_bo_loc_1163.py` canh.
 4. **Chỗ nào có tên món thì có ảnh món** qua `anhMon(url)`; chưa có ảnh thì
    ô 🍰 giữ hàng. Ảnh thật từ danh mục, không ô chữ cái thay ảnh. Khách và
    nhà cung cấp có logo thì hiện logo, không thì biểu tượng nhóm. Ảnh cùng

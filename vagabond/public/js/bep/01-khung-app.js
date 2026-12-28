@@ -140,7 +140,10 @@ function vgbMoTuDiaChi(tim, duong, duongMan) {
   var mo = String(q.get('mo') || '').trim();
   return /^[A-Za-z0-9-]{3,40}$/.test(mo) ? mo : null;
 }
+/* v1163: nút Bỏ lọc bấm liền nhiều chip, mỗi chip gọi go(man, true). Đang gom { man, fn } thì chỉ giữ lại lần cuối, xong vẽ một lần. */
+var VGB_GOM_GO = null;
 function go(fn, replace) {
+  if (replace && VGB_GOM_GO && S.stack[S.stack.length - 1] === VGB_GOM_GO.man) { VGB_GOM_GO.fn = fn; return; }
   if (VGB_THAY_NAC) { replace = true; VGB_THAY_NAC = false; }
   /* Khoa man sap mo do vgbGo dat, doc mot lan roi xoa. Man nao khong di qua
      vgbGo, vi du man chi tiet mo tu mot danh sach, thi khong co khoa va se

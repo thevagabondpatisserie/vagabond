@@ -485,3 +485,9 @@
 - Mỗi đơn mỗi loại tin một lần, dùng chung khoá với các nút. Đơn Tạm, đơn đã huỷ, xe chở bánh ra quầy thì không gửi.
 - Ca chốt `thu_tin_giao_tu_gui_1136` (khung và bench).
 - Đơn web chỉ có số điện thoại nên gửi tin Zalo theo mẫu, chỉ cho số người đặt; đơn Pancake thì không (anh Việt chọn trên thẻ 28/12/2026 11:35, v1141). Ca chốt `thu_tin_giao_web_1141`.
+
+## Nút Bỏ lọc ở mọi màn (anh Việt 28/12/2026)
+- Nguyên văn: "một nút dấu X tắt tất cả toàn bộ các bộ lọc đang có, em làm cho mọi màn, mọi ô tìm kiếm luôn".
+- Đang lọc thì đầu hàng chip có nút Bỏ lọc, bấm một lần tắt hết bộ lọc và chữ trong ô tìm. Ô tìm nào có chữ thì có dấu X ở cuối ô để chỉ xoá chữ.
+- Bộ lọc bắt buộc phải chọn một (điểm bán, bảng giá) và khoảng ngày không có mục Tất cả thì giữ nguyên.
+- Ca chốt `thu_bo_loc_1163`.
