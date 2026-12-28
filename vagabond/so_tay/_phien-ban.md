@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1150
+- Không đổi thao tác: duyệt đợt dự chi, lập phiếu thu, dùng ưu đãi tại bàn xong thì người bấm không còn bị đẩy ra màn đăng nhập.
+
 ## v1142
 - Madeleine là ô Chat tư vấn khách, tên mới
 Mới: Ô Chat tư vấn khách có tên mới là Madeleine, dòng nhỏ bên dưới vẫn ghi Chat tư vấn khách. Cách dùng và link giữ nguyên. | Madeleine là ô Chat tư vấn khách, tên mới

@@ -881,6 +881,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_don_hom_truoc_1132,
 	# v1143 ô Chat tư vấn khách tên Madeleine (anh Việt chốt 28/12/2026).
 	thu_ten_madeleine_1143,
+	# v1150 duyệt xong bấm lùi ra màn đăng nhập (anh Việt 28/12/2026).
+	thu_doi_nguoi_1150,
 )
 
 

@@ -3317,3 +3317,10 @@ Khách bấm quảng cáo Facebook vào web thì đường dẫn có `fbclid` d�
 - Tin gắn vào nút Bắt đầu giao. Đo trên site: nhân viên giao hàng chỉ bấm nút đó vài giây trước khi bấm Giao xong, đa số không bấm. Đơn đi BE thì đặt xe ngoài app, không có lượt Gọi xe nào để gắn tin.
 - Luật: việc máy phải tự làm thì đọc TRẠNG THÁI của chứng từ theo nhịp, không gắn vào một nút mà người dùng có thể bỏ qua. Trước khi gắn vào nút nào, đếm trên site xem nút đó có ai bấm và bấm lúc nào.
 - Sau khi bật một tin tự động thì đếm số tin thật đã gửi theo từng loại (khoá gửi `td:`), không chỉ nhìn công tắc.
+
+## Duyệt xong bấm lùi thì ra màn đăng nhập (28/12/2026, v1150)
+
+- `frappe.set_user` đổi cả `session.sid` và làm trống `session.data`, không chỉ đổi tên người. Đổi sang người khác rồi `set_user` lại người cũ thì tên đúng mà phiên đã hỏng: trả lời xong, `Session.update` ghi bản trống vào bộ đệm dưới mã phiên thật, lượt gọi kế tiếp thành khách và app đưa ra màn đăng nhập.
+- Dính ở duyệt đợt dự chi, lập phiếu thu, ưu đãi và điểm tại bàn, xử hoá đơn ngày cũ và ghi sổ tại chỗ khi hàng đợi hỏng. `try/finally` trả lại tên người là chưa đủ.
+- Luật: trong lượt gọi của người dùng, đổi người bằng `vagabond.doi_nguoi.lam_thay`; gọi hàm việc nền tại chỗ thì bọc `giu_phien`. Ca `thu_doi_nguoi_1150` chặn chỗ mới gọi thẳng `frappe.set_user`.
+- Dấu hiệu nhận ra: người dùng bị văng đăng nhập NGAY SAU một nút duyệt hay lập phiếu, không phải sau thời gian dài không dùng.
