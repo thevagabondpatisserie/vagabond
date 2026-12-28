@@ -4,7 +4,7 @@
 var CHAI = { dvt: 'Chai', he_so: 900 }, UOMS = [{ uom: 'ML', cf: 1 }, { uom: 'Chai', cf: 900 }];
 function p(so, xin) { return { phieu: 'MAT-MR-2026-0910' + so, dong: 'd' + so, bo_phan: 'Bếp mẫu', xin: xin, ngay: '2026-11-21', kho: 'Kho mẫu quận 1' }; }
 var GOM = { message: { so_phieu: 2, so_mon: 1, so_dong: 2, nhom: [{ ncc: 'NCC-MAU', ten_ncc: 'Công ty Dầu ăn Mẫu', so_mon: 1, so_phieu: 2, mon: [{ ma: 'NVLT90021', ten: 'Dầu bắp mẫu', dvt: 'ML', xin: 2703, mua: 2703, gia: 70, ton: 0, cho_ve: 0, thue: 8,
-  ngay_can: '2026-11-21', hang: [], hang_chon: -1, phieu: [p(1, 3), p(2, 2700)], don_vi_nho: { dvt: 'Chai', he_so: 900, nen: 5400, phieu: [{ phieu: 'MAT-MR-2026-09101', so: 3, dvt: 'ML' }] } }] }] } };
+  ngay_can: '2026-11-21', hang: [], hang_chon: -1, phieu: [Object.assign(p(1, 3), { dung: 2700 }), p(2, 2700)], don_vi_nho: { dvt: 'Chai', he_so: 900, nen: 5400, phieu: [{ phieu: 'MAT-MR-2026-09101', so: 3, dvt: 'ML' }] } }] }] } };
 async function gom(t) { await t.waitForTimeout(500); await t.click('.gt[data-nhom="TM"]'); await t.waitForSelector('[data-go="GOMMUA"]'); await t.click('[data-go="GOMMUA"]'); await t.waitForSelector('[data-gmdonvi]'); }
 function mon(ma, ten, dvt, cf, qty) { return { item_code: ma, item_name: ten, image: '', stock_uom: 'ML', uom: dvt, cf: cf, uoms: UOMS, mua: CHAI, qty: qty, time: '08:00', note: '', ton: 0 }; }
 /* Mở từ bản đang soạn dở lưu trên máy: đi đúng đường người dùng mở lại phiếu. */

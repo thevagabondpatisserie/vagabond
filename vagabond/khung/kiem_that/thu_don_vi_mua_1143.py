@@ -21,7 +21,7 @@ def _don_vi():
 	from vagabond.khung.kiem_that.gram_bom_252 import _kho_rieng
 
 	ct, chu = cong_ty(), nen.chu_thu()
-	kho = _kho_rieng(ct, "1143")[0]
+	kho, kho2 = _kho_rieng(ct, "1143")[0], _kho_rieng(ct, "1143-B")[0]
 	chai = _luu(frappe.get_doc({"doctype": "UOM", "uom_name": "KT1143 chai " + chu})).name
 	ncc = _luu(frappe.get_doc({"doctype": "Supplier", "supplier_name": "KT1143 NCC giả " + chu,
 		"supplier_group": frappe.db.get_value("Supplier Group", {"is_group": 0}, "name"), "supplier_type": "Company"})).name
@@ -41,14 +41,18 @@ def _don_vi():
 
 	mr = _luu(frappe.get_doc({"doctype": "Material Request", "material_request_type": "Purchase", "company": ct,
 		"transaction_date": today(), "schedule_date": mai,
-		"items": [{"item_code": ma, "qty": 3, "uom": goc, "conversion_factor": 1, "warehouse": kho, "schedule_date": mai}]}))
+		"items": [{"item_code": ma, "qty": 3, "uom": u, "conversion_factor": c, "warehouse": k, "schedule_date": mai}
+			for u, c, k in ((goc, 1, kho), (chai, 900, kho2))]}))
 	mr.submit()
 	m = [x for g in gom_mua.ds()["nhom"] for x in g["mon"] if x["ma"] == ma][0]
-	la("Gom nhắc và tính lại", (m["don_vi_nho"]["dvt"], m["don_vi_nho"]["nen"], [p["phieu"] for p in m["don_vi_nho"]["phieu"]]), (chai, 2700.0, [mr.name]))
+	la("Gom nhắc và tính lại", (m["don_vi_nho"]["dvt"], m["don_vi_nho"]["nen"], [p["phieu"] for p in m["don_vi_nho"]["phieu"]]), (chai, 5400.0, [mr.name]))
 
-	r = gom_mua.chot("", json.dumps([{"ma": ma, "sl": 2700}]), ncc, cho={d["ten"]: d["xin"] for d in gom_mua.dong_cho_gom([ma])})
-	po = frappe.get_doc("Purchase Order", r["don"])
-	nen._DA_TAO.append(("Purchase Order", po.name))
-	la("đơn ghi 3 theo quy cách", [(d.uom, flt(d.qty), flt(d.stock_qty)) for d in po.items], [(chai, 3.0, 2700.0)])
-	la("tiền hàng bằng số kho nhân giá", flt(po.items[0].amount), flt(flt(po.items[0].stock_uom_rate) * 2700, 2))
+	# Codex PR 1140: tính lại rồi chốt thì mỗi kho nhận đúng phần của phiếu xin về kho đó.
+	r = gom_mua.chot("", json.dumps([{"ma": ma, "sl": 5400, "theo_dvt": 1}]), ncc, cho={d["ten"]: d["xin"] for d in gom_mua.dong_cho_gom([ma])})
+	don = [frappe.get_doc("Purchase Order", t) for t in r["cac_don"]]
+	nen._DA_TAO.extend(("Purchase Order", d.name) for d in don)
+	la("mỗi kho một đơn, 3 theo quy cách", sorted((d.warehouse, d.uom, flt(d.qty), flt(d.stock_qty)) for p in don for d in p.items),
+		sorted([(kho, chai, 3.0, 2700.0), (kho2, chai, 3.0, 2700.0)]))
+	la("tiền hàng bằng số kho nhân giá", [flt(d.amount) for p in don for d in p.items],
+		[flt(flt(d.stock_uom_rate) * 2700, 2) for p in don for d in p.items])
 	la("món hết chờ gom", gom_mua.dong_cho_gom([ma]), [])

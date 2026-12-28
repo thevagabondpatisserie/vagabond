@@ -16,13 +16,13 @@ function lay(dau, MA) {
 }
 const CHAI = { dvt: 'Chai', he_so: 900 }, UOMS = [{ uom: 'ML', cf: 1 }, { uom: 'Chai', cf: 900 }];
 function moi(gy, loai) {
-  const g = { console, JSON, Math, Number, String, Object, Array, isNaN, S: { draft: { type: loai || 'Purchase', time: '08:00', items: [] } }, GM: { sua: {} }, goi: [], hoi: '',
+  const g = { console, JSON, Math, Number, String, Object, Array, isNaN, S: { draft: { type: loai || 'Purchase', time: '08:00', items: [] } }, GM: { sua: {}, hang: {}, dan: {}, dvm: {} }, goi: [], hoi: '',
     num: String, h: String, hm: String, kl: (s, d) => s + ' ' + d, hcLocDvt: u => u, xinMaChung: async r => r, tonKhoTong: async () => ({}),
     confirmSheet: async (t, m) => { g.hoi = m; return false; },
     api: async (m, a) => { g.goi.push([m, a.ma_hang]); if (gy instanceof Error) throw gy; return { mon: gy }; },
     getList: async dt => dt === 'Item' ? [{ name: 'DAU', item_name: 'Dầu mẫu', stock_uom: 'ML' }] : [{ parent: 'DAU', uom: 'Chai', conversion_factor: 900 }] };
   vm.createContext(g);
-  vm.runInContext(['async function buildItems', 'async function dvmLay', 'function dvmNghi', 'function dvmKhoi', 'function dvmVe', 'async function dvmTai', 'async function dvmHoi'].map(t => lay(t, TAO)).join('\n') + '\n' + lay('function gmDonViNho', GOM), g);
+  vm.runInContext(['async function buildItems', 'async function dvmLay', 'function dvmNghi', 'function dvmKhoi', 'function dvmVe', 'async function dvmTai', 'async function dvmHoi'].map(t => lay(t, TAO)).join('\n') + '\n' + ['function gmDonViNho', 'function gmDoiDvm', 'function gmSoMua', 'function gmTimHang', 'function gmPhan', 'function gmDongChot', 'function gmCacKho'].map(t => lay(t, GOM)).join('\n'), g);
   return g;
 }
 (async () => {
@@ -55,8 +55,16 @@ function moi(gy, loai) {
 
   const m = { ma: 'DAU', dvt: 'ML', don_vi_nho: { dvt: 'Chai', he_so: 900, nen: 5400, phieu: [{ phieu: 'P1', so: 3, dvt: 'ML' }] } };
   assert(/P1 xin 3 ML/.test(g.gmDonViNho(m)) && /data-gmdonvi="DAU"[^>]*>Tính theo Chai: mua 5400 ML/.test(g.gmDonViNho(m)));
-  g.GM.sua.DAU = 5400;
-  assert(/đang tính là 3 Chai/.test(g.gmDonViNho(m)) && !/data-gmdonvi/.test(g.gmDonViNho(m)), 'bấm rồi thì hết nút');
+  g.gmDoiDvm(m);
+  assert.equal(g.GM.sua.DAU, 5400);
+  assert(/đang tính là 3 Chai/.test(g.gmDonViNho(m)) && /Trả về số trên phiếu xin/.test(g.gmDonViNho(m)), 'bấm rồi thì có nút trả về');
+  /* Codex PR 1140: 3 ML về kho A, 3 Chai về kho B. */
+  const n = { ncc: 'N', mon: [Object.assign({}, m, { mua: 2703, xin: 2703, phieu: [{ xin: 3, dung: 2700, kho: 'A' }, { xin: 2700, kho: 'B' }] })] };
+  assert.equal(g.gmDongChot(n)[0].theo_dvt, 1, 'gửi máy chủ để chia theo từng phiếu');
+  g.GM.sua.DAU = 2700; assert.deepEqual(Array.from(g.gmCacKho(n)), ['A'], 'kho đếm theo số đã tính lại');
+  g.gmDoiDvm(m);
+  assert.deepEqual([g.GM.sua.DAU, g.GM.dvm.DAU, g.gmDongChot(n)[0].theo_dvt], [undefined, undefined, undefined], 'bấm lần nữa thì trả về');
+  g.GM.sua.DAU = 2700; assert.deepEqual(Array.from(g.gmCacKho(n)), ['A', 'B']);
   assert.equal(g.gmDonViNho({ ma: 'A' }), '');
   console.log('don_vi_mua_1143: đạt');
 })().catch(e => { console.error(e); process.exit(1); });

@@ -184,7 +184,7 @@ Chọn món là máy điền sẵn đơn vị thường mua (Chai, Hộp, Kg). X
 **Cách làm**
 1. Lúc xin mua, thấy khung vàng Kiểm lại đơn vị thì bấm [[Đổi thành N Chai]]. Đúng là cần ít thì bỏ qua.
 2. Bấm [[Tiếp tục]] mà còn món bị nhắc thì máy hỏi một lần. Bấm [[Đúng số, tiếp tục]] để đi tiếp.
-3. Thu mua thấy khung vàng ở Gom yêu cầu mua thì bấm [[Tính theo Chai: mua ...]], số mua tự tính lại.
+3. Thu mua thấy khung vàng ở Gom yêu cầu mua thì bấm [[Tính theo Chai: mua ...]], số mua tự tính lại, chia đúng từng phiếu. Bấm nhầm thì [[Trả về số trên phiếu xin]].
 
 **Lưu ý**
 - Máy lấy đơn vị mua đã khai trên món; chưa khai thì lấy đơn vị hay mua nhất trong một năm.

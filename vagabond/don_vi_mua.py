@@ -56,21 +56,35 @@ def dvt_dat(so_kho, dvt, he_so, goi_y):
 	return (goi_y["dvt"], cf) if so > 0.5 and abs(so - round(so)) < 1e-6 else (dvt, he_so)
 
 
+def so_dung(d, goi_y):
+	"""Số xin (đơn vị kho) nếu dòng đúng ra ghi theo đơn vị mua; None khi dòng không đáng ngờ. THUẦN.
+
+	Xét SỐ GỐC trên phiếu: phiếu 2.700 ML đã mua 2.697 thì còn 3 ML là phần thiếu thật, không phải
+	gõ nhầm (Codex PR 1140). Dòng đã lên đơn một phần cũng thôi, vì người mua đã xem số rồi."""
+	he_so = flt(d.get("cf")) or 1.0
+	so = flt(d.get("xin")) / he_so
+	goc = so if d.get("qty") is None else flt(d["qty"])
+	if flt(d.get("len_don")) > 0 or not (nghi_nham(so, he_so, goi_y) and nghi_nham(goc, he_so, goi_y)):
+		return None
+	return round(so * flt(goi_y["he_so"]), 6)
+
+
 def gan_nhac(nhom, dong, goi_y):
 	"""Gắn `don_vi_nho` vào món ở Gom yêu cầu mua khi có phiếu xin số quá nhỏ. THUẦN.
 
-	`nen` là số mua (đơn vị kho) nếu các dòng đó đúng ra tính theo đơn vị mua."""
+	`nen` là số mua (đơn vị kho) nếu các dòng đó đúng ra tính theo đơn vị mua; `dung` trên từng
+	phiếu là phần của riêng phiếu đó, để chia hàng đúng kho."""
 	theo_ten = {d["ten"]: d for d in dong or []}
 	for g in nhom or []:
 		for m in g["mon"]:
 			y, cac, nen = (goi_y or {}).get(m["ma"]), [], flt(m["xin"])
 			for p in m["phieu"]:
 				d = theo_ten.get(p["dong"]) or {}
-				he_so = flt(d.get("cf")) or 1.0
-				so = flt(p["xin"]) / he_so
-				if nghi_nham(so, he_so, y):
-					cac.append({"phieu": p["phieu"], "so": round(so, 6), "dvt": d.get("uom") or m["dvt"]})
-					nen += so * flt(y["he_so"]) - flt(p["xin"])
+				dung = so_dung(dict(d, xin=p["xin"]), y)
+				if dung is not None:
+					p["dung"] = dung
+					cac.append({"phieu": p["phieu"], "so": round(flt(p["xin"]) / (flt(d.get("cf")) or 1.0), 6), "dvt": d.get("uom") or m["dvt"]})
+					nen += dung - flt(p["xin"])
 			if cac:
 				m["don_vi_nho"] = {"dvt": y["dvt"], "he_so": y["he_so"], "phieu": cac, "nen": round(nen, 6)}
 	return nhom

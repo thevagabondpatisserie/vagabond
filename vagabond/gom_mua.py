@@ -667,11 +667,21 @@ def chot(ncc, dong, ncc_chon=None, cho=None):
 		frappe.throw("Món %s không còn dòng chờ gom ở nhóm này (có thể vừa được duyệt). Tải lại màn rồi chốt lại."
 			% ", ".join(thieu))
 
+	# v1143: món Thu mua đã bấm tính lại đơn vị thì chia theo số đúng của TỪNG phiếu, không dồn phần
+	# tăng vào phiếu cuối (3 ML về kho A, 3 Chai về kho B: mỗi kho phải nhận 3 Chai). Máy chủ tự tính lại.
+	tinh_lai = {str(x.get("ma") or "").strip() for x in goc or [] if (x or {}).get("theo_dvt")}
+	dung = {}
+	if tinh_lai:
+		from vagabond import don_vi_mua
+
+		goi_y = don_vi_mua.cua_mon(tinh_lai)
+		dung = {d["ten"]: don_vi_mua.so_dung(d, goi_y.get(d["ma"])) for d in dong if d["ma"] in tinh_lai}
+
 	chia = {}
 	theo_phieu = {}
 	for ma, sl in so.items():
 		cac = [d for d in dong if d["ma"] == ma]
-		phan = chia_so([{"ten": d["ten"], "xin": d["xin"]} for d in cac], sl)
+		phan = chia_so([{"ten": d["ten"], "xin": d["xin"] if dung.get(d["ten"]) is None else dung[d["ten"]]} for d in cac], sl)
 		chia.update(phan)
 		for d in cac:
 			theo_phieu.setdefault(d["phieu"], {})[d["ten"]] = phan.get(d["ten"], 0)
