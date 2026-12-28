@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1143
+## v1153
 - Câu mẫu trợ lý: duyệt, rút từ hội thoại cũ, mở chủ đề tự gửi
 Mới: câu Sales sửa từ bong bóng Gợi ý cho Sales cũng thành câu mẫu chờ duyệt. | Câu mẫu trợ lý: duyệt, rút từ hội thoại cũ, mở chủ đề tự gửi
 
