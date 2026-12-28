@@ -201,9 +201,36 @@ def chu_xac_nhan(d, p, ht, o):
 	return soan("xac_nhan", ht, gt)
 
 
-def gui_su_kien(ma, ht, gia_tri, khoa, don=None):
+def _con_giao(ma, vd, don, khoa, gia_tri=None):
+	"""Vận đơn và đơn còn đáng nhận tin này không, đọc SAU khoá ngay trước lúc gửi (Codex #1121): trong lúc việc nền chờ,
+	Sales có thể đã huỷ đơn, chuyển về Tạm, rút phân công, gọi xe khác, đổi hãng, đổi điểm lấy.
+	Hãng xe và cửa hàng ghi trong tin phải còn đúng; sai thì thôi, lượt quét sau xếp lại tin đúng. Khoá đơn trước, Vận đơn sau; nhả khi gửi commit."""
+	from vagabond import hop_thu_don, tin_giao_web
+
+	frappe.db.commit()  # đọc sau khoá không dùng ảnh chụp cũ của giao dịch
+	x = frappe.db.get_value(DT_DON, don, ["tam", "huy_luc", "phieu_dat", "ma_don"], as_dict=True, for_update=True)
+	if not x or x.get("tam") or hop_thu_don.da_huy(x, khoa=True):
+		return False
+	v = frappe.db.get_value("Van Don", vd, ["name", "trang_thai", "kenh", "shipper", "diem_pickup", "booking_id", "pancake_id"], as_dict=True, for_update=True)
+	if not v:
+		return False
+	if ma == "san_sang":
+		diem = ten_cua_hang(v.diem_pickup)
+		return v.trang_thai == "Chờ khách lấy" and bool(v.diem_pickup) and (not diem or diem == (gia_tri or {}).get("[Cửa hàng]"))
+	if ma in ("goi_xe", "dang_giao", "sap_toi"):
+		if v.trang_thai != "Đang giao" or v.diem_pickup:
+			return False
+		if ma != "sap_toi" and tin_giao_web.zalo_da_bao(v.pancake_id, khoa=True):
+			return False  # v1141: khách đã nhận link này qua Zalo
+		if ma == "goi_xe":
+			return khoa_van_don(ma, v)[:60] == khoa and (v.kenh or "") == (gia_tri or {}).get("[Hãng xe]")
+		return bool(v.shipper) and v.kenh not in T.KENH_HANG_XE
+	return True
+
+
+def gui_su_kien(ma, ht, gia_tri, khoa, don=None, vd=None, don_giao=None):
 	"""Việc nền: gửi tin `ma` cho hội thoại `ht`. Trả một chữ ngắn cho ca kiểm:
-	tat, khong_ht, nhom, rieng, huy, da_co, chan, gui, loi."""
+	tat, khong_ht, nhom, rieng, huy, da_co, chan, gui, loi. `vd`, `don_giao`: Vận đơn và đơn chat của tin giao hàng."""
 	c = hop_thu.cd()
 	k = cai(c)
 	if ma not in T.MA or not k["tin"][ma]["bat"]:
@@ -233,6 +260,8 @@ def gui_su_kien(ma, ht, gia_tri, khoa, don=None):
 			return "huy"
 		if hop_thu_don.da_gui_tay(don, x):
 			return "da_co"
+	if vd and not _con_giao(ma, vd, don_giao, khoa, gia_tri):
+		return "huy"
 	# Khoá hội thoại rồi mới đọc khoá gửi: hai lượt việc nền cùng lúc thì lượt sau thấy dòng của lượt trước.
 	frappe.db.sql("select name from `tab%s` where name = %%s for update" % hop_thu.DT_HT, ht)
 	if frappe.db.exists(hop_thu.DT_TIN, {"hoi_thoai": ht, "khoa_gui": khoa}):
@@ -359,6 +388,8 @@ def sau_van_don(vd, ma):
 		d = don_cua_van_don(vd)
 		if not d:
 			return 0
+		if vd.get("diem_pickup") and ma in ("goi_xe", "dang_giao", "sap_toi"):
+			return 0  # xe chở bánh ra quầy, khách tự tới lấy: không báo khách là bánh đang tới nhà
 		p = json.loads(d.du_lieu or "{}")
 		lk = ""
 		if ma in ("goi_xe", "dang_giao", "sap_toi", "giao_xong"):
@@ -379,10 +410,45 @@ def sau_van_don(vd, ma):
 		}
 		if ma in ("goi_xe", "dang_giao", "sap_toi") and not gt["[Link theo dõi]"]:
 			return 0
-		return xep(ma, d.hoi_thoai, gt, khoa_van_don(ma, vd))
+		return xep(ma, d.hoi_thoai, gt, khoa_van_don(ma, vd), vd=vd.name, don_giao=d.name)
 	except Exception:
 		frappe.log_error(title="Tin tự động gửi khách: Vận đơn %s" % ma, message=frappe.get_traceback())
 		return 0
+
+
+def quet_giao(chi=None):
+	"""v1136 (anh Việt 28/12/2026 "đã bật rồi nhưng mà không tự gửi"): mỗi 5 phút soát Vận đơn hôm nay của đơn lên từ
+	chat, đơn nào đáng nhận tin theo trạng thái mà chưa có tin thì xếp gửi. Cùng khoá gửi với các nút (khoa_van_don):
+	nút đã gửi thì lưới thôi, lưới đã gửi thì nút thôi. `chi`: chỉ soát các Vận đơn này (ca kiểm). Trả số tin vừa xếp."""
+	k = cai()["tin"]
+	if not any(k[m]["bat"] for m in ("goi_xe", "dang_giao", "san_sang")):
+		return 0
+	from vagabond import hop_thu_don, tin_giao_web
+
+	bay_gio = now_datetime()
+	loc = {"ngay_giao": bay_gio.strftime("%Y-%m-%d"), "trang_thai": ["in", ["Đang giao", "Chờ khách lấy"]], "la_dieu_chuyen": 0}
+	if chi is not None:
+		loc["name"] = ["in", list(chi)]
+	vds = frappe.get_all("Van Don", filters=loc, fields=["name", "ma_don", "pancake_id", "ngay_giao", "trang_thai", "kenh", "shipper", "diem_pickup",
+		"booking_id", "tag_gio", "la_dieu_chuyen"], limit_page_length=0)
+	so = 0
+	for v in vds:
+		try:
+			d = don_cua_van_don(v)
+			if not d:
+				continue
+			ma = T.tin_giao_can_gui(v, json.loads(d.du_lieu or "{}").get("khung_gio") or v.get("tag_gio"), bay_gio)
+			if not ma or not k[ma]["bat"] or frappe.db.exists(hop_thu.DT_TIN, {"hoi_thoai": d.hoi_thoai, "khoa_gui": khoa_van_don(ma, v)[:60]}):
+				continue
+			x = frappe.db.get_value(DT_DON, d.name, ["tam", "huy_luc", "phieu_dat", "ma_don"], as_dict=True) or {}
+			if x.get("tam") or hop_thu_don.da_huy(x):
+				continue
+			if ma != "san_sang" and tin_giao_web.zalo_da_bao(v.pancake_id):
+				continue
+			so += sau_van_don(frappe.get_doc("Van Don", v.name), ma)
+		except Exception:
+			frappe.log_error(title="Tin tự động gửi khách: soát Vận đơn", message="%s\n%s" % (v.name, frappe.get_traceback()))
+	return so
 
 
 # ---------------------------------------------------------------- mời đánh giá Google

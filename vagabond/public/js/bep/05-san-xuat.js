@@ -263,12 +263,7 @@ async function scrKitchen() {
       if (dc) { kit.date = dc.dataset.d; return scrKitchen(); }
       if (e.target.closest('[data-bep]')) { kit.mine = kit.mine ? 0 : 1; return scrKitchen(); }
       if (e.target.closest('[data-pick]')) {
-        var v = await promptSheet('Xem ngày khác', 'Nhập ngày dạng nn/tt/nnnn');
-        if (!v) return;
-        var m = String(v).match(/^(\d{1,2})\D(\d{1,2})\D(\d{4})$/);
-        if (!m) return toast('Ngày chưa đúng dạng nn/tt/nnnn');
-        kit.date = m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
-        return scrKitchen();
+        return pickDate(kit.date, function (v) { if (v) { kit.date = v; scrKitchen(); } }, 'Xem ngày khác');
       }
       var rw = e.target.closest('[data-n]');
       if (rw) return go(function () { return scrMRView(rw.dataset.n, TYPES.Manufacture); });
