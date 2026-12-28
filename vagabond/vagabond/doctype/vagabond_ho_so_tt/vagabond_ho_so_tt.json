@@ -327,12 +327,13 @@
    "label": "Ghi chu"
   },
   {
-   "depends_on": "eval:doc.loai=='TK cong ty'",
+   "depends_on": "eval:doc.loai=='TK cong ty' || doc.tk_chi",
    "fieldname": "tk_chi",
    "fieldtype": "Link",
    "label": "Tai khoan chi cua cong ty",
    "mandatory_depends_on": "eval:doc.loai=='TK cong ty'",
-   "options": "Bank Account"
+   "options": "Bank Account",
+   "read_only_depends_on": "eval:doc.loai!='TK cong ty'"
   },
   {
    "depends_on": "eval:doc.loai=='TK cong ty'",
@@ -353,7 +354,7 @@
   }
  ],
  "links": [],
- "modified": "2026-09-25 22:00:00.000000",
+ "modified": "2026-12-28 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Ho So TT",

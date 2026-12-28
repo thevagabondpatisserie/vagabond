@@ -123,7 +123,7 @@ class _Kho:
 			exists=lambda dt, loc=None: k.hd if dt == "Sales Invoice" else k.xe if dt == "Van Don" else 0, get_value=lambda dt, n, o, **kw: self.doc.get("phai_tra"), set_value=lambda *a, **kw: None)
 		the = Doi(name="DHT-1", ma_don=MA, tam=0, han_tra=self.han, hoi_thoai="HT", du_lieu=json.dumps({"thanh_toan": self.tt_the}), tong=0)
 		with ExitStack() as st:
-			for p in (um.patch.object(frappe, "db", frappe_db, create=True), um.patch.object(frappe, "get_doc", lambda *a, **kw: Ban(du_lieu=self.doc["du_lieu"]), create=True), um.patch.object(frappe, "enqueue", lambda *a, **kw: None, create=True),
+			for p in (um.patch.object(frappe, "db", frappe_db, create=True), um.patch.object(C, "_dat_qua", lambda o, luc, ma=None: (o, [])), um.patch.object(frappe, "get_doc", lambda *a, **kw: Ban(du_lieu=self.doc["du_lieu"]), create=True), um.patch.object(frappe, "enqueue", lambda *a, **kw: None, create=True),
 					um.patch.object(frappe, "get_all", lambda dt, **kw: list(self.vd) if dt == "Van Don" else list(self.yc), create=True), um.patch.object(C, "get_datetime", lambda x: datetime.datetime(2026, 12, 27) if x else None),
 					um.patch.object(C, "_san_pham", lambda items: SP), um.patch.object(C, "_ten_the", lambda: THE), um.patch.object(C, "_keo_ngay", lambda g: None), um.patch.object(C, "doc", self.don), um.patch.object(C, "quet_tien", lambda ds: self.quet and self.quet()),
 					um.patch.object(C, "xong_tien", lambda ma, bao=True: self.xong.append(ma)), um.patch.object(D, "_cd", lambda: CD), um.patch.object(D, "_the", lambda ma, *c, khoa=False: the), um.patch.object(D, "_han_bo", lambda: datetime.datetime(2026, 12, 24)), um.patch.object(D, "_ghi_vet", lambda ma, chu: self.vet.append(chu)),

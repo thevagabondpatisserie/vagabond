@@ -585,8 +585,9 @@ def _chot_dung():
 	la("phiếu sau nhận phần còn lại 3 kg", r1.sl_duyet, 3)
 	la("số xin của nhân viên giữ nguyên", (r1.qty, r2.qty), (5, 3))
 	dung("có người duyệt", bool(r1.nguoi_duyet_dong) and bool(r2.nguoi_duyet_dong))
-	la("đơn hai dòng, mỗi dòng nối về đúng dòng xin", sorted((x.material_request, x.material_request_item, x.qty) for x in don.items),
-		[("YCMH-1", "r1", 3), ("YCMH-2", "r2", 3)])
+	# v1148: cùng món, cùng kho thì một dòng, phần của từng phiếu nằm ở ô gộp.
+	la("đơn một dòng, giữ phần của đúng từng dòng xin", [(x.qty, sorted(json.loads(x.vgb_gop_phieu))) for x in don.items],
+		[(6, [["r1", "YCMH-1", 3000], ["r2", "YCMH-2", 3000]])])
 	la("giá theo đơn vị mua (0,25 đ/gram x 1000)", don.items[0].rate, 250)
 	la("đơn cho đúng nhà cung cấp", don.supplier, "NCC-A")
 	la("đã xác nhận", (r.get("da_xac_nhan"), don.da_ghi_so), (1, 1))

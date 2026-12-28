@@ -60,8 +60,25 @@ function vgbAnCotGia(frm) {
 	try { luoi.refresh(); } catch (e) {}
 }
 
+/* v1147 (Thu mua báo 28/12/2026): ô Nhập vào kho ở đầu phiếu có giá trị là ERPNext chép kho đó xuống
+   MỌI dòng. Chỉ điền giúp khi các dòng đã cùng một kho; hàng về hai kho thì để trống, mỗi dòng giữ đúng
+   kho trên đơn mua. Thay Client Script "PR - Tự điền kho nhập" (lấy kho dòng đầu cho cả phiếu). */
+function vgbKhoChung(dong) {
+	var kho = (dong || []).map(function (d) { return d.warehouse || ''; });
+	return kho.length && kho[0] && kho.every(function (k) { return k === kho[0]; }) ? kho[0] : '';
+}
+
+function vgbDienKhoNhan(frm) {
+	if (frm.doc.docstatus !== 0 || frm.doc.set_warehouse) return;
+	var kho = vgbKhoChung(frm.doc.items);
+	if (kho) frm.set_value('set_warehouse', kho);
+}
+
 frappe.ui.form.on('Purchase Receipt', {
+	onload_post_render: vgbDienKhoNhan,
+
 	refresh: function (frm) {
+		vgbDienKhoNhan(frm);
 		vgbHienCanCuQuyCach(frm);
 		/* Dong chu nay hien cho MOI NGUOI, ke ca ke toan. No tra loi dung cai
 		   cau anh Viet hoi, va cau do chac chan khong chi mot minh anh hoi. */

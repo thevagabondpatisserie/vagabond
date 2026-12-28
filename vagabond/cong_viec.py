@@ -47,9 +47,9 @@ DIEM_DUNG_HAN = 10
 DIEM_MUON = 5
 DIEM_KHONG = 0
 
-MAC_DINH = {"chan_ra": 1, "muc_dat": 8, "giu_video_ngay": 30, "bao_khong": 1}
+MAC_DINH = {"chan_ra": 1, "chan_dem": 1, "muc_dat": 8, "giu_video_ngay": 30, "bao_khong": 1}
 GIOI_HAN = {"muc_dat": (0, 10), "giu_video_ngay": (1, 365)}
-CONG_TAC = ("chan_ra", "bao_khong")
+CONG_TAC = ("chan_ra", "chan_dem", "bao_khong")
 TOI_DA_QUY_TAC = 60
 TOI_DA_VIEC = 30
 TOI_DA_MAU = 30
@@ -515,6 +515,22 @@ def cau_chan(ds):
 		% (len(ds), dau))
 
 
+def cau_chan_dem(d):
+	"""THUẦN: câu báo khi chưa đếm xong phiếu Đếm hôm nay (d: kiem_ke.viec_dem_cua_toi)."""
+	return ("%s chưa đếm xong %d món hôm nay (đã đếm %d). Bấm vào việc này để mở phiếu, nhập đủ số, bấm Chốt phiếu rồi Ra ca."
+		% (d["ten"], d["so_mon"], d["da_dem"]))
+
+
+def dong_dem(d):
+	"""THUẦN: phiếu Đếm hôm nay thành một dòng của thẻ Việc của ca. Không có lối Không làm được:
+	anh Việt 28/12/2026, không đếm thì không Ra ca."""
+	x = bool(d["xong"])
+	return {"ma": "dem:" + d["kho"], "dem": 1, "kho": d["kho"], "ten": "Đếm %d món %s" % (d["so_mon"], d["ten"]), "han": "",
+		"phu": "Đã chốt phiếu" if x else "Đã đếm %d/%d món · một người đếm là cả bộ phận xong" % (d["da_dem"], d["so_mon"]),
+		"bang_chung": "", "tt": XONG if x else CHUA, "k": "xong" if x else "chua", "chu": "Đã đếm" if x else "Chưa xong",
+		"mau": "g" if x else "y", "ai_xong": "", "ly_do": "", "chan_ra": 1, "duoc_xong": 0, "chua_toi": "", "chung": 1}
+
+
 def nguoi_cua_viec(v, dong, chuc_vu_cua, nghi):
 	"""THUẦN: ai đang phải làm việc v theo lịch HIỆN TẠI (Codex #690): dòng lịch Đã gửi cùng ngày,
 	điểm, thuộc nhóm của việc, không có nghỉ đã duyệt. Dòng đã đổi người (Làm thay, Đổi ca) thì là
@@ -838,6 +854,22 @@ def cho_man_nv(v, bay_gio):
 		"chua_toi": chua_toi_gio(v, bay_gio) if v.trang_thai == CHUA else "", "chung": 1 if v.cach == "chung" else 0}
 
 
+def _viec_dem(dong, cv):
+	"""Việc Đếm hôm nay của các dòng lịch đang nói tới, kể cả Ca phát sinh (bộ phận Kho chưa có lịch
+	ca). Đọc hỏng thì ghi lỗi và coi như không có: lỗi máy không được giữ người lại."""
+	if not cv["cai_dat"]["chan_dem"]:
+		return None
+	from vagabond.loi_csdl import chet_giao_dich
+	try:
+		from vagabond import kiem_ke
+		return kiem_ke.viec_dem_cua_toi(dong[0].get("bo_phan"), [r.get("ngay") for r in dong])
+	except Exception as e:
+		if chet_giao_dich(e):
+			raise
+		frappe.log_error(frappe.get_traceback(), "cong_viec: doc viec dem hom nay")
+		return None
+
+
 def cho_cua_toi(hs, ca, bay_gio):
 	"""Phần Công việc trên màn Chấm công: việc của ca đang nói tới, số còn chặn Ra ca. ca: một dòng
 	lịch hay danh sách dòng (hai ca nối tiếp: Ra ca ghi cho cả hai nên kiem_ra_ca đọc việc của cả
@@ -854,18 +886,28 @@ def cho_cua_toi(hs, ca, bay_gio):
 				da.add(v.name)
 				ds.append(v)
 	ds.sort(key=lambda v: (str(v.han_den or ""), v.name))
-	if not ds:
+	d = _viec_dem(dong, cv)
+	if not ds and not d:
 		return None
 	chan = con_chan(ds, cv["cai_dat"])
-	return {"ds": [cho_man_nv(v, bay_gio) for v in ds], "xong": len([v for v in ds if v.trang_thai != CHUA]), "tong": len(ds),
-		"con_chan": len(chan), "cau_chan": cau_chan(chan) if chan else "", "chan_bat": cv["cai_dat"]["chan_ra"]}
+	thieu = 1 if d and not d["xong"] else 0
+	cau = ([cau_chan_dem(d)] if thieu else []) + ([cau_chan(chan)] if chan else [])
+	return {"ds": ([dong_dem(d)] if d else []) + [cho_man_nv(v, bay_gio) for v in ds],
+		"xong": len([v for v in ds if v.trang_thai != CHUA]) + (1 if d and d["xong"] else 0), "tong": len(ds) + (1 if d else 0),
+		"con_chan": len(chan) + thieu, "cau_chan": " ".join(cau), "chan_bat": 1 if cv["cai_dat"]["chan_ra"] or thieu else 0}
 
 
 def kiem_ra_ca(dong_ra):
 	"""Gọi trong cham_cong._cham (đang giữ khoá người, lịch đọc SAU khoá) trước khi ghi Ra ca:
 	dựng việc còn thiếu rồi đọc lại, còn việc chặn thì ném lỗi, không ghi Ra ca."""
 	cv = cai_dat()
-	if not cv["cai_dat"]["chan_ra"] or not dong_ra:
+	if not dong_ra:
+		return
+	# v1146: phiếu Đếm hôm nay có công tắc riêng, chặn cả khi công tắc chung của Công việc đang tắt.
+	d = _viec_dem(dong_ra, cv)
+	if d and not d["xong"]:
+		frappe.throw(cau_chan_dem(d))
+	if not cv["cai_dat"]["chan_ra"]:
 		return
 	dam_bao(dong_ra, cv)
 	chan = []

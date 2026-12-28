@@ -1963,7 +1963,7 @@ function kkRowHtml(r, i, live) {
     '<div class="in">' + h(r.item_name) +
     '<div class="ig">' + h(r.item_code) + (r.item_group ? ' · ' + h(r.item_group) : '') +
     (kk.mu ? '' : (kkNum(r.ton_he_thong) ? ' · máy ' + num(r.ton_he_thong) + ' ' + h(r.dvt) : ' · máy chưa có tồn')) + '</div></div>' +
-    (live ? '<div class="del" data-x="' + i + '">&times;</div>' : '<div class="rok">&#10003;</div>') + '</div>' +
+    (live && kk.tuGhi && !r.da_dem ? '' : live && !kk.tuGhi ? '<div class="del" data-x="' + i + '">&times;</div>' : '<div class="rok">&#10003;</div>') + '</div>' +
     '<div class="qw"><div style="flex:1;min-width:0">' +
     '<div class="lb">Số lượng thực đếm' + (r.da_dem ? '' : ' <b class="lbw">(chưa nhập)</b>') + '</div>' +
     '<div class="qr"><div class="stp">' +
@@ -2058,6 +2058,7 @@ async function kkNote(i) {
 }
 
 async function kkDel(i) {
+  if (kk.tuGhi) return toast('Phiếu Đếm hôm nay không bỏ bớt món. Trong kho hết sạch thì nhập 0.', 4000);
   var ok = await confirmSheet('Bỏ món này khỏi phiếu?', kk.rows[i].item_name + '\n' + kk.rows[i].item_code, 'Bỏ ra', true);
   if (!ok) return;
   kk.rows.splice(i, 1);
@@ -2191,9 +2192,13 @@ async function kkSave(loud) {
 async function kkFinishNgay() {
   var dem = kk.rows.filter(function (r) { return r.da_dem; }).length;
   if (!dem) return toast('Phiếu chưa có món nào được đếm');
+  /* v1146: đếm đủ mới chốt, vì chốt phiếu là được Ra ca. */
   var con = kk.rows.length - dem;
+  if (con > 0) return toast('Còn ' + con + ' món chưa nhập số. Đếm đủ rồi chốt. Trong kho hết sạch thì nhập 0.', 5000);
+  var khong = kk.rows.filter(function (r) { return !kkNum(r.so_luong); }).map(function (r) { return r.item_name; });
   var ok = await confirmSheet('Chốt và ghi vào sổ kho?', 'Đã đếm ' + dem + ' món. Tồn trên máy đổi theo số vừa đếm ngay, không phải chờ duyệt.' +
-    (con > 0 ? '\n\nCòn ' + con + ' món chưa nhập số, tồn của những món này giữ nguyên.' : '') +
+    (khong.length ? '\n\nĐang ghi 0 (' + khong.length + ' món), nghĩa là trong kho hết sạch: ' + khong.slice(0, 3).join(', ') +
+      (khong.length > 3 ? ' và ' + (khong.length - 3) + ' món nữa' : '') + '.' : '') +
     '\n\nVào sổ rồi thì không sửa lại trên app được.', 'Chốt phiếu');
   if (!ok) return;
   if (!await kkSave(0)) return toast('Chưa lưu được phiếu, kiểm tra mạng rồi chốt lại');

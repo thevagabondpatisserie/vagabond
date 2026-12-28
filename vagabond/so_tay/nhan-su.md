@@ -1441,9 +1441,10 @@ Thẻ chỉ hiện khi Kế toán hoặc giám đốc đã tạo cấu hình ở
 1. Mở [[Chấm công]]. Dưới nút tròn có thẻ VIỆC CỦA CA TRƯỚC KHI RA CA, mỗi việc một dòng kèm hạn.
 2. Làm xong việc nào thì bấm vào dòng đó, chọn [[Đã xong]]. Việc ghi "cần chụp ảnh" thì chọn [[Chụp ảnh và Đã xong]]; việc cần video thì [[Quay video và Đã xong]], quay tối đa 30 giây rồi bấm [[Dừng và gửi]].
 3. Việc không làm được (hết đồ, máy hỏng) thì chọn [[Không làm được]], ghi lý do, bấm [[Gửi]]. Quản lý xem lý do sau.
-4. Hết việc Chưa làm thì nút [[Ra ca]] đổi màu cam, bấm Ra ca như thường.
+4. Hết việc Chưa làm thì nút [[Ra ca]] đổi màu cam, bấm Ra ca.
 
 **Lưu ý**
+- Bếp, Kho thêm việc Đếm 10 món.
 - Còn việc Chưa làm thì nút Ra ca màu xám, ghi "Còn N việc"; bấm vào sẽ báo tên các việc còn lại.
 - Việc có khung giờ (ví dụ 21:45 - 22:30) thì chưa tới giờ chưa bấm Đã xong được. Làm hai ca liền nhau thì thẻ hiện việc của cả hai ca.
 - Việc chung của ca: một người trong ca làm là xong cho cả ca, dòng hiện tên người đã làm.

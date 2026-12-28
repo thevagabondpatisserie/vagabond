@@ -57,6 +57,8 @@ function mayChu(kho) {
   may.api = async function (m, a) {
     if (m === E + 'mo') return { don: sao(may.don[a.ma]), duoc_ghi: may.chi_xem ? 0 : 1 };
     if (m === E + 'doi_trang_thai') { may.don[a.ma].tt = a.tt; if (a.tt === 6) may.don[a.ma].khoa = 'Đơn đã huỷ.'; return sao(may.don[a.ma]); }
+    if (m === 'vagabond.huy_don.xem') return { ma: a.ma, ten: 'Khách Giả', khoa: '', ly_do_ds: [{ k: 'Khach doi y', ten: 'Khách đổi ý' }, { k: 'Khac', ten: 'Khác' }], ly_do: '', can_cu: '', trung: [], viec: [], da_nhan: 0, khac: '', tong_tra: 0, tin: null };
+    if (m === 'vagabond.huy_don.huy') { may.don[a.ma].tt = 6; may.don[a.ma].khoa = 'Đơn đã huỷ.'; return { ok: 1, ma: a.ma, loi_nhan: 'Đã huỷ.', tin: null, hoan: 0 }; }
     if (m === E + 'ghi_da_tra') return sao(may.don[a.ma]);
     if (m === E + 'lay_qr') return { link: 'https://x/tt/1', so_tien: 5, noi_dung: a.ma, anh: '' };
     if (m === 'vagabond.don_ve_erp.da_bao_bep') { Object.keys(may.don).forEach(function (k) { if (may.don[k].erp.so === a.so) may.don[k].erp.ycsx = 'du'; }); return {}; }
@@ -151,6 +153,44 @@ var CA = {
     await a.bam('[data-diania="0"]'); bang('không', await mon(), [['M1', 1]]);
     bang('giữ dòng cũ', sao(a.g.htkDatDiaNia(DN, [{ dong: 'x', ma: 'D', sl: 2 }], 6)).map(function (m) { return [m.dong || '', m.ma, m.sl]; }), [['x', 'D', 6], ['', 'N', 6]]);
   },
+  'v1161 quà tặng kèm đơn: máy chủ báo được tặng gì thì hiện món 0 đ, nháp không kèm dòng này; hết điều kiện thì mất dòng; lỡ thêm món tính tiền thì có nút bỏ đúng dòng đó': async function () {
+    var may = mayChu(), a = appMoi(may);
+    may.nhap = the();
+    /* Máy chủ giả: có HOP thì tặng, như chương trình ở màn Khuyến mãi. */
+    may.api = (function (cu) { return async function (m, x) {
+      var r = await cu(m, x);
+      if (/xem_tong$/.test(m)) r.qua_tang = JSON.parse(x.du_lieu).mon.some(function (y) { return y.ma === 'HOP'; }) ? [{ ma: 'KHAN', ten: 'Khăn Kho Giả', anh: '', sl: 1, con: 1130, da_giu: 0 }] : [];
+      if (/xem_tong$/.test(m) && may.doi) { r.qua_doi = may.doi; may.doi = null; }
+      return r;
+    }; })(may.api);
+    await a.ds(); a.g.go(function () { return a.g.scrTaoDonNgoai(''); }); await nghi();
+    var them = async function (m) { a.g.htkSheetTim = function (x) { a.tim = x; }; await a.bam('[data-themmon]'); a.tim.chon(m); await a.tua(); };
+    var mon = async function () { var l = may.da('luu_nhap'); return JSON.parse(l[l.length - 1].du_lieu).mon.map(function (m) { return [m.ma, m.sl]; }); };
+    await them({ ma: 'M1', ten: 'Bánh Giả', gia: 100000 }); bang('món khác không có quà', !!a.q('[data-quatang]'), false);
+    await them({ ma: 'HOP', ten: 'Hộp Giả', gia: 500000 });
+    bang('dòng quà', ['Khăn Kho Giả', 'Quà tặng, 0 đ', 'Máy tự thêm khi lên đơn', 'Còn ' + a.g.money(1130) + ' lượt'].map(function (x) { return a.chu().indexOf(x) >= 0; }), [true, true, true, true]);
+    bang('không thêm dòng món, không có nút bỏ', [await mon(), !!a.q('[data-boqua]')], [[['M1', 1], ['HOP', 1]], false]);
+    await them({ ma: 'KHAN', ten: 'Khăn Kho Giả', gia: 60000 });
+    bang('nhắc đang tính tiền', a.chu().indexOf('Đơn đang tính tiền Khăn Kho Giả') >= 0, true);
+    await a.bam('[data-boqua]'); await a.tua(); bang('bỏ đúng dòng khăn', [await mon(), !!a.q('[data-boqua]'), !!a.q('[data-quatang]')], [[['M1', 1], ['HOP', 1]], false, true]);
+    await a.bam('[data-bot="1"]'); await a.tua(); bang('bỏ hộp thì mất dòng quà', [await mon(), !!a.q('[data-quatang]')], [[['M1', 1]], false]);
+    await them({ ma: 'HOP', ten: 'Hộp Giả', gia: 500000 });
+    may.doi = [{ ma: 'KHAN', ten: 'Khăn Kho Giả', sl: 1 }];
+    await them({ ma: 'KHAN', ten: 'Khăn Kho Giả', gia: 60000 }); await a.tua();
+    bang('lỡ thêm tay thì máy đổi thành quà, chỉ còn dòng 0 đ', [await mon(), !!a.q('[data-boqua]'), !!a.q('[data-quatang]')], [[['M1', 1], ['HOP', 1]], false, true]);
+    await them({ ma: 'KHAN', ten: 'Khăn Kho Giả', gia: 60000 }); bang('thêm lần nữa là khách mua thêm', await mon(), [['M1', 1], ['HOP', 1], ['KHAN', 1]]);
+    var D = a.g.htkDoiMonQua, pp = { mon: [{ ma: 'KHAN', sl: 3 }, { ma: 'HOP', sl: 1 }] };
+    bang('bớt đúng số được tặng, chỉ một lần', [D(pp, [{ ma: 'KHAN', ten: 'K', sl: 1 }]), D(pp, [{ ma: 'KHAN', ten: 'K', sl: 1 }]), D(pp, undefined), pp], [1, 0, 0, { mon: [{ ma: 'KHAN', sl: 2 }, { ma: 'HOP', sl: 1 }], qua_da: ['KHAN'], qua_tay: [{ ma: 'KHAN', sl: 1 }] }]);
+    var GIA = [{ ma: 'KHAN', ten: 'K', gia: 60000 }], L = [{ ma: 'KHAN', sl: 1 }];
+    bang('hết lượt: khăn trở lại tính tiền, trả lời trùng không cộng thêm', [D(pp, [], L, GIA), D(pp, [], L, GIA), pp], [1, 0, { mon: [{ ma: 'KHAN', sl: 3 }, { ma: 'HOP', sl: 1 }], qua_da: [], qua_tay: [] }]);
+    pp = { mon: [], qua_da: ['KHAN'], qua_tay: [{ ma: 'KHAN', sl: 1 }] }; D(pp, [], L, GIA);
+    bang('đã hết dòng thì thêm lại dòng có tên, giá', pp.mon, [{ ma: 'KHAN', ten: 'K', gia: 60000, sl: 1 }]);
+    bang('mua 2 tặng 1 cùng món thì không nhắc bỏ món khách mua', a.g.htkQuaTangHtml([{ ma: 'HOP', ten: 'H', sl: 1, mua: 1 }], [{ ma: 'HOP', ten: 'H', sl: 2, gia: 5 }]).indexOf('data-boqua'), -1);
+    var H = a.g.htkQuaTangHtml, qua = { ma: 'KHAN', ten: 'Khăn', sl: 1, qua: 1, qua_may: 1, gia: 60000 };
+    bang('đơn đang sửa: chưa có trả lời thì hiện món trong đơn, không nhắc bỏ ra', [H(undefined, [qua]).indexOf('Đơn này đã được tặng.') >= 0, H(undefined, [qua]).indexOf('data-boqua')], [true, -1]);
+    bang('không giới hạn lượt thì không ghi số còn', H([{ ma: 'KHAN', ten: 'K', sl: 1, con: null }], []).indexOf('Còn'), -1);
+    bang('máy chủ báo không còn quà', H([], [qua]), '');
+  },
   'đơn vừa khoá: chỉ báo lý do, không hiện thẻ trống để lên nhầm đơn mới': async function () {
     var may = mayChu(), a = appMoi(may); may.khoa = 1;
     await a.ds(); a.g.go(function () { return a.g.scrTaoDonNgoai('VGBW'); }); await nghi();
@@ -177,12 +217,20 @@ var CA = {
     o.value = '100000'; await a.bam('#ddeTraOk');
     bang('gửi', may.da('ghi_da_tra').map(function (x) { return [x.ma, x.cach, x.so]; }), [['A', 'the', 100000]]);
   },
-  'chốt đơn, huỷ đơn: hỏi lý do, danh sách tải lại và bảng xem đơn theo trạng thái mới; bấm hai lần chỉ gửi một': async function () {
+  'v1162 đơn đang giao: còn mã QR và Ghi đã trả, không sửa, không huỷ; đã giao thì ẩn; người chỉ xem không có nút': async function () {
+    var may = mayChu({ D: don('D', { tt: 2, khoa: 'Đơn đang giao.', khoa_tra: '' }), X: don('X', { tt: 3, khoa: 'Đơn đã giao.', khoa_tra: 'Đơn đã giao.' }) }), a = appMoi(may);
+    async function nut(ma) { await a.mo(ma); return ['#ddeQr', '#ddeTra', '#ddeSua', '#ddeHuy'].map(function (x) { return !!a.q(x); }); }
+    bang('đang giao', await nut('D'), [true, true, false, false]); bang('đã giao', await nut('X'), [false, false, false, false]);
+    await a.mo('D'); await a.bam('#ddeTra'); a.q('[data-sddo="so"]').value = '50000'; await a.bam('#ddeTraOk');
+    bang('gửi', may.da('ghi_da_tra').map(function (x) { return [x.ma, x.so]; }), [['D', 50000]]);
+    may.chi_xem = 1; bang('chỉ xem', await nut('D'), [false, false, false, false]);
+  },
+  'chốt đơn, huỷ đơn: bảng Huỷ đơn hỏi lý do, danh sách tải lại; bấm hai lần chỉ gửi một': async function () {
     var may = mayChu({ A: don('A', { tt: 0, tt_ten: 'Mới' }) }), a = appMoi(may); await a.mo('A');
     var n = may.ds; a.bam('#ddeChot'); await a.bam('#ddeChot'); bang('một lần', [may.da('doi_trang_thai').length, may.ds, !!a.q('#ddeChot'), !!a.q('#ddeHuy')], [1, n + 1, false, true]);
-    await a.bam('#ddeHuy'); await a.bam('#ddeHuyOk'); bang('thiếu lý do', may.da('doi_trang_thai').length, 1);
-    a.q('[data-sddo="ld"]').value = 'Khách đổi ý'; await a.bam('#ddeHuyOk');
-    bang('huỷ xong', [may.da('doi_trang_thai')[1].ly_do, a.chu().indexOf('Đơn đã huỷ.') >= 0, !!a.q('#ddeSua')], ['Khách đổi ý', true, false]);
+    var m = may.ds; await a.bam('#ddeHuy'); await a.bam('[data-hd="ok"]'); bang('chưa chọn lý do thì chưa huỷ', may.da('huy_don.huy').length, 0);
+    await a.bam('[data-hdld="Khach doi y"]'); a.bam('[data-hd="ok"]'); await a.bam('[data-hd="ok"]');
+    bang('huỷ xong về danh sách mới', [may.da('huy_don.huy').map(function (x) { return x.ly_do; }), may.ds, !!a.q('#ddeSua'), !!a.q('[data-hd]')], [['Khách đổi ý'], m + 1, false, false]);
   }
 };
 (async function () {

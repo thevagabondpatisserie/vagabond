@@ -26,8 +26,8 @@ KHACH = [
 
 def _loc(tt):
 	db = sqlite3.connect(":memory:")
-	db.execute("create table h (name text, cho_tra_loi int, so_chua_doc int, hua_nhan_lai int, giai_doan text, han_nhan text, luu_tru int)")
-	db.executemany("insert into h values (?,?,?,?,?,?,0)", KHACH)
+	db.execute("create table h (name text, cho_tra_loi int, so_chua_doc int, hua_nhan_lai int, giai_doan text, han_nhan text, luu_tru int, kenh text, chu_rieng text)")
+	db.executemany("insert into h values (?,?,?,?,?,?,0,'facebook',null)", KHACH)
 	w, p = t.dk_loc(tt, "", 0, "", "", NAY)
 	return sorted(r[0] for r in db.execute("select h.name from h where " + w.replace("%s", "?"), p))
 

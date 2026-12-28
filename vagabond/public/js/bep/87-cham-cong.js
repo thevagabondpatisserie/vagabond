@@ -654,6 +654,12 @@ function ccConViec(kq) {
   if (!v || !+v.chan_bat || ((kq.nut || {}).viec !== 'ra')) return 0;
   return +v.con_chan || 0;
 }
+/* THUẦN: lời dặn cuối thẻ. v1146: việc đếm 10 món mở phiếu, không có lối Không làm được. */
+function ccCauTheViec(ds) {
+  var dem = ds.some(function (v) { return +v.dem && v.k !== 'xong'; }), khac = ds.some(function (v) { return !+v.dem; });
+  return (dem ? 'Bấm vào việc đếm để mở phiếu, nhập đủ số rồi bấm Chốt phiếu. Chưa đếm xong thì chưa Ra ca được. ' : '') +
+    (khac ? 'Bấm vào việc để đánh dấu Đã xong. Việc không làm được thì chọn Không làm được và ghi lý do, quản lý sẽ xem.' : (dem ? '' : 'Hôm nay đã đếm xong.'));
+}
 /* THUẦN: thẻ "Việc của ca trước khi Ra ca". */
 function ccTheViec(cv) {
   if (!cv || !(cv.ds || []).length) return '';
@@ -662,7 +668,7 @@ function ccTheViec(cv) {
     var o = (v.k === 'xong' || v.k === 'xong_muon') ? '<span aria-hidden="true" style="flex:none;width:30px;height:30px;border-radius:50%;background:#15803d;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700">✓</span>'
       : (v.tt === 'Không làm được') ? '<span aria-hidden="true" style="flex:none;width:30px;height:30px;border-radius:50%;background:#fef3f2;color:#b42318;border:2px solid #fda29b;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700">!</span>'
         : '<span aria-hidden="true" style="flex:none;width:30px;height:30px;border-radius:50%;border:2px solid ' + (v.k === 'qua_han' ? '#f04438' : '#98a2b3') + ';background:#fff"></span>';
-    var phu = 'Hạn ' + v.han + (v.bang_chung === 'anh' ? ' · cần chụp ảnh' : (v.bang_chung === 'video' ? ' · cần video hoặc ảnh' : '')) +
+    var phu = +v.dem ? v.phu : 'Hạn ' + v.han + (v.bang_chung === 'anh' ? ' · cần chụp ảnh' : (v.bang_chung === 'video' ? ' · cần video hoặc ảnh' : '')) +
       (v.ai_xong ? ' · ' + v.ai_xong : '') + (v.ly_do ? ' · ' + v.ly_do : '');
     var gach = (v.k === 'xong' || v.k === 'xong_muon');
     return '<div role="button" tabindex="0" data-phim="1" data-ccviec="' + h(v.ma) + '" style="display:flex;flex-direction:row;align-items:center;gap:12px;min-height:60px;padding:8px 0;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' + o +
@@ -672,7 +678,7 @@ function ccTheViec(cv) {
   return '<div class="card" data-ccthe-viec="1" style="padding:4px 16px 8px"><div style="display:flex;flex-direction:row;align-items:center;gap:8px;margin:10px 0 2px">' +
     '<div style="flex:1;font-size:13px;font-weight:700;color:var(--ui-text-2,#667085)">VIỆC CỦA CA TRƯỚC KHI RA CA</div>' + ccChip(xong + '/' + tong + ' xong', xong >= tong ? 'g' : 'y') + '</div>' +
     '<div aria-hidden="true" style="height:8px;border-radius:99px;background:#f2f4f7;margin:6px 0"><div style="height:8px;border-radius:99px;background:#15803d;width:' + Math.round(100 * xong / Math.max(1, tong)) + '%"></div></div>' + dong +
-    '<div style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.5;padding:6px 0 4px">Bấm vào việc để đánh dấu Đã xong. Việc không làm được thì chọn Không làm được và ghi lý do, quản lý sẽ xem.</div></div>';
+    '<div style="font-size:13px;color:var(--ui-text-2,#475467);line-height:1.5;padding:6px 0 4px">' + h(ccCauTheViec(cv.ds)) + '</div></div>';
 }
 /* THUẦN: vì sao chưa bấm Đã xong được: chưa tới đầu khung giờ (Codex #690) hay đã quá hạn. */
 function ccCauKhongXong(v) {
@@ -702,6 +708,7 @@ var ccMoSau = '';
 function ccMoViec(ma) {
   var v = (((ccKq || {}).viec || {}).ds || []).filter(function (x) { return x.ma === ma; })[0];
   if (!v) return;
+  if (+v.dem) return kkMoHomNay(v.kho); /* v1146: mở thẳng phiếu Đếm hôm nay */
   var dau = '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:-4px 0 10px">Hạn ' + h(v.han) + (+v.chung ? ' · một người trong ca làm là xong' : '') + '</div>';
   if (v.tt !== 'Chưa làm') {
     var k0 = hopKhung(v.ten, dau + '<div style="display:flex;flex-direction:row;align-items:center;gap:8px">' + ccChip(v.chu, v.mau) + '</div>' +

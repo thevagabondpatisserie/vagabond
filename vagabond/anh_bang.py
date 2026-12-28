@@ -347,3 +347,64 @@ def don_anh_cu():
 	if ds:
 		frappe.db.commit()
 	return len(ds)
+
+
+# ---------------------------------------------- v1149: chép khung chat làm bằng chứng hoàn tiền
+
+def chia_dong(chu, rong, do_chu):
+	"""THUẦN: chữ nhiều dòng thành các dòng vừa `rong`, giữ xuống dòng của người gõ; từ dài quá thì cắt giữa từ."""
+	ra = []
+	for doan in str(chu or "").replace("\r", "").split("\n"):
+		dong = ""
+		for tu in doan.split():
+			while do_chu(tu) > rong:
+				n = len(tu)
+				while n > 1 and do_chu(tu[:n]) > rong:
+					n -= 1
+				if dong:
+					ra.append(dong)
+					dong = ""
+				ra.append(tu[:n])
+				tu = tu[n:]
+			if dong and do_chu(dong + " " + tu) > rong:
+				ra.append(dong)
+				dong = tu
+			else:
+				dong = (dong + " " + tu).strip()
+		if dong:
+			ra.append(dong)
+	return ra or [""]
+
+
+def ve_doan_chat(tieu_de, phu_de, tin):
+	"""Vẽ một đoạn chat, trả bytes PNG. tin: [{khach, chu, luc}] cũ trước. Khách bên trái, tiệm bên phải.
+	Hình mặt cười không có trong phông thì bỏ, chữ giữ nguyên văn."""
+	from io import BytesIO
+
+	from PIL import Image, ImageDraw, ImageFont
+
+	thuong, dam = _phong()
+	f_td, f_phu, f_chu = ImageFont.truetype(dam, CO_TIEU_DE), ImageFont.truetype(thuong, 20), ImageFont.truetype(thuong, CO_CHU)
+	rong_o, dong_cao, dem = RONG * 7 // 10, CO_CHU + 12, 18
+	khoi = []
+	for x in tin:
+		chu = "".join(c for c in str(x.get("chu") or "") if ord(c) < 0x2190 or c == "\n")
+		dong = chia_dong(chu, rong_o - 2 * dem, lambda s: int(f_chu.getlength(s)))
+		khoi.append((x, dong, len(dong) * dong_cao + 2 * dem + 30))
+	cao = LE + CO_TIEU_DE + 14 + 40 + sum(k[2] + 12 for k in khoi) + LE
+	anh = Image.new("RGB", (RONG, cao), MAU_NEN)
+	v = ImageDraw.Draw(anh)
+	v.text((LE, LE), cat_chu(tieu_de, RONG - 2 * LE, lambda c, d: int(f_td.getlength(c))), font=f_td, fill=MAU_CHU)
+	v.text((LE, LE + CO_TIEU_DE + 14), cat_chu(phu_de, RONG - 2 * LE, lambda c, d: int(f_phu.getlength(c))), font=f_phu, fill=MAU_PHU)
+	y = LE + CO_TIEU_DE + 14 + 40
+	for x, dong, h in khoi:
+		w = max([int(f_chu.getlength(s)) for s in dong] + [120]) + 2 * dem
+		x0 = LE if x.get("khach") else RONG - LE - w
+		v.text((x0, y), "%s %s" % ("Khách" if x.get("khach") else "The Vagabond", x.get("luc") or ""), font=f_phu, fill=MAU_PHU)
+		v.rounded_rectangle([x0, y + 28, x0 + w, y + h], radius=16, fill=MAU_SOC if x.get("khach") else MAU_DAU_BANG)
+		for i, s in enumerate(dong):
+			v.text((x0 + dem, y + 28 + dem + 2 + i * dong_cao), s, font=f_chu, fill=MAU_CHU)
+		y += h + 12
+	ra = BytesIO()
+	anh.save(ra, format="PNG", optimize=True)
+	return ra.getvalue()

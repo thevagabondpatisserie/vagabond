@@ -147,6 +147,10 @@ def _pancake_thuan():
 		{"variation_id": "u1", "quantity": 1}]}, hang))
 	dung("khớp theo variation_info", S.khop_pancake({"items": [{"variation_info": {"id": "u1"}, "quantity": 2},
 		{"variation_info": {"id": "u2"}, "quantity": 1}]}, hang))
+	mua = [{"variation_id": "u1", "quantity": 2}, {"variation_id": "u2", "quantity": 1}]
+	dung("v1161 quà máy thêm, trùng mã món mua hay không: vẫn khớp", all(S.khop_pancake({"items": mua + [{"variation_id": v, "quantity": 1, "qua_cho": "KM"}]}, hang) for v in ("u1", "k9")))
+	dung("món lạ không phải quà: không", not S.khop_pancake({"items": mua + [{"variation_id": "k9", "quantity": 1}]}, hang))
+	dung("quà không bù cho món mua thiếu", not S.khop_pancake({"items": [mua[0], {"variation_id": "u2", "quantity": 1, "qua_cho": "KM"}]}, hang))
 	dung("sai số lượng: không", not S.khop_pancake({"items": [{"variation_id": "u1", "quantity": 1}, {"variation_id": "u2", "quantity": 1}]}, hang))
 	dung("không đọc được: không", not S.khop_pancake(None, hang))
 	dung("đơn rỗng: không", not S.khop_pancake({"items": []}, hang))
@@ -272,7 +276,7 @@ def _chay(kho, ham, *a, da_tra=0, khoa_pc=None, doc_pc=None, cap_erp=None, cap_p
 	va = [um.patch.object(frappe.db, "sql", kho.sql), um.patch.object(frappe.db, "get_value", kho.get_value),
 		um.patch.object(frappe.db, "exists", kho.exists), um.patch.object(frappe.db, "set_value", kho.set_value),
 		um.patch.object(frappe, "get_all", kho.get_all), um.patch.object(frappe, "get_doc", get_doc),
-		um.patch.object(hk, "_kiem", lambda: None),
+		um.patch.object(hk, "_kiem", lambda *a, **k: None),
 		um.patch.object(hk, "ds_sales", lambda: [{"ma": "sales@thu", "ten": "Sales Thử"}, {"ma": "sales2@thu", "ten": "Sales Hai"}]),
 		um.patch.object(D, "_sach", sach), um.patch.object(D, "_gia_mon", lambda ds: {m: {"ten": "Tên " + m, "gia": 1000, "anh": ""} for m in ds}),
 		um.patch.object(D, "_the_tao_don", lambda ht: {"ht": {"name": ht}, "p": {}, "ma": "", "da_len": [{"name": "DHT-1"}], "cua_hang": []}),
@@ -558,7 +562,7 @@ def _hanh_vi():
 	la("bảng xem lại: nút Sửa đơn khi sửa được, không có khi không", k.get("nut_sua"), {"co": 1, "khong": 0, "bam_goi": "DHT-A"})
 	la("thẻ thường gọi xem_tong không mã sửa, thẻ sửa gọi kèm mã đơn đang sửa (giữ giá cũ)", k.get("tong_sua"), 1)
 	la("thẻ chế độ sửa", k.get("the_sua"), {"dai": 1, "dien_ai": 0, "da_len": 0, "chip_tra_khoa": 1, "giam_khoa": 1,
-		"nut": ["Bỏ sửa", "Cập nhật đơn"], "goi_mo": "mo_sua_don"})
+		"nut": ["Huỷ đơn", "Bỏ sửa", "Cập nhật đơn"], "goi_mo": "mo_sua_don"})
 	la("Cập nhật đơn: xem trước, xác nhận, gửi phiên bản, mời QR chỉ khi máy chủ báo gửi", k.get("cap_nhat"), {"goi": ["xem_sua", "cap_nhat_don"],
 		"phien_ban": "2026-12-10 22:00:00", "xac_nhan": 1, "qr": 1, "khong_qr": 1})
 	la("Cập nhật đơn: máy chủ báo lỗi thì không gửi", k.get("cap_nhat_loi"), {"goi": ["xem_sua"], "toast": 1})

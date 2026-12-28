@@ -12,6 +12,8 @@ from frappe.utils import cint, get_datetime, nowdate
 from vagabond import cua_don
 from vagabond import don_erp_thuan as t
 from vagabond import hop_thu_don as D
+from vagabond import huy_don
+from vagabond import huy_don_thuan
 from vagabond import noi_tien_don
 from vagabond import so_don_erp_thuan as S
 
@@ -50,6 +52,21 @@ def _ly_do_khoa(o):
 	return t.ly_do_khoa(o["status"], vd, 1 if hd else 0)
 
 
+def _ly_do_khoa_tra(o, vd=None):
+	"""Như _ly_do_khoa nhưng cho việc ghi khách đã trả. vd: trạng thái vận đơn vừa đọc dưới khoá, không có thì tự đọc."""
+	if vd is None:
+		vd = frappe.db.get_value("Van Don", {"pancake_id": o["id"]}, "trang_thai") or ""
+	hd = frappe.db.exists("Sales Invoice", {"custom_pancake_id": o["id"], "docstatus": 1})
+	return t.ly_do_khoa_tra(o["status"], vd, 1 if hd else 0)
+
+
+def _khoa_huy(o):
+	"""v1149: vì sao không huỷ được, kèm việc làm tiếp. Bảng Huỷ đơn và lúc bấm huỷ cùng hỏi hàm này."""
+	vd = frappe.db.get_value("Van Don", {"pancake_id": o["id"]}, "trang_thai") or ""
+	hd = frappe.db.exists("Sales Invoice", {"custom_pancake_id": o["id"], "docstatus": 1})
+	return huy_don_thuan.cau_khoa(o["status"], vd, 1 if hd else 0)
+
+
 def _ds_ch():
 	"""Cửa hàng đang bật, đúng danh sách màn Quản lý đơn hàng đặt trước dùng để đọc điểm từ ghi chú."""
 	from vagabond import so_don
@@ -83,7 +100,7 @@ def _xem(ma):
 	r, o = _doc(ma)
 	giao = get_datetime(r.giao_luc) if r.giao_luc else None
 	khoa = _ly_do_khoa(o)
-	return {"ma": r.name, "p": t.ra_man(o, giao, _ds_ch()), "tt": o["status"], "tt_ten": S.CHU_TT[o["status"]], "khoa": khoa,
+	return {"ma": r.name, "p": t.ra_man(o, giao, _ds_ch()), "tt": o["status"], "tt_ten": S.CHU_TT[o["status"]], "khoa": khoa, "khoa_tra": _ly_do_khoa_tra(o),
 		"phien_ban": str(get_datetime(r.modified)), "nguon": r.nguon or "", "huy_ly_do": r.huy_ly_do or "", "len_luc": str(r.creation)[:16],
 		"tien": {"hang": o["total_price"], "giam": sum(int(S.so(x.get("total_discount"))) for x in o["items"]) + int(S.so(o.get("total_discount"))) - int(S.so(o.get("tien_diem"))),
 			"diem": int(S.so(o.get("tien_diem"))), "phi": int(S.so(o.get("shipping_fee"))), "tong": o["total_price_after_sub_discount"], "da_tra": o["prepaid"], "con": o["con_thu"]},
@@ -185,12 +202,16 @@ def mo_the(ma):
 
 def tong_the(ma, du_lieu):
 	"""Tổng tiền và ô còn thiếu của bản đang sửa trên thẻ (hop_thu_don.xem_tong)."""
+	from vagabond import qua_tang_don
+
 	_kiem_ghi()
 	r, o = _doc(ma)
 	m_cu = _man_cu(r, o)
 	m, loi = _doc_the(du_lieu, m_cu)
-	thieu = _thieu(m, m_cu, _doc_p(du_lieu))
-	return {"tong": _tong(_tinh_thu(o, m)), "mon": m["mon"], "loi": loi, "thieu": [c for _k, c in thieu], "o_thieu": [k for k, _c in thieu]}
+	p = _doc_p(du_lieu)
+	thieu = _thieu(m, m_cu, p)
+	return {"tong": _tong(_tinh_thu(o, m)), "mon": m["mon"], "loi": loi, "thieu": [c for _k, c in thieu], "o_thieu": [k for k, _c in thieu],
+		"qua_tang": qua_tang_don.cho_the(p, r.name)}
 
 
 def _soat_the(r, o, du_lieu):
@@ -246,22 +267,27 @@ def luu_the(ma, du_lieu, phien_ban):
 def doi_trang_thai(ma=None, tt=None, ly_do=None):
 	"""Xác nhận hoặc huỷ đơn. Đơn huỷ đã có tiền thì vào màn Đơn huỷ để hoàn cho khách."""
 	_kiem_ghi()
-	r, o = _doc(ma, khoa=True)
 	sang = cint(tt)
-	loi = t.loi_doi_tt(o["status"], sang, ly_do, _ly_do_khoa(o))
+	if sang == S.TT_HUY:
+		huy_don.khoa_don_chat(_ma(ma))
+	r, o = _doc(ma, khoa=True)
+	loi = t.loi_doi_tt(o["status"], sang, ly_do, _khoa_huy(o) if sang == S.TT_HUY else _ly_do_khoa(o))
 	if loi:
 		frappe.throw(loi, title="Chưa đổi được")
 	if sang == S.TT_XAC_NHAN:
 		from vagabond import hop_thu_don
 
 		hop_thu_don.kiem_don_tam(r.name)
-	_ghi(lambda: cua_don.sua(r.name, {"status": sang}, ly_do=ly_do if sang == S.TT_HUY else None))
+	bep = sang == S.TT_HUY and _erp(o)["ycsx"] in huy_don.YC_DA_LEN
+	moi = _ghi(lambda: cua_don.sua(r.name, {"status": sang}, ly_do=ly_do if sang == S.TT_HUY else None))
+	if sang == S.TT_HUY:
+		huy_don.sau_huy(moi, str(ly_do).strip(), bep)
 	_vet(r.name, "Huỷ đơn: %s" % ly_do if sang == S.TT_HUY else "Xác nhận đơn")
 	if sang == S.TT_XAC_NHAN:
 		hop_thu_don.khi_don_xac_nhan(r.name)
 	chu = "Đã huỷ đơn %s." % r.name if sang == S.TT_HUY else "Đã xác nhận đơn %s." % r.name
 	if sang == S.TT_HUY and o["prepaid"] > 0:
-		chu += " Khách đã trả %s, làm hoàn tiền ở màn Đơn huỷ." % S.vnd(o["prepaid"])
+		chu += " Khách đã trả %s, làm hoàn tiền ở màn Đơn đã huỷ chờ hoàn." % S.vnd(o["prepaid"])
 	return dict(_xem(r.name), loi_nhan=chu)
 
 
@@ -272,15 +298,19 @@ def ghi_da_tra(ma=None, cach=None, so=None):
 	_kiem_ghi()
 	if cach not in t.CACH_TRA:
 		frappe.throw("Chọn cách khách trả tiền.")
+	from vagabond import van_don
+
+	# Khoá đơn rồi vận đơn, cùng thứ tự với lúc bấm Đã giao: đang bấm Đã giao thì chờ xong rồi đọc trạng thái mới, không ghi chồng khoản đã thu.
 	r, o = _doc(ma, khoa=True)
-	khoa = _ly_do_khoa(o)
+	vd = frappe.db.get_value("Van Don", {"pancake_id": o["id"]}, "trang_thai", for_update=True) or ""
+	khoa = _ly_do_khoa_tra(o, vd)
 	if khoa:
 		frappe.throw(khoa, title="Chưa ghi được")
 	ten, so = t.CACH_TRA[cach][1], int(S.so(so))
 	than, loi = t.ghi_tra(o, cach, so)
 	if loi:
 		frappe.throw(loi, title="Chưa ghi được")
-	_ghi(lambda: cua_don.sua(r.name, than))
+	van_don.cap_nhat_thu(_ghi(lambda: cua_don.sua(r.name, than)))
 	_vet(r.name, "Ghi khách đã trả %s: %s" % (ten, S.vnd(so)))
 	return dict(_xem(r.name), loi_nhan="Đã ghi %s %s." % (ten.lower(), S.vnd(so)))
 

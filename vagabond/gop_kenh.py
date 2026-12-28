@@ -17,14 +17,15 @@ TOI_DA = 10
 def dk_mot_dong(where, bang):
 	"""THUẦN: mỗi khách một dòng. where (của hop_thu_thuan.dk_loc, bí danh h.) lặp lại cho bí danh g.: giữ hội thoại mới
 	nhất TRONG các hội thoại khớp bộ lọc, nên lọc Chưa trả lời hay lọc một kênh không làm mất khách.
+	Chat Zalo riêng không gộp với ai: luôn một dòng riêng, chỉ chủ thấy (where đã lọc).
 	Tham số theo thứ tự: của where, khách gộp, rồi của where lần nữa."""
-	return ("%s and (ifnull(h.khach, '') = '' or h.khach in %%s or not exists (select 1 from `tab%s` g where g.khach = h.khach and %s"
+	return ("%s and (ifnull(h.khach, '') = '' or h.khach in %%s or h.kenh = 'zalo_rieng' or not exists (select 1 from `tab%s` g where g.khach = h.khach and g.kenh != 'zalo_rieng' and %s"
 		" and (g.tin_cuoi_luc > h.tin_cuoi_luc or (g.tin_cuoi_luc = h.tin_cuoi_luc and g.name > h.name))))"
 		% (where, bang, where.replace("h.", "g.")))
 
 
 # Đếm KHÁCH, không đếm hội thoại: số trên chip bằng số dòng của danh sách. Tham số: khách gộp.
-DEM = "count(distinct case when ifnull(h.khach, '') = '' or h.khach in %s then h.name else h.khach end)"
+DEM = "count(distinct case when ifnull(h.khach, '') = '' or h.khach in %s or h.kenh = 'zalo_rieng' then h.name else h.khach end)"
 
 
 def chon_tra_loi(ds, ht):
@@ -44,17 +45,20 @@ def chon_tra_loi(ds, ht):
 import frappe
 from frappe.utils import cint
 
+from vagabond import chat_rieng
+
 
 def nhom(ht, khach):
-	"""Mọi hội thoại cùng hồ sơ với ht, ht đứng đầu. Chưa nối hồ sơ hay khách lẻ dùng chung thì chỉ một mình nó."""
-	if not ht or not khach:
+	"""Mọi hội thoại cùng hồ sơ với ht, ht đứng đầu. Chưa nối hồ sơ hay khách lẻ dùng chung thì chỉ một mình nó.
+	Chat riêng không gộp với kênh nào, và không kênh nào thấy nó."""
+	if not ht or not khach or chat_rieng.chu_cua(ht) is not None:
 		return [ht]
 	from vagabond import hop_thu_khach as H
 	from vagabond.khach_hang import la_khach_gop
 
 	if la_khach_gop(khach):
 		return [ht]
-	ds = frappe.get_all(H.DT_HT, filters={"khach": khach, "name": ["!=", ht]}, pluck="name", order_by="tin_cuoi_luc desc",
+	ds = frappe.get_all(H.DT_HT, filters={"khach": khach, "name": ["!=", ht], "kenh": ["!=", chat_rieng.RIENG]}, pluck="name", order_by="tin_cuoi_luc desc",
 		limit_page_length=TOI_DA - 1)
 	return [ht] + list(ds)
 
@@ -82,14 +86,14 @@ def them_vao_dong(ds):
 	from vagabond import hop_thu_khach as H
 	from vagabond.khach_hang import la_khach_gop
 
-	khach = sorted({r["khach"] for r in ds if not la_khach_gop(r.get("khach"))})
+	khach = sorted({r["khach"] for r in ds if not la_khach_gop(r.get("khach")) and not chat_rieng.la_rieng(r)})
 	theo = {}
 	if khach:
-		for x in frappe.get_all(H.DT_HT, filters={"khach": ["in", khach]}, fields=["name", "khach", "kenh", "so_chua_doc"],
+		for x in frappe.get_all(H.DT_HT, filters={"khach": ["in", khach], "kenh": ["!=", chat_rieng.RIENG]}, fields=["name", "khach", "kenh", "so_chua_doc"],
 				order_by="tin_cuoi_luc desc", limit_page_length=0):
 			theo.setdefault(x.khach, []).append(x)
 	for r in ds:
-		cung = theo.get(r.get("khach")) or []
+		cung = [] if chat_rieng.la_rieng(r) else theo.get(r.get("khach")) or []
 		r["nhom"] = [x.name for x in cung] or [r["name"]]
 		r["kenh_khac"] = sorted({x.kenh for x in cung} - {r["kenh"]})
 		if cung:
@@ -97,10 +101,10 @@ def them_vao_dong(ds):
 
 
 def _cung_so(h):
-	"""Hội thoại khác khách cũng nhắn số này mà chưa nối hồ sơ nào."""
+	"""Hội thoại khác khách cũng nhắn số này mà chưa nối hồ sơ nào. Không nhắc tới chat riêng của ai."""
 	from vagabond import hop_thu_khach as H
 
-	return frappe.get_all(H.DT_HT, filters={"sdt": h["sdt"], "khach": ["is", "not set"], "khong_tu_noi": 0, "name": ["!=", h["name"]]},
+	return frappe.get_all(H.DT_HT, filters={"sdt": h["sdt"], "khach": ["is", "not set"], "khong_tu_noi": 0, "name": ["!=", h["name"]], "kenh": ["!=", chat_rieng.RIENG]},
 		fields=["name", "kenh"], order_by="tin_cuoi_luc desc", limit_page_length=5)
 
 
@@ -128,7 +132,7 @@ def gop(ht=None, khach=None):
 	kênh khác khách cũng nhắn số đó."""
 	from vagabond import hop_thu_khach as H
 
-	H._kiem()
+	H._kiem(ht)
 	h = frappe.db.get_value(H.DT_HT, ht, ["name", "khach", "sdt", "ten_hien", "khong_tu_noi"], as_dict=True)
 	if not h:
 		frappe.throw("Không tìm thấy hội thoại.")
@@ -163,7 +167,7 @@ def khong_gop(ht=None):
 	"""Số khách nhắn không phải số của khách: thôi gợi ý ở hội thoại này. Sales vẫn nối tay được."""
 	from vagabond import hop_thu_khach as H
 
-	H._kiem()
+	H._kiem(ht)
 	if not frappe.db.exists(H.DT_HT, ht):
 		frappe.throw("Không tìm thấy hội thoại.")
 	frappe.db.set_value(H.DT_HT, ht, "khong_tu_noi", 1)
@@ -189,4 +193,15 @@ def da_tra_loi(ht, luc):
 
 def ht_gui(d, ht):
 	"""Gửi QR, link thẻ ra kênh Sales đang trả lời, chỉ khi kênh đó là của cùng khách với đơn."""
-	return ht if ht and ht != d.hoi_thoai and ht in nhom_cua(d.hoi_thoai) else d.hoi_thoai
+	if not ht or ht == d.hoi_thoai:
+		return d.hoi_thoai
+	if ht in nhom_cua(d.hoi_thoai):
+		return ht
+	if chat_rieng.chu_cua(ht) is None and chat_rieng.chu_cua(d.hoi_thoai) is None:
+		return d.hoi_thoai
+	# Một bên là chat riêng nên không cùng nhóm, nhưng cùng một hồ sơ khách: gửi ở khung chat người bấm đang mở.
+	from vagabond import hop_thu_khach as H
+	from vagabond.khach_hang import la_khach_gop
+
+	a, b = (frappe.db.get_value(H.DT_HT, x, "khach") for x in (ht, d.hoi_thoai))
+	return ht if a and a == b and not la_khach_gop(a) else d.hoi_thoai
