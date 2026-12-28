@@ -24,7 +24,7 @@ from vagabond import hoi_truoc_giao_thuan as H
 
 DT = "Van Don"
 O_MAU = H.O_MAU
-KHONG_KENH = "Đơn không có khung chat hoặc số Zalo để nhắn."
+KHONG_KENH = "Đơn không có khung chat hoặc số người đặt để nhắn."
 CHAT_TU_CHOI = "Khung chat không nhận được tin."
 PHUT_CHO_CHAT = 60  # kênh chat từ chối thì chừng này phút sau mới thử lại
 GIAY_MOT_LUOT = 200  # lịch chạy tối đa chừng này rồi nhường, đơn còn lại để lượt sau
@@ -143,7 +143,7 @@ def gui(name, bay_gio=None, bat_chat=None, mau=None):
 		frappe.db.rollback()
 		return "thoi"
 	d, huy = _don_chat(vd)
-	so = sdt84(vd.get("sdt") or "") if mau else ""
+	so = sdt84(vd.get("sdt_dat") or "") if mau else ""  # không dùng vd.sdt: có khi là số người được tặng
 	if huy:
 		frappe.db.rollback()
 		return "huy"

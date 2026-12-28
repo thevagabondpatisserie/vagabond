@@ -31,7 +31,7 @@ def _():
 		"du_lieu": json.dumps({"khung_gio": "14h - 16h", "ngay": mai}, ensure_ascii=False)}))
 
 	def vd(so, **k):
-		d = {"doctype": "Van Don", "ngay_giao": mai, "tag_gio": "14h - 16h", "ma_don": ma + so, "khach": "Khách giả", "sdt": "0900001142",
+		d = {"doctype": "Van Don", "ngay_giao": mai, "tag_gio": "14h - 16h", "ma_don": ma + so, "khach": "Khách giả", "sdt": "0900001142", "sdt_dat": "0900001142",
 			"dia_chi": "1 Đường Thử", "kenh": "Shipper nội bộ", "trang_thai": "Chờ giao", "tien_thu_ho": 780000}
 		d.update(k)
 		ten = _luu(frappe.get_doc(d)).name
@@ -71,6 +71,7 @@ def _():
 		la("đơn không có kênh nhắn vào Cần gọi khách", [(x.get("xn") or {}).get("k") for x in van_don.danh_sach(mai) if x.name == v2], ["khong_nhan"])
 		_dong_chat(v4, ht2, luc, gui)
 		_tu_choi(v5, v6, luc)
+		_don_qua(vd, luc)
 		tra = getattr(G.tra_loi, "__wrapped__", G.tra_loi)
 		trang = theo_doi_giao.du_lieu(theo)
 		dung("trang không có giá", "780" not in json.dumps(trang, ensure_ascii=False, default=str) and trang["xn"]["k"] == "")
@@ -113,6 +114,20 @@ def _dong_chat(v4, ht2, luc, gui):
 	with patch.object(zalo, "doc_mau", lambda m: {"ok": 1, "tham_so": ts}), \
 			patch.object(zalo, "token", lambda c: "x"), patch.object(zalo, "gui_mau", gui_mau):
 		la("Zalo chạy lại thì gửi một tin", (G.gui(v4, luc, True, "M1"), G.gui(v4, luc, True, "M1"), len(zl), len(gui) - truoc), ("gui", "thoi", 1, 0))
+
+
+def _don_qua(vd, luc):
+	"""Codex #1151: đơn gốc không ghi số người đặt thì ô sdt là số người được tặng, không được nhắn Zalo tới đó."""
+	from vagabond import zalo
+
+	zl, ts = [], [{"name": "ma_don", "type": "STRING", "maxLength": 60, "require": True}]
+	with patch.object(zalo, "doc_mau", lambda m: {"ok": 1, "tham_so": ts}), \
+			patch.object(zalo, "token", lambda c: "x"), patch.object(zalo, "gui_mau", lambda c, so, *a: zl.append(so) or {"error": 0}):
+		for so, dat, kq in (("G", "", ("khong_kenh", [])), ("H", "0900001143", ("gui", ["84900001143"]))):
+			o = {"bill_phone_number": dat, "shipping_address": {"full_name": "Người được tặng giả", "phone_number": "0900001144"}}
+			v = vd(so, **dict(van_don._tu_pancake(o), tag_gio="14h - 16h"))
+			la("đơn quà, số người đặt %r" % dat, (G.gui(v, luc, True, "M1"), zl), kq)
+			la("dấu nhắc", frappe.utils.cint((van_don.dau_chong_nham(v)["xn"] or {}).get("thieu_dat")), 0 if dat else 1)
 
 
 def _tu_choi(v5, v6, luc):

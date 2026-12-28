@@ -12,6 +12,8 @@ Luật:
   - Câu trả lời gắn với đúng ngày, khung giờ, địa chỉ khách đã thấy (xn_dau).
     Ba thứ đó đổi thì câu trả lời cũ hết hiệu lực và máy hỏi lại. Riêng "Xin đổi"
     thì giữ tới khi Sales bấm Đã sắp xếp, để yêu cầu của khách không bị rơi.
+  - Zalo chỉ gửi tới `sdt_dat`, số NGƯỜI ĐẶT chép nguyên từ đơn gốc. Ô `sdt` của Vận đơn có khi là số người
+    nhận (đơn không ghi số người đặt thì lấy tạm) hoặc số gõ tay, không dùng để tự nhắn: bánh có thể là quà.
   - Chỉ nhắc, không chặn: chưa trả lời vẫn phân công, vẫn giao như thường.
 """
 
@@ -41,7 +43,7 @@ KHOA = {DA_HOI: "da_hoi", DUNG_GIO: "dung_gio", XIN_DOI: "xin_doi", NGUOI_KHAC: 
 # Việc khách bấm trên trang -> giá trị ô xn_tt.
 VIEC = {"dung_gio": DUNG_GIO, "xin_doi": XIN_DOI, "nguoi_khac": NGUOI_KHAC}
 
-O_DOC = ("xn_tt", "xn_hoi_luc", "xn_luc", "xn_noi_dung", "xn_ten", "xn_sdt", "xn_dau", "xn_so_lan", "xn_loi")
+O_DOC = ("xn_tt", "xn_hoi_luc", "xn_luc", "xn_noi_dung", "xn_ten", "xn_sdt", "xn_dau", "xn_so_lan", "xn_loi", "sdt_dat")
 # Ô Vận đơn cần đọc để tính dòng xác nhận (kem_xn) ở mọi danh sách.
 O_KEM = O_DOC + ("trang_thai", "kenh", "cach_nhan", "diem_pickup", "la_dieu_chuyen", "don_si", "ngay_giao",
 	"tag_gio", "gio_giao", "dia_chi", "sdt", "sdt_nhan")
@@ -244,9 +246,12 @@ def kem_xn(vd):
 		return None
 	k = tinh_trang(vd) or ("khong_nhan" if phai_goi(vd) else "")
 	thieu = not str(vd.get("sdt") or "").strip() and not str(vd.get("sdt_nhan") or "").strip()
-	if not k and not thieu:
+	thieu_dat = k in ("", "da_hoi", "khong_nhan") and chi_so_nhan(vd)
+	if not k and not thieu and not thieu_dat:
 		return None
 	ra = {"k": k, "thieu_sdt": 1 if thieu else 0}
+	if thieu_dat:
+		ra["thieu_dat"] = 1
 	if k == "xin_doi":
 		ra.update({"nd": vd.get("xn_noi_dung") or "", "luc": str(vd.get("xn_luc") or "")})
 	if k == "nguoi_khac":
@@ -254,10 +259,18 @@ def kem_xn(vd):
 	return ra
 
 
+def _so9(vd, o):
+	return re.sub(r"\D", "", str(vd.get(o) or ""))[-9:]
+
+
+def chi_so_nhan(vd):
+	"""Đơn chỉ có số người nhận: số đang hiện trên Vận đơn cũng là số đó. Gọi xác nhận là báo trước cho người được tặng."""
+	return bool(_so9(vd, "sdt_nhan")) and not _so9(vd, "sdt_dat") and _so9(vd, "sdt") in ("", _so9(vd, "sdt_nhan"))
+
+
 def khac_nguoi_nhan(vd):
-	"""Người đặt và người nhận là hai người (theo số điện thoại)."""
-	a, b = (re.sub(r"\D", "", str(vd.get(o) or ""))[-9:] for o in ("sdt", "sdt_nhan"))
-	return len(a) == 9 and len(b) == 9 and a != b
+	"""Người nhận không chắc là người đặt (theo số điện thoại): dặn người đặt chuyển link."""
+	return len(_so9(vd, "sdt_nhan")) == 9 and _so9(vd, "sdt_dat") != _so9(vd, "sdt_nhan")
 
 
 CHU_CHUYEN_LINK = "Quý khách có thể chuyển link này cho người nhận bánh, trang không hiển thị giá."
@@ -274,7 +287,9 @@ def gia_tri_zalo(vd, ma):
 	from vagabond.tin_xac_nhan_don import cat
 
 	d = _ngay(vd)
-	return {"ten_khach": cat(vd.get("khach") or "Quý khách", 30), "ma_don": str(vd.get("ma_don") or vd.get("name") or ""),
+	# Đơn không ghi tên người đặt thì ô khach là tên người nhận: không gọi người đặt bằng tên đó.
+	ten = "" if khac_nguoi_nhan(vd) and vd.get("khach") == vd.get("nguoi_nhan") else vd.get("khach")
+	return {"ten_khach": cat(ten or "Quý khách", 30), "ma_don": str(vd.get("ma_don") or vd.get("name") or ""),
 		"ngay_giao": d.strftime("%d/%m/%Y") if d else "", "khung_gio": chu_khung(vd) or "Trong ngày", "ma_theo_doi": ma}
 
 
