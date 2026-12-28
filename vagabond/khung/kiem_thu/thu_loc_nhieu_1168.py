@@ -74,6 +74,12 @@ def _luu():
 	la("dsCongCu có thêm hàng màn tự vẽ: áp đủ cả hai loại hàng", [k["tu_ve"]["N"]["diem"], k["tu_ve"]["N"]["tt"], k["tu_ve"]["ten"]],
 		["!D1|D3", "!cho|dang", "Hàng tự vẽ"])
 	la("mã không áp được thì có câu báo", k["tu_ve_la"], 1)
+	la("Đơn hàng: bộ ghi rõ cả ngày nhận và ngày lên đơn thì giữ cả hai; chỉ ghi ngày lên đơn thì mở mọi ngày nhận", k["hai_ngay"],
+		[["hom_nay", "hom_qua"], ["hom_nay", "hom_qua"], ["", "hom_qua"]])
+	la("Đơn hàng: bấm tay thì vẫn mở mọi ngày nhận, bỏ thì trả lại Hôm nay", k["tay"], ["", "hom_nay"])
+	la("đang chọn dở mà màn tự tải lại: vẫn áp đủ, không mất im lặng", k["tai_lai"], {"tt": "xong|huy", "tin": 0})
+	la("hàng chip không còn trên màn thì có câu báo", k["mat_hang"], ["xong|huy", 1])
+	la("bảng có ô tìm (trên 8 mục) cũng áp được sau khi màn tải lại", k["bang_tim"], "i")
 	la("hàng dưới ba lựa chọn không bày Chọn nhiều", k["cc_nhieu"], ["diem|"])
 	la("chọn thêm từ một thành hai", k["cc2"]["diem"], "D1|D3")
 

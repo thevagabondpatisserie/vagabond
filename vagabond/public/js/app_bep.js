@@ -37689,6 +37689,12 @@ function locGonOTim(khoi) {
   return null;
 }
 var LCG_BO = 0;
+/* Bộ lọc đã lưu đang được áp { tên: [mã] }, rỗng khi không áp. Màn nào đổi bộ lọc này kéo theo bộ lọc kia thì hỏi locDangAp. */
+var LOC_DANG_AP = null;
+/* Bộ đang áp có ghi rõ giá trị của bộ lọc ho (khoá trong dsCongCu) không. */
+function locDangAp(ho) {
+  return !!LOC_DANG_AP && Object.keys(LOC_DANG_AP).some(function (t) { return LOC_DANG_AP[t].some(function (m) { return m.indexOf('dscc=' + ho + '|') === 0 && m.length > ho.length + 6; }); });
+}
 /* Bấm hộ từng bộ lọc về mặc định. Màn vẽ lại bằng go(man, true) thì gom thành một lần vẽ (VGB_GOM_GO, phần 01).
    Màn tự hỏi máy chủ sau mỗi chip thì chờ nó trả lời rồi mới bấm bộ lọc kế, để câu trả lời cũ không đè lên. */
 /* y rỗng: bỏ hết. y.chi: chỉ bỏ bộ lọc tên đó. y.loc { tên bộ lọc: [mã chip] }: đặt đúng các bộ lọc đã lưu, bộ nào không có
@@ -37697,7 +37703,7 @@ async function locGonBo(khoi, y) {
   if (LCG_BO) return [];
   y = y || {};
   var da = {}, thieu = [];
-  LCG_BO = 1;
+  LCG_BO = 1; LOC_DANG_AP = y.loc || null;
   var man = S.stack[S.stack.length - 1], xong = {}, het = Date.now() + 15000;
   var ten = Array.prototype.map.call(khoi.querySelectorAll('[data-lcgo]'), function (o) { return o.getAttribute('data-lcgten'); });
   var trongHop = !!khoi.closest('.sh');
@@ -37755,7 +37761,7 @@ async function locGonBo(khoi, y) {
     }
   } finally {
     var gom = VGB_GOM_GO.fn;
-    VGB_GOM_GO = null; LCG_BO = 0;
+    VGB_GOM_GO = null; LCG_BO = 0; LOC_DANG_AP = null;
     if (gom && S.stack[S.stack.length - 1] === man) go(gom, true);
   }
   return thieu;
@@ -37804,7 +37810,13 @@ function locGonBam(e) {
         return { value: String(j), label: c.textContent.replace(/\s+/g, ' ').trim(), tim: c.getAttribute('title') || '' };
       });
       muc.sort(function (a, b) { return (chip[+b.value].hasAttribute('data-locnhieu') ? 1 : 0) - (chip[+a.value].hasAttribute('data-locnhieu') ? 1 : 0); });
-      sheet(o.getAttribute('data-lcgten'), muc, String(dang), function (m) { chip[+m.value].click(); }, 'tim');
+      var nho = locGonNho(o);
+      sheet(o.getAttribute('data-lcgten'), muc, String(dang), function (m) {
+        var c = chip[+m.value], n = nho();
+        if (n && !c.isConnected) { var ma = locGonMaCua(c); c = Array.prototype.filter.call(n.querySelectorAll(LCG_CHIP), function (x) { return locGonMaCua(x) === ma; })[0]; }
+        if (n && c) c.click();
+        else if (n) toast('Mục vừa chọn không còn trên màn. Vui lòng chọn lại.', 5000);
+      }, 'tim');
       return;
     }
     locGonMo(khoi, nut.getAttribute('aria-expanded') === 'true' ? null : i);
@@ -37899,13 +37911,26 @@ function locTapDat(o, thuoc, v) {
   c.setAttribute(thuoc, v);
   try { c.click(); } finally { c.setAttribute(thuoc, cu); }
 }
+/* Bảng chọn đang mở mà màn tự tải lại (Chat 15 giây một lượt) thì hàng chip cũ đã rời trang. Trả hàm tìm lại đúng hàng trên màn hiện tại. */
+function locGonNho(o) {
+  var ten = o.getAttribute('data-lcgten'), hop = !!o.closest('.sh'), thuoc = locTapDs(o.innerHTML).thuoc;
+  return function () {
+    if (o.isConnected) return o;
+    var n = Array.prototype.filter.call(document.querySelectorAll('[data-lcgo]'), function (x) {
+      return x.getAttribute('data-lcgten') === ten && !!x.closest('.sh') === hop && locTapDs(x.innerHTML).thuoc === thuoc;
+    })[0];
+    if (!n) toast('Màn vừa đổi nên chưa áp được bộ lọc ' + ten + '. Vui lòng chọn lại.', 5000);
+    return n || null;
+  };
+}
 function locTapMo(nut) {
   var o = nut.closest('[data-lcgo]'), khoi = nut.closest('[data-lcg]'), ten = o.getAttribute('data-lcgten'), x = locTapDs(o.innerHTML), dem = {};
+  var nho = locGonNho(o);
   x.ds.forEach(function (d) { dem[d.k] = d.n; });
   var v = nut.getAttribute('data-locnhieu'), bat = locGonDoc(o.innerHTML).filter(function (c) { return c.on && !c.ca; })[0];
   v = v.slice(v.indexOf('|') + 1) || (bat ? bat.ma.slice(x.thuoc.length + 1) : '');
   locGonMo(khoi, null);
-  locNhieuMo({ ten: ten, ds: x.ds, dem: dem, v: v, xong: function (m) { if (o.isConnected) locTapDat(o, 'data-' + x.thuoc, m); } });
+  locNhieuMo({ ten: ten, ds: x.ds, dem: dem, v: v, xong: function (m) { var n = nho(); if (n) locTapDat(n, 'data-' + x.thuoc, m); } });
 }
 /* Bảng chọn nhiều. o: { ten, ds [{ k, ten, ic }], dem, v, xong(v) }. */
 function locNhieuMo(o) {
@@ -86248,8 +86273,9 @@ async function scrSoDonDatTruoc() {
 }
 
 /* Đổi bộ lọc Ngày lên đơn. Màn mở sẵn ở đơn NHẬN hôm nay, mà đơn vừa lên thường nhận ngày khác: lọc theo ngày lên thì
-   mở ra mọi ngày nhận, bỏ lọc thì trả lại Hôm nay. */
+   mở ra mọi ngày nhận, bỏ lọc thì trả lại Hôm nay. Bộ lọc đã lưu có ghi rõ ngày nhận thì giữ đúng ngày đó. */
 function sddDatLen(k) {
+  if (locDangAp('ngay')) { sdd.len = k || ''; sdd.lenCu = 0; return; }
   if (k && !sdd.len && sdd.ngay === 'hom_nay') { sdd.ngay = ''; sdd.lenCu = 1; }
   if (!k && sdd.lenCu) { if (!sdd.ngay && !sdd.tu) sdd.ngay = 'hom_nay'; }
   if (!k) sdd.lenCu = 0;

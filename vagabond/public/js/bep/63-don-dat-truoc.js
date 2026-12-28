@@ -1216,8 +1216,9 @@ async function scrSoDonDatTruoc() {
 }
 
 /* Đổi bộ lọc Ngày lên đơn. Màn mở sẵn ở đơn NHẬN hôm nay, mà đơn vừa lên thường nhận ngày khác: lọc theo ngày lên thì
-   mở ra mọi ngày nhận, bỏ lọc thì trả lại Hôm nay. */
+   mở ra mọi ngày nhận, bỏ lọc thì trả lại Hôm nay. Bộ lọc đã lưu có ghi rõ ngày nhận thì giữ đúng ngày đó. */
 function sddDatLen(k) {
+  if (locDangAp('ngay')) { sdd.len = k || ''; sdd.lenCu = 0; return; }
   if (k && !sdd.len && sdd.ngay === 'hom_nay') { sdd.ngay = ''; sdd.lenCu = 1; }
   if (!k && sdd.lenCu) { if (!sdd.ngay && !sdd.tu) sdd.ngay = 'hom_nay'; }
   if (!k) sdd.lenCu = 0;

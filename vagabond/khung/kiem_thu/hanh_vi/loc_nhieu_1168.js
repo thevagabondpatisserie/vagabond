@@ -8,7 +8,7 @@ var g = {
   Event: function (l, t) { return dg.suKien(l, t); }, KeyboardEvent: function (l, t) { return dg.suKien(l, t); },
   h: function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); },
   money: function (n) { return String(n); }, vgbKhop: function (ds, q) { return !q || ds.join(' ').toLowerCase().indexOf(q.toLowerCase()) >= 0; },
-  sheet: function () {}, busy: function () {}, toast: function (t) { tin.push(t); }, errMsg: String, S: { stack: [], duong: ['/thu'], cuon: [0] },
+  sheet: function (t, muc, dang, xong) { g.shMo = { muc: muc, xong: xong }; }, busy: function () {}, toast: function (t) { tin.push(t); }, errMsg: String, S: { stack: [], duong: ['/thu'], cuon: [0] },
   VGB_THAY_NAC: false, VGB_CUON: 0, VGB_DANG_GOI: 0, vgbNacDuong: function () { return ''; }, vgbApNac: function () {},
   api: async function (m, a) { goi.push([m.split('.').pop(), a]); return m.slice(-3) === '.ds' ? { ds: dsLuu, duoc_chung: 1 } : { name: 'x' }; },
   render: function () { ve++; return g.S.stack[g.S.stack.length - 1](); }
@@ -62,6 +62,22 @@ function man3() {
   tat('[data-tt]').forEach(function (n) { n.onclick = function () { N.tt = n.getAttribute('data-tt'); g.go(man3, true); }; });
 }
 
+/* Màn 4: Đơn hàng, đổi Ngày lên đơn kéo theo ngày nhận, bằng sddDatLen thật của 63-don-dat-truoc.js. */
+vm.runInContext("var sdd = { ngay: 'hom_nay', len: '', tu: '', lenCu: 0 };" + ham(fs.readFileSync(BEP + '63-don-dat-truoc.js', 'utf8'), 'sddDatLen'), g);
+function man4() {
+  var s = g.sdd, muc = [{ k: 'hom_nay', ten: 'Hôm nay' }, { k: 'hom_qua', ten: 'Hôm qua' }], dem = { tat_ca: 2, hom_nay: 1, hom_qua: 1 };
+  var c = { ma: 'thu4', ho: [{ k: 'ngay', tatCa: 'Mọi ngày tới', chon: s.ngay, dem: dem, ds: muc }, { k: 'len', ten: 'Ngày lên đơn', tatCa: 'Mọi lúc lên đơn', chon: s.len, dem: dem, ds: muc }] };
+  tai.body.innerHTML = '<div id="vgbBody">' + g.dsCongCu(c) + '</div>';
+  g.dsCongCuNoi(b('#vgbBody'), c, function (ho, v) { if (ho === 'ngay') s.ngay = v; else g.sddDatLen(v); g.go(man4, true); });
+}
+/* Màn 5: hàng có hơn 8 lựa chọn nên mở bảng có ô tìm. */
+var P = { m: '' };
+function man5() {
+  var ds = ['', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'i', 'j'];
+  tai.body.innerHTML = '<div id="vgbBody">' + g.locGonThe([{ ten: 'Món', html: '<div>' + ds.map(function (k) { return g.posChipNut('data-mon="' + k + '"', k ? 'Món ' + k : 'Mọi món', P.m === k); }).join('') + '</div>' }]) + '</div>';
+  tai.body.onclick = function (e) { var n = e.target.closest('[data-mon]'); if (n) { P.m = n.getAttribute('data-mon'); g.go(man5, true); } };
+}
+
 (async function () {
   var kq = { thuan: {
     khop: [g.locKhop('', 'a'), g.locKhop('a', 'a'), g.locKhop('a|b', 'b'), g.locKhop('a|b', 'c'), g.locKhop('!a|b', 'b'), g.locKhop('!a|b', 'c'), g.locKhop('!a', ''), g.locKhop('a', ['c', 'a']), g.locKhop('!a', ['c', 'a'])],
@@ -107,6 +123,28 @@ function man3() {
   b('[data-lcgluu]').click(); await xong(); b('[data-lla="d1"]').click(); await xong();
   kq.tu_ve = { N: Object.assign({}, N), ten: chu(b('[data-lcgluu]')) };
   tin = []; b('[data-lcgluu]').click(); await xong(); b('[data-lla="d2"]').click(); await xong(); kq.tu_ve_la = tin.length;
+  /* Đang chọn dở thì màn tự tải lại, rồi mới bấm áp dụng. */
+  L.tt = L.k = ''; g.S.stack = [man1]; g.S.duong = ['/thu']; man1(); tin = [];
+  b('[data-locnhieu]').click(); b('[data-ln="xong"]').click();
+  var hop = b('.sh'); man1(); tai.body.appendChild(hop);
+  b('[data-ln="huy"]').click(); b('[data-lnok]').click(); await xong();
+  kq.tai_lai = { tt: L.tt, tin: tin.length };
+  b('[data-locnhieu]').click(); b('[data-ln="xong"]').click(); hop = b('.sh'); tai.body.innerHTML = ''; tai.body.appendChild(hop); b('[data-lnok]').click(); await xong();
+  kq.mat_hang = [L.tt, tin.length];
+  g.S.stack = [man5]; man5(); b('[data-lcgn]').click(); man5(); g.shMo.xong(g.shMo.muc.filter(function (x) { return x.label === 'Món i'; })[0]); await xong();
+  kq.bang_tim = P.m;
+  /* Bộ đã lưu ghi rõ cả ngày nhận lẫn ngày lên đơn; bộ chỉ ghi ngày lên đơn; bấm tay. */
+  var ap4 = async function (loc, dau) {
+    Object.assign(g.sdd, { ngay: '', len: '', tu: '', lenCu: 0 }, dau); g.S.stack = [man4]; g.S.duong = ['/thu4']; man4();
+    dsLuu = [{ name: 'e', ten: 'E', loc: loc, sua: 0, mo_ta: '' }];
+    b('[data-lcgluu]').click(); await xong(); b('[data-lla="e"]').click(); await xong();
+    return [g.sdd.ngay, g.sdd.len];
+  };
+  var caHai = { 'Ngày tới': ['dscc=ngay|hom_nay'], 'Ngày lên đơn': ['dscc=len|hom_qua'] }, chiLen = { 'Ngày lên đơn': ['dscc=len|hom_qua'] };
+  kq.ten4 = (man4(), tat('[data-lcgo]').map(function (o) { return o.getAttribute('data-lcgten'); }));
+  if (kq.ten4[0] !== 'Ngày tới') { caHai[kq.ten4[0]] = caHai['Ngày tới']; delete caHai['Ngày tới']; }
+  kq.hai_ngay = [await ap4(caHai, {}), await ap4(caHai, { ngay: 'hom_nay' }), await ap4(chiLen, { ngay: 'hom_nay' })];
+  Object.assign(g.sdd, { ngay: 'hom_nay', len: '', lenCu: 0 }); g.sddDatLen('hom_qua'); var tay = [g.sdd.ngay]; g.sddDatLen(''); kq.tay = tay.concat(g.sdd.ngay);
   process.stdout.write(JSON.stringify(kq));
   process.exit(0);
 })().catch(function (e) { console.error(e && e.stack || e); process.exit(1); });
