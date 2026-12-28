@@ -189,17 +189,27 @@ def _kiem_quyen():
 
 @frappe.whitelist()
 def khoi_dong():
+	from vagabond.quyen_vao import kiem_doc_o
+	cu = []
+	def vai_cu():
+		_kiem_quyen()
+		cu.append(True)
+	kiem_doc_o("XKTRA", vai_cu)
+	ct = xuat_kho._cong_ty_doc_them(QUYEN_TRA)
+	return _doc_khoi_dong(cong_ty=ct)
+
+
+def _doc_khoi_dong(cong_ty=None):
 	"""Danh muc ly do va danh sach nha cung cap co phieu nhap gan day.
 
 	Chi liet ke nha cung cap CO phieu nhap trong 90 ngay: danh sach day du
 	hon 200 dong ma phan lon khong bao gio tra hang, do xuong o chon chi
 	lam nguoi ta phai cuon.
 	"""
-	_kiem_quyen()
 	tu = add_days(nowdate(), -90)
 	ds = frappe.get_all(
 		"Purchase Receipt",
-		filters={"docstatus": 1, "is_return": 0, "posting_date": [">=", tu]},
+		filters={**({"company": cong_ty} if cong_ty is not None else {}), "docstatus": 1, "is_return": 0, "posting_date": [">=", tu]},
 		fields=["supplier", "supplier_name"],
 		limit_page_length=0,
 	)
@@ -207,24 +217,38 @@ def khoi_dong():
 	for d in ds:
 		if d.supplier:
 			gap[d.supplier] = d.supplier_name or d.supplier
-	return {
+	ra = {
 		"ly_do": LY_DO,
 		"ncc": [{"ma": k, "ten": v} for k, v in sorted(gap.items(), key=lambda x: x[1])],
 		"toi": frappe.session.user,
 	}
 
+	if cong_ty is not None:
+		xuat_kho._che_doc_kho(ra)
+	return ra
+
 
 @frappe.whitelist()
 def phieu_cua_ncc(ncc=None, so_ngay=90):
+	from vagabond.quyen_vao import kiem_doc_o
+	cu = []
+	def vai_cu():
+		_kiem_quyen()
+		cu.append(True)
+	kiem_doc_o("XKTRA", vai_cu)
+	ct = xuat_kho._cong_ty_doc_them(QUYEN_TRA)
+	return _doc_phieu_cua_ncc(ncc, so_ngay, cong_ty=ct)
+
+
+def _doc_phieu_cua_ncc(ncc=None, so_ngay=90, cong_ty=None):
 	"""Cac phieu nhap da ghi so cua mot nha cung cap, moi nhat truoc."""
-	_kiem_quyen()
 	if not ncc:
 		frappe.throw("Chưa chọn nhà cung cấp.")
 	so_ngay = max(1, min(cint(so_ngay) or 90, 365))
 	tu = add_days(nowdate(), -so_ngay)
 	ds = frappe.get_all(
 		"Purchase Receipt",
-		filters={
+		filters={**({"company": cong_ty} if cong_ty is not None else {}),
 			"docstatus": 1,
 			"is_return": 0,
 			"supplier": ncc,
@@ -236,10 +260,10 @@ def phieu_cua_ncc(ncc=None, so_ngay=90):
 	)
 	for d in ds:
 		d["so_dong"] = frappe.db.count("Purchase Receipt Item", {"parent": d.name})
-	return ds
+	return xuat_kho._che_doc_kho(ds) if cong_ty is not None else ds
 
 
-def _da_tra_theo_ma(phieu_goc):
+def _da_tra_theo_ma(phieu_goc, cong_ty=None):
 	"""So da tra ve cua tung ma tren mot phieu nhap goc.
 
 	Doc TAT CA phieu tra da ghi so co `return_against` tro ve phieu nay.
@@ -248,7 +272,7 @@ def _da_tra_theo_ma(phieu_goc):
 	"""
 	cac_phieu_tra = frappe.get_all(
 		"Purchase Receipt",
-		filters={"return_against": phieu_goc, "docstatus": 1, "is_return": 1},
+		filters={**({"company": cong_ty} if cong_ty is not None else {}), "return_against": phieu_goc, "docstatus": 1, "is_return": 1},
 		pluck="name",
 		limit_page_length=0,
 	)
@@ -265,11 +289,22 @@ def _da_tra_theo_ma(phieu_goc):
 
 @frappe.whitelist()
 def dong_cua_phieu(phieu=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	cu = []
+	def vai_cu():
+		_kiem_quyen()
+		cu.append(True)
+	kiem_doc_o("XKTRA", vai_cu)
+	ct = xuat_kho._cong_ty_doc_them(QUYEN_TRA)
+	if not cu: xuat_kho._kiem_phieu_doc("Purchase Receipt", phieu, "nhap", ct)
+	return _doc_dong_cua_phieu(phieu, cong_ty=ct)
+
+
+def _doc_dong_cua_phieu(phieu=None, cong_ty=None):
 	"""Cac dong cua mot phieu nhap kem so CON TRA DUOC.
 
 	QT-19: so con lai tinh lai tai day, khong tin con so may khach gui len.
 	"""
-	_kiem_quyen()
 	if not phieu or not frappe.db.exists("Purchase Receipt", phieu):
 		frappe.throw("Không tìm thấy phiếu nhập %s." % (phieu or "(trống)"))
 	doc = frappe.get_doc("Purchase Receipt", phieu)
@@ -277,7 +312,7 @@ def dong_cua_phieu(phieu=None):
 		frappe.throw("Phiếu nhập %s chưa ghi sổ nên chưa trả hàng theo nó được." % phieu)
 	if cint(doc.get("is_return")):
 		frappe.throw("Phiếu %s đã là phiếu trả hàng, không trả tiếp theo nó được." % phieu)
-	da_tra = _da_tra_theo_ma(phieu)
+	da_tra = _da_tra_theo_ma(phieu, cong_ty=cong_ty)
 	anh = xuat_kho.anh_theo_ma([d.item_code for d in doc.items])
 	ra = []
 	for d in doc.items:
@@ -295,7 +330,7 @@ def dong_cua_phieu(phieu=None):
 				"anh": anh.get(d.item_code, ""),
 			}
 		)
-	return {
+	ra = {
 		"phieu": doc.name,
 		"ngay": str(doc.posting_date),
 		"ncc": doc.supplier,
@@ -303,6 +338,11 @@ def dong_cua_phieu(phieu=None):
 		"kho": doc.get("set_warehouse") or "",
 		"dong": ra,
 	}
+
+	if cong_ty is not None:
+		xuat_kho._che_doc_kho(ra)
+		for d in ra["dong"]: d["anh"] = ""
+	return ra
 
 
 @frappe.whitelist()
@@ -373,11 +413,21 @@ def luu(phieu=None, ly_do=None, ghi_chu=None, dong=None, anh=None):
 
 @frappe.whitelist()
 def ds_phieu(gioi_han=40):
+	from vagabond.quyen_vao import kiem_doc_o
+	cu = []
+	def vai_cu():
+		_kiem_quyen()
+		cu.append(True)
+	kiem_doc_o("XKTRA", vai_cu)
+	ct = xuat_kho._cong_ty_doc_them(QUYEN_TRA)
+	return _doc_ds_phieu(gioi_han, cong_ty=ct)
+
+
+def _doc_ds_phieu(gioi_han=40, cong_ty=None):
 	"""Danh sach phieu tra hang gan day."""
-	_kiem_quyen()
 	ds = frappe.get_all(
 		"Purchase Receipt",
-		filters={"is_return": 1, "docstatus": ["<", 2]},
+		filters={**({"company": cong_ty} if cong_ty is not None else {}), "is_return": 1, "docstatus": ["<", 2]},
 		fields=[
 			"name",
 			"posting_date",
@@ -400,18 +450,29 @@ def ds_phieu(gioi_han=40):
 		d["nguoi_tao"] = ten.get(d.owner, d.owner)
 		d["trang_thai"] = "Chờ ghi sổ" if d.docstatus == 0 else "Đã ghi sổ"
 		d["so_dong"] = frappe.db.count("Purchase Receipt Item", {"parent": d.name})
-	return ds
+	return xuat_kho._che_doc_kho(ds) if cong_ty is not None else ds
 
 
 @frappe.whitelist()
 def chi_tiet(name=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	cu = []
+	def vai_cu():
+		_kiem_quyen()
+		cu.append(True)
+	kiem_doc_o("XKTRA", vai_cu)
+	ct = xuat_kho._cong_ty_doc_them(QUYEN_TRA)
+	if not cu: xuat_kho._kiem_phieu_doc("Purchase Receipt", name, "tra", ct)
+	return _doc_chi_tiet(name, cong_ty=ct)
+
+
+def _doc_chi_tiet(name=None, cong_ty=None):
 	"""Mot phieu tra hang kem cac dong."""
-	_kiem_quyen()
 	doc = frappe.get_doc("Purchase Receipt", name)
 	if not cint(doc.get("is_return")):
 		frappe.throw("Phiếu %s không phải phiếu trả hàng." % name)
 	anh = xuat_kho.anh_theo_ma([d.item_code for d in doc.items])
-	return {
+	ra = {
 		"name": doc.name,
 		"ngay": str(doc.posting_date),
 		"docstatus": doc.docstatus,
@@ -439,3 +500,16 @@ def chi_tiet(name=None):
 			for d in doc.items
 		],
 	}
+
+	if cong_ty is not None:
+		xuat_kho._che_doc_kho(ra)
+		ra["anh"] = xuat_kho._anh_doc_kho("Purchase Receipt", name, "vgb_anh_tra", "tra", cong_ty, "vagabond.tra_ncc.tai_anh") if ra.get("anh") else ""
+	if cong_ty is not None: xuat_kho._anh_dong_doc_kho(ra, "vagabond.tra_ncc.tai_anh", name)
+	return ra
+
+
+@frappe.whitelist()
+def tai_anh(name, ma=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("XKTRA", _kiem_quyen)
+	return xuat_kho._tai_anh_doc_kho("Purchase Receipt", name, "vgb_anh_tra", "tra", xuat_kho._cong_ty_doc_them(QUYEN_TRA), ma=ma)

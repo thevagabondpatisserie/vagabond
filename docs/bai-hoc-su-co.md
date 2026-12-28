@@ -6,6 +6,20 @@ sửa những chỗ có liên quan, vì phần lớn các lỗi đó KHÔNG có 
 
 Tệp này chỉ giữ bài học rút gọn. Nhật ký đầy đủ từng ngày nằm ngoài repo.
 
+## 28/12/2026 - B2b.3: cửa dùng chung phải phân loại chứng từ thật
+
+Xuất huỷ, nội bộ và phục vụ bàn cùng dùng Material Issue. Chỉ gác cửa theo
+màn chưa đủ: người có vai cũ còn gọi được cửa chi tiết cũ hoặc cửa ngoài
+ảnh chụp rồi đổi mã phiếu. Khi áp bảng, kiểm loại thật từ purpose và mục
+đích xuất, cùng công ty trước chi tiết. Cửa dùng chung nhận phạm vi loại,
+mã ô vẫn là hằng trong thân hàm. Ca phải thử cả ảnh chụp chỉ có một ô bị thu.
+
+Đường ghi trả lại bảng nhận bánh phải gọi lõi không whitelist, để thu ô
+đọc không làm hỏng thao tác quầy đã được phép. Ảnh trong dòng hàng cũng
+là tệp: ngoài quan hệ File với Item, kiểm món thuộc phiếu/kho đang xem.
+Ca cũ dò tên hàm và máy chủ giả giao diện phải đổi theo lõi/cửa thật;
+không xoá phép kiểm để bỏ qua lỗi do đổi cấu trúc.
+
 ## 28/12/2026 - Đột biến phải chạy đúng mô đun đã sửa trong bộ nhớ
 
 Ca giả lập dùng `patch.dict(sys.modules)` rồi nhập thêm mô đun đã khôi phục cả

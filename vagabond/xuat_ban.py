@@ -148,28 +148,55 @@ def _kiem_quyen():
 
 @frappe.whitelist()
 def khoi_dong():
+	from vagabond.quyen_vao import kiem_doc_o
+	cu = []
+	def vai_cu():
+		_kiem_quyen()
+		cu.append(True)
+	kiem_doc_o("XKSI", vai_cu)
+	ct = xuat_kho._cong_ty_doc_them(QUYEN_BAN)
+	return _doc_khoi_dong(cong_ty=ct)
+
+
+def _doc_khoi_dong(cong_ty=None):
 	"""Kho va cau canh bao cho man lap phieu."""
-	_kiem_quyen()
-	ct = xuat_kho._cong_ty()
-	return {
+	ct = xuat_kho._cong_ty() if cong_ty is None else cong_ty
+	ra = {
 		"cong_ty": ct,
 		"kho": xuat_kho._kho_that(ct),
 		"canh_bao": canh_bao_trung_kho(),
 		"toi": frappe.session.user,
 	}
 
+	return xuat_kho._che_doc_kho(ra) if cong_ty is not None else ra
+
 
 @frappe.whitelist()
 def tim_khach(tu_khoa=None, gioi_han=30):
+	from vagabond.quyen_vao import kiem_doc_o
+	cu = []
+	def vai_cu():
+		_kiem_quyen()
+		cu.append(True)
+	kiem_doc_o("XKSI", vai_cu)
+	ct = xuat_kho._cong_ty_doc_them(QUYEN_BAN)
+	return _doc_tim_khach(tu_khoa, gioi_han, cong_ty=ct)
+
+
+def _doc_tim_khach(tu_khoa=None, gioi_han=30, cong_ty=None):
 	"""Tim khach hang theo ten hoac ma.
 
 	Di qua cua nay chu khong de app goi thang Customer: vai Kiem ke vien va
 	Stock User khong doc duoc Customer bang API chuan, ma ho la nguoi hay
 	phai soan hang di giao.
 	"""
-	_kiem_quyen()
 	tu = (tu_khoa or "").strip()
 	dieu_kien = {"disabled": 0}
+	if cong_ty is not None:
+		khach = frappe.get_all("Delivery Note", filters={"company": cong_ty, "is_return": 0,
+			"docstatus": ["<", 2], "posting_date": [">=", add_days(nowdate(), -365)]},
+			fields=["customer"], limit_page_length=0)
+		dieu_kien["name"] = ["in", [d.customer for d in khach]]
 	if tu:
 		from vagabond import tim_kiem
 
@@ -224,12 +251,22 @@ def luu(khach=None, kho=None, nguoi_nhan=None, hop_dong=None, ghi_chu=None, dong
 
 @frappe.whitelist()
 def ds_phieu(gioi_han=40, so_ngay=60):
+	from vagabond.quyen_vao import kiem_doc_o
+	cu = []
+	def vai_cu():
+		_kiem_quyen()
+		cu.append(True)
+	kiem_doc_o("XKSI", vai_cu)
+	ct = xuat_kho._cong_ty_doc_them(QUYEN_BAN)
+	return _doc_ds_phieu(gioi_han, so_ngay, cong_ty=ct)
+
+
+def _doc_ds_phieu(gioi_han=40, so_ngay=60, cong_ty=None):
 	"""Danh sach phieu giao hang gan day."""
-	_kiem_quyen()
 	so_ngay = max(1, min(cint(so_ngay) or 60, 365))
 	ds = frappe.get_all(
 		"Delivery Note",
-		filters={
+		filters={**({"company": cong_ty} if cong_ty is not None else {}),
 			"docstatus": ["<", 2],
 			"is_return": 0,
 			"posting_date": [">=", add_days(nowdate(), -so_ngay)],
@@ -257,16 +294,27 @@ def ds_phieu(gioi_han=40, so_ngay=60):
 		d["so_dong"] = frappe.db.count("Delivery Note Item", {"parent": d.name})
 		# App cu doc `remarks`; giu ten do trong goi tra ve de man khong doi.
 		d["remarks"] = d.get(O_DIEN_GIAI) or ""
-	return ds
+	return xuat_kho._che_doc_kho(ds) if cong_ty is not None else ds
 
 
 @frappe.whitelist()
 def chi_tiet(name=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	cu = []
+	def vai_cu():
+		_kiem_quyen()
+		cu.append(True)
+	kiem_doc_o("XKSI", vai_cu)
+	ct = xuat_kho._cong_ty_doc_them(QUYEN_BAN)
+	if not cu: xuat_kho._kiem_phieu_doc("Delivery Note", name, "si", ct)
+	return _doc_chi_tiet(name, cong_ty=ct)
+
+
+def _doc_chi_tiet(name=None, cong_ty=None):
 	"""Mot phieu giao hang kem cac dong."""
-	_kiem_quyen()
 	doc = frappe.get_doc("Delivery Note", name)
 	anh = xuat_kho.anh_theo_ma([d.item_code for d in doc.items])
-	return {
+	ra = {
 		"name": doc.name,
 		"ngay": str(doc.posting_date),
 		"docstatus": doc.docstatus,
@@ -292,3 +340,13 @@ def chi_tiet(name=None):
 			for d in doc.items
 		],
 	}
+
+	if cong_ty is not None: xuat_kho._anh_dong_doc_kho(ra, "vagabond.xuat_ban.tai_anh", name)
+	return xuat_kho._che_doc_kho(ra) if cong_ty is not None else ra
+
+
+@frappe.whitelist()
+def tai_anh(name, ma):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("XKSI", _kiem_quyen)
+	return xuat_kho._tai_anh_doc_kho("Delivery Note", name, "", "si", xuat_kho._cong_ty_doc_them(QUYEN_BAN), ma=ma)

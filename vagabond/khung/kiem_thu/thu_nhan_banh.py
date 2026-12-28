@@ -226,6 +226,14 @@ def _():
 		)
 		if not co_wl:
 			continue
+		if nut.name in {"diem_nhan", "bang", "tim_mon", "mon_hay_nhan", "tai_anh"}:
+			# Cửa đọc B2b.3: dùng vai cũ làm callback, cửa ghi vẫn gọi trực tiếp.
+			dung("cửa đọc có chốt NBANH và vai cũ", any(
+				isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "kiem_doc_o"
+				and len(n.args) == 2 and isinstance(n.args[0], ast.Constant) and n.args[0].value == "NBANH"
+				and isinstance(n.args[1], ast.Name) and n.args[1].id == "_quyen"
+				for n in ast.walk(nut)))
+			continue
 		goi_quyen = any(
 			isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "_quyen"
 			for n in ast.walk(nut)

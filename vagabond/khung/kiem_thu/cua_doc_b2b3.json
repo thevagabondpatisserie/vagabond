@@ -1,0 +1,1107 @@
+{
+  "o_cong_bo": [
+    "STOCK",
+    "NHANDC",
+    "NBANH",
+    "XKH",
+    "XKNB",
+    "XKPV",
+    "XKD",
+    "XKTRA",
+    "XKSI",
+    "TONCHANG"
+  ],
+  "man": {
+    "scrStock": {
+      "ma_o": "STOCK",
+      "da_ra": true,
+      "api": {
+        "frappe.client.get_list": [
+          "getList"
+        ],
+        "frappe.core.doctype.user.user.reset_password": [
+          "scrLogin"
+        ],
+        "login": [
+          "scrLogin"
+        ],
+        "vagabond.dang_nhap_nv.dang_nhap": [
+          "scrLoginMa"
+        ],
+        "vagabond.dang_nhap_nv.gui_ma": [
+          "scrLoginMa"
+        ],
+        "vagabond.tra_ton.chi_tiet_ma": [
+          "stkChiTiet",
+          "stkChiTiet"
+        ],
+        "vagabond.tra_ton.ton_kho": [
+          "stkTai",
+          "stkTai",
+          "stkTai",
+          "stkTai"
+        ]
+      },
+      "chua_ro": [
+        [
+          "lgPost",
+          "fetch(url, { method: 'POST', headers: hd, credentials: 'same-origin', body: JSON.stringify(body) })"
+        ]
+      ]
+    },
+    "scrHangVeKho": {
+      "ma_o": "NHANDC",
+      "da_ra": true,
+      "api": {
+        "vagabond.nhan_dieu_chuyen.dong_de_nhan": [
+          "scrNhanDcXacNhan",
+          "scrNhanDcXacNhan"
+        ],
+        "vagabond.nhan_dieu_chuyen.xac_nhan": [
+          "scrNhanDcXacNhan",
+          "scrNhanDcXacNhan"
+        ],
+        "vagabond.xuat_kho.hang_chuyen_ve": [
+          "scrHangVeKho",
+          "scrHangVeKho"
+        ]
+      },
+      "chua_ro": []
+    },
+    "scrNhanBanh": {
+      "ma_o": "NBANH",
+      "da_ra": true,
+      "api": {
+        "frappe.core.doctype.user.user.reset_password": [
+          "scrLogin"
+        ],
+        "login": [
+          "scrLogin"
+        ],
+        "vagabond.dang_nhap_nv.dang_nhap": [
+          "scrLoginMa"
+        ],
+        "vagabond.dang_nhap_nv.gui_ma": [
+          "scrLoginMa"
+        ],
+        "vagabond.in_ngam.chung_thu": [
+          "inNoiQz",
+          "inNoiQz"
+        ],
+        "vagabond.in_ngam.dinh_tuyen": [
+          "inDoMotDiem",
+          "inDoMotDiem"
+        ],
+        "vagabond.in_ngam.ky": [
+          "inNoiQz",
+          "inNoiQz"
+        ],
+        "vagabond.khung.cong_cu_ds.xuat_excel": [
+          "dsXuatExcel",
+          "dsXuatExcel"
+        ],
+        "vagabond.nhan_banh.bang": [
+          "nbTai",
+          "nbTai"
+        ],
+        "vagabond.nhan_banh.chot_ngay": [
+          "nbChot",
+          "nbChot"
+        ],
+        "vagabond.nhan_banh.dat_ton_dau": [
+          "nbSuaTon",
+          "nbSuaTon"
+        ],
+        "vagabond.nhan_banh.diem_nhan": [
+          "scrNhanBanh",
+          "scrNhanBanh",
+          "nbChonDiem",
+          "nbChonDiem"
+        ],
+        "vagabond.nhan_banh.ghi_nhan": [
+          "nbChonMon",
+          "nbChonMon",
+          "nbNhan",
+          "nbNhan"
+        ],
+        "vagabond.nhan_banh.in_tem": [
+          "nbLayTemIn",
+          "nbLayTemIn",
+          "nbNhan",
+          "nbNhan"
+        ],
+        "vagabond.nhan_banh.mon_hay_nhan": [
+          "nbChonMon",
+          "nbChonMon"
+        ],
+        "vagabond.nhan_banh.sua_so": [
+          "nbSuaDot",
+          "nbSuaDot"
+        ],
+        "vagabond.nhan_banh.tim_mon": [
+          "nbChonMon",
+          "nbChonMon"
+        ],
+        "vagabond.nhan_banh.xoa_mon": [
+          "nbXoa",
+          "nbXoa"
+        ]
+      },
+      "chua_ro": [
+        [
+          "lgPost",
+          "fetch(url, { method: 'POST', headers: hd, credentials: 'same-origin', body: JSON.stringify(body) })"
+        ]
+      ]
+    },
+    "scrXkHuyList": {
+      "ma_o": "XKH",
+      "da_ra": true,
+      "api": {
+        "frappe.client.get_list": [
+          "getList"
+        ],
+        "frappe.core.doctype.user.user.reset_password": [
+          "scrLogin"
+        ],
+        "login": [
+          "scrLogin"
+        ],
+        "upload_file": [
+          "vxUpAnh"
+        ],
+        "vagabond.dang_nhap_nv.dang_nhap": [
+          "scrLoginMa"
+        ],
+        "vagabond.dang_nhap_nv.gui_ma": [
+          "scrLoginMa"
+        ],
+        "vagabond.xuat_kho.chi_tiet": [
+          "scrXkView",
+          "scrXkView"
+        ],
+        "vagabond.xuat_kho.ds_da_huy": [
+          "vxDsHuy",
+          "vxDsHuy"
+        ],
+        "vagabond.xuat_kho.ds_phieu": [
+          "scrXkHuyList",
+          "scrXkHuyList"
+        ],
+        "vagabond.xuat_kho.ghi_so_xuat_huy": [
+          "scrXkView",
+          "scrXkView"
+        ],
+        "vagabond.xuat_kho.go_anh_xuat_huy": [
+          "scrXkView",
+          "scrXkView"
+        ],
+        "vagabond.xuat_kho.khoi_dong": [
+          "xkBoot",
+          "xkBoot",
+          "xkBoot",
+          "xkBoot"
+        ],
+        "vagabond.xuat_kho.luu_xuat_huy": [
+          "scrXkHuyNew",
+          "scrXkHuyNew"
+        ],
+        "vagabond.xuat_kho.tim_hang": [
+          "scrXkChonHang",
+          "scrXkChonHang",
+          "scrXkChonHang",
+          "scrXkChonHang"
+        ],
+        "vagabond.xuat_kho.xoa_ban_nhap": [
+          "scrXkView",
+          "scrXkView"
+        ]
+      },
+      "chua_ro": [
+        [
+          "vxUpAnh",
+          "fetch('/api/method/upload_file', {\n      method: 'POST', credentials: 'same-origin', cache: 'no-store',\n      headers: { 'X-Frappe-CSRF-Token': csrfTok() },\n      body: fd\n    })"
+        ],
+        [
+          "refreshCsrf",
+          "fetch(location.pathname + '?nc=' + (new Date()).getTime(), { credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'text/html' } })"
+        ],
+        [
+          "lgPost",
+          "fetch(url, { method: 'POST', headers: hd, credentials: 'same-origin', body: JSON.stringify(body) })"
+        ]
+      ]
+    },
+    "scrXkNbList": {
+      "ma_o": "XKNB",
+      "da_ra": true,
+      "api": {
+        "frappe.client.get_list": [
+          "getList"
+        ],
+        "frappe.core.doctype.user.user.reset_password": [
+          "scrLogin"
+        ],
+        "login": [
+          "scrLogin"
+        ],
+        "upload_file": [
+          "vxUpAnh"
+        ],
+        "vagabond.dang_nhap_nv.dang_nhap": [
+          "scrLoginMa"
+        ],
+        "vagabond.dang_nhap_nv.gui_ma": [
+          "scrLoginMa"
+        ],
+        "vagabond.xuat_kho.tim_hang": [
+          "scrXkChonHang",
+          "scrXkChonHang",
+          "scrXkChonHang",
+          "scrXkChonHang"
+        ],
+        "vagabond.xuat_noi_bo.bo_phieu": [
+          "scrXkNbView",
+          "scrXkNbView"
+        ],
+        "vagabond.xuat_noi_bo.chi_tiet": [
+          "scrXkNbView",
+          "scrXkNbView"
+        ],
+        "vagabond.xuat_noi_bo.ds_phieu": [
+          "scrXkNbList",
+          "scrXkNbList"
+        ],
+        "vagabond.xuat_noi_bo.ghi_so": [
+          "scrXkNbView",
+          "scrXkNbView"
+        ],
+        "vagabond.xuat_noi_bo.khoi_dong": [
+          "xktBootNb",
+          "xktBootNb"
+        ],
+        "vagabond.xuat_noi_bo.luu": [
+          "scrXkNbNew",
+          "scrXkNbNew"
+        ]
+      },
+      "chua_ro": [
+        [
+          "lgPost",
+          "fetch(url, { method: 'POST', headers: hd, credentials: 'same-origin', body: JSON.stringify(body) })"
+        ],
+        [
+          "vxUpAnh",
+          "fetch('/api/method/upload_file', {\n      method: 'POST', credentials: 'same-origin', cache: 'no-store',\n      headers: { 'X-Frappe-CSRF-Token': csrfTok() },\n      body: fd\n    })"
+        ],
+        [
+          "refreshCsrf",
+          "fetch(location.pathname + '?nc=' + (new Date()).getTime(), { credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'text/html' } })"
+        ]
+      ]
+    },
+    "scrXkPvList": {
+      "ma_o": "XKPV",
+      "da_ra": true,
+      "api": {
+        "vagabond.xuat_phuc_vu_ban.bang_dem": [
+          "scrXkPvNew",
+          "scrXkPvNew"
+        ],
+        "vagabond.xuat_phuc_vu_ban.bo_phieu": [
+          "scrXkPvView",
+          "scrXkPvView"
+        ],
+        "vagabond.xuat_phuc_vu_ban.chi_tiet": [
+          "scrXkPvView",
+          "scrXkPvView"
+        ],
+        "vagabond.xuat_phuc_vu_ban.ds_phieu": [
+          "scrXkPvList",
+          "scrXkPvList"
+        ],
+        "vagabond.xuat_phuc_vu_ban.ghi_so": [
+          "scrXkPvView",
+          "scrXkPvView"
+        ],
+        "vagabond.xuat_phuc_vu_ban.khoi_dong": [
+          "xpvBoot",
+          "xpvBoot"
+        ],
+        "vagabond.xuat_phuc_vu_ban.luu": [
+          "scrXkPvNew",
+          "scrXkPvNew"
+        ]
+      },
+      "chua_ro": []
+    },
+    "scrXkCkList": {
+      "ma_o": "XKD",
+      "da_ra": true,
+      "api": {
+        "frappe.client.get_list": [
+          "getList"
+        ],
+        "frappe.core.doctype.user.user.reset_password": [
+          "scrLogin"
+        ],
+        "login": [
+          "scrLogin"
+        ],
+        "upload_file": [
+          "vxUpAnh"
+        ],
+        "vagabond.chuyen_nhanh.dien_hay_chuyen": [
+          "scrXkCkNew",
+          "scrXkCkNew"
+        ],
+        "vagabond.chuyen_nhanh.dien_yeu_cau": [
+          "scrXkCkNew",
+          "scrXkCkNew"
+        ],
+        "vagabond.chuyen_nhanh.goi_y": [
+          "scrXkCkNew",
+          "scrXkCkNew"
+        ],
+        "vagabond.dang_nhap_nv.dang_nhap": [
+          "scrLoginMa"
+        ],
+        "vagabond.dang_nhap_nv.gui_ma": [
+          "scrLoginMa"
+        ],
+        "vagabond.xuat_kho.chi_tiet": [
+          "scrXkView",
+          "scrXkView"
+        ],
+        "vagabond.xuat_kho.dong_cua_yeu_cau": [
+          "scrXkCkNew",
+          "scrXkCkNew"
+        ],
+        "vagabond.xuat_kho.ds_da_huy": [
+          "vxDsHuy",
+          "vxDsHuy"
+        ],
+        "vagabond.xuat_kho.ds_phieu": [
+          "scrXkCkList",
+          "scrXkCkList"
+        ],
+        "vagabond.xuat_kho.ghi_so_xuat_huy": [
+          "scrXkView",
+          "scrXkView"
+        ],
+        "vagabond.xuat_kho.go_anh_xuat_huy": [
+          "scrXkView",
+          "scrXkView"
+        ],
+        "vagabond.xuat_kho.khoi_dong": [
+          "xkBoot",
+          "xkBoot",
+          "xkBoot",
+          "xkBoot"
+        ],
+        "vagabond.xuat_kho.luu_dieu_chuyen": [
+          "scrXkCkNew",
+          "scrXkCkNew"
+        ],
+        "vagabond.xuat_kho.luu_xuat_huy": [
+          "scrXkHuyNew",
+          "scrXkHuyNew"
+        ],
+        "vagabond.xuat_kho.tim_hang": [
+          "scrXkChonHang",
+          "scrXkChonHang",
+          "scrXkChonHang",
+          "scrXkChonHang"
+        ],
+        "vagabond.xuat_kho.xoa_ban_nhap": [
+          "scrXkView",
+          "scrXkView"
+        ],
+        "vagabond.xuat_kho.yeu_cau_cho_chuyen": [
+          "scrXkCkNew",
+          "scrXkCkNew"
+        ]
+      },
+      "chua_ro": [
+        [
+          "vxUpAnh",
+          "fetch('/api/method/upload_file', {\n      method: 'POST', credentials: 'same-origin', cache: 'no-store',\n      headers: { 'X-Frappe-CSRF-Token': csrfTok() },\n      body: fd\n    })"
+        ],
+        [
+          "refreshCsrf",
+          "fetch(location.pathname + '?nc=' + (new Date()).getTime(), { credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'text/html' } })"
+        ],
+        [
+          "lgPost",
+          "fetch(url, { method: 'POST', headers: hd, credentials: 'same-origin', body: JSON.stringify(body) })"
+        ]
+      ]
+    },
+    "scrXkTraList": {
+      "ma_o": "XKTRA",
+      "da_ra": true,
+      "api": {
+        "upload_file": [
+          "vxUpAnh"
+        ],
+        "vagabond.tra_ncc.chi_tiet": [
+          "scrXkTraView",
+          "scrXkTraView"
+        ],
+        "vagabond.tra_ncc.dong_cua_phieu": [
+          "scrXkTraNew",
+          "scrXkTraNew"
+        ],
+        "vagabond.tra_ncc.ds_phieu": [
+          "scrXkTraList",
+          "scrXkTraList"
+        ],
+        "vagabond.tra_ncc.khoi_dong": [
+          "xktBootTra",
+          "xktBootTra"
+        ],
+        "vagabond.tra_ncc.luu": [
+          "scrXkTraNew",
+          "scrXkTraNew"
+        ],
+        "vagabond.tra_ncc.phieu_cua_ncc": [
+          "scrXkTraNew",
+          "scrXkTraNew"
+        ]
+      },
+      "chua_ro": [
+        [
+          "vxUpAnh",
+          "fetch('/api/method/upload_file', {\n      method: 'POST', credentials: 'same-origin', cache: 'no-store',\n      headers: { 'X-Frappe-CSRF-Token': csrfTok() },\n      body: fd\n    })"
+        ],
+        [
+          "refreshCsrf",
+          "fetch(location.pathname + '?nc=' + (new Date()).getTime(), { credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'text/html' } })"
+        ]
+      ]
+    },
+    "scrXkSiList": {
+      "ma_o": "XKSI",
+      "da_ra": true,
+      "api": {
+        "frappe.client.get_list": [
+          "getList"
+        ],
+        "frappe.core.doctype.user.user.reset_password": [
+          "scrLogin"
+        ],
+        "login": [
+          "scrLogin"
+        ],
+        "vagabond.dang_nhap_nv.dang_nhap": [
+          "scrLoginMa"
+        ],
+        "vagabond.dang_nhap_nv.gui_ma": [
+          "scrLoginMa"
+        ],
+        "vagabond.xuat_ban.chi_tiet": [
+          "scrXkSiView",
+          "scrXkSiView"
+        ],
+        "vagabond.xuat_ban.ds_phieu": [
+          "scrXkSiList",
+          "scrXkSiList"
+        ],
+        "vagabond.xuat_ban.khoi_dong": [
+          "xktBootSi",
+          "xktBootSi"
+        ],
+        "vagabond.xuat_ban.luu": [
+          "scrXkSiNew",
+          "scrXkSiNew"
+        ],
+        "vagabond.xuat_ban.tim_khach": [
+          "xktSheetTimKhach",
+          "xktSheetTimKhach"
+        ],
+        "vagabond.xuat_kho.tim_hang": [
+          "scrXkChonHang",
+          "scrXkChonHang",
+          "scrXkChonHang",
+          "scrXkChonHang"
+        ]
+      },
+      "chua_ro": [
+        [
+          "lgPost",
+          "fetch(url, { method: 'POST', headers: hd, credentials: 'same-origin', body: JSON.stringify(body) })"
+        ]
+      ]
+    },
+    "scrTonChang": {
+      "ma_o": "TONCHANG",
+      "da_ra": true,
+      "api": {
+        "vagabond.ton_chang.tao_phieu_ve_dung_kho": [
+          "tchChuyenVeDungKho",
+          "tchChuyenVeDungKho"
+        ],
+        "vagabond.ton_chang.ton_theo_chang": [
+          "tchTai",
+          "tchTai"
+        ]
+      },
+      "chua_ro": []
+    },
+    "scrXkView": {
+      "ma_o": "XKH/XKD",
+      "da_ra": true,
+      "api": {
+        "frappe.client.get_list": [
+          "getList"
+        ],
+        "frappe.core.doctype.user.user.reset_password": [
+          "scrLogin"
+        ],
+        "login": [
+          "scrLogin"
+        ],
+        "upload_file": [
+          "vxUpAnh"
+        ],
+        "vagabond.dang_nhap_nv.dang_nhap": [
+          "scrLoginMa"
+        ],
+        "vagabond.dang_nhap_nv.gui_ma": [
+          "scrLoginMa"
+        ],
+        "vagabond.xuat_kho.chi_tiet": [
+          "scrXkView",
+          "scrXkView"
+        ],
+        "vagabond.xuat_kho.ghi_so_xuat_huy": [
+          "scrXkView",
+          "scrXkView"
+        ],
+        "vagabond.xuat_kho.go_anh_xuat_huy": [
+          "scrXkView",
+          "scrXkView"
+        ],
+        "vagabond.xuat_kho.khoi_dong": [
+          "xkBoot",
+          "xkBoot",
+          "xkBoot",
+          "xkBoot"
+        ],
+        "vagabond.xuat_kho.luu_xuat_huy": [
+          "scrXkHuyNew",
+          "scrXkHuyNew"
+        ],
+        "vagabond.xuat_kho.tim_hang": [
+          "scrXkChonHang",
+          "scrXkChonHang",
+          "scrXkChonHang",
+          "scrXkChonHang"
+        ],
+        "vagabond.xuat_kho.xoa_ban_nhap": [
+          "scrXkView",
+          "scrXkView"
+        ]
+      },
+      "chua_ro": [
+        [
+          "vxUpAnh",
+          "fetch('/api/method/upload_file', {\n      method: 'POST', credentials: 'same-origin', cache: 'no-store',\n      headers: { 'X-Frappe-CSRF-Token': csrfTok() },\n      body: fd\n    })"
+        ],
+        [
+          "refreshCsrf",
+          "fetch(location.pathname + '?nc=' + (new Date()).getTime(), { credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'text/html' } })"
+        ],
+        [
+          "lgPost",
+          "fetch(url, { method: 'POST', headers: hd, credentials: 'same-origin', body: JSON.stringify(body) })"
+        ]
+      ]
+    },
+    "scrXkNbView": {
+      "ma_o": "XKNB",
+      "da_ra": true,
+      "api": {
+        "frappe.client.get_list": [
+          "getList"
+        ],
+        "frappe.core.doctype.user.user.reset_password": [
+          "scrLogin"
+        ],
+        "login": [
+          "scrLogin"
+        ],
+        "upload_file": [
+          "vxUpAnh"
+        ],
+        "vagabond.dang_nhap_nv.dang_nhap": [
+          "scrLoginMa"
+        ],
+        "vagabond.dang_nhap_nv.gui_ma": [
+          "scrLoginMa"
+        ],
+        "vagabond.xuat_kho.tim_hang": [
+          "scrXkChonHang",
+          "scrXkChonHang",
+          "scrXkChonHang",
+          "scrXkChonHang"
+        ],
+        "vagabond.xuat_noi_bo.bo_phieu": [
+          "scrXkNbView",
+          "scrXkNbView"
+        ],
+        "vagabond.xuat_noi_bo.chi_tiet": [
+          "scrXkNbView",
+          "scrXkNbView"
+        ],
+        "vagabond.xuat_noi_bo.ds_phieu": [
+          "scrXkNbList",
+          "scrXkNbList"
+        ],
+        "vagabond.xuat_noi_bo.ghi_so": [
+          "scrXkNbView",
+          "scrXkNbView"
+        ],
+        "vagabond.xuat_noi_bo.khoi_dong": [
+          "xktBootNb",
+          "xktBootNb"
+        ],
+        "vagabond.xuat_noi_bo.luu": [
+          "scrXkNbNew",
+          "scrXkNbNew"
+        ]
+      },
+      "chua_ro": [
+        [
+          "lgPost",
+          "fetch(url, { method: 'POST', headers: hd, credentials: 'same-origin', body: JSON.stringify(body) })"
+        ],
+        [
+          "vxUpAnh",
+          "fetch('/api/method/upload_file', {\n      method: 'POST', credentials: 'same-origin', cache: 'no-store',\n      headers: { 'X-Frappe-CSRF-Token': csrfTok() },\n      body: fd\n    })"
+        ],
+        [
+          "refreshCsrf",
+          "fetch(location.pathname + '?nc=' + (new Date()).getTime(), { credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'text/html' } })"
+        ]
+      ]
+    },
+    "scrXkPvView": {
+      "ma_o": "XKPV",
+      "da_ra": true,
+      "api": {
+        "vagabond.xuat_phuc_vu_ban.bo_phieu": [
+          "scrXkPvView",
+          "scrXkPvView"
+        ],
+        "vagabond.xuat_phuc_vu_ban.chi_tiet": [
+          "scrXkPvView",
+          "scrXkPvView"
+        ],
+        "vagabond.xuat_phuc_vu_ban.ghi_so": [
+          "scrXkPvView",
+          "scrXkPvView"
+        ]
+      },
+      "chua_ro": []
+    },
+    "scrXkTraView": {
+      "ma_o": "XKTRA",
+      "da_ra": true,
+      "api": {
+        "vagabond.tra_ncc.chi_tiet": [
+          "scrXkTraView",
+          "scrXkTraView"
+        ]
+      },
+      "chua_ro": []
+    },
+    "scrXkSiView": {
+      "ma_o": "XKSI",
+      "da_ra": true,
+      "api": {
+        "vagabond.xuat_ban.chi_tiet": [
+          "scrXkSiView",
+          "scrXkSiView"
+        ]
+      },
+      "chua_ro": []
+    }
+  },
+  "api": {
+    "vagabond.tra_ton.ton_kho": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa STOCK cố định; lõi chỉ đọc kho công ty, giá trị theo vai cũ."
+    },
+    "vagabond.tra_ton.chi_tiet_ma": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa STOCK cố định; lõi chỉ đọc kho công ty, giá trị theo vai cũ."
+    },
+    "vagabond.xuat_kho.hang_chuyen_ve": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa NHANDC cố định; chỉ đọc đúng phạm vi, thao tác giữ cửa vai cũ."
+    },
+    "vagabond.nhan_banh.bang": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa NBANH cố định; chỉ đọc đúng phạm vi, thao tác giữ cửa vai cũ."
+    },
+    "vagabond.nhan_banh.diem_nhan": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa NBANH cố định; chỉ đọc đúng phạm vi, thao tác giữ cửa vai cũ."
+    },
+    "vagabond.nhan_banh.tim_mon": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa NBANH cố định; chỉ đọc đúng phạm vi, thao tác giữ cửa vai cũ."
+    },
+    "vagabond.nhan_banh.mon_hay_nhan": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa NBANH cố định; chỉ đọc đúng phạm vi, thao tác giữ cửa vai cũ."
+    },
+    "vagabond.xuat_kho.khoi_dong": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa XKD cố định; chỉ đọc đúng phạm vi, thao tác giữ cửa vai cũ.",
+      "ca_thu": [
+        {
+          "cua": "huy"
+        },
+        {
+          "cua": "chuyen"
+        }
+      ]
+    },
+    "vagabond.xuat_kho.ds_phieu": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa XKD cố định; chỉ đọc đúng phạm vi, thao tác giữ cửa vai cũ.",
+      "ca_thu": [
+        {
+          "loai": "huy"
+        },
+        {
+          "loai": "chuyen"
+        }
+      ]
+    },
+    "vagabond.xuat_kho.chi_tiet": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa XKD cố định; chỉ đọc đúng phạm vi, thao tác giữ cửa vai cũ.",
+      "ca_thu": [
+        {
+          "name": "THU",
+          "cua": "huy"
+        },
+        {
+          "name": "THU",
+          "cua": "chuyen"
+        }
+      ]
+    },
+    "vagabond.xuat_kho.ds_da_huy": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa XKD cố định; chỉ đọc đúng phạm vi, thao tác giữ cửa vai cũ.",
+      "ca_thu": [
+        {
+          "loai": "huy"
+        },
+        {
+          "loai": "chuyen"
+        }
+      ]
+    },
+    "vagabond.xuat_kho.tai_anh_huy": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa XKH cố định; chỉ đọc đúng phạm vi, thao tác giữ cửa vai cũ."
+    },
+    "vagabond.xuat_noi_bo.khoi_dong": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa XKNB cố định; chỉ đọc đúng phạm vi, thao tác giữ cửa vai cũ."
+    },
+    "vagabond.xuat_noi_bo.ds_phieu": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa XKNB cố định; chỉ đọc đúng phạm vi, thao tác giữ cửa vai cũ."
+    },
+    "vagabond.xuat_noi_bo.chi_tiet": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa XKNB cố định; chỉ đọc đúng phạm vi, thao tác giữ cửa vai cũ."
+    },
+    "vagabond.xuat_noi_bo.tai_anh": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa XKNB cố định; chỉ đọc đúng phạm vi, thao tác giữ cửa vai cũ."
+    },
+    "vagabond.xuat_phuc_vu_ban.khoi_dong": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa XKPV cố định; chỉ đọc đúng phạm vi, thao tác giữ cửa vai cũ."
+    },
+    "vagabond.xuat_phuc_vu_ban.ds_phieu": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa XKPV cố định; chỉ đọc đúng phạm vi, thao tác giữ cửa vai cũ."
+    },
+    "vagabond.xuat_phuc_vu_ban.chi_tiet": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa XKPV cố định; chỉ đọc đúng phạm vi, thao tác giữ cửa vai cũ."
+    },
+    "vagabond.xuat_phuc_vu_ban.bang_dem": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa XKPV cố định; chỉ đọc đúng phạm vi, thao tác giữ cửa vai cũ."
+    },
+    "vagabond.tra_ncc.khoi_dong": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa XKTRA cố định; chỉ đọc đúng phạm vi, thao tác giữ cửa vai cũ."
+    },
+    "vagabond.tra_ncc.ds_phieu": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa XKTRA cố định; chỉ đọc đúng phạm vi, thao tác giữ cửa vai cũ."
+    },
+    "vagabond.tra_ncc.chi_tiet": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa XKTRA cố định; chỉ đọc đúng phạm vi, thao tác giữ cửa vai cũ."
+    },
+    "vagabond.tra_ncc.phieu_cua_ncc": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa XKTRA cố định; chỉ đọc đúng phạm vi, thao tác giữ cửa vai cũ."
+    },
+    "vagabond.tra_ncc.dong_cua_phieu": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa XKTRA cố định; chỉ đọc đúng phạm vi, thao tác giữ cửa vai cũ."
+    },
+    "vagabond.tra_ncc.tai_anh": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa XKTRA cố định; chỉ đọc đúng phạm vi, thao tác giữ cửa vai cũ."
+    },
+    "vagabond.xuat_ban.khoi_dong": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa XKSI cố định; chỉ đọc đúng phạm vi, thao tác giữ cửa vai cũ."
+    },
+    "vagabond.xuat_ban.ds_phieu": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa XKSI cố định; chỉ đọc đúng phạm vi, thao tác giữ cửa vai cũ."
+    },
+    "vagabond.xuat_ban.chi_tiet": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa XKSI cố định; chỉ đọc đúng phạm vi, thao tác giữ cửa vai cũ."
+    },
+    "vagabond.xuat_ban.tim_khach": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa XKSI cố định; chỉ đọc đúng phạm vi, thao tác giữ cửa vai cũ."
+    },
+    "vagabond.ton_chang.ton_theo_chang": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa TONCHANG cố định; chỉ đọc đúng phạm vi, thao tác giữ cửa vai cũ."
+    },
+    "frappe.client.get_list": {
+      "loai": "dung_chung",
+      "ly_do": "Chỉ tra mã vạch Item/Item Barcode trong bộ chọn, giữ quyền Frappe cũ. Tab phiếu đã huỷ đã chuyển sang ds_da_huy theo ô, không đọc Stock Entry trực tiếp."
+    },
+    "frappe.core.doctype.user.user.reset_password": {
+      "loai": "dung_chung",
+      "ly_do": "Bộ chọn hoặc hạ tầng dùng chung cho thao tác cũ; không mở từ quyền đọc ô, giữ quyền và phạm vi cũ."
+    },
+    "login": {
+      "loai": "dung_chung",
+      "ly_do": "Bộ chọn hoặc hạ tầng dùng chung cho thao tác cũ; không mở từ quyền đọc ô, giữ quyền và phạm vi cũ."
+    },
+    "upload_file": {
+      "loai": "ghi",
+      "ly_do": "Thao tác giữ nguyên cửa vai cũ, không được cấp qua ô chỉ đọc; màn không hiện nút cho người thêm ô."
+    },
+    "vagabond.chuyen_nhanh.dien_hay_chuyen": {
+      "loai": "dung_chung",
+      "ly_do": "Bộ chọn hoặc hạ tầng dùng chung cho thao tác cũ; không mở từ quyền đọc ô, giữ quyền và phạm vi cũ."
+    },
+    "vagabond.chuyen_nhanh.dien_yeu_cau": {
+      "loai": "dung_chung",
+      "ly_do": "Bộ chọn hoặc hạ tầng dùng chung cho thao tác cũ; không mở từ quyền đọc ô, giữ quyền và phạm vi cũ."
+    },
+    "vagabond.chuyen_nhanh.goi_y": {
+      "loai": "dung_chung",
+      "ly_do": "Bộ chọn hoặc hạ tầng dùng chung cho thao tác cũ; không mở từ quyền đọc ô, giữ quyền và phạm vi cũ."
+    },
+    "vagabond.dang_nhap_nv.dang_nhap": {
+      "loai": "dung_chung",
+      "ly_do": "Bộ chọn hoặc hạ tầng dùng chung cho thao tác cũ; không mở từ quyền đọc ô, giữ quyền và phạm vi cũ."
+    },
+    "vagabond.dang_nhap_nv.gui_ma": {
+      "loai": "dung_chung",
+      "ly_do": "Bộ chọn hoặc hạ tầng dùng chung cho thao tác cũ; không mở từ quyền đọc ô, giữ quyền và phạm vi cũ."
+    },
+    "vagabond.in_ngam.chung_thu": {
+      "loai": "dung_chung",
+      "ly_do": "Bộ chọn hoặc hạ tầng dùng chung cho thao tác cũ; không mở từ quyền đọc ô, giữ quyền và phạm vi cũ."
+    },
+    "vagabond.in_ngam.dinh_tuyen": {
+      "loai": "dung_chung",
+      "ly_do": "Bộ chọn hoặc hạ tầng dùng chung cho thao tác cũ; không mở từ quyền đọc ô, giữ quyền và phạm vi cũ."
+    },
+    "vagabond.in_ngam.ky": {
+      "loai": "dung_chung",
+      "ly_do": "Bộ chọn hoặc hạ tầng dùng chung cho thao tác cũ; không mở từ quyền đọc ô, giữ quyền và phạm vi cũ."
+    },
+    "vagabond.khung.cong_cu_ds.xuat_excel": {
+      "loai": "dung_chung",
+      "ly_do": "Hạ tầng bảng dùng chung được bộ quét thấy từ điều hướng. Không có adapter Excel của mười ô kho; máy chủ chỉ nhận các adapter đã khai, từng adapter giữ cửa riêng."
+    },
+    "vagabond.nhan_banh.chot_ngay": {
+      "loai": "ghi",
+      "ly_do": "Thao tác giữ nguyên cửa vai cũ, không được cấp qua ô chỉ đọc; màn không hiện nút cho người thêm ô."
+    },
+    "vagabond.nhan_banh.dat_ton_dau": {
+      "loai": "ghi",
+      "ly_do": "Thao tác giữ nguyên cửa vai cũ, không được cấp qua ô chỉ đọc; màn không hiện nút cho người thêm ô."
+    },
+    "vagabond.nhan_banh.ghi_nhan": {
+      "loai": "ghi",
+      "ly_do": "Thao tác giữ nguyên cửa vai cũ, không được cấp qua ô chỉ đọc; màn không hiện nút cho người thêm ô."
+    },
+    "vagabond.nhan_banh.in_tem": {
+      "loai": "ghi",
+      "ly_do": "Thao tác giữ nguyên cửa vai cũ, không được cấp qua ô chỉ đọc; màn không hiện nút cho người thêm ô."
+    },
+    "vagabond.nhan_banh.sua_so": {
+      "loai": "ghi",
+      "ly_do": "Thao tác giữ nguyên cửa vai cũ, không được cấp qua ô chỉ đọc; màn không hiện nút cho người thêm ô."
+    },
+    "vagabond.nhan_banh.xoa_mon": {
+      "loai": "ghi",
+      "ly_do": "Thao tác giữ nguyên cửa vai cũ, không được cấp qua ô chỉ đọc; màn không hiện nút cho người thêm ô."
+    },
+    "vagabond.nhan_dieu_chuyen.dong_de_nhan": {
+      "loai": "dung_chung",
+      "ly_do": "Bộ chọn hoặc hạ tầng dùng chung cho thao tác cũ; không mở từ quyền đọc ô, giữ quyền và phạm vi cũ."
+    },
+    "vagabond.nhan_dieu_chuyen.xac_nhan": {
+      "loai": "ghi",
+      "ly_do": "Thao tác giữ nguyên cửa vai cũ, không được cấp qua ô chỉ đọc; màn không hiện nút cho người thêm ô."
+    },
+    "vagabond.ton_chang.tao_phieu_ve_dung_kho": {
+      "loai": "ghi",
+      "ly_do": "Thao tác giữ nguyên cửa vai cũ, không được cấp qua ô chỉ đọc; màn không hiện nút cho người thêm ô."
+    },
+    "vagabond.tra_ncc.luu": {
+      "loai": "ghi",
+      "ly_do": "Thao tác giữ nguyên cửa vai cũ, không được cấp qua ô chỉ đọc; màn không hiện nút cho người thêm ô."
+    },
+    "vagabond.xuat_ban.luu": {
+      "loai": "ghi",
+      "ly_do": "Thao tác giữ nguyên cửa vai cũ, không được cấp qua ô chỉ đọc; màn không hiện nút cho người thêm ô."
+    },
+    "vagabond.xuat_kho.dong_cua_yeu_cau": {
+      "loai": "dung_chung",
+      "ly_do": "Bộ chọn hoặc hạ tầng dùng chung cho thao tác cũ; không mở từ quyền đọc ô, giữ quyền và phạm vi cũ."
+    },
+    "vagabond.xuat_kho.ghi_so_xuat_huy": {
+      "loai": "ghi",
+      "ly_do": "Thao tác giữ nguyên cửa vai cũ, không được cấp qua ô chỉ đọc; màn không hiện nút cho người thêm ô."
+    },
+    "vagabond.xuat_kho.go_anh_xuat_huy": {
+      "loai": "ghi",
+      "ly_do": "Thao tác giữ nguyên cửa vai cũ, không được cấp qua ô chỉ đọc; màn không hiện nút cho người thêm ô."
+    },
+    "vagabond.xuat_kho.luu_dieu_chuyen": {
+      "loai": "ghi",
+      "ly_do": "Thao tác giữ nguyên cửa vai cũ, không được cấp qua ô chỉ đọc; màn không hiện nút cho người thêm ô."
+    },
+    "vagabond.xuat_kho.luu_xuat_huy": {
+      "loai": "ghi",
+      "ly_do": "Thao tác giữ nguyên cửa vai cũ, không được cấp qua ô chỉ đọc; màn không hiện nút cho người thêm ô."
+    },
+    "vagabond.xuat_kho.tim_hang": {
+      "loai": "dung_chung",
+      "ly_do": "Bộ chọn hoặc hạ tầng dùng chung cho thao tác cũ; không mở từ quyền đọc ô, giữ quyền và phạm vi cũ."
+    },
+    "vagabond.xuat_kho.xoa_ban_nhap": {
+      "loai": "ghi",
+      "ly_do": "Thao tác giữ nguyên cửa vai cũ, không được cấp qua ô chỉ đọc; màn không hiện nút cho người thêm ô."
+    },
+    "vagabond.xuat_kho.yeu_cau_cho_chuyen": {
+      "loai": "dung_chung",
+      "ly_do": "Bộ chọn hoặc hạ tầng dùng chung cho thao tác cũ; không mở từ quyền đọc ô, giữ quyền và phạm vi cũ."
+    },
+    "vagabond.xuat_noi_bo.bo_phieu": {
+      "loai": "ghi",
+      "ly_do": "Thao tác giữ nguyên cửa vai cũ, không được cấp qua ô chỉ đọc; màn không hiện nút cho người thêm ô."
+    },
+    "vagabond.xuat_noi_bo.ghi_so": {
+      "loai": "ghi",
+      "ly_do": "Thao tác giữ nguyên cửa vai cũ, không được cấp qua ô chỉ đọc; màn không hiện nút cho người thêm ô."
+    },
+    "vagabond.xuat_noi_bo.luu": {
+      "loai": "ghi",
+      "ly_do": "Thao tác giữ nguyên cửa vai cũ, không được cấp qua ô chỉ đọc; màn không hiện nút cho người thêm ô."
+    },
+    "vagabond.xuat_phuc_vu_ban.bo_phieu": {
+      "loai": "ghi",
+      "ly_do": "Thao tác giữ nguyên cửa vai cũ, không được cấp qua ô chỉ đọc; màn không hiện nút cho người thêm ô."
+    },
+    "vagabond.xuat_phuc_vu_ban.ghi_so": {
+      "loai": "ghi",
+      "ly_do": "Thao tác giữ nguyên cửa vai cũ, không được cấp qua ô chỉ đọc; màn không hiện nút cho người thêm ô."
+    },
+    "vagabond.xuat_phuc_vu_ban.luu": {
+      "loai": "ghi",
+      "ly_do": "Thao tác giữ nguyên cửa vai cũ, không được cấp qua ô chỉ đọc; màn không hiện nút cho người thêm ô."
+    },
+    "vagabond.tra_ton.tai_anh": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Ảnh món của STOCK qua mã phiếu hoặc kho; kiểm quan hệ và công ty trước metadata File và bytes. URL được máy chủ trả trong DTO."
+    },
+    "vagabond.nhan_banh.tai_anh": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Ảnh món của NBANH qua mã phiếu hoặc kho; kiểm quan hệ và công ty trước metadata File và bytes. URL được máy chủ trả trong DTO."
+    },
+    "vagabond.xuat_ban.tai_anh": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Ảnh món của XKSI qua mã phiếu hoặc kho; kiểm quan hệ và công ty trước metadata File và bytes. URL được máy chủ trả trong DTO."
+    },
+    "vagabond.xuat_phuc_vu_ban.tai_anh": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Ảnh món của XKPV qua mã phiếu hoặc kho; kiểm quan hệ và công ty trước metadata File và bytes. URL được máy chủ trả trong DTO."
+    }
+  },
+  "ranh_man": [
+    "scrHome",
+    "scrCp242",
+    "scrDonEvent",
+    "scrDonSiWeb",
+    "scrKhungDs",
+    "scrKho",
+    "scrStockEntry",
+    "scrStockReconciliation",
+    "scrReqList",
+    "scrReqView",
+    "scrYcView"
+  ]
+}

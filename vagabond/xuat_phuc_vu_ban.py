@@ -398,17 +398,27 @@ def _tk_theo_nhom(cong_ty, ten_nhom):
 
 @frappe.whitelist()
 def khoi_dong():
+	from vagabond.quyen_vao import kiem_doc_o
+	cu = []
+	def vai_cu():
+		xuat_kho._duoc_xuat()
+		cu.append(True)
+	kiem_doc_o("XKPV", vai_cu)
+	ct = xuat_kho._cong_ty_doc_them()
+	return _doc_khoi_dong(cong_ty=ct)
+
+
+def _doc_khoi_dong(cong_ty=None):
 	"""Moi thu app can de mo man, goi mot lan.
 
 	Gom vao mot cua giong `xuat_kho.khoi_dong`, va vi cung mot ly do: vai
 	Kiem ke vien khong doc duoc Warehouse hay Cost Center qua API chuan.
 	"""
-	xuat_kho._duoc_xuat()
-	ct = xuat_kho._cong_ty()
+	ct = xuat_kho._cong_ty() if cong_ty is None else cong_ty
 	kho = xuat_kho._kho_that(ct)
 	for k in kho:
 		k["bo_phan_goi_y"] = bo_phan_goi_y(k.get("name"))
-	return {
+	ra = {
 		"cong_ty": ct,
 		"kho": kho,
 		"bo_phan": bo_phan.danh_sach().get("khoi") or [],
@@ -422,17 +432,32 @@ def khoi_dong():
 		"toi": frappe.session.user,
 	}
 
+	return xuat_kho._che_doc_kho(ra) if cong_ty is not None else ra
+
 
 @frappe.whitelist()
 def bang_dem(kho=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	cu = []
+	def vai_cu():
+		xuat_kho._duoc_xuat()
+		cu.append(True)
+	kiem_doc_o("XKPV", vai_cu)
+	ct = xuat_kho._cong_ty_doc_them()
+	return _doc_bang_dem(kho, cong_ty=ct)
+
+
+def _doc_bang_dem(kho=None, cong_ty=None):
 	"""Bang de quay dem: moi ma dang co ton trong pham vi man nay.
 
 	Tra ve ton TREN SO de quay doi chieu, khong tra so da dung: so da dung
 	la thu may tinh ra sau khi quay dem xong.
 	"""
-	xuat_kho._duoc_xuat()
 	if not kho:
 		frappe.throw("Chưa chọn kho.")
+	if cong_ty is not None:
+		from vagabond.tra_ton import _kiem_kho_doc
+		_kiem_kho_doc(kho, cong_ty)
 	ton = frappe.get_all(
 		"Bin",
 		filters={"warehouse": kho, "actual_qty": [">", 0]},
@@ -467,7 +492,7 @@ def bang_dem(kho=None):
 				"nhan": nhan_nhom.get(g, ""),
 				"dvt": m.get("stock_uom") or t.get("stock_uom") or "",
 				"ton_so": flt(t["actual_qty"]),
-				"anh": m.get("image") or "",
+				"anh": "" if cong_ty is not None else (m.get("image") or ""),
 			}
 		)
 	dong.sort(key=lambda d: (d["nhan"], d["nhom"], d["ten"]))
@@ -660,16 +685,27 @@ def ghi_so(name=None):
 
 @frappe.whitelist()
 def ds_phieu(gioi_han=40):
+	from vagabond.quyen_vao import kiem_doc_o
+	cu = []
+	def vai_cu():
+		xuat_kho._duoc_xuat()
+		cu.append(True)
+	kiem_doc_o("XKPV", vai_cu)
+	ct = xuat_kho._cong_ty_doc_them()
+	return _doc_ds_phieu(gioi_han, cong_ty=ct)
+
+
+def _doc_ds_phieu(gioi_han=40, cong_ty=None):
 	"""Danh sach phieu cua RIENG man nay.
 
 	Loc bang dung ma cua man, khong loc kieu "o nay co gia tri": loc kieu do
 	la keo luon phieu cua man Xuat dung noi bo sang.
 	"""
-	xuat_kho._duoc_xuat()
 	ds = frappe.get_all(
 		"Stock Entry",
 		filters={
 			"purpose": xuat_kho.LOAI["huy"],
+			**({"company": cong_ty} if cong_ty is not None else {}),
 			"docstatus": ["<", 2],
 			"vgb_huy": 0,
 			"vgb_muc_dich_xuat": MA_MUC_DICH,
@@ -693,13 +729,24 @@ def ds_phieu(gioi_han=40):
 		d["nguoi_tao"] = ten.get(d.owner, d.owner)
 		d["trang_thai"] = "Chờ ghi sổ" if d.docstatus == 0 else "Đã ghi sổ"
 		d["so_dong"] = frappe.db.count("Stock Entry Detail", {"parent": d.name})
-	return ds
+	return xuat_kho._che_doc_kho(ds) if cong_ty is not None else ds
 
 
 @frappe.whitelist()
 def chi_tiet(name=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	cu = []
+	def vai_cu():
+		xuat_kho._duoc_xuat()
+		cu.append(True)
+	kiem_doc_o("XKPV", vai_cu)
+	ct = xuat_kho._cong_ty_doc_them()
+	if xuat_kho._can_kiem_loai_doc(cu): xuat_kho._kiem_phieu_doc("Stock Entry", name, "pv", ct)
+	return _doc_chi_tiet(name, cong_ty=ct)
+
+
+def _doc_chi_tiet(name=None, cong_ty=None):
 	"""Mot phieu kem cac dong hang."""
-	xuat_kho._duoc_xuat()
 	doc = frappe.get_doc("Stock Entry", name)
 	tt = ""
 	for d in doc.items:
@@ -709,7 +756,7 @@ def chi_tiet(name=None):
 	anh = xuat_kho.anh_theo_ma([d.item_code for d in doc.items])
 	nhom = _nhom_that([d.item_code for d in doc.items])
 	nhan_nhom = {n["nhom"]: n["nhan"] for n in NHOM}
-	return {
+	ra = {
 		"name": doc.name,
 		"ngay": str(doc.posting_date),
 		"docstatus": doc.docstatus,
@@ -749,6 +796,9 @@ def chi_tiet(name=None):
 		],
 	}
 
+	if cong_ty is not None: xuat_kho._anh_dong_doc_kho(ra, "vagabond.xuat_phuc_vu_ban.tai_anh", name)
+	return xuat_kho._che_doc_kho(ra) if cong_ty is not None else ra
+
 
 @frappe.whitelist()
 def bo_phieu(name=None, ly_do=None):
@@ -774,3 +824,10 @@ def bo_phieu(name=None, ly_do=None):
 		return {"ok": 1, "da_huy_tu_truoc": 1}
 	chung_tu.danh_dau_huy(doc, ly_do or "Bỏ phiếu nháp sai")
 	return {"ok": 1, "da_huy": 1}
+
+
+@frappe.whitelist()
+def tai_anh(name, ma):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("XKPV", xuat_kho._duoc_xuat)
+	return xuat_kho._tai_anh_doc_kho("Stock Entry", name, "", "pv", xuat_kho._cong_ty_doc_them(), ma=ma)

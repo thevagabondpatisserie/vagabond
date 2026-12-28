@@ -117,6 +117,8 @@ function xpvCss() {
    ================================================================ */
 
 async function scrXkPvList() {
+  XPV.boot = null;
+  if (qvChan('XKPV')) return;
   xpvCss();
   frame('Xuất kho phục vụ bán hàng', '<div class="emp"><div class="e1">⏳</div></div>');
   var b0 = await xpvBootHoacBaoLoi('Xuất kho phục vụ bán hàng', scrXkPvList);
@@ -130,6 +132,7 @@ async function scrXkPvList() {
   }
   xktManDanhSach({
     tieuDe: 'Xuất kho phục vụ bán hàng',
+    chi_doc: b0.chi_doc,
     st: XPV.st,
     ds: ds,
     loi: loiDs,
@@ -476,6 +479,7 @@ async function scrXkPvNew() {
    ================================================================ */
 
 async function scrXkPvView(name) {
+  if (qvChan('XKPV')) return;
   xpvCss();
   frame('Phiếu xuất kho phục vụ bán hàng', '<div class="emp"><div class="e1">⏳</div></div>');
   var d;
@@ -489,6 +493,7 @@ async function scrXkPvView(name) {
   /* Gom dong theo nhan tai khoan, va cong tien tung nhom: day la con so ke
      toan can khi doi chieu cuoi thang. */
   function nhomTien() {
+    if (d.chi_doc) return '<div class="l2">Đang ẩn giá trị và ghi chú. Chỉ người có vai xuất kho xem được.</div>';
     var g = {};
     for (var i = 0; i < d.dong.length; i++) {
       var n = d.dong[i].nhan || 'Khác';
@@ -527,7 +532,7 @@ async function scrXkPvView(name) {
       dongTheoNhan() +
       '<div style="border-top:1px solid #e4e7ec;margin-top:10px;padding-top:6px">' + nhomTien() +
       '<div style="display:flex;justify-content:space-between;padding:7px 0 0;font-size:15px">' +
-      '<b style="color:#101828">Tổng</b><b style="color:#101828">' + vxSo(d.tong_tien) + ' đ</b></div>' +
+      '<b style="color:#101828">Tổng</b><b style="color:#101828">' + (d.chi_doc ? 'Đang ẩn' : vxSo(d.tong_tien) + ' đ') + '</b></div>' +
       '</div></div>' +
       (d.ghi_chu ? '<div class="vf"><div class="vfh"><span class="ic">📝</span><b>Ghi chú</b></div>' +
         '<div style="font-size:14px;color:#475467">' + h(d.ghi_chu) + '</div></div>' : '') +

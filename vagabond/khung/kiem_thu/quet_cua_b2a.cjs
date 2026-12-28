@@ -10,6 +10,7 @@ vm.runInNewContext(process.binding('natives')['internal/deps/acorn/acorn/dist/ac
 const dir = 'vagabond/public/js/bep';
 let src = fs.readdirSync(dir).filter(x => x.endsWith('.js')).sort()
   .map(x => fs.readFileSync(path.join(dir, x), 'utf8')).join('\n');
+if (process.env.VGB_B2B3_THEM_API) src = src.replace('async function scrStock() {', "async function scrStock() { api('vagabond.thu_moi.chua_khai');");
 if (process.env.VGB_B2B2_THEM_API) src = src.replace('async function scrDonSiWeb() {', "async function scrDonSiWeb() { api('vagabond.thu_moi.chua_khai');");
 if (process.env.VGB_B2B_THEM_API) src = src.replace('async function scrKhungDs() {', "async function scrKhungDs() { api('vagabond.thu_moi.chua_khai');");
 if (process.env.VGB_B2A_THEM_API) {

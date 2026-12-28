@@ -147,14 +147,14 @@ def _goi_lo():
 	])
 	la("có hạn xếp trước theo hạn gần, không hạn xếp sau", [x["lo"] for x in lo], ["C", "B", "A", "D"])
 	s = _doc("vagabond", "tra_ton.py")
-	dung("chi_tiet_ma đi qua _so_lo (cùng nguồn), không tự SELECT batch_no", 'so = _so_lo({"item_code": ma})' in s and "order by b.expiry_date asc" not in s)
+	dung("chi_tiet_ma đi qua _so_lo (cùng nguồn), không tự SELECT batch_no", 'so = _so_lo({"item_code": ma' in s and "order by b.expiry_date asc" not in s)
 	dung("_lo_trong_kho cũng đi qua _so_lo", '_so_lo({"warehouse": kho, "item_code": ["in", ds_ma]})' in s)
 
 
 @ca("v513: man Tra ton kho doc qua may chu, cua ngo dang ky, ca hanh vi nam trong cong")
 def _man():
 	from vagabond.khung.kiem_thu import thu_cua_ngo
-	la("cửa ngõ", sorted(thu_cua_ngo.CUA_NGO.get("tra_ton.py") or []), ["chi_tiet_ma", "ton_kho"])
+	la("cửa ngõ", sorted(thu_cua_ngo.CUA_NGO.get("tra_ton.py") or []), ["chi_tiet_ma", "tai_anh", "ton_kho"])
 	js = _doc("vagabond", "public", "js", "bep", "05-san-xuat.js")
 	doan = js.split("/* ---------- 12. Tra ton kho ---------- */")[1].split("/* ---------- 12b.")[0]
 	dung("gọi máy chủ, không đọc Bin từ trình duyệt", "vagabond.tra_ton.ton_kho" in doan and "getList('Bin'" not in doan)

@@ -37,7 +37,7 @@ function nbO(x) {
     '<span class="nbd t" data-ton="' + h(x.ma_hang) + '"><i>Tồn đầu</i><b>' + (x.ton_dau > 0 ? x.ton_dau : '·') + '</b></span>' +
     dot + goi + '</div></div>' +
     '<div class="nbc"><b>' + (x.tong_co || 0) + '</b><i>đang có</i>' +
-    '<span class="nbx" data-xoa="' + h(x.ma_hang) + '">✕</span></div></div>';
+    ((nb.bang || {}).chi_doc ? '' : '<span class="nbx" data-xoa="' + h(x.ma_hang) + '">✕</span>') + '</div></div>';
 }
 
 async function nbTai() {
@@ -59,7 +59,7 @@ async function nbTai() {
   nb.bang = kq;
   /* Dò máy in tem của đúng điểm này ngay bây giờ, để lúc bấm in không phải chờ. */
   var diem = (kq.noi_in || {}).diem || '';
-  inNgamDo(0, diem).then(function () { if (conMan() && ((nb.bang || {}).noi_in || {}).diem === diem) nbMayVe(); });
+  if (!kq.chi_doc) inNgamDo(0, diem).then(function () { if (conMan() && ((nb.bang || {}).noi_in || {}).diem === diem) nbMayVe(); });
   nbVe();
 }
 
@@ -347,13 +347,13 @@ async function nbInTem(tem, w) {
 /* ---------- Sổ trong ngày ---------- */
 
 function nbVe() {
-  if (nb.xem === 'tem') return nbVeTem();
+  if (nb.xem === 'tem' && !(nb.bang || {}).chi_doc) return nbVeTem();
   var b = nb.bang || { dong: [], so_dot: 0 };
   var chot = b.tinh_trang === 'Da chot';
   var tongCo = 0, tongNhan = 0;
   (b.dong || []).forEach(function (x) { tongCo += (x.tong_co || 0); tongNhan += (x.tong_nhan || 0); });
 
-  var head = nbTab() + '<div class="card" style="padding:12px 14px">' +
+  var head = (b.chi_doc ? '' : nbTab()) + '<div class="card" style="padding:12px 14px">' +
     '<div class="fld" data-a="ngay" style="padding-left:0;background:none"><div class="fi">📅</div>' +
     '<div class="ft"><div class="fl">Ngày</div><div class="fv">' + h(dmy(b.ngay)) + '</div></div>' +
     '<div class="fc">&#8250;</div></div>' +
@@ -370,11 +370,11 @@ function nbVe() {
     : '<div class="emp"><div class="e1">🥐</div><div class="e2">Chưa ghi món nào cho ngày này</div>' +
       '<div class="e3">Bấm "Nhận đợt mới" để ghi số bếp vừa giao</div></div>';
 
-  var mach = chot
+  var mach = b.chi_doc ? '<div class="nbw">Chỉ xem. Người có quyền ghi sổ nhận bánh mới được nhận và in tem.</div>' : chot
     ? '<div class="nbw">Sổ ngày này đã chốt. Cần sửa thì bấm Mở lại sổ.</div>'
     : '<div class="nbw ok">Bấm vào ô <b>Tồn đầu</b> hoặc ô <b>Đợt</b> để sửa số. Đếm xong cả ngày thì bấm Chốt sổ.</div>';
 
-  var nut = chot
+  var nut = b.chi_doc ? '' : chot
     ? '<button class="btn gh" id="nbMo">Mở lại sổ</button>'
     : '<button class="btn" id="nbThem">Nhận đợt mới</button>' +
       '<button class="btn gh" id="nbChot" style="margin-top:9px">Chốt sổ ngày này</button>';
@@ -392,7 +392,7 @@ function nbVe() {
       }
       if (a.dataset.a === 'diem') return nbChonDiem();
     }
-    if (chot) return;
+    if (chot || b.chi_doc) return;
     var xo = e.target.closest('[data-xoa]');
     if (xo) return nbXoa(xo.dataset.xoa);
     var gy = e.target.closest('[data-goi]');
@@ -535,10 +535,19 @@ async function nbChonMon() {
 }
 
 async function scrNhanBanh() {
+  if (qvChan('NBANH')) return;
+  var conMan = vgbManNay(scrNhanBanh);
   vgbCss();
   if (!nb.ngay) nb.ngay = nbHomNay();
   /* Kho người này chọn lần trước, không có thì kho họ phụ trách. */
   if (!nb.diem) nb.diem = qdLuu('vgbNhanBanhKho_' + S.user) || khoGiuCuaToi()[0] || 'Kho D1 - TV';
   frame('Nhận bánh', '<div class="emp"><div class="e1">⏳</div></div>');
+  if (qvHieuLuc()) {
+    try {
+      var diemDoc = await api('vagabond.nhan_banh.diem_nhan', {});
+      if (!conMan()) return;
+      if ((diemDoc.ds || []).indexOf(nb.diem) < 0) nb.diem = diemDoc.mac_dinh || '';
+    } catch (e) { if (conMan()) frame('Nhận bánh', '<div class="emp">' + h(errMsg(e)) + '</div>'); return; }
+  }
   await nbTai();
 }
