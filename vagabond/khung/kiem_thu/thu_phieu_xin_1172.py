@@ -146,7 +146,7 @@ def _cong_bu():
 	la("phiếu thường", goi(1, [{"transfer_qty": 9}]), [])
 
 
-@ca("v1172 trả nhà cung cấp: chốt giao dịch TRƯỚC khi khoá phiếu nhập, đọc số đã trả SAU khoá, trả quá thì không lập phiếu")
+@ca("v1172 trả nhà cung cấp: chốt giao dịch TRƯỚC khi khoá phiếu nhập, câu khoá là câu đầu tiên sau đó, đọc số đã trả SAU khoá, trả quá thì không lập phiếu")
 def _tra_cung_luc():
 	from vagabond import tra_ncc
 	thu_tu = []
@@ -155,11 +155,14 @@ def _tra_cung_luc():
 		raise ValueError(cau)
 	goc = types.SimpleNamespace(name="PN", docstatus=1, get=lambda k: None, items=[_Dong(name="D1", item_code="A", qty=10, stock_qty=10, conversion_factor=1)])
 
-	def lay(dt, ten, for_update=False):
-		thu_tu.append("khoá" if for_update else "đọc không khoá")
+	def lay(dt, ten, **k):
+		thu_tu.append("đọc phiếu")
 		return goc
 
 	def sql(cau, *a, **k):
+		if cau.endswith("for update"):
+			thu_tu.append("khoá")
+			return [("PN",)]
 		thu_tu.append("đọc số đã trả")
 		return [_Dong(goc="D1", ma="A", sl_kho=-6)]
 	with patch.object(tra_ncc, "_kiem_quyen", lambda: None), patch.object(frappe, "get_doc", lay), patch.object(frappe, "throw", bao), \
@@ -170,7 +173,7 @@ def _tra_cung_luc():
 		except ValueError as e:
 			loi = str(e)
 	dung("báo trả quá: " + loi, "vượt quá" in loi)
-	la("thứ tự", thu_tu, ["chốt", "khoá", "đọc số đã trả"])
+	la("thứ tự", thu_tu, ["chốt", "khoá", "đọc phiếu", "đọc số đã trả"])
 
 
 @ca("v1172 một nguồn: không nơi nào khác tự lấy số xin trừ số đã giao của yêu cầu điều chuyển")

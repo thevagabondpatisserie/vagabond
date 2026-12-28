@@ -346,8 +346,11 @@ def luu(phieu=None, ly_do=None, ghi_chu=None, dong=None, anh=None):
 		frappe.throw("Chưa chọn lý do trả hàng.")
 	# Tới đây chưa ghi gì. Chốt trước khi khoá để mọi câu đọc sau khoá thấy phiếu trả người khác vừa ghi hay
 	# vừa huỷ, không dùng ảnh chụp cũ. Khoá theo `return_against` thì không được: ô đó không có chỉ mục.
+	# Câu khoá phải là câu ĐẦU TIÊN sau khi chốt: get_doc(for_update=True) có thể đọc cấu trúc bảng trước khi
+	# khoá, và chính câu đọc đó mở ảnh chụp cũ (cảnh hai kết nối thật ngày 29/12/2026).
 	frappe.db.commit()
-	goc = frappe.get_doc("Purchase Receipt", phieu, for_update=True)
+	frappe.db.sql("select name from `tabPurchase Receipt` where name = %s for update", (phieu,))
+	goc = frappe.get_doc("Purchase Receipt", phieu)
 	if cint(goc.docstatus) != 1 or cint(goc.get("is_return")):
 		frappe.throw("Phiếu nhập gốc phải là phiếu đã ghi sổ và không phải phiếu trả.")
 
