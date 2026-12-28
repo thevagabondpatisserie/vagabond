@@ -105,6 +105,14 @@ def _dang_mo(ma_si):
 		ra.update(frappe.db.sql_list(
 			"select distinct i.item_code from `tab%s` i join `tab%s` s on s.name = i.parent "
 			"where i.item_code in %%s and s.docstatus = 0" % (con, dt), (ma,)))
+	# v1133: phiếu yêu cầu sản xuất còn phần chưa ra lệnh cũng là chứng từ mở (tắt mã khi còn phiếu này
+	# từng làm hỏng kế hoạch sản xuất nửa đêm 28/12/2026). ordered_qty của phiếu sản xuất cộng theo đơn vị
+	# kho (Work Order), nên so với stock_qty, không so với qty theo đơn vị của phiếu (Codex PR 1116).
+	ra.update(frappe.db.sql_list(
+		"""select distinct i.item_code from `tabMaterial Request Item` i join `tabMaterial Request` s on s.name = i.parent
+		where i.item_code in %s and s.material_request_type = 'Manufacture' and s.docstatus < 2
+			and s.status not in ('Stopped', 'Cancelled')
+			and ifnull(i.stock_qty, i.qty) > ifnull(i.ordered_qty, 0)""", (ma,)))
 	ra.update(frappe.db.sql_list(
 		"select distinct production_item from `tabWork Order` where production_item in %s and docstatus < 2 "
 		"and status not in ('Completed', 'Stopped', 'Closed', 'Cancelled')", (ma,)))

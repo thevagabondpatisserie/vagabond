@@ -256,6 +256,8 @@ def _ghi(o, cu, tt):
 			"transaction_date": str(min(getdate(nowdate()), getdate(n["ngay"]))), "delivery_date": n["ngay"],
 			"vgb_pc_id": pid, "vgb_pc_ma": ma, "vgb_pc_nguon": _nguon(o, pid), "vgb_pc_gio": n["gio"], "vgb_pc_ky": ky,
 			"vgb_pc_doi": mat_mon, "apply_discount_on": "Grand Total", "discount_amount": n["giam"]})
+		# Phiếu nháp lập hôm trước còn lịch thanh toán theo ngày cũ, ERPNext từ chối khi ngày lập đổi: để ERPNext lập lại.
+		so.set("payment_schedule", [])
 		so.set("items", [])
 		for x in dong:
 			so.append("items", x)

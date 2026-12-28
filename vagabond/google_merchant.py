@@ -108,7 +108,9 @@ def gop_mon(nhom, goc=GOC):
 				# v708: khoá của thẻ trên trang /in-season/<khoá>, để trang đó chỉ Google về trang này.
 				"khoa_nhom": str(m.get("khoa_nhom") or ""),
 				# v784: tên thẻ của món Đặc biệt tuần trên trang đặt bánh, để nút Đặt bánh mở đúng món.
-				"khoa_banh": str(m.get("khoa_banh") or "")})
+				"khoa_banh": str(m.get("khoa_banh") or ""),
+				"anhs": [u for u in (anh_tuyet_doi(x, goc) for x in m.get("anhs") or []) if u][:5],
+				"vi": [{"ten": " ".join(x["ten"].split()), "chu": ". ".join(" ".join(c.split()).rstrip(". ") for c in (x.get("luong"), x.get("mo_ta")) if c)} for x in m.get("vi") or []]})
 	return dien_mo_ta(chon_trang_chinh(ra))
 
 
@@ -223,9 +225,11 @@ def mon_theo_mua(d):
 	kèm khoá thẻ của nó trên trang /in-season. Mô tả giữ như trước (ruột hộp, trống
 	thì câu mẫu): trang /mon/<mã> khách thấy không đổi."""
 	d = d or {}
-	khoa = {s.get("ma"): g.get("khoa") or "" for g in d.get("nhom") or [] for s in g.get("sizes") or []}
+	nhom = {s.get("ma"): g for g in d.get("nhom") or [] for s in g.get("sizes") or []}
 	return [{"ma": m.get("ma"), "ten": m.get("ten"), "mo_ta": m.get("ruot") or "", "anh": m.get("anh"),
-		"gia": m.get("gia"), "con": HET if m.get("het") else CON, "nguon": NGUON_MUA, "khoa_nhom": khoa.get(m.get("ma"), "")}
+		"gia": m.get("gia"), "con": HET if m.get("het") else CON, "nguon": NGUON_MUA, "khoa_nhom": (nhom.get(m.get("ma")) or {}).get("khoa") or "",
+		# 28/12/2026: bộ ảnh và các vị trong hộp, cho dữ liệu Product của Google.
+		"anhs": (nhom.get(m.get("ma")) or {}).get("anhs") or [], "vi": (nhom.get(m.get("ma")) or {}).get("vi_hinh") or []}
 		for m in d.get("mon") or []]
 
 
@@ -392,18 +396,26 @@ def chu_gia(gia):
 	return "{:,}".format(int(gia)).replace(",", ".") + " ₫"
 
 
-def json_ld(m, goc=GOC):
-	"""THUẦN: dữ liệu có cấu trúc Product cho trang /mon/<mã> (Google đối chiếu với tệp)."""
+def product_ld(m, goc=GOC):
+	"""THUẦN: khối Product của một bánh, cho trang /mon/<mã> và trang /in-season/<bánh>: đủ bộ ảnh, giá,
+	tình trạng còn hàng, các vị trong hộp (Google đối chiếu với tệp)."""
 	offer = {"@type": "Offer", "price": str(m["gia"]), "priceCurrency": "VND",
 		"availability": "https://schema.org/" + {CON: "InStock", HET: "OutOfStock", DAT_TRUOC: "PreOrder"}[m["con"]],
 		"url": duong_cua(m, goc), "itemCondition": "https://schema.org/NewCondition"}
 	if m["con"] == DAT_TRUOC and m.get("tu_luc"):
 		offer["availabilityStarts"] = luc_gg(m["tu_luc"])
 	d = {"@context": "https://schema.org", "@type": "Product", "sku": m["ma"], "name": m["ten"],
-		"description": m["mo_ta"], "image": [m["anh"]], "brand": {"@type": "Brand", "name": THUONG_HIEU},
+		"description": m["mo_ta"], "image": m.get("anhs") or [m["anh"]], "brand": {"@type": "Brand", "name": THUONG_HIEU},
 		"offers": offer}
+	if m.get("vi"):
+		d["additionalProperty"] = [{"@type": "PropertyValue", "name": x["ten"], "value": x["chu"] or x["ten"]} for x in m["vi"]]
+	return d
+
+
+def json_ld(m, goc=GOC):
+	"""THUẦN: product_ld dạng chuỗi nhúng thẳng vào thẻ script của trang /mon."""
 	# Chặn "</script>" trong chữ Marketing gõ làm gãy thẻ script.
-	return json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
+	return json.dumps(product_ld(m, goc), ensure_ascii=False).replace("</", "<\\/")
 
 
 # 06/12/2026: trang cấp trên của trang một bánh, cho đường dẫn mục và liên kết nội bộ.

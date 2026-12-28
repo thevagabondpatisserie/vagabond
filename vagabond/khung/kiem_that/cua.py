@@ -101,11 +101,6 @@ from vagabond.khung.kiem_that import thu_tra_thieu_639  # noqa: F401,E402
 QUYEN = ("System Manager", "Giám đốc", "AP Giám đốc")
 
 
-# Ca B3a dùng kết nối riêng và ghi thật (chỉ trên bench thử). Các ca khác giữ
-# khoá dòng tới hết lượt trong một giao dịch, nên ca này phải chạy đầu tiên.
-nen.CA.sort(key=lambda c: 0 if c[1].__module__.endswith(".thu_quyen_hieu_luc") else 1)
-
-
 def _chan():
 	if not set(frappe.get_roles()) & set(QUYEN):
 		frappe.throw("Chỉ giám đốc hoặc quản trị hệ thống mới chạy được bộ "
@@ -362,11 +357,13 @@ from vagabond.khung.kiem_that import thu_tem_nhan_banh_1091  # noqa: F401,E402
 # v1085 trả thẻ OnePay cho đơn trong sổ đơn ERP, một link cho cả đơn.
 from vagabond.khung.kiem_that import thu_the_so_don_1085  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_diem_don_1117  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_khach_tu_lay_1134  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_trich_tin_1085  # noqa: F401,E402
 # v1093 gửi ảnh, video, tài liệu cho khách; app xoá sau 30 ngày.
 from vagabond.khung.kiem_that import thu_tep_khach_1087  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_dat_xa_web_1096  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_menu_dat_truoc_1100  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_don_hom_truoc_1132  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_anh_mon_nen_1103  # noqa: F401,E402
 # v1114 đổi điểm tích lũy trên bill Tạm tính (Order QR), bill tạm tính ngày trước.
 from vagabond.khung.kiem_that import thu_doi_diem_bill_1114  # noqa: F401,E402
@@ -376,3 +373,9 @@ from vagabond.khung.kiem_that import thu_chay_lai_1099  # noqa: F401,E402
 # v1127 đánh giá Google: doctype thật, đọc nhiều trang, gửi không đè, mã kết nối không mất.
 from vagabond.khung.kiem_that import thu_danh_gia_google_1124  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_quyen_vao_b2a  # noqa: F401,E402
+# v1133 kế hoạch sản xuất: mã đã gộp, đã tắt trên phiếu yêu cầu cũ không làm hỏng cả phiếu.
+from vagabond.khung.kiem_that import thu_ma_ngung_ke_hoach_1133  # noqa: F401,E402
+# v1134 máy tự ghi sản xuất bánh mỗi đêm.
+from vagabond.khung.kiem_that import thu_may_ghi_sx_1134  # noqa: F401,E402
+# v1135 hộp Tết: phí giao từ 5 hộp qua đúng cửa tạo đơn, thẻ vị có hình, bản vá chạy thật.
+from vagabond.khung.kiem_that import thu_hop_tet_vi_phi_1135  # noqa: F401,E402

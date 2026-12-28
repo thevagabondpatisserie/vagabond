@@ -1242,6 +1242,33 @@ await ca('v675 thêm bánh Có sẵn hôm nay: ngày nhận về HÔM NAY với 
   dung('báo hết khung giờ và mở lịch', /hết khung giờ nhận/.test(k3.S.toast.chu) && k3.S.moLich === true);
 });
 
+await ca('v1135 hộp Tết miễn phí giao từ 5 hộp: đủ một trong hai mức, tiền hộp không cộng vào mức bánh thường, ngoài 7 km vẫn tính phí', async () => {
+  const {mt} = moiTruong('2026-12-28T08:00:00');
+  const k = taoKho(mt);
+  k.S.mienPhiTu = 1000000; k.S.mienPhiKm = 7; k.S.tab = 'order';
+  const phi = km => k.apPhiGiao({ok: 1, total_fee: 42000, km_thang: km, diem_lay: 'bep'}, 'chinh_xac');
+  k.S.mienPhiHop = {ma: 'TETHOP01', tu: 5, ten: 'Hộp Tết Thử', km: 7};
+  k.S.CART.push({k: 'HOP', id: 'TETHOP01', cm: 0, price: 820000, nguon: 'mua', wish: '', adds: [], qty: 4});
+  dung('chưa có địa chỉ thì chưa hứa', k.mienPhi.value === false && /từ 5 hộp, trong bán kính 7 km/.test(k.dongMienPhi.value));
+  phi(3.2);
+  la('4 hộp 3.280.000 đ vẫn tính phí', [k.mienPhi.value, k.S.CO.ship], [false, 42000]);
+  dung('câu giỏ không nói mức 1.000.000', !/1\.000\.000/.test(k.dongMienPhi.value));
+  k.S.CART[0].qty = 5;
+  la('5 hộp miễn phí', k.mienPhi.value, true);
+  la('câu', k.dongMienPhi.value, 'Đơn này được miễn phí giao');
+  phi(9.1);
+  la('5 hộp ở 9,1 km tính phí', k.mienPhi.value, false);
+  phi(3.2);
+  k.S.CART[0].qty = 2;
+  k.S.CART.push({k: 'CANDLE', id: 'BAWC00139', cm: 12, price: 900000, nguon: 'order', wish: '', adds: [], qty: 1});
+  la('2 hộp và 900.000 bánh thường: chưa đủ mức nào', k.mienPhi.value, false);
+  dung('câu nêu cả hai mức', /từ 5 hộp.*Bánh khác: miễn phí giao từ 1\.000\.000/.test(k.dongMienPhi.value));
+  k.S.CART[1].price = 1000000;
+  la('bánh thường đủ 1.000.000: miễn phí', k.mienPhi.value, true);
+  k.S.mienPhiHop = null; k.S.CART.pop();
+  la('mùa không khai mức: như cũ, tính theo tổng tiền', k.mienPhi.value, true);
+});
+
 await ca('v675 miễn phí giao trong bán kính 7 km: đơn đủ 1 triệu ở 3 km miễn phí, ở 9 km tính phí và nói rõ lý do; không giới hạn (0) thì như cũ; thẻ hôm nay nhiều cỡ ghi "từ"', async () => {
   const {mt} = moiTruong('2026-11-19T08:00:00');
   const k = taoKho(mt);
@@ -1587,7 +1614,7 @@ await ca('v681 luật mọi ảnh trên web chính sửa được ở trình bi�
      ở thẻ Bánh, Banner, Món (danh sách dưới), hoặc logo thương hiệu, logo đơn vị thanh toán. Thêm ảnh gắn cứng mới thì ca đỏ. */
   const TU_MAY_CHU = new Set(['x.m.anh', 'm.anh', 'x.c.img', 'd.o.img', 'x.o.img', 'b.img', 'muaXem.m.anh',
     /* v693: ảnh thẻ mùa vụ (hồ sơ món, Pancake hoặc thẻ Bánh của trình biên tập) và ảnh hũ sốt (hồ sơ món). */
-    'x.g.anh', 'muaXem.anh', 'x.y.anh', 'chiTiet.anhs[anhChon] || chiTiet.c.img', 'u', 'LOGO', 'LOGO_TT[l].src']);
+    'x.g.anh', 'muaXem.anh', 'muaXem.anhs[anhChon] || muaXem.anh', 'v.anh', 'x.y.anh', 'chiTiet.anhs[anhChon] || chiTiet.c.img', 'u', 'LOGO', 'LOGO_TT[l].src']);
   const src = [...MAU.matchAll(/:src="([^"]+)"/g)].map(m => m[1]);
   const la1 = src.filter(e => !e.startsWith('anhWeb(') && !TU_MAY_CHU.has(e));
   la('ảnh gắn cứng chưa vào trình biên tập', la1, []);

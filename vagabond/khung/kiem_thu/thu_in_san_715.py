@@ -171,9 +171,9 @@ def _mua_chi_tiet():
 	kieu = dict(x.split(":", 1) for x in re.search(r'<h1 id="sm-name" style="([^"]*)">', t).group(1).split(";"))
 	dung("ba luật CSS của thẻ h2 mà Vue dùng còn nguyên", ".s-head h2{margin:0;font-family:'Vagabond Sans',var(--sans);font-size:clamp(40px,11vw,88px);line-height:.94;letter-spacing:.02em;"
 		"text-transform:uppercase;font-weight:400;color:var(--cyan)}" in css and "html body .sheet .s-head h2{font-family:'Vagabond Sans',var(--sans);font-size:clamp(34px,4vw,54px);line-height:1.15;margin:0}" in css
-		and ".sheet.mua .s-head h2{color:var(--amber)}" in css)
+		and ".sheet.mua .s-head h2{color:var(--cyan)}" in css)
 	la("kiểu chữ tên bánh in sẵn là kết quả gộp của ba luật đó", kieu, {"margin": "0", "font-family": "'Vagabond Sans',var(--sans)", "font-size": "clamp(34px,4vw,54px)", "line-height": "1.15",
-		"letter-spacing": ".02em", "text-transform": "uppercase", "font-weight": "400", "color": "var(--amber)"})
+		"letter-spacing": ".02em", "text-transform": "uppercase", "font-weight": "400", "color": "var(--cyan)"})
 	dung("tên mùa phía sau không còn là H1", '<div class="h1" id="muaTen">Giáng sinh 2026</div>' in t)
 	dung("ảnh đầu của bộ ảnh, có tên bánh", '<img id="sm-img" src="/files/a1.jpg" alt="Classic Panettone">' in t)
 	dung("tình trạng", '<div class="avail">Giáng sinh 2026 · Còn hàng</div>' in t)

@@ -460,6 +460,19 @@ def ds():
 	return {"rows": rows, "tong": sum(flt(r["tien"]) for r in rows), "moi_luot": MOI_LUOT}
 
 
+@frappe.whitelist()
+def mot(name):
+	"""Kết quả rà của MỘT hồ sơ, hiện ngay trong màn chi tiết của hồ sơ đó. Chỉ đọc.
+
+	Cùng `_ra`, `_hang` với `ds` nên hai màn luôn nói một kết quả. Hồ sơ không còn chờ
+	giám đốc thì row là None."""
+	lc._chan(lc._hs().VAI_GD, "duyệt hồ sơ ở cấp giám đốc")
+	doc = frappe.get_doc(lc.DT_HS, name)
+	if doc.trang_thai != lc.HS_CHO_GD:
+		return {"row": None}
+	return {"row": _hang(doc, *_ra(doc, lc.cai_dat(), {}))}
+
+
 def ra_het():
 	"""Rà mọi hồ sơ chờ giám đốc, không kiểm vai: gọi từ `ds` và từ tin gộp
 	mỗi ngày (`tin_ho_so_tt.tin_gop_giam_doc`) để hai nơi nói cùng một kết quả."""

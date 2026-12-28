@@ -123,6 +123,7 @@ LOAI_CUA_MA = {
 	"kho_bao_tri": "c7", "bh_bao_tri": "c7", "bep_bao_tri": "c7", "bgd_bao_tri_qua_han": "c7",
 	# Bản tin
 	"bgd_bao_cao_ngay": "b1", "bgd_tien_cuoi_ngay": "b1",
+	"kt_don_hom_truoc": "b2",
 	"kt_xuat_huy_gia_von": "b2", "kt_kiem_ke_lech": "b2", "bep_lenh_sx_xuat_nvl": "b2", "tm_don_mua_moi": "b2",
 	"kho_da_nhap": "b2", "kho_da_chuyen": "b2", "kho_da_nhan_chuyen": "b2", "kho_da_huy": "b2", "kho_xuat_noi_bo": "b2",
 	"kho_giao_si": "b2", "kho_kiem_ke_da_ghi_so": "b2",
@@ -268,7 +269,7 @@ GIO_GOM["tm_yeu_cau_mua"] = ("09:00", "15:00")
 # B2: nhật ký kho cuối ngày thay các tin "đã xong" từng phiếu.
 for _ma in ("kho_da_nhap", "kho_da_chuyen", "kho_da_nhan_chuyen", "kho_da_huy", "kho_xuat_noi_bo", "kho_giao_si",
 		"kho_kiem_ke_da_ghi_so", "kt_xuat_huy_gia_von", "kt_kiem_ke_lech", "bep_lenh_sx_xuat_nvl", "tm_don_mua_moi",
-		"tm_hstt_da_chi"):
+		"tm_hstt_da_chi", "kt_don_hom_truoc"):
 	GIO_GOM[_ma] = ("22:00",)
 # Luật 2 "tới lượt ai, người đó nhận": bước cuối "đã chi" của phiếu chi, đề nghị chi không
 # còn việc cho ai, nên vào nhật ký cuối ngày của kế toán thay vì một tin mỗi phiếu.
@@ -282,6 +283,7 @@ del _ma
 # Tiêu đề riêng của tin gộp cho mã nguồn mà tên dòng gom không hợp (tin "đã xong" nằm
 # trong dòng gom việc cần làm): mã nguồn -> tiêu đề. Tách thành tin gộp riêng.
 TIEU_DE_GOM = {
+	"kt_don_hom_truoc": "Đơn hôm trước máy đã tự ghi sổ (22:00)",
 	"kt_app_da_chi": "Phiếu chi, đề nghị chi đã chi trong ngày (22:00)",
 	"kt_de_nghi_chi_da_chi": "Phiếu chi, đề nghị chi đã chi trong ngày (22:00)",
 	"tm_hstt_da_chi": "Hồ sơ thanh toán của bạn đã chuyển tiền trong ngày (22:00)",

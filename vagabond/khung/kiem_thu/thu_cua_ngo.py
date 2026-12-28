@@ -212,6 +212,7 @@ CUA_NGO = {
 	"cai_dat_loi.py": ["lay", "luu", "tim_lien_ket"],
 	# v550: trừ kho từng món và trừ bù. tru_bu, tru_bu_kho, xuat_ds là nội bộ
 	# (hook, việc nền, adapter Excel), không mở ra ngoài.
+	"may_ghi_sx.py": ["xem_truoc"],
 	"tru_kho_bu.py": ["ds_chua_tru_kho", "tt_hoa_don", "dem_chua_tru_kho", "tru_bu_hd", "tru_bu_diem"],
 	# v528: `nho_mau` nhớ mẫu sao kê khoản trả tiện ích cho NCC. `chon`,
 	# `goi_y_khong_ma`, `de_nghi_nho_mau` là hàm nội bộ, không mở ra ngoài.
@@ -680,7 +681,7 @@ CUA_NGO = {
 	# v780: Lô chi MB: máy kiểm hồ sơ APP, xuất tệp lô, đối chiếu sau chi.
 	"lo_chi.py": ["bo_dong", "chap_nhan", "chi_tiet", "da_chia_se", "dinh_unc_lo", "ds", "gd_duyet", "ghi_nhan_khop", "gui_bgd", "huy", "ke_toan_duyet", "khai_tk_ncc", "kiem_lai", "nap_ket_qua_mb", "tao", "ung_vien", "xem_bgd", "xuat_tep"],
 	# v976: rà hồ sơ chờ giám đốc duyệt; duyet đi qua ho_so_tt.duyet, chỉ vai giám đốc.
-	"ra_app.py": ["ds", "duyet"],
+	"ra_app.py": ["ds", "duyet", "mot"],
 	"lich_du_chi.py": ["chi_tiet_muc", "chon_app", "chon_hoa_don", "chon_ncc", "goi_y_lich", "lich", "luu_lich", "luu_muc", "noi_app", "xoa_muc"],
 	# v619: chuông thông báo trong app.
 	"chuong.py": ["da_xem", "dem", "thong_bao"],
@@ -1046,7 +1047,7 @@ CUA_NGO = {
 	"don_ve_erp.py": ["da_bao_bep"],
 	"hop_thu_khach.py": ["bo_du_thao", "bo_noi_khach", "cai_dat", "dang_ky_trang", "danh_dau_chua_doc", "danh_sach", "dem", "doi_giai_doan", "doi_sales", "ds_khong_phai_khach", "ds_sales", "ghi_chu", "giai_doan", "gui", "gui_mon", "hua_nhan_lai", "khong_phai_khach", "luu_cai_dat", "luu_ket_noi", "luu_tru", "meta", "mo", "nhip", "noi_khach", "thong_tin", "tim_khach"],
 	# v780 Sửa đơn đã lên (anh Việt chọn 1A, 10/12/2026).
-	"sua_don.py": ["cap_nhat_don", "mo_sua_don", "xem_sua"],
+	"sua_don.py": ["cap_nhat_don", "doi_tu_lay", "mo_sua_don", "xem_sua"],
 	"hop_thu_don.py": ["bo_dia_chi", "dien_tu_chat", "gui_qr", "gui_xac_nhan", "len_don", "luu_dia_chi", "luu_nhap", "menu_dang_co", "mo_tao_don", "mon_de_gui", "so_dia_chi", "tim_mon", "tra_phi", "xem_tong", "xac_nhan_don"],
 	# v751 sổ địa chỉ khách: nhập từ Pancake chỉ quản trị hệ thống, việc nền; tien_do chỉ đọc tiến độ.
 	"so_dia_chi.py": ["nhap_tu_pancake", "tien_do"],
@@ -1071,6 +1072,8 @@ CUA_NGO = {
 	# v787 kiểm thử Sales 11/12: đối soát huỷ một đơn Pancake (xem trước, ghi có nhật ký).
 	"huy_don_chat.py": ["doi_soat_mot_don"],
 	"so_don_thuan.py": [],
+	# v1134: chỉ đọc, cùng nhóm người với màn Đơn hàng (so_don._kiem_quyen).
+	"tim_ma_don.py": ["tim"],
 	# v757 Tin tự động gửi khách: mọi hàm kiểm vai Sales (hop_thu_khach._kiem). xem_thu chỉ điền
 	# dữ liệu giả; moi_danh_gia gửi qua cửa gửi chung, máy chủ xét lại điều kiện mời.
 	"tin_tu_dong.py": ["luu_xung_ho", "moi_danh_gia", "xem_thu"],

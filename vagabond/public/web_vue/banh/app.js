@@ -147,6 +147,17 @@ export function khoiDong(goc = '#app') {
           tonChu: avail.length ? kho.T.nhanTon(avail.reduce((a, s) => a + S.TODAY[s.id], 0), banh, t) : ''};
       });
       const anhChon = computed({get: () => S.anhChon || 0, set: v => { S.anhChon = v; }});
+      /* 28/12/2026: vuốt ngang trên ảnh lớn để đổi ảnh, chung cho bánh ổ và bánh theo mùa.
+         Vuốt dọc là cuộn trang nên bỏ qua. Hết ảnh thì đứng lại, không quay vòng. */
+      let vuotTu = null;
+      const vuotBat = e => { const c = e.touches.length === 1 ? e.touches[0] : null; vuotTu = c ? {x: c.clientX, y: c.clientY} : null; };
+      const vuotTha = (e, so) => {
+        const c = e.changedTouches[0], tu = vuotTu; vuotTu = null;
+        if (!tu || !c) return;
+        const dx = c.clientX - tu.x, dy = c.clientY - tu.y;
+        if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy)) return;
+        S.anhChon = Math.max(0, Math.min(so - 1, (S.anhChon || 0) + (dx < 0 ? 1 : -1)));
+      };
       const kichThuocDong = computed(() => kichThuoc.value.map(s => {
         /* v677: tab Có sẵn hôm nay theo tủ; tab khác theo số của ngày đang chọn (kho.soDatTruoc). */
         const homNay = S.tab === 'today', banh = t('dat_banh_3556aabb5', 'bánh');
@@ -186,8 +197,8 @@ export function khoiDong(goc = '#app') {
         const anhs = (g.anhs && g.anhs.length ? g.anhs : [z.anh || g.anh].filter(Boolean)).slice(0, 5);
         return {g, z, sl: x.sl, ten: tMon(ma, 'ten', g.ten), anhs, anh: (g.anhs && g.anhs[0]) || z.anh || g.anh,
           ruot: g.loai ? [] : kho.T.tachRuot(moTaCu),
-          moTa: g.mo_ta || '', tang, diUng: g.di_ung || '', baoQuan: g.bao_quan || '',
-          coNoiDung: !!(g.mo_ta || tang.length || g.di_ung || g.bao_quan),
+          moTa: g.mo_ta || '', tang, vi: g.vi_hinh || [], diUng: g.di_ung || '', baoQuan: g.bao_quan || '',
+          coNoiDung: !!(g.mo_ta || tang.length || (g.vi_hinh || []).length || g.di_ung || g.bao_quan),
           tinh: z.het ? t('dat_banh_7fbd55eb5', 'Hết hàng mùa này') : (S.MUA.ten_mua || t('dat_banh_d7e8f3298', 'Hàng theo mùa')) + ' · ' + tinhSize(g, z),
           sizes: g.sizes.map(s => ({s, on: s.ma === z.ma, gia: tienTom(s.gia || 0), nhan: s.nhan || t('dat_banh_8a6c6356d', '1 cỡ'), em: tinhSize(g, s),
             kp: tMon(s.ma, 'khau_phan', ''), kt: tMon(s.ma, 'kich_thuoc', '')})),
@@ -196,6 +207,8 @@ export function khoiDong(goc = '#app') {
           co: {kt: tMon(z.ma, 'kich_thuoc', ''), kp: tMon(z.ma, 'khau_phan', '')},
           kem: kemCho(g.kem_theo, g.loai, z.ma, z.nhan), luat: kho.chuLuatLoai(g.loai),
           sot: kho.duocChonSot.value ? kho.sotMua.value.map(y => ({y, ten: tMon(y.ma, 'ten', y.ten), gia: y.gia > 0 ? tienTom(y.gia) : t('mv_sot_mien_phi', 'Miễn phí'), so: x.sot[y.ma] || 0})) : [],
+          /* 28/12/2026: câu miễn phí giao theo số hộp, chỉ hiện ở đúng hộp đó. */
+          mpHop: S.MUA.mien_phi_hop && g.sizes.some(s => s.ma === S.MUA.mien_phi_hop.ma) ? kho.T.cauHop(S.MUA.mien_phi_hop, t) : '',
           laBuche: g.loai === 'buche'};
       });
       const tienTom = n => kho.T.tienVN(n);
@@ -215,7 +228,7 @@ export function khoiDong(goc = '#app') {
       });
       if (!ND.xemThu) watch(theMan, x => { if (x.man) theTrang.gan(x.man, x.the); }, {flush: 'post', immediate: true});
       return {S, ND, TD, UD, tacPham, moTim, moMonTim, chiaSeBanh, kho, t, tMon, zaloTiem, LOGO, ANH_NEN, NUMS, ADDONS, DUNG_CU_DON, PAYS, HUONG_SIZE, THIEP_EP_KIM, ANH_CO, LOGO_TT, anhWeb, moHuongSize, dongHuongSize, tab, gioMo, coTiec, coTkr, coQuay, mucVanh, quayHien, tenQuayHaiDong, chuongQuay, nhacQr, gbDauHien, nhacQrHien, chinhSach, baoMat,
-        ngayBan, theHomNay, theDatTruoc, chiTiet, anhChon, kichThuocDong, tomTatLich, hangTomTat, monMua, muaXem, tienTom, thuong,
+        ngayBan, theHomNay, theDatTruoc, chiTiet, anhChon, vuotBat, vuotTha, kichThuocDong, tomTatLich, hangTomTat, monMua, muaXem, tienTom, thuong,
         go, nav, navBack, hm: x => hrefMan(SACH, x), moBanh: c => nav('#/banh/' + kho.T.slug(c.k)), themNhanh, themVaoGio, suaDongGio, moGio, guiDon,
         moMua: g => nav('#/in-season/' + encodeURIComponent(g.khoa)), themTuMua, THIEP_MUA, tgl, gioMo2: () => nav('#/gio-hang'), mxh, chonNguoiNhan, cuonToi, dongYBo, nhapOMa, phimOMa, doiSoDt};
     }
@@ -308,7 +321,8 @@ export function khoiDong(goc = '#app') {
       return;
     }
     if (mMua) {
-      const m = kho.moMua(decodeURIComponent(mMua[1]));
+      const cu = S.muaXem && S.muaXem.khoa, m = kho.moMua(decodeURIComponent(mMua[1]));
+      if (m && m.khoa !== cu) S.anhChon = 0;
       S.cur = null; if (truocDo === 'gio') kho.roiGio();
       S.tab = 'season'; S.trang = m ? 'mua' : 'danh_muc';
       return;

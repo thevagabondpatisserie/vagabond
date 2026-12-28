@@ -118,3 +118,15 @@ def singles_lech(truoc, sau):
 		return ra
 	a, b = gom(truoc), gom(sau)
 	return sorted(dt for dt in set(a) | set(b) if a.get(dt) != b.get(dt))
+
+
+# Mô đun có ca dùng kết nối riêng và ghi thật trên bench thử.
+MO_DUN_KET_NOI_RIENG = ("thu_quyen_hieu_luc",)
+
+
+def xep_ca(ds):
+	"""Ca dùng kết nối riêng chạy trước, các ca khác giữ nguyên thứ tự.
+
+	Giữa các ca chỉ lùi về điểm lưu, khoá dòng còn giữ tới hết lượt. Ca mở kết
+	nối khác mà chạy sau sẽ chờ khoá tới hết giờ."""
+	return sorted(ds, key=lambda c: c[1].__module__.rsplit(".", 1)[-1] not in MO_DUN_KET_NOI_RIENG)

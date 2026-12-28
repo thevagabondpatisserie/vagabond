@@ -163,6 +163,7 @@ def _doc_web(tu, den, ds_diem, pids=None):
 			dia_chi="" if d.tu_lay else sn.get("dia_chi"), pancake_id=d.pancake_id, tien=d.tien_banh,
 			ghi_chu=sn.get("ghi_chu_in"), loi_chuc=sn.get("ghi_chu_in"),
 			thu=d.tien_banh if str(d.thanh_toan or "").strip().lower() == "cash" and thu_tt != "Da thu" else 0)
+		r["ma_goc"] = [("Mã web", d.name)]
 		r.update({"_web_tt": d.trang_thai, "_thu": thu_tt, "_pt": d.thanh_toan or sn.get("thanh_toan") or ""})
 		ra.append(r)
 	return ra
@@ -206,7 +207,7 @@ def _doc_van_don(tu, den, ds_diem):
 		if d.don_si:
 			ra.append({"name": d.name, "don_si": d.don_si, "dong": _dong_vd_si(d, mon.get(d.name))})
 			continue
-		tu_lay = d.kenh == "Khách tự lấy"
+		tu_lay = t.hen_tu_lay(d)
 		diem = (d.diem_pickup or "").upper() or t.diem_theo_ghi_chu(d.ghi_chu, ds_diem)
 		if not diem and tu_lay:
 			diem = t.diem_theo_dia_chi(d.dia_chi, ds_diem)
@@ -397,13 +398,20 @@ def danh_sach(tu=None, den=None):
 	chong_nham.dau_khach(rows)
 	_ten_sales(rows)
 	don_ve_erp = _gan_erp(rows)
+	_gan_ma_nguon(rows)
+	from vagabond.don_ve_erp import mon_bep_lam
+
+	bep = _thu("mon", lambda: mon_bep_lam([m.get("ma") for r in rows for m in r["mon"]]), []) or {}
 	anh = _anh(rows)
 	for r in rows:
+		r["mon"], so_banh = t.banh_truoc(r["mon"], bep)
 		if not r.get("anh"):
-			r["anh"] = next((anh[m["ma"]] for m in r["mon"] if m.get("ma") in anh), "")
+			# Đơn có bánh thì ảnh đầu dòng phải là ảnh bánh, không lấy ảnh dĩa hay thiệp thay.
+			r["anh"] = next((anh[m["ma"]] for m in r["mon"][:so_banh or None] if m.get("ma") in anh), "")
 		# v1084: bảng xem đơn vẽ ảnh từng món (bánh, dĩa, nĩa, mua thêm), không chỉ ảnh đầu dòng.
 		for m in r["mon"]:
 			m["anh"] = anh.get(m.get("ma")) or ""
+	_gan_tra_lai(rows)
 	from vagabond import diem_ban
 
 	cua_toi = diem_ban.diem_cua_nguoi(diem_ban.ds(), frappe.session.user)
@@ -419,6 +427,35 @@ def danh_sach(tu=None, den=None):
 		"nguon": [{"k": k, "ten": v} for k, v in t.NGUON], "nhom": [{"k": k, "ten": v} for k, v in t.NHOM],
 		"an": list({x["nguon"]: x for x in an}.values()), "diem_giao_web": diem_giao_web(), "sua_cai_dat": 1 if _co_quyen(QUYEN_CAI) else 0,
 	}
+
+
+def _gan_ma_nguon(rows):
+	"""Mã riêng của từng nguồn lên mỗi dòng (r["ma_nguon"]), để hiện chip và tìm được trong ô tìm."""
+	pid = sorted({r["pancake_id"] for r in rows if r.get("pancake_id")})
+	tang = _thu("tang", lambda: {d.don_pancake_id: d.name for d in frappe.get_all("Vagabond Tang Qua VIP",
+		filters={"don_pancake_id": ["in", pid]}, fields=["name", "don_pancake_id"], limit_page_length=0, ignore_permissions=True)}, []) if pid else {}
+	for r in rows:
+		r["ma_nguon"] = t.ma_nguon(r, (tang or {}).get(r.get("pancake_id")) or "")
+		r.pop("ma_goc", None)
+
+
+def _gan_tra_lai(rows):
+	"""Khách trả dư (thường là đổi sang tự lấy, bỏ phí giao) mà chưa có phiếu Chuyển lại tiền dư: ghi số phải
+	trả lại lên dòng để không ai quên. Có phiếu rồi thì việc nằm ở màn Hoàn tiền của Kế toán."""
+	ma = [r["pancake_id"] for r in rows if cua_don.la_ma(r.get("pancake_id")) and r["nhom"] != "huy"]
+	if not ma:
+		return
+	du = {d.name: t.con_tra_lai(d.phai_tra, d.da_tra) for d in frappe.get_all(cua_don.DT, filters={"name": ["in", ma]},
+		fields=["name", "phai_tra", "da_tra"], limit_page_length=0)}
+	du = {k: v for k, v in du.items() if v}
+	if not du:
+		return
+	from vagabond import hoan_tien
+
+	co = hoan_tien.don_da_co_phieu(list(du))
+	for r in rows:
+		if du.get(r.get("pancake_id")) and r["pancake_id"] not in co:
+			r["tra_lai"] = du[r["pancake_id"]]
 
 
 def _gan_erp(rows):

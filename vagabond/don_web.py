@@ -184,7 +184,7 @@ def tinh_tien_banh(hang, gia):
 	return tong, thieu
 
 
-def quyet_phi_giao(tien_banh, nguong, tu_lay, bao_phi):
+def quyet_phi_giao(tien_banh, nguong, tu_lay, bao_phi, du_hop=False):
 	"""Phí khách trả và phí tiệm chịu cho một đơn. THUẦN.
 
 	Bốn trạng thái, đúng như đã chốt ở mục 4 của #367:
@@ -195,6 +195,7 @@ def quyet_phi_giao(tien_banh, nguong, tu_lay, bao_phi):
 
 	Ngưỡng trống hoặc 0 là tắt miễn phí. Đủ ngưỡng mà Ahamove lỗi thì khách
 	vẫn trả 0 (điều đó chắc chắn), chỉ phần tiệm chịu là chưa rõ.
+	du_hop: đơn đủ số hộp theo mùa được miễn phí giao (mien_phi_km.xet_hop), cùng luật bán kính.
 	"""
 	try:
 		nguong = int(float(nguong or 0))
@@ -213,7 +214,7 @@ def quyet_phi_giao(tien_banh, nguong, tu_lay, bao_phi):
 			phi = None
 	# v675: đủ ngưỡng tiền nhưng ngoài bán kính miễn phí thì trả phí như đơn thường.
 	# Cờ ngoai_km_mien_phi do cửa tạo đơn gắn vào báo phí (mien_phi_km.gan_co).
-	if nguong > 0 and tien_banh >= nguong and not (bao_phi or {}).get("ngoai_km_mien_phi"):
+	if (du_hop or (nguong > 0 and tien_banh >= nguong)) and not (bao_phi or {}).get("ngoai_km_mien_phi"):
 		return {"phi_khach": 0, "phi_ahamove": phi, "tiem_chiu": phi or 0, "mien_phi": True, "trang_thai": "mien_phi"}
 	if phi:
 		return {"phi_khach": phi, "phi_ahamove": phi, "tiem_chiu": 0, "mien_phi": False, "trang_thai": "chinh_xac"}
@@ -665,6 +666,8 @@ def cau_hinh_web():
 		"mien_phi_tu": nguong_mien_phi(),
 		# v675: miễn phí giao chỉ trong bán kính này (km), 0 là không giới hạn.
 		"mien_phi_km": mien_phi_km.doc(),
+		# 28/12/2026: mức riêng theo số hộp của mùa đang bán (hộp Tết từ 5 hộp).
+		"mien_phi_hop": mien_phi_km.hop_dang_ap(),
 		"lien_he": lien_he(),
 		"phap_nhan": PHAP_NHAN,
 		"chinh_sach": noi_dung_web.chinh_sach_dang_hien(),
