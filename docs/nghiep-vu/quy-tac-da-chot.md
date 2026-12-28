@@ -485,3 +485,12 @@
 - Mỗi đơn mỗi loại tin một lần, dùng chung khoá với các nút. Đơn Tạm, đơn đã huỷ, xe chở bánh ra quầy thì không gửi.
 - Ca chốt `thu_tin_giao_tu_gui_1136` (khung và bench).
 - Đơn web chỉ có số điện thoại nên gửi tin Zalo theo mẫu, chỉ cho số người đặt; đơn Pancake thì không (anh Việt chọn trên thẻ 28/12/2026 11:35, v1141). Ca chốt `thu_tin_giao_web_1141`.
+
+## Đơn mua: mỗi kho nhận một đơn (anh Việt 28/12/2026, v1144)
+- Nguyên văn: "cần ghi chú được kho nhận ở trên PO". Thu mua cần đơn tách theo chi nhánh để nhà cung cấp giao đúng địa chỉ.
+- Gom yêu cầu mua chốt một nhà cung cấp mà hàng về nhiều kho thì lập mỗi kho một đơn (`gom_mua.chot`). Đơn có sẵn nhiều kho thì bản in ghi kho dưới từng món (`in_don_mua.vgb_kho_giao`). Ca chốt `thu_gom_theo_kho_1142` (khung và bench).
+- Phiếu nhập trên Desk không tự điền ô Nhập vào kho khi các dòng khác kho: ERPNext chép ô đó xuống mọi dòng (`purchase_receipt.js`, v1147, ca `thu_pnk_kho_1147`).
+
+## Đơn vị mua: máy tự chọn và nhắc (anh Việt 28/12/2026, v1143)
+- Nguyên văn: "làm sao để không gõ nhầm 3ML, máy phải nhắc hay tự map chứ".
+- Phiếu xin mua lấy đơn vị theo `don_vi_mua.chon_don_vi`: đơn vị mua đã khai, Kg cho hàng cân, đơn vị hay mua nhất trong một năm, quy cách duy nhất. Xin dưới một phần mười của một đơn vị mua thì nhắc, KHÔNG chặn, không tự đổi số đã gõ. Thu mua bấm tính lại ở Gom rồi chốt thì đơn vị trên phiếu xin được sửa theo (3 ML thành 3 Chai), có ghi vết; không sửa thì ERPNext giữ đơn mua ở dạng nháp vì vượt số xin. Ca chốt `thu_don_vi_mua_1143` (khung và bench).

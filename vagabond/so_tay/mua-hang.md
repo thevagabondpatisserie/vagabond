@@ -153,6 +153,44 @@ Gom mọi yêu cầu mua chưa lên đơn theo nhà cung cấp, cộng phiếu c
 - Mua ít hơn tổng xin: phiếu cần sớm nhất được trước.
 - VAT theo mẫu thuế của món, 8% tính 10% từ 01/01/2027; chip Món chưa khai VAT thì sửa món trước khi chốt.
 
+## Đơn mua tách theo kho nhận
+Từ khoá: tách đơn theo kho, kho nhận, chi nhánh, địa chỉ giao, giao tới, giao về, nhà cung cấp giao nhầm chỗ, hai đơn cùng nhà cung cấp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Thu mua, Gom yêu cầu mua | [[Chốt đơn N món]] |
+
+Hàng của một nhà cung cấp về nhiều kho thì hệ thống lập mỗi kho một đơn mua, bản in ghi đúng kho và địa chỉ.
+
+**Cách làm**
+1. Ở Gom yêu cầu mua, thẻ nhà cung cấp có chip Giao 2 kho là sẽ ra hai đơn. Bấm chip [[N phiếu xin]] để xem phiếu nào giao về kho nào.
+2. Bấm [[Chốt đơn N món]] rồi [[Chốt đơn]]. Màn mở danh sách Đơn mua hàng, mỗi đơn ghi Giao về kho nào.
+3. Gửi đủ từng đơn cho nhà cung cấp.
+
+**Lưu ý**
+- Kho nhận lấy từ phiếu xin của bộ phận.
+- Đơn cũ hoặc đơn lập tay trên máy tính có hàng về nhiều kho: bản in ghi Giao: tên kho dưới từng món.
+- Phiếu nhập trên máy tính của đơn có hàng về nhiều kho: mỗi dòng giữ đúng kho trên đơn mua, ô Nhập vào kho ở đầu phiếu để trống. Chọn kho ở ô đó là đổi kho của mọi dòng.
+
+## Máy nhắc khi xin mua sai đơn vị
+Từ khoá: sai đơn vị, nhầm đơn vị, 3 ML, chai, gói, hộp, đơn vị mua, quy đổi, kiểm lại đơn vị, đổi thành chai
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi bộ phận xin mua | Đặt hàng > Yêu cầu mua hàng (/phan-he-dat-hang) | [[Đổi thành N Chai]] |
+| Thu mua | Gom yêu cầu mua (/gom-yeu-cau-mua) | [[Tính theo Chai: mua ...]] |
+
+Chọn món là máy điền sẵn đơn vị thường mua (Chai, Hộp, Kg). Xin quá ít so với một đơn vị mua thì máy nhắc, không chặn.
+
+**Cách làm**
+1. Lúc xin mua, thấy khung vàng Kiểm lại đơn vị thì bấm [[Đổi thành N Chai]]. Đúng là cần ít thì bỏ qua.
+2. Bấm [[Tiếp tục]] mà còn món bị nhắc thì máy hỏi một lần. Bấm [[Đúng số, tiếp tục]] để đi tiếp.
+3. Thu mua thấy khung vàng ở Gom yêu cầu mua thì bấm [[Tính theo Chai: mua ...]], số mua tự tính lại, chia đúng từng phiếu. Chốt xong thì phiếu xin cũng sửa 3 ML thành 3 Chai và ghi lại trong lịch sử phiếu. Bấm nhầm thì [[Trả về số trên phiếu xin]] trước khi chốt. Chưa chốt mà phiếu xin đã đổi thì máy bỏ số vừa tính và nhắc xem lại.
+
+**Lưu ý**
+- Máy lấy đơn vị mua đã khai trên món; chưa khai thì lấy đơn vị hay mua nhất trong một năm.
+- Phiếu xin theo ML hay Gram mà ra đúng số chai, số gói thì đơn mua tự ghi theo Chai, Gói.
+
 ## Tạo mã hàng mới: khi nào dùng mã cũ, khi nào cần mã riêng
 Từ khoá: tạo mã, mã trùng, trùng tên, đã có mã, mã cùng loại, mã riêng, mã mới, hãng mới, danh mục sản phẩm, master code
 

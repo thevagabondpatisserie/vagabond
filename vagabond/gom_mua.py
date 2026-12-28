@@ -32,6 +32,8 @@ import json
 import frappe
 from frappe.utils import add_days, cint, flt, getdate, now_datetime, nowdate
 
+from vagabond.bo_phan_nguoi import ten_ngan_kho
+
 EPS = 0.0001
 CHUA_CO_NCC = ""
 
@@ -85,6 +87,14 @@ def thue_cua_mon(mau_cua_mon, chi_tiet_mau, tk_vao="1331"):
 	return ra
 
 
+def xep_dong(dong):
+	"""Thứ tự chia hàng: cần sớm trước, rồi mã phiếu; cùng phiếu giữ thứ tự dòng. THUẦN.
+
+	Màn Gom và lúc chốt cùng dùng thứ tự này, kể cả dòng đã duyệt trước, để số kho máy báo
+	trước khi chốt đúng bằng số đơn lập ra."""
+	return sorted(dong or [], key=lambda x: (str(x.get("ngay") or "9"), x.get("phieu") or ""))
+
+
 def gom(dong_yc, ncc_cua, boi_canh=None, gia=None, anh=None, ten_ncc=None, thue=None):
 	"""Dòng phiếu xin -> nhóm theo nhà cung cấp, mỗi nhóm cộng theo món. THUẦN.
 
@@ -93,7 +103,7 @@ def gom(dong_yc, ncc_cua, boi_canh=None, gia=None, anh=None, ten_ncc=None, thue=
 	cuối để thu mua chọn tay."""
 	boi_canh, gia, anh, ten_ncc, thue = boi_canh or {}, gia or {}, anh or {}, ten_ncc or {}, thue or {}
 	nhom = {}
-	for d in sorted(dong_yc or [], key=lambda x: (str(x.get("ngay") or "9"), x.get("phieu") or "", x.get("ten") or "")):
+	for d in xep_dong(dong_yc):
 		ncc = ncc_cua.get(d["ma"]) or CHUA_CO_NCC
 		g = nhom.setdefault(ncc, {"ncc": ncc, "ten_ncc": ten_ncc.get(ncc) or ncc or "Chưa có nhà cung cấp",
 			"mon": {}, "so_phieu": set()})
@@ -104,6 +114,7 @@ def gom(dong_yc, ncc_cua, boi_canh=None, gia=None, anh=None, ten_ncc=None, thue=
 			"gia": flt(gia.get(d["ma"])), "thue": thue.get(d["ma"])})
 		m["xin"] = round(m["xin"] + flt(d.get("xin")), 6)
 		m["phieu"].append({"phieu": d.get("phieu"), "dong": d.get("ten"), "bo_phan": d.get("bo_phan") or "", "xin": flt(d.get("xin")),
+			"kho": ten_ngan_kho(d.get("kho")),
 			"ngay": str(d.get("ngay") or ""), "may": cint(d.get("may")), "da_duyet": 1 if (d.get("nguoi_duyet") or "").strip() else 0})
 		if d.get("ngay") and (not m["ngay_can"] or str(d["ngay"]) < m["ngay_can"]):
 			m["ngay_can"] = str(d["ngay"])
@@ -123,17 +134,25 @@ def gom(dong_yc, ncc_cua, boi_canh=None, gia=None, anh=None, ten_ncc=None, thue=
 def doi_thue_theo_ngay(nhom, hom_nay, han):
 	"""v1054: mức thuế 8% của từng nhóm thành 10% khi đơn mua sẽ cần hàng sau hạn 8%. THUẦN.
 
-	Ngày tính giống ngày cần hàng mà `_lap_don` ghi lên đơn: ngày sớm nhất của
-	nhóm, không sớm hơn hôm nay. Nhờ vậy số thuế ước ở màn Gom khớp đơn lập ra."""
+	Ngày tính giống ngày cần hàng mà `_lap_don` ghi lên đơn: ngày sớm nhất của các dòng về
+	cùng một kho (mỗi kho một đơn), không sớm hơn hôm nay. Món về nhiều kho mà các đơn khác
+	mức thì ước theo đơn của kho cần sớm nhất; số chốt là số trên đơn."""
 	from vagabond.thue_ban_ra import doi_muc, het_8
 
 	for g in nhom:
-		ngay = [str(p["ngay"])[:10] for m in g["mon"] for p in m["phieu"] if p.get("ngay")]
-		doi = het_8(max(min(ngay), str(hom_nay)[:10]) if ngay else hom_nay, han)
-		if not doi:
+		theo_kho = {}
+		for m in g["mon"]:
+			for p in m["phieu"]:
+				cac = theo_kho.setdefault(p.get("kho") or "", [])
+				if p.get("ngay"):
+					cac.append(str(p["ngay"])[:10])
+		doi = {k: het_8(max(min(cac), str(hom_nay)[:10]) if cac else hom_nay, han) for k, cac in theo_kho.items()}
+		if not any(doi.values()):
 			continue
 		for m in g["mon"]:
-			m["thue"] = doi_muc(m.get("thue"), True)
+			# `gom` xếp phiếu theo ngày cần, phiếu đầu là phiếu cần sớm nhất.
+			if doi[m["phieu"][0].get("kho") or ""]:
+				m["thue"] = doi_muc(m.get("thue"), True)
 		g["tien_thue"] = round(sum(m["mua"] * m["gia"] * flt(m.get("thue")) / 100 for m in g["mon"]))
 	return nhom
 
@@ -320,7 +339,7 @@ def dong_cho_gom(ma_hang=None):
 	rows = _gan_con_lai(frappe.db.sql(_COT_DONG + """
 			and coalesce(mri.nguoi_duyet_dong, '') = ''
 			and mri.stock_qty > mri.ordered_qty""" + dk + _XEP_DONG, ts, as_dict=True))
-	return rows + _da_duyet_chua_dat(ma_hang)
+	return xep_dong(rows + _da_duyet_chua_dat(ma_hang))
 
 
 def _ncc_cua(cac_ma):
@@ -430,6 +449,13 @@ def ds():
 				m["don_qua_hen"] = don_mua_cho.don_chan(cu, [m["ma"]])
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "gom_mua: đơn cũ quá hẹn")
+	# v1143: phiếu xin ghi 3 ML trong khi món mua theo Chai 900 ML thì nhắc trên thẻ món.
+	try:
+		from vagabond import don_vi_mua
+
+		don_vi_mua.gan_nhac(nhom, dong, don_vi_mua.cua_mon(cac_ma))
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "gom_mua: đơn vị mua")
 	# v991: tên hàng từng nhà cung cấp của món (hãng, quy cách, giá), điền sẵn lần mua gần nhất.
 	try:
 		_gan_ten_hang(nhom, cac_ma)
@@ -484,16 +510,19 @@ def _dau_duyet(nguoi, luc):
 	return "%s|%s" % (nguoi, str(luc or "")[:19]) if nguoi else ""
 
 
-def _ghi_duyet(dong_theo_phieu, nguoi, luc, ly_do_0, da_duyet=None, len_don=None):
+def _ghi_duyet(dong_theo_phieu, nguoi, luc, ly_do_0, da_duyet=None, len_don=None, doi_dvt=None):
 	"""Ghi phần duyệt lên từng phiếu xin, dùng đúng luật soát của màn Duyệt.
 
 	Số chốt là phần mua THÊM, nên số duyệt của dòng là lượng đã nằm trong đơn mua cộng số chốt.
-	len_don: {tên dòng: lượng đã nằm trong đơn mua lúc đọc danh sách, theo đơn vị kho}."""
+	len_don: {tên dòng: lượng đã nằm trong đơn mua lúc đọc danh sách, theo đơn vị kho}.
+	doi_dvt: {tên dòng: đơn vị mua} của dòng Thu mua đã xác nhận bộ phận gõ sai đơn vị: 3 ML sửa
+	thành 3 Chai ngay trên phiếu xin, giữ con số. Không sửa thì ERPNext chặn đơn mua 2.700 ML vì vượt
+	số xin 3 ML và đơn kẹt ở dạng nháp."""
 	from vagabond import duyet_ycmh as dy
 
 	for phieu, chia in dong_theo_phieu.items():
 		d = frappe.get_doc("Material Request", phieu, for_update=True)
-		vet = []
+		vet, doi = [], []
 		for r in d.items:
 			if r.name not in chia:
 				continue
@@ -505,6 +534,12 @@ def _ghi_duyet(dong_theo_phieu, nguoi, luc, ly_do_0, da_duyet=None, len_don=None
 			if flt(r.ordered_qty) > da_len + EPS:
 				frappe.throw("Dòng %s của phiếu %s vừa lên thêm đơn mua. Tải lại màn rồi chốt lại."
 					% (r.item_name or r.item_code, phieu))
+			y = (doi_dvt or {}).get(r.name)
+			if y and flt(chia[r.name]) > EPS:
+				doi.append(r.name)
+				vet.append("%s sửa đơn vị %s %s thành %s %s" % (r.item_name or r.item_code, dy._so(r.qty), r.uom, dy._so(r.qty), y["dvt"]))
+				# Dòng phiếu đã gửi không cho sửa đơn vị qua save(), nên ghi thẳng dòng đang khoá.
+				r.db_set({"uom": y["dvt"], "conversion_factor": y["he_so"], "stock_qty": flt(r.qty) * flt(y["he_so"])}, update_modified=False)
 			cf = flt(r.conversion_factor) or 1
 			sl_duyet = round((da_len + flt(chia[r.name])) / cf, 6)
 			# Bỏ phần còn lại của dòng đã mua một đợt cũng phải để lại lý do cho người xin.
@@ -521,6 +556,8 @@ def _ghi_duyet(dong_theo_phieu, nguoi, luc, ly_do_0, da_duyet=None, len_don=None
 			vet.append("%s xin %s, duyệt %s" % (r.item_name or r.item_code, dy._so(r.qty), dy._so(sl_duyet)))
 		d.flags.ignore_permissions = True
 		d.save()
+		if doi:
+			d.update_requested_qty(doi)
 		if vet:
 			dy._ghi_vet(phieu, "Gom yêu cầu mua: " + "; ".join(vet))
 
@@ -531,7 +568,7 @@ def _lap_don(ncc, dong, chia, phan=None, lua_chon=None, dan=None):
 	phan: [(tên dòng phiếu xin, lựa chọn tên hàng hoặc None, lượng theo đơn vị kho)] của
 	riêng nhà này. Không truyền thì lập theo `chia`, không ghi tên hàng.
 	dan: {mã: (lời dặn, bộ phận nhận)} thu mua đã xem trên màn; mã không có thì hook điền."""
-	from vagabond import bao_bi
+	from vagabond import bao_bi, don_vi_mua
 	from vagabond import ten_hang_ncc as th
 
 	po = frappe.new_doc("Purchase Order")
@@ -546,11 +583,13 @@ def _lap_don(ncc, dong, chia, phan=None, lua_chon=None, dan=None):
 	ngay = [getdate(d["ngay"]) for d in dong if d.get("ngay") and d["ten"] in co_mat]
 	po.schedule_date = max(min(ngay), getdate(nowdate())) if ngay else getdate(nowdate())
 	gia, _ = _gia_anh(sorted({d["ma"] for d in dong}))
+	dv_mua = don_vi_mua.cua_mon({d["ma"] for d in dong})
 	for ten, hang, sl_kho in phan:
 		if flt(sl_kho) <= EPS:
 			continue
 		d = theo_ten[ten]
-		sl, dvt, cf = th.don_vi_dat(sl_kho, hang, d.get("uom") or d.get("dvt"), d.get("cf"), d.get("dvt"))
+		dvt, cf = don_vi_mua.dvt_dat(sl_kho, d.get("uom") or d.get("dvt"), d.get("cf"), dv_mua.get(d["ma"]))
+		sl, dvt, cf = th.don_vi_dat(sl_kho, hang, dvt, cf, d.get("dvt"))
 		dong_po = {"item_code": d["ma"], "qty": sl, "uom": dvt,
 			"stock_uom": d.get("dvt"), "conversion_factor": cf, "warehouse": d.get("kho"),
 			"schedule_date": max(getdate(d["ngay"]), po.schedule_date) if d.get("ngay") else po.schedule_date,
@@ -596,6 +635,9 @@ def tim_ncc(tu_khoa=""):
 def chot(ncc, dong, ncc_chon=None, cho=None):
 	"""Chốt một nhóm: ghi phần duyệt lên phiếu xin rồi lập đơn mua cho nhà cung cấp.
 
+	Mỗi kho nhận một đơn riêng: bản in chỉ ghi một địa chỉ Giao tới, gộp hai kho vào một
+	đơn thì nhà cung cấp giao hết về một chỗ (Thu mua báo 28/12/2026).
+
 	Đọc lại dòng phiếu xin NGAY LÚC CHỐT, không tin danh sách máy khách gửi
 	lên: giữa lúc mở màn và lúc bấm, phiếu có thể đã được người khác duyệt.
 	`cho` là số chờ mua của từng dòng lúc mở màn, xem `dung_man`.
@@ -636,23 +678,43 @@ def chot(ncc, dong, ncc_chon=None, cho=None):
 		frappe.throw("Món %s không còn dòng chờ gom ở nhóm này (có thể vừa được duyệt). Tải lại màn rồi chốt lại."
 			% ", ".join(thieu))
 
+	# v1143: món Thu mua đã bấm tính lại đơn vị thì chia theo số đúng của TỪNG phiếu, không dồn phần
+	# tăng vào phiếu cuối (3 ML về kho A, 3 Chai về kho B: mỗi kho phải nhận 3 Chai). Máy chủ tự tính lại.
+	# `theo_dvt` là quy cách người bấm đã xem: khác bây giờ thì không sửa phiếu xin theo số chưa ai xác nhận.
+	tinh_lai = {str(x.get("ma") or "").strip(): x["theo_dvt"] for x in goc or [] if (x or {}).get("theo_dvt")}
+	dung, doi_dvt = {}, {}
+	if tinh_lai:
+		from vagabond import don_vi_mua
+
+		goi_y = don_vi_mua.cua_mon(tinh_lai)
+		doi = [ma for ma, xem in tinh_lai.items() if not don_vi_mua.cung_quy_cach(xem, goi_y.get(ma))]
+		if doi:
+			frappe.throw("Đơn vị mua của %s vừa đổi. Tải lại màn, xem lại số rồi chốt lại."
+				% ", ".join(sorted({d.get("ten_mon") or d["ma"] for d in dong if d["ma"] in doi})))
+		dung = {d["ten"]: don_vi_mua.so_dung(d, goi_y.get(d["ma"])) for d in dong if d["ma"] in tinh_lai}
+		doi_dvt = {d["ten"]: goi_y[d["ma"]] for d in dong if dung.get(d["ten"]) is not None}
+		for d in dong:
+			if d["ten"] in doi_dvt:
+				d.update(uom=doi_dvt[d["ten"]]["dvt"], cf=doi_dvt[d["ten"]]["he_so"])
+
 	chia = {}
 	theo_phieu = {}
 	for ma, sl in so.items():
 		cac = [d for d in dong if d["ma"] == ma]
-		phan = chia_so([{"ten": d["ten"], "xin": d["xin"]} for d in cac], sl)
+		phan = chia_so([{"ten": d["ten"], "xin": d["xin"] if dung.get(d["ten"]) is None else dung[d["ten"]]} for d in cac], sl)
 		chia.update(phan)
 		for d in cac:
 			theo_phieu.setdefault(d["phieu"], {})[d["ten"]] = phan.get(d["ten"], 0)
 
-	# Rải từng hãng lên các dòng phiếu xin, rồi tách theo nhà cung cấp: mỗi nhà một đơn.
+	# Rải từng hãng lên các dòng phiếu xin, rồi tách theo nhà cung cấp và kho nhận.
 	from vagabond.ten_hang_ncc import cat_phan
 
-	theo_ncc = {}
+	kho_cua = {d["ten"]: d.get("kho") or "" for d in dong}
+	theo_don = {}
 	for ma, ds_ in phan_mon.items():
 		cac = [(d["ten"], chia.get(d["ten"])) for d in dong if d["ma"] == ma]
 		for ten, i, sl in cat_phan(cac, [(i, p["sl"]) for i, p in enumerate(ds_)]):
-			theo_ncc.setdefault(ds_[i]["ncc"], []).append((ten, ds_[i]["hang"], sl))
+			theo_don.setdefault((ds_[i]["ncc"], kho_cua[ten]), []).append((ten, ds_[i]["hang"], sl))
 
 	nguoi, luc = frappe.session.user, now_datetime()
 	da_duyet = {d["ten"]: _dau_duyet(d.get("nguoi_duyet"), d.get("duyet_luc")) for d in dong}
@@ -661,13 +723,13 @@ def chot(ncc, dong, ncc_chon=None, cho=None):
 	cac_po = []
 	frappe.db.savepoint("gom_mua_chot")
 	try:
-		_ghi_duyet(theo_phieu, nguoi, luc, ly_do_0, da_duyet, len_don)
-		if not theo_ncc:
+		_ghi_duyet(theo_phieu, nguoi, luc, ly_do_0, da_duyet, len_don, doi_dvt)
+		if not theo_don:
 			frappe.db.commit()
 			return {"ok": 1, "don": "", "cac_don": [], "ghi_chu": "Đã ghi: mọi món nhóm này để 0, không lập đơn mua."}
 		# Nhà cung cấp của nhóm đứng trước, màn mở đơn đó sau khi chốt.
-		for n in sorted(theo_ncc, key=lambda x: (x != ncc_that, x)):
-			po = _lap_don(n, dong, chia, theo_ncc[n], lua_chon,
+		for n, kho in sorted(theo_don, key=lambda x: (x[0] != ncc_that, x)):
+			po = _lap_don(n, dong, chia, theo_don[(n, kho)], lua_chon,
 				{ma: v for (nha, ma), v in dan.items() if nha == n})
 			po.flags.ignore_permissions = True
 			po.insert()
@@ -684,7 +746,8 @@ def chot(ncc, dong, ncc_chon=None, cho=None):
 		try:
 			po.submit()
 			frappe.db.commit()
-			xong.append("%s cho %s, %d dòng" % (po.name, po.supplier, len(po.items)))
+			kho = ten_ngan_kho(po.items[0].get("warehouse"))
+			xong.append("%s cho %s%s, %d dòng" % (po.name, po.supplier, ", giao " + kho if kho else "", len(po.items)))
 		except Exception as e:
 			frappe.db.rollback(save_point="gom_mua_ghi_so")
 			frappe.db.commit()

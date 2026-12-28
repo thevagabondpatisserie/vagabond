@@ -97,9 +97,11 @@ def _mo_ta():
 	la("lưu lại không đổi", th.mo_ta_moi(b, Y), b)
 
 
-def _chot(so, lua=None, ncc="A", ncc_chon=None, hop=False):
+def _chot(so, lua=None, ncc="A", ncc_chon=None, hop=False, kho=("K", "K")):
 	dong = [dict(ten="r1", phieu="YC-1", ma="KEM", xin=5000, cf=1, uom="ML", dvt="ML", kho="K", ngay="2026-12-24", cong_ty="TV"),
 		dict(ten="r2", phieu="YC-2", ma="KEM", xin=1000, cf=1, uom="ML", dvt="ML", kho="K", ngay="2026-12-25", cong_ty="TV")]
+	for d, k in zip(dong, kho):
+		d["kho"] = k
 	if hop:
 		for d in dong:
 			d.update(cf=1000, uom="Hộp")

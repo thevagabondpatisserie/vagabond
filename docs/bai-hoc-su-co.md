@@ -3317,3 +3317,13 @@ Khách bấm quảng cáo Facebook vào web thì đường dẫn có `fbclid` d�
 - Tin gắn vào nút Bắt đầu giao. Đo trên site: nhân viên giao hàng chỉ bấm nút đó vài giây trước khi bấm Giao xong, đa số không bấm. Đơn đi BE thì đặt xe ngoài app, không có lượt Gọi xe nào để gắn tin.
 - Luật: việc máy phải tự làm thì đọc TRẠNG THÁI của chứng từ theo nhịp, không gắn vào một nút mà người dùng có thể bỏ qua. Trước khi gắn vào nút nào, đếm trên site xem nút đó có ai bấm và bấm lúc nào.
 - Sau khi bật một tin tự động thì đếm số tin thật đã gửi theo từng loại (khoá gửi `td:`), không chỉ nhìn công tắc.
+
+## Gom đơn mua gộp hai kho vào một đơn, nhà cung cấp không biết giao đâu (28/12/2026, v1142)
+
+- Gom yêu cầu mua nhóm theo nhà cung cấp. Từng dòng đơn vẫn đúng kho, nhưng bản in chỉ có một khối Giao tới, nên giấy gửi đi sai địa chỉ cho phần hàng của kho kia. Không ca nào đỏ vì mọi ca kiểm chỉ dùng một kho.
+- Luật: gộp chứng từ gửi ra ngoài thì khoá gộp phải gồm mọi thứ bản in chỉ ghi được một lần (nhà cung cấp, kho nhận). Ca kiểm của việc gộp phải có ít nhất hai giá trị cho từng khoá.
+
+## Phiếu nhập hai kho mở ra thành một kho (28/12/2026, v1147)
+
+- Một Client Script trên Desk (23/07/2026) điền ô Nhập vào kho bằng kho của dòng đầu ngay khi mở phiếu nháp. ERPNext chép ô đó xuống mọi dòng. Bản lưu vẫn đúng nên đọc cơ sở dữ liệu không thấy lỗi, chỉ người đang mở màn thấy, và bấm Lưu là sai thật.
+- Luật: ô đầu phiếu mà lõi chép xuống dòng (kho, ngày cần, trung tâm chi phí) thì chỉ tự điền khi mọi dòng đã cùng giá trị. Người dùng báo "máy tự nhảy" thì xem cả Client Script trên Desk, không chỉ mã trong repo.
