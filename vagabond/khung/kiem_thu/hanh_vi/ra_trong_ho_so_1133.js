@@ -58,7 +58,7 @@ async function ca(ten, f) { try { await f(); dat++; console.log('  DAT   ' + ten
     assert(m.the().textContent.includes('Đang rà hồ sơ') && m.nut(), m.the().textContent);
     m.treo[0].tra(hang('Can xem', { ly: [{ muc: 'Can xem', cau: 'Chổi mẫu: <b>0 đ, chưa so 5 điểm' }], nhac: ['Lưu ý một'] })); await cho();
     const c = m.the().textContent;
-    assert(c.includes('Cần xem') && c.includes('Chưa chuyển tiền') && c.includes('0\u00a0đ, chưa so 5 điểm') && c.includes('1 lưu ý') && !m.the().innerHTML.includes('<b>0 đ'), c);
+    assert(c.includes('Cần xem') && c.includes('Chưa chuyển tiền') && c.includes('0\u00a0đ, chưa so 5 điểm') && c.includes('Xem đủ 2 điểm') && !m.the().innerHTML.includes('<b>0 đ'), c);
     assert(m.khung[1].indexOf('id="raMot"') > 0 && m.khung[1].indexOf('id="raMot"') < m.khung[1].indexOf('Chuỗi duyệt'));
     assert.deepStrictEqual(m.goi.filter(x => x.duong === 'vagabond.ra_app.mot').map(x => x.ts), [{ name: MA }]);
   });
@@ -70,13 +70,18 @@ async function ca(ten, f) { try { await f(); dat++; console.log('  DAT   ' + ten
     assert(m.hoi[0].includes('Kết quả rà: Chưa nên duyệt.') && m.hoi[0].includes('- Tài khoản chưa khai'), m.hoi[0]);
     assert.deepStrictEqual(duyet(m).map(x => x.ts.buoc), ['gd']);
   });
-  await ca('nhieu diem: hien ba diem dau, con lai dong san, cham mo roi dong', async () => {
+  await ca('nhieu diem hay mot cau dai: tren khung chi diem dau gon hai dong, con lai dong san, cham mo roi dong', async () => {
     const m = dung(); await m.g.scrHoSoTTView(MA);
-    m.treo[0].tra(hang('Can xem', { ly: [1, 2, 3, 4, 5].map(i => ({ muc: 'Can xem', cau: 'Điểm số ' + i })), nhac: ['Lưu ý một'] })); await cho();
+    m.treo[0].tra(hang('Can xem', { ly: [1, 2, 3].map(i => ({ muc: 'Can xem', cau: 'Điểm số ' + i })), nhac: ['Lưu ý một'] })); await cho();
     const o = m.the().querySelector('[data-rathem]'), nut = m.the().querySelector('[data-ra="mo"]');
-    assert(nut.textContent.includes('Xem thêm 3 điểm') && o.textContent.includes('Điểm số 4') && !o.textContent.includes('Điểm số 3') && o.style.display === 'none');
+    const tren = m.the().innerHTML.split('data-ra="mo"')[0];
+    assert(tren.includes('-webkit-line-clamp:2') && tren.includes('Điểm số 1') && !tren.includes('Điểm số 2'), tren);
+    assert(nut.textContent.includes('Xem đủ 4 điểm') && o.textContent.includes('Điểm số 1') && o.textContent.includes('Lưu ý một') && o.style.display === 'none');
     m.than().dispatchEvent({ type: 'click', target: nut }); assert.notEqual(o.style.display, 'none');
     m.than().dispatchEvent({ type: 'click', target: nut }); assert.equal(o.style.display, 'none');
+    const dai = m.g.raMotThan(hang('Can xem', { ly: [{ muc: 'Can xem', cau: 'Câu dài '.repeat(30) }] }));
+    assert(dai.includes('Xem đủ 1 điểm') && dai.includes('-webkit-line-clamp:2'));
+    assert(!m.g.raMotThan(hang('Can xem', { ly: [{ muc: 'Can xem', cau: 'Câu ngắn' }] })).includes('Xem đủ'));
   });
   await ca('ra loi hoac chua xong: khong chan nut, cau hoi lai noi chua ra xong; bam Ra lai goi lai', async () => {
     const m = dung({ dongY: 0 }); await m.g.scrHoSoTTView(MA);

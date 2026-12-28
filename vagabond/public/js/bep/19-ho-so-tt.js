@@ -5054,6 +5054,16 @@ function raThem(ma, chu, cau) {
     cau.map(function (c) { return '<div style="padding:4px 0">- ' + raCauHien(c) + '</div>'; }).join('') + '</div>';
 }
 
+/* THUẦN: điểm nặng nhất, gọn hai dòng (luật 17). */
+function raKhungLy(cau, m) {
+  return '<div style="margin-top:8px;padding:9px 11px;border-radius:10px;background:' + m[0] + ';color:' + m[2] + '"><div style="font-size:14px;line-height:1.5;' + RA_HAI_DONG + '">' + raCauHien(cau) + '</div></div>';
+}
+/* THUẦN: nút mở đủ mọi điểm; một câu ngắn đã hiện hết ở khung trên thì không cần nút. */
+function raDuDiem(r) {
+  var du = (r.ly || []).map(function (x) { return x.cau; }).concat(r.nhac || []);
+  return du.length > 1 || (du[0] || '').length > 70 ? raThem(r.ma, 'Xem đủ ' + du.length + ' điểm', du) : '';
+}
+
 function raMoThem(n) {
   var o = n.parentNode.querySelector('[data-rathem]'), mo = o.style.display === 'none';
   o.style.display = mo ? '' : 'none'; n.setAttribute('aria-expanded', String(mo));
@@ -5067,13 +5077,11 @@ var RA_NEU = 3;
 function raMotThan(r, dang) {
   var dau = '<div style="font-size:13px;color:#6b7280">Hệ thống rà trước khi duyệt</div>';
   if (!r) return dau + '<div style="font-size:15px;font-weight:700;margin-top:6px">Đang rà hồ sơ...</div>';
-  var ly = (r.ly || []).map(function (x) { return x.cau; }), m = LC_MAU[r.muc] || LC_MAU['Can xem'];
-  var them = ly.slice(RA_NEU).concat(r.nhac || []);
+  var m = LC_MAU[r.muc] || LC_MAU['Can xem'], coLy = (r.ly || []).length > 0;
   return dau + '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px"><b style="font-size:18px;color:' + m[2] + '">' + h(r.nhan) + '</b>' + raTheTien(r) + '</div>' +
-    '<div style="margin-top:8px;padding:9px 11px;border-radius:10px;background:' + m[0] + ';color:' + m[2] + ';font-size:14px;line-height:1.5">' +
-    (ly.length ? ly.slice(0, RA_NEU).map(function (c) { return '<div style="padding:2px 0">' + raCauHien(c) + '</div>'; }).join('') : 'Không thấy điểm bất thường.') + '</div>' +
+    raKhungLy(coLy ? r.ly[0].cau : 'Không thấy điểm bất thường.', m) +
     (dang ? '<div style="font-size:13px;color:#6b7280;margin-top:8px">Đang rà lại...</div>' : '') +
-    (them.length ? raThem(r.ma, ly.length > RA_NEU ? 'Xem thêm ' + them.length + ' điểm' : them.length + ' lưu ý', them) : '');
+    (coLy ? raDuDiem(r) : (r.nhac || []).length ? raThem(r.ma, r.nhac.length + ' lưu ý', r.nhac) : '');
 }
 
 /* THUẦN: phần kết quả rà trong câu hỏi lại trước khi giám đốc duyệt. */
@@ -5104,16 +5112,16 @@ function raThe(r) {
   var nut = function (viec, chu, chinh) {
     return '<button class="btn' + (chinh ? '' : ' gh') + '" data-ra="' + viec + '" data-ma="' + h(r.ma) + '" style="flex:1;margin:0;min-height:44px">' + chu + '</button>';
   };
-  var ly = r.ly || [], du = ly.map(function (x) { return x.cau; }).concat(r.nhac || []), m = LC_MAU[(ly[0] || {}).muc] || LC_MAU['Can xem'];
+  var ly = r.ly || [], m = LC_MAU[(ly[0] || {}).muc] || LC_MAU['Can xem'];
   return '<div class="card" data-rathe="' + h(r.ma) + '" style="padding:13px 14px;margin-bottom:10px"><div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1;min-width:0">' +
     '<div style="font-weight:700;font-size:15px;line-height:1.35">' + h(r.ten) + '</div>' +
     '<div style="font-size:13px;color:#6b7280;margin-top:3px">' + h(r.ma) + ' · ' + h(r.loai_nhan) + '</div></div>' +
     '<b style="font-size:16px;white-space:nowrap">' + money(r.tien) + ' đ</b></div>' +
     '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">' + lcChip(r.nhan, LC_MAU[r.muc]) + raTheTien(r) + '</div>' +
-    (ly.length ? '<div style="margin-top:8px;padding:9px 11px;border-radius:10px;background:' + m[0] + ';color:' + m[2] + '"><div style="font-size:14px;line-height:1.5;' + RA_HAI_DONG + '">' + raCauHien(ly[0].cau) + '</div></div>' : '') +
+    (ly.length ? raKhungLy(ly[0].cau, m) : '') +
     '<div style="display:flex;gap:8px;margin-top:11px">' +
     (r.muc !== 'Bi chan' && +r.ky_duoc ? nut('duyet', 'Duyệt', true) : '') + nut('tra', 'Trả lại', r.muc === 'Bi chan') + nut('xem', 'Xem') + '</div>' +
-    (du.length > 1 || (du[0] || '').length > 70 ? raThem(r.ma, 'Xem đủ ' + du.length + ' điểm', du) : '') + '</div>';
+    raDuDiem(r) + '</div>';
 }
 
 /* THUẦN: dòng gọn của nhóm Nên duyệt, chạm vào mở hồ sơ. */
