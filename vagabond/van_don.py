@@ -1049,6 +1049,22 @@ def _thu_cap_nhat(o, si, thu, web, dang_ghi):
 	return con if con is None or all(_o_tien(o)) else min(con, flt(dang_ghi))
 
 
+def cap_nhat_thu(o):
+	"""v1162: số tiền trên đơn vừa đổi thì số phải thu khi giao đổi NGAY trong cùng giao dịch, không chờ nhịp đồng bộ: chờ thì
+	nhân viên giao hàng còn thấy số cũ và thu khách lần hai; bấm Đã giao trước nhịp đó thì số cũ nằm lại luôn (QA #1154).
+	Đẩy cả mốc sửa: ai đang cầm bản vận đơn cũ mà lưu thì bị báo tải lại, không ghi đè số mới."""
+	pid = str(o.get("id") or "")
+	v = frappe.db.get_value("Van Don", {"pancake_id": pid, "trang_thai": ["not in", ["Đã giao", "Huỷ"]]}, ["name", "tien_thu_ho"], as_dict=True, for_update=True) if pid else None
+	if not v:
+		return
+	si = frappe.db.get_value("Sales Invoice", {"custom_pancake_id": pid, "docstatus": ["<", 2]}, COT_HOA_DON_THU, as_dict=True)
+	con = _thu_cap_nhat(o, si, _quay_da_thu([o]).get(pid.upper()), _web_da_tra([o]).get(pid.upper(), 0), v.tien_thu_ho)
+	if con is None or abs(flt(con) - flt(v.tien_thu_ho)) < 1:
+		return
+	frappe.db.set_value("Van Don", v.name, "tien_thu_ho", con)
+	nhat_ky.ghi_nhieu("van_don", str(o.get("display_id") or pid), "Van Don", v.name, "Ghi khách đã trả", {"tien_thu_ho": (v.tien_thu_ho, con)})
+
+
 def _thu_theo_hoa_don(o, si, pid):
 	"""Tien thu khi lap van don tay tu hoa don: cung mot phep voi nhip dong bo, ke ca khi khong doc duoc Pancake."""
 	ma, don = str(pid or "").upper(), [{"id": pid}]

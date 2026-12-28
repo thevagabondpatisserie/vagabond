@@ -294,9 +294,11 @@ def ghi_da_tra(ma=None, cach=None, so=None):
 	_kiem_ghi()
 	if cach not in t.CACH_TRA:
 		frappe.throw("Chọn cách khách trả tiền.")
-	# Khoá vận đơn trước: nhân viên giao hàng đang bấm Đã giao thì chờ xong rồi đọc trạng thái mới, không ghi chồng khoản đã thu.
-	vd = frappe.db.get_value("Van Don", {"pancake_id": _ma(ma)}, "trang_thai", for_update=True) or ""
+	from vagabond import van_don
+
+	# Khoá đơn rồi vận đơn, cùng thứ tự với lúc bấm Đã giao: đang bấm Đã giao thì chờ xong rồi đọc trạng thái mới, không ghi chồng khoản đã thu.
 	r, o = _doc(ma, khoa=True)
+	vd = frappe.db.get_value("Van Don", {"pancake_id": o["id"]}, "trang_thai", for_update=True) or ""
 	khoa = _ly_do_khoa_tra(o, vd)
 	if khoa:
 		frappe.throw(khoa, title="Chưa ghi được")
@@ -304,7 +306,7 @@ def ghi_da_tra(ma=None, cach=None, so=None):
 	than, loi = t.ghi_tra(o, cach, so)
 	if loi:
 		frappe.throw(loi, title="Chưa ghi được")
-	_ghi(lambda: cua_don.sua(r.name, than))
+	van_don.cap_nhat_thu(_ghi(lambda: cua_don.sua(r.name, than)))
 	_vet(r.name, "Ghi khách đã trả %s: %s" % (ten, S.vnd(so)))
 	return dict(_xem(r.name), loi_nhan="Đã ghi %s %s." % (ten.lower(), S.vnd(so)))
 
