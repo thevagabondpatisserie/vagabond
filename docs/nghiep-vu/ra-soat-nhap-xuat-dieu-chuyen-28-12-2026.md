@@ -43,6 +43,24 @@ Hai chỗ đầu chữa trong v1171. Còn lại: ai ghi sổ, và xử 125 phi�
 
 **X15. Phần giao theo yêu cầu sản xuất không trừ phiếu trả.** `chuyen_nhanh._da_giao` cộng mọi phiếu chuyển nối dòng, không bớt phần đã trả. Cùng loại với chốt 7 của bản đề xuất, phải dùng chung một hàm.
 
+**X16. Duyệt phần giao dư sau khi đã kiểm kê.** Đặt 10 giao 12: phiếu đầu nhập 10, phần dư 2 nằm trong kho chờ Thu mua. Kiểm kê đếm ra 12 và vào sổ 12. Thu mua duyệt sau đó, `nhan_du._nhap_kho` nhập thêm 2 theo ngày duyệt, sổ thành 14. Site 28/12: chưa có đơn giao dư nào. Hướng: theo quy tắc mốc đếm ở dưới.
+
+**X17. Trả hàng nhà cung cấp sau khi đã có hoá đơn mua.** `tra_ncc.luu` chỉ lập phiếu nhập trả lại. Hoá đơn mua đã ghi sổ thì công nợ vẫn nguyên, trái với lời ở đầu tệp. Chưa có phiếu trả nào. Hướng: máy soạn sẵn hoá đơn điều chỉnh giảm bản nháp nối đúng hoá đơn gốc và phiếu trả, kế toán xem rồi ghi sổ; màn nói rõ công nợ chưa giảm cho tới lúc đó. Phiếu nhập chưa có hoá đơn thì giữ như nay.
+
+### Một quy tắc cho cả X1, X4, X8, X16: mốc đếm
+
+Bốn điểm này là một lỗi: chứng từ vào sổ sau lần đếm, trong khi hàng đã vào hoặc đã ra trước lần đếm. Làm một hàm chung trả mốc đếm gần nhất của từng món ở từng kho, mọi đường ghi sổ muộn đều hỏi hàm này:
+
+| Đường ghi sổ muộn | Lúc hàng thật sự di chuyển |
+|---|---|
+| Phiếu xuất huỷ chờ ghi sổ | lúc lập phiếu |
+| Trừ bù và hoá đơn tự trừ kho | ngày bán gốc |
+| Máy ghi sản xuất ban đêm (#1167) | ngày làm bánh |
+| Duyệt phần giao dư | lúc nhận chuyến hàng |
+| Phiếu nhập nháp ghi sổ sau | lúc lập phiếu |
+
+Hàng di chuyển trước mốc đếm thì số lượng tồn không được đổi thêm. Phần tiền (giá vốn, công nợ nhà cung cấp) vẫn phải ghi đúng, và cách ghi phải có ca bench đối chiếu sổ cái trước khi dùng. Cùng ngày với lần đếm thì so theo giờ; chứng từ không có giờ thì máy nêu ra để người xem, không tự đoán.
+
 ## C. Đã soi, không thấy lỗi
 
 - Nhận theo đơn và nhận phiếu nháp: khoá đơn mua rồi mới đọc số đã nhận, dư quá dung sai tách đơn chờ Thu mua.
@@ -53,10 +71,10 @@ Hai chỗ đầu chữa trong v1171. Còn lại: ai ghi sổ, và xử 125 phi�
 ## Đề nghị thứ tự
 
 1. v1171: X1 (phần hiển thị), X2.
-2. PR lớn, phần nền: X3, X4, X5, X6, X9, X11, X12, X13, X15.
+2. PR lớn, phần nền: X3, X4, X5, X6, X9, X11, X12, X13, X15, X16, X17.
 3. Trước 01/01/2027: X8, ở PR #1167.
 4. Chờ chọn: X1 (125 phiếu, ai ghi sổ), X7, X10.
 
-## Codex soi vòng 1 (28/12/2026)
+## Codex soi (28/12/2026)
 
-Năm góp ý, đã đối chiếu với mã, đều đúng và đã đưa vào X3, X4, X5, X6, X8.
+Năm góp ý, đã đối chiếu với mã, đều đúng và đã đưa vào X3, X4, X5, X6, X8. Vòng 2 thêm X16, X17, đã đối chiếu với mã và đều đúng.
