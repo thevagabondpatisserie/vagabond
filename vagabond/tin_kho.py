@@ -144,7 +144,7 @@ def tom_tat_lech_nhan(cac_dong):
 	ra = []
 	for d in cac_dong or []:
 		if abs(flt(d.get("giao")) - flt(d.get("nhan"))) > 0.0005:
-			ra.append({"ten": d.get("ten") or d.get("ma") or "", "sl": d.get("nhan"), "dvt": "",
+			ra.append({"ten": d.get("ten") or d.get("ma") or "", "sl": d.get("nhan"), "dvt": d.get("dvt") or "",
 				"ghi": "giao %s, nhận %s" % (so(d.get("giao")), so(d.get("nhan")))})
 	return ra
 
@@ -578,7 +578,7 @@ def bao_da_nhan_chuyen(doc, tt, cac_dong):
 		if thieu:
 			dong += dong_hang(tom_tat_lech_nhan(cac_dong))
 		else:
-			dong += dong_hang([{"ten": d.get("ten") or d.get("ma"), "sl": d.get("nhan"), "dvt": ""} for d in cac_dong or []])
+			dong += dong_hang([{"ten": d.get("ten") or d.get("ma"), "sl": d.get("nhan"), "dvt": d.get("dvt") or ""} for d in cac_dong or []])
 		kenh_zalo.bao("canh_bao" if thieu else "thong_bao", "kho",
 			"Nhận điều chuyển THIẾU hàng" if thieu else "Đã nhận đủ hàng điều chuyển", dong,
 			link=_url("/app/stock-entry/%s" % doc.name), khoa="dc-nhan:%s" % doc.name, ma_tin="kho_da_nhan_chuyen")
@@ -594,7 +594,7 @@ def bao_bep_tra_thieu(doc, phieu_tra, thieu):
 	try:
 		dong = ["Phiếu %s: %s sang %s, %s khai thiếu" % (doc.name, ten_kho(doc.get("from_warehouse")),
 			ten_kho(doc.get("to_warehouse")), _ten_nguoi(frappe.session.user))]
-		dong += dong_hang([{"ten": d.get("ten") or d.get("ma"), "sl": d.get("sl"), "dvt": ""} for d in thieu or []])
+		dong += dong_hang([{"ten": d.get("ten") or d.get("ma"), "sl": d.get("sl"), "dvt": d.get("dvt") or ""} for d in thieu or []])
 		dong.append("Máy đã lập phiếu %s trả phần thiếu về %s. Bếp kiểm lại: còn hàng thì sổ đã đúng; hỏng hay mất thì lập phiếu xuất huỷ." % (phieu_tra, ten_kho(doc.get("from_warehouse"))))
 		kenh_zalo.bao("canh_bao", "san_xuat", "Hàng chuyển đi bị nhận thiếu, đã trả lại kho bếp", dong,
 			link=_url("/app/stock-entry/%s" % phieu_tra), khoa="dc-tra-thieu:%s" % doc.name, ma_tin="bep_hang_tra_thieu")

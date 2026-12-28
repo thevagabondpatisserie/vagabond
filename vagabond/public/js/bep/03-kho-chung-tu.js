@@ -220,7 +220,7 @@ async function vxDsHuy(loai) {
          theo; rieng tab "Đã huỷ" goi thang Stock Entry o day nen khong an
          duoc cai va do. */
       filters: loai === 'huy'
-        ? { docstatus: 2, purpose: 'Material Issue', vgb_muc_dich_xuat: ['in', ['', null]], posting_date: ['>=', moc] }
+        ? { docstatus: 2, purpose: 'Material Issue', vgb_muc_dich_xuat: ['in', ['', null]], vgb_hd_tru_bu: ['in', ['', null]], posting_date: ['>=', moc] }
         : { docstatus: 2, purpose: 'Material Transfer', posting_date: ['>=', moc] },
       limit_page_length: 40, order_by: 'modified desc'
     });

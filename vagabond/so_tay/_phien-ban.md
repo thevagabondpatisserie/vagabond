@@ -12,6 +12,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1171
+- Xác nhận hàng chuyển về kho tôi
+- Xuất huỷ hàng hỏng, hết hạn
+Mới: Kho giao nhiều hơn số xin thì màn đếm hiện một dòng với tổng số giao. Bấm nhận đủ là Đã nhận đủ, máy không còn lập phiếu trả nhầm. | Xác nhận hàng chuyển về kho tôi
+Mới: Phiếu ghi theo ký mà kho tính gram thì phần nhận thiếu được trả đúng số gram, tin báo có ghi đơn vị. | Xác nhận hàng chuyển về kho tôi
+Việc Sales / Quầy: Kho D1 và Kho NVHTN đếm theo món rồi bấm Xác nhận đã nhận như cũ. Một món chỉ còn một dòng để đếm. | Xác nhận hàng chuyển về kho tôi
+Mới: Màn Xuất huỷ hiện đủ mọi phiếu đang chờ ghi sổ, kể cả phiếu lập từ lâu, không còn lẫn phiếu máy trừ kho cho hoá đơn bán. | Xuất huỷ hàng hỏng, hết hạn
+
 ## v1167
 - Lọc danh sách bằng hàng chip gọn
 Mới: Đang lọc gì thì đầu hàng bộ lọc có nút Bỏ lọc với dấu X: bấm một lần là tắt hết bộ lọc và chữ đang tìm. Ô tìm nào đang có chữ cũng có dấu X ở cuối ô để xoá nhanh. | Lọc danh sách bằng hàng chip gọn

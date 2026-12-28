@@ -8701,7 +8701,7 @@ async function vxDsHuy(loai) {
          theo; rieng tab "Đã huỷ" goi thang Stock Entry o day nen khong an
          duoc cai va do. */
       filters: loai === 'huy'
-        ? { docstatus: 2, purpose: 'Material Issue', vgb_muc_dich_xuat: ['in', ['', null]], posting_date: ['>=', moc] }
+        ? { docstatus: 2, purpose: 'Material Issue', vgb_muc_dich_xuat: ['in', ['', null]], vgb_hd_tru_bu: ['in', ['', null]], posting_date: ['>=', moc] }
         : { docstatus: 2, purpose: 'Material Transfer', posting_date: ['>=', moc] },
       limit_page_length: 40, order_by: 'modified desc'
     });
@@ -32489,7 +32489,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1167';
+var APPVER = '1171';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }

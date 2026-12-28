@@ -389,7 +389,8 @@ Phiếu điều chuyển ghi sổ là hàng đã vào kho bạn trong sổ. Ch�
 | Phiếu này chuyển về kho ..., không phải kho bạn phụ trách | Người giữ kho nhận xác nhận |
 
 **Lưu ý**
-- Màn này KHÔNG sửa tồn. Phần nhận thiếu thành việc cần làm cho thủ kho đối chiếu.
+- Mỗi món một dòng, gồm cả phần kho giao dư số xin.
+- Khai thiếu: máy lập phiếu trả về kho giao. Khai thừa: thủ kho đối chiếu.
 - Đã xác nhận thì không xác nhận đè. Khai sai thì báo thủ kho.
 - Phiếu về Kho D1, Kho NVHTN ghi sổ quá 2 giờ chưa xác nhận: nhóm Zalo kho nhận tin VIỆC CẦN LÀM gộp theo kho nhận, mỗi phiếu nhắc một lần, link mở đúng các phiếu trong tin.
 - Hàng xin bằng Yêu cầu điều chuyển nội bộ (phân hệ Đặt hàng, /phan-he-dat-hang): mở phiếu, bấm [[Đã nhận hàng]]. Bước này trừ kho xuất và cộng kho nhận thật.
@@ -458,6 +459,7 @@ Hàng hỏng thật, hết hạn, thất thoát thì lập phiếu xuất huỷ.
 | 632 Giá vốn hàng bán | Tài khoản kho xuất | Khi quản lý ghi sổ |
 
 **Lưu ý**
+- Tab Chờ ghi sổ hiện đủ mọi phiếu đang chờ, kể cả phiếu lập từ lâu. Kho đã kiểm kê sau ngày lập phiếu thì soát lại trước khi ghi sổ, kẻo trừ hai lần.
 - Hao hụt ngoài định mức kế toán chuyển tay sang 811.
 - Bánh chụp ảnh, mời khách, ăn ca thì dùng Xuất dùng nội bộ.
 - Phiếu điều chuyển đã ghi sổ có nút [[Xuất huỷ hàng này tại ...]] cho hàng nhận về không bán được.

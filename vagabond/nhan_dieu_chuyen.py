@@ -191,6 +191,83 @@ def trang_thai_tu_cac_dong(cac_dong):
 	return DU
 
 
+def gom_theo_ma(cac_dong):
+	"""Gộp các dòng phiếu thành MỖI MÓN MỘT DÒNG để đếm. Hàm THUẦN (v1171).
+
+	Kho giao dư số xin thì xuat_kho.chia_theo_yeu_cau tách một món thành hai dòng
+	(phần nối phiếu xin và phần dư). Người nhận đếm theo món, nên màn, số khai và
+	phiếu trả đều phải tính trên tổng của món, không trên từng dòng.
+
+	Vào: [{dong, ma, ten, qty, uom, sl_kho, dvt_kho, noi, nhan}], sl_kho là số theo
+	đơn vị kho. Ra: [{ma, ten, dvt, he_so, dvt_kho, giao, giao_kho, dong}]; giao theo
+	đơn vị hiện trên màn: đơn vị của phiếu khi mọi dòng cùng đơn vị, không thì đơn vị kho."""
+	nhom = {}
+	for d in cac_dong or []:
+		nhom.setdefault(d.get("ma"), []).append(dict(d, he_so=(flt(d.get("sl_kho")) / flt(d.get("qty"))) if flt(d.get("qty")) else 1.0))
+	ra = []
+	for ma, ds in nhom.items():
+		kho = sum(flt(d.get("sl_kho")) for d in ds)
+		dvt_kho = ds[0].get("dvt_kho") or ds[0].get("uom") or ""
+		mot = all(d.get("uom") == ds[0].get("uom") and abs(d["he_so"] - ds[0]["he_so"]) <= EPS for d in ds)
+		ra.append({
+			"ma": ma, "ten": ds[0].get("ten") or "", "dvt_kho": dvt_kho, "giao_kho": kho,
+			"dvt": (ds[0].get("uom") or "") if mot else dvt_kho, "he_so": ds[0]["he_so"] if mot else 1.0,
+			"giao": sum(flt(d.get("qty")) for d in ds) if mot else kho, "dong": ds,
+		})
+	return ra
+
+
+def quy_ve_kho(dong, nhom):
+	"""Số người nhận gõ, đổi về đơn vị kho. Hàm THUẦN (v1171).
+
+	Màn mới gửi mỗi món một số theo đơn vị của món. Tab mở từ trước bản này gửi mỗi
+	DÒNG phiếu một số theo đơn vị của dòng: món có bao nhiêu dòng thì đủ bấy nhiêu số,
+	theo đúng thứ tự dòng. Trả danh sách cùng dạng, doc_so_nhan cộng lại theo mã."""
+	if isinstance(dong, str):
+		dong = json.loads(dong or "[]")
+	theo = {n["ma"]: n for n in nhom or []}
+	dem = {}
+	for d in dong or []:
+		ma = (d.get("ma") or d.get("item_code") or "").strip()
+		dem[ma] = dem.get(ma, 0) + 1
+	thu_tu, ra = {}, []
+	for d in dong or []:
+		ma = (d.get("ma") or d.get("item_code") or "").strip()
+		n = theo.get(ma)
+		if not n:
+			continue
+		i = thu_tu.get(ma, 0)
+		thu_tu[ma] = i + 1
+		he_so = n["dong"][i]["he_so"] if dem[ma] > 1 and dem[ma] == len(n["dong"]) else n["he_so"]
+		ra.append({"ma": ma, "nhan": flt(d.get("nhan") if d.get("nhan") is not None else d.get("sl")) * he_so})
+	return ra
+
+
+def phan_vao_dong(nhom, nhan_kho):
+	"""Rải số nhận của một món vào các dòng phiếu: {dòng: số theo đơn vị của dòng}. Hàm THUẦN (v1171).
+
+	Dòng nối phiếu xin được lấp trước, phần giao dư chịu thiếu trước. Nhận thừa thì phần
+	thừa nằm ở dòng cuối, để tổng các dòng luôn bằng số người nhận khai."""
+	ds = sorted(nhom["dong"], key=lambda d: 0 if d.get("noi") else 1)
+	con, ra = flt(nhan_kho), {}
+	for i, d in enumerate(ds):
+		lay = con if i == len(ds) - 1 else min(con, flt(d.get("sl_kho")))
+		con -= lay
+		ra[d.get("dong")] = lay / (d["he_so"] or 1.0)
+	return ra
+
+
+def _them_dvt(ra, d):
+	"""Chỉ mang đơn vị khi số đang nói KHÁC đơn vị ghi trên phiếu, để câu báo không mập mờ."""
+	if d.get("dvt"):
+		ra["dvt"] = d["dvt"]
+	return ra
+
+
+def _so_dvt(v, d):
+	return _so(v) + ((" " + d["dvt"]) if d.get("dvt") else "")
+
+
 def cac_dong_lech(cac_dong):
 	"""Chi nhung dong co lech, kem so lech. Ham THUAN.
 
@@ -201,14 +278,14 @@ def cac_dong_lech(cac_dong):
 	for d in cac_dong or []:
 		l = lech_mot_dong(d.get("giao"), d.get("nhan"))
 		if abs(l) > EPS:
-			ra.append(
+			ra.append(_them_dvt(
 				{
 					"ma": d.get("ma") or "",
 					"ten": d.get("ten") or "",
 					"giao": flt(d.get("giao")),
 					"nhan": flt(d.get("nhan")),
 					"lech": l,
-				}
+				}, d)
 			)
 	return ra
 
@@ -239,7 +316,8 @@ def doc_so_nhan(dong, giao_theo_ma):
 		if sl < -EPS:
 			loi.append("%s nhận %s, số nhận không được âm" % (ma, sl))
 			continue
-		ra[ma] = sl
+		# Cộng, không ghi đè: một món có thể nằm trên hai dòng phiếu (v1171).
+		ra[ma] = ra.get(ma, 0.0) + sl
 	return ra, loi
 
 
@@ -252,7 +330,7 @@ def cau_bao_lech(cac_lech):
 		l = flt(d.get("lech"))
 		phan.append(
 			"%s %s %s"
-			% ("thiếu" if l > 0 else "thừa", _so(abs(l)), d.get("ma") or "")
+			% ("thiếu" if l > 0 else "thừa", _so_dvt(abs(l), d), d.get("ma") or "")
 		)
 	cau = ", ".join(phan)
 	if len(cac_lech) > 4:
@@ -267,7 +345,7 @@ def dong_tra_thieu(cac_lech):
 	for d in cac_lech or []:
 		l = flt(d.get("lech"))
 		if l > EPS:
-			ra.append({"ma": d.get("ma") or "", "ten": d.get("ten") or "", "sl": l})
+			ra.append(_them_dvt({"ma": d.get("ma") or "", "ten": d.get("ten") or "", "sl": l}, d))
 	return ra
 
 
@@ -281,7 +359,7 @@ def cau_tra_thieu(phieu_tra, dong):
 	"""Cau bao cho nguoi bam: "Đã lập phiếu X trả 1 Shiopan về kho bếp". Ham THUAN."""
 	if not phieu_tra or not dong:
 		return ""
-	phan = ["%s %s" % (_so(d["sl"]), d.get("ten") or d.get("ma")) for d in dong[:3]]
+	phan = ["%s %s" % (_so_dvt(d["sl"], d), d.get("ten") or d.get("ma")) for d in dong[:3]]
 	if len(dong) > 3:
 		phan.append("%d món nữa" % (len(dong) - 3))
 	return "Đã lập phiếu %s trả %s về kho đi" % (phieu_tra, ", ".join(phan))
@@ -294,6 +372,32 @@ def _so(v):
 
 
 # ------------------------------------------------ phần chạm Frappe
+
+
+def _dong_phieu(d):
+	"""Một dòng Stock Entry Detail cho các phép đếm theo món. transfer_qty là số đã vào sổ kho."""
+	sl = flt(d.qty)
+	return {
+		"dong": d.name, "ma": d.item_code, "ten": d.item_name, "qty": sl, "uom": d.uom,
+		"sl_kho": flt(d.get("transfer_qty")) or sl * (flt(d.get("conversion_factor")) or 1.0),
+		"dvt_kho": d.get("stock_uom") or d.uom, "noi": bool(d.get("material_request_item")),
+		"nhan": d.get("vgb_sl_nhan"),
+	}
+
+
+def _so_dem(n, nhan_kho):
+	"""Dòng so giao với nhận của một món, theo đơn vị kho."""
+	return _them_dvt({"ma": n["ma"], "ten": n["ten"], "giao": n["giao_kho"], "nhan": nhan_kho},
+		{"dvt": n["dvt_kho"] if any(d.get("uom") != n["dvt_kho"] for d in n["dong"]) else ""})
+
+
+def _nhan_da_khai(n):
+	"""Tổng số đã khai của một món theo đơn vị kho. Ô lưu ba số lẻ nên chênh dưới nửa phần nghìn là bằng nhau."""
+	tong = 0.0
+	for d in n["dong"]:
+		sl = d.get("nhan")
+		tong += flt(d.get("sl_kho")) if sl is None or abs(flt(sl) - flt(d.get("qty"))) <= 0.0005 else flt(sl) * d["he_so"]
+	return tong
 
 
 def _kho_cua_toi():
@@ -322,17 +426,16 @@ def dong_de_nhan(phieu=None):
 		"nhan_luc": str(doc.get("vgb_nhan_luc") or ""),
 		"nhan_ghi_chu": doc.get("vgb_nhan_ghi_chu") or "",
 		"dong": [
+			# v1171: mỗi món một dòng, dù phiếu tách món đó thành nhiều dòng. Chưa xác
+			# nhận thì số nhận điền sẵn bằng số giao, người nhận chỉ sửa món thực sự lệch.
 			{
-				"ma": d.item_code,
-				"ten": d.item_name,
-				"dvt": d.uom,
-				"giao": flt(d.qty),
-				# Chua xac nhan thi dien SAN bang so giao, de nguoi nhan chi
-				# phai sua dong nao thuc su lech. Bat go lai ca bang la cach
-				# chac chan nhat de khong ai dung man nay.
-				"nhan": flt(d.get("vgb_sl_nhan")) if d.get("vgb_sl_nhan") is not None else flt(d.qty),
+				"ma": n["ma"],
+				"ten": n["ten"],
+				"dvt": n["dvt"],
+				"giao": n["giao"],
+				"nhan": _nhan_da_khai(n) / (n["he_so"] or 1.0),
 			}
-			for d in doc.items
+			for n in gom_theo_ma([_dong_phieu(d) for d in doc.items])
 		],
 	}
 
@@ -421,17 +524,16 @@ def _xac_nhan_trong_khoa(phieu, dong, ghi_chu):
 			"xác nhận đè lên." % (doc.name, boi_cu or "người khác")
 		)
 
-	giao_theo_ma = {d.item_code: flt(d.qty) for d in doc.items}
-	so_nhan, loi = doc_so_nhan(dong, giao_theo_ma)
+	nhom = gom_theo_ma([_dong_phieu(d) for d in doc.items])
+	so_nhan, loi = doc_so_nhan(quy_ve_kho(dong, nhom), {n["ma"]: n["giao_kho"] for n in nhom})
 	if loi:
 		frappe.throw("Số nhận không hợp lệ: %s." % "; ".join(loi))
 
-	cac_dong = []
-	for d in doc.items:
-		nhan = so_nhan.get(d.item_code, flt(d.qty))
-		cac_dong.append(
-			{"ma": d.item_code, "ten": d.item_name, "giao": flt(d.qty), "nhan": nhan}
-		)
+	cac_dong, sl_dong = [], {}
+	for n in nhom:
+		nhan = so_nhan.get(n["ma"], n["giao_kho"])
+		cac_dong.append(_so_dem(n, nhan))
+		sl_dong.update(phan_vao_dong(n, nhan))
 	tt = trang_thai_tu_cac_dong(cac_dong)
 	lech = cac_dong_lech(cac_dong)
 
@@ -444,7 +546,7 @@ def _xac_nhan_trong_khoa(phieu, dong, ghi_chu):
 			"Stock Entry Detail",
 			d.name,
 			"vgb_sl_nhan",
-			so_nhan.get(d.item_code, flt(d.qty)),
+			sl_dong[d.name],
 			update_modified=False,
 		)
 	frappe.db.set_value(
@@ -520,7 +622,8 @@ def _tra_phan_thieu(doc, thieu, thua=None):
 def _lap_phieu_tra_thieu(doc, thieu):
 	"""Phieu dieu chuyen noi bo: tu kho NHAN (doc.to_warehouse) ve kho DI
 	(doc.from_warehouse) dung so thieu tung dong; cung khuon xuat_kho.luu_dieu_chuyen
-	(tai khoan chi phi, chan qua ton). Tra ten phieu da ghi so."""
+	(tai khoan chi phi, chan qua ton). So thieu la DON VI KHO (_so_dem), va dong
+	khong ghi uom thi ERPNext lay don vi kho. Tra ten phieu da ghi so."""
 	kho_nhan, kho_di = doc.to_warehouse, doc.from_warehouse
 	if not kho_nhan or not kho_di or kho_nhan == kho_di:
 		raise ValueError("phiếu gốc thiếu kho đi hoặc kho nhận")
@@ -617,20 +720,12 @@ def phieu_lech_cho_xu_ly(gioi_han=40):
 		dong = frappe.get_all(
 			"Stock Entry Detail",
 			filters={"parent": d.name, "parenttype": "Stock Entry"},
-			fields=["item_code", "item_name", "qty", "vgb_sl_nhan"],
+			fields=["name", "item_code", "item_name", "qty", "uom", "stock_uom", "transfer_qty", "conversion_factor",
+				"material_request_item", "vgb_sl_nhan"],
+			order_by="idx asc",
 			limit_page_length=0,
 		)
-		lech = cac_dong_lech(
-			[
-				{
-					"ma": x.item_code,
-					"ten": x.item_name,
-					"giao": x.qty,
-					"nhan": x.vgb_sl_nhan if x.vgb_sl_nhan is not None else x.qty,
-				}
-				for x in dong
-			]
-		)
+		lech = cac_dong_lech([_so_dem(n, _nhan_da_khai(n)) for n in gom_theo_ma([_dong_phieu(x) for x in dong])])
 		d["lech"] = lech
 		d["cau_lech"] = cau_bao_lech(lech)
 	return ds

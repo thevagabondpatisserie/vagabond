@@ -450,15 +450,15 @@ def _viec_nhap_kho(vai, kho):
 
 def _viec_xuat_kho(vai, kho, nguoi):
 	ra = []
+	# v1171: lọc phiếu của mình NGAY trong câu đọc, bỏ phiếu đã huỷ. Trước đây cắt 60 phiếu mới nhất
+	# của cả tiệm rồi mới lọc, nên phiếu chờ lâu rơi khỏi việc của mọi người.
 	for x in frappe.get_all(
 		"Stock Entry",
-		filters={"docstatus": 0, "purpose": ["in", ["Material Transfer", "Material Issue"]]},
+		filters={"docstatus": 0, "vgb_huy": 0, "purpose": ["in", ["Material Transfer", "Material Issue"]]},
+		or_filters=[["owner", "=", nguoi]] + ([["from_warehouse", "in", list(kho)]] if kho else []),
 		fields=["name", "from_warehouse", "to_warehouse", "posting_date", "owner"],
-		order_by="creation desc", limit_page_length=60,
+		order_by="creation asc", limit_page_length=0,
 	):
-		cua_toi = x.get("owner") == nguoi or (kho and x.get("from_warehouse") in kho)
-		if not cua_toi:
-			continue
 		ra.append({
 			"loai": "xuat_kho", "ma": x["name"], "nhom": "Phiếu xuất nháp chờ ghi sổ",
 			"phu": "%s → %s" % (x.get("from_warehouse") or "", x.get("to_warehouse") or ""),

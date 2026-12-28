@@ -639,31 +639,27 @@ def ds_phieu(loai="huy", gioi_han=40):
 	# vgb_huy 0: phieu da bo phai loai o DAY, truoc khi cat 40 dong. Loc sau
 	# khi cat thi phieu bo chiem cho, day phieu that ra ngoai danh sach - bai
 	# hoc cu cua du an, khong duoc lap lai.
-	dieu_kien = {"purpose": LOAI[loai], "docstatus": ["<", 2], "vgb_huy": 0}
+	dieu_kien = {"purpose": LOAI[loai], "vgb_huy": 0}
 	if loai == "huy":
 		# Tu 02/09/2026 phieu XUAT DUNG NOI BO cung la Material Issue, chung
 		# mot `purpose` voi xuat huy, chi khac o `vgb_muc_dich_xuat`. Khong
 		# loc o day thi banh Marketing mang di chup nam lan trong danh sach
 		# hang huy, tuc la dung lai cai loi ma man moi sinh ra de chua.
 		dieu_kien["vgb_muc_dich_xuat"] = ["in", ["", None]]
-	ds = frappe.get_all(
-		"Stock Entry",
-		filters=dieu_kien,
-		fields=[
-			"name",
-			"posting_date",
-			"docstatus",
-			"from_warehouse",
-			"to_warehouse",
-			"total_outgoing_value",
-			"owner",
-			"remarks",
-			"vgb_huy",
-			"vgb_huy_ly_do",
-		],
-		order_by="creation desc",
-		limit_page_length=int(gioi_han or 40),
-	)
+		# v1171: phiếu máy trừ kho bù cho hoá đơn bán cũng là Material Issue, mỗi ngày vài trăm
+		# phiếu, từng chiếm hết 40 chỗ làm phiếu huỷ thật không hiện ra.
+		dieu_kien["vgb_hd_tru_bu"] = ["in", ["", None]]
+	# Phiếu chờ ghi sổ là việc phải làm nên lấy ĐỦ, phiếu đã ghi sổ chỉ lấy mấy tờ mới nhất.
+	ds = []
+	for tt, tran in ((0, 0), (1, int(gioi_han or 40))):
+		ds += frappe.get_all(
+			"Stock Entry",
+			filters=dict(dieu_kien, docstatus=tt),
+			fields=["name", "posting_date", "docstatus", "from_warehouse", "to_warehouse", "total_outgoing_value", "owner",
+				"remarks", "vgb_huy", "vgb_huy_ly_do"],
+			order_by="creation desc",
+			limit_page_length=tran,
+		)
 	ten = {}
 	for u in {d.owner for d in ds}:
 		ten[u] = frappe.db.get_value("User", u, "full_name") or u
