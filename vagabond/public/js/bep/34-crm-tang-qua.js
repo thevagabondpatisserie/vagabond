@@ -393,7 +393,7 @@ function tqNutMonMoi(x) {
   if (+x.huy) return '';
   var nhan = x.tt_lien_he === 'Chua lien he' ? '💬 Nhắn Zalo' : '💬 Nhắn lại Zalo';
   var nhac = x.tt_lien_he === 'Khach xac nhan' && !x.don_pancake
-    ? '<div data-tqban style="font-size:13px;color:#374151;margin-top:6px">Khách muốn mua: lên đơn bán ở Chat tư vấn khách, thẻ Tạo đơn.</div>' : '';
+    ? '<div data-tqban style="font-size:13px;color:#374151;margin-top:6px">Khách muốn mua: lên đơn bán ở Madeleine, thẻ Tạo đơn.</div>' : '';
   return '<div class="tqnut"><button class="btn" data-tqzl="' + ma + '">' + nhan + '</button></div>' + nhac;
 }
 
@@ -663,7 +663,7 @@ function tqKhoiDon(p, moi) {
   var dau = '<div class="vxl" style="margin-top:18px">7. ĐƠN TẶNG</div>';
   if (tq.monMoi && !p.don_pancake) {
     return '<div class="vxl" style="margin-top:18px">7. ĐƠN</div>' +
-      '<div class="tqwarn" data-tqban>Đợt Món mới: khách mua, không phải quà tặng. Lên đơn bán ở Chat tư vấn khách, thẻ Tạo đơn.</div>';
+      '<div class="tqwarn" data-tqban>Đợt Món mới: khách mua, không phải quà tặng. Lên đơn bán ở Madeleine, thẻ Tạo đơn.</div>';
   }
   if (moi) return dau + '<div class="tqwarn">Lưu phiếu trước, rồi mở lại để lên đơn tặng.</div>';
   if (p.don_pancake) {
