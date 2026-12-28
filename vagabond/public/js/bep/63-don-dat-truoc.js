@@ -833,7 +833,7 @@ var SDD_DAU = [
   { k: 'goi', ten: 'Gọi trước', ic: '📞', dung: function (r) { return !!(r.vdo || {}).goi_truoc; } },
   { k: 'xndoi', ten: 'Khách xin đổi', ic: '🔁', dung: function (r) { return ((r.vdo || {}).xn || {}).k === 'xin_doi'; } },
   { k: 'xngoi', ten: 'Cần gọi khách', ic: '📞', dung: function (r) { return vdCanGoi((r.vdo || {}).xn); } },
-  { k: 'sdt', ten: 'Thiếu số ĐT', ic: '📞', dung: function (r) { return !!((r.vdo || {}).xn || {}).thieu_sdt; } },
+  { k: 'sdt', ten: 'Thiếu số ĐT', ic: '📞', dung: function (r) { var x = (r.vdo || {}).xn || {}; return !!(x.thieu_sdt || x.thieu_dat); } },
   { k: 'anh', ten: 'Gửi ảnh trước', ic: '📷', dung: function (r) { return !!(r.vdo || {}).chup_truoc; } },
   { k: 'tre', ten: 'Dễ trễ giờ', ic: '⚠️', dung: function (r) { return !!(r.vdo || {}).tre_khung_gio; } },
   { k: 'lanh', ten: 'Hàng lạnh', ic: '❄️', dung: function (r) { var b = (r.vdo || {}).bao_quan; return b === 'Mát' || b === 'Đông'; } },

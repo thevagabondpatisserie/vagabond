@@ -31734,11 +31734,13 @@ function vdDauXn(x) {
   var t = [];
   if (x && VD_XN[x.k]) t.push(VD_XN[x.k]);
   if (x && x.thieu_sdt) t.push(['#b42318', '📞 Thiếu số ĐT']);
+  if (x && x.thieu_dat) t.push(['#b42318', '🎁 Chỉ có số nhận']);
   return t;
 }
 function vdCanGoi(x) { return !!x && (x.k === 'da_hoi' || x.k === 'khong_nhan'); }
 /* Khối trong chi tiết đơn: khách xin đổi gì, ai nhận hộ. coNut: Sales có nút Đã sắp xếp. */
 function vdKhoiXn(x, coNut) {
+  if (x && x.thieu_dat) return '<div data-vdxn style="background:#fffaeb;border:1.5px solid #fdb022;border-radius:12px;padding:11px 13px;margin:0 0 10px;font-size:14px;line-height:1.5;color:#1d2939"><b style="color:#93370d">🎁 Đơn chỉ có số người nhận</b><div style="margin-top:4px">Bánh có thể là quà tặng. Xin số người đặt rồi ghi vào đơn, đừng gọi người nhận để xác nhận trước.</div></div>';
   if (!x || (x.k !== 'xin_doi' && x.k !== 'nguoi_khac')) return '';
   var doi = x.k === 'xin_doi';
   return '<div data-vdxn style="background:' + (doi ? '#fef3f2;border:1.5px solid #fda29b' : '#ecfdf3;border:1.5px solid #a6f4c5') + ';border-radius:12px;padding:11px 13px;margin:0 0 10px;font-size:14px;line-height:1.5;color:#1d2939">' +
@@ -33377,7 +33379,7 @@ function vdNhomDau() {
     { k: '@goi', nhan: '📞 Gọi trước', loc: function (r) { return !!r.goi_truoc; } },
     { k: '@xn_doi', nhan: '🔁 Khách xin đổi', loc: function (r) { return !!r.xn && r.xn.k === 'xin_doi'; } },
     { k: '@xn_goi', nhan: '📞 Cần gọi khách', loc: function (r) { return vdCanGoi(r.xn); } },
-    { k: '@sdt', nhan: '📞 Thiếu số ĐT', loc: function (r) { return !!r.xn && !!r.xn.thieu_sdt; } },
+    { k: '@sdt', nhan: '📞 Thiếu số ĐT', loc: function (r) { return !!r.xn && !!(r.xn.thieu_sdt || r.xn.thieu_dat); } },
     { k: '@anh', nhan: '📷 Gửi ảnh trước', loc: function (r) { return !!r.chup_truoc; } },
     { k: '@lanh', nhan: '🧊 Hàng mát, hàng đông', loc: function (r) { return r.bao_quan === 'Mát' || r.bao_quan === 'Đông'; } }
   ];
@@ -85255,7 +85257,7 @@ var SDD_DAU = [
   { k: 'goi', ten: 'Gọi trước', ic: '📞', dung: function (r) { return !!(r.vdo || {}).goi_truoc; } },
   { k: 'xndoi', ten: 'Khách xin đổi', ic: '🔁', dung: function (r) { return ((r.vdo || {}).xn || {}).k === 'xin_doi'; } },
   { k: 'xngoi', ten: 'Cần gọi khách', ic: '📞', dung: function (r) { return vdCanGoi((r.vdo || {}).xn); } },
-  { k: 'sdt', ten: 'Thiếu số ĐT', ic: '📞', dung: function (r) { return !!((r.vdo || {}).xn || {}).thieu_sdt; } },
+  { k: 'sdt', ten: 'Thiếu số ĐT', ic: '📞', dung: function (r) { var x = (r.vdo || {}).xn || {}; return !!(x.thieu_sdt || x.thieu_dat); } },
   { k: 'anh', ten: 'Gửi ảnh trước', ic: '📷', dung: function (r) { return !!(r.vdo || {}).chup_truoc; } },
   { k: 'tre', ten: 'Dễ trễ giờ', ic: '⚠️', dung: function (r) { return !!(r.vdo || {}).tre_khung_gio; } },
   { k: 'lanh', ten: 'Hàng lạnh', ic: '❄️', dung: function (r) { var b = (r.vdo || {}).bao_quan; return b === 'Mát' || b === 'Đông'; } },

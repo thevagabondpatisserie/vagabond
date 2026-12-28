@@ -4286,7 +4286,7 @@ Từ 16h hôm trước hoặc sáng ngày giao, hệ thống nhắn người đ�
 **Các bước**
 1. Đơn ghi "Khách xin đổi": mở đơn, đọc yêu cầu, sửa đơn, báo lại khách rồi bấm [[Đã sắp xếp]].
 2. Chip Dấu hiệu, chọn Cần gọi khách: gọi các đơn này.
-3. Chip Dấu hiệu, chọn Thiếu số ĐT: hỏi người đặt để thêm số.
+3. Chip Dấu hiệu, chọn Thiếu số ĐT: xin số người đặt, ghi vào đơn. "Chỉ có số nhận" có thể là quà: đừng gọi người nhận.
 4. Nhân viên giao hàng: đơn ghi "Nhờ nhận hộ" thì mở đơn, gọi đúng tên và số người nhận hộ.
 
 | Dấu trên đơn | Nghĩa là |
@@ -4299,8 +4299,8 @@ Từ 16h hôm trước hoặc sáng ngày giao, hệ thống nhắn người đ�
 
 **Lưu ý**
 - Quản lý Sales bật tin Hỏi trước khi giao ở Cài đặt trợ lý trả lời khách. Chưa bật thì hệ thống không nhắn.
-- Đơn không lên từ khung chat cần mẫu tin Zalo được duyệt mới nhắn được.
-- Trang khách mở không hiện giá, vì người nhận có khi là người được tặng.
+- Đơn không lên từ khung chat cần mẫu Zalo được duyệt và số người đặt.
+- Trang khách mở không hiện giá.
 - Người đặt khác người nhận: hệ thống chỉ nhắn người đặt.
 - Đơn đổi giờ hoặc địa chỉ sau khi khách xác nhận thì hệ thống hỏi lại, tối đa ba lần.
 - Bánh rời tiệm hoặc tới giờ giao thì khách không đổi được nữa.
