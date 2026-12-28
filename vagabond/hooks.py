@@ -221,6 +221,9 @@ scheduler_events = {
 		# v527: ba nhip vet hoa don cua hom nay truoc nua dem, doi khoa lau
 		# hon nhip bu. Xem ban_hang.bu_truoc_nua_dem.
 		"25,40,52 23 * * *": ["vagabond.ban_hang.bu_truoc_nua_dem"],
+		# v1132: đơn Sales hôm trước nay đã đủ điều kiện (tiền về sau nửa đêm) thì máy chuyển sang hôm nay
+		# rồi ghi sổ. Sau chuông 07:30, trước bản tin kế toán 22:00 và chuỗi 23:00.
+		"35 7,13,21 * * *": ["vagabond.ban_hang.tu_keo_don_hom_truoc"],
 		# Moi 30 phut: bill quay da chot va nam yen du 4 gio thi ghi so va
 		# xuat hoa don luon, khong doi 23h (anh Viet 03/09/2026). Lech nhip
 		# bu moi gio (phut 15) va nhip khop SePay (phut 0, 15, 30, 45) de

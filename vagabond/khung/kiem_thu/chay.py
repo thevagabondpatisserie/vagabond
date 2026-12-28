@@ -869,6 +869,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_danh_gia_google_1124,
 	# v1128 nối tiền chuyển khoản không mang mã vào đơn ERP (anh Việt 27/12/2026).
 	thu_noi_tien_don_1124,
+	# v1132 máy tự ghi sổ đơn Sales hôm trước đã đủ điều kiện (anh Việt chọn 28/12/2026).
+	thu_don_hom_truoc_1132,
 )
 
 
