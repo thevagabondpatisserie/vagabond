@@ -146,6 +146,9 @@ def _gom_vat():
 	la("đơn có thuế gồm trong giá", (po.taxes[0].included_in_print_rate, round(flt(po.net_total))), (1, round(648000 / (1 + muc / 100))))
 	x = sua_don_mua.xem(po.name, po.items[0].name)
 	la("giá điền sẵn đã gồm VAT", (x["gom"], [(o["ten"], o["gia"]) for o in x["hang"]]), (1, [(F, flt(200000 * (1 + muc / 100), 2))]))
+	frappe.db.set_value("Purchase Order", po.name, "currency", "USD", update_modified=False)
+	la("đơn ngoại tệ thì không điền giá tiền đồng", [(o["ten"], o["gia"]) for o in sua_don_mua.xem(po.name, po.items[0].name)["hang"]], [(F, 0)])
+	frappe.db.set_value("Purchase Order", po.name, "currency", "VND", update_modified=False)
 	sua_don_mua.sua(po.name, po.items[0].name, x["hang"][0]["gia"], F, gia_cu=324000, ten_cu=M)
 	po.reload()
 	la("tiền hàng, thuế, tổng", (round(flt(po.net_total)), round(flt(po.total_taxes_and_charges)), round(flt(po.grand_total))),

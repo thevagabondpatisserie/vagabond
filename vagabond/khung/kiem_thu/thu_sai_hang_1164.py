@@ -138,9 +138,11 @@ def _sua_don():
 				("kèm phí cộng ngoài", ax(("On Net Total", "1331", 8, 1), ("Actual", "phí", 0, 0)), "", (1, 205200.0)),
 				("thuế tính chồng dòng trước: không đoán giá", ax(("On Previous Row Total", "1331", 8, 1)), "", (1, 0.0))):
 			r["item_tax_rate"] = rieng
-			with um.patch.object(sd.frappe, "get_doc", lambda *a, **k: _Dm(name="PO-1", supplier="A", items=[r], taxes=thue)):
-				x = sd.xem("PO-1", "R1")
-				la(ten, (x.get("gom"), x["hang"][0]["gia"]), mong)
+			for tien, he in (("VND", 1), (None, 1), ("USD", 0)):
+				with um.patch.object(sd.frappe, "get_doc", lambda *a, **k: _Dm(name="PO-1", supplier="A", company="CT", currency=tien, items=[r], taxes=thue)), \
+						um.patch.object(sd.frappe, "get_cached_value", lambda dt, n, o: "VND", create=True):
+					x = sd.xem("PO-1", "R1")
+					la("%s, đơn %s" % (ten, tien), (x.get("gom"), x["hang"][0]["ten"], x["hang"][0]["gia"]), (mong[0], F, mong[1] * he))
 	la("bỏ tên hàng", (loi, r.vgb_hang_mua, "Hàng đặt" in r.description), ("", "", False))
 
 

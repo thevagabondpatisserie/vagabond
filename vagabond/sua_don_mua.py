@@ -74,6 +74,10 @@ def _dong(d, dong):
 	return r
 
 
+def _ngoai_te(d):
+	return bool(d.get("currency")) and d.currency != frappe.get_cached_value("Company", d.company, "default_currency")
+
+
 def _lua(d, r):
 	"""Tên hàng của đúng nhà cung cấp, đúng cỡ của đơn vị trên dòng."""
 	return [o for o in th.lua_chon([r.item_code]).get(r.item_code) or []
@@ -83,7 +87,8 @@ def _lua(d, r):
 @frappe.whitelist()
 def xem(don, dong):
 	"""Các tên hàng chọn được cho một dòng, giá theo đơn vị của dòng và theo cách đơn ghi giá: giá lần mua
-	trước là giá trước thuế, đơn ghi giá đã gồm VAT thì cộng thuế của món vào (Codex #1159)."""
+	trước là giá trước thuế, đơn ghi giá đã gồm VAT thì cộng thuế của món vào. Đơn ngoại tệ thì
+	giá để 0, màn giữ nguyên giá đang ghi: giá lần mua trước là tiền đồng, cùng luật gia_don_mua (Codex #1159)."""
 	from vagabond.gia_don_mua import gia_gom_thue
 	from vagabond.thue_don_mua import he_so_gom
 
@@ -93,7 +98,7 @@ def xem(don, dong):
 	if vi:
 		frappe.throw(vi)
 	r = _dong(d, dong)
-	he_so = flt(r.conversion_factor) * (he_so_gom(d.get("taxes"), r.get("item_tax_rate")) or 0)
+	he_so = 0 if _ngoai_te(d) else flt(r.conversion_factor) * (he_so_gom(d.get("taxes"), r.get("item_tax_rate")) or 0)
 	return {"gom": int(gia_gom_thue(d.get("taxes"))), "hang": [{"ten": o["ten"], "gia": flt(o["gia"] * he_so, 2), "ngay": o["ngay"],
 		"khac_hang": o["khac_hang"]} for o in _lua(d, r)]}
 
@@ -135,9 +140,10 @@ def sua(don, dong, gia, ten="", gia_cu=None, ten_cu=""):
 		_ghi_don_da_xac_nhan(d)
 	else:
 		d.save()
-	so = lambda v: frappe.utils.fmt_money(v, precision=0)  # noqa: E731
-	d.add_comment("Info", "Sửa dòng %s: giá %s thành %s đ mỗi %s, tên hàng \"%s\" thành \"%s\"."
-		% (r.idx, so(cu), so(moi), r.uom, frappe.utils.escape_html(hang_cu or "không ghi"), frappe.utils.escape_html(ten or "không ghi")))
+	le, dv = (2, d.currency) if _ngoai_te(d) else (0, "đ")
+	so = lambda v: frappe.utils.fmt_money(v, precision=le)  # noqa: E731
+	d.add_comment("Info", "Sửa dòng %s: giá %s thành %s %s mỗi %s, tên hàng \"%s\" thành \"%s\"."
+		% (r.idx, so(cu), so(moi), dv, r.uom, frappe.utils.escape_html(hang_cu or "không ghi"), frappe.utils.escape_html(ten or "không ghi")))
 	return {"ok": 1, "doi": 1, "tong": flt(d.grand_total)}
 
 

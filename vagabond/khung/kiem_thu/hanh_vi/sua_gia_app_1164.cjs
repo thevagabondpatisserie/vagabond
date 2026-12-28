@@ -21,9 +21,9 @@ async function donMua() {
     thue_dong: { chon: '8%', nhan: '8%', tien: 48000, phi: 0, thieu: 0, gom: 0 },
     mon: [{ dong: 'R0', ma: 'DUONG', ten: 'Đường mẫu', hang: '', sl: 1, dvt: 'Kg', gia: 1000, tien: 1000, da_nhan: 0, con_lai: 1, thue: '', kho: 'Kho mẫu' },
       { dong: 'R1', ma: 'TRA', ten: 'Trà F50', hang: M, sl: 2, dvt: 'Kg', gia: 324000, tien: 648000, da_nhan: 0, con_lai: 2, thue: '', kho: 'Kho mẫu' }] });
-  const mo = async khoa => {
+  const mo = async (khoa, gia = 205200) => {
     const m = moApp({ 'vagabond.mua_hang.xem_po': xemPo(khoa), 'vagabond.sua_don_mua.sua': { ok: 1, doi: 1 },
-      'vagabond.sua_don_mua.xem': { gom: 1, hang: [{ ten: M, gia: 324000, ngay: '2026-11-01', khac_hang: 1 }, { ten: F, gia: 205200, ngay: '2026-11-02', khac_hang: 0 }] } });
+      'vagabond.sua_don_mua.xem': { gom: 1, hang: [{ ten: M, gia: 324000, ngay: '2026-11-01', khac_hang: 1 }, { ten: F, gia, ngay: '2026-11-02', khac_hang: 0 }] } });
     m.chay('poXem = "PO-MAU"; go(scrDonMuaXem)'); await nghi();
     return m;
   };
@@ -51,6 +51,14 @@ async function donMua() {
   assert.deepEqual(m.gui('vagabond.sua_don_mua.sua').map(a => [a.gia, a.ten]), [[198500, '']]);
   await bam(m, '[data-sgdong="R1"]'); goLai(m, '5'); await bam(m, '[data-sgthoi]');
   assert.equal(m.gui('vagabond.sua_don_mua.sua').length, 1, 'Thôi thì không gửi');
+  /* Máy chủ không đưa được giá (đơn ngoại tệ): chọn tên thì giữ nguyên giá đang ghi, gửi đúng giá đó. */
+  m = await mo('', 0);
+  await bam(m, '[data-sgdong="R1"]'); await bam(m, '[data-sgten]');
+  assert(/chưa có giá để điền/.test(m.nut('[data-hc="1"]').innerHTML));
+  await bam(m, '[data-hc="1"]');
+  assert.equal(m.o('sgGia')._v, '324.000');
+  await bam(m, '[data-sgluu]');
+  assert.deepEqual(m.gui('vagabond.sua_don_mua.sua').map(a => [a.gia, a.ten]), [[324000, F]]);
   /* Đơn khoá: không có nút, có lý do. */
   m = await mo('Đơn đã có phiếu nhập PN-MAU.');
   assert(!m.nut('[data-sgdong]') && /PN-MAU/.test(m.tl.body.innerHTML));
