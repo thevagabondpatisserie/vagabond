@@ -146,7 +146,7 @@ def _con_bat_loc_thi_con_duong_go():
 		"if (tkCo.length <= 1 && !hsTkChi) return '';" in than)
 	# Cai dang chon phai luon co mat trong hang chip, khong thi bam tat bang gi.
 	dung("cộng thêm cái đang chọn vào hàng chip",
-		"if (hsTkChi && tkCo.indexOf(hsTkChi) < 0) tkCo.push(hsTkChi);" in than)
+		"locTri(hsTkChi).ds.forEach(function (t) { if (tkCo.indexOf(t) < 0) tkCo.push(t); });" in than)
 	dung("nói rõ vì sao danh sách rỗng và bấm đâu để bỏ lọc",
 		"Bấm <b>Mọi tài khoản chi</b> để bỏ lọc." in than)
 	# KHONG tu xoa bo loc: xoa lang le mot lua chon nguoi ta vua bam la kieu
@@ -175,7 +175,7 @@ def _chip_tai_khoan_chi():
 	dung("gửi tk_chi lên máy chủ", "if (hsTkChi) ts.tk_chi = hsTkChi;" in than)
 	dung("máy chủ nhận tham số tk_chi", "loai_cp_thue=None, tk_chi=None):" in s)
 	dung("máy chủ lọc theo tk_chi",
-		'loc_ra = [o for o in loc_ra if (o.get("tk_chi") or "") == tk_chi]' in s)
+		'loc_ra = [o for o in loc_ra if khop_loc(tk_chi, o.get("tk_chi"))]' in s)
 	# Dem chip tren bo CHUA loc. Dua tk_chi vao `loc` cua get_all thi bam mot
 	# chip xong cac chip kia rong het va khong bam lai duoc.
 	dung("máy chủ đếm chip trên bộ chưa lọc", '"tk_chi_co": tk_co,' in s)

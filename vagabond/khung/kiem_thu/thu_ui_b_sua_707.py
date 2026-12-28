@@ -19,6 +19,7 @@ import os
 import re
 import subprocess
 
+from vagabond.khung.kiem_thu import loc_gon_ma
 from vagabond.khung.kiem_thu.nen import ca, gia_lap, la
 
 GOI = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -217,7 +218,7 @@ def _tang_qua_chip_tt_v708():
 	la("ds_dot trả chip_tt cả khi chưa có đợt, và ten_tt_ngan từng đợt",
 		d.count('"chip_tt": chip_tt_dot(') == 2 and 'd["ten_tt_ngan"] = TEN_NGAN_TT_DOT.get(' in d, True)
 	src = _doc(BEP, "34-crm-tang-qua.js")
-	ma = ("var h=function(s){return String(s==null?'':s)};" + [x for x in src.splitlines() if x.startswith("var TQ_MAU_TT_DOT")][0] +
+	ma = (loc_gon_ma.ma() + "var h=function(s){return String(s==null?'':s)};" + [x for x in src.splitlines() if x.startswith("var TQ_MAU_TT_DOT")][0] +
 		"".join(_ham_js(src, t) for t in ("tqLocDot", "tqChipTtDot")) +
 		"var ds=[{name:'A',trang_thai_dot:'Dang chay',ten_tt_ngan:'Đang chạy'},{name:'B',trang_thai_dot:'Nhap',ten_tt_ngan:'Nháp'},{name:'C',ten_tt_ngan:'Nháp'}];" +
 		"process.stdout.write(JSON.stringify({chay:tqLocDot(ds,'Dang chay').map(function(x){return x.name})," +

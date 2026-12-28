@@ -538,7 +538,7 @@ function zrLoc(rows, loc, hn, bo) {
   return (rows || []).filter(function (r) {
     if (loc.tim && !vgbKhop([r.ten, r.phong_ban], loc.tim)) return false;
     if (bo !== 'tt' && !locKhop(loc.tt, r.tt)) return false;
-    if (bo !== 'bp' && !locKhop(loc.bp, r.bo_phan || [])) return false;
+    if (bo !== 'bp' && !locQua(loc.bp, function (k) { return (r.bo_phan || []).indexOf(k) >= 0; })) return false;
     if (bo !== 'ngay' && loc.ngay) {
       var c = zrCachNgay(r.luc_noi, hn);
       if (c == null || c >= +loc.ngay || c < 0) return false;

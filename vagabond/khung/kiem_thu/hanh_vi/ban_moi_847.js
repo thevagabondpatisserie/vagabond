@@ -52,6 +52,7 @@ function moi(o) {
   c.scrHome = function scrHome() {};
   if (o.trangChu) c.S.stack = [c.scrHome];
   vm.createContext(c);
+  require('./loc_gon_that.js')(c);
   vm.runInContext(fs.readFileSync(TEP, 'utf8'), c);
   c.nav = nav; c.ss = ss; c.ls = ls; c.goi = goi; c.diToi = diToi; c.goc = goc;
   return c;
@@ -194,6 +195,7 @@ function thuTu(vh) { return vh.children.map(function (x) { return x.getAttribute
   var st = { diToi: [] };
   var cst = { h: t.h, go: function (f) { st.diToi.push(f.name); }, scrBmCacBan: function scrBmCacBan() {}, Object: Object };
   vm.createContext(cst);
+  require('./loc_gon_that.js')(cst);
   vm.runInContext(fs.readFileSync(path.join(path.dirname(TEP), '50-so-tay.js'), 'utf8'), cst);
   cst.stS.d = { chuong: [{ ma: 'c1', ten: 'Chương giả', muc: [] }] };
   var ds = new dg.ElementGia('div');

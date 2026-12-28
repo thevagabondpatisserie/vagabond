@@ -10,6 +10,7 @@ import os
 import subprocess
 import unittest.mock as um
 
+from vagabond.khung.kiem_thu import loc_gon_ma
 from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
 
 frappe = gia_lap()
@@ -157,7 +158,7 @@ def _js():
 	def ham(nguon, ten):
 		i = nguon.index("function %s(" % ten)
 		return nguon[i:nguon.index("\n}", i) + 2]
-	js = "\n".join([ham(nen, "vgbChuan"), ham(nen, "vgbKhop"), ham(gom, "khmLoc")]) + """
+	js = loc_gon_ma.ma() + "\n".join([ham(nen, "vgbChuan"), ham(nen, "vgbKhop"), ham(gom, "khmLoc")]) + """
 var ra = [vgbKhop(['Kem sữa béo', 'MON00001'], 'bien xanh'), vgbKhop(['Kem sữa béo', 'MON00001'], 'kem')];
 vgbKhop.hang = { MON00001: 'Biển Xanh' };
 ra.push(vgbKhop(['Kem sữa béo', 'MON00001'], 'kem bien xanh'), vgbKhop(['Bột', 'MON00002', null], 'bien xanh'),

@@ -332,7 +332,8 @@ def _bc17_khong_loc():
 	la("BC17 không gửi chip nguồn, phương thức", (kq["nguon_loc"], kq["pt_loc"]), ([], []))
 	# Đối chứng: BC05 vẫn lọc như cũ, nên phép giả đọc đơn thật sự ghi được tham số.
 	kq, hoi = _chay_bc("BC05", diem="TCV", nguon="Grab", pt="Tiền mặt")
-	la("BC05 vẫn lọc", hoi, [("TCV", "Grab", "Tiền mặt")])
+	# Lượt đọc thứ hai (v1169) chỉ để lấy đủ chip nguồn, phương thức của kỳ khi đang lọc.
+	la("BC05 vẫn lọc", hoi, [("TCV", "Grab", "Tiền mặt"), ("TCV", None, None)])
 	la("BC05 không cờ ẩn lọc", kq.get("khong_loc"), 0)
 
 

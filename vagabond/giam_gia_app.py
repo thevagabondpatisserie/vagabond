@@ -235,7 +235,7 @@ def danh_sach(trang_thai="", kenh="", khoang="", tim="", trang=1):
 	kiem_doc_o("GIAMGIA", lambda: _kiem_xem())
 	hn = _b()._hom_nay()
 	tt = "(case when k.den_ngay < %%(hn)s and k.trang_thai='%s' then '%s' when k.den_ngay < %%(hn)s and k.trang_thai='%s' then '%s' else k.trang_thai end)" % (T.TT_DA, T.TT_XONG, T.TT_CAI, T.TT_LO)
-	dk, gt = {}, {"hn": hn, "kenh": kenh, "d30": hn - timedelta(days=30), "d90": hn - timedelta(days=90)}
+	dk, gt = {}, {"hn": hn, "tt": trang_thai, "kenh": kenh, "d30": hn - timedelta(days=30), "d90": hn - timedelta(days=90)}
 	m, v = dk_sql(tt, trang_thai, T.TRANG_THAI, "tt")
 	if m:
 		dk["tt"], gt["tt"] = m, v
