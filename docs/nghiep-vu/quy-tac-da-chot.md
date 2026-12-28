@@ -434,6 +434,6 @@
 - Đơn sỉ chờ khách đồng ý ngày mới, hoặc bị rút phiếu thu, thì vận đơn tạm dừng, đủ điều kiện lại thì tự mở để phân công lại. Có hoá đơn mà vận đơn bị huỷ thì đơn vẫn Cần phân công.
 - Vận đơn đơn sỉ không thu tiền hộ: tiền theo công nợ. Ca chốt `thu_si_van_don_1102` (khung và bench).
 
-## Kết quả rà hiện trong từng hồ sơ thanh toán; đồ ăn, dịch vụ không cần phiếu nhập (anh Việt 28/12/2026, v1133)
+## Kết quả rà hiện trong từng hồ sơ thanh toán; đồ ăn, dịch vụ không cần phiếu nhập (anh Việt 28/12/2026, v1134)
 - Giám đốc mở từng hồ sơ đang chờ mình duyệt thì thấy kết quả rà (Nên duyệt, Cần xem, Chưa nên duyệt) và lý do, cùng một phép rà với màn Rà hồ sơ chờ duyệt (`ra_app.mot`, `ra_app.ds`). Chỉ nhắc, không chặn nút Giám đốc duyệt.
 - Đồ ăn, sửa chữa, in ấn, dịch vụ mua về dùng ngay, ghi thẳng chi phí thì không có phiếu nhập kho. Không màn nào nhắc thiếu phiếu nhập cho các hoá đơn này. Chỉ hàng còn treo ở tài khoản chờ phiếu nhập mới được nhắc (`lo_chi._nhap_cua`).
