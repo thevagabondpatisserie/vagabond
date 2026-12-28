@@ -106,6 +106,7 @@ def _hai_duong():
 	thu("kênh từ chối: đi Zalo", (1, "Da gui"), dong={"trang_thai": "Lỗi"})
 	thu("bị chặn trước lúc gửi: đi Zalo", (1, "Da gui"), dong={"trang_thai": "Đã nhận", "chieu": "Nội bộ"})
 	thu("nhóm chat: máy không gửi vào nhóm nên đi Zalo", (1, "Da gui"), ht={"ma_khach_kenh": "pzl_g_1"})
+	thu("v1144 chat Zalo riêng: máy không gửi vào đó nên đi Zalo", (1, "Da gui"), ht={"kenh": "zalo_rieng", "chu_rieng": "chu@thu.vn"})
 	thu("đơn chat đã huỷ: không gửi", (0, ""), don={"huy_luc": GIO})
 	thu("huỷ khi chat tắt", (0, ""), tin=tat, don={"huy_luc": GIO})
 	thu("huỷ khi chat lỗi", (0, ""), don={"huy_luc": GIO}, dong={"trang_thai": "Lỗi"})

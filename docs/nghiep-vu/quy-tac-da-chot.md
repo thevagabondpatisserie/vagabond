@@ -309,9 +309,18 @@
 - Nhà cung cấp xem chủ yếu trên laptop: màn của cổng chụp soát ở 1366 trước, rồi 390.
 
 ## Chat tư vấn khách: Zalo cá nhân của tiệm (anh Việt chọn 26/12/2026, v1066)
-- Giữ Pancake làm cầu nối nhận Zalo cá nhân. Chỉ nối số Zalo của tiệm, không nối Zalo riêng của Sales; khách nhắn Zalo riêng của Sales thì mời nhắn qua số tiệm.
+- Giữ Pancake làm cầu nối nhận Zalo cá nhân. Chỉ nối số Zalo của tiệm, không nối Zalo riêng của Sales (ngoại lệ 28/12/2026 ở mục dưới); khách nhắn Zalo riêng của Sales thì mời nhắn qua số tiệm.
 - Nhóm chat của số Zalo tiệm cũng vào app (anh Việt chốt 26/12/2026 23:35, v1082, thay luật bỏ nhóm của v1066). Tin mang tên người nhắn; máy không tự gửi vào nhóm; nhóm không nối hồ sơ khách. Một nguồn: `pancake_tin_thuan.la_nhom`.
 - Bỏ nhân viên đang làm nhắn riêng; người hay nhóm Sales bấm Không phải khách thì thôi nhận. Khuôn lạ không rõ người hay nhóm thì bỏ (`bo_hoi_thoai`).
+
+## Zalo riêng của một nhân viên: chỉ chủ số Zalo xem được (anh Việt chốt 28/12/2026, v1152)
+- Ngoại lệ của luật 26/12 "chỉ nối số Zalo của tiệm": nối số Zalo riêng đang chăm khách quen, nội dung chat chỉ chủ số Zalo xem được trên đúng tài khoản
+  của mình. Sales khác, quản lý, quản trị không xem được ở app, Desk, API, báo cáo; quản trị đăng nhập hộ cũng không.
+- Một nguồn khoá: `vagabond/chat_rieng.py`. Cửa mới nào nhận mã hội thoại hay mã tin phải gọi `hop_thu_khach._kiem(ht)` hoặc `chat_rieng.kiem_tin(tin)`; truy vấn
+  mới đọc hội thoại, tin nhắn cho nhiều người xem phải bỏ kênh `zalo_rieng`. Nội dung lưu dạng mã hoá, chỉ mở bằng `chat_rieng.mo_dong`, `mo_chu`.
+- Trợ lý, gợi ý, học câu mẫu, tin tự động, cơ hội không chạm vào chat riêng. Nhóm chat của số này cũng vào app, và chuông có, chỉ rung máy của chủ, không xét ca (anh Việt chốt thêm cùng ngày).
+- Đơn và hồ sơ khách dùng chung, nội dung chat thì không. Đổi chủ thì chat cũ vẫn thuộc chủ cũ.
+- Ca chốt: `thu_chat_rieng_1144` (khung và bench).
 
 ## Phiếu máy xin chuyển nguyên liệu chỉ có món Kho tổng đang có (anh Việt chọn trên thẻ 26/12/2026, v1069)
 - Phiếu theo kế hoạch sản xuất (lịch 00:15 và nút Xin chuyển nguyên liệu) chỉ xin phần Kho tổng 307 đang có. Kho còn hàng dưới mã

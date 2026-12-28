@@ -95,7 +95,7 @@ def tin_chat(vd, bay_gio):
 	"huy" đơn chat đã huỷ hay còn Tạm, "da_gui" đã tới khách, "chua_ro" không biết. Gọi SAU khi khoá Vận đơn."""
 	import frappe
 
-	from vagabond import hop_thu_don, hop_thu_khach as hop_thu, tin_tu_dong
+	from vagabond import chat_rieng, hop_thu_don, hop_thu_khach as hop_thu, tin_tu_dong
 
 	d = tin_tu_dong.don_cua_van_don(vd)
 	if not d:
@@ -120,8 +120,8 @@ def tin_chat(vd, bay_gio):
 	if co:
 		return ""  # kênh từ chối (Lỗi) hay bị chặn trước lúc gửi (dòng Nội bộ): lưới chat không tự gửi lại
 	kenh = frappe.db.get_value(hop_thu.DT_HT, d.hoi_thoai, "ma_khach_kenh")
-	if kenh is None or hop_thu.P.la_nhom(kenh):
-		return ""  # hội thoại không còn, hay nhóm chat: máy không tự gửi vào đó
+	if kenh is None or hop_thu.P.la_nhom(kenh) or chat_rieng.chu_cua(d.hoi_thoai) is not None:
+		return ""  # hội thoại không còn, nhóm chat, hay Zalo riêng (v1144): máy không tự gửi vào đó
 	return "cho"
 
 

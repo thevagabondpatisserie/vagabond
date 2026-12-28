@@ -12,6 +12,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1152
+- Madeleine: Zalo riêng, chỉ bạn xem được
+- Madeleine: bật Zalo riêng cho một người
+- Madeleine: tin nhắn Zalo cá nhân của tiệm
+- Madeleine: bật kênh Zalo cá nhân của tiệm
+Mới: Zalo riêng của một nhân viên vào Madeleine, chỉ đúng tài khoản của người đó xem được. Đơn và hồ sơ khách vẫn dùng chung. | Madeleine: Zalo riêng, chỉ bạn xem được
+Việc Sales / Quầy: Ai được nối Zalo riêng thì bấm Không phải khách cho người nhà, bạn bè, nhóm riêng để tin riêng không vào app. | Madeleine: Zalo riêng, chỉ bạn xem được
+
 ## v1151
 - Madeleine: gửi form đặt bánh để khách tự điền
 Mới: Khách mở link form là vào trang đặt bánh như trên web, bánh Sales chọn sẵn. Khách gửi xong, Sales bấm Xác nhận đơn thì khách mới được mời thanh toán. | Madeleine: gửi form đặt bánh để khách tự điền

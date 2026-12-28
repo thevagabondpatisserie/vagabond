@@ -9,6 +9,9 @@
 - ngoài khung giờ thì không rung, sáng ra rung một lần cho mọi khách nhắn ban đêm;
 - mỗi người tắt riêng được loại này ở Cài đặt, Thông báo trên điện thoại.
 Không ghi tên khách hay nội dung tin lên thông báo: màn khoá ai cũng đọc được.
+
+v1144 Zalo riêng (anh Việt 28/12/2026: "cho chuông luôn em"): một thông báo khác, cùng cách tính, CHỈ gửi tới chủ số Zalo, không xét ca
+vì không ai trả lời thay được. Người khác không nhận, thông báo Chat khách chung không đếm chat riêng.
 """
 
 import datetime
@@ -19,10 +22,12 @@ GIO_TU, GIO_DEN = 7, 22
 CA_TOI_DA_GIO = 16
 DUONG = "/chat-tu-van-khach"
 TAG = "chat-khach"
+TAG_RIENG = "chat-rieng"
 VAI = "Sales User"
 DANG_LAM = ("Vào ca", "Vào lại")
 KHOA_TAT = "vgb_chuong_chat_tat"
 KHOA_LAN_CUOI = "vgb_chuong_chat_lan_cuoi"
+KHOA_RIENG = "vgb_chuong_rieng_lan_cuoi:"
 
 
 # ------------------------------------------------------------------ THUẦN
@@ -46,9 +51,11 @@ def nen_rung(cho_tu, lan_cuoi, bay_gio):
 	return True, len(qua), lau
 
 
-def chu(so, lau):
+def chu(so, lau, rieng=False):
 	"""THUẦN: (tiêu đề, thân) của thông báo."""
 	cho = "%d phút" % lau if lau < 60 else "%d giờ" % (lau // 60)
+	if rieng:
+		return "Zalo riêng", "%d cuộc chat đang chờ trả lời, lâu nhất %s." % (so, cho)
 	return "Madeleine", "%d khách đang chờ trả lời, lâu nhất %s." % (so, cho)
 
 
@@ -74,23 +81,24 @@ import frappe
 from frappe.utils import cint, get_datetime, now_datetime
 
 
-def _cho_tu(bay_gio, chi_ht=None):
+def _cho_tu(bay_gio, chi_ht=None, chu_rieng=None):
 	"""Mỗi hội thoại đang chờ trả lời, còn trong giờ được nhắn: lúc tin khách đầu tiên sau lần trả lời cuối VÀO hệ thống.
+	chu_rieng: chỉ đếm chat Zalo riêng của đúng người này. Không truyền thì KHÔNG đếm chat riêng: chuông chung rung máy mọi Sales trong ca.
 	chi_ht: chỉ xét các hội thoại này (ca kiểm trên bench)."""
 	from vagabond import hop_thu_khach as H
 
 	c = H.cd()
-	kenh = [k for k in H.O_KENH if H.nhan_bat(c, k)] if cint(c.get("bat")) else []
+	kenh = [k for k in H.O_KENH if (k == H.P.RIENG) == bool(chu_rieng) and H.nhan_bat(c, k)] if cint(c.get("bat")) else []
 	if not kenh:
 		return []
-	loc = " and h.name in %(chi)s" if chi_ht else ""
+	loc = (" and h.name in %(chi)s" if chi_ht else "") + (" and h.chu_rieng = %(chu)s" if chu_rieng else "")
 	return [get_datetime(r[0]) for r in frappe.db.sql("""select min(m.creation) from `tabVagabond Hoi Thoai` h
 		join `tabVagabond Tin Nhan` m on m.hoi_thoai = h.name and m.chieu = 'Vào'
 		where """ + H.t.DK_CHUA_DOC + """ and ifnull(h.luu_tru, 0) = 0 and h.kenh in %(kenh)s and h.han_nhan > %(nay)s
 			and h.khach_nhan_cuoi > %(tu)s
 			and m.luc > ifnull((select max(r.luc) from `tabVagabond Tin Nhan` r where r.hoi_thoai = h.name
 				and r.chieu = 'Ra' and r.trang_thai in ('Đã gửi', 'Đang gửi')), '2000-01-01')
-			""" + loc + " group by h.name", {"kenh": tuple(kenh), "chi": tuple(chi_ht or ()), "nay": bay_gio, "tu": bay_gio - datetime.timedelta(hours=24)}) if r[0]]
+			""" + loc + " group by h.name", {"kenh": tuple(kenh), "chi": tuple(chi_ht or ()), "chu": chu_rieng, "nay": bay_gio, "tu": bay_gio - datetime.timedelta(hours=24)}) if r[0]]
 
 
 def _sales(chi=None):
@@ -112,16 +120,40 @@ def _da_tat(u):
 	return cint(frappe.defaults.get_user_default(KHOA_TAT, u))
 
 
+def _den_luc(khoa, cho_tu, bay_gio):
+	"""(số cuộc chờ, chờ lâu nhất) khi tới lúc rung, None khi chưa. Ghi mốc rung TRƯỚC khi gửi: gửi lỗi thì chờ nhịp sau, không rung dồn."""
+	cu = frappe.cache.get_value(khoa)
+	rung, so, lau = nen_rung(cho_tu, get_datetime(cu) if cu else None, bay_gio)
+	if not rung:
+		return None
+	frappe.cache.set_value(khoa, str(bay_gio))
+	return so, lau
+
+
 def quet():
-	"""Lịch mỗi phút. Ghi mốc rung TRƯỚC khi gửi: gửi lỗi thì chờ nhịp sau, không rung dồn."""
+	"""Lịch mỗi phút: chuông chung cho Sales, rồi chuông riêng cho chủ Zalo riêng."""
+	bay_gio = now_datetime()
+	return _quet_chung(bay_gio) + _quet_rieng(bay_gio)
+
+
+def _quet_rieng(bay_gio):
+	"""Chuông của Zalo riêng: chỉ chủ đang khai ở Kết nối kênh, còn mở được Chat tư vấn khách, chưa tắt công tắc Chat khách."""
+	from vagabond import chat_rieng, hop_thu_khach as H, thong_bao
+
+	chu_so = H.cd().get("zcr_chu")
+	if not chu_so or not chat_rieng.lam_chu_duoc(chu_so) or _da_tat(chu_so):
+		return 0
+	r = _den_luc(KHOA_RIENG + chu_so, _cho_tu(bay_gio, chu_rieng=chu_so), bay_gio)
+	return (thong_bao.gui(chu_so, *chu(*r, rieng=True), DUONG, TAG_RIENG) or {}).get("gui", 0) if r else 0
+
+
+def _quet_chung(bay_gio):
 	from vagabond import thong_bao
 
-	bay_gio = now_datetime()
-	cu = frappe.cache.get_value(KHOA_LAN_CUOI)
-	rung, so, lau = nen_rung(_cho_tu(bay_gio), get_datetime(cu) if cu else None, bay_gio)
-	if not rung:
+	r = _den_luc(KHOA_LAN_CUOI, _cho_tu(bay_gio), bay_gio)
+	if not r:
 		return 0
-	frappe.cache.set_value(KHOA_LAN_CUOI, str(bay_gio))
+	so, lau = r
 	sales = _sales()
 	tieu_de, than = chu(so, lau)
 	n = 0
@@ -130,17 +162,24 @@ def quet():
 	return n
 
 
+def _duoc_nhan():
+	"""Người đang đăng nhập có nhận loại thông báo này không: vai Sales, hoặc chủ Zalo riêng chỉ có vai Sales Manager."""
+	from vagabond import chat_rieng, hop_thu_khach as H
+
+	return VAI in frappe.get_roles() or chat_rieng.la_chu(H.cd())
+
+
 @frappe.whitelist()
 def cua_toi():
 	"""Công tắc Chat khách của chính người đang đăng nhập. la_sales = 0 thì màn không vẽ công tắc."""
-	return {"la_sales": 1 if VAI in frappe.get_roles() else 0, "bat": 0 if _da_tat(frappe.session.user) else 1,
+	return {"la_sales": 1 if _duoc_nhan() else 0, "bat": 0 if _da_tat(frappe.session.user) else 1,
 		"cho_phut": CHO_PHUT, "gian_phut": GIAN_PHUT, "gio_tu": GIO_TU, "gio_den": GIO_DEN}
 
 
 @frappe.whitelist(methods=["POST"])
 def dat(bat=1):
 	"""Tắt, bật chuông Chat khách cho chính mình."""
-	if VAI not in frappe.get_roles():
+	if not _duoc_nhan():
 		frappe.throw("Thông báo Chat khách chỉ dành cho vai Sales.", frappe.PermissionError)
 	frappe.defaults.set_user_default(KHOA_TAT, "0" if cint(bat) else "1", user=frappe.session.user)
 	return cua_toi()

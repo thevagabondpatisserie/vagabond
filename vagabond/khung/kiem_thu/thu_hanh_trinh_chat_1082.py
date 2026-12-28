@@ -306,7 +306,7 @@ def _sua_tam():
 			hoi.append(tam)
 			return [("dia_chi", "THIEU")]
 		d = Doi(name="DHT-1", tam=tam, tong=1, modified="x", ma_don="90001", don_pancake="90001", as_dict=lambda: {})
-		with um.patch.object(sd.hop_thu, "_kiem", lambda: None), um.patch.object(sd, "_don_goc", lambda ma: (ma, "")), um.patch.object(sd, "_doc", lambda ma, khoa=False: (d, _p())), \
+		with um.patch.object(sd.hop_thu, "_kiem", lambda *a, **k: None), um.patch.object(sd, "_don_goc", lambda ma: (ma, "")), um.patch.object(sd, "_doc", lambda ma, khoa=False: (d, _p())), \
 				um.patch.object(sd, "_kiem_mo", lambda *a, **k: ("PANCAKE", {})), um.patch.object(sd, "_p_moi", lambda *a: (_p(), [])), um.patch.object(sd, "_da_tra", lambda *a: 0), \
 				um.patch.object(sd.S, "nguon", lambda x: "PANCAKE"), um.patch.object(sd, "_ten_sales", lambda: {}), um.patch.object(sd.D, "_ten_cua_hang", lambda: {}), \
 				um.patch.object(sd.D, "_thieu_nhap", thieu):
