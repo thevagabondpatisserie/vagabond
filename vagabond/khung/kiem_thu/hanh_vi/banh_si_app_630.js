@@ -138,6 +138,10 @@ function dungMoi(vai) {
   that.window = that;
   require('./loc_gon_that.js')(that);
   vm.runInNewContext(HAM, that, { filename: 'ham-nen.js' });
+  var quyen = doc('02-trang-chu.js');
+  vm.runInNewContext("var TC_QUYEN = {user:null,ma:{},trang_thai:'cho',luot:0};\n" +
+    ['qvHieuLuc','qvCo','qvBaoChan','qvChan','qvLoi','qvGhi','tcCo','tcCuaQuyen'].map(function (ten) { return layHam(quyen, ten); }).join('\n'),
+    that, { filename: '02-trang-chu.js:quyen-that' });
   vm.runInNewContext(MAN, that, { filename: '64-banh-si.js' });
   return { g: that, tai: tai, khung: khung, goi: goi, toast: toastDs, dieuHuong: dieuHuong, kho: kho };
 }
@@ -652,6 +656,22 @@ async function moGia() {
       m = await moCt('SO-1');
       dung('giao rồi: hết nút đổi', !q(m.khung, '[data-bsidiachi]') && chu(the()).indexOf('Người Giao') >= 0);
     } finally { delete o.giao; delete o.van_don; delete TRA['vagabond.van_don.danh_sach']; delete TRA['vagabond.banh_si.xep_lich']; }
+  });
+
+  await ca('cửa quyền thật: bỏ BGSI chặn trước API, thêm BGSI chỉ mở đọc', async function () {
+    var m = dungMoi([]), cu = GS_SUA;
+    m.g.S.user = 'thu-quyen@example.invalid';
+    m.g.TC_QUYEN = { user: m.g.S.user, ma: {}, trang_thai: 'xong', hieu_luc: 1, luot: 0 };
+    await m.g.scrBangGiaSi('');
+    dung('cửa thật chặn trước khi gọi máy chủ', m.goi.length === 0);
+    dung('có lối về trang chủ', !!q(m.khung, '[data-qvhome]'));
+    m.g.TC_QUYEN.ma.BGSI = true;
+    try {
+      GS_SUA = 0;
+      await m.g.scrBangGiaSi('');
+      dung('đọc bảng qua cửa thật', m.goi.some(function (r) { return r.duong === 'vagabond.gia_si.ds_bang'; }));
+      dung('không mở tạo bảng', !q(m.khung, '[data-gsmoi]'));
+    } finally { GS_SUA = cu; }
   });
 
   console.log('v630 Bánh sỉ app: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');

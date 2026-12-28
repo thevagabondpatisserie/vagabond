@@ -454,8 +454,10 @@ def _mon_ban(ds_ma=None):
 @frappe.whitelist()
 def ds_bang():
 	"""Các bảng giá sỉ, số món, số quán đang gán, quyền sửa của người xem."""
-	_kiem_xem()
-	dam_bao()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("BGSI", _kiem_xem)
+	if set(QUYEN_XEM_BANG) & _vai():
+		dam_bao()
 	rows = frappe.get_all(DT_BANG, fields=["name", "kieu", "cho_quan_moi", "la_muc_san", "ap_tu", "tat", "muc_2",
 		"muc_3", "modified", "modified_by"], order_by="cho_quan_moi desc, la_muc_san asc, name asc", limit_page_length=0)
 	dem = {r[0]: r[1] for r in frappe.db.sql("""select parent, count(*) from `tab%s` where parenttype=%%s
@@ -482,7 +484,8 @@ def ds_bang_chon():
 def xem_bang(ten):
 	"""Một bảng: mọi món bán kèm giá đang có trong bảng (trống là chưa có),
 	cùng giá bảng quán mới để so."""
-	_kiem_xem()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("BGSI", _kiem_xem)
 	b = frappe.get_doc(DT_BANG, ten)
 	dang = {r.mon: r for r in b.dong}
 	moi = bang_quan_moi()
@@ -622,6 +625,8 @@ COT_EXCEL = ("Mã món", "Tên món", "Nhóm", "Giá mức 1", "Giá mức 2", "
 @frappe.whitelist()
 def xuat_excel_bang(ten):
 	"""Tải Excel một bảng: mọi món bán, điền giá rồi nạp lại."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("BGSI", lambda: None)
 	import base64
 
 	from frappe.utils.xlsxutils import make_xlsx

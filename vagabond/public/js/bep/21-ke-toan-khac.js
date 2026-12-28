@@ -13,6 +13,7 @@
 var tsChip = null, tsTim = '', tsNhom = null;
 
 async function scrTaiSan() {
+  if (qvChan('TS', 'Tài sản')) return;
   frame('Tài sản', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc sổ tài sản...</div></div>');
   var kq;
   var ts = {};
@@ -20,7 +21,7 @@ async function scrTaiSan() {
   if (tsTim) ts.tu_khoa = tsTim;
   if (tsNhom) ts.nhom = tsNhom;
   try { kq = await api('vagabond.tai_san.danh_sach', ts); }
-  catch (e) { frame('Tài sản', '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || 'Không tải được') + '</div></div>'); return; }
+  catch (e) { if (qvLoi(e, 'Tài sản')) return; frame('Tài sản', '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || 'Không tải được') + '</div></div>'); return; }
   var rows = kq.rows || [], dem = kq.dem || {};
 
   var html = '';

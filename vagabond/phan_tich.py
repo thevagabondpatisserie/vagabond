@@ -1154,11 +1154,16 @@ def bang_sang(tab="can_giao", bo_phan="", ky=""):
 
 	Chỉ ĐỌC. Lọc theo vai ở máy chủ trước khi trả về.
 	"""
-	_kiem_quyen()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("BCSANG", _kiem_quyen)
+	return _doc_bang_sang(tab, bo_phan, ky)
+
+
+def _doc_bang_sang(tab="can_giao", bo_phan="", ky=""):
 	vai = _vai()
 	hom_nay = _hom_nay()
 	b = _doc_bang()
-	if b is None:
+	if b is None and vai & QUYEN_BANG_SANG:
 		_xep_dung()
 	duoc = bo_phan_duoc_xem(vai)
 	viec = _viec_bang_sang()
@@ -1231,9 +1236,13 @@ def bang_sang(tab="can_giao", bo_phan="", ky=""):
 @frappe.whitelist()
 def dem_trang_chu():
 	"""Hai con số cho ô trên trang chủ. Không có quyền thì trả 0, không ném lỗi."""
+	from vagabond.quyen_vao import doc_chinh_sach_hieu_luc, duoc_vao
+	cs = doc_chinh_sach_hieu_luc()
+	if cs and "BCSANG" in cs.get("pham_vi", ()) and duoc_vao("BCSANG") is False:
+		return {"can_giao": 0, "tre": 0, "co_quyen": 0}
 	if not (_vai() & QUYEN_BANG_SANG):
 		return {"can_giao": 0, "tre": 0, "co_quyen": 0}
-	kq = bang_sang()
+	kq = _doc_bang_sang()
 	return {"can_giao": kq["dem_tong"]["can_giao"], "tre": kq["dem_tong"]["tre"], "dang_dung": kq["dang_dung"], "co_quyen": 1}
 
 
@@ -1293,6 +1302,8 @@ def _nha_khoa(ten):
 def nguoi_de_giao(khoa):
 	"""Danh sách người để chọn khi giao: người máy gợi ý trước, rồi mọi tài
 	khoản nội bộ đang bật (ô chọn có tìm, không bao giờ ô gõ tay)."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('BCSANG', lambda: _kiem_quyen())
 	_kiem_quyen()
 	x = _tim_nhan_dinh(khoa)
 	from vagabond import giao_viec
