@@ -124,6 +124,24 @@ def _khach_cu():
 	la("cờ", [r.get("khach_cu") for r in rows], [1, 0, 1, None])
 
 
+@ca("v1168 dòng để trống ô đang lọc: loại trừ thì vẫn còn trên màn, chọn đích danh thì không hiện")
+def _giu_dong_trong():
+	r = subprocess.run(["node", os.path.join(_DAY, "hanh_vi", "loai_tru_1168.js")], capture_output=True, text=True, timeout=60)
+	if r.returncode:
+		raise AssertionError(r.stderr[-800:])
+	k = json.loads(r.stdout)
+	la("Chuyển hồ sơ: người chưa có ngày gia nhập khi loại trừ thâm niên", k.pop("tham_nien"), [["thieu", "lau"], ["thieu"], ["moi"], ["moi", "lau"]])
+	dung("đủ màn", len(k) >= 15)
+	for man, so in k.items():
+		la(man + ": tất cả, trừ một, trừ hết, chọn một, chọn hết", so, [1, 1, 1, 0, 0])
+	loi = []
+	for ten in sorted(os.listdir(_BEP)):
+		if ten.endswith(".js"):
+			s = open(os.path.join(_BEP, ten), encoding="utf-8").read()
+			loi += [ten + ": " + x for x in re.findall(r"(?:null|!\w[\w.]*) \|\| !loc(?:Khop|Qua)\([^\n]{0,40}", s)]
+	la("ô trống bị loại trước khi tới phép lọc chung", loi, [])
+
+
 @ca("v1168 mọi màn khai chọn nhiều thì không còn so bằng dấu bằng với biến lọc đó")
 def _khong_so_bang():
 	loi = []

@@ -24,7 +24,7 @@ function chsLoc(dong, loc, homNay, bo) {
     if (bo !== 'bp' && !locKhop(loc.bp, r.bo_phan_ipos)) return false;
     if (bo !== 'nam' && loc.nam) {
       var n = chsNam(r.ngay_vao, homNay);
-      if (n == null || !locKhop(loc.nam, n < 1 ? '1' : n < 3 ? '3' : '9')) return false;
+      if (!locKhop(loc.nam, n == null ? '' : n < 1 ? '1' : n < 3 ? '3' : '9')) return false;
     }
     if (loc.tim && !vgbKhop([r.ho_ten, r.email, r.ma_ipos, r.bo_phan_ipos], loc.tim)) return false;
     return true;
