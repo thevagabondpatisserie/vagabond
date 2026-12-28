@@ -381,6 +381,8 @@ def _tu_pancake(o):
 	return {
 		"khach": (o.get("bill_full_name") or sa.get("full_name") or "").strip(),
 		"sdt": (o.get("bill_phone_number") or sa.get("phone_number") or "").strip(),
+		# Số người đặt đúng như đơn gốc, trống là đơn không ghi. Ô sdt ở trên có lúc là số người nhận.
+		"sdt_dat": (o.get("bill_phone_number") or "").strip(),
 		"nguoi_nhan": (sa.get("full_name") or "").strip(),
 		"sdt_nhan": (sa.get("phone_number") or "").strip(),
 		"tag_gio": gio,
@@ -761,7 +763,7 @@ def _o_tien(o):
 def _giu_truong_thieu(o, moi, co_si):
 	"""Thiếu khoá trong phản hồi khác với giá trị rỗng do khách xoá."""
 	sa = o.get("shipping_address") or {}
-	nguon = {"khach": "bill_full_name", "sdt": "bill_phone_number",
+	nguon = {"khach": "bill_full_name", "sdt": "bill_phone_number", "sdt_dat": "bill_phone_number",
 		"ghi_chu": "note", "ghi_chu_in": "note_print", "gio_giao": "estimate_delivery_date"}
 	for dich, goc in nguon.items():
 		if goc not in o:

@@ -10,6 +10,7 @@ import datetime as dt
 import json
 import os
 import subprocess
+import sys
 import types
 import unittest.mock as um
 
@@ -33,7 +34,7 @@ class D(dict):
 
 def _vd(**k):
 	return D({"name": "VD-1", "trang_thai": "Chờ giao", "kenh": "Shipper nội bộ", "ma_don": "VGB2612E0042", "ngay_giao": MAI,
-		"tag_gio": "14h - 16h", "dia_chi": "12 Đường Mẫu, Phường Thử", "creation": dt.datetime(2026, 12, 27, 9), "sdt": "0900000001",
+		"tag_gio": "14h - 16h", "dia_chi": "12 Đường Mẫu, Phường Thử", "creation": dt.datetime(2026, 12, 27, 9), "sdt": "0900000001", "sdt_dat": "0900000001",
 		"khach": "Khách Thử", "ma_theo_doi": MA}, **k)
 
 
@@ -90,6 +91,39 @@ def _khong_hai_tin():
 		with Moi(_vd(**xep)) as m:
 			m.du_lieu = json.dumps({"khung_gio": khung})
 			la("khung của đơn chat %r" % khung, (G.gui("VD-1", luc, True, ""), len(m.gui_chat)), nen)
+
+
+@ca("hỏi trước giao (Codex #1151): đơn quà chỉ có số người nhận thì KHÔNG nhắn Zalo cho người được tặng, vào Cần gọi khách kèm dấu nhắc; số người đặt chỉ lấy từ đơn gốc")
+def _don_qua():
+	from vagabond import van_don as V
+
+	def tu_don(dat, nhan, ten="", cu=None):
+		# CI không có requests nên không nạp được xep_tuyen thật; ô buổi không thuộc ca này.
+		xt = types.SimpleNamespace(buoi_tu_khung=lambda g: "Chiều")
+		with um.patch.dict(sys.modules, {"vagabond.xep_tuyen": xt}), um.patch.object(V, "_tach_the", lambda o: ("14h - 16h", [])), \
+				um.patch.object(V, "_phuong", lambda sa: ""):
+			return _vd(**dict(cu or {}, **V._tu_pancake({"bill_full_name": ten, "bill_phone_number": dat,
+				"shipping_address": {"full_name": "Người Được Tặng", "phone_number": nhan}})))
+
+	NHAN, DAT = "0900000002", "0900000001"
+	for ten, v in (("đơn gốc trống số người đặt", tu_don("", NHAN)), ("đơn gốc không có ô số người đặt", tu_don(None, NHAN)),
+			("vận đơn gõ tay, không rõ số của ai", _vd(sdt=NHAN, sdt_dat=None)), ("vận đơn có từ trước, chưa đọc lại đơn gốc", _vd(sdt=NHAN, sdt_nhan=NHAN, sdt_dat=None))):
+		with Moi(v, chat=None) as m:
+			la(ten, (G.gui("VD-1", CHIEU, True, "M1"), m.gui_zalo, H.kem_xn(m.vd)["k"]), ("khong_kenh", [], "khong_nhan"))
+		with Moi(v, kq="tu_choi") as m:
+			G.gui("VD-1", CHIEU, True, "M1")
+			la(ten + ", chat từ chối", m.gui_zalo, [])
+	for ten, v in (("hai người", tu_don(DAT, NHAN, "Khách Thử")), ("một người", tu_don(DAT, DAT, "Khách Thử")), ("không có số người nhận", tu_don(DAT, ""))):
+		with Moi(v, chat=None) as m:
+			la(ten + ": nhắn đúng người đặt", (G.gui("VD-1", CHIEU, True, "M1"), [x[0] for x in m.gui_zalo]), ("gui", ["84900000001"]))
+	v = tu_don("", NHAN)
+	la("dấu nhắc ở mọi lúc còn phải gọi", [H.kem_xn(x).get("thieu_dat") for x in (v, _tl(v, H.DA_HOI), _tl(v, H.KHONG_NHAN), _tl(v, H.DUNG_GIO))], [1, 1, 1, None])
+	la("đủ số người đặt thì không có dấu", [H.kem_xn(x) for x in (tu_don(DAT, NHAN), tu_don(DAT, DAT), tu_don(DAT, ""))], [None] * 3)
+	la("gõ tay một số thì không đoán là quà", H.kem_xn(_vd(sdt_dat=None)), None)
+	la("gõ tay hai số khác nhau cũng không đoán", H.kem_xn(_vd(sdt_dat=None, sdt_nhan=NHAN)), None)
+	la("dặn chuyển link khi không chắc là một người", [H.khac_nguoi_nhan(x) for x in (v, tu_don(DAT, NHAN), tu_don(DAT, "84900000001"), tu_don(DAT, ""))], [True, True, False, False])
+	la("không gọi người đặt bằng tên người nhận", [H.gia_tri_zalo(x, MA)["ten_khach"] for x in (tu_don(DAT, NHAN), tu_don(DAT, NHAN, "Khách Thử"))], ["Quý khách", "Khách Thử"])
+	la("đơn gốc xoá số người đặt thì xoá theo, phản hồi thiếu ô thì giữ", ["sdt_dat" in V._giu_truong_thieu(o, {"sdt_dat": ""}, False) for o in ({"bill_phone_number": ""}, {})], [True, False])
 
 
 @ca("hỏi trước giao: đọc khung giờ nhiều cách ghi; dấu không đổi vì viết hoa, dấu câu, nhưng đổi khi khác giờ, ngày, địa chỉ")
@@ -377,10 +411,11 @@ def _dau_app():
 	ma = ("var h=function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\"/g,'&quot;')};" + dau[:dau.index("};") + 2]
 		+ "".join(u._ham_js(src, x) for x in ("vdDauXn", "vdCanGoi", "vdKhoiXn")) +
 		"process.stdout.write(JSON.stringify({chu:['dung_gio','nguoi_khac','da_xep','da_hoi','khong_nhan','xin_doi',''].map(function(k){return vdDauXn({k:k}).map(function(x){return x[1].replace(/^\\S+ /,'')}).join()}),"
-		"thieu:vdDauXn({k:'',thieu_sdt:1}).length,trong:vdDauXn(null).length,goi:['da_hoi','khong_nhan','dung_gio','xin_doi'].map(function(k){return vdCanGoi({k:k})}),"
+		"thieu:vdDauXn({k:'',thieu_sdt:1}).length,qua:[vdDauXn({k:'khong_nhan',thieu_dat:1}).map(function(x){return x[1].replace(/^\\S+ /,'')}).join(),vdKhoiXn({k:'khong_nhan',thieu_dat:1},false),vdKhoiXn({k:'khong_nhan'},false)],trong:vdDauXn(null).length,goi:['da_hoi','khong_nhan','dung_gio','xin_doi'].map(function(k){return vdCanGoi({k:k})}),"
 		"sales:vdKhoiXn({k:'xin_doi',nd:'<b>17h',luc:'L1'},true),giao:vdKhoiXn({k:'xin_doi',nd:'x',luc:'L1'},false),ho:vdKhoiXn({k:'nguoi_khac',ten:'Mẫu',sdt:'0900000009'})}))")
 	k = u._node(ma)
 	la("chữ trên dấu", k["chu"], ["Đã xác nhận", "Nhờ nhận hộ", "Đã sắp xếp", "Chưa trả lời", "Cần gọi khách", "Khách xin đổi", ""])
+	la("đơn chỉ có số người nhận", (k["qua"][0], "đừng gọi người nhận" in k["qua"][1], k["qua"][2]), ("Cần gọi khách,Chỉ có số nhận", True, ""))
 	la("dài tối đa 16 ký tự", [x for x in k["chu"] if len(x) > 16], [])
 	la("thiếu số, trống, cần gọi", (k["thieu"], k["trong"], k["goi"]), (1, 0, [True, True, False, False]))
 	dung("thoát HTML, có nút cho Sales", "&lt;b>17h" in k["sales"] and 'data-xnxong="L1"' in k["sales"])
