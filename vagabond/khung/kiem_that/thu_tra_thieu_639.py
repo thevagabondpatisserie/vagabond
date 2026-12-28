@@ -265,3 +265,8 @@ def _man_xuat_huy():
 		la("kho khác không thấy", viec_can_lam._viec_xuat_kho(set(), [kho_nhan], "khong-phai-toi@example.com"), [])
 	finally:
 		_don()
+
+
+# Cách ly Cài đặt kho (Codex #1171 P1, loại 15): `_nen` đặt allow_negative_stock; mọi ca của
+# tệp chỉ đọc, ghi Stock Settings giả, khung so dòng thật trong tabSingles ngay sau từng ca.
+nen.cai_dat_rieng_cho_tep(__name__, "Stock Settings")
