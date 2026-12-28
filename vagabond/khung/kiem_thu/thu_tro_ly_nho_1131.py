@@ -53,22 +53,22 @@ def _doi_xung():
 	dung("không đổi chữ chứa 'anh' (nhanh, bánh)", T.doi_xung("Dạ bánh giao nhanh ạ", "chị") == "Dạ bánh giao nhanh ạ")
 
 
-@ca("v1131 chọn câu mẫu dùng lại: đúng món, chủ đề tĩnh, một câu hỏi, đủ giống; món khác, hỏi chung, hoà hai câu thì gọi AI")
+@ca("v1131 chọn câu mẫu dùng lại: câu khách trùng dãy từ (chỉ khác dấu, viết tắt, xưng hô, tiếng gọi), chủ đề tĩnh, một câu hỏi; khác món, số, đơn vị, điều kiện, phủ định, thứ tự hay hoà hai câu thì gọi AI")
 def _cau_dung_lai():
 	ds = [CAU_PAN, CAU_QUAN, {"name": "CM-3", "chu_de": "hoi_gia", "cau_khach": "Panettone bảo quản được bao lâu vậy shop",
 		"cau": "Dạ 780.000đ ạ"}]
-	x = T.cau_dung_lai("Panettone bảo quản bao lâu vậy em", 1, ds, "anh")
+	x = T.cau_dung_lai("Panettone bảo quản được bao lâu vậy em", 1, ds, "anh")
 	la("cùng món: dùng câu mẫu, đổi sang anh", (x or {}).get("cau"), CAU_PAN["cau"].replace("Chị", "Anh"))
 	la("chủ đề lấy từ câu mẫu", (x or {}).get("chu_de"), "bao_quan")
 	la("món khác (Bûche) không dùng câu Panettone", T.cau_dung_lai("Bûche Noël bảo quản bao lâu vậy em", 1, ds, "anh"), None)
 	la("hỏi chung không dùng câu về một món", T.cau_dung_lai("Bánh bảo quản được bao lâu vậy shop", 1, ds, "anh"), None)
-	la("khách nhắn hai tin liền: gọi AI", T.cau_dung_lai("Panettone bảo quản bao lâu vậy em", 2, ds, "anh"), None)
+	la("khách nhắn hai tin liền: gọi AI", T.cau_dung_lai("Panettone bảo quản được bao lâu vậy em", 2, ds, "anh"), None)
 	la("câu dài: gọi AI", T.cau_dung_lai("Panettone bảo quản bao lâu " + "x " * 100, 1, ds, "anh"), None)
-	la("chủ đề không tĩnh (hỏi giá) không dùng", T.cau_dung_lai("Panettone bảo quản bao lâu vậy em", 1, ds[2:], "anh"), None)
+	la("chủ đề không tĩnh (hỏi giá) không dùng", T.cau_dung_lai("Panettone bảo quản được bao lâu vậy em", 1, ds[2:], "anh"), None)
 	la("không đủ giống", T.cau_dung_lai("Panettone có ship Thủ Đức không", 1, ds, "anh"), None)
 	hoa = [CAU_PAN, dict(CAU_PAN, name="CM-9", cau="Dạ Panettone dùng trong 3 ngày ạ.")]
-	la("hai câu giống ngang nhau, chữ khác: không chọn", T.cau_dung_lai("Panettone bảo quản bao lâu vậy em", 1, hoa, "anh"), None)
-	la("hai câu trùng chữ thì vẫn dùng", (T.cau_dung_lai("Panettone bảo quản bao lâu vậy em", 1, [CAU_PAN, dict(CAU_PAN, name="CM-8")],
+	la("hai câu giống ngang nhau, chữ khác: không chọn", T.cau_dung_lai("Panettone bảo quản được bao lâu vậy em", 1, hoa, "anh"), None)
+	la("hai câu trùng chữ thì vẫn dùng", (T.cau_dung_lai("Panettone bảo quản được bao lâu vậy em", 1, [CAU_PAN, dict(CAU_PAN, name="CM-8")],
 		"chị") or {}).get("cau"), CAU_PAN["cau"])
 	la("không món: câu tiệm mở cửa", (T.cau_dung_lai("Tiệm mở cửa mấy giờ tới mấy giờ vậy ạ", 1, ds, "quý khách") or {}).get("cau"), CAU_QUAN["cau"])
 	# Codex #1122: số một chữ số (3 ngày, 7 ngày) phải được giữ và đối chiếu, không dùng câu 3 ngày cho câu hỏi 7 ngày.
@@ -87,9 +87,18 @@ def _cau_dung_lai():
 	chua_cat = dict(CAU_PAN, cau_khach="Panettone chưa cắt bảo quản được bao lâu")
 	la("câu mẫu chưa cắt, khách hỏi đã cắt: gọi AI", T.cau_dung_lai("Panettone cắt rồi bảo quản được bao lâu", 1, [chua_cat], "chị"), None)
 	la("câu mẫu chưa cắt, khách hỏi cắt (dư đúng một từ): gọi AI", T.cau_dung_lai("Panettone cắt bảo quản được bao lâu", 1, [chua_cat], "chị"), None)
-	la("khách hỏi đúng chưa cắt: dùng", (T.cau_dung_lai("Panettone chưa cắt thì bảo quản được bao lâu ạ", 1, [chua_cat], "chị") or {}).get("cau"), CAU_PAN["cau"])
+	la("khách hỏi đúng chưa cắt: dùng", (T.cau_dung_lai("Panettone chưa cắt bảo quản được bao lâu ạ", 1, [chua_cat], "chị") or {}).get("cau"), CAU_PAN["cau"])
+	# Codex #1122 vòng 4 và rà QA: phép so theo TẬP từ làm mất phủ định và thứ tự. Luật: dãy từ (đúng thứ tự, đủ số lần)
+	# phải trùng, chỉ bỏ dấu, xưng hô, tiếng gọi.
+	tu_lanh = dict(CAU_PAN, cau_khach="Panettone để tủ lạnh được không")
+	la("thêm phủ định (không để tủ lạnh): gọi AI", T.cau_dung_lai("Panettone không để tủ lạnh được không", 1, [tu_lanh], "chị"), None)
+	dao = dict(CAU_PAN, cau_khach="Panettone để ngoài 1 ngày, để tủ lạnh 3 ngày được không?")
+	la("đảo số giữa hai điều kiện: gọi AI", T.cau_dung_lai("Panettone để ngoài 3 ngày, để tủ lạnh 1 ngày được không?", 1, [dao], "chị"), None)
+	la("trùng thật, khác dấu, xưng, tiếng gọi: dùng", (T.cau_dung_lai("panettone de tu lanh duoc khong a shop oi", 1, [tu_lanh], "chị") or {}).get("cau"), CAU_PAN["cau"])
+	la("viết tắt ko, dc vẫn trùng: dùng", (T.cau_dung_lai("Panettone để tủ lạnh dc ko em", 1, [tu_lanh], "chị") or {}).get("cau"), CAU_PAN["cau"])
+	la("câu quá ngắn (dưới 3 từ) không dùng lại dù trùng", T.cau_dung_lai("Bảo quản?", 1, [dict(CAU_PAN, cau_khach="Bảo quản?")], "chị"), None)
 	dung("giữ số một chữ số", {"3", "7"} <= T.tu_chinh("3 ngày hay 7 ngày"))
-	la("chưa rõ khách mà câu có chị: gọi AI", T.cau_dung_lai("Panettone bảo quản bao lâu vậy em", 1, ds, "quý khách"), None)
+	la("chưa rõ khách mà câu có chị: gọi AI", T.cau_dung_lai("Panettone bảo quản được bao lâu vậy em", 1, ds, "quý khách"), None)
 
 
 @ca("v1131 câu gốc Gợi ý cho Sales: lấy câu hỏi phần còn thiếu giống chữ đã gửi nhất; Sales gõ câu khác hẳn hay gợi ý hỏng thì không ghi")
@@ -127,17 +136,23 @@ def _soan(bat, khach, cau_mau):
 	return nhap, len(doc)
 
 
-@ca("v1131 soạn câu: Tư liệu mới bật và khách hỏi gần trùng câu mẫu đã duyệt thì dùng thẳng, KHÔNG gọi AI; tắt hay món khác thì gọi AI")
+@ca("v1131 soạn câu: Tư liệu mới bật và khách hỏi trùng câu khách của câu mẫu đã duyệt thì dùng thẳng, KHÔNG gọi AI; tắt hay món khác thì gọi AI")
 def _soan_dung_lai():
-	nhap, doc = _soan(1, "Panettone bảo quản bao lâu vậy em", [CAU_PAN])
+	nhap, doc = _soan(1, "Panettone bảo quản được bao lâu vậy em", [CAU_PAN])
 	la("bật: không đọc câu AI", doc, 0)
 	la("bật: câu nháp là câu mẫu đổi xưng", [x["noi_dung"] for x in nhap], [CAU_PAN["cau"].replace("Chị", "Anh")])
 	la("bật: ghi dựa trên câu mẫu", nhap[0]["dua_tren"] if nhap else None, "Câu mẫu đã duyệt (dùng lại, không gọi AI)")
 	la("bật: chủ đề của câu mẫu", nhap[0]["chu_de"] if nhap else None, "bao_quan")
-	nhap, doc = _soan(0, "Panettone bảo quản bao lâu vậy em", [CAU_PAN])
+	nhap, doc = _soan(0, "Panettone bảo quản được bao lâu vậy em", [CAU_PAN])
 	la("tắt: gọi AI như cũ", (doc, [x["noi_dung"] for x in nhap]), (1, ["Câu AI soạn ạ."]))
 	nhap, doc = _soan(1, "Bûche Noël bảo quản bao lâu vậy em", [CAU_PAN])
 	la("món khác: gọi AI", (doc, [x["noi_dung"] for x in nhap]), (1, ["Câu AI soạn ạ."]))
+	tu_lanh = dict(CAU_PAN, cau_khach="Panettone để tủ lạnh được không")
+	nhap, doc = _soan(1, "Panettone không để tủ lạnh được không", [tu_lanh])
+	la("Codex #1122 vòng 4: thêm phủ định thì gọi AI", (doc, [x["noi_dung"] for x in nhap]), (1, ["Câu AI soạn ạ."]))
+	dao = dict(CAU_PAN, cau_khach="Panettone để ngoài 1 ngày, để tủ lạnh 3 ngày được không?")
+	nhap, doc = _soan(1, "Panettone để ngoài 3 ngày, để tủ lạnh 1 ngày được không?", [dao])
+	la("rà QA: đảo số giữa hai điều kiện thì gọi AI", (doc, [x["noi_dung"] for x in nhap]), (1, ["Câu AI soạn ạ."]))
 
 	def hong(tran=200):
 		raise RuntimeError("bảng câu mẫu lỗi")

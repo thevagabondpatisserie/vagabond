@@ -275,16 +275,27 @@ def khoi_so_tay(muc, chung=""):
 CHU_DE_DUNG_LAI = ("bao_quan", "thong_tin_quan")
 DAI_HOI_DUNG_LAI = 160
 TU_CHUNG_TOI_THIEU = 3
-# Từ đệm trong chữ KHÁCH gõ (bỏ dấu), không tính khi so câu. Đại từ khách gọi tiệm viết tách hai chữ cái để ca
-# thu_xung_ho (soi chuỗi hệ thống tự xưng) không nhầm đây là câu hệ thống nói.
-_TU_DEM = frozenset("a ah anh oi chi shop ben minh cho hoi voi nha nhe nhi e vay the la co khong ko k dc duoc "
-	"ha ho cua va thi ma".split() + ["e" + "m"])
+# Chỉ bỏ tiếng gọi, xưng hô và tiếng cuối câu (bỏ dấu): những từ này không đổi ý câu hỏi. Từ mang nghĩa (không, chưa,
+# có, được, số) luôn giữ. Đại từ khách gọi tiệm viết tách hai chữ cái để ca thu_xung_ho (soi chuỗi hệ thống tự xưng)
+# không nhầm đây là câu hệ thống nói.
+_TU_DEM = frozenset("a ah oi shop anh chi e minh nha nhe nhi vay ha quy khach".split() + ["e" + "m"])
+# Viết tắt khách hay gõ, đổi về một chữ trước khi so.
+_VIET_TAT = {"ko": "khong", "k": "khong", "hong": "khong", "hok": "khong", "dc": "duoc", "dk": "duoc"}
+
+
+def day_tu(chu):
+	"""THUẦN: dãy từ của câu theo đúng thứ tự (bỏ dấu, đổi viết tắt, bỏ tiếng gọi và xưng hô)."""
+	ra = []
+	for w in re.findall(r"[a-z0-9]+", t.bo_dau(chu)):
+		w = _VIET_TAT.get(w, w)
+		if w not in _TU_DEM:
+			ra.append(w)
+	return ra
 
 
 def tu_chinh(chu):
-	"""THUẦN: tập từ chính của một câu (bỏ dấu, bỏ từ đệm và xưng hô), để so hai câu hỏi."""
-	# Codex #1122: số giữ cả một chữ số (3 ngày khác 7 ngày).
-	return {w for w in re.findall(r"[a-z0-9]+", t.bo_dau(chu)) if (len(w) >= 2 or w.isdigit()) and w not in _TU_DEM}
+	"""THUẦN: tập từ của câu (theo day_tu), để đo độ giống khi chọn câu gốc Gợi ý cho Sales."""
+	return set(day_tu(chu))
 
 
 def do_giong(a, b):
@@ -320,32 +331,29 @@ def cau_dung_lai(hoi, so_tin_moi, ds, xung):
 
 	hoi: chữ tin khách cuối; so_tin_moi: số tin khách từ câu tiệm gửi cuối (chỉ dùng lại khi khách hỏi đúng một
 	câu); ds: [{name, chu_de, cau, cau_khach}] câu mẫu đã duyệt; xung: cách gọi khách (tin_tu_dong.xung_cua).
-	Hai câu hỏi phải có ĐÚNG cùng các từ chính (bỏ dấu, từ đệm, xưng hô), nên cùng món, cùng số, cùng điều kiện (Codex #1122) (hỏi Bûche thì không dùng câu trả
+	Hai câu hỏi phải có ĐÚNG cùng dãy từ (chỉ khác dấu, viết tắt, xưng hô, tiếng gọi), nên cùng món, cùng số, cùng điều kiện, cùng phủ định (Codex #1122) (hỏi Bûche thì không dùng câu trả
 	lời về Panettone, hỏi chung thì không dùng câu về một món). Câu hỏi cần ít nhất TU_CHUNG_TOI_THIEU từ chính; nhiều câu mẫu cùng khớp
 	ngang nhau mà chữ khác nhau thì không chọn."""
 	hoi = str(hoi or "").strip()
 	if so_tin_moi != 1 or not hoi or len(hoi) > DAI_HOI_DUNG_LAI or so_tai_khoan_trong(hoi):
 		return None
-	chinh = tu_chinh(hoi)
-	tot, nhat = [], -1.0
+	chinh = day_tu(hoi)
+	if len(chinh) < TU_CHUNG_TOI_THIEU:
+		return None
+	tot = []
 	for x in ds or []:
 		if x.get("chu_de") not in CHU_DE_DUNG_LAI or not str(x.get("cau") or "").strip():
 			continue
-		g, chung = do_giong(hoi, x.get("cau_khach"))
-		# Codex #1122 vòng 1 tới 3 (số ngày, ngày với tuần, ngăn đông, chưa cắt với cắt): một từ chính khác là một điều
-		# kiện khác. Chỉ dùng lại khi tập từ chính của hai câu TRÙNG hẳn (chỉ khác từ đệm, xưng hô, dấu); không thì gọi AI.
-		if tu_chinh(x.get("cau_khach")) != chinh or chung < TU_CHUNG_TOI_THIEU:
-			continue
-		if g > nhat:
-			tot, nhat = [x], g
-		elif g == nhat:
+		# Codex #1122 vòng 1 tới 4 (số ngày, ngày với tuần, ngăn đông, chưa cắt, phủ định, đảo số): so theo tập từ làm
+		# mất ý câu hỏi. Chỉ dùng lại khi DÃY từ trùng hẳn (đúng thứ tự, đủ số lần; chỉ khác dấu, xưng hô, tiếng gọi).
+		if day_tu(x.get("cau_khach")) == chinh:
 			tot.append(x)
 	if not tot or len({str(x["cau"]).strip() for x in tot}) > 1:
 		return None
 	cau = doi_xung(str(tot[0]["cau"]).strip(), xung)
 	if not cau:
 		return None
-	return {"name": tot[0].get("name"), "chu_de": tot[0]["chu_de"], "cau": cau, "giong": round(nhat, 2)}
+	return {"name": tot[0].get("name"), "chu_de": tot[0]["chu_de"], "cau": cau}
 
 
 def so_tai_khoan_trong(chu):
