@@ -21,6 +21,7 @@ import json
 import frappe
 from frappe.utils import cint, get_datetime, now_datetime
 
+from vagabond import chat_rieng
 from vagabond import goi_y_sales_thuan as G
 from vagabond import hop_thu_khach as hop_thu
 from vagabond import hop_thu_thuan as t
@@ -102,7 +103,7 @@ def doc_mot(ht):
 	if frappe.flags.get("vagabond_kiem_that"):
 		return ""
 	c = hop_thu.cd()
-	if not bat(c):
+	if not bat(c) or chat_rieng.chu_cua(ht) is not None:
 		return ""
 	cg = cfg()
 	if not key(cg, "tro_ly_khoa"):
@@ -205,7 +206,7 @@ def ghi_loai_tu_chu_de(ht, chu_de, luc):
 @frappe.whitelist(methods=["POST"])
 def doi_loai(ht=None, loai=None):
 	"""Sales chọn loại chat trên màn hội thoại. Chọn "" là trả về cho trợ lý tự xếp."""
-	hop_thu._kiem()
+	hop_thu._kiem(ht)
 	loai = str(loai or "").strip()
 	if loai and loai not in G.LOAI_CHAT:
 		frappe.throw("Loại chat không hợp lệ.")
@@ -246,10 +247,27 @@ def _tin_khach_cuoi(ht):
 
 
 def cho_hoi_thoai(h):
-	"""Phần Gợi ý cho Sales của màn hội thoại (hop_thu_khach.mo). h: dòng hội thoại đủ cột."""
+	"""Phần Gợi ý cho Sales của màn hội thoại (hop_thu_khach.mo). h: dòng hội thoại đủ cột.
+	v1149: khách xin huỷ đơn, gửi tài khoản nhận hoàn thì việc đó đứng đầu, máy thấy ngay không chờ trợ lý đọc."""
+	ra = _cho_hoi_thoai(h)
+	if not ra["bat"]:
+		return ra
+	from vagabond import huy_don
+
+	try:
+		may = huy_don.viec_goi_y(h["name"])
+	except Exception:
+		frappe.log_error(title="Gợi ý huỷ đơn", message=frappe.get_traceback())
+		may = []
+	ra["viec"] = (may + ra["viec"])[:G.TRAN_VIEC]
+	return ra
+
+
+def _cho_hoi_thoai(h):
 	c = hop_thu.cd()
 	gy = G.doc_luu(h.get("goi_y"))
-	ra = {"bat": bat(c), "tu_dien": tu_dien_bat(c), "loai": h.get("loai_chat") or "", "tay": cint(h.get("loai_chat_tay")),
+	doc = not chat_rieng.la_rieng(h)  # chat riêng: trợ lý không đọc
+	ra = {"bat": bat(c) and doc, "tu_dien": tu_dien_bat(c) and doc, "loai": h.get("loai_chat") or "", "tay": cint(h.get("loai_chat_tay")),
 		"loai_ai": gy.get("loai") or "", "loai_ds": [{"ma": x, "giai_thich": G.GIAI_THICH_LOAI[x], "mau": G.MAU_LOAI[x]} for x in G.LOAI_CHAT],
 		"mau": G.MAU_LOAI.get(h.get("loai_chat") or "", "xm"), "tom_tat": "", "viec": [], "luc": "", "dang_doc": 0, "ly_do": ""}
 	if not ra["bat"]:
@@ -284,7 +302,7 @@ def cho_tao_don(ht):
 	"""Phần tự điền cho thẻ Tạo đơn: các ô trợ lý trích được theo tin mốc. Đơn đã lên SAU tin
 	mốc thì không trả (không điền đơn cũ vào nháp mới)."""
 	c = hop_thu.cd()
-	ra = {"bat": tu_dien_bat(c), "kq": None}
+	ra = {"bat": tu_dien_bat(c) and chat_rieng.chu_cua(ht) is None, "kq": None}
 	if not ra["bat"]:
 		return ra
 	gy = G.doc_luu(frappe.db.get_value(hop_thu.DT_HT, ht, "goi_y"))
@@ -303,7 +321,7 @@ def cho_tao_don(ht):
 @frappe.whitelist()
 def ai_cho(ht=None):
 	"""Thẻ Tạo đơn đang mở hỏi lại mỗi 15 giây: trợ lý đã đọc thêm tin khách chưa."""
-	hop_thu._kiem()
+	hop_thu._kiem(ht)
 	if not frappe.db.exists(hop_thu.DT_HT, ht):
 		frappe.throw("Không tìm thấy hội thoại.")
 	return cho_tao_don(ht)
@@ -316,7 +334,7 @@ def don_truoc(ht=None):
 	trống, viền xanh để Sales kiểm; không lưu, không lên đơn."""
 	from vagabond import hop_thu_don as D
 
-	hop_thu._kiem()
+	hop_thu._kiem(ht)
 	if not frappe.db.exists(hop_thu.DT_HT, ht):
 		frappe.throw("Không tìm thấy hội thoại.")
 	r = frappe.get_all(D.DT, filters={"hoi_thoai": ht, "trang_thai": "Đã lên đơn"}, fields=["du_lieu", "ma_don"],

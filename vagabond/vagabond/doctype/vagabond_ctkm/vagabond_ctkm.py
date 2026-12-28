@@ -90,6 +90,19 @@ class VagabondCTKM(Document):
 		if self.cach_thuc in ("Tang mon", "Mua X tang Y") and not uu_dai:
 			frappe.throw("Chương trình tặng món thì phải khai món được tặng ở vai trò Ưu đãi.")
 
+		# --- may tu them vao don dat (v1161) ---
+		if cint(self.get("tu_them")):
+			from vagabond import qua_tang_don
+
+			for d in uu_dai:
+				d.kieu_giam = "Tang mien phi"
+			ma = [d.item_code for d in uu_dai]
+			loi = qua_tang_don.loi_khai(self.as_dict(), {r.name: r for r in frappe.get_all("Item", filters={"name": ["in", ma or [""]]},
+				fields=["name", "disabled", "is_sales_item"], limit_page_length=0)})
+			# Tắt chương trình thì luôn tắt được, kể cả khi món tặng đã ngưng dùng.
+			if loi and cint(self.bat):
+				frappe.throw(loi)
+
 		# --- pham vi mon ---
 		if self.pham_vi == "Nhom mon chi dinh" and not (self.nhom_mon or "").strip():
 			frappe.throw("Chọn phạm vi Nhóm món chỉ định thì phải liệt kê nhóm món.")

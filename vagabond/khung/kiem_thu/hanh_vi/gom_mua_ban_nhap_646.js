@@ -31,7 +31,7 @@ function layHam(src, ten) {
 }
 const NEN = doc('00-nen.js'), HOP = doc('07-hop-thoai.js');
 const TIM = [layHam(NEN, 'slDoc'), layHam(NEN, 'slCham'), layHam(NEN, 'slChuoi'), layHam(NEN, 'vgbChuan'), layHam(NEN, 'vgbKhop'), HOP.match(/^var VGB_NGUONG_TIM = \d+;$/m)[0],
-  layHam(doc('06-nhap-kho-kiem-ke.js'), 'hdmDong'), layHam(HOP, 'vgbCanOTim'), layHam(HOP, 'vgbOTim')].join('\n');
+  layHam(doc('06-nhap-kho-kiem-ke.js'), 'hdmDong'), layHam(HOP, 'vgbCanOTim'), layHam(HOP, 'vgbOTim'), layHam(doc('04-tao-phieu.js'), 'pvRutGon')].join('\n');
 /* v930: thẻ món Gom mua dùng khối đơn cũ quá hẹn của màn Đơn mua hàng (16-mua-hang.js). */
 const MUA = doc('16-mua-hang.js');
 const DON_CU = MUA.match(/^var DC_HIEN = \d+;$/m)[0] + '\n' + ['dcCau', 'dcKhoi', 'dcHuy', 'dcHen', 'dcBam'].map(t => (/^dc(Huy|Hen|Bam)$/.test(t) ? 'async ' : '') + layHam(MUA, t)).join('\n');
@@ -127,7 +127,9 @@ function duLieuDai() {
     { ncc: 'NCC-B', ten_ncc: 'Bột Đông Á', so_mon: 4, so_phieu: 4, mon: [mon('BOT', 'Bột mì số 8'), mon('DUONG', 'Đường cát'), mon('MUOI', 'Muối'), mon('MEN', 'Men nở')] }] };
 }
 
-(async () => {
+/* v1143: ca khác mượn nguyên bộ nạp màn này. */
+module.exports = { appMoi, khoMay, nghi };
+if (require.main === module) (async () => {
   {
     /* v991 một mã nhiều hãng: chọn hãng, mua thêm hãng khác, chặn số sai, bản nháp giữ hãng. */
     const X = { ten: 'Kem Hãng X 1L', ncc: 'NCC-A', ten_ncc: 'Nhà A', dvt: 'Hộp', he_so: 1000, gia: 100, ngay: '2026-12-20' };

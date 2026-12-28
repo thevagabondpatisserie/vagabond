@@ -115,12 +115,17 @@ function appMoi() {
     dung('het chu Ngung', !/Ngưng/.test(a.oNgay(NGAY).textContent));
   });
 
-  await ca('v1043: dau man hien so don da tang qua; het suat thi noi web da bo cau nhac; mua khong khai qua thi khong co dong nay', async () => {
+  await ca('v1161: dau man hien tung chuong trinh tang qua kem banh cua mua; het luot thi noi da ngung; khong co thi khong co dong nay', async () => {
     const a = appMoi(), ve = async q => { a.chay('MV.data = ' + JSON.stringify(Object.assign(duLieu([]), { qua: q })) + '; mvVe()'); await nghi(); const n = a.tim('#mvQua')[0]; return n ? n.textContent : null; };
-    bang('con suat', await ve({ ten: 'khăn <thử>', so: 150, da: 37, truoc_ngay: '2026-12-30', con: 1, loi: 0 }), '🎁 Tặng khăn &lt;thử&gt;: 37/150 đơn, đặt trước 30/12');
-    dung('het suat', /150\/150 đơn\. Đã ngừng tặng, web đã bỏ câu nhắc quà/.test(await ve({ ten: 'khăn', so: 150, da: 150, truoc_ngay: '', con: 0, loi: 2 })));
-    dung('don chua ghi duoc thi nhac Sales', /2 đơn được tặng chưa ghi được dòng quà/.test(a.tl.body.textContent));
-    bang('khong khai qua', await ve(null), null);
+    bang('con luot', await ve([{ ten: 'Tặng khăn <thử>', so: 150, da: 37, den_ngay: '2026-12-29', con: 1 }]), '🎁 Tặng khăn &lt;thử&gt;: 37/150 đơn, tới hết 29/12');
+    dung('het luot', /150\/150 đơn\. Đã ngừng tặng/.test(await ve([{ ten: 'Tặng khăn', so: 150, da: 150, den_ngay: '', con: 0 }])));
+    bang('khong gioi han luot', await ve([{ ten: 'Tặng túi', so: 0, da: 2, den_ngay: '', con: 1 }]), '🎁 Tặng túi: 2 đơn');
+    bang('khong co chuong trinh', [await ve([]), await ve(null)], [null, null]);
+    /* Codex #1160: nhieu chuong trinh (ke ca da ngung) thu ve mot dong dem, dang chay dung truoc, bam moi mo. */
+    const nhieu = [0, 1, 0, 1].map((con, i) => ({ ten: 'CT' + i, so: 0, da: i, den_ngay: '', con }));
+    bang('gon', a.chay('mvChuQua(' + JSON.stringify(nhieu) + ').replace(/<summary[^>]*>(.*?)<.summary>/, "[$1]").replace(/<details[^>]*>/, "{").replace("</details>", "}").replace(/<[^>]*>/g, "|")'),
+      '{[🎁 4 chương trình tặng quà, 2 đang chạy]|🎁 CT1: 1 đơn||🎁 CT3: 3 đơn||🎁 CT0: 0 đơn. Đã ngừng tặng||🎁 CT2: 2 đơn. Đã ngừng tặng|}');
+    dung('ngung het', a.chay('mvChuQua(' + JSON.stringify([nhieu[0], nhieu[2]]) + ')').indexOf('2 chương trình tặng quà, đã ngừng hết') > 0);
   });
 
   await ca('Bam Huy o hop xac nhan: khong goi may chu', async () => {

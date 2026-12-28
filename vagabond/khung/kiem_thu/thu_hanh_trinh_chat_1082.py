@@ -284,6 +284,8 @@ def _erp_xac_nhan():
 		with um.patch.object(E, "_kiem_ghi", lambda: None), um.patch.object(E, "_doc", lambda ma, khoa=False: (Doi(name="VGB1"), {"status": 0, "prepaid": 0})), \
 				um.patch.object(E, "_ly_do_khoa", lambda o: ""), um.patch.object(E.t, "loi_doi_tt", lambda *a: ""), um.patch.object(E, "_ghi", lambda f: lam.append("ghi")), \
 				um.patch.object(E, "_vet", lambda *a: None), um.patch.object(E, "_xem", lambda ma: {}), \
+				um.patch.object(E, "_ma", lambda ma: ma), um.patch.object(E, "_khoa_huy", lambda o: ""), um.patch.object(E, "_erp", lambda o: {"ycsx": ""}), \
+				um.patch.object(E, "huy_don", Doi(YC_DA_LEN=(), khoa_don_chat=lambda ma: lam.append("khoa"), sau_huy=lambda *a: lam.append("theo"))), \
 				um.patch.object(E.D, "kiem_don_tam", kiem), um.patch.object(E.D, "khi_don_xac_nhan", lambda ma: lam.append("bao")):
 			try:
 				E.doi_trang_thai("VGB1", tt, "x")
@@ -292,7 +294,7 @@ def _erp_xac_nhan():
 		return lam
 	la("thiếu ô", chay(S.TT_XAC_NHAN, 1), ["kiem", "chan"])
 	la("đủ ô", chay(S.TT_XAC_NHAN, 0), ["kiem", "ghi", "bao"])
-	la("huỷ", chay(S.TT_HUY, 1), ["ghi"])
+	la("huỷ: khoá đơn chat trước, ghi, rồi các phần đi theo (v1149)", chay(S.TT_HUY, 1), ["khoa", "ghi", "theo"])
 
 
 @ca("v1082 sửa đơn Tạm không bắt điền địa chỉ, cách trả; sửa đơn đã chốt vẫn bắt đủ; xem trước và cập nhật cùng một luật")
@@ -306,7 +308,7 @@ def _sua_tam():
 			hoi.append(tam)
 			return [("dia_chi", "THIEU")]
 		d = Doi(name="DHT-1", tam=tam, tong=1, modified="x", ma_don="90001", don_pancake="90001", as_dict=lambda: {})
-		with um.patch.object(sd.hop_thu, "_kiem", lambda: None), um.patch.object(sd, "_don_goc", lambda ma: (ma, "")), um.patch.object(sd, "_doc", lambda ma, khoa=False: (d, _p())), \
+		with um.patch.object(sd.hop_thu, "_kiem", lambda *a, **k: None), um.patch.object(sd, "_don_goc", lambda ma: (ma, "")), um.patch.object(sd, "_doc", lambda ma, khoa=False: (d, _p())), \
 				um.patch.object(sd, "_kiem_mo", lambda *a, **k: ("PANCAKE", {})), um.patch.object(sd, "_p_moi", lambda *a: (_p(), [])), um.patch.object(sd, "_da_tra", lambda *a: 0), \
 				um.patch.object(sd.S, "nguon", lambda x: "PANCAKE"), um.patch.object(sd, "_ten_sales", lambda: {}), um.patch.object(sd.D, "_ten_cua_hang", lambda: {}), \
 				um.patch.object(sd.D, "_thieu_nhap", thieu):

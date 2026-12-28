@@ -61,7 +61,7 @@ def _may_chu():
 	bang = {"dong": [{"ma_hang": "A1", "ten_banh": "Bánh Thử Một", "co_the_ban": 2}, {"ma_hang": "X9", "ten_banh": "Bánh Chưa Bày", "co_the_ban": 1},
 		{"ma_hang": "BAWS01", "ten_banh": "Bánh Sỉ", "co_the_ban": 9}, {"ma_hang": "H1", "ten_banh": "Bánh Hết", "co_the_ban": 0}]}
 	quyen = []
-	with um.patch.object(hd.hop_thu, "_kiem", lambda: quyen.append(1)), um.patch.object(frappe.db, "get_value", lambda *a, **k: "facebook", create=True), \
+	with um.patch.object(hd.hop_thu, "_kiem", lambda *a, **k: quyen.append(1)), um.patch.object(frappe.db, "get_value", lambda *a, **k: "facebook", create=True), \
 			um.patch.object(kiem_banh, "co_the_ban_hom_nay", lambda: dc), um.patch.object(kiem_banh, "bang", lambda *a: bang), \
 			um.patch.object(ten_mien, "link_khach", lambda d: "https://vd.thu" + d):
 		r = hd.menu_dang_co("HT-1")
@@ -70,7 +70,7 @@ def _may_chu():
 	la("menu: báo Sales bánh chưa bày, bỏ bánh sỉ và bánh hết", r["ngoai"], ["Bánh Chưa Bày"])
 
 	the = [{"ma": "A1", "ten": "Bánh Thử Một"}]
-	with um.patch.object(hd.hop_thu, "_kiem", lambda: None), um.patch.object(hd, "_banh_dang_co", lambda: dc), \
+	with um.patch.object(hd.hop_thu, "_kiem", lambda *a, **k: None), um.patch.object(hd, "_banh_dang_co", lambda: dc), \
 			um.patch.object(hd, "_loc_ban_le", lambda tim: {}), um.patch("vagabond.dem_nhom.dem_theo", lambda *a: {"Bánh ổ": 8}), \
 			um.patch.object(hd, "the_mon_cua", lambda ma: [x for x in the if x["ma"] in ma]):
 		g = hd.mon_de_gui("", hd.CO_SAN)

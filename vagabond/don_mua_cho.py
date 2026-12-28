@@ -421,6 +421,9 @@ def _xin_mua_lai(don, ly_do):
 		join `tabItem` i on i.name = poi.item_code
 		left join `tabMaterial Request` mr on mr.name = poi.material_request
 		where poi.parent = %s order by poi.idx""", don, as_dict=True)
+	bp_gop = _bo_phan_xin([don])
+	for d in dong:
+		d.bo_phan = d.bo_phan or (bp_gop.get((don, d.ma)) or [None])[0]
 	thieu = [d for d in dong if _so(d.qty) - _so(d.nhan) > EPS]
 	if not thieu:
 		frappe.throw("Đơn %s đã nhận đủ, không có phần nào để mua lại." % don)
@@ -518,7 +521,29 @@ def mon_da_dat(ma_hang):
 	for ma, ds in theo.items():
 		ra[ma] = [{"don": x["don"], "ten_ncc": x["ten_ncc"], "hen": x["hen"], "con_lai": x["con_lai"], "dvt": x["dvt"],
 			"qua_hen": x["qua_hen"], "tre_ngay": x["tre_ngay"], "cau": dong_bao_bep(x)} for x in ds]
-	return {"mon": ra}
+	return {"mon": ra, "cho_mua": dang_cho_mua(ma_hang)}
+
+
+def dang_cho_mua(ma_hang):
+	"""v1148: {món: [phiếu xin đã gửi mà Thu mua chưa mua]}, để người xin sau thấy mà khỏi xin trùng.
+
+	Màn chỉ hiện dòng về đúng kho đang chọn. Phiếu hệ thống tự soạn không tính. Lỗi thì coi như không có,
+	không làm hỏng màn lập phiếu."""
+	if not ma_hang:
+		return {}
+	try:
+		from vagabond.gom_mua import dong_cho_gom
+
+		ra = {}
+		for d in dong_cho_gom(ma_hang):
+			if not int(d.get("may") or 0):
+				ra.setdefault(d["ma"], []).append({"phieu": d["phieu"], "kho": d.get("kho") or "", "bo_phan": d.get("bo_phan") or "",
+					"nguoi": d.get("nguoi") or "", "sl": round(_so(d["xin"]) / (_so(d.get("cf")) or 1), 6), "dvt": d.get("uom") or d.get("dvt") or "",
+					"tao": str(d.get("tao") or "")[:10]})
+		return ra
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "don_mua_cho: phiếu xin đang chờ mua")
+		return {}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -618,8 +643,13 @@ def _bo_phan_xin(cac_don):
 	"""{(đơn, món): [bộ phận đã xin]} qua dòng phiếu xin nối vào dòng đơn mua."""
 	if not cac_don:
 		return {}
+	from vagabond import gop_dong_mua
+
+	gop = gop_dong_mua.phieu_cua_don(cac_don)
+	cua = dict(frappe.get_all("Material Request", filters={"name": ["in", sorted({p for _d, _m, p in gop})]},
+		fields=["name", "bo_phan_yeu_cau"], as_list=True, limit_page_length=0)) if gop else {}
 	ra = {}
-	for r in frappe.db.sql("""select poi.parent as don, poi.item_code as ma, mr.bo_phan_yeu_cau as bo_phan
+	for r in [{"don": d, "ma": m, "bo_phan": cua.get(p)} for d, m, p in gop] + frappe.db.sql("""select poi.parent as don, poi.item_code as ma, mr.bo_phan_yeu_cau as bo_phan
 		from `tabPurchase Order Item` poi
 		join `tabMaterial Request` mr on mr.name = poi.material_request
 		where poi.parent in %(ds)s and ifnull(poi.material_request, '') != ''""", {"ds": list(cac_don)}, as_dict=True):

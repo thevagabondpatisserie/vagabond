@@ -546,7 +546,6 @@ def ds_ncc_con_no():
 # ------------------------------------------------------------------ lập hồ sơ
 
 
-@frappe.whitelist()
 def _buoc_ke_tiep_khi_gui(nguoi=None):
 	"""Gửi đi duyệt thì rơi vào bước nào.
 
@@ -1527,10 +1526,18 @@ def ds_tk_cong_ty():
 	chi từ đó là luồng hoàn ứng chứ không phải luồng này.
 	"""
 	_kiem(VAI_LAP | VAI_FIN, "xem tài khoản ngân hàng công ty")
+	return {"tk": _tk_cong_ty()}
+
+
+def _tk_cong_ty(cong_ty=None):
+	"""Danh sách tài khoản công ty được chi. Một nguồn cho ô chọn và cửa ghi."""
+	loc = {"is_company_account": 1, "disabled": 0}
+	if cong_ty:
+		loc["company"] = cong_ty
 	ra = []
 	for b in frappe.get_all(
 		"Bank Account",
-		filters={"is_company_account": 1, "disabled": 0},
+		filters=loc,
 		fields=["name", "account_name", "bank", "bank_account_no", "account"],
 		limit_page_length=0,
 	):
@@ -1545,7 +1552,7 @@ def ds_tk_cong_ty():
 			"so_tk": b.bank_account_no or "",
 			"tk_so_cai": b.account,
 		})
-	return {"tk": ra}
+	return ra
 
 
 def _kiem_tk_ghi_so_duoc(ma_tk, vai="Nợ"):
@@ -2163,6 +2170,7 @@ def chi_tiet(name):
 			"loai_cp_thue": doc.loai_cp_thue or "",
 			"nhan_cp_thue": NHAN_CP_THUE.get(doc.loai_cp_thue, ""),
 			"tk_chi": doc.tk_chi or "",
+			"nguon_chi": _nguon_chi_cho_man(doc),
 			"loai_chung_tu": doc.loai_chung_tu or "",
 			"tep_dinh_kem": [
 				{"ten": ths.ten_hien(f), "url": f.file_url or ""}
@@ -3897,6 +3905,95 @@ def doi_tk_nhan(name, tk_hoan=None):
 		_ghi_vet(doc.name, "Đổi tài khoản nhận SAU khi đã duyệt (cũ: %s), "
 			"hồ sơ hạ về chờ giám đốc ký lại." % cu_tk)
 	return noi_dung_chuyen_khoan(name, luu=1)
+
+
+# ------------------------------------------------ tài khoản chi của hồ sơ (v1154)
+
+TT_CHON_TK_CHI = (TT_NHAP, TT_TU_CHOI, TT_CHO_FIN, TT_CHO_GD, TT_DA_DUYET)
+
+
+def _cong_ty_hoa_don(doc):
+	"""Công ty của các hoá đơn trong hồ sơ. Rỗng khi không có hoá đơn hay lẫn nhiều công ty."""
+	ds = list(_ke_hoach_phan_bo(doc))
+	cty = {frappe.db.get_value("Purchase Invoice", t, "company") for t in ds}
+	return cty.pop() or "" if len(cty) == 1 else ""
+
+
+def _nguon_chi_cho_man(doc):
+	"""Tiền của hồ sơ đi ra từ tài khoản nào, để màn bày và cho đổi.
+
+	Chỉ hồ sơ có hoá đơn trả bằng phiếu chi. Chi từ TK công ty đã chọn lúc
+	lập và ghi vào từng khoản; hoàn ứng không hoá đơn cũng ghi theo khoản."""
+	if (doc.loai or LOAI_NCC) not in (LOAI_NCC, LOAI_HU_HD) or doc.trang_thai == TT_HUY:
+		return None
+	if doc.trang_thai == TT_DA_TRA and not doc.get("tk_chi"):
+		# Đã ghi sổ theo mặc định lúc đó; mặc định hôm nay có thể đã khác.
+		return None
+	cty = _cong_ty_hoa_don(doc)
+	if not cty:
+		return None
+	from vagabond.tra_tien_app import tk_tien_chi
+
+	so_cai, ma = tk_tien_chi(cty, doc.get("phuong_thuc") or "Chuyển khoản", doc.get("tk_chi"))
+	b = (frappe.db.get_value("Bank Account", ma, ["account_name", "bank", "bank_account_no"], as_dict=True) if ma else None) or {}
+	return {
+		"ma": ma or "", "ten": b.get("account_name") or so_cai or "", "ngan_hang": b.get("bank") or "",
+		"so_tk": b.get("bank_account_no") or "", "mac_dinh": 0 if doc.get("tk_chi") else 1,
+		"doi_duoc": 1 if (VAI_FIN & _vai()) and doc.trang_thai in TT_CHON_TK_CHI and not doc.get("vgb_can_ung") else 0,
+	}
+
+
+@frappe.whitelist()
+def ds_tk_chi(name):
+	"""Tài khoản công ty chọn được cho hồ sơ này, đúng công ty của hoá đơn."""
+	_kiem(VAI_FIN, "chọn tài khoản chi")
+	cty = _cong_ty_hoa_don(frappe.get_doc("Vagabond Ho So TT", name))
+	return {"tk": _tk_cong_ty(cty) if cty else []}
+
+
+@frappe.whitelist(methods=["POST"])
+def chon_tk_chi(name, tk_chi):
+	"""Kế toán chọn tiền của hồ sơ đi ra từ tài khoản nào, ví dụ tài khoản thấu chi.
+
+	Trước v1154 hồ sơ nhà cung cấp không có chỗ chọn: máy luôn lấy tài khoản
+	mặc định của hình thức Chuyển khoản, nên khoản chi từ thấu chi không khớp
+	sao kê, ghi nhận kèm lý do thì trừ nhầm tài khoản.
+
+	Số tiền và người nhận không đổi nên KHÔNG xin giám đốc ký lại. Ở đây không
+	ghi sổ: bút toán vẫn chờ kế toán bấm Ghi nhận đã thanh toán.
+	"""
+	from vagabond import bo_sao_ke_db as bs
+	from vagabond.lo_chi import _lo_khac
+
+	_kiem(VAI_FIN, "chọn tài khoản chi")
+	bs.khoa_phieu("Vagabond Ho So TT", name)
+	doc = frappe.get_doc("Vagabond Ho So TT", name, for_update=True)
+	if doc.trang_thai not in TT_CHON_TK_CHI:
+		frappe.throw("Hồ sơ đang ở %s, không đổi tài khoản chi được nữa." % NHAN.get(doc.trang_thai, doc.trang_thai))
+	if (doc.loai or LOAI_NCC) not in (LOAI_NCC, LOAI_HU_HD):
+		frappe.throw("Loại hồ sơ này đã ghi tài khoản chi theo từng khoản lúc lập. Cần đổi thì huỷ rồi lập lại.")
+	if doc.get("vgb_can_ung"):
+		frappe.throw("Hồ sơ đang cấn tiền cấp trước. Bấm Bỏ cấn tạm ứng trước khi đổi tài khoản chi.")
+	cty = _cong_ty_hoa_don(doc)
+	if not cty:
+		frappe.throw("Hồ sơ chưa có hoá đơn, hoặc hoá đơn thuộc nhiều công ty. Kiểm lại hoá đơn rồi chọn tài khoản chi.")
+	tk = next((t for t in _tk_cong_ty(cty) if t["ma"] == (tk_chi or "").strip()), None)
+	if not tk:
+		frappe.throw("Tài khoản này không nằm trong danh sách tài khoản chi của công ty. Tải lại hồ sơ rồi chọn lại.")
+	if doc.get("tk_chi") == tk["ma"]:
+		return {"ok": 1, "tk_chi": tk["ma"]}
+	if (doc.get("ma_giao_dich") or "").strip() or bs.doc_hien_tai(doc)["dong"]:
+		frappe.throw("Hồ sơ đã gắn giao dịch sao kê của tài khoản đang chọn. Bấm Bỏ đối chiếu trước khi đổi tài khoản chi.")
+	if _but_toan_cua_ho_so(doc.name):
+		frappe.throw("Hồ sơ đã có bút toán ghi sổ nên không đổi tài khoản chi được. Kế toán kiểm bút toán đó trước.")
+	lo = _lo_khac(doc.name)
+	if lo:
+		frappe.throw("Hồ sơ đang nằm trong lô %s, một lô chỉ chi từ một tài khoản. Bỏ khỏi lô trước khi đổi tài khoản chi." % lo)
+	cu = (_nguon_chi_cho_man(doc) or {}).get("ma") or "chưa xác định"
+	doc.db_set("tk_chi", tk["ma"], update_modified=False)
+	_ghi_vet(doc.name, "Chọn tài khoản chi %s (trước đó: %s) bởi %s" % (tk["ma"], cu, frappe.session.user))
+	frappe.db.commit()
+	return {"ok": 1, "tk_chi": tk["ma"]}
 
 
 # --------------------------------------------------------- xuất bộ hồ sơ (ZIP)

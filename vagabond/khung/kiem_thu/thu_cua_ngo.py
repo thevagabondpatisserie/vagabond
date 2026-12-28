@@ -35,6 +35,51 @@ GOI = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 
 # Danh sach cua ngo tung mo dun. Chot ngay 19/08/2026.
 CUA_NGO = {
+	# v1154: khai cả mô đun hồ sơ thanh toán, gồm hai cửa chọn tài khoản chi.
+	# `_buoc_ke_tiep_khi_gui` là hàm nội bộ, từng bị dính nhầm decorator.
+	"ho_so_tt.py": [
+		"hoa_don_cho_tra",
+		"ds_ncc_chon",
+		"ly_do_thieu_hd",
+		"ds_ncc_con_no",
+		"tao",
+		"tao_hoan_ung",
+		"tao_chi_cong_ty",
+		"sepay_ocb",
+		"ds_nguoi_ung",
+		"ds_tk_cong_ty",
+		"ds_tai_khoan",
+		"danh_sach",
+		"chi_tiet",
+		"dinh_tep",
+		"go_tep",
+		"duyet",
+		"kiem_sepay",
+		"danh_dau_da_tra",
+		"gui_email_ncc",
+		"noi_dung_chuyen_khoan",
+		"sua_tk_nhan",
+		"doi_tk_nhan",
+		"ds_tk_chi",
+		"chon_tk_chi",
+		"xuat_ho_so",
+		"xem_to_app",
+		"xuat_excel",
+		"tim_giao_dich",
+		"gan_giao_dich",
+		"ds_loai_chung_tu",
+		"ds_phieu_noi_bo",
+		"xem_phieu_noi_bo",
+		"dinh_tep_dong",
+		"go_tep_dong",
+		"xoa_dong",
+		"soat_chung_tu",
+		"tk_quy_tam_ung",
+		"ds_tk_hoan_ung",
+		"dinh_tep_hoa_don",
+		"go_tep_hoa_don",
+		"dem_tep_hoa_don",
+	],
 	"quyen_bo_phan.py": ["xem", "soan_de_xuat", "xem_truoc", "luu_bo_phan", "xem_nguoi", "luu_nguoi"],
 	"nhan_su.py": ['xem_truoc_thu_moi', 'moi_nhan_su', 'ds_nhan_su_theo_vai', 'khoi_dong', 'o_duoc_vao'],
 	# v1047: bảng ảnh món nhỏ, chỉ người đọc được Item.
@@ -43,6 +88,8 @@ CUA_NGO = {
 	# v684: phí giao theo địa chỉ của trang đặt bánh (chốt danh sách cửa ngõ của mô đun).
 	"giao_hang.py": ["phi_giao"],
 	# v930: trang theo dõi giao hàng cho khách (trang_thai cho khách vãng lai, có giới hạn lượt).
+	# Xác nhận trước khi giao: tra_loi cho khách vãng lai (mã ngẫu nhiên, có giới hạn lượt), da_sap_xep kiểm vai Sales.
+	"hoi_truoc_giao.py": ["da_sap_xep", "tra_loi"],
 	"theo_doi_giao.py": ["bao_vi_tri", "bat_dau_giao", "lay_link", "trang_thai"],
 	# v716 IndexNow cho Bing: hai nút ở Cài đặt Vagabond, máy chủ kiểm vai Quản trị hệ thống.
 	"indexnow.py": ["gui_toan_bo", "tao_khoa_moi"],
@@ -553,7 +600,7 @@ CUA_NGO = {
 	"thu_tien.py": ["chan_doan_ghi_so", "ghi_so_phieu_thu", "nhan_tien_ve", "soat_hinh_thuc_chua_khai", "soat_thieu_chung_tu", "tom_tat", "ung_vien_tien_ve"],
 	"don_huy.py": ["bo_qua", "dem_cho_hoan", "dem_phieu_cho", "dong_bo", "ds",
 		"ds_phieu", "tai_tep", "tao_hoan", "tim_don_de_hoan", "xem_hoan",
-		"xuat_excel", "xuat_excel_phieu"],
+		"xong_tra_khac", "xuat_excel", "xuat_excel_phieu"],
 	# Cay kho bon chang, them 21/08/2026. `gan_kho_nguon` la hook validate
 	# cua Work Order nen KHONG whitelist.
 	# `hoan_tat_phieu` them 03/09/2026: ghi phieu kho hoan tat lenh trong MOT
@@ -652,8 +699,11 @@ CUA_NGO = {
 	# v646 Cài đặt tự động hoá: đọc danh sách việc, lưu bật tắt và giờ một việc.
 	"viec_tu_dong.py": ["ds", "luu"],
 	# v646 Thu mua: gom yêu cầu mua theo nhà cung cấp, chốt một nhóm thành đơn mua.
-	"gom_mua.py": ["ds", "tim_ncc", "chot", "tu_choi"],
+	"gom_mua.py": ["ds", "tim_ncc", "chot", "tu_choi", "lay_phieu_moi"],
+	# v1143 đơn vị mua gợi ý cho màn tạo Yêu cầu mua hàng, chỉ đọc.
+	"don_vi_mua.py": ["goi_y"],
 	"bo_ho_so.py": ["tai"],
+	"dat_san.py": ["luu_link"],
 	"bao_gia_mua.py": ["doc_bao_gia", "ket_qua", "tim_mon", "mon_da_chon", "xem_thu", "luu", "doi_thue", "xac_nhan", "them_ho_so", "tai_bo"],
 	"ten_ho_so.py": ["mo"],
 	# v930: chặn đặt trùng khi nhà cung cấp chưa giao (anh Việt họp Kho 21/12/2026).
@@ -682,6 +732,7 @@ CUA_NGO = {
 	"lo_chi.py": ["bo_dong", "chap_nhan", "chi_tiet", "da_chia_se", "dinh_unc_lo", "ds", "gd_duyet", "ghi_nhan_khop", "gui_bgd", "huy", "ke_toan_duyet", "khai_tk_ncc", "kiem_lai", "nap_ket_qua_mb", "tao", "ung_vien", "xem_bgd", "xuat_tep"],
 	# v976: rà hồ sơ chờ giám đốc duyệt; duyet đi qua ho_so_tt.duyet, chỉ vai giám đốc.
 	"ra_app.py": ["ds", "duyet", "mot"],
+	"ra_du_chi.py": ["dot"],
 	"lich_du_chi.py": ["chi_tiet_muc", "chon_app", "chon_hoa_don", "chon_ncc", "goi_y_lich", "lich", "luu_lich", "luu_muc", "noi_app", "xoa_muc"],
 	# v619: chuông thông báo trong app.
 	"chuong.py": ["da_xem", "dem", "thong_bao"],
@@ -1071,6 +1122,7 @@ CUA_NGO = {
 	"noi_tien_don.py": ["go"],
 	# v787 kiểm thử Sales 11/12: đối soát huỷ một đơn Pancake (xem trước, ghi có nhật ký).
 	"huy_don_chat.py": ["doi_soat_mot_don"],
+	"huy_don.py": ["bang_chung_chat", "huy", "xem"],
 	"so_don_thuan.py": [],
 	# v1134: chỉ đọc, cùng nhóm người với màn Đơn hàng (so_don._kiem_quyen).
 	"tim_ma_don.py": ["tim"],

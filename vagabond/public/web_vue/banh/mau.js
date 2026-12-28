@@ -188,7 +188,7 @@ export const MAU = `
 
 <section class="co" id="checkout" :class="{open: gioMo}" role="dialog" aria-modal="true" aria-labelledby="co-title">
   <div class="co-top"><div class="wrap in">
-    <button class="bk" type="button" :aria-label="t('quay_lai_chon_banh','Quay lại chọn bánh')" @click="navBack()"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button v-if="!kho.gioKhoa()" class="bk" type="button" :aria-label="t('quay_lai_chon_banh','Quay lại chọn bánh')" @click="navBack()"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <b id="co-title"><span>{{ t('dat_banh_74ed5c7f8','Thông tin đơn hàng') }}</span></b>
   </div></div>
   <div class="wrap" style="padding-bottom:140px" v-if="gioMo || S.guiXong">
@@ -198,7 +198,7 @@ export const MAU = `
       <template v-else-if="S.FORM.loi && S.FORM.khoa"><b>{{ S.FORM.loi }}</b></template>
       <template v-else-if="S.FORM.loi"><b>{{ S.FORM.loi }}</b><p v-if="!S.FORM.ok">{{ t('form_van_dat','Quý khách vẫn đặt được như đơn web thường ở bên dưới.') }}</p></template>
       <template v-else><b>{{ S.FORM.tieu_de }}</b><p v-if="S.FORM.loi_dan">{{ S.FORM.loi_dan }}</p><small v-if="kho.hanForm.value">{{ t('form_han','Link dùng được tới {luc}.', {luc: kho.hanForm.value}) }}</small>
-        <div v-if="kho.formThieu.value.length" class="form-thieu" id="formThieu"><p>{{ t('form_thieu_mon','Chưa đặt được qua trang này: {ds}. Quý khách chọn bánh khác hoặc nhắn The Vagabond để được hỗ trợ.', {ds: kho.formThieu.value.slice(0, 3).map(o => o.ten).join(', ') + (kho.formThieu.value.length > 3 ? t('form_thieu_them',' và {n} món nữa', {n: kho.formThieu.value.length - 3}) : '')}) }}</p>
+        <div v-if="kho.formThieu.value.length" class="form-thieu" id="formThieu"><p v-if="kho.gioKhoa()">{{ t('form_thieu_khoa','Chưa đặt được qua trang này: {ds}. Quý khách vui lòng nhắn lại trong khung chat để được hỗ trợ.', {ds: kho.formThieu.value.slice(0, 3).map(o => o.ten).join(', ') + (kho.formThieu.value.length > 3 ? t('form_thieu_them',' và {n} món nữa', {n: kho.formThieu.value.length - 3}) : '')}) }}</p><p v-else>{{ t('form_thieu_mon','Chưa đặt được qua trang này: {ds}. Quý khách chọn bánh khác hoặc nhắn The Vagabond để được hỗ trợ.', {ds: kho.formThieu.value.slice(0, 3).map(o => o.ten).join(', ') + (kho.formThieu.value.length > 3 ? t('form_thieu_them',' và {n} món nữa', {n: kho.formThieu.value.length - 3}) : '')}) }}</p>
           <details v-if="kho.formThieu.value.length > 3"><summary>{{ t('form_thieu_xem','Xem đủ {n} món', {n: kho.formThieu.value.length}) }}</summary><ul><li v-for="o in kho.formThieu.value" :key="o.id">{{ o.ten }}</li></ul></details></div>
         <div v-if="kho.formGiam.value.length" class="form-thieu" id="formGiam"><p>{{ t('form_giam_mon','Còn ít hơn số trong form: {ds}. Giỏ đã giữ theo số còn lại, Quý khách nhắn The Vagabond nếu cần thêm.', {ds: kho.formGiam.value.slice(0, 3).map(o => t('form_giam_dong','{ten} còn {con} (form chọn {muon})', {ten: o.ten, con: o.con, muon: o.muon})).join(', ') + (kho.formGiam.value.length > 3 ? t('form_thieu_them',' và {n} món nữa', {n: kho.formGiam.value.length - 3}) : '')}) }}</p>
           <details v-if="kho.formGiam.value.length > 3"><summary>{{ t('form_thieu_xem','Xem đủ {n} món', {n: kho.formGiam.value.length}) }}</summary><ul><li v-for="o in kho.formGiam.value" :key="o.id">{{ t('form_giam_dong','{ten} còn {con} (form chọn {muon})', {ten: o.ten, con: o.con, muon: o.muon}) }}</li></ul></details></div></template>
@@ -212,15 +212,16 @@ export const MAU = `
           <div class="bd"><div class="t">{{ d.ten }}</div>
             <div class="s">{{ d.phu }}</div><div class="ex" v-if="d.ex.length"><template v-for="(e,j) in d.ex" :key="j"><br v-if="j">
               <dong-chu :phan="e"/></template></div></div>
-          <button v-if="d.o.cm" type="button" class="nut-tron nut-sua" :aria-label="t('sua_banh','Sửa bánh')" :title="t('sua_banh','Sửa bánh')" @click="suaDongGio(d.i)"><bieu-tuong loai="sua"/><span class="chi-may-doc">{{ t('sua_banh','Sửa bánh') }}</span></button>
+          <template v-if="!kho.khoaDong(d.o)"><button v-if="d.o.cm" type="button" class="nut-tron nut-sua" :aria-label="t('sua_banh','Sửa bánh')" :title="t('sua_banh','Sửa bánh')" @click="suaDongGio(d.i)"><bieu-tuong loai="sua"/><span class="chi-may-doc">{{ t('sua_banh','Sửa bánh') }}</span></button>
           <span v-else class="nut-cho" aria-hidden="true"></span>
-          <button type="button" class="nut-tron nut-bo" :aria-label="t('bo_khoi_gio','Bỏ khỏi giỏ')" :title="t('bo_khoi_gio','Bỏ khỏi giỏ')" @click="kho.cartRemove(d.i); if(!S.CART.length) nav('#/',true)"><bieu-tuong loai="bo"/><span class="chi-may-doc">{{ t('bo_khoi_gio','Bỏ khỏi giỏ') }}</span></button></div>
-        <div class="dg-duoi"><div class="sl-vien" role="group" :aria-label="t('so_luong_cua','Số lượng {ten}',{ten:d.ten})">
+          <button type="button" class="nut-tron nut-bo" :aria-label="t('bo_khoi_gio','Bỏ khỏi giỏ')" :title="t('bo_khoi_gio','Bỏ khỏi giỏ')" @click="kho.cartRemove(d.i); if(!S.CART.length) nav('#/',true)"><bieu-tuong loai="bo"/><span class="chi-may-doc">{{ t('bo_khoi_gio','Bỏ khỏi giỏ') }}</span></button></template></div>
+        <div class="dg-duoi"><span v-if="kho.khoaDong(d.o)" class="sl-khoa">{{ t('form_sl_khoa','Số lượng: {n}', {n: d.o.qty}) }}</span><div v-else class="sl-vien" role="group" :aria-label="t('so_luong_cua','Số lượng {ten}',{ten:d.ten})">
             <button type="button" :disabled="d.o.qty<=1" :aria-label="t('sl_bot_1','Bớt 1')" @click="kho.cartQty(d.i,-1)"><bieu-tuong loai="tru"/></button>
             <output aria-live="polite">{{ d.o.qty }}</output><button type="button" :aria-label="t('sl_them_1','Thêm 1')" @click="kho.cartQty(d.i,1)"><bieu-tuong loai="cong"/></button></div>
           <div class="p">{{ d.tien }}</div></div></li>
     </ul>
-    <button class="cart-add" @click="navBack()"><bieu-tuong loai="cong"/><span>{{ t('dat_banh_7ddb8bc3b','Chọn thêm bánh') }}</span></button>
+    <p v-if="kho.gioKhoa()" class="hint form-gio-khoa" id="formGioKhoa">{{ kho.cauGioKhoa() }}</p>
+    <button v-else class="cart-add" @click="navBack()"><bieu-tuong loai="cong"/><span>{{ t('dat_banh_7ddb8bc3b','Chọn thêm bánh') }}</span></button>
     <div class="fine mua-luat-ct" id="c-mp-hop" v-if="kho.dongHopGio.value && S.CO.mode!=='pick'" role="status"><span>{{ kho.dongHopGio.value }}</span></div>
     <div class="dc-don" id="c-dc" v-if="S.CART.length && kho.tranDc.value > 0">
       <div class="dc-tieu">{{ t('dc_don_tieu','Dụng cụ ăn tặng kèm') }}</div>
@@ -422,6 +423,8 @@ export const MAU = `
     </div>
     </template>
 
+    <!-- v1146: form Sales gửi: bánh như đã chốt, phần thanh toán chờ Sales xác nhận đơn (biên nhận sẽ mời trả). -->
+    <template v-if="!kho.gioKhoa()">
     <div class="sec"><span class="n">10</span><h2><span>{{ t('dat_banh_9d5a6614c','Thanh toán') }}</span></h2><i class="rule"></i></div>
     <!-- v681 (BẢN 2 mục 2.7): mỗi cách trả một dòng: biểu tượng, tên, logo, nút tròn. Logo là tệp trong repo (logo-tt/), thay tệp là xong. -->
     <div id="payList" role="radiogroup" :aria-label="t('dat_banh_9d5a6614c','Thanh toán')"><button v-for="x in kho.paysHien.value" :key="x.k" type="button" role="radio" class="pt-dong" :class="{on: S.CO.pay===x.k}" :aria-checked="S.CO.pay===x.k ? 'true' : 'false'" :data-pt="x.k" @click="S.CO.pay=x.k; S.CO.payBao=false">
@@ -430,6 +433,7 @@ export const MAU = `
         <span class="pt-logo"><img v-for="l in x.logo" :key="l" :src="LOGO_TT[l].src" :alt="LOGO_TT[l].ten"><em v-if="x.logoChu">{{ t('pt_ck_logo_chu','40+ ngân hàng') }}</em></span></span>
       <span class="tron" aria-hidden="true"></span></button></div>
     <p class="pay-bao" id="payBao" role="status" v-if="S.CO.payBao">{{ t('pay675_xem_lai','Cách thanh toán đã chọn trước đây không còn áp dụng. Quý khách xem lại cách thanh toán trước khi gửi đơn.') }}</p>
+    </template>
 
     <div class="fld"><label><span>{{ t('dat_banh_ma_uu_dai','Mã ưu đãi') }}</span></label>
       <div class="ma-hang"><input id="f-ma" autocomplete="off" autocapitalize="characters" maxlength="40" :aria-label="t('dat_banh_ma_uu_dai','Mã ưu đãi')" :placeholder="t('dat_banh_ma_uu_dai_goi','Ví dụ SINHNHAT10')" v-model="S.f.ma" @keydown.enter.prevent="kho.apMaUuDai()">

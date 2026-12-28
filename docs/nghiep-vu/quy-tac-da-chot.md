@@ -309,9 +309,18 @@
 - Nhà cung cấp xem chủ yếu trên laptop: màn của cổng chụp soát ở 1366 trước, rồi 390.
 
 ## Chat tư vấn khách: Zalo cá nhân của tiệm (anh Việt chọn 26/12/2026, v1066)
-- Giữ Pancake làm cầu nối nhận Zalo cá nhân. Chỉ nối số Zalo của tiệm, không nối Zalo riêng của Sales; khách nhắn Zalo riêng của Sales thì mời nhắn qua số tiệm.
+- Giữ Pancake làm cầu nối nhận Zalo cá nhân. Chỉ nối số Zalo của tiệm, không nối Zalo riêng của Sales (ngoại lệ 28/12/2026 ở mục dưới); khách nhắn Zalo riêng của Sales thì mời nhắn qua số tiệm.
 - Nhóm chat của số Zalo tiệm cũng vào app (anh Việt chốt 26/12/2026 23:35, v1082, thay luật bỏ nhóm của v1066). Tin mang tên người nhắn; máy không tự gửi vào nhóm; nhóm không nối hồ sơ khách. Một nguồn: `pancake_tin_thuan.la_nhom`.
 - Bỏ nhân viên đang làm nhắn riêng; người hay nhóm Sales bấm Không phải khách thì thôi nhận. Khuôn lạ không rõ người hay nhóm thì bỏ (`bo_hoi_thoai`).
+
+## Zalo riêng của một nhân viên: chỉ chủ số Zalo xem được (anh Việt chốt 28/12/2026, v1152)
+- Ngoại lệ của luật 26/12 "chỉ nối số Zalo của tiệm": nối số Zalo riêng đang chăm khách quen, nội dung chat chỉ chủ số Zalo xem được trên đúng tài khoản
+  của mình. Sales khác, quản lý, quản trị không xem được ở app, Desk, API, báo cáo; quản trị đăng nhập hộ cũng không.
+- Một nguồn khoá: `vagabond/chat_rieng.py`. Cửa mới nào nhận mã hội thoại hay mã tin phải gọi `hop_thu_khach._kiem(ht)` hoặc `chat_rieng.kiem_tin(tin)`; truy vấn
+  mới đọc hội thoại, tin nhắn cho nhiều người xem phải bỏ kênh `zalo_rieng`. Nội dung lưu dạng mã hoá, chỉ mở bằng `chat_rieng.mo_dong`, `mo_chu`.
+- Trợ lý, gợi ý, học câu mẫu, tin tự động, cơ hội không chạm vào chat riêng. Nhóm chat của số này cũng vào app, và chuông có, chỉ rung máy của chủ, không xét ca (anh Việt chốt thêm cùng ngày).
+- Đơn và hồ sơ khách dùng chung, nội dung chat thì không. Đổi chủ thì chat cũ vẫn thuộc chủ cũ.
+- Ca chốt: `thu_chat_rieng_1144` (khung và bench).
 
 ## Phiếu máy xin chuyển nguyên liệu chỉ có món Kho tổng đang có (anh Việt chọn trên thẻ 26/12/2026, v1069)
 - Phiếu theo kế hoạch sản xuất (lịch 00:15 và nút Xin chuyển nguyên liệu) chỉ xin phần Kho tổng 307 đang có. Kho còn hàng dưới mã
@@ -377,6 +386,10 @@
 - Số gõ gấp 10 lần hoặc dưới 1/10 tồn sổ thì hỏi lại người đếm một lần, không chặn, không cho thấy tồn sổ.
 - Không ghi được (chưa có giá vốn, sổ kho khoá) thì giữ số đếm, để Chờ duyệt kèm lý do cho kế toán.
 - Phiếu kiểm kê lập tay (cả kho, cuối tháng, tồn đầu kỳ) vẫn do người có quyền ghi sổ. Ca chốt: `thu_dem_ngay_vao_so_1085` (khung và bench).
+- Chưa đếm xong thì không Ra ca (anh Việt 28/12/2026: "đưa luôn vào việc phải làm nếu không làm thì không được check out", v1146). Áp cho bộ phận có phiếu:
+  Bếp Pastry, Bếp Baker, Sonneto Lab, Kho; một người đếm là cả bộ phận xong. Xong nghĩa là đã nhập đủ món và chốt phiếu, không có lối Không làm được.
+  Không giữ người lại khi tắt Đếm hôm nay, ca của hôm qua, kho không có món đến hạn, tài khoản không có quyền đếm, hay máy đọc lỗi.
+  Một nguồn: `kiem_ke.viec_dem_cua_toi`; chặn ở `cong_viec.kiem_ra_ca`; công tắc riêng `chan_dem`. Ca chốt: `thu_dem_chan_ra_ca_1146`.
 
 ## Số ở mọi ô điền có dấu ngăn cách (anh Việt chốt 23/12/2026, nhắc lại 27/12/2026, v1087)
 - Số thì luôn có dấu ngăn cách ở mọi ô điền, không chỉ ở chữ bên cạnh: 26.500, 1.234,5. Dấu chấm ngăn hàng nghìn, dấu phẩy là số lẻ, máy tự chấm khi gõ.
@@ -479,9 +492,74 @@
 - Nguồn đơn mới phải ghi mã của mình vào `r["ma_goc"]` ở `so_don`; chip dựng ở một nơi `so_don_thuan.ma_nguon`. Tìm ngoài khoảng ngày đi qua `tim_ma_don.tim`, nguồn mới thì thêm một phép đọc ở đó.
 - Trên thẻ đơn, bánh đứng trước phụ thu, dĩa, nĩa, cả chữ lẫn ảnh (`so_don_thuan.banh_truoc`, 28/12/2026 09:36).
 
+## Mỗi đơn một số tài khoản riêng (anh Việt 27/12/2026 23:30 và 23:36, v1150)
+- Nguyên văn: "Cái này là bởi vì khách được phép sửa thông tin chuyển khoản", "hồi trước dùng Pancake thì đã có mã QR ảo nên khách không sửa được. Nên là chuyển về một cái là khớp luôn". Anh chọn "Cho tạo 50 số".
+- Số khai ở màn Tài khoản nhận tiền, không ghi vào repo. Cấp xoay vòng ở một nơi `tk_rieng.cap`; số đơn đang cầm nằm ở ô `stk_rieng` của sổ đơn.
+- Tiền vào số riêng mà nội dung hết mã thì nối vào đơn từng cầm số đó còn thiếu đúng số tiền ấy (`noi_tien_don.quet_so_rieng`). Nội dung mang mã chứng từ khác thì mã đó được ưu tiên.
+- Không có đường ghi sổ mới: hoá đơn vẫn qua cửa chốt đang chạy. Hết số thì dùng tài khoản chung, không chặn đơn.
+
 ## Tin giao hàng tự gửi cho khách, không chờ người bấm (anh Việt 28/12/2026, v1139)
 - Nguyên văn: "tin gửi link giao hàng cho khách đã bật rồi nhưng mà không tự gửi, các tin khác cũng vậy".
 - Đơn lên từ Chat tư vấn khách: đã phân công nhân viên giao hàng hoặc đã chọn hãng xe thì khách tự nhận tin kèm link, sớm nhất một tiếng trước khung giờ. Khách tự lấy đã có điểm nhận thì nhận tin Bánh sẵn sàng từ đầu khung giờ.
 - Mỗi đơn mỗi loại tin một lần, dùng chung khoá với các nút. Đơn Tạm, đơn đã huỷ, xe chở bánh ra quầy thì không gửi.
 - Ca chốt `thu_tin_giao_tu_gui_1136` (khung và bench).
 - Đơn web chỉ có số điện thoại nên gửi tin Zalo theo mẫu, chỉ cho số người đặt; đơn Pancake thì không (anh Việt chọn trên thẻ 28/12/2026 11:35, v1141). Ca chốt `thu_tin_giao_web_1141`.
+
+## Quà tặng kèm đơn đặt là chương trình Khuyến mãi, máy tự thêm thành món 0 đ (anh Việt 28/12/2026 17:02 tới 17:30, v1161)
+- Nguyên văn: "máy sẽ tự đếm rồi tự cộng, chứ nghĩ sao làm tay thế này", "Nó phải thành một món chứ. Nó cũng có giá mua vào và được hạch toán như hàng tặng mà", "Sao cái này mà cũng cần phải deploy hả em? Rồi sau này muốn làm như vậy thì lại phải chờ em à?", "thực ra nó chỉ đơn giản là quà tặng... Phải làm những cái gì mang tính phổ quát chứ".
+- Một chỗ khai: màn Khuyến mãi trong app, Tặng món hoặc Mua X tặng Y, nút Máy tự thêm vào đơn đặt. Không khai ở mùa, không khai trên Desk, không viết riêng cho một món.
+- Đơn web và đơn Sales qua chung một cửa `cua_don`, quà vào đơn ngay lúc lưu. Sales không thêm món, không giảm tay. Lỡ thêm ở đơn mới thì máy đổi món đó sang 0 đ, không vừa tính tiền vừa tặng (anh Việt 28/12/2026 17:56: "Vẫn hiện giá tiền"). Quà không bao giờ chặn đơn. Riêng món Sales tự thêm đã đổi sang quà mà lượt cuối vừa hết lúc bấm Tạo đơn: máy trả món về dòng tính tiền và dừng đúng một lần cho Sales chọn, vì tiền khách trả khác đi. Đơn đã ghi sổ hoá đơn thì phần quà không đổi nữa.
+- Tặng món: mỗi đơn một phần. Mua X tặng Y: theo bộ. Đơn đã có quà thì giữ dù chương trình hết hạn; huỷ hoặc bỏ món phải mua thì trả lượt.
+- Ghi sổ hoá đơn: trừ kho món quà, giá mua vào Tài khoản chi phí biếu tặng trong Cài đặt, cùng ô với đơn Hàng tặng. Món bán vẫn vào 632.
+- Ca chốt `thu_qua_tang_1161` (khung và bench).
+
+## Đơn mua: mỗi kho nhận một đơn (anh Việt 28/12/2026, v1144)
+- Nguyên văn: "cần ghi chú được kho nhận ở trên PO". Thu mua cần đơn tách theo chi nhánh để nhà cung cấp giao đúng địa chỉ.
+- Gom yêu cầu mua chốt một nhà cung cấp mà hàng về nhiều kho thì lập mỗi kho một đơn (`gom_mua.chot`). Đơn có sẵn nhiều kho thì bản in ghi kho dưới từng món (`in_don_mua.vgb_kho_giao`). Ca chốt `thu_gom_theo_kho_1142` (khung và bench).
+- Phiếu nhập trên Desk không tự điền ô Nhập vào kho khi các dòng khác kho: ERPNext chép ô đó xuống mọi dòng (`purchase_receipt.js`, v1147, ca `thu_pnk_kho_1147`).
+
+## Hai phiếu xin cùng một món về cùng kho (anh Việt 28/12/2026, v1157)
+- Cùng món, đơn vị, kho, giá, hãng thì đơn mua một dòng, để nhập kho và nối hoá đơn dễ hơn (14:20). Phần của từng phiếu xin ghi ở ô ẩn `vgb_gop_phieu` trên dòng đơn; chỉ `gop_dong_mua.py` đọc và ghi ô này. Hàng về một phần thì chia cho phiếu cần trước.
+- Món xin hai lần: máy nhắc, Thu mua bấm Lấy phiếu mới nhất hoặc Cần cả hai; không chặn, không tự bớt số (anh chọn trên thẻ 14:15). Lúc xin cũng nhắc nếu kho đó đã có phiếu chưa mua. Phiếu hệ thống tự soạn không tính là xin trùng.
+
+## Đơn vị mua: máy tự chọn và nhắc (anh Việt 28/12/2026, v1143)
+- Nguyên văn: "làm sao để không gõ nhầm 3ML, máy phải nhắc hay tự map chứ".
+- Phiếu xin mua lấy đơn vị theo `don_vi_mua.chon_don_vi`: đơn vị mua đã khai, Kg cho hàng cân, đơn vị hay mua nhất trong một năm, quy cách duy nhất. Xin dưới một phần mười của một đơn vị mua thì nhắc, KHÔNG chặn, không tự đổi số đã gõ. Thu mua bấm tính lại ở Gom rồi chốt thì đơn vị trên phiếu xin được sửa theo (3 ML thành 3 Chai), có ghi vết; không sửa thì ERPNext giữ đơn mua ở dạng nháp vì vượt số xin. Ca chốt `thu_don_vi_mua_1143` (khung và bench).
+
+## Đơn mua: mỗi kho nhận một đơn (anh Việt 28/12/2026, v1142)
+- Nguyên văn: "cần ghi chú được kho nhận ở trên PO". Thu mua cần đơn tách theo chi nhánh để nhà cung cấp giao đúng địa chỉ.
+- Gom yêu cầu mua chốt một nhà cung cấp mà hàng về nhiều kho thì lập mỗi kho một đơn (`gom_mua.chot`). Đơn có sẵn nhiều kho thì bản in ghi kho dưới từng món (`in_don_mua.vgb_kho_giao`). Ca chốt `thu_gom_theo_kho_1142` (khung và bench).
+
+## Mua trên Shopee: hệ thống soạn sẵn, người bấm mua (anh Việt chọn 28/12/2026, v1145)
+- Hệ thống không tự đặt hàng, không đăng nhập, không trả tiền trên sàn. Nó nhớ link và phân loại theo cặp món và nhà cung cấp (`Vagabond Link Mua`), chia theo kho nhận, soạn địa chỉ và thông tin hoá đơn ngay trong chi tiết Đơn mua hàng (`dat_san.khoi`).
+- Không lưu link vào bảng Item Supplier: Gom yêu cầu mua đọc bảng đó trước, thêm dòng là đổi nhà mặc định của món.
+
+## Người nhận bánh không thấy giá; xác nhận trước khi giao (anh Việt 28/12/2026, v1149)
+- Nguyên văn: "nhớ là không có giá tiền em nhé vì người nhận nhiều khi là người được tặng". Link, tin, trang gửi người nhận không có giá, tổng tiền, mã QR hay nút thanh toán. Dùng trang theo dõi giao hàng (`theo_doi_giao_thuan.link`), không dùng trang đơn hàng.
+- Máy nhắn người đặt; người nhận là người khác thì chỉ dặn người đặt chuyển link, không nhắn thẳng. Zalo chỉ gửi tới `Van Don.sdt_dat` (số người đặt chép từ đơn gốc); ô `sdt` có khi là số người nhận nên không dùng để tự nhắn. Đơn chỉ có số người nhận thì nhắc Sales xin số người đặt, không gọi xác nhận trước với người nhận.
+- Câu trả lời gắn với đúng ngày, khung giờ, địa chỉ (`hoi_truoc_giao_thuan.dau`); đơn đổi thì hỏi lại. Yêu cầu đổi giữ tới khi Sales bấm Đã sắp xếp. Chỉ nhắc, không chặn phân công hay giao hàng.
+- Đơn đã tới lượt tin đang giao thì máy thôi hỏi, khách không nhận hai tin một lúc. Hỏi thẳng phép `tin_tu_dong_thuan.tin_giao_can_gui`, không tự tính lại mốc giờ.
+- Trạng thái cho mọi màn tính ở một nơi `hoi_truoc_giao_thuan.kem_xn`. Ca chốt `thu_hoi_truoc_giao_1142` (khung và bench).
+
+## Đợt dự chi công nợ có kết quả rà cho người duyệt (anh Việt 28/12/2026, v1155)
+- Anh hỏi: "Phần dự chi công nợ này thì máy có đề xuất được gì cho giám đốc để duyệt không?". Thẻ kết quả rà nằm ngay trên màn đợt đang chờ Kế toán soát hoặc giám đốc duyệt (`ra_du_chi.dot`), cùng luật với màn Rà hồ sơ chờ duyệt. Chỉ nhắc, không chặn, không tự duyệt.
+- Trả nốt nửa còn lại của khoản đã cọc là đúng, chỉ nhắc nối phiếu. Trả trước cộng đợt này vượt số còn nợ mới là Cần xem.
+- Tài khoản ngân hàng chưa chốt số dư đầu thì màn cộng các tài khoản đọc được và ghi tên tài khoản còn thiếu, không hiện 0 đ.
+
+## Huỷ đơn từ Chat tư vấn khách (anh Việt 28/12/2026, v1156)
+- Nguyên văn: "hiện đang chưa có luồng để hủy đơn, chưa có nút huỷ đơn luôn. Tính luồng này sao cho máy can thiệp được nhiều nhất".
+- Một bảng Huỷ đơn (`hdyMo`, tệp 63) cho Chat và màn Đơn hàng, một đường ghi (`huy_don.huy` gọi `don_erp.doi_trang_thai`). Mã QR, đơn chat, Vận đơn, bảng Đơn đã huỷ đổi trong cùng giao dịch huỷ (`huy_don.sau_huy`), không chờ nhịp đồng bộ.
+- Máy đọc tin khách để gợi ý, chọn sẵn lý do, điền sẵn tài khoản hoàn; không tự huỷ đơn, không tự gửi tin khi Sales chưa bấm.
+- Huỷ không ghi sổ. Tiền trả lại vẫn qua hồ sơ hoàn, quản lý xác nhận, Kế toán chuyển. Tin gửi khách không hứa số hoàn.
+- `Vagabond Don Huy.da_nhan` chỉ là số trên sao kê vì phiếu thu lấy theo nó; phần trả thẻ, tiền mặt ở `tra_khac`. Hai phần hoàn hai đường, theo dõi riêng (`don_huy.tinh_hoan`): còn phần nào chưa hoàn thì đơn chưa rời danh sách. Ca chốt `thu_huy_don_1149` (khung và bench).
+
+## Ô Cần phân công gồm cả đơn chưa trả tiền (anh Việt chuyển lời Sales 28/12/2026 16:36, v1159)
+- Nguyên văn: "mục cần phân công e xin bao gồm các đơn chờ trả tiền luôn ạ để không bị miss đơn, cần phân công sẽ bao gồm tất cả đơn trong ngày luôn".
+- Trả tiền và phân công là hai việc riêng: đơn thiếu cả hai thì đếm và lọc ở cả hai ô; đã phân công mà tiền chưa về thì vẫn ở Chờ trả tiền. Một nguồn: `so_don_thuan.cac_o`, màn chỉ đọc `r.o`.
+- Đơn chưa phân công, còn 60 phút tới giờ thì máy báo điện thoại Sales trong ca, mỗi đơn một lần (`nhac_phan_cong`). Không vào nhóm Zalo, không tự phân công. Ca chốt `thu_can_phan_cong_1159` (khung và bench).
+
+## Gợi ý người giao, nhắc gửi lại mã QR (anh Việt 28/12/2026 16:59, v1162)
+- Nguyên văn: "Gợi ý sẵn người giao hoặc hãng xe cho từng đơn, mình chỉ bấm xác nhận", "Gần giờ giao mà khách chưa trả thì nhắc Sales gửi lại mã QR", "Ok. Làm luôn các ý này".
+- Gợi ý tính một nơi `goi_y_giao.py`, tối đa hai tên kèm lý do, đứng đầu bảng phân công. Không tự phân công: thử lại trên đơn cũ thì gợi ý đầu chỉ trùng người Sales chọn khoảng 4 trên 10 đơn.
+- Nhắc trả tiền dùng chung cách báo với nhắc phân công (`nhac_phan_cong.VIEC`), dấu riêng `nhac_tra`. Nhắc Sales, không tự nhắn khách.
+- Anh Việt chọn 28/12/2026 17:30 "Cho ghi khi đang giao": đơn đang giao vẫn ghi tay "đã trả" và lấy mã QR được. Nội dung đơn vẫn khoá; đã giao, đã huỷ, đã ghi sổ hoá đơn thì khoá cả hai. Một nguồn: `don_erp_thuan.ly_do_khoa_tra`.

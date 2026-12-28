@@ -998,6 +998,9 @@ def tao_don(don=None):
 		ten_sales = frappe.db.get_value("User", frappe.db.get_value(form_khach.DT, form_ten, "sales"), "full_name") or ""
 		body["note"] = _them_dong(body.get("note"), form_khach.F.dong_sales(ten_sales))
 
+	if cua_don.bat():
+		# v1161: chương trình tặng kèm chọn kênh Website đọc dấu này. Pancake không nhận ô lạ nên chỉ gửi vào sổ đơn ERP.
+		body["tu_web"] = 1
 	nguon = str(c.pancake_order_source_id or "").strip()
 	if nguon:
 		try:
@@ -1031,6 +1034,10 @@ def tao_don(don=None):
 
 		nv_gt = gioi_thieu.so_la_nhan_vien(don.get("ma_gioi_thieu"))
 	thanh_toan = ttt.chuan_pt_don_moi(don.get("thanh_toan"), the_dung=_op.dung_duoc(), nv_gioi_thieu=nv_gt)
+	# v1146: form Sales chọn sẵn bánh chưa hỏi cách trả; Sales xác nhận đơn xong biên nhận mới mời khách trả.
+	cho_xn = bool(form_ten and form_khach.la_gio_khoa(form_ten))
+	if cho_xn:
+		thanh_toan = ttt.PT_MAC_DINH
 	from vagabond import goi_y_mua
 
 	snapshot = {
@@ -1179,6 +1186,7 @@ def tao_don(don=None):
 			"ngay_nhan": (ngay or "").replace("T", " ") or None,
 			"tu_lay": 1 if tu_lay else 0,
 			"thanh_toan": thanh_toan,
+			"vgb_cho_xn": ttt.CHO_XN if cho_xn else "",
 			"tien_banh": tien_banh,
 			"phi_khach": phi.get("phi_khach") or 0,
 			"phi_ahamove": phi.get("phi_ahamove") or 0,
@@ -1273,6 +1281,9 @@ def tao_don(don=None):
 	kq = don_web.phan_loai_pancake(ma_http, du_lieu, loi_mang)
 	don_web.cap_nhat_sau_pancake(ban_ghi, kq)
 	frappe.db.commit()
+	from vagabond import tk_rieng
+
+	tk_rieng.cap_don_web(ban_ghi)  # trước khi khách mở biên nhận có mã QR
 
 	if kq["ket_qua"] == "da_nhan":
 		# v609: tin "Đơn web mới" cho Sales, sau khi Pancake đã nhận. Không chặn đơn.
@@ -1286,7 +1297,9 @@ def tao_don(don=None):
 		# đúng trang biên nhận. Chưa khai mã mẫu thì thôi; không bao giờ chặn đơn.
 		from vagabond import tin_xac_nhan_don
 
-		tin_xac_nhan_don.xep(ban_ghi, nonce)
+		# v1146: đơn chờ Sales xác nhận thì khách nhận tin Xác nhận đơn trong chat khi Sales bấm, chưa nhắn Zalo lúc này.
+		if not cho_xn:
+			tin_xac_nhan_don.xep(ban_ghi, nonce)
 
 	if giam_tong and kq["ket_qua"] == "da_nhan":
 		ma_don = kq.get("pancake_id")

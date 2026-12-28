@@ -45,7 +45,7 @@ function money(n) { return String(Math.round(Number(n) || 0)).replace(/\\B(?=(\\
 def _ma(than):
 	return (NEN + _bien("63-don-dat-truoc.js", "SDD_MAU").replace("\n};\n", "\n};\n") + "\nvar SDD_CHUA_RO = '_chua_ro';\n"
 		+ _js("63-don-dat-truoc.js", "sddConLam", "sddPhamVi", "sddKhoangNgay", "sddTenDiem", "sddTongMon", "sddTongThu",
-			"sddTomTat", "sddBangMon", "sddXemMon", "sddMaTran", "sddLaMa", "sddVeXa", "sddVeDs", "sddRieng", "sddThieuDiem", "sddThieuDiaChi", "sddNhanTt") + _js("15-khuon-danh-sach.js", "dsDemTheo") + """
+			"sddTomTat", "sddBangMon", "sddXemMon", "sddMaTran", "sddLaMa", "sddVeXa", "sddVeDs", "sddRieng", "sddThieuDiem", "sddThieuDiaChi", "sddTrongO", "sddDemO", "sddViecTra", "sddViecPhu", "sddHaiNut", "sddGoiY", "sddNhanTt") + _js("15-khuon-danh-sach.js", "dsDemTheo") + """
 var kq = { cac_diem: [{ ma: 'TCV', ten: '9TCV' }], nguon: [{ k: 'chat', ten: 'Chat' }],
   nhom: [{ k: 'xu', ten: 'Cần xử lý' }, { k: 'tra', ten: 'Chờ trả tiền' }, { k: 'gan', ten: 'Cần phân công' }, { k: 'xong', ten: 'Đã giao' }, { k: 'huy', ten: 'Đã huỷ' }] };
 var SDD_MAN_RIENG = {}, bang = '';
