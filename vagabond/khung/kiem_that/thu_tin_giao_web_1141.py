@@ -8,7 +8,8 @@ from unittest.mock import patch
 import frappe
 from frappe.utils import get_datetime, nowdate
 
-from vagabond import tin_giao_web as W, tin_xac_nhan_don as X, zalo
+from vagabond import hop_thu_don as D, hop_thu_khach as H, tin_giao_web as W, tin_tu_dong as TD, tin_xac_nhan_don as X, zalo
+from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, dung, khong_nem, la
 from vagabond.khung.kiem_that.thu_don_chat_erp_747 import _luu
 
@@ -58,3 +59,40 @@ def _():
 	la("trạng thái từng đơn", [frappe.db.get_value(X.DT, w, W.O_TT) or "" for w, _v in bo], ["Da gui", "Da gui", "", "", ""])
 	dung("có giờ gửi", frappe.db.get_value(X.DT, bo[0][0], W.O_LUC))
 	dung("dữ liệu tin đọc được", json.dumps(goi[0][1], ensure_ascii=False))
+
+
+@ca("1141 thật (Codex #1134): đơn web từ khung chat, tin chat chờ thì đợi, chat đã gửi thì bỏ, chat hỏng hay tắt thì đi Zalo; Zalo đã gửi thì việc nền của chat không gửi thêm")
+def _():
+	khoa = frappe.generate_hash(length=8).upper()
+	goi = []
+	gio = get_datetime("%s 08:30:00" % nowdate())
+
+	def bo(so):
+		w, v = _bo(so, khoa)
+		pid, ma = frappe.db.get_value("Van Don", v, ["pancake_id", "ma_don"])
+		ht = _luu(frappe.get_doc({"doctype": H.DT_HT, "kenh": "zalo", "khoa": "kiem1141-%s-%d" % (khoa, so), "ma_khach_kenh": "k%s%d" % (khoa, so),
+			"ten_hien": "Khách Giả 1141", "khach_nhan_cuoi": frappe.utils.now_datetime()})).name
+		d = _luu(frappe.get_doc({"doctype": D.DT, "hoi_thoai": ht, "trang_thai": "Đã lên đơn", "ma_don": ma, "don_pancake": pid, "tong": 300000,
+			"du_lieu": json.dumps({"khung_gio": "9h - 11h", "ngay": nowdate()}, ensure_ascii=False)})).name
+		return w, v, ht, d
+
+	def tin(b, trang_thai):
+		_luu(frappe.get_doc({"doctype": H.DT_TIN, "hoi_thoai": b[2], "chieu": "Ra", "noi_dung": "Tin giả", "luc": gio, "nguon": "Hệ thống",
+			"trang_thai": trang_thai, "khoa_gui": "td:dg:" + b[1]}))
+
+	def bat(x):
+		frappe.db.set_single_value(H.DT_CD, "tin_tu_dong", json.dumps({"tin": {"goi_xe": {"bat": x}, "dang_giao": {"bat": x}}}), update_modified=False)
+	with nen.singles_rieng(H.DT_CD), patch.object(W, "_mau", lambda: "700001"), patch.object(W, "_bay_gio", lambda: gio), \
+			patch.object(zalo, "gui_mau", lambda c, so, m, data, dau: goi.append(dau) or {"error": 0}), \
+			patch.object(zalo, "doc_mau", lambda m: {"ok": 1, "trang_thai": "ENABLE", "tham_so": THAM_SO}):
+		bat(1)
+		cho, da, hong = bo(1), bo(2), bo(3)
+		tin(da, "Đã gửi")
+		tin(hong, "Lỗi")
+		ba = [cho[1], da[1], hong[1]]
+		la("chỉ đơn có tin chat hỏng đi Zalo", (khong_nem("quét", lambda: W.quet(ba)), goi), (1, ["vgb-gh-" + hong[0]]))
+		la("trạng thái", [frappe.db.get_value(X.DT, b[0], W.O_TT) or "" for b in (cho, da, hong)], ["", "Bo qua", "Da gui"])
+		la("việc nền của chat: đơn đang chờ thì gửi, đơn Zalo đã gửi thì thôi",
+			[khong_nem("còn giao", lambda: TD._con_giao("dang_giao", b[1], b[3], "td:dg:" + b[1])) for b in (cho, hong)], [True, False])
+		bat(0)
+		la("tắt tin chat thì đơn đang chờ đi Zalo", (W.quet(ba), len(goi)), (1, 2))
