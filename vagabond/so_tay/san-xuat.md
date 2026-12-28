@@ -374,7 +374,7 @@ Khoảng 23:35 mỗi đêm hệ thống ghi sản xuất cho bánh đã bán ch�
 1. Sales ghi đúng ô Bếp làm và Huỷ ở Kiểm bánh.
 2. Đêm: hệ thống ghi lệnh theo số bán và phần dư ở Kiểm bánh, trừ nguyên liệu kho bếp, nhập bánh vào kho điểm bán, trừ kho cho hoá đơn. Kho bếp thiếu thì chuyển từ Kho tổng (nguyên chai, nguyên bao), Lab hoặc bếp kia sang.
 3. Bếp thấy tồn lệch: báo kế toán giá thành huỷ phiếu sai hoặc kiểm kê lại. Phiếu đã huỷ không được ghi lại.
-4. Kế toán giá thành: mở Dữ liệu hao hụt, xem "Máy chưa ghi đủ sản xuất đêm gần nhất".
+4. Kế toán giá thành mở Dữ liệu hao hụt, xem "Máy chưa ghi đủ sản xuất đêm gần nhất".
 
 **Lý do máy chưa ghi**
 | Ghi chú | Cách xử lý |
@@ -385,7 +385,7 @@ Khoảng 23:35 mỗi đêm hệ thống ghi sản xuất cho bánh đã bán ch�
 | Chưa có công thức đang dùng | Lập và ghi sổ công thức |
 
 **Lưu ý**
-- Bếp vẫn hoàn tất lệnh tay được; phần đã ghi không ghi lại.
+- Bếp vẫn hoàn tất lệnh tay được, phần đã ghi không lặp.
 - Hoá đơn trước ngày bật và bánh huỷ không được ghi.
 - Đếm kho bếp lúc nào cũng được: phiếu sản xuất ghi trước lần đếm, số đếm giữ nguyên.
 
