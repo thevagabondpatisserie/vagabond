@@ -179,7 +179,7 @@ def don_du_cua_phieu(phieu):
 	return frappe.get_all("Purchase Order", filters={O_TU_PHIEU: phieu}, pluck="name", order_by="name asc", limit_page_length=0)
 
 
-def cho_duyet(ncc=None):
+def cho_duyet(ncc=None, cong_ty=None):
 	"""Đơn phần dư đang chờ Thu mua: màn Đối chiếu, Việc cần làm cùng đọc ở đây."""
 	if not co_o("Purchase Order", O_TU_PHIEU):
 		return []
@@ -188,6 +188,8 @@ def cho_duyet(ncc=None):
 		loc["vgb_huy"] = 0
 	if ncc:
 		loc["supplier"] = ncc
+	if cong_ty is not None:
+		loc["company"] = cong_ty
 	return frappe.get_all("Purchase Order", filters=loc,
 		fields=["name", "supplier", "supplier_name", "transaction_date", "grand_total", O_TU_PHIEU + " as tu_phieu"],
 		order_by="transaction_date asc, name asc", limit_page_length=0)

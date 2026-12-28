@@ -40,8 +40,9 @@ function taoEl(id) {
   return phanTu[id] || (phanTu[id] = { id: id, innerHTML: '', onclick: null, addEventListener: function () {} });
 }
 const ctx = {
-  console: console,
+  console: console, S: {user: 'thu@example.invalid'}, window: {}, location: {pathname: '/bep', search: ''},
   document: {
+    addEventListener: function () {},
     getElementById: function (id) { return taoEl(id); },
     querySelectorAll: function () { return []; },
   },
@@ -72,6 +73,8 @@ const ctx = {
 };
 vm.createContext(ctx);
 vm.runInContext(cat('h') + cat('money') + cat('num'), ctx);
+vm.runInContext(fs.readFileSync(path.join(goc, '../app_bep.js'), 'utf8').match(/var TC_DU_PHONG = [^\n]+/)[0], ctx);
+vm.runInContext(fs.readFileSync(path.join(goc, '02-trang-chu.js'), 'utf8'), ctx);
 vm.runInContext(man, ctx);
 
 (async function () {

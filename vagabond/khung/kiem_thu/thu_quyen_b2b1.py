@@ -11,6 +11,11 @@ from vagabond import quyen_vao as q
 from vagabond.khung.kiem_thu.nen import ca
 
 CUA = {
+    "DCM": [("doi_chieu_mua", "danh_sach", {})] + [("doi_chieu_mua", f, {"name": "THU"}) for f in ("xem", "so_sanh")],
+    "HDMUA": [("ke_toan", "ds_hoa_don_mua", {}), ("ke_toan", "tai_tep_hdmua", {"hoa_don": "THU", "loai": "pdf"})],
+    "DSTTNB": [("de_nghi_chi", "ds_man", {}), ("de_nghi_chi", "xuat_excel", {}), ("de_nghi_chi", "ds_man_dsttnb", {}), ("de_nghi_chi", "xuat_excel_dsttnb", {}), ("de_nghi_chi", "chi_tiet_dsttnb", {"ma_phieu": "THU"}), ("de_nghi_chi", "tai_tep_dsttnb", {"ma_phieu": "THU", "tep": "THU"})],
+    "APPTT": [("ho_so_tt", f + "_apptt", {}) for f in ("danh_sach", "xuat_excel")] + [("ho_so_tt", f + "_apptt", {"name": "THU"}) for f in ("chi_tiet", "xuat_ho_so", "xem_to_app", "phieu_tra_truoc")] + [("ho_so_tt", f + "_apptt", {"name": "THU", "tep": "THU"}) for f in ("tai_tep", "tep_tra_truoc")],
+    "DUCHI": [("du_chi", "ds", {})] + [("du_chi", f, {"ma": "THU"}) for f in ("chi_tiet", "ds_chuyen_khoan")] + [("lich_du_chi", "lich", {}), ("lich_du_chi", "chi_tiet_muc", {"name": "THU"})] + [("ho_so_tt", f + "_duchi", {"name": "THU"}) for f in ("chi_tiet", "xuat_ho_so", "xem_to_app")] + [("ho_so_tt", "tai_tep_duchi", {"name": "THU", "tep": "THU"})],
     "CNPT": [("cong_no_ncc","danh_sach",{}), ("cong_no_ncc","tai_unc",{"hoa_don":"THU","tep":"THU"})] + [("cong_no_ncc",f,{"hoa_don":"THU"}) for f in ("khoan_da_tra","xem_truoc_erp")] + [("doi_chieu_ncc",f,{}) for f in ("danh_sach","chi_tiet","tai_tep","tai_bien_ban")] + [("khung.cong_cu_ds","xuat_excel",{"man":"cong_no_ncc"})],
     "CN": [("cong_no",f,{"name":"THU"}) for f in ("xem_phieu","xem_truoc_phieu","xuat_phieu","xem_truoc_thu")] + [("cong_no",f,{}) for f in ("ds_khach_no","ds_phieu","ds_tien_da_ve")] + [("cong_no","tai_unc",{"phieu":"THU","hoa_don":"THU","tep":"THU"}), ("khung.cong_cu_ds","xuat_excel",{"man":"cong_no"}), ("khung.cong_cu_ds","xuat_excel",{"man":"tien_da_ve"})],
     "SODU": [['tra_truoc_khach', 'ds', {}], ['tra_truoc_khach', 'so_khach', {'khach': 'THU'}], ['tra_truoc_khach', 'xem_hoan_coc', {'khach': 'THU', 'ten': 'THU'}]],
@@ -65,7 +70,7 @@ def _world(allow=(), scope=None, roles=()):
 
 
 def _call(mod, fn, args):
-    if mod in ('cong_no','hang_tang','nop_quy') or (mod == 'khung.cong_cu_ds' and args.get('man') in ('cong_no','tien_da_ve','so_tang','duyet_tang')):
+    if mod in ('cong_no','hang_tang','nop_quy','de_nghi_chi') or (mod == 'khung.cong_cu_ds' and args.get('man') in ('cong_no','tien_da_ve','so_tang','duyet_tang')):
         from vagabond.khung.kiem_thu.thu_quyen_ncc_no import cua_ban_that
         with cua_ban_that():
             return getattr(importlib.import_module('vagabond.'+mod),fn)(**args)

@@ -232,12 +232,11 @@ def _dnc_o_vet():
 
 @ca("v418 ba cửa mới đều đã khai trong danh sách cửa ngõ")
 def _cua_ngo():
-	s = _py("khung/kiem_thu/thu_cua_ngo.py")
-	nq = s[s.index('"nop_quy.py"'):s.index('"nop_quy.py"') + 400]
-	dung("nop_quy có huy", '"huy"' in nq)
-	dung("nop_quy có sua", '"sua"' in nq)
-	dnc = s[s.index('"de_nghi_chi.py"'):s.index('"de_nghi_chi.py"') + 1200]
-	dung("de_nghi_chi có huy", '"huy",' in dnc)
+	from vagabond.khung.kiem_thu.thu_cua_ngo import CUA_NGO
+	dung("nop_quy có huy", "huy" in CUA_NGO["nop_quy.py"])
+	dung("nop_quy có sua", "sua" in CUA_NGO["nop_quy.py"])
+	dung("de_nghi_chi có huy", "huy" in CUA_NGO["de_nghi_chi.py"])
+
 
 
 @ca("v418 màn nộp quỹ có nút Sửa, nút Huỷ và màn Sửa riêng")

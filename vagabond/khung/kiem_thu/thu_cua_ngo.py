@@ -35,6 +35,8 @@ GOI = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 
 # Danh sach cua ngo tung mo dun. Chot ngay 19/08/2026.
 CUA_NGO = {
+	"ho_so_tt.py": ["hoa_don_cho_tra", "ds_ncc_chon", "ly_do_thieu_hd", "ds_ncc_con_no", "_buoc_ke_tiep_khi_gui", "tao", "tao_hoan_ung", "tao_chi_cong_ty", "sepay_ocb", "ds_nguoi_ung", "ds_tk_cong_ty", "ds_tai_khoan", "danh_sach", "chi_tiet", "dinh_tep", "go_tep", "duyet", "kiem_sepay", "danh_dau_da_tra", "gui_email_ncc", "noi_dung_chuyen_khoan", "sua_tk_nhan", "doi_tk_nhan", "xuat_ho_so", "xem_to_app", "xuat_excel", "tim_giao_dich", "gan_giao_dich", "ds_loai_chung_tu", "ds_phieu_noi_bo", "xem_phieu_noi_bo", "dinh_tep_dong", "go_tep_dong", "xoa_dong", "soat_chung_tu", "tk_quy_tam_ung", "ds_tk_hoan_ung", "dinh_tep_hoa_don", "go_tep_hoa_don", "dem_tep_hoa_don", "chi_tiet_duchi", "xuat_ho_so_duchi", "xem_to_app_duchi", "tai_tep_duchi", "danh_sach_apptt", "xuat_excel_apptt", "chi_tiet_apptt", "xuat_ho_so_apptt", "xem_to_app_apptt", "tai_tep_apptt", "phieu_tra_truoc_apptt", "tep_tra_truoc_apptt"],
+	"ke_toan.py": ["ds_hoa_don_ban", "ds_hoa_don_mua", "tai_tep_hdmua"],
 	"quyen_bo_phan.py": ["xem", "soan_de_xuat", "xem_truoc", "luu_bo_phan", "xem_nguoi", "luu_nguoi"],
 	"nhan_su.py": ['xem_truoc_thu_moi', 'moi_nhan_su', 'ds_nhan_su_theo_vai', 'khoi_dong', 'o_duoc_vao'],
 	# v1047: bảng ảnh món nhỏ, chỉ người đọc được Item.
@@ -436,7 +438,7 @@ CUA_NGO = {
 	# v1041: máy đọc bill, duyệt gộp phiếu máy soát đạt, thưởng cộng vào kỳ lương.
 	"ttnb_may_soat.py": ["doc_bill", "duyet_gop"],
 	"ttnb_thuong.py": ["nguoi_lam"],
-	"de_nghi_chi.py": ["xuat_excel", "ycps_cua_toi",
+	"de_nghi_chi.py": ["tai_tep_dsttnb", "chi_tiet_dsttnb", "ds_man_dsttnb", "xuat_excel_dsttnb", "xuat_excel", "ycps_cua_toi",
 		"danh_muc", "danh_sach",
 		# v871: mẫu lặp hàng tháng của riêng người lập, ô chọn nhà cung cấp.
 		"luu_mau", "ds_mau", "xoa_mau", "ds_ncc",

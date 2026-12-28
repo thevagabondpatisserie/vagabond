@@ -142,7 +142,7 @@ def _hai_cho_cung_phep():
 
 	from vagabond import doi_chieu_mua as C
 
-	so_sanh = inspect.getsource(C.so_sanh)
+	so_sanh = inspect.getsource(C._doc_so_sanh)
 	noi = inspect.getsource(C._noi_tung_dong)
 	dung("man hinh goi xet_don_vi", "xet_don_vi(" in so_sanh)
 	dung("phep noi goi xet_don_vi", "xet_don_vi(" in noi)

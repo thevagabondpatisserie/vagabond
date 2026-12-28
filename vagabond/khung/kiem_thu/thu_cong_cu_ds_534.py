@@ -811,6 +811,10 @@ def _man_danh_sach():
 			j = min(x for x in (s.find("\nfunction ", i + 10), s.find("\nasync function ", i + 10), len(s)) if x > 0)
 			than = s[i:j]
 			goi = re.findall(r"api\('vagabond\.([\w.]+)'", than)
+			# Hai nhánh cùng đọc danh sách, chỉ khác cửa quyền của ô.
+			for a, b in re.findall(r"api\([^\n?]+\? 'vagabond\.([\w.]+)' : 'vagabond\.([\w.]+)'", than):
+				if all(re.search(r"\.(ds|danh_sach(?:_\w+)?|ds_\w+|\w+_ds|bang)$", g) for g in (a, b)):
+					goi.append(b)
 			if any(re.search(r"\.(ds|danh_sach|ds_\w+|\w+_ds|bang)$", g) for g in goi):
 				ra[m.group(1)] = (f, "dsCongCu(" in than)
 	return ra

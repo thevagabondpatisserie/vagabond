@@ -2,13 +2,301 @@
 import importlib
 import json
 from copy import deepcopy
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack
 from pathlib import Path
 from unittest.mock import patch
 import frappe
 from vagabond import quyen_vao as q
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.thu_quyen_bo_phan_1128 import _the_gioi, _vai_toan_bo
+
+
+def _chi_mua_fixture(dt, name, **fields):
+    """Chứng từ thử chỉ đọc, không submit; cột tuỳ biến có thể chưa cài trên CI."""
+    meta = frappe.get_meta(dt)
+    fields = {k: v for k, v in fields.items() if meta.has_field(k) or k in ('docstatus', 'parent', 'parenttype', 'parentfield', 'idx')}
+    doc = frappe.get_doc(dict(doctype=dt, name=name, **fields))
+    doc.db_insert()
+    nen._DA_TAO.append((dt, doc.name))
+    return doc
+
+
+def _chi_mua_danh_muc(tag, cong_ty):
+    for i, name in enumerate(cong_ty):
+        _chi_mua_fixture('Company', name, company_name=name, abbr=tag[-6:] + str(i), default_currency='VND')
+    _chi_mua_fixture('Supplier', tag, supplier_name='Nhà cung cấp thử', supplier_type='Company')
+
+
+def _chi_mua_chan(fn, *args):
+    try:
+        fn(*args)
+    except (frappe.ValidationError, frappe.PermissionError):
+        frappe.clear_messages()
+        return
+    raise AssertionError('Cửa ghi đã mở: ' + fn.__name__)
+
+
+@contextmanager
+def _chi_mua_dem():
+    dt = ('GL Entry', 'Purchase Invoice', 'Payment Entry', 'Journal Entry',
+          'Vagabond Ho So TT', 'Vagabond De Nghi Chi', 'File')
+    truoc = {d: frappe.db.count(d) for d in dt}
+    vai = _vai_toan_bo()
+    yield
+    nen.la('không đổi số chứng từ và GL', {d: frappe.db.count(d) for d in dt}, truoc)
+    nen.la('không đổi vai và profile', _vai_toan_bo(), vai)
+
+
+@contextmanager
+def _chi_mua_doc_rieng(tap):
+    """Giữ SQL thật của bảng thử, không để helper đọc bản ghi ngoài fixture.
+
+    Bench mới chưa có vài cột custom/vgb: chỉ đọc các cột đã có, không thêm
+    cột và không đổi mã sản phẩm vì môi trường kiểm thử.
+    """
+    doc = frappe.get_all
+
+    def rieng(dt, *args, **kw):
+        if dt not in tap:
+            return []
+        kw = dict(kw)
+        loc = dict(kw.get('filters') or {})
+        # Nếu sản phẩm đã lọc name thì giao hai tập, không ghi đè điều kiện.
+        ten = list(tap[dt])
+        cu = loc.pop('name', None)
+        if isinstance(cu, str):
+            ten = [x for x in ten if x == cu]
+        elif cu and cu[0] == 'in':
+            ten = [x for x in ten if x in cu[1]]
+        elif cu:
+            raise AssertionError('Bộ lọc tên chưa được fixture hỗ trợ: ' + str(cu))
+        loc['name'] = ['in', ten or ['KHONG-CO-BAN-GHI-THU']]
+        kw['filters'] = loc
+        if isinstance(kw.get('fields'), (list, tuple)):
+            meta = frappe.get_meta(dt)
+            kw['fields'] = [f for f in kw['fields'] if not f.startswith(('custom_', 'vgb_')) or meta.has_field(f)]
+        return doc(dt, *args, **kw)
+
+    with patch.object(frappe, 'get_all', side_effect=rieng):
+        yield
+
+
+@nen.ca('B2b DUCHI bench: lịch chỉ cộng công ty đang xem, không mở chốt')
+def thu_duchi_san_pham():
+    from vagabond import du_chi as dc
+    from vagabond import lich_du_chi, ncc
+    from vagabond.quyen_vao_thuan import O_THU_DUOC
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator')
+        tag = 'B2B-DC-' + frappe.generate_hash(length=10)
+        _chi_mua_danh_muc(tag, [tag + '-A', tag + '-B'])
+        pi = [_chi_mua_fixture('Purchase Invoice', tag + x, company=tag + x, supplier=tag,
+                              supplier_name='Nhà cung cấp thử', posting_date=frappe.utils.nowdate(),
+                              bill_date=frappe.utils.nowdate(), docstatus=1, outstanding_amount=tien, is_return=0)
+              for x, tien in (('-A', 100), ('-B', 200))]
+        mod = lich_du_chi
+        frappe.set_user(w['khac'])
+        with _policy(w, ['DUCHI'], scope=['DUCHI']), _chi_mua_dem(), \
+                _chi_mua_doc_rieng({'Purchase Invoice': [p.name for p in pi]}), \
+                patch.object(ncc, '_cong_ty_doc', return_value=tag + '-A'), \
+                patch.object(dc, 'ncc_can_tru_san', return_value=set()), \
+                patch.object(dc, '_dang_giu', return_value={}), \
+                patch.object(dc, 'so_ngay_no_cua', return_value={}), \
+                patch.dict(mod.__dict__, {
+                    'so_du_kha_dung': lambda: dict(so_tien=1000, luc='', nguon='Thử'),
+                    '_phai_thu_hd': lambda: [], '_tre_thanh_toan': lambda: {},
+                    '_app_song': lambda **kw: [], '_dot_dong': lambda **kw: [], '_tay': lambda a: [],
+                    '_lich': lambda: [], '_da_co': lambda *a: set(), '_xem_so_du': lambda: False,
+                }):
+            got = mod.lich()
+            nen.la('chỉ cộng công ty đang xem', got['tong'], 100)
+            nen.la('báo phần chưa gồm', got['chua_gom_nhap_tay'], 1)
+            nen.la('không mở sửa', got['quyen']['sua'], 0)
+            _chi_mua_chan(dc.chot, tag)
+            nen.dung('đã công bố', 'DUCHI' in O_THU_DUOC)
+
+
+@nen.ca('B2b APPTT bench: File khác hồ sơ bị bỏ trước metadata, không mở duyệt/chi/gửi')
+def thu_apptt_san_pham():
+    from vagabond import ho_so_tt as hs, doi_chieu_app
+    from vagabond import ncc
+    from vagabond.quyen_vao_thuan import O_THU_DUOC
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator')
+        tag = 'B2B-APP-' + frappe.generate_hash(length=10)
+        _chi_mua_danh_muc(tag, [tag])
+        _chi_mua_fixture('Account', tag + '-AC', company=tag, account_name='Tài khoản thử', account_type='Bank')
+        _chi_mua_fixture('Bank Account', tag + '-BA', account=tag + '-AC', is_company_account=1, company=tag)
+        a = _chi_mua_fixture('Vagabond Ho So TT', tag + '-A', loai='NCC', ngay='2026-12-01',
+                            trang_thai='Nhap', tong_tien=100, stk_nhan='TK-GIA-THU', noi_dung_ck='Thử', tk_chi=tag + '-BA')
+        b = _chi_mua_fixture('Vagabond Ho So TT', tag + '-B', loai='NCC', trang_thai='Nhap')
+        f = _chi_mua_fixture('File', tag + '-F', file_name='tep-thu.pdf', file_url='/private/files/tep-thu.pdf',
+                            is_private=1, attached_to_doctype=a.doctype, attached_to_name=b.name)
+        _chi_mua_fixture('Vagabond Ho So TT Dong', tag + '-D', parent=a.name, parenttype=a.doctype,
+                         parentfield='dong', idx=1, so_tien=100, tep=f.name)
+        mod = hs
+        frappe.set_user(w['khac'])
+        with _policy(w, ['APPTT'], scope=['APPTT']), _chi_mua_dem(), \
+                _chi_mua_doc_rieng({'File': [f.name]}), \
+                patch.object(ncc, '_cong_ty_doc', return_value=tag), \
+                patch.object(hs, '_cong_ty_chung_tu', return_value=tag), \
+                patch.object(doi_chieu_app, 'canh_bao_mo_lai', return_value={}), \
+                patch.object(hs.thu_ncc, 'nguon_email_ncc', return_value=[]), \
+                patch.object(hs.thu_ncc, 'bang_chung', return_value=[]), \
+                patch.dict(mod.__dict__, {'_truong_hddt_pi': lambda: [], '_ten_nguoi': lambda a: '',
+                    '_hd_sau_cho_man': lambda d, **kw: [], '_phu_hd_sau': lambda d: {}, '_unc_cho_man': lambda a: []}):
+            got = mod.chi_tiet_apptt(a.name)
+            nen.la('che tài khoản', got['ho_so']['stk_nhan'], '')
+            nen.la('không nhận File hồ sơ khác', got['dong'][0]['tep_dong'], [])
+            frappe.db.set_value('File', f.name, 'attached_to_name', a.name, update_modified=False)
+            dung = mod.chi_tiet_apptt(a.name)['dong'][0]['tep_dong']
+            nen.la('đọc File gắn đúng hồ sơ', len(dung), 1)
+            nen.dung('tệp đi cửa hẹp', 'tai_tep_apptt?' in dung[0]['url'])
+            for fn, args in ((hs.duyet, (a.name, 'fin')), (hs.danh_dau_da_tra, (a.name,)), (hs.gui_email_ncc, (a.name,))):
+                _chi_mua_chan(fn, *args)
+            nen.dung('đã công bố', 'APPTT' in O_THU_DUOC)
+
+
+@nen.ca('B2b DSTTNB bench: không ghi bù, cấn trừ cùng công ty')
+def thu_dsttnb_san_pham():
+    from vagabond import de_nghi_chi as dc, ncc
+    from vagabond.quyen_vao_thuan import O_THU_DUOC
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator')
+        tag = 'B2B-TTNB-' + frappe.generate_hash(length=10)
+        _chi_mua_danh_muc(tag, [tag + '-A', tag + '-B'])
+        a = _chi_mua_fixture(dc.DT, tag + '-A', company=tag + '-A', nguoi_tao=w['nv'],
+                            loai_nghiep_vu=dc.NV_TAM_UNG, trang_thai=dc.TT_DA_CHI,
+                            tong_tien=100, so_tk='TK-GIA-THU', noi_dung_ck='')
+        hoan = [_chi_mua_fixture(dc.DT, tag + '-H' + x, company=tag + x, nguoi_tao=w['nv'],
+                                loai_nghiep_vu=dc.NV_HOAN_UNG, trang_thai=dc.TT_DA_CHI,
+                                thuoc_tam_ung=a.name, tong_tien=tien)
+                for x, tien in (('-A', 10), ('-B', 20))]
+        mod = dc
+        frappe.set_user(w['khac'])
+        with _policy(w, ['DSTTNB'], scope=['DSTTNB']), _chi_mua_dem(), \
+                _chi_mua_doc_rieng({dc.DT: [a.name] + [p.name for p in hoan]}), \
+                patch.object(ncc, '_cong_ty_doc', return_value=tag + '-A'), \
+                patch.dict(mod.__dict__, {'_phieu_kiem_317': lambda *a, **kw: {}, '_phieu_chung_anh': lambda d, **kw: []}):
+            got = mod.chi_tiet_dsttnb(a.name)
+            nen.la('che tài khoản', got['so_tk'], '')
+            nen.la('không ghi bù', frappe.db.get_value(dc.DT, a.name, 'noi_dung_ck'), '')
+            nen.la('chỉ cộng công ty đang xem', got['can_tru']['da_hoan_ung'], 10)
+            nguoc = mod.chi_tiet_dsttnb(hoan[0].name)
+            nen.la('hoàn ứng nhìn tạm ứng cùng công ty', nguoc['can_tru']['da_ung'], 100)
+            with patch.object(ncc, '_cong_ty_doc', return_value=tag + '-B'):
+                khac = mod.chi_tiet_dsttnb(hoan[1].name)
+                nen.la('không nhìn tạm ứng công ty khác', khac['can_tru'], None)
+                nen.la('không lộ đầu nối sai', khac['thuoc_tam_ung'], '')
+            _chi_mua_chan(dc.duyet, a.name)
+            _chi_mua_chan(dc.gui_duyet, a.name)
+            nen.dung('đã công bố', 'DSTTNB' in O_THU_DUOC)
+
+
+@nen.ca('B2b cửa cũ bench: thu mọi ô chặn trước đọc, còn ô không cấp thêm vai, chứng từ/GL/vai không đổi')
+def thu_cua_cu_chi_mua():
+    from vagabond import ho_so_tt as hs, de_nghi_chi as dc
+    with _nguoi_thu() as w, _chi_mua_dem():
+        for mod, scope, cases, con in (
+                (hs, ['APPTT', 'DUCHI', 'TCCHO', 'PAY'],
+                 [(hs.danh_sach, ()), (hs.xuat_excel, ()), (hs.chi_tiet, ('APP-THU',)),
+                  (hs.xuat_ho_so, ('APP-THU',)), (hs.xem_to_app, ('APP-THU',))], 'TCCHO'),
+                (dc, ['APPTT', 'DUCHI', 'DSTTNB', 'DNC'],
+                 [(dc.chi_tiet, ('TTNB-THU',))], 'DNC')):
+            with ExitStack() as st:
+                for core in ('_doc_danh_sach', '_doc_chi_tiet', '_doc_xuat_excel', '_doc_xuat_ho_so', '_to_app_html'):
+                    if hasattr(mod, core):
+                        st.enter_context(patch.object(mod, core, side_effect=AssertionError('đọc trước cửa')))
+                with _policy(w, scope=scope):
+                    for fn, args in cases:
+                        try:
+                            fn(*args)
+                        except frappe.PermissionError as e:
+                            nen.la('đã thu mọi ô', str(e), 'Bạn chưa được vào mục này.')
+                            frappe.clear_messages()
+                        else:
+                            raise AssertionError(fn.__name__ + ' lọt cửa cũ')
+                with _policy(w, [con], scope=scope):
+                    for fn, args in cases:
+                        try:
+                            fn(*args)
+                        except frappe.ValidationError as e:
+                            nen.dung('còn ô nhưng vai cũ vẫn từ chối', str(e) != 'Bạn chưa được vào mục này.')
+                            frappe.clear_messages()
+                        else:
+                            raise AssertionError(fn.__name__ + ' mở vai cũ')
+        with _policy(w, scope=['DSTTNB']):
+            for fn in (dc.ds_man, dc.xuat_excel):
+                try:
+                    fn()
+                except frappe.PermissionError as e:
+                    nen.la('cửa DSTTNB cũ đã bị thu', str(e), 'Bạn chưa được vào mục này.')
+                    frappe.clear_messages()
+                else:
+                    raise AssertionError(fn.__name__ + ' lọt cửa DSTTNB')
+
+
+@nen.ca('B2b HDMUA bench: SQL File cùng tên khác loại không ghép nhầm, không mở kéo thư/XML')
+def thu_hdmua_san_pham():
+    from vagabond import hoa_don_thu as thu, ncc, chu_ky_cqt, ke_toan
+    from vagabond.quyen_vao_thuan import O_THU_DUOC
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator')
+        tag = 'B2B-HDM-' + frappe.generate_hash(length=10)
+        _chi_mua_danh_muc(tag, [tag])
+        a = _chi_mua_fixture('Purchase Invoice', tag, company=tag, supplier=tag, supplier_name='Nhà cung cấp thử',
+                            docstatus=1, posting_date=frappe.utils.nowdate(), grand_total=100, outstanding_amount=100)
+        f = _chi_mua_fixture('File', tag + '-F', attached_to_doctype=thu.DT_HD, attached_to_name=a.name,
+                            file_name='tep-khac-NCC.pdf', file_url='/private/files/tep-khac-NCC.pdf', is_private=1)
+        mod = ke_toan
+        frappe.set_user(w['khac'])
+        with _policy(w, ['HDMUA'], scope=['HDMUA']), _chi_mua_dem(), \
+                _chi_mua_doc_rieng({'Purchase Invoice': [a.name], 'File': [f.name]}), \
+                patch.object(ncc, '_cong_ty_doc', return_value=tag), \
+                patch.object(thu, '_moc', return_value={}):
+            got = mod.ds_hoa_don_mua()
+            nen.la('đọc hoá đơn giả', got['tong'], 100)
+            nen.la('không ghép nhầm PDF khác loại', got['hd'][0]['tep_pdf'], '')
+            frappe.db.set_value('File', f.name, 'attached_to_doctype', 'Purchase Invoice', update_modified=False)
+            dung = mod.ds_hoa_don_mua()['hd'][0]['tep_pdf']
+            nen.dung('đọc File đúng cặp qua cửa hẹp', 'tai_tep_hdmua?' in dung)
+            for fn, args in ((thu.doc_ngay, ()), (thu.quet_lai, ()), (chu_ky_cqt.tai_xml, (a.name,))):
+                _chi_mua_chan(fn, *args)
+            nen.dung('đã công bố', 'HDMUA' in O_THU_DUOC)
+
+
+@nen.ca('B2b DCM bench: từ chối phiếu khác công ty, đọc phiếu đúng và giữ nguyên sổ')
+def thu_dcm_san_pham():
+    from vagabond import doi_chieu_mua as dc, ncc
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator')
+        tag = 'B2B-DCM-' + frappe.generate_hash(length=10)
+        _chi_mua_danh_muc(tag, [tag + '-A', tag + '-B'])
+        _chi_mua_fixture('UOM', tag + '-DV', uom_name=tag + '-DV')
+        _chi_mua_fixture('Item', tag, item_code=tag, item_name='Nguyên liệu thử', stock_uom=tag + '-DV')
+        hd = _chi_mua_fixture('Purchase Invoice', tag + '-A', company=tag + '-A', supplier=tag,
+                             total=100, docstatus=0)
+        pr = _chi_mua_fixture('Purchase Receipt', tag + '-B', company=tag + '-B', supplier=tag, docstatus=1)
+        fields = dict(item_code=tag, item_name='Nguyên liệu thử', qty=1, uom=tag + '-DV',
+                      stock_uom=tag + '-DV', conversion_factor=1, stock_qty=1, idx=1, parentfield='items')
+        hi = _chi_mua_fixture('Purchase Invoice Item', tag + '-HI', parent=hd.name, parenttype=hd.doctype,
+                             docstatus=0, rate=100, amount=100, **fields)
+        ri = _chi_mua_fixture('Purchase Receipt Item', tag + '-RI', parent=pr.name, parenttype=pr.doctype,
+                             docstatus=1, rate=200, amount=200, **fields)
+        mod = dc
+        frappe.set_user(w['khac'])
+        with _policy(w, ['DCM'], scope=['DCM']), _chi_mua_dem(), \
+                _chi_mua_doc_rieng({'Purchase Invoice Item': [hi.name], 'Purchase Receipt Item': [ri.name]}), \
+                patch.object(ncc, '_cong_ty_doc', return_value=tag + '-A'), \
+                patch.dict(mod.__dict__, {'_dieu_chinh': lambda name, **kw: {}, '_vuot_lech_gia_duoc': lambda: False}):
+            _chi_mua_chan(mod.so_sanh, hd.name, [pr.name])
+            # Chỉ sửa dữ liệu giả trong giao dịch bench; không ghi sổ hay commit.
+            frappe.db.set_value('Purchase Receipt', pr.name, 'company', hd.company, update_modified=False)
+            with patch.object(mod, '_goi_y', return_value=([{'name': pr.name}], {})):
+                got = mod.so_sanh(hd.name, [pr.name])
+            nen.la('đọc giá phiếu đúng công ty', got['dong'][0]['gia_pnk'], 200)
+            _chi_mua_chan(dc.noi_phieu, hd.name, [pr.name])
+            _chi_mua_chan(dc.ghi_so_dieu_chinh, hd.name)
 
 CUA = json.loads((Path(__file__).parents[1]/'kiem_thu/cua_doc_b2b1.json').read_text())['cua']
 
