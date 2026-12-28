@@ -483,8 +483,8 @@ def gmbqr():
     with _nguoi_thu() as w:
         # Điểm bán là cấu hình Single, dùng bản cách ly của khung bench.
         with nen.singles_rieng('Vagabond Settings'):
-            diem=dict(ma='DIEM-THU',ten='Điểm thử',quay='QUAY-THU',so_do_ban=[dict(khu='A',tu=1,den=2)])
+            diem=dict(ma='DIEMTHU',ten='Điểm thử',quay='QUAY-THU',so_do_ban=[dict(khu='A',tu=1,den=2)])
             with _policy(w,['GMBQR'],scope=['GMBQR']),_dem(),patch.object(diem_ban,'ds',return_value=[diem]),patch.object(d,'link_ban',return_value='https://example.invalid/ban-thu'):
-                nen.la('đúng điểm',d.diem_in_qr()[0]['ma'],'DIEM-THU')
-                nen.la('một bàn',len(d.to_qr('DIEM-THU',ban=['A1'])['to']),1)
-                _chi_mua_chan(d.luu_so_do_ban,'DIEM-THU',[])
+                nen.la('đúng điểm',d.diem_in_qr()[0]['ma'],'DIEMTHU')
+                nen.la('một bàn',len(d.to_qr('DIEMTHU',ban=['A1'])['to']),1)
+                _chi_mua_chan(d.luu_so_do_ban,'DIEMTHU',[])

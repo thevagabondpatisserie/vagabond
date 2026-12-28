@@ -68,6 +68,8 @@ async function vdGoAnh(d, truong, cua) {
 }
 
 function vdLaShipper() { return hasRole('Shipper'); }
+/* Bảng quyền đang áp dụng và người này chỉ được thêm ô Vận đơn: không có nút lập đơn. */
+function vdChiXem() { return qvHieuLuc() && !isSales() && !vdLaKeToan() && !vdLaShipper(); }
 function vdLaKeToan() { return hasRole('Accounts User') || hasRole('Purchase User') || hasRole('System Manager'); }
 
 /* v930 Theo dõi giao hàng (anh Việt 21/12/2026): khách nhận link
@@ -138,7 +140,7 @@ async function vdNapDanhSach() {
   return Promise.all([
     api('vagabond.van_don.danh_sach_vd', vdThamSo()),
     api('vagabond.van_don.bo_loc_vd', { ngay: vdNgay }).catch(function () { return null; }),
-    api('vagabond.van_don.ds_shipper_vd').catch(function () { return []; }),
+    vtShipper ? Promise.resolve(vtShipper) : api('vagabond.van_don.ds_shipper_vd').catch(function () { return []; }),
     vdNapDiem('VD')
   ]);
 }
@@ -255,7 +257,7 @@ async function scrVanDon() {
        ("Gộp / chuyến", "Đối / soát / COD" ở ảnh chụp 28/10/2026). */
     if (nutF.length) foot = '<div class="vdfoot" style="display:' + (nutF.length > 3 ? 'grid;grid-template-columns:1fr 1fr' : 'flex') + ';gap:8px">' + nutF.join('') + '</div>';
   }
-  var b = frame('Vận đơn', html, Object.assign({ action: '➕', onAction: function () { go(scrVdTao); } }, foot ? { footer: foot } : {}));
+  var b = frame('Vận đơn', html, Object.assign(vdChiXem() ? {} : { action: '➕', onAction: function () { go(scrVdTao); } }, foot ? { footer: foot } : {}));
   var di = document.getElementById('vdDate');
   if (di) di.onchange = function () { if (di.value) { vdNgay = di.value; go(scrVanDon, true); } };
   function vdDoiNgay(buoc) {

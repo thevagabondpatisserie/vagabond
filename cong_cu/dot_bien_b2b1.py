@@ -55,6 +55,8 @@ def thu_chi_mua():
            'APPTT bỏ che tài khoản',cm.apptt_cua)
     mutate(hs,'_doc_chi_tiet','None if chi_doc else _nguon_chi_cho_man(doc)', '_nguon_chi_cho_man(doc)',
            'APPTT lộ tài khoản chi của công ty',cm.apptt_cua)
+    mutate(dc,'_doc_chi_tiet','"tai_khoan_chi", O_BO):', '"tai_khoan_chi"):',
+           'DSTTNB lộ bộ sao kê',cm.dsttnb_cua)
     mutate(hs,'_ho_tep','(hop_le is None or m in hop_le)', 'True',
            'APPTT đọc tên tệp ngoài quan hệ',cm.apptt_tep)
     mutate(hs,'_tai_tep_doc','if tep not in _tap_tep_doc(doc, cong_ty):', 'if False:',

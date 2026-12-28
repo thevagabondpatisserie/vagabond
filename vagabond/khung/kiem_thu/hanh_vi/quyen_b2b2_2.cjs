@@ -35,7 +35,7 @@ const {run,g,tl}=require('./phan_quyen_a_1113.cjs');
  run('khMa="KH-THU"');await open('KH','scrKhachChiTiet("KH")');assert(!tl.getElementById('khSuaTt'));assert(!tl.querySelector('[data-khsh]'));assert(tl.getElementById('vgbBody').textContent.includes('Đang ẩn'));
  run('TC_QUYEN.ma={};S.roles=["Sales User"];');calls=[];await run('scrKhachChiTiet()');assert(calls.some(x=>x[0]==='vagabond.khach_hang.ho_so'),'hồ sơ màn khác còn cửa riêng');run('S.roles=[]');
  await open('KSK','scrKhachSuKien()');run('skMo="SK-THU"');await open('KSK','scrKhachSuKienCt()');assert(!tl.querySelector('[data-skvao]'));assert(!tl.querySelector('[data-skbo]'));
- await open('VD','scrVanDon()');assert(calls.some(x=>x[0].endsWith('.danh_sach_vd')));assert(!tl.querySelector('[data-va="dongbo"]'));
+ await open('VD','scrVanDon()');assert(calls.some(x=>x[0].endsWith('.danh_sach_vd')));assert(!tl.querySelector('[data-va="dongbo"]'));assert(run('vdChiXem()')===true);assert(!tl.getElementById('vgbTop')?.textContent.includes('➕') && !tl.body.textContent.includes('➕'),'chỉ xem không có nút lập vận đơn');
  await open('VD','scrVdView("VD-THU","VD")');assert(!tl.querySelector('[data-va="ky"]'));assert(!tl.querySelector('[data-va="giao"]'));assert(!calls.some(x=>x[0].endsWith('.dau_chong_nham')));
  run('TC_QUYEN.ma={};S.roles=["Shipper"];');calls=[];await run('scrVdView("VD-THU")');assert(calls.some(x=>x[0]==='frappe.client.get'),'QR in sẵn giữ cửa cũ');run('S.roles=[]');
  // Thao tác vai cũ quay lại đúng cửa VD; QR không mang ngữ cảnh vẫn giữ cửa cũ.

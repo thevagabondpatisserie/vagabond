@@ -416,18 +416,18 @@ function btmVe() {
   BTM.ve = btmVe;
   var d = BTM.d, html = '';
   if (d.chi_doc) {
-    html = '<div class="card">Chỉ xem menu và bản nháp. Quản lý cửa hàng được sửa và xuất bản.</div>' +
+    html = '<div class="card" style="padding:12px 14px">Chỉ xem menu và bản nháp. Quản lý cửa hàng được sửa và xuất bản.</div>' +
       '<div class="chips">' + (d.cac_diem || []).map(function (x) { return btmChip('data-btmdiem="' + h(x.ma) + '"', h(x.ten), x.ma === d.diem); }).join('') + '</div>' +
       ['dang_chay', 'nhap'].map(function (key) {
         var menu = d[key] || {}, an = menu.an || [];
         return '<div class="sec">' + (key === 'nhap' ? 'Bản nháp' : 'Menu đang chạy') + '</div>' + (menu.nhom || []).map(function (nh) {
-          return '<div class="card"><b>' + h(nh.ten) + '</b><div>' + (nh.hien ? 'Đang hiện' : 'Đang ẩn') + '</div>' + (nh.loai === 'banh' ? (d.banh || []).map(function (x) { return x.ma; }) : (nh.mon || [])).map(function (ma) {
+          return '<div class="card" style="padding:12px 14px"><b>' + h(nh.ten) + '</b><div>' + (nh.hien ? 'Đang hiện' : 'Đang ẩn') + '</div>' + (nh.loai === 'banh' ? (d.banh || []).map(function (x) { return x.ma; }) : (nh.mon || [])).map(function (ma) {
             var mon = (d.mon || []).concat(d.banh || []).filter(function (x) { return x.ma === ma; })[0] || {};
             return '<div>' + h(mon.ten || ma) + (an.indexOf(ma) >= 0 ? ' · Đang ẩn' : '') + '</div>';
           }).join('') + '</div>';
-        }).join('') + '<div class="card"><b>Tuỳ chọn</b>' + (menu.tuy_chon || []).map(function (x) { return '<div>' + h(x.ten) + ': ' + (x.muc || []).map(h).join(', ') + (x.mac_dinh ? ' · Mặc định: ' + h(x.mac_dinh) : '') + '</div>'; }).join('') + '<br><b>Phần thêm</b>' + Object.keys(menu.topping || {}).map(function (ma) { var tp = (d.topping || []).filter(function (x) { return x.ma === ma; })[0] || {}; return '<div>' + h(tp.ten || ma) + ' · ' + money(tp.gia || 0) + ' đ</div>'; }).join('') + '</div>';
+        }).join('') + '<div class="card" style="padding:12px 14px"><b>Tuỳ chọn</b>' + (menu.tuy_chon || []).map(function (x) { return '<div>' + h(x.ten) + ': ' + (x.muc || []).map(h).join(', ') + (x.mac_dinh ? ' · Mặc định: ' + h(x.mac_dinh) : '') + '</div>'; }).join('') + '<br><b>Phần thêm</b>' + Object.keys(menu.topping || {}).map(function (ma) { var tp = (d.topping || []).filter(function (x) { return x.ma === ma; })[0] || {}; return '<div>' + h(tp.ten || ma) + ' · ' + money(tp.gia || 0) + ' đ</div>'; }).join('') + '</div>';
       }).join('') +
-      '<div class="sec">Thay đổi của bản nháp</div><div class="card">' + (d.thay_doi || []).map(function (x) { return h(x); }).join('<br>') + '</div>';
+      '<div class="sec">Thay đổi của bản nháp</div><div class="card" style="padding:12px 14px">' + (d.thay_doi || []).map(function (x) { return h(x); }).join('<br>') + '</div>';
     var b = frame('Biên tập menu', html);
     b.onclick = function (e) { var x = e.target.closest('[data-btmdiem]'); if (x) { BTM_DIEM = x.getAttribute('data-btmdiem'); BTM = null; return scrBienTapMenu(); } };
     return;
