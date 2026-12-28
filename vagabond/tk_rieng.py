@@ -152,9 +152,10 @@ def cap(ma):
 	rieng = frappe.db.sql("select stk_rieng from `tab%s` where name=%%s lock in share mode" % cua_don.DT, (ma,))
 	rieng = rieng[0][0] if rieng else ""
 	dons = _dons(so, khoa=True)
-	if rieng and nguoi_cam(dons).get(rieng, {}).get("ma") == ma:
-		return rieng
-	stk = chon_so([x for x in so if x == rieng] if rieng else so, dons, now_datetime())
+	if rieng:
+		# Số đã sang đơn khác thì không lấy lại: ghi mốc cấp mới là mất căn cứ xét khoản về trước đó (Codex #1137).
+		return rieng if nguoi_cam(dons).get(rieng, {}).get("ma") == ma else ""
+	stk = chon_so(so, dons, now_datetime())
 	if stk:
 		frappe.db.set_value(cua_don.DT, ma, {"stk_rieng": stk, "stk_rieng_luc": now_datetime()}, update_modified=False)
 	return stk

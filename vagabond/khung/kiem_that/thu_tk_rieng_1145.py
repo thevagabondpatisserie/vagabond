@@ -80,6 +80,13 @@ def _cap_so():
 		la("đơn cũ thôi cầm số, đơn mới cầm", (R.cua(a), R.cua(c)), ("", SO[0]))
 		frappe.db.set_value(C.DT, b, "stk_rieng_luc", add_to_date(now_datetime(), hours=-100), update_modified=False)
 		la("đơn cũ xin lại: không nhận số khác dù còn số trống, mã QR cũ của khách vẫn chỉ về một số", (R.cap(a), _so(a)), ("", SO[0]))
+		luc = {x: frappe.db.get_value(C.DT, x, "stk_rieng_luc") for x in (a, c)}
+		for x, gio in ((a, 200), (c, 100)):
+			frappe.db.set_value(C.DT, x, "stk_rieng_luc", add_to_date(now_datetime(), hours=-gio), update_modified=False)
+		cu = frappe.db.get_value(C.DT, a, "stk_rieng_luc")
+		la("đơn giữ số sau cũng hết hạn: đơn cũ vẫn không lấy lại, mốc cấp không đổi", (R.cap(a), frappe.db.get_value(C.DT, a, "stk_rieng_luc")), ("", cu))
+		for x, l in luc.items():
+			frappe.db.set_value(C.DT, x, "stk_rieng_luc", l, update_modified=False)
 		with patch.object(R, "ds_so", lambda: [SO[1]]):
 			la("bỏ số khỏi danh sách thì thôi dùng", R.cua(c), "")
 		# Hai lượt lấy QR của cùng đơn: lượt sau đọc "chưa có số" trước khi lượt đầu ghi, rồi mới vào khoá.
