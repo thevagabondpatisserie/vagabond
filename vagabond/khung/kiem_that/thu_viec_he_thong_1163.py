@@ -23,10 +23,9 @@ from vagabond.khung.kiem_that.nen import ca, cong_ty, dung, khong_nem, la
 from vagabond.khung.kiem_that.tat_lo_545 import _phieu
 from vagabond.khung.kiem_that.thu_cham_cong_703 import _cd_ca, _chuyen
 from vagabond.khung.kiem_that.thu_cong_viec_752 import _gui, _viec
-from vagabond.khung.kiem_that.thu_kho_dich_512 import _mon
 from vagabond.khung.kiem_that.thu_nhan_du_1053 import _ncc
 from vagabond.khung.kiem_that.thu_nhan_nvl import _chuyen as _phieu_chuyen
-from vagabond.khung.kiem_that.thu_nhan_nvl import _yeu_cau
+from vagabond.khung.kiem_that.thu_nhan_nvl import _mon_thuong, _yeu_cau
 from vagabond.khung.kiem_that.thu_tra_thieu_639 import _luu
 
 
@@ -54,7 +53,7 @@ def _hang_chuyen(mon, nguon, den, cty):
 def _kho_co_hang(so=100):
 	cty = cong_ty()
 	nguon, den = _kho_rieng(cty, "1163A")[0], _kho_rieng(cty, "1163B")[0]
-	mon = _mon("NVLT-KT1163")
+	mon = _mon_thuong("NVLT-KT1163")
 	return cty, nguon, den, mon, khong_nem("nhập kho nguồn", lambda: _phieu(cty, nguon, mon, so, "Material Receipt", 300))
 
 
