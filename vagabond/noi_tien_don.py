@@ -367,11 +367,12 @@ def _vet(ma, chu):
 	v(ma, chu)
 
 
-def quet(chi_don=None, chi_gd=None):
-	"""Nối mọi cặp chắc chắn. Gọi cuối cua_don.quet_tien (mỗi 5 phút). chi_*: chỉ xét bản ghi của ca kiểm."""
+def quet(chi_don=None, chi_gd=None, ngay=None):
+	"""Nối mọi cặp chắc chắn. Gọi cuối cua_don.quet_tien (mỗi 5 phút). chi_*: chỉ xét bản ghi của ca kiểm.
+	ngay: đơn sắp huỷ (v1149), khoản vừa về của đơn đó nối luôn, không chờ PHUT_CHO: huỷ rồi thì không còn lượt nào nối nữa."""
 	if not co_o():
 		return 0
-	return quet_so_rieng(chi_don, chi_gd) + _quet_chung(chi_don, chi_gd)
+	return quet_so_rieng(chi_don, chi_gd) + _quet_chung(chi_don, chi_gd, ngay)
 
 
 def _ghi_cap(ma, noi):
@@ -418,7 +419,7 @@ def _noi_so_rieng(ma, g, chi_don=None):
 	return 1
 
 
-def _quet_chung(chi_don=None, chi_gd=None):
+def _quet_chung(chi_don=None, chi_gd=None, ngay=None):
 	gds = _khoan_troi(chi_gd)
 	if not gds:
 		return 0
@@ -426,7 +427,7 @@ def _quet_chung(chi_don=None, chi_gd=None):
 	cap, cu = _cap(_don_thieu(chi_don), gds), add_to_date(now_datetime(), minutes=-PHUT_CHO)
 	ra = 0
 	for g in gds:
-		if g["name"] not in cap or g["tao"] > cu:
+		if g["name"] not in cap or (g["tao"] > cu and cap[g["name"]] != ngay):
 			continue
 		ra += _ghi_cap(cap[g["name"]], lambda g=g: _noi(cap[g["name"]], g, chi_don, chi_gd))
 	return ra

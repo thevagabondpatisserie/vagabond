@@ -158,3 +158,83 @@ def _man():
 	la("đơn trả hai cách: hồ sơ chuyển khoản xong rồi vẫn ghi được phần tiền mặt", k.get("hai_cach"), ["don_huy.xem_hoan", "don_huy.xong_tra_khac", "go"])
 	la("chưa có hồ sơ: ghi phần tiền mặt ngay trong form, chữ đang gõ còn nguyên, form còn mở", k.get("hai_cach_form"), [1, "0123456789", True, False])
 	la("dòng đơn", k.get("dong_don"), {"mo": [1, 0], "gap": [0, 0], "huy": [0, 0], "cho_hoan_gap": [0, 1]})
+
+
+@ca("v1149 khách vừa chuyển khoản không ghi mã: nối tiền TRƯỚC khi huỷ, tin soạn sẵn được soạn lại cho có câu hoàn; Sales đã sửa chữ thì giữ; dò hỏng vẫn huỷ; đơn đủ tiền thì không dò")
+def _tien_vua_ve():
+	from unittest.mock import MagicMock, patch
+
+	from vagabond import don_erp, noi_tien_don
+	from vagabond import huy_don as HD
+
+	def chay(chu, phai=390000, ve=390000, hong=False, gui=1):
+		so, buoc, tin = {"da_tra": 0 if phai else 390000}, [], []
+
+		def quet(ngay=None):
+			buoc.append("noi:" + str(ngay))
+			if hong:
+				raise RuntimeError("gia lap")
+			so["da_tra"] = ve
+
+		def doc(dt, ten, o=None, **k):
+			if o == "trang_thai":
+				return 0
+			return {"phai_tra": 390000, "da_tra": so["da_tra"]}
+
+		db = MagicMock()
+		db.get_value.side_effect = doc
+		with patch.object(HD.frappe, "db", db), patch.object(noi_tien_don, "quet", quet), patch.object(don_erp, "_kiem_ghi", lambda: None), \
+				patch.object(don_erp, "doi_trang_thai", lambda *a: buoc.append("huy") or {"loi_nhan": "Đã huỷ."}), patch.object(HD, "_cho_hoan", lambda ma: 1), \
+				patch.object(HD.frappe, "log_error", lambda **k: buoc.append("ghi loi"), create=True), patch.object(HD.frappe, "get_traceback", lambda: "", create=True), \
+				patch.object(HD, "_don_chat", lambda ma: MagicMock(hoi_thoai="HT-1")), patch.object(HD, "_duoc_chat", lambda: True), \
+				patch.object(HD.cua_don, "doc", lambda ma: {}), patch.object(HD, "_tien", lambda o: (so["da_tra"], [])), \
+				patch.object(HD, "_chu_tin", lambda ma, ht, nhan, khac: "Tin máy, đã nhận %d" % nhan), \
+				patch("vagabond.gop_kenh.ht_gui", lambda d, ht: "HT-1"), \
+				patch("vagabond.hop_thu_khach.gui_trong_khoa", lambda ht, c, *a: tin.append(c) or {"ok": 1}):
+			r = HD.huy("VGB2612E0001", "Khách đổi ý", gui, chu, "HT-1")
+		return buoc, tin, r["loi_nhan"]
+
+	b, t, n = chay("Tin máy, đã nhận 0")
+	la("nối trước, huỷ sau, đúng đơn", b, ["noi:VGB2612E0001", "huy"])
+	la("tin soạn lại theo số vừa thấy", t, ["Tin máy, đã nhận 390000"])
+	dung("nói cho Sales khoản vừa thấy", "390.000" in n)
+	la("chữ Sales sửa giữ nguyên", chay("Chào chị Thử, đơn đã huỷ")[1], ["Chào chị Thử, đơn đã huỷ"])
+	b, t, n = chay("Tin máy, đã nhận 0", hong=True)
+	la("dò hỏng: ghi nhật ký, vẫn huỷ, tin như cũ, không nói thừa", (b, t, n), (["noi:VGB2612E0001", "ghi loi", "huy"], ["Tin máy, đã nhận 0"], "Đã huỷ."))
+	la("đơn đủ tiền không dò", chay("", phai=0)[0], ["huy"])
+
+
+@ca("v1149 huỷ đơn từ trang bánh: khoá chỗ giữ bánh, đơn web rồi đơn chat; đơn web đổi theo đơn vừa huỷ; đổi hỏng thì lùi đúng phần đó, đơn vẫn huỷ; khoá chết thì ném ra")
+def _don_web():
+	from unittest.mock import MagicMock, patch
+
+	from vagabond import doi_chieu_don_web, giu_ton_web, loi_csdl
+	from vagabond import huy_don as HD
+	from vagabond import thanh_toan_web as tw
+
+	o, buoc = {"id": "VGB2612E0001", "status": 6}, []
+	db = MagicMock()
+	db.sql.side_effect = lambda *a, **k: buoc.append("chat")
+	db.rollback.side_effect = lambda **k: buoc.append("lui " + str(k.get("save_point")))
+
+	def web(ten, ap=None, chet=False):
+		buoc.clear()
+		with patch.object(HD.frappe, "db", db), patch.object(tw, "ten_cua_don", lambda ma, khoa=False: (buoc.append("don web") if khoa else None) or ten), \
+				patch.object(giu_ton_web, "khoa", lambda: buoc.append("giu banh")), patch.object(doi_chieu_don_web, "ap_dung", ap or (lambda t, d, *a: buoc.append((t, d["id"], d["status"])))), \
+				patch.object(loi_csdl, "chet_giao_dich", lambda e: chet), patch.object(HD.frappe, "log_error", lambda **k: buoc.append("ghi loi"), create=True), \
+				patch.object(HD.frappe, "get_traceback", lambda: "", create=True):
+			HD.khoa_don_chat(o["id"])
+			try:
+				HD._huy_don_web(o)
+			except RuntimeError:
+				buoc.append("nem")
+		return list(buoc)
+
+	def hong(*a):
+		raise RuntimeError("gia lap")
+
+	la("đúng thứ tự khoá, đổi đúng đơn", web("DW-1"), ["giu banh", "don web", "chat", ("DW-1", "VGB2612E0001", 6)])
+	la("đơn không từ trang bánh", web(""), ["chat"])
+	la("đổi hỏng", web("DW-1", hong)[3:], ["lui huy_don_web", "ghi loi"])
+	la("khoá chết", web("DW-1", hong, True)[3:], ["nem"])
+	la("đơn vừa huỷ được đọc là huỷ", doi_chieu_don_web.ket_luan(o, "VGB2612E0001"), "huy")

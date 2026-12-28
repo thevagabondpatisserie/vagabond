@@ -89,6 +89,7 @@ def _co_kenh(ht):
 def xem(ma=None, ht=None):
 	"""Bảng Huỷ đơn: đơn huỷ được không, máy sẽ làm gì, lý do chọn sẵn, tin soạn sẵn. Chỉ đọc, không ghi gì."""
 	from vagabond import don_erp, don_huy, gop_kenh
+	from vagabond import thanh_toan_web as tw
 
 	don_erp._kiem_ghi()
 	ma = str(ma or "").strip().upper()
@@ -106,7 +107,7 @@ def xem(ma=None, ht=None):
 	nhan, khac = _tien(o)
 	erp = don_erp._erp(o)
 	ra.update(da_nhan=nhan, khac=t.chu_tra_khac(khac), tong_tra=nhan + sum(x[1] for x in khac), trung=_trung(o))
-	qr = (d and d.link_tt) or frappe.db.exists("Vagabond Yeu Cau TT", {"ma_don": r.name, "tinh_trang": "Cho thanh toan"})
+	qr = (d and d.link_tt) or tw.ten_cua_don(r.name) or frappe.db.exists("Vagabond Yeu Cau TT", {"ma_don": r.name, "tinh_trang": "Cho thanh toan"})
 	giao = str(r.giao_luc or "")[:10]
 	ra["viec"] = t.viec_may({"qr": qr, "banh": not giao or giao >= str(nowdate()), "van_don": vd.get("trang_thai") in ("Chờ giao", "Chờ khách lấy"),
 		"chuyen": vd.get("chuyen"), "diem": cint(S.so(o.get("tien_diem"))), "bep": erp.get("ycsx") in YC_DA_LEN, "khac": ra["khac"]})
@@ -135,15 +136,39 @@ def huy(ma=None, ly_do=None, gui_tin=0, chu=None, ht=None):
 	ma = str(ma or "").strip().upper()
 	if not cua_don.la_ma(ma):
 		frappe.throw("Đơn này lên trên Pancake từ trước nên huỷ trên Pancake.", title="Chưa huỷ được")
+	vua_ve = 0
 	if cint(frappe.db.get_value(cua_don.DT, ma, "trang_thai")) in S.DA_HUY:
 		kq = {"loi_nhan": "Đơn %s đã huỷ rồi." % ma, "lap": 1}
 	else:
+		vua_ve = _noi_tien_vua_ve(ma)
 		kq = don_erp.doi_trang_thai(ma, S.TT_HUY, ly_do)
 	frappe.db.commit()
+	if vua_ve:
+		kq["loi_nhan"] += " Máy vừa thấy khoản chuyển khoản %s không ghi mã của đơn này." % S.vnd(vua_ve)
 	ra = {"ok": 1, "ma": ma, "loi_nhan": kq["loi_nhan"], "lap": kq.get("lap") or 0, "tin": None, "hoan": _cho_hoan(ma)}
 	if cint(gui_tin):
-		ra["tin"] = _bao_khach(ma, chu, ht)
+		ra["tin"] = _bao_khach(ma, chu, ht, vua_ve)
 	return ra
+
+
+def _noi_tien_vua_ve(ma):
+	"""Khách vừa chuyển khoản mà xoá mã đơn: nối vào đơn TRƯỚC khi huỷ, vì đơn đã huỷ thì không lượt nào nối nữa và tiền
+	không vào bảng chờ hoàn. Cùng điều kiện chắc chắn với nhịp 5 phút. Trả số tiền vừa nối. Hỏng thì vẫn huỷ được đơn."""
+	from vagabond import noi_tien_don
+
+	def da_tra():
+		r = frappe.db.get_value(cua_don.DT, ma, ["phai_tra", "da_tra"], as_dict=True) or {}
+		return S.so(r.get("phai_tra")), S.so(r.get("da_tra"))
+
+	phai, truoc = da_tra()
+	if phai - truoc <= 0.5:
+		return 0
+	try:
+		noi_tien_don.quet(ngay=ma)
+	except Exception:
+		frappe.db.rollback()
+		frappe.log_error(title="Huỷ đơn: chưa dò được khoản vừa về", message=frappe.get_traceback())
+	return max(0, da_tra()[1] - truoc)
 
 
 def _cho_hoan(ma):
@@ -154,7 +179,7 @@ def _cho_hoan(ma):
 	return 1 if r.get("trang_thai") == don_huy.CHO_HOAN and S.so(r.get("da_nhan")) > 0 and not r.get("ck_xong") else 0
 
 
-def _bao_khach(ma, chu, ht):
+def _bao_khach(ma, chu, ht, vua_ve=0):
 	from vagabond import gop_kenh
 	from vagabond import hop_thu_khach as hop_thu
 
@@ -163,8 +188,12 @@ def _bao_khach(ma, chu, ht):
 		return {"ok": 0, "loi": "Đơn này không có khung chat để nhắn khách."}
 	noi = gop_kenh.ht_gui(d, ht)
 	try:
-		if not str(chu or "").strip():
-			chu = _chu_tin(ma, noi, *_tien(cua_don.doc(ma)))
+		chu = str(chu or "").strip()
+		if not chu or vua_ve:
+			nhan, khac = _tien(cua_don.doc(ma))
+			# Tin soạn lúc mở bảng chưa biết khoản vừa về: Sales chưa sửa chữ thì soạn lại cho có câu hoàn tiền.
+			if not chu or chu == str(_chu_tin(ma, noi, max(0, nhan - vua_ve), khac)).strip():
+				chu = _chu_tin(ma, noi, nhan, khac)
 		kq = hop_thu.gui_trong_khoa(noi, chu, "Sales", frappe.session.user, ("huy:" + d.name)[:60])
 	except frappe.ValidationError as e:
 		frappe.db.rollback()
@@ -181,7 +210,14 @@ def _bao_khach(ma, chu, ht):
 # ---------------------------------------------------------------- ngay trong giao dịch huỷ
 
 def khoa_don_chat(ma):
-	"""Khoá dòng đơn chat TRƯỚC sổ đơn, cùng thứ tự với lượt gửi tin (tin_tu_dong._con_giao), để hai bên không chờ nhau."""
+	"""Khoá dòng đơn chat TRƯỚC sổ đơn, cùng thứ tự với lượt gửi tin (tin_tu_dong._con_giao), để hai bên không chờ nhau.
+	Đơn từ trang bánh thì khoá thêm chỗ giữ bánh rồi đơn web, cùng thứ tự với doi_chieu_don_web.ap_dung."""
+	from vagabond import giu_ton_web
+	from vagabond import thanh_toan_web as tw
+
+	if tw.ten_cua_don(ma):
+		giu_ton_web.khoa()
+		tw.ten_cua_don(ma, khoa=True)
 	frappe.db.sql("select name from `tab%s` where don_pancake = %%s for update" % DT_DON, (ma,))
 
 
@@ -190,6 +226,7 @@ def sau_huy(o, ly_do, bep):
 	from vagabond import don_huy, huy_don_chat, van_don
 
 	huy_don_chat.ap_huy_pancake(o, "don_erp", ly_do)
+	_huy_don_web(o)
 	van_don._theo_don_huy(o, ly_do)
 	don_huy.ghi_mot(o)
 	if cint(frappe.db.get_value(cua_don.DT, o["id"], "trang_thai", for_update=True)) not in S.DA_HUY:
@@ -198,6 +235,27 @@ def sau_huy(o, ly_do, bep):
 	if bep:
 		_bao_bep(o, ly_do)
 	_bao_ke_toan(o)
+
+
+def _huy_don_web(o):
+	"""Đơn khách tự đặt trên trang bánh hoặc qua form: biên nhận của khách sang Đã huỷ và thôi mời trả tiền ngay, chỗ giữ
+	bánh nhả theo. Cùng phép với nhịp 5 phút (doi_chieu_don_web); hỏng thì ghi nhật ký, nhịp đó bù."""
+	from vagabond import doi_chieu_don_web
+	from vagabond import thanh_toan_web as tw
+
+	ten = tw.ten_cua_don(o["id"])
+	if not ten:
+		return
+	frappe.db.savepoint("huy_don_web")
+	try:
+		doi_chieu_don_web.ap_dung(ten, o, None, None)
+	except Exception as e:
+		from vagabond.loi_csdl import chet_giao_dich
+
+		if chet_giao_dich(e):
+			raise
+		frappe.db.rollback(save_point="huy_don_web")
+		frappe.log_error(title="Huỷ đơn: chưa đổi được đơn web", message=frappe.get_traceback())
 
 
 def _bao_bep(o, ly_do):

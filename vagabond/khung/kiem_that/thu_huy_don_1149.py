@@ -5,6 +5,7 @@ Trên ERPNext thật, sổ đơn ERP bật trong Cài đặt riêng của ca, c�
      form hoàn tiền điền sẵn tài khoản khách nhắn và ảnh khung chat riêng tư.
   2. H10.5: đối chiếu số tiền từ sao kê tới bảng chờ hoàn và cặp phiếu nháp (Nợ, Có, đúng tài khoản); huỷ đơn không sinh bút toán,
      phiếu chỉ sinh qua hồ sơ, phần trả tiền mặt không lẫn vào số chuyển khoản.
+  4. Đơn từ trang bánh: biên nhận của khách thôi mời trả ngay lúc huỷ. Khoản vừa về không ghi mã: nối vào đơn trước khi huỷ.
   3. Đơn đang giao thì không huỷ, không gửi tin; tin gửi hỏng thì đơn vẫn huỷ xong.
 
 Dữ liệu giả, cách ly như thu_so_don_erp_965. Không commit."""
@@ -20,6 +21,7 @@ from vagabond import don_erp as E
 from vagabond import don_huy as DH
 from vagabond import hop_thu_khach as H
 from vagabond import huy_don as HD
+from vagabond import noi_tien_don as N
 from vagabond.khung.kiem_that.nen import ca, cong_ty, dung, khong_nem, la
 from vagabond.khung.kiem_that.thu_don_chat_erp_747 import _sao_ke
 from vagabond.khung.kiem_that.thu_ho_so_tt_v445 import _tk_ngan_hang
@@ -52,7 +54,8 @@ def _kenh(loi=None):
 		gui.setdefault(khoa, []).append((ht, chu)) if khoa not in gui else None
 		return {"ok": 1, "tin": khoa}
 
-	with patch.object(HD, "_co_kenh", lambda ht: ""), patch.object(H, "gui_trong_khoa", gia):
+	# Lượt nối tiền trước khi huỷ chỉ xét bản ghi của ca (H8 loại 15); ca nào cần thì tự truyền danh sách.
+	with patch.object(N, "quet", lambda **k: 0), patch.object(HD, "_co_kenh", lambda ht: ""), patch.object(H, "gui_trong_khoa", gia):
 		yield gui
 
 
@@ -201,3 +204,51 @@ def _khoa_va_hong():
 			r = khong_nem("huỷ khi kênh hỏng", lambda: HD.huy(ma, "Khách đổi ý", 1, "", ht)) or {}
 		la("đơn huỷ, tin báo hỏng", (frappe.db.get_value(C.DT, ma, "trang_thai"), (r.get("tin") or {}).get("ok")), (6, 0))
 		dung("nói vì sao", "Kênh đang tắt" in r["tin"]["loi"])
+
+
+@ca("v1149 huỷ đơn từ trang bánh: biên nhận của khách sang Đã huỷ, thôi mời trả tiền, chỗ giữ bánh nhả ngay trong lúc huỷ, không chờ nhịp 5 phút; đơn web khác không đổi")
+def _don_web():
+	import json
+
+	from vagabond import giu_ton_web as g
+	from vagabond import thanh_toan_web as tw
+	from vagabond.khung.kiem_that.thu_noi_tien_don_1124 import _don_web as web
+
+	with _canh(), _kenh():
+		d = _don(gia=210000)
+		if not d:
+			return
+		ma = d["ma"]
+		w, khac = web(d["tien"]["tong"]), web(210000)
+		frappe.db.set_value(tw.DT, w, {"pancake_id": ma, "trang_thai": "Da nhan", "snapshot": json.dumps({g.O: {"dong": {"KT1149": 1}}})}, update_modified=False)
+		la("trước khi huỷ còn mời trả", tw.khoi_thanh_toan(tw._doc(w))["trang_thai"], "cho")
+		dung("bảng kể việc khoá link", [v for v in HD.xem(ma)["viec"] if "mã QR" in v])
+		khong_nem("huỷ", lambda: HD.huy(ma, "Khách đổi ý", 0))
+		la("sổ đơn, đơn web", (frappe.db.get_value(C.DT, ma, "trang_thai"), frappe.db.get_value(tw.DT, w, "trang_thai")), (6, "Da huy"))
+		dung("biên nhận thôi mời trả, không còn mã QR", tw.khoi_thanh_toan(tw._doc(w))["trang_thai"] not in ("cho", "thieu") and not tw.khoi_thanh_toan(tw._doc(w)).get("ck"))
+		la("đơn web khác giữ nguyên", frappe.db.get_value(tw.DT, khac, "trang_thai"), "Dang gui")
+
+
+@ca("v1149 khách vừa chuyển khoản 3 phút, không ghi mã, Sales huỷ ngay: tiền nối vào đơn trước khi huỷ và vào bảng chờ hoàn đúng số, tin khách có câu hoàn tiền; hai đơn cùng số thì không đoán; không sinh chứng từ")
+def _tien_vua_ve():
+	from vagabond.khung.kiem_that import thu_noi_tien_don_1124 as K
+
+	goc = N.quet
+	ma, m2 = _banh(123491), _banh(123493)
+	with K._nen() as ba, _kenh() as gui:
+		a, b, c = K._don(ma), K._don(m2), K._don(m2)
+		ga, gb = K._ve(ba, 123491, phut=3), K._ve(ba, 123493, phut=3)
+		la("nhịp thường còn chờ 10 phút", goc([a, b, c], [ga, gb]), 0)
+		ht, _chat_a = _chat(a)
+		tin_cu = HD.xem(a, ht)["tin"]["chu"]
+		dung("lúc mở bảng chưa thấy tiền", "số tài khoản" not in tin_cu)
+		with patch.object(N, "quet", lambda ngay=None: goc([a, b, c], [ga, gb], ngay)):
+			r = khong_nem("huỷ", lambda: HD.huy(a, "Khách đổi ý", 1, tin_cu, ht)) or {}
+			la("mời hoàn tiền, nói rõ khoản vừa thấy", (r.get("hoan"), "123.491" in r.get("loi_nhan", "")), (1, True))
+			dung("tin gửi khách xin số tài khoản để hoàn", "số tài khoản" in str(gui))
+			h = frappe.db.get_value(DH.DT, {"ma_don": a}, ["trang_thai", "da_nhan", "tra_khac"], as_dict=True)
+			la("bảng chờ hoàn", (h.trang_thai, flt(h.da_nhan), flt(h.tra_khac)), (DH.CHO_HOAN, 123491.0, 0.0))
+			la("khoản đã có chủ", frappe.db.get_value(N.BT, ga, N.O), a)
+			r = khong_nem("huỷ đơn trùng số", lambda: HD.huy(b, "Khách đổi ý", 0)) or {}
+		la("hai đơn cùng số: không đoán, đơn vẫn huỷ", (r.get("hoan"), frappe.db.get_value(N.BT, gb, N.O) or "", frappe.db.get_value(C.DT, b, "trang_thai")), (0, "", 6))
+		la("không chứng từ", (_so_sach(a), _so_sach(b)), ((0, 0, 0), (0, 0, 0)))
