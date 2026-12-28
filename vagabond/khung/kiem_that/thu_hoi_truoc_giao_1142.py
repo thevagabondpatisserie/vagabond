@@ -65,7 +65,7 @@ def _():
 		dung("link theo dõi, không giá", ("delivery.thevagabondpatisserie.com/" + theo) in gui[0][1] and "780" not in gui[0][1])
 		la("đơn khác không đụng", [frappe.db.get_value("Van Don", x, "xn_so_lan") or 0 for x in (v2, v3)], [0, 0])
 		la("đơn không có kênh nhắn vào Cần gọi khách", [(x.get("xn") or {}).get("k") for x in van_don.danh_sach(mai) if x.name == v2], ["khong_nhan"])
-		_dong_chat(v4, luc, gui)
+		_dong_chat(v4, ht2, luc, gui)
 		tra = getattr(G.tra_loi, "__wrapped__", G.tra_loi)
 		trang = theo_doi_giao.du_lieu(theo)
 		dung("trang không có giá", "780" not in json.dumps(trang, ensure_ascii=False, default=str) and trang["xn"]["k"] == "")
@@ -90,8 +90,8 @@ def _():
 		la("đã ghi", frappe.db.get_value("Van Don", v1, "xn_tt"), "Đã sắp xếp")
 
 
-def _dong_chat(v4, luc, gui):
-	"""Codex #1131: khung chat hết giờ nhắn, Zalo lỗi tạm. Lượt sau gặp lại khoá gửi cũ của dòng nội bộ thì KHÔNG coi là đã nhắn khách."""
+def _dong_chat(v4, ht2, luc, gui):
+	"""Codex #1131: khung chat hết giờ nhắn, Zalo lỗi tạm. Lượt sau vẫn thử lại, KHÔNG coi là đã nhắn khách."""
 	from vagabond import zalo
 
 	truoc, zl = len(gui), []
@@ -104,6 +104,7 @@ def _dong_chat(v4, luc, gui):
 	with patch.object(zalo, "doc_mau", lambda m: {"ok": 0, "loi": "tạm hỏng"}):
 		la("hai lượt đều chờ", [G.gui(v4, luc, True, "M1") for _ in range(2)], ["cho", "cho"])
 	la("chưa tính là đã hỏi", (frappe.db.get_value("Van Don", v4, "xn_tt") or "", frappe.db.get_value("Van Don", v4, "xn_so_lan") or 0), ("", 0))
+	la("khung chat đóng thì khoá gửi còn trống", frappe.db.count(H.DT_TIN, {"hoi_thoai": ht2, "khoa_gui": ["like", "td:hg:%"]}), 0)
 	with patch.object(zalo, "doc_mau", lambda m: {"ok": 1, "tham_so": ts}), patch.object(zalo, "gui_mau", gui_mau):
 		la("Zalo chạy lại thì gửi một tin", (G.gui(v4, luc, True, "M1"), G.gui(v4, luc, True, "M1"), len(zl), len(gui) - truoc), ("gui", "thoi", 1, 0))
 

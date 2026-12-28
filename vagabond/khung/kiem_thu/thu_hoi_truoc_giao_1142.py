@@ -132,7 +132,8 @@ def _app():
 class Moi:
 	"""Một Vận đơn giả; ghi lại lượt khoá, lượt ghi, lượt gửi."""
 
-	def __init__(self, vd, chat="HT-1", kq="gui", zalo=0, mau_ok=1, giua=None, ra=0):
+	def __init__(self, vd, chat="HT-1", kq="gui", zalo=0, mau_ok=1, giua=None, ra=0, them=()):
+		self.ds = {v.name: v for v in (vd,) + tuple(them)}
 		self.ra = ra
 		self.vd, self.chat, self.kq, self.zalo, self.mau_ok, self.giua = vd, chat, kq, zalo, mau_ok, giua
 		self.gui_chat, self.gui_zalo, self.viec, self.khoa = [], [], [], 0
@@ -145,17 +146,17 @@ class Moi:
 			if dtp != "Van Don":
 				return D(ma_don="VGB2612E0042")
 			self.khoa += 1 if for_update else 0
-			return D(self.vd)
+			return D(self.ds[ten])
 
 		def sv(dtp, ten, gt, **k):
-			self.vd.update(gt)
+			self.ds[ten].update(gt)
 			self.cho_luu = True
 
 		def luu():
 			self.cho_luu = False
 
 		db = types.SimpleNamespace(get_value=gv, set_value=sv, commit=luu, exists=lambda dtp, loc: self.ra if loc.get("chieu") == "Ra" else 1, rollback=lambda: None)
-		gia = types.SimpleNamespace(db=db, log_error=lambda **k: self.viec.append("loi"), get_traceback=lambda: "",
+		gia = types.SimpleNamespace(db=db, get_all=lambda *a, **k: [D(v) for v in self.ds.values()], utils=types.SimpleNamespace(add_days=lambda d, n: d + dt.timedelta(days=n)), log_error=lambda **k: self.viec.append("loi"), get_traceback=lambda: "",
 			enqueue=lambda m, **k: self.viec.append((m, k["name"])), throw=td757.frappe.throw)
 
 		def chat(ma, ht, gt, khoa):
@@ -170,7 +171,8 @@ class Moi:
 			return {"error": self.zalo}
 
 		ts = [{"name": x, "type": "STRING", "maxLength": 60, "require": True} for x in ("ma_don", "khung_gio", "ma_theo_doi")]
-		self.p = [um.patch.object(G, "frappe", gia), um.patch.object(G, "now_datetime", lambda: CHIEU),
+		self.dong = ""
+		self.p = [um.patch.object(G, "frappe", gia), um.patch.object(G, "_chat_dong", lambda h, c: self.dong), um.patch.object(G, "now_datetime", lambda: CHIEU),
 			um.patch.object(tin_tu_dong, "don_cua_van_don", lambda v: D(name="DN-1", hoi_thoai=self.chat, ma_don="VGB2612E0042") if self.chat else None),
 			um.patch.object(hop_thu_don, "da_huy", lambda x: False), um.patch.object(tin_tu_dong, "gui_su_kien", chat),
 			um.patch.object(zalo, "doc_mau", lambda m: {"ok": self.mau_ok, "tham_so": ts, "loi": "hỏng"}), um.patch.object(zalo, "gui_mau", gz),
@@ -204,7 +206,8 @@ def _gui_kenh():
 	with Moi(_vd(), kq="loi") as m:
 		la("không rõ thì thôi", (G.gui("VD-1", CHIEU, True, "M1"), m.gui_zalo, m.vd.xn_tt), ("loi", [], H.KHONG_NHAN))
 	with Moi(_vd(), kq="chan") as m:
-		la("chat chặn, chưa có mẫu", (G.gui("VD-1", CHIEU, True, ""), m.vd.xn_tt), ("chan", H.KHONG_NHAN))
+		la("chat chặn, chưa có mẫu", (G.gui("VD-1", CHIEU, True, ""), m.vd.xn_tt, H.kem_xn(m.vd)["k"]), ("chan", "", "khong_nhan"))
+		la("sau đó có mẫu thì hỏi được", (G.gui("VD-1", CHIEU, True, "M1"), H.kem_xn(m.vd)["k"]), ("gui", "da_hoi"))
 	with Moi(_vd(), chat=None) as m:
 		la("không kênh thì vào Cần gọi khách", (G.gui("VD-1", CHIEU, True, ""), H.kem_xn(m.vd)["k"], m.gui_chat), ("khong_kenh", "khong_nhan", []))
 		la("có mẫu Zalo thì hỏi ngay", (G.gui("VD-1", CHIEU, True, "M1"), H.kem_xn(m.vd)["k"], m.vd.xn_so_lan), ("gui", "da_hoi", 1))
@@ -217,12 +220,35 @@ def _gui_kenh():
 		la("vẫn chưa gửi được thì không coi là đã hỏi", (G.gui("VD-1", CHIEU, True, "M1"), m.vd.xn_so_lan), ("cho", 0))
 		m.mau_ok = 1
 		la("Zalo sống lại thì gửi Zalo", (G.gui("VD-1", CHIEU, True, "M1"), len(m.gui_zalo), H.kem_xn(m.vd)["k"]), ("gui", 1, "da_hoi"))
+	with Moi(_vd()) as m:
+		m.dong = "Đã quá thời gian được nhắn"
+		la("khung chat đóng: không gọi gửi, vào Cần gọi khách", (G.gui("VD-1", CHIEU, True, ""), m.gui_chat, H.kem_xn(m.vd)["k"], m.vd.xn_loi), ("chan", [], "khong_nhan", m.dong))
+		m.dong = ""
+		la("khách nhắn lại, khung chat mở: hỏi được", (G.gui("VD-1", CHIEU, True, ""), len(m.gui_chat)), ("gui", 1))
 	with Moi(_vd(), kq="da_co", ra=1) as m:
 		la("tin đã ra khách thật thì không gửi Zalo", (G.gui("VD-1", CHIEU, True, "M1"), m.gui_zalo), ("gui", []))
 	with Moi(_vd(), chat=None, mau_ok=0) as m:
 		la("chưa đọc được mẫu thì lượt sau thử lại", (G.gui("VD-1", CHIEU, True, "M1"), m.vd.xn_tt, m.vd.xn_so_lan), ("cho", "", 0))
+	with Moi(_vd(), chat=None) as m, um.patch("vagabond.zalo.doc_mau", lambda x: {"ok": 1, "tham_so": [{"name": "tong_tien", "type": "STRING", "maxLength": 20, "require": True}]}):
+		la("mẫu khai sai tham số: không gửi, chờ sửa mẫu rồi thử lại", (G.gui("VD-1", CHIEU, True, "M1"), m.gui_zalo, H.kem_xn(m.vd)["k"]), ("cho", [], "khong_nhan"))
 	with Moi(_vd(), chat=None, zalo=-1) as m:
 		la("mạng đứt giữa chừng, không gửi lại", (G.gui("VD-1", CHIEU, True, "M1"), m.vd.xn_tt), ("loi", H.KHONG_NHAN))
+
+
+@ca("hỏi trước giao, quét nhiều đơn (Codex #1131): Zalo lỗi tạm ở đơn đầu thì MỌI đơn sau vẫn hiện Cần gọi khách và lượt sau được gửi; đơn không rõ đã gửi chưa thì thôi")
+def _quet_nhieu():
+	from vagabond import van_don
+
+	for chat in ("HT-1", None):
+		with Moi(_vd(), chat=chat, kq="chan", mau_ok=0, them=[_vd(name="VD-%d" % i) for i in range(2, 6)]) as m, \
+				um.patch.object(van_don, "loc_don_khach", lambda x: x), um.patch.object(G, "_tin_bat", lambda: bool(chat)), um.patch.object(G, "_mau", lambda: "M1"):
+			la("Zalo lỗi", (G.quet(None, CHIEU), m.gui_zalo), (0, []))
+			la("mọi đơn vào Cần gọi khách", [H.kem_xn(v)["k"] for v in m.ds.values()], ["khong_nhan"] * 5)
+			m.mau_ok = 1
+			la("Zalo chạy lại: đủ năm đơn", (G.quet(None, CHIEU), len(m.gui_zalo)), (5, 5))
+			la("lượt sau không gửi thêm", (G.quet(None, CHIEU), len(m.gui_zalo)), (0, 5))
+	with Moi(_vd(), kq="loi") as m, um.patch.object(van_don, "loc_don_khach", lambda x: x), um.patch.object(G, "_tin_bat", lambda: True), um.patch.object(G, "_mau", lambda: "M1"):
+		la("không rõ thì chỉ thử một lần", (G.quet(None, CHIEU), G.quet(None, CHIEU), len(m.gui_chat)), (0, 0, 1))
 
 
 @ca("hỏi trước giao: khách trả lời đúng lúc máy đang gửi hỏng thì câu trả lời còn nguyên")
