@@ -103,6 +103,19 @@ def _gop():
 	la("còn thu hộ là chưa trả", ra[0]["tt"], "cho_tt")
 	ra = t.gop_van_don([dict(r)], [])
 	la("chưa có Van Don, chuyển khoản là chờ thanh toán", ra[0]["tt"], "cho_tt")
+	la("vận đơn chưa có món thì giữ món của đơn gốc", [m["ma"] for m in t.gop_van_don([dict(r)], [vd1])[0]["mon"]], ["M1"])
+
+
+@ca("v1160 khách đổi bánh sau khi đặt: đơn web, đơn chat trên màn Đơn hàng hiện món của vận đơn, không hiện món lúc khách gửi")
+def _doi_banh():
+	for nguon in ("web", "chat"):
+		goc = t.dong(nguon, "91003", "2026-12-28", "Khách C", [{"ma": "M1", "ten": "Bánh cũ", "sl": 1}, {"ma": "PK", "ten": "Dĩa", "sl": 3}], pancake_id="P3")
+		moi = [{"ma": "M2", "ten": "Bánh mới", "sl": 2}, {"ma": "PK", "ten": "Dĩa", "sl": 3}, {"ma": "HOP", "ten": "Hộp", "sl": 1}]
+		vd = {"name": "VD-3", "pancake_id": "P3", "trang_thai": "Chờ giao", "tien_thu_ho": 0,
+			"dong": t.dong("pancake", "91003", "2026-12-28", "Khách C", moi, pancake_id="P3")}
+		ra = t.gop_van_don([goc], [vd])
+		la("%s: đủ món mới, bỏ món cũ" % nguon, [(m["ma"], m["ten"], m["sl"]) for m in ra[0]["mon"]], [("M2", "Bánh mới", 2), ("PK", "Dĩa", 3), ("HOP", "Hộp", 1)])
+		la("%s: dòng gốc giữ nguyên" % nguon, goc["mon"][0]["ma"], "M1")
 
 
 @ca("v745 khoảng ngày: mặc định 7 ngày qua tới 60 ngày tới, đảo khi ngược, cắt khi quá 92 ngày, chuỗi lạ về mặc định; qua năm, 28/02, nửa đêm")

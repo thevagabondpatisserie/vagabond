@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1160
+- Không đổi thao tác: màn Đơn hàng hiện đúng bánh và tổng đơn mới nhất khi khách đổi bánh sau khi đặt web hoặc chat; trước đây còn hiện bánh lúc khách đặt.
+
 ## v1159
 - Đơn hàng: sáu ô số nghĩa là gì
 - Đơn hàng: máy báo đơn sắp tới giờ chưa phân công
