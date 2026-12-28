@@ -23,6 +23,7 @@ from vagabond import tin_tu_dong_thuan as T
 from vagabond.tin_xac_nhan_don import DT, TT, TT_BO, TT_DANG, TT_GUI, TT_LOI, cat, treo, trong_gio
 
 O_MAU = "zns_template_giao_web"
+TT_CHUA_RO = "Chua ro"  # đã gọi Zalo mà không biết tin tới khách chưa: không đường nào được gửi thêm
 O_TT, O_LUC, O_LOI = "vgb_zgh", "vgb_zgh_luc", "vgb_zgh_loi"
 DON_CON = ("Da nhan", "Da ghi so")  # Pancake đã nhận, chưa huỷ
 O_VD = ["name", "ma_don", "pancake_id", "ngay_giao", "trang_thai", "kenh", "shipper", "diem_pickup", "la_dieu_chuyen",
@@ -33,7 +34,7 @@ TRUONG_MOI = {
 		{"fieldname": "vgb_sec_zgh", "label": "Tin Zalo đang giao hàng", "fieldtype": "Section Break",
 			# Sau ô cuối của nhóm thu_ho_quay.
 			"insert_after": "vgb_thq_nhat_ky", "collapsible": 1},
-		{"fieldname": O_TT, "label": "Tin đang giao", "fieldtype": "Select", "options": "\n" + "\n".join(TT),
+		{"fieldname": O_TT, "label": "Tin đang giao", "fieldtype": "Select", "options": "\n" + "\n".join(list(TT) + [TT_CHUA_RO]),
 			"insert_after": "vgb_sec_zgh", "read_only": 1, "no_copy": 1, "in_standard_filter": 1,
 			"description": "Tin Zalo kèm link theo dõi, tự gửi người đặt khi đơn đã phân công giao. Trống: chưa tới lượt gửi."},
 		{"fieldname": O_LUC, "label": "Gửi tin đang giao lúc", "fieldtype": "Datetime", "insert_after": O_TT,
@@ -89,7 +90,7 @@ def _mau():
 
 def tin_chat(vd, bay_gio):
 	"""Tin giao hàng trong khung chat của Vận đơn này: "" không có hoặc không tới được khách, "cho" còn sẽ gửi,
-	"da_gui" đã tới khách, "chua_ro" không biết. Gọi SAU khi khoá Vận đơn."""
+	"huy" đơn chat đã huỷ hay còn Tạm, "da_gui" đã tới khách, "chua_ro" không biết. Gọi SAU khi khoá Vận đơn."""
 	import frappe
 
 	from vagabond import hop_thu_don, hop_thu_khach as hop_thu, tin_tu_dong
@@ -108,6 +109,9 @@ def tin_chat(vd, bay_gio):
 		return "cho"
 	if any(x.trang_thai in ("Chưa rõ", "Đang gửi") for x in ra):
 		return "chua_ro"
+	x = frappe.db.get_value(tin_tu_dong.DT_DON, d.name, ["tam", "huy_luc", "phieu_dat", "ma_don"], as_dict=True) or {}
+	if x.get("tam") or hop_thu_don.da_huy(x):
+		return "huy"  # đơn chat đã huỷ hay còn Tạm: không đường nào gửi, xét TRƯỚC mọi nhánh chuyển sang Zalo
 	ma = T.tin_giao_can_gui(vd, vd.get("tag_gio"), bay_gio)
 	if not ma or not tin_tu_dong.cai()["tin"][ma]["bat"]:
 		return ""
@@ -116,16 +120,15 @@ def tin_chat(vd, bay_gio):
 	kenh = frappe.db.get_value(hop_thu.DT_HT, d.hoi_thoai, "ma_khach_kenh")
 	if kenh is None or hop_thu.P.la_nhom(kenh):
 		return ""  # hội thoại không còn, hay nhóm chat: máy không tự gửi vào đó
-	x = frappe.db.get_value(tin_tu_dong.DT_DON, d.name, ["huy_luc", "phieu_dat", "ma_don"], as_dict=True) or {}
-	return "huy" if hop_thu_don.da_huy(x) else "cho"
+	return "cho"
 
 
 def zalo_da_bao(pancake_id, khoa=False):
-	"""Đơn web này đã có (hay đang gửi) tin Zalo đang giao chưa. Đường chat gọi SAU khi khoá Vận đơn, khoa=True."""
+	"""Đơn web này đã có (hay đang gửi, chưa rõ) tin Zalo đang giao chưa. Đường chat gọi SAU khi khoá Vận đơn, khoa=True."""
 	import frappe
 
 	ten = frappe.db.get_value(DT, {"pancake_id": pancake_id}, "name") if pancake_id else None
-	return bool(ten) and frappe.db.get_value(DT, ten, O_TT, for_update=bool(khoa)) in (TT_DANG, TT_GUI)
+	return bool(ten) and frappe.db.get_value(DT, ten, O_TT, for_update=bool(khoa)) in (TT_DANG, TT_GUI, TT_CHUA_RO)
 
 
 def _xong(ten, tt, loi=""):
@@ -179,7 +182,7 @@ def gui(ten, ten_vd, mau, tham_so):
 	except Exception:
 		frappe.db.rollback()
 		frappe.log_error(title="Tin Zalo đang giao: gửi %s" % ten, message=frappe.get_traceback())
-		_xong(ten, TT_LOI, "Hệ thống lỗi khi gửi, không biết Zalo đã nhận chưa nên không gửi lại.")
+		_xong(ten, TT_CHUA_RO, "Hệ thống lỗi khi gửi, không biết Zalo đã nhận chưa nên không gửi lại.")
 		return "loi"
 	ma, cau = zalo_kich_ban.y_nghia_loi(j)
 	if ma == 0:
@@ -187,8 +190,8 @@ def gui(ten, ten_vd, mau, tham_so):
 		return "da_gui"
 	ca_luot = ma in zalo_kich_ban.LOI_DUNG_LUOT
 	# Zalo TRẢ LỜI là chưa gửi vì lỗi chung (hết hạn mức, hết ví, mẫu lệch): để trống cho nhịp sau gửi lại, vẫn ghi lý do.
-	# Mã -1 (mất mạng, phản hồi không đọc được) thì không biết đã gửi chưa nên chốt Lỗi.
-	_xong(ten, "" if ca_luot and ma != -1 else TT_LOI, cau)
+	# Mã -1 (mất mạng, phản hồi không đọc được) thì không biết đã gửi chưa nên ghi Chưa rõ.
+	_xong(ten, TT_CHUA_RO if ma == -1 else "" if ca_luot else TT_LOI, cau)
 	return "dung_luot" if ca_luot else "loi"
 
 
@@ -204,7 +207,7 @@ def quet(chi=None):
 	if chi is None:
 		for r in frappe.get_all(DT, filters={O_TT: TT_DANG}, fields=["name", O_LUC], limit_page_length=500):
 			if treo(r.get(O_LUC), bay_gio):
-				_xong(r.name, TT_LOI, "Lượt gửi trước dừng giữa chừng, không biết Zalo đã nhận chưa nên không gửi lại.")
+				_xong(r.name, TT_CHUA_RO, "Lượt gửi trước dừng giữa chừng, không biết Zalo đã nhận chưa nên không gửi lại.")
 	if not trong_gio(bay_gio):
 		return 0
 	loc = {"ngay_giao": bay_gio.strftime("%Y-%m-%d"), "trang_thai": "Đang giao", "la_dieu_chuyen": 0, "pancake_id": ["is", "set"]}
