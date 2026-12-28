@@ -120,6 +120,11 @@ def e(v):
 	return html.escape(str(v if v is not None else ""), quote=True)
 
 
+def bo_so(chu):
+	"""Bỏ số tự ghi đầu dòng nhỏ của mục ("00 / Giao bánh"), cùng luật boSo của kho/chu.js. THUẦN."""
+	return re.sub(r"^\s*\d{1,2}\s*/\s*", "", str(chu or ""))
+
+
 def tien_vn(n):
 	"""1250000 thành "1.250.000 đ" (thuan.js tienVN)."""
 	try:
@@ -422,7 +427,7 @@ def _than_mua(d, nd, t, bay, the_ten="h1"):
 	"""Phần màn In season (mau.js <main id="season">): tên mùa, hạn đặt, lịch nhận, các thẻ bánh.
 	the_ten: thẻ của tên mùa; trang chi tiết một bánh dùng "div" vì H1 của trang đó là tên bánh."""
 	ra = ['<main id="season"><div class="noi-dung-theo-tab" data-vgb-vi-tri="season">%s</div><section class="wrap"><div class="mua-hd">' % _khoi_vi_tri(nd, "season", bay),
-		'<div class="meta"><span class="num" id="muaSo"><span>%s</span></span></div>' % e(t("dat_banh_323acda9d", "00 / Đặt bánh của mùa")),
+		'<div class="meta"><span class="num" id="muaSo"><span>%s</span></span></div>' % e(bo_so(t("dat_banh_323acda9d", "00 / Đặt bánh của mùa"))),
 		'<%s class="h1" id="muaTen">%s</%s>' % (the_ten, e(d.get("ten_mua") or t("dat_banh_d7e8f3298", "Hàng theo mùa")), the_ten),
 		'<div class="mua-han" id="muaHan">%s</div>' % e(han_mua(d, bay, t))]
 	luat = luat_tab_mua(d, t)
@@ -799,7 +804,7 @@ def html_hom_nay(ton, nd=None, bay=None, gio_ton="", the_ten="h1", them=""):
 	the = [the_banh(c, True, dm, nd, t) for c in cakes]
 	ra = [khung_dau(nd, t, bay, "/"),
 		'<main id="today"><div class="noi-dung-theo-tab" data-vgb-vi-tri="today">%s</div><section class="wrap hero">' % _khoi_vi_tri(nd, "today", bay),
-		'<div class="meta"><span class="num"><span>%s</span></span><span id="dateline"></span></div>' % e(t("dat_banh_9360a53fc", "01 / Có sẵn")),
+		'<div class="meta"><span class="num"><span>%s</span></span><span id="dateline"></span></div>' % e(bo_so(t("dat_banh_9360a53fc", "01 / Có sẵn"))),
 		'<%s class="h1">%s<em id="bigDate"></em></%s>' % (the_ten, _tieu_de_muc(nd, "today", ["Bánh", "hôm nay"]), the_ten),
 		'<p class="dong-tt" id="dongTrangThai">%s<span class="live"><i class="dot"></i><span id="synced">%s %s</span></span></p></section><div class="wrap">' % (
 			"".join('<span class="dtt-phan">%s ·</span> ' % p for p in phan), e(t("dat_banh_9c4a42cb2", "cập nhật")), e(gio_ton)),
@@ -854,7 +859,7 @@ def html_dat_truoc(ton, nd=None, bay=None, gio_ton="", the_ten="h1", them=""):
 		t("dat_banh_685100bce", "Danh mục đặt trước đang được bếp cập nhật, quý khách quay lại sau chút xíu"))
 	ra = [khung_dau(nd, t, bay, "/dat-truoc"),
 		'<main id="order"><div class="noi-dung-theo-tab" data-vgb-vi-tri="order">%s</div><section class="wrap hero">' % _khoi_vi_tri(nd, "order", bay),
-		'<div class="meta"><span class="num"><span>%s</span></span><span><span>%s</span></span></div>' % (e(t("dat_banh_d0d81dd57", "02 / Đặt trước")), e(t("dat_banh_0dc2a0248", "Bếp làm theo đơn"))),
+		'<div class="meta"><span class="num"><span>%s</span></span><span><span>%s</span></span></div>' % (e(bo_so(t("dat_banh_d0d81dd57", "02 / Đặt trước"))), e(t("dat_banh_0dc2a0248", "Bếp làm theo đơn"))),
 		'<%s class="h1">%s</%s></section><div class="wrap">' % (the_ten, _tieu_de_muc(nd, "order", ["Đặt", "bánh trước"]), the_ten),
 		muc("dat_banh_6dcd4ce23", "A", "dat_banh_41d54a1aa", "Ngày nhận bánh"), '<div class="rail" id="rail">%s</div>' % "".join(ngay),
 		'<div class="note hom-nay-goi"><a href="/">%s →</a></div>' % e(t("can_banh_hom_nay", "Cần bánh hôm nay? Xem mục Bánh ổ hôm nay")),

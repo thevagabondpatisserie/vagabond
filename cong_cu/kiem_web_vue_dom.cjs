@@ -1977,6 +1977,22 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     assert.equal(await p.evaluate(()=>scrollY),0,'khách đã chạm thì không giật trang');
     assert.deepEqual(loi,[]); await c.unrouteAll({behavior:'ignoreErrors'}); await c.close();
   });
+  await test('F100 v1171 Codex #1172: nhãn dài Marketing tự soạn thì xuống dòng trong khung 390 px, nhãn ngắn vẫn một dòng',async()=>{
+    const p=await context.newPage(); await p.goto(url+'/web_moi/banh'); await p.locator('.dtt-phan').first().waitFor();
+    const x=await p.evaluate(()=>{
+      const dai='Hôm nay đã hết khung giờ nhận bánh. Quý khách vui lòng đặt trước để nhận bánh vào ngày mai.';
+      const o=document.querySelector('.dtt-phan'); o.textContent='Khung nhận kế tiếp ·';
+      const mot=o.getBoundingClientRect().height, dong=parseFloat(getComputedStyle(o).lineHeight);
+      const ra=[]; const do_=(ten,e)=>{e.textContent=dai+' '+dai;const r=e.getBoundingClientRect();ra.push([ten,r.left>=0&&r.right<=innerWidth&&e.scrollWidth<=e.clientWidth+1]);};
+      do_('dòng trạng thái',o);
+      const sz=[...document.querySelectorAll('.c-sizes .sz')].find(e=>e.getClientRects().length); if(sz)do_('cỡ bánh',sz);
+      const m=document.querySelector('.c-sizes')||document.body,t=document.createElement('span');t.className='tag-co-san';m.appendChild(t);do_('nhãn có sẵn',t);
+      return {ra,mot:mot<dong*1.6};});
+    for(const m of ['#/','#/dat-truoc','#/in-season','#/in-store','#/ve-su-kien']){ await p.goto(url+'/web_moi/banh'+m); await p.waitForTimeout(250);
+      assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.meta .num')].map(e=>e.textContent.trim()).filter(c=>/^\d/.test(c))),[],m+' còn số mục riêng, lệch thanh Đang xem'); }
+    assert.equal(x.mot,true,'nhãn ngắn phải nằm trên một dòng');
+    assert.deepEqual(x.ra,[['dòng trạng thái',true],['cỡ bánh',true],['nhãn có sẵn',true]]); await p.close();
+  });
   assert.deepEqual(errors,[]);
   console.log(`${passed} ca DOM đạt`);
 } finally {if(browser)await browser.close();server.kill();}})().catch(e=>{console.error(e);process.exitCode=1;});

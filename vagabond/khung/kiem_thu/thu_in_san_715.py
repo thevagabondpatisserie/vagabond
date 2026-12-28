@@ -103,7 +103,7 @@ def _hom_nay():
 	la("dữ liệu mồi: đúng tồn vừa in, giờ cập nhật, khối tiêu đề của màn", (m["ton"], m["gio_ton"], [k["id"] for k in m["khoi"]]), (TON, "10:00", ["td-today"]))
 	nd = dict(ND, nhan={"cau_co_san": "Còn {so} chiếc", "dat_banh_9360a53fc": "01 / Hôm nay"}, san_pham={"GIA139": {"ten": "Nến", "theo_mua": "Mới"}})
 	t2 = s.html_hom_nay(TON, nd, BAY)
-	dung("chữ Marketing sửa thắng: nhãn, câu trạng thái, tên bánh, nhãn theo mùa", "Còn <b>18</b> chiếc ·</span> " in t2 and "<span>01 / Hôm nay</span>" in t2
+	dung("chữ Marketing sửa thắng: nhãn, câu trạng thái, tên bánh, nhãn theo mùa", "Còn <b>18</b> chiếc ·</span> " in t2 and "<span>Hôm nay</span>" in t2 and "01 / Hôm nay</span>" not in t2
 		and '<div class="c-name">Nến</div>' in t2 and '<i class="tagline">Mới</i>' in t2)
 	la("mồi mang đúng các nhãn đã dùng và chữ của bánh trên màn", (_moi(t2)["nhan"], _moi(t2)["san_pham"]),
 		({"cau_co_san": "Còn {so} chiếc", "dat_banh_9360a53fc": "01 / Hôm nay"}, {"GIA139": {"ten": "Nến", "theo_mua": "Mới"}}))

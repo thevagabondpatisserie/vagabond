@@ -23,7 +23,7 @@ import {GoiTaiBan, GoiTaiBanNoi} from '../../../public/web_vue/banh/goi-tai-ban.
 import {KenhNoi} from '../../../public/web_vue/banh/noi-dung.js';
 import {gomSize, tachSize, khopTim, chipNhom, LY_DO_GOI} from '../../../public/web_vue/banh/kho-goi-ban.js';
 import {AnhMon} from '../../../public/web_vue/banh/thanh-phan.js';
-import {t, tMon} from '../../../public/web_vue/kho/chu.js';
+import {t, boSo, tMon} from '../../../public/web_vue/kho/chu.js';
 import * as T from '../../../public/web_vue/kho/thuan.js';
 
 let dat = 0, hong = 0;
@@ -116,7 +116,7 @@ async function moTrang(o = {}) {
     components: {AnhMon, GoiTaiBan, GoiTaiBanNoi, KhoiNoiDung: Rong, TieuDeMuc: Rong},
     setup: () => {
       const quayHien = computed(() => dungQuayHien(kho.S, kho.goiBan.G, t));
-      return {S: kho.S, kho, t, tMon, tab: computed(() => 'store'), quayHien, nhacQr: computed(() => kho.goiBan.G.daKiem && !!quayHien.value), tenQuayHaiDong,
+      return {S: kho.S, kho, t, boSo, tMon, tab: computed(() => 'store'), quayHien, nhacQr: computed(() => kho.goiBan.G.daKiem && !!quayHien.value), tenQuayHaiDong,
         gbDauHien: computed(() => !!kho.goiBan.cheDo.value && kho.goiBan.cheDo.value !== 'giao'),
         nhacQrHien: computed(() => kho.goiBan.G.daKiem && !!quayHien.value && !kho.goiBan.cheDo.value),
         tienTom: n => T.tienVN(n), mxh: (k, d) => d, zaloTiem: () => 'https://zalo.me/thevagabondsaigon'};

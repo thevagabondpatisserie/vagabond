@@ -9,7 +9,7 @@
      #/uu-dai  #/ve-su-kien  #/tuyen-dung    ba chuyên mục (#/tiec cũ mở Vé sự kiện)
      #/tuyen-dung/<mã vị trí>                chi tiết một vị trí (v625) */
 import {createApp, computed, ref, watch, nextTick} from '../lib/vue.esm-browser.prod.js';
-import {ND, t, tMon, napNoiDung, laXemThu, zaloTiem, mxh, anhWeb, docMoi, apMoi} from '../kho/chu.js';
+import {ND, t, boSo, tMon, napNoiDung, laXemThu, zaloTiem, mxh, anhWeb, docMoi, apMoi} from '../kho/chu.js';
 import {doc, ghi} from '../kho/api.js';
 import {taoKho} from './kho-banh.js';
 import {DAYS, NUMS, ADDONS, PAYS, ANH_NEN, HUONG_SIZE, DUNG_CU_DON, THIEP_EP_KIM, ANH_CO, LOGO_TT, kemCho, THIEP_MUA} from './du-lieu.js';
@@ -227,7 +227,7 @@ export function khoiDong(goc = '#app') {
         return {man, the: theCuaMan(man, x, t)};
       });
       if (!ND.xemThu) watch(theMan, x => { if (x.man) theTrang.gan(x.man, x.the); }, {flush: 'post', immediate: true});
-      return {S, ND, TD, UD, tacPham, moTim, moMonTim, chiaSeBanh, kho, t, tMon, zaloTiem, LOGO, ANH_NEN, NUMS, ADDONS, DUNG_CU_DON, PAYS, HUONG_SIZE, THIEP_EP_KIM, ANH_CO, LOGO_TT, anhWeb, moHuongSize, dongHuongSize, tab, gioMo, coTiec, coTkr, coQuay, mucVanh, quayHien, tenQuayHaiDong, chuongQuay, nhacQr, gbDauHien, nhacQrHien, chinhSach, baoMat,
+      return {S, ND, TD, UD, tacPham, moTim, moMonTim, chiaSeBanh, kho, t, boSo, tMon, zaloTiem, LOGO, ANH_NEN, NUMS, ADDONS, DUNG_CU_DON, PAYS, HUONG_SIZE, THIEP_EP_KIM, ANH_CO, LOGO_TT, anhWeb, moHuongSize, dongHuongSize, tab, gioMo, coTiec, coTkr, coQuay, mucVanh, quayHien, tenQuayHaiDong, chuongQuay, nhacQr, gbDauHien, nhacQrHien, chinhSach, baoMat,
         ngayBan, theHomNay, theDatTruoc, chiTiet, anhChon, vuotBat, vuotTha, kichThuocDong, tomTatLich, hangTomTat, monMua, muaXem, tienTom, thuong,
         go, nav, navBack, hm: x => hrefMan(SACH, x), moBanh: c => nav('#/banh/' + kho.T.slug(c.k)), themNhanh, themVaoGio, suaDongGio, moGio, guiDon,
         moMua: g => nav('#/in-season/' + encodeURIComponent(g.khoa)), themTuMua, THIEP_MUA, tgl, gioMo2: () => nav('#/gio-hang'), mxh, chonNguoiNhan, cuonToi, dongYBo, nhapOMa, phimOMa, doiSoDt};

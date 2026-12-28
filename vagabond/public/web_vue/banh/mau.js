@@ -24,7 +24,7 @@ export const MAU = `
   <div class="noi-dung-theo-tab" data-vgb-vi-tri="season"><khoi-noi-dung vi-tri="season"/></div>
   <section class="wrap">
     <div class="mua-hd">
-      <div class="meta"><span class="num" id="muaSo"><span>{{ t('dat_banh_323acda9d','00 / Đặt bánh của mùa') }}</span></span></div>
+      <div class="meta"><span class="num" id="muaSo"><span>{{ boSo(t('dat_banh_323acda9d','00 / Đặt bánh của mùa')) }}</span></span></div>
       <h1 class="h1" id="muaTen">{{ S.MUA.ten_mua || t('dat_banh_d7e8f3298','Hàng theo mùa') }}</h1>
       <div class="mua-han" id="muaHan">{{ kho.hanMua.value }}</div>
       <div class="mua-luat" id="muaLuat" v-if="kho.luatTabMua.value">{{ kho.luatTabMua.value }}</div>
@@ -52,7 +52,7 @@ export const MAU = `
   <div class="noi-dung-theo-tab" data-vgb-vi-tri="store"><khoi-noi-dung vi-tri="store"/></div>
   <section class="wrap">
     <div class="store-hd">
-      <div class="meta"><span class="num"><span>{{ t('dat_banh_289234b8c','00 / Giao bánh tại tiệm') }}</span></span><span id="storeLuc">{{ S.STORE.cap_nhat ? t('dat_banh_8f92d9663','Cập nhật') + ' ' + String(S.STORE.cap_nhat).slice(11,16) : '' }}</span></div>
+      <div class="meta"><span class="num"><span>{{ boSo(t('dat_banh_289234b8c','00 / Giao bánh tại tiệm')) }}</span></span><span id="storeLuc">{{ S.STORE.cap_nhat ? t('dat_banh_8f92d9663','Cập nhật') + ' ' + String(S.STORE.cap_nhat).slice(11,16) : '' }}</span></div>
       <h1 class="h1"><tieu-de-muc vi-tri="store" :dong="['Bánh trên tủ','tại quầy']"/></h1>
     </div>
     <div id="storeBody">
@@ -114,7 +114,7 @@ export const MAU = `
 <main id="today" :hidden="tab!=='today'">
   <div class="noi-dung-theo-tab" data-vgb-vi-tri="today"><khoi-noi-dung vi-tri="today"/></div>
   <section class="wrap hero">
-    <div class="meta"><span class="num"><span>{{ t('dat_banh_9360a53fc','01 / Có sẵn') }}</span></span><span id="dateline"></span></div>
+    <div class="meta"><span class="num"><span>{{ boSo(t('dat_banh_9360a53fc','01 / Có sẵn')) }}</span></span><span id="dateline"></span></div>
     <h1 class="h1"><tieu-de-muc vi-tri="today" :dong="['Bánh','hôm nay']"/><em id="bigDate"></em></h1>
     <p class="dong-tt" id="dongTrangThai"><template v-for="(p,i) in kho.dongTrangThai.value.phan" :key="i"><span class="dtt-phan"><dong-chu :phan="p"/> ·</span>{{ ' ' }}</template><span class="live"><i class="dot"></i><span id="synced">{{ t('dat_banh_9c4a42cb2','cập nhật') }} {{ kho.dongTrangThai.value.gio }}</span></span></p>
   </section>
@@ -146,7 +146,7 @@ export const MAU = `
 <main id="order" :hidden="tab!=='order'">
   <div class="noi-dung-theo-tab" data-vgb-vi-tri="order"><khoi-noi-dung vi-tri="order"/></div>
   <section class="wrap hero">
-    <div class="meta"><span class="num"><span>{{ t('dat_banh_d0d81dd57','02 / Đặt trước') }}</span></span><span><span>{{ t('dat_banh_0dc2a0248','Bếp làm theo đơn') }}</span></span></div>
+    <div class="meta"><span class="num"><span>{{ boSo(t('dat_banh_d0d81dd57','02 / Đặt trước')) }}</span></span><span><span>{{ t('dat_banh_0dc2a0248','Bếp làm theo đơn') }}</span></span></div>
     <h1 class="h1"><tieu-de-muc vi-tri="order" :dong="['Đặt','bánh trước']"/></h1>
   </section>
   <div class="wrap">
