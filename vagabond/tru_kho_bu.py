@@ -799,7 +799,8 @@ def cat_man(tap, chang, so=None):
 def ds_chua_tru_kho(diem=None, chang="cho", ky=None, tu=None, den=None, tim=None, so=None):
 	"""Màn Hoá đơn chưa trừ kho: tờ còn chờ, tờ đã trừ bù, tờ gỡ tay."""
 	from vagabond import diem_ban
-	_kiem_xem()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('TRUKHO', lambda: _kiem_xem())
 	tap = _tap(diem, ky, tu, den, tim)
 	hien, tong, con = cat_man(tap, chang, so)
 	return {"hd": hien, "dem": dem_chang(tap), "tong": tong, "bi_cat": con, "gioi_han": len(hien),
@@ -810,7 +811,8 @@ def ds_chua_tru_kho(diem=None, chang="cho", ky=None, tu=None, den=None, tim=None
 
 def xuat_ds(diem=None, chang="cho", ky=None, tu=None, den=None, tim=None, **khac):
 	"""Adapter Xuất Excel: một dòng một món, đúng tập đang lọc trên màn."""
-	_kiem_xem()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('TRUKHO', lambda: _kiem_xem())
 	# Xuất Excel lấy ĐỦ dòng, không cắt TRAN như màn hình.
 	tap = _tap(diem, ky, tu, den, tim)
 	nhan_tt = {TT_DA_TRU: "Đã trừ kho", TT_CHUA_TRU: "Chưa trừ kho", TT_MOT_PHAN: "Đã trừ một phần",

@@ -1970,7 +1970,10 @@ def _chuyen_tai_khoan(doc, cu, cu_moi, nguoi, co_ban):
 	# v900: gói máy tự xếp cho email sai được gỡ (để bước dưới còn tắt được tài khoản đó), email
 	# đúng được xếp gói theo bộ phận như lúc mời.
 	from vagabond.nguoi_dung import thu_goi_tu_dong
-	for cau in (thu_goi_tu_dong(cu) if cu and cu != nguoi else "", _xep_goi(nguoi, co_ban.get("bo_phan") or doc.bo_phan)):
+	# Ngừng cấp bù (đã từng áp dụng quyền theo bộ phận) chỉ chặn CẤP thêm. Thu ở email sai vẫn
+	# phải làm, không thì tài khoản mời nhầm còn bật và còn quyền (Codex, PR 1125).
+	thu = thu_goi_tu_dong(cu) if cu and cu != nguoi else ""
+	for cau in (thu, _xep_goi(nguoi, co_ban.get("bo_phan") or doc.bo_phan)):
 		if cau:
 			_ghi_nk(doc, "Gói quyền theo bộ phận", cau)
 	# Codex #686: quyền chức vụ quản lý cấp lúc mời đi theo tài khoản đúng.

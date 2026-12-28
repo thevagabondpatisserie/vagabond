@@ -12,6 +12,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1166
+- Quyền theo bộ phận: soạn đề xuất và xem trước
+Mới: Bảng quyền theo bộ phận quản được thêm 27 mục Báo cáo, Danh mục, Thu mua, Kế toán. Quyền chỉ đổi từ lần Giám đốc bấm Áp dụng kế tiếp. | Quyền theo bộ phận: soạn đề xuất và xem trước
+
+## v1165
+- Quyền theo bộ phận: soạn đề xuất và xem trước
+Mới: Giám đốc hoặc Chủ công ty xem lại rồi áp dụng từng đợt; quay lại và tắt trong Lịch sử. Chưa bấm thì chưa đổi quyền ai. | Quyền theo bộ phận: soạn đề xuất và xem trước
+
 ## v1164
 - Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
 - Sửa giá mua, tên hàng trước và sau khi chốt đơn

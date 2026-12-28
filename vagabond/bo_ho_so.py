@@ -187,6 +187,8 @@ def bao_cao(tu, den, cot):
 @frappe.whitelist()
 def tai(tu, den, nhom, so, dau):
 	"""Một tệp nén của kỳ, kèm bảng danh mục của đúng phần đó."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("BCHUB", lambda: None)
 	_chan()
 	import io
 	import zipfile

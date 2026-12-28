@@ -1715,13 +1715,15 @@ Từ khoá: quyền bộ phận, đề xuất quyền, kiêm nhiệm, ngoại l�
 | Người được dùng Cài đặt nhân sự | Chi tiết Bộ phận và người phụ trách | [[Lưu đề xuất cho cấp này]] |
 | Người được dùng Cài đặt nhân sự | Nhân viên, chạm tên | [[Bộ phận kiêm nhiệm và ngoại lệ]] |
 
-Đây là bản xem trước, chưa ai bị đổi quyền. Một số mục Khách hàng và Marketing đã hỗ trợ kiểm soát khi áp dụng; các mục còn lại ghi Chưa thu được.
+Sửa đề xuất không đổi quyền đang chạy. Chỉ các mục đã hỗ trợ kiểm soát được áp dụng.
 
 1. Mở [[Quyền theo bộ phận]], bấm [[Soạn đề xuất]] nếu chưa có bảng.
 2. Danh sách hiện người có thay đổi. Chọn [[Tất cả]] để xem cả người không đổi; tìm theo tên hoặc bộ phận. Chạm tên xem ô thêm, bớt theo phân hệ.
 3. [[Soạn lại]] mặc định giữ phần đã sửa tay. Chỉ chọn [[Làm lại từ đầu]] khi muốn dựng lại; bộ phận kiêm nhiệm vẫn giữ.
 4. Ở chi tiết bộ phận, chọn cấp quản lý rồi tick ô và lưu. Ở sheet của nhân viên, chọn bộ phận kiêm nhiệm hoặc thêm ngoại lệ kèm lý do rồi lưu.
 
-Bộ phận chính đọc từ Nhân sự. Không tự sửa quyền của mình. Người có quyền giám đốc hoặc quản trị giữ nguyên quyền hiện nay, không đổi theo bảng. Ô theo người và ô ai cũng vào không tick được.
+Bộ phận chính lấy từ Nhân sự. Không tự sửa quyền mình. Giám đốc và quản trị giữ nguyên quyền. Ô theo người và ô chung không tick được.
 
-Khi báo phiên bản đã đổi, bấm [[Thử lại]] rồi xem lại trước khi lưu. Bản này chưa áp dụng, chưa thay vai hoặc nhóm vai đang dùng.
+Giám đốc hoặc Chủ công ty bấm [[Áp dụng]], xem người thêm/bớt rồi xác nhận. AP Giám đốc chỉ xem. Khi bảng vừa đổi, phải xem lại trước khi bấm.
+
+Trong [[Lịch sử]], chọn [[Quay lại bản này]] hoặc [[Tắt áp dụng]], xem trước rồi xác nhận. Tắt trở về quyền theo gói, máy vẫn không cấp lại quyền đã gỡ. Không thay quyền lập, duyệt, chi. Người khác nhận quyền khi mở lại app.

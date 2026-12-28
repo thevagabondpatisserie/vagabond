@@ -169,6 +169,10 @@ def _dung_vai(ten, desk=1):
 	doc.insert(ignore_permissions=True)
 
 
+from vagabond.quyen_cap_ban_dau import dung_cap_bu
+
+
+@dung_cap_bu
 def _gan_vao_ho_so(muc):
 	"""Them vai con thieu vao mot ho so. Tra ve danh sach vai vua them."""
 	ten_ho_so = muc["ho_so"]
@@ -192,6 +196,7 @@ def _gan_vao_ho_so(muc):
 	return thieu
 
 
+@dung_cap_bu
 def _luu_lai_nguoi_dung(ten_ho_so=None):
 	"""Luu lai cac User dung ho so nay de vai moi vao phien lam viec.
 

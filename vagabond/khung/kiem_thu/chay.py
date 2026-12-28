@@ -882,6 +882,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_phan_quyen_a_1113,
 	thu_quyen_bo_phan_1128,
 	thu_quyen_vao_b2a,
+	thu_quyen_b2b1,
 	# v1096 web nhận bánh ổ đặt trước tới 31/01, có trần mỗi ngày (anh Việt chọn 27/12/2026).
 	thu_dat_xa_web_1096,
 	# v1100 menu đặt trước theo tháng, máy soạn, quản lý duyệt (anh Việt chọn 27/12/2026).
@@ -915,6 +916,11 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v1154 hồ sơ nhà cung cấp chọn tài khoản chi, ví dụ thấu chi (anh Việt 28/12/2026).
 	thu_tk_chi_1154,
 )
+
+
+from vagabond.khung.kiem_thu import thu_ngung_cap_bu_1132
+from vagabond.khung.kiem_thu import thu_quyen_man_1134
+from vagabond.khung.kiem_thu import thu_quyen_hieu_luc_1132  # noqa: F401,E402
 
 
 def main():
