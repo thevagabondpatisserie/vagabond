@@ -215,7 +215,7 @@ async function scrKitchen() {
       '<div class="kwn">⚠️ Còn ' + late.length + ' phiếu của những ngày trước chưa xác nhận xong. Bấm vào chip Hôm qua để xem.</div>' : '';
     if (meBep && kit.mine && an > 0) warn += '<div class="kwn" style="background:#E4F9FD;color:#05323C">Đang lọc phiếu gửi cho ' + h(meBep) + '. Còn ' + an + ' phiếu gửi cho bếp khác, bấm chip bên trên để xem tất cả.</div>';
 
-    var body = '<div class="kbar">' + locGon([{ ten: 'Ngày làm', ngay: 1, chu: dmy(kit.date), html: '<div class="chips">' + chips + '</div>' }], { nut: nutBep }) + '</div>' + warn;
+    var body = '<div class="kbar">' + locGon([{ ten: 'Ngày làm', ngay: 1, mac: 1, chu: dmy(kit.date), html: '<div class="chips">' + chips + '</div>' }], { nut: nutBep }) + '</div>' + warn;
 
     if (!allN) {
       body += '<div class="emp"><div class="e1">🎂</div><div class="e2">Ngày ' + dmy(kit.date) + ' chưa có phiếu sản xuất nào</div></div>';

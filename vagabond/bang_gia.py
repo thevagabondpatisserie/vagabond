@@ -105,8 +105,10 @@ def _quy_doi(ma_mon, dvt_mua):
 @frappe.whitelist()
 def danh_sach(tu_khoa="", chip=None, nhom=None, gioi_han=300):
 	"""Mat hang mua kem gia mua dang khai."""
-	_kiem(QUYEN_XEM, "xem bảng giá mua")
-	_bao_dam_bang_gia()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('BGIA', lambda: _kiem(QUYEN_XEM, "xem bảng giá mua"))
+	if QUYEN_XEM & set(frappe.get_roles()):
+		_bao_dam_bang_gia()
 	from vagabond import tim_kiem
 
 	loc = {"is_purchase_item": 1, "disabled": 0}
@@ -255,7 +257,8 @@ def dat_gia(ma_mon, gia, dvt_mua=None, he_so=None):
 @frappe.whitelist()
 def mau_excel():
 	"""Tep mau de Uyen do ca bang gia vao mot lan."""
-	_kiem(QUYEN_XEM, "tải mẫu bảng giá")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('BGIA', lambda: _kiem(QUYEN_XEM, "tải mẫu bảng giá"))
 	from openpyxl import Workbook
 
 	wb = Workbook()

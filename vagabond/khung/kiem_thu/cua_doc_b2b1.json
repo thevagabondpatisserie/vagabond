@@ -1,0 +1,1322 @@
+{
+  "man": {
+    "scrBaoCao": {
+      "api": [
+        "vagabond.bao_cao.chay",
+        "vagabond.bao_cao.danh_sach",
+        "vagabond.bao_cao.xuat_excel",
+        "vagabond.doi_soat_hddt_ra.go_to_khoi_don",
+        "vagabond.doi_soat_hddt_ra.noi_to_vao_don",
+        "vagabond.doi_soat_hddt_ra.ung_vien_don",
+        "vagabond.phan_tich.bang_sang",
+        "vagabond.phan_tich.bo_qua",
+        "vagabond.phan_tich.cap_nhat_viec",
+        "vagabond.phan_tich.giao",
+        "vagabond.phan_tich.hien_lai",
+        "vagabond.phan_tich.nguoi_de_giao",
+        "vagabond.phan_tich.tinh_lai",
+        "vagabond.phan_tich.viec"
+      ],
+      "chua_ro": [],
+      "da_ra": true
+    },
+    "scrBaoCaoXem": {
+      "api": [
+        "vagabond.bao_cao.chay",
+        "vagabond.bao_cao.xuat_excel",
+        "vagabond.doi_soat_hddt_ra.go_to_khoi_don",
+        "vagabond.doi_soat_hddt_ra.noi_to_vao_don",
+        "vagabond.doi_soat_hddt_ra.ung_vien_don",
+        "vagabond.phan_tich.bang_sang",
+        "vagabond.phan_tich.bo_qua",
+        "vagabond.phan_tich.cap_nhat_viec",
+        "vagabond.phan_tich.giao",
+        "vagabond.phan_tich.hien_lai",
+        "vagabond.phan_tich.nguoi_de_giao",
+        "vagabond.phan_tich.tinh_lai",
+        "vagabond.phan_tich.viec"
+      ],
+      "chua_ro": [],
+      "da_ra": true
+    },
+    "scrKhungDs": {
+      "api": [
+        "vagabond.khung.ds.chay",
+        "vagabond.khung.ds.tao_moi",
+        "vagabond.khung.ds.tim_lien_ket"
+      ],
+      "chua_ro": [],
+      "da_ra": true
+    },
+    "scrBangGia": {
+      "api": [
+        "vagabond.bang_gia.danh_sach",
+        "vagabond.bang_gia.dat_gia",
+        "vagabond.bang_gia.mau_excel",
+        "vagabond.bang_gia.nhap_excel"
+      ],
+      "chua_ro": [],
+      "da_ra": true
+    },
+    "scrGiaHdCho": {
+      "api": [
+        "frappe.core.doctype.user.user.reset_password",
+        "login",
+        "vagabond.dang_nhap_nv.dang_nhap",
+        "vagabond.dang_nhap_nv.gui_ma",
+        "vagabond.gia_si.ds_hd",
+        "vagabond.gia_si.duyet_hd",
+        "vagabond.gia_si.tra_lai_hd",
+        "vagabond.khung.cong_cu_ds.xuat_excel"
+      ],
+      "chua_ro": [
+        [
+          "bsiGoi",
+          "api(method, args)"
+        ],
+        [
+          "lgPost",
+          "fetch(url, { method: 'POST', headers: hd, credentials: 'same-origin', body: JSON.stringify(body) })"
+        ]
+      ],
+      "da_ra": false
+    },
+    "scrCp242": {
+      "api": [
+        "vagabond.chi_phi_242.bo_nhap_thang",
+        "vagabond.chi_phi_242.chi_tiet",
+        "vagabond.chi_phi_242.danh_muc",
+        "vagabond.chi_phi_242.danh_sach",
+        "vagabond.chi_phi_242.gan_khoan",
+        "vagabond.chi_phi_242.ghi_so_thang",
+        "vagabond.chi_phi_242.khai",
+        "vagabond.chi_phi_242.lap_thang",
+        "vagabond.chi_phi_242.ngung",
+        "vagabond.chi_phi_242.phan_bo_tay",
+        "vagabond.chi_phi_242.xem_thang"
+      ],
+      "chua_ro": [],
+      "da_ra": true
+    },
+    "scrTruKho": {
+      "api": [
+        "frappe.core.doctype.user.user.reset_password",
+        "login",
+        "vagabond.dang_nhap_nv.dang_nhap",
+        "vagabond.dang_nhap_nv.gui_ma",
+        "vagabond.khung.cong_cu_ds.xuat_excel",
+        "vagabond.tru_kho_bu.ds_chua_tru_kho",
+        "vagabond.tru_kho_bu.tru_bu_diem",
+        "vagabond.tru_kho_bu.tru_bu_hd"
+      ],
+      "chua_ro": [
+        [
+          "lgPost",
+          "fetch(url, { method: 'POST', headers: hd, credentials: 'same-origin', body: JSON.stringify(body) })"
+        ]
+      ],
+      "da_ra": true
+    },
+    "scrDsMeta": {
+      "api": [
+        "vagabond.chi_phi_meta.bo_nhap",
+        "vagabond.chi_phi_meta.chi_tiet_thang",
+        "vagabond.chi_phi_meta.ds_thang",
+        "vagabond.chi_phi_meta.ghi_so",
+        "vagabond.chi_phi_meta.lap",
+        "vagabond.chi_phi_meta.quyet"
+      ],
+      "chua_ro": [],
+      "da_ra": true
+    },
+    "scrDuChi": {
+      "api": [
+        "upload_file",
+        "vagabond.doi_chieu_app.bo",
+        "vagabond.doi_chieu_app.danh_sach",
+        "vagabond.doi_chieu_app.gan",
+        "vagabond.doi_chieu_app.nho_mau",
+        "vagabond.doi_soat_sepay.ung_vien",
+        "vagabond.du_chi.chi_tiet",
+        "vagabond.du_chi.chot",
+        "vagabond.du_chi.ds",
+        "vagabond.du_chi.ds_chuyen_khoan",
+        "vagabond.du_chi.duyet",
+        "vagabond.du_chi.gui",
+        "vagabond.du_chi.luu",
+        "vagabond.du_chi.luu_so_ngay_no",
+        "vagabond.du_chi.soan_lai",
+        "vagabond.ho_so_bo_sung.danh_dau_cho_hoa_don",
+        "vagabond.ho_so_bo_sung.danh_sach_hoa_don",
+        "vagabond.ho_so_bo_sung.go_noi",
+        "vagabond.ho_so_bo_sung.nen_tep",
+        "vagabond.ho_so_bo_sung.noi_hoa_don",
+        "vagabond.ho_so_bo_sung.noi_nhieu",
+        "vagabond.ho_so_bo_sung.ung_vien_hoa_don",
+        "vagabond.ho_so_tt.chi_tiet",
+        "vagabond.ho_so_tt.danh_dau_da_tra",
+        "vagabond.ho_so_tt.dinh_tep_hoa_don",
+        "vagabond.ho_so_tt.doi_tk_nhan",
+        "vagabond.ho_so_tt.ds_tk_hoan_ung",
+        "vagabond.ho_so_tt.duyet",
+        "vagabond.ho_so_tt.go_tep",
+        "vagabond.ho_so_tt.go_tep_hoa_don",
+        "vagabond.ho_so_tt.gui_email_ncc",
+        "vagabond.ho_so_tt.kiem_sepay",
+        "vagabond.ho_so_tt.noi_dung_chuyen_khoan",
+        "vagabond.ho_so_tt.sua_tk_nhan",
+        "vagabond.ho_so_tt.tim_giao_dich",
+        "vagabond.ho_so_tt.xem_to_app",
+        "vagabond.ho_so_tt.xuat_ho_so",
+        "vagabond.lich_du_chi.chi_tiet_muc",
+        "vagabond.lich_du_chi.chon_app",
+        "vagabond.lich_du_chi.chon_hoa_don",
+        "vagabond.lich_du_chi.chon_ncc",
+        "vagabond.lich_du_chi.goi_y_lich",
+        "vagabond.lich_du_chi.lich",
+        "vagabond.lich_du_chi.luu_lich",
+        "vagabond.lich_du_chi.luu_muc",
+        "vagabond.lich_du_chi.noi_app",
+        "vagabond.lich_du_chi.xoa_muc",
+        "vagabond.tam_ung_app.bo_can",
+        "vagabond.tam_ung_app.can",
+        "vagabond.tam_ung_app.danh_sach",
+        "vagabond.tra_tien_app.dinh_unc",
+        "vagabond.tra_tien_app.go_unc"
+      ],
+      "chua_ro": [
+        [
+          "huUpTep",
+          "fetch('/api/method/upload_file', {\n      method: 'POST', credentials: 'same-origin', cache: 'no-store',\n      headers: { 'X-Frappe-CSRF-Token': csrfTok() }, body: fd\n    })"
+        ],
+        [
+          "refreshCsrf",
+          "fetch(location.pathname + '?nc=' + (new Date()).getTime(), { credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'text/html' } })"
+        ],
+        [
+          "scrKhopSepay",
+          "api(o.api_doc || 'vagabond.doi_soat_sepay.ung_vien', Object.assign(o.api_doc ? {} : {loai:o.loai, ma_phieu:o.ma}, loc, o.tham_so_doc || {}))"
+        ]
+      ],
+      "da_ra": false
+    },
+    "scrButToan": {
+      "api": [
+        "vagabond.but_toan.danh_sach",
+        "vagabond.but_toan.danh_sach_mau",
+        "vagabond.but_toan.doi_tai_khoan",
+        "vagabond.but_toan.ghi_so",
+        "vagabond.but_toan.huy",
+        "vagabond.but_toan.tao",
+        "vagabond.but_toan.tim_ncc",
+        "vagabond.but_toan.tim_tai_khoan",
+        "vagabond.but_toan.xem",
+        "vagabond.but_toan_sao_ke.bo_gan",
+        "vagabond.but_toan_sao_ke.gan",
+        "vagabond.but_toan_sao_ke.ung_vien",
+        "vagabond.cong_no.tim_khach",
+        "vagabond.doi_soat_sepay.ung_vien"
+      ],
+      "chua_ro": [
+        [
+          "scrKhopSepay",
+          "api(o.api_doc || 'vagabond.doi_soat_sepay.ung_vien', Object.assign(o.api_doc ? {} : {loai:o.loai, ma_phieu:o.ma}, loc, o.tham_so_doc || {}))"
+        ]
+      ],
+      "da_ra": false
+    },
+    "scrSaoKeCho": {
+      "api": [
+        "vagabond.but_toan.danh_sach",
+        "vagabond.but_toan.danh_sach_mau",
+        "vagabond.but_toan.doi_tai_khoan",
+        "vagabond.but_toan.ghi_so",
+        "vagabond.but_toan.huy",
+        "vagabond.but_toan.tao",
+        "vagabond.but_toan.tim_ncc",
+        "vagabond.but_toan.tim_tai_khoan",
+        "vagabond.but_toan.xem",
+        "vagabond.but_toan_sao_ke.bo_gan",
+        "vagabond.but_toan_sao_ke.gan",
+        "vagabond.but_toan_sao_ke.ung_vien",
+        "vagabond.cong_no.tim_khach",
+        "vagabond.doi_soat_sepay.ung_vien",
+        "vagabond.sao_ke_cho.but_toan_cho",
+        "vagabond.sao_ke_cho.danh_sach",
+        "vagabond.sao_ke_duyet.duyet_doi_tac",
+        "vagabond.sao_ke_duyet.duyet_loat",
+        "vagabond.sao_ke_duyet.ghi_tra_truoc",
+        "vagabond.sao_ke_duyet.goi_y_tra_truoc"
+      ],
+      "chua_ro": [
+        [
+          "scrKhopSepay",
+          "api(o.api_doc || 'vagabond.doi_soat_sepay.ung_vien', Object.assign(o.api_doc ? {} : {loai:o.loai, ma_phieu:o.ma}, loc, o.tham_so_doc || {}))"
+        ]
+      ],
+      "da_ra": false
+    },
+    "scrDoiChieuMua": {
+      "api": [
+        "frappe.client.get_list",
+        "frappe.client.get_value",
+        "frappe.core.doctype.user.user.reset_password",
+        "login",
+        "vagabond.bao_gia_mua.doi_thue",
+        "vagabond.bao_gia_mua.them_ho_so",
+        "vagabond.bao_gia_mua.xac_nhan",
+        "vagabond.dang_nhap_nv.dang_nhap",
+        "vagabond.dang_nhap_nv.gui_ma",
+        "vagabond.doi_chieu_mua.bo_noi",
+        "vagabond.doi_chieu_mua.danh_sach",
+        "vagabond.doi_chieu_mua.don_vi_cua_mon",
+        "vagabond.doi_chieu_mua.gan_ma_hang",
+        "vagabond.doi_chieu_mua.ghi_so_dieu_chinh",
+        "vagabond.doi_chieu_mua.ghi_so_thang",
+        "vagabond.doi_chieu_mua.goi_y_mon",
+        "vagabond.doi_chieu_mua.khai_don_vi",
+        "vagabond.doi_chieu_mua.noi_phieu",
+        "vagabond.doi_chieu_mua.so_sanh",
+        "vagabond.doi_chieu_mua.sua_don_vi",
+        "vagabond.doi_chieu_mua.xem",
+        "vagabond.don_mua_cho.hen_lai",
+        "vagabond.don_mua_cho.huy_phan_chua_giao",
+        "vagabond.dung_lai_hddt.dung_lai",
+        "vagabond.hach_toan_thang.xem",
+        "vagabond.ho_so_tt.ds_tai_khoan",
+        "vagabond.mua_hang.xem_po",
+        "vagabond.ncc_tra_loi.xu",
+        "vagabond.nhan_du.duyet",
+        "vagabond.nhan_du.tra_ncc",
+        "vagabond.sua_ma_hoa_don.lua_chon",
+        "vagabond.sua_ma_hoa_don.sua",
+        "vagabond.tep_dinh_kem.go_ra",
+        "vagabond.tep_dinh_kem.nap_tam",
+        "vagabond.tim_kiem.tim"
+      ],
+      "chua_ro": [
+        [
+          "lgPost",
+          "fetch(url, { method: 'POST', headers: hd, credentials: 'same-origin', body: JSON.stringify(body) })"
+        ]
+      ],
+      "da_ra": false
+    },
+    "scrBangSang": {
+      "api": [
+        "vagabond.phan_tich.bang_sang",
+        "vagabond.phan_tich.bo_qua",
+        "vagabond.phan_tich.cap_nhat_viec",
+        "vagabond.phan_tich.giao",
+        "vagabond.phan_tich.hien_lai",
+        "vagabond.phan_tich.nguoi_de_giao",
+        "vagabond.phan_tich.tinh_lai",
+        "vagabond.phan_tich.viec"
+      ],
+      "chua_ro": [],
+      "da_ra": true
+    },
+    "scrQuyTm": {
+      "api": [
+        "vagabond.quy_tien_mat.chot_dau",
+        "vagabond.quy_tien_mat.duyet_kiem_quy",
+        "vagabond.quy_tien_mat.huy_phieu",
+        "vagabond.quy_tien_mat.kiem_quy",
+        "vagabond.quy_tien_mat.luu_tai_khoan",
+        "vagabond.quy_tien_mat.man_quy",
+        "vagabond.quy_tien_mat.nop_ngan_hang",
+        "vagabond.quy_tien_mat.tim_tai_khoan",
+        "vagabond.tep_dinh_kem.go_ra",
+        "vagabond.tep_dinh_kem.nap_tam"
+      ],
+      "chua_ro": [],
+      "da_ra": false
+    }
+  },
+  "api": {
+    "frappe.client.get_list": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "frappe.client.get_value": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "frappe.core.doctype.user.user.reset_password": {
+      "loai": "ha_tang",
+      "ly_do": "Hạ tầng đăng nhập gọi từ luồng hết phiên của dsXuatExcel, không phải đọc dữ liệu của ô."
+    },
+    "login": {
+      "loai": "ha_tang",
+      "ly_do": "Hạ tầng đăng nhập gọi từ luồng hết phiên của dsXuatExcel, không phải đọc dữ liệu của ô."
+    },
+    "upload_file": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.bang_gia.danh_sach": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc được kiểm theo ô cố định hoặc mã kín; xuất tru_kho đi qua adapter tru_kho_bu.xuat_ds."
+    },
+    "vagabond.bang_gia.dat_gia": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi hoặc bộ chọn của thao tác trên màn hiện có. Giữ nguyên kiểm vai và phạm vi tại API, không dùng quyền đọc ô để mở."
+    },
+    "vagabond.bang_gia.mau_excel": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc được kiểm theo ô cố định hoặc mã kín; xuất tru_kho đi qua adapter tru_kho_bu.xuat_ds."
+    },
+    "vagabond.bang_gia.nhap_excel": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi hoặc bộ chọn của thao tác trên màn hiện có. Giữ nguyên kiểm vai và phạm vi tại API, không dùng quyền đọc ô để mở."
+    },
+    "vagabond.bao_cao.chay": {
+      "loai": "cua",
+      "ham_gac": "_kiem_doc_bao_cao",
+      "ly_do": "Cửa đọc được kiểm theo ô cố định hoặc mã kín; xuất tru_kho đi qua adapter tru_kho_bu.xuat_ds."
+    },
+    "vagabond.bao_cao.danh_sach": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc được kiểm theo ô cố định hoặc mã kín; xuất tru_kho đi qua adapter tru_kho_bu.xuat_ds."
+    },
+    "vagabond.bao_cao.xuat_excel": {
+      "loai": "cua",
+      "ham_gac": "_kiem_doc_bao_cao",
+      "ly_do": "Cửa đọc được kiểm theo ô cố định hoặc mã kín; xuất tru_kho đi qua adapter tru_kho_bu.xuat_ds."
+    },
+    "vagabond.bao_gia_mua.doi_thue": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.bao_gia_mua.them_ho_so": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.bao_gia_mua.xac_nhan": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.but_toan.danh_sach": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.but_toan.danh_sach_mau": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.but_toan.doi_tai_khoan": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.but_toan.ghi_so": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.but_toan.huy": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.but_toan.tao": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.but_toan.tim_ncc": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.but_toan.tim_tai_khoan": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.but_toan.xem": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.but_toan_sao_ke.bo_gan": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.but_toan_sao_ke.gan": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.but_toan_sao_ke.ung_vien": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.chi_phi_242.bo_nhap_thang": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi hoặc bộ chọn của thao tác trên màn hiện có. Giữ nguyên kiểm vai và phạm vi tại API, không dùng quyền đọc ô để mở."
+    },
+    "vagabond.chi_phi_242.chi_tiet": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc được kiểm theo ô cố định hoặc mã kín; xuất tru_kho đi qua adapter tru_kho_bu.xuat_ds."
+    },
+    "vagabond.chi_phi_242.danh_muc": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc được kiểm theo ô cố định hoặc mã kín; xuất tru_kho đi qua adapter tru_kho_bu.xuat_ds."
+    },
+    "vagabond.chi_phi_242.danh_sach": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc được kiểm theo ô cố định hoặc mã kín; xuất tru_kho đi qua adapter tru_kho_bu.xuat_ds."
+    },
+    "vagabond.chi_phi_242.gan_khoan": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi hoặc bộ chọn của thao tác trên màn hiện có. Giữ nguyên kiểm vai và phạm vi tại API, không dùng quyền đọc ô để mở."
+    },
+    "vagabond.chi_phi_242.ghi_so_thang": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi hoặc bộ chọn của thao tác trên màn hiện có. Giữ nguyên kiểm vai và phạm vi tại API, không dùng quyền đọc ô để mở."
+    },
+    "vagabond.chi_phi_242.khai": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi hoặc bộ chọn của thao tác trên màn hiện có. Giữ nguyên kiểm vai và phạm vi tại API, không dùng quyền đọc ô để mở."
+    },
+    "vagabond.chi_phi_242.lap_thang": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi hoặc bộ chọn của thao tác trên màn hiện có. Giữ nguyên kiểm vai và phạm vi tại API, không dùng quyền đọc ô để mở."
+    },
+    "vagabond.chi_phi_242.ngung": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi hoặc bộ chọn của thao tác trên màn hiện có. Giữ nguyên kiểm vai và phạm vi tại API, không dùng quyền đọc ô để mở."
+    },
+    "vagabond.chi_phi_242.phan_bo_tay": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi hoặc bộ chọn của thao tác trên màn hiện có. Giữ nguyên kiểm vai và phạm vi tại API, không dùng quyền đọc ô để mở."
+    },
+    "vagabond.chi_phi_242.xem_thang": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc được kiểm theo ô cố định hoặc mã kín; xuất tru_kho đi qua adapter tru_kho_bu.xuat_ds."
+    },
+    "vagabond.chi_phi_meta.bo_nhap": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi hoặc bộ chọn của thao tác trên màn hiện có. Giữ nguyên kiểm vai và phạm vi tại API, không dùng quyền đọc ô để mở."
+    },
+    "vagabond.chi_phi_meta.chi_tiet_thang": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc được kiểm theo ô cố định hoặc mã kín; xuất tru_kho đi qua adapter tru_kho_bu.xuat_ds."
+    },
+    "vagabond.chi_phi_meta.ds_thang": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc được kiểm theo ô cố định hoặc mã kín; xuất tru_kho đi qua adapter tru_kho_bu.xuat_ds."
+    },
+    "vagabond.chi_phi_meta.ghi_so": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi hoặc bộ chọn của thao tác trên màn hiện có. Giữ nguyên kiểm vai và phạm vi tại API, không dùng quyền đọc ô để mở."
+    },
+    "vagabond.chi_phi_meta.lap": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi hoặc bộ chọn của thao tác trên màn hiện có. Giữ nguyên kiểm vai và phạm vi tại API, không dùng quyền đọc ô để mở."
+    },
+    "vagabond.chi_phi_meta.quyet": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi hoặc bộ chọn của thao tác trên màn hiện có. Giữ nguyên kiểm vai và phạm vi tại API, không dùng quyền đọc ô để mở."
+    },
+    "vagabond.cong_no.tim_khach": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.dang_nhap_nv.dang_nhap": {
+      "loai": "ha_tang",
+      "ly_do": "Hạ tầng đăng nhập gọi từ luồng hết phiên của dsXuatExcel, không phải đọc dữ liệu của ô."
+    },
+    "vagabond.dang_nhap_nv.gui_ma": {
+      "loai": "ha_tang",
+      "ly_do": "Hạ tầng đăng nhập gọi từ luồng hết phiên của dsXuatExcel, không phải đọc dữ liệu của ô."
+    },
+    "vagabond.doi_chieu_app.bo": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.doi_chieu_app.danh_sach": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.doi_chieu_app.gan": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.doi_chieu_app.nho_mau": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.doi_chieu_mua.bo_noi": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.doi_chieu_mua.danh_sach": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.doi_chieu_mua.don_vi_cua_mon": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.doi_chieu_mua.gan_ma_hang": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.doi_chieu_mua.ghi_so_dieu_chinh": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.doi_chieu_mua.ghi_so_thang": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.doi_chieu_mua.goi_y_mon": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.doi_chieu_mua.khai_don_vi": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.doi_chieu_mua.noi_phieu": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.doi_chieu_mua.so_sanh": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.doi_chieu_mua.sua_don_vi": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.doi_chieu_mua.xem": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.doi_soat_hddt_ra.go_to_khoi_don": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi hoặc bộ chọn của thao tác trên màn hiện có. Giữ nguyên kiểm vai và phạm vi tại API, không dùng quyền đọc ô để mở."
+    },
+    "vagabond.doi_soat_hddt_ra.noi_to_vao_don": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi hoặc bộ chọn của thao tác trên màn hiện có. Giữ nguyên kiểm vai và phạm vi tại API, không dùng quyền đọc ô để mở."
+    },
+    "vagabond.doi_soat_hddt_ra.ung_vien_don": {
+      "loai": "doc_chung",
+      "ly_do": "Bộ chọn nối tờ hoá đơn của BC05 dùng thao tác đối soát, giữ cửa vai lập cũ, không được cấp bởi quyền đọc báo cáo."
+    },
+    "vagabond.doi_soat_sepay.ung_vien": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.don_mua_cho.hen_lai": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.don_mua_cho.huy_phan_chua_giao": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.du_chi.chi_tiet": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.du_chi.chot": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.du_chi.ds": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.du_chi.ds_chuyen_khoan": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.du_chi.duyet": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.du_chi.gui": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.du_chi.luu": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.du_chi.luu_so_ngay_no": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.du_chi.soan_lai": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.dung_lai_hddt.dung_lai": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.gia_si.ds_hd": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.gia_si.duyet_hd": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.gia_si.tra_lai_hd": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.hach_toan_thang.xem": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.ho_so_bo_sung.danh_dau_cho_hoa_don": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.ho_so_bo_sung.danh_sach_hoa_don": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.ho_so_bo_sung.go_noi": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.ho_so_bo_sung.nen_tep": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.ho_so_bo_sung.noi_hoa_don": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.ho_so_bo_sung.noi_nhieu": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.ho_so_bo_sung.ung_vien_hoa_don": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.ho_so_tt.chi_tiet": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.ho_so_tt.danh_dau_da_tra": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.ho_so_tt.dinh_tep_hoa_don": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.ho_so_tt.doi_tk_nhan": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.ho_so_tt.ds_tai_khoan": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.ho_so_tt.ds_tk_hoan_ung": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.ho_so_tt.duyet": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.ho_so_tt.go_tep": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.ho_so_tt.go_tep_hoa_don": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.ho_so_tt.gui_email_ncc": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.ho_so_tt.kiem_sepay": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.ho_so_tt.noi_dung_chuyen_khoan": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.ho_so_tt.sua_tk_nhan": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.ho_so_tt.tim_giao_dich": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.ho_so_tt.xem_to_app": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.ho_so_tt.xuat_ho_so": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.khung.cong_cu_ds.xuat_excel": {
+      "loai": "cua",
+      "ham_gac": "adapter",
+      "ly_do": "Cửa đọc được kiểm theo ô cố định hoặc mã kín; xuất tru_kho đi qua adapter tru_kho_bu.xuat_ds."
+    },
+    "vagabond.khung.ds.chay": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc được kiểm theo ô cố định hoặc mã kín; xuất tru_kho đi qua adapter tru_kho_bu.xuat_ds."
+    },
+    "vagabond.khung.ds.tao_moi": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi hoặc bộ chọn của thao tác trên màn hiện có. Giữ nguyên kiểm vai và phạm vi tại API, không dùng quyền đọc ô để mở."
+    },
+    "vagabond.khung.ds.tim_lien_ket": {
+      "loai": "doc_chung",
+      "ly_do": "Bộ chọn trong form tạo danh mục, dùng chung PO và HDM. Giữ _cong_quyen và quyền tạo riêng, không mở cho người chỉ đọc."
+    },
+    "vagabond.lich_du_chi.chi_tiet_muc": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.lich_du_chi.chon_app": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.lich_du_chi.chon_hoa_don": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.lich_du_chi.chon_ncc": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.lich_du_chi.goi_y_lich": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.lich_du_chi.lich": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.lich_du_chi.luu_lich": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.lich_du_chi.luu_muc": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.lich_du_chi.noi_app": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.lich_du_chi.xoa_muc": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.mua_hang.xem_po": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.ncc_tra_loi.xu": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.nhan_du.duyet": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.nhan_du.tra_ncc": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.phan_tich.bang_sang": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc được kiểm theo ô cố định hoặc mã kín; xuất tru_kho đi qua adapter tru_kho_bu.xuat_ds."
+    },
+    "vagabond.phan_tich.bo_qua": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi hoặc bộ chọn của thao tác trên màn hiện có. Giữ nguyên kiểm vai và phạm vi tại API, không dùng quyền đọc ô để mở."
+    },
+    "vagabond.phan_tich.cap_nhat_viec": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi hoặc bộ chọn của thao tác trên màn hiện có. Giữ nguyên kiểm vai và phạm vi tại API, không dùng quyền đọc ô để mở."
+    },
+    "vagabond.phan_tich.giao": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi hoặc bộ chọn của thao tác trên màn hiện có. Giữ nguyên kiểm vai và phạm vi tại API, không dùng quyền đọc ô để mở."
+    },
+    "vagabond.phan_tich.hien_lai": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi hoặc bộ chọn của thao tác trên màn hiện có. Giữ nguyên kiểm vai và phạm vi tại API, không dùng quyền đọc ô để mở."
+    },
+    "vagabond.phan_tich.nguoi_de_giao": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc được kiểm theo ô cố định hoặc mã kín; xuất tru_kho đi qua adapter tru_kho_bu.xuat_ds."
+    },
+    "vagabond.phan_tich.tinh_lai": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi hoặc bộ chọn của thao tác trên màn hiện có. Giữ nguyên kiểm vai và phạm vi tại API, không dùng quyền đọc ô để mở."
+    },
+    "vagabond.phan_tich.viec": {
+      "loai": "doc_chung",
+      "ly_do": "Chi tiết Task còn mở từ việc được giao/ToDo. _lay_viec giữ quan hệ người nhận và bộ phận, không cấp quyền giao hay cập nhật."
+    },
+    "vagabond.quy_tien_mat.chot_dau": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.quy_tien_mat.duyet_kiem_quy": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.quy_tien_mat.huy_phieu": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.quy_tien_mat.kiem_quy": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.quy_tien_mat.luu_tai_khoan": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.quy_tien_mat.man_quy": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.quy_tien_mat.nop_ngan_hang": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.quy_tien_mat.tim_tai_khoan": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.sao_ke_cho.but_toan_cho": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.sao_ke_cho.danh_sach": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.sao_ke_duyet.duyet_doi_tac": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.sao_ke_duyet.duyet_loat": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.sao_ke_duyet.ghi_tra_truoc": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.sao_ke_duyet.goi_y_tra_truoc": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.sua_ma_hoa_don.lua_chon": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.sua_ma_hoa_don.sua": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.tam_ung_app.bo_can": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.tam_ung_app.can": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.tam_ung_app.danh_sach": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.tep_dinh_kem.go_ra": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.tep_dinh_kem.nap_tam": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.tim_kiem.tim": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.tra_tien_app.dinh_unc": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.tra_tien_app.go_unc": {
+      "loai": "chua_thu",
+      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+    },
+    "vagabond.tru_kho_bu.ds_chua_tru_kho": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc được kiểm theo ô cố định hoặc mã kín; xuất tru_kho đi qua adapter tru_kho_bu.xuat_ds."
+    },
+    "vagabond.tru_kho_bu.tru_bu_diem": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi hoặc bộ chọn của thao tác trên màn hiện có. Giữ nguyên kiểm vai và phạm vi tại API, không dùng quyền đọc ô để mở."
+    },
+    "vagabond.tru_kho_bu.tru_bu_hd": {
+      "loai": "thao_tac",
+      "ly_do": "Thao tác ghi hoặc bộ chọn của thao tác trên màn hiện có. Giữ nguyên kiểm vai và phạm vi tại API, không dùng quyền đọc ô để mở."
+    }
+  },
+  "doc_chung_khong_nam_trong_man": {
+    "vagabond.tru_kho_bu.tt_hoa_don": "Khối kho trên chi tiết hoá đơn/quầy, không gọi từ scrTruKho. Giữ _kiem_xem và cờ duoc_tru gốc.",
+    "vagabond.tru_kho_bu.dem_chua_tru_kho": "Huy hiệu trang chủ/quầy, giữ vai cũ, không trả chi tiết hoá đơn.",
+    "vagabond.khung.ds.dung": "Lõi đọc có cửa vai cũ dùng từ PO, HDM, các bộ chọn. Không gắn cửa danh mục vào đây."
+  },
+  "cua": {
+    "BCSANG": [
+      [
+        "phan_tich",
+        "bang_sang",
+        {}
+      ],
+      [
+        "phan_tich",
+        "nguoi_de_giao",
+        {
+          "khoa": "THU"
+        }
+      ]
+    ],
+    "BCHUB": [
+      [
+        "bao_cao",
+        "danh_sach",
+        {}
+      ],
+      [
+        "bo_ho_so",
+        "tai",
+        {
+          "tu": "2026-08-01",
+          "den": "2026-08-31",
+          "nhom": "sai",
+          "so": 1,
+          "dau": "sai"
+        }
+      ]
+    ],
+    "BGIA": [
+      [
+        "bang_gia",
+        "danh_sach",
+        {}
+      ],
+      [
+        "bang_gia",
+        "mau_excel",
+        {}
+      ]
+    ],
+    "TRUKHO": [
+      [
+        "tru_kho_bu",
+        "ds_chua_tru_kho",
+        {}
+      ],
+      [
+        "khung.cong_cu_ds",
+        "xuat_excel",
+        {
+          "man": "tru_kho"
+        }
+      ]
+    ],
+    "CP242": [
+      [
+        "chi_phi_242",
+        "danh_sach",
+        {}
+      ],
+      [
+        "chi_phi_242",
+        "danh_muc",
+        {}
+      ],
+      [
+        "chi_phi_242",
+        "chi_tiet",
+        {
+          "ten": "THU"
+        }
+      ],
+      [
+        "chi_phi_242",
+        "xem_thang",
+        {
+          "ky": "2026-12"
+        }
+      ]
+    ],
+    "DSMETA": [
+      [
+        "chi_phi_meta",
+        "ds_thang",
+        {}
+      ],
+      [
+        "chi_phi_meta",
+        "chi_tiet_thang",
+        {
+          "ky": "2026-12"
+        }
+      ]
+    ],
+    "BC:BC03": [
+      [
+        "bao_cao",
+        "chay",
+        {
+          "ma": "BC03"
+        }
+      ],
+      [
+        "bao_cao",
+        "xuat_excel",
+        {
+          "ma": "BC03"
+        }
+      ]
+    ],
+    "BC:BC04": [
+      [
+        "bao_cao",
+        "chay",
+        {
+          "ma": "BC04"
+        }
+      ],
+      [
+        "bao_cao",
+        "xuat_excel",
+        {
+          "ma": "BC04"
+        }
+      ]
+    ],
+    "BC:BC05": [
+      [
+        "bao_cao",
+        "chay",
+        {
+          "ma": "BC05"
+        }
+      ],
+      [
+        "bao_cao",
+        "xuat_excel",
+        {
+          "ma": "BC05"
+        }
+      ]
+    ],
+    "BC:BC08": [
+      [
+        "bao_cao",
+        "chay",
+        {
+          "ma": "BC08"
+        }
+      ],
+      [
+        "bao_cao",
+        "xuat_excel",
+        {
+          "ma": "BC08"
+        }
+      ]
+    ],
+    "BC:BC07": [
+      [
+        "bao_cao",
+        "chay",
+        {
+          "ma": "BC07"
+        }
+      ],
+      [
+        "bao_cao",
+        "xuat_excel",
+        {
+          "ma": "BC07"
+        }
+      ]
+    ],
+    "DM:DMSP": [
+      [
+        "khung.ds",
+        "chay",
+        {
+          "ma": "DMSP"
+        }
+      ]
+    ],
+    "DM:DMNSP": [
+      [
+        "khung.ds",
+        "chay",
+        {
+          "ma": "DMNSP"
+        }
+      ]
+    ],
+    "DM:DMDVT": [
+      [
+        "khung.ds",
+        "chay",
+        {
+          "ma": "DMDVT"
+        }
+      ]
+    ],
+    "DM:DMQD": [
+      [
+        "khung.ds",
+        "chay",
+        {
+          "ma": "DMQD"
+        }
+      ]
+    ],
+    "DM:DMKHO": [
+      [
+        "khung.ds",
+        "chay",
+        {
+          "ma": "DMKHO"
+        }
+      ]
+    ],
+    "DM:DMBOM": [
+      [
+        "khung.ds",
+        "chay",
+        {
+          "ma": "DMBOM"
+        }
+      ]
+    ],
+    "DM:DMNCC": [
+      [
+        "khung.ds",
+        "chay",
+        {
+          "ma": "DMNCC"
+        }
+      ]
+    ],
+    "DM:DMNNCC": [
+      [
+        "khung.ds",
+        "chay",
+        {
+          "ma": "DMNNCC"
+        }
+      ]
+    ],
+    "DM:DMGIA": [
+      [
+        "khung.ds",
+        "chay",
+        {
+          "ma": "DMGIA"
+        }
+      ]
+    ],
+    "DM:DMKH": [
+      [
+        "khung.ds",
+        "chay",
+        {
+          "ma": "DMKH"
+        }
+      ]
+    ],
+    "DM:DMNKH": [
+      [
+        "khung.ds",
+        "chay",
+        {
+          "ma": "DMNKH"
+        }
+      ]
+    ],
+    "DM:DMPT": [
+      [
+        "khung.ds",
+        "chay",
+        {
+          "ma": "DMPT"
+        }
+      ]
+    ],
+    "DM:DMNH": [
+      [
+        "khung.ds",
+        "chay",
+        {
+          "ma": "DMNH"
+        }
+      ]
+    ],
+    "DM:DMTK": [
+      [
+        "khung.ds",
+        "chay",
+        {
+          "ma": "DMTK"
+        }
+      ]
+    ],
+    "DM:DMTHUE": [
+      [
+        "khung.ds",
+        "chay",
+        {
+          "ma": "DMTHUE"
+        }
+      ]
+    ],
+    "DM:DMTHUEM": [
+      [
+        "khung.ds",
+        "chay",
+        {
+          "ma": "DMTHUEM"
+        }
+      ]
+    ]
+  },
+  "tep_may_chu": {
+    "vagabond.bo_ho_so.tai": "BCHUB: vẫn buộc vai xuất bộ cũ, File.is_downloadable và tập tệp của kỳ, không mở xuất bộ theo ô đọc."
+  }
+}

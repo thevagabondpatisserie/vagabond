@@ -64,7 +64,10 @@ def khong_bat():
     from pathlib import Path
     tree = ast.parse(Path(q.__file__).read_text())
     reader = next((n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'doc_chinh_sach_hieu_luc'))
-    assert len(reader.body) == 2 and isinstance(reader.body[-1], ast.Return) and isinstance(reader.body[-1].value, ast.Constant) and (reader.body[-1].value.value is None)
+    assert 'doc_dau' in ast.unparse(reader)
+    assert not any(isinstance(n, ast.Return) and isinstance(n.value, ast.Dict) and not n.value.keys for n in ast.walk(reader))
+    from vagabond import quyen_hieu_luc as h
+    assert h.CHAN_AP_DUNG_CHO_NGUNG_CAP_BU is False  # Mẩu B hoàn tất chốt cấp bù; dịch vụ vẫn gác quyền và schema.
     assert not any((isinstance(n, ast.FunctionDef) and n.decorator_list for n in tree.body))
     for n in ast.walk(tree):
         if isinstance(n, ast.Attribute):
@@ -287,7 +290,8 @@ def tat_ca_cua():
     import frappe
     from contextlib import ExitStack
     cs = _cs(); cs['dong'] = []
-    assert set(CUA_DOC) == q.O_THU_DUOC
+    from vagabond.khung.kiem_thu.thu_quyen_b2b1 import CUA
+    assert set(CUA_DOC) | set(CUA) == q.O_THU_DUOC
     assert sum(map(len, CUA_DOC.values())) == 36
     with ExitStack() as s:
         s.enter_context(patch.object(frappe.session, 'user', 'thu@example.invalid'))
@@ -583,3 +587,13 @@ def tru_the_so_nen():
                 if not roles:
                     assert results[0][0][1] == 'PermissionError', results[0]
     assert q.doc_chinh_sach_hieu_luc() is None
+
+
+@ca('PR 1125 số việc gọi: người chưa có trong ảnh chụp đi cửa vai cũ, chỉ False mới về 0')
+def dem_viec_goi_ba_trang_thai():
+    import frappe
+    from vagabond import crm
+    for ket, mong in ((None, 7), (True, 7), (False, 0)):
+        with patch.object(q, 'duoc_vao', return_value=ket), patch.object(crm, '_co', return_value=True), \
+                patch.object(frappe.db, 'sql', return_value=[[7]], create=True):
+            assert crm.tong_quan() == {'viec_toi': mong}, ket

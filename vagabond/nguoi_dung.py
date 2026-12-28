@@ -979,6 +979,8 @@ def _dat_vai(email, vai_can, cham_vao):
 	cham_vao: tap vai duoc phep them hoac go o luot nay. Vai ngoai tap nay
 	giu nguyen. Tra ve (them, go).
 	"""
+	from vagabond.quyen_cap_ban_dau import huy_dau
+	huy_dau(email)
 	co_that = _vai_co_that()
 	cham_vao = set(cham_vao) & co_that
 	vai_can = set(vai_can) & co_that
@@ -1151,6 +1153,10 @@ def _dem_goi_bo_phan(bo_phan, tru=None):
 	return dem
 
 
+from vagabond.quyen_cap_ban_dau import cap_mot_lan
+
+
+@cap_mot_lan
 def xep_goi_nguoi_moi(email, bo_phan):
 	"""Xếp gói theo bộ phận cho người vừa được mời. Trả (khoá gói, câu báo).
 
@@ -1195,6 +1201,10 @@ def cau_goi_sau_moi(email, bo_phan):
 	if k in GOI_THEO_KEY:
 		return cau_xep_goi(bo_phan, k, "ten_bo_phan")
 	if not (_vai_cua(email) & VAI_QUAN_LY):
+		from vagabond.quyen_hieu_luc import da_ngung_cap_bu
+		if da_ngung_cap_bu():
+			from vagabond.quyen_cap_ban_dau import CAU
+			return CAU
 		return cau_xep_goi(bo_phan, "", "")
 	return ""
 

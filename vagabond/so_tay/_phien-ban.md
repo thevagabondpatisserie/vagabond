@@ -12,6 +12,35 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1167
+- Lọc danh sách bằng hàng chip gọn
+Mới: Đang lọc gì thì đầu hàng bộ lọc có nút Bỏ lọc với dấu X: bấm một lần là tắt hết bộ lọc và chữ đang tìm. Ô tìm nào đang có chữ cũng có dấu X ở cuối ô để xoá nhanh. | Lọc danh sách bằng hàng chip gọn
+Việc Sales / Quầy: Ở màn Đơn hàng, đang lọc theo người giao, điểm, khung giờ mà muốn xem lại đủ đơn thì bấm Bỏ lọc ở đầu hàng chip. | Lọc danh sách bằng hàng chip gọn
+
+## v1166
+- Quyền theo bộ phận: soạn đề xuất và xem trước
+Mới: Bảng quyền theo bộ phận quản được thêm 27 mục Báo cáo, Danh mục, Thu mua, Kế toán. Quyền chỉ đổi từ lần Giám đốc bấm Áp dụng kế tiếp. | Quyền theo bộ phận: soạn đề xuất và xem trước
+
+## v1165
+- Quyền theo bộ phận: soạn đề xuất và xem trước
+Mới: Giám đốc hoặc Chủ công ty xem lại rồi áp dụng từng đợt; quay lại và tắt trong Lịch sử. Chưa bấm thì chưa đổi quyền ai. | Quyền theo bộ phận: soạn đề xuất và xem trước
+
+## v1164
+- Một mã hàng mua nhiều hãng: chọn hãng khi gom đơn
+- Sửa giá mua, tên hàng trước và sau khi chốt đơn
+Mới: Gom yêu cầu mua không còn lấy tên và giá của hàng khác hạng cho món đang mua. Thu mua sửa được giá, bỏ được tên hàng trước khi chốt. | Sửa giá mua, tên hàng trước và sau khi chốt đơn
+Mới: Đơn mua đã xác nhận mà hàng chưa về thì Thu mua sửa được giá, tên hàng ngay trên đơn. | Sửa giá mua, tên hàng trước và sau khi chốt đơn
+Việc Kế toán / Thu mua: Thấy dòng cam nhắc hạng khác ở Gom yêu cầu mua thì kiểm tên hàng và giá trước khi bấm Chốt đơn. | Sửa giá mua, tên hàng trước và sau khi chốt đơn
+
+## v1163
+- Việc trên hệ thống trước khi Ra ca
+- Việc trên hệ thống: khoá, chỉ nhắc hay tắt từng việc
+Mới: Thẻ Việc của ca có thêm việc trên hệ thống, máy tự biết xong khi phiếu được xử lý. Chốt két, nhận hàng chuyển, kết thúc đơn đang giao phải xong mới Ra ca được. | Việc trên hệ thống trước khi Ra ca
+Mới: Thông báo Ra ca của quản lý có dòng Còn sót. Mỗi việc chọn được Khoá Ra ca, Chỉ nhắc hay Tắt. | Việc trên hệ thống: khoá, chỉ nhắc hay tắt từng việc
+Việc Bếp / Kho: Trước khi về, bấm vào các dòng còn số trong thẻ Việc của ca để đếm phiếu nhập, soạn hàng nơi khác yêu cầu, bấm Đã nhận với hàng chuyển tới. | Việc trên hệ thống trước khi Ra ca
+Việc Sales / Quầy: Người về sau cùng ở quầy phải chốt két, nhân viên giao hàng phải kết thúc đơn đang giao thì mới Ra ca được. | Việc trên hệ thống trước khi Ra ca
+Việc Kế toán / Thu mua: Thu mua xem dòng Đặt mua và theo đơn mua quá hẹn trước khi về. | Việc trên hệ thống trước khi Ra ca
+
 ## v1162
 - Đơn hàng: gợi ý sẵn người giao, hãng xe
 - Đơn hàng: nhắc gửi lại mã QR khi gần giờ giao

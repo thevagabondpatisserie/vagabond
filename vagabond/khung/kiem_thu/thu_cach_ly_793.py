@@ -217,3 +217,23 @@ def _chan_ra_ngoai():
         la("cờ thư trả nguyên", f.flags.mute_emails, "cũ")
         la("enqueue_call trả về hàm gốc", (Queue().enqueue_call(func="a"), day_redis), ("job-that", ["a"]))
         la("Session.request trả về gốc", Session().request("GET", "https://vi.du"), "ok")
+
+
+@ca("PR 1125: ca kết nối riêng chạy trước dù đăng ký sau, ca khác giữ nguyên thứ tự")
+def _ket_noi_rieng_truoc():
+    f, n = _nap()
+    chay = []
+
+    def tao(ten, mo_dun):
+        def ham():
+            chay.append(ten)
+        ham.__module__ = "vagabond.khung.kiem_that." + mo_dun
+        return (ten, ham)
+    n["CA"].extend([tao("a", "thu_a"), tao("b", "thu_b"), tao("rieng", "thu_quyen_hieu_luc"), tao("c", "thu_c")])
+    n["chay_het"]()
+    la("thứ tự chạy thật", chay, ["rieng", "a", "b", "c"])
+    # Tên trong hằng phải là mô đun có thật và đã đăng ký ở cửa chạy.
+    cua = (TEP.parent / "cua.py").read_text(encoding="utf-8")
+    for m in clt.MO_DUN_KET_NOI_RIENG:
+        dung("mô đun có thật", (TEP.parent / (m + ".py")).exists())
+        dung("đã đăng ký", "import " + m in cua)

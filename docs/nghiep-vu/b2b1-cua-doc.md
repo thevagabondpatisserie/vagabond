@@ -1,0 +1,71 @@
+# B2b.1: cửa đọc và phạm vi công bố
+
+## Đã công bố
+
+27 ô mới, cộng 12 ô B2a thành 39 ô trong O_THU_DUOC:
+BCSANG, BCHUB, BC:BC03, BC:BC04, BC:BC05, BC:BC08, BC:BC07,
+BGIA, TRUKHO, CP242, DSMETA và 16 ô DM (DMSP, DMNSP, DMDVT, DMQD,
+DMKHO, DMBOM, DMNCC, DMNNCC, DMGIA, DMKH, DMNKH, DMPT, DMNH, DMTK,
+DMTHUE, DMTHUEM). Ảnh chụp cũ 12 ô vẫn chỉ tác động đúng 12 ô đó.
+
+- Đọc dấu B3a được phép thêm một SQL, nhớ trong request: cửa thật lần đầu
+  +1, lần hai +0. Kiểm cả chưa bật và bản 12 ô cũ với đệm ảnh chụp trống:
+  ngoài phạm vi không tải ảnh chụp. Kết quả/lỗi và truy vấn nghiệp vụ giữ nguyên.
+- PHAM_VI_SU_CO_B3A cố định 12 ô ban đầu, không tăng cùng O_THU_DUOC.
+  Mất phạm vi chỉ chặn 12 ô đó; có phạm vi thì dùng đúng dấu. Boot, cửa đọc,
+  trạng thái và xem trước tắt dùng cùng phép tính.
+- BC20: bo_ho_so.tai kiểm BCHUB trước quyền tải bộ cũ. Thêm ô không mở xuất
+  hàng loạt. Tệp vẫn chọn từ chứng từ của kỳ và File.is_downloadable;
+  không nhận đường dẫn tuỳ ý, không sửa quyền tệp sẵn có.
+- B3a đã lấy số mục từ phạm vi bản. Kịch bản ảnh chuyển số cố định sang
+  đọc hằng thật; mẫu kiểm ảnh chụp cũ vẫn giữ 12.
+
+## Chưa hoàn tất, để ngoài (22 ô)
+
+Đây là phần còn thiếu của lượt 2, không phải kết luận không thể tách được.
+Không đổi các đường sản phẩm này để tránh công bố cửa chưa đủ bằng chứng.
+
+| Ô | Cửa còn phải tách và kiểm |
+|---|---|
+| BNTM, NQ | nop_quy.danh_sach/chi_tiet/xuat_pdf dùng hai lối vào; PDF và ảnh phải theo đúng phiếu |
+| CN, CNPT | cong_no.xem_phieu/xuat_phieu, cong_no_ncc.danh_sach còn dùng ở tài chính; giữ pháp nhân và che thông tin theo vai |
+| SODU | tra_truoc_khach và luồng thu tiền dùng chung, phải tách cửa đọc khỏi đối chiếu/ghi nhận |
+| SOTANG, DUYETTANG | hang_tang.chi_tiet/xuat_ds dùng cả sổ và duyệt; chưa kiểm đầy đủ phạm vi tệp |
+| DUCHI, APPTT, DSTTNB | Lịch dự chi đi tới ho_so_tt.chi_tiet/xuat_ho_so/xem_to_app; de_nghi_chi.chi_tiet còn set_value bù nội dung chuyển khoản |
+| NCC | ncc.tai_khoan dùng cả Supplier Desk, danh_sach dùng ô chọn; không được mở số tài khoản theo ô đọc |
+| HDMUA, DCM | hoá đơn thư, PDF/XML và frappe.client; doc_ngay/tai_xml là kéo và cập nhật, không phải đọc |
+| DSVN | doi_soat_vendor.chi_tiet được gọi sau ghi ở dòng 716, 1419, 1437; còn thư gốc và tệp cần ràng nguồn |
+| GHDSI | ds_hd trả URL tệp hợp đồng trực tiếp, chưa có cửa hẹp theo hợp đồng |
+| HT | hoan_tien.ds bù so_hddt; don_huy.ds_phieu bù diem_ban; tai_unc/tai_tep dùng chung nhiều ô |
+| TS | tai_san.xem_truoc_khau_hao dùng trong chạy khấu hao; chưa tách và kiểm đường chứng từ nguồn |
+| TCQUY | Ảnh kiểm quỹ/nộp tiền và tai_chinh.co_quyen cá nhân, không thay bằng quyền bảng |
+| BT, SKCHO | Bút toán, gắn sao kê và bộ chọn động scrKhopSepay dùng chung; chưa tách hồ sơ hẹp theo từng ô |
+| GVT | gia_von_tam.tinh, tinh_thu, ds_thu và validate phiếu giá thử: chưa kiểm đủ đọc/tính/lưu |
+| BGSI | gia_si.ds_bang còn dam_bao tạo dữ liệu; bảng được Sales dùng chọn và xuất Excel |
+
+## Tệp và kiểm
+
+- Sản phẩm lượt này: quyen_vao_thuan.py, quyen_vao.py, quyen_hieu_luc.py,
+  bao_cao.py, bo_ho_so.py. Không đổi vai, màn, phiên bản hoặc đường ghi sổ.
+- thu_quyen_b2b1.py: so nền có dòng cho bảy họ cửa; 224 cặp tập rỗng
+  vẫn giữ; kiểm +1/+0, phạm vi sự cố, trạng thái, xem trước tắt, tải BC20.
+- Máy quét JS và cua_doc_b2b1.json từ lượt 1 giữ chốt thêm API phải khai;
+  bổ sung cửa tải BC20 do máy chủ trả về, bench gọi trực tiếp cửa đó.
+- Bench bổ sung đọc khoản 242 giả thật rồi chặn lập/ghi sổ/chi/bỏ nháp,
+  so số chứng từ/GL và Has Role/Role Profile. Chưa chạy ERPNext trong hộp cát;
+  chưa có ca duyệt/chi/huỷ phiếu cho các ô chưa triển khai.
+- dot_bien_b2b1.py: thêm đổi phạm vi sự cố thành toàn bộ hằng và bỏ cửa tải
+  BC20, đọc thừa ảnh chụp ngoài đợt. Không sửa nguồn trên đĩa để thử đột biến.
+
+Kết quả hộp cát (TZ=UTC): chay.py một lượt, 10.021 đạt, 5 hỏng đã biết
+(ba ca máy in bị cấm localhost, v631 AST trên Python 3.9, v807 Chromium).
+Bộ liên quan sau sửa nhánh đọc ảnh chụp: 89/89; đột biến 11/11;
+chot_chan không có lỗi. Pyflakes còn cảnh báo import tái xuất VAI_BAO_VE
+đã có từ trước. Chưa chạy bench ERPNext.
+
+Ngoài năm tệp sản phẩm ở trên, sửa hai thu_quyen_b2b1.py (khung/bench),
+hai thu_quyen_vao_b2a.py (chốt tập ô công bố), cua_doc_b2b1.json,
+dot_bien_b2b1.py và ui_b/kich_ban_quyen_ap_dung.cjs; cùng tài liệu này là
+13 tệp. Không sửa bep/, không cần ghép lại app.
+
+Màn mới: không. Không gọi site/GitHub/mạng; không commit, push, đổi nhánh.

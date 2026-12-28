@@ -1,0 +1,317 @@
+[
+  {
+    "ma": [
+      "chuong_chat.py",
+      "join `tabHas Role` r on r.parent = u.name and r.parenttype = 'User'"
+    ],
+    "ly_do": "Chỉ đọc danh sách tài khoản/vai để lọc phạm vi hoặc người nhận thông báo; không ghi Has Role."
+  },
+  {
+    "ma": [
+      "crm.py",
+      "join `tabHas Role` r on r.parent = u.name and r.parenttype = 'User'"
+    ],
+    "ly_do": "Chỉ đọc danh sách tài khoản/vai để lọc phạm vi hoặc người nhận thông báo; không ghi Has Role."
+  },
+  {
+    "ma": [
+      "de_nghi_chi.py",
+      "g[\"nguoi_giu\"] = [sorted(set(frappe.get_all(\"Has Role\", filters={\"role\": [\"in\", vai], \"parenttype\": \"User\"},"
+    ],
+    "ly_do": "Chỉ đọc danh sách tài khoản/vai để lọc phạm vi hoặc người nhận thông báo; không ghi Has Role."
+  },
+  {
+    "ma": [
+      "giao_viec.py",
+      "Đọc qua Has Role chứ không qua frappe.get_roles: get_roles hỏi ngược từ"
+    ],
+    "ly_do": "Chỉ đọc danh sách tài khoản/vai để lọc phạm vi hoặc người nhận thông báo; không ghi Has Role."
+  },
+  {
+    "ma": [
+      "giao_viec.py",
+      "\"Has Role\","
+    ],
+    "ly_do": "Chỉ đọc danh sách tài khoản/vai để lọc phạm vi hoặc người nhận thông báo; không ghi Has Role."
+  },
+  {
+    "ma": [
+      "goi_y_giao.py",
+      "join `tabHas Role` h on h.parent = u.name and h.parenttype = 'User' and h.role = 'Shipper'"
+    ],
+    "ly_do": "Chỉ đọc danh sách tài khoản/vai để lọc phạm vi hoặc người nhận thông báo; không ghi Has Role."
+  },
+  {
+    "ma": [
+      "hang_tang.py",
+      "dong = frappe.get_all(\"Has Role\", filters={\"parenttype\": \"User\", \"role\": [\"in\", sorted(VAI_QL)]},"
+    ],
+    "ly_do": "Chỉ đọc danh sách tài khoản/vai để lọc phạm vi hoặc người nhận thông báo; không ghi Has Role."
+  },
+  {
+    "ma": [
+      "ho_so_qua_han.py",
+      "ds = frappe.get_all(\"Has Role\", filters={\"parenttype\": \"User\", \"role\": [\"in\", sorted(VAI_KE_TOAN)]}, pluck=\"parent\","
+    ],
+    "ly_do": "Chỉ đọc danh sách tài khoản/vai để lọc phạm vi hoặc người nhận thông báo; không ghi Has Role."
+  },
+  {
+    "ma": [
+      "hop_thu_khach.py",
+      "join `tabHas Role` r on r.parent = u.name and r.parenttype = 'User'"
+    ],
+    "ly_do": "Chỉ đọc danh sách tài khoản/vai để lọc phạm vi hoặc người nhận thông báo; không ghi Has Role."
+  },
+  {
+    "ma": [
+      "moi_nhan_vien.py",
+      "pns = frappe.get_all(\"Has Role\", filters={\"role\": VAI_PNS, \"parenttype\": \"User\"}, pluck=\"parent\", limit_page_length=0)"
+    ],
+    "ly_do": "Chỉ đọc danh sách tài khoản/vai để lọc phạm vi hoặc người nhận thông báo; không ghi Has Role."
+  },
+  {
+    "ma": [
+      "moi_nhan_vien.py",
+      "u.add_roles(VAI_PNS)"
+    ],
+    "ly_do": "Mời/huỷ PNS có chủ ý theo cửa quyền cũ; phần Has Role chỉ đọc người nhận."
+  },
+  {
+    "ma": [
+      "moi_nhan_vien.py",
+      "u.remove_roles(VAI_PNS)"
+    ],
+    "ly_do": "Mời/huỷ PNS có chủ ý theo cửa quyền cũ; phần Has Role chỉ đọc người nhận."
+  },
+  {
+    "ma": [
+      "nguoi_dung.py",
+      "\"Has Role\", filters={\"parent\": email, \"parenttype\": \"User\"}, pluck=\"role\""
+    ],
+    "ly_do": "Chỉ đọc danh sách tài khoản/vai để lọc phạm vi hoặc người nhận thông báo; không ghi Has Role."
+  },
+  {
+    "ma": [
+      "nguoi_dung.py",
+      "da_go = [r.role_profile for r in (doc.get(\"role_profiles\") or [])]"
+    ],
+    "ly_do": "Quản lý gói/vai có chủ ý; xep_goi_nguoi_moi bị chặn bởi vé một lần. Đọc vai và gỡ profile để lưu gói giữ hành vi cũ."
+  },
+  {
+    "ma": [
+      "nguoi_dung.py",
+      "if doc.get(\"role_profile_name\"):"
+    ],
+    "ly_do": "Quản lý gói/vai có chủ ý; xep_goi_nguoi_moi bị chặn bởi vé một lần. Đọc vai và gỡ profile để lưu gói giữ hành vi cũ."
+  },
+  {
+    "ma": [
+      "nguoi_dung.py",
+      "if doc.role_profile_name not in da_go:"
+    ],
+    "ly_do": "Quản lý gói/vai có chủ ý; xep_goi_nguoi_moi bị chặn bởi vé một lần. Đọc vai và gỡ profile để lưu gói giữ hành vi cũ."
+  },
+  {
+    "ma": [
+      "nguoi_dung.py",
+      "da_go.append(doc.role_profile_name)"
+    ],
+    "ly_do": "Quản lý gói/vai có chủ ý; xep_goi_nguoi_moi bị chặn bởi vé một lần. Đọc vai và gỡ profile để lưu gói giữ hành vi cũ."
+  },
+  {
+    "ma": [
+      "nguoi_dung.py",
+      "doc.role_profile_name = None"
+    ],
+    "ly_do": "Quản lý gói/vai có chủ ý; xep_goi_nguoi_moi bị chặn bởi vé một lần. Đọc vai và gỡ profile để lưu gói giữ hành vi cũ."
+  },
+  {
+    "ma": [
+      "nguoi_dung.py",
+      "if doc.get(\"role_profiles\"):"
+    ],
+    "ly_do": "Quản lý gói/vai có chủ ý; xep_goi_nguoi_moi bị chặn bởi vé một lần. Đọc vai và gỡ profile để lưu gói giữ hành vi cũ."
+  },
+  {
+    "ma": [
+      "nguoi_dung.py",
+      "doc.set(\"role_profiles\", [])"
+    ],
+    "ly_do": "Quản lý gói/vai có chủ ý; xep_goi_nguoi_moi bị chặn bởi vé một lần. Đọc vai và gỡ profile để lưu gói giữ hành vi cũ."
+  },
+  {
+    "ma": [
+      "nguoi_dung.py",
+      "def _dat_vai(email, vai_can, cham_vao):"
+    ],
+    "ly_do": "Quản lý gói/vai có chủ ý; xep_goi_nguoi_moi bị chặn bởi vé một lần. Đọc vai và gỡ profile để lưu gói giữ hành vi cũ."
+  },
+  {
+    "ma": [
+      "nguoi_dung.py",
+      "doc.set(\"roles\", [])"
+    ],
+    "ly_do": "Ghi vai trong dịch vụ gói có chủ ý hoặc helper migrate đã có chốt dung_cap_bu; không có đường tự cấp độc lập."
+  },
+  {
+    "ma": [
+      "nguoi_dung.py",
+      "doc.append(\"roles\", {\"role\": r})"
+    ],
+    "ly_do": "Ghi vai trong dịch vụ gói có chủ ý hoặc helper migrate đã có chốt dung_cap_bu; không có đường tự cấp độc lập."
+  },
+  {
+    "ma": [
+      "nguoi_dung.py",
+      "_dat_vai(email, set(g[\"vai\"]), VAI_QUAN_LY)"
+    ],
+    "ly_do": "Quản lý gói/vai có chủ ý; xep_goi_nguoi_moi bị chặn bởi vé một lần. Đọc vai và gỡ profile để lưu gói giữ hành vi cũ."
+  },
+  {
+    "ma": [
+      "nguoi_dung.py",
+      "_dat_vai(email, set(), set(g[\"vai\"]))"
+    ],
+    "ly_do": "Quản lý gói/vai có chủ ý; xep_goi_nguoi_moi bị chặn bởi vé một lần. Đọc vai và gỡ profile để lưu gói giữ hành vi cũ."
+  },
+  {
+    "ma": [
+      "nguoi_dung.py",
+      "them, go = _dat_vai(email, vai_cua_cac_goi(cac), VAI_QUAN_LY)"
+    ],
+    "ly_do": "Quản lý gói/vai có chủ ý; xep_goi_nguoi_moi bị chặn bởi vé một lần. Đọc vai và gỡ profile để lưu gói giữ hành vi cũ."
+  },
+  {
+    "ma": [
+      "nguoi_dung.py",
+      "them, go = _dat_vai(email, vai, cham_vao)"
+    ],
+    "ly_do": "Quản lý gói/vai có chủ ý; xep_goi_nguoi_moi bị chặn bởi vé một lần. Đọc vai và gỡ profile để lưu gói giữ hành vi cũ."
+  },
+  {
+    "ma": [
+      "nguoi_dung.py",
+      "them, _ = _dat_vai(email, vai_moi, VAI_QUAN_LY)"
+    ],
+    "ly_do": "Quản lý gói/vai có chủ ý; xep_goi_nguoi_moi bị chặn bởi vé một lần. Đọc vai và gỡ profile để lưu gói giữ hành vi cũ."
+  },
+  {
+    "ma": [
+      "nhan_su.py",
+      "def populate_role_profile_roles(self):"
+    ],
+    "ly_do": "Override core v16: chỉ trải khi chưa bật, User mới, STANDARD_USERS hoặc liên kết profile đổi trong lần lưu."
+  },
+  {
+    "ma": [
+      "nhan_su.py",
+      "return super().populate_role_profile_roles()"
+    ],
+    "ly_do": "Override core v16: chỉ trải khi chưa bật, User mới, STANDARD_USERS hoặc liên kết profile đổi trong lần lưu."
+  },
+  {
+    "ma": [
+      "nhan_su.py",
+      "return super().populate_role_profile_roles()"
+    ],
+    "ly_do": "Override core v16: chỉ trải khi chưa bật, User mới, STANDARD_USERS hoặc liên kết profile đổi trong lần lưu."
+  },
+  {
+    "ma": [
+      "nhan_su.py",
+      "return super().populate_role_profile_roles()"
+    ],
+    "ly_do": "Override core v16: chỉ trải khi chưa bật, User mới, STANDARD_USERS hoặc liên kết profile đổi trong lần lưu."
+  },
+  {
+    "ma": [
+      "nhan_su.py",
+      "profiles = lambda d: {r.role_profile for r in (d.get('role_profiles') or [])}"
+    ],
+    "ly_do": "Override core v16: chỉ trải khi chưa bật, User mới, STANDARD_USERS hoặc liên kết profile đổi trong lần lưu."
+  },
+  {
+    "ma": [
+      "nhan_su.py",
+      "return super().populate_role_profile_roles()"
+    ],
+    "ly_do": "Override core v16: chỉ trải khi chưa bật, User mới, STANDARD_USERS hoặc liên kết profile đổi trong lần lưu."
+  },
+  {
+    "ma": [
+      "nhan_su.py",
+      "rows = frappe.get_all(\"Has Role\", filters={\"role\": vai, \"parenttype\": \"User\"}, fields=[\"parent\"])"
+    ],
+    "ly_do": "Chỉ đọc danh sách tài khoản/vai để lọc phạm vi hoặc người nhận thông báo; không ghi Has Role."
+  },
+  {
+    "ma": [
+      "nop_quy.py",
+      "for u in frappe.get_all(\"Has Role\", filters={\"role\": vai},"
+    ],
+    "ly_do": "Chỉ đọc danh sách tài khoản/vai để lọc phạm vi hoặc người nhận thông báo; không ghi Has Role."
+  },
+  {
+    "ma": [
+      "onboard.py",
+      "ds = frappe.get_all(\"Has Role\", filters={\"role\": VAI_PNS, \"parenttype\": \"User\"}, pluck=\"parent\", limit_page_length=0)"
+    ],
+    "ly_do": "Chỉ đọc danh sách tài khoản/vai để lọc phạm vi hoặc người nhận thông báo; không ghi Has Role."
+  },
+  {
+    "ma": [
+      "quyen_bo_phan_doc.py",
+      "for r in frappe.get_all('Has Role', filters={'parenttype': 'User', 'parent': ['in', ids]},"
+    ],
+    "ly_do": "Chỉ đọc danh sách tài khoản/vai để lọc phạm vi hoặc người nhận thông báo; không ghi Has Role."
+  },
+  {
+    "ma": [
+      "tai_san_ban_giao.py",
+      "ds = frappe.get_all(\"Has Role\", filters={\"role\": \"Accounts Manager\", \"parenttype\": \"User\"}, pluck=\"parent\", limit_page_length=0)"
+    ],
+    "ly_do": "Chỉ đọc danh sách tài khoản/vai để lọc phạm vi hoặc người nhận thông báo; không ghi Has Role."
+  },
+  {
+    "ma": [
+      "thong_bao.py",
+      "\"Has Role\", filters={\"role\": v, \"parenttype\": \"User\"},"
+    ],
+    "ly_do": "Chỉ đọc danh sách tài khoản/vai để lọc phạm vi hoặc người nhận thông báo; không ghi Has Role."
+  },
+  {
+    "ma": [
+      "tim_khach_si.py",
+      "co = {r[0] for r in frappe.db.sql(\"select parent from `tabHas Role` where parenttype='User' and role in %s\", (tuple(_vai_duoc()),))}"
+    ],
+    "ly_do": "Chỉ đọc danh sách tài khoản/vai để lọc phạm vi hoặc người nhận thông báo; không ghi Has Role."
+  },
+  {
+    "ma": [
+      "tin_ho_so_tt.py",
+      "return sorted(set(frappe.get_all(\"Has Role\", filters={\"role\": \"AP Giám đốc\", \"parenttype\": \"User\"}, pluck=\"parent\")))"
+    ],
+    "ly_do": "Chỉ đọc danh sách tài khoản/vai để lọc phạm vi hoặc người nhận thông báo; không ghi Has Role."
+  },
+  {
+    "ma": [
+      "vai_cua_hang.py",
+      "ho_so.append(\"roles\", {\"role\": v})"
+    ],
+    "ly_do": "Ghi vai trong dịch vụ gói có chủ ý hoặc helper migrate đã có chốt dung_cap_bu; không có đường tự cấp độc lập."
+  },
+  {
+    "ma": [
+      "vai_cua_hang.py",
+      "filters={\"role_profile_name\": ten_ho_so or HO_SO_NHAN, \"enabled\": 1},"
+    ],
+    "ly_do": "Helper migrate chỉ đọc/lưu User dưới dung_cap_bu; sau lần bật dừng."
+  },
+  {
+    "ma": [
+      "van_don.py",
+      "\"Has Role\","
+    ],
+    "ly_do": "Chỉ đọc danh sách tài khoản/vai để lọc phạm vi hoặc người nhận thông báo; không ghi Has Role."
+  }
+]

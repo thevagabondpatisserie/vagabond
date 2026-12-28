@@ -179,7 +179,6 @@ function bsThanhLoc(kq) {
     ';align-items:center;gap:8px;padding:10px 12px;margin:0 2px 10px;border-radius:12px;background:#E4F9FD;font-size:13.5px;color:#05323C">' +
     '<span style="flex:1">Tổng theo bộ lọc: <b id="bsTongLoc">' + money(kq.tong_loc || 0) + '</b>' +
     (nhan.length ? ' · ' + h(nhan.join(' · ')) : '') + '</span>' +
-    (kq.dang_loc ? '<span data-bsbo style="font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0 4px">Bỏ lọc</span>' : '') +
     '</div>';
 }
 
@@ -242,7 +241,7 @@ async function scrBangSang() {
         return '<div class="chip' + (bsLoc.bp === c.k ? ' on' : '') + '" data-bsb="' + h(c.k) + '">' + c.ic + ' ' + h(c.ten) + ' <b>' + money(c.so) + '</b></div>';
       }).join('') + '</div>';
   }
-  if (hKy || hBp) html += '<div style="padding:0 2px 10px">' + locGon([{ ten: 'Bộ phận', html: hBp }, { ten: 'Khoảng ngày', ngay: 1, html: hKy }]) + '</div>';
+  if (hKy || hBp) html += '<div style="padding:0 2px 10px">' + locGon([{ ten: 'Bộ phận', html: hBp }, { ten: 'Khoảng ngày', ngay: 1, html: hKy }], { bo: 'bsbo', boHien: !!kq.dang_loc }) + '</div>';
 
   /* Codex #356: o so va chip tab dem theo DUNG bo loc dang chon (may chu tra
      dem da loc). Dang loc thi co thanh "Tong theo bo loc" (AGENTS.md dieu 6),

@@ -1010,6 +1010,32 @@ def _ss_tong(ky, t, d, tong, so_hd, diem=None, nguon=None, pt=None, nhap=1):
 	}
 
 
+def _bao_cao_hien(b):
+	from vagabond.quyen_vao import doc_chinh_sach_hieu_luc, duoc_vao
+	ma = "BC:" + b["ma"]
+	cs = doc_chinh_sach_hieu_luc(ma)
+	if cs and ma in cs.get("pham_vi", ()):
+		if duoc_vao(ma) is False:
+			return False
+	return _duoc_bao_cao(b)
+
+
+def _kiem_doc_bao_cao(ma):
+	from vagabond.quyen_vao import kiem_doc_o
+	if ma and not isinstance(ma, str):
+		_kiem_quyen()  # Giữ thứ tự lỗi của cửa cũ trước khi chuẩn hoá mã.
+	b = THEO_MA.get((ma or "").strip().upper())
+	if b is None:
+		_kiem_quyen()
+		frappe.throw("Không có báo cáo mã %s." % ma)
+	if b["ma"] in ("BC03", "BC04", "BC05", "BC08", "BC07"):
+		kiem_doc_o("BC:" + b["ma"], _kiem_quyen)
+	else:
+		kiem_doc_o("BCHUB", lambda: None)
+		_kiem_quyen()
+	return b
+
+
 @frappe.whitelist()
 def danh_sach(ky="ngay", moc=None, tu=None, den=None, diem=None, ss=0, nhap=None):
 	"""Man chinh cua phan he: danh sach bao cao kem con so tong de nhin
@@ -1018,7 +1044,8 @@ def danh_sach(ky="ngay", moc=None, tu=None, den=None, diem=None, ss=0, nhap=None
 	Man chinh luon MAC DINH tinh ca don chua ghi so: day la con so nguoi ta
 	liec mot cai de biet hom nay ban duoc bao nhieu, ma trong ngay ban hang
 	thi gan het don deu chua ghi so."""
-	_kiem_quyen()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('BCHUB', lambda: _kiem_quyen())
 	t, d = khoang_ngay(ky, moc, tu, den)
 	n = _mac_dinh_nhap({}, nhap)
 	tat_ca = _hoa_don(t, d, diem=diem)
@@ -1046,7 +1073,7 @@ def danh_sach(ky="ngay", moc=None, tu=None, den=None, diem=None, ss=0, nhap=None
 		],
 		"bao_cao": [
 			{"ma": b["ma"], "ten": b["ten"], "ic": b["ic"], "mo": b["mo"], "nhom": b["nhom"], "ky": b.get("ky") or ""}
-			for b in DANH_SACH if _duoc_bao_cao(b)
+			for b in DANH_SACH if _bao_cao_hien(b)
 		],
 	}
 
@@ -1066,8 +1093,7 @@ def chay(ma, ky="ngay", moc=None, tu=None, den=None, diem=None, nguon=None, pt=N
 	_mac_dinh_nhap. Du bat hay tat, khoi so nhap trong ket qua LUON co so
 	don va so tien dang cho ghi so, de man hinh noi duoc cho nguoi xem biet
 	phan chua tinh la bao nhieu."""
-	_kiem_quyen()
-	b = THEO_MA.get((ma or "").strip().upper())
+	b = _kiem_doc_bao_cao(ma)
 	if not b:
 		frappe.throw("Không có báo cáo mã %s." % ma)
 	if not _duoc_bao_cao(b):
@@ -1223,7 +1249,7 @@ def xuat_excel(ma, ky="ngay", moc=None, tu=None, den=None, diem=None, nguon=None
 
 	day_du=1: file Excel luon co DU dong ke ca khi man hinh da cat bot.
 	"""
-	_kiem_quyen()
+	_kiem_doc_bao_cao(ma)
 	kq = chay(
 		ma, ky=ky, moc=moc, tu=tu, den=den, diem=diem, nguon=nguon, pt=pt,
 		ss=ss, day_du=1, nhap=nhap,

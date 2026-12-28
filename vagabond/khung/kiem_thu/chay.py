@@ -264,6 +264,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_so_don_chip_819,
 	# v952 chip lọc gọn, mỗi bộ lọc một chip bấm mới sổ (anh Việt 22/12/2026).
 	thu_loc_gon_952,
+	thu_bo_loc_1163,
 	# v1032 vòng viền ô gõ nằm đúng khung, ô tìm màn Trợ lý trả lời khách (anh Việt 24/12/2026).
 	thu_o_tim_1032,
 	# v1087 mọi ô số có dấu ngăn cách, làm ở lõi (anh Việt 27/12/2026).
@@ -362,6 +363,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v1085: phiếu Đếm hôm nay chốt là vào sổ, không chờ duyệt.
 	thu_dem_ngay_vao_so_1085,
 	thu_dem_chan_ra_ca_1146,
+	thu_viec_he_thong_1163,
 	# v646 Cài đặt tự động hoá: việc máy soạn sẵn, nhịp 15 phút, quá hạn báo một lần.
 	thu_viec_tu_dong_646,
 	# v653 Dự chi công nợ: đợt trả nhà cung cấp 10 và 20, duyệt cả đợt, máy lập APP.
@@ -496,6 +498,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_dat_san_1145,
 	# v1148 hai phiếu xin cùng món cùng kho chung một dòng đơn mua (Thu mua xin 28/12/2026).
 	thu_gop_dong_mua_1148,
+	# v1164 tên, giá của hàng khác không chạy sang món này; sửa giá, tên hàng trên đơn mua (Thu mua báo 28/12/2026).
+	thu_sai_hang_1164,
 	thu_don_mua_1056,
 	thu_bo_ho_so_1066,
 	thu_thue_bao_gia_1055,
@@ -879,6 +883,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_phan_quyen_a_1113,
 	thu_quyen_bo_phan_1128,
 	thu_quyen_vao_b2a,
+	thu_quyen_b2b1,
 	# v1096 web nhận bánh ổ đặt trước tới 31/01, có trần mỗi ngày (anh Việt chọn 27/12/2026).
 	thu_dat_xa_web_1096,
 	# v1100 menu đặt trước theo tháng, máy soạn, quản lý duyệt (anh Việt chọn 27/12/2026).
@@ -912,6 +917,11 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v1154 hồ sơ nhà cung cấp chọn tài khoản chi, ví dụ thấu chi (anh Việt 28/12/2026).
 	thu_tk_chi_1154,
 )
+
+
+from vagabond.khung.kiem_thu import thu_ngung_cap_bu_1132
+from vagabond.khung.kiem_thu import thu_quyen_man_1134
+from vagabond.khung.kiem_thu import thu_quyen_hieu_luc_1132  # noqa: F401,E402
 
 
 def main():

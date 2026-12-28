@@ -1451,6 +1451,48 @@ Thẻ chỉ hiện khi Kế toán hoặc giám đốc đã tạo cấu hình ở
 - Quá hạn mà cấu hình không cho xong muộn thì chỉ còn chọn Không làm được.
 - Xong muộn, không xong hay lý do không được chấp nhận có thể ghi vi phạm; vi phạm trừ vào thưởng hoặc KPI, không trừ lương.
 
+## Việc trên hệ thống trước khi Ra ca
+Từ khoá: việc hệ thống, chốt két, đã nhận hàng, đơn đang giao, còn sót, không ra ca được, khoá ra ca
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên có việc | Chấm công (/cham-cong), thẻ Việc của ca trước khi Ra ca | Bấm vào dòng việc |
+
+Máy tự xem phiếu của bạn đã xử lý xong chưa. Không có nút Đã xong.
+
+**Các bước**
+1. Trước khi về, mở [[Chấm công]], xem thẻ VIỆC CỦA CA TRƯỚC KHI RA CA.
+2. Dòng nào ghi "Còn 1", "Còn 2" thì bấm vào, app mở đúng màn. Làm xong phiếu thì máy tự ghi Đã xong.
+3. Kẹt thật (máy treo, hàng chưa tới) thì bấm dòng đó, chọn [[Không làm được]], ghi lý do, bấm [[Gửi]] rồi Ra ca.
+
+**Phải xong mới Ra ca được**
+- Chốt két: người về sau cùng ở quầy. Còn đồng nghiệp làm tiếp thì bạn về bình thường.
+- Nhận hàng chuyển tới: Kho D1, Kho NVHTN, phiếu tới đã quá 2 giờ.
+- Kết thúc đơn đang giao: đơn của bạn còn ghi Đang giao.
+
+**Chỉ nhắc, vẫn Ra ca được:** đếm phiếu nhập kho, soạn hàng các nơi yêu cầu, phiếu xuất còn nháp, trả lời khách chờ quá 2 giờ, đơn mua quá hẹn.
+
+**Lưu ý**
+- Xong trước khi về 10 điểm. Còn sót 0 điểm. Xử lý xong trong 24 giờ sau đó 5 điểm.
+- Báo Không làm được vẫn 0 điểm tới khi quản lý chấp nhận lý do.
+
+## Việc trên hệ thống: khoá, chỉ nhắc hay tắt từng việc
+Từ khoá: tắt khoá ra ca, công tắc việc, cài đặt việc hệ thống, còn sót, nhân viên khiếu nại
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán, giám đốc, người có vai Cài đặt nhân sự | Cài đặt nhân sự, nhóm Công việc, [[Giao việc tự động]] | [[Khoá Ra ca]], [[Chỉ nhắc]], [[Tắt]] |
+
+**Các bước**
+1. Mở [[Giao việc tự động]], kéo tới thẻ VIỆC TRÊN HỆ THỐNG TRƯỚC KHI RA CA.
+2. Mỗi việc chọn một trong ba: [[Khoá Ra ca]], [[Chỉ nhắc]], [[Tắt]]. Có tác dụng ngay.
+
+**Lưu ý**
+- Năm việc chỉ có Chỉ nhắc và Tắt.
+- Tắt rồi bật lại thì máy chỉ tính phiếu phát sinh từ lúc bật lại.
+- Các công tắc này không theo công tắc Xong việc mới được Ra ca.
+- Thông báo Ra ca trên điện thoại của quản lý có dòng "Còn sót", ghi việc nào, mấy phiếu. Mở việc đó ở màn Công việc để thấy mã phiếu và xét lý do.
+
 ## Tin VIỆC CẦN LÀM trên Zalo và màn Việc được nhắc
 Từ khoá: việc cần làm, nhắc việc, link nhắc việc, việc được nhắc, việc sắp hết hạn
 
@@ -1673,13 +1715,15 @@ Từ khoá: quyền bộ phận, đề xuất quyền, kiêm nhiệm, ngoại l�
 | Người được dùng Cài đặt nhân sự | Chi tiết Bộ phận và người phụ trách | [[Lưu đề xuất cho cấp này]] |
 | Người được dùng Cài đặt nhân sự | Nhân viên, chạm tên | [[Bộ phận kiêm nhiệm và ngoại lệ]] |
 
-Đây là bản xem trước, chưa ai bị đổi quyền. Một số mục Khách hàng và Marketing đã hỗ trợ kiểm soát khi áp dụng; các mục còn lại ghi Chưa thu được.
+Sửa đề xuất không đổi quyền đang chạy. Chỉ các mục đã hỗ trợ kiểm soát được áp dụng.
 
 1. Mở [[Quyền theo bộ phận]], bấm [[Soạn đề xuất]] nếu chưa có bảng.
 2. Danh sách hiện người có thay đổi. Chọn [[Tất cả]] để xem cả người không đổi; tìm theo tên hoặc bộ phận. Chạm tên xem ô thêm, bớt theo phân hệ.
 3. [[Soạn lại]] mặc định giữ phần đã sửa tay. Chỉ chọn [[Làm lại từ đầu]] khi muốn dựng lại; bộ phận kiêm nhiệm vẫn giữ.
 4. Ở chi tiết bộ phận, chọn cấp quản lý rồi tick ô và lưu. Ở sheet của nhân viên, chọn bộ phận kiêm nhiệm hoặc thêm ngoại lệ kèm lý do rồi lưu.
 
-Bộ phận chính đọc từ Nhân sự. Không tự sửa quyền của mình. Người có quyền giám đốc hoặc quản trị giữ nguyên quyền hiện nay, không đổi theo bảng. Ô theo người và ô ai cũng vào không tick được.
+Bộ phận chính lấy từ Nhân sự. Không tự sửa quyền mình. Giám đốc và quản trị giữ nguyên quyền. Ô theo người và ô chung không tick được.
 
-Khi báo phiên bản đã đổi, bấm [[Thử lại]] rồi xem lại trước khi lưu. Bản này chưa áp dụng, chưa thay vai hoặc nhóm vai đang dùng.
+Giám đốc hoặc Chủ công ty bấm [[Áp dụng]], xem người thêm/bớt rồi xác nhận. AP Giám đốc chỉ xem. Khi bảng vừa đổi, phải xem lại trước khi bấm.
+
+Trong [[Lịch sử]], chọn [[Quay lại bản này]] hoặc [[Tắt áp dụng]], xem trước rồi xác nhận. Tắt trở về quyền theo gói, máy vẫn không cấp lại quyền đã gỡ. Không thay quyền lập, duyệt, chi. Người khác nhận quyền khi mở lại app.

@@ -225,7 +225,7 @@ def dung_man(dong, cho):
 def doc_phan_chot(dong, lua_chon, ncc_nhom):
 	"""Các phần (từng hãng) của mỗi món gửi lên. THUẦN, gọi sau `doc_dong_chot`.
 
-	Trả ({ma: [{sl, ncc, hang}]}, lỗi). `hang` là lựa chọn đọc từ máy chủ, không tin tên
+	Trả ({ma: [{sl, ncc, hang, gia, khong_ten}]}, lỗi). `hang` là lựa chọn đọc từ máy chủ, không tin tên
 	gửi lên: tên không còn trong danh sách thì từ chối. Dòng không gửi tên thì mua của
 	nhà cung cấp của nhóm, `hang` trống."""
 	from vagabond import ten_hang_ncc as th
@@ -244,7 +244,16 @@ def doc_phan_chot(dong, lua_chon, ncc_nhom):
 		sl = float(str(x.get("sl")).replace(",", "."))
 		if sl > EPS and not ncc:
 			return None, "Món %s chưa có nhà cung cấp. Chọn nhà cung cấp rồi chốt." % ma
-		ra.setdefault(ma, []).append({"sl": sl, "ncc": ncc, "hang": hang})
+		gia = None
+		if x.get("gia") is not None:
+			# Giá Thu mua sửa tay, theo một đơn vị kho, chưa VAT.
+			try:
+				gia = float(x["gia"])
+			except (TypeError, ValueError):
+				gia = 0.0
+			if not 0 < gia < 1e12:
+				return None, "Giá mua của món %s chưa đúng, gõ lại số lớn hơn 0." % ma
+		ra.setdefault(ma, []).append({"sl": sl, "ncc": ncc, "hang": hang, "gia": gia, "khong_ten": 1 if x.get("khong_ten") and not hang else 0})
 	return ra, ""
 
 
@@ -477,7 +486,12 @@ def ds():
 	try:
 		from vagabond import don_vi_mua
 
-		don_vi_mua.gan_nhac(nhom, dong, don_vi_mua.cua_mon(cac_ma))
+		dv = don_vi_mua.cua_mon(cac_ma)
+		don_vi_mua.gan_nhac(nhom, dong, dv)
+		for g in nhom:
+			for m in g["mon"]:
+				# Sửa giá mua gõ theo đơn vị này (Kg, Thùng), không gõ giá một gram.
+				m["dv_gia"] = dv.get(m["ma"])
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "gom_mua: đơn vị mua")
 	# v991: tên hàng từng nhà cung cấp của món (hãng, quy cách, giá), điền sẵn lần mua gần nhất.
@@ -516,6 +530,7 @@ def _gan_ten_hang(nhom, cac_ma):
 		for m in g["mon"]:
 			ds_ = lc.get(m["ma"]) or []
 			chon = th.mac_dinh(ds_, g["ncc"])
+			m["gia"] = th.gia_mot_don_vi_kho(None, ds_, m["gia"])
 			m["hang"] = [dict(o, ten_ncc=ten.get(o["ncc"]) or o["ncc"],
 				gia=th.gia_mot_don_vi_kho(o, ds_, m["gia"]),
 				da_chot=hdm.da_chot(o["ten"], m.get("hang_duoc_mua"))) for o in ds_]
@@ -586,23 +601,25 @@ def _ghi_duyet(dong_theo_phieu, nguoi, luc, ly_do_0, da_duyet=None, len_don=None
 			dy._ghi_vet(phieu, "Gom yêu cầu mua: " + "; ".join(vet))
 
 
-def _lap_don(ncc, dong, chia, phan=None, lua_chon=None, dan=None):
+def _lap_don(ncc, dong, chia, phan=None, lua_chon=None, dan=None, khong_ten=()):
 	"""Đơn mua cho một nhà cung cấp, mỗi dòng nối về đúng dòng phiếu xin. Hai phiếu xin cùng món, cùng kho,
 	cùng giá thì chung một dòng (gop_dong_mua.py).
 
-	phan: [(tên dòng phiếu xin, lựa chọn tên hàng hoặc None, lượng theo đơn vị kho)] của
-	riêng nhà này. Không truyền thì lập theo `chia`, không ghi tên hàng.
-	dan: {mã: (lời dặn, bộ phận nhận)} thu mua đã xem trên màn; mã không có thì hook điền."""
+	phan: [(tên dòng phiếu xin, lựa chọn tên hàng hoặc None, lượng theo đơn vị kho, giá Thu mua
+	sửa tay theo đơn vị kho hoặc None)] của riêng nhà này. Không truyền thì lập theo `chia`, không ghi tên hàng.
+	dan: {mã: (lời dặn, bộ phận nhận)} thu mua đã xem trên màn; mã không có thì hook điền.
+	khong_ten: các món Thu mua chọn Không ghi tên hàng."""
 	from vagabond import bao_bi, don_vi_mua, gop_dong_mua
 	from vagabond import ten_hang_ncc as th
 
 	po = frappe.new_doc("Purchase Order")
 	po.supplier = ncc
 	po.flags.vgb_dan_xong = tuple(dan or ())
+	po.flags.vgb_khong_ten = tuple(khong_ten or ())
 	po.company = dong[0].get("cong_ty")
 	po.transaction_date = getdate(nowdate())
 	if phan is None:
-		phan = [(d["ten"], None, flt(chia.get(d["ten"]))) for d in dong]
+		phan = [(d["ten"], None, flt(chia.get(d["ten"])), None) for d in dong]
 	theo_ten = {d["ten"]: d for d in dong}
 	co_mat = {x[0] for x in phan}
 	ngay = [getdate(d["ngay"]) for d in dong if d.get("ngay") and d["ten"] in co_mat]
@@ -610,7 +627,7 @@ def _lap_don(ncc, dong, chia, phan=None, lua_chon=None, dan=None):
 	gia, _ = _gia_anh(sorted({d["ma"] for d in dong}))
 	dv_mua = don_vi_mua.cua_mon({d["ma"] for d in dong})
 	cac_dong = []
-	for ten, hang, sl_kho in phan:
+	for ten, hang, sl_kho, gia_tay in phan:
 		if flt(sl_kho) <= EPS:
 			continue
 		d = theo_ten[ten]
@@ -624,7 +641,7 @@ def _lap_don(ncc, dong, chia, phan=None, lua_chon=None, dan=None):
 			dong_po[th.O_HANG] = hang["ten"]
 		if d["ma"] in (dan or {}):
 			dong_po[bao_bi.O_DAN], dong_po[bao_bi.O_GIAO] = dan[d["ma"]]
-		g = th.gia_mot_don_vi_kho(hang, (lua_chon or {}).get(d["ma"]), gia.get(d["ma"]))
+		g = gia_tay if gia_tay is not None else th.gia_mot_don_vi_kho(hang, (lua_chon or {}).get(d["ma"]), gia.get(d["ma"]))
 		if g:
 			dong_po["rate"] = round(g * cf, 4)
 		cac_dong.append(dong_po)
@@ -677,11 +694,17 @@ def chot(ncc, dong, ncc_chon=None, cho=None):
 	goc = json.loads(dong or "[]") if isinstance(dong, str) else dong
 	ncc = (ncc or "").strip()
 	ncc_that = (ncc_chon or "").strip() or ncc
-	lua_chon = {}
-	if any(str((x or {}).get("ten") or "").strip() for x in goc or []):
-		from vagabond import ten_hang_ncc
+	from vagabond import ten_hang_ncc
 
+	# Món không ghi tên hàng cũng cần danh sách này: giá chung có thể là giá của hạng khác. Chỉ khi có
+	# tên gửi lên thì đọc hỏng mới dừng chốt, vì không đối chiếu được tên.
+	try:
 		lua_chon = ten_hang_ncc.lua_chon(sorted(so))
+	except Exception:
+		if any(str((x or {}).get("ten") or "").strip() for x in goc or []):
+			raise
+		frappe.log_error(frappe.get_traceback(), "gom_mua: tên hàng nhà cung cấp")
+		lua_chon = {}
 	phan_mon, loi = doc_phan_chot(goc, lua_chon, ncc_that)
 	if loi:
 		frappe.throw(loi)
@@ -742,7 +765,7 @@ def chot(ncc, dong, ncc_chon=None, cho=None):
 	for ma, ds_ in phan_mon.items():
 		cac = [(d["ten"], chia.get(d["ten"])) for d in dong if d["ma"] == ma]
 		for ten, i, sl in cat_phan(cac, [(i, p["sl"]) for i, p in enumerate(ds_)]):
-			theo_don.setdefault((ds_[i]["ncc"], kho_cua[ten]), []).append((ten, ds_[i]["hang"], sl))
+			theo_don.setdefault((ds_[i]["ncc"], kho_cua[ten]), []).append((ten, ds_[i]["hang"], sl, ds_[i]["gia"]))
 
 	nguoi, luc = frappe.session.user, now_datetime()
 	da_duyet = {d["ten"]: _dau_duyet(d.get("nguoi_duyet"), d.get("duyet_luc")) for d in dong}
@@ -758,7 +781,8 @@ def chot(ncc, dong, ncc_chon=None, cho=None):
 		# Nhà cung cấp của nhóm đứng trước, màn mở đơn đó sau khi chốt.
 		for n, kho in sorted(theo_don, key=lambda x: (x[0] != ncc_that, x)):
 			po = _lap_don(n, dong, chia, theo_don[(n, kho)], lua_chon,
-				{ma: v for (nha, ma), v in dan.items() if nha == n})
+				{ma: v for (nha, ma), v in dan.items() if nha == n},
+				[ma for ma, ds_ in phan_mon.items() if any(p["khong_ten"] and p["ncc"] == n for p in ds_)])
 			po.flags.ignore_permissions = True
 			po.insert()
 			cac_po.append(po)

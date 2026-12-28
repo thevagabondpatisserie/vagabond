@@ -515,7 +515,7 @@ def chay_het(im=1):
 	dat = hong = da_chay = 0
 	mat_diem_luu = False
 
-	for ten, ham in CA:
+	for ten, ham in clt.xep_ca(CA):
 		_LOI = []
 		da_chay += 1
 		sg_truoc = _doc_singles()

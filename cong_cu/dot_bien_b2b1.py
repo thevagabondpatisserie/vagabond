@@ -1,0 +1,46 @@
+"""Làm hỏng thử B2b.1 trong bộ nhớ, không sửa tệp sản phẩm.
+TZ=UTC PYTHONPATH=/tmp/chanreq:. python3 -B cong_cu/dot_bien_b2b1.py
+"""
+import ast
+from pathlib import Path
+from vagabond.khung.kiem_thu import nen
+nen.gia_lap()
+from vagabond.khung.kiem_thu import thu_quyen_b2b1 as t
+from vagabond import quyen_vao as q, chi_phi_242 as cp, bao_cao as bc
+from vagabond.khung import ds
+
+results=[]
+def thu(name, test):
+    try: test()
+    except (AssertionError,PermissionError,ValueError) as e:
+        results.append((name,True));print('BẮT',name,type(e).__name__)
+    else:
+        results.append((name,False));print('SÓT',name)
+
+
+def mutate(mod, function, old, new, name, test):
+    source=Path(mod.__file__).read_text()
+    node=next(n for n in ast.parse(source).body if isinstance(n,ast.FunctionDef) and n.name==function)
+    text='\n'.join(source.splitlines()[node.lineno-1:node.end_lineno])
+    assert old in text,(name,old)
+    saved=mod.__dict__.copy()
+    try:
+        exec(compile(text.replace(old,new,1),mod.__file__,'exec'),mod.__dict__)
+        thu(name,test)
+    finally:
+        mod.__dict__.clear();mod.__dict__.update(saved)
+
+mutate(q,'kiem_doc_o','return kiem_cu()','return None','1 mất cửa vai khi chưa bật',t.so_nen)
+mutate(q,'kiem_doc_o',"('luoc_do' in cs and ma_o not in cs['pham_vi'])",'False','2 thu ô ngoài ảnh chụp cũ',t.ban_cu)
+mutate(ds,'_khai_tao','if not (t["quyen"] & set(frappe.get_roles())):','if False:', '3 cờ tạo dựa vào quyền đọc',t.danh_muc)
+mutate(cp,'danh_sach','if set(frappe.get_roles()) & BN.QUYEN_XEM:','if True:', '4 đọc 242 ghi bù',t.khong_ghi_bu)
+mutate(ds,'chay','"DM:" + b["ma"]','"DM:DMDVT"', '5 đổi mã vượt ô danh mục',t.danh_muc)
+mutate(bc,'danh_sach',"kiem_doc_o('BCHUB', lambda: _kiem_quyen())",'pass', '5 danh sách làm lộ tổng doanh thu',t.bao_cao)
+mutate(ds,'dung','_cong_quyen(b)','pass', '6 mở lõi danh mục cho bộ chọn chung',t.dung_chung)
+thu('10 API mới chưa khai trong màn',lambda:t._kiem_ke({'VGB_B2B_THEM_API':'1'}))
+from vagabond import quyen_vao_thuan as qt, bo_ho_so
+mutate(qt,'pham_vi_su_co','sorted(PHAM_VI_SU_CO_B3A)','sorted(O_THU_DUOC)', 'sự cố khoá cả ô mới',t.su_co_co_dinh)
+mutate(bo_ho_so,'tai','kiem_doc_o("BCHUB", lambda: None)','pass','tải BC20 vượt ô',t.tep_bc20)
+mutate(q,'doc_chinh_sach_hieu_luc','ma_o is not None and ma_o not in scope','False','đọc thừa ảnh chụp ngoài đợt',t.dau_qua_cua)
+print('%d/%d đột biến bắt được' % (sum(ok for _,ok in results),len(results)))
+raise SystemExit(0 if all(ok for _,ok in results) else 1)

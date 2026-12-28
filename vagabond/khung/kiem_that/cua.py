@@ -201,6 +201,7 @@ from vagabond.khung.kiem_that import thu_moi_nhan_vien_741  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_goi_gdvh_914  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_chan_leo_quyen_946  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_phan_quyen_a_1113  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_quyen_hieu_luc  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_quyen_bo_phan_1128  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_moi_nv_onboard_750  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_thu_viec_702  # noqa: F401,E402
@@ -314,6 +315,7 @@ from vagabond.khung.kiem_that import thu_huy_don_1149  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_zalo_tro_ly_967  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_ho_so_khach_quay_989  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_ten_hang_ncc_991  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_sai_hang_1164  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_ma_trung_992  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_quy_tac_ma_1004  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_bao_bi_1013  # noqa: F401,E402
@@ -362,6 +364,8 @@ from vagabond.khung.kiem_that import thu_chat_1082  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_dem_ngay_vao_so_1085  # noqa: F401,E402
 # v1146 chưa đếm 10 món thì chưa Ra ca.
 from vagabond.khung.kiem_that import thu_dem_chan_ra_ca_1146  # noqa: F401,E402
+# v1163 việc trên hệ thống trước khi Ra ca.
+from vagabond.khung.kiem_that import thu_viec_he_thong_1163  # noqa: F401,E402
 # v1083 gộp mã bánh sỉ về mã bánh lẻ.
 from vagabond.khung.kiem_that import thu_gop_ma_si_1083  # noqa: F401,E402
 # v1091 nhận bánh và in tem hộp.
@@ -394,6 +398,8 @@ from vagabond.khung.kiem_that import thu_ma_ngung_ke_hoach_1133  # noqa: F401,E4
 from vagabond.khung.kiem_that import thu_may_ghi_sx_1134  # noqa: F401,E402
 # v1135 hộp Tết: phí giao từ 5 hộp qua đúng cửa tạo đơn, thẻ vị có hình, bản vá chạy thật.
 from vagabond.khung.kiem_that import thu_hop_tet_vi_phi_1135  # noqa: F401,E402
+# B2b.1 cửa đọc theo bảng cho Báo cáo, Danh mục.
+from vagabond.khung.kiem_that import thu_quyen_b2b1  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tin_giao_tu_gui_1136  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tin_giao_web_1141  # noqa: F401,E402
 # Xác nhận trước khi giao: lịch hỏi, khách bấm, hai màn cùng đọc một nguồn.
