@@ -281,18 +281,28 @@ def _gio_ve():
 
 	def thua(n, tu):
 		nhan.append(n)
-		return {k: LUC}
+		return moc_dem.lan_dem_thua(n, [x for x in dem if str(x[2])[:10] >= str(tu)[:10]])
 
-	def goi(tl, ngay_dat="2026-12-18"):
-		with patch.object(moc_dem, "dem_thua_gan_day", thua), patch.object(frappe, "get_all", lambda *a, **kk: [ngay_dat]), \
+	dem = [("A", "K", LUC, 3000)]
+
+	def goi(tl, ngay_dat="2026-12-18", dong=None):
+		ngay = {"PO1": ngay_dat, "PO2": "2026-12-21"}
+		with patch.object(moc_dem, "dem_thua_gan_day", thua), \
+				patch.object(frappe, "get_all", lambda *a, **kk: [D(name=p, transaction_date=n) for p, n in ngay.items() if p in kk["filters"]["name"][1]]), \
 				patch.object(nhan_hang, "nowdate", lambda: "2026-12-21"), patch.object(nhan_hang, "add_days", lambda a, b: "2026-12-14"):
-			return nhan_hang._gio_ve([(r, 2), (r, 1)], tl)
+			return nhan_hang._gio_ve(dong or [(r, 2), (r, 1)], tl)
 	hoi, luc = goi("hoi")
 	la("hỏi, chưa đặt giờ", (hoi["luc"], len(hoi["mon"]), luc), ("09:00 20/12", 1, None))
 	la("số nhận quy về đơn vị kho, cộng hai dòng", nhan, [{k: 3000.0}])
 	la("về trước: ghi trước lần đếm một phút", goi("truoc"), (None, LUC - datetime.timedelta(minutes=1)))
 	la("về sau, app cũ không gửi: ghi như thường", (goi("sau"), goi(None)), ((None, None), (None, None)))
 	la("đếm trước ngày đặt đơn thì dư vì lý do khác", goi("hoi", "2026-12-21"), (None, None))
+	b = D(r, item_code="B", item_name="Kem", purchase_order="PO2")
+	la("nhận gộp với món của đơn đặt sau lần đếm: vẫn hỏi món của đơn cũ", (goi("hoi", dong=[(r, 3), (b, 5)])[0] or {}).get("mon"), ["Bơ, kiểm kê 09:00 20/12 thấy dư"])
+	a2 = D(r, purchase_order="PO2")
+	la("cùng món ở hai đơn: so lần đếm với số của đơn cũ, không so với tổng", bool(goi("hoi", dong=[(r, 3), (a2, 30)])[0]), True)
+	dem.insert(0, ("A", "K", LUC - datetime.timedelta(days=3), 3000))
+	la("dư cả trước ngày đặt lẫn sau: lấy lần sau ngày đặt", (goi("hoi")[0] or {}).get("luc"), "09:00 20/12")
 
 
 @ca("v1172 app bản cũ ghi sổ phiếu huỷ có món đã kiểm kê: báo lỗi rõ, không im lặng trả câu hỏi")

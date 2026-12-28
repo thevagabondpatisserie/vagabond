@@ -637,13 +637,13 @@ async function scrXkCkNew() {
     }
     if (ycDc.length) {
       s += '<div style="font-size:14px;font-weight:700;color:#101828;margin:10px 0 6px">Yêu cầu điều chuyển chờ giao</div>' +
-        '<div style="display:flex;flex-wrap:wrap;gap:8px">' + (XK.moYc ? ycDc : ycDc.slice(0, 8)).map(function (x) {
+        '<div style="display:flex;flex-wrap:wrap;gap:8px">' + ycDc.filter(function (x, i) { return i < (ycDc.length > 8 ? 4 : 8) || x.name === XK.yc; }).map(function (x) {
           var on = XK.yc === x.name;
           return '<button type="button" data-ckyc="' + h(x.name) + '" aria-pressed="' + (on ? 'true' : 'false') + '" style="min-height:44px;padding:0 14px;border-radius:22px;' +
             'border:1px solid ' + (on ? '#0B7C93' : '#d0d5dd') + ';background:' + (on ? '#e6f8fb' : '#fff') + ';font:inherit;font-size:14px;font-weight:' + (on ? 800 : 600) + ';color:#344054">' +
             '#' + h(String(x.name).slice(-4)) + ' · cần ' + h(dmy(x.schedule_date).slice(0, 5)) + (x.so_mon ? (x.mot_phan ? ' · còn ' : ' · ') + x.so_mon + ' món' : '') + '</button>';
         }).join('') + '</div>' +
-        (ycDc.length > 8 && !XK.moYc ? '<button type="button" class="btn gh" data-ckycmo="1" style="margin-top:8px;min-height:44px;font-size:14px">Xem thêm ' + (ycDc.length - 8) + ' phiếu</button>' : '') +
+        (ycDc.length > 8 ? '<div style="margin-top:8px"><button type="button" class="btn gh" data-ckyctim="1" style="min-height:44px;font-size:14px">🔎 Tìm trong ' + ycDc.length + ' phiếu chờ giao</button></div>' : '') +
         '<div class="vfm">Quên chọn phiếu thì máy tự nối món trùng vào phiếu đang chờ trong 14 ngày.</div>';
     }
     if (gy && gy.hay_chuyen) {
@@ -731,6 +731,13 @@ async function scrXkCkNew() {
       toast(them ? 'Đã thêm ' + them + ' món hay chuyển, số để 0. Gõ số món cần chuyển.' : 'Các món hay chuyển đã có trong phiếu.', 4500);
     } catch (e) { busy(0); toast(errMsg(e) || 'Không tải được món hay chuyển.'); }
   }
+  async function timYcDc() {
+    var ten = await hoiChon('Chọn phiếu yêu cầu', 'Gõ số phiếu, ngày cần hoặc tên người xin.', ycDc.map(function (x) {
+      return { k: x.name, nhan: '#' + String(x.name).slice(-4) + ' · cần ' + dmy(x.schedule_date),
+        mo_ta: x.name + (x.nguoi ? ' · ' + x.nguoi : '') + (x.so_mon ? (x.mot_phan ? ' · còn ' : ' · ') + x.so_mon + ' món' : '') };
+    }), XK.yc);
+    if (ten && ten !== XK.yc) return napYcDc(ten);
+  }
   async function chonYcDc(ten) {
     if (XK.yc === ten) { XK.yc = ''; veLai(); return; }
     return napYcDc(ten);
@@ -771,7 +778,7 @@ async function scrXkCkNew() {
   body.onclick = function (e) {
     var t;
     if ((t = e.target.closest('[data-ckng]'))) { XK.ngayYc = t.getAttribute('data-ckng'); return veLai(); }
-    if (e.target.closest('[data-ckycmo]')) { XK.moYc = 1; return veLai(); }
+    if (e.target.closest('[data-ckyctim]')) return timYcDc();
     if ((t = e.target.closest('[data-ckyc]'))) return chonYcDc(t.getAttribute('data-ckyc'));
   };
 

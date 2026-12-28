@@ -4,6 +4,7 @@ thu lại; bấm lưu hai lần ra một phiếu; hàng đã kiểm kê không t
 Đơn vị xin, số đã giao (ordered_qty), nối vượt số xin và phiếu Stopped mở lại đều là hành vi của
 ERPNext, bản giả không trả lời được. Kho, mã, nhà cung cấp là bản ghi thử của ca.
 """
+import functools
 import json
 import time
 import uuid
@@ -20,6 +21,15 @@ from vagabond.khung.kiem_that.thu_kho_nhan_chuyen_838 import _goi, _pr_nhap
 from vagabond.khung.kiem_that.thu_ma_cap_so import _mon_thu
 from vagabond.khung.kiem_that.thu_nhan_du_1053 import _ncc, _nem
 from vagabond.khung.kiem_that.thu_tra_thieu_639 import _kho, _luu, _nhap, _ton
+
+
+def _giu_kho(ham):
+	"""Ô Kho phụ trách trên User chỉ có trên site thật. Trong ca, người chạy giữ mọi kho thử."""
+	@functools.wraps(ham)
+	def chay(*a, **k):
+		with patch.object(xuat_kho, "_kho_phu_trach", lambda *_a, **_k: frappe.get_all("Warehouse", filters={"warehouse_name": ["like", "KT639-%"]}, pluck="name")):
+			return ham(*a, **k)
+	return chay
 
 
 def _mon(he_so=0):
@@ -59,6 +69,7 @@ def _tt(mr):
 
 
 @ca("v1172 thật: xin 2 thùng (20 cái), kho giao 5 mà quên chọn phiếu: máy tự nối, còn thiếu 15 CÁI, phiếu vẫn ở danh sách soạn; giao đủ thì hết")
+@_giu_kho
 def _giao_mot_phan():
 	ct = cong_ty()
 	tong, bep, bep2 = _kho(ct, "TONG"), _kho(ct, "BEP"), _kho(ct, "BEP2")
@@ -90,6 +101,7 @@ def _giao_mot_phan():
 
 
 @ca("v1172 thật: kho nhận khai thiếu 4, máy lập phiếu trả thì phiếu xin chờ lại đúng 4; giao bù thì hết; huỷ phiếu giao bù thì chờ lại")
+@_giu_kho
 def _giao_bu():
 	ct = cong_ty()
 	tong, bep = _kho(ct, "TONG"), _kho(ct, "BEP")
@@ -98,7 +110,7 @@ def _giao_bu():
 	mr = _xin(ct, tong, bep, [(ma, 10, None, 1)])
 	g = _giao(tong, bep, [(ma, 10)])["name"]
 	la("giao đủ", _con(mr), {})
-	r = khong_nem("nhận 6", lambda: ndc.xac_nhan(g, json.dumps([{"ma": ma, "sl_nhan": 6, "dong": frappe.get_doc("Stock Entry", g).items[0].name}])))
+	r = khong_nem("nhận 6", lambda: ndc.xac_nhan(g, json.dumps([{"ma": ma, "nhan": 6}])))
 	if not r:
 		return
 	tra = frappe.db.get_value("Stock Entry", g, "vgb_phieu_tra_thieu")
@@ -111,12 +123,14 @@ def _giao_bu():
 	if not b:
 		return
 	la("giao bù xong hết chờ, kho nhận đủ 10", (_con(mr), _ton(ma, bep)), ({}, 10.0))
+	la("giao bù nằm trên dòng yêu cầu", flt(frappe.db.get_value("Material Request Item", {"parent": mr}, phieu_xin.O_SL_BU)), 4.0)
 	la("ERPNext vẫn giữ số đã giao bằng số xin", flt(frappe.db.get_value("Material Request Item", {"parent": mr}, "ordered_qty")), 10.0)
 	frappe.get_doc("Stock Entry", b["name"]).cancel()
 	la("huỷ phiếu giao bù: chờ lại 4", _con(mr), {ma: 4.0})
 
 
 @ca("v1172 thật: kho xuất hết hàng, chuyển phần thiếu sang xin kho khác: phiếu gốc giảm đúng phần đó và đóng; huỷ phiếu mới thì phiếu gốc mở lại")
+@_giu_kho
 def _kho_khac():
 	ct = cong_ty()
 	tong, lab, bep = _kho(ct, "TONG"), _kho(ct, "LAB"), _kho(ct, "BEP")
@@ -147,6 +161,7 @@ def _kho_khac():
 
 
 @ca("v1172 thật: thu lại, không giao: cần đúng người và có lý do; không ghi sổ kho; người ngoài không làm được; đã thu lại thì không thu lần hai")
+@_giu_kho
 def _thu_lai():
 	ct = cong_ty()
 	tong, bep = _kho(ct, "TONG"), _kho(ct, "BEP")
@@ -215,6 +230,8 @@ def _xuat_huy():
 @ca("v1172 thật: hàng về, kiểm kê đã thấy dư, rồi mới nhận trên máy: hỏi giờ về; về trước thì tồn đúng số đếm, về sau thì cộng thêm")
 def _gio_ve():
 	ct = cong_ty()
+	# Công ty chưa có dòng sổ kho nào thì ERPNext coi phiếu kiểm kê đầu tiên là số dư đầu kỳ.
+	_nhap(ct, _mon(), _kho(ct, "NEN"), 1)
 	for tra_loi, mong in (("truoc", 10.0), ("sau", 20.0)):
 		kho, ma = _kho(ct, "VE"), _mon()
 		pr = _pr_nhap(ct, _ncc(), ma, kho, 10)
@@ -248,6 +265,7 @@ def _tra_dong():
 	if not kq:
 		return
 	nen._DA_TAO.append(("Purchase Receipt", kq["name"]))
+	dung("ERPNext ghi đã trả lên phiếu nhập (tra_ncc._vua_co_nguoi_tra dựa vào ô này)", flt(frappe.db.get_value("Purchase Receipt", pr.name, "per_returned")) > 0)
 	t = frappe.get_doc("Purchase Receipt", kq["name"])
 	la("đúng dòng, đúng giá", [(x.purchase_receipt_item, flt(x.qty), flt(x.rate)) for x in t.items], [(d2, -2.0, 3000.0)])
 	la("tồn", _ton(ma, kho), 12.0)

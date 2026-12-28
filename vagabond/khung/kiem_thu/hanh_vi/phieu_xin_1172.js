@@ -83,11 +83,16 @@ async function mo(doi, hong) {
   b.chay('hoiChon = function () { return Promise.resolve("bo"); }');
   b.chay('dcxHoi(S.draft).then(function (v) { window.__v = v; })'); await cho();
   ra.bo = JSON.parse(JSON.stringify(b.chay('[window.__v, S.draft.items.map(function (i) { return i.item_code; })]')));
-  /* Màn lập phiếu chuyển: 11 phiếu chờ, 8 phiếu đầu rồi Xem thêm. */
+  /* Màn lập phiếu chuyển: 11 phiếu chờ thì 4 thẻ và bảng chọn có ô tìm đủ 11 phiếu. */
   const s3 = may(), m = appMoi(s3);
   m.chay('ckPhieuMoi("' + KX + '", "' + KN + '", ""); scrXkCkNew()'); await cho();
   const dem = () => m.g.document.body.querySelectorAll('[data-ckyc]').length;
-  const truoc = dem(); await m.bam('[data-ckycmo]'); await cho();
-  ra.xem_them = [truoc, dem()];
+  const truoc = dem(); await m.bam('[data-ckyctim]'); await cho();
+  const muc = [].slice.call(m.g.document.querySelectorAll('[data-hc]'));
+  const tim = [truoc, muc.length, !!m.g.document.querySelector('#hcTim')];
+  m.g.document.querySelectorAll('.x').forEach(function (n) { n.click(); }); await cho();
+  m.chay('hoiChon = function (t, mo, ds) { return Promise.resolve(ds[10].k); }'); await m.bam('[data-ckyctim]'); await cho();
+  ra.tim = tim.concat([(s3.cuoi('vagabond.xuat_kho.dong_cua_yeu_cau') || {}).name, dem(),
+    [].slice.call(m.g.document.body.querySelectorAll('[data-ckyc]')).filter(n => n.getAttribute('aria-pressed') === 'true').map(n => n.getAttribute('data-ckyc'))]);
   process.stdout.write(JSON.stringify(ra));
 })().catch(e => { process.stderr.write(String(e && e.stack || e)); process.exit(1); });

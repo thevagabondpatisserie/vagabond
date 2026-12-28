@@ -515,16 +515,19 @@ def _gio_ve(dong_nhan, gio_ve):
 		return None, None
 	from vagabond import moc_dem
 
-	nhan, ten = {}, {}
-	for r, sl in dong_nhan:
-		k = (r.item_code, r.warehouse)
+	# Hàng không về trước ngày đặt: lần đếm trước ngày đơn thì dư vì lý do khác. Nhận gộp nhiều đơn
+	# khác ngày thì xét riêng từng ngày đặt, đơn mới không che lần đếm của đơn cũ.
+	don_cua = [r.get("purchase_order") or (r.parent if r.doctype == "Purchase Order Item" else "") or "" for r, _sl in dong_nhan]
+	ngay_dat = {x.name: str(x.transaction_date) for x in frappe.get_all("Purchase Order", filters={"name": ["in", sorted(set(don_cua) - {""})]},
+		fields=["name", "transaction_date"], limit_page_length=0)} if any(don_cua) else {}
+	som, theo_ngay, ten, thua = str(add_days(nowdate(), -NGAY_HOI_GIO_VE)), {}, {}, {}
+	for (r, sl), don in zip(dong_nhan, don_cua):
+		k, nhan = (r.item_code, r.warehouse), theo_ngay.setdefault(max(som, ngay_dat.get(don, "")), {})
 		nhan[k] = nhan.get(k, 0) + flt(sl) * (flt(r.conversion_factor) or 1.0)
 		ten[k] = r.item_name or r.item_code
-	thua = moc_dem.dem_thua_gan_day(nhan, add_days(nowdate(), -NGAY_HOI_GIO_VE))
-	# Hàng không về trước ngày đặt: lần đếm trước ngày đơn thì dư vì lý do khác.
-	don = sorted({r.get("purchase_order") or (r.parent if r.doctype == "Purchase Order Item" else "") for r, _sl in dong_nhan} - {""})
-	dat = max([str(x) for x in frappe.get_all("Purchase Order", filters={"name": ["in", don]}, pluck="transaction_date")] or [""]) if don else ""
-	thua = {k: luc for k, luc in thua.items() if str(luc)[:10] >= dat}
+	for tu, nhan in theo_ngay.items():
+		for k, luc in moc_dem.dem_thua_gan_day(nhan, tu).items():
+			thua[k] = min(luc, thua.get(k, luc))
 	if not thua:
 		return None, None
 	if gio_ve == "truoc":

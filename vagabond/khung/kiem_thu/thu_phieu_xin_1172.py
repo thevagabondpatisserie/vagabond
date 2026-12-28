@@ -28,7 +28,7 @@ def _nem(ham):
 def _con():
 	for nhan, vao, mong in (("chưa giao", (20, 0), 20), ("giao 5", (20, 5), 15), ("giao đủ", (20, 20), 0), ("giao dư", (20, 25), 0),
 			("giao đủ, khai thiếu 4", (10, 10, 4), 4), ("đã giao bù 4", (10, 10, 4, 0, 4), 0), ("thu lại 6 sau khi giao 5", (20, 5, 0, 6), 9),
-			("thu lại hết", (20, 5, 0, 15), 0), ("300 Thùng ghi 300.000 cái, giao 200 cái", (300000, 200), 299800)):
+			("thu lại hết", (20, 5, 0, 15), 0), ("phiếu chuyển vừa huỷ, phiếu trả của nó còn đếm được", (10, 0, 4), 10), ("300 Thùng ghi 300.000 cái, giao 200 cái", (300000, 200), 299800)):
 		la(nhan, px.con_thieu(*vao), mong)
 
 
@@ -107,6 +107,54 @@ def _chon():
 	la("lần nào cũng đọc dưới khoá", set(hoi), {True})
 
 
+class _Dong(dict):
+	__getattr__ = dict.get
+
+
+@ca("v1172 hai người cùng giao bù: người chờ khoá đọc được phần người trước vừa giao, dù câu đọc thường còn thấy bản chụp cũ")
+def _bu_cung_luc():
+	"""Cơ sở dữ liệu giả theo REPEATABLE READ: câu thường thấy bản chụp cũ, câu for update thấy số mới nhất."""
+	def goi(bu_moi, dat_moi=10, tra=4, **k):
+		def sql(cau, *a, **kw):
+			moi = cau.rstrip().endswith("for update")
+			if "from `tabMaterial Request Item`" in cau:
+				dat = dat_moi if moi else 10
+				if "i.stock_qty > i.ordered_qty" in cau and dat >= 10 and "R" not in a[0]["tra"]:
+					return []
+				return [_Dong(ten="R", phieu="P", ma="A", xin=10, dat=dat, bo=0, bu=bu_moi if moi else 0, tt="Partially Received")]
+			if "vgb_tra_thieu_cua" in cau:
+				return [_Dong(ten="R", sl=tra)]
+			return []
+		with patch.object(px, "_co_o", lambda: True), patch.object(frappe, "db", types.SimpleNamespace(sql=sql)):
+			return [(d["ten"], d["con"]) for d in px.dong_con(phieu="P", **k)]
+	la("chưa ai giao bù", goi(0, khoa=True), [("R", 4.0)])
+	la("người trước vừa giao bù 4", goi(4, khoa=True), [])
+	la("xem màn thì đọc thường", goi(4), [("R", 4.0)])
+	la("phiếu chuyển đủ 10 vừa bị huỷ trong lúc chờ khoá: phiếu xin chờ lại 10", goi(0, dat_moi=0, tra=0, khoa=True), [("R", 10.0)])
+
+
+@ca("v1172 ghi sổ phiếu chuyển cộng phần giao bù lên đúng dòng yêu cầu, huỷ thì trừ; dòng thường không đụng")
+def _cong_bu():
+	def goi(tt, dong):
+		ghi = []
+		with patch.object(frappe, "db", types.SimpleNamespace(sql=lambda c, a=None, **k: ghi.append(a))):
+			px.khi_ghi_so_chuyen(_Dong(docstatus=tt, items=dong))
+		return ghi
+	dong = [{px.O_BU: "R2", "transfer_qty": 1}, {px.O_BU: "R1", "transfer_qty": 3}, {"transfer_qty": 9}, {px.O_BU: "R1", "transfer_qty": 1}]
+	la("ghi sổ", goi(1, dong), [(4.0, "R1"), (1.0, "R2")])
+	la("huỷ", goi(2, dong), [(-4.0, "R1"), (-1.0, "R2")])
+	la("phiếu thường", goi(1, [{"transfer_qty": 9}]), [])
+
+
+@ca("v1172 trả nhà cung cấp: phiếu nhập đọc dưới khoá khác bản đã thấy thì báo mở lại, giống thì ghi tiếp")
+def _tra_cung_luc():
+	from vagabond import tra_ncc
+	for nhan, moi, mong in (("không ai đụng", ("2026-12-28 10:00:00", 0), False), ("vừa có phiếu trả", ("2026-12-28 10:00:00", 20), True),
+			("vừa có người sửa", ("2026-12-28 10:00:05", 0), True)):
+		with patch.object(frappe, "db", types.SimpleNamespace(get_value=lambda *a, **k: _Dong(modified="2026-12-28 10:00:00", per_returned=0))):
+			la(nhan, tra_ncc._vua_co_nguoi_tra(_Dong(name="PN", modified=moi[0], per_returned=moi[1])), mong)
+
+
 @ca("v1172 một nguồn: không nơi nào khác tự lấy số xin trừ số đã giao của yêu cầu điều chuyển")
 def _mot_nguon():
 	goi = {"kho_san_xuat.py", "ton_toi_thieu.py", "tu_chuyen_nvl.py", "viec_can_lam.py", "viec_he_thong.py", "xuat_kho.py"}
@@ -150,4 +198,5 @@ def _soan():
 	la("nhắc", k["nhac"], [True] * 4)
 	la("đổi về đơn vị kho giữ số đã gõ", k["doi_dvt"], ["Cái", 300, 1])
 	la("bỏ món đã xin, món khác còn", k["bo"], [True, ["B"]])
-	la("xem thêm phiếu", k["xem_them"], [8, 11])
+	la("4 thẻ, còn lại tìm trong bảng có ô tìm đủ 11 phiếu", k["tim"][:3], [4, 11, True])
+	la("chọn phiếu ngoài 4 thẻ: nạp đúng phiếu, phiếu đang chọn hiện thêm một thẻ", k["tim"][3:], ["YC-10", 5, ["YC-10"]])

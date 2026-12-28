@@ -408,7 +408,7 @@ Chuyển hàng từ kho này sang kho khác. Phiếu ghi sổ ngay.
 **Các bước**
 1. Mở Xuất điều chuyển, bấm nút +.
 2. Chạm ô Kho xuất và ô Kho nhận để chọn kho (máy nhớ lựa chọn lần trước).
-3. Dùng khối Điền nhanh nếu có (xem mục "Điền nhanh phiếu điều chuyển"), hoặc chạm chip một phiếu ở "Yêu cầu điều chuyển chờ giao".
+3. Dùng khối Điền nhanh nếu có (xem mục "Điền nhanh phiếu điều chuyển"), hoặc chạm chip một phiếu ở "Yêu cầu điều chuyển chờ giao". Nhiều phiếu thì bấm nút Tìm.
 4. Bấm [[+ Thêm hàng]] cho món ngoài phần điền sẵn, chọn món (chỉ hiện mã còn tồn ở kho xuất), sửa số lượng.
 5. Ghi chú nếu cần, bấm [[Ghi sổ phiếu chuyển]].
 
@@ -429,7 +429,7 @@ Chuyển hàng từ kho này sang kho khác. Phiếu ghi sổ ngay.
 - Quên chọn phiếu xin thì máy tự nối phiếu đang chờ trong 14 ngày.
 - Không đủ cho mọi nơi: máy chia nơi cần sớm trước. Số xin nghi nhầm đơn vị để 0.
 - Đổi kho xuất thì phải chọn lại hàng.
-- Phiếu không sinh vận đơn, không hiện ở màn Đơn hàng của Sales.
+- Phiếu không sinh vận đơn.
 
 ## Xuất huỷ hàng hỏng, hết hạn
 Từ khoá: xuất huỷ, huỷ hàng, bỏ hàng, hàng hỏng, hàng hết hạn, hàng vỡ, bánh trưng bày hết ngày, thất thoát, write off, scrap, material issue, PXD

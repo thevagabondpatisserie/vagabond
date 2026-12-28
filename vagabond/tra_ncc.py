@@ -270,14 +270,22 @@ def _dong_goc(doc):
 	return [{"dong": d.name, "ma": d.item_code, "sl": flt(d.qty), "he_so": flt(d.conversion_factor) or 1.0} for d in doc.items]
 
 
-def _con_cua_phieu(doc, khoa=False):
-	"""Còn trả được của từng dòng. `khoa`: đọc bản mới nhất sau khi đã khoá phiếu nhập, để hai
-	người cùng trả một phiếu không cùng thấy số cũ."""
+def _vua_co_nguoi_tra(doc):
+	"""Phiếu nhập đọc dưới khoá khác bản lượt này đã thấy: có người vừa trả hàng trong lúc chờ khoá.
+
+	ERPNext ghi `per_returned` lên phiếu nhập mỗi khi ghi sổ, huỷ phiếu trả. So ở đây thay vì khoá các
+	phiếu trả: `return_against` không có chỉ mục dùng được, khoá theo ô đó là khoá mọi phiếu nhập."""
+	cu = frappe.db.get_value("Purchase Receipt", doc.name, ["modified", "per_returned"], as_dict=True)
+	return str(cu.modified) != str(doc.modified) or abs(flt(cu.per_returned) - flt(doc.get("per_returned"))) > 1e-9
+
+
+def _con_cua_phieu(doc):
+	"""Còn trả được của từng dòng phiếu nhập."""
 	tra = frappe.db.sql("""select i.purchase_receipt_item as goc, i.item_code as ma,
 			ifnull(nullif(i.stock_qty, 0), i.qty * ifnull(nullif(i.conversion_factor, 0), 1)) as sl_kho
 		from `tabPurchase Receipt Item` i join `tabPurchase Receipt` p on p.name = i.parent
 		where p.return_against = %(p)s and p.docstatus = 1 and p.is_return = 1
-		order by p.creation, i.idx""" + (" lock in share mode" if khoa else ""), {"p": doc.name}, as_dict=True)
+		order by p.creation, i.idx""", {"p": doc.name}, as_dict=True)
 	return con_theo_dong(_dong_goc(doc), tra)
 
 
@@ -350,7 +358,9 @@ def luu(phieu=None, ly_do=None, ghi_chu=None, dong=None, anh=None):
 		frappe.throw("Phiếu nhập gốc phải là phiếu đã ghi sổ và không phải phiếu trả.")
 
 	dong_goc = {d.name: d for d in goc.items}
-	sach, loi = loc_dong_tra(dong, _con_cua_phieu(goc, khoa=True), _dong_goc(goc))
+	if _vua_co_nguoi_tra(goc):
+		frappe.throw("Phiếu nhập này vừa có người trả hàng hoặc sửa. Mở lại phiếu để lấy số mới nhất rồi nhập lại.")
+	sach, loi = loc_dong_tra(dong, _con_cua_phieu(goc), _dong_goc(goc))
 	if loi:
 		frappe.throw(
 			"Số trả vượt quá số còn trả được: %s. Mở lại phiếu để lấy số mới nhất "

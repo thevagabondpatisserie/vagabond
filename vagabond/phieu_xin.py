@@ -11,7 +11,8 @@ Thùng), nơi bỏ sót phiếu đã giao một phần, nơi chỉ đọc 30 phi
 - phần đã giao thật = ordered_qty của ERPNext trừ phần bên nhận khai thiếu mà máy đã lập phiếu
   trả ghi sổ. Không sửa ordered_qty: phiếu trả bị huỷ thì số tự đúng lại;
 - phần đã giao bù: ERPNext không cho nối quá số xin, nên hàng giao lại cho phần từng khai thiếu
-  được nhớ ở ô `vgb_giao_bu_cho` của dòng phiếu chuyển thay vì ô nối của lõi;
+  được nhớ ở ô `vgb_giao_bu_cho` của dòng phiếu chuyển thay vì ô nối của lõi, và cộng vào ô
+  `vgb_sl_bu` của chính dòng yêu cầu lúc ghi sổ, huỷ (khi_ghi_so_chuyen);
 - phần thôi không cần: người xin thu lại, Kho báo không giao, hoặc đã chuyển sang xin kho khác.
 
 Đóng phiếu, thu lại, báo không giao không ghi sổ kho. Chỉ nhắc, không chặn người đang giao hàng.
@@ -25,7 +26,7 @@ from frappe.utils import add_days, cint, flt, getdate, nowdate
 EPS = 0.0005
 TT_CON = ("Pending", "Partially Ordered", "Partially Received")
 O_BO, O_LY_DO, O_TU = "vgb_sl_bo", "vgb_ly_do_bo", "vgb_chuyen_tu"
-O_BU = "vgb_giao_bu_cho"
+O_BU, O_SL_BU = "vgb_giao_bu_cho", "vgb_sl_bu"
 # Trước ngày này máy còn gom số nhận theo mã hàng nên có phiếu trả lập nhầm (chữa ở v1171): không tính.
 TRA_TU = "2026-12-28"
 NGAY_TU_NOI = 14      # phiếu cũ hơn thì máy không tự nối, người giao vẫn chọn tay được
@@ -42,6 +43,9 @@ TRUONG_MOI = {
 			"read_only": 1, "allow_on_submit": 1, "no_copy": 1, "print_hide": 1},
 		{"fieldname": O_TU, "label": "Chuyển từ dòng yêu cầu", "fieldtype": "Data", "insert_after": O_LY_DO,
 			"read_only": 1, "no_copy": 1, "print_hide": 1, "search_index": 1},
+		{"fieldname": O_SL_BU, "label": "Đã giao bù", "fieldtype": "Float", "insert_after": O_TU,
+			"read_only": 1, "allow_on_submit": 1, "no_copy": 1, "print_hide": 1,
+			"description": "Theo đơn vị kho: hàng giao lại cho phần kho nhận từng khai thiếu. Máy tự cộng khi phiếu chuyển ghi sổ."},
 	],
 	"Stock Entry Detail": [
 		{"fieldname": O_BU, "label": "Giao bù cho dòng yêu cầu", "fieldtype": "Data", "insert_after": "material_request_item",
@@ -54,8 +58,9 @@ TRUONG_MOI = {
 # ------------------------------------------------------------------ THUẦN
 
 def con_thieu(xin, da_dat, da_tra=0, bo=0, bu=0):
-	"""Còn phải giao, theo đơn vị kho. Kho giao dư, bên nhận trả lại phần dư thì vẫn là 0, không âm."""
-	con = flt(xin) - (flt(da_dat) - flt(da_tra)) - flt(bu) - flt(bo)
+	"""Còn phải giao, theo đơn vị kho. Kho giao dư, bên nhận trả lại phần dư thì vẫn là 0, không âm.
+	Phiếu chuyển vừa bị huỷ mà phiếu trả của nó còn đếm được thì không cộng quá số xin."""
+	con = flt(xin) - max(0.0, flt(da_dat) - flt(da_tra)) - flt(bu) - flt(bo)
 	return round(con, 6) if con > EPS else 0.0
 
 
@@ -113,19 +118,26 @@ def _da_tra(ten):
 		where t.docstatus = 1 and t.vgb_tra_thieu_cua is not null and t.vgb_tra_thieu_cua != '' and t.creation >= %(tu)s and d.docstatus = 1""", ten)
 
 
-def _da_bu(ten):
-	"""{dòng phiếu xin: phần đã giao lại cho chỗ từng khai thiếu}."""
-	if not ten:
-		return {}
-	return {r[0]: flt(r[1]) for r in frappe.db.sql("""select vgb_giao_bu_cho, sum(transfer_qty) from `tabStock Entry Detail`
-		where vgb_giao_bu_cho in %s and docstatus = 1 group by vgb_giao_bu_cho""", (tuple(ten),))}
+def khi_ghi_so_chuyen(doc, method=None):
+	"""Hook Stock Entry on_submit, on_cancel: cộng, trừ phần giao bù ngay trên dòng yêu cầu.
+
+	Số nằm trên chính dòng mà dong_con khoá, nên hai người cùng giao bù thì người sau đọc được số người
+	trước vừa ghi. Cộng lại từ các phiếu chuyển thì không: câu đọc thường sau khoá vẫn thấy bản chụp cũ."""
+	dau = -1 if cint(doc.docstatus) == 2 else 1
+	gom = {}
+	for d in doc.get("items") or []:
+		if d.get(O_BU):
+			gom[d.get(O_BU)] = gom.get(d.get(O_BU), 0.0) + flt(d.get("transfer_qty"))
+	for ten, sl in sorted(gom.items()):
+		frappe.db.sql("update `tabMaterial Request Item` set {0} = greatest(0, ifnull({0}, 0) + %s) where name = %s".format(O_SL_BU), (dau * sl, ten))
 
 
 def dong_con(kho_xuat=None, kho_nhan=None, cac_ma=None, phieu=None, tu_ngay=None, khoa=False, du=False, nguoi=None):
 	"""Các dòng yêu cầu điều chuyển còn phải giao. MỘT nguồn cho mọi nơi hỏi "đang chờ bao nhiêu".
 
 	kho_xuat, kho_nhan, cac_ma, phieu: một giá trị hay nhiều; tu_ngay: chỉ phiếu lập từ ngày đó.
-	khoa: khoá phiếu theo tên tăng dần rồi tới dòng, đọc lại số sau khoá. du: trả cả dòng đã đủ."""
+	khoa: khoá phiếu theo tên tăng dần rồi tới dòng, đọc lại số sau khoá, mọi số trên dòng (đã giao, giao bù, thôi giao)
+	là số mới nhất. du: trả cả dòng đã đủ."""
 	def nhieu(v):
 		return tuple(sorted({v} if isinstance(v, str) else set(v)))
 	loc, gt = ["m.docstatus = 1", "m.material_request_type = 'Material Transfer'", "m.status not in ('Stopped', 'Cancelled')"], {}
@@ -141,20 +153,21 @@ def dong_con(kho_xuat=None, kho_nhan=None, cac_ma=None, phieu=None, tu_ngay=None
 	if tu_ngay:
 		loc.append("m.transaction_date >= %(ngay)s")
 		gt["ngay"] = str(tu_ngay)
+	hep = []
 	if du:
 		loc[2] = "m.status != 'Cancelled'"
-	else:
-		tra = _da_tra(None)
-		loc.append("(i.stock_qty > i.ordered_qty or i.name in %(tra)s)")
-		gt["tra"] = tuple(tra) or ("",)
+	elif not khoa or phieu is None:
+		# Chỉ để tìm phiếu cho nhanh. Đọc sau khoá thì lấy mọi dòng: đủ hay thiếu xét lại bằng số mới.
+		hep = ["(i.stock_qty > i.ordered_qty or i.name in %(tra)s)"]
+		gt["tra"] = tuple(_da_tra(None)) or ("",)
 	mau = """select i.name as ten, i.parent as phieu, i.item_code as ma, i.item_name as ten_mon, i.stock_uom as dvt, i.uom as dvt_xin,
-			i.qty as sl_xin, i.conversion_factor as he_so, i.stock_qty as xin, i.ordered_qty as dat, %s as bo, %s as ly_do,
+			i.qty as sl_xin, i.conversion_factor as he_so, i.stock_qty as xin, i.ordered_qty as dat, %s as bo, %s as ly_do, %s as bu,
 			coalesce(nullif(i.from_warehouse, ''), m.set_from_warehouse) as kho_xuat, coalesce(nullif(i.warehouse, ''), m.set_warehouse) as kho_nhan,
 			m.transaction_date as lap, m.creation as luc, coalesce(i.schedule_date, m.schedule_date) as can_ngay, m.owner as nguoi, m.status as tt,
 			ifnull(m.vgb_may_soan, 0) as may, i.idx as stt
 		from `tabMaterial Request Item` i join `tabMaterial Request` m on m.name = i.parent where %s order by m.creation, m.name, i.idx"""
-	co = ("ifnull(i.%s, 0)" % O_BO, "i.%s" % O_LY_DO) if _co_o() else ("0", "''")
-	cau = mau % (co + (" and ".join(loc),))
+	co = ("ifnull(i.%s, 0)" % O_BO, "i.%s" % O_LY_DO, "ifnull(i.%s, 0)" % O_SL_BU) if _co_o() else ("0", "''", "0")
+	cau = mau % (co + (" and ".join(loc + hep),))
 	if khoa:
 		ds = sorted({r.phieu for r in frappe.db.sql(cau, gt, as_dict=True)})
 		if not ds:
@@ -164,12 +177,11 @@ def dong_con(kho_xuat=None, kho_nhan=None, cac_ma=None, phieu=None, tu_ngay=None
 		gt["khoa"] = tuple(ds)
 		cau = mau % (co + (" and ".join(loc),)) + " for update"
 	rows = frappe.db.sql(cau, gt, as_dict=True)
-	ten = [r.ten for r in rows]
-	tra, bu = _da_tra(ten), _da_bu(ten)
+	tra = _da_tra([r.ten for r in rows])
 	ra = []
 	for r in rows:
-		r["da_giao"] = max(0.0, flt(r.dat) - tra.get(r.ten, 0.0) + bu.get(r.ten, 0.0))
-		r["con"] = 0.0 if r.tt == "Stopped" else con_thieu(r.xin, r.dat, tra.get(r.ten, 0.0), r.bo, bu.get(r.ten, 0.0))
+		r["da_giao"] = max(0.0, flt(r.dat) - tra.get(r.ten, 0.0) + flt(r.bu))
+		r["con"] = 0.0 if r.tt == "Stopped" else con_thieu(r.xin, r.dat, tra.get(r.ten, 0.0), r.bo, r.bu)
 		if du or r["con"] > EPS:
 			ra.append(r)
 	return ra
@@ -375,7 +387,7 @@ def _ghi_bo(name, chon, ly_do):
 			O_LY_DO: ((cu + "\n") if cu else "") + "%s: %g %s" % (ly_do, sl, d["dvt"])})
 	doc = frappe.get_doc("Material Request", name)
 	doc.add_comment("Comment", "%s: %s." % (ly_do, ", ".join("%s %g %s" % (d["ten_mon"] or d["ma"], sl, d["dvt"]) for d, sl in chon)))
-	if not dong_con(phieu=name) and doc.status in TT_CON:
+	if not dong_con(phieu=name, khoa=True) and doc.status in TT_CON:
 		doc.flags.ignore_permissions = True
 		doc.update_status("Stopped")
 		return 1

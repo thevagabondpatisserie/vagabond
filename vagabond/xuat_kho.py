@@ -633,7 +633,7 @@ def yeu_cau_cho_chuyen(kho_xuat=None):
 
 	ds = sorted(phieu_xin.gom_phieu(phieu_xin.dong_con(kho_xuat=kho_xuat or None)).values(), key=lambda p: (p["lap"], p["name"]), reverse=True)
 	return [{"name": p["name"], "transaction_date": p["lap"], "schedule_date": p["can_ngay"], "set_warehouse": p["kho_nhan"],
-		"so_mon": p["so_mon"], "mot_phan": p["mot_phan"]} for p in ds]
+		"so_mon": p["so_mon"], "mot_phan": p["mot_phan"], "nguoi": frappe.utils.get_fullname(p["nguoi"]) or ""} for p in ds]
 
 
 @frappe.whitelist()
