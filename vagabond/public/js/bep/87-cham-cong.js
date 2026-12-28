@@ -762,9 +762,18 @@ function ccMoManHt(mo) {
   if (mo.loai === 'don_mua_ds') return go(scrDonMua);
   if (mo.loai === 'nhan_hang') return go(mo.ma ? function () { return scrNhanDcXacNhan(mo.ma); } : scrHangVeKho);
   if (!mo.ma && mo.loai === 'nhap_kho') return go(scrRecvList);
-  if (!mo.ma && mo.loai === 'xuat_kho') return go(scrXkHuyList);
+  if (!mo.ma && mo.loai === 'xuat_kho') return (mo.ds || []).length ? ccChonPhieuXuat(mo.ds) : go(scrXkHuyList);
   if (!mo.ma && mo.loai === 'chuyen_kho') return go(function () { return scrMRList(typeOf('Material Transfer')); });
   return vclMo(mo);
+}
+/* Còn nhiều phiếu nháp: chọn đúng phiếu trong số máy đang đếm. Phiếu huỷ và phiếu chuyển nằm ở hai danh sách khác nhau nên
+   mở một danh sách là sót (Codex #1161). */
+async function ccChonPhieuXuat(ds) {
+  var k = await hoiChon('Chọn phiếu còn nháp', 'Mở từng phiếu để ghi sổ hoặc bỏ phiếu.', ds.map(function (x, i) {
+    return { k: String(i), nhan: x.ten + ' ' + x.ma, mo_ta: (x.ngay ? 'Ngày ' + dmy(x.ngay) : '') + (x.toi ? ' · tới ' + shortWh(x.toi) : '') };
+  }));
+  if (k == null || k === '') return;
+  vclMo({ loai: 'xuat_kho', ma: ds[+k].ma });
 }
 function ccMoViecHt(v) {
   if (v.k === 'xong') return toast('Máy đã kiểm: việc này xong rồi.', 3000);

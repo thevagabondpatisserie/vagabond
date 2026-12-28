@@ -75,6 +75,13 @@ ca('việc nhắc bấm là mở thẳng màn, đúng màn của từng loại, 
     [{ loai: 'gom_mua' }, 'vcl gom_mua '], [{ loai: 'don_mua', ma: 'D1' }, 'vcl don_mua D1']]
     .forEach(function (x) { var c = chay(x[0]); dung(JSON.stringify(x[0]) + ' ra ' + c, c === x[1]); });
 });
+function chonPhieu(chon) {
+  var g = ve([dong('xuat_nhap', 'chua', 0, { loai: 'xuat_kho', ma: '', ds: [{ ma: 'X1', ten: 'Xuất kho', ngay: '2026-12-29', toi: '' }, { ma: 'X2', ten: 'Chuyển kho', ngay: '2026-12-29', toi: 'Kho D1 - KT' }] })], 0), x = { mo: [], g: g };
+  g.dmy = String; g.shortWh = function (k) { return k.split(' - ')[0]; }; g.scrXkHuyList = 'DS';
+  g.hoiChon = function (t, m, ds) { x.ds = ds; return Promise.resolve(chon); }; g.vclMo = function (o) { x.mo.push(o.loai + ' ' + o.ma); };
+  g.ccMoViec('ht:xuat_nhap');
+  return x;
+}
 function hop(k) {
   var g = ve([dong('nhan_hang', k, 1)], k === 'chua' ? 1 : 0), x = { than: '', dong: 0, gui: [], g: g };
   x.box = {}; g.hopKhung = function (t, th) { x.than = th; return { box: x.box, ov: {}, dong: function () { x.dong++; } }; };
@@ -106,8 +113,13 @@ ca('màn cài đặt: mỗi việc một hàng chip, việc nhắc không có ch
 });
 (async function () {
   var x = hop('chua'); x.bam('khong');
+  var p = chonPhieu('1'), p0 = chonPhieu(null);
   await new Promise(function (r) { setTimeout(r, 20); });
   ca('Không làm được gửi đúng việc và lý do', function () { dung(JSON.stringify(x.gui), JSON.stringify(x.gui) === '[["vagabond.cong_viec.danh_dau",{"ma":"ht:nhan_hang","viec":"khong","ly_do":"Máy treo"}]]'); });
+  ca('còn nhiều phiếu xuất nháp: chọn trong đúng các phiếu máy đếm, kể cả phiếu chuyển kho; bấm Thôi thì không mở gì', function () {
+    dung(JSON.stringify(p.ds), p.ds.length === 2 && p.ds[1].nhan === 'Chuyển kho X2' && p.ds[1].mo_ta.indexOf('tới Kho D1') >= 0);
+    dung('mở đúng phiếu ' + p.mo, p.mo.join() === 'xuat_kho X2' && !p.g.ra.go.length && !p0.mo.length && !p0.g.ra.go.length);
+  });
   console.log(ket.dat + ' dat, ' + ket.hong + ' hong');
   process.exit(ket.hong ? 1 : 0);
 })();

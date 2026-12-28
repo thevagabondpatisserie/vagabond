@@ -180,6 +180,14 @@ def _da_ghi_hai_ca():
 	la("đọc cả hai ca", (hoi, x["nhan_hang"].name, x["giao_hang"].name), ([["in", ["LC-1", "LC-2"]]], "V2", "V3"))
 
 
+@ca("v1163 (Codex #1161): báo Không làm được giữa ca chưa phải kết quả cuối; ghi xong thì là đã chốt")
+def _chot():
+	sau = NAY + " 17:00:00"
+	bao = {"trang_thai": cv.KHONG, "luc_xong": BG, "han_den": BG}
+	la("chưa có, mới báo, đã ghi, việc khác đã ghi", [ht.da_chot(x) for x in ({}, {"a": bao}, {"a": dict(bao, han_den=sau)}, {"a": bao, "b": {"trang_thai": cv.CHUA, "han_den": sau}})],
+		[False, False, True, True])
+
+
 @ca("v1163: điểm lúc Ra ca: xong 10, còn sót 0, xử lý xong trong 24 giờ là Xong muộn 5; không tự bấm Đã xong được")
 def _diem():
 	sau = NAY + " 15:00:00"
