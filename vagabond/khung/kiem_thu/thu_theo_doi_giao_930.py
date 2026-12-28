@@ -184,8 +184,8 @@ def _xung():
 		c = TT.dien(m[7], TT.MAU_THU)
 		dung("tin %s không có anh/chị" % m[0], "anh/chị" not in c.lower())
 	ma = [m[0] for m in TT.MAU]
-	dung("có tin Bánh đã rời tiệm và Bánh sắp tới", "dang_giao" in ma and "sap_toi" in ma)
-	la("Bánh đã rời tiệm bắt buộc link", TT.mau("dang_giao")[5], ("[Link theo dõi]",))
+	dung("có tin Đã phân công giao và Bánh sắp tới", "dang_giao" in ma and "sap_toi" in ma)
+	la("Đã phân công giao bắt buộc link", TT.mau("dang_giao")[5], ("[Link theo dõi]",))
 	dung("Đã giao xong dùng được link", "[Link theo dõi]" in TT.mau("giao_xong")[6])
 	dung("chữ mẫu không gọi shipper", all("shipper" not in m[7].lower() for m in TT.MAU))
 

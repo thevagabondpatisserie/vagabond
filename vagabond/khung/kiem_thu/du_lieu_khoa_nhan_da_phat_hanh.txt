@@ -156,7 +156,6 @@ blog_trong_bai
 blog_xem_dat
 blog_xem_them
 blog_y_chinh
-bn1145_cau
 bn1145_cho_xn
 bn1145_cho_xn_mo
 bn1145_ck

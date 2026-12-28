@@ -17,8 +17,23 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 Mới: Khách mở link form là vào trang đặt bánh như trên web, bánh Sales chọn sẵn. Khách gửi xong, Sales bấm Xác nhận đơn thì khách mới được mời thanh toán. | Chat tư vấn khách: gửi form đặt bánh để khách tự điền
 Việc Sales / Quầy: Chọn bánh ở thẻ Tạo đơn trước khi bấm Gửi form. Thấy đơn Tạm do khách gửi thì kiểm lại rồi bấm Xác nhận đơn. | Chat tư vấn khách: gửi form đặt bánh để khách tự điền
 
-## v1138
+## v1141
+- Web đặt bánh: tin Zalo kèm link giao hàng cho khách
+Mới: Đơn đặt trên web phân công giao xong thì người đặt tự nhận tin Zalo có nút Theo dõi đơn hàng. Chạy sau khi Zalo duyệt mẫu và mã mẫu được khai trong Cài đặt. | Web đặt bánh: tin Zalo kèm link giao hàng cho khách
+
+## v1140
 - Không đổi thao tác: link form đặt bánh Sales gửi khách (dạng ngắn /dat-banh/...) mở được, trước đây trang báo "Link đặt bánh này không đúng".
+
+## v1139
+- Chat tư vấn khách: link giao hàng và tin bánh sẵn sàng tự gửi
+Sửa: Đơn lên từ chat phân công xong là khách tự nhận link giao hàng, kể cả đơn đi BE, Grab, Lalamove. Không chờ nhân viên giao hàng bấm nút. | Chat tư vấn khách: link giao hàng và tin bánh sẵn sàng tự gửi
+Sửa: Đơn khách tự lấy đã gắn điểm lấy thì tới khung giờ nhận khách tự nhận tin Bánh sẵn sàng. | Chat tư vấn khách: link giao hàng và tin bánh sẵn sàng tự gửi
+Việc Sales / Quầy: Lên đơn từ Chat tư vấn khách thì khách mới nhận đủ tin. Bánh khách tự lấy bị trễ thì gỡ điểm lấy trước khung giờ nhận. | Chat tư vấn khách: link giao hàng và tin bánh sẵn sàng tự gửi
+
+## v1138
+- Nhận bánh và in tem hộp bánh
+- Khai máy in tem hộp bánh
+Mới: Màn Nhận bánh: gõ số tem ngay trên dòng món, có dòng báo máy in tem đã sẵn sàng chưa. | Nhận bánh và in tem hộp bánh
 
 ## v1137
 - Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy

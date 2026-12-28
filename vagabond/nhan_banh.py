@@ -367,15 +367,29 @@ def _han_mon(cac_ma):
 	}
 
 
+def noi_khac(ma, cac_diem, cac_may):
+	"""Máy in tem của những điểm nhận khác: [{kho, manh tên máy}]. THUẦN.
+
+	Màn dùng để nhận ra máy tính đang nối máy của điểm nào, rồi mời đổi sang đúng điểm đó.
+	"""
+	kho = {d["ma"]: d.get("kho_tang") for d in cac_diem if d.get("kho_tang") and d["ma"] != ma}
+	return [{"kho": kho[m["diem"]], "manh": m["qz"].strip()} for m in cac_may
+		if m.get("bat") and m.get("diem") in kho and "tem" in (m.get("vai_tro") or []) and (m.get("qz") or "").strip()]
+
+
 def _noi_in(kho):
 	"""Điểm bán, khổ tem và máy in tem của kho nhận này."""
 	from vagabond import diem_ban, may_in
 
-	ma = next((d["ma"] for d in diem_ban.ds() if d.get("kho_tang") == kho), "")
+	cac_diem = diem_ban.ds()
+	ma = next((d["ma"] for d in cac_diem if d.get("kho_tang") == kho), "")
+	may = may_in.tuyen_qz(ma).get("tem") or []
 	return {
 		"diem": ma,
+		"may_tem": may[0] if may else "",
 		"kho_tem": may_in.kho_theo_vai_tro(ma)["tem"],
-		"co_may": 1 if may_in.tuyen_qz(ma).get("tem") else 0,
+		"co_may": 1 if may else 0,
+		"noi_khac": noi_khac(ma, cac_diem, may_in.ds()),
 	}
 
 

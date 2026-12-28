@@ -433,6 +433,7 @@ await ca('v1146 đơn khách lên qua form: chờ Sales xác nhận thì không 
   const c1 = chu(b.goc);
   dung('nói chờ xác nhận, có số tiền', chu(theoId(b.goc, 'bn-tt')).includes('CHỜ XÁC NHẬN ĐƠN') && c1.includes('936.000 đ') && c1.includes('chưa cần thanh toán'));
   dung('không hứa xác nhận sau khi trả', !c1.includes('xác nhận sau khi quý khách thanh toán') && !c1.includes('Chuyển khoản'));
+  dung('bỏ hẳn câu dưới tiến trình (anh Việt 28/12)', !c1.includes('đặt lại') && tim(b.goc, n => n.props && n.props.class === 'bn-cau').length === 0);
   la('không có đường trả', ['nut-the', 'nut-chep', 'bn-qr', 'bn-cach'].map(i => !!theoId(b.goc, i)), [false, false, false, false]);
   la('hẹn hỏi lại', b.hen.map(x => x.ms), [NHIP_HOI]);
   await b.chayHen();

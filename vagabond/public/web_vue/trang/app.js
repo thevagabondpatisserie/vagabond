@@ -326,10 +326,9 @@ export function taoTrang(D, mt = {}) {
           h('button', {type: 'button', class: 'bn6-ma', id: 'bn-ma', onClick: chepMa, 'aria-label': chu('bn684_chep_ma', 'Chép mã đơn') + ' ' + bn.ma},
             st.daChep === 'ma' ? chu('bn684_da_chep_ma', 'Đã chép mã đơn') : bn.ma)]),
         tienTrinh(huy),
-        huy ? null : h('p', {class: 'bn-cau'}, buocMoi() === 2 && st.tt && st.tt.trang_thai === 'da_thu'
+        /* Đơn từ form chờ xác nhận: thẻ bên dưới đã nói đủ, anh Việt bỏ câu này 28/12/2026. */
+        huy || (st.tt && st.tt.trang_thai === 'cho_xn') ? null : h('p', {class: 'bn-cau'}, buocMoi() === 2 && st.tt && st.tt.trang_thai === 'da_thu'
           ? chu('bien_nhan_da_xac_nhan', 'The Vagabond đã nhận thanh toán và xác nhận đơn của quý khách.')
-          : st.tt && st.tt.trang_thai === 'cho_xn'
-          ? chu('bn1145_cau', 'The Vagabond đã nhận thông tin của Quý khách và đang kiểm tra đơn. Quý khách không cần đặt lại.')
           : st.tt && st.tt.da_xn && st.tt.trang_thai === 'cho'
           ? chu('bn1145_da_xn', 'The Vagabond đã xác nhận đơn. Quý khách vui lòng thanh toán để hoàn tất đơn hàng.')
           : chu('bien_nhan_' + (bn.dang_xac_nhan ? 'cho' : 'nhan'), bn.dang_xac_nhan ? 'Chúng tôi đã tiếp nhận yêu cầu và đang kiểm tra. Quý khách không cần đặt lại.' : 'The Vagabond đã nhận yêu cầu. Đơn được xác nhận sau khi quý khách thanh toán.')),

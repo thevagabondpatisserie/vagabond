@@ -557,7 +557,7 @@ async function posGanKhachTheoSdt(gt) {
    Sep tu thao tac thi may chu cho qua, khoi nhap. */
 async function posXinOtpKm() {
   if (!(posDon.kmKq && posDon.kmKq.can_otp)) return '';
-  var ma = await promptSheet('Khuyến mãi này cần mã OTP của quản lý', 'Nhập 6 số quản lý đọc cho');
+  var ma = await promptSheet('Khuyến mãi này cần mã OTP của quản lý', 'Nhập 6 số quản lý đọc cho', 'ma');
   return (ma || '').replace(/\D/g, '');
 }
 

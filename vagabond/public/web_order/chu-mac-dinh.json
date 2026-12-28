@@ -10834,11 +10834,6 @@
     "nhom": "bien_nhan",
     "mac_dinh": "Thẻ"
   },
-  "bn1145_cau": {
-    "ten": "The Vagabond đã nhận thông tin của Quý khách và đang kiểm tra đơn. Quý khách không cần đặt lại.",
-    "nhom": "bien_nhan",
-    "mac_dinh": "The Vagabond đã nhận thông tin của Quý khách và đang kiểm tra đơn. Quý khách không cần đặt lại."
-  },
   "bn1145_da_xn": {
     "ten": "The Vagabond đã xác nhận đơn. Quý khách vui lòng thanh toán để hoàn tất đơn hàng.",
     "nhom": "bien_nhan",
