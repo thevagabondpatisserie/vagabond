@@ -11,6 +11,7 @@ import frappe
 from frappe.utils import add_days, today
 
 from vagabond import cua_don as C
+from vagabond import hop_thu_don as D
 from vagabond import khuyen_mai as K
 from vagabond import mua_vu as mv
 from vagabond import qua_tang_don as q
@@ -111,6 +112,42 @@ def _():
 	la("chương trình, mùa thật giữ nguyên", _that(), that)
 
 
+@ca("v1161 bench: Sales tự thêm khăn rồi suất cuối bị đơn khác lấy, hoặc phần quà hỏng lúc lập đơn: khăn trở lại dòng tính tiền trong nháp, chưa có đơn nào; bấm lại thì đơn đi, không mất món")
+def _():
+	hop, khan = _mon("BASS-KIEM-1161-H", "Hộp Thử 1161", 100000), _mon("BPKG-KIEM-1161-K", "Khăn Thử 1161", 60000)
+	so_don = lambda: frappe.db.count(C.DT)  # noqa: E731
+	with _canh():
+		km = _ct([(hop, 1)], [(khan, 1)], so_lan_toi_da=2)
+		the = T._p(hop, 1)
+		nhap = lambda p: T._nhap(p)  # noqa: E731
+		trong = lambda n: [(x["ma"], x["sl"]) for x in json.loads(frappe.db.get_value(D.DT, n, "du_lieu"))["mon"]]  # noqa: E731
+		# Còn suất: khăn thành quà, đơn đi luôn.
+		r = D.len_don(nhap(dict(the, mon=[{"ma": hop, "sl": 1}, {"ma": khan, "sl": 1}])))
+		la("còn suất", _hang(C.doc(r["ma_don"])), [(hop, 1), (khan, 1)])
+		# Thẻ đã đổi khăn sang quà, rồi đơn khác lấy suất cuối.
+		x = D.xem_tong(json.dumps(dict(the, mon=[{"ma": hop, "sl": 1}, {"ma": khan, "sl": 1}])))
+		la("thẻ đổi sang quà", ([(m["ma"], m["sl"]) for m in x["mon"]], x["qua_doi"][0]["ma"]), ([(hop, 1)], khan))
+		da_doi = dict(the, mon=[{"ma": hop, "sl": 1}], qua_da=[khan], qua_tay=[{"ma": khan, "sl": 1}])
+		n = nhap(da_doi)
+		_dat((hop, 1))
+		x = D.xem_tong(json.dumps(da_doi))
+		la("thẻ xem lại: khăn trở về, có giá", ([(m["ma"], m["sl"], m["gia"]) for m in x["mon"]], [m["ma"] for m in x["qua_lai"]]), ([(hop, 1, 100000), (khan, 1, 60000)], [khan]))
+		truoc = so_don()
+		T.nem("hết suất thì dừng một lần", lambda: D.len_don(n))
+		la("nháp có lại khăn, chưa có đơn", (trong(n), so_don()), ([(hop, 1), (khan, 1)], truoc))
+		o = C.doc(D.len_don(n)["ma_don"])
+		la("bấm lại: khăn tính tiền", [(x["variation_id"], bool(x.get("qua_cho"))) for x in o["items"]], [(hop, False), (khan, False)])
+		# Còn suất lúc xem mà giữ lượt hỏng lúc lập đơn.
+		frappe.db.set_value(q.KM, km, "so_lan_toi_da", 9, update_modified=False)
+		n, truoc, luot = nhap(da_doi), so_don(), len(_luot(km))
+		with patch.object(q, "ghi_luot", side_effect=RuntimeError("hỏng giả")):
+			T.nem("giữ lượt hỏng thì dừng một lần", lambda: D.len_don(n))
+			la("nháp có lại khăn, chưa có đơn, không mất lượt", (trong(n), so_don(), len(_luot(km))), ([(hop, 1), (khan, 1)], truoc, luot))
+			la("bấm lại lúc quà vẫn hỏng: đơn vẫn đi", _hang(C.doc(D.len_don(n)["ma_don"])), [(hop, 1), (khan, 1)])
+			r = D.len_don(nhap(dict(the, mon=[{"ma": hop, "sl": 1}])))
+			dung("đơn không thêm tay: vẫn đi, nói rõ không có quà", "vừa hết lượt nên đơn này không có" in r["loi_nhan"])
+
+
 @ca("v1161 bench: Mua X tặng Y theo bộ, đơn từ mức tiền, mỗi số điện thoại một lần, kênh Website, không cộng dồn, món tặng ngưng dùng; khai sai thì màn báo")
 def _():
 	that = _that()
@@ -172,11 +209,14 @@ def _():
 	that = _that()
 	hop, khan = _mon("BASS-KIEM-1161-V", "Hộp Vá 1161", 100000), _mon("BPKG-KIEM-1161-K", "Khăn Thử 1161", 60000)
 	_mua(hop).insert(ignore_permissions=True)
-	frappe.db.set_value(mv.DT, TEN, {"qua_ten": "khăn kiểm 1161", "qua_ma_hang": hop, "qua_so_don": 3, "qua_truoc_ngay": add_days(today(), 1)}, update_modified=False)
+	frappe.db.set_value(mv.DT, TEN, {"qua_ten": "khăn kiểm 1161", "qua_ma_hang": hop, "qua_so_don": 4, "qua_truoc_ngay": add_days(today(), 1)}, update_modified=False)
 	with _canh():
 		a, b, huy = _dat((hop, 2), note="cổng trước\nTặng khăn kiểm 1161", note_print="Tặng khăn kiểm 1161"), _dat((hop, 1)), _dat((hop, 1))
+		so, gui = _dat((hop, 1), note="Tặng khăn kiểm 1161"), _dat((hop, 1))
 		C.sua(huy["id"], {"status": 6})
-		for ma in (a["id"], "KIEM1161V"):
+		C.sua(gui["id"], {"status": 2})
+		frappe.get_doc({"doctype": "Sales Invoice", "name": "HD-KIEM-1161-S", "docstatus": 1, "custom_pancake_id": so["id"]}).db_insert()
+		for ma in (a["id"], "KIEM1161V", so["id"]):
 			frappe.get_doc({"doctype": "Vagabond Suat Qua", "mua": TEN, "pancake_id": ma, "ma_don": ma, "gio_dat": frappe.utils.now(), "nguon": "Sales",
 				"trang_thai": V2.GIU, "ghi_chu": "Đã ghi"}).insert(ignore_permissions=True)
 		frappe.flags.vgb_chi_ctkm = None
@@ -189,16 +229,33 @@ def _():
 			return goc(dt, *x, **k)
 
 		with patch.object(V2, "MON", {hop: khan}), patch.object(frappe, "get_all", chi_cua_ca):
+			# Lượt đầu hỏng ở đơn A: A giữ ghi chú cũ, ô Tên quà còn để chạy lại.
+			xet = q.xet
+
+			def hong(o, luc, don=None, **k):
+				if don == a["id"]:
+					raise RuntimeError("hỏng giả")
+				return xet(o, luc, don, **k)
+
+			with patch.object(q, "xet", hong):
+				V2.execute()
+			o = C.doc(a["id"])
+			la("đơn chuyển lỗi còn nguyên, chạy lại được", (_hang(o), o["note"], frappe.db.get_value(mv.DT, TEN, "qua_ten")),
+				([(hop, 2)], "cổng trước\nTặng khăn kiểm 1161", "khăn kiểm 1161"))
 			V2.execute()
 			km = frappe.get_doc(q.KM, {"ten": ["like", "%khăn kiểm 1161%"]})
 			la("chương trình", (km.bat, km.tu_them, km.so_lan_toi_da, str(km.den_ngay), km.ten_qua_web, [(m.vai_tro, m.item_code) for m in km.dong_mon]),
-				(1, 1, 3, today(), "khăn kiểm 1161", [("Dieu kien", hop), ("Uu dai", khan)]))
+				(1, 1, 4, today(), "khăn kiểm 1161", [("Dieu kien", hop), ("Uu dai", khan)]))
 			o = C.doc(a["id"])
 			la("đơn giữ suất: món thay ghi chú, tiền không đổi", (_hang(o), o["note"], o["note_print"], o["total_price_after_sub_discount"]),
 				([(hop, 2), (khan, 1)], "cổng trước", "", a["total_price_after_sub_discount"]))
 			la("đơn chưa kịp chia được, đơn huỷ thì không", (_hang(C.doc(b["id"])), _hang(C.doc(huy["id"]))), ([(hop, 1), (khan, 1)], [(hop, 1)]))
-			la("sổ lượt", (_luot(km.name), frappe.db.get_value(q.KM, km.name, "da_dung")), ({a["id"]: 0, "KIEM1161V": 0, b["id"]: 0}, 3))
-			la("chạy lại không đổi gì", (V2.ap({hop: khan}), len(_luot(km.name))), ({}, 3))
+			o = C.doc(so["id"])
+			la("đơn đã ghi sổ hoá đơn, đơn đã gửi đi: giữ nguyên", (_hang(o), o["note"], _hang(C.doc(gui["id"]))), ([(hop, 1)], "Tặng khăn kiểm 1161", [(hop, 1)]))
+			la("đơn đã ghi sổ đổi trạng thái sau này cũng không thêm món", _hang(C.sua(so["id"], {"status": 3})), [(hop, 1)])
+			la("sổ lượt, chạy hai lần không nhân đôi", (_luot(km.name), len(frappe.get_all(q.LUOT, filters={"ctkm": km.name})), frappe.db.get_value(q.KM, km.name, "da_dung")),
+				({a["id"]: 0, "KIEM1161V": 0, so["id"]: 0, b["id"]: 0}, 4, 4))
+			la("xong hết thì chạy lại không đổi gì", (V2.ap({hop: khan}), len(_luot(km.name))), ({}, 4))
 	la("chương trình, mùa thật giữ nguyên", _that(), that)
 
 

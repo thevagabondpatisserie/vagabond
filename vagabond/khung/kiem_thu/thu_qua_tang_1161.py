@@ -97,13 +97,17 @@ def _():
 	def ket(*a):
 		raise Ket()
 
-	gia = types.SimpleNamespace(QueryDeadlockError=Ket, get_traceback=lambda: "x", log_error=lambda **k: ghi.append(k["title"]),
+	co = {}
+	gia = types.SimpleNamespace(flags=co, QueryDeadlockError=Ket, get_traceback=lambda: "x", log_error=lambda **k: ghi.append(k["title"]),
 		db=types.SimpleNamespace(savepoint=lambda t: None, rollback=lambda save_point=None: lui.append(save_point)))
 	o = _don(("HOP", 1))
 	with patch.object(C, "frappe", gia):
 		with patch.object(q, "ap", hong):
 			dung("đơn y nguyên", C._dat_qua(o, None)[0] is o)
-		la("lùi đúng điểm lưu, có ghi lỗi", (lui, len(ghi)), (["vgb_dat_qua"], 1))
+			co["vgb_qua_phai_dat"] = True
+			nem("bản vá chuyển đơn cũ thì phải biết lỗi", lambda: C._dat_qua(o, None), RuntimeError)
+			co.clear()
+		la("lùi đúng điểm lưu, có ghi lỗi", (lui, len(ghi)), (["vgb_dat_qua"] * 2, 1))
 		with patch.object(q, "ap", ket):
 			nem("kẹt khoá", lambda: C._dat_qua(o, None), Ket)
 	gia2 = types.SimpleNamespace(log_error=lambda **k: ghi.append(k["title"]), get_traceback=lambda: "x", db=types.SimpleNamespace(get_value=hong))
@@ -197,7 +201,7 @@ def _():
 
 	o = types.SimpleNamespace
 	luu = []
-	d = o(dong_mon=[o(vai_tro="Dieu kien", item_code="HOP"), o(vai_tro="Uu dai", item_code="KHAN")], ten_qua_web="", tu_them=0, so_lan_toi_da=7)
+	d = o(bat=1, dong_mon=[o(vai_tro="Dieu kien", item_code="HOP"), o(vai_tro="Uu dai", item_code="KHAN")], ten_qua_web="", tu_them=0, so_lan_toi_da=7)
 	d.save = lambda **k: luu.append(k) or d
 	gia = o(get_all=lambda *a, **k: ["KM1"], get_doc=lambda dt, ma=None: d if ma else nem_loi())
 
@@ -207,6 +211,10 @@ def _():
 	with patch.object(V, "frappe", gia):
 		r = V._chuong_trinh(o(qua_ma_hang="HOP", qua_ten="khăn bandana"), "KHAN")
 	la("dùng lại, giữ số lượt", (r is d, d.tu_them, d.ten_qua_web, d.so_lan_toi_da, len(luu)), (True, 1, "khăn bandana", 7, 1))
+	d.bat = 0
+	with patch.object(V, "frappe", gia):
+		r = V._chuong_trinh(o(qua_ma_hang="HOP", qua_ten="khăn bandana"), "KHAN")
+	la("chạy lại sau khi người vận hành đã tắt: vẫn dùng nó, không bật lại", (r is d, d.bat, len(luu)), (True, 0, 1))
 
 
 @ca("v1161 Sales lỡ thêm tay món đang được tặng: máy đổi sang quà 0 đ một lần, không vừa tính tiền vừa tặng; thêm lần nữa là khách mua; đơn không còn đủ điều kiện thì giữ nguyên")
@@ -225,7 +233,37 @@ def _():
 	for muc in (550000, 500000):
 		p = {"mon": mon(hop, ("KHAN", 1, 60000))}
 		with patch.object(q, "cho_the", du):
-			ds, doi = q.thay_mon_tay(p)
-			ds2, doi2 = q.thay_mon_tay(p)
+			ds, doi, _l = q.thay_mon_tay(p)
+			ds2, doi2, _l = q.thay_mon_tay(p)
 		ra.append(([x["ma"] for x in p["mon"]], len(ds), len(doi), len(doi2), p.get("qua_da")))
 	la("theo mức tiền", ra, [(["HOP", "KHAN"], 1, 0, 0, None), (["HOP"], 1, 1, 0, ["KHAN"])])
+
+
+@ca("v1161 món Sales chọn đã đổi sang quà mà đơn không còn được tặng: món trở lại phần tính tiền đúng số, không mất, không nhân đôi")
+def _():
+	khan = {"ma": "KHAN", "ten": "Khăn", "sl": 1, "da_giu": 0, "mua": 0}
+	p = {"mon": [{"ma": "HOP", "sl": 1, "gia": 500000}, {"ma": "KHAN", "sl": 3, "gia": 60000}]}
+	con = [khan]
+	xem = lambda: ([(x["ma"], x["sl"]) for x in p["mon"]], p["qua_da"], p["qua_tay"])  # noqa: E731
+	with patch.object(q, "cho_the", lambda p, don=None: list(con)):
+		q.thay_mon_tay(p)
+		la("đổi một khăn", xem(), ([("HOP", 1), ("KHAN", 2)], ["KHAN"], [{"ma": "KHAN", "sl": 1}]))
+		la("còn quà thì không đụng", (q.thay_mon_tay(p)[1:], xem()), (([], []), ([("HOP", 1), ("KHAN", 2)], ["KHAN"], [{"ma": "KHAN", "sl": 1}])))
+		con.clear()
+		la("hết lượt", (q.thay_mon_tay(p)[2], xem()), ([{"ma": "KHAN", "sl": 1}], ([("HOP", 1), ("KHAN", 3)], [], [])))
+		la("tính lại không cộng thêm", (q.thay_mon_tay(p)[2], xem()[0]), ([], [("HOP", 1), ("KHAN", 3)]))
+	la("thiếu một phần", q.thieu_qua([{"ma": "KHAN", "sl": 3}, {"ma": "TUI", "sl": 1}], {"KHAN": 2, "TUI": 1}), [{"ma": "KHAN", "sl": 1}])
+	la("đếm quà trong đơn, khăn khách mua không tính", q.qua_trong_don(S.dat_qua(_don(("HOP", 1), ("KHAN", 2)), [("KHAN", 1, "KM1")], SP)["items"]), {"KHAN": 1})
+	from vagabond import hop_thu_thuan as t
+
+	la("nháp giữ số đã đổi, bỏ rác", t.chuan_nhap({"qua_tay": [{"ma": "KHAN", "sl": "2"}, {"ma": "", "sl": 1}, {"ma": "X", "sl": 0}, "rác"]}, set(), set())[0]["qua_tay"], [{"ma": "KHAN", "sl": 2}])
+
+
+@ca("v1161 đơn đã ghi sổ hoá đơn: phần quà của đơn không đổi nữa dù đang giữ lượt; đơn huỷ vẫn trả lượt")
+def _():
+	da_xet = []
+	o = _don(("HOP", 1))
+	with patch.object(q, "da_ghi_so", lambda don: True), patch.object(q, "xet", lambda *a, **k: da_xet.append(1) or []), patch.object(q, "_dang_giu", lambda *a: {}):
+		la("giữ nguyên", (q.ap(dict(o, status=1), None, "D1")[1], len(da_xet)), ([], 0))
+		q.ap(dict(o, status=6), None, "D1")
+		la("huỷ thì xét", len(da_xet), 1)

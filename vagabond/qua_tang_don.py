@@ -26,8 +26,8 @@ from vagabond import so_don_erp_thuan as S
 
 KM, LUOT = "Vagabond CTKM", "Vagabond CTKM Su Dung"
 CACH = ("Tang mon", "Mua X tang Y")
-# Khách đã nhận hoặc đơn đang trả về: không thêm quà mới nữa.
-DA_GIAO = (3, 4, 5)
+# Bánh đã rời tiệm, khách đã nhận hoặc đơn đang trả về: không thêm quà mới nữa.
+DA_GIAO = (S.TT_DA_GUI, 3, 4, 5)
 # Dòng quà trên hoá đơn: 0 đ và có dấu hàng tặng của ERPNext, hach_toan_kho đọc dấu này để ghi chi phí biếu tặng.
 DONG_TANG = {"rate": 0, "discount_percentage": 100, "is_free_item": 1}
 
@@ -194,6 +194,8 @@ def _san_pham(cac_ma):
 
 def ap(o, luc, don=None):
 	"""Đặt quà vào đơn sắp ghi. Trả (đơn, [dòng lượt vừa giữ]). Gọi dưới khoá của cua_don, không tự commit."""
+	if don and cint(o.get("status")) not in S.DA_HUY and da_ghi_so(don):
+		return o, []  # hoá đơn đã khoá: thêm hay bớt món ở đơn thì hoá đơn và sổ kho không theo nữa
 	ds = xet(o, luc, don, khoa=True)
 	cu = {x["variation_id"]: {"ten": x["variation_info"]["name"], "gia": x["variation_info"]["retail_price"],
 		"anh": (x["variation_info"].get("images") or [""])[0]} for x in o.get("items") or [] if x.get("qua_cho")}
@@ -211,6 +213,11 @@ def ap(o, luc, don=None):
 		else:
 			moi.append(ghi_luot(x["km"], don, _kenh(o), _sdt(o), o.get("bill_full_name"), tien))
 	return S.dat_qua(o, [(m, sl, x["km"]["name"]) for x in ds for m, sl in x["qua"].items()], sp), moi
+
+
+def da_ghi_so(don):
+	"""Hoá đơn của đơn đã ghi sổ (kể cả đã huỷ ghi sổ, máy không dựng lại) thì phần quà của đơn không đổi nữa."""
+	return frappe.db.exists("Sales Invoice", {"custom_pancake_id": don, "docstatus": ["in", [1, 2]]})
 
 
 def ghi_luot(km, don, kenh, sdt, khach, tien, luc=None):
@@ -281,20 +288,56 @@ def doi_mon_tay(p, ds, da):
 	return mon, doi
 
 
+def thieu_qua(tay, co):
+	"""THUẦN. Phần món Sales đã chọn, máy đã đổi sang quà mà giờ không có quà thay: [{ma, sl}]. co: {mã: số quà đang có}."""
+	return [{"ma": x["ma"], "sl": cint(x["sl"]) - cint(co.get(x["ma"], 0))} for x in tay or [] if cint(x["sl"]) > cint(co.get(x["ma"], 0))]
+
+
+def qua_trong_don(items):
+	"""THUẦN. {mã: số quà máy đã đặt} trong đơn."""
+	co = {}
+	for x in items or []:
+		if x.get("qua_cho"):
+			co[x["variation_id"]] = co.get(x["variation_id"], 0) + cint(x["quantity"])
+	return co
+
+
+def tra_mon_tay(p, thieu):
+	"""THUẦN, sửa thẳng vào p. Đưa món Sales đã chọn trở lại phần tính tiền: không món nào được mất lặng lẽ."""
+	for x in thieu:
+		cu = next((m for m in p["mon"] if m["ma"] == x["ma"] and not cint(m.get("qua"))), None)
+		if cu:
+			cu["sl"] = cint(cu["sl"]) + x["sl"]
+		else:
+			p["mon"].append(dict(x))
+	bot = {x["ma"]: x["sl"] for x in thieu}
+	p["qua_tay"] = [dict(x, sl=x["sl"] - bot.get(x["ma"], 0)) for x in p.get("qua_tay") or [] if x["sl"] > bot.get(x["ma"], 0)]
+
+
 def thay_mon_tay(p):
 	"""Thẻ Tạo đơn: đổi món quà Sales lỡ thêm tay sang quà 0 đ, sửa thẳng vào p. Bỏ phần tính tiền rồi mà đơn không còn đủ
-	điều kiện tặng thì giữ nguyên. Trả (các dòng quà, [món vừa đổi])."""
+	điều kiện tặng thì giữ nguyên. Đã đổi mà sau đó đơn không còn được tặng (hết lượt, bỏ hộp) thì đưa món trở lại phần tính tiền.
+	Trả (các dòng quà, [món vừa đổi], [món vừa đưa lại])."""
 	ds = cho_the(p)
+	co = {}
+	for x in ds:
+		co[x["ma"]] = co.get(x["ma"], 0) + cint(x["sl"])
+	lai = thieu_qua(p.get("qua_tay"), co)
+	if lai:
+		tra_mon_tay(p, lai)
+		p["qua_da"] = [m for m in p.get("qua_da") or [] if m not in {x["ma"] for x in lai}]
+		return cho_the(p), [], lai
 	mon, doi = doi_mon_tay(p, ds, p.get("qua_da"))
 	if not doi:
-		return ds, []
+		return ds, [], []
 	moi = cho_the(dict(p, mon=mon))
 	con = {x["ma"]: x["sl"] for x in moi}
 	if any(con.get(x["ma"], 0) < x["sl"] for x in doi):
-		return ds, []
+		return ds, [], []
 	p["mon"] = mon
 	p["qua_da"] = list(p.get("qua_da") or []) + [x["ma"] for x in doi]
-	return moi, doi
+	p["qua_tay"] = list(p.get("qua_tay") or []) + [{"ma": x["ma"], "sl": x["sl"]} for x in doi]
+	return moi, doi, []
 
 
 def mon_theo_don(cac_ma):

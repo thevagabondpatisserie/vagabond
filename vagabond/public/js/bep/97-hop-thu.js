@@ -2884,7 +2884,7 @@ function htkVeDon(kb, ht, S2, o) {
 
   function veQua(r) {
     S2.quaTang = r.qua_tang;
-    if (htkDoiMonQua(p, r.qua_doi)) return doi(true);
+    if (htkDoiMonQua(p, r.qua_doi, r.qua_lai, r.mon)) return doi(true);
     var w = kb.querySelector('.hk-quaw');
     if (w) { w.innerHTML = htkQuaTangHtml(S2.quaTang, p.mon); ganBoQua(); }
   }
@@ -2909,7 +2909,7 @@ function htkVeDon(kb, ht, S2, o) {
         var r = await api(HTK_D + 'xem_tong', { du_lieu: JSON.stringify(p), ma_sua: sua ? sua.ma : '', ht: S2.ht || '' });
         if (!song()) return;
         S2.tong = r.tong; S2.thieu = (r.loi || []).concat(r.thieu || []); S2.oThieu = htkOThieu(r);
-        if (kb.isConnected) { htkGiaTuMay(kb, p, r); veQua(r); htkVeTong(kb, S2); htkDanhDau(kb, S2); } else { S2.quaTang = r.qua_tang; if (htkDoiMonQua(p, r.qua_doi)) doi(false); }
+        if (kb.isConnected) { htkGiaTuMay(kb, p, r); veQua(r); htkVeTong(kb, S2); htkDanhDau(kb, S2); } else { S2.quaTang = r.qua_tang; if (htkDoiMonQua(p, r.qua_doi, r.qua_lai, r.mon)) doi(false); }
       } catch (e) { }
     }, 350);
     /* Tự lưu nháp lên máy chủ 1,5 giây sau lần sửa cuối, kể cả khi thẻ đã đóng; rời màn
@@ -3317,8 +3317,20 @@ function htkDatDiaNia(ds, mon, sl) {
    Sales không thêm tay. Lỡ thêm món đó có tính tiền thì có nút bỏ ra, khách mua thêm thì giữ được. */
 /* v1161: Sales lỡ thêm tay món đang được tặng thì máy đổi món đó thành quà 0 đ, mỗi món một lần. Lần thêm sau là khách mua thêm.
    Bớt trên món đang có ở thẻ, không chép cả danh sách của máy chủ, để món vừa gõ trong lúc chờ không mất. */
-function htkDoiMonQua(p, ds) {
-  var ten = [];
+function htkDoiMonQua(p, ds, lai, gia) {
+  var ten = [], ve = [];
+  /* Đã đổi sang quà mà đơn không còn được tặng (hết lượt, bỏ hộp): món Sales chọn trở lại phần tính tiền. */
+  (lai || []).forEach(function (x) {
+    var t = (p.qua_tay || []).filter(function (y) { return y.ma === x.ma && y.sl >= x.sl; })[0];
+    if (!t) return;
+    var m = p.mon.filter(function (y) { return y.ma === x.ma && !+y.qua; })[0], g = (gia || []).filter(function (y) { return y.ma === x.ma; })[0] || {};
+    if (m) m.sl = (+m.sl || 0) + x.sl;
+    else { m = Object.assign({}, g, { ma: x.ma, sl: x.sl }); p.mon.push(m); }
+    t.sl -= x.sl;
+    p.qua_tay = p.qua_tay.filter(function (y) { return y.sl > 0; });
+    p.qua_da = (p.qua_da || []).filter(function (y) { return y !== x.ma; });
+    ve.push(m.ten || g.ten || x.ma);
+  });
   (ds || []).forEach(function (x) {
     if ((p.qua_da || []).indexOf(x.ma) >= 0) return;
     var i = (p.mon || []).map(function (m) { return m.ma; }).indexOf(x.ma);
@@ -3326,10 +3338,12 @@ function htkDoiMonQua(p, ds) {
     p.mon[i].sl = (+p.mon[i].sl || 0) - x.sl;
     if (p.mon[i].sl <= 0) p.mon.splice(i, 1);
     p.qua_da = (p.qua_da || []).concat([x.ma]);
+    p.qua_tay = (p.qua_tay || []).concat([{ ma: x.ma, sl: x.sl }]);
     ten.push(x.ten);
   });
   if (ten.length) toast(ten.join(', ') + ' là quà tặng, máy đã đổi sang 0 đ');
-  return ten.length;
+  if (ve.length) toast(ve.join(', ') + ' không còn được tặng cho đơn này, đã trở lại dòng tính tiền', 6000);
+  return ten.length + ve.length;
 }
 function htkQuaTangHtml(ds, mon) {
   /* THUẦN. ds chưa có (máy chủ chưa trả lời) thì hiện món quà đang nằm trong đơn. */

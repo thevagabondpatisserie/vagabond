@@ -802,13 +802,16 @@ def xem_tong(du_lieu=None, ma_sua=None, ht=None):
 			return don_erp.tong_the(ma_sua, du_lieu)
 		p, loi = sua_don.p_sua(ma_sua, du_lieu)
 	else:
-		p, loi = _sach(du_lieu, _ht(ht or None, ["khach"]).get("khach"))
+		khach = _ht(ht or None, ["khach"]).get("khach")
+		p, loi = _sach(du_lieu, khach)
 	from vagabond import diem_don, qua_tang_don
 
 	don = frappe.db.get_value(DT, ma_sua, "don_pancake") if ma_sua else ""
 	# Đơn mới: món quà Sales lỡ thêm tay đổi luôn sang 0 đ. Đơn đã lên thì khách có thể đã trả tiền, chỉ nhắc trên thẻ.
-	qua, doi = (qua_tang_don.cho_the(p, don), []) if ma_sua else qua_tang_don.thay_mon_tay(p)
-	return {"tong": diem_don.tong_sua(don, p), "qua_tang": qua, "qua_doi": doi, "mon": p["mon"], "loi": loi,
+	qua, doi, lai = (qua_tang_don.cho_the(p, don), [], []) if ma_sua else qua_tang_don.thay_mon_tay(p)
+	if lai:
+		p = _them_gia(p, khach)
+	return {"tong": diem_don.tong_sua(don, p), "qua_tang": qua, "qua_doi": doi, "qua_lai": lai, "mon": p["mon"], "loi": loi,
 		"thieu": [c for _o, c in _thieu_nhap(p, ma_sua)], "o_thieu": [o for o, _c in _thieu_nhap(p, ma_sua)]}
 
 
@@ -1388,6 +1391,18 @@ def _ghi_noi_bo(ht, chu, nguoi=None):
 		"nguoi": nguoi or frappe.session.user, "trang_thai": "Đã nhận"}).insert(ignore_permissions=True)
 
 
+def _dung_vi_qua(d, p, lai):
+	"""Món Sales đã chọn được đổi sang quà mà giờ không có quà: món đã về phần tính tiền, lưu nháp, để Sales chọn. Bấm Tạo đơn
+	lần nữa thì đơn đi với món tính tiền, không dừng lần hai."""
+	p = _them_gia(p, d.get("khach"))
+	ten = ", ".join(x.get("ten") or x["ma"] for x in p["mon"] if x["ma"] in {y["ma"] for y in lai})
+	d.update({"trang_thai": "Nháp", "du_lieu": json.dumps(p, ensure_ascii=False)})
+	d.save(ignore_permissions=True)
+	frappe.db.commit()
+	frappe.throw("%s không còn được tặng cho đơn này, nên đã trở lại dòng tính tiền. Khách không mua thì bỏ món đó ra, rồi bấm "
+		"Tạo đơn lại. Chưa có đơn nào được tạo." % ten, title="Quà tặng vừa hết")
+
+
 @frappe.whitelist(methods=["POST"])
 def len_don(ma=None, soat=0, tam=0):
 	"""Gửi bản nháp sang Pancake POS. Bấm lại nhiều lần vẫn chỉ ra một đơn.
@@ -1442,7 +1457,9 @@ def len_don(ma=None, soat=0, tam=0):
 	from vagabond import qua_tang_don
 
 	# Sales bấm Tạo đơn trước khi thẻ kịp đổi: cửa ghi đổi cùng một phép.
-	qua_tang_don.thay_mon_tay(p)
+	qua, _doi, lai = qua_tang_don.thay_mon_tay(p)
+	if lai:
+		_dung_vi_qua(d, p, lai)
 	if not dang_gui:  # gửi lại một lần gửi dở thì giữ lựa chọn Tạm hay Tạo đơn của lần đó
 		d.tam = 1 if cint(tam) else 0
 	thieu = loi + [c for _o, c in _thieu_nhap(p, tam=d.tam)]
@@ -1472,6 +1489,8 @@ def len_don(ma=None, soat=0, tam=0):
 		body["invoice_info_list"] = hd
 	if cua_don.bat():
 		body["account_name"] = nguon_chu(h)
+		if p.get("qua_tay"):
+			body["qua_phai_co"] = p["qua_tay"]
 	d.update({"trang_thai": "Đang gửi", "gui_luc": now_datetime(), "gui_boi": frappe.session.user, "tong": tong["tong"],
 		"sales": p["sales"], "du_lieu": json.dumps(p, ensure_ascii=False)})
 	d.save(ignore_permissions=True)
@@ -1486,10 +1505,17 @@ def len_don(ma=None, soat=0, tam=0):
 	d = frappe.get_doc(DT, ma)
 	if kq["ket_qua"] == "da_nhan":
 		_gan_don(d, d.hoi_thoai, p, kq["pancake_id"], kq["pancake_display_id"])
+		# Thẻ vừa báo có quà mà đơn khác lấy mất lượt cuối: nói ngay để Sales báo khách.
+		co = qua_tang_don.qua_trong_don(((du or {}).get("data") or {}).get("items"))
+		hut = ", ".join(x["ten"] for x in qua if not co.get(x["ma"]))
 		return {"ok": 1, "ma_don": kq["pancake_display_id"], "tong": tong["tong"], "kem_link": _tin_tu_gui(d),
 			"loi_nhan": cua_don.chu("Đã lên đơn %s trên Pancake.", kq["pancake_display_id"]) % kq["pancake_display_id"]
-				+ (" " + CAU_TAM if d.tam else " " + _cau_ck(d, p) if p.get("thanh_toan") in ("chuyen_khoan", "the") else "")}
+				+ (" Quà %s vừa hết lượt nên đơn này không có, báo lại khách." % hut if hut else "") + (" " + CAU_TAM if d.tam else " " + _cau_ck(d, p) if p.get("thanh_toan") in ("chuyen_khoan", "the") else "")}
 	if kq["ket_qua"] == "tu_choi":
+		if (du or {}).get("het_qua"):
+			lai = [dict(x) for x in p["qua_tay"]]
+			qua_tang_don.tra_mon_tay(p, lai)
+			_dung_vi_qua(d, p, lai)
 		d.trang_thai = "Nháp"
 		d.save(ignore_permissions=True)
 		frappe.db.commit()

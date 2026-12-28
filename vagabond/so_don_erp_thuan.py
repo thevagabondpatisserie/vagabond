@@ -47,6 +47,10 @@ class LoiDon(Exception):
 	"""Đơn không nhận được: câu nói rõ phải sửa gì."""
 
 
+class LoiQua(LoiDon):
+	"""Món Sales đã chọn vừa được đổi sang quà mà lúc lập đơn không giữ được quà."""
+
+
 def la_ma(ma):
 	"""Mã này là đơn của sổ đơn ERP (không phải đơn Pancake)."""
 	return bool(RE_MA.fullmatch(str(ma or "").strip().upper()))

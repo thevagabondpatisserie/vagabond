@@ -489,7 +489,7 @@
 ## Quà tặng kèm đơn đặt là chương trình Khuyến mãi, máy tự thêm thành món 0 đ (anh Việt 28/12/2026 17:02 tới 17:30, v1161)
 - Nguyên văn: "máy sẽ tự đếm rồi tự cộng, chứ nghĩ sao làm tay thế này", "Nó phải thành một món chứ. Nó cũng có giá mua vào và được hạch toán như hàng tặng mà", "Sao cái này mà cũng cần phải deploy hả em? Rồi sau này muốn làm như vậy thì lại phải chờ em à?", "thực ra nó chỉ đơn giản là quà tặng... Phải làm những cái gì mang tính phổ quát chứ".
 - Một chỗ khai: màn Khuyến mãi trong app, Tặng món hoặc Mua X tặng Y, nút Máy tự thêm vào đơn đặt. Không khai ở mùa, không khai trên Desk, không viết riêng cho một món.
-- Đơn web và đơn Sales qua chung một cửa `cua_don`, quà vào đơn ngay lúc lưu. Sales không thêm món, không giảm tay. Lỡ thêm ở đơn mới thì máy đổi món đó sang 0 đ, không vừa tính tiền vừa tặng (anh Việt 28/12/2026 17:56: "Vẫn hiện giá tiền"). Quà không bao giờ chặn đơn.
+- Đơn web và đơn Sales qua chung một cửa `cua_don`, quà vào đơn ngay lúc lưu. Sales không thêm món, không giảm tay. Lỡ thêm ở đơn mới thì máy đổi món đó sang 0 đ, không vừa tính tiền vừa tặng (anh Việt 28/12/2026 17:56: "Vẫn hiện giá tiền"). Quà không bao giờ chặn đơn. Riêng món Sales tự thêm đã đổi sang quà mà lượt cuối vừa hết lúc bấm Tạo đơn: máy trả món về dòng tính tiền và dừng đúng một lần cho Sales chọn, vì tiền khách trả khác đi. Đơn đã ghi sổ hoá đơn thì phần quà không đổi nữa.
 - Tặng món: mỗi đơn một phần. Mua X tặng Y: theo bộ. Đơn đã có quà thì giữ dù chương trình hết hạn; huỷ hoặc bỏ món phải mua thì trả lượt.
 - Ghi sổ hoá đơn: trừ kho món quà, giá mua vào Tài khoản chi phí biếu tặng trong Cài đặt, cùng ô với đơn Hàng tặng. Món bán vẫn vào 632.
 - Ca chốt `thu_qua_tang_1161` (khung và bench).

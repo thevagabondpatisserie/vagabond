@@ -151,7 +151,7 @@ def _tra(ham):
 	try:
 		return TraLoi(200, {"success": True, "data": ham()})
 	except t.LoiDon as e:
-		return TraLoi(422, {"success": False, "message": str(e)})
+		return TraLoi(422, {"success": False, "message": str(e), "het_qua": 1 if isinstance(e, t.LoiQua) else 0})
 
 
 def qua(mang):
@@ -243,6 +243,8 @@ def _dat_qua(o, luc, ma=None):
 	except Exception:
 		loi = frappe.get_traceback()
 		frappe.db.rollback(save_point="vgb_dat_qua")
+		if frappe.flags.get("vgb_qua_phai_dat"):  # bản vá chuyển đơn cũ: phải biết đơn nào chưa chuyển được
+			raise
 		frappe.log_error(title="Sổ đơn ERP: chưa xét được quà tặng kèm", message=loi)
 		return o, []
 
@@ -260,6 +262,7 @@ def tao(than, nguon="", trang_thai=None, khoa_gui=None):
 		if cu:
 			return doc(cu)
 	tu_web = bool((than or {}).get("tu_web")) if isinstance(than, dict) else False
+	phai_co = (than or {}).get("qua_phai_co") if isinstance(than, dict) else None
 	than = _than(than)
 	if trang_thai is not None:
 		than["status"] = trang_thai
@@ -274,6 +277,13 @@ def tao(than, nguon="", trang_thai=None, khoa_gui=None):
 	if tu_web:
 		o["tu_web"] = 1
 	o, luot = _dat_qua(o, now_datetime())
+	if phai_co:
+		from vagabond import qua_tang_don
+
+		if qua_tang_don.thieu_qua(phai_co, qua_tang_don.qua_trong_don(o["items"])):
+			if luot:
+				frappe.db.rollback(save_point="vgb_dat_qua")  # trả các lượt vừa giữ, đơn này không lập
+			raise t.LoiQua("Món quà vừa hết lượt tặng hoặc chưa giữ được.")
 	try:
 		ra = _ghi(d, o, giao)
 		if luot:

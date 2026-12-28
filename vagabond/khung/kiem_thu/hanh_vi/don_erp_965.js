@@ -178,7 +178,11 @@ var CA = {
     bang('lỡ thêm tay thì máy đổi thành quà, chỉ còn dòng 0 đ', [await mon(), !!a.q('[data-boqua]'), !!a.q('[data-quatang]')], [[['M1', 1], ['HOP', 1]], false, true]);
     await them({ ma: 'KHAN', ten: 'Khăn Kho Giả', gia: 60000 }); bang('thêm lần nữa là khách mua thêm', await mon(), [['M1', 1], ['HOP', 1], ['KHAN', 1]]);
     var D = a.g.htkDoiMonQua, pp = { mon: [{ ma: 'KHAN', sl: 3 }, { ma: 'HOP', sl: 1 }] };
-    bang('bớt đúng số được tặng, chỉ một lần', [D(pp, [{ ma: 'KHAN', ten: 'K', sl: 1 }]), D(pp, [{ ma: 'KHAN', ten: 'K', sl: 1 }]), D(pp, undefined), pp], [1, 0, 0, { mon: [{ ma: 'KHAN', sl: 2 }, { ma: 'HOP', sl: 1 }], qua_da: ['KHAN'] }]);
+    bang('bớt đúng số được tặng, chỉ một lần', [D(pp, [{ ma: 'KHAN', ten: 'K', sl: 1 }]), D(pp, [{ ma: 'KHAN', ten: 'K', sl: 1 }]), D(pp, undefined), pp], [1, 0, 0, { mon: [{ ma: 'KHAN', sl: 2 }, { ma: 'HOP', sl: 1 }], qua_da: ['KHAN'], qua_tay: [{ ma: 'KHAN', sl: 1 }] }]);
+    var GIA = [{ ma: 'KHAN', ten: 'K', gia: 60000 }], L = [{ ma: 'KHAN', sl: 1 }];
+    bang('hết lượt: khăn trở lại tính tiền, trả lời trùng không cộng thêm', [D(pp, [], L, GIA), D(pp, [], L, GIA), pp], [1, 0, { mon: [{ ma: 'KHAN', sl: 3 }, { ma: 'HOP', sl: 1 }], qua_da: [], qua_tay: [] }]);
+    pp = { mon: [], qua_da: ['KHAN'], qua_tay: [{ ma: 'KHAN', sl: 1 }] }; D(pp, [], L, GIA);
+    bang('đã hết dòng thì thêm lại dòng có tên, giá', pp.mon, [{ ma: 'KHAN', ten: 'K', gia: 60000, sl: 1 }]);
     bang('mua 2 tặng 1 cùng món thì không nhắc bỏ món khách mua', a.g.htkQuaTangHtml([{ ma: 'HOP', ten: 'H', sl: 1, mua: 1 }], [{ ma: 'HOP', ten: 'H', sl: 2, gia: 5 }]).indexOf('data-boqua'), -1);
     var H = a.g.htkQuaTangHtml, qua = { ma: 'KHAN', ten: 'Khăn', sl: 1, qua: 1, qua_may: 1, gia: 60000 };
     bang('đơn đang sửa: chưa có trả lời thì hiện món trong đơn, không nhắc bỏ ra', [H(undefined, [qua]).indexOf('Đơn này đã được tặng.') >= 0, H(undefined, [qua]).indexOf('data-boqua')], [true, -1]);
