@@ -40,6 +40,7 @@ function qcmKhoang(k) {
 }
 
 async function scrQcMeta() {
+  if (qvChan('QCMETA', 'Marketing')) return;
   if (QCM.tab === 'the') return qmtScr();
   if (QCM.tab !== 'ngay') return qcmScrMoi();
   var tieuDe = 'Quảng cáo Meta';
@@ -47,7 +48,7 @@ async function scrQcMeta() {
   var luot = QCM.luot = QCM.luot + 1, d;
   var kh = qcmKhoang(QCM.khoang);
   try { d = await api(QCM_P + 'tong_quan', { tu: kh[0], den: kh[1], tai_khoan: QCM.tk, trang_thai: QCM.tt }); }
-  catch (e) {
+  catch (e) { if (qvLoi(e, 'Quảng cáo Meta')) return;
     if (luot !== QCM.luot) return;
     var bl = frame(tieuDe, qcmTabs() + '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e) || 'Không đọc được.') + '</div><button class="btn gh" id="qcmLai" style="margin-top:12px;min-height:48px">Thử lại</button></div>');
     bl.onclick = qcmBamTab;
@@ -139,7 +140,7 @@ async function qcmScrMoi() {
   frame(tieuDe, qcmTabs() + '<div class="emp"><div class="e1">⏳</div><div>Đang đọc số từ Meta...</div></div>').onclick = qcmBamTab;
   var luot = QCM.luot = QCM.luot + 1, d, b;
   try { d = await api(QCG_P + 'tong_hop', Object.assign({ tai_khoan: QCM.tk }, qcgKhoang())); }
-  catch (e) {
+  catch (e) { if (qvLoi(e, 'Quảng cáo Meta')) return;
     if (luot !== QCM.luot) return;
     b = frame(tieuDe, qcmTabs() + '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e) || 'Không đọc được số từ Meta.') + '</div><button class="btn gh" id="qcgLai" style="margin-top:12px;min-height:48px">Thử lại</button></div>');
     b.onclick = qcmBamTab;
@@ -457,13 +458,14 @@ function glLyDoHtml(ds, nhan) {
     (con > 0 ? '<div>' + h('và ' + con + ' lý do nữa.') + '</div>' : '') + '</details>';
 }
 async function scrGrabLai() {
+  if (qvChan('GRABLAI', 'Marketing')) return;
   /* #793 (nhánh gộp v846): người dùng rời màn hoặc đổi lọc khi đang đọc thì lời đáp cũ
      không vẽ đè màn mới; lần gọi mới nhất thắng (vgbManNay, 01-khung-app.js). */
   var conMan = vgbManNay(scrGrabLai);
   frame(GL_TEN, ccCho('Đang đọc số Food App...'));
   var kq;
   try { kq = await api('vagabond.grab_lai.lai_grab', { merchant: GL.merchant, khoang: GL.khoang, kenh: GL.kenh }); }
-  catch (e) { if (!conMan()) return; var k0 = frame(GL_TEN, ccLoi(errMsg(e), 'data-glthu="1"')); k0.onclick = function (ev) { if (ev.target.closest('[data-glthu]')) go(scrGrabLai, true); }; return; }
+  catch (e) { if (!conMan()) return; if (qvLoi(e, 'Marketing')) return; var k0 = frame(GL_TEN, ccLoi(errMsg(e), 'data-glthu="1"')); k0.onclick = function (ev) { if (ev.target.closest('[data-glthu]')) go(scrGrabLai, true); }; return; }
   if (!conMan()) return;
   glKq = kq;
   GL.merchant = glKq.merchant || '';
@@ -482,7 +484,7 @@ async function glQcTai() {
   var m = GL.merchant, con = vgbManNay(glQcTai), kq;
   if (!m) { glQc = null; return true; }
   try { kq = await api('vagabond.grab_qc.ds_nhap', { merchant: m }); }
-  catch (e) { kq = { loi: errMsg(e) || 'Không đọc được phương án.' }; }
+  catch (e) { if (qvLoi(e, 'Marketing')) return; kq = { loi: errMsg(e) || 'Không đọc được phương án.' }; }
   if (!con() || GL.merchant !== m) return false;
   glQc = kq;
   return true;
@@ -550,7 +552,7 @@ function glQcHtml() {
   var s = '<div style="font-size:15px;font-weight:700;color:var(--ui-ink,#101828);margin:18px 4px 8px">Phương án quảng cáo (nháp)</div>';
   if (!q) return s + ccCho('Đang đọc phương án...');
   if (q.loi) return s + ccLoi(q.loi, 'data-glqthu="1"');
-  if (GLQ.mo) s += glQcFormHtml();
+  if (GLQ.mo && qvGhi(q.duoc_lap)) s += glQcFormHtml();
   else if (q.duoc_lap) s += '<button class="btn" data-glqmo="1" style="margin:8px 0;min-height:48px;width:100%">Lập phương án mới</button>';
   /* Luật 17: lời giải thích chỉ để đọc thu về một dòng, đặt dưới nút. */
   if (q.khong_api) s += '<details data-glqapi="1" class="card" style="padding:0 16px;margin:8px 0;font-size:13px;color:#93370d;line-height:1.5">' +
@@ -1000,6 +1002,7 @@ function ggaBamTab(e) {
 
 /* ---------------- đề xuất theo món ---------------- */
 async function scrGga() {
+  if (qvChan('GIAMGIA', 'Marketing')) return;
   if (GGA_MO) {
     var mo = GGA_MO; GGA_MO = '';
     return go(function () { return scrGgaXem(mo); });
@@ -1009,7 +1012,7 @@ async function scrGga() {
   kmkCss();
   brfTai(GGA_TEN, 'Đang tính lãi từng món...');
   try { kq = await api(GGA_P + 'de_xuat', { merchant: GGA.merchant, kenh: GGA.kenh }); }
-  catch (e) { if (con()) brfLoi(GGA_TEN, e, function () { scrGga(); }); return; }
+  catch (e) { if (con() && qvLoi(e, 'Marketing')) return; if (con()) brfLoi(GGA_TEN, e, function () { scrGga(); }); return; }
   if (!con() || GGA.tab !== 'dx') return;
   GGA.kq = kq; GGA.merchant = kq.merchant; GGA.kenh = kq.kenh;
   ggaVe();
@@ -1079,7 +1082,7 @@ async function ggaDocMon(f, k) {
   try {
     if (f.ma) { d = await api(GGA_P + 'chi_tiet', { ma: f.ma }); m = d.nay; }
     else { d = await api(GGA_P + 'de_xuat', { merchant: f.merchant, kenh: f.kenh }); m = d.merchant === f.merchant ? d.mon.filter(function (r) { return r.item === f.item; })[0] : null; }
-  } catch (e) { if (con()) brfLoi(tieu, e, function () { scrGgaLap(k); }); return; }
+  } catch (e) { if (con() && qvLoi(e, 'Marketing')) return; if (con()) brfLoi(tieu, e, function () { scrGgaLap(k); }); return; }
   if (!con() || GGA.f !== f) return;
   if (!m || !(m.bang || []).length) {
     GGA.f = null;
@@ -1154,7 +1157,7 @@ async function ggaDot() {
   kmkCss();
   brfTai(GGA_TEN, 'Đang đọc các đợt giảm...');
   try { kq = await api(GGA_P + 'danh_sach', { trang_thai: GGA.tt, kenh: GGA.dkenh, khoang: GGA.khoang, tim: GGA.dtim, trang: GGA.trang }); }
-  catch (e) { if (con()) brfLoi(GGA_TEN, e, function () { scrGga(); }); return; }
+  catch (e) { if (con() && qvLoi(e, 'Marketing')) return; if (con()) brfLoi(GGA_TEN, e, function () { scrGga(); }); return; }
   if (!con() || GGA.tab !== 'dot') return;
   var cc = { ma: 'ggad', ho: [
     { k: 'tt', ds: Object.keys(GGA_MAU).map(function (x) { return { k: x, ten: x }; }), dem: kq.dem_tt, chon: GGA.tt, tatCa: 'Mọi trạng thái', mau: '#0d9488' },
@@ -1185,7 +1188,7 @@ async function scrGgaXem(ma) {
   kmkCss();
   brfTai(GGA_TEN, 'Đang mở...');
   try { d = await api(GGA_P + 'chi_tiet', { ma: ma }); }
-  catch (e) { if (con()) brfLoi(GGA_TEN, e, function () { scrGgaXem(ma); }); return; }
+  catch (e) { if (con() && qvLoi(e, 'Marketing')) return; if (con()) brfLoi(GGA_TEN, e, function () { scrGgaXem(ma); }); return; }
   if (con()) ggaXemVe(d);
 }
 /* Số đã đổi từ lúc gửi: giá vốn tăng, món hết hàng. Rỗng là không có gì đáng báo. THUẦN. */

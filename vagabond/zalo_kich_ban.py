@@ -2267,9 +2267,17 @@ def _the(c, dem, hom_nay=None):
 @frappe.whitelist()
 def ds_kich_ban():
 	"""Màn Tin Zalo tự động: ba thẻ kịch bản, số đếm, hạn mức Zalo."""
-	_quyen()
-	_dam_bao()
-	frappe.db.commit()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CRMZL", lambda: _quyen())
+	return _doc_kich_ban()
+
+
+def _doc_kich_ban():
+	from vagabond.quyen_vao import doc_chinh_sach_hieu_luc
+	hieu_luc = doc_chinh_sach_hieu_luc() is not None
+	if not hieu_luc:
+		_dam_bao()
+		frappe.db.commit()
 	luc = _bay_gio()
 	dau = luc.replace(hour=0, minute=0, second=0, microsecond=0)
 	dem = {}
@@ -2282,7 +2290,12 @@ def ds_kich_ban():
 		d["hom_nay"][r.trang_thai] = int(r.hn or 0)
 		d["ba_muoi"][r.trang_thai] = int(r.n or 0)
 		d["phi"] += float(r.phi or 0)
-	ds = [_the(_cau_hinh(k["ma"]), dem, luc.date()) for k in KICH_BAN]
+	ds = []
+	for k in KICH_BAN:
+		c = _cau_hinh(k["ma"])
+		if c is None and hieu_luc:
+			c = dict(MAC_DINH, ma=k["ma"], bat=0)
+		ds.append(_the(c, dem, luc.date()))
 	ctkm = []
 	for km in frappe.get_all("Vagabond CTKM", filters={"cach_ma": "Ma dung mot lan", "bat": 1}, fields=COT_CTKM,
 			order_by="modified desc", limit_page_length=200):
@@ -2352,7 +2365,7 @@ def luu_kich_ban(ma=None, dat=None):
 	if doi_mau:
 		kiem_mau(ma)
 		frappe.db.commit()
-	return ds_kich_ban()
+	return _doc_kich_ban()
 
 
 @frappe.whitelist()
@@ -2364,7 +2377,7 @@ def kiem_mau_zalo(ma=None):
 	_dam_bao()
 	kiem_mau(ma)
 	frappe.db.commit()
-	return ds_kich_ban()
+	return _doc_kich_ban()
 
 
 def dk_loc_tin(ma, ky, tu, den, hom_nay):
@@ -2390,7 +2403,8 @@ def ds_tin(ma=None, trang_thai="", bat_dau=0, tim="", ky="", tu="", den=""):
 	"""Các tin gần nhất của một kịch bản, mới nhất trước, mỗi trang 50.
 	Tìm chữ và lọc ngày làm ở máy chủ trước phân trang, ra cả dòng chưa tải
 	(Codex PR #517 vòng 2, 6); kèm số đếm từng trạng thái trong phạm vi lọc."""
-	_quyen()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CRMZL", lambda: _quyen())
 	pham_vi = dk_loc_tin(ma, ky, tu, den, _bay_gio().date())
 	loc = list(pham_vi)
 	if trang_thai in TT_TIN:
@@ -2415,6 +2429,10 @@ def ds_tin(ma=None, trang_thai="", bat_dau=0, tim="", ky="", tu="", den=""):
 	ds = [{"kich_ban": r.kich_ban, "khach": r.khach, "ten_khach": r.ten_khach or ten.get(r.khach) or r.khach,
 		"sdt": che_sdt(r.sdt), "hoa_don": r.hoa_don or "", "voucher": r.voucher or "", "trang_thai": r.trang_thai,
 		"loi": r.loi or "", "luc": str(r.luc_gui or r.creation)} for r in rows[:50]]
+	from vagabond.quyen_vao import doc_chinh_sach_hieu_luc
+	if doc_chinh_sach_hieu_luc() is not None:
+		for d, r in zip(ds, rows):
+			d['name'] = r.name
 	return {"ds": ds, "con_nua": 1 if len(rows) > 50 else 0, "dem": dem}
 
 

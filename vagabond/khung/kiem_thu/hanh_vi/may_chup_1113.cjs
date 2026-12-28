@@ -12,9 +12,10 @@ const USER = 'frappe.auth.get_logged_user', DM = 'vagabond.khung.ds.danh_ba';
 const goi = JSON.parse(fs.readFileSync(0, 'utf8'));
 const fields = ['quyen_nen','cham_cong','ho_so_nv','brief','ke_hoach_mkt','tim_si','atelier_tao','danh_muc'];
 const tra = (m, vai) => DL.tra('/api/method/' + m, {}, vai).message;
-function kiem(vai) {
+function kiem(vai, active) {
   const k = tra(BOOT, vai), q = k.o_trang_chu;
-  assert(q && q.ma.length > 30, 'khởi động phải có ô theo quyền, không chỉ ô chung');
+  if (active) { assert.equal(q.hieu_luc, active.hieu_luc); assert.deepEqual(q.ma, active.ma); }
+  else assert(q && q.ma.length > 30, 'khởi động phải có ô theo quyền, không chỉ ô chung');
   assert.equal(q.loi, k.cham_cong === null);
   assert.equal(q.user, tra(USER, vai));
   assert.deepEqual(q.vai, k.vai);
@@ -22,7 +23,7 @@ function kiem(vai) {
   assert.deepEqual(q.danh_muc, k.danh_muc);
   for (const f of ['cham_cong', 'ho_so_nv']) assert.deepEqual(q[f], k[f]);
   const context = Object.fromEntries(fields.map(f => [f,k[f]]));
-  assert.deepEqual(q.ma, that(k.vai, context).ma, vai + ': bằng phép Python thật');
+  if (!active) assert.deepEqual(q.ma, that(k.vai, context).ma, vai + ': bằng phép Python thật');
   assert.deepEqual(tra(RETRY, vai), q, 'thử lại cùng hợp đồng khởi động');
   return k;
 }
@@ -72,7 +73,8 @@ for (const file of fs.readdirSync(thuMuc).filter(f => /^kich_ban.*\.cjs$/.test(f
   for (const scene of scenes) {
     if (!scene.du_lieu || !scene.du_lieu[BOOT]) continue;
     DL.dat(scene.du_lieu);
-    const k = kiem(scene.vai || 'quan-tri');
+    const active = scene.du_lieu[BOOT].message && scene.du_lieu[BOOT].message.o_trang_chu;
+    const k = kiem(scene.vai || 'quan-tri', active && active.hieu_luc ? active : null);
     assert(k.o_trang_chu, file + ': ' + scene.ten);
     soCanh++;
   }

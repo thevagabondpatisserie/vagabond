@@ -31,7 +31,7 @@ var MA = [layHam(NEN, 'h'), layHam(NEN, 'money'), 'function ccChip(c) { return "
   layHam(GLJS, 'glTien'), layHam(GLJS, 'glNgay'), layHam(GLJS, 'glLyDoHtml'),
   layHam(GLJS, 'glDanhGiaHtml'), layHam(GLJS, 'glDsHtml')].join('\n');
 var hop = {};
-vm.createContext(hop);
+require('./quyen_vao_gia.cjs')(hop); vm.createContext(hop);
 vm.runInContext(MA, hop);
 
 var ket = { dat: 0, hong: 0 };
