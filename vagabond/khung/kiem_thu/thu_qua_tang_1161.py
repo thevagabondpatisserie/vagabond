@@ -71,7 +71,17 @@ def _():
 	la("gửi lại đổi số", xem([hop, qua]), [("HOP", 3, 0), ("KHAN", 1, 60000)])
 	la("khách mua thêm", xem([hop, {"variation_id": "KHAN", "quantity": 2}]), [("HOP", 3, 0), ("KHAN", 2, 0), ("KHAN", 1, 60000)])
 	nem("bỏ hết món mua", lambda: xem([qua]), S.LoiDon)
-	la("đơn không có quà không đổi", S.giu_qua([qua], _don(("HOP", 1))["items"]), [qua])
+	la("đơn không có quà không đổi", S.giu_qua([qua], _don(("HOP", 1))["items"]), ([qua], []))
+	# Quán sỉ mua bánh giá sỉ, được tặng đúng bánh đó (dòng quà theo giá niêm yết) và ngược lại: giá hai dòng không lẫn nhau.
+	si = dict(SP, HOP=dict(SP["HOP"], gia=80000))
+	p = S.dat_qua(S.ap_than({}, {"items": [{"variation_id": "HOP", "quantity": 2}]}, si, {}), [("HOP", 1, "KM1")], SP)
+	la("lúc lên", p["total_price_after_sub_discount"], 160000)
+	for ten, bang in (("giá sỉ đọc lại", si), ("món ngừng bán", {}), ("giá niêm yết đổi", {"HOP": {"ten": "H", "gia": 990000, "anh": ""}})):
+		s = S.ap_than(p, {"items": [{"variation_id": "HOP", "quantity": 2}]}, bang, {})
+		la(ten, (s["total_price_after_sub_discount"], [(x["id"], x["variation_info"]["retail_price"]) for x in s["items"]]), (160000, [(1, 80000), (2, SP["HOP"]["gia"])]))
+	k = S.dat_qua(_don(("HOP", 1)), [("KHAN", 1, "KM1")], SP)
+	s = S.ap_than(k, {"items": [{"variation_id": "HOP", "quantity": 1}, {"variation_id": "KHAN", "quantity": 1}]}, {"KHAN": {"ten": "K", "gia": 45000, "anh": ""}}, {})
+	la("mua thêm món đang được tặng: theo giá của khách lúc sửa, không theo giá dòng quà", [x["variation_info"]["retail_price"] for x in s["items"]], [SP["HOP"]["gia"], 45000, SP["KHAN"]["gia"]])
 
 
 @ca("v1161 khai chương trình: sai cách thức, đòi mã, đòi OTP, món tặng ngưng dùng hay chưa mở bán, tặng mọi đơn không giới hạn đều báo")

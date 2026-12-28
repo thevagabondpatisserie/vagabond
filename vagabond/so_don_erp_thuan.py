@@ -120,11 +120,11 @@ def dong_mon(items, sp):
 
 def giu_qua(items, cu):
 	"""THUẦN (v1161). Dòng quà máy thêm (ô qua_cho giữ mã chương trình, xem qua_tang_don.py) không do màn sửa đơn quyết: màn
-	không gửi lại hay đổi số thì quà vẫn còn nguyên, cua_don xét lại điều kiện ngay sau đó."""
+	không gửi lại hay đổi số thì quà vẫn còn nguyên, cua_don xét lại điều kiện ngay sau đó. Trả (dòng mua, dòng quà cũ): hai bên
+	có giá riêng, quán sỉ được tặng đúng món đang mua thì món mua vẫn giá sỉ (Codex #1156)."""
 	qua = [x for x in cu or [] if x.get("qua_cho")]
 	la_qua = lambda x: bool((x or {}).get("is_bonus_product")) and any(str(x.get("variation_id") or "") == g["variation_id"] for g in qua)  # noqa: E731
-	ra = [x for x in items or [] if not la_qua(x)]
-	return ra + qua if ra else ra
+	return [x for x in items or [] if not la_qua(x)], qua
 
 
 def dat_qua(o, qua, sp):
@@ -206,8 +206,10 @@ def ap_than(o, than, sp, ten_the, giao_vn=None):
 	if "items" in than:
 		# Món đã có trong đơn giữ giá, tên lúc lên đơn: bảng giá đổi hay món ngừng bán không đổi đơn cũ.
 		cu = {x["variation_id"]: {"ten": x["variation_info"]["name"], "gia": x["variation_info"]["retail_price"],
-			"anh": (x["variation_info"].get("images") or [""])[0]} for x in o.get("items") or []}
-		o["items"] = dong_mon(giu_qua(than["items"], o.get("items")), dict(sp, **cu))
+			"anh": (x["variation_info"].get("images") or [""])[0]} for x in o.get("items") or [] if not x.get("qua_cho")}
+		mua, qua = giu_qua(than["items"], o.get("items"))
+		mua = dong_mon(mua, dict(sp, **cu))
+		o["items"] = mua + [dict(x, id=len(mua) + i + 1) for i, x in enumerate(qua)]
 	if not o.get("items"):
 		raise LoiDon("Đơn chưa có món nào.")
 	if "tags" in than:
