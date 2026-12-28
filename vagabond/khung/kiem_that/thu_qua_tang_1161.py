@@ -151,7 +151,14 @@ def _():
 @ca("v1161 bench: Sales sửa đơn đang có quà bằng thẻ Sửa đơn (số lượng, địa chỉ, ngày nhận, mua thêm khăn, bỏ hộp) đều lưu được, đơn lên từ thẻ và đơn web")
 def _():
 	hop, khan, banh = _mon("BASS-KIEM-1161-H", "Hộp Thử 1161", 100000), _mon("BPKG-KIEM-1161-K", "Khăn Thử 1161", 60000), _mon("BASS-KIEM-1161-B", "Bánh Thử 1161", 50000)
-	dong = lambda ma: [(x["variation_id"], x["quantity"], bool(x.get("qua_cho"))) for x in C.doc(ma)["items"]]  # noqa: E731
+
+	def dong(ma):
+		"""Gộp theo món: sổ đơn tách dòng để chia phần giảm 10.000 đ của thẻ cho đúng một cái."""
+		ra = {}
+		for x in C.doc(ma)["items"]:
+			k = (x["variation_id"], bool(x.get("qua_cho")))
+			ra[k] = ra.get(k, 0) + x["quantity"]
+		return [(m, n, g) for (m, g), n in ra.items()]
 
 	def sua(ma, **k):
 		m = T.SD.mo_sua_don(ma)
