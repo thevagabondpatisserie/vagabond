@@ -10809,6 +10809,11 @@
     "nhom": "Form đặt bánh",
     "mac_dinh": "Số lượng: {n}"
   },
+  "form_thieu_khoa": {
+    "ten": "Form đặt bánh: Chưa đặt được qua trang này: {ds}. Quý khách vui lòng nhắn lại trong khung chat để được hỗ trợ.",
+    "nhom": "Form đặt bánh",
+    "mac_dinh": "Chưa đặt được qua trang này: {ds}. Quý khách vui lòng nhắn lại trong khung chat để được hỗ trợ."
+  },
   "form_gio_khoa": {
     "ten": "Form đặt bánh: Bánh đã được chọn theo trao đổi với Quý khách. Cần đổi bánh, Quý khách vui lòng nhắn lại trong khung chat.",
     "nhom": "Form đặt bánh",

@@ -949,6 +949,7 @@ form_ly_het_han
 form_ly_khong_co
 form_nut_gui
 form_sl_khoa
+form_thieu_khoa
 form_thieu_mon
 form_thieu_them
 form_thieu_xem

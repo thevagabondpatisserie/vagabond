@@ -202,6 +202,26 @@ await ca('v1146 giỏ khoá: dòng Sales chọn thì khoá, món khách thêm t�
   la('form phát trước bản này', [k.gioKhoa(), k.khoaDong(k.S.CART[0])], [false, false]);
 });
 
+await ca('v1146 Codex #1141: lùi ra danh mục khi giỏ khoá thì không thêm, không đổi được bánh Sales chọn; gợi ý ở giỏ vẫn thêm; form cũ và đơn web thường thêm như trước', async () => {
+  for (const [khoa, them] of [[1, false], [0, true]]) {
+    let k;
+    const {mt} = moiTruong({'vagabond.form_khach.mo_form': () => Object.assign(MO(k), khoa ? {khoa_gio: 1} : {})});
+    k = taoKho(mt);
+    await k.napForm(MA);
+    const gio = () => k.S.CART.filter(o => !o.goi_y).map(o => [o.id, o.qty]);
+    const dau = gio();
+    k.S.tab = 'order'; k.moBanh(banhDau(k));
+    la('thêm từ trang bánh, khoá ' + khoa, k.addToCart(), them ? 'them' : false);
+    la('nút + trên thẻ, khoá ' + khoa, k.themNhanh(Object.assign({}, banhDau(k), {sizes: banhDau(k).sizes.slice(0, 1)}), 'order'), them ? 'them' : 'chan');
+    la('giỏ giữ nguyên, khoá ' + khoa, JSON.stringify(gio()) === JSON.stringify(dau), !them);
+    if (khoa) dung('báo khách nhắn lại trong khung chat', k.S.toast.chu.includes('khung chat'));
+    k.S.MUA = Object.assign({}, k.S.MUA, {mon: [{ma: 'MUA-GIA', ten: 'Bánh Mùa Giả', gia: 100000, con: 9}]});
+    dung('bảng mùa giả đọc được', !!k.timMonMua('MUA-GIA'));
+    la('thêm hàng mùa vụ, khoá ' + khoa, k.themHangMua('MUA-GIA'), them);
+    la('món gợi ý ở giỏ', k.themGoiY({ma: 'GOI-Y-GIA', ten: 'Nến giả', gia: 20000}), true);
+  }
+});
+
 await ca('v1146 mở lại link đã gửi: chỉ theo đường biên nhận đúng dạng, đường lạ thì đứng yên', async () => {
   for (const [den, mong] of [['/banh/xong/' + 'b'.repeat(43), '/banh/xong/' + 'b'.repeat(43)], ['https://xau.example/' + 'b'.repeat(43), ''], ['//xau.example', ''], ['', '']]) {
     const {mt} = moiTruong({'vagabond.form_khach.mo_form': () => ({ok: 0, ly_do: 'form_da_gui', den})});
