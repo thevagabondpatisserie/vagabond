@@ -73,6 +73,8 @@ Dòng cuối là hàng đang đi trên đường: 08:00 phiếu chuyển 10 ghi 
 
 Phần thiếu ở kho đi: giao 10 mà chỉ 8 rời kho, đếm sau giờ lập phiếu ra 12 thì giữ 12, không cộng lại 2. Kho đi chưa đếm lại thì cộng lại 2. Phần thất lạc trên đường, hoặc sau này mới tìm thấy, là việc đối chiếu của thủ kho.
 
+**Đọc lần đếm từ đâu.** Từ Phiếu kiểm kê đã ghi sổ (các dòng đã đếm), không chỉ từ Stock Reconciliation: món đếm khớp sổ thì ERPNext bỏ dòng đó khỏi Stock Reconciliation, nhưng vẫn là đã đếm.
+
 **Khi không biết giờ hàng về (nhập mua).** Không dựa vào giờ soạn nháp, cũng không suy từ chênh lệch của lần đếm: sổ 100, thực còn 80, nhập 10 chưa ghi mà đếm ra 90 thì lần đếm vẫn báo thiếu dù đã gồm 10 món đó. Có món nào trên phiếu được đếm từ ngày đặt đơn tới lúc bấm nhận thì màn nhận hỏi một câu cho cả chuyến: "Hàng này về trước hay sau lần đếm lúc 10:00?" với hai nút Trước lần đếm, Sau lần đếm. Chưa trả lời thì vẫn nhận được hàng, phiếu vào việc chờ đối chiếu. Không có lần đếm nào trong khoảng đó thì không hỏi.
 
 Ca kiểm bench phải có đủ, kèm đối chiếu sổ cái và gửi lại lần hai:
