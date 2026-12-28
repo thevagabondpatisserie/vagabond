@@ -257,6 +257,11 @@ def _dem(cac_doctype):
 	return {dt: frappe.db.count(dt) for dt in cac_doctype}
 
 
+def _con_rac():
+	"""Chứng từ ca lập mà điểm lưu không lùi được, còn nằm lại."""
+	return [{"doctype": dt, "ten": ten} for dt, ten in _DA_TAO if frappe.db.exists(dt, ten)]
+
+
 def _cac_singles():
 	global _SINGLES
 	if _SINGLES is None:
@@ -548,16 +553,18 @@ def chay_het(im=1):
 		sg_truoc = _doc_singles()
 		ngay = nowdate()
 		_LOI, mat_diem_luu = _chay_mot(ham)
-		if clt.hong_vi_doi_ngay(_LOI, mat_diem_luu, ngay, nowdate()):
+		lech_sg = [] if mat_diem_luu else clt.singles_lech(sg_truoc, _doc_singles())
+		if (not lech_sg and clt.hong_vi_doi_ngay(_LOI, mat_diem_luu, ngay, nowdate())
+				and _dem(DEM_CANH) == truoc and not _con_rac()):
 			# Ca đọc "hôm nay" nhiều lần: nửa đêm rơi vào giữa thì phiếu lập ngày cũ, phép so tính ngày mới. Kết quả đó
-			# không nói gì về mã. Đã lùi về điểm lưu, chạy lại trọn ca trong ngày mới, đúng một lần, vẫn phải đạt đủ.
+			# không nói gì về mã. Chạy lại trọn ca trong ngày mới, đúng một lần, vẫn phải đạt đủ. Lượt đầu để sót Cài đặt
+			# hay chứng từ thì KHÔNG chạy lại: lượt sau có thể xoá dấu và che mất lỗi cách ly.
 			qua_nua_dem.append({"ca": ten, "loi_luot_dau": list(_LOI)})
 			_LOI, mat_diem_luu = _chay_mot(ham)
-		if not mat_diem_luu:
-			lech_sg = clt.singles_lech(sg_truoc, _doc_singles())
-			if lech_sg:
-				cai_dat_lech.append({"ca": ten, "cai_dat": lech_sg})
-				_LOI.append("Cài đặt thật (tabSingles) khác trước ca: %s" % ", ".join(lech_sg))
+			lech_sg = [] if mat_diem_luu else clt.singles_lech(sg_truoc, _doc_singles())
+		if lech_sg:
+			cai_dat_lech.append({"ca": ten, "cai_dat": lech_sg})
+			_LOI.append("Cài đặt thật (tabSingles) khác trước ca: %s" % ", ".join(lech_sg))
 		if _LOI:
 			hong += 1
 			ket.append({"ca": ten, "dat": 0, "loi": list(_LOI)})
@@ -569,8 +576,7 @@ def chay_het(im=1):
 			break
 
 	sau = _dem(DEM_CANH)
-	rac = [{"doctype": dt, "ten": ten} for dt, ten in _DA_TAO
-		if frappe.db.exists(dt, ten)]
+	rac = _con_rac()
 	lech = {dt: [truoc[dt], sau[dt]] for dt in DEM_CANH if truoc[dt] != sau[dt]}
 	return {
 		"so_ca": len(CA), "da_chay": da_chay, "chua_chay": len(CA) - da_chay,
