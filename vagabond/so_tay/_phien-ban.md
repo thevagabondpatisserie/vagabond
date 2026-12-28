@@ -14,7 +14,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v1138
 - Câu mẫu trợ lý: duyệt, rút từ hội thoại cũ, mở chủ đề tự gửi
-Mới: câu Sales sửa từ bong bóng Gợi ý cho Sales cũng thành câu mẫu chờ duyệt; khách hỏi bảo quản, thông tin quán trùng câu mẫu đã duyệt thì trợ lý dùng thẳng câu đó, không gọi AI. | Câu mẫu trợ lý: duyệt, rút từ hội thoại cũ, mở chủ đề tự gửi
+Mới: câu Sales sửa từ bong bóng Gợi ý cho Sales cũng thành câu mẫu chờ duyệt. | Câu mẫu trợ lý: duyệt, rút từ hội thoại cũ, mở chủ đề tự gửi
 
 ## v1137
 - Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy

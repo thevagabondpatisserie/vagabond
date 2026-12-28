@@ -3994,7 +3994,6 @@ Từ khoá: duyệt câu mẫu, rút câu mẫu, hội thoại cũ, chủ đề 
 
 **Lưu ý**
 - Chỉ câu đã duyệt mới vào tư liệu trợ lý.
-- Khi bật Tư liệu mới: khách hỏi bảo quản, thông tin quán đúng nguyên câu khách của một câu đã duyệt (chỉ khác dấu, viết tắt, xưng hô) thì trợ lý dùng thẳng câu đó, không gọi AI. Câu này ghi "Câu mẫu đã duyệt (dùng lại, không gọi AI)".
 - Thanh toán, hỏi đơn đã đặt luôn chờ Sales duyệt.
 
 ## Bộ đề trợ lý: chấm 60 câu, so mô hình Muse Ember

@@ -268,38 +268,22 @@ def khoi_so_tay(muc, chung=""):
 	return "\n\n".join(phan)
 
 
-# ---------------------------------------------------------------- dùng lại câu mẫu, không gọi AI
-# v1131 (anh Việt 28/12/2026): "máy ghi nhớ những lần Sales sửa tin gợi ý ... để không tốn token cho những lần
-# gợi ý sau". Khách hỏi câu TĨNH (bảo quản, thông tin quán) gần như trùng câu khách của một câu mẫu đã duyệt thì
-# trợ lý dùng thẳng câu đó, không gọi AI. Chủ đề cần số liệu sống (giá, còn bánh, ngày giao, đơn) KHÔNG dùng lại.
-CHU_DE_DUNG_LAI = ("bao_quan", "thong_tin_quan")
-DAI_HOI_DUNG_LAI = 160
-TU_CHUNG_TOI_THIEU = 3
-# Chỉ bỏ tiếng gọi, xưng hô và tiếng cuối câu (bỏ dấu): những từ này không đổi ý câu hỏi. Từ mang nghĩa (không, chưa,
-# có, được, số) luôn giữ. Đại từ khách gọi tiệm viết tách hai chữ cái để ca thu_xung_ho (soi chuỗi hệ thống tự xưng)
-# không nhầm đây là câu hệ thống nói.
+# ---------------------------------------------------------------- câu Sales sửa từ Gợi ý cho Sales
+# v1138 (anh Việt 28/12/2026): "máy ghi nhớ những lần Sales sửa tin gợi ý". Câu "hỏi phần còn thiếu" Sales chèn,
+# sửa rồi gửi thành câu mẫu chờ duyệt. (Phần dùng thẳng câu mẫu không gọi AI đã bỏ theo lựa chọn của anh sau 5 vòng
+# rà Codex: chuẩn hoá câu hỏi luôn còn kẽ trả nhầm điều kiện hay nhầm món.)
+# Từ chỉ là tiếng gọi, xưng hô (bỏ dấu) không tính khi đo độ giống. Đại từ khách gọi tiệm viết tách hai chữ cái để
+# ca thu_xung_ho (soi chuỗi hệ thống tự xưng) không nhầm đây là câu hệ thống nói.
 _TU_DEM = frozenset("a ah oi shop anh chi e minh nha nhe nhi vay ha quy khach".split() + ["e" + "m"])
-# Viết tắt khách hay gõ, đổi về một chữ trước khi so.
-_VIET_TAT = {"ko": "khong", "k": "khong", "hong": "khong", "hok": "khong", "dc": "duoc", "dk": "duoc"}
-
-
-def day_tu(chu):
-	"""THUẦN: dãy từ của câu theo đúng thứ tự (bỏ dấu, đổi viết tắt, bỏ tiếng gọi và xưng hô)."""
-	ra = []
-	for w in re.findall(r"[a-z0-9]+", t.bo_dau(chu)):
-		w = _VIET_TAT.get(w, w)
-		if w not in _TU_DEM:
-			ra.append(w)
-	return ra
 
 
 def tu_chinh(chu):
-	"""THUẦN: tập từ của câu (theo day_tu), để đo độ giống khi chọn câu gốc Gợi ý cho Sales."""
-	return set(day_tu(chu))
+	"""THUẦN: tập từ của câu (bỏ dấu, bỏ tiếng gọi và xưng hô), để đo độ giống khi chọn câu gốc Gợi ý cho Sales."""
+	return {w for w in re.findall(r"[a-z0-9]+", t.bo_dau(chu)) if w not in _TU_DEM}
 
 
 def do_giong(a, b):
-	"""THUẦN: (tỉ lệ giống Jaccard, số từ chung) giữa hai câu hỏi."""
+	"""THUẦN: (tỉ lệ giống Jaccard, số từ chung) giữa hai câu."""
 	x, y = tu_chinh(a), tu_chinh(b)
 	if not x or not y:
 		return 0.0, 0
@@ -307,62 +291,9 @@ def do_giong(a, b):
 	return chung / float(len(x | y)), chung
 
 
-_XUNG = re.compile(r"(?<![\w])(anh\s*/?\s*chị|anh|chị)(?![\w])", re.I)
-
-
-def doi_xung(cau, xung):
-	"""THUẦN: câu mẫu theo cách gọi của khách này. Câu không có anh, chị thì giữ nguyên. Câu có đúng một cách
-	gọi (anh hoặc chị) thì đổi sang xung khi biết khách là anh hay chị. Không chắc thì trả None (không dùng lại):
-	anh Việt chốt 21/12 không bao giờ viết "anh/chị"."""
-	thay = [m.group(1).lower() for m in _XUNG.finditer(cau or "")]
-	if not thay:
-		return cau
-	if xung not in ("anh", "chị") or set(thay) - {"anh", "chị"} or len(set(thay)) > 1:
-		return None
-
-	def doi(m):
-		w = m.group(1)
-		return xung.capitalize() if w[:1].isupper() else xung
-	return _XUNG.sub(doi, cau)
-
-
-def cau_dung_lai(hoi, so_tin_moi, ds, xung):
-	"""THUẦN: câu mẫu dùng thẳng cho tin khách này, hoặc None (gọi AI như thường).
-
-	hoi: chữ tin khách cuối; so_tin_moi: số tin khách từ câu tiệm gửi cuối (chỉ dùng lại khi khách hỏi đúng một
-	câu); ds: [{name, chu_de, cau, cau_khach}] câu mẫu đã duyệt; xung: cách gọi khách (tin_tu_dong.xung_cua).
-	Hai câu hỏi phải có ĐÚNG cùng dãy từ (chỉ khác dấu, viết tắt, xưng hô, tiếng gọi), nên cùng món, cùng số, cùng điều kiện, cùng phủ định (Codex #1122) (hỏi Bûche thì không dùng câu trả
-	lời về Panettone, hỏi chung thì không dùng câu về một món). Câu hỏi cần ít nhất TU_CHUNG_TOI_THIEU từ chính; nhiều câu mẫu cùng khớp
-	ngang nhau mà chữ khác nhau thì không chọn."""
-	hoi = str(hoi or "").strip()
-	if so_tin_moi != 1 or not hoi or len(hoi) > DAI_HOI_DUNG_LAI or so_tai_khoan_trong(hoi):
-		return None
-	chinh = day_tu(hoi)
-	if len(chinh) < TU_CHUNG_TOI_THIEU:
-		return None
-	tot = []
-	for x in ds or []:
-		if x.get("chu_de") not in CHU_DE_DUNG_LAI or not str(x.get("cau") or "").strip():
-			continue
-		# Codex #1122 vòng 1 tới 4 (số ngày, ngày với tuần, ngăn đông, chưa cắt, phủ định, đảo số): so theo tập từ làm
-		# mất ý câu hỏi. Chỉ dùng lại khi DÃY từ trùng hẳn (đúng thứ tự, đủ số lần; chỉ khác dấu, xưng hô, tiếng gọi).
-		if day_tu(x.get("cau_khach")) == chinh:
-			tot.append(x)
-	if not tot or len({str(x["cau"]).strip() for x in tot}) > 1:
-		return None
-	cau = doi_xung(str(tot[0]["cau"]).strip(), xung)
-	if not cau:
-		return None
-	return {"name": tot[0].get("name"), "chu_de": tot[0]["chu_de"], "cau": cau}
-
-
-def so_tai_khoan_trong(chu):
-	return t.so_tai_khoan_trong(chu)
-
-
 def cau_goi_y_goc(goi_y, gui):
 	"""THUẦN: câu "hỏi phần còn thiếu" của Gợi ý cho Sales mà Sales vừa chèn rồi gửi (có thể đã sửa), để
-	ghi làm bản gốc học chỗ Sales sửa (v1131). goi_y: JSON gợi ý đang lưu trên hội thoại (máy chủ, không tin
+	ghi làm bản gốc học chỗ Sales sửa (v1138). goi_y: JSON gợi ý đang lưu trên hội thoại (máy chủ, không tin
 	máy khách). Nhiều câu thì lấy câu giống chữ đã gửi nhất. Không có thì ""."""
 	import json
 
