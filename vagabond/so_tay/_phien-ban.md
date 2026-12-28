@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1147
+## v1144
 - Đơn mua tách theo kho nhận
 Sửa: Mở phiếu nhập trên máy tính của đơn có hàng về hai kho, mỗi dòng giữ đúng kho trên đơn mua, không còn bị đổi hết về kho của dòng đầu. | Đơn mua tách theo kho nhận
 Sửa: Chốt đơn cho một nhà cung cấp mà hàng về nhiều kho thì hệ thống lập mỗi kho một đơn mua, bản gửi nhà cung cấp ghi đúng kho và địa chỉ giao. | Đơn mua tách theo kho nhận
