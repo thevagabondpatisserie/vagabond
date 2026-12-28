@@ -1618,3 +1618,6 @@ scheduler_events.setdefault("cron", {}).setdefault("25 3 * * *", []).append("vag
 
 # v1100 Menu đặt trước theo tháng: 08:40 nhắc người giữ mảng duyệt menu tháng sau (từ ngày 20, 3 ngày một lần).
 scheduler_events.setdefault("cron", {}).setdefault("40 8 * * *", []).append("vagabond.menu_dat_truoc.nhac_duyet")
+
+# v1134 máy tự ghi sản xuất bánh theo số bán và Kiểm bánh: 23:35, sau chuỗi ghi sổ hoá đơn 23:00 (anh Việt 28/12/2026).
+scheduler_events.setdefault("cron", {}).setdefault("35 23 * * *", []).append("vagabond.may_ghi_sx.xep")

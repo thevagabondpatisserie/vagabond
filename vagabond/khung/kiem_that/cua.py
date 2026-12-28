@@ -365,3 +365,5 @@ from vagabond.khung.kiem_that import thu_doi_diem_bill_1114  # noqa: F401,E402
 # v1110 nút Thêm quán sỉ, giấy phép kinh doanh của quán: quyền thật, hook phiếu đăng ký.
 from vagabond.khung.kiem_that import thu_them_quan_si_1099  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_chay_lai_1099  # noqa: F401,E402
+# v1134 máy tự ghi sản xuất bánh mỗi đêm.
+from vagabond.khung.kiem_that import thu_may_ghi_sx_1134  # noqa: F401,E402

@@ -210,6 +210,7 @@ CUA_NGO = {
 	"cai_dat_loi.py": ["lay", "luu", "tim_lien_ket"],
 	# v550: trừ kho từng món và trừ bù. tru_bu, tru_bu_kho, xuat_ds là nội bộ
 	# (hook, việc nền, adapter Excel), không mở ra ngoài.
+	"may_ghi_sx.py": ["xem_truoc"],
 	"tru_kho_bu.py": ["ds_chua_tru_kho", "tt_hoa_don", "dem_chua_tru_kho", "tru_bu_hd", "tru_bu_diem"],
 	# v528: `nho_mau` nhớ mẫu sao kê khoản trả tiện ích cho NCC. `chon`,
 	# `goi_y_khong_ma`, `de_nghi_nho_mau` là hàm nội bộ, không mở ra ngoài.

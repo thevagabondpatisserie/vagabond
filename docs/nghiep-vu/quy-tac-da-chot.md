@@ -433,3 +433,10 @@
 - Đơn sỉ đã chốt ngày giao và đủ điều kiện tiền tự có đúng một vận đơn, phân công ở màn Đơn hàng. Quán điền địa chỉ giao lúc đặt, đơn sau tự điền.
 - Đơn sỉ chờ khách đồng ý ngày mới, hoặc bị rút phiếu thu, thì vận đơn tạm dừng, đủ điều kiện lại thì tự mở để phân công lại. Có hoá đơn mà vận đơn bị huỷ thì đơn vẫn Cần phân công.
 - Vận đơn đơn sỉ không thu tiền hộ: tiền theo công nợ. Ca chốt `thu_si_van_don_1102` (khung và bench).
+
+## Máy tự ghi sản xuất bánh mỗi đêm (anh Việt 28/12/2026, v1134)
+- Anh chọn "Từ nay máy tự ghi, không ai bấm": đêm nào máy cũng ghi sổ kho theo số bán và Kiểm bánh, bếp chỉ báo khi lệch. Đây là chính sách tự động đã duyệt cho đường ghi sổ này (H10.5).
+- Chỉ xét hoá đơn từ ngày ở ô "Máy tự ghi sản xuất từ ngày"; trống là tắt. Ngày bật do Giám đốc quyết, không đặt sẵn lúc cài.
+- Chỉ bánh thành phẩm có công thức mặc định đã duyệt. Bánh còn ở kho khác thì thiếu phiếu chuyển, không làm thêm. Không ghi lùi ngày, không ghi âm kho.
+- Ghi theo công thức không đo được hao hụt, chỉ kiểm kê mới đo. Phiếu máy ghi không được tính là số bếp cân.
+- Một nguồn: `may_ghi_sx.py`. Ca chốt `thu_may_ghi_sx_1134` (khung và bench).

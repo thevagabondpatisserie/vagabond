@@ -12,6 +12,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1134
+- Máy tự ghi sản xuất bánh mỗi đêm
+- Dữ liệu hao hụt: tin thứ Hai và báo cáo đủ danh sách
+Mới: Mỗi đêm hệ thống tự ghi lệnh sản xuất cho bánh đã bán, trừ nguyên liệu theo công thức và trừ kho cho hoá đơn. Chỉ chạy từ ngày Giám đốc đặt trong Cài đặt. | Máy tự ghi sản xuất bánh mỗi đêm
+Sửa: Tin Dữ liệu hao hụt thôi nhắc món nước đã trừ nguyên liệu theo công thức. | Dữ liệu hao hụt: tin thứ Hai và báo cáo đủ danh sách
+Việc Bếp: Khi đã bật, bếp không phải bấm Hoàn tất cho bánh bán lẻ. Thấy tồn bánh hay nguyên liệu lệch thì báo kế toán giá thành. | Máy tự ghi sản xuất bánh mỗi đêm
+Việc Kế toán: Thứ Hai mở Dữ liệu hao hụt, xử lý các dòng "Máy chưa ghi đủ sản xuất". | Dữ liệu hao hụt: tin thứ Hai và báo cáo đủ danh sách
+
 ## v1126
 - Gọi khách theo Danh sách gọi của tôi
 Mới: Sales, Quầy chỉ thấy phân hệ Khách hàng. Việc Marketing (chiến dịch, tin Zalo, bài đăng, quảng cáo) nằm ở phân hệ Marketing riêng. | Gọi khách theo Danh sách gọi của tôi
