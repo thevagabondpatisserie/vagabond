@@ -3327,3 +3327,8 @@ Khách bấm quảng cáo Facebook vào web thì đường dẫn có `fbclid` d�
 
 - Một Client Script trên Desk (23/07/2026) điền ô Nhập vào kho bằng kho của dòng đầu ngay khi mở phiếu nháp. ERPNext chép ô đó xuống mọi dòng. Bản lưu vẫn đúng nên đọc cơ sở dữ liệu không thấy lỗi, chỉ người đang mở màn thấy, và bấm Lưu là sai thật.
 - Luật: ô đầu phiếu mà lõi chép xuống dòng (kho, ngày cần, trung tâm chi phí) thì chỉ tự điền khi mọi dòng đã cùng giá trị. Người dùng báo "máy tự nhảy" thì xem cả Client Script trên Desk, không chỉ mã trong repo.
+
+## Màn danh sách hỏi cơ sở dữ liệu theo từng bill, và máy quét Facebook mở dồn một trang (28/12/2026, v1146)
+
+- Màn Hoá đơn chưa trừ kho đã đọc theo lô từ v771 nhưng mỗi tờ vẫn đọc lại ngày bật trừ nguyên liệu và dựng lại danh sách điểm bán; hơn mười nghìn tờ là 7 tới 9 giây. Ca kiểm cũ thay luôn hai hàm đó bằng bản giả nên đếm câu đọc không thấy. Luật: ca đếm câu đọc phải đếm cả hàm đọc Cài đặt.
+- Link tiệm lên Facebook thì khoảng 50 máy quét của họ mở cùng trang trong một phút, trùng việc nền đầu giờ là cả app chậm. `may_quet.py` trả bản đã dựng cho máy quét. Thêm trang khách mang chuyện riêng của khách thì không được đưa vào `trang_duoc_nho`.

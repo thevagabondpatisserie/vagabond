@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1146
+- Không đổi thao tác: màn Hoá đơn chưa trừ kho và Bill chưa khớp đối tác mở nhanh hơn, cách bấm và số liệu như cũ; máy quét của Facebook thôi làm app chậm khi tiệm đăng link.
+
 ## v1145
 - Đặt hàng Shopee từ đơn mua
 Mới: Đơn mua của Shopee có sẵn khối đặt hàng: hệ thống nhớ link từng món, chia theo kho nhận, chép được địa chỉ giao và thông tin hoá đơn. | Đặt hàng Shopee từ đơn mua
