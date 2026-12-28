@@ -8132,6 +8132,34 @@
     "mac_dinh": "Miễn phí giao cho đơn từ {tien} trong bán kính {km} km",
     "nhieu_dong": true
   },
+  "mp_hop_km": {
+    "ten": "Hộp theo mùa: miễn phí giao từ số hộp, trong bán kính",
+    "nhom": "gio_hang",
+    "mac_dinh": "{ten}: miễn phí giao nội thành từ {so} hộp, trong bán kính {km} km.",
+    "nhieu_dong": true
+  },
+  "mp_hop": {
+    "ten": "Hộp theo mùa: miễn phí giao từ số hộp, không giới hạn bán kính",
+    "nhom": "gio_hang",
+    "mac_dinh": "{ten}: miễn phí giao nội thành từ {so} hộp.",
+    "nhieu_dong": true
+  },
+  "mp_hop_banh_thuong": {
+    "ten": "Giỏ có hộp và bánh khác: mức của bánh khác",
+    "nhom": "gio_hang",
+    "mac_dinh": "Bánh khác: miễn phí giao từ {tien}, không tính tiền hộp.",
+    "nhieu_dong": true
+  },
+  "mv_vi_banh": {
+    "ten": "Hộp theo mùa: tiêu đề các thẻ vị bánh",
+    "nhom": "dat_banh",
+    "mac_dinh": "Vị bánh"
+  },
+  "mv_vi_trong_hop": {
+    "ten": "Hộp theo mùa: chữ nghiêng sau Vị bánh",
+    "nhom": "dat_banh",
+    "mac_dinh": "trong hộp"
+  },
   "ct675_mien_phi_km": {
     "ten": "Chân trang: miễn phí giao từ mức tiền, trong bán kính",
     "nhom": "dat_banh",

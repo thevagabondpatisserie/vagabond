@@ -32,6 +32,8 @@ import re
 import unicodedata
 from urllib.parse import quote, unquote
 
+from vagabond.mien_phi_km import cau_hop
+
 # ---------------------------------------------------------------- hằng chép từ trang
 # public/web_vue/kho/thuan.js, banh/du-lieu.js, kho/chu.js, banh/kho-banh.js.
 NGUONG_TON = 10
@@ -464,6 +466,22 @@ def html_mua(d, nd=None, bay=None):
 	return than + the_moi(dict(_moi_nd(nd, t, _ma_mua(d), _khoi_cua_man(nd, "season")), mua=d))
 
 
+def dai_anh(anhs, ma, t):
+	"""THUẦN: dải ảnh nhỏ dưới ảnh lớn, dùng chung cho bánh ổ và bánh theo mùa. Dưới hai ảnh thì không có dải."""
+	if len(anhs or []) < 2:
+		return ""
+	return '<div class="thumbs" id="%s">%s</div>' % (ma, "".join('<button class="th%s" type="button" aria-label="%s"><img loading="lazy" src="%s" alt=""></button>' % (
+		" on" if i == 0 else "", e(t("anh_thu_tu", "Ảnh {so}", {"so": i + 1})), e(u)) for i, u in enumerate(anhs)))
+
+
+def html_the_vi(vi, t):
+	"""THUẦN: các thẻ vị bánh trong hộp (mau.js #sm-vi)."""
+	return '<div id="sm-vi"><h2 class="h-sec">%s <em>%s</em></h2><div class="vi-ds">%s</div></div>' % (
+		e(t("mv_vi_banh", "Vị bánh")), e(t("mv_vi_trong_hop", "trong hộp")),
+		"".join('<div class="vi-the"><div class="vi-chu"><h3>%s</h3>%s%s</div><img src="%s" alt="%s" loading="lazy"></div>' % (
+			e(x["ten"]), "<b>%s</b>" % e(x["luong"]) if x.get("luong") else "", "<p>%s</p>" % e(x["mo_ta"]) if x.get("mo_ta") else "", e(x["anh"]), e(x["ten"])) for x in vi))
+
+
 def html_mua_chi_tiet(d, nd, khoa, bay=None, duong_mon=""):
 	"""THUẦN: /in-season/<bánh>: màn In season và bảng chi tiết bánh đang mở (mau.js #sheetMua):
 	ảnh, tên, mô tả, nguyên liệu, dị ứng, bảo quản, các size và giá, lịch nhận. Tên bánh là link
@@ -487,24 +505,28 @@ def html_mua_chi_tiet(d, nd, khoa, bay=None, duong_mon=""):
 	anh = ((g.get("anhs") or [None])[0]) or z.get("anh") or g.get("anh") or ""
 	tinh = t("dat_banh_7fbd55eb5", "Hết hàng mùa này") if z.get("het") else (d.get("ten_mua") or t("dat_banh_d7e8f3298", "Hàng theo mùa")) + " · " + _tinh_size(g, z, t)
 	tang = [str(x) for x in g.get("tang") or [] if str(x).strip()]
+	vi = g.get("vi_hinh") or []
+	anhs = [u for u in g.get("anhs") or [] if u][:5]
 	# H1 của trang này là tên bánh (bảng chi tiết che kín màn In season phía sau). Vue vẽ tên bánh bằng
 	# thẻ h2 nên kiểu chữ chép nguyên từ ba luật đang áp cho thẻ đó: nen.css ".s-head h2", thao-tac.css
 	# "html body .sheet .s-head h2" (cỡ chữ, giãn dòng) và banh.css ".sheet.mua .s-head h2" (màu);
 	# ca thu_in_san_715 so từng luật, ca DOM F68 so vị trí và cỡ của #sm-name trước, sau khi Vue dựng.
 	kieu_ten = ("margin:0;font-family:'Vagabond Sans',var(--sans);font-size:clamp(34px,4vw,54px);line-height:1.15;letter-spacing:.02em;"
-		"text-transform:uppercase;font-weight:400;color:var(--amber)")
+		"text-transform:uppercase;font-weight:400;color:var(--cyan)")
 	ra = [khung_dau(nd, t, bay, "/in-season"), _than_mua(d, nd, t, bay, "div"),
-		'<section class="sheet mua open" id="sheetMua" role="dialog" aria-modal="true" aria-labelledby="sm-name"><div class="wrap"><div class="hero-img">',
+		'<section class="sheet mua open" id="sheetMua" role="dialog" aria-modal="true" aria-labelledby="sm-name"><div class="wrap"><div class="hero-img vuot">',
 		'<a class="close" href="/in-season" aria-label="%s"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></a>' % e(t("dong_chi_tiet_banh", "Đóng chi tiết bánh")),
-		'<img id="sm-img" src="%s" alt="%s"></div></div><div class="wrap">' % (e(anh or ANH_NEN), e(ten)),
+		'<img id="sm-img" src="%s" alt="%s"></div></div><div class="wrap">' % (e(anh or ANH_NEN), e(ten)), dai_anh(anhs, "sm-thumbs", t),
 		'<div class="s-head"><h1 id="sm-name" style="%s">%s</h1><div id="sm-avail"><div class="avail">%s</div></div></div>' % (kieu_ten, 
 			'<a href="%s" style="color:inherit;text-decoration:none">%s</a>' % (e(duong_mon), e(ten)) if duong_mon else e(ten), e(tinh))]
-	if g.get("mo_ta") or tang or g.get("di_ung") or g.get("bao_quan"):
+	if g.get("mo_ta") or tang or vi or g.get("di_ung") or g.get("bao_quan"):
 		ra.append('<details class="tuy-chon" id="sm-thong-tin" open><summary><span>%s</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></summary>'
 			% e(t("chi_tiet_huong_vi", "Mô tả và hương vị")))
 		if g.get("mo_ta"):
 			ra.append('<div class="desc" id="sm-desc">%s</div>' % e(g["mo_ta"]))
-		if tang:
+		if vi:
+			ra.append(html_the_vi(vi, t))
+		elif tang:
 			tieu = ("%s <em>%s</em>" % (e(t("dat_banh_f84afdac6", "Tầng hương")), e(t("dat_banh_17a765496", "lớp vị")))) if g.get("loai") == "buche" else (
 				"%s <em>%s</em>" % (e(t("mv_nguyen_lieu", "Nguyên liệu")), e(t("mv_nguyen_lieu_chinh", "chính"))))
 			ra.append('<div id="sm-layers"><h2 class="h-sec">%s</h2><div class="layers">%s</div></div>' % (tieu,
@@ -531,6 +553,9 @@ def html_mua_chi_tiet(d, nd, khoa, bay=None, duong_mon=""):
 			ra.append('<div class="size-hop" id="sm-size"><span class="size-hop-nhan">%s</span>%s%s</div>' % (e(t("kt703_size", "Size bánh")),
 				"<b>%s</b>" % e(kt) if kt else "", "<span>%s</span>" % e(kp) if kp else ""))
 	ra.append('<div class="fine"><span>%s</span></div>' % e(t("dat_banh_c02f89b47", "Giá đã gồm thuế GTGT. Chưa gồm phí vận chuyển nếu có.")))
+	hop = d.get("mien_phi_hop")
+	if hop and any(x.get("ma") == hop["ma"] for x in sizes):
+		ra.append('<div class="fine mua-luat-ct" id="sm-mp-hop"><span>%s</span></div>' % e(cau_hop(hop, t)))
 	luat = chu_luat_loai(d, g.get("loai"), t)
 	if luat:
 		ra.append('<div class="fine mua-luat-ct" id="sm-luat"><span>%s %s.</span></div>' % (e(t("mv_luat_tieu", "Lịch nhận bánh:")), e(luat)))
@@ -1038,13 +1063,11 @@ def banh_in_duoc(c, dm):
 def _bang_banh(c, dm, nd, t, bay):
 	tt = trang_thai_banh(c, dm, nd, t, bay)
 	anh = (tt["anhs"] or [c.get("img") or ""])[0] or ANH_NEN
-	ra = ['<section class="sheet open" id="sheet" role="dialog" aria-modal="true" aria-labelledby="s-name"><div class="wrap"><div class="hero-img">',
+	ra = ['<section class="sheet open" id="sheet" role="dialog" aria-modal="true" aria-labelledby="s-name"><div class="wrap"><div class="hero-img vuot">',
 		'<a class="close" href="%s" aria-label="%s"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></a>' % (
 			"/" if tt["hom_nay"] else "/dat-truoc", e(t("dong_chi_tiet_banh", "Đóng chi tiết bánh"))),
 		'<img id="s-img" src="%s" alt="%s"></div></div><div class="wrap">' % (e(anh), e(tt["ten"]))]
-	if len(tt["anhs"]) >= 2:
-		ra.append('<div class="thumbs" id="s-thumbs">%s</div>' % "".join('<button class="th%s" type="button" aria-label="%s"><img loading="lazy" src="%s" alt=""></button>' % (
-			" on" if i == 0 else "", e(t("anh_thu_tu", "Ảnh {so}", {"so": i + 1})), e(u)) for i, u in enumerate(tt["anhs"])))
+	ra.append(dai_anh(tt["anhs"], "s-thumbs", t))
 	ra.append('<div class="s-head"><h1 id="s-name"%s style="%s">%s</h1><div id="s-avail"><div class="avail">%s%s</div></div></div>' % (
 		' class="vi"' if la_chu_viet(c["k"]) else "", KIEU_TEN_BANH, e(tt["ten"]), '<i class="dot"></i>' if tt["tinh"]["loai"] == "co" else "", e(tt["tinh"]["chu"])))
 	ra.append('<details class="tuy-chon" id="s-thong-tin"><summary><span>%s</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></summary>'
@@ -1507,6 +1530,9 @@ def chan_trang(nd, t, bay, co_mua=False, cau_hinh=None):
 			if km > 0 else t("ct630_mien_phi", "Miễn phí giao cho đơn từ {tien}", {"tien": tien_vn(mien_phi)})), "fNotePhi")]
 	else:
 		cam_ket = [(t("dat_banh_8b550092a", "Giá đã gồm thuế GTGT, chưa gồm phí vận chuyển"), "fNotePhi")]
+	hop = cfg.get("mien_phi_hop")
+	if hop:
+		cam_ket.append((cau_hop(hop, t), "fMpHop"))
 	cam_ket += [(t("ct630_hoa_don", "Xuất hoá đơn điện tử theo yêu cầu"), ""), (t("dat_banh_4c203e5ec", "Giá và tồn kho thay đổi theo mùa và nguyên liệu nhập khẩu"), "")]
 	cs = [c for c in (cfg.get("chinh_sach") if isinstance(cfg.get("chinh_sach"), list) else []) if c and re.match(r"^/[a-z-]+$", str(c.get("duong") or ""))]
 	ten_cs = t("dat_banh_e9ba7dd58", "Chính sách")
@@ -1645,7 +1671,7 @@ def _cau_hinh_chan_trang():
 	"""Phần của don_web.cau_hinh_web mà chân trang dùng (không đọc cả cấu hình: bảng phường, cổng thẻ)."""
 	from vagabond import don_web, mien_phi_km, noi_dung_web
 
-	return {"mien_phi_tu": don_web.nguong_mien_phi(), "mien_phi_km": mien_phi_km.doc(), "chinh_sach": noi_dung_web.chinh_sach_dang_hien()}
+	return {"mien_phi_tu": don_web.nguong_mien_phi(), "mien_phi_km": mien_phi_km.doc(), "mien_phi_hop": mien_phi_km.hop_dang_ap(), "chinh_sach": noi_dung_web.chinh_sach_dang_hien()}
 
 
 def trang(duong):

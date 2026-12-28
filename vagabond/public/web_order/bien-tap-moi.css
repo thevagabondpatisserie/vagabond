@@ -251,3 +251,9 @@ body.bt-che-do-moi header a{color:#fff}
 .bt-blog-cap{margin:10px 0;padding:10px 12px;border-left:2px solid var(--bt-vien-2)}
 .bt-blog-nut{margin:16px 0 8px}
 .bt-tieu-de-form{margin:14px 0 4px;font-size:22px}
+/* 28/12/2026: thẻ vị bánh có hình ở thẻ Bánh. */
+.bt-vi{margin-top:18px}
+.bt-vi-ds{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:10px 0}
+.bt-vi-the{border:1px solid var(--bt-vien-2);background:var(--bt-the);padding:12px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.bt-vi-the .bt-hang-anh{flex-wrap:wrap}.bt-vi-the input[type=file]{max-width:100%;min-width:0}
+.bt-vi-the .bt-nut.nho{min-height:44px}

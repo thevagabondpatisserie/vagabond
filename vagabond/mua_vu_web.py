@@ -762,7 +762,7 @@ def noi_dung_nhom(nhom):
 		return nhom
 	try:
 		ds = the_cua([banh_web.khoa_banh(g["ten"]) for g in nhom], [s["ma"] for g in nhom for s in g["sizes"]],
-			cot=("name", "khoa", "ten", "anh", "mo_ta", "tang", "di_ung", "bao_quan", "kem_theo", "ma_hang"))
+			cot=("name", "khoa", "ten", "anh", "mo_ta", "tang", "vi_hinh", "di_ung", "bao_quan", "kem_theo", "ma_hang"))
 	except Exception:
 		import frappe
 
@@ -773,8 +773,12 @@ def noi_dung_nhom(nhom):
 		bg = tim_the(sg, g["ten"], [s["ma"] for s in g["sizes"]], banh_web.khoa_banh)
 		if not bg:
 			continue
-		g["mo_ta"] = " ".join(banh_web.tach_dong(bg.get("mo_ta")))
+		g["mo_ta"] = banh_web.giu_dong(bg.get("mo_ta"))
 		g["tang"] = banh_web.tach_dong(bg.get("tang"), banh_web.SO_TANG_TOI_DA)
+		# 28/12/2026: thẻ vị có hình thay danh sách nguyên liệu; chưa có thì trang giữ danh sách chữ.
+		vi = banh_web.doc_vi(bg.get("vi_hinh"))
+		if vi:
+			g["vi_hinh"] = vi
 		g["di_ung"] = " ".join(banh_web.tach_dong(bg.get("di_ung")))
 		g["bao_quan"] = " ".join(banh_web.tach_dong(bg.get("bao_quan")))
 		# v697: đồ kèm Marketing chọn ở thẻ Bánh; None là chưa chọn (trang khách dùng bộ mặc định theo loại).

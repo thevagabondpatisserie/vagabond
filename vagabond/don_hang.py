@@ -238,6 +238,11 @@ def cau_mien_phi(nguong):
 	return "MIỄN PHÍ GIAO: không thu phí giao của khách."
 
 
+def cau_mien_phi_hop(hop):
+	"""Dòng ghi chú cho sales khi đơn web đủ số hộp theo mùa. THUẦN."""
+	return "MIỄN PHÍ GIAO: đơn web từ %d %s, không thu phí giao của khách." % (hop["tu"], hop["ten"])
+
+
 def _them_dong(chu, dong):
 	chu = (chu or "").strip()
 	return (chu + "\n" + dong) if chu else dong
@@ -914,7 +919,10 @@ def tao_don(don=None):
 	# v675: miễn phí giao chỉ trong bán kính (mặc định 7 km từ điểm xuất hàng).
 	from vagabond import mien_phi_km
 	bao_phi = mien_phi_km.gan_co(bao_phi, mien_phi_km.doc())
-	phi = don_web.quyet_phi_giao(tien_banh - giam, don_web.nguong_mien_phi(), tu_lay, bao_phi)
+	# 28/12/2026: hộp Tết có mức riêng theo số hộp, tiền hộp không tính vào mức của bánh thường.
+	hop_mp = mien_phi_km.hop_cua_mua((mua_web or {}).get("doc"))
+	du_hop, tien_xet = mien_phi_km.xet_hop(tien_banh, giam, hang_goc, gia, hop_mp)
+	phi = don_web.quyet_phi_giao(tien_xet, don_web.nguong_mien_phi(), tu_lay, bao_phi, du_hop)
 
 	# Doi ma hang sang UUID truoc khi gui. Thieu mot ma la dung lai bao ngay,
 	# con hon de Pancake tu choi ca don voi loi chung chung. Lam TRUOC khi ghi
@@ -982,7 +990,7 @@ def tao_don(don=None):
 		# Pancake chi thay phi giao 0, tuong chua tinh nen thu them. Ghi ro
 		# bang co va bang chu, o ca ghi chu noi bo lan ghi chu in.
 		body["is_free_shipping"] = True
-		chu_mp = cau_mien_phi(don_web.nguong_mien_phi())
+		chu_mp = cau_mien_phi_hop(hop_mp) if du_hop else cau_mien_phi(don_web.nguong_mien_phi())
 		body["note_print"] = _them_dong(body.get("note_print"), chu_mp)
 		body["note"] = _them_dong(body.get("note"), chu_mp)
 

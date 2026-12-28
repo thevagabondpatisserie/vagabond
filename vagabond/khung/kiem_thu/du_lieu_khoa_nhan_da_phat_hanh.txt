@@ -1273,6 +1273,9 @@ mon725_nut_dat
 mon725_sap_mo
 mon725_trang_chu
 mon784_chon_co
+mp_hop
+mp_hop_banh_thuong
+mp_hop_km
 mst_khong_co
 mst_sai_do_dai
 mv_chon_size
@@ -1326,6 +1329,8 @@ mv_the_truoc
 mv_thiep_mo_ta
 mv_thiep_nhan
 mv_thiep_tieu_de
+mv_vi_banh
+mv_vi_trong_hop
 nen_so
 ngon_ngu_en
 ngon_ngu_vn

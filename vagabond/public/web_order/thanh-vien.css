@@ -9,7 +9,7 @@
 .hd .tab{flex:none;min-height:44px;display:flex;align-items:center}
 .nhan{font:13px var(--sans);letter-spacing:.1em;color:var(--fog);text-transform:uppercase}
 .trang-dich-vu .h1{font-size:clamp(38px,8vw,60px);line-height:1;margin:14px 0 12px}
-.trang-dich-vu h2{font-family:'Vagabond Sans',var(--sans);font-size:30px;font-weight:400;text-transform:uppercase;color:var(--amber);line-height:1.2}
+.trang-dich-vu h2{font-family:'Vagabond Sans',var(--sans);font-size:30px;font-weight:400;text-transform:uppercase;color:var(--cyan);line-height:1.2}
 .phu{color:var(--fog)}
 .trang-dich-vu .noi-dung{display:block;padding:28px 0;border-top:1px solid var(--line);margin-top:24px}
 .trang-dich-vu [hidden]{display:none!important}
@@ -37,7 +37,7 @@
 .trang-thai-don.xanh{color:var(--cyan)}.trang-thai-don.vang{color:var(--amber)}.trang-thai-don.xam{color:var(--fog)}
 .mon-don{display:flex;gap:16px;align-items:center;margin-top:16px;min-width:0}
 .mon-don .ph{width:68px;height:68px;flex:0 0 68px;display:grid;place-items:center;background:var(--bg-2);border:1px solid var(--line-2);overflow:hidden}
-.mon-don .ph img{width:100%;height:100%;object-fit:cover}.mon-don .c-name{font-family:'Vagabond Sans',var(--sans);text-transform:uppercase;color:var(--amber);font-size:21px;line-height:1.2;overflow-wrap:anywhere}
+.mon-don .ph img{width:100%;height:100%;object-fit:cover}.mon-don .c-name{font-family:'Vagabond Sans',var(--sans);text-transform:uppercase;color:var(--cyan);font-size:21px;line-height:1.2;overflow-wrap:anywhere}
 @media(max-width:600px){.luoi{grid-template-columns:1fr}.trang-dich-vu main{padding-top:28px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 /* v621 (anh Việt 30/10/2026 duyệt bản phác): chữ lớn kiểu tạp chí, số điểm
@@ -222,7 +222,7 @@ body.tv-sang{background:#f4f1ec;color:#1d1d1b}
 .tl-the.hien:before{background:var(--cyan-bright);border-color:var(--cyan-bright);box-shadow:0 0 10px var(--cyan-bright)}
 .tl-dau{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .tl-so{font:13px var(--qualy);letter-spacing:.1em;color:var(--fog-2)}
-.tl-ten{font-family:'Vagabond Sans',var(--sans);font-weight:400;font-size:28px;line-height:1;color:var(--amber);text-transform:uppercase;margin:0}
+.tl-ten{font-family:'Vagabond Sans',var(--sans);font-weight:400;font-size:28px;line-height:1;color:var(--cyan);text-transform:uppercase;margin:0}
 .tl-dang{margin-left:auto;font:13px var(--qualy);letter-spacing:.1em;text-transform:uppercase;color:var(--cyan-bright);border:1px solid var(--cyan-dim);padding:3px 8px}
 .tl-dk{margin:6px 0 10px}
 .tl-so2{display:flex;gap:18px;padding:10px 0;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2)}

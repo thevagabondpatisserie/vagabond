@@ -2150,6 +2150,31 @@ Dành cho hàng làm một lô số lượng giới hạn, để không nhận �
 - Mùa đang bán thì máy tự kéo đơn Pancake mỗi phút, kể cả đơn khách sửa món hay số lượng.
 - Số trên màn này chỉ để tham chiếu: đơn bán quá số vẫn ghi sổ và xuất hoá đơn. Bếp làm thêm thì sửa lại số để web nhận đơn tiếp.
 
+## Miễn phí giao theo số hộp của mùa
+Từ khoá: miễn phí giao, 5 hộp, hộp Tết, Eau de Mùi, phí giao hộp, 7 km, nội thành, freeship
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản lý bán hàng | Desk, bản ghi mùa (Mùa vụ), mục Miễn phí giao theo số hộp | Lưu |
+
+Hộp của mùa có mức miễn phí giao riêng theo số hộp. Tết 2027: Hộp Tết Eau de Mùi từ 5 hộp, trong bán kính 7 km.
+
+**Khách được miễn phí giao khi đủ một trong hai mức**
+| Đơn | Mức |
+|---|---|
+| Hộp của mùa | Đủ số hộp đã khai |
+| Bánh khác | Riêng tiền bánh khác từ 1.000.000 đ, không cộng tiền hộp |
+
+**Đổi mức**
+1. Mở bản ghi mùa trên Desk, tới mục Miễn phí giao theo số hộp.
+2. Điền Hộp được tính, Từ số hộp, Tên hiện trên web, rồi bấm Lưu.
+
+**Lưu ý**
+- Để trống cả ba ô thì mùa không có mức riêng, đơn tính theo tổng tiền như bánh thường.
+- Địa chỉ ngoài bán kính miễn phí giao vẫn tính phí.
+- Đơn đã đặt giữ phí giao lúc đặt.
+- Đơn được miễn phí có dòng MIỄN PHÍ GIAO trong ghi chú.
+
 ## Tổng kết mùa vụ: hàng có vấn đề, về trễ, còn dư
 Từ khoá: tổng kết mùa, họp sau mùa, rút kinh nghiệm, bao bì dư, bao bì về trễ, nhà cung cấp trễ, season review
 
