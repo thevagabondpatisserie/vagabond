@@ -16,7 +16,7 @@ var ctx = {
   vgbKhop: function (ds, q) { return ds.join(' ').toLowerCase().indexOf(q.toLowerCase()) >= 0; },
   frame: function (t, b, o) { html.push(b + ((o || {}).footer || '')); return { querySelector: function () { return null; } }; },
   document: { getElementById: function () { return nutGia; } }, anhMon: function () { return ''; }, kmHangChip: String, posChipNut: function (a, c) { return c; },
-  dsCongCu: function () { return ''; }, dsCongCuNoi: function () { }, dsDemTheo: function () { return {}; }, inNgamDo: function (e, d) { so.push('do:' + d); },
+  dsCongCu: function () { return ''; }, dsCongCuNoi: function () { }, dsDemTheo: function () { return {}; }, inNgamDo: function (e, d) { so.push('do:' + d); return Promise.resolve(0); }, IN_QZ: { do_roi: 1, co: 0, may: [] }, inChonMay: function () { return null; }, navigator: { userAgent: '' },
   inMoCuaSoNeuCan: function () { so.push('mo'); return ctx.cua; }, inTo: async function (v, t, s) { so.push('in:' + (s.match(/<div class="tem">/g) || []).length); ctx.to = s; },
   api: async function (m, d) {
     m = m.split('.').pop(); so.push(m + (d && d.da_in !== undefined ? ':' + d.da_in : '')); ctx.gui = d;
