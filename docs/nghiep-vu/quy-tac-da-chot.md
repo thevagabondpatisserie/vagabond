@@ -528,3 +528,8 @@
 - Câu trả lời gắn với đúng ngày, khung giờ, địa chỉ (`hoi_truoc_giao_thuan.dau`); đơn đổi thì hỏi lại. Yêu cầu đổi giữ tới khi Sales bấm Đã sắp xếp. Chỉ nhắc, không chặn phân công hay giao hàng.
 - Đơn đã tới lượt tin đang giao thì máy thôi hỏi, khách không nhận hai tin một lúc. Hỏi thẳng phép `tin_tu_dong_thuan.tin_giao_can_gui`, không tự tính lại mốc giờ.
 - Trạng thái cho mọi màn tính ở một nơi `hoi_truoc_giao_thuan.kem_xn`. Ca chốt `thu_hoi_truoc_giao_1142` (khung và bench).
+
+## Đợt dự chi công nợ có kết quả rà cho người duyệt (anh Việt 28/12/2026, v1155)
+- Anh hỏi: "Phần dự chi công nợ này thì máy có đề xuất được gì cho giám đốc để duyệt không?". Thẻ kết quả rà nằm ngay trên màn đợt đang chờ Kế toán soát hoặc giám đốc duyệt (`ra_du_chi.dot`), cùng luật với màn Rà hồ sơ chờ duyệt. Chỉ nhắc, không chặn, không tự duyệt.
+- Trả nốt nửa còn lại của khoản đã cọc là đúng, chỉ nhắc nối phiếu. Trả trước cộng đợt này vượt số còn nợ mới là Cần xem.
+- Tài khoản ngân hàng chưa chốt số dư đầu thì màn cộng các tài khoản đọc được và ghi tên tài khoản còn thiếu, không hiện 0 đ.

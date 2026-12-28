@@ -1980,19 +1980,20 @@ Phiếu đề nghị thanh toán có khối TRẢ BẰNG THẺ (ONEPAY): một l
 - Link luôn hiện số còn phải trả lúc khách mở, gửi lại nhiều lần vẫn đúng.
 
 ## Soát và duyệt đợt dự chi công nợ
-Từ khoá: dự chi, duyệt đợt, trả nhà cung cấp, đợt 10, đợt 20, APP tự lập
+Từ khoá: dự chi, duyệt đợt, trả nhà cung cấp, đợt 10, đợt 20, APP tự lập, máy đề xuất, cần xem
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Kế toán, Giám đốc | Dự chi công nợ (/du-chi-cong-no) | [[Kế toán đã soát]], [[Duyệt và lập APP]], [[Trả lại]] |
 
-Trước đây: duyệt từng APP. Từ nay: duyệt cả đợt một lần; giám đốc duyệt xong máy lập APP từng nhà cung cấp, đã có dấu duyệt của đợt, chờ chuyển tiền như APP thường.
+Trước đây: duyệt từng APP. Từ nay: duyệt cả đợt một lần; giám đốc duyệt xong hệ thống lập APP ở bước Nháp cho từng nhà cung cấp, bổ sung chứng từ rồi gửi duyệt như APP thường.
 
 **Các bước**
 1. Việc cần làm báo đợt chờ mình. Mở Dự chi công nợ, chọn đợt.
-2. Xem tổng trả, gia hạn ở đầu màn. Số dư ngân hàng (lấy từ mục Tài chính) chỉ hiện với người được xem mục Tài chính.
-3. Kế toán bấm [[Kế toán đã soát]]; giám đốc bấm [[Duyệt và lập APP]]. Sai thì bấm [[Trả lại]] và ghi lý do.
-4. Có nhà cung cấp chưa lập được APP (dòng đỏ): sửa theo câu báo rồi bấm [[Lập APP cho phần còn lỗi]].
+2. Xem tổng trả, gia hạn ở đầu màn. Số dư ngân hàng (lấy từ mục Tài chính) chỉ hiện với người được xem mục Tài chính; tài khoản chưa chốt số dư đầu được ghi tên bên dưới.
+3. Đọc thẻ Hệ thống rà trước khi duyệt: nhà cung cấp nào Cần xem, vì sao, và nhà nào quá hạn chưa chọn trả. Thẻ nêu ba nhà đầu, bấm dòng Xem ... nhà cần xem còn lại để mở hết. Thẻ chỉ nhắc, không chặn duyệt.
+4. Kế toán bấm [[Kế toán đã soát]]; giám đốc bấm [[Duyệt và lập APP]]. Sai thì bấm [[Trả lại]] và ghi lý do.
+5. Có nhà cung cấp chưa lập được APP (dòng đỏ): sửa theo câu báo rồi bấm [[Lập APP cho phần còn lỗi]].
 
 **Lưu ý**
 - Người lập đợt không tự soát; hai cấp duyệt phải là hai người.
