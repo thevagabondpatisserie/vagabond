@@ -185,6 +185,9 @@ def _chon_that():
     nguon = chon_ca.doc_nguon_ca(GOC)
     dung("không lẫn khung", not set(nguon) & chon_ca.KHONG_PHAI_CA)
     chon = chon_ca.chon(["vagabond/quyen_vao.py"], nguon)
+    can = chon_ca.CA_CAN_THU_TU
+    dung("tệp để lại cho lượt đầy đủ vẫn có thật", can <= set(nguon))
+    la("ca cần thứ tự không chạy sớm, kể cả khi PR sửa nó", chon_ca.chon([chon_ca.CA_THAT + m + ".py" for m in can], nguon), [])
     dung("đổi quyen_vao thì có ca quyền vào phân hệ", "thu_quyen_vao_b2a" in chon)
 
 

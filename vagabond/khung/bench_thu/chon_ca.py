@@ -36,6 +36,11 @@ def tham_chieu(nguon):
 	return {t for t in ra if t.startswith("vagabond.")}
 
 
+# Tệp có ca chỉ xanh khi ca khác chạy trước (thử từng tệp một mình trên bench 28/12/2026: 305/306 tệp
+# tự đứng được). Chạy sớm thì đỏ oan nên để hai lượt đầy đủ kiểm. Sửa ca cho tự đứng được thì gỡ tên ở đây.
+CA_CAN_THU_TU = {"thu_noi_tien_don_1124"}
+
+
 def chon(tep_doi, nguon_ca, ten_doctype=None):
 	"""Danh sách tên mô đun ca (không có tiền tố gói), ca của chính PR đứng trước.
 
@@ -44,6 +49,7 @@ def chon(tep_doi, nguon_ca, ten_doctype=None):
 	"""
 	ten_doctype = ten_doctype or {}
 	doi = set(tep_doi)
+	nguon_ca = {m: v for m, v in nguon_ca.items() if m not in CA_CAN_THU_TU}
 	cua_pr = sorted(m for m in nguon_ca if CA_THAT + m + ".py" in doi)
 	mo_dun = {ten_mo_dun(t) for t in doi
 		if t.startswith("vagabond/") and t.endswith(".py") and not t.startswith("vagabond/khung/")}
