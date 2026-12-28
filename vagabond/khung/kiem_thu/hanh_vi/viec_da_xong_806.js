@@ -21,7 +21,7 @@ function moi(apiTra) {
     ra: ra, console: console, Promise: Promise, JSON: JSON, Math: Math, Date: Date, String: String, Object: Object, Number: Number,
     h: function (s) { return (s == null ? '' : String(s)).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); },
     money: function (n) { return String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); },
-    posChipNut: function (attr, chu, dang, x, mau) { return '<button type="button" ' + attr + ' data-dang="' + (dang ? 1 : 0) + '" style="color:' + mau + '">' + g.h(chu) + '</button>'; },
+    posChipNut: function (attr, chu, dang, x, mau) { return '<button type="button" ' + attr + ' data-dang="' + (dang ? 1 : 0) + '" style="color:' + mau + '">' + chu + '</button>'; },
     frame: function (t, html, opt) { ra.t = t; ra.html = html; ra.footer = (opt || {}).footer || ''; ra.khung = { querySelector: function () { return null; } }; return ra.khung; },
     toast: function (m) { ra.toast.push(m); },
     go: function (f) { ra.go.push(f); },
@@ -99,7 +99,7 @@ ca('dòng Đã hoàn thành: tên việc, người bấm, giờ thật qua đêm
   dung('người và giờ qua đêm', html.indexOf('✓ Người Mẫu C bấm Đã xong lúc 01:30 ngày 14/12 (sau nửa đêm) · 8 điểm (đã chấm lại)') >= 0);
   dung('ca, ngày ca, điểm làm, người được giao', html.indexOf('Ca Full Tối ngày 13/12 · Điểm Mẫu A · Giao Người Mẫu A') >= 0 && html.indexOf('Ca Full Tối ngày 13/12 · Điểm Mẫu A · Cả ca') >= 0);
   dung('thiếu dữ liệu', html.indexOf('✓ Đã xong · người bấm: chưa có thông tin · giờ: chưa có thông tin') >= 0 && html.indexOf('#b54708') >= 0);
-  dung('chip Đã hoàn thành có đếm', html.indexOf('Đã hoàn thành 2') >= 0);
+  dung('chip Đã hoàn thành có đếm', html.replace(/<\/?span>/g, '').indexOf('Đã hoàn thành 2') >= 0);
   dung('Tải thêm nói số còn', html.indexOf('Tải thêm (còn 15 việc)') >= 0);
   dung('ô chọn ngày cũ, không quá hôm nay', /type="date" max="2026-12-14"/.test(html));
   dung('quản lý thấy Điểm hoàn thành việc', html.indexOf('Điểm hoàn thành việc') >= 0);
