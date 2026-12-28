@@ -4271,6 +4271,7 @@ Gửi mã QR cho khách, hay khách tự đặt ở trang bánh và chọn chuy�
 - Luôn gửi khách mã QR hoặc link của đúng đơn đó, đừng gửi lại mã QR của đơn cũ.
 - Khách chuyển thiếu hay chuyển dư mà nội dung không còn mã đơn thì máy không tự nhận. Mở đơn, bấm Ghi đã trả như trước.
 - Đơn trả xong hoặc đã huỷ, số của đơn nghỉ một ngày rồi cấp cho đơn khác. Đơn chưa trả thì giữ số ba ngày.
+- Khách trả trễ khi số đã sang đơn khác, mà hai đơn cùng số tiền, thì máy không đoán. Mở đúng đơn, bấm Ghi đã trả.
 - Hết số thì đơn mới dùng tài khoản chung như trước, vẫn nhận tiền bình thường.
 
 **Quản trị khai số**

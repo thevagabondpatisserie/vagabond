@@ -7,6 +7,7 @@ Hồi dùng Pancake mỗi đơn một số tài khoản ảo nên khách xoá m�
 
   - Đơn cầm số từ lúc phát mã QR. Số ghi ở MỘT nơi: ô stk_rieng, stk_rieng_luc của sổ đơn.
   - Số chỉ cấp lại khi đơn đang cầm đã trả đủ hay đã huỷ quá GIO_NGHI, hoặc để không trả quá GIO_GIU.
+  - Một đơn chỉ gắn với MỘT số suốt đời: mã QR đã gửi khách mang số đó. Số đã sang đơn khác thì đơn cũ dùng tài khoản chung.
   - Hết số thì đơn dùng tài khoản chung như trước, không chặn ai.
 
 Tiền vào số nào thì noi_tien_don.quet nối vào đơn từng cầm số đó còn thiếu đúng số tiền ấy (chon_don)."""
@@ -30,7 +31,7 @@ def tach(chu):
 
 
 def nguoi_cam(dons):
-	"""{số: đơn cầm gần nhất}. THUẦN. dons [{ma, stk, luc, xong}]"""
+	"""{số: đơn cầm gần nhất}. THUẦN. dons [{ma, stk, luc, xong, nghi_tu}]"""
 	ra = {}
 	for d in dons or []:
 		if d["stk"] not in ra or (d["luc"], d["ma"]) > (ra[d["stk"]]["luc"], ra[d["stk"]]["ma"]):
@@ -46,8 +47,9 @@ def chon_so(ds, dons, bay_gio):
 		d = cam.get(stk)
 		if not d:
 			return stk
-		if bay_gio - d["luc"] >= datetime.timedelta(hours=GIO_NGHI if d["xong"] else GIO_GIU):
-			ranh.append((d["luc"], i, stk))
+		tu = max(d["luc"], d.get("nghi_tu") or d["luc"]) if d["xong"] else d["luc"]
+		if bay_gio - tu >= datetime.timedelta(hours=GIO_NGHI if d["xong"] else GIO_GIU):
+			ranh.append((tu, i, stk))
 	return min(ranh)[2] if ranh else ""
 
 
@@ -55,13 +57,16 @@ def chon_don(gd, dons):
 	"""Đơn nhận khoản này, rỗng khi chưa chắc. THUẦN.
 
 	gd    {tien, luc, co_gio, ngay, stk}
-	dons  đơn còn thiếu tiền [{ma, con, stk, stk_luc, web_cho}]. Khách cầm mã QR cũ có thể trả sau khi số đã sang đơn
-	      khác, nên xét MỌI đơn từng cầm số này, không chỉ đơn đang cầm."""
+	dons  MỌI đơn từng cầm số này, kể cả đơn cũ, đã huỷ, đã trả [{ma, con, tong, stk, stk_luc, nhan}]. nhan=0: không được
+	      tự nhận tiền. Khách cầm mã QR cũ có thể trả sau khi số đã sang đơn khác: đơn cũ có tổng hay phần còn thiếu đúng
+	      bằng khoản này thì không biết khách nào chuyển, để người xem."""
 	from vagabond.noi_tien_don import chac_sau
 
-	hop = [d for d in dons or [] if d.get("stk") and d["stk"] == gd.get("stk") and abs(float(d["con"]) - float(gd["tien"])) <= SAI_SO
+	def dung(so):
+		return abs(float(so) - float(gd["tien"])) <= SAI_SO
+	hop = [d for d in dons or [] if d.get("stk") and d["stk"] == gd.get("stk") and (dung(d["con"]) or dung(d["tong"]))
 		and chac_sau(gd, {"luc": d["stk_luc"]})]
-	return hop[0]["ma"] if len(hop) == 1 and hop[0]["web_cho"] else ""
+	return hop[0]["ma"] if len(hop) == 1 and hop[0]["nhan"] and dung(hop[0]["con"]) else ""
 
 
 # ------------------------------------------------------------- chạm Frappe
@@ -80,10 +85,39 @@ def _dons(so, khoa=False):
 	"""Đơn từng cầm các số này. khoa: đọc bản hiện tại, không đọc ảnh chụp đầu giao dịch."""
 	from vagabond import cua_don
 
-	return [{"ma": r.name, "stk": r.stk_rieng, "luc": get_datetime(r.stk_rieng_luc),
+	return [{"ma": r.name, "stk": r.stk_rieng, "luc": get_datetime(r.stk_rieng_luc), "nghi_tu": get_datetime(r.modified),
 		"xong": 1 if r.trang_thai in cua_don.t.DA_HUY or (r.phai_tra or 0) - (r.da_tra or 0) <= 0.5 else 0}
-		for r in frappe.db.sql("""select name, stk_rieng, stk_rieng_luc, trang_thai, phai_tra, da_tra from `tab%s`
+		for r in frappe.db.sql("""select name, modified, stk_rieng, stk_rieng_luc, trang_thai, phai_tra, da_tra from `tab%s`
 			where stk_rieng in %%(so)s and stk_rieng_luc is not null%s""" % (cua_don.DT, " lock in share mode" if khoa else ""), {"so": tuple(so)}, as_dict=True)]
+
+
+def so_da_cap(chi=None):
+	"""Mọi số đang ghi trên đơn, kể cả số đã bỏ khỏi danh sách khai. chi: chỉ xét đơn của ca kiểm."""
+	from vagabond import cua_don
+
+	loc = {"stk_rieng": ["is", "set"], "stk_rieng_luc": ["is", "set"]}
+	if chi is not None:
+		loc["name"] = ["in", list(chi) or [""]]
+	return sorted(set(frappe.get_all(cua_don.DT, filters=loc, pluck="stk_rieng", limit_page_length=0)))
+
+
+def tung_cam(stk, chi=None):
+	"""MỌI đơn từng cầm số này cho chon_don, không giới hạn tuổi hay trạng thái đơn (Codex #1137)."""
+	from vagabond import cua_don
+	from vagabond import thanh_toan_web as tw
+
+	loc = {"stk_rieng": stk, "stk_rieng_luc": ["is", "set"]}
+	if chi is not None:
+		loc["name"] = ["in", list(chi) or [""]]
+	ra = []
+	for r in frappe.get_all(cua_don.DT, filters=loc, fields=["name", "trang_thai", "phai_tra", "da_tra", "stk_rieng", "stk_rieng_luc"], limit_page_length=0):
+		con, nhan = (r.phai_tra or 0) - (r.da_tra or 0), 0
+		if con > 0.5 and r.trang_thai not in cua_don.t.DA_HUY and not frappe.db.exists("Sales Invoice", {"custom_pancake_id": r.name, "docstatus": 1}):
+			# Đơn trang bánh có sổ thu riêng: sổ đó cũng phải đang chờ chuyển khoản đúng số này.
+			web = tw.ten_cua_don(r.name)
+			nhan = 1 if not web or tw.cho_ck(web, con) else 0
+		ra.append({"ma": r.name, "con": con, "tong": r.phai_tra or 0, "stk": stk, "stk_luc": get_datetime(r.stk_rieng_luc), "nhan": nhan})
+	return ra
 
 
 def cua(ma):
@@ -109,7 +143,13 @@ def cap(ma):
 		return co
 	# Hai đơn xin số cùng lúc: xếp hàng ở dòng cấu hình, rồi đọc bản hiện tại.
 	frappe.db.sql("select value from `tabSingles` where doctype='Vagabond Settings' and field=%s for update", (tai_khoan.TRUONG,))
-	stk = chon_so(so, _dons(so, khoa=True), now_datetime())
+	# Lượt khác vừa cấp cho chính đơn này trong lúc mình chờ thì giữ số đó, không ghi đè (Codex #1137).
+	rieng = frappe.db.sql("select stk_rieng from `tab%s` where name=%%s lock in share mode" % cua_don.DT, (ma,))
+	rieng = rieng[0][0] if rieng else ""
+	dons = _dons(so, khoa=True)
+	if rieng and nguoi_cam(dons).get(rieng, {}).get("ma") == ma:
+		return rieng
+	stk = chon_so([x for x in so if x == rieng] if rieng else so, dons, now_datetime())
 	if stk:
 		frappe.db.set_value(cua_don.DT, ma, {"stk_rieng": stk, "stk_rieng_luc": now_datetime()}, update_modified=False)
 	return stk

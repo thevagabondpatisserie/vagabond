@@ -175,16 +175,14 @@ def _don_thieu(chi=None):
 	if chi is not None:
 		loc["name"] = ["in", list(chi) or [""]]
 	ra = []
-	for r in frappe.get_all(cua_don.DT, filters=loc, fields=["name", "creation", "phai_tra", "da_tra", "du_lieu", "stk_rieng", "stk_rieng_luc"], limit_page_length=0):
+	for r in frappe.get_all(cua_don.DT, filters=loc, fields=["name", "creation", "phai_tra", "da_tra", "du_lieu"], limit_page_length=0):
 		if r.phai_tra - r.da_tra <= 0.5 or frappe.db.exists("Sales Invoice", {"custom_pancake_id": r.name, "docstatus": 1}):
 			continue
 		# Đơn khách tự đặt ở trang bánh có sổ thu riêng: chỉ tự nối khi sổ đó cũng đang chờ chuyển khoản đúng số này.
 		web = tw.ten_cua_don(r.name)
 		cach = cach_tra(json.loads(r.du_lieu or "{}").get("note"))
-		web_cho = 1 if not web or tw.cho_ck(web, flt(r.phai_tra) - flt(r.da_tra)) else 0
-		ra.append({"ma": r.name, "con": flt(r.phai_tra) - flt(r.da_tra), "luc": get_datetime(r.creation), "web_cho": web_cho,
-			"stk": r.stk_rieng if r.stk_rieng_luc else "", "stk_luc": get_datetime(r.stk_rieng_luc) if r.stk_rieng_luc else None,
-			"tu": 1 if web_cho and flt(r.da_tra) <= 0 and (not cach or cach.startswith("Chuyển khoản")) else 0})
+		ra.append({"ma": r.name, "con": flt(r.phai_tra) - flt(r.da_tra), "luc": get_datetime(r.creation),
+			"tu": 1 if (not web or tw.cho_ck(web, flt(r.phai_tra) - flt(r.da_tra))) and flt(r.da_tra) <= 0 and (not cach or cach.startswith("Chuyển khoản")) else 0})
 	return ra
 
 
@@ -394,12 +392,11 @@ def quet_so_rieng(chi_don=None, chi_gd=None):
 	"""v1145 Khoản vào số riêng của đơn mà nội dung không còn mã: nối ngay, không chờ PHUT_CHO vì không phải đoán."""
 	from vagabond import tk_rieng
 
-	dons = [d for d in _don_thieu(chi_don) if d["stk"]]
-	if not dons:
-		return 0
+	so = tk_rieng.so_da_cap(chi_don)
+	gds = _khoan_troi(chi_gd, so=so) if so else []
 	ra = 0
-	for g in _khoan_troi(chi_gd, so=sorted({d["stk"] for d in dons})):
-		ma = tk_rieng.chon_don(g, dons)
+	for g in gds:
+		ma = tk_rieng.chon_don(g, tk_rieng.tung_cam(g["stk"], chi_don))
 		if ma and khong_ma_so_rieng(g["noi_dung"], g["stk"], ma):
 			ra += _ghi_cap(ma, lambda g=g, ma=ma: _noi_so_rieng(ma, g, chi_don))
 	return ra
@@ -410,7 +407,7 @@ def _noi_so_rieng(ma, g, chi_don=None):
 	from vagabond import ung_truoc_don as utd
 
 	h = _khoa_cap(ma, g, chua_tra=False)
-	if not h or tk_rieng.chon_don(g, _don_thieu(chi_don)) != ma:
+	if not h or tk_rieng.chon_don(g, tk_rieng.tung_cam(g["stk"], chi_don)) != ma:
 		return 0
 	if frappe.db.get_value(BT, g["name"], O, for_update=True) or utd.chu_trong_khoa([h]) or _hoa_don_giu(g):
 		return 0

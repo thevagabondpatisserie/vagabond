@@ -36,13 +36,14 @@ def _cap():
 	la("đơn xong, 23 và 24 giờ", (R.chon_so([A], [d("1", A, 0, 1)], _gio(23.9)), R.chon_so([A], [d("1", A, 0, 1)], _gio(24))), ("", A))
 	la("nghỉ lâu nhất trước", R.chon_so([A, B, C], [d("1", A, 5, 1), d("2", B, 1, 1), d("3", C, 3, 1)], _gio(80)), B)
 	la("đơn cầm gần nhất mới tính", R.chon_so([A], [d("1", A, 0, 1), d("2", A, 90)], _gio(100)), "")
+	la("nghỉ tính từ lúc đơn xong", [R.chon_so([A], [dict(d("1", A, 0, 1), nghi_tu=_gio(50))], _gio(x)) for x in (73.9, 74)], ["", A])
 	la("chưa khai", R.chon_so([], [], GOC), "")
 
 
 @ca("v1145 chọn đơn theo số: đúng số tài khoản, đúng số tiền, tiền về sau lúc cấp; đơn cũ từng cầm số vẫn nhận được; hai đơn cùng khớp thì thôi")
 def _chon():
-	def d(ma, stk, con, gio=0, web_cho=1):
-		return {"ma": ma, "stk": stk, "con": con, "stk_luc": _gio(gio), "web_cho": web_cho}
+	def d(ma, stk, con, gio=0, nhan=1, tong=None):
+		return {"ma": ma, "stk": stk, "con": con, "tong": con if tong is None else tong, "stk_luc": _gio(gio), "nhan": nhan}
 
 	def g(stk, tien, gio=1):
 		return {"stk": stk, "tien": tien, "luc": _gio(gio), "co_gio": 1, "ngay": None}
@@ -51,7 +52,11 @@ def _chon():
 	la("tiền về trước lúc cấp số", R.chon_don(g(A, 500000), [d("1", A, 500000, 2)]), "")
 	la("số đã sang đơn khác, khách đơn cũ trả trễ", R.chon_don(g(A, 500000, 90), [d("1", A, 500000), d("2", A, 300000, 80)]), "1")
 	la("hai đơn cùng số tài khoản, cùng số tiền", R.chon_don(g(A, 500000, 90), [d("1", A, 500000), d("2", A, 500000, 80)]), "")
-	la("sổ thu trang bánh không chờ số này", R.chon_don(g(A, 500000), [d("1", A, 500000, web_cho=0)]), "")
+	la("sổ thu trang bánh không chờ số này", R.chon_don(g(A, 500000), [d("1", A, 500000, nhan=0)]), "")
+	la("đơn cũ đã huỷ hay đã trả đúng số tiền này: không đoán", [R.chon_don(g(A, 500000, 90), [x, d("2", A, 500000, 80)])
+		for x in (d("1", A, 500000, nhan=0), d("1", A, 0, nhan=0, tong=500000))], ["", ""])
+	la("đơn cũ khác số tiền thì không vướng", R.chon_don(g(A, 500000, 90), [d("1", A, 0, nhan=0, tong=300000), d("2", A, 500000, 80)]), "2")
+	la("trả một phần: đúng phần còn thiếu thì nhận, đúng tổng thì thôi", [R.chon_don(g(A, x), [d("1", A, 200000, tong=500000)]) for x in (200000, 500000)], ["1", ""])
 	la("đơn chưa có số", R.chon_don(g("", 500000), [d("1", "", 500000)]), "")
 
 

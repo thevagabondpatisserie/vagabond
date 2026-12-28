@@ -74,10 +74,17 @@ def _cap_so():
 		frappe.db.set_value(C.DT, a, "stk_rieng_luc", add_to_date(now_datetime(), hours=-30), update_modified=False)
 		la("đơn chưa trả, 30 giờ: giữ", R.cap(c), "")
 		frappe.db.set_value(C.DT, a, "da_tra", 114501, update_modified=False)
-		la("đơn trả đủ, 30 giờ: cấp lại", R.cap(c), SO[0])
+		la("đơn vừa trả đủ: nghỉ", R.cap(c), "")
+		frappe.db.set_value(C.DT, a, "modified", add_to_date(now_datetime(), hours=-25), update_modified=False)
+		la("đơn trả đủ 25 giờ: cấp lại", R.cap(c), SO[0])
 		la("đơn cũ thôi cầm số, đơn mới cầm", (R.cua(a), R.cua(c)), ("", SO[0]))
+		frappe.db.set_value(C.DT, b, "stk_rieng_luc", add_to_date(now_datetime(), hours=-100), update_modified=False)
+		la("đơn cũ xin lại: không nhận số khác dù còn số trống, mã QR cũ của khách vẫn chỉ về một số", (R.cap(a), _so(a)), ("", SO[0]))
 		with patch.object(R, "ds_so", lambda: [SO[1]]):
 			la("bỏ số khỏi danh sách thì thôi dùng", R.cua(c), "")
+		# Hai lượt lấy QR của cùng đơn: lượt sau đọc "chưa có số" trước khi lượt đầu ghi, rồi mới vào khoá.
+		with patch.object(R, "cua", lambda m: ""):
+			la("lượt sau giữ số lượt đầu vừa cấp", (R.cap(c), _so(c)), (SO[0], SO[0]))
 		la("không chứng từ", [_so_sach(x) for x in (a, b, c)], [(0, 0, 0)] * 3)
 
 
@@ -123,6 +130,29 @@ def _khong():
 		la("số còn thiếu đổi giữa lúc chọn và lúc ghi", N._noi_so_rieng(a, x, [a]), 0)
 		frappe.db.set_value(C.DT, a, "da_tra", 0, update_modified=False)
 		la("hết vướng thì nối", (_quet([a], [g]), C.doc(a)["prepaid"]), (1, 114507))
+
+
+@ca("v1145 số đã sang đơn khác: đơn cũ quá 10 ngày, đơn đã huỷ hay đã trả mà cùng số tiền thì máy không đoán; khác số tiền thì tiền trễ vẫn về đúng đơn cũ")
+def _tra_tre():
+	ma, m2 = _banh(114513), _banh(114517)
+	with _nen_so(SO[:1]) as ba:
+		a = _don(ma)
+		_cap(a, phut=60 * 24 * 12)
+		frappe.db.set_value(C.DT, a, "creation", add_to_date(now_datetime(), days=-12), update_modified=False)
+		b = _don(ma)
+		la("số sang đơn b", _cap(b), SO[0])
+		g = _ve(ba, 114513, _nd(SO[0]))
+		la("đơn cũ còn chờ cùng số tiền", _quet([a, b], [g]), 0)
+		tt = frappe.db.get_value(C.DT, a, "trang_thai")
+		frappe.db.set_value(C.DT, a, "trang_thai", sorted(C.t.DA_HUY)[0], update_modified=False)
+		la("đơn cũ đã huỷ cùng số tiền", _quet([a, b], [g]), 0)
+		frappe.db.set_value(C.DT, a, {"trang_thai": tt, "da_tra": 114513}, update_modified=False)
+		la("đơn cũ đã trả đúng số tiền này", _quet([a, b], [g]), 0)
+		la("cả hai còn nguyên", (frappe.db.get_value(N.BT, g, N.O) or "", C.doc(b)["prepaid"]), ("", 0))
+		c = _don(m2)
+		frappe.db.set_value(C.DT, c, {"stk_rieng": SO[0], "stk_rieng_luc": add_to_date(now_datetime(), days=-11),
+			"creation": add_to_date(now_datetime(), days=-12)}, update_modified=False)
+		la("khác số tiền: về đúng đơn cũ", (_quet([a, b, c], [_ve(ba, 114517, _nd(SO[0]))]), C.doc(c)["prepaid"], C.doc(b)["prepaid"]), (1, 114517, 0))
 
 
 @ca("v1145 đơn trang bánh: cấp số khi đơn được nhận và trả chuyển khoản; biên nhận chỉ đọc số, chưa có thì tài khoản chung; đơn trả thẻ không tốn số")
