@@ -2044,12 +2044,10 @@ function htDsVe() {
              ['Da doi soat', 'Đã đối soát'], ['Hoan thanh', 'Hoàn thành'],
              ['Da huy', 'Đã huỷ / Từ chối']];
   var html = '<div style="display:flex;gap:7px;margin-bottom:9px">' +
-    '<input id="htTim" value="' + h(htDsTim) + '" placeholder="Tìm tên khách, mã phiếu, mã hoá đơn" ' +
+    '<input id="htTim" data-tim-enter="1" value="' + h(htDsTim) + '" placeholder="Tìm tên khách, mã phiếu, mã hoá đơn" ' +
     'style="flex:1;border:1.5px solid #e5e7eb;border-radius:9px;padding:9px 12px;font-size:13px">' +
     '<button id="htTimNut" style="flex:none;border:1.5px solid #0f766e;background:#ccfbf1;color:#0f766e;' +
     'border-radius:9px;padding:0 14px;font-size:15px;font-weight:800">🔍</button>' +
-    (htDsTim ? '<button id="htTimXoa" style="flex:none;border:1.5px solid #e5e7eb;background:#fff;color:#6b7280;' +
-      'border-radius:9px;padding:0 13px;font-size:14px">✕</button>' : '') +
     '</div>';
 
   html += '<div style="padding:2px 0 10px">' + locGon([{ ten: 'Trạng thái', html: '<div style="display:flex;gap:7px">' +
@@ -2150,8 +2148,6 @@ function htDsVe() {
   if (oTim) oTim.onkeydown = function (e) { if (e.key === 'Enter') chay(); };
   var nTim = document.getElementById('htTimNut');
   if (nTim) nTim.onclick = chay;
-  var nXoa = document.getElementById('htTimXoa');
-  if (nXoa) nXoa.onclick = function () { htDsTim = ''; go(scrHoanTien, true); };
 
   var nXls = document.getElementById('htDsXls');
   /* Xuat DUNG cai dang hien tren man: cung chip trang thai, cung o tim.

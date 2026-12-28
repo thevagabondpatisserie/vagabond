@@ -301,6 +301,8 @@
         "vagabond.ncc_tra_loi.xu",
         "vagabond.nhan_du.duyet",
         "vagabond.nhan_du.tra_ncc",
+        "vagabond.sua_don_mua.sua",
+        "vagabond.sua_don_mua.xem",
         "vagabond.sua_ma_hoa_don.lua_chon",
         "vagabond.sua_ma_hoa_don.sua",
         "vagabond.tep_dinh_kem.go_ra",
@@ -4084,6 +4086,14 @@
     "vagabond.ra_du_chi.dot": {
       "loai": "dung_chung",
       "ly_do": "Rà đợt dự chi, chỉ gọi khi người mở là Kế toán soát hoặc giám đốc duyệt, đòi vai ngay trong hàm. Người chỉ thêm ô DUCHI không gọi."
+    },
+    "vagabond.sua_don_mua.sua": {
+      "loai": "ghi",
+      "ly_do": "Thao tác giữ nguyên cửa vai cũ ngay trong hàm. Không cấp từ quyền đọc ô, màn chỉ xem không gọi."
+    },
+    "vagabond.sua_don_mua.xem": {
+      "loai": "dung_chung",
+      "ly_do": "Dữ liệu cho tờ sửa dòng đơn mua, đòi vai Thu mua ngay trong hàm. Người chỉ thêm ô không có nút Sửa nên không gọi."
     }
   },
   "doc_chung_khong_nam_trong_man": {

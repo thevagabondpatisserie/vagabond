@@ -315,6 +315,7 @@ from vagabond.khung.kiem_that import thu_huy_don_1149  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_zalo_tro_ly_967  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_ho_so_khach_quay_989  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_ten_hang_ncc_991  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_sai_hang_1164  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_ma_trung_992  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_quy_tac_ma_1004  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_bao_bi_1013  # noqa: F401,E402
@@ -363,6 +364,8 @@ from vagabond.khung.kiem_that import thu_chat_1082  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_dem_ngay_vao_so_1085  # noqa: F401,E402
 # v1146 chưa đếm 10 món thì chưa Ra ca.
 from vagabond.khung.kiem_that import thu_dem_chan_ra_ca_1146  # noqa: F401,E402
+# v1163 việc trên hệ thống trước khi Ra ca.
+from vagabond.khung.kiem_that import thu_viec_he_thong_1163  # noqa: F401,E402
 # v1083 gộp mã bánh sỉ về mã bánh lẻ.
 from vagabond.khung.kiem_that import thu_gop_ma_si_1083  # noqa: F401,E402
 # v1091 nhận bánh và in tem hộp.

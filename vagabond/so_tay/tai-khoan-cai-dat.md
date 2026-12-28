@@ -1184,7 +1184,9 @@ Các hàng chip lọc xếp chồng trước đây nay gom thành một hàng. M
 1. Bấm chip của bộ lọc cần dùng, ví dụ Trạng thái. Các lựa chọn sổ ra ngay dưới.
 2. Bấm một lựa chọn. Danh sách lọc theo, phần sổ ra tự thu lại.
 3. Bộ lọc có trên 8 lựa chọn thì mở bảng có ô tìm: gõ vài chữ rồi chọn.
-4. Muốn bỏ lọc: bấm lại chip đang tô đậm, chọn Tất cả hoặc Mọi...
+4. Muốn bỏ một bộ lọc: bấm lại chip đang tô đậm, chọn Tất cả hoặc Mọi...
+5. Muốn tắt hết bộ lọc: bấm nút Bỏ lọc có dấu X ở đầu hàng. Chữ trong ô tìm cũng xoá theo.
+6. Chỉ muốn xoá chữ đang tìm: bấm dấu X ở cuối ô tìm.
 
 **Cách đọc chip**
 - Chip nhạt ghi tên bộ lọc: chưa lọc gì.
@@ -1194,6 +1196,8 @@ Các hàng chip lọc xếp chồng trước đây nay gom thành một hàng. M
 
 **Lưu ý**
 - Danh sách ít hơn bình thường: nhìn chip tô đậm đầu hàng trước, có thể đang lọc.
+- Nút Bỏ lọc chỉ hiện khi đang lọc. Màn Đơn hàng bỏ lọc là hiện đơn mọi điểm, mọi ngày tới.
+- Chip bắt buộc phải chọn một (điểm bán, bảng giá, điểm làm) và khoảng ngày chọn sẵn (30 ngày, 60 ngày) thì giữ nguyên.
 - Chip trạng thái trên từng dòng, chip để điền phiếu và các thẻ chuyển màn giữ như cũ.
 
 ## Con số trên ô Trang chủ

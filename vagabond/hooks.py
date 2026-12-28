@@ -1560,6 +1560,8 @@ scheduler_events.setdefault("cron", {}).setdefault("15 8 * * *", []).append("vag
 scheduler_events.setdefault("cron", {}).setdefault("5 8 * * *", []).append("vagabond.tu_duyet_cham.chay")
 # v752: Công việc của ca (cong_viec.py): dựng việc hôm qua, hôm nay; xoá video quá hạn giữ; nhắc trước hạn.
 scheduler_events.setdefault("cron", {}).setdefault("40 3 * * *", []).extend(["vagabond.cong_viec.dung_hang_ngay", "vagabond.cong_viec.xoa_video_cu"])
+# v1163: việc trên hệ thống còn sót lúc Ra ca mà đã xử lý xong trong 24 giờ thì thành Xong muộn; người quên Ra ca cũng được tính.
+scheduler_events.setdefault("hourly", []).append("vagabond.viec_he_thong.quet")
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.cong_viec.nhac_truoc_han")
 # v794 (anh Việt chốt 11/12/2026): tự khoá kỳ công tháng trước vào ngày khoá trong Cài đặt chấm công
 # (mặc định ngày 2) rồi gửi tệp tính lương; hằng giờ đọc lại thư còn Đang gửi; 00:20 áp phiếu biến
