@@ -259,7 +259,10 @@ def dsttnb_cua():
         assert bi_chan(mod.chi_tiet_dsttnb, 'TTNB-THU-A')[1] == 'Bạn chưa được vào mục này.'
     with _world(['DSTTNB'], scope=['DSTTNB']), du_lieu_dsttnb(mod) as (phieu, _), \
             patch.object(frappe.db, 'set_value', side_effect=AssertionError('đọc ghi bù')):
+        # Phiếu đã khớp bộ sao kê: mã giao dịch, tiền phân bổ nằm trong ô ẩn của phiếu (Codex PR 1163).
+        phieu.vgb_bo_sao_ke = '{"phan": [{"gd": "ACC-BTN-THU-LO", "tien": 100}]}'
         got = mod.chi_tiet_dsttnb(phieu.name)
+        assert 'ACC-BTN-THU-LO' not in json.dumps(got, default=str, ensure_ascii=False)
         assert got['so_tk'] == '' and got['noi_dung_ck'] == '' and got['tien'] == 100
         assert not any(got[k] for k in ('duoc_duyet_buoc_nay', 'gui_duoc', 'khop_duoc', 'huy_duoc'))
         bi_chan(dc.duyet, phieu.name)

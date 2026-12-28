@@ -297,6 +297,12 @@ def _chang_cua_ma(ma, ten, khai_tay, tu_bom):
 
 @frappe.whitelist()
 def ton_theo_chang(bep=None, chang=None, tim=None, gioi_han=300):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("TONCHANG", lambda: None)
+	return _doc_ton_theo_chang(bep, chang, tim, gioi_han)
+
+
+def _doc_ton_theo_chang(bep=None, chang=None, tim=None, gioi_han=300):
 	"""Tồn kho hiện tại xếp theo chặng, cho màn Tồn kho theo chặng.
 
 	Chỉ ĐỌC. Trả về ba thứ màn hình cần: bảng đếm từng chặng để vẽ chip,

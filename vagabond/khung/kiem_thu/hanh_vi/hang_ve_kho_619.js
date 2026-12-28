@@ -59,6 +59,7 @@ function moApp(diaChi) {
   var goi = [], cuon = [];
   dg.ElementGia.prototype.scrollIntoView = function () { cuon.push(this.getAttribute('data-hvm')); };
   var that = {
+    S: {user: 'thu@example.invalid', roles: []},
     document: tai, console: console, Math: Math, JSON: JSON, String: String, Array: Array, Object: Object,
     RegExp: RegExp, Promise: Promise, Number: Number, Date: Date, URLSearchParams: URLSearchParams,
     location: { search: u.search, pathname: u.pathname },
@@ -75,6 +76,8 @@ function moApp(diaChi) {
   var src = ['h', 'money'].map(function (t) { return layHam(NEN, t); }).join('\n') + '\n' +
     doanKhoiDong(KHO) + '\n' + layHam(KHO, 'scrHangVeKho') + '\nthis.HVK = HVK;';
   require('./loc_gon_that.js')(that);
+  require('./quyen_o_that.cjs')(that);
+  that.document.head = that.document.createElement('head');
   vm.runInNewContext(src, that, { filename: '03-kho-chung-tu.js' });
   return { g: that, khung: khung, goi: goi, cuon: cuon };
 }

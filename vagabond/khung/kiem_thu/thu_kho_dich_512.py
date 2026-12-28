@@ -433,7 +433,7 @@ def _k2_tung_kho():
 	la("Pastry về Pastry", d["kho"][1]["kho_dung"], "Pastry - Thành phẩm - TV")
 	dung("kho đúng không gắn", "kho_dung" not in d["kho"][2])
 	s = _doc("vagabond", "ton_chang.py")
-	doan = s.split("def ton_theo_chang")[1].split("\ndef ")[0]
+	doan = s.split("def _doc_ton_theo_chang")[1].split("\ndef ")[0]
 	dung("máy chủ gắn kho_dung từng kho, ưu tiên hàm của hook", "kho_dung_tung_kho(d, bep_kho)" in doan and 'k["kho_dung"] = _kho_dung_that(d["ma"], k["kho"])' in doan)
 	js = _doc("vagabond", "public", "js", "bep", "37-ton-chang.js")
 	dung("app hỏi xác nhận theo kho của dòng đang bấm", "var den = k.kho_dung || x.kho_dung;" in js and "sang ' + shortWh(den)" in js)

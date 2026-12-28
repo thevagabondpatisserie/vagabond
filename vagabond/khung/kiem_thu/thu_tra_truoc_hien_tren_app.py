@@ -465,7 +465,13 @@ def _the_don_treo_khop_man():
 @ca("kho chung tu: tab Da huy khong keo phieu xuat dung noi bo vao")
 def _tab_huy_khong_lan_noi_bo():
 	s = _js("03-kho-chung-tu.js")
-	dung("loc muc dich xuat de trong", "vgb_muc_dich_xuat: ['in', ['', null]]" in s)
+	dung("tab huỷ gọi cửa máy chủ có phạm vi", "vagabond.xuat_kho.ds_da_huy" in s)
+	from unittest.mock import patch
+	from vagabond import xuat_kho as xk
+	with patch.object(xk, '_duoc_xuat'), patch.object(xk, '_cong_ty_doc_them', return_value=None), \
+			patch('vagabond.quyen_vao.kiem_doc_o'), patch.object(xk.frappe, 'get_list', return_value=[], create=True) as doc:
+		xk.ds_da_huy('huy')
+		la("lọc mục đích xuất để trống ở máy chủ", doc.call_args.kwargs['filters']['vgb_muc_dich_xuat'], ['in', ['', None]])
 
 
 @ca("nhan hang: bon tab khong keo phieu tra hang NCC vao")

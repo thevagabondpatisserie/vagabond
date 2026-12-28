@@ -32,7 +32,7 @@ const SHEET_THAT = (function () {
 function dongSheetThat(ds) {
   const tl = dom.taiLieuGia();
   const g = { console, String, Array, Object, document: tl, scanBarcode: async () => null, anhNho: (u) => u, anhNhoThe: (u) => "<img src=\"" + u + "\">" };
-  vm.createContext(g);
+  vm.createContext(g); require('./quyen_o_that.cjs')(g);
   vm.runInContext('function h(s) { return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }' +
     'function vgbKhop() { return true; }\n' + SHEET_THAT, g);
   g.sheet('Thử', ds, null, () => {}, 'tim');
@@ -61,7 +61,7 @@ function appMoi(may, moDuoc) {
     const w = { viet: [], dong: false, document: { write(s) { w.viet.push(s); }, open() { w.viet = []; }, close() {} }, close() { w.dong = true; } };
     cuaSo.push(w); return w;
   };
-  vm.createContext(g);
+  vm.createContext(g); require('./quyen_o_that.cjs')(g);
   g.__api = async (m, a) => { goi.push({ m, a: sao(a || {}) }); const f = may[m.split('.').pop()]; if (!f) return {}; return sao(await f(a)); };
   g.__chon = [];
   vm.runInContext([

@@ -140,7 +140,7 @@ async function vdNapDanhSach() {
   return Promise.all([
     api('vagabond.van_don.danh_sach_vd', vdThamSo()),
     api('vagabond.van_don.bo_loc_vd', { ngay: vdNgay }).catch(function () { return null; }),
-    api('vagabond.van_don.ds_shipper_vd').catch(function () { return []; }),
+    vtShipper ? Promise.resolve(vtShipper) : api('vagabond.van_don.ds_shipper_vd').catch(function () { return []; }),
     vdNapDiem('VD')
   ]);
 }
@@ -1201,7 +1201,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1169';
+var APPVER = '1170';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }

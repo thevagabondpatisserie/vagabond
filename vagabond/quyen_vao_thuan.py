@@ -6,6 +6,16 @@ PHAM_VI_SU_CO_B3A = frozenset(('HOMNAY', 'CRMGOI', 'CRMNHOM', 'CRMDY', 'CRMCD',
 
 # Phạm vi sự cố không rõ dấu luôn cố định ở bản B3a ban đầu.
 O_THU_DUOC = PHAM_VI_SU_CO_B3A | frozenset((
+    'PO',
+    'KHMUA',
+    'GOMMUA',
+    'TIEC',
+    'DXCT',
+    'CTBOM',
+    'BILLBEP',
+    'INGIAY',
+    'KHSX',
+    'STOCK', 'TONCHANG', 'XKSI', 'XKTRA', 'XKD', 'XKPV', 'XKNB', 'XKH', 'NBANH', 'NHANDC',
     'EVSAP', 'EVT', 'QLDT', 'DDT', 'TQV', 'DATBAN', 'BTM', 'KM', 'GMBQR',
     'KH', 'KSK', 'VD', 'CPX', 'OTP', 'TDW', 'DGQ', 'KBM',
     'BCSANG', 'BCHUB', 'BC:BC03', 'BC:BC04', 'BC:BC05', 'BC:BC08', 'BC:BC07',

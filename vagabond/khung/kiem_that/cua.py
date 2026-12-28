@@ -411,3 +411,5 @@ from vagabond.khung.kiem_that import thu_doi_nguoi_1150  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tk_chi_1154  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_can_phan_cong_1159  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_goi_y_giao_1162  # noqa: F401,E402
+
+from vagabond.khung.kiem_that import thu_quyen_b2b3  # noqa: F401,E402

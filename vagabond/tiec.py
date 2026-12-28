@@ -279,8 +279,10 @@ def don_tiec(tu_ngay=None, den_ngay=None, trang_thai=None, gioi_han=60):
 	da gui khach thi chua chot, bep lam theo la lam theo mot ban con dang
 	thuong thao.
 	"""
-	_duoc_xem()
-	loc = {}
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("TIEC", _duoc_xem)
+	cong_ty = _cong_ty_doc_them()
+	loc = {"name": ["in", _ten_doc_tiec(cong_ty) or [""]]} if cong_ty is not None else {}
 	loc["trang_thai"] = trang_thai if trang_thai else ["in", list(TT_BEP_THAY)]
 	if tu_ngay and den_ngay:
 		loc["ngay_su_kien"] = ["between", [tu_ngay, den_ngay]]
@@ -307,7 +309,7 @@ def don_tiec(tu_ngay=None, den_ngay=None, trang_thai=None, gioi_han=60):
 	for r in frappe.get_all(
 			"Stock Entry",
 			filters={"vgb_hop_dong": ["in", [d.name for d in ds]],
-				"docstatus": 1},
+				"docstatus": 1, **({"company": cong_ty} if cong_ty is not None else {})},
 			fields=["vgb_hop_dong", "name"], limit_page_length=0):
 		dem[r.vgb_hop_dong] = dem.get(r.vgb_hop_dong, 0) + 1
 
@@ -319,8 +321,9 @@ def don_tiec(tu_ngay=None, den_ngay=None, trang_thai=None, gioi_han=60):
 			"trang_thai": d.trang_thai or "",
 			"khach": d.ten_khach or d.khach_hang or "",
 			"ngay_su_kien": str(d.ngay_su_kien or "")[:10],
-			"gia_tri": flt(d.gia_tri),
-			"dia_diem": d.dia_diem_giao or "",
+			"gia_tri": None if cong_ty is not None else flt(d.gia_tri),
+			"dia_diem": "" if cong_ty is not None else d.dia_diem_giao or "",
+			**({"chi_doc": 1} if cong_ty is not None else {}),
 			"gio_giao": d.thoi_gian_giao or "",
 			"du_an": d.vgb_du_an or "",
 			"so_lan_xuat": dem.get(d.name, 0),
@@ -331,7 +334,10 @@ def don_tiec(tu_ngay=None, den_ngay=None, trang_thai=None, gioi_han=60):
 @frappe.whitelist()
 def chi_tiet_tiec(hop_dong=None):
 	"""Mot tiec: dau bai, thuc don, va cac phieu xuat NVL da ghi so."""
-	_duoc_xem()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("TIEC", _duoc_xem)
+	cong_ty = _cong_ty_doc_them()
+	_kiem_tiec_doc(hop_dong, cong_ty)
 	if not hop_dong or not frappe.db.exists("Hop Dong Ban Hang", hop_dong):
 		frappe.throw("Không thấy hợp đồng %s." % hop_dong)
 	hd = frappe.get_doc("Hop Dong Ban Hang", hop_dong)
@@ -340,7 +346,7 @@ def chi_tiet_tiec(hop_dong=None):
 	tong = 0.0
 	for se in frappe.get_all(
 			"Stock Entry",
-			filters={"vgb_hop_dong": hop_dong, "docstatus": ["<", 2]},
+			filters={"vgb_hop_dong": hop_dong, "docstatus": ["<", 2], **({"company": cong_ty} if cong_ty is not None else {})},
 			fields=["name", "posting_date", "posting_time", "docstatus",
 				"total_outgoing_value", "from_warehouse", "remarks"],
 			order_by="posting_date asc, posting_time asc",
@@ -357,12 +363,12 @@ def chi_tiet_tiec(hop_dong=None):
 			"phieu": se.name, "ngay": str(se.posting_date or "")[:10],
 			"gio": str(se.posting_time or "")[:5],
 			"da_ghi_so": 1 if int(se.docstatus or 0) == 1 else 0,
-			"kho": se.from_warehouse or "", "gia_tri": gt,
-			"ghi_chu": se.remarks or "",
+			"kho": se.from_warehouse or "", "gia_tri": None if cong_ty is not None else gt,
+			"ghi_chu": "" if cong_ty is not None else se.remarks or "",
 			"dong": [{
 				"ma": d.item_code, "ten": d.item_name or d.item_code,
 				"sl": flt(d.qty), "dvt": d.uom or "",
-				"tien": flt(d.amount), "ghi_chu": d.vgb_ghi_chu or "",
+				"tien": None if cong_ty is not None else flt(d.amount), "ghi_chu": "" if cong_ty is not None else d.vgb_ghi_chu or "",
 			} for d in dong],
 		})
 
@@ -373,18 +379,19 @@ def chi_tiet_tiec(hop_dong=None):
 		"khach": hd.ten_khach or hd.khach_hang or "",
 		"ngay_su_kien": str(hd.ngay_su_kien or "")[:10],
 		"gio_giao": hd.thoi_gian_giao or "",
-		"dia_diem": hd.dia_diem_giao or "",
-		"gia_tri": flt(hd.gia_tri), "mo_ta": hd.mo_ta or "",
+		"dia_diem": "" if cong_ty is not None else hd.dia_diem_giao or "",
+		"gia_tri": None if cong_ty is not None else flt(hd.gia_tri), "mo_ta": "" if cong_ty is not None else hd.mo_ta or "",
 		"du_an": hd.get("vgb_du_an") or "",
-		"phieu": phieu, "tong_da_xuat": tong,
+		"phieu": phieu, "tong_da_xuat": None if cong_ty is not None else tong,
+		**({"chi_doc": 1} if cong_ty is not None else {}),
 		"duoc_xuat": bool(_co_vai_xuat()),
 		# v930: đơn event có chi tiết gói (don_event.py): bếp đọc món từ bảng, không từ ô Mô tả.
 		"ma_event": hd.get("ma_event") or "", "so_khach": int(hd.get("so_khach") or 0),
-		"ghi_chu_bep": hd.get("ghi_chu_bep") or "",
+		"ghi_chu_bep": "" if cong_ty is not None else hd.get("ghi_chu_bep") or "",
 		"mon": [{"ma": r.item_code or "", "ten": r.ten or r.item_code or "", "sl": flt(r.sl),
-			"dvt": r.dvt or "", "ghi_chu": r.ghi_chu or ""} for r in (hd.get("mon_event") or [])],
+			"dvt": r.dvt or "", "ghi_chu": "" if cong_ty is not None else r.ghi_chu or ""} for r in (hd.get("mon_event") or [])],
 		# v1019: đơn có món làm từ món có sẵn, có hộp: máy điền sẵn dòng xuất theo công thức bánh gốc nhân cỡ.
-		"goi_y": _goi_y_xuat(hd),
+		"goi_y": [] if cong_ty is not None else _goi_y_xuat(hd),
 	}
 
 
@@ -559,7 +566,12 @@ def lai_lo(hop_dong=None):
 	cai la noi ke toan nhin, va neu hai cho lech nhau thi CAI LECH DO
 	CHINH LA THU CAN BIET.
 	"""
-	_duoc_xem()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("TIEC", _duoc_xem)
+	cong_ty = _cong_ty_doc_them()
+	_kiem_tiec_doc(hop_dong, cong_ty)
+	if cong_ty is not None:
+		return {"chi_doc": 1, "doanh_thu": None, "gia_von": None, "lai_gop": None, "ty_le": None, "ghi_chu": "Đang ẩn lãi lỗ. Chỉ người có vai xem đơn tiệc cũ được xem."}
 	if not hop_dong or not frappe.db.exists("Hop Dong Ban Hang", hop_dong):
 		frappe.throw("Không thấy hợp đồng %s." % hop_dong)
 	du_an = frappe.db.get_value("Hop Dong Ban Hang", hop_dong, "vgb_du_an")
@@ -582,3 +594,36 @@ def lai_lo(hop_dong=None):
 		elif r.loai == "Expense":
 			gv += flt(r.no) - flt(r.co)
 	return dict(tinh_lai_lo(dt, gv), du_an=du_an, chua_co_du_an=0)
+
+
+def _cong_ty_doc_them():
+	from vagabond.xuat_kho import VAI_XUAT
+	quyen = set(VAI_XUAT) | {"Giám đốc", "AP Giám đốc", "Sales User", "Manufacturing Manager", "Bếp phó"}
+	if quyen & set(frappe.get_roles()):
+		return None
+	from vagabond.ncc import _cong_ty_doc
+	return _cong_ty_doc()
+
+
+def _ten_doc_tiec(cong_ty):
+	# Các liên kết cũ tạo trên Desk có thể chưa có ở site cài mới.
+	# Không có cột thì không thể có chứng từ qua liên kết đó; không bỏ lọc cột đã có.
+	si = frappe.db.has_column("Sales Invoice", "custom_hop_dong")
+	pe = frappe.db.has_column("Payment Entry", "vgb_phieu_thu_hd")
+	co = ["exists (select 1 from `tabStock Entry` s where s.vgb_hop_dong=h.name and s.company=%(ct)s)"]
+	khac = ["not exists (select 1 from `tabStock Entry` s where s.vgb_hop_dong=h.name and ifnull(s.company,'')!=%(ct)s)",
+		"not exists (select 1 from `tabProject` p where p.name=h.vgb_du_an and ifnull(p.company,'')!=%(ct)s)",
+		"not exists (select 1 from `tabGL Entry` g where g.project=h.vgb_du_an and ifnull(g.company,'')!=%(ct)s)"]
+	if si:
+		co.append("exists (select 1 from `tabSales Invoice` s where s.custom_hop_dong=h.name and s.company=%(ct)s)")
+		khac.append("not exists (select 1 from `tabSales Invoice` s where s.custom_hop_dong=h.name and ifnull(s.company,'')!=%(ct)s)")
+	if pe:
+		khac.append("""not exists (select 1 from `tabPayment Entry` p join `tabVagabond Thu Hop Dong` t
+			on t.name=p.vgb_phieu_thu_hd where t.hop_dong=h.name and ifnull(p.company,'')!=%(ct)s)""")
+	return [r[0] for r in frappe.db.sql("select h.name from `tabHop Dong Ban Hang` h where (" +
+		" or ".join(co) + ") and " + " and ".join(khac), {"ct": cong_ty})]
+
+
+def _kiem_tiec_doc(name, cong_ty):
+	if cong_ty is not None and name not in _ten_doc_tiec(cong_ty):
+		frappe.throw("Đơn tiệc không thuộc công ty đang xem.", frappe.PermissionError)

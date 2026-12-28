@@ -252,6 +252,7 @@ async function ntlBam(e, d) {
 }
 
 async function scrDonMua() {
+  if (qvChan("PO", "Đơn mua hàng")) return;
   if (PO_MO) { poXem = PO_MO; PO_MO = null; return go(scrDonMuaXem); }
   frame('Đơn mua hàng', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc đơn mua hàng...</div></div>');
   var kq;
@@ -268,9 +269,10 @@ async function scrDonMua() {
     '<span style="flex:none;width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:26px">📄</span>' +
     '<span style="flex:1;min-width:0"><b style="font-size:17px;display:block">Soạn đơn từ báo giá</b><span style="font-size:14px;line-height:1.45;display:block;margin-top:2px">Chọn tệp PDF hoặc chụp ảnh báo giá. Hệ thống soạn sẵn đơn mua để bạn kiểm.</span></span></button>';
 
+  if (kq.chi_doc) html = '<div class="card" style="padding:13px 14px">Chỉ xem số lượng. Giá, công nợ và hồ sơ đang ẩn.</div>';
   html += '<div class="card" style="padding:13px 14px">' +
     '<div style="font-size:12px;color:#5a6070">ĐƠN MUA HÀNG ' + (poNgay ? h(poNgay) + ' NGÀY GẦN ĐÂY' : 'TẤT CẢ') + '</div>' +
-    '<div style="font-size:24px;font-weight:800">' + money(kq.tong_tien) + ' đ</div>' +
+    (kq.chi_doc ? '' : '<div style="font-size:24px;font-weight:800">' + money(kq.tong_tien) + ' đ</div>') +
     '<div style="font-size:12.5px;color:#6b7280">' + money(kq.tong_dong) + ' đơn · đang xem ' + money(ds.length) + '</div>' +
     mkNhacCat(kq.bi_cat, 'đơn') + '</div>';
 
@@ -293,13 +295,13 @@ async function scrDonMua() {
         ((d.kho || []).length ? '<div style="font-size:13px;color:#374151;margin-top:3px">Giao về <b>' + h(pvRutGon(d.kho, 2, 'kho')) + '</b></div>' : '') +
         '<div style="font-size:12px;color:' + mau + ';font-weight:600;margin-top:3px">' + h(ten) +
         (d.tre_ngay ? ' ' + d.tre_ngay + ' ngày' : '') +
-        (d.nhom === 'nhan_mot_phan' ? ' · đã nhận ' + Math.round(d.per_received) + '%' : '') +
+        (!kq.chi_doc && d.nhom === 'nhan_mot_phan' ? ' · đã nhận ' + Math.round(d.per_received) + '%' : '') +
         (d.con_nhan > 0.0001 ? ' · <span style="color:#b45309">còn ' + money(d.con_nhan) + ' của ' + d.so_mon_con + ' món</span>' : '') + '</div>' +
         (d.giao_du && d.nhom === 'nhap' ? '<div style="margin-top:5px"><span style="display:inline-block;background:#fef3c7;color:#92400e;border-radius:9px;padding:3px 9px;font-size:13px;font-weight:700">Giao dư, chờ duyệt</span></div>' : '') +
         (d.ncc_cho ? '<div style="margin-top:5px"><span style="display:inline-block;background:#fef3c7;color:#92400e;border-radius:9px;padding:3px 9px;font-size:13px;font-weight:700">Cần trả lời nhà cung cấp</span></div>' : '') +
         (d.trang_thai_gui_email ? '<div style="margin-top:5px">' + thuChip(d.trang_thai_gui_email) + '</div>' : '') +
         '</div>' +
-        '<b style="white-space:nowrap">' + money(d.grand_total) + ' đ</b></div>';
+        (kq.chi_doc ? '' : '<b style="white-space:nowrap">' + money(d.grand_total) + ' đ</b>') + '</div>';
     }).join('') + '</div>';
   }
 
@@ -315,7 +317,8 @@ async function scrDonMua() {
   };
   var o = document.getElementById('poTim');
   if (o) o.onchange = function () { poTim = o.value; go(scrDonMua, true); };
-  document.getElementById('bgmTep').onchange = function () { bgmChonTep(this.files); };
+  var bgmTep = document.getElementById('bgmTep');
+  if (bgmTep) bgmTep.onchange = function () { bgmChonTep(this.files); };
 }
 
 /* ---------------- Đặt trên sàn: soạn sẵn trong chi tiết đơn mua (v1145) ----------------
@@ -453,10 +456,23 @@ async function sgMoDon(d, m) {
 }
 
 async function scrDonMuaXem() {
+  if (qvChan("PO", "Đơn mua hàng")) return;
   frame('Đơn mua hàng', '<div class="emp"><div class="e1">⏳</div></div>');
   var d;
   try { d = await api('vagabond.mua_hang.xem_po', { name: poXem }); }
   catch (e) { frame('Đơn mua hàng', '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || 'Không đọc được') + '</div></div>'); return; }
+
+  if (d.chi_doc) {
+    var nhan = {nhap:'Còn nháp',cho_nhan:'Chờ nhận hàng',nhan_mot_phan:'Nhận một phần',tre_hen:'Trễ hẹn',cho_hoa_don:'Chưa có hoá đơn',xong:'Xong',dong:'Đã đóng',huy:'Đã huỷ'};
+    frame('Đơn mua hàng', '<div class="card" style="padding:13px 14px;line-height:1.7"><b>' + h(d.ten_ncc || d.ncc) + '</b>' +
+      '<div>' + h(d.name) + ' · đặt ' + ngayNgan(d.ngay) + (d.hen ? ' · hẹn ' + ngayNgan(d.hen) : '') + '</div>' +
+      '<div>' + h(nhan[d.nhom] || d.trang_thai) + '</div><div>Chỉ xem số lượng. Giá, công nợ và hồ sơ đang ẩn.</div></div>' +
+      '<div class="sec">Mặt hàng</div><div class="card" style="padding:6px 14px">' + (d.mon || []).map(function (m) {
+        return '<div style="padding:12px 0;border-bottom:1px solid #f0f2f6"><b>' + h(m.ten || m.ma) + '</b><div>' + h(m.ma) +
+          '</div><div>Đặt ' + h(kl(m.sl, m.dvt)) + ' · đã nhận ' + h(kl(m.da_nhan, m.dvt)) + ' · còn ' + h(kl(m.con_lai, m.dvt)) + '</div></div>';
+      }).join('') + '</div>');
+    return;
+  }
 
   /* v1142: một kho thì ghi ở đầu đơn, nhiều kho (đơn cũ, đơn lập trên Desk) thì ghi dưới từng món. */
   var khoNhan = d.mon.map(function (m) { return m.kho; }).filter(function (k, i, ds) { return k && ds.indexOf(k) === i; });

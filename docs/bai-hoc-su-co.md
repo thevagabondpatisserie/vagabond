@@ -6,6 +6,20 @@ sửa những chỗ có liên quan, vì phần lớn các lỗi đó KHÔNG có 
 
 Tệp này chỉ giữ bài học rút gọn. Nhật ký đầy đủ từng ngày nằm ngoài repo.
 
+## 28/12/2026 - B2b.3: cửa dùng chung phải phân loại chứng từ thật
+
+Xuất huỷ, nội bộ và phục vụ bàn cùng dùng Material Issue. Chỉ gác cửa theo
+màn chưa đủ: người có vai cũ còn gọi được cửa chi tiết cũ hoặc cửa ngoài
+ảnh chụp rồi đổi mã phiếu. Khi áp bảng, kiểm loại thật từ purpose và mục
+đích xuất, cùng công ty trước chi tiết. Cửa dùng chung nhận phạm vi loại,
+mã ô vẫn là hằng trong thân hàm. Ca phải thử cả ảnh chụp chỉ có một ô bị thu.
+
+Đường ghi trả lại bảng nhận bánh phải gọi lõi không whitelist, để thu ô
+đọc không làm hỏng thao tác quầy đã được phép. Ảnh trong dòng hàng cũng
+là tệp: ngoài quan hệ File với Item, kiểm món thuộc phiếu/kho đang xem.
+Ca cũ dò tên hàm và máy chủ giả giao diện phải đổi theo lõi/cửa thật;
+không xoá phép kiểm để bỏ qua lỗi do đổi cấu trúc.
+
 ## 28/12/2026 - Đột biến phải chạy đúng mô đun đã sửa trong bộ nhớ
 
 Ca giả lập dùng `patch.dict(sys.modules)` rồi nhập thêm mô đun đã khôi phục cả
@@ -3406,3 +3420,17 @@ ca hành vi nạp app thật để bắt cả hàm quyền chưa được địn
 - Dính ở duyệt đợt dự chi, lập phiếu thu, ưu đãi và điểm tại bàn, xử hoá đơn ngày cũ và ghi sổ tại chỗ khi hàng đợi hỏng. `try/finally` trả lại tên người là chưa đủ.
 - Luật: trong lượt gọi của người dùng, đổi người bằng `vagabond.doi_nguoi.lam_thay`; gọi hàm việc nền tại chỗ thì bọc `giu_phien`. Ca `thu_doi_nguoi_1150` chặn chỗ mới gọi thẳng `frappe.set_user`.
 - Dấu hiệu nhận ra: người dùng bị văng đăng nhập NGAY SAU một nút duyệt hay lập phiếu, không phải sau thời gian dài không dùng.
+
+## Đổi tên cửa đọc của màn mà quên bộ kiểm bằng trình duyệt (29/12/2026, v1168)
+
+- Đổi API hay thêm hàm quyền vào một màn thì bench còn chạy `vagabond/khung/staging/*.cjs` sau hai lượt ca nghiệp vụ. Bộ này không nằm trong cổng máy, nên máy xanh, 1.240 ca bench xanh mà bước mở màn vẫn đỏ sau 30 phút.
+- Luật: trước khi đẩy, grep tên cửa vừa đổi trong `khung/staging/` và chạy các tệp không cần site: `thu_tai_van_don.cjs`, `thu_quyen_nen.cjs`, `do_the_cho_549.cjs`.
+
+
+## 28/12/2026 - Quyền ô không thay vai của cửa phụ
+
+Cửa phục vụ lập phiếu hoặc có vai xuất riêng phải gọi `kiem_doc_o` với
+hàm rỗng rồi luôn kiểm vai cũ. Không dùng vai đó làm hàm dự phòng của
+`kiem_doc_o`, vì người được thêm ô sẽ đi qua mà không được kiểm vai.
+Ca `thu_quyen_b2b3_po.cua_phu`, hành vi `quyen_b2b3_2.cjs` và bộ
+`dot_bien_b2b3.py` giữ cả cửa máy chủ và việc màn chỉ đọc không gọi cửa phụ.

@@ -590,7 +590,8 @@ function gmLoc(b) {
 }
 
 async function scrGomMua(giu) {
-  if (!coQuyenMua()) {
+  if (qvChan('GOMMUA', 'Gom yêu cầu mua')) return;
+  if (!qvCo('GOMMUA', coQuyenMua())) {
     frame('Gom yêu cầu mua', '<div class="emp"><div class="e1">🔒</div><div class="e2">Màn này chỉ mở cho Thu mua, Kế toán và Giám đốc.</div></div>');
     return;
   }
@@ -605,6 +606,14 @@ async function scrGomMua(giu) {
       return;
     }
     if (!conMan()) return;
+  }
+  if (GM.d.chi_doc) {
+    frame('Gom yêu cầu mua', '<div class="card" style="padding:12px 14px">Chỉ xem số lượng. Giá mua và thao tác chốt đơn giữ theo quyền Thu mua.</div>' +
+      (GM.d.nhom || []).map(function (g) { return '<div class="card" style="padding:12px 14px"><b>' + h(g.ten_ncc) + '</b>' +
+        (g.mon || []).map(function (m) { return '<p>' + h(m.ten) + ': ' + num(m.xin) + ' ' + h(m.dvt) +
+          (m.ngay_can ? ' · Cần ngày ' + dmy(m.ngay_can) : '') + '</p>'; }).join('') + '</div>'; }).join(''),
+      { taiLai: function () { GM.d = null; return scrGomMua(); } });
+    return;
   }
   if (gmKhoiPhucHang) { GM.hang = gmGiuSua(gmKhoiPhucHang, GM.d); gmKhoiPhucHang = null; }
   if (gmKhoiPhucDan) { GM.dan = gmGiuSua(gmKhoiPhucDan, GM.d); gmKhoiPhucDan = null; }
@@ -915,7 +924,7 @@ function khmChip(tab, x) {
   if (tab === 'nvl') {
     ra.push(x.trang_thai === 'thieu' ? { t: 'Thiếu ' + kl(x.thieu, x.dvt), c: 'r' }
       : x.trang_thai === 'cho' ? { t: 'Đủ khi hàng về', c: 'w' } : { t: 'Đủ', c: 'g' });
-    if (x.trang_thai === 'thieu' && x.gia_mua == null) ra.push({ t: 'Chưa có giá mua', c: 'w' });
+    if (x.trang_thai === 'thieu' && x.gia_mua == null && !(KHM.d && KHM.d.chi_doc)) ra.push({ t: 'Chưa có giá mua', c: 'w' });
   } else if (tab === 'btp') {
     ra.push(x.trang_thai === 'lam' ? { t: 'Làm thêm ' + kl(x.lam, x.dvt), c: 'w' } : { t: 'Đủ tồn', c: 'g' });
     if (x.nhap) ra.push({ t: 'Công thức còn nháp', c: 'w' });
@@ -1141,7 +1150,7 @@ function khmNutTao() {
   return '🧾 Tạo yêu cầu mua ' + m.ds.length + ' món' + (khmLaRong() && m.tien ? ' · ' + money(m.tien) + ' đ' : '');
 }
 
-function khmTieuDe() { return (KHM.d && !KHM.d.quyen.mua) ? 'Dự bán cả mùa' : 'Kế hoạch mua hàng'; }
+function khmTieuDe() { return (KHM.d && !KHM.d.quyen.mua && !KHM.d.chi_doc) ? 'Dự bán cả mùa' : 'Kế hoạch mua hàng'; }
 
 /* Trả false khi lượt tải này đã bị một lượt tải mới hơn (hoặc mùa khác) vượt:
    câu trả lời về muộn không được ghi đè dữ liệu mới hơn đang trên màn. */
@@ -1156,7 +1165,7 @@ async function khmTai() {
   KHM.daTai = soGhi;
   KHM.d = d;
   KHM.mua = KHM.d.mua ? KHM.d.mua.name : null;
-  if (!KHM.d.quyen.mua) KHM.tab = 'db';
+  if (!KHM.d.quyen.mua && !KHM.d.chi_doc) KHM.tab = 'db';
   /* Số mua vừa nhập từ Excel chờ ở KHM.choSua: lượt tải NÀO của đúng mùa về trước thì
      lượt đó áp, kể cả khi lượt tải của chính Nhập Excel bị lượt khác vượt (Codex #816 vòng 3).
      Đang đứng ở mùa khác thì giữ nguyên, chờ lượt tải của đúng mùa đó. */
@@ -1216,6 +1225,7 @@ async function khmVeLaiGiuO() {
 
 /* cho: { mua, tab } khi mở từ màn khác; giu: vẽ lại không tải. */
 async function scrKeHoachMua(cho, giu) {
+  if (qvChan('KHMUA', 'Kế hoạch mua hàng')) return;
   khmCss();
   /* Rời màn trong lúc chờ máy chủ thì lượt vẽ về muộn không được vẽ đè màn đang đứng
      (vgbManNay, phần 01). Hai lượt tải của chính màn này thì KHM.luotTai phân xử. */
@@ -1241,7 +1251,7 @@ async function scrKeHoachMua(cho, giu) {
     return;
   }
   if (!KHM.ngay || KHM.ngay < today()) KHM.ngay = addDays(today(), 3);
-  var tabs = d.quyen.mua ? [['nvl', 'Nguyên liệu'], ['btp', 'Bán thành phẩm'], ['db', 'Dự bán']] : [['db', 'Dự bán']];
+  var tabs = (d.quyen.mua || d.chi_doc) ? [['nvl', 'Nguyên liệu'], ['btp', 'Bán thành phẩm'], ['db', 'Dự bán']] : [['db', 'Dự bán']];
   var tab = KHM.tab, tat = khmDsTab(tab);
   var rong = khmLaRong();
   var nutExcel = '<div class="khm-nut"><button class="btn gh" id="khmXuat">⬇️ Xuất Excel</button>' +
@@ -1256,7 +1266,7 @@ async function scrKeHoachMua(cho, giu) {
     (d.quyen.mua && tab !== 'db' ? '<div class="khm-tom"><div><b style="color:' + (t.so_thieu ? '#b3261e' : '#0b5c33') + '">' + num(t.so_thieu || 0) + ' món</b><span>còn thiếu</span></div>' +
       '<div><b>' + money(t.tien || 0) + ' đ</b><span>tạm tính phải mua</span></div>' +
       '<div><b>' + num(t.so_btp_lam || 0) + ' món</b><span>phải làm thêm</span></div></div>' : '') +
-    khmNhac(d) +
+    (d.chi_doc ? '<div class="card" style="padding:12px 14px">Dự bán và sản lượng mùa dùng chung. Công thức, tồn kho và hàng chờ về trong công ty đang xem; giá mua đang ẩn.</div>' : '') + khmNhac(d) +
     '<div style="margin-bottom:9px">' + locGon([{ ten: 'Trạng thái', html: '<div class="chips">' + khmDsLoc(tab, tat).filter(function (c) { return !c.k || c.n; }).map(function (c) {
       return '<button type="button" class="chip' + (KHM.loc[tab] === c.k ? ' on' : '') + '" data-khmloc="' + c.k + '" style="min-height:44px;flex:none">' + h(c.t) + ' ' + c.n + '</button>';
     }).join('') + '</div>' }]) + '</div>' +
@@ -1264,7 +1274,7 @@ async function scrKeHoachMua(cho, giu) {
     (tab === 'db' && d.mua.da_dong ? '<div class="khm-nhac">Mùa này đã đóng nên không sửa dự bán nữa.</div>' : '') +
     '<div id="khmThan">' + khmThan(tab) + '</div>' +
     (tab === 'nvl' ? '<div class="khm-phu" style="margin:10px 2px 0">Còn thiếu = cần cả mùa (đã cộng hao sơ chế) trừ tồn Kho tổng, trừ hàng đang chờ về, trừ yêu cầu mua đang chờ. ' +
-      'Tồn tính chung với bánh bán hằng ngày. Số mua đã làm tròn lên theo đơn vị mua, sửa được.' +
+      (d.chi_doc ? 'Tồn tính chung với bánh bán hằng ngày trong công ty. Số mua đã làm tròn lên theo đơn vị mua.' : 'Tồn tính chung với bánh bán hằng ngày. Số mua đã làm tròn lên theo đơn vị mua, sửa được.') +
       (t.so_chua_gia ? ' Tạm tính chưa gồm ' + t.so_chua_gia + ' món chưa có giá mua.' : '') + '</div>' : '') +
     (rong ? '' : nutExcel) + '</div>';
   var coNut = tab === 'nvl' && d.quyen.mua && (t.so_thieu || 0) > 0;

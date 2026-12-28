@@ -53,7 +53,7 @@ function appMoi(may, vai) {
     setTimeout: (f, ms) => { soHen++; hen.push({ id: soHen, f, luc: bayGio + (ms || 0) }); return soHen; },
     clearTimeout: id => { hen = hen.filter(x => x.id !== id); }, addEventListener() {} };
   g.window = g; g.localStorage = { getItem: () => null, setItem() {}, removeItem() {}, key: () => null, length: 0 };
-  vm.createContext(g); require('./loc_gon_that.js')(g);
+  vm.createContext(g); require('./quyen_o_that.cjs')(g); require('./loc_gon_that.js')(g);
   g.__api = async (m, a) => { goi.push({ m, a: sao(a || {}) }); const f = may[m.split('.').pop()]; return f ? sao(await f(a)) : {}; };
   g.__chonMa = [];
   vm.runInContext([

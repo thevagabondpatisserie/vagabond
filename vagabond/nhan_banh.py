@@ -327,11 +327,12 @@ def _ten_mon(cac_ma):
 	return ra
 
 
-def _yeu_cau_ngay(ngay, kho):
+def _yeu_cau_ngay(ngay, kho, cong_ty=None):
 	"""Bánh thành phẩm đã gửi Yêu cầu sản xuất, cần đúng ngày và đúng kho nhận."""
 	goc = frappe.db.get_value("Item Group", GOC_HANG, ["lft", "rgt"])
 	if not goc:
 		return []
+	tham_doc = {"ngay": getdate(ngay), "kho": kho, "lft": goc[0], "rgt": goc[1], **({"cong_ty": cong_ty} if cong_ty is not None else {})}
 	return [
 		dict(d, so_luong=cint(d["so_luong"]))
 		for d in frappe.db.sql(
@@ -344,10 +345,10 @@ def _yeu_cau_ngay(ngay, kho):
 			where m.docstatus = 1 and m.material_request_type = 'Manufacture'
 				and m.status not in ('Stopped', 'Cancelled')
 				and i.schedule_date = %(ngay)s and i.warehouse = %(kho)s
-				and g.lft >= %(lft)s and g.rgt <= %(rgt)s
+				and g.lft >= %(lft)s and g.rgt <= %(rgt)s""" + (" and m.company = %(cong_ty)s" if cong_ty is not None else "") + """
 			group by i.item_code, t.item_name, t.item_group
 			order by t.item_group, t.item_name""",
-			{"ngay": getdate(ngay), "kho": kho, "lft": goc[0], "rgt": goc[1]},
+			tham_doc,
 			as_dict=True,
 		)
 	]
@@ -446,11 +447,18 @@ def _bang_tho(doc):
 
 @frappe.whitelist()
 def diem_nhan():
+	from vagabond.quyen_vao import kiem_doc_o
+	from vagabond.ncc import _cong_ty_doc
+	kiem_doc_o("NBANH", _quyen)
+	return _doc_diem_nhan(cong_ty=_cong_ty_doc() if not QUYEN_GHI & set(frappe.get_roles()) else None)
+
+
+def _doc_diem_nhan(cong_ty=None):
 	"""Cac diem nhan mo ra cho man hinh chon."""
-	_quyen()
+	loc_doc = {"is_group": 0, "disabled": 0, **({"company": cong_ty} if cong_ty is not None else {})}
 	ds = frappe.get_all(
 		"Warehouse",
-		filters={"is_group": 0, "disabled": 0},
+		filters=loc_doc,
 		fields=["name"],
 		order_by="name",
 		limit_page_length=0,
@@ -460,19 +468,28 @@ def diem_nhan():
 
 	dau = [d["kho_tang"] for d in diem_ban.ds(chi_bat=True) if d.get("kho_tang")]
 	ten = [x["name"] for x in ds]
-	return {"ds": [k for k in dau if k in ten] + [k for k in ten if k not in dau], "mac_dinh": DIEM_MAC_DINH}
+	return {"ds": [k for k in dau if k in ten] + [k for k in ten if k not in dau], "mac_dinh": (DIEM_MAC_DINH if cong_ty is None or DIEM_MAC_DINH in ten else (ten[0] if ten else ""))}
 
 
 @frappe.whitelist()
 def bang(ngay=None, diem=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	from vagabond.ncc import _cong_ty_doc
+	kiem_doc_o("NBANH", _quyen)
+	return _doc_bang(ngay, diem, cong_ty=_cong_ty_doc() if not QUYEN_GHI & set(frappe.get_roles()) else None)
+
+
+def _doc_bang(ngay=None, diem=None, cong_ty=None):
 	"""Bang nhan banh cua mot ngay: ton dau, tung dot, tong co.
 
 	Chi DOC. Ngay chua co so thi tra bang rong chu khong tao ban ghi - mo man
 	de xem khong duoc phep de lai rac trong he.
 	"""
-	_quyen()
 	ng = getdate(ngay) if ngay else getdate()
 	kho = str(diem or "").strip() or DIEM_MAC_DINH
+	if cong_ty is not None:
+		from vagabond.tra_ton import _kiem_kho_doc
+		_kiem_kho_doc(kho, cong_ty)
 	doc = _ban_ghi(ng, kho)
 	dong, so_dot = _bang_tho(doc)
 
@@ -482,7 +499,7 @@ def bang(ngay=None, diem=None):
 	hom_qua, _sd = _bang_tho(_ban_ghi(add_days(ng, -1), kho))
 	goi_y = goi_y_ton_dau(hom_qua)
 
-	cho = ghep_cho_nhan(_yeu_cau_ngay(ng, kho), dong)
+	cho = ghep_cho_nhan(_yeu_cau_ngay(ng, kho, cong_ty=cong_ty), dong)
 	ma = [d["ma_hang"] for d in dong] + [c["ma_hang"] for c in cho]
 	tt = _ten_mon(ma)
 	han = _han_mon(ma)
@@ -498,6 +515,10 @@ def bang(ngay=None, diem=None):
 		d["nhom"] = t.get("nhom") or ""
 		d["goi_y_ton"] = cint(goi_y.get(d["ma_hang"]))
 
+	if cong_ty is not None:
+		from vagabond.tra_ton import _url_anh_doc
+		for d in dong + cho:
+			if d.get("hinh"): d["hinh"] = _url_anh_doc("vagabond.nhan_banh.tai_anh", ma=d["ma_hang"], ngay=str(ng), diem=kho)
 	return {
 		"ngay": str(ng),
 		"diem": kho,
@@ -507,15 +528,22 @@ def bang(ngay=None, diem=None):
 		"dot_moi": dot_ke_tiep([x.as_dict() for x in (doc.get("dong") or [])] if doc else []),
 		"dong": dong,
 		"cho": cho,
-		"noi_in": _noi_in(kho),
-		"ghi_chu": (doc.ghi_chu or "" if doc is not None else ""),
+		"noi_in": {} if cong_ty is not None else _noi_in(kho),
+		**({"chi_doc": 1} if cong_ty is not None else {}),
+		"ghi_chu": (doc.ghi_chu or "" if doc is not None and cong_ty is None else ""),
 	}
 
 
 @frappe.whitelist()
 def tim_mon(tu_khoa="", diem=None):
-	"""Tim mon de them vao so. Chi trong cay hang duoc phep nhan."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NBANH", lambda: None)
 	_quyen()
+	return _doc_tim_mon(tu_khoa, diem)
+
+
+def _doc_tim_mon(tu_khoa="", diem=None, cong_ty=None):
+	"""Tim mon de them vao so. Chi trong cay hang duoc phep nhan."""
 	q = str(tu_khoa or "").strip()
 	nhom = frappe.get_all(
 		"Item Group",
@@ -541,16 +569,27 @@ def tim_mon(tu_khoa="", diem=None):
 		order_by="item_name",
 		limit_page_length=60,
 	)
+	if cong_ty is not None:
+		for d in ds: d["image"] = ""
 	return {"ds": ds}
 
 
 @frappe.whitelist()
 def mon_hay_nhan(diem=None, so_ngay=30):
-	"""Mon da tung nhan gan day, de man hinh bay san khoi phai tim tung mon."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NBANH", lambda: None)
 	_quyen()
+	return _doc_mon_hay_nhan(diem, so_ngay)
+
+
+def _doc_mon_hay_nhan(diem=None, so_ngay=30, cong_ty=None):
+	"""Mon da tung nhan gan day, de man hinh bay san khoi phai tim tung mon."""
 	from frappe.utils import add_days
 
 	kho = str(diem or "").strip() or DIEM_MAC_DINH
+	if cong_ty is not None:
+		from vagabond.tra_ton import _kiem_kho_doc
+		_kiem_kho_doc(kho, cong_ty)
 	tu = add_days(getdate(), -max(1, cint(so_ngay)))
 	cha = frappe.get_all(
 		DT,
@@ -581,6 +620,10 @@ def mon_hay_nhan(diem=None, so_ngay=30):
 		for m, n in dem.items()
 	]
 	ds.sort(key=lambda x: (-x["so_lan"], x["ten_banh"]))
+	if cong_ty is not None:
+		from vagabond.tra_ton import _url_anh_doc
+		for d in ds:
+			if d.get("hinh"): d["hinh"] = _url_anh_doc("vagabond.nhan_banh.tai_anh", ma=d["ma_hang"], diem=kho)
 	return {"ds": ds[:80]}
 
 
@@ -654,7 +697,7 @@ def ghi_nhan(ngay=None, diem=None, dot=0, cac_dong=None, ghi_chu="", ngay_dong_g
 		doc.ghi_chu = str(ghi_chu).strip()
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
-	return dict(bang(doc.ngay, doc.diem), tem=_tem_cua([x for x in moi if cint(x.so_tem)]))
+	return dict(_doc_bang(doc.ngay, doc.diem), tem=_tem_cua([x for x in moi if cint(x.so_tem)]))
 
 
 def _cong_ngay(ngay, so_ngay):
@@ -703,7 +746,7 @@ def in_tem(ngay=None, diem=None, cac_ma=None, ngay_dong_goi=None, in_lai=0):
 			x.da_in = 1
 		doc.save(ignore_permissions=True)
 		frappe.db.commit()
-	return dict(bang(doc.ngay, doc.diem), tem=_tem_cua([x for x in in_ra if cint(x.so_tem)]))
+	return dict(_doc_bang(doc.ngay, doc.diem), tem=_tem_cua([x for x in in_ra if cint(x.so_tem)]))
 
 
 @frappe.whitelist()
@@ -756,7 +799,7 @@ def sua_so(ngay=None, diem=None, ma_hang=None, dot=0, so_luong=0):
 		doc.append("dong", x)
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
-	return bang(doc.ngay, doc.diem)
+	return _doc_bang(doc.ngay, doc.diem)
 
 
 @frappe.whitelist()
@@ -789,7 +832,7 @@ def dat_ton_dau(ngay=None, diem=None, ma_hang=None, so_luong=0):
 		doc.append("ton", x)
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
-	return bang(doc.ngay, doc.diem)
+	return _doc_bang(doc.ngay, doc.diem)
 
 
 @frappe.whitelist()
@@ -813,7 +856,7 @@ def xoa_mon(ngay=None, diem=None, ma_hang=None):
 			doc.append(bang_con, x)
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
-	return bang(doc.ngay, doc.diem)
+	return _doc_bang(doc.ngay, doc.diem)
 
 
 @frappe.whitelist()
@@ -837,4 +880,21 @@ def chot_ngay(ngay=None, diem=None, mo_lai=0):
 		doc.chot_boi = frappe.session.user
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
-	return bang(doc.ngay, doc.diem)
+	return _doc_bang(doc.ngay, doc.diem)
+
+
+@frappe.whitelist()
+def tai_anh(ma, diem, ngay=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	from vagabond.ncc import _cong_ty_doc
+	from vagabond.tra_ton import _tai_anh_mon
+	kiem_doc_o("NBANH", _quyen)
+	ct = None if QUYEN_GHI & set(frappe.get_roles()) else _cong_ty_doc()
+	if ngay:
+		bang = _doc_bang(ngay, diem, cong_ty=ct)
+		dong = bang["dong"] + bang["cho"]
+	else:
+		dong = _doc_mon_hay_nhan(diem, cong_ty=ct)["ds"]
+	if ma not in {d["ma_hang"] for d in dong}:
+		frappe.throw("Món không có trong sổ nhận đang xem.", frappe.PermissionError)
+	return _tai_anh_mon(ma)

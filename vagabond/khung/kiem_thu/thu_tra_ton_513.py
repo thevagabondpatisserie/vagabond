@@ -147,7 +147,7 @@ def _goi_lo():
 	])
 	la("có hạn xếp trước theo hạn gần, không hạn xếp sau", [x["lo"] for x in lo], ["C", "B", "A", "D"])
 	s = _doc("vagabond", "tra_ton.py")
-	dung("chi_tiet_ma đi qua _so_lo (cùng nguồn), không tự SELECT batch_no", 'so = _so_lo({"item_code": ma})' in s and "order by b.expiry_date asc" not in s)
+	dung("chi_tiet_ma đi qua _so_lo (cùng nguồn), không tự SELECT batch_no", 'so = _so_lo({"item_code": ma' in s and "order by b.expiry_date asc" not in s)
 	dung("_lo_trong_kho cũng đi qua _so_lo", '_so_lo({"warehouse": kho, "item_code": ["in", ds_ma]})' in s)
 
 

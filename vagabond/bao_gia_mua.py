@@ -632,6 +632,8 @@ def them_ho_so(name, urls, loai="chung-tu"):
 @frappe.whitelist()
 def tai_bo(name):
 	"""Cả bộ hồ sơ của đơn trong một tệp nén, mỗi tệp mang đúng tên hồ sơ."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("PO", lambda: None)
 	_quyen("xem đơn mua hàng")
 	import io
 	import zipfile

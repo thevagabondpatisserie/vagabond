@@ -22,6 +22,7 @@ async function stkTai() {
   stk.d = await api('vagabond.tra_ton.ton_kho', { kho: stk.wh, tim: stk.q, chip: stk.chip, sap: stk.sap });
 }
 async function scrStock() {
+  if (qvChan('STOCK')) return;
   frame('Tra tồn kho', '<div class="emp"><div class="e1">⏳</div></div>');
   try { await stkTai(); }
   catch (e) { frame('Tra tồn kho', '<div class="emp"><div class="e1">🔒</div><div>' + h(errMsg(e)) + '</div></div>'); return; }
@@ -3052,6 +3053,7 @@ async function igYcSoan() {
 }
 
 function scrInGiay() {
+  if (qvChan('INGIAY', 'In giấy bếp')) return;
   try { var t = parseInt(localStorage.getItem('vgb_ig_so_to'), 10); if (t >= 1 && t <= 7) IG.soTo = t; } catch (e) { }
   if (!IG.ngay) IG.ngay = ngayCong(today(), 1);
   var n = igSoTo(IG.chon.length, IG.soTo);

@@ -582,7 +582,7 @@ CUA_NGO = {
 	"atelier_ai.py": ["chay", "lan_chay", "luu", "mo_app", "xem_truoc"],
 	# v889 bàn giao tài sản cho nhân viên (anh Việt 17/12/2026).
 	"tai_san_ban_giao.py": ["ban_giao", "bien_ban", "cua_toi", "ds_nhan_vien", "huy", "nhan", "thu_ve", "xu_ly_thieu"],
-	"de_xuat_cong_thuc.py": ["chi_tiet", "danh_sach", "duyet_dieu_chinh", "ghi_so_tat_ca", "gia_ma", "goi_y_ma", "goi_y_size_dong",
+	"de_xuat_cong_thuc.py": ["tai_anh", "chi_tiet", "danh_sach", "duyet_dieu_chinh", "ghi_so_tat_ca", "gia_ma", "goi_y_ma", "goi_y_size_dong",
 		"gui", "huy", "luu", "tao_nhap", "tra_lai", "tu_cong_thuc"],
 	# Loi ke toan mua hang, them 21/08/2026. `giu_tk_theo_phieu_nhap` la hook
 	# nen KHONG whitelist, chi hai cua nay mo cho ke toan truong.
@@ -937,6 +937,7 @@ CUA_NGO = {
 	# khong. Neu co thi dung lai va hoi anh Viet, vi but toan doi ung cua
 	# nhap kho khong nguon di thang vao 632 Gia von hang ban.
 	"nhan_banh.py": [
+		"tai_anh",
 		"bang", "chot_ngay", "dat_ton_dau", "diem_nhan", "ghi_nhan",
 		"in_tem", "mon_hay_nhan", "sua_so", "tim_mon", "xoa_mon"
 	],
@@ -1024,6 +1025,7 @@ CUA_NGO = {
 	# Xuat kho: dieu chuyen va xuat huy. `go_anh_xuat_huy` them 24/08/2026
 	# (v294), chan khi da ghi so hoac da huy - luc do anh la chung tu.
 	"xuat_kho.py": [
+		"ds_da_huy", "tai_anh_huy",
 		"chi_tiet", "dong_cua_yeu_cau", "ds_phieu", "ghi_so_xuat_huy",
 		"go_anh_xuat_huy", "hang_chuyen_ve", "khoi_dong",
 		"luu_dieu_chuyen", "luu_xuat_huy", "tim_hang", "xoa_ban_nhap",
@@ -1063,6 +1065,7 @@ CUA_NGO = {
 	# them trung tam chi phi.
 	"bo_phan.py": ["danh_sach"],
 	"xuat_noi_bo.py": [
+		"tai_anh",
 		"bo_phieu", "chi_tiet", "ds_phieu", "ghi_so", "khoi_dong", "luu",
 	],
 	# v674 Bảng kê 242 (kế toán khai, lập và ghi sổ bút toán phân bổ tháng; phân bổ tay,
@@ -1098,14 +1101,16 @@ CUA_NGO = {
 	# v507: chot kho diem ban. Cung de ra Material Issue nhu hai man tren,
 	# phan biet bang `vgb_muc_dich_xuat` = xuat_kho.MA_PHUC_VU_BAN.
 	"xuat_phuc_vu_ban.py": [
+		"tai_anh",
 		"bang_dem", "bo_phieu", "chi_tiet", "ds_phieu", "ghi_so", "khoi_dong",
 		"luu",
 	],
 	"tra_ncc.py": [
+		"tai_anh",
 		"chi_tiet", "dong_cua_phieu", "ds_phieu", "khoi_dong", "luu",
 		"phieu_cua_ncc",
 	],
-	"xuat_ban.py": ["chi_tiet", "ds_phieu", "khoi_dong", "luu", "tim_khach"],
+	"xuat_ban.py": ["tai_anh", "chi_tiet", "ds_phieu", "khoi_dong", "luu", "tim_khach"],
 	# `xac_nhan` KHONG dung toi so kho, no chi ghi loi khai cua nguoi nhan.
 	# `da_doi_chieu` chi quan ly kho goi duoc.
 	"nhan_dieu_chuyen.py": [

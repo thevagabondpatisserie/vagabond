@@ -6,7 +6,8 @@ Hai luat khac nhau, co y:
 */
 var XK = { boot: null, gio: [], kho: '', khoNhan: '', lyDo: '', ghiChu: '', anh: '', yc: '' };
 
-async function xkBoot() {
+async function xkBoot(cua) {
+  if (cua && qvHieuLuc()) { XK.boot = await api('vagabond.xuat_kho.khoi_dong', { cua: cua }); return XK.boot; }
   if (!XK.boot) XK.boot = await api('vagabond.xuat_kho.khoi_dong');
   return XK.boot;
 }
@@ -208,22 +209,9 @@ function vxTabsHtml(TB, cur, dem) {
   }).join('') + '</div>';
 }
 async function vxDsHuy(loai) {
-  var moc = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
   var ds = [];
   try {
-    ds = await getList('Stock Entry', {
-      fields: ['name', 'posting_date', 'from_warehouse', 'to_warehouse'],
-      /* Loc them `vgb_muc_dich_xuat` trong cho tab huy.
-         Ben may chu da va dung cho nay ngay 02/09/2026: xuat dung noi bo
-         cung la "Material Issue", nen banh Marketing mang di chup nam lan
-         trong danh sach hang huy. Hai tab kia doc qua may chu nen da an
-         theo; rieng tab "Đã huỷ" goi thang Stock Entry o day nen khong an
-         duoc cai va do. */
-      filters: loai === 'huy'
-        ? { docstatus: 2, purpose: 'Material Issue', vgb_muc_dich_xuat: ['in', ['', null]], posting_date: ['>=', moc] }
-        : { docstatus: 2, purpose: 'Material Transfer', posting_date: ['>=', moc] },
-      limit_page_length: 40, order_by: 'modified desc'
-    });
+    ds = await api('vagabond.xuat_kho.ds_da_huy', { loai: loai });
   } catch (e) { }
   return ds.map(function (x) {
     return { name: x.name, posting_date: x.posting_date, from_warehouse: shortWh(x.from_warehouse) || '',
@@ -241,9 +229,10 @@ function vxTheRow(d, tag) {
 
 /* ----- Xuat huy ----- */
 async function scrXkHuyList() {
+  if (qvChan('XKH')) return;
   vgbCss();
   frame('Xuất huỷ', '<div class="emp"><div class="e1">⏳</div></div>');
-  await xkBoot();
+  await xkBoot('huy');
   var ds = [];
   try { ds = (await api('vagabond.xuat_kho.ds_phieu', { loai: 'huy', gioi_han: 40 })) || []; } catch (e) { }
   var D = {
@@ -260,7 +249,7 @@ async function scrXkHuyList() {
     var ls = D[XK.tabH] || [];
     if (!ls.length) {
       return '<div style="text-align:center;color:#98a2b3;padding:40px 20px;font-size:14px">' +
-        (XK.tabH === 'cho' ? 'Không có phiếu nào chờ ghi sổ.<br>Bấm nút + để lập phiếu.' :
+        (XK.tabH === 'cho' ? 'Không có phiếu nào chờ ghi sổ.' + (XK.boot.chi_doc ? '' : '<br>Bấm nút + để lập phiếu.') :
           XK.tabH === 'xong' ? 'Chưa có phiếu huỷ nào đã ghi sổ.' : 'Không có phiếu bị huỷ trong 30 ngày qua.') + '</div>';
     }
     var c = TAG[XK.tabH], s = '';
@@ -274,7 +263,7 @@ async function scrXkHuyList() {
 
   var body = frame('Xuất huỷ',
     vxTabsHtml(TB, XK.tabH, dem) + '<div class="vxf" id="vxLst">' + listHtml() + '</div>', {
-    fab: 1,
+    fab: !XK.boot.chi_doc,
     onFab: function () { XK.gio = []; XK.lyDo = ''; XK.ghiChu = ''; XK.anh = ''; go(scrXkHuyNew); }
   });
   body.onclick = function (e) {
@@ -287,7 +276,7 @@ async function scrXkHuyList() {
       return;
     }
     var r = e.target.closest('[data-xem]');
-    if (r) { var n = r.dataset.xem; go(function () { return scrXkView(n); }); }
+    if (r) { var n = r.dataset.xem; go(function () { return scrXkView(n, 'huy'); }); }
   };
 }
 
@@ -455,9 +444,10 @@ async function scrXkHuyNew() {
 
 /* ----- Xuat dieu chuyen noi bo ----- */
 async function scrXkCkList() {
+  if (qvChan('XKD')) return;
   vgbCss();
   frame('Xuất điều chuyển', '<div class="emp"><div class="e1">⏳</div></div>');
-  await xkBoot();
+  await xkBoot('chuyen');
   var ds = [];
   try { ds = (await api('vagabond.xuat_kho.ds_phieu', { loai: 'chuyen', gioi_han: 40 })) || []; } catch (e) { }
   var D = {
@@ -475,8 +465,8 @@ async function scrXkCkList() {
     var ls = D[XK.tabC] || [];
     if (!ls.length) {
       return '<div style="text-align:center;color:#98a2b3;padding:40px 20px;font-size:14px">' +
-        (XK.tabC === 'cho' ? 'Không có phiếu nào chờ ghi sổ.<br>Bấm nút + để lập phiếu.' :
-          XK.tabC === 'xong' ? 'Chưa có phiếu điều chuyển nào.<br>Bấm nút + để lập phiếu.' : 'Không có phiếu bị huỷ trong 30 ngày qua.') + '</div>';
+        (XK.tabC === 'cho' ? 'Không có phiếu nào chờ ghi sổ.' + (XK.boot.chi_doc ? '' : '<br>Bấm nút + để lập phiếu.') :
+          XK.tabC === 'xong' ? 'Chưa có phiếu điều chuyển nào.' + (XK.boot.chi_doc ? '' : '<br>Bấm nút + để lập phiếu.') : 'Không có phiếu bị huỷ trong 30 ngày qua.') + '</div>';
     }
     var c = TAG[XK.tabC], s = '';
     for (var i = 0; i < ls.length; i++) {
@@ -490,7 +480,7 @@ async function scrXkCkList() {
 
   var body = frame('Xuất điều chuyển',
     vxTabsHtml(TB, XK.tabC, dem) + '<div class="vxf" id="vxLst">' + listHtml() + '</div>', {
-    fab: 1,
+    fab: !XK.boot.chi_doc,
     onFab: function () { ckPhieuMoi(null, '', ''); go(scrXkCkNew); }
   });
   body.onclick = function (e) {
@@ -503,7 +493,7 @@ async function scrXkCkList() {
       return;
     }
     var r = e.target.closest('[data-xem]');
-    if (r) { var n = r.dataset.xem; go(function () { return scrXkView(n); }); }
+    if (r) { var n = r.dataset.xem; go(function () { return scrXkView(n, 'chuyen'); }); }
   };
 }
 
@@ -789,10 +779,11 @@ async function scrXkCkNew() {
 }
 
 /* ----- Xem mot phieu xuat ----- */
-async function scrXkView(name) {
+async function scrXkView(name, cua) {
+  if (cua && qvChan(cua === 'huy' ? 'XKH' : 'XKD')) return;
   vgbCss();
   frame('Phiếu xuất', '<div class="emp"><div class="e1">⏳</div></div>');
-  var d = await api('vagabond.xuat_kho.chi_tiet', { name: name });
+  var d = await api('vagabond.xuat_kho.chi_tiet', { name: name, cua: cua });
   var laHuy = d.loai === 'Material Issue';
   var rows = '';
   for (var i = 0; i < d.dong.length; i++) {
@@ -802,7 +793,7 @@ async function scrXkView(name) {
       '<span style="font-weight:700">' + vxSo(x.sl) + ' ' + h(x.dvt || '') + '</span></div>';
   }
   var nut = '';
-  if (d.docstatus === 1 && !laHuy && d.kho_nhan && (!khoGiuCuaToi().length || laKhoCuaToi(d.kho_nhan))) {
+  if (!d.chi_doc && d.docstatus === 1 && !laHuy && d.kho_nhan && (!khoGiuCuaToi().length || laKhoCuaToi(d.kho_nhan))) {
     nut += '<button class="vxb o" id="vxHuyTiep">🗑️ Xuất huỷ hàng này tại ' + h(shortWh(d.kho_nhan)) + '</button>';
   }
   if (d.docstatus === 0 && d.vgb_huy) {
@@ -838,14 +829,14 @@ async function scrXkView(name) {
     (d.anh ? '<div class="vxl">Ảnh chứng minh</div>' +
       '<div style="position:relative;padding-top:6px">' +
       '<img src="' + h(d.anh) + '" style="width:100%;border-radius:12px;display:block">' +
-      (d.docstatus === 0 && !d.vgb_huy
+      (!d.chi_doc && d.docstatus === 0 && !d.vgb_huy
         ? '<span class="xo" id="vxGoAnh" title="Gỡ ảnh này" ' +
           'style="position:absolute;top:-1px;right:-7px">✕</span>' : '') +
       '</div>' : '') +
     '<div class="vxl">Hàng trong phiếu (' + d.dong.length + ' món)</div>' + rows +
     (d.tong_tien ? '<div style="text-align:right;font-weight:700;margin-top:8px">Giá trị: ' +
       vxSo(d.tong_tien) + 'đ</div>' : '') +
-    nut + '</div>');
+    (d.chi_doc ? '<div class="card" style="padding:12px 14px;margin-top:12px">Đang ẩn giá trị và ghi chú. Chỉ người có vai xuất kho xem được.</div>' : nut) + '</div>');
 
   var ga = body.querySelector('#vxGoAnh');
   if (ga) ga.onclick = async function () {
@@ -857,7 +848,7 @@ async function scrXkView(name) {
       await api('vagabond.xuat_kho.go_anh_xuat_huy', { name: d.name });
       busy(false);
       toast('Đã gỡ ảnh', 2800);
-      go(function () { return scrXkView(d.name); }, true);
+      go(function () { return scrXkView(d.name, cua); }, true);
     } catch (e) { busy(false); baoTin(errMsg(e) || 'Không gỡ được ảnh'); }
   };
 
@@ -873,7 +864,7 @@ async function scrXkView(name) {
     try {
       await api('vagabond.xuat_kho.ghi_so_xuat_huy', { name: name });
       toast('Đã ghi sổ, tồn kho đã trừ.');
-      go(function () { return scrXkView(name); }, true);
+      go(function () { return scrXkView(name, cua); }, true);
     } catch (e) {
       this.disabled = false;
       toast(e.message || 'Không ghi sổ được.');
@@ -1612,6 +1603,7 @@ try {
 } catch (eHvk) { }
 
 async function scrHangVeKho() {
+  if (qvChan('NHANDC')) return;
   vgbCss();
   frame('Hàng chuyển về kho tôi', '<div class="emp"><div class="e1">⏳</div><div>Đang xem hàng về kho...</div></div>');
   var kq;

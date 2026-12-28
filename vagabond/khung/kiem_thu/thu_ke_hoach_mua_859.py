@@ -335,7 +335,7 @@ def _nguon():
 	import inspect
 
 	for ten in ("xem", "xuat_excel", "nhap_excel"):
-		dung(ten + " chặn người ngoài", "_chan_xem()" in inspect.getsource(getattr(k, ten)))
+		dung(ten + " chặn người ngoài", ("_chan_xem()" if ten == "nhap_excel" else 'kiem_doc_o("KHMUA", _chan_xem)') in inspect.getsource(getattr(k, ten)))
 	dung("lưu dự bán kiểm vai", "_duoc_du_ban()" in inspect.getsource(k.luu_du_ban))
 	n = inspect.getsource(k.tao_yeu_cau_mua)
 	dung("tạo yêu cầu mua chỉ Thu mua", "_chan_mua(" in n)
@@ -345,7 +345,7 @@ def _nguon():
 	ca_tep = io.open(os.path.join(GOC, "ke_hoach_mua.py"), encoding="utf-8").read()
 	for cam in ("Purchase Order", "Stock Entry", "Journal Entry", "Payment Entry"):
 		dung("mô đun không đụng " + cam, cam not in ca_tep)
-	dung("Sales không nhận giá và nguyên liệu", 'kq["btp"], kq["nvl"] = [], []' in inspect.getsource(k.xem))
+	dung("Sales không nhận giá và nguyên liệu", 'kq["btp"], kq["nvl"] = [], []' in inspect.getsource(k._doc_xem))
 
 
 @ca("v859 Codex #816: dự bán sắp ghi từ tệp Excel được áp lên bản sao các dòng (số mới, xoá số, số 0), không sửa dòng gốc, để Số mua soát theo kế hoạch mới")

@@ -2,6 +2,7 @@
 // Nạp phần quyền thật cho các ca chỉ chạy vài phần app, không giả qvChan.
 const fs = require('fs'), path = require('path'), vm = require('vm');
 module.exports = function (context) {
+  if (!context.window) context.window = context;
   if (!context.location) context.location = {hash: '', pathname: '/bep', search: '', href: 'https://thu.example.invalid/bep'};
   const js = path.resolve(__dirname, '../../../public/js');
   const app = fs.readFileSync(path.join(js, 'app_bep.js'), 'utf8');

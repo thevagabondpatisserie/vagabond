@@ -676,7 +676,7 @@ def _cho_man(doc, cong_ty=None):
 			"ghi_chu": d.ghi_chu or "", "hen_dot": str(d.hen_dot or ""), "app": (d.ho_so_app or "") if app is None or d.ho_so_app in app else "",
 			"ket_qua": d.ket_qua or "",
 		})
-	so = so_ngay_no_cua({d["ncc"] for d in dong}, **({"cong_ty": cong_ty} if cong_ty is not None else {}))
+	so = so_ngay_no_cua({d["ncc"] for d in dong}, cong_ty=cong_ty)
 	# Người chỉ được thêm ô (có cong_ty) không xem số dư, kể cả tên tài khoản còn thiếu.
 	xem_so_du = cong_ty is None and _xem_so_du()
 	return dict(_so_du_man(doc) if xem_so_du else {"so_du": None, "so_du_thieu": []}, **{

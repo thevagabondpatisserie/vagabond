@@ -254,13 +254,13 @@ function xktTongDong(gio) {
 
 /* THE TOM TAT dau man danh sach: so phieu, tong tien, chia theo trang thai.
    Bam vao con so la loc theo trang thai do. */
-function xktTomTat(ds, tienCua, ten) {
+function xktTomTat(ds, tienCua, ten, chiDoc) {
   var n = ds.length, tien = 0, cho = 0, xong = 0;
   for (var i = 0; i < n; i++) {
     tien += Number(tienCua(ds[i]) || 0);
     if (xktLoaiTT(ds[i]) === 'xong') xong++; else if (xktLoaiTT(ds[i]) === 'cho') cho++;
   }
-  return '<div class="xkttt"><div class="n">' + n + ' ' + h(ten) + ' · ' + vxSo(tien) + ' đ</div>' +
+  return '<div class="xkttt"><div class="n">' + n + ' ' + h(ten) + (chiDoc ? ' · Đang ẩn giá trị' : ' · ' + vxSo(tien) + ' đ') + '</div>' +
     '<div class="m">' +
     '<span data-tt="cho" role="button" tabindex="0" data-phim="1" class="xktso">🟡 Chờ ghi sổ <b>' + cho + '</b></span> · ' +
     '<span data-tt="xong" role="button" tabindex="0" data-phim="1" class="xktso">🟢 Đã ghi sổ <b>' + xong + '</b></span>' +
@@ -333,11 +333,11 @@ function xktManDanhSach(cfg) {
       rows = xktLoiHtml(cfg.loi);
     } else if (!loc.length) {
       rows = '<div class="emp"><div class="e1">' + (cfg.ds.length ? '🔎' : '📭') + '</div><div class="e2">' +
-        h(cfg.ds.length ? 'Không có phiếu nào khớp bộ lọc. Chạm chip để bỏ bớt điều kiện.' : (cfg.rong || 'Chưa có phiếu nào. Bấm nút + để lập phiếu.')) + '</div></div>';
+        h(cfg.ds.length ? 'Không có phiếu nào khớp bộ lọc. Chạm chip để bỏ bớt điều kiện.' : (cfg.chi_doc ? 'Chưa có phiếu nào.' : cfg.rong || 'Chưa có phiếu nào. Bấm nút + để lập phiếu.')) + '</div></div>';
     }
     return (cfg.moTa ? '<div style="font-size:11.5px;color:#98a2b3;padding:0 2px 8px;line-height:1.6">' + cfg.moTa + '</div>' : '') +
       srchBox('xktTim', cfg.timNhac || 'Tìm số phiếu, tên, người lập...', st.tim) +
-      xktTomTat(cfg.ds, cfg.tienCua, cfg.tenPhieu || 'phiếu') +
+      xktTomTat(cfg.ds, cfg.tienCua, cfg.tenPhieu || 'phiếu', cfg.chi_doc) +
       '<div style="padding-bottom:9px">' + locGon([{ ten: 'Trạng thái', html: xktChipNhom(XKT_TT, st.tab, 'data-tb', demTT) },
         { ten: 'Nhóm', html: xktChipNhom(nhoms, st.nhom, 'data-nh', demNhom) },
         { ten: 'Khoảng ngày', ngay: 1, html: xktHangChip(XKT_NGAY.map(function (n) {
@@ -348,13 +348,13 @@ function xktManDanhSach(cfg) {
          co san gia tri mac dinh - man Xuat ban si keo ve 365 ngay roi bay
          mac dinh 90, nen o chua cham gi con so tren the tom tat da khac so
          dong ben duoi, ma khong co dong nao giai thich vi sao. */
-      (loc.length !== cfg.ds.length || st.tab || st.nhom || st.tim
+      (!cfg.chi_doc && (loc.length !== cfg.ds.length || st.tab || st.nhom || st.tim)
         ? '<div style="font-size:12px;color:#0b7c93;font-weight:700;padding:4px 2px 8px">Tổng theo bộ lọc · ' + loc.length + ' phiếu · ' +
           vxSo(loc.reduce(function (t, x) { return t + Number(cfg.tienCua(x) || 0); }, 0)) + ' đ</div>'
         : '') +
       '<div id="xktLst">' + rows + '</div>';
   }
-  var body = frame(cfg.tieuDe, '<div class="vxf">' + ve() + '</div>', { fab: 1, onFab: cfg.onFab });
+  var body = frame(cfg.tieuDe, (cfg.chi_doc ? '<div class="card" style="padding:12px 14px">Đang ẩn giá trị và ghi chú. Chỉ người có vai xuất kho xem được.</div>' : '') + '<div class="vxf">' + ve() + '</div>', { fab: !cfg.chi_doc, onFab: cfg.onFab });
   function veLai() {
     var el = body.querySelector('.vxf'); if (el) el.innerHTML = ve();
     var inp = body.querySelector('#xktTim');
@@ -464,7 +464,7 @@ function xktDongXem(rows) {
 }
 
 function xktDauPhieu(d, dongPhu) {
-  return '<div class="xkttt" style="display:flex;align-items:center;gap:10px">' +
+  return (d.chi_doc ? '<div class="card" style="padding:12px 14px">Đang ẩn giá trị, liên hệ và ghi chú. Chỉ người có vai của màn này xem được.</div>' : '') + '<div class="xkttt" style="display:flex;align-items:center;gap:10px">' +
     '<div style="flex:1;min-width:0"><div class="n" style="font-size:17px">' + h(d.name) + '</div>' +
     '<div class="m">' + h(dongPhu || '') + '</div></div>' +
     xktChipTT(xktLoaiTT(d), d.trang_thai || '') + '</div>';
@@ -496,6 +496,8 @@ async function xktBootNb() {
 }
 
 async function scrXkNbList() {
+  if (qvChan('XKNB')) return;
+  if (qvHieuLuc()) XKT.bootNb = null;
   xktCss();
   frame('Xuất dùng nội bộ', '<div class="emp"><div class="e1">⏳</div></div>');
   var b = await xktBootNb();
@@ -505,6 +507,7 @@ async function scrXkNbList() {
   var nhoms = (b.muc_dich || []).map(function (m) { return { k: m.ma, ten: m.ten }; });
   xktManDanhSach({
     tieuDe: 'Xuất dùng nội bộ',
+    chi_doc: b.chi_doc,
     st: XKT.nb,
     ds: ds,
     loi: loiDs,
@@ -686,13 +689,14 @@ async function scrXkNbNew() {
 }
 
 async function scrXkNbView(name) {
+  if (qvChan('XKNB')) return;
   xktCss();
   frame('Phiếu xuất dùng nội bộ', '<div class="emp"><div class="e1">⏳</div></div>');
   var d;
   try { d = await api('vagabond.xuat_noi_bo.chi_tiet', { name: name }); }
   catch (e) { return frame('Phiếu xuất dùng nội bộ', '<div class="emp"><div class="e1">⚠️</div><div class="e2">' + h(errMsg(e) || 'Không mở được phiếu này. Lùi lại rồi thử lại.') + '</div></div>'); }
   var nut = '';
-  if (d.docstatus === 0 && !d.vgb_huy) {
+  if (!d.chi_doc && d.docstatus === 0 && !d.vgb_huy) {
     if (d.duoc_duyet) nut += '<button class="vxb" id="nbghi">Ghi sổ phiếu này</button>';
     if (d.la_cua_toi || d.duoc_duyet) nut += '<button class="vxb o" id="nbbo" style="color:#b42318;border-color:#fda29b">Bỏ phiếu này</button>';
     if (!d.duoc_duyet) {
@@ -712,7 +716,7 @@ async function scrXkNbView(name) {
     (d.anh ? '<div class="vf"><div class="vfh"><span class="ic">📷</span><b>Ảnh</b></div><img src="' + h(d.anh) + '" style="width:100%;border-radius:12px;display:block;margin:4px 0 8px"></div>' : '') +
     '<div class="vxl">Hàng trong phiếu (' + d.dong.length + ' món)</div>' + xktDongXem(d.dong) +
     (d.tong_tien ? '<div style="text-align:right;font-weight:800;margin-top:4px">Giá trị: ' + vxSo(d.tong_tien) + ' đ</div>' : '') +
-    xktVet(d) +
+    (d.chi_doc ? '' : xktVet(d)) +
     (nut ? '<div class="xktnut">' + nut + '</div>' : '') + '</div>');
 
   var k242 = body.querySelector('#nbk242');
@@ -749,9 +753,11 @@ async function xktBootTra() {
 }
 
 async function scrXkTraList() {
+  if (qvHieuLuc()) XKT.bootTra = null;
+  if (qvChan('XKTRA')) return;
   xktCss();
   frame('Xuất trả nhà cung cấp', '<div class="emp"><div class="e1">⏳</div></div>');
-  await xktBootTra();
+  var b = await xktBootTra();
   var loiDs = '';
   var ds = [];
   try { ds = (await api('vagabond.tra_ncc.ds_phieu', { gioi_han: 200 })) || []; } catch (e) { loiDs = errMsg(e) || 'Không đọc được danh sách phiếu.'; }
@@ -759,6 +765,7 @@ async function scrXkTraList() {
   ds.forEach(function (x) { if (x.supplier) nccs[x.supplier] = x.supplier_name || x.supplier; });
   xktManDanhSach({
     tieuDe: 'Xuất trả nhà cung cấp',
+    chi_doc: b.chi_doc,
     st: XKT.tra,
     ds: ds,
     loi: loiDs,
@@ -922,6 +929,7 @@ async function scrXkTraNew() {
 }
 
 async function scrXkTraView(name) {
+  if (qvChan('XKTRA')) return;
   xktCss();
   frame('Phiếu trả hàng', '<div class="emp"><div class="e1">⏳</div></div>');
   var d;
@@ -952,9 +960,11 @@ async function xktBootSi() {
 }
 
 async function scrXkSiList() {
+  if (qvHieuLuc()) XKT.bootSi = null;
+  if (qvChan('XKSI')) return;
   xktCss();
   frame('Xuất bán sỉ', '<div class="emp"><div class="e1">⏳</div></div>');
-  await xktBootSi();
+  var b = await xktBootSi();
   var loiDs = '';
   var ds = [];
   try { ds = (await api('vagabond.xuat_ban.ds_phieu', { gioi_han: 200, so_ngay: 365 })) || []; } catch (e) { loiDs = errMsg(e) || 'Không đọc được danh sách phiếu.'; }
@@ -962,6 +972,7 @@ async function scrXkSiList() {
   ds.forEach(function (x) { if (x.customer) khs[x.customer] = x.customer_name || x.customer; });
   xktManDanhSach({
     tieuDe: 'Xuất bán sỉ',
+    chi_doc: b.chi_doc,
     st: XKT.si,
     ds: ds,
     loi: loiDs,
@@ -1132,6 +1143,7 @@ async function scrXkSiNew() {
 }
 
 async function scrXkSiView(name) {
+  if (qvChan('XKSI')) return;
   xktCss();
   frame('Phiếu giao hàng', '<div class="emp"><div class="e1">⏳</div></div>');
   var d;

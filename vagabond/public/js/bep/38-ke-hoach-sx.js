@@ -166,6 +166,7 @@ function khsxThe(x, loai) {
 }
 
 async function scrKeHoachSX() {
+  if (qvChan('KHSX', 'Kế hoạch sản xuất')) return;
   if (!khsx.d) {
     frame('Kế hoạch sản xuất', '<div class="emp"><div class="e1">⏳</div></div>');
     try { await khsxTai(); }

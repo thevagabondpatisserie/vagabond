@@ -239,6 +239,12 @@ def _lo_trong_kho(kho, ds_ma):
 
 @frappe.whitelist()
 def ton_kho(kho=None, tim=None, chip=None, sap=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("STOCK", lambda: None)
+	return _doc_ton_kho(kho, tim, chip, sap)
+
+
+def _doc_ton_kho(kho=None, tim=None, chip=None, sap=None):
 	"""Danh sách tồn của một kho, đã phân loại, kèm cảnh báo lô và ảnh món."""
 	kho = (kho or "").strip()
 	if not kho:
@@ -312,6 +318,12 @@ def ton_kho(kho=None, tim=None, chip=None, sap=None):
 
 @frappe.whitelist()
 def chi_tiet_ma(ma=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("STOCK", lambda: None)
+	return _doc_chi_tiet_ma(ma)
+
+
+def _doc_chi_tiet_ma(ma=None):
 	"""Một mã nằm ở kho nào bao nhiêu, lô nào hết hạn ngày nào."""
 	ma = (ma or "").strip()
 	if not ma or not frappe.db.exists("Item", ma):
@@ -351,3 +363,27 @@ def chi_tiet_ma(ma=None):
 		"hom_nay": nowdate(),
 		"cach_day": add_days(nowdate(), NGAY_CAN_HAN),
 	}
+
+
+
+
+
+def _kiem_kho_doc(kho, cong_ty):
+	if not kho or not frappe.db.exists("Warehouse", {"name": kho, "company": cong_ty, "is_group": 0, "disabled": 0}):
+		frappe.throw("Kho không thuộc công ty đang xem.", frappe.PermissionError)
+
+
+def _url_anh_doc(api, **args):
+	from urllib.parse import urlencode
+	return "/api/method/" + api + "?" + urlencode(args)
+
+
+def _tai_anh_mon(ma):
+	"""Chỉ gọi sau khi cửa phiếu/kho đã xác nhận quan hệ món."""
+	from vagabond.quyen_vao import cach_mo_tep
+	url = frappe.db.get_value("Item", ma, "image")
+	ten = frappe.db.get_value("File", {"file_url": url, "attached_to_doctype": "Item", "attached_to_name": ma}, "name") if url else None
+	if not ten:
+		frappe.throw("Ảnh không gắn với món đang xem.", frappe.PermissionError)
+	f = frappe.get_doc("File", ten)
+	frappe.local.response.update({"filename": f.file_name, "filecontent": f.get_content(), "type": "download", "display_content_as": cach_mo_tep(f.file_name)})

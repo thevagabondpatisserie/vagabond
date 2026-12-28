@@ -115,7 +115,15 @@ def ds_po(so_ngay=60, tu_khoa="", ncc=None, nhom=None):
 
 	so_ngay = 0 nghia la lay het, dung khi ke toan tra don cu.
 	"""
-	_kiem_quyen()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("PO", _kiem_quyen)
+	cong_ty = _cong_ty_doc_them()
+	if cong_ty is not None:
+		return _doc_ds_po_them(so_ngay, tu_khoa, ncc, nhom, cong_ty)
+	return _doc_ds_po(so_ngay, tu_khoa, ncc, nhom)
+
+
+def _doc_ds_po(so_ngay=60, tu_khoa="", ncc=None, nhom=None):
 	loc = {"docstatus": ["<", 3]}
 	so_ngay = int(so_ngay or 0)
 	if so_ngay:
@@ -196,7 +204,15 @@ def ds_po(so_ngay=60, tu_khoa="", ncc=None, nhom=None):
 def xem_po(name):
 	"""Chi tiet mot don mua hang, kem cac phieu nhap kho va hoa don da noi
 	vao don do - de biet hang ve toi dau, tien tra toi dau."""
-	_kiem_quyen()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("PO", _kiem_quyen)
+	cong_ty = _cong_ty_doc_them()
+	if cong_ty is not None:
+		return _doc_xem_po_them(name, cong_ty)
+	return _doc_xem_po(name)
+
+
+def _doc_xem_po(name):
 	d = frappe.get_doc("Purchase Order", name)
 	# Ba con so tren moi dong: dat, da nhan, con lai. Truoc day man nay chi
 	# bay "sl" va "da_nhan", nguoi doc phai tu tru trong dau - ma dung cai
@@ -520,3 +536,65 @@ BANG_PO = khai.bang(
 	],
 	tom_tat_theo_chip=0,
 )
+
+
+def _cong_ty_doc_them():
+	from vagabond.quyen_phan_he import duoc_thu_mua
+	if duoc_thu_mua():
+		return None
+	from vagabond.ncc import _cong_ty_doc
+	return _cong_ty_doc()
+
+
+def _mon_po_doc(name):
+	"""Chọn đúng trường số lượng; không đọc giá, lời dặn hay hồ sơ."""
+	dong = frappe.get_all("Purchase Order Item", filters={"parent": name, "parenttype": "Purchase Order"},
+		fields=["item_code", "item_name", "qty", "received_qty", "uom"], order_by="idx", limit_page_length=0)
+	return [{"ma": r.item_code, "ten": r.item_name, "sl": flt(r.qty),
+		"da_nhan": flt(r.received_qty), "con_lai": max(0, flt(r.qty) - flt(r.received_qty)), "dvt": r.uom} for r in dong]
+
+
+# per_billed chỉ dùng xếp trạng thái cũ, không trả thông tin hoá đơn.
+_TRUONG_PO_DOC = ["name", "supplier", "supplier_name", "transaction_date", "schedule_date",
+	"status", "docstatus", "per_received", "per_billed", "vgb_huy"]
+
+
+def _po_doc(d):
+	return {"name": d.name, "ncc": d.supplier, "ten_ncc": d.supplier_name,
+		"ngay": str(d.transaction_date or ""), "hen": _cho.hen_hieu_luc(d.schedule_date, d.get(_cho.O_HEN_LAI)),
+		"nhom": _nhom_po(d), "trang_thai": d.status, "docstatus": d.docstatus, "chi_doc": 1}
+
+
+def _doc_ds_po_them(so_ngay, tu_khoa, ncc, nhom, cong_ty):
+	loc = {"company": cong_ty, "docstatus": ["<", 3]}
+	so_ngay = int(so_ngay or 0)
+	if so_ngay:
+		loc["transaction_date"] = [">=", add_days(nowdate(), -so_ngay)]
+	if ncc:
+		loc["supplier"] = ncc
+	ds = frappe.get_all("Purchase Order", filters=loc, fields=_TRUONG_PO_DOC + _o_hen_lai(),
+		order_by="transaction_date desc, name desc", limit_page_length=0)
+	q = (tu_khoa or "").strip().lower()
+	ra, dem = [], {}
+	for d in ds:
+		if q and q not in " ".join([d.name or "", d.supplier or "", d.supplier_name or ""]).lower():
+			continue
+		o = _po_doc(d)
+		o["supplier"], o["supplier_name"] = o.pop("ncc"), o.pop("ten_ncc")
+		dem[o["nhom"]] = dem.get(o["nhom"], 0) + 1
+		ra.append(o)
+	dem[""] = len(ra)
+	chon = (nhom or "").strip()
+	loc_ra = [o for o in ra if o["nhom"] == chon] if chon else ra
+	return {"don": loc_ra[:300], "tong_dong": len(loc_ra), "bi_cat": max(0, len(loc_ra) - 300),
+		"dem": dem, "nhom": NHOM_PO, "chi_doc": 1}
+
+
+def _doc_xem_po_them(name, cong_ty):
+	d = frappe.db.get_value("Purchase Order", {"name": name, "company": cong_ty},
+		_TRUONG_PO_DOC + _o_hen_lai(), as_dict=True)
+	if not d:
+		frappe.throw("Đơn không thuộc công ty đang xem.", frappe.PermissionError)
+	ra = _po_doc(d)
+	ra["mon"] = _mon_po_doc(name)
+	return ra

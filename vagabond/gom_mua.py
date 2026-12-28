@@ -283,17 +283,18 @@ def con_cho_gom(r, len_don):
 	return con if con > max(EPS, 0.0015 * cf) else 0.0
 
 
-def _gan_con_lai(dong):
+def _gan_con_lai(dong, cong_ty=None):
 	"""Gắn `len_don` (đã nằm trong đơn mua) và `xin` (còn phải mua), bỏ dòng đã đủ."""
 	if not dong:
 		return []
+	tham_doc = dict({"ten": tuple(r["ten"] for r in dong)}, **({"cong_ty": cong_ty} if cong_ty is not None else {}))
 	co = {x.dong: flt(x.sl) for x in frappe.db.sql("""select poi.material_request_item as dong, sum(poi.qty * poi.conversion_factor) as sl
 		from `tabPurchase Order Item` poi join `tabPurchase Order` po on po.name = poi.parent
 		where po.docstatus < 2 and coalesce(po.vgb_huy, 0) = 0 and poi.material_request_item in %(ten)s
-		group by poi.material_request_item""", {"ten": tuple(r["ten"] for r in dong)}, as_dict=True)}
+		""" + (" and po.company = %(cong_ty)s " if cong_ty is not None else "") + "group by poi.material_request_item", tham_doc, as_dict=True)}
 	from vagabond import gop_dong_mua
 
-	for ten, sl in gop_dong_mua.da_dat(sorted({r["ma"] for r in dong})).items():
+	for ten, sl in gop_dong_mua.da_dat(sorted({r["ma"] for r in dong}), cong_ty=cong_ty).items():
 		co[ten] = co.get(ten, 0.0) + sl
 	for r in dong:
 		r["cf"] = flt(r.get("cf")) or 1
@@ -324,27 +325,30 @@ def bo_da_dat_tay(dong, don_tay):
 	return [r for r in dong or [] if r["ten"] not in bo]
 
 
-def _da_duyet_chua_dat(ma_hang=None):
+def _da_duyet_chua_dat(ma_hang=None, cong_ty=None):
 	"""Dòng đã có người duyệt, còn phần chưa nằm trong đơn mua nào (kể cả đơn nháp). Mua nhiều đợt thì phần sau vẫn hiện."""
 	tu = add_days(nowdate(), -SO_NGAY_DA_DUYET)
 	ts = {"tu": tu}
+	if cong_ty is not None:
+		ts["cong_ty"] = cong_ty
 	if ma_hang:
 		ts["ma"] = tuple(ma_hang)
 	dong = frappe.db.sql(_COT_DONG + """
 			and coalesce(mri.nguoi_duyet_dong, '') != '' and mri.duyet_luc >= %(tu)s
 			and mri.sl_duyet > 0""" +
-		(" and mri.item_code in %(ma)s" if ma_hang else "") + _XEP_DONG, ts, as_dict=True)
-	dong = _gan_con_lai(dong)
+		(" and mri.item_code in %(ma)s" if ma_hang else "") + (" and mr.company = %(cong_ty)s" if cong_ty is not None else "") + _XEP_DONG, ts, as_dict=True)
+	dong = _gan_con_lai(dong, cong_ty=cong_ty)
 	if not dong:
 		return []
 	from vagabond.don_mua_cho import sql_sl_da_lo
 
+	tham_doc = dict({"tu": tu, "ma": tuple({r.ma for r in dong})}, **({"cong_ty": cong_ty} if cong_ty is not None else {}))
 	tay = frappe.db.sql("""select poi.item_code as ma, poi.warehouse as kho, po.creation as luc,
 			""" + sql_sl_da_lo() + """ * poi.conversion_factor as sl
 		from `tabPurchase Order Item` poi join `tabPurchase Order` po on po.name = poi.parent
 		where po.docstatus < 2 and coalesce(po.vgb_huy, 0) = 0 and coalesce(poi.material_request_item, '') = ''
 			and coalesce(poi.vgb_gop_phieu, '') = ''
-			and po.creation >= %(tu)s and poi.item_code in %(ma)s""", {"tu": tu, "ma": tuple({r.ma for r in dong})}, as_dict=True)
+			and po.creation >= %(tu)s and poi.item_code in %(ma)s""" + (" and po.company = %(cong_ty)s" if cong_ty is not None else ""), tham_doc, as_dict=True)
 	return bo_da_dat_tay(dong, tay)
 
 
@@ -363,23 +367,27 @@ _COT_DONG = """
 _XEP_DONG = " order by mri.schedule_date asc, mri.parent asc, mri.idx asc"
 
 
-def dong_cho_gom(ma_hang=None):
+def dong_cho_gom(ma_hang=None, cong_ty=None):
 	"""Dòng yêu cầu mua đã gửi, còn phần chưa lên đơn mua. Số quy về đơn vị kho."""
 	dk, ts = "", {}
 	if ma_hang:
 		dk = " and mri.item_code in %(ma)s"
 		ts["ma"] = tuple(ma_hang)
+	if cong_ty is not None:
+		dk += " and mr.company = %(cong_ty)s"
+		ts["cong_ty"] = cong_ty
 	rows = _gan_con_lai(frappe.db.sql(_COT_DONG + """
 			and coalesce(mri.nguoi_duyet_dong, '') = ''
-			and mri.stock_qty > mri.ordered_qty""" + dk + _XEP_DONG, ts, as_dict=True))
-	return xep_dong(rows + _da_duyet_chua_dat(ma_hang))
+			and mri.stock_qty > mri.ordered_qty""" + dk + _XEP_DONG, ts, as_dict=True), cong_ty=cong_ty)
+	return xep_dong(rows + _da_duyet_chua_dat(ma_hang, cong_ty=cong_ty))
 
 
-def _ncc_cua(cac_ma):
+def _ncc_cua(cac_ma, cong_ty=None):
 	if not cac_ma:
 		return {}, {}
+	loc_doc = {"parent": ["in", cac_ma], "parenttype": "Item", **({"company": cong_ty} if cong_ty is not None else {})}
 	mac = {r.parent: r.default_supplier for r in frappe.get_all("Item Default",
-		filters={"parent": ["in", cac_ma], "parenttype": "Item"}, fields=["parent", "default_supplier"],
+		filters=loc_doc, fields=["parent", "default_supplier"],
 		limit_page_length=0) if r.get("default_supplier")}
 	cung = {}
 	for r in frappe.get_all("Item Supplier", filters={"parent": ["in", cac_ma], "parenttype": "Item"},
@@ -390,10 +398,11 @@ def _ncc_cua(cac_ma):
 
 	con = ma_con_cua(cac_ma)
 	cuoi = {}
+	tham_doc = dict({"ma": tuple(sorted(set(cac_ma) | set(con)))}, **({"cong_ty": cong_ty} if cong_ty is not None else {}))
 	for r in frappe.db.sql("""select poi.item_code as ma, po.supplier as ncc
 			from `tabPurchase Order Item` poi join `tabPurchase Order` po on po.name = poi.parent
 			where po.docstatus = 1 and poi.item_code in %(ma)s
-			order by po.transaction_date desc, po.creation desc""", {"ma": tuple(sorted(set(cac_ma) | set(con)))}, as_dict=True):
+			""" + (" and po.company = %(cong_ty)s " if cong_ty is not None else "") + "order by po.transaction_date desc, po.creation desc", tham_doc, as_dict=True):
 		cuoi.setdefault(r.ma, r.ncc)
 		if r.ma in con:
 			cuoi.setdefault(con[r.ma], r.ncc)
@@ -447,7 +456,12 @@ def ds():
 	"""Màn Gom yêu cầu mua: nhóm theo nhà cung cấp, mỗi nhóm cộng theo món."""
 	from vagabond import duyet_ycmh as dy
 
-	_kiem_quyen()
+	from vagabond.quyen_vao import kiem_doc_o
+
+	kiem_doc_o("GOMMUA", _kiem_quyen)
+	cong_ty = _cong_ty_doc_them()
+	if cong_ty is not None:
+		return _ds_doc_them(cong_ty)
 	dong = dong_cho_gom()
 	cac_ma = sorted({d["ma"] for d in dong})
 	ncc, ten = _ncc_cua(cac_ma)
@@ -670,6 +684,9 @@ def loc_ncc(ds, tu_khoa=""):
 @frappe.whitelist()
 def tim_ncc(tu_khoa=""):
 	"""Danh mục nhà cung cấp đang dùng cho ô chọn khi chốt nhóm chưa có nhà cung cấp."""
+	from vagabond.quyen_vao import kiem_doc_o
+
+	kiem_doc_o("GOMMUA", lambda: None)
 	_kiem_quyen()
 	ds = frappe.get_all("Supplier", filters={"disabled": 0}, fields=["name", "supplier_name", "tax_id"],
 		order_by="supplier_name asc", limit_page_length=0)
@@ -902,3 +919,27 @@ def dem_cho_gom():
 	"""Số món, số phiếu đang chờ gom (cho Việc cần làm và nhịp nhắc)."""
 	dong = dong_cho_gom()
 	return len({d["ma"] for d in dong}), len({d["phieu"] for d in dong})
+
+
+def _cong_ty_doc_them():
+	from vagabond.quyen_phan_he import duoc_thu_mua
+	if duoc_thu_mua():
+		return None
+	from vagabond.ncc import _cong_ty_doc
+	return _cong_ty_doc()
+
+
+def _ds_doc_them(cong_ty):
+	"""Chỉ số lượng phiếu thuộc công ty, không nạp giá, công nợ hoặc lời dặn."""
+	dong = dong_cho_gom(cong_ty=cong_ty)
+	cac_ma = sorted({d["ma"] for d in dong})
+	ncc, ten = _ncc_cua(cac_ma, cong_ty=cong_ty)
+	nhom = gom(dong, ncc, ten_ncc=ten)
+	for g in nhom:
+		g["tien"] = g["tien_thue"] = None
+		for m in g["mon"]:
+			m["gia"] = m["thue"] = m["ton"] = m["cho_ve"] = None
+			for p in m["phieu"]:
+				p["nguoi"] = ""
+	return {"chi_doc": 1, "nhom": nhom, "bao_bi": None, "du_tru": None, "tu_choi": [],
+			"so_dong": len(dong), "so_mon": len(cac_ma), "so_phieu": len({d["phieu"] for d in dong})}

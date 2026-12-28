@@ -1034,9 +1034,11 @@ def danh_sach(trang_thai=None, tim=None, trang=0):
 	"""Các phiếu đề xuất, mới nhất trước, MOI_TRANG phiếu một trang. Người lập
 	thấy phiếu của mình; Khải thấy hết. tim: mã phiếu hoặc tên bánh (lọc ở
 	máy chủ, nên phiếu cũ ngoài trang đầu vẫn tìm ra). Trả {ds, dem, con_nua}."""
-	_kiem_lap()
-	f = {}
-	if not _la_duyet():
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("DXCT", _kiem_lap)
+	cong_ty = _cong_ty_doc_them()
+	f = {"name": ["in", _phieu_doc(cong_ty) or [""]]} if cong_ty is not None else {}
+	if cong_ty is None and not _la_duyet():
 		f["nguoi_de_xuat"] = frappe.session.user
 	hoac = None
 	tim = (tim or "").strip()
@@ -1060,12 +1062,17 @@ def danh_sach(trang_thai=None, tim=None, trang=0):
 	for r in ra:
 		r["ten_nguoi_de_xuat"] = _ten(r.nguoi_de_xuat)
 		r["modified"] = str(r.modified)[:16]
-	return {"ds": ra, "dem": dem, "con_nua": 1 if con_nua else 0, "trang": trang}
+	return {"ds": ra, "dem": dem, "con_nua": 1 if con_nua else 0, "trang": trang, **({"chi_doc": 1} if cong_ty is not None else {})}
 
 
 @frappe.whitelist()
 def chi_tiet(name):
-	_kiem_lap()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("DXCT", _kiem_lap)
+	cong_ty = _cong_ty_doc_them()
+	if cong_ty is not None:
+		_kiem_phieu_doc(name, cong_ty)
+		return _cho_man_doc(frappe.get_doc(DT, name))
 	doc = frappe.get_doc(DT, name)
 	if not _la_duyet() and doc.nguoi_de_xuat != frappe.session.user:
 		frappe.throw("Phiếu này của người khác.", frappe.PermissionError)
@@ -1116,6 +1123,8 @@ def luu(name=None, ten_banh=None, du_lieu=None, loai=None, bom_goc=None, ly_do=N
 @frappe.whitelist()
 def tu_cong_thuc(bom):
 	"""Dòng sẵn cho phiếu điều chỉnh, chép từ công thức đang dùng."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("DXCT", lambda: None)
 	_kiem_lap()
 	b = frappe.get_doc("BOM", bom)
 	goc, _con, cau = _ct().chep_dong([{"ma": r.item_code, "ten": r.item_name, "dvt": r.uom, "sl": flt(r.qty)} for r in b.items], b.item)
@@ -1219,6 +1228,8 @@ def goi_y_ma(ten, bao_bi=None):
 	"""Mã có sẵn gần giống một tên thành phần: tìm theo TỪNG chữ (không cần đúng
 	thứ tự), bỏ dấu, rồi xếp theo số chữ trùng. bao_bi=1 chỉ cho dòng thành phần
 	của bánh thành phẩm (hộp, đế)."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("DXCT", lambda: None)
 	_kiem_lap()
 	from vagabond import ky_hieu_bep as kh
 	ra = ung_vien_ma(ten, bao_bi=str(bao_bi or "") in ("1", "true", "True"), cach=kh.cach_cua(kh.tu_dien_site(), ten))
@@ -1300,7 +1311,7 @@ def ngay_mua_gan(cac_ma):
 	for bang, cha in (("Purchase Invoice Item", "Purchase Invoice"), ("Purchase Receipt Item", "Purchase Receipt")):
 		for ma, ngay in frappe.db.sql(
 				"""select c.item_code, max(p.posting_date) from `tab%s` c join `tab%s` p on p.name = c.parent
-				where p.docstatus = 1 and c.item_code in %%(ma)s group by c.item_code""" % (bang, cha),
+				where p.docstatus = 1 and c.item_code in %%(ma)s""" % (bang, cha) + " group by c.item_code",
 				{"ma": tuple(cac_ma)}):
 			d = getdate(ngay) if ngay else None
 			if d and (ma not in ra or d > ra[ma]):
@@ -1418,6 +1429,8 @@ def xep_nhieu_cach(cach, ung_vien, toi_da=8):
 @frappe.whitelist()
 def goi_y_size_dong(dong, sizes):
 	"""Gram gợi ý cho các size còn trống của một dòng (theo diện tích khuôn)."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("DXCT", lambda: None)
 	_kiem_lap()
 	if isinstance(dong, str):
 		dong = json.loads(dong or "{}")
@@ -1429,6 +1442,8 @@ def goi_y_size_dong(dong, sizes):
 @frappe.whitelist()
 def gia_ma(ma, dvt=None):
 	"""Đơn giá một mã để phiếu tính giá vốn dự kiến ngay lúc chọn."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("DXCT", lambda: None)
 	_kiem_lap()
 	it = frappe.db.get_value("Item", ma, ["stock_uom", "item_name"], as_dict=True) or {}
 	return {"ma": ma, "don_gia": don_gia_ma(ma, dvt), "dvt_kho": it.get("stock_uom"), "ten": it.get("item_name") or ma,
@@ -1820,3 +1835,75 @@ def gia_von_bom(b):
 	mot = von / q if q else von
 	thieu = [i.item_name or i.item_code for i in (b.items or []) if flt(i.rate) <= 0]
 	return {"tong": round(von), "mot": round(mot), "ban": ban, "ty_le": ty_le(mot, ban), "thieu": thieu, "dvt": b.uom}
+
+
+def _cong_ty_doc_them():
+	if _la_lap():
+		return None
+	from vagabond.ncc import _cong_ty_doc
+	return _cong_ty_doc()
+
+
+def _phieu_doc(cong_ty):
+	# Phiếu chưa có company: cần cả người lập một công ty và BOM gốc cùng công ty.
+	# Phiếu mới chưa có BOM gốc chưa đủ căn cứ phân công ty, không suy từ người lập.
+	nguoi = {}
+	for e in frappe.get_all("Employee", filters={"status": "Active"}, fields=["user_id", "company"], limit_page_length=0):
+		if e.user_id:
+			nguoi.setdefault(e.user_id, set()).add(e.company)
+	users = [u for u, cs in nguoi.items() if cs == {cong_ty}]
+	ds = frappe.get_all(DT, filters={"nguoi_de_xuat": ["in", users or [""]]}, fields=["name", "bom_goc"], limit_page_length=0)
+	return [d.name for d in ds if d.bom_goc and frappe.db.exists("BOM", {"name": d.bom_goc, "company": cong_ty})]
+
+
+def _kiem_phieu_doc(name, cong_ty):
+	if name not in _phieu_doc(cong_ty):
+		frappe.throw("Phiếu không thuộc công ty đang xem.", frappe.PermissionError)
+
+
+def _du_lieu_chi_doc(du_lieu):
+	d = doc_du_lieu(du_lieu)
+	def dong(x):
+		ra = {k: x.get(k) for k in ("id", "ma", "ten", "dvt", "dich", "ct_cho_ma", "bao_bi")}
+		ra["gram"] = {s: _so((x.get("gram") or {}).get(s)) for s in [""] + d["sizes"]}
+		if isinstance(x.get("con"), dict):
+			con = x["con"]
+			ra["con"] = {"me": _so(con.get("me")), "dong": [{"ma": y.get("ma"), "ten": y.get("ten"), "sl": _so(y.get("sl")), "dvt": y.get("dvt")} for y in con.get("dong") or [] if isinstance(y, dict)]}
+		return ra
+	ra = {"sizes": d["sizes"], "dong": [dong(x) for x in d["dong"]]}
+	if "me" in d:
+		ra["me"] = d["me"]
+	return ra
+
+
+def _cho_man_doc(doc):
+	from vagabond.tra_ton import _url_anh_doc
+	return {"name": doc.name, "loai": doc.loai, "ten_banh": doc.ten_banh or "", "trang_thai": doc.trang_thai,
+		"du_lieu": _du_lieu_chi_doc(doc.du_lieu), "bom_goc": doc.bom_goc or "", "ly_do": "", "ghi_chu_khai": "",
+		"nguoi_de_xuat": "", "ten_nguoi_de_xuat": "", "ket_qua": {}, "gia": {}, "thieu_gia": [],
+		"anh_so": [_url_anh_doc("vagabond.de_xuat_cong_thuc.tai_anh", name=doc.name, vi_tri=i) for i, u in enumerate(_ds_json(doc.get("anh_so"))) if u],
+		"ai_trang_thai": doc.get("ai_trang_thai") or "", "ai_loi": "", "chi_doc": 1,
+		"quyen": {"sua": 0, "duyet": 0}}
+
+
+@frappe.whitelist()
+def tai_anh(name, vi_tri=0):
+	from vagabond.quyen_vao import kiem_doc_o, cach_mo_tep
+	kiem_doc_o("DXCT", _kiem_lap)
+	cong_ty = _cong_ty_doc_them()
+	if cong_ty is not None:
+		_kiem_phieu_doc(name, cong_ty)
+	doc = frappe.get_doc(DT, name)
+	if cong_ty is None and not _la_duyet() and doc.nguoi_de_xuat != frappe.session.user:
+		frappe.throw("Phiếu này của người khác.", frappe.PermissionError)
+	anh = _ds_json(doc.get("anh_so"))
+	i = cint(vi_tri)
+	if i < 0 or i >= len(anh):
+		frappe.throw("Ảnh không thuộc phiếu đang xem.", frappe.PermissionError)
+	ten = frappe.db.get_value("File", {"file_url": anh[i], "attached_to_doctype": DT, "attached_to_name": name}, "name")
+	if not ten:
+		frappe.throw("Ảnh không gắn với phiếu đang xem.", frappe.PermissionError)
+	f = frappe.get_doc("File", ten)
+	if f.attached_to_doctype != DT or f.attached_to_name != name or f.file_url != anh[i]:
+		frappe.throw("Ảnh không gắn với phiếu đang xem.", frappe.PermissionError)
+	frappe.local.response.update({"filename": f.file_name, "filecontent": f.get_content(), "type": "download", "display_content_as": cach_mo_tep(f.file_name)})

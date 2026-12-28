@@ -115,6 +115,7 @@ async function ctTai() {
       tab: ctD.tab, trang_thai: ctD.tt || null, tim: ctD.tim || null,
       huong_dan: ctD.hd || null, chang: ctD.cg || null
     });
+  ctD.chiDoc = r && r.chi_doc;
   ctD.ds = (r && r.ds) || [];
   ctD.tong = (r && r.tong) || 0;
   ctD.boLocTab = (r && r.bo_loc_tab) ? 1 : 0;
@@ -122,6 +123,7 @@ async function ctTai() {
 }
 
 async function scrCongThuc() {
+  if (qvChan('CTBOM', 'Danh mục công thức')) return;
   if (ctD.ds === null) {
     frame('Danh mục công thức', '<div class="emp"><div class="e1">⏳</div></div>');
     try { await ctTai(); }
@@ -160,7 +162,7 @@ async function scrCongThuc() {
           h(x.ma) + ' · mẻ ' + num(x.so_luong) + ' ' + h(x.dvt || '') +
           (x.phien_ban ? ' · bản ' + h(x.phien_ban) : '') +
           (x.ban_truoc ? ' · có bản trước' : '') + '</div>' +
-          ctNutHd(x) + '</div>' +
+          (ctD.chiDoc ? '' : ctNutHd(x)) + '</div>' +
           '<div style="text-align:right" data-n="' + h(x.bom) + '"><div class="st ' + (CT_MAU_TT[x.trang_thai] || 'n') + '">' +
           h(CT_TEN_TT[x.trang_thai] || x.trang_thai) + '</div>' +
           '<div class="l2" style="margin-top:4px">' + h(x.sua_luc.slice(0, 10)) + '</div></div></div>';
@@ -169,7 +171,7 @@ async function scrCongThuc() {
         : '<div class="emp"><div class="e1">📖</div><div class="e2">Không có công thức nào khớp bộ lọc</div></div>');
 
     /* v656: nut mo Phieu de xuat cong thuc (72-de-xuat-cong-thuc.js). */
-    var chan = '<button class="btn gh" id="ctDeXuat" style="margin-bottom:9px">📝 Phiếu đề xuất công thức</button>' +
+    var chan = (ctD.chiDoc ? '' : '<button class="btn gh" id="ctDeXuat" style="margin-bottom:9px">📝 Phiếu đề xuất công thức</button>') +
       '<div class="row2"><button class="btn gh" id="ctNhatKy">Nhật ký sửa</button>' +
       (ctGhiSoDuoc() ? '<button class="btn" id="ctExcel">Xuất Excel</button>' : '') + '</div>';
     var b = frame('Danh mục công thức', body,
@@ -254,6 +256,7 @@ function ctDongNgung(m, dangSua) {
 }
 
 async function scrCongThucXem(name) {
+  if (qvChan('CTBOM', 'Danh mục công thức')) return;
   frame('Công thức', '<div class="emp"><div class="e1">⏳</div></div>');
   var d;
   try { d = await api('vagabond.cong_thuc.chi_tiet', { name: name }); }
@@ -269,7 +272,7 @@ async function scrCongThucXem(name) {
     '<div><div class="s1">Trạng thái</div><div class="s2">' + h(CT_TEN_TT[d.trang_thai] || d.trang_thai) + '</div></div>' +
     '<div><div class="s1">Mẻ ra</div><div class="s2">' + num(d.so_luong) + ' ' + h(d.dvt || '') + '</div></div>' +
     '<div><div class="s1">Nguyên liệu</div><div class="s2">' + d.dong.length + ' dòng</div></div></div>' +
-    ctHopGiaVon(d.gia_von) + '</div>';
+    (d.chi_doc ? '<div style="padding:12px 14px">Đang ẩn giá vốn. Bạn chưa được cấp quyền xem giá vốn.</div>' : ctHopGiaVon(d.gia_von)) + '</div>';
 
   html += '<div class="sec">Nguyên liệu</div><div class="lst">' + d.dong.map(function (m) {
     return '<div class="li"><div class="lt"><div class="l1">' + h(m.ten || m.ma) + '</div>' +
@@ -297,7 +300,7 @@ async function scrCongThucXem(name) {
       '<div class="emp" style="padding:24px"><div class="e2">Chưa có lần sửa nào được ghi nhận.</div></div>');
 
   var nut = '';
-  if (d.trang_thai !== 'da_huy') {
+  if (d.trang_thai !== 'da_huy' && !d.chi_doc) {
     nut = '<button class="btn gh" id="ctHd" style="margin-bottom:9px">📖 Hướng dẫn chế biến</button>';
   }
   if (ctGhiSoDuoc()) nut += '<button class="btn gh" id="ctExcelMot" style="margin-bottom:9px">Xuất Excel</button>';
