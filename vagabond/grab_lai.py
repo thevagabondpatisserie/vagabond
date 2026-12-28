@@ -15,6 +15,7 @@ import datetime
 import json
 
 import frappe
+from vagabond.quyen_vao import kiem_doc_o
 from frappe.utils import now_datetime
 
 from vagabond import grab_lai_thuan as T
@@ -282,7 +283,7 @@ def _theo_ngay(merchant, tu, den, chi=None):
 @frappe.whitelist()
 def lai_grab(merchant="", khoang=30, kenh=""):
 	"""Số theo ngày của một cửa hàng trên một sàn và đánh giá đợt quảng cáo gần nhất."""
-	_kiem(XEM, "xem lãi và quảng cáo Food App")
+	kiem_doc_o("GRABLAI", lambda: _kiem(XEM, 'xem lãi và quảng cáo Food App'))
 	return _lai_grab(merchant, khoang, kenh=kenh)
 
 

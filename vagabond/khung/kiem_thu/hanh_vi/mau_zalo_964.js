@@ -43,6 +43,7 @@ function dungMoi(tra, vai) {
   g.window = g; g.khung = khung; g.tai = tai;
   tai.getElementById = function (id) { return tai.body.querySelectorAll('#' + id)[0] || null; };
   require('./loc_gon_that.js')(g);
+  require('./quyen_vao_gia.cjs')(g);
   vm.runInNewContext(HAM + '\n' + MAN, g, { filename: '58-crm.js' });
   return g;
 }

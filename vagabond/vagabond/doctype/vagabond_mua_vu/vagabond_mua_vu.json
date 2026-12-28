@@ -41,6 +41,11 @@
   "cb_qua",
   "qua_so_don",
   "qua_truoc_ngay",
+  "sec_mp",
+  "mp_ma_hang",
+  "cb_mp",
+  "mp_tu_so",
+  "mp_ten",
   "sec_khac",
   "ma_loai_tru",
   "ghi_chu"
@@ -265,6 +270,35 @@
    "description": "Ghi 30/12 thì đơn đặt tới hết ngày 29/12 được tặng. Để trống là không hạn."
   },
   {
+   "fieldname": "sec_mp",
+   "fieldtype": "Section Break",
+   "label": "Miễn phí giao theo số hộp",
+   "description": "Đơn web có từ số hộp này được miễn phí giao trong bán kính ở Cài đặt. Bánh thường vẫn theo mức tiền ở Cài đặt, tiền hộp không cộng vào mức đó. Để trống cả ba ô thì hộp tính theo mức tiền như bánh thường. Đơn đã đặt giữ phí cũ."
+  },
+  {
+   "fieldname": "mp_ma_hang",
+   "fieldtype": "Link",
+   "label": "Hộp được tính",
+   "options": "Item",
+   "description": "Mã phải có trong bảng sản phẩm của mùa."
+  },
+  {
+   "fieldname": "cb_mp",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "mp_tu_so",
+   "fieldtype": "Int",
+   "label": "Từ số hộp",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "mp_ten",
+   "fieldtype": "Data",
+   "label": "Tên hiện trên web",
+   "description": "Ví dụ: Hộp Tết Eau de Mùi. Web ghi: Hộp Tết Eau de Mùi: miễn phí giao nội thành từ 5 hộp."
+  },
+  {
    "fieldname": "sec_khac",
    "fieldtype": "Section Break",
    "label": "Khác"
@@ -283,7 +317,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-25 15:00:00.000000",
+ "modified": "2026-12-28 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Mua Vu",

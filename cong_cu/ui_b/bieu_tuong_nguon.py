@@ -41,7 +41,7 @@ DE_XUAT = {
 	"🎯": "target", "🙋": "hand", "⏰": "alarm-clock", "✗": "x", "🆕": "badge-plus", "☆": "star",
 	"🔑": "key", "⚡": "zap", "🧁": "dessert", "🚧": "construction", "🌤": "cloud-sun",
 	"◀": "chevron-left", "❄": "snowflake", "🕓": "clock-4", "←": "arrow-left", "⬆": "arrow-up",
-	"👔": "shirt", "📗": "book", "🍽": "utensils", "🌕": "moon", "🔳": "scan", "🧩": "puzzle",
+	"👔": "badge-check", "📗": "book", "🍽": "utensils", "🌕": "moon", "🔳": "scan", "🧩": "puzzle",
 	"⛽": "fuel", "💲": "circle-dollar-sign", "🌙": "moon", "🗝": "key-round", "📨": "mail-open",
 	"⌄": "chevron-down", "🥣": "soup", "🎵": "music", "👍": "thumbs-up", "🗺": "map",
 	"🚕": "car-taxi-front", "🕒": "clock-3", "📮": "mailbox", "✋": "hand", "⏩": "fast-forward",

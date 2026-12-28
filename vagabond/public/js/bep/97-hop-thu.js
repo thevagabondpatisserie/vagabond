@@ -2223,7 +2223,9 @@ async function htkVeKhach(el, ht, tab, o) {
 
 /* v975: thẻ Tạo đơn mở ngoài chat (khách gọi điện, tới tiệm) từ Quản lý đơn hàng đặt trước.
    ma: mã đơn trong sổ đơn ERP cần sửa (mọi nguồn: chat, web, đơn tặng), rỗng là lên đơn mới. */
-async function scrTaoDonNgoai(ma) {
+/* giao: 1 khi khách hẹn tự lấy đổi sang giao tận nơi ở bước phân công: chọn sẵn Giao tận nơi, mở sổ địa chỉ,
+   chọn địa chỉ xong thì tự tra phí giao. */
+async function scrTaoDonNgoai(ma, giao) {
   htkCss();
   var conNay = vgbManNay(scrTaoDonNgoai);
   var than = frame(ma ? 'Sửa đơn' : 'Tạo đơn', '<div class="hk-kb"><div class="hk-tb">Đang tải...</div></div>');
@@ -2232,7 +2234,7 @@ async function scrTaoDonNgoai(ma) {
   if (!conNay()) return;
   delete HTK_SUA[''];
   if (ma) HTK_SUA[''] = ma;
-  await htkTaoDon(than.querySelector('.hk-kb'), '', { con: conNay, chan: 1, ngoai: 1 });
+  await htkTaoDon(than.querySelector('.hk-kb'), '', { con: conNay, chan: 1, ngoai: 1, giao: ma && giao ? 1 : 0 });
 }
 
 function htkChanNut(o, html) {
@@ -2610,7 +2612,9 @@ async function htkTaoDon(kb, ht, o) {
     if (htkGhepAi(S2.p, htkBoSua(HTK_LAP_LAI[ht], S2.p.sales_sua)).length) daAp = true;
     delete HTK_LAP_LAI[ht];
   }
+  if (o.giao && S2.sua && +S2.p.tai_quay) { S2.p.tai_quay = 0; S2.giao = 1; }
   htkVeDon(kb, ht, S2, o);
+  if (S2.giao) { var dcGiao = kb.querySelector('[data-sodc]'); if (dcGiao) dcGiao.click(); }
   if (daAp && S2.doi) S2.doi(false);
   /* Thẻ còn mở: hỏi lại mỗi 15 giây trợ lý đã đọc thêm tin khách chưa. */
   if (tdi.bat) htkHen(kb, 15000, async function () {
@@ -3011,7 +3015,8 @@ function htkVeDon(kb, ht, S2, o) {
       return { label: htkTenCh(c, +p.tai_quay), phu: (+p.tai_quay ? '' : 'Phí giao tính từ: ') + (c.dia_chi || 'cửa hàng đang nhận đơn'), value: c.ma };
     }), p.cua_hang, function (it) { if (!song()) return; p.cua_hang = it.value; doi(true); });
   };
-  var sdc = kb.querySelector('[data-sodc]'); if (sdc && !khoa) sdc.onclick = function () { htkSoDiaChi(x.khach, p, function () { htkBoAi(p, 'dia_chi'); htkSuaTay(p, 'dia_chi'); doi(true); }); };
+  var sdc = kb.querySelector('[data-sodc]'); if (sdc && !khoa) sdc.onclick = function () { htkSoDiaChi(x.khach, p, function () { htkBoAi(p, 'dia_chi'); htkSuaTay(p, 'dia_chi'); doi(true);
+    if (S2.giao && p.dia_chi) { var tuTra = kb.querySelector('[data-traphi]'); if (tuTra) tuTra.click(); } }); };
   var dai = kb.querySelector('[data-dienai]');
   if (dai && !khoa) dai.onclick = async function () {
     /* Cờ đang hỏi nằm trên lượt mở thẻ (S2), không trên nút: Sales chọn khung giờ, cách nhận khi đang chờ

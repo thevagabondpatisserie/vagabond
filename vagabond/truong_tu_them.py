@@ -43,6 +43,9 @@ def dung():
 	# kho. Dựng SAU hach_toan_kho vì ô mới chèn sau ô Lý do chưa trừ kho.
 	from vagabond import tru_kho_bu
 	_dung_nhom(tru_kho_bu.TRUONG_MOI, "tru_kho_bu")
+	# v1134: ngày bật máy tự ghi sản xuất, dấu phiếu máy ghi. SAU tru_kho_bu (chèn sau ô của nó).
+	from vagabond import may_ghi_sx
+	_dung_nhom(may_ghi_sx.TRUONG_MOI, "may_ghi_sx")
 	from vagabond import can_tru_san
 	_dung_nhom(can_tru_san.TRUONG_MOI, "can_tru_san")
 	from vagabond import tam_ung_app

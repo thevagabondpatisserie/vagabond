@@ -83,7 +83,8 @@ def dung_hanh(don, vd, bay_gio, nguoi_giao="", co_ban_do=False):
 	tu_lay, truoc = bool(don.get("tai_quay")), don.get("thanh_toan") in TRA_TRUOC
 	da_tra, hen = bool(don.get("da_tra")), _hen(don)
 	giao, xong = dang_giao(vd), tt == "Đã giao"
-	san = tu_lay and tt == "Chờ khách lấy"
+	# Sales gắn điểm lấy từ bước phân công, thường trước ngày nhận: chưa tới ngày thì chưa báo khách là bánh sẵn sàng.
+	san = tu_lay and tt == "Chờ khách lấy" and str(don.get("ngay") or "")[:10] <= str(bay_gio)[:10]
 	ra = {"man": "hanh", "tong": int(don.get("tong") or 0), "da_tra": 1 if da_tra else 0, "con_tra": 0, "the": None, "tra_the": None, "xong": 0,
 		"con_giay": None, "het_han": 0}
 

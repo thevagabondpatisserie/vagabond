@@ -16,6 +16,7 @@ import datetime
 import json
 
 import frappe
+from vagabond.quyen_vao import kiem_doc_o
 from frappe.utils import now_datetime
 
 from vagabond import grab_lai as GL
@@ -230,7 +231,7 @@ def _mot(ten):
 @frappe.whitelist()
 def ds_nhap(merchant=""):
 	"""Các bản phương án của một cửa hàng, mới nhất trước (tối đa 10 bản)."""
-	GL._kiem(GL.XEM, "xem phương án quảng cáo GrabFood")
+	kiem_doc_o("GRABLAI", lambda: GL._kiem(GL.XEM, 'xem phương án quảng cáo GrabFood'))
 	return _ds_nhap(merchant)
 
 
