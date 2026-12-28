@@ -75,14 +75,15 @@ Phần thiếu ở kho đi: giao 10 mà chỉ 8 rời kho, đếm sau giờ lậ
 
 **Đọc lần đếm từ đâu.** Từ Phiếu kiểm kê đã ghi sổ (các dòng đã đếm), không chỉ từ Stock Reconciliation: món đếm khớp sổ thì ERPNext bỏ dòng đó khỏi Stock Reconciliation, nhưng vẫn là đã đếm.
 
-**Khi không biết giờ hàng về (nhập mua).** Không dựa vào giờ soạn nháp, cũng không suy từ chênh lệch của lần đếm: sổ 100, thực còn 80, nhập 10 chưa ghi mà đếm ra 90 thì lần đếm vẫn báo thiếu dù đã gồm 10 món đó. Có món nào trên phiếu được đếm từ ngày đặt đơn tới lúc bấm nhận thì màn nhận hỏi một câu cho cả chuyến: "Hàng này về trước hay sau lần đếm lúc 10:00?" với hai nút Trước lần đếm, Sau lần đếm. Chưa trả lời thì vẫn nhận được hàng, phiếu vào việc chờ đối chiếu. Không có lần đếm nào trong khoảng đó thì không hỏi.
+**Khi không biết giờ hàng về (nhập mua).** Không dựa vào giờ soạn nháp, cũng không suy từ chênh lệch của lần đếm: sổ 100, thực còn 80, nhập 10 chưa ghi mà đếm ra 90 thì lần đếm vẫn báo thiếu dù đã gồm 10 món đó. Có món nào trên phiếu được đếm từ ngày đặt đơn tới lúc bấm nhận thì màn nhận hỏi một câu: "Hàng về lúc nào?", các nút là khoảng giữa những lần đếm, ví dụ Trước 09:00, Từ 09:00 tới 11:00, Sau 11:00. Máy so khoảng đó với lần đếm của từng món ở từng kho, không áp một kết quả cho cả phiếu. Chưa trả lời thì vẫn nhận được hàng, phiếu vào việc chờ đối chiếu. Không có lần đếm nào trong khoảng đó thì không hỏi.
 
 Ca kiểm bench phải có đủ, kèm đối chiếu sổ cái và gửi lại lần hai:
 - phiếu trả thiếu: chỉ kho nhận đã đếm, chỉ kho đi đã đếm, cả hai, không kho nào;
 - đếm lúc hàng đang đi: nhận 8 ra tồn 8, nhận đủ 10 ra tồn 10, kho đi xét riêng;
 - hàng về 09:00, đếm 10:00 đã gồm, bấm nhận 11:00: tồn không cộng thêm, kể cả khi soạn nháp sau lần đếm;
 - đếm 10:00, hàng về 10:30, bấm nhận 11:00: tồn cộng đủ;
-- sổ 100, thực còn 80, nhập 10 chưa ghi, đếm 90: hàng về trước lần đếm thì giữ 90, về sau thì thành 100; thử cả nhận một phần, đối chiếu tồn, giá trị kho và công nợ.
+- sổ 100, thực còn 80, nhập 10 chưa ghi, đếm 90: hàng về trước lần đếm thì giữ 90, về sau thì thành 100; thử cả nhận một phần, đối chiếu tồn, giá trị kho và công nợ;
+- món A đếm 09:00 còn 5, chuyến giao 10 A và 10 B lúc 10:00, món B đếm 11:00 được 15 khớp sổ nên không có dòng điều chỉnh, bấm nhận 12:00: A cộng 10, B không cộng, cả hai còn 15.
 
 Hàng di chuyển trước mốc đếm thì số lượng tồn không được đổi thêm. Phần tiền (giá vốn, công nợ nhà cung cấp) vẫn phải ghi đúng, và cách ghi phải có ca bench đối chiếu sổ cái trước khi dùng. Cùng ngày với lần đếm thì so theo giờ; chứng từ không có giờ thì máy nêu ra để người xem, không tự đoán.
 
