@@ -1645,7 +1645,7 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     await t.goto(url+'/web_moi/banh?f=k7m2xq9p'); await t.waitForURL(/gio-hang/);
     await t.locator('#formGioKhoa').waitFor({state:'visible'});
     assert.match(await t.locator('.sl-khoa').innerText(),/Số lượng: 2/);
-    assert.deepEqual(await Promise.all(['.nut-bo','.nut-sua','.cart-add','#payList'].map(x=>t.locator(x).count())),[0,0,0,0]);
+    assert.deepEqual(await Promise.all(['.nut-bo','.nut-sua','.cart-add','#payList','#checkout .bk'].map(x=>t.locator(x).count())),[0,0,0,0,0]);
     const chu=await t.locator('#checkout').innerText();
     for(const x of [/Cờ cắm lời chúc/i,/Dĩa giấy/i,/Nĩa gỗ/i,/Ngày và giờ nhận/i,/Mã ưu đãi/i,/chưa cần thanh toán ở bước này/i])assert.match(chu,x);
     assert.match(await t.locator('#sum').innerText(),/1.300.000/);

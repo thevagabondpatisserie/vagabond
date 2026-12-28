@@ -572,6 +572,7 @@ export function taoKho(moiTruong) {
   }
   const cauHetNgayDaChon = () => t('dat_truoc_het_ngay_chon', 'Cỡ bánh này {het}. Quý khách chọn ngày nhận khác rồi thêm lại.', {het: chuHetNgay()});
   function addToCart() {
+    if (chanThemForm()) return false;
     const c = S.cur, sz = curSize.value;
     if (!c || !sz) return false;
     if (!kichThuocDangBan(c).some(s => s.id === sz.id)) { toast(t('het_size', 'Kích thước này hiện chưa nhận đặt. Quý khách chọn kích thước khác.')); return false; }
@@ -627,6 +628,7 @@ export function taoKho(moiTruong) {
     return 'them';
   }
   function themNhanh(c, cheDo) {
+    if (chanThemForm()) return 'chan';
     /* Nút "+" trên thẻ: chỉ thêm thẳng khi bánh có ĐÚNG MỘT size đang bán;
        nhiều size thì mở chi tiết cho khách chọn (trả 'mo'). */
     const ds = cheDo === 'today' ? c.sizes.filter(s => S.TODAY[s.id] > 0) : (coTruoc.value ? c.sizes.filter(s => S.TRUOC[s.id] > 0) : c.sizes);
@@ -1374,6 +1376,9 @@ export function taoKho(moiTruong) {
   /* v1146 (anh Việt 28/12): Sales chọn sẵn bánh trong chat. Dòng bánh của Sales không sửa, không bỏ; món khách tự thêm
      từ gợi ý vẫn sửa được. Thanh toán tách ra: Sales xác nhận đơn rồi biên nhận mới mời trả. */
   const gioKhoa = () => dangForm() && !!S.FORM.khoa_gio;
+  const cauGioKhoa = () => t('form_gio_khoa', 'Bánh đã được chọn theo trao đổi với Quý khách. Cần đổi bánh, Quý khách vui lòng nhắn lại trong khung chat.');
+  /* Codex #1141: khách lùi ra danh mục (nút Quay lại của máy) thì mọi đường thêm bánh đều dừng ở đây; chỉ món gợi ý ở giỏ được thêm. */
+  const chanThemForm = () => { if (!gioKhoa()) return false; toast(cauGioKhoa()); return true; };
   const khoaDong = o => gioKhoa() && !(o && o.goi_y) && (S.FORM.mon || []).some(m => m.id === (o && o.id));
   const anForm = k => dangForm() && (S.FORM.an || []).includes(k);
   /* Hạn link hiện kiểu "16:00 10/12" (giờ máy chủ, giờ Việt Nam). */
@@ -1931,6 +1936,7 @@ export function taoKho(moiTruong) {
   }
   const cauSlToiDa = () => t('mv_sl_toi_da', 'Mỗi đơn trên web nhận tối đa {so} cho mỗi loại bánh, sốt hoặc phụ kiện. Cần nhiều hơn quý khách nhắn Zalo cho chúng tôi', {so: T.SL_MA_TOI_DA});
   function themHangMua(ma, sl = 1, adds = []) {
+    if (chanThemForm()) return false;
     const x = timSizeMua(ma);
     if (!x || x.z.het) return false;
     if (daCo(ma) + sl > x.z.con) { toast(cauHetMua(x.z.con)); return false; }
@@ -2272,5 +2278,5 @@ export function taoKho(moiTruong) {
     napTon, apTonMoi, napMua, napQuay, napCauHinh, coMua, timMonMua, themHangMua, hanMua,
     nhomMua, timNhomMua, sotMua, sotMoiBanh, moMua, dongMuaXem, muaDangXem, setSizeMua, doiSlMua, duocChonSot, soSotChon, doiSotMua, addsMuaXem, tienNutMua, themTuMuaXem,
     chuLuatLoai, luatTabMua, cauLuatMua, coChiecCamCo, tenMonGio, muaChan,
-    phucHoiGio, luuGio, toast, nhip: dongHoNhich, lyDo, napForm, dangForm, gioKhoa, khoaDong, anForm, hanForm, formThieu, formGiam};
+    phucHoiGio, luuGio, toast, nhip: dongHoNhich, lyDo, napForm, dangForm, gioKhoa, cauGioKhoa, khoaDong, anForm, hanForm, formThieu, formGiam};
 }
