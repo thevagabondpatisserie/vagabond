@@ -1233,7 +1233,7 @@ Máy quét 15 phút, tìm chat khách im sau Lên đơn hay Thanh toán, form kh
 
 **Lưu ý**
 - Lý do chỉ ghi khi có mã lỗi rõ; không có thì Chưa rõ. Giá trị ước tính chỉ có ở đơn web, không phải doanh thu.
-- Khách nhắn sau cùng là lượt Sales trả lời ở Chat tư vấn khách, không vào đây.
+- Khách nhắn sau cùng là lượt Sales trả lời ở Madeleine, không vào đây.
 
 ## Gửi đơn thật về Meta để quảng cáo học đúng
 Từ khoá: đơn thật, chiến dịch học sai, Conversions API, CAPI, Purchase, lượt mua, đơn chat, đơn quầy, Sales đặt hộ
@@ -1713,7 +1713,7 @@ Từ khoá: trang từng bánh, /mon, nút đặt bánh, Gửi món, Panettone, 
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Khách, Sales | Trang từng bánh /mon/<bánh>; Chat tư vấn khách | Đặt bánh trên trang của The Vagabond, [[Gửi món]] |
+| Khách, Sales | Trang từng bánh /mon/<bánh>; Madeleine | Đặt bánh trên trang của The Vagabond, [[Gửi món]] |
 | Marketing | Biên tập web, nhóm Chi tiết bánh | Lưu |
 
 Từ v784 (giám đốc báo 11/12/2026).
