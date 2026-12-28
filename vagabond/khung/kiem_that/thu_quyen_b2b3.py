@@ -52,12 +52,23 @@ def _nguoi_cong_ty(w, tag):
     user=_user(tag.lower(),'doc',[],web=True)
     _chi_mua_fixture('Employee',tag+'-NV',employee_name='Nhân viên thử kho',
                     user_id=user,company=tag+'A',status='Active')
-    frappe.defaults.set_user_default('Company',tag+'A',user=user)
+    # Frappe đọc khoá viết thường trước, khoá chung của site sẽ thắng nếu đặt 'Company'.
+    frappe.defaults.set_user_default('company',tag+'A',user=user)
     for name in frappe.get_all('DefaultValue',filters={'parent':user},pluck='name'):
         nen._DA_TAO.append(('DefaultValue',name))
     frappe.clear_cache(user=user)
     frappe.set_user(user)
+    nen.la('công ty của người thử',frappe.defaults.get_user_default('Company'),tag+'A')
     return dict(w,khac=user)
+
+
+@contextmanager
+def _tra_ve():
+    """Hộp trả về riêng, trả lại hộp cũ: patch.object xoá hẳn response của phiên."""
+    cu=getattr(frappe.local,'response',None)
+    frappe.local.response=frappe._dict()
+    try:yield
+    finally:frappe.local.response=cu if cu is not None else frappe._dict()
 
 
 @contextmanager
@@ -231,7 +242,7 @@ def anh():
         _chi_mua_fixture('Stock Entry Detail',tag+'-D',parent=tag,parenttype='Stock Entry',parentfield='items',item_code=tag,qty=2)
         _chi_mua_fixture('File',tag+'-F',file_name=tag+'.svg',file_url=url,is_private=1,attached_to_doctype='Item',attached_to_name=tag)
         w=_nguoi_cong_ty(w,tag)
-        with _policy(w,['XKNB'],scope=['XKNB']),_dem(),patch.object(File,'get_content',return_value=b'<svg/>') as doc,patch.object(frappe.local,'response',frappe._dict(),create=True):
+        with _policy(w,['XKNB'],scope=['XKNB']),_dem(),patch.object(File,'get_content',return_value=b'<svg/>') as doc,_tra_ve():
             nb.tai_anh(tag,ma=tag)
             nen.la('cách mở theo tên',frappe.local.response.display_content_as,cach_mo_tep(tag+'.svg'))
             doc.assert_called_once()
@@ -328,6 +339,7 @@ def dxct():
         _chi_mua_fixture('BOM',tag,company=tag+'A',item=tag,quantity=1)
         _chi_mua_fixture(m.DT,tag,bom_goc=tag,nguoi_de_xuat=user,loai='Mới',ten_banh='Bánh thử',trang_thai='Nháp',du_lieu=json.dumps({'sizes':['16'],'dong':[{'id':'d1','ma':'NL-THU','gram':{'16':2},'bank_account':'KIN-THU'}]}),anh_so=json.dumps(['/private/files/'+tag+'.svg']))
         _chi_mua_fixture('File',tag,file_name=tag+'.svg',file_url='/private/files/'+tag+'.svg',is_private=1,attached_to_doctype=m.DT,attached_to_name=tag)
+        frappe.set_user(user)
         with _policy(w,['DXCT'],scope=['DXCT']),_dem(),_chi_mua_doc_rieng({m.DT:[tag],'Employee':[tag+'-NV']}):
             r=m.chi_tiet(tag);nen.la('đọc dòng',r['du_lieu']['dong'][0]['gram']['16'],2)
             nen.dung('không lộ trường lạ','KIN-THU' not in str(r))
@@ -337,7 +349,7 @@ def dxct():
             for fn,args in [(m.tu_cong_thuc,(tag,)),(m.goi_y_ma,('Bột',)),(m.goi_y_size_dong,({},[])),(m.gia_ma,(tag,))]:
                 _chi_mua_chan(fn,*args)
             from frappe.core.doctype.file.file import File
-            with patch.object(File,'get_content',return_value=b'<svg/>'),patch.object(frappe.local,'response',frappe._dict(),create=True):
+            with patch.object(File,'get_content',return_value=b'<svg/>'),_tra_ve():
                 m.tai_anh(tag);nen.la('ảnh đúng phiếu',frappe.local.response.filecontent,b'<svg/>')
                 frappe.db.set_value('File',tag,'attached_to_name',tag+'-KHAC',update_modified=False)
                 _chi_mua_chan(m.tai_anh,tag)
