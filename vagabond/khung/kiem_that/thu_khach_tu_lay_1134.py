@@ -6,6 +6,7 @@
 import json
 from unittest.mock import patch
 
+import frappe
 from frappe.utils import flt
 
 from vagabond import don_erp as E
@@ -18,10 +19,13 @@ from vagabond.khung.kiem_that.thu_so_don_erp_965 import CUA_HANG, NGAY, _banh, _
 DIEM = [dict(CUA_HANG, ten_ngan="KT965")]
 
 
-def _dong(ma):
+def _tat_ca_dong():
 	with patch.object(so_don, "_ds_diem", lambda: DIEM):
-		kq = khong_nem("mở màn Đơn hàng", lambda: so_don.danh_sach(NGAY, NGAY))
-	return next((r for r in (kq or {}).get("rows") or [] if r.get("pancake_id") == ma), {})
+		return (khong_nem("mở màn Đơn hàng", lambda: so_don.danh_sach(NGAY, NGAY)) or {}).get("rows") or []
+
+
+def _dong(ma):
+	return next((r for r in _tat_ca_dong() if r.get("pancake_id") == ma), {})
 
 
 def _tt(ma):
@@ -74,3 +78,62 @@ def _doi_qua_lai():
 		la("vận đơn gỡ điểm, về Cần phân công, thu đúng phần thiếu", (_tt(m), _vd(m).dia_chi, flt(_vd(m).tien_thu_ho), r.get("nhom"), r.get("tra_lai")),
 			(("Giao tận nơi", "Shipper nội bộ", "", "Chờ giao"), "2 Đường Mới, Phường Mẫu", 15000.0, "gan", None))
 		la("không bút toán, hoá đơn, phiếu thu", (_so_sach(m), _so_sach(lay["ma"])), ((0, 0, 0), (0, 0, 0)))
+
+
+@ca("v1134 thật: đơn web có chip mã web, đơn tặng có số phiếu; mã nào khách đọc cũng tìm ra đúng đơn, đúng ngày; đơn tại bàn, đơn chưa trả ở quầy nói rõ; người ngoài không tìm được")
+def _tim_ma():
+	from vagabond import tim_ma_don as T
+	from vagabond.don_quay import KENH, TT_CHO_TRA
+
+	ma = _banh(270000)
+	kem = _banh(0)
+	frappe.db.set_value("Item", ma, "is_stock_item", 1, update_modified=False)
+	frappe.db.set_value("Item", kem, "is_stock_item", 0, update_modified=False)
+
+	def _them(dt, **o):
+		d = frappe.get_doc(dict({"doctype": dt}, **o))
+		d.db_insert()
+		return d.name
+
+	def _web(**o):
+		w = frappe.new_doc("Vagabond Don Web")
+		w.update(dict({"trang_thai": "Da nhan", "thanh_toan": "bank", "tien_banh": 270000, "ho_ten": "Khách Kiểm 1134"}, **o))
+		w.flags.ignore_permissions = w.flags.ignore_mandatory = True
+		return w.insert().name
+
+	with _canh():
+		don = _len(_p(ma, giam=0))
+		if not don:
+			return
+		m = don["ma"]
+		_keo()
+		dw = _web(pancake_id=m, pancake_display_id=m, ngay_nhan=NGAY + " 09:00:00",
+			snapshot=json.dumps({"mon": [{"ma": kem, "ten": "Dĩa kiểm", "sl": 5}, {"ma": ma, "ten": "Bánh kiểm", "sl": 2}]}))
+		hau = frappe.generate_hash(length=6)
+		tang = _them("Vagabond Tang Qua VIP", name="TQV-1134-" + hau, ten_khach="Khách Kiểm 1134", don_pancake=m, don_pancake_id=m)
+		ban = _them("Vagabond Goi Mon Ban", name="O2O-113401-" + hau, diem="KT965", ban="5", trang_thai="Moi")
+		quay = _web(vgb_kenh=KENH, vgb_tt_quay=TT_CHO_TRA)
+
+		with patch("vagabond.kiem_banh.TIEN_TO_THEM_TAY", (ma,)):
+			r = next((x for x in _tat_ca_dong() if x.get("mo") == dw), {})
+		la("mã chính và chip", (r.get("ma"), r.get("ma_nguon")), (m, [{"nhan": "Mã web", "ma": dw}, {"nhan": "Phiếu tặng", "ma": tang}]))
+		la("bánh đứng trước dĩa", [x["ma"] for x in r.get("mon") or []], [ma, kem])
+
+		# Gọi thẳng từng nguồn: T.tim nuốt lỗi của một nguồn để các nguồn khác vẫn trả lời.
+		k = T.t.ma_tran
+		for ham in (T._tim_web, T._tim_chat, T._tim_tang, T._tim_phieu_dat, T._tim_van_don, T._tim_tai_ban):
+			khong_nem("đọc nguồn %s" % ham.__name__, lambda h=ham: h(k(dw)))
+		gon = lambda q: [(x["ma"], x["ngay"]) for x in (khong_nem("tìm %s" % q, lambda: T.tim(q)) or {}).get("ds") or []]
+		la("mã web có gạch, không gạch, mã VGB: một dòng, đúng ngày nhận", (gon(dw), gon(dw.replace("-", "").lower()), gon(m)), ([(dw, NGAY)],) * 3)
+		la("số vận đơn", gon(_vd(m).name), [(_vd(m).ma_don, NGAY)])
+		la("phiếu tặng", gon(tang), [(tang, NGAY)])
+		x = (T.tim(ban).get("ds") or [{}])[0]
+		la("đơn tại bàn: không có ngày để mở, nói rõ bàn", (x.get("ma"), x.get("ngay"), "bàn 5" in x.get("ghi_chu", "")), (ban, "", True))
+		la("đơn quầy chưa trả tiền: nói rõ, không mở ngày", [(x["ngay"], "chưa trả tiền" in x["ghi_chu"]) for x in T.tim(quay)["ds"]], [("", True)])
+		la("số điện thoại, chữ ngắn không đi tìm", (T.tim("0900000965"), T.tim("Lan")), ({"ds": []}, {"ds": []}))
+		cu = frappe.session.user
+		try:
+			frappe.set_user("Guest")
+			nem("người ngoài", lambda: T.tim(dw), frappe.PermissionError)
+		finally:
+			frappe.set_user(cu)

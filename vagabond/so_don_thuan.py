@@ -225,6 +225,57 @@ def dong(nguon, ma, ngay, khach, mon, diem="", gio="", tt="cho_giao", nhan_tt=No
 	}
 
 
+def ma_tran(ma):
+	"""Mã chỉ còn chữ và số, viết hoa: khách đọc có gạch hay không (nội dung chuyển khoản bỏ gạch) đều so được. THUẦN."""
+	return re.sub(r"[^A-Z0-9]", "", bo_dau(ma).upper())
+
+
+def giong_ma(ma):
+	"""Chuỗi đủ dài và có số thì mới đi tìm như một mã đơn. Số điện thoại không phải mã. THUẦN."""
+	k = ma_tran(ma)
+	return len(k) >= 5 and bool(re.search(r"[0-9]", k)) and not re.match(r"^(0|84)[0-9]{8,}$", k)
+
+
+def ma_nguon(r, tang=""):
+	"""Các mã riêng của nơi đơn sinh ra, để hiện cạnh mã chính: [{nhan, ma}]. THUẦN.
+
+	Anh Việt 28/12/2026 09:31: khách nói chuyện bằng mã của nơi khách đặt, không biết mã nội bộ của tiệm.
+	r["_ma_goc"]: [(nhãn, mã)] do phần đọc nguồn ghi. tang: số phiếu tặng của đơn tặng. Mã trùng mã chính thì thôi."""
+	ds = list(r.get("_ma_goc") or [])
+	giao = str((r.get("vdo") or {}).get("ma_don") or "")
+	if giao.isdigit():
+		ds.append(("Pancake", giao))
+	if tang:
+		ds.append(("Phiếu tặng", tang))
+	ra, da = [], {ma_tran(r.get("ma"))}
+	for nhan, ma in ds:
+		k = ma_tran(ma)
+		if k and k not in da:
+			da.add(k)
+			ra.append({"nhan": nhan, "ma": str(ma)})
+	return ra
+
+
+def gop_tim_ma(ds):
+	"""Bỏ dòng trùng đơn (đơn gốc và vận đơn của nó), giữ dòng đứng trước. Dòng có ngày thắng dòng không ngày. THUẦN."""
+	ra, vi_tri = [], {}
+	for x in ds or []:
+		k = x["khoa"]
+		if k not in vi_tri:
+			vi_tri[k] = len(ra)
+			ra.append(x)
+		elif x["ngay"] and not ra[vi_tri[k]]["ngay"]:
+			ra[vi_tri[k]] = x
+	return ra
+
+
+def banh_truoc(mon, bep):
+	"""(món xếp lại, số món là bánh): bánh đứng trước, phụ thu giao hàng, dĩa, nĩa, nến, thiệp đứng sau, mỗi
+	nhóm giữ thứ tự trên đơn. bep: các mã bếp phải làm (don_ve_erp.mon_bep_lam). THUẦN."""
+	banh = [m for m in mon or [] if m.get("ma") in bep]
+	return banh + [m for m in mon or [] if m.get("ma") not in bep], len(banh)
+
+
 def khoi_van_don(d):
 	"""Khối vận đơn của một dòng: chỉ ô có giá trị, để gói gửi về máy không phình. THUẦN."""
 	return {k: d.get(k) for k in O_VAN_DON if d.get(k) not in (None, "", 0)}

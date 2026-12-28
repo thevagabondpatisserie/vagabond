@@ -444,3 +444,8 @@
 - Đơn ở ô Khách tự lấy là đơn đã gắn điểm lấy (`so_don_thuan.nhom_viec`). Khách hẹn gì đọc ở `Van Don.cach_nhan`, không suy từ người chở (`so_don_thuan.hen_tu_lay`).
 - Khách đổi qua lại thì máy hỗ trợ tối đa: đổi sang tự lấy bỏ phí giao và nhắc số phải trả lại; đổi sang giao thì tra phí, mời gửi mã QR phần thiếu. Luôn có lối chỉ phân công, không chặn.
 - Tiền trả lại chỉ ra khi Kế toán duyệt phiếu Chuyển lại tiền dư; bước đổi đơn không ghi sổ. Ca chốt `thu_khach_tu_lay_1134` (khung và bench).
+
+## Đơn mang và tìm được bằng mã riêng của nguồn (anh Việt 28/12/2026 09:31, v1134)
+- Nguyên văn: "Cả đơn o2o hay đơn gì nó cũng có mã đơn riêng của nó thì phải ghi vào trong đơn khi đổ về màn quản lý hết chứ để có thể tra cứu, tìm kiếm", "khách nói chuyện bằng mã đơn web chứ đâu có biết cái mã đơn VGB nội bộ".
+- Nguồn đơn mới phải ghi mã của mình vào `r["_ma_goc"]` ở `so_don`; chip dựng ở một nơi `so_don_thuan.ma_nguon`. Tìm ngoài khoảng ngày đi qua `tim_ma_don.tim`, nguồn mới thì thêm một phép đọc ở đó.
+- Trên thẻ đơn, bánh đứng trước phụ thu, dĩa, nĩa, cả chữ lẫn ảnh (`so_don_thuan.banh_truoc`, 28/12/2026 09:36).

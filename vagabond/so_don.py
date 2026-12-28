@@ -163,6 +163,7 @@ def _doc_web(tu, den, ds_diem, pids=None):
 			dia_chi="" if d.tu_lay else sn.get("dia_chi"), pancake_id=d.pancake_id, tien=d.tien_banh,
 			ghi_chu=sn.get("ghi_chu_in"), loi_chuc=sn.get("ghi_chu_in"),
 			thu=d.tien_banh if str(d.thanh_toan or "").strip().lower() == "cash" and thu_tt != "Da thu" else 0)
+		r["_ma_goc"] = [("Mã web", d.name)]
 		r.update({"_web_tt": d.trang_thai, "_thu": thu_tt, "_pt": d.thanh_toan or sn.get("thanh_toan") or ""})
 		ra.append(r)
 	return ra
@@ -397,10 +398,16 @@ def danh_sach(tu=None, den=None):
 	chong_nham.dau_khach(rows)
 	_ten_sales(rows)
 	don_ve_erp = _gan_erp(rows)
+	_gan_ma_nguon(rows)
+	from vagabond.don_ve_erp import mon_bep_lam
+
+	bep = _thu("mon", lambda: mon_bep_lam([m.get("ma") for r in rows for m in r["mon"]]), []) or {}
 	anh = _anh(rows)
 	for r in rows:
+		r["mon"], so_banh = t.banh_truoc(r["mon"], bep)
 		if not r.get("anh"):
-			r["anh"] = next((anh[m["ma"]] for m in r["mon"] if m.get("ma") in anh), "")
+			# Đơn có bánh thì ảnh đầu dòng phải là ảnh bánh, không lấy ảnh dĩa hay thiệp thay.
+			r["anh"] = next((anh[m["ma"]] for m in r["mon"][:so_banh or None] if m.get("ma") in anh), "")
 		# v1084: bảng xem đơn vẽ ảnh từng món (bánh, dĩa, nĩa, mua thêm), không chỉ ảnh đầu dòng.
 		for m in r["mon"]:
 			m["anh"] = anh.get(m.get("ma")) or ""
@@ -420,6 +427,16 @@ def danh_sach(tu=None, den=None):
 		"nguon": [{"k": k, "ten": v} for k, v in t.NGUON], "nhom": [{"k": k, "ten": v} for k, v in t.NHOM],
 		"an": list({x["nguon"]: x for x in an}.values()), "diem_giao_web": diem_giao_web(), "sua_cai_dat": 1 if _co_quyen(QUYEN_CAI) else 0,
 	}
+
+
+def _gan_ma_nguon(rows):
+	"""Mã riêng của từng nguồn lên mỗi dòng (r["ma_nguon"]), để hiện chip và tìm được trong ô tìm."""
+	pid = sorted({r["pancake_id"] for r in rows if r.get("pancake_id")})
+	tang = _thu("tang", lambda: {d.don_pancake_id: d.name for d in frappe.get_all("Vagabond Tang Qua VIP",
+		filters={"don_pancake_id": ["in", pid]}, fields=["name", "don_pancake_id"], limit_page_length=0, ignore_permissions=True)}, []) if pid else {}
+	for r in rows:
+		r["ma_nguon"] = t.ma_nguon(r, (tang or {}).get(r.get("pancake_id")) or "")
+		r.pop("_ma_goc", None)
 
 
 def _gan_tra_lai(rows):

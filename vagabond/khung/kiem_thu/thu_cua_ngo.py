@@ -1070,6 +1070,8 @@ CUA_NGO = {
 	# v787 kiểm thử Sales 11/12: đối soát huỷ một đơn Pancake (xem trước, ghi có nhật ký).
 	"huy_don_chat.py": ["doi_soat_mot_don"],
 	"so_don_thuan.py": [],
+	# v1134: chỉ đọc, cùng nhóm người với màn Đơn hàng (so_don._kiem_quyen).
+	"tim_ma_don.py": ["tim"],
 	# v757 Tin tự động gửi khách: mọi hàm kiểm vai Sales (hop_thu_khach._kiem). xem_thu chỉ điền
 	# dữ liệu giả; moi_danh_gia gửi qua cửa gửi chung, máy chủ xét lại điều kiện mời.
 	"tin_tu_dong.py": ["luu_xung_ho", "moi_danh_gia", "xem_thu"],

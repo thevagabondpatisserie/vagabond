@@ -14,9 +14,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v1134
 - Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
+- Đơn hàng: tìm đơn bằng mã khách đọc
 - Đơn hàng: sáu ô số nghĩa là gì
 Mới: Đơn khách hẹn tự lấy vào ô Cần phân công, gắn điểm lấy ở bước phân công rồi mới sang ô Khách tự lấy. | Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
 Mới: Khách đổi giữa tự lấy và giao tận nơi thì hệ thống tính sẵn tiền thu thêm hoặc trả lại, và nhắc tới khi có phiếu trả lại. | Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
+Mới: Đơn nào cũng hiện mã khách biết (mã web DW, số Pancake, phiếu tặng). Ô tìm nhận mọi mã, kể cả đơn cũ ngoài khoảng ngày đang xem. | Đơn hàng: tìm đơn bằng mã khách đọc
+Sửa: Nút Phân công giao hàng không còn đè lên chữ ở điện thoại. Tên bánh và ảnh bánh đứng trước phụ thu, dĩa, nĩa. | Đơn hàng: sáu ô số nghĩa là gì
+Việc Sales / Quầy: Khách gọi về đơn thì hỏi mã đơn khách đang có, gõ thẳng vào ô tìm của màn Đơn hàng. | Đơn hàng: tìm đơn bằng mã khách đọc
 Việc Sales / Quầy: Mỗi sáng mở ô Cần phân công, đơn hẹn tự lấy bấm Phân công giao hàng rồi chọn điểm lấy. | Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
 Việc Kế toán / Thu mua: Duyệt phiếu Chuyển lại tiền dư khi khách đổi sang tự lấy mà đã trả phí giao. | Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
 

@@ -59,3 +59,39 @@ def _trang():
 def _man():
 	r = subprocess.run(["node", os.path.join(os.path.dirname(__file__), "hanh_vi", "khach_tu_lay_1134.js")], capture_output=True, text=True, timeout=120)
 	la(r.stdout[-2500:] + r.stderr[-800:], r.returncode, 0)
+
+
+@ca("v1134 mã riêng của nguồn (anh Việt 28/12 09:31): mã web, số Pancake, phiếu tặng thành chip; trùng mã chính thì thôi; đọc có gạch hay không đều là một mã")
+def _ma_nguon():
+	web = {"ma": "VGB2612E0001", "_ma_goc": [("Mã web", "DW-2612-00123")]}
+	la("đơn web", t.ma_nguon(web), [{"nhan": "Mã web", "ma": "DW-2612-00123"}])
+	la("đơn web cũ còn số Pancake", t.ma_nguon(dict(web, vdo={"ma_don": "101999"})),
+		[{"nhan": "Mã web", "ma": "DW-2612-00123"}, {"nhan": "Pancake", "ma": "101999"}])
+	la("mã web đang là mã chính", t.ma_nguon({"ma": "DW-2612-00123", "_ma_goc": [("Mã web", "DW-2612-00123")]}), [])
+	la("đơn Pancake: số Pancake là mã chính", t.ma_nguon({"ma": "101999", "vdo": {"ma_don": "101999"}}), [])
+	la("đơn tặng", t.ma_nguon({"ma": "VGB2612E0002"}, "TQV-2026-00012"), [{"nhan": "Phiếu tặng", "ma": "TQV-2026-00012"}])
+	la("bỏ gạch, viết thường", [t.ma_tran(x) for x in ("dw-2612-00123", "DW261200123", " O2O 261228 00007 ", None)],
+		["DW261200123", "DW261200123", "O2O26122800007", ""])
+	la("chuỗi nào là mã", [t.giong_ma(x) for x in ("DW-2612-00123", "00123", "0900000123", "+84 900 000 123", "Lan", "croissant", "1042", "'; drop")],
+		[True, True, False, False, False, False, False, False])
+
+
+@ca("v1134 tìm ở mọi ngày: đơn gốc và vận đơn của nó là một dòng; dòng có ngày thắng dòng chưa có ngày")
+def _gop_tim():
+	x = lambda ma, khoa, ngay: {"ma": ma, "khoa": khoa, "ngay": ngay}
+	la("gộp", [r["ma"] for r in t.gop_tim_ma([x("DW-1", "P1", "2026-11-02"), x("101", "P1", "2026-11-02"), x("O2O-1", "O2O-1", ""), x("TQV-1", "P2", ""), x("102", "P2", "2026-11-03")])],
+		["DW-1", "O2O-1", "102"])
+
+
+@ca("v1134 bánh đứng trước phụ thu giao hàng, dĩa, nĩa (cả chữ lẫn ảnh), mỗi nhóm giữ thứ tự trên đơn")
+def _banh_truoc():
+	mon = [{"ma": x} for x in ("PHU-THU", "DIA", "BANH-A", "NIA", "BANH-B")]
+	xep, so = t.banh_truoc(mon, {"BANH-A": 1, "BANH-B": 1})
+	la("thứ tự, số bánh", ([m["ma"] for m in xep], so), (["BANH-A", "BANH-B", "PHU-THU", "DIA", "NIA"], 2))
+	la("đơn chỉ có đồ kèm thì giữ nguyên", t.banh_truoc(mon[:2], {}), (mon[:2], 0))
+
+
+@ca("v1134 nạp cả màn: chip mã riêng trên thẻ và đơn, ô tìm nhận mọi mã, mã ngoài khoảng ngày thì tìm ở máy chủ rồi mở đúng ngày (hanh_vi/ma_nguon_don_1134.js)")
+def _man_ma():
+	r = subprocess.run(["node", os.path.join(os.path.dirname(__file__), "hanh_vi", "ma_nguon_don_1134.js")], capture_output=True, text=True, timeout=120)
+	la(r.stdout[-2500:] + r.stderr[-800:], r.returncode, 0)

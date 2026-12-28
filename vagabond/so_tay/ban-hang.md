@@ -4039,6 +4039,32 @@ Từ khoá: cần xử lý, chờ trả tiền, cần phân công, khách tự l
 - Cần chuẩn bị và Còn thu chỉ tính đơn chưa giao.
 - Đơn đã huỷ và chuyến chở hàng giữa các kho: chọn ở chip Trạng thái, chip Nguồn.
 
+## Đơn hàng: tìm đơn bằng mã khách đọc
+Từ khoá: tìm đơn, mã đơn web, mã DW, mã WO, mã O2O, mã đơn hàng, khách khiếu nại, tra cứu đơn cũ, phiếu tặng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quản lý cửa hàng, Kế toán, giám đốc | Bán hàng, ô Đơn hàng | Ô tìm |
+
+Khách chỉ biết mã của nơi khách đặt. Mã đó hiện trong chip trắng cạnh mã chính, trên thẻ và trong đơn.
+
+| Khách đặt ở đâu | Mã khách đọc |
+|---|---|
+| Trang đặt bánh | DW, hiện chip Mã web |
+| Web tại quầy | WO, là mã chính |
+| Gọi món tại bàn | O2O |
+| Chat tư vấn khách | VGB, là mã chính |
+| Pancake cũ | Số đơn Pancake |
+| Bánh thiết kế riêng, đơn sỉ | TKR, BSI, là mã chính |
+| Quà tặng | Chip Phiếu tặng |
+
+**Các bước**
+1. Gõ mã vào ô tìm. Có gạch hay không gạch, gõ phần đuôi từ năm ký tự đều được. Số đơn đặt trước ERP, số vận đơn, mã xe cũng tìm được.
+2. Đơn không có trong khoảng ngày đang xem thì hệ thống tự tìm ở mọi ngày. Bấm Xem đơn ngày để mở đúng ngày của đơn.
+
+**Lưu ý**
+- Đơn gọi món tại bàn không giao đi nên không nằm trong danh sách. Ô tìm nói rõ điểm bán, bàn và số hoá đơn.
+
 ## Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
 Từ khoá: khách tự lấy, pickup, đổi cách nhận, đổi sang giao tận nơi, trả lại phí giao, trả lại tiền ship, thu thêm phí giao
 
