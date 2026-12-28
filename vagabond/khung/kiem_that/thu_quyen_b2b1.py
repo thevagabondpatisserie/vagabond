@@ -13,6 +13,19 @@ from vagabond.khung.kiem_that.thu_quyen_bo_phan_1128 import _the_gioi, _vai_toan
 CUA = json.loads((Path(__file__).parents[1]/'kiem_thu/cua_doc_b2b1.json').read_text())['cua']
 
 
+def _doc_o_co_that(doc_goc):
+    """Bench cài mới thiếu vài ô chỉ có trên site thật: bỏ riêng ô không có cột.
+
+    Chỉ áp trong ca đọc này. Ô chuẩn, ô con và biểu thức giữ nguyên để lỗi gõ sai
+    trong điều kiện lọc vẫn nổ như thật."""
+    def doc(dt,*args,**kw):
+        o=kw.get('fields')
+        if isinstance(o,(list,tuple)):
+            kw['fields']=[f for f in o if not (isinstance(f,str) and f.isidentifier()) or frappe.db.has_column(dt,f)]
+        return doc_goc(dt,*args,**kw)
+    return doc
+
+
 @contextmanager
 def _nguoi_thu():
     old=frappe.session.user
@@ -20,7 +33,8 @@ def _nguoi_thu():
     try:
         with _the_gioi() as w:
             frappe.set_user(w['khac'])  # Tài khoản web thật, không nhận vai từ Employee.
-            yield w
+            with patch.object(frappe,'get_all',_doc_o_co_that(frappe.get_all)):
+                yield w
     finally:
         frappe.set_user(old)
 
@@ -231,9 +245,6 @@ def nha_cung_cap_doc():
         def own(dt,*args,**kw):
             if dt=='Supplier':
                 kw['filters']={'name':doc.name}
-                # Bench cài mới thiếu ô chỉ có trên site thật; giữ mọi ô có cột.
-                if isinstance(kw.get('fields'),list):
-                    kw['fields']=[f for f in kw['fields'] if not f.startswith('custom_') or frappe.db.has_column('Supplier',f)]
             elif dt=='Item':kw['filters']={'name':tag+'-KHONG-CO'}
             elif dt=='Item Supplier':kw['filters']={'supplier':doc.name}
             return read(dt,*args,**kw)
