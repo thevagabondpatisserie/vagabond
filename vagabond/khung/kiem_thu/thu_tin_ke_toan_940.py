@@ -255,7 +255,7 @@ def _mo_chay_that():
 	tt, hti, khong, sai = json.loads(r.stdout)
 	la("TTNB: gọi đúng API chi tiết với đúng mã", tt["mo"], [["vagabond.de_nghi_chi.chi_tiet_dsttnb", {"ma_phieu": "TTNB-26-12-00045"}]])
 	la("TTNB: lùi về danh sách, không mở lại phiếu", [m for m, a in tt["sau_lui"]], ["vagabond.de_nghi_chi.ds_man_dsttnb"])
-	la("hoàn tiền: gọi đúng API chi tiết với đúng mã", hti["mo"], [["vagabond.hoan_tien.chi_tiet", {"ho_so": "HT-2026-00112"}]])
+	la("hoàn tiền: gọi đúng API chi tiết với đúng mã", hti["mo"], [["vagabond.hoan_tien.chi_tiet_ht", {"ho_so": "HT-2026-00112"}]])
 	la("hoàn tiền: lùi về danh sách", [m for m, a in hti["sau_lui"]], ["vagabond.hoan_tien.ds"])
 	la("đối chứng: không có ?mo= thì mở danh sách", [m for m, a in khong["mo"]], ["vagabond.de_nghi_chi.ds_man_dsttnb"])
 	la("đối chứng: tham số khác không mở phiếu", [m for m, a in sai["mo"]], ["vagabond.hoan_tien.ds"])

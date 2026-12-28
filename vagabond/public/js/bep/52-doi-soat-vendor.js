@@ -18,6 +18,9 @@
  * tải tay phải ghi lý do và chờ giám đốc duyệt; nút Xác nhận chỉ mở khi năm
  * bước trước xanh. Máy chủ quyết mọi bước (doi_soat_thu.buoc_nguon).
  */
+function dsvnCoGhi() {
+  return ['AP Kiểm soát (FIN)', 'Accounts Manager', 'Accounts User', 'AP Giám đốc', 'System Manager'].some(hasRole);
+}
 var DSVN = { nhom: 'Tiền bán', tt: '', vendor: '', tim: '', ky: '', tu: '', den: '', cur: '', loc: '', xt: null, tep: null,
   ct: '', ctNhan: null, ctNhanTen: {}, xtCt: '', duong: '', buoc: '', thuTab: 'chan', lyDo: '',
   trang: { nguon: { dau: '', so: 0 }, dong: { dau: '', so: 0 }, bill: { dau: '', so: 0 } } };
@@ -163,6 +166,7 @@ function dsvnDaiTienDo(ht, dem) {
 
 /* ---------- Màn 03: trung tâm Đối soát ---------- */
 async function scrDsvn() {
+  if (qvChan('DSVN')) return;
   frame('Đối soát nhà cung cấp', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc nguồn đối soát...</div></div>');
   var kq, sk = [];
   try {
@@ -233,7 +237,7 @@ async function scrDsvn() {
     }).join('') + '</div>';
   }
   html += dsvnPhanTrang('nguon', DSVN.trang.nguon.so, kq.con, 50, 'Nguồn');
-  var foot = '<div style="display:flex;gap:8px"><button class="btn" id="dsvnDocThu" style="margin:0;flex:1">Đọc hộp thư ngay</button>' +
+  var foot = !dsvnCoGhi() ? '' : '<div style="display:flex;gap:8px"><button class="btn" id="dsvnDocThu" style="margin:0;flex:1">Đọc hộp thư ngay</button>' +
     '<button class="btn gh" id="dsvnTai" style="margin:0;flex:1">↑ Tải file (cần duyệt)</button></div>';
   var b = frame('Đối soát nhà cung cấp', html, { footer: foot });
   dsCongCuNoi(b, cc, function (ho, k) {
@@ -271,9 +275,9 @@ async function scrDsvn() {
       return go(scrDsvn, true);
     }
   });
-  document.getElementById('dsvnTai').onclick = function () { DSVN.xt = null; DSVN.tep = null; DSVN.lyDo = ''; go(scrDsvnTai); };
+  if (document.getElementById('dsvnTai')) document.getElementById('dsvnTai').onclick = function () { DSVN.xt = null; DSVN.tep = null; DSVN.lyDo = ''; go(scrDsvnTai); };
   dsvnNapSoBill();
-  document.getElementById('dsvnDocThu').onclick = async function () {
+  if (document.getElementById('dsvnDocThu')) document.getElementById('dsvnDocThu').onclick = async function () {
     busy(true);
     try {
       var r = await api('vagabond.doi_soat_vendor.doc_hop_thu_ngay', {});
@@ -322,6 +326,7 @@ function dsvnChipBill(ho, k, ten, so, chon) {
 }
 
 async function scrDsvnBill() {
+  if (qvChan('DSVN')) return;
   var L = DSVN.bill || (DSVN.bill = { tt: '', diem: '', kieu: '', ky: '', tu: '', den: '', tim: '' });
   frame('Bill chưa khớp đối tác', '<div class="emp"><div class="e1">⏳</div><div>Đang đối chiếu bill với báo cáo đối tác...</div></div>');
   var kq;
@@ -457,6 +462,7 @@ function dsvnSucKhoe(sk) {
 /* ---------- v641 màn 05: thư bị chặn, thư chưa về, chờ giám đốc duyệt ---------- */
 var DSVN_THU_TAB = [['chan', 'Bị chặn', 'bi_chan'], ['chua_ve', 'Chưa về', 'chua_ve'], ['tai_tay', 'Chờ duyệt', 'cho_duyet']];
 async function scrDsvnThu() {
+  if (qvChan('DSVN')) return;
   frame('Hộp thư đối soát', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc...</div></div>');
   var kq, ht = DSVN.ht || {};
   try {
@@ -483,13 +489,13 @@ async function scrDsvnThu() {
         h(String(x.nhan_luc || '').slice(11, 16)) + ' ' + dmy(String(x.nhan_luc || '').slice(0, 10)).slice(0, 5) + '</div>' +
         dsvnThanhBuoc('xd', x.ly_do) +
         '<div style="font-size:13px;margin-top:6px">' + h(x.tieu_de || '') + (x.so_tep ? ' · ' + money(x.so_tep) + ' tệp kèm' : '') + '</div>' +
-        (x.ket_qua === 'Lỗi xử lý' ?
+        (!dsvnCoGhi() ? '' : x.ket_qua === 'Lỗi xử lý' ?
           '<div style="font-size:12.5px;color:#7a2e0e;background:#fffaeb;border-radius:10px;padding:8px 10px;margin-top:6px">Máy chưa đọc xong thư này nên chưa nhận số liệu. Bấm Đọc lại thư để thử lần nữa; máy vẫn kiểm chữ ký số như thư mới.</div>' +
           '<button class="btn" data-dsvndoclai="' + h(x.name) + '" style="margin:8px 0 0;min-height:44px">Đọc lại thư</button>' :
           '<div style="font-size:12.5px;color:#7a2e0e;background:#fffaeb;border-radius:10px;padding:8px 10px;margin-top:6px">Không nhận số liệu nào từ thư này. Không có nút Nhận. Đã thêm người gửi vào Cài đặt (đối tác tin cậy hay hộp thư nội bộ) thì bấm Kiểm lại thư: máy kiểm chữ ký số và người gửi lại từ đầu, thư giả vẫn bị chặn.</div>' +
           '<button class="btn gh" data-dsvndoclai="' + h(x.name) + '" style="margin:8px 0 0;min-height:44px">Kiểm lại thư</button>') +
         (x.bao_zalo ? '<div style="margin-top:6px">' + dsvnChip('Đã báo Zalo ' + String(x.bao_zalo).slice(11, 16)) + '</div>' : '') +
-        '<button class="btn gh" data-dsvneml="' + h(x.name) + '" style="margin:8px 0 0;min-height:44px">Tải thư gốc (.eml) để xem →</button></div>';
+        (dsvnCoGhi() || x.nguon_doc ? '<button class="btn gh" data-dsvneml="' + h(x.name) + '" data-dsvnnguondoc="' + h(x.nguon_doc || '') + '" style="margin:8px 0 0;min-height:44px">Tải thư gốc (.eml) để xem →</button>' : '') + '</div>';
     }).join('');
   } else if (DSVN.thuTab === 'chua_ve') {
     html += ds.map(function (x) {
@@ -534,7 +540,7 @@ async function scrDsvnThu() {
     t = e.target.closest('[data-dsvneml]');
     if (t) {
       busy(true);
-      try { var f = await api('vagabond.doi_soat_vendor.tai_thu_goc', { name: t.getAttribute('data-dsvneml') }); dsvnTaiXuong(f.ten, f.noi_dung); }
+      try { var f = dsvnCoGhi() ? await api('vagabond.doi_soat_vendor.tai_thu_goc', { name: t.getAttribute('data-dsvneml') }) : await api('vagabond.doi_soat_vendor.tai_thu_nguon', { name: t.getAttribute('data-dsvnnguondoc') }); dsvnTaiXuong(f.ten, f.noi_dung); }
       catch (er) { baoTin(errMsg(er)); }
       finally { busy(false); }
     }
@@ -543,6 +549,7 @@ async function scrDsvnThu() {
 
 /* ---------- Màn 04: nhận file ---------- */
 async function scrDsvnTai() {
+  if (qvChan('DSVN') || !dsvnCoGhi()) return;
   /* Codex #450 vòng 16: tệp nhận vào pháp nhân nào phải rõ ràng. Một pháp
      nhân thì ghi ra cho biết; từ hai trở lên thì chọn trước, không tự lấy
      pháp nhân mặc định. Đổi pháp nhân khi đã có tệp thì xem trước lại. */
@@ -704,6 +711,7 @@ async function dsvnNhanTep() {
 
 /* ---------- Màn 02: chi tiết một nguồn ---------- */
 async function scrDsvnCt() {
+  if (qvChan('DSVN')) return;
   frame('Nguồn đối soát', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc nguồn...</div></div>');
   var kq;
   try { kq = await api('vagabond.doi_soat_vendor.chi_tiet', { name: DSVN.cur, loc: DSVN.loc, trang: dsvnTrang('dong', DSVN.cur + '|' + DSVN.loc) }); }
@@ -761,7 +769,7 @@ async function scrDsvnCt() {
   }
   html += dsvnPhanTrang('dong', DSVN.trang.dong.so, kq.con, 100, 'Dòng');
   var xn = bc.xac_nhan_duoc && q.xac_nhan;
-  var foot = '<div style="display:flex;gap:8px"><button class="btn gh" id="dsvnLai" style="margin:0;flex:1">Đối chiếu lại</button>' +
+  var foot = !dsvnCoGhi() ? '' : '<div style="display:flex;gap:8px"><button class="btn gh" id="dsvnLai" style="margin:0;flex:1">Đối chiếu lại</button>' +
     (n.xac_nhan_luc ? '' : '<button class="btn' + (xn ? '' : ' gh') + '" id="dsvnXacNhan" style="margin:0;flex:1"' + (xn ? '' : ' disabled') + '>' +
       (xn ? 'Xác nhận đã đối soát' : 'Xác nhận (chưa đủ bước)') + '</button>') + '</div>' +
     (!xn && !n.xac_nhan_luc ? '<div style="text-align:center;font-size:12.5px;color:#667085;margin-top:6px">' +
@@ -814,7 +822,7 @@ async function scrDsvnCt() {
     if (eml) {
       busy(true);
       try {
-        var f = await api('vagabond.doi_soat_vendor.tai_thu_goc', { name: eml.getAttribute('data-dsvneml') });
+        var f = dsvnCoGhi() ? await api('vagabond.doi_soat_vendor.tai_thu_goc', { name: eml.getAttribute('data-dsvneml') }) : await api('vagabond.doi_soat_vendor.tai_thu_nguon', { name: n.name });
         dsvnTaiXuong(f.ten, f.noi_dung);
       } catch (er) { baoTin(errMsg(er)); }
       finally { busy(false); }
@@ -866,7 +874,7 @@ async function scrDsvnCt() {
     catch (er) { baoTin(errMsg(er)); }
     finally { busy(false); }
   };
-  document.getElementById('dsvnLai').onclick = async function () {
+  if (document.getElementById('dsvnLai')) document.getElementById('dsvnLai').onclick = async function () {
     busy(true);
     try { await api('vagabond.doi_soat_vendor.doi_chieu_lai', { name: n.name }); toast('Đã đối chiếu lại.'); go(scrDsvnCt, true); }
     catch (e) { baoTin((e && e.message) || 'Chưa đối chiếu được. Thử lại.'); }
@@ -1012,7 +1020,7 @@ function dsvnCanCu(c, n) {
     '<div style="font-size:12.5px;color:#196578;background:#e7f8fc;border-radius:10px;padding:8px 10px;margin-top:6px">Thư gốc và tệp lưu chỉ đọc. ' +
     'Sửa tệp dù một ký tự là chữ ký hỏng, máy không nhận.</div>' +
     '<button class="btn gh" data-dsvneml="' + h(c.name) + '" style="margin:8px 0 0;min-height:44px">Tải thư gốc (.eml) để kiểm →</button>' +
-    (n.trang_thai === 'Cần xử lý' || n.trang_thai === 'Lỗi tệp' ?
+    (dsvnCoGhi() && (n.trang_thai === 'Cần xử lý' || n.trang_thai === 'Lỗi tệp') ?
       '<div style="font-size:12.5px;color:#475467;margin-top:8px">Kỹ thuật đã sửa cách đọc mẫu này thì bấm Đọc lại thư gốc: máy kiểm lại chữ ký số rồi đọc lại tệp từ chính thư đó. Dòng đã đúng giữ nguyên.</div>' +
       '<button class="btn" data-dsvndoclaict="' + h(c.name) + '" style="margin:8px 0 0;min-height:44px">Đọc lại thư gốc</button>' : '') +
     '</div>';
@@ -1067,7 +1075,7 @@ function dsvnDong(d) {
     (d.ghi_chu_khop ? '<div style="font-size:12px;color:#667085;margin-top:2px">' + h(d.ghi_chu_khop) + '</div>' : '') +
     /* Codex #450: nối theo tiền chỉ là gợi ý; kế toán xem hoá đơn rồi bấm xác
        nhận thì dòng mới tính là đã nối. */
-    (d.trang_thai_khop === 'Nối theo tiền' && d.sales_invoice ? '<button class="btn gh" data-dsvnxn="' + h(d.name) +
+    (dsvnCoGhi() && d.trang_thai_khop === 'Nối theo tiền' && d.sales_invoice ? '<button class="btn gh" data-dsvnxn="' + h(d.name) +
       '" style="margin:6px 0 0;min-height:44px;width:100%">✓ Đúng hoá đơn ' + h(d.sales_invoice) + ', xác nhận nối</button>' : '') +
     (+d.soan_chi ? '<button class="btn gh" data-dsvnchithe="' + h(d.name) +
       '" style="margin:6px 0 0;min-height:44px;width:100%">Soạn chứng từ chi</button>' : '') + '</div>';
@@ -1163,7 +1171,7 @@ function dsvnKhoiHd() {
 
 async function dsvnNapKhoiHd(si) {
   var o = document.getElementById('dsvnKhoiHd');
-  if (!o || typeof coQuyenKeToan !== 'function' || !coQuyenKeToan()) return;
+  if (!o || typeof coQuyenKeToan !== 'function' || !dsvnCoGhi()) return;
   var ds;
   try { ds = await api('vagabond.doi_soat_vendor.cua_hoa_don', { si: si }); } catch (e) { return; }
   if (!ds || !ds.length) return;

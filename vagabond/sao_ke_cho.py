@@ -19,10 +19,11 @@ VAO, RA = "vao", "ra"
 TOI_DA_DONG = 200
 
 
-def tk_cong_ty():
+def tk_cong_ty(cong_ty=None):
 	from vagabond.tin_tai_chinh import _tk_cong_ty
 
-	return _tk_cong_ty()
+	tk = _tk_cong_ty()
+	return tk if cong_ty is None else tk & {r["name"] for r in bank_account_cong_ty(cong_ty, True)}
 
 
 def _moc_tao(gio):
@@ -32,7 +33,7 @@ def _moc_tao(gio):
 	return add_to_date(now_datetime(), hours=-cint(gio)) if cint(gio) > 0 else None
 
 
-def tien_vao(gio=0, tk=None):
+def tien_vao(gio=0, tk=None, cong_ty=None):
 	"""Khoản tiền vào tài khoản chính công ty chưa thuộc chứng từ nào, lớn trước.
 
 	Trả [{"ten","tien","ngay","mo_ta","tham_chieu","tk","con"}]. gio > 0: chỉ khoản đã
@@ -71,7 +72,7 @@ def tien_vao(gio=0, tk=None):
 	don = sorted(set().union(*[don_pancake_trong(g["mo_ta"]) for g in cty]))
 	don_co_bill = set()
 	if don:
-		for r in frappe.get_all("Sales Invoice", filters={"custom_pancake_display_id": ["in", don], "docstatus": ["<", 2]},
+		for r in frappe.get_all("Sales Invoice", filters={"custom_pancake_display_id": ["in", don], "docstatus": ["<", 2], **({"company": cong_ty} if cong_ty is not None else {})},
 				fields=["custom_pancake_display_id"], limit_page_length=0):
 			don_co_bill.add(str(r.custom_pancake_display_id))
 	return loc_tien_chua_gan(cty, co_chu or {}, don_co_bill)
@@ -105,25 +106,25 @@ def _quyen():
 	bt._kiem(bt.QUYEN_XEM, "xem sao kê chưa có chứng từ")
 
 
-def bank_account_cong_ty():
+def bank_account_cong_ty(cong_ty=None, chi_doc=False):
 	"""Mọi Bank Account của công ty (bảng này chứa cả tài khoản nhà cung cấp, khách).
 
 	MỘT chỗ đọc cho khối Sao kê ngân hàng của bút toán, màn Sao kê chưa có chứng từ và mẫu
 	Chuyển tiền giữa hai tài khoản ngân hàng. Ca bench thay hàm này bằng tài khoản của riêng ca
 	(Codex #654), nên không nơi nào được tự đọc bảng Bank Account theo is_company_account."""
-	return frappe.get_all("Bank Account", filters={"is_company_account": 1},
-		fields=["name", "account", "bank", "bank_account_no", "disabled", "company"],
+	return frappe.get_all("Bank Account", filters={"is_company_account": 1, **({"company": cong_ty} if cong_ty is not None else {})},
+		fields=(["name", "account", "bank", "disabled", "company"] if chi_doc else ["name", "account", "bank", "bank_account_no", "disabled", "company"]),
 		order_by="name", limit_page_length=0)
 
 
-def _nhan_tk():
+def _nhan_tk(cong_ty=None, chi_doc=False):
 	"""{Bank Account: (nhãn gọn, tài khoản sổ cái)} của tài khoản công ty."""
 	from vagabond import doi_soat_sepay as dss
 
-	nhan, chip, _ = dss.nhan_tai_khoan()
+	nhan, chip, _ = dss.nhan_tai_khoan(cong_ty, True) if chi_doc else dss.nhan_tai_khoan()
 	gon = {t["ma"]: t["nhan"] for t in chip}
 	ra = {}
-	for r in bank_account_cong_ty():
+	for r in (bank_account_cong_ty(cong_ty, True) if chi_doc else bank_account_cong_ty()):
 		ra[r["name"]] = (gon.get(r["name"]) or nhan.get(r["name"]) or "Tài khoản công ty", r.get("account") or "")
 	return ra
 
@@ -146,12 +147,12 @@ def tk_cho_doi_tac(cty):
 	return ra
 
 
-def cong_ty_cua_tk():
+def cong_ty_cua_tk(cong_ty=None):
 	"""{Bank Account công ty: công ty}."""
-	return {r["name"]: r.get("company") or "" for r in bank_account_cong_ty()}
+	return {r["name"]: r.get("company") or "" for r in (bank_account_cong_ty(cong_ty, True) if cong_ty is not None else bank_account_cong_ty())}
 
 
-def dong_cua(g, chieu, nhan=None, cty_tk=None, cho=None, bang_va=None):
+def dong_cua(g, chieu, nhan=None, cty_tk=None, cho=None, bang_va=None, chi_doc=False):
 	"""Một dòng của màn cho một khoản do tien_vao, tien_ra đọc: MỘT chỗ gọi tcc.dong_man, cho cả màn
 	và cửa duyệt (sao_ke_duyet đọc lại bút toán máy soạn ở đây, không tự tính lần hai).
 
@@ -163,7 +164,7 @@ def dong_cua(g, chieu, nhan=None, cty_tk=None, cho=None, bang_va=None):
 	if chieu == VAO and cty not in cho:
 		cho[cty] = tk_cho_doi_tac(cty)
 	if chieu == RA and ("no_the", cty) not in cho:
-		cho[("no_the", cty)] = no_the_cong_ty(cty)
+		cho[("no_the", cty)] = no_the_cong_ty(cty, chi_doc=True) if chi_doc else no_the_cong_ty(cty)
 	return tcc.dong_man(g, chieu, g["con"], nhan, cho.get(cty) if chieu == VAO else None, bang_va,
 		no_the=cho.get(("no_the", cty)) if chieu == RA else None)
 
@@ -208,7 +209,7 @@ def tk_phai_tra_the(cty):
 		return None
 
 
-def no_the_cong_ty(cty):
+def no_the_cong_ty(cty, chi_doc=False):
 	"""Số liệu để nhận khoản ngân hàng tự trừ nợ thẻ (v925): kỳ sao kê thẻ, tài khoản phải trả thẻ,
 	và các bút toán đã ghi Nợ tài khoản đó (kế toán ghi tay) để không soạn trùng."""
 	ky = ky_sao_ke_the(cty) if cty else []
@@ -219,25 +220,39 @@ def no_the_cong_ty(cty):
 		"""select je.name ma, je.posting_date ngay, sum(a.debit_in_account_currency) tien
 		from `tabJournal Entry Account` a join `tabJournal Entry` je on je.name = a.parent
 		where je.docstatus = 1 and a.account = %s and a.debit_in_account_currency > 0 and je.posting_date >= %s
-		group by je.name, je.posting_date""", (tk, tcc.MOC_NHAC), as_dict=True)
+		""" + ("and je.company=%s " if chi_doc else "") + "group by je.name, je.posting_date",
+		(tk, tcc.MOC_NHAC) + ((cty,) if chi_doc else ()), as_dict=True)
 	return {"ky": ky, "tk_the": tk, "nhan_the": frappe.db.get_value("Account", tk, "account_name") or tk,
 		"je": [{"ma": j.ma, "ngay": str(j.ngay), "tien": j.tien} for j in je]}
 
 
 @frappe.whitelist()
 def danh_sach(chieu="", nhom="", so_ngay=0, tu_khoa=""):
+	from vagabond.quyen_vao import kiem_doc_o
+	from vagabond import but_toan as bt
+
+	kiem_doc_o("SKCHO", _quyen)
+	ct = bt._cong_ty_doc()
+	return _doc_danh_sach(chieu, nhom, so_ngay, tu_khoa, cong_ty=ct, chi_doc=ct is not None)
+
+
+def _doc_danh_sach(chieu="", nhom="", so_ngay=0, tu_khoa="", cong_ty=None, chi_doc=False):
 	"""Màn "Sao kê chưa có chứng từ": đúng các khoản tin 08:00 nhắc, cộng khoản mới dưới 24 giờ."""
 	from vagabond import but_toan as bt
 
-	_quyen()
-	nhan = _nhan_tk()
-	cty_tk, cho = cong_ty_cua_tk(), {}
-	tk = tk_cong_ty()
+	nhan = _nhan_tk(cong_ty, True) if chi_doc else _nhan_tk()
+	cty_tk, cho = (cong_ty_cua_tk(cong_ty) if chi_doc else cong_ty_cua_tk()), {}
+	tk = tk_cong_ty(cong_ty) if chi_doc else tk_cong_ty()
 	# v839: khoản tiền vào mang mã đơn web DW ghi rõ "Đơn web DW-...". Codex #812: khoản vào tài
 	# khoản ảo (VAGABOND1 và tài khoản ảo điểm bán) KHÔNG vào màn này (tien_vao chỉ lấy tài khoản
 	# chính, các khoản đó đối chiếu theo đơn), nên không truyền bảng tài khoản ảo.
-	tho = [dong_cua(g, VAO, nhan, cty_tk, cho) for g in tien_vao(0, tk)] + \
-		[dong_cua(g, RA, nhan, cty_tk, cho) for g in tien_ra(0, tk)]
+	tho = ([dong_cua(g, VAO, nhan, cty_tk, cho) for g in tien_vao(0, tk)] + \
+		[dong_cua(g, RA, nhan, cty_tk, cho) for g in tien_ra(0, tk)]) if not chi_doc else []
+	if chi_doc:
+		tho = [dong_cua(g, VAO, nhan, cty_tk, cho, chi_doc=True) for g in tien_vao(0, tk, cong_ty)] + \
+			[dong_cua(g, RA, nhan, cty_tk, cho, chi_doc=True) for g in tien_ra(0, tk)]
+		for r in tho:
+			r.update(mo_ta="(nội dung chỉ Kế toán xem)", bank_account="", nguon_tien="")
 	from frappe.utils import nowdate
 
 	kq = tcc.loc_man(tho, chieu, nhom, so_ngay, tu_khoa, nowdate())
@@ -251,13 +266,25 @@ def danh_sach(chieu="", nhom="", so_ngay=0, tu_khoa=""):
 
 @frappe.whitelist()
 def but_toan_cho(giao_dich):
+	from vagabond.quyen_vao import kiem_doc_o
+	from vagabond import but_toan as bt, ncc
+
+	kiem_doc_o("SKCHO", lambda: bt._kiem(bt.QUYEN_LAP, "gắn sao kê cho bút toán"))
+	ct = None if bt.QUYEN_LAP & set(frappe.get_roles()) else ncc._cong_ty_doc()
+	return _doc_but_toan_cho(giao_dich, cong_ty=ct, chi_doc=ct is not None)
+
+
+def _doc_but_toan_cho(giao_dich, cong_ty=None, chi_doc=False):
 	"""Các bút toán đã ghi sổ còn phía ngân hàng chưa gắn, cùng tài khoản và cùng chiều tiền với
 	dòng sao kê này. Bút toán cần đúng số tiền còn lại của dòng đứng trước."""
 	from vagabond import bo_sao_ke_db as bs
-	from vagabond import but_toan as bt
 	from vagabond import but_toan_sao_ke as bsk
 
-	bt._kiem(bt.QUYEN_LAP, "gắn sao kê cho bút toán")
+	if chi_doc:
+		tks = tk_cong_ty(cong_ty)
+		gd = tien_vao(0, tks, cong_ty) + tien_ra(0, tks)
+		if giao_dich not in {r["ten"] for r in gd}:
+			frappe.throw("Bạn chưa được đọc dòng sao kê này.", frappe.PermissionError)
 	g = frappe.get_doc("Bank Transaction", giao_dich)
 	tk = frappe.db.get_value("Bank Account", g.bank_account, "account")
 	chieu = VAO if flt(g.deposit) > 0 else RA
@@ -270,10 +297,11 @@ def but_toan_cho(giao_dich):
 	ten = frappe.db.sql_list("""select distinct a.parent from `tabJournal Entry Account` a
 		join `tabJournal Entry` j on j.name = a.parent
 		where a.account = %s and j.docstatus = 1 and j.posting_date >= %s
-		order by j.posting_date desc, j.name desc""", (tk, tcc.MOC_NHAC))
+		""" + ("and j.company=%s " if chi_doc else "") + "order by j.posting_date desc, j.name desc",
+		(tk, tcc.MOC_NHAC) + ((cong_ty,) if chi_doc else ()))
 	rows = []
 	if ten:
-		tk_nh = {tk: (bsk._tk_ngan_hang().get(tk) or {})}
+		tk_nh = {tk: ((bsk._tk_ngan_hang(cong_ty, True) if chi_doc else bsk._tk_ngan_hang()).get(tk) or {})}
 		dong, lk = {}, {}
 		# Từng dòng, không gộp trong SQL: phia_ngan_hang cộng trị tuyệt đối từng dòng như lõi.
 		for r in frappe.db.sql("""select parent, account, debit_in_account_currency as no,
@@ -281,16 +309,16 @@ def but_toan_cho(giao_dich):
 			where parenttype = 'Journal Entry' and parent in %(ten)s and account = %(tk)s
 			order by parent, idx""", {"ten": tuple(ten), "tk": tk}, as_dict=True):
 			dong.setdefault(r["parent"], []).append({"tk": r["account"], "no": r["no"], "co": r["co"]})
-		for x in bsk._lien_ket(ten):
+		for x in (bsk._lien_ket(ten, cong_ty) if chi_doc else bsk._lien_ket(ten)):
 			lk.setdefault(x["je"], []).append(x)
-		for j in frappe.get_all("Journal Entry", filters={"name": ["in", ten]},
+		for j in frappe.get_all("Journal Entry", filters={"name": ["in", ten], **({"company": cong_ty} if chi_doc else {})},
 				fields=["name", "posting_date", "user_remark", "title", "vgb_cap_ung_bt", bs.O_BO], limit_page_length=0):
 			if j.get("vgb_cap_ung_bt") or j.get(bs.O_BO):
 				continue
 			for p in bsk.gop_da_gan(bsk.phia_ngan_hang(dong.get(j["name"]) or [], tk_nh), lk.get(j["name"]) or [], True):
 				if p["tk"] == tk and p["chieu"] == chieu and p["trang_thai"] in (bsk.CHUA, bsk.MOT_PHAN):
 					rows.append({"ma": j["name"], "ngay": str(j["posting_date"]), "con": p["con"],
-						"dien_giai": j.get("user_remark") or j.get("title") or j["name"],
+						"dien_giai": j["name"] if chi_doc else (j.get("user_remark") or j.get("title") or j["name"]),
 						"dung_tien": 1 if abs(p["con"] - con) < 0.5 else 0})
 	rows.sort(key=lambda r: (-r["dung_tien"], abs((bsk._ngay(r["ngay"]) - bsk._ngay(g.date)).days) if bsk._ngay(r["ngay"]) and bsk._ngay(g.date) else 9999, r["ma"]))
 	return {"rows": rows[:60], "con": con, "tk": tk, "con_nua": max(0, len(rows) - 60)}

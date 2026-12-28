@@ -8,6 +8,7 @@ Ca bench: kiem_that/thu_ma_ngung_ke_hoach_1133.py.
 """
 
 from unittest import mock
+import importlib
 
 from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
 
@@ -55,7 +56,7 @@ def _chay(dong, tat, anh_xa, mon):
 		return [_fr._dict(dict(mon[m], name=m, default_bom=mon[m]["bom"])) for m in filters["name"][1] if m in mon]
 	with mock.patch.object(_fr, "get_all", get_all), \
 			mock.patch.object(_fr.db, "get_value", lambda dt, f, c="name", *a, **k: f.get("name") if isinstance(f, dict) else None), \
-			mock.patch("vagabond.vagabond.doctype.anh_xa_ma_si.anh_xa_ma_si.bang_anh_xa", lambda: anh_xa):
+			mock.patch.object(importlib.import_module("vagabond.vagabond.doctype.anh_xa_ma_si.anh_xa_ma_si"), "bang_anh_xa", lambda: anh_xa):
 		ghi = kh._sua_ma_ngung(doc)
 	return doc, ghi
 

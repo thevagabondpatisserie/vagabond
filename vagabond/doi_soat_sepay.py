@@ -435,18 +435,19 @@ def chu_cua_giao_dich(ds_gd, bo_qua_loai=None, bo_qua_phieu=None, bo_qua_hoa_don
 	return ra
 
 
-def nhan_tai_khoan():
+def nhan_tai_khoan(cong_ty=None, chi_doc=False):
 	"""Một lượt đọc nhãn; chip chỉ lấy tài khoản có trong bản đồ SePay."""
 	from vagabond.sepay import _ban_do
 	mapped = set((_ban_do() or {}).values())
 	nhan, chip = {}, []
-	for r in frappe.get_all("Bank Account", fields=["name", "bank", "bank_account_no", "disabled"], limit_page_length=0):
+	for r in frappe.get_all("Bank Account", **({"filters": {"company": cong_ty}} if cong_ty is not None else {}),
+		fields=(["name", "bank", "disabled"] if chi_doc else ["name", "bank", "bank_account_no", "disabled"]), limit_page_length=0):
 		duoi = re.sub(r"[^0-9]", "", r.get("bank_account_no") or "")[-4:]
 		chu = (r.get("bank") or "Ngân hàng chưa khai") + (" · " + duoi if duoi else " · chưa có số tài khoản")
 		# Giữ nhãn cho sao kê lịch sử; chỉ mapping quyết định tài khoản được chọn.
-		nhan[r["name"]] = chu
+		nhan[r["name"]] = (r.get("bank") or "Ngân hàng") if chi_doc else chu
 		if r["name"] in mapped and not r.get("disabled"):
-			chip.append({"ma": r["name"], "nhan": nhan_gon_ngan_hang(r.get("bank"), r.get("bank_account_no")), "ten_day_du": r.get("bank") or "Ngân hàng chưa khai"})
+			chip.append({"ma": r["name"], "nhan": (r.get("bank") or "Ngân hàng") if chi_doc else nhan_gon_ngan_hang(r.get("bank"), r.get("bank_account_no")), "ten_day_du": r.get("bank") or "Ngân hàng chưa khai"})
 	return nhan, chip, []
 
 

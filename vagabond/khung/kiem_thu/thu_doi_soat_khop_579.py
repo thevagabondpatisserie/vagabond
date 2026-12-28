@@ -351,8 +351,8 @@ def _():
 	for ham, can in (("_dk_hd", '"s.company=%(ct)s"'),
 			("_vao_tien_ve", '{"company": nguon.company}'), ("chon_tien_ve", "_chan_cong_ty("),
 			("bo_chon_tien_ve", "_chan_cong_ty("), ("ung_vien_tien_ve", "_chan_cong_ty(n.company)"), ("_noi_chuyen", '"company": nguon.company'),
-			("_ky_the", '"company": nguon.company'), ("_tong_hop", "company=%%s"), ("ds", '"company": ["in", ct]'),
-			("chi_tiet", "_chan_cong_ty(n.company)"), ("suc_khoe", "company in %%(ct)s"), ("cua_hoa_don", '"company": ["in", _cong_ty_xem()]'),
+			("_ky_the", '"company": nguon.company'), ("_tong_hop", "company=%%s"), ("_doc_ds", '"company": ["in", ct]'),
+			("_doc_chi_tiet", "_chan_cong_ty(n.company)"), ("_doc_suc_khoe", "company in %%(ct)s"), ("cua_hoa_don", '"company": ["in", _cong_ty_xem()]'),
 			("doi_chieu_lai", "_chan_cong_ty("), ("nhan", "cong_ty = _cong_ty_nhan(cong_ty)"),
 			("xem_truoc", "cong_ty = _cong_ty_nhan(cong_ty)")):
 		than = inspect.getsource(getattr(V, ham))
@@ -592,8 +592,12 @@ def _():
 		dung("%s bỏ qua dòng Đã thay" % ham, can in inspect.getsource(getattr(V, ham)))
 	# Mọi truy vấn bảng dòng không theo nguồn đều phải có điều kiện Đã thay.
 	src = inspect.getsource(V)
-	import re
-	theo = [m.group(0) for m in re.finditer(r"get_all\(DT_DONG, filters=\{[^}]*\}", src)]
+	import ast
+	# Lấy trọn dict điều kiện, kể cả nhánh ** có dict lồng bên trong.
+	theo = [ast.get_source_segment(src, k.value) for n in ast.walk(ast.parse(src))
+		if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "get_all"
+		and n.args and isinstance(n.args[0], ast.Name) and n.args[0].id == "DT_DONG"
+		for k in n.keywords if k.arg == "filters" and isinstance(k.value, ast.Dict)]
 	ngoai = [x for x in theo if '"nguon": name' not in x and '"nguon": nguon.name' not in x and "khoa" not in x
 		and "DA_THAY" not in x and "GIU_HOA_DON" not in x and "filters=f" not in x]
 	la("không còn truy vấn dòng nào quên Đã thay", ngoai, [])

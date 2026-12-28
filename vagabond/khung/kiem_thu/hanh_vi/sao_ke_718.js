@@ -58,6 +58,7 @@ function dungMoi() {
   that.window = that;
   require('./loc_gon_that.js')(that);
   vm.runInNewContext(HAM, that, { filename: 'ham-nen.js' });
+  require('./quyen_o_that.cjs')(that);
   vm.runInNewContext(KT, that, { filename: '21-ke-toan-khac.js' });
   vm.runInNewContext(KS, that, { filename: '23-khop-sepay.js' });
   that.hoiCo = function (td, nd, nut) { that._hoi = [td, nd, nut]; return Promise.resolve(that._dongY !== false); };

@@ -142,6 +142,7 @@ function appMoi(canh) {
     'async function scrHome() { frame(APPNAME, "<div></div>"); }',
   ].join('\n'), Object.assign(g, { __tin: tin, __mc: mc, __canh: canh }));
   vm.runInContext(doc('01-khung-app.js'), g);
+  require('./quyen_o_that.cjs')(g);
   vm.runInContext(doc('15-khuon-danh-sach.js'), g);
   vm.runInContext(doc('52-doi-soat-vendor.js'), g);
   vm.runInContext('S.roles = ["Accounts User"];', g);
