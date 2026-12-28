@@ -82,12 +82,46 @@ def _():
 	la("phiếu không mã ngừng: giữ nguyên, không câu báo", (len(doc2.po_items), kh.cau_ma_ngung(ghi2)), (1, ""))
 
 
+@ca("v1133 nạp dòng phiếu yêu cầu: chi tiết món rỗng của mã đã tắt (dict thường) thành frappe._dict, không nổ khi dòng thiếu mô tả; hàm gốc được trả lại")
+def _():
+	import sys
+	import types
+	goc = lambda ma, throw=False: {} if ma == "TAT" else {"description": "Bánh", "stock_uom": "Cái"}
+	mod = types.ModuleType("pp")
+	mod.get_item_details = goc
+	ten = "erpnext.manufacturing.doctype.production_plan.production_plan"
+	ve = []
+
+	class P:
+		def get_items(self):
+			for ma in ("THUONG", "TAT"):
+				r = mod.get_item_details(ma, throw=False)
+				# frappe._dict thật đọc ô thiếu ra None (bản giả ném lỗi), nên chốt kiểu.
+				ve.append((isinstance(r, _fr._dict), r.get("description")))
+	cu = {k: sys.modules.get(k) for k in ("erpnext", "erpnext.manufacturing", "erpnext.manufacturing.doctype",
+		"erpnext.manufacturing.doctype.production_plan", ten)}
+	try:
+		for k in cu:
+			sys.modules[k] = types.ModuleType(k)
+		sys.modules[ten] = mod
+		sys.modules["erpnext.manufacturing.doctype.production_plan"].production_plan = mod
+		kh._nap_dong_yc(P())
+	finally:
+		for k, v in cu.items():
+			if v is None:
+				sys.modules.pop(k, None)
+			else:
+				sys.modules[k] = v
+	la("cả hai là frappe._dict, mã tắt mô tả rỗng", ve, [(True, "Bánh"), (True, None)])
+	dung("trả lại hàm gốc", mod.get_item_details is goc)
+
+
 @ca("v1133 lập kế hoạch dùng bước sửa mã ngừng ngay sau khi ERPNext nạp dòng, trước khi nổ bán thành phẩm; câu trả lời và phiếu có câu báo")
 def _():
 	src = open(kh.__file__, encoding="utf-8").read()
 	than = src.split("def _dung_phieu")[1].split("\ndef ")[0]
 	dung("sửa ngay sau get_items, trước get_sub_assembly_items",
-		than.index("doc.get_items()") < than.index("_sua_ma_ngung(doc)") < than.index("get_sub_assembly_items"))
+		than.index("_nap_dong_yc(doc)") < than.index("_sua_ma_ngung(doc)") < than.index("get_sub_assembly_items"))
 	lap = src.split("def lap(")[1].split("\ndef ")[0]
 	dung("câu trả lời có ma_ngung", '"ma_ngung": ma_ngung' in lap and "add_comment" in lap)
 

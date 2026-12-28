@@ -587,7 +587,7 @@ def _dung_phieu(ngay, ds_ycsx, cong_ty):
 			"material_request_date": frappe.db.get_value(
 				"Material Request", ten, "transaction_date"),
 		})
-	doc.get_items()
+	_nap_dong_yc(doc)
 	# v1133: một mã đã ngừng trên phiếu yêu cầu cũ làm hỏng cả phiếu kế hoạch (sau khi gộp mã sỉ).
 	doc.flags.vgb_ma_ngung = _sua_ma_ngung(doc)
 	# Ngày bắt đầu dự kiến của từng dòng là ngày bếp làm, không phải hôm nay.
@@ -600,6 +600,25 @@ def _dung_phieu(ngay, ds_ycsx, cong_ty):
 	# Mot dong thua o day la ca phieu khong luu duoc.
 	doc.set("prod_plan_references", [])
 	return doc
+
+
+def _nap_dong_yc(doc):
+	"""`get_items()` của ERPNext, chịu được mã đã ngừng trên phiếu yêu cầu cũ.
+
+	add_items hỏi chi tiết món bằng get_item_details(throw=False); mã đã tắt thì hàm đó trả dict rỗng
+	thường, dòng phiếu yêu cầu không có mô tả là nổ AttributeError trước cả khi lưu (bench v1133). Bọc
+	thành frappe._dict để dòng đó vẫn vào bảng với đơn vị tính trống, rồi _sua_ma_ngung xử lý."""
+	from erpnext.manufacturing.doctype.production_plan import production_plan as pp
+
+	goc = pp.get_item_details
+
+	def chi_tiet(*a, **k):
+		return frappe._dict(goc(*a, **k) or {})
+	pp.get_item_details = chi_tiet
+	try:
+		doc.get_items()
+	finally:
+		pp.get_item_details = goc
 
 
 def chon_ma_thay(ma_ngung, anh_xa, mon_moi):
