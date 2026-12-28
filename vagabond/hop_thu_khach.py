@@ -692,12 +692,13 @@ def _tin_khach_cuoi(ht):
 	return r[0].name if r else ""
 
 
-def gui_trong_khoa(ht, chu, nguon, nguoi, khoa_gui, du_thao=None, tin_khach_cuoi=None, goi=None):
+def gui_trong_khoa(ht, chu, nguon, nguoi, khoa_gui, du_thao=None, tin_khach_cuoi=None, goi=None, ban_goi_y=None):
 	"""Gửi một tin. Khoá hội thoại, ghi dòng Đang gửi và commit TRƯỚC khi gọi
 	kênh: bấm hai lần (cùng khoa_gui) thì lần sau trả dòng đã có, không gửi lại.
 	tin_khach_cuoi (trợ lý tự gửi): tin khách mà câu soạn trả lời; khách đã nhắn
 	thêm thì KHÔNG gửi, câu soạn nằm lại chờ Sales (Codex #671).
 	goi (v764 thẻ món, v1093 tệp): {"loai", "msg", "the", "tep"} một tin đúng khuôn kênh; chu là chữ lưu sổ của tin đó.
+	ban_goi_y (v1131): câu Gợi ý cho Sales mà Sales chèn rồi gửi; ghi vào ban_tro_ly để học chỗ Sales sửa.
 	Trả dict {ok, tin, loi, chua_ro, bo_qua}."""
 	frappe.db.sql("select name from `tab%s` where name = %%s for update" % DT_HT, ht)
 	h = frappe.db.get_value(DT_HT, ht, "*", as_dict=True)
@@ -756,7 +757,8 @@ def gui_trong_khoa(ht, chu, nguon, nguoi, khoa_gui, du_thao=None, tin_khach_cuoi
 		d = frappe.get_doc({"doctype": DT_TIN, "hoi_thoai": ht, "chieu": "Ra", "loai": (goi or {}).get("loai") or "Chữ",
 			"noi_dung": chu, "ma_tin": "gui:" + secrets.token_hex(10), "luc": bay_gio, "nguon": nguon, "nguoi": nguoi,
 			"trang_thai": "Đang gửi", "khoa_gui": khoa_gui or "", "tep": (goi or {}).get("tep") or "",
-			"the_mon": json.dumps((goi or {}).get("the"), ensure_ascii=False) if (goi or {}).get("the") else ""})
+			"the_mon": json.dumps((goi or {}).get("the"), ensure_ascii=False) if (goi or {}).get("the") else "",
+			"ban_tro_ly": ban_goi_y or ""})
 		d.insert(ignore_permissions=True)
 	frappe.db.commit()
 	try:
@@ -799,18 +801,25 @@ def _tinh_du_thao(ht):
 
 @frappe.whitelist(methods=["POST"])
 @chat_rieng.kin
-def gui(ht=None, noi_dung=None, khoa_gui=None, du_thao=None):
-	"""Sales gửi tin (hoặc gửi câu trợ lý soạn, có thể đã sửa)."""
+def gui(ht=None, noi_dung=None, khoa_gui=None, du_thao=None, goi_y=None):
+	"""Sales gửi tin (hoặc gửi câu trợ lý soạn, có thể đã sửa).
+	goi_y=1 (v1131): ô soạn có câu "hỏi phần còn thiếu" Sales chèn từ Gợi ý cho Sales. Máy chủ lấy câu gốc từ
+	gợi ý đang lưu trên hội thoại (không tin chữ máy khách gửi lên) và ghi làm bản gốc để học chỗ Sales sửa."""
 	ht = str(ht or "")
 	_kiem(ht)
 	du_thao = str(du_thao or "") or None
 	chat_rieng.kiem_tin(du_thao)
+	ban_goi_y = ""
+	if cint(goi_y) and not du_thao:
+		from vagabond import tro_ly_tu_lieu_thuan as TLT
+
+		ban_goi_y = TLT.cau_goi_y_goc(frappe.db.get_value(DT_HT, ht, "goi_y"), noi_dung)
 	from vagabond import gop_kenh
 
 	luc = now_datetime()
 	mon = _mon_kem(du_thao)
 	kq = gui_trong_khoa(ht, noi_dung, "Trợ lý" if du_thao else "Sales", frappe.session.user,
-		str(khoa_gui or "")[:60], du_thao)
+		str(khoa_gui or "")[:60], du_thao, ban_goi_y=ban_goi_y or None)
 	if not kq["ok"]:
 		frappe.throw(kq["loi"] or "Kênh chưa nhận tin.", title="Chưa gửi được")
 	gop_kenh.da_tra_loi(ht, luc)

@@ -4085,6 +4085,8 @@ Từ khoá: duyệt câu mẫu, rút câu mẫu, hội thoại cũ, chủ đề 
 3. Lần đầu bấm [[Rút câu mẫu từ hội thoại cũ]]: máy lấy tối đa 200 câu Sales trả lời, chia đều theo loại chat (cả khách hỏi rồi im, khiếu nại).
 4. Bảng trên cùng: 14 ngày Sales gửi nguyên văn, sửa, bỏ câu trợ lý theo chủ đề. Chủ đề có nhãn Nên mở thì bật công tắc để trợ lý tự gửi ở Duyệt tin quan trọng.
 
+5. Sales chèn câu từ bong bóng Gợi ý cho Sales, sửa rồi gửi: mỗi đêm máy đưa câu đã sửa vào chip Chờ duyệt (nguồn Sales sửa).
+
 **Lưu ý**
 - Chỉ câu đã duyệt mới vào tư liệu trợ lý.
 - Thanh toán, hỏi đơn đã đặt luôn chờ Sales duyệt.

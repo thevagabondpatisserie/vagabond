@@ -32456,7 +32456,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1152';
+var APPVER = '1153';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -113612,7 +113612,7 @@ function htkVeSoan(el, ht, o) {
   var m = el.hkM, x = m.ht;
   var soan = el.querySelector('.hk-soan');
   var cu = soan.querySelector('textarea');
-  var giu = cu ? { v: cu.value, dt: cu.hkDuThao } : null;
+  var giu = cu ? { v: cu.value, dt: cu.hkDuThao, gy: cu.hkGoiY } : null;
   var nhac = '';
   var mo = m.cua_so.mo && m.gui_bat;
   if (!m.gui_bat) nhac = '<div class="nhac">Kênh ' + h(HTK_TEN_KENH[x.kenh]) + ' chưa bật gửi trong hệ thống. Trả lời khách trên Pancake.</div>';
@@ -113647,10 +113647,10 @@ function htkVeSoan(el, ht, o) {
     b.onclick = function () { HTK_TAY = { ht: b.dataset.qua, moc: htkMocKhach(el.hkM) }; return htkDoiKenh(el, b.dataset.qua, o); };
   });
   var ta = soan.querySelector('textarea');
-  if (giu) { if (ta.value !== giu.v) ta.value = giu.v; ta.hkDuThao = giu.dt; if (giu.dt) soan.querySelector('.hk-sua').style.display = 'flex'; htkCaoTa(ta); }
+  if (giu) { if (ta.value !== giu.v) ta.value = giu.v; ta.hkDuThao = giu.dt; ta.hkGoiY = giu.gy || 0; if (giu.dt) soan.querySelector('.hk-sua').style.display = 'flex'; htkCaoTa(ta); }
   var cn = rong ? htkCauNhanh(soan.querySelector('.hk-cnw'), ta, m.cau_mau || []) : null;
   ta.oninput = function () { htkCaoTa(ta); if (cn) cn.ve(); };
-  soan.querySelector('[data-bosua]').onclick = function () { ta.value = ''; ta.hkDuThao = null; soan.querySelector('.hk-sua').style.display = 'none'; htkCaoTa(ta); };
+  soan.querySelector('[data-bosua]').onclick = function () { ta.value = ''; ta.hkDuThao = null; ta.hkGoiY = 0; soan.querySelector('.hk-sua').style.display = 'none'; htkCaoTa(ta); };
   var nGui = soan.querySelector('[data-gui]');
   function guiHet() {
     var tep = htkTepCho(ht).length;
@@ -113877,7 +113877,8 @@ function htkLamViec(el, ht, o, v) {
   if (v.ma === 'mo_tao_don') return o.khach(1);
   if (v.ma === 'lap_lai') return htkLapLai(el, ht, o);
   if (v.ma === 'gui_mon') return htkGuiMon(el, ht, o, mo, v.tim || '');
-  if (v.ma === 'hoi_thieu') { if (ta) htkChen(ta, v.cau || ''); return; }
+  /* v1131: đánh dấu ô soạn có câu từ Gợi ý; gửi đi thì máy chủ ghi câu gốc để học chỗ Sales sửa. */
+  if (v.ma === 'hoi_thieu') { if (ta) { htkChen(ta, v.cau || ''); if (!ta.disabled) ta.hkGoiY = 1; } return; }
   if (v.ma === 'cau_mau') {
     var c = (m.cau_mau || []).filter(function (x) { return x.ten === v.ten; })[0];
     if (!c) { toast('Câu mẫu này không còn trong Sổ tay Sales.'); return; }
@@ -114231,10 +114232,10 @@ function htkGui(el, ht, o, chu, duThao) {
   if (duThao && htkCho(ht).some(function (x) { return x.dt === duThao; })) return Promise.resolve();
   var ta = el.querySelector('.hk-soan textarea'), tuO = ta && ta.value.trim() === chu;
   /* Khoá gửi đi theo tin tới khi gửi xong: Gửi lại sau lỗi mạng không ra hai tin. */
-  var x = { khoa: htkKhoa(), chu: chu, dt: duThao || '', luc: htkBayGio(), truoc: htkChoTruoc(el), loi: '' };
+  var x = { khoa: htkKhoa(), chu: chu, dt: duThao || '', luc: htkBayGio(), truoc: htkChoTruoc(el), loi: '', gy: !duThao && tuO && ta.hkGoiY ? 1 : 0 };
   htkCho(ht).push(x);
   if (tuO) {
-    ta.value = ''; ta.hkDuThao = null; htkCaoTa(ta);
+    ta.value = ''; ta.hkDuThao = null; ta.hkGoiY = 0; htkCaoTa(ta);
     var s = el.querySelector('.hk-sua'); if (s && s.style) s.style.display = 'none';
   }
   htkChoVe(ht, 1);
@@ -114248,7 +114249,7 @@ function htkBayGio() {
 function htkGuiDi(ht, o, x) {
   var noi = (HTK_CHO_NOI[ht] || Promise.resolve()).then(async function () {
     var r;
-    try { r = await api(HTK_M + 'gui', { ht: ht, noi_dung: x.chu, khoa_gui: x.khoa, du_thao: x.dt }); }
+    try { r = await api(HTK_M + 'gui', { ht: ht, noi_dung: x.chu, khoa_gui: x.khoa, du_thao: x.dt, goi_y: x.gy ? 1 : '' }); }
     catch (e) {
       x.loi = htkLoi(e);
       toast('Tin chưa gửi được: ' + x.loi, 5000);
