@@ -267,3 +267,19 @@ def _():
 		la("giữ nguyên", (q.ap(dict(o, status=1), None, "D1")[1], len(da_xet)), ([], 0))
 		q.ap(dict(o, status=6), None, "D1")
 		la("huỷ thì xét", len(da_xet), 1)
+
+
+@ca("v1161 ghi lượt nhận cả chứng từ chương trình (bản vá) lẫn chương trình đã đọc")
+def _():
+	class ChungTu:
+		"""Như Document của Frappe: có .get, không đọc được bằng ngoặc vuông."""
+		def get(self, o):
+			return {"name": "KM1", "ten": "Tặng khăn"}[o]
+
+	ghi, sql = [], []
+	dong = types.SimpleNamespace(name="L1", insert=lambda **k: dong)
+	gia = types.SimpleNamespace(session=types.SimpleNamespace(user="u"), get_doc=lambda d: ghi.append((d["ctkm"], d["ten_ctkm"])) or dong,
+		db=types.SimpleNamespace(sql=lambda c, v: sql.append(v)))
+	with patch.object(q, "frappe", gia), patch.object(q, "getdate", lambda x: x):
+		la("lượt", [q.ghi_luot(k, "D1", "Website", "", "", 1, luc="2026-12-28") for k in (ChungTu(), {"name": "KM1", "ten": "Tặng khăn"})], ["L1", "L1"])
+	la("đúng chương trình, đếm đúng chỗ", (ghi, sql), ([("KM1", "Tặng khăn")] * 2, [("KM1",)] * 2))

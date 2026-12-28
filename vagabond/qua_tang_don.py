@@ -221,11 +221,12 @@ def da_ghi_so(don):
 
 
 def ghi_luot(km, don, kenh, sdt, khach, tien, luc=None):
+	"""km: chương trình đã đọc (dict) hoặc chứng từ Vagabond CTKM (bản vá), nên chỉ đọc bằng .get."""
 	luc = luc or now_datetime()
-	d = frappe.get_doc({"doctype": LUOT, "ngay": str(getdate(luc)), "luc": luc, "loai": "CTKM", "ctkm": km["name"], "ten_ctkm": km.get("ten"),
+	d = frappe.get_doc({"doctype": LUOT, "ngay": str(getdate(luc)), "luc": luc, "loai": "CTKM", "ctkm": km.get("name"), "ten_ctkm": km.get("ten"),
 		"tien_giam": tien, "thu_ngan": frappe.session.user, "kenh": kenh, "khach": str(khach or "")[:140], "sdt": sdt,
 		"cach_duyet": "Máy tự thêm", "don": don or "", "ghi_chu": "Quà kèm đơn đặt"}).insert(ignore_permissions=True)
-	frappe.db.sql("update `tab%s` set da_dung = ifnull(da_dung, 0) + 1 where name = %%s" % KM, (km["name"],))
+	frappe.db.sql("update `tab%s` set da_dung = ifnull(da_dung, 0) + 1 where name = %%s" % KM, (km.get("name"),))
 	return d.name
 
 
