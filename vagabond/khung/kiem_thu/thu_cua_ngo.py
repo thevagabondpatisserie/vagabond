@@ -43,6 +43,8 @@ CUA_NGO = {
 	# v684: phí giao theo địa chỉ của trang đặt bánh (chốt danh sách cửa ngõ của mô đun).
 	"giao_hang.py": ["phi_giao"],
 	# v930: trang theo dõi giao hàng cho khách (trang_thai cho khách vãng lai, có giới hạn lượt).
+	# Xác nhận trước khi giao: tra_loi cho khách vãng lai (mã ngẫu nhiên, có giới hạn lượt), da_sap_xep kiểm vai Sales.
+	"hoi_truoc_giao.py": ["da_sap_xep", "tra_loi"],
 	"theo_doi_giao.py": ["bao_vi_tri", "bat_dau_giao", "lay_link", "trang_thai"],
 	# v716 IndexNow cho Bing: hai nút ở Cài đặt Vagabond, máy chủ kiểm vai Quản trị hệ thống.
 	"indexnow.py": ["gui_toan_bo", "tao_khoa_moi"],

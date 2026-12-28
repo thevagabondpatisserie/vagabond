@@ -472,3 +472,9 @@
 - Nguyên văn: "Cả đơn o2o hay đơn gì nó cũng có mã đơn riêng của nó thì phải ghi vào trong đơn khi đổ về màn quản lý hết chứ để có thể tra cứu, tìm kiếm", "khách nói chuyện bằng mã đơn web chứ đâu có biết cái mã đơn VGB nội bộ".
 - Nguồn đơn mới phải ghi mã của mình vào `r["ma_goc"]` ở `so_don`; chip dựng ở một nơi `so_don_thuan.ma_nguon`. Tìm ngoài khoảng ngày đi qua `tim_ma_don.tim`, nguồn mới thì thêm một phép đọc ở đó.
 - Trên thẻ đơn, bánh đứng trước phụ thu, dĩa, nĩa, cả chữ lẫn ảnh (`so_don_thuan.banh_truoc`, 28/12/2026 09:36).
+
+## Người nhận bánh không thấy giá; xác nhận trước khi giao (anh Việt 28/12/2026, v1142)
+- Nguyên văn: "nhớ là không có giá tiền em nhé vì người nhận nhiều khi là người được tặng". Link, tin, trang gửi người nhận không có giá, tổng tiền, mã QR hay nút thanh toán. Dùng trang theo dõi giao hàng (`theo_doi_giao_thuan.link`), không dùng trang đơn hàng.
+- Máy nhắn người đặt; người nhận là người khác thì chỉ dặn người đặt chuyển link, không nhắn thẳng.
+- Câu trả lời gắn với đúng ngày, khung giờ, địa chỉ (`hoi_truoc_giao_thuan.dau`); đơn đổi thì hỏi lại. Yêu cầu đổi giữ tới khi Sales bấm Đã sắp xếp. Chỉ nhắc, không chặn phân công hay giao hàng.
+- Trạng thái cho mọi màn tính ở một nơi `hoi_truoc_giao_thuan.kem_xn`. Ca chốt `thu_hoi_truoc_giao_1142` (khung và bench).

@@ -334,6 +334,9 @@ def dung():
 	from vagabond import tin_xac_nhan_don
 
 	_dung_nhom(tin_xac_nhan_don.TRUONG_MOI, "tin_xac_nhan_don")
+	from vagabond import hoi_truoc_giao_thuan
+
+	_dung_nhom(hoi_truoc_giao_thuan.TRUONG_MOI, "hoi_truoc_giao_thuan")
 	# v801: quầy thu hộ tiền đơn đặt bánh web cho Sales (ô trên Don Web neo sau
 	# ô lý do của nhóm tin_xac_nhan_don nên phải đứng sau nhóm đó).
 	from vagabond import thu_ho_quay

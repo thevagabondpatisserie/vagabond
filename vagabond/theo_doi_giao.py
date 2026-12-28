@@ -26,6 +26,7 @@ import frappe
 from frappe.rate_limiter import rate_limit
 from frappe.utils import flt, get_datetime, now_datetime
 
+from vagabond import hoi_truoc_giao_thuan as H
 from vagabond import theo_doi_giao_thuan as T
 
 DT = "Van Don"
@@ -33,7 +34,7 @@ KHOA_VI_TRI = "vgb_vi_tri_giao"
 GIAY_GIU_VI_TRI = 30 * 60
 TRUONG = ["name", "trang_thai", "kenh", "ma_don", "ngay_giao", "gio_giao", "gio_du_kien", "dia_chi",
 	"lat", "lng", "roi_bep_luc", "giao_luc", "anh_giao", "tracking_url", "creation", "shipper",
-	"ma_theo_doi", "thu_tu"]
+	"ma_theo_doi", "thu_tu", "tag_gio", "booking_id", "la_dieu_chuyen", "diem_pickup", "don_si", "cach_nhan"] + list(H.O_DOC)
 
 
 # ---------------------------------------------------------------- mã và link
@@ -224,7 +225,10 @@ def du_lieu(ma):
 			ke_tiep = T.la_diem_ke_tiep(vd.name, _dang_cho(vd.shipper))
 			if ke_tiep:
 				vi_tri = _vi_tri(vd.shipper)
-	return T.dung_trang(dict(vd), [dict(m) for m in mon], now_datetime(), ten, vi_tri, ke_tiep)
+	d = T.dung_trang(dict(vd), [dict(m) for m in mon], now_datetime(), ten, vi_tri, ke_tiep)
+	if not d.get("het_han"):
+		d["xn"] = H.khoi_trang(vd, now_datetime())
+	return d
 
 
 @frappe.whitelist(allow_guest=True)

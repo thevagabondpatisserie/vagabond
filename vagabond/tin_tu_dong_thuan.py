@@ -66,6 +66,11 @@ MAU = (
 		"Tự gửi khi tiền chuyển khoản về khớp đơn lên từ chat.",
 		"tu_dong", 0, (), ("[Mã đơn]", "[Số tiền]", "[Giờ nhận]", "[Ngày nhận]"),
 		"The Vagabond đã nhận [Số tiền] đ thanh toán cho đơn hàng [Mã đơn]. Đơn hàng sẽ được chuẩn bị theo lịch hẹn [Giờ nhận] ngày [Ngày nhận]. Trân trọng cảm ơn [anh/chị]."),
+	# Anh Việt 28/12/2026: hỏi trước khi giao, link KHÔNG có giá (người nhận có khi là người được tặng).
+	("hoi_giao", "Hỏi trước khi giao",
+		"Tự gửi chiều hôm trước hoặc sáng ngày giao cho đơn lên từ chat. Khách bấm nhận đúng giờ, xin đổi hoặc nhờ người khác nhận.",
+		"tu_dong", 0, ("[Link xác nhận]",), ("[Mã đơn]", "[Thời gian giao]", "[Link xác nhận]", "[Dặn người nhận]"),
+		"Đơn hàng [Mã đơn] của [anh/chị] dự kiến giao [Thời gian giao]. Vui lòng xác nhận thời gian và địa chỉ nhận bánh tại: [Link xác nhận]\n[Dặn người nhận]"),
 	("goi_xe", "Đã gọi xe, kèm link theo dõi",
 		"Tự gửi khi màn Đơn hàng bấm Gọi xe Ahamove, GreenSM thành công cho đơn lên từ chat.",
 		"tu_dong", 0, ("[Link theo dõi]",), ("[Mã đơn]", "[Hãng xe]", "[Link theo dõi]"),
@@ -110,7 +115,8 @@ MAU_THU = {
 	"[Danh sách món]": "- 2 x Panettone Classic\n- 1 x Bûche Noël", "[Cách nhận]": "Giao tận nơi", "[Giờ nhận]": "14:00-16:00",
 	"[Ngày nhận]": "24/12", "[Địa chỉ]": "12 đường Số 3, phường Bến Thành", "[Thanh toán]": "Chuyển khoản QR",
 	"[Cửa hàng]": "The Vagabond Quận 1", "[Hãng xe]": "Ahamove", "[Link theo dõi]": "https://delivery.thevagabondpatisserie.com/VGB2612D0042-k7m2xq9p",
-	"[Link đánh giá]": "https://g.page/r/thu/review",
+	"[Link đánh giá]": "https://g.page/r/thu/review", "[Thời gian giao]": "khung giờ 14h - 16h, Thứ 5, 24/12",
+	"[Link xác nhận]": "https://delivery.thevagabondpatisserie.com/k7m2xq9pab", "[Dặn người nhận]": "",
 	"[Link form]": "https://thevagabondpatisserie.com/dat-banh/k7m2xq9p", "[Hạn link]": "24 giờ",
 }
 

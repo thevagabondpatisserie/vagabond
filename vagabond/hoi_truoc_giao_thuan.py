@@ -1,0 +1,271 @@
+# -*- coding: utf-8 -*-
+"""Xác nhận trước khi giao: phần THUẦN (không chạm Frappe).
+
+Anh Việt 28/12/2026 chọn "Làm giao hàng trước": máy nhắn người đặt một link hỏi
+giờ và địa chỉ nhận bánh còn đúng không, khách bấm trả lời, tiệm chỉ gọi đơn
+chưa trả lời hoặc xin đổi.
+
+Luật:
+  - Trang và tin KHÔNG có giá tiền: người nhận nhiều khi là người được tặng
+    (anh Việt 28/12/2026). Vì vậy dùng trang theo dõi giao hàng, không dùng
+    trang đơn hàng.
+  - Câu trả lời gắn với đúng ngày, khung giờ, địa chỉ khách đã thấy (xn_dau).
+    Ba thứ đó đổi thì câu trả lời cũ hết hiệu lực và máy hỏi lại. Riêng "Xin đổi"
+    thì giữ tới khi Sales bấm Đã sắp xếp, để yêu cầu của khách không bị rơi.
+  - Chỉ nhắc, không chặn: chưa trả lời vẫn phân công, vẫn giao như thường.
+"""
+
+import hashlib
+import re
+import unicodedata
+from datetime import datetime, timedelta
+
+from vagabond import theo_doi_giao_thuan as TD
+
+O_MAU = "zns_template_hoi_truoc_giao"
+TRUONG_MOI = {
+	"Vagabond Settings": [
+		{"fieldname": O_MAU, "label": "Mã mẫu ZNS hỏi khách trước khi giao", "fieldtype": "Data",
+			"insert_after": "zns_template_xac_nhan_don",
+			"description": "Mã mẫu Zalo đã duyệt (ID mẫu ZBS) hỏi người đặt xác nhận giờ và địa chỉ nhận bánh. "
+				"Dùng cho đơn không lên từ khung chat. Để trống là không gửi."},
+	],
+}
+
+DA_HOI, DUNG_GIO, XIN_DOI, NGUOI_KHAC, DA_XEP, KHONG_NHAN = (
+	"Đã hỏi", "Nhận đúng giờ", "Xin đổi", "Người khác nhận", "Đã sắp xếp", "Chưa nhắn được")
+# Giá trị ô xn_tt -> khoá app dùng.
+KHOA = {DA_HOI: "da_hoi", DUNG_GIO: "dung_gio", XIN_DOI: "xin_doi", NGUOI_KHAC: "nguoi_khac",
+	DA_XEP: "da_xep", KHONG_NHAN: "khong_nhan"}
+# Việc khách bấm trên trang -> giá trị ô xn_tt.
+VIEC = {"dung_gio": DUNG_GIO, "xin_doi": XIN_DOI, "nguoi_khac": NGUOI_KHAC}
+
+O_DOC = ("xn_tt", "xn_hoi_luc", "xn_luc", "xn_noi_dung", "xn_ten", "xn_sdt", "xn_dau", "xn_so_lan")
+# Ô Vận đơn cần đọc để tính dòng xác nhận (kem_xn) ở mọi danh sách.
+O_KEM = O_DOC + ("trang_thai", "kenh", "cach_nhan", "diem_pickup", "la_dieu_chuyen", "don_si", "ngay_giao",
+	"tag_gio", "gio_giao", "dia_chi", "sdt", "sdt_nhan")
+
+TRAN_LAN = 3  # số lần máy hỏi tối đa cho một vận đơn
+GIO_HOI_TRUOC = (16, 21)  # hôm trước ngày giao: hỏi trong khoảng giờ này
+GIO_HOI_NGAY = 8  # đúng ngày giao: hỏi từ giờ này
+PHUT_CON_LAI = 60  # sát giờ hơn mức này thì thôi, để người gọi
+GIO_CUOI_KHONG_KHUNG = 12  # đơn không có khung giờ thì chỉ hỏi tới trưa ngày giao
+GIO_SAU_KHI_DAT = 3  # khách vừa đặt xong thì chưa hỏi lại
+TRAN_NOI_DUNG, TRAN_TEN = 300, 60
+
+_KHUNG = re.compile(r"^\s*(\d{1,2})\s*(?:h|:|g)?\s*(\d{2})?\s*h?\s*(?:-|\u2013|đến|tới)\s*(\d{1,2})\s*(?:h|:|g)?\s*(\d{2})?\s*h?\s*$", re.I)
+
+
+def khung(vd):
+	"""(phút bắt đầu, phút kết thúc) của khung giờ giao, hoặc None khi đơn không có khung đọc được."""
+	for o in ("tag_gio", "gio_giao"):
+		m = _KHUNG.match(str(vd.get(o) or ""))
+		if m:
+			a, b = int(m.group(1)) * 60 + int(m.group(2) or 0), int(m.group(3)) * 60 + int(m.group(4) or 0)
+			if a < b <= 24 * 60:
+				return a, b
+	return None
+
+
+def _gio(phut):
+	return "%dh" % (phut // 60) + ("%02d" % (phut % 60) if phut % 60 else "")
+
+
+def chu_khung(vd):
+	k = khung(vd)
+	return "%s - %s" % (_gio(k[0]), _gio(k[1])) if k else ""
+
+
+def _ngay(vd):
+	d = vd.get("ngay_giao")
+	if not d:
+		return None
+	if isinstance(d, str):
+		return datetime.strptime(d[:10], "%Y-%m-%d").date()
+	return d.date() if isinstance(d, datetime) else d
+
+
+def chu_thoi_gian(vd):
+	"""'khung giờ 14h - 16h, Thứ 3, 29/12' cho tin nhắn và trang."""
+	d, k = _ngay(vd), chu_khung(vd)
+	ngay = "%s, %s" % (TD.THU[d.weekday()], d.strftime("%d/%m")) if d else ""
+	return ", ".join(x for x in ("khung giờ " + k if k else "", ngay) if x)
+
+
+def _chuan(s):
+	s = unicodedata.normalize("NFC", str(s or "")).lower()
+	return re.sub(r"[\W_]+", " ", s).strip()
+
+
+def dau(vd):
+	"""Dấu của đúng ngày, khung giờ, địa chỉ. Viết hoa, dấu câu khác nhau thì vẫn là một."""
+	g = khung(vd) or _chuan(vd.get("tag_gio"))
+	return hashlib.sha256(repr((str(_ngay(vd) or ""), g, _chuan(vd.get("dia_chi")))).encode()).hexdigest()[:16]
+
+
+def la_don_giao(vd):
+	"""Đơn giao tận nơi cho khách lẻ. Điều chuyển, khách tự lấy, đơn sỉ không hỏi."""
+	return not (vd.get("la_dieu_chuyen") or vd.get("diem_pickup") or vd.get("don_si")
+		or vd.get("kenh") == "Khách tự lấy" or vd.get("cach_nhan") == "Tự lấy")
+
+
+def con_cho(vd):
+	return vd.get("trang_thai") in ("Chờ giao", "Đang giao")
+
+
+def da_roi(vd):
+	"""Bánh đã rời tiệm hay tài xế đã nhận: không đổi giờ, địa chỉ được nữa. "Đang giao" của nhân viên
+	tiệm chỉ là đã phân công nên không tính; hãng không có link (BE, Grab) thì Đang giao là đã gọi xe."""
+	if vd.get("roi_bep_luc"):
+		return True
+	return vd.get("kenh") in TD.KENH_HANG_XE and bool(vd.get("tracking_url") or vd.get("booking_id")
+		or vd.get("trang_thai") == "Đang giao")
+
+
+def tinh_trang(vd):
+	"""Khoá trạng thái xác nhận CÒN HIỆU LỰC, "" khi chưa hỏi hoặc đơn đã đổi sau câu trả lời."""
+	tt = vd.get("xn_tt")
+	if tt == XIN_DOI:
+		return KHOA[tt]
+	return KHOA.get(tt, "") if vd.get("xn_dau") == dau(vd) else ""
+
+
+def _bat_dau(vd):
+	"""Lúc khung giờ giao bắt đầu; không có khung thì cuối ngày giao."""
+	d, k = _ngay(vd), khung(vd)
+	if not d:
+		return None
+	dau_ngay = datetime(d.year, d.month, d.day)
+	return dau_ngay + (timedelta(minutes=k[0]) if k else timedelta(days=1))
+
+
+def can_hoi(vd, bay_gio):
+	"""Lúc này máy có nên nhắn hỏi đơn này không."""
+	if not la_don_giao(vd) or not con_cho(vd) or da_roi(vd) or tinh_trang(vd):
+		return False
+	if int(vd.get("xn_so_lan") or 0) >= TRAN_LAN or not str(vd.get("dia_chi") or "").strip():
+		return False
+	tao = vd.get("creation")
+	if tao and bay_gio - tao < timedelta(hours=GIO_SAU_KHI_DAT):
+		return False
+	d = _ngay(vd)
+	if not d:
+		return False
+	if d == bay_gio.date() + timedelta(days=1):
+		return GIO_HOI_TRUOC[0] <= bay_gio.hour < GIO_HOI_TRUOC[1]
+	if d != bay_gio.date() or bay_gio.hour < GIO_HOI_NGAY:
+		return False
+	if not khung(vd):
+		return bay_gio.hour < GIO_CUOI_KHONG_KHUNG
+	return _bat_dau(vd) - bay_gio >= timedelta(minutes=PHUT_CON_LAI)
+
+
+def duoc_tra_loi(vd, bay_gio):
+	"""Khách còn bấm trả lời trên trang được không: từ hôm trước ngày giao tới khi khung giờ bắt đầu
+	hoặc bánh rời tiệm, tuỳ cái nào tới trước."""
+	if not la_don_giao(vd) or not con_cho(vd) or da_roi(vd):
+		return False
+	d = _ngay(vd)
+	return bool(d) and bay_gio.date() >= d - timedelta(days=1) and bay_gio < _bat_dau(vd)
+
+
+def _gon(s, n):
+	return re.sub(r"[ \t]+", " ", str(s or "").replace("\r", "")).strip()[:n]
+
+
+def kiem_tra_loi(viec, noi_dung="", ten="", sdt=""):
+	"""(giá trị ghi vào Vận đơn, câu lỗi cho khách). Câu lỗi rỗng là ghi được."""
+	if viec not in VIEC:
+		return None, "Quý khách vui lòng tải lại trang và chọn lại."
+	ra = {"xn_tt": VIEC[viec], "xn_noi_dung": "", "xn_ten": "", "xn_sdt": ""}
+	if viec == "xin_doi":
+		ra["xn_noi_dung"] = _gon(noi_dung, TRAN_NOI_DUNG)
+		if len(ra["xn_noi_dung"]) < 3:
+			return None, "Quý khách vui lòng ghi giờ hoặc địa chỉ mới."
+	if viec == "nguoi_khac":
+		ra["xn_ten"] = _gon(ten, TRAN_TEN).replace("\n", " ")
+		so = re.sub(r"[\s.()\-]", "", str(sdt or ""))
+		if len(ra["xn_ten"]) < 2:
+			return None, "Quý khách vui lòng ghi tên người nhận bánh."
+		if not re.match(r"^(0\d{9,10}|\+?84\d{9,10}|\+\d{8,15})$", so):
+			return None, "Số điện thoại chưa đúng. Quý khách vui lòng kiểm tra lại."
+		ra["xn_sdt"] = re.sub(r"^\+?84", "0", so)
+	return ra, ""
+
+
+def giu_xin_doi(vd, gt):
+	"""Khách đang chờ đổi giờ mà bấm thêm Người khác nhận: gộp vào yêu cầu đang chờ, không để yêu cầu đổi bị rơi."""
+	if vd.get("xn_tt") != XIN_DOI or gt["xn_tt"] != NGUOI_KHAC:
+		return gt
+	them, cu = "Người nhận: %s, %s" % (gt["xn_ten"], gt["xn_sdt"]), str(vd.get("xn_noi_dung") or "")
+	nd = cu if them in cu else (cu[:TRAN_NOI_DUNG] + "\n" + them)
+	return {"xn_tt": XIN_DOI, "xn_noi_dung": nd, "xn_ten": "", "xn_sdt": ""}
+
+
+CHU_DA = {
+	"dung_gio": "Quý khách đã xác nhận nhận bánh đúng thời gian và địa chỉ này. Trân trọng cảm ơn Quý khách.",
+	"xin_doi": "The Vagabond đã ghi nhận yêu cầu thay đổi và sẽ liên hệ lại. Lịch giao chỉ thay đổi sau khi The Vagabond xác nhận với Quý khách.",
+	"nguoi_khac": "The Vagabond đã ghi nhận người nhận bánh.",
+	"da_xep": "The Vagabond đã sắp xếp theo yêu cầu của Quý khách.",
+}
+
+
+def khoi_trang(vd, bay_gio):
+	"""Khối xác nhận trên trang theo dõi, None khi không còn trả lời được. Không có giá tiền."""
+	if not duoc_tra_loi(vd, bay_gio):
+		return None
+	k = tinh_trang(vd)
+	chi_tiet = ""
+	if k == "xin_doi":
+		chi_tiet = vd.get("xn_noi_dung") or ""
+	elif k == "nguoi_khac":
+		chi_tiet = "%s, %s" % (vd.get("xn_ten") or "", vd.get("xn_sdt") or "")
+	tg = chu_thoi_gian(vd)
+	return {"dau": dau(vd), "k": k if k in CHU_DA else "", "chu": CHU_DA.get(k, ""), "chi_tiet": chi_tiet,
+		"thoi_gian": tg[:1].upper() + tg[1:], "dia_chi": str(vd.get("dia_chi") or "").strip()}
+
+
+def kem_xn(vd):
+	"""Dòng xác nhận cho app: một nơi tính cho mọi danh sách và chi tiết. None khi không có gì để hiện."""
+	if not la_don_giao(vd) or not con_cho(vd):
+		return None
+	k = tinh_trang(vd)
+	thieu = not str(vd.get("sdt") or "").strip() and not str(vd.get("sdt_nhan") or "").strip()
+	if not k and not thieu:
+		return None
+	ra = {"k": k, "thieu_sdt": 1 if thieu else 0}
+	if k == "xin_doi":
+		ra.update({"nd": vd.get("xn_noi_dung") or "", "luc": str(vd.get("xn_luc") or "")})
+	if k == "nguoi_khac":
+		ra.update({"ten": vd.get("xn_ten") or "", "sdt": vd.get("xn_sdt") or ""})
+	return ra
+
+
+def khac_nguoi_nhan(vd):
+	"""Người đặt và người nhận là hai người (theo số điện thoại)."""
+	a, b = (re.sub(r"\D", "", str(vd.get(o) or ""))[-9:] for o in ("sdt", "sdt_nhan"))
+	return len(a) == 9 and len(b) == 9 and a != b
+
+
+CHU_CHUYEN_LINK = "Quý khách có thể chuyển link này cho người nhận bánh, trang không hiển thị giá."
+
+
+def gia_tri_tin(vd, ma_don, link):
+	"""Ô điền vào tin Hỏi trước khi giao trong khung chat."""
+	return {"[Mã đơn]": ma_don or vd.get("ma_don") or "", "[Thời gian giao]": chu_thoi_gian(vd),
+		"[Link xác nhận]": link, "[Dặn người nhận]": CHU_CHUYEN_LINK if khac_nguoi_nhan(vd) else ""}
+
+
+def gia_tri_zalo(vd, ma):
+	"""Tham số cho mẫu Zalo hỏi trước khi giao."""
+	from vagabond.tin_xac_nhan_don import cat
+
+	d = _ngay(vd)
+	return {"ten_khach": cat(vd.get("khach") or "Quý khách", 30), "ma_don": str(vd.get("ma_don") or vd.get("name") or ""),
+		"ngay_giao": d.strftime("%d/%m/%Y") if d else "", "khung_gio": chu_khung(vd) or "Trong ngày", "ma_theo_doi": ma}
+
+
+def tin_sales(vd):
+	"""(tiêu đề, thân) chuông báo Sales. Tiêu đề iPhone chỉ hiện khoảng 20 chữ."""
+	than = "%s, %s, %s: %s" % (vd.get("khach") or "Khách", vd.get("ma_don") or vd.get("name"), chu_thoi_gian(vd), vd.get("xn_noi_dung") or "")
+	return "Khách xin đổi giao", than if len(than) <= 180 else than[:179].rstrip() + "…"
