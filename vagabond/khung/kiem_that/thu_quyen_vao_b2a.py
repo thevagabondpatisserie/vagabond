@@ -208,6 +208,10 @@ def tru_the():
     from vagabond.khung.kiem_that.thu_doi_soat_vendor_579 import _pdf_hop_le
     with _the_gioi() as w, nen.singles_rieng(m.CAI_DAT):
         tag = uuid.uuid4().hex
+        # _the_gioi để phiên ở người duyệt giả; Employee.on_update của ERPNext tạo
+        # User Permission có kiểm quyền, nên dựng dữ liệu bằng Administrator.
+        cu = frappe.session.user
+        frappe.set_user('Administrator')
         if not frappe.db.exists('Role', 'Marketing'):
             _them('Role', role_name='Marketing', desk_access=1)
         mk = _user(tag, 'marketing', ['Marketing'], w['bp'])
@@ -222,7 +226,7 @@ def tru_the():
                       attached_to_field='bien_lai')
             doc.db_set('bien_lai', f.file_url)
             files.append((f, content))
-        cu = frappe.session.user
+        frappe.set_user(cu)
         try:
             # Chỉ dòng thử, không đọc hồ sơ thẻ hoặc gọi Meta thật.
             with patch.object(m, '_PHAM_VI', lambda: [d.name for d in docs]), patch.object(m, '_gd_the', return_value=[]):
