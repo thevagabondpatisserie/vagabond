@@ -21,6 +21,9 @@ Mới: Còn 90 phút tới giờ giao mà khách chưa trả tiền thì điện
 Mới: Đơn đang giao mà khách mới trả tiền thì Sales vẫn mở đơn bấm Ghi đã trả hoặc Mã QR, link được. Đơn đã giao xong hoặc đã ghi sổ vẫn khoá. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
 Việc Sales / Quầy: Nhân viên giao hàng nhớ chấm công vào ca thì mới có tên trong gợi ý. | Đơn hàng: gợi ý sẵn người giao, hãng xe
 
+## v1160
+- Không đổi thao tác: màn Đơn hàng hiện đúng bánh và tổng đơn mới nhất khi khách đổi bánh sau khi đặt web hoặc chat; trước đây còn hiện bánh lúc khách đặt.
+
 ## v1159
 - Đơn hàng: sáu ô số nghĩa là gì
 - Đơn hàng: máy báo đơn sắp tới giờ chưa phân công

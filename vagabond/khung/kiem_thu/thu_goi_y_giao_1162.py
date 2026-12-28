@@ -85,8 +85,8 @@ def _nhac_tra():
 	def p(gio="10h - 12h", phut=9 * 60, vdo=None, **k):
 		return chong_nham.con_phut_tra(dict({"tt": "cho_tt", "nguon": "web", "o": ["tra", "gan"], "ngay": NAY, "gio": gio, "thu": 0, "vdo": vdo}, **k), NAY, phut)
 
-	la("trong 90 phút", (p(), p(phut=8 * 60 + 30), p(phut=8 * 60 + 29), p(phut=10 * 60 + 5), p(o=["tra", "dang"])), (60, 90, None, -5, 60))
-	la("không nhắc", [p(thu=100), p(tu_lay=1), p(vdo={"diem_pickup": "TCV"}), p(tt="cho_giao", o=["gan"]), p(ngay="2026-12-29"), p(nguon="si"), p(gio="")], [None] * 7)
+	la("trong 90 phút", (p(), p(phut=8 * 60 + 30), p(phut=8 * 60 + 29), p(phut=10 * 60 + 5), p(o=["tra", "dang"]), p(thu=100)), (60, 90, None, -5, 60, 60))
+	la("không nhắc", [p(tt="cho_giao", thu=100), p(tu_lay=1), p(vdo={"diem_pickup": "TCV"}), p(tt="cho_giao", o=["gan"]), p(ngay="2026-12-29"), p(nguon="si"), p(gio="")], [None] * 7)
 	r = lambda ma, phut: {"ma": ma, "gio": "10h - 12h", "con_phut_tra": phut, "vdo": {"name": ma}}
 	la("chữ", n.chu_tra([r("A", 80), r("B", 45)]), ("2 đơn chưa trả tiền", "Giao sớm nhất 10h - 12h, còn 45 phút. Mở ô Chờ trả tiền, gửi lại mã QR cho khách."))
 	la("chọn theo ô phút riêng", [x["ma"] for x in n.chon([r("A", 90), r("B", 91), r("C", None), {"con_phut": 5, "vdo": {"name": "D"}}], *n.VIEC["tra"][:2])], ["A"])

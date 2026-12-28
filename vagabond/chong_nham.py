@@ -254,11 +254,12 @@ def con_phut(r, hom_nay, phut_nay):
 
 def con_phut_tra(r, hom_nay, phut_nay):
 	"""Như con_phut, cho đơn khách giao tận nơi hôm nay mà tiền chưa về, đã phân công hay chưa (anh Việt 28/12/2026).
-	Đơn thu tiền khi giao, đơn tự lấy (quầy thu lúc khách tới) thì không thuộc diện nhắc."""
+	Đơn tự lấy (quầy thu lúc khách tới) thì không nhắc; đơn tiền mặt không mang cho_tt. Đừng dựa vào r["thu"]: đơn chuyển khoản
+	chưa trả thì vận đơn cũng ghi đủ số phải thu."""
 	v = r.get("vdo") or {}
 	if r.get("tt") != "cho_tt" or "tra" not in (r.get("o") or [r.get("nhom")]) or r.get("nguon") not in NGUON_GIAO:
 		return None
-	if str(r.get("ngay") or "")[:10] != str(hom_nay)[:10] or r.get("tu_lay") or v.get("diem_pickup") or (r.get("thu") or 0) > 0:
+	if str(r.get("ngay") or "")[:10] != str(hom_nay)[:10] or r.get("tu_lay") or v.get("diem_pickup"):
 		return None
 	phut = phut_gio(r.get("gio"))
 	if phut == 9999 or phut - phut_nay > GAP_PHUT:

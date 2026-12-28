@@ -418,6 +418,9 @@ def gop_van_don(rows, ds_vd):
 			for k in ("gio", "dia_chi", "loi_chuc"):
 				if v["dong"].get(k):
 					goc[k] = v["dong"][k]
+			# Khách đổi bánh sau khi đặt: đơn web, đơn chat giữ món lúc khách gửi, vận đơn theo đơn mới nhất (v1160, đơn 101077).
+			if v["dong"].get("mon"):
+				goc["mon"] = v["dong"]["mon"]
 			# Khách đổi cách nhận sau khi đặt: đơn web giữ cách nhận lúc khách gửi, vận đơn theo đơn mới nhất.
 			if (v["dong"].get("vdo") or {}).get("cach_nhan") and bool(goc.get("tu_lay")) != bool(v["dong"].get("tu_lay")):
 				goc.update({"tu_lay": v["dong"].get("tu_lay"), "dia_chi": v["dong"].get("dia_chi") or "",
