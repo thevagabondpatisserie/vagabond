@@ -30,6 +30,16 @@ def _khai_chai(ma):
 	frappe.clear_document_cache("Item", ma)
 
 
+def _phieu_xin(w, kho_xuat, so):
+	mr = frappe.get_doc({"doctype": "Material Request", "material_request_type": "Material Transfer", "company": w.cty,
+		"transaction_date": today(), "schedule_date": today(), "set_from_warehouse": kho_xuat, "set_warehouse": w.bep,
+		"items": [{"item_code": w.nvl, "qty": so, "schedule_date": today(), "from_warehouse": kho_xuat, "warehouse": w.bep}]})
+	mr.insert(ignore_permissions=True)
+	nen._DA_TAO.append(("Material Request", mr.name))
+	mr.submit()
+	return mr
+
+
 def _phieu_chuyen(ma):
 	return frappe.db.sql("""select s.name, s.vgb_may_ghi_sx may, sum(d.transfer_qty) sl from `tabStock Entry` s
 		join `tabStock Entry Detail` d on d.parent = s.name
@@ -49,12 +59,7 @@ def _dem(w, hd, tong=None, lab=None):
 def _nguyen_chai():
 	w = _dung(nvl=400, tong=1000)
 	_khai_chai(w.nvl)
-	mr = frappe.get_doc({"doctype": "Material Request", "material_request_type": "Material Transfer", "company": w.cty,
-		"transaction_date": today(), "schedule_date": today(), "set_from_warehouse": w.tong, "set_warehouse": w.bep,
-		"items": [{"item_code": w.nvl, "qty": 100, "schedule_date": today(), "from_warehouse": w.tong, "warehouse": w.bep}]})
-	mr.insert(ignore_permissions=True)
-	nen._DA_TAO.append(("Material Request", mr.name))
-	mr.submit()
+	mr = _phieu_xin(w, w.tong, 100)
 	hd = _ban(w, 2)
 	kq = _dem(w, hd, tong=w.tong)
 	la("ghi đủ 2: %r" % kq.get("chua"), (kq.get("da"), kq.get("chua")), ({(w.tp, w.kho_tp): 2.0}, {}))
@@ -89,13 +94,16 @@ def _khong_du():
 	la("tồn giữ nguyên", (_ton(w.nvl, w.bep), _ton(w.nvl, w.tong)), (100.0, 150.0))
 
 
-@ca("v1170 hàng ở Lab: chuyển đúng số thiếu 260, không theo chai")
+@ca("v1170 hàng ở Lab: chuyển đúng số thiếu 260, không theo chai; phiếu xin Kho tổng 100 đang chờ được đối trừ")
 @_sach_may
 def _lab():
 	w = _dung(nvl=400, tong=1000)
 	_khai_chai(w.nvl)
+	mr = _phieu_xin(w, w.kho_tp, 100)  # xin kho khác, hàng lấy từ "Lab" của ca
 	hd = _ban(w, 2)
 	kq = _dem(w, hd, lab=w.tong)
+	mr.reload()
+	la("phiếu xin kho khác cũng xong", (float(mr.per_ordered), mr.status), (100.0, "Transferred"))
 	la("ghi đủ 2: %r" % kq.get("chua"), kq.get("da"), {(w.tp, w.kho_tp): 2.0})
 	la("tổng chuyển 260", sum(float(p.sl) for p in _phieu_chuyen(w.nvl)), 260.0)
 	la("Lab còn 740, bếp hết", (_ton(w.nvl, w.tong), _ton(w.nvl, w.bep)), (740.0, 0.0))

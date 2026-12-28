@@ -22,7 +22,10 @@ def _quy_cach():
 	la("chai 750", q("Chai", 750), 750.0)
 	la("thùng 12.000, túi 2.500", q("Thùng", 12000, "Gram", {"Gram": 1, "Kg": 1000, "Túi": 2500, "Thùng": 12000}), 2500.0)
 	la("thùng không khai túi", q("Thùng", 10000, "Gram", {"Gram": 1, "Kg": 1000, "Thùng": 10000}), 10000.0)
-	la("hàng cân theo Kg", q("Kg", 1000, "Gram"), 1000.0)
+	la("mua cân theo Kg, có khai bao: theo bao", q("Kg", 1000, "Gram", {"Gram": 1, "Kg": 1000, "Bao": 25000}), 25000.0)
+	la("mua cân theo Kg, chỉ khai thùng", q("Kg", 1000, "Gram", {"Kg": 1000, "Thùng": 10000}), 10000.0)
+	la("mua cân theo Kg, có thùng và túi: theo túi", q("Kg", 1000, "Gram", {"Kg": 1000, "Thùng": 10000, "Túi": 2500}), 2500.0)
+	la("Kg không phải bao gói", q("Kg", 1000, "Gram", {"Gram": 1, "Kg": 1000}), 0.0)
 	la("gram, ml chưa khai gói", (q("ML", 1), q("Gram", 1, "Gram"), T.quy_cach(None, "Gram")), (0.0, 0.0, 0.0))
 	la("đếm cái thì từng cái", q("Cái", 1, "Cái"), 1.0)
 

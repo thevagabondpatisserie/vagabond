@@ -32,12 +32,15 @@ def quy_cach(goi_y, dvt_kho, quy_doi=None):
 	"""THUẦN: một chai, bao, hộp là bao nhiêu đơn vị kho. 0 là chưa khai quy cách.
 
 	goi_y: {"dvt", "he_so"} của don_vi_mua.cua_mon. Mua theo thùng mà có khai túi, chai bên trong
-	thì tính theo túi, chai: kho mở thùng giao túi được, không ai xẻ túi."""
+	thì tính theo túi, chai: kho mở thùng giao túi được, không ai xẻ túi. Mua cân theo Kg, Lít thì Kg
+	không phải bao gói: tìm bao, túi khai trên món, không có thì coi là chưa khai."""
 	from vagabond.ten_hang_ncc import _DON_VI_DO, khoa
 	dvt, hs = (goi_y or {}).get("dvt"), flt((goi_y or {}).get("he_so"))
-	if hs > 1 and khoa(dvt) in ("thùng", "thung"):
-		trong = [flt(v) for k, v in (quy_doi or {}).items() if khoa(k) not in _DON_VI_DO and 1 < flt(v) < hs]
-		return max(trong) if trong else hs
+	do, thung = hs > 1 and khoa(dvt) in _DON_VI_DO, ("thùng", "thung")
+	if hs > 1 and (do or khoa(dvt) in thung):
+		goi = {khoa(k): flt(v) for k, v in (quy_doi or {}).items() if khoa(k) not in _DON_VI_DO and flt(v) > 1}
+		trong = [v for k, v in goi.items() if k not in thung and (do or v < hs)]
+		return max(trong or [v for k, v in goi.items() if do] or [0.0 if do else hs])
 	if hs > 1:
 		return hs
 	return 1.0 if dvt_kho and khoa(dvt_kho) not in _DON_VI_DO else 0.0
@@ -120,14 +123,17 @@ def _ton_khoa(cac_ma, kho):
 
 
 def _dong_yeu_cau(cac_ma, kho_xuat, kho_nhan):
-	"""Dòng phiếu yêu cầu chuyển còn chờ giao đúng hai kho này: nối vào thì kho không giao lần hai."""
+	"""Dòng phiếu yêu cầu chuyển về kho nhận còn chờ giao: nối vào thì kho không giao lần hai.
+
+	Phiếu xin Kho tổng mà hàng thật lấy từ Lab, bếp kia thì phần xin đó cũng đã có hàng: vẫn đối trừ,
+	phiếu xin đúng kho xuất được trừ trước."""
 	return [{"ten": r.name, "ma": r.item_code, "con": flt(r.stock_qty) - flt(r.ordered_qty), "phieu": r.parent}
 		for r in frappe.db.sql("""select i.name, i.parent, i.item_code, i.stock_qty, i.ordered_qty
 			from `tabMaterial Request Item` i join `tabMaterial Request` m on m.name = i.parent
-			where m.docstatus = 1 and m.material_request_type = 'Material Transfer' and m.set_from_warehouse = %(tu)s
+			where m.docstatus = 1 and m.material_request_type = 'Material Transfer'
 				and m.status in ('Pending', 'Partially Ordered', 'Partially Received')
 				and i.warehouse = %(den)s and i.item_code in %(ma)s and i.stock_qty > i.ordered_qty
-			order by m.creation, i.idx for update""",
+			order by (m.set_from_warehouse = %(tu)s) desc, m.creation, i.idx for update""",
 			{"tu": kho_xuat, "den": kho_nhan, "ma": tuple(sorted(cac_ma))}, as_dict=True)]
 
 
