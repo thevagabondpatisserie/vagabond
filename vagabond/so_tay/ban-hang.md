@@ -4056,14 +4056,65 @@ Từ khoá: cần xử lý, chờ trả tiền, cần phân công, khách tự l
 |---|---|
 | Cần xử lý | Không giao được, thiếu thông tin, chờ quầy xác nhận |
 | Chờ trả tiền | Chọn chuyển khoản hoặc thẻ mà tiền chưa về |
-| Cần phân công | Chưa có người giao |
-| Khách tự lấy | Chờ khách tới lấy |
+| Cần phân công | Chưa có người giao, và đơn khách hẹn tự lấy chưa gắn điểm lấy |
+| Khách tự lấy | Đã gắn điểm lấy, chờ khách tới |
 | Đang giao | Đã có người giao hoặc đã gọi xe |
 | Đã giao | Xong |
 
 **Lưu ý**
 - Cần chuẩn bị và Còn thu chỉ tính đơn chưa giao.
 - Đơn đã huỷ và chuyến chở hàng giữa các kho: chọn ở chip Trạng thái, chip Nguồn.
+
+## Đơn hàng: tìm đơn bằng mã khách đọc
+Từ khoá: tìm đơn, mã đơn web, mã DW, mã WO, mã O2O, mã đơn hàng, khách khiếu nại, tra cứu đơn cũ, phiếu tặng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quản lý cửa hàng, Kế toán, giám đốc | Bán hàng, ô Đơn hàng | Ô tìm |
+
+Khách chỉ biết mã của nơi khách đặt. Mã đó hiện trong chip trắng cạnh mã chính, trên thẻ và trong đơn.
+
+| Khách đặt ở đâu | Mã khách đọc |
+|---|---|
+| Trang đặt bánh | DW, hiện chip Mã web |
+| Web tại quầy | WO, là mã chính |
+| Gọi món tại bàn | O2O |
+| Chat tư vấn khách | VGB, là mã chính |
+| Pancake cũ | Số đơn Pancake |
+| Bánh thiết kế riêng, đơn sỉ | TKR, BSI, là mã chính |
+| Quà tặng | Chip Phiếu tặng |
+
+**Các bước**
+1. Gõ mã vào ô tìm. Có gạch hay không gạch, gõ phần đuôi từ năm ký tự đều được. Số đơn đặt trước ERP, số vận đơn, mã xe cũng tìm được.
+2. Đơn không có trong khoảng ngày đang xem thì hệ thống tự tìm ở mọi ngày. Bấm Xem đơn ngày để mở đúng ngày của đơn.
+
+**Lưu ý**
+- Đơn gọi món tại bàn không giao đi nên không nằm trong danh sách. Ô tìm nói rõ điểm bán, bàn và số hoá đơn.
+
+## Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
+Từ khoá: khách tự lấy, pickup, đổi cách nhận, đổi sang giao tận nơi, trả lại phí giao, trả lại tiền ship, thu thêm phí giao
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quản lý cửa hàng, Kế toán | Bán hàng, ô Đơn hàng | [[Phân công giao hàng]], [[Đổi điểm, đổi sang giao]], [[Chuyển lại tiền dư]] |
+
+Đơn hẹn tự lấy đã trả tiền nằm ở ô Cần phân công, gắn điểm lấy xong mới sang ô Khách tự lấy.
+
+**Khách tới lấy như đã hẹn**
+1. Bấm [[Phân công giao hàng]], chọn dòng đầu, ví dụ Khách tự lấy tại 9TCV.
+
+**Khách tự lấy nay cần giao**
+1. Bấm [[Phân công giao hàng]], chọn Khách đổi ý, cần giao tận nơi. Đơn đã gắn điểm thì mở đơn, bấm [[Đổi điểm, đổi sang giao]].
+2. Thẻ Sửa đơn mở sẵn Giao tận nơi. Chọn địa chỉ, hệ thống tra phí giao, bấm Lưu.
+3. Còn thiếu tiền thì bảng mã QR tự mở, đơn ở Chờ trả tiền. Khách trả đủ thì đơn về Cần phân công để chọn người giao.
+
+**Khách giao tận nơi nay tự lấy**
+1. Bấm [[Phân công giao hàng]], chọn điểm lấy.
+2. Bảng ghi sẵn phí giao được bỏ và tiền trả lại. Bấm Khách đổi sang tự lấy.
+3. Đơn mang dấu "Trả lại khách" tới khi có phiếu. Mở đơn, bấm [[Chuyển lại tiền dư]] để gửi Kế toán duyệt; nút có sau khi hoá đơn ghi sổ.
+
+**Lưu ý**
+- Đơn Pancake cũ: đổi cách nhận và phí giao trên Pancake POS.
 
 ## Đơn hàng: dấu nhắc để không nhầm đơn
 Từ khoá: nhầm đơn, nhầm khách, nhầm bánh, trùng tên, cùng số điện thoại, đổi giờ, đổi địa chỉ, kiểm hộp, đã báo, sắp tới giờ, chưa có người giao, phân công đè
