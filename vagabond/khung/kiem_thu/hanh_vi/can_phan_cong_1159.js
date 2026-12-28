@@ -105,7 +105,7 @@ function napApp(vai, rong) {
   await a.mo();
   la('đếm: đơn thiếu cả hai việc ở cả hai ô', ['xu', 'tra', 'gan', 'lay', 'dang', 'xong'].map(so), [0, 4, 3, 0, 1, 1]);
   la('đơn còn phải làm không đếm lặp', [a.tl.querySelector('[data-sddcon]').textContent, /3 đơn chưa trả tiền được đếm ở hai ô/.test(a.tl.querySelector('[data-sddhaio]').textContent)], ['5 đơn còn phải làm', true]);
-  la('chưa trả, chưa phân công: hai nút', [nut('VGB1'), nut('VGB2')], [['Gửi lại mã QR', 'Phân công giao hàng'], ['Gửi lại mã QR', 'Phân công giao hàng']]);
+  la('chưa trả, chưa phân công: hai nút', [nut('VGB1'), nut('VGB2')], [['Mã QR', 'Phân công giao hàng'], ['Mã QR', 'Phân công giao hàng']]);
   la('đã trả, đã phân công', [nut('101001'), nut('VGB3'), nut('VGB4')], [['Phân công giao hàng'], ['Gửi lại mã QR'], ['Gửi lại mã QR']]);
   la('đang giao mà chưa trả thì nói rõ', ['VGB3', 'VGB1', '101001'].map(function (m) { return /Khách chưa trả tiền/.test(a.the(m).textContent); }), [true, false, false]);
   la('sắp tới giờ: đơn chưa trả cũng nhắc; khách hẹn tự lấy ghi đúng', [/Còn 30 phút, chưa có người giao/.test(a.the('VGB1').textContent), /Khách hẹn tự lấy/.test(a.the('VGB2').textContent), /Khách hẹn tự lấy/.test(a.the('VGB4').textContent)], [true, true, false]);

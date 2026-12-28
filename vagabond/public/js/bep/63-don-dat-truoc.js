@@ -640,7 +640,15 @@ function sddViec(r) {
 }
 /* THUẦN: việc đòi tiền của đơn chưa trả. */
 function sddViecTra(r) { return r.don_erp ? { k: 'qr', chu: 'Gửi lại mã QR' } : r.man === 'HTK' && r.mo ? { k: 'goc', chu: 'Mở chat' } : null; }
-function sddViecPhu(r) { return r.nhom === 'tra' && isSales() && sddTrongO(r, 'gan') ? sddViecTra(r) : null; }
+function sddViecPhu(r) {
+  var x = r.nhom === 'tra' && isSales() && sddTrongO(r, 'gan') ? sddViecTra(r) : null;
+  return x && x.k === 'qr' ? { k: 'qr', chu: 'Mã QR' } : x;
+}
+/* Hai nút trên một đơn đi thành một khối: đứng cạnh nhau, máy hẹp quá thì mỗi nút trọn một hàng, không so le. */
+function sddHaiNut(phu, vi) {
+  var st = ';flex:1 1 auto;padding:0 12px';
+  return '<div data-sddhainut style="display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;min-width:0">' + sddNut(phu.k, phu.chu, 0, st) + sddNut(vi.k, vi.chu, vi.chinh, st) + '</div>';
+}
 function sddNut(viec, chu, chinh, them) {
   return '<button type="button" data-sddviec="' + viec + '" style="flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin:0;padding:0 15px;border-radius:999px;font:inherit;font-size:14.5px;font-weight:700;white-space:nowrap;cursor:pointer;' +
     (chinh ? 'background:#0b2a33;color:#fff;border:1.5px solid #0b2a33' : 'background:#fff;color:#0b2a33;border:1.5px solid #cfd6de') + (them || '') + '">' + chu + '</button>';
@@ -699,7 +707,7 @@ function sddThe(r, kq) {
     (Number(r.thu) > 0 ? '<b style="color:#1d2939;font-size:14px;white-space:nowrap">💵 Thu ' + money(r.thu) + 'đ</b>' : '') +
     (ai.ten ? '<b style="color:#1d2939;font-size:14px">🛵 ' + h(ai.ten) + '</b>' : '') +
     (sddThieuDiem(r) ? '<b style="color:#b45309;white-space:nowrap">Chưa rõ điểm</b>' : '') + sddYcChip(r) + '</div>' +
-    (phu ? sddNut(phu.k, phu.chu) : '') + (vi ? sddNut(vi.k, vi.chu, vi.chinh) : '') + '</div>' +
+    (phu ? sddHaiNut(phu, vi) : vi ? sddNut(vi.k, vi.chu, vi.chinh) : '') + '</div>' +
     '</div></div>';
 }
 /* #793 (Bán hàng trực tiếp): đơn CÒN PHẢI LÀM là mọi đơn chưa giao xong và chưa huỷ (kể cả đơn
@@ -741,7 +749,7 @@ function sddTomTat(rows, kq, soTre) {
     '<span>Còn thu <b style="color:#1d2939">' + money(thu) + 'đ</b></span>' +
     (banh ? '<button type="button" data-sddmon="1" style="margin:0;min-height:44px;padding:0 2px;border:0;background:none;font:inherit;color:#475467;cursor:pointer">Cần chuẩn bị <b style="color:#0b7c93">' + banh + ' bánh ›</b></button>' : '') + '</div>' +
     '<div data-sddphamvi style="font-size:13px;color:#475467;line-height:1.5"><b data-sddcon>' + con.length + ' đơn còn phải làm</b> trong ' + rows.length + ' đơn ' + h(sddPhamVi(kq)) +
-    (haiO.length ? '<div data-sddhaio>' + haiO.length + ' đơn chưa trả tiền được đếm ở hai ô, vì còn việc giao.</div>' : '') + '</div></div>';
+    (haiO.length ? '<div data-sddhaio>' + haiO.length + ' đơn chưa trả tiền được đếm ở hai ô.</div>' : '') + '</div></div>';
 }
 function sddVeDs(rows, kq) {
   var ds = rows.filter(function (r) { return sddKhop(r, sdd.tim); });

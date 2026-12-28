@@ -4115,7 +4115,7 @@ Từ khoá: cần xử lý, chờ trả tiền, cần phân công, khách tự l
 | Đã giao | Xong |
 
 **Lưu ý**
-- Đơn chưa trả tiền mà chưa phân công được đếm ở cả hai ô, dòng đơn có đủ nút [[Phân công giao hàng]] và [[Gửi lại mã QR]].
+- Đơn chưa trả tiền mà chưa phân công được đếm ở cả hai ô, dòng đơn có đủ nút [[Phân công giao hàng]] và [[Mã QR]].
 - Cần chuẩn bị và Còn thu chỉ tính đơn chưa giao.
 - Đơn đã huỷ và chuyến chở hàng giữa các kho: chọn ở chip Trạng thái, chip Nguồn.
 
