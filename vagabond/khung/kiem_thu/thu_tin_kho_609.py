@@ -455,7 +455,9 @@ def _noi_day():
 		["vagabond.tru_kho_bu.khi_nhap_kho", "vagabond.tin_kho.khi_ghi_so_phieu_kho", "vagabond.banh_chup_hinh.khi_san_xuat"])
 	la("Phieu Kiem Ke on_update giữ giao việc", g["doc_events"]["Phieu Kiem Ke"]["on_update"],
 		["vagabond.giao_viec.khi_sinh_phieu", "vagabond.tin_kho.khi_doi_phieu_kiem_ke"])
-	la("Purchase Order on_submit", g["doc_events"]["Purchase Order"]["on_submit"], ["vagabond.tin_kho.khi_ghi_so_don_mua"])
+	# v1148: dòng gộp hai phiếu xin soát và ghi số đã đặt TRƯỚC, bị chặn thì không có tin nào gửi đi.
+	la("Purchase Order on_submit", g["doc_events"]["Purchase Order"]["on_submit"],
+		["vagabond.gop_dong_mua.khi_doi_don", "vagabond.tin_kho.khi_ghi_so_don_mua"])
 	# Nhận hàng: cờ đặt TRƯỚC insert.
 	nh = _ham(ast.parse(open(os.path.join(GOI, "nhan_hang.py"), encoding="utf-8").read()), "tao_phieu")
 	dong = [n.lineno for n in ast.walk(nh) if isinstance(n, ast.Assign) and ast.unparse(n.targets[0]) == "pr.flags.vgb_nhap_ngay"]
