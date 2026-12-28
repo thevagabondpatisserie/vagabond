@@ -369,3 +369,4 @@ from vagabond.khung.kiem_that import thu_them_quan_si_1099  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_chay_lai_1099  # noqa: F401,E402
 # v1127 đánh giá Google: doctype thật, đọc nhiều trang, gửi không đè, mã kết nối không mất.
 from vagabond.khung.kiem_that import thu_danh_gia_google_1124  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_quyen_vao_b2a  # noqa: F401,E402

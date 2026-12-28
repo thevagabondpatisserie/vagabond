@@ -93,3 +93,48 @@ Soạn làm trên dữ liệu tạm, chưa lưu phân công trước khi kiểm.
 Rà bốn ca bench từ fixture tới dọn: dựng Role thiếu của gói Bếp và vai người soạn trước Role Profile/User, đăng ký dọn; để Frappe xử lý profile thật rồi kiểm vai đã trải xuống User. Vai tay ngoài profile có trên tài khoản người soạn riêng. Employee có ngày sinh, ngày vào, giới tính, công ty và trạng thái; dùng cách dựng Department hiện có của khung. Override User của app chỉ đổi thư, `send_welcome_email=0`; không thêm hook bỏ validation. Sau khi tạo User/Employee mới xoá cache vai và lấy mốc so sánh. Kiểm Website User vẫn là web. Dữ liệu đọc giới hạn ID của ca; singles cách ly Chấm công, Tài chính, Atelier và Cài đặt nhân sự. Khoá có tên riêng, nhả riêng sau ca vì rollback savepoint không phải cuối request. Mọi API B1 được bọc so Has Role/profile trước sau; frappe.client kiểm whitelist thật và quyền tài liệu thật. Ca lô đối chiếu vai tự động/boot và giới hạn truy vấn vẫn giữ.
 
 Chưa tìm thấy mã nguồn Frappe trong repo, thư mục tạm hoặc cache đã kiểm. Chưa chạy bench trong máy này: chưa xác nhận trên đúng ERPNext v16 của CI việc Role Profile trải vai, Employee cập nhật User/web, bộ đệm vai và lớp decorator của frappe.client. Các phép kiểm fixture và bench được giữ để báo đỏ tại đúng bước nếu môi trường khác dự kiến. Không coi kiểm khung là bench đạt.
+
+## B2a v1131: chuẩn bị cửa đọc
+
+Nguồn hiệu lực duy nhất `quyen_vao.doc_chinh_sach_hieu_luc` luôn trả None trong B2. Chưa hiệu lực giữ cửa vai cũ và lời gọi app cũ; không có đường bật ngoài context manager của ca kiểm. Hằng `O_THU_DUOC` quản lý 12 ô theo hợp đồng. KH, BAIDANG, TIMSI, KHMKT, BRIEF chưa thu. Quyền thao tác và vai/profile giữ nguyên.
+
+Tách bộ chọn Chiến dịch, danh sách Hiệu quả, đọc bản mẫu và hồ sơ CRM theo dòng gọi/sổ đồng ý/tin/bộ lọc. Cửa hồ sơ cũ giữ nguyên. Boot người bảo vệ vẫn có dấu chế độ; không tự cấp mọi ô. B3 chịu trách nhiệm con trỏ phiên bản, lưu nguồn phân công đã áp và vô hiệu cache sau commit.
+
+
+B2a gắn 36 cửa whitelist cố định (26 cửa cũ, 10 cửa hẹp mới), cùng 3 cửa Trừ thẻ cũ giữ lối kế toán và huy hiệu danh sách gọi. Mã ô cố định ở máy chủ; không nhận mã ô hoặc người để mượn quyền từ HTTP. Các lõi tách ở ngay thân hàm cũ. Ba thao tác ghi Chiến dịch và hai thao tác ghi Zalo trả qua lõi sau kiểm thao tác, tránh cửa đọc thu hồi làm hỏng kết quả ghi; khi chưa hiệu lực vẫn giữ đường trả cũ. Nhập cục bộ chỉ giữ ở mô đun có phần phép thuần dùng khi thiếu Frappe. Bản app cũ tiếp tục gọi cửa cũ; app mới chỉ chọn cửa hẹp khi boot có phiên bản hiệu lực. Link sang Chiến dịch/Hiệu quả bị thu được ẩn; từ chối có nút Về trang chủ. Màn mới: không.
+
+Tám nhóm kiểm theo hợp đồng gồm đối chiếu nền, thu/cấp đọc, bảo vệ/phân công, hồ sơ hẹp, giữ cửa ghi, hành vi app, quét nguồn và đổi người/phiên bản. Mẫu 26 thân hàm tại nền af3f49763d được lưu trong `mau_quyen_vao_b2a.json`, chạy cùng dữ liệu giả với bản mới và trích ra thư mục tạm khi kiểm; so kết quả, loại lỗi, lời lỗi và dấu vết truy vấn cho 14 gói cùng người chưa có vai. Đây là đối chiếu khung, không thay kiểm SQL/DocPerm trên bench. Ma trận danh bạ 14 gói và ngữ cảnh người tiếp tục dùng ca PR A.
+
+Bench B2a đăng ký năm ca: gọi trực tiếp 39 cửa (36 cửa cố định và 3 cửa Trừ thẻ cũ) bị thu; thêm Chiến dịch chỉ đọc; bốn hồ sơ hẹp trên dòng giả thật; Hiệu quả chỉ đã chốt và mẫu Zalo chỉ đọc, đối chiếu thêm `frappe.client.get/get_list`. Fixture dùng lại bài học B1: Role thiếu dựng trước User/Profile, không giả định Employee giữ Website User, có savepoint của khung, dọn khoá riêng và so toàn bộ Has Role/profile. Các query nội dung chỉ trỏ bản ghi giả; không gọi Zalo/Meta. Chưa có môi trường bench trong hộp cát, cần chạy CI ERPNext v16 để xác nhận.
+
+Kịch bản ảnh `cong_cu/ui_b/kich_ban_quyen_vao_b2a.cjs` có màn chỉ đọc 0/1/60 dòng và từ chối HTTP 403 ở khung 390 px. Đột biến chạy bằng `cong_cu/dot_bien_quyen_vao_b2a.py`, sửa trong bộ nhớ và luôn phục hồi; tách số ca hành vi khỏi quét cấu trúc. B2a chưa dựng cache server; kiểm thay chính sách giữa lần gọi không dùng allow cũ và lỗi nguồn không lùi về vai cũ. Cache theo request/site/user/phiên bản và con trỏ thật vẫn thuộc B3.
+
+
+### Dọn app B2a
+
+Không gán đè `frame`. Điều kiện ghi đặt tại nơi dựng HTML, dùng quyền thao tác cũ; `qvLoi` nhận `exc_type=PermissionError`, dùng chung lời báo và nút Về trang chủ. Bỏ fallback typeof trong mã sản phẩm; bộ giả lập nạp lẻ khai chế độ chưa hiệu lực. So HTML với nền af3f49763d: 12 màn x 3 nhóm vai x rỗng/lỗi, 72 cảnh.
+
+Đã quét 75 mã điều khiển ghi sau (đếm mã điều khiển riêng, một mã có thể dùng nhiều dòng/nút):
+
+| Phần | Mã điều khiển |
+|---|---|
+| CRM (gọi, nhóm, sổ, chiến dịch, hiệu quả, Zalo) | `crmsw`, `crmtuchoi`, `crmluu`, `crmhsdy`, `crmhslh`, `crmhskqc`, `crmlhluu`, `crmkq`, `crmkqluu`, `crmblmoi`, `crmxan`, `crmblluu`, `crmlapnhom`, `crmxlap`, `crmcdnew`, `crmcdchuahoi`, `crmcdbomon`, `crmcdmon`, `crmcdsl`, `crmcdluu`, `crmcdduyet`, `crmoathu`, `crmcdchot`, `crmcdkt`, `crmoagui`, `crmzlbat`, `crmzlcd`, `crmzlgiam`, `crmzlthu`, `crmzlkiem`, `crmzlluu`, `crmzlgui` |
+| Mẫu Zalo | `mzmoi`, `mzthu`, `mzsao`, `mzgui`, `mzchen`, `mzbodoan`, `mzthemdoan`, `mzbobang`, `mzthembang`, `mzbonut`, `mzthemnut`, `mzxoa`, `mzLuu`, `mzGui`, `mzhoi` |
+| Món đi kèm | `mdkchonnhom`, `mdkchon`, `mdksua`, `mdkdoi`, `mdkmoi`, `mdkluu`, `mdkMucLuu`, `mdkbat`, `mdklybo`, `mdklythem`, `mdkLuuCd` |
+| Hôm nay | `hncd`, `hndk`, `hnbq`, `hnxl` |
+| Quảng cáo Meta | `qcmDoc`, `qcgap`, `qcgdd` |
+| Lãi Food App | `glqmo`, `glqlap` |
+| Giảm giá | `ggalap`, `ggaGui`, `ggaSua`, `ggaHuy`, `ggaDung`, `ggaDuyet`, `ggaTra`, `ggaCai` |
+
+Các nút vốn có cờ máy chủ giữ cờ cũ (duoc_lap, duoc_duyet, duoc_ap, sua, quyen). Form Lãi Food App còn đệm cũng kiểm duoc_lap trước khi dựng. Hồ sơ CRM vẽ lại sau Xem thêm vẫn kiểm tại hàm dựng, không xoá DOM sau frame. Đột biến bỏ điều kiện nút Đồng ý nhận tin chạy trong VM, bắt bằng ca hành vi.
+
+
+### Rà đủ cửa Trừ thẻ trong Quảng cáo Meta
+
+Góp ý P2 trên ebf09adf9f đúng: tab Trừ thẻ còn ba cửa đọc danh sách, hồ sơ và biên lai chỉ kiểm vai. Giữ v1131. Thêm `danh_sach_qc`, `xem_qc`, `tai_bien_lai_qc` với mã QCMETA cố định. Ba API cũ cũng chặn Marketing đã bị thu ô, nhưng giữ lối kế toán theo vai đọc cũ (Việc cần làm gọi `qmtHoSo`; DSMETA không trực tiếp gọi ba API này). Không lấy lối vào do client khai để quyết quyền máy chủ. App chuyển cửa theo lối mở; chưa hiệu lực dùng API cũ. Tham số lối mở được giữ qua vẽ lại và bản soạn dở.
+
+PDF/ảnh/HTML qua cùng cửa biên lai, chỉ nhận hồ sơ; File phải có URL trùng trường biên lai và cùng doctype, tên hồ sơ. Không nhận ID File để mở tệp khác. Hai API `crm.ds_sales` và `crm.ds_ctkm_ma` chỉ được màn soạn Chiến dịch gọi, nên cùng gắn CRMCD; quyền lập/duyệt vẫn kiểm riêng. Giữ DocPerm và cơ chế tải File của Frappe như hợp đồng B2a; kiểm này không thay quyền Desk độc lập. Lõi gửi/duyệt đọc sau kiểm thao tác cũ, không đi ngược cửa đọc đã thu. Lỗi ghi chỉ báo và giữ màn đang soạn; lỗi đọc dùng `qvLoi`.
+
+`quet_cua_b2a.cjs` đọc AST toàn bộ bep, lần theo callback/hàm xuyên tệp, cả API ghép tiền tố, đối số helper, fetch và tải lên. Danh sách đã rà nằm trong `cua_doc_b2a.json`: 117 API riêng gồm 39 cửa đã gắn, 18 cửa đọc/mở dùng chung, 55 thao tác và 5 API xác thực/tải lên. Trước sửa có 114 API; phần chênh đọc là 23, gồm 18 cửa dùng chung có lý do cụ thể, 3 cửa Trừ thẻ và 2 bộ chọn riêng của Chiến dịch đã sửa. Các lối đọc dùng chung gồm KH/Quầy, KM, bộ chọn món và xuất danh sách qua adapter; không gắn một ô lên những lõi này. GET HTML làm mới CSRF được khai riêng. Mỗi lời gọi động và đối số nơi gọi cũng được đối chiếu; thêm API chưa khai phải làm ca đỏ, không tự suy “thao tác ghi” từ tên hàm.
+
+Ca tái hiện Trừ thẻ đã đỏ trên mã cũ trước khi sửa. Mẫu ba thân hàm nền ebf09adf9f trong `mau_meta_b2a.json` so kết quả, lỗi và dấu vết truy vấn của cả cửa cũ/mới khi chưa hiệu lực: 3 cửa x 5 nhóm vai x 3 tình huống, 45 tổ hợp. Bench bổ sung dòng và tệp PDF riêng, Marketing bị thu, kế toán vẫn đọc, cấp riêng ô không mở cờ lập/duyệt, gửi ID tệp khác và URL gắn sai cha; so vai/profile sau từng lời gọi. Dữ liệu chỉ của ca; Role thiếu tạo trước mốc so, không mạng Meta. Bench mới cần CI chạy lại, không suy kết quả từ lần 1.124 ca của head trước sửa.

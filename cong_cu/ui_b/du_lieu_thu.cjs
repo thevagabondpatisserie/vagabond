@@ -43,6 +43,13 @@ function khoiDong(vai, than) {
   k.o_trang_chu = {user, quyen_nen:k.quyen_nen, brief:k.brief, ke_hoach_mkt:k.ke_hoach_mkt, tim_si:k.tim_si, vai:k.vai, ma:nhoQuyen.get(key), danh_muc:k.danh_muc,
     cham_cong:k.cham_cong, ho_so_nv:k.ho_so_nv, loi:k.cham_cong === null};
   // Cảnh cũ có thể sửa KD.message sau khi lấy: không làm bẩn bộ nhớ vai/cảnh khác.
+  // Chỉ cảnh B2a khai phiên bản hiệu lực mới thay tập ô. Không lấy lại
+  // user/vai/ngữ cảnh từ snapshot boot cũ của các cảnh trước.
+  const active = raw.message.o_trang_chu;
+  if (active && active.hieu_luc) {
+    k.o_trang_chu.hieu_luc = active.hieu_luc;
+    k.o_trang_chu.ma = active.ma.slice();
+  }
   return JSON.parse(JSON.stringify({message:k}));
 }
 exports.dat = function (o) { ghiDe = o || {}; };

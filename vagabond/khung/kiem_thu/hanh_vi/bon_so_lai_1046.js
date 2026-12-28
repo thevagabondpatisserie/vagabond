@@ -48,7 +48,7 @@ function napApp() {
   };
   g.window = g;
   g.addEventListener = function () {};
-  vm.createContext(g);
+  require('./quyen_vao_gia.cjs')(g); vm.createContext(g);
   vm.runInContext([
     'var root = document.getElementById("vgb");',
     'function h(s) { return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }',
