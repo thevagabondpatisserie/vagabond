@@ -2070,6 +2070,17 @@ def _phan_vui(hs, mo_dun, ca, bg):
 		return None
 
 
+def ca_sap_ra(nhan_vien, bg):
+	"""Các dòng ca mà bấm Ra ca lúc này sẽ đóng, cùng cách chọn với nút lớn. Chưa vào ca thì rỗng."""
+	from vagabond import cham_hoi
+
+	dong = dong_lich({"nhan_vien": nhan_vien, "ngay": ["between", [bg.date() - datetime.timedelta(days=1), bg.date()]],
+		"trang_thai": ["in", [DA_GUI, CHO_DUYET]]})
+	cham_hoi.danh_tc(dong)
+	nut = nut_cham(dong, bg, _cd())
+	return [x for x in (nut["ca"], nut.get("ca2")) if x] if nut["viec"] == "ra" else []
+
+
 def _viec_cua_ca(hs, ca, bg):
 	"""v752: thẻ Việc của ca trên màn Chấm công. Lỗi đọc việc không được làm hỏng màn chấm công."""
 	try:

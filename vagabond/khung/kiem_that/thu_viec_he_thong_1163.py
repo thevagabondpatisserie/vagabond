@@ -145,6 +145,29 @@ def _ket():
 		la("chấp nhận thì không tính", _diem(x), [])
 
 
+@ca("v1163 thật: hai ca nối tiếp chỉ bấm Vào ca đầu: báo kẹt ở ca đầu hay khi đã sang ca sau đều Ra ca được, một dòng kết quả")
+def _noi_tiep():
+	cty, nguon, den, mon, co = _kho_co_hang()
+	if not co:
+		return
+	for ten, luc in (("báo lúc còn ca đầu", "14:20"), ("báo khi đã sang ca sau", "14:40")):
+		with _nguoi_lam(ht.KHOA, den) as x:
+			_hang_chuyen(mon, nguon, den, cty)
+			b = cc._xep_them(x.nay, "toi-kt", x.ho.nhan_vien, "d-kt")["ma"]
+			nen._DA_TAO.append((cc.DT_LICH, b))
+			_gui(x.nay, x.bp, [b])
+			try:
+				x.cham("14:35")
+				dung(ten + ": chưa báo thì phải bị chặn", False)
+			except frappe.ValidationError:
+				frappe.clear_messages()
+			ht.bao_khong(x.ho, "ht:nhan_hang", "Hàng chưa tới nơi", "%s %s:00" % (x.nay, luc))
+			r = x.cham("14:45")
+			la(ten + ": Ra ca nối tiếp", (r["loai"], r["lich_ca"]), ("Ra ca", b))
+			la(ten + ": một dòng, giữ lý do", [(v.trang_thai, v.ly_do) for v in frappe.get_all(cv.DT, filters={"cau_hinh": ht.MA_CH, "lich_ca": ["in", [x.lich, b]]},
+				fields=["trang_thai", "ly_do"])], [(cv.KHONG, "Hàng chưa tới nơi")])
+
+
 @ca("v1163 thật: chỉ nhắc thì Ra ca được, quản lý thấy còn sót; bấm nhận trong 24 giờ thành Xong muộn 5 điểm; quên Ra ca máy cũng ghi")
 def _nhac():
 	cty, nguon, den, mon, co = _kho_co_hang()
@@ -192,6 +215,10 @@ def _nguon():
 	vd = _luu(frappe.get_doc({"doctype": "Van Don", "ngay_giao": nay, "ma_don": "KT1163" + uuid.uuid4().hex[:6], "khach": "Khách giả", "sdt": "0900001163",
 		"dia_chi": "1 Đường Thử", "kenh": "Shipper nội bộ", "shipper": toi, "trang_thai": "Đang giao"})).name
 	dung("đơn đang giao", vd in doc("giao_hang") and treo("giao_hang", vd) == [vd])
+	cu, ld["giao_hang"] = ld["giao_hang"], {"che_do": 1, "tu": str(frappe.utils.now_datetime() + datetime.timedelta(minutes=5))[:19]}
+	if ld["giao_hang"]["tu"][:10] == nay:
+		dung("đơn lập trước lúc bật trong cùng ngày thì không tính", vd not in doc("giao_hang"))
+	ld["giao_hang"] = cu
 	frappe.db.set_value("Van Don", vd, "trang_thai", "Đã giao")
 	dung("giao xong thì hết", vd not in doc("giao_hang") and treo("giao_hang", vd) == [])
 	# Soạn hàng, phiếu xuất nháp

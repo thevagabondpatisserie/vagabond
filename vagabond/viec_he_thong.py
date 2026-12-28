@@ -28,7 +28,6 @@ CHO_KHACH_GIO = 2      # khách chờ quá chừng này giờ mới tính
 XONG_MUON_GIO = 24     # xử lý xong trong chừng này giờ sau Ra ca thì là Xong muộn
 QUEN_RA_GIO = 2        # ca hết quá chừng này giờ mà chưa bấm Ra ca thì máy tự ghi kết quả
 SAP_VAO_PHUT = 60      # đồng nghiệp chưa vào ca, trễ quá chừng này thì coi như không tới
-TOI_DA_MA = 50
 
 # ma, tên, khoá được không, đơn vị đếm, việc phải làm
 VIEC = (
@@ -240,7 +239,10 @@ def _nhan_hang(b, tu):
 
 def _giao_hang(b, tu):
 	ds = frappe.get_all("Van Don", filters={"shipper": b.user, "ngay_giao": ["between", [str(tu)[:10], b.nay]], "la_dieu_chuyen": ["!=", 1]},
-		fields=["name", "trang_thai", "ngay_giao"], limit_page_length=0)
+		fields=["name", "trang_thai", "ngay_giao", "creation"], limit_page_length=0)
+	# Đơn giao đúng ngày bật thì xét cả giờ lập: đơn có từ trước lúc bật không tính (Codex #1157). Đơn đặt trước mà giao từ
+	# hôm sau trở đi thì vẫn là việc phát sinh sau lúc bật.
+	ds = [d for d in ds if str(d.ngay_giao) > str(tu)[:10] or _ra_luc(d.creation) >= _ra_luc(tu)]
 	con = [d.name for d in ds if d.trang_thai == "Đang giao"]
 	return {"con": con, "mo": {"loai": "giao_hang"}} if con or any(str(d.ngay_giao) == b.nay for d in ds) else None
 
@@ -323,6 +325,7 @@ def _don_mua_no(**loc):
 	ds = frappe.get_all("Purchase Order", filters=loc, fields=["name"] + (["trang_thai_pnk"] if co else []), order_by="name asc", limit_page_length=0)
 	return [d.name for d in ds if d.get("trang_thai_pnk") != "Đã nhập đủ"]
 
+
 NGUON = {"chot_ket": _chot_ket, "nhan_hang": _nhan_hang, "giao_hang": _giao_hang, "dem_nhap": _dem_nhap, "soan_hang": _soan_hang,
 	"xuat_nhap": _xuat_nhap, "khach_cho": _khach_cho, "thu_mua": _thu_mua}
 
@@ -381,9 +384,13 @@ def doc(r, cd, user=None, bay_gio=None):
 	return ra
 
 
-def _da_ghi(lich):
-	return {v.ma_viec: v for v in frappe.get_all(_dt().DT, filters={"cau_hinh": MA_CH, "lich_ca": lich},
-		fields=["name", "ma_viec", "trang_thai", "ly_do", "xet", "diem_qly", "gia_tri"], limit_page_length=0)}
+def _da_ghi(dong):
+	"""{mã việc: dòng kết quả đã có} của lượt Ra ca. Hai ca nối tiếp thì đọc cả hai: lý do có thể báo lúc còn ở ca đầu,
+	Ra ca lại đóng cả ca sau (Codex #1157). Trùng việc thì ca sau thắng."""
+	thu_tu = {r.get("name"): i for i, r in enumerate(dong)}
+	ds = frappe.get_all(_dt().DT, filters={"cau_hinh": MA_CH, "lich_ca": ["in", list(thu_tu)]},
+		fields=["name", "lich_ca", "ma_viec", "trang_thai", "ly_do", "xet", "diem_qly", "gia_tri"], limit_page_length=0)
+	return {v.ma_viec: v for v in sorted(ds, key=lambda v: thu_tu.get(v.lich_ca, 0))}
 
 
 def cac_dong(dong, cd, bay_gio=None, co=None):
@@ -391,7 +398,7 @@ def cac_dong(dong, cd, bay_gio=None, co=None):
 	co: kết quả doc() đã có sẵn (lúc Ra ca)."""
 	r = dong[-1]
 	co = doc(r, cd, bay_gio=bay_gio) if co is None else co
-	khong = {ma: v.ly_do or "" for ma, v in _da_ghi(r.get("name")).items() if v.trang_thai == _dt().KHONG} if co else {}
+	khong = {ma: v.ly_do or "" for ma, v in _da_ghi(dong).items() if v.trang_thai == _dt().KHONG} if co else {}
 	return [dong_the(ma, cd[ma]["che_do"], co[ma], khong.get(ma)) for ma in MA if ma in co]
 
 
@@ -451,12 +458,12 @@ def ghi_ket_qua(dong, cd, user=None, bay_gio=None, co=None):
 	bay_gio = _ra_luc(bay_gio) or _ra_luc(frappe.utils.now_datetime())
 	frappe.db.savepoint("vgb_ht_ghi")
 	try:
-		cu = _da_ghi(r.get("name"))
+		cu = _da_ghi(dong)
 		for ma, x in (doc(r, cd, user, bay_gio) if co is None else co).items():
 			tt = ket_qua_moi(cu.get(ma), x["con"], bay_gio)
 			if not tt:
 				continue
-			gt = {"trang_thai": tt, "gia_tri": json.dumps(x["con"][:TOI_DA_MA]), "ly_do": ""}
+			gt = {"trang_thai": tt, "gia_tri": json.dumps(x["con"]), "ly_do": ""}
 			gt.update(_nguoi_xong(r, bay_gio) if tt == _dt().XONG else CHUA_XONG)
 			_luu(r, ma, gt, cu.get(ma), bay_gio)
 			n += 1
@@ -481,17 +488,16 @@ def bao_khong(hs, ma, ly_do, bay_gio=None):
 	if len(ly) < 3:
 		frappe.throw("Ghi lý do không làm được để quản lý xem.")
 	bg = _ra_luc(bay_gio) or cc._bay_gio()
-	dong = [r for r in cc.dong_lich({"nhan_vien": hs.nhan_vien, "ngay": ["between", [bg.date() - datetime.timedelta(days=1), bg.date()]],
-		"trang_thai": cc.DA_GUI}) if r.vao_luc and not r.ra_luc]
+	dong = cc.ca_sap_ra(hs.nhan_vien, bg)
 	if not dong:
 		frappe.throw("Bạn chưa vào ca nên chưa báo được việc này.")
 	cd = cv.cai_dat()["he_thong"]
 	x = doc(dong[-1], cd, bay_gio=bg).get(ma)
 	if not x or not x["con"]:
 		return {"ok": 1, "da_co": 1, "viec": {"chu": "đã xong"}}
-	cu = _da_ghi(dong[-1].name).get(ma)
+	cu = _da_ghi(dong).get(ma)
 	if not cu or not (cu.xet or cu.diem_qly):
-		d = _luu(dong[-1], ma, {"trang_thai": cv.KHONG, "ly_do": ly, "gia_tri": json.dumps(x["con"][:TOI_DA_MA]), "nguoi_xong": frappe.session.user,
+		d = _luu(dong[-1], ma, {"trang_thai": cv.KHONG, "ly_do": ly, "gia_tri": json.dumps(x["con"]), "nguoi_xong": frappe.session.user,
 			"nv_xong": hs.nhan_vien, "ho_ten_xong": hs.ho_ten, "luc_xong": bg}, cu, bg)
 		if cv.cai_dat()["cai_dat"]["bao_khong"]:
 			cv._bao_khong(d)
@@ -524,7 +530,7 @@ def quet(chi_ma=None, bay_gio=None):
 		return n
 	for r in cc.dong_lich({"ngay": ["between", [bg.date() - datetime.timedelta(days=1), bg.date()]], "trang_thai": cc.DA_GUI}, chi_ma):
 		_bd, kt = cc.khung_ca(r.ngay, r.gio_vao, r.gio_ra)
-		if not r.vao_luc or r.ra_luc or bg < kt + datetime.timedelta(hours=QUEN_RA_GIO) or _da_ghi(r.name):
+		if not r.vao_luc or r.ra_luc or bg < kt + datetime.timedelta(hours=QUEN_RA_GIO) or _da_ghi([r]):
 			continue
 		user = frappe.db.get_value(hs_m.DT, {"nhan_vien": r.nhan_vien, "nguoi_dung": ["is", "set"]}, "nguoi_dung")
 		if user:

@@ -92,7 +92,7 @@ def _ra(cd, nguon, chan_ra=0, so=None, viec=()):
 	dong = [_fr._dict(name="LC-1", ngay=NAY, bo_phan="Phục vụ - TV", diem="d1", nhan_vien="NV-1", vao_luc=NAY + " 06:00:00")]
 	with um.patch.object(cv, "cai_dat", lambda: khoi), um.patch.object(cv, "dam_bao", lambda *a: 0), um.patch.object(cv, "viec_cua_dong", lambda r: list(viec)), \
 			um.patch.object(ht, "NGUON", {m: mot(m) for m in ht.MA}), um.patch.object(ht, "_boi_canh", lambda *a: _fr._dict()), \
-			um.patch.object(ht, "_da_ghi", lambda lich: dict(so.dong)), um.patch.object(ht, "_luu", so.luu), \
+			um.patch.object(ht, "_da_ghi", lambda dong: dict(so.dong)), um.patch.object(ht, "_luu", so.luu), \
 			um.patch.object(_fr, "db", um.MagicMock()), um.patch.object(_fr, "session", _fr._dict(user="nv@example.com"), create=True), \
 			um.patch.object(_fr, "log_error", lambda *a, **k: nk.append(a[-1])), um.patch.object(_fr, "get_traceback", lambda: "", create=True), \
 			um.patch.object(_fr.utils, "now_datetime", lambda: _t("14:00"), create=True):
@@ -148,6 +148,36 @@ def _ket():
 	la("việc thường chờ xét vẫn như cũ", cv.tinh_viec(dict(v, cau_hinh="q-1"), BG)["diem"], None)
 	la("phiếu xong sau đó", _ra(_bat(nhan_hang=2), {"nhan_hang": []}, so=so)[2].dong["nhan_hang"]["trang_thai"], cv.XONG)
 	la("quản lý đã xét hay đã chấm thì máy không ghi đè", [ht.ket_qua_moi(x, [], BG) for x in ({"trang_thai": cv.KHONG, "xet": cv.CHAP_NHAN}, {"trang_thai": cv.XONG, "diem_qly": "0"})], [None, None])
+
+
+@ca("v1163 (Codex #1157): đơn giao cùng ngày bật mà lập trước giờ bật thì không tính; đơn đặt trước giao từ hôm sau vẫn tính")
+def _moc_giao():
+	def d(ten, giao, lap):
+		return _fr._dict(name=ten, trang_thai="Đang giao", ngay_giao=giao, creation=lap)
+	ds = [d("truoc", NAY, NAY + " 08:00:00"), d("sau", NAY, NAY + " 14:00:01"), d("dat_truoc", "2026-12-30", "2026-12-20 09:00:00")]
+	with um.patch.object(_fr, "get_all", lambda *a, **k: ds):
+		b = _fr._dict(user="u", nay="2026-12-30")
+		la("bật lúc 14 giờ", ht._giao_hang(b, BG)["con"], ["sau", "dat_truoc"])
+		ds[1:] = []
+		la("chỉ có đơn trước lúc bật thì không có việc", ht._giao_hang(b, BG), None)
+
+
+@ca("v1163 (Codex #1157): giữ đủ mã còn sót dù nhiều phiếu; phiếu cuối chưa xử lý thì chưa phải Xong muộn; tin báo đúng số")
+def _nhieu_phieu():
+	ma = ["P%d" % i for i in range(1, 121)]
+	so = _ra(_bat(nhan_hang=1), {"nhan_hang": ma})[2]
+	v = so.dong["nhan_hang"]
+	la("đủ mã", ht.doc_ma(v["gia_tri"]), ma)
+	la("tin", ht.cau_con_sot([v]), "Còn sót: Nhận hàng chuyển tới 120")
+
+
+@ca("v1163 (Codex #1157): hai ca nối tiếp: lý do báo ở ca nào cũng được đọc khi Ra ca, trùng việc thì ca sau thắng")
+def _da_ghi_hai_ca():
+	ds = [_fr._dict(name="V2", lich_ca="LC-2", ma_viec="nhan_hang"), _fr._dict(name="V1", lich_ca="LC-1", ma_viec="nhan_hang"), _fr._dict(name="V3", lich_ca="LC-1", ma_viec="giao_hang")]
+	hoi = []
+	with um.patch.object(_fr, "get_all", lambda dt, filters=None, **k: hoi.append(filters["lich_ca"]) or ds):
+		x = ht._da_ghi([{"name": "LC-1"}, {"name": "LC-2"}])
+	la("đọc cả hai ca", (hoi, x["nhan_hang"].name, x["giao_hang"].name), ([["in", ["LC-1", "LC-2"]]], "V2", "V3"))
 
 
 @ca("v1163: điểm lúc Ra ca: xong 10, còn sót 0, xử lý xong trong 24 giờ là Xong muộn 5; không tự bấm Đã xong được")
