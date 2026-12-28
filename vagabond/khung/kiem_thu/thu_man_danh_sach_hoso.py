@@ -45,7 +45,7 @@ def _doan(src, dau, cuoi):
 
 
 def _man_danh_sach():
-	return _doan(_js("19-ho-so-tt.js"), "async function scrHoSoTT() {", "\n/* ---------- Lap ho so")
+	return _doan(_js("19-ho-so-tt.js"), "async function scrHoSoTT(cuaDoc) {", "\n/* ---------- Lap ho so")
 
 
 @ca("#196C ô tìm có thật, không còn là tham số chết")
@@ -114,7 +114,7 @@ def _dong_nhac_doi_ngay_theo_phim():
 	"""
 	j = _js("19-ho-so-tt.js")
 	than = _man_danh_sach()
-	nhac = _doan(j, "function hsVeNhacTim() {", "\nasync function scrHoSoTT() {")
+	nhac = _doan(j, "function hsVeNhacTim() {", "\nasync function scrHoSoTT(cuaDoc) {")
 	dung("có ô riêng cho dòng nhắc", 'id="hsTimNhac"' in than)
 	dung("ô nhắc để rỗng lúc vẽ màn, chữ do hàm nhắc đắp vào",
 		'id="hsTimNhac" style="font-size:11.5px;margin-top:7px;line-height:1.5"></div>' in than)

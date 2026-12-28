@@ -2789,7 +2789,7 @@ function vgbGo(k) {
   if (k === 'TCQUY') return go(scrQuyTm);
   if (k === 'TCPT') return go(scrCongNo);
   if (k === 'TCPTR') return go(scrNoPhaiTra);
-  if (k === 'TCCHO') return go(scrHoSoTT);
+  if (k === 'TCCHO') return go(function () { return scrHoSoTT(''); });
   if (k === 'TCTT') return go(scrSoDuTraTruoc);
   if (k === 'HTK') return go(scrHopThu);
   if (k === 'QLDT') return go(scrSoDonDatTruoc);
@@ -2846,7 +2846,7 @@ function vgbGo(k) {
   if (k === 'CNPT') return go(scrNoPhaiTra);
   if (k === 'HDBAN') return go(scrHdBan);
   if (k === 'TRUKHO') { tkDiem = ''; tkLocChon = 'cho'; return go(scrTruKho); }
-  if (k === 'APPTT') return go(scrHoSoTT);
+  if (k === 'APPTT') return go(function () { return scrHoSoTT('apptt'); });
   if (k === 'DSTTNB') return go(scrTTNB);
   if (k === 'DUYETTANG') { dtgCua = 'DUYETTANG'; dtgChang = ''; return go(scrDuyetTang); }
   if (k === 'SOTANG') { dtgCua = 'SOTANG'; dtgChang = 'hoan_tat'; return go(scrDuyetTang); }

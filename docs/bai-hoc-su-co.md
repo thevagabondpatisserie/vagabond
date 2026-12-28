@@ -3335,3 +3335,25 @@ vào O_THU_DUOC. Chưa chạy bench ERPNext thì không coi ca khung là bằng 
 - Tin gắn vào nút Bắt đầu giao. Đo trên site: nhân viên giao hàng chỉ bấm nút đó vài giây trước khi bấm Giao xong, đa số không bấm. Đơn đi BE thì đặt xe ngoài app, không có lượt Gọi xe nào để gắn tin.
 - Luật: việc máy phải tự làm thì đọc TRẠNG THÁI của chứng từ theo nhịp, không gắn vào một nút mà người dùng có thể bỏ qua. Trước khi gắn vào nút nào, đếm trên site xem nút đó có ai bấm và bấm lúc nào.
 - Sau khi bật một tin tự động thì đếm số tin thật đã gửi theo từng loại (khoá gửi `td:`), không chỉ nhìn công tắc.
+
+## 28/12/2026 - B2b: ghép File phải giữ cặp loại và mã chứng từ
+
+Hai điều kiện `attached_to_doctype in (...)` và `attached_to_name in (...)`
+không giữ quan hệ từng cặp. Bản thử HDMUA nhận PDF của MInvoice Invoice
+cùng tên Purchase Invoice, dù danh sách đã lọc đúng công ty. Khi ghép nhiều
+loại, nhóm và kiểm theo cả loại/mã trước khi lấy tệp; ca phải có hai chứng
+từ khác loại trùng tên. Đã sửa trong mã sản phẩm; ca hồi quy: `thu_quyen_chi_mua.hdmua_tep`.
+
+## 28/12/2026 - B2b: ca hồi quy phải đi theo lõi và ngữ cảnh cửa đọc
+
+Tách cửa whitelist khỏi `_doc_...` làm ca dò thân hàm cũ báo đỏ dù phép
+nghiệp vụ vẫn ở lõi. Cập nhật đúng hàm nguồn, không bỏ assertion; ca hành
+vi nạp hàm quyền từ bep/ thật, không giả `qvChan` luôn cho qua. Đọc danh
+sách whitelist theo cấu trúc, không cắt 400/1200 ký tự rồi tìm tên hàm.
+
+Khi chuyển từ phiếu chi sang hồ sơ APP, hoặc từ màn Rà sang Xem, phải
+truyền tiếp ngữ cảnh cửa đọc. Ca chạy nguyên app cần đi từ link/ô vào,
+bấm dòng rồi lùi, kiểm đúng API được gọi. Địa chỉ cũ không còn caller vẫn
+phải gác ô; cửa dùng chung chỉ chặn khi tất cả ô liên quan `is False`, rồi
+kiểm vai cũ. `None` không phải là bị thu. Ca và đột biến giữ điều này ở
+`thu_quyen_chi_mua.py` và `cong_cu/dot_bien_b2b1.py`.

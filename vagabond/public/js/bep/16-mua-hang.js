@@ -1749,7 +1749,7 @@ function hdChuKy(d) {
   var lap = d.vgb_chu_ky_cqt === 'Chưa có XML' && !d.tep_xml;
   var chip = lap ? '' : '<span style="display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;background:' + k.nen +
     ';color:' + k.mau + ';font-weight:700;font-size:13px;border:1px solid ' + k.vien + '">' + h(k.chu) + '</span>';
-  var nut = k.loi && d.custom_minvoice_id && d.docstatus !== 2
+  var nut = !d.chi_doc && k.loi && d.custom_minvoice_id && d.docstatus !== 2
     ? '<button class="btn" data-hdxml="' + h(d.name) + '" style="width:auto;min-height:44px;padding:0 16px;font-size:13px;background:#fff;color:#344054;border:1px solid #d0d5dd">Tải XML</button>'
     : '';
   return { chip: chip, nut: nut, giai: k.giai, mauGiai: k.loi ? '#b54708' : '#475467' };
@@ -1772,6 +1772,7 @@ function hdHopThu(ht) {
 
 /* ---------------- Hoa don mua vao ---------------- */
 async function scrHdMua() {
+  if (qvChan('HDMUA')) return;
   frame('Hoá đơn mua vào', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc hoá đơn...</div></div>');
   var kq;
   try { kq = await api('vagabond.ke_toan.ds_hoa_don_mua', { so_ngay: ktMuaNgay, tu_khoa: ktMuaTim, nhom: ktMuaNhom }); }
@@ -2713,14 +2714,15 @@ var TTNB_MO = null;
 try { TTNB_MO = vgbMoTuDiaChi(location.search, location.pathname, '/danh-sach-thanh-toan-noi-bo'); } catch (eTtnbMo) { TTNB_MO = null; }
 
 async function scrTTNB() {
+  if (qvChan('DSTTNB')) return;
   /* v940: mở từ tin Zalo thì vào thẳng phiếu, một lần; lùi về là danh sách. */
   if (TTNB_MO) {
     var moTtnb = TTNB_MO; TTNB_MO = null;
-    return go(function () { return ttnbCt(moTtnb); });
+    return go(function () { return ttnbCt(moTtnb, true); });
   }
   frame('Thanh toán nội bộ', '<div class="emp"><div class="e1">⏳</div><div>Đang mở...</div></div>');
   var kq;
-  try { kq = await api('vagabond.de_nghi_chi.ds_man', ttnbLoc); }
+  try { kq = await api('vagabond.de_nghi_chi.ds_man_dsttnb', ttnbLoc); }
   catch (e) {
     frame('Thanh toán nội bộ', '<div class="emp"><div class="e1">⚠️</div><div>' +
       h((e && e.message) || 'Không mở được danh sách') + '</div></div>');
@@ -2827,7 +2829,7 @@ function ttnbVe(kq) {
   }
 
   var chan = '<div style="display:flex;gap:8px">' +
-    '<button class="btn" id="ttnbMoi" style="margin:0;flex:2">➕ Lập phiếu mới</button><button class="btn gh" id="ttnbUng">Xin tạm ứng</button>' +
+    (kq.chi_doc ? '' : '<button class="btn" id="ttnbMoi" style="margin:0;flex:2">➕ Lập phiếu mới</button><button class="btn gh" id="ttnbUng">Xin tạm ứng</button>') +
     (kq.duoc_duyet
       ? '<button class="btn gh" id="ttnbSoat" style="margin:0;flex:1">🔄 Đối soát</button>'
       : '') + '</div>';
@@ -2853,7 +2855,7 @@ function ttnbVe(kq) {
   });
   b.querySelectorAll('.ttnbMo').forEach(function (n) {
     /* v706 rà đường lùi: chi tiết là nấc mới, Back về danh sách. */
-    n.onclick = function () { var ma = n.getAttribute('data-p'); go(function () { return ttnbCt(ma); }); };
+    n.onclick = function () { var ma = n.getAttribute('data-p'); go(function () { return ttnbCt(ma, true); }); };
   });
 
   var nUng = document.getElementById('ttnbUng');
@@ -2861,7 +2863,7 @@ function ttnbVe(kq) {
   var nNguoi = document.getElementById('ttnbNguoi');
   if (nNguoi) nNguoi.onclick = function() { sheet('Người lập', [{value: '', label: 'Tất cả'}].concat(kq.nguoi_lap || []), ttnbLoc.nguoi_lap || '', function(x) { ttnbLoc.nguoi_lap=x.value; chay(); }, true); };
   var nExcel = document.getElementById('ttnbExcel');
-  if (nExcel) nExcel.onclick = async function() { try { var r=await api('vagabond.de_nghi_chi.xuat_excel', ttnbLoc); bcTaiVe(r.ten_file,r.b64,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); } catch(e) { baoTin(e.message || 'Chưa xuất được Excel.'); } };
+  if (nExcel) nExcel.onclick = async function() { try { var r=await api('vagabond.de_nghi_chi.xuat_excel_dsttnb', ttnbLoc); bcTaiVe(r.ten_file,r.b64,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); } catch(e) { baoTin(e.message || 'Chưa xuất được Excel.'); } };
   var nMoi = document.getElementById('ttnbMoi');
   if (nMoi) nMoi.onclick = function () { dncForm = null; go(scrDeNghiChi); };
   var nSoat = document.getElementById('ttnbSoat');
@@ -2920,7 +2922,7 @@ async function ttnbKhopAuto(d) {
   if (kq && kq.da_khop) {
     var nhan = (kq.da_khop_rows || []).slice(0, 5).map(function (r) { return r.nhan_ngan_hang || ''; }).filter(Boolean).join(', ');
     toast('Đã khớp lệnh chi, phiếu chuyển sang Đã chi.' + (nhan ? ' ' + nhan : ''), 6500);
-    return ttnbCt(d.name);
+    return ttnbCt(d.name, d._cuaDoc);
   }
   var xx = (kq && kq.xem_lai) || [];
   if (xx.length) {
@@ -2952,7 +2954,7 @@ async function ttnbKhopTay(d, gd, tien) {
     busy(false);
     return baoTin((e && e.message) || 'Chưa khớp được.', 'Lỗi');
   }
-  ttnbCt(d.name);
+  ttnbCt(d.name, d._cuaDoc);
 }
 
 function ttnbGanNutVe() {
@@ -2989,17 +2991,19 @@ function ttnbKhoiTrung(ds) {
       : '') + '</div>';
 }
 
-async function ttnbCt(ma) {
+async function ttnbCt(ma, cuaDoc) {
+  if (cuaDoc && qvChan('DSTTNB')) return;
   frame('Phiếu thanh toán nội bộ', '<div class="emp"><div class="e1">⏳</div><div>Đang mở...</div></div>');
   ttnbGanNutVe();
   var d;
-  try { d = await api('vagabond.de_nghi_chi.chi_tiet', { ma_phieu: ma }); }
+  try { d = await api(cuaDoc ? 'vagabond.de_nghi_chi.chi_tiet_dsttnb' : 'vagabond.de_nghi_chi.chi_tiet', { ma_phieu: ma }); }
   catch (e) {
     frame('Phiếu thanh toán nội bộ', '<div class="emp"><div class="e1">⚠️</div><div>' +
       h((e && e.message) || 'Không mở được phiếu') + '</div></div>');
     ttnbGanNutVe();
     return;
   }
+  d._cuaDoc = !!cuaDoc;
   var dong = function (n, g, dam) {
     return '<div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #f2f4f7">' +
       '<div style="flex:0 0 40%;font-size:12px;color:#6b7280">' + h(n) + '</div>' +
@@ -3073,7 +3077,7 @@ async function ttnbCt(ma) {
     dong('Ngân hàng', d.ngan_hang || '') + '</div>';
 
   /* v871: Duyệt chi trước chi qua hồ sơ máy soạn; đối soát ở hồ sơ đó. */
-  if (d.la_thuong) html += '';
+  if (d.chi_doc || d.la_thuong) html += '';
   else if (d.la_duyet_truoc) {
     html += '<div class="sec">Hồ sơ chi</div><div class="card" style="padding:12px 14px">' +
       (d.ho_so_tt
@@ -3134,12 +3138,12 @@ async function ttnbCt(ma) {
   ttnbGanNutVe();
 
   document.querySelectorAll('[data-ttnbtrung]').forEach(function (n) {
-    n.onclick = function () { ttnbCt(n.getAttribute('data-ttnbtrung')); };
+    n.onclick = function () { ttnbCt(n.getAttribute('data-ttnbtrung'), cuaDoc); };
   });
   var nKa = document.getElementById('ttnbKsAuto');
   if (nKa) nKa.onclick = function () { ttnbKhopAuto(d); };
   var nBoBo = document.getElementById('ttnbBoBo');
-  if (nBoBo) nBoBo.onclick = function () { return boBoSepay('ttnb', d.name, function () { return ttnbCt(d.name); }); };
+  if (nBoBo) nBoBo.onclick = function () { return boBoSepay('ttnb', d.name, function () { return ttnbCt(d.name, d._cuaDoc); }); };
   var nKt = document.getElementById('ttnbKsTay');
   if (nKt) nKt.onclick = function () { ttnbFormGdRa(d); };
 
@@ -3156,7 +3160,7 @@ async function ttnbCt(ma) {
     try {
       await api('vagabond.de_nghi_chi.gui_duyet', { ma_phieu: d.name });
       busy(false);
-      ttnbCt(d.name);
+      ttnbCt(d.name, d._cuaDoc);
     } catch (e) { busy(false); baoTin((e && e.message) || 'Chưa gửi được'); }
   };
   var nD = document.getElementById('ttnbDuyet');
@@ -3187,7 +3191,7 @@ async function ttnbCt(ma) {
       var r = await api('vagabond.de_nghi_chi.duyet', { ma_phieu: d.name, ghi_chu: lyDoCu, tk_chi: tkChi });
       busy(false);
       toast(r.ho_so_tt ? ('Đã duyệt, máy soạn hồ sơ chi ' + h(r.ho_so_tt)) : ('Đã duyệt, phiếu chuyển sang ' + h(r.nhan_trang_thai || r.trang_thai || '')), 4500);
-      ttnbCt(d.name);
+      ttnbCt(d.name, d._cuaDoc);
     } catch (e) { busy(false); baoTin((e && e.message) || 'Không duyệt được'); }
   };
   var nH = document.getElementById('ttnbHuy');
@@ -3205,7 +3209,7 @@ async function ttnbCt(ma) {
       var rh = await api('vagabond.de_nghi_chi.huy', { ma_phieu: d.name, ly_do: ly });
       busy(false);
       toast('Đã huỷ phiếu ' + d.name, 4000);
-      ttnbCt(d.name);
+      ttnbCt(d.name, d._cuaDoc);
       if (rh && rh.nhac) baoTin(rh.nhac, 'Kỳ lương đã chốt');
     } catch (e) { busy(false); baoTin((e && e.message) || 'Không huỷ được', 'Huỷ phiếu'); }
   };
@@ -3218,7 +3222,7 @@ async function ttnbCt(ma) {
       await api('vagabond.de_nghi_chi.tra_lai', { ma_phieu: d.name, ly_do: ly });
       busy(false);
       toast('Đã trả phiếu về cho người lập.', 4000);
-      ttnbCt(d.name);
+      ttnbCt(d.name, d._cuaDoc);
     } catch (e) { busy(false); baoTin((e && e.message) || 'Không trả lại được'); }
   };
 }

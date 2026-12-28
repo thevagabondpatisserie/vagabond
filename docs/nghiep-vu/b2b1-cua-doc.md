@@ -2,9 +2,9 @@
 
 ## Đã công bố
 
-39 ô mới, cộng 12 ô B2a thành 51 ô trong O_THU_DUOC:
+44 ô mới, cộng 12 ô B2a thành 56 ô trong O_THU_DUOC:
 BCSANG, BCHUB, BC:BC03, BC:BC04, BC:BC05, BC:BC08, BC:BC07,
-BGIA, TRUKHO, CP242, DSMETA, GVT, BGSI, TS, NCC, GHDSI, SODU, CN, CNPT, SOTANG, DUYETTANG, BNTM, NQ và 16 ô DM (DMSP, DMNSP, DMDVT, DMQD,
+BGIA, TRUKHO, CP242, DSMETA, GVT, BGSI, TS, NCC, GHDSI, SODU, CN, CNPT, SOTANG, DUYETTANG, BNTM, NQ, DUCHI, APPTT, DSTTNB, HDMUA, DCM và 16 ô DM (DMSP, DMNSP, DMDVT, DMQD,
 DMKHO, DMBOM, DMNCC, DMNNCC, DMGIA, DMKH, DMNKH, DMPT, DMNH, DMTK,
 DMTHUE, DMTHUEM). Ảnh chụp cũ 12 ô vẫn chỉ tác động đúng 12 ô đó.
 
@@ -20,15 +20,13 @@ DMTHUE, DMTHUEM). Ảnh chụp cũ 12 ô vẫn chỉ tác động đúng 12 ô �
 - B3a đã lấy số mục từ phạm vi bản. Kịch bản ảnh chuyển số cố định sang
   đọc hằng thật; mẫu kiểm ảnh chụp cũ vẫn giữ 12.
 
-## Chưa hoàn tất, để ngoài (9 ô)
+## Chưa hoàn tất, để ngoài (4 ô)
 
 Đây là phần còn thiếu của lượt 2, không phải kết luận không thể tách được.
 Không đổi các đường sản phẩm này để tránh công bố cửa chưa đủ bằng chứng.
 
 | Ô | Cửa còn phải tách và kiểm |
 |---|---|
-| DUCHI, APPTT, DSTTNB | Lịch dự chi đi tới ho_so_tt.chi_tiet/xuat_ho_so/xem_to_app; de_nghi_chi.chi_tiet còn set_value bù nội dung chuyển khoản |
-| HDMUA, DCM | hoá đơn thư, PDF/XML và frappe.client; doc_ngay/tai_xml là kéo và cập nhật, không phải đọc |
 | DSVN | doi_soat_vendor.chi_tiet được gọi sau ghi ở dòng 716, 1419, 1437; còn thư gốc và tệp cần ràng nguồn |
 | HT | hoan_tien.ds bù so_hddt; don_huy.ds_phieu bù diem_ban; tai_unc/tai_tep dùng chung nhiều ô |
 | BT, SKCHO | Bút toán, gắn sao kê và bộ chọn động scrKhopSepay dùng chung; chưa tách hồ sơ hẹp theo từng ô |
@@ -271,3 +269,122 @@ Bản sửa còn ở working tree để Claude rà và commit; SHA nền/HEAD:
 3b6be87162ea0cce3dc7bcc5b5a7ef43b023eb94. Chưa có SHA cho phần sửa này.
 Không gọi mạng/site/GitHub; không commit, push, đổi nhánh, merge, deploy
 hoặc đổi APPVER, patches.txt, _phien-ban.md.
+
+## Kết quả sản phẩm DUCHI, APPTT, DSTTNB, HDMUA, DCM
+
+Cả năm ô đã có trong O_THU_DUOC; năm gốc màn trong cua_doc_b2b1.json
+đã đánh da_ra=true. Màn mới: không. Bản thử đã xoá; ca nghiệm thu
+thu_quyen_chi_mua.py gọi mã sản phẩm, đăng ký trong chay.py.
+
+| Ô | Phạm vi đã sửa |
+|---|---|
+| DUCHI | Lọc công ty tại nguồn hoá đơn, đợt, hồ sơ, giữ tiền, lịch sử trả và cấn trừ sàn trước khi cộng. Đợt trộn công ty không được đọc. Người chỉ thêm ô không đọc lịch nhập tay/lịch tháng, màn hiện “Chưa gồm khoản nhập tay”. Số dư và tài khoản đang che theo vai tiếp tục được che. |
+| APPTT | Cửa riêng cho danh sách, chi tiết, Excel, tờ đề nghị, PDF, File và phiếu trả trước. Hồ sơ không có company nên xét chứng từ liên kết và Bank Account qua Account. File phải gắn hồ sơ hoặc chứng từ thực sự nối tới, cùng công ty; lọc mã trước tên tệp và bytes. PDF chỉ gom tập này, không dùng bản in ERP có trường chưa che. |
+| DSTTNB | Cửa danh sách, chi tiết, Excel và File riêng; cấn trừ cả hai chiều và phiếu chung ảnh cùng công ty. Người chỉ thêm ô không ghi bù nội dung chuyển khoản, không thấy tài khoản, không có nút thao tác. Cửa cũ cho màn tạo phiếu và Việc cần làm giữ nguyên. |
+| HDMUA | Danh sách lọc công ty trước tổng; cửa tệp nhận mã hoá đơn và loại XML/PDF. gan_tep nhóm theo cặp loại/mã cho mọi người, sửa lỗi ghép nhầm đã chứng minh. Kéo thư và kéo XML vẫn là cửa ghi cũ. |
+| DCM | Hoá đơn, gợi ý phiếu nhập, lượng đã dùng, hồ sơ liên kết và hoá đơn điều chỉnh cùng công ty. Phiếu client gửi phải cùng nhà cung cấp, cùng công ty và trong tập gợi ý/đã nối; từ chối phiếu sai trước dòng hàng. Cờ nối/ghi sổ vẫn lấy vai cũ. |
+
+Vai cũ gọi lõi không truyền phạm vi: giữ truy vấn, kết quả và lỗi cũ,
+trừ sửa lỗi ghép File HDMUA được giao rõ trong lượt này. Cửa đọc dùng mã ô
+cố định; chưa áp dụng hoặc ngoài ảnh chụp giữ nền, chỉ thêm một lần đọc dấu
+mỗi yêu cầu. Chi tiết dùng chung có ngữ cảnh tường minh từ màn gọi, không
+để trạng thái APPTT/DSTTNB trước đó chặn màn khác.
+
+Tệp sản phẩm: lich_du_chi.py, du_chi.py, phan_bo_app.py, ho_so_tt.py,
+tra_truoc.py, de_nghi_chi.py, ke_toan.py, hoa_don_thu.py, doi_chieu_mua.py,
+chon_phieu_nhap.py, hd_dieu_chinh.py, nhan_du.py, quyen_vao_thuan.py;
+bep/02, 04, 16, 18, 19, 71 và app_bep.js đã ghép.
+
+Kiểm: 404 ca liên quan đạt trong một lượt, gồm ca chạy nguyên app và
+hồi quy các phần sửa; thêm hai ca đạt cho SQL phạm vi APP có Bank Account
+và nguồn dòng đợt dự chi. Các mẫu nền có dữ liệu so kết quả, lỗi và truy
+vấn; cửa thật xác nhận dấu +1/+0 cho cả chưa bật lẫn ảnh chụp 12 ô.
+Không chạy chay.py đầy đủ. Lệnh nhóm ca và log ở
+/private/tmp/vgb-chi-mua/final-tests.log trong phiên này.
+Bắt 15/15 đột biến sản phẩm, chạy bằng
+`PYTHONPATH=. python3 -B cong_cu/dot_bien_b2b1.py --chi-mua`.
+
+Kiểm cú pháp Python/JavaScript và git diff --check đạt. Chốt chặn với
+`--base HEAD --cay` còn C4 do mã app đổi nhưng giữ APPVER 1161 theo chỉ dẫn
+lượt này; không tự tăng phiên bản. C10 nhắc kiểm kê API có các dòng thay
+phân loại, đã đối chiếu lại bằng máy quét.
+
+Năm ca bench đã chuyển sang sản phẩm: dữ liệu giả trong giao dịch, kiểm
+đọc được, cửa ghi từ chối, số chứng từ/GL/vai không đổi, không commit.
+Fixture chịu cột custom chưa cài. Chưa chạy ERPNext theo giới hạn không
+gọi site; chưa kiểm PDF qua bộ kết xuất thật. Ca khung kiểm chọn tệp,
+đọc bytes và gom ảnh. Pyflakes chưa có trong môi trường, chưa chạy được.
+
+### Nên làm sau lượt này
+
+Vai cũ vẫn có các số gộp nhiều công ty ở dự chi, hồ sơ, cấn trừ và đối
+chiếu. Lượt này giữ nguyên theo chỉ dẫn, không âm thầm đổi kết quả kế toán.
+Nếu muốn áp phạm vi cho vai cũ thì cần một việc riêng, có đối chiếu số liệu.
+
+Claude rà và commit phần working tree, nhất là SQL phạm vi và năm ca bench.
+HEAD/nền trong phiên: `5e7a07cf947cb38de8fd7757733d6b6852adddd0`,
+nhánh `codex/phan-quyen-b2b1b`. Chưa có commit mới; không gọi mạng/site/GitHub,
+không push, đổi nhánh, merge, deploy, APPVER, patches.txt hoặc _phien-ban.md.
+
+## Hoàn tất hồi quy năm ô chi mua (28/12/2026)
+
+Giữ công bố đủ DUCHI, APPTT, DSTTNB, HDMUA, DCM trong working tree. Không
+có ô nào trong năm ô bị để ngoài. Màn mới: không.
+
+Đã sửa các ca cũ đang nhìn nhầm hàm vỏ sau khi tách `_doc_...`, lấy danh
+sách whitelist bằng cấu trúc thay vì cắt một số ký tự cố định, và nạp hàm
+quyền thật cho bộ hành vi chỉ dùng vài phần bep/. Ca ảnh trùng chạy hàm gom
+thật với tệp lặp ở nhiều khoản/đính chung, giữ đúng một lần đọc và nhãn đầu.
+Không bỏ điều kiện nghiệp vụ đang được ca bảo vệ.
+
+Đường mở từ Kế toán, link `?mo=`, `?ra=1`, đổi lọc, lời đáp tải muộn và
+lùi về danh sách vẫn chạy đúng. Danh sách/chi tiết APPTT gọi cửa hậu tố
+`_apptt`; dòng trả trước vẫn mở `scrPayView`. Nhánh phiếu chi không tồn tại
+chuyển sang hồ sơ và nút Xem của màn Rà nay mang tiếp cửa đọc của màn gọi.
+Các màn khác gọi chi tiết không ngữ cảnh vẫn giữ đường vai cũ.
+
+### Các địa chỉ API cũ
+
+| Cửa | Màn còn dùng và cách gác |
+|---|---|
+| `de_nghi_chi.ds_man`, `xuat_excel` | Không còn caller màn; gác DSTTNB rồi kiểm vai cũ. Người thêm ô phải dùng DTO hẹp `_dsttnb`, không được dùng địa chỉ cũ để đọc tài khoản. |
+| `ho_so_tt.danh_sach`, `xuat_excel`, `chi_tiet`, `xuat_ho_so`, `xem_to_app` | Chờ chi (TCCHO), nhánh Duyệt phiếu chi (PAY), đường sau lập, Lô chi, Rà hồ sơ và Việc cần làm. Cửa chung chỉ từ chối khi APPTT, DUCHI, TCCHO và PAY đều `is False`, sau đó vẫn kiểm vai cũ. Việc cần làm là nhóm điều hướng, không phải ô riêng trong bảng quyền. |
+| `de_nghi_chi.chi_tiet` | Sau lập phiếu và Việc cần làm; chỉ từ chối khi APPTT, DUCHI, DSTTNB và DNC đều `is False`, sau đó giữ vai và giới hạn người tạo phiếu cũ. |
+
+Ca `apptt_cua_cu`, `dsttnb_cua_cu` kiểm thu hết, từng ô còn lại, `None`/0
+khác `False` tường minh và không mở vai cũ cho người chỉ được thêm ô.
+`cua_cu_nen` so kết quả/lỗi/truy vấn có dữ liệu với mẫu nền. Ca dấu thật
+đã thêm cả cửa cũ, xác nhận lần đầu +1, lần hai +0 ở bản chưa bật/12 ô.
+Bench bổ sung cửa cũ dùng danh tính thật trong giao dịch thử, chặn trước
+lõi dữ liệu và đối chiếu số chứng từ/GL/vai; không commit.
+
+Sản phẩm bổ sung của lượt hoàn tất: `ho_so_tt.py`, `de_nghi_chi.py`,
+`bep/04-tao-phieu.js`, `bep/19-ho-so-tt.js`, `app_bep.js` đã ghép lại.
+Giữ thiết kế và các tệp sản phẩm của lượt năm ô ở trên.
+
+Kiểm liên quan: 442/442 ca đạt. Đột biến sản phẩm chi/mua: 20/20 bắt được,
+gồm bỏ cửa cũ, đổi `all` thành `any`, đánh đồng `None` với bị thu và các
+ca công ty/tệp/tài khoản đã có. Log tại `/private/tmp/vgb-chi-mua-sua/`.
+Chốt chặn còn C4 vì giữ APPVER 1161 theo lệnh; C10 nhắc rà các dòng kiểm kê
+API đã đổi từ lượt trước. Cú pháp Python/JavaScript và `git diff --check` đạt.
+Pyflakes chưa cài trong Python 3.12, không tải thêm qua mạng.
+
+Chưa chạy bench ERPNext, PDF thật hoặc trình duyệt thật. Claude tiếp nhận
+rà và commit. HEAD vẫn `5e7a07cf947cb38de8fd7757733d6b6852adddd0`; không
+commit, push, đổi nhánh, gọi site/GitHub, merge/deploy hay đổi số phiên bản.
+
+Lượt toàn bộ duy nhất: `PYTHONPATH=/tmp/chanreq python3.12 -B
+vagabond/khung/kiem_thu/chay.py -im`, log `day-du.log`: 10.155 đạt,
+5 hỏng trong 10.160 ca. Ba ca v948 không bind được socket localhost; một
+ca v807 bị Chromium từ chối MachPort trong hộp cát. Ca thứ năm v976 là bộ
+nạp một phần chưa có `hsCuaDoc`; đã nạp dòng khai báo từ nguồn thật rồi
+chạy lại `thu_ra_app_976`: 17/17 đạt (`ra-976.log`). Không chạy lại bộ đầy
+đủ. Cả 21 ca trong log giao việc đã xanh; không còn lỗi nghiệp vụ được
+phát hiện sau khi sửa v976.
+
+Hai ca nén PDF #247 không đăng ký do Python 3.12 thiếu `pypdf`, không tính
+là đạt. Ca link `?mo=`/`?ra=1` nguyên app đạt 8/8; ca nút Xem của màn Rà
+cũng kiểm lùi qua Rà về danh sách. Thử bỏ hai lần truyền ngữ cảnh mới trên
+bản app tạm bắt 2/2 lỗi (`mat-cua-pe.log`, `mat-cua-ra.log`); không sửa
+nguồn trên đĩa để thử. Kiểm kê thêm hai địa chỉ DSTTNB cũ vào `cua`, giữ
+`da_ra=true` cho cả năm màn; máy quét và ca thu mọi cửa đều đạt.

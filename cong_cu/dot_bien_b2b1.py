@@ -30,6 +30,50 @@ def mutate(mod, function, old, new, name, test):
     finally:
         mod.__dict__.clear();mod.__dict__.update(saved)
 
+def thu_chi_mua():
+    from vagabond.khung.kiem_thu import thu_quyen_chi_mua as cm
+    from vagabond import lich_du_chi as ld, ho_so_tt as hs, de_nghi_chi as dc, ke_toan as kt, doi_chieu_mua as dm
+    for mod, fn, cell, test in [(ld,'lich','DUCHI',cm.duchi_cua), (hs,'chi_tiet_apptt','APPTT',cm.apptt_cua),
+                               (dc,'chi_tiet_dsttnb','DSTTNB',cm.dsttnb_cua), (kt,'ds_hoa_don_mua','HDMUA',cm.hdmua_cua),
+                               (dm,'so_sanh','DCM',cm.dcm_cua)]:
+        mutate(mod,fn,'kiem_doc_o(', '(lambda *a: None)(',cell+' bỏ cửa đọc',test)
+    mutate(hs, '_kiem_cua_doc_cu', 'all(duoc_vao(o) is False', 'any(duoc_vao(o) is False',
+           'APP cửa chung thu một ô làm hỏng ô khác', cm.apptt_cua_cu)
+    mutate(hs, 'chi_tiet', '_kiem_cua_doc_cu()', 'None',
+           'APP bỏ cửa chi tiết cũ', cm.apptt_cua_cu)
+    mutate(dc, '_kiem_cua_chi_tiet_cu', 'duoc_vao(o) is False', 'not duoc_vao(o)',
+           'TTNB coi chưa quyết định là thu ô', cm.dsttnb_cua_cu)
+    mutate(dc, 'ds_man', 'kiem_doc_o("DSTTNB", lambda: None)', 'None',
+           'TTNB bỏ cửa danh sách cũ', cm.dsttnb_cua_cu)
+    mutate(dc, 'xuat_excel', 'kiem_doc_o("DSTTNB", lambda: None)', 'None',
+           'TTNB bỏ cửa Excel cũ', cm.dsttnb_cua_cu)
+    mutate(ld,'_hd_no','loc = {"company": cong_ty} if cong_ty is not None else {}','loc = {}',
+           'DUCHI cộng hoá đơn khác công ty',cm.duchi_pham_vi)
+    mutate(hs,'_ma_doc_cong_ty','a.company=%(ct)s', '1=1',
+           'APPTT nhận Bank Account khác công ty',cm.apptt_sql_pham_vi)
+    mutate(hs,'_doc_chi_tiet','("stk_nhan", "ten_nhan"','("bo_qua", "ten_nhan"',
+           'APPTT bỏ che tài khoản',cm.apptt_cua)
+    mutate(hs,'_ho_tep','(hop_le is None or m in hop_le)', 'True',
+           'APPTT đọc tên tệp ngoài quan hệ',cm.apptt_tep)
+    mutate(hs,'_tai_tep_doc','if tep not in _tap_tep_doc(doc, cong_ty):', 'if False:',
+           'APPTT tải tệp ngoài quan hệ',cm.apptt_tai_tep)
+    mutate(dc,'_doc_chi_tiet','if not chi_doc and not (ra.get("noi_dung_ck") or "").strip():',
+           'if not (ra.get("noi_dung_ck") or "").strip():','DSTTNB đọc ghi bù',cm.dsttnb_cua)
+    mutate(dc,'_tong_hoan_ung','**({"company": cong_ty} if cong_ty is not None else {}),','',
+           'DSTTNB cộng hoàn ứng khác công ty',cm.dsttnb_pham_vi)
+    mutate(kt,'ds_hoa_don_mua','loc["company"] = _cong_ty_doc()', 'pass',
+           'HDMUA mất công ty nguồn',cm.hdmua_cua)
+    mutate(dm,'_kiem_hd_doc','if frappe.db.get_value("Purchase Invoice", name, "company") != cong_ty:', 'if False:',
+           'DCM bỏ công ty hoá đơn',cm.dcm_cua)
+    mutate(dm,'_phieu_doc_duoc','p.get("company") == cong_ty and ', '',
+           'DCM bỏ công ty phiếu nhập',cm.dcm_pham_vi)
+
+
+if '--chi-mua' in __import__('sys').argv:
+    thu_chi_mua()
+    print('%d/%d đột biến sản phẩm chi/mua bắt được' % (sum(ok for _,ok in results),len(results)))
+    raise SystemExit(0 if all(ok for _,ok in results) else 1)
+
 mutate(q,'kiem_doc_o','return kiem_cu()','return None','1 mất cửa vai khi chưa bật',t.so_nen)
 mutate(q,'kiem_doc_o',"('luoc_do' in cs and ma_o not in cs['pham_vi'])",'False','2 thu ô ngoài ảnh chụp cũ',t.ban_cu)
 mutate(ds,'_khai_tao','if not (t["quyen"] & set(frappe.get_roles())):','if False:', '3 cờ tạo dựa vào quyền đọc',t.danh_muc)
@@ -87,5 +131,6 @@ mutate(nq,'_noi_dung_anh_quy','f.attached_to_name != ma','False','NQ ảnh khác
 with nn.cua_ban_that():
     from vagabond import cong_no as cn
     mutate(cn,'_sepay_theo_ma_cn','if cong_ty else ""','if False else ""','CN SePay khác công ty',ct.cn_tong_cong_ty)
+thu_chi_mua()
 print('%d/%d đột biến bắt được' % (sum(ok for _,ok in results),len(results)))
 raise SystemExit(0 if all(ok for _,ok in results) else 1)

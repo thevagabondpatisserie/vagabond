@@ -445,7 +445,7 @@ def _chan_ghi_so_may_doan():
 	dung("màn Desk liệt kê cả dòng còn dấu",
 		"var choChot = function (d) { return !(d.item_code || '').trim() || (d.vgb_mon_may_doan || '').trim(); };" in pi_js)
 	# Codex #358 vòng 12: màn app đọc dấu từ so_sanh, nên so_sanh phải trả ô đó.
-	than_ss = MA_DCM.split("def so_sanh(")[1].split("\ndef ")[0]
+	than_ss = MA_DCM.split("def _doc_so_sanh(")[1].split("\ndef ")[0]
 	dung("so_sanh trả dấu máy đoán cho từng dòng", '"vgb_mon_may_doan": str(r.get("vgb_mon_may_doan")' in than_ss)
 	dung("nút chỉ hiện khi còn dòng chờ chốt",
 		"!(d.item_code || '').trim() || (d.vgb_mon_may_doan || '').trim(); }) &&" in pi_js)
@@ -628,7 +628,7 @@ def _dvt_phai_co_trong_danh_muc():
 		dvt_mua.dvt_ncc_cua_dong("Hạt dẻ (500g)", None, "Hạt dẻ (500g)", dvt_mua.KHONG_GHI), "")
 	la("nguồn có ghi đơn vị thì vẫn ra đúng đơn vị đó",
 		dvt_mua.dvt_ncc_cua_dong("Hạt dẻ (500g) (BAO)", None, "Hạt dẻ (500g)", "BAO"), "BAO")
-	than_ss = MA_DCM.split("def so_sanh(")[1].split("\ndef ")[0]
+	than_ss = MA_DCM.split("def _doc_so_sanh(")[1].split("\ndef ")[0]
 	dung("màn đối chiếu đọc ô riêng chứ không dò lại mô tả",
 		'r.get("vgb_dvt_ncc")' in than_ss and "dvt_tren_hoa_don(r.get" not in than_ss)
 	than_hd = MA_DCM.split("def _dong_hd(")[1].split("\ndef ")[0]

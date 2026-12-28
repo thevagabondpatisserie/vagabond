@@ -90,7 +90,7 @@ def _chia_hai_duong():
 def _giu_nep_v408():
 	src = _js("19-ho-so-tt.js")
 	dung("còn ô data-hspc", "data-hspc" in src)
-	dung("còn mở bằng scrPayView", "scrPayView(nm)" in src)
+	dung("còn mở bằng scrPayView", "scrPayView(nm, hsCuaDoc)" in src)
 
 
 @ca("v410 hai bộ mã khác nhau ở dấu, không lẫn được")

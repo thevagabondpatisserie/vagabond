@@ -73,6 +73,7 @@ function dungMan(canh) {
   var dangCho = [];
 
   var that = {
+    S: {user: 'thu@example.invalid', roles: canh.vai || ['Accounts Manager']},
     document: tai,
     window: {},
     console: console,
@@ -90,8 +91,8 @@ function dungMan(canh) {
     },
     api: function (duong, ts) {
       goiApi.push({ duong: duong, ts: JSON.parse(JSON.stringify(ts || {})) });
-      if (duong === 'vagabond.ho_so_tt.danh_sach') return Promise.resolve(canh.danhSach || { rows: [], nhan: {}, quyen: {}, tk_chi_co: [] });
-      if (duong === 'vagabond.ho_so_tt.xuat_excel') return Promise.resolve({ ten_file: 'x.xlsx', b64: '' });
+      if (duong === 'vagabond.ho_so_tt.danh_sach_apptt') return Promise.resolve(canh.danhSach || { rows: [], nhan: {}, quyen: {}, tk_chi_co: [] });
+      if (duong === 'vagabond.ho_so_tt.xuat_excel_apptt') return Promise.resolve({ ten_file: 'x.xlsx', b64: '' });
       if (duong === 'vagabond.ho_so_tt.ds_tai_khoan') return Promise.resolve({ tk: canh.tk || [] });
       if (duong === 'vagabond.ho_so_tt.ds_tk_cong_ty') return Promise.resolve({ tk: canh.tkCty || [{ ma: '11211 - VGB', ten: 'MB', so_tk: '31561568' }] });
       if (duong === 'vagabond.ho_so_tt.ds_ncc_con_no') return Promise.resolve({ ncc: canh.nccNo || [] });
@@ -220,6 +221,7 @@ function dungMan(canh) {
   ].join('\n;\n');
 
   require('./loc_gon_that.js')(bay);
+  require('./nap_quyen_vao_that.cjs')(bay);
   vm.runInNewContext(ma, bay, { filename: '19-ho-so-tt.js' });
   return { g: that, tai: tai, khung: khung, goiApi: goiApi, daGo: daGo,
     dangCho: dangCho };
@@ -654,7 +656,7 @@ async function chayHet() {
     m.goiApi.length = 0;
     chipTheo(m, 'data-hsng', '30').click();
     await new Promise(function (r) { setTimeout(r, 0); });
-    var goi = m.goiApi.filter(function (x) { return x.duong === 'vagabond.ho_so_tt.danh_sach'; });
+    var goi = m.goiApi.filter(function (x) { return x.duong === 'vagabond.ho_so_tt.danh_sach_apptt'; });
     dung('bam chip co goi lai may chu', goi.length > 0);
     bang('may chu van nhan tu khoa CU', goi[goi.length - 1].ts.tu_khoa, 'alpha');
     bang('o tim khong mat chu vua go', m.tai.getElementById('hsTimO').value, 'beta');
@@ -671,7 +673,7 @@ async function chayHet() {
     o.dispatchEvent(dg.suKien('keydown', { key: 'Enter' }, o));
     await new Promise(function (r) { setTimeout(r, 0); });
     bang('chu da ap doi sang chu moi', m.g.hsTim, 'beta');
-    var goi = m.goiApi.filter(function (x) { return x.duong === 'vagabond.ho_so_tt.danh_sach'; });
+    var goi = m.goiApi.filter(function (x) { return x.duong === 'vagabond.ho_so_tt.danh_sach_apptt'; });
     bang('may chu nhan chu moi', goi[goi.length - 1].ts.tu_khoa, 'beta');
   });
 
@@ -685,7 +687,7 @@ async function chayHet() {
     m.goiApi.length = 0;
     m.g.hsViec = 'cho_hoa_don';
     await m.tai.getElementById('hsXuat').onclick();
-    var goi = m.goiApi.filter(function (x) { return x.duong === 'vagabond.ho_so_tt.xuat_excel' })[0];
+    var goi = m.goiApi.filter(function (x) { return x.duong === 'vagabond.ho_so_tt.xuat_excel_apptt' })[0];
     dung('co goi xuat Excel', !!goi);
     bang('gui tu khoa da ap', goi.ts.tu_khoa, 'alpha');
     bang('gui ca o loc tai khoan', goi.ts.tk_chi, '6277 - VGB');
