@@ -59,6 +59,37 @@ def _bao():
 	dung("có lịch", "vagabond.nhac_phan_cong.quet" in hooks.scheduler_events["cron"]["*/15 * * * *"])
 
 
+@ca("v1159 gửi hỏng hết thì bỏ dấu, 15 phút sau báo lại; gửi được một lần là thôi; ghi dấu rồi mới gửi; giữ tin khi máy mất mạng")
+def _gui_hong():
+	from types import SimpleNamespace as NS
+	from unittest.mock import patch
+	from vagabond import chuong_chat, thong_bao
+
+	class Dong(dict):
+		__getattr__ = dict.get
+
+	kho = Dong(name="VD-A", ban_chup="", shipper="", booking_id="", diem_pickup="", trang_thai="Chờ giao")
+	viec, may = [], [0]
+	db = NS(sql=lambda *a, **k: [Dong(kho)], set_value=lambda dt, ten, o, x, **k: kho.update({o: x}))
+	gia = NS(db=db, utils=NS(now_datetime=lambda: None))
+
+	def gui(*a, **k):
+		viec.append(("gui", k.get("giu_phut"), chong_nham.can_nhac(kho.ban_chup, n.hen(r))))
+		return {"gui": may[0]}
+
+	def luot(**k):
+		return n.nhac([dict(r, **k)], lambda: viec.append("chot"))
+
+	r = {"con_phut": 45, "gio": "10h - 12h", "ngay": "2026-12-28", "tt": "cho_giao", "vdo": {"name": "VD-A"}}
+	with patch.object(n, "frappe", gia), patch.object(chuong_chat, "_sales", lambda: ["a@vi-du.test", "b@vi-du.test"]), \
+		patch.object(chuong_chat, "_dang_lam", lambda *a: set()), patch.object(thong_bao, "gui", gui):
+		la("mọi lần gửi hỏng", (luot(), viec), (0, ["chot", ("gui", 45, False), ("gui", 45, False)]))
+		may[0] = 1
+		la("15 phút sau gửi được, rồi thôi", (luot(con_phut=5), luot(con_phut=-10), viec[3:]), (1, 0, ["chot", ("gui", 15, False), ("gui", 15, False)]))
+	h = "2026-12-28 10h - 12h"
+	la("chỉ bỏ dấu của đúng giờ hẹn", [chong_nham.can_nhac(chong_nham.bo_nhac(chong_nham.ghi_nhac("", x), h), x) for x in (h, "2026-12-28 14h - 16h")], [True, False])
+
+
 @ca("v1159 nạp cả màn: đếm và lọc hai ô, hai nút trên đơn chưa trả, dấu chưa trả khi đang giao, vai không phải Sales (hanh_vi/can_phan_cong_1159.js)")
 def _man():
 	r = subprocess.run(["node", os.path.join(os.path.dirname(__file__), "hanh_vi", "can_phan_cong_1159.js")], capture_output=True, text=True, timeout=120)

@@ -133,6 +133,14 @@ def ghi_nhac(cu, hen):
 	return json.dumps(dict(doc_chup(cu), nhac=hen), ensure_ascii=False)
 
 
+def bo_nhac(cu, hen):
+	"""Chưa máy nào nhận được tin của giờ hẹn này: bỏ dấu để lượt sau nhắc lại. Dấu của giờ hẹn khác giữ nguyên."""
+	ra = doc_chup(cu)
+	if ra.get("nhac") == hen:
+		del ra["nhac"]
+	return json.dumps(ra, ensure_ascii=False) if ra else ""
+
+
 def da_bao(cu, nay):
 	"""Đã báo người giao: phân công và in phiếu tính lại từ bây giờ. Kiểm hộp thì phải mở hộp kiểm lại."""
 	ra = doc_chup(cu)

@@ -4237,7 +4237,7 @@ Từ khoá: sót đơn, quên phân công, đơn chưa có người giao, thông
 
 **Lưu ý**
 - Báo cho Sales đang trong ca; không ai trong ca thì báo mọi Sales. Phải bật Thông báo trên điện thoại ở Cài đặt.
-- Mỗi đơn báo một lần, dời giờ thì báo lại. Đơn chưa trả tiền cũng được báo.
+- Mỗi đơn báo một lần, dời giờ thì báo lại; lần báo nào chưa tới được điện thoại nào thì 15 phút sau báo lại. Đơn chưa trả tiền cũng được báo.
 
 ## Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
 Từ khoá: khách tự lấy, pickup, đổi cách nhận, đổi sang giao tận nơi, trả lại phí giao, trả lại tiền ship, thu thêm phí giao
