@@ -14,6 +14,7 @@ from unittest.mock import patch
 from vagabond.khung.kiem_thu.nen import ca, dung, la
 from vagabond import cham_cong as cc
 from vagabond import quyen_bo_phan as qb
+from vagabond import quyen_hieu_luc as qh
 from vagabond import onboard, bo_phan_ns, cong_viec, bao_cao_ns, vai_cua_hang, dao_tao_soan
 
 GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -57,6 +58,8 @@ def _qua_cua(ham, vai):
 
 
 CUA_CAI_DAT = (
+	("quyen_hieu_luc.trang_thai", lambda: qh.trang_thai()),
+	("quyen_hieu_luc.lich_su", lambda: qh.lich_su()),
 	("quyen_bo_phan.xem", lambda: qb.xem()),
 	("quyen_bo_phan.xem_truoc", lambda: qb.xem_truoc()),
 	("quyen_bo_phan.xem_nguoi", lambda: qb.xem_nguoi(ho_so="HS-thu")),

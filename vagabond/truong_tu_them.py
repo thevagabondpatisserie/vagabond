@@ -25,6 +25,8 @@ def dung():
 	# cho khong ai vao duoc.
 	from vagabond import vai_cua_hang
 
+	from vagabond.quyen_hieu_luc import khoi_tao_dau
+	khoi_tao_dau()
 	vai_cua_hang.dung()
 	from vagabond import quyen_cap_ban_dau
 	_dung_nhom(quyen_cap_ban_dau.TRUONG_MOI, "quyen_cap_ban_dau")

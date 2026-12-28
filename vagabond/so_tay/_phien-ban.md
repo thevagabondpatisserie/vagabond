@@ -14,7 +14,8 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v1134
 
-- Không đổi thao tác: chuẩn bị áp dụng quyền theo bộ phận và quay lại, chưa thêm màn. Chưa đổi quyền ai cho tới khi Giám đốc bấm áp dụng; người mới dùng quyền hiện có tới lần áp dụng kế tiếp.
+- Quyền theo bộ phận: soạn đề xuất và xem trước
+Mới: Giám đốc hoặc Chủ công ty xem lại rồi áp dụng từng đợt; quay lại và tắt trong Lịch sử. Chưa bấm thì chưa đổi quyền ai. | Quyền theo bộ phận: soạn đề xuất và xem trước
 
 ## v1131
 

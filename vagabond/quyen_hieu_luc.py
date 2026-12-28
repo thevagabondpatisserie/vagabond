@@ -244,7 +244,8 @@ def _xem(loai='Áp dụng', lan='', ly_do=''):
             rest = doi_nguoi(old,proposed,scope)
             change.update(chua_them=rest['chua_them'],chua_bot=rest['chua_bot'])
         rows.append(dict(user=n['user'],ten=n['ten'], **change))
-    value = {'loai':loai,'lan':lan,'ly_do':str(ly_do).strip(),'phien_ban':int(b.phien_ban or 0),
+    # Lý do chỉ để ghi sổ, không nằm trong mã xem: gõ lý do không bắt xem lại.
+    value = {'loai':loai,'lan':lan,'phien_ban':int(b.phien_ban or 0),
              'the_he':state['the_he'],'nguoi_bam':frappe.session.user,'trang_thai':state,
              'du_lieu':draft,'dich':target,'nguoi':rows,'pham_vi':scope,
              **_thong_tin_ban(current, draft, people)}
@@ -256,7 +257,39 @@ def _xem(loai='Áp dụng', lan='', ly_do=''):
 @frappe.whitelist()
 def xem_truoc(loai='Áp dụng', lan='', ly_do=''):
     _quyen()
-    return _xem(loai,lan,ly_do)
+    value = _xem(loai,lan,ly_do)
+    return _cho_man(value)
+
+
+def _cho_man(value):
+    from vagabond.danh_ba_o import DANH_BA
+    names = {o['ma']:o['ten'] for o in DANH_BA}
+    result = {k:value[k] for k in ('loai','lan','phien_ban','the_he','ma_xem','nguoi','pham_vi','chua_co_trong_ban','de_xuat_da_doi')}
+    result['ten_muc'] = {ma:names.get(ma,'Mục không còn dùng') for row in value['nguoi'] for key in ('them','bot','chua_them','chua_bot') for ma in row.get(key,[])}
+    result['so_muc'] = len(value['pham_vi'])
+    return result
+
+
+def khoi_tao_dau():
+    """Migrate chỉ ghi dấu chưa bật; không sửa dòng hỏng hoặc mất dấu có lịch sử."""
+    from vagabond import quyen_bo_phan as b
+    if not frappe.db.table_exists(DT):
+        return  # Bản vá có thể chạy trước khi dựng doctype; after_migrate chạy lại.
+    name = 'vgb_b1_' + b.TEN
+    if not frappe.db.sql('select get_lock(%s, 2)', (name,))[0][0]:
+        return
+    def nha():
+        frappe.db.sql('select release_lock(%s)', (name,))
+        _xoa_nho()
+    frappe.db.after_commit.add(nha)
+    frappe.db.after_rollback.add(nha)
+    if frappe.db.sql('select value from tabSingles where doctype=%s and field=%s for update', (SINGLE,'trang_thai_json')):
+        return
+    # Current read, không dùng read view đã mở trước khi chờ khóa migrate.
+    if frappe.db.sql('select name from `tabVagabond Lan Quyen` limit 1 for update'):
+        return
+    frappe.db.set_single_value(SINGLE,'trang_thai_json',json.dumps({'da_tung_bat':False,'the_he':0,'ban':'','pham_vi':[]}))
+    _xoa_nho()
 
 
 def _luu_su_kien(loai, state, target, code, key, reason, fingerprint):
@@ -326,7 +359,8 @@ def tat(phien_ban, the_he, ma_xem, khoa_bam, ly_do=''):
 
 @frappe.whitelist()
 def trang_thai():
-    _quyen()
+    from vagabond import quyen_bo_phan as b
+    b._quyen()
     state = doc_dau()
     _, people, draft = _du_lieu()
     try:
@@ -334,14 +368,18 @@ def trang_thai():
     except Exception:
         current = None
         state = dict(state, su_co=True)
-    return dict(state, chan_ap_dung=CHAN_AP_DUNG_CHO_NGUNG_CAP_BU, **_thong_tin_ban(current, draft, people))
+    luc = frappe.db.get_value(DT,state['ban'],'luc') if state['ban'] else None
+    return dict(state, duoc_ap_dung=b._gd(), luc=str(luc or ''), so_muc=len(state['pham_vi']), chan_ap_dung=CHAN_AP_DUNG_CHO_NGUNG_CAP_BU, **_thong_tin_ban(current, draft, people))
 
 
 @frappe.whitelist()
 def lich_su():
-    _quyen()
-    return frappe.get_all(DT, fields=['name','loai','nguoi','luc','ly_do','the_he','ban_truoc','ban_dich'],
+    from vagabond import quyen_bo_phan as b
+    b._quyen()
+    rows = frappe.get_all(DT, fields=['name','loai','nguoi','luc','ly_do','the_he','ban_truoc','ban_dich'],
                           order_by='the_he desc',limit_page_length=100)
+    names = {r.name:r.full_name for r in frappe.get_all('User',filters={'name':['in',list({r.nguoi for r in rows}) or ['']]},fields=['name','full_name'])}
+    return [dict(r,ten_nguoi=names.get(r.nguoi) or 'Người quản trị') for r in rows]
 
 
 def tat_khan_cap(ly_do, the_he):

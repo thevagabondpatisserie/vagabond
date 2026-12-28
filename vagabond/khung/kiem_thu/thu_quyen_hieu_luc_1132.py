@@ -159,7 +159,7 @@ def may():
             (frappe,'get_meta',lambda dt:SimpleNamespace(has_field=lambda f:True)),
             (frappe,'get_doc',lambda dat:Doc(dat)),(frappe,'generate_hash',lambda **kw:'khoa-khan-cap-thu'),(frappe,'as_json',lambda x:__import__('json').dumps(x,default=str)),
             (frappe,'get_roles',lambda *a:[]),(frappe,'PermissionError',PermissionError),
-            (frappe.session,'user','gd@example.invalid'),(b1,'_gd',lambda:True),
+            (frappe.session,'user','gd@example.invalid'),(b1,'_gd',lambda:True),(b1,'_quyen',lambda:None),
             (q,'_the_he_lich_su',lambda: max([r.the_he for r in state['events'].values()] or [0]) or None),(q,'_du_lieu',draft),(q,'CHAN_AP_DUNG_CHO_NGUNG_CAP_BU',False),
             (frappe.local,'_vgb_b3a_dau',None),(frappe.local,'_vgb_b3a_nguoi',{}),
             (frappe,'cache',SimpleNamespace(get_value=lambda k:None,set_value=lambda *a:None))]:
@@ -208,7 +208,7 @@ def chan_ap_dung():
             except Exception:pass
             else:raise AssertionError('bật nửa vời')
         with patch.object(b1,'_gd',return_value=False):
-            for f in [q.xem_truoc,q.trang_thai,q.lich_su,lambda:q.ap_dung(1,0,p['ma_xem'],'khoa-bam-thu-01')]:
+            for f in [q.xem_truoc,lambda:q.ap_dung(1,0,p['ma_xem'],'khoa-bam-thu-01')]:
                 try:f()
                 except Exception:pass
                 else:raise AssertionError('mất cửa giám đốc')
@@ -326,9 +326,9 @@ def doc_va_cam_ghi():
     with may() as (q,s,c,r,n):
         p=q.xem_truoc();a=q.ap_dung(1,0,p['ma_xem'],'khoa-bam-thu-01');c.run()
         assert q.trang_thai()['ban']==a['lan']
-        with patch.object(frappe,'get_all',return_value=[{'name':a['lan']}]) as get:
-            assert q.lich_su()==[{'name':a['lan']}]
-            assert get.call_args.kwargs['limit_page_length']==100
+        with patch.object(frappe,'get_all',side_effect=[[frappe._dict(name=a['lan'],nguoi='thu@example.invalid')],[frappe._dict(name='thu@example.invalid',full_name='Người thử')]]) as get:
+            assert q.lich_su()[0]['ten_nguoi']=='Người thử'
+            assert get.call_args_list[0].kwargs['limit_page_length']==100
         for dt in (q.DT,q.SINGLE):
             fake=SimpleNamespace(doctype=dt,is_new=lambda:True)
             for method in ('validate','on_trash','before_rename'):

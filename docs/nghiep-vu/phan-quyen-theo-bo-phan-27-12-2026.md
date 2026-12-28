@@ -178,3 +178,12 @@ Dấu JSON hỏng hoặc mất Single nhưng còn lịch sử là sự cố đã
 Người chưa có trong ảnh chụp, creation khác hoặc từng bảo vệ nay hết vai bảo vệ đi cửa vai cũ, boot giữ ô cũ tới lần áp dụng kế. Tài khoản tắt vẫn bị từ chối. Xem trước và trạng thái trả số người chưa có trong bản, cờ đề xuất đã đổi (so cả nguồn phân công hiện tại). Chưa có màn mới.
 
 Bench B3a chạy trên kết nối riêng trong luồng, giữ nguyên kết nối/savepoint của nen; chủ repo duyệt commit riêng cho fixture. Single và tên bảng đề xuất riêng; lịch sử chỉ đọc khóa bấm của ca; doc_nguoi giới hạn người giả B1. Dọn finally cả bản ghi do hook tạo (ghi nhận ngay sau db_insert), User Permission, mặc định tài khoản, Version, các bảng con và bản hiệu lực; kiểm sạch lại bằng read view mới sau commit. Bộ phận giả chỉ phục vụ Link, chèn trực tiếp để không chạy NestedSet đổi cây bộ phận thật. User, Employee và Role Profile vẫn chạy validate thật. Ca chạy hai lượt; hai kết nối dùng cùng mã xem, chỉ một lượt được thắng. Đây là mã bench chờ CI, không phải kết quả đã chạy ERPNext thật trong hộp cát.
+
+
+### v1134: màn áp dụng trong Quyền theo bộ phận
+
+Cài đặt nhân sự dùng màn con hiện có. Dải trạng thái và lịch sử đọc theo cửa Cài đặt nhân sự; cờ `duoc_ap_dung` do máy chủ nhận diện Giám đốc/Chủ công ty, AP chỉ xem. Sheet chỉ nhận số phiên bản, mã xem, người thay đổi và tên mục; không gửi ảnh chụp/nguồn phân công. Xác nhận một lần, không nhập phiên bản. Mỗi lượt xem giữ một khoa_bam để gửi lại sau mất mạng; lệch phiên bản phải tải lại và người dùng bấm lại. Lỗi ghi giữ sheet. Quay lại và tắt mở từ lịch sử; tắt không phục hồi cấp bù.
+
+Sau migrate, truong_tu_them.dung khởi tạo dấu chưa bật dưới khóa chung, chỉ khi chưa có dòng dấu và chưa có lịch sử (current read). Không sửa JSON hỏng hoặc mất dấu còn lịch sử. Dấu ban đầu giúp đường chưa bật trở lại một SQL/request.
+
+Màn mới: không. Bộ lọc sheet chỉ gồm Tất cả/Thêm/Bớt theo đề bài; không thêm bộ lọc ngày/nguồn vì đây là một lần xem trước cố định. Kịch bản 390 có chín cảnh dữ liệu giả; cần chụp ngoài hộp cát để xác nhận bố cục.
