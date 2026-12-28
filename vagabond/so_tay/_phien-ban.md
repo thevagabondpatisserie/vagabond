@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1143
+- Máy nhắc khi xin mua sai đơn vị
+Mới: Xin mua hàng, máy tự chọn đơn vị thường mua (Chai, Hộp, Kg). Xin 3 ML món bán theo Chai thì máy nhắc và có nút đổi thành 3 Chai. | Máy nhắc khi xin mua sai đơn vị
+Sửa: Đơn mua lập từ Gom ghi theo Chai, Gói, Kg thay vì ML, Gram khi ra số chẵn. | Máy nhắc khi xin mua sai đơn vị
+Việc Bếp / Kho: Thấy khung vàng Kiểm lại đơn vị lúc xin mua thì bấm nút đổi. | Máy nhắc khi xin mua sai đơn vị
+Việc Kế toán / Thu mua: Ở Gom yêu cầu mua, món có khung vàng thì bấm Tính theo đơn vị mua trước khi chốt. | Máy nhắc khi xin mua sai đơn vị
+
 ## v1142
 - Đơn mua tách theo kho nhận
 Sửa: Chốt đơn cho một nhà cung cấp mà hàng về nhiều kho thì hệ thống lập mỗi kho một đơn mua, bản gửi nhà cung cấp ghi đúng kho và địa chỉ giao. | Đơn mua tách theo kho nhận

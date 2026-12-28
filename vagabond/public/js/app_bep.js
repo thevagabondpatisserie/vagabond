@@ -10337,10 +10337,12 @@ async function xinMaChung(reqs, existing) {
 async function mcSoat(d) {
   if (d.type !== 'Purchase' || !(d.items || []).length) return 0;
   var hoi = function () { return d.items.map(function (it) { return { item_code: it.item_code }; }); };
-  var truoc = JSON.stringify(d.items), sau = await xinMaChung(hoi(), d.items);
+  /* Bỏ ô mua (đơn vị gợi ý đọc bù, dvmTai) khỏi phép so: máy điền, không phải người dùng gõ. */
+  var chup = function () { return JSON.stringify(d.items, function (k, v) { return k === 'mua' ? undefined : v; }); };
+  var truoc = chup(), sau = await xinMaChung(hoi(), d.items);
   if (!sau.some(function (r) { return r.doi; })) return 0;
   var moi = await buildItems(hoi(), d.items);
-  if (JSON.stringify(d.items) !== truoc) return 0;
+  if (chup() !== truoc) return 0;
   d.items = moi;
   return 1;
 }

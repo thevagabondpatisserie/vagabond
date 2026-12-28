@@ -171,6 +171,25 @@ Hàng của một nhà cung cấp về nhiều kho thì hệ thống lập mỗi
 - Kho nhận lấy từ phiếu xin của bộ phận.
 - Đơn cũ hoặc đơn lập tay trên máy tính có hàng về nhiều kho: bản in ghi Giao: tên kho dưới từng món.
 
+## Máy nhắc khi xin mua sai đơn vị
+Từ khoá: sai đơn vị, nhầm đơn vị, 3 ML, chai, gói, hộp, đơn vị mua, quy đổi, kiểm lại đơn vị, đổi thành chai
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi bộ phận xin mua | Đặt hàng > Yêu cầu mua hàng (/phan-he-dat-hang) | [[Đổi thành N Chai]] |
+| Thu mua | Gom yêu cầu mua (/gom-yeu-cau-mua) | [[Tính theo Chai: mua ...]] |
+
+Chọn món là máy điền sẵn đơn vị thường mua (Chai, Hộp, Kg). Xin quá ít so với một đơn vị mua thì máy nhắc, không chặn.
+
+**Cách làm**
+1. Lúc xin mua, thấy khung vàng Kiểm lại đơn vị thì bấm [[Đổi thành N Chai]]. Đúng là cần ít thì bỏ qua.
+2. Bấm [[Tiếp tục]] mà còn món bị nhắc thì máy hỏi một lần. Bấm [[Đúng số, tiếp tục]] để đi tiếp.
+3. Thu mua thấy khung vàng ở Gom yêu cầu mua thì bấm [[Tính theo Chai: mua ...]], số mua tự tính lại.
+
+**Lưu ý**
+- Máy lấy đơn vị mua đã khai trên món; chưa khai thì lấy đơn vị hay mua nhất trong một năm.
+- Phiếu xin theo ML hay Gram mà ra đúng số chai, số gói thì đơn mua tự ghi theo Chai, Gói.
+
 ## Tạo mã hàng mới: khi nào dùng mã cũ, khi nào cần mã riêng
 Từ khoá: tạo mã, mã trùng, trùng tên, đã có mã, mã cùng loại, mã riêng, mã mới, hãng mới, danh mục sản phẩm, master code
 
