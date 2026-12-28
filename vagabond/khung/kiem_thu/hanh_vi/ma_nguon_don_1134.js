@@ -130,6 +130,12 @@ function napApp(vai, rong) {
   await a.mo(); g.sdd.tim = ''; await go('00045'); g.sdd.tt = 'xong'; a.goi = [];
   await a.bam(xa().querySelectorAll('[data-sddxak]')[0]);
   la('mở đúng ngày, giữ mã trong ô tìm, bỏ bộ lọc', [a.goi.filter(function (x) { return x[0] === 'so_don.danh_sach'; })[0][1], g.sdd.tim, g.sdd.tt], [{ tu: '2026-11-02', den: '2026-11-02' }, '00045', '']);
+  /* Đang lọc một điểm, đơn tìm ra thuộc điểm khác: mở ngày đó phải thấy đơn (góp ý Codex, PR 1118). */
+  var cuDs = a.ds.slice(), nho = [], khac = don('DW-2611-00045', 'xong', null, { ma_nguon: [], diem: 'SALES', ngay: '2026-11-02' });
+  g.sdd.tu = g.sdd.den = ''; g.sdd.xa = null; g.sdd.tim = ''; g.sddNhoDiem = function (v) { nho.push(v); }; g.sdd.diem = 'TCV'; await a.mo(); await go('00045');
+  a.ds = [khac]; await a.bam(xa().querySelectorAll('[data-sddxak]')[0]);
+  la('tìm ra đơn điểm khác thì mở ngày là thấy đơn, điểm đã nhớ giữ nguyên', [!!a.the('DW-2611-00045'), !!xa(), g.sdd.diem, nho], [true, false, '', []]);
+  a.ds = cuDs;
   g.sdd.tu = g.sdd.den = ''; g.sdd.xa = null; g.sdd.tim = '';
   await a.mo(); a.dap['tim_ma_don.tim'] = { ds: [] }; await go('DW-2611-77777');
   la('không có ở đâu thì nói rõ', [/Không có đơn nào mang mã/, /DW-2611-77777/].map(function (x) { return x.test(xa().textContent); }), [true, true]);

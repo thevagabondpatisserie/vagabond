@@ -784,9 +784,10 @@ function sddBamXa(k, ve) {
   if (k === 'lai') { sdd.xa = null; return ve(); }
   var d = sdd.xa.ds[Number(k)];
   if (d.man) return sddMo(d);
-  /* Mở đúng ngày của đơn, giữ mã trong ô tìm, bỏ bộ lọc khác để đơn chắc chắn hiện. */
+  /* Mở đúng ngày của đơn, giữ mã trong ô tìm, bỏ mọi bộ lọc khác, cả điểm bán, để đơn chắc chắn hiện.
+     Điểm đã nhớ cho lần mở sau giữ nguyên. */
   sdd.tu = sdd.den = d.ngay;
-  sdd.ngay = sdd.tt = sdd.yc = sdd.nguoi = sdd.gio = sdd.dau = sdd.nguon = '';
+  sdd.ngay = sdd.diem = sdd.tt = sdd.yc = sdd.nguoi = sdd.gio = sdd.dau = sdd.nguon = '';
   go(scrSoDonDatTruoc, true);
 }
 /* Các đơn theo từng ngày nhận. */
