@@ -3422,6 +3422,7 @@ Khách nhắn số Zalo riêng của bạn thì tin hiện trên tài khoản c�
 - Ô tìm chỉ tìm được tên và số điện thoại ở chat riêng, không tìm được chữ trong tin.
 - Khách vừa nhắn Zalo của bạn vừa nhắn kênh chung thì vẫn là hai khung chat. Kênh chung ai có vai Sales cũng đọc được.
 - Ghi chú ở hồ sơ khách, đơn hàng thì mọi người đọc được.
+- Hoàn tiền đơn huỷ: tài khoản khách tự điền cho bạn, ảnh bằng chứng bạn tự chọn.
 
 ## Madeleine: bật Zalo riêng cho một người
 Từ khoá: Madeleine, Zalo riêng, kết nối kênh, Pancake, mã trang, Tạo Token, người xem được, quyền

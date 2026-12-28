@@ -17,7 +17,7 @@ import json
 import frappe
 from frappe.utils import add_days, cint, get_datetime, now_datetime, nowdate
 
-from vagabond import cua_don
+from vagabond import chat_rieng, cua_don
 from vagabond import huy_don_thuan as t
 from vagabond import so_don_erp_thuan as S
 from vagabond.don_ve_erp_thuan import YC_DOI, YC_DU, YC_MOT_PHAN
@@ -40,6 +40,14 @@ def _duoc_chat():
 	return bool(set(frappe.get_roles()) & set(hop_thu.VAI_XEM))
 
 
+def _doc_duoc(ht):
+	"""Người đang làm đọc, nhắn được khung chat này: có vai chat, và chat Zalo riêng thì phải là chủ số (chat_rieng.py)."""
+	if not ht or not _duoc_chat():
+		return False
+	chu = chat_rieng.chu_cua(ht)
+	return chu is None or bool(chu) and chu == chat_rieng.nguoi_xem()
+
+
 def _cac_ht(ht):
 	from vagabond import gop_kenh
 
@@ -47,10 +55,14 @@ def _cac_ht(ht):
 
 
 def _tin_khach(ht, tu, so=20):
+	"""Tin khách, mới trước. Chat Zalo riêng lưu bản mã: chỉ chủ mở ra được, người khác nhận danh sách trống."""
 	from vagabond import hop_thu_khach as hop_thu
 
-	return [frappe._dict(chu=x.noi_dung, luc=x.luc) for x in frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": ["in", _cac_ht(ht)],
-		"chieu": "Vào", "loai": "Chữ", "luc": [">=", tu]}, fields=["noi_dung", "luc"], order_by="luc desc", limit_page_length=so) if x.noi_dung]
+	if not _doc_duoc(ht):
+		return []
+	return [frappe._dict(chu=x.noi_dung, luc=x.luc) for x in chat_rieng.mo_dong(frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": ["in", _cac_ht(ht)],
+		"chieu": "Vào", "loai": "Chữ", "luc": [">=", tu]}, fields=["noi_dung", "luc"], order_by="luc desc", limit_page_length=so))
+		if x.noi_dung and x.noi_dung != chat_rieng.CHU_KHONG_DOC]
 
 
 def _trung(o):
@@ -115,7 +127,7 @@ def xem(ma=None, ht=None):
 		moc = max(get_datetime(d.gui_luc), add_days(now_datetime(), -NGAY_DOC)) if d.gui_luc else add_days(now_datetime(), -NGAY_DOC)
 		ra["ly_do"], ra["can_cu"] = t.doan_ly_do([x.chu for x in _tin_khach(d.hoi_thoai, moc)])
 		noi = gop_kenh.ht_gui(d, ht)
-		chan = _co_kenh(noi)
+		chan = _co_kenh(noi) if _doc_duoc(noi) else chat_rieng.CHU_CHAN
 		ra["tin"] = {"chan": chan, "chu": "" if chan else _chu_tin(r.name, noi, nhan, khac)}
 	if ra["trung"] and ra["ly_do"] in ("", "Khach doi y"):
 		ra["ly_do"] = "Trung don"
@@ -187,6 +199,8 @@ def _bao_khach(ma, chu, ht, vua_ve=0):
 	if not d or not d.hoi_thoai or not _duoc_chat():
 		return {"ok": 0, "loi": "Đơn này không có khung chat để nhắn khách."}
 	noi = gop_kenh.ht_gui(d, ht)
+	if not _doc_duoc(noi):
+		return {"ok": 0, "loi": chat_rieng.CHU_CHAN}
 	try:
 		chu = str(chu or "").strip()
 		if not chu or vua_ve:
@@ -318,8 +332,9 @@ def dien_hoan(ma):
 	khoa = don_huy.khoa_ly_do(ld)
 	ra = {"ly_do": khoa, "dien_giai": ld if khoa == "Khac" and ld != "Khác" else "", "co_chat": 0}
 	d = _don_chat(ma)
-	if d and d.hoi_thoai and _duoc_chat():
-		ra["co_chat"] = 1
+	if d and _doc_duoc(d.hoi_thoai):
+		# Chat Zalo riêng: điền tài khoản cho chủ, không chép khung chat thành ảnh vì Kế toán, quản lý đều mở được hồ sơ.
+		ra["co_chat"] = 1 if chat_rieng.chu_cua(d.hoi_thoai) is None else 0
 		ra.update(tai_khoan_chat(d.hoi_thoai, d.gui_luc) or {})
 	return ra
 
@@ -335,7 +350,7 @@ def bang_chung_chat(ma=None):
 	hop_thu._kiem()
 	ten = frappe.db.get_value(don_huy.DT, {"ma_don": str(ma or "").strip()})
 	d = _don_chat(str(ma or "").strip()) if ten else None
-	if not d or not d.hoi_thoai:
+	if not d or not d.hoi_thoai or chat_rieng.chu_cua(d.hoi_thoai) is not None:
 		return {}
 	tin = frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": ["in", _cac_ht(d.hoi_thoai)], "chieu": ["in", ["Vào", "Ra"]],
 		"trang_thai": ["not in", ["Lỗi", "Chờ duyệt", "Đã bỏ"]]}, fields=["name", "chieu", "loai", "noi_dung", "luc"], order_by="luc desc, creation desc", limit_page_length=SO_TIN)
