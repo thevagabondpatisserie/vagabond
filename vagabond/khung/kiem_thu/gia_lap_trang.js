@@ -47,6 +47,11 @@ if (process.argv[2] === '--xin-trung') {
   return;
 }
 
+if (process.argv[2] === '--sua-gia-mua') {
+  require('./hanh_vi/sua_gia_app_1164.cjs').main().catch(e => { console.error(e); process.exitCode = 1; });
+  return;
+}
+
 if (process.argv[2] === '--bo-sao-ke') {
   const r = require('child_process').spawnSync(process.execPath,
     [require('path').join(__dirname, 'hanh_vi/bo_sao_ke_476.js')], {stdio:'inherit'});

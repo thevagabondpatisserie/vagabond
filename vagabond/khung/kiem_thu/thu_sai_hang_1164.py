@@ -160,3 +160,10 @@ def _man():
 	t = Path(__file__).resolve().parent / "hanh_vi" / "sua_gia_mua_1164.js"
 	r = subprocess.run(["node", str(t)], capture_output=True, text=True, timeout=60)
 	la("node: " + (r.stderr or r.stdout)[-600:], r.returncode, 0)
+
+
+@ca("v1164 nguyên app (node): bấm Sửa ở dòng đơn mua, chọn tên, Lưu; Gom yêu cầu mua sửa giá rồi Chốt; số gửi máy chủ đúng")
+def _nguyen_app():
+	t = Path(__file__).resolve().parent / "gia_lap_trang.js"
+	r = subprocess.run(["node", str(t), "--sua-gia-mua"], capture_output=True, text=True, timeout=60)
+	la("node: " + (r.stderr or r.stdout)[-600:], r.returncode, 0)
