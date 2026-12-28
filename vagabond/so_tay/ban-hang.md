@@ -1266,7 +1266,7 @@ Từ khoá: link theo dõi, theo dõi đơn, delivery, hành trình đơn, đang
 Mỗi đơn giao có một link riêng delivery.thevagabondpatisserie.com/<mã>. Khách mở link thấy ba bước Tiệm đã xác nhận đơn, Đang vận chuyển, Đã giao; người giao (tên đầy đủ, Nhân viên giao hàng nội bộ); bánh trong đơn (không giá); ảnh giao hàng thành công khi đã giao. Bản đồ vị trí người giao chỉ hiện khi đơn là điểm kế tiếp. Link hết hạn 24 giờ sau khi giao.
 
 **Các bước (nhân viên giao hàng)**
-1. Lấy bánh xong, mở đơn, bấm [[Đã lấy bánh, bắt đầu giao]]. Máy ghi giờ rời tiệm, khách đơn chat nhận tin kèm link.
+1. Lấy bánh xong, mở đơn, bấm [[Đã lấy bánh, bắt đầu giao]]. Máy ghi giờ rời tiệm, trang của khách chuyển sang đang giao. Tin kèm link đã tự gửi khách đơn chat từ lúc phân công.
 2. Để màn Vận đơn mở khi chạy xe, cho app dùng vị trí khi điện thoại hỏi. Máy gửi vị trí mỗi phút khi còn đơn đang chở.
 3. Giao xong bấm [[Đã giao]], chụp ảnh như cũ. Khách đơn kế tiếp nhận tin Bánh sắp tới.
 
@@ -1277,7 +1277,7 @@ Mỗi đơn giao có một link riêng delivery.thevagabondpatisserie.com/<mã>.
 **Lưu ý**
 - Đơn khách tự lấy, điều chuyển nội bộ không có link.
 - Đơn gọi Ahamove, GreenSM: link của tiệm có nút Xem tài xế của hãng.
-- Tin Bánh đã rời tiệm, Bánh sắp tới bật tắt và sửa chữ ở Cài đặt trợ lý trả lời khách.
+- Tin Đã phân công giao, Bánh sắp tới bật tắt và sửa chữ ở Cài đặt trợ lý trả lời khách.
 - Tin gửi khách chưa rõ anh hay chị thì gọi "quý khách".
 
 ## Gọi xe GreenSM hoặc Ahamove cho vận đơn
@@ -3738,6 +3738,22 @@ Từ khoá: tin tự động, câu hẹn ngoài giờ, tin QR, xác nhận đơn
 - Tin gọi xe, giao xong, bánh sẵn sàng, Đã nhận tiền chỉ cho đơn lên từ chat.
 - Tin Xác nhận đơn tự kèm link thanh toán khi đơn trả chuyển khoản. Có lời chúc thì tin ghi lại lời chúc để khách soát chính tả. Đơn Tạm thì chưa gửi.
 - Quá giờ nhắn (24 giờ, Zalo 7 ngày) máy không gửi, ghi dòng nội bộ "Chưa gửi tin ...": Sales gọi khách.
+
+## Chat tư vấn khách: link giao hàng và tin bánh sẵn sàng tự gửi
+Từ khoá: link giao hàng, tin tự gửi, không tự gửi, phân công giao, BE, Grab, Lalamove, khách tự lấy, bánh sẵn sàng, bánh sắp tới
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Đơn hàng | [[Phân công giao hàng]] |
+
+**Khi nào khách nhận tin**
+- Phân công cho nhân viên giao hàng hoặc chọn BE, Grab, Lalamove xong: trong khoảng 5 phút khách nhận tin kèm link. Phân công sớm thì tin chờ tới một tiếng trước khung giờ nhận.
+- Đơn khách tự lấy đã gắn điểm lấy: tới khung giờ nhận khách nhận tin Bánh sẵn sàng. Bánh trễ thì gỡ điểm lấy trước giờ đó.
+- Tin Bánh sắp tới chỉ gửi khi nhân viên giao hàng bấm [[Đã lấy bánh, bắt đầu giao]] cho từng đơn lúc rời tiệm.
+
+**Lưu ý**
+- Mỗi đơn mỗi loại tin chỉ gửi một lần, quá khung giờ hơn một tiếng thì không gửi nữa.
+- Đơn tạo trên Pancake, đơn khách tự đặt trên web không có khung chat nên không nhận các tin này.
 
 ## Chat tư vấn khách: gửi menu bánh đang có hôm nay
 Từ khoá: gửi menu, menu bánh, bánh đang có, còn bánh gì, bánh có sẵn, kiểm bánh, gửi cả danh sách bánh
