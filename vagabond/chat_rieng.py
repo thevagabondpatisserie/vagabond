@@ -9,7 +9,7 @@ Anh Việt 28/12/2026: nối Zalo cá nhân đang chăm khách quen vào app, nh
    ở cuối tệp, chặn cả System Manager.
 2. Chữ, tệp, tin trích, câu xem trước lưu dạng MÃ HOÁ bằng khoá của site, bên trong ghi tên chủ. Đọc thẳng bảng hay sửa ô
    chu_rieng sang tên khác đều không ra nội dung.
-3. Trợ lý, gợi ý, học câu mẫu, tin tự động, chuông Chat khách không chạm vào kênh này.
+3. Trợ lý, gợi ý, học câu mẫu, tin tự động không chạm vào kênh này. Chuông chỉ rung máy của chủ (chuong_chat).
 4. Đơn và hồ sơ khách dùng chung như thường: chủ nối hội thoại vào hồ sơ, lên đơn, người khác thấy đơn chứ không thấy chat.
 
 Không chặn được: người giữ khoá site trên máy chủ, tài khoản Administrator đổi mã nguồn, người có quyền trang đó bên Pancake."""

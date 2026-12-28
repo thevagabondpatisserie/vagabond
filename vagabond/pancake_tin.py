@@ -451,4 +451,6 @@ def thu_ket_noi(kenh=None):
 			"until": int(time.time()), "order_by": "updated_at"}, phien="v2").get("conversations") or []
 	except LoiPancakeTin as e:
 		frappe.throw(str(e), title="Chưa nối được Pancake")
+	if kenh == P.RIENG and not chat_rieng.la_chu(H.cd()):
+		return {"ok": 1, "rieng": 1}  # số cuộc chat riêng cũng chỉ chủ biết (Codex #1132)
 	return {"ok": 1, "so": len(ds), "du": 1 if len(ds) >= P.TRANG_HT else 0}

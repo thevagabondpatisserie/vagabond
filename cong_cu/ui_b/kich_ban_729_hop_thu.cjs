@@ -186,6 +186,7 @@ var MO_ZR = JSON.parse(JSON.stringify(MO_ZCN));
 Object.assign(MO_ZR.message.ht, { kenh: 'zalo_rieng', ten_kenh: 'Zalo riêng' }); MO_ZR.message.du_thao = []; 
 var DS_ZR = JSON.parse(JSON.stringify(DS_ZCN));
 Object.assign(DS_ZR.message.ds[0], { kenh: 'zalo_rieng', co_du_thao: 0 });
+Object.assign(DS_ZR.message.ds[1], { kenh: 'zalo_rieng', la_nhom: 1, ten_hien: 'Nhóm Lớp Minh Hoạ', tin_cuoi: 'Bạn Giả: cuối tuần họp nhé' });
 DS_ZR.message.kenh.push({ ma: 'zalo_rieng', ten: 'Zalo riêng', nhan: 1 });
 function cdZr(quanTri) {
   var c = JSON.parse(JSON.stringify(CD_ZCN)), k = c.message.ket_noi;

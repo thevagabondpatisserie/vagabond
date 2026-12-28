@@ -115845,7 +115845,7 @@ function htkPcHtml(kn, sua, dang) {
       '<div class="hk-nh" style="padding:4px 0 0">Lấy ở Pancake: mở trang, Cài đặt trang, Công cụ, ô Public API access token, bấm Tạo Token rồi Sao chép. Mỗi trang một mã. Cần quyền quản trị trang.</div></div>' + htkPcTt(p);
     if (p.kenh === 'zalo_cn') html += '<div class="hk-nh" style="padding:4px 16px 8px">Nhận tin nhắn riêng và nhóm chat của số Zalo tiệm. Nhân viên của tiệm nhắn riêng thì không đưa vào app. Người hay nhóm không liên quan tới khách thì bấm Việc khác, Không phải khách.</div>' +
       '<div class="hk-o"><button class="btn gh" data-kpkds style="width:100%">Xem người, nhóm không phải khách</button></div>';
-    if (p.kenh === 'zalo_rieng' && (kn.rieng || {}).la_chu) html += '<div class="hk-o"><button class="btn gh" data-kpkds style="width:100%">Xem người không phải khách</button></div>';
+    if (p.kenh === 'zalo_rieng' && (kn.rieng || {}).la_chu) html += '<div class="hk-o"><button class="btn gh" data-kpkds style="width:100%">Xem người, nhóm không phải khách</button></div>';
     if (sua) html += '<div class="hk-o"><button class="btn gh" data-pcthu="' + p.kenh + '" style="width:100%"' + (dang ? ' disabled' : '') + '>Thử kết nối Pancake</button></div>';
     return html;
   }).join('');
@@ -116023,7 +116023,7 @@ function htkKetNoiGan(el, c) {
       b.disabled = true;
       try {
         var r = await api('vagabond.pancake_tin.thu_ket_noi', { kenh: b.dataset.pcthu });
-        toast(r.so ? 'Đã nối được Pancake. Trong 24 giờ qua có ' + r.so + (r.du ? ' hội thoại trở lên.' : ' hội thoại.') : 'Đã nối được Pancake. 24 giờ qua chưa có hội thoại nào.', 6000);
+        toast(r.rieng ? 'Đã nối được Pancake.' : r.so ? 'Đã nối được Pancake. Trong 24 giờ qua có ' + r.so + (r.du ? ' hội thoại trở lên.' : ' hội thoại.') : 'Đã nối được Pancake. 24 giờ qua chưa có hội thoại nào.', 6000);
       } catch (e) { toast(htkLoi(e), 8000); }
       b.disabled = false;
     };

@@ -3369,20 +3369,20 @@ Từ khoá: Madeleine, Chat tư vấn khách, Zalo riêng, riêng tư, khách VI
 |---|---|---|
 | Sales có số Zalo riêng đã nối | Chat tư vấn khách, dòng có nhãn Chỉ bạn thấy | [[Gửi]], [[Đơn]], [[Việc khác]], [[Không phải khách]] |
 
-Khách nhắn số Zalo riêng của bạn thì tin hiện trên tài khoản của bạn, kèm nhãn Chỉ bạn thấy. Sales khác, quản lý, quản trị mở app hay ERP không thấy cuộc chat này.
+Khách nhắn số Zalo riêng của bạn thì tin hiện trên tài khoản của bạn, kèm nhãn Chỉ bạn thấy. Người khác không thấy, kể cả quản trị.
 
 **Các bước**
 1. Mở Chat tư vấn khách bằng tài khoản của bạn, chọn dòng có nhãn Chỉ bạn thấy, trả lời như các kênh khác. Khách nhận tin từ số Zalo của bạn.
 2. Bấm [[Đơn]] để lên đơn. Đơn và hồ sơ khách dùng chung: Sales khác thấy đơn, không thấy tin nhắn.
-3. Người nhà, bạn bè nhắn: bấm [[Việc khác]], [[Không phải khách]]. Tin sau của người đó không vào app nữa.
+3. Người nhà, bạn bè, nhóm không liên quan: bấm [[Việc khác]], [[Không phải khách]]. Tin sau của người hay nhóm đó không vào app nữa. Tin đã vào thì vẫn giữ, chỉ bạn mở được.
 
 **Lưu ý**
-- Nhóm chat trên Zalo của bạn không vào app. Chỉ nhận tin từ lúc bật.
-- Trợ lý không đọc, không soạn trả lời ở chat này. Máy không tự gửi tin, không báo chuông: bạn tự mở xem và tự gửi QR, link giao hàng.
+- Nhóm chat cũng vào app, chỉ bạn thấy; bấm [[Gửi]] là cả nhóm thấy. Chỉ nhận tin từ lúc bật.
+- Tin chờ quá 2 phút thì máy của bạn báo Zalo riêng, từ 7 giờ tới 22 giờ, kể cả ngoài ca. Tắt ở Thông báo, công tắc Chat khách.
+- Trợ lý không đọc, không soạn trả lời ở chat này. Máy không tự gửi tin: bạn tự gửi QR, link giao hàng.
 - Ô tìm chỉ tìm được tên và số điện thoại ở chat riêng, không tìm được chữ trong tin.
 - Khách vừa nhắn Zalo của bạn vừa nhắn kênh chung thì vẫn là hai khung chat. Kênh chung ai có vai Sales cũng đọc được.
-- Ghi chú viết ở hồ sơ khách, đơn hàng thì mọi người đọc được: đừng chép chuyện riêng của khách vào đó.
-- Ai có quyền mở trang Zalo này bên Pancake thì vẫn đọc được tin ở Pancake.
+- Ghi chú ở hồ sơ khách, đơn hàng thì mọi người đọc được.
 
 ## Madeleine: bật Zalo riêng cho một người
 Từ khoá: Madeleine, Zalo riêng, kết nối kênh, Pancake, mã trang, Tạo Token, người xem được, quyền
@@ -3396,7 +3396,7 @@ Từ khoá: Madeleine, Zalo riêng, kết nối kênh, Pancake, mã trang, Tạo
 2. Chủ số Zalo mở Chat tư vấn khách, bấm bánh răng, xuống phần Zalo riêng của bạn.
 3. Trên Pancake, mở trang Zalo riêng, Cài đặt, Công cụ, ô Public API access token, bấm Tạo Token rồi Sao chép. Dán Mã trang và Mã truy cập trang vào app.
 4. Bật Nhận và Trả lời, bấm [[Lưu kết nối]], rồi [[Thử kết nối Pancake]].
-5. Bên Pancake, bỏ quyền trang Zalo này của những người không cần xem.
+5. Bên Pancake, bỏ quyền trang Zalo này của những người không cần xem: ai còn quyền thì vẫn đọc được tin ở Pancake.
 
 **Lưu ý**
 - Đã có chat riêng thì chỉ chủ số Zalo đổi được người xem. Tài khoản chủ đã khoá thì quản trị hệ thống chọn người mới.

@@ -195,11 +195,9 @@ def ma_nhom(ht):
 def bo_hoi_thoai(kenh, ht, trang):
 	"""Zalo cá nhân: nhận hội thoại CHẮC là với một người, hoặc chắc là một nhóm chat (anh Việt 26/12/2026: "Nhóm chat cũng
 	phải vào"). Cuộc nhắn với chính mình và khuôn lạ (Pancake đổi cách ghi, không rõ người hay nhóm) thì bỏ.
-	Zalo riêng (v1144): nhóm của người đó là chuyện riêng, không đưa vào."""
-	if kenh not in ("zalo_cn", RIENG):
+	Zalo riêng cũng nhận nhóm (anh Việt 28/12/2026: "nhóm chat cũng cho vào luôn"), vẫn chỉ chủ số Zalo xem được."""
+	if kenh not in ("zalo_cn", RIENG) or ma_nhom(ht):
 		return False
-	if ma_nhom(ht):
-		return kenh == RIENG
 	ht = ht or {}
 	tu = ht.get("from") if isinstance(ht.get("from"), dict) else {}
 	if tu.get("is_group") or any((k or {}).get("is_group_customer") for k in ht.get("customers") or []):

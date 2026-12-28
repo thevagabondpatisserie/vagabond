@@ -313,7 +313,7 @@
   của mình. Sales khác, quản lý, quản trị không xem được ở app, Desk, API, báo cáo; quản trị đăng nhập hộ cũng không.
 - Một nguồn khoá: `vagabond/chat_rieng.py`. Cửa mới nào nhận mã hội thoại hay mã tin phải gọi `hop_thu_khach._kiem(ht)` hoặc `chat_rieng.kiem_tin(tin)`; truy vấn
   mới đọc hội thoại, tin nhắn cho nhiều người xem phải bỏ kênh `zalo_rieng`. Nội dung lưu dạng mã hoá, chỉ mở bằng `chat_rieng.mo_dong`, `mo_chu`.
-- Trợ lý, gợi ý, học câu mẫu, tin tự động, chuông, cơ hội không chạm vào chat riêng. Nhóm chat của số này không nhận.
+- Trợ lý, gợi ý, học câu mẫu, tin tự động, cơ hội không chạm vào chat riêng. Nhóm chat của số này cũng vào app, và chuông có, chỉ rung máy của chủ, không xét ca (anh Việt chốt thêm cùng ngày).
 - Đơn và hồ sơ khách dùng chung, nội dung chat thì không. Đổi chủ thì chat cũ vẫn thuộc chủ cũ.
 - Ca chốt: `thu_chat_rieng_1144` (khung và bench).
 

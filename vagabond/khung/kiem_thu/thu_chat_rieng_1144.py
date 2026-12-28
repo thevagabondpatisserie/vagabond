@@ -187,12 +187,15 @@ def _desk():
 	la("đã gắn hook", [hk.count('"vagabond.chat_rieng.' + x) for x in ("dieu_kien_ht", "dieu_kien_tin", "co_quyen")], [1, 1, 2])
 
 
-@ca("v1144 nhận tin: nhóm chat của người đó bỏ hẳn; chưa chọn chủ thì không bật, không nhận; trùng số với Zalo tiệm thì báo")
+@ca("v1144 nhận tin: nhóm chat cũng vào, khuôn lạ thì bỏ; chưa chọn chủ thì không bật, không nhận; trùng số với Zalo tiệm thì báo")
 def _nhan():
 	hoi = {"id": "pzl_u_%s_900000000000000001" % TR[4:], "from": {"id": "pzl_u_900000000000000001", "is_group": False}, "customers": []}
 	nhom = {"id": "pzl_g_%s_77777" % TR[4:], "from": {"id": "pzl_g_77777", "is_group": True}, "customers": []}
-	la("riêng: người vào, nhóm bỏ", (P.bo_hoi_thoai(P.RIENG, hoi, TR), P.bo_hoi_thoai(P.RIENG, nhom, TR)), (False, True))
-	la("Zalo tiệm: nhóm vẫn vào", P.bo_hoi_thoai("zalo_cn", nhom, TR), False)
+	la_ = dict(hoi, **{"from": {"id": "pzl_u_900000000000000001", "is_group": True}})
+	for kenh in (P.RIENG, "zalo_cn"):
+		la("%s: người vào, nhóm vào, không rõ người hay nhóm thì bỏ" % kenh, [P.bo_hoi_thoai(kenh, x, TR) for x in (hoi, nhom, la_)], [False, False, True])
+	tin = P.doc_tin(P.RIENG, TR, nhom, [{"id": "n1", "type": "INBOX", "original_message": "chào cả nhà", "inserted_at": "2026-12-28T05:00:00", "from": {"id": "pzl_u_9", "name": "Bạn Giả"}}], 0)
+	la("tin nhóm mang tên người nhắn, đúng kênh riêng", [(x["kenh"], x["ma_khach"], x["nguoi_gui"], x["chieu"]) for x in tin], [(P.RIENG, "pzl_g_77777", "Bạn Giả", "Vào")])
 	o = {"zcr_nhan": 1, "pc_zcr_trang": TR, "pc_zcr_ma": "m"}
 	la("thiếu chủ", len(P.kiem_nguon(o.get, {})), 1)
 	la("đủ chủ", P.kiem_nguon(dict(o, zcr_chu=CHU).get, {}), [])
@@ -289,6 +292,71 @@ def _dung_rieng():
 		with um.patch.object(frappe, "throw", lambda chu, *a, **k: loi.append(chu) or _nem(chu)):
 			_thu(hop_thu_don.dien_tu_chat, "R1")
 		dung("Điền từ chat: báo rõ trợ lý không đọc", "Trợ lý không đọc chat riêng" in loi[0])
+
+
+@ca("v1144 Thử kết nối Pancake (Codex #1132): quản trị khác chủ chỉ biết nối được, không biết số cuộc chat riêng; chủ thì biết; Sales khác bị chặn")
+def _thu_noi():
+	from vagabond import pancake_tin as pt
+
+	c = Doi(bat=1, zcr_nhan=1, zcr_chu=CHU)
+	for nguoi, ho, vai, mong in ((QT, None, ("System Manager", "Sales User"), {"ok": 1, "rieng": 1}), (CHU, QT, ("System Manager", "Sales User"), {"ok": 1, "rieng": 1}),
+			(CHU, None, ("Sales User",), {"ok": 1, "so": 1, "du": 0}), (KHAC, None, ("Sales User",), "chan")):
+		with _gia(nguoi=nguoi, ho=ho, vai=vai), um.patch.object(H, "cd", lambda: c), um.patch.object(pt, "_khai", lambda c_, k: (TR, "ma")), \
+				um.patch.object(pt, "_goi", lambda *a, **k: {"conversations": [{"id": "x"}]}):
+			try:
+				r = pt.thu_ket_noi(P.RIENG)
+			except Chan:
+				r = "chan"
+			la("%s hộ %s" % (nguoi, ho), r, mong)
+	with _gia(nguoi=QT, vai=("System Manager", "Sales User")), um.patch.object(H, "cd", lambda: c), um.patch.object(pt, "_khai", lambda c_, k: (TR, "ma")), \
+			um.patch.object(pt, "_goi", lambda *a, **k: {"conversations": [{"id": "x"}]}):
+		la("kênh chung như cũ", pt.thu_ket_noi("zalo_cn"), {"ok": 1, "so": 1, "du": 0})
+
+
+@ca("v1144 chuông Zalo riêng: chỉ rung máy của chủ, không đếm lẫn với chuông chung; chủ tắt, hết vai Sales, kênh tắt thì không rung")
+def _chuong():
+	import datetime
+
+	from vagabond import chuong_chat as cc, thong_bao
+
+	nay = datetime.datetime(2026, 12, 28, 10, 0)
+	c = Doi({"bat": 1, "zcr_chu": CHU, **{o: 1 for o, _ in H.O_KENH.values()}})
+	goi, hoi, kho, tat, sales = [], [], {}, set(), {CHU, KHAC}
+
+	def sql(q, p=None, **k):
+		"""Chat riêng của CHU chờ 5 phút; chat chung chờ 8 phút."""
+		hoi.append((q, p))
+		if P.RIENG not in p["kenh"]:
+			return [[nay - datetime.timedelta(minutes=8)]]
+		return [[nay - datetime.timedelta(minutes=5)]] if set(p["kenh"]) == {P.RIENG} and "h.chu_rieng = %(chu)s" in q and p["chu"] == CHU else []
+
+	def quet():
+		goi.clear(), kho.clear()
+		cc.quet()
+		return sorted((a[0], a[1], a[4]) for a in goi)
+
+	cache = types.SimpleNamespace(get_value=kho.get, set_value=kho.__setitem__)
+	with _gia(nguoi="Administrator"), um.patch.object(frappe.db, "sql", sql), um.patch.object(H, "cd", lambda: c), um.patch.object(cc, "now_datetime", lambda: nay), \
+			um.patch.object(cc, "get_datetime", lambda x: x if isinstance(x, datetime.datetime) else datetime.datetime.fromisoformat(str(x))), \
+			um.patch.object(frappe, "cache", cache, create=True), um.patch.object(cc, "_sales", lambda chi=None: sorted(sales & set(chi or sales))), \
+			um.patch.object(cc, "_dang_lam", lambda t: {KHAC}), um.patch.object(cc, "_da_tat", lambda u: u in tat), \
+			um.patch.object(thong_bao, "gui", lambda *a: goi.append(a) or {"gui": 1}):
+		chung, rieng = (KHAC, "Chat khách", "chat-khach"), (CHU, "Zalo riêng", "chat-rieng")
+		la("chủ không trong ca vẫn nhận chuông riêng, Sales trong ca chỉ nhận chuông chung", quet(), sorted([chung, rieng]))
+		la("chữ không có tên, nội dung", [a[2] for a in goi if a[0] == CHU], ["1 cuộc chat đang chờ trả lời, lâu nhất 5 phút."])
+		goi.clear()
+		cc.quet()
+		la("trong 10 phút không rung lại", goi, [])
+		dung("câu hỏi chung không có chat riêng", all(P.RIENG not in p["kenh"] for q, p in hoi if "h.chu_rieng" not in q))
+		tat.add(CHU)
+		la("chủ tắt công tắc", quet(), [chung])
+		tat.clear(), sales.discard(CHU)
+		la("chủ hết vai Sales hay bị khoá", quet(), [chung])
+		sales.add(CHU)
+		c["zcr_nhan"] = 0
+		la("kênh tắt nhận", quet(), [chung])
+		c.update(zcr_nhan=1, zcr_chu="")
+		la("chưa có chủ", quet(), [chung])
 
 
 @ca("v1144 lỗi lạ khi mở chat riêng: nhật ký lỗi chỉ có tên việc và loại lỗi, không có chữ trong tin; lỗi thường vẫn báo nguyên câu")
