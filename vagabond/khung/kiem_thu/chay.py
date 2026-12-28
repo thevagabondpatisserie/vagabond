@@ -494,6 +494,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_pnk_kho_1147,
 	# v1145 soạn sẵn đơn đặt trên sàn trong chi tiết đơn mua.
 	thu_dat_san_1145,
+	# v1148 hai phiếu xin cùng món cùng kho chung một dòng đơn mua (Thu mua xin 28/12/2026).
+	thu_gop_dong_mua_1148,
 	thu_don_mua_1056,
 	thu_bo_ho_so_1066,
 	thu_thue_bao_gia_1055,

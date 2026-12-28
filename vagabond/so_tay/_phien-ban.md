@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1157
+- Hai phiếu xin cùng một món
+Mới: Hai bộ phận xin cùng một món về cùng một kho thì đơn mua ghi một dòng, phiếu nhập và hoá đơn cũng một dòng. | Hai phiếu xin cùng một món
+Mới: Món được xin hai lần về cùng một kho thì máy nhắc, lúc xin và lúc gom. Thu mua bấm chọn, máy không tự bớt số. | Hai phiếu xin cùng một món
+Việc Bếp / Kho: Thấy khung vàng Món này đã có người xin về kho này thì chỉ xin phần cần thêm. | Hai phiếu xin cùng một món
+Việc Kế toán / Thu mua: Ở Gom yêu cầu mua, món có chip Xin hai lần thì bấm Lấy phiếu mới nhất hoặc Cần cả hai rồi chốt. | Hai phiếu xin cùng một món
+
 ## v1156
 - Madeleine: huỷ đơn, báo khách và hoàn tiền
 - Sửa, huỷ đơn đặt bánh trong ERP

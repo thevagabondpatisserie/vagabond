@@ -653,7 +653,7 @@ CUA_NGO = {
 	# v646 Cài đặt tự động hoá: đọc danh sách việc, lưu bật tắt và giờ một việc.
 	"viec_tu_dong.py": ["ds", "luu"],
 	# v646 Thu mua: gom yêu cầu mua theo nhà cung cấp, chốt một nhóm thành đơn mua.
-	"gom_mua.py": ["ds", "tim_ncc", "chot", "tu_choi"],
+	"gom_mua.py": ["ds", "tim_ncc", "chot", "tu_choi", "lay_phieu_moi"],
 	# v1143 đơn vị mua gợi ý cho màn tạo Yêu cầu mua hàng, chỉ đọc.
 	"don_vi_mua.py": ["goi_y"],
 	"bo_ho_so.py": ["tai"],

@@ -95,6 +95,23 @@ def xep_dong(dong):
 	return sorted(dong or [], key=lambda x: (str(x.get("ngay") or "9"), x.get("phieu") or ""))
 
 
+def xin_trung(dong):
+	"""Các món được xin từ hai phiếu trở lên về cùng một kho, chưa phiếu nào mua. THUẦN.
+
+	Anh Việt chọn 28/12/2026 (chuyện bột tảo: phiếu cũ chưa mua, người khác xin lại, Thu mua chốt cả hai):
+	máy nhắc, Thu mua bấm chọn, không chặn và không tự bớt số. Phiếu hệ thống tự soạn không tính là người xin.
+	Trả {món: [[dòng phiếu xin, phiếu lập trước đứng trước]]}."""
+	theo = {}
+	for d in dong or []:
+		if not cint(d.get("may")):
+			theo.setdefault((d["ma"], d.get("kho") or ""), []).append(d)
+	ra = {}
+	for (ma, _k), ds_ in theo.items():
+		if len({d.get("phieu") for d in ds_}) > 1:
+			ra.setdefault(ma, []).append(sorted(ds_, key=lambda d: (str(d.get("tao") or ""), str(d.get("phieu") or ""))))
+	return ra
+
+
 def gom(dong_yc, ncc_cua, boi_canh=None, gia=None, anh=None, ten_ncc=None, thue=None):
 	"""Dòng phiếu xin -> nhóm theo nhà cung cấp, mỗi nhóm cộng theo món. THUẦN.
 
@@ -114,16 +131,17 @@ def gom(dong_yc, ncc_cua, boi_canh=None, gia=None, anh=None, ten_ncc=None, thue=
 			"gia": flt(gia.get(d["ma"])), "thue": thue.get(d["ma"])})
 		m["xin"] = round(m["xin"] + flt(d.get("xin")), 6)
 		m["phieu"].append({"phieu": d.get("phieu"), "dong": d.get("ten"), "bo_phan": d.get("bo_phan") or "", "xin": flt(d.get("xin")),
-			"kho": ten_ngan_kho(d.get("kho")),
+			"kho": ten_ngan_kho(d.get("kho")), "nguoi": d.get("nguoi") or "", "tao": str(d.get("tao") or "")[:16],
 			"ngay": str(d.get("ngay") or ""), "may": cint(d.get("may")), "da_duyet": 1 if (d.get("nguoi_duyet") or "").strip() else 0})
 		if d.get("ngay") and (not m["ngay_can"] or str(d["ngay"]) < m["ngay_can"]):
 			m["ngay_can"] = str(d["ngay"])
 		g["so_phieu"].add(d.get("phieu"))
-	ra = []
+	ra, trung = [], xin_trung(dong_yc)
 	for ncc, g in nhom.items():
 		mon = sorted(g["mon"].values(), key=lambda x: x["ten"])
 		for m in mon:
 			m["mua"] = m["xin"]
+			m["trung"] = [[d.get("ten") for d in ds_] for ds_ in trung.get(m["ma"], [])]
 		ra.append({"ncc": ncc, "ten_ncc": g["ten_ncc"], "mon": mon, "so_mon": len(mon), "so_phieu": len(g["so_phieu"]),
 			"tien": round(sum(m["mua"] * m["gia"] for m in mon)),
 			"tien_thue": round(sum(m["mua"] * m["gia"] * flt(m.get("thue")) / 100 for m in mon))})
@@ -264,6 +282,10 @@ def _gan_con_lai(dong):
 		from `tabPurchase Order Item` poi join `tabPurchase Order` po on po.name = poi.parent
 		where po.docstatus < 2 and coalesce(po.vgb_huy, 0) = 0 and poi.material_request_item in %(ten)s
 		group by poi.material_request_item""", {"ten": tuple(r["ten"] for r in dong)}, as_dict=True)}
+	from vagabond import gop_dong_mua
+
+	for ten, sl in gop_dong_mua.da_dat(sorted({r["ma"] for r in dong})).items():
+		co[ten] = co.get(ten, 0.0) + sl
 	for r in dong:
 		r["cf"] = flt(r.get("cf")) or 1
 		r["len_don"] = max(flt(r.get("ordered_qty")), co.get(r["ten"], 0.0))
@@ -312,6 +334,7 @@ def _da_duyet_chua_dat(ma_hang=None):
 			""" + sql_sl_da_lo() + """ * poi.conversion_factor as sl
 		from `tabPurchase Order Item` poi join `tabPurchase Order` po on po.name = poi.parent
 		where po.docstatus < 2 and coalesce(po.vgb_huy, 0) = 0 and coalesce(poi.material_request_item, '') = ''
+			and coalesce(poi.vgb_gop_phieu, '') = ''
 			and po.creation >= %(tu)s and poi.item_code in %(ma)s""", {"tu": tu, "ma": tuple({r.ma for r in dong})}, as_dict=True)
 	return bo_da_dat_tay(dong, tay)
 
@@ -322,7 +345,8 @@ _PHIEU_SONG = "mr.material_request_type = 'Purchase' and mr.docstatus = 1 and mr
 _COT_DONG = """
 		select mri.name as ten, mri.parent as phieu, mri.item_code as ma, mri.item_name as ten_mon,
 			mri.qty, mri.ordered_qty, mri.conversion_factor as cf, mri.uom, mri.stock_uom as dvt,
-			mri.warehouse as kho, mri.schedule_date as ngay, mr.company as cong_ty,
+			mri.warehouse as kho, mri.schedule_date as ngay, mr.company as cong_ty, mr.creation as tao,
+			(select u.full_name from `tabUser` u where u.name = mr.owner) as nguoi,
 			mr.bo_phan_yeu_cau as bo_phan, mr.vgb_may_soan as may, mri.nguoi_duyet_dong as nguoi_duyet, mri.duyet_luc, mri.sl_duyet
 		from `tabMaterial Request Item` mri
 		join `tabMaterial Request` mr on mr.name = mri.parent
@@ -563,12 +587,13 @@ def _ghi_duyet(dong_theo_phieu, nguoi, luc, ly_do_0, da_duyet=None, len_don=None
 
 
 def _lap_don(ncc, dong, chia, phan=None, lua_chon=None, dan=None):
-	"""Đơn mua cho một nhà cung cấp, mỗi dòng nối về đúng dòng phiếu xin.
+	"""Đơn mua cho một nhà cung cấp, mỗi dòng nối về đúng dòng phiếu xin. Hai phiếu xin cùng món, cùng kho,
+	cùng giá thì chung một dòng (gop_dong_mua.py).
 
 	phan: [(tên dòng phiếu xin, lựa chọn tên hàng hoặc None, lượng theo đơn vị kho)] của
 	riêng nhà này. Không truyền thì lập theo `chia`, không ghi tên hàng.
 	dan: {mã: (lời dặn, bộ phận nhận)} thu mua đã xem trên màn; mã không có thì hook điền."""
-	from vagabond import bao_bi, don_vi_mua
+	from vagabond import bao_bi, don_vi_mua, gop_dong_mua
 	from vagabond import ten_hang_ncc as th
 
 	po = frappe.new_doc("Purchase Order")
@@ -584,6 +609,7 @@ def _lap_don(ncc, dong, chia, phan=None, lua_chon=None, dan=None):
 	po.schedule_date = max(min(ngay), getdate(nowdate())) if ngay else getdate(nowdate())
 	gia, _ = _gia_anh(sorted({d["ma"] for d in dong}))
 	dv_mua = don_vi_mua.cua_mon({d["ma"] for d in dong})
+	cac_dong = []
 	for ten, hang, sl_kho in phan:
 		if flt(sl_kho) <= EPS:
 			continue
@@ -601,6 +627,8 @@ def _lap_don(ncc, dong, chia, phan=None, lua_chon=None, dan=None):
 		g = th.gia_mot_don_vi_kho(hang, (lua_chon or {}).get(d["ma"]), gia.get(d["ma"]))
 		if g:
 			dong_po["rate"] = round(g * cf, 4)
+		cac_dong.append(dong_po)
+	for dong_po in gop_dong_mua.gop(cac_dong):
 		po.append("items", dong_po)
 	return po
 
@@ -782,6 +810,40 @@ def tu_choi(ma, ly_do, dong=None, cho=None):
 	_ghi_duyet(theo, frappe.session.user, now_datetime(), ly, dau, {d["ten"]: flt(d.get("len_don")) for d in cac})
 	frappe.db.commit()
 	return {"ok": 1, "so_dong": len(cac), "xin": _so(sum(d["xin"] for d in cac)), "dvt": cac[0].get("dvt") or ""}
+
+
+@frappe.whitelist(methods=["POST"])
+def lay_phieu_moi(ma, cho):
+	"""Món được xin hai lần về cùng một kho: giữ phiếu lập sau cùng, các phiếu trước ghi từ chối kèm lý do.
+
+	`cho`: số chờ mua của ĐÚNG các dòng trong khung nhắc người bấm đang nhìn (xem `dung_man`). Phiếu nào là
+	phiếu mới do máy chủ tự xác định. Khoá phiếu giữ lại rồi mới ghi, để không từ chối phiếu cũ trong khi
+	phiếu mới vừa bị người khác huỷ hay mua mất."""
+	_kiem_quyen()
+	cac, loi = dung_man(dong_cho_gom([ma]), cho)
+	if loi:
+		frappe.throw(loi)
+	nhom = xin_trung(cac).get(ma) or []
+	if len(nhom) != 1 or len(nhom[0]) != len(cac):
+		frappe.throw("Các phiếu xin món này vừa đổi. Tải lại màn rồi chọn lại.")
+	moi = nhom[0][-1]["phieu"]
+	bo = [d for d in nhom[0] if d["phieu"] != moi]
+	giu = frappe.get_doc("Material Request", moi, for_update=True)
+	con = {r.name: r for r in giu.items}
+	for d in nhom[0]:
+		if d["phieu"] != moi:
+			continue
+		r = con.get(d["ten"])
+		if giu.docstatus != 1 or giu.status == "Stopped" or not r or flt(r.ordered_qty) > flt(d.get("len_don")) + EPS \
+				or _dau_duyet(r.get("nguoi_duyet_dong"), r.get("duyet_luc")) != _dau_duyet(d.get("nguoi_duyet"), d.get("duyet_luc")):
+			frappe.throw("Phiếu %s vừa có người xử lý. Tải lại màn rồi chọn lại." % moi)
+	theo = {}
+	for d in bo:
+		theo.setdefault(d["phieu"], {})[d["ten"]] = 0
+	_ghi_duyet(theo, frappe.session.user, now_datetime(), "Trùng với phiếu %s xin sau" % moi,
+		{d["ten"]: _dau_duyet(d.get("nguoi_duyet"), d.get("duyet_luc")) for d in bo}, {d["ten"]: flt(d.get("len_don")) for d in bo})
+	frappe.db.commit()
+	return {"ok": 1, "giu": moi, "bo": sorted(theo)}
 
 
 SO_NGAY_XEM_TU_CHOI = 3

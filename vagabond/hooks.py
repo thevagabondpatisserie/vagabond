@@ -391,6 +391,8 @@ doc_events = {
 	# `dong_bo_don_mua_theo_duyet` de biet ca that ngay 27/08/2026.
 	"Purchase Order": {
 		"before_validate": ["vagabond.duyet_ycmh.dong_bo_don_mua_theo_duyet",
+			# v1148: dòng gộp hai phiếu xin cũng theo số Thu mua duyệt.
+			"vagabond.gop_dong_mua.theo_so_duyet",
 			"vagabond.thue_don_mua.theo_mau_dau_phieu",
 			# v1035: dòng 0 đ điền giá lần mua trước. Đứng SAU hai hàm trên vì
 			# chúng còn bỏ bớt dòng (gia_don_mua.py).
@@ -1245,6 +1247,18 @@ page_renderer = ["vagabond.theo_doi_giao.TrangTheoDoi", "vagabond.trang_doi_tac_
 before_request = ["vagabond.ten_mien.truoc_request", "vagabond.tim_mon.gan_vao_erpnext", "vagabond.may_quet.truoc_request"]
 # v1146: Facebook quét dồn một trang khách thì trả bản đã dựng. Xem vagabond/may_quet.py.
 after_request = ["vagabond.may_quet.sau_request"]
+
+# v1148: dòng đơn mua gộp hai phiếu xin. Chạy ngay sau lõi để số đã đặt, đã nhận của phiếu xin đủ cả hai nguồn.
+for _dt_gd, _sk_gd, _ham_gd in (
+	("Purchase Order", "on_submit", "vagabond.gop_dong_mua.khi_doi_don"),
+	("Purchase Order", "on_cancel", "vagabond.gop_dong_mua.khi_doi_don"),
+	("Purchase Order", "on_update_after_submit", "vagabond.gop_dong_mua.khi_doi_don"),
+	("Purchase Receipt", "on_submit", "vagabond.gop_dong_mua.khi_doi_phieu_nhap"),
+	("Purchase Receipt", "on_cancel", "vagabond.gop_dong_mua.khi_doi_phieu_nhap"),
+	("Material Request", "before_cancel", "vagabond.gop_dong_mua.giu_phieu_xin"),
+):
+	_cu_gd = doc_events.setdefault(_dt_gd, {}).get(_sk_gd, [])
+	doc_events[_dt_gd][_sk_gd] = [_ham_gd] + ([_cu_gd] if isinstance(_cu_gd, str) else list(_cu_gd))
 
 # v609: tin Zalo cho kho, thu mua, sản xuất, đơn web (anh Việt duyệt mẫu 22/10/2026).
 # Nối vào CUỐI chuỗi hook sẵn có, không đụng thứ tự các hàm cũ.

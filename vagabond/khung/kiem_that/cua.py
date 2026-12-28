@@ -337,6 +337,8 @@ from vagabond.khung.kiem_that import thu_don_vi_mua_1143  # noqa: F401,E402
 # v1147 bản vá tắt đoạn tự điền kho trên phiếu nhập.
 from vagabond.khung.kiem_that import thu_pnk_kho_1147  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_dat_san_1145  # noqa: F401,E402
+# v1148 một dòng đơn mua cho hai phiếu xin: đã đặt, đã nhận của từng phiếu.
+from vagabond.khung.kiem_that import thu_gop_dong_mua_1148  # noqa: F401,E402
 # v1046 Bốn số lãi: hoá đơn bán, công thức, hoá đơn lương, sổ cái thấu chi thật.
 from vagabond.khung.kiem_that import thu_bon_so_lai_1046  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_khoa_van_don_1047  # noqa: F401,E402

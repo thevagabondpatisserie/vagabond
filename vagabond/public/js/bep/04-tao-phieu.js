@@ -765,18 +765,18 @@ function scrStep3() {
    (48-ban-soan-do.js) không mang theo số cũ, mở lại là đọc lại máy chủ (Codex #912). */
 var DD_NHO = typeof WeakMap === 'function' ? new WeakMap() : null;
 function ddNho(d) {
-  if (!DD_NHO) return d.__dd || (d.__dd = { dat: {}, doc: {} });
+  if (!DD_NHO) return d.__dd || (d.__dd = { dat: {}, doc: {}, cho: {} });
   var x = DD_NHO.get(d);
-  if (!x) { x = { dat: {}, doc: {} }; DD_NHO.set(d, x); }
+  if (!x) { x = { dat: {}, doc: {}, cho: {} }; DD_NHO.set(d, x); }
   return x;
 }
 
 function ddKhoi(d, it) {
   if (d.type !== 'Purchase') return '';
-  var ds = ddNho(d).dat[it.item_code] || [];
-  if (!ds.length) return '';
+  var ds = ddNho(d).dat[it.item_code] || [], cho = ddChoMua(d, it);
+  if (!ds.length) return cho;
   var tre = ds.some(function (x) { return x.qua_hen; });
-  return '<div class="tw"><div style="background:' + (tre ? '#fff1f0;border:1.5px solid #fecdca' : '#fff6e5;border:1.5px solid #fde3a7') +
+  return cho + '<div class="tw"><div style="background:' + (tre ? '#fff1f0;border:1.5px solid #fecdca' : '#fff6e5;border:1.5px solid #fde3a7') +
     ';border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.55;color:' + (tre ? '#7a271a' : '#8a5b00') + '">' +
     '<b>Món này Thu mua đã đặt, đang chờ nhà cung cấp giao.</b>' +
     ds.slice(0, 3).map(function (x) { return '<div style="margin-top:4px">' + h(x.cau) + '</div>'; }).join('') +
@@ -784,6 +784,17 @@ function ddKhoi(d, it) {
     '<div style="margin-top:4px">' + (tre ? 'Trễ hẹn rồi: bấm Nhắc Thu mua để hỏi nhà cung cấp, đừng xin thêm kẻo về dư.' : 'Chỉ xin thêm nếu số đang chờ không đủ dùng.') + '</div>' +
     '<button type="button" class="btn gh" data-ddnhac="' + h(it.item_code) + '" style="margin:8px 0 0;min-height:44px;font-size:13px">🔔 Nhắc Thu mua</button>' +
     '</div></div>';
+}
+
+/* v1148 (anh Việt chọn 28/12/2026): món đã có phiếu xin khác về cùng kho mà Thu mua chưa mua. Chỉ nhắc. */
+function ddChoMua(d, it) {
+  var ds = (ddNho(d).cho[it.item_code] || []).filter(function (x) { return x.kho && x.kho === d.set_warehouse; });
+  if (!ds.length) return '';
+  return '<div class="tw"><div style="background:#fff6e5;border:1.5px solid #fde3a7;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.55;color:#8a5b00">' +
+    '<b>Món này đã có người xin về kho này, Thu mua chưa mua.</b>' +
+    ds.slice(-3).map(function (x) { return '<div style="margin-top:4px;word-break:break-word">' + h([x.nguoi, x.bo_phan].filter(Boolean).join(', ') || x.phieu) + ' xin ' + kl(x.sl, x.dvt) + (x.tao ? ', ngày ' + h(dmy(x.tao)) : '') + '</div>'; }).join('') +
+    (ds.length > 3 ? '<div style="margin-top:4px">và ' + (ds.length - 3) + ' phiếu nữa</div>' : '') +
+    '<div style="margin-top:4px">Chỉ xin phần cần thêm. Xin lại nguyên số cũ thì hàng về gấp đôi.</div></div></div>';
 }
 
 /* Đọc món đã đặt cho các món chưa đọc, rồi vẽ lại một lần. Màn đã đổi thì thôi. */
@@ -795,11 +806,13 @@ async function ddTai(d) {
   can.forEach(function (m) { nho.doc[m] = 1; });
   try {
     var r = await api('vagabond.don_mua_cho.mon_da_dat', { ma_hang: JSON.stringify(can) });
-    var mon = (r && r.mon) || {}, doi = 0;
+    var mon = (r && r.mon) || {}, choMua = (r && r.cho_mua) || {}, doi = 0;
     /* Món vừa đọc mà không còn đơn chờ thì bỏ dòng cũ, không giữ cảnh báo đã hết hạn. */
     can.forEach(function (m) {
       if ((mon[m] || []).length) { nho.dat[m] = mon[m]; doi = 1; }
       else if (nho.dat[m]) { delete nho.dat[m]; doi = 1; }
+      if ((choMua[m] || []).length) { nho.cho[m] = choMua[m]; doi = 1; }
+      else if (nho.cho[m]) { delete nho.cho[m]; doi = 1; }
     });
     if (doi && S.draft === d && document.getElementById('s3next')) scrStep3();
   } catch (e) { can.forEach(function (m) { delete nho.doc[m]; }); }

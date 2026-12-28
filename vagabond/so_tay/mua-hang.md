@@ -172,6 +172,29 @@ Hàng của một nhà cung cấp về nhiều kho thì hệ thống lập mỗi
 - Đơn cũ hoặc đơn lập tay trên máy tính có hàng về nhiều kho: bản in ghi Giao: tên kho dưới từng món.
 - Phiếu nhập trên máy tính của đơn có hàng về nhiều kho: mỗi dòng giữ đúng kho trên đơn mua, ô Nhập vào kho ở đầu phiếu để trống. Chọn kho ở ô đó là đổi kho của mọi dòng.
 
+## Hai phiếu xin cùng một món
+Từ khoá: xin trùng, xin hai lần, order thêm, đơn cũ chưa về, hai dòng cùng món, gộp dòng, gom chung một dòng, lấy phiếu mới nhất, cần cả hai
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Gom yêu cầu mua (/gom-yeu-cau-mua) | [[Lấy phiếu mới nhất: ...]], [[Cần cả hai]] |
+| Mọi bộ phận xin mua | Đặt hàng > Yêu cầu mua hàng (/phan-he-dat-hang) | Khung vàng dưới tên món |
+
+Hai phiếu xin cùng món về cùng kho thì máy nhắc để Thu mua chọn. Cần cả hai thì đơn mua ghi một dòng.
+
+**Cách làm**
+1. Ở Gom yêu cầu mua, món có chip Xin hai lần thì đọc khung vàng: ai xin, bao nhiêu, lập lúc nào.
+2. Xin lại vì phiếu cũ chưa mua: bấm [[Lấy phiếu mới nhất: ...]]. Phiếu cũ ghi từ chối kèm lý do trùng.
+3. Hai bộ phận đều cần: bấm [[Cần cả hai]] rồi chốt như thường. Đơn mua ra một dòng cộng cả hai.
+4. Bấm nhầm Lấy phiếu mới nhất thì vào Đã từ chối gần đây ở cuối màn, bấm [[Trả lại]].
+5. Đơn mua còn nháp mà phiếu xin đã huỷ thì máy không cho xác nhận. Bỏ dòng đó khỏi đơn rồi chốt lại ở Gom yêu cầu mua.
+
+**Lưu ý**
+- Máy chỉ nhắc, không chặn chốt và không tự bớt số.
+- Khác kho, khác đơn vị mua, khác giá hay khác hãng thì vẫn tách dòng.
+- Hàng về một phần thì máy tính phiếu cần sớm nhất đã nhận trước.
+- Đơn mua lập trước bản này giữ nguyên hai dòng.
+
 ## Máy nhắc khi xin mua sai đơn vị
 Từ khoá: sai đơn vị, nhầm đơn vị, 3 ML, chai, gói, hộp, đơn vị mua, quy đổi, kiểm lại đơn vị, đổi thành chai
 
