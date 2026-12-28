@@ -1624,7 +1624,7 @@ function uiBKhungDau(title, showBack, opt) {
   } else if (window.vgbNutChuong) {
     s += window.vgbNutChuong().replace('class="ic"', 'class="ic vhtrai"').replace('&#128276;', uiBSvg('bell', 20));
   }
-  s += '<b>' + h(title) + '</b><span class="vhgian"></span>';
+  s += '<b>' + h(title) + vgbDongPhu(opt) + '</b><span class="vhgian"></span>';
   if (showBack) s += '<button class="ic" id="vgbHome" aria-label="Trang chủ">' + uiBSvg('house', 20) + '</button>';
   s += '<button class="ic" id="vgbTai" aria-label="Tải lại màn này">' + uiBSvg('rotate-cw', 20) + '</button>';
   var coTl = 0;
