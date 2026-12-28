@@ -48,14 +48,14 @@ def _():
 	for so in ("E", "F"):
 		_luu(frappe.get_doc({"doctype": D.DT, "hoi_thoai": ht, "trang_thai": "Đã lên đơn", "ma_don": ma + so, "tong": 780000,
 			"du_lieu": json.dumps({"khung_gio": "14h - 16h", "ngay": mai}, ensure_ascii=False)}))
-	v5, v6, gui_that = vd("E"), vd("F"), H.gui_trong_khoa
+	v5, v6 = vd("E"), vd("F")
 	cua_ca, gui, viec = [v1, v2, v3], [], []
 
-	def gui_gia(h, chu, nguon, nguoi, khoa_gui, *a, **k):
-		gui.append((h, chu, khoa_gui))
-		return {"ok": 1, "tin": "", "loi": ""}
+	def kenh_gia(h, chu, *a, **k):
+		# Chỉ giả lời gọi ra kênh: gui_su_kien, gui_trong_khoa chạy thật để có dòng tin thật.
+		gui.append((h.name, chu))
 
-	with nen.singles_rieng(H.DT_CD), patch.object(H, "gui_trong_khoa", gui_gia), patch.object(G, "_mau", lambda: ""), \
+	with nen.singles_rieng(H.DT_CD), patch.object(H, "_gui_kenh", kenh_gia), patch.object(G, "_mau", lambda: ""), \
 			patch.object(G, "now_datetime", lambda: luc), patch.object(theo_doi_giao, "now_datetime", lambda: luc), \
 			patch.object(frappe, "enqueue", lambda m="", **k: viec.append((m, k.get("name")))):
 		for o, v in (("bat", 1), ("zl_gui", 1), ("tin_tu_dong", json.dumps({"tin": {"hoi_giao": {"bat": 0}}}))):
@@ -65,12 +65,12 @@ def _():
 		la("một đơn chat", khong_nem("quét", lambda: G.quet(cua_ca, luc)), 1)
 		la("lượt sau không gửi thêm", (G.quet(cua_ca, luc), len(gui)), (0, 1))
 		theo = frappe.db.get_value("Van Don", v1, "ma_theo_doi")
-		la("đúng hội thoại, đúng khoá", (gui[0][0], gui[0][2]), (ht, "td:hg:%s:1" % v1))
+		la("đúng hội thoại, đúng khoá", (gui[0][0], frappe.db.get_value(H.DT_TIN, {"hoi_thoai": ht, "khoa_gui": "td:hg:%s:1" % v1}, ["chieu", "trang_thai"])), (ht, ("Ra", "Đã gửi")))
 		dung("link theo dõi, không giá", ("delivery.thevagabondpatisserie.com/" + theo) in gui[0][1] and "780" not in gui[0][1])
 		la("đơn khác không đụng", [frappe.db.get_value("Van Don", x, "xn_so_lan") or 0 for x in (v2, v3)], [0, 0])
 		la("đơn không có kênh nhắn vào Cần gọi khách", [(x.get("xn") or {}).get("k") for x in van_don.danh_sach(mai) if x.name == v2], ["khong_nhan"])
 		_dong_chat(v4, ht2, luc, gui)
-		_tu_choi(v5, v6, luc, gui_that)
+		_tu_choi(v5, v6, luc)
 		tra = getattr(G.tra_loi, "__wrapped__", G.tra_loi)
 		trang = theo_doi_giao.du_lieu(theo)
 		dung("trang không có giá", "780" not in json.dumps(trang, ensure_ascii=False, default=str) and trang["xn"]["k"] == "")
@@ -115,7 +115,7 @@ def _dong_chat(v4, ht2, luc, gui):
 		la("Zalo chạy lại thì gửi một tin", (G.gui(v4, luc, True, "M1"), G.gui(v4, luc, True, "M1"), len(zl), len(gui) - truoc), ("gui", "thoi", 1, 0))
 
 
-def _tu_choi(v5, v6, luc, gui_that):
+def _tu_choi(v5, v6, luc):
 	"""Codex #1131 vòng 3, qua gui_su_kien và gui_trong_khoa thật: kênh từ chối chắc chắn thì sang Zalo, chưa rõ thì dừng."""
 	from vagabond import zalo
 
@@ -126,7 +126,7 @@ def _tu_choi(v5, v6, luc, gui_that):
 			raise loi("kênh thử")
 		return ham
 
-	with patch.object(H, "gui_trong_khoa", gui_that), patch.object(zalo, "doc_mau", lambda m: {"ok": 1, "tham_so": ts}), \
+	with patch.object(zalo, "doc_mau", lambda m: {"ok": 1, "tham_so": ts}), \
 			patch.object(zalo, "token", lambda c: "x"), patch.object(zalo, "gui_mau", lambda c, so, *a: zl.append(so) or {"error": 0}):
 		with patch.object(H, "_gui_kenh", kenh(H.LoiGui)):
 			la("từ chối, chưa có Zalo", (G.gui(v5, luc, True, ""), frappe.db.get_value("Van Don", v5, "xn_tt") or ""), ("chan", ""))
