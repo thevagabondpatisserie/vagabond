@@ -10,6 +10,7 @@ vm.runInNewContext(process.binding('natives')['internal/deps/acorn/acorn/dist/ac
 const dir = 'vagabond/public/js/bep';
 let src = fs.readdirSync(dir).filter(x => x.endsWith('.js')).sort()
   .map(x => fs.readFileSync(path.join(dir, x), 'utf8')).join('\n');
+if (process.env.VGB_B2B_THEM_API) src = src.replace('async function scrKhungDs() {', "async function scrKhungDs() { api('vagabond.thu_moi.chua_khai');");
 if (process.env.VGB_B2A_THEM_API) {
   src = src.replace('async function scrQcMeta() {',
     "async function scrQcMeta() { api('vagabond.thu_moi.chua_khai');");
@@ -44,7 +45,7 @@ function values(n) {
   if (n.type === 'ConditionalExpression') return [...values(n.consequent), ...values(n.alternate)];
   return [];
 }
-const roots = ['scrHomNay', 'scrCrmGoi', 'scrCrmNhom', 'scrCrmDongY', 'scrCrmCdDs', 'scrCrmHqDs',
+const roots = process.env.VGB_QUET_ROOTS ? JSON.parse(process.env.VGB_QUET_ROOTS) : ['scrHomNay', 'scrCrmGoi', 'scrCrmNhom', 'scrCrmDongY', 'scrCrmCdDs', 'scrCrmHqDs',
   'scrCrmZalo', 'scrMauZalo', 'scrQcMeta', 'scrGrabLai', 'scrGga', 'scrMonDiKem'];
 // Hạ tầng dựng khung không phải màn con. Mở chat là chuyển hẳn sang ô HTK.
 const stop = new Set(['frame', 'go', 'render', 'api', 'rawCall', 'qvChan', 'qvLoi', 'vgbManNay',
@@ -72,7 +73,7 @@ for (const root of roots) {
         todo.push(n.name);
       }
       // Bao gồm tên cửa truyền qua đối số cho helper, không chỉ lời gọi api().
-      if (n.type === 'Literal' && typeof n.value === 'string' && /^vagabond\.[a-z_]+\.[a-z_]+$/.test(n.value)) {
+      if (n.type === 'Literal' && typeof n.value === 'string' && /^vagabond\.[a-z_]+(?:\.[a-z_]+)+$/.test(n.value)) {
         addApi(n.value, name);
       }
       if (n.type !== 'CallExpression' || n.callee.type !== 'Identifier') return;

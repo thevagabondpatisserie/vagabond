@@ -666,7 +666,8 @@ def _ds_ky(so_thang):
 @frappe.whitelist()
 def ds_thang(so_thang=6, trang_thai=None):
 	"""Danh sách tháng cho màn Đối soát chi phí Meta."""
-	BN.kiem_quyen(BN.QUYEN_XEM, "xem đối soát chi phí Meta")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('DSMETA', lambda: BN.kiem_quyen(BN.QUYEN_XEM, "xem đối soát chi phí Meta"))
 	cty = _cty()
 	n = max(1, min(24, cint(so_thang) or 6))
 	rows = []
@@ -688,7 +689,8 @@ def ds_thang(so_thang=6, trang_thai=None):
 
 @frappe.whitelist()
 def chi_tiet_thang(ky):
-	BN.kiem_quyen(BN.QUYEN_XEM, "xem đối soát chi phí Meta")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('DSMETA', lambda: BN.kiem_quyen(BN.QUYEN_XEM, "xem đối soát chi phí Meta"))
 	if not BN.ky_hop_le(ky):
 		frappe.throw("Tháng không hợp lệ.")
 	cty = _cty()

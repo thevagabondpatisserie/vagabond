@@ -460,7 +460,8 @@ def _anh_dau(ds):
 @frappe.whitelist()
 def danh_muc():
 	"""Danh mục cho ô chọn có tìm: bộ phận (lá) và tài khoản chi phí (lá) của công ty."""
-	BN.kiem_quyen(BN.QUYEN_XEM, "xem bảng kê chi phí trả trước")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('CP242', lambda: BN.kiem_quyen(BN.QUYEN_XEM, "xem bảng kê chi phí trả trước"))
 	cty = _cty()
 	cc = frappe.get_all("Cost Center", filters={"company": cty, "is_group": 0, "disabled": 0},
 		fields=["name", "cost_center_name", "parent_cost_center"], order_by="lft asc", limit_page_length=0)
@@ -478,9 +479,11 @@ def danh_muc():
 def danh_sach(trang_thai=None, nguon=None, khoang=None, tu_khoa=None):
 	"""Bảng kê 242 cho màn app. Đếm chip tính trên toàn bộ khoản trong khoảng ngày
 	đang chọn (chip trạng thái và chip nguồn cùng một tập), danh sách lọc thêm."""
-	BN.kiem_quyen(BN.QUYEN_XEM, "xem bảng kê chi phí trả trước")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('CP242', lambda: BN.kiem_quyen(BN.QUYEN_XEM, "xem bảng kê chi phí trả trước"))
 	cty = _cty()
-	quet(cty)
+	if set(frappe.get_roles()) & BN.QUYEN_XEM:
+		quet(cty)
 	tat_ca = _rows(cty)
 	hn = nowdate()
 	trong_khoang = [r for r in tat_ca if loc_khoang(r.ngay, khoang or "", hn)]
@@ -509,7 +512,8 @@ def danh_sach(trang_thai=None, nguon=None, khoang=None, tu_khoa=None):
 
 @frappe.whitelist()
 def chi_tiet(ten):
-	BN.kiem_quyen(BN.QUYEN_XEM, "xem bảng kê chi phí trả trước")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('CP242', lambda: BN.kiem_quyen(BN.QUYEN_XEM, "xem bảng kê chi phí trả trước"))
 	d = frappe.get_doc(DT, ten)
 	da = da_phan_bo_theo_khoan([d.name]).get(d.name, 0)
 	da_tong = da + BN.lam_tron_dong(d.da_phan_bo_truoc)
@@ -657,11 +661,13 @@ def _ban_ke_khoan(bg):
 @frappe.whitelist()
 def xem_thang(ky):
 	"""Xem trước bút toán phân bổ tháng ky và tình trạng bản nháp."""
-	BN.kiem_quyen(BN.QUYEN_XEM, "xem phân bổ chi phí trả trước")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('CP242', lambda: BN.kiem_quyen(BN.QUYEN_XEM, "xem phân bổ chi phí trả trước"))
 	if not BN.ky_hop_le(ky):
 		frappe.throw("Tháng không hợp lệ.")
 	cty = _cty()
-	quet(cty)
+	if set(frappe.get_roles()) & BN.QUYEN_XEM:
+		quet(cty)
 	bg = BN.doc_ban_ghi(BN.LOAI_242, cty, ky)
 	tt, info = BN.tinh_trang(bg)
 	can, cho = _can_thang(cty, ky)
