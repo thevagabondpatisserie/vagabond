@@ -860,6 +860,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_quyen_bo_phan_1128,
 	thu_quyen_vao_b2a,
 	thu_quyen_b2b1,
+	thu_quyen_bang_gia_tai_san,
 	thu_quyen_gvt_b2b1b,
 	# v1096 web nhận bánh ổ đặt trước tới 31/01, có trần mỗi ngày (anh Việt chọn 27/12/2026).
 	thu_dat_xa_web_1096,

@@ -346,6 +346,38 @@
       ],
       "chua_ro": [],
       "da_ra": true
+    },
+    "scrBangGiaSi": {
+      "api": [
+        "vagabond.gia_si.doi_bang",
+        "vagabond.gia_si.ds_bang",
+        "vagabond.gia_si.luu_bang",
+        "vagabond.gia_si.nap_excel_bang",
+        "vagabond.gia_si.tao_bang",
+        "vagabond.gia_si.xem_bang",
+        "vagabond.gia_si.xuat_excel_bang"
+      ],
+      "chua_ro": [
+        [
+          "bsiGoi",
+          "api(method, args)"
+        ]
+      ],
+      "da_ra": true
+    },
+    "scrTaiSan": {
+      "api": [
+        "vagabond.tai_san.cai_dat",
+        "vagabond.tai_san.chay_khau_hao",
+        "vagabond.tai_san.chi_tiet",
+        "vagabond.tai_san.danh_sach",
+        "vagabond.tai_san.ghi_so",
+        "vagabond.tai_san.khai",
+        "vagabond.tai_san.mo_khoa_ccdc",
+        "vagabond.tai_san.xem_truoc_khau_hao"
+      ],
+      "chua_ro": [],
+      "da_ra": true
     }
   },
   "api": {
@@ -1045,6 +1077,81 @@
       "loai": "cua",
       "ham_gac": "kiem_doc_o",
       "ly_do": "Cửa riêng của Giá vốn tạm tính; đọc kiểm ô, thao tác lưu/chốt giữ quyền cũ và không mở theo bảng."
+    },
+    "vagabond.gia_si.doi_bang": {
+      "loai": "ghi",
+      "ham_gac": "_kiem",
+      "ly_do": "Cửa đọc riêng theo ô; cấu hình, lưu và chạy khấu hao giữ cửa thao tác cũ, không mở theo quyền đọc."
+    },
+    "vagabond.gia_si.ds_bang": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc riêng theo ô; cấu hình, lưu và chạy khấu hao giữ cửa thao tác cũ, không mở theo quyền đọc."
+    },
+    "vagabond.gia_si.luu_bang": {
+      "loai": "ghi",
+      "ham_gac": "_kiem",
+      "ly_do": "Cửa đọc riêng theo ô; cấu hình, lưu và chạy khấu hao giữ cửa thao tác cũ, không mở theo quyền đọc."
+    },
+    "vagabond.gia_si.nap_excel_bang": {
+      "loai": "ghi",
+      "ham_gac": "_kiem",
+      "ly_do": "Cửa đọc riêng theo ô; cấu hình, lưu và chạy khấu hao giữ cửa thao tác cũ, không mở theo quyền đọc."
+    },
+    "vagabond.gia_si.tao_bang": {
+      "loai": "ghi",
+      "ham_gac": "_kiem",
+      "ly_do": "Cửa đọc riêng theo ô; cấu hình, lưu và chạy khấu hao giữ cửa thao tác cũ, không mở theo quyền đọc."
+    },
+    "vagabond.gia_si.xem_bang": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc riêng theo ô; cấu hình, lưu và chạy khấu hao giữ cửa thao tác cũ, không mở theo quyền đọc."
+    },
+    "vagabond.gia_si.xuat_excel_bang": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc riêng theo ô; cấu hình, lưu và chạy khấu hao giữ cửa thao tác cũ, không mở theo quyền đọc."
+    },
+    "vagabond.tai_san.cai_dat": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Nhánh xem trước that_su=0 gác ô và giữ quyền cấu hình cũ; that_su=1 giữ nguyên cửa ghi, không gác ô."
+    },
+    "vagabond.tai_san.chay_khau_hao": {
+      "loai": "ghi",
+      "ham_gac": "_kiem",
+      "ly_do": "Cửa đọc riêng theo ô; cấu hình, lưu và chạy khấu hao giữ cửa thao tác cũ, không mở theo quyền đọc."
+    },
+    "vagabond.tai_san.chi_tiet": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc riêng theo ô; cấu hình, lưu và chạy khấu hao giữ cửa thao tác cũ, không mở theo quyền đọc."
+    },
+    "vagabond.tai_san.danh_sach": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc riêng theo ô; cấu hình, lưu và chạy khấu hao giữ cửa thao tác cũ, không mở theo quyền đọc."
+    },
+    "vagabond.tai_san.ghi_so": {
+      "loai": "ghi",
+      "ham_gac": "_kiem",
+      "ly_do": "Cửa đọc riêng theo ô; cấu hình, lưu và chạy khấu hao giữ cửa thao tác cũ, không mở theo quyền đọc."
+    },
+    "vagabond.tai_san.khai": {
+      "loai": "ghi",
+      "ham_gac": "_kiem",
+      "ly_do": "Cửa đọc riêng theo ô; cấu hình, lưu và chạy khấu hao giữ cửa thao tác cũ, không mở theo quyền đọc."
+    },
+    "vagabond.tai_san.mo_khoa_ccdc": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Nhánh xem trước that_su=0 gác ô và giữ quyền cấu hình cũ; that_su=1 giữ nguyên cửa ghi, không gác ô."
+    },
+    "vagabond.tai_san.xem_truoc_khau_hao": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc riêng theo ô; cấu hình, lưu và chạy khấu hao giữ cửa thao tác cũ, không mở theo quyền đọc."
     }
   },
   "doc_chung_khong_nam_trong_man": {
@@ -1405,6 +1512,65 @@
         "tim_nl",
         {
           "tu_khoa": "THU"
+        }
+      ]
+    ],
+    "BGSI": [
+      [
+        "gia_si",
+        "ds_bang",
+        {}
+      ],
+      [
+        "gia_si",
+        "xem_bang",
+        {
+          "ten": "THU"
+        }
+      ],
+      [
+        "gia_si",
+        "xuat_excel_bang",
+        {
+          "ten": "THU"
+        }
+      ]
+    ],
+    "TS": [
+      [
+        "tai_san",
+        "danh_sach",
+        {}
+      ],
+      [
+        "tai_san",
+        "chi_tiet",
+        {
+          "ma": "THU"
+        }
+      ],
+      [
+        "tai_san",
+        "xem_truoc_khau_hao",
+        {}
+      ],
+      [
+        "tai_san",
+        "so_tai_san",
+        {}
+      ],
+      [
+        "tai_san",
+        "cai_dat",
+        {
+          "that_su": 0
+        }
+      ],
+      [
+        "tai_san",
+        "mo_khoa_ccdc",
+        {
+          "that_su": 0
         }
       ]
     ]

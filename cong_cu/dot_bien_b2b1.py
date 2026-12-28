@@ -46,5 +46,11 @@ from vagabond import gia_von_tam as g
 from vagabond.khung.kiem_thu import thu_quyen_gvt_b2b1b as gt
 mutate(g,'tinh','kiem_doc_o("GVT", lambda: _kiem(QUYEN_XEM, "xem giá vốn tạm tính"))','pass','GVT bỏ cửa đọc',t.tat_ca_cua)
 mutate(g,'luu_he_so','_kiem(QUYEN_CHOT, "đặt hệ số mục tiêu")','pass','GVT cấp đọc mở lưu',gt.doc_khong_ghi)
+from vagabond import gia_si as gs, tai_san as ts
+from vagabond.khung.kiem_thu import thu_quyen_bang_gia_tai_san as bt
+mutate(gs,'ds_bang','if set(QUYEN_XEM_BANG) & _vai():','if True:','BGSI đọc tạo bù',bt.bang_gia)
+mutate(gs,'xem_bang','kiem_doc_o("BGSI", _kiem_xem)','pass','BGSI bỏ cửa',t.tat_ca_cua)
+mutate(ts,'xem_truoc_khau_hao','cty = None if QUYEN_XEM & set(frappe.get_roles()) else _cty()','cty = None','TS mất phạm vi pháp nhân',bt.tai_san)
+mutate(ts,'danh_sach','kiem_doc_o("TS", lambda: _kiem(QUYEN_XEM, "xem sổ tài sản"))','pass','TS bỏ cửa',t.tat_ca_cua)
 print('%d/%d đột biến bắt được' % (sum(ok for _,ok in results),len(results)))
 raise SystemExit(0 if all(ok for _,ok in results) else 1)

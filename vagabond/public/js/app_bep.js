@@ -52234,6 +52234,7 @@ function scrQuyenXem(g) {
 var tsChip = null, tsTim = '', tsNhom = null;
 
 async function scrTaiSan() {
+  if (qvChan('TS', 'Tài sản')) return;
   frame('Tài sản', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc sổ tài sản...</div></div>');
   var kq;
   var ts = {};
@@ -52241,7 +52242,7 @@ async function scrTaiSan() {
   if (tsTim) ts.tu_khoa = tsTim;
   if (tsNhom) ts.nhom = tsNhom;
   try { kq = await api('vagabond.tai_san.danh_sach', ts); }
-  catch (e) { frame('Tài sản', '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || 'Không tải được') + '</div></div>'); return; }
+  catch (e) { if (qvLoi(e, 'Tài sản')) return; frame('Tài sản', '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || 'Không tải được') + '</div></div>'); return; }
   var rows = kq.rows || [], dem = kq.dem || {};
 
   var html = '';
@@ -86907,8 +86908,9 @@ function gsLoc(mon, chip, tim) {
 }
 
 async function scrBangGiaSi(ten) {
+  if (qvChan('BGSI', 'Bảng giá sỉ')) return;
   var tieuDe = 'Bảng giá sỉ';
-  if (!coQuyenGiaSiXem()) { frame(tieuDe, '<div class="emp"><div class="e1">🔒</div><div>Màn này mở cho giám đốc, Sales và Kế toán.</div></div>'); return; }
+  if (!qvCo('BGSI', coQuyenGiaSiXem())) { frame(tieuDe, '<div class="emp"><div class="e1">🔒</div><div>Màn này mở cho giám đốc, Sales và Kế toán.</div></div>'); return; }
   if (ten && ten !== GS.ten) { GS.ten = ten; GS.sua = {}; }
   frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc bảng giá sỉ...</div></div>');
   var conMan = vgbManNay(scrBangGiaSi);
@@ -86919,6 +86921,7 @@ async function scrBangGiaSi(ten) {
     GS.kq = GS.ten ? await api('vagabond.gia_si.xem_bang', { ten: GS.ten }) : null;
   } catch (e) {
     if (!conMan()) return;
+    if (qvLoi(e, tieuDe)) return;
     frame(tieuDe, '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e)) + ' Kiểm tra mạng rồi mở lại màn.</div></div>');
     return;
   }

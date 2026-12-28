@@ -10,6 +10,9 @@ from vagabond import quyen_vao as q
 from vagabond.khung.kiem_thu.nen import ca
 
 CUA = {
+    'BGSI': [['gia_si', 'ds_bang', {}], ['gia_si', 'xem_bang', {'ten': 'THU'}], ['gia_si', 'xuat_excel_bang', {'ten': 'THU'}]],
+    'TS': [['tai_san','cai_dat',{'that_su':0}],['tai_san','mo_khoa_ccdc',{'that_su':0}],['tai_san', 'danh_sach', {}], ['tai_san', 'chi_tiet', {'ma': 'THU'}], ['tai_san', 'xem_truoc_khau_hao', {}], ['tai_san', 'so_tai_san', {}]],
+
     'GVT': [('gia_von_tam','tinh',{}),('gia_von_tam','chi_tiet',{'ma':'THU'}),('gia_von_tam','ds_thu',{}),('gia_von_tam','tinh_thu',{'phieu':{}}),('gia_von_tam','tim_nl',{'tu_khoa':'THU'})],
     'BCSANG': [('phan_tich', 'bang_sang', {}), ('phan_tich', 'nguoi_de_giao', {'khoa':'THU'})],
     'BCHUB': [('bao_cao', 'danh_sach', {}), ('bo_ho_so','tai',{'tu':'2026-08-01','den':'2026-08-31','nhom':'sai','so':1,'dau':'sai'})],
@@ -54,7 +57,7 @@ def _call(mod, fn, args):
 @ca('B2b.1 27 ô: mọi cửa trực tiếp bị thu trước khi đọc dữ liệu')
 def tat_ca_cua():
     assert q.O_THU_DUOC == CU_12 | set(CUA)
-    with _world(roles=['Accounts Manager','Vagabond Bao cao']), patch.object(frappe,'get_all',side_effect=AssertionError('đọc khi bị thu')):
+    with _world(roles=['Accounts Manager','Vagabond Bao cao']), patch.object(frappe,'get_all',side_effect=AssertionError('đọc khi bị thu')), patch.object(frappe,'get_doc',side_effect=AssertionError('đọc hồ sơ khi bị thu')), patch('vagabond.tai_san._cty',side_effect=AssertionError('đọc công ty khi bị thu')):
         for cell, entries in CUA.items():
             for mod, fn, args in entries:
                 try: _call(mod,fn,args)

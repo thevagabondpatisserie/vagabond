@@ -2,9 +2,9 @@
 
 ## Đã công bố
 
-28 ô mới, cộng 12 ô B2a thành 40 ô trong O_THU_DUOC:
+30 ô mới, cộng 12 ô B2a thành 42 ô trong O_THU_DUOC:
 BCSANG, BCHUB, BC:BC03, BC:BC04, BC:BC05, BC:BC08, BC:BC07,
-BGIA, TRUKHO, CP242, DSMETA, GVT và 16 ô DM (DMSP, DMNSP, DMDVT, DMQD,
+BGIA, TRUKHO, CP242, DSMETA, GVT, BGSI, TS và 16 ô DM (DMSP, DMNSP, DMDVT, DMQD,
 DMKHO, DMBOM, DMNCC, DMNNCC, DMGIA, DMKH, DMNKH, DMPT, DMNH, DMTK,
 DMTHUE, DMTHUEM). Ảnh chụp cũ 12 ô vẫn chỉ tác động đúng 12 ô đó.
 
@@ -20,7 +20,7 @@ DMTHUE, DMTHUEM). Ảnh chụp cũ 12 ô vẫn chỉ tác động đúng 12 ô �
 - B3a đã lấy số mục từ phạm vi bản. Kịch bản ảnh chuyển số cố định sang
   đọc hằng thật; mẫu kiểm ảnh chụp cũ vẫn giữ 12.
 
-## Chưa hoàn tất, để ngoài (20 ô)
+## Chưa hoàn tất, để ngoài (18 ô)
 
 Đây là phần còn thiếu của lượt 2, không phải kết luận không thể tách được.
 Không đổi các đường sản phẩm này để tránh công bố cửa chưa đủ bằng chứng.
@@ -37,9 +37,7 @@ Không đổi các đường sản phẩm này để tránh công bố cửa ch�
 | DSVN | doi_soat_vendor.chi_tiet được gọi sau ghi ở dòng 716, 1419, 1437; còn thư gốc và tệp cần ràng nguồn |
 | GHDSI | ds_hd trả URL tệp hợp đồng trực tiếp, chưa có cửa hẹp theo hợp đồng |
 | HT | hoan_tien.ds bù so_hddt; don_huy.ds_phieu bù diem_ban; tai_unc/tai_tep dùng chung nhiều ô |
-| TS | tai_san.xem_truoc_khau_hao dùng trong chạy khấu hao; chưa tách và kiểm đường chứng từ nguồn |
 | BT, SKCHO | Bút toán, gắn sao kê và bộ chọn động scrKhopSepay dùng chung; chưa tách hồ sơ hẹp theo từng ô |
-| BGSI | gia_si.ds_bang còn dam_bao tạo dữ liệu; bảng được Sales dùng chọn và xuất Excel |
 
 ## Tệp và kiểm
 
@@ -85,9 +83,7 @@ việc còn phải làm, KHÔNG phải bằng chứng chúng không thể tách 
 
 | Ô | Chỗ còn thiếu và cách tách tối giản |
 |---|---|
-| BGSI | gia_si.ds_bang gọi dam_bao; phải giữ nhánh cũ, bỏ ghi cho người chỉ thêm ô. scrBangGiaSi còn kiểm coQuyenGiaSiXem trước gọi API |
 | GHDSI | gia_si.ds_hd trả tep; cần cửa nhận mã hợp đồng, kiểm File gắn đúng hợp đồng trước tải; giữ URL cũ cho vai cũ |
-| TS | tai_san.chay_khau_hao gọi xem_truoc_khau_hao hai lần. Tách lõi đọc, không gác đường chạy; chi_tiet và SQL lịch cần chốt phạm vi pháp nhân cho quyền đọc mới |
 | SOTANG, DUYETTANG | hang_tang.ds_don/chi_tiet/xuat_ds chung hai ô; tách mã ô cố định và kiểm chặng ở máy chủ, tách hồ sơ đơn đọc khỏi đường quầy |
 | SODU | tra_truoc_khach.ds/so_khach dùng cả tài chính; cần cửa riêng và hồ sơ hẹp cho lần nạp/hoàn, giữ so_du cho thu tiền |
 | CN | cong_no.xem_phieu được gọi sau ghi ở dòng 642, 1088, 1462 và xuất ở 1736; tách lõi và cửa PDF theo phiếu |
@@ -105,3 +101,42 @@ hoạch sản xuất: Frappe giả thiếu table_exists khi chạy chung. Nhóm 
 riêng đạt 5/5; nạp toàn bộ bộ kiểm rồi chạy riêng ca lỗi cũng đạt. Chưa chốt
 nguyên nhân phụ thuộc thứ tự, không sửa mã kế hoạch sản xuất để lách ca.
 Lượt này chưa hoàn tất phạm vi 11 ô, chưa đủ để báo sẵn sàng PR cho cả nhóm.
+
+## Lượt BGSI, TS, SOTANG, DUYETTANG
+
+Đã công bố BGSI và TS. BGSI chỉ gác ds_bang/xem_bang/xuat_excel_bang;
+ds_bang_chon và các phép chọn giá Sales giữ nguyên. Người chỉ thêm ô không
+chạy dam_bao; cờ sua vẫn theo quyền giám đốc cũ.
+
+TS gác danh_sach, chi_tiet, so_tai_san, xem_truoc_khau_hao. Hai nhánh xem
+trước cấu hình (cai_dat/mo_khoa_ccdc, that_su=0) gác ô nhưng vẫn đòi quyền
+cấu hình cũ. Nhánh ghi that_su=1 giữ cổng cũ. chay_khau_hao gọi lõi riêng
+_doc_khau_hao, giữ cả hai lần kiểm quyền xem và quyền chạy cũ. Người chỉ
+thêm ô đọc chi tiết/lịch theo công ty hiện tại. Không đổi dữ liệu hay vai.
+
+SOTANG và DUYETTANG CHƯA công bố. Ca thu_cua_tang_co_dinh thử tách thân
+ds_don thật thành lõi và hai cửa cố định trong bộ nhớ: cửa thêm đọc được,
+cửa bị thu bị từ chối. Nhưng tài khoản Quản lý cửa hàng vẫn đọc lại chính
+phiếu đó qua hang_tang.ds_don cũ của DTQ. DTQ cho chọn Mọi chặng, không
+chỉ đọc phiếu chờ quản lý. Gác đường cũ bằng một trong hai ô thì lại chặn
+DTQ. Đây là phần khảo sát trước còn thiếu: không thể chỉ tách cửa mới và
+giữ nguyên toàn bộ phạm vi đọc của DTQ mà tuyên bố đã thu hai ô này.
+
+Điểm vướng cụ thể: hang_tang.ds_don/_tap và xuat_ds không phân biệt lối
+vào; chi_tiet trả _anh_cua_to (URL File trực tiếp); bao_cao và
+_da_tang_thang cộng rộng hơn phiếu đang mở. Chưa sửa sản phẩm hang_tang.
+Cách tiếp tối giản: xử lý chung DTQ với hai ô, xác định rõ tập phiếu DTQ
+còn được đọc khi cả hai ô bị bỏ, rồi áp cùng tập đó cho danh sách, chi
+tiết, số tổng, Excel và ảnh. Cửa ảnh nhận mã phiếu và File, kiểm quan hệ
+cùng pháp nhân. Không thay cửa duyệt/từ chối/đổi người duyệt. Bản thử chỉ
+ở ca khung, không thêm whitelist chưa an toàn. Chưa hoàn tất cả bốn ô.
+
+Kiểm lượt này: 70 ca liên quan đạt, 17/17 đột biến (bốn mới cho BGSI/TS).
+Ca app chạy cả hai màn chỉ đọc và so HTML chưa hiệu lực với HEAD. Đã ghép
+app_bep.js. Chốt chặn không lỗi; pyflakes còn ba cảnh báo có sẵn: json,
+nowdate trong tai_san.py và VAI_BAO_VE được xuất lại từ quyen_vao_thuan.py
+cho quyen_vao dùng. Có hai ca bench mới; chưa chạy ERPNext.
+Bench TS dựng hai tài sản và lịch trong DB, hai pháp nhân giả riêng, kiểm
+SQL chỉ trả một lịch đúng phạm vi. Fixture dùng db_insert để không kích
+hoạt ghi sổ; ca này không kiểm luồng tạo/submit Asset của ERPNext. Chưa
+chạy hai ca bench trên ERPNext. Không chạy chay.py đầy đủ theo yêu cầu.

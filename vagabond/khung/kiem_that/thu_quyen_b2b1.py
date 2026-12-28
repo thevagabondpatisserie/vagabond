@@ -155,3 +155,62 @@ def gia_von_tam_doc():
                 else:raise AssertionError('Mở ghi '+fn.__name__)
         nen.la('GL, chứng từ và giá không đổi',{dt:frappe.db.count(dt) for dt in counts},counts)
         nen.la('vai/profile không đổi',_vai_toan_bo(),before)
+
+
+@nen.ca('B2b BGSI đọc bảng giả thật, không dựng bảng hay mở lưu giá; GL và vai giữ nguyên')
+def bang_gia_si_doc():
+    from vagabond import gia_si as g
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator')
+        doc=frappe.get_doc({'doctype':g.DT_BANG,'ten':'B2B-BANG-'+frappe.generate_hash(length=10),'kieu':g.KIEU_MOT}).insert(ignore_permissions=True)
+        nen._DA_TAO.append((g.DT_BANG,doc.name))
+        frappe.set_user(w['khac'])
+        before=_vai_toan_bo();counts={dt:frappe.db.count(dt) for dt in ['GL Entry','Journal Entry','Item Price',g.DT_BANG]}
+        read=frappe.get_all
+        def own(dt,*a,**kw):
+            if dt==g.DT_BANG:kw['filters']={'name':doc.name}
+            return read(dt,*a,**kw)
+        with _policy(w,['BGSI']),patch.object(frappe,'get_all',side_effect=own),patch.object(g,'dam_bao',side_effect=AssertionError('ghi bù')):
+            got=g.ds_bang();nen.la('đúng bảng giả',[r.name for r in got['rows']],[doc.name]);nen.la('không sửa',got['sua'],0)
+            try:g.luu_bang(doc.name,[])
+            except (frappe.PermissionError,frappe.ValidationError):frappe.clear_messages()
+            else:raise AssertionError('mở lưu giá')
+        nen.la('chứng từ, giá, bảng không đổi',{dt:frappe.db.count(dt) for dt in counts},counts)
+        nen.la('vai không đổi',_vai_toan_bo(),before)
+
+
+@nen.ca('B2b TS đọc lịch thật của tài sản giả, không đọc pháp nhân khác hoặc mở ghi')
+def tai_san_doc():
+    from vagabond import tai_san as ts
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator')
+        tag='B2B-TS-'+frappe.generate_hash(length=16)
+        def fixture(dt, suffix, **fields):
+            # Dữ liệu đọc giả, không submit Asset hay chạy kế toán để dựng lịch.
+            # SQL và quan hệ ba bảng chạy thật. Cả hai pháp nhân chỉ có trong ca.
+            doc=frappe.get_doc(dict(doctype=dt,name=tag+suffix,owner=w['khac'],
+                creation=frappe.utils.now_datetime(),modified=frappe.utils.now_datetime(),
+                modified_by=w['khac'],**fields))
+            doc.db_insert();nen._DA_TAO.append((dt,doc.name))
+            return doc.name
+        for i in (1,2):
+            asset=fixture('Asset','-A'+str(i),docstatus=1,asset_name='Tài sản thử '+str(i),
+                company=tag+'-CTY'+str(i),asset_category='Nhóm tài sản thử')
+            schedule=fixture('Asset Depreciation Schedule','-S'+str(i),docstatus=1,asset=asset)
+            fixture('Depreciation Schedule','-D'+str(i),docstatus=1,parent=schedule,
+                parenttype='Asset Depreciation Schedule',parentfield='depreciation_schedule',idx=1,
+                schedule_date='2026-08-01',depreciation_amount=12000*i,journal_entry=None)
+        frappe.set_user(w['khac'])
+        before=_vai_toan_bo();counts={dt:frappe.db.count(dt) for dt in
+            ['GL Entry','Journal Entry','Asset','Asset Depreciation Schedule','Depreciation Schedule']}
+        with _policy(w,['TS']),patch.object(ts,'_cty',return_value=tag+'-CTY1'):
+            got=ts.xem_truoc_khau_hao('2026-08-31')
+            nen.la('chỉ đọc tài sản đúng pháp nhân',[r['ma'] for r in got['rows']],[tag+'-A1'])
+            nen.la('đúng số tiền lịch thật',got['tong'],12000)
+            nen.la('không mở nút chạy',got['sua_duoc'],0)
+            for fn,args in [(ts.chay_khau_hao,{}),(ts.ghi_so,{'ma':'B2B-TS-THU'}),(ts.cai_dat,{'that_su':1})]:
+                try:fn(**args)
+                except (frappe.PermissionError,frappe.ValidationError):frappe.clear_messages()
+                else:raise AssertionError('mở ghi tài sản')
+        nen.la('chứng từ và GL không đổi',{dt:frappe.db.count(dt) for dt in counts},counts)
+        nen.la('vai không đổi',_vai_toan_bo(),before)
