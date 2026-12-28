@@ -129,6 +129,8 @@ LOAI_PHIEU = (
 	("meta_tru_the", "Hồ sơ trừ tiền Meta", "🧾"),
 	# v1019 (anh Việt 24/12/2026): phần việc Thu mua, Kế toán, Marketing trên đơn event (don_event.viec).
 	("don_event", "Đơn event", "🎉"),
+	# v1170 (anh Việt 28/12/2026): đánh giá Google 1 tới 3 sao chưa trả lời, vào việc của Marketing (danh_gia_google.viec).
+	("danh_gia_google", "Đánh giá Google", "⭐"),
 )
 
 # ====================================================== CHẾ ĐỘ GIÁM ĐỐC
@@ -171,7 +173,7 @@ VIEC_THEO_NGUOI = ("lich_tuan", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_m
 # v701: hai loại nhân sự không cần cổng bán hàng. Tài khoản Phòng Nhân sự (người ngoài
 # công ty) và người mới chưa có gói chức vụ không mang vai bán hàng, trước đây bị cổng
 # chặn hoặc chỉ thấy việc giao đích danh nên không thấy việc onboard, hồ sơ của mình.
-VIEC_KHONG_CAN_BAN_HANG = ("lich_tuan", "onboard", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "bao_tri", "tai_san", "meta_tru_the", "brief", "ke_hoach_mkt", "tim_khach_si", "giam_gia_app", "don_event")
+VIEC_KHONG_CAN_BAN_HANG = ("lich_tuan", "onboard", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "bao_tri", "tai_san", "meta_tru_the", "brief", "ke_hoach_mkt", "tim_khach_si", "giam_gia_app", "don_event", "danh_gia_google")
 # v732: de_xuat_mon cũng tự lọc theo người (de_xuat_mon.viec): Kế toán thấy đề xuất chờ
 # tạo mã, người đề xuất thấy phiếu của mình bị trả lại. Mọi tài khoản gửi đề xuất được
 # (anh Việt 07/12/2026), nên người không mang vai bán hàng cũng phải thấy phiếu bị trả.
@@ -251,6 +253,8 @@ MA_TRAN = {
 	"meta_tru_the": VAI_MKT | {"AP Kiểm soát (FIN)", "Accounts Manager", "System Manager"},
 	# v1019: đơn event tự lọc theo bộ phận của người xem (don_event.viec).
 	"don_event": VAI_THU_MUA | VAI_KE_TOAN | VAI_MKT,
+	# v1170: quản lý cửa hàng, giám đốc đã có chuông; việc trả lời là của Marketing.
+	"danh_gia_google": set(VAI_MKT),
 }
 
 
@@ -963,6 +967,12 @@ def _viec_tim_khach_si(nguoi, vai):
 	return tim_khach_si.viec(nguoi, set(vai))
 
 
+def _viec_danh_gia_google():
+	"""v1170: đánh giá Google cần người trả lời (danh_gia_google.viec)."""
+	from vagabond import danh_gia_google
+	return danh_gia_google.viec()
+
+
 def _viec_du_chi(vai):
 	"""v653 (#555): đợt dự chi đúng bước của người xem (du_chi.viec)."""
 	from vagabond import du_chi
@@ -987,6 +997,8 @@ NHAN_TT = {
 	# v838: máy báo hỏng chưa ghi Đã sửa (bao_tri.viec).
 	"dang_hong": "đang hỏng",
 	"chua_xem": "chưa xem",
+	# v1170: đánh giá Google.
+	"cho_tra_loi": "chờ trả lời", "gg_tu_choi": "Google từ chối",
 }
 MAU_TT = {
 	"tre_hen": "#c0392b", "qua_han": "#c0392b", "cho_soan": "#c77700",
@@ -995,6 +1007,7 @@ MAU_TT = {
 	"chua_lien_he": "#c77700", "chua_tang": "#7a4bbf",
 	"cho_gui": "#0a8f9e", "cho_pns": "#c77700", "tra_lai": "#c0392b", "sap_han": "#c77700",
 	"dang_hong": "#c0392b", "chua_xem": "#c77700",
+	"cho_tra_loi": "#c77700", "gg_tu_choi": "#c0392b",
 }
 
 
@@ -1012,7 +1025,7 @@ def danh_sach(loai="", trang_thai=""):
 	chi_viec_giao = False
 	if not (QUYEN_BAN_HANG & set(vai)):
 		# v838: người giữ kho không mang vai bán hàng vẫn vào được để thấy việc bảo trì máy.
-		if not (_viec_goi_y(nguoi) or _co_viec_nhan_su(nguoi, vai) or thay_duoc("bao_tri", vai) or _co_viec_tai_san(nguoi, vai) or thay_duoc("meta_tru_the", vai) or _viec_brief(nguoi, vai) or _viec_ke_hoach_mkt(nguoi, vai) or _viec_tim_khach_si(nguoi, vai) or _viec_giam_gia_app(nguoi, vai)):
+		if not (_viec_goi_y(nguoi) or _co_viec_nhan_su(nguoi, vai) or thay_duoc("bao_tri", vai) or _co_viec_tai_san(nguoi, vai) or thay_duoc("meta_tru_the", vai) or thay_duoc("danh_gia_google", vai) or _viec_brief(nguoi, vai) or _viec_ke_hoach_mkt(nguoi, vai) or _viec_tim_khach_si(nguoi, vai) or _viec_giam_gia_app(nguoi, vai)):
 			_kiem_quyen()
 		chi_viec_giao = True
 	kho = _kho_cua(nguoi)
@@ -1057,6 +1070,7 @@ def danh_sach(loai="", trang_thai=""):
 		("tai_san", lambda: _viec_tai_san(nguoi, vai)),
 		("meta_tru_the", lambda: _viec_meta_tru_the(vai)),
 		("don_event", lambda: _viec_don_event(nguoi, vai)),
+		("danh_gia_google", lambda: _viec_danh_gia_google()),
 	]
 
 	if chi_viec_giao:

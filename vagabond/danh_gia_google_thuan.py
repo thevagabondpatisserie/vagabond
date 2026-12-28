@@ -8,6 +8,7 @@ import datetime
 import hashlib
 import json
 import re
+import unicodedata
 
 CHUA = "Chưa trả lời"
 CHO = "Chờ Google duyệt"
@@ -172,6 +173,108 @@ def can_soan(d, moc):
 		and str(d.get("tao_luc") or "") >= str(moc))
 
 
+# Tự trả lời (anh Việt 28/12/2026). Chính sách Google chỉ cho tự trả lời khi chủ hồ sơ đồng ý rõ: mặc định TẮT,
+# giám đốc hay quản trị bật ở màn Đánh giá Google, ghi lại ai bật lúc nào.
+TAT, KHEN, MOI = "tat", "khen", "moi"
+MAY_SOAN = ("AI", "Câu mẫu")
+MAY_GUI = "Hệ thống tự gửi"
+# Câu máy soạn mà dính các điều này thì để người đọc: hứa đền bù, số điện thoại, đường link, địa chỉ thư.
+_GIU_LAI = re.compile(r"hoàn tiền|hoàn lại tiền|đền bù|bồi thường|giảm giá|miễn phí|tặng|voucher|refund|compensat|discount|for free|free of charge"
+	r"|(?:\+?84|0)(?:[ .-]?\d){8,10}|https?://|www\.|\S@\S", re.I)
+
+
+def doi_muc(cu, muc, bay_gio, ai):
+	"""Đổi mức tự trả lời. Mỗi nhóm sao có mốc riêng: chỉ đánh giá viết từ lúc nhóm đó được bật mới tự gửi."""
+	if muc not in (TAT, KHEN, MOI):
+		raise ValueError("mức lạ")
+	cu, luc = cu or {}, str(bay_gio)[:19]
+	return {"muc": muc, "boi": ai, "luc": luc, "tu_khen": (cu.get("tu_khen") or luc) if muc != TAT else "",
+		"tu_che": (cu.get("tu_che") or luc) if muc == MOI else ""}
+
+
+def can_tu_gui(d, cd):
+	"""Máy có được tự gửi câu soạn sẵn không? Người đã đụng vào câu thì không."""
+	cd = cd or {}
+	sao = int(d.get("sao") or 0)
+	tu = cd.get("tu_khen") if sao > SAO_THAP else cd.get("tu_che")
+	if cd.get("muc") not in ((KHEN, MOI) if sao > SAO_THAP else (MOI,)) or not tu or not sao:
+		return False
+	chu = str(d.get("nhap") or "")
+	return bool(d.get("trang_thai") == CHUA and d.get("nhap_boi") in MAY_SOAN and chu.strip() and str(d.get("tao_luc") or "") >= str(tu)
+		and not loi_cau(chu) and len(chu) <= 1000 and not _GIU_LAI.search(chu))
+
+
+def can_nguoi(d, moc, cd):
+	"""Đánh giá này có thành việc của Marketing không (anh Việt 28/12/2026)? 1 tới 3 sao chưa trả lời, câu bị Google
+	từ chối, và đánh giá tốt mà máy đang tự trả lời nhưng phải để lại cho người. moc: chỉ nhận đánh giá từ mốc này."""
+	if not moc or str(d.get("sua_luc") or d.get("tao_luc") or "") < str(moc):
+		return False
+	if d.get("trang_thai") == TU_CHOI:
+		return True
+	if d.get("trang_thai") != CHUA:
+		return False
+	if int(d.get("sao") or 0) <= SAO_THAP:
+		return not can_tu_gui(d, cd)
+	tu = (cd or {}).get("tu_khen") if (cd or {}).get("muc") in (KHEN, MOI) else ""
+	# Câu còn trống người soạn là máy chưa tới lượt soạn, chưa phải việc của ai.
+	return bool(tu and str(d.get("tao_luc") or "") >= str(tu) and d.get("nhap_boi") and not can_tu_gui(d, cd))
+
+
+def moc_viec(moc):
+	"""Việc cần làm nhận đánh giá từ 30 ngày trước lúc nối Google, kẻo đánh giá mấy năm trước đổ ra hàng loạt."""
+	try:
+		return str(datetime.datetime.strptime(str(moc)[:19], "%Y-%m-%d %H:%M:%S") - datetime.timedelta(days=30))
+	except ValueError:
+		return ""
+
+
+# Khách gửi lời khen (anh Việt 28/12/2026): trích nguyên văn, mỗi ngày một câu, cả tiệm cùng thấy một câu.
+KHEN_NGAN, KHEN_DAI = 40, 200
+KHEN_NGAY = 365  # lấy trong một năm cho gần việc đang làm; ít câu quá thì lấy hết
+KHEN_DU = 30
+_KHEN = re.compile(r"ngon|đẹp|xinh|tuyệt|thích|dễ thương|thân thiện|nhiệt tình|chu đáo|tận tình|hài lòng|xuất sắc|ưng|đáng yêu|ấm cúng|cảm ơn|chất lượng|tinh tế|quay lại|ủng hộ|yêu", re.I)
+# Khách chấm 5 sao vẫn có khi góp ý trong lời: có ý chê thì không lấy làm lời khen.
+_CHE = re.compile(r"nhưng|tuy nhiên|tuy vậy|\bhơi\b|\btạm\b|bình thường|tiếc|\bdở\b|\btệ\b|\bồn\b|ồn ào|\bchê\b|\btrừ\b|chờ lâu|đợi lâu|\blâu\b|chậm|\bđắt\b|\bmắc\b|giá (?:tầm |hơi |khá )?cao"
+	r"|thất vọng|góp ý|cải thiện|khắc phục|\bkém\b|\bthiếu\b|\bnhầm\b|\bsai\b|khó chịu|\bbực\b|voucher|giảm \d|(?:không|ko|k|chưa|chẳng|hông) (?:được |có |thấy |phải |hề |còn |đặc |thực sự |thật sự )?(?:ngon|đẹp|thích|hài lòng|thân thiện|nhiệt tình|sắc|ổn|tốt|ưng|quay lại)", re.I)
+_RIENG = re.compile(r"(?:\+?84|0)(?:[ .-]?\d){8,10}|https?://|www\.|\S@\S", re.I)
+_VIET = re.compile(r"[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]", re.I)
+
+
+def cau_khen(s):
+	"""Đoạn trích từ lời khách khen, trống nếu không hợp: tiếng Việt, có lời khen, không ý chê, không số điện thoại hay link.
+	Dài quá thì giữ trọn câu đầu, không cắt ngang câu."""
+	s = re.sub(r"[ \t]+", " ", unicodedata.normalize("NFC", str(s or ""))).strip().replace("\u2014", "-").replace("\u2013", "-")
+	if len(_VIET.findall(s)) < max(3, len(s) * 0.04) or _CHE.search(s) or _RIENG.search(s):
+		return ""
+	ra = ""
+	for c in re.split(r"(?<=[.!?…])\s+|\n+", s):
+		c = c.strip()
+		if len(ra) + len(c) + 1 > KHEN_DAI:
+			break
+		# Khách xuống dòng thay cho dấu chấm: thêm dấu chấm để hai ý không dính vào nhau.
+		ra = (ra + (" " if re.search(r"[.!?…,;:]$", ra) else ". ") + c) if ra and c else ra or c
+	return ra if len(ra) >= KHEN_NGAN and _KHEN.search(ra) else ""
+
+
+def _diem_ngay(khoa_dg, ngay):
+	return hashlib.sha256(("%s|%s" % (ngay, khoa_dg)).encode("utf-8")).hexdigest()
+
+
+def chon_khen(ds, hom_nay):
+	"""Câu khen của ngày: cùng ngày thì ai mở cũng một câu, sang ngày thì đổi, không lặp câu hôm qua.
+	ds: [{khoa, noi_dung, tao_luc, ten_dia_diem}] đã là đánh giá 5 sao; hom_nay: "YYYY-MM-DD"."""
+	d = datetime.datetime.strptime(str(hom_nay)[:10], "%Y-%m-%d")
+	co = [dict(x, cau=c) for x in ds or [] for c in [cau_khen(x.get("noi_dung"))] if c]
+	gan = [x for x in co if str(x.get("tao_luc") or "") >= str(d - datetime.timedelta(days=KHEN_NGAY))]
+	if len(gan) >= KHEN_DU:
+		co = gan
+	if not co:
+		return None
+	qua = max(co, key=lambda x: _diem_ngay(x["khoa"], str(d - datetime.timedelta(days=1))[:10]))
+	con = [x for x in co if x["khoa"] != qua["khoa"]] or co
+	return max(con, key=lambda x: _diem_ngay(x["khoa"], str(d)[:10]))
+
+
 def khach_sua_sau(d):
 	"""Khách sửa đánh giá sau khi tiệm đã trả lời."""
 	return bool(d.get("tra_loi") and d.get("tra_loi_luc") and str(d.get("sua_luc") or "") > str(d.get("tra_loi_luc")))
@@ -203,7 +306,7 @@ def cau_khong_chu(sao):
 		"Kính mong Quý khách chia sẻ thêm về điều chưa hài lòng để The Vagabond phục vụ tốt hơn.")
 
 
-LUAT = """Bạn soạn câu trả lời công khai trên Google cho đánh giá của khách về The Vagabond Pâtisserie, tiệm bánh Pháp tại TP HCM. Nhân viên sẽ đọc, sửa rồi mới gửi.
+LUAT = """Bạn soạn câu trả lời công khai trên Google cho đánh giá của khách về The Vagabond Pâtisserie, tiệm bánh Pháp tại TP HCM. Câu có thể lên Google ngay, không ai đọc lại: chỉ viết điều chắc chắn đúng.
 
 Cách viết:
 - Trả lời đúng ngôn ngữ khách đã viết. Tiếng Việt thì trang trọng, lịch sự: gọi khách là "Quý khách", tự xưng "The Vagabond". Không dùng "nha", "nhé", "ạ", "mình", "tiệm", "shop".

@@ -17,7 +17,7 @@ function khung(html) {
   var k = { isConnected: true, con: {}, _h: '' };
   Object.defineProperty(k, 'innerHTML', { get: function () { return k._h; }, set: function (v) {
     k._h = v; k.con = {};
-    ['dggChu', 'dggThan', 'dggGhi', 'dggDs', 'dggLoc', 'dggTim'].forEach(function (id) {
+    ['dggChu', 'dggThan', 'dggGhi', 'dggDs', 'dggLoc', 'dggTim', 'dggMuc'].forEach(function (id) {
       if (v.indexOf('id="' + id + '"') < 0) return;
       var m = id === 'dggChu' ? v.match(/<textarea[^>]*>([\s\S]*?)<\/textarea>/) : null;
       k.con[id] = { value: m ? bo(m[1]) : '', innerHTML: '', textContent: '', querySelector: function () { return null; } };
@@ -221,6 +221,23 @@ ca('lời đọc lúc mở màn về muộn: không thay câu AI vừa soạn, k
   dung('không lùi câu trên Google', ra.k.con.dggThan.innerHTML.indexOf('Câu trên Google') >= 0);
   ra = await thu({ nhap: 'Câu AI mới', nhap_boi: 'AI' }, 'data-dggsoan', dong({ trang_thai: 'Đã gỡ trên Google', noi_dung: '' }));
   dung('đã gỡ thì hết ô', !ra.k.con.dggChu);
+});
+ca('v1170 tự trả lời: Sales chỉ thấy mức đang bật; giám đốc bật phải xác nhận, tắt thì tắt ngay', async function () {
+  var tg = function (muc, doi) { return kq({ tu_gui: { muc: muc, boi: muc === 'tat' ? '' : 'Giám Đốc <b>', luc: '2026-12-28 09:00:00', doi: doi } }); };
+  var tra = function (muc, doi) { return function (m, a) { return m === 'dat_tu_gui' ? { muc: a.muc, boi: 'Giám Đốc Mẫu', luc: '2026-12-28 10:00:00' } : tg(muc, doi); }; };
+  var goi = function (g) { return g.ra.api.filter(function (x) { return x[0] === 'dat_tu_gui'; }); };
+  var g = moi(tra('khen', 0)); await g.scrDanhGiaGoogle();
+  dung('thấy mức, không có nút', g.ra.k.innerHTML.indexOf('Đang bật') >= 0 && g.ra.k.innerHTML.indexOf('data-dggmuc') < 0 && g.ra.k.innerHTML.indexOf('Giám Đốc <b>') < 0);
+  g = moi(tra('tat', 1), false); await g.scrDanhGiaGoogle(); await bam(g, 'data-dggmuc', 'khen');
+  dung('không đồng ý thì không bật', g.ra.hoi.length === 1 && !goi(g).length);
+  g = moi(tra('tat', 1)); await g.scrDanhGiaGoogle(); await bam(g, 'data-dggmuc', 'tat');
+  dung('bấm mức đang có: không làm gì', !g.ra.hoi.length && !goi(g).length);
+  await bam(g, 'data-dggmuc', 'moi');
+  dung('xác nhận rồi bật, màn đổi theo', g.ra.hoi.length === 1 && goi(g)[0][1].muc === 'moi' && g.ra.k.con.dggMuc.innerHTML.indexOf('Đang bật') >= 0);
+  await bam(g, 'data-dggmuc', 'tat');
+  dung('tắt khỏi hỏi', g.ra.hoi.length === 1 && goi(g)[1][1].muc === 'tat' && g.ra.k.con.dggMuc.innerHTML.indexOf('Đang tắt') >= 0);
+  g = moi(function () { return kq({ noi: 0, da_doc: 0, dong: [] }); }); await g.scrDanhGiaGoogle();
+  dung('chưa nối Google thì chưa hiện', g.ra.k.innerHTML.indexOf('Tự trả lời đánh giá mới') < 0);
 });
 ca('chữ vừa gõ được lưu xong rồi mới nhờ AI soạn', async function () {
   var tha, g = moi(function (m) { return m === 'luu_nhap' ? new Promise(function (r) { tha = r; }) : m === 'soan' ? { nhap: 'Câu AI', nhap_boi: 'AI' } : dong(); });

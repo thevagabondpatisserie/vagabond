@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1170
+- Tự trả lời đánh giá Google mới
+Mới: Đánh giá Google có mục Tự trả lời đánh giá mới: chọn 4, 5 sao hoặc Mọi số sao thì AI trả lời thẳng trên Google, không cần người bấm. Mặc định đang tắt. | Tự trả lời đánh giá Google mới
+Việc Sales / Quầy: Khi đã bật tự trả lời 4, 5 sao thì chỉ còn đọc và gửi câu trả lời cho đánh giá 1 tới 3 sao. | Tự trả lời đánh giá Google mới
+Mới: Màn Chấm công có thẻ Khách gửi lời khen dưới Pháp ngữ hôm nay, mỗi ngày một câu khách khen trên Google. | Khách gửi lời khen trên màn Chấm công
+Việc Marketing: Đánh giá Google 1 tới 3 sao chưa trả lời nằm ở Việc cần làm. Bấm vào mở đúng đánh giá, đọc, sửa câu soạn sẵn rồi gửi. | Xem và trả lời đánh giá Google
+
 ## v1167
 - Lọc danh sách bằng hàng chip gọn
 Mới: Đang lọc gì thì đầu hàng bộ lọc có nút Bỏ lọc với dấu X: bấm một lần là tắt hết bộ lọc và chữ đang tìm. Ô tìm nào đang có chữ cũng có dấu X ở cuối ô để xoá nhanh. | Lọc danh sách bằng hàng chip gọn

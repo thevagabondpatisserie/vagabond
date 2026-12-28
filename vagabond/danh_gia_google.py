@@ -3,9 +3,10 @@
 Anh Việt 27/12/2026: đưa đánh giá Google về ERP, nằm trong phân hệ Khách hàng, ô riêng, bên Chat có
 nút mở sang. Dùng chung kết nối Google của màn Bài đăng (mxh.py), không thêm khoá mới.
 
-Máy đọc 15 phút một lần, mỗi ngày một lượt đọc đủ. Đánh giá mới thì AI soạn sẵn câu trả lời; KHÔNG BAO GIỜ
-tự gửi, người bấm Gửi từng câu (chính sách Google cấm tự trả lời khi chưa được đồng ý riêng). Đánh giá
-1 tới 3 sao báo chuông app cho quản lý và giám đốc. Nội dung của khách chỉ giữ khi còn đọc lại được từ
+Máy đọc 15 phút một lần, mỗi ngày một lượt đọc đủ. Đánh giá mới thì AI soạn sẵn câu trả lời. Mặc định
+người bấm Gửi từng câu; giám đốc hay quản trị bật tự trả lời thì máy tự gửi đúng nhóm sao đã bật (anh Việt
+28/12/2026; chính sách Google cấm tự trả lời khi chủ hồ sơ chưa đồng ý rõ). Đánh giá
+1 tới 3 sao báo chuông app cho Marketing, quản lý và giám đốc, và nằm ở Việc cần làm của Marketing tới khi trả lời xong. Nội dung của khách chỉ giữ khi còn đọc lại được từ
 Google, quá hạn thì xoá (chính sách: tối đa 30 ngày). Điểm trung bình lấy số Google trả, không tự tính.
 """
 
@@ -19,18 +20,22 @@ from vagabond import danh_gia_google_thuan as T
 DT = "Vagabond Danh Gia Google"
 CAI_DAT = "Vagabond Settings"
 O_TT = "danh_gia_google_tt"
+O_TU_GUI = "danh_gia_google_tu_gui"
 KHOA_QUET = "vgb_danh_gia_google"
 TRANG_GG = 50  # mức cao nhất Google cho một lần đọc
 TRANG_MAN = 30
 SOAN_MOI_LUOT = 10
 
 VAI = ("Sales User", "Sales Manager", "System Manager", "VGB - Quản lý cửa hàng", "Marketing", "Giám đốc", "AP Giám đốc")
-VAI_BAO = ("Sales Manager", "VGB - Quản lý cửa hàng", "Giám đốc", "AP Giám đốc")
+VAI_TU_GUI = ("System Manager", "Giám đốc", "AP Giám đốc")
+VAI_BAO = ("Marketing", "Sales Manager", "VGB - Quản lý cửa hàng", "Giám đốc", "AP Giám đốc")
 
 TRUONG_MOI = {
 	"Vagabond Settings": [
 		{"fieldname": O_TT, "fieldtype": "Long Text", "insert_after": "co_hoi_lan_quet", "read_only": 1, "hidden": 1,
 			"label": "Lượt đọc đánh giá Google cuối (hệ thống ghi)"},
+		{"fieldname": O_TU_GUI, "fieldtype": "Long Text", "insert_after": O_TT, "read_only": 1, "hidden": 1,
+			"label": "Mức tự trả lời đánh giá Google (đổi ở màn Đánh giá Google)"},
 	],
 }
 
@@ -250,11 +255,12 @@ def _quet(chi_nhanh=0):
 	if not chi_nhanh:
 		kq["bao"] = _bao(tt.get("moc"))
 		kq["soan"] = _soan_san(tt.get("moc"))
+		kq["tu_gui"] = _tu_gui()
 	return kq
 
 
 def _bao(moc, chi=None):
-	"""Chuông app cho quản lý, giám đốc khi có đánh giá 1 tới 3 sao mới. Mỗi đánh giá báo một lần."""
+	"""Chuông app cho Marketing, quản lý, giám đốc khi có đánh giá 1 tới 3 sao mới. Mỗi đánh giá báo một lần."""
 	if not moc:
 		return 0
 	from vagabond import thong_bao
@@ -303,6 +309,66 @@ def _soan_san(moc, chi=None):
 	return n
 
 
+def _doc_tu_gui():
+	"""Mức tự trả lời đang bật: {"muc", "tu_khen", "tu_che", "boi", "luc"}. Đọc thẳng bảng, không qua bộ nhớ đệm."""
+	r = frappe.db.sql("select value from `tabSingles` where doctype=%s and field=%s", (CAI_DAT, O_TU_GUI))
+	try:
+		d = json.loads((r and r[0][0]) or "{}")
+	except ValueError:
+		d = {}
+	return d if isinstance(d, dict) else {}
+
+
+def _tu_gui(chi=None):
+	"""Tự gửi các câu máy đã soạn cho đánh giá mới, đúng mức giám đốc đã bật. Câu nào có người đụng vào thì để người đó gửi."""
+	cd = _doc_tu_gui()
+	if cd.get("muc") not in (T.KHEN, T.MOI):
+		return 0
+	from vagabond import mxh
+
+	loc = {"trang_thai": T.CHUA, "nhap_boi": ["in", T.MAY_SOAN], "tao_luc": [">=", min(x for x in (cd.get("tu_khen"), cd.get("tu_che")) if x)]}
+	if chi is not None:
+		loc["name"] = ["in", chi or ["__khong__"]]
+	n, hong = 0, {}
+	for d in frappe.get_all(DT, filters=loc, fields=COT, order_by="tao_luc asc", limit_page_length=0):
+		if not T.can_tu_gui(d, cd) or hong.get(d.ten_dia_diem, 0) >= 3:
+			continue
+		frappe.db.commit()  # mở bản chụp mới: vừa có người tắt tự trả lời thì câu này đọc thấy ngay
+		try:
+			kq = _gui_len(d.name, d.nhap, tu_dong=True)
+			frappe.db.commit()
+			n += int(bool(kq.get("ok")))
+		except mxh.LoiDang as e:
+			frappe.db.rollback()
+			if e.ma == 404:
+				continue
+			if e.ma != 400:
+				# Mất mạng, hết hạn mức, mất kết nối: lượt sau gửi tiếp. Một cửa hàng hỏng không giữ chân cửa hàng kia.
+				hong[d.ten_dia_diem] = hong.get(d.ten_dia_diem, 0) + 1
+				continue
+			# Google chê chính câu này: để người sửa, không gửi lại mỗi 15 phút.
+			frappe.db.sql("update `tab%s` set nhap_boi=%%s where name=%%s and nhap=%%s" % DT, ("Google không nhận câu máy soạn", d.name, d.nhap))
+			frappe.db.commit()
+		except Exception:
+			frappe.db.rollback()
+			frappe.log_error(title="Đánh giá Google: tự trả lời", message=frappe.get_traceback())
+			hong[d.ten_dia_diem] = hong.get(d.ten_dia_diem, 0) + 1
+	return n
+
+
+@frappe.whitelist(methods=["POST"])
+def dat_tu_gui(muc):
+	"""Giám đốc hay quản trị bật, tắt tự trả lời. Đây là lời đồng ý mà Google đòi, nên ghi ai bật lúc nào."""
+	_kiem()
+	if not set(frappe.get_roles()) & set(VAI_TU_GUI):
+		frappe.throw("Chỉ giám đốc hoặc quản trị hệ thống được đổi mức tự trả lời.", frappe.PermissionError)
+	if muc not in (T.TAT, T.KHEN, T.MOI):
+		frappe.throw("Chọn một mức tự trả lời trên màn.")
+	cd = T.doi_muc(_doc_tu_gui(), muc, now_datetime(), _ten_toi())
+	frappe.db.set_single_value(CAI_DAT, O_TU_GUI, json.dumps(cd, ensure_ascii=False), update_modified=False)
+	return {"muc": cd["muc"], "boi": cd["boi"], "luc": cd["luc"]}
+
+
 def _soan(d, viec="tra_loi_danh_gia"):
 	"""(câu, do ai). viec: mã việc để tính trần chi AI, máy tự soạn dừng sớm hơn người bấm. Khách chỉ chấm sao thì dùng câu mẫu, khỏi gọi AI."""
 	if not str(d.get("noi_dung") or "").strip():
@@ -331,6 +397,7 @@ def _dong(d):
 	d["mau"] = T.MAU.get(d["trang_thai"], "x")
 	d["khach_sua"] = int(T.khach_sua_sau(d))
 	d["nguoi_gui"] = (frappe.db.get_value("User", d["nguoi_gui"], "full_name") or "") if d.get("nguoi_gui") else ""
+	d["may_gui"] = int(d.get("nhap_boi") == T.MAY_GUI and bool(d.get("tra_loi")))
 	return d
 
 
@@ -380,14 +447,15 @@ def _danh_sach(tt=T.CHUA, sao="", cua_hang="", khoang="90_ngay", tim="", bat_dau
 		dk.append("ten_dia_diem = %(ch)s")
 	ds = frappe.db.sql("select %s from `tab%s` where %s order by sua_luc desc, name desc limit %%(bd)s, %%(sl)s"
 		% (", ".join(COT), DT, " and ".join(dk)), gt, as_dict=True)
-	st = _doc_tt()
-	return {"dong": [_dong(d) for d in ds], "tong": tong, "con_nua": max(0, tong - gt["bd"] - len(ds)),
+	st, tg, vai = _doc_tt(), _doc_tu_gui(), set(frappe.get_roles())
+	return {"tu_gui": {"muc": tg.get("muc") or T.TAT, "boi": tg.get("boi") or "", "luc": tg.get("luc") or "", "doi": int(bool(vai & set(VAI_TU_GUI)))},
+		"dong": [_dong(d) for d in ds], "tong": tong, "con_nua": max(0, tong - gt["bd"] - len(ds)),
 		"dem_tt": [{"t": t, "so": dem("tt", "trang_thai", t)} for t in T.TRANG_THAI],
 		"dem_sao": [{"t": s, "so": dem("sao", "sao", s)} for s in (5, 4, 3, 2, 1)],
 		"dem_cua_hang": [{"t": c, "so": dem("ch", "ten_dia_diem", c)} for c in sorted({x.ten_dia_diem for x in nhom if x.ten_dia_diem})],
 		"ho_so": [{"ten": x.get("ten"), "tb": x.get("tb"), "tong": x.get("tong")} for x in st.get("ho_so") or []],
 		"luc": st.get("luc") or "", "loi": st.get("loi") or "", "noi": int(da_noi()), "da_doc": int(bool(st.get("moc"))),
-		"quan_tri": int("System Manager" in frappe.get_roles())}
+		"quan_tri": int("System Manager" in vai)}
 
 
 @frappe.whitelist()
@@ -395,6 +463,45 @@ def dem():
 	"""Số đánh giá 90 ngày qua còn chờ trả lời, cho ô Đánh giá Google ở trang chủ và nút bên Chat."""
 	_kiem()
 	return {"so": frappe.db.count(DT, {"trang_thai": ["in", [T.CHUA, T.TU_CHOI]], "sua_luc": [">=", add_to_date(now_datetime(), days=-90)]})}
+
+
+def viec(chi=None):
+	"""Dòng Việc cần làm của Marketing: đánh giá xấu chưa trả lời, câu bị từ chối. Trả lời xong thì dòng tự hết."""
+	moc = T.moc_viec(_doc_tt().get("moc"))
+	if not moc:
+		return []
+	cd, ra = _doc_tu_gui(), []
+	loc = {"trang_thai": ["in", [T.CHUA, T.TU_CHOI]], "sua_luc": [">=", moc]}
+	if chi is not None:
+		loc["name"] = ["in", chi or ["__khong__"]]
+	for d in frappe.get_all(DT, filters=loc, fields=COT, order_by="sua_luc asc", limit_page_length=0):
+		if not T.can_nguoi(d, moc, cd):
+			continue
+		loi = " ".join(str(d.noi_dung or "").split())
+		ra.append({"loai": "danh_gia_google", "ma": d.name, "nhom": "Đánh giá Google cần trả lời", "tieu": "Khách chấm %s sao" % d.sao,
+			"phu": "%s · %s" % (d.ten_dia_diem, (loi[:90] + "..." if len(loi) > 90 else loi) or "Khách không viết gì"), "ngay": _chu(d.sua_luc)[:10],
+			"tt": "gg_tu_choi" if d.trang_thai == T.TU_CHOI else "cho_tra_loi"})
+	return ra
+
+
+def loi_khen(hom_nay=None, chi=None):
+	"""Khách gửi lời khen dưới Pháp ngữ hôm nay ở màn Chấm công. Mọi nhân viên đọc được nên chỉ trả câu khen,
+	cửa hàng và tháng, không trả tên khách. Câu lấy từ nội dung đang còn được giữ, không chép sang bảng khác."""
+	hom_nay = str(hom_nay or now_datetime())[:10]
+	nho = "vgb_loi_khen:" + hom_nay
+	if chi is None:
+		kq = frappe.cache().get_value(nho)
+		if kq is not None:
+			return kq or None
+	loc = {"sao": 5, "trang_thai": ["!=", T.GO], "noi_dung": ["!=", ""]}
+	if chi is not None:
+		loc["name"] = ["in", chi or ["__khong__"]]
+	d = T.chon_khen(frappe.get_all(DT, filters=loc, fields=["khoa", "noi_dung", "tao_luc", "ten_dia_diem"], limit_page_length=0), hom_nay)
+	kq = {"cau": d["cau"], "cua_hang": d["ten_dia_diem"] or "", "thang": "%s/%s" % (int(_chu(d["tao_luc"])[5:7]), _chu(d["tao_luc"])[:4]) if d.get("tao_luc") else ""} if d else None
+	if chi is None:
+		# Nhớ một giờ: khách gỡ hay sửa lời thì câu trên màn cũng đổi theo trong ngày.
+		frappe.cache().set_value(nho, kq or {}, expires_in_sec=3600)
+	return kq
 
 
 @frappe.whitelist()
@@ -499,8 +606,22 @@ def gui(ten, chu, thay=""):
 	if loi:
 		frappe.throw(loi)
 	_mot(ten)
+	try:
+		return _gui_len(ten, chu, thay)
+	except mxh.LoiDang as e:
+		frappe.throw(e.chu)
+
+
+def _gui_len(ten, chu, thay="", tu_dong=False):
+	"""Đường DUY NHẤT đưa câu lên Google. Hỏng thì ném LoiDang. tu_dong: hệ thống tự gửi, xét lại mọi điều kiện
+	sau khi khoá dòng; không còn đúng thì trả bo và không gửi."""
+	from vagabond import mxh
+
 	# Khoá dòng suốt lượt gửi: hai người bấm cùng lúc thì người sau đọc được câu người trước vừa gửi.
-	g = frappe.db.get_value(DT, ten, ["ma_google", "dia_diem", "ten_dia_diem", "nhat_ky", "tra_loi", "trang_thai", "tra_loi_luc", "gui_luc"], as_dict=True, for_update=True)
+	g = frappe.db.get_value(DT, ten, ["ma_google", "dia_diem", "ten_dia_diem", "nhat_ky", "tra_loi", "trang_thai", "tra_loi_luc", "gui_luc",
+		"sao", "noi_dung", "tao_luc", "nhap", "nhap_boi"], as_dict=True, for_update=True)
+	if tu_dong and (g.nhap != chu or not T.can_tu_gui(g, _doc_tu_gui())):
+		return {"ok": 0, "bo": 1}  # vừa có người gõ, vừa trả lời, hay vừa tắt tự trả lời
 	hs = {"ma": g.dia_diem, "ten_ngan": g.ten_dia_diem}
 	try:
 		tok = _tok()
@@ -511,6 +632,9 @@ def gui(ten, chu, thay=""):
 		bg = T.ban_ghi(rv, hs)
 		if not bg:
 			raise mxh.LoiDang("Google chưa trả đủ đánh giá này. Thử lại sau vài phút.")
+		if tu_dong and (bg["sao"], bg["noi_dung"]) != (g.sao, g.noi_dung or ""):
+			_ghi(bg, luc)  # khách vừa sửa lời: bỏ câu soạn cho lời cũ, lượt sau soạn lại
+			return {"ok": 0, "bo": 1}
 		co, tt = bg["tra_loi"], bg["trang_thai"]
 		if T.google_cu(bg, g, luc):
 			co, tt = g.tra_loi, g.trang_thai  # vừa gửi xong, Google còn trả bản trước
@@ -536,11 +660,12 @@ def gui(ten, chu, thay=""):
 		if e.ma == 404:
 			frappe.db.set_value(DT, ten, dict({o: "" for o in O_KHACH}, trang_thai=T.GO, nhap=""))
 			frappe.db.commit()
-		frappe.throw(e.chu)
+		raise
 	xong = now_datetime()
 	ghi = {o: sau[o] for o in O_TRA_LOI}
-	ghi.update({"tra_loi_luc": sau["tra_loi_luc"] or _chu(xong), "nhap": "", "nhap_boi": _ten_toi(), "nguoi_gui": frappe.session.user, "gui_luc": xong,
-		"nhat_ky": "%s%s %s %s: %s" % (g.nhat_ky + "\n" if g.nhat_ky else "", _chu(xong), _ten_toi(), "sửa câu trả lời" if co else "trả lời", chu)})
+	ai = T.MAY_GUI if tu_dong else _ten_toi()
+	ghi.update({"tra_loi_luc": sau["tra_loi_luc"] or _chu(xong), "nhap": "", "nhap_boi": ai, "nguoi_gui": "" if tu_dong else frappe.session.user, "gui_luc": xong,
+		"nhat_ky": "%s%s %s %s: %s" % (g.nhat_ky + "\n" if g.nhat_ky else "", _chu(xong), ai, "sửa câu trả lời" if co else "trả lời", chu)})
 	frappe.db.set_value(DT, ten, ghi)
 	frappe.db.commit()
 	ok, bao = T.ket_qua_gui(ghi["trang_thai"], ghi["ly_do_tu_choi"])

@@ -26,6 +26,7 @@ module.exports = [
   { ten: 'v1127-6-chat', cho: '.gwrap', du_lieu: Object.assign({}, CHAT.du_lieu, sach()), mo: CHAT.mo },
   { ten: 'v1127-0-phan-he', cho: '.gwrap', du_lieu: sach(), mo: async function (t) { await t.click('.gt[data-nhom="KHG"]'); await t.waitForSelector('[data-go="DGGOOG"]'); await t.waitForTimeout(500); } },
   { ten: 'v1127-1-danh-sach', cho: '.gwrap', du_lieu: sach(), mo: toi('[data-dggmo]', 1150) },
+  { ten: 'v1170-tu-tra-loi', cho: '.gwrap', du_lieu: sach(kq({ tu_gui: { muc: 'khen', boi: 'Giám Đốc Mẫu', luc: luc(2), doi: 1 } })), mo: toi('[data-dggmo]', 1150) },
   { ten: 'v1127-2-tra-loi', cho: '.gwrap', du_lieu: sach(), mo: mo },
   { ten: 'v1127-3-da-tra-loi', cho: '.gwrap', du_lieu: sach(null, d('DGG-1', 2, 'Khách Mẫu A', 'Bánh ngon nhưng chờ lâu.', { trang_thai: 'Google từ chối', tra_loi: 'Quý khách vui lòng gọi số của cửa hàng.', tra_loi_luc: luc(1), ly_do_tu_choi: 'Câu có số điện thoại.', nguoi_gui: 'Sales Mẫu', khach_sua: 1, nhap: '' })), mo: mo },
   { ten: 'v1127-4-chua-noi', cho: '.gwrap', du_lieu: sach(kq({ noi: 0, da_doc: 0, quan_tri: 1, dong: [], con_nua: 0, ho_so: [], dem_tt: [], dem_sao: [], dem_cua_hang: [] })), mo: toi('[data-dggnoi]') },

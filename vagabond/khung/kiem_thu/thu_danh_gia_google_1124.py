@@ -278,15 +278,164 @@ def _khach_sua():
 	la("không đổi gì thì giữ", chay("AI"), ("Câu đang có", "AI"))
 
 
-@ca("v1127 không có đường nào tự gửi: lệnh PUT chỉ nằm trong hàm gui, lượt đọc và lượt soạn không gọi tới")
-def _khong_tu_gui():
+@ca("v1170 lệnh gửi chỉ nằm ở một hàm, chỉ hai nơi gọi: người bấm Gửi và lượt tự trả lời")
+def _mot_duong_gui():
 	import ast
 	cay = ast.parse(open(os.path.join(GOC, "vagabond", "danh_gia_google.py"), encoding="utf-8").read())
-	co_put = [f.name for f in cay.body if isinstance(f, ast.FunctionDef) and any(isinstance(n, ast.Constant) and n.value in ("PUT", "POST", "DELETE")
-		for b in f.body for n in ast.walk(b))]
-	la("chỉ một hàm gửi", co_put, ["gui"])
-	goi_gui = [f.name for f in cay.body if isinstance(f, ast.FunctionDef) for n in ast.walk(f) if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "gui"]
-	la("không hàm nào gọi gui", goi_gui, [])
+	ham = [f for f in cay.body if isinstance(f, ast.FunctionDef)]
+	la("chỉ một hàm gửi", [f.name for f in ham if any(isinstance(n, ast.Constant) and n.value in ("PUT", "POST", "DELETE") for b in f.body for n in ast.walk(b))], ["_gui_len"])
+	goi = lambda ten: sorted({f.name for f in ham for n in ast.walk(f) if isinstance(n, ast.Call) and getattr(n.func, "id", "") == ten})
+	la("ai gọi", (goi("_gui_len"), goi("gui"), goi("_tu_gui")), (["_tu_gui", "gui"], [], ["_quet"]))
+
+
+KHEN = {"muc": "khen", "tu_khen": "2026-12-28 08:00:00", "tu_che": ""}
+MOI_SAO = {"muc": "moi", "tu_khen": "2026-12-28 08:00:00", "tu_che": "2026-12-28 08:30:00"}
+
+
+@ca("v1170 tự trả lời: mặc định tắt, đúng nhóm sao đã bật, chỉ đánh giá viết từ lúc bật, người đụng vào hay câu có hứa hẹn thì không gửi")
+def _can_tu_gui():
+	d = lambda **k: dict({"trang_thai": T.CHUA, "sao": 5, "nhap": "Trân trọng cảm ơn Quý khách.", "nhap_boi": "AI", "tao_luc": "2026-12-28 09:00:00"}, **k)
+	la("chưa bật bao giờ, đã tắt", [T.can_tu_gui(d(), c) for c in ({}, None, {"muc": "tat", "tu_khen": "2026-01-01 00:00:00"})], [False] * 3)
+	la("bật 4, 5 sao", [T.can_tu_gui(d(sao=s), KHEN) for s in (5, 4, 3, 2, 1, 0)], [True, True, False, False, False, False])
+	la("bật mọi số sao", [T.can_tu_gui(d(sao=s), MOI_SAO) for s in (5, 3, 1)], [True] * 3)
+	la("viết trước lúc bật", [T.can_tu_gui(d(tao_luc="2026-12-28 07:59:59"), KHEN), T.can_tu_gui(d(sao=1, tao_luc="2026-12-28 08:29:59"), MOI_SAO)], [False, False])
+	la("câu mẫu thì gửi; người gõ, đã trả lời, trống thì không", [T.can_tu_gui(d(**k), KHEN) for k in ({"nhap_boi": "Câu mẫu"}, {"nhap_boi": "Nhân Viên Mẫu"},
+		{"trang_thai": T.XONG}, {"trang_thai": T.TU_CHOI}, {"nhap": " "})], [True, False, False, False, False])
+	la("câu phải để người đọc", [T.can_tu_gui(d(nhap=c), KHEN) for c in ("The Vagabond sẽ hoàn tiền cho Quý khách.", "Xin tặng Quý khách một phần bánh.", "We will refund you.",
+		"Gọi 0900 000 000.", "Xem https://vi-du.test", "Thư a@vi-du.test", "x" * 1001)], [False] * 7)
+	luc = datetime.datetime(2026, 12, 28, 10, 0)
+	m = T.doi_muc({}, "khen", luc, "Giám Đốc Mẫu")
+	la("bật lần đầu", (m["muc"], m["tu_khen"], m["tu_che"], m["boi"]), ("khen", "2026-12-28 10:00:00", "", "Giám Đốc Mẫu"))
+	m = T.doi_muc(m, "moi", luc.replace(hour=12), "A")
+	la("mở thêm nhóm chê: nhóm khen giữ mốc cũ", (m["tu_khen"], m["tu_che"]), ("2026-12-28 10:00:00", "2026-12-28 12:00:00"))
+	m = T.doi_muc(T.doi_muc(m, "tat", luc.replace(hour=13), "A"), "khen", luc.replace(hour=14), "A")
+	la("tắt rồi bật lại: mốc mới, đánh giá lúc đang tắt không tự gửi", (m["tu_khen"], m["tu_che"]), ("2026-12-28 14:00:00", ""))
+
+
+def _tu_dong(dong, google, cd=KHEN, cd_sau=None):
+	"""Chạy _gui_len kiểu hệ thống tự gửi. cd_sau: mức đọc lại sau khi khoá dòng."""
+	that = D._gui_len
+	with um.patch.object(D, "_doc_tu_gui", lambda: cd_sau or cd), um.patch.object(D, "_mot", lambda ten: dong), \
+			um.patch.object(D, "_gui_len", lambda ten, chu, thay="": that(ten, chu, tu_dong=True)):
+		return _gui(dong, google, chu="Trân trọng cảm ơn Quý khách.")
+
+
+@ca("v1170 tự trả lời: xét lại sau khi khoá dòng, khách vừa sửa lời hay Google đã có câu thì không gửi; gửi xong ghi rõ hệ thống gửi")
+def _tu_dong_gui():
+	dat = lambda **k: _dong(**dict({"sao": 5, "noi_dung": "Bánh hơi khô", "tao_luc": "2026-12-28 09:00:00", "nhap": "Trân trọng cảm ơn Quý khách.", "nhap_boi": "AI"}, **k))
+	gg = lambda pt, u, t: _rv(starRating="FIVE") if pt == "GET" else {"comment": t["comment"], "updateTime": "2026-12-28T02:00:00Z"}
+	pt = lambda goi: [g[0] for g in goi]
+	kq, goi, d, _, _ = _tu_dong(dat(), gg)
+	la("gửi", (pt(goi), kq["ok"], d["trang_thai"], d["nhap_boi"], d["nguoi_gui"]), (["GET", "PUT"], 1, T.XONG, T.MAY_GUI, ""))
+	dung("nhật ký", "Hệ thống tự gửi trả lời: Trân trọng" in d["nhat_ky"])
+	kq, goi, _, _, _ = _tu_dong(dat(), gg, cd_sau={"muc": "tat"})
+	la("vừa có người tắt", (goi, kq), ([], {"ok": 0, "bo": 1}))
+	kq, goi, _, _, _ = _tu_dong(dat(nhap="Đang gõ dở", nhap_boi="Nhân Viên Mẫu"), gg)
+	la("vừa có người gõ", (goi, kq), ([], {"ok": 0, "bo": 1}))
+	with um.patch.object(D, "_ghi", lambda bg, luc: True):
+		kq, goi, _, _, _ = _tu_dong(dat(), lambda pt, u, t: _rv(starRating="ONE"))
+		la("khách vừa hạ sao", (pt(goi), kq), (["GET"], {"ok": 0, "bo": 1}))
+		kq, goi, _, _, _ = _tu_dong(dat(), lambda pt, u, t: _rv(starRating="FIVE", reviewReply={"comment": "Câu người khác", "updateTime": "2026-12-28T01:59:00Z"}))
+		la("Google đã có câu", (pt(goi), kq["ok"], kq.get("da_co")), (["GET"], 0, 1))
+
+
+@ca("v1170 lượt tự trả lời: tắt thì không đọc gì; Google chê một câu thì để người sửa, một cửa hàng hỏng không giữ chân cửa hàng kia")
+def _luot_tu_gui():
+	ds = [Doi(name="A%d" % i, ten_dia_diem="A", trang_thai=T.CHUA, sao=5, nhap="Câu %d" % i, nhap_boi="AI", tao_luc="2026-12-28 09:00:00") for i in range(5)]
+	ds += [Doi(ds[0], name="B0", ten_dia_diem="B"), Doi(ds[0], name="B1", ten_dia_diem="B"), Doi(ds[0], name="B2", ten_dia_diem="B", sao=1)]
+	doc, gui, sql = [], [], []
+
+	def len_gg(ten, chu, tu_dong=False):
+		gui.append((ten, tu_dong))
+		if ten == "B0":
+			raise mxh.LoiDang("chê", ma=400)
+		if ten[0] == "A":
+			raise mxh.LoiDang("không quản lý", ma=403)
+		return {"ok": 1}
+
+	def chay(cd):
+		with um.patch.object(D, "_doc_tu_gui", lambda: cd), um.patch.object(frappe, "get_all", lambda *a, **k: doc.append(1) or ds, create=True), um.patch.object(D, "_gui_len", len_gg), \
+				um.patch.object(frappe.db, "commit", lambda: None, create=True), um.patch.object(frappe.db, "rollback", lambda: None, create=True), um.patch.object(frappe.db, "sql", lambda *a, **k: sql.append(a[1]), create=True):
+			return D._tu_gui()
+	la("đang tắt", (chay({}), doc, gui), (0, [], []))
+	la("số câu đã gửi", chay(KHEN), 1)
+	la("cửa hàng A dừng sau ba lần hỏng, B vẫn chạy, một sao không đụng", gui, [("A0", True), ("A1", True), ("A2", True), ("B0", True), ("B1", True)])
+	la("câu bị chê thôi là câu máy soạn", sql, [("Google không nhận câu máy soạn", "B0", "Câu 0")])
+
+
+@ca("v1170 đổi mức tự trả lời: chỉ giám đốc, quản trị; mức lạ bị từ chối; ô lưu riêng, lượt đọc không ghi đè")
+def _doi_muc():
+	luu = []
+
+	def chay(vai, muc):
+		with um.patch.object(frappe, "get_roles", lambda *a: [vai], create=True), um.patch.object(D, "_doc_tu_gui", lambda: {}), um.patch.object(D, "_ten_toi", lambda: "Người Mẫu"), \
+				um.patch.object(D, "now_datetime", lambda: datetime.datetime(2026, 12, 28, 9, 0)), um.patch.object(frappe.db, "set_single_value", lambda dt, o, v, **k: luu.append((o, json.loads(v)["muc"])), create=True):
+			try:
+				return D.dat_tu_gui(muc)["muc"]
+			except Exception:
+				return "chặn"
+	la("ai đổi được", [chay(v, "khen") for v in ("Sales Manager", "Marketing", "Kho", "Giám đốc", "System Manager")], ["chặn"] * 3 + ["khen"] * 2)
+	la("mức lạ", chay("Giám đốc", "tat_ca"), "chặn")
+	la("ghi vào ô riêng", set(luu), {(D.O_TU_GUI, "khen")})
+	dung("khác ô của lượt đọc", D.O_TU_GUI != D.O_TT and D.O_TU_GUI in [f["fieldname"] for f in D.TRUONG_MOI["Vagabond Settings"]])
+
+
+@ca("v1170 Việc cần làm của Marketing: 1 tới 3 sao chưa trả lời, câu bị từ chối, câu khen máy phải để lại; trả lời xong thì hết, đánh giá cũ không đổ ra")
+def _viec_mkt():
+	moc = T.moc_viec("2026-12-28 23:00:00")
+	la("lùi 30 ngày; chưa nối thì trống", (moc, T.moc_viec(None), T.moc_viec("")), ("2026-11-28 23:00:00", "", ""))
+	d = lambda **k: Doi(dict({"name": "DGG-1", "ten_dia_diem": "9 Phố Mẫu", "noi_dung": "Bánh khô", "trang_thai": T.CHUA, "sao": 2, "nhap": "Trân trọng cảm ơn.", "nhap_boi": "AI",
+		"tao_luc": "2026-12-28 09:00:00", "sua_luc": "2026-12-28 09:00:00"}, **k))
+	la("số sao khi chưa bật tự trả lời", [T.can_nguoi(d(sao=s), moc, {}) for s in (1, 2, 3, 4, 5)], [True, True, True, False, False])
+	la("đã trả lời, chờ Google, đã gỡ, bị từ chối", [T.can_nguoi(d(trang_thai=t), moc, {}) for t in (T.XONG, T.CHO, T.GO, T.TU_CHOI)], [False, False, False, True])
+	la("cũ, chưa nối", [T.can_nguoi(d(sua_luc="2026-11-28 22:59:59"), moc, {}), T.can_nguoi(d(), "", {})], [False, False])
+	la("đang tự trả lời 4, 5 sao: máy gửi được, câu có hứa hẹn, Google chê, chưa soạn, viết trước lúc bật", [T.can_nguoi(d(sao=5, **k), moc, KHEN) for k in (
+		{}, {"nhap": "Xin tặng Quý khách một phần bánh."}, {"nhap_boi": "Google không nhận câu máy soạn"}, {"nhap": "", "nhap_boi": ""}, {"tao_luc": "2026-12-28 07:00:00", "nhap_boi": "A"})], [False, True, True, False, False])
+	la("bật mọi số sao thì máy lo cả 1 sao", T.can_nguoi(d(), moc, MOI_SAO), False)
+	ds = [d(), d(name="DGG-2", trang_thai=T.TU_CHOI, noi_dung=""), d(name="DGG-3", sao=5)]
+	with um.patch.object(D, "_doc_tt", lambda: {"moc": "2026-12-28 23:00:00"}), um.patch.object(D, "_doc_tu_gui", lambda: {}), um.patch.object(frappe, "get_all", lambda *a, **k: ds, create=True):
+		v = D.viec()
+	la("dòng việc", [(x["loai"], x["ma"], x["tieu"], x["phu"], x["tt"], x["ngay"]) for x in v], [
+		("danh_gia_google", "DGG-1", "Khách chấm 2 sao", "9 Phố Mẫu · Bánh khô", "cho_tra_loi", "2026-12-28"),
+		("danh_gia_google", "DGG-2", "Khách chấm 2 sao", "9 Phố Mẫu · Khách không viết gì", "gg_tu_choi", "2026-12-28")])
+	with um.patch.object(D, "_doc_tt", lambda: {}):
+		la("chưa nối thì không việc", D.viec(), [])
+	from vagabond import viec_can_lam as V
+	la("ai thấy", [V.thay_duoc("danh_gia_google", {r}) for r in ("Marketing", "Sales User", "Kho", "Giám đốc")], [True, False, False, False])
+	dung("nhãn và màu trạng thái", all(t in V.NHAN_TT and t in V.MAU_TT for t in ("cho_tra_loi", "gg_tu_choi")))
+	dung("Marketing mở được màn", "Marketing" in D.VAI and "Marketing" in D.VAI_BAO)
+
+
+@ca("v1170 Khách gửi lời khen: chỉ câu khen tiếng Việt, không ý chê, không số điện thoại; một ngày một câu cho cả tiệm, hôm sau đổi")
+def _loi_khen():
+	tot = "Bánh ngon, không quá ngọt, nhân viên thân thiện và nhiệt tình."
+	la("lấy nguyên câu", T.cau_khen(tot), tot)
+	la("không lấy", [T.cau_khen(s) for s in ("", "Ngon", "Nhân viên nữ nói chuyện quá nhiều và ồn ào, làm mình không yên",
+		"Bánh ngon nhưng phục vụ chậm, mình sẽ không quay lại đâu", "Không gian đẹp, bánh không ngon như mình nghĩ lúc đầu", "Bánh ngon lắm, ai cần gọi mình 0900 000 000 mình chỉ chỗ",
+		"The cake was lovely and the staff were very kind to us", "Mình tới vào buổi chiều, gọi hai phần rồi ngồi đọc sách")], [""] * 8)
+	dai = tot + " " + "Mình ngồi ở góc cửa sổ nhìn ra vườn rất lâu rồi, " * 6
+	la("lời chê nằm ở phần bị cắt vẫn loại cả câu", T.cau_khen(dai), "")
+	dai = tot + " " + "Mình ngồi ở góc cửa sổ nhìn ra vườn, " * 8
+	la("dài thì giữ trọn câu đầu", T.cau_khen(dai), tot)
+	la("xuống dòng thành dấu chấm", T.cau_khen("Bánh ngon và đẹp mắt lắm\nNhân viên rất dễ thương"), "Bánh ngon và đẹp mắt lắm. Nhân viên rất dễ thương")
+	dung("chữ có dấu tách rời", T.cau_khen(__import__("unicodedata").normalize("NFD", tot)) == tot)
+	ds = [{"khoa": "K%d" % i, "noi_dung": tot + " Lần %d." % i, "tao_luc": "2026-10-01 00:00:00", "ten_dia_diem": "9 Phố Mẫu"} for i in range(12)]
+	ngay = [str(datetime.date(2026, 12, 1) + datetime.timedelta(days=i)) for i in range(60)]
+	chon = [T.chon_khen(ds, n)["khoa"] for n in ngay]
+	la("cùng ngày cùng câu, không theo thứ tự đọc", chon, [T.chon_khen(ds[::-1], n)["khoa"] for n in ngay])
+	dung("xáo qua nhiều câu", len(set(chon)) >= 8)
+	dung("hầu như không lặp câu hôm qua: %s" % sum(a == b for a, b in zip(chon, chon[1:])), sum(a == b for a, b in zip(chon, chon[1:])) <= 1)
+	la("một câu thì vẫn hiện, không câu nào thì thôi", (T.chon_khen(ds[:1], ngay[0])["khoa"], T.chon_khen([], ngay[0])), ("K0", None))
+	cu = [dict(x, khoa="C" + x["khoa"], tao_luc="2020-01-01 00:00:00") for x in ds]
+	moi = [dict(ds[0], khoa="M%d" % i) for i in range(T.KHEN_DU)]
+	dung("đủ câu trong một năm thì không lấy câu cũ", all(T.chon_khen(cu + moi, n)["khoa"][0] == "M" for n in ngay))
+	kho, doc = {}, []
+	nho = type("N", (), {"get_value": lambda s, k: kho.get(k), "set_value": lambda s, k, v, **kw: kho.__setitem__(k, v)})()
+	with um.patch.object(frappe, "cache", lambda: nho, create=True), um.patch.object(frappe, "get_all", lambda *a, **k: doc.append(k) or ds[:1], create=True):
+		k = D.loi_khen("2026-12-28 09:00")
+		la("chỉ câu, cửa hàng, tháng: không tên khách", k, {"cau": tot + " Lần 0.", "cua_hang": "9 Phố Mẫu", "thang": "10/2026"})
+		la("mở lần hai không đọc lại", (D.loi_khen("2026-12-28 10:00"), len(doc)), (k, 1))
+		la("chỉ 5 sao, còn trên Google", (doc[0]["filters"]["sao"], doc[0]["filters"]["trang_thai"]), (5, ["!=", T.GO]))
 
 
 @ca("v1127 nối Google: ô mã trên Cài đặt có dấu sao, lần lưu Cài đặt sau không xoá mã; nối từ màn Đánh giá thì về đúng màn đó")
