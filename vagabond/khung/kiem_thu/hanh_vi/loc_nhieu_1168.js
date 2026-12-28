@@ -78,6 +78,21 @@ function man5() {
   tai.body.onclick = function (e) { var n = e.target.closest('[data-mon]'); if (n) { P.m = n.getAttribute('data-mon'); g.go(man5, true); } };
 }
 
+/* Màn 6: như Báo giá, Lệnh sản xuất: hàng không có mục Tất cả, bấm lại chip đang chọn là bỏ lọc. Bếp có mục Tất cả mà cũng bật tắt. */
+var T = { v: '', bep: '', tab: 'lam' };
+function man6() {
+  var hang = function (ten, ds) { return g.kmHangChip(ds.map(function (x) { return g.posChipNut('data-f' + ten + '="' + x[0] + '"', x[1], T[ten] === x[0]); }).join('')); };
+  tai.body.innerHTML = '<div id="vgbBody">' + g.locGonThe([{ ten: 'Trạng thái', chon: 1, tap: T.v, html: hang('v', [['nhap', 'Nháp'], ['gui', 'Đã gửi'], ['chot', 'Đã chốt']]) },
+    { ten: 'Bếp', tap: T.bep, html: hang('bep', [['', 'Mọi bếp'], ['b1', 'Bếp Một'], ['b2', 'Bếp Hai'], ['b3', 'Bếp Ba']]) },
+    { ten: 'Tình trạng', tap: T.tab, html: hang('tab', [['lam', 'Đang làm'], ['xong', 'Đã xong'], ['huy', 'Đã huỷ'], ['all', 'Tất cả']]) }]) + '</div>';
+  b('#vgbBody').onclick = function (e) {
+    var n = e.target.closest('[data-fv],[data-fbep],[data-ftab]'); if (!n) return;
+    if (n.hasAttribute('data-ftab')) { T.tab = n.getAttribute('data-ftab'); return g.go(man6, true); }
+    var ho = n.hasAttribute('data-fv') ? 'v' : 'bep', v = n.getAttribute('data-f' + ho);
+    T[ho] = T[ho] === v ? '' : v; g.go(man6, true);
+  };
+}
+
 (async function () {
   var kq = { thuan: {
     khop: [g.locKhop('', 'a'), g.locKhop('a', 'a'), g.locKhop('a|b', 'b'), g.locKhop('a|b', 'c'), g.locKhop('!a|b', 'b'), g.locKhop('!a|b', 'c'), g.locKhop('!a', ''), g.locKhop('a', ['c', 'a']), g.locKhop('!a', ['c', 'a'])],
@@ -145,6 +160,25 @@ function man5() {
   if (kq.ten4[0] !== 'Ngày tới') { caHai[kq.ten4[0]] = caHai['Ngày tới']; delete caHai['Ngày tới']; }
   kq.hai_ngay = [await ap4(caHai, {}), await ap4(caHai, { ngay: 'hom_nay' }), await ap4(chiLen, { ngay: 'hom_nay' })];
   Object.assign(g.sdd, { ngay: 'hom_nay', len: '', lenCu: 0 }); g.sddDatLen('hom_qua'); var tay = [g.sdd.ngay]; g.sddDatLen(''); kq.tay = tay.concat(g.sdd.ngay);
+  /* Hàng không có mục Tất cả: X từng bộ lọc, Bỏ lọc, áp bộ đã lưu, bỏ hết trong bảng, bấm áp dụng mà không đổi gì. */
+  g.S.stack = [man6]; g.S.duong = ['/thu6']; kq.khong_ca = [];
+  var dat6 = async function (v, viec) {
+    if (b('.sh')) b('.sh').remove();
+    T.v = v; T.bep = 'b1'; man6(); await viec(); await xong();
+    kq.khong_ca.push([v, T.v, T.bep, !!b('.sh')]);
+  };
+  for (var gt of ['nhap', 'nhap|gui', '!nhap', '!nhap|gui']) {
+    await dat6(gt, function () { b('[data-lcgdx="Trạng thái"]').click(); });
+    await dat6(gt, function () { b('[data-lcgbo]').click(); });
+    await dat6(gt, async function () {
+      dsLuu = [{ name: 'g', ten: 'Chỉ bếp', loc: { 'Bếp': ['fbep=b2'] }, sua: 0, mo_ta: '' }];
+      b('[data-lcgluu]').click(); await xong(); b('[data-lla="g"]').click();
+    });
+    await dat6(gt, function () { b('[data-locnhieu]').click(); tat('[data-ln]').filter(function (n) { return n.classList.contains('on'); }).forEach(function (n) { b('[data-ln="' + n.getAttribute('data-ln') + '"]').click(); }); b('[data-lnok]').click(); });
+    await dat6(gt, function () { b('[data-locnhieu]').click(); b('[data-lnok]').click(); });
+  }
+  T.bep = '!b1|b2'; T.v = ''; man6(); tat('[data-locnhieu]')[1].click(); b('[data-lnok]').click(); await xong(); kq.bep_giu = T.bep;
+  tat('[data-locnhieu]')[2].click(); b('[data-ln="lam"]').click(); b('[data-lnok]').click(); await xong(); kq.bo_het = T.tab;
   process.stdout.write(JSON.stringify(kq));
   process.exit(0);
 })().catch(function (e) { console.error(e && e.stack || e); process.exit(1); });

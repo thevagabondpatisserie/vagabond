@@ -37747,7 +37747,7 @@ async function locGonBo(khoi, y) {
         });
       });
       if (!bam) break;
-      await lam(function () { bam.click(); });
+      await lam(function () { locTapBam(bam); });
     }
     /* Chip không có trên màn (đang 0 dòng nên ẩn, hay một nhóm Chọn nhiều): màn có hàm đổi bộ lọc thì đặt thẳng. */
     for (var th in (y.loc || {})) for (var im = 0; im < y.loc[th].length && con(); im++) {
@@ -37902,14 +37902,33 @@ function locTapThem(f) {
 function locTapHang(khoi, ten) {
   return Array.prototype.filter.call(khoi.querySelectorAll('[data-lcgo]'), function (o) { var n = o.querySelector('[data-locnhieu]'); return n && o.getAttribute('data-lcgten') === ten && n.getAttribute('data-locnhieu').charAt(0) === '@'; })[0] || null;
 }
-/* Đưa giá trị cho màn bằng chính bộ nghe của nó: bấm một chip thật của hàng đang mang giá trị mới, xong trả lại như cũ. */
+/* Đưa giá trị cho màn bằng chính bộ nghe của nó: bấm một chip thật của hàng đang mang giá trị mới, xong trả lại như cũ.
+   Nhiều màn bấm lại đúng giá trị đang chọn là bỏ lọc, nên giá trị không đổi thì không bấm. */
 function locTapDat(o, thuoc, v) {
-  var c = v ? o.querySelector('[' + thuoc + ']') : locGonVeMac(o)[0];
+  if (v === locTapDang(o, thuoc)) return;
+  var c = v ? null : locGonVeMac(o)[0] || Array.prototype.filter.call(o.querySelectorAll(LCG_CHIP), function (x) { return (locGonDoc(x.outerHTML)[0] || {}).ca; })[0];
+  if (!v && !c) return;
+  if (c && !locTapLa(c)) return c.click();
+  c = o.querySelector('[' + thuoc + ']');
   if (!c) return;
-  if (!v) return c.click();
   var cu = c.getAttribute(thuoc);
   c.setAttribute(thuoc, v);
   try { c.click(); } finally { c.setAttribute(thuoc, cu); }
+}
+/* Chip Chọn nhiều của hàng màn tự vẽ: bấm là mở bảng chọn, không phải bỏ lọc. */
+function locTapLa(c) { return String(c.getAttribute('data-locnhieu') || '').charAt(0) === '@'; }
+/* Giá trị hàng đang giữ, đọc từ chip đang bật. */
+function locTapDang(o, thuoc) {
+  var c = Array.prototype.filter.call(o.querySelectorAll(LCG_CHIP), function (x) { return locGonDang(String(x.className || '').split(/\s+/), x.getAttribute('aria-pressed') === 'true'); })[0];
+  if (!c) return '';
+  var n = locTapLa(c) ? c.getAttribute('data-locnhieu') : '';
+  return n ? n.slice(n.indexOf('|') + 1) : c.getAttribute(thuoc) || '';
+}
+/* Bấm một chip để bộ lọc về mặc định. Hàng không có mục Tất cả mà đang chọn nhiều thì chỉ có chip mở bảng chọn là
+   đang bật (Codex #1164): đặt giá trị rỗng qua bộ nghe của màn. */
+function locTapBam(c) {
+  var o = locTapLa(c) ? c.closest('[data-lcgo]') : null;
+  if (o) locTapDat(o, 'data-' + locTapDs(o.innerHTML).thuoc, ''); else c.click();
 }
 /* Bảng chọn đang mở mà màn tự tải lại (Chat 15 giây một lượt) thì hàng chip cũ đã rời trang. Trả hàm tìm lại đúng hàng trên màn hiện tại. */
 function locGonNho(o) {

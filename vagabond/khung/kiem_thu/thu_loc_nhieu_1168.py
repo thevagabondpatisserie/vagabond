@@ -80,6 +80,12 @@ def _luu():
 	la("đang chọn dở mà màn tự tải lại: vẫn áp đủ, không mất im lặng", k["tai_lai"], {"tt": "xong|huy", "tin": 0})
 	la("hàng chip không còn trên màn thì có câu báo", k["mat_hang"], ["xong|huy", 1])
 	la("bảng có ô tìm (trên 8 mục) cũng áp được sau khi màn tải lại", k["bang_tim"], "i")
+	for i, gt in enumerate(["nhap", "nhap|gui", "!nhap", "!nhap|gui"]):
+		la("hàng không có mục Tất cả (như Trạng thái của Báo giá), đang lọc " + gt + ": X, Bỏ lọc, áp bộ đã lưu, bỏ hết trong bảng đều về trống và không mở bảng",
+			k["khong_ca"][i * 5:i * 5 + 4], [[gt, "", "b1", False], [gt, "", "", False], [gt, "", "b2", False], [gt, "", "b1", False]])
+		la("mở bảng chọn rồi áp dụng mà không đổi gì thì bộ lọc giữ nguyên: " + gt, k["khong_ca"][i * 5 + 4], [gt, gt, "b1", False])
+	la("hàng có mục Tất cả mà màn bật tắt cũng giữ nguyên", k["bep_giu"], "!b1|b2")
+	la("bỏ hết mục trong bảng khi đang ở mục mặc định thì xem tất cả", k["bo_het"], "all")
 	la("hàng dưới ba lựa chọn không bày Chọn nhiều", k["cc_nhieu"], ["diem|"])
 	la("chọn thêm từ một thành hai", k["cc2"]["diem"], "D1|D3")
 
