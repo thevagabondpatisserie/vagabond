@@ -440,10 +440,21 @@ def _anh_mon(cac_ma):
 
 @frappe.whitelist()
 def danh_sach(diem=None, khoang="dat1", tim=""):
+	_kiem_quyen()
+	return _doc_danh_sach(diem, khoang, tim)
+
+
+@frappe.whitelist()
+def danh_sach_tdw(diem=None, khoang="dat1", tim=""):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("TDW", _kiem_quyen)
+	return _doc_danh_sach(diem, khoang, tim, cong_ty=_cong_ty_doc_them())
+
+
+def _doc_danh_sach(diem=None, khoang="dat1", tim="", cong_ty=None):
 	"""Màn Thu tiền đơn web: đơn đặt bánh web (không phải đơn giao của quầy)
 	theo khoảng ngày, mỗi đơn một trạng thái thu. Không giới hạn số dòng (sổ
 	mẫu lỗi loại 2): một ngày chỉ vài chục đơn."""
-	_kiem_quyen()
 	khoang = khoang if khoang in KHOANG else "dat1"
 	cac = _cac_diem()
 	ma_diem = {x["ma"] for x in cac}
@@ -451,6 +462,11 @@ def danh_sach(diem=None, khoang="dat1", tim=""):
 	if diem not in ma_diem:
 		diem = cac[0]["ma"] if cac else ""
 	loc = _tim_ma(tim) or _khoang_loc(khoang)
+	if cong_ty is not None:
+		ten = _ten_don_doc(cong_ty)
+		if loc.get("name"):
+			ten = [n for n in ten if n == loc["name"]]
+		loc["name"] = ["in", ten or ["-"]]
 	ds = frappe.get_all(DT, filters=loc, fields=F_DOC, order_by="creation desc", limit_page_length=0)
 	ds = [r for r in ds if (r.get("vgb_kenh") or "") != KENH_QUAY]
 	snaps = [(r, _snap(r)) for r in ds]
@@ -462,10 +478,10 @@ def danh_sach(diem=None, khoang="dat1", tim=""):
 	if ma_pc or not _tim_ma(tim):
 		from vagabond import thu_ho_pancake
 
-		pc, pc_loi = ([], "") if (ma_pc and the) else thu_ho_pancake.dong_man(khoang, ma_pc)
+		pc, pc_loi = ([], "") if (ma_pc and the) else thu_ho_pancake.dong_man(khoang, ma_pc, cong_ty=cong_ty) if cong_ty is not None else thu_ho_pancake.dong_man(khoang, ma_pc)
 	the = sorted(the + pc, key=lambda x: x["luc"], reverse=True)
-	da_ghi = _don_da_ghi_so({**{x["ma"]: {"pancake_id": x["pc"]} for x in pc}, **{r["name"]: r for r in ds}})
-	if ma_pc:
+	da_ghi = _don_da_ghi_so({**{x["ma"]: {"pancake_id": x["pc"]} for x in pc}, **{r["name"]: r for r in ds}}, cong_ty=cong_ty) if cong_ty is not None else _don_da_ghi_so({**{x["ma"]: {"pancake_id": x["pc"]} for x in pc}, **{r["name"]: r for r in ds}})
+	if ma_pc and cong_ty is None:
 		# Tìm đúng một đơn (vận đơn khách tự lấy, ô tìm mã): đọc lại số còn nợ theo đơn lúc này.
 		from vagabond import van_don
 
@@ -476,6 +492,10 @@ def danh_sach(diem=None, khoang="dat1", tim=""):
 	else:
 		for x in the:
 			khong_thu(x, x["ma"] in da_ghi)
+	if cong_ty is not None:
+		for x in the:
+			x.update(chi_doc=1, ma_the="", sdt="Đang ẩn. Chỉ Bán hàng và Kế toán xem được.")
+		return {"ds": the, "pc_loi": pc_loi, "diem": diem, "cac_diem": cac, "khoang": khoang, "ca_mo": 0, "pt": [], "chi_doc": 1}
 	return {"ds": the, "pc_loi": pc_loi, "diem": diem, "cac_diem": cac, "khoang": khoang, "ca_mo": 1 if (diem and _ca_mo(diem)) else 0,
 		"pt": [{"ten": d["ten"], "can_ma": 1 if (d["ten"] != TIEN_MAT and d.get("mau")) else 0,
 			"nhan": d.get("nhan") or "", "vd": d.get("vd") or "", "lg": d.get("lg") or ""}
@@ -525,7 +545,7 @@ def _hd_da_ghi_so(r):
 	return bool(_don_da_ghi_so({"": r}))
 
 
-def _don_da_ghi_so(cac_don):
+def _don_da_ghi_so(cac_don, cong_ty=None):
 	"""Trong các đơn này (mã: đơn), đơn nào có hoá đơn đã ghi sổ. Danh sách và cửa thu cùng hỏi ở đây. Don Web chỉ
 	nhận số hoá đơn qua hook ghi sổ nên xét cả hai mã Pancake lẫn số hoá đơn. Một lượt đọc cho cả danh sách."""
 	def lay(r, *cot):
@@ -534,7 +554,7 @@ def _don_da_ghi_so(cac_don):
 	hd = {k: lay(r, "sales_invoice") for k, r in cac_don.items()}
 
 	def doc(cot, gia_tri, **them):
-		return set(frappe.get_all("Sales Invoice", filters={cot: ["in", sorted(gia_tri)], "docstatus": 1, **them},
+		return set(frappe.get_all("Sales Invoice", filters={cot: ["in", sorted(gia_tri)], "docstatus": 1, **them, **({"company": cong_ty} if cong_ty is not None else {})},
 			pluck=cot, limit_page_length=0)) if gia_tri else set()
 	co_ma = doc("custom_pancake_id", set().union(*ma.values()), is_return=0)
 	co_hd = doc("name", set().union(*hd.values()))
@@ -705,3 +725,23 @@ def cua_hoa_don(rows):
 		if si and si not in ra:
 			ra[si] = (d.get(O_PT) or "", _so(d.get(O_SO)))
 	return ra
+
+
+def _cong_ty_doc_them():
+	from vagabond.ban_hang import QUYEN_BAN_VA_KE_TOAN
+	if QUYEN_BAN_VA_KE_TOAN & set(frappe.get_roles()):
+		return None
+	from vagabond.ncc import _cong_ty_doc
+	return _cong_ty_doc()
+
+
+def _ten_don_doc(cong_ty):
+	# Đơn web không có company. Mọi đầu nối hoá đơn phải cùng công ty.
+	return [r[0] for r in frappe.db.sql("""select w.name from `tabVagabond Don Web` w
+		where exists (select 1 from `tabSales Invoice` i where i.company=%(ct)s and
+		(i.name=w.sales_invoice or i.name=w.vgb_bill_quay or
+		(ifnull(i.custom_pancake_id,'')!='' and i.custom_pancake_id in (w.pancake_id,w.pancake_display_id))))
+		and (ifnull(w.sales_invoice,'')='' or exists (select 1 from `tabSales Invoice` i where i.name=w.sales_invoice and i.company=%(ct)s))
+		and (ifnull(w.vgb_bill_quay,'')='' or exists (select 1 from `tabSales Invoice` i where i.name=w.vgb_bill_quay and i.company=%(ct)s))
+		and not exists (select 1 from `tabSales Invoice` i where ifnull(i.company,'')!=%(ct)s
+		and ifnull(i.custom_pancake_id,'')!='' and i.custom_pancake_id in (w.pancake_id,w.pancake_display_id))""", {"ct": cong_ty})]

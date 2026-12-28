@@ -953,10 +953,17 @@ def _dem_kenh_khac_ngay(tu_ngay, den_ngay):
 
 @frappe.whitelist()
 def danh_sach():
-	"""Cac mua vu da lap, mua dang chay len dau."""
-	from vagabond.ban_hang import _kiem_quyen
+	from vagabond.quyen_vao import kiem_doc_o
+	from vagabond.ban_hang import _kiem_quyen, QUYEN_BAN_HANG
+	kiem_doc_o("KBM", _kiem_quyen)
+	kq = _doc_danh_sach()
+	if not QUYEN_BAN_HANG & set(frappe.get_roles()):
+		_che_khach_kbm(kq)
+	return kq
 
-	_kiem_quyen()
+
+def _doc_danh_sach():
+	"""Cac mua vu da lap, mua dang chay len dau."""
 	ds = frappe.get_all(
 		DT,
 		fields=["name", "ten_mua", "tu_ngay", "den_ngay", "tinh_trang", "dong_bo_luc"],
@@ -1173,7 +1180,7 @@ def _keo_ve(mua=None):
 	# GIAN_CACH_DONG_BO giay thi tra bang luon - keo ca mua nang hon keo
 	# mot ngay nhieu, khong nen goi Pancake lien tuc.
 	if doc.dong_bo_luc and (now_datetime() - doc.dong_bo_luc).total_seconds() < GIAN_CACH_DONG_BO:
-		return bang(mua)
+		return _doc_bang(mua)
 
 	c = cfg()
 	k = key(c, "pancake_api_key")
@@ -1183,7 +1190,7 @@ def _keo_ve(mua=None):
 	if not _gianh_khoa(mua):
 		# Da co luot keo khac dang chay. Doi no thi cho lau ma khong duoc
 		# them gi, nen tra so hien co luon.
-		return bang(mua)
+		return _doc_bang(mua)
 	try:
 		return _keo_that(doc, mua, c, k)
 	finally:
@@ -1310,15 +1317,22 @@ def _keo_that(doc, mua, c, k):
 	except Exception:
 		frappe.db.rollback()
 		frappe.log_error(title="Vagabond: chưa chia được suất quà mùa %s" % mua, message=frappe.get_traceback())
-	return bang(mua)
+	return _doc_bang(mua)
 
 
 @frappe.whitelist()
 def bang(mua=None):
-	"""Du lieu cho man hinh dien thoai."""
-	from vagabond.ban_hang import _kiem_quyen
+	from vagabond.quyen_vao import kiem_doc_o
+	from vagabond.ban_hang import _kiem_quyen, QUYEN_BAN_HANG
+	kiem_doc_o("KBM", _kiem_quyen)
+	kq = _doc_bang(mua)
+	if not QUYEN_BAN_HANG & set(frappe.get_roles()):
+		_che_khach_kbm(kq)
+	return kq
 
-	_kiem_quyen()
+
+def _doc_bang(mua=None):
+	"""Du lieu cho man hinh dien thoai."""
 	if not frappe.db.exists(DT, mua):
 		return {"co_so": 0}
 	doc = frappe.get_doc(DT, mua)
@@ -1638,15 +1652,22 @@ def _cam_tu_lich(doc, trong_khoang):
 
 @frappe.whitelist()
 def bang_ngay(mua=None, ngay=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	from vagabond.ban_hang import _kiem_quyen, QUYEN_BAN_HANG
+	kiem_doc_o("KBM", _kiem_quyen)
+	kq = _doc_bang_ngay(mua, ngay)
+	if not QUYEN_BAN_HANG & set(frappe.get_roles()):
+		_che_khach_kbm(kq)
+	return kq
+
+
+def _doc_bang_ngay(mua=None, ngay=None):
 	"""Bang CO THE BAN cua dung mot ngay, cot y het man kiem banh hang ngay.
 
 	Tra ve moi dong day du cac cot: ton dau ngay, bep lam trong ngay, da dat,
 	phat sinh, cho chot, kenh khac, va CO THE BAN. Dong HOP co them hai cot
 	ruot ghep duoc va con ban duoc that.
 	"""
-	from vagabond.ban_hang import _kiem_quyen
-
-	_kiem_quyen()
 	if not frappe.db.exists(DT, mua):
 		return {"co_so": 0}
 	doc = frappe.get_doc(DT, mua)
@@ -1815,7 +1836,7 @@ def dat_san_luong(mua=None, ngay=None, ma_hang=None, so_luong=0):
 		doc.append("san_luong", x)
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
-	return bang_ngay(doc.name, ng)
+	return _doc_bang_ngay(doc.name, ng)
 
 
 @frappe.whitelist()
@@ -1892,7 +1913,7 @@ def dat_ton_dau(mua=None, ngay=None, ma_hang=None, so_luong=0, go=0):
 		doc.append("chot_ton", x)
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
-	return bang_ngay(doc.name, ng)
+	return _doc_bang_ngay(doc.name, ng)
 
 
 SUA_DUOC = {
@@ -2008,7 +2029,7 @@ def ngung_ngay(mua=None, ngay=None, ngung=1):
 	doc.ngay_ngung_web = "\n".join(sorted(ds))
 	doc.save()  # giu quyen that cua nguoi dang sua, de con vet ai ngung ngay nao
 	frappe.db.commit()
-	return bang(mua)
+	return _doc_bang(mua)
 
 
 @frappe.whitelist()
@@ -2028,7 +2049,7 @@ def them_dong(mua=None, ma_hang=None):
 	doc.flags.ignore_permissions = True
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
-	return bang(mua)
+	return _doc_bang(mua)
 
 
 @frappe.whitelist()
@@ -2086,7 +2107,7 @@ def xoa_dong(mua=None, ma_hang=None, dong_y_go=0):
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
 	_ghi_vet_go(mua, ma_hang, cint(thay.don_khac))
-	return bang(mua)
+	return _doc_bang(mua)
 
 
 def _ghi_vet_go(mua, ma_hang, so_kenh_khac):
@@ -2359,6 +2380,9 @@ def canh_bao():
 	"""
 	from vagabond.ban_hang import _kiem_quyen
 
+	from vagabond.quyen_vao import duoc_vao, kiem_doc_o
+	if all(duoc_vao(o) is False for o in ("KBM", "KBD", "POS")):
+		kiem_doc_o("KBM", _kiem_quyen)
 	_kiem_quyen()
 	ra = []
 	for ma_mua in mua_dang_chay():
@@ -2439,7 +2463,7 @@ def them_dot(mua=None, ma_hang=None, so_luong=0, ngay_du_kien=None, ghi_chu=""):
 	doc.flags.ignore_permissions = True
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
-	return bang(mua)
+	return _doc_bang(mua)
 
 
 @frappe.whitelist()
@@ -2458,7 +2482,7 @@ def danh_dau_dot_ve(mua=None, chi_so=None, da_ve=1):
 	doc.flags.ignore_permissions = True
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
-	return bang(mua)
+	return _doc_bang(mua)
 
 
 @frappe.whitelist()
@@ -2486,7 +2510,7 @@ def xoa_dot(mua=None, chi_so=None):
 	doc.flags.ignore_permissions = True
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
-	return bang(mua)
+	return _doc_bang(mua)
 
 
 @frappe.whitelist()
@@ -2522,7 +2546,7 @@ def them_dinh_muc(mua=None, ma_hop=None, ma_banh=None, so_luong=0):
 			doc.flags.ignore_permissions = True
 			doc.save(ignore_permissions=True)
 			frappe.db.commit()
-			return bang(mua)
+			return _doc_bang(mua)
 	doc.append(
 		"dinh_muc",
 		{
@@ -2536,7 +2560,7 @@ def them_dinh_muc(mua=None, ma_hop=None, ma_banh=None, so_luong=0):
 	doc.flags.ignore_permissions = True
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
-	return bang(mua)
+	return _doc_bang(mua)
 
 
 @frappe.whitelist()
@@ -2557,7 +2581,7 @@ def xoa_dinh_muc(mua=None, ma_hop=None, ma_banh=None):
 	doc.flags.ignore_permissions = True
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
-	return bang(mua)
+	return _doc_bang(mua)
 # ===================================================================
 # DOI RUOT HOP THEO DON
 # ===================================================================
@@ -2617,7 +2641,7 @@ def them_doi_ruot(mua=None, ngay=None, ma_hop=None, so_hop=0,
 	doc.flags.ignore_permissions = True
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
-	return bang(mua)
+	return _doc_bang(mua)
 
 
 @frappe.whitelist()
@@ -2639,7 +2663,7 @@ def xoa_doi_ruot(mua=None, dong=None):
 	doc.flags.ignore_permissions = True
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
-	return bang(mua)
+	return _doc_bang(mua)
 
 
 # ===================================================================
@@ -2697,7 +2721,7 @@ def them_san_luong(mua=None, ngay=None, ma_hang=None, so_luong=0, ghi_chu=""):
 		)
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
-	return bang(doc.name)
+	return _doc_bang(doc.name)
 
 
 @frappe.whitelist()
@@ -2718,7 +2742,7 @@ def sua_san_luong(mua=None, ngay=None, ma_hang=None, so_luong=0):
 		frappe.throw("Không thấy dòng sản lượng của mã %s ngày %s." % (ma, ng))
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
-	return bang(doc.name)
+	return _doc_bang(doc.name)
 
 
 @frappe.whitelist()
@@ -2745,7 +2769,7 @@ def xoa_san_luong(mua=None, ngay=None, ma_hang=None):
 		)
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
-	return bang(doc.name)
+	return _doc_bang(doc.name)
 def mo_so_san_luong_ngay(mua=None):
 	"""Chỉ nâng ô đầu mùa chưa có giá trị; 0 đã lưu là lựa chọn hợp lệ.
 
@@ -2986,3 +3010,16 @@ def hang_theo_mua():
 		# 28/12/2026: câu miễn phí giao theo số hộp hiện dưới giá (mien_phi_km.cau_hop).
 		"mien_phi_hop": mien_phi_km.hop_cua_mua(doc),
 	}
+
+
+def _che_khach_kbm(kq):
+	"""Mùa là kế hoạch dùng chung; không mở hồ sơ khách đi kèm số lượng."""
+	if isinstance(kq, dict):
+		for cot, value in list(kq.items()):
+			if cot.startswith("ten_khach") or cot == "khach":
+				kq[cot] = "Đang ẩn. Chỉ Bán hàng xem được." if value else ""
+			else:
+				_che_khach_kbm(value)
+	elif isinstance(kq, list):
+		for value in kq:
+			_che_khach_kbm(value)

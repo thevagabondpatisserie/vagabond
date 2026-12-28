@@ -61,6 +61,7 @@ function app(traDs) {
     document: { getElementById: function (id) { return man.nut[id] || (man.nut[id] = { id: id, innerHTML: '', value: '' }); } },
   };
   vm.createContext(g); require('./loc_gon_that.js')(g);
+  g.window = g; g.S = {user:'thu@example.invalid',roles:['Sales User']}; g.document.addEventListener = function () {}; require('./quyen_o_that.cjs')(g);
   vm.runInContext(layHam(doc('00-nen.js'), 'money'), g);
   vm.runInContext(layHam(doc('00-nen.js'), 'anhMon'), g);
   vm.runInContext(layHam(doc('09-tinh-tien-quay.js'), 'posChipNut'), g);

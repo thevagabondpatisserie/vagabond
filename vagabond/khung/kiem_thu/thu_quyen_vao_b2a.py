@@ -291,7 +291,7 @@ def tat_ca_cua():
     from contextlib import ExitStack
     cs = _cs(); cs['dong'] = []
     from vagabond.khung.kiem_thu.thu_quyen_b2b1 import CUA
-    assert set(CUA_DOC) | set(CUA) | {'BSI','BSIKH','HDG','DSCK','DSCOD','PHIAPP','CBTT','PHHUY'} == q.O_THU_DUOC
+    assert set(CUA_DOC) | set(CUA) | {'KH','KSK','VD','CPX','OTP','TDW','DGQ','KBM','BSI','BSIKH','HDG','DSCK','DSCOD','PHIAPP','CBTT','PHHUY'} == q.O_THU_DUOC
     assert sum(map(len, CUA_DOC.values())) == 36
     with ExitStack() as s:
         s.enter_context(patch.object(frappe.session, 'user', 'thu@example.invalid'))
@@ -387,12 +387,12 @@ def cua_moi():
         assert all(set(n) == {'nhom'} for n in r['nhom'])
 
 
-@ca('B2a metadata B1 lấy đúng 12 ô đã gắn, năm ô để lại không được khai thu')
+@ca('B2a metadata B1 lấy đúng 12 ô đã gắn, bốn ô còn lại không được khai thu')
 def danh_muc_b1():
     from vagabond import quyen_bo_phan as b1
     ds = b1._catalogue()['o']
     assert {o['ma'] for o in ds if o['thu_duoc']} == q.O_THU_DUOC
-    assert not ({'KH','BAIDANG','TIMSI','KHMKT','BRIEF'} & q.O_THU_DUOC)
+    assert not ({'BAIDANG','TIMSI','KHMKT','BRIEF'} & q.O_THU_DUOC)
 
 
 @ca('B2a ghi Chiến dịch hợp lệ không gọi ngược cửa đọc bị thu; inactive giữ đường trả cũ')

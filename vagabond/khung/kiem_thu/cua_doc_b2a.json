@@ -26,10 +26,13 @@
         "vagabond.dang_nhap_nv.gui_ma",
         "vagabond.khach_hang.dat_hang",
         "vagabond.khach_hang.ds_hang",
+        "vagabond.khach_hang.ds_hang_kh",
         "vagabond.khach_hang.ds_khach",
         "vagabond.khach_hang.ho_so",
+        "vagabond.khach_hang.ho_so_kh",
         "vagabond.khach_hang.luu_ho_so",
         "vagabond.khach_hang.so_diem",
+        "vagabond.khach_hang.so_diem_kh",
         "vagabond.khung.cong_cu_ds.xuat_excel"
       ],
       "dong": [
@@ -112,10 +115,13 @@
         "vagabond.dang_nhap_nv.gui_ma",
         "vagabond.khach_hang.dat_hang",
         "vagabond.khach_hang.ds_hang",
+        "vagabond.khach_hang.ds_hang_kh",
         "vagabond.khach_hang.ds_khach",
         "vagabond.khach_hang.ho_so",
+        "vagabond.khach_hang.ho_so_kh",
         "vagabond.khach_hang.luu_ho_so",
         "vagabond.khach_hang.so_diem",
+        "vagabond.khach_hang.so_diem_kh",
         "vagabond.khung.cong_cu_ds.xuat_excel",
         "vagabond.zalo_oa.gui_chien_dich_oa",
         "vagabond.zalo_oa.gui_thu_oa"
@@ -199,10 +205,13 @@
         "vagabond.dang_nhap_nv.gui_ma",
         "vagabond.khach_hang.dat_hang",
         "vagabond.khach_hang.ds_hang",
+        "vagabond.khach_hang.ds_hang_kh",
         "vagabond.khach_hang.ds_khach",
         "vagabond.khach_hang.ho_so",
+        "vagabond.khach_hang.ho_so_kh",
         "vagabond.khach_hang.luu_ho_so",
         "vagabond.khach_hang.so_diem",
+        "vagabond.khach_hang.so_diem_kh",
         "vagabond.khung.cong_cu_ds.xuat_excel"
       ],
       "dong": [
@@ -372,10 +381,13 @@
         "vagabond.don_dau_web.luu_cai_dat",
         "vagabond.khach_hang.dat_hang",
         "vagabond.khach_hang.ds_hang",
+        "vagabond.khach_hang.ds_hang_kh",
         "vagabond.khach_hang.ds_khach",
         "vagabond.khach_hang.ho_so",
+        "vagabond.khach_hang.ho_so_kh",
         "vagabond.khach_hang.luu_ho_so",
         "vagabond.khach_hang.so_diem",
+        "vagabond.khach_hang.so_diem_kh",
         "vagabond.khung.cong_cu_ds.xuat_excel",
         "vagabond.khuyen_mai.bao_cao",
         "vagabond.khuyen_mai.bat_tat_combo",
@@ -1093,6 +1105,21 @@
     "vagabond.zalo_oa.gui_thu_oa": {
       "loai": "thao_tac",
       "ly_do": "Thao tác ghi/gửi/đồng bộ, giữ cửa thao tác cũ; không gắn cửa đọc."
+    },
+    "vagabond.khach_hang.ds_hang_kh": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định KH, chặn trước dữ liệu; người thêm ô chỉ đọc trong phạm vi."
+    },
+    "vagabond.khach_hang.ho_so_kh": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định KH, chặn trước dữ liệu; người thêm ô chỉ đọc trong phạm vi."
+    },
+    "vagabond.khach_hang.so_diem_kh": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định KH, chặn trước dữ liệu; người thêm ô chỉ đọc trong phạm vi."
     }
   },
   "ranh_gioi": {

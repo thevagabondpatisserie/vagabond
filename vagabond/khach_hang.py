@@ -66,6 +66,7 @@ def _nhom_si():
 @frappe.whitelist()
 def ds_hang():
 	"""Bang hang khach dang cau hinh, xep tu thap len cao (API cho nhan vien)."""
+	_kiem_cua_chung_kh()
 	_kiem_quyen_ban()
 	return bang_hang()
 
@@ -97,7 +98,7 @@ def bang_hang():
 	return {"hang": ds}
 
 
-def _chi_tieu(ds_khach, so_thang=12):
+def _chi_tieu(ds_khach, so_thang=12, cong_ty=None):
 	"""Tong tien da mua cua tung khach trong ky xet."""
 	if not ds_khach:
 		return {}
@@ -118,10 +119,11 @@ def _chi_tieu(ds_khach, so_thang=12):
 		from `tabSales Invoice`
 		where docstatus = 1 and posting_date >= %s and ifnull(vgb_huy, 0) = 0"""
 		+ (" and customer in %s" if hep else "")
+		+ (" and company = %s" if cong_ty is not None else "")
 		+ """
 		group by customer
 		""",
-		(str(tu), tuple(ds_khach)) if hep else (str(tu),),
+		((str(tu), tuple(ds_khach)) if hep else (str(tu),)) + ((cong_ty,) if cong_ty is not None else ()),
 		as_dict=True,
 	)
 	can = set(ds_khach)
@@ -140,6 +142,8 @@ def _chi_tieu(ds_khach, so_thang=12):
 	# So nay la mot MOC TICH LUY dung yen mot cho, khong het han theo ky xet
 	# nhu doanh so 12 thang - nen phai cong rieng chu khong gop vao cau
 	# truy van tren.
+	if cong_ty is not None:
+		return ra
 	try:
 		cu = frappe.db.sql(
 			"""
@@ -164,6 +168,12 @@ def _chi_tieu(ds_khach, so_thang=12):
 
 @frappe.whitelist()
 def ds_khach(tu_khoa="", dang="", hang=""):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("KH", _kiem_quyen_ban)
+	return _doc_ds_khach(tu_khoa, dang, hang, cong_ty=_cong_ty_kh())
+
+
+def _doc_ds_khach(tu_khoa="", dang="", hang="", cong_ty=None):
 	"""Danh sach khach hang de tra cuu, kem chi tieu va hang.
 
 	Chi tieu tinh trong 12 thang gan nhat theo hoa don DA GHI SO - don con
@@ -177,7 +187,6 @@ def ds_khach(tu_khoa="", dang="", hang=""):
 	"""
 	from vagabond import khach_thuan as kt
 
-	_kiem_quyen_ban()
 	q = (tu_khoa or "").strip()
 	nhom_si = _nhom_si()
 	ten_khop = None
@@ -197,11 +206,17 @@ def ds_khach(tu_khoa="", dang="", hang=""):
 	ts = dict(ts, tu=str(add_months(getdate(nowdate()), -12)))
 	if nhom_si:
 		ts["nhom_si_dem"] = tuple(nhom_si)
-	cau_ds, cau_tong = kt.cau_ds_khach(where, co_hang, co_tieu_cu, dem_si=bool(nhom_si))
+	cau_ds, cau_tong = kt.cau_ds_khach(where, co_hang, co_tieu_cu if cong_ty is None else False, dem_si=bool(nhom_si), cong_ty=cong_ty)
+	if cong_ty is not None:
+		ts["cong_ty"] = cong_ty
 	tong = (frappe.db.sql(cau_tong, ts, as_dict=True) or [{}])[0]
 	rows = frappe.db.sql(cau_ds, ts, as_dict=True)
-	giam = {x["name"]: flt(x.get("giam_gia")) for x in (ds_hang().get("hang") or [])}
+	giam = {x["name"]: flt(x.get("giam_gia")) for x in (bang_hang().get("hang") or [])}
 	ra = [kt.dong_khach(r, _la_si, giam) for r in rows]
+	if cong_ty is not None:
+		for r in ra:
+			r["dt"] = "Đang ẩn. Chỉ Bán hàng và Kế toán xem được."
+			r["mst"] = "Đang ẩn. Chỉ Bán hàng và Kế toán xem được."
 	n = cint(tong.get("n"))
 	so_si = cint(tong.get("si"))
 	return {
@@ -433,11 +448,29 @@ def hoan_diem_hoa_don(doc, method=None):
 
 @frappe.whitelist()
 def so_diem(khach=None, so_dong=50):
-	"""So du va cac but gan nhat cua mot khach."""
+	_kiem_cua_chung_kh()
 	_kiem_quyen_ban()
+	return _doc_so_diem(khach, so_dong)
+
+
+@frappe.whitelist()
+def so_diem_kh(khach=None, so_dong=50):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("KH", _kiem_quyen_ban)
+	return _doc_so_diem(khach, so_dong, cong_ty=_cong_ty_kh())
+
+
+def _doc_so_diem(khach=None, so_dong=50, cong_ty=None):
+	"""So du va cac but gan nhat cua mot khach."""
 	khach = (khach or "").strip()
 	if not khach:
 		return {"so_du": 0, "but": []}
+	if cong_ty is not None:
+		but = frappe.db.sql("""select p.name, p.ngay, p.loai, p.diem, p.hoa_don, p.nguoi
+			from `tabVagabond So Diem` p inner join `tabSales Invoice` i on i.name=p.hoa_don
+			where p.khach=%s and i.customer=%s and i.company=%s order by p.ngay desc""",
+			(khach, khach, cong_ty), as_dict=True)
+		return {"so_du": sum(flt(x.get("diem")) for x in but), "but": but[:max(1, min(200, cint(so_dong) or 50))]}
 	but = frappe.get_all(
 		SO_DIEM,
 		filters={"khach": khach},
@@ -463,7 +496,7 @@ def sua_diem(khach=None, diem=None, ghi_chu=None):
 	if not (ghi_chu or "").strip():
 		frappe.throw("Phải ghi lý do thì sau này còn giải trình với khách được.")
 	_ghi_so_diem(khach, d, "Dieu chinh tay", None, ghi_chu)
-	return so_diem(khach)
+	return _doc_so_diem(khach)
 
 
 # ------------------------------------------------------- man Cai dat hang khach
@@ -888,8 +921,20 @@ def tien_do_hang(bang, tien_ky):
 
 @frappe.whitelist()
 def ho_so(khach=None):
-	"""Ho so day du cua mot khach, cho man Chi tiet khach hang tren app."""
+	_kiem_cua_chung_kh()
 	_kiem_quyen_ban()
+	return _doc_ho_so(khach)
+
+
+@frappe.whitelist()
+def ho_so_kh(khach=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("KH", _kiem_quyen_ban)
+	return _doc_ho_so(khach, cong_ty=_cong_ty_kh())
+
+
+def _doc_ho_so(khach=None, cong_ty=None):
+	"""Ho so day du cua mot khach, cho man Chi tiet khach hang tren app."""
 	khach = (khach or "").strip()
 	if not khach or not frappe.db.exists("Customer", khach):
 		frappe.throw("Không có khách hàng %s." % (khach or "(trống)"))
@@ -904,7 +949,9 @@ def ho_so(khach=None):
 	]
 	co = frappe.get_meta("Customer").get_valid_columns()
 	d = frappe.db.get_value("Customer", khach, [t for t in truong if t in co], as_dict=True) or {}
-	lh = _lien_he(khach)
+	lh = _lien_he(khach) if cong_ty is None else {"sdt": "Đang ẩn. Chỉ Bán hàng và Kế toán xem được.", "email": ""}
+	if cong_ty is not None:
+		d = {k: v for k, v in d.items() if k in ("name", "customer_name", "customer_group", "vgb_hang", "vgb_hang_tu")}
 
 	# Mua hang ben he nay. Tinh rieng chu khong dung _chi_tieu: o day can ca
 	# hoa don gan nhat va tong so don, ma _chi_tieu chi tra trong ky xet.
@@ -914,14 +961,14 @@ def ho_so(khach=None):
 		       min(posting_date) lan_dau, max(posting_date) lan_cuoi
 		from `tabSales Invoice`
 		where customer = %s and docstatus = 1 and ifnull(vgb_huy, 0) = 0
-		""",
-		(khach,),
+		""" + (" and company = %s" if cong_ty is not None else ""),
+		(khach,) + ((cong_ty,) if cong_ty is not None else ()),
 		as_dict=True,
 	)
 	don = (don or [{}])[0] or {}
 	gan_day = frappe.get_all(
 		"Sales Invoice",
-		filters={"customer": khach, "docstatus": 1, "vgb_huy": 0},
+		filters={"customer": khach, "docstatus": 1, "vgb_huy": 0, **({"company": cong_ty} if cong_ty is not None else {})},
 		fields=["name", "posting_date", "grand_total", "custom_nguon", "vgb_quay", "vgb_pt_thanh_toan"],
 		order_by="posting_date desc, creation desc",
 		limit_page_length=20,
@@ -929,12 +976,12 @@ def ho_so(khach=None):
 
 	# The thanh vien: dang o hang nao, con bao nhieu tien nua thi len hang.
 	bang = [
-		h for h in (ds_hang().get("hang") or [])
+		h for h in (bang_hang().get("hang") or [])
 		if (h.get("loai") or "Theo chi tieu") == "Theo chi tieu"
 	]
 	bang.sort(key=lambda x: flt(x.get("chi_tieu_tu")))
 	so_thang = max([int(h.get("so_thang_xet") or 12) for h in bang] or [12])
-	ct = _chi_tieu([khach], so_thang).get(khach) or {}
+	ct = _chi_tieu([khach], so_thang, cong_ty=cong_ty).get(khach) or {}
 	tien_ky = flt(ct.get("tien"))
 	td = tien_do_hang(bang, tien_ky)
 	dat, tiep, con_thieu = td["dat"], td["tiep"], td["con_thieu"]
@@ -949,6 +996,7 @@ def ho_so(khach=None):
 		) or {}
 
 	return {
+		**({"chi_doc": 1} if cong_ty is not None else {}),
 		"khach": d,
 		"lien_he": lh,
 		"la_gop": 1 if la_khach_gop(khach) else 0,
@@ -959,7 +1007,7 @@ def ho_so(khach=None):
 			"hang_du_dieu_kien": dat,
 			"hang_tiep": tiep,
 			"con_thieu": con_thieu,
-			"diem": flt(d.get("vgb_diem")),
+			"diem": flt(d.get("vgb_diem")) if cong_ty is None else _doc_so_diem(khach, cong_ty=cong_ty)["so_du"],
 		},
 		"mua_next": {
 			"so_don": int(don.get("so_don") or 0),
@@ -1044,7 +1092,7 @@ def luu_ho_so(khach=None, dat=None):
 	if lh:
 		_luu_lien_he(khach, lh)
 	frappe.db.commit()
-	return ho_so(khach)
+	return _doc_ho_so(khach)
 
 
 def _ngay_hop_le(v):
@@ -1189,3 +1237,24 @@ def the_tren_don(khach=None, tien=0, hoa_don=None):
 		"da_tich": 1 if da_tich is not None else 0,
 		"so_du_sau": int(round(truoc_don + diem_don)),
 	}
+
+
+def _kiem_cua_chung_kh():
+	from vagabond.quyen_vao import duoc_vao, kiem_doc_o
+	if all(duoc_vao(o) is False for o in ("KH", "POS", "HTK", "CRMGOI", "CRMNHOM", "CRMDY", "QLDT")):
+		kiem_doc_o("KH", _kiem_quyen_ban)
+
+
+def _cong_ty_kh():
+	from vagabond.ban_hang import QUYEN_BAN_VA_KE_TOAN
+	if QUYEN_BAN_VA_KE_TOAN & set(frappe.get_roles()):
+		return None
+	from vagabond.ncc import _cong_ty_doc
+	return _cong_ty_doc()
+
+
+@frappe.whitelist()
+def ds_hang_kh():
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("KH", _kiem_quyen_ban)
+	return bang_hang()

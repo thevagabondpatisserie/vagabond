@@ -41,6 +41,40 @@ def chay():
         thu(bs,'_hoa_don_cua','**({"company": cong_ty} if cong_ty is not None else {})','**{}',t.bsi_lien_ket)]
 
 
+def chay_phan_hai():
+    from vagabond.khung.kiem_thu import thu_quyen_b2b2_2 as u
+    from vagabond import khach_hang as kh, tiec_web as sk, thu_ho_quay as tdw, don_quay as dg, mua_vu as mv, bao_bi as bb
+    ra=[thu(bb,'_doc_tong_ket',' and warehouse in (select name from `tabWarehouse` where company=%(ct)s)','',u.kbm_tong_ket),
+        thu(bb,'_doc_tong_ket',' and pr.company=%(ct)s','',u.kbm_tong_ket),
+        thu(bb,'lich_giao',' and po.company=%(ct)s and pr.company=%(ct)s','',u.kbm_tong_ket),
+        thu(kh,'ds_khach','kiem_doc_o("KH", _kiem_quyen_ban)','None',u.kh_cua),
+        thu(kh,'_doc_ho_so','cong_ty=cong_ty','cong_ty=None',u.kh_cua),
+        thu(kh,'_kiem_cua_chung_kh','duoc_vao(o) is False','not duoc_vao(o)',u.kh_nen),
+        thu(sk,'khach_su_kien','kiem_doc_o("KSK", _kiem_quyen_sk)','None',u.ksk_cua),
+        thu(sk,'_doc_khach_su_kien','if chi_doc and str','if False and str',u.ksk_cua),
+        thu(vd,'danh_sach_vd','cong_ty=_cong_ty_vd()','cong_ty=None',u.vd_cua),
+        thu(vd,'_doc_phieu_in','if cong_ty is None:', 'if True:',u.vd_cua),
+        thu(vd,'_doc_mon_van_don','if cong_ty is not None:\n\t\treturn','if False:\n\t\treturn',u.vd_cua),
+        thu(vd,'tai_tep_vd','if not tep:', 'if False:',u.vd_tep),
+        thu(vd,'_chi_phi_quet','if chi_doc:', 'if False:',u.cpx_cua),
+        thu(vd,'tai_tep_cpx','if not tep:', 'if False:',u.cpx_tep),
+        thu(tdw,'danh_sach_tdw','cong_ty=_cong_ty_doc_them()','cong_ty=None',u.tdw_cua),
+        thu(dg,'danh_sach','cong_ty=_cong_ty_doc_them()','cong_ty=None',u.dgq_cua),
+        thu(mv,'bang','_che_khach_kbm(kq)','None',u.kbm_cua),
+        thu(mv,'danh_sach','kiem_doc_o("KBM", _kiem_quyen)','None',u.kbm_cua)]
+    # Chỉ thử cổng quyền hiển thị, không thay cách sinh hoặc xác minh mã.
+    with u.ban_otp() as b:
+        def khong_lo_ma():
+            with u._world(['OTP'],scope=['OTP']):
+                try:got=b.otp_muc()
+                except u.frappe.ValidationError as e:raise AssertionError('Phải hiện Đang ẩn') from e
+                assert got.get('dang_an')==1
+        ra.append(thu(b,'otp_muc','if not (QUYEN_BAN_VA_KE_TOAN & set(frappe.get_roles()) and _otp_la_sep()):','if False:',khong_lo_ma))
+    return ra
+
+
 if __name__=='__main__':
-    ra=chay();print('%s/%s đột biến bắt được' % (sum(ra),len(ra)))
+    import sys
+    ra=chay_phan_hai() if '--phan-hai' in sys.argv else chay()+chay_phan_hai()
+    print('%s/%s đột biến bắt được' % (sum(ra),len(ra)))
     raise SystemExit(0 if all(ra) else 1)

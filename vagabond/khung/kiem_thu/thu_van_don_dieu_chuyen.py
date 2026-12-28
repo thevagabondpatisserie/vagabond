@@ -178,7 +178,7 @@ def _sua_tay_duoc():
 	dung("so kien khong am", "max(0, cint(so_kien))" in than)
 	js = _js("12-van-don.js")
 	dung("man hinh co nut sua", "data-va=\"suadc\"" in js)
-	dung("co ham sua", "async function vdSuaDieuChuyen(d)" in js)
+	dung("co ham sua", "async function vdSuaDieuChuyen(d" in js)
 
 
 @ca("sua tay: khong dung o xo danh sach, va tran thoi gian hai ben trung nhau")
