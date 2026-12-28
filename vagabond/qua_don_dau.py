@@ -11,11 +11,18 @@ Cách chạy, đi nhờ lượt đồng bộ đơn của mùa (mua_vu._keo_that,
   2. ghi_chu(): việc nền viết dòng "Tặng <tên quà>" vào ghi chú và ghi chú in của đơn. Vận đơn đọc hai ô
      này nên Sales và đóng gói thấy cùng một chữ. Viết xong một lần thì thôi, Sales xoá tay không bị viết lại.
   3. bo_qua_het(): trang khách bỏ câu nhắc tên quà khi đủ suất hoặc hết hạn.
+  4. cho_the() (v1161): thẻ Tạo đơn hiện dòng quà 0 đ dưới món được tặng, để Sales khỏi tự thêm quà rồi giảm giá tay.
+
+v1161 (anh Việt 28/12/2026): "Nó phải thành một món chứ. Nó cũng có giá mua vào và được hạch toán như hàng tặng mà."
+Mùa có khai Món quà trong kho thì đơn ERP được tặng có thêm MỘT dòng món quà giảm 100 phần trăm, thay dòng ghi chú; hoá đơn
+xuất kho món quà và ghi giá vốn vào Tài khoản chi phí biếu tặng (hach_toan_kho). Đơn cũ bên Pancake giữ dòng ghi chú, món quà
+vào thẳng hoá đơn (dong_hoa_don). Khách không trả thêm đồng nào ở cả hai đường.
 
 Đơn web cũng nằm trong danh sách đơn của mùa (web đẩy đơn sang nơi giữ đơn ngay lúc khách gửi), nên không
-đếm hai lần; giờ đặt của đơn web lấy giờ khách bấm gửi. Không chạm sổ cái, kho hay tiền."""
+đếm hai lần; giờ đặt của đơn web lấy giờ khách bấm gửi. Tệp này không tự ghi sổ: kho và chi phí đi cùng hoá đơn bán kế toán chốt."""
 
 import hashlib
+import json
 import re
 import time
 import unicodedata
@@ -40,6 +47,8 @@ LAN_LOI_TOI_DA = 10
 SOAT_VANG = 10
 # Pancake không có lệnh nối thêm chữ, chỉ thay cả ô ghi chú. Đơn vừa có người sửa thì chờ yên ngần này giây rồi mới viết.
 YEN = 600
+# Dòng quà trên hoá đơn: 0 đ và có dấu hàng tặng của ERPNext, hach_toan_kho đọc dấu này để ghi chi phí biếu tặng.
+DONG_TANG = {"rate": 0, "discount_percentage": 100, "is_free_item": 1}
 
 
 # ---------------------------------------------------------------- phần thuần
@@ -114,6 +123,23 @@ def than_ghi(o, giu, dong):
 	return ra
 
 
+def dong_qua(mon, ma_hang):
+	"""THUẦN. Dòng món quà gửi vào đơn: một phần, giảm 100 phần trăm nên khách trả 0 đ."""
+	return {"variation_id": mon, "quantity": 1, "discount_each_product": 100, "is_discount_percent": True, "is_bonus_product": True, "qua_cho": ma_hang}
+
+
+def than_mon(o, giu, dong, mon, ma_hang):
+	"""THUẦN. Phần cần sửa để đơn ERP có đúng một món quà (giu) hoặc không còn. Món quà đã là một dòng thì gỡ câu ghi chú
+	cũ, để đóng gói khỏi bỏ hai phần. Rỗng là đã đúng."""
+	ra, cu = than_ghi(o, False, dong), o.get("items") or []
+	co = [x for x in cu if x.get("qua_cho")]
+	if giu and not co:
+		ra["items"] = cu + [dong_qua(mon, ma_hang)]
+	elif co and not giu:
+		ra.update(items=[x for x in cu if not x.get("qua_cho")], bo_qua_mua=1)
+	return ra
+
+
 def mo_lai(dons, con_dong, vua_cap):
 	"""THUẦN. Đơn đã trả suất vì huỷ, nay có hiệu lực trở lại mà không được cấp lại suất."""
 	from vagabond.mua_vu import BO_QUA_TT
@@ -165,7 +191,7 @@ def bo_qua_het(khoi, ten_het):
 	return ra
 
 
-def loi_khai(ten_qua, ma_hang, so_don, ma_trong_mua):
+def loi_khai(ten_qua, ma_hang, so_don, ma_trong_mua, mon=""):
 	"""THUẦN. Câu lỗi khi khai quà thiếu, rỗng là được."""
 	if not _gon(ten_qua):
 		return ""
@@ -175,7 +201,21 @@ def loi_khai(ten_qua, ma_hang, so_don, ma_trong_mua):
 		return "Quà cho đơn đầu tiên: mã %s chưa có trong bảng sản phẩm của mùa này." % ma_hang
 	if cint(so_don) <= 0:
 		return "Quà cho đơn đầu tiên: điền Số đơn được tặng, lớn hơn 0. Muốn ngừng tặng thì xoá Tên quà."
+	if mon and mon == ma_hang:
+		return "Quà cho đơn đầu tiên: Món quà trong kho phải khác Bánh được tặng quà."
 	return ""
+
+
+def dong_the(mua, giu, bay_gio, co_suat=False):
+	"""THUẦN. Dòng quà trên thẻ Tạo đơn của một mùa, None là không hiện.
+	mua: {ten, ma_hang, so_don, han}; giu: số suất đang giữ; co_suat: đơn đang sửa đã giữ suất, quà hết vẫn là của đơn này."""
+	ten = _gon(mua.get("ten"))
+	if not ten or not mua.get("ma_hang"):
+		return None
+	if not co_suat and not con_qua(mua.get("so_don"), giu, mua.get("han"), bay_gio):
+		return None
+	return {"ma_hang": mua["ma_hang"], "ten": ten[:1].upper() + ten[1:], "dong": dong_ghi(ten), "con": max(0, cint(mua.get("so_don")) - cint(giu)),
+		"co_suat": 1 if co_suat else 0, "mon": mua.get("mon") or "", "ten_mon": mua.get("ten_mon") or "", "anh": mua.get("anh") or ""}
 
 
 # ---------------------------------------------------------------- phần chạm hệ
@@ -308,13 +348,14 @@ def _viet(p, than):
 		raise ValueError("Ghi đơn %s chưa được (HTTP %s)." % (p, r.status_code))
 
 
-def _sua_ghi_chu(p, o, giu, dong):
+def _sua_ghi_chu(p, o, giu, dong, mon="", ma_hang=""):
 	"""Đưa hai ô ghi chú về đúng. Trả False là đơn đang có người sửa, để lượt sau.
 
 	Đơn ERP: đọc và ghi trong một lần khoá, không mất chữ của ai. Đơn Pancake: API chỉ thay cả ô, không khoá
 	được, nên chờ đơn yên, đọc sát lúc ghi, ghi xong đọc lại; bị ghi đè mất dòng quà thì lượt sau làm lại."""
 	if cua_don.la_ma(p):
-		cua_don.sua(p, lambda moi: than_ghi(moi, giu, dong))
+		# Gỡ thì gỡ cả hai kiểu: mùa có thể vừa khai hoặc vừa bỏ Món quà trong kho.
+		cua_don.sua(p, lambda moi: than_mon(moi, giu, dong, mon, ma_hang) if mon or not giu else than_ghi(moi, giu, dong))
 		return True
 	than = than_ghi(o, giu, dong)
 	if not than:
@@ -328,7 +369,7 @@ def _sua_ghi_chu(p, o, giu, dong):
 	return True
 
 
-def _mot_don(d, dong, ma_hang):
+def _mot_don(d, dong, ma_hang, mon=""):
 	"""Viết hoặc gỡ dòng quà của một suất. Đọc bản mới nhất rồi mới sửa để giữ chữ Sales vừa gõ."""
 	from vagabond.mua_vu import BO_QUA_TT
 
@@ -342,7 +383,7 @@ def _mot_don(d, dong, ma_hang):
 	if not giu and cint(o.get("status")) in BO_QUA_TT:
 		d.db_set("ghi_chu", CON_DONG)
 		return
-	if _sua_ghi_chu(d.pancake_id, o, giu, dong):
+	if _sua_ghi_chu(d.pancake_id, o, giu, dong, mon, ma_hang):
 		d.db_set({"ghi_chu": DA_GHI if giu else DA_GO, "lan_loi": 0})
 
 
@@ -370,7 +411,7 @@ def ghi_chu(mua, vang=None):
 	from vagabond import pancake_nhip
 	from vagabond.lib import giau_khoa
 
-	c = frappe.db.get_value(MUA, mua, ["qua_ten", "qua_ma_hang"], as_dict=True)
+	c = frappe.db.get_value(MUA, mua, ["qua_ten", "qua_ma_hang", "qua_mon"], as_dict=True)
 	if not c or not _gon(c.qua_ten) or not c.qua_ma_hang or pancake_nhip.con_nghi():
 		return
 	het = time.monotonic() + GIAY
@@ -389,7 +430,7 @@ def ghi_chu(mua, vang=None):
 		try:
 			d = frappe.get_doc(DT, ten, for_update=True)
 			if d.ghi_chu in (CHO_GHI, CHO_GO):
-				_mot_don(d, dong_ghi(c.qua_ten), c.qua_ma_hang)
+				_mot_don(d, dong_ghi(c.qua_ten), c.qua_ma_hang, c.qua_mon or "")
 			frappe.db.commit()
 		except Exception:
 			frappe.db.rollback()
@@ -409,6 +450,53 @@ def tinh_trang(doc):
 	return {"ten": _gon(doc.qua_ten), "so": cint(doc.qua_so_don), "da": da, "truoc_ngay": str(doc.get("qua_truoc_ngay") or ""),
 		"con": 1 if con_qua(doc.qua_so_don, da, han, time.time()) else 0,
 		"loi": frappe.db.count(DT, {"mua": doc.name, "trang_thai": GIU, "ghi_chu": CHO_GHI, "lan_loi": [">=", LAN_LOI_TOI_DA]})}
+
+
+def cho_the(don=None, cac_mua=None):
+	"""Dòng quà cho thẻ Tạo đơn. don: mã đơn đang sửa. Hỏng thì thẻ không có dòng quà, vẫn lên đơn được."""
+	try:
+		# Cùng tập mùa với lượt đồng bộ đơn: mùa thôi đồng bộ thì không ai chia suất nữa.
+		loc = {"qua_ten": ["is", "set"], "qua_ma_hang": ["is", "set"], "tinh_trang": ["!=", "Da dong"]}
+		if cac_mua is not None:
+			loc["name"] = ["in", cac_mua]
+		ra = []
+		for m in frappe.get_all(MUA, filters=loc, fields=["name", "qua_ten", "qua_ma_hang", "qua_mon", "qua_so_don", "qua_truoc_ngay"], limit_page_length=0):
+			giu = _dang_giu(m.name)
+			i = frappe.db.get_value("Item", m.qua_mon, ["item_name", "image"], as_dict=True) if m.qua_mon else None
+			o = dong_the({"ten": m.qua_ten, "ma_hang": m.qua_ma_hang, "so_don": m.qua_so_don, "han": _han(m.qua_truoc_ngay),
+				"mon": m.qua_mon if i else "", "ten_mon": (i or {}).get("item_name"), "anh": (i or {}).get("image")},
+				len(giu), time.time(), bool(don) and str(don) in giu)
+			if o:
+				ra.append(o)
+		return ra
+	except Exception:
+		frappe.log_error(title="Vagabond: thẻ Tạo đơn không đọc được suất quà", message=frappe.get_traceback())
+		return []
+
+
+def dong_hoa_don(o):
+	"""Dòng món quà cho hoá đơn và đơn đặt trước của đơn CŨ bên Pancake đang giữ suất. Đơn ERP đã có sẵn dòng này trong đơn."""
+	pid = str((o or {}).get("id") or "").strip()
+	if not pid or (o or {}).get("so_don_erp"):
+		return []
+	ra = []
+	for r in frappe.db.sql("select m.qua_mon, m.qua_ma_hang, i.standard_rate from `tab%s` s join `tab%s` m on m.name = s.mua "
+		"join `tabItem` i on i.name = m.qua_mon where s.pancake_id = %%s and s.trang_thai = %%s" % (DT, MUA), (pid, GIU), as_dict=True):
+		# Suất trả lại ở lượt đồng bộ kế tiếp: đơn vừa bỏ hộp thì không kèm quà.
+		if co_qua(o, r.qua_ma_hang):
+			ra.append(dict(DONG_TANG, item_code=r.qua_mon, qty=1, price_list_rate=r.standard_rate or 0))
+	return ra
+
+
+def mon_theo_don(cac_ma):
+	"""{mã đơn: [món quà máy đã thêm]} của các đơn ERP. Thẻ Tạo đơn lưu bản riêng không có dòng này, nên bảng xem đơn
+	trong Chat và trang đơn của khách đọc thêm ở đây."""
+	ma = [m for m in cac_ma or [] if cua_don.la_ma(m)]
+	ra = {}
+	for ten, du_lieu in (frappe.db.sql("select name, du_lieu from `tab%s` where name in %%s and du_lieu like %%s" % cua_don.DT, (ma, "%qua_cho%")) if ma else ()):
+		ra[ten] = [{"ten": x["variation_info"]["name"], "sl": cint(x["quantity"]), "anh": (x["variation_info"].get("images") or [""])[0], "gia": 0, "qua": 1}
+			for x in json.loads(du_lieu or "{}").get("items") or [] if x.get("qua_cho")]
+	return ra
 
 
 def ten_qua_het(cac_mua=None):

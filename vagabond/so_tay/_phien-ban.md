@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1161
+- Lên đơn hộp Tết: khăn tặng máy tự thêm
+- Hộp quà Tết trên web: tên hộp và quà cho đơn đầu tiên
+Mới: Đơn hộp Tết được tặng khăn có thêm một món khăn 0 đ, máy tự đếm 150 suất và tự thêm vào đơn. Ghi sổ thì trừ kho khăn, giá mua vào chi phí biếu tặng. | Lên đơn hộp Tết: khăn tặng máy tự thêm
+Việc Sales / Quầy: Lên đơn hộp Tết chỉ chọn hộp, không thêm món khăn, không giảm giá tay. Lỡ thêm thì bấm Bỏ ra. | Lên đơn hộp Tết: khăn tặng máy tự thêm
+Việc Kế toán / Thu mua: Hoá đơn có hộp Tết sẽ có dòng khăn 0 đ, giữ nguyên dòng này khi ghi sổ. | Lên đơn hộp Tết: khăn tặng máy tự thêm
+
 ## v1142
 - Madeleine là ô Chat tư vấn khách, tên mới
 Mới: Ô Chat tư vấn khách có tên mới là Madeleine, dòng nhỏ bên dưới vẫn ghi Chat tư vấn khách. Cách dùng và link giữ nguyên. | Madeleine là ô Chat tư vấn khách, tên mới

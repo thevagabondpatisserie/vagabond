@@ -20,6 +20,7 @@ from vagabond import diem_don
 from vagabond import hop_thu_don as D
 from vagabond import hop_thu_khach as hop_thu
 from vagabond import hop_thu_thuan as t
+from vagabond import qua_don_dau
 from vagabond import sua_don_thuan as S
 
 DT = D.DT
@@ -215,6 +216,7 @@ def mo_sua_don(ma=None):
 	kq["tong"] = diem_don.tong_sua(d.don_pancake, kq["p"])
 	kq["ma"] = ""
 	kq["trang_thai"] = "Nháp"
+	kq["qua_mua"] = qua_don_dau.cho_the(d.don_pancake)
 	kq["sua"] = {"ma": d.name, "ma_don": d.ma_don, "nguon": n, "tong_cu": int(d.tong or 0), "phien_ban": _phien_ban(d.modified),
 		"giu_giam": 1 if n == "ERP" else 0, "trong_erp": 1 if n == "ERP" or cua_don.la_ma(d.don_pancake) else 0}
 	return kq

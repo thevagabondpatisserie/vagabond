@@ -2236,12 +2236,13 @@ Từ khoá: hộp tết, eau de mùi, hộp bánh dứa, khăn bandana, tặng k
 **Khai quà cho đơn đầu tiên**
 1. Mở bản ghi mùa, mục [[Quà cho đơn đầu tiên]].
 2. Điền [[Tên quà]] đúng chữ đang đăng trên web, chọn [[Bánh được tặng quà]].
-3. Điền [[Số đơn được tặng]] và [[Đặt trước ngày]]. Ghi 30/12 thì đơn đặt tới hết ngày 29/12 được tặng.
+3. Chọn [[Món quà trong kho]] để máy thêm món đó vào đơn. Để trống thì máy chỉ ghi chú.
+4. Điền [[Số đơn được tặng]] và [[Đặt trước ngày]]. Ghi 30/12 thì đơn đặt tới hết ngày 29/12 được tặng.
 
 **Máy tự làm**
 - Đếm chung đơn web và đơn Sales lên theo giờ đặt, tính cả đơn đã có, bỏ đơn huỷ.
-- Đơn được tặng có dòng Tặng khăn bandana ở ghi chú và ghi chú in. Sales đừng gõ thêm.
-- Đơn Pancake vừa sửa thì máy chờ 10 phút yên rồi mới ghi. Đơn huỷ mở lại khi đã hết suất thì máy gỡ dòng này.
+- Đơn ERP được tặng có thêm một món khăn 0 đ. Đơn cũ bên Pancake có dòng Tặng khăn bandana ở ghi chú.
+- Đơn huỷ mở lại khi đã hết suất thì máy gỡ khăn.
 - Đơn huỷ hoặc bỏ hộp thì suất sang đơn đặt sớm nhất còn chờ.
 - Đủ số đơn hoặc hết hạn thì web tự bỏ câu nhắc quà, trong vài phút.
 - Đầu màn Kiểm bánh theo mùa hiện số đơn đã tặng.
@@ -2250,6 +2251,26 @@ Từ khoá: hộp tết, eau de mùi, hộp bánh dứa, khăn bandana, tặng k
 - Đổi tên hộp ở ô [[Nhóm trên web]]. Link cũ vẫn mở đúng hộp.
 - Hộp muốn nhận theo thứ như Panettone thì chọn loại Panettone. Web vẫn gọi đúng tên hộp.
 - Bánh mùa trước hệ thống tự kéo vào bảng không lên web cho tới khi nhập Bếp làm, Nhà in giao, Nhóm hoặc Loại Panettone, Bûche.
+
+## Lên đơn hộp Tết: khăn tặng máy tự thêm
+Từ khoá: khăn tặng, khăn bandana, khăn badana, lên đơn hộp tết, giảm giá khăn, quà tặng kèm, 150 suất, combo tết
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Tạo đơn, Sửa đơn | Thêm món |
+| Kế toán | Hoá đơn bán | Chỉ xem |
+
+**Sales**
+1. Ở mục Món, thêm Hộp bánh Tết. Dưới hộp tự hiện món khăn, Quà tặng 0 đ, và số suất còn lại.
+2. Không thêm món khăn, không giảm giá tay. Lỡ thêm rồi thì bấm Bỏ ra.
+3. Tạo đơn xong vài phút, khăn nằm trong đơn như một món. Mỗi đơn một khăn, dù mua mấy hộp.
+4. Khách mua thêm khăn ngoài phần tặng thì giữ dòng khăn có tính tiền.
+
+Hết suất hoặc hết hạn thì món quà không hiện nữa. Bỏ hộp khỏi đơn thì khăn tự bỏ theo.
+
+**Kế toán**
+- Khăn nằm trên hoá đơn bán với giá 0 đ. Ghi sổ thì kho trừ khăn, giá mua vào Tài khoản chi phí biếu tặng trong Cài đặt.
+- Chưa khai tài khoản này thì giá khăn vào 632 như món bán.
 
 ## Bánh mùa Giáng sinh trên web: sốt chấm và lịch nhận
 Từ khoá: sốt chấm, sốt panettone, sốt trứng muối, pastry cream, 2 hũ, lịch nhận panettone, thứ 2 4 6, đặt trước 3 ngày, bûche đặt trước 2 ngày, cài đặt mùa vụ

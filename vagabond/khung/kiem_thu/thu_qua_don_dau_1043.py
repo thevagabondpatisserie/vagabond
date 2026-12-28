@@ -17,6 +17,7 @@ from vagabond import google_merchant as gm  # noqa: E402
 from vagabond import in_san_web as isw  # noqa: E402
 from vagabond import mua_vu_web as w  # noqa: E402
 from vagabond import qua_don_dau as q  # noqa: E402
+from vagabond import so_don_erp_thuan as S  # noqa: E402
 
 MA = "BASS-THU-1"
 MOC = 1798563600  # 30/12/2026 00:00 giờ Việt Nam
@@ -173,10 +174,10 @@ def _():
 	with patch.object(f, "get_doc", lambda dt, ten, for_update=False: moi if for_update else cu, create=True), \
 			patch.object(f, "get_all", lambda *a, **k: ["S"], create=True), patch.object(f.db, "sql", lambda *a, **k: [("S",)], create=True), \
 			patch.object(f.db, "commit", lambda: None, create=True), patch.object(f.db, "rollback", lambda: None, create=True), \
-			patch.object(f.db, "get_value", lambda dt, ten, cot, **k: "S" if cot == "name" else types.SimpleNamespace(qua_ten="khăn", qua_ma_hang=MA), create=True), \
+			patch.object(f.db, "get_value", lambda dt, ten, cot, **k: "S" if cot == "name" else types.SimpleNamespace(qua_ten="khăn", qua_ma_hang=MA, qua_mon=""), create=True), \
 			patch.dict(sys.modules, {"vagabond.pancake_nhip": types.SimpleNamespace(con_nghi=lambda: False)}), \
 			patch.object(sys.modules["vagabond"], "pancake_nhip", types.SimpleNamespace(con_nghi=lambda: False), create=True), \
-			patch.object(q, "_mot_don", lambda d, dong, hang: lam.append((d.trang_thai, d.ghi_chu))):
+			patch.object(q, "_mot_don", lambda d, dong, hang, mon: lam.append((d.trang_thai, d.ghi_chu))):
 		q.ghi_chu("M")
 		la("việc nền thấy bản mới", lam, [(q.GIU, q.CHO_GHI)])
 		dung("mọi chỗ đọc dòng suất đều có khoá", q._lay("M", "P") is moi)
@@ -234,6 +235,28 @@ def _():
 	dung("số 0", "lớn hơn 0" in q.loi_khai("khăn", MA, 0, [MA]))
 
 
+@ca("v1161 thẻ Tạo đơn: còn suất và còn hạn thì có dòng quà kèm số còn lại; hết suất hoặc hết hạn thì ẩn, trừ đơn đang sửa đã giữ suất")
+def _():
+	mua = {"ten": " khăn  bandana ", "ma_hang": MA, "so_don": 150, "han": MOC}
+	la("còn", q.dong_the(mua, 20, MOC - 1), {"ma_hang": MA, "ten": "Khăn bandana", "dong": "Tặng khăn bandana", "con": 130, "co_suat": 0, "mon": "", "ten_mon": "", "anh": ""})
+	la("hết suất, hết hạn, không khai", [q.dong_the(mua, 150, MOC - 1), q.dong_the(mua, 1, MOC), q.dong_the(dict(mua, ten=""), 1, 1), q.dong_the(dict(mua, ma_hang=""), 1, 1)], [None] * 4)
+	r = q.dong_the(mua, 151, MOC, True)
+	la("đơn đang sửa đã giữ suất", (r["con"], r["co_suat"]), (0, 1))
+	la("không khai hạn", q.dong_the(dict(mua, han=None), 0, MOC * 2)["con"], 150)
+
+
+@ca("v1161 thẻ Tạo đơn: đọc suất hỏng thì vẫn mở được thẻ, chỉ thiếu dòng quà và có ghi lỗi")
+def _():
+	ghi = []
+
+	def hong(*a, **k):
+		raise RuntimeError("hỏng")
+
+	gia = types.SimpleNamespace(get_all=hong, log_error=lambda **k: ghi.append(k["title"]), get_traceback=lambda: "x")
+	with patch.object(q, "frappe", gia):
+		la("rỗng", (q.cho_the("VGB-THU"), len(ghi)), ([], 1))
+
+
 @ca("v1043 đổi tên thẻ: link cũ /in-season/eau-de-mui vẫn mở đúng hộp ở trang in sẵn và trang Google; link mơ hồ thì không đoán")
 def _():
 	moi = w.duong_dan_nhom('Hộp bánh dứa Tết 2027 "Eau de Mùi"')
@@ -246,3 +269,41 @@ def _():
 	d = {"co": 1, "ten_mua": "Tết", "luat": {}, "mon": [], "nhom": [{"khoa": moi, "ten": "Hộp Thử", "sizes": [{"ma": "H1", "gia": 5, "con": 3, "het": 0}]}]}
 	dung("trang in sẵn", "Hộp Thử" in isw.html_mua_chi_tiet(d, {"nhan": {}}, "eau-de-mui"))
 	la("trang in sẵn, link lạ", isw.html_mua_chi_tiet(d, {"nhan": {}}, "khong-co"), "")
+
+
+def _don_erp(*them):
+	sp = {MA: {"ten": "Hộp Giả", "gia": 500000}, "KHAN": {"ten": "Khăn Giả", "gia": 60000}, "BANH": {"ten": "Bánh Giả", "gia": 100000}}
+	return S.ap_than({}, {"items": [{"variation_id": MA, "quantity": 2}] + list(them), "note": "cổng trước"}, sp, {}), sp
+
+
+@ca("v1161 khăn là một món: thêm đúng một dòng giảm 100 phần trăm, khách không trả thêm đồng nào, chạy lại không thêm; gỡ thì về như cũ")
+def _():
+	o, sp = _don_erp({"variation_id": "BANH", "quantity": 1})
+	cu = dict(o, note="cổng trước\nTặng khăn", note_print="Tặng khăn")
+	p = S.ap_than(cu, q.than_mon(cu, True, "Tặng khăn", "KHAN", MA), sp, {})
+	la("dòng quà", [(x["variation_id"], x["quantity"], x["total_discount"], x["is_bonus_product"], x["qua_cho"]) for x in p["items"][2:]], [("KHAN", 1, 60000, True, MA)])
+	la("khách phải trả không đổi", (p["total_price_after_sub_discount"], p["con_thu"]), (o["total_price_after_sub_discount"], o["con_thu"]))
+	la("thay dòng ghi chú cũ", (p["note"], p["note_print"]), ("cổng trước", ""))
+	la("chạy lại", q.than_mon(p, True, "Tặng khăn", "KHAN", MA), {})
+	g = S.ap_than(p, q.than_mon(p, False, "Tặng khăn", "KHAN", MA), sp, {})
+	la("gỡ", ([x["variation_id"] for x in g["items"]], g["total_price"]), ([MA, "BANH"], o["total_price"]))
+	la("gỡ lần nữa", q.than_mon(g, False, "Tặng khăn", "KHAN", MA), {})
+
+
+@ca("v1161 Sales sửa đơn: màn không gửi lại, gửi đổi số hay gửi trùng thì khăn vẫn đúng một phần; khăn khách mua thêm vẫn tính tiền; bỏ hộp thì bỏ khăn")
+def _():
+	o, sp = _don_erp()
+	p = S.ap_than(o, q.than_mon(o, True, "Tặng khăn", "KHAN", MA), sp, {})
+	xem = lambda items: [(x["variation_id"], x["quantity"], x["total_discount"]) for x in S.ap_than(p, {"items": items}, sp, {})["items"]]  # noqa: E731
+	hop, qua = {"variation_id": MA, "quantity": 3}, {"variation_id": "KHAN", "quantity": 4, "is_bonus_product": True, "discount_each_product": 100, "is_discount_percent": True}
+	la("thẻ không biết có khăn", xem([hop]), [(MA, 3, 0), ("KHAN", 1, 60000)])
+	la("gửi lại đổi số", xem([hop, qua]), [(MA, 3, 0), ("KHAN", 1, 60000)])
+	la("khách mua thêm", xem([hop, {"variation_id": "KHAN", "quantity": 2}]), [(MA, 3, 0), ("KHAN", 2, 0), ("KHAN", 1, 60000)])
+	la("bỏ hộp", xem([{"variation_id": "BANH", "quantity": 1}, qua]), [("BANH", 1, 0)])
+	la("đơn không có quà không đổi", S.giu_qua_mua([qua], o["items"]), [qua])
+
+
+@ca("v1161 khai món quà: trùng bánh được tặng thì báo")
+def _():
+	dung("trùng", "phải khác" in q.loi_khai("khăn", MA, 5, [MA], MA))
+	la("đúng, để trống", (q.loi_khai("khăn", MA, 5, [MA], "KHAN"), q.loi_khai("khăn", MA, 5, [MA])), ("", ""))

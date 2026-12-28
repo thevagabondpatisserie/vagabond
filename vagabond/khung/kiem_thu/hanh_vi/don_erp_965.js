@@ -151,6 +151,26 @@ var CA = {
     await a.bam('[data-diania="0"]'); bang('không', await mon(), [['M1', 1]]);
     bang('giữ dòng cũ', sao(a.g.htkDatDiaNia(DN, [{ dong: 'x', ma: 'D', sl: 2 }], 6)).map(function (m) { return [m.dong || '', m.ma, m.sl]; }), [['x', 'D', 6], ['', 'N', 6]]);
   },
+  'v1161 quà cho đơn đầu tiên: có hộp thì tự hiện món quà 0 đ, nháp không kèm dòng này; lỡ thêm món quà tính tiền thì có nút bỏ đúng dòng đó': async function () {
+    var may = mayChu(), a = appMoi(may), Q = [{ ma_hang: 'HOP', ten: 'Khăn giả', dong: 'Tặng khăn giả', con: 130, co_suat: 0, mon: 'KHAN', ten_mon: 'Khăn Kho Giả', anh: '' }];
+    may.nhap = the({ qua_mua: Q });
+    may.api = (function (cu) { return async function (m, x) { var r = await cu(m, x); if (may.nhap) may.nhap.qua_mua = Q; return r; }; })(may.api);
+    await a.ds(); a.g.go(function () { return a.g.scrTaoDonNgoai(''); }); await nghi();
+    var them = async function (m) { a.g.htkSheetTim = function (x) { a.tim = x; }; await a.bam('[data-themmon]'); a.tim.chon(m); await nghi(); };
+    var mon = async function () { await a.tua(); var l = may.da('luu_nhap'); return JSON.parse(l[l.length - 1].du_lieu).mon.map(function (m) { return [m.ma, m.sl]; }); };
+    await them({ ma: 'M1', ten: 'Bánh Giả', gia: 100000 }); bang('món khác không có quà', !!a.q('[data-quamua]'), false);
+    await them({ ma: 'HOP', ten: 'Hộp Giả', gia: 500000 });
+    bang('dòng quà', ['Khăn Kho Giả', 'Quà tặng, 0 đ', 'Máy tự thêm vào đơn', 'Còn 130 suất'].map(function (x) { return a.chu().indexOf(x) >= 0; }), [true, true, true, true]);
+    bang('không thêm dòng món, không có nút bỏ', [await mon(), !!a.q('[data-boqua]')], [[['M1', 1], ['HOP', 1]], false]);
+    await them({ ma: 'KHAN', ten: 'Khăn Mẫu Khác Tên', gia: 60000 });
+    bang('nhắc đang tính tiền', a.chu().indexOf('Đơn đang tính tiền Khăn Mẫu Khác Tên') >= 0, true);
+    await a.bam('[data-boqua]'); bang('bỏ đúng dòng khăn', [await mon(), !!a.q('[data-boqua]'), !!a.q('[data-quamua]')], [[['M1', 1], ['HOP', 1]], false, true]);
+    bang('dòng quà tặng sẵn, món 0 đ, chính hộp và món khác loại không bị nhắc', a.g.htkMonQua({ ma_hang: 'HOP', ten: 'Hộp quà' }, [{ ma: 'HOP', ten: 'Hộp Giả', gia: 5 }, { ma: 'A', ten: 'Hộp A', gia: 0 }, { ma: 'B', ten: 'Hộp B', gia: 5, qua: 1 }, { ma: 'C', ten: 'Bánh hộp', gia: 5 }]), -1);
+    bang('đơn đang sửa đã giữ suất', a.g.htkQuaMua([Object.assign({}, Q[0], { co_suat: 1, con: 0 })], [{ ma: 'HOP', sl: 1 }]).indexOf('Đơn này đã giữ một suất.') >= 0, true);
+    bang('khăn khác không phải món quà', a.g.htkMonQua(Q[0], [{ ma: 'K2', ten: 'Khăn khác', gia: 5 }]), -1);
+    bang('đơn đã có món quà thì không hiện lần hai', a.g.htkQuaMua(Q, [{ ma: 'HOP', sl: 1 }, { ma: 'KHAN', sl: 1, qua: 1, qua_may: 1, gia: 60000 }]), '');
+    bang('thẻ bản cũ không có ô quà', a.g.htkQuaMua(undefined, [{ ma: 'HOP', sl: 1 }]), '');
+  },
   'đơn vừa khoá: chỉ báo lý do, không hiện thẻ trống để lên nhầm đơn mới': async function () {
     var may = mayChu(), a = appMoi(may); may.khoa = 1;
     await a.ds(); a.g.go(function () { return a.g.scrTaoDonNgoai('VGBW'); }); await nghi();

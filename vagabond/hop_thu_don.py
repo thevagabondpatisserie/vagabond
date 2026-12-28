@@ -324,7 +324,7 @@ def _dem_nhap_sang(ht, cac_ht):
 
 
 def _the_tao_don(ht):
-	from vagabond import cong_ty_khach, gop_kenh, pickup, tang_qua_don, ten_goi
+	from vagabond import cong_ty_khach, gop_kenh, pickup, qua_don_dau, tang_qua_don, ten_goi
 
 	h = _ht(ht, ["name", "kenh", "khach", "sdt", "ten_hien", "ten_kenh_khach", "nguon_qc", "sales", "anh_dai_dien", "ma_khach_kenh"])
 	if ht and not h:
@@ -390,6 +390,8 @@ def _the_tao_don(ht):
 		# v777: phiên bản nháp để hai máy cùng sửa không đè nhau; phần tự điền sau tin khách.
 		"phien_ban": _phien_ban(nhap[0].modified) if nhap else "", "tu_dien": _tu_dien(ht) if ht else {},
 		"dia_nia": _dia_nia(),
+		# v1161: quà cho đơn đặt đầu tiên của mùa (khăn hộp Tết): máy tự ghi vào đơn, thẻ chỉ cho Sales thấy.
+		"qua_mua": qua_don_dau.cho_the(),
 		# v1082: tên gợi ý kèm Anh, Chị; xung rỗng thì thẻ hiện hai nút Anh, Chị.
 		"goi": goi,
 	}
@@ -593,13 +595,18 @@ def _ve_cac_don(ds):
 	for x in ds:
 		x["_p"] = _du_lieu(x)
 	tien = tien_cac_don(ds)
-	ten = _ten_cua_hang()
+	from vagabond import qua_don_dau
+
+	ten, qua = _ten_cua_hang(), qua_don_dau.mon_theo_don([x.get("ma_don") for x in ds])
 	ra = []
 	for x in ds:
 		x["xn_dang"] = _xn_dang(x)
 		tt = dict(tien.get(x.name) or {})
 		tt.pop("yc_khop", None)
-		ra.append(t.ve_don(x, x.pop("_p", {}), tt, ten))
+		o = t.ve_don(x, x.pop("_p", {}), tt, ten)
+		if qua.get(x.get("ma_don")):
+			o["mon"] = list(o.get("mon") or []) + qua[x["ma_don"]]
+		ra.append(o)
 	return ra
 
 

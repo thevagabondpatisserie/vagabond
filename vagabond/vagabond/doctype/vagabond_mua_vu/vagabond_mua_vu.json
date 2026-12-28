@@ -38,6 +38,7 @@
   "sec_qua",
   "qua_ten",
   "qua_ma_hang",
+  "qua_mon",
   "cb_qua",
   "qua_so_don",
   "qua_truoc_ngay",
@@ -237,7 +238,7 @@
    "fieldname": "sec_qua",
    "fieldtype": "Section Break",
    "label": "Quà cho đơn đầu tiên",
-   "description": "Máy đếm đơn theo giờ đặt, gồm đơn web và đơn Sales lên, bỏ đơn huỷ. Đơn được tặng có dòng Tặng và tên quà trong ghi chú. Đủ số đơn hoặc hết hạn thì web tự bỏ câu nhắc quà."
+   "description": "Máy đếm đơn theo giờ đặt, gồm đơn web và đơn Sales lên, bỏ đơn huỷ. Đơn được tặng có thêm món quà 0 đ. Đủ số đơn hoặc hết hạn thì web tự bỏ câu nhắc quà."
   },
   {
    "fieldname": "qua_ten",
@@ -251,6 +252,13 @@
    "label": "Bánh được tặng quà",
    "options": "Item",
    "description": "Đơn có mã này thì được tính. Mã phải có trong bảng sản phẩm của mùa."
+  },
+  {
+   "fieldname": "qua_mon",
+   "fieldtype": "Link",
+   "label": "Món quà trong kho",
+   "options": "Item",
+   "description": "Chọn thì máy thêm món này vào đơn được tặng, một phần, giá 0 đ, xuất kho và ghi chi phí biếu tặng khi ghi sổ hoá đơn. Để trống thì máy chỉ ghi dòng Tặng vào ghi chú."
   },
   {
    "fieldname": "cb_qua",
@@ -317,7 +325,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-28 10:00:00.000000",
+ "modified": "2026-12-28 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Mua Vu",

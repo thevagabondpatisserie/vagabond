@@ -84,7 +84,8 @@ def ra_man(o, giao_vn, ds_ch):
 		"ngay": giao_vn.strftime("%Y-%m-%d") if giao_vn else "", "khung_gio": khung_cua(o, giao_vn),
 		"mon": [{"dong": x.get("id"), "ma": x["variation_id"], "ten": x["variation_info"]["name"], "sl": x["quantity"],
 			"gia": x["variation_info"]["retail_price"], "giam": x.get("total_discount") or 0,
-			"anh": (x["variation_info"].get("images") or [""])[0], "qua": 1 if x.get("is_bonus_product") else 0} for x in o.get("items") or []],
+			"anh": (x["variation_info"].get("images") or [""])[0], "qua": 1 if x.get("is_bonus_product") else 0,
+			"qua_may": 1 if x.get("qua_cho") else 0} for x in o.get("items") or []],
 		"phi_giao": int(S.so(o.get("shipping_fee"))), "giam": int(S.so(o.get("total_discount"))), "loi_chuc": o.get("note_print") or "", "ghi_chu": ghi_chu,
 		"the": [x for x in THE_CHON if x in the], "hd": 1 if hd.get("company_tax_id") or hd.get("company_name") else 0, "mst": hd.get("company_tax_id") or "",
 		"ten_cty": hd.get("company_name") or "", "dia_chi_cty": hd.get("company_address") or "", "email_hd": hd.get("company_email") or ""}

@@ -485,3 +485,10 @@
 - Mỗi đơn mỗi loại tin một lần, dùng chung khoá với các nút. Đơn Tạm, đơn đã huỷ, xe chở bánh ra quầy thì không gửi.
 - Ca chốt `thu_tin_giao_tu_gui_1136` (khung và bench).
 - Đơn web chỉ có số điện thoại nên gửi tin Zalo theo mẫu, chỉ cho số người đặt; đơn Pancake thì không (anh Việt chọn trên thẻ 28/12/2026 11:35, v1141). Ca chốt `thu_tin_giao_web_1141`.
+
+## Quà cho đơn đặt đầu tiên là một món trong đơn (anh Việt 28/12/2026 17:02 và 17:07, v1161)
+- Nguyên văn: "máy sẽ tự đếm rồi tự cộng, chứ nghĩ sao làm tay thế này", "Nó phải thành một món chứ. Nó cũng có giá mua vào và được hạch toán như hàng tặng mà. Em phải làm nó thành một cái combo thì phải. Và máy tự đếm chỉ cho 150 combo."
+- Máy giữ suất rồi thêm một dòng món quà giảm 100 phần trăm vào đơn ERP; Sales không thêm món, không giảm tay. Không tạo mã combo riêng: combo rã giá sẽ chia tiền hộp sang khăn, và Sales, web phải chọn đúng mã.
+- Đếm theo đơn: mỗi đơn một phần, không theo số hộp.
+- Ghi sổ hoá đơn: trừ kho món quà, giá mua vào Tài khoản chi phí biếu tặng trong Cài đặt, cùng ô với đơn Hàng tặng. Món bán vẫn vào 632.
+- Ca chốt `thu_qua_don_dau_1043` (khung và bench).

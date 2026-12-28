@@ -34,12 +34,12 @@ class VagabondMuaVu(Document):
 		giu_du_ban(self)
 
 		# v1043: khai quà thiếu thì báo ngay lúc sửa; lượt đồng bộ tự lưu không bị chặn vì ô cũ.
-		if any(self.has_value_changed(o) for o in ("qua_ten", "qua_ma_hang", "qua_so_don")):
+		if any(self.has_value_changed(o) for o in ("qua_ten", "qua_ma_hang", "qua_so_don", "qua_mon")):
 			import frappe
 
 			from vagabond import qua_don_dau
 
-			thieu = qua_don_dau.loi_khai(self.qua_ten, self.qua_ma_hang, self.qua_so_don, [d.ma_hang for d in self.dong])
+			thieu = qua_don_dau.loi_khai(self.qua_ten, self.qua_ma_hang, self.qua_so_don, [d.ma_hang for d in self.dong], self.get("qua_mon"))
 			if thieu:
 				frappe.throw(thieu)
 

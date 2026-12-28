@@ -163,7 +163,7 @@ def _tong(o):
 
 def mo_the(ma):
 	"""Thẻ Tạo đơn ở chế độ Sửa đơn cho đơn không lên từ thẻ (web, đơn tặng)."""
-	from vagabond import nhap_khach
+	from vagabond import nhap_khach, qua_don_dau
 
 	_kiem_ghi()
 	r, o = _doc(ma)
@@ -175,7 +175,7 @@ def mo_the(ma):
 	# Cửa hàng đã đóng không cho chọn mới, trừ khi đơn đang nằm ở đó.
 	ch = kq["cua_hang"] + [{"ma": c["ma"], "ten": c.get("ten") or c["ma"], "ngan": c.get("ten_ngan") or c.get("ngan") or "", "dia_chi": c.get("dia_chi") or ""}
 		for c in _ds_ch() if c["ma"] == m["cua_hang"] and c["ma"] not in {x["ma"] for x in kq["cua_hang"]}]
-	kq.update({"ma": "", "trang_thai": "Nháp", "da_len": [], "p": t.ra_the(m), "tong": _tong(o), "cua_hang": ch, "phien_ban": "",
+	kq.update({"ma": "", "trang_thai": "Nháp", "da_len": [], "qua_mua": qua_don_dau.cho_the(r.name), "p": t.ra_the(m), "tong": _tong(o), "cua_hang": ch, "phien_ban": "",
 		"so_dia_chi": D.so_dia_chi_cua(khach) if khach else [],
 		"ht": {"kenh": "", "ten_kenh": "", "khach": khach, "ten_kenh_khach": "", "anh": "", "nguon": r.nguon or ""},
 		"sua": {"ma": r.name, "ma_don": r.name, "nguon": "ERP", "trong_erp": 1, "don_goc": 1, "tong_cu": o["total_price_after_sub_discount"],

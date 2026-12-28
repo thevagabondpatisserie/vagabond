@@ -2827,8 +2827,8 @@ function htkVeDon(kb, ht, S2, o) {
   html += '</div>';
   html += '<div class="sec">Món</div><div class="card">' + (p.mon || []).map(function (m, i) {
     return '<div class="hk-g">' + anhMon(m.anh) + '<div class="g"><b>' + h(m.ten) + '</b><span data-giamon="' + i + '">' + (+m.qua ? 'Quà tặng' : htkGiaMon(m) + (+m.giam ? ' · đã giảm ' + money(m.giam) + ' đ' : '')) + '</span></div>' +
-      '<div class="hk-sl"><button data-bot="' + i + '" aria-label="Bớt">−</button><b>' + m.sl + '</b><button data-them="' + i + '" aria-label="Thêm">+</button></div></div>';
-  }).join('') + htkDiaNia(d.dia_nia, p.mon) + htkGoiYMon(S2.goi_y_mon) + '<div class="hk-g bam" data-themmon><div class="hk-am" style="background:transparent;border:1px dashed #AEB4B8">' + htkIc('plus', 18) + '</div><div class="g"><b>Thêm món</b><span>Tìm theo tên, có ảnh và giá niêm yết</span></div></div></div>';
+      (+m.qua_may ? '<div class="ph">x' + m.sl + '</div>' : '<div class="hk-sl"><button data-bot="' + i + '" aria-label="Bớt">−</button><b>' + m.sl + '</b><button data-them="' + i + '" aria-label="Thêm">+</button></div>') + '</div>';
+  }).join('') + htkQuaMua(d.qua_mua, p.mon) + htkDiaNia(d.dia_nia, p.mon) + htkGoiYMon(S2.goi_y_mon) + '<div class="hk-g bam" data-themmon><div class="hk-am" style="background:transparent;border:1px dashed #AEB4B8">' + htkIc('plus', 18) + '</div><div class="g"><b>Thêm món</b><span>Tìm theo tên, có ảnh và giá niêm yết</span></div></div></div>';
   var homNay = new Date(); var minNgay = homNay.getFullYear() + '-' + ('0' + (homNay.getMonth() + 1)).slice(-2) + '-' + ('0' + homNay.getDate()).slice(-2);
   html += '<div class="sec">Ngày giờ nhận</div><div class="card">' + o1('ngay', 'Ngày nhận', p.ngay, 'date', ' min="' + minNgay + '"') +
     '<div class="hk-wrap">' + (d.khung_gio || []).map(function (k) { return '<button class="chip' + (p.khung_gio === k ? ' on' : '') + '" data-khung="' + h(k) + '">' + h(k) + '</button>'; }).join('') + '</div></div>';
@@ -2981,6 +2981,14 @@ function htkVeDon(kb, ht, S2, o) {
       if (!m) return;
       htkThemMonGoiY(p, m, g.sl);
       S2.goi_y_mon.splice(+ij[0], 1);
+      doi(true);
+    };
+  });
+  kb.querySelectorAll('[data-boqua]').forEach(function (b) {
+    if (khoa) return;
+    b.onclick = function () {
+      p.mon.splice(+b.dataset.boqua, 1);
+      htkBoAi(p, 'mon'); htkSuaTay(p, 'mon');
       doi(true);
     };
   });
@@ -3292,6 +3300,23 @@ function htkDatDiaNia(ds, mon, sl) {
     return true;
   });
   return sl ? ra.concat(con.map(function (x) { return { ma: x.ma, sl: sl, ten: x.ten, gia: x.gia, anh: x.anh }; })) : ra;
+}
+/* v1161 (anh Việt 28/12/2026): "Nó phải thành một món chứ... máy tự đếm chỉ cho 150". Đơn có món được tặng quà thì
+   thẻ tự hiện món quà 0 đ; máy giữ suất rồi thêm đúng một món quà vào đơn (qua_don_dau.py), Sales không thêm tay.
+   Sales lỡ thêm món quà có tính tiền thì có nút bỏ ra, khách mua thêm thì giữ được. */
+function htkMonQua(q, mon) {
+  /* THUẦN: vị trí dòng món quà đang tính tiền. Mùa chưa khai mã món quà thì so chữ đầu của tên (Khăn). */
+  var dau = function (s) { return String(s || '').normalize('NFC').trim().toLowerCase().split(/\s+/)[0]; };
+  return (mon || []).map(function (m) { return !+m.qua && +m.gia > 0 && m.ma !== q.ma_hang && (q.mon ? m.ma === q.mon : dau(m.ten) === dau(q.ten)); }).indexOf(true);
+}
+function htkQuaMua(ds, mon) {
+  return (ds || []).filter(function (q) { return (mon || []).some(function (m) { return m.ma === q.ma_hang && +m.sl > 0; }); }).map(function (q) {
+    var i = htkMonQua(q, mon), da = (mon || []).some(function (m) { return +m.qua_may; });
+    /* Đơn đang sửa đã có món quà thì món đó nằm sẵn trong danh sách món, không hiện hai lần. */
+    return (da ? '' : '<div class="hk-g" data-quamua>' + (q.anh ? anhMon(q.anh) : '<div class="hk-am">' + htkIc('gift', 22) + '</div>') + '<div class="g"><b>' + h(q.ten_mon || q.ten) + '</b><span>Quà tặng, 0 đ. ' +
+      (+q.co_suat ? 'Đơn này đã giữ một suất.' : 'Máy tự thêm vào đơn sau vài phút, mỗi đơn một phần. Còn ' + q.con + ' suất.') + '</span></div><div class="ph">x1</div></div>') +
+      (i < 0 ? '' : '<div class="hk-g"><div class="g"><b>Đơn đang tính tiền ' + h(mon[i].ten) + '</b><span>Quà tặng máy đã lo. Khách mua thêm thì mới giữ dòng này.</span></div><button class="hk-nb d" data-boqua="' + i + '">Bỏ ra</button></div>');
+  }).join('');
 }
 function htkDiaNia(ds, mon) {
   mon = mon || [];
