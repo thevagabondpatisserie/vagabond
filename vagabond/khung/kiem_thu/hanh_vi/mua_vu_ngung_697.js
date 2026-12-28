@@ -121,6 +121,11 @@ function appMoi() {
     dung('het luot', /150\/150 đơn\. Đã ngừng tặng/.test(await ve([{ ten: 'Tặng khăn', so: 150, da: 150, den_ngay: '', con: 0 }])));
     bang('khong gioi han luot', await ve([{ ten: 'Tặng túi', so: 0, da: 2, den_ngay: '', con: 1 }]), '🎁 Tặng túi: 2 đơn');
     bang('khong co chuong trinh', [await ve([]), await ve(null)], [null, null]);
+    /* Codex #1160: nhieu chuong trinh (ke ca da ngung) thu ve mot dong dem, dang chay dung truoc, bam moi mo. */
+    const nhieu = [0, 1, 0, 1].map((con, i) => ({ ten: 'CT' + i, so: 0, da: i, den_ngay: '', con }));
+    bang('gon', a.chay('mvChuQua(' + JSON.stringify(nhieu) + ').replace(/<summary[^>]*>(.*?)<.summary>/, "[$1]").replace(/<details[^>]*>/, "{").replace("</details>", "}").replace(/<[^>]*>/g, "|")'),
+      '{[🎁 4 chương trình tặng quà, 2 đang chạy]|🎁 CT1: 1 đơn||🎁 CT3: 3 đơn||🎁 CT0: 0 đơn. Đã ngừng tặng||🎁 CT2: 2 đơn. Đã ngừng tặng|}');
+    dung('ngung het', a.chay('mvChuQua(' + JSON.stringify([nhieu[0], nhieu[2]]) + ')').indexOf('2 chương trình tặng quà, đã ngừng hết') > 0);
   });
 
   await ca('Bam Huy o hop xac nhan: khong goi may chu', async () => {
