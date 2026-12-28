@@ -116,14 +116,42 @@ def _():
 	dung("trả lại hàm gốc", mod.get_item_details is goc)
 
 
-@ca("v1133 lập kế hoạch dùng bước sửa mã ngừng ngay sau khi ERPNext nạp dòng, trước khi nổ bán thành phẩm; câu trả lời và phiếu có câu báo")
+def _lap(chay_that, ghi, con_dong=True):
+	"""Chạy lap() thật với phiếu giả: chỉ thay phần chạm site (quyền, đọc phiếu yêu cầu, dựng phiếu)."""
+	class Doc:
+		def __init__(self):
+			self.po_items = [_Dong(item_code="BANU00099")] if con_dong else []
+			self.sub_assembly_items, self.mr_items, self.vgb_qua_han, self.name = [], [], 0, "PP-THU-1"
+			self.flags = _fr._dict(vgb_ma_ngung=ghi)
+			self.ghi_chu, self.da_luu = [], 0
+
+		def insert(self):
+			self.da_luu = 1
+
+		def add_comment(self, loai, chu):
+			self.ghi_chu.append((loai, chu))
+	doc = Doc()
+	with mock.patch.object(kh, "_chan", lambda *a: None), mock.patch.object(kh, "_cong_ty", lambda: "CTY"), \
+			mock.patch.object(kh, "_phieu_cua_ngay", lambda n: None), \
+			mock.patch.object(kh, "ycsx_can_lam", lambda *a, **k: [_fr._dict(name="YCSX-3", qua_han=0)]), \
+			mock.patch.object(kh, "_dung_phieu", lambda *a: doc), mock.patch.object(kh, "_nap_nvl", lambda d: None), \
+			mock.patch.object(_fr.db, "commit", lambda *a: None, create=True):
+		return kh.lap("2026-12-28", chay_that=chay_that), doc
+
+
+@ca("Codex PR 1116: nút Lập kế hoạch (chạy thử, chạy thật, phiếu không còn dòng) báo dòng mã ngừng trong câu trả lời; chạy thật ghi chú lên phiếu")
 def _():
-	src = open(kh.__file__, encoding="utf-8").read()
-	than = src.split("def _dung_phieu")[1].split("\ndef ")[0]
-	dung("sửa ngay sau get_items, trước get_sub_assembly_items",
-		than.index("_nap_dong_yc(doc)") < than.index("_sua_ma_ngung(doc)") < than.index("get_sub_assembly_items"))
-	lap = src.split("def lap(")[1].split("\ndef ")[0]
-	dung("câu trả lời có ma_ngung", '"ma_ngung": ma_ngung' in lap and "add_comment" in lap)
+	ghi = {"doi": ["BAWS90001 đã gộp vào BANU00099 (phiếu YCSX-2)"], "bo": ["BAWS90003 đã ngừng dùng, không có mã thay (phiếu YCSX-3)"]}
+	cau = kh.cau_ma_ngung(ghi)
+	thu, doc = _lap(0, ghi)
+	la("chạy thử: có câu báo, chưa lưu", (thu["ma_ngung"], cau in thu["ghi_chu"], doc.da_luu, doc.ghi_chu), (cau, True, 0, []))
+	that, doc = _lap(1, ghi)
+	la("chạy thật: lưu, câu trả lời và ghi chú trên phiếu", (that["ok"], cau in that["ghi_chu"], doc.da_luu, doc.ghi_chu),
+		(1, True, 1, [("Comment", cau)]))
+	rong, doc = _lap(1, ghi, con_dong=False)
+	la("bỏ hết dòng: không lưu, vẫn nói dòng nào bỏ", (rong["ok"], cau in rong["ghi_chu"], doc.da_luu), (0, True, 0))
+	sach, doc = _lap(1, {"doi": [], "bo": []})
+	la("phiếu không mã ngừng: không câu báo, không ghi chú", (sach["ma_ngung"], doc.ghi_chu), ("", []))
 
 
 @ca("v1133 gộp mã sỉ: phiếu yêu cầu sản xuất còn phần chưa ra lệnh là chứng từ mở, mã đó chưa tắt")
@@ -136,7 +164,7 @@ def _():
 	with mock.patch.object(_fr.db, "sql_list", sql_list, create=True):
 		la("mã còn trong phiếu yêu cầu mở", gms._dang_mo({"BAWS90001", "BAWS90002"}), {"BAWS90001"})
 	q = [x for x in cau if "Material Request Item" in x][0]
-	dung("chỉ phiếu sản xuất còn phần chưa ra lệnh", "Manufacture" in q and "ordered_qty" in q and "Stopped" in q)
+	dung("chỉ phiếu sản xuất còn phần chưa ra lệnh, so theo đơn vị kho", "Manufacture" in q and "stock_qty" in q and "ordered_qty" in q and "Stopped" in q)
 	la("tắt được chỉ mã không còn mở", gms.tat_duoc({"BAWS90001": "X", "BAWS90002": "X"}, {"BAWS90001"}), ["BAWS90002"])
 
 
