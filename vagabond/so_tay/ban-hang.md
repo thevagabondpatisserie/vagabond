@@ -730,7 +730,7 @@ Từ khoá: không có mã số thuế, không MST, cơ quan nhà nước, uỷ 
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Thẻ Tạo đơn (Chat tư vấn khách, Đơn hàng) | Xuất hoá đơn VAT |
+| Sales | Thẻ Tạo đơn (Madeleine, Đơn hàng) | Xuất hoá đơn VAT |
 | Thu ngân | Bán tại quầy (/ban-tai-quay) | [[Khách cần hoá đơn công ty?]] |
 | Sales | Doanh số (/doanh-so) | [[Không có MST Việt Nam]] |
 
@@ -2660,7 +2660,7 @@ Từ khoá: mã sỉ, BAWS, gộp mã, bánh sỉ chung công thức, giá sỉ 
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Chat tư vấn khách > Tạo đơn, Khách sỉ web > một quán | Tạo đơn, [[Lưu giá hợp đồng]] |
+| Sales | Madeleine > Tạo đơn, Khách sỉ web > một quán | Tạo đơn, [[Lưu giá hợp đồng]] |
 
 Bánh sỉ dùng chung mã với bánh lẻ. Giá riêng của quán là giá hợp đồng trên mã lẻ, không còn mã sỉ mang tên quán.
 
@@ -3162,7 +3162,7 @@ Zalo cá nhân không cho phần mềm tự gửi tin: hệ thống soạn sẵn
 1. Bấm nút cộng, chọn dịp Món mới, đặt tên đợt, bấm [[Lưu]].
 2. Thêm khách VIP và món như đợt tặng quà, giao mỗi khách một Sales (chip Của tôi).
 3. Trên điện thoại của tiệm, bấm [[Nhắn Zalo]] ở dòng khách. Đọc lại câu chào, sửa nếu cần, bấm [[Gửi qua Zalo]], chọn Zalo rồi chọn đúng khách. Máy tính: nút này chép câu, lưu ảnh, mở khung chat Zalo của khách.
-4. Gửi xong bấm [[Đã nhắn xong]]: dòng đổi sang Đã liên hệ. Khách muốn mua thì bấm chip trên dòng cho tới Khách đã xác nhận, rồi lên đơn bán ở Chat tư vấn khách, thẻ [[Tạo đơn]]. Đợt Món mới không lên đơn tặng, vì khách trả tiền.
+4. Gửi xong bấm [[Đã nhắn xong]]: dòng đổi sang Đã liên hệ. Khách muốn mua thì bấm chip trên dòng cho tới Khách đã xác nhận, rồi lên đơn bán ở Madeleine, thẻ [[Tạo đơn]]. Đợt Món mới không lên đơn tặng, vì khách trả tiền.
 
 **Lưu ý**
 - Nhắn từng người, không gửi một lúc nhiều người: Zalo có thể hạn chế tài khoản của tiệm.
@@ -3270,12 +3270,12 @@ Thay nhóm Zalo "Tạo code món mới".
 - Nhóm chưa có tiền tố: Kế toán điền ô Tiền tố mã (2 đến 6 chữ in hoa) một lần.
 - Tin Zalo cho Bán hàng, Marketing không ghi giá; giá xem trên màn Đề xuất món mới.
 
-## Chat tư vấn khách: gửi ảnh, video, báo giá cho khách
+## Madeleine: gửi ảnh, video, báo giá cho khách
 Từ khoá: gửi ảnh, gửi video, gửi tài liệu, gửi file, đính kèm, xem ảnh to, phóng to ảnh, báo giá PDF, Word, Excel, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Chat tư vấn khách (/chat-tu-van-khach) | [[Gửi ảnh]], [[Gửi video, tài liệu]], [[Gửi]] |
+| Sales | Madeleine (/chat-tu-van-khach) | [[Gửi ảnh]], [[Gửi video, tài liệu]], [[Gửi]] |
 
 Hai nút nằm ngay trước ô nhập tin: hình tấm ảnh là [[Gửi ảnh]], hình kẹp giấy là [[Gửi video, tài liệu]].
 
@@ -3297,17 +3297,33 @@ TikTok chỉ nhận ảnh, không nhận video và tài liệu.
 | Kênh chỉ nhận dạng khác | Instagram chỉ nhận tài liệu PDF. Zalo OA nhận PDF, Word, không nhận video. Đổi dạng tệp hoặc gửi qua kênh khác |
 | Tệp chưa gửi được | Tệp còn nằm chờ, bấm [[Gửi]] lần nữa |
 
-## Chat tư vấn khách: trả lời tin Facebook, Instagram, Zalo, WhatsApp
+## Madeleine là ô Chat tư vấn khách, tên mới
+Từ khoá: Madeleine là gì, chat tư vấn khách ở đâu, đổi tên, tên mới, ô chat
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Madeleine (/chat-tu-van-khach) | [[Madeleine]] |
+
+Từ 28/12/2026 ô Chat tư vấn khách ở phân hệ Bán hàng mang tên Madeleine. Màn, nút, link vẫn như cũ.
+
+**Các bước**
+1. Mở phân hệ Bán hàng, bấm [[Madeleine]]. Dòng nhỏ bên dưới vẫn ghi Chat tư vấn khách.
+2. Gõ "chat tư vấn" hay "madeleine" ở ô tìm trên trang chủ đều ra.
+
+**Lưu ý**
+- Tên này chỉ gọi trong nội bộ, không ghi vào tin gửi khách.
+
+## Madeleine: trả lời tin Facebook, Instagram, Zalo, WhatsApp
 Từ khoá: chat tư vấn khách, tin nhắn khách, inbox, Messenger, Instagram, TikTok, Zalo OA, WhatsApp, trả lời khách, thay Pancake, trợ lý soạn, câu mẫu
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Chat tư vấn khách (/chat-tu-van-khach) | [[Gửi]], [[Câu mẫu]], [[Gửi món]], [[Gửi menu]], [[Việc khác]] |
+| Sales | Madeleine (/chat-tu-van-khach) | [[Gửi]], [[Câu mẫu]], [[Gửi món]], [[Gửi menu]], [[Việc khác]] |
 
 Tin khách mọi kênh về chung một danh sách. Máy tính: khung chat nền vàng ở giữa, khách và đơn bên phải.
 
 **Các bước**
-1. Phân hệ Bán hàng, bấm [[Chat tư vấn khách]]. Tin mới nhất luôn trên cùng. Chip lọc theo trạng thái, kênh, khoảng ngày.
+1. Phân hệ Bán hàng, bấm [[Madeleine]]. Tin mới nhất luôn trên cùng. Chip lọc theo trạng thái, kênh, khoảng ngày.
 2. Chạm một hội thoại, gõ rồi bấm [[Gửi]]. [[Câu mẫu]] chọn câu có sẵn, [[Gửi món]] gửi thẻ món có ảnh và giá.
 3. Khung "Trợ lý soạn sẵn, chờ duyệt": [[Gửi]] nếu đúng, [[Sửa]] để sửa rồi gửi, [[Bỏ]] nếu không dùng.
 4. Chưa trả lời được ngay: [[Việc khác]], [[Hứa nhắn lại]], chọn giờ nhắc.
@@ -3329,7 +3345,7 @@ Từ khoá: khách đã xem, đã đọc, seen, khách xem mà không trả lờ
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Chat tư vấn khách (/chat-tu-van-khach) | [[Khách chờ tiếp theo]] |
+| Sales | Madeleine (/chat-tu-van-khach) | [[Khách chờ tiếp theo]] |
 
 **Các bước**
 1. Mở một hội thoại, nhìn dòng chữ nhỏ dưới tin tiệm gửi.
@@ -3341,12 +3357,12 @@ Từ khoá: khách đã xem, đã đọc, seen, khách xem mà không trả lờ
 - Không thấy chữ chưa chắc là khách chưa đọc: khách có thể tắt báo đã xem.
 - Quản trị hệ thống bật một lần: Meta for Developers, Webhooks, Instagram, messaging_seen; Zalo Developers, Webhook, sự kiện người dùng đã xem tin nhắn.
 
-## Chat tư vấn khách: tên người đặt tự điền kèm Anh, Chị
+## Madeleine: tên người đặt tự điền kèm cách xưng hô
 Từ khoá: tên người đặt, tự điền tên, Anh, Chị, gọi khách, xưng hô, thẻ Tạo đơn, dùng tên
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Chat tư vấn khách, thẻ Tạo đơn | [[Anh]], [[Chị]], [[Dùng tên ...]] |
+| Sales | Madeleine, thẻ Tạo đơn | [[Anh]], [[Chị]], [[Dùng tên ...]] |
 
 Mở thẻ Tạo đơn, ô Tên người đặt đã có sẵn Anh hoặc Chị kèm tên khách.
 
@@ -3360,14 +3376,14 @@ Mở thẻ Tạo đơn, ô Tên người đặt đã có sẵn Anh hoặc Chị 
 - Hồ sơ khách mới lập từ đơn chỉ lưu tên, không kèm chữ Anh, Chị.
 - Công ty không có Anh, Chị ở đầu. Nhóm chat thì ô để trống vì có nhiều người: hỏi tên người đặt rồi gõ.
 
-## Chat tư vấn khách: tin nhắn Zalo cá nhân của tiệm
-Từ khoá: Zalo cá nhân, Zalo tiệm, Zalo riêng, nhóm Zalo, không phải khách, Pancake, người nhà, nhà cung cấp
+## Madeleine: tin nhắn Zalo cá nhân của tiệm
+Từ khoá: Zalo cá nhân, Zalo tiệm, Zalo riêng, nhóm Zalo, không phải khách, Pancake, người nhà, nhà cung cấp, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Chat tư vấn khách, một hội thoại Zalo cá nhân | [[Gửi]], [[Việc khác]], [[Không phải khách]] |
+| Sales | Madeleine, một hội thoại Zalo cá nhân | [[Gửi]], [[Việc khác]], [[Không phải khách]] |
 
-Khách nhắn số Zalo cá nhân của tiệm thì tin vào chung Chat tư vấn khách. Biểu tượng có hình người ở góc là Zalo cá nhân.
+Khách nhắn số Zalo cá nhân của tiệm thì tin vào chung Madeleine. Biểu tượng có hình người ở góc là Zalo cá nhân.
 
 **Các bước**
 1. Mở hội thoại, trả lời như các kênh khác. Khách nhận tin từ số Zalo của tiệm.
@@ -3383,8 +3399,8 @@ Khách nhắn số Zalo cá nhân của tiệm thì tin vào chung Chat tư vấ
 - Chỉ nhận tin từ lúc bật. Gửi món qua Zalo cá nhân là tin chữ kèm link đặt trên web.
 - Thả cảm xúc và dòng Zalo nhắc sinh nhật không tính là khách nhắn.
 
-## Chat tư vấn khách: bật kênh Zalo cá nhân của tiệm
-Từ khoá: Zalo cá nhân, kết nối kênh, Pancake, mã trang, Tạo Token, pzl
+## Madeleine: bật kênh Zalo cá nhân của tiệm
+Từ khoá: Zalo cá nhân, kết nối kênh, Pancake, mã trang, Tạo Token, pzl, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -3397,17 +3413,17 @@ Tin Zalo cá nhân đi qua Pancake. Chỉ nối số Zalo của tiệm.
 2. Ở mục Kết nối kênh, phần Zalo cá nhân: dán Mã trang (chữ pzl_ và dãy số trên địa chỉ trang Pancake) và Mã truy cập trang.
 3. Bật Nhận và Trả lời ở dòng Zalo cá nhân, bấm [[Lưu kết nối]], rồi [[Thử kết nối Pancake]].
 
-## Chat tư vấn khách: tên, ảnh, giới tính, ngày sinh của khách
-Từ khoá: tên khách, Khách Facebook, ảnh đại diện, giới tính, ngày sinh, thông tin khách, Pancake, TikTok, Instagram
+## Madeleine: tên, ảnh, giới tính, ngày sinh của khách
+Từ khoá: tên khách, Khách Facebook, ảnh đại diện, giới tính, ngày sinh, thông tin khách, Pancake, TikTok, Instagram, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Chat tư vấn khách, một hội thoại, thẻ Thông tin | Tên khách |
+| Sales | Madeleine, một hội thoại, thẻ Thông tin | Tên khách |
 
 Hệ thống tự lấy tên và ảnh đại diện của khách. Khách mới nhắn qua Facebook thì tên hiện sau khoảng một tới hai phút. Giới tính, ngày sinh chỉ hiện khi khách có khai và Pancake trả về.
 
 **Các bước**
-1. Mở [[Chat tư vấn khách]]: danh sách hiện tên và ảnh thật của khách.
+1. Mở [[Madeleine]]: danh sách hiện tên và ảnh thật của khách.
 2. Bấm tên khách, mở thẻ [[Thông tin]]: giới tính, ngày sinh nằm cạnh số điện thoại và ở mục Các kênh của khách.
 
 **Vì sao chưa thấy**
@@ -3420,12 +3436,12 @@ Hệ thống tự lấy tên và ảnh đại diện của khách. Khách mới 
 - Giới tính, ngày sinh ở đây khách tự khai trên mạng xã hội, không tự ghi sang hồ sơ khách. Hỏi lại khách rồi mới nhập ngày sinh.
 - Hội thoại đã nối hồ sơ khách thì vẫn hiện tên theo hồ sơ.
 
-## Chat tư vấn khách: nối hồ sơ khách và tự nối khi trùng số WhatsApp
-Từ khoá: nối hồ sơ, chưa nối hồ sơ, trùng số điện thoại, tự nối, hồ sơ khách, WhatsApp, ảnh đại diện
+## Madeleine: nối hồ sơ khách và tự nối khi trùng số WhatsApp
+Từ khoá: nối hồ sơ, chưa nối hồ sơ, trùng số điện thoại, tự nối, hồ sơ khách, WhatsApp, ảnh đại diện, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Chat tư vấn khách, tab Thông tin | Bấm hồ sơ gợi ý, [[Nối hồ sơ]] |
+| Sales | Madeleine, tab Thông tin | Bấm hồ sơ gợi ý, [[Nối hồ sơ]] |
 
 Nối hồ sơ để thẻ Thông tin hiện hạng, điểm Club, đơn cũ và sổ địa chỉ của khách.
 
@@ -3440,12 +3456,12 @@ Nối hồ sơ để thẻ Thông tin hiện hạng, điểm Club, đơn cũ và
 - Sales bấm [[Bỏ nối hồ sơ]] thì hội thoại đó không tự nối lại nữa (số trùng chưa chắc cùng người), tới khi Sales nối tay.
 - WhatsApp không cho doanh nghiệp xem ảnh đại diện khách, nên hội thoại WhatsApp không có ảnh.
 
-## Chat tư vấn khách: lên đơn và gửi QR thanh toán
-Từ khoá: lên đơn từ tin nhắn, tạo đơn, sổ địa chỉ khách, tra phí giao, GreenSM, gửi QR, hoa hồng Sales, Pancake POS
+## Madeleine: lên đơn và gửi QR thanh toán
+Từ khoá: lên đơn từ tin nhắn, tạo đơn, sổ địa chỉ khách, tra phí giao, GreenSM, gửi QR, hoa hồng Sales, Pancake POS, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Chat tư vấn khách (/chat-tu-van-khach), thẻ Tạo đơn | [[Đơn]], [[Tra phí]], [[Giữ tạm]], [[Tạo đơn]] |
+| Sales | Madeleine (/chat-tu-van-khach), thẻ Tạo đơn | [[Đơn]], [[Tra phí]], [[Giữ tạm]], [[Tạo đơn]] |
 
 Lên đơn trong hội thoại: đơn vào Pancake POS như đơn tạo tay, rồi gửi khách mã QR của đơn.
 
@@ -3470,30 +3486,30 @@ Lên đơn trong hội thoại: đơn vào Pancake POS như đơn tạo tay, r�
 - Bấm Tạo đơn hai lần không ra hai đơn.
 - Đổi điểm Club chưa có ở màn này: đổi trên Pancake như cũ.
 
-## Chat tư vấn khách: báo Sales khi khách nhắn, gửi lại tin hỏng, tự xếp loại
-Từ khoá: thông báo khách nhắn, chuông chat khách, tắt thông báo chat, gửi lại tin, đang gửi, xếp loại chat, thẻ phân loại
+## Madeleine: báo Sales khi khách nhắn, gửi lại tin hỏng, tự xếp loại
+Từ khoá: thông báo khách nhắn, chuông chat khách, tắt thông báo chat, gửi lại tin, đang gửi, xếp loại chat, thẻ phân loại, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Chat tư vấn khách, một hội thoại | Xếp loại, [[Gửi lại]] |
-| Sales | Thông báo (/thong-bao) | Công tắc Chat khách |
+| Sales | Madeleine, một hội thoại | Xếp loại, [[Gửi lại]] |
+| Sales | Thông báo (/thong-bao) | Công tắc Madeleine (chat khách) |
 
 **Thông báo khi khách nhắn**
 - Khách nhắn quá 2 phút chưa ai trả lời thì máy rung. Mọi khách đang chờ gộp vào một thông báo, cách nhau ít nhất 10 phút, từ 7 giờ tới 22 giờ.
 - Báo cho Sales đang trong ca; không ai trong ca thì báo mọi Sales. Nhớ bấm Vào ca, Ra ca đúng giờ.
-- Máy phải bật thông báo trước (mục Bật thông báo trên điện thoại). Không muốn nhận loại này thì tắt công tắc Chat khách, các thông báo khác vẫn như cũ.
+- Máy phải bật thông báo trước (mục Bật thông báo trên điện thoại). Không muốn nhận loại này thì tắt công tắc Madeleine (chat khách), các thông báo khác vẫn như cũ.
 
 **Trong hội thoại**
 - Bấm Gửi là tin hiện ngay, gõ tiếp câu sau được. Tin gửi hỏng thì bấm [[Gửi lại]] ngay dưới tin.
 - Tin ghi chưa biết khách nhận chưa: xem lại trên kênh của khách trước khi gửi câu khác.
 - Bấm Xếp loại ở đầu màn để phân loại chat bằng tay, không cần bật trợ lý. Hàng này đứng yên khi cuộn.
 
-## Chat tư vấn khách: khách nhắn nhiều kênh chung một khung chat
-Từ khoá: gộp chat, gộp kênh, khách nhắn Facebook và Zalo, trùng số điện thoại, trả lời qua kênh nào, tách chat, gộp nhầm
+## Madeleine: khách nhắn nhiều kênh chung một khung chat
+Từ khoá: gộp chat, gộp kênh, khách nhắn Facebook và Zalo, trùng số điện thoại, trả lời qua kênh nào, tách chat, gộp nhầm, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Chat tư vấn khách, một hội thoại | [[Gộp]], [[Không phải]], Trả lời qua |
+| Sales | Madeleine, một hội thoại | [[Gộp]], [[Không phải]], Trả lời qua |
 
 Khách vừa nhắn Facebook, vừa nhắn Instagram, Zalo thì danh sách chỉ còn một dòng, mở ra thấy đủ tin mọi kênh theo giờ.
 
@@ -3508,12 +3524,12 @@ Khách vừa nhắn Facebook, vừa nhắn Instagram, Zalo thì danh sách chỉ
 - Gộp nhầm: chọn kênh cần tách ở Trả lời qua, mở thẻ Thông tin, bấm Đổi hoặc bỏ nối, chọn [[Bỏ nối hồ sơ]]. Tin của hai bên không mất.
 - Giai đoạn, xếp loại là của từng kênh. Mã QR, link thẻ gửi ra kênh đang chọn.
 
-## Chat tư vấn khách: đọc xong là rời Chưa trả lời, đánh dấu chưa đọc
-Từ khoá: đọc rồi vẫn ở chưa trả lời, đánh dấu chưa đọc, chưa đọc như Pancake, đã đọc chưa trả lời, danh sách chưa trả lời dài, sót khách
+## Madeleine: đọc xong là rời Chưa trả lời, đánh dấu chưa đọc
+Từ khoá: đọc rồi vẫn ở chưa trả lời, đánh dấu chưa đọc, chưa đọc như Pancake, đã đọc chưa trả lời, danh sách chưa trả lời dài, sót khách, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Chat tư vấn khách (/chat-tu-van-khach) | [[Việc khác]], [[Đánh dấu chưa đọc]] |
+| Sales | Madeleine (/chat-tu-van-khach) | [[Việc khác]], [[Đánh dấu chưa đọc]] |
 
 Chưa trả lời chỉ còn khách có tin chưa ai đọc. Một người mở đọc là khách rời danh sách ở mọi máy; khách nhắn tiếp thì hiện lại.
 
@@ -3523,16 +3539,16 @@ Chưa trả lời chỉ còn khách có tin chưa ai đọc. Một người mở
 
 **Lưu ý**
 - Khung chat để mở sẵn trên máy tính thì tin mới tới vẫn là chưa đọc, tới khi có người chạm hoặc cuộn trong khung.
-- Số trên ô ở trang chủ, chuông Chat khách và nút Khách chờ tiếp theo đếm cùng một cách.
+- Số trên ô ở trang chủ, chuông Madeleine và nút Khách chờ tiếp theo đếm cùng một cách.
 - Khách hẹn báo sau thì dùng [[Hứa nhắn lại]] để máy nhắc đúng giờ.
 - Tin máy tự gửi (xác nhận đơn, báo giao bánh) không tính là đã trả lời.
 
-## Chat tư vấn khách: khách chờ tiếp theo, gõ / ra câu mẫu
-Từ khoá: khách trả lời tin nào, trích tin, chưa trả lời in đậm, khách chờ tiếp theo, chờ lâu nhất, sót khách, chưa trả lời, câu mẫu, gõ dấu gạch chéo, phím tắt, nút mờ, trả lời nhanh
+## Madeleine: khách chờ tiếp theo, gõ / ra câu mẫu
+Từ khoá: khách trả lời tin nào, trích tin, chưa trả lời in đậm, khách chờ tiếp theo, chờ lâu nhất, sót khách, chưa trả lời, câu mẫu, gõ dấu gạch chéo, phím tắt, nút mờ, trả lời nhanh, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Chat tư vấn khách, một hội thoại | [[Khách chờ tiếp theo]], ô nhập tin |
+| Sales | Madeleine, một hội thoại | [[Khách chờ tiếp theo]], ô nhập tin |
 
 **Các bước**
 1. Trả lời xong bấm [[Khách chờ tiếp theo]] ở đầu khung chat: máy mở khách chờ lâu nhất. Số trong ngoặc là số khách còn chờ. Không thấy nút nghĩa là không còn ai chờ.
@@ -3546,12 +3562,12 @@ Từ khoá: khách trả lời tin nào, trích tin, chưa trả lời in đậm
 - Khách bấm Trả lời một tin cũ thì trong tin có khung ghi tin đó. Bấm khung là nhảy tới tin gốc.
 - Dòng tin in đậm trong danh sách là còn tin chưa ai đọc. Mở xem là hết đậm và khách không còn được tính là đang chờ.
 
-## Chat tư vấn khách: công ty hay xuất hoá đơn của khách
-Từ khoá: công ty của khách, xuất hoá đơn công ty, mã số thuế khách, thông tin xuất hoá đơn, email nhận hoá đơn, VAT
+## Madeleine: công ty hay xuất hoá đơn của khách
+Từ khoá: công ty của khách, xuất hoá đơn công ty, mã số thuế khách, thông tin xuất hoá đơn, email nhận hoá đơn, VAT, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Chat tư vấn khách, thẻ Thông tin | [[Thêm công ty]], [[Tra]], [[Lưu]] |
+| Sales | Madeleine, thẻ Thông tin | [[Thêm công ty]], [[Tra]], [[Lưu]] |
 
 Công ty khách từng xuất hoá đơn hiện sẵn ở thẻ Thông tin, lấy từ hoá đơn cũ ở mọi kênh. Không phải nhập lại.
 
@@ -3566,12 +3582,12 @@ Công ty khách từng xuất hoá đơn hiện sẵn ở thẻ Thông tin, lấ
 - Hội thoại chưa nối hồ sơ khách thì chưa có mục này: nối hồ sơ trước.
 - [[Bỏ khỏi danh sách]] chỉ ẩn công ty ở đây, hoá đơn cũ không đổi.
 
-## Chat tư vấn khách: ô còn thiếu, địa chỉ gợi ý và sổ địa chỉ tự có
-Từ khoá: ô viền đỏ, còn thiếu trước khi tạo đơn, gợi ý địa chỉ, phường, địa chỉ cũ, sổ địa chỉ khách, nhập sổ địa chỉ từ Pancake, của tôi, làm và giao từ
+## Madeleine: ô còn thiếu, địa chỉ gợi ý và sổ địa chỉ tự có
+Từ khoá: ô viền đỏ, còn thiếu trước khi tạo đơn, gợi ý địa chỉ, phường, địa chỉ cũ, sổ địa chỉ khách, nhập sổ địa chỉ từ Pancake, của tôi, làm và giao từ, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Chat tư vấn khách, thẻ Tạo đơn | [[Thêm địa chỉ mới]], [[Tạo đơn]] |
+| Sales | Madeleine, thẻ Tạo đơn | [[Thêm địa chỉ mới]], [[Tạo đơn]] |
 | Quản trị hệ thống | Trợ lý trả lời khách (bánh răng), mục Sổ địa chỉ khách | [[Nhập]] |
 
 **Ô còn thiếu**
@@ -3592,12 +3608,12 @@ Từ khoá: ô viền đỏ, còn thiếu trước khi tạo đơn, gợi ý đ�
 - Chip Của tôi đứng thứ hai: hội thoại mình phụ trách (người trả lời đầu tiên tự thành Sales phụ trách).
 - Mỗi bộ lọc một chip trên một hàng, bấm chip mới sổ lựa chọn. Nút Giai đoạn nằm cạnh ô tìm.
 
-## Chat tư vấn khách: xem lại đơn đã đặt và tiền của đơn
-Từ khoá: xem lại đơn, đơn đã đặt, đơn của khách, gửi xác nhận, gửi lại xác nhận, ngày nhận, đã trả tiền, chờ khách trả, khách đã chuyển khoản, giai đoạn thanh toán, gửi lại QR
+## Madeleine: xem lại đơn đã đặt và tiền của đơn
+Từ khoá: xem lại đơn, đơn đã đặt, đơn của khách, gửi xác nhận, gửi lại xác nhận, ngày nhận, đã trả tiền, chờ khách trả, khách đã chuyển khoản, giai đoạn thanh toán, gửi lại QR, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Chat tư vấn khách, tab Thông tin và thẻ Tạo đơn, khối Đơn của khách | [[Gửi xác nhận]], [[Gửi QR]], [[Sửa đơn]] |
+| Sales | Madeleine, tab Thông tin và thẻ Tạo đơn, khối Đơn của khách | [[Gửi xác nhận]], [[Gửi QR]], [[Sửa đơn]] |
 
 **Cách dùng**
 1. Khối Đơn của khách nằm đầu tab Thông tin và đầu thẻ Tạo đơn. Mỗi đơn có ảnh bánh, mã đơn, ngày nhận, tổng tiền, tình trạng tiền. Đơn sắp nhận đứng trước.
@@ -3611,12 +3627,12 @@ Từ khoá: xem lại đơn, đơn đã đặt, đơn của khách, gửi xác n
 - Máy hỏi "Tin xác nhận trước chưa rõ đã tới khách": xem lại khung chat, khách chưa thấy tin mới bấm [[Gửi lại]].
 - Khách chuyển khoản sai nội dung: đơn mã VGB thì máy tự nối theo số tiền khi chắc chắn. Không nối được thì Kế toán xác nhận đã nhận tiền, đơn cũng thành Đã trả tiền.
 
-## Chat tư vấn khách: đơn Tạm giữ bánh cho khách
-Từ khoá: đơn tạm, giữ tạm, giữ bánh, hold bánh, chờ chốt, xác nhận đơn, khách chưa chốt, kiểm bánh, trừ bánh
+## Madeleine: đơn Tạm giữ bánh cho khách
+Từ khoá: đơn tạm, giữ tạm, giữ bánh, hold bánh, chờ chốt, xác nhận đơn, khách chưa chốt, kiểm bánh, trừ bánh, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Chat tư vấn khách, thẻ Tạo đơn, khối Đơn của khách | [[Giữ tạm]], [[Xác nhận đơn]] |
+| Sales | Madeleine, thẻ Tạo đơn, khối Đơn của khách | [[Giữ tạm]], [[Xác nhận đơn]] |
 
 Khách ưng bánh nhưng chưa chốt: giữ bánh trước, chưa báo khách, chưa gửi QR.
 
@@ -3661,7 +3677,7 @@ Từ khoá: dùng điểm qua chat, trừ điểm đơn chat, điểm thành vi�
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Khách mua | Link của đơn trong tin nhắn | "Đăng nhập", "Dùng ... điểm cho đơn này" |
-| Sales | Chat tư vấn khách, tab Thông tin | Chỉ xem dòng "Điểm thành viên" |
+| Sales | Madeleine, tab Thông tin | Chỉ xem dòng "Điểm thành viên" |
 
 Từ bản 1120 khách tự dùng điểm cho đơn Sales lên từ chat. Sales không phải bấm gì.
 
@@ -3679,12 +3695,12 @@ Luật như trang đặt bánh: 1 điểm = 1 đ, tối đa 50% tiền bánh, kh
 
 Trang không hiện khối điểm khi: số đặt bánh chưa có hồ sơ hoặc trùng hồ sơ, không có điểm, đơn đang Tạm, đã trả đủ, đã gọi xe, hoá đơn đã ghi sổ, link hết hạn 24 tiếng.
 
-## Chat tư vấn khách: gửi link trả thẻ cho đơn
-Từ khoá: thẻ qua link, link thẻ, OnePay, trả thẻ, Visa, Mastercard, đơn VGB, khách trả thẻ
+## Madeleine: gửi link trả thẻ cho đơn
+Từ khoá: thẻ qua link, link thẻ, OnePay, trả thẻ, Visa, Mastercard, đơn VGB, khách trả thẻ, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Chat tư vấn khách, thẻ Tạo đơn, khối Đơn của khách | [[Tạo đơn]], [[Gửi link thẻ]] |
+| Sales | Madeleine, thẻ Tạo đơn, khối Đơn của khách | [[Tạo đơn]], [[Gửi link thẻ]] |
 
 **Các bước**
 1. Ở thẻ Tạo đơn, mục cách trả chọn [[Thẻ qua link]] rồi bấm [[Tạo đơn]].
@@ -3697,12 +3713,12 @@ Từ khoá: thẻ qua link, link thẻ, OnePay, trả thẻ, Visa, Mastercard, �
 - Hoá đơn nháp của đơn mang phương thức OnePay, kế toán chốt như mọi đơn.
 - Số còn lại dưới 10.000 đ không trả thẻ được, gửi mã QR.
 
-## Chat tư vấn khách: Điền từ chat
-Từ khoá: điền từ chat, trợ lý điền đơn, AI điền, kiểm lại, viền xanh, đã kiểm, món chưa khớp, khách nhắc món, sổ địa chỉ, đang chọn cho đơn này
+## Madeleine: Điền từ chat
+Từ khoá: điền từ chat, trợ lý điền đơn, AI điền, kiểm lại, viền xanh, đã kiểm, món chưa khớp, khách nhắc món, sổ địa chỉ, đang chọn cho đơn này, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Chat tư vấn khách, thẻ Tạo đơn | [[Điền từ chat]], [[Đã kiểm]] |
+| Sales | Madeleine, thẻ Tạo đơn | [[Điền từ chat]], [[Đã kiểm]] |
 
 **Cách dùng**
 1. Mở hội thoại, chọn thẻ Tạo đơn, bấm [[Điền từ chat]]. Trợ lý đọc 40 tin gần nhất.
@@ -3716,12 +3732,12 @@ Từ khoá: điền từ chat, trợ lý điền đơn, AI điền, kiểm lại
 - Mở sổ địa chỉ: địa chỉ trợ lý điền đứng đầu, mục Đang chọn cho đơn này. Bấm dòng đó để giữ; bấm bút để sửa, chọn gợi ý có phường và lưu vào sổ của khách. Bấm địa chỉ cũ bên dưới là đổi sang địa chỉ cũ.
 - Nút chỉ hiện khi quản trị hệ thống đã khai khoá trợ lý ở Cài đặt, mục Trợ lý. Mỗi ngày cả tiệm có 300 lượt.
 
-## Chat tư vấn khách: loại chat, Gợi ý cho Sales và tự điền nháp đơn
-Từ khoá: loại chat, hỏi mua, chốt đơn, khiếu nại, hỏi thông tin, gợi ý cho sales, tóm tắt, tự điền nháp, khách vừa đổi thông tin, dùng lại đơn trước
+## Madeleine: loại chat, Gợi ý cho Sales và tự điền nháp đơn
+Từ khoá: loại chat, hỏi mua, chốt đơn, khiếu nại, hỏi thông tin, gợi ý cho sales, tóm tắt, tự điền nháp, khách vừa đổi thông tin, dùng lại đơn trước, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Chat tư vấn khách | Chip loại chat, [[Gợi ý cho Sales]] |
+| Sales | Madeleine | Chip loại chat, [[Gợi ý cho Sales]] |
 | Quản lý Sales | Cài đặt trợ lý | [[Gợi ý cho Sales]], [[Tự điền nháp đơn]] |
 
 **Cách dùng**
@@ -3735,13 +3751,13 @@ Từ khoá: loại chat, hỏi mua, chốt đơn, khiếu nại, hỏi thông ti
 **Lưu ý**
 - Chỉ Sales thấy; trợ lý không tự tạo đơn, gửi tin hay hoàn tiền. Hội thoại Khiếu nại luôn chờ Sales duyệt.
 - Dùng chung 300 lượt/ngày của Điền từ chat, chừa 60 lượt cho Sales bấm tay.
-## Chat tư vấn khách: tin tự động gửi khách và mời đánh giá Google
+## Madeleine: tin tự động gửi khách và mời đánh giá Google
 Từ khoá: tin tự động, câu hẹn ngoài giờ, tin QR, xác nhận đơn, đã nhận tiền, gọi xe, link theo dõi, tài xế huỷ, giao xong, bánh sẵn sàng, đánh giá Google, xưng anh chị
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Quản lý Sales | Chat tư vấn khách, bánh răng, mục Tin tự động gửi khách | [[Sửa chữ]], [[Xong]], [[Lưu cài đặt]] |
-| Sales | Chat tư vấn khách, một hội thoại, nút ba chấm | [[Gọi khách là]], [[Mời đánh giá Google]] |
+| Quản lý Sales | Madeleine, bánh răng, mục Tin tự động gửi khách | [[Sửa chữ]], [[Xong]], [[Lưu cài đặt]] |
+| Sales | Madeleine, một hội thoại, nút ba chấm | [[Gọi khách là]], [[Mời đánh giá Google]] |
 
 **Bật tin, sửa chữ**
 1. Tin máy tự gửi có công tắc, tin mới mặc định tắt. Tin ghi "Sales bấm" chỉ gửi khi Sales bấm nút.
@@ -3758,8 +3774,8 @@ Từ khoá: tin tự động, câu hẹn ngoài giờ, tin QR, xác nhận đơn
 - Tin Xác nhận đơn tự kèm link thanh toán khi đơn trả chuyển khoản. Có lời chúc thì tin ghi lại lời chúc để khách soát chính tả. Đơn Tạm thì chưa gửi.
 - Quá giờ nhắn (24 giờ, Zalo 7 ngày) máy không gửi, ghi dòng nội bộ "Chưa gửi tin ...": Sales gọi khách.
 
-## Chat tư vấn khách: link giao hàng và tin bánh sẵn sàng tự gửi
-Từ khoá: link giao hàng, tin tự gửi, không tự gửi, phân công giao, BE, Grab, Lalamove, khách tự lấy, bánh sẵn sàng, bánh sắp tới
+## Madeleine: link giao hàng và tin bánh sẵn sàng tự gửi
+Từ khoá: chat tư vấn khách, link giao hàng, tin tự gửi, không tự gửi, phân công giao, BE, Grab, Lalamove, khách tự lấy, bánh sẵn sàng, bánh sắp tới
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -3774,12 +3790,12 @@ Từ khoá: link giao hàng, tin tự gửi, không tự gửi, phân công giao
 - Mỗi đơn mỗi loại tin chỉ gửi một lần, quá khung giờ hơn một tiếng thì không gửi nữa.
 - Đơn tạo trên Pancake, đơn khách tự đặt trên web không có khung chat nên không nhận các tin này.
 
-## Chat tư vấn khách: gửi menu bánh đang có hôm nay
-Từ khoá: gửi menu, menu bánh, bánh đang có, còn bánh gì, bánh có sẵn, kiểm bánh, gửi cả danh sách bánh
+## Madeleine: gửi menu bánh đang có hôm nay
+Từ khoá: gửi menu, menu bánh, bánh đang có, còn bánh gì, bánh có sẵn, kiểm bánh, gửi cả danh sách bánh, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Chat tư vấn khách, khung soạn tin | [[Gửi menu]], [[Chọn từng bánh]] |
+| Sales | Madeleine, khung soạn tin | [[Gửi menu]], [[Chọn từng bánh]] |
 
 **Cách dùng**
 1. Khách hỏi còn bánh gì thì bấm [[Gửi menu]] (trên điện thoại nút ghi [[Menu]]). Máy soạn sẵn một tin: tên, cỡ, giá mọi bánh còn bán hôm nay và link xem ảnh.
@@ -3790,12 +3806,12 @@ Từ khoá: gửi menu, menu bánh, bánh đang có, còn bánh gì, bánh có s
 - Số lấy từ cột Bán được của Kiểm bánh. Khách không thấy số còn lại.
 - Bánh còn trên Kiểm bánh mà chưa bày hoặc đang tắt bán trên web thì không vào tin; bảng ghi rõ tên để Sales biết.
 
-## Chat tư vấn khách: gửi món dạng thẻ có ảnh
-Từ khoá: gửi món, thẻ món, ảnh món, gửi ảnh bánh, gửi menu, băng chuyền, đặt qua tin nhắn, xem và đặt trên web
+## Madeleine: gửi món dạng thẻ có ảnh
+Từ khoá: gửi món, thẻ món, ảnh món, gửi ảnh bánh, gửi menu, băng chuyền, đặt qua tin nhắn, xem và đặt trên web, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Chat tư vấn khách, khung soạn tin | [[Gửi món]], [[Xem trước]], [[Gửi]] |
+| Sales | Madeleine, khung soạn tin | [[Gửi món]], [[Xem trước]], [[Gửi]] |
 
 **Cách dùng**
 1. Trong hội thoại bấm [[Gửi món]]. Gõ tên hoặc bấm chip nhóm món, chạm từng món để tick (tối đa 10 món một lần).
@@ -3815,12 +3831,12 @@ Từ khoá: gửi món, thẻ món, ảnh món, gửi ảnh bánh, gửi menu, b
 - Bánh có trang riêng trên web thì nút web mở trang bánh; món khác mở trang đặt bánh.
 - Gửi lỗi giữa chừng thì bấm gửi lại: tin đã tới khách không gửi lại lần hai.
 
-## Chat tư vấn khách: gửi form đặt bánh để khách tự điền
-Từ khoá: gửi form, form đặt bánh, khách tự điền, link đặt bánh, botcake form, link hết hạn
+## Madeleine: gửi form đặt bánh để khách tự điền
+Từ khoá: gửi form, form đặt bánh, khách tự điền, link đặt bánh, botcake form, link hết hạn, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Chat tư vấn khách, khung soạn tin | [[Gửi form]] |
+| Sales | Madeleine, khung soạn tin | [[Gửi form]] |
 
 **Cách dùng**
 1. Muốn điền sẵn bánh thì chọn bánh ở thẻ Tạo đơn trước (không cần bấm Tạo đơn). Bấm [[Gửi form]], đọc lại rồi bấm [[Gửi form]].
@@ -3833,12 +3849,12 @@ Từ khoá: gửi form, form đặt bánh, khách tự điền, link đặt bán
 - Chỉ điền sẵn được bánh đang bán trên web. Sổ địa chỉ chỉ có khi hội thoại đã nối hồ sơ khách.
 - Đơn cần sửa thì sửa trên Pancake POS như đơn web.
 
-## Chat tư vấn khách: form và Gửi món chỉ có món bán lẻ
-Từ khoá: form thiếu món, giỏ trống, Croissant Mini, Panettone, mã bánh sỉ, BAWS, giá sỉ, Gửi món, Chưa gửi được form
+## Madeleine: form và Gửi món chỉ có món bán lẻ
+Từ khoá: form thiếu món, giỏ trống, Croissant Mini, Panettone, mã bánh sỉ, BAWS, giá sỉ, Gửi món, Chưa gửi được form, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Chat tư vấn khách, thẻ Tạo đơn và khung soạn tin | [[Gửi form]], [[Gửi món]] |
+| Sales | Madeleine, thẻ Tạo đơn và khung soạn tin | [[Gửi form]], [[Gửi món]] |
 
 **Cách dùng**
 1. Bấm [[Gửi form]] khi thẻ Tạo đơn có món không bán qua trang đặt bánh (bán tại quầy, hết mùa, chưa lên web): máy báo "Chưa gửi được form" kèm tên món. Bỏ món đó khỏi thẻ Tạo đơn rồi gửi form, hoặc lên đơn và gửi QR.
@@ -3849,12 +3865,12 @@ Từ khoá: form thiếu món, giỏ trống, Croissant Mini, Panettone, mã bá
 **Lưu ý**
 - Khách lẻ muốn mua số lượng lớn thì báo quản lý Sales, không gửi mã sỉ trong Chat.
 
-## Chat tư vấn khách: Đổi món và gợi ý theo đúng ý khách
-Từ khoá: đổi món, đổi cỡ, đổi size, Full sang Mini, bị cộng thêm bánh, Khách vừa đổi thông tin, Dùng lại đơn trước, khiếu nại, đang đọc tin mới, Sau 2 giờ
+## Madeleine: Đổi món và gợi ý theo đúng ý khách
+Từ khoá: đổi món, đổi cỡ, đổi size, Full sang Mini, bị cộng thêm bánh, Khách vừa đổi thông tin, Dùng lại đơn trước, khiếu nại, đang đọc tin mới, Sau 2 giờ, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Chat tư vấn khách, thẻ Tạo đơn và Gợi ý cho Sales | [[Áp dụng]], [[Bỏ]] |
+| Sales | Madeleine, thẻ Tạo đơn và Gợi ý cho Sales | [[Áp dụng]], [[Bỏ]] |
 
 **Cách dùng**
 1. Khách đổi cỡ hay đổi món (ví dụ Croissant Full sang Mini): khung "Khách vừa đổi thông tin" hiện một dòng Đổi món, gạch món cũ, ghi món mới. Bấm [[Áp dụng]] là món cũ bỏ, món mới vào, tổng tiền tính lại; không còn cộng thêm bánh.
@@ -3868,13 +3884,13 @@ Từ khoá: đổi món, đổi cỡ, đổi size, Full sang Mini, bị cộng t
 **Lưu ý**
 - Máy không tự đổi món trên nháp: Sales luôn kiểm rồi bấm [[Áp dụng]] hoặc [[Bỏ]].
 
-## Chat tư vấn khách: lên đơn thẳng vào ERP, mã đơn VGB
-Từ khoá: lên đơn ERP, không qua Pancake, phiếu đặt, mã VGB, tài khoản ảo, mã QR, khớp tiền SePay, phiếu thu chờ ghi sổ, thẻ qua link, OnePay, app ngân hàng
+## Madeleine: lên đơn thẳng vào ERP, mã đơn VGB
+Từ khoá: lên đơn ERP, không qua Pancake, phiếu đặt, mã VGB, tài khoản ảo, mã QR, khớp tiền SePay, phiếu thu chờ ghi sổ, thẻ qua link, OnePay, app ngân hàng, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Chat tư vấn khách, thẻ Tạo đơn | [[Tạo đơn]], [[Gửi QR]], [[Gửi link thẻ]] |
-| Quản trị hệ thống | Chat tư vấn khách, bánh răng, mục Kết nối kênh | [[Lưu kết nối]] |
+| Sales | Madeleine, thẻ Tạo đơn | [[Tạo đơn]], [[Gửi QR]], [[Gửi link thẻ]] |
+| Quản trị hệ thống | Madeleine, bánh răng, mục Kết nối kênh | [[Lưu kết nối]] |
 
 Công tắc Lên đơn chat vào ERP bật thì nút Tạo đơn lập phiếu đặt trong ERP (mã như VGB2612D0123), không gửi sang Pancake. Đơn cũ mã CHT vẫn khớp tiền.
 
@@ -3898,13 +3914,13 @@ Công tắc Lên đơn chat vào ERP bật thì nút Tạo đơn lập phiếu �
 | Tiền gửi ngân hàng | Phải thu khách (ứng trước) | Kế toán ghi sổ phiếu thu |
 | Tài khoản của hình thức OnePay | Phải thu khách (ứng trước) | Khách trả thẻ xong (tự ghi sổ) |
 
-## Chat tư vấn khách: sửa đơn đã lên, giữ mã đơn
-Từ khoá: sửa đơn, cập nhật đơn, đổi món, thêm món, đổi ngày nhận, đổi địa chỉ, khách trả thiếu, khách trả dư, hoàn tiền
+## Madeleine: sửa đơn đã lên, giữ mã đơn
+Từ khoá: sửa đơn, cập nhật đơn, đổi món, thêm món, đổi ngày nhận, đổi địa chỉ, khách trả thiếu, khách trả dư, hoàn tiền, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Chat tư vấn khách, khối Đơn của khách | [[Sửa đơn]], [[Cập nhật đơn]], [[Bỏ sửa]] |
-| Quản trị hệ thống | Chat tư vấn khách, bánh răng, mục Kết nối kênh | Công tắc Cập nhật đơn Pancake |
+| Sales | Madeleine, khối Đơn của khách | [[Sửa đơn]], [[Cập nhật đơn]], [[Bỏ sửa]] |
+| Quản trị hệ thống | Madeleine, bánh răng, mục Kết nối kênh | Công tắc Cập nhật đơn Pancake |
 
 **Các bước**
 1. Ở khối Đơn của khách (đầu tab Thông tin hoặc thẻ Tạo đơn), bấm đơn cho xổ ra, bấm [[Sửa đơn]].
@@ -3920,17 +3936,17 @@ Từ khoá: sửa đơn, cập nhật đơn, đổi món, thêm món, đổi ng�
 | Không đổi cách thanh toán | Huỷ đơn, lên đơn mới |
 | Đơn Pancake đang tắt | Sửa trên Pancake POS |
 
-## Chat tư vấn khách: đơn huỷ trên Pancake tự báo Đã huỷ
-Từ khoá: huỷ đơn, đơn huỷ Pancake, huỷ trên POS, mã QR còn hiệu lực, đơn tự lấy đã huỷ, cần chuẩn bị, chờ khách trả, không thu tại quầy
+## Madeleine: đơn huỷ trên Pancake tự báo Đã huỷ
+Từ khoá: huỷ đơn, đơn huỷ Pancake, huỷ trên POS, mã QR còn hiệu lực, đơn tự lấy đã huỷ, cần chuẩn bị, chờ khách trả, không thu tại quầy, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales | Pancake POS, Chat tư vấn khách, Đơn hàng | Hủy đơn (trên Pancake POS) |
+| Sales | Pancake POS, Madeleine, Đơn hàng | Hủy đơn (trên Pancake POS) |
 | Quản lý Sales, quản trị | Đơn đã huỷ chờ hoàn | [[Đồng bộ Pancake]] |
 
 **Các bước**
 1. Huỷ đơn trên Pancake POS như thường. Không cần huỷ riêng ở Chat.
-2. Trong 30 phút (bấm [[Đồng bộ Pancake]] ở màn Đơn đã huỷ chờ hoàn để kéo ngay), máy ghi Đã huỷ cho đơn lên từ Chat tư vấn khách, kể cả đơn khách tự lấy chưa có vận đơn. Chip tiền đổi thành Đã huỷ, nút Gửi QR ẩn.
+2. Trong 30 phút (bấm [[Đồng bộ Pancake]] ở màn Đơn đã huỷ chờ hoàn để kéo ngay), máy ghi Đã huỷ cho đơn lên từ Madeleine, kể cả đơn khách tự lấy chưa có vận đơn. Chip tiền đổi thành Đã huỷ, nút Gửi QR ẩn.
 3. Mã QR chưa thu của đúng đơn tự huỷ: khách mở link thấy yêu cầu đã huỷ. Mã đã thu giữ nguyên.
 4. Màn Đơn hàng bỏ đơn khỏi Cần chuẩn bị, dòng tiền thu ghi "Đơn đã huỷ, không thu".
 
@@ -3939,37 +3955,37 @@ Từ khoá: huỷ đơn, đơn huỷ Pancake, huỷ trên POS, mã QR còn hiệ
 - Đơn chưa huỷ mà chờ chuyển khoản, dòng "Cần thu khi giao" ghi "Chưa trả: chờ khách chuyển khoản", không phải đã trả.
 - Bấm Gửi QR cho đơn đã huỷ: máy chặn và báo đơn đã huỷ.
 
-## Chat tư vấn khách: bật kênh và chọn cách trợ lý trả lời
+## Madeleine: bật kênh và chọn cách trợ lý trả lời
 Từ khoá: cài đặt chat tư vấn khách, bật kênh, webhook Meta, trợ lý AI, chế độ trợ lý, giờ làm việc, câu hẹn ngoài giờ, sổ tay Sales, câu mẫu
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Quản lý Sales, quản trị hệ thống | Chat tư vấn khách (/chat-tu-van-khach), nút bánh răng | [[Lưu cài đặt]] |
+| Quản lý Sales, quản trị hệ thống | Madeleine (/chat-tu-van-khach), nút bánh răng | [[Lưu cài đặt]] |
 
 Mọi kênh và trợ lý mặc định TẮT. Quản trị hệ thống bật nhận tin từng kênh trên Desk; Quản lý Sales chọn cách trợ lý làm việc trong app.
 
 **Các bước**
-1. Quản trị hệ thống mở Desk, tìm Vagabond Cai Dat Hop Thu, tích Bật Chat tư vấn khách và Nhận tin của từng kênh. Chỉ tích Trả lời ... từ hệ thống khi Sales đã sẵn sàng trả lời trong app.
+1. Quản trị hệ thống mở Desk, tìm Vagabond Cai Dat Hop Thu, tích Bật Madeleine và Nhận tin của từng kênh. Chỉ tích Trả lời ... từ hệ thống khi Sales đã sẵn sàng trả lời trong app.
 2. Facebook và Instagram: dán Verify token Messenger và App Secret của ứng dụng Meta, rồi khai đường nhận tin của ứng dụng Meta trỏ về hệ thống.
 3. Zalo OA, WhatsApp dùng kết nối đang có.
-4. Quản lý Sales mở Chat tư vấn khách, bấm nút bánh răng: chọn chế độ trợ lý (chỉ soạn, Sales bấm Gửi là mặc định), nhóm tin quan trọng luôn chờ duyệt, giờ làm việc, câu hẹn ngoài giờ, sổ tay Sales. Bấm [[Lưu cài đặt]].
+4. Quản lý Sales mở Madeleine, bấm nút bánh răng: chọn chế độ trợ lý (chỉ soạn, Sales bấm Gửi là mặc định), nhóm tin quan trọng luôn chờ duyệt, giờ làm việc, câu hẹn ngoài giờ, sổ tay Sales. Bấm [[Lưu cài đặt]].
 5. Câu mẫu: trong sổ tay Sales, mỗi câu mở đầu bằng dòng "## Tên câu". Sales bấm [[Câu mẫu]] trong hội thoại sẽ thấy các câu này.
 
 **Lưu ý**
 - Trợ lý không bao giờ gửi câu có số tài khoản. Mặc định tin nhận đơn, khiếu nại, hoàn tiền, đơn trên 3 triệu và câu có giảm giá luôn chờ Sales duyệt; nhóm Giảm giá không tắt được.
-- Chưa bật Chat tư vấn khách thì đầu danh sách hiện thẻ "Chat tư vấn khách đang tắt"; Sales vẫn trả lời trên Pancake như cũ.
+- Chưa bật Madeleine thì đầu danh sách hiện thẻ "Madeleine đang tắt"; Sales vẫn trả lời trên Pancake như cũ.
 
 ## Tìm nhanh trong cài đặt Trợ lý trả lời khách
 Từ khoá: tìm cài đặt, ô tìm bánh răng, bật trả lời Instagram, tìm mục Kết nối kênh, màn cài đặt dài
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Quản lý Sales, quản trị hệ thống | Chat tư vấn khách, bánh răng, màn Trợ lý trả lời khách | Ô "Tìm cài đặt" ở đầu màn |
+| Quản lý Sales, quản trị hệ thống | Madeleine, bánh răng, màn Trợ lý trả lời khách | Ô "Tìm cài đặt" ở đầu màn |
 
 Trước đây phải kéo cả màn dài để tìm một công tắc. Từ nay gõ vào ô tìm ở đầu màn là chỉ còn phần khớp.
 
 **Các bước**
-1. Mở Chat tư vấn khách, bấm bánh răng.
+1. Mở Madeleine, bấm bánh răng.
 2. Gõ tên kênh hoặc việc cần chỉnh vào ô tìm, có dấu hay không dấu đều được. Ví dụ "instagram", "gio lam viec", "so tay".
 3. Chỉnh như thường rồi bấm lưu. Công tắc Nhận, Trả lời của kênh nằm trong mục Kết nối kênh thì bấm [[Lưu kết nối]]; các mục còn lại bấm [[Lưu cài đặt]].
 4. Bấm dấu x trong ô tìm để hiện lại cả màn.
@@ -3977,12 +3993,12 @@ Trước đây phải kéo cả màn dài để tìm một công tắc. Từ nay
 **Lưu ý**
 - Ô tìm chỉ ẩn bớt phần không khớp trên màn, không đổi cài đặt nào.
 
-## Chat tư vấn khách: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
-Từ khoá: trợ lý không tự trả lời, chờ duyệt vì, trợ lý trễ, hỏi anh hay chị, gọi anh, gọi chị, thẻ món kèm câu trả lời, muốn đặt bánh
+## Madeleine: trợ lý báo vì sao chờ duyệt, hỏi anh hay chị, gửi thẻ món
+Từ khoá: trợ lý không tự trả lời, chờ duyệt vì, trợ lý trễ, hỏi anh hay chị, gọi anh, gọi chị, thẻ món kèm câu trả lời, muốn đặt bánh, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, quản lý Sales | Chat tư vấn khách, khung hội thoại | [[Gửi]] |
+| Sales, quản lý Sales | Madeleine, khung hội thoại | [[Gửi]] |
 
 **Các bước**
 1. Dưới tin cuối có dòng "Trợ lý: ...": đang soạn, đã tự gửi (trễ bao lâu), chờ duyệt vì sao, hay chưa soạn được thì Sales trả lời tay.
@@ -3996,13 +4012,13 @@ Từ khoá: trợ lý không tự trả lời, chờ duyệt vì, trợ lý tr�
 - Máy gọi sai: nút ba chấm, [[Gọi khách là]], chọn một lần là nhớ.
 - Khách im hơn một ngày rồi nhắn lại: trợ lý theo lượt mới, vẫn nhớ món, ngày đã nói.
 
-## Chat tư vấn khách: trợ lý đọc tư liệu mới, học câu mẫu Sales
-Từ khoá: tư liệu mới, trợ lý học, câu mẫu, lưu làm câu mẫu, câu trợ lý tốt, chưa tốt, sổ tay chia mục, sổ địa chỉ, còn nhận, ưu đãi đơn đầu web
+## Madeleine: trợ lý đọc tư liệu mới, học câu mẫu Sales
+Từ khoá: tư liệu mới, trợ lý học, câu mẫu, lưu làm câu mẫu, câu trợ lý tốt, chưa tốt, sổ tay chia mục, sổ địa chỉ, còn nhận, ưu đãi đơn đầu web, chat tư vấn khách
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Quản lý Sales, giám đốc | Cài đặt trợ lý, mục Trợ lý học từ đâu | [[Lưu cài đặt]] |
-| Sales | Chat tư vấn khách, khung hội thoại | [[Lưu làm câu mẫu]] |
+| Sales | Madeleine, khung hội thoại | [[Lưu làm câu mẫu]] |
 
 **Các bước**
 1. Quản lý Sales bật công tắc Tư liệu mới, bấm [[Lưu cài đặt]]. Mặc định tắt.
@@ -4066,7 +4082,7 @@ Màn này gộp Vận đơn và Quản lý đơn hàng đặt trước. Nhân vi
 **Đơn nằm ở điểm nào**
 | Nguồn | Điểm bán |
 |---|---|
-| Chat tư vấn khách | Cửa hàng chọn ở thẻ Tạo đơn |
+| Madeleine | Cửa hàng chọn ở thẻ Tạo đơn |
 | Web tự lấy | Điểm khách chọn |
 | Web giao tận nơi | District 1 (mặc định), đổi ở bánh răng của màn |
 | Pancake | Điểm khách lấy, hoặc cửa hàng trong ghi chú |
@@ -4116,7 +4132,7 @@ Khách chỉ biết mã của nơi khách đặt. Mã đó hiện trong chip tr�
 | Trang đặt bánh | DW, hiện chip Mã web |
 | Web tại quầy | WO, là mã chính |
 | Gọi món tại bàn | O2O |
-| Chat tư vấn khách | VGB, là mã chính |
+| Madeleine | VGB, là mã chính |
 | Pancake cũ | Số đơn Pancake |
 | Bánh thiết kế riêng, đơn sỉ | TKR, BSI, là mã chính |
 | Quà tặng | Chip Phiếu tặng |
@@ -4208,7 +4224,7 @@ Từ khoá: đơn đặt trước ERP, công tắc 100% đơn, đơn Pancake và
 Bật công tắc thì đơn web, đơn chat, đơn tặng, đơn lên tay trên Pancake đều có một đơn đặt trước trong ERP. Sales vẫn lên và sửa đơn như cũ; đơn ERP tự đổi theo Pancake.
 
 **Các bước**
-1. Quản trị hệ thống: Chat tư vấn khách, bánh răng, mục Kết nối kênh, bật "Mọi đơn thành đơn đặt trước ERP", bấm [[Lưu kết nối]]. Đơn hôm nay, ngày mai vào trong khoảng 5 phút; đơn 30 ngày tới vào dần trong vài giờ.
+1. Quản trị hệ thống: Madeleine, bánh răng, mục Kết nối kênh, bật "Mọi đơn thành đơn đặt trước ERP", bấm [[Lưu kết nối]]. Đơn hôm nay, ngày mai vào trong khoảng 5 phút; đơn 30 ngày tới vào dần trong vài giờ.
 2. Lập Phiếu yêu cầu sản xuất cho ngày cần, bấm [[Gợi ý từ hệ thống]], [[Thêm vào phiếu]] rồi gửi bếp. Các đơn của những món đó thành Đã lên YCSX.
 3. Mở màn Đơn hàng, bấm chip YCSX: xem đơn Chưa lên, Đã lên, Đổi sau YCSX, Chưa vào ERP.
 
@@ -4278,7 +4294,7 @@ Từ khoá: lên đơn, tạo đơn, bỏ Pancake, đơn điện thoại, khách
 |---|---|---|
 | Sales, quản lý cửa hàng | Bán hàng, ô Đơn hàng | [[+ Tạo đơn]], [[Tạo đơn]] |
 
-Nút này hiện khi quản trị đã bật "Bỏ Pancake, lên đơn trong ERP". Khách đang nhắn tin thì lên đơn ngay trong chat như cũ. Khách gọi điện, tới tiệm thì bấm nút này: mở đúng thẻ Tạo đơn của Chat tư vấn khách.
+Nút này hiện khi quản trị đã bật "Bỏ Pancake, lên đơn trong ERP". Khách đang nhắn tin thì lên đơn ngay trong chat như cũ. Khách gọi điện, tới tiệm thì bấm nút này: mở đúng thẻ Tạo đơn của Madeleine.
 
 **Các bước**
 1. Bấm [[+ Tạo đơn]], gõ tên, số điện thoại. Số đã có hồ sơ thì thẻ hiện Khách cũ và mở được sổ địa chỉ.
@@ -4351,10 +4367,10 @@ Chỉ đơn chat lên thẳng ERP (mã VGB hoặc CHT) sửa được ở đây.
 3. Lời chúc, ghi chú, Xuất hoá đơn VAT (bật thì điền mã số thuế, tên công ty, email) nằm riêng từng ô.
 4. Món: bấm − hoặc +; về 0 là bỏ món khỏi đơn.
 5. Bấm [[💾 Lưu thay đổi]], đọc các thay đổi và tổng cũ, tổng mới, rồi bấm [[Lưu thay đổi]].
-6. Thêm món mới, đổi địa chỉ hay phí giao: bấm [[Thêm món, đổi địa chỉ]] (mở thẻ Tạo đơn ở Chat tư vấn khách).
+6. Thêm món mới, đổi địa chỉ hay phí giao: bấm [[Thêm món, đổi địa chỉ]] (mở thẻ Tạo đơn ở Madeleine).
 
 **Lưu ý**
-- Tổng tăng mà khách trả chuyển khoản: máy hỏi mở Chat tư vấn khách để gửi QR phần thiếu.
+- Tổng tăng mà khách trả chuyển khoản: máy hỏi mở Madeleine để gửi QR phần thiếu.
 - Không đổi cách trả, giảm giá. Đơn đã gọi xe, đã giao, đã xuất hoá đơn hay đã huỷ thì khoá, dòng 🔒 ghi lý do.
 - Hai người cùng sửa: người lưu sau được báo mở lại đơn.
 
@@ -4460,7 +4476,7 @@ Từ bản v914 các ô trong phân hệ Bán hàng xếp thành năm nhóm theo
 
 | Nhóm | Ô |
 |---|---|
-| Đơn khách | Chat tư vấn khách, Đơn hàng, Đơn bánh thiết kế riêng, Tặng quà khách VIP |
+| Đơn khách | Madeleine, Đơn hàng, Đơn bánh thiết kế riêng, Tặng quà khách VIP |
 | Tại quầy | Tính tiền, Kiểm bánh hôm nay (thẻ Bánh mùa), Đơn giao của quầy (thẻ Thu tại quầy), Thông tin đặt bàn, Khách sự kiện, Biên nhận nộp tiền mặt, Mã OTP quản lý |
 | Bánh sỉ | Đơn sỉ web, Khách sỉ web (thẻ Bảng giá), Công nợ phải thu, Quản lý hợp đồng mua bán |
 | Tiền cần xử lý | Đơn còn treo, Đối soát chuyển khoản, Danh sách phiếu hoàn tiền, Số dư trả trước của khách, Sổ hàng tặng |

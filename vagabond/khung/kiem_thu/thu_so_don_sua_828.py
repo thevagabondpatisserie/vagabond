@@ -48,7 +48,7 @@ function sddKhoiErp() { return ''; } function sddGanErp() {}
 function sddChipTt(r) { return '<span>' + h(r.nhan_tt || '') + '</span>'; }
 function sddNhanNgay(n, hn) { return n === hn ? 'Hôm nay' : 'Ngày ' + n; }
 function sddTenDiem(kq, m) { return m; }
-var SDD_TEN_MAN = { HTK: 'Chat tư vấn khách', VD: 'Vận đơn' };
+var SDD_TEN_MAN = { HTK: 'Madeleine', VD: 'Vận đơn' };
 """
 
 MAN = ["sddLyDoKhoa", "sddTachHd", "sddNgayThuong", "sddBanSua", "sddKhoi", "sddONhap", "sddChipChon", "sddHangChip", "sddNhanNho",
