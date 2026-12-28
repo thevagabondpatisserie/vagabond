@@ -206,3 +206,25 @@ def ban_truoc_validate():
         u.get_doc_before_save=lambda:old
         u.populate_role_profile_roles()
         assert u.pending==old.pending and not u.roles
+
+
+@ca('PR 1125 đổi email lời mời: đã ngừng cấp bù vẫn thu gói và tắt tài khoản mời nhầm')
+def doi_email_moi_nham():
+    from vagabond import ho_so_nhan_su as hs, nguoi_dung as nd, moi_nhan_vien as mnv
+    CU, MOI = 'nham@example.invalid', 'dung@example.invalid'
+    for bat in (False, True):
+        vai = {CU: {'All', 'Guest', 'Sales User'}, MOI: {'All', 'Guest'}}
+        ghi = []
+
+        def thu(email):
+            vai[email].discard('Sales User')
+            return 'Gỡ gói'
+        doc = SimpleNamespace(name='HS-THU', bo_phan='Quầy thử', get=lambda k: '')
+        with trang_thai(bat), patch.object(nd, 'thu_goi_tu_dong', thu), patch.object(hs, '_xep_goi', return_value=''), \
+                patch.object(hs, '_ghi_nk'), patch.object(mnv, 'chuyen_quyen', return_value=''), \
+                patch.object(frappe, 'get_roles', lambda u=None: list(vai[u]), create=True), \
+                patch.object(frappe.db, 'exists', return_value=None, create=True), \
+                patch.object(frappe.db, 'set_value', lambda *a, **k: ghi.append(a), create=True):
+            hs._chuyen_tai_khoan(doc, CU, 1, MOI, {})
+        assert 'Sales User' not in vai[CU], bat
+        assert ('User', CU, 'enabled', 0) in ghi, bat

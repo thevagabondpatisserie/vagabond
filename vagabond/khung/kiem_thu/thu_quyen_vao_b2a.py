@@ -586,3 +586,13 @@ def tru_the_so_nen():
                 if not roles:
                     assert results[0][0][1] == 'PermissionError', results[0]
     assert q.doc_chinh_sach_hieu_luc() is None
+
+
+@ca('PR 1125 số việc gọi: người chưa có trong ảnh chụp đi cửa vai cũ, chỉ False mới về 0')
+def dem_viec_goi_ba_trang_thai():
+    import frappe
+    from vagabond import crm
+    for ket, mong in ((None, 7), (True, 7), (False, 0)):
+        with patch.object(q, 'duoc_vao', return_value=ket), patch.object(crm, '_co', return_value=True), \
+                patch.object(frappe.db, 'sql', return_value=[[7]], create=True):
+            assert crm.tong_quan() == {'viec_toi': mong}, ket
