@@ -8,6 +8,7 @@ bản in đọc đúng mức đơn đã tính.
 import json
 
 from vagabond import thue_don_mua as thue
+from vagabond.bo_phan_nguoi import ten_ngan_kho
 
 TK_THUE_VAO = "1331"
 MAU_IN = "Vagabond - Đơn đặt hàng"
@@ -64,8 +65,6 @@ def vgb_kho_giao(doc, row):
 
 	Khối Giao tới ở đầu tờ chỉ ghi một địa chỉ. Gom yêu cầu mua đã lập mỗi kho một đơn (v1142);
 	câu này cho đơn đã lập từ trước và đơn lập tay trên Desk."""
-	from vagabond.nguoi_dung import ten_ngan_kho
-
 	kho = {d.get("warehouse") for d in doc.get("items") or [] if d.get("warehouse")}
 	return "Giao: %s" % ten_ngan_kho(row.get("warehouse")) if len(kho) > 1 and row.get("warehouse") else ""
 

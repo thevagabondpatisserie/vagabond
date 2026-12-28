@@ -1221,10 +1221,10 @@ function pvLaTraTruoc(d) {
   return /Trả trước [\d.,]+ đ cho đơn mua \S+ \(/.test(String(d.remarks || '').normalize('NFC').split(/\s+/).join(' '));
 }
 
-/* "a, b, c và 4 tờ nữa": danh sách dài không chiếm hết màn. */
-function pvRutGon(ds, n) {
+/* "a, b, c và 4 tờ nữa": danh sách dài không chiếm hết màn. `don` là chữ đếm, bỏ trống là "tờ". */
+function pvRutGon(ds, n, don) {
   ds = ds || [];
-  return ds.slice(0, n).join(', ') + (ds.length > n ? ' và ' + (ds.length - n) + ' tờ nữa' : '');
+  return ds.slice(0, n).join(', ') + (ds.length > n ? ' và ' + (ds.length - n) + ' ' + (don || 'tờ') + ' nữa' : '');
 }
 
 function pvKhoiTraTruoc(tt) {

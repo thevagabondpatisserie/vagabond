@@ -15,7 +15,7 @@ from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, cong_ty, dung, la
 from vagabond.khung.kiem_that.thu_ma_cap_so import _mon_thu
 from vagabond.khung.kiem_that.thu_tra_thieu_639 import _luu
-from vagabond.nguoi_dung import ten_ngan_kho
+from vagabond.bo_phan_nguoi import ten_ngan_kho
 
 
 def _dung():

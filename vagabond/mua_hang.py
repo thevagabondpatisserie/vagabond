@@ -22,8 +22,7 @@ from vagabond.quyen_phan_he import QUYEN_THU_MUA, chan_neu_khong_thu_mua
 from vagabond.khung import tinh as _tinh
 from vagabond import don_mua_cho as _cho
 from vagabond import thue_don_mua
-from vagabond.bo_phan_nguoi import ten_ngan_bo_phan
-from vagabond.nguoi_dung import ten_ngan_kho
+from vagabond.bo_phan_nguoi import ten_ngan_bo_phan, ten_ngan_kho
 
 # Danh sach nay o vagabond/quyen_phan_he.py, dung chung voi duyet YCMH,
 # danh muc nha cung cap va bang gia mua. Mot noi khai, khong co ban sao -

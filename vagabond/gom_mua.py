@@ -32,6 +32,8 @@ import json
 import frappe
 from frappe.utils import add_days, cint, flt, getdate, now_datetime, nowdate
 
+from vagabond.bo_phan_nguoi import ten_ngan_kho
+
 EPS = 0.0001
 CHUA_CO_NCC = ""
 
@@ -91,8 +93,6 @@ def gom(dong_yc, ncc_cua, boi_canh=None, gia=None, anh=None, ten_ncc=None, thue=
 	dong_yc: [{ten, phieu, ma, ten_mon, xin (đơn vị kho), dvt (đơn vị kho), ngay,
 	bo_phan}]. ncc_cua: {ma: nhà cung cấp}. Nhóm "chưa có nhà cung cấp" đứng
 	cuối để thu mua chọn tay."""
-	from vagabond.nguoi_dung import ten_ngan_kho
-
 	boi_canh, gia, anh, ten_ncc, thue = boi_canh or {}, gia or {}, anh or {}, ten_ncc or {}, thue or {}
 	nhom = {}
 	for d in sorted(dong_yc or [], key=lambda x: (str(x.get("ngay") or "9"), x.get("phieu") or "", x.get("ten") or "")):
@@ -693,8 +693,6 @@ def chot(ncc, dong, ncc_chon=None, cho=None):
 	frappe.db.commit()
 	# Ghi sổ đơn là bước riêng: thiếu giá hay ngày thì đơn còn NHÁP, phần
 	# duyệt và đơn nháp vẫn giữ, thu mua mở đơn sửa rồi xác nhận.
-	from vagabond.nguoi_dung import ten_ngan_kho
-
 	xong, nhap = [], []
 	for po in cac_po:
 		frappe.db.savepoint("gom_mua_ghi_so")

@@ -80,12 +80,17 @@ function gmChoMua(mon, dong) {
   }, {});
 }
 
-/* THUẦN: các kho nhận của những món đang mua trong nhóm. Mỗi kho máy chủ lập một đơn mua riêng. */
+/* THUẦN: các kho được chia hàng theo số mua đang hiện. Mỗi kho máy chủ lập một đơn mua riêng.
+   Chia như `chia_so` ở gom_mua.py: phiếu trước lấy đủ số xin, phiếu cuối nhận hết phần còn lại. */
 function gmCacKho(nhom) {
   var ra = [];
   (nhom.mon || []).forEach(function (m) {
-    if (!(Number(gmSoMua(m)) > 0)) return;
-    (m.phieu || []).forEach(function (p) { if (p.kho && ra.indexOf(p.kho) < 0) ra.push(p.kho); });
+    var con = Number(gmSoMua(m)) || 0, cac = m.phieu || [];
+    cac.forEach(function (p, i) {
+      var lay = i === cac.length - 1 ? con : Math.min(Number(p.xin) || 0, con);
+      con = Math.round((con - lay) * 1e6) / 1e6;
+      if (lay > 0 && p.kho && ra.indexOf(p.kho) < 0) ra.push(p.kho);
+    });
   });
   return ra.sort();
 }
@@ -405,15 +410,20 @@ function gmCauTien(g) {
     '<div style="font-size:13px;color:#6b7280">Giá lần mua trước, thuế theo mẫu VAT khai trên từng món.</div>';
 }
 
+/* THUẦN: chip số kho nhận, vẽ lại khi thu mua đổi số mua. */
+function gmChipKho(g) {
+  var so = gmCacKho(g).length;
+  return so > 1 ? gmStChip({ t: 'Giao ' + so + ' kho', c: 'b' }) : '';
+}
+
 function gmNhom(g, i) {
   var chuaThue = (g.mon || []).filter(function (m) { return m.thue == null; }).length;
-  var kho = gmCacKho(g);
   return '<div class="card" data-gmnhom="' + i + '" data-gmncc="' + h((g.ten_ncc || '') + ' ' + (g.ncc || '')) + '" style="padding:12px 12px 14px;margin-bottom:14px">' +
     '<div style="font-size:15.5px;font-weight:700;line-height:1.35;word-break:break-word">' + h(g.ten_ncc) + '</div>' +
     '<div style="display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 10px">' +
     gmStChip({ t: g.so_mon + ' món · ' + g.so_phieu + ' phiếu', c: 'n' }) +
     (g.ncc ? gmStChip({ t: 'Chờ thu mua chốt', c: 'b' }) : gmStChip({ t: 'Chưa có nhà cung cấp', c: 'w' })) +
-    (kho.length > 1 ? gmStChip({ t: 'Giao ' + kho.length + ' kho', c: 'b' }) : '') +
+    '<span data-gmkho="' + i + '">' + gmChipKho(g) + '</span>' +
     (chuaThue ? gmStChip({ t: chuaThue + ' món chưa khai VAT', c: 'w' }) : '') + '</div>' +
     gmVuong(g) + '<div class="lst">' + g.mon.map(function (m, k) { return gmMon(m, k, g.ncc); }).join('') + '</div>' +
     '<div data-gmtien="' + i + '" style="font-size:13px;color:#374151;margin:10px 2px 8px;line-height:1.5">' + gmCauTien(g) + '</div>' +
@@ -585,7 +595,10 @@ function gmVeCon(b, ma) {
   });
   Array.prototype.forEach.call(b.querySelectorAll('[data-gmtien]'), function (o) {
     var g = ((GM.d && GM.d.nhom) || [])[+o.dataset.gmtien];
-    if (g && (g.mon || []).indexOf(m) >= 0) o.innerHTML = gmCauTien(g);
+    if (!g || (g.mon || []).indexOf(m) < 0) return;
+    o.innerHTML = gmCauTien(g);
+    var kho = b.querySelector('[data-gmkho="' + o.dataset.gmtien + '"]');
+    if (kho) kho.innerHTML = gmChipKho(g);
   });
 }
 
@@ -653,7 +666,7 @@ async function gmChot(g) {
   if (!await confirmSheet('Chốt đơn ' + tenNcc + '?',
     'Máy duyệt ' + g.so_phieu + ' phiếu xin theo số đang hiện và lập đơn mua ' + (soMon - so0) + ' món.' +
     (cacTen.length > 1 ? '\n' + (cacKho.length > 1 ? 'Mua của ' + cacTen.length + ' nhà cung cấp: ' : 'Lập ' + cacTen.length + ' đơn riêng: ') + cacTen.join(', ') + '.' : '') +
-    (cacKho.length > 1 ? '\nHàng về ' + cacKho.length + ' kho: ' + cacKho.join(', ') + '. Mỗi kho một đơn mua riêng, ghi đúng địa chỉ giao.' : '') +
+    (cacKho.length > 1 ? '\nHàng về ' + cacKho.length + ' kho: ' + pvRutGon(cacKho, 4, 'kho') + '. Mỗi kho một đơn mua riêng, ghi đúng địa chỉ giao.' : '') +
     (gmTien(g) ? '\nTạm tính ' + money(gmTien(g)) + ' đ' + (gmThue(g) ? ' + VAT ' + money(gmThue(g)) + ' đ = ' + money(gmTien(g) + gmThue(g)) + ' đ' : '') +
       '. VAT theo mẫu thuế khai trên từng món; sai thì sửa mẫu thuế của món trước khi chốt.' : '') +
     (so0 ? '\n\n' + so0 + ' món gõ 0: các dòng xin đó bị từ chối, ghi lý do "chưa mua đợt này".' : '') +

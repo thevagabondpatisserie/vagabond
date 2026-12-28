@@ -25,6 +25,15 @@ BEP_THAY_PHIEU = (
 )
 
 
+def ten_ngan_kho(ten):
+	"""Bo duoi cong ty: "Kho Hàng Hoá - TV" thanh "Kho Hàng Hoá". THUAN."""
+	t = str(ten or "").strip()
+	for duoi in (" - TVD", " - TV"):
+		if t.endswith(duoi):
+			return t[: -len(duoi)]
+	return t
+
+
 def ten_ngan_bo_phan(ten):
 	"""Bo duoi viet tat cong ty: "Bếp Pastry - TV" thanh "Bếp Pastry"."""
 	ten = str(ten or "").strip()

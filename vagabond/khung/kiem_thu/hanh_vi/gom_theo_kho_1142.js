@@ -3,7 +3,9 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert/strict');
 const MA = fs.readFileSync(path.resolve(__dirname, '../../../public/js/bep/70-gom-mua.js'), 'utf8');
-function lay(dau) {
+const TAO = fs.readFileSync(path.resolve(__dirname, '../../../public/js/bep/04-tao-phieu.js'), 'utf8');
+const DON = fs.readFileSync(path.resolve(__dirname, '../../../public/js/bep/16-mua-hang.js'), 'utf8');
+function lay(dau, MA) {
   const i = MA.indexOf(dau + '(');
   assert(i >= 0, 'thiếu ' + dau);
   let sau = 0;
@@ -21,7 +23,7 @@ function moi(nhom, tra) {
     confirmSheet: async (t, m) => { g.hoi = m; return true; }, api: async () => tra, go: f => g.mo.push(f), scrDonMua: 'DANH SÁCH', scrDonMuaXem: 'MỘT ĐƠN', scrGomMua: async () => 0 };
   vm.createContext(g);
   vm.runInContext(['function gmGiuSua', 'function gmSoMua', 'function gmTimHang', 'function gmPhan', 'function gmDongChot', 'function gmChoMua', 'function gmCacKho',
-    'function gmTienMon', 'function gmTien', 'function gmThue', 'async function gmChot'].map(lay).join('\n'), g);
+    'function gmTienMon', 'function gmTien', 'function gmThue', 'async function gmChot'].map(t => lay(t, MA)).join('\n') + '\n' + lay('function pvRutGon', TAO), g);
   return g;
 }
 (async () => {
@@ -35,5 +37,16 @@ function moi(nhom, tra) {
   await g.gmChot(hai);
   assert(!g.hoi.includes('Mỗi kho'), 'món gõ 0 không kéo thêm kho');
   assert.deepEqual([g.mo[0], g.poXem], ['MỘT ĐƠN', 'PO1']);
+  /* Codex PR 1129: mua ít hơn tổng xin thì kho không được chia hàng không tính; giống chia_so ở máy chủ. */
+  const dem = (sl, kho) => { const x = moi(hai, {}); x.GM.sua.X = sl; return JSON.stringify(x.gmCacKho({ mon: [mon('X', kho)] })); };
+  assert.equal(dem(5, ['A', 'B']), '["A"]');
+  assert.equal(dem(6, ['A', 'B']), '["A","B"]');
+  assert.equal(dem(20, ['A', 'B', 'C']), '["A","B","C"]');
+  assert.equal(dem(12, ['A', 'B', 'C']), '["A","B","C"]');
+  assert.equal(dem(10, ['A', 'B', 'C']), '["A","B"]');
+  /* Codex PR 1129: đơn có nhiều kho thì đầu đơn và danh sách chỉ ghi vài kho rồi đếm. */
+  assert.equal(g.pvRutGon(['K1', 'K2', 'K3', 'K4'], 2, 'kho'), 'K1, K2 và 2 kho nữa');
+  assert.equal(g.pvRutGon(['a', 'b'], 1), 'a và 1 tờ nữa');
+  ["pvRutGon(d.kho, 2, 'kho')", "pvRutGon(khoNhan, 2, 'kho')"].forEach(x => assert(DON.includes(x), x));
   console.log('gom_theo_kho_1142: đạt');
 })().catch(e => { console.error(e.stack); process.exit(1); });
