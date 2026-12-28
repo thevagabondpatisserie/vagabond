@@ -3,6 +3,7 @@
 Người dùng, bộ lọc, hội thoại, tin đều do ca tạo, tìm bằng tên riêng của ca. Không đọc nội dung bản ghi thật, không gửi ra ngoài."""
 
 import json
+from unittest.mock import patch
 
 import frappe
 from frappe.utils import add_to_date, now_datetime
@@ -88,7 +89,7 @@ def _chat():
 
 	def ht(kenh, phut, cho, **k):
 		d = frappe.get_doc(dict({"doctype": H.DT_HT, "kenh": kenh, "khoa": "kt1168-" + frappe.generate_hash(length=10), "ten_hien": ten,
-			"giai_doan": "Mới hỏi", "tin_cuoi": "Tin giả", "cho_tra_loi": cho, "tin_cuoi_luc": add_to_date(gio, minutes=-phut),
+			"giai_doan": "Mới hỏi", "tin_cuoi": "Tin giả", "cho_tra_loi": cho, "so_chua_doc": cho, "tin_cuoi_luc": add_to_date(gio, minutes=-phut),
 			"khach_nhan_cuoi": add_to_date(gio, minutes=-phut), "han_nhan": add_to_date(gio, days=2)}, **k)).insert(ignore_permissions=True)
 		_DA_TAO.append((d.doctype, d.name))
 		return d.name
@@ -121,6 +122,20 @@ def _chat():
 	r = xem()[1]
 	la("số đếm", [r["dem_sdt"], r["dem_sales"].get(""), r["dem_sales"].get(sales), r["dem_sales"].get(t.CHUA_CO_NGUOI)], [{"": 4, "co": 1, "khong": 3}, 4, 1, 3])
 	la("tên nhân viên trên chip", [x["ten"] for x in r["sales_ds"]], ["Sales Giả Ba", "Chưa có người"])
+
+
+def _du_cot(ham):
+	"""Site bench cài mới thiếu vài ô chỉ có trên site thật (chặng của công thức, mã iPOS của nhà cung cấp).
+	Bỏ đúng ô thiếu khỏi câu đọc; hai màn này lọc sau khi đọc nên phần chọn nhiều vẫn chạy thật."""
+	that = frappe.get_all
+
+	def doc(dt, *a, **k):
+		if dt in ("BOM", "Supplier") and k.get("fields"):
+			k["fields"] = [o for o in k["fields"] if frappe.db.has_column(dt, o)]
+		return that(dt, *a, **k)
+
+	with patch.object(frappe, "get_all", doc):
+		return ham()
 
 
 def _dung(dt, **k):
@@ -196,8 +211,8 @@ def _chay_duoc():
 			("Đơn huỷ", lambda: don_huy.ds(loc("Nháp", "Đã huỷ"), la_)),
 			("Phiếu hoàn tiền", lambda: don_huy.ds_phieu(loc("D1", "D3"), loc("A", "B"), loc("Nháp", "Đã huỷ"), la_)),
 			("Báo giá", lambda: bao_gia.danh_sach(loc("Nháp", "Đã huỷ"), tim=la_)),
-			("Công thức", lambda: cong_thuc.danh_sach(trang_thai=loc("Nháp", "Đang dùng"), tim=la_, huong_dan=loc("lech", "chua"))),
-			("Nhà cung cấp", lambda: ncc.danh_sach(la_, loc("A", "B"))),
+			("Công thức", lambda: _du_cot(lambda: cong_thuc.danh_sach(trang_thai=loc("Nháp", "Đang dùng"), tim=la_, huong_dan=loc("lech", "chua")))),
+			("Nhà cung cấp", lambda: _du_cot(lambda: ncc.danh_sach(la_, loc("A", "B")))),
 			("Nộp quỹ", lambda: nop_quy.danh_sach(loc("Nháp", "Đã huỷ"), tim=la_)),
 			("Khách có hạng", lambda: tang_qua.khach_co_hang(la_, loc("A", "B"))),
 		):
