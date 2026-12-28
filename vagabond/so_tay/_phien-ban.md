@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1135
+## v1136
 - Thẻ Bánh: thẻ vị bánh có hình cho hộp theo mùa
 - Miễn phí giao theo số hộp của mùa
 Mới: Trang hộp Tết hiện đủ ảnh, khách vuốt để xem, sáu vị bánh có hình. Marketing sửa chữ và hình của từng vị ở Biên tập web. | Thẻ Bánh: thẻ vị bánh có hình cho hộp theo mùa
