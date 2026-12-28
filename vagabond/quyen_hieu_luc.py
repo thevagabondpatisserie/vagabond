@@ -232,8 +232,8 @@ def _xem(loai='Áp dụng', lan='', ly_do=''):
         state = dict(state, su_co=True)
         if loai != 'Tắt':
             frappe.throw('Bản hiện tại bị lỗi. Tắt áp dụng trước khi chọn bản khác.')
-    from vagabond.quyen_vao_thuan import O_THU_DUOC
-    current_scope = state['pham_vi'] or (O_THU_DUOC if current_fault else [])
+    from vagabond.quyen_vao_thuan import pham_vi_su_co
+    current_scope = pham_vi_su_co(state) if current_fault else state['pham_vi']
     scope = sorted(set(current_scope) | set(target['pham_vi'] if target else []))
     rows = []
     for n in people:
@@ -381,6 +381,9 @@ def trang_thai():
     except Exception:
         current = None
         state = dict(state, su_co=True)
+    if state.get('su_co'):
+        from vagabond.quyen_vao_thuan import pham_vi_su_co
+        state = dict(state, pham_vi=pham_vi_su_co(state))
     luc = frappe.db.get_value(DT,state['ban'],'luc') if state['ban'] else None
     return dict(state, duoc_ap_dung=b._gd(), luc=str(luc or ''), so_muc=len(state['pham_vi']), chan_ap_dung=CHAN_AP_DUNG_CHO_NGUNG_CAP_BU, **_thong_tin_ban(current, draft, people))
 

@@ -97,3 +97,33 @@ def bao_cao_va_ban_cu():
                 except frappe.PermissionError: frappe.clear_messages()
                 else: raise AssertionError('Lộ dữ liệu báo cáo khác')
         nen.la('vai/profile không đổi',_vai_toan_bo(),before)
+
+
+@nen.ca('B2b.1 bench đọc khoản 242 giả không mở lập, ghi sổ, chi, bỏ nháp; chứng từ và GL giữ nguyên')
+def khong_mo_tien():
+    from vagabond import chi_phi_242 as cp, chi_phi_meta as cm, ho_so_tt as hs
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator')
+        doc=frappe.get_doc({'doctype':cp.DT,'company':nen.cong_ty(),
+            'khoa':'B2B1-'+frappe.generate_hash(length=16),'nguon_loai':cp.NGUON_KHAC,
+            'ngay':'2026-08-01','dien_giai':'Khoản thử quyền đọc','nguyen_gia':120000,
+            'da_phan_bo_truoc':0}).insert(ignore_permissions=True)
+        nen._DA_TAO.append((cp.DT,doc.name))
+        frappe.set_user(w['khac'])
+        before=_vai_toan_bo()
+        tables=['GL Entry','Journal Entry','Payment Entry','Purchase Invoice','Vagabond Ho So TT',cp.DT]
+        counts={dt:frappe.db.count(dt) for dt in tables}
+        with _policy(w,CUA), patch.object(cp,'_cty',return_value=nen.cong_ty()), patch.object(cm,'_cty',return_value=nen.cong_ty()):
+            got=cp.chi_tiet(doc.name)  # Đọc tài liệu thật của ca, không mock lõi đọc.
+            nen.la('đúng khoản của ca',got['name'],doc.name)
+            nen.la('nguyên giá đọc được',got['nguyen_gia'],120000)
+            nen.dung('không mở nút lập/ghi sổ',not got['duoc_lap'] and not got['duoc_ghi'])
+            for fn,args in [(cp.khai,{'ten':doc.name}),(cp.ghi_so_thang,{'ky':'2026-08'}),
+                            (hs.danh_dau_da_tra,{'name':'B2B1-KHONG-CO'}),(cm.lap,{'ky':'2026-08'}),(cm.bo_nhap,{'ky':'2026-08','ly_do':'Thử từ chối'})]:
+                try:fn(**args)
+                except (frappe.PermissionError,frappe.ValidationError) as e:
+                    nen.dung('bị từ chối vì quyền '+fn.__name__,'quyền' in str(e))
+                    frappe.clear_messages()
+                else:raise AssertionError('Đã mở ghi '+fn.__name__)
+        nen.la('số chứng từ và GL', {dt:frappe.db.count(dt) for dt in tables},counts)
+        nen.la('vai/profile',_vai_toan_bo(),before)

@@ -38,5 +38,9 @@ mutate(ds,'chay','"DM:" + b["ma"]','"DM:DMDVT"', '5 đổi mã vượt ô danh m
 mutate(bc,'danh_sach',"kiem_doc_o('BCHUB', lambda: _kiem_quyen())",'pass', '5 danh sách làm lộ tổng doanh thu',t.bao_cao)
 mutate(ds,'dung','_cong_quyen(b)','pass', '6 mở lõi danh mục cho bộ chọn chung',t.dung_chung)
 thu('10 API mới chưa khai trong màn',lambda:t._kiem_ke({'VGB_B2B_THEM_API':'1'}))
+from vagabond import quyen_vao_thuan as qt, bo_ho_so
+mutate(qt,'pham_vi_su_co','sorted(PHAM_VI_SU_CO_B3A)','sorted(O_THU_DUOC)', 'sự cố khoá cả ô mới',t.su_co_co_dinh)
+mutate(bo_ho_so,'tai','kiem_doc_o("BCHUB", lambda: None)','pass','tải BC20 vượt ô',t.tep_bc20)
+mutate(q,'doc_chinh_sach_hieu_luc','ma_o is not None and ma_o not in scope','False','đọc thừa ảnh chụp ngoài đợt',t.dau_qua_cua)
 print('%d/%d đột biến bắt được' % (sum(ok for _,ok in results),len(results)))
 raise SystemExit(0 if all(ok for _,ok in results) else 1)

@@ -11,7 +11,7 @@ from vagabond.khung.kiem_thu.nen import ca
 
 CUA = {
     'BCSANG': [('phan_tich', 'bang_sang', {}), ('phan_tich', 'nguoi_de_giao', {'khoa':'THU'})],
-    'BCHUB': [('bao_cao', 'danh_sach', {})],
+    'BCHUB': [('bao_cao', 'danh_sach', {}), ('bo_ho_so','tai',{'tu':'2026-08-01','den':'2026-08-31','nhom':'sai','so':1,'dau':'sai'})],
     'BGIA': [('bang_gia','danh_sach',{}), ('bang_gia','mau_excel',{})],
     'TRUKHO': [('tru_kho_bu','ds_chua_tru_kho',{}), ('khung.cong_cu_ds','xuat_excel',{'man':'tru_kho'})],
     'CP242': [('chi_phi_242','danh_sach',{}), ('chi_phi_242','danh_muc',{}), ('chi_phi_242','chi_tiet',{'ten':'THU'}), ('chi_phi_242','xem_thang',{'ky':'2026-12'})],
@@ -52,7 +52,7 @@ def _call(mod, fn, args):
 
 @ca('B2b.1 27 ô: mọi cửa trực tiếp bị thu trước khi đọc dữ liệu')
 def tat_ca_cua():
-    assert q.O_THU_DUOC == CU_12  # Chưa công bố: còn chênh một SQL đọc dấu trên request lạnh.
+    assert q.O_THU_DUOC == CU_12 | set(CUA)
     with _world(roles=['Accounts Manager','Vagabond Bao cao']), patch.object(frappe,'get_all',side_effect=AssertionError('đọc khi bị thu')):
         for cell, entries in CUA.items():
             for mod, fn, args in entries:
@@ -241,3 +241,113 @@ def api_moi():
     try: _kiem_ke({'VGB_B2B_THEM_API':'1'})
     except AssertionError: pass
     else: raise AssertionError('bỏ lọt API mới chưa gác')
+
+
+@ca('B2b.1 sự cố không rõ phạm vi chỉ giữ 12 ô B3a, biết phạm vi thì giữ đúng dấu')
+def su_co_co_dinh():
+    from vagabond import quyen_hieu_luc as h
+    from vagabond.quyen_vao_thuan import pham_vi_su_co
+    for scope in ([],['DM:DMDVT']):
+        state={'su_co':True,'pham_vi':scope,'the_he':-1,'ban':''}
+        with patch.object(h,'doc_dau',return_value=state), patch.object(h,'doc_ban',side_effect=ValueError('hỏng')):
+            result=q.doc_chinh_sach_hieu_luc()
+            assert set(result['pham_vi'])==set(scope or CU_12)
+            assert set(pham_vi_su_co(state))==set(scope or CU_12)
+            with patch.object(q,'_danh_tinh',return_value={'enabled':1}), patch.object(frappe,'get_roles',return_value=[]), patch.object(frappe.session,'user','thu@example.invalid'):
+                k={'o_trang_chu':{'ma':['DM:DMDVT','CRMCD','ACC']}}
+                q.ghep_boot(k)
+                assert set(k['o_trang_chu']['ma'])==({'CRMCD','ACC'} if scope else {'DM:DMDVT','ACC'})
+                if not scope:
+                    called=[];q.kiem_doc_o('DM:DMDVT',lambda:called.append(1));assert called==[1]
+
+
+@ca('B2b.1 SQL dấu qua cửa thật: lần đầu +1, lần hai +0 trong cùng request')
+def dau_qua_cua():
+    from vagabond.khung import ds
+    from vagabond import quyen_hieu_luc as h
+    for state in ({'da_tung_bat':False,'the_he':0,'ban':'','pham_vi':[]},
+                  {'da_tung_bat':True,'the_he':1,'ban':'BAN-12-THU','pham_vi':sorted(CU_12)}):
+        calls=[]
+        def sql(*a,**kw):
+            calls.append(a);return [(json.dumps(state),)]
+        with patch.object(frappe.local,'_vgb_b3a_dau',None,create=True), patch.object(frappe.db,'sql',side_effect=sql), patch.object(frappe,'get_roles',return_value=['Accounts User']), patch.object(frappe,'get_all',return_value=[]), patch.object(frappe,'get_module',side_effect=importlib.import_module,create=True), patch.object(h,'doc_ban',side_effect=AssertionError('Không đọc ảnh chụp ngoài đợt')) as snap:
+            ds.dung(ds.lay_bang('DMDVT'));assert len(calls)==0
+            ds.chay('DMDVT');assert len(calls)==1
+            ds.chay('DMDVT');assert len(calls)==1
+            from vagabond import bao_cao as bc
+            with patch.object(bc,'_duoc_bao_cao',return_value=True):
+                assert bc._bao_cao_hien({'ma':'BC03'}) is True
+            assert len(calls)==1
+            snap.assert_not_called()
+
+
+@ca('B2b.1 so nền có dữ liệu của bảy họ cửa, kết quả và lời gọi nguồn bằng nhau')
+def so_nen_co_dong():
+    import types, datetime
+    fixture=json.loads(Path(__file__).with_name('mau_quyen_b2b1.json').read_text())
+    class Row(dict):
+        __getattr__=dict.get
+    mon=Row(name='NL-THU',item_name='Bột thử',stock_uom='Kg',purchase_uom='Kg',item_group='Nhóm thử')
+    cp=Row(name='CP-THU',ngay='2026-08-15',trang_thai_hien='Đang phân bổ',nguon_loai='Hoá đơn mua',nguyen_gia=120000,da_phan_bo=10000,con_lai=110000)
+    hd=Row(name='HD-THU',grand_total=250000,docstatus=1,vgb_quay='',vgb_nguon_don='Web',vgb_pt_thanh_toan='Tiền mặt')
+    cases=[('khung/ds','chay',{'ma':'DMDVT'},{}, {'UOM':[Row(name='Khay thử',uom_name='Khay thử',must_be_whole_number=1,enabled=1)]}),
+           ('bang_gia','danh_sach',{}, {}, {'Item':[mon]}),
+           ('bao_cao','chay',{'ma':'BC03'}, {'_hoa_don':lambda *a,**k:[hd], '_diem_ban':lambda:[]}, {}),
+           ('tru_kho_bu','ds_chua_tru_kho',{'chang':''}, {'_tap':lambda *a:[Row(name='HD-THU',dong=[],tt_kho='Chưa trừ kho',nhan='cho')]}, {}),
+           ('chi_phi_242','danh_sach',{}, {'_cty':lambda *a:'Công ty thử','_rows':lambda c:[cp], '_co_242_chua_gan':lambda c:[]}, {}),
+           ('chi_phi_meta','ds_thang',{}, {'_cty':lambda *a:'Công ty thử','_ds_ky':lambda n:['2026-08'], '_sao_ke_cho_duyet':lambda c:[], 'tinh_thang':lambda *a:dict(trang_thai='Chưa lập',da_tieu=100,da_tru=100,da_ghi_so=0,giao_dich=[{'ma':'THU'}],con_quyet=[],thieu=[],cho_ky_sau=[])}, {}),
+           ('phan_tich','bang_sang',{}, {'_doc_bang':lambda:dict(nhan_dinh=[],nhan_tuan=['Ghi nhận thử']), '_viec_bang_sang':lambda:[], '_hom_nay':lambda:datetime.date(2026,8,15)}, {})]
+    for mod,fn,args,fix,rows in cases:
+        current=importlib.import_module('vagabond.'+mod.replace('/','.'))
+        old=types.ModuleType('old');old.__dict__.update(current.__dict__)
+        exec('\n\n'.join(fixture[mod].values()),old.__dict__)
+        for state in (None,_cs(scope=CU_12)):
+            results=[]
+            for obj in (old,current):
+                queries=[]
+                def read(dt,**kw): queries.append((dt,kw));return rows.get(dt,[])
+                with ExitStack() as st:
+                    st.enter_context(patch.object(q,'doc_chinh_sach_hieu_luc',return_value=state))
+                    st.enter_context(patch.object(frappe,'get_roles',return_value=['Accounts Manager','Vagabond Bao cao','Giám đốc']))
+                    st.enter_context(patch.object(frappe,'get_all',side_effect=read))
+                    st.enter_context(patch.object(frappe,'get_module',side_effect=importlib.import_module,create=True))
+                    for key,value in [('sql',[]),('exists',True),('get_value',None)]:
+                        def db(*a,_key=key,_val=value,**kw): queries.append((_key,a,kw));return _val
+                        st.enter_context(patch.object(frappe.db,key,side_effect=db))
+                    st.enter_context(patch.dict(obj.__dict__,fix))
+                    from vagabond import gia_mua, but_toan_nhap
+                    st.enter_context(patch.object(gia_mua,'gia_kho',return_value={'NL-THU':{'gia':15000}}))
+                    st.enter_context(patch.object(but_toan_nhap,'doc_ban_ghi',return_value=None))
+                    results.append((getattr(obj,fn)(**args),queries))
+            assert results[0]==results[1],(mod,results)
+            payload=results[1][0]
+            if mod=='bao_cao': assert payload['so_hoa_don']==1
+            elif mod=='phan_tich': assert payload['nhan_tuan']==['Ghi nhận thử']
+            elif mod=='tru_kho_bu': assert len(payload['hd'])==1
+            elif mod!='khung/ds': assert len(payload['rows'])==1
+            else: assert 'Khay thử' in json.dumps(payload,ensure_ascii=False)
+
+
+@ca('B2b.1 tải BC20 bị thu trước khi đọc tệp, cấp ô không vượt quyền xuất bộ cũ')
+def tep_bc20():
+    from vagabond import bo_ho_so as b
+    with _world(), patch.object(b,'_chan',side_effect=AssertionError('đã vượt cửa ô')), patch.object(b,'danh_sach',side_effect=AssertionError('đã đọc tệp')):
+        try:b.tai('2026-08-01','2026-08-31','sai',1,'sai')
+        except PermissionError:pass
+        else:raise AssertionError('lọt cửa tải')
+    with _world(['BCHUB']), patch.object(b,'danh_sach',side_effect=AssertionError('mở tệp bằng ô đọc')):
+        try:b.tai('2026-08-01','2026-08-31','sai',1,'sai')
+        except (frappe.ValidationError,PermissionError):pass
+        else:raise AssertionError('bỏ cửa vai xuất bộ')
+
+
+@ca('B2b.1 trạng thái và xem trước tắt khớp phạm vi sự cố của boot')
+def su_co_dich_vu():
+    from vagabond.khung.kiem_thu.thu_quyen_hieu_luc_1132 import may
+    for scope in ([],['CP242']):
+        with may() as (h,s,c,r,n):
+            state={'da_tung_bat':True,'su_co':True,'pham_vi':scope,'the_he':-1,'ban':''}
+            with patch.object(h,'doc_dau',return_value=state):
+                expected=set(scope or CU_12)
+                assert set(h.xem_truoc('Tắt')['pham_vi'])==expected
+                assert h.trang_thai()['so_muc']==len(expected)

@@ -1012,8 +1012,8 @@ def _ss_tong(ky, t, d, tong, so_hd, diem=None, nguon=None, pt=None, nhap=1):
 
 def _bao_cao_hien(b):
 	from vagabond.quyen_vao import doc_chinh_sach_hieu_luc, duoc_vao
-	cs = doc_chinh_sach_hieu_luc()
 	ma = "BC:" + b["ma"]
+	cs = doc_chinh_sach_hieu_luc(ma)
 	if cs and ma in cs.get("pham_vi", ()):
 		if duoc_vao(ma) is False:
 			return False

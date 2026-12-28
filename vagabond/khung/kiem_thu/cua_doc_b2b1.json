@@ -1012,6 +1012,17 @@
         "bao_cao",
         "danh_sach",
         {}
+      ],
+      [
+        "bo_ho_so",
+        "tai",
+        {
+          "tu": "2026-08-01",
+          "den": "2026-08-31",
+          "nhom": "sai",
+          "so": 1,
+          "dau": "sai"
+        }
       ]
     ],
     "BGIA": [
@@ -1304,5 +1315,8 @@
         }
       ]
     ]
+  },
+  "tep_may_chu": {
+    "vagabond.bo_ho_so.tai": "BCHUB: vẫn buộc vai xuất bộ cũ, File.is_downloadable và tập tệp của kỳ, không mở xuất bộ theo ô đọc."
   }
 }
