@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1149
+- Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Mới: Hệ thống nhắn khách một link trước khi giao. Khách bấm nhận đúng giờ, xin đổi hoặc nhờ người khác nhận. Trang không hiện giá. Quản lý Sales bật tin thì mới chạy. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Mới: Đơn hàng và Vận đơn ghi rõ khách đã xác nhận, chưa trả lời, xin đổi hay nhờ nhận hộ, và đơn nào thiếu số điện thoại. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Việc Sales / Quầy: Mở chip Dấu hiệu, chọn Khách xin đổi để xử trước, rồi chọn Cần gọi khách. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+
 ## v1148
 - Mời khách thêm ngày sinh nhận quà qua Zalo
 Mới: Khách từ hạng VOYAGER chưa có ngày sinh nhận một tin Zalo mời thêm ngày sinh để nhận quà sinh nhật. Đang tắt, bật ở màn Tin Zalo tự động. | Mời khách thêm ngày sinh nhận quà qua Zalo

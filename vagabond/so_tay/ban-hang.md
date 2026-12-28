@@ -4196,6 +4196,37 @@ Từ khoá: nhầm đơn, nhầm khách, nhầm bánh, trùng tên, cùng số �
 - Đơn phân công trước ngày có tính năng này thì không có dấu đổi.
 - Lọc riêng các đơn này ở chip Dấu hiệu. Ảnh kiểm hộp tự xoá cùng lúc với ảnh giao hàng.
 
+## Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Từ khoá: gọi trước, gọi trước khi giao, xác nhận giao hàng, chưa trả lời, khách xin đổi, nhờ nhận hộ, người nhận, cần gọi khách, thiếu số điện thoại, đã sắp xếp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales; nhân viên giao hàng | Đơn hàng; Vận đơn | [[Đã sắp xếp]] |
+
+Từ 16h hôm trước hoặc sáng ngày giao, hệ thống nhắn người đặt một link. Khách bấm một trong ba nút: Nhận đúng giờ, Đổi giờ hoặc địa chỉ, Nhờ người khác nhận.
+
+**Các bước**
+1. Đơn ghi "Khách xin đổi": mở đơn, đọc yêu cầu, sửa đơn, báo lại khách rồi bấm [[Đã sắp xếp]].
+2. Chip Dấu hiệu, chọn Cần gọi khách: gọi các đơn này.
+3. Chip Dấu hiệu, chọn Thiếu số ĐT: hỏi người đặt để thêm số.
+4. Nhân viên giao hàng: đơn ghi "Nhờ nhận hộ" thì mở đơn, gọi đúng tên và số người nhận hộ.
+
+| Dấu trên đơn | Nghĩa là |
+|---|---|
+| Đã xác nhận | Khách nhận đúng giờ, đúng địa chỉ |
+| Chưa trả lời | Đã nhắn mà khách chưa bấm |
+| Cần gọi khách | Hệ thống chưa nhắn được |
+| Khách xin đổi | Khách muốn đổi giờ hoặc địa chỉ |
+| Nhờ nhận hộ | Người khác nhận bánh |
+
+**Lưu ý**
+- Quản lý Sales bật tin Hỏi trước khi giao ở Cài đặt trợ lý trả lời khách. Chưa bật thì hệ thống không nhắn.
+- Đơn không lên từ khung chat cần mẫu tin Zalo được duyệt mới nhắn được.
+- Trang khách mở không hiện giá, vì người nhận có khi là người được tặng.
+- Người đặt khác người nhận: hệ thống chỉ nhắn người đặt.
+- Đơn đổi giờ hoặc địa chỉ sau khi khách xác nhận thì hệ thống hỏi lại, tối đa ba lần.
+- Bánh rời tiệm hoặc tới giờ giao thì khách không đổi được nữa.
+
 ## Đơn hàng: giao nhiều đơn cùng lúc
 Từ khoá: gộp chuyến, xếp tuyến, in vận đơn, in nhiều đơn, đối soát COD, đồng bộ Pancake, tạo vận đơn tay
 

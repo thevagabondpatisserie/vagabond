@@ -22,6 +22,7 @@ from frappe.utils import add_days, cint, flt, get_datetime, now_datetime, nowdat
 
 from vagabond import chong_nham
 from vagabond import gia_pancake
+from vagabond import hoi_truoc_giao_thuan
 from vagabond import nhat_ky_dong_bo as nhat_ky
 from vagabond.kiem_banh import BO_QUA_TT, _keo_don, _khoang_unix
 from vagabond import pickup
@@ -1322,7 +1323,9 @@ TRUONG_DS = [
 	# thi lai quay ve canh chi thay ten kho nhan tro tren nhu truoc.
 	"la_dieu_chuyen", "chung_tu_goc", "tt_chung_tu", "kho_xuat", "kho_nhan",
 	"dia_chi_lay", "nguoi_giao", "sdt_giao", "so_kien", "bao_quan", "phut_ngoai_lanh",
-]
+	# Khách xác nhận trước khi giao (hoi_truoc_giao.gan tính thành ô xn rồi bỏ ô thô).
+	"ngay_giao", "don_si",
+] + list(hoi_truoc_giao_thuan.O_DOC)
 
 
 @frappe.whitelist()
@@ -1355,7 +1358,13 @@ def danh_sach(ngay=None, trang_thai=None, phuong=None, tag_gio=None, buoi=None,
 		toi = frappe.session.user
 		ds = [d for d in ds if d.shipper == toi]
 	_gan_tom_tat_mon(ds)
-	return ds
+	return _gan_xn(ds)
+
+
+def _gan_xn(ds):
+	from vagabond import hoi_truoc_giao
+
+	return hoi_truoc_giao.gan(ds)
 
 
 def _gan_tom_tat_mon(ds):
@@ -1576,6 +1585,7 @@ def chuyen_cua_toi(ngay=None):
 		order_by="thu_tu asc, tag_gio asc, creation asc",
 		limit_page_length=200,
 	)
+	_gan_xn(ds)
 	gom = {}
 	for d in ds:
 		g = gom.setdefault(d.chuyen or "(chưa gộp chuyến)", {"chuyen": d.chuyen or "", "don": []})
@@ -1845,7 +1855,7 @@ def dau_chong_nham(name):
 		ignore_permissions=True) if i.image} if ma else {}
 	return {"doi": chong_nham.doi(doc.get("ban_chup"), nay) if con else None, "hop": chong_nham.hop(doc.get("ban_chup"), nay),
 		"loi_chuc": nay["loi_chuc"], "mon": [{"ten": m.ten or m.ma_hang, "sl": m.so_luong, "anh": anh.get(m.ma_hang) or ""} for m in doc.get("mon") or []],
-		"dau_hop": chong_nham.dau_hop(nay)}
+		"dau_hop": chong_nham.dau_hop(nay), "xn": hoi_truoc_giao_thuan.kem_xn(doc)}
 
 
 @frappe.whitelist(methods=["POST"])

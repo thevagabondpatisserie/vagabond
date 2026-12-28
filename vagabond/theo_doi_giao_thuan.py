@@ -185,6 +185,15 @@ def khung_gio(chu):
 	return "khung giờ %s - %s" % (g(m.group(1), m.group(2)), g(m.group(3), m.group(4)))
 
 
+_TIEN = re.compile(r"\d{1,3}(?:[.,]\d{3})+|\d\s*(?:k|đ|₫|vnd|vnđ|đồng|ngàn|nghìn|triệu)(?!\w)", re.I)
+
+
+def bo_tien(chu):
+	"""Bỏ đoạn có số tiền khỏi ghi chú món: người nhận nhiều khi là người được tặng (anh Việt 28/12/2026). THUẦN."""
+	return "; ".join(x.strip() for x in re.split(r"[;\n·]|,\s", str(chu or "")) if x.strip() and not _TIEN.search(x)) \
+		if _TIEN.search(str(chu or "")) else str(chu or "").strip()
+
+
 def dung_trang(vd, mon, bay_gio, ten_nguoi_giao="", vi_tri=None, ke_tiep=False):
 	"""Dựng dữ liệu cho trang theo dõi từ một Vận đơn. THUẦN.
 
@@ -203,7 +212,7 @@ def dung_trang(vd, mon, bay_gio, ten_nguoi_giao="", vi_tri=None, ke_tiep=False):
 	# Hãng xe: có tài xế (đã gọi xe xong) là đang vận chuyển.
 	dang_chay = not da_giao and (bool(roi) or (hang_xe and bool(vd.get("tracking_url")))
 		or (kenh in KENH_TU_DAT and tt == "Đang giao"))
-	khung = khung_gio(vd.get("gio_giao"))
+	khung = khung_gio(vd.get("tag_gio") or vd.get("gio_giao"))
 
 	if da_giao:
 		tieu_de = "Bánh đã tới tay quý khách"
@@ -258,7 +267,7 @@ def dung_trang(vd, mon, bay_gio, ten_nguoi_giao="", vi_tri=None, ke_tiep=False):
 
 	ds_mon = []
 	for m in mon or []:
-		gc = str(m.get("ghi_chu") or "").strip()
+		gc = bo_tien(m.get("ghi_chu"))
 		ds_mon.append({"ten": m.get("ten") or m.get("ma_hang") or "",
 			"phu": ("Mã %s" % m["ma_hang"]) if m.get("ma_hang") else "",
 			"anh": m.get("anh") or "", "so_luong": _so(m.get("so_luong")),

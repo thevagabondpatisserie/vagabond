@@ -506,3 +506,10 @@
 ## Mua trên Shopee: hệ thống soạn sẵn, người bấm mua (anh Việt chọn 28/12/2026, v1145)
 - Hệ thống không tự đặt hàng, không đăng nhập, không trả tiền trên sàn. Nó nhớ link và phân loại theo cặp món và nhà cung cấp (`Vagabond Link Mua`), chia theo kho nhận, soạn địa chỉ và thông tin hoá đơn ngay trong chi tiết Đơn mua hàng (`dat_san.khoi`).
 - Không lưu link vào bảng Item Supplier: Gom yêu cầu mua đọc bảng đó trước, thêm dòng là đổi nhà mặc định của món.
+
+## Người nhận bánh không thấy giá; xác nhận trước khi giao (anh Việt 28/12/2026, v1149)
+- Nguyên văn: "nhớ là không có giá tiền em nhé vì người nhận nhiều khi là người được tặng". Link, tin, trang gửi người nhận không có giá, tổng tiền, mã QR hay nút thanh toán. Dùng trang theo dõi giao hàng (`theo_doi_giao_thuan.link`), không dùng trang đơn hàng.
+- Máy nhắn người đặt; người nhận là người khác thì chỉ dặn người đặt chuyển link, không nhắn thẳng.
+- Câu trả lời gắn với đúng ngày, khung giờ, địa chỉ (`hoi_truoc_giao_thuan.dau`); đơn đổi thì hỏi lại. Yêu cầu đổi giữ tới khi Sales bấm Đã sắp xếp. Chỉ nhắc, không chặn phân công hay giao hàng.
+- Đơn đã tới lượt tin đang giao thì máy thôi hỏi, khách không nhận hai tin một lúc. Hỏi thẳng phép `tin_tu_dong_thuan.tin_giao_can_gui`, không tự tính lại mốc giờ.
+- Trạng thái cho mọi màn tính ở một nơi `hoi_truoc_giao_thuan.kem_xn`. Ca chốt `thu_hoi_truoc_giao_1142` (khung và bench).

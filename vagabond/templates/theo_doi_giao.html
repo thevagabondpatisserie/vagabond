@@ -84,6 +84,16 @@ h1{font-family:'Vagabond Sans',var(--sans);font-weight:400;text-transform:upperc
 .cart .dg-duoi{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
 .cart .sl{font-size:13px;color:var(--fog)}.cart .sl b{font-size:17px;font-weight:600;color:#fff;margin-left:6px}
 
+/* Xác nhận trước khi giao: dùng lại .the, .dia, .nut; ô gõ 16px để iPhone không tự phóng. */
+.xn{padding:18px}
+.xn .nut{margin-top:12px;width:100%;background:none;cursor:pointer}
+.xn .nut span{letter-spacing:.04em}
+.xn .dia{margin-top:10px}
+.xn label{display:block;font-size:14px;color:var(--fog);margin-top:14px}
+.xn input,.xn textarea{display:block;width:100%;min-height:48px;margin-top:6px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:#000;color:var(--paper);font-family:var(--sans);font-size:16px;line-height:1.5}
+.xn textarea{min-height:104px;resize:vertical}
+.xn input:focus,.xn textarea:focus,.xn button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.xn .loi{color:var(--cyan-bright);font-size:14px;margin-top:12px}
 .an{display:none}
 .trong{padding:60px 0 20px}
 .trong p{color:var(--fog);margin-top:12px}
@@ -99,12 +109,63 @@ var D = __DU_LIEU__, MA = "__MA__", ZALO = "https://zalo.me/thevagabondsaigon";
 function e(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]; }); }
 function sec(n, t) { return '<div class="sec"><span class="n">' + n + '</span><h2>' + e(t) + '</h2><span class="r"></span></div>'; }
 function trong(t, p) { return '<div class="trong"><h1>' + e(t) + '</h1><p>' + e(p) + '</p></div>'; }
+/* Khách trả lời trước khi giao. MO: phần đang mở ("" là ba nút, "doi", "nguoi", "lai" là chọn lại). Đang mở thì
+   nhịp 30 giây không vẽ lại, chữ khách đang gõ không mất. */
+var MO = "", LOI = "", GUI = 0;
+function nutXn(viec, chu, chinh) { return '<button type="button" class="nut' + (chinh ? '' : ' phu2') + '" data-xn="' + viec + '"><span>' + chu + '</span></button>'; }
+function veXn(x) {
+  var h = '<div class="the xn" id="xn"><p class="dia" style="margin-top:0"><b>' + (x.k && !MO ? 'Lịch nhận bánh' : 'Vui lòng xác nhận lịch nhận bánh') + '</b>' + e(x.thoi_gian) + '</p>' +
+    (x.dia_chi ? '<p class="dia"><b>Giao tới</b>' + e(x.dia_chi).replace(/Hồ Chí Minh/g, 'Hồ&nbsp;Chí&nbsp;Minh') + '</p>' : '');
+  if (MO === "doi") {
+    h += '<label for="xnNd">Giờ hoặc địa chỉ mới</label><textarea id="xnNd" maxlength="300" placeholder="Ví dụ: giao sau 17h, hoặc giao tới địa chỉ khác"></textarea>' +
+      nutXn("gui_doi", "Gửi yêu cầu", 1) + nutXn("quay", "Quay lại");
+  } else if (MO === "nguoi") {
+    h += '<label for="xnTen">Tên người nhận</label><input id="xnTen" maxlength="60" autocomplete="off">' +
+      '<label for="xnSdt">Số điện thoại người nhận</label><input id="xnSdt" type="tel" inputmode="tel" maxlength="20" autocomplete="off">' +
+      nutXn("gui_nguoi", "Gửi thông tin", 1) + nutXn("quay", "Quay lại");
+  } else if (x.k && MO !== "lai") {
+    h += '<p class="chuc">' + e(x.chu) + (x.chi_tiet ? '<br>' + e(x.chi_tiet).replace(/\n/g, "<br>") : '') + '</p>' + nutXn("lai", "Thay đổi câu trả lời");
+  } else {
+    h += nutXn("dung_gio", "Nhận đúng giờ", 1) + nutXn("doi", "Đổi giờ hoặc địa chỉ") + nutXn("nguoi", "Nhờ người khác nhận");
+  }
+  return h + '<p class="loi" role="alert">' + e(LOI) + '</p></div>';
+}
+function veLaiXn() {
+  var o = document.getElementById("xn"); if (!o || !D.xn) return;
+  o.outerHTML = veXn(D.xn);
+  var g = document.querySelector("#xn textarea,#xn input"); if (g) g.focus();
+}
+function baoLoi(chu) { LOI = chu; var o = document.querySelector("#xn .loi"); if (o) o.textContent = chu; }
+function guiXn(viec) {
+  if (GUI) return;
+  GUI = 1; baoLoi("Đang gửi...");
+  var o = function (id) { var x = document.getElementById(id); return x ? x.value : ""; };
+  fetch("/api/method/vagabond.hoi_truoc_giao.tra_loi", {method: "POST", credentials: "omit", headers: {"Content-Type": "application/json", "Accept": "application/json"},
+    body: JSON.stringify({ma: MA, viec: viec, dau: D.xn.dau, noi_dung: o("xnNd"), ten: o("xnTen"), sdt: o("xnSdt")})})
+    .then(function (r) { if (!r.ok) throw r; return r.json(); }).then(function (j) {
+      GUI = 0; var m = j.message || {};
+      if (!m.trang) return baoLoi(m.loi || "Chưa gửi được. Quý khách vui lòng thử lại.");
+      MO = ""; LOI = m.loi || ""; D = m.trang; ve(D);
+      if (LOI && !D.xn) { var p = document.createElement("p"); p.className = "chuc"; p.setAttribute("role", "alert"); p.textContent = LOI; document.querySelector("#w .phu,#w p").after(p); }
+      LOI = "";
+    }).catch(function () { GUI = 0; baoLoi("Chưa gửi được. Quý khách vui lòng kiểm tra kết nối mạng và thử lại."); });
+}
+document.addEventListener("click", function (ev) {
+  var b = ev.target.closest("[data-xn]"); if (!b || GUI) return;
+  var k = b.getAttribute("data-xn"); LOI = "";
+  if (k === "dung_gio") return guiXn(k);
+  if (k === "gui_doi") return guiXn("xin_doi");
+  if (k === "gui_nguoi") return guiXn("nguoi_khac");
+  MO = k === "quay" ? "" : k;
+  veLaiXn();
+});
 function ve(d) {
   var w = document.getElementById("w");
   if (d.khong_co) { w.innerHTML = trong("Không tìm thấy đơn", "Link này không đúng hoặc đã bị đổi. Quý khách nhắn The Vagabond để được gửi lại link."); return; }
   if (d.het_han) { w.innerHTML = trong("Link đã hết hạn", "Link theo dõi chỉ mở được tới 24 giờ sau khi giao. Quý khách nhắn The Vagabond nếu cần hỗ trợ về đơn hàng."); return; }
   if (d.loi) { w.innerHTML = trong("Chưa tải được đơn", "Quý khách thử mở lại sau ít phút."); return; }
   var h = '<div class="nhan">' + e(d.nhan) + '</div><h1>' + e(d.tieu_de) + '</h1><p class="phu">' + d.phu + '</p>';
+  if (d.xn) h += veXn(d.xn);
   var t = d.the;
   if (t && t.loai === "anh_giao") {
     h += '<div class="the"><img class="anh-giao" src="/theo-doi/' + MA + '/anh" alt="Ảnh chụp giao hàng thành công">' +
@@ -133,16 +194,16 @@ function ve(d) {
         '<div class="dg-duoi"><div class="sl">Số lượng<b>' + e(m.so_luong) + '</b></div></div></li>';
     }).join("") + '</ul>';
   }
-  if (d.dia_chi) h += '<p class="dia"><b>Giao tới</b>' + e(d.dia_chi) + '</p>';
+  if (d.dia_chi && !d.xn) h += '<p class="dia"><b>Giao tới</b>' + e(d.dia_chi) + '</p>';
   if (t && t.loai === "hang_xe" && t.link) h += '<a class="nut phu2" href="' + e(t.link) + '" target="_blank" rel="noopener"><span>Xem tài xế ' + e(t.hang) + '</span><em>&#8599;</em></a>';
   if (d.nhan_tiem) h += '<a class="nut" href="' + ZALO + '" target="_blank" rel="noopener"><span>Nhắn tiệm qua Zalo</span><em>&#8599;</em></a><p class="chu-nho">' + e(d.chu_nhan_tiem) + '</p>';
   w.innerHTML = h;
 }
 ve(D);
 if (D.lam_moi) setInterval(function () {
-  if (document.hidden || !D.lam_moi) return;
+  if (document.hidden || !D.lam_moi || MO || GUI) return;
   fetch("/api/method/vagabond.theo_doi_giao.trang_thai?ma=" + MA, {credentials: "omit"}).then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (j) { if (j && j.message) { D = j.message; ve(D); } }).catch(function () {});
+    .then(function (j) { if (j && j.message && !MO && !GUI) { D = j.message; ve(D); } }).catch(function () {});
 }, 30000);
 </script>
 </body></html>
