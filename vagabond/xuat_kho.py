@@ -547,7 +547,7 @@ def luu_dieu_chuyen(kho_xuat=None, kho_nhan=None, ghi_chu=None, dong=None, yeu_c
 		from vagabond import chuyen_nhanh
 		dong_yc = dong_yc + chuyen_nhanh.dong_con_yeu_cau_ch(yeu_cau_ch, kho_nhan, khoa=True)
 	ten = lap_phieu_chuyen(kho_xuat, kho_nhan, sach, "Điều chuyển nội bộ%s" % ((". " + ghi_chu) if ghi_chu else ""),
-		dong_yc, yeu_cau)
+		dong_yc, yeu_cau, cong_ty=frappe.db.get_value("Warehouse", kho_xuat, "company"))
 	noi = phieu_xin.phieu_da_noi(ten, bo=yeu_cau)
 	frappe.db.commit()
 	return {"ok": 1, "name": ten, "trang_thai": "Đã ghi sổ", "noi": noi}
