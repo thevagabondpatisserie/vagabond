@@ -69,6 +69,20 @@ module.exports = [
     await chat.mo(t); await t.click('[data-lcgluu]'); await t.waitForSelector('.sh [data-lla]'); await t.click('.sh [data-lla="b1"]'); await t.waitForTimeout(900);
     var k = await doc(t); chac(k.luu === 'Đợi lâu, chưa có số' && k.gon.length === 2 && k.tran <= 0, 'áp ở Chat', k);
   }),
+  canh('chat-giu-bo-loc-dang-mo', DU_CHAT, async function (t) {
+    /* Danh sách tự tải lại trong lúc đang đọc các lựa chọn: ô lựa chọn phải còn mở. */
+    await chat.mo(t); await mo1(t, 'Trạng thái');
+    await t.evaluate(function () { document.querySelector('.hk-tim').setAttribute('data-cu', '1'); });
+    await t.waitForFunction(function () { var o = document.querySelector('.hk-tim'); return o && !o.hasAttribute('data-cu'); }, null, { timeout: 25000 });
+    await t.waitForTimeout(200);
+    var con = await t.evaluate(function () { return Array.prototype.filter.call(document.querySelectorAll('[data-locnhieu]'), function (x) { return x.offsetParent; }).length; });
+    chac(con === 1, 'tự tải lại làm đóng bộ lọc đang mở', con);
+  }),
+  canh('chat-trang-thai-nhieu', DU_CHAT, async function (t) {
+    await chat.mo(t); await mo1(t, 'Trạng thái'); await t.click('[data-locnhieu^="@tt|"]'); await t.waitForSelector('.loc-n');
+    chac(await t.evaluate(function () { return document.querySelectorAll('.loc-n').length; }) === 1, 'mở hai bảng chọn chồng nhau', 0);
+    await t.click('[data-ln="chua_tra_loi"]'); await t.click('[data-ln="hua_nhan_lai"]'); await t.waitForTimeout(200);
+  }),
   canh('chat-kenh-tru', DU_CHAT, async function (t) {
     await chat.mo(t); await mo1(t, 'Kênh'); await t.click('[data-locnhieu^="kenh|"]'); await t.waitForSelector('.loc-n');
     await t.click('[data-ln="zalo"]'); await t.click('[data-lnk="1"]'); await t.click('[data-lnok]'); await t.waitForTimeout(600);

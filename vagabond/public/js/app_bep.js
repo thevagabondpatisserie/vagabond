@@ -114003,7 +114003,11 @@ function htkVeDs(el, d, o) {
     html += '<div class="card"><div class="hk-tb">' + (d.bat ? 'Không có hội thoại nào khớp bộ lọc. Thử chip Mọi lúc hoặc Mọi kênh.' :
       'Chưa có hội thoại nào. Khi Madeleine bật, tin khách nhắn Trang Facebook, Instagram, TikTok, Zalo OA, Zalo của tiệm, WhatsApp sẽ hiện ở đây.') + '</div></div>';
   }
+  /* Lượt tự tải lại (15 giây, có tin mới) không được đóng bộ lọc người dùng đang mở để chọn. */
+  var dangMo = o.ngam ? el.querySelector('.hk-lcg [data-lcgn][aria-expanded="true"]') : null;
+  dangMo = dangMo && dangMo.getAttribute('title');
   vgbVeGiuO(el, html);
+  if (dangMo) el.querySelectorAll('.hk-lcg [data-lcgn]').forEach(function (n) { if (n.getAttribute('title') === dangMo) locGonMo(n.closest('[data-lcg]'), n.getAttribute('data-lcgn')); });
   /* Áp bộ lọc đã lưu bấm hộ nhiều chip liền nhau: gom lại hỏi máy chủ một lần. */
   function lai() {
     clearTimeout(el.hkGom);
@@ -114014,7 +114018,8 @@ function htkVeDs(el, d, o) {
   var khoiLoc = el.querySelector('.hk-lcg [data-lcg]');
   if (khoiLoc) khoiLoc._doi = doi;
   el.querySelectorAll('.hk-lcg [data-dscc]').forEach(function (b) { b.onclick = function () { var v = b.getAttribute('data-dscc'), i = v.indexOf('|'); doi(v.slice(0, i), v.slice(i + 1)); }; });
-  el.querySelectorAll('.hk-lcg [data-locnhieu]').forEach(function (b) {
+  /* Chip của Trạng thái mang dấu @: khuôn chung đã nghe, nghe thêm ở đây là mở hai bảng chồng nhau. */
+  el.querySelectorAll('.hk-lcg [data-locnhieu]:not([data-locnhieu^="@"])').forEach(function (b) {
     b.onclick = function () {
       var k = b.getAttribute('data-locnhieu').split('|')[0];
       locNhieuMo({ ten: { kenh: 'Kênh', loai: 'Loại chat', sales: 'Nhân viên' }[k], ds: htkDsLoc(d, k), dem: d['dem_' + k], v: L[k], xong: function (v) { doi(k, v); } });
