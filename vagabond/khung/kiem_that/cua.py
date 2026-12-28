@@ -359,6 +359,7 @@ from vagabond.khung.kiem_that import thu_trich_tin_1085  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tep_khach_1087  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_dat_xa_web_1096  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_menu_dat_truoc_1100  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_don_hom_truoc_1132  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_anh_mon_nen_1103  # noqa: F401,E402
 # v1114 đổi điểm tích lũy trên bill Tạm tính (Order QR), bill tạm tính ngày trước.
 from vagabond.khung.kiem_that import thu_doi_diem_bill_1114  # noqa: F401,E402

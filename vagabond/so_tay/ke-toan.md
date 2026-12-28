@@ -1255,6 +1255,30 @@ Chuỗi kẹt thì nhóm Zalo đã tích các tin dưới đây nhận tin sớm
 - Nhóm nào nhận tin nào: Cài đặt lõi và API, nút [[Chọn tin nhận]].
 - Ghi sổ tay, kéo đơn sang ngày khác, huỷ ghi sổ: liên hệ kế toán trưởng.
 
+## Đơn hôm trước máy tự ghi sổ
+Từ khoá: đơn hôm qua, tiền về sau nửa đêm, kéo đơn sang hôm nay, tự ghi sổ, đơn còn treo, đơn nháp ngày cũ, sang năm mới, thuế 10%
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Đơn còn treo (/don-con-treo) | Không cần bấm |
+
+Đơn của Sales hôm trước chưa ghi sổ mà nay đã đủ điều kiện thì máy tự chuyển sang hôm nay, ghi sổ và xuất hoá đơn mang ngày hôm nay. Máy làm lúc 07:35, 13:35 và 21:35.
+
+**Kế toán thấy gì**
+- 22:00 nhóm Zalo Kế toán nhận một dòng: máy đã chuyển mấy đơn, tổng bao nhiêu tiền. Chỉ để biết.
+- Ngày bán gốc vẫn được giữ trên hoá đơn. Kiểm bánh và Kiểm kho đếm theo ngày bán gốc.
+
+**Máy để lại cho người xem**
+| Đơn | Việc cần làm |
+|---|---|
+| Chưa thấy tiền, chưa đủ tiền, hàng tặng chờ duyệt | Gỡ theo lý do ở màn Đơn còn treo. Đủ điều kiện thì lượt sau máy tự làm |
+| Đã bán quá 14 ngày mà vẫn chưa ghi sổ được | Mở đơn xem lỗi rồi xử |
+| Bán năm 2026, sang 2027 còn nháp | Kế toán xem thuế suất 8% hay 10% trước khi ghi sổ |
+| Bill tại quầy của ngày cũ | Kế toán chuyển ngày như trước |
+
+**Lưu ý**
+- Tắt tự ghi sổ ở Cài đặt cuối ngày thì máy cũng ngừng việc này.
+
 ## Nhập tệp sao kê ngân hàng
 Từ khoá: nhập sao kê, sao kê ngân hàng, bank statement, import sao kê, thiếu giao dịch, nạp bù sao kê, Excel ngân hàng, CSV, SePay thiếu
 

@@ -851,8 +851,9 @@ Từ khoá: đơn treo, đơn còn treo, chưa ghi sổ, không ghi sổ đượ
 
 **Lưu ý**
 - Bill quầy đủ điều kiện nằm yên 4 tiếng thì máy tự ghi sổ và xuất hoá đơn. Phần còn lại chạy ở chuỗi cuối ngày, giờ đặt ở màn Cài đặt cuối ngày (mặc định 23:00).
-- 23:55 nhóm Zalo đã tích tin "Đơn chưa ghi sổ còn sót lúc 23:55" nhận tin báo đơn còn treo, không còn gửi thư. Xem mục "Tin báo kẹt ghi sổ cuối ngày và việc cần làm" (chương Kế toán).
-- Ghi sổ tay, kéo đơn sang hôm nay, huỷ ghi sổ là việc của kế toán; cần thì liên hệ kế toán trưởng.
+- 23:55 nhóm Zalo đã tích tin "Đơn chưa ghi sổ còn sót lúc 23:55" nhận tin báo đơn còn treo, không còn gửi thư.
+- Đơn hôm trước nay đã đủ điều kiện: máy tự ghi sổ vào hôm nay.
+- Ghi sổ tay, huỷ ghi sổ là việc của kế toán; cần thì liên hệ kế toán trưởng.
 
 ## Đơn của Sales khách cà thẻ ở quầy: ai chọn phương thức
 Từ khoá: cà thẻ, quẹt thẻ, mã chuẩn chi, ShinhanBank, chưa chọn phương thức thanh toán, Pancake, đơn treo, miễn phí giao

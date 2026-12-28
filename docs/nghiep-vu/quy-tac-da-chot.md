@@ -433,3 +433,9 @@
 - Đơn sỉ đã chốt ngày giao và đủ điều kiện tiền tự có đúng một vận đơn, phân công ở màn Đơn hàng. Quán điền địa chỉ giao lúc đặt, đơn sau tự điền.
 - Đơn sỉ chờ khách đồng ý ngày mới, hoặc bị rút phiếu thu, thì vận đơn tạm dừng, đủ điều kiện lại thì tự mở để phân công lại. Có hoá đơn mà vận đơn bị huỷ thì đơn vẫn Cần phân công.
 - Vận đơn đơn sỉ không thu tiền hộ: tiền theo công nợ. Ca chốt `thu_si_van_don_1102` (khung và bench).
+
+## Đơn Sales hôm trước đã đủ điều kiện thì máy tự ghi sổ (anh Việt chọn "Máy tự làm" 28/12/2026 08:11, v1132)
+- Đơn còn nháp của ngày trước mà nay đủ điều kiện (tiền về sau nửa đêm): máy chuyển sang hôm nay, ghi sổ, xuất hoá đơn ngày đó. Báo số đơn cho Kế toán để biết, không phải bấm. Đây là chính sách tự động cho đường ghi sổ này (H10.5).
+- Một nguồn với nút của kế toán: `ban_hang._keo_va_xep`. Theo công tắc tự ghi sổ cuối ngày. Tối đa 14 ngày tính theo ngày bán gốc.
+- Không tự chuyển đơn qua năm: từ 01/01/2027 thuế 10%, đơn bán năm 2026 để kế toán quyết. Bill quầy ngày cũ chưa nằm trong việc này.
+- Ca chốt `thu_don_hom_truoc_1132` (khung và bench).

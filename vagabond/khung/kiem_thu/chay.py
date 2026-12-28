@@ -863,6 +863,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_doc_la_roi_1116,
 	# v1121 xuất hoá đơn cho khách không có mã số thuế (anh Việt 27/12/2026).
 	thu_hoa_don_khong_mst_1121,
+	# v1132 máy tự ghi sổ đơn Sales hôm trước đã đủ điều kiện (anh Việt chọn 28/12/2026).
+	thu_don_hom_truoc_1132,
 )
 
 

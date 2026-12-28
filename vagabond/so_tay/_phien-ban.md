@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1132
+- Đơn hôm trước máy tự ghi sổ
+- Vì sao đơn còn treo, chưa ghi sổ được
+Mới: Đơn của Sales nhận đủ tiền sau nửa đêm được máy tự chuyển sang ngày mới, ghi sổ và xuất hoá đơn. | Đơn hôm trước máy tự ghi sổ
+Việc Kế toán: Không phải kéo tay đơn "Đã đủ điều kiện" nữa. Riêng đơn bán năm 2026 còn nháp khi sang 2027 thì máy để lại, Kế toán xem thuế suất rồi xử. | Đơn hôm trước máy tự ghi sổ
+
 ## v1126
 - Gọi khách theo Danh sách gọi của tôi
 Mới: Sales, Quầy chỉ thấy phân hệ Khách hàng. Việc Marketing (chiến dịch, tin Zalo, bài đăng, quảng cáo) nằm ở phân hệ Marketing riêng. | Gọi khách theo Danh sách gọi của tôi
