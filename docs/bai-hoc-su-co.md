@@ -3330,3 +3330,8 @@ phiếu; không đổi File cũ để mở quyền. Ca chạy thân thật đã 
 còn gộp pháp nhân và UNC của CN/CNPT còn trả URL gốc, nên hai ô này chưa đưa
 vào O_THU_DUOC. Chưa chạy bench ERPNext thì không coi ca khung là bằng chứng
 đã nghiệm thu quyền trên site.
+## Tin link giao hàng bật rồi mà khách không nhận (28/12/2026, v1136)
+
+- Tin gắn vào nút Bắt đầu giao. Đo trên site: nhân viên giao hàng chỉ bấm nút đó vài giây trước khi bấm Giao xong, đa số không bấm. Đơn đi BE thì đặt xe ngoài app, không có lượt Gọi xe nào để gắn tin.
+- Luật: việc máy phải tự làm thì đọc TRẠNG THÁI của chứng từ theo nhịp, không gắn vào một nút mà người dùng có thể bỏ qua. Trước khi gắn vào nút nào, đếm trên site xem nút đó có ai bấm và bấm lúc nào.
+- Sau khi bật một tin tự động thì đếm số tin thật đã gửi theo từng loại (khoá gửi `td:`), không chỉ nhìn công tắc.

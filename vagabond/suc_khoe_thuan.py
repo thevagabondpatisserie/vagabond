@@ -190,7 +190,7 @@ _DAU_NHOM = (("Don web", "don_web"), ("Vagabond: Pancake", "don_web"), ("Vagabon
 	("Vagabond: không gửi được mã xác thực", "zalo"))
 # Tên nghiệp vụ hiện trên màn Hôm nay thay cho mã trơn. Nhóm chưa có tên thì hiện như trước.
 TEN_NHOM = {"ban_hang": "Bán hàng, ghi sổ hoá đơn", "don_web": "Đơn web", "zalo": "Tin Zalo cho khách",
-	"kenh_zalo": "Tin Zalo nội bộ", "hop_thu_khach": "Chat tư vấn khách", "pancake_tin": "Tin nhắn qua Pancake",
+	"kenh_zalo": "Tin Zalo nội bộ", "hop_thu_khach": "Madeleine", "pancake_tin": "Tin nhắn qua Pancake",
 	"chu_ky_cqt": "Hoá đơn mua, tệp XML", "dung_lai_hddt": "Hoá đơn mua, đọc dòng hàng",
 	"hddt_cho_xuat": "Hoá đơn điện tử chờ xuất", "mo_hinh_ai": "Trợ lý AI", "van_don": "Đơn giao hàng",
 	"frappe": "Máy chủ ERPNext", "khac": "Các phần khác"}
