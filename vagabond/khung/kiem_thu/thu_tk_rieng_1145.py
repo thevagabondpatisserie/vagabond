@@ -98,14 +98,14 @@ def _luu_man_cu():
 	# CI không có requests nên không nạp được ban_hang thật; quyền không thuộc ca này.
 	bh = types.SimpleNamespace(_kiem_quyen=lambda *a: None)
 
-	def luu(md, ds, dau=(A, B)):
+	def luu(md, ds, dau=(A, B), rieng=None, cap=()):
 		kho = {"v": json.dumps({"mac_dinh": {"bank": "MB", "stk": "VQRQKIEM9999", "ten": "TIEM KIEM"}, "theo_nguon": [], "rieng_don": list(dau)})}
 		with mock.patch.object(tai_khoan, "cfg_o", lambda *a, **k: kho["v"]), mock.patch.object(tai_khoan, "_doc_o", lambda: kho["v"]), \
-				mock.patch.dict(sys.modules, {"vagabond.ban_hang": bh}), mock.patch.object(tai_khoan, "_ghi_vet", lambda *a: None), \
+				mock.patch.dict(sys.modules, {"vagabond.ban_hang": bh}), mock.patch.object(R, "so_da_cap", lambda chi=None: list(cap)), mock.patch.object(tai_khoan, "_ghi_vet", lambda *a: None), \
 				mock.patch.object(tai_khoan, "danh_sach", lambda: json.loads(kho["v"])), mock.patch.object(tai_khoan.frappe, "get_roles", lambda *a: list(tai_khoan.QUYEN_SUA), create=True), \
 				mock.patch.object(tai_khoan.frappe.db, "commit", lambda: None, create=True), \
 				mock.patch.object(tai_khoan.frappe.db, "set_single_value", lambda dt, o, v, **k: kho.update(v=v), create=True):
-			return tai_khoan.luu(md, ds)
+			return tai_khoan.luu(md, ds, rieng)
 
 	def tk(stk, **k):
 		return dict({"bank": tai_khoan.NGAN_HANG[0]["bin"], "stk": stk, "ten": "TIEM KIEM"}, **k)
@@ -119,6 +119,16 @@ def _luu_man_cu():
 		except Exception as e:
 			loi = str(e)
 		la(ten + " trùng số trong dãy", "không cấp riêng cho đơn được" in loi, True)
+	# Bỏ số khỏi dãy rồi lấy làm tài khoản chung: đơn cũ vẫn đang cầm số đó.
+	for ten, md, ds, dau, cap in (("bỏ và chọn cùng lần lưu", tk(A), [], (A, B), ()), ("đã bỏ từ trước, đơn cũ còn cầm", tk(A), [], (B,), (A,)),
+			("điểm bán lấy số đơn cũ còn cầm", tk("VQRQKIEM8888"), [tk(A.lower(), nguon="Quầy kiểm", dung=0)], (B,), (A,))):
+		try:
+			luu(md, ds, dau, [B], cap)
+			loi = ""
+		except Exception as e:
+			loi = str(e)
+		la(ten, "thuộc dãy số riêng của từng đơn" in loi, True)
+	la("đã bỏ, chưa đơn nào cầm thì chọn được", luu(tk(A), [], (B,), [B], (C,))["rieng_don"], [B])
 
 
 @ca("v1145 Đối soát chuyển khoản gọi đúng tên số riêng, tài khoản chung vẫn đứng cuối")

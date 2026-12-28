@@ -4456,6 +4456,7 @@ Gửi mã QR cho khách, hay khách tự đặt ở trang bánh và chọn chuy�
 **Quản trị khai số**
 1. Tạo tài khoản ảo của tài khoản MB công ty bên SePay.
 2. Chép cột Số VA vào ô Số riêng cho từng đơn đặt trước, mỗi dòng một số, rồi bấm [[Lưu]].
+3. Số đã khai ở đây thì không chọn làm tài khoản mặc định hay tài khoản điểm bán được, kể cả sau khi bỏ khỏi ô này mà đơn cũ còn ghi số đó.
 
 ## Khách chuyển khoản không ghi mã đơn: máy tự nối tiền vào đơn VGB
 Từ khoá: chuyển khoản quên mã, sai nội dung, xoá nội dung, máy đã nhận, gỡ khoản, nối tiền, tiền chưa vào đơn

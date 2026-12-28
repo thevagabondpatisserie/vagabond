@@ -463,6 +463,16 @@ def _kiem_rieng(chu, md, ds):
 	return dung_dang
 
 
+def _kiem_da_cap(md, ds, cu):
+	"""Số từng cấp riêng thì không làm tài khoản chung hay điểm bán, kể cả khi vừa bỏ khỏi dãy: tiền vào số đó luôn được
+	dò cho đơn cũ trước. cu: dãy đang khai trước lần lưu này, tính luôn vì đơn có thể vừa được cấp số trong lúc lưu."""
+	tung = set(cu) | set(tk_rieng.so_da_cap())
+	trung = sorted({t["stk"].upper() for t in [md, *ds] if t["stk"]} & tung)
+	if trung:
+		frappe.throw("Số %s thuộc dãy số riêng của từng đơn, không dùng làm tài khoản mặc định hoặc tài khoản điểm bán được. "
+			"Chọn số khác. Số chưa cấp cho đơn nào thì bỏ khỏi dãy, bấm lưu, rồi mới chọn." % ", ".join(trung))
+
+
 @frappe.whitelist()
 def luu(mac_dinh=None, theo_nguon=None, rieng_don=None):
 	"""rieng_don: dãy số tài khoản ảo cấp riêng cho từng đơn (v1145). Không gửi thì giữ dãy đang có."""
@@ -487,7 +497,9 @@ def luu(mac_dinh=None, theo_nguon=None, rieng_don=None):
 		ds.append(tk)
 	_kiem(md, ds)
 	# Dãy được giữ lại cũng phải kiểm: màn cũ không gửi dãy nhưng vẫn đổi được tài khoản chung hay tài khoản điểm bán.
-	rieng = _kiem_rieng(cai()["rieng_don"] if rieng_don is None else rieng_don, md, ds)
+	cu = cai()["rieng_don"]
+	rieng = _kiem_rieng(cu if rieng_don is None else rieng_don, md, ds)
+	_kiem_da_cap(md, ds, cu)
 	chuoi = json.dumps({"mac_dinh": md, "theo_nguon": ds, "rieng_don": rieng}, ensure_ascii=False, indent=1)
 	frappe.db.set_single_value("Vagabond Settings", TRUONG, chuoi)
 	frappe.db.commit()
