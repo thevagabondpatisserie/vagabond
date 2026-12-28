@@ -157,7 +157,7 @@ def _luot(site, sites_path, parent_id):
                     assert not v.duoc_vao('CRMNHOM',g['kt'])
                     assert v.duoc_vao('CRMCD',g['nv'])
                     # Hai DB cùng một mã xem; khóa B1 riêng vẫn là khóa dịch vụ thật.
-                    p=h.xem_truoc();frappe.db.commit()
+                    p=h.xem_truoc();frappe.db.commit();pv=h._xem();frappe.db.commit();print('DO ma main',p['ma_xem']==pv['ma_xem'],flush=True)
                     barrier=Barrier(2)
                     def race(i):
                         with ket_noi(site,sites_path):
@@ -171,7 +171,15 @@ def _luot(site, sites_path, parent_id):
                                     frappe.db.commit();return True,connection
                                 except frappe.ValidationError as error:
                                     assert 'Xem lại' in str(error)
-                                    frappe.db.rollback();return False,connection
+                                    frappe.db.rollback()
+                                    h._xoa_nho();q=h._xem()
+                                    def lech(x,y,d=''):
+                                        if type(x)!=type(y): return [(d,str(x)[:200],str(y)[:200])]
+                                        if isinstance(x,dict): return sum([lech(x.get(k),y.get(k),d+'/'+str(k)) for k in sorted(set(x)|set(y))],[])
+                                        if isinstance(x,list) and len(x)==len(y): return sum([lech(m,n,d+'/%d'%i) for i,(m,n) in enumerate(zip(x,y))],[])
+                                        return [] if x==y else [(d,str(x)[:300],str(y)[:300])]
+                                    print('DO',i,str(error),lech(pv,q)[:25],flush=True)
+                                    return False,connection
                     with ThreadPoolExecutor(max_workers=2) as pool:
                         results=list(pool.map(race,[1,2]))
                         assert sorted(x[0] for x in results)==[False,True]
