@@ -2260,7 +2260,8 @@ Từ khoá: quà tặng, tặng món, mua x tặng y, mua 1 tặng 1, quà kèm 
 
 **Sales**
 - Chọn món khách mua, dưới mục Món tự hiện quà 0 đ và số lượt còn.
-- Không thêm món quà, không giảm giá tay. Lỡ thêm thì bấm Bỏ ra.
+- Không cần thêm món quà, không giảm giá tay. Lỡ thêm thì máy đổi món đó sang 0 đ. Thêm lần nữa là khách mua thêm, có tính tiền.
+- Sửa đơn đã lên mà thẻ báo đang tính tiền món quà: bấm Bỏ ra nếu khách không mua thêm.
 
 **Máy tự làm**
 - Đơn web và đơn Sales có quà ngay lúc lưu. Hết lượt, hết hạn thì ngừng.

@@ -256,11 +256,45 @@ def cho_the(p, don=None):
 			for m, sl in x["qua"].items():
 				if m in sp:
 					ra.append({"ma": m, "ten": sp[m]["ten"], "anh": sp[m]["anh"], "sl": cint(sl) if sl == cint(sl) else sl, "ct": x["km"].get("ten") or "",
+						"mua": 1 if any(d.get("vai_tro") == "Dieu kien" and d.get("item_code") == m for d in x["km"].get("dong_mon") or []) else 0,
 						"da_giu": 1 if x["luot"] else 0, "con": max(0, tran - _da_dung(x["km"]["name"])) if tran else None})
 		return ra
 	except Exception:
 		frappe.log_error(title="Vagabond: thẻ Tạo đơn không đọc được quà tặng kèm", message=frappe.get_traceback())
 		return []
+
+
+def doi_mon_tay(p, ds, da):
+	"""THUẦN. Sales tự thêm món đang được tặng thì chính món đó là quà: bớt khỏi phần tính tiền, mỗi món một lần. Lần thêm sau là
+	khách mua thêm. Món vừa phải mua vừa được tặng (mua 2 tặng 1 cùng món) thì không đụng. Trả (món còn lại, [{ma, ten, sl}])."""
+	tang = {}
+	for x in ds or []:
+		if not x.get("da_giu") and not x.get("mua") and x["ma"] not in (da or []):
+			tang[x["ma"]] = tang.get(x["ma"], 0) + cint(x["sl"])
+	mon, doi = [], []
+	for m in p.get("mon") or []:
+		n = min(cint(m.get("sl")), tang.pop(m.get("ma"), 0)) if flt(m.get("gia")) > 0 else 0
+		if n:
+			doi.append({"ma": m["ma"], "ten": m.get("ten") or m["ma"], "sl": n})
+		if cint(m.get("sl")) > n:
+			mon.append(dict(m, sl=cint(m["sl"]) - n))
+	return mon, doi
+
+
+def thay_mon_tay(p):
+	"""Thẻ Tạo đơn: đổi món quà Sales lỡ thêm tay sang quà 0 đ, sửa thẳng vào p. Bỏ phần tính tiền rồi mà đơn không còn đủ
+	điều kiện tặng thì giữ nguyên. Trả (các dòng quà, [món vừa đổi])."""
+	ds = cho_the(p)
+	mon, doi = doi_mon_tay(p, ds, p.get("qua_da"))
+	if not doi:
+		return ds, []
+	moi = cho_the(dict(p, mon=mon))
+	con = {x["ma"]: x["sl"] for x in moi}
+	if any(con.get(x["ma"], 0) < x["sl"] for x in doi):
+		return ds, []
+	p["mon"] = mon
+	p["qua_da"] = list(p.get("qua_da") or []) + [x["ma"] for x in doi]
+	return moi, doi
 
 
 def mon_theo_don(cac_ma):

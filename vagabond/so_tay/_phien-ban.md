@@ -18,7 +18,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Hộp quà Tết trên web: tên hộp và lịch nhận
 Mới: Chương trình Tặng món và Mua X tặng Y ở màn Khuyến mãi có nút Máy tự thêm vào đơn đặt. Đơn đủ điều kiện có quà 0 đ ngay lúc lưu, máy tự đếm lượt và tự ngừng. | Quà tặng máy tự thêm vào đơn đặt
 Mới: Khăn bandana kèm hộp Tết là chương trình đầu tiên chạy cách này. | Quà tặng máy tự thêm vào đơn đặt
-Việc Sales / Quầy: Lên đơn chỉ chọn món khách mua, không thêm món quà, không giảm giá tay. Lỡ thêm thì bấm Bỏ ra. | Quà tặng máy tự thêm vào đơn đặt
+Việc Sales / Quầy: Lên đơn chỉ chọn món khách mua, không giảm giá tay. Lỡ thêm món quà thì máy đổi sang 0 đ, thêm lần nữa mới là khách mua thêm. | Quà tặng máy tự thêm vào đơn đặt
 Việc Marketing: Muốn chạy quà tặng mới thì khai ở màn Khuyến mãi, bật Máy tự thêm vào đơn đặt, không chờ bản mới. | Quà tặng máy tự thêm vào đơn đặt
 Việc Kế toán / Thu mua: Hoá đơn có dòng quà 0 đ thì giữ nguyên khi ghi sổ. | Quà tặng kèm đơn trên hoá đơn và sổ kho
 

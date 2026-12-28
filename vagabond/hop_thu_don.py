@@ -806,7 +806,9 @@ def xem_tong(du_lieu=None, ma_sua=None, ht=None):
 	from vagabond import diem_don, qua_tang_don
 
 	don = frappe.db.get_value(DT, ma_sua, "don_pancake") if ma_sua else ""
-	return {"tong": diem_don.tong_sua(don, p), "qua_tang": qua_tang_don.cho_the(p, don), "mon": p["mon"], "loi": loi,
+	# Đơn mới: món quà Sales lỡ thêm tay đổi luôn sang 0 đ. Đơn đã lên thì khách có thể đã trả tiền, chỉ nhắc trên thẻ.
+	qua, doi = (qua_tang_don.cho_the(p, don), []) if ma_sua else qua_tang_don.thay_mon_tay(p)
+	return {"tong": diem_don.tong_sua(don, p), "qua_tang": qua, "qua_doi": doi, "mon": p["mon"], "loi": loi,
 		"thieu": [c for _o, c in _thieu_nhap(p, ma_sua)], "o_thieu": [o for o, _c in _thieu_nhap(p, ma_sua)]}
 
 
@@ -1437,6 +1439,10 @@ def len_don(ma=None, soat=0, tam=0):
 		frappe.throw("Thẻ qua link đang tắt nên đơn này chưa lên được. Chọn cách trả khác rồi bấm lại.", title="Chưa lên được đơn")
 	# Soi lại mã món và Sales ở cửa ghi (người khác có thể đã tắt món, khoá tài khoản).
 	p, loi = _sach(p, d.get("khach"))
+	from vagabond import qua_tang_don
+
+	# Sales bấm Tạo đơn trước khi thẻ kịp đổi: cửa ghi đổi cùng một phép.
+	qua_tang_don.thay_mon_tay(p)
 	if not dang_gui:  # gửi lại một lần gửi dở thì giữ lựa chọn Tạm hay Tạo đơn của lần đó
 		d.tam = 1 if cint(tam) else 0
 	thieu = loi + [c for _o, c in _thieu_nhap(p, tam=d.tam)]

@@ -1611,7 +1611,7 @@ function kmHtmlTuThem(k) {
     posChipNut('data-kmtt="1"', '🎁 Máy tự thêm vào đơn đặt', !!+k.tu_them) + '</div>';
   if (!+k.tu_them) return html + '<div style="font-size:13px;color:#667085;margin-bottom:10px;line-height:1.5">Bật thì đơn web và đơn Sales lên đủ điều kiện có thêm món Ưu đãi 0 đ ngay lúc lưu, không ai thêm tay.</div>';
   return html + '<div style="font-size:13px;line-height:1.55;margin-bottom:10px;padding:9px 11px;border-radius:9px;background:#ecfdf3;color:#067647">' +
-    'Đơn có món Điều kiện thì máy thêm món Ưu đãi giá 0&nbsp;đ. ' + (k.cach_thuc === 'Tang mon' ? 'Mỗi đơn một phần, dù mua mấy hộp.' : 'Đủ bao nhiêu bộ thì tặng bấy nhiêu.') +
+    'Đơn có món Điều kiện thì máy thêm món Ưu đãi giá 0&nbsp;đ. ' + (k.cach_thuc === 'Tang mon' ? 'Mỗi đơn một phần, dù mua nhiều.' : 'Đủ bao nhiêu bộ thì tặng bấy nhiêu.') +
     ' Muốn giới hạn thì điền ngày kết thúc và tổng số lượt, đủ là máy ngừng. Đơn huỷ thì trả lượt.<br>Ở KÊNH BÁN, đơn Sales lên trong app tính là Pancake, đơn khách tự đặt là Website.</div>' +
     kmO('CHỮ GỌI QUÀ TRÊN WEB', 'kmTenQua', k.ten_qua_web, 'khăn bandana', 'text', 'Điền đúng chữ đang đăng trên web thì hết quà web tự bỏ câu đó. Không đăng web thì để trống.');
 }

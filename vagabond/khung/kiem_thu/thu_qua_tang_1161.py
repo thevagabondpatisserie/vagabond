@@ -207,3 +207,25 @@ def _():
 	with patch.object(V, "frappe", gia):
 		r = V._chuong_trinh(o(qua_ma_hang="HOP", qua_ten="khăn bandana"), "KHAN")
 	la("dùng lại, giữ số lượt", (r is d, d.tu_them, d.ten_qua_web, d.so_lan_toi_da, len(luu)), (True, 1, "khăn bandana", 7, 1))
+
+
+@ca("v1161 Sales lỡ thêm tay món đang được tặng: máy đổi sang quà 0 đ một lần, không vừa tính tiền vừa tặng; thêm lần nữa là khách mua; đơn không còn đủ điều kiện thì giữ nguyên")
+def _():
+	khan = {"ma": "KHAN", "ten": "Khăn", "sl": 1, "da_giu": 0, "mua": 0}
+	mon = lambda *a: [{"ma": m, "sl": n, "gia": g, "ten": m} for m, n, g in a]  # noqa: E731
+	xem = lambda ds, m, da=(): [(x["ma"], x["sl"]) for x in q.doi_mon_tay({"mon": m}, ds, da)[0]]  # noqa: E731
+	hop = ("HOP", 1, 500000)
+	la("một khăn", xem([khan], mon(hop, ("KHAN", 1, 60000))), [("HOP", 1)])
+	la("ba khăn: tặng một, bán hai", xem([khan], mon(hop, ("KHAN", 3, 60000))), [("HOP", 1), ("KHAN", 2)])
+	la("đã đổi rồi, đơn đã giữ lượt, món vừa mua vừa tặng, không được tặng", [xem(d, mon(hop, ("KHAN", 1, 60000)), da) for d, da in
+		(([khan], ["KHAN"]), ([dict(khan, da_giu=1)], ()), ([dict(khan, mua=1)], ()), ([], ()))], [[("HOP", 1), ("KHAN", 1)]] * 4)
+	# Đơn từ 550.000 mới được tặng: bỏ khăn 60.000 thì hết đủ tiền, giữ khăn tính tiền.
+	du = lambda p, don=None: [khan] if sum(x["sl"] * x["gia"] for x in p["mon"]) >= muc else []  # noqa: E731
+	ra = []
+	for muc in (550000, 500000):
+		p = {"mon": mon(hop, ("KHAN", 1, 60000))}
+		with patch.object(q, "cho_the", du):
+			ds, doi = q.thay_mon_tay(p)
+			ds2, doi2 = q.thay_mon_tay(p)
+		ra.append(([x["ma"] for x in p["mon"]], len(ds), len(doi), len(doi2), p.get("qua_da")))
+	la("theo mức tiền", ra, [(["HOP", "KHAN"], 1, 0, 0, None), (["HOP"], 1, 1, 0, ["KHAN"])])

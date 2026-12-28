@@ -76,6 +76,9 @@ def _():
 		km = _ct([(hop, 1)], [(khan, 1)], so_lan_toi_da=2, den_ngay=today())
 		the = lambda mon, don=None: [(x["ma"], x["sl"], x["con"], x["da_giu"]) for x in q.cho_the({"sdt": "0900001161", "mon": mon}, don)]  # noqa: E731
 		la("thẻ Tạo đơn trước khi lưu", (the([{"ma": hop, "sl": 3, "gia": 100000}]), the([{"ma": banh, "sl": 1, "gia": 50000}])), ([(khan, 1, 2, 0)], []))
+		p = {"sdt": "0900001161", "mon": [{"ma": hop, "ten": "H", "sl": 1, "gia": 100000}, {"ma": khan, "ten": "K", "sl": 2, "gia": 60000}]}
+		la("Sales lỡ thêm hai khăn: một là quà, một tính tiền; tính lại không đổi nữa", ([[x["sl"] for x in q.thay_mon_tay(p)[1]] for _i in (1, 2)],
+			[(x["ma"], x["sl"]) for x in p["mon"]], p["qua_da"]), ([[1], []], [(hop, 1), (khan, 1)], [khan]))
 		a = _dat((hop, 3), (banh, 1))
 		la("đơn A: một khăn dù mua ba hộp", (_hang(a), a["total_price_after_sub_discount"]), ([(hop, 3), (banh, 1), (khan, 1)], 350000))
 		la("đơn không có hộp", _hang(_dat((banh, 1))), [(banh, 1)])

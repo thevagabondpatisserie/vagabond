@@ -158,6 +158,7 @@ var CA = {
     may.api = (function (cu) { return async function (m, x) {
       var r = await cu(m, x);
       if (/xem_tong$/.test(m)) r.qua_tang = JSON.parse(x.du_lieu).mon.some(function (y) { return y.ma === 'HOP'; }) ? [{ ma: 'KHAN', ten: 'Khăn Kho Giả', anh: '', sl: 1, con: 1130, da_giu: 0 }] : [];
+      if (/xem_tong$/.test(m) && may.doi) { r.qua_doi = may.doi; may.doi = null; }
       return r;
     }; })(may.api);
     await a.ds(); a.g.go(function () { return a.g.scrTaoDonNgoai(''); }); await nghi();
@@ -171,6 +172,14 @@ var CA = {
     bang('nhắc đang tính tiền', a.chu().indexOf('Đơn đang tính tiền Khăn Kho Giả') >= 0, true);
     await a.bam('[data-boqua]'); await a.tua(); bang('bỏ đúng dòng khăn', [await mon(), !!a.q('[data-boqua]'), !!a.q('[data-quatang]')], [[['M1', 1], ['HOP', 1]], false, true]);
     await a.bam('[data-bot="1"]'); await a.tua(); bang('bỏ hộp thì mất dòng quà', [await mon(), !!a.q('[data-quatang]')], [[['M1', 1]], false]);
+    await them({ ma: 'HOP', ten: 'Hộp Giả', gia: 500000 });
+    may.doi = [{ ma: 'KHAN', ten: 'Khăn Kho Giả', sl: 1 }];
+    await them({ ma: 'KHAN', ten: 'Khăn Kho Giả', gia: 60000 }); await a.tua();
+    bang('lỡ thêm tay thì máy đổi thành quà, chỉ còn dòng 0 đ', [await mon(), !!a.q('[data-boqua]'), !!a.q('[data-quatang]')], [[['M1', 1], ['HOP', 1]], false, true]);
+    await them({ ma: 'KHAN', ten: 'Khăn Kho Giả', gia: 60000 }); bang('thêm lần nữa là khách mua thêm', await mon(), [['M1', 1], ['HOP', 1], ['KHAN', 1]]);
+    var D = a.g.htkDoiMonQua, pp = { mon: [{ ma: 'KHAN', sl: 3 }, { ma: 'HOP', sl: 1 }] };
+    bang('bớt đúng số được tặng, chỉ một lần', [D(pp, [{ ma: 'KHAN', ten: 'K', sl: 1 }]), D(pp, [{ ma: 'KHAN', ten: 'K', sl: 1 }]), D(pp, undefined), pp], [1, 0, 0, { mon: [{ ma: 'KHAN', sl: 2 }, { ma: 'HOP', sl: 1 }], qua_da: ['KHAN'] }]);
+    bang('mua 2 tặng 1 cùng món thì không nhắc bỏ món khách mua', a.g.htkQuaTangHtml([{ ma: 'HOP', ten: 'H', sl: 1, mua: 1 }], [{ ma: 'HOP', ten: 'H', sl: 2, gia: 5 }]).indexOf('data-boqua'), -1);
     var H = a.g.htkQuaTangHtml, qua = { ma: 'KHAN', ten: 'Khăn', sl: 1, qua: 1, qua_may: 1, gia: 60000 };
     bang('đơn đang sửa: chưa có trả lời thì hiện món trong đơn, không nhắc bỏ ra', [H(undefined, [qua]).indexOf('Đơn này đã được tặng.') >= 0, H(undefined, [qua]).indexOf('data-boqua')], [true, -1]);
     bang('không giới hạn lượt thì không ghi số còn', H([{ ma: 'KHAN', ten: 'K', sl: 1, con: null }], []).indexOf('Còn'), -1);
