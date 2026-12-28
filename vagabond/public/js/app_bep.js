@@ -114020,7 +114020,8 @@ function htkVeDs(el, d, o) {
   if (khoiLoc) khoiLoc._doi = doi;
   el.querySelectorAll('.hk-lcg [data-dscc]').forEach(function (b) { b.onclick = function () { var v = b.getAttribute('data-dscc'), i = v.indexOf('|'); doi(v.slice(0, i), v.slice(i + 1)); }; });
   /* Chip của Trạng thái mang dấu @: khuôn chung đã nghe, nghe thêm ở đây là mở hai bảng chồng nhau. */
-  el.querySelectorAll('.hk-lcg [data-locnhieu]:not([data-locnhieu^="@"])').forEach(function (b) {
+  el.querySelectorAll('.hk-lcg [data-locnhieu]').forEach(function (b) {
+    if (b.getAttribute('data-locnhieu').charAt(0) === '@') return;
     b.onclick = function () {
       var k = b.getAttribute('data-locnhieu').split('|')[0];
       locNhieuMo({ ten: { kenh: 'Kênh', loai: 'Loại chat', sales: 'Nhân viên' }[k], ds: htkDsLoc(d, k), dem: d['dem_' + k], v: L[k], xong: function (v) { doi(k, v); } });
