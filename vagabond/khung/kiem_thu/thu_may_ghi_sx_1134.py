@@ -42,6 +42,8 @@ def _du():
 	la("đêm hai còn dư đúng 2", lam, {("B", SALES): 30})
 	la("bếp đã tự hoàn tất 20", M.tinh_can_lam({}, {}, DIEM, {"B": 28}, {"B": 20}, SALES)[0], {("B", SALES): 8})
 	la("bán nhiều hơn số Bếp làm: theo số bán", M.tinh_can_lam({("B", SALES): 9}, {}, DIEM, {"B": 5}, {}, SALES)[0], {("B", SALES): 9})
+	la("bán 5, bếp còn 5 chưa chuyển: phần dư không làm lại 5 cái đó",
+		M.tinh_can_lam({("B", SALES): 5}, {("B", BEP): 5}, DIEM, {"B": 5}, {}, SALES), ({}, {("B", SALES): 5}))
 	la("không rõ kho Kiểm bánh: không ghi dư", M.tinh_can_lam({}, {}, DIEM, {"B": 5}, {}, "")[0], {})
 
 

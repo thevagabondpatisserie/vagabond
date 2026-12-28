@@ -84,6 +84,7 @@ def tinh_can_lam(thieu, ton, kho_diem, dem=None, da_vao=None, kho_dem=None):
 		if lay > LI:
 			con_khac[ma] -= lay
 			cho[(ma, k)] = round(lay, 6)
+			tong[ma] = tong.get(ma, 0) + lay  # đã có bánh ở kho khác: phần dư cũng không đếm lại
 			t -= lay
 		if t > LI:
 			lam[(ma, k)] = round(t, 6)
