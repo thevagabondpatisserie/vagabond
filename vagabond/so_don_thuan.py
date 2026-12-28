@@ -240,8 +240,8 @@ def ma_nguon(r, tang=""):
 	"""Các mã riêng của nơi đơn sinh ra, để hiện cạnh mã chính: [{nhan, ma}]. THUẦN.
 
 	Anh Việt 28/12/2026 09:31: khách nói chuyện bằng mã của nơi khách đặt, không biết mã nội bộ của tiệm.
-	r["_ma_goc"]: [(nhãn, mã)] do phần đọc nguồn ghi. tang: số phiếu tặng của đơn tặng. Mã trùng mã chính thì thôi."""
-	ds = list(r.get("_ma_goc") or [])
+	r["ma_goc"]: [(nhãn, mã)] do phần đọc nguồn ghi. tang: số phiếu tặng của đơn tặng. Mã trùng mã chính thì thôi."""
+	ds = list(r.get("ma_goc") or [])
 	giao = str((r.get("vdo") or {}).get("ma_don") or "")
 	if giao.isdigit():
 		ds.append(("Pancake", giao))

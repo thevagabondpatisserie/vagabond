@@ -42,6 +42,9 @@ def _doi_qua_lai():
 		if not lay or not giao:
 			return
 		_keo()
+		la("chưa trả tiền thì vẫn ở Chờ trả tiền", _dong(lay["ma"]).get("nhom"), "tra")
+		khong_nem("khách hẹn tự lấy trả đủ", lambda: E.ghi_da_tra(lay["ma"], "chuyen_khoan", lay["tien"]["con"]))
+		_keo()
 		la("hẹn tự lấy: chưa tự xếp vào Khách tự lấy", (_tt(lay["ma"]), _dong(lay["ma"]).get("nhom"), _dong(lay["ma"]).get("tu_lay")),
 			(("Tự lấy", "Khách tự lấy", "", "Chờ giao"), "gan", 1))
 		khong_nem("gắn điểm lấy", lambda: vd.gan_shipper(_vd(lay["ma"]).name, diem="KT965"))
@@ -75,8 +78,11 @@ def _doi_qua_lai():
 		la("thu thêm đúng 15.000, mời gửi mã QR", (kq.get("tong"), kq.get("chenh"), kq.get("gui_qr")), (585000, {"loai": "thu_them", "so": 15000}, 1))
 		_keo()
 		r = _dong(m)
-		la("vận đơn gỡ điểm, về Cần phân công, thu đúng phần thiếu", (_tt(m), _vd(m).dia_chi, flt(_vd(m).tien_thu_ho), r.get("nhom"), r.get("tra_lai")),
-			(("Giao tận nơi", "Shipper nội bộ", "", "Chờ giao"), "2 Đường Mới, Phường Mẫu", 15000.0, "gan", None))
+		la("vận đơn gỡ điểm, Chờ trả tiền, thu đúng phần thiếu", (_tt(m), _vd(m).dia_chi, flt(_vd(m).tien_thu_ho), r.get("nhom"), r.get("tra_lai")),
+			(("Giao tận nơi", "Shipper nội bộ", "", "Chờ giao"), "2 Đường Mới, Phường Mẫu", 15000.0, "tra", None))
+		khong_nem("khách trả thêm", lambda: E.ghi_da_tra(m, "chuyen_khoan", 585000))
+		_keo()
+		la("trả đủ thì về Cần phân công", _dong(m).get("nhom"), "gan")
 		la("không bút toán, hoá đơn, phiếu thu", (_so_sach(m), _so_sach(lay["ma"])), ((0, 0, 0), (0, 0, 0)))
 
 

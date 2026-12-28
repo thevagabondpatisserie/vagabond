@@ -4072,7 +4072,7 @@ Từ khoá: khách tự lấy, pickup, đổi cách nhận, đổi sang giao t�
 |---|---|---|
 | Sales, quản lý cửa hàng, Kế toán | Bán hàng, ô Đơn hàng | [[Phân công giao hàng]], [[Đổi điểm, đổi sang giao]], [[Chuyển lại tiền dư]] |
 
-Đơn hẹn tự lấy nằm ở ô Cần phân công, gắn điểm lấy xong mới sang ô Khách tự lấy.
+Đơn hẹn tự lấy đã trả tiền nằm ở ô Cần phân công, gắn điểm lấy xong mới sang ô Khách tự lấy.
 
 **Khách tới lấy như đã hẹn**
 1. Bấm [[Phân công giao hàng]], chọn dòng đầu, ví dụ Khách tự lấy tại 9TCV.
@@ -4080,7 +4080,7 @@ Từ khoá: khách tự lấy, pickup, đổi cách nhận, đổi sang giao t�
 **Khách tự lấy nay cần giao**
 1. Bấm [[Phân công giao hàng]], chọn Khách đổi ý, cần giao tận nơi. Đơn đã gắn điểm thì mở đơn, bấm [[Đổi điểm, đổi sang giao]].
 2. Thẻ Sửa đơn mở sẵn Giao tận nơi. Chọn địa chỉ, hệ thống tra phí giao, bấm Lưu.
-3. Còn thiếu tiền thì bảng mã QR tự mở. Đơn về Cần phân công để chọn người giao.
+3. Còn thiếu tiền thì bảng mã QR tự mở, đơn ở Chờ trả tiền. Khách trả đủ thì đơn về Cần phân công để chọn người giao.
 
 **Khách giao tận nơi nay tự lấy**
 1. Bấm [[Phân công giao hàng]], chọn điểm lấy.

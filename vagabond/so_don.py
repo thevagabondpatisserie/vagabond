@@ -163,7 +163,7 @@ def _doc_web(tu, den, ds_diem, pids=None):
 			dia_chi="" if d.tu_lay else sn.get("dia_chi"), pancake_id=d.pancake_id, tien=d.tien_banh,
 			ghi_chu=sn.get("ghi_chu_in"), loi_chuc=sn.get("ghi_chu_in"),
 			thu=d.tien_banh if str(d.thanh_toan or "").strip().lower() == "cash" and thu_tt != "Da thu" else 0)
-		r["_ma_goc"] = [("Mã web", d.name)]
+		r["ma_goc"] = [("Mã web", d.name)]
 		r.update({"_web_tt": d.trang_thai, "_thu": thu_tt, "_pt": d.thanh_toan or sn.get("thanh_toan") or ""})
 		ra.append(r)
 	return ra
@@ -436,7 +436,7 @@ def _gan_ma_nguon(rows):
 		filters={"don_pancake_id": ["in", pid]}, fields=["name", "don_pancake_id"], limit_page_length=0, ignore_permissions=True)}, []) if pid else {}
 	for r in rows:
 		r["ma_nguon"] = t.ma_nguon(r, (tang or {}).get(r.get("pancake_id")) or "")
-		r.pop("_ma_goc", None)
+		r.pop("ma_goc", None)
 
 
 def _gan_tra_lai(rows):

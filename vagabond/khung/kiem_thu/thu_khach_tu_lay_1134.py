@@ -63,13 +63,16 @@ def _man():
 
 @ca("v1134 mã riêng của nguồn (anh Việt 28/12 09:31): mã web, số Pancake, phiếu tặng thành chip; trùng mã chính thì thôi; đọc có gạch hay không đều là một mã")
 def _ma_nguon():
-	web = {"ma": "VGB2612E0001", "_ma_goc": [("Mã web", "DW-2612-00123")]}
+	web = {"ma": "VGB2612E0001", "ma_goc": [("Mã web", "DW-2612-00123")]}
 	la("đơn web", t.ma_nguon(web), [{"nhan": "Mã web", "ma": "DW-2612-00123"}])
 	la("đơn web cũ còn số Pancake", t.ma_nguon(dict(web, vdo={"ma_don": "101999"})),
 		[{"nhan": "Mã web", "ma": "DW-2612-00123"}, {"nhan": "Pancake", "ma": "101999"}])
-	la("mã web đang là mã chính", t.ma_nguon({"ma": "DW-2612-00123", "_ma_goc": [("Mã web", "DW-2612-00123")]}), [])
+	la("mã web đang là mã chính", t.ma_nguon({"ma": "DW-2612-00123", "ma_goc": [("Mã web", "DW-2612-00123")]}), [])
 	la("đơn Pancake: số Pancake là mã chính", t.ma_nguon({"ma": "101999", "vdo": {"ma_don": "101999"}}), [])
 	la("đơn tặng", t.ma_nguon({"ma": "VGB2612E0002"}, "TQV-2026-00012"), [{"nhan": "Phiếu tặng", "ma": "TQV-2026-00012"}])
+	goc = t.dong("web", "VGB2612E0001", "2026-12-28", "Khách Giả", [], pancake_id="VGB2612E0001")
+	goc["ma_goc"] = [("Mã web", "DW-2612-00123")]
+	la("bước gộp vận đơn không làm rơi mã của nguồn", [r["ma"] for r in t.ma_nguon(t.gop_van_don([goc], [])[0])], ["DW-2612-00123"])
 	la("bỏ gạch, viết thường", [t.ma_tran(x) for x in ("dw-2612-00123", "DW261200123", " O2O 261228 00007 ", None)],
 		["DW261200123", "DW261200123", "O2O26122800007", ""])
 	la("chuỗi nào là mã", [t.giong_ma(x) for x in ("DW-2612-00123", "00123", "0900000123", "+84 900 000 123", "Lan", "croissant", "1042", "'; drop")],
