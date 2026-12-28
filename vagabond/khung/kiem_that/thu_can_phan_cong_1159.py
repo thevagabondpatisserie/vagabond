@@ -6,15 +6,31 @@ from unittest.mock import patch
 
 import frappe
 
-from vagabond import chong_nham, chuong_chat, don_erp as E, nhac_phan_cong as N, thong_bao, van_don as vd
+from vagabond import chong_nham, chuong_chat, cua_don as C, nhac_phan_cong as N, thong_bao, van_don as vd
+from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, khong_nem, la
+from vagabond.khung.kiem_that.thu_don_chat_erp_747 import _sao_ke
+from vagabond.khung.kiem_that.thu_ho_so_tt_v445 import _tk_ngan_hang
 from vagabond.khung.kiem_that.thu_khach_tu_lay_1134 import _dong
 from vagabond.khung.kiem_that.thu_so_don_erp_965 import _banh, _canh, _keo, _len, _p, _so_sach, _vd
+from vagabond.khung.kiem_that.thu_sepay_mb_247 import _tai_khoan_cong_ty_moi
+
+
+def tien_ve(ba, *don):
+	"""Khách chuyển khoản đủ, sao kê báo về: đường tiền vào thật của đơn đã phân công (ghi tay bị khoá khi đơn đang giao)."""
+	for x in don:
+		_sao_ke(ba, x["tien"]["con"], x["ma"])
+	with patch.object(frappe.db, "rollback", lambda *a, **k: None):
+		khong_nem("sao kê báo tiền về", lambda: C.quet_tien([x["ma"] for x in don]))
+
+
+def tai_khoan():
+	return _tai_khoan_cong_ty_moi(_tk_ngan_hang(nen.cong_ty())).name
 
 
 @ca("v1159 thật: đơn chưa trả ở cả hai ô; phân công trước thì vẫn ở Chờ trả tiền; trả xong thì rời; tự lấy cũng vậy; không chứng từ kế toán")
 def _hai_o():
-	ma = _banh(270000)
+	ma, ba = _banh(270000), tai_khoan()
 	with _canh():
 		giao = _len(_p(ma, giam=0))
 		lay = _len(_p(ma, sdt="0900000966", tai_quay=1, dia_chi="", phi_giao=0, giam=0))
@@ -25,8 +41,8 @@ def _hai_o():
 		khong_nem("phân công người giao trước khi có tiền", lambda: vd.gan_shipper(_vd(giao["ma"]).name, shipper=frappe.session.user))
 		khong_nem("gắn điểm lấy trước khi có tiền", lambda: vd.gan_shipper(_vd(lay["ma"]).name, diem="KT965"))
 		la("đã phân công: rời Cần phân công, tiền chưa về nên vẫn ở Chờ trả tiền", [_dong(x["ma"]).get("o") for x in (giao, lay)], [["tra", "dang"], ["tra"]])
-		for x in (giao, lay):
-			khong_nem("khách trả đủ", lambda x=x: E.ghi_da_tra(x["ma"], "chuyen_khoan", x["tien"]["con"]))
+		tien_ve(ba, giao, lay)
+		la("tiền về đúng đơn, đúng số", [(C.doc(x["ma"])["prepaid"], C.doc(x["ma"])["con_thu"]) for x in (giao, lay)], [(x["tien"]["con"], 0) for x in (giao, lay)])
 		_keo()
 		la("trả đủ", [_dong(x["ma"]).get("o") for x in (giao, lay)], [["dang"], ["lay"]])
 		la("không bút toán, hoá đơn, phiếu thu", (_so_sach(giao["ma"]), _so_sach(lay["ma"])), ((0, 0, 0), (0, 0, 0)))
