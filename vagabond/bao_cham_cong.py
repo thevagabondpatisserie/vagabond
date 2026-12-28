@@ -69,7 +69,7 @@ def ten_gon(ho_ten):
 	return " ".join(tu) or "Nhân viên"
 
 
-def soan(luot, ca, ten_bp, ten_diem, tinh):
+def soan(luot, ca, ten_bp, ten_diem, tinh, con_sot=""):
 	"""THUẦN: (tiêu đề, thân) của thông báo. Tiêu đề chỉ có tên nhân viên (anh Việt 27/12/2026: "Tên nhân viên phải đưa
 	lên đầu", v1079 để giờ trước nên tên bị cắt). luot: loai, luc, ho_ten, cho_xac_nhan, ly_do_xac_nhan, bam (giờ bấm thật,
 	khi tin nói về ca được đóng kèm). ca: các ca ghi trong tin, xếp theo giờ (hai ca nối tiếp thì hai dòng). tinh: kết quả tinh_ca của từng ca."""
@@ -89,6 +89,7 @@ def soan(luot, ca, ten_bp, ten_diem, tinh):
 		return " ".join(x for x in (ten or "Ca làm", "(%s)" % khung if khung else "") if x)
 
 	dong = ["%s %s%s · %s" % (luot.get("loai"), gio, ", chờ duyệt" if cho else "", ten_bp or "Chưa có bộ phận"),
+		con_sot[:150],  # v1163: việc trên hệ thống còn sót lúc Ra ca, đứng cao để không bị điện thoại cắt
 		" · ".join(ten_ca(r) for r in ca),
 		"Điểm chấm công: %s" % (ten_diem or "chưa rõ")]
 	ghi = []
@@ -132,6 +133,16 @@ def _da_tat(u):
 	return cint(frappe.defaults.get_user_default(KHOA_TAT, u))
 
 
+def _con_sot(cac_lich):
+	"""v1163: dòng Còn sót. Đọc hỏng thì tin vẫn đi, chỉ thiếu dòng này."""
+	try:
+		from vagabond import viec_he_thong
+		return viec_he_thong.con_sot_cua(cac_lich)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "bao_cham_cong: con sot")
+		return ""
+
+
 def xep(luot, ca):
 	"""Gọi trong lượt chấm: chờ lượt lưu xong rồi mới xếp hàng gửi. KHÔNG BAO GIỜ ném lỗi vào lượt chấm."""
 	def chay():
@@ -163,11 +174,12 @@ def gui_tin(luot, ca):
 		return 0
 	ten_diem = next((d.get("ten") for d in cd["diem"] if d.get("ma") == l.diem), "")
 	tinh = {r.name: t for r, t in cc.tinh_nhieu(ds, cd, cc.luc(l.luc))}
+	sot = _con_sot([r.name for r in ds]) if l.loai == "Ra ca" else ""
 	n = 0
 	for u in nhan:
 		ca_u = chia[u]
 		moc, tin = (chinh, l) if chinh in ca_u else (ca_u[-1], _luot_dong_kem(l, ca_u[-1]))
-		tieu_de, than = soan(tin, ca_u, _ten_bp(moc.bo_phan), ten_diem, [tinh[r.name] for r in ca_u])
+		tieu_de, than = soan(tin, ca_u, _ten_bp(moc.bo_phan), ten_diem, [tinh[r.name] for r in ca_u], sot if tin is l else "")
 		if (thong_bao.gui(u, tieu_de, than, "/bang-cham-cong?ca=%s" % moc.name, "chamcong:%s" % l.name, giu_phut=GIU_PHUT) or {}).get("gui"):
 			n += 1
 	return n

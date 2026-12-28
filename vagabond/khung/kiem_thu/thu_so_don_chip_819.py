@@ -84,7 +84,7 @@ function sddViec(r) { return r.nhom === 'gan' ? NUT : null; }
 var SDD_MAU = { gan: { ic: '📦', nen: '#e0f2fe', chu: '#075985', mau: '#0369a1' }, xu: { ic: '⚠️', nen: '#fee2e2', chu: '#991b1b', mau: '#b42318' } };
 function dsNhanGon(s) { return s; }
 var SDD_YC = [];
-""" + _js("00-nen.js", "anhMon") + _js("63-don-dat-truoc.js", "sddYcKhoa", "sddYcTen", "sddYcChip", "sddMonChu", "sddTenDiem", "sddGioGon", "sddLien", "sddMa", "sddChipMa", "sddHangMa", "sddConPhut", "sddDauNham", "sddGonDong", "sddGioCot", "sddRieng", "sddThieuDiem", "sddThieuDiaChi", "sddNhanTt", "sddChipTt", "sddNguoiGiao", "sddNut", "sddThe") + """
+""" + _js("00-nen.js", "anhMon") + _js("12-van-don.js", "vdDauXn") + _js("63-don-dat-truoc.js", "sddYcKhoa", "sddYcTen", "sddYcChip", "sddMonChu", "sddTenDiem", "sddGioGon", "sddLien", "sddMa", "sddChipMa", "sddHangMa", "sddConPhut", "sddDauNham", "sddGonDong", "sddGioCot", "sddRieng", "sddThieuDiem", "sddThieuDiaChi", "sddNhanTt", "sddChipTt", "sddNguoiGiao", "sddNut", "sddThe", "sddTrongO", "sddDemO", "sddViecTra", "sddViecPhu", "sddHaiNut", "sddGoiY") + """
 var kq = { cac_diem: [{ ma: 'TCV', ten: '9TCV' }], nhom: [{ k: 'gan', ten: 'Cần phân công' }, { k: 'xu', ten: 'Cần xử lý' }] };
 var a = sddThe({ khoa: 'chat:1', ma: 'CHT-1', nhan_nguon: 'Chat', gio: '13h - 15h', khach: 'Chị <b>Giả</b>', tt: 'cho_giao', nhom: 'gan', nhan_tt: 'Chờ giao',
   mon: [{ ten: 'Bánh A', sl: 2 }], anh: '/files/banh-a.jpg', loi_chuc: 'Chúc mừng', dia_chi: '1 Đường Giả', diem: 'TCV', thu: 450000 }, kq);

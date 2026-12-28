@@ -278,6 +278,7 @@ def don_phieu_cu(chi=None):
 
 	Chỉ phiếu mang dấu Máy soạn, chưa dòng nào có người duyệt hay lên đơn (kể cả đơn nháp).
 	`chi`: chỉ xét các phiếu này (ca kiểm truyền vào để không đụng phiếu thật)."""
+	from vagabond.gop_dong_mua import con_don
 	from vagabond.viec_tu_dong import loc_may_soan
 
 	bo = []
@@ -287,7 +288,7 @@ def don_phieu_cu(chi=None):
 		d = frappe.get_doc("Material Request", ten, for_update=True)
 		if d.docstatus != 1 or any((r.get("nguoi_duyet_dong") or "").strip() or flt(r.ordered_qty) for r in d.items):
 			continue
-		if frappe.db.exists("Purchase Order Item", {"material_request": ten, "docstatus": ["<", 2]}):
+		if frappe.db.exists("Purchase Order Item", {"material_request": ten, "docstatus": ["<", 2]}) or con_don(ten):
 			continue
 		d.flags.ignore_permissions = True
 		d.cancel()

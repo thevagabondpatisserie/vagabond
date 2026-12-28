@@ -168,6 +168,15 @@ KICH_BAN = (
 		"nhan_ngay": "GỬI KHÁCH CÓ TỪ (ĐIỂM)", "goi_y_ngay": "Đọc số điểm lúc gửi; khách đã dùng bớt điểm xuống dưới mức này thì không gửi.",
 		"nhan_nhac": "KHÔNG GỬI LẠI TRONG (NGÀY)",
 	},
+	# v1147 (anh Việt 28/12/2026): mời khách hạng có quà sinh nhật mà hồ sơ còn thiếu
+	# ngày sinh. Tin chăm sóc, không voucher, cùng luật nhận với Báo điểm: khách trong
+	# Danh sách không quảng cáo thì không gửi. Mỗi khách một tin, không gửi lại.
+	{
+		"ma": "them_ngay_sinh",
+		"ten": "Mời thêm ngày sinh nhận quà",
+		"giai_thich": "Mời khách từ hạng VOYAGER trở lên chưa có ngày sinh thêm ngày sinh vào hồ sơ thành viên để nhận quà sinh nhật theo hạng. Không kèm voucher. Mỗi khách một tin, không gửi lại; khách mới lên hạng mà thiếu ngày sinh thì tự được mời. Khách trong Danh sách không quảng cáo thì không gửi.",
+		"km": 0, "kieu": "", "mau": "", "so_ngay": 0, "nhac_lai": 0, "han": 0, "doi_chung": 0, "tran_tuan": 0,
+	},
 	# v928 (anh Việt 21/12/2026): mời đặt sớm hộp Tết Eau de Mùi. Tin chăm sóc, không
 	# voucher; chỉ khách đã đồng ý nhận tin Zalo, ngoài Danh sách không quảng cáo; mỗi
 	# khách một tin trong mùa Tết (MUA_TET), tự ngừng từ mùng 1. Ô "so_ngay" là số
@@ -205,6 +214,10 @@ DAT_SOM_MUA_TRONG = 365
 # v726: mức điểm mặc định của tin báo điểm khi ô cài đặt hỏng.
 NGUONG_BAO_DIEM = 50000
 # Lý do Bỏ qua của nhóm đối chứng bắt đầu bằng chữ này (báo cáo đếm theo nó).
+# v1147: hạng có quà sinh nhật, cũng là hạng được mời thêm ngày sinh. Khớp ô Hạng
+# khách của chương trình quà sinh nhật; đổi hạng ở chương trình thì đổi cả ở đây.
+HANG_QUA_SINH_NHAT = ("VOYAGER", "VAGABONDER", "AMBASSADOR", "FAMILY")
+
 LY_DO_DOI_CHUNG = "Nhóm đối chứng"
 
 # Dòng chờ quá ngần này giờ thì bỏ: tin cảm ơn tới trễ hai ngày là vô duyên,
@@ -916,6 +929,9 @@ def cau_bat_kich_ban(kb, c):
 		return ("Hệ thống sẽ gửi lời mời đặt sớm hộp Tết, tặng kèm khăn bandana, không kèm voucher, cho " + ai
 			+ ", mỗi khách một tin trong mùa Tết, khách mua gần nhất gửi trước, tự ngừng từ mùng 1 Tết") + duoi \
 			+ " Hết chỗ trong ngày thì khách còn lại gửi các ngày sau."
+	if ma == "them_ngay_sinh":
+		return ("Hệ thống sẽ gửi lời mời thêm ngày sinh, không kèm voucher, cho mọi khách từ hạng VOYAGER trở lên chưa có ngày sinh, "
+			"kể cả khách cũ, mỗi khách một tin") + duoi + " Hết chỗ trong ngày thì khách còn lại gửi các ngày sau."
 	if ma == "nhac_sinh_nhat":
 		return ("Hệ thống sẽ gửi lời nhắc, không kèm voucher, cho khách đã đồng ý nhận tin Zalo, trước sinh nhật %s ngày, mỗi khách một tin mỗi năm"
 			% so_dep(so_nguyen(c.get("so_ngay"), 7))) + duoi
@@ -1627,12 +1643,58 @@ def _gia_tri_dat_som_tet(row, kh):
 		"ma_khach": row.khach}, ""
 
 
+def quet_them_ngay_sinh(hom_nay):
+	"""v1147: khách hạng có quà sinh nhật, chưa có ngày sinh, chưa từng nhận lời mời
+	-> dòng chờ. Mỗi lượt chỉ xếp đủ chỗ còn lại của trần ngày; dòng chờ đã quá hạn
+	không chiếm chỗ và không chặn khách (cùng luật quet_dat_som_tet)."""
+	c = _cau_hinh("them_ngay_sinh") or {}
+	if not int(c.get("bat") or 0):
+		return 0
+	han_cho = _bay_gio() - timedelta(hours=CHO_TOI_DA_GIO)
+	dang_cho = frappe.db.count(DT_TIN, {"kich_ban": "them_ngay_sinh", "trang_thai": TT_CHO, "creation": [">=", han_cho]})
+	con = max(0, so_nguyen(c.get("tran_ngay"), MAC_DINH["tran_ngay"]) - dang_cho)
+	if not con:
+		return 0
+	rows = frappe.db.sql("""select c.name from `tabCustomer` c
+		left join `tabVagabond Ho So CRM` h on h.name = c.name
+		where ifnull(c.disabled, 0) = 0 and c.vgb_sinh_nhat is null
+		and c.vgb_hang in (""" + ", ".join(["%s"] * len(HANG_QUA_SINH_NHAT)) + """)
+		and ifnull(h.khong_quang_cao, 0) = 0 and ifnull(h.la_gop, 0) = 0
+		and (ifnull(h.sdt, '') != '' or ifnull(c.mobile_no, '') != '')
+		and c.name not in (select t.khach from `tabVagabond Tin Zalo Khach` t
+			where t.kich_ban = 'them_ngay_sinh' and t.khach is not null
+			and not (t.trang_thai = %s and t.loi = %s)
+			and not (t.trang_thai = %s and t.creation < %s))
+		order by h.lan_cuoi desc, c.name limit %s""",
+		HANG_QUA_SINH_NHAT + (TT_BO, LY_DO_QUA_HAN, TT_CHO, han_cho, con + 50))
+	n = 0
+	for r in rows:
+		if n >= con:
+			break
+		if not r[0] or _la_khach_gop(r[0]):
+			continue
+		n += 1 if _ghi_cho("them_ngay_sinh", khoa_tin("them_ngay_sinh", r[0], moc=hom_nay), r[0]) else 0
+	return n
+
+
+def _gia_tri_them_ngay_sinh(row, kh):
+	"""v1147: xem lại lúc gửi: khách vừa thêm ngày sinh, vào Danh sách không quảng
+	cáo hay không còn ở hạng có quà thì không gửi."""
+	if kh.get("kqc"):
+		return None, "Khách trong Danh sách không quảng cáo."
+	if kh.get("sinh_nhat"):
+		return None, "Khách đã có ngày sinh trong hồ sơ."
+	if str(kh.get("hang") or "").strip().upper() not in HANG_QUA_SINH_NHAT:
+		return None, "Hạng của khách không có quà sinh nhật."
+	return {"ten_khach": kh["ten"], "hang": kh["hang"], "tong_diem": so_dep(float(kh.get("diem") or 0)), "ma_khach": row.khach}, ""
+
+
 # Kịch bản quét một lần mỗi ngày (theo ngày), theo thứ tự ưu tiên của KICH_BAN.
 QUET_THEO_NGAY = {
 	"nhac_diem": "quet_nhac_diem", "bao_diem": "quet_bao_diem",
 	"sinh_nhat": "quet_sinh_nhat", "nhac_sinh_nhat": "quet_nhac_sinh_nhat", "nhac_dip": "quet_nhac_dip", "don_thu_hai": "quet_don_thu_hai",
 	"quay_lai": "quet_quay_lai", "quay_lai_2": "quet_quay_lai_2", "nhac_han": "quet_nhac_han",
-	"dat_som_tet": "quet_dat_som_tet",
+	"them_ngay_sinh": "quet_them_ngay_sinh", "dat_som_tet": "quet_dat_som_tet",
 }
 
 
@@ -1856,7 +1918,7 @@ def _gui_mot(c, row):
 		gt = {"ten_khach": kh["ten"], "ten_uu_dai": ten_ud, "dieu_kien": dk, "han_dung": ngay_vn(han), "ma_voucher": ma_v}
 	else:
 		gt, loi = {"nhac_diem": _gia_tri_nhac_diem, "hoan_diem": _gia_tri_hoan_diem, "bao_diem": _gia_tri_bao_diem,
-			"nhac_sinh_nhat": _gia_tri_nhac_sinh_nhat, "dat_som_tet": _gia_tri_dat_som_tet}.get(ma_kb, _gia_tri_sau_mua)(row, kh)
+			"nhac_sinh_nhat": _gia_tri_nhac_sinh_nhat, "them_ngay_sinh": _gia_tri_them_ngay_sinh, "dat_som_tet": _gia_tri_dat_som_tet}.get(ma_kb, _gia_tri_sau_mua)(row, kh)
 		if loi:
 			_xong(row.name, TT_BO, loi)
 			return None

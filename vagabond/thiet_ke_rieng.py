@@ -846,13 +846,13 @@ def quet():
 # ------------------------------------------------------------ màn app
 
 
-def _hoa_don_cua(so, khoa=False):
+def _hoa_don_cua(so, khoa=False, cong_ty=None):
 	# custom_pancake_id có khoá duy nhất (khoa_ma_pancake) nên đọc có khoá chỉ khoá đúng một chỉ mục.
 	return frappe.db.get_value(SI, {"custom_pancake_id": "TKR-" + str(so.get("vgb_tkr_ma") or ""),
-		"docstatus": ["<", 2]}, ["name", "docstatus"], as_dict=True, for_update=khoa)
+		"docstatus": ["<", 2], **({"company": cong_ty} if cong_ty is not None else {})}, ["name", "docstatus"], as_dict=True, for_update=khoa)
 
 
-def tom_tat(so_name, khoa=False, anh_tp=None):
+def tom_tat(so_name, khoa=False, anh_tp=None, cong_ty=None):
 	"""Một đơn thiết kế riêng cho màn app và trang khách. Mọi con số tính ở đây.
 
 	khoa=True (Codex #531 vòng 6): dùng NGAY SAU `_khoa_don` ở các cửa quyết
@@ -869,8 +869,8 @@ def tom_tat(so_name, khoa=False, anh_tp=None):
 	tong = flt(so.rounded_total) or flt(so.grand_total)
 	from vagabond.ung_truoc_don import ds_phieu as _ds
 
-	ds_phieu = _ds(so_name, khoa)
-	hd = _hoa_don_cua(so, khoa)
+	ds_phieu = _ds(so_name, khoa, cong_ty=cong_ty) if cong_ty is not None else _ds(so_name, khoa)
+	hd = _hoa_don_cua(so, khoa, cong_ty=cong_ty) if cong_ty is not None else _hoa_don_cua(so, khoa)
 	ma, nhan = trang_thai(tong, ds_phieu, bool(hd and int(hd.docstatus) == 1), int(so.docstatus) == 2)
 	don = json.loads(so.vgb_tkr_du_lieu or "{}")
 	if anh_tp is None:
@@ -890,16 +890,24 @@ def tom_tat(so_name, khoa=False, anh_tp=None):
 
 @frappe.whitelist()
 def ds_don(trang_thai_loc="", tim=""):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("DDT", _kiem_quyen)
+	return _doc_ds_don(trang_thai_loc, tim, cong_ty=_cong_ty_doc_them())
+
+
+def _doc_ds_don(trang_thai_loc="", tim="", cong_ty=None):
 	"""Danh sách đơn đặt trước thiết kế riêng, xếp theo ngày nhận."""
-	_kiem_quyen()
 	tu = str(frappe.utils.add_days(_hom_nay(), -60))
 	# Codex #531 v8: mọi đơn đang mở (kể cả quá hạn trước cửa sổ 60 ngày) cộng
 	# lịch sử trong cửa sổ, cùng một phép với màn Đơn sỉ web.
 	from vagabond.ung_truoc_don import ten_don_man
 
-	ten = ten_don_man("vgb_tkr_ma", TIEN_TO_MA, tu)
+	ten = ten_don_man("vgb_tkr_ma", TIEN_TO_MA, tu, cong_ty=cong_ty) if cong_ty is not None else ten_don_man("vgb_tkr_ma", TIEN_TO_MA, tu)
 	anh_tp = anh_cac_tac_pham(_ban())
-	rows = [tom_tat(t, anh_tp=anh_tp) for t in ten]
+	rows = [tom_tat(t, anh_tp=anh_tp, cong_ty=cong_ty) if cong_ty is not None else tom_tat(t, anh_tp=anh_tp) for t in ten]
+	if cong_ty is not None:
+		for r in rows:
+			_che_ddt(r)
 	dem = {k: 0 for k, _ in TRANG_THAI}
 	for r in rows:
 		dem[r["trang_thai"]] = dem.get(r["trang_thai"], 0) + 1
@@ -916,7 +924,20 @@ def _la_ke_toan():
 
 @frappe.whitelist()
 def xem(name):
-	_kiem_quyen()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("DDT", _kiem_quyen)
+	return _doc_xem(name, cong_ty=_cong_ty_doc_them())
+
+
+def _doc_xem(name, cong_ty=None):
+	if cong_ty is not None:
+		from vagabond.ung_truoc_don import ten_don_man
+		if name not in ten_don_man("vgb_tkr_ma", TIEN_TO_MA, str(frappe.utils.add_days(_hom_nay(), -60)), cong_ty=cong_ty):
+			frappe.throw("Đơn không thuộc phạm vi đang xem.", frappe.PermissionError)
+		r = tom_tat(name, cong_ty=cong_ty)
+		_che_ddt(r)
+		r.update(qr=None, quay=[], la_ke_toan=0, onepay=0)
+		return r
 	t = tom_tat(name)
 	t["qr"] = _qr(t["ma"], t["con_lai"]) if t["con_lai"] > 0 and t["trang_thai"] not in ("da_huy", "da_giao") else None
 	t["quay"] = [{"ma": d["ma"], "ten": d.get("ten_ngan") or d["ten"]} for d in _ds_diem() if d.get("quay")]
@@ -1095,3 +1116,16 @@ def huy(name, ly_do=""):
 		so.cancel()
 	frappe.db.commit()
 	return {"ok": 1, "don": tom_tat(name)}
+
+
+def _cong_ty_doc_them():
+	if set(QUYEN_TKR) & set(frappe.get_roles()):
+		return None
+	from vagabond.ncc import _cong_ty_doc
+	return _cong_ty_doc()
+
+
+def _che_ddt(r):
+	r.update(chi_doc=1, sdt="Đang ẩn. Chỉ Bán hàng và Kế toán xem được.", ghi_chu="", bang_ke=[])
+	for p in r.get("phieu", []):
+		p["gd"] = ""

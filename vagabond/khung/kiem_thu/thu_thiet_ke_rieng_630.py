@@ -479,7 +479,10 @@ def _cua_ngo():
 		else:
 			than = [x for x in f.body if not (isinstance(x, ast.Expr) and isinstance(x.value, ast.Constant) and isinstance(x.value.value, str))]
 			dau = ast.unparse(than[0])
-			dung(f.name + " kiểm vai đầu tiên", "_kiem_quyen()" in dau)
+			if f.name in ("ds_don", "xem"):
+				dung(f.name + " gác ô trước dữ liệu", isinstance(than[0], ast.ImportFrom) and "kiem_doc_o('DDT', _kiem_quyen)" == ast.unparse(than[1]))
+			else:
+				dung(f.name + " kiểm vai đầu tiên", "_kiem_quyen()" in dau)
 
 
 @ca("v630 dat chạy thật: giá gửi xuống phiếu đặt là giá máy chủ; gửi lại cùng mã lần trả đơn cũ")

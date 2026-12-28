@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "module": "Vagabond",
  "name": "Vagabond Hoi Thoai",
- "modified": "2026-12-26 13:00:00.000000",
+ "modified": "2026-12-28 13:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "description": "Hội thoại của khách trên Facebook, Instagram, Zalo OA, WhatsApp (Chat tư vấn khách). Hệ thống ghi từ sự kiện của kênh.",
@@ -37,6 +37,7 @@
  "links": [],
  "field_order": [
   "kenh",
+  "chu_rieng",
   "ten_hien",
   "khach",
   "khong_tu_noi",
@@ -64,6 +65,7 @@
   "khong_nhan",
   "sb_tin",
   "tin_cuoi",
+  "tin_cuoi_kin",
   "tin_cuoi_luc",
   "tin_cuoi_chieu",
   "cb2",
@@ -83,11 +85,20 @@
    "fieldname": "kenh",
    "fieldtype": "Select",
    "label": "Kênh",
-   "options": "facebook\ninstagram\ntiktok\nzalo\nzalo_cn\nwhatsapp",
+   "options": "facebook\ninstagram\ntiktok\nzalo\nzalo_cn\nzalo_rieng\nwhatsapp",
    "reqd": 1,
    "in_list_view": 1,
    "in_standard_filter": 1,
    "read_only": 1
+  },
+  {
+   "fieldname": "chu_rieng",
+   "fieldtype": "Link",
+   "label": "Chủ chat riêng",
+   "options": "User",
+   "description": "Chỉ có ở kênh Zalo riêng: chỉ tài khoản này xem được hội thoại. Ghi lúc tạo, không đổi được.",
+   "read_only": 1,
+   "search_index": 1
   },
   {
    "fieldname": "ten_hien",
@@ -258,6 +269,13 @@
    "fieldname": "tin_cuoi",
    "fieldtype": "Data",
    "label": "Tin cuối",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tin_cuoi_kin",
+   "fieldtype": "Small Text",
+   "label": "Tin cuối của chat riêng (đã mã hoá)",
+   "hidden": 1,
    "read_only": 1
   },
   {

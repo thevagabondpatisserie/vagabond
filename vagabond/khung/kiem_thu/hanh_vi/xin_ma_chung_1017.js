@@ -20,7 +20,7 @@ function moi(loai) {
     return [];
   };
   vm.createContext(g);
-  vm.runInContext(lay('function hcLocDvt') + lay('async function xinMaChung') + lay('async function tonKhoTong') + lay('function tonDong') + lay('async function buildItems'), g);
+  vm.runInContext(lay('function hcLocDvt') + lay('async function xinMaChung') + lay('async function tonKhoTong') + lay('function tonDong') + lay('async function dvmLay') + lay('async function buildItems'), g);
   return g;
 }
 (async () => {

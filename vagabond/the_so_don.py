@@ -172,7 +172,7 @@ def ghi_nhan_the(ma, kq, nguon):
 	gd.update(trang_thai="da_ghi", ma_onepay=kq.get("ma_onepay"), the=kq.get("the"), so_ghi=so, du=du,
 		ghi_luc=str(now_datetime())[:19], nguon=nguon)
 	if so > 0.5:
-		cua_don.sua(ma, than_ghi(o, so))
+		cua_don._thu_ngay(cua_don.sua(ma, than_ghi(o, so)))
 	_luu_nk(ma, nk)
 	if so > 0.5 and con_phai_tra(ma) < 1:
 		cua_don.xong_tien(ma, bao=con >= 1)

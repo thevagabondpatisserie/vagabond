@@ -95,7 +95,7 @@ def _mon_de_gui():
 	from vagabond import dem_nhom, hop_thu_don as hd, hop_thu_khach as hk
 
 	dem = {"Bánh mì": 3, "Bánh kem": 5, None: 1}
-	with um.patch.object(hk, "_kiem", lambda: None), \
+	with um.patch.object(hk, "_kiem", lambda *a, **k: None), \
 			um.patch.object(dem_nhom, "dem_theo", lambda *a, **k: dict(dem)), \
 			um.patch.object(frappe, "get_all", lambda *a, **k: [], create=True), \
 			um.patch.object(hd, "_the_tu_item", lambda rows: []):

@@ -14,7 +14,7 @@ import json
 import frappe
 from frappe.utils import add_days, flt, nowdate
 
-from vagabond import chong_nham, cua_don
+from vagabond import chong_nham, cua_don, hoi_truoc_giao_thuan
 from vagabond import so_don_thuan as t
 
 QUYEN = ("Sales User", "Sales Manager", "System Manager", "VGB - Quản lý cửa hàng",
@@ -71,7 +71,7 @@ def diem_giao_web():
 
 # ---------------------------------------------------------------- đọc nguồn
 
-def _doc_chat(tu, den, ds_diem, pids=None):
+def _doc_chat(tu, den, ds_diem, pids=None, cong_ty=None):
 	"""Đơn đã lên từ Chat tư vấn khách. Ngày nhận nằm trong du_lieu nên đọc các
 	đơn gửi trong 120 ngày qua rồi lọc theo ngày nhận.
 
@@ -85,6 +85,8 @@ def _doc_chat(tu, den, ds_diem, pids=None):
 		loc["modified"] = [">=", _ngay(tu, -120)]
 	else:
 		loc["don_pancake"] = ["in", list(pids)]
+	if cong_ty is not None:
+		loc["name"] = ["in", _ten_chat_doc(cong_ty) or ["__KHONG__"]]
 	ra = []
 	for d in frappe.get_all(DT, filters=loc,
 			fields=["name", "trang_thai", "tong", "ma_don", "don_pancake", "du_lieu", "hoi_thoai", "phieu_dat", "huy_luc"],
@@ -110,7 +112,7 @@ def _doc_chat(tu, den, ds_diem, pids=None):
 			# đúng đường Sửa đơn của Chat tư vấn (sua_don, kiểm khoá lại ở máy chủ). Đơn Pancake sửa trên Pancake.
 			r["sua"] = d.name
 		ra.append(r)
-	return _ap_phieu_dat(ra)
+	return ra if cong_ty is not None else _ap_phieu_dat(ra)
 
 
 def _ap_phieu_dat(ra):
@@ -131,7 +133,7 @@ def _ap_phieu_dat(ra):
 	return ra
 
 
-def _doc_web(tu, den, ds_diem, pids=None):
+def _doc_web(tu, den, ds_diem, pids=None, cong_ty=None):
 	"""Đơn trang đặt bánh (Don Web không phải WEBORDER), theo ngày nhận.
 	pids: như _doc_chat, đọc theo mã Pancake mọi ngày."""
 	from vagabond import thu_ho_quay as thq
@@ -141,6 +143,8 @@ def _doc_web(tu, den, ds_diem, pids=None):
 	ma_diem = {d["ma"] for d in ds_diem}
 	loc = ({"ngay_nhan": ["between", [tu + " 00:00:00", den + " 23:59:59"]]} if pids is None
 		else {"pancake_id": ["in", list(pids)]})
+	if cong_ty is not None:
+		loc["name"] = ["in", thq._ten_don_doc(cong_ty) or ["__KHONG__"]]
 	ra = []
 	for d in frappe.get_all("Vagabond Don Web", filters=loc,
 			fields=["name", "trang_thai", "ho_ten", "dien_thoai", "ngay_nhan", "tu_lay", "thanh_toan", "tien_banh",
@@ -169,14 +173,15 @@ def _doc_web(tu, den, ds_diem, pids=None):
 	return ra
 
 
-def _doc_quay(tu, den):
+def _doc_quay(tu, den, cong_ty=None):
 	"""Đơn web Tại quầy (giao ngay): ngày nhận là ngày đặt; bỏ đơn chưa trả tiền
 	(chưa vào quầy, đúng như màn Đơn giao của quầy)."""
 	from vagabond import don_quay
 
 	ra = []
 	for d in frappe.get_all("Vagabond Don Web", filters={"vgb_kenh": don_quay.KENH,
-			"creation": ["between", [tu + " 00:00:00", den + " 23:59:59"]], "vgb_tt_quay": ["!=", don_quay.TT_CHO_TRA]},
+			"creation": ["between", [tu + " 00:00:00", den + " 23:59:59"]], "vgb_tt_quay": ["!=", don_quay.TT_CHO_TRA],
+			**({"name": ["in", _ten_web_doc(cong_ty) or ["__KHONG__"]]} if cong_ty is not None else {})},
 			fields=["name", "creation", "ho_ten", "dien_thoai", "tu_lay", "tien_banh", "snapshot", "vgb_tt_quay", "vgb_diem"],
 			limit_page_length=0):
 		sn = don_quay._snap(d)
@@ -188,15 +193,16 @@ def _doc_quay(tu, den):
 	return ra
 
 
-def _doc_van_don(tu, den, ds_diem):
+def _doc_van_don(tu, den, ds_diem, cong_ty=None):
 	"""Van Don của khách trong khoảng; vận đơn kho cũ không hiện ở màn của Sales (v1102).
 	Mỗi bản mang sẵn dòng nguồn Pancake để gop_van_don dùng khi không thuộc đơn chat,
 	web nào, và khối vận đơn `vdo` để màn làm việc giao hàng."""
 	from vagabond import van_don
 
-	ds = frappe.get_all("Van Don", filters=van_don.loc_don_khach({"ngay_giao": ["between", [tu, den]]}),
+	ds = frappe.get_all("Van Don", filters=van_don.loc_don_khach({"ngay_giao": ["between", [tu, den]],
+		**({"name": ["in", van_don._ten_van_don_doc(cong_ty) or ["__KHONG__"]]} if cong_ty is not None else {})}),
 		fields=sorted(set(t.O_VAN_DON) | {"khach", "sdt", "ngay_giao", "gio_giao", "tag_gio", "ghi_chu", "pancake_id",
-			"ghi_chu_in", "ban_chup", "don_si"}), limit_page_length=0)
+			"ghi_chu_in", "ban_chup", "don_si"} | set(hoi_truoc_giao_thuan.O_KEM)), limit_page_length=0)
 	mon = {}
 	if ds:
 		for m in frappe.get_all("Van Don Mon", filters={"parent": ["in", [d.name for d in ds]]},
@@ -225,6 +231,9 @@ def _doc_van_don(tu, den, ds_diem):
 def _khoi_vd(d, mon):
 	"""Khối vận đơn kèm hai dấu so với bản chụp: đổi gì sau khi phân công hay in phiếu, hộp đã kiểm chưa."""
 	v = t.khoi_van_don(d)
+	xn = hoi_truoc_giao_thuan.kem_xn(d)
+	if xn:
+		v["xn"] = xn
 	if d.get("ban_chup"):
 		nay = chong_nham.chup(d, mon)
 		doi, hop = chong_nham.doi(d.ban_chup, nay), chong_nham.hop(d.ban_chup, nay)
@@ -261,11 +270,13 @@ def _ngay_van_don(pids):
 	return ra
 
 
-def _doc_tkr(tu, den, ds_diem):
+def _doc_tkr(tu, den, ds_diem, cong_ty=None):
 	from vagabond import thiet_ke_rieng
 
 	ra = []
-	for r in thiet_ke_rieng.ds_don().get("rows") or []:
+	if cong_ty is None:
+		thiet_ke_rieng._kiem_quyen()
+	for r in (thiet_ke_rieng._doc_ds_don(cong_ty=cong_ty) if cong_ty is not None else thiet_ke_rieng._doc_ds_don()).get("rows") or []:
 		if not t.trong_khoang(r.get("ngay"), tu, den):
 			continue
 		tt = t.TT_TKR.get(r.get("trang_thai"), "cho_giao")
@@ -277,13 +288,14 @@ def _doc_tkr(tu, den, ds_diem):
 	return ra
 
 
-def _doc_si(tu, den):
+def _doc_si(tu, den, cong_ty=None):
 	from vagabond import banh_si
 	from vagabond.si_van_don import can_van_don, chua_toi
 
 	ra = []
-	banh_si._kiem_quyen_xem()
-	for r in banh_si._doc_ds_don().get("rows") or []:
+	if cong_ty is None:
+		banh_si._kiem_quyen_xem()
+	for r in (banh_si._doc_ds_don(cong_ty=cong_ty, chi_doc=True) if cong_ty is not None else banh_si._doc_ds_don()).get("rows") or []:
 		# v770: đơn sỉ xếp theo ngày đang hẹn (ngày chốt, hoặc ngày khách muốn khi
 		# chưa chốt) và ghi rõ trạng thái lịch khi chưa chốt.
 		ngay = r.get("ngay_hen") or r.get("ngay")
@@ -354,11 +366,16 @@ def _bo_thu_quay(rows):
 
 @frappe.whitelist()
 def danh_sach(tu=None, den=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("QLDT", _kiem_quyen)
+	return _doc_danh_sach(tu, den, cong_ty=_cong_ty_doc_them())
+
+
+def _doc_danh_sach(tu=None, den=None, cong_ty=None):
 	"""Mọi đơn có ngày nhận trong khoảng, mọi nguồn, kèm điểm bán đã suy ra.
 	Lọc điểm, nguồn, trạng thái, ngày làm ở màn (đếm chip khớp số dòng)."""
 	from frappe.utils import now_datetime
 
-	_kiem_quyen()
 	hom_nay = nowdate()
 	gio_nay = now_datetime()
 	phut_nay = gio_nay.hour * 60 + gio_nay.minute
@@ -366,40 +383,59 @@ def danh_sach(tu=None, den=None):
 	ds_diem = _ds_diem()
 	an = []
 	goc = []
-	goc += _thu("chat", lambda: _doc_chat(tu, den, ds_diem), an)
-	goc += _thu("web", lambda: _doc_web(tu, den, ds_diem), an)
-	vd = _thu("pancake", lambda: _doc_van_don(tu, den, ds_diem), an)
-	# Ngày nhận hiện hành là ngày trên Van Don (Sales dời lịch ở Pancake). Đơn
-	# chat, web có ngày gốc ngoài khoảng mà Van Don đã dời vào khoảng: đọc theo
-	# mã Pancake. Rồi chốt ngày một lần, trước khi lọc khoảng và gộp.
-	da_doc = {str(r.get("pancake_id")) for r in goc if r.get("pancake_id")}
-	le = sorted({str(v.get("pancake_id")) for v in vd if v.get("pancake_id")} - da_doc)
-	if le:
-		goc += _thu("chat", lambda: _doc_chat(tu, den, ds_diem, pids=le), an)
-		goc += _thu("web", lambda: _doc_web(tu, den, ds_diem, pids=le), an)
-	ma_pc = sorted({str(r.get("pancake_id")) for r in goc if r.get("pancake_id")})
-	ngay_vd = _thu("pancake", lambda: _ngay_van_don(ma_pc), an) or {}
-	goc = t.chot_ngay(goc, ngay_vd, tu, den)
-	vd_si = [v for v in vd if v.get("don_si")]
-	rows = t.gop_van_don(_bo_thu_quay(goc), [v for v in vd if not v.get("don_si")])
-	rows += _thu("quay", lambda: _doc_quay(tu, den), an)
-	if _co_quyen(_quyen_tkr()):
-		rows += _thu("dat_truoc", lambda: _doc_tkr(tu, den, ds_diem), an)
-	rows += t.gop_si(_thu("si", lambda: _doc_si(tu, den), an) if _co_quyen(_quyen_si()) else [], vd_si)
+	if cong_ty is not None:
+		goc += _doc_chat(tu, den, ds_diem, cong_ty=cong_ty)
+		goc += _doc_web(tu, den, ds_diem, cong_ty=cong_ty)
+		vd = _doc_van_don(tu, den, ds_diem, cong_ty=cong_ty)
+		rows = t.gop_van_don(goc, [v for v in vd if not v.get("don_si")])
+		rows += _doc_quay(tu, den, cong_ty=cong_ty)
+		rows += _doc_tkr(tu, den, ds_diem, cong_ty=cong_ty)
+		rows += t.gop_si(_doc_si(tu, den, cong_ty=cong_ty), [v for v in vd if v.get("don_si")])
+	else:
+		goc += _thu("chat", lambda: _doc_chat(tu, den, ds_diem), an)
+		goc += _thu("web", lambda: _doc_web(tu, den, ds_diem), an)
+		vd = _thu("pancake", lambda: _doc_van_don(tu, den, ds_diem), an)
+		# Ngày nhận hiện hành là ngày trên Van Don (Sales dời lịch ở Pancake). Đơn
+		# chat, web có ngày gốc ngoài khoảng mà Van Don đã dời vào khoảng: đọc theo
+		# mã Pancake. Rồi chốt ngày một lần, trước khi lọc khoảng và gộp.
+		da_doc = {str(r.get("pancake_id")) for r in goc if r.get("pancake_id")}
+		le = sorted({str(v.get("pancake_id")) for v in vd if v.get("pancake_id")} - da_doc)
+		if le:
+			goc += _thu("chat", lambda: _doc_chat(tu, den, ds_diem, pids=le), an)
+			goc += _thu("web", lambda: _doc_web(tu, den, ds_diem, pids=le), an)
+		ma_pc = sorted({str(r.get("pancake_id")) for r in goc if r.get("pancake_id")})
+		ngay_vd = _thu("pancake", lambda: _ngay_van_don(ma_pc), an) or {}
+		goc = t.chot_ngay(goc, ngay_vd, tu, den)
+		vd_si = [v for v in vd if v.get("don_si")]
+		rows = t.gop_van_don(_bo_thu_quay(goc), [v for v in vd if not v.get("don_si")])
+		rows += _thu("quay", lambda: _doc_quay(tu, den), an)
+		if _co_quyen(_quyen_tkr()):
+			rows += _thu("dat_truoc", lambda: _doc_tkr(tu, den, ds_diem), an)
+		rows += t.gop_si(_thu("si", lambda: _doc_si(tu, den), an) if _co_quyen(_quyen_si()) else [], vd_si)
 	rows = [t.chot_thu(r) for r in rows]
 	for r in rows:
 		r["tre"] = 1 if t.tre_giao(r, hom_nay) else 0
 		r["nhom"] = t.nhom_viec(r)
+		r["o"] = t.cac_o(r)
 		gap = chong_nham.con_phut(r, hom_nay, phut_nay)
 		if gap is not None:
 			r["con_phut"] = gap
+		doi = chong_nham.con_phut_tra(r, hom_nay, phut_nay)
+		if doi is not None:
+			r["con_phut_tra"] = doi
 		# Đơn đã xong, đã huỷ thì thay đổi không còn ai phải báo.
 		if r["nhom"] in ("xong", "huy") and r.get("vdo"):
 			r["vdo"].pop("doi", None)
 	chong_nham.dau_khach(rows)
+	from vagabond import goi_y_giao, van_don
+
+	if van_don._la_sales():
+		# Gợi ý hỏng thì bảng phân công vẫn đủ như cũ, chỉ ghi Error Log.
+		_thu("gợi ý người giao", lambda: goi_y_giao.gan(rows, hom_nay, phut_nay), [])
 	_ten_sales(rows)
-	don_ve_erp = _gan_erp(rows)
-	_gan_ma_nguon(rows)
+	don_ve_erp = 0 if cong_ty is not None else _gan_erp(rows)
+	if cong_ty is None:
+		_gan_ma_nguon(rows)
 	from vagabond.don_ve_erp import mon_bep_lam
 
 	bep = _thu("mon", lambda: mon_bep_lam([m.get("ma") for r in rows for m in r["mon"]]), []) or {}
@@ -412,7 +448,8 @@ def danh_sach(tu=None, den=None):
 		# v1084: bảng xem đơn vẽ ảnh từng món (bánh, dĩa, nĩa, mua thêm), không chỉ ảnh đầu dòng.
 		for m in r["mon"]:
 			m["anh"] = anh.get(m.get("ma")) or ""
-	_gan_tra_lai(rows)
+	if cong_ty is None:
+		_gan_tra_lai(rows)
 	from vagabond import diem_ban
 
 	cua_toi = diem_ban.diem_cua_nguoi(diem_ban.ds(), frappe.session.user)
@@ -421,7 +458,11 @@ def danh_sach(tu=None, den=None):
 	for r in rows:
 		if cua_don.la_ma(r.get("pancake_id")):
 			r["don_erp"] = r["pancake_id"]
+	if cong_ty is not None:
+		for r in rows:
+			_che_don(r)
 	return {
+		**({"chi_doc": 1} if cong_ty is not None else {}),
 		"len_don": 1 if cua_don.bat() and don_erp._duoc_ghi() else 0, "don_ve_erp": don_ve_erp, "rows": t.sap_xep(rows), "tu": tu, "den": den, "hom_nay": hom_nay,
 		"cac_diem": [{"ma": d["ma"], "ten": d.get("ten_ngan") or d.get("ngan") or d["ten"]} for d in ds_diem],
 		"diem_cua_toi": cua_toi[0] if cua_toi else "",
@@ -542,3 +583,31 @@ def dong_bo_xa():
 			if "Lock" in type(e).__name__:
 				return
 			frappe.log_error(frappe.get_traceback(), "so_don: kéo đơn xa %s - %s" % (tu, den))
+
+
+def _cong_ty_doc_them():
+	if _co_quyen(QUYEN):
+		return None
+	from vagabond.ncc import _cong_ty_doc
+	return _cong_ty_doc()
+
+
+def _ten_web_doc(cong_ty):
+	from vagabond.thu_ho_quay import _ten_don_doc
+	return _ten_don_doc(cong_ty)
+
+
+def _che_don(r):
+	"""DTO của sổ đơn: bỏ dữ liệu liên hệ và mọi đường chuyển sang thao tác."""
+	r.update(chi_doc=1, sdt="Đang ẩn. Chỉ Bán hàng và Kế toán xem được.", dia_chi="", ghi_chu="", loi_chuc="")
+	for k in ("vdo", "sua", "don_erp", "phan_cong", "tra_lai", "hoi_thoai", "qr", "link", "sdt4", "cung_so", "trung_ten", "sales"):
+		r.pop(k, None)
+
+
+def _ten_chat_doc(cong_ty):
+	return [r[0] for r in frappe.db.sql("""select d.name from `tabVagabond Don Hop Thu` d
+		where exists (select 1 from `tabSales Order` o where o.name=d.phieu_dat and o.company=%s)
+		and not exists (select 1 from `tabSales Invoice Item` i join `tabSales Invoice` s on s.name=i.parent
+		where i.sales_order=d.phieu_dat and ifnull(s.company,'')!=%s)
+		and not exists (select 1 from `tabSales Invoice` s where ifnull(d.don_pancake,'')!=''
+		and s.custom_pancake_id=d.don_pancake and ifnull(s.company,'')!=%s)""", (cong_ty, cong_ty, cong_ty))]

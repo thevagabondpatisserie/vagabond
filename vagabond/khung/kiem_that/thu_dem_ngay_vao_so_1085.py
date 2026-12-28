@@ -87,6 +87,18 @@ def _vao_so_ngay():
 	time.sleep(1.2)
 	dung("người bếp không có quyền lập phiếu điều chỉnh", not frappe.has_permission("Stock Reconciliation", "create", user=_nguoi_bep()))
 	p = _phieu_dem(kho, [(thieu, 90, 1), (thua, 130, 1), (het, 0, 1), (chua, 0, 0)])
+	# v1146: còn món chưa nhập số thì chưa chốt được, vì chốt phiếu là được Ra ca.
+	try:
+		_chot(p.name)
+		dung("thiếu một món phải bị chặn", False)
+	except frappe.ValidationError as e:
+		frappe.clear_messages()
+		dung("nói số món còn thiếu: %s" % e, "Còn 1 món chưa nhập số" in str(e))
+	p.reload()
+	la("chưa chốt, tồn chưa đổi", (p.trang_thai, _ton(thieu, kho)), ("Đang kiểm", 100))
+	p.items[3].so_luong, p.items[3].da_dem = 100, 1
+	with patch.object(kiem_ke, "la_kho_bep_dem", lambda t: True):
+		p.save(ignore_permissions=True)
 	kq = khong_nem("chốt phiếu", lambda: _chot(p.name))
 	if not kq or not kq.get("name"):
 		dung("vào sổ được: %s" % kq, False)
@@ -96,7 +108,7 @@ def _vao_so_ngay():
 	la("vào sổ luôn", (kq.get("da_ghi"), kq.get("ly_do")), (1, None))
 	p.reload()
 	la("phiếu đã ghi sổ, nối phiếu điều chỉnh", (p.trang_thai, p.stock_reconciliation), ("Đã ghi sổ", kq.get("name")))
-	la("tồn theo số đếm, món chưa đếm giữ nguyên", [_ton(m, kho) for m in (thieu, thua, het, chua)], [90, 130, 0, 100])
+	la("tồn theo số đếm, món khớp sổ giữ nguyên", [_ton(m, kho) for m in (thieu, thua, het, chua)], [90, 130, 0, 100])
 	la("đơn giá không bị kéo lệch", [flt(frappe.db.get_value("Bin", {"item_code": m, "warehouse": kho}, "valuation_rate")) for m in (thieu, thua)], [400, 200])
 	# Thiếu 10 x 400 + hết 100 x 100 - thừa 30 x 200 = thiếu ròng 8.000 đ
 	tk = _tk_thu()

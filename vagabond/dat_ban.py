@@ -509,7 +509,12 @@ def _co_so(d):
 @frappe.whitelist()
 def ds_dat_ban(khoang='7_ngay'):
     """Đặt bàn theo chip ngày, kèm số đếm của từng chip để vẽ hàng chip."""
-    _kiem_quyen()
+    from vagabond.quyen_vao import kiem_doc_o
+    kiem_doc_o("DATBAN", _kiem_quyen)
+    return _doc_ds_dat_ban(khoang, chi_doc=not bool(set(QUYEN_DAT_BAN) & set(frappe.get_roles())))
+
+
+def _doc_ds_dat_ban(khoang='7_ngay', chi_doc=False):
     if khoang not in KHOANG:
         khoang = '7_ngay'
     hom_nay = datetime.strptime(str(frappe.utils.nowdate()), '%Y-%m-%d').date()
@@ -525,6 +530,8 @@ def ds_dat_ban(khoang='7_ngay'):
         r['ten_co_so'] = ten[r.co_so]
         r['ngay'] = str(r.ngay)
         r['xu_ly_luc'] = str(r.xu_ly_luc or '')
+        if chi_doc:
+            r.update(chi_doc=1, sdt='Đang ẩn. Chỉ Quầy và Bán hàng xem được.', email='Đang ẩn. Chỉ Quầy và Bán hàng xem được.', ghi_chu='', banh_kem_theo='', xu_ly_boi='', ly_do_huy='', thu_khach='')
     if khoang == 'da_qua':
         rows.reverse()
     dem = {}

@@ -9,6 +9,7 @@ Luật:
   - Chưa khai mã mẫu ở Cài đặt (`zns_template_giao_web`) là không gửi.
   - Lúc nào gửi: đúng phép của khung chat (tin_tu_dong_thuan.tin_giao_can_gui), đọc trạng thái Vận đơn, không chờ ai
     bấm nút. Zalo không nhận tin mẫu từ 22h tới 6h.
+  - Đơn khách lên từ form mà Sales chưa bấm Xác nhận đơn (`vgb_cho_xn`) thì chưa gửi.
   - Chỉ gửi số NGƯỜI ĐẶT. Bánh tặng thì người nhận không biết trước.
   - Một đơn một tin, trạng thái ghi trên Vagabond Don Web (`vgb_zgh`). "Đang gửi" ghi trước khi gọi Zalo; lượt chết
     giữa chừng thì KHÔNG gửi lại vì không biết Zalo đã gửi chưa.
@@ -20,6 +21,7 @@ Luật:
 import json
 
 from vagabond import tin_tu_dong_thuan as T
+from vagabond.thanh_toan_web_thuan import CHO_XN
 from vagabond.tin_xac_nhan_don import DT, TT, TT_BO, TT_DANG, TT_GUI, TT_LOI, cat, treo, trong_gio
 
 O_MAU = "zns_template_giao_web"
@@ -93,7 +95,7 @@ def tin_chat(vd, bay_gio):
 	"huy" đơn chat đã huỷ hay còn Tạm, "da_gui" đã tới khách, "chua_ro" không biết. Gọi SAU khi khoá Vận đơn."""
 	import frappe
 
-	from vagabond import hop_thu_don, hop_thu_khach as hop_thu, tin_tu_dong
+	from vagabond import chat_rieng, hop_thu_don, hop_thu_khach as hop_thu, tin_tu_dong
 
 	d = tin_tu_dong.don_cua_van_don(vd)
 	if not d:
@@ -118,8 +120,8 @@ def tin_chat(vd, bay_gio):
 	if co:
 		return ""  # kênh từ chối (Lỗi) hay bị chặn trước lúc gửi (dòng Nội bộ): lưới chat không tự gửi lại
 	kenh = frappe.db.get_value(hop_thu.DT_HT, d.hoi_thoai, "ma_khach_kenh")
-	if kenh is None or hop_thu.P.la_nhom(kenh):
-		return ""  # hội thoại không còn, hay nhóm chat: máy không tự gửi vào đó
+	if kenh is None or hop_thu.P.la_nhom(kenh) or chat_rieng.chu_cua(d.hoi_thoai) is not None:
+		return ""  # hội thoại không còn, nhóm chat, hay Zalo riêng (v1144): máy không tự gửi vào đó
 	return "cho"
 
 
@@ -152,9 +154,12 @@ def gui(ten, ten_vd, mau, tham_so):
 	frappe.db.commit()  # đọc sau khoá không dùng ảnh chụp cũ của giao dịch
 	v = frappe.db.get_value("Van Don", ten_vd, O_VD, as_dict=True, for_update=True)
 	d = frappe.db.get_value(DT, ten, ["name", "trang_thai", "tu_lay", "ho_ten", "dien_thoai", "snapshot", "pancake_id",
-		"pancake_display_id", O_TT], as_dict=True, for_update=True)
+		"pancake_display_id", "vgb_cho_xn", O_TT], as_dict=True, for_update=True)
 	if not d or d.get(O_TT) or d.trang_thai not in DON_CON or d.tu_lay:
 		frappe.db.rollback()
+		return "khong_cho"
+	if d.get("vgb_cho_xn") == CHO_XN:
+		frappe.db.rollback()  # Sales chưa xác nhận: để trống cho nhịp sau. Không dựa vào đơn chat vì có lúc chưa ghi được (Codex #1141)
 		return "khong_cho"
 	if not v or v.pancake_id != d.pancake_id or not can_gui(v, _bay_gio()):
 		frappe.db.rollback()

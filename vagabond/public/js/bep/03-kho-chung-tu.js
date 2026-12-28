@@ -1046,7 +1046,7 @@ async function scrMRList(T) {
     b2.onclick = function (e) {
       var c = e.target.closest('[data-s]'); if (c) { mrFilter.status = c.dataset.s; return drawList(); }
       var cb = e.target.closest('[data-bp]'); if (cb) { mrFilter.bep = cb.dataset.bp; return drawList(); }
-      var ev = e.target.closest('[data-evxem]'); if (ev) { var n = ev.getAttribute('data-evxem'); return go(function () { return scrEvXem(n); }); }
+      var ev = e.target.closest('[data-evxem]'); if (ev) { var n = ev.getAttribute('data-evxem'); return go(function () { return scrEvXem(n, qvCo('EVT', true) ? 'EVT' : 'EVSAP'); }); }
       var r = e.target.closest('[data-n]'); if (r) go(function () { return scrMRView(r.dataset.n, T); });
     };
   }
@@ -1057,7 +1057,7 @@ async function scrMRList(T) {
    thì danh sách phiếu vẫn lên như cũ. */
 async function mrEvent() {
   var kq;
-  try { kq = await api('vagabond.don_event.danh_sach', {}); } catch (e) { return []; }
+  try { kq = await api('vagabond.don_event.danh_sach_chon', {}); } catch (e) { return []; }
   return mrEventCon(kq && kq.rows, kq && kq.hom_nay);
 }
 /* THUẦN. */

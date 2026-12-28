@@ -86,6 +86,24 @@ def _bang(chuoi):
 	return v if isinstance(v, dict) else {}
 
 
+def he_so_gom(dong_thue, bang_mon):
+	"""THUẦN: giá trước thuế của một món nhân với số này ra giá để gõ vào đơn.
+
+	1.0 khi đơn cộng thuế ngoài giá. Đơn có thuế đã gồm trong giá thì 1 + mức thuế của chính món đó, đọc
+	từ dòng thuế và bảng mức riêng (item_tax_rate) như lõi tính. None khi thuế gồm trong giá mà tính chồng
+	lên dòng trước: không quy đổi chắc được thì nơi gọi không tự điền giá."""
+	bang, muc = _bang(bang_mon), 0.0
+	for t in dong_thue or []:
+		if not cint(t.get("included_in_print_rate")):
+			continue
+		if t.get("charge_type") != "On Net Total":
+			return None
+		m = bang.get(t.get("account_head"))
+		m = float((t.get("rate") if m is None else m) or 0)
+		muc += -m if t.get("add_deduct_tax") == "Deduct" else m
+	return 1 + muc / 100
+
+
 def _nguon_thue(cong_ty):
 	"""{mức: tên mẫu}, tài khoản thuế đầu vào của công ty, đọc từ các mẫu thuế mua đang dùng."""
 	dong = frappe.db.sql("""select m.name, t.rate, t.account_head from `tabPurchase Taxes and Charges Template` m

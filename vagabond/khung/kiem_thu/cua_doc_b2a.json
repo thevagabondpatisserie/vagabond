@@ -393,8 +393,8 @@
         "vagabond.khuyen_mai.bat_tat_combo",
         "vagabond.khuyen_mai.bat_tat_ctkm",
         "vagabond.khuyen_mai.danh_muc",
-        "vagabond.khuyen_mai.ds_combo",
-        "vagabond.khuyen_mai.ds_ctkm",
+        "vagabond.khuyen_mai.ds_combo_km",
+        "vagabond.khuyen_mai.ds_ctkm_km",
         "vagabond.khuyen_mai.ds_lo",
         "vagabond.khuyen_mai.ds_ma_cua_lo",
         "vagabond.khuyen_mai.gui_lai_lo",
@@ -930,14 +930,6 @@
       "loai": "doc_chung",
       "ly_do": "Chuyển sang màn KM từ kịch bản Zalo; giữ cửa KM, không gắn CRMZL lên khuyến mãi dùng Quầy/web."
     },
-    "vagabond.khuyen_mai.ds_combo": {
-      "loai": "doc_chung",
-      "ly_do": "Chuyển sang màn KM từ kịch bản Zalo; giữ cửa KM, không gắn CRMZL lên khuyến mãi dùng Quầy/web."
-    },
-    "vagabond.khuyen_mai.ds_ctkm": {
-      "loai": "doc_chung",
-      "ly_do": "Chuyển sang màn KM từ kịch bản Zalo; giữ cửa KM, không gắn CRMZL lên khuyến mãi dùng Quầy/web."
-    },
     "vagabond.khuyen_mai.ds_lo": {
       "loai": "doc_chung",
       "ly_do": "Chuyển sang màn KM từ kịch bản Zalo; giữ cửa KM, không gắn CRMZL lên khuyến mãi dùng Quầy/web."
@@ -1120,6 +1112,14 @@
       "loai": "cua",
       "ham_gac": "kiem_doc_o",
       "ly_do": "Cửa đọc cố định KH, chặn trước dữ liệu; người thêm ô chỉ đọc trong phạm vi."
+    },
+    "vagabond.khuyen_mai.ds_combo_km": {
+      "loai": "cua",
+      "ly_do": "Cửa quản lý KM riêng; đường Quầy và web dùng cửa vai cũ, không bị thu theo ô quản lý."
+    },
+    "vagabond.khuyen_mai.ds_ctkm_km": {
+      "loai": "cua",
+      "ly_do": "Cửa quản lý KM riêng; đường Quầy và web dùng cửa vai cũ, không bị thu theo ô quản lý."
     }
   },
   "ranh_gioi": {

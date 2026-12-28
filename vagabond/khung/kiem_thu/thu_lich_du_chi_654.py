@@ -546,8 +546,10 @@ def _dot_an_so_du():
 	doc = Doi(name="DC-26-11-20", ngay_dot=D(2026, 11, 20), trang_thai="Nhap", tong_de_nghi=0, tong_tra=0, tong_gia_han=0,
 		so_du_mb=500 * TR, nguoi_lap="", fin_boi="", gd_boi="", fin_luc="", gd_luc="", ly_do_tra_lai="", dong=[])
 	fr = __import__("frappe")
-	for xem, mong in ((True, (float(500 * TR), 0)), (False, (None, 1))):
-		with um.patch.object(du_chi, "_xem_so_du", lambda: xem), um.patch.object(du_chi, "so_ngay_no_cua", lambda *a: {}), \
+	# v1149: đợt còn hiệu lực hiện số dư HIỆN TẠI của mục Tài chính, không lấy số lưu lúc soạn.
+	song = {"so_tien": 300 * TR, "da_biet": 300 * TR, "thieu": []}
+	for xem, mong in ((True, (float(300 * TR), 0)), (False, (None, 1))):
+		with um.patch.object(l, "so_du_kha_dung", lambda: song), um.patch.object(du_chi, "_xem_so_du", lambda: xem), um.patch.object(du_chi, "so_ngay_no_cua", lambda *a: {}), \
 				um.patch.object(fr, "get_roles", lambda *a: ["Purchase User"], create=True), um.patch.object(ho_so_tt, "VAI_LAP", {"Purchase User"}):
 			r = du_chi._cho_man(doc)
 		la("người %s xem Tài chính: số dư đợt" % ("được" if xem else "không được"), (r["so_du"], r["an_so_du"]), mong)

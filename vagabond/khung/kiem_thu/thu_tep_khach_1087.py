@@ -218,7 +218,7 @@ def _cua():
 	yc = types.SimpleNamespace(files={"tep": types.SimpleNamespace(stream=io.BytesIO(PDF), filename="a.pdf")})
 	from vagabond import gop_kenh
 
-	def chay(kq, kiem=lambda: thu_tu.append("kiem")):
+	def chay(kq, kiem=lambda *a: thu_tu.append("kiem")):
 		del thu_tu[:]
 		with um.patch.object(H, "_kiem", kiem), um.patch.object(frappe, "request", yc, create=True), um.patch.object(frappe, "throw", _nem), \
 				um.patch.object(frappe, "session", Doi(user="s@vi-du.test"), create=True), um.patch.object(K, "gui_tep", lambda *a: thu_tu.append("gui") or kq), \
@@ -231,7 +231,7 @@ def _cua():
 	chay({"ok": 1})
 	la("đúng thứ tự", thu_tu, ["kiem", "gui", "tra_loi"])
 	la("từ chối", (chay({"ok": 0, "loi": "Kênh bận"}), thu_tu), ("Kênh bận", ["kiem", "gui"]))
-	la("không có quyền", (chay({"ok": 1}, lambda: _nem("quyền")), thu_tu), ("quyền", []))
+	la("không có quyền", (chay({"ok": 1}, lambda *a: _nem("quyền")), thu_tu), ("quyền", []))
 
 
 @ca("v1093 màn thật: chọn tệp thấy trước, gửi đúng thứ tự, lỗi giữ khoá, tệp quá 30 ngày có câu báo")

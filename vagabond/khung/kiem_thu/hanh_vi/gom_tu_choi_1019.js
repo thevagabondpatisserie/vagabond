@@ -7,7 +7,7 @@ const lay = t => { const i = MA.indexOf(t); assert(i >= 0, 'thiếu ' + t); retu
 const M = () => ({ ma: 'BO', ten: 'Bơ <giả>', dvt: 'Gram', xin: 3000, ton: 5000, cho_ve: 200, phieu: [{ phieu: 'P1', dong: 'r1', xin: 1000, bo_phan: 'Bếp' }, { phieu: 'P2', dong: 'r2', xin: 2000, may: 1 }] });
 function moi(chon, go) {
   const ghi = { api: [], hoi: [], ve: 0, toast: [] };
-  const g = { console, JSON, Math, Number, String, Object, ghi, GM: { d: 1, sua: { BO: 5 }, hang: { BO: 1 }, dan: { BO: 1 }, du: {} }, gmTimMon: ma => ma === 'BO' ? M() : null,
+  const g = { console, JSON, Math, Number, String, Object, ghi, GM: { d: 1, sua: { BO: 5 }, hang: { BO: 1 }, dan: { BO: 1 }, dvm: { BO: 1 }, du: {} }, gmTimMon: ma => ma === 'BO' ? M() : null,
     h: s => String(s).replace(/</g, '&lt;'), kl: (v, d) => v + ' ' + d, num: String, money: String, busy: () => 0, toast: t => ghi.toast.push(t), errMsg: e => e.message,
     scrGomMua: async () => { ghi.ve++; }, gmNutDu: (k, t) => '[' + k + ':' + t + ']', promptSheet: async () => go,
     hoiChon: async (t, m, ds) => { ghi.hoi.push(m); ghi.k = Array.from(ds, x => x.k); return chon; }, api: async (f, a) => { if (go === 'HONG') throw new Error('vừa chốt'); ghi.api.push([f, a.ma, a.ly_do, a.dong]); ghi.cho = JSON.parse(a.cho); } };

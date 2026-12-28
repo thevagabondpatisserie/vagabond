@@ -158,6 +158,7 @@ def du_lieu_apptt(mod):
             '_truong_hddt_pi': lambda: [], '_ten_nguoi': lambda x: '',
             '_hd_sau_cho_man': lambda d, **kw: [], '_phu_hd_sau': lambda d: {},
             '_unc_cho_man': lambda name: [],
+            '_nguon_chi_cho_man': lambda d: {'ma': 'TK-CTY-GIA', 'so_tk': 'STK-CTY-GIA'},
         }))
         yield calls
 
@@ -171,6 +172,7 @@ def apptt_cua():
     with _world(['APPTT'], scope=['APPTT']), du_lieu_apptt(mod):
         got = mod.chi_tiet_apptt('APP-THU-A')
         assert got['ho_so']['stk_nhan'] == '' and got['dong'][0]['so_tien'] == 100
+        assert got['ho_so']['nguon_chi'] is None and 'STK-CTY-GIA' not in str(got)
         assert not any(got['quyen'].values())
         for fn, args in ((ho_so_tt.duyet, ('APP-THU-A', 'fin')),
                          (ho_so_tt.danh_dau_da_tra, ('APP-THU-A',)),

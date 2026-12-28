@@ -22,6 +22,7 @@ from frappe.utils import add_days, cint, flt, get_datetime, now_datetime, nowdat
 
 from vagabond import chong_nham
 from vagabond import gia_pancake
+from vagabond import hoi_truoc_giao_thuan
 from vagabond import nhat_ky_dong_bo as nhat_ky
 from vagabond.kiem_banh import BO_QUA_TT, _keo_don, _khoang_unix
 from vagabond import pickup
@@ -380,6 +381,8 @@ def _tu_pancake(o):
 	return {
 		"khach": (o.get("bill_full_name") or sa.get("full_name") or "").strip(),
 		"sdt": (o.get("bill_phone_number") or sa.get("phone_number") or "").strip(),
+		# Số người đặt đúng như đơn gốc, trống là đơn không ghi. Ô sdt ở trên có lúc là số người nhận.
+		"sdt_dat": (o.get("bill_phone_number") or "").strip(),
 		"nguoi_nhan": (sa.get("full_name") or "").strip(),
 		"sdt_nhan": (sa.get("phone_number") or "").strip(),
 		"tag_gio": gio,
@@ -702,8 +705,9 @@ def _theo_ngay_giao(o, cu, pid):
 		raise
 
 
-def _theo_don_huy(o):
+def _theo_don_huy(o, ly_do=None):
 	"""Pancake bao don da huy hoac da xoa thi van don ben minh phai biet.
+	ly_do (v1149): lý do Sales chọn khi huỷ đơn trong app, ghi lên vận đơn.
 
 	Khong dung "xoa" bao gio, chi chuyen trang thai va ghi vet - QT-20.
 	"""
@@ -728,7 +732,7 @@ def _theo_don_huy(o):
 			frappe.db.set_value(
 				"Van Don", cu.name,
 				{"trang_thai": "Huỷ", "chuyen": "", "thu_tu": 0,
-				 "ly_do_loi": "Pancake bao don da huy"},
+				 "ly_do_loi": "Đơn đã huỷ: %s" % str(ly_do).strip()[:100] if ly_do else "Pancake bao don da huy"},
 				update_modified=False,
 			)
 			nhat_ky.ghi(
@@ -760,7 +764,7 @@ def _o_tien(o):
 def _giu_truong_thieu(o, moi, co_si):
 	"""Thiếu khoá trong phản hồi khác với giá trị rỗng do khách xoá."""
 	sa = o.get("shipping_address") or {}
-	nguon = {"khach": "bill_full_name", "sdt": "bill_phone_number",
+	nguon = {"khach": "bill_full_name", "sdt": "bill_phone_number", "sdt_dat": "bill_phone_number",
 		"ghi_chu": "note", "ghi_chu_in": "note_print", "gio_giao": "estimate_delivery_date"}
 	for dich, goc in nguon.items():
 		if goc not in o:
@@ -1045,6 +1049,22 @@ def _thu_cap_nhat(o, si, thu, web, dang_ghi):
 	return con if con is None or all(_o_tien(o)) else min(con, flt(dang_ghi))
 
 
+def cap_nhat_thu(o):
+	"""v1162: số tiền trên đơn vừa đổi thì số phải thu khi giao đổi NGAY trong cùng giao dịch, không chờ nhịp đồng bộ: chờ thì
+	nhân viên giao hàng còn thấy số cũ và thu khách lần hai; bấm Đã giao trước nhịp đó thì số cũ nằm lại luôn (QA #1154).
+	Đẩy cả mốc sửa: ai đang cầm bản vận đơn cũ mà lưu thì bị báo tải lại, không ghi đè số mới."""
+	pid = str(o.get("id") or "")
+	v = frappe.db.get_value("Van Don", {"pancake_id": pid, "trang_thai": ["not in", ["Đã giao", "Huỷ"]]}, ["name", "tien_thu_ho"], as_dict=True, for_update=True) if pid else None
+	if not v:
+		return
+	si = frappe.db.get_value("Sales Invoice", {"custom_pancake_id": pid, "docstatus": ["<", 2]}, COT_HOA_DON_THU, as_dict=True)
+	con = _thu_cap_nhat(o, si, _quay_da_thu([o]).get(pid.upper()), _web_da_tra([o]).get(pid.upper(), 0), v.tien_thu_ho)
+	if con is None or abs(flt(con) - flt(v.tien_thu_ho)) < 1:
+		return
+	frappe.db.set_value("Van Don", v.name, "tien_thu_ho", con)
+	nhat_ky.ghi_nhieu("van_don", str(o.get("display_id") or pid), "Van Don", v.name, "Ghi khách đã trả", {"tien_thu_ho": (v.tien_thu_ho, con)})
+
+
 def _thu_theo_hoa_don(o, si, pid):
 	"""Tien thu khi lap van don tay tu hoa don: cung mot phep voi nhip dong bo, ke ca khi khong doc duoc Pancake."""
 	ma, don = str(pid or "").upper(), [{"id": pid}]
@@ -1088,6 +1108,8 @@ def _dong_bo_pancake_ruot(ngay=None, den=None, don=None, nha_khoa=None):
 	v964: don (danh sách rỗng của bên gọi) nhận nguyên các đơn vừa đọc, cho don_ve_erp.
 	v1047: nha_khoa (hàm commit của bên gọi) chạy trước mỗi đơn, chốt đơn vừa xong. Bỏ trống thì cả lượt
 	nằm trong giao dịch của bên gọi (ca bench)."""
+	from vagabond import cua_don
+
 	ngay = str(ngay or nowdate())
 	c = cfg()
 	k = key(c, "pancake_api_key")
@@ -1115,6 +1137,12 @@ def _dong_bo_pancake_ruot(ngay=None, den=None, don=None, nha_khoa=None):
 		frappe.db.savepoint("van_don_mot_don")
 		dem_cu = (them, da_co, bo_qua, lam_moi, noi_hd)
 		try:
+			if cua_don.la_ma(o.get("id")):
+				# v1162: khoá đơn rồi vận đơn, cùng thứ tự với lúc ghi tiền và lúc bấm Đã giao. Danh sách đọc từ đầu lượt
+				# có thể cũ hơn khoản khách vừa trả; ghi theo bản cũ là nhân viên giao hàng thu khách lần hai.
+				o = cua_don.ban_moi(o)
+				ma_o = str(o.get("id") or "").upper()
+				da_quay[ma_o], da_web[ma_o] = _quay_da_thu([o]).get(ma_o), _web_da_tra([o]).get(ma_o, 0)
 			if cint(o.get("status")) in BO_QUA_TT:
 				bo_qua += 1
 				# Truoc 19/08/2026 cho nay bo qua HOAN TOAN, ke ca khi ben minh
@@ -1322,7 +1350,9 @@ TRUONG_DS = [
 	# thi lai quay ve canh chi thay ten kho nhan tro tren nhu truoc.
 	"la_dieu_chuyen", "chung_tu_goc", "tt_chung_tu", "kho_xuat", "kho_nhan",
 	"dia_chi_lay", "nguoi_giao", "sdt_giao", "so_kien", "bao_quan", "phut_ngoai_lanh",
-]
+	# Khách xác nhận trước khi giao (hoi_truoc_giao.gan tính thành ô xn rồi bỏ ô thô).
+	"ngay_giao", "don_si",
+] + list(hoi_truoc_giao_thuan.O_DOC)
 
 
 @frappe.whitelist()
@@ -1363,7 +1393,14 @@ def _doc_danh_sach(ngay=None, trang_thai=None, phuong=None, tag_gio=None, buoi=N
 	if cong_ty is not None:
 		for d in ds:
 			_tep_vd_doc(d)
-	return ds
+		return ds
+	return _gan_xn(ds)
+
+
+def _gan_xn(ds):
+	from vagabond import hoi_truoc_giao
+
+	return hoi_truoc_giao.gan(ds)
 
 
 def _gan_tom_tat_mon(ds):
@@ -1512,6 +1549,23 @@ def phieu_in(names):
 	return _doc_phieu_in(names)
 
 
+@frappe.whitelist()
+def phieu_in_qldt(names):
+	from vagabond.quyen_vao import kiem_doc_o
+	from vagabond.so_don import _cong_ty_doc_them
+	kiem_doc_o("QLDT", _kiem_quyen_xem)
+	cong_ty = _cong_ty_doc_them()
+	rows = _doc_phieu_in(names, cong_ty=cong_ty)
+	if cong_ty is None:
+		return rows
+	# Bản in của Đơn hàng không mang QR, ảnh vận đơn hoặc thông tin liên hệ.
+	return [{**{k: d.get(k) for k in ("name", "ma_don", "khach", "ngay_giao", "gio_giao", "trang_thai", "tien_thu_ho")},
+		"sdt": "Đang ẩn. Chỉ Bán hàng và Kế toán xem được.",
+		"dia_chi": "Đang ẩn. Chỉ Bán hàng và Kế toán xem được.",
+		"mon": [{k: m.get(k) for k in ("item_code", "item_name", "qty", "amount")} for m in d.get("mon", [])]}
+		for d in rows]
+
+
 def _doc_phieu_in(names, cong_ty=None):
 	"""Du lieu day du de in phieu giao hang cho cac van don duoc chon.
 
@@ -1599,6 +1653,7 @@ def chuyen_cua_toi(ngay=None):
 		order_by="thu_tu asc, tag_gio asc, creation asc",
 		limit_page_length=200,
 	)
+	_gan_xn(ds)
 	gom = {}
 	for d in ds:
 		g = gom.setdefault(d.chuyen or "(chưa gộp chuyến)", {"chuyen": d.chuyen or "", "don": []})
@@ -1872,7 +1927,7 @@ def dau_chong_nham(name):
 		ignore_permissions=True) if i.image} if ma else {}
 	return {"doi": chong_nham.doi(doc.get("ban_chup"), nay) if con else None, "hop": chong_nham.hop(doc.get("ban_chup"), nay),
 		"loi_chuc": nay["loi_chuc"], "mon": [{"ten": m.ten or m.ma_hang, "sl": m.so_luong, "anh": anh.get(m.ma_hang) or ""} for m in doc.get("mon") or []],
-		"dau_hop": chong_nham.dau_hop(nay)}
+		"dau_hop": chong_nham.dau_hop(nay), "xn": hoi_truoc_giao_thuan.kem_xn(doc)}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -3669,6 +3724,12 @@ def _kiem_pham_vi_vd(name, cong_ty):
 def _tep_vd_doc(d):
 	"""Bản cho người chỉ được thêm ô VD: ẩn số điện thoại, ảnh đi qua cửa của ô."""
 	from urllib.parse import urlencode
+	# Dòng xác nhận trước khi giao mang số người đặt, người nhận hộ và lời khách: chỉ giữ dấu trạng thái.
+	if "xn" in d or any(o in d for o in hoi_truoc_giao_thuan.O_DOC):
+		xn = d.get("xn") or hoi_truoc_giao_thuan.kem_xn(d)
+		d["xn"] = {k: xn[k] for k in ("k", "thieu_sdt", "thieu_dat") if k in xn} if xn else None
+		for o in hoi_truoc_giao_thuan.O_DOC:
+			d.pop(o, None)
 	for field in ("sdt", "sdt_nhan", "sdt_giao"):
 		if field in d:
 			d[field] = ""

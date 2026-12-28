@@ -413,12 +413,13 @@ def _kiem_ke(env=None):
     p=Path(__file__).parent;d=json.loads((p/'cua_doc_b2b2.json').read_text())
     en=dict(os.environ,**(env or {}),VGB_QUET_ROOTS=json.dumps(list(d['man'])),VGB_QUET_STOP=json.dumps(d['ranh_man']))
     actual=json.loads(subprocess.run(['node',str(p/'quet_cua_b2a.cjs')],env=en,capture_output=True,text=True,check=True).stdout)
-    assert set(d['o_cong_bo'])=={'KH','KSK','VD','CPX','OTP','TDW','DGQ','KBM','BSI','BSIKH','HDG','DSCK','DSCOD','PHIAPP','CBTT','PHHUY'}
+    assert set(d['o_cong_bo'])=={'EVSAP','EVT','QLDT','DDT','TQV','DATBAN','BTM','KM','GMBQR','KH','KSK','VD','CPX','OTP','TDW','DGQ','KBM','BSI','BSIKH','HDG','DSCK','DSCOD','PHIAPP','CBTT','PHHUY'}
     from vagabond.quyen_vao_thuan import O_THU_DUOC
     assert set(d['o_cong_bo']) <= O_THU_DUOC, 'Mọi ô đã rà phải được công bố trong mã sản phẩm'
     assert not set(d['man']) & set(d['ranh_man']), 'Không được chặn ngay gốc màn cần kiểm kê'
     for name,got in actual.items():
         assert got['apis'],name
+        assert set(got['apis']) <= set(d['api']), (name, set(got['apis']) - set(d['api']))
         row=d['man'][name];assert row['da_ra'] is True
         assert set(got['apis'])==set(row['api']),(name,set(got['apis'])^set(row['api']))
         assert got['unknown']==row['chua_ro'],name
@@ -453,6 +454,11 @@ def giao_dien():
 def cac_cua_ghi():
     import inspect,importlib,ast
     d=json.loads(Path(__file__).with_name('cua_doc_b2b2.json').read_text())
+    # Các cửa hoàn tiền nhập helper trước khi kiểm vai; nạp helper sản phẩm thật.
+    b=importlib.import_module('vagabond.ban_hang');source=Path('vagabond/ban_hang.py').read_text()
+    for node in ast.parse(source).body:
+        if isinstance(node,ast.FunctionDef) and node.name in ('_ghi_vet','_otp_kiem'):
+            exec(ast.get_source_segment(source,node),b.__dict__)
     with _world(d['o_cong_bo'],scope=d['o_cong_bo']),patch.object(frappe,'get_all',side_effect=AssertionError('đọc trước quyền ghi')),patch.object(frappe,'get_doc',side_effect=AssertionError('hồ sơ trước quyền ghi')),patch.object(frappe.db,'sql',side_effect=AssertionError('SQL trước quyền ghi')):
         for api,row in d['api'].items():
             if row['loai']!='ghi':continue
@@ -463,7 +469,11 @@ def cac_cua_ghi():
                 exec(ast.get_source_segment(src,node),module.__dict__)
             fn=getattr(module,name)
             args={k:'THU' for k,v in inspect.signature(fn).parameters.items() if v.default is inspect.Parameter.empty and v.kind not in (v.VAR_POSITIONAL,v.VAR_KEYWORD)}
-            try:fn(**args)
+            args.update(row.get('tham_so_thu', {}))
+            try:
+                # Chỉ giả thư viện vận chuyển để nhập mô đun được; gọi mạng sẽ lỗi.
+                with patch.dict(sys.modules, {'requests': types.ModuleType('requests')}):
+                    fn(**args)
             except (PermissionError,frappe.ValidationError) as e:
                 if 'loi_cu' in row:assert str(e)==row['loi_cu'],(api,str(e))
                 else:assert any(s in str(e).lower() for s in ('quyền','chỉ ','kế toán','bán hàng','sales')),(api,str(e))

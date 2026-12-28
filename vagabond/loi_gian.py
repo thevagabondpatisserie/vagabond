@@ -27,6 +27,7 @@ TIEN_TO_GIAN = (
 	"ban_hang tu ghi so",
 	"Don web: chua gui duoc su kien Meta",
 	"Vagabond: Pancake chan the don web",
+	"chi_phi_ai: có lượt gọi chưa ghi vào sổ",
 )
 # Ô method của Error Log là Data 140 ký tự: so và ghi cùng một chuỗi đã cắt.
 DAI_TIEU_DE = 140

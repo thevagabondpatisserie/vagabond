@@ -143,7 +143,7 @@ def _chay(tin=None, co_khoa=True, tra=None, loi=None, bo=None, co_ht=True):
 		return tra if tra is not None else _json(mon=[{"ma": "M1", "sl": 2}], ngay="2026-12-24", gio="14:00")
 
 	bo = bo or _Bo()
-	va = [um.patch.object(hd.hop_thu, "_kiem", lambda: ghi.__setitem__("kiem", ghi["kiem"] + 1)),
+	va = [um.patch.object(hd.hop_thu, "_kiem", lambda *a, **k: ghi.__setitem__("kiem", ghi["kiem"] + 1)),
 		um.patch.object(frappe.db, "exists", lambda *a, **k: co_ht, create=True),
 		um.patch.object(frappe, "get_all", lambda *a, **k: list(reversed(tin))),
 		um.patch.object(frappe, "throw", _nem), um.patch.object(frappe, "cache", lambda: bo, create=True),

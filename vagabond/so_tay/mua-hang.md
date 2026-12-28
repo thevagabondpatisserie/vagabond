@@ -153,6 +153,67 @@ Gom mọi yêu cầu mua chưa lên đơn theo nhà cung cấp, cộng phiếu c
 - Mua ít hơn tổng xin: phiếu cần sớm nhất được trước.
 - VAT theo mẫu thuế của món, 8% tính 10% từ 01/01/2027; chip Món chưa khai VAT thì sửa món trước khi chốt.
 
+## Đơn mua tách theo kho nhận
+Từ khoá: tách đơn theo kho, kho nhận, chi nhánh, địa chỉ giao, giao tới, giao về, nhà cung cấp giao nhầm chỗ, hai đơn cùng nhà cung cấp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Thu mua, Gom yêu cầu mua | [[Chốt đơn N món]] |
+
+Hàng của một nhà cung cấp về nhiều kho thì hệ thống lập mỗi kho một đơn mua, bản in ghi đúng kho và địa chỉ.
+
+**Cách làm**
+1. Ở Gom yêu cầu mua, thẻ nhà cung cấp có chip Giao 2 kho là sẽ ra hai đơn. Bấm chip [[N phiếu xin]] để xem phiếu nào giao về kho nào.
+2. Bấm [[Chốt đơn N món]] rồi [[Chốt đơn]]. Màn mở danh sách Đơn mua hàng, mỗi đơn ghi Giao về kho nào.
+3. Gửi đủ từng đơn cho nhà cung cấp.
+
+**Lưu ý**
+- Kho nhận lấy từ phiếu xin của bộ phận.
+- Đơn cũ hoặc đơn lập tay trên máy tính có hàng về nhiều kho: bản in ghi Giao: tên kho dưới từng món.
+- Phiếu nhập trên máy tính của đơn có hàng về nhiều kho: mỗi dòng giữ đúng kho trên đơn mua, ô Nhập vào kho ở đầu phiếu để trống. Chọn kho ở ô đó là đổi kho của mọi dòng.
+
+## Hai phiếu xin cùng một món
+Từ khoá: xin trùng, xin hai lần, order thêm, đơn cũ chưa về, hai dòng cùng món, gộp dòng, gom chung một dòng, lấy phiếu mới nhất, cần cả hai
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Gom yêu cầu mua (/gom-yeu-cau-mua) | [[Lấy phiếu mới nhất: ...]], [[Cần cả hai]] |
+| Mọi bộ phận xin mua | Đặt hàng > Yêu cầu mua hàng (/phan-he-dat-hang) | Khung vàng dưới tên món |
+
+Hai phiếu xin cùng món về cùng kho thì máy nhắc để Thu mua chọn. Cần cả hai thì đơn mua ghi một dòng.
+
+**Cách làm**
+1. Ở Gom yêu cầu mua, món có chip Xin hai lần thì đọc khung vàng: ai xin, bao nhiêu, lập lúc nào.
+2. Xin lại vì phiếu cũ chưa mua: bấm [[Lấy phiếu mới nhất: ...]]. Phiếu cũ ghi từ chối kèm lý do trùng.
+3. Hai bộ phận đều cần: bấm [[Cần cả hai]] rồi chốt như thường. Đơn mua ra một dòng cộng cả hai.
+4. Bấm nhầm Lấy phiếu mới nhất thì vào Đã từ chối gần đây ở cuối màn, bấm [[Trả lại]].
+5. Đơn mua còn nháp mà phiếu xin đã huỷ thì máy không cho xác nhận. Bỏ dòng đó khỏi đơn rồi chốt lại ở Gom yêu cầu mua.
+
+**Lưu ý**
+- Máy chỉ nhắc, không chặn chốt và không tự bớt số.
+- Khác kho, khác đơn vị mua, khác giá hay khác hãng thì vẫn tách dòng.
+- Hàng về một phần thì máy tính phiếu cần sớm nhất đã nhận trước.
+- Đơn mua lập trước bản này giữ nguyên hai dòng.
+
+## Máy nhắc khi xin mua sai đơn vị
+Từ khoá: sai đơn vị, nhầm đơn vị, 3 ML, chai, gói, hộp, đơn vị mua, quy đổi, kiểm lại đơn vị, đổi thành chai
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi bộ phận xin mua | Đặt hàng > Yêu cầu mua hàng (/phan-he-dat-hang) | [[Đổi thành N Chai]] |
+| Thu mua | Gom yêu cầu mua (/gom-yeu-cau-mua) | [[Tính theo Chai: mua ...]] |
+
+Chọn món là máy điền sẵn đơn vị thường mua (Chai, Hộp, Kg). Xin quá ít so với một đơn vị mua thì máy nhắc, không chặn.
+
+**Cách làm**
+1. Lúc xin mua, thấy khung vàng Kiểm lại đơn vị thì bấm [[Đổi thành N Chai]]. Đúng là cần ít thì bỏ qua.
+2. Bấm [[Tiếp tục]] mà còn món bị nhắc thì máy hỏi một lần. Bấm [[Đúng số, tiếp tục]] để đi tiếp.
+3. Thu mua thấy khung vàng ở Gom yêu cầu mua thì bấm [[Tính theo Chai: mua ...]], số mua tự tính lại, chia đúng từng phiếu. Chốt xong thì phiếu xin cũng sửa 3 ML thành 3 Chai và ghi lại trong lịch sử phiếu. Bấm nhầm thì [[Trả về số trên phiếu xin]] trước khi chốt. Chưa chốt mà phiếu xin đã đổi thì máy bỏ số vừa tính và nhắc xem lại.
+
+**Lưu ý**
+- Máy lấy đơn vị mua đã khai trên món; chưa khai thì lấy đơn vị hay mua nhất trong một năm.
+- Phiếu xin theo ML hay Gram mà ra đúng số chai, số gói thì đơn mua tự ghi theo Chai, Gói.
+
 ## Tạo mã hàng mới: khi nào dùng mã cũ, khi nào cần mã riêng
 Từ khoá: tạo mã, mã trùng, trùng tên, đã có mã, mã cùng loại, mã riêng, mã mới, hãng mới, danh mục sản phẩm, master code
 
@@ -273,7 +334,7 @@ Dưới mỗi món ghi sẵn hãng của lần mua gần nhất: tên hàng, quy
 
 **Các bước**
 1. Đúng hãng rồi thì không bấm gì, chốt đơn như thường.
-2. Muốn hãng khác: bấm [[Đổi]], chọn tên hàng.
+2. Muốn hãng khác: bấm [[Đổi]], chọn tên hàng. Không muốn ghi hãng nào: chọn [[Không ghi tên hàng]].
 3. Mua hai hãng cùng lúc: bấm [[＋ Mua thêm hãng khác]], gõ số cho hãng thêm. Hãng đầu tự trừ còn lại.
 4. Hai hãng của hai nhà cung cấp thì máy lập hai đơn, hộp xác nhận ghi tên từng nhà.
 
@@ -289,6 +350,30 @@ Dưới mỗi món ghi sẵn hãng của lần mua gần nhất: tên hàng, quy
 - Bản in đơn đặt hàng gửi nhà cung cấp ghi tên hàng ngay dưới tên món. Kho thấy cùng tên đó khi nhận.
 - Số mua không chẵn hộp của hãng đã chọn thì đơn ghi theo gram hoặc ml, không ghi số hộp lẻ của cỡ khác.
 - Tên hàng lấy từ hoá đơn mua đã ghi sổ và tên trên hoá đơn đã gắn món. Hãng chưa mua lần nào thì chưa có: lần đầu ghi hãng vào ghi chú của đơn, lần sau máy tự có.
+
+## Sửa giá mua, tên hàng trước và sau khi chốt đơn
+Từ khoá: sửa giá đơn mua, sai giá, sai tên hàng, khác hạng, giá mua khác lần trước, đơn đã xác nhận, đổi giá PO
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Gom yêu cầu mua (/gom-yeu-cau-mua), Đơn mua hàng (/don-mua-hang) | [[Sửa giá]], [[Sửa]] |
+
+Máy điền giá, tên hàng của lần mua gần nhất. Khác thực tế thì sửa ngay trên màn.
+
+**Trước khi chốt, ở Gom yêu cầu mua**
+1. Bấm [[Sửa giá]] dưới tên món.
+2. Gõ giá chưa VAT theo đơn vị ghi trên hộp (Kg, Hộp), bấm [[Lưu]]. Đơn ghi theo giá vừa gõ.
+
+**Đơn đã xác nhận, hàng chưa về**
+1. Mở Đơn mua hàng, bấm vào đơn, bấm [[Sửa]] ở dòng hàng.
+2. Sửa giá, hoặc bấm [[Đổi]] để chọn tên hàng, rồi bấm [[Lưu]]. Tiền hàng, thuế, tổng tự tính lại.
+3. Đơn đã gửi nhà cung cấp thì gửi lại bản mới.
+
+**Lưu ý**
+- Đơn có phiếu nhập, hoá đơn hay phiếu trả trước, kể cả phiếu nháp, thì không còn nút [[Sửa]]. Cần đổi thì báo Kế toán.
+- Tên hàng ghi hạng khác hạng của món (món F50 mà tên ghi MK4) thì máy không tự điền, có dòng cam nhắc. Đúng ý thì vẫn chọn được.
+- Tên từng gắn nhầm món: máy theo món đã chọn trên hoá đơn ghi sổ gần nhất.
+- Mỗi lần sửa có ghi chú trên đơn: ai sửa, giá cũ, giá mới.
 
 ## Kế hoạch mua hàng cho bánh theo mùa
 Từ khoá: kế hoạch mua hàng, bánh mùa, bánh Tết, nguyên liệu cần mua, bán thành phẩm làm thêm, purchase plan
@@ -1220,3 +1305,25 @@ App AI làm theo lời dặn, ví dụ: Mỗi sáng liệt kê nguyên liệu s�
 - Trần tiền AI: 50.000 đ mỗi app, 300.000 đ cả tiệm một tháng; mỗi người chạy tối đa 10 lần một ngày.
 - Chia sẻ là chia sẻ cách làm: ai chạy thì AI đọc theo quyền người đó.
 
+
+## Đặt hàng Shopee từ đơn mua
+Từ khoá: shopee, lazada, mua trên sàn, mua online, link sản phẩm, dán link, phân loại, chép địa chỉ, thông tin hoá đơn, hoá đơn shopee
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Thu mua, Đơn mua hàng, mở đơn của Shopee | [[Mở sản phẩm]] |
+
+Đơn mua của Shopee có sẵn khối đặt hàng chia theo kho nhận. Hệ thống không tự đặt hàng và không trả tiền: người bấm mua trên Shopee.
+
+**Cách làm**
+1. Mở đơn mua đã xác nhận, xem khối Đặt hàng trên Shopee.
+2. Món đã có link: bấm [[Mở sản phẩm]], chọn đúng phân loại ghi trên màn, thêm vào giỏ đúng số lượng.
+3. Món chưa có link: tìm trên Shopee, bấm Chia sẻ, chọn Sao chép liên kết, rồi bấm [[Dán link sản phẩm]]. Ghi thêm phân loại cần chọn, bấm [[Lưu link]]. Lần sau hệ thống tự nhớ.
+4. Bấm [[Chép địa chỉ]] để dán địa chỉ kho vào Shopee.
+5. Ở trang Thanh toán của Shopee, mở mục Hoá đơn điện tử, bấm Yêu cầu, chọn Công ty. Bấm [[Chép thông tin hoá đơn]] để lấy sẵn chữ. Làm xong mới đặt hàng.
+
+**Lưu ý**
+- Đơn có hàng về nhiều kho thì đặt riêng mỗi kho một lần.
+- Shop không hiện mục Hoá đơn điện tử thì không yêu cầu được trên Shopee: hỏi shop trước khi mua.
+- Khối này hiện với Shopee, sàn khác và nhà cung cấp có Kênh đặt hàng mặc định là App nhà cung cấp, hoặc nhà đã có món được dán link. Nhận đủ hàng thì khối ẩn.
+- Địa chỉ kho lấy từ mẫu in Đơn đặt hàng.

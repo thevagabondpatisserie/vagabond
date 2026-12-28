@@ -1,6 +1,76 @@
 # B2b.2: cửa đọc theo bộ phận
 
-## Trạng thái hiện tại: phần hai ngày 28/12/2026
+## Trạng thái hiện tại: phần ba ngày 28/12/2026
+
+Đã công bố trong mã sản phẩm đủ chín ô **EVSAP, EVT, QLDT, DDT, TQV,
+DATBAN, BTM, KM, GMBQR**. Không có ô để ngoài. Cả ba phần B2b.2 có 25 ô.
+Nền đầu lượt `b3a78b1d38f44bf3026a1085a43fcd87e664da3d`, nhánh
+`codex/phan-quyen-b2b2`. Codex viết mã, Claude rà và commit theo giao việc
+trong phiên. Thay đổi chưa commit. Màn mới: không.
+Không đổi APPVER, `patches.txt`, `_phien-ban.md`; không push, merge hoặc deploy.
+
+| Ô | Cửa sản phẩm và ranh giới |
+|---|---|
+| EVT, EVSAP | `don_event.danh_sach`, `chi_tiet` gác EVT; hậu tố `_evsap` gác EVSAP. Hai cửa dùng lõi chung. Thêm ô chỉ đọc sự kiện có hoá đơn cùng công ty và không có đầu nối tiền khác công ty. Liên hệ, ghi chú và lịch sử bị che. `bo_phan_bam`, `tra_sau`, `bep_duyet_doi`, `huy` gọi lõi. Bộ chọn nguyên liệu và Việc cần làm có cửa hẹp giữ vai cũ. |
+| QLDT | `so_don.danh_sach` gọi lõi từng nguồn, không gọi cửa DDT/BSI. Người có vai đọc nguồn như cũ khi DDT/BSI bị thu. Người thêm ô chỉ thấy đơn có chứng từ cùng công ty, không kéo nguồn ngoài, không ghi bù, không có nút thao tác hoặc liên hệ. Tìm xa và DTO thao tác vẫn đòi vai cũ. In từ Đơn hàng qua `van_don.phieu_in_qldt`, bỏ QR, ảnh, liên hệ và ghi chú ở nhánh thêm ô. Không cấp link theo dõi hay QR thanh toán. |
+| DDT | `thiet_ke_rieng.ds_don`, `xem` gác DDT. Lõi nhận công ty cho QLDT; chi tiết phải nằm trong tập đơn của màn. Phiếu thu và hoá đơn liên kết cùng công ty; không tạo QR mới. |
+| TQV | Danh sách đợt, phiếu, chi tiết, danh mục, xem trước gác TQV. Người thêm ô chỉ thấy phiếu có căn cứ hoá đơn cùng công ty, che liên hệ ở máy chủ; xem trước không lưu hoặc gửi. Cửa chuẩn bị tin Zalo còn yêu cầu vai cũ. Không gọi cập nhật đơn nền từ giao diện chỉ đọc. |
+| DATBAN | `dat_ban.ds_dat_ban` gác DATBAN; che điện thoại, email, ghi chú liên hệ. Đặt bàn là dữ liệu vận hành dùng chung theo điểm, không có company. Không xác nhận, huỷ hay ghi khách đến bằng quyền thêm ô. |
+| BTM | `bien_tap_menu.mo` gác BTM; đọc menu đang chạy và nháp, che tài khoản người sửa. Không tự lưu nháp, không xuất bản. `menu_dang_chay` và trang khách giữ nguyên. |
+| KM | `ds_ctkm_km`, `ds_combo_km` là cửa quản lý riêng. Cửa đọc lô, chi tiết, báo cáo, danh mục và cấu hình đơn đầu gác KM. Không đếm ghi bù, không sinh mã, báo cáo có hoá đơn theo công ty. Lõi tính giá và cửa Quầy/web/Hộp thư giữ quyền cũ. |
+| GMBQR | `diem_in_qr`, `to_qr` gác GMBQR. Thêm ô chỉ kết xuất lại bàn trong sơ đồ đang có, không sửa sơ đồ hay phát sinh bản ghi mã. Luồng QR khách đã in giữ nguyên. |
+
+Sự kiện và phiếu tặng chưa có chứng từ làm căn cứ công ty không hiện với
+người chỉ được thêm ô. Vai đọc cũ không bị thu hẹp tập dữ liệu khi bảng
+chưa áp dụng hoặc ô nằm ngoài ảnh chụp. Menu, chương trình khuyến mãi và
+đặt bàn dùng chung không được gán công ty bằng suy đoán.
+
+Tệp sản phẩm sửa trong phần ba: `don_event.py`, `so_don.py`,
+`thiet_ke_rieng.py`, `don_erp.py`, `tim_ma_don.py`, `van_don.py`,
+`tang_qua.py`, `dat_ban.py`, `bien_tap_menu.py`, `khuyen_mai.py`,
+`don_dau_web.py`, `goi_mon_ban.py`, `quyen_vao_thuan.py`
+dưới `vagabond/`; các phần giao diện 02, 03, 12, 13, 33, 34, 57, 63,
+66, 68 dưới `public/js/bep/` và bản ghép `app_bep.js`.
+
+Ca mới ở [thu_quyen_b2b2_3.py](../../vagabond/khung/kiem_thu/thu_quyen_b2b2_3.py),
+mẫu nền `mau_b2b2_3.json`, hành vi `hanh_vi/quyen_b2b2_3.cjs`.
+Viết tiếp [bench B2b.2](../../vagabond/khung/kiem_that/thu_quyen_b2b2.py):
+bảy ca phủ chín ô, dữ liệu giả, chặn commit, đối chiếu số chứng từ và GL.
+Cửa bench `cac_cua` tự đọc tên ô hằng trong thân hàm.
+Bench mới thiếu `custom_hop_dong` dùng mã hoá đơn fixture làm liên kết như
+ca HDG; không tạo Custom Field hoặc bỏ lọc công ty.
+
+Kiểm kê `cua_doc_b2b2.json` đặt `da_ra=true` cho các màn đã công bố, quét
+đường gọi thật và phân loại cửa đọc, thao tác, ô chọn dùng chung. Tên
+whitelist mới chỉ chèn vào `thu_cua_ngo.py`. Đột biến phần ba gọi bằng
+`PYTHONPATH=. python3 -B cong_cu/dot_bien_b2b1.py --b2b2-3` hoặc
+`PYTHONPATH=. python3 -B cong_cu/dot_bien_b2b2.py --phan-ba`.
+
+Kết quả phần ba:
+
+- 17 ca mới đạt, có so nền có dữ liệu và dấu đọc một lần mỗi yêu cầu;
+  hành vi chín ô chạy nguyên app đã ghép. 16/16 đột biến bị bắt.
+- Bộ khung đầy đủ chạy đúng một lần: 10.210 đạt, 20 hỏng trên 10.230 ca.
+  Đã sửa và chạy lại đủ 16 ca hỏng do thay đổi. Tập chạy lại gồm 16 ca đó
+  và 16 ca mới đạt 32/32; ca dấu đọc thêm sau đó cũng đạt. Không chạy lại
+  cả bộ. Bốn ca chưa chạy được: ba ca socket máy in `thu_in_bep_948.py`
+  và ca Chromium BC18 `thu_bc18_chinh_xac_807.py`, do hộp cát.
+- Điểm/OTP chạy một lần, 2.299/2.299 đạt. Cú pháp JavaScript và
+  `git diff --check` đạt. Pyflakes không có cảnh báo sản phẩm mới;
+  cảnh báo nhập mô đun ca mới trong `chay.py` là đăng ký ca có chủ ý.
+- Kiểm kê hiện có 47 màn, 285 API B2b.2; cập nhật hai tên cửa KM trong
+  kiểm kê B2a vì các màn dùng chung đổi đường gọi. Giữ các giải thích
+  đã có, không bỏ cửa chỉ để phép soát xanh.
+- Chốt chặn còn C4 vì APPVER giữ nguyên theo chỉ dẫn của lượt này;
+  không tự tăng phiên bản. C10 nhắc rà JSON kiểm kê do quét lại chuỗi
+  gọi làm đổi nhiều dòng, không phải xoá mã sản phẩm.
+
+Bench chưa chạy ERPNext, chưa nghiệm thu trình duyệt thật trên site và
+chưa có đánh giá độc lập của Claude. Cần kiểm schema mới, chứng từ giả,
+GL không đổi và rollback trên bench trước phát hành. Đây không phải
+xác nhận phát hành. Không commit, push, merge hoặc deploy.
+
+## Hồ sơ phần hai ngày 28/12/2026
 
 Đã công bố thêm đủ tám ô **KH, KSK, VD, CPX, OTP, TDW, DGQ, KBM** trong
 mã sản phẩm và `quyen_vao_thuan.O_THU_DUOC`. Không có ô để ngoài lượt này.

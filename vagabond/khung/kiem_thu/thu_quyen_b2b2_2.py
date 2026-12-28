@@ -475,3 +475,17 @@ def kh_cau_nen():
         for cu in (True,False):
             for si in (True,False):
                 assert kt.cau_ds_khach('1=1',hang,cu,dem_si=si)==old.cau_ds_khach('1=1',hang,cu,dem_si=si)
+
+
+@ca('B2b2 VD: dòng xác nhận trước khi giao chỉ còn dấu trạng thái, không lộ số người đặt, người nhận hộ')
+def vd_xac_nhan():
+    from vagabond import van_don as v
+    goc=dict(name='VD-A',trang_thai='Chờ giao',sdt='0900000001',sdt_nhan='0900000002',sdt_dat='0900000003',
+             xn_tt='nguoi_khac',xn_ten='Người nhận hộ thử',xn_sdt='0900000004',xn_noi_dung='Lời khách thử',xn_luc='2026-12-28 10:00:00')
+    da_gan=dict({k:x for k,x in goc.items() if not k.startswith('xn_') and k!='sdt_dat'},
+                xn={'k':'nguoi_khac','thieu_sdt':0,'ten':'Người nhận hộ thử','sdt':'0900000004'})
+    for d in (copy.deepcopy(goc),copy.deepcopy(da_gan)):
+        v._tep_vd_doc(d)
+        chu=json.dumps(d,ensure_ascii=False,default=str)
+        for lo in ('090000000','Người nhận hộ thử','Lời khách thử'):assert lo not in chu,(lo,chu)
+    assert d['xn']=={'k':'nguoi_khac','thieu_sdt':0}

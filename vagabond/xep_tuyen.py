@@ -26,7 +26,7 @@ import frappe
 import requests
 from frappe.utils import cint, flt, nowdate
 
-from vagabond import chong_nham
+from vagabond import chong_nham, hoi_truoc_giao_thuan
 from vagabond.lib import GOONG, TIMEOUT, cfg, key
 
 # Khung buoi (gio bat dau, gio ket thuc)
@@ -277,8 +277,8 @@ def de_xuat_tuyen(ngay=None, buoi=None, so_tuyen=2, diem_lay="Bếp", chi_don_tr
 	loc = loc_don_khach({"ngay_giao": ngay, "trang_thai": "Chờ giao", "kenh": "Shipper nội bộ"})
 	ds = frappe.get_all(
 		"Van Don", filters=loc,
-		fields=["name", "ma_don", "khach", "sdt", "dia_chi", "phuong", "tag_gio", "buoi",
-			"tien_thu_ho", "lat", "lng", "goi_truoc", "chup_truoc", "ghi_chu_in"] + list(chong_nham.O_THAY),
+		fields=sorted({"name", "ma_don", "khach", "sdt", "dia_chi", "phuong", "tag_gio", "buoi",
+			"tien_thu_ho", "lat", "lng", "goi_truoc", "chup_truoc", "ghi_chu_in"} | set(chong_nham.O_THAY) | set(hoi_truoc_giao_thuan.O_KEM)),
 		limit_page_length=500,
 	)
 	if cint(chi_don_trong):
@@ -319,7 +319,7 @@ def de_xuat_tuyen(ngay=None, buoi=None, so_tuyen=2, diem_lay="Bếp", chi_don_tr
 				"name": d.name, "ma_don": d.ma_don, "khach": d.khach, "sdt": d.sdt,
 				"dia_chi": d.dia_chi, "phuong": d.phuong, "tag_gio": d.tag_gio,
 				"tien_thu_ho": flt(d.tien_thu_ho), "ghi_chu_in": d.ghi_chu_in,
-				"goi_truoc": d.goi_truoc, "chup_truoc": d.chup_truoc,
+				"goi_truoc": d.goi_truoc, "chup_truoc": d.chup_truoc, "xn": hoi_truoc_giao_thuan.kem_xn(d),
 				"thu_tu": k2 + 1, "gio_du_kien": _hhmm(moc[k2]),
 				"km_chang": round(km[truoc][i], 2),
 				"tre": 1 if (kg and moc[k2] > kg[1] + 0.5) else 0,

@@ -12,6 +12,7 @@ Dấu nối nằm ở MỘT nơi: ô vgb_don_noi của dòng sao kê.
   - ban_hang._sepay_theo_don đọc ô này cùng với mã trong nội dung, nên ghi tiền lên đơn, soát lúc ghi sổ, đối
     soát đều thấy như khoản có mã. Không có đường ghi sổ mới: hoá đơn vẫn qua cửa chốt đang chạy.
   - doi_soat_sepay.chu_cua_giao_dich báo dòng này đã có chủ, nên không chứng từ khác nào nhận.
+  - v1145: khoản vào số tài khoản riêng của đơn (tk_rieng) thì số đó chỉ thẳng ra đơn, không cần đoán theo số tiền.
   - Gỡ thì ghi DA_GO: khoản lại thành chưa có chủ, máy không tự nối lại.
 """
 
@@ -51,6 +52,21 @@ def khong_ma(mo_ta):
 	"""Nội dung không mang mã chứng từ nào của tiệm. THUẦN."""
 	s = str(mo_ta or "")
 	return not (RE_MA_KHAC.search(s) or RE_MA_CN_CU.search(s) or RE_MA_LIEN.search(_lien(s)))
+
+
+def khong_ma_so_rieng(mo_ta, stk, ma):
+	"""Khoản vào số riêng `stk` của đơn `ma`: nội dung có mang mã chứng từ KHÁC không. THUẦN.
+
+	Bỏ ra trước: chính số tài khoản, chữ QR app ngân hàng tự ghi, và mã của đơn bị khách sửa
+	(xoá bớt phần cuối, chen khoảng trắng)."""
+	from vagabond.doi_soat_ck import dau_tk
+
+	s = str(mo_ta or "").upper()
+	for x in (re.escape(dau_tk(stk) or stk), r"(?<![0-9A-Z])QR(?![0-9A-Z])"):
+		s = re.sub(x, " ", s)
+	for n in range(len(ma), 3, -1):
+		s = re.sub(r"(?<![0-9A-Z])%s(?![0-9A-Z])(?![^0-9A-Z]*E?[0-9])" % "[^0-9A-Z]*".join(ma[:n]), " ", s)
+	return khong_ma(s)
 
 
 def cach_tra(ghi_chu):
@@ -172,25 +188,33 @@ def _don_thieu(chi=None):
 
 def _tk_chung(mo_ta):
 	"""Khoản này có vào đúng tài khoản mà mã QR của đơn ERP dùng không."""
-	from vagabond import doi_soat_ck, tai_khoan
+	from vagabond import tai_khoan
+	from vagabond.tk_rieng import so_trong
 
-	dau = doi_soat_ck.dau_tk((tai_khoan.tk_cho("Pancake") or {}).get("stk"))
-	return bool(dau) and dau in str(mo_ta or "").upper()
+	return bool(so_trong(mo_ta, [(tai_khoan.tk_cho("Pancake") or {}).get("stk")]))
 
 
 def _luc_ve(r):
 	return luc_ve(get_datetime(r.vgb_gio_gd) if r.vgb_gio_gd else None, getdate(r.date) if r.date else None, get_datetime(r.creation))
 
 
-def _khoan_troi(chi=None):
-	"""Tiền về 3 ngày nay vào tài khoản chung, không mang mã, chưa ai nhận và chưa bị gỡ."""
+def _khoan_troi(chi=None, so=None):
+	"""Tiền về 3 ngày nay vào tài khoản chung, không mang mã, chưa ai nhận và chưa bị gỡ.
+	so: lấy khoản vào các số riêng này thay cho tài khoản chung."""
+	from vagabond.tk_rieng import so_trong
+
+	def nhan(r):
+		if so is not None:
+			return so_trong(r.description, so)
+		return _tk_chung(r.description) and khong_ma("%s %s" % (r.description or "", r.reference_number or ""))
+
 	loc = {"docstatus": ["<", 2], "deposit": [">", 0], "creation": [">=", add_to_date(now_datetime(), days=-3)]}
 	if chi is not None:
 		loc["name"] = ["in", list(chi) or [""]]
 	ds = [r for r in frappe.get_all(BT, filters=loc, fields=["name", "deposit", "creation", "date", "vgb_gio_gd", "description", "reference_number", O, "vgb_ma_sepay"], limit_page_length=0)
-		if not r.get(O) and not r.get("vgb_ma_sepay") and _tk_chung(r.description) and khong_ma("%s %s" % (r.description or "", r.reference_number or ""))]
+		if not r.get(O) and not r.get("vgb_ma_sepay") and nhan(r)]
 	return [{"name": r.name, "tien": flt(r.deposit), "luc": _luc_ve(r), "tao": get_datetime(r.creation), "co_gio": 1 if r.vgb_gio_gd else 0,
-		"ngay": getdate(r.date) if r.date else None, "reference_number": r.reference_number,
+		"ngay": getdate(r.date) if r.date else None, "reference_number": r.reference_number, "stk": so_trong(r.description, so) if so else "", "noi_dung": r.description,
 		"mo_ta": "%s %s" % (r.description or "", r.reference_number or "")} for r in ds]
 
 
@@ -297,6 +321,13 @@ def _qr_cu_don_khac(gd, ma=""):
 	return ""
 
 
+def _hoa_don_giu(gd):
+	"""Hoá đơn bán đã gắn khoản này bằng số tham chiếu hay tên dòng."""
+	giu = frappe.get_all("Sales Invoice", filters={"docstatus": ["<", 2], "vgb_huy": 0,
+		"vgb_ma_tham_chieu": ["in", [x for x in (gd["name"], gd.get("reference_number")) if x]]}, pluck="name", limit_page_length=1)
+	return "hoá đơn %s đã gắn khoản này" % giu[0] if giu else ""
+
+
 def _noi_khac_cho(gd, ma=""):
 	"""Chứng từ ngoài sổ đơn ERP đang chờ đúng số tiền này: có thì không tự nối. Trả câu nói rõ là gì."""
 	from vagabond import cua_don, pt_ck
@@ -304,11 +335,7 @@ def _noi_khac_cho(gd, ma=""):
 	from vagabond.ban_hang import _diem_cua_bill
 	from vagabond.tai_khoan import tk_cho
 
-	giu = frappe.get_all("Sales Invoice", filters={"docstatus": ["<", 2], "vgb_huy": 0,
-		"vgb_ma_tham_chieu": ["in", [x for x in (gd["name"], gd.get("reference_number")) if x]]}, pluck="name", limit_page_length=1)
-	if giu:
-		return "hoá đơn %s đã gắn khoản này" % giu[0]
-	khac = _qr_cu_don_khac(gd, ma) or _phieu_dat_cho(gd) or _don_web_cho(gd) or _no_cho(gd)
+	khac = _hoa_don_giu(gd) or _qr_cu_don_khac(gd, ma) or _phieu_dat_cho(gd) or _don_web_cho(gd) or _no_cho(gd)
 	if khac:
 		return khac
 	tu, den = add_to_date(gd["luc"], days=-2), add_to_date(gd["luc"], days=1)
@@ -340,10 +367,59 @@ def _vet(ma, chu):
 	v(ma, chu)
 
 
-def quet(chi_don=None, chi_gd=None):
-	"""Nối mọi cặp chắc chắn. Gọi cuối cua_don.quet_tien (mỗi 5 phút). chi_*: chỉ xét bản ghi của ca kiểm."""
+def quet(chi_don=None, chi_gd=None, ngay=None):
+	"""Nối mọi cặp chắc chắn. Gọi cuối cua_don.quet_tien (mỗi 5 phút). chi_*: chỉ xét bản ghi của ca kiểm.
+	ngay: đơn sắp huỷ (v1149), khoản vừa về của đơn đó nối luôn, không chờ PHUT_CHO: huỷ rồi thì không còn lượt nào nối nữa."""
 	if not co_o():
 		return 0
+	return quet_so_rieng(chi_don, chi_gd) + _quet_chung(chi_don, chi_gd, ngay)
+
+
+def _ghi_cap(ma, noi):
+	"""Chạy một phép nối trong giao dịch riêng. noi: hàm trả 1 khi đã nối."""
+	try:
+		frappe.db.commit()  # ảnh chụp mới cho lượt đọc lại sau khoá
+		ra = noi()
+		frappe.db.commit()
+		_ghi_web(ma)
+		return ra
+	except Exception:
+		frappe.db.rollback()
+		frappe.log_error(title="Sổ đơn ERP: nối tiền không mang mã", message=frappe.get_traceback())
+		return 0
+
+
+def quet_so_rieng(chi_don=None, chi_gd=None):
+	"""v1145 Khoản vào số riêng của đơn mà nội dung không còn mã: nối ngay, không chờ PHUT_CHO vì không phải đoán."""
+	from vagabond import tk_rieng
+
+	so = tk_rieng.so_da_cap(chi_don)
+	gds = _khoan_troi(chi_gd, so=so) if so else []
+	ra = 0
+	for g in gds:
+		ma = tk_rieng.chon_don(g, tk_rieng.tung_cam(g["stk"], chi_don))
+		if ma and khong_ma_so_rieng(g["noi_dung"], g["stk"], ma):
+			ra += _ghi_cap(ma, lambda g=g, ma=ma: _noi_so_rieng(ma, g, chi_don))
+	return ra
+
+
+def _noi_so_rieng(ma, g, chi_don=None):
+	from vagabond import cua_don, tk_rieng
+	from vagabond import ung_truoc_don as utd
+
+	h = _khoa_cap(ma, g, chua_tra=False)
+	if not h or tk_rieng.chon_don(g, tk_rieng.tung_cam(g["stk"], chi_don)) != ma:
+		return 0
+	if frappe.db.get_value(BT, g["name"], O, for_update=True) or utd.chu_trong_khoa([h]) or _hoa_don_giu(g):
+		return 0
+	frappe.db.set_value(BT, g["name"], O, ma, update_modified=False)
+	cua_don._ghi_tien(ma, [g["name"]])
+	_vet(ma, "Máy nhận khoản chuyển khoản %s về lúc %s theo số tài khoản riêng của đơn, nội dung không ghi mã đơn." % (
+		cua_don.t.vnd(g["tien"]), g["luc"].strftime("%H:%M %d/%m")))
+	return 1
+
+
+def _quet_chung(chi_don=None, chi_gd=None, ngay=None):
 	gds = _khoan_troi(chi_gd)
 	if not gds:
 		return 0
@@ -351,17 +427,25 @@ def quet(chi_don=None, chi_gd=None):
 	cap, cu = _cap(_don_thieu(chi_don), gds), add_to_date(now_datetime(), minutes=-PHUT_CHO)
 	ra = 0
 	for g in gds:
-		if g["name"] not in cap or g["tao"] > cu:
+		if g["name"] not in cap or (g["tao"] > cu and cap[g["name"]] != ngay):
 			continue
-		try:
-			frappe.db.commit()  # ảnh chụp mới cho lượt đọc lại sau khoá
-			ra += _noi(cap[g["name"]], g, chi_don, chi_gd)
-			frappe.db.commit()
-			_ghi_web(cap[g["name"]])
-		except Exception:
-			frappe.db.rollback()
-			frappe.log_error(title="Sổ đơn ERP: nối tiền không mang mã", message=frappe.get_traceback())
+		ra += _ghi_cap(cap[g["name"]], lambda g=g: _noi(cap[g["name"]], g, chi_don, chi_gd))
 	return ra
+
+
+def _khoa_cap(ma, g, chua_tra=True):
+	"""Khoá đơn rồi khoá dòng sao kê, trả dòng sao kê nếu đơn còn thiếu đúng số này và khoản còn nguyên."""
+	from vagabond import cua_don
+	from vagabond import ung_truoc_don as utd
+
+	frappe.db.sql("select name from `tab%s` where name=%%s for update" % cua_don.DT, (ma,))
+	d = frappe.db.get_value(cua_don.DT, ma, ["phai_tra", "da_tra", "trang_thai"], as_dict=True, for_update=True)
+	h = utd.khoa_dong_sao_ke([g["name"]]).get(g["name"])
+	if not d or not h or d.trang_thai in cua_don.t.DA_HUY or (chua_tra and flt(d.da_tra) > 0) or abs(flt(d.phai_tra) - flt(d.da_tra) - g["tien"]) > SAI_SO:
+		return None
+	if cint(h.docstatus) == 2 or (h.unallocated_amount is not None and flt(h.unallocated_amount) < flt(h.deposit) - 0.5):
+		return None
+	return h
 
 
 def _noi(ma, g, chi_don=None, chi_gd=None):
@@ -370,12 +454,8 @@ def _noi(ma, g, chi_don=None, chi_gd=None):
 	from vagabond import cua_don
 	from vagabond import ung_truoc_don as utd
 
-	frappe.db.sql("select name from `tab%s` where name=%%s for update" % cua_don.DT, (ma,))
-	d = frappe.db.get_value(cua_don.DT, ma, ["phai_tra", "da_tra", "trang_thai"], as_dict=True, for_update=True)
-	h = utd.khoa_dong_sao_ke([g["name"]]).get(g["name"])
-	if not d or not h or d.trang_thai in cua_don.t.DA_HUY or flt(d.da_tra) > 0 or abs(flt(d.phai_tra) - g["tien"]) > SAI_SO:
-		return 0
-	if cint(h.docstatus) == 2 or (h.unallocated_amount is not None and flt(h.unallocated_amount) < flt(h.deposit) - 0.5):
+	h = _khoa_cap(ma, g)
+	if not h:
 		return 0
 	if _cap(_don_thieu(chi_don), _khoan_troi(chi_gd)).get(g["name"]) != ma:
 		return 0

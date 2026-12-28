@@ -114,6 +114,7 @@ function tqChipTtDot(d) {
 }
 
 async function scrTqDot() {
+  if (qvChan('TQV')) return;
   tqCss();
   frame('Tặng quà khách VIP', '<div class="emp"><div class="e1">⏳</div></div>');
   var kq;
@@ -143,12 +144,12 @@ async function scrTqDot() {
       /* Nut nhan ban nam TRONG the nhung tach data rieng. Bam vao the la mo
          dot, bam dung nut la nhan ban - nen o tren phai soi data-nb TRUOC
          data-dot, khong thi bam nut cung chi mo dot. */
-      '<div style="display:flex;gap:8px;margin-top:8px">' +
+      (kq.chi_doc ? '' : '<div style="display:flex;gap:8px;margin-top:8px">' +
       '<button class="btn gh" data-sd="' + h(d.name) + '" ' +
       'style="flex:1;margin:0;padding:7px 10px;font-size:13px">✏️ Sửa đợt</button>' +
       '<button class="btn gh" data-nb="' + h(d.name) + '" data-nbten="' + h(d.ten_dot) + '" ' +
       'style="flex:1;margin:0;padding:7px 10px;font-size:13px">🗓️ Nhân bản</button>' +
-      '</div></div>';
+      '</div>') + '</div>';
   }).join('') : dsGoc.length ? '<div class="emp"><div class="e1">🔎</div>' +
     '<div class="e2">Không có đợt nào ở trạng thái này</div>' +
     '<div class="e3">Bấm chip Tất cả để xem mọi đợt</div></div>' : '<div class="emp"><div class="e1">🎁</div>' +
@@ -156,7 +157,7 @@ async function scrTqDot() {
     '<div class="e3">Bấm nút cộng ở góc dưới bên phải để mở đợt đầu tiên, ví dụ Trung thu 2026</div></div>';
 
   var b = frame('Tặng quà khách VIP', chipTt + than, {
-    fab: 1,
+    fab: !kq.chi_doc,
     onFab: function () { tqd.form = null; go(scrTqLapDot); }
   });
   b.onclick = function (e) {
@@ -198,13 +199,14 @@ function tqCauNganSach(t, nganSach) {
 }
 
 async function scrTqDs() {
+  if (qvChan('TQV')) return;
   tqCss();
   if (!tq.dot) return go(scrTqDot);
   frame(tq.ten_dot || 'Danh sách tặng quà', '<div class="emp"><div class="e1">⏳</div></div>');
   var kq;
   /* Don da huy ben ban hang thi phieu tro ve cho len don. Loi o buoc nay
      khong chan danh sach: danh sach van phai mo duoc. */
-  try { await api('vagabond.tang_qua_don.cap_nhat_tu_don', { dot: tq.dot }); } catch (e0) { }
+  if ((S.roles || []).some(function (r) { return ['Sales User', 'Sales Manager', 'System Manager', 'Marketing'].indexOf(r) >= 0; })) try { await api('vagabond.tang_qua_don.cap_nhat_tu_don', { dot: tq.dot }); } catch (e0) { }
   try {
     kq = await api('vagabond.tang_qua.danh_sach',
       { dot: tq.dot, loc: tq.loc, nhom: tq.nhom, tim: tq.tim, cua: tq.cua, ngay: tq.ngay });
@@ -264,12 +266,12 @@ function tqVeDs(kq) {
   var b = frame(tq.ten_dot || 'Danh sách tặng quà',
     '<div class="tqds" style="padding:10px 12px 0">' + locGon([{ ten: 'Trạng thái', html: chip }, { ten: 'Nhóm khách', html: chipNhom }, { ten: 'Ngày giao', ngay: 1, html: chipNgay }]) + '</div>' + tomTat + otim + '<div style="padding-top:4px">' + than + '</div>',
     {
-      fab: 1, onFab: function () { tq.form = null; go(scrTqSua); },
+      fab: !kq.chi_doc, onFab: function () { tq.form = null; go(scrTqSua); },
       /* Nut cong o goc phai mo tung phieu mot, nut nay them ca chuc nguoi
          mot luc. Hai viec khac han nhau nen hai nut khac nhau. */
       /* MOT nut hanh dong, mo mot bang chon hai duong them khach. Hai
          nut tren thanh tieu de thi khong con cho cho nut Ve. */
-      action: '👥',
+      action: kq.chi_doc ? '' : '👥',
       onAction: tqThemKhachKieuGi
     });
 
@@ -314,6 +316,7 @@ function tqVeDs(kq) {
 var TQ_LH_KE = { 'Chua lien he': 'Da lien he', 'Da lien he': 'Khach xac nhan', 'Khach xac nhan': 'Chua lien he' };
 
 function tqDong(x) {
+  if (x.chi_doc) return '<div class="tqr" data-ma="' + h(x.name) + '"><b>' + h(x.ten_khach) + '</b><div>' + h(x.tom_mon || '') + '</div><div>' + h(x.sdt_khach) + '</div><div>' + h(x.ten_tt_tang || '') + '</div></div>';
   var daLh = x.tt_lien_he !== 'Chua lien he';
   var xn = x.tt_lien_he === 'Khach xac nhan';
   var tang = x.tt_tang === 'Da tang';
@@ -498,6 +501,7 @@ async function tqNapDanhMuc() {
 }
 
 async function scrTqSua() {
+  if (qvChan('TQV')) return;
   tqCss();
   frame('Phiếu tặng quà', '<div class="emp"><div class="e1">⏳</div></div>');
   var dm;
@@ -511,6 +515,7 @@ async function scrTqSua() {
     catch (e) { return frame('Phiếu tặng quà',
       '<div class="emp"><div class="e1">⚠️</div><div class="e2">' + h(errMsg(e)) + '</div></div>'); }
   }
+  if (p.chi_doc) return frame('Phiếu tặng quà', '<div class="card"><b>' + h(p.ten_khach) + '</b><p>' + h(p.sdt_khach) + '</p>' + (p.mon || []).map(function (m) { return '<div>' + h(m.ten_mon || m.mon) + ' × ' + h(m.so_luong) + '</div>'; }).join('') + '</div>');
   if (!p.mon) p.mon = [];
   if (!p.bo_phan_lam) p.bo_phan_lam = 'Sales';
   if (!p.tt_tang) p.tt_tang = 'Chua tang';

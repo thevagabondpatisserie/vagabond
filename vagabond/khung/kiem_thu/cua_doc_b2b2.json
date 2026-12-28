@@ -2,61 +2,378 @@
   "man": {
     "scrDonSiWeb": {
       "ma_o": "BSI",
-      "api": [
-        "frappe.client.get",
-        "upload_file",
-        "vagabond.banh_si.ds_don",
-        "vagabond.banh_si.ghi_so_phieu",
-        "vagabond.banh_si.giao_hang",
-        "vagabond.banh_si.huy_don",
-        "vagabond.banh_si.kiem_tien_ve",
-        "vagabond.banh_si.xem_don",
-        "vagabond.banh_si.xep_lich",
-        "vagabond.dia_chi.chi_tiet_dia_chi",
-        "vagabond.dia_chi.goi_y_dia_chi",
-        "vagabond.hop_thu_don.bo_dia_chi",
-        "vagabond.hop_thu_don.luu_dia_chi",
-        "vagabond.hop_thu_don.so_dia_chi",
-        "vagabond.khung.cong_cu_ds.xuat_excel",
-        "vagabond.si_van_don.dat_dia_chi",
-        "vagabond.so_don.danh_sach",
-        "vagabond.sua_don.doi_tu_lay",
-        "vagabond.theo_doi_giao.bao_vi_tri",
-        "vagabond.theo_doi_giao.bat_dau_giao",
-        "vagabond.theo_doi_giao.lay_link",
-        "vagabond.thu_ho_quay.danh_sach",
-        "vagabond.thu_ho_quay.danh_sach_tdw",
-        "vagabond.thu_ho_quay.huy",
-        "vagabond.thu_ho_quay.thu",
-        "vagabond.van_don.bo_loc_vd",
-        "vagabond.van_don.book_xe",
-        "vagabond.van_don.chi_tiet_vd",
-        "vagabond.van_don.chuyen_cua_toi",
-        "vagabond.van_don.chuyen_dang_chay",
-        "vagabond.van_don.da_bao_doi",
-        "vagabond.van_don.danh_sach",
-        "vagabond.van_don.danh_sach_vd",
-        "vagabond.van_don.dau_chong_nham",
-        "vagabond.van_don.doi_soat_cod",
-        "vagabond.van_don.dong_bo_pancake",
-        "vagabond.van_don.ds_diem_pickup",
-        "vagabond.van_don.ds_diem_pickup_vd",
-        "vagabond.van_don.ds_shipper",
-        "vagabond.van_don.ds_shipper_vd",
-        "vagabond.van_don.gan_shipper",
-        "vagabond.van_don.giao_loi",
-        "vagabond.van_don.giao_xong",
-        "vagabond.van_don.go_anh",
-        "vagabond.van_don.gop_chuyen",
-        "vagabond.van_don.khach_khong_ky",
-        "vagabond.van_don.kiem_hop",
-        "vagabond.van_don.luu_dieu_chuyen",
-        "vagabond.van_don.luu_phi_book",
-        "vagabond.van_don.nhan_don",
-        "vagabond.van_don.phieu_in",
-        "vagabond.van_don.phieu_in_vd",
-        "vagabond.van_don.xac_nhan_cod"
-      ],
+      "api": {
+        "frappe.client.get": [
+          "scrVdView"
+        ],
+        "upload_file": [
+          "vdUpload"
+        ],
+        "vagabond.ban_hang.otp_hien_tai": [
+          "posXinPhep",
+          "posXinPhep"
+        ],
+        "vagabond.banh_si.ds_don": [
+          "scrDonSiWeb",
+          "scrDonSiWeb"
+        ],
+        "vagabond.banh_si.ghi_so_phieu": [
+          "scrDonSiWebCt"
+        ],
+        "vagabond.banh_si.giao_hang": [
+          "bsiSheetGiao"
+        ],
+        "vagabond.banh_si.huy_don": [
+          "bsiSheetHuy"
+        ],
+        "vagabond.banh_si.kiem_tien_ve": [
+          "bsiSheetQr",
+          "bsiSheetQr"
+        ],
+        "vagabond.banh_si.xem_don": [
+          "scrDonSiWebCt",
+          "scrDonSiWebCt"
+        ],
+        "vagabond.banh_si.xep_lich": [
+          "bsiSheetLich"
+        ],
+        "vagabond.dia_chi.chi_tiet_dia_chi": [
+          "htkFormDiaChi",
+          "htkFormDiaChi"
+        ],
+        "vagabond.dia_chi.goi_y_dia_chi": [
+          "htkFormDiaChi",
+          "htkFormDiaChi"
+        ],
+        "vagabond.don_erp.doi_trang_thai": [
+          "ddeVe",
+          "ddeHoiHuy"
+        ],
+        "vagabond.don_erp.ghi_da_tra": [
+          "ddeGhiTra"
+        ],
+        "vagabond.don_erp.lay_qr": [
+          "ddeMoQr",
+          "ddeMoQr",
+          "ddeMoQr",
+          "ddeMoQr"
+        ],
+        "vagabond.don_erp.mo": [
+          "ddeXem",
+          "ddeXem"
+        ],
+        "vagabond.don_quay.danh_sach": [
+          "scrDonGiaoQuay",
+          "scrDonGiaoQuay"
+        ],
+        "vagabond.don_quay.gsm_bao_gia": [
+          "dqBam",
+          "dqBam"
+        ],
+        "vagabond.don_ve_erp.da_bao_bep": [
+          "sddGanErp",
+          "sddGanErp"
+        ],
+        "vagabond.hoan_tien.tao": [
+          "htFGui",
+          "htFGui"
+        ],
+        "vagabond.hoan_tien.tao_huy_nhap": [
+          "htFGui",
+          "htFGui"
+        ],
+        "vagabond.hoan_tien.tao_tien_du": [
+          "htFGui",
+          "htFGui"
+        ],
+        "vagabond.hoan_tien.tinh_trang": [
+          "htNapGoiY",
+          "htNapGoiY"
+        ],
+        "vagabond.hoan_tien.xem_tien_du": [
+          "hoanMoFormDu",
+          "hoanMoFormDu"
+        ],
+        "vagabond.hop_thu_don.bo_dia_chi": [
+          "htkFormDiaChi"
+        ],
+        "vagabond.hop_thu_don.luu_dia_chi": [
+          "htkFormDiaChi"
+        ],
+        "vagabond.hop_thu_don.so_dia_chi": [
+          "htkSoDiaChi"
+        ],
+        "vagabond.khung.cong_cu_ds.xuat_excel": [
+          "dsXuatExcel",
+          "dsXuatExcel"
+        ],
+        "vagabond.ngan_hang.tim": [
+          "nhChon",
+          "nhChon"
+        ],
+        "vagabond.noi_tien_don.go": [
+          "ddeGoNoi"
+        ],
+        "vagabond.onepay_dat.con_lai": [
+          "ddtMoThe",
+          "ddtMoThe"
+        ],
+        "vagabond.onepay_dat.ma_the": [
+          "ddtMoThe",
+          "ddtMoThe"
+        ],
+        "vagabond.si_van_don.dat_dia_chi": [
+          "bsiDoiDiaChi"
+        ],
+        "vagabond.si_van_don.lap": [
+          "sddCoVd",
+          "sddCoVd"
+        ],
+        "vagabond.so_don.danh_sach": [
+          "sddTaiNen",
+          "sddTaiNen",
+          "scrSoDonDatTruoc",
+          "scrSoDonDatTruoc",
+          "sddCoVd",
+          "sddCoVd"
+        ],
+        "vagabond.so_don.luu_diem_giao_web": [
+          "sddCaiDat",
+          "sddCaiDat"
+        ],
+        "vagabond.sua_don.cap_nhat_don": [
+          "sddLuuSua",
+          "sddLuuSua"
+        ],
+        "vagabond.sua_don.doi_tu_lay": [
+          "vdDoiCachNhan",
+          "vdDoiCachNhan",
+          "vdDoiCachNhan",
+          "vdDoiCachNhan"
+        ],
+        "vagabond.sua_don.mo_sua_don": [
+          "sddXem",
+          "sddXem"
+        ],
+        "vagabond.sua_don.xem_sua": [
+          "sddLuuSua",
+          "sddLuuSua"
+        ],
+        "vagabond.theo_doi_giao.bao_vi_tri": [
+          "vdBatViTri",
+          "vdBatViTri"
+        ],
+        "vagabond.theo_doi_giao.bat_dau_giao": [
+          "scrVdView",
+          "scrVdView"
+        ],
+        "vagabond.theo_doi_giao.lay_link": [
+          "vdChepLinkTheoDoi",
+          "vdChepLinkTheoDoi"
+        ],
+        "vagabond.thiet_ke_rieng.ds_don": [
+          "scrDonDatTruoc",
+          "scrDonDatTruoc"
+        ],
+        "vagabond.thiet_ke_rieng.ghi_so_phieu": [
+          "scrDonDatTruocCt"
+        ],
+        "vagabond.thiet_ke_rieng.giao_banh": [
+          "ddtSheetGiao"
+        ],
+        "vagabond.thiet_ke_rieng.huy": [
+          "ddtSheetHuy"
+        ],
+        "vagabond.thiet_ke_rieng.kiem_tien_ve": [
+          "ddtSheetThu",
+          "ddtSheetThu"
+        ],
+        "vagabond.thiet_ke_rieng.thu_tien_mat": [
+          "ddtSheetThu"
+        ],
+        "vagabond.thiet_ke_rieng.xem": [
+          "scrDonDatTruocCt",
+          "scrDonDatTruocCt"
+        ],
+        "vagabond.thu_ho_quay.danh_sach": [
+          "tdwVdNap",
+          "tdwVdNap"
+        ],
+        "vagabond.thu_ho_quay.danh_sach_tdw": [
+          "scrThuDonWeb",
+          "scrThuDonWeb"
+        ],
+        "vagabond.thu_ho_quay.huy": [
+          "tdwGoThu",
+          "tdwGoThu"
+        ],
+        "vagabond.thu_ho_quay.thu": [
+          "tdwMoThu",
+          "tdwMoThu"
+        ],
+        "vagabond.tim_ma_don.tim": [
+          "sddTimXa",
+          "sddTimXa"
+        ],
+        "vagabond.van_don.bo_loc_vd": [
+          "vdNapDanhSach",
+          "vdNapDanhSach"
+        ],
+        "vagabond.van_don.book_xe": [
+          "scrVdView"
+        ],
+        "vagabond.van_don.chi_tiet_vd": [
+          "scrVdView",
+          "scrVdView"
+        ],
+        "vagabond.van_don.chuyen_cua_toi": [
+          "vdChiDuongToi",
+          "vdChiDuongToi"
+        ],
+        "vagabond.van_don.chuyen_dang_chay": [
+          "vdGopChuyen",
+          "vdGopChuyen"
+        ],
+        "vagabond.van_don.da_bao_doi": [
+          "vdDaBao",
+          "vdDaBao"
+        ],
+        "vagabond.van_don.danh_sach": [
+          "bsiPhanCong",
+          "bsiPhanCong"
+        ],
+        "vagabond.van_don.danh_sach_vd": [
+          "vdNapDanhSach",
+          "vdNapDanhSach"
+        ],
+        "vagabond.van_don.dau_chong_nham": [
+          "scrVdView",
+          "scrVdView",
+          "vdDocHop",
+          "vdDocHop"
+        ],
+        "vagabond.van_don.doi_soat_cod": [
+          "scrVdCod",
+          "scrVdCod"
+        ],
+        "vagabond.van_don.dong_bo_pancake": [
+          "vdDongBoNgay",
+          "vdDongBoNgay",
+          "sddCoVd",
+          "sddCoVd"
+        ],
+        "vagabond.van_don.ds_diem_pickup": [
+          "vdNapDiem",
+          "vdNapDiem"
+        ],
+        "vagabond.van_don.ds_diem_pickup_vd": [
+          "vdNapDiem",
+          "vdNapDiem"
+        ],
+        "vagabond.van_don.ds_shipper": [
+          "vdChonShipper",
+          "vdChonShipper",
+          "scrVdView",
+          "scrVdView",
+          "vdGopChuyen",
+          "vdGopChuyen"
+        ],
+        "vagabond.van_don.ds_shipper_vd": [
+          "vdChonShipper",
+          "vdChonShipper",
+          "scrVdView",
+          "scrVdView",
+          "vdNapDanhSach",
+          "vdNapDanhSach"
+        ],
+        "vagabond.van_don.gan_shipper": [
+          "vdGanNguoiGiao"
+        ],
+        "vagabond.van_don.giao_loi": [
+          "scrVdView",
+          "scrVdView"
+        ],
+        "vagabond.van_don.giao_xong": [
+          "scrVdView",
+          "scrVdView",
+          "sddLam",
+          "sddLam"
+        ],
+        "vagabond.van_don.go_anh": [
+          "vdGoAnh",
+          "vdGoAnh"
+        ],
+        "vagabond.van_don.gop_chuyen": [
+          "vdGopChuyen"
+        ],
+        "vagabond.van_don.khach_khong_ky": [
+          "scrVdView",
+          "scrVdView"
+        ],
+        "vagabond.van_don.kiem_hop": [
+          "vdKiemHop",
+          "vdKiemHop"
+        ],
+        "vagabond.van_don.luu_dieu_chuyen": [
+          "vdSuaDieuChuyen",
+          "vdSuaDieuChuyen"
+        ],
+        "vagabond.van_don.luu_phi_book": [
+          "scrVdView",
+          "scrVdView"
+        ],
+        "vagabond.van_don.nhan_don": [
+          "scrVdView"
+        ],
+        "vagabond.van_don.phieu_in": [
+          "vdInPhieu",
+          "vdInPhieu"
+        ],
+        "vagabond.van_don.phieu_in_qldt": [
+          "vdInPhieu",
+          "vdInPhieu"
+        ],
+        "vagabond.van_don.phieu_in_vd": [
+          "vdInPhieu",
+          "vdInPhieu"
+        ],
+        "vagabond.van_don.xac_nhan_cod": [
+          "scrVdCod",
+          "scrVdCod"
+        ],
+        "vagabond.don_huy.tao_hoan": [
+          "dhGui",
+          "dhGui"
+        ],
+        "vagabond.don_huy.xem_hoan": [
+          "dhMo",
+          "dhMo"
+        ],
+        "vagabond.don_huy.xong_tra_khac": [
+          "dhGhiKhac",
+          "dhGhiKhac"
+        ],
+        "vagabond.ho_so_bo_sung.nen_tep": [
+          "huUpTep",
+          "huUpTep"
+        ],
+        "vagabond.hoi_truoc_giao.da_sap_xep": [
+          "vdXnXong",
+          "vdXnXong"
+        ],
+        "vagabond.huy_don.bang_chung_chat": [
+          "dhMo",
+          "dhMo"
+        ],
+        "vagabond.huy_don.huy": [
+          "hdyBam",
+          "hdyBam"
+        ],
+        "vagabond.huy_don.xem": [
+          "hdyMo",
+          "hdyMo"
+        ]
+      },
       "chua_ro": [
         [
           "bsiGoi",
@@ -69,67 +386,404 @@
         [
           "vdUpload",
           "fetch('/api/method/upload_file', { method: 'POST', headers: hd, body: fd })"
+        ],
+        [
+          "ddtGoi",
+          "api(method, args)"
+        ],
+        [
+          "dqGoi",
+          "api('vagabond.don_quay.' + ham, than)"
+        ],
+        [
+          "ddeGui",
+          "api(ham, dl)"
+        ],
+        [
+          "huUpTep",
+          "fetch('/api/method/upload_file', {\n      method: 'POST', credentials: 'same-origin', cache: 'no-store',\n      headers: { 'X-Frappe-CSRF-Token': csrfTok() }, body: fd\n    })"
+        ],
+        [
+          "refreshCsrf",
+          "fetch(location.pathname + '?nc=' + (new Date()).getTime(), { credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'text/html' } })"
         ]
       ],
       "da_ra": true
     },
     "scrDonSiWebCt": {
       "ma_o": "BSI",
-      "api": [
-        "frappe.client.get",
-        "upload_file",
-        "vagabond.banh_si.ds_don",
-        "vagabond.banh_si.ghi_so_phieu",
-        "vagabond.banh_si.giao_hang",
-        "vagabond.banh_si.huy_don",
-        "vagabond.banh_si.kiem_tien_ve",
-        "vagabond.banh_si.xem_don",
-        "vagabond.banh_si.xep_lich",
-        "vagabond.dia_chi.chi_tiet_dia_chi",
-        "vagabond.dia_chi.goi_y_dia_chi",
-        "vagabond.hop_thu_don.bo_dia_chi",
-        "vagabond.hop_thu_don.luu_dia_chi",
-        "vagabond.hop_thu_don.so_dia_chi",
-        "vagabond.khung.cong_cu_ds.xuat_excel",
-        "vagabond.si_van_don.dat_dia_chi",
-        "vagabond.so_don.danh_sach",
-        "vagabond.sua_don.doi_tu_lay",
-        "vagabond.theo_doi_giao.bao_vi_tri",
-        "vagabond.theo_doi_giao.bat_dau_giao",
-        "vagabond.theo_doi_giao.lay_link",
-        "vagabond.thu_ho_quay.danh_sach",
-        "vagabond.thu_ho_quay.danh_sach_tdw",
-        "vagabond.thu_ho_quay.huy",
-        "vagabond.thu_ho_quay.thu",
-        "vagabond.van_don.bo_loc_vd",
-        "vagabond.van_don.book_xe",
-        "vagabond.van_don.chi_tiet_vd",
-        "vagabond.van_don.chuyen_cua_toi",
-        "vagabond.van_don.chuyen_dang_chay",
-        "vagabond.van_don.da_bao_doi",
-        "vagabond.van_don.danh_sach",
-        "vagabond.van_don.danh_sach_vd",
-        "vagabond.van_don.dau_chong_nham",
-        "vagabond.van_don.doi_soat_cod",
-        "vagabond.van_don.dong_bo_pancake",
-        "vagabond.van_don.ds_diem_pickup",
-        "vagabond.van_don.ds_diem_pickup_vd",
-        "vagabond.van_don.ds_shipper",
-        "vagabond.van_don.ds_shipper_vd",
-        "vagabond.van_don.gan_shipper",
-        "vagabond.van_don.giao_loi",
-        "vagabond.van_don.giao_xong",
-        "vagabond.van_don.go_anh",
-        "vagabond.van_don.gop_chuyen",
-        "vagabond.van_don.khach_khong_ky",
-        "vagabond.van_don.kiem_hop",
-        "vagabond.van_don.luu_dieu_chuyen",
-        "vagabond.van_don.luu_phi_book",
-        "vagabond.van_don.nhan_don",
-        "vagabond.van_don.phieu_in",
-        "vagabond.van_don.phieu_in_vd",
-        "vagabond.van_don.xac_nhan_cod"
-      ],
+      "api": {
+        "frappe.client.get": [
+          "scrVdView"
+        ],
+        "upload_file": [
+          "vdUpload"
+        ],
+        "vagabond.ban_hang.otp_hien_tai": [
+          "posXinPhep",
+          "posXinPhep"
+        ],
+        "vagabond.banh_si.ds_don": [
+          "scrDonSiWeb",
+          "scrDonSiWeb"
+        ],
+        "vagabond.banh_si.ghi_so_phieu": [
+          "scrDonSiWebCt"
+        ],
+        "vagabond.banh_si.giao_hang": [
+          "bsiSheetGiao"
+        ],
+        "vagabond.banh_si.huy_don": [
+          "bsiSheetHuy"
+        ],
+        "vagabond.banh_si.kiem_tien_ve": [
+          "bsiSheetQr",
+          "bsiSheetQr"
+        ],
+        "vagabond.banh_si.xem_don": [
+          "scrDonSiWebCt",
+          "scrDonSiWebCt"
+        ],
+        "vagabond.banh_si.xep_lich": [
+          "bsiSheetLich"
+        ],
+        "vagabond.dia_chi.chi_tiet_dia_chi": [
+          "htkFormDiaChi",
+          "htkFormDiaChi"
+        ],
+        "vagabond.dia_chi.goi_y_dia_chi": [
+          "htkFormDiaChi",
+          "htkFormDiaChi"
+        ],
+        "vagabond.don_erp.doi_trang_thai": [
+          "ddeVe",
+          "ddeHoiHuy"
+        ],
+        "vagabond.don_erp.ghi_da_tra": [
+          "ddeGhiTra"
+        ],
+        "vagabond.don_erp.lay_qr": [
+          "ddeMoQr",
+          "ddeMoQr",
+          "ddeMoQr",
+          "ddeMoQr"
+        ],
+        "vagabond.don_erp.mo": [
+          "ddeXem",
+          "ddeXem"
+        ],
+        "vagabond.don_quay.danh_sach": [
+          "scrDonGiaoQuay",
+          "scrDonGiaoQuay"
+        ],
+        "vagabond.don_quay.gsm_bao_gia": [
+          "dqBam",
+          "dqBam"
+        ],
+        "vagabond.don_ve_erp.da_bao_bep": [
+          "sddGanErp",
+          "sddGanErp"
+        ],
+        "vagabond.hoan_tien.tao": [
+          "htFGui",
+          "htFGui"
+        ],
+        "vagabond.hoan_tien.tao_huy_nhap": [
+          "htFGui",
+          "htFGui"
+        ],
+        "vagabond.hoan_tien.tao_tien_du": [
+          "htFGui",
+          "htFGui"
+        ],
+        "vagabond.hoan_tien.tinh_trang": [
+          "htNapGoiY",
+          "htNapGoiY"
+        ],
+        "vagabond.hoan_tien.xem_tien_du": [
+          "hoanMoFormDu",
+          "hoanMoFormDu"
+        ],
+        "vagabond.hop_thu_don.bo_dia_chi": [
+          "htkFormDiaChi"
+        ],
+        "vagabond.hop_thu_don.luu_dia_chi": [
+          "htkFormDiaChi"
+        ],
+        "vagabond.hop_thu_don.so_dia_chi": [
+          "htkSoDiaChi"
+        ],
+        "vagabond.khung.cong_cu_ds.xuat_excel": [
+          "dsXuatExcel",
+          "dsXuatExcel"
+        ],
+        "vagabond.ngan_hang.tim": [
+          "nhChon",
+          "nhChon"
+        ],
+        "vagabond.noi_tien_don.go": [
+          "ddeGoNoi"
+        ],
+        "vagabond.onepay_dat.con_lai": [
+          "ddtMoThe",
+          "ddtMoThe"
+        ],
+        "vagabond.onepay_dat.ma_the": [
+          "ddtMoThe",
+          "ddtMoThe"
+        ],
+        "vagabond.si_van_don.dat_dia_chi": [
+          "bsiDoiDiaChi"
+        ],
+        "vagabond.si_van_don.lap": [
+          "sddCoVd",
+          "sddCoVd"
+        ],
+        "vagabond.so_don.danh_sach": [
+          "sddTaiNen",
+          "sddTaiNen",
+          "scrSoDonDatTruoc",
+          "scrSoDonDatTruoc",
+          "sddCoVd",
+          "sddCoVd"
+        ],
+        "vagabond.so_don.luu_diem_giao_web": [
+          "sddCaiDat",
+          "sddCaiDat"
+        ],
+        "vagabond.sua_don.cap_nhat_don": [
+          "sddLuuSua",
+          "sddLuuSua"
+        ],
+        "vagabond.sua_don.doi_tu_lay": [
+          "vdDoiCachNhan",
+          "vdDoiCachNhan",
+          "vdDoiCachNhan",
+          "vdDoiCachNhan"
+        ],
+        "vagabond.sua_don.mo_sua_don": [
+          "sddXem",
+          "sddXem"
+        ],
+        "vagabond.sua_don.xem_sua": [
+          "sddLuuSua",
+          "sddLuuSua"
+        ],
+        "vagabond.theo_doi_giao.bao_vi_tri": [
+          "vdBatViTri",
+          "vdBatViTri"
+        ],
+        "vagabond.theo_doi_giao.bat_dau_giao": [
+          "scrVdView",
+          "scrVdView"
+        ],
+        "vagabond.theo_doi_giao.lay_link": [
+          "vdChepLinkTheoDoi",
+          "vdChepLinkTheoDoi"
+        ],
+        "vagabond.thiet_ke_rieng.ds_don": [
+          "scrDonDatTruoc",
+          "scrDonDatTruoc"
+        ],
+        "vagabond.thiet_ke_rieng.ghi_so_phieu": [
+          "scrDonDatTruocCt"
+        ],
+        "vagabond.thiet_ke_rieng.giao_banh": [
+          "ddtSheetGiao"
+        ],
+        "vagabond.thiet_ke_rieng.huy": [
+          "ddtSheetHuy"
+        ],
+        "vagabond.thiet_ke_rieng.kiem_tien_ve": [
+          "ddtSheetThu",
+          "ddtSheetThu"
+        ],
+        "vagabond.thiet_ke_rieng.thu_tien_mat": [
+          "ddtSheetThu"
+        ],
+        "vagabond.thiet_ke_rieng.xem": [
+          "scrDonDatTruocCt",
+          "scrDonDatTruocCt"
+        ],
+        "vagabond.thu_ho_quay.danh_sach": [
+          "tdwVdNap",
+          "tdwVdNap"
+        ],
+        "vagabond.thu_ho_quay.danh_sach_tdw": [
+          "scrThuDonWeb",
+          "scrThuDonWeb"
+        ],
+        "vagabond.thu_ho_quay.huy": [
+          "tdwGoThu",
+          "tdwGoThu"
+        ],
+        "vagabond.thu_ho_quay.thu": [
+          "tdwMoThu",
+          "tdwMoThu"
+        ],
+        "vagabond.tim_ma_don.tim": [
+          "sddTimXa",
+          "sddTimXa"
+        ],
+        "vagabond.van_don.bo_loc_vd": [
+          "vdNapDanhSach",
+          "vdNapDanhSach"
+        ],
+        "vagabond.van_don.book_xe": [
+          "scrVdView"
+        ],
+        "vagabond.van_don.chi_tiet_vd": [
+          "scrVdView",
+          "scrVdView"
+        ],
+        "vagabond.van_don.chuyen_cua_toi": [
+          "vdChiDuongToi",
+          "vdChiDuongToi"
+        ],
+        "vagabond.van_don.chuyen_dang_chay": [
+          "vdGopChuyen",
+          "vdGopChuyen"
+        ],
+        "vagabond.van_don.da_bao_doi": [
+          "vdDaBao",
+          "vdDaBao"
+        ],
+        "vagabond.van_don.danh_sach": [
+          "bsiPhanCong",
+          "bsiPhanCong"
+        ],
+        "vagabond.van_don.danh_sach_vd": [
+          "vdNapDanhSach",
+          "vdNapDanhSach"
+        ],
+        "vagabond.van_don.dau_chong_nham": [
+          "scrVdView",
+          "scrVdView",
+          "vdDocHop",
+          "vdDocHop"
+        ],
+        "vagabond.van_don.doi_soat_cod": [
+          "scrVdCod",
+          "scrVdCod"
+        ],
+        "vagabond.van_don.dong_bo_pancake": [
+          "vdDongBoNgay",
+          "vdDongBoNgay",
+          "sddCoVd",
+          "sddCoVd"
+        ],
+        "vagabond.van_don.ds_diem_pickup": [
+          "vdNapDiem",
+          "vdNapDiem"
+        ],
+        "vagabond.van_don.ds_diem_pickup_vd": [
+          "vdNapDiem",
+          "vdNapDiem"
+        ],
+        "vagabond.van_don.ds_shipper": [
+          "vdChonShipper",
+          "vdChonShipper",
+          "scrVdView",
+          "scrVdView",
+          "vdGopChuyen",
+          "vdGopChuyen"
+        ],
+        "vagabond.van_don.ds_shipper_vd": [
+          "vdChonShipper",
+          "vdChonShipper",
+          "scrVdView",
+          "scrVdView",
+          "vdNapDanhSach",
+          "vdNapDanhSach"
+        ],
+        "vagabond.van_don.gan_shipper": [
+          "vdGanNguoiGiao"
+        ],
+        "vagabond.van_don.giao_loi": [
+          "scrVdView",
+          "scrVdView"
+        ],
+        "vagabond.van_don.giao_xong": [
+          "scrVdView",
+          "scrVdView",
+          "sddLam",
+          "sddLam"
+        ],
+        "vagabond.van_don.go_anh": [
+          "vdGoAnh",
+          "vdGoAnh"
+        ],
+        "vagabond.van_don.gop_chuyen": [
+          "vdGopChuyen"
+        ],
+        "vagabond.van_don.khach_khong_ky": [
+          "scrVdView",
+          "scrVdView"
+        ],
+        "vagabond.van_don.kiem_hop": [
+          "vdKiemHop",
+          "vdKiemHop"
+        ],
+        "vagabond.van_don.luu_dieu_chuyen": [
+          "vdSuaDieuChuyen",
+          "vdSuaDieuChuyen"
+        ],
+        "vagabond.van_don.luu_phi_book": [
+          "scrVdView",
+          "scrVdView"
+        ],
+        "vagabond.van_don.nhan_don": [
+          "scrVdView"
+        ],
+        "vagabond.van_don.phieu_in": [
+          "vdInPhieu",
+          "vdInPhieu"
+        ],
+        "vagabond.van_don.phieu_in_qldt": [
+          "vdInPhieu",
+          "vdInPhieu"
+        ],
+        "vagabond.van_don.phieu_in_vd": [
+          "vdInPhieu",
+          "vdInPhieu"
+        ],
+        "vagabond.van_don.xac_nhan_cod": [
+          "scrVdCod",
+          "scrVdCod"
+        ],
+        "vagabond.don_huy.tao_hoan": [
+          "dhGui",
+          "dhGui"
+        ],
+        "vagabond.don_huy.xem_hoan": [
+          "dhMo",
+          "dhMo"
+        ],
+        "vagabond.don_huy.xong_tra_khac": [
+          "dhGhiKhac",
+          "dhGhiKhac"
+        ],
+        "vagabond.ho_so_bo_sung.nen_tep": [
+          "huUpTep",
+          "huUpTep"
+        ],
+        "vagabond.hoi_truoc_giao.da_sap_xep": [
+          "vdXnXong",
+          "vdXnXong"
+        ],
+        "vagabond.huy_don.bang_chung_chat": [
+          "dhMo",
+          "dhMo"
+        ],
+        "vagabond.huy_don.huy": [
+          "hdyBam",
+          "hdyBam"
+        ],
+        "vagabond.huy_don.xem": [
+          "hdyMo",
+          "hdyMo"
+        ]
+      },
       "chua_ro": [
         [
           "bsiGoi",
@@ -142,33 +796,99 @@
         [
           "vdUpload",
           "fetch('/api/method/upload_file', { method: 'POST', headers: hd, body: fd })"
+        ],
+        [
+          "ddtGoi",
+          "api(method, args)"
+        ],
+        [
+          "dqGoi",
+          "api('vagabond.don_quay.' + ham, than)"
+        ],
+        [
+          "ddeGui",
+          "api(ham, dl)"
+        ],
+        [
+          "huUpTep",
+          "fetch('/api/method/upload_file', {\n      method: 'POST', credentials: 'same-origin', cache: 'no-store',\n      headers: { 'X-Frappe-CSRF-Token': csrfTok() }, body: fd\n    })"
+        ],
+        [
+          "refreshCsrf",
+          "fetch(location.pathname + '?nc=' + (new Date()).getTime(), { credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'text/html' } })"
         ]
       ],
       "da_ra": true
     },
     "scrKhachSiWeb": {
       "ma_o": "BSIKH",
-      "api": [
-        "vagabond.banh_si.ban_lai",
-        "vagabond.banh_si.bang_gia",
-        "vagabond.banh_si.bo_gia",
-        "vagabond.banh_si.ds_dang_ky",
-        "vagabond.banh_si.ds_khach",
-        "vagabond.banh_si.duyet",
-        "vagabond.banh_si.luu_gia",
-        "vagabond.banh_si.luu_gpkd",
-        "vagabond.banh_si.luu_khach",
-        "vagabond.banh_si.luu_nguoi_dat",
-        "vagabond.banh_si.ngung_ban",
-        "vagabond.banh_si.them_quan",
-        "vagabond.banh_si.tim_khach",
-        "vagabond.banh_si.tim_mon",
-        "vagabond.banh_si.tu_choi",
-        "vagabond.gia_si.gan_bac",
-        "vagabond.khung.cong_cu_ds.xuat_excel",
-        "vagabond.tep_dinh_kem.go_ra",
-        "vagabond.tep_dinh_kem.nap_tam"
-      ],
+      "api": {
+        "vagabond.banh_si.ban_lai": [
+          "scrGiaSi"
+        ],
+        "vagabond.banh_si.bang_gia": [
+          "scrGiaSi",
+          "scrGiaSi"
+        ],
+        "vagabond.banh_si.bo_gia": [
+          "bsiSheetGia"
+        ],
+        "vagabond.banh_si.ds_dang_ky": [
+          "scrKhachSiWeb",
+          "scrKhachSiWeb"
+        ],
+        "vagabond.banh_si.ds_khach": [
+          "scrKhachSiWeb",
+          "scrKhachSiWeb"
+        ],
+        "vagabond.banh_si.duyet": [
+          "bsiSheetDuyet"
+        ],
+        "vagabond.banh_si.luu_gia": [
+          "bsiSheetGia"
+        ],
+        "vagabond.banh_si.luu_gpkd": [
+          "bsiSheetGpkd"
+        ],
+        "vagabond.banh_si.luu_khach": [
+          "scrGiaSi"
+        ],
+        "vagabond.banh_si.luu_nguoi_dat": [
+          "bsiSheetNguoiDat"
+        ],
+        "vagabond.banh_si.ngung_ban": [
+          "bsiSheetGia"
+        ],
+        "vagabond.banh_si.them_quan": [
+          "bsiSheetThemQuan"
+        ],
+        "vagabond.banh_si.tim_khach": [
+          "bsiSheetTimKhach",
+          "bsiSheetTimKhach"
+        ],
+        "vagabond.banh_si.tim_mon": [
+          "bsiSheetThemMon",
+          "bsiSheetThemMon"
+        ],
+        "vagabond.banh_si.tu_choi": [
+          "bsiSheetTuChoi"
+        ],
+        "vagabond.gia_si.gan_bac": [
+          "scrGiaSi"
+        ],
+        "vagabond.khung.cong_cu_ds.xuat_excel": [
+          "dsXuatExcel",
+          "dsXuatExcel"
+        ],
+        "vagabond.tep_dinh_kem.go_ra": [
+          "tdkNoi",
+          "tdkNoi"
+        ],
+        "vagabond.tep_dinh_kem.nap_tam": [
+          "tdkMotTep",
+          "tdkMotTep"
+        ]
+      },
       "chua_ro": [
         [
           "bsiGoi",
@@ -179,27 +899,73 @@
     },
     "scrGiaSi": {
       "ma_o": "BSIKH",
-      "api": [
-        "vagabond.banh_si.ban_lai",
-        "vagabond.banh_si.bang_gia",
-        "vagabond.banh_si.bo_gia",
-        "vagabond.banh_si.ds_dang_ky",
-        "vagabond.banh_si.ds_khach",
-        "vagabond.banh_si.duyet",
-        "vagabond.banh_si.luu_gia",
-        "vagabond.banh_si.luu_gpkd",
-        "vagabond.banh_si.luu_khach",
-        "vagabond.banh_si.luu_nguoi_dat",
-        "vagabond.banh_si.ngung_ban",
-        "vagabond.banh_si.them_quan",
-        "vagabond.banh_si.tim_khach",
-        "vagabond.banh_si.tim_mon",
-        "vagabond.banh_si.tu_choi",
-        "vagabond.gia_si.gan_bac",
-        "vagabond.khung.cong_cu_ds.xuat_excel",
-        "vagabond.tep_dinh_kem.go_ra",
-        "vagabond.tep_dinh_kem.nap_tam"
-      ],
+      "api": {
+        "vagabond.banh_si.ban_lai": [
+          "scrGiaSi"
+        ],
+        "vagabond.banh_si.bang_gia": [
+          "scrGiaSi",
+          "scrGiaSi"
+        ],
+        "vagabond.banh_si.bo_gia": [
+          "bsiSheetGia"
+        ],
+        "vagabond.banh_si.ds_dang_ky": [
+          "scrKhachSiWeb",
+          "scrKhachSiWeb"
+        ],
+        "vagabond.banh_si.ds_khach": [
+          "scrKhachSiWeb",
+          "scrKhachSiWeb"
+        ],
+        "vagabond.banh_si.duyet": [
+          "bsiSheetDuyet"
+        ],
+        "vagabond.banh_si.luu_gia": [
+          "bsiSheetGia"
+        ],
+        "vagabond.banh_si.luu_gpkd": [
+          "bsiSheetGpkd"
+        ],
+        "vagabond.banh_si.luu_khach": [
+          "scrGiaSi"
+        ],
+        "vagabond.banh_si.luu_nguoi_dat": [
+          "bsiSheetNguoiDat"
+        ],
+        "vagabond.banh_si.ngung_ban": [
+          "bsiSheetGia"
+        ],
+        "vagabond.banh_si.them_quan": [
+          "bsiSheetThemQuan"
+        ],
+        "vagabond.banh_si.tim_khach": [
+          "bsiSheetTimKhach",
+          "bsiSheetTimKhach"
+        ],
+        "vagabond.banh_si.tim_mon": [
+          "bsiSheetThemMon",
+          "bsiSheetThemMon"
+        ],
+        "vagabond.banh_si.tu_choi": [
+          "bsiSheetTuChoi"
+        ],
+        "vagabond.gia_si.gan_bac": [
+          "scrGiaSi"
+        ],
+        "vagabond.khung.cong_cu_ds.xuat_excel": [
+          "dsXuatExcel",
+          "dsXuatExcel"
+        ],
+        "vagabond.tep_dinh_kem.go_ra": [
+          "tdkNoi",
+          "tdkNoi"
+        ],
+        "vagabond.tep_dinh_kem.nap_tam": [
+          "tdkMotTep",
+          "tdkMotTep"
+        ]
+      },
       "chua_ro": [
         [
           "bsiGoi",
@@ -210,62 +976,240 @@
     },
     "scrHopDongHub": {
       "ma_o": "HDG",
-      "api": [
-        "upload_file",
-        "vagabond.bao_gia.cai_dat",
-        "vagabond.bao_gia.cd_doc",
-        "vagabond.bao_gia.cd_luu",
-        "vagabond.bao_gia.chi_tiet",
-        "vagabond.bao_gia.danh_sach",
-        "vagabond.bao_gia.doi_trang_thai",
-        "vagabond.bao_gia.goi_y_hop_dong",
-        "vagabond.bao_gia.gui_email",
-        "vagabond.bao_gia.lich_su",
-        "vagabond.bao_gia.luu",
-        "vagabond.bao_gia.mau_ds",
-        "vagabond.bao_gia.mau_luu",
-        "vagabond.bao_gia.mau_xoa",
-        "vagabond.bao_gia.moi",
-        "vagabond.bao_gia.nhan_ban",
-        "vagabond.bao_gia.tao_hop_dong",
-        "vagabond.bao_gia.tao_khach",
-        "vagabond.bao_gia.tao_phien_ban",
-        "vagabond.bao_gia.tu_mau",
-        "vagabond.bao_gia.tv_chi_tiet",
-        "vagabond.bao_gia.tv_danh_sach",
-        "vagabond.bao_gia.tv_luu",
-        "vagabond.bao_gia.tv_xoa",
-        "vagabond.bao_gia.xem_nguoi_nhan",
-        "vagabond.bao_gia.xem_truoc_nhap",
-        "vagabond.bao_gia.xem_truoc_tao_khach",
-        "vagabond.bao_gia.xoa",
-        "vagabond.bao_gia.xuat_pdf",
-        "vagabond.chon_mon.nguon",
-        "vagabond.dich.dich",
-        "vagabond.hop_dong.chi_tiet",
-        "vagabond.hop_dong.danh_sach",
-        "vagabond.hop_dong.doi_trang_thai",
-        "vagabond.hop_dong.gan_hoa_don",
-        "vagabond.hop_dong.go_phu_luc_scan",
-        "vagabond.hop_dong.hoa_don_chua_gan",
-        "vagabond.hop_dong.sua_nguoi_ky",
-        "vagabond.hop_dong_dieu_chinh.chot_dieu_chinh",
-        "vagabond.hop_dong_dieu_chinh.go_ban_chot",
-        "vagabond.hop_dong_dieu_chinh.huy_thuong_thao",
-        "vagabond.hop_dong_dieu_chinh.lich_su",
-        "vagabond.hop_dong_dieu_chinh.mo_thuong_thao",
-        "vagabond.hop_dong_dieu_chinh.tai_ban_chot",
-        "vagabond.hop_dong_dieu_chinh.tai_ve_ban_chot",
-        "vagabond.hop_dong_pdf.gui_email",
-        "vagabond.hop_dong_pdf.xem_nguoi_nhan",
-        "vagabond.hop_dong_pdf.xem_truoc",
-        "vagabond.hop_dong_pdf.xuat_pdf",
-        "vagabond.thu_hop_dong.ds_phieu",
-        "vagabond.thu_hop_dong.gui_email",
-        "vagabond.thu_hop_dong.xem_phieu",
-        "vagabond.thu_hop_dong.xem_truoc",
-        "vagabond.thu_hop_dong.xuat_pdf"
-      ],
+      "api": {
+        "upload_file": [
+          "bgTaiPhuLuc",
+          "vgbTaiAnh"
+        ],
+        "vagabond.bao_gia.cai_dat": [
+          "bgCaiDat",
+          "bgCaiDat"
+        ],
+        "vagabond.bao_gia.cd_doc": [
+          "scrBgCaiDat",
+          "scrBgCaiDat",
+          "hdGuiMail",
+          "hdGuiMail"
+        ],
+        "vagabond.bao_gia.cd_luu": [
+          "scrBgCaiDat",
+          "scrBgCaiDat"
+        ],
+        "vagabond.bao_gia.chi_tiet": [
+          "scrBgXem",
+          "scrBgXem"
+        ],
+        "vagabond.bao_gia.danh_sach": [
+          "scrHopDongHub",
+          "scrHopDongHub",
+          "scrBaoGia",
+          "scrBaoGia"
+        ],
+        "vagabond.bao_gia.doi_trang_thai": [
+          "scrBgXem",
+          "scrBgXem"
+        ],
+        "vagabond.bao_gia.goi_y_hop_dong": [
+          "bgChotHopDong",
+          "bgChotHopDong"
+        ],
+        "vagabond.bao_gia.gui_email": [
+          "bgGuiMail",
+          "bgGuiMail"
+        ],
+        "vagabond.bao_gia.lich_su": [
+          "scrBgXem",
+          "scrBgXem"
+        ],
+        "vagabond.bao_gia.luu": [
+          "bgTaoKhach",
+          "bgTaoKhach"
+        ],
+        "vagabond.bao_gia.mau_ds": [
+          "scrHopDongHub",
+          "scrHopDongHub",
+          "scrMauBg",
+          "scrMauBg",
+          "bgMoiHoi",
+          "bgMoiHoi"
+        ],
+        "vagabond.bao_gia.mau_luu": [
+          "bgLuuMau",
+          "bgLuuMau"
+        ],
+        "vagabond.bao_gia.mau_xoa": [
+          "scrMauBg",
+          "scrMauBg"
+        ],
+        "vagabond.bao_gia.moi": [
+          "bgMoi",
+          "bgMoi"
+        ],
+        "vagabond.bao_gia.nhan_ban": [
+          "scrBgXem",
+          "scrBgXem"
+        ],
+        "vagabond.bao_gia.tao_hop_dong": [
+          "bgChotHopDong",
+          "bgChotHopDong"
+        ],
+        "vagabond.bao_gia.tao_khach": [
+          "bgTaoKhach",
+          "bgTaoKhach"
+        ],
+        "vagabond.bao_gia.tao_phien_ban": [
+          "bgTaoPhienBan",
+          "bgTaoPhienBan"
+        ],
+        "vagabond.bao_gia.tu_mau": [
+          "bgMoi",
+          "bgMoi"
+        ],
+        "vagabond.bao_gia.tv_chi_tiet": [
+          "scrTvSua",
+          "scrTvSua"
+        ],
+        "vagabond.bao_gia.tv_danh_sach": [
+          "scrHopDongHub",
+          "scrHopDongHub",
+          "scrThuVien",
+          "scrThuVien"
+        ],
+        "vagabond.bao_gia.tv_luu": [
+          "scrTvSua",
+          "scrTvSua"
+        ],
+        "vagabond.bao_gia.tv_xoa": [
+          "scrTvSua",
+          "scrTvSua"
+        ],
+        "vagabond.bao_gia.xem_nguoi_nhan": [
+          "bgGuiMail",
+          "bgGuiMail"
+        ],
+        "vagabond.bao_gia.xem_truoc_nhap": [
+          "bgXemTruoc",
+          "bgXemTruoc"
+        ],
+        "vagabond.bao_gia.xem_truoc_tao_khach": [
+          "bgTaoKhach",
+          "bgTaoKhach"
+        ],
+        "vagabond.bao_gia.xoa": [
+          "scrBgXem",
+          "scrBgXem"
+        ],
+        "vagabond.bao_gia.xuat_pdf": [
+          "scrBgXem",
+          "scrBgXem",
+          "bgXemTruoc",
+          "bgXemTruoc"
+        ],
+        "vagabond.chon_mon.nguon": [
+          "vgbChonMon",
+          "vgbChonMon"
+        ],
+        "vagabond.dich.dich": [
+          "vgbDich",
+          "vgbDich"
+        ],
+        "vagabond.hop_dong.chi_tiet": [
+          "scrHdView",
+          "scrHdView"
+        ],
+        "vagabond.hop_dong.danh_sach": [
+          "scrHopDongHub",
+          "scrHopDongHub",
+          "scrHopDong",
+          "scrHopDong"
+        ],
+        "vagabond.hop_dong.doi_trang_thai": [
+          "scrHdView",
+          "scrHdView"
+        ],
+        "vagabond.hop_dong.gan_hoa_don": [
+          "scrHdView",
+          "scrHdView",
+          "hdGanHoaDon",
+          "hdGanHoaDon"
+        ],
+        "vagabond.hop_dong.go_phu_luc_scan": [
+          "scrHdView",
+          "scrHdView"
+        ],
+        "vagabond.hop_dong.hoa_don_chua_gan": [
+          "hdGanHoaDon",
+          "hdGanHoaDon"
+        ],
+        "vagabond.hop_dong.sua_nguoi_ky": [
+          "hdFormNguoiKy",
+          "hdFormNguoiKy"
+        ],
+        "vagabond.hop_dong_dieu_chinh.chot_dieu_chinh": [
+          "hdGanNutDieuChinh",
+          "hdGanNutDieuChinh"
+        ],
+        "vagabond.hop_dong_dieu_chinh.go_ban_chot": [
+          "hdGanNutDieuChinh",
+          "hdGanNutDieuChinh"
+        ],
+        "vagabond.hop_dong_dieu_chinh.huy_thuong_thao": [
+          "hdGanNutDieuChinh",
+          "hdGanNutDieuChinh"
+        ],
+        "vagabond.hop_dong_dieu_chinh.lich_su": [
+          "hdXemLichSu",
+          "hdXemLichSu"
+        ],
+        "vagabond.hop_dong_dieu_chinh.mo_thuong_thao": [
+          "hdGanNutDieuChinh",
+          "hdGanNutDieuChinh"
+        ],
+        "vagabond.hop_dong_dieu_chinh.tai_ban_chot": [
+          "hdTaiBanChot",
+          "hdTaiBanChot"
+        ],
+        "vagabond.hop_dong_dieu_chinh.tai_ve_ban_chot": [
+          "hdGanNutDieuChinh",
+          "hdGanNutDieuChinh"
+        ],
+        "vagabond.hop_dong_pdf.gui_email": [
+          "hdGuiMail",
+          "hdGuiMail"
+        ],
+        "vagabond.hop_dong_pdf.xem_nguoi_nhan": [
+          "hdGuiMail",
+          "hdGuiMail"
+        ],
+        "vagabond.hop_dong_pdf.xem_truoc": [
+          "scrHdView",
+          "scrHdView"
+        ],
+        "vagabond.hop_dong_pdf.xuat_pdf": [
+          "scrHdView",
+          "scrHdView"
+        ],
+        "vagabond.thu_hop_dong.ds_phieu": [
+          "hdVeDsPhieu",
+          "hdVeDsPhieu"
+        ],
+        "vagabond.thu_hop_dong.gui_email": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ],
+        "vagabond.thu_hop_dong.xem_phieu": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ],
+        "vagabond.thu_hop_dong.xem_truoc": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ],
+        "vagabond.thu_hop_dong.xuat_pdf": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ]
+      },
       "chua_ro": [
         [
           "bgTaiPhuLuc",
@@ -280,33 +1224,109 @@
     },
     "scrHopDong": {
       "ma_o": "HDG",
-      "api": [
-        "upload_file",
-        "vagabond.bao_gia.cd_doc",
-        "vagabond.hop_dong.chi_tiet",
-        "vagabond.hop_dong.danh_sach",
-        "vagabond.hop_dong.doi_trang_thai",
-        "vagabond.hop_dong.gan_hoa_don",
-        "vagabond.hop_dong.go_phu_luc_scan",
-        "vagabond.hop_dong.hoa_don_chua_gan",
-        "vagabond.hop_dong.sua_nguoi_ky",
-        "vagabond.hop_dong_dieu_chinh.chot_dieu_chinh",
-        "vagabond.hop_dong_dieu_chinh.go_ban_chot",
-        "vagabond.hop_dong_dieu_chinh.huy_thuong_thao",
-        "vagabond.hop_dong_dieu_chinh.lich_su",
-        "vagabond.hop_dong_dieu_chinh.mo_thuong_thao",
-        "vagabond.hop_dong_dieu_chinh.tai_ban_chot",
-        "vagabond.hop_dong_dieu_chinh.tai_ve_ban_chot",
-        "vagabond.hop_dong_pdf.gui_email",
-        "vagabond.hop_dong_pdf.xem_nguoi_nhan",
-        "vagabond.hop_dong_pdf.xem_truoc",
-        "vagabond.hop_dong_pdf.xuat_pdf",
-        "vagabond.thu_hop_dong.ds_phieu",
-        "vagabond.thu_hop_dong.gui_email",
-        "vagabond.thu_hop_dong.xem_phieu",
-        "vagabond.thu_hop_dong.xem_truoc",
-        "vagabond.thu_hop_dong.xuat_pdf"
-      ],
+      "api": {
+        "upload_file": [
+          "bgTaiPhuLuc"
+        ],
+        "vagabond.bao_gia.cd_doc": [
+          "hdGuiMail",
+          "hdGuiMail"
+        ],
+        "vagabond.hop_dong.chi_tiet": [
+          "scrHdView",
+          "scrHdView"
+        ],
+        "vagabond.hop_dong.danh_sach": [
+          "scrHopDong",
+          "scrHopDong"
+        ],
+        "vagabond.hop_dong.doi_trang_thai": [
+          "scrHdView",
+          "scrHdView"
+        ],
+        "vagabond.hop_dong.gan_hoa_don": [
+          "scrHdView",
+          "scrHdView",
+          "hdGanHoaDon",
+          "hdGanHoaDon"
+        ],
+        "vagabond.hop_dong.go_phu_luc_scan": [
+          "scrHdView",
+          "scrHdView"
+        ],
+        "vagabond.hop_dong.hoa_don_chua_gan": [
+          "hdGanHoaDon",
+          "hdGanHoaDon"
+        ],
+        "vagabond.hop_dong.sua_nguoi_ky": [
+          "hdFormNguoiKy",
+          "hdFormNguoiKy"
+        ],
+        "vagabond.hop_dong_dieu_chinh.chot_dieu_chinh": [
+          "hdGanNutDieuChinh",
+          "hdGanNutDieuChinh"
+        ],
+        "vagabond.hop_dong_dieu_chinh.go_ban_chot": [
+          "hdGanNutDieuChinh",
+          "hdGanNutDieuChinh"
+        ],
+        "vagabond.hop_dong_dieu_chinh.huy_thuong_thao": [
+          "hdGanNutDieuChinh",
+          "hdGanNutDieuChinh"
+        ],
+        "vagabond.hop_dong_dieu_chinh.lich_su": [
+          "hdXemLichSu",
+          "hdXemLichSu"
+        ],
+        "vagabond.hop_dong_dieu_chinh.mo_thuong_thao": [
+          "hdGanNutDieuChinh",
+          "hdGanNutDieuChinh"
+        ],
+        "vagabond.hop_dong_dieu_chinh.tai_ban_chot": [
+          "hdTaiBanChot",
+          "hdTaiBanChot"
+        ],
+        "vagabond.hop_dong_dieu_chinh.tai_ve_ban_chot": [
+          "hdGanNutDieuChinh",
+          "hdGanNutDieuChinh"
+        ],
+        "vagabond.hop_dong_pdf.gui_email": [
+          "hdGuiMail",
+          "hdGuiMail"
+        ],
+        "vagabond.hop_dong_pdf.xem_nguoi_nhan": [
+          "hdGuiMail",
+          "hdGuiMail"
+        ],
+        "vagabond.hop_dong_pdf.xem_truoc": [
+          "scrHdView",
+          "scrHdView"
+        ],
+        "vagabond.hop_dong_pdf.xuat_pdf": [
+          "scrHdView",
+          "scrHdView"
+        ],
+        "vagabond.thu_hop_dong.ds_phieu": [
+          "hdVeDsPhieu",
+          "hdVeDsPhieu"
+        ],
+        "vagabond.thu_hop_dong.gui_email": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ],
+        "vagabond.thu_hop_dong.xem_phieu": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ],
+        "vagabond.thu_hop_dong.xem_truoc": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ],
+        "vagabond.thu_hop_dong.xuat_pdf": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ]
+      },
       "chua_ro": [
         [
           "bgTaiPhuLuc",
@@ -317,32 +1337,105 @@
     },
     "scrHdView": {
       "ma_o": "HDG",
-      "api": [
-        "upload_file",
-        "vagabond.bao_gia.cd_doc",
-        "vagabond.hop_dong.chi_tiet",
-        "vagabond.hop_dong.doi_trang_thai",
-        "vagabond.hop_dong.gan_hoa_don",
-        "vagabond.hop_dong.go_phu_luc_scan",
-        "vagabond.hop_dong.hoa_don_chua_gan",
-        "vagabond.hop_dong.sua_nguoi_ky",
-        "vagabond.hop_dong_dieu_chinh.chot_dieu_chinh",
-        "vagabond.hop_dong_dieu_chinh.go_ban_chot",
-        "vagabond.hop_dong_dieu_chinh.huy_thuong_thao",
-        "vagabond.hop_dong_dieu_chinh.lich_su",
-        "vagabond.hop_dong_dieu_chinh.mo_thuong_thao",
-        "vagabond.hop_dong_dieu_chinh.tai_ban_chot",
-        "vagabond.hop_dong_dieu_chinh.tai_ve_ban_chot",
-        "vagabond.hop_dong_pdf.gui_email",
-        "vagabond.hop_dong_pdf.xem_nguoi_nhan",
-        "vagabond.hop_dong_pdf.xem_truoc",
-        "vagabond.hop_dong_pdf.xuat_pdf",
-        "vagabond.thu_hop_dong.ds_phieu",
-        "vagabond.thu_hop_dong.gui_email",
-        "vagabond.thu_hop_dong.xem_phieu",
-        "vagabond.thu_hop_dong.xem_truoc",
-        "vagabond.thu_hop_dong.xuat_pdf"
-      ],
+      "api": {
+        "upload_file": [
+          "bgTaiPhuLuc"
+        ],
+        "vagabond.bao_gia.cd_doc": [
+          "hdGuiMail",
+          "hdGuiMail"
+        ],
+        "vagabond.hop_dong.chi_tiet": [
+          "scrHdView",
+          "scrHdView"
+        ],
+        "vagabond.hop_dong.doi_trang_thai": [
+          "scrHdView",
+          "scrHdView"
+        ],
+        "vagabond.hop_dong.gan_hoa_don": [
+          "scrHdView",
+          "scrHdView",
+          "hdGanHoaDon",
+          "hdGanHoaDon"
+        ],
+        "vagabond.hop_dong.go_phu_luc_scan": [
+          "scrHdView",
+          "scrHdView"
+        ],
+        "vagabond.hop_dong.hoa_don_chua_gan": [
+          "hdGanHoaDon",
+          "hdGanHoaDon"
+        ],
+        "vagabond.hop_dong.sua_nguoi_ky": [
+          "hdFormNguoiKy",
+          "hdFormNguoiKy"
+        ],
+        "vagabond.hop_dong_dieu_chinh.chot_dieu_chinh": [
+          "hdGanNutDieuChinh",
+          "hdGanNutDieuChinh"
+        ],
+        "vagabond.hop_dong_dieu_chinh.go_ban_chot": [
+          "hdGanNutDieuChinh",
+          "hdGanNutDieuChinh"
+        ],
+        "vagabond.hop_dong_dieu_chinh.huy_thuong_thao": [
+          "hdGanNutDieuChinh",
+          "hdGanNutDieuChinh"
+        ],
+        "vagabond.hop_dong_dieu_chinh.lich_su": [
+          "hdXemLichSu",
+          "hdXemLichSu"
+        ],
+        "vagabond.hop_dong_dieu_chinh.mo_thuong_thao": [
+          "hdGanNutDieuChinh",
+          "hdGanNutDieuChinh"
+        ],
+        "vagabond.hop_dong_dieu_chinh.tai_ban_chot": [
+          "hdTaiBanChot",
+          "hdTaiBanChot"
+        ],
+        "vagabond.hop_dong_dieu_chinh.tai_ve_ban_chot": [
+          "hdGanNutDieuChinh",
+          "hdGanNutDieuChinh"
+        ],
+        "vagabond.hop_dong_pdf.gui_email": [
+          "hdGuiMail",
+          "hdGuiMail"
+        ],
+        "vagabond.hop_dong_pdf.xem_nguoi_nhan": [
+          "hdGuiMail",
+          "hdGuiMail"
+        ],
+        "vagabond.hop_dong_pdf.xem_truoc": [
+          "scrHdView",
+          "scrHdView"
+        ],
+        "vagabond.hop_dong_pdf.xuat_pdf": [
+          "scrHdView",
+          "scrHdView"
+        ],
+        "vagabond.thu_hop_dong.ds_phieu": [
+          "hdVeDsPhieu",
+          "hdVeDsPhieu"
+        ],
+        "vagabond.thu_hop_dong.gui_email": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ],
+        "vagabond.thu_hop_dong.xem_phieu": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ],
+        "vagabond.thu_hop_dong.xem_truoc": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ],
+        "vagabond.thu_hop_dong.xuat_pdf": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ]
+      },
       "chua_ro": [
         [
           "bgTaiPhuLuc",
@@ -353,64 +1446,214 @@
     },
     "scrHdPhieu": {
       "ma_o": "HDG",
-      "api": [
-        "vagabond.thu_hop_dong.gui_email",
-        "vagabond.thu_hop_dong.xem_phieu",
-        "vagabond.thu_hop_dong.xem_truoc",
-        "vagabond.thu_hop_dong.xuat_pdf"
-      ],
+      "api": {
+        "vagabond.thu_hop_dong.gui_email": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ],
+        "vagabond.thu_hop_dong.xem_phieu": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ],
+        "vagabond.thu_hop_dong.xem_truoc": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ],
+        "vagabond.thu_hop_dong.xuat_pdf": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ]
+      },
       "chua_ro": [],
       "da_ra": true
     },
     "scrBaoGia": {
       "ma_o": "HDG",
-      "api": [
-        "upload_file",
-        "vagabond.bao_gia.cai_dat",
-        "vagabond.bao_gia.cd_doc",
-        "vagabond.bao_gia.chi_tiet",
-        "vagabond.bao_gia.danh_sach",
-        "vagabond.bao_gia.doi_trang_thai",
-        "vagabond.bao_gia.goi_y_hop_dong",
-        "vagabond.bao_gia.gui_email",
-        "vagabond.bao_gia.lich_su",
-        "vagabond.bao_gia.luu",
-        "vagabond.bao_gia.mau_ds",
-        "vagabond.bao_gia.mau_luu",
-        "vagabond.bao_gia.moi",
-        "vagabond.bao_gia.nhan_ban",
-        "vagabond.bao_gia.tao_hop_dong",
-        "vagabond.bao_gia.tao_khach",
-        "vagabond.bao_gia.tao_phien_ban",
-        "vagabond.bao_gia.tu_mau",
-        "vagabond.bao_gia.xem_nguoi_nhan",
-        "vagabond.bao_gia.xem_truoc_nhap",
-        "vagabond.bao_gia.xem_truoc_tao_khach",
-        "vagabond.bao_gia.xoa",
-        "vagabond.bao_gia.xuat_pdf",
-        "vagabond.hop_dong.chi_tiet",
-        "vagabond.hop_dong.doi_trang_thai",
-        "vagabond.hop_dong.gan_hoa_don",
-        "vagabond.hop_dong.go_phu_luc_scan",
-        "vagabond.hop_dong.hoa_don_chua_gan",
-        "vagabond.hop_dong.sua_nguoi_ky",
-        "vagabond.hop_dong_dieu_chinh.chot_dieu_chinh",
-        "vagabond.hop_dong_dieu_chinh.go_ban_chot",
-        "vagabond.hop_dong_dieu_chinh.huy_thuong_thao",
-        "vagabond.hop_dong_dieu_chinh.lich_su",
-        "vagabond.hop_dong_dieu_chinh.mo_thuong_thao",
-        "vagabond.hop_dong_dieu_chinh.tai_ban_chot",
-        "vagabond.hop_dong_dieu_chinh.tai_ve_ban_chot",
-        "vagabond.hop_dong_pdf.gui_email",
-        "vagabond.hop_dong_pdf.xem_nguoi_nhan",
-        "vagabond.hop_dong_pdf.xem_truoc",
-        "vagabond.hop_dong_pdf.xuat_pdf",
-        "vagabond.thu_hop_dong.ds_phieu",
-        "vagabond.thu_hop_dong.gui_email",
-        "vagabond.thu_hop_dong.xem_phieu",
-        "vagabond.thu_hop_dong.xem_truoc",
-        "vagabond.thu_hop_dong.xuat_pdf"
-      ],
+      "api": {
+        "upload_file": [
+          "bgTaiPhuLuc"
+        ],
+        "vagabond.bao_gia.cai_dat": [
+          "bgCaiDat",
+          "bgCaiDat"
+        ],
+        "vagabond.bao_gia.cd_doc": [
+          "hdGuiMail",
+          "hdGuiMail"
+        ],
+        "vagabond.bao_gia.chi_tiet": [
+          "scrBgXem",
+          "scrBgXem"
+        ],
+        "vagabond.bao_gia.danh_sach": [
+          "scrBaoGia",
+          "scrBaoGia"
+        ],
+        "vagabond.bao_gia.doi_trang_thai": [
+          "scrBgXem",
+          "scrBgXem"
+        ],
+        "vagabond.bao_gia.goi_y_hop_dong": [
+          "bgChotHopDong",
+          "bgChotHopDong"
+        ],
+        "vagabond.bao_gia.gui_email": [
+          "bgGuiMail",
+          "bgGuiMail"
+        ],
+        "vagabond.bao_gia.lich_su": [
+          "scrBgXem",
+          "scrBgXem"
+        ],
+        "vagabond.bao_gia.luu": [
+          "bgTaoKhach",
+          "bgTaoKhach"
+        ],
+        "vagabond.bao_gia.mau_ds": [
+          "bgMoiHoi",
+          "bgMoiHoi"
+        ],
+        "vagabond.bao_gia.mau_luu": [
+          "bgLuuMau",
+          "bgLuuMau"
+        ],
+        "vagabond.bao_gia.moi": [
+          "bgMoi",
+          "bgMoi"
+        ],
+        "vagabond.bao_gia.nhan_ban": [
+          "scrBgXem",
+          "scrBgXem"
+        ],
+        "vagabond.bao_gia.tao_hop_dong": [
+          "bgChotHopDong",
+          "bgChotHopDong"
+        ],
+        "vagabond.bao_gia.tao_khach": [
+          "bgTaoKhach",
+          "bgTaoKhach"
+        ],
+        "vagabond.bao_gia.tao_phien_ban": [
+          "bgTaoPhienBan",
+          "bgTaoPhienBan"
+        ],
+        "vagabond.bao_gia.tu_mau": [
+          "bgMoi",
+          "bgMoi"
+        ],
+        "vagabond.bao_gia.xem_nguoi_nhan": [
+          "bgGuiMail",
+          "bgGuiMail"
+        ],
+        "vagabond.bao_gia.xem_truoc_nhap": [
+          "bgXemTruoc",
+          "bgXemTruoc"
+        ],
+        "vagabond.bao_gia.xem_truoc_tao_khach": [
+          "bgTaoKhach",
+          "bgTaoKhach"
+        ],
+        "vagabond.bao_gia.xoa": [
+          "scrBgXem",
+          "scrBgXem"
+        ],
+        "vagabond.bao_gia.xuat_pdf": [
+          "scrBgXem",
+          "scrBgXem",
+          "bgXemTruoc",
+          "bgXemTruoc"
+        ],
+        "vagabond.hop_dong.chi_tiet": [
+          "scrHdView",
+          "scrHdView"
+        ],
+        "vagabond.hop_dong.doi_trang_thai": [
+          "scrHdView",
+          "scrHdView"
+        ],
+        "vagabond.hop_dong.gan_hoa_don": [
+          "scrHdView",
+          "scrHdView",
+          "hdGanHoaDon",
+          "hdGanHoaDon"
+        ],
+        "vagabond.hop_dong.go_phu_luc_scan": [
+          "scrHdView",
+          "scrHdView"
+        ],
+        "vagabond.hop_dong.hoa_don_chua_gan": [
+          "hdGanHoaDon",
+          "hdGanHoaDon"
+        ],
+        "vagabond.hop_dong.sua_nguoi_ky": [
+          "hdFormNguoiKy",
+          "hdFormNguoiKy"
+        ],
+        "vagabond.hop_dong_dieu_chinh.chot_dieu_chinh": [
+          "hdGanNutDieuChinh",
+          "hdGanNutDieuChinh"
+        ],
+        "vagabond.hop_dong_dieu_chinh.go_ban_chot": [
+          "hdGanNutDieuChinh",
+          "hdGanNutDieuChinh"
+        ],
+        "vagabond.hop_dong_dieu_chinh.huy_thuong_thao": [
+          "hdGanNutDieuChinh",
+          "hdGanNutDieuChinh"
+        ],
+        "vagabond.hop_dong_dieu_chinh.lich_su": [
+          "hdXemLichSu",
+          "hdXemLichSu"
+        ],
+        "vagabond.hop_dong_dieu_chinh.mo_thuong_thao": [
+          "hdGanNutDieuChinh",
+          "hdGanNutDieuChinh"
+        ],
+        "vagabond.hop_dong_dieu_chinh.tai_ban_chot": [
+          "hdTaiBanChot",
+          "hdTaiBanChot"
+        ],
+        "vagabond.hop_dong_dieu_chinh.tai_ve_ban_chot": [
+          "hdGanNutDieuChinh",
+          "hdGanNutDieuChinh"
+        ],
+        "vagabond.hop_dong_pdf.gui_email": [
+          "hdGuiMail",
+          "hdGuiMail"
+        ],
+        "vagabond.hop_dong_pdf.xem_nguoi_nhan": [
+          "hdGuiMail",
+          "hdGuiMail"
+        ],
+        "vagabond.hop_dong_pdf.xem_truoc": [
+          "scrHdView",
+          "scrHdView"
+        ],
+        "vagabond.hop_dong_pdf.xuat_pdf": [
+          "scrHdView",
+          "scrHdView"
+        ],
+        "vagabond.thu_hop_dong.ds_phieu": [
+          "hdVeDsPhieu",
+          "hdVeDsPhieu"
+        ],
+        "vagabond.thu_hop_dong.gui_email": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ],
+        "vagabond.thu_hop_dong.xem_phieu": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ],
+        "vagabond.thu_hop_dong.xem_truoc": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ],
+        "vagabond.thu_hop_dong.xuat_pdf": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ]
+      },
       "chua_ro": [
         [
           "bgTaiPhuLuc",
@@ -421,53 +1664,191 @@
     },
     "scrBgXem": {
       "ma_o": "HDG",
-      "api": [
-        "upload_file",
-        "vagabond.bao_gia.cai_dat",
-        "vagabond.bao_gia.cd_doc",
-        "vagabond.bao_gia.chi_tiet",
-        "vagabond.bao_gia.danh_sach",
-        "vagabond.bao_gia.doi_trang_thai",
-        "vagabond.bao_gia.goi_y_hop_dong",
-        "vagabond.bao_gia.gui_email",
-        "vagabond.bao_gia.lich_su",
-        "vagabond.bao_gia.luu",
-        "vagabond.bao_gia.mau_ds",
-        "vagabond.bao_gia.mau_luu",
-        "vagabond.bao_gia.moi",
-        "vagabond.bao_gia.nhan_ban",
-        "vagabond.bao_gia.tao_hop_dong",
-        "vagabond.bao_gia.tao_khach",
-        "vagabond.bao_gia.tao_phien_ban",
-        "vagabond.bao_gia.tu_mau",
-        "vagabond.bao_gia.xem_nguoi_nhan",
-        "vagabond.bao_gia.xem_truoc_nhap",
-        "vagabond.bao_gia.xem_truoc_tao_khach",
-        "vagabond.bao_gia.xoa",
-        "vagabond.bao_gia.xuat_pdf",
-        "vagabond.hop_dong.chi_tiet",
-        "vagabond.hop_dong.doi_trang_thai",
-        "vagabond.hop_dong.gan_hoa_don",
-        "vagabond.hop_dong.go_phu_luc_scan",
-        "vagabond.hop_dong.hoa_don_chua_gan",
-        "vagabond.hop_dong.sua_nguoi_ky",
-        "vagabond.hop_dong_dieu_chinh.chot_dieu_chinh",
-        "vagabond.hop_dong_dieu_chinh.go_ban_chot",
-        "vagabond.hop_dong_dieu_chinh.huy_thuong_thao",
-        "vagabond.hop_dong_dieu_chinh.lich_su",
-        "vagabond.hop_dong_dieu_chinh.mo_thuong_thao",
-        "vagabond.hop_dong_dieu_chinh.tai_ban_chot",
-        "vagabond.hop_dong_dieu_chinh.tai_ve_ban_chot",
-        "vagabond.hop_dong_pdf.gui_email",
-        "vagabond.hop_dong_pdf.xem_nguoi_nhan",
-        "vagabond.hop_dong_pdf.xem_truoc",
-        "vagabond.hop_dong_pdf.xuat_pdf",
-        "vagabond.thu_hop_dong.ds_phieu",
-        "vagabond.thu_hop_dong.gui_email",
-        "vagabond.thu_hop_dong.xem_phieu",
-        "vagabond.thu_hop_dong.xem_truoc",
-        "vagabond.thu_hop_dong.xuat_pdf"
-      ],
+      "api": {
+        "upload_file": [
+          "bgTaiPhuLuc"
+        ],
+        "vagabond.bao_gia.cai_dat": [
+          "bgCaiDat",
+          "bgCaiDat"
+        ],
+        "vagabond.bao_gia.cd_doc": [
+          "hdGuiMail",
+          "hdGuiMail"
+        ],
+        "vagabond.bao_gia.chi_tiet": [
+          "scrBgXem",
+          "scrBgXem"
+        ],
+        "vagabond.bao_gia.danh_sach": [
+          "scrBaoGia",
+          "scrBaoGia"
+        ],
+        "vagabond.bao_gia.doi_trang_thai": [
+          "scrBgXem",
+          "scrBgXem"
+        ],
+        "vagabond.bao_gia.goi_y_hop_dong": [
+          "bgChotHopDong",
+          "bgChotHopDong"
+        ],
+        "vagabond.bao_gia.gui_email": [
+          "bgGuiMail",
+          "bgGuiMail"
+        ],
+        "vagabond.bao_gia.lich_su": [
+          "scrBgXem",
+          "scrBgXem"
+        ],
+        "vagabond.bao_gia.luu": [
+          "bgTaoKhach",
+          "bgTaoKhach"
+        ],
+        "vagabond.bao_gia.mau_ds": [
+          "bgMoiHoi",
+          "bgMoiHoi"
+        ],
+        "vagabond.bao_gia.mau_luu": [
+          "bgLuuMau",
+          "bgLuuMau"
+        ],
+        "vagabond.bao_gia.moi": [
+          "bgMoi",
+          "bgMoi"
+        ],
+        "vagabond.bao_gia.nhan_ban": [
+          "scrBgXem",
+          "scrBgXem"
+        ],
+        "vagabond.bao_gia.tao_hop_dong": [
+          "bgChotHopDong",
+          "bgChotHopDong"
+        ],
+        "vagabond.bao_gia.tao_khach": [
+          "bgTaoKhach",
+          "bgTaoKhach"
+        ],
+        "vagabond.bao_gia.tao_phien_ban": [
+          "bgTaoPhienBan",
+          "bgTaoPhienBan"
+        ],
+        "vagabond.bao_gia.tu_mau": [
+          "bgMoi",
+          "bgMoi"
+        ],
+        "vagabond.bao_gia.xem_nguoi_nhan": [
+          "bgGuiMail",
+          "bgGuiMail"
+        ],
+        "vagabond.bao_gia.xem_truoc_nhap": [
+          "bgXemTruoc",
+          "bgXemTruoc"
+        ],
+        "vagabond.bao_gia.xem_truoc_tao_khach": [
+          "bgTaoKhach",
+          "bgTaoKhach"
+        ],
+        "vagabond.bao_gia.xoa": [
+          "scrBgXem",
+          "scrBgXem"
+        ],
+        "vagabond.bao_gia.xuat_pdf": [
+          "scrBgXem",
+          "scrBgXem",
+          "bgXemTruoc",
+          "bgXemTruoc"
+        ],
+        "vagabond.hop_dong.chi_tiet": [
+          "scrHdView",
+          "scrHdView"
+        ],
+        "vagabond.hop_dong.doi_trang_thai": [
+          "scrHdView",
+          "scrHdView"
+        ],
+        "vagabond.hop_dong.gan_hoa_don": [
+          "scrHdView",
+          "scrHdView",
+          "hdGanHoaDon",
+          "hdGanHoaDon"
+        ],
+        "vagabond.hop_dong.go_phu_luc_scan": [
+          "scrHdView",
+          "scrHdView"
+        ],
+        "vagabond.hop_dong.hoa_don_chua_gan": [
+          "hdGanHoaDon",
+          "hdGanHoaDon"
+        ],
+        "vagabond.hop_dong.sua_nguoi_ky": [
+          "hdFormNguoiKy",
+          "hdFormNguoiKy"
+        ],
+        "vagabond.hop_dong_dieu_chinh.chot_dieu_chinh": [
+          "hdGanNutDieuChinh",
+          "hdGanNutDieuChinh"
+        ],
+        "vagabond.hop_dong_dieu_chinh.go_ban_chot": [
+          "hdGanNutDieuChinh",
+          "hdGanNutDieuChinh"
+        ],
+        "vagabond.hop_dong_dieu_chinh.huy_thuong_thao": [
+          "hdGanNutDieuChinh",
+          "hdGanNutDieuChinh"
+        ],
+        "vagabond.hop_dong_dieu_chinh.lich_su": [
+          "hdXemLichSu",
+          "hdXemLichSu"
+        ],
+        "vagabond.hop_dong_dieu_chinh.mo_thuong_thao": [
+          "hdGanNutDieuChinh",
+          "hdGanNutDieuChinh"
+        ],
+        "vagabond.hop_dong_dieu_chinh.tai_ban_chot": [
+          "hdTaiBanChot",
+          "hdTaiBanChot"
+        ],
+        "vagabond.hop_dong_dieu_chinh.tai_ve_ban_chot": [
+          "hdGanNutDieuChinh",
+          "hdGanNutDieuChinh"
+        ],
+        "vagabond.hop_dong_pdf.gui_email": [
+          "hdGuiMail",
+          "hdGuiMail"
+        ],
+        "vagabond.hop_dong_pdf.xem_nguoi_nhan": [
+          "hdGuiMail",
+          "hdGuiMail"
+        ],
+        "vagabond.hop_dong_pdf.xem_truoc": [
+          "scrHdView",
+          "scrHdView"
+        ],
+        "vagabond.hop_dong_pdf.xuat_pdf": [
+          "scrHdView",
+          "scrHdView"
+        ],
+        "vagabond.thu_hop_dong.ds_phieu": [
+          "hdVeDsPhieu",
+          "hdVeDsPhieu"
+        ],
+        "vagabond.thu_hop_dong.gui_email": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ],
+        "vagabond.thu_hop_dong.xem_phieu": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ],
+        "vagabond.thu_hop_dong.xem_truoc": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ],
+        "vagabond.thu_hop_dong.xuat_pdf": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ]
+      },
       "chua_ro": [
         [
           "bgTaiPhuLuc",
@@ -478,28 +1859,66 @@
     },
     "scrMauBg": {
       "ma_o": "HDG",
-      "api": [
-        "vagabond.bao_gia.cai_dat",
-        "vagabond.bao_gia.mau_ds",
-        "vagabond.bao_gia.mau_xoa",
-        "vagabond.bao_gia.moi",
-        "vagabond.bao_gia.tu_mau"
-      ],
+      "api": {
+        "vagabond.bao_gia.cai_dat": [
+          "bgCaiDat",
+          "bgCaiDat"
+        ],
+        "vagabond.bao_gia.mau_ds": [
+          "scrMauBg",
+          "scrMauBg"
+        ],
+        "vagabond.bao_gia.mau_xoa": [
+          "scrMauBg",
+          "scrMauBg"
+        ],
+        "vagabond.bao_gia.moi": [
+          "bgMoi",
+          "bgMoi"
+        ],
+        "vagabond.bao_gia.tu_mau": [
+          "bgMoi",
+          "bgMoi"
+        ]
+      },
       "chua_ro": [],
       "da_ra": true
     },
     "scrThuVien": {
       "ma_o": "HDG",
-      "api": [
-        "upload_file",
-        "vagabond.bao_gia.cai_dat",
-        "vagabond.bao_gia.tv_chi_tiet",
-        "vagabond.bao_gia.tv_danh_sach",
-        "vagabond.bao_gia.tv_luu",
-        "vagabond.bao_gia.tv_xoa",
-        "vagabond.chon_mon.nguon",
-        "vagabond.dich.dich"
-      ],
+      "api": {
+        "upload_file": [
+          "vgbTaiAnh"
+        ],
+        "vagabond.bao_gia.cai_dat": [
+          "bgCaiDat",
+          "bgCaiDat"
+        ],
+        "vagabond.bao_gia.tv_chi_tiet": [
+          "scrTvSua",
+          "scrTvSua"
+        ],
+        "vagabond.bao_gia.tv_danh_sach": [
+          "scrThuVien",
+          "scrThuVien"
+        ],
+        "vagabond.bao_gia.tv_luu": [
+          "scrTvSua",
+          "scrTvSua"
+        ],
+        "vagabond.bao_gia.tv_xoa": [
+          "scrTvSua",
+          "scrTvSua"
+        ],
+        "vagabond.chon_mon.nguon": [
+          "vgbChonMon",
+          "vgbChonMon"
+        ],
+        "vagabond.dich.dich": [
+          "vgbDich",
+          "vgbDich"
+        ]
+      },
       "chua_ro": [
         [
           "vgbTaiAnh",
@@ -510,16 +1929,39 @@
     },
     "scrTvSua": {
       "ma_o": "HDG",
-      "api": [
-        "upload_file",
-        "vagabond.bao_gia.cai_dat",
-        "vagabond.bao_gia.tv_chi_tiet",
-        "vagabond.bao_gia.tv_danh_sach",
-        "vagabond.bao_gia.tv_luu",
-        "vagabond.bao_gia.tv_xoa",
-        "vagabond.chon_mon.nguon",
-        "vagabond.dich.dich"
-      ],
+      "api": {
+        "upload_file": [
+          "vgbTaiAnh"
+        ],
+        "vagabond.bao_gia.cai_dat": [
+          "bgCaiDat",
+          "bgCaiDat"
+        ],
+        "vagabond.bao_gia.tv_chi_tiet": [
+          "scrTvSua",
+          "scrTvSua"
+        ],
+        "vagabond.bao_gia.tv_danh_sach": [
+          "scrThuVien",
+          "scrThuVien"
+        ],
+        "vagabond.bao_gia.tv_luu": [
+          "scrTvSua",
+          "scrTvSua"
+        ],
+        "vagabond.bao_gia.tv_xoa": [
+          "scrTvSua",
+          "scrTvSua"
+        ],
+        "vagabond.chon_mon.nguon": [
+          "vgbChonMon",
+          "vgbChonMon"
+        ],
+        "vagabond.dich.dich": [
+          "vgbDich",
+          "vgbDich"
+        ]
+      },
       "chua_ro": [
         [
           "vgbTaiAnh",
@@ -530,87 +1972,186 @@
     },
     "scrBgCaiDat": {
       "ma_o": "HDG",
-      "api": [
-        "vagabond.bao_gia.cai_dat",
-        "vagabond.bao_gia.cd_doc",
-        "vagabond.bao_gia.cd_luu"
-      ],
+      "api": {
+        "vagabond.bao_gia.cai_dat": [
+          "bgCaiDat",
+          "bgCaiDat"
+        ],
+        "vagabond.bao_gia.cd_doc": [
+          "scrBgCaiDat",
+          "scrBgCaiDat"
+        ],
+        "vagabond.bao_gia.cd_luu": [
+          "scrBgCaiDat",
+          "scrBgCaiDat"
+        ]
+      },
       "chua_ro": [],
       "da_ra": true
     },
     "scrDoiSoatCk": {
       "ma_o": "DSCK",
-      "api": [
-        "vagabond.ban_hang.pos_do_tien",
-        "vagabond.ban_hang.pos_gan_tien",
-        "vagabond.doi_soat_ck.ds_bill_ck",
-        "vagabond.khung.cong_cu_ds.xuat_excel"
-      ],
+      "api": {
+        "vagabond.ban_hang.pos_do_tien": [
+          "posSheetDoTien",
+          "posSheetDoTien"
+        ],
+        "vagabond.ban_hang.pos_gan_tien": [
+          "posSheetDoTien",
+          "posSheetDoTien"
+        ],
+        "vagabond.doi_soat_ck.ds_bill_ck": [
+          "scrDoiSoatCk",
+          "scrDoiSoatCk"
+        ],
+        "vagabond.khung.cong_cu_ds.xuat_excel": [
+          "dsXuatExcel",
+          "dsXuatExcel"
+        ]
+      },
       "chua_ro": [],
       "da_ra": true
     },
     "scrVdCod": {
       "ma_o": "DSCOD",
-      "api": [
-        "vagabond.van_don.doi_soat_cod",
-        "vagabond.van_don.xac_nhan_cod"
-      ],
+      "api": {
+        "vagabond.van_don.doi_soat_cod": [
+          "scrVdCod",
+          "scrVdCod"
+        ],
+        "vagabond.van_don.xac_nhan_cod": [
+          "scrVdCod",
+          "scrVdCod"
+        ]
+      },
       "chua_ro": [],
       "da_ra": true
     },
     "scrVdPhiApp": {
       "ma_o": "PHIAPP",
-      "api": [
-        "vagabond.van_don.phi_book_app",
-        "vagabond.van_don.phi_book_app_xuat_excel"
-      ],
+      "api": {
+        "vagabond.van_don.phi_book_app": [
+          "scrVdPhiApp",
+          "scrVdPhiApp",
+          "paChiTiet",
+          "paChiTiet"
+        ],
+        "vagabond.van_don.phi_book_app_xuat_excel": [
+          "scrVdPhiApp",
+          "scrVdPhiApp"
+        ]
+      },
       "chua_ro": [],
       "da_ra": true
     },
     "paChiTiet": {
       "ma_o": "PHIAPP",
-      "api": [
-        "vagabond.van_don.phi_book_app"
-      ],
+      "api": {
+        "vagabond.van_don.phi_book_app": [
+          "paChiTiet",
+          "paChiTiet"
+        ]
+      },
       "chua_ro": [],
       "da_ra": true
     },
     "scrCanhBaoTT": {
       "ma_o": "CBTT",
-      "api": [
-        "vagabond.van_don.canh_bao_thanh_toan"
-      ],
+      "api": {
+        "vagabond.van_don.canh_bao_thanh_toan": [
+          "scrCanhBaoTT",
+          "scrCanhBaoTT"
+        ]
+      },
       "chua_ro": [],
       "da_ra": true
     },
     "scrPhieuHoanHuy": {
       "ma_o": "PHHUY",
-      "api": [
-        "vagabond.don_huy.ds_phieu",
-        "vagabond.don_huy.tai_tep",
-        "vagabond.don_huy.xuat_excel_phieu"
-      ],
+      "api": {
+        "vagabond.don_huy.ds_phieu": [
+          "scrPhieuHoanHuy",
+          "scrPhieuHoanHuy"
+        ],
+        "vagabond.don_huy.tai_tep": [
+          "phNapAnh",
+          "phNapAnh",
+          "phTaiTep",
+          "phTaiTep"
+        ],
+        "vagabond.don_huy.xuat_excel_phieu": [
+          "phExcel",
+          "phExcel"
+        ]
+      },
       "chua_ro": [],
       "da_ra": true
     },
     "scrKhachHang": {
       "ma_o": "KH",
       "da_ra": true,
-      "api": [
-        "vagabond.crm.dat_khong_quang_cao",
-        "vagabond.crm.ghi_dong_y",
-        "vagabond.crm.ghi_lien_he",
-        "vagabond.crm.ho_so_crm",
-        "vagabond.khach_hang.dat_hang",
-        "vagabond.khach_hang.ds_hang",
-        "vagabond.khach_hang.ds_hang_kh",
-        "vagabond.khach_hang.ds_khach",
-        "vagabond.khach_hang.ho_so",
-        "vagabond.khach_hang.ho_so_kh",
-        "vagabond.khach_hang.luu_ho_so",
-        "vagabond.khach_hang.so_diem",
-        "vagabond.khach_hang.so_diem_kh"
-      ],
+      "api": {
+        "vagabond.crm.dat_khong_quang_cao": [
+          "crmDatKqc",
+          "crmDatKqc"
+        ],
+        "vagabond.crm.ghi_dong_y": [
+          "crmSheetDongY",
+          "crmSheetDongY"
+        ],
+        "vagabond.crm.ghi_lien_he": [
+          "crmSheetLienHe",
+          "crmSheetLienHe"
+        ],
+        "vagabond.crm.ho_so_crm": [
+          "crmGanHoSo",
+          "crmGanHoSo",
+          "crmGanHoSo",
+          "crmGanHoSo"
+        ],
+        "vagabond.khach_hang.dat_hang": [
+          "khCtVe",
+          "khCtVe"
+        ],
+        "vagabond.khach_hang.ds_hang": [
+          "scrKhachChiTiet",
+          "scrKhachChiTiet"
+        ],
+        "vagabond.khach_hang.ds_hang_kh": [
+          "scrKhachHang",
+          "scrKhachHang",
+          "scrKhachChiTiet",
+          "scrKhachChiTiet"
+        ],
+        "vagabond.khach_hang.ds_khach": [
+          "scrKhachHang",
+          "scrKhachHang"
+        ],
+        "vagabond.khach_hang.ho_so": [
+          "scrKhachChiTiet",
+          "scrKhachChiTiet",
+          "khCtVe",
+          "khCtVe"
+        ],
+        "vagabond.khach_hang.ho_so_kh": [
+          "scrKhachChiTiet",
+          "scrKhachChiTiet",
+          "khCtVe",
+          "khCtVe"
+        ],
+        "vagabond.khach_hang.luu_ho_so": [
+          "khSheetSua",
+          "khSheetSua"
+        ],
+        "vagabond.khach_hang.so_diem": [
+          "khSheetSoDiem",
+          "khSheetSoDiem"
+        ],
+        "vagabond.khach_hang.so_diem_kh": [
+          "khSheetSoDiem",
+          "khSheetSoDiem"
+        ]
+      },
       "chua_ro": [
         [
           "crmGanHoSo",
@@ -625,21 +2166,68 @@
     "scrKhachChiTiet": {
       "ma_o": "KH",
       "da_ra": true,
-      "api": [
-        "vagabond.crm.dat_khong_quang_cao",
-        "vagabond.crm.ghi_dong_y",
-        "vagabond.crm.ghi_lien_he",
-        "vagabond.crm.ho_so_crm",
-        "vagabond.khach_hang.dat_hang",
-        "vagabond.khach_hang.ds_hang",
-        "vagabond.khach_hang.ds_hang_kh",
-        "vagabond.khach_hang.ds_khach",
-        "vagabond.khach_hang.ho_so",
-        "vagabond.khach_hang.ho_so_kh",
-        "vagabond.khach_hang.luu_ho_so",
-        "vagabond.khach_hang.so_diem",
-        "vagabond.khach_hang.so_diem_kh"
-      ],
+      "api": {
+        "vagabond.crm.dat_khong_quang_cao": [
+          "crmDatKqc",
+          "crmDatKqc"
+        ],
+        "vagabond.crm.ghi_dong_y": [
+          "crmSheetDongY",
+          "crmSheetDongY"
+        ],
+        "vagabond.crm.ghi_lien_he": [
+          "crmSheetLienHe",
+          "crmSheetLienHe"
+        ],
+        "vagabond.crm.ho_so_crm": [
+          "crmGanHoSo",
+          "crmGanHoSo",
+          "crmGanHoSo",
+          "crmGanHoSo"
+        ],
+        "vagabond.khach_hang.dat_hang": [
+          "khCtVe",
+          "khCtVe"
+        ],
+        "vagabond.khach_hang.ds_hang": [
+          "scrKhachChiTiet",
+          "scrKhachChiTiet"
+        ],
+        "vagabond.khach_hang.ds_hang_kh": [
+          "scrKhachChiTiet",
+          "scrKhachChiTiet",
+          "scrKhachHang",
+          "scrKhachHang"
+        ],
+        "vagabond.khach_hang.ds_khach": [
+          "scrKhachHang",
+          "scrKhachHang"
+        ],
+        "vagabond.khach_hang.ho_so": [
+          "scrKhachChiTiet",
+          "scrKhachChiTiet",
+          "khCtVe",
+          "khCtVe"
+        ],
+        "vagabond.khach_hang.ho_so_kh": [
+          "scrKhachChiTiet",
+          "scrKhachChiTiet",
+          "khCtVe",
+          "khCtVe"
+        ],
+        "vagabond.khach_hang.luu_ho_so": [
+          "khSheetSua",
+          "khSheetSua"
+        ],
+        "vagabond.khach_hang.so_diem": [
+          "khSheetSoDiem",
+          "khSheetSoDiem"
+        ],
+        "vagabond.khach_hang.so_diem_kh": [
+          "khSheetSoDiem",
+          "khSheetSoDiem"
+        ]
+      },
       "chua_ro": [
         [
           "crmGanHoSo",
@@ -654,66 +2242,416 @@
     "scrKhachSuKien": {
       "ma_o": "KSK",
       "da_ra": true,
-      "api": [
-        "vagabond.tiec_web.ds_su_kien",
-        "vagabond.tiec_web.khach_su_kien",
-        "vagabond.tiec_web.vao_cua"
-      ],
+      "api": {
+        "vagabond.tiec_web.ds_su_kien": [
+          "scrKhachSuKien",
+          "scrKhachSuKien"
+        ],
+        "vagabond.tiec_web.khach_su_kien": [
+          "scrKhachSuKienCt",
+          "scrKhachSuKienCt"
+        ],
+        "vagabond.tiec_web.vao_cua": [
+          "scrKhachSuKienCt",
+          "scrKhachSuKienCt"
+        ]
+      },
       "chua_ro": []
     },
     "scrKhachSuKienCt": {
       "ma_o": "KSK",
       "da_ra": true,
-      "api": [
-        "vagabond.tiec_web.ds_su_kien",
-        "vagabond.tiec_web.khach_su_kien",
-        "vagabond.tiec_web.vao_cua"
-      ],
+      "api": {
+        "vagabond.tiec_web.ds_su_kien": [
+          "scrKhachSuKien",
+          "scrKhachSuKien"
+        ],
+        "vagabond.tiec_web.khach_su_kien": [
+          "scrKhachSuKienCt",
+          "scrKhachSuKienCt"
+        ],
+        "vagabond.tiec_web.vao_cua": [
+          "scrKhachSuKienCt",
+          "scrKhachSuKienCt"
+        ]
+      },
       "chua_ro": []
     },
     "scrVanDon": {
       "ma_o": "VD",
       "da_ra": true,
-      "api": [
-        "frappe.client.get",
-        "upload_file",
-        "vagabond.so_don.danh_sach",
-        "vagabond.sua_don.doi_tu_lay",
-        "vagabond.theo_doi_giao.bao_vi_tri",
-        "vagabond.theo_doi_giao.bat_dau_giao",
-        "vagabond.theo_doi_giao.lay_link",
-        "vagabond.thu_ho_quay.danh_sach",
-        "vagabond.thu_ho_quay.danh_sach_tdw",
-        "vagabond.thu_ho_quay.huy",
-        "vagabond.thu_ho_quay.thu",
-        "vagabond.van_don.bo_loc_vd",
-        "vagabond.van_don.book_xe",
-        "vagabond.van_don.chi_tiet_vd",
-        "vagabond.van_don.chuyen_cua_toi",
-        "vagabond.van_don.chuyen_dang_chay",
-        "vagabond.van_don.da_bao_doi",
-        "vagabond.van_don.danh_sach_vd",
-        "vagabond.van_don.dau_chong_nham",
-        "vagabond.van_don.doi_soat_cod",
-        "vagabond.van_don.dong_bo_pancake",
-        "vagabond.van_don.ds_diem_pickup",
-        "vagabond.van_don.ds_diem_pickup_vd",
-        "vagabond.van_don.ds_shipper",
-        "vagabond.van_don.ds_shipper_vd",
-        "vagabond.van_don.gan_shipper",
-        "vagabond.van_don.giao_loi",
-        "vagabond.van_don.giao_xong",
-        "vagabond.van_don.go_anh",
-        "vagabond.van_don.gop_chuyen",
-        "vagabond.van_don.khach_khong_ky",
-        "vagabond.van_don.kiem_hop",
-        "vagabond.van_don.luu_dieu_chuyen",
-        "vagabond.van_don.luu_phi_book",
-        "vagabond.van_don.nhan_don",
-        "vagabond.van_don.phieu_in",
-        "vagabond.van_don.phieu_in_vd",
-        "vagabond.van_don.xac_nhan_cod"
-      ],
+      "api": {
+        "frappe.client.get": [
+          "scrVdView"
+        ],
+        "upload_file": [
+          "vdUpload"
+        ],
+        "vagabond.ban_hang.otp_hien_tai": [
+          "posXinPhep",
+          "posXinPhep"
+        ],
+        "vagabond.banh_si.ds_don": [
+          "scrDonSiWeb",
+          "scrDonSiWeb"
+        ],
+        "vagabond.banh_si.ghi_so_phieu": [
+          "scrDonSiWebCt"
+        ],
+        "vagabond.banh_si.giao_hang": [
+          "bsiSheetGiao"
+        ],
+        "vagabond.banh_si.huy_don": [
+          "bsiSheetHuy"
+        ],
+        "vagabond.banh_si.kiem_tien_ve": [
+          "bsiSheetQr",
+          "bsiSheetQr"
+        ],
+        "vagabond.banh_si.xem_don": [
+          "scrDonSiWebCt",
+          "scrDonSiWebCt"
+        ],
+        "vagabond.banh_si.xep_lich": [
+          "bsiSheetLich"
+        ],
+        "vagabond.dia_chi.chi_tiet_dia_chi": [
+          "htkFormDiaChi",
+          "htkFormDiaChi"
+        ],
+        "vagabond.dia_chi.goi_y_dia_chi": [
+          "htkFormDiaChi",
+          "htkFormDiaChi"
+        ],
+        "vagabond.don_erp.doi_trang_thai": [
+          "ddeVe",
+          "ddeHoiHuy"
+        ],
+        "vagabond.don_erp.ghi_da_tra": [
+          "ddeGhiTra"
+        ],
+        "vagabond.don_erp.lay_qr": [
+          "ddeMoQr",
+          "ddeMoQr",
+          "ddeMoQr",
+          "ddeMoQr"
+        ],
+        "vagabond.don_erp.mo": [
+          "ddeXem",
+          "ddeXem"
+        ],
+        "vagabond.don_quay.danh_sach": [
+          "scrDonGiaoQuay",
+          "scrDonGiaoQuay"
+        ],
+        "vagabond.don_quay.gsm_bao_gia": [
+          "dqBam",
+          "dqBam"
+        ],
+        "vagabond.don_ve_erp.da_bao_bep": [
+          "sddGanErp",
+          "sddGanErp"
+        ],
+        "vagabond.hoan_tien.tao": [
+          "htFGui",
+          "htFGui"
+        ],
+        "vagabond.hoan_tien.tao_huy_nhap": [
+          "htFGui",
+          "htFGui"
+        ],
+        "vagabond.hoan_tien.tao_tien_du": [
+          "htFGui",
+          "htFGui"
+        ],
+        "vagabond.hoan_tien.tinh_trang": [
+          "htNapGoiY",
+          "htNapGoiY"
+        ],
+        "vagabond.hoan_tien.xem_tien_du": [
+          "hoanMoFormDu",
+          "hoanMoFormDu"
+        ],
+        "vagabond.hop_thu_don.bo_dia_chi": [
+          "htkFormDiaChi"
+        ],
+        "vagabond.hop_thu_don.luu_dia_chi": [
+          "htkFormDiaChi"
+        ],
+        "vagabond.hop_thu_don.so_dia_chi": [
+          "htkSoDiaChi"
+        ],
+        "vagabond.khung.cong_cu_ds.xuat_excel": [
+          "dsXuatExcel",
+          "dsXuatExcel"
+        ],
+        "vagabond.ngan_hang.tim": [
+          "nhChon",
+          "nhChon"
+        ],
+        "vagabond.noi_tien_don.go": [
+          "ddeGoNoi"
+        ],
+        "vagabond.onepay_dat.con_lai": [
+          "ddtMoThe",
+          "ddtMoThe"
+        ],
+        "vagabond.onepay_dat.ma_the": [
+          "ddtMoThe",
+          "ddtMoThe"
+        ],
+        "vagabond.si_van_don.dat_dia_chi": [
+          "bsiDoiDiaChi"
+        ],
+        "vagabond.si_van_don.lap": [
+          "sddCoVd",
+          "sddCoVd"
+        ],
+        "vagabond.so_don.danh_sach": [
+          "sddTaiNen",
+          "sddTaiNen",
+          "scrSoDonDatTruoc",
+          "scrSoDonDatTruoc",
+          "sddCoVd",
+          "sddCoVd"
+        ],
+        "vagabond.so_don.luu_diem_giao_web": [
+          "sddCaiDat",
+          "sddCaiDat"
+        ],
+        "vagabond.sua_don.cap_nhat_don": [
+          "sddLuuSua",
+          "sddLuuSua"
+        ],
+        "vagabond.sua_don.doi_tu_lay": [
+          "vdDoiCachNhan",
+          "vdDoiCachNhan",
+          "vdDoiCachNhan",
+          "vdDoiCachNhan"
+        ],
+        "vagabond.sua_don.mo_sua_don": [
+          "sddXem",
+          "sddXem"
+        ],
+        "vagabond.sua_don.xem_sua": [
+          "sddLuuSua",
+          "sddLuuSua"
+        ],
+        "vagabond.theo_doi_giao.bao_vi_tri": [
+          "vdBatViTri",
+          "vdBatViTri"
+        ],
+        "vagabond.theo_doi_giao.bat_dau_giao": [
+          "scrVdView",
+          "scrVdView"
+        ],
+        "vagabond.theo_doi_giao.lay_link": [
+          "vdChepLinkTheoDoi",
+          "vdChepLinkTheoDoi"
+        ],
+        "vagabond.thiet_ke_rieng.ds_don": [
+          "scrDonDatTruoc",
+          "scrDonDatTruoc"
+        ],
+        "vagabond.thiet_ke_rieng.ghi_so_phieu": [
+          "scrDonDatTruocCt"
+        ],
+        "vagabond.thiet_ke_rieng.giao_banh": [
+          "ddtSheetGiao"
+        ],
+        "vagabond.thiet_ke_rieng.huy": [
+          "ddtSheetHuy"
+        ],
+        "vagabond.thiet_ke_rieng.kiem_tien_ve": [
+          "ddtSheetThu",
+          "ddtSheetThu"
+        ],
+        "vagabond.thiet_ke_rieng.thu_tien_mat": [
+          "ddtSheetThu"
+        ],
+        "vagabond.thiet_ke_rieng.xem": [
+          "scrDonDatTruocCt",
+          "scrDonDatTruocCt"
+        ],
+        "vagabond.thu_ho_quay.danh_sach": [
+          "tdwVdNap",
+          "tdwVdNap"
+        ],
+        "vagabond.thu_ho_quay.danh_sach_tdw": [
+          "scrThuDonWeb",
+          "scrThuDonWeb"
+        ],
+        "vagabond.thu_ho_quay.huy": [
+          "tdwGoThu",
+          "tdwGoThu"
+        ],
+        "vagabond.thu_ho_quay.thu": [
+          "tdwMoThu",
+          "tdwMoThu"
+        ],
+        "vagabond.tim_ma_don.tim": [
+          "sddTimXa",
+          "sddTimXa"
+        ],
+        "vagabond.van_don.bo_loc_vd": [
+          "vdNapDanhSach",
+          "vdNapDanhSach"
+        ],
+        "vagabond.van_don.book_xe": [
+          "scrVdView"
+        ],
+        "vagabond.van_don.chi_tiet_vd": [
+          "scrVdView",
+          "scrVdView"
+        ],
+        "vagabond.van_don.chuyen_cua_toi": [
+          "vdChiDuongToi",
+          "vdChiDuongToi"
+        ],
+        "vagabond.van_don.chuyen_dang_chay": [
+          "vdGopChuyen",
+          "vdGopChuyen"
+        ],
+        "vagabond.van_don.da_bao_doi": [
+          "vdDaBao",
+          "vdDaBao"
+        ],
+        "vagabond.van_don.danh_sach": [
+          "bsiPhanCong",
+          "bsiPhanCong"
+        ],
+        "vagabond.van_don.danh_sach_vd": [
+          "vdNapDanhSach",
+          "vdNapDanhSach"
+        ],
+        "vagabond.van_don.dau_chong_nham": [
+          "scrVdView",
+          "scrVdView",
+          "vdDocHop",
+          "vdDocHop"
+        ],
+        "vagabond.van_don.doi_soat_cod": [
+          "scrVdCod",
+          "scrVdCod"
+        ],
+        "vagabond.van_don.dong_bo_pancake": [
+          "vdDongBoNgay",
+          "vdDongBoNgay",
+          "sddCoVd",
+          "sddCoVd"
+        ],
+        "vagabond.van_don.ds_diem_pickup": [
+          "vdNapDiem",
+          "vdNapDiem"
+        ],
+        "vagabond.van_don.ds_diem_pickup_vd": [
+          "vdNapDiem",
+          "vdNapDiem"
+        ],
+        "vagabond.van_don.ds_shipper": [
+          "scrVdView",
+          "scrVdView",
+          "vdChonShipper",
+          "vdChonShipper",
+          "vdGopChuyen",
+          "vdGopChuyen"
+        ],
+        "vagabond.van_don.ds_shipper_vd": [
+          "scrVdView",
+          "scrVdView",
+          "vdChonShipper",
+          "vdChonShipper",
+          "vdNapDanhSach",
+          "vdNapDanhSach"
+        ],
+        "vagabond.van_don.gan_shipper": [
+          "vdGanNguoiGiao"
+        ],
+        "vagabond.van_don.giao_loi": [
+          "scrVdView",
+          "scrVdView"
+        ],
+        "vagabond.van_don.giao_xong": [
+          "scrVdView",
+          "scrVdView",
+          "sddLam",
+          "sddLam"
+        ],
+        "vagabond.van_don.go_anh": [
+          "vdGoAnh",
+          "vdGoAnh"
+        ],
+        "vagabond.van_don.gop_chuyen": [
+          "vdGopChuyen"
+        ],
+        "vagabond.van_don.khach_khong_ky": [
+          "scrVdView",
+          "scrVdView"
+        ],
+        "vagabond.van_don.kiem_hop": [
+          "vdKiemHop",
+          "vdKiemHop"
+        ],
+        "vagabond.van_don.luu_dieu_chuyen": [
+          "vdSuaDieuChuyen",
+          "vdSuaDieuChuyen"
+        ],
+        "vagabond.van_don.luu_phi_book": [
+          "scrVdView",
+          "scrVdView"
+        ],
+        "vagabond.van_don.nhan_don": [
+          "scrVdView"
+        ],
+        "vagabond.van_don.phieu_in": [
+          "vdInPhieu",
+          "vdInPhieu"
+        ],
+        "vagabond.van_don.phieu_in_qldt": [
+          "vdInPhieu",
+          "vdInPhieu"
+        ],
+        "vagabond.van_don.phieu_in_vd": [
+          "vdInPhieu",
+          "vdInPhieu"
+        ],
+        "vagabond.van_don.xac_nhan_cod": [
+          "scrVdCod",
+          "scrVdCod"
+        ],
+        "vagabond.don_huy.tao_hoan": [
+          "dhGui",
+          "dhGui"
+        ],
+        "vagabond.don_huy.xem_hoan": [
+          "dhMo",
+          "dhMo"
+        ],
+        "vagabond.don_huy.xong_tra_khac": [
+          "dhGhiKhac",
+          "dhGhiKhac"
+        ],
+        "vagabond.ho_so_bo_sung.nen_tep": [
+          "huUpTep",
+          "huUpTep"
+        ],
+        "vagabond.hoi_truoc_giao.da_sap_xep": [
+          "vdXnXong",
+          "vdXnXong"
+        ],
+        "vagabond.huy_don.bang_chung_chat": [
+          "dhMo",
+          "dhMo"
+        ],
+        "vagabond.huy_don.huy": [
+          "hdyBam",
+          "hdyBam"
+        ],
+        "vagabond.huy_don.xem": [
+          "hdyMo",
+          "hdyMo"
+        ]
+      },
       "chua_ro": [
         [
           "vdGoiThay",
@@ -722,52 +2660,408 @@
         [
           "vdUpload",
           "fetch('/api/method/upload_file', { method: 'POST', headers: hd, body: fd })"
+        ],
+        [
+          "bsiGoi",
+          "api(method, args)"
+        ],
+        [
+          "ddtGoi",
+          "api(method, args)"
+        ],
+        [
+          "dqGoi",
+          "api('vagabond.don_quay.' + ham, than)"
+        ],
+        [
+          "ddeGui",
+          "api(ham, dl)"
+        ],
+        [
+          "huUpTep",
+          "fetch('/api/method/upload_file', {\n      method: 'POST', credentials: 'same-origin', cache: 'no-store',\n      headers: { 'X-Frappe-CSRF-Token': csrfTok() }, body: fd\n    })"
+        ],
+        [
+          "refreshCsrf",
+          "fetch(location.pathname + '?nc=' + (new Date()).getTime(), { credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'text/html' } })"
         ]
       ]
     },
     "scrVdView": {
       "ma_o": "VD",
       "da_ra": true,
-      "api": [
-        "frappe.client.get",
-        "upload_file",
-        "vagabond.so_don.danh_sach",
-        "vagabond.sua_don.doi_tu_lay",
-        "vagabond.theo_doi_giao.bao_vi_tri",
-        "vagabond.theo_doi_giao.bat_dau_giao",
-        "vagabond.theo_doi_giao.lay_link",
-        "vagabond.thu_ho_quay.danh_sach",
-        "vagabond.thu_ho_quay.danh_sach_tdw",
-        "vagabond.thu_ho_quay.huy",
-        "vagabond.thu_ho_quay.thu",
-        "vagabond.van_don.bo_loc_vd",
-        "vagabond.van_don.book_xe",
-        "vagabond.van_don.chi_tiet_vd",
-        "vagabond.van_don.chuyen_cua_toi",
-        "vagabond.van_don.chuyen_dang_chay",
-        "vagabond.van_don.da_bao_doi",
-        "vagabond.van_don.danh_sach_vd",
-        "vagabond.van_don.dau_chong_nham",
-        "vagabond.van_don.doi_soat_cod",
-        "vagabond.van_don.dong_bo_pancake",
-        "vagabond.van_don.ds_diem_pickup",
-        "vagabond.van_don.ds_diem_pickup_vd",
-        "vagabond.van_don.ds_shipper",
-        "vagabond.van_don.ds_shipper_vd",
-        "vagabond.van_don.gan_shipper",
-        "vagabond.van_don.giao_loi",
-        "vagabond.van_don.giao_xong",
-        "vagabond.van_don.go_anh",
-        "vagabond.van_don.gop_chuyen",
-        "vagabond.van_don.khach_khong_ky",
-        "vagabond.van_don.kiem_hop",
-        "vagabond.van_don.luu_dieu_chuyen",
-        "vagabond.van_don.luu_phi_book",
-        "vagabond.van_don.nhan_don",
-        "vagabond.van_don.phieu_in",
-        "vagabond.van_don.phieu_in_vd",
-        "vagabond.van_don.xac_nhan_cod"
-      ],
+      "api": {
+        "frappe.client.get": [
+          "scrVdView"
+        ],
+        "upload_file": [
+          "vdUpload"
+        ],
+        "vagabond.ban_hang.otp_hien_tai": [
+          "posXinPhep",
+          "posXinPhep"
+        ],
+        "vagabond.banh_si.ds_don": [
+          "scrDonSiWeb",
+          "scrDonSiWeb"
+        ],
+        "vagabond.banh_si.ghi_so_phieu": [
+          "scrDonSiWebCt"
+        ],
+        "vagabond.banh_si.giao_hang": [
+          "bsiSheetGiao"
+        ],
+        "vagabond.banh_si.huy_don": [
+          "bsiSheetHuy"
+        ],
+        "vagabond.banh_si.kiem_tien_ve": [
+          "bsiSheetQr",
+          "bsiSheetQr"
+        ],
+        "vagabond.banh_si.xem_don": [
+          "scrDonSiWebCt",
+          "scrDonSiWebCt"
+        ],
+        "vagabond.banh_si.xep_lich": [
+          "bsiSheetLich"
+        ],
+        "vagabond.dia_chi.chi_tiet_dia_chi": [
+          "htkFormDiaChi",
+          "htkFormDiaChi"
+        ],
+        "vagabond.dia_chi.goi_y_dia_chi": [
+          "htkFormDiaChi",
+          "htkFormDiaChi"
+        ],
+        "vagabond.don_erp.doi_trang_thai": [
+          "ddeVe",
+          "ddeHoiHuy"
+        ],
+        "vagabond.don_erp.ghi_da_tra": [
+          "ddeGhiTra"
+        ],
+        "vagabond.don_erp.lay_qr": [
+          "ddeMoQr",
+          "ddeMoQr",
+          "ddeMoQr",
+          "ddeMoQr"
+        ],
+        "vagabond.don_erp.mo": [
+          "ddeXem",
+          "ddeXem"
+        ],
+        "vagabond.don_quay.danh_sach": [
+          "scrDonGiaoQuay",
+          "scrDonGiaoQuay"
+        ],
+        "vagabond.don_quay.gsm_bao_gia": [
+          "dqBam",
+          "dqBam"
+        ],
+        "vagabond.don_ve_erp.da_bao_bep": [
+          "sddGanErp",
+          "sddGanErp"
+        ],
+        "vagabond.hoan_tien.tao": [
+          "htFGui",
+          "htFGui"
+        ],
+        "vagabond.hoan_tien.tao_huy_nhap": [
+          "htFGui",
+          "htFGui"
+        ],
+        "vagabond.hoan_tien.tao_tien_du": [
+          "htFGui",
+          "htFGui"
+        ],
+        "vagabond.hoan_tien.tinh_trang": [
+          "htNapGoiY",
+          "htNapGoiY"
+        ],
+        "vagabond.hoan_tien.xem_tien_du": [
+          "hoanMoFormDu",
+          "hoanMoFormDu"
+        ],
+        "vagabond.hop_thu_don.bo_dia_chi": [
+          "htkFormDiaChi"
+        ],
+        "vagabond.hop_thu_don.luu_dia_chi": [
+          "htkFormDiaChi"
+        ],
+        "vagabond.hop_thu_don.so_dia_chi": [
+          "htkSoDiaChi"
+        ],
+        "vagabond.khung.cong_cu_ds.xuat_excel": [
+          "dsXuatExcel",
+          "dsXuatExcel"
+        ],
+        "vagabond.ngan_hang.tim": [
+          "nhChon",
+          "nhChon"
+        ],
+        "vagabond.noi_tien_don.go": [
+          "ddeGoNoi"
+        ],
+        "vagabond.onepay_dat.con_lai": [
+          "ddtMoThe",
+          "ddtMoThe"
+        ],
+        "vagabond.onepay_dat.ma_the": [
+          "ddtMoThe",
+          "ddtMoThe"
+        ],
+        "vagabond.si_van_don.dat_dia_chi": [
+          "bsiDoiDiaChi"
+        ],
+        "vagabond.si_van_don.lap": [
+          "sddCoVd",
+          "sddCoVd"
+        ],
+        "vagabond.so_don.danh_sach": [
+          "sddTaiNen",
+          "sddTaiNen",
+          "scrSoDonDatTruoc",
+          "scrSoDonDatTruoc",
+          "sddCoVd",
+          "sddCoVd"
+        ],
+        "vagabond.so_don.luu_diem_giao_web": [
+          "sddCaiDat",
+          "sddCaiDat"
+        ],
+        "vagabond.sua_don.cap_nhat_don": [
+          "sddLuuSua",
+          "sddLuuSua"
+        ],
+        "vagabond.sua_don.doi_tu_lay": [
+          "vdDoiCachNhan",
+          "vdDoiCachNhan",
+          "vdDoiCachNhan",
+          "vdDoiCachNhan"
+        ],
+        "vagabond.sua_don.mo_sua_don": [
+          "sddXem",
+          "sddXem"
+        ],
+        "vagabond.sua_don.xem_sua": [
+          "sddLuuSua",
+          "sddLuuSua"
+        ],
+        "vagabond.theo_doi_giao.bao_vi_tri": [
+          "vdBatViTri",
+          "vdBatViTri"
+        ],
+        "vagabond.theo_doi_giao.bat_dau_giao": [
+          "scrVdView",
+          "scrVdView"
+        ],
+        "vagabond.theo_doi_giao.lay_link": [
+          "vdChepLinkTheoDoi",
+          "vdChepLinkTheoDoi"
+        ],
+        "vagabond.thiet_ke_rieng.ds_don": [
+          "scrDonDatTruoc",
+          "scrDonDatTruoc"
+        ],
+        "vagabond.thiet_ke_rieng.ghi_so_phieu": [
+          "scrDonDatTruocCt"
+        ],
+        "vagabond.thiet_ke_rieng.giao_banh": [
+          "ddtSheetGiao"
+        ],
+        "vagabond.thiet_ke_rieng.huy": [
+          "ddtSheetHuy"
+        ],
+        "vagabond.thiet_ke_rieng.kiem_tien_ve": [
+          "ddtSheetThu",
+          "ddtSheetThu"
+        ],
+        "vagabond.thiet_ke_rieng.thu_tien_mat": [
+          "ddtSheetThu"
+        ],
+        "vagabond.thiet_ke_rieng.xem": [
+          "scrDonDatTruocCt",
+          "scrDonDatTruocCt"
+        ],
+        "vagabond.thu_ho_quay.danh_sach": [
+          "tdwVdNap",
+          "tdwVdNap"
+        ],
+        "vagabond.thu_ho_quay.danh_sach_tdw": [
+          "scrThuDonWeb",
+          "scrThuDonWeb"
+        ],
+        "vagabond.thu_ho_quay.huy": [
+          "tdwGoThu",
+          "tdwGoThu"
+        ],
+        "vagabond.thu_ho_quay.thu": [
+          "tdwMoThu",
+          "tdwMoThu"
+        ],
+        "vagabond.tim_ma_don.tim": [
+          "sddTimXa",
+          "sddTimXa"
+        ],
+        "vagabond.van_don.bo_loc_vd": [
+          "vdNapDanhSach",
+          "vdNapDanhSach"
+        ],
+        "vagabond.van_don.book_xe": [
+          "scrVdView"
+        ],
+        "vagabond.van_don.chi_tiet_vd": [
+          "scrVdView",
+          "scrVdView"
+        ],
+        "vagabond.van_don.chuyen_cua_toi": [
+          "vdChiDuongToi",
+          "vdChiDuongToi"
+        ],
+        "vagabond.van_don.chuyen_dang_chay": [
+          "vdGopChuyen",
+          "vdGopChuyen"
+        ],
+        "vagabond.van_don.da_bao_doi": [
+          "vdDaBao",
+          "vdDaBao"
+        ],
+        "vagabond.van_don.danh_sach": [
+          "bsiPhanCong",
+          "bsiPhanCong"
+        ],
+        "vagabond.van_don.danh_sach_vd": [
+          "vdNapDanhSach",
+          "vdNapDanhSach"
+        ],
+        "vagabond.van_don.dau_chong_nham": [
+          "scrVdView",
+          "scrVdView",
+          "vdDocHop",
+          "vdDocHop"
+        ],
+        "vagabond.van_don.doi_soat_cod": [
+          "scrVdCod",
+          "scrVdCod"
+        ],
+        "vagabond.van_don.dong_bo_pancake": [
+          "vdDongBoNgay",
+          "vdDongBoNgay",
+          "sddCoVd",
+          "sddCoVd"
+        ],
+        "vagabond.van_don.ds_diem_pickup": [
+          "vdNapDiem",
+          "vdNapDiem"
+        ],
+        "vagabond.van_don.ds_diem_pickup_vd": [
+          "vdNapDiem",
+          "vdNapDiem"
+        ],
+        "vagabond.van_don.ds_shipper": [
+          "scrVdView",
+          "scrVdView",
+          "vdChonShipper",
+          "vdChonShipper",
+          "vdGopChuyen",
+          "vdGopChuyen"
+        ],
+        "vagabond.van_don.ds_shipper_vd": [
+          "scrVdView",
+          "scrVdView",
+          "vdChonShipper",
+          "vdChonShipper",
+          "vdNapDanhSach",
+          "vdNapDanhSach"
+        ],
+        "vagabond.van_don.gan_shipper": [
+          "vdGanNguoiGiao"
+        ],
+        "vagabond.van_don.giao_loi": [
+          "scrVdView",
+          "scrVdView"
+        ],
+        "vagabond.van_don.giao_xong": [
+          "scrVdView",
+          "scrVdView",
+          "sddLam",
+          "sddLam"
+        ],
+        "vagabond.van_don.go_anh": [
+          "vdGoAnh",
+          "vdGoAnh"
+        ],
+        "vagabond.van_don.gop_chuyen": [
+          "vdGopChuyen"
+        ],
+        "vagabond.van_don.khach_khong_ky": [
+          "scrVdView",
+          "scrVdView"
+        ],
+        "vagabond.van_don.kiem_hop": [
+          "vdKiemHop",
+          "vdKiemHop"
+        ],
+        "vagabond.van_don.luu_dieu_chuyen": [
+          "vdSuaDieuChuyen",
+          "vdSuaDieuChuyen"
+        ],
+        "vagabond.van_don.luu_phi_book": [
+          "scrVdView",
+          "scrVdView"
+        ],
+        "vagabond.van_don.nhan_don": [
+          "scrVdView"
+        ],
+        "vagabond.van_don.phieu_in": [
+          "vdInPhieu",
+          "vdInPhieu"
+        ],
+        "vagabond.van_don.phieu_in_qldt": [
+          "vdInPhieu",
+          "vdInPhieu"
+        ],
+        "vagabond.van_don.phieu_in_vd": [
+          "vdInPhieu",
+          "vdInPhieu"
+        ],
+        "vagabond.van_don.xac_nhan_cod": [
+          "scrVdCod",
+          "scrVdCod"
+        ],
+        "vagabond.don_huy.tao_hoan": [
+          "dhGui",
+          "dhGui"
+        ],
+        "vagabond.don_huy.xem_hoan": [
+          "dhMo",
+          "dhMo"
+        ],
+        "vagabond.don_huy.xong_tra_khac": [
+          "dhGhiKhac",
+          "dhGhiKhac"
+        ],
+        "vagabond.ho_so_bo_sung.nen_tep": [
+          "huUpTep",
+          "huUpTep"
+        ],
+        "vagabond.hoi_truoc_giao.da_sap_xep": [
+          "vdXnXong",
+          "vdXnXong"
+        ],
+        "vagabond.huy_don.bang_chung_chat": [
+          "dhMo",
+          "dhMo"
+        ],
+        "vagabond.huy_don.huy": [
+          "hdyBam",
+          "hdyBam"
+        ],
+        "vagabond.huy_don.xem": [
+          "hdyMo",
+          "hdyMo"
+        ]
+      },
       "chua_ro": [
         [
           "vdGoiThay",
@@ -776,20 +3070,61 @@
         [
           "vdUpload",
           "fetch('/api/method/upload_file', { method: 'POST', headers: hd, body: fd })"
+        ],
+        [
+          "bsiGoi",
+          "api(method, args)"
+        ],
+        [
+          "ddtGoi",
+          "api(method, args)"
+        ],
+        [
+          "dqGoi",
+          "api('vagabond.don_quay.' + ham, than)"
+        ],
+        [
+          "ddeGui",
+          "api(ham, dl)"
+        ],
+        [
+          "huUpTep",
+          "fetch('/api/method/upload_file', {\n      method: 'POST', credentials: 'same-origin', cache: 'no-store',\n      headers: { 'X-Frappe-CSRF-Token': csrfTok() }, body: fd\n    })"
+        ],
+        [
+          "refreshCsrf",
+          "fetch(location.pathname + '?nc=' + (new Date()).getTime(), { credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'text/html' } })"
         ]
       ]
     },
     "scrVdChiPhi": {
       "ma_o": "CPX",
       "da_ra": true,
-      "api": [
-        "upload_file",
-        "vagabond.van_don.chi_phi_danh_sach",
-        "vagabond.van_don.chi_phi_xuat_excel",
-        "vagabond.van_don.duyet_chi_phi",
-        "vagabond.van_don.gan_anh",
-        "vagabond.van_don.tao_chi_phi"
-      ],
+      "api": {
+        "upload_file": [
+          "vdUpload"
+        ],
+        "vagabond.van_don.chi_phi_danh_sach": [
+          "scrVdChiPhi",
+          "scrVdChiPhi"
+        ],
+        "vagabond.van_don.chi_phi_xuat_excel": [
+          "scrVdChiPhi",
+          "scrVdChiPhi"
+        ],
+        "vagabond.van_don.duyet_chi_phi": [
+          "scrVdChiPhi",
+          "scrVdChiPhi"
+        ],
+        "vagabond.van_don.gan_anh": [
+          "scrVdChiPhi",
+          "scrVdChiPhi"
+        ],
+        "vagabond.van_don.tao_chi_phi": [
+          "scrVdChiPhi",
+          "scrVdChiPhi"
+        ]
+      },
       "chua_ro": [
         [
           "vdUpload",
@@ -800,28 +3135,46 @@
     "scrOtp": {
       "ma_o": "OTP",
       "da_ra": true,
-      "api": [
-        "vagabond.ban_hang.otp_muc"
-      ],
+      "api": {
+        "vagabond.ban_hang.otp_muc": [
+          "scrOtp",
+          "scrOtp"
+        ]
+      },
       "chua_ro": []
     },
     "scrThuDonWeb": {
       "ma_o": "TDW",
       "da_ra": true,
-      "api": [
-        "vagabond.thu_ho_quay.danh_sach_tdw",
-        "vagabond.thu_ho_quay.huy",
-        "vagabond.thu_ho_quay.thu"
-      ],
+      "api": {
+        "vagabond.thu_ho_quay.danh_sach_tdw": [
+          "scrThuDonWeb",
+          "scrThuDonWeb"
+        ],
+        "vagabond.thu_ho_quay.huy": [
+          "tdwGoThu",
+          "tdwGoThu"
+        ],
+        "vagabond.thu_ho_quay.thu": [
+          "tdwMoThu",
+          "tdwMoThu"
+        ]
+      },
       "chua_ro": []
     },
     "scrDonGiaoQuay": {
       "ma_o": "DGQ",
       "da_ra": true,
-      "api": [
-        "vagabond.don_quay.danh_sach",
-        "vagabond.don_quay.gsm_bao_gia"
-      ],
+      "api": {
+        "vagabond.don_quay.danh_sach": [
+          "scrDonGiaoQuay",
+          "scrDonGiaoQuay"
+        ],
+        "vagabond.don_quay.gsm_bao_gia": [
+          "dqBam",
+          "dqBam"
+        ]
+      },
       "chua_ro": [
         [
           "dqGoi",
@@ -832,55 +3185,1575 @@
     "scrMuaVuDs": {
       "ma_o": "KBM",
       "da_ra": true,
-      "api": [
-        "vagabond.bao_bi.tong_ket",
-        "vagabond.mua_vu.bang",
-        "vagabond.mua_vu.bang_ngay",
-        "vagabond.mua_vu.danh_dau_dot_ve",
-        "vagabond.mua_vu.danh_sach",
-        "vagabond.mua_vu.dat_san_luong",
-        "vagabond.mua_vu.dat_ton_dau",
-        "vagabond.mua_vu.luu_o",
-        "vagabond.mua_vu.ngung_ngay",
-        "vagabond.mua_vu.tao_mua",
-        "vagabond.mua_vu.them_dinh_muc",
-        "vagabond.mua_vu.them_doi_ruot",
-        "vagabond.mua_vu.them_dong",
-        "vagabond.mua_vu.them_dot",
-        "vagabond.mua_vu.tim_san_pham",
-        "vagabond.mua_vu.xin_dong_bo",
-        "vagabond.mua_vu.xoa_dinh_muc",
-        "vagabond.mua_vu.xoa_doi_ruot",
-        "vagabond.mua_vu.xoa_dong",
-        "vagabond.mua_vu.xoa_dot",
-        "vagabond.tat_ban_web.dat"
-      ],
+      "api": {
+        "vagabond.bao_bi.tong_ket": [
+          "mvTongKet",
+          "mvTongKet"
+        ],
+        "vagabond.mua_vu.bang": [
+          "scrMuaVu",
+          "scrMuaVu",
+          "mvNapLai",
+          "mvNapLai",
+          "mvSuaBepLam",
+          "mvSuaBepLam",
+          "mvGhiTonDau",
+          "mvGhiTonDau",
+          "mvLuuO",
+          "mvLuuO"
+        ],
+        "vagabond.mua_vu.bang_ngay": [
+          "mvTaiNgay",
+          "mvTaiNgay"
+        ],
+        "vagabond.mua_vu.danh_dau_dot_ve": [
+          "mvDotVe",
+          "mvDotVe"
+        ],
+        "vagabond.mua_vu.danh_sach": [
+          "scrMuaVuDs",
+          "scrMuaVuDs"
+        ],
+        "vagabond.mua_vu.dat_san_luong": [
+          "mvSuaBepLam",
+          "mvSuaBepLam"
+        ],
+        "vagabond.mua_vu.dat_ton_dau": [
+          "mvGhiTonDau",
+          "mvGhiTonDau"
+        ],
+        "vagabond.mua_vu.luu_o": [
+          "mvLuuO",
+          "mvLuuO"
+        ],
+        "vagabond.mua_vu.ngung_ngay": [
+          "mvNgungNgay",
+          "mvNgungNgay"
+        ],
+        "vagabond.mua_vu.tao_mua": [
+          "mvLapMua",
+          "mvLapMua"
+        ],
+        "vagabond.mua_vu.them_dinh_muc": [
+          "mvKhaiDinhMuc",
+          "mvKhaiDinhMuc"
+        ],
+        "vagabond.mua_vu.them_doi_ruot": [
+          "mvKhaiDoiRuot",
+          "mvKhaiDoiRuot"
+        ],
+        "vagabond.mua_vu.them_dong": [
+          "mvThemSp",
+          "mvThemSp"
+        ],
+        "vagabond.mua_vu.them_dot": [
+          "mvKhaiDot",
+          "mvKhaiDot"
+        ],
+        "vagabond.mua_vu.tim_san_pham": [
+          "mvThemSp",
+          "mvThemSp"
+        ],
+        "vagabond.mua_vu.xin_dong_bo": [
+          "mvXin",
+          "mvXin"
+        ],
+        "vagabond.mua_vu.xoa_dinh_muc": [
+          "mvXoaDm",
+          "mvXoaDm"
+        ],
+        "vagabond.mua_vu.xoa_doi_ruot": [
+          "mvXoaDoiRuot",
+          "mvXoaDoiRuot"
+        ],
+        "vagabond.mua_vu.xoa_dong": [
+          "mvGoKhoiMua",
+          "mvGoKhoiMua"
+        ],
+        "vagabond.mua_vu.xoa_dot": [
+          "mvXoaDot",
+          "mvXoaDot"
+        ],
+        "vagabond.tat_ban_web.dat": [
+          "mvBamNutWeb",
+          "mvBamNutWeb"
+        ]
+      },
       "chua_ro": []
     },
     "scrMuaVu": {
       "ma_o": "KBM",
       "da_ra": true,
-      "api": [
-        "vagabond.mua_vu.bang",
-        "vagabond.mua_vu.bang_ngay",
-        "vagabond.mua_vu.danh_dau_dot_ve",
-        "vagabond.mua_vu.dat_san_luong",
-        "vagabond.mua_vu.dat_ton_dau",
-        "vagabond.mua_vu.luu_o",
-        "vagabond.mua_vu.ngung_ngay",
-        "vagabond.mua_vu.them_dinh_muc",
-        "vagabond.mua_vu.them_doi_ruot",
-        "vagabond.mua_vu.them_dong",
-        "vagabond.mua_vu.them_dot",
-        "vagabond.mua_vu.tim_san_pham",
-        "vagabond.mua_vu.xin_dong_bo",
-        "vagabond.mua_vu.xoa_dinh_muc",
-        "vagabond.mua_vu.xoa_doi_ruot",
-        "vagabond.mua_vu.xoa_dong",
-        "vagabond.mua_vu.xoa_dot",
-        "vagabond.tat_ban_web.dat"
-      ],
+      "api": {
+        "vagabond.mua_vu.bang": [
+          "scrMuaVu",
+          "scrMuaVu",
+          "mvNapLai",
+          "mvNapLai",
+          "mvSuaBepLam",
+          "mvSuaBepLam",
+          "mvGhiTonDau",
+          "mvGhiTonDau",
+          "mvLuuO",
+          "mvLuuO"
+        ],
+        "vagabond.mua_vu.bang_ngay": [
+          "mvTaiNgay",
+          "mvTaiNgay"
+        ],
+        "vagabond.mua_vu.danh_dau_dot_ve": [
+          "mvDotVe",
+          "mvDotVe"
+        ],
+        "vagabond.mua_vu.dat_san_luong": [
+          "mvSuaBepLam",
+          "mvSuaBepLam"
+        ],
+        "vagabond.mua_vu.dat_ton_dau": [
+          "mvGhiTonDau",
+          "mvGhiTonDau"
+        ],
+        "vagabond.mua_vu.luu_o": [
+          "mvLuuO",
+          "mvLuuO"
+        ],
+        "vagabond.mua_vu.ngung_ngay": [
+          "mvNgungNgay",
+          "mvNgungNgay"
+        ],
+        "vagabond.mua_vu.them_dinh_muc": [
+          "mvKhaiDinhMuc",
+          "mvKhaiDinhMuc"
+        ],
+        "vagabond.mua_vu.them_doi_ruot": [
+          "mvKhaiDoiRuot",
+          "mvKhaiDoiRuot"
+        ],
+        "vagabond.mua_vu.them_dong": [
+          "mvThemSp",
+          "mvThemSp"
+        ],
+        "vagabond.mua_vu.them_dot": [
+          "mvKhaiDot",
+          "mvKhaiDot"
+        ],
+        "vagabond.mua_vu.tim_san_pham": [
+          "mvThemSp",
+          "mvThemSp"
+        ],
+        "vagabond.mua_vu.xin_dong_bo": [
+          "mvXin",
+          "mvXin"
+        ],
+        "vagabond.mua_vu.xoa_dinh_muc": [
+          "mvXoaDm",
+          "mvXoaDm"
+        ],
+        "vagabond.mua_vu.xoa_doi_ruot": [
+          "mvXoaDoiRuot",
+          "mvXoaDoiRuot"
+        ],
+        "vagabond.mua_vu.xoa_dong": [
+          "mvGoKhoiMua",
+          "mvGoKhoiMua"
+        ],
+        "vagabond.mua_vu.xoa_dot": [
+          "mvXoaDot",
+          "mvXoaDot"
+        ],
+        "vagabond.tat_ban_web.dat": [
+          "mvBamNutWeb",
+          "mvBamNutWeb"
+        ]
+      },
       "chua_ro": []
+    },
+    "scrDonEvent": {
+      "ma_o": "EVT",
+      "api": {
+        "vagabond.don_event.bep_da_xem": [
+          "scrEvXem",
+          "scrEvXem"
+        ],
+        "vagabond.don_event.bep_duyet_doi": [
+          "scrEvXem",
+          "scrEvXem"
+        ],
+        "vagabond.don_event.bo_phan_bam": [
+          "scrEvXem",
+          "scrEvXem"
+        ],
+        "vagabond.don_event.chi_tiet": [
+          "scrEvXem",
+          "scrEvXem",
+          "evMoSua",
+          "evMoSua"
+        ],
+        "vagabond.don_event.chi_tiet_evsap": [
+          "scrEvXem",
+          "scrEvXem",
+          "evMoSua",
+          "evMoSua"
+        ],
+        "vagabond.don_event.chi_tiet_viec": [
+          "scrEvXem",
+          "scrEvXem",
+          "evMoSua",
+          "evMoSua"
+        ],
+        "vagabond.don_event.danh_sach": [
+          "scrDonEvent",
+          "scrDonEvent"
+        ],
+        "vagabond.don_event.huy": [
+          "scrEvXem",
+          "scrEvXem"
+        ],
+        "vagabond.don_event.tra_sau": [
+          "scrEvXem",
+          "scrEvXem"
+        ],
+        "vagabond.khung.cong_cu_ds.xuat_excel": [
+          "dsXuatExcel",
+          "dsXuatExcel"
+        ],
+        "vagabond.thu_hop_dong.gui_email": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ],
+        "vagabond.thu_hop_dong.xem_phieu": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ],
+        "vagabond.thu_hop_dong.xem_truoc": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ],
+        "vagabond.thu_hop_dong.xuat_pdf": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ],
+        "vagabond.tra_truoc_khach.ghi_so_phieu_nap": [
+          "scrEvXem",
+          "scrEvXem"
+        ]
+      },
+      "chua_ro": [],
+      "da_ra": true
+    },
+    "scrEventSapToi": {
+      "ma_o": "EVSAP",
+      "api": {
+        "vagabond.don_event.bep_da_xem": [
+          "scrEvXem",
+          "scrEvXem"
+        ],
+        "vagabond.don_event.bep_duyet_doi": [
+          "scrEvXem",
+          "scrEvXem"
+        ],
+        "vagabond.don_event.bo_phan_bam": [
+          "scrEvXem",
+          "scrEvXem"
+        ],
+        "vagabond.don_event.chi_tiet": [
+          "scrEvXem",
+          "scrEvXem",
+          "evMoSua",
+          "evMoSua"
+        ],
+        "vagabond.don_event.chi_tiet_evsap": [
+          "scrEvXem",
+          "scrEvXem",
+          "evMoSua",
+          "evMoSua"
+        ],
+        "vagabond.don_event.chi_tiet_viec": [
+          "scrEvXem",
+          "scrEvXem",
+          "evMoSua",
+          "evMoSua"
+        ],
+        "vagabond.don_event.danh_sach_evsap": [
+          "scrEventSapToi",
+          "scrEventSapToi"
+        ],
+        "vagabond.don_event.huy": [
+          "scrEvXem",
+          "scrEvXem"
+        ],
+        "vagabond.don_event.tra_sau": [
+          "scrEvXem",
+          "scrEvXem"
+        ],
+        "vagabond.khung.cong_cu_ds.xuat_excel": [
+          "dsXuatExcel",
+          "dsXuatExcel"
+        ],
+        "vagabond.thu_hop_dong.gui_email": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ],
+        "vagabond.thu_hop_dong.xem_phieu": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ],
+        "vagabond.thu_hop_dong.xem_truoc": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ],
+        "vagabond.thu_hop_dong.xuat_pdf": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ],
+        "vagabond.tra_truoc_khach.ghi_so_phieu_nap": [
+          "scrEvXem",
+          "scrEvXem"
+        ]
+      },
+      "chua_ro": [],
+      "da_ra": true
+    },
+    "scrEvXem": {
+      "ma_o": "EVT",
+      "api": {
+        "vagabond.don_event.bep_da_xem": [
+          "scrEvXem",
+          "scrEvXem"
+        ],
+        "vagabond.don_event.bep_duyet_doi": [
+          "scrEvXem",
+          "scrEvXem"
+        ],
+        "vagabond.don_event.bo_phan_bam": [
+          "scrEvXem",
+          "scrEvXem"
+        ],
+        "vagabond.don_event.chi_tiet": [
+          "scrEvXem",
+          "scrEvXem",
+          "evMoSua",
+          "evMoSua"
+        ],
+        "vagabond.don_event.chi_tiet_evsap": [
+          "scrEvXem",
+          "scrEvXem",
+          "evMoSua",
+          "evMoSua"
+        ],
+        "vagabond.don_event.chi_tiet_viec": [
+          "scrEvXem",
+          "scrEvXem",
+          "evMoSua",
+          "evMoSua"
+        ],
+        "vagabond.don_event.huy": [
+          "scrEvXem",
+          "scrEvXem"
+        ],
+        "vagabond.don_event.tra_sau": [
+          "scrEvXem",
+          "scrEvXem"
+        ],
+        "vagabond.thu_hop_dong.gui_email": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ],
+        "vagabond.thu_hop_dong.xem_phieu": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ],
+        "vagabond.thu_hop_dong.xem_truoc": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ],
+        "vagabond.thu_hop_dong.xuat_pdf": [
+          "scrHdPhieu",
+          "scrHdPhieu"
+        ],
+        "vagabond.tra_truoc_khach.ghi_so_phieu_nap": [
+          "scrEvXem",
+          "scrEvXem"
+        ]
+      },
+      "chua_ro": [],
+      "da_ra": true
+    },
+    "scrSoDonDatTruoc": {
+      "ma_o": "QLDT",
+      "api": {
+        "frappe.client.get": [
+          "scrVdView"
+        ],
+        "upload_file": [
+          "vdUpload"
+        ],
+        "vagabond.ban_hang.otp_hien_tai": [
+          "posXinPhep",
+          "posXinPhep"
+        ],
+        "vagabond.banh_si.ds_don": [
+          "scrDonSiWeb",
+          "scrDonSiWeb"
+        ],
+        "vagabond.banh_si.ghi_so_phieu": [
+          "scrDonSiWebCt"
+        ],
+        "vagabond.banh_si.giao_hang": [
+          "bsiSheetGiao"
+        ],
+        "vagabond.banh_si.huy_don": [
+          "bsiSheetHuy"
+        ],
+        "vagabond.banh_si.kiem_tien_ve": [
+          "bsiSheetQr",
+          "bsiSheetQr"
+        ],
+        "vagabond.banh_si.xem_don": [
+          "scrDonSiWebCt",
+          "scrDonSiWebCt"
+        ],
+        "vagabond.banh_si.xep_lich": [
+          "bsiSheetLich"
+        ],
+        "vagabond.dia_chi.chi_tiet_dia_chi": [
+          "htkFormDiaChi",
+          "htkFormDiaChi"
+        ],
+        "vagabond.dia_chi.goi_y_dia_chi": [
+          "htkFormDiaChi",
+          "htkFormDiaChi"
+        ],
+        "vagabond.don_erp.doi_trang_thai": [
+          "ddeVe",
+          "ddeHoiHuy"
+        ],
+        "vagabond.don_erp.ghi_da_tra": [
+          "ddeGhiTra"
+        ],
+        "vagabond.don_erp.lay_qr": [
+          "ddeMoQr",
+          "ddeMoQr",
+          "ddeMoQr",
+          "ddeMoQr"
+        ],
+        "vagabond.don_erp.mo": [
+          "ddeXem",
+          "ddeXem"
+        ],
+        "vagabond.don_quay.danh_sach": [
+          "scrDonGiaoQuay",
+          "scrDonGiaoQuay"
+        ],
+        "vagabond.don_quay.gsm_bao_gia": [
+          "dqBam",
+          "dqBam"
+        ],
+        "vagabond.don_ve_erp.da_bao_bep": [
+          "sddGanErp",
+          "sddGanErp"
+        ],
+        "vagabond.hoan_tien.tao": [
+          "htFGui",
+          "htFGui"
+        ],
+        "vagabond.hoan_tien.tao_huy_nhap": [
+          "htFGui",
+          "htFGui"
+        ],
+        "vagabond.hoan_tien.tao_tien_du": [
+          "htFGui",
+          "htFGui"
+        ],
+        "vagabond.hoan_tien.tinh_trang": [
+          "htNapGoiY",
+          "htNapGoiY"
+        ],
+        "vagabond.hoan_tien.xem_tien_du": [
+          "hoanMoFormDu",
+          "hoanMoFormDu"
+        ],
+        "vagabond.hop_thu_don.bo_dia_chi": [
+          "htkFormDiaChi"
+        ],
+        "vagabond.hop_thu_don.luu_dia_chi": [
+          "htkFormDiaChi"
+        ],
+        "vagabond.hop_thu_don.so_dia_chi": [
+          "htkSoDiaChi"
+        ],
+        "vagabond.khung.cong_cu_ds.xuat_excel": [
+          "dsXuatExcel",
+          "dsXuatExcel"
+        ],
+        "vagabond.ngan_hang.tim": [
+          "nhChon",
+          "nhChon"
+        ],
+        "vagabond.noi_tien_don.go": [
+          "ddeGoNoi"
+        ],
+        "vagabond.onepay_dat.con_lai": [
+          "ddtMoThe",
+          "ddtMoThe"
+        ],
+        "vagabond.onepay_dat.ma_the": [
+          "ddtMoThe",
+          "ddtMoThe"
+        ],
+        "vagabond.si_van_don.dat_dia_chi": [
+          "bsiDoiDiaChi"
+        ],
+        "vagabond.si_van_don.lap": [
+          "sddCoVd",
+          "sddCoVd"
+        ],
+        "vagabond.so_don.danh_sach": [
+          "scrSoDonDatTruoc",
+          "scrSoDonDatTruoc",
+          "sddTaiNen",
+          "sddTaiNen",
+          "sddCoVd",
+          "sddCoVd"
+        ],
+        "vagabond.so_don.luu_diem_giao_web": [
+          "sddCaiDat",
+          "sddCaiDat"
+        ],
+        "vagabond.sua_don.cap_nhat_don": [
+          "sddLuuSua",
+          "sddLuuSua"
+        ],
+        "vagabond.sua_don.doi_tu_lay": [
+          "vdDoiCachNhan",
+          "vdDoiCachNhan",
+          "vdDoiCachNhan",
+          "vdDoiCachNhan"
+        ],
+        "vagabond.sua_don.mo_sua_don": [
+          "sddXem",
+          "sddXem"
+        ],
+        "vagabond.sua_don.xem_sua": [
+          "sddLuuSua",
+          "sddLuuSua"
+        ],
+        "vagabond.theo_doi_giao.bao_vi_tri": [
+          "vdBatViTri",
+          "vdBatViTri"
+        ],
+        "vagabond.theo_doi_giao.bat_dau_giao": [
+          "scrVdView",
+          "scrVdView"
+        ],
+        "vagabond.theo_doi_giao.lay_link": [
+          "vdChepLinkTheoDoi",
+          "vdChepLinkTheoDoi"
+        ],
+        "vagabond.thiet_ke_rieng.ds_don": [
+          "scrDonDatTruoc",
+          "scrDonDatTruoc"
+        ],
+        "vagabond.thiet_ke_rieng.ghi_so_phieu": [
+          "scrDonDatTruocCt"
+        ],
+        "vagabond.thiet_ke_rieng.giao_banh": [
+          "ddtSheetGiao"
+        ],
+        "vagabond.thiet_ke_rieng.huy": [
+          "ddtSheetHuy"
+        ],
+        "vagabond.thiet_ke_rieng.kiem_tien_ve": [
+          "ddtSheetThu",
+          "ddtSheetThu"
+        ],
+        "vagabond.thiet_ke_rieng.thu_tien_mat": [
+          "ddtSheetThu"
+        ],
+        "vagabond.thiet_ke_rieng.xem": [
+          "scrDonDatTruocCt",
+          "scrDonDatTruocCt"
+        ],
+        "vagabond.thu_ho_quay.danh_sach": [
+          "tdwVdNap",
+          "tdwVdNap"
+        ],
+        "vagabond.thu_ho_quay.danh_sach_tdw": [
+          "scrThuDonWeb",
+          "scrThuDonWeb"
+        ],
+        "vagabond.thu_ho_quay.huy": [
+          "tdwGoThu",
+          "tdwGoThu"
+        ],
+        "vagabond.thu_ho_quay.thu": [
+          "tdwMoThu",
+          "tdwMoThu"
+        ],
+        "vagabond.tim_ma_don.tim": [
+          "sddTimXa",
+          "sddTimXa"
+        ],
+        "vagabond.van_don.bo_loc_vd": [
+          "vdNapDanhSach",
+          "vdNapDanhSach"
+        ],
+        "vagabond.van_don.book_xe": [
+          "scrVdView"
+        ],
+        "vagabond.van_don.chi_tiet_vd": [
+          "scrVdView",
+          "scrVdView"
+        ],
+        "vagabond.van_don.chuyen_cua_toi": [
+          "vdChiDuongToi",
+          "vdChiDuongToi"
+        ],
+        "vagabond.van_don.chuyen_dang_chay": [
+          "vdGopChuyen",
+          "vdGopChuyen"
+        ],
+        "vagabond.van_don.da_bao_doi": [
+          "vdDaBao",
+          "vdDaBao"
+        ],
+        "vagabond.van_don.danh_sach": [
+          "bsiPhanCong",
+          "bsiPhanCong"
+        ],
+        "vagabond.van_don.danh_sach_vd": [
+          "vdNapDanhSach",
+          "vdNapDanhSach"
+        ],
+        "vagabond.van_don.dau_chong_nham": [
+          "scrVdView",
+          "scrVdView",
+          "vdDocHop",
+          "vdDocHop"
+        ],
+        "vagabond.van_don.doi_soat_cod": [
+          "scrVdCod",
+          "scrVdCod"
+        ],
+        "vagabond.van_don.dong_bo_pancake": [
+          "vdDongBoNgay",
+          "vdDongBoNgay",
+          "sddCoVd",
+          "sddCoVd"
+        ],
+        "vagabond.van_don.ds_diem_pickup": [
+          "vdNapDiem",
+          "vdNapDiem"
+        ],
+        "vagabond.van_don.ds_diem_pickup_vd": [
+          "vdNapDiem",
+          "vdNapDiem"
+        ],
+        "vagabond.van_don.ds_shipper": [
+          "scrVdView",
+          "scrVdView",
+          "vdChonShipper",
+          "vdChonShipper",
+          "vdGopChuyen",
+          "vdGopChuyen"
+        ],
+        "vagabond.van_don.ds_shipper_vd": [
+          "scrVdView",
+          "scrVdView",
+          "vdChonShipper",
+          "vdChonShipper",
+          "vdNapDanhSach",
+          "vdNapDanhSach"
+        ],
+        "vagabond.van_don.gan_shipper": [
+          "vdGanNguoiGiao"
+        ],
+        "vagabond.van_don.giao_loi": [
+          "scrVdView",
+          "scrVdView"
+        ],
+        "vagabond.van_don.giao_xong": [
+          "scrVdView",
+          "scrVdView",
+          "sddLam",
+          "sddLam"
+        ],
+        "vagabond.van_don.go_anh": [
+          "vdGoAnh",
+          "vdGoAnh"
+        ],
+        "vagabond.van_don.gop_chuyen": [
+          "vdGopChuyen"
+        ],
+        "vagabond.van_don.khach_khong_ky": [
+          "scrVdView",
+          "scrVdView"
+        ],
+        "vagabond.van_don.kiem_hop": [
+          "vdKiemHop",
+          "vdKiemHop"
+        ],
+        "vagabond.van_don.luu_dieu_chuyen": [
+          "vdSuaDieuChuyen",
+          "vdSuaDieuChuyen"
+        ],
+        "vagabond.van_don.luu_phi_book": [
+          "scrVdView",
+          "scrVdView"
+        ],
+        "vagabond.van_don.nhan_don": [
+          "scrVdView"
+        ],
+        "vagabond.van_don.phieu_in": [
+          "vdInPhieu",
+          "vdInPhieu"
+        ],
+        "vagabond.van_don.phieu_in_qldt": [
+          "vdInPhieu",
+          "vdInPhieu"
+        ],
+        "vagabond.van_don.phieu_in_vd": [
+          "vdInPhieu",
+          "vdInPhieu"
+        ],
+        "vagabond.van_don.xac_nhan_cod": [
+          "scrVdCod",
+          "scrVdCod"
+        ],
+        "vagabond.don_huy.tao_hoan": [
+          "dhGui",
+          "dhGui"
+        ],
+        "vagabond.don_huy.xem_hoan": [
+          "dhMo",
+          "dhMo"
+        ],
+        "vagabond.don_huy.xong_tra_khac": [
+          "dhGhiKhac",
+          "dhGhiKhac"
+        ],
+        "vagabond.ho_so_bo_sung.nen_tep": [
+          "huUpTep",
+          "huUpTep"
+        ],
+        "vagabond.hoi_truoc_giao.da_sap_xep": [
+          "vdXnXong",
+          "vdXnXong"
+        ],
+        "vagabond.huy_don.bang_chung_chat": [
+          "dhMo",
+          "dhMo"
+        ],
+        "vagabond.huy_don.huy": [
+          "hdyBam",
+          "hdyBam"
+        ],
+        "vagabond.huy_don.xem": [
+          "hdyMo",
+          "hdyMo"
+        ]
+      },
+      "chua_ro": [
+        [
+          "vdGoiThay",
+          "api(ham, thay ? Object.assign({}, ts, { thay: JSON.stringify(thay) }) : ts)"
+        ],
+        [
+          "vdUpload",
+          "fetch('/api/method/upload_file', { method: 'POST', headers: hd, body: fd })"
+        ],
+        [
+          "bsiGoi",
+          "api(method, args)"
+        ],
+        [
+          "ddtGoi",
+          "api(method, args)"
+        ],
+        [
+          "dqGoi",
+          "api('vagabond.don_quay.' + ham, than)"
+        ],
+        [
+          "ddeGui",
+          "api(ham, dl)"
+        ],
+        [
+          "huUpTep",
+          "fetch('/api/method/upload_file', {\n      method: 'POST', credentials: 'same-origin', cache: 'no-store',\n      headers: { 'X-Frappe-CSRF-Token': csrfTok() }, body: fd\n    })"
+        ],
+        [
+          "refreshCsrf",
+          "fetch(location.pathname + '?nc=' + (new Date()).getTime(), { credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'text/html' } })"
+        ]
+      ],
+      "da_ra": true
+    },
+    "scrDonDatTruoc": {
+      "ma_o": "DDT",
+      "api": {
+        "vagabond.khung.cong_cu_ds.xuat_excel": [
+          "dsXuatExcel",
+          "dsXuatExcel"
+        ],
+        "vagabond.onepay_dat.con_lai": [
+          "ddtMoThe",
+          "ddtMoThe"
+        ],
+        "vagabond.onepay_dat.ma_the": [
+          "ddtMoThe",
+          "ddtMoThe"
+        ],
+        "vagabond.thiet_ke_rieng.ds_don": [
+          "scrDonDatTruoc",
+          "scrDonDatTruoc"
+        ],
+        "vagabond.thiet_ke_rieng.ghi_so_phieu": [
+          "scrDonDatTruocCt"
+        ],
+        "vagabond.thiet_ke_rieng.giao_banh": [
+          "ddtSheetGiao"
+        ],
+        "vagabond.thiet_ke_rieng.huy": [
+          "ddtSheetHuy"
+        ],
+        "vagabond.thiet_ke_rieng.kiem_tien_ve": [
+          "ddtSheetThu",
+          "ddtSheetThu"
+        ],
+        "vagabond.thiet_ke_rieng.thu_tien_mat": [
+          "ddtSheetThu"
+        ],
+        "vagabond.thiet_ke_rieng.xem": [
+          "scrDonDatTruocCt",
+          "scrDonDatTruocCt"
+        ]
+      },
+      "chua_ro": [
+        [
+          "ddtGoi",
+          "api(method, args)"
+        ]
+      ],
+      "da_ra": true
+    },
+    "scrDonDatTruocCt": {
+      "ma_o": "DDT",
+      "api": {
+        "vagabond.khung.cong_cu_ds.xuat_excel": [
+          "dsXuatExcel",
+          "dsXuatExcel"
+        ],
+        "vagabond.onepay_dat.con_lai": [
+          "ddtMoThe",
+          "ddtMoThe"
+        ],
+        "vagabond.onepay_dat.ma_the": [
+          "ddtMoThe",
+          "ddtMoThe"
+        ],
+        "vagabond.thiet_ke_rieng.ds_don": [
+          "scrDonDatTruoc",
+          "scrDonDatTruoc"
+        ],
+        "vagabond.thiet_ke_rieng.ghi_so_phieu": [
+          "scrDonDatTruocCt"
+        ],
+        "vagabond.thiet_ke_rieng.giao_banh": [
+          "ddtSheetGiao"
+        ],
+        "vagabond.thiet_ke_rieng.huy": [
+          "ddtSheetHuy"
+        ],
+        "vagabond.thiet_ke_rieng.kiem_tien_ve": [
+          "ddtSheetThu",
+          "ddtSheetThu"
+        ],
+        "vagabond.thiet_ke_rieng.thu_tien_mat": [
+          "ddtSheetThu"
+        ],
+        "vagabond.thiet_ke_rieng.xem": [
+          "scrDonDatTruocCt",
+          "scrDonDatTruocCt"
+        ]
+      },
+      "chua_ro": [
+        [
+          "ddtGoi",
+          "api(method, args)"
+        ]
+      ],
+      "da_ra": true
+    },
+    "scrTqDot": {
+      "ma_o": "TQV",
+      "api": {
+        "frappe.client.get_list": [
+          "getList"
+        ],
+        "vagabond.qua_tang_hoa_don.kiem_phieu": [
+          "tqXuatHoaDon",
+          "tqXuatHoaDon"
+        ],
+        "vagabond.qua_tang_hoa_don.xuat_hoa_don": [
+          "tqXuatHoaDon",
+          "tqXuatHoaDon"
+        ],
+        "vagabond.tang_qua.chi_tiet": [
+          "scrTqSua",
+          "scrTqSua",
+          "tqSaoChep",
+          "tqSaoChep"
+        ],
+        "vagabond.tang_qua.da_nhan_zalo": [
+          "tqNhanZalo",
+          "tqNhanZalo"
+        ],
+        "vagabond.tang_qua.danh_muc": [
+          "tqNapDanhMuc",
+          "tqNapDanhMuc"
+        ],
+        "vagabond.tang_qua.danh_muc_dot": [
+          "scrTqLapDot",
+          "scrTqLapDot"
+        ],
+        "vagabond.tang_qua.danh_sach": [
+          "scrTqDs",
+          "scrTqDs"
+        ],
+        "vagabond.tang_qua.doi_trang_thai": [
+          "tqBamTrangThai",
+          "tqBamTrangThai"
+        ],
+        "vagabond.tang_qua.ds_dot": [
+          "scrTqDot",
+          "scrTqDot"
+        ],
+        "vagabond.tang_qua.luu": [
+          "tqLuu",
+          "tqLuu"
+        ],
+        "vagabond.tang_qua.luu_dot": [
+          "tqdLuu",
+          "tqdLuu"
+        ],
+        "vagabond.tang_qua.luu_mau": [
+          "tqThemMau",
+          "tqThemMau"
+        ],
+        "vagabond.tang_qua.nap_dan": [
+          "tqDanNap",
+          "tqDanNap"
+        ],
+        "vagabond.tang_qua.nhan_ban_dot": [
+          "tqNhanBan",
+          "tqNhanBan"
+        ],
+        "vagabond.tang_qua.thu_boc_sdt": [
+          "tqBocLai",
+          "tqBocLai",
+          "tqBocLai",
+          "tqBocLai"
+        ],
+        "vagabond.tang_qua.tin_zalo": [
+          "tqNhanZalo",
+          "tqNhanZalo"
+        ],
+        "vagabond.tang_qua.xem_truoc_dan": [
+          "tqDanXem",
+          "tqDanXem"
+        ],
+        "vagabond.tang_qua.xem_truoc_loi_chuc": [
+          "tqXemLoiChuc",
+          "tqXemLoiChuc"
+        ],
+        "vagabond.tang_qua_don.cap_nhat_tu_don": [
+          "scrTqDs",
+          "scrTqDs"
+        ],
+        "vagabond.tang_qua_don.huy_tang": [
+          "tqHuyTang",
+          "tqHuyTang"
+        ],
+        "vagabond.tang_qua_don.len_don": [
+          "tqGuiLenDon",
+          "tqGuiLenDon"
+        ]
+      },
+      "chua_ro": [
+        [
+          "tqNhanZalo",
+          "fetch(anh[i].url, { credentials: 'same-origin' })"
+        ]
+      ],
+      "da_ra": true
+    },
+    "scrTqDs": {
+      "ma_o": "TQV",
+      "api": {
+        "frappe.client.get_list": [
+          "getList"
+        ],
+        "vagabond.qua_tang_hoa_don.kiem_phieu": [
+          "tqXuatHoaDon",
+          "tqXuatHoaDon"
+        ],
+        "vagabond.qua_tang_hoa_don.xuat_hoa_don": [
+          "tqXuatHoaDon",
+          "tqXuatHoaDon"
+        ],
+        "vagabond.tang_qua.chi_tiet": [
+          "scrTqSua",
+          "scrTqSua",
+          "tqSaoChep",
+          "tqSaoChep"
+        ],
+        "vagabond.tang_qua.da_nhan_zalo": [
+          "tqNhanZalo",
+          "tqNhanZalo"
+        ],
+        "vagabond.tang_qua.danh_muc": [
+          "tqNapDanhMuc",
+          "tqNapDanhMuc"
+        ],
+        "vagabond.tang_qua.danh_muc_dot": [
+          "scrTqLapDot",
+          "scrTqLapDot"
+        ],
+        "vagabond.tang_qua.danh_sach": [
+          "scrTqDs",
+          "scrTqDs"
+        ],
+        "vagabond.tang_qua.doi_trang_thai": [
+          "tqBamTrangThai",
+          "tqBamTrangThai"
+        ],
+        "vagabond.tang_qua.ds_dot": [
+          "scrTqDot",
+          "scrTqDot"
+        ],
+        "vagabond.tang_qua.luu": [
+          "tqLuu",
+          "tqLuu"
+        ],
+        "vagabond.tang_qua.luu_dot": [
+          "tqdLuu",
+          "tqdLuu"
+        ],
+        "vagabond.tang_qua.luu_mau": [
+          "tqThemMau",
+          "tqThemMau"
+        ],
+        "vagabond.tang_qua.nap_dan": [
+          "tqDanNap",
+          "tqDanNap"
+        ],
+        "vagabond.tang_qua.nhan_ban_dot": [
+          "tqNhanBan",
+          "tqNhanBan"
+        ],
+        "vagabond.tang_qua.thu_boc_sdt": [
+          "tqBocLai",
+          "tqBocLai",
+          "tqBocLai",
+          "tqBocLai"
+        ],
+        "vagabond.tang_qua.tin_zalo": [
+          "tqNhanZalo",
+          "tqNhanZalo"
+        ],
+        "vagabond.tang_qua.xem_truoc_dan": [
+          "tqDanXem",
+          "tqDanXem"
+        ],
+        "vagabond.tang_qua.xem_truoc_loi_chuc": [
+          "tqXemLoiChuc",
+          "tqXemLoiChuc"
+        ],
+        "vagabond.tang_qua_don.cap_nhat_tu_don": [
+          "scrTqDs",
+          "scrTqDs"
+        ],
+        "vagabond.tang_qua_don.huy_tang": [
+          "tqHuyTang",
+          "tqHuyTang"
+        ],
+        "vagabond.tang_qua_don.len_don": [
+          "tqGuiLenDon",
+          "tqGuiLenDon"
+        ]
+      },
+      "chua_ro": [
+        [
+          "tqNhanZalo",
+          "fetch(anh[i].url, { credentials: 'same-origin' })"
+        ]
+      ],
+      "da_ra": true
+    },
+    "scrTqSua": {
+      "ma_o": "TQV",
+      "api": {
+        "frappe.client.get_list": [
+          "getList"
+        ],
+        "vagabond.qua_tang_hoa_don.kiem_phieu": [
+          "tqXuatHoaDon",
+          "tqXuatHoaDon"
+        ],
+        "vagabond.qua_tang_hoa_don.xuat_hoa_don": [
+          "tqXuatHoaDon",
+          "tqXuatHoaDon"
+        ],
+        "vagabond.tang_qua.chi_tiet": [
+          "scrTqSua",
+          "scrTqSua",
+          "tqSaoChep",
+          "tqSaoChep"
+        ],
+        "vagabond.tang_qua.da_nhan_zalo": [
+          "tqNhanZalo",
+          "tqNhanZalo"
+        ],
+        "vagabond.tang_qua.danh_muc": [
+          "tqNapDanhMuc",
+          "tqNapDanhMuc"
+        ],
+        "vagabond.tang_qua.danh_muc_dot": [
+          "scrTqLapDot",
+          "scrTqLapDot"
+        ],
+        "vagabond.tang_qua.danh_sach": [
+          "scrTqDs",
+          "scrTqDs"
+        ],
+        "vagabond.tang_qua.doi_trang_thai": [
+          "tqBamTrangThai",
+          "tqBamTrangThai"
+        ],
+        "vagabond.tang_qua.ds_dot": [
+          "scrTqDot",
+          "scrTqDot"
+        ],
+        "vagabond.tang_qua.luu": [
+          "tqLuu",
+          "tqLuu"
+        ],
+        "vagabond.tang_qua.luu_dot": [
+          "tqdLuu",
+          "tqdLuu"
+        ],
+        "vagabond.tang_qua.luu_mau": [
+          "tqThemMau",
+          "tqThemMau"
+        ],
+        "vagabond.tang_qua.nap_dan": [
+          "tqDanNap",
+          "tqDanNap"
+        ],
+        "vagabond.tang_qua.nhan_ban_dot": [
+          "tqNhanBan",
+          "tqNhanBan"
+        ],
+        "vagabond.tang_qua.thu_boc_sdt": [
+          "tqBocLai",
+          "tqBocLai",
+          "tqBocLai",
+          "tqBocLai"
+        ],
+        "vagabond.tang_qua.tin_zalo": [
+          "tqNhanZalo",
+          "tqNhanZalo"
+        ],
+        "vagabond.tang_qua.xem_truoc_dan": [
+          "tqDanXem",
+          "tqDanXem"
+        ],
+        "vagabond.tang_qua.xem_truoc_loi_chuc": [
+          "tqXemLoiChuc",
+          "tqXemLoiChuc"
+        ],
+        "vagabond.tang_qua_don.cap_nhat_tu_don": [
+          "scrTqDs",
+          "scrTqDs"
+        ],
+        "vagabond.tang_qua_don.huy_tang": [
+          "tqHuyTang",
+          "tqHuyTang"
+        ],
+        "vagabond.tang_qua_don.len_don": [
+          "tqGuiLenDon",
+          "tqGuiLenDon"
+        ]
+      },
+      "chua_ro": [
+        [
+          "tqNhanZalo",
+          "fetch(anh[i].url, { credentials: 'same-origin' })"
+        ]
+      ],
+      "da_ra": true
+    },
+    "scrDatBan": {
+      "ma_o": "DATBAN",
+      "api": {
+        "vagabond.dat_ban.da_den": [
+          "scrDatBan"
+        ],
+        "vagabond.dat_ban.ds_dat_ban": [
+          "scrDatBan",
+          "scrDatBan"
+        ],
+        "vagabond.dat_ban.huy": [
+          "dbSheetHuy"
+        ],
+        "vagabond.dat_ban.xac_nhan": [
+          "dbSheetXacNhan"
+        ],
+        "vagabond.khung.cong_cu_ds.xuat_excel": [
+          "dsXuatExcel",
+          "dsXuatExcel"
+        ]
+      },
+      "chua_ro": [
+        [
+          "dbGoi",
+          "api(method, args)"
+        ]
+      ],
+      "da_ra": true
+    },
+    "scrBienTapMenu": {
+      "ma_o": "BTM",
+      "api": {
+        "vagabond.bien_tap_menu.luu_nhap": [
+          "btmLuu",
+          "btmLuu"
+        ],
+        "vagabond.bien_tap_menu.mo": [
+          "scrBienTapMenu",
+          "scrBienTapMenu",
+          "btmTaiLai",
+          "btmTaiLai"
+        ]
+      },
+      "chua_ro": [],
+      "da_ra": true
+    },
+    "scrKhuyenMai": {
+      "ma_o": "KM",
+      "api": {
+        "frappe.client.get_list": [
+          "getList"
+        ],
+        "vagabond.den_bu.cap_ma": [
+          "kmSheetDenBu",
+          "kmSheetDenBu"
+        ],
+        "vagabond.den_bu.xem_don": [
+          "kmSheetDenBu",
+          "kmSheetDenBu",
+          "kmSheetDenBu",
+          "kmSheetDenBu"
+        ],
+        "vagabond.don_dau_web.doc_cai_dat": [
+          "scrKhuyenMai",
+          "scrKhuyenMai"
+        ],
+        "vagabond.don_dau_web.luu_cai_dat": [
+          "kmLuuDonDau",
+          "kmLuuDonDau"
+        ],
+        "vagabond.khuyen_mai.bao_cao": [
+          "kmVeBaoCao",
+          "kmVeBaoCao"
+        ],
+        "vagabond.khuyen_mai.bat_tat_combo": [
+          "kmBatTat",
+          "kmBatTat"
+        ],
+        "vagabond.khuyen_mai.bat_tat_ctkm": [
+          "kmBatTat",
+          "kmBatTat"
+        ],
+        "vagabond.khuyen_mai.danh_muc": [
+          "kmNapDm",
+          "kmNapDm"
+        ],
+        "vagabond.khuyen_mai.ds_combo_km": [
+          "scrKhuyenMai",
+          "scrKhuyenMai"
+        ],
+        "vagabond.khuyen_mai.ds_ctkm_km": [
+          "scrKhuyenMai",
+          "scrKhuyenMai"
+        ],
+        "vagabond.khuyen_mai.ds_lo": [
+          "kmVeLo",
+          "kmVeLo"
+        ],
+        "vagabond.khuyen_mai.ds_ma_cua_lo": [
+          "kmSheetLo",
+          "kmSheetLo"
+        ],
+        "vagabond.khuyen_mai.gui_lai_lo": [
+          "kmGuiLai",
+          "kmGuiLai"
+        ],
+        "vagabond.khuyen_mai.luu_combo": [
+          "kmSheetCombo",
+          "kmSheetCombo"
+        ],
+        "vagabond.khuyen_mai.luu_ctkm": [
+          "kmSheetCtkm",
+          "kmSheetCtkm"
+        ],
+        "vagabond.khuyen_mai.xem_ctkm": [
+          "kmSheetCtkm",
+          "kmSheetCtkm"
+        ],
+        "vagabond.khuyen_mai.xuat_lo": [
+          "kmSheetXuatLo",
+          "kmSheetXuatLo"
+        ]
+      },
+      "chua_ro": [
+        [
+          "kmChonAnhWeb",
+          "fetch(tuy.duong || '/api/method/upload_file', { method: 'POST', headers: hd, body: fd })"
+        ]
+      ],
+      "da_ra": true
+    },
+    "scrGmbInQr": {
+      "ma_o": "GMBQR",
+      "api": {
+        "vagabond.goi_mon_ban.diem_in_qr": [
+          "scrGmbInQr",
+          "scrGmbInQr"
+        ],
+        "vagabond.goi_mon_ban.luu_so_do_ban": [
+          "gmbLuuSoDo",
+          "gmbLuuSoDo"
+        ],
+        "vagabond.goi_mon_ban.to_qr": [
+          "gmbVeInQr",
+          "gmbVeInQr"
+        ]
+      },
+      "chua_ro": [
+        [
+          "gmbNapKhuon",
+          "fetch('/assets/vagabond/images/qr-ban/' + ten[id] + '.svg', { credentials: 'same-origin' })"
+        ]
+      ],
+      "da_ra": true
+    },
+    "scrTqLapDot": {
+      "ma_o": "TQV",
+      "api": {
+        "frappe.client.get_list": [
+          "getList"
+        ],
+        "vagabond.qua_tang_hoa_don.kiem_phieu": [
+          "tqXuatHoaDon",
+          "tqXuatHoaDon"
+        ],
+        "vagabond.qua_tang_hoa_don.xuat_hoa_don": [
+          "tqXuatHoaDon",
+          "tqXuatHoaDon"
+        ],
+        "vagabond.tang_qua.chi_tiet": [
+          "scrTqSua",
+          "scrTqSua",
+          "tqSaoChep",
+          "tqSaoChep"
+        ],
+        "vagabond.tang_qua.da_nhan_zalo": [
+          "tqNhanZalo",
+          "tqNhanZalo"
+        ],
+        "vagabond.tang_qua.danh_muc": [
+          "tqNapDanhMuc",
+          "tqNapDanhMuc"
+        ],
+        "vagabond.tang_qua.danh_muc_dot": [
+          "scrTqLapDot",
+          "scrTqLapDot"
+        ],
+        "vagabond.tang_qua.danh_sach": [
+          "scrTqDs",
+          "scrTqDs"
+        ],
+        "vagabond.tang_qua.doi_trang_thai": [
+          "tqBamTrangThai",
+          "tqBamTrangThai"
+        ],
+        "vagabond.tang_qua.ds_dot": [
+          "scrTqDot",
+          "scrTqDot"
+        ],
+        "vagabond.tang_qua.luu": [
+          "tqLuu",
+          "tqLuu"
+        ],
+        "vagabond.tang_qua.luu_dot": [
+          "tqdLuu",
+          "tqdLuu"
+        ],
+        "vagabond.tang_qua.luu_mau": [
+          "tqThemMau",
+          "tqThemMau"
+        ],
+        "vagabond.tang_qua.nap_dan": [
+          "tqDanNap",
+          "tqDanNap"
+        ],
+        "vagabond.tang_qua.nhan_ban_dot": [
+          "tqNhanBan",
+          "tqNhanBan"
+        ],
+        "vagabond.tang_qua.thu_boc_sdt": [
+          "tqBocLai",
+          "tqBocLai",
+          "tqBocLai",
+          "tqBocLai"
+        ],
+        "vagabond.tang_qua.tin_zalo": [
+          "tqNhanZalo",
+          "tqNhanZalo"
+        ],
+        "vagabond.tang_qua.xem_truoc_dan": [
+          "tqDanXem",
+          "tqDanXem"
+        ],
+        "vagabond.tang_qua.xem_truoc_loi_chuc": [
+          "tqXemLoiChuc",
+          "tqXemLoiChuc"
+        ],
+        "vagabond.tang_qua_don.cap_nhat_tu_don": [
+          "scrTqDs",
+          "scrTqDs"
+        ],
+        "vagabond.tang_qua_don.huy_tang": [
+          "tqHuyTang",
+          "tqHuyTang"
+        ],
+        "vagabond.tang_qua_don.len_don": [
+          "tqGuiLenDon",
+          "tqGuiLenDon"
+        ]
+      },
+      "chua_ro": [
+        [
+          "tqNhanZalo",
+          "fetch(anh[i].url, { credentials: 'same-origin' })"
+        ]
+      ],
+      "da_ra": true
+    },
+    "scrTqDan": {
+      "ma_o": "TQV",
+      "api": {
+        "frappe.client.get_list": [
+          "getList"
+        ],
+        "vagabond.qua_tang_hoa_don.kiem_phieu": [
+          "tqXuatHoaDon",
+          "tqXuatHoaDon"
+        ],
+        "vagabond.qua_tang_hoa_don.xuat_hoa_don": [
+          "tqXuatHoaDon",
+          "tqXuatHoaDon"
+        ],
+        "vagabond.tang_qua.chi_tiet": [
+          "scrTqSua",
+          "scrTqSua",
+          "tqSaoChep",
+          "tqSaoChep"
+        ],
+        "vagabond.tang_qua.da_nhan_zalo": [
+          "tqNhanZalo",
+          "tqNhanZalo"
+        ],
+        "vagabond.tang_qua.danh_muc": [
+          "tqNapDanhMuc",
+          "tqNapDanhMuc"
+        ],
+        "vagabond.tang_qua.danh_muc_dot": [
+          "scrTqLapDot",
+          "scrTqLapDot"
+        ],
+        "vagabond.tang_qua.danh_sach": [
+          "scrTqDs",
+          "scrTqDs"
+        ],
+        "vagabond.tang_qua.doi_trang_thai": [
+          "tqBamTrangThai",
+          "tqBamTrangThai"
+        ],
+        "vagabond.tang_qua.ds_dot": [
+          "scrTqDot",
+          "scrTqDot"
+        ],
+        "vagabond.tang_qua.luu": [
+          "tqLuu",
+          "tqLuu"
+        ],
+        "vagabond.tang_qua.luu_dot": [
+          "tqdLuu",
+          "tqdLuu"
+        ],
+        "vagabond.tang_qua.luu_mau": [
+          "tqThemMau",
+          "tqThemMau"
+        ],
+        "vagabond.tang_qua.nap_dan": [
+          "tqDanNap",
+          "tqDanNap"
+        ],
+        "vagabond.tang_qua.nhan_ban_dot": [
+          "tqNhanBan",
+          "tqNhanBan"
+        ],
+        "vagabond.tang_qua.thu_boc_sdt": [
+          "tqBocLai",
+          "tqBocLai",
+          "tqBocLai",
+          "tqBocLai"
+        ],
+        "vagabond.tang_qua.tin_zalo": [
+          "tqNhanZalo",
+          "tqNhanZalo"
+        ],
+        "vagabond.tang_qua.xem_truoc_dan": [
+          "tqDanXem",
+          "tqDanXem"
+        ],
+        "vagabond.tang_qua.xem_truoc_loi_chuc": [
+          "tqXemLoiChuc",
+          "tqXemLoiChuc"
+        ],
+        "vagabond.tang_qua_don.cap_nhat_tu_don": [
+          "scrTqDs",
+          "scrTqDs"
+        ],
+        "vagabond.tang_qua_don.huy_tang": [
+          "tqHuyTang",
+          "tqHuyTang"
+        ],
+        "vagabond.tang_qua_don.len_don": [
+          "tqGuiLenDon",
+          "tqGuiLenDon"
+        ]
+      },
+      "chua_ro": [
+        [
+          "tqNhanZalo",
+          "fetch(anh[i].url, { credentials: 'same-origin' })"
+        ]
+      ],
+      "da_ra": true
     }
   },
   "api": {
@@ -1555,8 +5428,9 @@
       "ly_do": "QR vận đơn đã in và đường Desk giữ quyền đọc Frappe. Chi tiết từ VD gọi chi_tiet_vd, không cấp bù cửa này."
     },
     "vagabond.so_don.danh_sach": {
-      "loai": "dung_chung",
-      "ly_do": "Danh sách Đơn hàng dùng trong bảng chọn phân tuyến của vai cũ, không gọi từ màn chỉ xem."
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa cố định của ô trong thân hàm, thu trước dữ liệu. Thêm ô chỉ đọc theo phạm vi; quyền thao tác cũ giữ nguyên."
     },
     "vagabond.theo_doi_giao.bao_vi_tri": {
       "loai": "ghi",
@@ -1748,6 +5622,484 @@
     "vagabond.don_quay.tai_xe_huy": {
       "loai": "ghi",
       "ly_do": "Cửa động dqGoi: giữ vai thao tác cũ, người chỉ thêm DGQ không nhận, giao, gọi xe hoặc huỷ xe."
+    },
+    "vagabond.don_event.danh_sach_evsap": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa cố định của ô trong thân hàm, thu trước dữ liệu. Thêm ô chỉ đọc theo phạm vi; quyền thao tác cũ giữ nguyên."
+    },
+    "vagabond.don_event.tra_sau": {
+      "loai": "ghi",
+      "ham_gac": "_kiem_sua",
+      "ly_do": "Thao tác và ô chọn của biểu mẫu vẫn yêu cầu vai thao tác cũ."
+    },
+    "vagabond.don_event.chi_tiet": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa cố định của ô trong thân hàm, thu trước dữ liệu. Thêm ô chỉ đọc theo phạm vi; quyền thao tác cũ giữ nguyên."
+    },
+    "vagabond.don_event.chi_tiet_evsap": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa cố định của ô trong thân hàm, thu trước dữ liệu. Thêm ô chỉ đọc theo phạm vi; quyền thao tác cũ giữ nguyên."
+    },
+    "vagabond.don_event.chi_tiet_viec": {
+      "loai": "dung_chung",
+      "ham_gac": "_kiem_xem",
+      "ly_do": "Bộ chọn và việc bộ phận kiểm vai cũ và giới hạn việc đang được giao."
+    },
+    "vagabond.don_event.huy": {
+      "loai": "ghi",
+      "ham_gac": "_kiem_sua",
+      "ly_do": "Thao tác và ô chọn của biểu mẫu vẫn yêu cầu vai thao tác cũ."
+    },
+    "vagabond.don_event.bo_phan_bam": {
+      "loai": "ghi",
+      "ham_gac": "_kiem_sua",
+      "ly_do": "Thao tác và ô chọn của biểu mẫu vẫn yêu cầu vai thao tác cũ.",
+      "tham_so_thu": {
+        "nut": "du_hang"
+      },
+      "loi_cu": "Phần việc này của Thu mua."
+    },
+    "vagabond.don_event.danh_sach": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa cố định của ô trong thân hàm, thu trước dữ liệu. Thêm ô chỉ đọc theo phạm vi; quyền thao tác cũ giữ nguyên."
+    },
+    "vagabond.don_event.bep_duyet_doi": {
+      "loai": "ghi",
+      "ham_gac": "_kiem_sua",
+      "ly_do": "Thao tác và ô chọn của biểu mẫu vẫn yêu cầu vai thao tác cũ."
+    },
+    "vagabond.don_event.bep_da_xem": {
+      "loai": "ghi",
+      "ham_gac": "_kiem_sua",
+      "ly_do": "Thao tác và ô chọn của biểu mẫu vẫn yêu cầu vai thao tác cũ."
+    },
+    "vagabond.tra_truoc_khach.ghi_so_phieu_nap": {
+      "loai": "ghi",
+      "ly_do": "Ghi sổ phiếu thu vẫn đòi quyền kế toán cũ, thêm ô không mở."
+    },
+    "frappe.client.get_list": {
+      "loai": "dung_chung",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Bộ chọn hoặc xem trước của thao tác dùng chung, kiểm vai thao tác cũ; thêm ô không cấp quyền gọi. Không gác cửa của màn khác."
+    },
+    "vagabond.ban_hang.otp_hien_tai": {
+      "loai": "dung_chung",
+      "ham_gac": "_kiem_doc_otp",
+      "ly_do": "Cửa mã của Quầy dùng chung, kiểm vai thao tác cũ; chỉ thu khi cả OTP và POS đều bị thu. Không cấp mã cho người chỉ thêm ô."
+    },
+    "vagabond.bien_tap_menu.luu_nhap": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.bien_tap_menu.mo": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa cố định của ô trong thân hàm, thu trước dữ liệu. Thêm ô chỉ đọc theo phạm vi; quyền thao tác cũ giữ nguyên."
+    },
+    "vagabond.dat_ban.da_den": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.dat_ban.ds_dat_ban": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa cố định của ô trong thân hàm, thu trước dữ liệu. Thêm ô chỉ đọc theo phạm vi; quyền thao tác cũ giữ nguyên."
+    },
+    "vagabond.dat_ban.huy": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi.",
+      "tham_so_thu": {
+        "ly_do": "Lý do thử nghiệm"
+      }
+    },
+    "vagabond.dat_ban.xac_nhan": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.den_bu.cap_ma": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.den_bu.xem_don": {
+      "loai": "dung_chung",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Bộ chọn hoặc xem trước của thao tác dùng chung, kiểm vai thao tác cũ; thêm ô không cấp quyền gọi. Không gác cửa của màn khác."
+    },
+    "vagabond.don_dau_web.doc_cai_dat": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa cố định của ô trong thân hàm, thu trước dữ liệu. Thêm ô chỉ đọc theo phạm vi; quyền thao tác cũ giữ nguyên."
+    },
+    "vagabond.don_dau_web.luu_cai_dat": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.don_erp.doi_trang_thai": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.don_erp.ghi_da_tra": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.don_erp.lay_qr": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.don_erp.mo": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa cố định của ô trong thân hàm, thu trước dữ liệu. Thêm ô chỉ đọc theo phạm vi; quyền thao tác cũ giữ nguyên."
+    },
+    "vagabond.don_ve_erp.da_bao_bep": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.goi_mon_ban.diem_in_qr": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa cố định của ô trong thân hàm, thu trước dữ liệu. Thêm ô chỉ đọc theo phạm vi; quyền thao tác cũ giữ nguyên."
+    },
+    "vagabond.goi_mon_ban.luu_so_do_ban": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.goi_mon_ban.to_qr": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa cố định của ô trong thân hàm, thu trước dữ liệu. Thêm ô chỉ đọc theo phạm vi; quyền thao tác cũ giữ nguyên."
+    },
+    "vagabond.hoan_tien.tao": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.hoan_tien.tao_huy_nhap": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.hoan_tien.tao_tien_du": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.hoan_tien.tinh_trang": {
+      "loai": "dung_chung",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Bộ chọn hoặc xem trước của thao tác dùng chung, kiểm vai thao tác cũ; thêm ô không cấp quyền gọi. Không gác cửa của màn khác."
+    },
+    "vagabond.hoan_tien.xem_tien_du": {
+      "loai": "dung_chung",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Bộ chọn hoặc xem trước của thao tác dùng chung, kiểm vai thao tác cũ; thêm ô không cấp quyền gọi. Không gác cửa của màn khác."
+    },
+    "vagabond.khuyen_mai.bao_cao": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa cố định của ô trong thân hàm, thu trước dữ liệu. Thêm ô chỉ đọc theo phạm vi; quyền thao tác cũ giữ nguyên."
+    },
+    "vagabond.khuyen_mai.bat_tat_combo": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.khuyen_mai.bat_tat_ctkm": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.khuyen_mai.danh_muc": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa cố định của ô trong thân hàm, thu trước dữ liệu. Thêm ô chỉ đọc theo phạm vi; quyền thao tác cũ giữ nguyên."
+    },
+    "vagabond.khuyen_mai.ds_combo_km": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa cố định của ô trong thân hàm, thu trước dữ liệu. Thêm ô chỉ đọc theo phạm vi; quyền thao tác cũ giữ nguyên."
+    },
+    "vagabond.khuyen_mai.ds_ctkm_km": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa cố định của ô trong thân hàm, thu trước dữ liệu. Thêm ô chỉ đọc theo phạm vi; quyền thao tác cũ giữ nguyên."
+    },
+    "vagabond.khuyen_mai.ds_lo": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa cố định của ô trong thân hàm, thu trước dữ liệu. Thêm ô chỉ đọc theo phạm vi; quyền thao tác cũ giữ nguyên."
+    },
+    "vagabond.khuyen_mai.ds_ma_cua_lo": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa cố định của ô trong thân hàm, thu trước dữ liệu. Thêm ô chỉ đọc theo phạm vi; quyền thao tác cũ giữ nguyên."
+    },
+    "vagabond.khuyen_mai.gui_lai_lo": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.khuyen_mai.luu_combo": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.khuyen_mai.luu_ctkm": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.khuyen_mai.xem_ctkm": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa cố định của ô trong thân hàm, thu trước dữ liệu. Thêm ô chỉ đọc theo phạm vi; quyền thao tác cũ giữ nguyên."
+    },
+    "vagabond.khuyen_mai.xuat_lo": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.ngan_hang.tim": {
+      "loai": "dung_chung",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Bộ chọn hoặc xem trước của thao tác dùng chung, kiểm vai thao tác cũ; thêm ô không cấp quyền gọi. Không gác cửa của màn khác."
+    },
+    "vagabond.noi_tien_don.go": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.onepay_dat.con_lai": {
+      "loai": "dung_chung",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Bộ chọn hoặc xem trước của thao tác dùng chung, kiểm vai thao tác cũ; thêm ô không cấp quyền gọi. Không gác cửa của màn khác."
+    },
+    "vagabond.onepay_dat.ma_the": {
+      "loai": "dung_chung",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Bộ chọn hoặc xem trước của thao tác dùng chung, kiểm vai thao tác cũ; thêm ô không cấp quyền gọi. Không gác cửa của màn khác."
+    },
+    "vagabond.qua_tang_hoa_don.kiem_phieu": {
+      "loai": "dung_chung",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Bộ chọn hoặc xem trước của thao tác dùng chung, kiểm vai thao tác cũ; thêm ô không cấp quyền gọi. Không gác cửa của màn khác."
+    },
+    "vagabond.qua_tang_hoa_don.xuat_hoa_don": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.si_van_don.lap": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.so_don.luu_diem_giao_web": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.sua_don.cap_nhat_don": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.sua_don.mo_sua_don": {
+      "loai": "dung_chung",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Bộ chọn hoặc xem trước của thao tác dùng chung, kiểm vai thao tác cũ; thêm ô không cấp quyền gọi. Không gác cửa của màn khác."
+    },
+    "vagabond.sua_don.xem_sua": {
+      "loai": "dung_chung",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Bộ chọn hoặc xem trước của thao tác dùng chung, kiểm vai thao tác cũ; thêm ô không cấp quyền gọi. Không gác cửa của màn khác."
+    },
+    "vagabond.tang_qua.chi_tiet": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa cố định của ô trong thân hàm, thu trước dữ liệu. Thêm ô chỉ đọc theo phạm vi; quyền thao tác cũ giữ nguyên."
+    },
+    "vagabond.tang_qua.da_nhan_zalo": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.tang_qua.danh_muc": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa cố định của ô trong thân hàm, thu trước dữ liệu. Thêm ô chỉ đọc theo phạm vi; quyền thao tác cũ giữ nguyên."
+    },
+    "vagabond.tang_qua.danh_muc_dot": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa cố định của ô trong thân hàm, thu trước dữ liệu. Thêm ô chỉ đọc theo phạm vi; quyền thao tác cũ giữ nguyên."
+    },
+    "vagabond.tang_qua.danh_sach": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa cố định của ô trong thân hàm, thu trước dữ liệu. Thêm ô chỉ đọc theo phạm vi; quyền thao tác cũ giữ nguyên."
+    },
+    "vagabond.tang_qua.doi_trang_thai": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.tang_qua.ds_dot": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa cố định của ô trong thân hàm, thu trước dữ liệu. Thêm ô chỉ đọc theo phạm vi; quyền thao tác cũ giữ nguyên."
+    },
+    "vagabond.tang_qua.luu": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.tang_qua.luu_dot": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.tang_qua.luu_mau": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.tang_qua.nap_dan": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.tang_qua.nhan_ban_dot": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.tang_qua.thu_boc_sdt": {
+      "loai": "dung_chung",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Bộ chọn hoặc xem trước của thao tác dùng chung, kiểm vai thao tác cũ; thêm ô không cấp quyền gọi. Không gác cửa của màn khác."
+    },
+    "vagabond.tang_qua.tin_zalo": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa cố định của ô trong thân hàm, thu trước dữ liệu. Thêm ô chỉ đọc theo phạm vi; quyền thao tác cũ giữ nguyên."
+    },
+    "vagabond.tang_qua.xem_truoc_dan": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa cố định của ô trong thân hàm, thu trước dữ liệu. Thêm ô chỉ đọc theo phạm vi; quyền thao tác cũ giữ nguyên."
+    },
+    "vagabond.tang_qua.xem_truoc_loi_chuc": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa cố định của ô trong thân hàm, thu trước dữ liệu. Thêm ô chỉ đọc theo phạm vi; quyền thao tác cũ giữ nguyên."
+    },
+    "vagabond.tang_qua_don.cap_nhat_tu_don": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.tang_qua_don.huy_tang": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.tang_qua_don.len_don": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.thiet_ke_rieng.ds_don": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa cố định của ô trong thân hàm, thu trước dữ liệu. Thêm ô chỉ đọc theo phạm vi; quyền thao tác cũ giữ nguyên."
+    },
+    "vagabond.thiet_ke_rieng.ghi_so_phieu": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.thiet_ke_rieng.giao_banh": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.thiet_ke_rieng.huy": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.thiet_ke_rieng.kiem_tien_ve": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.thiet_ke_rieng.thu_tien_mat": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Thao tác lập, đổi, ghi sổ hoặc gửi của biểu mẫu giữ kiểm vai thao tác cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.thiet_ke_rieng.xem": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa cố định của ô trong thân hàm, thu trước dữ liệu. Thêm ô chỉ đọc theo phạm vi; quyền thao tác cũ giữ nguyên."
+    },
+    "vagabond.tim_ma_don.tim": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa cố định của ô trong thân hàm, thu trước dữ liệu. Thêm ô chỉ đọc theo phạm vi; quyền thao tác cũ giữ nguyên."
+    },
+    "vagabond.van_don.phieu_in_qldt": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa cố định của ô trong thân hàm, thu trước dữ liệu. Thêm ô chỉ đọc theo phạm vi; quyền thao tác cũ giữ nguyên."
+    },
+    "vagabond.huy_don.xem": {
+      "loai": "dung_chung",
+      "ly_do": "Hộp huỷ đơn: hàm đòi quyền ghi đơn của Bán hàng trước khi đọc. Người chỉ thêm ô không có nút Huỷ nên không gọi."
+    },
+    "vagabond.huy_don.huy": {
+      "loai": "ghi",
+      "ly_do": "Huỷ đơn giữ nguyên quyền ghi đơn của Bán hàng ngay trong hàm, không cấp từ quyền đọc ô."
+    },
+    "vagabond.huy_don.bang_chung_chat": {
+      "loai": "dung_chung",
+      "ly_do": "Ảnh bằng chứng từ khung chat: hàm đòi cả quyền đơn huỷ lẫn quyền Hộp thư. Người chỉ thêm ô không gọi."
+    },
+    "vagabond.don_huy.xem_hoan": {
+      "loai": "dung_chung",
+      "ly_do": "Hộp lập phiếu hoàn: hàm đòi quyền đơn huỷ trước khi đọc. Người chỉ thêm ô không có nút Lập phiếu nên không gọi."
+    },
+    "vagabond.don_huy.tao_hoan": {
+      "loai": "ghi",
+      "ly_do": "Lập phiếu hoàn giữ nguyên quyền đơn huỷ và mã xác nhận, không cấp từ quyền đọc ô."
+    },
+    "vagabond.don_huy.xong_tra_khac": {
+      "loai": "ghi",
+      "ly_do": "Ghi đã hoàn khoản khác giữ nguyên quyền đơn huỷ ngay trong hàm, không cấp từ quyền đọc ô."
+    },
+    "vagabond.ho_so_bo_sung.nen_tep": {
+      "loai": "ghi",
+      "ly_do": "Nén tệp riêng vừa tải lên: hàm đòi vai lập hồ sơ thanh toán và đúng người tải tệp."
+    },
+    "vagabond.hoi_truoc_giao.da_sap_xep": {
+      "loai": "ghi",
+      "ly_do": "Đã sắp xếp yêu cầu của khách: hàm chỉ nhận Bán hàng, không cấp từ quyền đọc ô."
     }
   },
   "cua_may_chu": [
@@ -1782,7 +6134,6 @@
     "scrBdTao",
     "scrBgSua",
     "scrBienDong",
-    "scrBienTapMenu",
     "scrBillBep",
     "scrBillBepCai",
     "scrBmCacBan",
@@ -1844,7 +6195,6 @@
     "scrCvQt",
     "scrDanhGiaGoogle",
     "scrDanhMuc",
-    "scrDatBan",
     "scrDcmHachToan",
     "scrDcmXem",
     "scrDeNghiChi",
@@ -1860,9 +6210,6 @@
     "scrDoiSoatCa",
     "scrDonBaoGia",
     "scrDonChungTuThu",
-    "scrDonDatTruoc",
-    "scrDonDatTruocCt",
-    "scrDonEvent",
     "scrDonHuy",
     "scrDonMua",
     "scrDonMuaXem",
@@ -1888,15 +6235,12 @@
     "scrDxSua",
     "scrDxmPhieu",
     "scrEvSua",
-    "scrEvXem",
-    "scrEventSapToi",
     "scrGga",
     "scrGgaLap",
     "scrGgaXem",
     "scrGiaHdCho",
     "scrGiaVonTam",
     "scrGiaiDoanKhach",
-    "scrGmbInQr",
     "scrGomMua",
     "scrGrabLai",
     "scrHangKhach",
@@ -1944,7 +6288,6 @@
     "scrKhopSepay",
     "scrKhsxDsPhieu",
     "scrKhungDs",
-    "scrKhuyenMai",
     "scrKitchen",
     "scrKkDoc",
     "scrKkList",
@@ -2048,7 +6391,6 @@
     "scrSaoKeChoTraTruoc",
     "scrSaoKeChoXem",
     "scrSePay",
-    "scrSoDonDatTruoc",
     "scrSoDuKhach",
     "scrSoDuNap",
     "scrSoDuTraTruoc",
@@ -2088,12 +6430,7 @@
     "scrTksSoan",
     "scrTksXem",
     "scrTonChang",
-    "scrTqDan",
-    "scrTqDot",
-    "scrTqDs",
-    "scrTqLapDot",
     "scrTqLenDon",
-    "scrTqSua",
     "scrTqThemLoat",
     "scrTraTruocTao",
     "scrTrangNs",
@@ -2156,12 +6493,23 @@
     "OTP",
     "TDW",
     "DGQ",
-    "KBM"
+    "KBM",
+    "EVT",
+    "EVSAP",
+    "QLDT",
+    "DDT",
+    "TQV",
+    "DATBAN",
+    "BTM",
+    "KM",
+    "GMBQR"
   ],
   "duong_dong": {
     "crmGanHoSo": "Cửa động theo ngữ cảnh CRM/Hộp thư, không chạy khi ho_so_kh trả chi_doc. Quyền CRM giữ nguyên.",
     "vdGoiThay": "Các hàm truyền vào: nhan_don, gan_shipper, book_xe; giữ cổng thao tác, không gọi khi chi_doc.",
     "vdUpload": "upload_file giữ quyền Frappe cũ; các nút tải ảnh không có cho người thêm ô.",
-    "dqGoi": "xac_nhan, tu_choi, goi_xe, tai_xe_huy, xong giữ quyền cũ; dqViec trả rỗng cho chi_doc."
+    "dqGoi": "xac_nhan, tu_choi, goi_xe, tai_xe_huy, xong giữ quyền cũ; dqViec trả rỗng cho chi_doc.",
+    "huUpTep": "upload_file trong hộp huỷ đơn, chỉ mở sau huy_don.xem đã đòi quyền ghi đơn.",
+    "refreshCsrf": "Đọc lại mã phiên của chính trang, không đọc dữ liệu nghiệp vụ."
   }
 }

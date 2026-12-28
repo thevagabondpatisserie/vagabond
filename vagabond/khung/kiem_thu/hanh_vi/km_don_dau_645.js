@@ -51,8 +51,8 @@ function khoi(o) {
     document: tai, __goi: goi, __tin: tin, __may: may };
   g.__api = function (m, a) {
     goi.push({ m: m, a: JSON.parse(JSON.stringify(a || {})) });
-    if (m === 'vagabond.khuyen_mai.ds_ctkm') return Promise.resolve({ km: [] });
-    if (m === 'vagabond.khuyen_mai.ds_combo') return Promise.resolve({ combo: [] });
+    if (m === 'vagabond.khuyen_mai.ds_ctkm_km') return Promise.resolve({ km: [] });
+    if (m === 'vagabond.khuyen_mai.ds_combo_km') return Promise.resolve({ combo: [] });
     if (m === 'vagabond.khuyen_mai.danh_muc') return Promise.resolve({});
     if (m === 'vagabond.don_dau_web.doc_cai_dat') {
       if (o.docLoi && g.__doLoi !== 0) return Promise.reject(new Error('mất mạng'));
@@ -81,6 +81,8 @@ function khoi(o) {
     'function api(m, a) { return __api(m, a); }',
     layHam(fs.readFileSync(path.join(BEP, '09-tinh-tien-quay.js'), 'utf8'), 'posChipNut'),
   ].join('\n'), g);
+  g.S = { user: 'thu@example.invalid', roles: [] };
+  require('./quyen_o_that.cjs')(g);
   vm.runInContext(fs.readFileSync(path.join(BEP, '13-khuyen-mai.js'), 'utf8'), g);
   return g;
 }

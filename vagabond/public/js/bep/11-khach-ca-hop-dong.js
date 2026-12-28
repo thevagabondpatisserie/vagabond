@@ -2053,12 +2053,10 @@ function htDsVe() {
              ['Da doi soat', 'Đã đối soát'], ['Hoan thanh', 'Hoàn thành'],
              ['Da huy', 'Đã huỷ / Từ chối']];
   var html = '<div style="display:flex;gap:7px;margin-bottom:9px">' +
-    '<input id="htTim" value="' + h(htDsTim) + '" placeholder="Tìm tên khách, mã phiếu, mã hoá đơn" ' +
+    '<input id="htTim" data-tim-enter="1" value="' + h(htDsTim) + '" placeholder="Tìm tên khách, mã phiếu, mã hoá đơn" ' +
     'style="flex:1;border:1.5px solid #e5e7eb;border-radius:9px;padding:9px 12px;font-size:13px">' +
     '<button id="htTimNut" style="flex:none;border:1.5px solid #0f766e;background:#ccfbf1;color:#0f766e;' +
     'border-radius:9px;padding:0 14px;font-size:15px;font-weight:800">🔍</button>' +
-    (htDsTim ? '<button id="htTimXoa" style="flex:none;border:1.5px solid #e5e7eb;background:#fff;color:#6b7280;' +
-      'border-radius:9px;padding:0 13px;font-size:14px">✕</button>' : '') +
     '</div>';
 
   html += '<div style="padding:2px 0 10px">' + locGon([{ ten: 'Trạng thái', html: '<div style="display:flex;gap:7px">' +
@@ -2159,8 +2157,6 @@ function htDsVe() {
   if (oTim) oTim.onkeydown = function (e) { if (e.key === 'Enter') chay(); };
   var nTim = document.getElementById('htTimNut');
   if (nTim) nTim.onclick = chay;
-  var nXoa = document.getElementById('htTimXoa');
-  if (nXoa) nXoa.onclick = function () { htDsTim = ''; go(scrHoanTien, true); };
 
   var nXls = document.getElementById('htDsXls');
   /* Xuat DUNG cai dang hien tren man: cung chip trang thai, cung o tim.
@@ -3402,7 +3398,11 @@ async function mvNapLai() {
     /* Số không đổi thì không vẽ lại cả màn, nhưng vẫn phải nhích giờ đồng
        bộ, để nhìn là biết hệ đang chạy chứ không phải đang chết. */
     var nMoc = document.getElementById('mvMoc');
-    if (nMoc) nMoc.innerHTML = mvChuMoc(d);
+    if (nMoc) {
+      var moQua = (document.getElementById('mvQua') || {}).open;
+      nMoc.innerHTML = mvChuMoc(d);
+      if (moQua && document.getElementById('mvQua')) document.getElementById('mvQua').open = true;
+    }
     return;
   }
   MV_DAU = dau;
@@ -3550,13 +3550,19 @@ function mvChuMoc(d) {
     (d.dong_bo_luc ? ' · đồng bộ ' + h(String(d.dong_bo_luc).slice(11, 16)) : '') + mvChuQua(d.qua);
 }
 
-/* v1043: suất quà cho đơn đặt đầu tiên của mùa, máy đếm (vagabond/qua_don_dau.py). */
-function mvChuQua(q) {
-  if (!q) return '';
-  return '<div id="mvQua" style="margin-top:6px;font-size:13px;color:' + (q.con ? '#067a5f' : '#667085') + '">🎁 Tặng ' + h(q.ten) + ': ' +
-    money(q.da) + '/' + money(q.so) + ' đơn' + (q.truoc_ngay ? ', đặt trước ' + mvNgay(q.truoc_ngay) : '') +
-    (q.con ? '' : '. Đã ngừng tặng, web đã bỏ câu nhắc quà') + '</div>' +
-    (q.loi ? '<div style="font-size:13px;color:#b42318">' + money(q.loi) + ' đơn được tặng chưa ghi được dòng quà, Sales ghi tay giúp</div>' : '');
+/* v1161: các chương trình tặng quà kèm hộp của mùa, máy đếm lượt (vagabond/qua_tang_don.py). Khai ở màn Khuyến mãi. */
+function mvChuQua(ds) {
+  ds = (ds || []).slice().sort(function (a, b) { return (b.con ? 1 : 0) - (a.con ? 1 : 0); });
+  if (!ds.length) return '';
+  var dong = ds.map(function (q) {
+    return '<div style="margin-top:6px;font-size:13px;color:' + (q.con ? '#067a5f' : '#667085') + '">🎁 ' + h(q.ten) + ': ' +
+      money(q.da) + (q.so ? '/' + money(q.so) : '') + ' đơn' + (q.den_ngay ? ', tới hết ' + mvNgay(q.den_ngay) : '') + (q.con ? '' : '. Đã ngừng tặng') + '</div>';
+  });
+  if (dong.length === 1) return '<div id="mvQua">' + dong[0] + '</div>';
+  /* Từ hai chương trình thì một dòng đếm, bấm mới mở: chương trình cũ dồn lại không đẩy hàng tab xuống (Codex #1160). */
+  var con = ds.filter(function (q) { return q.con; }).length;
+  return '<details id="mvQua" style="font-size:13px"><summary style="min-height:44px;line-height:44px;cursor:pointer;color:' + (con ? '#067a5f' : '#667085') + '">🎁 ' +
+    ds.length + ' chương trình tặng quà, ' + (con ? con + ' đang chạy' : 'đã ngừng hết') + '</summary>' + dong.join('') + '</details>';
 }
 
 function mvGanNutSx(root) {

@@ -216,7 +216,7 @@ def _khong_doc_lap():
 
 	tin = [Doi(name="TIN-1", chieu="Vào", noi_dung="Cho chị 1 bánh", luc="2026-12-10 10:00:00")]
 	for luu_tin, mong in (("TIN-1", False), ("TIN-0", True), (None, True)):
-		with um.patch.object(frappe.db, "get_value", lambda dt_, ten, truong, *a, **k: json.dumps({"tin": luu_tin}) if luu_tin else None,
+		with um.patch.object(frappe.db, "get_value", lambda dt_, ten, truong, *a, **k: json.dumps({"tin": luu_tin}) if luu_tin and isinstance(truong, str) else None,
 				create=True):
 			luu, hoi = C._doc_mot(tin, C.AI_LAP_DON_CU, moc=None)
 		la("kết quả đang lưu tới %s: có gọi AI" % luu_tin, bool(hoi), mong)

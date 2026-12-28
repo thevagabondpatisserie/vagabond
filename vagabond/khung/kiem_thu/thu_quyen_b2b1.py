@@ -83,7 +83,7 @@ def _call(mod, fn, args):
 
 @ca('B2b.1 27 ô: mọi cửa trực tiếp bị thu trước khi đọc dữ liệu')
 def tat_ca_cua():
-    assert q.O_THU_DUOC == CU_12 | set(CUA) | {'KH','KSK','VD','CPX','OTP','TDW','DGQ','KBM','BSI','BSIKH','HDG','DSCK','DSCOD','PHIAPP','CBTT','PHHUY'}
+    assert q.O_THU_DUOC == CU_12 | set(CUA) | {'EVSAP','EVT','QLDT','DDT','TQV','DATBAN','BTM','KM','GMBQR','KH','KSK','VD','CPX','OTP','TDW','DGQ','KBM','BSI','BSIKH','HDG','DSCK','DSCOD','PHIAPP','CBTT','PHHUY'}
     with _world(roles=['Accounts Manager','Vagabond Bao cao']), patch.object(frappe,'get_all',side_effect=AssertionError('đọc khi bị thu')), patch.object(frappe,'get_doc',side_effect=AssertionError('đọc hồ sơ khi bị thu')), patch('vagabond.tai_san._cty',side_effect=AssertionError('đọc công ty khi bị thu')), patch.object(frappe.db,'get_value',side_effect=AssertionError('đọc giá trị khi bị thu')), patch.object(frappe.db,'sql',side_effect=AssertionError('SQL khi bị thu')), patch.object(frappe,'defaults',types.SimpleNamespace(get_user_default=lambda key: (_ for _ in ()).throw(AssertionError('đọc mặc định khi bị thu'))),create=True):
         for cell, entries in CUA.items():
             for mod, fn, args in entries:
