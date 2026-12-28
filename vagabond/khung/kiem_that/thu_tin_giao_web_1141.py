@@ -96,3 +96,11 @@ def _():
 			[khong_nem("còn giao", lambda: TD._con_giao("dang_giao", b[1], b[3], "td:dg:" + b[1])) for b in (cho, hong)], [True, False])
 		bat(0)
 		la("tắt tin chat thì đơn đang chờ đi Zalo", (W.quet(ba), len(goi)), (1, 2))
+		huy, mat = bo(4), bo(5)
+		frappe.db.set_value(D.DT, huy[3], "huy_luc", gio)
+		la("đơn chat đã huỷ thì tắt chat cũng không đi Zalo", (W.quet([huy[1]]), len(goi)), (0, 2))
+		with patch.object(zalo, "gui_mau", lambda *a, **k: {"error": -1}):
+			khong_nem("Zalo mất phản hồi", lambda: W.quet([mat[1]]))
+		la("ghi Chưa rõ", frappe.db.get_value(X.DT, mat[0], W.O_TT), W.TT_CHUA_RO)
+		bat(1)
+		la("bật lại chat vẫn không gửi thêm", TD._con_giao("dang_giao", mat[1], mat[3], "td:dg:" + mat[1]), False)

@@ -3052,6 +3052,7 @@ Từ khoá: đơn web, tin Zalo đang giao, link theo dõi, Theo dõi đơn hàn
 - Khách báo không nhận tin: mở đơn trong Vagabond Don Web trên Desk, xem mục Tin Zalo đang giao hàng. Cần thì chép link theo dõi ở chi tiết vận đơn gửi khách.
 - Đơn khách tự lấy, đơn đã huỷ thì không gửi.
 - Khách điền đơn từ link trong khung chat: tin đi trong chat trước. Tin chat đang tắt hoặc không gửi được thì máy gửi Zalo; không gửi cả hai.
+- Trạng thái Chua ro: đã gọi Zalo nhưng không nhận được trả lời. Máy không gửi lại để khách khỏi nhận hai tin.
 
 ## Web đặt bánh: số dĩa, nĩa tặng tối đa theo cỡ bánh
 Từ khoá: dĩa giấy, nĩa gỗ, dụng cụ ăn tặng kèm, tối đa, size nhỏ, Đã chọn tối đa số lượng cho phép
