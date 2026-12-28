@@ -1637,3 +1637,5 @@ for _dt_b1 in ("Vagabond Bang Quyen", "Vagabond Phan Cong Quyen", "Vagabond Bang
 
 # v1134 máy tự ghi sản xuất bánh theo số bán và Kiểm bánh: 23:35, sau chuỗi ghi sổ hoá đơn 23:00 (anh Việt 28/12/2026).
 scheduler_events.setdefault("cron", {}).setdefault("35 23 * * *", []).append("vagabond.may_ghi_sx.xep")
+# v1159: đơn sắp tới giờ mà chưa phân công thì báo Sales trong ca. Chỉ báo điện thoại, mỗi đơn một lần.
+scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("vagabond.nhac_phan_cong.quet")

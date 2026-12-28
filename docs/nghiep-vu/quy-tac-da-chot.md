@@ -485,3 +485,8 @@
 - Mỗi đơn mỗi loại tin một lần, dùng chung khoá với các nút. Đơn Tạm, đơn đã huỷ, xe chở bánh ra quầy thì không gửi.
 - Ca chốt `thu_tin_giao_tu_gui_1136` (khung và bench).
 - Đơn web chỉ có số điện thoại nên gửi tin Zalo theo mẫu, chỉ cho số người đặt; đơn Pancake thì không (anh Việt chọn trên thẻ 28/12/2026 11:35, v1141). Ca chốt `thu_tin_giao_web_1141`.
+
+## Ô Cần phân công gồm cả đơn chưa trả tiền (anh Việt chuyển lời Sales 28/12/2026 16:36, v1159)
+- Nguyên văn: "mục cần phân công e xin bao gồm các đơn chờ trả tiền luôn ạ để không bị miss đơn, cần phân công sẽ bao gồm tất cả đơn trong ngày luôn".
+- Trả tiền và phân công là hai việc riêng: đơn thiếu cả hai thì đếm và lọc ở cả hai ô; đã phân công mà tiền chưa về thì vẫn ở Chờ trả tiền. Một nguồn: `so_don_thuan.cac_o`, màn chỉ đọc `r.o`.
+- Đơn chưa phân công, còn 60 phút tới giờ thì máy báo điện thoại Sales trong ca, mỗi đơn một lần (`nhac_phan_cong`). Không vào nhóm Zalo, không tự phân công. Ca chốt `thu_can_phan_cong_1159` (khung và bench).
