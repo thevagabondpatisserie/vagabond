@@ -52,6 +52,16 @@ function man2() {
   g.dsCongCuNoi(b('#vgbBody'), c, function (ho, v) { M[ho] = v; g.go(man2, true); });
 }
 
+/* Màn 3: dsCongCu có thêm hàng màn tự vẽ (hoThem) với bộ nghe riêng, như Bill chưa khớp đối tác. */
+var N = { diem: '', tt: '' };
+function man3() {
+  var c = { ma: 'thu', ho: [{ k: 'diem', nhieu: 1, tatCa: 'Mọi điểm', chon: N.diem, dem: { tat_ca: 3, D1: 2, D2: 1 }, ds: [{ k: 'D1', ten: 'Điểm Một' }, { k: 'D2', ten: 'Điểm Hai' }, { k: 'D3', ten: 'Điểm Ba' }] }],
+    hoThem: [{ ten: 'Trạng thái', tap: N.tt, html: g.locHang(TT, N.tt, 'data-tt', ROWS) }] };
+  tai.body.innerHTML = '<div id="vgbBody">' + g.dsCongCu(c) + '</div>';
+  g.dsCongCuNoi(b('#vgbBody'), c, function (ho, v) { if (ho === 'diem') N.diem = v; g.go(man3, true); });
+  tat('[data-tt]').forEach(function (n) { n.onclick = function () { N.tt = n.getAttribute('data-tt'); g.go(man3, true); }; });
+}
+
 (async function () {
   var kq = { thuan: {
     khop: [g.locKhop('', 'a'), g.locKhop('a', 'a'), g.locKhop('a|b', 'b'), g.locKhop('a|b', 'c'), g.locKhop('!a|b', 'b'), g.locKhop('!a|b', 'c'), g.locKhop('!a', ''), g.locKhop('a', ['c', 'a']), g.locKhop('!a', ['c', 'a'])],
@@ -91,6 +101,12 @@ function man2() {
   b('[data-lcgluu]').click(); await xong(); b('[data-lla="c1"]').click(); await xong();
   kq.cc = { M: Object.assign({}, M), gon: gon(), ten: chu(b('[data-lcgluu]')), man: goi[goi.length - 1][1].man };
   b('[data-locnhieu]').click(); b('[data-ln="D1"]').click(); b('[data-lnok]').click(); await xong(); kq.cc2 = { diem: M.diem, gon: gon() };
+  g.S.stack = [man3]; g.S.duong = ['/thu3']; man3();
+  dsLuu = [{ name: 'd1', ten: 'Hàng tự vẽ', loc: { 'Điểm': ['dscc=diem|!D1|D3'], 'Trạng thái': ['tt=!cho|dang'] }, sua: 0, mo_ta: '' },
+    { name: 'd2', ten: 'Mã đã bỏ', loc: { 'Trạng thái': ['kieu=!x|y'], 'Hàng cũ': ['kieu=z'] }, sua: 0, mo_ta: '' }];
+  b('[data-lcgluu]').click(); await xong(); b('[data-lla="d1"]').click(); await xong();
+  kq.tu_ve = { N: Object.assign({}, N), ten: chu(b('[data-lcgluu]')) };
+  tin = []; b('[data-lcgluu]').click(); await xong(); b('[data-lla="d2"]').click(); await xong(); kq.tu_ve_la = tin.length;
   process.stdout.write(JSON.stringify(kq));
   process.exit(0);
 })().catch(function (e) { console.error(e && e.stack || e); process.exit(1); });

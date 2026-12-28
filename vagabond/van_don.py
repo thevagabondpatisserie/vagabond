@@ -3395,7 +3395,7 @@ def _phi_app_quet(tu_ngay=None, den_ngay=None, app=None):
 		loc["ngay_giao"] = ["<=", den_ngay]
 	if app:
 		tru, chon = tri(app)
-		loc["kenh"] = ["in", [k for k in sorted(KENH_NGOAI) if (k in chon) != tru]] if tru or len(chon) > 1 else app
+		loc["kenh"] = ["in", [k for k in sorted(KENH_NGOAI) if (k in chon) != tru] or [""]] if tru or len(chon) > 1 else app
 	return frappe.get_all(
 		"Van Don", filters=loc,
 		fields=["name", "ngay_giao", "kenh", "phi_giao", "booking_id",

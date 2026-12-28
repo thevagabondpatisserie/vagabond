@@ -858,9 +858,10 @@ async function locGonBo(khoi, y) {
     for (var th in (y.loc || {})) for (var im = 0; im < y.loc[th].length && con(); im++) {
       var m1 = y.loc[th][im], d1 = locGonHoMa(m1);
       if (da[th + '|' + m1]) continue;
-      var h1 = d1 && tim() && !khoi._doi ? locTapHang(khoi, th) : null;
-      if (d1 && khoi && khoi._doi) await lam(function () { khoi._doi(d1[0], d1[1]); });
-      else if (h1) await lam(function () { locTapDat(h1, 'data-' + d1[0], d1[1]); });
+      /* Mã "dscc=" đi qua hàm đổi của dsCongCu. Hàng màn tự vẽ (hoThem) có bộ nghe riêng nên đi qua chip của nó. */
+      var rieng = !/^dscc=/.test(m1), h1 = d1 && rieng && tim() ? locTapHang(khoi, th) : null;
+      if (h1) await lam(function () { locTapDat(h1, 'data-' + d1[0], d1[1]); });
+      else if (d1 && khoi && khoi._doi && !(rieng && khoi._doiDscc)) await lam(function () { khoi._doi(d1[0], d1[1]); });
       else thieu.push(th);
     }
   } finally {
@@ -1280,7 +1281,7 @@ function dsCongCuNoi(khung, c, doi) {
   /* Áp bộ lọc đã lưu cần đặt một giá trị không có chip trên màn thì gọi thẳng hàm này. */
   Array.prototype.forEach.call(khung.querySelectorAll('[data-dscongcu]'), function (the) {
     var k = the.getAttribute('data-dscongcu') === ma && the.querySelector('[data-lcg]');
-    if (k) k._doi = doi;
+    if (k) { k._doi = doi; k._doiDscc = 1; }
   });
   khung.addEventListener('click', function (e) {
     var n = e.target.closest('[data-locnhieu]');

@@ -516,7 +516,7 @@ function gvtChipThu(t) {
     r2 += posChipNut('data-gvtfn="' + h(n.ten) + '" title="' + h(n.ten) + '"', h(n.nhan) + ' ' + so, GVT.thuNhom === n.ten);
   });
   var chua = dn[GVT_CHUA_NHOM] || 0;
-  if (chua || locTri(GVT.thuNhom).ds.indexOf(GVT_CHUA_NHOM) >= 0) r2 += posChipNut('data-gvtfn="' + GVT_CHUA_NHOM + '"', 'Chưa chọn nhóm ' + chua, GVT.thuNhom === GVT_CHUA_NHOM);
+  if (chua || locTri(GVT.thuNhom).ds.indexOf(GVT_CHUA_NHOM) >= 0) r2 += posChipNut('data-gvtfn="' + GVT_CHUA_NHOM + '"', 'Chưa chọn nhóm <span>' + chua + '</span>', GVT.thuNhom === GVT_CHUA_NHOM);
   var r3 = GVT_KHOANG.map(function (k) { return posChipNut('data-gvtfk="' + k[0] + '"', k[1], GVT.thuKh === k[0]); }).join('');
   return '<div class="card" data-gvtloc style="padding:10px 12px">' + locGon([{ ten: 'Trạng thái', tap: GVT.thuTt || '', html: kmHangChip(r1) }, { ten: 'Nhóm', tap: GVT.thuNhom || '', html: kmHangChip(r2) }, { ten: 'Khoảng ngày', ngay: 1, html: kmHangChip(r3) }]) + '</div>';
 }

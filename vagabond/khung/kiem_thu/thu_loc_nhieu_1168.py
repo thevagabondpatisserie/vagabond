@@ -71,6 +71,9 @@ def _luu():
 	la("mục 0 dòng vẫn áp, bộ lọc khác về mặc định", k["ap_an"], {"L": {"tt": "treo", "k": ""}, "ra": 0, "ten": "Treo"})
 	la("mục không còn trên màn: có câu báo", k["ap_la"], 1)
 	la("màn dùng dsCongCu", [k["cc"]["M"], k["cc"]["ten"], k["cc"]["man"]], [{"diem": "D3", "gio": "chieu"}, "Ba chiều", "cc-thu"])
+	la("dsCongCu có thêm hàng màn tự vẽ: áp đủ cả hai loại hàng", [k["tu_ve"]["N"]["diem"], k["tu_ve"]["N"]["tt"], k["tu_ve"]["ten"]],
+		["!D1|D3", "!cho|dang", "Hàng tự vẽ"])
+	la("mã không áp được thì có câu báo", k["tu_ve_la"], 1)
 	la("hàng dưới ba lựa chọn không bày Chọn nhiều", k["cc_nhieu"], ["diem|"])
 	la("chọn thêm từ một thành hai", k["cc2"]["diem"], "D1|D3")
 
@@ -252,4 +255,8 @@ def _phep_thuan():
 
 	ds = {"xong": [{"bo_phan": ["kho", "bep"]}, {"bo_phan": ["marketing"]}, {}]}
 	la("Việc giao nhiều bộ phận", [phan_tich.dem_theo_loc(ds, bp, "", "2026-08-15")["xong"] for bp in ("", "bep", "kho|marketing", "!bep")], [3, 1, 2, 2])
+	from vagabond import de_nghi_chi as D
+	tat_ca = "|".join(k for k, _t, ds in D.CHIP_TRANG_THAI if ds)
+	dung("Đề nghị chi: loại trừ hết mọi trạng thái là không phiếu nào, khác với không lọc", D.gan_loc_chip({}, "!" + tat_ca) == {"trang_thai": ["in", [""]]})
+	la("Đề nghị chi: Tất cả là không lọc", [D.gan_loc_chip({}, x) for x in ("", "tat_ca")], [{}, {}])
 	dung("Cơ hội dùng chung phép lọc", "khop_loc(tt" in open(co_hoi_thuan.__file__, encoding="utf-8").read())

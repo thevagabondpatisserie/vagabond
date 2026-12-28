@@ -164,6 +164,13 @@ def _nhieu_man():
 	la("đề xuất món: trừ trạng thái, trừ một nhóm giữ phiếu chưa chọn nhóm", [
 		xem(DX.danh_sach, trang_thai="!" + DX.TT_HUY), xem(DX.danh_sach, nhom="!Nhóm giả")], [[a], sorted([a, b])])
 
+	from vagabond import de_nghi_chi as DNC
+
+	a, b = (_dung(DNC.DT, ten_khoan_chi=tim, trang_thai=tt, nguoi_tao="Administrator") for tt in (DNC.TT_CHO_DUYET, DNC.TT_DA_CHI))
+	het = "|".join(k for k, _t, nhom in DNC.CHIP_TRANG_THAI if nhom)
+	la("đề nghị chi: trừ một chip, chọn hai chip, loại trừ hết mọi trạng thái thì không phiếu nào", [
+		xem(DNC.ds_man, chip=x) for x in ("!cho_duyet", "cho_duyet|da_chi", "!" + het, "tat_ca")], [[b], sorted([a, b]), [], sorted([a, b])])
+
 	a, b, c = (_dung(TL.DT, cau=tim, trang_thai=tt, chu_de=cd) for tt, cd in (("Chờ duyệt", "gia"), ("Đã duyệt", None), ("Bỏ", "giao")))
 	la("câu mẫu: hai trạng thái, trừ chủ đề giữ câu chưa có chủ đề", [
 		xem(TL.ds_cau_mau, trang_thai="Chờ duyệt|Bỏ"), xem(TL.ds_cau_mau, trang_thai="!Bỏ", chu_de="!gia")], [sorted([a, c]), [b]])
