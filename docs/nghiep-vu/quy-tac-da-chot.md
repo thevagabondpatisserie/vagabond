@@ -439,7 +439,7 @@
 - Hệ thống chỉ soạn sẵn, người bấm gửi từng câu, app ghi tên người gửi. Không có đường nào tự gửi (quy định của Google).
 - Đánh giá đã trả lời thẳng trên Google thì app không đè khi người bấm chưa xem câu đó. Ca chốt `thu_danh_gia_google_1124` (khung và bench).
 
-## Máy tự ghi sản xuất bánh mỗi đêm (anh Việt 28/12/2026, v1134)
+## Máy tự ghi sản xuất bánh mỗi đêm (anh Việt 28/12/2026, v1135)
 - Anh chọn "Từ nay máy tự ghi, không ai bấm": đêm nào máy cũng ghi sổ kho theo số bán và Kiểm bánh, bếp chỉ báo khi lệch. Đây là chính sách tự động đã duyệt cho đường ghi sổ này (H10.5).
 - Chỉ xét hoá đơn từ ngày ở ô "Máy tự ghi sản xuất từ ngày"; trống là tắt. Ngày bật do Giám đốc quyết, không đặt sẵn lúc cài.
 - Chỉ bánh thành phẩm có công thức mặc định đã duyệt. Bánh còn ở kho khác thì thiếu phiếu chuyển, không làm thêm. Không ghi lùi ngày, không ghi âm kho.

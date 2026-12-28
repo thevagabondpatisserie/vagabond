@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1134
+## v1135
 - Máy tự ghi sản xuất bánh mỗi đêm
 - Dữ liệu hao hụt: tin thứ Hai và báo cáo đủ danh sách
 Mới: Mỗi đêm hệ thống tự ghi lệnh sản xuất cho bánh đã bán, trừ nguyên liệu theo công thức và trừ kho cho hoá đơn. Chỉ chạy từ ngày Giám đốc đặt trong Cài đặt. | Máy tự ghi sản xuất bánh mỗi đêm
