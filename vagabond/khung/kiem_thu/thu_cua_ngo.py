@@ -208,7 +208,7 @@ CUA_NGO = {
 	"ghim.py": ["lay", "luu"],
 	# v570: trang Cài đặt lõi và API trên app. Phép thuần (bo_cuc, gia_tri,
 	# ep_kieu, kiem_thay_doi, kiem_dong_bang) KHÔNG mở ra ngoài.
-	"doi_soat_vendor.py": ["bill_doi_tac", "bo_chon_tien_ve", "chi_tiet", "chon_tien_ve", "cua_hoa_don", "doc_hop_thu_ngay", "doc_lai_tep", "doc_lai_thu", "doi_chieu_lai", "ds", "ds_thu", "dung_ban_sua", "duyet_nguon", "hop_thu", "nhan", "quet_email", "suc_khoe", "tai_len", "tai_thu_goc", "thu_ket_noi", "tu_choi_nguon", "ung_vien_tien_ve", "xac_nhan_noi", "xac_nhan_nguon", "xem_truoc"],
+	"doi_soat_vendor.py": ["bill_doi_tac", "bo_chon_tien_ve", "chi_tiet", "chon_tien_ve", "cua_hoa_don", "doc_hop_thu_ngay", "doc_lai_tep", "doc_lai_thu", "doi_chieu_lai", "ds", "ds_thu", "dung_ban_sua", "duyet_nguon", "hop_thu", "nhan", "quet_email", "suc_khoe", "tai_len", "tai_thu_goc", "tai_thu_nguon", "tai_tep_nguon", "thu_ket_noi", "tu_choi_nguon", "ung_vien_tien_ve", "xac_nhan_noi", "xac_nhan_nguon", "xem_truoc"],
 	# v866: chứng từ chi thẻ tín dụng không thuộc Meta (kế toán chọn tài khoản).
 	"chi_the_khac.py": ["ghi_so_chi_the", "lap_chi_the", "quyet_trung_the", "soan_chi_the", "tim_tk_chi"],
 	"cai_dat_loi.py": ["lay", "luu", "tim_lien_ket"],
@@ -555,7 +555,7 @@ CUA_NGO = {
 	"bo_ao.py": ["chay", "xem"],
 	"thu_tien.py": ["chan_doan_ghi_so", "ghi_so_phieu_thu", "nhan_tien_ve", "soat_hinh_thuc_chua_khai", "soat_thieu_chung_tu", "tom_tat", "ung_vien_tien_ve"],
 	"don_huy.py": ["bo_qua", "dem_cho_hoan", "dem_phieu_cho", "dong_bo", "ds",
-		"ds_phieu", "tai_tep", "tao_hoan", "tim_don_de_hoan", "xem_hoan",
+		"ds_phieu", "ds_phieu_ht", "tai_tep", "tao_hoan", "tim_don_de_hoan", "xem_hoan",
 		"xuat_excel", "xuat_excel_phieu"],
 	# Cay kho bon chang, them 21/08/2026. `gan_kho_nguon` la hook validate
 	# cua Work Order nen KHONG whitelist.
@@ -739,7 +739,7 @@ CUA_NGO = {
 		"tim_tai_khoan"],
 
 	"hoan_tien.py": [
-		"chi_tiet", "dem_cho_chi",
+		"chi_tiet", "chi_tiet_ht", "tai_tep_ht", "anh_ht", "dem_cho_chi",
 		# dinh_unc va hoan_thanh them ngay 19/08/2026: luong KET THUC phieu
 		# hoan tien. Truoc do phieu di den "Da doi soat" roi dung mai o do,
 		# vi buoc ghi so nam tren Desk chu khong tren man /bep.
@@ -818,7 +818,7 @@ CUA_NGO = {
 	"bao_cao_chu.py": ["xem_truoc"],
 	"kenh_zalo.py": ["dang_ky_webhook", "gui_thu", "kiem_webhook", "luu_bot", "nhan", "nhom_da_nhan_bot", "xem_truoc"],
 	# v552: man But toan them doi_tai_khoan (chi Dung doi ve Co tren nhap).
-	"but_toan.py": ["danh_sach", "danh_sach_mau", "doi_tai_khoan", "ghi_so", "huy", "tao", "tim_ncc", "tim_tai_khoan", "xem"],
+	"but_toan.py": ["xem_bt", "danh_sach_mau_bt", "danh_sach", "danh_sach_mau", "doi_tai_khoan", "ghi_so", "huy", "tao", "tim_ncc", "tim_tai_khoan", "xem"],
 	# v718 Gắn sao kê cho bút toán và màn Sao kê chưa có chứng từ (kế toán).
 	"but_toan_sao_ke.py": ["bo_gan", "gan", "ung_vien"],
 	"sao_ke_cho.py": ["but_toan_cho", "danh_sach"],

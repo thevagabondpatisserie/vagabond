@@ -145,7 +145,7 @@ def _():
 
 	from vagabond import don_huy as dh
 
-	for ham in (dh.ds, dh.ds_phieu):
+	for ham in (dh.ds, dh._doc_ds_phieu):
 		c = inspect.getsource(ham)
 		dung("%s dựng điều kiện bằng hàm chung tim_kiem" % ham.__name__,
 			"tim_kiem.them_loc(" in c)
@@ -157,7 +157,7 @@ def _():
 	#     nam tren hoa don chu khong nam tren ho so, khong dua xuong SQL duoc.
 	c1 = inspect.getsource(dh.ds)
 	dung("màn Đơn đã huỷ đếm bằng truy vấn thứ hai", c1.count("tim_kiem.them_loc(") >= 2)
-	c2 = inspect.getsource(dh.ds_phieu)
+	c2 = inspect.getsource(dh._doc_ds_phieu)
 	dung("màn Phiếu hoàn đọc hết sổ rồi mới đếm", "limit_page_length=0" in c2)
 	dung("màn Phiếu hoàn không cắt dòng trước khi đếm",
 		c2.index('"tat_ca"') < c2.index("ra[:tran]"))
@@ -203,7 +203,7 @@ def _():
 
 	from vagabond import don_huy as dh
 
-	c = inspect.getsource(dh.ds_phieu)
+	c = inspect.getsource(dh._doc_ds_phieu)
 	# Sales can TAI VE de gui khach, do la ca ly do co man nay. Chi tra cai
 	# dau tich co/khong thi man dung duoc nhung viec van khong xong.
 	dung("có gom tệp đính kèm", "_tep_dinh_kem(" in c)
@@ -232,7 +232,7 @@ def _():
 
 	from vagabond import don_huy as dh
 
-	c = inspect.getsource(dh.ds_phieu)
+	c = inspect.getsource(dh._doc_ds_phieu)
 	dung("không còn khoá cứng loại Pancake",
 		'"loai_hoan": LOAI_HUY_PANCAKE' not in c)
 	dung("đọc hết sổ rồi mới lọc", "limit_page_length=0" in c)
@@ -289,8 +289,8 @@ def _():
 
 	from vagabond import don_huy as dh
 
-	c = inspect.getsource(dh.ds_phieu)
-	chu_ky = [d for d in c.split("\n") if d.startswith("def ds_phieu(")][0]
+	c = inspect.getsource(dh._doc_ds_phieu)
+	chu_ky = [d for d in c.split("\n") if d.startswith("def _doc_ds_phieu(")][0]
 	for t in ("diem", "loai", "trang_thai", "tim"):
 		dung("nhận tham số %s" % t, ("%s=" % t) in chu_ky)
 	dung("trả đếm điểm bán", '"dem_diem"' in c)
@@ -307,7 +307,7 @@ def _():
 
 	from vagabond import don_huy as dh
 
-	for ham in (dh.ds_phieu, dh.xuat_excel_phieu, dh._tep_dinh_kem,
+	for ham in (dh._doc_ds_phieu, dh.xuat_excel_phieu, dh._tep_dinh_kem,
 			dh._ten_diem, dh.tim_don_de_hoan, dh.dem_phieu_cho):
 		c = inspect.getsource(ham)
 		for cam in ("frappe.get_doc(", ".save(", ".submit(", ".cancel("):
@@ -317,7 +317,7 @@ def _():
 	# SUY RA duoc, khong phai so lieu ke toan, va phai va bang tay vi QT-11
 	# cam chay lenh len du lieu qua khu. Ca kiem chot chat: chi duoc ghi
 	# dung o do, va khong duoc doi ngay sua doi cua phieu.
-	c = inspect.getsource(dh.ds_phieu)
+	c = inspect.getsource(dh._doc_ds_phieu)
 	la("chỉ một chỗ ghi", c.count("frappe.db.set_value("), 1)
 	i = c.index("frappe.db.set_value(")
 	doan = c[i:i + 200]
@@ -386,7 +386,7 @@ def _():
 	from vagabond import don_huy as dh
 
 	# De no chim duoi trang hai la mat tac dung canh bao.
-	c = inspect.getsource(dh.ds_phieu)
+	c = inspect.getsource(dh._doc_ds_phieu)
 	dung("có sắp xếp", "ra.sort(" in c)
 	dung("treo lâu lên đầu", 'r["treo_lau"]' in c.split("ra.sort(")[1][:200])
 	dung("sắp trước khi cắt dòng", c.index("ra.sort(") < c.index("ra[:tran]"))

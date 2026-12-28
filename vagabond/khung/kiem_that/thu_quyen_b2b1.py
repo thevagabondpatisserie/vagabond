@@ -784,3 +784,128 @@ def nop_quy_doc():
                     else:raise AssertionError('Mở ngoài quyền '+fn.__name__)
         nen.la('chứng từ và GL giữ nguyên',{dt:frappe.db.count(dt) for dt in counts},counts)
         nen.la('vai giữ nguyên',_vai_toan_bo(),before)
+
+
+@nen.ca('B2b DSVN bench: nguồn và dòng đúng công ty, cửa ghi từ chối, chứng từ và GL không đổi')
+def thu_dsvn_san_pham():
+    from vagabond import doi_soat_vendor as vd, ncc
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator')
+        tag = 'B2B-DSVN-' + frappe.generate_hash(length=10)
+        _chi_mua_danh_muc(tag, [tag+'-A', tag+'-B'])
+        nguon = []
+        for x, tien in [('-A', 100), ('-B', 200)]:
+            nguon.append(_chi_mua_fixture(vd.DT_NGUON, tag+x, company=tag+x,
+                nhom='Tiền bán', vendor='Nguồn thử', trang_thai='Đã nhận', den_ngay=frappe.utils.nowdate(),
+                trang_thai_tien='Chưa thấy tiền về', thuc_nhan=tien, so_chua_noi=1, du_lieu='{}'))
+            _chi_mua_fixture(vd.DT_DONG, tag+x, nguon=tag+x, company=tag+x, thuc_nhan=tien, khoa=tag+x)
+        frappe.set_user(w['khac'])
+        with _policy(w, ['DSVN'], scope=['DSVN']), _chi_mua_dem(), \
+                _chi_mua_doc_rieng({vd.DT_NGUON:[r.name for r in nguon], vd.DT_DONG:[r.name for r in nguon]}), \
+                patch.object(ncc, '_cong_ty_doc', return_value=tag+'-A'):
+            kq = vd.ds()
+            nen.la('chỉ nguồn A', [r['name'] for r in kq['hang']], [tag+'-A'])
+            nen.la('tổng đúng nguồn A', kq['tong']['tat_ca'], 100)
+            nen.la('chi tiết đúng nguồn', vd.chi_tiet(tag+'-A')['dong'][0]['thuc_nhan'], 100)
+            _chi_mua_chan(vd.chi_tiet, tag+'-B')
+            _chi_mua_chan(vd.doi_chieu_lai, tag+'-A')
+            _chi_mua_chan(vd.nhan)
+        with _policy(w, [], scope=['DSVN']):
+            _chi_mua_chan(vd.ds)
+
+
+@nen.ca('B2b HT bench: đọc hồ sơ đúng công ty, không ghi bù, không mở chi hay ghi sổ')
+def thu_ht_san_pham():
+    from vagabond import hoan_tien as ht, don_huy, ncc
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator')
+        tag = 'B2B-HT-' + frappe.generate_hash(length=10)
+        _chi_mua_danh_muc(tag, [tag+'-A',tag+'-B'])
+        phieu=[]
+        for x in ['-A','-B']:
+            _chi_mua_fixture('Sales Invoice',tag+x,company=tag+x,customer=tag,customer_name='Khách thử',
+                              posting_date=frappe.utils.nowdate(),docstatus=0,grand_total=100,custom_hddt_so='SO-THU')
+            phieu.append(_chi_mua_fixture(ht.DT,tag+x,hoa_don=tag+x,so_tien=100,trang_thai='Cho chi',
+                                         loai_hoan='Tra hang',so_tk='TK-GIA-THU',so_hddt='',diem_ban=''))
+        # Bản trộn công ty phải bị loại ngay ở SQL phạm vi.
+        tron=_chi_mua_fixture(ht.DT,tag+'-TRON',hoa_don=tag+'-A',hoa_don_tra=tag+'-B',so_tien=100,trang_thai='Cho chi')
+        frappe.set_user(w['khac'])
+        cot_bu=[f for f in ['so_hddt','diem_ban','noi_dung_ck'] if frappe.db.has_column(ht.DT,f)]
+        before={r.name:frappe.db.get_value(ht.DT,r.name,cot_bu) for r in phieu}
+        sql_list=frappe.db.sql_list
+        def sql_pham_vi(query,*args,**kw):
+            # CI chưa cài trường liên kết mới: dùng NULL cho cột chưa tồn tại.
+            # Dữ liệu thử không gắn phiếu thu; các liên kết hoá đơn vẫn chạy SQL thật.
+            if not frappe.db.has_column(ht.DT,'phieu_thu'):query=query.replace('h.phieu_thu','NULL')
+            return sql_list(query,*args,**kw)
+        with _policy(w,['HT'],scope=['HT']),_chi_mua_dem(), \
+                _chi_mua_doc_rieng({ht.DT:[r.name for r in phieu]+[tron.name], 'Sales Invoice':[r.name for r in phieu]}), \
+                patch.object(ncc,'_cong_ty_doc',return_value=tag+'-A'),patch.object(frappe.db,'sql_list',side_effect=sql_pham_vi):
+            nen.la('SQL chỉ công ty A',set(ht._ma_doc_cong_ty(tag+'-A')) & {r.name for r in phieu+[tron]}, {tag+'-A'})
+            kq=ht.ds()
+            nen.la('danh sách đúng phiếu', [r['name'] for r in kq['ds']], [tag+'-A'])
+            nen.la('che tài khoản khách',kq['ds'][0]['so_tk'],'')
+            # Hai danh sách dùng SQL thật; trường quầy có thể chưa cài ở site thử.
+            with patch.object(don_huy,'diem_cua_phieu',return_value='DIEM-THU'):
+                nen.la('điểm tính ra, không ghi',don_huy.ds_phieu_ht()['dong'][0]['diem_ban'],'DIEM-THU')
+            _chi_mua_chan(ht.chi_tiet_ht,tag+'-B')
+            _chi_mua_chan(ht.chi_tiet_ht,tron.name)
+            _chi_mua_chan(ht.tu_choi,tag+'-A','Thử từ chối')
+            _chi_mua_chan(ht.hoan_thanh,tag+'-A')
+            _chi_mua_chan(ht.sinh_lai,tag+'-A')
+        nen.la('không ghi bù', {r.name:frappe.db.get_value(ht.DT,r.name,cot_bu) for r in phieu}, before)
+
+
+@nen.ca('B2b BT bench: bút toán giả đọc đúng công ty, mọi thao tác và gắn sao kê bị từ chối')
+def thu_bt_san_pham():
+    from vagabond import but_toan as bt, but_toan_sao_ke as bsk, ncc
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator')
+        tag='B2B-BT-'+frappe.generate_hash(length=10)
+        _chi_mua_danh_muc(tag,[tag+'-A',tag+'-B'])
+        for x in ['-A','-B']:
+            _chi_mua_fixture('Journal Entry',tag+x,company=tag+x,posting_date=frappe.utils.nowdate(),
+                              voucher_type='Journal Entry',docstatus=0,total_debit=100,total_credit=100,user_remark='TK-GIA-THU')
+            _chi_mua_fixture('Account',tag+'-TK'+x,company=tag+x,account_name='Tài khoản thử',account_number='112',is_group=0)
+            _chi_mua_fixture('Journal Entry Account',tag+'-DONG'+x,parent=tag+x,parenttype='Journal Entry',parentfield='accounts',
+                              idx=1,account=tag+'-TK'+x,debit_in_account_currency=100,credit_in_account_currency=0)
+        frappe.set_user(w['khac'])
+        with _policy(w,['BT'],scope=['BT']),_chi_mua_dem(), \
+                _chi_mua_doc_rieng({'Journal Entry':[tag+'-A',tag+'-B']}),patch.object(ncc,'_cong_ty_doc',return_value=tag+'-A'):
+            kq=bt.danh_sach()
+            nen.la('chỉ bút toán công ty A',[r['name'] for r in kq['rows']],[tag+'-A'])
+            nen.la('định khoản đọc thật',bt.xem_bt(tag+'-A')['dong'][0]['no'],100)
+            _chi_mua_chan(bt.xem_bt,tag+'-B')
+            for fn,args in [(bt.tao,([],)),(bt.ghi_so,(tag+'-A',)),(bt.huy,(tag+'-A',)),
+                            (bsk.gan,(tag+'-A',tag+'-TK-A',[])),(bsk.bo_gan,(tag+'-A','GD-THU'))]:
+                _chi_mua_chan(fn,*args)
+
+
+@nen.ca('B2b SKCHO bench: sao kê giả đúng công ty, tổng thật, không gắn/gỡ/ghi sổ')
+def thu_skcho_san_pham():
+    from vagabond import sao_ke_cho as sk, tin_tai_chinh, but_toan as bt, but_toan_sao_ke as bsk, sao_ke_duyet as sd, ncc
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator')
+        tag='B2B-SKCHO-'+frappe.generate_hash(length=10)
+        _chi_mua_danh_muc(tag,[tag+'-A',tag+'-B'])
+        for x,t in [('-A',100),('-B',200)]:
+            _chi_mua_fixture('Account',tag+'-TK'+x,company=tag+x,account_name='Tài khoản thử',account_number='112',is_group=0)
+            _chi_mua_fixture('Bank Account',tag+'-BA'+x,company=tag+x,account=tag+'-TK'+x,is_company_account=1,
+                              disabled=0,bank_account_no='TK-GIA-THU')
+            _chi_mua_fixture('Bank Transaction',tag+'-GD'+x,bank_account=tag+'-BA'+x,date=frappe.utils.nowdate(),
+                              docstatus=1,deposit=0,withdrawal=t,unallocated_amount=t,description='TK-GIA-THU')
+        frappe.set_user(w['khac'])
+        with _policy(w,['SKCHO'],scope=['SKCHO']),_chi_mua_dem(), \
+                _chi_mua_doc_rieng({'Bank Account':[tag+'-BA-A',tag+'-BA-B']}), \
+                patch.object(tin_tai_chinh,'_tk_cong_ty',return_value={tag+'-BA-A',tag+'-BA-B'}), \
+                patch.object(ncc,'_cong_ty_doc',return_value=tag+'-A'):
+            kq=sk.danh_sach()
+            nen.la('chỉ sao kê A',[r['name'] for r in kq['rows']],[tag+'-GD-A'])
+            nen.la('tổng công ty A',kq['tong']['ra'],100)
+            nen.la('che nội dung có tài khoản',kq['rows'][0]['mo_ta'],'')
+            nen.la('bộ chọn đọc đúng dòng',sk.but_toan_cho(tag+'-GD-A')['con'],100)
+            _chi_mua_chan(sk.but_toan_cho,tag+'-GD-B')
+            for fn,args in [(bt.tao,([],)),(bt.ghi_so,(tag+'-JE',)),(bsk.gan,(tag+'-JE',tag+'-TK-A',[])),
+                            (bsk.bo_gan,(tag+'-JE',tag+'-GD-A')),(sd.duyet_doi_tac,(tag+'-GD-A',))]:
+                _chi_mua_chan(fn,*args)
+        with _policy(w,[],scope=['SKCHO']):_chi_mua_chan(sk.danh_sach)

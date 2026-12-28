@@ -135,7 +135,7 @@ class Kho:
 			p(V, "_ghi_them", self.ghi_them)
 			p(V, "khoa_doi_chieu", self._khoa)
 			p(V, "_chan_cong_ty", lambda c: None)
-			p(V, "chi_tiet", lambda name: dict(trang_thai_tien=self.nguon[name]["trang_thai_tien"]))
+			p(V, "_doc_chi_tiet", lambda name: dict(trang_thai_tien=self.nguon[name]["trang_thai_tien"]))
 			p(T, "kiem_xac_nhan", lambda name: self.kiem_xn.append(name))
 			p(T, "la_giam_doc", lambda: "Giám đốc" in self.vai)
 			return ham(*a, **kw)

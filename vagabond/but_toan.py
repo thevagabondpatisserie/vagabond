@@ -242,8 +242,21 @@ def _tim_tk(so, cty=None):
 
 @frappe.whitelist()
 def danh_sach_mau():
+	_kiem_cua_doc_chung()
 	_kiem(QUYEN_XEM, "xem định khoản mẫu")
-	cty = _cty()
+	return _doc_danh_sach_mau()
+
+
+@frappe.whitelist()
+def danh_sach_mau_bt():
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("BT", lambda: _kiem(QUYEN_XEM, "xem định khoản mẫu"))
+	ct = _cong_ty_doc()
+	return _doc_danh_sach_mau(cong_ty=ct, chi_doc=ct is not None)
+
+
+def _doc_danh_sach_mau(cong_ty=None, chi_doc=False):
+	cty = _cty() if cong_ty is None else cong_ty
 	ra = []
 	for m in MAU:
 		dong = []
@@ -267,7 +280,7 @@ def danh_sach_mau():
 			"dong": dong, "thieu_tk": thieu, "chon_ngan_hang": cint(m.get("chon_ngan_hang")),
 		})
 	return {"mau": ra, "lap_duoc": 1 if (QUYEN_LAP & set(frappe.get_roles())) else 0,
-		"tk_ngan_hang": _tk_ngan_hang_cty(cty)}
+		"tk_ngan_hang": [] if chi_doc else _tk_ngan_hang_cty(cty)}
 
 
 def _tk_ngan_hang_cty(cty):
@@ -343,16 +356,22 @@ def so_ngay_hop_le(v):
 
 @frappe.whitelist()
 def danh_sach(so_ngay=60, chip=None, tu_khoa=None, sao_ke=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("BT", lambda: _kiem(QUYEN_XEM, "xem bút toán"))
+	ct = _cong_ty_doc()
+	return _doc_danh_sach(so_ngay=so_ngay, chip=chip, tu_khoa=tu_khoa, sao_ke=sao_ke, cong_ty=ct, chi_doc=ct is not None)
+
+
+def _doc_danh_sach(so_ngay=60, chip=None, tu_khoa=None, sao_ke=None, cong_ty=None, chi_doc=False):
 	"""Cac but toan go tay. Khong lay but toan may sinh tu hoa don.
 
 	v718: `sao_ke` loc theo viec gan sao ke ngan hang ("chua", "du"); moi dong
 	mang them o `sao_ke`. So dem cua ca hai hang chip tinh tren CUNG khoang ngay,
 	truoc khi loc, de chip khong nhay so khi bam."""
-	_kiem(QUYEN_XEM, "xem bút toán")
 	from frappe.utils import add_days
 
 	so_ngay = so_ngay_hop_le(so_ngay)
-	cty = _cty()
+	cty = _cty() if cong_ty is None else cong_ty
 	rows = frappe.get_all(
 		"Journal Entry",
 		filters={
@@ -375,7 +394,7 @@ def danh_sach(so_ngay=60, chip=None, tu_khoa=None, sao_ke=None):
 	try:
 		from vagabond import but_toan_sao_ke as bsk
 
-		tt_sk = bsk.tom_tat_ds(rows)
+		tt_sk = bsk.tom_tat_ds(rows, cong_ty=cong_ty, chi_doc=True) if chi_doc else bsk.tom_tat_ds(rows)
 		dem.update(chua_gan=bsk.dem_tom_tat(tt_sk)[bsk.CHUA], da_gan=bsk.dem_tom_tat(tt_sk)[bsk.DU])
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "but_toan: doc trang thai gan sao ke")
@@ -383,6 +402,8 @@ def danh_sach(so_ngay=60, chip=None, tu_khoa=None, sao_ke=None):
 		dem.update(chua_gan=0, da_gan=0, loi_sao_ke=1)
 	for r in rows:
 		r["sao_ke"] = tt_sk.get(r["name"]) or ""
+		if chi_doc:
+			r.update(user_remark="", cheque_no="", title="Bút toán")
 	if chip == "nhap":
 		rows = [r for r in rows if r["docstatus"] == 0]
 	elif chip == "da_ghi":
@@ -413,7 +434,22 @@ def danh_sach(so_ngay=60, chip=None, tu_khoa=None, sao_ke=None):
 
 @frappe.whitelist()
 def xem(ma):
+	_kiem_cua_doc_chung()
 	_kiem(QUYEN_XEM, "xem bút toán")
+	return _doc_xem(ma=ma)
+
+
+@frappe.whitelist()
+def xem_bt(ma):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("BT", lambda: _kiem(QUYEN_XEM, "xem bút toán"))
+	ct = _cong_ty_doc()
+	return _doc_xem(ma=ma, cong_ty=ct, chi_doc=ct is not None)
+
+
+def _doc_xem(ma, cong_ty=None, chi_doc=False):
+	if chi_doc and frappe.db.get_value("Journal Entry", ma, "company") != cong_ty:
+		frappe.throw("Bút toán không thuộc công ty đang xem.", frappe.PermissionError)
 	d = frappe.get_doc("Journal Entry", ma)
 	ghi = 1 if (QUYEN_GHI & set(frappe.get_roles())) else 0
 	# v552 (anh Viet 02/10/2026, "nhieu nut qua"): khoan tra truoc khi len ERP
@@ -429,7 +465,7 @@ def xem(ma):
 	return {
 		"ma": d.name,
 		"ngay": d.posting_date,
-		"dien_giai": d.user_remark or d.title or "",
+		"dien_giai": "Bút toán" if chi_doc else (d.user_remark or d.title or ""),
 		"trang_thai": {0: "Nháp", 1: "Đã ghi sổ", 2: "Đã huỷ"}.get(d.docstatus, ""),
 		"nhap": 1 if d.docstatus == 0 else 0,
 		"tong": flt(d.total_debit),
@@ -441,7 +477,7 @@ def xem(ma):
 				"no": flt(x.debit_in_account_currency),
 				"co": flt(x.credit_in_account_currency),
 				"ben": x.party or "",
-				"dien_giai": x.user_remark or "",
+				"dien_giai": "" if chi_doc else (x.user_remark or ""),
 				"doi_duoc": 1 if (sua and dong_doi_duoc(x)) else 0,
 			}
 			for x in d.accounts
@@ -449,16 +485,16 @@ def xem(ma):
 		"ghi_duoc": 0 if o_cong_no else ghi,
 		"sua_duoc": sua,
 		"duyet_o_cong_no": o_cong_no,
-		"sao_ke": _sao_ke(d),
+		"sao_ke": _sao_ke(d, cong_ty=cong_ty, chi_doc=True) if chi_doc else _sao_ke(d),
 	}
 
 
-def _sao_ke(d):
+def _sao_ke(d, cong_ty=None, chi_doc=False):
 	"""v718: khoi "Sao ke ngan hang" cua man mot but toan. Loi doc khong lam hong ca man."""
 	try:
 		from vagabond import but_toan_sao_ke as bsk
 
-		return bsk.tinh(d)
+		return bsk.tinh(d, cong_ty=cong_ty, chi_doc=True) if chi_doc else bsk.tinh(d)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "but_toan: doc sao ke cua %s" % d.name)
 		return {"loi": 1, "phia": []}
@@ -635,3 +671,16 @@ def huy(ma, ly_do=None):
 		except Exception:
 			pass
 	return {"ok": 1, "loi_nhan": "Đã huỷ bút toán %s. Tờ vẫn nằm trong sổ ở trạng thái đã huỷ." % ma}
+
+
+def _cong_ty_doc():
+	if set(frappe.get_roles()) & QUYEN_XEM:
+		return None
+	from vagabond.ncc import _cong_ty_doc as cong_ty
+	return cong_ty()
+
+
+def _kiem_cua_doc_chung():
+	from vagabond.quyen_vao import duoc_vao
+	if all(duoc_vao(o) is False for o in ("BT", "SKCHO")):
+		frappe.throw("Bạn chưa được vào mục này.", frappe.PermissionError)

@@ -2,9 +2,9 @@
 
 ## Đã công bố
 
-44 ô mới, cộng 12 ô B2a thành 56 ô trong O_THU_DUOC:
+48 ô mới, cộng 12 ô B2a thành 60 ô trong O_THU_DUOC:
 BCSANG, BCHUB, BC:BC03, BC:BC04, BC:BC05, BC:BC08, BC:BC07,
-BGIA, TRUKHO, CP242, DSMETA, GVT, BGSI, TS, NCC, GHDSI, SODU, CN, CNPT, SOTANG, DUYETTANG, BNTM, NQ, DUCHI, APPTT, DSTTNB, HDMUA, DCM và 16 ô DM (DMSP, DMNSP, DMDVT, DMQD,
+BGIA, TRUKHO, CP242, DSMETA, GVT, BGSI, TS, NCC, GHDSI, SODU, CN, CNPT, SOTANG, DUYETTANG, BNTM, NQ, DUCHI, APPTT, DSTTNB, HDMUA, DCM, DSVN, HT, BT, SKCHO và 16 ô DM (DMSP, DMNSP, DMDVT, DMQD,
 DMKHO, DMBOM, DMNCC, DMNNCC, DMGIA, DMKH, DMNKH, DMPT, DMNH, DMTK,
 DMTHUE, DMTHUEM). Ảnh chụp cũ 12 ô vẫn chỉ tác động đúng 12 ô đó.
 
@@ -20,16 +20,11 @@ DMTHUE, DMTHUEM). Ảnh chụp cũ 12 ô vẫn chỉ tác động đúng 12 ô �
 - B3a đã lấy số mục từ phạm vi bản. Kịch bản ảnh chuyển số cố định sang
   đọc hằng thật; mẫu kiểm ảnh chụp cũ vẫn giữ 12.
 
-## Chưa hoàn tất, để ngoài (4 ô)
+## Bốn ô cuối đã công bố trong mã sản phẩm
 
-Đây là phần còn thiếu của lượt 2, không phải kết luận không thể tách được.
-Không đổi các đường sản phẩm này để tránh công bố cửa chưa đủ bằng chứng.
-
-| Ô | Cửa còn phải tách và kiểm |
-|---|---|
-| DSVN | doi_soat_vendor.chi_tiet được gọi sau ghi ở dòng 716, 1419, 1437; còn thư gốc và tệp cần ràng nguồn |
-| HT | hoan_tien.ds bù so_hddt; don_huy.ds_phieu bù diem_ban; tai_unc/tai_tep dùng chung nhiều ô |
-| BT, SKCHO | Bút toán, gắn sao kê và bộ chọn động scrKhopSepay dùng chung; chưa tách hồ sơ hẹp theo từng ô |
+DSVN, HT, BT và SKCHO đã có cửa đọc, phạm vi công ty, ca khung, ca bench
+và kiểm kê màn. Không còn ô để ngoài trong bốn ô được giao. Các mục kết quả
+cũ phía dưới là lịch sử; kết quả lượt cuối được ghi ở cuối tệp.
 
 ## Tệp và kiểm
 
@@ -388,3 +383,107 @@ cũng kiểm lùi qua Rà về danh sách. Thử bỏ hai lần truyền ngữ c
 bản app tạm bắt 2/2 lỗi (`mat-cua-pe.log`, `mat-cua-ra.log`); không sửa
 nguồn trên đĩa để thử. Kiểm kê thêm hai địa chỉ DSTTNB cũ vào `cua`, giữ
 `da_ra=true` cho cả năm màn; máy quét và ca thu mọi cửa đều đạt.
+
+
+## Bốn ô cuối: DSVN (28/12/2026)
+
+DSVN đã công bố trong mã sản phẩm. Danh sách, tổng, bill đối tác và hộp thư
+của người thêm ô giới hạn công ty mặc định; chi tiết kiểm công ty trước hồ sơ.
+Đường sau ghi gọi lõi riêng; khối đối soát ở đơn bán giữ cửa vai cũ.
+Thư gốc và tệp nhận mã nguồn, kiểm công ty và quan hệ trước metadata/bytes.
+Không mở nhận tệp, đối chiếu lại, chọn tiền, duyệt hay xác nhận; cờ thao tác
+vẫn từ vai cũ. Người thêm ô không nhận tài khoản và bản sửa của nguồn khác.
+Bốn ca khung và app thật đã đạt; đột biến bắt 3/3. Đã thêm bench dữ liệu giả,
+chưa chạy ERPNext. Màn mới: không. Không gọi mạng hoặc đổi phiên bản.
+
+
+HT đã công bố trong mã sản phẩm. Hồ sơ không có cột công ty nên cửa đọc
+kiểm mọi hoá đơn và phiếu thu/chi liên kết, ít nhất một chứng từ làm căn cứ.
+Hồ sơ thiếu căn cứ hoặc trộn công ty bị từ chối. Người thêm ô không ghi bù
+số hoá đơn, điểm bán và nội dung chuyển khoản; giá trị cần hiển thị tính ra
+mà không lưu. Tài khoản khách, thông tin sao kê và mã bảo mật hoá đơn được che.
+Lõi SePay và OnePay nhận phạm vi công ty, caller cũ không truyền tham số.
+Chi tiết HT và ảnh/tệp có cửa riêng theo phiếu; PHHUY, đơn bán và bộ chọn
+vẫn dùng cửa vai cũ. Cửa chung chỉ chặn khi mọi ô dùng đều bị thu tường minh.
+Bốn ca HT và app thật đạt; tổng đột biến DSVN/HT bắt 8/8. Bench đã thêm,
+chưa chạy ERPNext. Màn mới: không.
+
+
+BT đã công bố trong mã sản phẩm. Cửa danh sách và chi tiết riêng chỉ đọc
+công ty mặc định, giữ định khoản Nợ/Có và số tổng. Lõi sao kê nhận công ty,
+ẩn số tài khoản và mô tả chuyển tiền cho người thêm ô. Không mở lập, đổi
+tài khoản, gắn/gỡ sao kê, ghi sổ hay huỷ. Xem và bộ mẫu dùng chung với SKCHO
+vẫn đi cửa vai cũ; thu riêng BT không chặn màn kia. Hai ca khung BT và app
+thật đạt; tổng đột biến ba ô bắt 11/11. Bench đã thêm, chưa chạy ERPNext.
+
+
+## B2b.1b SKCHO: sao kê chưa có chứng từ
+
+- Cửa danh_sach và but_toan_cho cố định SKCHO. Lõi nhận cong_ty/chi_doc;
+  tập tài khoản công ty được lọc trước khi đọc sao kê và tính tổng. Bộ chọn
+  kiểm dòng còn trong tập đang chờ trước khi đọc hồ sơ; bút toán ứng viên,
+  liên kết và số nợ thẻ chỉ đọc cùng công ty.
+- Người thêm ô không thấy tài khoản hay nội dung ngân hàng có thể chứa số
+  tài khoản. Lập, gắn, bỏ gắn, duyệt và ghi sổ giữ vai thao tác cũ.
+- Lịch nền gọi tien_vao/tien_ra không tham số mới, giữ cách đọc cũ.
+  Thu SKCHO riêng không chặn bộ chọn BT và scrKhopSepay ở màn khác.
+- Hai ca khung so nền có dòng và truy vấn; một ca bench dữ liệu giả kiểm
+  đọc, từ chối ghi và số chứng từ/GL; bốn kiểu đột biến riêng SKCHO.
+- Màn mới: không. Chưa chạy bench ERPNext, chưa gọi mạng hay site.
+
+## Bàn giao bốn ô cuối ngày 28/12/2026
+
+DSVN, HT, BT và SKCHO đều đã công bố bằng mã sản phẩm trong `O_THU_DUOC`.
+Không còn ô nào của lượt này để ngoài. Kiểm kê `cua_doc_b2b1.json` đã cập
+nhật các cửa đọc, cửa tệp và `da_ra=true` cho cả bốn màn. Màn mới: không.
+Các con số kiểm dưới đây là kết quả cuối, thay cho số kiểm từng bước ở trên.
+
+Tệp sản phẩm đã sửa:
+
+- `quyen_vao_thuan.py`: thêm bốn mã ô.
+- `doi_soat_vendor.py`: cửa DSVN, lõi sau ghi, phạm vi nguồn/dòng/tổng,
+  thư gốc và tệp theo mã nguồn. Tệp cũ gắn với thư hoặc Communication phải
+  có quan hệ nguồn và cùng công ty. Tệp tải tay chưa gắn chứng từ phải
+  khớp URL đã lưu, người tải và trạng thái chưa gắn của File.
+- `hoan_tien.py`, `don_huy.py`, `ban_hang.py`: cửa HT, phạm vi chứng từ
+  và SePay/OnePay, không ghi bù cho người thêm ô, che tài khoản, cửa tệp
+  theo phiếu và giữ các cửa chung cho màn khác.
+- `but_toan.py`, `but_toan_sao_ke.py`, `doi_soat_sepay.py`,
+  `sao_ke_cho.py`: cửa BT/SKCHO, truyền công ty xuống lõi và bộ chọn,
+  che dữ liệu ngân hàng, giữ nguyên vai thao tác và đường gọi dùng chung.
+- `public/js/bep/11-khach-ca-hop-dong.js`, `21-ke-toan-khac.js`,
+  `52-doi-soat-vendor.js` và `public/js/app_bep.js` đã ghép lại: chặn đúng
+  ô, truyền ngữ cảnh HT/BT, dùng cửa tệp hẹp và cờ thao tác từ vai cũ.
+
+Kiểm đã thực hiện:
+
+- 16/16 ca khung mới đạt, gồm nền có dữ liệu, lỗi/truy vấn cũ, dấu đọc
+  lần đầu +1/lần sau +0, thu ô, thêm ô chỉ đọc, phạm vi công ty, tệp cũ,
+  không ghi bù, cửa ghi và màn dùng chung. Ca giao diện nạp mã app thật.
+  Mẫu nền giữ nguyên cây cú pháp của mã cũ, bỏ chú thích chứa ví dụ thật.
+- 16/16 đột biến bị bắt bằng `dot_bien_b2b1.py --bon-o`.
+- Lượt toàn bộ duy nhất `PYTHONPATH=/tmp/chanreq python3 -B
+  vagabond/khung/kiem_thu/chay.py`: 10.149 đạt, 26 hỏng trên 10.175 ca.
+  Đã sửa và chạy riêng đạt cả 22 ca hồi quy. Các bộ nạp một phần nay nạp
+  phần quyền thật; ca dò thân hàm trỏ tới lõi mới và giữ điều kiện bảo vệ.
+  Bốn ca còn lại là ba lỗi socket v948 và một lỗi Chromium v807 trong
+  hộp cát. Không chạy lại toàn bộ để tạo kết quả xanh giả định.
+- `kiem_diem_otp.py` sau sửa ca dò thân hàm chạy được 2.298/2.299 ca;
+  ca còn lại trỏ lời gọi Excel sang `_doc_ds` có đủ phạm vi, kiểm riêng
+  đã đạt. Chưa có một log toàn bộ OTP xanh trên bản cuối.
+- Kiểm kê cửa đọc, cú pháp, `git diff --check` đạt. Pyflakes không có
+  cảnh báo mới trong mã sản phẩm; import đăng ký ca mới ở `chay.py` theo
+  mẫu hiện có. Chốt chặn so HEAD chỉ còn C4 vì giữ APPVER 1161 theo lệnh.
+- Đã thêm bốn ca bench ERPNext với dữ liệu giả, kiểm đọc đúng công ty,
+  thao tác bị từ chối, số chứng từ/GL không đổi và không commit. Chưa chạy
+  bench, site, PDF/tệp thật hoặc trình duyệt thật. HT bench xử lý cột
+  `phieu_thu` chưa có ở site thử; phải kiểm lại trên schema ERPNext đã cài.
+
+Log cục bộ: `/private/tmp/vgb-bon-o/chay.log`, `otp-sua.log`,
+`dot-bien.log`, `pyflakes.log`, `chot.log`. Claude cần rà đặc biệt các
+quan hệ File cũ và schema HT trong bench trước khi kết luận chạy thật.
+
+HEAD và nền giữ nguyên `6d801217df8101e8118b7b2c6c80312b9cb4fb17` trên
+nhánh `codex/phan-quyen-b2b1b`; thay đổi còn trong cây làm việc để Claude
+rà và commit. Không commit, push, đổi nhánh, gọi mạng/site/GitHub, merge,
+deploy hay sửa APPVER, `patches.txt`, `_phien-ban.md`.

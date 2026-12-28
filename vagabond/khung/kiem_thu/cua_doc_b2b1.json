@@ -218,6 +218,7 @@
         "vagabond.but_toan.tim_ncc",
         "vagabond.but_toan.tim_tai_khoan",
         "vagabond.but_toan.xem",
+        "vagabond.but_toan.xem_bt",
         "vagabond.but_toan_sao_ke.bo_gan",
         "vagabond.but_toan_sao_ke.gan",
         "vagabond.but_toan_sao_ke.ung_vien",
@@ -230,7 +231,7 @@
           "api(o.api_doc || 'vagabond.doi_soat_sepay.ung_vien', Object.assign(o.api_doc ? {} : {loai:o.loai, ma_phieu:o.ma}, loc, o.tham_so_doc || {}))"
         ]
       ],
-      "da_ra": false
+      "da_ra": true
     },
     "scrSaoKeCho": {
       "api": [
@@ -243,6 +244,7 @@
         "vagabond.but_toan.tim_ncc",
         "vagabond.but_toan.tim_tai_khoan",
         "vagabond.but_toan.xem",
+        "vagabond.but_toan.xem_bt",
         "vagabond.but_toan_sao_ke.bo_gan",
         "vagabond.but_toan_sao_ke.gan",
         "vagabond.but_toan_sao_ke.ung_vien",
@@ -261,7 +263,7 @@
           "api(o.api_doc || 'vagabond.doi_soat_sepay.ung_vien', Object.assign(o.api_doc ? {} : {loai:o.loai, ma_phieu:o.ma}, loc, o.tham_so_doc || {}))"
         ]
       ],
-      "da_ra": false
+      "da_ra": true
     },
     "scrDoiChieuMua": {
       "api": [
@@ -754,6 +756,7 @@
         "vagabond.doi_soat_vendor.dung_ban_sua",
         "vagabond.doi_soat_vendor.duyet_nguon",
         "vagabond.doi_soat_vendor.tai_thu_goc",
+        "vagabond.doi_soat_vendor.tai_thu_nguon",
         "vagabond.doi_soat_vendor.tu_choi_nguon",
         "vagabond.doi_soat_vendor.ung_vien_tien_ve",
         "vagabond.doi_soat_vendor.xac_nhan_nguon",
@@ -790,6 +793,7 @@
         "vagabond.hang_tang.tu_choi",
         "vagabond.ho_so_bo_sung.nen_tep",
         "vagabond.hoan_tien.chi_tiet",
+        "vagabond.hoan_tien.chi_tiet_ht",
         "vagabond.hoan_tien.dinh_unc",
         "vagabond.hoan_tien.doi_soat",
         "vagabond.hoan_tien.ds",
@@ -802,6 +806,7 @@
         "vagabond.hoan_tien.hoan_thanh",
         "vagabond.hoan_tien.khop_tay",
         "vagabond.hoan_tien.sinh_lai",
+        "vagabond.hoan_tien.tai_tep_ht",
         "vagabond.hoan_tien.tai_unc",
         "vagabond.hoan_tien.tao",
         "vagabond.hoan_tien.tao_huy_nhap",
@@ -1152,6 +1157,561 @@
       ],
       "chua_ro": [],
       "da_ra": true
+    },
+    "scrDsvn": {
+      "api": [
+        "frappe.client.get",
+        "frappe.client.get_list",
+        "frappe.core.doctype.user.user.reset_password",
+        "login",
+        "upload_file",
+        "vagabond.api.tra_mst",
+        "vagabond.ban_hang.ai_lam_gi",
+        "vagabond.ban_hang.bang_doanh_so",
+        "vagabond.ban_hang.bien_ban_thay_the",
+        "vagabond.ban_hang.cau_hinh_ban_hang",
+        "vagabond.ban_hang.chot_doanh_so",
+        "vagabond.ban_hang.chot_mot_don",
+        "vagabond.ban_hang.dinh_bien_ban_thay_the",
+        "vagabond.ban_hang.doi_ngay_hoa_don",
+        "vagabond.ban_hang.dong_bo_doanh_so",
+        "vagabond.ban_hang.ds_don_trung",
+        "vagabond.ban_hang.ghi_hoa_don_thay_the",
+        "vagabond.ban_hang.go_bien_ban_thay_the",
+        "vagabond.ban_hang.go_don_trung",
+        "vagabond.ban_hang.go_hoa_don_thay_the",
+        "vagabond.ban_hang.luu_khach_no",
+        "vagabond.ban_hang.luu_thanh_toan",
+        "vagabond.ban_hang.luu_xhd",
+        "vagabond.ban_hang.otp_hien_tai",
+        "vagabond.ban_hang.pos_xoa",
+        "vagabond.ban_hang.tai_bien_ban_thay_the",
+        "vagabond.ban_hang.tao_don_tay",
+        "vagabond.ban_hang.tim_don",
+        "vagabond.ban_hang.xuat_hoa_don_dien_tu",
+        "vagabond.bo_sao_ke_luong.bo",
+        "vagabond.chi_the_khac.ghi_so_chi_the",
+        "vagabond.chi_the_khac.lap_chi_the",
+        "vagabond.chi_the_khac.quyet_trung_the",
+        "vagabond.chi_the_khac.soan_chi_the",
+        "vagabond.chi_the_khac.tim_tk_chi",
+        "vagabond.cong_no.tim_khach",
+        "vagabond.dang_nhap_nv.dang_nhap",
+        "vagabond.dang_nhap_nv.gui_ma",
+        "vagabond.diem_otp.tinh_trang",
+        "vagabond.doi_soat_sepay.ung_vien",
+        "vagabond.doi_soat_vendor.bill_doi_tac",
+        "vagabond.doi_soat_vendor.bo_chon_tien_ve",
+        "vagabond.doi_soat_vendor.chi_tiet",
+        "vagabond.doi_soat_vendor.chon_tien_ve",
+        "vagabond.doi_soat_vendor.cua_hoa_don",
+        "vagabond.doi_soat_vendor.doc_hop_thu_ngay",
+        "vagabond.doi_soat_vendor.doc_lai_tep",
+        "vagabond.doi_soat_vendor.doc_lai_thu",
+        "vagabond.doi_soat_vendor.doi_chieu_lai",
+        "vagabond.doi_soat_vendor.ds",
+        "vagabond.doi_soat_vendor.ds_thu",
+        "vagabond.doi_soat_vendor.dung_ban_sua",
+        "vagabond.doi_soat_vendor.duyet_nguon",
+        "vagabond.doi_soat_vendor.hop_thu",
+        "vagabond.doi_soat_vendor.nhan",
+        "vagabond.doi_soat_vendor.suc_khoe",
+        "vagabond.doi_soat_vendor.tai_len",
+        "vagabond.doi_soat_vendor.tai_thu_goc",
+        "vagabond.doi_soat_vendor.tai_thu_nguon",
+        "vagabond.doi_soat_vendor.thu_ket_noi",
+        "vagabond.doi_soat_vendor.tu_choi_nguon",
+        "vagabond.doi_soat_vendor.ung_vien_tien_ve",
+        "vagabond.doi_soat_vendor.xac_nhan_nguon",
+        "vagabond.doi_soat_vendor.xac_nhan_noi",
+        "vagabond.doi_soat_vendor.xem_truoc",
+        "vagabond.don_huy.dem_cho_hoan",
+        "vagabond.don_huy.dong_bo",
+        "vagabond.don_huy.ds",
+        "vagabond.don_huy.tao_hoan",
+        "vagabond.don_huy.xem_hoan",
+        "vagabond.don_huy.xuat_excel",
+        "vagabond.hang_tang.cai_dat",
+        "vagabond.hang_tang.goi_y",
+        "vagabond.hang_tang.luu_tang",
+        "vagabond.hang_tang.ql_trang_thai",
+        "vagabond.ho_so_bo_sung.nen_tep",
+        "vagabond.hoan_tien.chi_tiet",
+        "vagabond.hoan_tien.chi_tiet_ht",
+        "vagabond.hoan_tien.dinh_unc",
+        "vagabond.hoan_tien.doi_soat",
+        "vagabond.hoan_tien.ds",
+        "vagabond.hoan_tien.ds_ngan_hang",
+        "vagabond.hoan_tien.gan_gd_vao",
+        "vagabond.hoan_tien.ghi_hddt_thay_the",
+        "vagabond.hoan_tien.go_anh_bang_chung",
+        "vagabond.hoan_tien.go_hddt_thay_the",
+        "vagabond.hoan_tien.go_unc",
+        "vagabond.hoan_tien.hoan_thanh",
+        "vagabond.hoan_tien.khop_tay",
+        "vagabond.hoan_tien.sinh_lai",
+        "vagabond.hoan_tien.tai_tep_ht",
+        "vagabond.hoan_tien.tai_unc",
+        "vagabond.hoan_tien.tao",
+        "vagabond.hoan_tien.tao_huy_nhap",
+        "vagabond.hoan_tien.tao_tien_du",
+        "vagabond.hoan_tien.thong_tin_chuyen_khoan",
+        "vagabond.hoan_tien.tinh_trang",
+        "vagabond.hoan_tien.tu_choi",
+        "vagabond.hoan_tien.xem_huy_nhap",
+        "vagabond.hoan_tien.xem_tien_du",
+        "vagabond.hoan_tien.xuat_excel",
+        "vagabond.khach_hang.the_tren_don",
+        "vagabond.khung.cong_cu_ds.xuat_excel",
+        "vagabond.kpi.nguoi_dung",
+        "vagabond.ngan_hang.tim",
+        "vagabond.nguoi_ban.gan",
+        "vagabond.sepay.tim_gd_vao",
+        "vagabond.thanh_toan_nhieu.luu",
+        "vagabond.thanh_toan_nhieu.xem",
+        "vagabond.thu_tien.tom_tat",
+        "vagabond.tra_truoc_khach.ap_dung",
+        "vagabond.tra_truoc_khach.so_du",
+        "vagabond.tru_kho_bu.tru_bu_hd",
+        "vagabond.tru_kho_bu.tt_hoa_don",
+        "vgb_gd_sepay"
+      ],
+      "chua_ro": [
+        [
+          "huUpTep",
+          "fetch('/api/method/upload_file', {\n      method: 'POST', credentials: 'same-origin', cache: 'no-store',\n      headers: { 'X-Frappe-CSRF-Token': csrfTok() }, body: fd\n    })"
+        ],
+        [
+          "refreshCsrf",
+          "fetch(location.pathname + '?nc=' + (new Date()).getTime(), { credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'text/html' } })"
+        ],
+        [
+          "diemDonGan",
+          "api('vagabond.diem_otp.' + ham, than(them))"
+        ],
+        [
+          "scrKhopSepay",
+          "api(o.api_doc || 'vagabond.doi_soat_sepay.ung_vien', Object.assign(o.api_doc ? {} : {loai:o.loai, ma_phieu:o.ma}, loc, o.tham_so_doc || {}))"
+        ],
+        [
+          "lgPost",
+          "fetch(url, { method: 'POST', headers: hd, credentials: 'same-origin', body: JSON.stringify(body) })"
+        ]
+      ],
+      "da_ra": true
+    },
+    "scrDsvnCt": {
+      "api": [
+        "frappe.client.get",
+        "frappe.client.get_list",
+        "upload_file",
+        "vagabond.api.tra_mst",
+        "vagabond.ban_hang.ai_lam_gi",
+        "vagabond.ban_hang.bang_doanh_so",
+        "vagabond.ban_hang.bien_ban_thay_the",
+        "vagabond.ban_hang.cau_hinh_ban_hang",
+        "vagabond.ban_hang.chot_doanh_so",
+        "vagabond.ban_hang.chot_mot_don",
+        "vagabond.ban_hang.dinh_bien_ban_thay_the",
+        "vagabond.ban_hang.doi_ngay_hoa_don",
+        "vagabond.ban_hang.dong_bo_doanh_so",
+        "vagabond.ban_hang.ds_don_trung",
+        "vagabond.ban_hang.ghi_hoa_don_thay_the",
+        "vagabond.ban_hang.go_bien_ban_thay_the",
+        "vagabond.ban_hang.go_don_trung",
+        "vagabond.ban_hang.go_hoa_don_thay_the",
+        "vagabond.ban_hang.luu_khach_no",
+        "vagabond.ban_hang.luu_thanh_toan",
+        "vagabond.ban_hang.luu_xhd",
+        "vagabond.ban_hang.otp_hien_tai",
+        "vagabond.ban_hang.pos_xoa",
+        "vagabond.ban_hang.tai_bien_ban_thay_the",
+        "vagabond.ban_hang.tao_don_tay",
+        "vagabond.ban_hang.tim_don",
+        "vagabond.ban_hang.xuat_hoa_don_dien_tu",
+        "vagabond.bo_sao_ke_luong.bo",
+        "vagabond.chi_the_khac.ghi_so_chi_the",
+        "vagabond.chi_the_khac.lap_chi_the",
+        "vagabond.chi_the_khac.quyet_trung_the",
+        "vagabond.chi_the_khac.soan_chi_the",
+        "vagabond.chi_the_khac.tim_tk_chi",
+        "vagabond.cong_no.tim_khach",
+        "vagabond.diem_otp.tinh_trang",
+        "vagabond.doi_soat_sepay.ung_vien",
+        "vagabond.doi_soat_vendor.bo_chon_tien_ve",
+        "vagabond.doi_soat_vendor.chi_tiet",
+        "vagabond.doi_soat_vendor.chon_tien_ve",
+        "vagabond.doi_soat_vendor.cua_hoa_don",
+        "vagabond.doi_soat_vendor.doc_lai_tep",
+        "vagabond.doi_soat_vendor.doc_lai_thu",
+        "vagabond.doi_soat_vendor.doi_chieu_lai",
+        "vagabond.doi_soat_vendor.dung_ban_sua",
+        "vagabond.doi_soat_vendor.duyet_nguon",
+        "vagabond.doi_soat_vendor.tai_thu_goc",
+        "vagabond.doi_soat_vendor.tai_thu_nguon",
+        "vagabond.doi_soat_vendor.tu_choi_nguon",
+        "vagabond.doi_soat_vendor.ung_vien_tien_ve",
+        "vagabond.doi_soat_vendor.xac_nhan_nguon",
+        "vagabond.doi_soat_vendor.xac_nhan_noi",
+        "vagabond.don_huy.dem_cho_hoan",
+        "vagabond.don_huy.dong_bo",
+        "vagabond.don_huy.ds",
+        "vagabond.don_huy.tao_hoan",
+        "vagabond.don_huy.xem_hoan",
+        "vagabond.don_huy.xuat_excel",
+        "vagabond.hang_tang.cai_dat",
+        "vagabond.hang_tang.goi_y",
+        "vagabond.hang_tang.luu_tang",
+        "vagabond.hang_tang.ql_trang_thai",
+        "vagabond.ho_so_bo_sung.nen_tep",
+        "vagabond.hoan_tien.chi_tiet",
+        "vagabond.hoan_tien.chi_tiet_ht",
+        "vagabond.hoan_tien.dinh_unc",
+        "vagabond.hoan_tien.doi_soat",
+        "vagabond.hoan_tien.ds",
+        "vagabond.hoan_tien.ds_ngan_hang",
+        "vagabond.hoan_tien.gan_gd_vao",
+        "vagabond.hoan_tien.ghi_hddt_thay_the",
+        "vagabond.hoan_tien.go_anh_bang_chung",
+        "vagabond.hoan_tien.go_hddt_thay_the",
+        "vagabond.hoan_tien.go_unc",
+        "vagabond.hoan_tien.hoan_thanh",
+        "vagabond.hoan_tien.khop_tay",
+        "vagabond.hoan_tien.sinh_lai",
+        "vagabond.hoan_tien.tai_tep_ht",
+        "vagabond.hoan_tien.tai_unc",
+        "vagabond.hoan_tien.tao",
+        "vagabond.hoan_tien.tao_huy_nhap",
+        "vagabond.hoan_tien.tao_tien_du",
+        "vagabond.hoan_tien.thong_tin_chuyen_khoan",
+        "vagabond.hoan_tien.tinh_trang",
+        "vagabond.hoan_tien.tu_choi",
+        "vagabond.hoan_tien.xem_huy_nhap",
+        "vagabond.hoan_tien.xem_tien_du",
+        "vagabond.hoan_tien.xuat_excel",
+        "vagabond.khach_hang.the_tren_don",
+        "vagabond.kpi.nguoi_dung",
+        "vagabond.ngan_hang.tim",
+        "vagabond.nguoi_ban.gan",
+        "vagabond.sepay.tim_gd_vao",
+        "vagabond.thanh_toan_nhieu.luu",
+        "vagabond.thanh_toan_nhieu.xem",
+        "vagabond.thu_tien.tom_tat",
+        "vagabond.tra_truoc_khach.ap_dung",
+        "vagabond.tra_truoc_khach.so_du",
+        "vagabond.tru_kho_bu.tru_bu_hd",
+        "vagabond.tru_kho_bu.tt_hoa_don",
+        "vgb_gd_sepay"
+      ],
+      "chua_ro": [
+        [
+          "huUpTep",
+          "fetch('/api/method/upload_file', {\n      method: 'POST', credentials: 'same-origin', cache: 'no-store',\n      headers: { 'X-Frappe-CSRF-Token': csrfTok() }, body: fd\n    })"
+        ],
+        [
+          "refreshCsrf",
+          "fetch(location.pathname + '?nc=' + (new Date()).getTime(), { credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'text/html' } })"
+        ],
+        [
+          "diemDonGan",
+          "api('vagabond.diem_otp.' + ham, than(them))"
+        ],
+        [
+          "scrKhopSepay",
+          "api(o.api_doc || 'vagabond.doi_soat_sepay.ung_vien', Object.assign(o.api_doc ? {} : {loai:o.loai, ma_phieu:o.ma}, loc, o.tham_so_doc || {}))"
+        ]
+      ],
+      "da_ra": true
+    },
+    "scrDsvnBill": {
+      "api": [
+        "frappe.client.get",
+        "frappe.client.get_list",
+        "frappe.core.doctype.user.user.reset_password",
+        "login",
+        "upload_file",
+        "vagabond.api.tra_mst",
+        "vagabond.ban_hang.ai_lam_gi",
+        "vagabond.ban_hang.bang_doanh_so",
+        "vagabond.ban_hang.bien_ban_thay_the",
+        "vagabond.ban_hang.cau_hinh_ban_hang",
+        "vagabond.ban_hang.chot_doanh_so",
+        "vagabond.ban_hang.chot_mot_don",
+        "vagabond.ban_hang.dinh_bien_ban_thay_the",
+        "vagabond.ban_hang.doi_ngay_hoa_don",
+        "vagabond.ban_hang.dong_bo_doanh_so",
+        "vagabond.ban_hang.ds_don_trung",
+        "vagabond.ban_hang.ghi_hoa_don_thay_the",
+        "vagabond.ban_hang.go_bien_ban_thay_the",
+        "vagabond.ban_hang.go_don_trung",
+        "vagabond.ban_hang.go_hoa_don_thay_the",
+        "vagabond.ban_hang.luu_khach_no",
+        "vagabond.ban_hang.luu_thanh_toan",
+        "vagabond.ban_hang.luu_xhd",
+        "vagabond.ban_hang.otp_hien_tai",
+        "vagabond.ban_hang.pos_xoa",
+        "vagabond.ban_hang.tai_bien_ban_thay_the",
+        "vagabond.ban_hang.tao_don_tay",
+        "vagabond.ban_hang.tim_don",
+        "vagabond.ban_hang.xuat_hoa_don_dien_tu",
+        "vagabond.bo_sao_ke_luong.bo",
+        "vagabond.chi_the_khac.ghi_so_chi_the",
+        "vagabond.chi_the_khac.lap_chi_the",
+        "vagabond.chi_the_khac.quyet_trung_the",
+        "vagabond.chi_the_khac.soan_chi_the",
+        "vagabond.chi_the_khac.tim_tk_chi",
+        "vagabond.cong_no.tim_khach",
+        "vagabond.dang_nhap_nv.dang_nhap",
+        "vagabond.dang_nhap_nv.gui_ma",
+        "vagabond.diem_otp.tinh_trang",
+        "vagabond.doi_soat_sepay.ung_vien",
+        "vagabond.doi_soat_vendor.bill_doi_tac",
+        "vagabond.doi_soat_vendor.bo_chon_tien_ve",
+        "vagabond.doi_soat_vendor.chi_tiet",
+        "vagabond.doi_soat_vendor.chon_tien_ve",
+        "vagabond.doi_soat_vendor.cua_hoa_don",
+        "vagabond.doi_soat_vendor.doc_lai_tep",
+        "vagabond.doi_soat_vendor.doc_lai_thu",
+        "vagabond.doi_soat_vendor.doi_chieu_lai",
+        "vagabond.doi_soat_vendor.dung_ban_sua",
+        "vagabond.doi_soat_vendor.duyet_nguon",
+        "vagabond.doi_soat_vendor.tai_thu_goc",
+        "vagabond.doi_soat_vendor.tai_thu_nguon",
+        "vagabond.doi_soat_vendor.tu_choi_nguon",
+        "vagabond.doi_soat_vendor.ung_vien_tien_ve",
+        "vagabond.doi_soat_vendor.xac_nhan_nguon",
+        "vagabond.doi_soat_vendor.xac_nhan_noi",
+        "vagabond.don_huy.dem_cho_hoan",
+        "vagabond.don_huy.dong_bo",
+        "vagabond.don_huy.ds",
+        "vagabond.don_huy.tao_hoan",
+        "vagabond.don_huy.xem_hoan",
+        "vagabond.don_huy.xuat_excel",
+        "vagabond.hang_tang.cai_dat",
+        "vagabond.hang_tang.goi_y",
+        "vagabond.hang_tang.luu_tang",
+        "vagabond.hang_tang.ql_trang_thai",
+        "vagabond.ho_so_bo_sung.nen_tep",
+        "vagabond.hoan_tien.chi_tiet",
+        "vagabond.hoan_tien.chi_tiet_ht",
+        "vagabond.hoan_tien.dinh_unc",
+        "vagabond.hoan_tien.doi_soat",
+        "vagabond.hoan_tien.ds",
+        "vagabond.hoan_tien.ds_ngan_hang",
+        "vagabond.hoan_tien.gan_gd_vao",
+        "vagabond.hoan_tien.ghi_hddt_thay_the",
+        "vagabond.hoan_tien.go_anh_bang_chung",
+        "vagabond.hoan_tien.go_hddt_thay_the",
+        "vagabond.hoan_tien.go_unc",
+        "vagabond.hoan_tien.hoan_thanh",
+        "vagabond.hoan_tien.khop_tay",
+        "vagabond.hoan_tien.sinh_lai",
+        "vagabond.hoan_tien.tai_tep_ht",
+        "vagabond.hoan_tien.tai_unc",
+        "vagabond.hoan_tien.tao",
+        "vagabond.hoan_tien.tao_huy_nhap",
+        "vagabond.hoan_tien.tao_tien_du",
+        "vagabond.hoan_tien.thong_tin_chuyen_khoan",
+        "vagabond.hoan_tien.tinh_trang",
+        "vagabond.hoan_tien.tu_choi",
+        "vagabond.hoan_tien.xem_huy_nhap",
+        "vagabond.hoan_tien.xem_tien_du",
+        "vagabond.hoan_tien.xuat_excel",
+        "vagabond.khach_hang.the_tren_don",
+        "vagabond.khung.cong_cu_ds.xuat_excel",
+        "vagabond.kpi.nguoi_dung",
+        "vagabond.ngan_hang.tim",
+        "vagabond.nguoi_ban.gan",
+        "vagabond.sepay.tim_gd_vao",
+        "vagabond.thanh_toan_nhieu.luu",
+        "vagabond.thanh_toan_nhieu.xem",
+        "vagabond.thu_tien.tom_tat",
+        "vagabond.tra_truoc_khach.ap_dung",
+        "vagabond.tra_truoc_khach.so_du",
+        "vagabond.tru_kho_bu.tru_bu_hd",
+        "vagabond.tru_kho_bu.tt_hoa_don",
+        "vgb_gd_sepay"
+      ],
+      "chua_ro": [
+        [
+          "huUpTep",
+          "fetch('/api/method/upload_file', {\n      method: 'POST', credentials: 'same-origin', cache: 'no-store',\n      headers: { 'X-Frappe-CSRF-Token': csrfTok() }, body: fd\n    })"
+        ],
+        [
+          "refreshCsrf",
+          "fetch(location.pathname + '?nc=' + (new Date()).getTime(), { credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'text/html' } })"
+        ],
+        [
+          "diemDonGan",
+          "api('vagabond.diem_otp.' + ham, than(them))"
+        ],
+        [
+          "scrKhopSepay",
+          "api(o.api_doc || 'vagabond.doi_soat_sepay.ung_vien', Object.assign(o.api_doc ? {} : {loai:o.loai, ma_phieu:o.ma}, loc, o.tham_so_doc || {}))"
+        ],
+        [
+          "lgPost",
+          "fetch(url, { method: 'POST', headers: hd, credentials: 'same-origin', body: JSON.stringify(body) })"
+        ]
+      ],
+      "da_ra": true
+    },
+    "scrDsvnThu": {
+      "api": [
+        "frappe.client.get",
+        "frappe.client.get_list",
+        "upload_file",
+        "vagabond.api.tra_mst",
+        "vagabond.ban_hang.ai_lam_gi",
+        "vagabond.ban_hang.bang_doanh_so",
+        "vagabond.ban_hang.bien_ban_thay_the",
+        "vagabond.ban_hang.cau_hinh_ban_hang",
+        "vagabond.ban_hang.chot_doanh_so",
+        "vagabond.ban_hang.chot_mot_don",
+        "vagabond.ban_hang.dinh_bien_ban_thay_the",
+        "vagabond.ban_hang.doi_ngay_hoa_don",
+        "vagabond.ban_hang.dong_bo_doanh_so",
+        "vagabond.ban_hang.ds_don_trung",
+        "vagabond.ban_hang.ghi_hoa_don_thay_the",
+        "vagabond.ban_hang.go_bien_ban_thay_the",
+        "vagabond.ban_hang.go_don_trung",
+        "vagabond.ban_hang.go_hoa_don_thay_the",
+        "vagabond.ban_hang.luu_khach_no",
+        "vagabond.ban_hang.luu_thanh_toan",
+        "vagabond.ban_hang.luu_xhd",
+        "vagabond.ban_hang.otp_hien_tai",
+        "vagabond.ban_hang.pos_xoa",
+        "vagabond.ban_hang.tai_bien_ban_thay_the",
+        "vagabond.ban_hang.tao_don_tay",
+        "vagabond.ban_hang.tim_don",
+        "vagabond.ban_hang.xuat_hoa_don_dien_tu",
+        "vagabond.bo_sao_ke_luong.bo",
+        "vagabond.chi_the_khac.ghi_so_chi_the",
+        "vagabond.chi_the_khac.lap_chi_the",
+        "vagabond.chi_the_khac.quyet_trung_the",
+        "vagabond.chi_the_khac.soan_chi_the",
+        "vagabond.chi_the_khac.tim_tk_chi",
+        "vagabond.cong_no.tim_khach",
+        "vagabond.diem_otp.tinh_trang",
+        "vagabond.doi_soat_sepay.ung_vien",
+        "vagabond.doi_soat_vendor.bo_chon_tien_ve",
+        "vagabond.doi_soat_vendor.chi_tiet",
+        "vagabond.doi_soat_vendor.chon_tien_ve",
+        "vagabond.doi_soat_vendor.cua_hoa_don",
+        "vagabond.doi_soat_vendor.doc_lai_tep",
+        "vagabond.doi_soat_vendor.doc_lai_thu",
+        "vagabond.doi_soat_vendor.doi_chieu_lai",
+        "vagabond.doi_soat_vendor.ds_thu",
+        "vagabond.doi_soat_vendor.dung_ban_sua",
+        "vagabond.doi_soat_vendor.duyet_nguon",
+        "vagabond.doi_soat_vendor.hop_thu",
+        "vagabond.doi_soat_vendor.tai_thu_goc",
+        "vagabond.doi_soat_vendor.tai_thu_nguon",
+        "vagabond.doi_soat_vendor.tu_choi_nguon",
+        "vagabond.doi_soat_vendor.ung_vien_tien_ve",
+        "vagabond.doi_soat_vendor.xac_nhan_nguon",
+        "vagabond.doi_soat_vendor.xac_nhan_noi",
+        "vagabond.don_huy.dem_cho_hoan",
+        "vagabond.don_huy.dong_bo",
+        "vagabond.don_huy.ds",
+        "vagabond.don_huy.tao_hoan",
+        "vagabond.don_huy.xem_hoan",
+        "vagabond.don_huy.xuat_excel",
+        "vagabond.hang_tang.cai_dat",
+        "vagabond.hang_tang.goi_y",
+        "vagabond.hang_tang.luu_tang",
+        "vagabond.hang_tang.ql_trang_thai",
+        "vagabond.ho_so_bo_sung.nen_tep",
+        "vagabond.hoan_tien.chi_tiet",
+        "vagabond.hoan_tien.chi_tiet_ht",
+        "vagabond.hoan_tien.dinh_unc",
+        "vagabond.hoan_tien.doi_soat",
+        "vagabond.hoan_tien.ds",
+        "vagabond.hoan_tien.ds_ngan_hang",
+        "vagabond.hoan_tien.gan_gd_vao",
+        "vagabond.hoan_tien.ghi_hddt_thay_the",
+        "vagabond.hoan_tien.go_anh_bang_chung",
+        "vagabond.hoan_tien.go_hddt_thay_the",
+        "vagabond.hoan_tien.go_unc",
+        "vagabond.hoan_tien.hoan_thanh",
+        "vagabond.hoan_tien.khop_tay",
+        "vagabond.hoan_tien.sinh_lai",
+        "vagabond.hoan_tien.tai_tep_ht",
+        "vagabond.hoan_tien.tai_unc",
+        "vagabond.hoan_tien.tao",
+        "vagabond.hoan_tien.tao_huy_nhap",
+        "vagabond.hoan_tien.tao_tien_du",
+        "vagabond.hoan_tien.thong_tin_chuyen_khoan",
+        "vagabond.hoan_tien.tinh_trang",
+        "vagabond.hoan_tien.tu_choi",
+        "vagabond.hoan_tien.xem_huy_nhap",
+        "vagabond.hoan_tien.xem_tien_du",
+        "vagabond.hoan_tien.xuat_excel",
+        "vagabond.khach_hang.the_tren_don",
+        "vagabond.kpi.nguoi_dung",
+        "vagabond.ngan_hang.tim",
+        "vagabond.nguoi_ban.gan",
+        "vagabond.sepay.tim_gd_vao",
+        "vagabond.thanh_toan_nhieu.luu",
+        "vagabond.thanh_toan_nhieu.xem",
+        "vagabond.thu_tien.tom_tat",
+        "vagabond.tra_truoc_khach.ap_dung",
+        "vagabond.tra_truoc_khach.so_du",
+        "vagabond.tru_kho_bu.tru_bu_hd",
+        "vagabond.tru_kho_bu.tt_hoa_don",
+        "vgb_gd_sepay"
+      ],
+      "chua_ro": [
+        [
+          "huUpTep",
+          "fetch('/api/method/upload_file', {\n      method: 'POST', credentials: 'same-origin', cache: 'no-store',\n      headers: { 'X-Frappe-CSRF-Token': csrfTok() }, body: fd\n    })"
+        ],
+        [
+          "refreshCsrf",
+          "fetch(location.pathname + '?nc=' + (new Date()).getTime(), { credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'text/html' } })"
+        ],
+        [
+          "diemDonGan",
+          "api('vagabond.diem_otp.' + ham, than(them))"
+        ],
+        [
+          "scrKhopSepay",
+          "api(o.api_doc || 'vagabond.doi_soat_sepay.ung_vien', Object.assign(o.api_doc ? {} : {loai:o.loai, ma_phieu:o.ma}, loc, o.tham_so_doc || {}))"
+        ]
+      ],
+      "da_ra": true
+    },
+    "scrHoanTien": {
+      "api": [
+        "vagabond.bo_sao_ke_luong.bo",
+        "vagabond.doi_soat_sepay.ung_vien",
+        "vagabond.hoan_tien.chi_tiet",
+        "vagabond.hoan_tien.chi_tiet_ht",
+        "vagabond.hoan_tien.dinh_unc",
+        "vagabond.hoan_tien.doi_soat",
+        "vagabond.hoan_tien.ds",
+        "vagabond.hoan_tien.gan_gd_vao",
+        "vagabond.hoan_tien.ghi_hddt_thay_the",
+        "vagabond.hoan_tien.go_anh_bang_chung",
+        "vagabond.hoan_tien.go_hddt_thay_the",
+        "vagabond.hoan_tien.go_unc",
+        "vagabond.hoan_tien.hoan_thanh",
+        "vagabond.hoan_tien.khop_tay",
+        "vagabond.hoan_tien.sinh_lai",
+        "vagabond.hoan_tien.tai_tep_ht",
+        "vagabond.hoan_tien.tai_unc",
+        "vagabond.hoan_tien.thong_tin_chuyen_khoan",
+        "vagabond.hoan_tien.tu_choi",
+        "vagabond.hoan_tien.xuat_excel",
+        "vagabond.sepay.tim_gd_vao"
+      ],
+      "chua_ro": [
+        [
+          "scrKhopSepay",
+          "api(o.api_doc || 'vagabond.doi_soat_sepay.ung_vien', Object.assign(o.api_doc ? {} : {loai:o.loai, ma_phieu:o.ma}, loc, o.tham_so_doc || {}))"
+        ]
+      ],
+      "da_ra": true
     }
   },
   "api": {
@@ -1221,52 +1781,53 @@
       "ly_do": "Thao tác lập, sửa, duyệt, đối soát, gửi, tải vào hoặc gỡ dữ liệu; giữ nguyên cửa thao tác cũ. Không cấp từ quyền đọc ô, không tự gọi khi mở màn chỉ đọc."
     },
     "vagabond.but_toan.danh_sach": {
-      "loai": "chua_thu",
-      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa BT cố định; chỉ đọc đúng công ty, che tài khoản ngân hàng, cờ lập và ghi sổ giữ vai cũ."
     },
     "vagabond.but_toan.danh_sach_mau": {
-      "loai": "chua_thu",
-      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+      "loai": "dung_chung",
+      "ly_do": "BT và SKCHO cùng dùng. Chỉ chặn khi cả hai ô đều bị thu tường minh, sau đó kiểm vai cũ; người thêm ô không được vào bộ chọn ghi."
     },
     "vagabond.but_toan.doi_tai_khoan": {
-      "loai": "chua_thu",
-      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+      "loai": "ghi",
+      "ly_do": "Thao tác trên chứng từ giữ kiểm vai cũ tại máy chủ; quyền đọc ô không cấp lập, duyệt, gắn, bỏ gắn hay ghi sổ."
     },
     "vagabond.but_toan.ghi_so": {
-      "loai": "chua_thu",
-      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+      "loai": "ghi",
+      "ly_do": "Thao tác trên chứng từ giữ kiểm vai cũ tại máy chủ; quyền đọc ô không cấp lập, duyệt, gắn, bỏ gắn hay ghi sổ."
     },
     "vagabond.but_toan.huy": {
-      "loai": "chua_thu",
-      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+      "loai": "ghi",
+      "ly_do": "Thao tác trên chứng từ giữ kiểm vai cũ tại máy chủ; quyền đọc ô không cấp lập, duyệt, gắn, bỏ gắn hay ghi sổ."
     },
     "vagabond.but_toan.tao": {
-      "loai": "chua_thu",
-      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+      "loai": "ghi",
+      "ly_do": "Thao tác trên chứng từ giữ kiểm vai cũ tại máy chủ; quyền đọc ô không cấp lập, duyệt, gắn, bỏ gắn hay ghi sổ."
     },
     "vagabond.but_toan.tim_ncc": {
-      "loai": "chua_thu",
-      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+      "loai": "dung_chung",
+      "ly_do": "Bộ chọn chuẩn bị thao tác giữ quyền vai cũ; dùng ở màn khác, thu một ô không chặn bộ chọn chung."
     },
     "vagabond.but_toan.tim_tai_khoan": {
-      "loai": "chua_thu",
-      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+      "loai": "dung_chung",
+      "ly_do": "Bộ chọn chuẩn bị thao tác giữ quyền vai cũ; dùng ở màn khác, thu một ô không chặn bộ chọn chung."
     },
     "vagabond.but_toan.xem": {
-      "loai": "chua_thu",
-      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+      "loai": "dung_chung",
+      "ly_do": "BT và SKCHO cùng dùng. Chỉ chặn khi cả hai ô đều bị thu tường minh, sau đó kiểm vai cũ; người thêm ô không được vào bộ chọn ghi."
     },
     "vagabond.but_toan_sao_ke.bo_gan": {
-      "loai": "chua_thu",
-      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+      "loai": "ghi",
+      "ly_do": "Thao tác trên chứng từ giữ kiểm vai cũ tại máy chủ; quyền đọc ô không cấp lập, duyệt, gắn, bỏ gắn hay ghi sổ."
     },
     "vagabond.but_toan_sao_ke.gan": {
-      "loai": "chua_thu",
-      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+      "loai": "ghi",
+      "ly_do": "Thao tác trên chứng từ giữ kiểm vai cũ tại máy chủ; quyền đọc ô không cấp lập, duyệt, gắn, bỏ gắn hay ghi sổ."
     },
     "vagabond.but_toan_sao_ke.ung_vien": {
-      "loai": "chua_thu",
-      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+      "loai": "dung_chung",
+      "ly_do": "BT và SKCHO cùng dùng. Chỉ chặn khi cả hai ô đều bị thu tường minh, sau đó kiểm vai cũ; người thêm ô không được vào bộ chọn ghi."
     },
     "vagabond.chi_phi_242.bo_nhap_thang": {
       "loai": "thao_tac",
@@ -1747,28 +2308,30 @@
       "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
     },
     "vagabond.sao_ke_cho.but_toan_cho": {
-      "loai": "chua_thu",
-      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa SKCHO cố định; thêm ô chỉ đọc đúng công ty và dòng đang chờ, quyền lập/gắn/ghi sổ theo vai cũ."
     },
     "vagabond.sao_ke_cho.danh_sach": {
-      "loai": "chua_thu",
-      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa SKCHO cố định; thêm ô chỉ đọc đúng công ty và dòng đang chờ, quyền lập/gắn/ghi sổ theo vai cũ."
     },
     "vagabond.sao_ke_duyet.duyet_doi_tac": {
-      "loai": "chua_thu",
-      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+      "loai": "ghi",
+      "ly_do": "Thao tác trên chứng từ giữ kiểm vai cũ tại máy chủ; quyền đọc ô không cấp lập, duyệt, gắn, bỏ gắn hay ghi sổ."
     },
     "vagabond.sao_ke_duyet.duyet_loat": {
-      "loai": "chua_thu",
-      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+      "loai": "ghi",
+      "ly_do": "Thao tác trên chứng từ giữ kiểm vai cũ tại máy chủ; quyền đọc ô không cấp lập, duyệt, gắn, bỏ gắn hay ghi sổ."
     },
     "vagabond.sao_ke_duyet.ghi_tra_truoc": {
-      "loai": "chua_thu",
-      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+      "loai": "ghi",
+      "ly_do": "Thao tác trên chứng từ giữ kiểm vai cũ tại máy chủ; quyền đọc ô không cấp lập, duyệt, gắn, bỏ gắn hay ghi sổ."
     },
     "vagabond.sao_ke_duyet.goi_y_tra_truoc": {
-      "loai": "chua_thu",
-      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+      "loai": "dung_chung",
+      "ly_do": "Bộ chọn chuẩn bị thao tác giữ quyền vai cũ; dùng ở màn khác, thu một ô không chặn bộ chọn chung."
     },
     "vagabond.sua_ma_hoa_don.lua_chon": {
       "loai": "dung_chung",
@@ -2472,8 +3035,9 @@
       "ly_do": "Cửa thao tác hoặc bộ chọn phục vụ thao tác, giữ quyền vai cũ; người chỉ thêm ô không được mở thao tác."
     },
     "vagabond.doi_soat_vendor.chi_tiet": {
-      "loai": "giu_cu",
-      "ly_do": "Cửa thao tác hoặc bộ chọn phục vụ thao tác, giữ quyền vai cũ; người chỉ thêm ô không được mở thao tác."
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa DSVN cố định; vai thao tác và bộ chọn ghi giữ quyền cũ, người thêm chỉ đọc đúng nguồn và công ty."
     },
     "vagabond.doi_soat_vendor.chon_tien_ve": {
       "loai": "giu_cu",
@@ -2504,16 +3068,18 @@
       "ly_do": "Cửa thao tác hoặc bộ chọn phục vụ thao tác, giữ quyền vai cũ; người chỉ thêm ô không được mở thao tác."
     },
     "vagabond.doi_soat_vendor.tai_thu_goc": {
-      "loai": "giu_cu",
-      "ly_do": "Cửa thao tác hoặc bộ chọn phục vụ thao tác, giữ quyền vai cũ; người chỉ thêm ô không được mở thao tác."
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa DSVN cố định; vai thao tác và bộ chọn ghi giữ quyền cũ, người thêm chỉ đọc đúng nguồn và công ty."
     },
     "vagabond.doi_soat_vendor.tu_choi_nguon": {
       "loai": "giu_cu",
       "ly_do": "Cửa thao tác hoặc bộ chọn phục vụ thao tác, giữ quyền vai cũ; người chỉ thêm ô không được mở thao tác."
     },
     "vagabond.doi_soat_vendor.ung_vien_tien_ve": {
-      "loai": "giu_cu",
-      "ly_do": "Cửa thao tác hoặc bộ chọn phục vụ thao tác, giữ quyền vai cũ; người chỉ thêm ô không được mở thao tác."
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa DSVN cố định; vai thao tác và bộ chọn ghi giữ quyền cũ, người thêm chỉ đọc đúng nguồn và công ty."
     },
     "vagabond.doi_soat_vendor.xac_nhan_nguon": {
       "loai": "giu_cu",
@@ -2650,8 +3216,8 @@
       "ly_do": "Cửa thao tác hoặc bộ chọn phục vụ thao tác, giữ quyền vai cũ; người chỉ thêm ô không được mở thao tác."
     },
     "vagabond.hoan_tien.chi_tiet": {
-      "loai": "giu_cu",
-      "ly_do": "Cửa thao tác hoặc bộ chọn phục vụ thao tác, giữ quyền vai cũ; người chỉ thêm ô không được mở thao tác."
+      "loai": "dung_chung",
+      "ly_do": "Đơn bán và PHHUY cùng dùng; chỉ chặn khi mọi ô dùng đều bị thu tường minh, sau đó vẫn kiểm vai cũ."
     },
     "vagabond.hoan_tien.dinh_unc": {
       "loai": "giu_cu",
@@ -2662,8 +3228,9 @@
       "ly_do": "Cửa thao tác hoặc bộ chọn phục vụ thao tác, giữ quyền vai cũ; người chỉ thêm ô không được mở thao tác."
     },
     "vagabond.hoan_tien.ds": {
-      "loai": "giu_cu",
-      "ly_do": "Cửa thao tác hoặc bộ chọn phục vụ thao tác, giữ quyền vai cũ; người chỉ thêm ô không được mở thao tác."
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa HT cố định; người thêm ô đọc phiếu cùng công ty qua chứng từ liên kết, không ghi bù hay mở quyền thao tác."
     },
     "vagabond.hoan_tien.ds_ngan_hang": {
       "loai": "giu_cu",
@@ -2702,8 +3269,8 @@
       "ly_do": "Cửa thao tác hoặc bộ chọn phục vụ thao tác, giữ quyền vai cũ; người chỉ thêm ô không được mở thao tác."
     },
     "vagabond.hoan_tien.tai_unc": {
-      "loai": "giu_cu",
-      "ly_do": "Cửa thao tác hoặc bộ chọn phục vụ thao tác, giữ quyền vai cũ; người chỉ thêm ô không được mở thao tác."
+      "loai": "dung_chung",
+      "ly_do": "Đơn bán và PHHUY cùng dùng; chỉ chặn khi mọi ô dùng đều bị thu tường minh, sau đó vẫn kiểm vai cũ."
     },
     "vagabond.hoan_tien.tao": {
       "loai": "giu_cu",
@@ -2718,8 +3285,8 @@
       "ly_do": "Cửa thao tác hoặc bộ chọn phục vụ thao tác, giữ quyền vai cũ; người chỉ thêm ô không được mở thao tác."
     },
     "vagabond.hoan_tien.thong_tin_chuyen_khoan": {
-      "loai": "giu_cu",
-      "ly_do": "Cửa thao tác hoặc bộ chọn phục vụ thao tác, giữ quyền vai cũ; người chỉ thêm ô không được mở thao tác."
+      "loai": "dung_chung",
+      "ly_do": "Đơn bán và PHHUY cùng dùng; chỉ chặn khi mọi ô dùng đều bị thu tường minh, sau đó vẫn kiểm vai cũ."
     },
     "vagabond.hoan_tien.tinh_trang": {
       "loai": "giu_cu",
@@ -2738,8 +3305,9 @@
       "ly_do": "Cửa thao tác hoặc bộ chọn phục vụ thao tác, giữ quyền vai cũ; người chỉ thêm ô không được mở thao tác."
     },
     "vagabond.hoan_tien.xuat_excel": {
-      "loai": "giu_cu",
-      "ly_do": "Cửa thao tác hoặc bộ chọn phục vụ thao tác, giữ quyền vai cũ; người chỉ thêm ô không được mở thao tác."
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa HT cố định; người thêm ô đọc phiếu cùng công ty qua chứng từ liên kết, không ghi bù hay mở quyền thao tác."
     },
     "vagabond.in_ngam.chung_thu": {
       "loai": "giu_cu",
@@ -3382,6 +3950,100 @@
       "o": "DSTTNB",
       "ham_gac": "kiem_doc_o",
       "ly_do": "Địa chỉ cũ không còn caller màn nhưng vẫn gác DSTTNB trước dữ liệu, rồi giữ vai cũ. Người thêm ô chỉ đọc qua DTO hẹp có hậu tố _dsttnb."
+    },
+    "vagabond.doi_soat_vendor.ds": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa DSVN cố định; vai thao tác và bộ chọn ghi giữ quyền cũ, người thêm chỉ đọc đúng nguồn và công ty."
+    },
+    "vagabond.doi_soat_vendor.bill_doi_tac": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa DSVN cố định; vai thao tác và bộ chọn ghi giữ quyền cũ, người thêm chỉ đọc đúng nguồn và công ty."
+    },
+    "vagabond.doi_soat_vendor.suc_khoe": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa DSVN cố định; vai thao tác và bộ chọn ghi giữ quyền cũ, người thêm chỉ đọc đúng nguồn và công ty."
+    },
+    "vagabond.doi_soat_vendor.hop_thu": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa DSVN cố định; vai thao tác và bộ chọn ghi giữ quyền cũ, người thêm chỉ đọc đúng nguồn và công ty."
+    },
+    "vagabond.doi_soat_vendor.ds_thu": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa DSVN cố định; vai thao tác và bộ chọn ghi giữ quyền cũ, người thêm chỉ đọc đúng nguồn và công ty."
+    },
+    "vagabond.doi_soat_vendor.tai_thu_nguon": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa DSVN cố định; vai thao tác và bộ chọn ghi giữ quyền cũ, người thêm chỉ đọc đúng nguồn và công ty."
+    },
+    "vagabond.doi_soat_vendor.tai_tep_nguon": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa DSVN cố định; vai thao tác và bộ chọn ghi giữ quyền cũ, người thêm chỉ đọc đúng nguồn và công ty."
+    },
+    "vagabond.doi_soat_vendor.xem_truoc": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa DSVN cố định; vai thao tác và bộ chọn ghi giữ quyền cũ, người thêm chỉ đọc đúng nguồn và công ty."
+    },
+    "vagabond.doi_soat_vendor.doc_hop_thu_ngay": {
+      "loai": "ghi",
+      "ly_do": "Thao tác nhận tệp, đọc lại hộp thư hoặc thử kết nối giữ cửa vai cũ, thêm ô không cấp quyền thao tác."
+    },
+    "vagabond.doi_soat_vendor.nhan": {
+      "loai": "ghi",
+      "ly_do": "Thao tác nhận tệp, đọc lại hộp thư hoặc thử kết nối giữ cửa vai cũ, thêm ô không cấp quyền thao tác."
+    },
+    "vagabond.doi_soat_vendor.tai_len": {
+      "loai": "ghi",
+      "ly_do": "Thao tác nhận tệp, đọc lại hộp thư hoặc thử kết nối giữ cửa vai cũ, thêm ô không cấp quyền thao tác."
+    },
+    "vagabond.doi_soat_vendor.thu_ket_noi": {
+      "loai": "ghi",
+      "ly_do": "Thao tác nhận tệp, đọc lại hộp thư hoặc thử kết nối giữ cửa vai cũ, thêm ô không cấp quyền thao tác."
+    },
+    "vagabond.hoan_tien.chi_tiet_ht": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa HT cố định; người thêm ô đọc phiếu cùng công ty qua chứng từ liên kết, không ghi bù hay mở quyền thao tác."
+    },
+    "vagabond.hoan_tien.tai_tep_ht": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa HT cố định; người thêm ô đọc phiếu cùng công ty qua chứng từ liên kết, không ghi bù hay mở quyền thao tác."
+    },
+    "vagabond.hoan_tien.anh_ht": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa HT cố định; người thêm ô đọc phiếu cùng công ty qua chứng từ liên kết, không ghi bù hay mở quyền thao tác."
+    },
+    "vagabond.don_huy.ds_phieu_ht": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa HT cố định; người thêm ô đọc phiếu cùng công ty qua chứng từ liên kết, không ghi bù hay mở quyền thao tác."
+    },
+    "vagabond.don_huy.tai_tep": {
+      "loai": "dung_chung",
+      "ly_do": "Đơn bán và PHHUY cùng dùng; chỉ chặn khi mọi ô dùng đều bị thu tường minh, sau đó vẫn kiểm vai cũ."
+    },
+    "vagabond.don_huy.ds_phieu": {
+      "loai": "dung_chung",
+      "ly_do": "Đơn bán và PHHUY cùng dùng; chỉ chặn khi mọi ô dùng đều bị thu tường minh, sau đó vẫn kiểm vai cũ."
+    },
+    "vagabond.but_toan.xem_bt": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa BT cố định; chỉ đọc đúng công ty, che tài khoản ngân hàng, cờ lập và ghi sổ giữ vai cũ."
+    },
+    "vagabond.but_toan.danh_sach_mau_bt": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa BT cố định; chỉ đọc đúng công ty, che tài khoản ngân hàng, cờ lập và ghi sổ giữ vai cũ."
     }
   },
   "doc_chung_khong_nam_trong_man": {
@@ -4324,6 +4986,140 @@
           "name": "THU"
         }
       ]
+    ],
+    "DSVN": [
+      [
+        "doi_soat_vendor",
+        "ds",
+        {}
+      ],
+      [
+        "doi_soat_vendor",
+        "chi_tiet",
+        {}
+      ],
+      [
+        "doi_soat_vendor",
+        "bill_doi_tac",
+        {}
+      ],
+      [
+        "doi_soat_vendor",
+        "suc_khoe",
+        {}
+      ],
+      [
+        "doi_soat_vendor",
+        "hop_thu",
+        {}
+      ],
+      [
+        "doi_soat_vendor",
+        "ds_thu",
+        {}
+      ],
+      [
+        "doi_soat_vendor",
+        "tai_thu_goc",
+        {}
+      ],
+      [
+        "doi_soat_vendor",
+        "xem_truoc",
+        {}
+      ],
+      [
+        "doi_soat_vendor",
+        "ung_vien_tien_ve",
+        {}
+      ],
+      [
+        "doi_soat_vendor",
+        "tai_thu_nguon",
+        {
+          "name": "THU"
+        }
+      ],
+      [
+        "doi_soat_vendor",
+        "tai_tep_nguon",
+        {
+          "name": "THU"
+        }
+      ]
+    ],
+    "HT": [
+      [
+        "hoan_tien",
+        "ds",
+        {}
+      ],
+      [
+        "hoan_tien",
+        "xuat_excel",
+        {}
+      ],
+      [
+        "hoan_tien",
+        "chi_tiet_ht",
+        {
+          "ho_so": "THU"
+        }
+      ],
+      [
+        "hoan_tien",
+        "tai_tep_ht",
+        {
+          "ho_so": "THU",
+          "tep": "THU"
+        }
+      ],
+      [
+        "hoan_tien",
+        "anh_ht",
+        {
+          "ho_so": "THU",
+          "tep": "THU"
+        }
+      ],
+      [
+        "don_huy",
+        "ds_phieu_ht",
+        {}
+      ]
+    ],
+    "BT": [
+      [
+        "but_toan",
+        "danh_sach",
+        {}
+      ],
+      [
+        "but_toan",
+        "xem_bt",
+        {
+          "ma": "THU"
+        }
+      ],
+      [
+        "but_toan",
+        "danh_sach_mau_bt",
+        {}
+      ]
+    ],
+    "SKCHO": [
+      [
+        "sao_ke_cho",
+        "danh_sach",
+        {}
+      ],
+      [
+        "sao_ke_cho",
+        "but_toan_cho",
+        {
+          "giao_dich": "THU"
+        }
+      ]
     ]
   },
   "tep_may_chu": {
@@ -4334,6 +5130,10 @@
     "vagabond.ho_so_tt.tai_tep_apptt": "APPTT: nhận mã chứng từ, kiểm công ty và quan hệ File trước tên tệp và nội dung; không đổi quyền File.",
     "vagabond.ho_so_tt.tep_tra_truoc_apptt": "APPTT: nhận mã chứng từ, kiểm công ty và quan hệ File trước tên tệp và nội dung; không đổi quyền File.",
     "vagabond.de_nghi_chi.tai_tep_dsttnb": "DSTTNB: nhận mã chứng từ, kiểm công ty và quan hệ File trước tên tệp và nội dung; không đổi quyền File.",
-    "vagabond.ke_toan.tai_tep_hdmua": "HDMUA: nhận mã chứng từ, kiểm công ty và quan hệ File trước tên tệp và nội dung; không đổi quyền File."
+    "vagabond.ke_toan.tai_tep_hdmua": "HDMUA: nhận mã chứng từ, kiểm công ty và quan hệ File trước tên tệp và nội dung; không đổi quyền File.",
+    "vagabond.doi_soat_vendor.tai_tep_nguon": "Nhận mã phiếu, kiểm công ty và quan hệ File hoặc thư gốc trước metadata/nội dung; không đổi quyền tệp cũ.",
+    "vagabond.doi_soat_vendor.tai_thu_nguon": "Nhận mã phiếu, kiểm công ty và quan hệ File hoặc thư gốc trước metadata/nội dung; không đổi quyền tệp cũ.",
+    "vagabond.hoan_tien.anh_ht": "Nhận mã phiếu, kiểm công ty và quan hệ File hoặc thư gốc trước metadata/nội dung; không đổi quyền tệp cũ.",
+    "vagabond.hoan_tien.tai_tep_ht": "Nhận mã phiếu, kiểm công ty và quan hệ File hoặc thư gốc trước metadata/nội dung; không đổi quyền tệp cũ."
   }
 }
