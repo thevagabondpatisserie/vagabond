@@ -102,7 +102,7 @@ def dot_la_tang(dip):
 
 
 LOI_KHONG_TANG = ("Phiếu %s thuộc đợt Món mới: khách mua, không phải quà tặng. Lên đơn bán cho khách ở "
-	"Chat tư vấn khách (thẻ Tạo đơn), không lên đơn tặng.")
+	"Madeleine (thẻ Tạo đơn), không lên đơn tặng.")
 
 
 def dia_chi_giao(p):

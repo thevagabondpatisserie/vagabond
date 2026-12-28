@@ -2994,7 +2994,7 @@ function tbTheLoai(id, ten, mo, bat) {
 /* THUẦN: thẻ công tắc thông báo Chat khách. Không có vai Sales thì không vẽ gì. */
 function tbChatKhach(ck) {
   if (!ck || !ck.la_sales) return '';
-  return tbTheLoai('tbChatKhach', 'Chat khách', 'Khách chờ quá ' + (+ck.cho_phut) +
+  return tbTheLoai('tbChatKhach', 'Madeleine (chat khách)', 'Khách chờ quá ' + (+ck.cho_phut) +
     ' phút chưa ai trả lời thì báo gộp một lần, cách nhau ít nhất ' + (+ck.gian_phut) + ' phút, từ ' + (+ck.gio_tu) + ' giờ tới ' + (+ck.gio_den) +
     ' giờ. Tắt ở đây thì các thông báo khác vẫn nhận.', ck.bat);
 }
@@ -3073,7 +3073,7 @@ async function scrThongBao() {
     baoTin(noi, r === 'xong' ? 'Đã bật thông báo' : 'Chưa bật được');
     if (r === 'xong') go(scrThongBao, true);
   };
-  [['tbChatKhach', 'vagabond.chuong_chat.dat', 'Chat khách'], ['tbChamCong', 'vagabond.bao_cham_cong.dat', 'Nhân viên vào ca, ra ca']].forEach(function (x) {
+  [['tbChatKhach', 'vagabond.chuong_chat.dat', 'Madeleine'], ['tbChamCong', 'vagabond.bao_cham_cong.dat', 'Nhân viên vào ca, ra ca']].forEach(function (x) {
     var o = document.getElementById(x[0]);
     if (o) o.onclick = async function () {
       var muon = o.getAttribute('aria-checked') === 'true' ? 0 : 1;
