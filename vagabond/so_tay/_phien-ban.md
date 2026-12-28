@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1132
+## v1133
 - Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
 - Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô
 Mới: Giám đốc mở từng hồ sơ thanh toán thấy ngay kết quả rà Nên duyệt, Cần xem hoặc Chưa nên duyệt kèm lý do. | Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường

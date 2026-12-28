@@ -32341,7 +32341,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1132';
+var APPVER = '1133';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -48665,7 +48665,7 @@ async function scrHoSoTTView(name) {
     hsKhoiChoDoiChieu(hs) +
     (hs.ghi_chu ? '<div style="margin-top:6px;font-size:12.5px;color:#4b5563">Ghi chú: ' + h(hs.ghi_chu) + '</div>' : '') +
     '</div>' +
-    /* v1132: kết quả rà đứng ngay dưới thẻ đầu, cùng khung nhìn với nút Giám đốc duyệt. */
+    /* v1133: kết quả rà đứng ngay dưới thẻ đầu, cùng khung nhìn với nút Giám đốc duyệt. */
     (canRa ? '<div class="card" id="raMot" aria-live="polite" style="padding:13px 14px">' + raMotThan(RA.mot[hs.ma], 1) + '</div>' : '');
 
   /* Chuoi duyet: hien TEN THAT chu khong hien email (anh Viet 13/08/2026). */
@@ -51192,7 +51192,7 @@ function raMoThem(n) {
   o.style.display = mo ? '' : 'none'; n.setAttribute('aria-expanded', String(mo));
 }
 
-/* ---------- v1132: kết quả rà ngay trong từng hồ sơ ----------
+/* ---------- v1133: kết quả rà ngay trong từng hồ sơ ----------
    Anh Việt 28/12/2026: mở từng hồ sơ thì không thấy có nên duyệt hay không. Cùng
    một phép rà với màn Rà hồ sơ chờ duyệt (ra_app.mot), chỉ nhắc, không chặn nút. */
 var RA_NEU = 3;

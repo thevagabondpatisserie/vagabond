@@ -174,9 +174,9 @@ def _nhap_0d():
 	la("hàng hứa tặng mà hoá đơn tính tiền", [m for m, _c in ly], [ra.XEM])
 
 
-@ca("v1132 hoá đơn đồ ăn, sửa chữa, dịch vụ ghi thẳng chi phí không bị nhắc phiếu nhập; hàng treo ở tài khoản chờ phiếu nhập thì vẫn nhắc")
+@ca("v1133 hoá đơn đồ ăn, sửa chữa, dịch vụ ghi thẳng chi phí không bị nhắc phiếu nhập; hàng treo ở tài khoản chờ phiếu nhập thì vẫn nhắc")
 def _khong_can_nhap():
-	pi = _phieu([("Đồ ăn thử v1132", 10, 50000)])
+	pi = _phieu([("Đồ ăn thử v1133", 10, 50000)])
 	if not khong_nem("lưu hoá đơn", lambda: _luu(pi)):
 		return
 	cty = nen.cong_ty()

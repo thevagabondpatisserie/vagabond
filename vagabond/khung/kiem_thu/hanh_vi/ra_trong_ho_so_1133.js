@@ -1,6 +1,6 @@
-/* v1132: kết quả rà ngay trong màn từng hồ sơ thanh toán. Nạp NGUYÊN 19-ho-so-tt.js cùng hộp thoại
+/* v1133: kết quả rà ngay trong màn từng hồ sơ thanh toán. Nạp NGUYÊN 19-ho-so-tt.js cùng hộp thoại
  * thật trên DOM giả; chỉ thay máy chủ, khung màn và điều hướng. Dữ liệu giả.
- *   node vagabond/khung/kiem_thu/hanh_vi/ra_trong_ho_so_1132.js
+ *   node vagabond/khung/kiem_thu/hanh_vi/ra_trong_ho_so_1133.js
  */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
@@ -107,6 +107,6 @@ async function ca(ten, f) { try { await f(); dat++; console.log('  DAT   ' + ten
     const m = dung(); await m.g.scrHoSoTTView(MA); m.treo[0].tra(null); await cho();
     assert(m.the().textContent.includes('không còn chờ giám đốc duyệt'));
   });
-  console.log('\n  v1132 Ket qua ra trong tung ho so: ' + dat + ' ca dat, ' + hong + ' ca hong');
+  console.log('\n  v1133 Ket qua ra trong tung ho so: ' + dat + ' ca dat, ' + hong + ' ca hong');
   process.exit(hong ? 1 : 0);
 })();

@@ -277,7 +277,7 @@ def _man():
 	dung("đủ 10 ca", "10 ca dat, 0 ca hong" in r.stdout)
 
 
-@ca("v1132 kết quả rà trong từng hồ sơ: cùng một phép rà với màn Rà; hồ sơ không còn chờ thì không rà; người không phải giám đốc bị chặn")
+@ca("v1133 kết quả rà trong từng hồ sơ: cùng một phép rà với màn Rà; hồ sơ không còn chờ thì không rà; người không phải giám đốc bị chặn")
 def _mot():
 	xem, da_ra = _xep(cho_hoa_don=2), []
 	docs = {m: SimpleNamespace(name=m, trang_thai=tt, ten_ncc="CTY GIA", ten_nguoi_ung="", nha_cung_cap="", ngay=HOM, get=lambda k, d=None: d)
@@ -305,9 +305,9 @@ def _mot():
 			la("chặn trước khi đọc hồ sơ", da_ra, [])
 
 
-@ca("v1132 màn từng hồ sơ: thẻ kết quả rà, câu hỏi lại khi duyệt, rà lỗi vẫn duyệt được, lời đáp muộn không đè (hanh_vi/ra_trong_ho_so_1132.js)")
+@ca("v1133 màn từng hồ sơ: thẻ kết quả rà, câu hỏi lại khi duyệt, rà lỗi vẫn duyệt được, lời đáp muộn không đè (hanh_vi/ra_trong_ho_so_1133.js)")
 def _man_mot():
-	r = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "ra_trong_ho_so_1132.js")],
+	r = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "ra_trong_ho_so_1133.js")],
 		capture_output=True, text=True, timeout=120)
 	dung("bộ hành vi chạy đạt:\n" + (r.stdout + r.stderr)[-2500:], r.returncode == 0)
 	dung("đủ 7 ca", "7 ca dat, 0 ca hong" in r.stdout)

@@ -1,5 +1,5 @@
-/* v1132: kết quả rà ngay trong từng hồ sơ thanh toán, chụp bằng ĐÚNG app_bep.js với máy chủ giả, dữ liệu bịa.
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1132_ra_trong_ho_so.cjs --che-do bat --khung 390x844 --ra /tmp/anh1132 */
+/* v1133: kết quả rà ngay trong từng hồ sơ thanh toán, chụp bằng ĐÚNG app_bep.js với máy chủ giả, dữ liệu bịa.
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1133_ra_trong_ho_so.cjs --che-do bat --khung 390x844 --ra /tmp/anh1133 */
 'use strict';
 var GOC = require('./kich_ban_976_ra_ho_so.cjs').filter(function (x) { return x.ten === 'v976-ra-ho-so'; })[0];
 var MA = 'APP-261221-000902';
@@ -19,9 +19,9 @@ function man(ten, tra, them) {
 var XEM = hang('Can xem', 'Cần xem', ['Chổi mẫu, Nhựa: phiếu nhập chưa ghi giá (0 đ), hoá đơn 38.000 đ, chưa có lần mua trước để so. Xem giá có đúng không.'],
   ['Thấp hơn phiếu nhập 96.000 đ: Nước mẫu 55.000 đ. Hoá đơn HDM-MAU-1: 1.543.000 đ, phiếu nhập 1.639.000 đ.', 'Người lập và người ký cấp kế toán là một người.']);
 module.exports = [
-  man('v1132-can-xem', XEM),
-  man('v1132-mo-luu-y', XEM, async function (t) { await t.click('#raMot [data-ra="mo"]'); await t.waitForTimeout(300); }),
-  man('v1132-nen-duyet', hang('Dat', 'Nên duyệt', [], [])),
-  man('v1132-chua-nen', hang('Bi chan', 'Chưa nên duyệt', ['Số tài khoản nhận chưa khai cho nhà cung cấp này.', 'Sao kê đã chi 33.888.000 đ mang mã hồ sơ này, nhiều hơn số phải trả 16.944.000 đ. Kiểm có chuyển hai lần không.'], [])),
-  man('v1132-hoi-lai', XEM, async function (t) { await t.click('[data-hsv="gd"]'); await t.waitForTimeout(500); })
+  man('v1133-can-xem', XEM),
+  man('v1133-mo-luu-y', XEM, async function (t) { await t.click('#raMot [data-ra="mo"]'); await t.waitForTimeout(300); }),
+  man('v1133-nen-duyet', hang('Dat', 'Nên duyệt', [], [])),
+  man('v1133-chua-nen', hang('Bi chan', 'Chưa nên duyệt', ['Số tài khoản nhận chưa khai cho nhà cung cấp này.', 'Sao kê đã chi 33.888.000 đ mang mã hồ sơ này, nhiều hơn số phải trả 16.944.000 đ. Kiểm có chuyển hai lần không.'], [])),
+  man('v1133-hoi-lai', XEM, async function (t) { await t.click('[data-hsv="gd"]'); await t.waitForTimeout(500); })
 ];
