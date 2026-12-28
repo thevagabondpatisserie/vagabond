@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1144
+## v1152
 - Madeleine: Zalo riêng, chỉ bạn xem được
 - Madeleine: bật Zalo riêng cho một người
 - Madeleine: tin nhắn Zalo cá nhân của tiệm

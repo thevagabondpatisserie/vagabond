@@ -313,7 +313,7 @@
 - Nhóm chat của số Zalo tiệm cũng vào app (anh Việt chốt 26/12/2026 23:35, v1082, thay luật bỏ nhóm của v1066). Tin mang tên người nhắn; máy không tự gửi vào nhóm; nhóm không nối hồ sơ khách. Một nguồn: `pancake_tin_thuan.la_nhom`.
 - Bỏ nhân viên đang làm nhắn riêng; người hay nhóm Sales bấm Không phải khách thì thôi nhận. Khuôn lạ không rõ người hay nhóm thì bỏ (`bo_hoi_thoai`).
 
-## Zalo riêng của một nhân viên: chỉ chủ số Zalo xem được (anh Việt chốt 28/12/2026, v1144)
+## Zalo riêng của một nhân viên: chỉ chủ số Zalo xem được (anh Việt chốt 28/12/2026, v1152)
 - Ngoại lệ của luật 26/12 "chỉ nối số Zalo của tiệm": nối số Zalo riêng đang chăm khách quen, nội dung chat chỉ chủ số Zalo xem được trên đúng tài khoản
   của mình. Sales khác, quản lý, quản trị không xem được ở app, Desk, API, báo cáo; quản trị đăng nhập hộ cũng không.
 - Một nguồn khoá: `vagabond/chat_rieng.py`. Cửa mới nào nhận mã hội thoại hay mã tin phải gọi `hop_thu_khach._kiem(ht)` hoặc `chat_rieng.kiem_tin(tin)`; truy vấn
