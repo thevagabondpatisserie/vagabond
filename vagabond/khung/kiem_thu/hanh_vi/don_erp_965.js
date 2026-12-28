@@ -217,6 +217,14 @@ var CA = {
     o.value = '100000'; await a.bam('#ddeTraOk');
     bang('gửi', may.da('ghi_da_tra').map(function (x) { return [x.ma, x.cach, x.so]; }), [['A', 'the', 100000]]);
   },
+  'v1162 đơn đang giao: còn mã QR và Ghi đã trả, không sửa, không huỷ; đã giao thì ẩn; người chỉ xem không có nút': async function () {
+    var may = mayChu({ D: don('D', { tt: 2, khoa: 'Đơn đang giao.', khoa_tra: '' }), X: don('X', { tt: 3, khoa: 'Đơn đã giao.', khoa_tra: 'Đơn đã giao.' }) }), a = appMoi(may);
+    async function nut(ma) { await a.mo(ma); return ['#ddeQr', '#ddeTra', '#ddeSua', '#ddeHuy'].map(function (x) { return !!a.q(x); }); }
+    bang('đang giao', await nut('D'), [true, true, false, false]); bang('đã giao', await nut('X'), [false, false, false, false]);
+    await a.mo('D'); await a.bam('#ddeTra'); a.q('[data-sddo="so"]').value = '50000'; await a.bam('#ddeTraOk');
+    bang('gửi', may.da('ghi_da_tra').map(function (x) { return [x.ma, x.so]; }), [['D', 50000]]);
+    may.chi_xem = 1; bang('chỉ xem', await nut('D'), [false, false, false, false]);
+  },
   'chốt đơn, huỷ đơn: bảng Huỷ đơn hỏi lý do, danh sách tải lại; bấm hai lần chỉ gửi một': async function () {
     var may = mayChu({ A: don('A', { tt: 0, tt_ten: 'Mới' }) }), a = appMoi(may); await a.mo('A');
     var n = may.ds; a.bam('#ddeChot'); await a.bam('#ddeChot'); bang('một lần', [may.da('doi_trang_thai').length, may.ds, !!a.q('#ddeChot'), !!a.q('#ddeHuy')], [1, n + 1, false, true]);

@@ -557,3 +557,9 @@
 - Nguyên văn: "mục cần phân công e xin bao gồm các đơn chờ trả tiền luôn ạ để không bị miss đơn, cần phân công sẽ bao gồm tất cả đơn trong ngày luôn".
 - Trả tiền và phân công là hai việc riêng: đơn thiếu cả hai thì đếm và lọc ở cả hai ô; đã phân công mà tiền chưa về thì vẫn ở Chờ trả tiền. Một nguồn: `so_don_thuan.cac_o`, màn chỉ đọc `r.o`.
 - Đơn chưa phân công, còn 60 phút tới giờ thì máy báo điện thoại Sales trong ca, mỗi đơn một lần (`nhac_phan_cong`). Không vào nhóm Zalo, không tự phân công. Ca chốt `thu_can_phan_cong_1159` (khung và bench).
+
+## Gợi ý người giao, nhắc gửi lại mã QR (anh Việt 28/12/2026 16:59, v1162)
+- Nguyên văn: "Gợi ý sẵn người giao hoặc hãng xe cho từng đơn, mình chỉ bấm xác nhận", "Gần giờ giao mà khách chưa trả thì nhắc Sales gửi lại mã QR", "Ok. Làm luôn các ý này".
+- Gợi ý tính một nơi `goi_y_giao.py`, tối đa hai tên kèm lý do, đứng đầu bảng phân công. Không tự phân công: thử lại trên đơn cũ thì gợi ý đầu chỉ trùng người Sales chọn khoảng 4 trên 10 đơn.
+- Nhắc trả tiền dùng chung cách báo với nhắc phân công (`nhac_phan_cong.VIEC`), dấu riêng `nhac_tra`. Nhắc Sales, không tự nhắn khách.
+- Anh Việt chọn 28/12/2026 17:30 "Cho ghi khi đang giao": đơn đang giao vẫn ghi tay "đã trả" và lấy mã QR được. Nội dung đơn vẫn khoá; đã giao, đã huỷ, đã ghi sổ hoá đơn thì khoá cả hai. Một nguồn: `don_erp_thuan.ly_do_khoa_tra`.

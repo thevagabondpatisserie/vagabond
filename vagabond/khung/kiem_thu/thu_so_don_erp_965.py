@@ -340,6 +340,9 @@ def _sua_man():
 @ca("v965 khoá sửa: đang giao, đã giao, đã huỷ, hoá đơn đã ghi sổ thì không sửa, không huỷ; xác nhận chỉ từ Mới; huỷ phải có lý do")
 def _khoa():
 	la("khoá", [bool(F.ly_do_khoa(*x)) for x in ((0,), (1, "Cần phân công"), (1, "Đang giao"), (2,), (3,), (6,), (1, "", 1))], [False, False, True, True, True, True, True])
+	# v1162 anh Việt chọn "Cho ghi khi đang giao": chỉ mở việc ghi tiền, đã giao, đã huỷ, đã ghi sổ vẫn khoá.
+	la("khoá ghi tiền", [bool(F.ly_do_khoa_tra(*x)) for x in ((0,), (1, "Đang giao"), (2,), (2, "Đang giao"), (1, "Đã giao"), (2, "Đã giao"), (3,), (4,), (6,), (6, "Đang giao"), (1, "", 1), (2, "Đang giao", 1))],
+		[False, False, False, False, True, True, True, True, True, True, True, True])
 	la("đổi", [bool(F.loi_doi_tt(*x)) for x in ((0, 1, "", ""), (1, 1, "", ""), (1, 6, "Khách đổi ý", ""), (1, 6, " abc ", ""), (0, 3, "", ""), (0, 6, "Khách đổi ý", "Đơn đã huỷ."))],
 		[False, True, False, True, True, True])
 

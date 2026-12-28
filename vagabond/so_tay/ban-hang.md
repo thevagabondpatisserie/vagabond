@@ -4270,6 +4270,41 @@ Từ khoá: sót đơn, quên phân công, đơn chưa có người giao, thông
 - Báo cho Sales đang trong ca; không ai trong ca thì báo mọi Sales. Phải bật Thông báo trên điện thoại ở Cài đặt.
 - Mỗi đơn báo một lần, dời giờ thì báo lại; lần báo nào chưa tới được điện thoại nào thì 15 phút sau báo lại. Đơn chưa trả tiền cũng được báo.
 
+## Đơn hàng: gợi ý sẵn người giao, hãng xe
+Từ khoá: gợi ý phân công, giao cho ai, chọn nhân viên giao hàng, chọn hãng xe, đặt BE hay nhân viên
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Bán hàng, ô Đơn hàng | [[Phân công giao hàng]] |
+
+**Các bước**
+1. Đơn cần phân công có dòng Gợi ý, ghi một hoặc hai cái tên.
+2. Bấm [[Phân công giao hàng]]. Gợi ý đứng đầu bảng, có ghi lý do.
+3. Bấm đúng tên là phân công xong. Muốn chọn người khác thì kéo xuống dưới.
+
+**Lưu ý**
+- Hệ thống dựa vào: ai đang trong ca, ai đang giữ đơn gần đó cùng giờ, phường nào ai hay giao, khung giờ nào tiệm thường đặt xe.
+- Nhân viên giao hàng phải chấm công vào ca thì mới có tên trong gợi ý.
+- Chỉ có ở đơn giao tận nơi trong hôm nay. Đơn chưa đủ căn cứ thì không có dòng Gợi ý, phân công như cũ.
+- Hệ thống không tự phân công. Chọn BE, Grab, Lalamove thì vẫn phải tự đặt xe trên app của hãng.
+
+## Đơn hàng: nhắc gửi lại mã QR khi gần giờ giao
+Từ khoá: khách chưa trả tiền, chưa chuyển khoản, nhắc khách trả tiền, gửi lại mã QR, gần giờ giao
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Bán hàng, ô Đơn hàng | [[Mã QR]], [[Gửi lại mã QR]] |
+
+**Các bước**
+1. Còn 90 phút tới khung giờ mà khách chưa trả tiền, điện thoại nhận thông báo ghi số đơn chưa trả.
+2. Mở ô Chờ trả tiền. Đơn cần nhắc có dòng đỏ ghi còn bao nhiêu phút.
+3. Bấm [[Mã QR]] hoặc [[Gửi lại mã QR]], chép link gửi khách hoặc bấm [[Gửi khách qua Zalo]].
+
+**Lưu ý**
+- Hệ thống chỉ nhắc Sales, không tự nhắn khách. Mỗi đơn nhắc một lần, dời giờ thì nhắc lại.
+- Không nhắc đơn thu tiền khi giao và đơn khách tự lấy.
+- Đơn cũ lên từ Pancake không có nút mã QR ở đây: nhắn khách trong khung chat.
+
 ## Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
 Từ khoá: khách tự lấy, pickup, đổi cách nhận, đổi sang giao tận nơi, trả lại phí giao, trả lại tiền ship, thu thêm phí giao
 
@@ -4465,7 +4500,7 @@ Nút này hiện khi quản trị đã bật "Bỏ Pancake, lên đơn trong ERP
 - Đơn có ngay ở Đơn hàng, Kiểm bánh. Bấm hai lần vẫn chỉ ra một đơn.
 - Thẻ tự lưu nháp cho từng Sales. Lỡ thoát thì bấm lại [[+ Tạo đơn]], chữ còn đủ.
 - Khách trả ở quầy: Thu ngân tìm mã đơn ở thẻ Thu tại quầy rồi thu, Sales không ghi thêm gì.
-- Khách trả thẳng cho Sales, hay chuyển khoản quên ghi mã: mở đơn, bấm Ghi đã trả. Số này để nhân viên giao hàng biết còn thu bao nhiêu, không thay phiếu thu của Kế toán. Ghi nhầm thì bấm lại để sửa.
+- Khách trả thẳng cho Sales, hay chuyển khoản quên ghi mã: mở đơn, bấm Ghi đã trả. Số này để nhân viên giao hàng biết còn thu bao nhiêu, không thay phiếu thu của Kế toán. Ghi nhầm thì bấm lại để sửa. Đơn đang giao vẫn ghi được, đã giao xong thì báo Kế toán.
 
 ## Mỗi đơn một số tài khoản riêng: khách xoá nội dung vẫn khớp tiền
 Từ khoá: số tài khoản riêng, tài khoản ảo, VA, mã QR của đơn, khách sửa nội dung, khách xoá nội dung, hết số, SePay

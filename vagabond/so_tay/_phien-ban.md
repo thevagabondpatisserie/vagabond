@@ -12,6 +12,15 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1162
+- Đơn hàng: gợi ý sẵn người giao, hãng xe
+- Đơn hàng: nhắc gửi lại mã QR khi gần giờ giao
+- Lên đơn đặt bánh ngay trong ERP, không qua Pancake
+Mới: Đơn cần phân công có sẵn gợi ý người giao hoặc hãng xe kèm lý do, đứng đầu bảng Phân công giao hàng, Sales bấm là xong. | Đơn hàng: gợi ý sẵn người giao, hãng xe
+Mới: Còn 90 phút tới giờ giao mà khách chưa trả tiền thì điện thoại của Sales đang trong ca nhận thông báo để gửi lại mã QR. | Đơn hàng: nhắc gửi lại mã QR khi gần giờ giao
+Mới: Đơn đang giao mà khách mới trả tiền thì Sales vẫn mở đơn bấm Ghi đã trả hoặc Mã QR, link được. Đơn đã giao xong hoặc đã ghi sổ vẫn khoá. | Lên đơn đặt bánh ngay trong ERP, không qua Pancake
+Việc Sales / Quầy: Nhân viên giao hàng nhớ chấm công vào ca thì mới có tên trong gợi ý. | Đơn hàng: gợi ý sẵn người giao, hãng xe
+
 ## v1161
 - Quà tặng máy tự thêm vào đơn đặt
 - Quà tặng kèm đơn trên hoá đơn và sổ kho

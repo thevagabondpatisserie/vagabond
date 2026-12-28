@@ -253,6 +253,15 @@ def ly_do_khoa(tt, vd="", hoa_don_ghi_so=0):
 	return ""
 
 
+def ly_do_khoa_tra(tt, vd="", hoa_don_ghi_so=0):
+	"""Vì sao không ghi khách đã trả được; rỗng là ghi được. Anh Việt 28/12/2026 chọn "Cho ghi khi đang giao": đơn phân công trước
+	khi có tiền thì Sales vẫn ghi được. Đã giao, đã ghi sổ, đã huỷ thì khoá như sửa đơn."""
+	if tt == S.TT_DA_GUI and vd != "Đã giao":
+		tt = S.TT_XAC_NHAN
+	khoa = ly_do_khoa(tt, "" if vd == "Đang giao" else vd, hoa_don_ghi_so)
+	return "Đơn đã giao, không ghi tiền ở đây nữa. Báo Kế toán." if khoa.startswith("Đơn đang giao") else khoa
+
+
 def loi_doi_tt(tu, sang, ly_do, khoa):
 	if khoa:
 		return khoa
