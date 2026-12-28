@@ -239,6 +239,12 @@ ca('v1171 tự trả lời: Sales chỉ thấy mức đang bật; giám đốc b
   g = moi(function () { return kq({ noi: 0, da_doc: 0, dong: [] }); }); await g.scrDanhGiaGoogle();
   dung('chưa nối Google thì chưa hiện', g.ra.k.innerHTML.indexOf('Tự trả lời đánh giá mới') < 0);
 });
+ca('v1171 câu do người bấm soạn vẫn ghi là AI soạn, không ghi như tên một người', async function () {
+  var g = moi(function () { return kq(); });
+  dung('AI', g.dggGhi({ nhap: 'x', nhap_boi: 'AI, bấm soạn' }) === g.dggGhi({ nhap: 'x', nhap_boi: 'AI' }));
+  dung('câu mẫu', g.dggGhi({ nhap: 'x', nhap_boi: 'Câu mẫu, bấm soạn' }) === g.dggGhi({ nhap: 'x', nhap_boi: 'Câu mẫu' }));
+  dung('tên người', g.dggGhi({ nhap: 'x', nhap_boi: 'Aida Mẫu' }).indexOf('Aida Mẫu') >= 0);
+});
 ca('chữ vừa gõ được lưu xong rồi mới nhờ AI soạn', async function () {
   var tha, g = moi(function (m) { return m === 'luu_nhap' ? new Promise(function (r) { tha = r; }) : m === 'soan' ? { nhap: 'Câu AI', nhap_boi: 'AI' } : dong(); });
   await g.scrDggMo('DGG-1', dong());

@@ -2265,7 +2265,7 @@ function dggDongHtml(r, i) {
     '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--ui-text-2,#475467)">' + dggSao(r.sao) + '<span>' + h(r.ten_dia_diem + ' · ' + dggLuc(r.sua_luc)) + '</span></div>' +
     '<div style="font-size:14px;line-height:1.5;color:' + (r.noi_dung ? 'var(--ui-ink,#101828)' : '#475467') + ';display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere">' + h(dggTomTat(r)) + '</div>' +
     (r.khach_sua ? '<div style="font-size:13px;font-weight:700;color:#93370d">Khách sửa đánh giá sau khi đã trả lời</div>' : '') +
-    (r.nhap && r.trang_thai === 'Chưa trả lời' ? '<div style="font-size:13px;color:#175cd3">' + h(r.nhap_boi === 'AI' || r.nhap_boi === 'Câu mẫu' ? 'Đã soạn sẵn câu trả lời, chờ bạn đọc và gửi' : 'Đang soạn dở: ' + (r.nhap_boi || '')) + '</div>' : '') + '</div>';
+    (r.nhap && r.trang_thai === 'Chưa trả lời' ? '<div style="font-size:13px;color:#175cd3">' + h(/^(AI|Câu mẫu)(,|$)/.test(r.nhap_boi || '') ? 'Đã soạn sẵn câu trả lời, chờ bạn đọc và gửi' : 'Đang soạn dở: ' + (r.nhap_boi || '')) + '</div>' : '') + '</div>';
 }
 function dggDsHtml() {
   var kq = dggKq || {}, ds = kq.dong || [];
@@ -2501,8 +2501,8 @@ async function scrDggMo(ma, r) {
 }
 /* THUẦN: câu nhỏ trên ô trả lời, nói câu đang có là của ai. */
 function dggGhi(r) {
-  if (r.nhap && r.nhap_boi === 'AI') return 'AI soạn sẵn. Đọc lại, sửa cho đúng chuyện của khách rồi gửi.';
-  if (r.nhap && r.nhap_boi === 'Câu mẫu') return 'Câu mẫu cho khách chỉ chấm sao. Sửa nếu cần rồi gửi.';
+  if (r.nhap && /^AI(,|$)/.test(r.nhap_boi || '')) return 'AI soạn sẵn. Đọc lại, sửa cho đúng chuyện của khách rồi gửi.';
+  if (r.nhap && /^Câu mẫu(,|$)/.test(r.nhap_boi || '')) return 'Câu mẫu cho khách chỉ chấm sao. Sửa nếu cần rồi gửi.';
   if (r.nhap) return 'Câu đang soạn dở' + (r.nhap_boi ? ' của ' + r.nhap_boi : '') + ', chưa gửi.';
   return 'Câu này hiện công khai trên Google, chỉ gửi khi bạn bấm nút.';
 }

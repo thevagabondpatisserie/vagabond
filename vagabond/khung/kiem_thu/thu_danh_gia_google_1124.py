@@ -276,6 +276,39 @@ def _khach_sua():
 	la("đổi số sao", chay("Câu mẫu", starRating="ONE"), ("", ""))
 	la("người gõ thì giữ", chay("Nhân Viên Mẫu", comment="Lời khác hẳn"), ("Câu đang có", "Nhân Viên Mẫu"))
 	la("không đổi gì thì giữ", chay("AI"), ("Câu đang có", "AI"))
+	bam = T.BAM_SOAN["AI"]
+	la("câu người bấm soạn: bỏ câu cũ nhưng giữ dấu, máy không soạn rồi tự gửi", chay(bam, comment="Lời khác hẳn"), ("", bam))
+
+
+@ca("v1171 bấm Soạn lại là có người nhận việc: hệ thống không tự gửi câu đó, kể cả trong lúc AI đang chạy hay AI hỏng (Codex #1169)")
+def _bam_soan():
+	def chay(noi_dung="Bánh hơi khô", boi="AI", hong=False):
+		d = _dong(sao=5, noi_dung=noi_dung, tao_luc="2026-12-28 09:00:00", nhap="Trân trọng cảm ơn Quý khách.", nhap_boi=boi)
+		giua = []
+
+		def sql(q, gt, **k):
+			if (d["nhap_boi"] or "") in ("",) + tuple(gt[2:]):
+				d["nhap_boi"] = gt[0]
+
+		def soan(x, viec=""):
+			giua.append(T.can_tu_gui(d, KHEN))
+			if hong:
+				raise ValueError("AI hỏng")
+			return ("Câu mới của AI.", "AI") if noi_dung else ("Câu mẫu.", "Câu mẫu")
+		tro_ly = type("M", (), {"AiTamDung": type("AiTamDung", (Exception,), {})})()
+		with um.patch.dict("sys.modules", {"vagabond.hop_thu_tro_ly": tro_ly}), um.patch.object(D, "_kiem", lambda: None), um.patch.object(D, "_mot", lambda ten: Doi(d)), um.patch.object(D, "_soan", soan), \
+				um.patch.object(frappe.db, "sql", sql, create=True), um.patch.object(frappe.db, "commit", lambda: None, create=True), um.patch.object(frappe.db, "get_value", lambda *a, **k: Doi(d), create=True), \
+				um.patch.object(frappe.db, "set_value", lambda dt, ten, o, **k: d.update(o), create=True), um.patch.object(frappe, "log_error", lambda **k: None, create=True), um.patch.object(frappe, "get_traceback", lambda: "", create=True):
+			dung("trước khi bấm máy được gửi", boi != "AI" or T.can_tu_gui(d, KHEN))
+			try:
+				D.soan("DGG-1")
+			except Exception:
+				dung("chỉ báo lỗi khi AI hỏng", hong)
+		return giua, T.can_tu_gui(d, KHEN), d["nhap"], d["nhap_boi"]
+	la("AI soạn lại", chay(), ([False], False, "Câu mới của AI.", "AI, bấm soạn"))
+	la("câu mẫu", chay(noi_dung=""), ([False], False, "Câu mẫu.", "Câu mẫu, bấm soạn"))
+	la("AI hỏng: câu cũ còn, vẫn chờ người", chay(hong=True), ([False], False, "Trân trọng cảm ơn Quý khách.", "AI, bấm soạn"))
+	la("người đã gõ rồi bấm soạn", chay(boi="Nhân Viên Mẫu")[1], False)
 
 
 @ca("v1171 lệnh gửi chỉ nằm ở một hàm, chỉ hai nơi gọi: người bấm Gửi và lượt tự trả lời")

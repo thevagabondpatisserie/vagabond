@@ -119,9 +119,11 @@ def _ghi(bg, luc_hoi):
 		for o in O_TRA_LOI:
 			moi.pop(o)
 	doi = {o: v for o, v in moi.items() if _chu_so(cu.get(o)) != _chu_so(v)}
-	if doi.get("tra_loi") and cu.nhap_boi in ("AI", "Câu mẫu"):
+	if doi.get("tra_loi") and cu.nhap_boi in T.MAY_SOAN + tuple(T.BAM_SOAN.values()):
 		doi["nhap"] = ""  # đã có người trả lời thẳng trên Google, câu máy soạn hết việc
-	elif ("noi_dung" in doi or "sao" in doi) and cu.nhap_boi in ("AI", "Câu mẫu", "Chưa soạn được"):
+	elif ("noi_dung" in doi or "sao" in doi) and cu.nhap_boi in T.BAM_SOAN.values():
+		doi["nhap"] = ""  # câu cho lời cũ không còn đúng, nhưng người đã nhận việc này nên giữ dấu, máy không soạn rồi tự gửi
+	elif ("noi_dung" in doi or "sao" in doi) and cu.nhap_boi in T.MAY_SOAN + ("Chưa soạn được",):
 		doi.update({"nhap": "", "nhap_boi": ""})  # khách sửa đánh giá: câu máy soạn cho lời cũ không còn đúng, soạn lại
 	co_moi = bool(doi)
 	doi["doc_luc"] = luc_hoi
@@ -562,8 +564,12 @@ def soan(ten):
 	d = _mot(ten)
 	if d.trang_thai == T.GO:
 		frappe.throw("Đánh giá này không còn trên Google.")
+	# Ghi dấu có người nhận việc TRƯỚC khi AI chạy: lượt nền không gửi câu cũ hay câu mới trong lúc người đang làm.
+	frappe.db.sql("update `tab%s` set nhap_boi=%%s where name=%%s and ifnull(nhap_boi,'') in ('', %%s, %%s)" % DT, (T.BAM_SOAN["AI"], d.name) + T.MAY_SOAN)
+	frappe.db.commit()
 	try:
 		chu, boi = _soan(d, "soan_danh_gia")
+		boi = T.BAM_SOAN[boi]
 	except AiTamDung as e:
 		frappe.throw(str(e))
 	except Exception:

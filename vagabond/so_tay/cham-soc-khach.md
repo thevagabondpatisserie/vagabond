@@ -293,7 +293,7 @@ Bật thì AI trả lời thẳng trên Google, thường trong vòng 15 phút. 
 
 **Lưu ý**
 - Chỉ đánh giá viết từ lúc bật mới tự trả lời. Đánh giá viết trước đó vẫn do người gửi.
-- Câu có người đang sửa, hoặc AI viết dính số điện thoại, đường link, hứa tặng, giảm giá, hoàn tiền thì hệ thống để lại, đưa vào Việc cần làm của Marketing.
+- Câu có người đang sửa hay đã bấm [[Soạn lại]], hoặc AI viết dính số điện thoại, đường link, hứa tặng, giảm giá, hoàn tiền thì hệ thống để lại, đưa vào Việc cần làm của Marketing.
 - Muốn sửa câu đã lên Google thì mở đánh giá đó, sửa rồi bấm [[Gửi lên Google]].
 - Bản 1171.
 

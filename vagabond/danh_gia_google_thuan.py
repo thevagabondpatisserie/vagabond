@@ -177,6 +177,8 @@ def can_soan(d, moc):
 # giám đốc hay quản trị bật ở màn Đánh giá Google, ghi lại ai bật lúc nào.
 TAT, KHEN, MOI = "tat", "khen", "moi"
 MAY_SOAN = ("AI", "Câu mẫu")
+# Câu máy viết nhưng do người bấm Soạn lại: đã có người lo đánh giá này, không tự gửi nữa (Codex #1169).
+BAM_SOAN = {"AI": "AI, bấm soạn", "Câu mẫu": "Câu mẫu, bấm soạn"}
 MAY_GUI = "Hệ thống tự gửi"
 # Câu máy soạn mà dính các điều này thì để người đọc: hứa đền bù, số điện thoại, đường link, địa chỉ thư.
 _GIU_LAI = re.compile(r"hoàn tiền|hoàn lại tiền|đền bù|bồi thường|giảm giá|miễn phí|tặng|voucher|refund|compensat|discount|for free|free of charge"
