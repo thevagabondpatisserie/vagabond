@@ -396,10 +396,18 @@ def danh_sach(tu=None, den=None):
 		gap = chong_nham.con_phut(r, hom_nay, phut_nay)
 		if gap is not None:
 			r["con_phut"] = gap
+		doi = chong_nham.con_phut_tra(r, hom_nay, phut_nay)
+		if doi is not None:
+			r["con_phut_tra"] = doi
 		# Đơn đã xong, đã huỷ thì thay đổi không còn ai phải báo.
 		if r["nhom"] in ("xong", "huy") and r.get("vdo"):
 			r["vdo"].pop("doi", None)
 	chong_nham.dau_khach(rows)
+	from vagabond import goi_y_giao, van_don
+
+	if van_don._la_sales():
+		# Gợi ý hỏng thì bảng phân công vẫn đủ như cũ, chỉ ghi Error Log.
+		_thu("gợi ý người giao", lambda: goi_y_giao.gan(rows, hom_nay, phut_nay), [])
 	_ten_sales(rows)
 	don_ve_erp = _gan_erp(rows)
 	_gan_ma_nguon(rows)

@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1162
+- Đơn hàng: gợi ý sẵn người giao, hãng xe
+- Đơn hàng: nhắc gửi lại mã QR khi gần giờ giao
+Mới: Đơn cần phân công có sẵn gợi ý người giao hoặc hãng xe kèm lý do, đứng đầu bảng Phân công giao hàng, Sales bấm là xong. | Đơn hàng: gợi ý sẵn người giao, hãng xe
+Mới: Còn 90 phút tới giờ giao mà khách chưa trả tiền thì điện thoại của Sales đang trong ca nhận thông báo để gửi lại mã QR. | Đơn hàng: nhắc gửi lại mã QR khi gần giờ giao
+Việc Sales / Quầy: Nhân viên giao hàng nhớ chấm công vào ca thì mới có tên trong gợi ý. | Đơn hàng: gợi ý sẵn người giao, hãng xe
+
 ## v1159
 - Đơn hàng: sáu ô số nghĩa là gì
 - Đơn hàng: máy báo đơn sắp tới giờ chưa phân công

@@ -118,7 +118,24 @@ function napApp(vai, rong) {
   await a.bam(a.tl.querySelector('[data-sddso="gan"]')); await a.bam(a.tl.querySelector('[data-sddso="tra"]'));
   la('lọc Chờ trả tiền: đơn đang giao chưa trả không mất dấu', thay().sort(), ['VGB1', 'VGB2', 'VGB3', 'VGB4']);
 
-  var b = napApp(['Accounts User']); await b.mo();
+  /* v1162: gợi ý người giao đứng đầu bảng phân công; nhắc khách chưa trả khi gần giờ. */
+  var c = napApp(['Sales User']), gy = [{ v: 'app:BE', ten: 'BE', vi: 'Khung giờ này thường đi BE' }, { v: 'giao@vi-du.test', ten: 'Người <Giao>', vi: 'Đang trong ca' }];
+  c.ds = [don('VGB1', 'tra', {}, { don_erp: 'VGB1', o: ['tra', 'gan'], con_phut: 40, con_phut_tra: 40, gy: gy }), don('VGB2', 'gan', {}, { o: ['gan'], gy: [{ v: 'nghi@vi-du.test', ten: 'Đã Nghỉ', vi: 'x' }] }),
+    don('VGB3', 'dang', { shipper: 'giao@vi-du.test' }, { don_erp: 'VGB3', tt: 'cho_tt', o: ['tra', 'dang'], con_phut_tra: 85, gy: gy })];
+  await c.mo();
+  var goiY = function (x, m) { var e = x.the(m).querySelector('[data-sddgoiy]'); return e ? e.textContent : ''; };
+  la('dòng Gợi ý chỉ ở đơn cần phân công', [c.g.sddGoiY(c.ds[0]).replace(/<[^>]+>/g, ''), /Gợi ý/.test(goiY(c, 'VGB1')), goiY(c, 'VGB3')], ['💡 Gợi ý: BE hoặc Người &lt;Giao&gt;', true, '']);
+  la('một dòng phút, không lặp; đơn đã có người thì phút nằm ở dòng trả tiền', [c.the('VGB1').textContent.match(/Còn[^💳🍰]*💳 [^🍰]*?tiền/)[0], /Còn 1 giờ 25 phút, khách chưa trả tiền/.test(c.the('VGB3').textContent), /⏳ Khách chưa/.test(c.the('VGB3').textContent)], ['Còn 40 phút, chưa có người giao💳 Khách chưa trả tiền', true, false]);
+  await c.bam(c.the('VGB1').querySelectorAll('[data-sddviec]')[1]);
+  var o = c.sheet[0].ds;
+  la('gợi ý đứng đầu kèm lý do, không lặp ở dưới, bảng vẫn đủ', [o.slice(0, 2).map(function (x) { return [x.value, x.phu]; }), o.filter(function (x) { return x.value === 'app:BE'; }).length, o.filter(function (x) { return /^app:/.test(x.value); }).length],
+    [[['app:BE', '💡 Gợi ý: Khung giờ này thường đi BE'], ['giao@vi-du.test', '💡 Gợi ý: Đang trong ca']], 1, 5]);
+  la('mở bảng chưa ghi gì', c.ghi(), []);
+  c.sheet = []; await c.bam(c.the('VGB2').querySelector('[data-sddviec]'));
+  la('người gợi ý không còn trong danh sách: bỏ, bảng như cũ', c.sheet[0].ds.some(function (x) { return x.value === 'nghi@vi-du.test' || /Gợi ý/.test(x.phu || ''); }), false);
+
+  var b = napApp(['Accounts User']); b.ds[0].gy = gy; await b.mo();
+  la('không phải Sales: không có gợi ý', goiY(b, 'VGB1'), '');
   la('không phải Sales: không có nút phân công', b.the('VGB1').querySelectorAll('[data-sddviec]').map(function (x) { return x.textContent; }), ['Gửi lại mã QR']);
   la('không có lời gọi nổ muộn', noMuon, []);
   console.log(dat + ' ca đạt, ' + hong + ' ca hỏng.');
