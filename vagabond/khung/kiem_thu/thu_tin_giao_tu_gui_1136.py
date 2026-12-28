@@ -119,3 +119,33 @@ def _trang():
 		("Đang giao", "Shipper nội bộ"))], [True, False, False, False])
 	d = G.dung_trang({"trang_thai": "Đang giao", "kenh": "BE", "ngay_giao": dt.date(2026, 12, 22), "creation": _luc(7)}, [], _luc(9))
 	la("trang theo dõi cũ", (d["tieu_de"], d["the"]), ("Tài xế đang giao bánh", {"loai": "hang_xe", "hang": "BE", "link": ""}))
+
+
+@ca("v1136 đổi ý trong lúc việc nền chờ (Codex #1121): huỷ đơn, chuyển về Tạm, rút phân công, đổi kênh, giao xong, đổi ra quầy thì không gửi; không đổi gì thì gửi đúng một tin")
+def _doi_y():
+	from vagabond import tin_tu_dong as td
+
+	def chay(don=None, vd=None, **dau):
+		k = _kho_giao()
+		_them(k, 1, **dau)
+		so, _x = _quet(k)
+		la("lưới xếp một tin", so, 1)
+		k.bang["Vagabond Don Hop Thu"]["DON-1"].update(don or {})
+		k.bang["Van Don"]["VD-1"].update(vd or {})
+		viec = {o: k.hang_doi[0][1][o] for o in ("ma", "ht", "gia_tri", "khoa", "vd", "don_giao")}
+		gui = []
+		with MoiTd(k) as hk, um.patch.object(hk, "_gui_kenh", lambda h, c: gui.append(c) or "mid"):
+			return td.gui_su_kien(**viec), len(gui)
+	be = {"kenh": "BE", "shipper": None}
+	lay = {"trang_thai": "Chờ khách lấy", "kenh": "Khách tự lấy", "shipper": None, "diem_pickup": "Q3"}
+	for ten, dau in (("người của tiệm", {}), ("xe BE", be), ("khách tự lấy", lay)):
+		la(ten + ": giữ nguyên thì gửi", chay(**dau), ("gui", 1))
+		la(ten + ": đơn huỷ", chay({"huy_luc": "2026-12-22 08:00:00"}, **dau), ("huy", 0))
+		la(ten + ": đơn về Tạm", chay({"tam": 1}, **dau), ("huy", 0))
+		la(ten + ": Vận đơn huỷ", chay(vd={"trang_thai": "Huỷ"}, **dau), ("huy", 0))
+		la(ten + ": đã giao xong", chay(vd={"trang_thai": "Đã giao"}, **dau), ("huy", 0))
+	la("rút phân công", chay(vd={"shipper": None, "trang_thai": "Chờ giao"}), ("huy", 0))
+	la("bỏ người giao mà còn Đang giao", chay(vd={"shipper": None}), ("huy", 0))
+	la("đổi sang BE", chay(vd={"kenh": "BE"}), ("huy", 0))
+	la("đổi ra quầy", chay(vd={"diem_pickup": "Q3"}), ("huy", 0))
+	la("gọi xe khác", chay(vd={"booking_id": "AHA-9"}, **be), ("huy", 0))

@@ -57,7 +57,14 @@ def _():
 			la("hai tin", khong_nem("quét", lambda: TD.quet_giao(cua_ca)), 2)
 			la("đúng đơn, đúng loại", sorted((k["ma"], k["khoa"]) for k in xep), sorted([("dang_giao", "td:dg:" + v1), ("goi_xe", "td:gx:%s:" % v2)]))
 			k = [x for x in xep if x["ma"] == "dang_giao"][0]
-			khong_nem("việc nền gửi", lambda: TD.gui_su_kien(**{x: k[x] for x in ("ma", "ht", "gia_tri", "khoa") if x in k}))
+			viec = {x: k[x] for x in ("ma", "ht", "gia_tri", "khoa", "vd", "don_giao")}
+			frappe.db.set_value(D.DT, k["don_giao"], "huy_luc", luc("08:29:00"))
+			la("đơn huỷ lúc việc nền chờ thì không gửi", (khong_nem("đơn huỷ", lambda: TD.gui_su_kien(**viec)), gui), ("huy", []))
+			frappe.db.set_value(D.DT, k["don_giao"], "huy_luc", None)
+			frappe.db.set_value("Van Don", v1, "trang_thai", "Chờ giao")
+			la("rút phân công thì không gửi", (khong_nem("rút phân công", lambda: TD.gui_su_kien(**viec)), gui), ("huy", []))
+			frappe.db.set_value("Van Don", v1, "trang_thai", "Đang giao")
+			la("còn hiệu lực thì gửi", khong_nem("việc nền gửi", lambda: TD.gui_su_kien(**viec)), "gui")
 			la("gửi một tin đúng hội thoại, đúng khoá", [(a, c) for a, _b, c in gui], [(ht1, "td:dg:" + v1)])
 			dung("tin có link và khung giờ", "https://" in gui[0][1] and "9h - 11h" in gui[0][1])
 			_luu(frappe.get_doc({"doctype": H.DT_TIN, "hoi_thoai": ht1, "chieu": "Ra", "noi_dung": gui[0][1], "luc": luc("08:30:00"),

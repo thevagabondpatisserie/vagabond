@@ -199,9 +199,32 @@ def chu_xac_nhan(d, p, ht, o):
 	return soan("xac_nhan", ht, gt)
 
 
-def gui_su_kien(ma, ht, gia_tri, khoa, don=None):
+def _con_giao(ma, vd, don, khoa):
+	"""Vận đơn và đơn còn đáng nhận tin này không, đọc SAU khoá ngay trước lúc gửi (Codex #1121): trong lúc việc nền chờ,
+	Sales có thể đã huỷ đơn, chuyển về Tạm, rút phân công, gọi xe khác. Khoá đơn trước, Vận đơn sau; nhả khi gửi commit."""
+	from vagabond import hop_thu_don
+
+	frappe.db.commit()  # đọc sau khoá không dùng ảnh chụp cũ của giao dịch
+	x = frappe.db.get_value(DT_DON, don, ["tam", "huy_luc", "phieu_dat", "ma_don"], as_dict=True, for_update=True)
+	if not x or x.get("tam") or hop_thu_don.da_huy(x, khoa=True):
+		return False
+	v = frappe.db.get_value("Van Don", vd, ["name", "trang_thai", "kenh", "shipper", "diem_pickup", "booking_id"], as_dict=True, for_update=True)
+	if not v:
+		return False
+	if ma == "san_sang":
+		return v.trang_thai == "Chờ khách lấy"
+	if ma in ("goi_xe", "dang_giao", "sap_toi"):
+		if v.trang_thai != "Đang giao" or v.diem_pickup:
+			return False
+		if ma == "goi_xe":
+			return khoa_van_don(ma, v)[:60] == khoa
+		return bool(v.shipper) and v.kenh not in T.KENH_HANG_XE
+	return True
+
+
+def gui_su_kien(ma, ht, gia_tri, khoa, don=None, vd=None, don_giao=None):
 	"""Việc nền: gửi tin `ma` cho hội thoại `ht`. Trả một chữ ngắn cho ca kiểm:
-	tat, khong_ht, nhom, huy, da_co, chan, gui, loi."""
+	tat, khong_ht, nhom, huy, da_co, chan, gui, loi. `vd`, `don_giao`: Vận đơn và đơn chat của tin giao hàng."""
 	c = hop_thu.cd()
 	k = cai(c)
 	if ma not in T.MA or not k["tin"][ma]["bat"]:
@@ -229,6 +252,8 @@ def gui_su_kien(ma, ht, gia_tri, khoa, don=None):
 			return "huy"
 		if hop_thu_don.da_gui_tay(don, x):
 			return "da_co"
+	if vd and not _con_giao(ma, vd, don_giao, khoa):
+		return "huy"
 	# Khoá hội thoại rồi mới đọc khoá gửi: hai lượt việc nền cùng lúc thì lượt sau thấy dòng của lượt trước.
 	frappe.db.sql("select name from `tab%s` where name = %%s for update" % hop_thu.DT_HT, ht)
 	if frappe.db.exists(hop_thu.DT_TIN, {"hoi_thoai": ht, "khoa_gui": khoa}):
@@ -377,7 +402,7 @@ def sau_van_don(vd, ma):
 		}
 		if ma in ("goi_xe", "dang_giao", "sap_toi") and not gt["[Link theo dõi]"]:
 			return 0
-		return xep(ma, d.hoi_thoai, gt, khoa_van_don(ma, vd))
+		return xep(ma, d.hoi_thoai, gt, khoa_van_don(ma, vd), vd=vd.name, don_giao=d.name)
 	except Exception:
 		frappe.log_error(title="Tin tự động gửi khách: Vận đơn %s" % ma, message=frappe.get_traceback())
 		return 0
