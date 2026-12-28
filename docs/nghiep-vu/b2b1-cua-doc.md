@@ -2,9 +2,9 @@
 
 ## Đã công bố
 
-30 ô mới, cộng 12 ô B2a thành 42 ô trong O_THU_DUOC:
+33 ô mới, cộng 12 ô B2a thành 45 ô trong O_THU_DUOC:
 BCSANG, BCHUB, BC:BC03, BC:BC04, BC:BC05, BC:BC08, BC:BC07,
-BGIA, TRUKHO, CP242, DSMETA, GVT, BGSI, TS và 16 ô DM (DMSP, DMNSP, DMDVT, DMQD,
+BGIA, TRUKHO, CP242, DSMETA, GVT, BGSI, TS, NCC, GHDSI, SODU và 16 ô DM (DMSP, DMNSP, DMDVT, DMQD,
 DMKHO, DMBOM, DMNCC, DMNNCC, DMGIA, DMKH, DMNKH, DMPT, DMNH, DMTK,
 DMTHUE, DMTHUEM). Ảnh chụp cũ 12 ô vẫn chỉ tác động đúng 12 ô đó.
 
@@ -20,7 +20,7 @@ DMTHUE, DMTHUEM). Ảnh chụp cũ 12 ô vẫn chỉ tác động đúng 12 ô �
 - B3a đã lấy số mục từ phạm vi bản. Kịch bản ảnh chuyển số cố định sang
   đọc hằng thật; mẫu kiểm ảnh chụp cũ vẫn giữ 12.
 
-## Chưa hoàn tất, để ngoài (18 ô)
+## Chưa hoàn tất, để ngoài (15 ô)
 
 Đây là phần còn thiếu của lượt 2, không phải kết luận không thể tách được.
 Không đổi các đường sản phẩm này để tránh công bố cửa chưa đủ bằng chứng.
@@ -29,13 +29,10 @@ Không đổi các đường sản phẩm này để tránh công bố cửa ch�
 |---|---|
 | BNTM, NQ | nop_quy.danh_sach/chi_tiet/xuat_pdf dùng hai lối vào; PDF và ảnh phải theo đúng phiếu |
 | CN, CNPT | cong_no.xem_phieu/xuat_phieu, cong_no_ncc.danh_sach còn dùng ở tài chính; giữ pháp nhân và che thông tin theo vai |
-| SODU | tra_truoc_khach và luồng thu tiền dùng chung, phải tách cửa đọc khỏi đối chiếu/ghi nhận |
 | SOTANG, DUYETTANG | hang_tang.chi_tiet/xuat_ds dùng cả sổ và duyệt; chưa kiểm đầy đủ phạm vi tệp |
 | DUCHI, APPTT, DSTTNB | Lịch dự chi đi tới ho_so_tt.chi_tiet/xuat_ho_so/xem_to_app; de_nghi_chi.chi_tiet còn set_value bù nội dung chuyển khoản |
-| NCC | ncc.tai_khoan dùng cả Supplier Desk, danh_sach dùng ô chọn; không được mở số tài khoản theo ô đọc |
 | HDMUA, DCM | hoá đơn thư, PDF/XML và frappe.client; doc_ngay/tai_xml là kéo và cập nhật, không phải đọc |
 | DSVN | doi_soat_vendor.chi_tiet được gọi sau ghi ở dòng 716, 1419, 1437; còn thư gốc và tệp cần ràng nguồn |
-| GHDSI | ds_hd trả URL tệp hợp đồng trực tiếp, chưa có cửa hẹp theo hợp đồng |
 | HT | hoan_tien.ds bù so_hddt; don_huy.ds_phieu bù diem_ban; tai_unc/tai_tep dùng chung nhiều ô |
 | BT, SKCHO | Bút toán, gắn sao kê và bộ chọn động scrKhopSepay dùng chung; chưa tách hồ sơ hẹp theo từng ô |
 
@@ -66,7 +63,7 @@ dot_bien_b2b1.py và ui_b/kich_ban_quyen_ap_dung.cjs; cùng tài liệu này là
 
 Màn mới: không. Không gọi site/GitHub/mạng; không commit, push, đổi nhánh.
 
-## Nhánh b2b1b: trạng thái thực hiện
+## Nhánh b2b1b: các lượt trước (lịch sử)
 
 Đã thêm GVT: tinh, chi_tiet, ds_thu, tinh_thu, tim_nl đều kiểm đúng ô.
 Không gắn vào _doc, _bang, _tinh_cac_phieu hay validate. Bốn cửa ghi vẫn
@@ -83,12 +80,9 @@ việc còn phải làm, KHÔNG phải bằng chứng chúng không thể tách 
 
 | Ô | Chỗ còn thiếu và cách tách tối giản |
 |---|---|
-| GHDSI | gia_si.ds_hd trả tep; cần cửa nhận mã hợp đồng, kiểm File gắn đúng hợp đồng trước tải; giữ URL cũ cho vai cũ |
 | SOTANG, DUYETTANG | hang_tang.ds_don/chi_tiet/xuat_ds chung hai ô; tách mã ô cố định và kiểm chặng ở máy chủ, tách hồ sơ đơn đọc khỏi đường quầy |
-| SODU | tra_truoc_khach.ds/so_khach dùng cả tài chính; cần cửa riêng và hồ sơ hẹp cho lần nạp/hoàn, giữ so_du cho thu tiền |
 | CN | cong_no.xem_phieu được gọi sau ghi ở dòng 642, 1088, 1462 và xuất ở 1736; tách lõi và cửa PDF theo phiếu |
 | CNPT | cong_no_ncc.danh_sach trả file_url của Journal Entry; cần cửa tải UNC theo hoá đơn và bút toán liên kết, giữ kiểm pháp nhân |
-| NCC | ncc.chi_tiet gọi _tai_khoan không che, tai_khoan còn phục vụ Desk; phải giữ quyền cũ cho tài khoản ngân hàng, tách dữ liệu đọc mới không có số tài khoản |
 
 Ca mới: ba ca khung GVT (so nền có dòng, chặn ghi, giữ lõi), một ca bench
 đọc Item giả thật và kiểm GL/Item Price/phiếu thử/vai không đổi, hai đột biến.
@@ -140,3 +134,78 @@ Bench TS dựng hai tài sản và lịch trong DB, hai pháp nhân giả riêng
 SQL chỉ trả một lịch đúng phạm vi. Fixture dùng db_insert để không kích
 hoạt ghi sổ; ca này không kiểm luồng tạo/submit Asset của ERPNext. Chưa
 chạy hai ca bench trên ERPNext. Không chạy chay.py đầy đủ theo yêu cầu.
+
+## Lượt NCC, GHDSI, SODU, CN, CNPT
+
+NCC đã công bố: danh_sach, chi_tiet, mon_chua_gan, xuat_excel gác ô cố định.
+Người chỉ thêm ô không đọc Bank Account; lịch sử mua và số nợ giới hạn công ty
+mặc định. Cờ gán/sửa giữ vai cũ. tai_khoan cho Supplier Desk và tk_mac_dinh
+cho phiếu chi giữ nguyên. Bộ chọn danh_sach hiện chỉ gọi trong scrNccGan,
+là màn con của NCC; không có caller ở màn khác trong nguồn hiện tại.
+Ca so nền có dòng, lỗi, truy vấn; ca thu, thêm, ghi, Desk và app thật đã đạt.
+Có ca bench dữ liệu giả, chưa chạy ERPNext. Màn mới: không.
+
+GHDSI đã công bố: ds_hd và tai_tep_hd gác mã cố định. Người chỉ thêm ô nhận
+URL cửa hẹp theo mã hợp đồng; máy chủ tra lại trường tep và quan hệ File.
+Tệp cũ chưa gắn đúng hợp đồng bị từ chối ở cửa hẹp; không đổi File/URL cũ.
+Vai Sales/Kế toán vẫn dùng URL cũ; hd_cua_khach, lịch nhắc hạn và cửa ghi
+không đổi. Giá hợp đồng không có trường công ty, vẫn là bảng giá dùng chung.
+Ca khung có dòng và tệp, so nền, ghi, quan hệ tệp và app đạt; có ca bench
+SQL quan hệ thật, nội dung tệp giả trong bộ nhớ, chưa chạy ERPNext.
+
+SODU đã công bố: ds, so_khach và xem_hoan_coc gác ô. Tài chính gọi _doc_ds
+sau cửa vai bán hàng cũ; so_du, cai_dat của form nạp và các cửa ghi giữ nguyên.
+Sổ và hồ sơ hoàn của người thêm ô chỉ truy vấn O_DOC_SO, không có tài khoản,
+sao kê, diễn giải chuyển tiền. Hồ sơ hẹp lọc mã phiếu, khách và công ty app.
+Màn phiếu hoàn đang có nhận lối đọc từ sổ; luồng tạo/chi từ hồ sơ thanh toán
+vẫn dùng cửa cũ. Không có ảnh/PDF trả về trong hồ sơ SODU này.
+Ca nền có phiếu nạp/hoàn, thu/thêm, cửa ghi, luồng tài chính và app đã đạt.
+Có ca bench dùng phiếu giả trong DB và so GL, chưa chạy ERPNext.
+
+CN chưa công bố. Đã viết và chạy bản thử tách thân ds_khach_no,
+ds_tien_da_ve thật thành lõi không whitelist và cửa CN cố định trong bộ nhớ.
+Cửa thu chặn trước dữ liệu, cửa thêm đọc được, lập phiếu vẫn từ chối.
+Tuy nhiên ca cn_thu_pham_vi dựng hai hoá đơn cùng khách thuộc hai công ty:
+cong_no._hd_no_tho/bang_khach_no trả tổng 300 gồm cả 100 của A và 200 của B;
+TRUONG_NO không có company. Ca cn_thu_tep chạy _tap_tien_da_ve thật và nhận
+tep_unc là URL gốc do thu_tien.phieu_thu_nhap trả, không qua quan hệ phiếu.
+Bản thử chưa an toàn, không sửa sản phẩm cong_no.py, không thêm CN vào hằng.
+Cần tiếp tục truyền phạm vi từ cửa đọc xuống hai đường hoá đơn và tổng trước
+khi cộng; cửa UNC nhận phiếu thu + hoá đơn và kiểm cùng công ty. Còn phải tách
+xem_phieu khỏi tao_phieu/kiem_sepay và _phieu_html, che QR/link nhận tiền cho
+người thêm ô. Đây là phần còn thiếu của bản thử, không kết luận không thể làm.
+
+CNPT chưa công bố. Ca cnpt_thu_cua biên dịch _doc, _ket_qua và danh_sach thật
+thành bản thử trong bộ nhớ: tách get_list dành cho vai mua sang get_all chỉ
+trong lõi thử, bộ chọn giới hạn một công ty cố định, cửa CNPT chặn trước đọc.
+Ca đọc được hoá đơn đúng công ty, từ chối công ty khác và từ chối lập/duyệt;
+nhưng cong_no_ncc.danh_sach vẫn trả cho_duyet[].unc là URL File trực tiếp
+của Journal Entry. Chưa có cửa tải kiểm lại hoá đơn cùng pháp nhân, dòng
+Journal Entry Account tham chiếu hoá đơn và File gắn đúng Journal Entry.
+Bản thử chưa an toàn nên không sửa sản phẩm cong_no_ncc.py, không thêm CNPT
+vào hằng. Còn phải xử lý các cửa con khoản đã trả/xem trước ERP và thẻ đối
+chiếu trong scrNoPhaiTra, giữ nguyên cửa ghi. Không gọi đây là đã hoàn thành
+phân quyền CNPT; bằng chứng hiện tại là bản thử chạy được và tái hiện lỗ hở.
+
+Kết quả cuối lượt: 265/265 ca liên quan đạt, gồm so nền dữ liệu và lỗi,
+so HTML sáu màn với HEAD, dấu chỉ đọc một lần mỗi yêu cầu, phạm vi công ty,
+quan hệ phiếu/tệp, cửa ghi và caller dùng chung. Đột biến bắt 26/26, trong
+đó chín ca mới của NCC/GHDSI/SODU. Không chạy chay.py đầy đủ. Ba ca bench
+đã viết nhưng chưa chạy trên ERPNext, chưa xác nhận hành vi DB thật.
+Chốt chặn và git diff --check đạt. Pyflakes không có cảnh báo mới trong
+mã sản phẩm/ca kiểm; chay.py thêm một cảnh báo import chưa dùng do đăng ký
+module bằng import, cùng mẫu sẵn có. Ba cảnh báo sản phẩm có sẵn ở HEAD:
+getdate trong ncc.py, datetime trong tai_chinh.py, VAI_BAO_VE xuất lại trong
+quyen_vao_thuan.py. Cú pháp tất cả tệp Python đã sửa đạt.
+
+Tệp sản phẩm đã sửa: ncc.py, gia_si.py, tra_truoc_khach.py, hoan_coc.py,
+tai_chinh.py, quyen_vao_thuan.py; bep/20-danh-muc-quyen.js,
+bep/55-so-du-tra-truoc.js, bep/64-banh-si.js và app_bep.js đã ghép.
+Kiểm kê cua_doc_b2b1.json đánh da_ra=true cho các màn đã công bố, hai
+whitelist mới đã đăng ký thu_cua_ngo.py. Màn mới: không.
+
+Bản sửa còn ở working tree để Claude rà và commit. Nhánh
+codex/phan-quyen-b2b1b; SHA nền/HEAD không đổi:
+9c503bb373cc3d346a0bf72cb905ca43afaf9545. Chưa có SHA cho phần sửa này.
+Không gọi mạng/site/GitHub; không commit, push, merge, deploy hoặc đổi
+APPVER, patches.txt, _phien-ban.md. Chưa hoàn tất phân quyền CN/CNPT.

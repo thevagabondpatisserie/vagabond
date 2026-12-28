@@ -148,6 +148,6 @@ def _mau_in():
 	dung("có đường lùi theo đối tác", 'filters={"party_type": doc.party_type, "party": doc.party, "disabled": 0}' in m)
 	dung("chỉ lùi khi ô trên phiếu trống VÀ phiếu còn nháp", "{% if not pb_ten and doc.docstatus == 0 and doc.party_type and doc.party %}" in m)
 	dung("kê tên tệp đính kèm", '"attached_to_doctype": doc.doctype' in m and "Chứng từ đính kèm:" in m)
-	dung("chi_tiet trả tai_khoan cho màn", '"tai_khoan": _tai_khoan(ncc),' in _doc("vagabond", "ncc.py"))
+	# thu_quyen_ncc_no.ncc_so_nen gọi chi_tiet thật, so tài khoản vai cũ và nhánh chỉ đọc.
 	j = _doc("vagabond", "public", "js", "bep", "20-danh-muc-quyen.js")
 	dung("màn nhà cung cấp có nút lưu tài khoản", "vagabond.ncc.luu_tai_khoan" in j and "id=\"nccTkNh\"" in j)

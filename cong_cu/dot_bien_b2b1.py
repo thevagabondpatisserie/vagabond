@@ -52,5 +52,17 @@ mutate(gs,'ds_bang','if set(QUYEN_XEM_BANG) & _vai():','if True:','BGSI đọc t
 mutate(gs,'xem_bang','kiem_doc_o("BGSI", _kiem_xem)','pass','BGSI bỏ cửa',t.tat_ca_cua)
 mutate(ts,'xem_truoc_khau_hao','cty = None if QUYEN_XEM & set(frappe.get_roles()) else _cty()','cty = None','TS mất phạm vi pháp nhân',bt.tai_san)
 mutate(ts,'danh_sach','kiem_doc_o("TS", lambda: _kiem(QUYEN_XEM, "xem sổ tài sản"))','pass','TS bỏ cửa',t.tat_ca_cua)
+from vagabond import ncc
+from vagabond.khung.kiem_thu import thu_quyen_ncc_no as nn
+mutate(ncc,'danh_sach','kiem_doc_o("NCC", lambda: _kiem("xem danh mục nhà cung cấp"))','pass','NCC bỏ cửa đọc',nn.ncc_thu)
+mutate(ncc,'chi_tiet','{} if chi_doc else _tai_khoan(ncc)','_tai_khoan(ncc)','NCC lộ tài khoản',nn.ncc_them)
+mutate(ncc,'danh_sach','if chi_doc else {}','if False else {}','NCC đọc khác công ty',nn.ncc_them)
+mutate(gs,'ds_hd','kiem_doc_o("GHDSI", _kiem_xem_hd)','pass','GHDSI bỏ cửa đọc',nn.ghd_them)
+mutate(gs,'tai_tep_hd','f.attached_to_doctype != DT_HD or f.attached_to_name != name or f.file_url != url','False','GHDSI mất quan hệ tệp',nn.ghd_tep)
+from vagabond import tra_truoc_khach as sd
+mutate(sd,'ds','kiem_doc_o("SODU", _quyen)','pass','SODU bỏ cửa danh sách',nn.sodu_thu)
+mutate(sd,'xem_hoan_coc','"khach": chuoi(khach)','"khach": "KH-THU"','SODU đọc phiếu khách khác',nn.sodu_them)
+mutate(sd,'so_khach','chi_doc=True','chi_doc=False','SODU lộ tài khoản hoàn',nn.sodu_them)
+mutate(sd,'so_khach','"company": _cong_ty(), "customer": khach','"customer": khach','SODU hoá đơn phân bổ khác công ty',nn.sodu_hoa_don)
 print('%d/%d đột biến bắt được' % (sum(ok for _,ok in results),len(results)))
 raise SystemExit(0 if all(ok for _,ok in results) else 1)

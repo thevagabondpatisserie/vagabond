@@ -870,10 +870,9 @@ def _ten(user):
 def ds_hd(trang_thai="", khach="", ky="", tim=""):
 	"""Màn Giá hợp đồng chờ duyệt: đếm theo trạng thái, theo quán; lọc khoảng ngày gửi và ô tìm
 	(tên món, mã món, tên quán, số hợp đồng, không dấu). Chip đếm theo kết quả tìm."""
-	from vagabond.banh_si import QUYEN_SALES_SI
-
-	if not (duyet_hd_duoc() or set(QUYEN_SALES_SI) & _vai()):
-		frappe.throw("Màn này mở cho Kế toán, Sales và giám đốc.")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("GHDSI", _kiem_xem_hd)
+	chi_doc = not _co_quyen_xem_hd()
 	loc = {}
 	hn = ngay(_hom_nay())
 	if ky == "thang_nay":
@@ -898,6 +897,9 @@ def ds_hd(trang_thai="", khach="", ky="", tim=""):
 	anh = {i.name: i.image or "" for i in frappe.get_all("Item", filters={"name": ["in", list({r.mon for r in rows}) or ["__"]]},
 		fields=["name", "image"], limit_page_length=0)}
 	for r in rows:
+		if chi_doc and r.tep:
+			from urllib.parse import quote
+			r["tep"] = "/api/method/vagabond.gia_si.tai_tep_hd?name=" + quote(r.name, safe="")
 		r["anh"] = anh.get(r.mon, "")
 		r["ten_nguoi_gui"] = _ten(r.nguoi_gui) if r.nguoi_gui else ""
 		for k in ("tu_ngay", "den_ngay", "luc_gui", "luc_duyet"):
@@ -1053,3 +1055,34 @@ def trang_bang_gia(ma):
 		return None
 	b = bang_cong_khai()
 	return {"ten_quan": dk.ten_quan, "bang": b}
+
+
+def _co_quyen_xem_hd():
+	from vagabond.banh_si import QUYEN_SALES_SI
+	return bool(duyet_hd_duoc() or set(QUYEN_SALES_SI) & _vai())
+
+
+def _kiem_xem_hd():
+	if not _co_quyen_xem_hd():
+		frappe.throw("Màn này mở cho Kế toán, Sales và giám đốc.")
+
+
+@frappe.whitelist()
+def tai_tep_hd(name):
+	"""Cửa tải hẹp: chỉ tệp gắn đúng dòng giá hợp đồng đang đọc."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("GHDSI", _kiem_xem_hd)
+	url = frappe.db.get_value(DT_HD, name, "tep")
+	if not url or not url.startswith(("/private/files/", "/files/")):
+		frappe.throw("Hợp đồng chưa có tệp đính kèm hợp lệ.", frappe.PermissionError)
+	file_name = frappe.db.get_value("File", {"file_url": url,
+		"attached_to_doctype": DT_HD, "attached_to_name": name}, "name")
+	if not file_name:
+		frappe.throw("Tệp chưa được gắn đúng hợp đồng.", frappe.PermissionError)
+	f = frappe.get_doc("File", file_name)
+	if f.attached_to_doctype != DT_HD or f.attached_to_name != name or f.file_url != url:
+		frappe.throw("Tệp không thuộc hợp đồng đang xem.", frappe.PermissionError)
+	frappe.local.response.filename = f.file_name
+	frappe.local.response.filecontent = f.get_content()
+	frappe.local.response.type = "download"
+	frappe.local.response.display_content_as = "attachment"

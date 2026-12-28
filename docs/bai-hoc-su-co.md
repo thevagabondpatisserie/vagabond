@@ -3311,3 +3311,15 @@ Khách bấm quảng cáo Facebook vào web thì đường dẫn có `fbclid` d�
 - v1094 cho lõi tự chấm hàng nghìn ở mọi ô số. Quầy dùng Windows bật bộ gõ tiếng Việt, gõ hai số ở ô giảm giá đơn ShopeeFood mà ô nhảy ra cả dãy. Đã thử gõ từng phím, dán, sửa giữa số, nhưng chưa thử bộ gõ.
 - Bộ gõ giữ cả cụm đang soạn và thay cả cụm ở mỗi phím. Mã trang ghi vào ô giữa chừng thì cụm cũ nằm lại, phím sau chèn thêm cả cụm nữa. Ô `class="tien"`, `data-sl` cũ hơn cũng dính.
 - Luật: từ compositionstart tới compositionend không mã nào ghi vào ô đang gõ. Sửa ô gõ thì thử thêm bằng CDP `Input.imeSetComposition` (kịch bản `kich_ban_1085_o_so.cjs`), không chỉ bằng bàn phím thường.
+
+## 28/12/2026 - B2b.1b: cấp ô đọc không cấp hồ sơ chuyển tiền
+
+Sổ trả trước trả cả đối tượng hoàn cọc nên che số tài khoản ở màn phiếu chưa
+đủ: mảng `hoan` của `so_khach` cũng phải dùng tập trường đọc hẹp. Lọc mã
+phiếu, khách và công ty ngay trong truy vấn; hoá đơn phân bổ từ phiếu nạp
+cũng phải kiểm lại khách/công ty. Tài chính gọi lõi riêng sau cửa vai cũ để
+thu ô không chặn dự báo. Tệp hợp đồng phải được tra từ phiếu và File gắn đúng
+phiếu; không đổi File cũ để mở quyền. Ca chạy thân thật đã phát hiện tổng CN
+còn gộp pháp nhân và UNC của CN/CNPT còn trả URL gốc, nên hai ô này chưa đưa
+vào O_THU_DUOC. Chưa chạy bench ERPNext thì không coi ca khung là bằng chứng
+đã nghiệm thu quyền trên site.

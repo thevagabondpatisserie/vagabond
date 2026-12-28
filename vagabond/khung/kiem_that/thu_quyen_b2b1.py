@@ -214,3 +214,110 @@ def tai_san_doc():
                 else:raise AssertionError('mở ghi tài sản')
         nen.la('chứng từ và GL không đổi',{dt:frappe.db.count(dt) for dt in counts},counts)
         nen.la('vai không đổi',_vai_toan_bo(),before)
+
+
+@nen.ca('B2b NCC đọc nhà cung cấp giả thật, tài khoản bị che, không gán hay sửa tài khoản')
+def nha_cung_cap_doc():
+    from vagabond import ncc
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator')
+        tag='B2B-NCC-'+frappe.generate_hash(length=12)
+        doc=frappe.get_doc(dict(doctype='Supplier',supplier_name=tag,supplier_type='Company')).insert(ignore_permissions=True)
+        nen._DA_TAO.append(('Supplier',doc.name))
+        frappe.set_user(w['khac'])
+        counts={dt:frappe.db.count(dt) for dt in ['GL Entry','Journal Entry','Purchase Invoice','Bank Account','Item Supplier']}
+        before=_vai_toan_bo()
+        read=frappe.get_all
+        def own(dt,*args,**kw):
+            if dt=='Supplier':kw['filters']={'name':doc.name}
+            elif dt=='Item':kw['filters']={'name':tag+'-KHONG-CO'}
+            elif dt=='Item Supplier':kw['filters']={'supplier':doc.name}
+            return read(dt,*args,**kw)
+        with _policy(w,['NCC']),patch.object(ncc,'_cong_ty_doc',return_value=tag+'-CTY'),patch.object(ncc,'_tai_khoan',side_effect=AssertionError('đọc số tài khoản')),patch.object(frappe,'get_all',side_effect=own):
+            nen.la('danh sách đúng nhà giả',[r['name'] for r in ncc.danh_sach()['rows']],[doc.name])
+            nen.dung('Excel đọc được',bool(ncc.xuat_excel()['b64']))
+            nen.la('mặt hàng chưa gán chỉ trong ca',ncc.mon_chua_gan()['rows'],[])
+            got=ncc.chi_tiet(doc.name)
+            nen.la('đọc đúng nhà giả',got['ncc']['ma'],doc.name)
+            nen.la('không đọc tài khoản',got['tai_khoan'],{})
+            for fn,args in [(ncc.gan,('NL-THU',doc.name)),(ncc.bo_gan,('NL-THU',doc.name)),(ncc.gan_hang_loat,([],)),(ncc.luu_tai_khoan,(doc.name,))]:
+                try:fn(*args)
+                except (frappe.ValidationError,frappe.PermissionError):frappe.clear_messages()
+                else:raise AssertionError('Mở ghi '+fn.__name__)
+        nen.la('chứng từ và GL không đổi',{dt:frappe.db.count(dt) for dt in counts},counts)
+        nen.la('vai không đổi',_vai_toan_bo(),before)
+
+
+@nen.ca('B2b GHDSI đọc hợp đồng và quan hệ File thật, không duyệt giá hay đổi GL')
+def gia_hop_dong_doc():
+    from vagabond import gia_si as g
+    from frappe.core.doctype.file.file import File
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator')
+        tag='B2B-GHD-'+frappe.generate_hash(length=12)
+        # Dựng bản đọc bằng db_insert, không gọi nghiệp vụ duyệt/ghi giá.
+        doc=frappe.get_doc(dict(doctype=g.DT_HD,name=tag,khach=tag+'-KH',mon=tag+'-MON',
+            gia=100,gia_san=120,trang_thai=g.TT_CHO,tep='/private/files/'+tag+'.pdf'))
+        doc.db_insert();nen._DA_TAO.append((g.DT_HD,doc.name))
+        f=frappe.get_doc(dict(doctype='File',name=tag+'-F',file_name=tag+'.pdf',file_url=doc.tep,
+            is_private=1,attached_to_doctype=g.DT_HD,attached_to_name=tag))
+        f.db_insert();nen._DA_TAO.append(('File',f.name))
+        frappe.set_user(w['khac'])
+        counts={dt:frappe.db.count(dt) for dt in ['GL Entry','Journal Entry','Item Price',g.DT_HD,'File']}
+        before=_vai_toan_bo()
+        read=frappe.get_all
+        def own(dt,*args,**kw):
+            if dt==g.DT_HD:kw['filters']={'name':tag}
+            return read(dt,*args,**kw)
+        with _policy(w,['GHDSI']),patch.object(frappe,'get_all',side_effect=own),patch.object(File,'get_content',return_value=b'THU'):
+            got=g.ds_hd();nen.la('đúng hợp đồng giả',[r.name for r in got['rows']],[tag]);nen.la('không duyệt',got['duyet'],0)
+            g.tai_tep_hd(tag);nen.la('tải đúng nội dung giả',frappe.local.response.filecontent,b'THU')
+            for fn,args in [(g.duyet_hd,(tag,)),(g.tra_lai_hd,(tag,)),(g.gui_gia_hd,(tag+'-KH',tag+'-MON',100))]:
+                try:fn(*args)
+                except (frappe.ValidationError,frappe.PermissionError):frappe.clear_messages()
+                else:raise AssertionError('Mở ghi '+fn.__name__)
+            frappe.set_user('Administrator')
+            frappe.db.set_value('File',f.name,'attached_to_name',tag+'-KHAC')
+            frappe.set_user(w['khac'])
+            try:g.tai_tep_hd(tag)
+            except frappe.PermissionError:frappe.clear_messages()
+            else:raise AssertionError('Tải tệp hợp đồng khác')
+        nen.la('chứng từ và GL không đổi',{dt:frappe.db.count(dt) for dt in counts},counts)
+        nen.la('vai không đổi',_vai_toan_bo(),before)
+
+
+@nen.ca('B2b SODU đọc phiếu nạp/hoàn giả thật, không lộ tài khoản và không đổi chứng từ/GL')
+def so_du_khach_doc():
+    from vagabond import tra_truoc_khach as t, hoan_coc as h
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator')
+        tag='B2B-SODU-'+frappe.generate_hash(length=12)
+        def fixture(dt,suffix,**fields):
+            d=frappe.get_doc(dict(doctype=dt,name=tag+suffix,**fields));d.db_insert()
+            nen._DA_TAO.append((dt,d.name));return d.name
+        kh=fixture('Customer','-KH',customer_name='Khách thử')
+        pe=fixture(t.PE,'-NAP',docstatus=0,company=tag,party_type='Customer',party=kh,payment_type='Receive',
+            posting_date='2026-12-01',paid_amount=100,unallocated_amount=100,**{t.CO:1})
+        hc=fixture(h.DT,'-HC',cong_ty=tag,khach=kh,ten_khach='Khách thử',so_tien=10,
+            trang_thai=h.TT_CHO,so_tk='TK-GIA-THU',ly_do='tra_du')
+        khac=fixture(h.DT,'-HC-KHAC',cong_ty=tag+'-KHAC',khach=kh,so_tien=20,trang_thai=h.TT_CHO)
+        frappe.set_user(w['khac'])
+        counts={dt:frappe.db.count(dt) for dt in ['GL Entry',t.PE,t.JE,h.DT]};before=_vai_toan_bo()
+        with _policy(w,['SODU']),patch.object(t,'_cong_ty',return_value=tag):
+            nen.la('danh sách đúng khách giả',[r['khach'] for r in t.ds()['khach']],[kh])
+            got=t.so_khach(kh)
+            nen.dung('có phiếu nạp thật',pe in [r['chung_tu'] for r in got['dong']])
+            nen.la('chỉ hoàn đúng công ty',[r['name'] for r in got['hoan']],[hc])
+            nen.la('che tài khoản',got['hoan'][0]['so_tk'],'')
+            nen.la('hồ sơ hẹp',t.xem_hoan_coc(kh,hc)['name'],hc)
+            try:t.xem_hoan_coc(kh,khac)
+            except frappe.PermissionError:frappe.clear_messages()
+            else:raise AssertionError('đọc khác công ty')
+            for fn,args in [(t.tao_phieu_nap,(kh,100,'gd_thu_ho')),(t.ghi_so_phieu_nap,(t.PE,pe)),
+                    (t.ap_dung,('HD-THU',kh)),(h.huy,(hc,)),(h.ghi_so,(hc,)),(h.do_tien_ra,(hc,)),
+                    (h.noi_sao_ke,(hc,'GD-THU')),(h.luu_tk_gd,())]:
+                try:fn(*args)
+                except (frappe.ValidationError,frappe.PermissionError):frappe.clear_messages()
+                else:raise AssertionError('Mở ghi '+fn.__name__)
+        nen.la('chứng từ và GL không đổi',{dt:frappe.db.count(dt) for dt in counts},counts)
+        nen.la('vai không đổi',_vai_toan_bo(),before)

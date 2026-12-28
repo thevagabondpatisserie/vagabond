@@ -10,6 +10,9 @@ from vagabond import quyen_vao as q
 from vagabond.khung.kiem_thu.nen import ca
 
 CUA = {
+    "SODU": [['tra_truoc_khach', 'ds', {}], ['tra_truoc_khach', 'so_khach', {'khach': 'THU'}], ['tra_truoc_khach', 'xem_hoan_coc', {'khach': 'THU', 'ten': 'THU'}]],
+    "GHDSI": [['gia_si', 'ds_hd', {}], ['gia_si', 'tai_tep_hd', {'name': 'THU'}]],
+    "NCC": [['ncc', 'danh_sach', {}], ['ncc', 'chi_tiet', {'ncc': 'THU'}], ['ncc', 'mon_chua_gan', {}], ['ncc', 'xuat_excel', {}]],
     'BGSI': [['gia_si', 'ds_bang', {}], ['gia_si', 'xem_bang', {'ten': 'THU'}], ['gia_si', 'xuat_excel_bang', {'ten': 'THU'}]],
     'TS': [['tai_san','cai_dat',{'that_su':0}],['tai_san','mo_khoa_ccdc',{'that_su':0}],['tai_san', 'danh_sach', {}], ['tai_san', 'chi_tiet', {'ma': 'THU'}], ['tai_san', 'xem_truoc_khau_hao', {}], ['tai_san', 'so_tai_san', {}]],
 
