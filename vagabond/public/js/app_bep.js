@@ -90344,7 +90344,25 @@ function gmDonViNho(m) {
 
 /* Bấm lần đầu: tính theo đơn vị mua. Bấm lần nữa: trả về số trên phiếu xin. */
 function gmDoiDvm(m) {
-  if (GM.dvm[m.ma]) { delete GM.dvm[m.ma]; delete GM.sua[m.ma]; } else { GM.dvm[m.ma] = 1; GM.sua[m.ma] = m.don_vi_nho.nen; }
+  if (GM.dvm[m.ma]) { delete GM.dvm[m.ma]; delete GM.sua[m.ma]; } else { GM.dvm[m.ma] = gmDauDvm(m); GM.sua[m.ma] = m.don_vi_nho.nen; }
+}
+
+/* THUẦN: dấu của lần bấm tính lại: đúng những dòng phiếu xin, số xin và quy cách lúc bấm. */
+function gmDauDvm(m) {
+  var x = m.don_vi_nho;
+  return x ? JSON.stringify([x.dvt, x.he_so, (m.phieu || []).map(function (p) { return [p.dong, p.xin, p.dung == null ? null : p.dung]; })]) : '';
+}
+
+/* Lần bấm tính lại chỉ có giá trị cho đúng phiếu xin người bấm đã xem. Tải lại hay mở bản nháp mà phiếu
+   đã khác (người khác vừa mua, có phiếu mới, đổi quy cách) thì bỏ cả cờ lẫn số, để Thu mua xem lại
+   (QA PR 1140: không thì phiếu 3 ML thật của bộ phận khác bị sửa thành 3 Chai). */
+function gmSoatDvm() {
+  Object.keys(GM.dvm).forEach(function (ma) {
+    var m = gmTimMon(ma);
+    if (m && GM.dvm[ma] === gmDauDvm(m)) return;
+    delete GM.dvm[ma]; delete GM.sua[ma];
+    if (m) toast('Phiếu xin ' + m.ten + ' vừa đổi. Xem lại đơn vị và số mua.', 6000);
+  });
 }
 
 /* Dải chip của một món, vẽ lại được khi gõ số mua. */
@@ -90450,6 +90468,7 @@ async function scrGomMua(giu) {
   if (gmKhoiPhucDan) { GM.dan = gmGiuSua(gmKhoiPhucDan, GM.d); gmKhoiPhucDan = null; }
   if (gmKhoiPhucDvm) { GM.dvm = gmGiuSua(gmKhoiPhucDvm, GM.d); gmKhoiPhucDvm = null; }
   if (gmKhoiPhuc) { GM.sua = gmGiuSua(gmKhoiPhuc, GM.d); gmKhoiPhuc = null; }
+  gmSoatDvm();
   var d = GM.d, nhom = d.nhom || [];
   var html = gmTienDo() + '<div class="card" style="padding:12px 14px;font-size:13.5px;line-height:1.55;color:#374151">' +
     '<b>' + d.so_phieu + ' phiếu</b> yêu cầu mua chưa lên đơn, <b>' + nhom.length + ' nhà cung cấp</b>. ' +

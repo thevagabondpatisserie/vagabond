@@ -22,7 +22,7 @@ function moi(gy, loai) {
     api: async (m, a) => { g.goi.push([m, a.ma_hang]); if (gy instanceof Error) throw gy; return { mon: gy }; },
     getList: async dt => dt === 'Item' ? [{ name: 'DAU', item_name: 'Dầu mẫu', stock_uom: 'ML' }] : [{ parent: 'DAU', uom: 'Chai', conversion_factor: 900 }] };
   vm.createContext(g);
-  vm.runInContext(['async function buildItems', 'async function dvmLay', 'function dvmNghi', 'function dvmKhoi', 'function dvmVe', 'async function dvmTai', 'async function dvmHoi'].map(t => lay(t, TAO)).join('\n') + '\n' + ['function gmDonViNho', 'function gmDoiDvm', 'function gmSoMua', 'function gmTimHang', 'function gmPhan', 'function gmDongChot', 'function gmCacKho'].map(t => lay(t, GOM)).join('\n'), g);
+  vm.runInContext(['async function buildItems', 'async function dvmLay', 'function dvmNghi', 'function dvmKhoi', 'function dvmVe', 'async function dvmTai', 'async function dvmHoi'].map(t => lay(t, TAO)).join('\n') + '\n' + ['function gmDonViNho', 'function gmDoiDvm', 'function gmDauDvm', 'function gmSoMua', 'function gmTimHang', 'function gmPhan', 'function gmDongChot', 'function gmCacKho'].map(t => lay(t, GOM)).join('\n'), g);
   return g;
 }
 (async () => {
