@@ -448,8 +448,8 @@ Từ khoá: đơn huỷ Pancake, đơn đã huỷ, khách huỷ đơn online, ti
 Đơn huỷ bên Pancake mà khách đã chuyển tiền thì không bao giờ có hoá đơn, nên không tìm được ở Doanh số. Các đơn này chờ hoàn ở màn này.
 
 **Các bước**
-1. Mở màn, chưa thấy đơn thì bấm [[Đồng bộ Pancake]]. Tìm theo mã đơn, tên khách, số điện thoại.
-2. Bấm vào đơn, kiểm ô Số tiền trả lại khách.
+1. Mở màn. Đơn huỷ trong ERP có ngay; đơn huỷ trên Pancake chưa thấy thì bấm [[Đồng bộ]]. Tìm theo mã đơn, tên khách, số điện thoại.
+2. Bấm vào đơn, kiểm ô Số tiền trả lại khách. Đơn lên từ chat thì lý do, tài khoản khách nhắn, ảnh khung chat đã điền sẵn, đọc lại từng ô.
 3. Chọn lý do huỷ, bấm [[Tải lên bằng chứng]] (ảnh khung chat với khách).
 4. Chọn ngân hàng, gõ số tài khoản, tên chủ tài khoản.
 5. Gõ mã OTP của quản lý (quản lý tự bấm thì để trống), bấm [[Gửi kế toán duyệt]].
@@ -464,6 +464,7 @@ Từ khoá: đơn huỷ Pancake, đơn đã huỷ, khách huỷ đơn online, ti
 **Lưu ý**
 - Chuyển lại đúng tài khoản khách đã chuyển đến. Khách xin đổi tài khoản thì gọi điện xác minh trước, đây là kịch bản lừa đảo hay gặp.
 - Giữ lại một phần tiền nguyên liệu: việc này do giám đốc quyết; phần giữ lại phải xuất hoá đơn riêng.
+- Đơn trả hết bằng thẻ, tiền mặt: Kế toán hoàn theo đúng cách khách đã trả, xong thì bấm vào đơn, chọn [[Đã hoàn xong]].
 
 ## Xem phiếu hoàn tiền đang tới đâu
 Từ khoá: phiếu hoàn tiền, theo dõi hoàn tiền, khách hỏi tiền tới đâu, uỷ nhiệm chi, UNC, tải UNC gửi khách, cash back, lập phiếu hoàn, refund status
@@ -3470,6 +3471,38 @@ Lên đơn trong hội thoại: đơn vào Pancake POS như đơn tạo tay, r�
 - Bấm Tạo đơn hai lần không ra hai đơn.
 - Đổi điểm Club chưa có ở màn này: đổi trên Pancake như cũ.
 
+## Chat tư vấn khách: huỷ đơn, báo khách và hoàn tiền
+Từ khoá: huỷ đơn, khách xin huỷ, nút huỷ đơn, huỷ đơn trong chat, cancel, đơn trùng, trả bánh về Kiểm bánh, hoàn tiền đơn huỷ, báo khách đã huỷ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Chat tư vấn khách, khối Đơn của khách | [[Huỷ đơn]], [[Hoàn tiền]] |
+| Sales | Đơn hàng, mở đơn mã VGB | [[Huỷ đơn]] |
+
+**Các bước**
+1. Bấm vào đơn ở khối Đơn của khách, bấm [[Huỷ đơn]]. Khách nhắn xin huỷ thì phần gợi ý có sẵn nút này.
+2. Đọc số tiền khách đã trả, lý do máy chọn sẵn. Chưa đúng thì chọn lại.
+3. Đọc tin báo khách, sửa nếu cần, hoặc chọn [[Không nhắn]].
+4. Bấm [[Huỷ đơn và nhắn khách]].
+5. Khách đã chuyển khoản: hồ sơ hoàn tiền tự mở, đã điền sẵn. Khách chưa gửi số tài khoản thì bấm [[Đóng]].
+6. Khách gửi số tài khoản: bấm [[Hoàn tiền]] ở đơn đó. Tài khoản đã điền sẵn, đọc lại rồi bấm [[Gửi kế toán duyệt]].
+
+**Máy tự làm khi huỷ**
+- Khoá link thanh toán và mã QR, trả bánh về Kiểm bánh, huỷ vận đơn, trả lại điểm thành viên đã dùng.
+- Đơn đã vào yêu cầu sản xuất thì nhóm Zalo Bếp nhận tin bớt bánh.
+- Khách trả bằng thẻ, tiền mặt thì Kế toán nhận tin, đơn nằm ở màn Đơn đã huỷ chờ hoàn.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Bánh đang trên đường giao | Gọi xe quay về, ghi Không giao được ở Vận đơn, rồi huỷ |
+| Đơn đã ghi sổ hoá đơn, đơn đã giao xong | Làm phiếu hoàn tiền từ hoá đơn ở màn Doanh thu |
+| Đơn này lên trên Pancake từ trước | Huỷ trên Pancake |
+
+**Lưu ý**
+- Đơn huỷ rồi không mở lại được. Thấy nhắc đơn trùng thì kiểm mã trước khi bấm.
+- Tin gửi khách không hứa hoàn bao nhiêu. Giữ lại tiền nguyên liệu hay không do giám đốc quyết.
+
 ## Chat tư vấn khách: báo Sales khi khách nhắn, gửi lại tin hỏng, tự xếp loại
 Từ khoá: thông báo khách nhắn, chuông chat khách, tắt thông báo chat, gửi lại tin, đang gửi, xếp loại chat, thẻ phân loại
 
@@ -4320,7 +4353,7 @@ Từ khoá: sửa đơn ERP, sửa đơn web, đổi món, đổi ngày, huỷ �
 1. Mở đơn mã VGB (chat, web, đơn tặng, Sales lên), bấm [[Sửa đơn]]. Thẻ Tạo đơn mở ra với đủ thông tin của đơn.
 2. Sửa ô cần đổi, bấm [[Cập nhật đơn]], đọc các thay đổi và tổng mới rồi xác nhận. Vận đơn, Kiểm bánh đổi theo.
 3. Đơn có chip Đổi sau YCSX hoặc Huỷ sau YCSX: báo bếp rồi bấm [[Đã báo bếp]].
-4. Khách bỏ đơn: mở đơn, bấm Huỷ đơn, ghi lý do. Đơn huỷ không mở lại được, lên đơn mới.
+4. Khách bỏ đơn: mở đơn, bấm [[Huỷ đơn]], chọn lý do. Bảng này giống trong Chat tư vấn khách, xem mục Chat tư vấn khách: huỷ đơn, báo khách và hoàn tiền. Đơn huỷ không mở lại được, lên đơn mới.
 
 **Khi không sửa được**
 | Màn báo | Việc cần làm |
@@ -4332,7 +4365,7 @@ Từ khoá: sửa đơn ERP, sửa đơn web, đổi món, đổi ngày, huỷ �
 **Lưu ý**
 - Món giữ giá lúc lên đơn, quà tặng giữ nguyên dù bảng giá đổi sau đó.
 - Bản đang sửa không tự lưu: thoát trước khi bấm Cập nhật đơn thì đơn giữ như cũ.
-- Khách đã trả tiền mà huỷ: làm hoàn tiền ở màn Đơn huỷ.
+- Khách đã trả tiền mà huỷ: hồ sơ hoàn tiền tự mở ngay sau khi huỷ, làm sau thì vào màn Đơn đã huỷ chờ hoàn.
 - Mỗi lần sửa có ghi lại ai đổi gì, lúc nào.
 - Đơn cũ trên Pancake vẫn sửa trên Pancake.
 

@@ -642,6 +642,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v886 Lô chi: ô UNC cả lô nhận tệp zip UNC của BIZ MBBank (anh Việt 17/12/2026).
 	thu_lo_chi_886,
 	# v787 Pancake huỷ đơn thì Chat, Quản lý đơn hàng đặt trước, mã QR cùng biết (kiểm thử Sales 11/12/2026).
+	thu_huy_don_1148,
 	thu_huy_don_chat_787,
 	# v788 form khách không mất món, Gửi món không có mã bánh sỉ (kiểm thử Sales 11/12/2026, BL-15, BL-02).
 	thu_form_mon_si_788,

@@ -32,6 +32,7 @@ DONG_LINK_TT = "Thanh toán và theo dõi đơn hàng: " + O_LINK_TT
 # v1085: đơn không phải trả qua link (trả lúc nhận, đã trả đủ) vẫn nhận link của đơn để xem trạng thái.
 O_LINK_DON = "[Link đơn]"
 DONG_LINK_DON = "Theo dõi đơn hàng: " + O_LINK_DON
+O_HOAN = "[Hoàn tiền]"
 
 # v1085 (anh Việt chọn "Đổi cả 13 tin" 27/12/2026): chữ mặc định viết trang trọng, cùng giọng với trang đơn hàng.
 # Mã tin, tên, khi nào gửi, kiểu ("tu_dong": máy gửi theo sự kiện, có công tắc;
@@ -98,6 +99,11 @@ MAU = (
 		"Tự gửi khi nhân viên giao hàng đưa bánh tới quầy, hoặc tới khung giờ nhận mà đơn đang Chờ khách lấy.",
 		"tu_dong", 0, (), ("[Mã đơn]", "[Cửa hàng]", "[Giờ nhận]"),
 		"Đơn hàng [Mã đơn] đã sẵn sàng tại [Cửa hàng]. Vui lòng đến nhận trong khung giờ [Giờ nhận] và cung cấp mã đơn tại quầy."),
+	# v1148 (anh Việt 28/12/2026): Sales huỷ đơn trong app thì báo khách, xin luôn tài khoản nhận hoàn nếu khách đã trả.
+	("huy_don", "Báo đơn đã huỷ",
+		"Gửi khi Sales bấm Huỷ đơn và để bật Báo khách. Khách đã trả tiền thì máy thêm câu xin tài khoản nhận hoàn ở ô [Hoàn tiền].",
+		"sales", None, (), ("[Mã đơn]", O_HOAN),
+		"The Vagabond xin thông báo đơn hàng [Mã đơn] của [anh/chị] đã được huỷ.\n" + O_HOAN + "\nTrân trọng cảm ơn [anh/chị]."),
 	("danh_gia", "Mời đánh giá Google",
 		"Gửi khi Sales bấm Mời đánh giá trên hội thoại. Không kèm quà: Google cấm đổi quà lấy đánh giá.",
 		"sales", None, ("[Link đánh giá]",), ("[Cửa hàng]", "[Link đánh giá]"),
@@ -115,6 +121,7 @@ MAU_THU = {
 	"[Ngày nhận]": "24/12", "[Địa chỉ]": "12 đường Số 3, phường Bến Thành", "[Thanh toán]": "Chuyển khoản QR",
 	"[Cửa hàng]": "The Vagabond Quận 1", "[Hãng xe]": "Ahamove", "[Link theo dõi]": "https://delivery.thevagabondpatisserie.com/VGB2612D0042-k7m2xq9p",
 	"[Link đánh giá]": "https://g.page/r/thu/review",
+	O_HOAN: "The Vagabond đã nhận 780.000 đ cho đơn hàng này. Để làm thủ tục hoàn tiền, vui lòng cung cấp tên ngân hàng, số tài khoản và tên chủ tài khoản.",
 	"[Link form]": "https://thevagabondpatisserie.com/dat-banh/k7m2xq9p", "[Hạn link]": "24 giờ",
 }
 

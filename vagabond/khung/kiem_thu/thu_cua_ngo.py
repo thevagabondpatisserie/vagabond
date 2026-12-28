@@ -1070,6 +1070,7 @@ CUA_NGO = {
 	"noi_tien_don.py": ["go"],
 	# v787 kiểm thử Sales 11/12: đối soát huỷ một đơn Pancake (xem trước, ghi có nhật ký).
 	"huy_don_chat.py": ["doi_soat_mot_don"],
+	"huy_don.py": ["bang_chung_chat", "huy", "xem"],
 	"so_don_thuan.py": [],
 	# v1134: chỉ đọc, cùng nhóm người với màn Đơn hàng (so_don._kiem_quyen).
 	"tim_ma_don.py": ["tim"],

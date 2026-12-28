@@ -43,9 +43,9 @@ LOAI_TU_CHU_DE = {
 
 # Việc gợi ý được phép, và chữ trên nút. Không có việc nào tự gửi khách: nút chỉ mở đúng
 # màn (Gửi món, Gửi form, Gửi QR đều còn bước xác nhận của Sales) hoặc chèn câu vào ô soạn.
-VIEC = ("lap_lai", "mo_tao_don", "gui_mon", "hoi_thieu", "cau_mau", "gui_form", "gui_qr")
+VIEC = ("lap_lai", "mo_tao_don", "gui_mon", "hoi_thieu", "cau_mau", "gui_form", "gui_qr", "huy_don", "hoan_don")
 # Việc máy chủ tự quyết theo dữ liệu, mô hình không được tự thêm.
-VIEC_MAY = ("lap_lai", "mo_tao_don")
+VIEC_MAY = ("lap_lai", "mo_tao_don", "huy_don", "hoan_don")
 CHU_VIEC = {
 	"lap_lai": "Dùng lại đơn trước",
 	"mo_tao_don": "Mở Tạo đơn",
@@ -54,6 +54,8 @@ CHU_VIEC = {
 	"cau_mau": "Chèn câu mẫu",
 	"gui_form": "Gửi form",
 	"gui_qr": "Gửi QR",
+	"huy_don": "Huỷ đơn",
+	"hoan_don": "Hoàn tiền",
 }
 TRAN_VIEC = 3
 TRAN_MON_VIEC = 5

@@ -104,6 +104,7 @@ LY_DO_HUY = (
 	("Bep khong kip lam", "Bếp không kịp làm"),
 	("Het nguyen lieu", "Hết nguyên liệu"),
 	("Trung don", "Trùng đơn"),
+	("Khong lien he duoc", "Không liên hệ được khách"),
 	("Khac", "Khác"),
 )
 
@@ -115,6 +116,17 @@ def nhan_ly_do(khoa):
 		if a == k:
 			return b
 	return k
+
+
+def khoa_ly_do(nhan):
+	"""Nhãn lý do đã ghi trên đơn -> khoá. THUẦN. Chữ Sales tự gõ là "Khac", trống thì trống."""
+	s = str(nhan or "").strip()
+	return next((a for a, b in LY_DO_HUY if s in (a, b)), "Khac" if s else "")
+
+
+def ly_do_chon():
+	"""Bảng chip lý do cho mọi màn huỷ đơn và hoàn tiền."""
+	return [{"k": a, "ten": b} for a, b in LY_DO_HUY]
 
 
 # ---------------------------------------------------------------- phép thuần
@@ -178,8 +190,8 @@ def dem_theo_chip(cac_dong):
 
 
 def tien_cho_hoan(cac_dong):
-	"""Tổng tiền đang giữ hộ khách, chỉ tính đơn còn phải hoàn."""
-	return sum(flt(d.get("da_nhan")) for d in (cac_dong or ())
+	"""Tổng tiền đang giữ hộ khách, chỉ tính đơn còn phải hoàn. Gồm cả phần trả bằng thẻ, tiền mặt (v1148)."""
+	return sum(flt(d.get("da_nhan")) + flt(d.get("tra_khac")) for d in (cac_dong or ())
 		if (d.get("trang_thai") or "") in (CHO_HOAN, DANG_HOAN))
 
 
@@ -536,6 +548,59 @@ def _tt_ho_so(ho_so):
 	return frappe.db.get_value("Vagabond Hoan Tien", ho_so, "trang_thai")
 
 
+def tien_ve(cac_ma):
+	"""Sao kê thấy bao nhiêu tiền cho từng mã đơn. Dò cả ID nội bộ lẫn mã hiển thị, y như bảng doanh số."""
+	from vagabond.ban_hang import _sepay_theo_don
+
+	return _sepay_theo_don(_shop()[1] or "0", sorted({str(m) for m in cac_ma if m})) or {}
+
+
+def _nap(o, d, tien):
+	"""Ghi một đơn huỷ vào bảng đệm. Trả True khi là dòng mới. KHÔNG đụng dòng người ta đã bấm Bỏ qua.
+
+	v1148: tiền khách trả bằng thẻ, tiền mặt không có trên sao kê nên `da_nhan` bằng 0. Trước đây đơn đó
+	hiện "Không phải hoàn" rồi tự dọn sau 30 ngày. Nay phần đó nằm ở `tra_khac`, đơn đứng ở Chờ hoàn.
+	`da_nhan` giữ nguyên nghĩa (đúng số vào tài khoản ngân hàng) vì phiếu thu Nợ 112 lấy theo nó."""
+	from vagabond import cua_don
+	from vagabond import huy_don_thuan as hd
+
+	t = tien.get(d["ma_don"]) or tien.get((d["ma_hien_thi"] or "").upper()) or {}
+	d["da_nhan"] = flt(t.get("nhan"))
+	d["ma_gd"] = (t.get("ma") or "")[:140]
+	khac = hd.tra_khac(o, d["da_nhan"]) if cua_don.la_ma(d["ma_don"]) else []
+	d["tra_khac"] = sum(x[1] for x in khac)
+	d["tra_khac_chu"] = hd.chu_tra_khac(khac)[:140]
+	ten = frappe.db.exists(DT, {"ma_don": d["ma_don"]})
+	doc = frappe.get_doc(DT, ten) if ten else frappe.new_doc(DT)
+	cu = (doc.trang_thai or "").strip() if ten else ""
+	if cu == BO_QUA:
+		# Ghi chú mang vết ai bỏ qua, ai báo đã hoàn xong: nhịp đồng bộ không được đè.
+		d = {k: v for k, v in d.items() if k != "ghi_chu_don"}
+	doc.update(d)
+	doc.dong_bo_luc = now_datetime()
+	doc.trang_thai = trang_thai_don(d["da_nhan"] + d["tra_khac"], _tt_ho_so(doc.ho_so_hoan), 1 if cu == BO_QUA else 0)
+	if ten:
+		doc.save(ignore_permissions=True)
+	else:
+		doc.insert(ignore_permissions=True)
+	return not ten
+
+
+def ghi_mot(o):
+	"""v1148: đơn vừa huỷ trong app vào bảng này ngay, không chờ nhịp 30 phút. Hỏng thì ghi nhật ký, nhịp sẽ bù."""
+	frappe.db.savepoint("don_huy_mot")
+	try:
+		d = _doc_don(o)
+		_nap(o, d, tien_ve([d["ma_don"]]))
+	except Exception as e:
+		from vagabond.loi_csdl import chet_giao_dich
+
+		if chet_giao_dich(e):
+			raise
+		frappe.db.rollback(save_point="don_huy_mot")
+		frappe.log_error(frappe.get_traceback(), "don_huy: ghi don %s" % o.get("id"))
+
+
 @frappe.whitelist()
 def dong_bo(so_ngay=NGAY_GIU):
 	"""Kéo đơn huỷ từ Pancake về bảng đệm và dò tiền cho từng đơn.
@@ -548,8 +613,6 @@ def dong_bo(so_ngay=NGAY_GIU):
 	# quyen chi ap cho nguoi bam nut.
 	if frappe.session.user != "Administrator":
 		_quyen()
-	from vagabond.ban_hang import _sepay_theo_don
-
 	goc = _keo_don_huy(so_ngay)
 	# Kiểm thử Sales 11/12 (BL-13, BL-14): huỷ phải tới đơn chat và mã QR chưa thu của
 	# đúng đơn, kể cả đơn tự lấy chưa có vận đơn. Một nguồn: huy_don_chat.ap_huy_pancake.
@@ -557,43 +620,18 @@ def dong_bo(so_ngay=NGAY_GIU):
 
 	for o in goc:
 		huy_don_chat.ap_huy_an_toan(o, "don_huy")
-	dons = [_doc_don(o) for o in goc if la_don_huy(o)]
-	dons = [d for d in dons if d["ma_don"]]
+	dons = [(o, _doc_don(o)) for o in goc if la_don_huy(o)]
+	dons = [(o, d) for o, d in dons if d["ma_don"]]
 	if not dons:
 		return {"quet": 0, "moi": 0, "cap_nhat": 0, "don_dep": don_ban_dem()}
 
-	_c, shop = _shop()
-	# Dò cả hai đường: ID nội bộ và mã hiển thị, y như bảng doanh số làm.
-	ma_tim = []
-	for d in dons:
-		ma_tim.append(d["ma_don"])
-		if d["ma_hien_thi"] and d["ma_hien_thi"] != d["ma_don"]:
-			ma_tim.append(d["ma_hien_thi"])
-	tien = _sepay_theo_don(shop, ma_tim) or {}
-
+	tien = tien_ve([m for _o, d in dons for m in (d["ma_don"], d["ma_hien_thi"])])
 	moi = cap_nhat = 0
-	for d in dons:
-		t = tien.get(d["ma_don"]) or tien.get((d["ma_hien_thi"] or "").upper()) or {}
-		d["da_nhan"] = flt(t.get("nhan"))
-		d["ma_gd"] = (t.get("ma") or "")[:140]
-		ten = frappe.db.exists(DT, {"ma_don": d["ma_don"]})
-		if ten:
-			doc = frappe.get_doc(DT, ten)
-			cu = (doc.trang_thai or "").strip()
-			for khoa, gia_tri in d.items():
-				doc.set(khoa, gia_tri)
-			doc.dong_bo_luc = now_datetime()
-			doc.trang_thai = trang_thai_don(
-				doc.da_nhan, _tt_ho_so(doc.ho_so_hoan), 1 if cu == BO_QUA else 0)
-			doc.save(ignore_permissions=True)
-			cap_nhat += 1
-		else:
-			doc = frappe.new_doc(DT)
-			doc.update(d)
-			doc.dong_bo_luc = now_datetime()
-			doc.trang_thai = trang_thai_don(d["da_nhan"])
-			doc.insert(ignore_permissions=True)
+	for o, d in dons:
+		if _nap(o, d, tien):
 			moi += 1
+		else:
+			cap_nhat += 1
 	return {
 		"quet": len(dons), "moi": moi, "cap_nhat": cap_nhat,
 		"don_dep": don_ban_dem(),
@@ -662,7 +700,7 @@ def ds(trang_thai="", tim="", so_dong=200):
 	if tt and tt in NHAN_TT:
 		loc["trang_thai"] = tt
 	truong = ["name", "ma_don", "ma_hien_thi", "ten_khach", "sdt", "tong_don",
-		"da_nhan", "ngay_dat", "ngay_giao", "huy_luc", "trang_thai",
+		"da_nhan", "tra_khac", "tra_khac_chu", "ngay_dat", "ngay_giao", "huy_luc", "trang_thai",
 		"ho_so_hoan", "hoa_don", "ghi_chu_don", "ma_gd"]
 	# Ô tìm chạy Ở MÁY CHỦ, không lọc lại bằng Python sau khi đã cắt dòng.
 	# Trước 31/08/2026 chỗ này cắt 200 dòng mới nhất rồi mới lọc, nên gõ mã
@@ -675,7 +713,7 @@ def ds(trang_thai="", tim="", so_dong=200):
 	# Số trên chip đếm theo ĐÚNG ô tìm đang gõ. Nếu không thì gõ một cái tên
 	# ra 2 dòng mà chip vẫn báo 40, và người đọc không biết tin con số nào.
 	tat_ca = frappe.get_all(DT, filters=tim_kiem.them_loc({}, DT, tim, TRUONG_TIM_DON),
-		fields=["trang_thai", "da_nhan"], limit_page_length=0)
+		fields=["trang_thai", "da_nhan", "tra_khac"], limit_page_length=0)
 	for d in dong:
 		d["nhan_trang_thai"] = NHAN_TT.get(d["trang_thai"], d["trang_thai"])
 		d["muc_hoan"] = muc_hoan(d["da_nhan"])
@@ -728,6 +766,8 @@ def xuat_excel(trang_thai="", tim=""):
 		("sdt", "So dien thoai"),
 		("tong_don", "Tong tien don"),
 		("da_nhan", "Khach da chuyen"),
+		("tra_khac", "Tra cach khac"),
+		("tra_khac_chu", "Cach tra khac"),
 		("muc_hoan", "Phai hoan"),
 		("nhan_trang_thai", "Trang thai"),
 		("ho_so_hoan", "Ho so hoan tien"),
@@ -1215,7 +1255,12 @@ def xem_hoan(ma_don):
 		"Vagabond Hoan Tien", d.ho_so_hoan,
 		["name", "trang_thai", "so_tien"], as_dict=True)
 	duoc = 1 if (flt(d.da_nhan) > 0 and not d.ho_so_hoan) else 0
+	from vagabond import huy_don
+
 	return {
+		# v1148: tài khoản khách nhắn trong chat và lý do lúc huỷ, máy điền sẵn, người lập đọc lại.
+		"dien": huy_don.dien_hoan(d.ma_don) if duoc else {},
+		"tra_khac": flt(d.tra_khac), "tra_khac_chu": d.tra_khac_chu or "",
 		"ma_don": d.ma_don,
 		"ma_hien_thi": d.ma_hien_thi,
 		"ten_khach": d.ten_khach,
@@ -1229,13 +1274,15 @@ def xem_hoan(ma_don):
 		"noi_dung_ck": noi_dung_chuyen_khoan(d.ma_don, d.ma_hien_thi),
 		# Màn hình vẽ chip từ bảng này chứ không tự chế danh sách. Xem ghi
 		# chú ở LY_DO_HUY về vì sao.
-		"ly_do_chon": [{"k": a, "ten": b} for a, b in LY_DO_HUY],
+		"ly_do_chon": ly_do_chon(),
 		"goi_y_bang_chung": (
 			"Chụp hình khung chat với khách, khung chat bếp không làm kịp,..."
 		),
 		"vi_sao": (
 			("Đơn này đã có hồ sơ %s đang ở trạng thái \"%s\"." % (
 				cu["name"], cu["trang_thai"])) if cu
+			else ("Khách trả bằng %s, không qua sao kê ngân hàng. Kế toán hoàn theo đúng cách khách đã trả." % d.tra_khac_chu)
+			if flt(d.da_nhan) <= 0 and flt(d.tra_khac) > 0
 			else ("Chưa thấy đồng nào của đơn này về tài khoản công ty. Nếu khách "
 			      "có chuyển thật thì đối chiếu sao kê rồi bấm Đồng bộ lại."
 			      if flt(d.da_nhan) <= 0 else "")
@@ -1399,6 +1446,8 @@ def tao_hoan(ma_don, so_tien=0, ly_do="", ten_tk="", so_tk="", ngan_hang="",
 	noi_dung = noi_dung_chuyen_khoan(d.ma_don, d.ma_hien_thi)
 	ghi = ("[Huỷ đơn Pancake] %s. Lý do: %s. %s" % (
 		mo_ta, nhan_ly_do(ly_do) or "không ghi", (dien_giai or "").strip())).strip()
+	if flt(d.tra_khac) > 0:
+		ghi += " Khách còn trả %s, phần này hoàn riêng theo đúng cách đã trả." % d.tra_khac_chu
 
 	ho_so = frappe.get_doc({
 		"doctype": HT,

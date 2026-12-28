@@ -12,6 +12,16 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1148
+- Chat tư vấn khách: huỷ đơn, báo khách và hoàn tiền
+- Sửa, huỷ đơn đặt bánh trong ERP
+- Hoàn tiền đơn Pancake đã huỷ
+Mới: Chat tư vấn khách có nút Huỷ đơn ở từng đơn và ở thẻ Sửa đơn. Hệ thống chọn sẵn lý do theo tin khách, soạn sẵn tin báo khách, tự khoá mã QR, trả bánh, huỷ vận đơn, báo Bếp. | Chat tư vấn khách: huỷ đơn, báo khách và hoàn tiền
+Mới: Khách đã chuyển khoản thì huỷ xong hồ sơ hoàn tiền tự mở, điền sẵn tài khoản khách nhắn trong chat và ảnh khung chat. | Chat tư vấn khách: huỷ đơn, báo khách và hoàn tiền
+Sửa: Đơn trả bằng thẻ hoặc tiền mặt rồi huỷ nay nằm trong danh sách chờ hoàn, trước đây không hiện là còn phải hoàn. | Hoàn tiền đơn Pancake đã huỷ
+Việc Sales / Quầy: Khách xin huỷ thì bấm Huỷ đơn ngay trong chat, đọc lý do và tin báo khách rồi xác nhận. Không cần nhắn riêng cho Bếp. | Chat tư vấn khách: huỷ đơn, báo khách và hoàn tiền
+Việc Kế toán / Thu mua: Đơn trả thẻ, tiền mặt đã huỷ thì hoàn theo đúng cách khách trả, rồi mở đơn ở màn Đơn đã huỷ chờ hoàn, bấm Đã hoàn xong. | Hoàn tiền đơn Pancake đã huỷ
+
 ## v1141
 - Web đặt bánh: tin Zalo kèm link giao hàng cho khách
 Mới: Đơn đặt trên web phân công giao xong thì người đặt tự nhận tin Zalo có nút Theo dõi đơn hàng. Chạy sau khi Zalo duyệt mẫu và mã mẫu được khai trong Cài đặt. | Web đặt bánh: tin Zalo kèm link giao hàng cho khách
