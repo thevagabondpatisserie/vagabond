@@ -153,7 +153,7 @@ def _():
 		la("đã xem rồi thì thay được, bản cũ không quay lại", (kq["ok"], _cua(hs)["R2"].tra_loi), (1, "Câu khác"))
 
 
-@ca("1124 đánh giá Google v1170: bật 4, 5 sao thì chỉ đánh giá khen mới tự lên Google, tắt thì không câu nào tự gửi")
+@ca("1124 đánh giá Google v1171: bật 4, 5 sao thì chỉ đánh giá khen mới tự lên Google, tắt thì không câu nào tự gửi")
 def _():
 	hs, goi = _hs(), []
 	ds = [_rv(hs, 1), _rv(hs, 2, starRating="ONE"), _rv(hs, 3), _rv(hs, 4, createTime="2020-01-01T00:00:00Z")]
@@ -177,7 +177,7 @@ def _():
 		la("ghi rõ hệ thống gửi", frappe.db.get_value(D.DT, c["R1"].name, ["nhap_boi", "nguoi_gui"]), (T.MAY_GUI, ""))
 
 
-@ca("1124 đánh giá Google v1170: đánh giá xấu vào Việc cần làm rồi tự hết khi trả lời xong; lời khen chỉ lấy câu 5 sao còn trên Google")
+@ca("1124 đánh giá Google v1171: đánh giá xấu vào Việc cần làm rồi tự hết khi trả lời xong; lời khen chỉ lấy câu 5 sao còn trên Google")
 def _():
 	hs = _hs()
 	khen = "Bánh ngon, không quá ngọt, nhân viên thân thiện và nhiệt tình."

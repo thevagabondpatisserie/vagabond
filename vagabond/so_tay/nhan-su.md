@@ -904,7 +904,7 @@ Dưới Pháp ngữ hôm nay là một câu khách viết khi chấm 5 sao trên
 **Lưu ý**
 - Câu trích nguyên văn, không hiện tên khách. Lời có ý chê thì không lấy.
 - Thẻ tự ẩn khi chưa nối Google hoặc chưa có câu phù hợp. Quản trị hệ thống nối Google ở màn Đánh giá Google.
-- Bản 1170.
+- Bản 1171.
 
 ## Bạn đồng hành trên màn Chấm công
 Từ khoá: bạn đồng hành, thú cưng, nhân vật, chú tiểu, bé sen, mèo mướp, bánh sừng bò, rùa, gấu trúc, thần đèn, cánh cụt, đổi bạn, mới gặp, thân quen, tri kỷ, chấm công

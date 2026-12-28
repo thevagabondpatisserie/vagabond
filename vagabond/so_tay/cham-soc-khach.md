@@ -295,7 +295,7 @@ Bật thì AI trả lời thẳng trên Google, thường trong vòng 15 phút. 
 - Chỉ đánh giá viết từ lúc bật mới tự trả lời. Đánh giá viết trước đó vẫn do người gửi.
 - Câu có người đang sửa, hoặc AI viết dính số điện thoại, đường link, hứa tặng, giảm giá, hoàn tiền thì hệ thống để lại, đưa vào Việc cần làm của Marketing.
 - Muốn sửa câu đã lên Google thì mở đánh giá đó, sửa rồi bấm [[Gửi lên Google]].
-- Bản 1170.
+- Bản 1171.
 
 ## Xem hiệu quả chiến dịch
 Từ khoá: hiệu quả chiến dịch, đo chiến dịch, doanh thu chiến dịch, nhóm đối chứng, mang về thêm, tỷ lệ mua, bình quân mỗi khách, đơn dùng mã, kết thúc chiến dịch, ROI

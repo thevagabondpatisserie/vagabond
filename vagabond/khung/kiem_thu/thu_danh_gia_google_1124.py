@@ -278,7 +278,7 @@ def _khach_sua():
 	la("không đổi gì thì giữ", chay("AI"), ("Câu đang có", "AI"))
 
 
-@ca("v1170 lệnh gửi chỉ nằm ở một hàm, chỉ hai nơi gọi: người bấm Gửi và lượt tự trả lời")
+@ca("v1171 lệnh gửi chỉ nằm ở một hàm, chỉ hai nơi gọi: người bấm Gửi và lượt tự trả lời")
 def _mot_duong_gui():
 	import ast
 	cay = ast.parse(open(os.path.join(GOC, "vagabond", "danh_gia_google.py"), encoding="utf-8").read())
@@ -292,7 +292,7 @@ KHEN = {"muc": "khen", "tu_khen": "2026-12-28 08:00:00", "tu_che": ""}
 MOI_SAO = {"muc": "moi", "tu_khen": "2026-12-28 08:00:00", "tu_che": "2026-12-28 08:30:00"}
 
 
-@ca("v1170 tự trả lời: mặc định tắt, đúng nhóm sao đã bật, chỉ đánh giá viết từ lúc bật, người đụng vào hay câu có hứa hẹn thì không gửi")
+@ca("v1171 tự trả lời: mặc định tắt, đúng nhóm sao đã bật, chỉ đánh giá viết từ lúc bật, người đụng vào hay câu có hứa hẹn thì không gửi")
 def _can_tu_gui():
 	d = lambda **k: dict({"trang_thai": T.CHUA, "sao": 5, "nhap": "Trân trọng cảm ơn Quý khách.", "nhap_boi": "AI", "tao_luc": "2026-12-28 09:00:00"}, **k)
 	la("chưa bật bao giờ, đã tắt", [T.can_tu_gui(d(), c) for c in ({}, None, {"muc": "tat", "tu_khen": "2026-01-01 00:00:00"})], [False] * 3)
@@ -320,7 +320,7 @@ def _tu_dong(dong, google, cd=KHEN, cd_sau=None):
 		return _gui(dong, google, chu="Trân trọng cảm ơn Quý khách.")
 
 
-@ca("v1170 tự trả lời: xét lại sau khi khoá dòng, khách vừa sửa lời hay Google đã có câu thì không gửi; gửi xong ghi rõ hệ thống gửi")
+@ca("v1171 tự trả lời: xét lại sau khi khoá dòng, khách vừa sửa lời hay Google đã có câu thì không gửi; gửi xong ghi rõ hệ thống gửi")
 def _tu_dong_gui():
 	dat = lambda **k: _dong(**dict({"sao": 5, "noi_dung": "Bánh hơi khô", "tao_luc": "2026-12-28 09:00:00", "nhap": "Trân trọng cảm ơn Quý khách.", "nhap_boi": "AI"}, **k))
 	gg = lambda pt, u, t: _rv(starRating="FIVE") if pt == "GET" else {"comment": t["comment"], "updateTime": "2026-12-28T02:00:00Z"}
@@ -339,7 +339,7 @@ def _tu_dong_gui():
 		la("Google đã có câu", (pt(goi), kq["ok"], kq.get("da_co")), (["GET"], 0, 1))
 
 
-@ca("v1170 lượt tự trả lời: tắt thì không đọc gì; Google chê một câu thì để người sửa, một cửa hàng hỏng không giữ chân cửa hàng kia")
+@ca("v1171 lượt tự trả lời: tắt thì không đọc gì; Google chê một câu thì để người sửa, một cửa hàng hỏng không giữ chân cửa hàng kia")
 def _luot_tu_gui():
 	ds = [Doi(name="A%d" % i, ten_dia_diem="A", trang_thai=T.CHUA, sao=5, nhap="Câu %d" % i, nhap_boi="AI", tao_luc="2026-12-28 09:00:00") for i in range(5)]
 	ds += [Doi(ds[0], name="B0", ten_dia_diem="B"), Doi(ds[0], name="B1", ten_dia_diem="B"), Doi(ds[0], name="B2", ten_dia_diem="B", sao=1)]
@@ -363,7 +363,7 @@ def _luot_tu_gui():
 	la("câu bị chê thôi là câu máy soạn", sql, [("Google không nhận câu máy soạn", "B0", "Câu 0")])
 
 
-@ca("v1170 đổi mức tự trả lời: chỉ giám đốc, quản trị; mức lạ bị từ chối; ô lưu riêng, lượt đọc không ghi đè")
+@ca("v1171 đổi mức tự trả lời: chỉ giám đốc, quản trị; mức lạ bị từ chối; ô lưu riêng, lượt đọc không ghi đè")
 def _doi_muc():
 	luu = []
 
@@ -380,7 +380,7 @@ def _doi_muc():
 	dung("khác ô của lượt đọc", D.O_TU_GUI != D.O_TT and D.O_TU_GUI in [f["fieldname"] for f in D.TRUONG_MOI["Vagabond Settings"]])
 
 
-@ca("v1170 Việc cần làm của Marketing: 1 tới 3 sao chưa trả lời, câu bị từ chối, câu khen máy phải để lại; trả lời xong thì hết, đánh giá cũ không đổ ra")
+@ca("v1171 Việc cần làm của Marketing: 1 tới 3 sao chưa trả lời, câu bị từ chối, câu khen máy phải để lại; trả lời xong thì hết, đánh giá cũ không đổ ra")
 def _viec_mkt():
 	moc = T.moc_viec("2026-12-28 23:00:00")
 	la("lùi 30 ngày; chưa nối thì trống", (moc, T.moc_viec(None), T.moc_viec("")), ("2026-11-28 23:00:00", "", ""))
@@ -406,7 +406,7 @@ def _viec_mkt():
 	dung("Marketing mở được màn", "Marketing" in D.VAI and "Marketing" in D.VAI_BAO)
 
 
-@ca("v1170 Khách gửi lời khen: chỉ câu khen tiếng Việt, không ý chê, không số điện thoại; một ngày một câu cho cả tiệm, hôm sau đổi")
+@ca("v1171 Khách gửi lời khen: chỉ câu khen tiếng Việt, không ý chê, không số điện thoại; một ngày một câu cho cả tiệm, hôm sau đổi")
 def _loi_khen():
 	tot = "Bánh ngon, không quá ngọt, nhân viên thân thiện và nhiệt tình."
 	la("lấy nguyên câu", T.cau_khen(tot), tot)

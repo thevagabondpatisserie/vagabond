@@ -7641,7 +7641,7 @@ function vclMo(x) {
   /* v889: tài sản bàn giao: người được giao mở màn Nhận tài sản; Kế toán, giám đốc mở máy trả thiếu. */
   if (l === 'lich_tuan') return llvMoTuan(x.tuan, x.tu);
   if (l === 'tai_san') return tsMoViec(x);
-  /* v1170: đánh giá Google cần trả lời: mở thẳng đúng đánh giá đó. */
+  /* v1171: đánh giá Google cần trả lời: mở thẳng đúng đánh giá đó. */
   if (l === 'danh_gia_google') return go(function () { return scrDggMo(x.ma); });
   /* v890: lần Meta trừ tiền thẻ chưa lập hồ sơ, bị trả lại, hay chờ kế toán duyệt: mở thẳng hồ sơ. */
   if (l === 'meta_tru_the') return go(function () { return qmtHoSo(x.ma); });
@@ -32491,7 +32491,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1170';
+var APPVER = '1171';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -108193,7 +108193,7 @@ function ccTheCau(i, coTho, ra) {
       '<span aria-hidden="true" style="flex:none;font-size:20px;color:#475467">›</span></button>' : '') +
     '</div>';
 }
-/* THUẦN. v1170 (anh Việt 28/12/2026): "bên dưới pháp ngữ hôm nay đó là Khách gửi lời khen kèm hình 5 ngôi sao kiểu
+/* THUẦN. v1171 (anh Việt 28/12/2026): "bên dưới pháp ngữ hôm nay đó là Khách gửi lời khen kèm hình 5 ngôi sao kiểu
    handdraw". Một ngôi sao nét tay: mười đỉnh lệch nhẹ theo i nên năm ngôi không ngôi nào giống ngôi nào, tô màu
    lem khỏi nét như bút sáp, viền đi hai lượt. */
 function ccSaoTay(i) {

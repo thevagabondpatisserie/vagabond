@@ -222,7 +222,7 @@ ca('lời đọc lúc mở màn về muộn: không thay câu AI vừa soạn, k
   ra = await thu({ nhap: 'Câu AI mới', nhap_boi: 'AI' }, 'data-dggsoan', dong({ trang_thai: 'Đã gỡ trên Google', noi_dung: '' }));
   dung('đã gỡ thì hết ô', !ra.k.con.dggChu);
 });
-ca('v1170 tự trả lời: Sales chỉ thấy mức đang bật; giám đốc bật phải xác nhận, tắt thì tắt ngay', async function () {
+ca('v1171 tự trả lời: Sales chỉ thấy mức đang bật; giám đốc bật phải xác nhận, tắt thì tắt ngay', async function () {
   var tg = function (muc, doi) { return kq({ tu_gui: { muc: muc, boi: muc === 'tat' ? '' : 'Giám Đốc <b>', luc: '2026-12-28 09:00:00', doi: doi } }); };
   var tra = function (muc, doi) { return function (m, a) { return m === 'dat_tu_gui' ? { muc: a.muc, boi: 'Giám Đốc Mẫu', luc: '2026-12-28 10:00:00' } : tg(muc, doi); }; };
   var goi = function (g) { return g.ra.api.filter(function (x) { return x[0] === 'dat_tu_gui'; }); };

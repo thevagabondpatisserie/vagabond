@@ -1444,7 +1444,7 @@ function ccTheCau(i, coTho, ra) {
       '<span aria-hidden="true" style="flex:none;font-size:20px;color:#475467">›</span></button>' : '') +
     '</div>';
 }
-/* THUẦN. v1170 (anh Việt 28/12/2026): "bên dưới pháp ngữ hôm nay đó là Khách gửi lời khen kèm hình 5 ngôi sao kiểu
+/* THUẦN. v1171 (anh Việt 28/12/2026): "bên dưới pháp ngữ hôm nay đó là Khách gửi lời khen kèm hình 5 ngôi sao kiểu
    handdraw". Một ngôi sao nét tay: mười đỉnh lệch nhẹ theo i nên năm ngôi không ngôi nào giống ngôi nào, tô màu
    lem khỏi nét như bút sáp, viền đi hai lượt. */
 function ccSaoTay(i) {

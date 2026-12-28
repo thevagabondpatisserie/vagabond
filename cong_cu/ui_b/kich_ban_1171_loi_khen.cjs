@@ -1,5 +1,5 @@
-/* v1170: thẻ Khách gửi lời khen dưới Pháp ngữ hôm nay (Chấm công) và dòng Đánh giá Google ở Việc cần làm. Dữ liệu giả.
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1170_loi_khen.cjs --che-do bat --khung 390x1000 --ra <thư mục> */
+/* v1171: thẻ Khách gửi lời khen dưới Pháp ngữ hôm nay (Chấm công) và dòng Đánh giá Google ở Việc cần làm. Dữ liệu giả.
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1171_loi_khen.cjs --che-do bat --khung 390x1000 --ra <thư mục> */
 'use strict';
 var ns = require('./kich_ban_nhan_su.cjs');
 var CC = ns.filter(function (m) { return m.ten === 'cham-cong'; })[0];

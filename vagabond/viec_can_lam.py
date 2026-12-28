@@ -129,7 +129,7 @@ LOAI_PHIEU = (
 	("meta_tru_the", "Hồ sơ trừ tiền Meta", "🧾"),
 	# v1019 (anh Việt 24/12/2026): phần việc Thu mua, Kế toán, Marketing trên đơn event (don_event.viec).
 	("don_event", "Đơn event", "🎉"),
-	# v1170 (anh Việt 28/12/2026): đánh giá Google 1 tới 3 sao chưa trả lời, vào việc của Marketing (danh_gia_google.viec).
+	# v1171 (anh Việt 28/12/2026): đánh giá Google 1 tới 3 sao chưa trả lời, vào việc của Marketing (danh_gia_google.viec).
 	("danh_gia_google", "Đánh giá Google", "⭐"),
 )
 
@@ -253,7 +253,7 @@ MA_TRAN = {
 	"meta_tru_the": VAI_MKT | {"AP Kiểm soát (FIN)", "Accounts Manager", "System Manager"},
 	# v1019: đơn event tự lọc theo bộ phận của người xem (don_event.viec).
 	"don_event": VAI_THU_MUA | VAI_KE_TOAN | VAI_MKT,
-	# v1170: quản lý cửa hàng, giám đốc đã có chuông; việc trả lời là của Marketing.
+	# v1171: quản lý cửa hàng, giám đốc đã có chuông; việc trả lời là của Marketing.
 	"danh_gia_google": set(VAI_MKT),
 }
 
@@ -968,7 +968,7 @@ def _viec_tim_khach_si(nguoi, vai):
 
 
 def _viec_danh_gia_google():
-	"""v1170: đánh giá Google cần người trả lời (danh_gia_google.viec)."""
+	"""v1171: đánh giá Google cần người trả lời (danh_gia_google.viec)."""
 	from vagabond import danh_gia_google
 	return danh_gia_google.viec()
 
@@ -997,7 +997,7 @@ NHAN_TT = {
 	# v838: máy báo hỏng chưa ghi Đã sửa (bao_tri.viec).
 	"dang_hong": "đang hỏng",
 	"chua_xem": "chưa xem",
-	# v1170: đánh giá Google.
+	# v1171: đánh giá Google.
 	"cho_tra_loi": "chờ trả lời", "gg_tu_choi": "Google từ chối",
 }
 MAU_TT = {

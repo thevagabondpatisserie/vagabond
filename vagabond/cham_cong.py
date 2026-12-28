@@ -2057,7 +2057,7 @@ def _nhac_ho_so(hs):
 
 
 def _phan_vui(hs, mo_dun, ca, bg):
-	"""v874: Bạn đồng hành, Đậu tích phước, v1170 Khách gửi lời khen trên màn Chấm công. Lỗi đọc phần này không được làm hỏng
+	"""v874: Bạn đồng hành, Đậu tích phước, v1171 Khách gửi lời khen trên màn Chấm công. Lỗi đọc phần này không được làm hỏng
 	màn chấm công: trả None thì app giữ màn như cũ."""
 	try:
 		if mo_dun == "ban_dong_hanh":

@@ -182,7 +182,7 @@ function viTri(m, chon) { var s = m.khung.innerHTML || ''; return s.indexOf(chon
     dung('thẻ câu ngay sau nút chấm', viTri(m, 'data-cccham') < viTri(m, 'data-ccthecau') && viTri(m, 'data-ccthecau') < viTri(m, 'data-ccdk'));
   });
 
-  await ca('v1170 Khách gửi lời khen: ngay dưới Pháp ngữ, năm sao vẽ tay khác nhau, chữ khách không thành thẻ HTML; không có câu thì không có thẻ', async function () {
+  await ca('v1171 Khách gửi lời khen: ngay dưới Pháp ngữ, năm sao vẽ tay khác nhau, chữ khách không thành thẻ HTML; không có câu thì không có thẻ', async function () {
     var m = moMan(kqVao({ loi_khen: { cau: 'Bánh ngon <b>lắm</b>', cua_hang: '9 Phố Mẫu', thang: '12/2026' } }), [0]);
     await m.g.scrCc(); await tick();
     var the = q(m, '[data-cckhen]');
