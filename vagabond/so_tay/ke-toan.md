@@ -1255,6 +1255,30 @@ Chuỗi kẹt thì nhóm Zalo đã tích các tin dưới đây nhận tin sớm
 - Nhóm nào nhận tin nào: Cài đặt lõi và API, nút [[Chọn tin nhận]].
 - Ghi sổ tay, kéo đơn sang ngày khác, huỷ ghi sổ: liên hệ kế toán trưởng.
 
+## Đơn hôm trước máy tự ghi sổ
+Từ khoá: đơn hôm qua, tiền về sau nửa đêm, kéo đơn sang hôm nay, tự ghi sổ, đơn còn treo, đơn nháp ngày cũ, sang năm mới, thuế 10%
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Đơn còn treo (/don-con-treo) | Không cần bấm |
+
+Đơn của Sales hôm trước chưa ghi sổ mà nay đã đủ điều kiện thì máy tự chuyển sang hôm nay, ghi sổ và xuất hoá đơn mang ngày hôm nay. Máy làm lúc 07:35, 13:35 và 21:35.
+
+**Kế toán thấy gì**
+- 22:00 nhóm Zalo Kế toán nhận một dòng: máy đã chuyển mấy đơn, tổng bao nhiêu tiền. Chỉ để biết.
+- Ngày bán gốc vẫn được giữ trên hoá đơn. Kiểm bánh và Kiểm kho đếm theo ngày bán gốc.
+
+**Máy để lại cho người xem**
+| Đơn | Việc cần làm |
+|---|---|
+| Chưa thấy tiền, chưa đủ tiền, hàng tặng chờ duyệt | Gỡ theo lý do ở màn Đơn còn treo. Đủ điều kiện thì lượt sau máy tự làm |
+| Đã bán quá 14 ngày mà vẫn chưa ghi sổ được | Mở đơn xem lỗi rồi xử |
+| Bán năm 2026, sang 2027 còn nháp | Kế toán xem thuế suất 8% hay 10% trước khi ghi sổ |
+| Bill tại quầy của ngày cũ | Kế toán chuyển ngày như trước |
+
+**Lưu ý**
+- Tắt tự ghi sổ ở Cài đặt cuối ngày thì máy cũng ngừng việc này.
+
 ## Nhập tệp sao kê ngân hàng
 Từ khoá: nhập sao kê, sao kê ngân hàng, bank statement, import sao kê, thiếu giao dịch, nạp bù sao kê, Excel ngân hàng, CSV, SePay thiếu
 
@@ -1697,6 +1721,7 @@ Thứ Hai 08:00 máy báo chỗ dữ liệu tuần trước còn cần kiểm. M
 | Mục | Ai xử lý |
 |---|---|
 | Bánh giữ tồn bán ra, không thấy phiếu hoàn tất lệnh trong 14 ngày | Bếp |
+| Máy chưa ghi đủ sản xuất đêm gần nhất (kèm lý do) | Kế toán giá thành |
 | Món không giữ tồn bán theo công thức, chưa xác minh tiêu hao | Kế toán giá thành |
 | Dấu hiệu cần kiểm số cân (đơn vị cân đong) | Bếp |
 | Kho bếp lâu chưa kiểm kê | Bếp |
@@ -1706,6 +1731,7 @@ Thứ Hai 08:00 máy báo chỗ dữ liệu tuần trước còn cần kiểm. M
 - Bán và lệnh tính theo ngày ghi sổ; tồn, giá vốn, công thức là số lúc đọc, ghi ở dòng "Đọc lúc".
 - Hết dòng cảnh báo chưa có nghĩa là đủ dữ liệu tính hao hụt.
 - Máy chỉ nêu số công thức ghi % hao hụt lớn hơn 0, không phân biệt 0% với chưa khai.
+- Món nước đã trừ nguyên liệu theo công thức thì không bị nhắc.
 
 ## Đối soát nhà cung cấp tự động qua hộp thư doisoat@
 Từ khoá: hộp thư đối soát, doisoat, email đối soát, ShopeeFood, GrabFood, GreenSM, chữ ký số, DKIM, tải tay, thư gốc, eml, đọc lại thư, sao kê đối tác
@@ -1979,6 +2005,7 @@ Từ khoá: rà hồ sơ, giám đốc duyệt, duyệt APP, duyệt nhiều h�
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Giám đốc | Việc cần làm > nhóm Chờ giám đốc duyệt | [[Xem kết quả và duyệt]] |
+| Giám đốc | Từng hồ sơ thanh toán | [[Giám đốc duyệt]] |
 
 Hệ thống rà từng hồ sơ thanh toán Kế toán đã ký, xếp ba nhóm. Giám đốc vẫn là người bấm duyệt.
 
@@ -1987,6 +2014,7 @@ Hệ thống rà từng hồ sơ thanh toán Kế toán đã ký, xếp ba nhóm
 2. Nhóm Nên duyệt: bấm nút [[Duyệt ... hồ sơ nên duyệt]] ở đáy màn để duyệt cả nhóm.
 3. Nhóm Cần xem: đọc lý do trên thẻ, bấm [[Xem đủ ... điểm]] để mở hết, rồi bấm [[Duyệt]], [[Trả lại]] hoặc [[Xem]].
 4. Nhóm Chưa nên duyệt: bấm [[Trả lại]] kèm lý do, hoặc [[Xem]] để mở hồ sơ.
+5. Mở từng hồ sơ: kết quả rà nằm ngay dưới số tiền.
 
 **Lưu ý**
 - Cần xem khi: hoá đơn cao hơn phiếu nhập quá 2% (tối đa 200.000 đ), giá mua tăng từ 10% và chênh từ 200.000 đ, số tiền hơn gấp đôi mức thường trả, trùng tiền trong 30 ngày, tài khoản nhận mới khai, hoá đơn chưa về, khoản từ 100 triệu.

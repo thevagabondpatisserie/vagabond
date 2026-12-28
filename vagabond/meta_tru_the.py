@@ -724,9 +724,42 @@ TRUONG_DS = ["name", "ma_gd", "luc_tru", "so_tien", "tien_te", "the", "tham_chie
 	"canh_bao", "tai_khoan_qc"]
 
 
+def _kiem_doc_qc():
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("QCMETA", lambda: _kiem(VAI_LAP | VAI_DUYET | {"Accounts User"}))
+
+
+def _kiem_doc_the():
+	# Cửa cũ còn phục vụ kế toán từ Việc cần làm; Marketing phải qua quyền ô.
+	from vagabond.quyen_vao import doc_chinh_sach_hieu_luc
+	if doc_chinh_sach_hieu_luc() is None:
+		return _kiem(VAI_LAP | VAI_DUYET | {"Accounts User"})
+	if _vai() & (VAI_DUYET | {"Accounts User"}):
+		return _kiem(VAI_LAP | VAI_DUYET | {"Accounts User"})
+	return _kiem_doc_qc()
+
+
+def _xem_sau_ghi(ten):
+	from vagabond.quyen_vao import doc_chinh_sach_hieu_luc
+	if doc_chinh_sach_hieu_luc() is None:
+		return xem(ten)
+	_kiem(VAI_LAP | VAI_DUYET | {"Accounts User"})
+	return _doc_xem(ten)
+
+
 @frappe.whitelist()
 def danh_sach(tu=None, den=None, trang_thai=None):
-	_kiem(VAI_LAP | VAI_DUYET | {"Accounts User"})
+	_kiem_doc_the()
+	return _doc_danh_sach(tu, den, trang_thai)
+
+
+@frappe.whitelist()
+def danh_sach_qc(tu=None, den=None, trang_thai=None):
+	_kiem_doc_qc()
+	return _doc_danh_sach(tu, den, trang_thai)
+
+
+def _doc_danh_sach(tu=None, den=None, trang_thai=None):
 	den = getdate(den or nowdate())
 	tu = getdate(tu or add_days(den, -30))
 	rows = frappe.get_all(DT, filters=_loc({"luc_tru": ["between", [str(tu) + " 00:00:00", str(den) + " 23:59:59"]]}),
@@ -743,7 +776,17 @@ def danh_sach(tu=None, den=None, trang_thai=None):
 
 @frappe.whitelist()
 def xem(ten):
-	_kiem(VAI_LAP | VAI_DUYET | {"Accounts User"})
+	_kiem_doc_the()
+	return _doc_xem(ten)
+
+
+@frappe.whitelist()
+def xem_qc(ten=None):
+	_kiem_doc_qc()
+	return _doc_xem(ten)
+
+
+def _doc_xem(ten):
 	r = frappe.get_doc(DT, ten)
 	g = _khop_quanh([r]).get(r.ma_gd)
 	ra = _dong(r, g)
@@ -774,7 +817,7 @@ def lap_ho_so(ten, ghi_chu=None):
 	"""Marketing gửi kế toán duyệt. Giữ khoá giao dịch thẻ đã khớp lúc gửi."""
 	_kiem(VAI_LAP)
 	_khoa(ten)
-	x = xem(ten)
+	x = _xem_sau_ghi(ten)
 	tt = _doi(ten, "lap", ghi_chu=(ghi_chu or "").strip()[:500] if ghi_chu is not None else frappe.db.get_value(DT, ten, "ghi_chu"),
 		nguoi_lap=frappe.session.user, luc_lap=now_datetime(), ly_do_tra="", khoa_the=x.get("khoa_the") or "")
 	return {"trang_thai": tt}
@@ -799,7 +842,7 @@ def lap_ca_loat(ten_ds):
 def duyet(ten):
 	_kiem(VAI_DUYET)
 	_khoa(ten)
-	return {"trang_thai": _duyet_mot(ten, xem(ten))}
+	return {"trang_thai": _duyet_mot(ten, _xem_sau_ghi(ten))}
 
 
 def _khoa(ten):
@@ -869,6 +912,17 @@ def gan_bien_lai(ten, tep):
 
 @frappe.whitelist()
 def tai_bien_lai(ten):
+	_kiem_doc_the()
+	return _doc_tai_bien_lai(ten)
+
+
+@frappe.whitelist()
+def tai_bien_lai_qc(ten=None):
+	_kiem_doc_qc()
+	return _doc_tai_bien_lai(ten)
+
+
+def _doc_tai_bien_lai(ten):
 	"""Ruột tệp biên lai của một hồ sơ, base64, cho nút Xem biên lai.
 
 	Vì sao không đưa thẳng đường /private/files (anh Việt 21/12/2026: bấm Xem
@@ -882,7 +936,6 @@ def tai_bien_lai(ten):
 	Chống đọc chùi: chỉ đọc tệp đang đính vào ĐÚNG hồ sơ này."""
 	from vagabond.hoan_tien import ruot_tep_b64
 
-	_kiem(VAI_LAP | VAI_DUYET | {"Accounts User"})
 	ten = (ten or "").strip()
 	url = frappe.db.get_value(DT, ten, "bien_lai") if ten else None
 	if not url:

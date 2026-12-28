@@ -472,7 +472,8 @@ def ds(tt="", dung="", ky="", tu="", den="", tim="", moi=1):
 	from vagabond import crm
 	from vagabond.khung.cong_cu_ds import khoang_ky
 
-	_quyen()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("MAUZL", lambda: _quyen())
 	zalo, du, loi = _mau_nho(str(moi) != "0")
 	luu = frappe.get_all(DT, fields=["name", "ten_mau", "trang_thai", "ma_mau", "creation"], limit_page_length=0)
 	dong = gop_dong(zalo, luu, _dung_o())
@@ -487,7 +488,8 @@ def xem(ma=None):
 	"""Một mẫu trên Zalo: trạng thái, lý do, giá, ô tự điền kèm dữ liệu mẫu để gửi thử."""
 	from vagabond import crm, zalo_kich_ban as zk
 
-	_quyen()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("MAUZL", lambda: _quyen())
 	ma = _ma(ma)
 	d = _doc_mau(ma)
 	if not d.get("ok"):
@@ -740,3 +742,12 @@ def gui_duyet(name=None, modified=None):
 		return dict(_ra_ban(doc), ok=0, loi_gui=doc.ket_qua)
 	kq = _xong(doc, truoc, cau_loi(j))
 	return dict(kq, ok=0, loi_gui=kq["ket_qua"])
+
+
+@frappe.whitelist()
+def doc_ban(name=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('MAUZL', lambda: _quyen(False))
+	if not name or not frappe.db.exists(DT, name):
+		frappe.throw('Không còn bản soạn này.')
+	return {'ban': _ra_ban(frappe.get_doc(DT, name)), 'sua': 0}

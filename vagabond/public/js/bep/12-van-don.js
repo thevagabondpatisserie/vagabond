@@ -782,30 +782,7 @@ async function scrVdView(name) {
     if (k === 'chiduong') { vdMoDuong(vdDich(d)); return; }
     if (k === 'suadc') { return vdSuaDieuChuyen(d); }
     if (k === 'phancong') {
-      busy(true);
-      if (!vtShipper) { try { vtShipper = await api('vagabond.van_don.ds_shipper'); } catch (e7) { vtShipper = []; } }
-      await vdNapDiem();
-      busy(false);
-      var opsP = vdOpsGiao(vtShipper, d);
-      sheet('Phân công đơn này cho ai', opsP, d.shipper || '', async function (o) {
-        busy(true);
-        try {
-          var kq = await vdGanNguoiGiao(name, o, d);
-          busy(false);
-          if (!kq) return go(function () { return scrVdView(name); }, true);
-          if (kq.app) {
-            if (kq.goiXe) { go(function () { return scrVdGoiXe(name, kq.app); }); return; }
-            toast('Đã ghi nhận đơn đi ' + kq.app);
-          go(function () { return scrVdView(name); }, true);
-            return;
-          }
-          toast(kq.boDiem ? 'Đã bỏ điểm. Đơn quay lại giao tận nơi cho khách.'
-            : kq.diem
-            ? 'Đơn để khách ra ' + vdDiemNgan(kq.diem) + ' lấy. Quầy đó thấy đơn ở tab Khách tự lấy.'
-            : (o.value ? 'Đã phân công cho ' + o.label : 'Đã gỡ người chở khỏi đơn'));
-          go(function () { return scrVdView(name); }, true);
-        } catch (e8) { busy(false); baoTin((e8 && e8.message) || 'Phân công lỗi'); }
-      });
+      await vdChonShipper(name, d, function () { go(function () { return scrVdView(name); }, true); });
       return;
     }
     if (k === 'ky') { return go(function () { return scrVdKy(name, d); }); }
@@ -1183,7 +1160,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1130';
+var APPVER = '1137';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -1669,27 +1646,93 @@ var VD_APPS = [
 /* Mot o, hai viec khac nhau: AI CHO hop banh, va KHACH LAY O DAU.
    Chon diem KHONG go ten shipper ra, vi don hay gap nhat la banh lam o 307
    roi book xe cho ra 9TCV cho khach den lay (anh Viet 05/09/2026). Muon bo
-   diem thi co dong rieng, chi hien khi don dang co diem. */
+   diem thi co dong rieng, chi hien khi don dang co diem.
+   Khách hẹn tự lấy (anh Việt 28/12/2026): điểm khách hẹn đứng đầu, kèm lối đổi sang giao tận nơi. */
+function vdDonVgb(d) { return /^VGB\d{4}E\d+$/.test(String((d && d.ma_don) || '').trim().toUpperCase()) ? String(d.ma_don).trim().toUpperCase() : ''; }
+/* THUẦN: khách hẹn tự lấy theo ĐƠN. Vận đơn cũ chưa ghi cách nhận thì đọc theo kênh, như máy chủ. */
+function vdHenLay(d) {
+  if (!d) return false;
+  if (d.hen_lay !== undefined) return !!Number(d.hen_lay);
+  return d.cach_nhan ? d.cach_nhan === 'Tự lấy' : d.kenh === 'Khách tự lấy';
+}
 function vdOpsGiao(ds, d) {
   /* Chỉ mời gỡ khi đơn đang có người chở; dòng không có số liệu thì vẫn để. */
   var out = !d || !d.name || d.shipper || vdApp(d.kenh) ? [{ value: '', label: 'Gỡ người chở, giữ nguyên nơi khách lấy', icon: '↩️' }] : [];
   if (d && d.diem_pickup) {
-    out.push({ value: 'bodiem', label: 'Bỏ điểm, quay lại giao tận nơi cho khách', icon: '🏠' });
+    out.push(vdHenLay(d) ? { value: 'bodiem', label: 'Bỏ điểm lấy, để phân công lại', icon: '↩️', phu: 'Đơn về ô Cần phân công, cách nhận giữ nguyên' }
+      : { value: 'bodiem', label: 'Bỏ điểm, quay lại giao tận nơi cho khách', icon: '🏠' });
   }
-  return out
-    .concat((ds || []).map(function (x) { return { value: x.user, label: x.ten, icon: '🛵' }; }))
-    .concat((vtDiem || []).map(function (x) {
-      return { value: 'diem:' + x.ma, label: x.nhan, icon: '🏬', mo: x.dia_chi || '' };
-    }))
-    .concat(VD_APPS.map(function (a) {
-      return { value: 'app:' + a.ten, label: a.ten + (a.api ? '' : ' (đặt tay trên app)'), img: vdLogoApp(a) };
-    }));
+  var hen = vdHenLay(d), diem = (vtDiem || []).map(function (x) {
+    var dung = hen && x.ma === d.diem_hen;
+    return { value: 'diem:' + x.ma, label: 'Khách tự lấy tại ' + x.ngan, icon: '🏬', tim: x.nhan, dung: dung,
+      phu: dung ? 'Điểm khách đã hẹn' : hen ? '' : d && d.name && !d.diem_pickup && vdDonVgb(d) ? 'Khách đổi ý tự ra lấy: hệ thống bỏ phí giao, tính tiền trả lại' : '' };
+  });
+  if (hen) {
+    diem.sort(function (a, b) { return (b.dung ? 1 : 0) - (a.dung ? 1 : 0); });
+    return diem.concat([{ value: 'doigiao', label: 'Khách đổi ý, cần giao tận nơi', icon: '🏠',
+      phu: vdDonVgb(d) ? 'Điền địa chỉ, hệ thống tính phí giao thu thêm' : 'Đổi địa chỉ và phí giao trên Pancake POS' }], out, vdOpsCho(ds));
+  }
+  return out.concat((ds || []).map(vdOpNguoi), diem, vdOpsHang());
 }
+function vdOpNguoi(x) { return { value: x.user, label: x.ten, icon: '🛵' }; }
+function vdOpsHang() {
+  return VD_APPS.map(function (a) { return { value: 'app:' + a.ten, label: a.ten + (a.api ? '' : ' (đặt tay trên app)'), img: vdLogoApp(a) }; });
+}
+function vdOpsCho(ds) { return (ds || []).map(vdOpNguoi).concat(vdOpsHang()); }
 /* d: dòng vận đơn màn đang hiện, để máy chủ biết người bấm đang thấy ai giữ đơn. Trả null khi giữ nguyên. */
-async function vdGanNguoiGiao(name, o, d) {
+/* Bảng chọn trả về lựa chọn. Đóng bảng là thôi, việc dừng ở đó, chưa ghi gì. */
+function vdHoiChon(tieuDe, ds, d) {
+  return new Promise(function (xong) { sheet(tieuDe, ds, null, function (o) { xong(o.value); }); vdGhiDonNao(d); });
+}
+/* THUẦN: tiền của đơn sau khi khách đổi sang tự lấy, một dòng cho Sales đọc trước khi bấm. */
+function vdCauTuLay(x) {
+  var c = x.chenh || {}, giam = (Number(x.tong_cu) || 0) - (Number(x.tong_moi) || 0);
+  var dau = giam > 0 ? 'Bỏ phí giao ' + money(giam) + ' đ, tổng còn ' + money(x.tong_moi) + ' đ. ' : 'Tổng đơn giữ nguyên ' + money(x.tong_moi) + ' đ. ';
+  return dau + (c.loai === 'tra_du' ? 'Trả lại khách ' + money(c.so) + ' đ.' : c.loai === 'du' ? 'Khách đã trả đủ.' : 'Khách còn phải trả ' + money(c.so) + ' đ.');
+}
+/* Khách đổi cách nhận ngay ở bước phân công (anh Việt 28/12/2026). Trả null khi người bấm chuyển sang việc khác,
+   hoặc các ô ghi kèm lúc phân công. Chỉ nhắc và tính hộ tiền, không chặn: luôn có lối chỉ phân công, giữ nguyên đơn. */
+async function vdDoiCachNhan(o, d) {
+  var v = o.value || '', ma = vdDonVgb(d);
+  if (!d || !d.name) return {};
+  if (v === 'doigiao') return vdSangGiao(d);
+  if (v.indexOf('diem:') === 0) {
+    if (vdHenLay(d) || d.diem_pickup || !ma) return {};
+    var x, diem = v.slice(5), noi = vdDiemNgan(diem);
+    busy(true);
+    try { x = await api('vagabond.sua_don.doi_tu_lay', { ma: ma, diem: diem, xem: 1 }); }
+    catch (e) { x = { doi: 1, loi: [errMsg(e)] }; }
+    busy(false);
+    if (!x.doi) return {};
+    var loi = (x.loi || []).join(' ');
+    var ds = loi ? [] : [{ value: 'doi', label: 'Khách đổi sang tự lấy', icon: '🏬', phu: vdCauTuLay(x) }];
+    ds.push({ value: 'gan', label: loi ? 'Vẫn gắn điểm lấy' : 'Chỉ gắn điểm lấy', icon: '📌', phu: loi ? 'Chưa đổi được đơn: ' + loi : 'Giữ nguyên phí giao và tổng tiền của đơn' });
+    if (await vdHoiChon('Khách tự lấy tại ' + noi, ds, d) !== 'doi') return {};
+    busy(true);
+    try { return { tin: (await api('vagabond.sua_don.doi_tu_lay', { ma: ma, diem: diem, xem: 0, phien_ban: x.phien_ban })).loi_nhan }; }
+    finally { busy(false); }
+  }
+  if (!v || v === 'bodiem' || !vdHenLay(d) || d.diem_pickup) return {};
+  /* Khách hẹn tự lấy mà chọn người chở: chở ra điểm lấy, hay khách đã đổi ý. */
+  var ra = (vtDiem || []).filter(function (p) { return !d.diem_hen || p.ma === d.diem_hen; });
+  var chon = await vdHoiChon('Khách hẹn tự lấy. Chở bánh đi đâu?', ra.map(function (p) {
+    return { value: 'diem:' + p.ma, label: 'Chở ra ' + p.ngan, icon: '🏬', phu: 'Khách tới đó lấy' };
+  }).concat([{ value: 'doigiao', label: 'Khách đổi ý, cần giao tận nơi', icon: '🏠', phu: ma ? 'Điền địa chỉ, hệ thống tính phí giao thu thêm' : 'Đổi địa chỉ và phí giao trên Pancake POS' },
+    { value: 'gan', label: 'Chỉ phân công', icon: '📌', phu: 'Giữ nguyên đơn, theo địa chỉ đang ghi' }]), d);
+  if (chon === 'doigiao') return vdSangGiao(d);
+  return chon === 'gan' ? {} : { diem: chon.slice(5) };
+}
+/* Mở thẻ Sửa đơn đang có, chọn sẵn Giao tận nơi. */
+function vdSangGiao(d) {
+  var ma = vdDonVgb(d);
+  if (ma) go(function () { return scrTaoDonNgoai(ma, 1); });
+  else baoTin('Đơn này sửa trên Pancake POS: bỏ nhận tại cửa hàng, điền địa chỉ và phí giao. Khoảng 5 phút sau đơn tự cập nhật ở đây, rồi bấm Phân công giao hàng.', 'Đổi sang giao tận nơi');
+  return null;
+}
+async function vdGanNguoiGiao(name, o, d, them) {
   var v = o.value || '';
   var ten = v.indexOf('app:') === 0 ? v.slice(4) : '';
-  var gan = function (ts) { return vdGoiThay('vagabond.van_don.gan_shipper', Object.assign({ name: name }, ts), vdThay(d)); };
+  var gan = function (ts) { return vdGoiThay('vagabond.van_don.gan_shipper', Object.assign({ name: name }, them && them.diem ? { diem: them.diem } : {}, ts), vdThay(d)); };
   if (d && d.chua_tra && v && v !== 'bodiem' && v.indexOf('diem:') !== 0) {
     busy(false);
     if (!await vdHoiChuaTra([d.chua_tra])) return null;
@@ -1740,9 +1783,13 @@ async function vdChonShipper(name, dong, xong) {
   var r0 = dong || (vdDs || []).filter(function (x) { return x.name === name; })[0] || {};
   var ops = vdOpsGiao(vtShipper, r0);
   sheet('Phân công đơn này cho ai', ops, r0.shipper || '-', async function (o) {
+    var them;
+    try { them = await vdDoiCachNhan(o, r0); }
+    catch (e) { return baoTin(errMsg(e), 'Chưa đổi được cách nhận'); }
+    if (!them) return;
     busy(true);
     try {
-      var kq = await vdGanNguoiGiao(name, o, r0);
+      var kq = await vdGanNguoiGiao(name, o, r0, them);
       busy(false);
       if (!kq) { toast('Giữ nguyên người giao.'); return xong(); }
       if (kq.app) {
@@ -1750,10 +1797,10 @@ async function vdChonShipper(name, dong, xong) {
         toast('Đã ghi nhận đơn đi ' + kq.app);
         return xong();
       }
-      toast(kq.boDiem ? 'Đã bỏ điểm. Đơn quay lại giao tận nơi cho khách.'
+      toast(them.tin ? them.tin : kq.boDiem ? (vdHenLay(r0) ? 'Đã bỏ điểm lấy. Đơn về Cần phân công.' : 'Đã bỏ điểm. Đơn quay lại giao tận nơi cho khách.')
         : kq.diem
-        ? 'Đơn để khách ra ' + vdDiemNgan(kq.diem) + ' lấy. Quầy đó thấy đơn ở tab Khách tự lấy.'
-        : (o.value ? 'Đã phân công cho ' + o.label : 'Đã gỡ người chở khỏi đơn'));
+        ? 'Đơn để khách ra ' + vdDiemNgan(kq.diem) + ' lấy. Quầy đó thấy đơn ở ô Khách tự lấy.'
+        : (o.value ? 'Đã phân công cho ' + o.label : 'Đã gỡ người chở khỏi đơn'), them.tin ? 8000 : undefined);
       xong();
     } catch (e) { busy(false); baoTin((e && e.message) || 'Phân công lỗi'); }
   }, 'tim');
@@ -1865,12 +1912,15 @@ function vdHuyHieu(r) {
 }
 /* v617: các bước của một vận đơn cho thanh tiến độ. THUẦN.
    Giao tận nơi: Tạo vận đơn → Phân công → Đang giao → Đã giao.
-   Khách tự lấy: Tạo vận đơn → Chờ khách lấy → Khách đã lấy.
+   Khách tự lấy: Tạo vận đơn → Phân công (gắn điểm lấy) → Chờ khách lấy → Khách đã lấy.
    Không giao được: bước Đang giao đỏ. Huỷ: bước Đã huỷ đỏ. */
 function buocVanDon(d) {
   d = d || {};
   var tt = d.trang_thai || 'Chờ giao';
   if (tt === 'Huỷ') return { buoc: [{ ten: 'Tạo vận đơn' }, { ten: 'Đã huỷ', loi: 1 }], hienTai: 1 };
+  if (tt === 'Chờ giao' && d.kenh === 'Khách tự lấy' && !d.diem_pickup && !d.shipper) {
+    return { buoc: [{ ten: 'Tạo vận đơn' }, { ten: 'Phân công' }, { ten: 'Chờ khách lấy' }, { ten: 'Khách đã lấy' }], hienTai: 1 };
+  }
   if (tt === 'Chờ khách lấy' || (d.kenh === 'Khách tự lấy' && tt !== 'Không giao được')) {
     return { buoc: [{ ten: 'Tạo vận đơn' }, { ten: 'Chờ khách lấy' }, { ten: 'Khách đã lấy' }],
       hienTai: tt === 'Đã giao' ? 3 : 1 };

@@ -292,6 +292,27 @@ def cap_nhat_don(ma=None, du_lieu=None, phien_ban=None):
 		"loi_nhan": "Đã cập nhật đơn %s, tổng mới %s. %s" % (d.ma_don, S._vnd(tong), cau)}
 
 
+@frappe.whitelist(methods=["POST"])
+def doi_tu_lay(ma=None, diem=None, xem=1, phien_ban=None):
+	"""Bước phân công giao hàng gắn điểm lấy cho đơn đang hẹn giao tận nơi: khách đổi ý, tự ra lấy. Đổi cách nhận,
+	bỏ phí giao, đúng một đường với thẻ Sửa đơn. xem=1 chỉ tính tiền, không ghi gì."""
+	from vagabond import pickup
+
+	if not cua_don.la_ma(ma):
+		frappe.throw("Đơn này không nằm trong sổ đơn ERP.")
+	if not pickup.hop_le(diem, pickup.ds()):
+		frappe.throw(pickup.loi_ma_la(diem, pickup.ds()))
+	kq = mo_sua_don(ma)
+	p = dict(kq["p"])
+	if int(p.get("tai_quay") or 0):
+		return {"doi": 0}
+	p.update({"tai_quay": 1, "cua_hang": pickup.chuan_ma(diem), "phi_giao": 0, "mien_phi": 0})
+	dl = json.dumps(p, ensure_ascii=False, default=str)
+	if int(xem or 0):
+		return dict(xem_sua(ma, dl), doi=1, phien_ban=kq["sua"]["phien_ban"])
+	return dict(cap_nhat_don(ma, dl, phien_ban or kq["sua"]["phien_ban"]), doi=1)
+
+
 def _cap_nhat_erp(d, p):
 	"""Đổi dòng phiếu đặt đã ghi sổ qua cửa Update Items của ERPNext (ERPNext tự kiểm dòng đã
 	giao, đã xuất hoá đơn), rồi đổi ô đầu phiếu. Tổng phiếu phải bằng tổng thẻ, lệch thì lùi."""

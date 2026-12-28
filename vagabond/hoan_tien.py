@@ -1491,6 +1491,16 @@ def _bao_sales_da_hoan(ho_so):
 		frappe.log_error(frappe.get_traceback(), "hoan_tien: bao sales da hoan loi")
 
 
+def don_da_co_phieu(ds_ma):
+	"""{mã đơn: hoá đơn} của các đơn đã có phiếu hoàn tiền hay chuyển lại tiền dư chưa huỷ."""
+	si = {s.name: s.custom_pancake_id for s in frappe.get_all(SI, filters={"custom_pancake_id": ["in", list(ds_ma) or [""]],
+		"docstatus": ["<", 2]}, fields=["name", "custom_pancake_id"], limit_page_length=0)}
+	if not si:
+		return {}
+	return {si[h]: h for h in frappe.get_all(DT, filters={"hoa_don": ["in", list(si)], "trang_thai": ["!=", "Da huy"]},
+		pluck="hoa_don", limit_page_length=0)}
+
+
 def _kiem_tra_duoc(si):
 	"""Hoa don nay con tra duoc khong. Nem loi theo QT-24 neu khong."""
 	if cint(si.docstatus) != 1:

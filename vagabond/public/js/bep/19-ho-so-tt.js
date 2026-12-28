@@ -76,7 +76,7 @@ function hsChipNghiepVu(r, nhan) {
 var hsMau = {
   'Nhap': ['#f8fafc', '#e2e8f0', '#475569', '📝'],
   'Cho ke toan': ['#fff7ed', '#fed7aa', '#9a3412', '⏳'],
-  'Cho giam doc': ['#eff6ff', '#bfdbfe', '#1e40af', '👔'],
+  'Cho giam doc': ['#eff6ff', '#bfdbfe', '#1e40af', '🕐'],
   'Da duyet': ['#f0fdf4', '#bbf7d0', '#166534', '✅'],
   'Da thanh toan': ['#ecfeff', '#a5f3fc', '#0e7490', '💸'],
   'Tu choi': ['#fef2f2', '#fecaca', '#991b1b', '⛔'],
@@ -264,7 +264,7 @@ function hsVeDanhSach(kq) {
     '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:5px">' +
     '<span style="font-size:13.5px;color:#374151">' + loc.length + ' hồ sơ</span>' +
     '<b style="font-size:20px;color:#0f766e">' + money(tong) + ' đ</b></div>' +
-    (treN.length ? '<div style="display:flex;justify-content:space-between;font-size:12.5px;color:#b3261e;margin-top:3px"><span>Đã quá hạn trả ' + treN.length + ' hồ sơ</span><b>' + money(treN.reduce(function (a, r) { return a + Number(r.tong_tien || 0); }, 0)) + ' đ</b></div>' : '') +
+    (treN.length ? '<div style="display:flex;justify-content:space-between;font-size:12.5px;color:#b3261e;margin-top:3px"><span>Đã quá hạn trả ' + treN.length + ' hồ sơ</span><b style="white-space:nowrap">' + money(treN.reduce(function (a, r) { return a + Number(r.tong_tien || 0); }, 0)) + ' đ</b></div>' : '') +
     '</div>';
 
   /* Xuat Excel chay tren bang ho so that. Dang loc chip tra truoc thi bang
@@ -1799,8 +1799,8 @@ async function scrHoanUngTao() {
     '<span id="huSoKhoan" style="font-size:13.5px;color:#374151">' + huDong.length + ' khoản</span>' +
     '<b id="huTongTien" style="font-size:20px;color:#92400e">' + money(huTong()) + ' đ</b></div>' +
     (Number(huTamUng) > 0
-      ? '<div style="display:flex;justify-content:space-between;font-size:12.5px;color:#6b7280;margin-top:3px"><span>Trừ đã tạm ứng</span><b>' + money(huTamUng) + ' đ</b></div>' +
-        '<div style="display:flex;justify-content:space-between;font-size:13px;color:#92400e;margin-top:2px"><span><b>Còn lại phải chuyển</b></span><b id="huConLai">' + money(huTong() - Number(huTamUng)) + ' đ</b></div>'
+      ? '<div style="display:flex;justify-content:space-between;font-size:12.5px;color:#6b7280;margin-top:3px"><span>Trừ đã tạm ứng</span><b style="white-space:nowrap">' + money(huTamUng) + ' đ</b></div>' +
+        '<div style="display:flex;justify-content:space-between;font-size:13px;color:#92400e;margin-top:2px"><span><b>Còn lại phải chuyển</b></span><b id="huConLai" style="white-space:nowrap">' + money(huTong() - Number(huTamUng)) + ' đ</b></div>'
       : '') +
     '</div>';
 
@@ -2499,6 +2499,7 @@ async function scrHoSoTTView(name) {
     : (hs.loai === 'Hoan ung HD' ? '🧾 Hoàn ứng có hoá đơn · '
       : (laTKCT ? '🏦 Chi từ TK công ty · ' : '🏭 '));
 
+  var canRa = !!Q.gd && hs.trang_thai === 'Cho giam doc';
   var quaBuoc = hsDaQuaBuoc(hs, hsBuocTin[name] || hsBuocTin[hs.ma]);
   /* Chỉ báo lần mở từ tin; người xem tự bấm duyệt rồi màn vẽ lại thì không báo nữa. */
   delete hsBuocTin[name]; delete hsBuocTin[hs.ma];
@@ -2514,12 +2515,12 @@ async function scrHoSoTTView(name) {
     (hs.loai === 'Hoan ung HD' && Number(hs.so_ncc) > 1
       ? '<div style="font-size:12.5px;color:#0f766e;margin-top:3px">Hoàn lại cho người ứng · gom <b>' +
         Number(hs.so_ncc) + ' nhà cung cấp</b></div>' : '') + '</div>' +
-    '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px">' +
-    '<span style="font-size:12.5px;color:#6b7280">' + h(hs.ma) + ' · lập ' + hsNgayVn(hs.ngay) + '</span>' +
-    '<b style="font-size:22px;color:' + m[2] + '">' + money(hs.tong_tien) + ' đ</b></div>' +
+    '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:8px">' +
+    '<span style="font-size:13px;color:#4b5563;min-width:0">' + h(hs.ma) + ' · lập ' + hsNgayVn(hs.ngay) + '</span>' +
+    '<b style="font-size:22px;white-space:nowrap;color:' + m[2] + '">' + money(hs.tong_tien) + ' đ</b></div>' +
     (Number(hs.da_tam_ung) > 0
-      ? '<div style="display:flex;justify-content:space-between;font-size:12.5px;color:#6b7280;margin-top:4px"><span>Trừ đã tạm ứng</span><b>' + money(hs.da_tam_ung) + ' đ</b></div>' +
-        '<div style="display:flex;justify-content:space-between;font-size:14px;color:' + m[2] + ';margin-top:2px"><span><b>Còn lại phải chuyển</b></span><b>' + money(hs.con_lai) + ' đ</b></div>'
+      ? '<div style="display:flex;justify-content:space-between;font-size:12.5px;color:#6b7280;margin-top:4px"><span>Trừ đã tạm ứng</span><b style="white-space:nowrap">' + money(hs.da_tam_ung) + ' đ</b></div>' +
+        '<div style="display:flex;justify-content:space-between;font-size:14px;color:' + m[2] + ';margin-top:2px"><span><b>Còn lại phải chuyển</b></span><b style="white-space:nowrap">' + money(hs.con_lai) + ' đ</b></div>'
       : '') +
     (laTKCT ? '<div style="margin-top:8px;font-size:12.5px;color:#0f766e">' +
       (hs.tk_chi ? 'Chi từ ' + h(hs.tk_chi) + ' · ' : '') +
@@ -2530,7 +2531,9 @@ async function scrHoSoTTView(name) {
     (hs.ly_do_tu_choi ? '<div style="margin-top:8px;font-size:13px;color:#991b1b">Lý do: ' + h(hs.ly_do_tu_choi) + '</div>' : '') +
     hsKhoiChoDoiChieu(hs) +
     (hs.ghi_chu ? '<div style="margin-top:6px;font-size:12.5px;color:#4b5563">Ghi chú: ' + h(hs.ghi_chu) + '</div>' : '') +
-    '</div>';
+    '</div>' +
+    /* v1133: kết quả rà đứng ngay dưới thẻ đầu, cùng khung nhìn với nút Giám đốc duyệt. */
+    (canRa ? '<div class="card" id="raMot" aria-live="polite" style="padding:13px 14px">' + raMotThan(RA.mot[hs.ma], 1) + '</div>' : '');
 
   /* Chuoi duyet: hien TEN THAT chu khong hien email (anh Viet 13/08/2026). */
   var buoc = [
@@ -2746,9 +2749,13 @@ async function scrHoSoTTView(name) {
   var foot = nut.length ? '<div style="display:flex;gap:8px">' + nut.join('') + '</div>' : '';
 
   var b = frame('Hồ sơ ' + hs.ma, html, foot ? { footer: foot } : {});
+  if (canRa) raMotTai(b.querySelector('#raMot'), hs);
   b.addEventListener('click', function (e) {
     var el = e.target.closest('[data-hsv]');
     if (el) return hsHanh(el.getAttribute('data-hsv'), hs);
+    var moRa = e.target.closest('[data-ra="mo"]');
+    if (moRa) return raMoThem(moRa);
+    if (e.target.closest('[data-ralai]')) return raMotTai(b.querySelector('#raMot'), hs);
     if (e.target.closest('a')) return;
     var sc = e.target.closest('[data-scan]');
     if (sc) return rndXemAnh(sc.getAttribute('data-scan'));
@@ -3068,7 +3075,7 @@ async function hsHanh(k, hs) {
     if (!ly.trim()) return;
   }
   if (k === 'huy' && !await xacNhan('Huỷ hồ sơ ' + hs.ma + '?')) return;
-  if (k === 'gd' && !await xacNhan('Giám đốc duyệt chi ' + money(hs.tong_tien) + ' đ cho ' + (hs.ten_ncc || hs.ncc) + '?' +
+  if (k === 'gd' && !await xacNhan('Giám đốc duyệt chi ' + money(hs.tong_tien) + ' đ cho ' + (hs.ten_ncc || hs.ncc) + '?' + raMotCau(hs.ra) +
     (hs.loai === 'Hoan ung' ? '\n\nDuyệt xong máy sẽ lập hoá đơn mua cho từng khoản trong hồ sơ. Đây là lúc số liệu vào sổ.' : '') +
     '\n\nNếu kế toán đã chuyển tiền, đã đính uỷ nhiệm chi và sao kê ngân hàng mang mã hồ sơ đúng số tiền, máy ghi nhận Đã thanh toán luôn.')) return;
   busy(true);
@@ -4964,7 +4971,7 @@ async function lcChiaSe(lo, d) {
    duyệt: mọi lượt duyệt là cú bấm của giám đốc, máy chủ rà lại từng hồ sơ ngay
    trước khi duyệt. Máy chủ: vagabond/ra_app.py. Tiền tố ra = rà. */
 
-var RA = { kq: null, luc: 0, muc: '', tien: '', tim: '' };
+var RA = { kq: null, luc: 0, muc: '', tien: '', tim: '', mot: {} };
 var RA_NHOM = [
   { k: 'Bi chan', ten: 'Chưa nên duyệt' }, { k: 'Can xem', ten: 'Cần xem' }, { k: 'Dat', ten: 'Nên duyệt' }
 ];
@@ -5037,11 +5044,67 @@ function raTheTien(r) { var t = RA_TIEN[r.tien_ra] || RA_TIEN.chua; return lcChi
 /* THUẦN: vài mục đầu rồi "và N nữa", không in thẳng danh sách không rõ độ dài. */
 function raVai(ds, n, noi, dv) { return ds.slice(0, n).join(noi) + (ds.length > n ? noi + 'và ' + (ds.length - n) + ' ' + dv + ' nữa' : ''); }
 
+/* THUẦN: một câu lý do lên màn; số tiền và chữ đ không rời nhau khi xuống dòng. */
+function raCauHien(c) { return h(c).replace(/(\d) đ(?![a-zà-ỹ])/g, '$1\u00a0đ'); }
+
 /* THUẦN: khối chỉ để đọc nằm DƯỚI nút, đóng sẵn, chạm mới mở (luật 17). */
 function raThem(ma, chu, cau) {
   return '<button data-ra="mo" data-ma="' + h(ma) + '" aria-expanded="false" style="display:block;width:100%;min-height:44px;margin-top:6px;padding:0;border:0;background:none;text-align:left;font-size:14px;font-weight:600;color:#0e7490">' +
     chu + ' ›</button><div data-rathem="' + h(ma) + '" style="display:none;font-size:14px;line-height:1.5;color:#374151">' +
-    cau.map(function (c) { return '<div style="padding:4px 0">- ' + h(c) + '</div>'; }).join('') + '</div>';
+    cau.map(function (c) { return '<div style="padding:4px 0">- ' + raCauHien(c) + '</div>'; }).join('') + '</div>';
+}
+
+/* THUẦN: điểm nặng nhất, gọn hai dòng (luật 17). */
+function raKhungLy(cau, m) {
+  return '<div style="margin-top:8px;padding:9px 11px;border-radius:10px;background:' + m[0] + ';color:' + m[2] + '"><div style="font-size:14px;line-height:1.5;' + RA_HAI_DONG + '">' + raCauHien(cau) + '</div></div>';
+}
+/* THUẦN: nút mở đủ mọi điểm; một câu ngắn đã hiện hết ở khung trên thì không cần nút. */
+function raDuDiem(r) {
+  var du = (r.ly || []).map(function (x) { return x.cau; }).concat(r.nhac || []);
+  return du.length > 1 || (du[0] || '').length > 70 ? raThem(r.ma, 'Xem đủ ' + du.length + ' điểm', du) : '';
+}
+
+function raMoThem(n) {
+  var o = n.parentNode.querySelector('[data-rathem]'), mo = o.style.display === 'none';
+  o.style.display = mo ? '' : 'none'; n.setAttribute('aria-expanded', String(mo));
+}
+
+/* ---------- v1133: kết quả rà ngay trong từng hồ sơ ----------
+   Anh Việt 28/12/2026: mở từng hồ sơ thì không thấy có nên duyệt hay không. Cùng
+   một phép rà với màn Rà hồ sơ chờ duyệt (ra_app.mot), chỉ nhắc, không chặn nút. */
+var RA_NEU = 3;
+/* THUẦN: thân thẻ kết quả rà. dang: đang rà lại, kết quả đang hiện là của lần trước. */
+function raMotThan(r, dang) {
+  var dau = '<div style="font-size:13px;color:#6b7280">Hệ thống rà trước khi duyệt</div>';
+  if (!r) return dau + '<div style="font-size:15px;font-weight:700;margin-top:6px">Đang rà hồ sơ...</div>';
+  var m = LC_MAU[r.muc] || LC_MAU['Can xem'], coLy = (r.ly || []).length > 0;
+  return dau + '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px"><b style="font-size:18px;color:' + m[2] + '">' + h(r.nhan) + '</b>' + raTheTien(r) + '</div>' +
+    raKhungLy(coLy ? r.ly[0].cau : 'Không thấy điểm bất thường.', m) +
+    (dang ? '<div style="font-size:13px;color:#6b7280;margin-top:8px">Đang rà lại...</div>' : '') +
+    (coLy ? raDuDiem(r) : (r.nhac || []).length ? raThem(r.ma, r.nhac.length + ' lưu ý', r.nhac) : '');
+}
+
+/* THUẦN: phần kết quả rà trong câu hỏi lại trước khi giám đốc duyệt. */
+function raMotCau(r) {
+  if (!r) return '\n\nHệ thống chưa rà xong hồ sơ này.';
+  return '\n\nKết quả rà: ' + r.nhan + '.' + ((r.ly || []).length ? '\n' + raVai(r.ly.map(function (x) { return '- ' + x.cau; }), RA_NEU, '\n', 'điểm') : '');
+}
+
+/* o là đúng thẻ của lượt vẽ này: màn vẽ lại thì thẻ cũ rời trang, lời đáp muộn không đè màn mới. */
+async function raMotTai(o, hs) {
+  if (!o) return;
+  hs.ra = null;
+  o.innerHTML = raMotThan(RA.mot[hs.ma], 1);
+  try {
+    var r = (await api('vagabond.ra_app.mot', { name: hs.ma })).row;
+    if (!r) { delete RA.mot[hs.ma]; o.innerHTML = '<div style="font-size:14px;line-height:1.5">Hồ sơ không còn chờ giám đốc duyệt. Mở lại hồ sơ để xem trạng thái mới.</div>'; return; }
+    hs.ra = RA.mot[hs.ma] = r;
+    o.innerHTML = raMotThan(r);
+  } catch (e) {
+    delete RA.mot[hs.ma];
+    o.innerHTML = '<div style="font-size:14px;line-height:1.5">Chưa rà được hồ sơ này. ' + h((e && e.message) || '') + '</div>' +
+      '<button class="btn gh" data-ralai="1" style="min-height:44px;margin:10px 0 0">Rà lại</button>';
+  }
 }
 
 /* THUẦN: thẻ một hồ sơ phải xem: lý do nặng nhất gọn hai dòng, nút, rồi đủ các điểm. */
@@ -5049,16 +5112,16 @@ function raThe(r) {
   var nut = function (viec, chu, chinh) {
     return '<button class="btn' + (chinh ? '' : ' gh') + '" data-ra="' + viec + '" data-ma="' + h(r.ma) + '" style="flex:1;margin:0;min-height:44px">' + chu + '</button>';
   };
-  var ly = r.ly || [], du = ly.map(function (x) { return x.cau; }).concat(r.nhac || []), m = LC_MAU[(ly[0] || {}).muc] || LC_MAU['Can xem'];
+  var ly = r.ly || [], m = LC_MAU[(ly[0] || {}).muc] || LC_MAU['Can xem'];
   return '<div class="card" data-rathe="' + h(r.ma) + '" style="padding:13px 14px;margin-bottom:10px"><div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1;min-width:0">' +
     '<div style="font-weight:700;font-size:15px;line-height:1.35">' + h(r.ten) + '</div>' +
     '<div style="font-size:13px;color:#6b7280;margin-top:3px">' + h(r.ma) + ' · ' + h(r.loai_nhan) + '</div></div>' +
     '<b style="font-size:16px;white-space:nowrap">' + money(r.tien) + ' đ</b></div>' +
     '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">' + lcChip(r.nhan, LC_MAU[r.muc]) + raTheTien(r) + '</div>' +
-    (ly.length ? '<div style="margin-top:8px;padding:9px 11px;border-radius:10px;background:' + m[0] + ';color:' + m[2] + '"><div style="font-size:14px;line-height:1.5;' + RA_HAI_DONG + '">' + h(ly[0].cau) + '</div></div>' : '') +
+    (ly.length ? raKhungLy(ly[0].cau, m) : '') +
     '<div style="display:flex;gap:8px;margin-top:11px">' +
     (r.muc !== 'Bi chan' && +r.ky_duoc ? nut('duyet', 'Duyệt', true) : '') + nut('tra', 'Trả lại', r.muc === 'Bi chan') + nut('xem', 'Xem') + '</div>' +
-    (du.length > 1 || (du[0] || '').length > 70 ? raThem(r.ma, 'Xem đủ ' + du.length + ' điểm', du) : '') + '</div>';
+    raDuDiem(r) + '</div>';
 }
 
 /* THUẦN: dòng gọn của nhóm Nên duyệt, chạm vào mở hồ sơ. */
@@ -5124,11 +5187,7 @@ function raVe() {
     var r = rows.filter(function (x) { return x.ma === n.getAttribute('data-ma'); })[0];
     if (!r) return;
     var viec = n.getAttribute('data-ra');
-    if (viec === 'mo') {
-      var o = n.parentNode.querySelector('[data-rathem]'), mo = o.style.display === 'none';
-      o.style.display = mo ? '' : 'none'; n.setAttribute('aria-expanded', String(mo));
-      return;
-    }
+    if (viec === 'mo') return raMoThem(n);
     if (viec === 'xem') return go(function () { return scrHoSoTTView(r.ma); });
     return viec === 'duyet' ? raDuyet([r], 0) : raTraLai(r);
   };

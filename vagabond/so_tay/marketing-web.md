@@ -1431,6 +1431,28 @@ Chọn đồ nào đã gồm trong giá của từng bánh. Khách thấy ở m�
 - Bỏ hết đồ kèm thì trang bánh không hiện mục Kèm theo mỗi bánh.
 - Tên, dòng phụ, ảnh của từng đồ kèm sửa ở thẻ Trang và chữ, nhóm Ảnh trên trang; danh sách đồ kèm cố định, muốn thêm loại đồ kèm mới thì cần sửa phần mềm.
 
+## Thẻ Bánh: thẻ vị bánh có hình cho hộp theo mùa
+Từ khoá: thẻ vị, vị bánh, hộp Tết, Eau de Mùi, hình từng vị, nhiều ảnh, vuốt ảnh, xuống dòng mô tả, nguyên liệu chính
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing | Trình biên tập web, thẻ Bánh, bánh có nhãn Mùa vụ | [[Lưu bánh]] |
+
+Mỗi vị trong hộp là một thẻ có hình, thay cho danh sách chữ Nguyên liệu chính trên trang của hộp.
+
+**Các bước**
+1. Mở trình biên tập web, thẻ Bánh, chọn hộp.
+2. Tới mục Thẻ vị bánh có hình. Bấm nút Thêm thẻ vị, hoặc sửa thẻ đang có.
+3. Mỗi thẻ điền Tên bánh, Số bánh và gram, Vỏ và nhân, rồi tải Hình bánh.
+4. Đổi thứ tự bằng hai nút mũi tên, bỏ thẻ bằng nút Bỏ thẻ.
+5. Bấm [[Lưu bánh]]. Khách thấy ngay.
+
+**Lưu ý**
+- Thẻ nào cũng cần tên và hình. Bỏ hết thẻ thì trang hiện lại danh sách chữ ở ô Tầng hương vị.
+- Hình đẹp nhất là tệp PNG hoặc WebP nền trong suốt, có bánh nguyên và bánh cắt đôi.
+- Ô Mô tả gõ xuống dòng thế nào thì trang hiện đúng như vậy.
+- Hộp có từ hai ảnh thì trang có dải ảnh nhỏ, khách vuốt để xem. Thứ tự theo thứ tự ảnh trong thẻ Bánh, tối đa 5 ảnh.
+
 ## Ảnh món trong app tự theo ảnh bìa trên web
 Từ khoá: sai ảnh, ảnh bánh sai, đổi ảnh bánh, ảnh trong app, ảnh hồ sơ món, ảnh bìa, Hannari
 
