@@ -852,7 +852,8 @@ def gop_vao_sepay(sp, dong, g):
 	(khop) nhận đúng số của nó; dòng gộp lệch thì hồ sơ chưa có dòng riêng
 	nhận cả dòng gộp để màn hiện "Cần đối chiếu". Mọi hồ sơ được chạm mang
 	"gop" để luật chặn chuyển lần hai nói đúng lý do. Nhiều dòng gộp cộng đúng
-	tổng mà chưa tách được thì mang thêm "du" (số đợt): tiền đã ra đủ."""
+	tổng mà chưa tách được thì mang thêm "du" (số đợt) và "tren_lo" (số của hồ sơ
+	lúc lập lô): tiền đã ra đủ theo số đó."""
 	ra = {k: dict(v) for k, v in (sp or {}).items()}
 	if not g or not g.get("ket_qua"):
 		return ra
@@ -867,7 +868,7 @@ def gop_vao_sepay(sp, dong, g):
 				continue
 			ra[ten] = {"chi": g["tien"], "so_gd": 1, "gop": g["tien"]}
 			if g.get("du_tong"):
-				ra[ten]["du"] = g["so_dong"]
+				ra[ten].update(du=g["so_dong"], tren_lo=float(d.get("so_tien") or 0))
 	return ra
 
 

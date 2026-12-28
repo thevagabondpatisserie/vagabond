@@ -52,6 +52,11 @@ def _khong_doan():
 	la("hai hồ sơ cùng số tiền ở hai đợt", (mo_ho["ket_qua"], mo_ho["ho_so"], mo_ho["bt_cua"]), ("lech", [], {}))
 	sp = lc.gop_vao_sepay({}, doi, mo_ho)
 	la("rà: tiền đã ra đủ, không cần xem", (ra.tien_ra(1000000, sp[doi[0]["ho_so"]])[0], ra.tien_ra(1000000, sp[doi[0]["ho_so"]])[2]), (ra.TIEN_ROI, []))
+	khoa, _c, ly = ra.tien_ra(1500000, sp[doi[0]["ho_so"]])
+	la("hồ sơ sửa tiền sau khi chuyển (Codex #1165): vẫn Cần xem, nêu hai số", (khoa, ly), (ra.TIEN_LECH,
+		[(lc.XEM, "Lô chi đã chuyển 1.000.000 đ, khác số phải trả hiện tại 1.500.000 đ.")]))
+	sp2 = lc.gop_vao_sepay({}, DONG, lc.chia_gop(DONG, [D1, D2]))
+	la("lô xếp được duy nhất mà hồ sơ sửa tiền: cũng Cần xem", ra.tien_ra(470000, sp2[DONG[1]["ho_so"]])[2][0][0], lc.XEM)
 	la("ghi nhận: vẫn phải đối chiếu tay", lc.sau_chi("Da duyet", 1000000, sp[doi[0]["ho_so"]]["chi"], 1)[0], "lech")
 	la("thiếu số lệnh", lc.chia_gop(DONG, [dict(D1, so_lenh=None), D2])["ket_qua"], "lech")
 	la("số lệnh sai", lc.chia_gop(DONG, [dict(D1, so_lenh=5), D2])["ket_qua"], "lech")

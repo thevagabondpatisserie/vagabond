@@ -188,7 +188,11 @@ def tien_ra(phai, sp, goi_y=None):
 	if abs(chi - phai) <= lc.DUNG_SAI:
 		return TIEN_ROI, "Tiền đã ra đúng %s đ%s." % (lc.tien_vn(chi), " trong lô chi" if sp.get("gop") else ""), []
 	if sp.get("du"):
-		return TIEN_ROI, "Tiền của cả lô chi đã ra đủ, chuyển làm %d đợt." % sp["du"], []
+		# Lô đủ tổng theo số lúc lập lô; hồ sơ sửa tiền sau đó thì vẫn lệch (Codex #1165).
+		if abs(sp["tren_lo"] - phai) <= lc.DUNG_SAI:
+			return TIEN_ROI, "Tiền của cả lô chi đã ra đủ, chuyển làm %d đợt." % sp["du"], []
+		return TIEN_LECH, "Lô chi đã chuyển %s đ cho hồ sơ này." % lc.tien_vn(sp["tren_lo"]), [
+			(XEM, "Lô chi đã chuyển %s đ, khác số phải trả hiện tại %s đ." % (lc.tien_vn(sp["tren_lo"]), lc.tien_vn(phai)))]
 	if sp.get("gop"):
 		return TIEN_LECH, "Lô chi đã trừ tiền nhưng tổng chưa khớp, Kế toán đang phải đối chiếu.", [
 			(XEM, "Lô chi chứa hồ sơ này đã trừ tiền nhưng tổng không khớp các lệnh.")]
