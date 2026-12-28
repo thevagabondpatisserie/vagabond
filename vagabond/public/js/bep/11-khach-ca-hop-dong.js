@@ -722,11 +722,12 @@ function khDongHtml(x, hg) {
 }
 
 async function scrKhachHang() {
+  if (qvChan('KH')) return;
   frame('Danh sách khách hàng', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc danh mục khách...</div></div>');
   var kq, kh;
   try {
     kq = await api('vagabond.khach_hang.ds_khach', { tu_khoa: khTim, dang: khDang, hang: khHang });
-    kh = await api('vagabond.khach_hang.ds_hang', {});
+    kh = await api('vagabond.khach_hang.ds_hang_kh', {});
   } catch (e) {
     frame('Danh sách khách hàng', '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || 'Không tải được') + '</div></div>');
     return;
@@ -801,7 +802,7 @@ async function scrKhachHang() {
     t = e.target.closest('[data-khh]');
     if (t) { khHang = t.getAttribute('data-khh'); return go(scrKhachHang, true); }
     t = e.target.closest('[data-khx]');
-    if (t) { khMa = t.getAttribute('data-khx'); return go(scrKhachChiTiet); }
+    if (t) { khMa = t.getAttribute('data-khx'); return go(function () { return scrKhachChiTiet('KH'); }); }
   };
 }
 
@@ -3221,6 +3222,7 @@ var MV = { ds: null, mua: null, data: null, xem: 'sp', loc: 'all', tim: '',
   cbNgay: '', cbData: null, cbDangTai: false };
 
 async function scrMuaVuDs() {
+  if (qvChan('KBM')) return;
   frame('Kiểm bánh theo mùa', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc các mùa vụ...</div></div>');
   var conMan = vgbManNay(scrMuaVuDs);
   var mvKq;
@@ -3259,11 +3261,11 @@ async function scrMuaVuDs() {
   if (xongMua.length) html += '<div id="mvTk"></div>';
 
   if (!conMan()) return;
-  var b = frame('Kiểm bánh theo mùa', (typeof vgbCapMan === 'function' ? vgbCapMan('KBM') : '') + html, { footer: '<button class="btn" id="mvMoi" style="margin:0">➕ Lập mùa vụ mới</button>' });
+  var b = frame('Kiểm bánh theo mùa', (typeof vgbCapMan === 'function' ? vgbCapMan('KBM') : '') + html, { footer: mvSuaDuoc() ? '<button class="btn" id="mvMoi" style="margin:0">➕ Lập mùa vụ mới</button>' : '' });
   b.querySelectorAll('[data-mv]').forEach(function (n) {
     n.onclick = function () { MV.mua = n.getAttribute('data-mv'); go(scrMuaVu); };
   });
-  document.getElementById('mvMoi').onclick = mvLapMua;
+  var moi = document.getElementById('mvMoi'); if (moi) moi.onclick = mvLapMua;
   if (xongMua.length) mvTongKet(xongMua, xongMua[0].name, conMan);
 }
 
@@ -3344,6 +3346,7 @@ var MV_GIAY = 30;   /* anh Việt chốt: xin đồng bộ 30 giây một lần 
 var MV_DAU = '';    /* dấu của lần vẽ trước, để không vẽ lại khi số không đổi */
 
 async function scrMuaVu() {
+  if (qvChan('KBM')) return;
   frame('Kiểm bánh theo mùa', '<div class="emp"><div class="e1">⏳</div><div>Đang mở bảng...</div></div>');
   try { MV.data = await api('vagabond.mua_vu.bang', { mua: MV.mua }); }
   catch (e) {
@@ -3378,6 +3381,7 @@ function mvBatNhip() {
 
 /* Xin máy chủ kéo Pancake. Trả về ngay, không đợi kéo xong. */
 async function mvXin() {
+  if (!mvSuaDuoc()) return;
   try { await api('vagabond.mua_vu.xin_dong_bo', { mua: MV.mua }); } catch (e) { }
 }
 
@@ -3450,7 +3454,7 @@ function mvVe() {
         h(x[1]) + '</button>';
     }).join('') + '</div>' +
     /* v859: Sales nhập dự bán cả mùa cho Thu mua tính nguyên liệu (màn Kế hoạch mua hàng, tab Dự bán). */
-    (MV.xem === 'sp' ? '<button class="btn gh" id="mvDuBan" style="margin:0 0 10px;min-height:44px">📈 Nhập dự bán cả mùa</button>' : '');
+    (mvSuaDuoc() && MV.xem === 'sp' ? '<button class="btn gh" id="mvDuBan" style="margin:0 0 10px;min-height:44px">📈 Nhập dự bán cả mùa</button>' : '');
 
   html += MV.xem === 'sp' ? mvVeSanPham(ds)
     : MV.xem === 'sl' ? mvVeCoTheBan(d)
@@ -3473,7 +3477,7 @@ function mvVe() {
         ? '<button class="btn gh" id="mvThemDr" style="margin:0;flex:0 0 46%">➕ Khai đơn đổi ruột</button>'
         : '<button class="btn gh" id="mvThem" style="margin:0;flex:0 0 46%">➕ Thêm sản phẩm</button>';
   var b = frame('Kiểm bánh theo mùa', html, {
-    footer: '<div style="display:flex;gap:8px">' + nutChinh +
+    footer: !mvSuaDuoc() ? '' : '<div style="display:flex;gap:8px">' + nutChinh +
       '<button class="btn" id="mvSoat" style="margin:0;flex:1">🔄 Đồng bộ Pancake</button></div>'
   });
 
@@ -3533,7 +3537,7 @@ function mvVe() {
   b.querySelectorAll('[data-mvdmxoa]').forEach(function (n) {
     n.onclick = function () { mvXoaDm(n.getAttribute('data-hop'), n.getAttribute('data-banh')); };
   });
-  document.getElementById('mvSoat').onclick = mvSoatTay;
+  var soat = document.getElementById('mvSoat'); if (soat) soat.onclick = mvSoatTay;
   var nutDb = document.getElementById('mvDuBan');
   if (nutDb) nutDb.onclick = function () { var m = MV.mua; go(function () { return scrKeHoachMua({ mua: m, tab: 'db' }); }); };
 }
@@ -3681,7 +3685,7 @@ function mvDsSpHtml(ds) {
     return '<div class="emp"><div class="e1">🔍</div><div>Không có mã nào khớp.</div>' +
       '<div style="font-size:12px;color:#9ca3af;margin-top:6px">Bỏ bớt điều kiện lọc hoặc xoá ô tìm.</div></div>';
   }
-  return '<div class="card">' + loc.map(function (x) {
+  return mvHtmlDoc('<div class="card">' + loc.map(function (x) {
     var con = mvCon(x);
     /* Bánh chỉ làm theo hộp thì không có trần riêng, nên không có chuyện
        "bán lố": trần thật của nó nằm ở dòng cái hộp. */
@@ -3759,7 +3763,7 @@ function mvDsSpHtml(ds) {
       (x.ten_khach_cho ? '<div style="font-size:11px;color:#b45309;margin-top:6px">Đang chờ chốt: ' +
         h(String(x.ten_khach_cho).slice(0, 120)) + '</div>' : '') +
       '</div>';
-  }).join('') + '</div>';
+  }).join('') + '</div>');
 }
 
 function mvChip(nhan, so, mau) {
@@ -4052,7 +4056,7 @@ function mvTheCoTheBan(x) {
     }
   }
 
-  return '<div class="card" style="padding:11px 12px;margin-bottom:9px">' +
+  return mvHtmlDoc('<div class="card" style="padding:11px 12px;margin-bottom:9px">' +
     '<div style="display:flex;align-items:center;gap:9px;margin-bottom:9px">' +
     (x.hinh
       ? '<img src="' + h(x.hinh) + '" style="width:38px;height:38px;border-radius:9px;object-fit:cover;flex:0 0 auto">'
@@ -4068,7 +4072,7 @@ function mvTheCoTheBan(x) {
     '<div style="font-size:10px;color:#9ca3af;font-weight:700">' +
     (theoHop ? 'THEO HỘP' : 'BÁN ĐƯỢC') + '</div>' +
     '<b style="font-size:19px;color:' + mauBan + '">' + money(ban) + '</b></div></div>' +
-    '<div style="display:flex;flex-wrap:wrap;gap:6px">' + o + '</div></div>';
+    '<div style="display:flex;flex-wrap:wrap;gap:6px">' + o + '</div></div>');
 }
 
 /* Công tắc tạm ngừng bán một mã trên web đặt bánh.
@@ -4536,7 +4540,7 @@ function mvXemNgay(iso) {
       (daNgung ? 'Web đang <b>ngưng nhận</b> ngày này: khách không chọn được ngày này cho bánh của mùa. Sales vẫn nhận tay được.'
         : 'Web còn nhận ngày này' + (Object.keys(tran).length ? ' tới khi đủ trần mỗi ngày của từng bánh.' : '.') +
           ' Vượt trần đột xuất thì bấm Ngưng nhận ngày này.') + '</div>' : ''),
-    duocBam ? '<button class="btn ' + (daNgung ? 'gh' : 'dg') + '" id="mvNgungNgay" style="margin:0;flex:1;min-height:44px">' +
+    mvSuaDuoc() && duocBam ? '<button class="btn ' + (daNgung ? 'gh' : 'dg') + '" id="mvNgungNgay" style="margin:0;flex:1;min-height:44px">' +
       (daNgung ? 'Mở nhận lại ngày này' : 'Ngưng nhận ngày này') + '</button>' : '');
   hop.box.querySelector('.x').onclick = hop.dong;
   var nut = hop.box.querySelector('#mvNgungNgay');
@@ -4601,7 +4605,7 @@ function mvVeDot(d) {
           '</div>';
       }).join('') + '</div>';
   }).join('');
-  return html;
+  return mvHtmlDoc(html);
 }
 
 async function mvKhaiDot() {
@@ -4705,7 +4709,7 @@ function mvVeDoiRuot(d) {
           '</div>';
       }).join('') + '</div>';
   }).join('');
-  return html;
+  return mvHtmlDoc(html);
 }
 
 async function mvKhaiDoiRuot() {
@@ -4806,7 +4810,7 @@ function mvVeDinhMuc(d) {
           'style="color:#b3261e;font-size:17px;cursor:pointer;padding:0 3px">&times;</span></div>';
       }).join('') + '</div>';
   }).join('');
-  return html;
+  return mvHtmlDoc(html);
 }
 
 async function mvKhaiDinhMuc() {
@@ -5583,4 +5587,13 @@ async function hdXemLichSu(name) {
     '<button class="btn" data-hlok style="flex:1;margin:0">Đóng</button>');
   k.box.querySelector('.x').onclick = k.dong;
   k.box.querySelector('[data-hlok]').onclick = k.dong;
+}
+
+function mvSuaDuoc() {
+  return ['System Manager', 'Sales User', 'Sales Manager', 'Bộ phận đặt hàng'].some(function (v) { return hasRole(v); });
+}
+function mvHtmlDoc(html) {
+  if (mvSuaDuoc()) return html;
+  return html.replace(/<(button|span)\b[^>]*\bdata-(?:mvsx|mvnhain|mvgo|mvdotve|mvdotxoa|mvdrxoa|mvdmxoa|cbweb)=[^>]*>[\s\S]*?<\/\1>/g, '')
+    .replace(/\sdata-(?:cbton|cbsua)="[^"]*"/g, '');
 }

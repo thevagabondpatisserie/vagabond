@@ -132,7 +132,7 @@ def _():
 @ca("v658 danh sách khách và danh sách sự kiện đọc ĐỦ mọi đăng ký (không giới hạn trang): số vé ở cửa phải đúng thật")
 def _():
 	nguon = _doc("vagabond/tiec_web.py")
-	for ham in ("def ds_su_kien", "def khach_su_kien"):
+	for ham in ("def _doc_ds_su_kien", "def _doc_khach_su_kien"):
 		than = nguon[nguon.index(ham):]
 		than = than[:than.index("\n\n\n") if "\n\n\n" in than else len(than)]
 		dung(ham + " đọc đủ", "limit_page_length=0" in than)

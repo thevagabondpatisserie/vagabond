@@ -114,13 +114,13 @@ def _tien_do():
 	la("chưa mua", ham(bang, 0), {"dat": "EXPLORER", "tiep": "VOYAGER", "con_thieu": 10000000.0, "ty_le": 0.0})
 	la("hạng cao nhất", ham(bang, 25000000), {"dat": "VAGABONDER", "tiep": "", "con_thieu": 0, "ty_le": 1.0})
 	la("đúng mốc là lên", ham(bang, 20000000)["dat"], "VAGABONDER")
-	# Chốt một nguồn: thân ho_so không còn vòng so chi_tieu_tu tự viết.
+	# Chốt một nguồn: thân _doc_ho_so không còn vòng so chi_tieu_tu tự viết.
 	cay = ast.parse((GOC / "khach_hang.py").read_text())
-	hs = next(n for n in cay.body if isinstance(n, ast.FunctionDef) and n.name == "ho_so")
+	hs = next(n for n in cay.body if isinstance(n, ast.FunctionDef) and n.name == "_doc_ho_so")
 	goi = {getattr(n.func, "id", "") for n in ast.walk(hs) if isinstance(n, ast.Call)}
-	dung("ho_so gọi tien_do_hang", "tien_do_hang" in goi)
+	dung("lõi hồ sơ gọi tien_do_hang", "tien_do_hang" in goi)
 	so_sanh = [n for n in ast.walk(hs) if isinstance(n, ast.Compare) and "chi_tieu_tu" in ast.unparse(n)]
-	la("ho_so không tự so chi_tieu_tu", len(so_sanh), 0)
+	la("lõi hồ sơ không tự so chi_tieu_tu", len(so_sanh), 0)
 	dung("trang thành viên dùng chung", "khach_hang.tien_do_hang(" in (GOC / "thanh_vien.py").read_text())
 
 

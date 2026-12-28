@@ -3357,3 +3357,17 @@ bấm dòng rồi lùi, kiểm đúng API được gọi. Địa chỉ cũ khôn
 phải gác ô; cửa dùng chung chỉ chặn khi tất cả ô liên quan `is False`, rồi
 kiểm vai cũ. `None` không phải là bị thu. Ca và đột biến giữ điều này ở
 `thu_quyen_chi_mua.py` và `cong_cu/dot_bien_b2b1.py`.
+
+
+## 28/12/2026 - B2b.2 phần hai: kiểm kê phải quét tới mã và xác nhận đã công bố
+
+Gốc màn nằm trong danh sách ranh dừng làm bộ quét trả API rỗng và có thể
+vẫn khớp bản khai sai. Ca phải cấm gốc trùng ranh dừng, đòi API thực tế
+không rỗng và đối chiếu tập ô công bố với `O_THU_DUOC`. Khai `da_ra=true`
+không đủ để chứng minh đã gắn quyền trong sản phẩm.
+
+Ngữ cảnh VD phải đi qua thao tác gỡ ảnh, ký, điều chuyển và gọi xe tới
+lúc đọc lại phiếu. QR đã in không mang ngữ cảnh này nên giữ cửa cũ. Ca
+hành vi chạy app thật kiểm cả hai đường, không gác lõi dùng chung chỉ vì
+một ô bị thu. Tham số truy vấn công ty phải đặt trước lần gọi SQL đầu;
+ca lưu bản sao tham số ngay khi gọi để phát hiện việc bổ sung quá muộn.

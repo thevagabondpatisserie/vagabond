@@ -1,6 +1,22 @@
 # B2b.2: cửa đọc theo bộ phận
 
-## Trạng thái bàn giao ngày 28/12/2026
+## Trạng thái hiện tại: phần hai ngày 28/12/2026
+
+Đã công bố thêm đủ tám ô **KH, KSK, VD, CPX, OTP, TDW, DGQ, KBM** trong
+mã sản phẩm và `quyen_vao_thuan.O_THU_DUOC`. Không có ô để ngoài lượt này.
+Nhánh `codex/phan-quyen-b2b2`, nền đầu lượt
+`5104dbc1bf6396268f1a47b9818274814ad8c3d4`; thay đổi chưa commit.
+Claude rà và commit theo phân công của anh Việt. Không gọi mạng, site
+hoặc GitHub; không dùng trạng thái nhánh từ trí nhớ làm bằng chứng phát hành.
+Màn mới: không. Không đổi APPVER, `patches.txt`, `_phien-ban.md`.
+Không commit, push, merge hoặc deploy.
+
+Phần hai có 17 ca mới và tám ca bench. Ca khung cùng kiểm kê, cửa ghi
+và giao diện tại máy đạt; 19/19 đột biến bị bắt. Bench chưa chạy ERPNext.
+Kết quả chi tiết và giới hạn ở cuối tài liệu. Các mục phần một dưới đây
+là hồ sơ lượt trước, không phải số kiểm của lượt này.
+
+## Hồ sơ phần một ngày 28/12/2026
 
 Đã công bố đủ tám ô trong `quyen_vao_thuan.O_THU_DUOC`: BSI, BSIKH,
 HDG, DSCK, DSCOD, PHIAPP, CBTT, PHHUY. Không có ô để ngoài đợt này.
@@ -75,7 +91,7 @@ chuyển khoản. Tệp đi qua `tai_tep` kiểm công ty và quan hệ hồ sơ
 trước nội dung; màn không dùng URL riêng cho người chỉ xem. Hai ca khung
 có dữ liệu đạt; bench đã viết, chưa chạy. Màn mới: không.
 
-## Tệp sản phẩm và kiểm kê
+## Tệp sản phẩm và kiểm kê phần một
 
 - Máy chủ: `banh_si.py`, `ung_truoc_don.py`, `so_don.py`, `bao_gia.py`,
   `hop_dong.py`, `hop_dong_pdf.py`, `hop_dong_dieu_chinh.py`,
@@ -86,7 +102,7 @@ có dữ liệu đạt; bench đã viết, chưa chạy. Màn mới: không.
   `40-phieu-hoan-huy.js`, `56-doi-soat-ck.js`, `64-banh-si.js`.
   Đã ghép lại `vagabond/public/js/app_bep.js` từ nguồn.
 - [Kiểm kê cửa](../../vagabond/khung/kiem_thu/cua_doc_b2b2.json):
-  20 màn đã đặt `da_ra=true`, 113 API được phân loại. Cửa tệp do máy chủ
+  Ở cuối phần một có 20 màn đặt `da_ra=true`, 113 API được phân loại. Cửa tệp do máy chủ
   trả về được kê riêng; ô chọn và cửa ghi giữ quyền thao tác cũ.
 - [Ca khung](../../vagabond/khung/kiem_thu/thu_quyen_b2b2_1.py),
   [mẫu nền](../../vagabond/khung/kiem_thu/mau_b2b2.json),
@@ -95,7 +111,7 @@ có dữ liệu đạt; bench đã viết, chưa chạy. Màn mới: không.
   [đột biến](../../cong_cu/dot_bien_b2b2.py).
   Đã đăng ký như B2b.1, cập nhật cửa whitelist và ca cũ bị ảnh hưởng.
 
-## Kết quả kiểm tại máy
+## Kết quả kiểm tại máy phần một
 
 - 24/24 ca khung B2b.2 đạt trong lượt chạy toàn bộ; ca giao diện nạp
   nguyên app kiểm cả tám ô, cả hành vi bấm dòng đối soát, đã đạt.
@@ -122,7 +138,7 @@ Nhật ký kiểm tại máy nằm ở `/private/tmp/vgb-b2b2/`: `khung-day-du.l
 `kiem-diem-otp-sua.log`, `dot-bien.log`, `chot-chan.log` và
 `pyflakes-moi.txt`. Đây là tệp tạm, không đưa vào repo.
 
-## Còn cần xác minh
+## Còn cần xác minh của phần một
 
 Tám ca bench đã viết, dùng lại hàm phụ B2b.1, chỉ dựng chứng từ giả trong
 giao dịch kiểm, đếm chứng từ và GL, không commit. Chưa chạy ERPNext vì
@@ -135,3 +151,144 @@ hai việc đó.
 Bài học của lượt: khi tách lõi đọc, cập nhật ca dò thân hàm sang đúng lõi;
 ca hành vi nạp phần quyền thật bằng `hanh_vi/quyen_o_that.cjs`. Không thay
 phép kiểm bằng điều kiện lỏng hơn hoặc bản giả của `qvChan`.
+
+## Phần hai: KH
+
+KH đã công bố bằng mã sản phẩm. Danh sách dùng cửa KH; hồ sơ, hạng và
+sổ điểm có cửa KH riêng. Cửa dùng chung giữ vai cũ và chỉ chặn khi mọi
+ô sử dụng đều bị thu tường minh. Quầy, Hộp thư, CRM và trang thành viên
+vẫn dùng lõi cũ. Màn hồ sơ mang ngữ cảnh khi mở từ KH.
+Người thêm ô chỉ đọc hoá đơn cùng công ty, không tính doanh số chuyển hệ
+chưa có căn cứ công ty, không ghi bù số dư điểm, không thấy liên hệ.
+Không mở sửa hồ sơ, gán hạng hoặc cộng điểm. Hai ca khung có dữ liệu đạt;
+bench đã viết, chưa chạy ERPNext. Màn mới: không.
+
+## Phần hai: KSK
+
+KSK đã công bố. Sự kiện và vé là danh mục web chung, không có công ty;
+người thêm ô chỉ xem khách của sự kiện trong danh sách đang bán hoặc mới
+qua 14 ngày, che liên hệ, không đánh dấu vào cửa. Đăng ký Guest và mã vé
+đã gửi giữ nguyên. Ca khung có vé và so nền đạt; bench đã viết, chưa chạy.
+
+## Phần hai: VD
+
+VD đã công bố. Danh sách, bộ lọc, chi tiết, phiếu in và ảnh có cửa VD
+cố định. Người thêm ô đọc tập vận đơn khách có chứng từ cùng công ty;
+không gọi Pancake lấy món, không ghi món bù hoặc dấu in. Ảnh đi qua cửa
+nhận mã vận đơn và trường ảnh cố định, kiểm quan hệ File. Vai cũ giữ URL
+và hành vi cũ. Đơn hàng, bộ chọn và QR đã in không bị gác riêng VD.
+Hai ca khung có vận đơn, in, tệp và so nền đạt; bench đã viết, chưa chạy.
+
+## Phần hai: CPX
+
+CPX đã công bố. Chi phí chưa có cột công ty: đường thêm ô lọc qua nhân
+viên có một công ty rõ ràng; thiếu hoặc mâu thuẫn công ty thì loại. Danh
+sách, tổng và Excel cùng phạm vi. Ảnh kiểm mã khoản chi, người khai và
+File gắn đúng phiếu. Không mở tạo, duyệt hoặc hoàn ứng. Ca khung có dòng
+và Excel đạt; bench đã viết, chưa chạy. Cần Claude rà giới hạn căn cứ công
+ty theo hồ sơ nhân viên hiện có, chưa có công ty lưu trực tiếp trên phiếu.
+
+## Phần hai: OTP
+
+OTP đã công bố. Cửa màn cố định OTP; người thêm ô nhận thông báo “Đang
+ẩn. Chỉ quản lý được cấp mã xem được.”, không gọi hàm sinh mã. Cửa Quầy
+xin phép giữ quyền cá nhân cũ và chỉ chặn chung khi OTP lẫn POS bị thu.
+Không sửa thuật toán hoặc quyền thao tác hoá đơn. Ca khung so kết quả và
+lỗi nền đạt; bench đã viết, chưa chạy.
+
+## Phần hai: TDW
+
+TDW đã công bố. Cửa màn riêng, lõi nhận phạm vi công ty; cửa Vận đơn/Quầy
+vẫn dùng vai cũ. Đơn web phải có hoá đơn cùng công ty ở mọi đầu nối. Đơn
+nguồn khác chỉ đọc bản lưu ERP có chứng từ cùng công ty, không kéo mạng;
+màn nói rõ giới hạn này. Không trả mã bill thẻ, không hiện nút thu/gỡ,
+không mở ca hoặc phương thức thu cho người thêm ô. Ca nền và phạm vi đạt;
+bench đã viết, chưa chạy. Đơn chưa có căn cứ công ty không được đọc thêm.
+
+## Phần hai: DGQ
+
+DGQ đã công bố. Giữ bộ lọc điểm, kênh và chặng cũ; người thêm ô chỉ đọc
+đơn có phiếu tạm tính hoặc hoá đơn cùng công ty, không mở bill sang cửa
+thao tác và không thấy nút xác nhận, gọi xe, giao. Khách đặt web và lịch
+kiểm xe giữ nguyên. Ca khung nền có đơn và phạm vi đạt; bench chưa chạy.
+
+## Phần hai: KBM
+
+KBM đã công bố. Mùa, định mức và hạn mức sản xuất là kế hoạch dùng chung,
+không có công ty; người thêm ô đọc số lượng nhưng không mở hồ sơ khách.
+Tổng kết mua bao bì lọc phiếu mua, phiếu nhận và kho theo công ty trước
+khi cộng. Lõi sau thao tác và phép kiểm tồn web không gác ô. Giao diện chỉ
+xem không xin đồng bộ, không lập mùa, sửa số, ngưng ngày hoặc bật/tắt bán.
+Ca khung nền có mùa và bánh đạt; bench đã viết, chưa chạy.
+
+## Tệp sản phẩm và kiểm kê phần hai
+
+- Máy chủ dưới `vagabond/`: `khach_hang.py`, `khach_thuan.py`, `tiec_web.py`,
+  `van_don.py`, `ban_hang.py`, `thu_ho_quay.py`, `thu_ho_pancake.py`,
+  `don_quay.py`, `mua_vu.py`, `bao_bi.py`, `quyen_vao_thuan.py`.
+- Giao diện dưới `vagabond/public/js/bep/`: `10-bill-quay.js`,
+  `11-khach-ca-hop-dong.js`, `12-van-don.js`, `18-doi-chieu-may-in.js`,
+  `74-khach-su-kien.js`, `76-don-giao-quay.js`; đã ghép `app_bep.js`.
+- [Kiểm kê B2b.2](../../vagabond/khung/kiem_thu/cua_doc_b2b2.json) hiện có
+  32 gốc màn, 197 API, mọi màn đã công bố đều `da_ra=true`. Kiểm kê quét
+  thân hàm thật; không đặt gốc cần quét vào ranh dừng. Ca cũng đối chiếu
+  mọi ô công bố với `O_THU_DUOC`. B2a cập nhật các nhánh hồ sơ KH mà CRM
+  dùng chung; không đổi quyền màn CRM. B2b.1 không có màn của tám ô mới.
+- [Ca khung mới](../../vagabond/khung/kiem_thu/thu_quyen_b2b2_2.py),
+  [mẫu nền có dữ liệu](../../vagabond/khung/kiem_thu/mau_b2b2_2.json),
+  [ca giao diện thật](../../vagabond/khung/kiem_thu/hanh_vi/quyen_b2b2_2.cjs).
+  Đã đăng ký ở `chay.py`, chỉ chèn tên whitelist trong `thu_cua_ngo.py`.
+- Viết tiếp đúng [ca bench B2b.2](../../vagabond/khung/kiem_that/thu_quyen_b2b2.py)
+  và [đột biến B2b.2](../../cong_cu/dot_bien_b2b2.py). Bench dùng chứng từ
+  giả trong giao dịch thử, đếm chứng từ và GL; chặn gọi `commit` trong
+  phần đọc. Cột dùng trong SQL/lọc thiếu thì báo rõ, không bỏ phạm vi.
+
+## Kết quả kiểm tại máy phần hai
+
+- 17/17 ca mới đạt trên mã cuối: so nền có dữ liệu và lỗi, thu ô trước dữ
+  liệu, thêm chỉ đọc, các cửa ghi vẫn từ chối, màn khác giữ cửa cũ. Có ca
+  chạy SQL với dữ liệu hai công ty, liên kết chéo, ngày ISO và quan hệ File.
+  Có ca đo cửa thật chỉ đọc dấu một lần trong mỗi yêu cầu.
+- Lượt cuối chạy nhóm liên quan được 30/30: 17 ca mới, ba ca kiểm kê/cửa
+  ghi và mười ca được nạp kèm bởi bộ kiểm cửa ghi. Giao diện nạp nguyên
+  app thật, kiểm tám ô, che dữ liệu/nút ghi, hồ sơ CRM, QR vận đơn và quay
+  lại VD sau thao tác. Không có ảnh nghiệm thu trình duyệt thật.
+- 19/19 đột biến phần hai bị bắt: cửa đọc, phạm vi công ty, quan hệ File,
+  không ghi bù, không lộ khách hoặc mã và so `is False` cho cửa chung.
+- Chạy đúng một lượt bộ đầy đủ: **10.201 đạt, 16 hỏng, tổng 10.217**.
+  Đã sửa và chạy lại đúng 12 ca liên quan, đều đạt: bộ quyền B2a/B2b.1,
+  kiểm kê CRM, danh sách TDW, nguồn hồ sơ khách, nguồn sự kiện, ngưng ngày,
+  DOM mùa vụ, màn Đơn hàng và màn Đơn giao từ quầy. Ca dò thân hàm chuyển
+  sang lõi thật; ca hành vi nạp `quyen_o_that.cjs`, không nới phép kiểm.
+  Bốn ca còn lại do hộp cát: ba ca máy in v948 bị chặn socket và Chromium
+  BC18 v807 bị từ chối MachPort. Không gọi bộ đầy đủ là xanh, không chạy lại.
+- `python3 -B kiem_diem_otp.py`: **2.299/2.299 đạt**; chỉ kiểm quyền truy
+  cập, không thay cách tạo hoặc xác minh mã.
+
+- Phân tích cú pháp và pyflakes 24 tệp Python đạt, không có cảnh báo
+  sản phẩm mới; chỉ còn import đăng ký ca trong `chay.py` theo mẫu có sẵn.
+  Chốt chặn, kiểm liên kết tài liệu và `git diff --check` đạt. C10 cảnh
+  báo 203 dòng xoá ở `app_bep.js` khi so với `origin/main` sẵn có; app đã
+  ghép lại từ nguồn, chưa xác minh trạng thái main từ mạng trong lượt này.
+
+Log của lượt này ở `/private/tmp/vgb-b2b2-2/`: `khung-day-du.log`,
+`khung-phan-hai-cuoi.log`, `dot-bien-cuoi.log`, `giao-dien-cuoi.log`,
+`kiem-diem-otp.log`, `sua-quyen-cu.log`, `sua-man-don.log`, `sua-dgq.log`.
+Tệp tạm không đưa vào repo.
+
+## Giới hạn cần Claude rà trước khi commit hoặc phát hành
+
+Tám ca bench phần hai chưa chạy trên ERPNext vì phiên chỉ làm ngoại tuyến.
+Cần kiểm cấu trúc thực tế, số chứng từ/GL không đổi và quan hệ File bằng
+bench thử. Ca tại máy không thay thế việc này.
+
+Chi phí chưa lưu công ty trên phiếu nên phạm vi lấy từ hồ sơ nhân viên
+hiện tại, chỉ nhận người có một công ty xác định. Đơn và vận đơn thiếu
+căn cứ công ty bị loại khỏi phần được cấp thêm. Danh mục khách, sự kiện
+và kế hoạch mùa là dữ liệu dùng chung không có công ty; dữ liệu chứng từ
+con lọc công ty, liên hệ hoặc tên khách cần che được hiện rõ “Đang ẩn”
+kèm vai xem được. Không tự đổi cấu trúc hoặc quyền tệp đã có.
+
+Nhật ký lượt này nằm trong chính tài liệu này; workspace không có
+`nhat-ky-du-an/README.md`. Bài học kiểm kê và giữ ngữ cảnh cửa đọc được
+bổ sung vào `docs/bai-hoc-su-co.md`.

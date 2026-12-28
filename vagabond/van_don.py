@@ -1326,12 +1326,15 @@ TRUONG_DS = [
 
 
 @frappe.whitelist()
-def danh_sach(ngay=None, trang_thai=None, phuong=None, tag_gio=None, buoi=None,
-	chuyen=None, shipper=None, chua_gan=None):
+def danh_sach(ngay=None, trang_thai=None, phuong=None, tag_gio=None, buoi=None, chuyen=None, shipper=None, chua_gan=None):
+	_kiem_quyen_xem()
+	return _doc_danh_sach(ngay, trang_thai, phuong, tag_gio, buoi, chuyen, shipper, chua_gan)
+
+
+def _doc_danh_sach(ngay=None, trang_thai=None, phuong=None, tag_gio=None, buoi=None, chuyen=None, shipper=None, chua_gan=None, cong_ty=None):
 	"""Danh sach van don theo ngay, loc them theo phuong / khung gio / buoi /
 	chuyen de sales xep tuyen. Shipper (khong phai sales) chi thay don da
 	phan cong cho minh."""
-	_kiem_quyen_xem()
 	loc = {"ngay_giao": ngay or nowdate()}
 	for truong, gt in (("trang_thai", trang_thai), ("phuong", phuong),
 		("tag_gio", tag_gio), ("buoi", buoi), ("chuyen", chuyen), ("shipper", shipper)):
@@ -1342,6 +1345,8 @@ def danh_sach(ngay=None, trang_thai=None, phuong=None, tag_gio=None, buoi=None,
 	if not _chi_shipper():
 		# Người giao vẫn thấy mọi tờ đã phân công cho mình, kể cả vận đơn kho cũ.
 		loc = loc_don_khach(loc)
+	if cong_ty is not None:
+		loc["name"] = ["in", _ten_van_don_doc(cong_ty) or ["-"]]
 	ds = frappe.get_all(
 		"Van Don",
 		filters=loc,
@@ -1355,6 +1360,9 @@ def danh_sach(ngay=None, trang_thai=None, phuong=None, tag_gio=None, buoi=None,
 		toi = frappe.session.user
 		ds = [d for d in ds if d.shipper == toi]
 	_gan_tom_tat_mon(ds)
+	if cong_ty is not None:
+		for d in ds:
+			_tep_vd_doc(d)
 	return ds
 
 
@@ -1418,15 +1426,21 @@ def _gan_tom_tat_mon(ds):
 
 @frappe.whitelist()
 def bo_loc(ngay=None):
+	_kiem_quyen_xem()
+	return _doc_bo_loc(ngay)
+
+
+def _doc_bo_loc(ngay=None, cong_ty=None):
 	"""Cac gia tri co that trong ngay de dung menu loc: khung gio, phuong,
 	chuyen, va so don con thieu the khung gio (sales phai gan them ben Pancake).
 	"""
-	_kiem_quyen_xem()
 	loc = {"ngay_giao": ngay or nowdate()}
 	if _chi_shipper():
 		loc["shipper"] = frappe.session.user
 	else:
 		loc = loc_don_khach(loc)
+	if cong_ty is not None:
+		loc["name"] = ["in", _ten_van_don_doc(cong_ty) or ["-"]]
 	ds = frappe.get_all(
 		"Van Don",
 		filters=loc,
@@ -1494,12 +1508,16 @@ def _qr_svg(noi_dung):
 
 @frappe.whitelist()
 def phieu_in(names):
+	_kiem_quyen_xem()
+	return _doc_phieu_in(names)
+
+
+def _doc_phieu_in(names, cong_ty=None):
 	"""Du lieu day du de in phieu giao hang cho cac van don duoc chon.
 
 	Ngoai truong cua van don, keo them danh sach mon tu hoa don ban hang de
 	shipper doi chieu hop banh truoc khi roi tiem, va ten nguoi tao don.
 	"""
-	_kiem_quyen_xem()
 	if isinstance(names, str):
 		names = json.loads(names)
 	if not names:
@@ -1507,6 +1525,8 @@ def phieu_in(names):
 	ra, da_in = [], {}
 	for nm in names[:60]:
 		_kiem_ten(nm)
+		if cong_ty is not None:
+			_kiem_pham_vi_vd(nm, cong_ty)
 		d = frappe.db.get_value(
 			"Van Don", nm,
 			TRUONG_DS + ["hoa_don", "ngay_giao", "ghi_chu", "owner", "la_dieu_chuyen",
@@ -1555,8 +1575,11 @@ def phieu_in(names):
 			)
 		d["duong_dan"] = "%s/bep?vd=%s" % (frappe.utils.get_url().rstrip("/"), d.name)
 		d["qr"] = _qr_svg(d["duong_dan"])
+		if cong_ty is not None:
+			_tep_vd_doc(d)
 		ra.append(d)
-	_chup_in(da_in)
+	if cong_ty is None:
+		_chup_in(da_in)
 	# giu dung thu tu tuyen de shipper cam xap giay la chay theo thu tu
 	ra.sort(key=lambda x: (x.get("chuyen") or "", x.get("thu_tu") or 999, x.get("tag_gio") or ""))
 	return ra
@@ -1716,8 +1739,12 @@ def huy_van_don(name):
 
 @frappe.whitelist()
 def ds_shipper():
-	"""Danh sach user co role Shipper de gan chuyen."""
 	_kiem_quyen_xem()
+	return _doc_ds_shipper()
+
+
+def _doc_ds_shipper(cong_ty=None):
+	"""Danh sach user co role Shipper de gan chuyen."""
 	ds = frappe.get_all(
 		"Has Role",
 		filters={"role": "Shipper", "parenttype": "User"},
@@ -2014,16 +2041,24 @@ def gan_shipper(name, shipper=None, kenh=None, diem=None, bo_diem=0, thay=None):
 
 @frappe.whitelist()
 def ds_diem_pickup():
-	"""Ba diem khach ra lay hang, cho o Phan cong tren app."""
 	_kiem_quyen_xem()
+	return _doc_ds_diem_pickup()
+
+
+def _doc_ds_diem_pickup(cong_ty=None):
+	"""Ba diem khach ra lay hang, cho o Phan cong tren app."""
 	return pickup.ds()
 
 
 @frappe.whitelist()
 def chuyen_dang_chay(ngay=None):
+	_kiem_quyen_xem()
+	return _doc_chuyen_dang_chay(ngay)
+
+
+def _doc_chuyen_dang_chay(ngay=None, cong_ty=None):
 	"""Cac chuyen con don Dang giao trong ngay - de chen don moi vao
 	chuyen dang chay thay vi tao chuyen moi."""
-	_kiem_quyen_xem()
 	rows = frappe.get_all(
 		"Van Don",
 		filters=loc_don_khach({"ngay_giao": ngay or nowdate(), "trang_thai": "Đang giao", "chuyen": ["!=", ""]}),
@@ -2792,7 +2827,7 @@ CP_TRANG_THAI = ["Chờ duyệt", "Đã duyệt", "Từ chối", "Đã hoàn ứ
 CP_LOAI = ["Đổ xăng", "Bảo trì xe", "Gửi xe", "Rửa xe", "Vá/thay vỏ xe", "Khác"]
 
 
-def _chi_phi_quet(tu_ngay=None, den_ngay=None):
+def _chi_phi_quet(tu_ngay=None, den_ngay=None, chi_doc=False):
 	"""Doc tho theo khoang ngay. Loc theo trang thai va loai lam o tren app
 	de con so tren tung chip la con so that cua ca khoang."""
 	loc = {}
@@ -2804,7 +2839,9 @@ def _chi_phi_quet(tu_ngay=None, den_ngay=None):
 		loc["ngay"] = ["<=", str(den_ngay)]
 	if _la_shipper() and not _la_ke_toan():
 		loc["shipper"] = frappe.session.user
-	return frappe.get_all(
+	if chi_doc:
+		loc["shipper"] = ["in", _nguoi_cpx() or ["-"]]
+	ds = frappe.get_all(
 		"Chi Phi Shipper",
 		filters=loc,
 		fields=CP_TRUONG,
@@ -2812,18 +2849,30 @@ def _chi_phi_quet(tu_ngay=None, den_ngay=None):
 		limit_page_length=0,
 	)
 
+	if chi_doc:
+		from urllib.parse import urlencode
+		for r in ds:
+			if r.get("anh_hoa_don"):
+				r["anh_hoa_don"] = "/api/method/vagabond.van_don.tai_tep_cpx?" + urlencode({"name": r["name"]})
+	return ds
+
 
 @frappe.whitelist()
 def chi_phi_danh_sach(trang_thai=None, tu_ngay=None, den_ngay=None, loai=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CPX", _kiem_cpx)
+	chi_doc = not (_la_shipper() or _la_ke_toan() or _la_sales())
+	return _doc_chi_phi_danh_sach(trang_thai, tu_ngay, den_ngay, loai, chi_doc=chi_doc)
+
+
+def _doc_chi_phi_danh_sach(trang_thai=None, tu_ngay=None, den_ngay=None, loai=None, chi_doc=False):
 	"""Ke toan / thu mua thay het; shipper chi thay cua minh.
 
 	Chi Dung 13/08/2026 xin chip loc, chip trang thai va nut xuat Excel cho
 	man nay de theo doi. Nen ham tra ve them phan DEM theo trang thai, theo
 	loai va theo nguoi khai - de moi chip mang dung con so cua no.
 	"""
-	if not (_la_shipper() or _la_ke_toan() or _la_sales()):
-		frappe.throw("Không có quyền.")
-	ds = _chi_phi_quet(tu_ngay, den_ngay)
+	ds = _chi_phi_quet(tu_ngay, den_ngay, chi_doc=True) if chi_doc else _chi_phi_quet(tu_ngay, den_ngay)
 	dem_tt, dem_loai, dem_nguoi = {}, {}, {}
 	tien_tt, tien_loai = {}, {}
 	for r in ds:
@@ -2860,14 +2909,19 @@ def chi_phi_danh_sach(trang_thai=None, tu_ngay=None, den_ngay=None, loai=None):
 
 @frappe.whitelist()
 def chi_phi_xuat_excel(tu_ngay=None, den_ngay=None, trang_thai=None, loai=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CPX", _kiem_xuat_cpx)
+	chi_doc = not (_la_shipper() or _la_ke_toan() or _la_sales())
+	return _doc_chi_phi_xuat_excel(tu_ngay, den_ngay, trang_thai, loai, chi_doc=chi_doc)
+
+
+def _doc_chi_phi_xuat_excel(tu_ngay=None, den_ngay=None, trang_thai=None, loai=None, chi_doc=False):
 	"""Xuat danh sach chi phi ra .xlsx cho chi Dung theo doi.
 
 	Tra base64 chu khong ghi file len may chu: so lieu song, luu file lai
 	chi to cho nham lan giua ban cu va ban moi.
 	"""
-	if not (_la_ke_toan() or _la_sales()):
-		frappe.throw("Chỉ kế toán, thu mua hoặc sales xuất được.")
-	ds = _chi_phi_quet(tu_ngay, den_ngay)
+	ds = _chi_phi_quet(tu_ngay, den_ngay, chi_doc=True) if chi_doc else _chi_phi_quet(tu_ngay, den_ngay)
 	if trang_thai:
 		ds = [r for r in ds if (r.trang_thai or "") == trang_thai]
 	if loai:
@@ -2984,14 +3038,20 @@ def don_dep_anh_giao():
 
 @frappe.whitelist()
 def mon_van_don(name=None):
+	_kiem_quyen_xem()
+	return _doc_mon_van_don(name)
+
+
+def _doc_mon_van_don(name=None, cong_ty=None):
 	"""Danh sach mon day du cua mot van don, cho man chi tiet.
 
 	Bang mon trong van don la nguon chinh. Chua co dong nao (van don keo ve
 	tu truoc khi co bang nay) thi tu nap mot lan tu Pancake roi luu lai, lan
 	sau khoi phai goi ra ngoai nua.
 	"""
-	_kiem_quyen_xem()
 	_kiem_ten(name)
+	if cong_ty is not None:
+		_kiem_pham_vi_vd(name, cong_ty)
 	d = frappe.db.get_value("Van Don", name, ["name", "pancake_id", "hoa_don"], as_dict=True)
 	if not d:
 		frappe.throw("Không thấy vận đơn %s" % name)
@@ -3004,6 +3064,8 @@ def mon_van_don(name=None):
 	)
 	if mon:
 		return mon
+	if cong_ty is not None:
+		return _mon_tu_hoa_don(d.hoa_don) if d.hoa_don else []
 	nap = _mon_tu_pancake(_don_pancake(d.pancake_id)) if d.pancake_id else []
 	if not nap:
 		nap = _mon_tu_hoa_don(d.hoa_don)
@@ -3553,3 +3615,138 @@ def _ten_van_don_doc(cong_ty):
 		and (ifnull(v.don_si,'')='' or exists (select 1 from `tabSales Order` o where o.name=v.don_si and o.company=%(ct)s))
 		and not exists (select 1 from `tabSales Invoice` s where ifnull(v.pancake_id,'')!=''
 		and s.custom_pancake_id=v.pancake_id and ifnull(s.company,'')!=%(ct)s)""", {"ct": cong_ty})]
+
+
+@frappe.whitelist()
+def danh_sach_vd(ngay=None, trang_thai=None, phuong=None, tag_gio=None, buoi=None, chuyen=None, shipper=None, chua_gan=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("VD", _kiem_quyen_xem)
+	return _doc_danh_sach(ngay, trang_thai, phuong, tag_gio, buoi, chuyen, shipper, chua_gan, cong_ty=_cong_ty_vd())
+
+
+@frappe.whitelist()
+def bo_loc_vd(ngay=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("VD", _kiem_quyen_xem)
+	return _doc_bo_loc(ngay, cong_ty=_cong_ty_vd())
+
+
+@frappe.whitelist()
+def phieu_in_vd(names):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("VD", _kiem_quyen_xem)
+	return _doc_phieu_in(names, cong_ty=_cong_ty_vd())
+
+
+@frappe.whitelist()
+def ds_shipper_vd():
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("VD", _kiem_quyen_xem)
+	return _doc_ds_shipper(cong_ty=_cong_ty_vd())
+
+
+@frappe.whitelist()
+def ds_diem_pickup_vd():
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("VD", _kiem_quyen_xem)
+	return _doc_ds_diem_pickup(cong_ty=_cong_ty_vd())
+
+
+def _cong_ty_vd():
+	if _la_sales() or _la_shipper() or _la_ke_toan() or _la_quan_ly_diem():
+		return None
+	from vagabond.ncc import _cong_ty_doc
+	return _cong_ty_doc()
+
+
+def _kiem_pham_vi_vd(name, cong_ty):
+	if name not in _ten_van_don_doc(cong_ty):
+		frappe.throw("Vận đơn không thuộc công ty đang xem.", frappe.PermissionError)
+	if not frappe.db.exists("Van Don", loc_don_khach({"name": name})):
+		frappe.throw("Vận đơn không thuộc danh sách đơn khách.", frappe.PermissionError)
+
+
+def _tep_vd_doc(d):
+	"""Bản cho người chỉ được thêm ô VD: ẩn số điện thoại, ảnh đi qua cửa của ô."""
+	from urllib.parse import urlencode
+	for field in ("sdt", "sdt_nhan", "sdt_giao"):
+		if field in d:
+			d[field] = ""
+	for field in ("anh_giao", "anh_kiem_hop", "chu_ky"):
+		if d.get(field):
+			d[field] = "/api/method/vagabond.van_don.tai_tep_vd?" + urlencode({"name": d["name"], "truong": field})
+
+
+@frappe.whitelist()
+def chi_tiet_vd(name):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("VD", _kiem_quyen_xem)
+	cong_ty = _cong_ty_vd()
+	_kiem_ten(name)
+	if cong_ty is None:
+		# Giữ cả quyền từng trường của cửa mà màn cũ đã dùng.
+		from frappe.client import get
+		return get(doctype="Van Don", name=name)
+	_kiem_pham_vi_vd(name, cong_ty)
+	d = frappe.db.get_value("Van Don", name, TRUONG_DS + ["hoa_don", "ngay_giao", "ghi_chu", "chu_ky", "anh_kiem_hop", "nguoi_ky", "ky_luc"], as_dict=True)
+	if not d:
+		frappe.throw("Không thấy vận đơn.", frappe.PermissionError)
+	d["mon"] = _doc_mon_van_don(name, cong_ty=cong_ty)
+	d["chi_doc"] = 1
+	_tep_vd_doc(d)
+	return d
+
+
+@frappe.whitelist()
+def tai_tep_vd(name, truong):
+	from vagabond.quyen_vao import cach_mo_tep, kiem_doc_o
+	kiem_doc_o("VD", _kiem_quyen_xem)
+	cong_ty = _cong_ty_vd()
+	_kiem_ten(name)
+	if cong_ty is not None:
+		_kiem_pham_vi_vd(name, cong_ty)
+	else:
+		frappe.get_doc("Van Don", name).check_permission("read")
+	if truong not in ("anh_giao", "anh_kiem_hop", "chu_ky"):
+		frappe.throw("Không có ảnh này trong vận đơn.", frappe.PermissionError)
+	url = frappe.db.get_value("Van Don", name, truong)
+	tep = frappe.db.get_value("File", {"file_url": url, "attached_to_doctype": "Van Don", "attached_to_name": name}, "name") if url else None
+	if not tep:
+		frappe.throw("Ảnh chưa gắn đúng vận đơn.", frappe.PermissionError)
+	f = frappe.get_doc("File", tep)
+	frappe.local.response.update({"type": "download", "filename": f.file_name, "filecontent": f.get_content(), "display_content_as": cach_mo_tep(f.file_name)})
+
+
+def _kiem_cpx():
+	if not (_la_shipper() or _la_ke_toan() or _la_sales()):
+		frappe.throw("Không có quyền.")
+
+
+def _kiem_xuat_cpx():
+	if not (_la_ke_toan() or _la_sales()):
+		frappe.throw("Chỉ kế toán, thu mua hoặc sales xuất được.")
+
+
+def _nguoi_cpx():
+	# Chi phí không có company: chỉ hồ sơ của nhân viên có một công ty rõ ràng.
+	from vagabond.ncc import _cong_ty_doc
+	return [r[0] for r in frappe.db.sql("""select distinct e.user_id from `tabEmployee` e
+		where e.company=%s and ifnull(e.user_id,'')!='' and not exists
+		(select 1 from `tabEmployee` x where x.user_id=e.user_id and ifnull(x.company,'')!=e.company)""", (_cong_ty_doc(),))]
+
+
+@frappe.whitelist()
+def tai_tep_cpx(name):
+	from vagabond.quyen_vao import cach_mo_tep, kiem_doc_o
+	kiem_doc_o("CPX", _kiem_cpx)
+	loc = {"name": name}
+	if not (_la_shipper() or _la_ke_toan() or _la_sales()):
+		loc["shipper"] = ["in", _nguoi_cpx() or ["-"]]
+	elif _la_shipper() and not _la_ke_toan():
+		loc["shipper"] = frappe.session.user
+	url = frappe.db.get_value("Chi Phi Shipper", loc, "anh_hoa_don")
+	tep = frappe.db.get_value("File", {"file_url": url, "attached_to_doctype": "Chi Phi Shipper", "attached_to_name": name}, "name") if url else None
+	if not tep:
+		frappe.throw("Ảnh chưa gắn đúng khoản chi được xem.", frappe.PermissionError)
+	f = frappe.get_doc("File", tep)
+	frappe.local.response.update({"type": "download", "filename": f.file_name, "filecontent": f.get_content(), "display_content_as": cach_mo_tep(f.file_name)})

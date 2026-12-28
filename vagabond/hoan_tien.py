@@ -4758,11 +4758,10 @@ def tai_tep_ht(ho_so, tep, co="lon"):
 
 @frappe.whitelist()
 def anh_ht(ho_so, tep):
-	from vagabond.quyen_vao import kiem_doc_o
+	from vagabond.quyen_vao import cach_mo_tep, kiem_doc_o
 	from vagabond.ban_hang import _kiem_quyen_ban
 	kiem_doc_o("HT", _kiem_quyen_ban)
 	f = _tep_ht(ho_so, tep)
 	doc = frappe.get_doc("File", f["name"])
 	frappe.local.response.update(type="download", filename=f["file_name"], filecontent=doc.get_content(),
-		# Chỉ ảnh mới mở thẳng; tệp khác (html, svg) chạy được mã nên buộc tải về.
-		display_content_as="inline" if str(f["file_name"] or "").lower().endswith((".png", ".jpg", ".jpeg", ".webp", ".gif")) else "attachment")
+		display_content_as=cach_mo_tep(f["file_name"]))

@@ -1377,14 +1377,16 @@ async function miLuu(veDanhSach) {
 
    Cac o mang tu Fabi sang de CHI DOC: sua chung khong lam khach duoc cham
    soc tot hon, ma lai mat dau vet so lieu cu. */
-var khMa = '', khHs = null, khSua = null, khDsHang = [];
+var khMa = '', khHs = null, khSua = null, khDsHang = [], khCuaDoc = '';
 
-async function scrKhachChiTiet() {
+async function scrKhachChiTiet(cua) {
+  khCuaDoc = cua === 'KH' ? 'KH' : '';
+  if (khCuaDoc && qvChan('KH')) return;
   if (!khMa) return go(scrKhachHang, true);
   frame('Khách hàng', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc hồ sơ khách...</div></div>');
   try {
-    khHs = await api('vagabond.khach_hang.ho_so', { khach: khMa });
-    khDsHang = (await api('vagabond.khach_hang.ds_hang', {})).hang || [];
+    khHs = await api((khCuaDoc ? 'vagabond.khach_hang.ho_so_kh' : 'vagabond.khach_hang.ho_so'), { khach: khMa });
+    khDsHang = (await api((khCuaDoc ? 'vagabond.khach_hang.ds_hang_kh' : 'vagabond.khach_hang.ds_hang'), {})).hang || [];
   } catch (e) {
     frame('Khách hàng', '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || 'Không đọc được') + '</div></div>');
     return;
@@ -1406,6 +1408,7 @@ function khNgay(s) { return s ? posNgayVn(String(s).slice(0, 10)) : ''; }
 function khCtVe() {
   var d = khHs.khach || {}, lh = khHs.lien_he || {}, the = khHs.the || {};
   var hg = khHs.hang || {}, mn = khHs.mua_next || {}, mf = khHs.mua_fabi || {};
+  var an = khHs.chi_doc ? 'Đang ẩn. Chỉ Bán hàng và Kế toán xem được.' : '';
 
   /* The thanh vien in NGUYEN TAM, khong cat. Ban cu dat max-height 132px
      kem object-fit cover nen anh 1012x638 bi xen mat dai duoi - dung cho
@@ -1437,12 +1440,12 @@ function khCtVe() {
   /* v614 CRM: nhóm khách, đồng ý nhận tin, món hay mua, nhật ký liên hệ.
      Đọc riêng sau khi vẽ (crmGanHoSo trong 58-crm.js) để màn hồ sơ không phải
      chờ thêm một lượt hỏi máy chủ. Giỏ dùng chung thì không có phần này. */
-  if (!khHs.la_gop) html += '<div id="crmHs"></div>';
+  if (!khHs.la_gop && !khHs.chi_doc) html += '<div id="crmHs"></div>';
 
   /* --- The thanh vien --- */
   html += '<div class="sec">Thẻ thành viên</div><div class="card" style="padding:4px 14px 10px">' +
     khO('Điểm hiện có', money(the.diem || 0) + ' điểm') +
-    khO('Chi tiêu trong kỳ xét', money(the.tien_ky || 0) + ' đ', (the.so_thang || 12) + ' tháng gần nhất, đã cộng phần tiêu bên Fabi') +
+    khO('Chi tiêu trong kỳ xét', money(the.tien_ky || 0) + ' đ', (the.so_thang || 12) + (khHs.chi_doc ? ' tháng gần nhất trong công ty đang xem' : ' tháng gần nhất, đã cộng phần tiêu bên Fabi')) +
     khO('Hạng đủ điều kiện', the.hang_du_dieu_kien || '', the.hang_du_dieu_kien && hg.name && the.hang_du_dieu_kien !== hg.name ? 'khác hạng đang gắn' : '') +
     (the.hang_tiep
       ? khO('Còn thiếu để lên ' + the.hang_tiep, money(the.con_thieu) + ' đ')
@@ -1451,7 +1454,7 @@ function khCtVe() {
     '</div>';
 
   /* --- Gan hang --- */
-  if (!khHs.la_gop) {
+  if (!khHs.la_gop && !khHs.chi_doc) {
     html += '<div class="card" style="padding:11px 12px">' +
       '<div style="font-size:12.5px;color:#6b7280;font-weight:700;margin-bottom:8px">GẮN HẠNG</div>' +
       kmHangChip(khDsHang.map(function (x) {
@@ -1463,13 +1466,13 @@ function khCtVe() {
   /* --- Lien he: sua duoc ngay tai cho --- */
   html += '<div class="sec">Liên hệ</div><div class="card" style="padding:4px 14px 10px">' +
     khO('Số điện thoại', lh.sdt) +
-    khO('Email', lh.email) +
-    khO('Sinh nhật', khNgay(d.vgb_sinh_nhat)) +
-    khO('Giới tính', d.gender === 'Male' ? 'Nam' : (d.gender === 'Female' ? 'Nữ' : '')) +
-    khO('Địa chỉ', d.vgb_dia_chi_cu) +
-    khO('Zalo user id', d.vgb_zalo_id) +
-    khO('Nhãn', d.vgb_tags) +
-    '<div style="padding-top:10px"><button class="btn gh" id="khSuaTt" style="margin:0;width:100%">✏️ Sửa thông tin liên hệ</button></div>' +
+    khO('Email', an || (lh.email)) +
+    khO('Sinh nhật', an || (khNgay(d.vgb_sinh_nhat))) +
+    khO('Giới tính', an || (d.gender === 'Male' ? 'Nam' : (d.gender === 'Female' ? 'Nữ' : ''))) +
+    khO('Địa chỉ', an || (d.vgb_dia_chi_cu)) +
+    khO('Zalo user id', an || (d.vgb_zalo_id)) +
+    khO('Nhãn', an || (d.vgb_tags)) +
+    (khHs.chi_doc ? '' : '<div style="padding-top:10px"><button class="btn gh" id="khSuaTt" style="margin:0;width:100%">✏️ Sửa thông tin liên hệ</button></div>') +
     '</div>';
 
   /* --- Mua hang ben he nay --- */
@@ -1522,7 +1525,7 @@ function khCtVe() {
     busy(true);
     try {
       await api('vagabond.khach_hang.dat_hang', { khach: khMa, hang: hgm });
-      khHs = await api('vagabond.khach_hang.ho_so', { khach: khMa });
+      khHs = await api((khCuaDoc ? 'vagabond.khach_hang.ho_so_kh' : 'vagabond.khach_hang.ho_so'), { khach: khMa });
       busy(false);
       toast(hgm ? 'Đã xếp vào hạng ' + hgm : 'Đã bỏ hạng');
       khCtVe();
@@ -1532,7 +1535,7 @@ function khCtVe() {
   if (ns) ns.onclick = function () { khSheetSua(); };
   var nd = document.getElementById('khSoDiem');
   if (nd) nd.onclick = function () { khSheetSoDiem(); };
-  if (!khHs.la_gop && typeof crmGanHoSo === 'function') crmGanHoSo(khMa, d.customer_name || khMa);
+  if (!khHs.la_gop && !khHs.chi_doc && typeof crmGanHoSo === 'function') crmGanHoSo(khMa, d.customer_name || khMa);
 }
 
 /* Sua thong tin lien he. So dien thoai va email di vao LIEN HE chu khong
@@ -1606,7 +1609,7 @@ function khSheetSua() {
 async function khSheetSoDiem() {
   busy(true);
   var k;
-  try { k = await api('vagabond.khach_hang.so_diem', { khach: khMa, so_dong: 50 }); }
+  try { k = await api((khCuaDoc ? 'vagabond.khach_hang.so_diem_kh' : 'vagabond.khach_hang.so_diem'), { khach: khMa, so_dong: 50 }); }
   catch (e) { busy(false); return toast((e && e.message) || 'Không đọc được sổ điểm'); }
   busy(false);
   var ov = document.createElement('div'); ov.className = 'sh';

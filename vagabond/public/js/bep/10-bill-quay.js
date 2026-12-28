@@ -1858,10 +1858,11 @@ async function scrPosBill(name) {
    dua tai khoan sep cho nhan vien muon. Ma tu doi 10 phut mot lan. */
 var otpDem = null;
 async function scrOtp() {
+  if (qvChan('OTP')) return;
   frame('Mã OTP quản lý', '<div class="emp"><div class="e1">⏳</div><div>Đang lấy mã...</div></div>');
   var conMan = vgbManNay(scrOtp);
   var k;
-  try { k = await api('vagabond.ban_hang.otp_hien_tai'); }
+  try { k = await api('vagabond.ban_hang.otp_muc'); }
   catch (e) {
     if (!conMan()) return;
     frame('Mã OTP quản lý', '<div class="card" style="padding:22px 18px;text-align:center">' +
@@ -1871,6 +1872,11 @@ async function scrOtp() {
     return;
   }
   if (!conMan()) return;
+  if (k.dang_an) {
+    if (otpDem) clearInterval(otpDem);
+    frame('Mã OTP quản lý', '<div class="card" style="padding:22px 18px">' + h(k.thong_bao) + '</div>');
+    return;
+  }
   var html = '<div class="card" style="padding:20px 18px;text-align:center">' +
     '<div style="font-size:12.5px;color:#6b7280;font-weight:600;letter-spacing:.06em">MÃ ĐANG CÓ HIỆU LỰC</div>' +
     '<div id="otpMa" style="font-size:46px;font-weight:800;letter-spacing:.16em;color:#0f766e;margin:8px 0 2px;font-variant-numeric:tabular-nums">' + h(k.ma) + '</div>' +

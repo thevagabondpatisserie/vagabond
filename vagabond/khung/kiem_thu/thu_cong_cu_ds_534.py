@@ -815,6 +815,8 @@ def _man_danh_sach():
 			for a, b in re.findall(r"api\([^\n?]+\? 'vagabond\.([\w.]+)' : 'vagabond\.([\w.]+)'", than):
 				if all(re.search(r"\.(ds|danh_sach(?:_\w+)?|ds_\w+|\w+_ds|bang)$", g) for g in (a, b)):
 					goi.append(b)
+			# Cửa TDW mới vẫn đọc đúng danh sách thu hộ, không làm mất phạm vi ca cũ.
+			goi = ["thu_ho_quay.danh_sach" if g == "thu_ho_quay.danh_sach_tdw" else g for g in goi]
 			if any(re.search(r"\.(ds|danh_sach|ds_\w+|\w+_ds|bang)$", g) for g in goi):
 				ra[m.group(1)] = (f, "dsCongCu(" in than)
 	return ra

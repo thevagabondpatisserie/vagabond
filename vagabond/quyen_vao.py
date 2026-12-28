@@ -91,3 +91,8 @@ def ghep_boot(kq):
     cu['ma'] = sorted((old - scope) | {ma for ma, allow in decisions.items() if allow is True or (allow is None and ma in old)})
     if cs.get('su_co'):
         cu['loi_quyen'] = 'Chưa đọc được quyền của mục này. Các việc khác vẫn dùng được.'
+
+
+def cach_mo_tep(ten):
+    """Chỉ ảnh mới mở thẳng; tệp khác (html, svg) chạy được mã nên buộc tải về."""
+    return "inline" if str(ten or "").lower().endswith((".png", ".jpg", ".jpeg", ".webp", ".gif")) else "attachment"

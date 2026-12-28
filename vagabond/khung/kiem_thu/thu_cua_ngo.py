@@ -35,6 +35,7 @@ GOI = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 
 # Danh sach cua ngo tung mo dun. Chot ngay 19/08/2026.
 CUA_NGO = {
+	"khach_hang.py": ["ds_hang", "ds_khach", "dat_hang", "goi_y_hang", "so_diem", "so_diem_kh", "sua_diem", "cai_dat_hang", "luu_hang", "xet_lai", "dat_hang_nhieu", "ho_so", "ho_so_kh", "luu_ho_so", "the_tren_don", "ds_hang_kh"],
 	# B2b.2: ảnh báo giá và tệp hợp đồng kiểm quan hệ hồ sơ trước nội dung.
 	"bao_gia.py": [
 		"cai_dat", "danh_sach", "chi_tiet", "moi", "luu", "doi_trang_thai",
@@ -200,6 +201,7 @@ CUA_NGO = {
 	"crm.py": ["dong_y_cua", "ghi_dong_y", "dat_khong_quang_cao", "so_dong_y", "ho_so_crm", "ghi_lien_he", "nhom_khach", "ds_khach_loc", "luu_bo_loc", "an_bo_loc", "ds_chien_dich", "doc_chien_dich", "luu_chien_dich", "duyet_kich_ban", "chot_chien_dich", "ket_thuc_chien_dich", "ds_sales", "ds_ctkm_ma", "tong_quan", "ds_goi_cua_toi", "ghi_ket_qua", "hieu_qua_chien_dich", "bo_loc_cho_chien_dich", "ds_chien_dich_hieu_qua", "ho_so_goi", "ho_so_nhom", "ho_so_dong_y", "ho_so_tin"],
 	# #296: chốt cả danh sách để cửa Lưu đơn không mất whitelist.
 	"ban_hang.py": [
+		"otp_muc",
 		"otp_hien_tai", "pos_anh_quay_luu", "cau_hinh_ban_hang", "dong_bo_doanh_so",
 		"bang_doanh_so", "chot_doanh_so", "ds_don_trung", "go_don_trung",
 		"ra_trung_toan_bo", "luu_thanh_toan", "luu_khach_no", "chot_mot_don",
@@ -271,7 +273,7 @@ CUA_NGO = {
 	# token biên nhận, rate_limit). Mọi hàm khác của tệp là nội bộ.
 	"thanh_toan_web.py": ["trang_thai"],
 	# v801: màn quầy Thu tiền đơn web (quyền bán hàng kiểm trong hàm, gỡ chỉ quản lý).
-	"thu_ho_quay.py": ["danh_sach", "thu", "huy"],
+	"thu_ho_quay.py": ["danh_sach_tdw", "danh_sach", "thu", "huy"],
 	"thu_no_quay.py": ["xem_truoc", "bat_dau", "kiem_lan_thu", "thu", "bo_cho"],
 	# Them 27/08/2026: cong tac tam ngung ban mot ma tren web dat banh. Chi
 	# `dat` duoc mo ra ngoai; `bang` va `dang_tat` la ham noi bo, hai man kiem
@@ -890,6 +892,7 @@ CUA_NGO = {
 	# v645: quản lý cấp mã đền bù cho đơn gặp sự cố (màn Khuyến mãi).
 	"den_bu.py": ["cap_ma", "xem_don"],
 	"van_don.py": [
+		"tai_tep_cpx", "danh_sach_vd", "bo_loc_vd", "phieu_in_vd", "ds_shipper_vd", "ds_diem_pickup_vd", "chi_tiet_vd", "tai_tep_vd",
 		"aha_bao_gia", "aha_dich_vu", "aha_webhook", "luu_phi_book",
 		# v612: màn gọi xe GreenSM (xem giá giữ ở máy chủ rồi mới gọi xe).
 		"gsm_bao_gia", "gsm_dich_vu",

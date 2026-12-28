@@ -142,6 +142,13 @@ def _otp_ma(buoc):
 
 @frappe.whitelist()
 def otp_hien_tai():
+	from vagabond.quyen_vao import duoc_vao, kiem_doc_o
+	if all(duoc_vao(o) is False for o in ("OTP", "POS")):
+		kiem_doc_o("OTP", _kiem_doc_otp)
+	return _doc_otp_hien_tai()
+
+
+def _kiem_doc_otp():
 	"""Ma OTP dang hieu luc - chi quan ly duoc xem."""
 	_kiem_quyen_ban()
 	if not _otp_la_sep():
@@ -149,6 +156,10 @@ def otp_hien_tai():
 			"Chỉ quản lý được cấp mã OTP. Bạn cần sửa hoặc xoá hoá đơn thì "
 			"liên hệ quản lý ca để xin mã."
 		)
+
+
+def _doc_otp_hien_tai():
+	_kiem_doc_otp()
 	buoc = _otp_buoc()
 	con = int((buoc + 1) * OTP_PHUT * 60 - time.time())
 	return {"ma": _otp_ma(buoc), "con_lai": max(0, con), "phut": OTP_PHUT}
@@ -8297,3 +8308,12 @@ def tim_don(tu_khoa="", so_dong=40):
 	return {"ds": ds, "tu_khoa": tu, "vi_sao": "" if ds else (
 		'Không thấy đơn nào khớp "%s". Thử gõ mã đơn Pancake, số điện thoại khách, hoặc một phần tên khách.' % tu
 	)}
+
+
+@frappe.whitelist()
+def otp_muc():
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("OTP", _kiem_doc_otp)
+	if not (QUYEN_BAN_VA_KE_TOAN & set(frappe.get_roles()) and _otp_la_sep()):
+		return {"dang_an": 1, "thong_bao": "Đang ẩn. Chỉ quản lý được cấp mã xem được."}
+	return _doc_otp_hien_tai()

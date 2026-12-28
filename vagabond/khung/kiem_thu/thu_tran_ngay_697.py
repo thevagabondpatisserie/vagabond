@@ -231,7 +231,7 @@ def _():
 	ban_hang = types.SimpleNamespace(_kiem_quyen=lambda: su.append("quyen"))
 	with um.patch.dict(sys.modules, {"vagabond.ban_hang": ban_hang}), um.patch.object(fr, "db", db, create=True), \
 			um.patch.object(fr, "get_doc", get_doc, create=True), um.patch.object(fr, "throw", throw, create=True), \
-			um.patch.object(mua_vu, "bang", lambda m: {"lich": {"ngung": luu.get("ngung")}}):
+			um.patch.object(mua_vu, "_doc_bang", lambda m: {"lich": {"ngung": luu.get("ngung")}}):
 		mua_vu.ngung_ngay(mua="MUA-GIA-1", ngay="2026-12-23", ngung=1)
 		la("thứ tự: quyền, khoá dòng, đọc, lưu, commit", su, ["quyen", "khoa", "doc", "luu", "commit"])
 		la("thêm ngày, giữ ngày cũ", luu["ngung"], "2026-12-23\n2026-12-24")

@@ -867,6 +867,13 @@ def chuan_ngay_xem(v):
 
 @frappe.whitelist()
 def danh_sach(diem=None, ngay=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	from vagabond.thu_ho_quay import _cong_ty_doc_them
+	kiem_doc_o("DGQ", _kiem_quyen)
+	return _doc_danh_sach(diem, ngay, cong_ty=_cong_ty_doc_them())
+
+
+def _doc_danh_sach(diem=None, ngay=None, cong_ty=None):
 	"""Màn Đơn giao của quầy: đơn chờ xác nhận, đang làm, đã gọi xe; đơn đã giao
 	hay từ chối xếp cuối. Khoảng ngày 24 giờ hoặc 7 ngày (chip trên màn). Đơn
 	chưa trả tiền không hiện. Món kèm ảnh danh mục (AGENTS.md 2b.4)."""
@@ -874,7 +881,6 @@ def danh_sach(diem=None, ngay=None):
 
 	from vagabond import goi_mon_ban
 
-	_kiem_quyen()
 	so_ngay = chuan_ngay_xem(ngay)
 	from vagabond import bien_tap_menu
 
@@ -882,7 +888,8 @@ def danh_sach(diem=None, ngay=None):
 	d = _diem_giao(diem) or (_diem_giao(cac[0]["ma"]) if cac else None)
 	if not d:
 		return {"ds": [], "diem": "", "cac_diem": []}
-	ds = frappe.get_all(DT, filters={"vgb_kenh": KENH, "vgb_diem": d["ma"], "vgb_tt_quay": ["!=", TT_CHO_TRA],
+	from vagabond.thu_ho_quay import _ten_don_doc
+	ds = frappe.get_all(DT, filters={**({"name": ["in", _ten_don_doc(cong_ty) or ["-"]]} if cong_ty is not None else {}),"vgb_kenh": KENH, "vgb_diem": d["ma"], "vgb_tt_quay": ["!=", TT_CHO_TRA],
 		"creation": [">=", add_days(now_datetime(), -so_ngay)]},
 		fields=["name", "creation", "ho_ten", "dien_thoai", "tu_lay", "tien_banh", "snapshot", "vgb_tt_quay", "vgb_hen_phut",
 			"vgb_tt_da_thu", "vgb_tt_cach", "vgb_gsm_link", "vgb_bill_quay", "vgb_can_hoan", "vgb_ly_do_quay", O_TX_HUY,
@@ -897,6 +904,9 @@ def danh_sach(diem=None, ngay=None):
 	# v727: đơn tài xế vừa huỷ lên đầu, trước cả đơn chờ xác nhận.
 	the = sorted((the_don(r, sn, anh) for r, sn in snaps),
 		key=lambda x: (-1 if x.get("tx_huy") else thu_tu.get(x["tt"], 9), x["luc"]))
+	if cong_ty is not None:
+		for x in the:
+			x.update(chi_doc=1, sdt="Đang ẩn. Chỉ Bán hàng và Kế toán xem được.", xhd=None)
 	return {"ds": the, "diem": d["ma"], "ten_diem": d.get("ten_ngan") or d["ten"], "hen": list(PHUT_HEN), "ngay": so_ngay,
 		"ly_do": list(LY_DO_TU_CHOI), "cac_diem": [{"ma": x["ma"], "ten": x.get("ten_ngan") or x["ten"]} for x in cac]}
 
