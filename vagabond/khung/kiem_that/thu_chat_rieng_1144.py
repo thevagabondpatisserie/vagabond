@@ -35,6 +35,10 @@ def _dong(dt, loc):
 	return json.dumps(frappe.db.sql("select * from `tab%s` where %s = %%s" % (dt, loc[0]), loc[1], as_dict=True), ensure_ascii=False, default=str)
 
 
+def _khoa_that():
+	return frappe.db.sql("select fieldname, password from `__Auth` where doctype = %s and name = %s order by fieldname", (H.DT_CD, H.DT_CD))
+
+
 @ca("1144 Zalo riêng: chủ đọc, trả lời được; quản trị hệ thống không thấy ở màn chat, danh sách Desk, API; bảng chỉ có bản mã; không đổi chủ được")
 def _():
 	bay = int(time.time())
@@ -52,9 +56,15 @@ def _():
 	def quet():
 		return pt._quet_kenh(H.cd(), R.RIENG, time.monotonic() + 20)
 
-	with nen.singles_rieng(H.DT_CD), patch.object(frappe.db, "commit", lambda *a, **k: None), patch.object(frappe.db, "rollback", lambda *a, **k: None), \
+	khoa_truoc = _khoa_that()
+	with nen.singles_rieng(H.DT_CD) as ban_do, patch.object(frappe.db, "commit", lambda *a, **k: None), patch.object(frappe.db, "rollback", lambda *a, **k: None), \
 			patch.object(frappe, "enqueue", lambda *a, **k: None), patch.object(pt, "_goi", goi):
 		try:
+			# Ô khoá nằm ở bảng __Auth theo TÊN của Cài đặt. Lưu sẵn bản riêng mang tên giả thì ca không ghi, không xoá khoá thật.
+			d = frappe.get_doc(H.DT_CD)
+			d.name = ban_do[H.DT_CD]
+			d.update_single(d.get_valid_dict())
+			la("Cài đặt của ca mang tên giả", H.cd().name, ban_do[H.DT_CD])
 			frappe.set_user(qt)
 			khai = {"bat": 1, "zcr_nhan": 1, "zcr_gui": 1, "pc_zcr_trang": trang, "pc_zcr_ma": "ma-gia-1144"}
 			dung("chưa chọn chủ thì không bật được", _thu(lambda: H.luu_ket_noi(json.dumps(khai))) not in ("qua", "chan"))
@@ -113,6 +123,7 @@ def _():
 			la("bảng vẫn chỉ có bản mã", bi_mat in _dong(H.DT_HT, ("name", ht)) + _dong(H.DT_TIN, ("hoi_thoai", ht)), False)
 			la("nhật ký lỗi, nhật ký sửa không có chữ của khách", (frappe.db.count("Error Log", {"error": ["like", "%" + bi_mat + "%"]}),
 				frappe.db.count("Version", {"data": ["like", "%" + bi_mat + "%"]}), frappe.db.count("Comment", {"content": ["like", "%" + bi_mat + "%"]})), (0, 0, 0))
+			la("khoá thật giữ nguyên", _khoa_that(), khoa_truoc)
 		finally:
 			frappe.set_user("Administrator")
 	frappe.cache().delete_value("%s%s:%s" % (pt.KHOA_XONG, trang, hoi["id"]))
