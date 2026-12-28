@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1148 Huỷ đơn: phép THUẦN (không chạm Frappe).
+"""v1149 Huỷ đơn: phép THUẦN (không chạm Frappe).
 
 Anh Việt 28/12/2026: Sales chưa có nút huỷ đơn trong Chat tư vấn khách, "tính luồng này sao cho máy can thiệp
 được nhiều nhất". Ở đây: đọc tin khách để đoán ý huỷ và lý do, đọc tài khoản khách gửi để nhận tiền hoàn,

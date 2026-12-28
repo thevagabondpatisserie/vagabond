@@ -34,7 +34,7 @@ def _khong_tang():
 	p = {"name": "TQV-GIA-9", "dot": "MONMOI-GIA", "dot_trang_thai": "Dang chay", "khach": "KH-GIA", "tt_tang": "Chua tang"}
 	la("hoá đơn quà tay: phiếu đợt thường hợp lệ", q.loi_phieu(dict(p, dot_dip="Giang sinh"), "KH-GIA"), [])
 	loi = q.loi_phieu(dict(p, dot_dip="Mon moi"), "KH-GIA")
-	la("hoá đơn quà tay: phiếu đợt Món mới bị chặn, chỉ đường lên đơn bán", (len(loi), "Chat tư vấn khách" in (loi or [""])[0]), (1, True))
+	la("hoá đơn quà tay: phiếu đợt Món mới bị chặn, chỉ đường lên đơn bán", (len(loi), "Madeleine" in (loi or [""])[0]), (1, True))
 
 
 @ca("v914: số Zalo chỉ khi là số chính chủ của khách; số trợ lý thì không trả số, không link, có cảnh báo")

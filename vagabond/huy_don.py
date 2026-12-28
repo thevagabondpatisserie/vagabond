@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1148 Huỷ đơn từ Chat tư vấn khách và Quản lý đơn hàng đặt trước: MỘT bảng, MỘT đường (anh Việt 28/12/2026).
+"""v1149 Huỷ đơn từ Chat tư vấn khách và Quản lý đơn hàng đặt trước: MỘT bảng, MỘT đường (anh Việt 28/12/2026).
 
 Sales bấm Huỷ đơn, máy lo phần còn lại:
   - xem(): đọc tin khách để chọn sẵn lý do, tìm đơn trùng, kể những việc máy sẽ làm, soạn sẵn tin báo khách;
@@ -288,7 +288,7 @@ def bang_chung_chat(ma=None):
 	cu = frappe.db.get_value("File", {"attached_to_doctype": don_huy.DT, "attached_to_name": ten, "file_name": ["like", "khung-chat-%s-%s%%" % (d.ma_don, dau)]},
 		["name", "file_name", "file_url"], as_dict=True)
 	if not cu:
-		anh = anh_bang.ve_doan_chat("Khung chat đơn %s" % d.ma_don, "Máy chép từ Chat tư vấn khách lúc %s, %d tin gần nhất" % (
+		anh = anh_bang.ve_doan_chat("Khung chat đơn %s" % d.ma_don, "Máy chép từ Madeleine lúc %s, %d tin gần nhất" % (
 			now_datetime().strftime("%H:%M %d/%m/%Y"), len(tin)), [{"khach": x.chieu == "Vào", "chu": x.noi_dung if x.loai == "Chữ" else "[%s] %s" % (x.loai or "Tệp", x.noi_dung or ""),
 			"luc": get_datetime(x.luc).strftime("%H:%M %d/%m")} for x in reversed(tin)])
 		cu = frappe.get_doc({"doctype": "File", "file_name": ten_tep, "is_private": 1, "content": anh,

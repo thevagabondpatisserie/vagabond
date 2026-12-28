@@ -260,6 +260,11 @@
 - Tiền chuyển khoản có mã đơn chỉ được CỘNG LÊN ĐƠN, không ghi sổ. Đường hoá đơn giữ như cũ: máy lập nháp, Kế toán ghi sổ.
 - Đơn đang giao, đã giao, hay hoá đơn đã ghi sổ thì khoá sửa.
 
+## Tên Madeleine cho ô Chat tư vấn khách (anh Việt chốt 28/12/2026, v1142)
+- Ô, đầu màn, thông báo, cài đặt, sổ tay gọi là Madeleine; dòng nhỏ "Chat tư vấn khách" giữ dưới tên để người mới hiểu và tìm vẫn ra.
+- Tên nội bộ: không đưa vào tin gửi khách hay trang khách. Link `/chat-tu-van-khach` và mã ô HTK giữ nguyên.
+- Giá trị đã lưu trong dữ liệu (nguồn tiền, nguồn địa chỉ, mã nháp trên đơn, tiêu đề Error Log) giữ chữ cũ, đổi là mất khớp.
+
 ## Chat tư vấn khách xếp theo tin mới nhất (anh Việt 24/12/2026, v1003)
 - Danh sách luôn xếp tin mới nhất trên cùng, không đưa loại chat nào (kể cả Khiếu nại) lên đầu. Thứ tự lấy từ `hop_thu_thuan.THU_TU_DS`; ca chốt `thu_thu_tu_chat_783` (khung và bench).
 
@@ -481,9 +486,9 @@
 - Ca chốt `thu_tin_giao_tu_gui_1136` (khung và bench).
 - Đơn web chỉ có số điện thoại nên gửi tin Zalo theo mẫu, chỉ cho số người đặt; đơn Pancake thì không (anh Việt chọn trên thẻ 28/12/2026 11:35, v1141). Ca chốt `thu_tin_giao_web_1141`.
 
-## Huỷ đơn từ Chat tư vấn khách (anh Việt 28/12/2026, v1148)
+## Huỷ đơn từ Chat tư vấn khách (anh Việt 28/12/2026, v1149)
 - Nguyên văn: "hiện đang chưa có luồng để hủy đơn, chưa có nút huỷ đơn luôn. Tính luồng này sao cho máy can thiệp được nhiều nhất".
 - Một bảng Huỷ đơn (`hdyMo`, tệp 63) cho Chat và màn Đơn hàng, một đường ghi (`huy_don.huy` gọi `don_erp.doi_trang_thai`). Mã QR, đơn chat, Vận đơn, bảng Đơn đã huỷ đổi trong cùng giao dịch huỷ (`huy_don.sau_huy`), không chờ nhịp đồng bộ.
 - Máy đọc tin khách để gợi ý, chọn sẵn lý do, điền sẵn tài khoản hoàn; không tự huỷ đơn, không tự gửi tin khi Sales chưa bấm.
 - Huỷ không ghi sổ. Tiền trả lại vẫn qua hồ sơ hoàn, quản lý xác nhận, Kế toán chuyển. Tin gửi khách không hứa số hoàn.
-- `Vagabond Don Huy.da_nhan` chỉ là số trên sao kê vì phiếu thu lấy theo nó; phần trả thẻ, tiền mặt ở `tra_khac`. Ca chốt `thu_huy_don_1148` (khung và bench).
+- `Vagabond Don Huy.da_nhan` chỉ là số trên sao kê vì phiếu thu lấy theo nó; phần trả thẻ, tiền mặt ở `tra_khac`. Ca chốt `thu_huy_don_1149` (khung và bench).

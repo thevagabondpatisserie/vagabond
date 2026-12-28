@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1148 Huỷ đơn từ Chat tư vấn khách và Quản lý đơn hàng đặt trước (anh Việt 28/12/2026).
+"""v1149 Huỷ đơn từ Chat tư vấn khách và Quản lý đơn hàng đặt trước (anh Việt 28/12/2026).
 
 Giữ các điều: máy chỉ gợi ý, Sales bấm mới huỷ; tin hỏi chính sách, tên người Huy không bị đọc là xin huỷ; số điện
 thoại, số tiền không bị đọc là số tài khoản; tiền trả bằng thẻ, tiền mặt không rơi khỏi danh sách chờ hoàn và không cộng
@@ -27,7 +27,7 @@ def tin(*cac):
 	return [{"chu": c, "luc": "2026-12-28 14:0%d:00" % i} for i, c in enumerate(cac)]
 
 
-@ca("v1148 đọc ý xin huỷ: có dấu, không dấu, cancel; không nhầm với hỏi chính sách, tên Huy, câu dặn đừng huỷ")
+@ca("v1149 đọc ý xin huỷ: có dấu, không dấu, cancel; không nhầm với hỏi chính sách, tên Huy, câu dặn đừng huỷ")
 def _y_huy():
 	for c in ("Cho mình huỷ đơn này nhé", "Shop ơi HỦY giúp mình", "huy don giup minh", "minh khong lay banh nua", "cancel order giúp em"):
 		dung("xin huỷ: " + c, T.y_huy(c))
@@ -35,7 +35,7 @@ def _y_huy():
 		dung("không phải xin huỷ: %s" % c, not T.y_huy(c))
 
 
-@ca("v1148 lý do chọn sẵn theo tin quanh câu xin huỷ; không xin huỷ thì để trống cho Sales chọn")
+@ca("v1149 lý do chọn sẵn theo tin quanh câu xin huỷ; không xin huỷ thì để trống cho Sales chọn")
 def _ly_do():
 	la("trùng đơn ở tin liền sau", T.doan_ly_do(["mình đặt trùng rồi", "huỷ đơn giúp mình"])[0], "Trung don")
 	la("nhầm ngày", T.doan_ly_do(["huỷ giúp mình, đặt nhầm ngày"])[0], "Khach dat nham ngay")
@@ -47,7 +47,7 @@ def _ly_do():
 	la("nhãn về khoá", [DH.khoa_ly_do(x) for x in ("Khách đổi ý", "Khach doi y", "Dời sang năm sau", "", None)], ["Khach doi y", "Khach doi y", "Khac", "", ""])
 
 
-@ca("v1148 đọc số tài khoản khách nhắn: một tin, tách ba tin; bỏ số điện thoại, số tiền, ngày tháng")
+@ca("v1149 đọc số tài khoản khách nhắn: một tin, tách ba tin; bỏ số điện thoại, số tiền, ngày tháng")
 def _tk():
 	k = T.doc_tai_khoan(tin("STK 0123456789012 Vietcombank\nchủ tk: Khach Thu Mot"), tra)
 	la("một tin", (k["so_tk"], k["ngan_hang"], k["ten_tk"]), ("0123456789012", NH["vcb"], "KHACH THU MOT"))
@@ -61,7 +61,7 @@ def _tk():
 	la("số tài khoản là số di động, tin nói rõ", T.doc_tai_khoan(tin("stk 0900000002 mb"), tra)["so_tk"], "0900000002")
 
 
-@ca("v1148 tiền khách trả ngoài sao kê: đủ các cách, không cộng hai lần khi sao kê về sau")
+@ca("v1149 tiền khách trả ngoài sao kê: đủ các cách, không cộng hai lần khi sao kê về sau")
 def _tra_khac():
 	la("thẻ và tiền mặt", T.tra_khac({"charged_by_onepay": 500000, "cash": 100000, "prepaid": 600000}), [("Thẻ OnePay", 500000, "the"), ("Tiền mặt", 100000, "tk")])
 	la("chuyển khoản ghi tay, sao kê chưa thấy", [x[1] for x in T.tra_khac({"transfer_money": 300000, "prepaid": 300000}, 0)], [300000])
@@ -71,7 +71,7 @@ def _tra_khac():
 	la("số đang giữ hộ gồm cả thẻ", DH.tien_cho_hoan([{"trang_thai": DH.CHO_HOAN, "da_nhan": 200000, "tra_khac": 500000}, {"trang_thai": DH.CHO_HOAN, "da_nhan": 1000}]), 701000)
 
 
-@ca("v1148 câu tiền trong tin gửi khách: đã nhận bao nhiêu, xin tài khoản khi cần, không hứa số hoàn; chưa trả thì trống")
+@ca("v1149 câu tiền trong tin gửi khách: đã nhận bao nhiêu, xin tài khoản khi cần, không hứa số hoàn; chưa trả thì trống")
 def _cau_hoan():
 	la("chưa trả", T.cau_hoan(0, []), "")
 	c = T.cau_hoan(780000, [])
@@ -84,7 +84,7 @@ def _cau_hoan():
 	la("ô tiền trống thì bỏ cả dòng", TD.dien(mau, {"[Mã đơn]": "VGB1", "[Hoàn tiền]": ""}, "Quý khách").count("\n"), 1)
 
 
-@ca("v1148 câu khoá: đã huỷ, đã ghi sổ, đang giao, đã giao có bước tiếp; Không giao được, Chờ giao thì huỷ được")
+@ca("v1149 câu khoá: đã huỷ, đã ghi sổ, đang giao, đã giao có bước tiếp; Không giao được, Chờ giao thì huỷ được")
 def _khoa():
 	for tt, vd, hd in ((6, "", 0), (1, "", 1), (1, "Đang giao", 0), (3, "Đã giao", 0), (2, "", 0)):
 		dung("khoá %s %s %s" % (tt, vd, hd), T.cau_khoa(tt, vd, hd))
@@ -92,7 +92,7 @@ def _khoa():
 	la("không việc thì không kể", T.viec_may({}), [])
 
 
-@ca("v1148 chia dòng ảnh khung chat: giữ xuống dòng, cắt từ dài, không mất chữ")
+@ca("v1149 chia dòng ảnh khung chat: giữ xuống dòng, cắt từ dài, không mất chữ")
 def _dong():
 	from vagabond.anh_bang import chia_dong
 
@@ -101,9 +101,9 @@ def _dong():
 	la("xuống dòng và rỗng", [chia_dong("a\nb", 9, len), chia_dong("", 9, len)], [["a", "b"], [""]])
 
 
-@ca("v1148 màn chạy thật trong node: bảng Huỷ đơn, form hoàn tiền điền sẵn, nút trên dòng đơn của chat")
+@ca("v1149 màn chạy thật trong node: bảng Huỷ đơn, form hoàn tiền điền sẵn, nút trên dòng đơn của chat")
 def _man():
-	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "huy_don_1148.js")
+	tep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "huy_don_1149.js")
 	r = subprocess.run(["node", tep], capture_output=True, timeout=60)
 	la("node chạy được", [r.returncode, r.stderr.decode("utf-8")[-400:]], [0, ""])
 	k = json.loads(r.stdout.decode("utf-8") or "{}")

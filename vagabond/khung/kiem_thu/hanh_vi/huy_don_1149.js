@@ -1,5 +1,5 @@
-/* v1148 bảng Huỷ đơn dùng chung (hdyMo, 63-don-dat-truoc.js) và form hoàn tiền điền sẵn (dhMo, 29-don-huy.js).
- * Chạy THẬT các hàm trên DOM giả, máy chủ giả.   node huy_don_1148.js     in JSON kết quả */
+/* v1149 bảng Huỷ đơn dùng chung (hdyMo, 63-don-dat-truoc.js) và form hoàn tiền điền sẵn (dhMo, 29-don-huy.js).
+ * Chạy THẬT các hàm trên DOM giả, máy chủ giả.   node huy_don_1149.js     in JSON kết quả */
 'use strict';
 var fs = require('fs'), path = require('path'), vm = require('vm'), dg = require('./dom_gia.js');
 var BEP = path.resolve(__dirname, '..', '..', '..', 'public', 'js', 'bep');

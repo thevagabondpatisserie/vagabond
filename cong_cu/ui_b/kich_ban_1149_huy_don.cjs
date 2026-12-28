@@ -1,5 +1,5 @@
-/* v1148 Huỷ đơn từ Chat tư vấn khách: nút trên dòng đơn, bảng Huỷ đơn, đơn trùng, đơn khoá, đơn huỷ chờ hoàn, form hoàn điền sẵn.
- * Dữ liệu bịa.  node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1148_huy_don.cjs --che-do bat --khung 390x844 --ra /tmp/anh1148 */
+/* v1149 Huỷ đơn từ Chat tư vấn khách: nút trên dòng đơn, bảng Huỷ đơn, đơn trùng, đơn khoá, đơn huỷ chờ hoàn, form hoàn điền sẵn.
+ * Dữ liệu bịa.  node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1149_huy_don.cjs --che-do bat --khung 390x844 --ra /tmp/anh1148 */
 'use strict';
 var K757 = require('./kich_ban_757_xem_don.cjs'), K729 = require('./kich_ban_729_hop_thu.cjs');
 var GOC_TD = K729.filter(function (m) { return m.ten === 'tao-don'; })[0], GOC = K757.filter(function (m) { return m.ten === 'tao-don-da-tra'; })[0];

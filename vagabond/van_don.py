@@ -704,7 +704,7 @@ def _theo_ngay_giao(o, cu, pid):
 
 def _theo_don_huy(o, ly_do=None):
 	"""Pancake bao don da huy hoac da xoa thi van don ben minh phai biet.
-	ly_do (v1148): lý do Sales chọn khi huỷ đơn trong app, ghi lên vận đơn.
+	ly_do (v1149): lý do Sales chọn khi huỷ đơn trong app, ghi lên vận đơn.
 
 	Khong dung "xoa" bao gio, chi chuyen trang thai va ghi vet - QT-20.
 	"""

@@ -107,7 +107,7 @@ def _dong_rieng():
 def _trang_trong():
 	import re
 
-	la("đủ 14 tin (v1148 thêm Báo đơn đã huỷ)", len(T.MAU), 14)
+	la("đủ 14 tin (v1149 thêm Báo đơn đã huỷ)", len(T.MAU), 14)
 	la("chữ suồng sã", [(m[0], x) for m in T.MAU for x in re.findall(r"(?i)\b(?:tiệm|dạ|ạ|nha|nhé|liền|là xong|ngon miệng)\b", m[7])], [])
 	for ma, o in (("qr", "[Link QR]"), ("the", "[Link thẻ]")):
 		gt = {"[Mã đơn]": "1", "[Số tiền]": "1.000", o: "https://x.vn/a"}

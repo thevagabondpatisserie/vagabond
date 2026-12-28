@@ -452,8 +452,8 @@ async function scrHopThu() {
   htkXaNhap();
   if (htkRong()) return htkMay();
   var conNay = vgbManNay(scrHopThu);
-  var than = frame('Chat tư vấn khách', '<div id="hkDs"><div class="hk-tb">Đang tải hội thoại...</div></div>', {
-    action: htkIc('settings', 20) || '⚙', onAction: function () { go(scrCaiDatTroLy); }
+  var than = frame('Madeleine', '<div id="hkDs"><div class="hk-tb">Đang tải hội thoại...</div></div>', {
+    phu: 'Chat tư vấn khách', action: htkIc('settings', 20) || '⚙', onAction: function () { go(scrCaiDatTroLy); }
   });
   var el = than.querySelector('#hkDs');
   await htkNapDs(el, {
@@ -538,8 +538,8 @@ function htkVeDs(el, d, o) {
   }
   var html = '';
   if (!d.bat) {
-    html += '<div class="card"><div class="hk-tb"><b>Chat tư vấn khách đang tắt.</b> Tin khách nhắn chưa về đây; Sales vẫn trả lời trên Pancake. ' +
-      'Quản trị hệ thống bật ở Cài đặt Chat tư vấn khách sau khi thử thật trên Trang.</div></div>';
+    html += '<div class="card"><div class="hk-tb"><b>Madeleine đang tắt.</b> Tin khách nhắn chưa về đây; Sales vẫn trả lời trên Pancake. ' +
+      'Quản trị hệ thống bật ở Cài đặt Madeleine sau khi thử thật trên Trang.</div></div>';
   }
   html += '<div class="card hk-tomw"><div class="hk-tom">' + o3('chua_tra_loi', 'do', tom.chua_tra_loi, 'Chưa trả lời') +
     o3('cho_thanh_toan', 'va', tom.cho_tt, 'Chờ thanh toán') + o3('hua_nhan_lai', 'va', tom.hua, 'Hứa nhắn lại') + '</div></div>' +
@@ -568,7 +568,7 @@ function htkVeDs(el, d, o) {
     if (d.con_nua) html += '<button class="btn gh" data-them style="margin:4px 0 12px">Xem thêm hội thoại cũ hơn</button>';
   } else {
     html += '<div class="card"><div class="hk-tb">' + (d.bat ? 'Không có hội thoại nào khớp bộ lọc. Thử chip Mọi lúc hoặc Mọi kênh.' :
-      'Chưa có hội thoại nào. Khi Chat tư vấn khách bật, tin khách nhắn Trang Facebook, Instagram, TikTok, Zalo OA, Zalo của tiệm, WhatsApp sẽ hiện ở đây.') + '</div></div>';
+      'Chưa có hội thoại nào. Khi Madeleine bật, tin khách nhắn Trang Facebook, Instagram, TikTok, Zalo OA, Zalo của tiệm, WhatsApp sẽ hiện ở đây.') + '</div></div>';
   }
   vgbVeGiuO(el, html);
   function lai() { el.hkDs = []; htkNapDs(el, { con: o.con, chon: o.chon, dangChon: o.dangChon }); }
@@ -1645,7 +1645,7 @@ function htkLamViec(el, ht, o, v) {
   var m = el.hkM || {}, mo = !!(m.cua_so && m.cua_so.mo && m.gui_bat);
   var ta = el.querySelector('.hk-soan textarea');
   if (v.ma === 'mo_tao_don') return o.khach(1);
-  /* v1148: việc máy tự thấy theo tin khách, không phụ thuộc trợ lý đang đọc. */
+  /* v1149: việc máy tự thấy theo tin khách, không phụ thuộc trợ lý đang đọc. */
   if (v.ma === 'huy_don') return htkHuyDon(v.don);
   if (v.ma === 'hoan_don') return dhMo(v.don, function () { htkHienTinVuaGui(ht); });
   if (v.ma === 'lap_lai') return htkLapLai(el, ht, o);
@@ -2534,7 +2534,7 @@ function htkGanDon(kb, ds, tt, o) {
   kb.querySelectorAll('[data-chotdon]').forEach(function (b) { b.onclick = function () { return htkChotDon(cua(b.dataset.chotdon), o.lai); }; });
   kb.querySelectorAll('[data-guixn]').forEach(function (b) { b.onclick = function () { return htkGuiXacNhan(cua(b.dataset.guixn), o.lai); }; });
 }
-/* v1148: mở bảng Huỷ đơn dùng chung (hdyMo, 63); huỷ xong thì tin vừa nhắn khách hiện ngay ở khung chat. */
+/* v1149: mở bảng Huỷ đơn dùng chung (hdyMo, 63); huỷ xong thì tin vừa nhắn khách hiện ngay ở khung chat. */
 function htkHuyDon(ma, xong) {
   var ht = (HTK_MO || {}).ht || '';
   return hdyMo({ ma: ma, ht: ht, xong: function () { htkHienTinVuaGui(ht); if (xong) return xong(); } });
@@ -3609,8 +3609,8 @@ function htkFormDiaChi(khach, p, a, xong, tuDon) {
 
 async function htkMay() {
   var conNay = vgbManNay(scrHopThu);
-  var than = frame('Chat tư vấn khách', '<div class="hk-m3"><div id="hkC1"></div><div id="hkC2"><div class="card"><div class="hk-tb">Chọn một hội thoại bên trái.</div></div></div><div id="hkC3"></div></div>', {
-    action: htkIc('settings', 20) || '⚙', onAction: function () { go(scrCaiDatTroLy); }
+  var than = frame('Madeleine', '<div class="hk-m3"><div id="hkC1"></div><div id="hkC2"><div class="card"><div class="hk-tb">Chọn một hội thoại bên trái.</div></div></div><div id="hkC3"></div></div>', {
+    phu: 'Chat tư vấn khách', action: htkIc('settings', 20) || '⚙', onAction: function () { go(scrCaiDatTroLy); }
   });
   var c1 = than.querySelector('#hkC1'), c2 = than.querySelector('#hkC2'), c3 = than.querySelector('#hkC3');
   var chon = '';
@@ -3958,7 +3958,7 @@ function htkZaloKy(z) {
     '<div class="hk-nh" style="padding:4px 16px 8px;color:var(--ui-loi,#c0392b)">' + h(z.chu || 'Chữ ký của Zalo không khớp.') + '</div>';
 }
 function htkKnTt(kn, k) {
-  if (!kn.bat) return 'Chat tư vấn khách đang tắt';
+  if (!kn.bat) return 'Madeleine đang tắt';
   if (k.nhan && k.gui) return 'Nhận tin và trả lời trong app';
   if (k.nhan) return 'Chỉ nhận tin, trả lời trên Pancake';
   return 'Đang tắt';
@@ -3987,8 +3987,8 @@ function htkKetNoiHtml(c, dang) {
   var dis = sua && !dang ? '' : ' disabled';
   var html = '<div class="sec">Kết nối kênh</div><div class="card">';
   if (!sua) html += '<div class="hk-tb">Chỉ quản trị hệ thống bật kênh và khai khoá. Bạn đang xem tình trạng.</div>';
-  html += '<div class="hk-g"><div class="g"><b>Bật Chat tư vấn khách</b><span>' + (kn.bat ? 'Đang bật: hệ thống ghi tin mới của các kênh đang nhận' : 'Đang tắt: hệ thống không ghi tin mới từ kênh nào') + '</span></div>' +
-    '<button class="hk-ct' + (kn.bat ? ' on' : '') + '" role="switch" aria-checked="' + (kn.bat ? 'true' : 'false') + '" aria-label="Bật Chat tư vấn khách" data-kn="bat"' + dis + '><i></i></button></div>';
+  html += '<div class="hk-g"><div class="g"><b>Bật Madeleine</b><span>' + (kn.bat ? 'Đang bật: hệ thống ghi tin mới của các kênh đang nhận' : 'Đang tắt: hệ thống không ghi tin mới từ kênh nào') + '</span></div>' +
+    '<button class="hk-ct' + (kn.bat ? ' on' : '') + '" role="switch" aria-checked="' + (kn.bat ? 'true' : 'false') + '" aria-label="Bật Madeleine" data-kn="bat"' + dis + '><i></i></button></div>';
   html += htkBoPcHtml(kn, dis);
   /* v964 (anh Việt 22/12/2026): một công tắc đưa đơn của mọi nguồn thành đơn đặt trước ERP.
      v965: đã bỏ Pancake thì hai công tắc này không còn tác dụng, ẩn đi. */
@@ -4007,7 +4007,7 @@ function htkKetNoiHtml(c, dang) {
       '<div class="hk-sw"><button class="hk-ct' + (k.nhan ? ' on' : '') + '" role="switch" aria-checked="' + (k.nhan ? 'true' : 'false') + '" aria-label="Nhận tin ' + h(k.ten) + '" data-kn="' + k.o_nhan + '"' + dis + '><i></i></button><span>Nhận</span></div>' +
       '<div class="hk-sw"><button class="hk-ct' + (k.gui ? ' on' : '') + '" role="switch" aria-checked="' + (k.gui ? 'true' : 'false') + '" aria-label="Trả lời ' + h(k.ten) + ' từ hệ thống" data-kn="' + k.o_gui + '"' + dis + '><i></i></button><span>Trả lời</span></div></div>';
   }).join('');
-  html += '<div class="hk-nh" style="padding:8px 16px">Nhận: tin khách nhắn kênh đó hiện trong Chat tư vấn khách. Trả lời: Sales gửi được tin từ app; tắt thì trả lời trên Pancake.</div>';
+  html += '<div class="hk-nh" style="padding:8px 16px">Nhận: tin khách nhắn kênh đó hiện trong Madeleine. Trả lời: Sales gửi được tin từ app; tắt thì trả lời trên Pancake.</div>';
   html += htkPcHtml(kn, sua, dang);
   html += '<div class="sec2" style="padding:12px 16px 0;font-weight:600">Facebook và Instagram (Meta)</div>';
   html += HTK_KN_KHOA.map(function (x) {

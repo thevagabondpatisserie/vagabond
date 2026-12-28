@@ -745,7 +745,7 @@ function sddVeDs(rows, kq) {
     return (sdd.chon ? '' : sddVeXa()) + '<div class="card"><div class="emp" style="padding:24px"><div class="e1">📒</div><div>' +
       (coLoc ? 'Không có đơn nào khớp bộ lọc trong ' + h(sddPhamVi(kq)) + (sdd.tt ? ', trạng thái ' + h(((kq.nhom || []).filter(function (t) { return t.k === sdd.tt; })[0] || { ten: sdd.tt }).ten) : '') +
         (sdd.tim ? ', tìm "' + h(sdd.tim) + '"' : '') + '. Bấm Mọi ngày tới, Mọi điểm, Mọi nguồn hoặc Tất cả để xem hết.' :
-        'Chưa có đơn nào trong khoảng ngày này. Đơn lên từ Chat tư vấn khách, trang đặt bánh, Pancake, bánh thiết kế riêng và đơn sỉ đều hiện ở đây theo ngày nhận.') +
+        'Chưa có đơn nào trong khoảng ngày này. Đơn lên từ Madeleine, trang đặt bánh, Pancake, bánh thiết kế riêng và đơn sỉ đều hiện ở đây theo ngày nhận.') +
       '</div></div></div>';
   }
   return (sdd.chon ? sddHangChon(ds) : '') + sddVeNgay(ds, kq);
@@ -1122,7 +1122,7 @@ function sddBangMon(rows) {
     }).join('');
 }
 /* THUẦN: tên màn gốc theo khoá điều hướng. */
-var SDD_TEN_MAN = { HTK: 'Chat tư vấn khách', VD: 'Chi tiết vận đơn', DGQ: 'Đơn giao của quầy', DDT: 'Đơn bánh thiết kế riêng', BSI: 'Đơn sỉ web' };
+var SDD_TEN_MAN = { HTK: 'Madeleine', VD: 'Chi tiết vận đơn', DGQ: 'Đơn giao của quầy', DDT: 'Đơn bánh thiết kế riêng', BSI: 'Đơn sỉ web' };
 function sddMo(r) {
   if (r.man === 'HTK') return go(function () { return scrHoiThoai(r.mo); });
   if (r.man === 'DGQ') return go(function () { return scrDonGiaoQuay(r.diem); });
@@ -1488,7 +1488,7 @@ async function sddLuuSua(b, ov, r, sua, q) {
     toast(kq.loi_nhan || 'Đã lưu thay đổi.', 7000);
     if (!conL()) return;
     if (kq.gui_qr && r.mo) {
-      var mo = await confirmSheet('Gửi QR phần còn thiếu', 'Tổng đơn tăng, khách còn thiếu tiền. Mở Chat tư vấn khách để gửi QR cho khách?', 'Mở chat');
+      var mo = await confirmSheet('Gửi QR phần còn thiếu', 'Tổng đơn tăng, khách còn thiếu tiền. Mở Madeleine để gửi QR cho khách?', 'Mở chat');
       if (mo) return go(function () { return scrHoiThoai(r.mo); });
     }
     go(scrSoDonDatTruoc, true);
@@ -1613,7 +1613,7 @@ async function ddeGui(ham, dl) {
   } catch (e) { toast(errMsg(e), 8000); }
   finally { d.dang = 0; busy(false); }
 }
-/* v1148 (anh Việt 28/12/2026): MỘT bảng Huỷ đơn cho Quản lý đơn hàng đặt trước và Chat tư vấn khách.
+/* v1149 (anh Việt 28/12/2026): MỘT bảng Huỷ đơn cho Quản lý đơn hàng đặt trước và Chat tư vấn khách.
    Máy đọc tin khách để chọn sẵn lý do, kể việc máy sẽ làm, soạn sẵn tin báo khách. Sales đọc rồi mới bấm.
    Mở rộng từ sheet hỏi lý do cũ của ddeVe, không phải màn mới. o: {ma, ht (khung chat đang mở), xong (gọi sau khi huỷ)}. */
 var hdyN = null;

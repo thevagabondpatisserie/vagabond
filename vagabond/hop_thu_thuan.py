@@ -1575,7 +1575,7 @@ def ve_don(d, p, tien, ten_cua_hang=None):
 		"the": 1 if (d.get("phieu_dat") or p.get("don_web") or la_so_don(d.get("ma_don"))) and p.get("thanh_toan") == "the" else 0,
 		# v780: nút Sửa đơn trên bảng xem lại; máy chủ kiểm lại mọi điều kiện khi mở và khi cập nhật.
 		"sua_duoc": 0 if (tien or {}).get("ma") == "da_huy" or p.get("don_web") else 1,
-		# v1148: đơn còn sống thì có nút Huỷ đơn; đơn đã huỷ mà còn giữ tiền khách thì có nút Hoàn tiền.
+		# v1149: đơn còn sống thì có nút Huỷ đơn; đơn đã huỷ mà còn giữ tiền khách thì có nút Hoàn tiền.
 		"huy_duoc": 0 if (tien or {}).get("ma") == "da_huy" else 1, "cho_hoan": 1 if d.get("cho_hoan") else 0,
 		"so_lan_sua": len([x for x in p.get("sua") or [] if isinstance(x, dict)]),
 	}

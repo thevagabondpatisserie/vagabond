@@ -181,7 +181,7 @@ var dhOv = null;  // thẻ phủ
 
 function dhDong() { if (dhOv) { dhOv.remove(); dhOv = null; } dhF = null; }
 
-/* v1148: xong là hàm gọi sau khi lập hồ sơ, để mở từ Chat tư vấn khách thì ở lại khung chat. */
+/* v1149: xong là hàm gọi sau khi lập hồ sơ, để mở từ Chat tư vấn khách thì ở lại khung chat. */
 var dhXong = null;
 /* Khách trả hết bằng thẻ, tiền mặt: không có khoản chuyển khoản để lập phiếu trả, Kế toán hoàn đúng cách đó rồi ghi xong. */
 async function dhTraKhac(t, xong) {
@@ -226,7 +226,7 @@ async function dhMo(ma, xong) {
   };
   /* v533: mo lai ban nhap tu luu (48-ban-soan-do.js) thi ghep phan da go vao. */
   if (typeof sdGhep === 'function') dhF = sdGhep('don_huy_hoan', dhF);
-  /* v1148: đơn lên từ chat thì máy chép sẵn khung chat làm bằng chứng. Chép không được thì người lập tự chọn ảnh như cũ. */
+  /* v1149: đơn lên từ chat thì máy chép sẵn khung chat làm bằng chứng. Chép không được thì người lập tự chọn ảnh như cũ. */
   var f0 = dhF;
   if (dien.co_chat && !dhF.bang_chung.length) {
     busy(1);

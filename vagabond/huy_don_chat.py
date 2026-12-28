@@ -54,7 +54,7 @@ def la_huy(o):
 def ap_huy_pancake(o, nhip="huy_don_chat", ly_do=None):
 	"""Ghi dấu huỷ cho đơn chat cùng mã Pancake và huỷ mã QR CHƯA THU của đúng đơn.
 	Chạy lại bao nhiêu lần cũng như một (đơn đã có dấu, mã đã huỷ thì bỏ qua). Đọc và
-	ghi dưới khoá hàng. ly_do: lý do Sales chọn khi huỷ trong app (v1148), trống là Pancake báo. Trả {"don": [tên đơn chat vừa ghi], "qr": [tên mã QR vừa huỷ]}."""
+	ghi dưới khoá hàng. ly_do: lý do Sales chọn khi huỷ trong app (v1149), trống là Pancake báo. Trả {"don": [tên đơn chat vừa ghi], "qr": [tên mã QR vừa huỷ]}."""
 	from vagabond import nhat_ky_dong_bo as nhat_ky
 
 	ra = {"don": [], "qr": []}

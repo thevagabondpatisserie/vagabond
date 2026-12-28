@@ -51,7 +51,7 @@ MAU = (
 		"sales", None, ("[Link thẻ]",), ("[Mã đơn]", "[Số tiền]", "[Link thẻ]", "[Hạn link]"),
 		"The Vagabond xin gửi [anh/chị] link thanh toán bằng thẻ cho đơn hàng [Mã đơn], số tiền [Số tiền] đ: [Link thẻ]\nThời hạn của link: [Hạn link]"),
 	("form", "Gửi form đặt bánh",
-		"Gửi khi Sales bấm Gửi form trong Chat tư vấn khách. Khách mở link, chọn địa chỉ, giờ nhận rồi gửi là tiệm có đơn.",
+		"Gửi khi Sales bấm Gửi form trong Madeleine. Khách mở link, chọn địa chỉ, giờ nhận rồi gửi là tiệm có đơn.",
 		"sales", None, ("[Link form]",), ("[Link form]", "[Hạn link]"),
 		"The Vagabond xin gửi [anh/chị] phiếu đặt bánh đã điền sẵn thông tin. Vui lòng mở link, chọn địa chỉ, thời gian nhận và bấm Gửi đơn: [Link form]. Link có hiệu lực trong [Hạn link]."),
 	("xac_nhan", "Xác nhận đơn",
@@ -99,7 +99,7 @@ MAU = (
 		"Tự gửi khi nhân viên giao hàng đưa bánh tới quầy, hoặc tới khung giờ nhận mà đơn đang Chờ khách lấy.",
 		"tu_dong", 0, (), ("[Mã đơn]", "[Cửa hàng]", "[Giờ nhận]"),
 		"Đơn hàng [Mã đơn] đã sẵn sàng tại [Cửa hàng]. Vui lòng đến nhận trong khung giờ [Giờ nhận] và cung cấp mã đơn tại quầy."),
-	# v1148 (anh Việt 28/12/2026): Sales huỷ đơn trong app thì báo khách, xin luôn tài khoản nhận hoàn nếu khách đã trả.
+	# v1149 (anh Việt 28/12/2026): Sales huỷ đơn trong app thì báo khách, xin luôn tài khoản nhận hoàn nếu khách đã trả.
 	("huy_don", "Báo đơn đã huỷ",
 		"Gửi khi Sales bấm Huỷ đơn và để bật Báo khách. Khách đã trả tiền thì máy thêm câu xin tài khoản nhận hoàn ở ô [Hoàn tiền].",
 		"sales", None, (), ("[Mã đơn]", O_HOAN),

@@ -190,7 +190,7 @@ def dem_theo_chip(cac_dong):
 
 
 def tien_cho_hoan(cac_dong):
-	"""Tổng tiền đang giữ hộ khách, chỉ tính đơn còn phải hoàn. Gồm cả phần trả bằng thẻ, tiền mặt (v1148)."""
+	"""Tổng tiền đang giữ hộ khách, chỉ tính đơn còn phải hoàn. Gồm cả phần trả bằng thẻ, tiền mặt (v1149)."""
 	return sum(flt(d.get("da_nhan")) + flt(d.get("tra_khac")) for d in (cac_dong or ())
 		if (d.get("trang_thai") or "") in (CHO_HOAN, DANG_HOAN))
 
@@ -558,7 +558,7 @@ def tien_ve(cac_ma):
 def _nap(o, d, tien):
 	"""Ghi một đơn huỷ vào bảng đệm. Trả True khi là dòng mới. KHÔNG đụng dòng người ta đã bấm Bỏ qua.
 
-	v1148: tiền khách trả bằng thẻ, tiền mặt không có trên sao kê nên `da_nhan` bằng 0. Trước đây đơn đó
+	v1149: tiền khách trả bằng thẻ, tiền mặt không có trên sao kê nên `da_nhan` bằng 0. Trước đây đơn đó
 	hiện "Không phải hoàn" rồi tự dọn sau 30 ngày. Nay phần đó nằm ở `tra_khac`, đơn đứng ở Chờ hoàn.
 	`da_nhan` giữ nguyên nghĩa (đúng số vào tài khoản ngân hàng) vì phiếu thu Nợ 112 lấy theo nó."""
 	from vagabond import cua_don
@@ -587,7 +587,7 @@ def _nap(o, d, tien):
 
 
 def ghi_mot(o):
-	"""v1148: đơn vừa huỷ trong app vào bảng này ngay, không chờ nhịp 30 phút. Hỏng thì ghi nhật ký, nhịp sẽ bù."""
+	"""v1149: đơn vừa huỷ trong app vào bảng này ngay, không chờ nhịp 30 phút. Hỏng thì ghi nhật ký, nhịp sẽ bù."""
 	frappe.db.savepoint("don_huy_mot")
 	try:
 		d = _doc_don(o)
@@ -1258,7 +1258,7 @@ def xem_hoan(ma_don):
 	from vagabond import huy_don
 
 	return {
-		# v1148: tài khoản khách nhắn trong chat và lý do lúc huỷ, máy điền sẵn, người lập đọc lại.
+		# v1149: tài khoản khách nhắn trong chat và lý do lúc huỷ, máy điền sẵn, người lập đọc lại.
 		"dien": huy_don.dien_hoan(d.ma_don) if duoc else {},
 		"tra_khac": flt(d.tra_khac), "tra_khac_chu": d.tra_khac_chu or "",
 		"ma_don": d.ma_don,

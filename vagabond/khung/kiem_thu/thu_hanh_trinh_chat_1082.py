@@ -294,7 +294,7 @@ def _erp_xac_nhan():
 		return lam
 	la("thiếu ô", chay(S.TT_XAC_NHAN, 1), ["kiem", "chan"])
 	la("đủ ô", chay(S.TT_XAC_NHAN, 0), ["kiem", "ghi", "bao"])
-	la("huỷ: khoá đơn chat trước, ghi, rồi các phần đi theo (v1148)", chay(S.TT_HUY, 1), ["khoa", "ghi", "theo"])
+	la("huỷ: khoá đơn chat trước, ghi, rồi các phần đi theo (v1149)", chay(S.TT_HUY, 1), ["khoa", "ghi", "theo"])
 
 
 @ca("v1082 sửa đơn Tạm không bắt điền địa chỉ, cách trả; sửa đơn đã chốt vẫn bắt đủ; xem trước và cập nhật cùng một luật")

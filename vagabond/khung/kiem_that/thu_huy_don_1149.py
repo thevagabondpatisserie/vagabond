@@ -1,4 +1,4 @@
-"""v1148 ca TÍCH HỢP: Huỷ đơn từ Chat tư vấn khách (anh Việt 28/12/2026).
+"""v1149 ca TÍCH HỢP: Huỷ đơn từ Chat tư vấn khách (anh Việt 28/12/2026).
 
 Trên ERPNext thật, sổ đơn ERP bật trong Cài đặt riêng của ca, cấm mạng, kênh chat thay bằng bản ghi lại:
   1. Đơn khách đã chuyển khoản: một lần bấm thì đơn, đơn chat, mã QR, Vận đơn, bảng Đơn đã huỷ cùng đổi; bấm lại không gửi tin hai lần;
@@ -60,7 +60,7 @@ def _don(gia=390000, **k):
 	return _len(_p(_banh(gia), **k))
 
 
-@ca("v1148 huỷ đơn từ chat, khách đã chuyển khoản: đơn chat, mã QR, Vận đơn, bảng chờ hoàn đổi cùng lúc; bấm lại không gửi tin lần hai; form hoàn điền sẵn; H10.5 huỷ không sinh bút toán")
+@ca("v1149 huỷ đơn từ chat, khách đã chuyển khoản: đơn chat, mã QR, Vận đơn, bảng chờ hoàn đổi cùng lúc; bấm lại không gửi tin lần hai; form hoàn điền sẵn; H10.5 huỷ không sinh bút toán")
 def _tron_luong():
 	ct = cong_ty()
 	with _canh(), _kenh() as gui:
@@ -109,7 +109,7 @@ def _tron_luong():
 		la("H10.5: huỷ không sinh bút toán, hoá đơn, phiếu thu chi", _so_sach(ma), (0, 0, 0))
 
 
-@ca("v1148 H10.5 cặp phiếu hoàn của đơn vừa chuyển khoản vừa trả tiền mặt: phiếu nháp chỉ đúng phần chuyển khoản, Nợ Có đúng tài khoản; tiền mặt nằm riêng")
+@ca("v1149 H10.5 cặp phiếu hoàn của đơn vừa chuyển khoản vừa trả tiền mặt: phiếu nháp chỉ đúng phần chuyển khoản, Nợ Có đúng tài khoản; tiền mặt nằm riêng")
 def _hai_cach():
 	from vagabond import hoan_tien
 
@@ -144,7 +144,7 @@ def _hai_cach():
 			la("phiếu thu: Nợ ngân hàng, Có phải thu; phiếu chi ngược lại; đều nháp", (thu.paid_to, chi.paid_from, thu.paid_from == chi.paid_to, thu.docstatus, chi.docstatus), (ng, ng, True, 0, 0))
 
 
-@ca("v1148 đơn trả hết bằng tiền mặt vẫn đứng ở Chờ hoàn, không mở phiếu chuyển khoản; ghi Đã hoàn xong thì rời danh sách")
+@ca("v1149 đơn trả hết bằng tiền mặt vẫn đứng ở Chờ hoàn, không mở phiếu chuyển khoản; ghi Đã hoàn xong thì rời danh sách")
 def _tien_mat():
 	with _canh(), _kenh():
 		d = _don(gia=200000)
@@ -161,7 +161,7 @@ def _tien_mat():
 		la("nhịp sau không dựng lại, còn vết ai báo hoàn xong", (n.trang_thai, "Đã hoàn cho khách" in (n.ghi_chu_don or "")), (DH.BO_QUA, True))
 
 
-@ca("v1148 đơn đang giao: không huỷ, không gửi tin, không đổi gì; tin gửi hỏng thì đơn vẫn huỷ xong và nói rõ tin chưa tới")
+@ca("v1149 đơn đang giao: không huỷ, không gửi tin, không đổi gì; tin gửi hỏng thì đơn vẫn huỷ xong và nói rõ tin chưa tới")
 def _khoa_va_hong():
 	with _canh(), _kenh() as gui:
 		d = _don()

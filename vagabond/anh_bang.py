@@ -349,7 +349,7 @@ def don_anh_cu():
 	return len(ds)
 
 
-# ---------------------------------------------- v1148: chép khung chat làm bằng chứng hoàn tiền
+# ---------------------------------------------- v1149: chép khung chat làm bằng chứng hoàn tiền
 
 def chia_dong(chu, rong, do_chu):
 	"""THUẦN: chữ nhiều dòng thành các dòng vừa `rong`, giữ xuống dòng của người gõ; từ dài quá thì cắt giữa từ."""

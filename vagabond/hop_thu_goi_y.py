@@ -247,7 +247,7 @@ def _tin_khach_cuoi(ht):
 
 def cho_hoi_thoai(h):
 	"""Phần Gợi ý cho Sales của màn hội thoại (hop_thu_khach.mo). h: dòng hội thoại đủ cột.
-	v1148: khách xin huỷ đơn, gửi tài khoản nhận hoàn thì việc đó đứng đầu, máy thấy ngay không chờ trợ lý đọc."""
+	v1149: khách xin huỷ đơn, gửi tài khoản nhận hoàn thì việc đó đứng đầu, máy thấy ngay không chờ trợ lý đọc."""
 	ra = _cho_hoi_thoai(h)
 	if not ra["bat"]:
 		return ra

@@ -53,7 +53,7 @@ def _ly_do_khoa(o):
 
 
 def _khoa_huy(o):
-	"""v1148: vì sao không huỷ được, kèm việc làm tiếp. Bảng Huỷ đơn và lúc bấm huỷ cùng hỏi hàm này."""
+	"""v1149: vì sao không huỷ được, kèm việc làm tiếp. Bảng Huỷ đơn và lúc bấm huỷ cùng hỏi hàm này."""
 	vd = frappe.db.get_value("Van Don", {"pancake_id": o["id"]}, "trang_thai") or ""
 	hd = frappe.db.exists("Sales Invoice", {"custom_pancake_id": o["id"], "docstatus": 1})
 	return huy_don_thuan.cau_khoa(o["status"], vd, 1 if hd else 0)
