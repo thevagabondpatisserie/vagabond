@@ -1510,22 +1510,23 @@ Từ khoá: nhận bánh, sổ nhận bánh, nhận bánh đầu ngày, in tem h
 |---|---|---|
 | Sales, quầy | Nhận bánh (trang chủ, thẻ Nhận bánh đầu ngày; hoặc nhóm Nhập kho) | [[Đã nhận, in N tem]] |
 
-Nơi nào nhận bánh nơi đó in tem, bếp không in tem hộp. Tem có tên bánh, ngày đóng gói, Nên dùng trước, cách bảo quản, mã vạch. Màn chưa có đường dẫn riêng.
+Nơi nào nhận bánh nơi đó in tem, bếp không in tem hộp. Tem có tên bánh, ngày đóng gói, Nên dùng trước, cách bảo quản, mã vạch.
 
 **Các bước**
 1. Mở màn trên máy tính có máy in tem, xem đúng Điểm nhận. Bánh đã yêu cầu sản xuất hôm nay hiện sẵn, có sẵn số.
 2. Ngày đóng gói đang là Hôm nay. Bánh đóng từ hôm trước thì bấm [[Hôm qua]] hoặc [[Ngày khác]].
-3. Đếm bánh, sửa số món nào lệch. Bánh chưa về thì để 0. Bánh ổ và hộp bánh mỗi cái một tem; bánh lẻ một tem cho cả khay, bấm ô [[1 tem]] để đổi.
+3. Đếm bánh, sửa số món nào lệch. Bánh chưa về thì để 0. Bánh ổ và hộp bánh mỗi cái một tem; bánh lẻ một tem cho cả khay, muốn khác thì gõ vào ô tem.
 4. Bấm [[Đã nhận, in N tem]]. Máy ghi sổ và in tem một lượt.
 
 **Hay gặp**
 | Việc | Cách làm |
 |---|---|
-| Nhận bằng điện thoại | Bấm [[Ghi trước, in sau]]. Lát nữa mở màn này trên máy tính có máy in, bấm [[In N tem]] |
+| Nhận bằng điện thoại | Bấm [[Ghi trước, in sau]]. Lát nữa mở trên máy tính có máy in, bấm [[In N tem]] |
 | Bếp giao món không có trong danh sách | Bấm [[Nhận món khác]] |
 | Tem rách, in lại | Món đã nhận nằm cuối danh sách, bấm [[In lại]], chọn 1 tem hoặc đủ tem |
 | Món báo Chưa có hạn dùng | Tem chừa chỗ trống để viết tay. Nhờ bếp trưởng khai ở Hướng dẫn chế biến |
-| Máy báo có người vừa ghi | Danh sách đã tải lại, xem số mới rồi bấm tiếp |
+| Báo đang nối máy nơi khác | Bấm [[Đổi sang ...]] ở dòng báo |
+| Máy báo có người vừa ghi | Xem số mới rồi bấm tiếp |
 
 **Lưu ý**
 - Số yêu cầu sản xuất chỉ để điền sẵn, nhận nhiều hay ít hơn đều ghi được.
@@ -1555,10 +1556,11 @@ Từ khoá: máy in tem, Brother, cuộn 62mm, Sales Online, khai máy in, thêm
 | Quản lý | Cài đặt, Máy in | [[Thêm máy in]] |
 
 **Các bước** (làm một lần cho mỗi điểm)
-1. Trên máy tính ở điểm đó: cắm máy in, cài driver, in thử được từ Windows, mở QZ Tray.
+1. Trên máy tính ở điểm đó: cắm máy in, cài driver, in thử được từ Windows hoặc Mac, mở QZ Tray (tải ở qz.io).
 2. Bấm [[Thêm máy in]]: chọn điểm, loại Tem, đúng tên máy.
 3. Chọn khổ giấy. Máy Brother ở Sales: Tem cuộn 62mm, cắt 45mm. Máy tem ở D1, NVHTN: 40 x 30mm.
-4. Lưu, tải lại app, mở Nhận bánh rồi in thử một tem.
+4. Lưu, tải lại app, mở Nhận bánh. Dòng xanh "Máy in tem sẵn sàng" hiện lên là in thử được.
+5. Không có QZ Tray vẫn in được: trình duyệt hiện hộp in, tự chọn máy và khổ giấy.
 
 ## Nhập mẻ refill và xem đơn đặt xa ngày
 Từ khoá: refill, mẻ lớn, làm sẵn, đặt xa ngày, nhiều đợt refill, thêm đợt, đợt đã xong, có bánh từ ngày, nhận đơn tới ngày, còn nhận refill, lịch refill, đặt bánh trước trên web
