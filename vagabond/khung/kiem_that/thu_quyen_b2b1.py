@@ -127,3 +127,31 @@ def khong_mo_tien():
                 else:raise AssertionError('Đã mở ghi '+fn.__name__)
         nen.la('số chứng từ và GL', {dt:frappe.db.count(dt) for dt in tables},counts)
         nen.la('vai/profile',_vai_toan_bo(),before)
+
+
+@nen.ca('B2b.1b GVT đọc nguyên liệu giả thật, không mở lưu/chốt, GL và giá giữ nguyên')
+def gia_von_tam_doc():
+    from vagabond import gia_von_tam as g
+    with _nguoi_thu() as w:
+        frappe.set_user('Administrator')
+        tag='B2B1B-'+frappe.generate_hash(length=10)
+        group=frappe.get_doc({'doctype':'Item Group','item_group_name':tag,'parent_item_group':'All Item Groups'}).insert(ignore_permissions=True)
+        nen._DA_TAO.append(('Item Group',group.name))
+        uom=frappe.get_doc({'doctype':'UOM','uom_name':tag,'must_be_whole_number':0}).insert(ignore_permissions=True)
+        nen._DA_TAO.append(('UOM',uom.name))
+        item=frappe.get_doc({'doctype':'Item','item_code':tag,'item_name':'Nguyên liệu thử '+tag,
+            'item_group':group.name,'stock_uom':uom.name,'is_stock_item':0}).insert(ignore_permissions=True)
+        nen._DA_TAO.append(('Item',item.name))
+        frappe.set_user(w['khac'])
+        before=_vai_toan_bo()
+        counts={dt:frappe.db.count(dt) for dt in ['GL Entry','Journal Entry','Item Price',g.DT_THU]}
+        with _policy(w,['GVT']), patch.object(g,'pham_vi_nl',return_value=[group.name]):
+            result=g.tim_nl(tag)
+            nen.la('chỉ nguyên liệu của ca',[r['ma'] for r in result],[item.name])
+            for fn,args in [(g.chot,{}),(g.luu_he_so,{'he_so':{}}),(g.luu_thu,{'phieu':{}}),(g.bo_thu,{'name':tag})]:
+                try:fn(**args)
+                except frappe.ValidationError as e:
+                    nen.dung('từ chối vì quyền '+fn.__name__,'quyền' in str(e));frappe.clear_messages()
+                else:raise AssertionError('Mở ghi '+fn.__name__)
+        nen.la('GL, chứng từ và giá không đổi',{dt:frappe.db.count(dt) for dt in counts},counts)
+        nen.la('vai/profile không đổi',_vai_toan_bo(),before)

@@ -331,6 +331,21 @@
       ],
       "chua_ro": [],
       "da_ra": false
+    },
+    "scrGiaVonTam": {
+      "api": [
+        "vagabond.gia_von_tam.bo_thu",
+        "vagabond.gia_von_tam.chi_tiet",
+        "vagabond.gia_von_tam.chot",
+        "vagabond.gia_von_tam.ds_thu",
+        "vagabond.gia_von_tam.luu_he_so",
+        "vagabond.gia_von_tam.luu_thu",
+        "vagabond.gia_von_tam.tim_nl",
+        "vagabond.gia_von_tam.tinh",
+        "vagabond.gia_von_tam.tinh_thu"
+      ],
+      "chua_ro": [],
+      "da_ra": true
     }
   },
   "api": {
@@ -985,6 +1000,51 @@
     "vagabond.tru_kho_bu.tru_bu_hd": {
       "loai": "thao_tac",
       "ly_do": "Thao tác ghi hoặc bộ chọn của thao tác trên màn hiện có. Giữ nguyên kiểm vai và phạm vi tại API, không dùng quyền đọc ô để mở."
+    },
+    "vagabond.gia_von_tam.bo_thu": {
+      "loai": "ghi",
+      "ham_gac": "_kiem",
+      "ly_do": "Cửa riêng của Giá vốn tạm tính; đọc kiểm ô, thao tác lưu/chốt giữ quyền cũ và không mở theo bảng."
+    },
+    "vagabond.gia_von_tam.chi_tiet": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa riêng của Giá vốn tạm tính; đọc kiểm ô, thao tác lưu/chốt giữ quyền cũ và không mở theo bảng."
+    },
+    "vagabond.gia_von_tam.chot": {
+      "loai": "ghi",
+      "ham_gac": "_kiem",
+      "ly_do": "Cửa riêng của Giá vốn tạm tính; đọc kiểm ô, thao tác lưu/chốt giữ quyền cũ và không mở theo bảng."
+    },
+    "vagabond.gia_von_tam.ds_thu": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa riêng của Giá vốn tạm tính; đọc kiểm ô, thao tác lưu/chốt giữ quyền cũ và không mở theo bảng."
+    },
+    "vagabond.gia_von_tam.luu_he_so": {
+      "loai": "ghi",
+      "ham_gac": "_kiem",
+      "ly_do": "Cửa riêng của Giá vốn tạm tính; đọc kiểm ô, thao tác lưu/chốt giữ quyền cũ và không mở theo bảng."
+    },
+    "vagabond.gia_von_tam.luu_thu": {
+      "loai": "ghi",
+      "ham_gac": "_kiem",
+      "ly_do": "Cửa riêng của Giá vốn tạm tính; đọc kiểm ô, thao tác lưu/chốt giữ quyền cũ và không mở theo bảng."
+    },
+    "vagabond.gia_von_tam.tim_nl": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa riêng của Giá vốn tạm tính; đọc kiểm ô, thao tác lưu/chốt giữ quyền cũ và không mở theo bảng."
+    },
+    "vagabond.gia_von_tam.tinh": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa riêng của Giá vốn tạm tính; đọc kiểm ô, thao tác lưu/chốt giữ quyền cũ và không mở theo bảng."
+    },
+    "vagabond.gia_von_tam.tinh_thu": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa riêng của Giá vốn tạm tính; đọc kiểm ô, thao tác lưu/chốt giữ quyền cũ và không mở theo bảng."
     }
   },
   "doc_chung_khong_nam_trong_man": {
@@ -1312,6 +1372,39 @@
         "chay",
         {
           "ma": "DMTHUEM"
+        }
+      ]
+    ],
+    "GVT": [
+      [
+        "gia_von_tam",
+        "tinh",
+        {}
+      ],
+      [
+        "gia_von_tam",
+        "chi_tiet",
+        {
+          "ma": "THU"
+        }
+      ],
+      [
+        "gia_von_tam",
+        "ds_thu",
+        {}
+      ],
+      [
+        "gia_von_tam",
+        "tinh_thu",
+        {
+          "phieu": {}
+        }
+      ],
+      [
+        "gia_von_tam",
+        "tim_nl",
+        {
+          "tu_khoa": "THU"
         }
       ]
     ]

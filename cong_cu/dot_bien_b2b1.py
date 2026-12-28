@@ -42,5 +42,9 @@ from vagabond import quyen_vao_thuan as qt, bo_ho_so
 mutate(qt,'pham_vi_su_co','sorted(PHAM_VI_SU_CO_B3A)','sorted(O_THU_DUOC)', 'sự cố khoá cả ô mới',t.su_co_co_dinh)
 mutate(bo_ho_so,'tai','kiem_doc_o("BCHUB", lambda: None)','pass','tải BC20 vượt ô',t.tep_bc20)
 mutate(q,'doc_chinh_sach_hieu_luc','ma_o is not None and ma_o not in scope','False','đọc thừa ảnh chụp ngoài đợt',t.dau_qua_cua)
+from vagabond import gia_von_tam as g
+from vagabond.khung.kiem_thu import thu_quyen_gvt_b2b1b as gt
+mutate(g,'tinh','kiem_doc_o("GVT", lambda: _kiem(QUYEN_XEM, "xem giá vốn tạm tính"))','pass','GVT bỏ cửa đọc',t.tat_ca_cua)
+mutate(g,'luu_he_so','_kiem(QUYEN_CHOT, "đặt hệ số mục tiêu")','pass','GVT cấp đọc mở lưu',gt.doc_khong_ghi)
 print('%d/%d đột biến bắt được' % (sum(ok for _,ok in results),len(results)))
 raise SystemExit(0 if all(ok for _,ok in results) else 1)

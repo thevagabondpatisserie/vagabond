@@ -10,6 +10,7 @@ from vagabond import quyen_vao as q
 from vagabond.khung.kiem_thu.nen import ca
 
 CUA = {
+    'GVT': [('gia_von_tam','tinh',{}),('gia_von_tam','chi_tiet',{'ma':'THU'}),('gia_von_tam','ds_thu',{}),('gia_von_tam','tinh_thu',{'phieu':{}}),('gia_von_tam','tim_nl',{'tu_khoa':'THU'})],
     'BCSANG': [('phan_tich', 'bang_sang', {}), ('phan_tich', 'nguoi_de_giao', {'khoa':'THU'})],
     'BCHUB': [('bao_cao', 'danh_sach', {}), ('bo_ho_so','tai',{'tu':'2026-08-01','den':'2026-08-31','nhom':'sai','so':1,'dau':'sai'})],
     'BGIA': [('bang_gia','danh_sach',{}), ('bang_gia','mau_excel',{})],

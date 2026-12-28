@@ -2,9 +2,9 @@
 
 ## Đã công bố
 
-27 ô mới, cộng 12 ô B2a thành 39 ô trong O_THU_DUOC:
+28 ô mới, cộng 12 ô B2a thành 40 ô trong O_THU_DUOC:
 BCSANG, BCHUB, BC:BC03, BC:BC04, BC:BC05, BC:BC08, BC:BC07,
-BGIA, TRUKHO, CP242, DSMETA và 16 ô DM (DMSP, DMNSP, DMDVT, DMQD,
+BGIA, TRUKHO, CP242, DSMETA, GVT và 16 ô DM (DMSP, DMNSP, DMDVT, DMQD,
 DMKHO, DMBOM, DMNCC, DMNNCC, DMGIA, DMKH, DMNKH, DMPT, DMNH, DMTK,
 DMTHUE, DMTHUEM). Ảnh chụp cũ 12 ô vẫn chỉ tác động đúng 12 ô đó.
 
@@ -20,7 +20,7 @@ DMTHUE, DMTHUEM). Ảnh chụp cũ 12 ô vẫn chỉ tác động đúng 12 ô �
 - B3a đã lấy số mục từ phạm vi bản. Kịch bản ảnh chuyển số cố định sang
   đọc hằng thật; mẫu kiểm ảnh chụp cũ vẫn giữ 12.
 
-## Chưa hoàn tất, để ngoài (22 ô)
+## Chưa hoàn tất, để ngoài (20 ô)
 
 Đây là phần còn thiếu của lượt 2, không phải kết luận không thể tách được.
 Không đổi các đường sản phẩm này để tránh công bố cửa chưa đủ bằng chứng.
@@ -38,9 +38,7 @@ Không đổi các đường sản phẩm này để tránh công bố cửa ch�
 | GHDSI | ds_hd trả URL tệp hợp đồng trực tiếp, chưa có cửa hẹp theo hợp đồng |
 | HT | hoan_tien.ds bù so_hddt; don_huy.ds_phieu bù diem_ban; tai_unc/tai_tep dùng chung nhiều ô |
 | TS | tai_san.xem_truoc_khau_hao dùng trong chạy khấu hao; chưa tách và kiểm đường chứng từ nguồn |
-| TCQUY | Ảnh kiểm quỹ/nộp tiền và tai_chinh.co_quyen cá nhân, không thay bằng quyền bảng |
 | BT, SKCHO | Bút toán, gắn sao kê và bộ chọn động scrKhopSepay dùng chung; chưa tách hồ sơ hẹp theo từng ô |
-| GVT | gia_von_tam.tinh, tinh_thu, ds_thu và validate phiếu giá thử: chưa kiểm đủ đọc/tính/lưu |
 | BGSI | gia_si.ds_bang còn dam_bao tạo dữ liệu; bảng được Sales dùng chọn và xuất Excel |
 
 ## Tệp và kiểm
@@ -69,3 +67,41 @@ dot_bien_b2b1.py và ui_b/kich_ban_quyen_ap_dung.cjs; cùng tài liệu này là
 13 tệp. Không sửa bep/, không cần ghép lại app.
 
 Màn mới: không. Không gọi site/GitHub/mạng; không commit, push, đổi nhánh.
+
+## Nhánh b2b1b: trạng thái thực hiện
+
+Đã thêm GVT: tinh, chi_tiet, ds_thu, tinh_thu, tim_nl đều kiểm đúng ô.
+Không gắn vào _doc, _bang, _tinh_cac_phieu hay validate. Bốn cửa ghi vẫn
+kiểm QUYEN_CHOT. Không có tệp riêng ở màn này. Kiểm kê scrGiaVonTam
+đặt da_ra=true; giữ nguyên việc bỏ qua màn da_ra=false của phiên khác.
+
+TCQUY giữ luật riêng, ngoài phạm vi công bố: quy_tien_mat._duoc_xem
+là vai kế toán HOẶC tai_chinh.co_quyen, không phải chỉ quyền cá nhân.
+Danh bạ TCQUY hiện lấy vai kế toán; không được dùng bảng thay cửa cá nhân.
+Không sửa đường kiểm quỹ/nộp quỹ.
+
+Chưa hoàn thành chín ô khác trong lượt được giao. Các bước dưới đây là
+việc còn phải làm, KHÔNG phải bằng chứng chúng không thể tách an toàn:
+
+| Ô | Chỗ còn thiếu và cách tách tối giản |
+|---|---|
+| BGSI | gia_si.ds_bang gọi dam_bao; phải giữ nhánh cũ, bỏ ghi cho người chỉ thêm ô. scrBangGiaSi còn kiểm coQuyenGiaSiXem trước gọi API |
+| GHDSI | gia_si.ds_hd trả tep; cần cửa nhận mã hợp đồng, kiểm File gắn đúng hợp đồng trước tải; giữ URL cũ cho vai cũ |
+| TS | tai_san.chay_khau_hao gọi xem_truoc_khau_hao hai lần. Tách lõi đọc, không gác đường chạy; chi_tiet và SQL lịch cần chốt phạm vi pháp nhân cho quyền đọc mới |
+| SOTANG, DUYETTANG | hang_tang.ds_don/chi_tiet/xuat_ds chung hai ô; tách mã ô cố định và kiểm chặng ở máy chủ, tách hồ sơ đơn đọc khỏi đường quầy |
+| SODU | tra_truoc_khach.ds/so_khach dùng cả tài chính; cần cửa riêng và hồ sơ hẹp cho lần nạp/hoàn, giữ so_du cho thu tiền |
+| CN | cong_no.xem_phieu được gọi sau ghi ở dòng 642, 1088, 1462 và xuất ở 1736; tách lõi và cửa PDF theo phiếu |
+| CNPT | cong_no_ncc.danh_sach trả file_url của Journal Entry; cần cửa tải UNC theo hoá đơn và bút toán liên kết, giữ kiểm pháp nhân |
+| NCC | ncc.chi_tiet gọi _tai_khoan không che, tai_khoan còn phục vụ Desk; phải giữ quyền cũ cho tài khoản ngân hàng, tách dữ liệu đọc mới không có số tài khoản |
+
+Ca mới: ba ca khung GVT (so nền có dòng, chặn ghi, giữ lõi), một ca bench
+đọc Item giả thật và kiểm GL/Item Price/phiếu thử/vai không đổi, hai đột biến.
+Bench chưa chạy trên ERPNext. Không sửa bep/, phiên bản hoặc bản vá.
+
+Kết quả lượt b2b1b: bộ liên quan 45/45; đột biến 13/13 (hai đột biến GVT
+mới); pyflakes và chot_chan không lỗi. chay.py chạy một lần: 10.063 đạt,
+6 hỏng. Ngoài năm lỗi môi trường đã biết còn ca v1133 mã ngừng trong kế
+hoạch sản xuất: Frappe giả thiếu table_exists khi chạy chung. Nhóm này chạy
+riêng đạt 5/5; nạp toàn bộ bộ kiểm rồi chạy riêng ca lỗi cũng đạt. Chưa chốt
+nguyên nhân phụ thuộc thứ tự, không sửa mã kế hoạch sản xuất để lách ca.
+Lượt này chưa hoàn tất phạm vi 11 ô, chưa đủ để báo sẵn sàng PR cho cả nhóm.
