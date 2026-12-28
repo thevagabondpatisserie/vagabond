@@ -85,6 +85,10 @@ def tao_form(ht=None, khoa_gui=None):
 	ten = _ten_mon([m["ma"] for m in mon])
 	# BL-15 (kiểm thử Sales 11/12): món trang đặt bánh không đặt được thì báo Sales TRƯỚC khi gửi,
 	# liệt kê đủ món, không để khách mở form thấy giỏ trống.
+	# v1139 (anh Việt 28/12): bánh do Sales chọn trong chat, khách chỉ điền thông tin nhận bánh.
+	if not mon or not nhap:
+		frappe.throw("Chọn bánh trong thẻ Tạo đơn trước rồi bấm Gửi form. Khách chỉ điền thông tin nhận bánh, không tự chọn bánh.",
+			title="Chưa gửi được form")
 	thieu = F.mon_ngoai_danh_muc(mon, _ma_dat_qua_form())
 	if thieu:
 		frappe.throw(F.chu_mon_ngoai([ten.get(x) or x for x in thieu]), title="Chưa gửi được form")
@@ -92,7 +96,7 @@ def tao_form(ht=None, khoa_gui=None):
 	from vagabond import ten_goi
 
 	dien = {"ten": ten_goi.bo(p.get("ten"), tin_tu_dong.xung_cua(ht)) or (h.ten_hien if h.khach else ""), "sdt": p.get("sdt") or h.sdt or "",
-		"mon": [{"ma": m.get("ma"), "sl": m.get("sl"), "ten": ten.get(m["ma"]) or m["ma"]} for m in mon]}
+		"mon": [{"ma": m.get("ma"), "sl": m.get("sl"), "ten": ten.get(m["ma"]) or m["ma"]} for m in mon], "khoa_gio": 1}
 	for cu in frappe.get_all(DT, filters={"hoi_thoai": ht, "trang_thai": F.TRANG_THAI_CHO}, pluck="name"):
 		frappe.db.set_value(DT, cu, "trang_thai", F.TRANG_THAI_HUY, update_modified=True)
 	het = add_to_date(now_datetime(), hours=ch["han_gio"])
@@ -158,7 +162,9 @@ def mo_form(ma=None):
 		return {"ok": 0, "ly_do": "form_khong_co", "chu": F.LOI["form_khong_co"]}
 	loi = F.loi_mo(f.trang_thai, get_datetime(f.het_han) if f.het_han else None, now_datetime())
 	if loi:
-		return {"ok": 0, "ly_do": loi, "chu": F.LOI[loi]}
+		# v1139: khách đã gửi thông tin thì link form dẫn sang link của đơn (chờ xác nhận, rồi thanh toán).
+		den = _duong_don(f) if loi == "form_da_gui" else ""
+		return dict({"ok": 0, "ly_do": loi, "chu": F.LOI[loi]}, **({"den": den} if den else {}))
 	if not f.mo_luc:
 		frappe.db.set_value(DT, f.name, "mo_luc", now_datetime(), update_modified=False)
 		frappe.db.commit()
@@ -167,6 +173,77 @@ def mo_form(ma=None):
 	except ValueError:
 		dien = {}
 	return dict(F.goi_mo(cau_hinh(), dien, _so_cua(f.khach), str(f.het_han)), ok=1)
+
+
+# ---------------------------------------------------------------- v1139 form giỏ khoá
+
+def la_gio_khoa(ten):
+	"""Form do Sales chọn sẵn bánh (v1139): khách gửi là ghi vào bản nháp thẻ Tạo đơn, không lên đơn web."""
+	try:
+		return bool((json.loads(frappe.db.get_value(DT, ten, "du_lieu") or "{}") or {}).get("khoa_gio"))
+	except ValueError:
+		return False
+
+
+def _duong_don(f):
+	"""Đường link của đơn (/don-hang/<mã>) mà form đã ghi vào, "" khi chưa có."""
+	from vagabond import hop_thu_don
+	from vagabond import trang_don_thuan as T
+
+	if not f.get("nhap") or not frappe.db.exists(hop_thu_don.DT, f.nhap):
+		return ""
+	d = frappe.db.get_value(hop_thu_don.DT, f.nhap, ["name", "ma_link", "du_lieu"], as_dict=True)
+	if not hop_thu_don._du_lieu(d).get("khach_da_gui") or not T.ma_hop_le(d.ma_link):
+		return ""
+	return "%s/%s" % (T.DUONG, d.ma_link)
+
+
+def nop_thong_tin(ten, don, kh, loi_form=None):
+	"""Khách gửi thông tin qua form giỏ khoá (gọi trong don_hang.tao_don, sau phép soát dữ liệu khách).
+	Khoá dòng form rồi bản nháp, ghi phần khách điền vào bản nháp (bánh giữ nguyên Sales đã chọn),
+	đánh dấu form Đã gửi, báo Sales trong hội thoại. Chưa lên đơn, chưa giữ bánh: Sales kiểm rồi bấm Tạo đơn.
+	Gửi lại (mạng chậm, bấm hai lần) thì trả đúng link lần trước, không ghi lần hai."""
+	from vagabond import don_quay, hop_thu_don, trang_don
+	from vagabond import hop_thu_thuan as t
+
+	r = frappe.db.sql("select name, trang_thai, het_han, nhap from `tab%s` where name = %%s for update" % DT, ten, as_dict=True)
+	if not r:
+		return {"ok": 0, "ly_do": "form_khong_co"}
+	f = r[0]
+	if f.trang_thai == F.TRANG_THAI_DA_GUI:
+		den = _duong_don(f)
+		return {"ok": 1, "form_cho": 1, "duong_dan": den} if den else {"ok": 0, "ly_do": "form_da_gui"}
+	loi = loi_form or F.loi_mo(f.trang_thai, get_datetime(f.het_han) if f.het_han else None, now_datetime())
+	if loi:
+		return {"ok": 0, "ly_do": loi}
+	hd_loi = don_quay.loi_hoa_don_web(don.get("hoa_don"))
+	if hd_loi:
+		return {"ok": 0, "ly_do": "hoa_don_cong_ty", "chi_tiet": hd_loi}
+	if not f.nhap or not frappe.db.sql("select name from `tab%s` where name = %%s for update" % hop_thu_don.DT, f.nhap):
+		return {"ok": 0, "ly_do": "form_khong_co"}
+	d = frappe.get_doc(hop_thu_don.DT, f.nhap)
+	if d.trang_thai != "Nháp":
+		# Sales đã lên đơn trước khi khách gửi: không sửa đơn đã lên, khách nhắn lại Sales.
+		return {"ok": 0, "ly_do": "form_da_gui"}
+	p = F.nhap_tu_form(hop_thu_don._du_lieu(d), kh)
+	p = hop_thu_don._them_gia(p, d.get("khach"))
+	d.du_lieu = json.dumps(p, ensure_ascii=False)
+	d.tong = t.tinh_tong(p.get("mon") or [], p.get("phi_giao") or 0, p.get("mien_phi"), p.get("giam") or 0, 0)["tong"]
+	d.save(ignore_permissions=True)
+	frappe.db.set_value(DT, ten, {"trang_thai": F.TRANG_THAI_DA_GUI, "gui_luc": now_datetime()}, update_modified=True)
+	ma = trang_don.ma_link(d.name, d.ma_don)
+	thieu = [c for _o, c in hop_thu_don._thieu_nhap(p)]
+	hop_thu_don._ghi_noi_bo(d.hoi_thoai, "Khách đã gửi thông tin nhận bánh qua form. Sales mở thẻ Tạo đơn kiểm phí giao, cách trả rồi bấm "
+		"Tạo đơn: khách nhận tin xác nhận và cùng link chuyển sang thanh toán." + (" Còn thiếu: " + " ".join(thieu) if thieu else ""),
+		nguoi=frappe.db.get_value(DT, ten, "sales") or "Administrator")
+	if d.hoi_thoai and frappe.db.get_value(hop_thu.DT_HT, d.hoi_thoai, "giai_doan") in ("Mới hỏi", "Tư vấn"):
+		frappe.db.set_value(hop_thu.DT_HT, d.hoi_thoai, "giai_doan", "Lên đơn")
+	frappe.db.commit()
+	if d.hoi_thoai:
+		hop_thu.bao_man(d.hoi_thoai)
+	from vagabond import trang_don_thuan as T
+
+	return {"ok": 1, "form_cho": 1, "duong_dan": "%s/%s" % (T.DUONG, ma)}
 
 
 # ---------------------------------------------------------------- móc trong don_hang.tao_don

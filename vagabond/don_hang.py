@@ -733,6 +733,23 @@ def tao_don(don=None):
 	trung = don_web.tim_trung(khoa)
 	if trung:
 		return don_web.phan_hoi(trung, nonce, trung=True)
+	if form_ten and form_khach.la_gio_khoa(form_ten):
+		# v1139 (anh Việt 28/12): bánh Sales chọn sẵn, khách chỉ điền thông tin. Ghi vào bản nháp thẻ Tạo đơn,
+		# không lên đơn web; Sales kiểm rồi bấm Tạo đơn, khách thanh toán ở link của đơn.
+		cua_lay = ""
+		if tu_lay:
+			diem, ly_do = _diem_lay(ma_diem)
+			if ly_do:
+				return {"ok": 0, "ly_do": ly_do}
+			dia_chi = diem["a"]
+			cua_lay = form_khach._cua_hang({"tu_lay": True, "diem_lay_ten": diem["n"], "dia_chi": diem["a"]}, {})
+		so = form_so or {}
+		nn = don.get("nguoi_nhan") if isinstance(don.get("nguoi_nhan"), dict) else None
+		return form_khach.nop_thong_tin(form_ten, don, {
+			"ten": ten, "sdt": dien_thoai, "nguoi_nhan": nn, "tu_lay": tu_lay, "dia_chi": dia_chi, "cua_hang_lay": cua_lay,
+			"lat": so.get("lat", don.get("lat")), "lng": so.get("lng", don.get("lng")), "ma_dia_chi": so.get("ma_dia_chi"),
+			"ngay_nhan": ngay, "chiec": chiec or [], "ghi_chu": (don.get("note") or "").strip(),
+			"hoa_don": don.get("hoa_don") if isinstance(don.get("hoa_don"), dict) else None}, form_loi)
 	if don.get("form"):
 		form_loi = form_loi or (form_khach.kiem_form(form_ten) if form_ten else "form_khong_co")
 		if form_loi:

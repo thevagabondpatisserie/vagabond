@@ -7,6 +7,10 @@ Khách gửi là đơn đi đúng đường đơn web (don_hang.tao_don): phí g
 ưu đãi, biên nhận có mã QR. Anh Việt chốt 09/12/2026: link web (1A), khách gửi là
 máy lên đơn luôn (2B), link hạn 24 giờ không OTP (3A).
 
+v1139 (anh Việt 28/12/2026, thay 2B): bánh do Sales chọn sẵn trong chat, khách KHÔNG đổi giỏ, chỉ điền
+thông tin nhận bánh rồi bấm Gửi thông tin. Máy ghi vào bản nháp thẻ Tạo đơn, chưa lên đơn; khách chuyển
+sang link của đơn (/don-hang/<mã>) đang chờ xác nhận. Sales bấm Tạo đơn thì cùng link thành trang thanh toán.
+
 Link chỉ mang mã ngẫu nhiên (v1082: 8 ký tự, trước đó 43; link_ngan.py); máy chủ lưu mã băm sha256, không lưu link.
 """
 
@@ -35,9 +39,9 @@ TIEU_DE_TOI_DA = 80
 LOI_DAN_TOI_DA = 300
 
 MAC_DINH = {
-	"tieu_de": "Đặt bánh cùng The Vagabond",
-	"loi_dan": "Quý khách kiểm lại bánh, chọn địa chỉ và giờ nhận rồi bấm Gửi đơn. "
-		"Đơn đến chúng tôi ngay, trang sau có mã thanh toán.",
+	"tieu_de": "Thông tin nhận bánh",
+	"loi_dan": "Bánh đã được chọn theo trao đổi trong khung chat. Quý khách vui lòng điền thông tin nhận bánh "
+		"và bấm Gửi. The Vagabond xác nhận xong, đường dẫn này sẽ chuyển sang trang thanh toán.",
 	"han_gio": HAN_MAC_DINH,
 	"o": {"nguoi_nhan": "hien", "hoa_don": "hien", "ghi_chu": "hien"},
 }
@@ -48,6 +52,13 @@ LOI = {
 	"form_da_gui": "Đơn từ link này đã gửi tới chúng tôi. Quý khách cần đổi gì xin nhắn chúng tôi.",
 	"form_da_huy": "Link đặt bánh này đã được thay bằng link mới. Quý khách mở link mới nhất chúng tôi gửi.",
 	"form_dia_chi": "Địa chỉ đã chọn không còn trong sổ. Quý khách chọn lại hoặc gõ địa chỉ mới.",
+}
+
+# Chữ mặc định trước v1139 (khách tự gửi là lên đơn): cấu hình đã lưu nguyên chữ này thì đổi sang chữ mới.
+CHU_CU = {
+	"tieu_de": "Đặt bánh cùng The Vagabond",
+	"loi_dan": "Quý khách kiểm lại bánh, chọn địa chỉ và giờ nhận rồi bấm Gửi đơn. "
+		"Đơn đến chúng tôi ngay, trang sau có mã thanh toán.",
 }
 
 _MA = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
@@ -67,6 +78,9 @@ def doc_cau_hinh(chuoi):
 	ra["tieu_de"] = MAC_DINH["tieu_de"] if td is None or not str(td).strip() else str(td).strip()[:TIEU_DE_TOI_DA]
 	ld = x.get("loi_dan")
 	ra["loi_dan"] = MAC_DINH["loi_dan"] if ld is None else str(ld).strip()[:LOI_DAN_TOI_DA]
+	for k in ("tieu_de", "loi_dan"):
+		if ra[k] == CHU_CU[k]:
+			ra[k] = MAC_DINH[k]
 	han = x.get("han_gio")
 	try:
 		han = int(han) if han is not None else None
@@ -220,6 +234,7 @@ def goi_mo(cau_hinh, dien_san, so, het_han_chu):
 		"an": [m for m in MA_O if cau_hinh["o"].get(m) == "an"],
 		"ten": str(ds.get("ten") or "").strip(), "sdt": re.sub(r"\D", "", str(ds.get("sdt") or "")),
 		"mon": mon, "dia_chi": dia_chi_cong_khai(so), "het_han": het_han_chu,
+		"khoa_gio": 1 if ds.get("khoa_gio") else 0,
 	}
 
 
@@ -313,3 +328,50 @@ def vao_nhap(snap, cu, cua_hang_mac, don_web, them=None):
 def chu_han(han_gio):
 	"""Câu hạn link trong tin gửi khách: "24 giờ", "3 ngày"."""
 	return "3 ngày" if han_gio == 72 else "%d giờ" % han_gio
+
+
+def nhap_tu_form(cu, kh):
+	"""THUẦN (v1139): bản nháp thẻ Tạo đơn sau khi khách gửi thông tin qua form giỏ khoá.
+
+	cu: bản nháp Sales đang dở (giữ nguyên bánh, giá, phí giao, giảm, cửa hàng, Sales, cách trả).
+	kh: phần khách điền, máy chủ đã soát: ten, sdt, nguoi_nhan ({ho_ten, dien_thoai} hay None), tu_lay,
+	dia_chi, cua_hang_lay (mã cửa hàng khi tự lấy), lat, lng, ma_dia_chi, ngay_nhan ("2026-12-30T14:00"),
+	chiec ([{co, loi_chuc, thiep, loi_thiep}]), ghi_chu, hoa_don ({tax_code, name, address, email} hay None).
+	Bánh khách KHÔNG đổi được: bỏ qua mọi món trình duyệt gửi."""
+	p = dict(cu or {})
+	kh = kh or {}
+	ten, sdt = str(kh.get("ten") or "").strip(), re.sub(r"\D", "", str(kh.get("sdt") or ""))
+	if ten:
+		p["ten"] = ten
+	if sdt:
+		p["sdt"] = sdt
+	nn = kh.get("nguoi_nhan") if isinstance(kh.get("nguoi_nhan"), dict) else {}
+	ten_nn, sdt_nn = str(nn.get("ho_ten") or "").strip(), re.sub(r"\D", "", str(nn.get("dien_thoai") or ""))
+	p["nguoi_nhan_la_nguoi_dat"] = 0 if ten_nn or sdt_nn else 1
+	p["ten_nhan"], p["sdt_nhan"] = ten_nn, sdt_nn
+	tu_lay = bool(kh.get("tu_lay"))
+	p["tai_quay"] = 1 if tu_lay else 0
+	p["dia_chi"] = "" if tu_lay else str(kh.get("dia_chi") or "").strip()
+	if tu_lay and kh.get("cua_hang_lay"):
+		p["cua_hang"] = str(kh["cua_hang_lay"])
+	for k in ("lat", "lng", "ma_dia_chi"):
+		p.pop(k, None)
+	if not tu_lay and kh.get("ma_dia_chi"):
+		p["ma_dia_chi"] = str(kh["ma_dia_chi"])
+	if not tu_lay and kh.get("lat") is not None and kh.get("lng") is not None:
+		p["lat"], p["lng"] = kh["lat"], kh["lng"]
+	ngay = str(kh.get("ngay_nhan") or "")
+	p["ngay"], p["khung_gio"] = ngay[:10], _khung(ngay)
+	chiec = [c for c in kh.get("chiec") or [] if isinstance(c, dict)]
+	p["loi_chuc"] = " / ".join(str(c.get("loi_chuc") or "").strip() for c in chiec if c.get("co") and str(c.get("loi_chuc") or "").strip())
+	thiep = ["Thiệp: " + (str(c.get("loi_thiep") or "").strip() or "không ghi lời") for c in chiec if c.get("thiep") not in (None, "", "khong")]
+	dan = [x for x in [str(cu.get("ghi_chu") or "").strip() if cu else "", str(kh.get("ghi_chu") or "").strip()] + thiep if x]
+	p["ghi_chu"] = " / ".join(dict.fromkeys(dan))
+	hd = kh.get("hoa_don") if isinstance(kh.get("hoa_don"), dict) else None
+	if hd and str(hd.get("name") or "").strip():
+		p.update(vat=1, mst=re.sub(r"\D", "", str(hd.get("tax_code") or ""))[:14], ten_cty=str(hd.get("name") or "").strip(),
+			dia_chi_cty=str(hd.get("address") or "").strip(), email_hd=str(hd.get("email") or "").strip())
+	if not p.get("thanh_toan"):
+		p["thanh_toan"] = "chuyen_khoan"  # khách trả qua link của đơn sau khi Sales xác nhận
+	p["khach_da_gui"] = 1
+	return p

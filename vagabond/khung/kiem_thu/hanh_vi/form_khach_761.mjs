@@ -180,5 +180,45 @@ await ca('link ngắn tám ký tự (v1082, /dat-banh/<mã>): trang hỏi máy c
   dung('mở được form', f.ok && k.dangForm() && !f.loi);
 });
 
+await ca('v1139 form giỏ khoá: khách không đổi giỏ, gửi xong sang link của đơn /don-hang/<mã>, không sang biên nhận đơn web', async () => {
+  let k;
+  const gui = [];
+  const {mt} = moiTruong({'vagabond.form_khach.mo_form': () => Object.assign(MO(k), {khoa_gio: 1}),
+    'vagabond.don_hang.tao_don': th => { gui.push(JSON.parse(th.don)); return {ok: 1, form_cho: 1, duong_dan: '/don-hang/k7m2xq9p'}; }});
+  k = taoKho(mt);
+  await k.napForm('k7m2xq9p');
+  dung('giỏ khoá', k.gioKhoa());
+  k.S.CART[0].chiec.forEach(c => { c.co = false; }); chonNgay(k); k.S.CO.dongy = true;
+  const kq = await k.submitOrder();
+  la('sang link của đơn', [kq.buoc, kq.duong_dan], ['xong', '/don-hang/k7m2xq9p']);
+  la('gửi kèm mã form', gui[0].form, 'k7m2xq9p');
+  dung('link form khoá', k.S.FORM.khoa);
+  la('bấm lại thì mở lại đúng link của đơn', (await k.submitOrder()).duong_dan, '/don-hang/k7m2xq9p');
+  la('chỉ gửi một lần', gui.length, 1);
+});
+
+await ca('v1139 máy chủ trả đường lạ khi gửi form: không chuyển trang tới đó', async () => {
+  let k;
+  const {mt} = moiTruong({'vagabond.form_khach.mo_form': () => Object.assign(MO(k), {khoa_gio: 1}),
+    'vagabond.don_hang.tao_don': () => ({ok: 1, form_cho: 1, duong_dan: 'https://la.vi-du.test/x'})});
+  k = taoKho(mt);
+  await k.napForm('k7m2xq9p');
+  k.S.CART[0].chiec.forEach(c => { c.co = false; }); chonNgay(k); k.S.CO.dongy = true;
+  const kq = await k.submitOrder();
+  dung('không có đường để chuyển', !kq.duong_dan);
+});
+
+await ca('v1139 mở lại link form đã gửi thông tin: trang biết đường sang link của đơn; đường lạ thì bỏ qua', async () => {
+  const a = moiTruong({'vagabond.form_khach.mo_form': () => ({ok: 0, ly_do: 'form_da_gui', den: '/don-hang/k7m2xq9p'})});
+  const k = taoKho(a.mt);
+  await k.napForm('k7m2xq9p');
+  la('đường sang đơn', k.S.FORM_DEN, '/don-hang/k7m2xq9p');
+  dung('vẫn khoá gửi', k.S.FORM.khoa);
+  const b = moiTruong({'vagabond.form_khach.mo_form': () => ({ok: 0, ly_do: 'form_da_gui', den: 'https://la.vi-du.test/x'})});
+  const k2 = taoKho(b.mt);
+  await k2.napForm('k7m2xq9p');
+  la('đường lạ', k2.S.FORM_DEN, '');
+});
+
 console.log('form_khach_761: ' + dat + ' đạt, ' + hong + ' hỏng');
 if (hong) { console.log(loi.join('\n')); process.exit(1); }

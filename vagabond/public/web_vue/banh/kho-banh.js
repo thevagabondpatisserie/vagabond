@@ -72,7 +72,7 @@ export function taoKho(moiTruong) {
     dangGui: false, guiXong: false,
     /* v761: form đặt bánh Sales gửi khách từ Chat tư vấn khách (link /banh?f=<mã>). null là đơn web
        thường; {ma, dangTai} lúc nạp; {ma, loi} link hỏng, hết hạn; {ma, ok, tieu_de, loi_dan, an, het_han}. */
-    FORM: null,
+    FORM: null, FORM_DEN: '',
     PICKUPS: PICKUPS_GOC.slice(),
     cauHinh: null, mienPhiTu: 0, mienPhiKm: 0,
     /* v668 Gợi ý mua thêm ở giỏ đặt trước (goi_y_mua.goi_y_dat_truoc). */
@@ -1746,6 +1746,12 @@ export function taoKho(moiTruong) {
     S.guiXong = true;
     S.CART.splice(0); S.CO.nonce = ''; S.CO.uuMa = ''; S.CO.uu = null; S.CO.dungDiem = false; S.CO.gc = []; S.CO.gcGio = '';
     S.DC.dia = 0; S.DC.nia = 0;
+    /* v1139: form giỏ khoá chỉ gửi thông tin; khách sang link của đơn (Đang chờ xác nhận, rồi thanh toán). */
+    if (m.form_cho && m.duong_dan && /^\/don-hang\/[A-Za-z0-9_-]+$/.test(m.duong_dan)) {
+      S.FORM = {ma: S.FORM ? S.FORM.ma : '', loi: lyDo('form_da_gui'), khoa: true};
+      S.goi.gui = noi(dam(t('form_da_nhan', 'The Vagabond đã nhận thông tin.'), 'cyan'), thuong(' ' + t('form_dang_mo_don', 'Đang mở thông tin đơn hàng...')));
+      return {buoc: 'xong', duong_dan: m.duong_dan, don};
+    }
     if (m.duong_dan && /^\/banh\/xong\/[A-Za-z0-9_-]+$/.test(m.duong_dan)) {
       S.goi.gui = noi(dam(t('dat_banh_01d9e68a4', 'Chúng tôi đã nhận yêu cầu.'), 'cyan'), thuong(' ' + t('dat_banh_f977b08ed', 'Đang mở biên nhận...')));
       return {buoc: 'xong', duong_dan: m.duong_dan, don};
@@ -2095,6 +2101,8 @@ export function taoKho(moiTruong) {
     if (!m) { S.FORM = {ma, loi: t('form_chua_mo', 'Chưa mở được form lúc này. Quý khách tải lại trang sau ít phút.')}; return S.FORM; }
     /* Codex #697: link đã gửi đơn thì khoá gửi trên trang này (tránh đơn trùng); lỗi khác vẫn cho đặt
        như đơn web thường. */
+    /* v1139: khách đã gửi thông tin thì link form mở thẳng link của đơn (chờ xác nhận hay thanh toán). */
+    if (!m.ok && m.ly_do === 'form_da_gui' && /^\/don-hang\/[A-Za-z0-9_-]+$/.test(String(m.den || ''))) S.FORM_DEN = String(m.den);
     if (!m.ok) { S.FORM = {ma, loi: lyDo(m.ly_do) || String(m.chu || ''), khoa: m.ly_do === 'form_da_gui'}; return S.FORM; }
     const an = Array.isArray(m.an) ? m.an.filter(x => ['nguoi_nhan', 'hoa_don', 'ghi_chu'].includes(x)) : [];
     S.FORM = {ma, ok: true, khoa_gio: !!m.khoa_gio, tieu_de: String(m.tieu_de || ''), loi_dan: String(m.loi_dan || ''), an, het_han: String(m.het_han || ''), daVao: [], giam: []};

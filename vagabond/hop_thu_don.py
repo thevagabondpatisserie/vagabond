@@ -853,6 +853,10 @@ def luu_nhap(ht=None, ma=None, du_lieu=None, phien_ban=None):
 				p_may = {}
 			frappe.db.commit()
 			return {"ok": 0, "xung_dot": 1, "ma": d.name, "p": p_may, "phien_ban": _phien_ban(d.modified)}
+		# v1139: dấu khách đã gửi thông tin qua form do máy chủ ghi; màn cũ chưa biết ô này lưu đè cũng không mất.
+		if (_du_lieu(d) or {}).get("khach_da_gui") and not p.get("khach_da_gui"):
+			p["khach_da_gui"] = 1
+			luu = json.dumps(p, ensure_ascii=False)
 		# Nháp theo kênh của máy vừa lưu: Sales đổi kênh trả lời lúc đang soạn thì tin Xác nhận đơn ra đúng kênh đó.
 		d.update({"hoi_thoai": ht, "du_lieu": luu, "tong": tong, "sales": p["sales"] or None, "khach": h.khach or None})
 		d.save(ignore_permissions=True)

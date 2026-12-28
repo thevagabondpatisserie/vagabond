@@ -239,7 +239,7 @@
   function veHanh(d) {
     tat = !!k_(d).xong && !Number(k_(d).con_tra);
     var k = d.hanh, don = d.don || {}, mon = (don.mon || []).filter(function (m) { return Number(m.sl) > 0; });
-    var h = '<h1>Đơn hàng của Quý khách</h1><div class="don">Đơn <b>' + esc(d.ma_don) + '</b>' + (d.ten_khach ? ' · ' + esc(d.ten_khach) : '') + '</div>' + thanhBuoc(d) +
+    var h = '<h1>Đơn hàng của Quý khách</h1><div class="don">' + (d.ma_don ? 'Đơn <b>' + esc(d.ma_don) + '</b>' : '') + (d.ten_khach ? (d.ma_don ? ' · ' : '') + esc(d.ten_khach) : '') + '</div>' + thanhBuoc(d) +
       '<div class="lon">' + esc(k.tieu) + '</div>' + (k.cau ? '<div class="cau">' + esc(k.cau) + '</div>' : '');
     [k.the].forEach(function (t) {
       if (!t) return;
