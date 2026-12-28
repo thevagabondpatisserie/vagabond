@@ -10,6 +10,7 @@ import datetime
 import json
 
 import frappe
+from vagabond.quyen_vao import kiem_doc_o
 from frappe.utils import add_to_date, cint, get_datetime, now_datetime
 
 from vagabond import co_hoi_thuan as T
@@ -363,7 +364,7 @@ COT_MAN = ["name", "quy_tac", "nguon", "doi_tuong", "khach", "ten_khach", "sdt",
 @frappe.whitelist()
 def hom_nay(tt="", nguon="", khoang="7_ngay", tim=""):
 	"""Danh sách cơ hội cho màn Hôm nay, đếm theo trạng thái và nguồn trong khoảng ngày đã chọn."""
-	_kiem(XEM, "xem màn Hôm nay")
+	kiem_doc_o("HOMNAY", lambda: _kiem(XEM, 'xem màn Hôm nay'))
 	return _hom_nay(tt, nguon, khoang, tim)
 
 

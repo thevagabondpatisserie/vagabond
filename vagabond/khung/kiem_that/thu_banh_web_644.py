@@ -106,7 +106,7 @@ def _luong():
 	bw.luu(khoa, json.dumps([{"url": u3}, {"url": u1}, {"url": "/files/khong-thuoc-bo.png"}]), "Mô tả web.\nDòng hai.", "Vỏ - shell", bw.DANG_HIEN)
 	g = kb._anh_noi_dung_web(nhom())
 	la("khách thấy, ảnh bìa theo thứ tự đã lưu, ảnh lạ không lọt", [(x["ten"], x["anh"], x["anhs"]) for x in g], [(ten, u3, [u3, u1])])
-	la("mô tả và tầng của thẻ", (g[0]["mo_ta"], g[0]["tang"], g[0]["tu_web"]), ("Mô tả web. Dòng hai.", ["Vỏ - shell"], 1))
+	la("mô tả và tầng của thẻ", (g[0]["mo_ta"], g[0]["tang"], g[0]["tu_web"]), ("Mô tả web.\nDòng hai.", ["Vỏ - shell"], 1))
 	ds = bw.ds_bien_tap()
 	x = next(b for b in ds["banh"] if b["khoa"] == khoa)
 	la("thẻ Bánh của trình biên tập", (x["trang_thai"], [s["cm"] for s in x["sizes"]]), (bw.DANG_HIEN, [12, 16]))

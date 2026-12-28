@@ -1672,7 +1672,7 @@ Từ khoá: quyền bộ phận, đề xuất quyền, kiêm nhiệm, ngoại l�
 | Người được dùng Cài đặt nhân sự | Chi tiết Bộ phận và người phụ trách | [[Lưu đề xuất cho cấp này]] |
 | Người được dùng Cài đặt nhân sự | Nhân viên, chạm tên | [[Bộ phận kiêm nhiệm và ngoại lệ]] |
 
-Đây là bản xem trước, chưa ai bị đổi quyền.
+Đây là bản xem trước, chưa ai bị đổi quyền. Một số mục Khách hàng và Marketing đã hỗ trợ kiểm soát khi áp dụng; các mục còn lại ghi Chưa thu được.
 
 1. Mở [[Quyền theo bộ phận]], bấm [[Soạn đề xuất]] nếu chưa có bảng.
 2. Danh sách hiện người có thay đổi. Chọn [[Tất cả]] để xem cả người không đổi; tìm theo tên hoặc bộ phận. Chạm tên xem ô thêm, bớt theo phân hệ.

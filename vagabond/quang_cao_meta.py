@@ -682,7 +682,8 @@ def doanh_thu_web_theo_ngay(tu, den):
 @frappe.whitelist()
 def tong_quan(tu=None, den=None, tai_khoan=None, trang_thai=None):
 	"""Màn Chi phí quảng cáo Meta (Marketing): chi theo ngày cạnh doanh thu web."""
-	_kiem_xem()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("QCMETA", lambda: _kiem_xem())
 	den = getdate(den or (getdate(nowdate()) - timedelta(days=1)))
 	tu = getdate(tu or (den - timedelta(days=29)))
 	if tu > den:
@@ -731,7 +732,8 @@ def tong_quan(tu=None, den=None, tai_khoan=None, trang_thai=None):
 @frappe.whitelist()
 def chi_tiet_ngay(ngay, tai_khoan=None):
 	"""Các chiến dịch của một ngày."""
-	_kiem_xem()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("QCMETA", lambda: _kiem_xem())
 	f = {"ngay": getdate(ngay)}
 	if tai_khoan:
 		f["tai_khoan"] = tai_khoan

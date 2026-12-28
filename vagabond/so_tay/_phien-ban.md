@@ -12,8 +12,56 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1138
-- Không đổi thao tác: link form đặt bánh Sales gửi khách (dạng ngắn /dat-banh/...) mở được, trước đây trang báo "Link đặt bánh này không đúng".
+## v1145
+- Chat tư vấn khách: gửi form đặt bánh để khách tự điền
+
+## v1137
+- Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
+- Đơn hàng: tìm đơn bằng mã khách đọc
+- Đơn hàng: sáu ô số nghĩa là gì
+Mới: Đơn khách hẹn tự lấy vào ô Cần phân công, gắn điểm lấy ở bước phân công rồi mới sang ô Khách tự lấy. | Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
+Mới: Khách đổi giữa tự lấy và giao tận nơi thì hệ thống tính sẵn tiền thu thêm hoặc trả lại, và nhắc tới khi có phiếu trả lại. | Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
+Mới: Đơn nào cũng hiện mã khách biết (mã web DW, số Pancake, phiếu tặng). Ô tìm nhận mọi mã, kể cả đơn cũ ngoài khoảng ngày đang xem. | Đơn hàng: tìm đơn bằng mã khách đọc
+Sửa: Nút Phân công giao hàng không còn đè lên chữ ở điện thoại. Tên bánh và ảnh bánh đứng trước phụ thu, dĩa, nĩa. | Đơn hàng: sáu ô số nghĩa là gì
+Sửa: Đơn chưa xác nhận lập hôm trước, hôm sau đổi món, đổi ngày hay đổi tự lấy thì phiếu đặt trong ERP nhận số mới, không còn báo ERP chưa nhận đơn. | Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
+Việc Sales / Quầy: Khách gọi về đơn thì hỏi mã đơn khách đang có, gõ thẳng vào ô tìm của màn Đơn hàng. | Đơn hàng: tìm đơn bằng mã khách đọc
+Việc Sales / Quầy: Mỗi sáng mở ô Cần phân công, đơn hẹn tự lấy bấm Phân công giao hàng rồi chọn điểm lấy. | Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
+Việc Kế toán / Thu mua: Duyệt phiếu Chuyển lại tiền dư khi khách đổi sang tự lấy mà đã trả phí giao. | Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy
+
+## v1136
+- Thẻ Bánh: thẻ vị bánh có hình cho hộp theo mùa
+- Miễn phí giao theo số hộp của mùa
+Mới: Trang hộp Tết hiện đủ ảnh, khách vuốt để xem, sáu vị bánh có hình. Marketing sửa chữ và hình của từng vị ở Biên tập web. | Thẻ Bánh: thẻ vị bánh có hình cho hộp theo mùa
+Mới: Hộp Tết Eau de Mùi miễn phí giao từ 5 hộp trong bán kính 7 km. Bánh khác giữ mức 1.000.000 đ, tiền hộp không cộng vào mức này. | Miễn phí giao theo số hộp của mùa
+Việc Marketing: Mở Biên tập web, thẻ Bánh, chọn hộp Tết, xem lại sáu thẻ vị và chỗ xuống dòng của ô Mô tả. | Thẻ Bánh: thẻ vị bánh có hình cho hộp theo mùa
+Việc Sales / Quầy: Đơn web từ 5 hộp Tết có dòng MIỄN PHÍ GIAO trong ghi chú thì không thu phí giao của khách. | Miễn phí giao theo số hộp của mùa
+
+## v1135
+- Máy tự ghi sản xuất bánh mỗi đêm
+- Dữ liệu hao hụt: tin thứ Hai và báo cáo đủ danh sách
+Mới: Mỗi đêm hệ thống tự ghi lệnh sản xuất cho bánh đã bán, trừ nguyên liệu theo công thức và trừ kho cho hoá đơn. Chỉ chạy từ ngày Giám đốc đặt trong Cài đặt. | Máy tự ghi sản xuất bánh mỗi đêm
+Sửa: Tin Dữ liệu hao hụt thôi nhắc món nước đã trừ nguyên liệu theo công thức. | Dữ liệu hao hụt: tin thứ Hai và báo cáo đủ danh sách
+Việc Bếp: Khi đã bật, bếp không phải bấm Hoàn tất cho bánh bán lẻ. Thấy tồn bánh hay nguyên liệu lệch thì báo kế toán giá thành. | Máy tự ghi sản xuất bánh mỗi đêm
+Việc Kế toán: Thứ Hai mở Dữ liệu hao hụt, xử lý các dòng "Máy chưa ghi đủ sản xuất". | Dữ liệu hao hụt: tin thứ Hai và báo cáo đủ danh sách
+
+## v1134
+- Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
+- Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô
+Mới: Giám đốc mở từng hồ sơ thanh toán thấy ngay kết quả rà Nên duyệt, Cần xem hoặc Chưa nên duyệt kèm lý do. | Rà hồ sơ chờ duyệt: duyệt một lần các hồ sơ không có bất thường
+Sửa: Hoá đơn đồ ăn, sửa chữa, in ấn, dịch vụ không còn bị nhắc thiếu phiếu nhập trong Lô chi. | Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô
+
+## v1133
+- Không đổi thao tác: kế hoạch sản xuất nửa đêm không còn hỏng cả phiếu khi phiếu yêu cầu cũ mang mã sỉ đã gộp (tự đổi sang mã bánh lẻ) hay mã đã ngừng (bỏ riêng dòng đó, ghi chú trên phiếu kế hoạch).
+
+## v1132
+- Đơn hôm trước máy tự ghi sổ
+- Vì sao đơn còn treo, chưa ghi sổ được
+Mới: Đơn của Sales nhận đủ tiền sau nửa đêm được máy tự chuyển sang ngày mới, ghi sổ và xuất hoá đơn. | Đơn hôm trước máy tự ghi sổ
+Việc Kế toán: Không phải kéo tay đơn "Đã đủ điều kiện" nữa. Riêng đơn bán năm 2026 còn nháp khi sang 2027 thì máy để lại, Kế toán xem thuế suất rồi xử. | Đơn hôm trước máy tự ghi sổ
+
+## v1131
+
+- Không đổi thao tác: chuẩn bị cửa đọc Khách hàng và Marketing. Chưa ai đổi quyền, bảng vẫn là đề xuất.
 
 ## v1130
 - Quyền theo bộ phận: soạn đề xuất và xem trước

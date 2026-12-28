@@ -52,7 +52,7 @@ var SDD_TEN_MAN = { HTK: 'Chat tư vấn khách', VD: 'Vận đơn' };
 """
 
 MAN = ["sddLyDoKhoa", "sddTachHd", "sddNgayThuong", "sddBanSua", "sddKhoi", "sddONhap", "sddChipChon", "sddHangChip", "sddNhanNho",
-	"sddDongXem", "sddGioGon", "sddLien", "sddMa", "sddHangMa", "sddDauCt", "sddMonDong", "sddChanCt", "sddRieng", "sddThieuDiem", "sddThieuDiaChi", "sddXemChi", "sddConXem", "sddXem", "sddFormSua", "sddMoSuaChat", "sddLuuSua",
+	"sddDongXem", "sddGioGon", "sddLien", "sddMa", "sddChipMa", "sddHangMa", "sddDauCt", "sddMonDong", "sddChanCt", "sddRieng", "sddThieuDiem", "sddThieuDiaChi", "sddXemChi", "sddConXem", "sddXem", "sddFormSua", "sddMoSuaChat", "sddLuuSua",
 	"sddCoDoi", "sddRoiForm"]
 
 

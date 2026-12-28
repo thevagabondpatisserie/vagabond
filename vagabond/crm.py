@@ -972,7 +972,8 @@ def so_dong_y(kenh="", trang_thai="", so_dong=100, tim="", bat_dau=0, noi_ghi=""
 	tim: tên, mã khách hoặc một phần số điện thoại; bat_dau: lấy tiếp từ dòng
 	thứ mấy (nút Xem thêm). con_nua = 1 khi còn dòng cũ hơn.
 	"""
-	_kiem(CRM_XEM, "xem sổ đồng ý nhận tin")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CRMDY", lambda: _kiem(CRM_XEM, 'xem sổ đồng ý nhận tin'))
 	tong = {}
 	for k in KENH:
 		cot = COT_DONG_Y[k]
@@ -1034,6 +1035,10 @@ def ho_so_crm(khach=None, lh_bat_dau=0):
 	cắt N dòng thì phải lấy tiếp được).
 	"""
 	_kiem(CRM_XEM, "dùng phân hệ Khách hàng")
+	return _doc_ho_so_crm(khach, lh_bat_dau)
+
+
+def _doc_ho_so_crm(khach=None, lh_bat_dau=0):
 	khach = (khach or "").strip()
 	if not khach or not frappe.db.exists("Customer", khach):
 		frappe.throw("Không có khách hàng %s." % (khach or "(trống)"))
@@ -1131,7 +1136,12 @@ def ghi_lien_he(khach=None, kenh="Gọi điện", ket_qua="", ghi_chu="", chien_
 @frappe.whitelist()
 def nhom_khach():
 	"""Số khách từng nhóm, kèm số đã đồng ý từng kênh, và bộ lọc đã lưu."""
-	_kiem(CRM_XEM, "xem nhóm khách")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CRMNHOM", lambda: _kiem(CRM_XEM, 'xem nhóm khách'))
+	return _doc_nhom_khach()
+
+
+def _doc_nhom_khach():
 	rows = frappe.db.sql(
 		"""
 		select h.nhom, count(*) n,
@@ -1178,7 +1188,8 @@ def ds_khach_loc(loc=None, so_dong=50, tim=""):
 	tim: tên, mã khách hoặc một phần số điện thoại, tìm trong số khách khớp
 	bộ lọc (Codex PR #505 vòng 5: ô tìm ở đầu mọi danh sách).
 	"""
-	_kiem(CRM_XEM, "xem nhóm khách")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CRMNHOM", lambda: _kiem(CRM_XEM, 'xem nhóm khách'))
 	loc = loc_sach(loc)
 	where, ts = dieu_kien_loc(loc, nowdate())
 	c_tim, ts_tim = dk_tim_khach(tim, "h.name")
@@ -1286,7 +1297,12 @@ def ds_chien_dich(trang_thai="", tim="", da_chot=0, bat_dau=0, so_dong=50):
 	dem: số chiến dịch theo trạng thái (đã theo chữ tìm), để chip có đếm;
 	con_nua = 1 khi còn chiến dịch cũ hơn, bat_dau để nút Xem thêm lấy tiếp.
 	"""
-	_kiem(CRM_XEM, "xem chiến dịch")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CRMCD", lambda: _kiem(CRM_XEM, 'xem chiến dịch'))
+	return _ds_chien_dich(trang_thai=trang_thai, tim=tim, da_chot=da_chot, bat_dau=bat_dau, so_dong=so_dong)
+
+
+def _ds_chien_dich(trang_thai='', tim='', da_chot=0, bat_dau=0, so_dong=50):
 	so_dong = max(1, min(200, cint(so_dong) or 50))
 	bat_dau = max(0, cint(bat_dau))
 	w_dem, ts_dem = dk_ds_chien_dich("", tim, da_chot)
@@ -1318,7 +1334,12 @@ def ds_chien_dich(trang_thai="", tim="", da_chot=0, bat_dau=0, so_dong=50):
 @frappe.whitelist()
 def doc_chien_dich(name=None):
 	"""Một chiến dịch kèm khung "Ai sẽ được liên hệ"."""
-	_kiem(CRM_XEM, "xem chiến dịch")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CRMCD", lambda: _kiem(CRM_XEM, 'xem chiến dịch'))
+	return _doc_chien_dich(name)
+
+
+def _doc_chien_dich(name=None):
 	doc = _cd(name)
 	d = _cd_dict(doc)
 	d["dong_chay"] = xem_truoc_dict(d) if doc.trang_thai == "Nháp" else {
@@ -1361,6 +1382,15 @@ def xem_truoc_dict(d):
 		""" % (dy, dy, DT_HO_SO, where), ts, as_dict=True)
 	r = (r or [{}])[0] or {}
 	return dong_chay(r.get("tong"), r.get("chua"), r.get("kqc"), d.get("ty_le_doi_chung"), len(d.get("sales") or []))
+
+
+def _tra_chien_dich_sau_ghi(name):
+	# Cửa thao tác đã kiểm trước ghi. Không để cửa đọc thu hồi làm hỏng
+	# kết quả ghi hợp lệ; inactive vẫn đi chính đường trả cũ, kể cả lỗi cũ.
+	from vagabond.quyen_vao import doc_chinh_sach_hieu_luc
+	if doc_chinh_sach_hieu_luc() is None:
+		return doc_chien_dich(name)
+	return _doc_chien_dich(name)
 
 
 @frappe.whitelist()
@@ -1423,7 +1453,7 @@ def luu_chien_dich(dat=None):
 		# Mã dùng một lần: mỗi khách một mã, phát lúc chốt danh sách (v617).
 		doc.ma_uu_dai = "" if km.get("cach_ma") == "Ma dung mot lan" else (km.get("ma_co_dinh") or "")
 	_luu_cd(doc)
-	return doc_chien_dich(doc.name)
+	return _tra_chien_dich_sau_ghi(doc.name)
 
 
 @frappe.whitelist()
@@ -1444,7 +1474,7 @@ def duyet_kich_ban(name=None):
 	doc.duyet_boi = frappe.session.user
 	doc.duyet_luc = now_datetime()
 	_luu_cd(doc)
-	return doc_chien_dich(doc.name)
+	return _tra_chien_dich_sau_ghi(doc.name)
 
 
 @frappe.whitelist()
@@ -1499,7 +1529,7 @@ def chot_chien_dich(name=None):
 	doc.so_nhan = len(nhan)
 	doc.so_doi_chung = len(dc)
 	_luu_cd(doc)
-	return doc_chien_dich(doc.name)
+	return _tra_chien_dich_sau_ghi(doc.name)
 
 
 def _phat_ma_rieng(doc, nhan, du, luc):
@@ -1567,6 +1597,8 @@ def ket_thuc_chien_dich(name=None):
 @frappe.whitelist()
 def ds_sales():
 	"""Người dùng đang bật có vai Sales, để chọn người nhận danh sách gọi."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CRMCD", lambda: None)  # bộ chọn để LẬP: được vào mục chưa đủ, vẫn cần quyền lập
 	_kiem(CRM_LAP, "lập chiến dịch")
 	ds = frappe.db.sql(
 		"""
@@ -1584,6 +1616,8 @@ def ds_sales():
 def ds_ctkm_ma():
 	"""Chương trình khuyến mãi đang bật có mã: mã cố định (cả chiến dịch chung
 	một mã) hoặc mã dùng một lần (v617: mỗi khách một mã, phát lúc chốt)."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CRMCD", lambda: None)  # bộ chọn để LẬP: được vào mục chưa đủ, vẫn cần quyền lập
 	_kiem(CRM_LAP, "lập chiến dịch")
 	ds = frappe.get_all("Vagabond CTKM", filters={"bat": 1, "cach_ma": ["in", ["Ma co dinh", "Ma dung mot lan"]]},
 		fields=["name", "ten", "ma_co_dinh", "den_ngay", "cach_ma"], order_by="modified desc", limit_page_length=200)
@@ -1602,6 +1636,9 @@ def ds_ctkm_ma():
 @frappe.whitelist()
 def tong_quan():
 	"""Số khách mình còn phải gọi, cho số đỏ trên ô Khách hàng."""
+	from vagabond.quyen_vao import duoc_vao
+	if not duoc_vao('CRMGOI'):
+		return {'viec_toi': 0}
 	if not _co(CRM_XEM):
 		return {"viec_toi": 0}
 	r = frappe.db.sql(
@@ -1615,7 +1652,8 @@ def tong_quan():
 @frappe.whitelist()
 def ds_goi_cua_toi(chien_dich=None):
 	"""Khách được chia cho người đang đăng nhập, trong các chiến dịch đang chạy."""
-	_kiem(CRM_XEM, "xem danh sách gọi")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CRMGOI", lambda: _kiem(CRM_XEM, 'xem danh sách gọi'))
 	dk = "k.sales = %s and k.nhanh = 'Nhận' and d.trang_thai = 'Đang chạy'"
 	ts = [frappe.session.user]
 	if chien_dich:
@@ -1680,7 +1718,8 @@ def ghi_ket_qua(name=None, ket_qua=None, ghi_chu=""):
 @frappe.whitelist()
 def hieu_qua_chien_dich(name=None):
 	"""Doanh thu nhóm được liên hệ so với nhóm đối chứng, 14 ngày từ lúc chốt."""
-	_kiem(CRM_XEM, "xem hiệu quả chiến dịch")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CRMHQ", lambda: _kiem(CRM_XEM, 'xem hiệu quả chiến dịch'))
 	doc = _cd(name)
 	if not doc.ngay_chot:
 		frappe.throw("Chiến dịch chưa chốt danh sách nên chưa có gì để đo.")
@@ -1810,3 +1849,62 @@ def tinh_nhom_lan_dau():
 	"""Gọi từ patch lúc deploy: xếp hàng lượt tính đầu tiên, khỏi chờ tới 02:30."""
 	frappe.enqueue("vagabond.crm.tinh_nhom_dem", queue="long", timeout=3000, job_id="crm_tinh_nhom_lan_dau",
 		deduplicate=True)
+
+
+@frappe.whitelist()
+def bo_loc_cho_chien_dich():
+	from vagabond.quyen_vao import kiem_doc_o, doc_chinh_sach_hieu_luc
+	kiem_doc_o('CRMCD', lambda: _kiem(CRM_XEM, 'xem nhóm khách'))
+	if doc_chinh_sach_hieu_luc() is None:
+		return _doc_nhom_khach()
+	return {'bo_loc': _ds_bo_loc(), 'nhom': [{'nhom': n} for n in NHOM]}
+
+
+@frappe.whitelist()
+def ds_chien_dich_hieu_qua(trang_thai='', tim='', bat_dau=0, so_dong=50):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('CRMHQ', lambda: _kiem(CRM_XEM, 'xem chiến dịch'))
+	return _ds_chien_dich(trang_thai, tim, 1, bat_dau, so_dong)
+
+
+def _khach_dong(dt, dong):
+	r = frappe.db.get_value(dt, dong, '*', as_dict=True) if dong else None
+	if not r:
+		frappe.throw('Không còn dòng này.', frappe.PermissionError)
+	return r
+
+
+@frappe.whitelist()
+def ho_so_goi(dong=None, lh_bat_dau=0):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('CRMGOI', lambda: _kiem(CRM_XEM, 'dùng phân hệ Khách hàng'))
+	r = _khach_dong(DT_CD_KHACH, dong)
+	if r.sales != frappe.session.user or r.nhanh != 'Nhận' or frappe.db.get_value(DT_CD, r.chien_dich, 'trang_thai') != 'Đang chạy':
+		frappe.throw('Bạn chưa được vào mục này.', frappe.PermissionError)
+	return _doc_ho_so_crm(r.khach, lh_bat_dau)
+
+
+@frappe.whitelist()
+def ho_so_nhom(khach=None, loc=None, lh_bat_dau=0):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('CRMNHOM', lambda: _kiem(CRM_XEM, 'dùng phân hệ Khách hàng'))
+	where, ts = dieu_kien_loc(loc_sach(loc), nowdate())
+	if not frappe.db.sql('select h.name from `tab%s` h join `tabCustomer` c on c.name=h.name where (%s) and h.name=%%s limit 1' % (DT_HO_SO, where), tuple(ts) + (khach,)):
+		frappe.throw('Bạn chưa được vào mục này.', frappe.PermissionError)
+	return _doc_ho_so_crm(khach, lh_bat_dau)
+
+
+@frappe.whitelist()
+def ho_so_dong_y(dong=None, lh_bat_dau=0):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('CRMDY', lambda: _kiem(CRM_XEM, 'dùng phân hệ Khách hàng'))
+	r = _khach_dong(DT_NHAT_KY, dong)
+	return _doc_ho_so_crm(r.khach, lh_bat_dau)
+
+
+@frappe.whitelist()
+def ho_so_tin(dong=None, lh_bat_dau=0):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('CRMZL', lambda: _kiem(CRM_XEM, 'dùng phân hệ Khách hàng'))
+	r = _khach_dong('Vagabond Tin Zalo Khach', dong)
+	return _doc_ho_so_crm(r.khach, lh_bat_dau)

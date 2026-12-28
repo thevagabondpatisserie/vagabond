@@ -409,7 +409,8 @@ def _trang_thai_goi_y(ma_list):
 @frappe.whitelist()
 def tong_hop(so_ngay=14, tai_khoan=None, tu=None, den=None):
 	"""Ba thẻ Chiến dịch, Khung giờ, Gợi ý của màn Quảng cáo Meta, một lần đọc."""
-	Q._kiem_xem()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("QCMETA", lambda: Q._kiem_xem())
 	tu, den = _khoang(so_ngay, tu, den)
 	tks = _tai_khoan(tai_khoan)
 	gio, cds, loi, luc = _gom(tks, tu, den)

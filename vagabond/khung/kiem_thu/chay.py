@@ -206,7 +206,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_gia_von_tam,
 	thu_chuoi_tung_don_602,
 	thu_tin_zalo_604,
-	thu_gom_tin_zalo_817, thu_ban_va_dang_ky_820, thu_mua_ngung_822, thu_hop_tet_1043, thu_qua_don_dau_1043,
+	thu_gom_tin_zalo_817, thu_ban_va_dang_ky_820, thu_mua_ngung_822, thu_hop_tet_1043, thu_qua_don_dau_1043, thu_hop_tet_vi_phi_1135,
 	thu_ahamove_url_608,
 	thu_doi_soat_ck_610,
 	thu_ten_mien_605,
@@ -325,6 +325,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_si_ngung_ban_899,
 	thu_gop_ma_si_1083,
 	thu_them_quan_si_1099,
+	thu_ma_ngung_ke_hoach_1133,
 	thu_banh_si_thu_769,
 	thu_si_lich_770,
 	thu_si_ngay_lam_786,
@@ -480,6 +481,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tim_mon_1014,
 	# v1015 bao bì trong công thức thành phẩm trừ ở kho nhận bánh (anh Việt 24/12/2026).
 	thu_bao_bi_sx_1015,
+	# v1134 máy tự ghi sản xuất bánh mỗi đêm (anh Việt 28/12/2026).
+	thu_may_ghi_sx_1134,
 	# v1020 thuế 8% hay 10% và ký hiệu hoá đơn theo ngày (chị Dung 24/12/2026).
 	thu_thue_ky_hieu_1020,
 	# v1054 thuế đơn mua, phiếu nhập, Gom yêu cầu mua theo ngày (anh Việt 25/12/2026).
@@ -840,6 +843,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_mot_link_1085,
 	thu_the_so_don_1085,
 	thu_diem_don_1117,
+	thu_khach_tu_lay_1134,
 	thu_trich_tin_1085,
 	thu_tep_khach_1087,
 	thu_ten_ham_that_1105,
@@ -856,6 +860,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tach_marketing_1101,
 	thu_phan_quyen_a_1113,
 	thu_quyen_bo_phan_1128,
+	thu_quyen_vao_b2a,
 	# v1096 web nhận bánh ổ đặt trước tới 31/01, có trần mỗi ngày (anh Việt chọn 27/12/2026).
 	thu_dat_xa_web_1096,
 	# v1100 menu đặt trước theo tháng, máy soạn, quản lý duyệt (anh Việt chọn 27/12/2026).
@@ -870,6 +875,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_danh_gia_google_1124,
 	# v1128 nối tiền chuyển khoản không mang mã vào đơn ERP (anh Việt 27/12/2026).
 	thu_noi_tien_don_1124,
+	# v1132 máy tự ghi sổ đơn Sales hôm trước đã đủ điều kiện (anh Việt chọn 28/12/2026).
+	thu_don_hom_truoc_1132,
 )
 
 

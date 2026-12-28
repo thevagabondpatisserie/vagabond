@@ -236,6 +236,8 @@ def seo_banh(mien="order.thevagabondpatisserie.com", duong="/"):
         if m:
             tieu_de, mo_ta, anh, url = gm.tieu_de_trang(m), gm.mo_ta_trang(m), m.get('anh') or anh, gm.duong_cua(m, goc)
             h1 = m.get('ten') or h1
+            # 28/12/2026: trang một bánh theo mùa có dữ liệu Product như trang /mon.
+            them_ld.append(gm.product_ld(m, goc))
             # v728 (anh Việt 07/12/2026, Semrush báo trùng title với trang /mon của cùng bánh): trang
             # /in-season/<bánh> mang title "Đặt <tên bánh> <tên mùa>" và mô tả mở bằng câu đó; canonical
             # vẫn về /mon. Câu mẫu Marketing sửa ở Biên tập web (nhóm Google).

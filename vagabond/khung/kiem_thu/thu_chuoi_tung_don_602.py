@@ -427,7 +427,7 @@ def _vet():
 
 @ca("v602 mã nguồn: không đường ghi sổ tự động nào còn gọi _ghi_so_mot_don trong vòng lặp")
 def _mot_nguon():
-	for ten in ("tu_ghi_so_cuoi_ngay", "xuat_rai_trong_ngay", "keo_va_ghi_so"):
+	for ten in ("tu_ghi_so_cuoi_ngay", "xuat_rai_trong_ngay", "_keo_va_xep"):
 		than = _than(ten)
 		dung(ten + " không tự ghi sổ", "_ghi_so_mot_don(" not in than and ".submit()" not in than)
 		dung(ten + " đi qua _xep_ghi_so", "_xep_ghi_so(" in than)
@@ -610,12 +610,13 @@ def _keo():
 		hddt_cho_xuat=NS(xuat_ngay_cu_truoc=lambda: True),
 		_doi_ngay_ban_nhap=lambda s, ngay, ly_do, cach: da_doi.append((s.name, ngay)),
 		_xep_ghi_so=lambda ds, ngay, cho_xuat=True, nguon="": xep.append((list(ds), ngay, nguon)) or len(ds))
+	g["_keo_va_xep"] = nap("_keo_va_xep", g)
 	# HDB-TT là đơn Sales tạm tính gọi đích danh (Codex #488 vòng 3 P2): không kéo, không xếp.
 	kq = nap("keo_va_ghi_so", g)(ds='["HDB-1","Q-1","HDB-TT"]', chay_thu=0)
 	la("đổi ngày qua cửa chung", da_doi, [("HDB-1", "2026-10-18"), ("Q-1", "2026-10-18")])
 	la("xếp ghi sổ đủ hai", xep, [(["HDB-1", "Q-1"], "2026-10-18", "keo")])
 	la("đếm", (kq["keo"], kq["da_xep"], kq["loi"]), (2, 2, []))
-	dung("không tự ghi sổ trong yêu cầu web", "si.submit()" not in _than("keo_va_ghi_so"))
+	dung("không tự ghi sổ trong yêu cầu web", "si.submit()" not in _than("keo_va_ghi_so") + _than("_keo_va_xep"))
 
 
 # ------------------------------------------------------------- báo động

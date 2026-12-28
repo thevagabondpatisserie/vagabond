@@ -145,7 +145,7 @@ Một số ký tự (trái cây, hoa, lá cờ) chỉ xuất hiện trong tên m
 | 🕓 | clock-4 |
 | ← | arrow-left |
 | ⬆ | arrow-up |
-| 👔 | shirt |
+| 👔 | badge-check |
 | 📗 | book |
 | 🍽 | utensils |
 | 🌕 | moon |

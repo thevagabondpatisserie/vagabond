@@ -348,6 +348,8 @@ def _quyen_trang_chu(vai):
 		# None ở đây là lỗi đọc chấm công; nhân viên chưa có hồ sơ vẫn nhận dict.
 		# Không để lỗi một phần giả làm danh sách quyền thành công rồi mất Chấm công.
 		'loi': kq['cham_cong'] is None}
+	from vagabond.quyen_vao import ghep_boot
+	ghep_boot(kq)
 	return kq
 
 

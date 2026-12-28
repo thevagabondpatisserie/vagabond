@@ -22,7 +22,8 @@ main,header,footer,.sheet,.co{position:relative;z-index:2}
 /* ===== NHOM IN SEASON =====
    Hang mua vu (Trung thu, Tet) KHONG co bo the rieng nua. Tu 22/08/2026 no
    dung lai dung bo .card .ph .c-name .c-price .c-sizes .c-go cua the banh
-   hom nay, chi doi mau nhan sang ho phach #DB7E2A.
+   hom nay. 28/12/2026 (anh Viet): chu mau cam tren nen den kho doc, moi CHU
+   doi sang xanh Robin var(--cyan); mau cam chi con o nen nut va nen nhan.
 
    Vi sao doi: bo the rieng .mua-* truoc day sai ba cho cung mot luc, va ca
    ba deu do khong dung lai the co san (anh Viet bao 22/08/2026).
@@ -32,9 +33,7 @@ main,header,footer,.sheet,.co{position:relative;z-index:2}
      - Anh bi keo meo: khung 4:3 trong khi anh san pham cua tiem la anh doc
        va the ben kia dung khung 3:4.
      - Khong bam xem chi tiet duoc: the chi co nut Them vao gio. */
-.tab.mua{color:var(--amber-2)}
-.tab.mua.on{color:var(--amber)}
-.tab.mua.on::after{background:var(--amber);box-shadow:0 0 16px rgba(219,126,42,.7)}
+.tab.mua,.tab.mua.on{color:var(--cyan)}
 /* Bon tab thi man dien thoai khong du cho: cho thanh tab cuon ngang, moi tab
    rong theo chu cua no, khong bop chu xuong hai dong (anh Viet 03/09/2026). */
 .tabs{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -49,19 +48,19 @@ main,header,footer,.sheet,.co{position:relative;z-index:2}
 .store-note{font-family:var(--sans);font-size:13px;color:var(--fog-2);line-height:1.7;padding:14px 0 4px}
 .store-empty{padding:26px 0 10px;color:var(--fog-2);font-family:var(--sans);font-size:13px;line-height:1.7}
 .mua-hd{padding:4px 0 18px}
-.mua-hd .num{color:var(--amber)}
-.mua-han{font-family:var(--sans);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--amber-2);margin-top:10px}
+.mua-hd .num{color:var(--cyan)}
+.mua-han{font-family:var(--sans);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);margin-top:10px}
 /* Chi la lop son ho phach de len the chuan, khong dung lai hinh khoi. */
-.card.mua:hover .c-name{color:var(--amber)}
+.card.mua:hover .c-name{color:var(--cyan)}
 .card.mua .tagline{color:#140b03;background:var(--amber)}
-.card.mua .sz.has{border-color:rgba(219,126,42,.55);color:var(--amber)}
-.card.mua .c-go{color:var(--amber)}
+.card.mua .sz.has{border-color:var(--cyan-dim);color:var(--cyan)}
+.card.mua .c-go{color:var(--cyan)}
 .card.mua .ruot{font-size:13px;color:var(--fog-2);margin-top:6px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card.mua.het .ph img{filter:grayscale(1) brightness(.55)}
 /* Bang chi tiet cua hang mua vu: dung lai khung .sheet, doi mau nhan. */
-.sheet.mua .s-head h2{color:var(--amber)}
-.sheet.mua .avail{color:var(--amber);border-color:rgba(219,126,42,.45)}
-.sheet.mua .sec .n{color:var(--amber)}
+.sheet.mua .s-head h2{color:var(--cyan)}
+.sheet.mua .avail{color:var(--cyan);border-color:var(--cyan-dim)}
+.sheet.mua .sec .n{color:var(--cyan)}
 .sheet.mua .btn{background:var(--amber);color:#140b03}
 .sheet.mua .btn:hover{background:#E8913F}
 .sheet.mua .btn[disabled]{background:transparent;border:1px solid var(--line);color:var(--fog-2);cursor:not-allowed}
@@ -174,10 +173,12 @@ body{padding-top:0!important}
 .th{flex:0 0 auto;width:78px;height:78px;border:1px solid var(--line);overflow:hidden;background:var(--bg-2);position:relative}
 .th img{width:100%;height:100%;object-fit:cover}
 .th.on{border-color:var(--cyan)}
+/* 28/12/2026: vuot ngang tren anh lon de doi anh, vuot doc van cuon trang. */
+.hero-img.vuot{touch-action:pan-y}
 
 .th .lbl{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--fog-2);padding:5px;line-height:1.4}
 .avail{margin-top:16px;display:inline-flex;align-items:center;gap:9px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);border:1px solid var(--cyan-dim);padding:7px 13px}
-.desc{margin-top:20px;font-size:15px;line-height:1.8;color:var(--fog);max-width:62ch}
+.desc{white-space:pre-line;margin-top:20px;font-size:15px;line-height:1.8;color:var(--fog);max-width:62ch}
 .layers{margin-top:16px;border-top:1px solid var(--line-2)}
 .layer{padding:15px 0;border-bottom:1px solid var(--line-2);display:flex;gap:16px}
 .layer .i{font-size:13px;letter-spacing:.1em;color:var(--cyan);padding-top:4px;min-width:24px}
@@ -1228,7 +1229,7 @@ html body .ph-rong{margin:0;padding:14px 16px;font-size:14px;line-height:1.45}
    tab và trong sheet chi tiết; ô chữ thay ảnh khi Marketing chưa tải ảnh hộp, túi, thiệp;
    thẻ thiệp miễn phí của từng chiếc bánh mùa vụ. Chữ không dưới 13 px. */
 .mua-luat{font-family:var(--sans);font-size:13px;line-height:1.5;color:var(--fog);margin-top:8px;text-wrap:pretty}
-.fine.mua-luat-ct{color:var(--amber)}
+.fine.mua-luat-ct{color:var(--cyan)}
 .mua-luat.mua-ngung{margin-top:4px}
 .acc .acc-chu{flex:0 0 62px;width:62px;height:62px;display:grid;place-items:center;text-align:center;padding:4px;border:1px dashed var(--line);border-radius:8px;font-size:13px;line-height:1.2;color:var(--fog-2);overflow:hidden;overflow-wrap:anywhere}
 .mua-sot{margin-top:14px}
@@ -1315,3 +1316,16 @@ a.tbt-nut:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.tbt-nut::after,.tbt-sao{animation:none!important}.tbt-nut::after{display:none}.tbt-sao{opacity:.5}}
 @media (max-width:360px){.tbt-the.co-anh{grid-template-columns:104px 1fr}.tbt-anh{width:104px;height:104px}.tbt-tieu-de{font-size:26px}}
 @media (min-width:900px){.tbt-the.co-anh{grid-template-columns:168px 1fr}.tbt-anh{width:168px;height:168px}.tbt-tieu-de{font-size:40px}.tbt-nut{max-width:360px;margin-inline:auto}}
+/* 28/12/2026 (anh Việt): vị bánh trong hộp, khung theo catalogue Eau de Mùi trang 9 và 11:
+   nền xanh nhạt, viền tím hai nét, góc bậc, chữ V ở giữa cạnh trên, quạt ở giữa cạnh dưới. */
+.vi-ds{display:grid;grid-template-columns:1fr;gap:14px;margin-top:16px}
+.vi-the{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 36%;gap:10px;align-items:center;min-height:148px;padding:20px 12px 20px 20px;background:#D0DFD0 content-box;background-clip:border-box;border:1px solid transparent;border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' fill='none' stroke='%23463FA6'%3E%3Cpath d='M12.5 .5H47.5V12.5H59.5V47.5H47.5V59.5H12.5V47.5H.5V12.5H12.5Z'/%3E%3Cpath d='M4.5 4.5H55.5V55.5H4.5Z'/%3E%3C/svg%3E") 14 / 14px / 0 stretch}
+.vi-the::before,.vi-the::after{content:"";position:absolute;left:50%;transform:translateX(-50%);background-repeat:no-repeat}
+.vi-the::before{top:-1px;width:28px;height:14px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14' fill='%23D0DFD0'%3E%3Cpath stroke='none' d='M1 0H27V6H1Z'/%3E%3Cg fill='none' stroke='%23463FA6'%3E%3Cpath d='M0 .5H4L14 9.5L24 .5H28M0 4.5H3L14 13.5L25 4.5H28'/%3E%3C/g%3E%3C/svg%3E")}
+.vi-the::after{bottom:3px;width:92px;height:13px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='13' fill='%23D0DFD0' stroke='%23463FA6'%3E%3Cpath d='M1 12.5V8.5L16 6.5V12.5ZM91 12.5V8.5L76 6.5V12.5ZM16 12.5V6.5L34 9.5V12.5ZM76 12.5V6.5L58 9.5V12.5ZM22 12.5L30 3.5L36 12.5ZM70 12.5L62 3.5L56 12.5Z'/%3E%3Cpath d='M33 12.5A13 12 0 0 1 59 12.5Z'/%3E%3Cpath d='M39 12.5A7 6.5 0 0 1 53 12.5'/%3E%3C/svg%3E")}
+.vi-chu{min-width:0}
+.vi-chu h3{margin:0;font-family:"Times New Roman",Georgia,serif;font-weight:400;font-size:23px;line-height:1.15;color:#463FA6;text-wrap:balance}
+.vi-chu b{display:block;margin-top:8px;font:600 14px/1.4 var(--sans);color:#262626}
+.vi-chu p{margin:4px 0 0;font:400 14px/1.45 var(--sans);color:#463FA6;text-wrap:pretty}
+.vi-the img{width:100%;height:auto;max-height:128px;object-fit:contain}
+@media(min-width:900px){.vi-ds{grid-template-columns:1fr 1fr}}

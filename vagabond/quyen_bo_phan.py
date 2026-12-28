@@ -145,11 +145,12 @@ def _nguoi_hien_nay():
 
 
 def _catalogue():
+    from vagabond.quyen_vao_thuan import O_THU_DUOC
     from vagabond.danh_ba_o import PHAN_HE
     return {'phan_he': [{'ma': p['k'], 'ten': p['ten']} for p in PHAN_HE] + [{'ma': 'RIENG', 'ten': 'Tiện ích'}],
             'o': [{'ma': k, 'ten': o['ten'], 'phan_he': o['vi_tri'][0][0] if o['vi_tri'] else 'RIENG',
                    'chung': k in t.AI_CUNG_VAO, 'theo_nguoi': k in t.THEO_NGUOI,
-                   'bao_ve': k in t.O_GIAM_DOC} for k, o in t.O.items()],
+                   'thu_duoc': k in O_THU_DUOC, 'bao_ve': k in t.O_GIAM_DOC} for k, o in t.O.items()],
             'cap': [{'ma': k, 'ten': ten} for k, ten in t.CAP]}
 
 
@@ -161,7 +162,7 @@ def xem():
                 dong=_ds_dong(b), bo_phan=[{'ma': r.name, 'ten': r.name} for r in _bo_phan()],
                 giam_doc=_gd(), trang_thai='Đề xuất, chưa áp dụng',
                 chu='Quyền hiện tại của mọi người giữ nguyên.',
-                chua_thu='Chưa thu được: các ô trong đề xuất chưa có cửa máy chủ để thu quyền. Bản này chỉ xem trước, chưa áp dụng.')
+                chua_thu='Các mục đã hỗ trợ có thể kiểm soát khi bảng được áp dụng. Các mục còn lại chưa hỗ trợ. Hiện chưa ai bị đổi quyền.')
 
 
 def _kiem_hieu_dung(nguoi, cu, pc_cu, moi, pc_moi, da_soan=True, thu=False):

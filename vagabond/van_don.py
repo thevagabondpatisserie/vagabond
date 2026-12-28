@@ -25,6 +25,7 @@ from vagabond import gia_pancake
 from vagabond import nhat_ky_dong_bo as nhat_ky
 from vagabond.kiem_banh import BO_QUA_TT, _keo_don, _khoang_unix
 from vagabond import pickup
+from vagabond import so_don_thuan
 from vagabond import van_don_quyen
 from vagabond.lib import PANCAKE, TIMEOUT, aha_url, cache_get, cache_set, cfg, key
 from vagabond.vai_cua_hang import VAI_QLCH
@@ -1075,6 +1076,10 @@ def _thu_don_moi(o, si, thu, web):
 	return con
 
 
+def _khach_tu_lay(o):
+	return str(o.get("received_at_shop") or "").lower() in ("true", "1")
+
+
 def _dong_bo_pancake_ruot(ngay=None, den=None, don=None, nha_khoa=None):
 	"""Ruot cua dong_bo_pancake, khong kiem quyen - de scheduler goi duoc.
 
@@ -1168,6 +1173,8 @@ def _dong_bo_pancake_ruot(ngay=None, den=None, don=None, nha_khoa=None):
 					moi["ghi_chu"] = (o.get("note") or "").strip()
 					moi["tien_thu_ho"] = _thu_cap_nhat(o, si_cu, da_quay.get(pid.upper()), da_web.get(pid.upper(), 0), cu.get("tien_thu_ho"))
 					_giu_truong_thieu(o, moi, bool(si_cu))
+					if "received_at_shop" in o:
+						moi.update(so_don_thuan.theo_cach_nhan(cu, _khach_tu_lay(o)))
 					# NGAY GIAO di duong rieng, khong tha vao vong so sanh chung.
 					# Vong chung chi biet "khac thi ghi de", ma ngay giao thi tuy
 					# trang thai van don moi biet duoc phep de hay khong.
@@ -1208,7 +1215,7 @@ def _dong_bo_pancake_ruot(ngay=None, den=None, don=None, nha_khoa=None):
 					_ghi_mon(cu.name, _mon_tu_pancake(o))
 				continue
 			sa = o.get("shipping_address") or {}
-			if str(o.get("received_at_shop") or "").lower() in ("true", "1"):
+			if _khach_tu_lay(o):
 				kenh = "Khách tự lấy"
 			else:
 				kenh = "Shipper nội bộ"
@@ -1228,6 +1235,7 @@ def _dong_bo_pancake_ruot(ngay=None, den=None, don=None, nha_khoa=None):
 						"ngay_giao": _ngay_tu_iso(o.get("estimate_delivery_date")),
 						"gio_giao": _gio_tu_iso(o.get("estimate_delivery_date")),
 						"kenh": kenh,
+						"cach_nhan": so_don_thuan.TU_LAY if _khach_tu_lay(o) else so_don_thuan.GIAO_TAN_NOI,
 						"tien_thu_ho": _thu_don_moi(o, si, da_quay.get(pid.upper()), da_web.get(pid.upper(), 0)),
 						"ghi_chu": (o.get("note") or "").strip(),
 						"pancake_id": pid,
@@ -1305,7 +1313,7 @@ def _dem_bo_luot(bo):
 
 TRUONG_DS = [
 	"name", "creation", "ma_don", "khach", "sdt", "dia_chi", "gio_giao", "trang_thai",
-	"kenh", "shipper", "diem_pickup", "nguoi_trao", "tien_thu_ho", "phi_giao", "anh_giao", "booking_id", "tracking_url",
+	"kenh", "cach_nhan", "shipper", "diem_pickup", "nguoi_trao", "tien_thu_ho", "phi_giao", "anh_giao", "booking_id", "tracking_url",
 	"ly_do_loi", "chuyen", "da_doi_soat", "nguoi_nhan", "sdt_nhan",
 	"tag_gio", "buoi", "phuong", "the_don", "goi_truoc", "chup_truoc", "ghi_chu_in",
 	"thu_tu", "gio_du_kien", "km_chang", "tre_khung_gio", "lat", "lng",
@@ -1964,6 +1972,9 @@ def gan_shipper(name, shipper=None, kenh=None, diem=None, bo_diem=0, thay=None):
 	# --- Noi khach lay, doc lap voi nguoi cho ---
 	if cint(bo_diem):
 		doc.diem_pickup = ""
+		# Gỡ điểm của đơn giao tận nơi thì kênh cũng về giao hàng, không thì màn vẫn đọc là khách tự lấy.
+		if doc.kenh == "Khách tự lấy" and doc.get("cach_nhan") != so_don_thuan.TU_LAY:
+			doc.kenh = "Shipper nội bộ"
 	elif diem:
 		ds_pk = pickup.ds()
 		if not pickup.hop_le(diem, ds_pk):

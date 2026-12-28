@@ -12,7 +12,7 @@
  "search_fields": "ten,ma_hang",
  "sort_field": "modified",
  "sort_order": "DESC",
- "modified": "2026-12-02 21:30:00.000000",
+ "modified": "2026-12-28 10:00:00.000000",
  "description": "v644: ảnh, mô tả và tầng hương vị của MỘT bánh trên web (mọi size dùng chung). Sửa ở trình biên tập web, thẻ Bánh.",
  "field_order": [
   "khoa",
@@ -23,6 +23,7 @@
   "anh",
   "mo_ta",
   "tang",
+  "vi_hinh",
   "di_ung",
   "bao_quan",
   "seo_tieu_de",
@@ -92,6 +93,14 @@
    "label": "Tầng hương vị",
    "fieldtype": "Small Text",
    "description": "Mỗi dòng một tầng."
+  },
+  {
+   "fieldname": "vi_hinh",
+   "label": "Thẻ vị bánh có hình (JSON)",
+   "fieldtype": "Code",
+   "options": "JSON",
+   "read_only": 1,
+   "description": "Sửa ở trình biên tập web, thẻ Bánh. Có thẻ thì trang khách hiện thẻ thay danh sách Nguyên liệu chính."
   },
   {
    "fieldname": "di_ung",
