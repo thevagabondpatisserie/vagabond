@@ -170,6 +170,38 @@ def _sql():
 	la("Của tôi: người được ghi là Sales phụ trách vẫn không thấy", hoi(KHAC, tt="cua_toi")[0], ["C1", "C2"])
 
 
+@ca("v1144 nút Khách chờ tiếp theo, Cần làm hôm nay (Codex #1132): chủ tới được chat riêng đang chờ của mình; người khác, đăng nhập hộ thì không")
+def _khach_cho():
+	import datetime
+
+	from vagabond import khach_cho
+
+	db = sqlite3.connect(":memory:")
+	db.create_function("ifnull", 2, lambda a, b: b if a is None else a)
+	db.execute("create table h (name text, kenh text, chu_rieng text, khach text, luu_tru int, tin_cuoi_luc text, cho_tra_loi int, so_chua_doc int, han_nhan text, hua_nhan_lai int, hen_luc text, giai_doan text)")
+	db.executemany("insert into h values (?,?,?,?,0,'2026-12-28 10:00:00',1,1,'2027-01-20 00:00:00',0,null,'')", [("R1", P.RIENG, CHU, ""), ("R0", P.RIENG, "", ""), ("C1", "zalo", None, "")])
+
+	def chay(w, p):
+		"""Chạy điều kiện thật; `in %s` nhận một bộ giá trị như MariaDB."""
+		p2 = []
+		for x in p:
+			if isinstance(x, tuple):
+				w = w.replace("in %s", "in (" + ",".join("?" * len(x)) + ")", 1)
+			p2.extend(x if isinstance(x, tuple) else [x])
+		return sorted(r[0] for r in db.execute("select h.name from h where " + w.replace("%s", "?"), p2))
+	bg = datetime.datetime(2026, 12, 28, 11, 0)
+	c = Doi({"bat": 1, "zcr_chu": CHU, **{o: 1 for cap in H.O_KENH.values() for o in cap}})
+	for ten, nguoi, ho, mong in (("chủ", CHU, None, ["C1", "R1"]), ("Sales khác", KHAC, None, ["C1"]), ("quản trị", QT, None, ["C1"]), ("đăng nhập hộ", CHU, QT, ["C1"])):
+		hoi = []
+		with _gia(nguoi=nguoi, ho=ho), um.patch.object(H, "cd", lambda: c), um.patch.object(H, "now_datetime", lambda: bg), \
+				um.patch.object(frappe.db, "sql", lambda q, p=None, **k: hoi.append((q, p)) or ([(0,)] if "count(*)" in q and "group by" not in q else [])):
+			la("Khách chờ tiếp theo, " + ten, chay(*khach_cho._loc(c, bg)), mong)
+			ra = H.giai_doan()
+			q, p = next(x for x in hoi if "limit 100" in x[0])
+			la("Cần làm hôm nay, " + ten, chay(q.split(" h where ", 1)[1].split("order by")[0], p), mong)
+			la("chip kênh riêng, " + ten, P.RIENG in [x["ma"] for x in ra["kenh"]], "R1" in mong)
+
+
 @ca("v1144 Desk, API, báo cáo: câu lọc và quyền từng bản ghi chặn mọi người trừ chủ; đăng nhập hộ không thấy")
 def _desk():
 	db = sqlite3.connect(":memory:")

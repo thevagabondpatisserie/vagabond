@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 import frappe
 
-from vagabond import chat_rieng as R, chuong_chat, hop_thu_khach as H, pancake_tin as pt
+from vagabond import chat_rieng as R, chuong_chat, hop_thu_khach as H, khach_cho, pancake_tin as pt
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import _DA_TAO, ca, dung, khong_nem, la
 
@@ -106,6 +106,13 @@ def _():
 			frappe.db.set_value(H.DT_HT, ht, {"cho_tra_loi": 1, "so_chua_doc": 1}, update_modified=False)
 			frappe.db.sql("update `tabVagabond Tin Nhan` set luc = %s where hoi_thoai = %s and chieu = 'Ra'", ("2000-01-01", ht))
 			la("có tin chờ", [len(chuong_chat._cho_tu(ro, [ht], chu_rieng=x)) for x in (chu, qt, None)], [1, 0, 0])
+
+			def viec():
+				return khach_cho.dem_khac(H.cd(), frappe.utils.now_datetime(), ["khong"], chi=[ht]), [x["name"] for x in H.giai_doan(kenh=R.RIENG)["can_lam"]]
+			la("quản trị: nút Khách chờ, Cần làm hôm nay không có chat riêng", viec(), (0, []))
+			frappe.set_user(chu)
+			la("chủ: nút Khách chờ, Cần làm hôm nay có chat của mình", viec(), (1, [ht]))
+			frappe.set_user(qt)
 
 			def doi_chu():
 				d = frappe.get_doc(H.DT_HT, ht)

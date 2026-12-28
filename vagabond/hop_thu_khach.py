@@ -1331,6 +1331,7 @@ def ds_sales():
 # ---------------------------------------------------------------- giai đoạn khách
 
 @frappe.whitelist()
+@chat_rieng.kin
 def giai_doan(kenh="", so_ngay=7):
 	"""Màn Giai đoạn khách: số hội thoại từng giai đoạn và việc cần làm hôm nay."""
 	_kiem()
@@ -1341,10 +1342,11 @@ def giai_doan(kenh="", so_ngay=7):
 	if so_ngay not in t.LOC_NGAY:
 		so_ngay = 7
 	kenh = kenh if kenh in t.KENH else ""
-	w, p = t.dk_loc("", kenh, so_ngay, "", "", _sql_luc(bay_gio))
+	nguoi, c = chat_rieng.nguoi_xem(), cd()
+	w, p = t.dk_loc("", kenh, so_ngay, "", nguoi, _sql_luc(bay_gio))
 	dem = dict(frappe.db.sql("select h.giai_doan, count(*) from `tab%s` h where %s group by h.giai_doan" % (DT_HT, w), tuple(p)))
 	hua = cint(frappe.db.sql("select count(*) from `tab%s` h where %s and h.hua_nhan_lai = 1" % (DT_HT, w), tuple(p))[0][0])
-	w2, p2 = t.dk_loc("", kenh, 0, "", "", _sql_luc(bay_gio))
+	w2, p2 = t.dk_loc("", kenh, 0, "", nguoi, _sql_luc(bay_gio))
 	cuoi_ngay = _sql_luc(bay_gio.replace(hour=23, minute=59, second=59))
 	can = frappe.db.sql(
 		"""select %s from `tab%s` h where %s and (
@@ -1359,7 +1361,7 @@ def giai_doan(kenh="", so_ngay=7):
 		"pheu": [{"ma": gd, "so": cint(dem.get(gd)), "giai_thich": t.GIAI_THICH_GIAI_DOAN[gd]} for gd in t.GIAI_DOAN],
 		"hua": hua,
 		"can_lam": [_ds_dong(r, g) for r in can],
-		"kenh": [{"ma": k, "ten": t.TEN_KENH[k]} for k in t.KENH if k != P.RIENG],
+		"kenh": [{"ma": k, "ten": t.TEN_KENH[k]} for k in t.KENH if k != P.RIENG or chat_rieng.thay_kenh(c)],
 		"loc_ngay": [{"ma": m, "ten": t.TEN_LOC_NGAY[m]} for m in t.LOC_NGAY],
 	}
 
