@@ -158,11 +158,11 @@ def _xin_qr(c, k, ma_don):
 
 def _qr_erp(ma_don, tien):
 	"""v965: mã QR của đơn ERP vào tài khoản nhận tiền của tiệm, nội dung là mã đơn. Trả như _xin_qr."""
-	from vagabond import qr_chuyen_khoan, tai_khoan
+	from vagabond import qr_chuyen_khoan, tai_khoan, tk_rieng
 
 	if tien <= 0:
 		return None, "Đơn %s đã trả đủ, không cần mã QR." % ma_don
-	tk = tai_khoan.tk_cho("Pancake") or {}
+	tk = tk_rieng.ap(tai_khoan.tk_cho("Pancake") or {}, ma_don, cap_moi=True)
 	try:
 		chuoi = qr_chuyen_khoan.ma_qr(tk, tien, ma_don)
 	except ValueError as e:

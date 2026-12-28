@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1150
+- Mỗi đơn một số tài khoản riêng: khách xoá nội dung vẫn khớp tiền
+Mới: Đơn của Sales và đơn trang bánh trả chuyển khoản có số tài khoản riêng. Khách sửa hay xoá nội dung thì tiền vẫn tự vào đúng đơn, không ai phải dò. | Mỗi đơn một số tài khoản riêng: khách xoá nội dung vẫn khớp tiền
+
 ## v1149
 - Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
 Mới: Hệ thống nhắn khách một link trước khi giao. Khách bấm nhận đúng giờ, xin đổi hoặc nhờ người khác nhận. Trang không hiện giá. Quản lý Sales bật tin thì mới chạy. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi

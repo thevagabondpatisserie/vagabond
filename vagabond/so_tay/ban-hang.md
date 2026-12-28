@@ -4341,6 +4341,27 @@ Nút này hiện khi quản trị đã bật "Bỏ Pancake, lên đơn trong ERP
 - Khách trả ở quầy: Thu ngân tìm mã đơn ở thẻ Thu tại quầy rồi thu, Sales không ghi thêm gì.
 - Khách trả thẳng cho Sales, hay chuyển khoản quên ghi mã: mở đơn, bấm Ghi đã trả. Số này để nhân viên giao hàng biết còn thu bao nhiêu, không thay phiếu thu của Kế toán. Ghi nhầm thì bấm lại để sửa.
 
+## Mỗi đơn một số tài khoản riêng: khách xoá nội dung vẫn khớp tiền
+Từ khoá: số tài khoản riêng, tài khoản ảo, VA, mã QR của đơn, khách sửa nội dung, khách xoá nội dung, hết số, SePay
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quản lý cửa hàng | Đơn hàng, mở đơn mã VGB, khối Thanh toán | Không cần bấm |
+| Quản trị | Cài đặt, Tài khoản nhận tiền, ô Số riêng cho từng đơn đặt trước | [[Lưu]] |
+
+Gửi mã QR cho khách, hay khách tự đặt ở trang bánh và chọn chuyển khoản, thì máy cấp cho đơn một số tài khoản riêng. Khách sửa hay xoá nội dung, tiền vẫn vào đúng đơn trong khoảng 5 phút. Cách làm của Sales không đổi.
+
+**Lưu ý**
+- Luôn gửi khách mã QR hoặc link của đúng đơn đó, đừng gửi lại mã QR của đơn cũ.
+- Khách chuyển thiếu hay chuyển dư mà nội dung không còn mã đơn thì máy không tự nhận. Mở đơn, bấm Ghi đã trả như trước.
+- Đơn trả xong hoặc đã huỷ, số của đơn nghỉ một ngày rồi cấp cho đơn khác. Đơn chưa trả thì giữ số ba ngày.
+- Khách trả trễ khi số đã sang đơn khác, mà hai đơn cùng số tiền, thì máy không đoán. Mở đúng đơn, bấm Ghi đã trả.
+- Hết số thì đơn mới dùng tài khoản chung như trước, vẫn nhận tiền bình thường.
+
+**Quản trị khai số**
+1. Tạo tài khoản ảo của tài khoản MB công ty bên SePay.
+2. Chép cột Số VA vào ô Số riêng cho từng đơn đặt trước, mỗi dòng một số, rồi bấm [[Lưu]].
+
 ## Khách chuyển khoản không ghi mã đơn: máy tự nối tiền vào đơn VGB
 Từ khoá: chuyển khoản quên mã, sai nội dung, xoá nội dung, máy đã nhận, gỡ khoản, nối tiền, tiền chưa vào đơn
 
