@@ -66,7 +66,7 @@ N5 đo trên site, từ 17/12 tới 25/12: 6 phiếu trả lập nhầm, tổng 
 
 ## Chốt thêm sau phản biện của Codex (28/12/2026)
 
-Đã đối chiếu từng góp ý với mã, cả tám đều đúng.
+Đã đối chiếu từng góp ý với mã, cả bảy đều đúng.
 
 1. **Đơn vị khi đếm (mục 0).** Đếm, gộp, trả đều tính bằng đơn vị kho (`transfer_qty`), màn chỉ quy đổi để hiện. Hiện `_lap_phieu_tra_thieu` bỏ đơn vị: giao 2 kg nhận 1 kg thì trả 1 gram. Số từ tab cũ gửi nhiều dòng cùng mã phải cộng lại, không đè. Ca kiểm: hai dòng cùng mã, đơn vị khác đơn vị kho, nhận đủ, thiếu, thừa, tab cũ.
 2. **Ngừng đường nhận cũ ở máy chủ (mục 2).** `lan_nhan.nhan_theo_phieu` chỉ còn tra lại phiếu đã ghi theo mã lần nhận. Mã chưa có phiếu thì không tạo phiếu mới, trả câu chỉ sang "Hàng chuyển về kho tôi".
