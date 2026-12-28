@@ -691,24 +691,48 @@ Từ khoá: đếm hôm nay, kiểm kê hàng ngày, không cần duyệt, kiể
 Mỗi sáng 07:30 bot gửi nhóm Zalo bếp, Kho tên 10 món cần đếm. Máy tự chọn món: món đắt đếm mỗi tuần, món rẻ mỗi tháng, món chưa đếm bao giờ lên trước.
 
 **Các bước**
-1. Mở Kiểm kê. Ở mục Đếm hôm nay, bấm thẻ kho mình.
-2. Phiếu đã điền sẵn 10 món. Cân từng món, nhập số.
+1. Mở Chấm công, bấm việc Đếm 10 món. Hoặc ở Kiểm kê, bấm thẻ kho mình ở mục Đếm hôm nay.
+2. Cân từng món, nhập đủ số. Trong kho hết sạch thì nhập 0.
 3. Bấm [[Chốt phiếu]]. Hạn 11:00. Chốt xong là vào sổ kho luôn, không chờ ai duyệt (từ bản 1085).
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
 | Xem lại đơn vị của ... món | Số gõ khác xa mọi khi, thường là nhầm kg với gram. Sai thì bấm [[Sửa lại số]]. Đúng thì bấm [[Số đúng, chốt phiếu]] |
+| Còn ... món chưa nhập số | Đếm nốt các món đó. Trong kho hết sạch thì nhập 0 |
 | Đã chốt, số đếm đã lưu. Chưa vào sổ được | Bếp không phải làm gì. Kế toán xem lý do rồi ghi sổ phiếu đó |
 
 **Lưu ý**
 - Vào sổ rồi thì không sửa lại trên app được. Lỡ gõ sai thì báo kế toán.
 - Máy lấy giá vốn trên sổ kho và tài khoản chênh lệch kế toán chọn lần trước.
 - Bấm lại thẻ trong ngày là mở đúng phiếu đang đếm, không tạo phiếu mới.
-- Chốt phiếu xong là đã đếm: sáng hôm sau máy chia 10 món khác.
 - Phiếu bị huỷ hay đếm dở chưa chốt thì món đó chưa tính là đã đếm, máy chia lại.
-- Thẻ ghi Đã đếm x/10 để biết còn bao nhiêu.
 - Có thẻ: kho nguyên liệu ba bếp, Kho tổng 307 (chỉ bộ phận Kho thấy). Kho khác lập phiếu bằng dấu +.
+
+## Chưa đếm 10 món thì chưa Ra ca được
+Từ khoá: không ra ca được, nút ra ca màu xám, còn 1 việc, chưa đếm xong, đếm 10 món, đếm hôm nay, việc của ca, chấm công bếp, chấm công kho
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Bếp Pastry, Baker, Lab, bộ phận Kho | Chấm công (/cham-cong), thẻ Việc của ca | Việc Đếm 10 món |
+
+Từ bản 1146, phiếu Đếm hôm nay là việc phải làm trong ca. Một người đếm xong là cả bộ phận Ra ca được. Người Lab đếm Kho Lab.
+
+**Các bước**
+1. Vào ca xong, mở Chấm công, bấm việc Đếm 10 món trong thẻ Việc của ca. Phiếu của kho mình mở ra.
+2. Nhập đủ số cho các món, bấm [[Chốt phiếu]].
+3. Quay lại Chấm công, nút [[Ra ca]] đổi màu cam.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| ... chưa đếm xong 10 món hôm nay | Bấm việc Đếm 10 món, nhập đủ số, bấm [[Chốt phiếu]] |
+| Phiếu Đếm hôm nay không bỏ bớt món | Trong kho hết sạch thì nhập 0. Đừng nhập 0 khi chưa đếm, vì tồn trên máy đổi ngay |
+
+**Lưu ý**
+- Việc này không có nút Không làm được.
+- Ca qua đêm của hôm trước, hoặc hôm nay kho không có món đến hạn, thì không bị giữ lại.
+- Quản lý tắt ở Cài đặt nhân sự, Công việc, công tắc Đếm 10 món mới được Ra ca.
 
 ## Ghi sổ phiếu kiểm kê và chọn lý do chênh lệch
 Từ khoá: ghi sổ kiểm kê, chốt kiểm kê, điều chỉnh tồn, lý do chênh lệch, lệch tồn, hao hụt, stock reconciliation, PKK, giá vốn kiểm kê, tồn đầu kỳ, opening stock
