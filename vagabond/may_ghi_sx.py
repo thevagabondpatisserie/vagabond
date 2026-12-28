@@ -713,6 +713,7 @@ def _lam_mot_moc(ma, bom, so, nguyen, nguon, kho, cong_ty, ghi_chu, commit, luc)
 
 
 def _thu_lam(ma, bom, so, nguyen, nguon, kho, cong_ty, ghi_chu, commit):
+	from vagabond.lo_hang import lui_diem_luu
 	from vagabond.loi_csdl import chet_giao_dich
 	loi = ""
 	for sl in cac_lan_thu(so, nguyen):
@@ -728,10 +729,10 @@ def _thu_lam(ma, bom, so, nguyen, nguon, kho, cong_ty, ghi_chu, commit):
 				# Giao dịch đã mất, điểm lưu cũng mất: lùi hẳn, món này để đêm sau.
 				if not commit:
 					raise
-				frappe.db.rollback()
+				lui_diem_luu()
 				return 0, "cơ sở dữ liệu bận, đêm sau ghi lại"
 			tb = frappe.get_traceback()
-			frappe.db.rollback(save_point=diem)
+			lui_diem_luu(diem)
 			frappe.local.message_log = []
 			loi = loi or gon_ly_do(e)
 			if not _la_thieu(e):

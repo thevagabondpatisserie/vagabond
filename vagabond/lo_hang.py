@@ -312,6 +312,22 @@ from frappe.utils import cint, flt, get_datetime, now_datetime
 
 from vagabond import lo_het_han
 
+
+def lui_diem_luu(diem=None):
+	"""Lùi giao dịch (về `diem`, hoặc lùi hẳn) và bỏ luôn bộ nhớ tạm "sau phiếu này còn dòng sổ kho nào" của
+	ERPNext. Bộ nhớ đó giữ theo SỐ PHIẾU trong cả lượt chạy; lùi xong thì số phiếu được cấp lại cho phiếu
+	khác, đọc nhầm là phiếu ghi lùi tính sai tồn hiện tại (bench #1167)."""
+	if diem:
+		frappe.db.rollback(save_point=diem)
+	else:
+		frappe.db.rollback()
+	quen_phieu_da_lui()
+
+
+def quen_phieu_da_lui():
+	if getattr(frappe.local, "future_sle", None):
+		frappe.local.future_sle = {}
+
 # Các khoá của khung, phải bỏ đi khi nhân một dòng ra làm hai, nếu không
 # bản sao mang tên của bản gốc và Frappe ghi đè lên nhau.
 KHOA_BO = (

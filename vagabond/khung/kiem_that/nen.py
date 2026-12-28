@@ -512,6 +512,7 @@ def chay_het(im=1):
 	cai_dat_lech = []
 	truoc = _dem(DEM_CANH)
 	ket = []
+	from vagabond.lo_hang import lui_diem_luu
 	dat = hong = da_chay = 0
 	mat_diem_luu = False
 
@@ -528,7 +529,7 @@ def chay_het(im=1):
 					_LOI.append("nổ giữa chừng:\n" + traceback.format_exc())
 				finally:
 					try:
-						frappe.db.rollback(save_point=DIEM_LUU)
+						lui_diem_luu(DIEM_LUU)
 					except Exception:
 						mat_diem_luu = True
 						_LOI.append("KHÔNG lùi được về điểm lưu, DỪNG lượt kiểm: " + traceback.format_exc())

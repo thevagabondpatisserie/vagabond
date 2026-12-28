@@ -170,8 +170,25 @@ def _chay_lai_gia_von(w):
 
 
 def _lech_dem(sr, ma):
-	return float(frappe.db.sql("""select sum(actual_qty) from `tabStock Ledger Entry` where voucher_no = %s and item_code = %s
-		and is_cancelled = 0""", (sr.name, ma))[0][0] or 0)
+	"""Số lần đếm làm sổ tăng giảm. Dòng sổ kho của phiếu kiểm kê không lô luôn ghi actual_qty 0, nên đọc
+	chênh giá trị; mọi ca đếm `ma` đều ở giá 1.000."""
+	return round(float(frappe.db.sql("""select sum(stock_value_difference) from `tabStock Ledger Entry`
+		where voucher_no = %s and item_code = %s and is_cancelled = 0""", (sr.name, ma))[0][0] or 0) / 1000, 3)
+
+
+@ca("v1170 CỔNG CHẶN phiếu trước lùi sổ, phiếu sau được cấp lại đúng số phiếu đó: tồn hiện tại vẫn gồm hàng về sau")
+@_sach_may
+def _cap_lai_so_phieu():
+	from vagabond.lo_hang import lui_diem_luu
+	w = _dung(nvl=500)
+	qua = add_days(today(), -1)
+	frappe.db.savepoint("vgb_1170_so_phieu")
+	_nhap_lui(w, w.c1, w.bep, 5, qua)
+	so_cu = nen._DA_TAO.pop()[1]
+	lui_diem_luu("vgb_1170_so_phieu")
+	_nhap_lui(w, w.nvl, w.bep, 100, qua)
+	la("đúng số phiếu cũ", nen._DA_TAO[-1][1], so_cu)
+	la("tồn 100 + 500", _ton(w.nvl, w.bep), 600.0)
 
 
 @ca("v1170 CỔNG CHẶN bánh hôm qua chưa ghi, bếp đã đếm kho: phiếu ghi trước lần đếm, số đếm giữ nguyên, hàng về sau không bị trừ; 621 vẫn đủ 660.000, chênh lệch kiểm kê co về 0")

@@ -404,13 +404,15 @@ def _lap_cac_phieu(si, kho, tk632, lay, nguon):
 	Một món lỗi lô (lô tắt, lô không đủ) không được kéo các món khác về
 	"chưa trừ" như v542. Trả về (danh sách phiếu, {(mã, kho): đã lấy}, lỗi).
 	"""
+	from vagabond.lo_hang import lui_diem_luu
+
 	def mot_lan(phan):
 		moc = "vgb_bp_" + frappe.generate_hash(length=10)
 		frappe.db.savepoint(moc)
 		try:
 			return _lap_phieu(si, kho, tk632, phan, nguon), None
 		except Exception as loi:
-			frappe.db.rollback(save_point=moc)
+			lui_diem_luu(moc)
 			frappe.clear_last_message()
 			if not isinstance(loi, frappe.ValidationError):
 				raise
@@ -439,6 +441,7 @@ def tru_bu(ten_si, nguon="máy", tay=False, tran=None):
 	tran: {(mã, kho): số tối đa} lượt tự ghi sản xuất dành cho tờ này (v1170), mã không có thì không giới hạn.
 	"""
 	from vagabond import hach_toan_kho as hk
+	from vagabond.lo_hang import lui_diem_luu
 	if frappe.flags.get("vgb_dang_tru_bu"):
 		return {"ok": 0, "loi": "Đang trừ bù trong cùng lượt."}
 	moc = "vgb_bu_" + frappe.generate_hash(length=10)
@@ -486,7 +489,7 @@ def tru_bu(ten_si, nguon="máy", tay=False, tran=None):
 		return {"ok": 1, "phieu": phieu, "da_tru": {"%s|%s" % k: v for k, v in da_lay.items()},
 			"con_thieu": {"%s|%s" % k: v for k, v in con.items()}, "loi_mon": cac_loi}
 	except Exception as loi:
-		frappe.db.rollback(save_point=moc)
+		lui_diem_luu(moc)
 		frappe.clear_last_message()
 		cau = str(loi) or type(loi).__name__
 		try:
