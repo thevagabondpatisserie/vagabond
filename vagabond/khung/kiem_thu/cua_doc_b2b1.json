@@ -156,9 +156,11 @@
         "vagabond.ho_so_tt.chi_tiet",
         "vagabond.ho_so_tt.chi_tiet_apptt",
         "vagabond.ho_so_tt.chi_tiet_duchi",
+        "vagabond.ho_so_tt.chon_tk_chi",
         "vagabond.ho_so_tt.danh_dau_da_tra",
         "vagabond.ho_so_tt.dinh_tep_hoa_don",
         "vagabond.ho_so_tt.doi_tk_nhan",
+        "vagabond.ho_so_tt.ds_tk_chi",
         "vagabond.ho_so_tt.ds_tk_hoan_ung",
         "vagabond.ho_so_tt.duyet",
         "vagabond.ho_so_tt.go_tep",
@@ -185,6 +187,7 @@
         "vagabond.lich_du_chi.noi_app",
         "vagabond.lich_du_chi.xoa_muc",
         "vagabond.ra_app.mot",
+        "vagabond.ra_du_chi.dot",
         "vagabond.tam_ung_app.bo_can",
         "vagabond.tam_ung_app.can",
         "vagabond.tam_ung_app.danh_sach",
@@ -276,6 +279,7 @@
         "vagabond.bao_gia_mua.xac_nhan",
         "vagabond.dang_nhap_nv.dang_nhap",
         "vagabond.dang_nhap_nv.gui_ma",
+        "vagabond.dat_san.luu_link",
         "vagabond.doi_chieu_mua.bo_noi",
         "vagabond.doi_chieu_mua.danh_sach",
         "vagabond.doi_chieu_mua.don_vi_cua_mon",
@@ -766,6 +770,7 @@
         "vagabond.don_huy.ds",
         "vagabond.don_huy.tao_hoan",
         "vagabond.don_huy.xem_hoan",
+        "vagabond.don_huy.xong_tra_khac",
         "vagabond.don_huy.xuat_excel",
         "vagabond.don_quay.danh_sach",
         "vagabond.don_quay.gsm_bao_gia",
@@ -817,6 +822,7 @@
         "vagabond.hoan_tien.xem_huy_nhap",
         "vagabond.hoan_tien.xem_tien_du",
         "vagabond.hoan_tien.xuat_excel",
+        "vagabond.huy_don.bang_chung_chat",
         "vagabond.in_ngam.chung_thu",
         "vagabond.in_ngam.dinh_tuyen",
         "vagabond.in_ngam.ky",
@@ -1002,6 +1008,7 @@
         "vagabond.ho_so_tt.chi_tiet",
         "vagabond.ho_so_tt.chi_tiet_apptt",
         "vagabond.ho_so_tt.chi_tiet_duchi",
+        "vagabond.ho_so_tt.chon_tk_chi",
         "vagabond.ho_so_tt.danh_dau_da_tra",
         "vagabond.ho_so_tt.danh_sach",
         "vagabond.ho_so_tt.danh_sach_apptt",
@@ -1014,6 +1021,7 @@
         "vagabond.ho_so_tt.ds_nguoi_ung",
         "vagabond.ho_so_tt.ds_phieu_noi_bo",
         "vagabond.ho_so_tt.ds_tai_khoan",
+        "vagabond.ho_so_tt.ds_tk_chi",
         "vagabond.ho_so_tt.ds_tk_cong_ty",
         "vagabond.ho_so_tt.ds_tk_hoan_ung",
         "vagabond.ho_so_tt.duyet",
@@ -1230,6 +1238,7 @@
         "vagabond.don_huy.ds",
         "vagabond.don_huy.tao_hoan",
         "vagabond.don_huy.xem_hoan",
+        "vagabond.don_huy.xong_tra_khac",
         "vagabond.don_huy.xuat_excel",
         "vagabond.hang_tang.cai_dat",
         "vagabond.hang_tang.goi_y",
@@ -1261,6 +1270,7 @@
         "vagabond.hoan_tien.xem_huy_nhap",
         "vagabond.hoan_tien.xem_tien_du",
         "vagabond.hoan_tien.xuat_excel",
+        "vagabond.huy_don.bang_chung_chat",
         "vagabond.khach_hang.the_tren_don",
         "vagabond.khung.cong_cu_ds.xuat_excel",
         "vagabond.kpi.nguoi_dung",
@@ -1358,6 +1368,7 @@
         "vagabond.don_huy.ds",
         "vagabond.don_huy.tao_hoan",
         "vagabond.don_huy.xem_hoan",
+        "vagabond.don_huy.xong_tra_khac",
         "vagabond.don_huy.xuat_excel",
         "vagabond.hang_tang.cai_dat",
         "vagabond.hang_tang.goi_y",
@@ -1389,6 +1400,7 @@
         "vagabond.hoan_tien.xem_huy_nhap",
         "vagabond.hoan_tien.xem_tien_du",
         "vagabond.hoan_tien.xuat_excel",
+        "vagabond.huy_don.bang_chung_chat",
         "vagabond.khach_hang.the_tren_don",
         "vagabond.kpi.nguoi_dung",
         "vagabond.ngan_hang.tim",
@@ -1486,6 +1498,7 @@
         "vagabond.don_huy.ds",
         "vagabond.don_huy.tao_hoan",
         "vagabond.don_huy.xem_hoan",
+        "vagabond.don_huy.xong_tra_khac",
         "vagabond.don_huy.xuat_excel",
         "vagabond.hang_tang.cai_dat",
         "vagabond.hang_tang.goi_y",
@@ -1517,6 +1530,7 @@
         "vagabond.hoan_tien.xem_huy_nhap",
         "vagabond.hoan_tien.xem_tien_du",
         "vagabond.hoan_tien.xuat_excel",
+        "vagabond.huy_don.bang_chung_chat",
         "vagabond.khach_hang.the_tren_don",
         "vagabond.khung.cong_cu_ds.xuat_excel",
         "vagabond.kpi.nguoi_dung",
@@ -1616,6 +1630,7 @@
         "vagabond.don_huy.ds",
         "vagabond.don_huy.tao_hoan",
         "vagabond.don_huy.xem_hoan",
+        "vagabond.don_huy.xong_tra_khac",
         "vagabond.don_huy.xuat_excel",
         "vagabond.hang_tang.cai_dat",
         "vagabond.hang_tang.goi_y",
@@ -1647,6 +1662,7 @@
         "vagabond.hoan_tien.xem_huy_nhap",
         "vagabond.hoan_tien.xem_tien_du",
         "vagabond.hoan_tien.xuat_excel",
+        "vagabond.huy_don.bang_chung_chat",
         "vagabond.khach_hang.the_tren_don",
         "vagabond.kpi.nguoi_dung",
         "vagabond.ngan_hang.tim",
@@ -4044,6 +4060,30 @@
       "loai": "cua",
       "ham_gac": "kiem_doc_o",
       "ly_do": "Cửa BT cố định; chỉ đọc đúng công ty, che tài khoản ngân hàng, cờ lập và ghi sổ giữ vai cũ."
+    },
+    "vagabond.ho_so_tt.chon_tk_chi": {
+      "loai": "ghi",
+      "ly_do": "Thao tác giữ nguyên cửa vai cũ ngay trong hàm. Không cấp từ quyền đọc ô, màn chỉ xem không gọi."
+    },
+    "vagabond.dat_san.luu_link": {
+      "loai": "ghi",
+      "ly_do": "Thao tác giữ nguyên cửa vai cũ ngay trong hàm. Không cấp từ quyền đọc ô, màn chỉ xem không gọi."
+    },
+    "vagabond.don_huy.xong_tra_khac": {
+      "loai": "ghi",
+      "ly_do": "Thao tác giữ nguyên cửa vai cũ ngay trong hàm. Không cấp từ quyền đọc ô, màn chỉ xem không gọi."
+    },
+    "vagabond.huy_don.bang_chung_chat": {
+      "loai": "ghi",
+      "ly_do": "Dựng ảnh bằng chứng cho form lập hoàn tiền, đòi vai bán hàng và quyền hộp thư cũ ngay trong hàm. Màn chỉ xem không mở form này."
+    },
+    "vagabond.ho_so_tt.ds_tk_chi": {
+      "loai": "dung_chung",
+      "ly_do": "Ô chọn tài khoản chi trong thao tác của Kế toán, đòi vai Kế toán ngay trong hàm. Người chỉ thêm ô không có nút đổi nên không gọi."
+    },
+    "vagabond.ra_du_chi.dot": {
+      "loai": "dung_chung",
+      "ly_do": "Rà đợt dự chi, chỉ gọi khi người mở là Kế toán soát hoặc giám đốc duyệt, đòi vai ngay trong hàm. Người chỉ thêm ô DUCHI không gọi."
     }
   },
   "doc_chung_khong_nam_trong_man": {

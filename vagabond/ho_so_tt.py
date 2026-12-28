@@ -2201,7 +2201,7 @@ def _doc_chi_tiet(name, cong_ty=None, chi_doc=False, cua_tep="apptt"):
 			"loai_cp_thue": doc.loai_cp_thue or "",
 			"nhan_cp_thue": NHAN_CP_THUE.get(doc.loai_cp_thue, ""),
 			"tk_chi": doc.tk_chi or "",
-			"nguon_chi": _nguon_chi_cho_man(doc),
+			"nguon_chi": None if chi_doc else _nguon_chi_cho_man(doc),
 			"loai_chung_tu": doc.loai_chung_tu or "",
 			"tep_dinh_kem": [] if chi_doc else [
 				{"ten": ths.ten_hien(f), "url": f.file_url or ""}

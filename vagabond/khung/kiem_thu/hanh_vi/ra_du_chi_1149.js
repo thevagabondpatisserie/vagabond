@@ -44,6 +44,7 @@ function dung(d) {
   };
   g.window = g; g.globalThis = g; g.addEventListener = () => {};
   vm.createContext(g);
+  require('./quyen_o_that.cjs')(g);
   ['19-ho-so-tt.js', '71-du-chi.js'].forEach(t => vm.runInContext(doc(t), g, { filename: t }));
   vm.runInContext('DCN.ma = "' + MA + '"', g);
   return { g, tai, goi, treo, hoi, the: () => tai.getElementById('dcnRa'), than: () => tai.getElementById('vgbBody'),
