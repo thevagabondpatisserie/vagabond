@@ -25,7 +25,7 @@ var ctx = {
   setInterval: function () { return 0; }, clearInterval: function () {},
   location: { origin: 'https://app.vi-du.test' }, window: { innerWidth: rong, addEventListener: function () {} }, document: doc, navigator: {},
   h: function (s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); },
-  toast: function () {}, back: function () { lui++; }, go: function () {}, vgbGo: function () {}, vgbODangGo: function () { return null; },
+  toast: function () {}, tcCo: function () { return false; }, back: function () { lui++; }, go: function () {}, vgbGo: function () {}, vgbODangGo: function () { return null; },
   vgbVeGiuO: function (g, html) { g.innerHTML = html; return false; }, vgbManNay: function () { return function () { return true; }; }, locGon: function () { return ''; },
   frame: function (ten, html) { var x = doc.createElement('div'); x.innerHTML = html; doc.body.appendChild(x); return x; },
   sheet: function (ten, ds, cur, chon) { bang = { ds: ds, chon: chon }; },

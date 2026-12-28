@@ -1662,3 +1662,23 @@ Máy Kho bàn giao (máy ảnh, laptop...) hiện trong hồ sơ nhân sự củ
 **Lưu ý**
 - Thẻ chỉ hiện khi người đó đã từng được giao tài sản.
 - Không giữ lương, giấy tờ để ép trả; món thiếu Kế toán hoặc giám đốc xử lý theo biên bản.
+
+## Quyền theo bộ phận: soạn đề xuất và xem trước
+Từ khoá: quyền bộ phận, đề xuất quyền, kiêm nhiệm, ngoại lệ, xem trước
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người được dùng Cài đặt nhân sự | Cài đặt nhân sự, nhóm Quyền | [[Quyền theo bộ phận]] |
+| Người được dùng Cài đặt nhân sự | Chi tiết Bộ phận và người phụ trách | [[Lưu đề xuất cho cấp này]] |
+| Người được dùng Cài đặt nhân sự | Nhân viên, chạm tên | [[Bộ phận kiêm nhiệm và ngoại lệ]] |
+
+Đây là bản xem trước, chưa ai bị đổi quyền.
+
+1. Mở [[Quyền theo bộ phận]], bấm [[Soạn đề xuất]] nếu chưa có bảng.
+2. Danh sách hiện người có thay đổi. Chọn [[Tất cả]] để xem cả người không đổi; tìm theo tên hoặc bộ phận. Chạm tên xem ô thêm, bớt theo phân hệ.
+3. [[Soạn lại]] mặc định giữ phần đã sửa tay. Chỉ chọn [[Làm lại từ đầu]] khi muốn dựng lại; bộ phận kiêm nhiệm vẫn giữ.
+4. Ở chi tiết bộ phận, chọn cấp quản lý rồi tick ô và lưu. Ở sheet của nhân viên, chọn bộ phận kiêm nhiệm hoặc thêm ngoại lệ kèm lý do rồi lưu.
+
+Bộ phận chính đọc từ Nhân sự. Không tự sửa quyền của mình. Người có quyền giám đốc hoặc quản trị giữ nguyên quyền hiện nay, không đổi theo bảng. Ô theo người và ô ai cũng vào không tick được.
+
+Khi báo phiên bản đã đổi, bấm [[Thử lại]] rồi xem lại trước khi lưu. Bản này chưa áp dụng, chưa thay vai hoặc nhóm vai đang dùng.

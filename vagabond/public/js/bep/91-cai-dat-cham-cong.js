@@ -508,6 +508,7 @@ var cdcBpS = null;
 function scrCdcBp(ma) {
   if (!cdcKq || !cdcBp) return scrCdcNhom();
   if (!cdcBpS || cdcBpS.ma !== ma) {
+    QB.bp = null;
     var b = (cdcBp.bo_phan || []).filter(function (x) { return x.ma === ma; })[0] || { ma: '', ten: '', dung: 1 };
     var v = ((cdcKq.cd || {}).bo_phan || {})[ma] || {};
     cdcBpS = { ma: ma, ten: b.ten, dung: +b.dung ? 1 : 0, phu_trach: (v.phu_trach || []).slice(), toi_da: +v.toi_da || 1, cham_4g: +v.cham_4g ? 1 : 0, tu_lo: +v.tu_lo ? 1 : 0, gio_tuan: v.gio_tuan == null ? 48 : v.gio_tuan,
@@ -598,10 +599,12 @@ function cdcBpVe() {
       (dsNguoi || '<div style="font-size:14px;color:var(--ui-text-2,#475467);padding:10px 0">Chưa có ai.</div>') + '</div>' +
     '<button type="button" class="btn gh" data-cdcbpthemng="1" style="margin:0 12px 12px;width:calc(100% - 24px);min-height:48px">+ Thêm người vào bộ phận</button>' +
     '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin:0 16px;line-height:1.5">Thêm một người vào đây là chuyển người đó khỏi bộ phận cũ, đổi cả ở hồ sơ nhân viên và tài khoản app (phiếu sản xuất người đó thấy theo bộ phận mới).</div>';
+  html += b.ma ? qbKhung('qbBoPhan') : '';
   var k = frame(b.ma ? b.ten || 'Bộ phận' : 'Thêm bộ phận', html + '<div style="height:20px"></div>', {
     footer: '<div style="display:flex;flex-direction:row;gap:8px"><button type="button" class="btn gh" data-cdcbpthoi="1" style="flex:1;min-height:48px">Thôi</button>' +
       '<button type="button" class="btn" data-cdcbpluu="1" style="flex:2;min-height:48px">Lưu bộ phận</button></div>'
   });
+  if (b.ma) qbBpGan(b.ma);
   k.onclick = cdcBpBam;
   var vf = k.parentNode && k.parentNode.querySelector('.vf');
   if (vf) vf.onclick = cdcBpBam;
@@ -706,6 +709,7 @@ async function cdcBpBam(e) {
   }
   if (e.target.closest('[data-cdcbpthoi]')) { cdcBpS = null; back(); return; }
   if (!e.target.closest('[data-cdcbpluu]') || cdcBpDang) return;
+  if (qbBpChuaLuu()) return;
   if (!String(b.ten || '').trim()) { toast('Ghi tên bộ phận.', 3000); return; }
   if (b.tu_lo && !(+b.gio_tuan >= 1 && +b.gio_tuan <= 48)) { toast('Giờ chuẩn mỗi tuần từ 1 tới 48.', 3500); return; }
   if (b.tu_lo && b.tu_chay && !(b.gui_gio >= '07:00' && b.gui_gio <= '21:00')) { toast('Giờ gửi lịch từ 07:00 tới 21:00.', 3500); return; }

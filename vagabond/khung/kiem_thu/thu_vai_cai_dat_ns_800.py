@@ -13,6 +13,7 @@ from unittest.mock import patch
 
 from vagabond.khung.kiem_thu.nen import ca, dung, la
 from vagabond import cham_cong as cc
+from vagabond import quyen_bo_phan as qb
 from vagabond import onboard, bo_phan_ns, cong_viec, bao_cao_ns, vai_cua_hang, dao_tao_soan
 
 GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -56,6 +57,12 @@ def _qua_cua(ham, vai):
 
 
 CUA_CAI_DAT = (
+	("quyen_bo_phan.xem", lambda: qb.xem()),
+	("quyen_bo_phan.xem_truoc", lambda: qb.xem_truoc()),
+	("quyen_bo_phan.xem_nguoi", lambda: qb.xem_nguoi(ho_so="HS-thu")),
+	("quyen_bo_phan.soan_de_xuat", lambda: qb.soan_de_xuat(ban=0)),
+	("quyen_bo_phan.luu_bo_phan", lambda: qb.luu_bo_phan(bo_phan="Bếp thử", cap="nhan_vien", cac_o=[], ban=1)),
+	("quyen_bo_phan.luu_nguoi", lambda: qb.luu_nguoi(user="thu@example.invalid", kiem_nhiem=[], ngoai_le=[], ban=1)),
 	("cham_cong.cai_dat_xem", lambda: cc.cai_dat_xem()),
 	("cham_cong.cai_dat_luu", lambda: cc.cai_dat_luu(du_lieu="{}", ban=None, lay_ip_cho="")),
 	("cham_cong.ds_nguoi", lambda: cc.ds_nguoi()),

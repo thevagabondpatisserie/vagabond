@@ -85,6 +85,7 @@ function nvDem(rows, loc, homNay) {
 }
 
 async function scrNv() {
+  if (typeof QB !== 'undefined') QB.nv = null;
   var tieuDe = 'Nhân viên';
   if (!coQuyenXemNv()) {
     frame(tieuDe, '<div class="emp"><div class="e1">🔒</div><div>Danh sách nhân viên chỉ mở cho Kế toán, giám đốc, Phòng Nhân sự và người được gán ở Quyền nhân sự.</div></div>');
@@ -220,6 +221,7 @@ function nvMo(r) {
     viec.push({ value: 'bdnghi', label: 'Báo nghỉ việc', phu: 'Ngày làm cuối, lý do, ngày nhân viên báo; Kế toán duyệt', icon: '📝' });
     viec.push({ value: 'bddoi', label: 'Đổi lương, cấp quản lý', phu: 'Lương, phụ cấp, cấp quản lý, loại nhân viên, bộ phận, địa điểm; Kế toán duyệt', icon: '🔁' });
   }
+  if (typeof coMoCaiDatNs === 'function' && coMoCaiDatNs() && (r.ho_so || r.nhan_vien)) viec.push({ value: 'quyenbp', label: 'Bộ phận kiêm nhiệm và ngoại lệ', phu: 'Soạn đề xuất quyền của người này, chưa áp dụng', icon: '🔐' });
   if (!viec.length) {
     /* v706: người được gán nút Nhân viên chỉ xem danh sách; có hồ sơ mà không có việc thì nói đúng lý do. */
     toast(r.ho_so ? 'Bạn được xem danh sách. Mở hồ sơ, phiếu onboard, đánh giá thử việc do Phòng Nhân sự làm.'
@@ -227,7 +229,8 @@ function nvMo(r) {
     return;
   }
   sheet(r.ho_ten, viec, '', function (it) {
-    if (it.value === 'hs') go(function () { return scrHsns(r.ho_so); });
+    if (it.value === 'quyenbp') qbNvMo(r);
+    else if (it.value === 'hs') go(function () { return scrHsns(r.ho_so); });
     else if (it.value === 'dg') go(function () { return r.danh_gia ? scrDgtv(r.danh_gia) : scrDgtv('', r.onboard); });
     else if (it.value === 'ob') go(function () { return scrObPhieu('', r.onboard); });
     else if (it.value === 'tk') nvMoiTk(r);
