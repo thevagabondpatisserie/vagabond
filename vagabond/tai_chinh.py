@@ -1089,7 +1089,8 @@ def _cho_chi():
 
 def _tra_truoc():
 	from vagabond import tra_truoc_khach
-	ds = (tra_truoc_khach.ds() or {}).get("khach") or []
+	tra_truoc_khach._quyen()
+	ds = (tra_truoc_khach._doc_ds() or {}).get("khach") or []
 	return round(sum(flt(x.get("con_chua_can")) for x in ds), 2), len([x for x in ds if flt(x.get("con_chua_can")) > 0])
 
 

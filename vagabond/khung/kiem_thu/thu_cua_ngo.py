@@ -245,7 +245,7 @@ CUA_NGO = {
 	# v890 giá sỉ ba tầng: mọi hàm kiểm vai ở máy chủ (xem: giám đốc, Sales, Kế toán; sửa
 	# bảng: giám đốc; gán bảng, gửi giá hợp đồng: Sales; duyệt, trả lại: Kế toán).
 	"gia_si.py": ["ds_bang", "xem_bang", "luu_bang", "tao_bang", "doi_bang", "xuat_excel_bang", "nap_excel_bang",
-		"gan_bac", "gui_gia_hd", "duyet_hd", "tra_lai_hd", "ds_hd"],
+		"gan_bac", "gui_gia_hd", "duyet_hd", "tra_lai_hd", "ds_hd", "tai_tep_hd"],
 	# v633: thanh toán thẻ OnePay. `tao_gd` là cửa của trang khách /tra-the
 	# (allow_guest, đòi khoá riêng của phiếu); `ipn` là điểm OnePay gọi về
 	# (allow_guest, tự kiểm chữ ký HMAC). Còn lại là hàm nội bộ.
@@ -711,7 +711,7 @@ CUA_NGO = {
 	"tra_truoc.py": ["chi_tiet_don", "ds_don_mua", "ds_nguon_tien", "ds_phieu", "tao_phieu"],
 	# v607: số dư khách trả trước, trừ dần.
 	# v615: kế toán chọn tài khoản phải thu Giám đốc thu hộ ngay trên màn nạp (kiểm quyền trong hàm).
-	"tra_truoc_khach.py": ["ap_dung", "cai_dat", "ds", "ghi_so_phieu_nap", "luu_tk_gd", "so_du", "so_khach", "tao_phieu_nap",
+	"tra_truoc_khach.py": ["xem_hoan_coc", "ap_dung", "cai_dat", "ds", "ghi_so_phieu_nap", "luu_tk_gd", "so_du", "so_khach", "tao_phieu_nap",
 		"tim_tk_gd"],
 	# v851: hoàn cọc khách vào TK cá nhân Giám đốc. tao, huy, do_tien_ra, mo_form, chi_tiet,
 	# cac_ngan_hang kiểm vai bán hàng; ghi_so kiểm vai kế toán trong hàm.

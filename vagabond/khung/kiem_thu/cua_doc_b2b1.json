@@ -79,7 +79,7 @@
           "fetch(url, { method: 'POST', headers: hd, credentials: 'same-origin', body: JSON.stringify(body) })"
         ]
       ],
-      "da_ra": false
+      "da_ra": true
     },
     "scrCp242": {
       "api": [
@@ -378,6 +378,124 @@
       ],
       "chua_ro": [],
       "da_ra": true
+    },
+    "scrNcc": {
+      "api": [
+        "vagabond.ncc.bo_gan",
+        "vagabond.ncc.chi_tiet",
+        "vagabond.ncc.danh_sach",
+        "vagabond.ncc.gan_hang_loat",
+        "vagabond.ncc.luu_tai_khoan",
+        "vagabond.ncc.mon_chua_gan",
+        "vagabond.ncc.xuat_excel",
+        "vagabond.ngan_hang.tim"
+      ],
+      "chua_ro": [],
+      "da_ra": true
+    },
+    "scrNccXem": {
+      "api": [
+        "vagabond.ncc.bo_gan",
+        "vagabond.ncc.chi_tiet",
+        "vagabond.ncc.gan_hang_loat",
+        "vagabond.ncc.luu_tai_khoan",
+        "vagabond.ngan_hang.tim"
+      ],
+      "chua_ro": [],
+      "da_ra": true
+    },
+    "scrNccGan": {
+      "api": [
+        "vagabond.ncc.danh_sach",
+        "vagabond.ncc.gan_hang_loat",
+        "vagabond.ncc.mon_chua_gan"
+      ],
+      "chua_ro": [],
+      "da_ra": true
+    },
+    "scrSoDuTraTruoc": {
+      "api": [
+        "frappe.core.doctype.user.user.reset_password",
+        "login",
+        "vagabond.cong_no.tim_khach",
+        "vagabond.dang_nhap_nv.dang_nhap",
+        "vagabond.dang_nhap_nv.gui_ma",
+        "vagabond.doi_soat_sepay.ung_vien",
+        "vagabond.hoan_coc.bo_noi_sao_ke",
+        "vagabond.hoan_coc.cac_ngan_hang",
+        "vagabond.hoan_coc.cac_tk_gd",
+        "vagabond.hoan_coc.chi_tiet",
+        "vagabond.hoan_coc.do_tien_ra",
+        "vagabond.hoan_coc.ghi_so",
+        "vagabond.hoan_coc.huy",
+        "vagabond.hoan_coc.luu_tk_gd",
+        "vagabond.hoan_coc.mo_form",
+        "vagabond.hoan_coc.noi_sao_ke",
+        "vagabond.hoan_coc.tao",
+        "vagabond.hoan_coc.ung_vien_sao_ke",
+        "vagabond.khung.cong_cu_ds.xuat_excel",
+        "vagabond.tra_truoc_khach.cai_dat",
+        "vagabond.tra_truoc_khach.ds",
+        "vagabond.tra_truoc_khach.ghi_so_phieu_nap",
+        "vagabond.tra_truoc_khach.luu_tk_gd",
+        "vagabond.tra_truoc_khach.so_khach",
+        "vagabond.tra_truoc_khach.tao_phieu_nap",
+        "vagabond.tra_truoc_khach.tim_tk_gd",
+        "vagabond.tra_truoc_khach.xem_hoan_coc"
+      ],
+      "chua_ro": [
+        [
+          "scrKhopSepay",
+          "api(o.api_doc || 'vagabond.doi_soat_sepay.ung_vien', Object.assign(o.api_doc ? {} : {loai:o.loai, ma_phieu:o.ma}, loc, o.tham_so_doc || {}))"
+        ],
+        [
+          "lgPost",
+          "fetch(url, { method: 'POST', headers: hd, credentials: 'same-origin', body: JSON.stringify(body) })"
+        ]
+      ],
+      "da_ra": true
+    },
+    "scrSoDuKhach": {
+      "api": [
+        "frappe.core.doctype.user.user.reset_password",
+        "login",
+        "vagabond.cong_no.tim_khach",
+        "vagabond.dang_nhap_nv.dang_nhap",
+        "vagabond.dang_nhap_nv.gui_ma",
+        "vagabond.doi_soat_sepay.ung_vien",
+        "vagabond.hoan_coc.bo_noi_sao_ke",
+        "vagabond.hoan_coc.cac_ngan_hang",
+        "vagabond.hoan_coc.cac_tk_gd",
+        "vagabond.hoan_coc.chi_tiet",
+        "vagabond.hoan_coc.do_tien_ra",
+        "vagabond.hoan_coc.ghi_so",
+        "vagabond.hoan_coc.huy",
+        "vagabond.hoan_coc.luu_tk_gd",
+        "vagabond.hoan_coc.mo_form",
+        "vagabond.hoan_coc.noi_sao_ke",
+        "vagabond.hoan_coc.tao",
+        "vagabond.hoan_coc.ung_vien_sao_ke",
+        "vagabond.khung.cong_cu_ds.xuat_excel",
+        "vagabond.tra_truoc_khach.cai_dat",
+        "vagabond.tra_truoc_khach.ds",
+        "vagabond.tra_truoc_khach.ghi_so_phieu_nap",
+        "vagabond.tra_truoc_khach.luu_tk_gd",
+        "vagabond.tra_truoc_khach.so_khach",
+        "vagabond.tra_truoc_khach.tao_phieu_nap",
+        "vagabond.tra_truoc_khach.tim_tk_gd",
+        "vagabond.tra_truoc_khach.xem_hoan_coc"
+      ],
+      "chua_ro": [
+        [
+          "scrKhopSepay",
+          "api(o.api_doc || 'vagabond.doi_soat_sepay.ung_vien', Object.assign(o.api_doc ? {} : {loai:o.loai, ma_phieu:o.ma}, loc, o.tham_so_doc || {}))"
+        ],
+        [
+          "lgPost",
+          "fetch(url, { method: 'POST', headers: hd, credentials: 'same-origin', body: JSON.stringify(body) })"
+        ]
+      ],
+      "da_ra": true
     }
   },
   "api": {
@@ -390,12 +508,12 @@
       "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
     },
     "frappe.core.doctype.user.user.reset_password": {
-      "loai": "ha_tang",
-      "ly_do": "Hạ tầng đăng nhập gọi từ luồng hết phiên của dsXuatExcel, không phải đọc dữ liệu của ô."
+      "loai": "ghi",
+      "ly_do": "Thao tác duyệt/trả giá giữ nguyên cửa vai Kế toán cũ, không cấp theo ô đọc."
     },
     "login": {
-      "loai": "ha_tang",
-      "ly_do": "Hạ tầng đăng nhập gọi từ luồng hết phiên của dsXuatExcel, không phải đọc dữ liệu của ô."
+      "loai": "ghi",
+      "ly_do": "Thao tác duyệt/trả giá giữ nguyên cửa vai Kế toán cũ, không cấp theo ô đọc."
     },
     "upload_file": {
       "loai": "chua_thu",
@@ -569,16 +687,16 @@
       "ly_do": "Thao tác ghi hoặc bộ chọn của thao tác trên màn hiện có. Giữ nguyên kiểm vai và phạm vi tại API, không dùng quyền đọc ô để mở."
     },
     "vagabond.cong_no.tim_khach": {
-      "loai": "chua_thu",
-      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+      "loai": "ghi",
+      "ly_do": "Luồng nạp/hoàn, bộ chọn, đăng nhập hoặc xuất chung giữ cửa cũ; quyền SODU không mở thao tác."
     },
     "vagabond.dang_nhap_nv.dang_nhap": {
-      "loai": "ha_tang",
-      "ly_do": "Hạ tầng đăng nhập gọi từ luồng hết phiên của dsXuatExcel, không phải đọc dữ liệu của ô."
+      "loai": "ghi",
+      "ly_do": "Thao tác duyệt/trả giá giữ nguyên cửa vai Kế toán cũ, không cấp theo ô đọc."
     },
     "vagabond.dang_nhap_nv.gui_ma": {
-      "loai": "ha_tang",
-      "ly_do": "Hạ tầng đăng nhập gọi từ luồng hết phiên của dsXuatExcel, không phải đọc dữ liệu của ô."
+      "loai": "ghi",
+      "ly_do": "Thao tác duyệt/trả giá giữ nguyên cửa vai Kế toán cũ, không cấp theo ô đọc."
     },
     "vagabond.doi_chieu_app.bo": {
       "loai": "chua_thu",
@@ -657,8 +775,8 @@
       "ly_do": "Bộ chọn nối tờ hoá đơn của BC05 dùng thao tác đối soát, giữ cửa vai lập cũ, không được cấp bởi quyền đọc báo cáo."
     },
     "vagabond.doi_soat_sepay.ung_vien": {
-      "loai": "chua_thu",
-      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+      "loai": "ghi",
+      "ly_do": "Luồng nạp/hoàn, bộ chọn, đăng nhập hoặc xuất chung giữ cửa cũ; quyền SODU không mở thao tác."
     },
     "vagabond.don_mua_cho.hen_lai": {
       "loai": "chua_thu",
@@ -709,16 +827,17 @@
       "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
     },
     "vagabond.gia_si.ds_hd": {
-      "loai": "chua_thu",
-      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+      "loai": "cua",
+      "ly_do": "Cửa đọc ô GHDSI, cờ duyệt theo vai cũ; đường tệp cho người thêm ô kiểm quan hệ.",
+      "ham_gac": "kiem_doc_o"
     },
     "vagabond.gia_si.duyet_hd": {
-      "loai": "chua_thu",
-      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+      "loai": "ghi",
+      "ly_do": "Thao tác duyệt/trả giá giữ nguyên cửa vai Kế toán cũ, không cấp theo ô đọc."
     },
     "vagabond.gia_si.tra_lai_hd": {
-      "loai": "chua_thu",
-      "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
+      "loai": "ghi",
+      "ly_do": "Thao tác duyệt/trả giá giữ nguyên cửa vai Kế toán cũ, không cấp theo ô đọc."
     },
     "vagabond.hach_toan_thang.xem": {
       "loai": "chua_thu",
@@ -817,9 +936,8 @@
       "ly_do": "Nằm trên đường màn chưa thu trong lượt này; liên quan chứng từ/tệp hoặc bộ chọn chung cần tách cùng lượt 2, không khai ô trong O_THU_DUOC."
     },
     "vagabond.khung.cong_cu_ds.xuat_excel": {
-      "loai": "cua",
-      "ham_gac": "adapter",
-      "ly_do": "Cửa đọc được kiểm theo ô cố định hoặc mã kín; xuất tru_kho đi qua adapter tru_kho_bu.xuat_ds."
+      "loai": "ghi",
+      "ly_do": "Thao tác duyệt/trả giá giữ nguyên cửa vai Kế toán cũ, không cấp theo ô đọc."
     },
     "vagabond.khung.ds.chay": {
       "loai": "cua",
@@ -1152,6 +1270,130 @@
       "loai": "cua",
       "ham_gac": "kiem_doc_o",
       "ly_do": "Cửa đọc riêng theo ô; cấu hình, lưu và chạy khấu hao giữ cửa thao tác cũ, không mở theo quyền đọc."
+    },
+    "vagabond.ncc.bo_gan": {
+      "loai": "ghi",
+      "ly_do": "Thao tác hoặc bộ chọn giữ nguyên cửa vai nghiệp vụ cũ, không cấp theo ô NCC."
+    },
+    "vagabond.ncc.chi_tiet": {
+      "loai": "cua",
+      "ly_do": "Cửa đọc ô NCC, chỉ cấp đọc và giữ che tài khoản theo vai cũ.",
+      "ham_gac": "kiem_doc_o"
+    },
+    "vagabond.ncc.danh_sach": {
+      "loai": "cua",
+      "ly_do": "Cửa đọc ô NCC, chỉ cấp đọc và giữ che tài khoản theo vai cũ.",
+      "ham_gac": "kiem_doc_o"
+    },
+    "vagabond.ncc.gan_hang_loat": {
+      "loai": "ghi",
+      "ly_do": "Thao tác hoặc bộ chọn giữ nguyên cửa vai nghiệp vụ cũ, không cấp theo ô NCC."
+    },
+    "vagabond.ncc.luu_tai_khoan": {
+      "loai": "ghi",
+      "ly_do": "Thao tác hoặc bộ chọn giữ nguyên cửa vai nghiệp vụ cũ, không cấp theo ô NCC."
+    },
+    "vagabond.ncc.mon_chua_gan": {
+      "loai": "cua",
+      "ly_do": "Cửa đọc ô NCC, chỉ cấp đọc và giữ che tài khoản theo vai cũ.",
+      "ham_gac": "kiem_doc_o"
+    },
+    "vagabond.ncc.xuat_excel": {
+      "loai": "cua",
+      "ly_do": "Cửa đọc ô NCC, chỉ cấp đọc và giữ che tài khoản theo vai cũ.",
+      "ham_gac": "kiem_doc_o"
+    },
+    "vagabond.ngan_hang.tim": {
+      "loai": "ghi",
+      "ly_do": "Thao tác hoặc bộ chọn giữ nguyên cửa vai nghiệp vụ cũ, không cấp theo ô NCC."
+    },
+    "vagabond.gia_si.tai_tep_hd": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa tải do máy chủ trả, kiểm ô GHDSI và File gắn đúng hợp đồng từ mã phiếu."
+    },
+    "vagabond.hoan_coc.bo_noi_sao_ke": {
+      "loai": "ghi",
+      "ly_do": "Luồng nạp/hoàn, bộ chọn, đăng nhập hoặc xuất chung giữ cửa cũ; quyền SODU không mở thao tác."
+    },
+    "vagabond.hoan_coc.cac_ngan_hang": {
+      "loai": "ghi",
+      "ly_do": "Luồng nạp/hoàn, bộ chọn, đăng nhập hoặc xuất chung giữ cửa cũ; quyền SODU không mở thao tác."
+    },
+    "vagabond.hoan_coc.cac_tk_gd": {
+      "loai": "ghi",
+      "ly_do": "Luồng nạp/hoàn, bộ chọn, đăng nhập hoặc xuất chung giữ cửa cũ; quyền SODU không mở thao tác."
+    },
+    "vagabond.hoan_coc.chi_tiet": {
+      "loai": "ghi",
+      "ly_do": "Luồng nạp/hoàn, bộ chọn, đăng nhập hoặc xuất chung giữ cửa cũ; quyền SODU không mở thao tác."
+    },
+    "vagabond.hoan_coc.do_tien_ra": {
+      "loai": "ghi",
+      "ly_do": "Luồng nạp/hoàn, bộ chọn, đăng nhập hoặc xuất chung giữ cửa cũ; quyền SODU không mở thao tác."
+    },
+    "vagabond.hoan_coc.ghi_so": {
+      "loai": "ghi",
+      "ly_do": "Luồng nạp/hoàn, bộ chọn, đăng nhập hoặc xuất chung giữ cửa cũ; quyền SODU không mở thao tác."
+    },
+    "vagabond.hoan_coc.huy": {
+      "loai": "ghi",
+      "ly_do": "Luồng nạp/hoàn, bộ chọn, đăng nhập hoặc xuất chung giữ cửa cũ; quyền SODU không mở thao tác."
+    },
+    "vagabond.hoan_coc.luu_tk_gd": {
+      "loai": "ghi",
+      "ly_do": "Luồng nạp/hoàn, bộ chọn, đăng nhập hoặc xuất chung giữ cửa cũ; quyền SODU không mở thao tác."
+    },
+    "vagabond.hoan_coc.mo_form": {
+      "loai": "ghi",
+      "ly_do": "Luồng nạp/hoàn, bộ chọn, đăng nhập hoặc xuất chung giữ cửa cũ; quyền SODU không mở thao tác."
+    },
+    "vagabond.hoan_coc.noi_sao_ke": {
+      "loai": "ghi",
+      "ly_do": "Luồng nạp/hoàn, bộ chọn, đăng nhập hoặc xuất chung giữ cửa cũ; quyền SODU không mở thao tác."
+    },
+    "vagabond.hoan_coc.tao": {
+      "loai": "ghi",
+      "ly_do": "Luồng nạp/hoàn, bộ chọn, đăng nhập hoặc xuất chung giữ cửa cũ; quyền SODU không mở thao tác."
+    },
+    "vagabond.hoan_coc.ung_vien_sao_ke": {
+      "loai": "ghi",
+      "ly_do": "Luồng nạp/hoàn, bộ chọn, đăng nhập hoặc xuất chung giữ cửa cũ; quyền SODU không mở thao tác."
+    },
+    "vagabond.tra_truoc_khach.cai_dat": {
+      "loai": "ghi",
+      "ly_do": "Luồng nạp/hoàn, bộ chọn, đăng nhập hoặc xuất chung giữ cửa cũ; quyền SODU không mở thao tác."
+    },
+    "vagabond.tra_truoc_khach.ds": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định SODU, hồ sơ hoàn chỉ theo đúng khách và công ty của sổ."
+    },
+    "vagabond.tra_truoc_khach.ghi_so_phieu_nap": {
+      "loai": "ghi",
+      "ly_do": "Luồng nạp/hoàn, bộ chọn, đăng nhập hoặc xuất chung giữ cửa cũ; quyền SODU không mở thao tác."
+    },
+    "vagabond.tra_truoc_khach.luu_tk_gd": {
+      "loai": "ghi",
+      "ly_do": "Luồng nạp/hoàn, bộ chọn, đăng nhập hoặc xuất chung giữ cửa cũ; quyền SODU không mở thao tác."
+    },
+    "vagabond.tra_truoc_khach.so_khach": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định SODU, hồ sơ hoàn chỉ theo đúng khách và công ty của sổ."
+    },
+    "vagabond.tra_truoc_khach.tao_phieu_nap": {
+      "loai": "ghi",
+      "ly_do": "Luồng nạp/hoàn, bộ chọn, đăng nhập hoặc xuất chung giữ cửa cũ; quyền SODU không mở thao tác."
+    },
+    "vagabond.tra_truoc_khach.tim_tk_gd": {
+      "loai": "ghi",
+      "ly_do": "Luồng nạp/hoàn, bộ chọn, đăng nhập hoặc xuất chung giữ cửa cũ; quyền SODU không mở thao tác."
+    },
+    "vagabond.tra_truoc_khach.xem_hoan_coc": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Cửa đọc cố định SODU, hồ sơ hoàn chỉ theo đúng khách và công ty của sổ."
     }
   },
   "doc_chung_khong_nam_trong_man": {
@@ -1571,6 +1813,66 @@
         "mo_khoa_ccdc",
         {
           "that_su": 0
+        }
+      ]
+    ],
+    "NCC": [
+      [
+        "ncc",
+        "danh_sach",
+        {}
+      ],
+      [
+        "ncc",
+        "chi_tiet",
+        {
+          "ncc": "THU"
+        }
+      ],
+      [
+        "ncc",
+        "mon_chua_gan",
+        {}
+      ],
+      [
+        "ncc",
+        "xuat_excel",
+        {}
+      ]
+    ],
+    "GHDSI": [
+      [
+        "gia_si",
+        "ds_hd",
+        {}
+      ],
+      [
+        "gia_si",
+        "tai_tep_hd",
+        {
+          "name": "THU"
+        }
+      ]
+    ],
+    "SODU": [
+      [
+        "tra_truoc_khach",
+        "ds",
+        {}
+      ],
+      [
+        "tra_truoc_khach",
+        "so_khach",
+        {
+          "khach": "THU"
+        }
+      ],
+      [
+        "tra_truoc_khach",
+        "xem_hoan_coc",
+        {
+          "khach": "THU",
+          "ten": "THU"
         }
       ]
     ]
