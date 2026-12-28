@@ -254,12 +254,13 @@ def giu_dau_may_chia(doc, method=None):
 	giu = cu and cint(cu.get("vgb_may_chia")) and cu.get("kho") == doc.get("kho") \
 		and str(cu.get("ngay_kiem")) == str(doc.get("ngay_kiem")) and duoc_dem_kho(doc.get("kho"))
 	doc.vgb_may_chia = 1 if giu else 0
-	if giu and cu.get("trang_thai") == "Đang kiểm" and doc.get("trang_thai") != "Đã huỷ":
+	if giu:
 		con = {r.get("item_code") for r in doc.get("items") or []}
 		bo = [r.get("item_name") or r.get("item_code") for r in cu.get("items") or [] if r.get("item_code") not in con]
 		if bo:
 			frappe.throw("Phiếu Đếm hôm nay không bỏ bớt món: %s. Trong kho hết sạch thì nhập 0." % ", ".join(bo[:3]))
-		if doc.get("trang_thai") != "Đang kiểm":
+		# Vao trang thai da dem tu bat ky dau, ke ca khoi phuc phieu da huy (Codex #1143).
+		if doc.get("trang_thai") in TRANG_THAI_DA_DEM and cu.get("trang_thai") not in TRANG_THAI_DA_DEM:
 			phai_dem_du(doc)
 
 
@@ -405,7 +406,7 @@ def viec_dem_cua_toi(bo_phan_hs, ds_ngay_ca):
 	p = _phieu_hom_nay(kho, ngay)
 	if p:
 		return {"kho": kho, "ten": ten_noi_dem(kho), "so_mon": cint(p.get("so_mon")), "da_dem": cint(p.get("da_dem")),
-			"xong": 0 if p.get("trang_thai") == "Đang kiểm" else 1}
+			"xong": 1 if p.get("trang_thai") in TRANG_THAI_DA_DEM else 0}
 	so = len(lich_kho(kho, MOI_NGAY_BEP)["dong"])
 	return {"kho": kho, "ten": ten_noi_dem(kho), "so_mon": so, "da_dem": 0, "xong": 0} if so else None
 

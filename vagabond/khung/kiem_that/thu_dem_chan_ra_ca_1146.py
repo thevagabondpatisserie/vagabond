@@ -72,6 +72,19 @@ def _chan_ra():
 		nen._DA_TAO.append(("Phieu Kiem Ke", r["name"]))
 		bi_chan("mở phiếu mà chưa đếm")
 		p = frappe.get_doc("Phieu Kiem Ke", r["name"])
+		p.trang_thai = "Đã huỷ"
+		p.save(ignore_permissions=True)
+		p.trang_thai = "Chờ duyệt"
+		try:
+			p.save(ignore_permissions=True)
+			dung("huỷ rồi khôi phục sang Chờ duyệt khi chưa đếm phải bị chặn", False)
+		except frappe.ValidationError as e:
+			frappe.clear_messages()
+			dung("câu báo: %s" % e, "Còn 2 món chưa nhập số" in str(e))
+		bi_chan("huỷ rồi khôi phục")
+		p.reload()
+		p.trang_thai = "Đang kiểm"
+		p.save(ignore_permissions=True)
 		dung("mở phiếu máy chia, không mở phiếu lập tay", r["name"] != gia.name)
 		la("phiếu có đủ món", sorted(x.item_code for x in p.items), sorted(mon))
 		for x in p.items:

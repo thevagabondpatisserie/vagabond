@@ -113,13 +113,13 @@ def _khong_chan():
 
 @ca("v1146: phiếu máy chia không bỏ bớt món được để chốt cho nhanh; thêm món, phiếu lập tay thì như cũ")
 def _khong_bo_mon():
-	def luu(ma, dau=1, tt="Đang kiểm", da_dem=0):
+	def luu(ma, dau=1, tt="Đang kiểm", da_dem=0, tu="Đang kiểm"):
 		def p(ds, tt="Đang kiểm"):
 			x = {"kho": PASTRY, "ngay_kiem": NGAY, "vgb_may_chia": dau, "trang_thai": tt,
 				"items": [{"item_code": m, "item_name": "Món " + m, "da_dem": da_dem} for m in ds]}
 			return NS(get=lambda k, d=None: x.get(k, d), **x)
 		d = p(ma, tt)
-		d.get_doc_before_save = lambda: p(["A", "B"])
+		d.get_doc_before_save = lambda: p(["A", "B"], tu)
 		with um.patch.object(kk, "duoc_dem_kho", lambda k: True):
 			try:
 				kk.giu_dau_may_chia(d)
@@ -133,6 +133,12 @@ def _khong_bo_mon():
 	for tt in ("Chờ duyệt", "Đã chốt"):
 		dung(tt + " khi chưa đếm", "Còn 2 món chưa nhập số" in str(luu(["A", "B"], tt=tt)))
 		la(tt + " khi đã đếm đủ", luu(["A", "B"], tt=tt, da_dem=1), 1)
+	# Codex #1143: huỷ rồi khôi phục là hai lần lưu, lần sau không được coi là đã đếm.
+	for tt in ("Chờ duyệt", "Đã chốt", "Đã ghi sổ"):
+		dung("khôi phục phiếu đã huỷ sang " + tt, "Còn 2 món chưa nhập số" in str(luu(["A", "B"], tu="Đã huỷ", tt=tt)))
+	for tt, tu in (("Đã huỷ", "Đang kiểm"), ("Đang kiểm", "Đã huỷ"), ("Chờ duyệt", "Chờ duyệt")):
+		dung("bỏ món khi %s sang %s" % (tu, tt), "không bỏ bớt món" in str(luu(["A"], tu=tu, tt=tt, da_dem=1)))
+	la("phiếu đã chốt từ bản cũ còn món chưa đếm: kế toán vẫn ghi sổ được", luu(["A", "B"], tu="Chờ duyệt", tt="Đã ghi sổ"), 1)
 	la("huỷ phiếu thì được, vì phải đếm phiếu mới", luu(["A", "B"], tt="Đã huỷ"), 1)
 
 
