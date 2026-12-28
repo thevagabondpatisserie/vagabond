@@ -200,6 +200,25 @@ def _khong_lam_thua():
 	dung("nêu cả hai lý do", M.LD_LENH_MO in kq["chua"][(w.tp, w.kho_tp)]["ly_do"] and M.LD_CHUYEN in kq["chua"][(w.tp, w.kho_tp)]["ly_do"])
 
 
+@ca("v1134 điểm bán còn sẵn bánh cho tờ đang chờ: không làm thêm, vẫn trừ kho cho hoá đơn đó trong đêm")
+@_sach_may
+def _co_san():
+	w = _dung()
+	hd = _ban(w, 2)
+	frappe.flags[M.CO] = True  # nhập bánh mà không gọi trừ bù ngay, như tồn có từ trước
+	try:
+		_nhap(w.ct, w.kho_tp, w.tp, 2)
+	finally:
+		frappe.flags[M.CO] = False
+	hd.reload()
+	la("vẫn chờ", hd.vgb_chua_tru_kho, 1)
+	_bat(M.O_TU)
+	kq = M.chay(chi_hd=[hd.name], dem={}, commit=False)
+	hd.reload()
+	la("không làm thêm, một tờ được trừ", (kq.get("da"), kq.get("chua"), kq.get("hd")), ({}, {}, 1))
+	la("hoá đơn đủ, tồn 0, không lệnh", (hd.vgb_chua_tru_kho, _ton(w.tp, w.kho_tp), _so_lenh(w)), (0, 0.0, [0, 0, 0]))
+
+
 @ca("v1134 kế toán huỷ phiếu máy ghi vì bếp báo lệch: đêm sau máy không ghi lại phần dư đó")
 @_sach_may
 def _huy_khong_ghi_lai():

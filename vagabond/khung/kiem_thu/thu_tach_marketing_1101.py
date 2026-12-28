@@ -57,7 +57,7 @@ def _():
 	la("tên hai phân hệ", k["sales"]["ten"], ["Khách hàng", "Marketing"])
 	for ten in ("sales", "quay"):
 		la(ten + ": không còn ô Marketing nào, kể cả Kế hoạch, Brief khi máy chủ trả cờ vai soạn", k[ten]["MKT"], [])
-		la(ten + ": giữ đủ việc khách hàng", k[ten]["KHG"], ["HOMNAY", "CRMGOI", "KH", "TIMSI"])
+		la(ten + ": giữ đủ việc khách hàng", k[ten]["KHG"], ["HOMNAY", "CRMGOI", "DGGOOG", "KH", "TIMSI"])
 	la("Sales được giao brief, việc kế hoạch: vẫn thấy đúng hai ô việc của mình", k["sales_duoc_giao"]["MKT"], ["KHMKT", "BRIEF"])
 	for ten in ("shipper", "bep", "khong_goi"):
 		la(ten + ": không thấy hai phân hệ này", (k[ten]["KHG"], k[ten]["MKT"]), ([], []))

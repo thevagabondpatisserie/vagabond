@@ -335,14 +335,13 @@ def _quyen_trang_chu(vai):
 		"tim_si": _co_tim_si()}
 
 	from vagabond.khung.ds import danh_ba
-	from vagabond.danh_ba_o import tinh_o
 	kq['atelier_tao'] = _co_atelier()
 	kq['danh_muc'] = {o['ma']: o['ten'] for o in danh_ba()}
 	kq['quyen_nen']['doc'] = {dt: bool(frappe.db.exists("DocType", dt) and frappe.has_permission(dt, "read")) for dt in (
 		"Department", "Material Request", "Payment Entry", "Work Order",
 		"Purchase Receipt", "RnD Purchase Request", "Phieu Kiem Ke", "Sales Invoice",
 	)}
-	kq['o_trang_chu'] = {'user': frappe.session.user, 'vai': sorted(vai), 'ma': tinh_o(vai, kq),
+	kq['o_trang_chu'] = {'user': frappe.session.user, 'vai': sorted(vai), 'ma': tinh_o_hien_nay(vai, kq),
 		'quyen_nen': kq['quyen_nen'], 'brief': kq['brief'],
 		'ke_hoach_mkt': kq['ke_hoach_mkt'], 'tim_si': kq['tim_si'],
 		'danh_muc': kq['danh_muc'], 'cham_cong': kq['cham_cong'], 'ho_so_nv': kq['ho_so_nv'],
@@ -350,6 +349,12 @@ def _quyen_trang_chu(vai):
 		# Không để lỗi một phần giả làm danh sách quyền thành công rồi mất Chấm công.
 		'loi': kq['cham_cong'] is None}
 	return kq
+
+
+def tinh_o_hien_nay(vai, ngu_canh):
+	"""Cùng cửa tính ô cho boot và bản xem trước B1, không có luật thứ hai."""
+	from vagabond.danh_ba_o import tinh_o
+	return tinh_o(vai, ngu_canh)
 
 
 def _co_atelier():

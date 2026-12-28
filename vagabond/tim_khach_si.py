@@ -119,8 +119,8 @@ def _vai_duoc():
 	return set(bai_dang.QUYEN_SOAN) | set(banh_si.QUYEN_SALES_SI)
 
 
-def duoc_dung(user=None):
-	return bool(_vai_duoc() & set(frappe.get_roles(user or frappe.session.user)))
+def duoc_dung(user=None, vai=None):
+	return bool(_vai_duoc() & set(vai if vai is not None else frappe.get_roles(user or frappe.session.user)))
 
 
 def _kiem():

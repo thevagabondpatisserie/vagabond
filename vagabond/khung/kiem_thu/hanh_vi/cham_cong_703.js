@@ -32,6 +32,11 @@ function layHam(src, ten) {
 var HAM = ['h', 'money', 'vgbChuan', 'vgbKhop', 'sheet', 'confirmSheet', 'promptSheet'].map(function (t) { return layHam(NEN, t); })
   .concat([layHam(POS, 'posChipNut'), layHam(KM, 'kmHangChip'), layHam(KHO, 'errMsg'), layHam(doc('07-hop-thoai.js'), 'hopKhung'), 'var VGB_SO_VE = 0;', layHam(doc('01-khung-app.js'), 'vgbManNay')]).join('\n');
 
+/* B1 dùng khung giữ ô đang gõ của app; nạp hàm thật, không viết lại phép vẽ. */
+var KHUNG = doc('01-khung-app.js');
+HAM += '\nvar VGB_GO = null;\n' + KHUNG.match(/var VGB_NGHE = [^;]+;/)[0] + '\n' + ['vgbVeGiuO', 'vgbODangGo', 'vgbTimLaiO', 'vgbKieuO', 'vgbGhiNghe', 'vgbLaOChu', 'vgbGoNghe', 'vgbChepThuocTinh'].map(function (n) { return layHam(KHUNG, n); }).join('\n');
+var QB_MAU = require('../../../../cong_cu/ui_b/du_lieu_quyen_bo_phan_1128.cjs').tao(0).cau;
+
 var TRA = null, MOI = null, NVKQ = null, TRA_THEO = {};
 
 function dungMoi(vai) {
@@ -60,6 +65,7 @@ function dungMoi(vai) {
     api: function (duong, ts) {
       goi.push({ duong: duong, ts: ts });
       var t = TRA_THEO[duong];
+      if (t === undefined && duong === 'vagabond.quyen_bo_phan.xem') t = QB_MAU;
       if (t instanceof Error) return Promise.reject(t);
       return Promise.resolve(JSON.parse(JSON.stringify(t === undefined ? { ok: 1 } : (typeof t === 'function' ? t(ts) : t))));
     }

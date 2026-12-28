@@ -3562,7 +3562,7 @@ Từ khoá: xem lại đơn, đơn đã đặt, đơn của khách, gửi xác n
 - Đơn vừa lên thì chờ hai phút mới có nút Gửi xác nhận, vì tin tự động đang trên đường gửi.
 - Tin máy gửi cho khách hiện ngay trên khung chat, bấm vào link trong tin là mở được trang của đơn.
 - Máy hỏi "Tin xác nhận trước chưa rõ đã tới khách": xem lại khung chat, khách chưa thấy tin mới bấm [[Gửi lại]].
-- Khách chuyển khoản sai nội dung thì hệ thống không nhận ra. Kế toán xác nhận đã nhận tiền thì đơn cũng thành Đã trả tiền.
+- Khách chuyển khoản sai nội dung: đơn mã VGB thì máy tự nối theo số tiền khi chắc chắn. Không nối được thì Kế toán xác nhận đã nhận tiền, đơn cũng thành Đã trả tiền.
 
 ## Chat tư vấn khách: đơn Tạm giữ bánh cho khách
 Từ khoá: đơn tạm, giữ tạm, giữ bánh, hold bánh, chờ chốt, xác nhận đơn, khách chưa chốt, kiểm bánh, trừ bánh
@@ -4179,6 +4179,21 @@ Nút này hiện khi quản trị đã bật "Bỏ Pancake, lên đơn trong ERP
 - Thẻ tự lưu nháp cho từng Sales. Lỡ thoát thì bấm lại [[+ Tạo đơn]], chữ còn đủ.
 - Khách trả ở quầy: Thu ngân tìm mã đơn ở thẻ Thu tại quầy rồi thu, Sales không ghi thêm gì.
 - Khách trả thẳng cho Sales, hay chuyển khoản quên ghi mã: mở đơn, bấm Ghi đã trả. Số này để nhân viên giao hàng biết còn thu bao nhiêu, không thay phiếu thu của Kế toán. Ghi nhầm thì bấm lại để sửa.
+
+## Khách chuyển khoản không ghi mã đơn: máy tự nối tiền vào đơn VGB
+Từ khoá: chuyển khoản quên mã, sai nội dung, xoá nội dung, máy đã nhận, gỡ khoản, nối tiền, tiền chưa vào đơn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quản lý cửa hàng, Kế toán | Đơn hàng, mở đơn mã VGB, khối Thanh toán | [[Gỡ]] |
+
+Khách xoá mã đơn khỏi nội dung thì máy vẫn tự nối tiền vào đơn, chậm nhất khoảng 15 phút, không ai phải bấm gì. Đơn đã nối có dòng "Máy đã nhận" kèm số tiền và giờ. Đơn khách tự đặt trên trang bánh cũng vậy, biên nhận của khách tự chuyển sang đã trả.
+
+**Lưu ý**
+- Máy chỉ nối khi sao kê ghi tiền về trong 48 giờ sau lúc lên đơn, đúng số còn thiếu, và chỉ một đơn đang chờ số tiền đó.
+- Hai đơn cùng số tiền, công nợ, hợp đồng hay báo giá đang chờ đúng số đó, đơn khác từng gửi mã QR đúng số đó rồi mới đổi tiền, hay khách chuyển thiếu, chuyển dư: máy không đoán. Mở đơn, bấm Ghi đã trả như trước.
+- Khoản đó là của khách khác: bấm [[Gỡ]]. Đơn trở lại còn thu, máy không tự nối lại khoản này.
+- Hoá đơn của đơn đã ghi sổ thì không gỡ được nữa, báo Kế toán.
 
 ## Sửa, huỷ đơn đặt bánh trong ERP
 Từ khoá: sửa đơn ERP, sửa đơn web, đổi món, đổi ngày, huỷ đơn, đơn bị khoá, cập nhật đơn

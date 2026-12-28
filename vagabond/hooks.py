@@ -1463,6 +1463,9 @@ scheduler_events.setdefault("cron", {}).setdefault("0,20,40 8 * * *", []).append
 # v818 (#760 nền + M01): mỗi 15 phút tìm khách chưa chốt từ chat, form khách, đơn web; chỉ mô phỏng,
 # mọi quy tắc mặc định Tắt, dừng khẩn thì không làm gì. Tự đóng cơ hội khi khách đã mua.
 scheduler_events.setdefault("cron", {}).setdefault("3,18,33,48 * * * *", []).append("vagabond.co_hoi.quet")
+# v1127: mỗi 15 phút đọc đánh giá Google, mỗi ngày một lượt đọc đủ; AI soạn sẵn câu trả lời, không tự gửi.
+# Chưa nối Google thì không làm gì. Hàng đợi dài vì lượt đầu có thể đọc nhiều trang.
+scheduler_events.setdefault("cron", {}).setdefault("11,26,41,56 * * * *", []).append("vagabond.danh_gia_google.quet_nen")
 scheduler_events.setdefault("cron", {}).setdefault("47 2 * * *", []).append("vagabond.chi_phi_242.quet_tu_dong")
 for _event in ("before_submit", "before_update_after_submit"):
     _old = doc_events.setdefault("Journal Entry", {}).get(_event, [])
@@ -1618,6 +1621,12 @@ scheduler_events.setdefault("cron", {}).setdefault("25 3 * * *", []).append("vag
 
 # v1100 Menu đặt trước theo tháng: 08:40 nhắc người giữ mảng duyệt menu tháng sau (từ ngày 20, 3 ngày một lần).
 scheduler_events.setdefault("cron", {}).setdefault("40 8 * * *", []).append("vagabond.menu_dat_truoc.nhac_duyet")
+
+# v1130: dữ liệu quyền đề xuất chỉ đi qua dịch vụ, không mở Desk/API tài liệu.
+for _dt_b1 in ("Vagabond Bang Quyen", "Vagabond Phan Cong Quyen", "Vagabond Bang Quyen Dong",
+               "Vagabond Quyen Kiem Nhiem", "Vagabond Quyen Ngoai Le"):
+    permission_query_conditions[_dt_b1] = "vagabond.quyen_bo_phan.loc_tai_lieu"
+    has_permission[_dt_b1] = "vagabond.quyen_bo_phan.quyen_tai_lieu"
 
 # v1134 máy tự ghi sản xuất bánh theo số bán và Kiểm bánh: 23:35, sau chuỗi ghi sổ hoá đơn 23:00 (anh Việt 28/12/2026).
 scheduler_events.setdefault("cron", {}).setdefault("35 23 * * *", []).append("vagabond.may_ghi_sx.xep")

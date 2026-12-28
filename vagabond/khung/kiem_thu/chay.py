@@ -855,6 +855,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v1101 tách phân hệ Khách hàng và Marketing (anh Việt 27/12/2026).
 	thu_tach_marketing_1101,
 	thu_phan_quyen_a_1113,
+	thu_quyen_bo_phan_1128,
 	# v1096 web nhận bánh ổ đặt trước tới 31/01, có trần mỗi ngày (anh Việt chọn 27/12/2026).
 	thu_dat_xa_web_1096,
 	# v1100 menu đặt trước theo tháng, máy soạn, quản lý duyệt (anh Việt chọn 27/12/2026).
@@ -865,6 +866,10 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_doc_la_roi_1116,
 	# v1121 xuất hoá đơn cho khách không có mã số thuế (anh Việt 27/12/2026).
 	thu_hoa_don_khong_mst_1121,
+	# v1127 Đánh giá Google trong phân hệ Khách hàng (anh Việt chọn 27/12/2026).
+	thu_danh_gia_google_1124,
+	# v1128 nối tiền chuyển khoản không mang mã vào đơn ERP (anh Việt 27/12/2026).
+	thu_noi_tien_don_1124,
 )
 
 
