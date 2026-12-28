@@ -26,7 +26,7 @@ O_MAU = "zns_template_hoi_truoc_giao"
 TRUONG_MOI = {
 	"Vagabond Settings": [
 		{"fieldname": O_MAU, "label": "Mã mẫu ZNS hỏi khách trước khi giao", "fieldtype": "Data",
-			"insert_after": "zns_template_xac_nhan_don",
+			"insert_after": "zns_template_giao_web",
 			"description": "Mã mẫu Zalo đã duyệt (ID mẫu ZBS) hỏi người đặt xác nhận giờ và địa chỉ nhận bánh. "
 				"Dùng cho đơn không lên từ khung chat. Để trống là không gửi."},
 	],

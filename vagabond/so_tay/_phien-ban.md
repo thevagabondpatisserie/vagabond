@@ -12,11 +12,29 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1142
+## v1147
 - Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
 Mới: Hệ thống nhắn khách một link trước khi giao. Khách bấm nhận đúng giờ, xin đổi hoặc nhờ người khác nhận. Trang không hiện giá. Quản lý Sales bật tin thì mới chạy. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
 Mới: Đơn hàng và Vận đơn ghi rõ khách đã xác nhận, chưa trả lời, xin đổi hay nhờ nhận hộ, và đơn nào thiếu số điện thoại. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
 Việc Sales / Quầy: Mở chip Dấu hiệu, chọn Khách xin đổi để xử trước, rồi chọn Cần gọi khách. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+
+## v1141
+- Web đặt bánh: tin Zalo kèm link giao hàng cho khách
+Mới: Đơn đặt trên web phân công giao xong thì người đặt tự nhận tin Zalo có nút Theo dõi đơn hàng. Chạy sau khi Zalo duyệt mẫu và mã mẫu được khai trong Cài đặt. | Web đặt bánh: tin Zalo kèm link giao hàng cho khách
+
+## v1140
+- Không đổi thao tác: link form đặt bánh Sales gửi khách (dạng ngắn /dat-banh/...) mở được, trước đây trang báo "Link đặt bánh này không đúng".
+
+## v1139
+- Chat tư vấn khách: link giao hàng và tin bánh sẵn sàng tự gửi
+Sửa: Đơn lên từ chat phân công xong là khách tự nhận link giao hàng, kể cả đơn đi BE, Grab, Lalamove. Không chờ nhân viên giao hàng bấm nút. | Chat tư vấn khách: link giao hàng và tin bánh sẵn sàng tự gửi
+Sửa: Đơn khách tự lấy đã gắn điểm lấy thì tới khung giờ nhận khách tự nhận tin Bánh sẵn sàng. | Chat tư vấn khách: link giao hàng và tin bánh sẵn sàng tự gửi
+Việc Sales / Quầy: Lên đơn từ Chat tư vấn khách thì khách mới nhận đủ tin. Bánh khách tự lấy bị trễ thì gỡ điểm lấy trước khung giờ nhận. | Chat tư vấn khách: link giao hàng và tin bánh sẵn sàng tự gửi
+
+## v1138
+- Nhận bánh và in tem hộp bánh
+- Khai máy in tem hộp bánh
+Mới: Màn Nhận bánh: gõ số tem ngay trên dòng món, có dòng báo máy in tem đã sẵn sàng chưa. | Nhận bánh và in tem hộp bánh
 
 ## v1137
 - Đơn hàng: khách tự lấy, khách đổi sang giao hoặc đổi sang tự lấy

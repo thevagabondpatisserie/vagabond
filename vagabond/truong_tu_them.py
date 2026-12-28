@@ -334,14 +334,19 @@ def dung():
 	from vagabond import tin_xac_nhan_don
 
 	_dung_nhom(tin_xac_nhan_don.TRUONG_MOI, "tin_xac_nhan_don")
-	from vagabond import hoi_truoc_giao_thuan
-
-	_dung_nhom(hoi_truoc_giao_thuan.TRUONG_MOI, "hoi_truoc_giao_thuan")
 	# v801: quầy thu hộ tiền đơn đặt bánh web cho Sales (ô trên Don Web neo sau
 	# ô lý do của nhóm tin_xac_nhan_don nên phải đứng sau nhóm đó).
 	from vagabond import thu_ho_quay
 
 	_dung_nhom(thu_ho_quay.TRUONG_MOI, "thu_ho_quay")
+	# v1141: tin Zalo đang giao cho đơn web (neo sau ô cuối của nhóm thu_ho_quay).
+	from vagabond import tin_giao_web
+
+	_dung_nhom(tin_giao_web.TRUONG_MOI, "tin_giao_web")
+	# Mã mẫu hỏi khách trước khi giao neo sau mã mẫu của tin_giao_web nên đứng sau nhóm đó.
+	from vagabond import hoi_truoc_giao_thuan
+
+	_dung_nhom(hoi_truoc_giao_thuan.TRUONG_MOI, "hoi_truoc_giao_thuan")
 	# v664: ô Google Analytics ID ngay dưới ô Meta Pixel ID trong Cài đặt.
 	from vagabond import do_luong_ga
 
