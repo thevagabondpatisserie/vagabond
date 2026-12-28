@@ -159,7 +159,9 @@ def _khoa():
     name = 'vgb_b1_' + b1.TEN
     if not frappe.db.sql('select get_lock(%s, 10)', (name,))[0][0]:
         frappe.throw('Đang có người lưu quyền. Thử lại sau ít giây.')
-    # GET_LOCK không mở read view InnoDB. Mọi đọc nghiệp vụ diễn ra sau khóa.
+    # Lượt phải chờ khóa vẫn giữ ảnh đọc mở từ trước lúc chờ (đo trên MariaDB thật), nên
+    # không thấy bản người trước vừa lưu. Mở giao dịch mới; khóa theo kết nối, không bị nhả.
+    frappe.db.rollback()
     def nha():
         try:
             frappe.db.sql('select release_lock(%s)', (name,))

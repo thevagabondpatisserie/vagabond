@@ -53,10 +53,19 @@ def bo_phan_khong_doi_cay(tag):
     return name
 
 
+def _luu_mau(rp):
+    """Role Profile.on_update khoá tệp rồi chờ việc nền trải vai. Việc nền bị khung
+    chặn nên khoá không ai gỡ: ca tự gỡ và tự trải như việc nền sẽ làm."""
+    rp.unlock()
+    rp.save()
+    rp.unlock()
+    rp.update_all_users()
+
+
 def _luot(site, sites_path, parent_id):
     from vagabond import quyen_hieu_luc as h, quyen_bo_phan as b, quyen_vao as v
     from vagabond import crm, vai_cua_hang as vc, nguoi_dung as nd
-    from vagabond import cham_cong, tai_chinh, atelier, onboard
+    from vagabond import cham_cong, tai_chinh, atelier, onboard, ho_so_nhan_su as hs
     from frappe.model.base_document import BaseDocument
     singles=(cham_cong.DT_CD,tai_chinh.DT_CAI,atelier.DT_CD,onboard.DT_CD,'Vagabond Settings')
     tag = 'b3-' + uuid.uuid4().hex
@@ -89,9 +98,9 @@ def _luot(site, sites_path, parent_id):
                     # Role Profile.on_update trước bật vẫn đưa vai trở lại.
                     frappe.db.delete('Has Role',{'parent':g['nv'],'parenttype':'User','role':role})
                     rp=frappe.get_doc('Role Profile',u.role_profiles[0].role_profile)
-                    rp.save();rp.update_all_users()
+                    _luu_mau(rp)
                     frappe.clear_cache(user=g['nv']);assert role in frappe.get_roles(g['nv'])
-                    rp.set('roles',[r for r in rp.roles if r.role!=role]);rp.save();rp.update_all_users()
+                    rp.set('roles',[r for r in rp.roles if r.role!=role]);_luu_mau(rp)
                     with patch.object(vc,'BANG_VAI',[{'vai':role,'ho_so':rp.name,'them_san':[]}]):vc.dung()
                     frappe.clear_cache(user=g['nv']);assert role in frappe.get_roles(g['nv'])
                     if not frappe.db.exists('Role','Sales User'):
@@ -123,6 +132,11 @@ def _luot(site, sites_path, parent_id):
                     assert v.kiem_doc_o('KH',lambda:'cũ')=='cũ'
                     frappe.set_user('Administrator')
                     fresh=_user(tag,'moi',[])
+                    # Người mới mời có hồ sơ và bộ phận nhưng chưa có vai: khung để là tài khoản
+                    # web, vẫn thuộc danh sách quản lý nhờ hồ sơ người mới.
+                    moi=frappe.new_doc(hs.DT);moi.name='KT-B3a-'+tag
+                    moi.nguoi_dung,moi.bo_phan,moi.trang_thai=fresh,g['bp'],hs.CHUA_GUI
+                    moi.db_insert()
                     g['ids'].append(fresh)
                     frappe.db.commit();h._xoa_nho()
                     frappe.set_user(fresh)
@@ -170,9 +184,9 @@ def _luot(site, sites_path, parent_id):
                     role=nd.GOI_THEO_KEY['bep']['vai'][0]
                     u.set('roles',[r for r in u.roles if r.role!=role]);u.save();frappe.db.commit()
                     u.reload();u.save()
-                    rp=frappe.get_doc('Role Profile',profile);rp.save();rp.update_all_users()
+                    rp=frappe.get_doc('Role Profile',profile);_luu_mau(rp)
                     frappe.clear_cache(user=g['nv']);assert role not in frappe.get_roles(g['nv'])
-                    rp.set('roles',[r for r in rp.roles if r.role!=role]);rp.save();rp.update_all_users()
+                    rp.set('roles',[r for r in rp.roles if r.role!=role]);_luu_mau(rp)
                     with patch.object(vc,'BANG_VAI',[{'vai':role,'ho_so':profile,'them_san':[]}]):vc.dung()
                     frappe.db.commit();frappe.clear_cache(user=g['nv'])
                     assert role not in frappe.get_roles(g['nv'])

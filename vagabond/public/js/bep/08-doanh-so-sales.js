@@ -1274,7 +1274,7 @@ async function scrDsView(name, can) {
       'Doanh thu của đơn sẽ tính vào ngày mới, không còn nằm ở ngày cũ.',
       'Chuyển sang hôm nay');
     if (!ok) return;
-    var otp = await promptSheet('Đổi ngày hoá đơn cần mã OTP của quản lý', 'Nhập 6 số quản lý đọc cho');
+    var otp = await promptSheet('Đổi ngày hoá đơn cần mã OTP của quản lý', 'Nhập 6 số quản lý đọc cho', 'ma');
     if (otp === null) return;
     busy(true);
     try {

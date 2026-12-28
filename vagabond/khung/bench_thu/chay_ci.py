@@ -45,6 +45,9 @@ def chay():
 			raise RuntimeError("Phải đăng ký đủ 12 ca #243, nhận %s" % len(co_243))
 		with patch.object(socket.socket, "connect", chi_noi_bo):
 			for luot in (1, 2):
+				# Lượt trước đã lùi hết dữ liệu nhưng khoá dòng còn giữ tới khi giao
+				# dịch kết thúc. Lùi hẳn để ca dùng kết nối riêng không chờ khoá cũ.
+				frappe.db.rollback()
 				kq = chay_cua(im=0)
 				ket.append(kq)
 				(tep / ("luot-%s.json" % luot)).write_text(

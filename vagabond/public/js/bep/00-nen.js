@@ -473,6 +473,8 @@ html.ui-b .sdd-hai{margin:0}
 .nbr{display:flex;gap:11px;align-items:flex-start;background:#fff;border:1.5px solid #eceff5;border-radius:14px;padding:11px 12px;margin-bottom:9px}
 .nbr img{width:42px;height:42px;object-fit:cover;border-radius:10px;flex:none;border:1px solid #e5e7eb}
 .nbi{width:42px;height:42px;flex:none;border-radius:10px;background:#f6f8fc;display:flex;align-items:center;justify-content:center;font-size:20px}
+.nbo{display:flex;align-items:center;width:106px;height:46px;border:1.5px solid #dfe3ec;border-radius:12px;background:#fff;padding:0 8px 0 4px}
+.nbo:focus-within{border-color:#0FB5CE;outline:3px solid rgba(15,181,206,.28);outline-offset:0}
 .nbt{flex:1;min-width:0}
 .nbt .n1{font-size:14.5px;font-weight:600;color:#05323C;line-height:1.35}
 .nbt .n2{font-size:11.5px;color:#a0a6b4;margin-top:2px}
@@ -1506,19 +1508,27 @@ function chonSheet(o) {
     };
   });
 }
-function promptSheet(title, placeholder) {
+/* kieu: bỏ trống là ô chữ nhiều dòng (lý do, ghi chú); 'so' là ô số một dòng; 'ma' là mã xác nhận, dãy chữ số.
+   san: số điền sẵn, chỉ dùng với 'so'. Hỏi số thì phải khai kieu: anh Việt chê hộp hỏi số tem "cứ như nhập
+   văn bản" (28/12/2026). Ca thu_hoi_so_1136 chặn. Trả chuỗi đã gõ, null khi Huỷ. */
+function promptSheet(title, placeholder, kieu, san) {
   return new Promise(function (res) {
     var ov = document.createElement('div'); ov.className = 'sh';
+    var oNhap = !kieu ? '<textarea class="nt" rows="3" placeholder="' + h(placeholder || '') + '"></textarea>' :
+      '<input class="nt" type="text" inputmode="numeric" ' + (kieu === 'ma' ? 'data-khong-ngan="mã xác nhận" autocomplete="one-time-code"' : 'data-oso="tien" min="0" value="' + h(san == null ? '' : san) + '"') +
+      ' aria-label="' + h(title) + '" placeholder="' + (kieu === 'ma' ? 'Mã 6 số' : '0') + '" style="height:56px;text-align:center;font-size:24px;font-weight:700;padding:0 12px">';
     ov.innerHTML = '<div class="shb" style="padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 16px)">' +
       '<div style="font-size:var(--ui-fs-17,17.5px);font-weight:700;margin-bottom:12px">' + h(title) + '</div>' +
-      '<textarea class="nt" rows="3" placeholder="' + h(placeholder || '') + '"></textarea>' +
+      (kieu && placeholder ? '<div style="font-size:14px;color:#4b5563;line-height:1.5;margin:-6px 0 12px">' + h(placeholder) + '</div>' : '') + oNhap +
       '<button class="btn" data-y style="margin-top:12px">Xác nhận</button>' +
       '<button class="btn gh" data-n style="margin-top:var(--ui-kh-8,9px)">Huỷ</button></div>';
     document.body.appendChild(ov);
-    var ta = ov.querySelector('textarea'); setTimeout(function () { ta.focus(); }, 120);
+    var ta = ov.querySelector('.nt'); setTimeout(function () { ta.focus(); if (kieu) ta.select(); }, 120);
+    function xong() { var v = ta.value.trim(); ov.remove(); res(v); }
+    if (kieu) ta.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); xong(); } };
     ov.onclick = function (e) {
       if (e.target === ov || e.target.hasAttribute('data-n')) { ov.remove(); res(null); }
-      if (e.target.hasAttribute('data-y')) { var v = ta.value.trim(); ov.remove(); res(v); }
+      if (e.target.hasAttribute('data-y')) xong();
     };
   });
 }
