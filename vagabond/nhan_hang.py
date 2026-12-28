@@ -40,6 +40,7 @@ from frappe.utils import add_days, cint, flt, getdate, nowdate
 
 from vagabond import bao_bi, kho_cai_dat, kho_sap, lech_phieu_giao, nhan_du
 from vagabond.bo_phan_nguoi import ten_ngan_bo_phan
+from vagabond.chong_gui_hai import mot_lan
 
 QUYEN_NHAN = {
 	"System Manager",
@@ -663,7 +664,16 @@ def ghi_nhieu_phieu(phieu=None, vuong=None, vuong_ghi=None):
 		"don_du": don_du, "mon_du": mon_du}
 
 
+def _bu_gui_lai(ten, vao):
+	"""Gửi lại lần nhận đã thành phiếu: đủ các ô màn nhận hàng đọc sau khi lưu."""
+	don = vao.get("don")
+	sau = con_lai_theo_don([don]).get(don) or {}
+	return {"dot": len(_lich_su_nhan(don)), "con_lai": flt(sau.get("sl_con")), "so_mon_con": sau.get("so_mon_con") or 0,
+		"don_du": nhan_du.don_du_cua_phieu(ten)}
+
+
 @frappe.whitelist()
+@mot_lan("Purchase Receipt", bu=_bu_gui_lai)
 def tao_phieu(don, dong=None, anh1=None, anh2=None, scan=None, ghi_chu=None, vuong=None, vuong_ghi=None):
 	"""Ghi mot phieu nhap kho cho dot giao nay, dung tu DON MUA.
 

@@ -785,6 +785,14 @@ async function scrXkTraList() {
   });
 }
 
+/* Phiếu nhập đã có hoá đơn ghi sổ thì phiếu trả chưa giảm công nợ (v1172). */
+function xktCauTraNo(hd) {
+  return hd && hd.length
+    ? 'Phiếu ghi sổ ngay, tồn kho giảm. Phiếu nhập này đã có hoá đơn ' + hd.join(', ') +
+      ' nên công nợ chỉ giảm khi kế toán ghi sổ hoá đơn điều chỉnh của nhà cung cấp ở màn Đối chiếu hoá đơn mua.'
+    : 'Phiếu ghi sổ ngay: tồn giảm, hoá đơn về sau chỉ tính phần hàng giữ lại.';
+}
+
 async function scrXkTraNew() {
   xktCss();
   frame('Lập phiếu trả hàng', '<div class="emp"><div class="e1">⏳</div></div>');
@@ -820,7 +828,7 @@ async function scrXkTraNew() {
       xktOAnh('tranh', 'Ảnh hàng lỗi (không bắt buộc)', 'Chụp hoặc chọn ảnh hàng lỗi', 'Ảnh này để đối chiếu với nhà cung cấp', st.anh) +
       '<div class="vf"><div class="vfh"><span class="ic">📝</span><b>Ghi chú</b></div>' +
       '<input class="vfi" id="trgc" placeholder="Ví dụ: 2 bịch bột bị mốc góc" value="' + h(st.ghiChu) + '"></div>' +
-      xktNutChinh('trluu', 'Lưu và ghi sổ phiếu trả', 'Phiếu ghi sổ ngay: tồn giảm và công nợ phải trả giảm cùng lúc.') +
+      xktNutChinh('trluu', 'Lưu và ghi sổ phiếu trả', xktCauTraNo(st.hoaDon)) +
       '</div>';
   }
 
@@ -845,6 +853,7 @@ async function scrXkTraNew() {
       var kq = await api('vagabond.tra_ncc.dong_cua_phieu', { phieu: st.phieu });
       /* Chi giu dong CON tra duoc. Bay ca dong con 0 chi lam nguoi ta go
          vao roi bi may tu chuyen ve 0. */
+      st.hoaDon = kq.hoa_don || [];
       st.dong = (kq.dong || []).filter(function (d) { return d.con > 0; }).map(function (d) { d.sl = 0; return d; });
       busy(false);
     } catch (e) { busy(false); toast(errMsg(e) || 'Không đọc được phiếu nhập.'); }
@@ -901,7 +910,7 @@ async function scrXkTraNew() {
     }
     var qua = st.dong.filter(function (d) { return Number(d.sl) > Number(d.con) + 1e-9; });
     if (qua.length) { toast('Có ' + qua.length + ' món trả nhiều hơn số còn trả được.'); return; }
-    if (!await xacNhan('Trả ' + co.length + ' món về ' + (st.tenNcc || st.ncc) + '?\n\nPhiếu ghi sổ ngay: tồn giảm và công nợ phải trả giảm cùng lúc.', 'Ghi sổ phiếu trả', 'Ghi sổ')) return;
+    if (!await xacNhan('Trả ' + co.length + ' món về ' + (st.tenNcc || st.ncc) + '?\n\n' + xktCauTraNo(st.hoaDon), 'Ghi sổ phiếu trả', 'Ghi sổ')) return;
     this.disabled = true;
     try {
       var r = await api('vagabond.tra_ncc.luu', {
@@ -932,6 +941,7 @@ async function scrXkTraView(name) {
     xktDauPhieu(d, (d.ten_ncc || d.ncc) + (d.tong_tien ? ' · ' + vxSo(d.tong_tien) + ' đ' : '')) +
     '<div class="vf">' +
     '<div class="vfh"><span class="ic">📄</span><b>Trả theo phiếu nhập</b></div><div style="font-size:15px;font-weight:600;padding:2px 0 8px">' + h(d.phieu_goc || 'chưa neo') + '</div>' +
+    ((d.hoa_don || []).length ? '<div style="font-size:14px;color:#b45309;padding:0 0 8px;line-height:1.45">' + h(xktCauTraNo(d.hoa_don).replace('Phiếu ghi sổ ngay, tồn kho giảm. ', '')) + '</div>' : '') +
     '<div class="vfh"><span class="ic">❓</span><b>Lý do trả</b></div><div style="font-size:15px;font-weight:600;padding:2px 0 8px">' + h(d.ly_do || 'chưa ghi') + '</div>' +
     (d.ghi_chu ? '<div class="vfh"><span class="ic">📝</span><b>Ghi chú</b></div><div style="font-size:14px;padding:2px 0 8px">' + h(d.ghi_chu) + '</div>' : '') +
     '</div>' +

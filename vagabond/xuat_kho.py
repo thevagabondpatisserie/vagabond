@@ -24,6 +24,7 @@ import frappe
 from frappe.utils import add_days, cint, flt, nowdate
 
 from vagabond import chung_tu
+from vagabond.chong_gui_hai import mot_lan
 
 # Ai duoc tao phieu xuat.
 VAI_XUAT = {
@@ -363,6 +364,7 @@ def _tk_chi_phi(cong_ty):
 
 
 @frappe.whitelist()
+@mot_lan("Stock Entry")
 def luu_xuat_huy(kho=None, ly_do=None, ghi_chu=None, dong=None, anh=None):
 	"""Tao phieu xuat huy o dang BAN NHAP, cho quan ly kho ghi so.
 
@@ -441,8 +443,12 @@ def go_anh_xuat_huy(name=None):
 
 
 @frappe.whitelist()
-def ghi_so_xuat_huy(name=None):
-	"""Quan ly kho ghi so phieu huy - toi day ton moi thuc su tru."""
+def ghi_so_xuat_huy(name=None, bo_mon_da_dem=0):
+	"""Quan ly kho ghi so phieu huy - toi day ton moi thuc su tru.
+
+	v1172: hàng bỏ đi lúc lập phiếu. Món đã kiểm kê sau lúc đó thì số đếm đã không còn phần
+	bỏ đi, trừ nữa là trừ hai lần. Lần gọi đầu chưa ghi gì, trả `hoi` để màn hỏi; người ghi sổ
+	đồng ý (`bo_mon_da_dem`) thì chỉ trừ các món chưa đếm lại, số của món đã đếm ghi lại ở diễn giải."""
 	if not duoc_duyet():
 		frappe.throw("Chỉ quản lý kho mới được ghi sổ phiếu xuất huỷ.")
 	doc = frappe.get_doc("Stock Entry", name, for_update=True)
@@ -458,6 +464,23 @@ def ghi_so_xuat_huy(name=None):
 			"báo kế toán gỡ dấu huỷ, hoặc lập phiếu mới."
 			% (doc.get("vgb_huy_ly_do") or "không ghi")
 		)
+	from vagabond import moc_dem
+
+	dem = moc_dem.dem_sau([(d.item_code, d.s_warehouse) for d in doc.items], doc.creation)
+	da_dem = [d for d in doc.items if (d.item_code, d.s_warehouse) in dem]
+	if da_dem:
+		ke = ["%s %s %s (đếm %s)" % (d.item_name or d.item_code, ("%g" % flt(d.qty)), d.uom or "",
+			moc_dem.gio_vn(dem[(d.item_code, d.s_warehouse)])) for d in da_dem]
+		het = len(da_dem) == len(doc.items)
+		if not cint(bo_mon_da_dem):
+			return {"ok": 0, "hoi": 1, "mon": ke, "het": int(het)}
+		vet = "Đã nằm trong kiểm kê, không trừ thêm: " + "; ".join(ke) + "."
+		if het:
+			chung_tu.danh_dau_huy(doc, vet)
+			frappe.db.commit()
+			return {"ok": 1, "name": doc.name, "trang_thai": "Đã bỏ"}
+		doc.set("items", [d for d in doc.items if d not in da_dem])
+		doc.remarks = ((doc.remarks or "") + ". " + vet).strip(". ") + "."
 	doc.flags.ignore_permissions = True
 	doc.submit()
 	frappe.db.commit()
@@ -485,6 +508,7 @@ def xoa_ban_nhap(name=None, ly_do=None):
 
 
 @frappe.whitelist()
+@mot_lan("Stock Entry")
 def luu_dieu_chuyen(kho_xuat=None, kho_nhan=None, ghi_chu=None, dong=None, yeu_cau=None, yeu_cau_ch=None):
 	"""Chuyen hang giua hai kho noi bo, ghi so ngay.
 

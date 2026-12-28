@@ -871,8 +871,16 @@ async function scrXkView(name) {
   if (g) g.onclick = async function () {
     this.disabled = true;
     try {
-      await api('vagabond.xuat_kho.ghi_so_xuat_huy', { name: name });
-      toast('Đã ghi sổ, tồn kho đã trừ.');
+      var gs = await api('vagabond.xuat_kho.ghi_so_xuat_huy', { name: name });
+      if (gs && gs.hoi) {
+        /* Món đã kiểm kê sau lúc lập phiếu: số đếm đã không còn phần bỏ đi. */
+        if (!await confirmSheet(gs.het ? 'Cả phiếu đã nằm trong kiểm kê' : 'Có món đã kiểm kê sau khi lập phiếu',
+          gs.mon.join('\n') + '\n\nSố đếm đã không còn phần hàng bỏ này, trừ nữa là trừ hai lần. ' +
+          (gs.het ? 'Bấm Đóng phiếu: phiếu được đóng, tồn kho giữ nguyên.' : 'Bấm Ghi sổ phần còn lại: máy chỉ trừ các món chưa kiểm kê.'),
+          gs.het ? 'Đóng phiếu' : 'Ghi sổ phần còn lại')) { this.disabled = false; return; }
+        gs = await api('vagabond.xuat_kho.ghi_so_xuat_huy', { name: name, bo_mon_da_dem: 1 });
+      }
+      toast(gs && gs.trang_thai === 'Đã bỏ' ? 'Đã đóng phiếu, tồn kho giữ nguyên theo số kiểm kê.' : 'Đã ghi sổ, tồn kho đã trừ.');
       go(function () { return scrXkView(name); }, true);
     } catch (e) {
       this.disabled = false;

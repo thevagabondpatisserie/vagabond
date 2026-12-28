@@ -512,6 +512,9 @@ def dung():
 	from vagabond import lan_nhan
 
 	_dung_nhom(lan_nhan.TRUONG_MOI, "lan_nhan")
+	# v1172: mã lần gửi cho mọi cửa lập phiếu kho (chong_gui_hai.py).
+	from vagabond import chong_gui_hai
+	_dung_nhom(chong_gui_hai.TRUONG_MOI, "chong_gui_hai")
 	from vagabond import coc_app
 	_dung_nhom(coc_app.TRUONG_MOI, "coc_app")
 	# O chua cau hinh tai khoan nhan chuyen khoan theo diem ban. Doc dau

@@ -796,7 +796,7 @@ def chay(chi_hd=None, dem=None, commit=True):
 		so_hd = 0
 		for ten in kh["tat_ca_hd"]:
 			if ten in can:
-				if tb.tru_bu(ten, nguon="máy: ghi sản xuất mỗi đêm", tran=tran.get(ten)).get("phieu"):
+				if tb.tru_bu(ten, nguon="máy: ghi sản xuất mỗi đêm", tran=tran.get(ten), vua_lam=set(da)).get("phieu"):
 					so_hd += 1
 				if commit:
 					frappe.db.commit()

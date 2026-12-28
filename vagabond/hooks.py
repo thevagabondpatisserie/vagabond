@@ -1277,6 +1277,10 @@ for _dt_tk, _sk_tk, _ham_tk in (
 	("Stock Entry", "validate", "vagabond.goi_y_mua.canh_bao_muc_giu"),
 	("Delivery Note", "on_submit", "vagabond.tin_kho.khi_ghi_so_giao_si"),
 	("Phieu Kiem Ke", "on_update", "vagabond.tin_kho.khi_doi_phieu_kiem_ke"),
+	# v1172: đóng mã lần gửi lên phiếu kho, bấm lại sau khi rớt mạng không lập thêm phiếu.
+	("Stock Entry", "before_insert", "vagabond.chong_gui_hai.dong_dau"),
+	("Purchase Receipt", "before_insert", "vagabond.chong_gui_hai.dong_dau"),
+	("Delivery Note", "before_insert", "vagabond.chong_gui_hai.dong_dau"),
 ):
 	_cu_tk = doc_events.setdefault(_dt_tk, {}).get(_sk_tk, [])
 	doc_events[_dt_tk][_sk_tk] = ([_cu_tk] if isinstance(_cu_tk, str) else list(_cu_tk)) + [_ham_tk]

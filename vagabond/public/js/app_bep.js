@@ -9352,8 +9352,16 @@ async function scrXkView(name) {
   if (g) g.onclick = async function () {
     this.disabled = true;
     try {
-      await api('vagabond.xuat_kho.ghi_so_xuat_huy', { name: name });
-      toast('Đã ghi sổ, tồn kho đã trừ.');
+      var gs = await api('vagabond.xuat_kho.ghi_so_xuat_huy', { name: name });
+      if (gs && gs.hoi) {
+        /* Món đã kiểm kê sau lúc lập phiếu: số đếm đã không còn phần bỏ đi. */
+        if (!await confirmSheet(gs.het ? 'Cả phiếu đã nằm trong kiểm kê' : 'Có món đã kiểm kê sau khi lập phiếu',
+          gs.mon.join('\n') + '\n\nSố đếm đã không còn phần hàng bỏ này, trừ nữa là trừ hai lần. ' +
+          (gs.het ? 'Bấm Đóng phiếu: phiếu được đóng, tồn kho giữ nguyên.' : 'Bấm Ghi sổ phần còn lại: máy chỉ trừ các món chưa kiểm kê.'),
+          gs.het ? 'Đóng phiếu' : 'Ghi sổ phần còn lại')) { this.disabled = false; return; }
+        gs = await api('vagabond.xuat_kho.ghi_so_xuat_huy', { name: name, bo_mon_da_dem: 1 });
+      }
+      toast(gs && gs.trang_thai === 'Đã bỏ' ? 'Đã đóng phiếu, tồn kho giữ nguyên theo số kiểm kê.' : 'Đã ghi sổ, tồn kho đã trừ.');
       go(function () { return scrXkView(name); }, true);
     } catch (e) {
       this.disabled = false;
@@ -69995,6 +70003,14 @@ async function scrXkTraList() {
   });
 }
 
+/* Phiếu nhập đã có hoá đơn ghi sổ thì phiếu trả chưa giảm công nợ (v1172). */
+function xktCauTraNo(hd) {
+  return hd && hd.length
+    ? 'Phiếu ghi sổ ngay, tồn kho giảm. Phiếu nhập này đã có hoá đơn ' + hd.join(', ') +
+      ' nên công nợ chỉ giảm khi kế toán ghi sổ hoá đơn điều chỉnh của nhà cung cấp ở màn Đối chiếu hoá đơn mua.'
+    : 'Phiếu ghi sổ ngay: tồn giảm, hoá đơn về sau chỉ tính phần hàng giữ lại.';
+}
+
 async function scrXkTraNew() {
   xktCss();
   frame('Lập phiếu trả hàng', '<div class="emp"><div class="e1">⏳</div></div>');
@@ -70030,7 +70046,7 @@ async function scrXkTraNew() {
       xktOAnh('tranh', 'Ảnh hàng lỗi (không bắt buộc)', 'Chụp hoặc chọn ảnh hàng lỗi', 'Ảnh này để đối chiếu với nhà cung cấp', st.anh) +
       '<div class="vf"><div class="vfh"><span class="ic">📝</span><b>Ghi chú</b></div>' +
       '<input class="vfi" id="trgc" placeholder="Ví dụ: 2 bịch bột bị mốc góc" value="' + h(st.ghiChu) + '"></div>' +
-      xktNutChinh('trluu', 'Lưu và ghi sổ phiếu trả', 'Phiếu ghi sổ ngay: tồn giảm và công nợ phải trả giảm cùng lúc.') +
+      xktNutChinh('trluu', 'Lưu và ghi sổ phiếu trả', xktCauTraNo(st.hoaDon)) +
       '</div>';
   }
 
@@ -70055,6 +70071,7 @@ async function scrXkTraNew() {
       var kq = await api('vagabond.tra_ncc.dong_cua_phieu', { phieu: st.phieu });
       /* Chi giu dong CON tra duoc. Bay ca dong con 0 chi lam nguoi ta go
          vao roi bi may tu chuyen ve 0. */
+      st.hoaDon = kq.hoa_don || [];
       st.dong = (kq.dong || []).filter(function (d) { return d.con > 0; }).map(function (d) { d.sl = 0; return d; });
       busy(false);
     } catch (e) { busy(false); toast(errMsg(e) || 'Không đọc được phiếu nhập.'); }
@@ -70111,7 +70128,7 @@ async function scrXkTraNew() {
     }
     var qua = st.dong.filter(function (d) { return Number(d.sl) > Number(d.con) + 1e-9; });
     if (qua.length) { toast('Có ' + qua.length + ' món trả nhiều hơn số còn trả được.'); return; }
-    if (!await xacNhan('Trả ' + co.length + ' món về ' + (st.tenNcc || st.ncc) + '?\n\nPhiếu ghi sổ ngay: tồn giảm và công nợ phải trả giảm cùng lúc.', 'Ghi sổ phiếu trả', 'Ghi sổ')) return;
+    if (!await xacNhan('Trả ' + co.length + ' món về ' + (st.tenNcc || st.ncc) + '?\n\n' + xktCauTraNo(st.hoaDon), 'Ghi sổ phiếu trả', 'Ghi sổ')) return;
     this.disabled = true;
     try {
       var r = await api('vagabond.tra_ncc.luu', {
@@ -70142,6 +70159,7 @@ async function scrXkTraView(name) {
     xktDauPhieu(d, (d.ten_ncc || d.ncc) + (d.tong_tien ? ' · ' + vxSo(d.tong_tien) + ' đ' : '')) +
     '<div class="vf">' +
     '<div class="vfh"><span class="ic">📄</span><b>Trả theo phiếu nhập</b></div><div style="font-size:15px;font-weight:600;padding:2px 0 8px">' + h(d.phieu_goc || 'chưa neo') + '</div>' +
+    ((d.hoa_don || []).length ? '<div style="font-size:14px;color:#b45309;padding:0 0 8px;line-height:1.45">' + h(xktCauTraNo(d.hoa_don).replace('Phiếu ghi sổ ngay, tồn kho giảm. ', '')) + '</div>' : '') +
     '<div class="vfh"><span class="ic">❓</span><b>Lý do trả</b></div><div style="font-size:15px;font-weight:600;padding:2px 0 8px">' + h(d.ly_do || 'chưa ghi') + '</div>' +
     (d.ghi_chu ? '<div class="vfh"><span class="ic">📝</span><b>Ghi chú</b></div><div style="font-size:14px;padding:2px 0 8px">' + h(d.ghi_chu) + '</div>' : '') +
     '</div>' +
@@ -73159,10 +73177,39 @@ function sdMoLai(k) {
 }
 
 /* ---- boc khung app, MOT lan ---- */
+/* Mã lần gửi (chong_gui_hai.py): giữ nguyên khi chưa biết máy chủ đã ghi chưa (rớt mạng, máy chủ
+   quá tải), kể cả sau khi tải lại trang; bỏ khi máy chủ đã trả lời rõ, dù được hay bị từ chối. */
+var SD_GUI = {
+  'vagabond.xuat_kho.luu_xuat_huy': '', 'vagabond.xuat_kho.luu_dieu_chuyen': '', 'vagabond.xuat_noi_bo.luu': '',
+  'vagabond.xuat_ban.luu': '', 'vagabond.tra_ncc.luu': 'phieu', 'vagabond.nhan_hang.tao_phieu': 'don', 'vagabond.tiec.xuat_nvl': 'hop_dong'
+};
+var SD_GUI_NHO = {};
+function sdMaGui(m, a) {
+  if (!Object.prototype.hasOwnProperty.call(SD_GUI, m)) return null;
+  var k = 'vgbMaGui:' + sdNguoi() + ':' + m + ':' + (SD_GUI[m] && a ? a[SD_GUI[m]] || '' : ''), ls = sdKho(), r = SD_GUI_NHO[k];
+  if (!r && ls) { try { r = JSON.parse(ls.getItem(k) || 'null'); } catch (e) { r = null; } }
+  if (!r || !(r.luc > Date.now() - 864e5)) {
+    var b = '';
+    try { var u = new Uint8Array(12); crypto.getRandomValues(u); for (var i = 0; i < 12; i++) b += (u[i] + 256).toString(16).slice(1); }
+    catch (e2) { b = Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2); }
+    r = { ma: 'g' + Date.now().toString(36) + '-' + b, luc: Date.now() };
+  }
+  SD_GUI_NHO[k] = r;
+  try { if (ls) ls.setItem(k, JSON.stringify(r)); } catch (e3) { }
+  return { k: k, ma: r.ma };
+}
+function sdBoMaGui(g) { delete SD_GUI_NHO[g.k]; sdXoa(g.k); }
+
 var sdApiGoc = api;
 api = async function (method, args) {
-  var dk = SD.dk, loai = SD.loai;
-  var kq = await sdApiGoc(method, args);
+  var dk = SD.dk, loai = SD.loai, gui = sdMaGui(method, args), kq;
+  if (!gui) kq = await sdApiGoc(method, args);
+  else {
+    var kem = {}; sdGan(kem, args); kem.ma_gui = gui.ma;
+    try { kq = await sdApiGoc(method, kem); }
+    catch (e) { if (e && e.status >= 400 && e.status < 500) sdBoMaGui(gui); throw e; }
+    sdBoMaGui(gui);
+  }
   try { if (dk && sdLaLuu(loai, method, args) && sdDaTaoPhieu(kq) && !(SD_MAN[loai].chuaLuu && SD_MAN[loai].chuaLuu(kq))) sdDaLuu(dk); } catch (e) { }
   return kq;
 };

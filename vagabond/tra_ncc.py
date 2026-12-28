@@ -46,6 +46,7 @@ import frappe
 from frappe.utils import add_days, cint, flt, nowdate
 
 from vagabond import xuat_kho
+from vagabond.chong_gui_hai import mot_lan
 
 QUYEN_TRA = {
 	"System Manager",
@@ -280,6 +281,14 @@ def _con_cua_phieu(doc, khoa=False):
 	return con_theo_dong(_dong_goc(doc), tra)
 
 
+def _hoa_don_cua(phieu_nhap):
+	"""Hoá đơn mua đã ghi sổ của phiếu nhập. Có hoá đơn rồi thì phiếu trả chỉ giảm tồn kho; công nợ
+	giảm khi ghi sổ hoá đơn điều chỉnh của nhà cung cấp ở màn Đối chiếu (doi_chieu_mua.ghi_so_dieu_chinh).
+	Máy không tự soạn thêm một tờ giảm nợ, vì tờ của nhà cung cấp về sau sẽ giảm lần nữa."""
+	return sorted(set(frappe.get_all("Purchase Invoice Item", filters={"purchase_receipt": phieu_nhap, "docstatus": 1,
+		"parenttype": "Purchase Invoice"}, pluck="parent", limit_page_length=0))) if phieu_nhap else []
+
+
 @frappe.whitelist()
 def dong_cua_phieu(phieu=None):
 	"""Cac dong cua mot phieu nhap kem so CON TRA DUOC.
@@ -318,11 +327,13 @@ def dong_cua_phieu(phieu=None):
 		"ncc": doc.supplier,
 		"ten_ncc": doc.supplier_name or doc.supplier,
 		"kho": doc.get("set_warehouse") or "",
+		"hoa_don": _hoa_don_cua(doc.name),
 		"dong": ra,
 	}
 
 
 @frappe.whitelist()
+@mot_lan("Purchase Receipt")
 def luu(phieu=None, ly_do=None, ghi_chu=None, dong=None, anh=None):
 	"""Lap phieu tra hang va GHI SO ngay.
 
@@ -431,6 +442,7 @@ def chi_tiet(name=None):
 		"ncc": doc.supplier,
 		"ten_ncc": doc.supplier_name or doc.supplier,
 		"phieu_goc": doc.get("return_against") or "",
+		"hoa_don": _hoa_don_cua(doc.get("return_against")),
 		"ly_do": doc.get("vgb_ly_do_tra") or "",
 		"anh": doc.get("vgb_anh_tra") or "",
 		"ghi_chu": doc.remarks or "",
