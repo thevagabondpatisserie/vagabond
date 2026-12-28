@@ -101,6 +101,11 @@ from vagabond.khung.kiem_that import thu_tra_thieu_639  # noqa: F401,E402
 QUYEN = ("System Manager", "Giám đốc", "AP Giám đốc")
 
 
+# Ca B3a dùng kết nối riêng và ghi thật (chỉ trên bench thử). Các ca khác giữ
+# khoá dòng tới hết lượt trong một giao dịch, nên ca này phải chạy đầu tiên.
+nen.CA.sort(key=lambda c: 0 if c[1].__module__.endswith(".thu_quyen_hieu_luc") else 1)
+
+
 def _chan():
 	if not set(frappe.get_roles()) & set(QUYEN):
 		frappe.throw("Chỉ giám đốc hoặc quản trị hệ thống mới chạy được bộ "
