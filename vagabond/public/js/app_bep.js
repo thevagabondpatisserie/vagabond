@@ -9535,7 +9535,7 @@ async function scrMRList(T) {
       if (s !== 'Tất cả' && !n) return '';
       var cl = bepMau(s === 'Chưa rõ bếp' ? '' : s);
       var on = (mrFilter.bep || 'Tất cả') === s;
-      return '<div class="chip' + (on ? ' on' : '') + '" data-bp="' + h(s) + '"' + (on ? '' : ' style="background:' + cl[0] + ';color:' + cl[1] + '"') + '>' + h(s) + ' ' + n + '</div>';
+      return '<div class="chip' + (on ? ' on' : '') + '" data-bp="' + h(s) + '"' + (on ? '' : ' style="background:' + cl[0] + ';color:' + cl[1] + '"') + '>' + h(s) + ' <span>' + n + '</span></div>';
     }).join('') + '</div>';
     var b2 = frame(T.title, locGonThe([{ ten: 'Trạng thái', tap: mrFilter.status === 'Tất cả' ? '' : mrFilter.status, html: '<div class="chips">' + chips + '</div>' }, { ten: 'Bếp', tap: mrFilter.bep === 'Tất cả' ? '' : mrFilter.bep, html: bchips }]) +
       srchBox('mrq', 'Nhập mã chứng từ', mrFilter.q, true) + lst,
@@ -37862,9 +37862,10 @@ function locNhieuChip(ho, v, ds, mau) {
   })) : '☑ Chọn nhiều, loại trừ', on, false, mau);
 }
 /* ---- Hàng chip màn tự vẽ (khai tap trong locGon) ---- */
-/* THUẦN: tên trên chip, bỏ số đếm và hình. */
+/* THUẦN: tên trên chip, bỏ số đếm và hình. Số đếm nằm trong thẻ <b>, <span>, hoặc ở cuối dạng "· 3", "(3)". Số trần cuối
+   chữ thì giữ, vì có thể là tên (Kho 2): màn phải bọc số đếm trong <span>. */
 function locTapTen(chu) {
-  return locGonGiaiMa(String(chu).replace(/<(b|span)\b[^>]*>\s*\(?[\d.,]+\)?\s*<\/\1>/g, '').replace(/<[^>]*>/g, ' ')).replace(/^[^0-9a-zà-ỹđ]+/i, '').replace(/\s+/g, ' ').trim();
+  return locGonGiaiMa(String(chu).replace(/<(b|span)\b[^>]*>\s*\(?[\d.,]+\)?\s*<\/\1>/g, '').replace(/<[^>]*>/g, ' ')).replace(/^[^0-9a-zà-ỹđ]+/i, '').replace(/\s+/g, ' ').trim().replace(/\s*(·\s*[\d.,]+|\([\d.,]+\))$/, '');
 }
 /* THUẦN: các lựa chọn của hàng { thuoc: 'ptt', ds: [{ k, ten }] }. Rỗng khi chip không mang đúng một thuộc tính. */
 function locTapDs(html) {
@@ -37873,7 +37874,7 @@ function locTapDs(html) {
     var m = /^([a-z0-9-]+)=((?:(?!&[a-z0-9-]+=)[\s\S])*)$/.exec(c.ma);
     if (!m || m[1] === 'chu' || (thuoc && m[1] !== thuoc)) return;
     thuoc = m[1];
-    if (!c.ca && m[2] && m[2].charAt(0) !== '!' && m[2].indexOf('|') < 0) ds.push({ k: m[2], ten: locTapTen(c.chu), n: +((/<(b|span)\b[^>]*>\s*\(?([\d.,]+)\)?\s*<\/\1>/.exec(c.chu) || [])[2] || '').replace(/[.,]/g, '') || 0 });
+    if (!c.ca && m[2] && m[2].charAt(0) !== '!' && m[2].indexOf('|') < 0) ds.push({ k: m[2], ten: locTapTen(c.chu), n: +((/<(b|span)\b[^>]*>\s*\(?([\d.,]+)\)?\s*<\/\1>/.exec(c.chu) || /(· |\()([\d.,]+)\)?\s*$/.exec(c.chu) || [])[2] || '').replace(/[.,]/g, '') || 0 });
   });
   return { thuoc: thuoc, ds: ds };
 }
@@ -77235,13 +77236,13 @@ function gvtVe() {
   var chipNhom = posChipNut('data-gvtn=""', 'Tất cả ' + dong.length, !GVT.nhom);
   (kq.nhom || []).forEach(function (n) {
     if (!n.so_mon) return;
-    chipNhom += posChipNut('data-gvtn="' + h(n.ten) + '" title="' + h(n.ten) + '"', h(n.nhan) + ' ' + n.so_mon, GVT.nhom === n.ten);
+    chipNhom += posChipNut('data-gvtn="' + h(n.ten) + '" title="' + h(n.ten) + '"', h(n.nhan) + ' <span>' + n.so_mon + '</span>', GVT.nhom === n.ten);
   });
   var chipTt = '';
   GVT_CHIP_TT.forEach(function (t) {
     var so = dong.filter(function (d) { return d.trang_thai === t; }).length;
     if (!so && locTri(GVT.tt).ds.indexOf(t) < 0) return;
-    chipTt += posChipNut('data-gvtt="' + t + '"', GVT_TT[t].nhan + ' ' + so, GVT.tt === t, false, GVT_TT[t].mau);
+    chipTt += posChipNut('data-gvtt="' + t + '"', GVT_TT[t].nhan + ' <span>' + so + '</span>', GVT.tt === t, false, GVT_TT[t].mau);
   });
   html += locGonThe([{ ten: 'Trạng thái', chon: 1, tap: GVT.tt || '', html: chipTt ? kmHangChip(chipTt) : '' }, { ten: 'Nhóm', tap: GVT.nhom || '', html: kmHangChip(chipNhom) }]);
   if (kq.sua_duoc) html += '<button class="btn gh" data-gvthso style="margin:0 0 10px">Hệ số mục tiêu</button>';
@@ -91479,7 +91480,7 @@ function gmChipLoc(nhom) {
   });
   var ds = [['', 'Tất cả'], ['gap', '🔴 Cần gấp'], ['cu', '⏰ Đơn cũ quá hẹn'], ['trung', '👥 Xin hai lần'], ['kho', '📦 Kho tổng còn hàng'], ['ncc', '⚠️ Chưa có nhà cung cấp'], ['sua', '✏️ Đã sửa số']];
   return '<div style="padding-bottom:10px">' + locGon([{ ten: 'Trạng thái', tap: GM.loc, html: '<div class="chips">' + ds.filter(function (x) { return !x[0] || dem[x[0]]; }).map(function (x) {
-    return '<button type="button" class="chip' + (GM.loc === x[0] ? ' on' : '') + '" data-gmloc="' + x[0] + '">' + h(x[1]) + ' ' + dem[x[0]] + '</button>';
+    return '<button type="button" class="chip' + (GM.loc === x[0] ? ' on' : '') + '" data-gmloc="' + x[0] + '">' + h(x[1]) + ' <span>' + dem[x[0]] + '</span></button>';
   }).join('') + '</div>' }]) + '</div>';
 }
 
@@ -94213,7 +94214,7 @@ function dcnChipLoc(d) {
   });
   var ds = [['', 'Tất cả'], ['qua', '⏰ Quá hạn'], ['han', '🔴 Tới hạn'], ['tra', '☑ Đã chọn trả'], ['chua', '☐ Chưa chọn'], ['giu', '⏳ APP khác giữ']];
   return '<div style="padding-bottom:10px">' + locGon([{ ten: 'Trạng thái', tap: DCN.loc, html: '<div class="chips">' + ds.filter(function (x) { return !x[0] || dem[x[0]]; }).map(function (x) {
-    return '<button type="button" class="chip' + (DCN.loc === x[0] ? ' on' : '') + '" data-dcnloc="' + x[0] + '" style="min-height:44px;flex:none">' + h(x[1]) + ' ' + dem[x[0]] + '</button>';
+    return '<button type="button" class="chip' + (DCN.loc === x[0] ? ' on' : '') + '" data-dcnloc="' + x[0] + '" style="min-height:44px;flex:none">' + h(x[1]) + ' <span>' + dem[x[0]] + '</span></button>';
   }).join('') + '</div>' }]) + '</div>';
 }
 
@@ -107148,7 +107149,7 @@ function ccChip(chu, mau) {
   return '<span style="display:inline-flex;align-items:center;min-height:26px;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;background:' + m[0] + ';color:' + m[1] + '">' + h(chu) + '</span>';
 }
 function ccNutChip(attr, chu, so, dang, mau) {
-  return posChipNut(attr, chu + (so == null ? '' : ' ' + money(so)), dang, false, mau || '#0d9488').replace('style="', 'style="min-height:44px;');
+  return posChipNut(attr, chu + (so == null ? '' : ' <span>' + money(so) + '</span>'), dang, false, mau || '#0d9488').replace('style="', 'style="min-height:44px;');
 }
 /* Công tắc cả dòng: một nút role switch (vùng bấm là cả dòng, máy đọc màn đọc được bật tắt). */
 function ccCongTac(attr, on, nhan, phu) {

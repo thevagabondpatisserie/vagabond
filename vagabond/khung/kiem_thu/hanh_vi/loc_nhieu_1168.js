@@ -55,6 +55,7 @@ function man2() {
 (async function () {
   var kq = { thuan: {
     khop: [g.locKhop('', 'a'), g.locKhop('a', 'a'), g.locKhop('a|b', 'b'), g.locKhop('a|b', 'c'), g.locKhop('!a|b', 'b'), g.locKhop('!a|b', 'c'), g.locKhop('!a', ''), g.locKhop('a', ['c', 'a']), g.locKhop('!a', ['c', 'a'])],
+    ten: ['5 sao <span>20</span>', '📝 Còn nháp · 0', 'Đã đếm (1.204)', 'Kho 2', '<b>3</b> Chờ duyệt'].map(g.locTapTen),
     chu: [g.locChu('a', String), g.locChu('!a|b', String), g.locChu('mot muc rat dai|hai muc rat dai|ba', String)],
     tim: [g.locTim(TT, 'cho|la').k, g.locTim(TT, '!la').k, g.locTim(TT, '!cho|xong').nhan, g.locTim(TT, 'dang').nhan],
     ghep: [g.locGhep([], true), g.locGhep(['a', 'b'], true), g.locGhep(['a'], false)]

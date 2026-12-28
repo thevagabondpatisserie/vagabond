@@ -135,7 +135,7 @@ ca('Hũ đậu: bấm chip liên tiếp, lời đáp cũ về sau không vẽ đ
     return p1.then(function () {
       dung('lời đáp cũ không vẽ đè', g.ra.html === moi2);
       dung('xem đã tặng: không có nút Đã được mời', g.ra.html.indexOf('data-bdhmoi') < 0 && g.ra.html.indexOf('Tặng Quốc Huy') >= 0);
-      dung('chip đếm', g.ra.html.indexOf('>Nhận được 3<') >= 0 && g.ra.html.indexOf('>Đã tặng 1<') >= 0);
+      dung('chip đếm', g.ra.html.indexOf('>Nhận được <span>3</span><') >= 0 && g.ra.html.indexOf('>Đã tặng <span>1</span><') >= 0);
       g.bdhHuS.xem = 'nhan';
       var p3 = g.scrHuDau();
       cho2[2].r({ dem: { nhan: 3, cho_moi: 1, da_moi: 1 }, dong: DONG });

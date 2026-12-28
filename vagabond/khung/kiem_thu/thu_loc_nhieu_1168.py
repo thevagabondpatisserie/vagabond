@@ -38,6 +38,7 @@ def _hai_dau():
 	la("máy chủ", [b.khop_loc("", "a"), b.khop_loc("a", "a"), b.khop_loc("a|b", "b"), b.khop_loc("a|b", "c"), b.khop_loc("!a|b", "b"),
 		b.khop_loc("!a|b", "c"), b.khop_loc("!a", None)], [True, True, True, False, False, True, True])
 	la("chữ trên chip", k["chu"], ["a", "Trừ a, b", "mot muc rat dai và 2 mục"])
+	la("tên mục bỏ số đếm, giữ số nằm trong tên", k["ten"], ["5 sao", "Còn nháp", "Đã đếm", "Kho 2", "Chờ duyệt"])
 	la("chữ trong tệp xuất", b.chu_loc("!x|y", {"x": "Đã giao"}), "Trừ Đã giao, y")
 	la("ghép", k["ghep"], ["", "!a|b", "a"])
 	la("locTim bỏ giá trị lạ, không còn gì thì về Tất cả", k["tim"], ["cho", "", "Trừ Chờ, Đã giao", "Đang giao"])
