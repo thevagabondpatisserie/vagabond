@@ -256,7 +256,8 @@ def _kho_kiem_banh():
 
 
 def ke_hoach(tu, chi_hd=None, dem=None):
-	"""Số máy sẽ ghi đêm nay. CHỈ ĐỌC. Trả {"lam","cho","hd": {(mã, kho): [hoá đơn]}, "tat_ca_hd"}.
+	"""Số máy sẽ ghi đêm nay. CHỈ ĐỌC. Trả {"lam","cho","hd": {(mã, kho): [hoá đơn]}, "tat_ca_hd",
+	"san": các (mã, kho) còn tồn sẵn ở điểm bán để trừ cho hoá đơn mà không phải làm thêm}.
 
 	dem: ca kiểm truyền số Kiểm bánh của ca; None là đọc phiếu thật."""
 	from frappe.utils import add_days
@@ -278,9 +279,11 @@ def ke_hoach(tu, chi_hd=None, dem=None):
 	banh = _la_banh({m for m, _ in thieu} | set(dem))
 	thieu = {k: v for k, v in thieu.items() if k[0] in banh}
 	dem = {m: v for m, v in dem.items() if m in banh}
-	lam, cho = tinh_can_lam(thieu, _ton_moi_kho(banh), tb.tat_ca_kho_diem(), dem, _da_vao(set(dem), tu_dem, den),
+	ton = _ton_moi_kho(banh)
+	lam, cho = tinh_can_lam(thieu, ton, tb.tat_ca_kho_diem(), dem, _da_vao(set(dem), tu_dem, den),
 		_kho_kiem_banh())
-	return {"lam": lam, "cho": cho, "hd": {k: v for k, v in cua.items() if k[0] in banh}, "tat_ca_hd": [o["name"] for o in hd]}
+	return {"lam": lam, "cho": cho, "hd": {k: v for k, v in cua.items() if k[0] in banh}, "tat_ca_hd": [o["name"] for o in hd],
+		"san": {k for k in thieu if _so(ton.get(k)) > LI}}
 
 
 def _cong_thuc(ma):
@@ -472,8 +475,8 @@ def chay(chi_hd=None, dem=None, commit=True):
 				cu = chua.get(k)
 				chua[k] = {"so": round(so - dat, 3) + (cu["so"] if cu else 0),
 					"ly_do": "; ".join(x for x in (ly_do, cu and cu["ly_do"]) if x)}
-		# Trừ kho cho đúng các hoá đơn có bánh vừa ghi, cũ trước.
-		can = {h for k in da for h in kh["hd"].get(k, [])}
+		# Trừ kho cho các hoá đơn có bánh vừa ghi hoặc còn tồn sẵn ở điểm bán, cũ trước.
+		can = {h for k in set(da) | kh["san"] for h in kh["hd"].get(k, [])}
 		so_hd = 0
 		for ten in kh["tat_ca_hd"]:
 			if ten in can:
