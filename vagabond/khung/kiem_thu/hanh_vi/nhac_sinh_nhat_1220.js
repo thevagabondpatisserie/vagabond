@@ -37,6 +37,14 @@ async function trang(s, them, kenh) { return K.dungTrang(Object.assign({ san_san
     nut('nguoi', 4).onclick(); nut('nguoi', 12).onclick();
     mo[1](); await K.nghi(4); mo[0](); await K.nghi(4); t.g.fetch = goc;
     bang('lựa chọn cuối còn nguyên', nut('nguoi', 12).getAttribute('aria-pressed'), 'true');
+    var gui = [];
+    t.g.fetch = function (u, c) { gui.push(JSON.parse(c.body)); return new Promise(function () {}); };
+    nut('nguoi', 8).onclick(); nut('tien', 700000).onclick();
+    bang('bấm liền hai nhóm, máy chủ chưa kịp trả về: lần sau gửi đủ cả hai', gui.map(function (b) { return [b.nguoi, b.ngan_sach]; }), [[8, 0], [8, 700000]]);
+    bang('nút sáng ngay', [nut('nguoi', 8), nut('nguoi', 12), nut('tien', 700000)].map(function (b) { return b.getAttribute('aria-pressed'); }), ['true', 'false', 'true']);
+    t.g.fetch = function () { return Promise.reject(new Error('mất mạng')); };
+    nut('tien', 1000000).onclick(); await K.nghi(6); t.g.fetch = goc;
+    bang('lỗi mạng: trả về đúng lựa chọn của danh sách đang hiện', [nut('nguoi', 12), nut('tien', 0)].map(function (b) { return b.getAttribute('aria-pressed'); }), ['true', 'true']);
   });
   await ca('đã đặt thì chỉ báo đã nhận đơn; không có dịp thì không hiện khối', async function () {
     var t = await trang(sn({ da_dat: 'đơn web, nhận 01/01/2027', banh: undefined }));

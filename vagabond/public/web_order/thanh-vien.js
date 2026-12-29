@@ -222,8 +222,10 @@
   }
 
   /* v1220 Sinh nhật sắp tới: chọn số người, ngân sách, ra bánh còn nhận được đúng dịp, bấm là vào đặt bánh. Khách đã đặt thì chỉ báo đã nhận đơn. */
+  let snVe = null, snChon = { nguoi: 0, ngan_sach: 0 }; /* lần vẽ gần nhất và lựa chọn khách vừa bấm, không chờ máy chủ trả về */
   function veSinhNhat(s) {
     const g = tim('sinh-nhat'); if (!g) return;
+    snVe = s; snChon = { nguoi: Number((s || {}).nguoi) || 0, ngan_sach: Number((s || {}).ngan_sach) || 0 };
     an(g, !s); g.replaceChildren(); if (!s) return;
     g.append(tao('p', s.con ? C('tv1220_con', 'Còn {con} ngày tới sinh nhật {ngay}', { con: s.con, ngay: String(s.ngay).slice(0, 5) }) : C('tv1220_nay', 'Chúc mừng sinh nhật Quý khách'), 'nhan cyan'));
     if (s.da_dat) {
@@ -234,8 +236,12 @@
     const nhom = (khoa, nhan, ds) => {
       const o = tao('div', '', 'chips');
       ds.forEach(([v, chu]) => {
-        const b = tao('button', chu); b.type = 'button'; b.setAttribute('data-sn-' + khoa, v); b.setAttribute('aria-pressed', Number(s[khoa === 'nguoi' ? 'nguoi' : 'ngan_sach']) === v ? 'true' : 'false');
-        b.onclick = () => chonSinhNhat(khoa === 'nguoi' ? v : s.nguoi, khoa === 'nguoi' ? s.ngan_sach : v);
+        const b = tao('button', chu); b.type = 'button'; b.setAttribute('data-sn-' + khoa, v); b.setAttribute('aria-pressed', snChon[khoa === 'nguoi' ? 'nguoi' : 'ngan_sach'] === v ? 'true' : 'false');
+        b.onclick = () => {
+          snChon[khoa === 'nguoi' ? 'nguoi' : 'ngan_sach'] = v;
+          [...o.children].forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+          chonSinhNhat(snChon.nguoi, snChon.ngan_sach);
+        };
         o.append(b);
       });
       g.append(tao('p', nhan, 'nhan'), o);
@@ -266,7 +272,7 @@
       if (luot !== luotSn) return; /* khách đã bấm lựa chọn khác, bỏ câu trả lời cũ */
       if (!r.ok) throw new Error(lyDo[r.ly_do] || C('tv1220_loi', 'Chưa tải được gợi ý bánh. Quý khách vui lòng thử lại sau.'));
       veSinhNhat(r.sinh_nhat);
-    } catch (e) { if (luot === luotSn) bao(e.message, true); }
+    } catch (e) { if (luot === luotSn) { veSinhNhat(snVe); bao(e.message, true); } }
   }
 
   /* J1c: lõi ở góc, mỗi hạng theo chi tiêu một cung, hạng cao gần lõi nhất. */
