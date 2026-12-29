@@ -1063,6 +1063,7 @@
         "vagabond.lo_chi.da_chia_se",
         "vagabond.lo_chi.ds",
         "vagabond.lo_chi.gui_bgd",
+        "vagabond.lo_chi.nap_tep_mb",
         "vagabond.lo_chi.tao",
         "vagabond.lo_chi.ung_vien",
         "vagabond.lo_chi.xem_bgd",
@@ -3882,6 +3883,10 @@
       "ly_do": "Giữ cửa vai/quyền chứng từ cũ cho màn khác hoặc ô chọn trong thao tác. Nhánh chỉ thêm ô không gọi cửa này; chi tiết của ô dùng API hậu tố riêng, nút thao tác lấy từ vai cũ."
     },
     "vagabond.lo_chi.gui_bgd": {
+      "loai": "ghi",
+      "ly_do": "Thao tác lập, sửa, duyệt, đối soát, gửi, tải vào hoặc gỡ dữ liệu; giữ nguyên cửa thao tác cũ. Không cấp từ quyền đọc ô, không tự gọi khi mở màn chỉ đọc."
+    },
+    "vagabond.lo_chi.nap_tep_mb": {
       "loai": "ghi",
       "ly_do": "Thao tác lập, sửa, duyệt, đối soát, gửi, tải vào hoặc gỡ dữ liệu; giữ nguyên cửa thao tác cũ. Không cấp từ quyền đọc ô, không tự gọi khi mở màn chỉ đọc."
     },
