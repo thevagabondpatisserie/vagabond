@@ -355,6 +355,14 @@ def _do_lai():
 		ds = [frappe._dict(khach_goc=k, luc=luc) for k in khach]
 		x = Q._nhom_30(ds)
 		la("nhóm: 7 khách, 3 quay lại", (x["khach"], x["quay_lai"], round(x["lai"])), (7, 3, 330000))
+		for i, gio in ((0, -5), (1, -1)):  # hoá đơn của đơn ERP: đơn lập trước lúc cấp quà (chính đơn gốc) và đơn lập sau
+			d = frappe.get_doc({"doctype": Q.S.DT, "trang_thai": 3, "ten_khach": "Khách Giả", "sdt": SDT[0], "du_lieu": "{}"})
+			d.name = "KT1218-" + frappe.generate_hash(length=8)
+			d.db_insert()
+			frappe.db.sql("update `tab%s` set creation = %%s where name = %%s" % Q.S.DT, (add_to_date(now_datetime(), hours=gio), d.name))
+			frappe.db.set_value("Sales Invoice", hd[i], "custom_pancake_id", d.name, update_modified=False)
+		x = Q._nhom_30(ds)
+		la("hoá đơn lập trễ của chính đơn gốc không phải là quay lại", (x["khach"], x["quay_lai"], round(x["lai"])), (7, 2, 150000))
 
 
 @ca("v1218 bench: hoá đơn quầy đủ tiền có mã QR quà lúc in, in lại vẫn một mã; hoá đơn tạm tính, hàng tặng, bill nhỏ thì không")
