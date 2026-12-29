@@ -57,9 +57,14 @@ const MA = [
   layBien(TP, 'PAYFLOW'), layBien(TP, 'PAYNHAN'), layHam(TP, 'payNhan'), layHam(TP, 'payKhongCo'),
   layHam(TP, 'pvLaTraTruoc'), layHam(TP, 'pvRutGon'), layHam(TP, 'pvKhoiGoHd'), layHam(TP, 'pvNoiGoHd'), layHam(TP, 'pvHoiGoHd'), layHam(TP, 'pvCauGoHd'),
   layHam(TP, 'pvKhoiTraTruoc'), layHam(TP, 'pvNoiTraTruoc'),
-  layBien(HS, 'hsMau'), layBien(TP, 'PV_MAU'), layHam(TP, 'pvTongDon'), layHam(TP, 'pvDonDienGiai'),
-  layHam(TP, 'pvTheTraTruoc'), layHam(TP, 'pvTheLo'), layHam(TP, 'pvChuoiDuyet'), layHam(TP, 'pvGon'),
-  layHam(TP, 'pvDuocThemCT'), layHam(TP, 'pvKhoiThemCT'), layHam(TP, 'pvNoiThemCT'),
+  layBien(HS, 'hsMau'), layHam(TP, 'pvTheLo'), layHam(TP, 'pvGon'),
+  /* v1187: phieu tra truoc ve bang man Ho so thanh toan. */
+  'var hsBuocTin = {}, hsMoDong = {}, pvTh = null;', layHam(HS, 'scrHoSoTTView'), layHam(HS, 'hsHanh'),
+  layHam(HS, 'hsDaQuaBuoc'), layHam(HS, 'hsCanhBaoDoiChieu'), layHam(HS, 'hsKhoiChoDoiChieu'), layHam(HS, 'hsKhoiNguonChi'),
+  layHam(HS, 'hsTenTk'), layHam(HS, 'hsKhoiHdSau'), layHam(HS, 'hsDongChuaHd'), layHam(HS, 'hsNutGanHd'), layHam(HS, 'hsNgayVn'), layHam(HS, 'hsCauTuGhi'),
+  layHam(TP, 'pvNapPhieu'), layHam(TP, 'pvDongDon'), layHam(TP, 'pvDongPO'), layHam(TP, 'pvKhoiViec'), layHam(TP, 'pvNoiPhieu'),
+  layHam(TP, 'pvBuocDuoc'), layHam(TP, 'pvNutBuoc'), layHam(TP, 'pvBamBuoc'), layHam(TP, 'pvChonTkNhan'), layHam(TP, 'pvXacNhan'),
+  layHam(TP, 'pvKhoiThemCT'), layHam(TP, 'pvNoiThemCT'),
   layHam(TP, 'scrPayView'),
 ].join('\n;\n');
 
@@ -82,14 +87,31 @@ function mayChu(o) {
     references: o.refsTho || (o.refs || [['PI-GIA-1', 50000], ['PI-GIA-2', 150000]]).map(r => ({ reference_doctype: 'Purchase Invoice', reference_name: r[0], allocated_amount: r[1] })),
   };
   Object.assign(pe, o.pe || {});
-  return { pe, loi: o.loi || 0, goi: [] };
+  /* Bản đọc của vagabond.phieu_tra_truoc_app.doc_chi_tiet, đúng khoá máy chủ trả (ca bench 1187 đối chiếu khoá thật). */
+  const TT = { 'Nháp': 'Nhap', 'Chờ FIN kiểm tra': 'Cho ke toan', 'Chờ giám đốc duyệt': 'Cho giam doc', 'Đã duyệt chi - chờ chuyển tiền': 'Da duyet', 'Đã duyệt - Đã ghi sổ': 'Da thanh toan', 'Bị trả lại': 'Tu choi' };
+  const NH = { 'Chờ giám đốc duyệt': 'Chờ giám đốc duyệt chi', 'Đã duyệt - Đã ghi sổ': 'Đã chuyển tiền, đã ghi sổ', 'Đã duyệt chi - chờ chuyển tiền': 'Đã duyệt chi, chờ chuyển tiền' };
+  const vai = o.vai || ['Accounts User'], co = ds => ds.some(v => vai.indexOf(v) >= 0) ? 1 : 0;
+  const chiTiet = () => {
+    if (o.khongPhai) return { khong_phai: 1, ma: pe.name };
+    const hd = pe.references.filter(r => r.reference_doctype === 'Purchase Invoice'), fin = co(['Accounts User', 'AP Kiểm soát (FIN)']), gd = co(['AP Giám đốc']);
+    const k = { po: [], pnk: [], scan: [], hddt: [], hoa_don: '', so_hd_ncc: '', ngay_hd: '' }, da = pe.docstatus === 1 ? 1 : 0;
+    return { ho_so: Object.assign({ la_phieu_chi: 1, ma: pe.name, loai: 'Tra truoc', ngay: pe.posting_date, ncc: pe.party, ten_ncc: pe.party_name, so_ncc: 1,
+      trang_thai: TT[pe.workflow_state], nhan: NH[pe.workflow_state] || pe.workflow_state, buoc: pe.workflow_state, da_ghi_so: da, tong_tien: pe.paid_amount, con_lai: pe.paid_amount, da_tam_ung: 0,
+      ten_nhan: 'NCC GIA', stk_nhan: '0000111122', ngan_hang_nhan: 'Ngân hàng Mẫu', tk_nhan: 'BA-NCC-1', noi_dung_ck: 'VAGABOND APP-GIA-1 TRA TRUOC', ma_giao_dich: '',
+      nguon_chi: { ma: 'BA-1', ten: 'Tiền gửi', ngan_hang: 'MB Bank', so_tk: '0000001111', mac_dinh: 0, doi_duoc: !da && fin }, tep_dinh_kem: [], don_mua: ['PO-GIA-9'], tong_don: 7300000,
+      da_can: hd.reduce((a, r) => a + r.allocated_amount, 0), chuoi: (o.cd || { buoc: [] }).buoc, lo: '', co_lan_can: pe.vgb_lan_can_coc ? 1 : 0, dien_giai: pe.remarks, dau: 'DAU-GIA' }, o.hs || {}),
+      dong: [Object.assign({}, k, { don_mua: 'PO-GIA-9', noi_dung: 'Đơn mua PO-GIA-9', tong_don: 7300000, so_tien: 0 })].concat(hd.map(r => Object.assign({}, k, { hoa_don: r.reference_name, so_tien: r.allocated_amount }))),
+      hd_sau: [], phu_hd_sau: { can: 0, da_noi: 0, du: true }, ho_so_dinh_kem: [], unc: o.unc || [], unc_go_duoc: !da && (fin || gd) ? 1 : 0,
+      quyen: { lap: o.lap === undefined ? (co(['Purchase User', 'Accounts User']) || pe.owner === (o.user || 'kt@gia') ? 1 : 0) : o.lap, fin, gd } };
+  };
+  return { pe, loi: o.loi || 0, goi: [], chiTiet };
 }
 
 function dung(o) {
   o = o || {};
   const tai = dg.taiLieuGia();
   const may = mayChu(o);
-  const toast = [];
+  const toast = [], hoi = [];
   let soVe = 0;
   const root = tai.createElement('div'); root.setAttribute('id', 'vgb'); tai.body.appendChild(root);
   const that = {
@@ -105,17 +127,22 @@ function dung(o) {
       root.innerHTML = '<div class="vb" id="vgbBody">' + body + '</div>' + (opt && opt.footer ? '<div class="vf">' + opt.footer + '</div>' : '');
       return tai.getElementById('vgbBody');
     },
-    go(fn) { return fn(); },
+    go(fn) { return fn(); }, vgbManNay: () => () => true, oTep: x => '<i data-tep="' + x.ten + '" ' + (x.go || '') + '>' + x.ten + '</i>',
+    promptSheet: async () => (o.nhap === undefined ? '' : o.nhap), confirmSheet: async (t, m) => { hoi.push(m); return true; }, soTien: Number,
+    huChonTep: async () => o.tepUnc || null, huUpTep: async f => ({ ma: 'FILE-GIA', ten: f.name, url: '/private/files/' + f.name }),
+    scrLoChiXem: m => { may.goi.push({ duong: 'man:lo', ts: m }); }, scrNoiDungCK: (hs, ck) => { may.goi.push({ duong: 'man:ck', ts: ck }); },
     api: async (duong, ts) => {
       may.goi.push({ duong, ts: JSON.parse(JSON.stringify(ts || {})) });
       await new Promise(r => setImmediate(r));
       if (duong === 'frappe.client.get') return JSON.parse(JSON.stringify(may.pe));
       if (duong === 'frappe.client.get_list') return [];
       if (duong === 'vagabond.duyet_chi.them_chung_tu') return { ok: 1, so_tep: JSON.parse(ts.tep).length };
-      if (duong === 'vagabond.duyet_chi.chuoi_duyet') {
-        if (o.cdLoi) throw new Error(o.cdLoi);
-        return JSON.parse(JSON.stringify(o.cd || { buoc: [] }));
+      if (duong === 'vagabond.ho_so_tt.chi_tiet') {
+        if (o.ctLoi) throw new Error(o.ctLoi);
+        return JSON.parse(JSON.stringify(may.chiTiet()));
       }
+      if (duong === 'vagabond.duyet_chi.tinh_hinh') return JSON.parse(JSON.stringify(o.th || {}));
+      if (o.dap && o.dap[duong] !== undefined) return JSON.parse(JSON.stringify(o.dap[duong]));
       if (duong === 'vagabond.coc_app.tra_truoc_xem') return JSON.parse(JSON.stringify(o.ttXem || { la_tra_truoc: 0 }));
       if (duong === 'vagabond.coc_app.go_duoc') {
         return { rows: may.pe.references.map(r => Object.assign({ hoa_don: r.reference_name, tien: r.allocated_amount },
@@ -136,7 +163,7 @@ function dung(o) {
      ReferenceError khi goi toi, nen thieu ham van do ca. */
   vm.createContext(that);
   vm.runInContext(MA, that, { filename: 'go_hoa_don_830' });
-  return { g: that, tai, may, toast, soVe: () => soVe };
+  return { g: that, tai, may, toast, hoi, soVe: () => soVe };
 }
 
 function hop(m) { const ds = m.tai.body.querySelectorAll('.shb'); return ds[ds.length - 1] || null; }
@@ -302,12 +329,13 @@ async function dongY(m) { bam(hop(m).querySelector('[data-hkok]'), 'Go hoa don')
     assert(!m.tai.querySelector('.vf'), 'thanh day khong bao Khong co thao tac');
   });
 
-  await ca('phieu cong no thuong, dien giai khong co cau tra truoc: khong hoi tra_truoc_xem; may chu tra khong phai thi van bao Khong co thao tac', async () => {
+  await ca('phieu cong no thuong, dien giai khong co cau tra truoc: khong hoi man chung; may chu tra khong phai thi van bao Khong co thao tac', async () => {
     for (const o of [{ refsTho: [], remarks: 'Thanh toán công nợ tháng 11 theo đơn mua PO-GIA-9 (X)' },
-                     { refsTho: [], remarks: DG, ttXem: { la_tra_truoc: 0 } }]) {
+                     { refsTho: [], remarks: DG, khongPhai: 1 }]) {
       const m = dung(o);
       await moPhieu(m);
-      assert.equal(m.may.goi.filter(x => x.duong === 'vagabond.coc_app.tra_truoc_xem').length, o.ttXem ? 1 : 0, JSON.stringify(o));
+      assert.equal(m.may.goi.filter(x => x.duong === 'vagabond.ho_so_tt.chi_tiet').length, o.khongPhai ? 1 : 0, JSON.stringify(o));
+      assert.equal(m.may.goi.filter(x => x.duong === 'vagabond.coc_app.tra_truoc_xem').length, 0, JSON.stringify(o));
       assert(!chu(m).includes('Chi trước, hoá đơn về sau'), JSON.stringify(o));
       assert(m.tai.querySelector('.vf').textContent.includes('Không có thao tác cho vai trò của bạn'), JSON.stringify(o));
     }
@@ -334,10 +362,9 @@ async function dongY(m) { bam(hop(m).querySelector('[data-hkok]'), 'Go hoa don')
     assert(m.tai.getElementById('pvNoiHd'), 'nut noi hoa don');
     const chuoi = chu(m);
     assert(chuoi.includes('Chuỗi duyệt') && chuoi.includes('Kế toán giả') && chuoi.includes('Giám đốc duyệt chi'), 'chuoi duyet');
-    const gon = Array.from(m.tai.body.querySelectorAll('details')).filter(e => (e.getAttribute('class') || '').split(' ').indexOf('card') >= 0 && e.getAttribute('id') !== 'pvThemCT');
-    assert.equal(gon.length, 2, 'hai phan thu gon (phieu gia khong co tep dinh kem)');
-    assert(gon[0].textContent.includes('PI-GIA-9') && gon[1].textContent.includes('Bảng báo giá'), 'hoa don va dien giai nam trong phan thu gon');
-    assert(gon[0].getAttribute('open') == null && gon[1].getAttribute('open') == null, 'thu gon mac dinh');
+    assert(chuoi.includes('PI-GIA-9') && chuoi.includes('Đơn mua PO-GIA-9'), 'dong don mua va hoa don');
+    const dg = Array.from(m.tai.body.querySelectorAll('details')).filter(e => e.textContent.includes('Bảng báo giá'))[0];
+    assert(dg && dg.getAttribute('open') == null, 'dien giai thu gon');
     assert(!chuoi.includes('Số tiền chi'), 'khong con bang kv cu');
     assert(!m.tai.querySelector('.vf'), 'khong bao Khong co thao tac');
     assert(m.tai.getElementById('pvPrint'), 'nut ban in');
@@ -350,27 +377,23 @@ async function dongY(m) { bam(hop(m).querySelector('[data-hkok]'), 'Go hoa don')
     assert(con(m)[0].textContent.includes('Chờ giám đốc duyệt chi'), con(m)[0].textContent);
     assert(con(m)[0].textContent.includes('Đơn mua') && con(m)[0].textContent.includes('PO-GIA-9'));
     assert.equal(m.may.goi.filter(x => x.duong === 'vagabond.coc_app.tra_truoc_xem').length, 0);
-    assert(m.tai.querySelector('.vf').querySelector('[data-act="Duyệt chi"]'), 'nut Duyet chi o thanh day');
+    assert(m.tai.querySelector('.vf').querySelector('[data-hsv="pv|Duyệt chi"]'), 'nut Duyet chi o thanh day');
     assert.equal(chu(m).split('✅').length - 1, 2, 'hai buoc da xong');
   });
 
   await ca('v837 phieu cong no thuong va phieu may chu bao khong phai tra truoc: giu man cu, khong hoi chuoi duyet', async () => {
-    for (const o of [{ coLan: false }, { refsTho: [], remarks: DG2, ttXem: { la_tra_truoc: 0 }, coLan: false }]) {
+    for (const o of [{ coLan: false }, { refsTho: [], remarks: DG2, khongPhai: 1, coLan: false }]) {
       const m = dung(o);
       await moPhieu(m);
       assert(chu(m).includes('Số tiền chi'), 'man cu: ' + JSON.stringify(o));
       assert(!chu(m).includes('Chuỗi duyệt'), JSON.stringify(o));
     }
-    const m = dung({ coLan: false });
-    await moPhieu(m);
-    assert.equal(m.may.goi.filter(x => x.duong === 'vagabond.duyet_chi.chuoi_duyet').length, 0);
   });
 
-  await ca('v837 doc chuoi duyet loi: bao bang chu, phan con lai van ve', async () => {
-    const m = dung({ refsTho: [], remarks: DG2, ttXem: XEM, coLan: false, cdLoi: 'Mất kết nối' });
+  await ca('v1187 doc phieu loi: bao bang chu, khong roi ve man cu', async () => {
+    const m = dung({ refsTho: [], remarks: DG2, ttXem: XEM, coLan: false, ctLoi: 'Mất kết nối' });
     await moPhieu(m);
-    assert(chu(m).includes('Mất kết nối'), chu(m));
-    assert(m.tai.getElementById('pvNoiHd'), 'van co nut noi hoa don');
+    assert(chu(m).includes('Mất kết nối') && !chu(m).includes('Số tiền chi'), chu(m));
   });
 
   /* Thu mua Uyen 16/12 (APP-261210-000218): nguoi lap phieu bo sung chung tu, ke toan duyet sau. */
@@ -411,11 +434,11 @@ async function dongY(m) { bam(hop(m).querySelector('[data-hkok]'), 'Go hoa don')
     assert(m.tai.getElementById('pvLuuCT'), 'chu phieu co khoi them chung tu');
   });
 
-  await ca('v837 nguoi khong lap phieu, khong vai: khong co khoi them chung tu, van bao Khong co thao tac', async () => {
+  await ca('v837 nguoi khong lap phieu, khong vai: chi xem, khong nut nao ghi du lieu', async () => {
     const m = dung(Object.assign({}, UYEN, { user: 'nguoi-khac@gia', vai: ['Sales User'] }));
     await moPhieu(m);
     assert(!m.tai.getElementById('pvLuuCT'));
-    assert(m.tai.querySelector('.vf').textContent.includes('Không có thao tác cho vai trò của bạn'));
+    assert.deepEqual(Array.from(m.tai.querySelectorAll('[data-hsv]')).map(e => e.getAttribute('data-hsv')).filter(k => k !== 'xemto'), [], 'chi con nut xem');
   });
 
   await ca('v837 ke toan: them chung tu thu gon mot dong, khoi viec con lai van dung dau', async () => {
@@ -424,6 +447,76 @@ async function dongY(m) { bam(hop(m).querySelector('[data-hkok]'), 'Go hoa don')
     const k = m.tai.getElementById('pvThemCT');
     assert(k && k.tagName === 'DETAILS' && k.getAttribute('open') == null, 'thu gon');
     assert(con(m)[1].textContent.includes('Chi trước, hoá đơn về sau'));
+  });
+
+  /* v1187 (chị Dung báo lần hai 29/12/2026): phiếu trả trước thao tác được như hồ sơ thanh toán. */
+  const PO9 = [{ reference_doctype: 'Purchase Order', reference_name: 'PO-GIA-9', allocated_amount: 3650000 }];
+  const CHO_GD = { docstatus: 0, workflow_state: 'Chờ giám đốc duyệt' }, DA_DUYET = { docstatus: 0, workflow_state: 'Đã duyệt chi - chờ chuyển tiền' };
+  const GOC = { refsTho: PO9, remarks: DG2, coLan: false, cd: CD, pe: CHO_GD };
+  const viec = (m, k) => m.tai.getElementById('vgbBody').querySelector('[data-hsv="' + k + '"]');
+  const goi = (m, d) => m.may.goi.filter(x => x.duong === d);
+
+  await ca('v1187 cho giam doc duyet: ke toan co du Dinh uy nhiem chi, Chon tai khoan chi, Chon TK nhan, Tao noi dung; khong Go tay, khong thu bao', async () => {
+    const m = dung(GOC);
+    await moPhieu(m);
+    for (const k of ['dinhunc', 'chontkchi', 'chontk', 'noidungck', 'xemto']) assert(viec(m, k), 'thieu nut ' + k);
+    for (const k of ['suatk', 'guithu', 'xuatbo', 'noihds', 'datra']) assert(!viec(m, k), 'thua nut ' + k);
+    const t = chu(m), vt = x => { const i = t.indexOf(x); assert(i >= 0, 'thieu khoi ' + x); return i; };
+    const thuTu = ['Chuỗi duyệt', 'Tiền đi từ', 'Chuyển tiền tới', 'đơn mua, hoá đơn trong phiếu', 'Chưa có uỷ nhiệm chi'].map(vt);
+    assert.deepEqual(thuTu, thuTu.slice().sort((a, b) => a - b), 'dung thu tu nhu ho so');
+    assert(t.includes('0000111122') && t.includes('Ngân hàng Mẫu'), 'hien noi nhan tien');
+  });
+
+  await ca('v1187 bam Dinh uy nhiem chi khi cho giam doc duyet: goi dung cua cua ho so, man mo lai', async () => {
+    const m = dung(Object.assign({}, GOC, { tepUnc: { name: 'unc.pdf', size: 1000 }, dap: { 'vagabond.tra_tien_app.dinh_unc': { tep: [] } } }));
+    await moPhieu(m);
+    const truoc = m.soVe();
+    bam(viec(m, 'dinhunc')); await cho(40);
+    const g = goi(m, 'vagabond.tra_tien_app.dinh_unc');
+    assert.equal(g.length, 1); assert.equal(g[0].ts.name, 'APP-GIA-1');
+    assert.equal(JSON.parse(g[0].ts.tep)[0].ma, 'FILE-GIA');
+    assert(m.soVe() > truoc, 'man mo lai');
+  });
+
+  await ca('v1187 chon tai khoan nhan khi da duyet chi: bao truoc phai ky lai, gui dung cua', async () => {
+    const m = dung(Object.assign({}, GOC, { pe: DA_DUYET, dap: { 'vagabond.ho_so_tt.doi_tk_nhan': { ok: 1, ky_lai: 1 },
+      'vagabond.phieu_tra_truoc_app.ds_tk_nhan': { tk: [{ ma: 'BA-NCC-1', ten: 'NCC GIA', ngan_hang: 'A', so_tk: '1' }, { ma: 'BA-NCC-2', ten: 'NCC GIA', ngan_hang: 'B', so_tk: '2' }] } } }));
+    await moPhieu(m);
+    bam(viec(m, 'chontk')); await cho();
+    assert(hop(m).textContent.includes('Chờ giám đốc duyệt để ký lại'), hop(m).textContent);
+    await chonTo(m, 'BA-NCC-2'); await cho();
+    assert.deepEqual(goi(m, 'vagabond.ho_so_tt.doi_tk_nhan').map(x => x.ts), [{ name: 'APP-GIA-1', tk_hoan: 'BA-NCC-2' }]);
+    assert(m.toast.join('|').includes('ký lại'), m.toast.join('|'));
+  });
+
+  await ca('v1187 phieu dang trong lo: khong cho doi tai khoan nhan, the lo bam mo dung lo', async () => {
+    const m = dung(Object.assign({}, GOC, { hs: { lo: 'LC-GIA-1' } }));
+    await moPhieu(m);
+    assert(!viec(m, 'chontk') && viec(m, 'chontkchi') && viec(m, 'dinhunc'));
+    assert(chu(m).includes('bỏ phiếu khỏi lô trước'));
+    bam(m.tai.body.querySelector('[data-pvlo]')); await cho();
+    assert.deepEqual(goi(m, 'man:lo').map(x => x.ts), ['LC-GIA-1']);
+  });
+
+  await ca('v1187 giam doc duyet chi: gui dau cua so tien va noi nhan dang nhin, hop hoi noi ro tai khoan', async () => {
+    const m = dung(Object.assign({}, GOC, { vai: ['AP Giám đốc'], lap: 0, dap: { 'vagabond.phieu_tra_truoc_app.duyet': { ok: 1 } } }));
+    await moPhieu(m);
+    assert(viec(m, 'dinhunc') && !viec(m, 'chontkchi') && !viec(m, 'chontk'), 'giam doc dinh duoc UNC, khong doi tai khoan');
+    bam(m.tai.querySelector('.vf').querySelector('[data-hsv="pv|Duyệt chi"]')); await cho(30);
+    assert.deepEqual(goi(m, 'vagabond.phieu_tra_truoc_app.duyet').map(x => x.ts), [{ name: 'APP-GIA-1', nut: 'Duyệt chi', dau: 'DAU-GIA', ly_do: '' }]);
+    assert(m.hoi.join('|').includes('0000111122'), m.hoi.join('|'));
+    assert.equal(goi(m, 'frappe.model.workflow.apply_workflow').length, 0);
+  });
+
+  await ca('v1187 da duyet chi, da co uy nhiem chi va tien ra: xac nhan mot lan, khong bat dinh lai', async () => {
+    const m = dung(Object.assign({}, GOC, { pe: DA_DUYET, vai: ['Accounts User', 'AP Kiểm soát (FIN)'], th: { so_unc: 1, du_tien: 1, da_chi: 3650000, tong_tien: 3650000 },
+      dap: { 'vagabond.duyet_chi.xac_nhan_da_chuyen': { ok: 1 } } }));
+    m.g.back = () => {};
+    await moPhieu(m);
+    assert(chu(m).includes('Ngân hàng báo đã chi'));
+    bam(m.tai.querySelector('.vf').querySelector('[data-hsv="pv|Xác nhận đã chuyển tiền"]')); await cho(30);
+    const g = goi(m, 'vagabond.duyet_chi.xac_nhan_da_chuyen');
+    assert.equal(g.length, 1); assert.equal(g[0].ts.name, 'APP-GIA-1'); assert.deepEqual(JSON.parse(g[0].ts.unc), []);
   });
 
   await ca('#793 hop xac nhan ghi so truoc va sau: hoa don con no, phieu chua phan bo, nhac Du chi', async () => {

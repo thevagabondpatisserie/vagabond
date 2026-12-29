@@ -37,7 +37,7 @@ var CANH = {
     '</head><body style="background:#231f20;padding:16px"><div class="tv-the"><div class="tv-dau"><div><b class="tv-tieu">Giảm 50.000đ cho đơn đầu tiên</b>' +
     '<small class="tv-phu">Xác thực số điện thoại để nhận ưu đãi.</small></div></div><div class="tv-hai-nut-ma">' +
     '<button type="button" class="tv-nut" id="ddGuiMa">Nhận mã qua Zalo</button><button type="button" class="tv-nut" id="ddGuiMaWa">Nhận mã qua WhatsApp</button></div></div></body></html>',
-  'khach-si': '<html><head><meta name="viewport" content="width=device-width,initial-scale=1">' + css('vagabond/public/web_vue/si/si.css') +
+  'khach-si': '<html><head><meta name="viewport" content="width=device-width,initial-scale=1">' + css('vagabond/public/web_order/nen.css') + css('vagabond/public/web_vue/banh/nut-ve-tinh.css') + css('vagabond/public/web_vue/si/si.css') +
     '</head><body class="si-cua" style="padding:16px"><div class="si-cua"><div class="si-dn"><div class="si-hai-nut-ma">' +
     '<button class="si-btn" type="submit"><span>Nhận mã qua Zalo</span></button><button class="si-btn" type="button"><span>Nhận mã qua WhatsApp</span></button>' +
     '</div></div></div></body></html>',

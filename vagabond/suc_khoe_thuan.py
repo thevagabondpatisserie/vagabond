@@ -231,6 +231,8 @@ CHUYEN_LOI = (
 	("chu_ky_cqt: M-Invoice từ chối tải XML", NHE, "M-Invoice không cho tải tệp XML của hoá đơn mua, tệp gửi qua email vẫn vào", ""),
 	("hop_thu_khach: chưa lấy được tên khách", NHE, "có khách nhắn tin mà chưa lấy được tên, tin nhắn vẫn vào đủ", ""),
 	("pancake_tin: chưa lấy được tên khách", NHE, "có khách nhắn tin mà chưa lấy được tên, tin nhắn vẫn vào đủ", ""),
+	("Zalo giám đốc: chưa", VUA, "có tin Zalo của giám đốc chưa đọc hoặc chưa soạn được, vài phút sau máy thử lại",
+		"Giám đốc mở Hôm nay của giám đốc, phần Tin Zalo chờ trả lời, xem câu báo lỗi ở đó."),
 	("ban_hang: lech tong don Pancake", VUA, "có đơn Pancake lệch tổng tiền với hoá đơn", "Sales mở đơn lệch, sửa lại cho khớp số khách trả."),
 	("ban_hang tu ghi so", NANG, "có hoá đơn máy ghi sổ chưa được, nhịp sau máy thử lại",
 		"Quản lý điểm bán xem các đơn chưa ghi sổ được trong ngày và bổ sung chỗ thiếu."),

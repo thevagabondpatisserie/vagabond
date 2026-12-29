@@ -33,17 +33,19 @@ const {run,g,tl}=require('./phan_quyen_a_1113.cjs');
  // Màn khác gọi chi tiết cũ, kể cả vừa mở APPTT rồi bị thu ô.
  calls=[];await run("scrHoSoTTView('APP-THU')");assert(calls.includes('vagabond.ho_so_tt.chi_tiet'));assert(!calls.includes('vagabond.ho_so_tt.chi_tiet_apptt'));
  grant('APPTT');
- g.reply=async(m,a)=>{calls.push(m);return {name:'PE-THU',docstatus:0,payment_type:'Pay',party_type:'Supplier',party:'NCC-THU',paid_amount:100,chi_doc:1,references:[],tep:[]};};
- await run("scrPayView('PE-THU','apptt')");assert(calls.includes('vagabond.ho_so_tt.phieu_tra_truoc_apptt'));assert(!calls.some(x=>x.startsWith('frappe.client')));absent(['#pvPrint','[data-act]']);
+ g.reply=async(m,a)=>{calls.push(m);if(m.endsWith('.chi_tiet_apptt'))return {ho_so:{la_phieu_chi:1,chi_doc:1,ma:'PE-THU',loai:'Tra truoc',trang_thai:'Nhap',nhan:'Nháp',tong_tien:100,don_mua:['PO-THU'],chuoi:[]},dong:[],quyen:{}};return {name:'PE-THU',docstatus:0,payment_type:'Pay',party_type:'Supplier',party:'NCC-THU',paid_amount:100,chi_doc:1,references:[],tep:[]};};
+ await run("scrPayView('PE-THU','apptt')");assert(calls.includes('vagabond.ho_so_tt.phieu_tra_truoc_apptt'));assert(!calls.some(x=>x.startsWith('frappe.client')));assert(calls.includes('vagabond.ho_so_tt.chi_tiet_apptt'));absent(['#pvPrint','[data-act]','[data-hsv]','#pvLuuCT']);
  // Dòng trả trước từ danh sách phải mở phiếu chi, không đi thẳng hồ sơ APP.
  g.reply=async(m,a)=>{calls.push(m);if(m.includes('.danh_sach'))return {rows:[{name:'PE-THU',tong_tien:100,loai:'Tra truoc',la_phieu_chi:1,trang_thai:'Nhap'}],quyen:{}};
    if(m.endsWith('.phieu_tra_truoc_apptt'))return {name:'PE-THU',docstatus:0,payment_type:'Pay',party_type:'Supplier',party:'NCC-THU',paid_amount:100,chi_doc:1,references:[],tep:[]};
+   if(m.endsWith('.chi_tiet_apptt'))return {ho_so:{la_phieu_chi:1,chi_doc:1,ma:'PE-THU',loai:'Tra truoc',trang_thai:'Nhap',nhan:'Nháp',tong_tien:100,don_mua:['PO-THU'],chuoi:[]},dong:[],quyen:{}};
    throw Error('Gọi sai cửa '+m);};
  calls=[];await run("scrHoSoTT('apptt')");
  const traTruoc=tl.querySelector('[data-hspc="1"]');assert(traTruoc);
  tl.getElementById('vgbBody').dispatchEvent({type:'click',target:traTruoc});await nghi();
  assert(calls.includes('vagabond.ho_so_tt.phieu_tra_truoc_apptt'));
- assert(!calls.includes('vagabond.ho_so_tt.chi_tiet_apptt'));
+ // v1187: cùng một màn với hồ sơ, máy chủ trả bản chỉ xem.
+ assert(calls.includes('vagabond.ho_so_tt.chi_tiet_apptt'));absent(['[data-hsv]','#pvPrint']);
  g.reply=async(m,a)=>{calls.push(m);if(m.endsWith('.phieu_tra_truoc_apptt')){let e=Error('Không tìm thấy');e.exc_type='DoesNotExistError';throw e;}
    if(m.endsWith('.chi_tiet_apptt'))return {ho_so:{ma:'APP-THU',loai:'NCC',trang_thai:'Nhap',tong_tien:100},dong:[],quyen:{}};
    throw Error('Gọi sai cửa '+m);};

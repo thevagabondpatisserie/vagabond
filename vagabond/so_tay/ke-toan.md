@@ -172,7 +172,7 @@ Hoá đơn của khoản trả trước đã về và đã ghi sổ thì kế to
 **Các bước**
 1. Mở Duyệt phiếu chi, mở phiếu chi trả trước đã ghi sổ. Khối "Chi trước, hoá đơn về sau" có ba dòng: Sao kê ngân hàng, Uỷ nhiệm chi, Hoá đơn đã cấn.
 2. Sao kê chưa khớp thì bấm [[Khớp sao kê thủ công]].
-3. Chưa có UNC thì chọn tệp, bấm [[Lưu uỷ nhiệm chi]].
+3. Chưa có UNC thì bấm [[Đính kèm uỷ nhiệm chi]].
 4. Bấm [[Nối hoá đơn về sau (cấn trừ)]], chọn tờ hoá đơn (tờ cùng đơn mua đứng đầu).
 5. Đọc hộp "Cấn ... từ ... vào ...", bấm [[Cấn cọc]].
 
@@ -195,25 +195,29 @@ Làm trên hồ sơ trả nhà cung cấp: tick hoá đơn, bấm [[Cấn cọc 
 - Mất phản hồi thì bấm [[Kiểm kết quả lần cấn trước]], không bấm cấn lại.
 - Cấn xong vẫn xem ở chip [[Trả trước NCC]] màn Hồ sơ thanh toán.
 
-## Xem phiếu chi trả trước theo khuôn hồ sơ APP
-Từ khoá: phiếu chi trả trước, màn phiếu chi, thêm chứng từ, Thu mua, chuỗi duyệt, đã cấn, còn chưa cấn, duyệt chi trả trước, màn dài
+## Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+Từ khoá: phiếu chi trả trước, phiếu trả trước, đính UNC trước khi duyệt, chọn tài khoản chi, chọn TK nhận, thêm chứng từ, chuỗi duyệt, ký lại
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Kế toán, Giám đốc, Thu mua | Duyệt phiếu chi (/thanh-toan) | [[Lưu chứng từ vào phiếu]] |
+| Kế toán, Giám đốc, Thu mua | Duyệt phiếu chi (/thanh-toan) hoặc Hồ sơ thanh toán | [[Đính kèm uỷ nhiệm chi]], [[Chọn tài khoản chi]], [[Chọn TK nhận]] |
 
-Phiếu chi trả trước nhà cung cấp mở ra giống màn hồ sơ APP, ngắn gọn trong khoảng một màn rưỡi.
+Phiếu trả trước mở bằng đúng màn của hồ sơ thanh toán: cùng thứ tự khối, cùng nút.
 
 **Các bước**
-1. Mở Duyệt phiếu chi, mở phiếu trả trước. Thẻ màu đầu màn ghi trạng thái, số tiền, đơn mua kèm tổng tiền và tỉ lệ trả trước, đã cấn bao nhiêu, còn bao nhiêu.
-2. Ngay dưới là việc còn lại: Chuyển tiền (chờ chuyển tiền) hoặc ba việc sao kê, uỷ nhiệm chi, hoá đơn (đã ghi sổ).
-3. Chuỗi duyệt ghi ai lập, ai kiểm, ai duyệt, ai chuyển tiền và ngày.
-4. Hoá đơn trên phiếu, chứng từ đính kèm, diễn giải: bấm dòng đó để mở.
+1. Mở phiếu trả trước. Thẻ đầu ghi trạng thái, số tiền, đơn mua, tỉ lệ trả trước, đã cấn và còn lại.
+2. Tiền đi từ: kế toán bấm [[Chọn tài khoản chi]] khi chi từ tài khoản khác, ví dụ thấu chi.
+3. Chuyển tiền tới: bấm [[Tạo nội dung chuyển khoản]] để chép sang ngân hàng, hoặc [[Chọn TK nhận]] để đổi tài khoản của nhà cung cấp.
+4. Uỷ nhiệm chi: bấm [[Đính kèm uỷ nhiệm chi]] lúc nào cũng được, kể cả trước khi giám đốc duyệt.
 5. Giám đốc bấm [[Duyệt chi]] hoặc [[Trả lại]] ở thanh đáy.
-6. Hoá đơn, phiếu giao hàng về: người lập phiếu hoặc Thu mua mở khối Việc của bạn, chọn tệp, bấm [[Lưu chứng từ vào phiếu]]. Kế toán nối hoá đơn sau.
+6. Kế toán bấm [[Xác nhận đã chuyển tiền]] để ghi sổ khi đã có chữ ký giám đốc, uỷ nhiệm chi và sao kê.
+7. Hoá đơn, phiếu giao hàng về: người lập phiếu, Thu mua hoặc Kế toán chọn tệp, bấm [[Lưu chứng từ vào phiếu]].
 
 **Lưu ý**
-- Phiếu bị trả lại rồi gửi lại thì chuỗi duyệt tính lại từ lượt gửi mới.
+- Đính uỷ nhiệm chi sớm không làm phiếu ghi sổ. Đính nhầm thì gỡ được tới khi phiếu ghi sổ.
+- Đổi tài khoản nhận sau khi giám đốc đã duyệt: phiếu về Chờ giám đốc duyệt để ký lại.
+- Phiếu đang trong lô chi: bỏ khỏi lô rồi mới đổi tài khoản nhận.
+- Nhà cung cấp chưa có tài khoản: khai ở màn Nhà cung cấp.
 - Phiếu chi thường (không trả trước) giữ màn cũ.
 
 ## Gỡ hoá đơn đã nối nhầm vào phiếu chi
