@@ -4375,7 +4375,7 @@ Từ khoá: lời chúc, thiệp, bánh tặng, dị ứng, cỡ bánh, số lư
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, Quầy, quản lý cửa hàng | Bán hàng, ô Đơn hàng | Bấm vào đơn để xem đủ chữ |
+| Sales, Quầy, quản lý cửa hàng | Đơn hàng và Sales, ô Đơn hàng | Bấm vào đơn để xem đủ chữ |
 
 **Các bước**
 1. Đọc từng hàng bánh: ảnh, tên, cỡ, số lượng (1 cái, 2 cái), màu. Từ 2 cái trở lên, ô số lượng tô đậm.
