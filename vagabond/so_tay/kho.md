@@ -298,6 +298,31 @@ Nhà cung cấp có khi gộp nhiều mã vào một dòng (ví dụ nến số 
 - Không thấy nút thì kiểm đã chọn đủ phiếu nhập chưa, và phiếu có bị hoá đơn khác lấy bớt lượng không.
 - Không sửa phiếu nhập kho đã ghi sổ để cho khớp hoá đơn.
 
+## Hoá đơn mua đã bị nhà cung cấp thay thế hoặc huỷ
+Từ khoá: hoá đơn thay thế, bị thay thế, hoá đơn huỷ, hết hiệu lực, xuất lại hoá đơn, xuất sai đơn vị
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kế toán | Đối chiếu mua (/doi-chieu-mua) | [[Mở hoá đơn mới]] |
+
+Nhà cung cấp xuất sai rồi xuất hoá đơn khác thay thế. Từ v1182 máy tự nhận ra ở mỗi lượt kéo hoá đơn, kể cả khi hoá đơn mới về sau nhiều tháng.
+
+**Các bước**
+1. Mở Đối chiếu mua. Hoá đơn cũ nằm ở nhóm Đã huỷ, mang nhãn tím "Hết hiệu lực".
+2. Bấm vào hoá đơn cũ, thẻ tím ghi hoá đơn nào thay nó. Bấm [[Mở hoá đơn mới]].
+3. Nối phiếu nhập và ghi sổ trên hoá đơn mới như thường.
+
+**Máy làm gì**
+| Hoá đơn cũ đang là | Máy xử lý |
+|---|---|
+| Bản nháp | Tự huỷ bản nháp, ghi lý do |
+| Đã ghi sổ | Không đụng, báo Kế toán một lần |
+| Chứng từ của một hồ sơ chi | Không đụng, báo Kế toán đổi sang hoá đơn mới |
+
+**Lưu ý**
+- Bản nháp máy đã huỷ mà Kế toán gỡ dấu huỷ thì máy không huỷ lại.
+- Nhà cung cấp phải ghi rõ hoá đơn mới thay cho số nào. Xuất hoá đơn mới mà không ghi thay thế thì máy không biết, Thu mua báo nhà cung cấp.
+
 ## Hoá đơn điều chỉnh giảm của nhà cung cấp
 Từ khoá: hoá đơn điều chỉnh, điều chỉnh giảm, hoá đơn âm, giảm trừ, xuất sai giá, hoá đơn gốc, debit note
 
@@ -408,7 +433,7 @@ Chuyển hàng từ kho này sang kho khác. Phiếu ghi sổ ngay.
 **Các bước**
 1. Mở Xuất điều chuyển, bấm nút +.
 2. Chạm ô Kho xuất và ô Kho nhận để chọn kho (máy nhớ lựa chọn lần trước).
-3. Dùng khối Điền nhanh nếu có (xem mục "Điền nhanh phiếu điều chuyển"), hoặc chạm chip một phiếu ở "Yêu cầu điều chuyển chờ giao". Nhiều phiếu thì bấm nút Tìm.
+3. Kho tổng chuyển cho bếp: món đã điền sẵn, chỉ sửa số. Phiếu khác: xem mục "Điền nhanh phiếu điều chuyển", hoặc chạm chip ở "Yêu cầu điều chuyển chờ giao".
 4. Bấm [[+ Thêm hàng]] cho món ngoài phần điền sẵn, chọn món (chỉ hiện mã còn tồn ở kho xuất), sửa số lượng.
 5. Ghi chú nếu cần, bấm [[Ghi sổ phiếu chuyển]].
 
@@ -710,9 +735,10 @@ Mỗi sáng 07:30 bot gửi nhóm Zalo bếp, Kho tên 10 món cần đếm. Má
 | Đã chốt, số đếm đã lưu. Chưa vào sổ được | Bếp không phải làm gì. Kế toán xem lý do rồi ghi sổ phiếu đó |
 
 **Lưu ý**
-- Vào sổ rồi thì không sửa lại trên app được. Lỡ gõ sai thì báo kế toán.
-- Máy lấy giá vốn trên sổ kho và tài khoản chênh lệch kế toán chọn lần trước.
-- Bấm lại thẻ trong ngày là mở đúng phiếu đang đếm, không tạo phiếu mới.
+- Vào sổ rồi thì không sửa trên app được. Gõ sai thì báo kế toán.
+- Giá vốn theo sổ kho, tài khoản theo lần kế toán chọn trước.
+- Đang đếm thì không ai thấy số tồn trên máy. Lệch thì báo giám đốc.
+- Bấm lại thẻ trong ngày là mở lại phiếu đó.
 - Phiếu bị huỷ hay đếm dở chưa chốt thì món đó chưa tính là đã đếm, máy chia lại.
 - Có thẻ: kho nguyên liệu ba bếp, Kho tổng 307 (chỉ bộ phận Kho thấy). Kho khác lập phiếu bằng dấu +.
 
@@ -1018,25 +1044,27 @@ Từ khoá: điền nhanh, điền theo yêu cầu, yêu cầu sản xuất cử
 |---|---|---|
 | Bếp, Kho | Xuất điều chuyển (/xuat-dieu-chuyen), nút + | [[Điền theo yêu cầu của cửa hàng]] |
 
-Chọn kho xong, máy điền sẵn món cần chuyển thay cho việc tìm và gõ từng món.
+Chọn kho xong, máy điền sẵn món cần chuyển.
 
 **Các bước**
 1. Mở Xuất điều chuyển, bấm nút +, chọn Kho xuất và Kho nhận.
 2. Bếp giao cửa hàng: chọn chip ngày, bấm [[Điền theo yêu cầu của cửa hàng]]. Máy cộng phần chưa giao của các Phiếu yêu cầu sản xuất, theo món.
-3. Kho 307 chuyển bếp: bấm nút Thêm ... món hay chuyển. Máy thêm món đã chuyển từ hai lần giữa hai kho trong 30 ngày, số để 0.
+3. Kho 307 chuyển bếp: món bếp còn thiếu đã điền sẵn, số tròn chai, tròn bao. Món không giao thì bấm dấu X. Thêm món: nút Thêm ... món hay chuyển.
 4. Sửa số theo hàng thực giao. Món để 0 tự bỏ khi ghi sổ.
 5. Bấm [[Ghi sổ phiếu chuyển]].
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Không thấy nút Điền theo yêu cầu của cửa hàng | Cửa hàng chưa lập Phiếu yêu cầu sản xuất cho kho nhận này vào ngày đã chọn, hoặc các phiếu đã giao đủ |
+| Không thấy nút Điền theo yêu cầu của cửa hàng | Cửa hàng chưa lập Phiếu yêu cầu sản xuất cho ngày đó, hoặc đã giao đủ |
 | Các món cửa hàng xin chưa có tồn ở kho xuất | Hoàn tất lệnh sản xuất trước, hoặc chọn đúng kho thành phẩm |
-| Có món vượt tồn | Sửa số lượng bằng tồn hiện có |
+| Có món vượt tồn | Sửa số bằng tồn |
+| Không thấy món điền sẵn cho bếp | Bếp không thiếu, hoặc đã bấm [[Bỏ các món này]]: bấm nút Điền ... món bếp còn thiếu |
 
 **Lưu ý**
-- Phiếu chuyển nối với các phiếu yêu cầu: ghi sổ xong phần đã giao tự trừ. Bấm [[Bỏ nối]] nếu không muốn nối.
-- Nút chỉ hiện khi đã có dữ liệu: cửa hàng lập Phiếu yêu cầu sản xuất ở màn Đặt hàng, và món phải từng chuyển từ hai lần trong 30 ngày.
+- Món điền sẵn không cần chọn phiếu yêu cầu. Phần chưa giao hiện lại ở phiếu kế tiếp.
+- Ghi sổ xong, phần đã giao tự trừ khỏi phiếu yêu cầu. Bấm [[Bỏ nối]] nếu không muốn nối.
+- Cửa hàng lập Phiếu yêu cầu sản xuất ở màn Đặt hàng. Món hay chuyển là món đã chuyển từ hai lần trong 30 ngày.
 
 ## Nhận một chuyến hàng gồm nhiều phiếu nhập kho
 Từ khoá: nhận gộp, nhiều phiếu, một chuyến, theo nhà cung cấp, gom phiếu, xác nhận một lần, phiếu nháp quá hạn, quá hạn

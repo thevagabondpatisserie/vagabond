@@ -74,7 +74,7 @@ def _():
 
 @ca("v838 quản lý duyệt tặng: chặng Chờ quản lý đứng trước Chờ duyệt, câu chặn giám đốc")
 def _():
-	la("chặng đầu là Chờ quản lý", ht.KHOA_CHANG[0], "cho_quan_ly")
+	la("Chưa khai xong rồi mới tới Chờ quản lý (v1183)", ht.KHOA_CHANG[:2], ("chua_khai", "cho_quan_ly"))
 	la("nháp chờ quản lý", ht.chang_cua("", 0, ht.QL_CHO), "cho_quan_ly")
 	la("nháp quản lý đã duyệt về chờ giám đốc", ht.chang_cua("Chờ duyệt", 0, ht.QL_DUYET), "cho_duyet")
 	la("đã ghi sổ là hoàn tất dù ô quản lý còn chờ", ht.chang_cua("Đã duyệt", 1, ht.QL_CHO), "hoan_tat")

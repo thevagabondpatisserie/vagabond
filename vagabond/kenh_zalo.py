@@ -111,6 +111,9 @@ TIN = {
 	# v641 (anh Việt duyệt 06/11/2026): đối soát qua hộp thư doisoat@ (doi_soat_thu.py).
 	"bgd_ds_tai_tay": ("Ban giám đốc", "Tệp đối soát tải tay chờ giám đốc duyệt",
 		"Ngay khi có người tải tay tệp đối soát, hoặc thư đối tác không chữ ký số đang chờ duyệt.", "viec", "cong_no"),
+	# v1183 (anh Việt 29/12/2026): đơn tặng đã khai đủ, quản lý đã duyệt, còn chờ Giám đốc. Mỗi ngày một tin.
+	"bgd_tang_cho_duyet": ("Ban giám đốc", "Đơn tặng chờ Giám đốc duyệt",
+		"23:55 mỗi ngày một tin: đơn hàng tặng đã khai đủ mà chưa duyệt nên chưa ghi sổ, xuất hoá đơn được.", "viec", "cong_no"),
 	# v646 Cài đặt tự động hoá (viec_tu_dong.py): việc máy soạn sẵn, quá hạn mới báo.
 	# 18/12/2026 (kế toán phải hỏi "hoàn cọc xong chưa"): hoan_coc.py báo kế toán khi đã ghi sổ (mã kt_hoan_coc_xong bên dưới).
 	"bgd_kiem_ke_qua_han": ("Ban giám đốc", "Phiếu kiểm kê chờ duyệt quá lâu (bậc 2)",
@@ -123,9 +126,9 @@ TIN = {
 	"bgd_bao_tri_qua_han": ("Ban giám đốc", "Máy quá hạn vệ sinh quá lâu (bậc 2)",
 		"Tủ, máy lạnh quá hạn vệ sinh quá 72 giờ (sửa được), mỗi máy mỗi hạn báo một lần.", "canh_bao", "kho"),
 	"hd_ket_ghi_so": ("Hoá đơn, kế toán", "Kẹt ghi sổ, kẹt hoá đơn cuối ngày",
-		"20 và 45 phút sau giờ chạy cuối ngày, và 07:30 sáng hôm sau, còn đơn chưa ghi sổ.", "canh_bao", "hoa_don"),
+		"20 và 45 phút sau giờ chạy cuối ngày, và 07:30 sáng hôm sau, còn đơn đủ điều kiện mà máy chưa ghi sổ xong.", "canh_bao", "hoa_don"),
 	"hd_don_chua_ghi_so": ("Hoá đơn, kế toán", "Đơn chưa ghi sổ còn sót lúc 23:55",
-		"23:55 mỗi ngày, còn đơn bán chưa ghi sổ được.", "canh_bao", "hoa_don"),
+		"23:55 mỗi ngày một tin: đơn chưa ghi sổ được của hôm nay và ngày trước, theo từng lý do.", "canh_bao", "hoa_don"),
 	"hd_hddt_sot": ("Hoá đơn, kế toán", "Đã ghi sổ mà chưa xuất hoá đơn điện tử",
 		"23:55 mỗi ngày, còn tờ đã ghi sổ mà chưa có hoá đơn điện tử.", "canh_bao", "hoa_don"),
 	"hd_giu_ngay_cu": ("Hoá đơn, kế toán", "Hoá đơn ngày cũ bị giữ lại, không phát hành",
@@ -160,8 +163,14 @@ TIN = {
 		"Đơn đủ tiền sau nửa đêm: máy tự ghi sổ và xuất hoá đơn ngày mới. Chỉ để biết.", "thong_bao", "hoa_don"),
 	"kt_xuat_huy_gia_von": ("Hoá đơn, kế toán", "Xuất huỷ đã ghi sổ, kèm giá vốn",
 		"Phiếu xuất huỷ vừa ghi sổ: kho, lý do, tên hàng và giá vốn đã trừ.", "thong_bao", "kho"),
+	# v1183: phiếu hoàn tất bị xoá dòng hộp, đế, túi thì kho và giá vốn thiếu (bao_bi_sx.py).
+	"kt_sx_thieu_bao_bi": ("Hoá đơn, kế toán", "Phiếu sản xuất thiếu bao bì so với công thức",
+		"Phiếu hoàn tất đã ghi sổ mà không có dòng hộp, đế, túi công thức cần. Vào chuông của Kế toán kho.", "viec", "kho"),
 	"kt_kiem_ke_lech": ("Hoá đơn, kế toán", "Kiểm kê đã ghi sổ, kèm giá trị chênh lệch",
 		"Kiểm kê vừa điều chỉnh tồn: tên hàng lệch và giá trị chênh lệch đã vào sổ.", "thong_bao", "kho"),
+	# v1182 (hd_thay_the.py): tờ gốc đã ghi sổ hoặc đang làm chứng từ, máy không tự huỷ.
+	"kt_hd_mua_thay_the": ("Hoá đơn, kế toán", "Hoá đơn mua đã ghi sổ mà hết hiệu lực",
+		"Hoá đơn nhà cung cấp đã thay hoặc huỷ, bên mình đã ghi sổ hay dùng chi tiền.", "viec", "hoa_don"),
 	"kt_tien_chua_gan": ("Hoá đơn, kế toán", "Tiền vào tài khoản công ty chưa gắn chứng từ (08:00)",
 		"08:00 mỗi sáng: khoản tiền vào tài khoản chính công ty quá 24 giờ mà chưa thuộc đơn hay phiếu nào.", "viec", "cong_no"),
 	# v628 (anh Việt duyệt mẫu 02/11/2026): tin Tài chính, kiểm kê sáng (tin_tai_chinh.py).
@@ -234,6 +243,9 @@ TIN = {
 	# v838 (anh Việt 16/12/2026): quầy xin quản lý duyệt hàng tặng trước khi giao.
 	"bh_tang_cho_ql": ("Bán hàng, cửa hàng", "Hàng tặng chờ quản lý duyệt tại quầy",
 		"Quầy chọn Hàng tặng và xin một quản lý duyệt; quản lý mở link, xem món, tiền, lý do rồi bấm Duyệt cho giao.", "viec", "ban_hang"),
+	# v1183 (anh Việt 29/12/2026): 23:55 nhắc đúng người lập, không vào nhóm Zalo.
+	"bh_tang_can_khai": ("Bán hàng, cửa hàng", "Đơn tặng chưa khai xong hoặc bị từ chối",
+		"23:55: nhắc riêng người lập đơn tặng còn thiếu hoặc bị từ chối; qua một ngày thêm quản lý cửa hàng.", "viec", "ban_hang"),
 	"bh_dat_ban": ("Bán hàng, cửa hàng", "Đặt bàn mới",
 		"Khách vừa gửi yêu cầu đặt bàn, chờ cửa hàng xác nhận.", "viec", "dat_ban"),
 	"bh_dat_ban_xac_nhan": ("Bán hàng, cửa hàng", "Đặt bàn đã xác nhận",
@@ -666,6 +678,7 @@ TIN_MOC = {
 	"tm_hang_giao_du": "tm_yeu_cau_mua",
 	"tm_lech_phieu_giao": "tm_hang_ve_chua_hoa_don",
 	"kho_tra_hang_du": "kho_nhap_cho_kiem",
+	"kt_hd_mua_thay_the": "kt_tien_chua_gan",
 	"tm_bo_phan_hoi_hang": "tm_yeu_cau_mua",
 	"bep_hang_cho_ve": "bep_ycsx_moi",
 	"bh_hang_cho_ve": "bh_weborder_moi",
@@ -1548,7 +1561,7 @@ def cat_dong(ds, toi_da=12, don_vi="đơn"):
 
 def bao(loai, chu_de, tieu_de, dong=None, link=None, khoa=None, nguoi=None, han=None, kiem=None, nguon=None,
 		ma_tin=None, noi_dung=None, anh=None, dau=None, chi_chat=None, nguoi_giu=None, mang=None, vai_giu=None,
-		tru_giu=None, chuong_giu=1, vao_nhom=1):
+		tru_giu=None, chuong_giu=1, vao_nhom=1, chuong_rieng=None, vet=None, chi_giu=0):
 	"""Điểm gọi DUY NHẤT cho mọi nơi trong app. Không ném lỗi ra ngoài, TRỪ lỗi làm chết
 	cả giao dịch (deadlock, chờ khoá quá hạn): khi đó chứng từ phải dừng, không được báo
 	thành công trong khi cơ sở dữ liệu đã rollback (Codex #428 vòng 12).
@@ -1572,6 +1585,13 @@ def bao(loai, chu_de, tieu_de, dong=None, link=None, khoa=None, nguoi=None, han=
 	chuong_giu=0 (v940): nơi phát đã giao việc kèm chuông app thì người giữ chưa nối Zalo không bị rung lần hai.
 	Không bậc nào có người hợp lệ nhận Zalo thì gửi cả bộ phận như cũ.
 	vao_nhom=0 (v1071): không gửi vào nhóm Zalo nào, chỉ Zalo riêng và chuông app.
+	chi_giu=1 (v1183): tin viết cho đúng người giữ ("đơn của bạn"): người giữ hợp lệ mà chưa nối Zalo thì chỉ nhận
+	chuông app, KHÔNG gửi sang Zalo riêng của người khác cùng bộ phận. Không ai hợp lệ thì vẫn về bộ phận.
+	chuong_rieng (v1183): hàm trả {tài khoản: {"tieu_de", "dong", "noi_dung", "link"}}, chỉ gọi khi KHÔNG
+	nhóm Zalo nào nhận: tin vào chuông và thông báo điện thoại của đúng người đó. Tin không khai thì vào chuông của
+	bộ phận (chuong.py). Trước đây tin không nhóm nào nhận chỉ nằm ở Error Log, 29/12/2026 mạng Bếp đổi mà
+	không ai biết. vet: dict nơi gọi đưa vào, máy ghi vet["chuong"] = 1 khi tin đã có chỗ đọc trong app.
+	Giá trị trả về vẫn chỉ là các dòng GỬI ZALO.
 
 	Codex #425: ghi tin vào sổ ("Chờ gửi") NGAY TRONG giao dịch của chứng từ,
 	rồi mới xếp hàng đợi sau commit. Chứng từ rollback thì tin cũng mất theo;
@@ -1581,7 +1601,8 @@ def bao(loai, chu_de, tieu_de, dong=None, link=None, khoa=None, nguoi=None, han=
 			return
 		tin = {"loai": loai, "chu_de": chu_de, "tieu_de": tieu_de, "dong": list(dong or []),
 			"link": link, "khoa": khoa, "nguoi": nguoi, "han": han, "kiem": kiem, "nguon": nguon,
-			"ma_tin": ma_tin, "noi_dung": noi_dung, "anh": anh, "dau": dau, "chi_chat": chi_chat, "vao_nhom": vao_nhom}
+			"ma_tin": ma_tin, "noi_dung": noi_dung, "anh": anh, "dau": dau, "chi_chat": chi_chat, "vao_nhom": vao_nhom,
+			"chuong_rieng": chuong_rieng, "chi_giu": chi_giu}
 		if not nguoi_giu and not mang and not chi_chat:
 			# v940: tin kế toán chưa có người giữ riêng thì đi theo người giữ mảng (một nguồn
 			# nguoi_giu.MANG_CUA_MA); mảng trống thì cả phòng như cũ.
@@ -1596,6 +1617,8 @@ def bao(loai, chu_de, tieu_de, dong=None, link=None, khoa=None, nguoi=None, han=
 				# v940: nơi phát đã tự giao việc kèm chuông (giao_viec) thì không rung lần hai.
 				tin["khong_chuong"] = 1
 		ten = _ghi_hop_thu(tin)
+		if vet is not None and tin.get("co_chuong"):
+			vet["chuong"] = 1
 		if ten:
 			frappe.db.after_commit.add(lambda: _xep(ten))
 		return ten
@@ -1618,8 +1641,10 @@ def bao_hoac_ghi_loi(loai, chu_de, tieu_de, dong=None, **kw):
 	"""Như bao(), cho tin chỉ có MỘT dịp báo (hook lúc tạo phiếu, nhịp lịch): không
 	nhóm nào nhận thì để lại Error Log hành động được, nêu tên tin và chứng từ
 	(v597 Codex #481, v604). Trả tên các dòng như bao()."""
-	ten = bao(loai, chu_de, tieu_de, dong, **kw)
-	if not ten and not getattr(frappe.flags, "vagabond_kiem_that", False):
+	vet = {}
+	ten = bao(loai, chu_de, tieu_de, dong, vet=vet, **kw)
+	# v1183: không nhóm Zalo nào nhận nhưng tin đã vào chuông đúng người thì không phải lỗi.
+	if not ten and not vet.get("chuong") and not getattr(frappe.flags, "vagabond_kiem_that", False):
 		# v604: nhịp lặp (23:55, 2h, 8h25) gọi lại cùng khoá thì bao() trả rỗng vì tin
 		# đã nằm trong sổ, không phải vì thiếu nhóm. Chỉ ghi lỗi khi thật sự không có
 		# nhóm nào nhận; đọc cài đặt hỏng thì coi như chưa có nhóm (thà báo thừa).
@@ -1661,12 +1686,15 @@ def _ghi_hop_thu(tin):
 	chi = str(tin.get("chi_chat") or "").strip()
 	tat_ca = _cac_nhom()
 	nhan = chon_nhom(tat_ca, tin.get("loai"), tin.get("chu_de"), tin.get("ma_tin"))
+	chuong = []
 	if tin.get("bac") is not None:
 		# v930: đúng người giữ việc (nguoi_giu.chon). Người hợp lệ chưa nối Zalo nhận chuông
 		# app SAU commit: chứng từ rollback thì không ai bị gọi vì một việc không có thật.
 		from vagabond import nguoi_giu as ng
 
-		nhan, chuong, _ = ng.chon(nhan, [n for n in tat_ca if n.get("rieng")], tin["bac"], tin.get("ma_tin"), GOP)
+		nhan, chuong, bac = ng.chon(nhan, [n for n in tat_ca if n.get("rieng")], tin["bac"], tin.get("ma_tin"), GOP)
+		if tin.get("chi_giu") and bac is None and chuong:
+			nhan = []
 		if chuong and not tin.get("khong_chuong"):
 			lk, td, kh = link, tin.get("tieu_de"), tin.get("khoa")
 			frappe.db.after_commit.add(lambda: ng.bao_chuong(chuong, td, lk, kh))
@@ -1674,6 +1702,20 @@ def _ghi_hop_thu(tin):
 		nhan = [n for n in nhan if n.get("rieng")]
 	khoa = tin.get("khoa") or frappe.generate_hash(length=12)
 	trong_app = tin_gop.can_dong_trong_app(tin.get("ma_tin"), nhan)
+	if not trong_app and not nhan and not chuong and not chi and tin.get("ma_tin") in TIN:
+		# v1183: không ai nhận thì tin vào chuông trong app, không để mất.
+		rieng = tin["chuong_rieng"]() if tin.get("chuong_rieng") else None
+		if rieng:
+			_chuong_tung_nguoi(tin, rieng, khoa, link)
+			tin["co_chuong"] = 1
+		else:
+			trong_app = True
+	if chuong or trong_app:
+		tin["co_chuong"] = 1
+	for u in chuong if not chi and not tin.get("khong_chuong") else []:
+		# v1183: thông báo điện thoại tắt là mất, nên người giữ chưa nối Zalo luôn có dòng chuông của riêng họ.
+		# Cùng chữ với dòng của bộ phận thì chuong.gop_tin gộp làm một.
+		_them_dong(tin, noi_dung, {"ten_nhom": tin_gop.CHUONG_RIENG, "nguoi_giu": u}, khoa_tin(khoa, "app:" + u), TRONG_APP)
 	if trong_app:
 		# v1071: tin đã rút khỏi nhóm vẫn hiện ở chuông. Dòng này không gửi đi đâu nên không
 		# nằm trong kết quả trả về (nơi gọi dùng kết quả để biết có ai nhận Zalo không).
@@ -1685,6 +1727,27 @@ def _ghi_hop_thu(tin):
 		if ten:
 			ra.append(ten)
 	return ra
+
+
+def _chuong_tung_nguoi(tin, rieng, khoa, link_chung):
+	"""v1183: mỗi người một dòng chuông của riêng họ (chuong.py lọc theo nguoi_giu), kèm thông báo điện thoại
+	SAU commit. Cùng khoá thì dòng đã có, không báo lần hai.
+
+	Bản riêng không đổi chữ nào ({} hay chỉ có link) thì đọc nguyên nội dung chung. Đã có tiêu đề hay dòng riêng thì
+	KHÔNG lấy dòng chung: dòng chung có thể kê tên người khác."""
+	from vagabond import lien_ket_app
+	from vagabond import nguoi_giu as ng
+
+	for u, x in sorted(rieng.items()):
+		link = lien_ket_app.doi_mot_link(x["link"]) if x.get("link") else link_chung
+		td = x.get("tieu_de") or tin.get("tieu_de")
+		dong = (x if "dong" in x or x.get("tieu_de") else tin).get("dong") or []
+		nd = tin_soan_san(lien_ket_app.doi_tin(x.get("noi_dung"))) or soan_tin(tin.get("loai"), td, dong,
+			link, tin.get("nguoi"), tin.get("han"))
+		if khong_duoc_tien(tin.get("ma_tin")):
+			nd, _bo = bo_dong_tien(nd)
+		if _them_dong(tin, nd, {"ten_nhom": tin_gop.CHUONG_RIENG, "nguoi_giu": u}, khoa_tin(khoa, "app:" + u), TRONG_APP):
+			frappe.db.after_commit.add(lambda u=u, td=td, link=link: ng.bao_chuong([u], td, link, khoa))
 
 
 def _them_dong(tin, noi_dung, n, ten, trang_thai, an_chuong=False):

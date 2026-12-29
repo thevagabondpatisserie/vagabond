@@ -80,6 +80,15 @@ function theGioi(ton, tong, opt) {
     today: function () { return '2026-11-12'; },
     nowStamp: function () { return '2026-11-12 05:40:00'; },
     api: async function (m, a) {
+      // v1183: hoàn tất nhóm đọc các lệnh một lượt, kèm số làm lần này.
+      if (m === 'vagabond.bao_bi_sx.doc_lenh_nhom') {
+        var dsN = JSON.parse(a.ds), raN = [];
+        nhat.docNhom = dsN.map(function (x) { return [x.ten, x.so]; });
+        for (var iN = 0; iN < dsN.length; iN++) {
+          raN.push(dsN[iN].so > 0 ? await the.api('vagabond.bao_bi_sx.doc_lenh', { ten: dsN[iN].ten }) : null);
+        }
+        return raN;
+      }
       if (m === 'vagabond.kho_san_xuat.mon_tu_lam') return JSON.parse(a.ma).filter(function (c) { return c === 'C2'; });
       // v1023: app đọc lệnh qua vagabond.bao_bi_sx.doc_lenh (đối số ten).
       if (m === 'frappe.client.get' || m === 'vagabond.bao_bi_sx.doc_lenh') {
@@ -361,6 +370,14 @@ async function ca(ten, fn) {
     await t.mfgHoanTatNhom(NHOM);
     bang('khong phieu kho nao', t.nhat.phieu, []);
     bang('chi gui dong kho bep, bo dong Kho tong', xinGon(t), [[['CACAO', KHO, 0.3], ['BOT', KHO, 500]]]);
+  });
+
+  await ca('15. v1183 Codex #1183: doc ca nhom mot luot, dung thu tu ghi va so lam lan nay (lam 3 tren 5)', async function () {
+    var t = theGioi({ CACAO: 1, BOT: 1000 }, {});
+    t.lam = 3;
+    await t.mfgHoanTatNhom(NHOM);
+    bang('gui may chu', t.nhat.docNhom, [['WO-A', 2], ['WO-B', 1]]);
+    bang('ghi dung so', t.nhat.phieu.filter(function (x) { return x.indexOf('WO-A') === 0 || x.indexOf('WO-B') === 0; }), ['WO-A x2', 'WO-B x1']);
   });
 
   await ca('12. THUAN mfgPhanNvl: hang thay bu mot phan thi tach rieng, chi tinh phan con lai la thieu', async function () {

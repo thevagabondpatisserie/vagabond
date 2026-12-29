@@ -44,7 +44,7 @@ MANG = {
 MANG_CUA_MA = {}
 for _m, _ds_ma in (
 	("kt_cong_no", ("kt_tra_truoc_erp", "kt_tra_truoc_kiem", "kt_app_da_duyet", "hd_dau_vao")),
-	("kt_tien", ("kt_hoan_tien", "kt_hoan_coc_xong", "kt_tien_chua_gan", "kt_tien_ra_chua_gan",
+	("kt_tien", ("kt_hoan_tien", "kt_hoan_coc_xong", "kt_tien_chua_gan", "kt_hd_mua_thay_the", "kt_tien_ra_chua_gan",
 		"kt_nop_nh_chua_khop", "kt_the_onepay", "kt_tnq_phieu", "kt_ds_thu_gia_danh", "kt_ds_thieu_thu",
 		"kt_ds_lech_tien", "kt_ds_chua_thay_tien", "kt_ds_phi_cao", "kt_ds_don_thieu_erp", "kt_ds_bill_lech")),
 	("kt_hoa_don", ("hd_ket_ghi_so", "hd_don_chua_ghi_so", "hd_hddt_sot", "hd_giu_ngay_cu", "hd_trung",

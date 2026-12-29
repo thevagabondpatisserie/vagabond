@@ -76,7 +76,7 @@ LOAI_CUA_MA = {
 	"bh_si_gia_hd": "v5", "bh_si_hd_het_han": "v5",
 	"bh_dat_ban": "v6", "bh_dat_ban_xac_nhan": "v6", "bh_dat_ban_huy": "v6", "bh_dat_ban_sap_toi": "v6", "bh_tiec": "v6",
 	"bh_ahamove_huy": "v7", "bh_weborder_moi": "v7", "bh_weborder_tx_huy": "v7",
-	"bh_goi_mon_tai_ban": "v8", "bh_ban_da_chuyen_khoan": "v8", "bh_khach_can_tro_giup": "v8", "bh_tang_cho_ql": "v8",
+	"bh_goi_mon_tai_ban": "v8", "bh_ban_da_chuyen_khoan": "v8", "bh_khach_can_tro_giup": "v8", "bh_tang_cho_ql": "v8", "bh_tang_can_khai": "v8",
 	"bh_banh_thieu_ngay_mai": "v9", "bh_menu_dat_truoc": "v9", "bep_ycsx_moi": "v9", "bep_ycsx_huy": "v9", "bep_ycsx_ngay_mai": "v9",
 	"bep_thieu_nvl_ngay_mai": "v9",
 	"bep_ke_hoach_sx": "v10", "bep_lenh_chua_xong": "v10", "bep_chua_chot_ke_hoach": "v10", "bep_chua_ghi_nhan": "v10",
@@ -89,6 +89,8 @@ LOAI_CUA_MA = {
 	"tm_du_chi": "v14",
 	# v1053: giao dư, hoá đơn lệch hàng đã nhận.
 	"tm_hang_giao_du": "v14", "tm_lech_phieu_giao": "v14", "kho_tra_hang_du": "v12",
+	# v1182: hoá đơn mua đã ghi sổ mà hết hiệu lực.
+	"kt_hd_mua_thay_the": "v15",
 	# v930: hàng đã đặt chưa về (don_mua_cho.py).
 	"tm_bo_phan_hoi_hang": "v14", "bep_hang_cho_ve": "v14", "bh_hang_cho_ve": "v14",
 	"hd_dau_vao": "v15", "kt_diem_het_han": "v15", "kt_tien_chua_gan": "v15", "kt_tien_ra_chua_gan": "v15",
@@ -97,9 +99,11 @@ LOAI_CUA_MA = {
 	"kt_ds_thieu_thu": "v16", "bh_don_web_treo": "v16",
 	# #780 (gộp đợt #782): quầy cà thẻ cho hoá đơn trong phiếu đòi nợ, cùng loại với kt_the_onepay.
 	"kt_tnq_phieu": "v16",
+	# v1183: phiếu sản xuất thiếu dòng hộp, đế, túi (bao_bi_sx.py).
+	"kt_sx_thieu_bao_bi": "v16",
 	# v890: giá hợp đồng sỉ thấp hơn mức sàn chờ Kế toán duyệt.
 	"kt_gia_hd_si_cho": "v16",
-	"bgd_lo_chi": "v17", "bgd_kiem_quy_lech": "v17", "bgd_ds_tai_tay": "v17",
+	"bgd_lo_chi": "v17", "bgd_kiem_quy_lech": "v17", "bgd_ds_tai_tay": "v17", "bgd_tang_cho_duyet": "v17",
 	"ns_ung_vien_moi": "v18", "ns_ung_vien_qua_han": "v18", "bgd_ung_vien_qua_han": "v18",
 	"ns_quen_cham": "v19", "ns_viec_nhac": "v19", "ns_viec_khong": "v19", "ns_viec_danh_gia": "v19", "ns_diem_lech": "v19", "ns_don_cho_duyet": "v20",
 	"ns_khoa_ky": "v20", "ns_gui_luong": "v20", "ns_bien_dong": "v20", "ns_ho_so_qua_han": "v20",
@@ -259,7 +263,7 @@ GIO_GOM = {}
 for _ma in ("kho_lo_sap_het_han", "kho_ton_duoi_muc", "kho_ton_am", "kho_ycdc_treo", "bep_kiem_ke_sang", "kho_kiem_ke_sang"):
 	GIO_GOM[_ma] = ("06:00",)
 for _ma in ("kt_tien_chua_gan", "kt_tien_ra_chua_gan", "kt_nop_nh_chua_khop", "kt_ds_chua_thay_tien",
-		"kt_ds_don_thieu_erp", "kt_ds_bill_lech", "hd_dau_vao", "kt_diem_het_han"):
+		"kt_ds_don_thieu_erp", "kt_ds_bill_lech", "hd_dau_vao", "kt_diem_het_han", "kt_hd_mua_thay_the"):
 	GIO_GOM[_ma] = ("09:00",)
 # v1071 (anh Việt 26/12/2026): phiếu nhập chờ đếm và hàng chuyển tới chưa nhận chung một tin, 2 lần mỗi ngày.
 for _ma in ("kho_nhap_cho_kiem", "kho_chuyen_chua_nhan"):
@@ -294,6 +298,7 @@ RUT_KHOI_NHOM = ("bh_ban_da_chuyen_khoan", "bh_dat_ban_xac_nhan", "bh_dat_ban_hu
 # Tin chỉ nhóm Kế toán nhận (nhóm đang nhận cả loại c1_kt):
 CHI_KE_TOAN = ("hd_ket_ghi_so", "hd_don_chua_ghi_so")
 # Không nhóm nào nhận thì tin vẫn vào chuông trong app cho đúng bộ phận:
+CHUONG_RIENG = "Chuông riêng"     # v1183: dòng chuông chỉ của một người (ô nguoi_giu)
 VAN_VAO_CHUONG = frozenset(RUT_KHOI_NHOM + ("bep_ycsx_moi",))
 
 
