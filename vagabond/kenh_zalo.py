@@ -1705,6 +1705,10 @@ def _ghi_hop_thu(tin):
 			trong_app = True
 	if chuong or trong_app:
 		tin["co_chuong"] = 1
+	for u in chuong if not chi and not tin.get("khong_chuong") else []:
+		# v1183: thông báo điện thoại tắt là mất, nên người giữ chưa nối Zalo luôn có dòng chuông của riêng họ.
+		# Cùng chữ với dòng của bộ phận thì chuong.gop_tin gộp làm một.
+		_them_dong(tin, noi_dung, {"ten_nhom": tin_gop.CHUONG_RIENG, "nguoi_giu": u}, khoa_tin(khoa, "app:" + u), TRONG_APP)
 	if trong_app:
 		# v1071: tin đã rút khỏi nhóm vẫn hiện ở chuông. Dòng này không gửi đi đâu nên không
 		# nằm trong kết quả trả về (nơi gọi dùng kết quả để biết có ai nhận Zalo không).

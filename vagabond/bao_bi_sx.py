@@ -29,7 +29,7 @@ Hai chỗ, cùng một phép:
 - `doc_lenh`: app /bep đọc lệnh qua hàm này (thay frappe.client.get). Lệnh đã nộp trước
   bản này vẫn ghi kho bếp ở dòng bao bì; hàm trả lệnh với dòng bao bì đã theo cùng luật,
   CHỈ trong bản đọc, không lưu gì, để bước kiểm tồn và phiếu xin kho tổng của app khớp
-  với kho phiếu sẽ trừ (Codex PR 990 vòng 2).
+  với kho phiếu sẽ trừ (Codex PR 990 vòng 2). Hoàn tất cả nhóm lệnh thì đọc qua `doc_lenh_nhom`.
 
 v1073 BÁNH CON CỦA HỘP THEO MÙA: lệnh đóng hộp lấy bánh con ở kho nhập hộp (cùng là thành phẩm),
 kể cả khi đó là kho Thành phẩm của bếp. Chỉ đổi dòng đang trỏ kho Nguyên liệu bếp (kho máy điền
@@ -71,14 +71,15 @@ def _gan_kho(d, o_kho, kho):
 		setattr(d, o_kho, kho)
 
 
-def chon_kho_bao_bi(dong, kho_bep, kho_nhan, ton):
+def chon_kho_bao_bi(dong, kho_bep, kho_nhan, ton, con=None):
 	"""THUẦN (v1183): kho trừ của từng dòng bao bì. Trả danh sách kho cùng thứ tự với `dong`.
 
 	dong: [{"ma", "kho", "can", "giu"}]; can theo ĐƠN VỊ KHO; giu là dòng đã chọn lô, gói lô.
 	ton(mã, kho): tồn dùng được cho đúng phiếu này.
 	Dòng trước lấy trước, dòng sau xét trên phần còn lại của cùng mã, cùng kho.
+	con: sổ phần còn lại dùng chung khi nhiều lệnh ghi nối nhau trong một lượt; None là chỉ một lệnh.
 	"""
-	con = {}
+	con = {} if con is None else con
 
 	def con_lai(ma, kho):
 		if (ma, kho) not in con:
@@ -173,7 +174,7 @@ def _doc_ton(cac_ma, cac_kho, luc=None):
 	return ton
 
 
-def _dat(dong, o_kho, kho_bep, kho_nhan, can, luc=None):
+def _dat(dong, o_kho, kho_bep, kho_nhan, can, luc=None, con=None):
 	"""Đặt `o_kho` các dòng bao bì theo `chon_kho_bao_bi`. can(dòng): nhu cầu theo đơn vị kho. Trả [(mã, cũ, mới)]."""
 	la_bao_bi = _bo_loc_bao_bi([d.get("item_code") for d in dong])
 	bb = [d for d in dong if d.get("item_code") and la_bao_bi(d.get("item_code"))]
@@ -182,7 +183,7 @@ def _dat(dong, o_kho, kho_bep, kho_nhan, can, luc=None):
 	kho_co = {k for k in [kho_bep, kho_nhan] + [d.get(o_kho) for d in bb] if k}
 	moi = chon_kho_bao_bi([{"ma": d.get("item_code"), "kho": d.get(o_kho), "can": can(d),
 		"giu": bool(d.get("batch_no") or d.get("serial_and_batch_bundle"))} for d in bb],
-		kho_bep, kho_nhan, _doc_ton({d.get("item_code") for d in bb}, kho_co, luc))
+		kho_bep, kho_nhan, _doc_ton({d.get("item_code") for d in bb}, kho_co, luc), con)
 	doi = []
 	for d, k in zip(bb, moi):
 		cu = d.get(o_kho) or ""
@@ -193,8 +194,9 @@ def _dat(dong, o_kho, kho_bep, kho_nhan, can, luc=None):
 	return doi
 
 
-def _dat_kho_lenh(doc, luc=None):
-	"""Dự kiến kho dòng bao bì, bánh con của một lệnh. Trả [(mã, kho cũ, kho mới)]."""
+def _dat_kho_lenh(doc, luc=None, so_lam=None, con_ton=None):
+	"""Dự kiến kho dòng bao bì, bánh con của một lệnh. Trả [(mã, kho cũ, kho mới)].
+	so_lam: số làm lần này (None là hết phần còn lại). con_ton: sổ tồn chung của cả nhóm lệnh."""
 	if qua_kho_do_dang(doc.get("skip_transfer"), doc.get("from_wip_warehouse")):
 		return []
 	kho = kho_bao_bi(doc.get("fg_warehouse"))
@@ -203,10 +205,15 @@ def _dat_kho_lenh(doc, luc=None):
 		return []
 	tp = doc.get("fg_warehouse")
 	con = [(m, cu, tp) for m, cu in doi_banh_con(dong, _banh_con(doc.get("production_item")), tp, "source_warehouse")]
-	if not kho:
+	if not kho and con_ton is None:
 		return con
-	return con + _dat(dong, "source_warehouse", doc.get("source_warehouse"), kho,
-		lambda d: max(0.0, float(d.get("required_qty") or 0) - float(d.get("consumed_qty") or 0)), luc)
+
+	def can(d):
+		if so_lam is not None:
+			return float(d.get("required_qty") or 0) * so_lam / (float(doc.get("qty") or 0) or 1)
+		return max(0.0, float(d.get("required_qty") or 0) - float(d.get("consumed_qty") or 0))
+
+	return con + _dat(dong, "source_warehouse", doc.get("source_warehouse"), kho, can, luc, con_ton)
 
 
 def lenh_dat_kho(doc, method=None):
@@ -225,6 +232,27 @@ def doc_lenh(ten):
 	if doc.docstatus == 1:
 		_dat_kho_lenh(doc)
 	return doc.as_dict()
+
+
+@frappe.whitelist()
+def doc_lenh_nhom(ds):
+	"""App /bep đọc cả nhóm lệnh sắp ghi nối nhau. ds: [{"ten", "so"}] theo thứ tự ghi, so là số làm lần này.
+
+	Như doc_lenh, nhưng lệnh sau xét kho trên phần tồn các lệnh trước để lại, đúng như lúc ghi từng phiếu.
+	Đọc riêng từng lệnh thì hai lệnh cùng thấy đủ một chỗ tồn, cộng lại báo thiếu oan. Không lưu."""
+	ds = frappe.parse_json(ds) if isinstance(ds, str) else ds
+	ra, con_ton = [], {}
+	for x in ds or []:
+		so = float(x.get("so") or 0)
+		if so <= 0:
+			ra.append(None)
+			continue
+		doc = frappe.get_doc("Work Order", x.get("ten"))
+		doc.check_permission("read")
+		if doc.docstatus < 2:
+			_dat_kho_lenh(doc, so_lam=so, con_ton=con_ton)
+		ra.append(doc.as_dict())
+	return ra
 
 
 def _dat_kho_phieu(doc, kem_nhac=False):

@@ -272,7 +272,35 @@ def _doc_lenh():
 	import os
 	js = open(os.path.join(os.path.dirname(B.__file__), "public", "js", "bep", "05-san-xuat.js"), encoding="utf-8").read()
 	la("màn sản xuất không còn đọc lệnh thẳng bằng frappe.client.get", "doctype: 'Work Order', name:" in js, False)
-	la("đọc qua doc_lenh", js.count("mfgDocLenh(") >= 6, True)
+	la("đọc qua doc_lenh", js.count("mfgDocLenh(") >= 5, True)
+
+
+@ca("v1183 Codex #1183: hoàn tất cả nhóm lệnh: lệnh sau xét trên phần tồn lệnh trước để lại, theo đúng số làm lần này; lệnh chưa tới lượt không đọc, không giữ tồn")
+def _nhom():
+	import json
+
+	def lenh(ten, qty=4, docstatus=1, fg=SALES, da=0):
+		d = Doi(name=ten, docstatus=docstatus, qty=qty, fg_warehouse=fg, skip_transfer=1, from_wip_warehouse=0, source_warehouse=PASTRY_NL,
+			required_items=[Doi(item_code="BAOBI00001", required_qty=qty, consumed_qty=da, source_warehouse=PASTRY_NL)])
+		d.check_permission = lambda q: quyen.append((ten, q))
+		d.as_dict = lambda: d.required_items[0].source_warehouse
+		return d
+
+	def chay(ds, so, bep=5, sales=10):
+		theo = {d.name: d for d in ds}
+		with _gia({("BAOBI00001", PASTRY_NL): bep, ("BAOBI00001", SALES): sales}), \
+				um.patch.object(frappe, "parse_json", json.loads, create=True), \
+				um.patch.object(frappe, "get_doc", lambda dt, ten: theo[ten], create=True):
+			return B.doc_lenh_nhom(json.dumps([{"ten": d.name, "so": s} for d, s in zip(ds, so)]))
+
+	quyen = []
+	la("bếp có 5, hai lệnh cùng cần 4: lệnh hai sang Sales", chay([lenh("L1"), lenh("L2")], [4, 4]), [PASTRY_NL, SALES])
+	la("kiểm quyền đọc từng lệnh", quyen, [("L1", "read"), ("L2", "read")])
+	la("lệnh nháp cũng vậy", chay([lenh("L1", docstatus=0), lenh("L2", docstatus=0)], [4, 4]), [PASTRY_NL, SALES])
+	la("lần này làm 2 và 3 thì bếp đủ cả hai", chay([lenh("L1"), lenh("L2")], [2, 3]), [PASTRY_NL, PASTRY_NL])
+	la("lệnh đã làm dở vẫn tính theo số lần này", chay([lenh("L1", da=3), lenh("L2")], [4, 4]), [PASTRY_NL, SALES])
+	la("lệnh chưa tới lượt không giữ tồn", chay([lenh("L1"), lenh("L2")], [0, 4]), [None, PASTRY_NL])
+	la("lệnh nhập kho bếp giữ kho và vẫn trừ vào phần còn", chay([lenh("L1", fg=PASTRY_TP), lenh("L2")], [4, 4]), [PASTRY_NL, SALES])
 
 
 @ca("v1023 Codex PR 990 vòng 3: phiếu hoàn tất app dựng qua phieu_tu_lenh đã mang kho nhận bánh ở dòng hộp, nên dòng xin kho tổng sau lỗi thiếu hàng không xin hộp về bếp")

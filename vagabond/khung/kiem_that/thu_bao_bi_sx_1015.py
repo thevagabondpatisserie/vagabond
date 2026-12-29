@@ -126,6 +126,27 @@ def _de_o_bep():
 		la("sổ cái khớp sổ kho", {a: v for a, v in co.items() if v}, {a: v for a, v in mong.items() if v})
 
 
+@ca("v1183 hoàn tất nhóm hai lệnh thật, bếp có 5 đế, Sales có 10, mỗi lệnh cần 4: kho đọc trước khi ghi đúng bằng kho từng phiếu trừ")
+def _nhom_hai_lenh():
+	cty = cong_ty()
+	bep, sales, bot, de, hop, nhom = _hang_bep(cty)
+	tp = _mon("Bánh thử " + chu_thu(), nhom)
+	for ma, sl, kho in ((bot, 100, bep), (de, 5, bep), (de, 10, sales)):
+		_nhap(ma, kho, sl, cty)
+	hai = [_lenh(cty, bep, sales, tp, [(bot, 2), (de, 1)], 4) for i in range(2)]
+	doc = bao_bi_sx.doc_lenh_nhom([{"ten": w.name, "so": 4} for w in hai])
+	du_kien = [next(x["source_warehouse"] for x in d["required_items"] if x["item_code"] == de) for d in doc]
+	la("dự kiến", du_kien, [bep, sales])
+	la("chỉ đọc, không lưu", [frappe.db.get_value("Work Order Item", {"parent": w.name, "item_code": de}, "source_warehouse") for w in hai], [bep, bep])
+	so = []
+	for w in hai:
+		se = frappe.get_doc(bao_bi_sx.phieu_tu_lenh(w.name, 4))
+		_luu(se)
+		se.submit()
+		so.append(_sle_kho(se.name, de))
+	la("sổ kho", so, [[(bep, -4.0)], [(sales, -4.0)]])
+
+
 @ca("v1183 phiếu thật ghi lùi: tồn xét tại giờ của phiếu, đế về bếp sau giờ đó không tính là có")
 def _lui_ngay():
 	cty = cong_ty()

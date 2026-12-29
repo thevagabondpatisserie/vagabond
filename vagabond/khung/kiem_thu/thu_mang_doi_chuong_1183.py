@@ -132,6 +132,19 @@ def _khong_nhom():
 	la("mã không khai: không dòng nào, nơi gọi ghi Error Log", (ra, dong, tin.get("co_chuong")), ([], [], None))
 
 
+@ca("v1183 Codex #1183: người giữ việc chưa nối Zalo luôn có dòng chuông của riêng họ, không chỉ thông báo điện thoại; gửi lại đúng một nhóm thì không ghi thêm")
+def _giu_chua_noi():
+	chung = {"ma_tin": "bh_tang_can_khai", "chuong_rieng": None, "bac": [["nv@x.test"]]}
+	ra, dong, _, tin = _ghi([], vao_nhom=0, chi_giu=1, **chung)
+	la("tin chỉ cho người giữ", ([d[:3] for d in dong], ra, tin.get("co_chuong")), ([(tin_gop.CHUONG_RIENG, "nv@x.test", kz.TRONG_APP)], [], 1))
+	noi = [{"ten_nhom": "Zalo An", "chat_id": "r1", "bat": 1, "rieng": 1, "user": "an@x.test", "tin_ca_nhan": ("bh_tang_can_khai",)}]
+	ra, dong, _, _ = _ghi(noi, vao_nhom=0, chi_giu=1, **dict(chung, bac=[["an@x.test", "nv@x.test"]]))
+	la("người đã nối nhận Zalo, người chưa nối có dòng chuông", (len(ra), [d[:2] for d in dong]),
+		(1, [(tin_gop.CHUONG_RIENG, "nv@x.test"), ("Zalo An", "an@x.test")]))
+	la("nơi phát đã giao việc riêng: không thêm dòng", _ghi([], vao_nhom=0, chi_giu=1, khong_chuong=1, **chung)[1], [])
+	la("gửi lại một nhóm", _ghi([], chi_chat="c9", **chung)[1], [])
+
+
 @ca("v1183 Codex #1183: bản riêng không đổi chữ nào thì giữ đủ dòng chi tiết chung; có tiêu đề riêng hoặc chủ động bỏ dòng thì KHÔNG lộ dòng chung")
 def _giu_noi_dung():
 	chung = ["Mạng 203.0.113.9 ở Điểm Mẫu", "Bấm Thêm mạng này"]
