@@ -136,7 +136,7 @@ def _sales():
 		kiem_banh.dat_chua_roi(doc)
 		la("huỷ vận đơn khi bánh chưa đi: còn trong tủ", cint(doc.dong[0].chua_roi), 1)
 		x3 = "KTC" + chu_thu(6)
-		_van_don(x3, ma, "Không giao được", roi_bep_luc=frappe.utils.now_datetime())
+		_van_don(x3, ma, "Không giao được", roi_bep_luc=frappe.utils.now_datetime(), ly_do_loi="Khách thử không nghe máy")
 		la("không giao được sau khi đi: đã rời tủ", [(x["ma"], x["roi"]) for x in K._don_van_don(nowdate(), nowdate(), ma, ("Không giao được",))], [(x3, 1)])
 		la_ai, truoc = _nguoi("khong-vai", []), frappe.session.user
 		try:
