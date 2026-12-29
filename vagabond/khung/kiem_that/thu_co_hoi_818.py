@@ -211,8 +211,8 @@ def _da_xong():
 		la("khách mua lần hai: giữ", kq[hai][0], T.MO)
 		la("quá giờ nhắn", kq[het], (T.TU_DONG, "Hết điều kiện: quá giờ kênh chat cho nhắn lại"))
 		# Khách như vậy ngay từ đầu thì không mở việc nào.
-		for ten in viec:
-			frappe.delete_doc(C.DT, ten, force=True, ignore_permissions=True)
+		# Doctype chặn xoá qua bản ghi; đây chỉ là việc ca này vừa dựng nên gỡ thẳng ở bảng.
+		frappe.db.delete(C.DT, {"name": ["in", viec]})
 		C.quet(gh)
 		la("quét lại từ đầu: chỉ ba khách còn dở", sorted(d.doi_tuong for d in _cua_ca(gh)), sorted([con, huy, hai]))
 
