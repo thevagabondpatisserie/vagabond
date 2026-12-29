@@ -12,7 +12,7 @@ import unicodedata
 GOI = {"anh": "Anh", "chị": "Chị"}
 _MR = re.compile(r"^\s*(mr|mrs|ms|miss)(?:\s*\.\s*|\s+)(?=\w)", re.I)
 _CONG_TY = re.compile(r"^\s*(công ty|cong ty|cty|ctcp|tnhh|văn phòng|khách sạn|nhà hàng|trường|bệnh viện|ngân hàng)\b", re.I)
-_TAM = re.compile(r"^\s*(khách|khach)(\s+(facebook|instagram|tiktok|zalo|zalo cá nhân|whatsapp|lẻ|thử|mới|hàng|\d+))?\s*$", re.I)
+_TAM = re.compile(r"^\s*(khách|khach)(\s+(facebook( sonneto)?|instagram( sonneto)?|tiktok|zalo|zalo cá nhân|whatsapp|lẻ|thử|mới|hàng|\d+))?\s*$", re.I)
 
 
 def _gon(ten):
