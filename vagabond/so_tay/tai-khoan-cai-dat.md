@@ -1432,6 +1432,38 @@ Một màn gom việc mỗi sáng: việc đang chờ chính giám đốc quyế
 - Phần Sức khoẻ hệ thống: xem mục Sức khoẻ hệ thống trên Hôm nay của giám đốc.
 - Gợi ý việc nên giao và lời nói trong họp sẽ có ở bản sau.
 
+## Tin Zalo của giám đốc: đọc, soạn sẵn, bấm mới gửi
+Từ khoá: zalo giám đốc, tin zalo chờ trả lời, soạn sẵn câu trả lời, nối zalo pancake, trả lời zalo thay giám đốc
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, chủ số Zalo | Hôm nay của giám đốc (/hom-nay-giam-doc), phần Tin Zalo chờ trả lời | [[Nối Zalo]], [[Gửi]], [[Không trả lời]] |
+
+Hệ thống đọc Zalo của giám đốc qua Pancake mỗi phút, chọn tin đang chờ giám đốc và soạn sẵn câu trả lời. Không câu nào tự gửi đi. Máy tính không cần mở. Tin ở đây không vào Madeleine.
+
+**Nối lần đầu**
+1. Trên Pancake, nối Zalo của giám đốc và chỉ để tài khoản của giám đốc xem được trang đó.
+2. Ở Pancake, vào Cài đặt trang, Công cụ, tạo mã ở ô Public API access token.
+3. Mở Hôm nay của giám đốc, bấm [[Nối Zalo]], dán Mã trang (pzl_ và dãy số) và Mã truy cập trang, bấm [[Lưu và bật]].
+
+**Mỗi ngày**
+1. Tin cần quyết thì điện thoại báo, từ 7 giờ tới 22 giờ. Tin đêm báo lúc 7 giờ sáng.
+2. Bấm một dòng để đọc mấy tin cuối và câu đã soạn. Sửa nếu cần rồi bấm [[Gửi]].
+3. Không cần trả lời thì bấm [[Không trả lời]]. Trả lời thẳng trên điện thoại thì dòng đó tự hết.
+
+**Chip**
+| Chip | Nghĩa |
+|---|---|
+| Cần quyết | Xin duyệt, tiền, nhân sự, sự cố, việc gấp |
+| Chờ trả lời | Có người chờ câu trả lời, không gấp |
+| Chưa rõ đã gửi | Mất phản hồi lúc gửi. Mở Zalo kiểm lại rồi trả lời trên đó |
+
+**Lưu ý**
+- Chỉ chủ số Zalo thấy phần này. Quản trị hệ thống và giám đốc khác không thấy.
+- Nội dung tin có gửi cho AI để soạn. Cuộc riêng tư thì mở cuộc đó, bấm [[Không đọc cuộc này nữa]]: hệ thống xoá nội dung và thôi đọc. Mở lại ở [[Cài đặt]].
+- Chỉ gửi được chữ. Ảnh, tệp và nhắc tên trong nhóm thì gửi trên Zalo.
+- Tin tới trước lúc bật không hiện.
+
 ## Bốn số lãi trên Hôm nay của giám đốc
 Từ khoá: bốn số lãi, lãi theo món, lãi theo kênh, GrabFood lãi bao nhiêu, lương trên doanh thu, tiền còn đủ chi mấy tuần, món nào lãi thấp
 
