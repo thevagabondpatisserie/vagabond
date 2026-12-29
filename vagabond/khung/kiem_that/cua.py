@@ -417,6 +417,8 @@ from vagabond.khung.kiem_that import thu_doi_nguoi_1150  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tk_chi_1154  # noqa: F401,E402
 # v1187 phiếu trả trước trên màn hồ sơ: đính UNC trước duyệt, đổi tài khoản chi, nhận, ký lại, ghi sổ đúng Nợ/Có.
 from vagabond.khung.kiem_that import thu_tra_truoc_mot_man_1187  # noqa: F401,E402
+# v1198 phiếu trả trước tự ghi sổ khi giám đốc duyệt, thư báo nhà cung cấp: đúng Nợ/Có, cổng chặn, lùi khi không nối được.
+from vagabond.khung.kiem_that import thu_tra_truoc_tu_dong_1198  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_can_phan_cong_1159  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_bao_du_tien_1184  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_goi_y_giao_1162  # noqa: F401,E402

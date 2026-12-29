@@ -398,7 +398,7 @@
   Đây là chính sách tự động anh đã duyệt theo cổng kế toán H10.5. Một nguồn: `kiem_ke.tu_ghi_so_duoc`, đường ghi sổ `kiem_ke._ghi_so`.
 - Kho tổng 307 chỉ bộ phận Kho, người được gắn giữ kho đó, hoặc quản lý kho đếm được (`kiem_ke.duoc_dem_kho`).
 - Chỉ phiếu mang dấu `vgb_may_chia` do máy chủ đặt khi bấm Đếm hôm nay. Gõ ghi chú giống, đổi kho, đổi ngày thì qua duyệt như phiếu lập tay.
-- Giá vốn theo sổ kho tại lúc chốt, tài khoản chênh lệch theo lần trước kế toán chọn. Kế toán chưa chọn lần nào thì phiếu chờ. Máy không bịa lý do lệch, để trống.
+- Giá vốn theo sổ kho tại lúc chốt. Hàng thiếu ghi Nợ 1381, hàng thừa ghi Có 3381, không bù trừ (anh Việt chọn 29/12/2026, v1198, `hach_toan_kiem_ke`). Chưa có một trong hai tài khoản thì phiếu chờ. Phiếu đã ghi trước đó giữ nguyên. Máy không bịa lý do lệch, để trống.
 - Số gõ gấp 10 lần hoặc dưới 1/10 tồn sổ thì hỏi lại người đếm một lần, không chặn, không cho thấy tồn sổ.
 - Đang đếm phiếu này thì không ai thấy tồn sổ, kể cả người có vai quản lý kho (v1185, 29/12/2026: thủ kho có vai Stock Manager nên thấy sẵn số máy). Chốt xong mới hiện.
   Phiếu huỷ còn mở lại được nên cũng che. Chốt mà lệch thì chuông app giám đốc nêu món lệch, bất kể ai ghi sổ (`kiem_ke.bao_lech_khi_chot`). "Đã ghi sổ" chỉ `_ghi_so` đặt được, lưu thẳng thì chặn.
@@ -663,6 +663,7 @@
 - Kế toán báo lần thứ hai việc phiếu trả trước khác các khoản thanh toán khác; anh giao "làm triệt để". Không vẽ lại cho giống: hai loại dùng CHUNG một màn, một bộ nút. Thêm việc gì cho hồ sơ thì phiếu trả trước phải có theo.
 - Uỷ nhiệm chi đính được ở mọi bước, kể cả trước khi giám đốc duyệt; đính sớm không làm phiếu ghi sổ.
 - Đổi tài khoản nhận sau khi giám đốc đã duyệt thì phải ký lại.
+- v1198, anh Việt chọn 29/12/2026: giám đốc duyệt, đủ uỷ nhiệm chi và sao kê thì máy tự ghi sổ phiếu trả trước, rồi báo nhà cung cấp. Cùng điều kiện với hồ sơ (v727): một dòng sao kê mang mã phiếu, đúng số tiền, đúng tài khoản, còn nguyên; người bấm có vai kế toán. Thiếu điều nào thì kế toán bấm. Dòng gộp cả lô vẫn do kế toán ghi nhận ở lô. Không nối được sao kê thì lùi cả bút toán.
 
 ## Xuất huỷ: phiếu nào cũng ghi sổ ngay (anh Việt 29/12/2026, v1186)
 - Anh chọn "Phiếu nào cũng ghi ngay": lập xong là trừ kho, giống phiếu điều chuyển, không qua quản lý kho. Đây là chính sách tự động đã duyệt cho đường ghi sổ này (H10.5): Nợ 6328, Có tài khoản kho.

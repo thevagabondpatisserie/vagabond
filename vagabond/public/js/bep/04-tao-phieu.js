@@ -1320,7 +1320,7 @@ async function pvXacNhan(d, name) {
     'Đã chuyển tiền')) return;
   busy(1);
   try {
-    await api('vagabond.duyet_chi.xac_nhan_da_chuyen', {
+    var kq = await api('vagabond.duyet_chi.xac_nhan_da_chuyen', {
       name: name, ma_giao_dich: ma || '', ly_do_som: lyDo || '',
       /* tdkDs trả thẳng mảng ĐƯỜNG DẪN (chuỗi), không phải đối tượng. Bản
          từ v414 lấy x.url nên gửi lên [null]: tệp đã tải lên mà máy chủ báo
@@ -1329,7 +1329,9 @@ async function pvXacNhan(d, name) {
     });
     busy(0);
     tdkNap('pvunc', []);
-    toast('Đã ghi sổ phiếu ' + name, 3200);
+    var thu = (kq && kq.thu) || {};
+    if (thu.vi_sao) baoTin('Đã ghi sổ phiếu ' + name + '.\n\nThư báo nhà cung cấp chưa gửi: ' + thu.vi_sao);
+    else toast('Đã ghi sổ phiếu ' + name + (thu.gui ? ', thư báo nhà cung cấp đã xếp hàng gửi' : ''), 3200);
     back();
   } catch (err) { busy(0); toast(errMsg(err), 6000); }
 }
@@ -1567,10 +1569,13 @@ async function pvBamBuoc(action, hs) {
     ? 'Duyệt chi ' + money(hs.tong_tien) + ' đ cho ' + (hs.ten_ncc || hs.ncc) + (hs.stk_nhan ? ', vào tài khoản ' + hs.stk_nhan + ' ' + (hs.ngan_hang_nhan || '') : '') + '. Chữ ký và con dấu của giám đốc sẽ được in lên chứng từ.'
     : 'Chuyển phiếu sang bước "' + payNhan(tr.next) + '".', action)) return;
   busy(true);
-  try { await api('vagabond.phieu_tra_truoc_app.duyet', { name: hs.ma, nut: action, dau: hs.dau || '', ly_do: lyDo }); }
+  var kq;
+  try { kq = await api('vagabond.phieu_tra_truoc_app.duyet', { name: hs.ma, nut: action, dau: hs.dau || '', ly_do: lyDo }); }
   catch (e) { busy(false); return baoTin(errMsg(e) || 'Chưa bấm được. Tải lại phiếu rồi thử lại.'); }
   busy(false);
-  toast(action === 'Duyệt chi' ? 'Đã duyệt và ký ' + hs.ma : 'Đã ' + action.toLowerCase() + ' ' + hs.ma, 3200);
+  var cau = hsCauTuGhi('Đã duyệt và ký ' + hs.ma, kq && kq.tu_ghi_nhan, 1);
+  if (cau) baoTin(cau);
+  else toast(action === 'Duyệt chi' ? 'Đã duyệt và ký ' + hs.ma : 'Đã ' + action.toLowerCase() + ' ' + hs.ma, 3200);
   go(function () { return scrHoSoTTView(hs.ma, hs._cuaDoc); }, true);
 }
 async function pvChonTkNhan(hs, ds) {

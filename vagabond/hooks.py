@@ -722,7 +722,7 @@ doc_events = {
 		# ERPNext.
 		"on_submit": [
 			"vagabond.bang_gia_nhap.cap_nhat_tu_hoa_don",
-			# v1201: hàng đặt lúc chưa có hoá đơn, nay có tên thật thì nhớ nhãn hiệu theo tên đó.
+			# v1202: hàng đặt lúc chưa có hoá đơn, nay có tên thật thì nhớ nhãn hiệu theo tên đó.
 			"vagabond.dac_diem_hang.chep_tu_phieu_nhap",
 			# v551: tờ nối làm hoá đơn đến sau của hồ sơ đã chi trả trước NCC
 			# thì máy tự phân bổ phiếu chi trả trước vào tờ ngay lúc ghi sổ.
@@ -1226,6 +1226,8 @@ extend_doctype_class['Payment Entry'] = ['vagabond.bo_sao_ke_document.KhoaBoHoan
 doc_events['Payment Entry']['before_validate'].append('vagabond.bo_sao_ke_thu.bao_ve')
 doc_events['Payment Entry']['on_submit'].append('vagabond.bo_sao_ke_thu.khi_ghi_so')
 
+# v1198: phiếu Đếm hôm nay ghi hàng thiếu vào 1381, hàng thừa vào 3381.
+extend_doctype_class["Stock Reconciliation"] = ["vagabond.hach_toan_kiem_ke.ThieuThua"]
 extend_doctype_class["Journal Entry"] = ["vagabond.bo_sao_ke_document.KhoaBoCapQuy"]
 
 _old_cap_cancel = doc_events.setdefault("Journal Entry", {}).get("on_cancel", [])
