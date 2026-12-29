@@ -128,8 +128,8 @@ async function chuanBi(a) {
   if (!nut) return null;
   nut.click(); await nghi();
   var sh = a.tl.querySelector('.sh');
-  var ra = sh.querySelectorAll('div').filter(function (d) { return d.querySelectorAll('span').length === 1 && d.querySelectorAll('b').length === 1 && !d.querySelector('div'); })
-    .map(function (d) { return d.querySelector('span').textContent + '=' + d.querySelector('b').textContent; });
+  var ra = sh.querySelectorAll('b').filter(function (x) { return /^x[0-9]+$/.test(x.textContent); })
+    .map(function (x) { return x.parentNode.querySelectorAll('div').pop().textContent + '=' + x.textContent.slice(1); });
   sh.remove();
   return ra;
 }

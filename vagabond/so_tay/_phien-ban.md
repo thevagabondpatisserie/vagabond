@@ -12,6 +12,19 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1187
+- Đơn hàng: đơn mới đặt, để không sót đơn nào
+- Đơn hàng: đơn có thể quên giao
+- Đơn hàng: tìm đơn bằng mã khách đọc
+- Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
+Mới: Nút Khách mới đặt ngay trên danh sách: đơn vừa đặt đứng đầu, đủ mọi ngày nhận, kể cả đơn giao ngày mai hay tuần sau. | Đơn hàng: đơn mới đặt, để không sót đơn nào
+Mới: Tab Phát sinh trong ngày: chỉ đơn khách đặt hôm nay và nhận hôm nay, kiểu đơn gấp, có số đơn còn phải làm. | Đơn hàng: đơn mới đặt, để không sót đơn nào
+Mới: Mỗi đơn ghi giờ khách đặt. Đơn chưa nhân viên bán hàng nào mở có nhãn Chưa xem màu xanh, mở ra thì nhãn tắt và đơn ghi tên người mở đầu tiên. | Đơn hàng: đơn mới đặt, để không sót đơn nào
+Mới: Dán nhiều mã một lúc vào ô tìm, cách nhau bằng dấu cách, là ra đủ các đơn. Mã nào không có thì màn nói rõ. | Đơn hàng: tìm đơn bằng mã khách đọc
+Sửa: Bỏ dòng báo đơn trễ giao từ ngày trước. Thay bằng dòng Có thể quên giao: chỉ báo đơn sắp hết khung giờ mà chưa ai nhận giao, phân công xong là mất. | Đơn hàng: đơn có thể quên giao
+Sửa: Cần chuẩn bị chỉ đếm bánh. Dĩa, nĩa, nến nằm riêng ở phần Đồ kèm theo đơn. | Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
+Việc Sales / Quầy: Mở Đơn hàng, bấm Khách mới đặt, mở từng đơn còn nhãn Chưa xem để không sót đơn nào. | Đơn hàng: đơn mới đặt, để không sót đơn nào
+
 ## v1186
 - Điền nhanh phiếu điều chuyển
 - Xuất điều chuyển hàng sang kho khác

@@ -4191,7 +4191,7 @@ Màn này gộp Vận đơn và Quản lý đơn hàng đặt trước. Nhân vi
 2. Bấm một trong sáu ô số để chỉ xem nhóm đó, bấm lại để xem đủ.
 3. Bấm nút trên dòng để làm việc kế tiếp. Đơn Pancake cũng phân công, gọi xe, thu tiền ở đây.
 4. Bấm vào đơn để xem giao hàng, món, tiền, sửa đơn. Trên máy tính, đơn mở ở bên phải, danh sách vẫn còn.
-5. Bấm Cần chuẩn bị để xem tổng từng loại bánh.
+5. Bấm Cần chuẩn bị để xem tổng từng loại bánh. Dĩa, nĩa, nến nằm ở phần Đồ kèm theo đơn.
 
 **Đơn nằm ở điểm nào**
 | Nguồn | Điểm bán |
@@ -4207,6 +4207,45 @@ Màn này gộp Vận đơn và Quản lý đơn hàng đặt trước. Nhân vi
 - Đơn chưa biết điểm nằm ở chip Chưa rõ điểm.
 - Lọc không ra đơn: câu báo ghi đúng phạm vi đang lọc.
 - Đơn Pancake ngày xa về sau tối đa 30 phút.
+
+## Đơn hàng: đơn mới đặt, để không sót đơn nào
+Từ khoá: đơn mới, khách mới đặt, sắp xếp đơn, theo ngày giao, phát sinh trong ngày, đơn gấp, sót đơn, giờ đặt, nhãn Chưa xem, đơn chưa ai mở
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quản lý cửa hàng | Bán hàng, ô Đơn hàng | [[Theo ngày giao]], [[Phát sinh trong ngày]], [[Khách mới đặt]] |
+
+**Các bước**
+1. Bấm [[Khách mới đặt]]. Đơn vừa đặt đứng đầu, đủ mọi ngày nhận. Số màu xanh trên nút là số đơn chưa ai mở.
+2. Mở từng đơn có nhãn Chưa xem. Mở xong nhãn tắt cho mọi người.
+3. Bấm [[Phát sinh trong ngày]] để xem riêng đơn gấp: khách đặt hôm nay, nhận hôm nay. Số đỏ là đơn còn phải làm.
+4. Bấm [[Theo ngày giao]] để quay về đơn hôm nay, xếp theo giờ giao.
+
+**Lưu ý**
+- Mỗi đơn ghi giờ khách đặt. Ở Khách mới đặt, cột bên trái ghi ngày nhận.
+- Nhãn Chưa xem chỉ tắt khi Sales mở đơn. Giám đốc, Kế toán mở xem thì nhãn vẫn còn.
+- Đơn Sales tự lên không có nhãn Chưa xem. Đơn đã có người giao cũng không.
+- Mở đơn ra thấy dòng Mở đầu tiên: tên người mở và lúc mở.
+- Máy nào nhớ cách sắp xếp của máy đó.
+- Chỉ xem đơn chưa ai mở: chip Dấu hiệu, chọn Chưa xem.
+
+## Đơn hàng: đơn có thể quên giao
+Từ khoá: quên giao, sót đơn, đơn trễ, chưa ai nhận giao, chưa phân công, cảnh báo đỏ, đơn cũ chưa xong
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quản lý cửa hàng | Bán hàng, ô Đơn hàng | Dòng đỏ có thể quên giao ở đầu màn |
+
+**Các bước**
+1. Thấy dòng đỏ thì bấm vào: danh sách chỉ còn các đơn đó.
+2. Chưa ai đi giao: bấm [[Phân công giao hàng]], chọn người giao hoặc hãng xe.
+3. Đã giao rồi: mở đơn, ghi đúng người giao hoặc hãng xe và trạng thái. Đơn tự ra khỏi dòng đỏ.
+
+**Lưu ý**
+- Dòng đỏ chỉ đếm đơn giao tận nơi mà chưa ai nhận giao: hôm nay còn 30 phút là hết khung giờ, hoặc đơn hôm qua. Đơn không ghi giờ thì tính từ 20h.
+- Đặt xe hãng xong thì ghi hãng xe ngay lúc đó, không đợi giao xong, để đơn không bị báo nhầm.
+- Đơn đã có người giao, không giao được, khách tự lấy thì không báo.
+- Đơn ngày trước chưa bấm xong: chip ngày, chọn Đơn cũ chưa xong.
 
 ## Đơn hàng: sáu ô số nghĩa là gì
 Từ khoá: cần xử lý, chờ trả tiền, cần phân công, khách tự lấy, đang giao, đã giao, đơn huỷ, còn phải làm
@@ -4258,7 +4297,7 @@ Từ khoá: lọc nhân viên lên đơn, sales lên đơn, khách cũ, khách m
 - Muốn chọn nhiều người hay loại trừ: xem mục Chọn nhiều, loại trừ và lưu bộ lọc hay dùng.
 
 ## Đơn hàng: tìm đơn bằng mã khách đọc
-Từ khoá: tìm đơn, mã đơn web, mã DW, mã WO, mã O2O, mã đơn hàng, khách khiếu nại, tra cứu đơn cũ, phiếu tặng
+Từ khoá: tìm đơn, tìm nhiều đơn, dán nhiều mã, mã đơn web, mã DW, mã WO, mã O2O, mã đơn hàng, khách khiếu nại, tra cứu đơn cũ, phiếu tặng
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -4279,6 +4318,7 @@ Khách chỉ biết mã của nơi khách đặt. Mã đó hiện trong chip tr�
 **Các bước**
 1. Gõ mã vào ô tìm. Có gạch hay không gạch, gõ phần đuôi từ năm ký tự đều được. Số đơn đặt trước ERP, số vận đơn, mã xe cũng tìm được.
 2. Đơn không có trong khoảng ngày đang xem thì hệ thống tự tìm ở mọi ngày. Bấm Xem đơn ngày để mở đúng ngày của đơn.
+3. Nhiều đơn: dán các mã cách nhau bằng dấu cách, ví dụ 101495 101496, tối đa 20 mã. Mã nào không có thì màn ghi ở dòng Không thấy.
 
 **Lưu ý**
 - Đơn gọi món tại bàn không giao đi nên không nằm trong danh sách. Ô tìm nói rõ điểm bán, bàn và số hoá đơn.
