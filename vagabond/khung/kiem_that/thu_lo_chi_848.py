@@ -365,6 +365,45 @@ def _hai_dot_hai_tai_khoan():
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 
 
+@ca("v1181 lô chi: đợt hai đi từ thấu chi mà hồ sơ khai MB chính: màn nêu tài khoản cần đổi; kế toán đồng ý thì máy đổi theo sao kê và ghi Nợ 331, Có ĐÚNG tài khoản thấu chi; thiếu UNC thì tài khoản khai giữ nguyên")
+def _may_dien_tk():
+	truoc = _dem_that()
+	tk_ba, thau_chi = _ngan_hang_gia(cong_ty()), _ngan_hang_gia(cong_ty())
+	tien = [1345000, 2515000, 7135000, 9215000]
+	cap = [_ho_so_chung(tk_ba, t, unc=i != 3) for i, t in enumerate(tien)]
+	lon, thieu = cap[2][1].name, cap[3][1].name
+	for ten in (lon, thieu):
+		frappe.db.set_value(DT, ten, {"loai": "NCC", "loai_cp_thue": None}, update_modified=False)
+	lo = _tao_lo([h.name for _hd, h in cap])
+	g1 = _dong_gop_gia(tk_ba[1], lo["ma"], tien[0] + tien[1], 2)
+	g2 = _dong_gop_gia(thau_chi[1], lo["ma"] + " DOT 2", tien[2] + tien[3], 2)
+	man = {d["ho_so"]: d for d in lc._cho_man(frappe.get_doc(lc.DT, lo["ma"]))["dong"]}
+	la("màn chỉ đề nghị đổi hai hồ sơ đợt hai", {k: (d["tk_doi"] or {}).get("sang") for k, d in man.items()},
+		{cap[0][1].name: None, cap[1][1].name: None, lon: thau_chi[1], thieu: thau_chi[1]})
+	kq = {x["ho_so"]: x["ok"] for x in _ghi(lo, frappe.as_json({lon: tk_ba[1]}))["ket_qua"]}
+	la("đồng ý sang tài khoản khác sao kê: không ghi đợt hai", (kq[lon], kq[thieu]), (0, 0))
+	la("chưa có bút toán", hs._but_toan_cua_ho_so(lon), [])
+	kq = {x["ho_so"]: x["ok"] for x in _ghi(lo, frappe.as_json({lon: thau_chi[1], thieu: thau_chi[1]}))["ket_qua"]}
+	la("đồng ý: ghi được, hồ sơ thiếu UNC thì chưa", (kq[lon], kq[thieu]), (1, 0))
+	la("hồ sơ ghi được khai thấu chi, hồ sơ thiếu UNC giữ nguyên", [frappe.db.get_value(DT, x, "tk_chi") for x in (lon, thieu)], [thau_chi[1], tk_ba[1]])
+	_unc_gia(cap[3][1])
+	la("đính UNC xong ghi đủ", [x["ok"] for x in _ghi(lo, frappe.as_json({thieu: thau_chi[1]}))["ket_qua"]], [1] * 4)
+	for (hd, h), t, ba in zip(cap, tien, (tk_ba, tk_ba, thau_chi, thau_chi)):
+		bo = hs._but_toan_cua_ho_so(h.name)
+		_DA_TAO.extend((b["doctype"], b["name"]) for b in bo)
+		la("%s một bút toán" % h.name, len(bo), 1)
+		gl = frappe.get_all("GL Entry", filters={"voucher_type": bo[0]["doctype"], "voucher_no": bo[0]["name"], "is_cancelled": 0},
+			fields=["account", "debit", "credit", "party"])
+		la("%s Nợ 331 đúng hoá đơn" % h.name, [(r.account, float(r.debit), r.party) for r in gl if float(r.debit) > 0], [(hd.credit_to, float(t), hd.supplier)])
+		la("%s Có đúng tài khoản tiền đã đi" % h.name, [(r.account, float(r.credit)) for r in gl if float(r.credit) > 0],
+			[(frappe.db.get_value("Bank Account", ba[1], "account"), float(t))])
+	for g in (g1, g2):
+		g.reload()
+		la("dòng %s đối chiếu lõi đủ" % g.withdrawal, g.status, "Reconciled")
+	la("bấm lại không ghi thêm", [x["cau"] for x in _ghi(lo)["ket_qua"]], ["Đã ghi nhận từ trước."] * 4)
+	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
+
+
 def _loi_1177(ham):
 	diem = "lo_1177"
 	frappe.db.savepoint(diem)

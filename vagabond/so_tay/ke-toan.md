@@ -2061,7 +2061,7 @@ Từ khoá: lô chi, chuyển tiền theo lô, tệp lô MB, MB Biz, kiểm APP,
 Chọn hồ sơ nhà cung cấp đã qua kế toán duyệt (chờ giám đốc hay đã duyệt đều được); máy soát từng khoản và dựng tệp lô MB.
 
 **Các bước**
-1. Bấm [[Lập lô chi mới]], chọn hồ sơ, bấm [[Lập lô]].
+1. Bấm [[Lập lô chi mới]], chọn hồ sơ, bấm [[Lập lô]]. Chọn lẫn hai tài khoản chi thì hệ thống tự tách hai lô.
 2. Bấm từng lệnh đọc lý do. Cần xem: kiểm xong bấm [[Chấp nhận]], ghi lý do. Bị chặn: sửa hồ sơ rồi [[Kiểm lại]], hoặc [[Bỏ khỏi lô]].
 3. Bấm [[Kế toán duyệt bản]], rồi [[Xuất tệp MB bản]]. Tải lên MB Biz, xem số dư khả dụng trên MB, duyệt OTP.
 4. Sao kê về, đính UNC như cũ, bấm [[Ghi nhận các dòng đã khớp]].
@@ -2069,7 +2069,7 @@ Chọn hồ sơ nhà cung cấp đã qua kế toán duyệt (chờ giám đốc 
 
 **Lưu ý**
 - Bị chặn: tài khoản không có trong danh sách của nhà cung cấp hay trùng nhà cung cấp khác, ngân hàng sai danh mục, sao kê đã có tiền ra, vượt dư nợ. Cần xem: tài khoản mới sửa 30 ngày, từ 100 triệu, hoá đơn cao hơn phiếu nhập quá 2% (tối đa 200.000 đ), số lượng hoá đơn vượt phiếu nhập.
-- Món phiếu nhập ghi 0 đ được so với giá lần mua trước. Một phiếu nhập chia nhiều hoá đơn thì cộng các hoá đơn rồi mới so.
+- Món phiếu nhập ghi 0 đ được so với giá lần mua trước. Phiếu nhập nhiều hoá đơn thì so tổng.
 - Sửa dữ liệu chi là lô sang bản mới, phải duyệt lại. Tệp bản cũ đã xuất: lệnh chưa duyệt OTP thì huỷ trên MB.
 - Số dư khả dụng ghi Chưa kiểm (không gồm hạn mức thấu chi). MB chỉ nhận tệp từ 2 lệnh.
 
@@ -2164,20 +2164,19 @@ Từ khoá: dòng gộp, trừ một cục, SePay báo một khoản cả lô, V
 MB có thể trừ cả lô một dòng ("VAGABOND TT Lo LC-... N GD ..."). Máy nhận dòng đó theo mã lô hay số tham chiếu lô.
 
 **Các bước**
-1. Trên BIZ MBBank tải tệp zip UNC của lô, giữ nguyên tệp. Không cần tải bảng kết quả.
-2. Ở danh sách lô bấm [[Tải kết quả từ MB]], chọn tệp zip, của lô nào cũng được, nhiều lô một lượt cũng được. Hệ thống xếp về đúng lô theo số tham chiếu trên sao kê và đính UNC vào từng hồ sơ.
-3. Mở lô, thẻ "Kết quả chuyển từ MB" cho thấy từng lần chuyển đã đủ UNC chưa. Lệnh MB báo không thành công hay lệch tiền hiện đỏ: không được ghi nhận, kế toán xử riêng.
+1. Trên BIZ MBBank tải tệp zip UNC của lô, giữ nguyên tệp. Không cần bảng kết quả.
+2. Ở danh sách lô bấm [[Tải kết quả từ MB]], chọn tệp zip của một hay nhiều lô. Hệ thống tự xếp về đúng lô và đính UNC vào từng hồ sơ.
+3. Mở lô, thẻ "Kết quả chuyển từ MB" cho thấy từng lần chuyển đủ UNC chưa. Lệnh hiện đỏ thì không ghi nhận, kế toán xử riêng.
 4. Thẻ "Dòng gộp đúng tổng" hiện thì bấm [[Ghi nhận các dòng đã khớp]]: máy ghi phiếu chi đúng số từng hồ sơ, nối vào phần tương ứng của dòng gộp.
 
 **Lưu ý**
 - Giám đốc duyệt sau: bấm lại [[Ghi nhận các dòng đã khớp]], hoặc mở hồ sơ bấm [[Ghi nhận đã thanh toán]].
 - Thẻ "Dòng gộp lệch" (kèm phí, thiếu lệnh): máy không tách, kế toán đối chiếu tay từng hồ sơ.
 - Đã có dòng gộp thì mọi lệnh trong lô bị chặn chuyển lần hai.
-- Chưa tải kết quả MB thì dòng gộp phải đúng tổng cả lô. Đã tải thì chỉ tính lệnh thành công.
-- Phải là tệp tải từ BIZ MBBank, không nhận ảnh chụp. Tải lại không đính trùng UNC.
-- Tiền ra chưa lên sao kê thì hệ thống chưa biết tệp của lô nào: đợi sao kê về rồi tải lại.
-- Tiền đã ra mà còn thiếu UNC: Việc cần làm của Kế toán có dòng "Lô chi MB thiếu UNC", bấm là mở đúng lô, đủ UNC thì tự mất.
-- Tải hôm sau vẫn được: có bảng kết quả thì ngày chi theo "Ngày khởi tạo" lệnh trên MB, chỉ có UNC thì theo ngày sao kê.
+- Không nhận ảnh chụp. Tải lại không đính trùng UNC.
+- Tiền ra chưa lên sao kê thì đợi sao kê về rồi tải lại.
+- Tiền đã ra mà thiếu UNC: Việc cần làm của Kế toán có dòng "Lô chi MB thiếu UNC", đủ thì tự mất.
+- Tải hôm sau vẫn được: ngày chi theo ngày tạo lệnh trên bảng MB, không có bảng thì theo ngày sao kê.
 
 ## Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
 Từ khoá: hai đợt, DOT 2, nhiều dòng sao kê một lô, dòng gộp lệch, bảng kết quả của lô khác, tải nhầm bảng
@@ -2189,13 +2188,15 @@ Từ khoá: hai đợt, DOT 2, nhiều dòng sao kê một lô, dòng gộp lệ
 **Các bước**
 1. Lô vượt hạn mức nên chuyển trên MB làm nhiều đợt: giữ nguyên mã lô và số GD trong nội dung mỗi đợt (ví dụ 18 GD, DOT 2 2 GD).
 2. Các dòng sao kê cộng đúng tổng lô thì thẻ ghi "Dòng gộp đúng tổng" và hệ thống tự xếp hồ sơ vào đúng đợt. Bấm [[Ghi nhận các dòng đã khớp]].
+3. Có đợt chuyển từ tài khoản khác tài khoản khai trên hồ sơ (ví dụ thấu chi): hộp xác nhận nêu rõ hồ sơ, tài khoản. Đúng thì bấm [[Ghi nhận]], hệ thống đổi tài khoản chi theo sao kê rồi mới ghi.
 
 **Lưu ý**
 - Tải zip UNC của đợt nào thì hệ thống xếp đúng hồ sơ của đợt đó và ghi nhận được ngay, không phải chờ đợt sau, kể cả hai hồ sơ cùng số tiền.
 - Chưa có UNC mà hai hồ sơ cùng số tiền ở hai đợt thì hệ thống không đoán: tải zip UNC.
+- Hồ sơ TK công ty, hoàn ứng không hoá đơn: không tự đổi.
 - Tải nhầm tệp của lô khác: đã lên sao kê thì hệ thống tự xếp về đúng lô đó và báo lại; chưa thì báo đúng tệp nào nhầm, của lô nào, ngày nào. Chọn nhiều bảng mà có bảng đúng thì vẫn lưu bảng đúng và bỏ bảng nhầm; toàn bảng nhầm thì từ chối.
 - Lô chuyển hai đợt: tải bảng của từng đợt cùng lúc hay lần lượt đều được, hệ thống giữ đủ cả hai. Tệp zip UNC cũng vậy, tệp đính trước vẫn còn trên thẻ UNC cả lô.
-- Bảng nhầm đã lưu từ trước không còn được dùng, tải lại đúng bảng.
+- Bảng nhầm lưu từ trước: tải lại đúng bảng.
 
 ## Lô chi MB: đính tệp zip UNC cả lô
 Từ khoá: tệp zip, zip UNC, tệp quá nặng, quá 12 MB, không đính được zip, UNC lẻ từng lệnh, giải nén

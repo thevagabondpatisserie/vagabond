@@ -4495,7 +4495,7 @@ function lcVeTao(rows) {
   });
   var chon = rows.filter(function (r) { return LC.chon[r.ho_so]; });
   var tong = chon.reduce(function (a, r) { return a + Number(r.so_tien || 0); }, 0);
-  var html = '<div class="card" style="padding:12px 14px;font-size:13.5px;line-height:1.6;color:#374151">Các khoản kế toán đã duyệt, chưa nằm lô nào. Một lô chỉ chi từ một tài khoản MB.</div>' +
+  var html = '<div class="card" style="padding:12px 14px;font-size:13.5px;line-height:1.6;color:#374151">Các khoản kế toán đã duyệt, chưa nằm lô nào. Mỗi lô chi từ một tài khoản MB: chọn lẫn hồ sơ của hai tài khoản thì máy tự tách thành hai lô.</div>' +
     '<div class="card" style="padding:10px 12px">' + locGon([{ ten: 'Trạng thái', tap: LC.uvTt, html: locHang(TT, LC.uvTt, 'data-uvtt', rows) }, { ten: 'Loại hồ sơ', tap: LC.uvLoai, html: locHang(LOAI, LC.uvLoai, 'data-uvloai', rows) }]) +
     '<input id="lcTim" class="tin" style="margin:8px 0 0;min-height:44px;font-size:14px" placeholder="Tìm người nhận hoặc mã hồ sơ" value="' + h(LC.uvTim) + '">' +
     '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' + posChipNut('data-uvall="1"', 'Chọn cả ' + loc.length + ' hồ sơ đang hiện', false) +
@@ -4536,6 +4536,12 @@ function lcVeTao(rows) {
     try {
       var lo = await api('vagabond.lo_chi.tao', { ds_ho_so: JSON.stringify(ds) });
       busy(false); LC.chon = {};
+      /* v1181: hồ sơ chi từ hai tài khoản thì máy tách sẵn, mỗi tài khoản một lô. */
+      if (lo.tach) {
+        go(scrLoChi, true);
+        return baoTin(lo.tach.map(function (x) { return x.ma + ': ' + x.so_dong + ' hồ sơ, ' + money(x.tong) + ' đ, chi từ ' + x.tk; }).join('\n') +
+          '\nMỗi lô xuất một tệp, chuyển đúng tài khoản ghi trên lô.', 'Đã tách thành ' + lo.tach.length + ' lô');
+      }
       go(function () { lcVeLo(lo); }, true);
     } catch (er) { busy(false); baoTin((er && er.message) || 'Chưa lập được lô'); }
   };
@@ -4589,7 +4595,7 @@ function lcVeLo(lo) {
   var html = '<div class="card" style="padding:12px 14px">' +
     '<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:16px">' + h(lo.ma) + '</b>' +
     '<span style="font-size:13px;color:#6b7280">bản ' + lo.ban + '</span></div>' +
-    '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:4px"><span style="font-size:13.5px;color:#374151">' + lo.so_dong + ' lệnh</span>' +
+    '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:4px"><span style="font-size:13.5px;color:#374151">' + lo.so_dong + ' lệnh' + (lo.chi_tu ? ' · chi từ ' + h(lo.chi_tu) : '') + '</span>' +
     '<b style="font-size:20px;color:#0f766e">' + money(lo.tong) + ' đ</b></div>' +
     '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:5px">' + lcChip(lo.nhan_tt, LC_MAU_TT[lo.trang_thai]) +
     lcChip(ktDung ? 'Kế toán đã duyệt bản ' + lo.ban : 'Kế toán chưa duyệt', ktDung ? LC_MAU['Dat'] : LC_MAU['Can xem']) +
@@ -4724,13 +4730,31 @@ function lcVeLo(lo) {
       .then(function (ok) { if (ok) lcGoi('gd_duyet', { ma: lo.ma, ban: lo.ban }); });
   });
   g('lcGhi', function () {
-    hoiCo('Ghi nhận các dòng đã khớp', 'Máy ghi nhận Đã thanh toán cho hồ sơ đã duyệt, có UNC và đúng một dòng sao kê mang mã hồ sơ đúng số tiền, hoặc phần đúng số của hồ sơ trên dòng gộp cả lô. Dòng nào thiếu thì giữ nguyên và báo lý do.', 'Ghi nhận')
-      .then(function (ok) { if (ok) lcGoi('ghi_nhan_khop', { ma: lo.ma }); });
+    /* v1181: tiền đi từ tài khoản khác tài khoản khai trên hồ sơ thì nói rõ trước, kế toán đồng ý mới đổi. */
+    var doi = {}, cauDoi = lcCauDoiTk(dong, doi);
+    hoiCo('Ghi nhận các dòng đã khớp', cauDoi + 'Máy ghi nhận Đã thanh toán cho hồ sơ đã duyệt, có UNC và đúng một dòng sao kê mang mã hồ sơ đúng số tiền, hoặc phần đúng số của hồ sơ trên dòng gộp cả lô. Dòng nào thiếu thì giữ nguyên và báo lý do.', 'Ghi nhận')
+      .then(function (ok) { if (ok) lcGoi('ghi_nhan_khop', { ma: lo.ma, doi_tk: JSON.stringify(doi) }); });
   });
   g('lcHuy', function () {
     hoiChu('Huỷ lô ' + lo.ma, 'Ghi lý do huỷ.' + (lo.xuat_ban ? ' Tệp đã xuất: kiểm trên MB Biz, lệnh nào chưa duyệt OTP thì huỷ trên MB.' : ''), '', { nhieu_dong: 1 })
       .then(function (ly) { if (ly) lcGoi('huy', { ma: lo.ma, ly_do: ly }, 'Đã huỷ lô'); });
   });
+}
+
+/* v1181: câu báo máy sẽ đổi tài khoản chi theo sao kê, gom theo từng cặp tài khoản; điền sẵn
+   `doi` {hồ sơ: tài khoản} để gửi đúng cái kế toán vừa xem. */
+function lcCauDoiTk(dong, doi) {
+  var nhom = {};
+  dong.forEach(function (d) {
+    if (!d.tk_doi || d.sau_chi !== 'khop') return;
+    doi[d.ho_so] = d.tk_doi.sang;
+    var k = 'từ ' + d.tk_doi.sang_nhan + ', hồ sơ đang khai ' + d.tk_doi.tu_nhan;
+    (nhom[k] = nhom[k] || []).push(d);
+  });
+  return Object.keys(nhom).map(function (k) {
+    var ds = nhom[k], tong = ds.reduce(function (a, d) { return a + Number(d.so_tien || 0); }, 0);
+    return 'Sao kê cho thấy ' + ds.length + ' hồ sơ (' + money(tong) + ' đ) đi ' + k + ': ' + ds.slice(0, 5).map(function (d) { return d.ho_so; }).join(', ') + (ds.length > 5 ? ' và ' + (ds.length - 5) + ' hồ sơ nữa' : '') + '. Bấm Ghi nhận là máy đổi tài khoản chi của các hồ sơ này theo sao kê.\n\n';
+  }).join('');
 }
 
 /* v861: thẻ Kết quả chuyển từ MB của lô (anh Việt 16/12/2026). Tách riêng để ca hành vi vẽ thật. */

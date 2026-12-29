@@ -617,3 +617,7 @@
 - Anh chọn "Làm trọn, chia hai đợt". Đợt 1: thả tệp một chỗ, máy xếp về đúng lô; zip UNC là đủ; nhắc khi thiếu UNC. Đợt 2: máy điền tài khoản chi theo sao kê, tách lô theo tài khoản. Kế toán vẫn bấm Ghi nhận.
 - Xếp tệp theo số tham chiếu MB trên sao kê, không theo mã hồ sơ: UNC cũ của lô đã huỷ không được vào lô mới. Số chưa lên sao kê thì không đoán.
 - Tổng tiền chỉ để kiểm: một dòng sao kê chỉ được tách khi các lệnh cùng số tham chiếu cộng đúng số tiền của nó.
+
+## Lô chi MB: tài khoản chi theo sao kê, tách lô theo tài khoản (anh Việt 29/12/2026, v1181)
+- Đợt 2 của "Làm trọn, chia hai đợt". Tiền đã ra thì sao kê là căn cứ của tài khoản chi: máy điền theo sao kê, nhưng kế toán phải thấy rõ hồ sơ nào, từ tài khoản nào và bấm Ghi nhận thì mới đổi và ghi sổ.
+- Một lô chỉ chi từ một tài khoản: chọn lẫn thì máy tách ngay lúc lập, không để dòng lệch bị chặn rồi bắt kế toán bỏ ra lập lại.
