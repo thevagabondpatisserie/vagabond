@@ -700,7 +700,7 @@ def _tha(tep, chu):
 		return lc.nap_tep_mb(_j.dumps(tep))
 
 
-@ca("v1180 lô chi: thả zip UNC ở danh sách, KHÔNG có bảng kết quả: máy xếp đúng lô, đúng lần chuyển kể cả hai hồ sơ cùng số tiền; đủ đợt nào ghi được đợt đó, Nợ 331, Có đúng ngân hàng, đúng ngày sao kê; thả lại không đính thêm")
+@ca("v1181 lô chi: thả zip UNC ở danh sách, KHÔNG có bảng kết quả: máy xếp đúng lô, đúng lần chuyển kể cả hai hồ sơ cùng số tiền; đủ đợt nào ghi được đợt đó, Nợ 331, Có đúng ngân hàng, đúng ngày sao kê; thả lại không đính thêm")
 def _tha_tep():
 	from frappe.utils import add_days
 	from vagabond.tra_tien_app import dem_unc
@@ -742,7 +742,7 @@ def _tha_tep():
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 
 
-@ca("v1180 lô chi: UNC cũ của lô đã huỷ không vào lô mới dù trùng mã hồ sơ và số tiền; số tham chiếu chưa lên sao kê thì không đính, không lưu gì")
+@ca("v1181 lô chi: UNC cũ của lô đã huỷ không vào lô mới dù trùng mã hồ sơ và số tiền; số tham chiếu chưa lên sao kê thì không đính, không lưu gì")
 def _unc_lo_huy():
 	from vagabond.tra_tien_app import dem_unc
 

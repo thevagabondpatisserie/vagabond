@@ -1,4 +1,4 @@
-/* v1180: thả tệp MB ở danh sách lô, thẻ Kết quả chuyển từ MB theo từng lần chuyển. Dữ liệu bịa.
+/* v1181: thả tệp MB ở danh sách lô, thẻ Kết quả chuyển từ MB theo từng lần chuyển. Dữ liệu bịa.
  *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_lo_chi_1180.cjs --che-do bat --khung 390x844 --ra /tmp/anh1180
  */
 'use strict';
@@ -30,7 +30,7 @@ async function tha(t) {
 var L = Object.assign({}, mb.du_lieu); L[KHOA] = { message: LO };
 [DS, L].forEach(function (x) { x['vagabond.ho_so_tt.danh_sach_apptt'] = x['vagabond.ho_so_tt.danh_sach'] || { message: { rows: [], nhan: {}, quyen: { fin: 1 } } }; });
 module.exports = [
-  { ten: 'v1180-danh-sach', cho: '.gwrap', mo: moDs, du_lieu: DS },
-  { ten: 'v1180-tha-tep', cho: '.gwrap', mo: tha, du_lieu: DS },
-  { ten: 'v1180-tung-lan-chuyen', cho: '.gwrap', mo: mb.mo, du_lieu: L }
+  { ten: 'v1181-danh-sach', cho: '.gwrap', mo: moDs, du_lieu: DS },
+  { ten: 'v1181-tha-tep', cho: '.gwrap', mo: tha, du_lieu: DS },
+  { ten: 'v1181-tung-lan-chuyen', cho: '.gwrap', mo: mb.mo, du_lieu: L }
 ];

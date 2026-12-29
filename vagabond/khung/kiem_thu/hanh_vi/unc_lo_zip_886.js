@@ -251,7 +251,7 @@ function hop(a) {
     la('tải nhầm: ' + ca[1], [ca[1].test(chu), ca[2].test(chu), /Có tệp tải nhầm/.test(chu)], [true, true, !!(ca[0].bo_tep || []).length]);
   }
 
-  /* v1180: thả tệp ở danh sách lô: gửi mọi tờ, không hỏi lô nào, báo từng lô; lỗi thì không vẽ lại. */
+  /* v1181: thả tệp ở danh sách lô: gửi mọi tờ, không hỏi lô nào, báo từng lô; lỗi thì không vẽ lại. */
   var dsLo = { 'vagabond.lo_chi.ds': function () { return { rows: [], nhan: {}, quyen: { fin: true } }; } };
   var th = napApp(zipGia('unc.zip'), Object.assign({ 'vagabond.lo_chi.nap_tep_mb': function () { return { khong_doc: 0, bo: ['1 tờ UNC chưa đính.'],
     lo: [{ ma: 'LC-A', ok: 1, cau: 'LC-A: 2/2 lệnh thành công', loi: [] }, { ma: 'LC-B', ok: 0, cau: 'LC-B: Lô LC-B đã huỷ.', loi: [] }] }; } }, dsLo));

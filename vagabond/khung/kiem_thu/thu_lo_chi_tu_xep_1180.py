@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1180 Lô chi MB: thả tệp một chỗ, máy tự xếp về đúng lô theo số tham chiếu MB; zip UNC
+"""v1181 Lô chi MB: thả tệp một chỗ, máy tự xếp về đúng lô theo số tham chiếu MB; zip UNC
 là đủ, không cần bảng kết quả; nhắc khi tiền đã ra mà thiếu UNC (anh Việt 29/12/2026 chọn
 "Làm trọn, chia hai đợt"). Dữ liệu trong ca là dữ liệu giả."""
 
@@ -32,13 +32,13 @@ def _kq(*bang):
 	return {"bang_theo": {b["ref"]: b for b in bang}, "dong": []}
 
 
-@ca("v1180 lô chi: đọc số tham chiếu 18 chữ số trên sao kê, không lẫn số dài hơn, mã bút toán hay mã lô")
+@ca("v1181 lô chi: đọc số tham chiếu 18 chữ số trên sao kê, không lẫn số dài hơn, mã bút toán hay mã lô")
 def _ref():
 	la("nội dung và tham chiếu", lc.ref_trong("VAGABOND TT Lo LC-260101-001 DOT 2 2 GD " + R1, "FT26012345678901"), {R1})
 	la("không có hoặc sai độ dài", lc.ref_trong(R1 + "9", R1[:-1], None, "FT" + "1" * 14), set())
 
 
-@ca("v1180 lô chi: chỉ có UNC của từng lần chuyển: xếp đúng hồ sơ vào đúng dòng, kể cả hai hồ sơ CÙNG số tiền; lần nào đủ UNC thì ghi được lần đó")
+@ca("v1181 lô chi: chỉ có UNC của từng lần chuyển: xếp đúng hồ sơ vào đúng dòng, kể cả hai hồ sơ CÙNG số tiền; lần nào đủ UNC thì ghi được lần đó")
 def _theo_unc():
 	u1 = lc.bang_tu_unc([_to(A, 1000000, R1, "FT1")])
 	u2 = lc.bang_tu_unc([_to(B, 1000000, R2, "FT2"), _to(C, 2000000, R2, "FT3")])
@@ -56,7 +56,7 @@ def _theo_unc():
 	la("sau chi", [lc.sau_chi("Da duyet", d["so_tien"], (sp.get(d["ho_so"]) or {}).get("chi"), (sp.get(d["ho_so"]) or {}).get("so_gd"))[0] for d in DONG], ["khop", "chua", "chua"])
 
 
-@ca("v1180 lô chi: không gán khi không chắc: một lệnh ở hai lần chuyển, hai dòng cùng số tham chiếu, số trên lô đã sửa; hồ sơ ấy vẫn bị báo tiền đã ra để không chuyển lần hai")
+@ca("v1181 lô chi: không gán khi không chắc: một lệnh ở hai lần chuyển, hai dòng cùng số tham chiếu, số trên lô đã sửa; hồ sơ ấy vẫn bị báo tiền đã ra để không chuyển lần hai")
 def _khong_doan():
 	u1 = lc.bang_tu_unc([_to(A, 1000000, R1, "FT1")])
 	u2 = lc.bang_tu_unc([_to(A, 1000000, R2, "FT9")])
@@ -76,7 +76,7 @@ def _khong_doan():
 	la("hồ sơ chưa rõ vẫn phải đối chiếu", (sp[A]["chi"], [lc.sau_chi("Da duyet", 1000000, sp[x]["chi"], 1)[0] for x in (A, B)]), (1000000, ["khop", "lech"]))
 
 
-@ca("v1180 lô chi: bảng dựng từ UNC: thêm tờ sau thì cộng dồn, không cộng đôi tờ trùng; đã có bảng thật thì giữ bảng thật")
+@ca("v1181 lô chi: bảng dựng từ UNC: thêm tờ sau thì cộng dồn, không cộng đôi tờ trùng; đã có bảng thật thì giữ bảng thật")
 def _bang_unc():
 	b = lc.bang_tu_unc([_to(A, 1000000, R1, "FT1")])
 	b = lc.bang_tu_unc([_to(A, 1000000, R1, "FT1"), _to(B, 1000000, R1, "FT2")], b)
@@ -89,7 +89,7 @@ def _bang_unc():
 	la("màn không báo lỗi lệnh chưa có UNC", lc.mb_hien(DONG, {"dong": b["dong"], "tu_unc": 1})["loi"], [])
 
 
-@ca("v1180 lô chi: xếp tệp theo số tham chiếu trên sao kê: UNC cũ của lô đã huỷ không vào lô mới dù trùng mã hồ sơ; chưa có trên sao kê thì không đoán")
+@ca("v1181 lô chi: xếp tệp theo số tham chiếu trên sao kê: UNC cũ của lô đã huỷ không vào lô mới dù trùng mã hồ sơ; chưa có trên sao kê thì không đoán")
 def _xep():
 	bang = {"ref": R1, "tep": "a.pdf", "dong": [{"app": A}]}
 	unc = lambda ref: (_to(A, 1000000, ref, "FT1"), "u.pdf", b"")
@@ -112,7 +112,7 @@ def _lo_cua(hang, co, luu=()):
 		return lc._lo_cua_ref([R1, ""])
 
 
-@ca("v1180 lô chi: tìm lô theo dòng sao kê có cả mã lô và số tham chiếu; số nằm trong số dài hơn không tính; sao kê chưa về thì theo số đã lưu trên lô")
+@ca("v1181 lô chi: tìm lô theo dòng sao kê có cả mã lô và số tham chiếu; số nằm trong số dài hơn không tính; sao kê chưa về thì theo số đã lưu trên lô")
 def _tim_lo():
 	moi = [{"description": "TT Lo LC-260101-001 1 GD " + R1, "reference_number": ""}]
 	la("theo sao kê", _lo_cua(moi, ["LC-260101-001"], [("LC-CU", _kq({"ref": R1, "dong": []}))]), {R1: {"LC-260101-001"}})
@@ -142,7 +142,7 @@ def _nap(cac_bang, uncs, lo_cua, ma="", hong=()):
 	return kq, bo, gan, khoa
 
 
-@ca("v1180 lô chi: một lượt thả tệp của nhiều lô: mỗi tệp vào đúng lô, khoá theo thứ tự mã lô; một lô hỏng không chặn lô khác; không xếp được tệp nào thì không lưu gì")
+@ca("v1181 lô chi: một lượt thả tệp của nhiều lô: mỗi tệp vào đúng lô, khoá theo thứ tự mã lô; một lô hỏng không chặn lô khác; không xếp được tệp nào thì không lưu gì")
 def _nhieu_lo():
 	u = lambda ref, t: (_to(A, 1000000, ref, "FT1"), t, b"")
 	lo_cua = {R1: {"LC-B"}, R2: {"LC-A"}}
@@ -158,7 +158,7 @@ def _nhieu_lo():
 	la("đứng trong lô A thả tệp của lô B: về lô B", (sorted(kq), gan), (["LC-B"], {"b.pdf": "LC-B"}))
 
 
-@ca("v1180 lô chi: đếm UNC còn thiếu theo số lệnh đã chuyển, không đòi đợt chưa chuyển hay lệnh hỏng")
+@ca("v1181 lô chi: đếm UNC còn thiếu theo số lệnh đã chuyển, không đòi đợt chưa chuyển hay lệnh hỏng")
 def _thieu():
 	ds = [A, B, C]
 	la("chưa ra tiền", lc.so_unc_thieu(ds, [], []), 0)
@@ -168,7 +168,7 @@ def _thieu():
 	la("lệnh hỏng không đòi", lc.so_unc_thieu(ds, [{"so_lenh": 3}], [A, B], [C]), 0)
 
 
-@ca("v1180 việc cần làm: lô đã ra tiền mà thiếu UNC hiện cho Kế toán, mở thẳng lô; đủ UNC, chưa ra tiền thì không hiện; vai khác không thấy")
+@ca("v1181 việc cần làm: lô đã ra tiền mà thiếu UNC hiện cho Kế toán, mở thẳng lô; đủ UNC, chưa ra tiền thì không hiện; vai khác không thấy")
 def _viec():
 	los = [fr._dict(name=n, creation=datetime(2026, 1, 1), tong=4000000, ket_qua_mb="") for n in ("LC-260101-001", "LC-260101-002", "LC-260101-003")]
 	bt = [fr._dict(name="B%d" % i, description="TT Lo LC-260101-00%d 3 GD" % i, reference_number="", withdrawal=4000000, date="2026-01-02") for i in (1, 2)]
@@ -184,7 +184,7 @@ def _viec():
 			la("theo vai", len(vc._viec_ho_so_tt(vai)), mong)
 
 
-@ca("v1180 việc cần làm trên máy: dòng thiếu UNC mở thẳng lô, dòng hồ sơ vẫn mở hồ sơ")
+@ca("v1181 việc cần làm trên máy: dòng thiếu UNC mở thẳng lô, dòng hồ sơ vẫn mở hồ sơ")
 def _mo_dung():
 	import os
 	import re
@@ -201,7 +201,7 @@ vclMo({loai:'ho_so_tt',lo_chi:1,phieu_chi:0,ma:'L'});vclMo({loai:'ho_so_tt',phie
 	la("đúng màn", r.stdout.strip() or r.stderr[-300:], "lo L,hs H,pc P")
 
 
-@ca("v1180 lô chi: lưu nhiều lần chuyển: thả zip đợt một rồi đợt hai, không mất đợt nào")
+@ca("v1181 lô chi: lưu nhiều lần chuyển: thả zip đợt một rồi đợt hai, không mất đợt nào")
 def _luu_dan():
 	lo = SimpleNamespace(name="LC-260101-001", ket_qua_mb="", dong=[SimpleNamespace(ho_so=d["ho_so"], so_tien=d["so_tien"]) for d in DONG])
 	lo.get = lambda k, m=None: getattr(lo, k, m)

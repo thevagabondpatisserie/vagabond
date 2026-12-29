@@ -4766,7 +4766,7 @@ function lcTepCu(cu) {
 
 /* v861: thẻ Kết quả chuyển từ MB của lô (anh Việt 16/12/2026). Tách riêng để ca hành vi vẽ thật. */
 function lcTheMb(mb, Q, dot) {
-  /* v1180: mỗi lần chuyển một dòng, thấy ngay lần nào còn thiếu UNC. */
+  /* v1181: mỗi lần chuyển một dòng, thấy ngay lần nào còn thiếu UNC. */
   var cacLan = (dot || []).map(function (x) {
     var du = x.ro && x.unc >= x.so_lenh;
     return '<div data-lcdot="1" style="padding:8px 0;border-top:1px solid #dbeafe;font-size:13.5px;line-height:1.5;color:#374151">' +
@@ -4928,7 +4928,7 @@ async function lcTepMb() {
   return JSON.stringify(tu);
 }
 
-/* v1180: thả tệp MB ở danh sách lô, máy tự xếp về đúng lô (anh Việt 29/12/2026). */
+/* v1181: thả tệp MB ở danh sách lô, máy tự xếp về đúng lô (anh Việt 29/12/2026). */
 async function lcThaTep() {
   var tep = await lcTepMb();
   if (!tep) return;

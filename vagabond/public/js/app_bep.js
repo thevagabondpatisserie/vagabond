@@ -7622,7 +7622,7 @@ function vclMo(x) {
      cham). Mo bang man Ho so TT thi may chu bao "Khong tim thay Vagabond Ho
      So TT ...". Man Ho so thanh toan da chia dung tu v408 bang o data-hspc,
      man nay tra no not. */
-  /* v1180: lô chi MB thiếu UNC, `ma` là mã lô. */
+  /* v1181: lô chi MB thiếu UNC, `ma` là mã lô. */
   if (l === 'ho_so_tt' && +x.lo_chi) return go(function () { return scrLoChiXem(x.ma); });
   if (l === 'ho_so_tt') return go(function () { vclLaPhieuChi(x) ? scrPayView(x.ma) : scrHoSoTTView(x.ma); });
   /* Hai nhanh them 31/08/2026 cho che do giam doc: hai anh chi con thay ba
@@ -52094,7 +52094,7 @@ function lcTepCu(cu) {
 
 /* v861: thẻ Kết quả chuyển từ MB của lô (anh Việt 16/12/2026). Tách riêng để ca hành vi vẽ thật. */
 function lcTheMb(mb, Q, dot) {
-  /* v1180: mỗi lần chuyển một dòng, thấy ngay lần nào còn thiếu UNC. */
+  /* v1181: mỗi lần chuyển một dòng, thấy ngay lần nào còn thiếu UNC. */
   var cacLan = (dot || []).map(function (x) {
     var du = x.ro && x.unc >= x.so_lenh;
     return '<div data-lcdot="1" style="padding:8px 0;border-top:1px solid #dbeafe;font-size:13.5px;line-height:1.5;color:#374151">' +
@@ -52256,7 +52256,7 @@ async function lcTepMb() {
   return JSON.stringify(tu);
 }
 
-/* v1180: thả tệp MB ở danh sách lô, máy tự xếp về đúng lô (anh Việt 29/12/2026). */
+/* v1181: thả tệp MB ở danh sách lô, máy tự xếp về đúng lô (anh Việt 29/12/2026). */
 async function lcThaTep() {
   var tep = await lcTepMb();
   if (!tep) return;

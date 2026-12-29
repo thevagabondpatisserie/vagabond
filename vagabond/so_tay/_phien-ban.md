@@ -15,13 +15,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v1181
 - Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
 - Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô
+- Lô chi MB: MB trừ cả lô một dòng sao kê
+- Lô chi MB: đính tệp zip UNC cả lô
 Mới: Tiền đi từ tài khoản khác tài khoản khai trên hồ sơ (ví dụ thấu chi) thì hộp Ghi nhận nêu rõ, bấm đồng ý là hệ thống đổi theo sao kê rồi ghi sổ. | Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
 Mới: Lập lô chọn lẫn hồ sơ của hai tài khoản chi thì hệ thống tự tách mỗi tài khoản một lô. | Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô
-
-## v1180
-- Lô chi MB: MB trừ cả lô một dòng sao kê
-- Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
-- Lô chi MB: đính tệp zip UNC cả lô
 Mới: Tải kết quả từ MB ngay ở danh sách Lô chi MB: chọn tệp zip UNC của lô nào cũng được, hệ thống tự xếp về đúng lô và đính vào từng hồ sơ. Không cần tải bảng kết quả nữa. | Lô chi MB: MB trừ cả lô một dòng sao kê
 Mới: Lô đã ra tiền mà còn thiếu UNC thì hiện trong Việc cần làm của Kế toán, đủ thì tự mất. | Lô chi MB: MB trừ cả lô một dòng sao kê
 Sửa: Lô chuyển nhiều đợt thì đợt nào đủ UNC ghi nhận được đợt đó, kể cả hai hồ sơ cùng số tiền. | Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
