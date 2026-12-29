@@ -16,6 +16,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 - Quyền theo bộ phận: soạn đề xuất và xem trước
 Mới: Bảng quyền quản thêm 25 mục Bán hàng, Giao hàng. Người được thêm chỉ xem, liên hệ khách và hợp đồng đã ký được ẩn. Quyền đổi từ lần Giám đốc bấm Áp dụng kế tiếp. | Quyền theo bộ phận: soạn đề xuất và xem trước
 
+## v1210
+- Quà tặng kèm đơn trên hoá đơn và sổ kho
+Sửa: Đơn Pancake được tặng khăn: vận đơn có đủ số khăn, hoá đơn không trừ kho hai lần khi Sales đã tự thêm khăn vào đơn. | Quà tặng kèm đơn trên hoá đơn và sổ kho#
+
 ## v1209
 - Link trang đặt bánh không còn chữ banh#
 Sửa: Địa chỉ web đặt bánh bỏ hẳn /banh và /banh#. Link cũ, mã QR bàn cũ vẫn mở đúng chỗ và tự thành link gọn. | Link trang đặt bánh không còn chữ banh#
