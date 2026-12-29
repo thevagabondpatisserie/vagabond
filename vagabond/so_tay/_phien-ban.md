@@ -12,6 +12,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1186
+- Điền nhanh phiếu điều chuyển
+- Xuất điều chuyển hàng sang kho khác
+- Xin chuyển nguyên liệu từ kho tổng về bếp
+Mới: Kho tổng lập phiếu chuyển cho bếp thì món bếp còn thiếu đã điền sẵn, số tròn chai, tròn bao. Kho sửa số rồi ghi sổ. | Điền nhanh phiếu điều chuyển
+Sửa: Phiếu máy gửi hôm trước mới giao một phần thì sang ngày mới phần còn lại tính lại từ tồn thật của bếp, không cộng dồn số cũ. | Xin chuyển nguyên liệu từ kho tổng về bếp
+Việc Bếp / Kho: Kho tổng mở Xuất điều chuyển, bấm +, chọn kho bếp nhận, sửa số món đã điền sẵn rồi ghi sổ. | Điền nhanh phiếu điều chuyển
+
 ## v1185
 - Bếp đếm 10 món mỗi sáng: Đếm hôm nay
 Sửa: Đang đếm phiếu Đếm hôm nay thì ai cũng không thấy số tồn trên máy, kể cả người có quyền quản lý kho. Chốt xong mới thấy. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay

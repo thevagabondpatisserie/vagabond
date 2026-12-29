@@ -612,6 +612,7 @@
 - Còn thiếu bao nhiêu tính ở một nơi: `phieu_xin.dong_con`, theo đơn vị kho. Không nơi nào khác tự lấy số xin trừ số đã giao.
 - Kho quên chọn phiếu thì máy tự nối phiếu đang chờ trong 14 ngày. Chỉ nhắc, không chặn người đang giao.
 - Chuyển sang xin kho khác thì bớt ở phiếu gốc và lập phiếu mới trong một giao dịch, không nhu cầu nào nằm ở hai phiếu.
+- Món máy tính cho bếp nằm sẵn ở màn Lập phiếu điều chuyển (v1186). Em đề nghị "đưa sẵn món máy tính vào ngay màn Kho đang lập phiếu, Kho chỉ sửa số rồi bấm", anh Việt 29/12/2026: "Đồng ý". Lý do: ba ngày đầu Kho không mở phiếu máy nào mà tự lập phiếu chuyển. Số điền từ Kho tổng tròn chai, tròn bao; số điền sẵn tính ở một nơi `xuat_kho.dong_soan`. Ghi sổ vẫn do Kho bấm. Phần giao dở của phiếu máy hôm trước thôi chờ, phiếu mới tính lại từ tồn thật; phiếu người lập không đụng. Ca chốt `thu_mon_may_tinh_1184` (khung và bench).
 - Mốc kiểm kê (`moc_dem.py`): chứng từ vào sổ sau lần đếm mà hàng đã đi hoặc đã về trước lần đếm thì không đổi tồn thêm. Xét riêng từng kho.
 - **Đơn hàng tặng: máy kiểm chứng cứ, người vẫn duyệt.** Anh Việt chọn "Sửa trọn cụm" 29/12/2026 (v1183). Đơn tặng ghi đủ
   giá bảng giá, không giảm, trả lại điểm và mã đã dùng. Màn duyệt chia Đủ chứng cứ (mọi mục đạt) và Cần xem; mục chưa đọc
