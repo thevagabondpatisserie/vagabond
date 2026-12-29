@@ -658,3 +658,8 @@
 - Kế toán báo lần thứ hai việc phiếu trả trước khác các khoản thanh toán khác; anh giao "làm triệt để". Không vẽ lại cho giống: hai loại dùng CHUNG một màn, một bộ nút. Thêm việc gì cho hồ sơ thì phiếu trả trước phải có theo.
 - Uỷ nhiệm chi đính được ở mọi bước, kể cả trước khi giám đốc duyệt; đính sớm không làm phiếu ghi sổ.
 - Đổi tài khoản nhận sau khi giám đốc đã duyệt thì phải ký lại.
+
+## Xuất huỷ: phiếu nào cũng ghi sổ ngay (anh Việt 29/12/2026, v1186)
+- Anh chọn "Phiếu nào cũng ghi ngay": lập xong là trừ kho, giống phiếu điều chuyển, không qua quản lý kho. Đây là chính sách tự động đã duyệt cho đường ghi sổ này (H10.5): Nợ 6328, Có tài khoản kho.
+- Đổi lại giám đốc nhận bảng hàng huỷ mỗi tuần, nằm trong Bản tin tiền tuần sáng thứ Hai, không thêm tin riêng. Số lấy từ `tai_chinh.dong_huy`, cùng nguồn với tỉ lệ bánh huỷ của tháng.
+- Phiếu nháp lập trước đó vẫn ghi qua `ghi_so_xuat_huy`: món đã kiểm kê sau lúc lập thì không trừ lần nữa.

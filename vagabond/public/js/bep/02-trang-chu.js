@@ -1171,7 +1171,7 @@ function vgbCss() {
     '.vfs.thieu,.vfi.thieu{border-color:#fda29b;background:#fffbfa}' +
     /* O tai anh: giau input that di, ve mot vung bam de nhin ra la cho tai
        anh. Input that van nam do va van bam duoc, chi la trong suot. */
-    '.vfa{position:relative;border:1.5px dashed #d0d5dd;border-radius:11px;background:#fcfcfd;' +
+    '.vfa{display:block;position:relative;border:1.5px dashed #d0d5dd;border-radius:11px;background:#fcfcfd;' +
     'padding:16px 13px;text-align:center;cursor:pointer}' +
     '.vfa.thieu{border-color:#fda29b;background:#fffbfa}' +
     '.vfa.xong{border-style:solid;border-color:#a6f4c5;background:#f6fef9}' +

@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1192
+- Xuất huỷ hàng hỏng, hết hạn
+- Ghi sổ hoặc bỏ phiếu xuất đang chờ
+Mới: Phiếu xuất huỷ lưu xong là trừ kho ngay, không còn chờ quản lý kho ghi sổ. | Xuất huỷ hàng hỏng, hết hạn
+Mới: Bản tin tiền sáng thứ Hai của Ban giám đốc có thêm bảng hàng huỷ trong tuần: theo kho, lý do, món nhiều tiền nhất. | Xuất huỷ hàng hỏng, hết hạn
+Việc Bếp / Kho: Kiểm lại kho và số lượng rồi mới bấm Lưu phiếu, trừ kho ngay. Lập nhầm thì báo quản lý kho huỷ phiếu. | Xuất huỷ hàng hỏng, hết hạn
+
 ## v1191
 - Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
 Mới: Phiếu trả trước nhà cung cấp đính được uỷ nhiệm chi trước khi giám đốc duyệt, như các khoản thanh toán khác. | Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
