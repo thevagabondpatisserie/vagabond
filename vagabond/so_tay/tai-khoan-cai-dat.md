@@ -1439,10 +1439,10 @@ Từ khoá: zalo giám đốc, tin zalo chờ trả lời, soạn sẵn câu tr�
 |---|---|---|
 | Giám đốc, chủ số Zalo | Hôm nay của giám đốc (/hom-nay-giam-doc), phần Tin Zalo chờ trả lời | [[Nối Zalo]], [[Gửi]], [[Không trả lời]] |
 
-Hệ thống đọc Zalo của giám đốc qua Pancake mỗi phút, chọn tin đang chờ giám đốc và soạn sẵn câu trả lời. Không câu nào tự gửi đi. Máy tính không cần mở. Tin ở đây không vào Madeleine.
+Hệ thống đọc Zalo của giám đốc qua Pancake mỗi phút, chọn tin đang chờ giám đốc và soạn sẵn câu trả lời. Không câu nào tự gửi. Tin ở đây không vào Madeleine.
 
 **Nối lần đầu**
-1. Trên Pancake, nối Zalo của giám đốc và chỉ để tài khoản của giám đốc xem được trang đó.
+1. Trên Pancake, nối Zalo, chỉ để giám đốc xem được trang đó.
 2. Ở Pancake, vào Cài đặt trang, Công cụ, tạo mã ở ô Public API access token.
 3. Mở Hôm nay của giám đốc, bấm [[Nối Zalo]], dán Mã trang (pzl_ và dãy số) và Mã truy cập trang, bấm [[Lưu và bật]].
 
@@ -1459,8 +1459,8 @@ Hệ thống đọc Zalo của giám đốc qua Pancake mỗi phút, chọn tin 
 | Chưa rõ đã gửi | Mất phản hồi lúc gửi. Mở Zalo kiểm lại rồi trả lời trên đó |
 
 **Lưu ý**
-- Chỉ chủ số Zalo thấy phần này. Quản trị hệ thống và giám đốc khác không thấy.
-- Nội dung tin có gửi cho AI để soạn. Cuộc riêng tư thì mở cuộc đó, bấm [[Không đọc cuộc này nữa]]: hệ thống xoá nội dung và thôi đọc. Mở lại ở [[Cài đặt]].
+- Chỉ chủ số Zalo thấy phần này.
+- Nội dung tin có gửi cho AI để soạn. Cuộc riêng tư thì bấm [[Không đọc cuộc này nữa]]. Mở lại ở [[Cài đặt]].
 - Chỉ gửi được chữ. Ảnh, tệp và nhắc tên trong nhóm thì gửi trên Zalo.
 - Tin tới trước lúc bật không hiện.
 

@@ -34,9 +34,10 @@ Xếp cuộc chat theo tin mới nhất chưa được giám đốc trả lời,
 - de_biet: chào hỏi, cảm ơn, đã nhận, quảng cáo, tin trao đổi giữa những người khác trong nhóm, không ai chờ giám đốc.
 Trong nhóm chat, chỉ xếp quyet hay tra_loi khi tin nhắm tới giám đốc hoặc cần giám đốc quyết. Phân vân thì xếp mức cao hơn."""
 
-LUAT_SOAN = LUAT_CHUNG + """
+LUAT_SOAN_ZALO = LUAT_CHUNG + """
 Soạn MỘT câu trả lời để giám đốc xem rồi tự bấm gửi. Chỉ trả về câu đó, không giải thích, không ngoặc kép bao quanh.
 - Tiếng Việt tự nhiên như nhắn Zalo, ngắn, đúng cách xưng hô giám đốc đang dùng trong cuộc chat. Chưa rõ thì xưng "anh", gọi "em".
+- Người mà giám đốc gọi là chị: xưng "em", chỉ gọi "chị". Không thêm chữ "ạ" khi giám đốc không dùng chữ đó trong cuộc chat.
 - Không nêu tên người nhận. Không dùng gạch ngang dài.
 - Chỉ dùng điều có trong cuộc chat. Không bịa số liệu, ngày giờ, tiến độ.
 - KHÔNG tự hứa, tự duyệt, tự từ chối, tự cho số tiền, lương, giá, ngày. Cần quyết thì soạn câu ghi nhận và hẹn giám đốc xem lại,

@@ -267,7 +267,7 @@ def _soan(c):
 		d = _mo(x.kin, c.chu)
 		nd = T.loi_nguoi(d.get("ten"), x.la_nhom, d.get("tin") or [])
 		chon = T.doc_chon(_ai(mo_hinh_ai.MO_HINH_DOC_ANH, T.LUAT_CHON, nd, 300))
-		soan = T.doc_soan(_ai(mo_hinh_ai.MO_HINH_MAC_DINH, T.LUAT_SOAN, nd, 600)) if chon and chon["muc"] != T.DE_BIET else ""
+		soan = T.doc_soan(_ai(mo_hinh_ai.MO_HINH_MAC_DINH, T.LUAT_SOAN_ZALO, nd, 600)) if chon and chon["muc"] != T.DE_BIET else ""
 		# Gọi mô hình mất chừng chục giây: đọc lại dưới khoá, có tin mới hay đã xử lý thì bỏ bản vừa soạn.
 		nay = _khoa_dong(x.name, c.chu)
 		if not nay or nay.trang_thai != T.CHO_SOAN or nay.tin_cuoi != x.tin_cuoi or cint(nay.khong_doc):
