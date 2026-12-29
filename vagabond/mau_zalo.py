@@ -695,7 +695,8 @@ def _hinh(url):
 	if not ten:
 		frappe.throw("Không thấy hình đầu tin trên hệ thống. Bấm Đổi hình, chọn lại ảnh rồi gửi.")
 	try:
-		b = cat_hinh(frappe.get_doc("File", ten).get_content())
+		# encodings=[]: Frappe tự đổi ảnh nhỏ thành chữ nếu giải mã được, Pillow cần byte gốc.
+		b = cat_hinh(frappe.get_doc("File", ten).get_content(encodings=[]))
 	except Exception:
 		frappe.throw("Không đọc được hình đầu tin. Bấm Đổi hình, chọn ảnh PNG, JPG hoặc WebP khác rồi gửi.")
 	j = _goi("POST", "/upload/image", tep=("hinh-dau-tin.jpg", b, "image/jpeg"))
