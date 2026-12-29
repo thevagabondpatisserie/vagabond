@@ -178,6 +178,12 @@ def _viec():
 			patch.object(lc, "_unc_cua", lambda h, l=None: [1] if h in co else []):
 		la("chỉ lô thiếu", [(x["ma"], x["thieu"], x["so_dong"], x["ngay"]) for x in lc.viec_thieu_unc()], [("LC-260101-001", 2, 3, "2026-01-02")])
 		v = vc._viec_lo_thieu_unc()[0]
+	hoi, tim = [], []
+	with patch.object(fr, "get_all", lambda dt, filters=None, **k: (hoi.append(filters), [x for x in los if x.name in filters["name"][1]])[1] if dt == lc.DT else dong(filters["parent"])), \
+			patch.object(fr.db, "sql", lambda cau, ts, **k: (tim.append((cau.count("%s"), ts[1:])), bt)[1]), patch.object(lc, "_unc_cua", lambda h, l=None: [1] if h in co else []):
+		la("hỏi một lô", [x["ma"] for x in lc.viec_thieu_unc(["LC-260101-001"])], ["LC-260101-001"])
+		la("hỏi rỗng thì không đọc gì", (lc.viec_thieu_unc([]), len(hoi)), ([], 1))
+	la("sao kê chỉ tìm theo mã lô đó", tim, [(3, ("%LC%260101%001%",) * 2)])
 	la("dòng việc", (v["loai"], v["lo_chi"], v["ma"], v["phu"]), ("ho_so_tt", 1, "LC-260101-001", "Thiếu 2/3 tờ UNC, tải tệp zip từ BIZ MBBank"))
 	for vai, mong in ((vc.VAI_KE_TOAN, 1), (vc.VAI_THU_MUA, 0), (vc.VAI_GIAM_DOC - vc.VAI_KE_TOAN, 0)):
 		with patch.object(fr, "get_all", lambda *a, **k: []), patch.object(vc, "_viec_tra_truoc", lambda v: []), patch.object(vc, "_viec_lo_thieu_unc", lambda: [1]):

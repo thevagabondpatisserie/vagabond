@@ -3179,16 +3179,24 @@ def nap_tep_mb(tep=None):
 		"loi": [] if "hong" in m else m["nap"]["loi"] + m["nap"]["unc_bo"]} for k, m in kq.items()], "bo": bo, "khong_doc": la}
 
 
-def viec_thieu_unc():
+def viec_thieu_unc(ds_lo=None):
 	"""Các lô đã xuất tệp, tiền đã ra mà còn thiếu UNC, cho Việc cần làm của Kế toán.
-	Đủ UNC thì dòng tự mất. Trả [{ma, thieu, so_dong, tien, ngay}]."""
-	los = frappe.get_all(DT, filters={"trang_thai": TT_DA_XUAT}, fields=["name", "creation", "tong", "ket_qua_mb"], limit_page_length=0)
+	Đủ UNC thì dòng tự mất. Trả [{ma, thieu, so_dong, tien, ngay}].
+
+	ds_lo: chỉ đọc các lô này và sao kê mang mã của chúng; None là mọi lô."""
+	loc = {"trang_thai": TT_DA_XUAT}
+	if ds_lo is not None:
+		loc["name"] = ["in", list(ds_lo)]
+	los = [] if ds_lo is not None and not ds_lo else frappe.get_all(DT, filters=loc, fields=["name", "creation", "tong", "ket_qua_mb"], limit_page_length=0)
 	if not los:
 		return []
 	gop = {}
+	# Ngân hàng có thể bỏ dấu gạch trong mã lô nên mẫu tìm chừa chỗ đó; ma_lo_trong lọc đúng mã.
+	mau = ["%LC%"] if ds_lo is None else ["%" + x.name.replace("-", "%") + "%" for x in los]
+	dk = " or ".join(["description like %s or reference_number like %s"] * len(mau))
 	for h in frappe.db.sql("""select name, description, reference_number, withdrawal, date from `tabBank Transaction`
 			where docstatus = 1 and withdrawal > 0 and ifnull(deposit, 0) = 0 and date >= %s
-			and (description like %s or reference_number like %s)""", (getdate(min(x.creation for x in los)), "%LC%", "%LC%"), as_dict=True):
+			and (""" + dk + ")", tuple([getdate(min(x.creation for x in los))] + [m for m in mau for _i in (0, 1)]), as_dict=True):
 		for ma in ma_lo_trong(h.get("description")) | ma_lo_trong(h.get("reference_number")):
 			gop.setdefault(ma, []).append({"so_lenh": so_lenh_trong(h.get("description")), "ngay": str(h.get("date") or "")})
 	ra = []
