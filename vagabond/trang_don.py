@@ -183,7 +183,7 @@ def _noi_nhan(p):
 
 def xem(ma):
 	"""Dữ liệu trang của một đơn chat, None khi mã không ra đơn chat nào (thanh_toan.xem đi đường cũ)."""
-	from vagabond import cua_don, diem_don, hop_thu_don, thanh_toan
+	from vagabond import cua_don, diem_don, hop_thu_don, qua_qr, thanh_toan
 
 	d = tim(str(ma or "")[:64])
 	if not d:
@@ -215,5 +215,6 @@ def xem(ma):
 	ra.update(hanh=hanh, ten_khach=(yc or {}).get("ten_khach") or p.get("ten") or "",
 		tinh_trang="Da thanh toan" if hanh["man"] == "hanh" else "Cho thanh toan")
 	ra["diem"] = None if huy else diem_don.cho_trang(d, da_tra, hanh["het_han"])
+	ra["qua_qr"] = qua_qr.cho_khach(d.ma_don) if da_tra and not huy else None
 	ra["don"] = dict(thanh_toan.them_qua(thanh_toan.mon_cua(p), d.ma_don), noi_nhan=_noi_nhan(p), khung_gio=G.khung_gio(p.get("khung_gio")).replace("khung giờ ", ""))
 	return ra

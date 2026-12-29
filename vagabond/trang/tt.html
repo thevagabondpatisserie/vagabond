@@ -247,7 +247,7 @@
         '<div class="xe">' + (t.dau ? '<u>' + esc(t.dau) + '</u>' : '') + '<div>' + esc(t.ten) + (t.phu ? '<span>' + esc(t.phu) + '</span>' : '') + '</div></div>' +
         (/^https:\/\//.test(t.link || '') ? '<a class="nut chinh" href="' + esc(t.link) + '" target="_blank" rel="noopener">' + esc(t.nut) + '</a>' : '') + '</div>';
     });
-    h += theDiem(d);
+    h += theDiem(d) + theQua(d);
     if (Number(k.con_tra)) h += '<button class="nut chinh" id="ttTra">Thanh toán ' + vnd(d.so_tien) + '</button>';
     h += '<div class="the"><div class="tieu">Thông tin đơn hàng</div>' + mon.map(dongMon).join('') +
       '<div class="tong"><div>Tổng tiền' + (k.da_tra ? '<span class="da-tra">Đã thanh toán</span>' : '') + '</div><b>' + vnd(k.tong) + '</b></div></div>' +
@@ -291,6 +291,13 @@
     return khung('Điểm thành viên', co ? 'Đã dùng ' + soDiem(x.diem) + ' điểm cho đơn này.' : 'Quý khách có ' + soDiem(x.so_du) + ' điểm.',
       '<button type="button" role="switch" class="tv-cong-tac" id="ttDiem" aria-checked="' + co + '"><span class="tv-ct-chu"><b>Dùng ' + soDiem(x.diem) + ' điểm cho đơn này</b>' +
       '<small>Giảm giá ' + vnd(x.tien) + '.<br>Dùng tối đa một nửa tiền bánh.</small></span><span class="ct" aria-hidden="true"><i></i></span></button>');
+  }
+  /* v1218 Le Petit Cadeau: đơn đã trả đủ có phần quà chờ người nhận. Người nhận bánh cũng mở được link này. */
+  function theQua(d) {
+    var q = d.qua_qr;
+    if (!q || !/^https:\/\//.test(q.link || '')) return '';
+    return '<div class="tv-the" role="group" aria-label="Quà của Quý khách"><div class="tv-dau"><span class="tv-dia" aria-hidden="true">★</span><div><b class="tv-tieu">Quà của Quý khách</b><small class="tv-phu">' +
+      esc(q.qua) + '<br>Nhận quà đến hết ' + esc(q.han) + '</small></div></div><a class="tv-nut" href="' + esc(q.link) + '">Nhận quà</a></div>';
   }
   function goiDiem(ham, than) { return goi('vagabond.diem_don.' + ham, Object.assign({ m: ma }, than)).then(function (j) { return j.message || {}; }).catch(function () { return {}; }); }
   function goi(ham, than) {

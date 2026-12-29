@@ -10828,5 +10828,110 @@
     "ten": "The Vagabond đã xác nhận đơn. Quý khách vui lòng thanh toán để hoàn tất đơn hàng.",
     "nhom": "bien_nhan",
     "mac_dinh": "The Vagabond đã xác nhận đơn. Quý khách vui lòng thanh toán để hoàn tất đơn hàng."
+  },
+  "bn1218_qua": {
+    "ten": "QUÀ CỦA QUÝ KHÁCH",
+    "nhom": "bien_nhan",
+    "mac_dinh": "QUÀ CỦA QUÝ KHÁCH"
+  },
+  "bn1218_han": {
+    "ten": "Nhận quà đến hết ",
+    "nhom": "bien_nhan",
+    "mac_dinh": "Nhận quà đến hết "
+  },
+  "bn1218_nhan": {
+    "ten": "Nhận quà",
+    "nhom": "bien_nhan",
+    "mac_dinh": "Nhận quà"
+  },
+  "tv1218_qua_khong_thay": {
+    "ten": "Không tìm thấy phần quà này. Quý khách vui lòng quét lại mã trên hoá đơn.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Không tìm thấy phần quà này. Quý khách vui lòng quét lại mã trên hoá đơn."
+  },
+  "tv1218_qua_het_han": {
+    "ten": "Phần quà này đã hết hạn.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Phần quà này đã hết hạn."
+  },
+  "tv1218_qua_thu_hoi": {
+    "ten": "Đơn hàng kèm phần quà này đã huỷ nên quà không còn hiệu lực.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Đơn hàng kèm phần quà này đã huỷ nên quà không còn hiệu lực."
+  },
+  "tv1218_qua_nguoi_khac": {
+    "ten": "Phần quà này đã có người nhận.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Phần quà này đã có người nhận."
+  },
+  "tv1218_qua_nhan_vien": {
+    "ten": "Số điện thoại của nhân viên The Vagabond không nhận quà này.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Số điện thoại của nhân viên The Vagabond không nhận quà này."
+  },
+  "tv1218_qua_het_luot": {
+    "ten": "Quý khách đã nhận đủ số quà của chương trình này.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Quý khách đã nhận đủ số quà của chương trình này."
+  },
+  "tv1218_qua_da_dung": {
+    "ten": "Phần quà này đã được dùng.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Phần quà này đã được dùng."
+  },
+  "tv1218_doi_chieu": {
+    "ten": "Số điện thoại này đang nằm ở nhiều hồ sơ. The Vagabond cần kiểm tra lại trước khi trao quà.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Số điện thoại này đang nằm ở nhiều hồ sơ. The Vagabond cần kiểm tra lại trước khi trao quà."
+  },
+  "tv1218_da_chon": {
+    "ten": "Đã chọn. Trong 24 giờ tới, món quà tự có trong đơn đặt trên web hoặc hoá đơn tại cửa hàng của Quý khách.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Đã chọn. Trong 24 giờ tới, món quà tự có trong đơn đặt trên web hoặc hoá đơn tại cửa hàng của Quý khách."
+  },
+  "tv1218_dat_banh": {
+    "ten": "Đặt bánh",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Đặt bánh"
+  },
+  "tv1218_de_sau": {
+    "ten": "Để dùng sau",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Để dùng sau"
+  },
+  "tv1218_dung": {
+    "ten": "Dùng cho đơn kế tiếp",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Dùng cho đơn kế tiếp"
+  },
+  "tv1218_loi_chon": {
+    "ten": "Chưa chọn được phần quà. Quý khách vui lòng thử lại.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Chưa chọn được phần quà. Quý khách vui lòng thử lại."
+  },
+  "tv1218_loi_nhan": {
+    "ten": "Chưa nhận được quà. Quý khách vui lòng tải lại trang.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Chưa nhận được quà. Quý khách vui lòng tải lại trang."
+  },
+  "tv1218_qua_cu": {
+    "ten": "Quà {qua} đã nằm trong Ví của Quý khách, dùng đến hết {han}.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Quà {qua} đã nằm trong Ví của Quý khách, dùng đến hết {han}."
+  },
+  "tv1218_qua_moi": {
+    "ten": "Quý khách đã nhận quà {qua}, dùng đến hết {han}.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Quý khách đã nhận quà {qua}, dùng đến hết {han}."
+  },
+  "tv1218_moi_da_nhan": {
+    "ten": "Quà {qua} đã được nhận. Đăng nhập đúng số điện thoại đã nhận để xem lại trong Ví.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Quà {qua} đã được nhận. Đăng nhập đúng số điện thoại đã nhận để xem lại trong Ví."
+  },
+  "tv1218_moi_mo": {
+    "ten": "Quà của Quý khách: {qua}. Đăng nhập bằng số điện thoại để nhận, đến hết {han}.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Quà của Quý khách: {qua}. Đăng nhập bằng số điện thoại để nhận, đến hết {han}."
   }
 }

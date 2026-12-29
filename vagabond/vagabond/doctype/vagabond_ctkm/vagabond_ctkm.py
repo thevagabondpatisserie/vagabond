@@ -136,6 +136,26 @@ class VagabondCTKM(Document):
 			if self.vi_dip == "Moi luc" and cint(self.get("vi_han_ngay")) <= 0:
 				self.vi_han_ngay = 30
 
+		# --- qua tren ma QR (v1218) ---
+		from vagabond import qua_qr_thuan
+
+		if not self.get("qr_che_do"):
+			self.qr_che_do = "Tat"
+		if qua_qr_thuan.dang_mo(self):
+			for d in uu_dai:
+				d.kieu_giam = "Tang mien phi"
+			if cint(self.get("qr_quet_ngay")) <= 0:
+				self.qr_quet_ngay = 30
+			if cint(self.get("vi_han_ngay")) <= 0:
+				self.vi_han_ngay = 30
+			loi = qua_qr_thuan.loi_khai(self.as_dict())
+			if loi and cint(self.bat):
+				frappe.throw(loi)
+			# Chỉ tính đơn đặt từ lúc bật: bật hôm nay không phát quà cho đơn cũ.
+			cu = self.get_doc_before_save()
+			if not self.get("qr_tu_luc") or not cu or cu.get("qr_che_do") != self.qr_che_do or not cint(cu.get("bat")):
+				self.qr_tu_luc = frappe.utils.now_datetime()
+
 		# --- thoi gian ---
 		if self.tu_ngay and self.den_ngay and str(self.den_ngay) < str(self.tu_ngay):
 			frappe.throw("Ngày kết thúc đang sớm hơn ngày bắt đầu.")

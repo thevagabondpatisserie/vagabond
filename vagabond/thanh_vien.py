@@ -323,14 +323,16 @@ def _mo_ta_ma(km_cache, ctkm):
 
 	if ctkm not in km_cache:
 		km_cache[ctkm] = frappe.db.get_value("Vagabond CTKM", ctkm,
-			["name", "ten", "kieu_giam", "gia_tri", "hd_toi_thieu"], as_dict=True) or {}
+			["name", "ten", "cach_thuc", "can_otp", "kieu_giam", "gia_tri", "hd_toi_thieu"], as_dict=True) or {}
 	return mo_ta_uu_dai(km_cache[ctkm])
 
 
 def _vi(khach, hom_nay):
 	from vagabond.zalo_kich_ban import ngay_vn
 
-	cot = ["ma", "ctkm", "ten_ctkm", "trang_thai", "han_dung", "ngay_dung"]
+	from vagabond import qua_qr
+
+	cot = ["ma", "ctkm", "ten_ctkm", "trang_thai", "han_dung", "ngay_dung", "chon_dung"]
 	# Mã CHƯA DÙNG lấy riêng, không cắt theo 20 mã mới nhất: khách nhiều mã
 	# đã dùng hay đã huỷ (tin Zalo thử lại phát rồi huỷ) không được đẩy mã còn
 	# hạn ra khỏi ví (Codex PR #517 vòng 11). Chỉ phần lịch sử bị giới hạn.
@@ -345,6 +347,9 @@ def _vi(khach, hom_nay):
 		ra.append({"ma": v.ma, "ten": v.ten_ctkm or "", "uu_dai": ten_ud, "dieu_kien": dk,
 			"han": ngay_vn(v.han_dung) if v.han_dung else "", "trang_thai": trang_thai_voucher(v, hom_nay),
 			"ngay_dung": ngay_vn(v.ngay_dung) if v.ngay_dung else ""})
+		# v1218: quà là món thì khách tự chọn dùng cho đơn kế tiếp, hệ thống tự đưa món vào đơn.
+		if qua_qr.chon_duoc(km.get(v.ctkm)):
+			ra[-1].update(mon=qua_qr.anh_ten_mon(v.ctkm), chon=1 if qua_qr.con_chon(v.chon_dung) else 0)
 	# Dùng được lên đầu, rồi sắp mở/đã dùng.
 	thu_tu = {"dung_duoc": 0, "da_dung": 1, "het_han": 2, "da_huy": 3}
 	ra.sort(key=lambda x: thu_tu.get(x["trang_thai"], 9))

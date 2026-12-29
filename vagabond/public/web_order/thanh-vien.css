@@ -104,6 +104,10 @@
 .ve-chan{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
 .ve-chan code{font:15px var(--qualy);letter-spacing:.2em}
 .ve.mo{opacity:.45}
+.ve-anh{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.ve-mon{font:16px/1.4 var(--qualy);margin-bottom:4px}
+.ve-dung{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px}
+.ve-dung p{flex-basis:100%}
 .chip-tt{font:13px var(--qualy);letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);padding:4px 8px}
 .chip-tt.xanh{border-color:var(--cyan-dim);color:var(--cyan-bright)}.chip-tt.xam{color:var(--fog)}
 .diem-ve{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}

@@ -1001,6 +1001,8 @@ def tao_don(don=None):
 	if cua_don.bat():
 		# v1161: chương trình tặng kèm chọn kênh Website đọc dấu này. Pancake không nhận ô lạ nên chỉ gửi vào sổ đơn ERP.
 		body["tu_web"] = 1
+		if diem_web.phien_dung_so(dien_thoai):
+			body["khach_phien"] = 1
 	nguon = str(c.pancake_order_source_id or "").strip()
 	if nguon:
 		try:

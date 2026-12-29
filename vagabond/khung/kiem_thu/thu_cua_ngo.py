@@ -244,6 +244,7 @@ CUA_NGO = {
 	"mau_zalo.py": ["doc_ban", "ds", "xem", "gui_thu", "mo_ban", "luu_ban", "xoa_ban", "hoi_lai", "gui_duyet"],
 	# v621: trang thành viên. Mọi hàm mở cho khách vãng lai, tự xác thực bằng
 	# cookie phiên OTP; luu_ho_so, doi_anh, nhan_qua chỉ sửa hồ sơ của số đã xác thực.
+	"qua_qr.py": ["xem", "nhan", "chon", "qua_cho_quay", "so_lieu"],
 	"thanh_vien.py": ["san_sang", "gui_ma", "xac_thuc", "thoat", "toi", "don_them", "the_le", "luu_ho_so", "doi_anh", "nhan_qua", "cap_vi_tv"],
 	# v614 phân hệ Khách hàng (CRM), 58-crm.js.
 	"quyen_hieu_luc.py": ["xem_truoc", "ap_dung", "quay_lai", "tat", "trang_thai", "lich_su"],
