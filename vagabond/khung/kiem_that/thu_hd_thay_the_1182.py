@@ -63,6 +63,11 @@ def _nhap():
 	if not x:
 		return
 	g, t, goc, moi = x
+	# Tờ gốc nằm ngoài danh sách được xét thì không bị đọc sang mà đổi trạng thái (Codex #1193).
+	for ds in ((t,), ()):
+		la("ngoài danh sách thì không xử", _quet(*ds), ({"huy": [], "bao": []}, []))
+		la("tờ gốc ngoài danh sách còn nguyên", (frappe.db.get_value("MInvoice Invoice", g.name, "trang_thai"),
+			frappe.db.get_value(PI, goc.name, "vgb_huy") or 0), ("Gốc", 0))
 	kq, tin = _quet(g, t)
 	la("huỷ đúng tờ gốc", kq, {"huy": [goc.name], "bao": []})
 	la("không báo ai", tin, [])

@@ -286,3 +286,25 @@ def _doc_dung_nguoi_ban():
 	doc.clear()
 	he.chay(tt.thong_tin, "HD-100")
 	la("tờ không có mã số thuế thì không quét cả bảng", doc, [])
+
+
+@ca("v1182 lượt quét có danh sách mã thì tờ gốc ngoài danh sách cũng không bị đổi (Codex #1193)")
+def _gioi_han_to_goc():
+	he = _He(*_du_lieu())
+	truoc = deepcopy(he.bang)
+	doc, that = [], he.get_all
+
+	def ghi(dt, filters=None, **k):
+		ra = that(dt, filters=filters, **k)
+		doc.extend(x["name"] for x in ra if dt == hdc.DT_HD)
+		return ra
+	he.fr.get_all = ghi
+	for ma, mong in ((["T"], {"T"}), ([], set())):
+		doc.clear()
+		la("quet(%s) không xử gì" % ma, he.chay(tt.quet, ma), {"huy": [], "bao": []})
+		la("quet(%s) chỉ đọc trong danh sách" % ma, set(doc), mong)
+		la("quet(%s) không ghi gì" % ma, (he.ghi, he.bang == truoc), (0, True))
+	la("đưa cả hai thì xử như thường", he.chay(tt.quet, ["G", "T"]), {"huy": ["HD-100"], "bao": []})
+	lan_dau, lan_ghi = deepcopy(he.bang), he.ghi
+	la("chạy lại không làm gì thêm", he.chay(tt.quet, ["G", "T"]), {"huy": [], "bao": []})
+	la("chạy lại không ghi thêm", (he.ghi, he.bang == lan_dau, he.tin), (lan_ghi, True, []))

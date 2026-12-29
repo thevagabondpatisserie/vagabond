@@ -86,14 +86,17 @@ def _frappe():
 	return frappe
 
 
-def _tim_goc(to):
+def _tim_goc(to, ma=None):
+	"""Tờ bị `to` thay. `ma`: chỉ tìm trong các mã này (lượt quét có phạm vi, Codex #1193)."""
 	frappe = _frappe()
 	goc = _dc.doc_hd_goc(to.get("hd_goc"))
 	mst = _dc.mst_goc(to.get("mst_doi_tac"))
 	if not goc or not mst:
 		return None
-	return chon_to_goc(to, frappe.get_all(DT_HD, filters={"loai": "Đầu vào", "mst_doi_tac": ["like", mst + "%"],
-		"so_hd": ["like", "%" + str(goc["so"])]},
+	loc = {"loai": "Đầu vào", "mst_doi_tac": ["like", mst + "%"], "so_hd": ["like", "%" + str(goc["so"])]}
+	if ma is not None:
+		loc["name"] = ["in", list(ma) or [""]]
+	return chon_to_goc(to, frappe.get_all(DT_HD, filters=loc,
 		fields=["name", "so_hd", "ky_hieu", "trang_thai", "mst_doi_tac"], limit_page_length=0))
 
 
@@ -118,7 +121,7 @@ def _danh_dau_to_goc(ma=None):
 	from vagabond.minvoice_chung_tu import TT_KHOI_DUNG
 
 	frappe = _frappe()
-	cap = [(goc, ten_to(to)) for to in _to_thay_the(ma) for goc in [_tim_goc(to)] if goc]
+	cap = [(goc, ten_to(to)) for to in _to_thay_the(ma) for goc in [_tim_goc(to, ma)] if goc]
 	for goc, _ten in cap:
 		if str(goc.get("trang_thai") or "").strip() not in TT_KHOI_DUNG:
 			frappe.db.set_value(DT_HD, goc["name"], "trang_thai", TT_BI_THAY)
