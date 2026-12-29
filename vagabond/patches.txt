@@ -981,3 +981,5 @@ vagabond.patches.dong_bo_cau_truc #v1205
 vagabond.patches.dong_bo_cau_truc #v1206
 vagabond.patches.dong_bo_cau_truc #v1207
 vagabond.patches.dong_bo_cau_truc #v1208
+vagabond.patches.v1196_link_gon
+vagabond.patches.dong_bo_cau_truc #v1209

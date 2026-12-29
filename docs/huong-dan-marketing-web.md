@@ -1,6 +1,6 @@
 # Hướng dẫn marketing và Sales: trang đặt bánh (#367)
 
-Trang đặt bánh: https://order.thevagabondpatisserie.com/banh
+Trang đặt bánh: https://thevagabondpatisserie.com
 Bảng biên tập: https://order.thevagabondpatisserie.com/bien-tap-web
 
 ## Vào bảng biên tập

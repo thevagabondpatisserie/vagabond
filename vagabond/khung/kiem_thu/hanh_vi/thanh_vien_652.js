@@ -57,7 +57,7 @@ function toi(them) {
     dung('50% đúng câu chuẩn', u.indexOf('Áp dụng thanh toán tối đa 50% giá trị đơn hàng') >= 0);
     dung('hạn 12 tháng, nhắc 30 ngày', u.indexOf('12 tháng riêng.') >= 0 && u.indexOf('Zalo nhắc trước 30 ngày.') >= 0);
     dung('dòng điểm sắp hết hạn', !K.an(t.tim('diem-het')) && chu(t.tim('diem-het')).indexOf('200 điểm hết hạn ngày 21/11/2026') === 0);
-    bang('nút dùng điểm dẫn tới trang đặt bánh', t.tim('nut-dung-diem').getAttribute('href'), '/banh');
+    bang('nút dùng điểm dẫn tới trang đặt bánh', t.tim('nut-dung-diem').getAttribute('href'), '/');
   });
 
   await ca('không có điểm sắp hết hạn thì ẩn dòng; máy chủ chưa có thể lệ thì ẩn thẻ hạng', async function () {
@@ -88,7 +88,7 @@ function toi(them) {
     nut[0].onclick();
     var gio = JSON.parse(kho['vgb-gio-v1']).gio.map(function (x) { return [x.id, x.qty, x.nguon]; });
     bang('giỏ cộng dồn', gio, [['BKMN00011', 3, 'order'], ['BAWC00139', 1, 'order']]);
-    bang('chuyển trang', t.g.location.href, '/banh');
+    bang('chuyển trang', t.g.location.href, '/');
   });
 
   console.log('Bo ca kiem HANH VI v652 (the le, diem sap het han, mua lai)');

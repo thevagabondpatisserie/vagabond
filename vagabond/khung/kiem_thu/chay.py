@@ -440,6 +440,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_diem_ban_689,
 	# v692 bỏ "/banh#" trong mọi link trang đặt bánh: đường sạch /tuyen-dung, /dat-truoc...
 	thu_duong_sach_692,
+	thu_link_gon_1196,
 	thu_dia_nia_theo_co_692,
 	# v757 lịch tháng chọn ngày nhận ở Thông tin đơn hàng, mũi tên ở tab Đặt bánh trước.
 	thu_lich_thang_757,

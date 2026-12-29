@@ -704,3 +704,7 @@
 - Mọi loại đơn nhân sự (bổ sung công, xác nhận lượt chấm, xin nghỉ, thiết bị mới...) phải báo cho trưởng bộ phận và được duyệt hoặc từ chối trong 24 giờ kể từ lúc lập đơn. Nhắc liên tục tới khi xử lý xong, không để tồn tới cuối tháng. Một nguồn `nhac_duyet_ns.py`.
 - Tiêu đề, tên dòng trên màn không bao giờ là mã nội bộ không dấu.
 - Ghim app ra màn hình chính không phải là đổi thiết bị. Không tự duyệt thiết bị chỉ vì giống loại máy.
+## Địa chỉ trang khách gọn, không còn /banh, /banh# (anh Việt 24/11 và nhắc lại 29/12/2026, v1196)
+- Nguyên văn: "Routing mấy này xấu thế nhỉ sao lại banh# mà bỏ luôn mấy cái /banh /banh# hết đi. Routing phải đẹp đẽ gọn gàng".
+- Trang đặt bánh ở thẳng thevagabondpatisserie.com, mỗi màn một địa chỉ chữ có nghĩa (/in-store, /dat-truoc, /in-season). Link cũ do `ten_mien.chuyen_ten_mien` chuyển 301; chữ người gõ do `link_gon.py` đổi.
+- /banh/<tên bánh>, /banh-si, /banh-co-san-hom-nay giữ nguyên vì là chữ có nghĩa. Ca chốt `thu_link_gon_1196` quét mọi trang khách.

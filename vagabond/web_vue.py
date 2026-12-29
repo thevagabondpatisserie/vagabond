@@ -46,7 +46,7 @@ def chinh_sach_vue(ds, duong=None):
 
     v603: trang Vue đang phát ở đường công khai (biên nhận /banh/xong khi đã
     tráo) thì trỏ thẳng ba trang chính sách công khai, không lọt về /web_moi."""
-    tien_to = '' if duong is not None and trang_chu_dat_banh(duong) == '/banh' else '/web_moi'
+    tien_to = '' if duong is not None and trang_chu_dat_banh(duong) == '/' else '/web_moi'
     return [dict(c, duong=tien_to + c['duong']) for c in ds or []
             if re.fullmatch(r'/[a-z-]+', str(c.get('duong') or ''))]
 
@@ -328,6 +328,6 @@ def dung_ban_vue(duong, bat, tham_so=None):
 
 def trang_chu_dat_banh(duong):
     """THUẦN: nút "Về trang đặt bánh" của biên nhận, chính sách Vue: đã tráo (đang
-    phát ở /banh/...) thì về /banh, còn lại (đường thử /web_moi/...) về /web_moi/banh."""
+    phát ở /banh/...) thì về "/" (v1196 bỏ /banh), còn lại (đường thử /web_moi/...) về /web_moi/banh."""
     d = str(duong or "")
-    return "/banh" if d == "/banh" or d.startswith("/banh/") else "/web_moi/banh"
+    return "/" if d == "/banh" or d.startswith("/banh/") else "/web_moi/banh"

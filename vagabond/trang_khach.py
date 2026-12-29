@@ -142,7 +142,7 @@ def bien_nhan_html(tt, lien_he):
 		'</dl>',
 		khoi_thanh_toan_html(tt.get("tt")),
 		('<p class="bn-luu-y">%s</p>' % _chu("bien_nhan_tt_ho_tro", "Cần hỗ trợ thanh toán? Quý khách nhắn hoặc gọi The Vagabond:")) if nut else "",
-		'<div class="bn-nut">%s<a class="nut chinh" href="/banh"><span data-vgb-chu="bien_nhan_3f197d985">Đặt thêm bánh</span></a></div>' % "".join(nut),
+		'<div class="bn-nut">%s<a class="nut chinh" href="/"><span data-vgb-chu="bien_nhan_3f197d985">Đặt thêm bánh</span></a></div>' % "".join(nut),
 		'</div></main>',
 	])
 

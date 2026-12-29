@@ -240,7 +240,7 @@ def _dang():
 			("accounts/1/locations/2/localPosts/9", "https://local.google.com/p/9"))
 		pt, url, tok, than, cb = goi[-1]
 		la("đúng đường localPosts của hồ sơ", (pt, url, tok, cb), ("POST", m.GG_BAI + "/accounts/1/locations/2/localPosts", "TOK", True))
-		la("nút Đặt hàng mở trang đặt bánh", than["callToAction"], {"actionType": "ORDER", "url": "https://thevagabondpatisserie.com/banh"})
+		la("nút Đặt hàng mở trang đặt bánh", than["callToAction"], {"actionType": "ORDER", "url": "https://thevagabondpatisserie.com/"})
 		la("một ảnh", than["media"], [{"mediaFormat": "PHOTO", "sourceUrl": "https://app/files/bd.jpg"}])
 		la("tiếng Việt", than["languageCode"], "vi")
 		n = len(goi)
