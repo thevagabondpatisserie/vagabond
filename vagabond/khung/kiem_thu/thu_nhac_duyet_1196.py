@@ -4,10 +4,12 @@ hình chính không bị báo đổi thiết bị; tiêu đề ở Việc cần 
 import os
 import re
 import subprocess
+from unittest import mock
 
 from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
 
 gia_lap()
+from vagabond import bao_cham_cong  # noqa: E402,F401
 from vagabond import cham_cong as cc  # noqa: E402
 from vagabond import nhac_duyet_ns as nd  # noqa: E402
 from vagabond import yeu_cau_ns as yc  # noqa: E402
@@ -53,14 +55,56 @@ def _nhip():
 		[(0, "Còn 24 giờ"), (0, "Còn dưới 1 giờ"), (1, "Quá hạn"), (1, "Quá hạn 5 giờ"), (1, "Quá hạn 2 ngày")])
 
 
-@ca("v1196 một người nhiều đơn chỉ nhận MỘT tin ghi hết đơn; bộ phận khác chưa tới lượt không bị rung lây; đơn chung thì cùng nhắc")
+@ca("v1196 một người nhiều đơn chỉ nhận MỘT tin ghi hết đơn; bộ phận khác chưa tới lượt không bị rung lây; đơn chung mà còn người chưa được báo thì chưa tính là đã nhắc")
 def _gom():
 	bg = L("2026-12-28 10:00:00")
 	ds = [_r("Y1"), _r("Y2", nhac="2026-12-28 09:30:00"), _r("Y3", nhac="2026-12-28 09:30:00"), _r("Y4", nhac="2026-12-28 09:30:00")]
-	nhan = {"Y1": {"a"}, "Y2": {"a", "b"}, "Y3": {"b"}, "Y4": {"c"}}
-	la("gom", {u: [r["name"] for r in x] for u, x in nd.gom(ds, nhan, bg).items()}, {"a": ["Y1", "Y2"], "b": ["Y2", "Y3"]})
-	la("chưa ai tới lượt", nd.gom(ds[1:], nhan, bg), {})
-	la("đơn không có ai nhận thì thôi", nd.gom([_r("Y9")], {"Y9": set()}, bg), {})
+	nhan = {"Y1": {"a"}, "Y2": {"a", "b"}, "Y3": {"a"}, "Y4": {"c"}}
+	theo, vua = nd.gom(ds, nhan, bg)
+	la("gom", ({u: [r["name"] for r in x] for u, x in theo.items()}, vua), ({"a": ["Y1", "Y2", "Y3"]}, {"Y1", "Y3"}))
+	la("chưa ai tới lượt", nd.gom(ds[1:], nhan, bg), ({}, set()))
+	la("đơn không có ai nhận thì thôi", nd.gom([_r("Y9")], {"Y9": set()}, bg), ({}, set()))
+
+
+class _H(dict):
+	__getattr__ = dict.get
+
+
+@ca("v1196 gửi hỏng thì 10 phút sau thử lại đúng người đó, đồng nghiệp đã nhận không bị rung theo; ghi tin Zalo hỏng cũng là hỏng (Codex #1215)")
+def _hong():
+	so = {"Y1": _H(_r("Y1")), "Y2": _H(_r("Y2"))}
+	nhan, goi, zalo = {"Y1": {"a", "b"}, "Y2": {"b"}}, [], [None]
+	may = {"a": 1, "b": 0}
+	db, zr = nd.frappe.db, mock.MagicMock()
+	zr._ban_ghi = lambda u: _H(bat=1, chat_id="c-" + u)
+	kz = mock.MagicMock()
+	kz._bat, kz.khoa_tin = (lambda: 1), lambda *x: "K"
+	kz.bao = lambda *a, **k: goi.append("zalo") or zalo[0]
+	tb = mock.MagicMock()
+	tb.gui = lambda u, *a, **k: goi.append(u) or {"gui": may[u]}
+
+	def dau(ma, luc, n, chi_khi=None):
+		so[ma].update(nhac_luc=luc, nhac_so=n)
+	quet = lambda gio: (goi.clear(), nd.quet(bay_gio="2026-12-28 %s:00" % gio), list(goi))[1:]
+	import vagabond
+	with mock.patch.object(nd, "_dang_cho", lambda chi=None, khoa=False: [_H(r) for r in so.values()]), mock.patch.object(nd, "_nhan_cua", lambda ds: nhan), \
+			mock.patch.object(nd, "_dau", dau), mock.patch.object(db, "commit", lambda: None, create=True), mock.patch.object(db, "exists", lambda *x, **k: None, create=True), \
+			mock.patch.object(nd.frappe, "get_traceback", lambda: "", create=True), mock.patch.object(nd.frappe, "utils", mock.MagicMock(), create=True), \
+			mock.patch.dict("sys.modules", {"vagabond.thong_bao": tb, "vagabond.kenh_zalo": kz, "vagabond.zalo_rieng": zr, "frappe.utils": mock.MagicMock()}), \
+			mock.patch.multiple(vagabond, create=True, thong_bao=tb, kenh_zalo=kz, zalo_rieng=zr):
+		la("a nhận, b hỏng", quet("09:10"), (1, ["a", "b", "zalo"]))
+		la("đơn chung đã có người nhận, đơn riêng của b trả về chưa nhắc", (bool(so["Y1"].nhac_luc), so["Y2"].nhac_luc), (True, None))
+		la("mười phút sau chỉ thử lại b", quet("09:20"), (0, ["b", "zalo"]))
+		zalo[0] = ["K"]
+		la("ghi được tin thì thôi thử lại", (quet("09:30"), quet("09:40")), ((1, ["b", "zalo"]), (0, [])))
+		kq = lambda: nd._gui("b", ("Mẫu", "", "Y2"), L("2026-12-28 09:50:00"))
+		zr._ban_ghi = lambda u: None
+		la("không có kênh nào", kq(), "khong_kenh")
+		with mock.patch.object(db, "exists", lambda *x, **k: "x", create=True):
+			la("có máy bật thông báo mà gửi hỏng, chưa nối Zalo", kq(), "loi")
+			zr._ban_ghi = lambda u: _H(bat=1, chat_id="c")
+			zalo[0] = []
+			la("buổi này đã ghi tin Zalo rồi", kq(), "duoc")
 
 
 @ca("v1196 chữ trên thông báo: tên người gửi đứng đầu khi có đơn mới; nhắc lại nhiều đơn thì số đơn đứng đầu; không lộ lý do xin nghỉ ra màn hình khoá")

@@ -46,7 +46,7 @@ def _nhac():
 			la("quá hạn, rồi mỗi giờ", (quet("08:05", "2030-01-08"), quet("09:00", "2030-01-08"), quet("09:05", "2030-01-08")), ((1, 1), (0, 0), (1, 1)))
 			la("ghi số lần", frappe.db.get_value(yc.DT, a, "nhac_so"), 4)
 			ket[0] = 0
-			with patch.object(nd, "_zalo", lambda *x: False), patch.object(frappe.db, "exists", lambda *x, **k: True):
+			with patch.object(nd, "_zalo", lambda *x: "loi"), patch.object(frappe.db, "exists", lambda *x, **k: True):
 				la("gửi hỏng", quet("10:05", "2030-01-08"), (0, 1))
 			ket[0] = 1
 			la("lượt sau thử lại", quet("10:15", "2030-01-08"), (1, 1))

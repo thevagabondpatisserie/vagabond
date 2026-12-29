@@ -80,15 +80,13 @@ def toi_nhac(r, bg):
 
 
 def gom(ds, nhan, bg):
-	"""THUẦN: {người: các đơn ghi trong tin}. Ai có MỘT đơn tới lượt thì tin ghi hết đơn của người đó, và mọi đơn đã
-	ghi tính là vừa nhắc, để các đơn không rung lệch nhịp nhau. Đơn chung nhiều người thì nhắc luôn những người ấy."""
+	"""THUẦN: ({người: các đơn ghi trong tin}, {đơn tính là vừa nhắc}). Ai có MỘT đơn tới lượt thì tin ghi hết đơn của
+	người đó. Đơn chỉ tính là vừa nhắc khi MỌI người phải nhận đều có tin lượt này: người khác chưa được báo thì nhịp của
+	họ giữ nguyên. Không kéo người khác vào cùng lượt: một người gửi hỏng, thử lại mỗi 10 phút, không được làm đồng nghiệp
+	bị rung theo."""
 	nguoi = {u for r in ds if toi_nhac(r, bg) for u in nhan[r["name"]]}
-	while True:
-		them = {u for r in ds if nguoi & nhan[r["name"]] for u in nhan[r["name"]]} - nguoi
-		if not them:
-			break
-		nguoi |= them
-	return {u: [r for r in ds if u in nhan[r["name"]]] for u in sorted(nguoi)}
+	return {u: [r for r in ds if u in nhan[r["name"]]] for u in sorted(nguoi)}, \
+		{r["name"] for r in ds if nhan[r["name"]] and nhan[r["name"]] <= nguoi}
 
 
 def soan(ds, bg):
@@ -176,8 +174,8 @@ def quet(chi_ma=None, bay_gio=None):
 		return 0
 	# Đọc lại SAU khoá: đơn vừa duyệt, hoặc lượt chạy khác vừa nhắc thì thôi.
 	ds = _dang_cho([r.name for r in ds], khoa=True)
-	theo = gom(ds, _nhan_cua(ds), bg)
-	cu = {r.name: (r.nhac_luc, int(r.nhac_so or 0)) for u in theo for r in theo[u]}
+	theo, vua = gom(ds, _nhan_cua(ds), bg)
+	cu = {r.name: (r.nhac_luc, int(r.nhac_so or 0)) for r in ds if r.name in vua}
 	tin = {u: soan(theo[u], bg) for u in theo}
 	for ma, (_luc, so) in cu.items():
 		_dau(ma, bg, so + 1)
@@ -207,24 +205,25 @@ def _gui(u, tin, bg):
 			return "duoc"
 		co_may = frappe.db.exists(thong_bao.DT_DK, {"nguoi": u, "con_dung": 1})
 		z = _zalo(u, tieu_de, than, duong, bg)
-		return "duoc" if z else "loi" if co_may else "khong_kenh"
+		return "loi" if co_may and z == "khong_kenh" else z
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "nhac_duyet_ns: gui")
 		return "loi"
 
 
 def _zalo(u, tieu_de, than, duong, bg):
-	"""Kênh dự phòng cho người chưa bật thông báo. Sáng một tin, chiều một tin: bot Zalo có hạn mức."""
+	"""Kênh dự phòng cho người chưa bật thông báo. Sáng một tin, chiều một tin: bot Zalo có hạn mức. Trả như _gui. Chỉ
+	"duoc" khi tin CÓ THẬT trong sổ (vừa ghi, hoặc buổi này đã ghi): kenh_zalo.bao nuốt lỗi ghi và trả rỗng (Codex #1215)."""
 	from frappe.utils import get_url
 	from vagabond import kenh_zalo, zalo_rieng
 
 	z = zalo_rieng._ban_ghi(u)
-	if not z or not z.bat or not z.chat_id:
-		return False
+	if not z or not z.bat or not z.chat_id or not kenh_zalo._bat():
+		return "khong_kenh"
 	khoa = "ns-duyet:%s:%s:%s" % (u, bg.date(), "sang" if bg.hour < 14 else "chieu")
-	kenh_zalo.bao("viec", "tuyen_dung", "Đơn nhân sự chờ duyệt: %s" % tieu_de, than.split("\n"), link=get_url("/bep" + duong),
+	ten = kenh_zalo.bao("viec", "tuyen_dung", "Đơn nhân sự chờ duyệt: %s" % tieu_de, than.split("\n"), link=get_url("/bep" + duong),
 		khoa=khoa, ma_tin="ns_don_cho_duyet", nguoi_giu=[[u]], chi_chat=z.chat_id, chuong_giu=0, vao_nhom=0)
-	return True
+	return "duoc" if ten or frappe.db.exists("Vagabond Tin Kenh", kenh_zalo.khoa_tin(khoa, z.chat_id)) else "loi"
 
 
 def bao_giam_doc(chi_ma=None, bay_gio=None):
