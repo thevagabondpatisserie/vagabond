@@ -288,6 +288,18 @@ def _do_lai_ca():
 	nen._boc_rieng(_do_lai, ("Vagabond Settings", "Stock Settings"))()
 
 
+def _hoan(hd, tien):
+	"""Hoàn tiền đúng đường của màn Hoàn tiền: hoá đơn trả giữ nguyên số lượng, chỉ hạ giá khi hoàn một phần."""
+	from vagabond import hoan_tien
+
+	si = frappe.get_doc("Sales Invoice", hd)
+	tra = hoan_tien._lap_hoa_don_tra(si, si.items[0].warehouse, "Khac", "KT1218", tien)
+	hs = frappe.new_doc("Vagabond Hoan Tien")
+	hs.update({"name": "KT1218-" + frappe.generate_hash(length=8), "hoa_don": hd, "so_tien": tien, "ly_do": "Khac", "trang_thai": "Hoan thanh", "hoa_don_tra": tra.name})
+	hs.db_insert()
+	la("hoá đơn trả đúng tiền, số lượng âm đủ", (round(tra.grand_total), sum(d.qty for d in tra.items)), (-tien, -sum(d.qty for d in si.items)))
+
+
 def _do_lai():
 	from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_sales_return
 
@@ -296,7 +308,7 @@ def _do_lai():
 	ma = _ma("LaiKhach", 108000)
 	ct = _nen()[0]
 	khach = []
-	for i in range(4):
+	for i in range(7):
 		k = frappe.get_doc({"doctype": "Customer", "customer_name": "Khách Giả 1218 %d" % i, "customer_type": "Individual"}).insert(ignore_permissions=True)
 		nen._DA_TAO.append((k.doctype, k.name))
 		khach.append(k.name)
@@ -316,15 +328,18 @@ def _do_lai():
 		r.submit()
 
 	luc = add_to_date(now_datetime(), hours=-3)
-	hd = [ban(k, 3) for k in khach]
+	hd = [ban(k, 3) for k in khach[:6]] + [ban(khach[6], 3)]
 	tra(hd[1], 1)
 	tra(hd[2], 3)
 	frappe.db.set_value("Sales Invoice", hd[3], "vgb_huy", 1, update_modified=False)
+	frappe.db.set_value("Sales Invoice", hd[6], "vgb_pt_thanh_toan", "Hàng tặng", update_modified=False)
+	_hoan(hd[4], 162000)
+	_hoan(hd[5], 324000)
 	with patch("vagabond.bon_so_lai.gia_von", lambda *a, **k: {ma: 40000}):
-		la("còn hai hoá đơn, lãi đã trừ phần trả", sorted((x["khach"], round(x["lai"])) for x in lai_khach.hoa_don(khach, luc)), sorted([(khach[0], 180000), (khach[1], 120000)]))
+		la("còn ba hoá đơn: nguyên, trả một phần hàng, hoàn nửa tiền mà khách giữ bánh; hoàn hết và hàng tặng thì không", sorted((x["khach"], round(x["lai"])) for x in lai_khach.hoa_don(khach, luc)), sorted([(khach[0], 180000), (khach[1], 120000), (khach[4], 30000)]))
 		ds = [frappe._dict(khach_goc=k, luc=luc) for k in khach]
 		x = Q._nhom_30(ds)
-		la("nhóm: 4 khách, 2 quay lại", (x["khach"], x["quay_lai"], round(x["lai"])), (4, 2, 300000))
+		la("nhóm: 7 khách, 3 quay lại", (x["khach"], x["quay_lai"], round(x["lai"])), (7, 3, 330000))
 
 
 @ca("v1218 bench: hoá đơn quầy đủ tiền có mã QR quà lúc in, in lại vẫn một mã; hoá đơn tạm tính, hàng tặng, bill nhỏ thì không")
@@ -392,5 +407,9 @@ def _ghi_so():
 			q = Q.cua_don(goc)
 			la("đối soát", (Q.soat(q.name), frappe.db.get_value(Q.DT, q.name, ["hoa_don_doi", "don_doi", "gia_von_that", "ngoai_le"])), (T.DA_DUNG, (hd.name, o["id"], 25000, "")))
 			la("mã nối hoá đơn", frappe.db.get_value(Q.VC, r["ma"], "hoa_don"), hd.name)
+			# Đơn ERP đã có hoá đơn, kế toán hoàn tiền trên hoá đơn: đơn này không còn đủ mức tặng quà.
+			la("trước khi hoàn", (Q.nguon(o["id"])["tien"], Q._con_dat(o["id"], 100000)), (108000, True))
+			_hoan(hd.name, 54000)
+			la("sau khi hoàn nửa tiền", (Q.nguon(o["id"])["tien"], Q._con_dat(o["id"], 100000), Q._con_dat(o["id"], 50000)), (54000, False, True))
 	finally:
 		H._tat()

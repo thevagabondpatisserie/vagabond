@@ -119,6 +119,11 @@ def _khach_cua_sdt(sdt):
 	return (kh or {}).get("name") or ""
 
 
+def _da_tra_lai(si):
+	"""Tiền đã trả lại khách trên một hoá đơn, số âm. Hoàn một phần tiền hay trả hàng đều lập hoá đơn trả."""
+	return flt(frappe.db.sql("select sum(grand_total) from `tabSales Invoice` where return_against = %s and is_return = 1 and docstatus = 1", (si,))[0][0])
+
+
 def nguon(don):
 	"""Đơn gốc của một quyền: {don, tien (tiền bánh khách trả), khach, luc, xong (đã trả đủ), huy}. None là không có đơn."""
 	from vagabond import khuyen_mai as K
@@ -130,7 +135,9 @@ def nguon(don):
 			return None
 		o = frappe.parse_json(d.du_lieu or "{}")
 		tt = cint(d.trang_thai)
-		return {"don": don, "tien": _tien_banh(o), "khach": _khach_cua_sdt(d.sdt), "luc": d.creation, "huy": tt in S.DA_HUY or tt in (4, 5),
+		# Hoàn tiền đi trên hoá đơn của đơn, sổ đơn không đổi theo.
+		tra = sum(_da_tra_lai(si) for si in frappe.get_all("Sales Invoice", filters={"custom_pancake_id": don, "is_return": 0, "docstatus": 1}, pluck="name"))
+		return {"don": don, "tien": _tien_banh(o) + tra, "khach": _khach_cua_sdt(d.sdt), "luc": d.creation, "huy": tt in S.DA_HUY or tt in (4, 5),
 			"xong": flt(d.phai_tra) > 0 and (flt(d.da_tra) >= flt(d.phai_tra) - 0.5 or tt == S.TT_DA_NHAN) and (d.nguon or "") not in K.NGUON_KHONG_GIAM_HANG}
 	si = frappe.db.get_value("Sales Invoice", don, ["name", "docstatus", "is_return", "vgb_huy", "vgb_tam_tinh", "grand_total", "custom_nguon",
 		"vgb_pt_thanh_toan", "customer", "creation", "custom_pancake_id", "vgb_quay"], as_dict=True)
@@ -138,11 +145,10 @@ def nguon(don):
 		return None
 	if S.la_ma(str(si.custom_pancake_id or "")):
 		return nguon(si.custom_pancake_id)  # hoá đơn của đơn ERP: một đơn một quyền, không cấp thêm theo hoá đơn
-	tra = flt(frappe.db.sql("select sum(grand_total) from `tabSales Invoice` where return_against = %s and is_return = 1 and docstatus = 1", (don,))[0][0])
 	from vagabond.ban_hang import KHACH_LE
 
 	khach = si.customer if not str(si.customer or "").startswith(KHACH_LE) else ""
-	return {"don": don, "tien": flt(si.grand_total) + tra, "khach": khach, "luc": si.creation, "huy": bool(cint(si.vgb_huy) or si.docstatus == 2),
+	return {"don": don, "tien": flt(si.grand_total) + _da_tra_lai(don), "khach": khach, "luc": si.creation, "huy": bool(cint(si.vgb_huy) or si.docstatus == 2),
 		"xong": not cint(si.vgb_tam_tinh) and (si.vgb_pt_thanh_toan or "") not in ("Hàng tặng", "Công nợ")
 			and (si.custom_nguon or "") not in K.NGUON_KHONG_GIAM_HANG and bool(str(si.vgb_quay or "").strip())}  # chỉ hoá đơn lập tại quầy; hoá đơn Pancake kéo về không có mã quầy
 

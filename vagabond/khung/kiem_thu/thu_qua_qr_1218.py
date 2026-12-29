@@ -75,6 +75,10 @@ def _():
 
 	d = lambda goc, sl, tien: {"goc": goc, "khach": goc[0], "luc": 1, "ngay": 1, "item_code": "M", "sl": sl, "tien": tien}  # noqa: E731
 	ds = [d("A1", 3, 300), d("A1", -1, -100), d("B1", 2, 200), d("B1", -2, -200), d("C1", 2, 200), d("C1", 0, -200), d("D1", 1, 0), d("F1", 1, 0), d("F1", -1, 0), d("E1", 1, 100), dict(d("E1", 1, 50), item_code="?")]
+	hoan = lambda goc, tien: [d(goc, 3, 300), dict(d(goc, -3, -tien), hoan_tien=1)]  # noqa: E731
+	la("hoàn tiền: hoàn một phần thì khách giữ bánh, hoàn hết thì thôi", [(x["khach"], x["lai"]) for x in lai_khach.rong(hoan("G1", 150) + hoan("H1", 300), {"M": 40})], [("G", 30)])
+	o = lambda ma, *ds: [x["banh_o"] for x in lai_khach.rong([dict(d("K1", sl, t), item_code=m) for m, sl, t in ((ma, 1, 100),) + ds], {})]  # noqa: E731
+	la("bánh nguyên ổ: có, chỉ mua nước, bánh được tặng 0 đ, trả lại bánh mà giữ nước", (o("BAWC1"), o("NUOC"), o("NUOC", ("BAWC1", 1, 0)), o("NUOC", ("BAWC1", 1, 100), ("BAWC1", -1, -100))), ([True], [False], [False], [False]))
 	la("bù trả hàng: trả một phần, trả hết, hoàn hết tiền, đơn 0 đ, đơn 0 đ trả lại, món chưa biết giá vốn", [(x["khach"], x["lai"]) for x in lai_khach.rong(ds, {"M": 40})], [("A", 120), ("D", -40), ("E", 60)])
 	la("câu quà", T.cau_qua([{"ten": "Bánh Giả", "sl": 1}, {"ten": "Trà Giả", "sl": 2.0}]), "1 Bánh Giả, 2 Trà Giả")
 
