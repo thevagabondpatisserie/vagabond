@@ -21,6 +21,34 @@ Mới: Khách ghi hai mã bill trong một lần chuyển thì hệ thống khô
 Mới: Khách ghi hai mã bill trong một lần chuyển thì màn QR không báo ĐÃ NHẬN ĐỦ mà nhắc đối soát tay; danh sách hoá đơn, Đối soát chuyển khoản và Chốt ca ghi rõ CK ghi hai mã. | Thu chuyển khoản bằng mã QR và dò tiền về
 Việc Sales / Quầy: Quản lý điểm khai đủ tên ở Cài đặt, Điểm bán, mục Nhân viên đứng điểm này; mỗi người bật Thông báo trên điện thoại một lần. | Bán tại quầy: điện thoại báo khi khách chuyển khoản
 
+## v1195
+- Tin Zalo của giám đốc: đọc, soạn sẵn, bấm mới gửi
+Mới: Giám đốc nối Zalo của mình qua Pancake, hệ thống đọc tin mỗi phút, soạn sẵn câu trả lời ở màn Hôm nay của giám đốc. Bấm Gửi thì tin mới đi. | Tin Zalo của giám đốc: đọc, soạn sẵn, bấm mới gửi
+Mới: Chỉ chủ số Zalo thấy phần này, không vào Madeleine. Cuộc riêng tư thì bấm Không đọc cuộc này nữa. | Tin Zalo của giám đốc: đọc, soạn sẵn, bấm mới gửi
+
+## v1194
+- Trang Bánh sỉ: ngày nhận, phường giao, gửi đơn
+Mới: Quán đặt sỉ chọn ngày nhận trên hàng ngày như màn Đặt bánh trước, chọn phường ở ô riêng như lúc thanh toán bánh lẻ; địa chỉ đã lưu giữ nguyên. | Trang Bánh sỉ: ngày nhận, phường giao, gửi đơn
+Sửa: Trang Bánh sỉ, Bảng giá sỉ dùng cùng phông chữ, nút, ô nhập, chân trang với trang đặt bánh; chỗ nhận mã bỏ logo Zalo. Giá, công nợ, lịch giao không đổi. | Trang Bánh sỉ: ngày nhận, phường giao, gửi đơn
+
+## v1193
+- Giám đốc duyệt đơn hàng tặng
+Mới: Màn duyệt đơn tặng có nút Duyệt ngay trên từng đơn, kèm lời đề xuất của hệ thống, chạm một lần là mở. | Giám đốc duyệt đơn hàng tặng
+
+## v1192
+- Xuất huỷ hàng hỏng, hết hạn
+- Ghi sổ hoặc bỏ phiếu xuất đang chờ
+Mới: Phiếu xuất huỷ lưu xong là trừ kho ngay, không còn chờ quản lý kho ghi sổ. | Xuất huỷ hàng hỏng, hết hạn
+Mới: Bản tin tiền sáng thứ Hai của Ban giám đốc có thêm bảng hàng huỷ trong tuần: theo kho, lý do, món nhiều tiền nhất. | Xuất huỷ hàng hỏng, hết hạn
+Việc Bếp / Kho: Kiểm lại kho và số lượng rồi mới bấm Lưu phiếu, trừ kho ngay. Lập nhầm thì báo quản lý kho huỷ phiếu. | Xuất huỷ hàng hỏng, hết hạn
+
+## v1191
+- Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+Mới: Phiếu trả trước nhà cung cấp đính được uỷ nhiệm chi trước khi giám đốc duyệt, như các khoản thanh toán khác. | Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+Mới: Phiếu trả trước chọn được tài khoản chi, tài khoản nhận và tạo nội dung chuyển khoản ngay trên phiếu. | Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+Sửa: Phiếu trả trước và hồ sơ thanh toán dùng chung một màn, cùng thứ tự khối và nút. | Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+Việc Kế toán / Thu mua: Chuyển khoản trả trước xong thì mở phiếu, bấm Đính kèm uỷ nhiệm chi ngay, không chờ giám đốc duyệt. | Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+
 ## v1190
 - Xem đơn mua hàng, hàng về tới đâu
 - Trả trước cho nhà cung cấp khi chưa có hoá đơn
@@ -1790,7 +1818,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Sao kê chưa có chứng từ: tiền đơn web và chữ VAGABOND1
 
 ## v838
-- Xem phiếu chi trả trước theo khuôn hồ sơ APP
+- Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
 - Gỡ hoá đơn đã nối nhầm vào phiếu chi
 
 ## v837

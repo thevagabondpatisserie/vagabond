@@ -744,6 +744,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_go_hoa_don_830,
 	# v837 phiếu chi trả trước theo khuôn hồ sơ APP (anh Việt duyệt ảnh 16/12/2026).
 	thu_tra_truoc_app_837,
+	thu_tra_truoc_mot_man_1187,
 	thu_ke_toan_loi_839,
 	# v868 hoàn cọc khách vào TK cá nhân Giám đốc (anh Việt duyệt ảnh 16/12/2026).
 	thu_hoan_coc_851,
@@ -847,6 +848,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_lo_chi_nhieu_dot_1169,
 	thu_lo_chi_tu_xep_1180,
 	thu_lo_chi_tk_sao_ke_1181,
+	# v1186 phiếu xuất huỷ ghi sổ ngay, bảng hàng huỷ mỗi tuần (anh Việt chọn 29/12/2026).
+	thu_xuat_huy_ngay_1186,
 	# v977 đối chiếu công nợ với nhà cung cấp, trang supplier (anh Việt 22/12/2026).
 	thu_doi_chieu_ncc_977,
 	# v1060 Cổng nhà cung cấp: đăng nhập bắt buộc, đơn mua, thanh toán, lịch nghỉ, quà (anh Việt 25/12/2026).
@@ -945,6 +948,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tk_chi_1154,
 	# v1186 đơn mua nhận ra hoá đơn nối qua phiếu nhập (Thu mua báo 29/12/2026).
 	thu_don_mua_hoa_don_1186,
+	# v1192 Zalo của giám đốc: đọc, soạn sẵn, bấm mới gửi, chỉ chủ thấy (anh Việt 29/12/2026).
+	thu_zalo_gd_1192,
 )
 
 

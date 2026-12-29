@@ -203,6 +203,41 @@ def _gui_hai_lan():
 	la("không có mã thì lập phiếu mới", _ton(ma, bep), 10.0)
 
 
+def _huy_nhap(ct, kho, dong):
+	"""Phiếu huỷ còn nháp như app trước v1186 lập ra; từ v1186 luu_xuat_huy ghi sổ ngay."""
+	d = xuat_kho._phieu_moi("huy", ct)
+	d.update({"from_warehouse": kho, "vgb_ly_do_huy": "Hết hạn", "remarks": "Xuất huỷ - Hết hạn"})
+	for m, sl in dong:
+		d.append("items", {"item_code": m, "qty": sl, "s_warehouse": kho, "expense_account": xuat_kho._tk_chi_phi(ct)})
+	_luu(d)
+	return d.name
+
+
+@ca("v1186 thật: phiếu xuất huỷ lưu xong là trừ kho, Nợ tài khoản hao hụt, Có tài khoản kho đúng giá trị; gửi lại không trừ lần hai; vượt tồn thì không để lại phiếu nháp; bảng tuần đọc đúng số tiền")
+def _huy_ngay():
+	ct = cong_ty()
+	kho, ma, gui = _kho(ct, "HUYNGAY"), _mon(), "KT1186" + uuid.uuid4().hex
+	_nhap(ct, ma, kho, 20)
+	dong = json.dumps([{"ma": ma, "sl": 4}])
+	with patch.object(xuat_kho, "_cong_ty", lambda: ct):
+		h = xuat_kho.luu_xuat_huy(kho=kho, ly_do="Hết hạn", dong=dong, ma_gui=gui)
+		nen._DA_TAO.append(("Stock Entry", h["name"]))
+		la("đã ghi sổ, tồn trừ ngay", (h["trang_thai"], frappe.db.get_value("Stock Entry", h["name"], "docstatus"), _ton(ma, kho)), ("Đã ghi sổ", 1, 16.0))
+		lai = xuat_kho.luu_xuat_huy(kho=kho, ly_do="Hết hạn", dong=dong, ma_gui=gui)
+		la("gửi lại: cùng phiếu, không trừ nữa", (lai["name"], lai["trang_thai"], _ton(ma, kho)), (h["name"], "Đã ghi sổ", 16.0))
+		_nem("vượt tồn", lambda: xuat_kho.luu_xuat_huy(kho=kho, ly_do="Hết hạn", dong=json.dumps([{"ma": ma, "sl": 17}])), "vượt quá tồn")
+	la("không có phiếu nháp nào ở kho thử", frappe.db.count("Stock Entry", {"from_warehouse": kho, "docstatus": 0}), 0)
+	no = frappe.get_doc("Stock Entry", h["name"]).items[0].expense_account
+	gl = {x.account: flt(x.debit) - flt(x.credit) for x in frappe.get_all("GL Entry", filters={"voucher_no": h["name"], "is_cancelled": 0}, fields=["account", "debit", "credit"])}
+	sle = flt(frappe.db.get_value("Stock Ledger Entry", {"voucher_no": h["name"], "is_cancelled": 0}, "stock_value_difference"))
+	la("hai dòng sổ cái, Nợ chi phí bằng giá trị kho giảm", (len(gl), round(gl[no], 2), round(sum(gl.values()), 2)), (2, round(-sle, 2), 0.0))
+	co = next(k for k in gl if k != no)
+	la("Có đúng tài khoản loại kho, Nợ loại chi phí", (frappe.db.get_value("Account", co, "account_type"), frappe.db.get_value("Account", no, "root_type")), ("Stock", "Expense"))
+	from vagabond import tai_chinh
+	bang = tai_chinh.dong_huy(nowdate(), nowdate(), phieu=[h["name"]])
+	la("bảng hàng huỷ", [(x["kho"], x["ma"], flt(x["sl"]), round(flt(x["tien"]), 2)) for x in bang], [(kho, ma, 4.0, round(-sle, 2))])
+
+
 @ca("v1172 thật: phiếu xuất huỷ có món đã kiểm kê sau lúc lập: hỏi trước, đồng ý thì chỉ trừ món chưa đếm; ghi Nợ tài khoản hao hụt đúng số tiền")
 def _xuat_huy():
 	ct = cong_ty()
@@ -210,8 +245,7 @@ def _xuat_huy():
 	a, b = _mon(), _mon()
 	_nhap(ct, a, kho, 20)
 	_nhap(ct, b, kho, 20)
-	h = xuat_kho.luu_xuat_huy(kho=kho, ly_do="Hết hạn", dong=json.dumps([{"ma": a, "sl": 4}, {"ma": b, "sl": 3}]))["name"]
-	nen._DA_TAO.append(("Stock Entry", h))
+	h = _huy_nhap(ct, kho, [(a, 4), (b, 3)])
 	frappe.db.set_value("Stock Entry", h, "creation", frappe.utils.add_to_date(now_datetime(), minutes=-30), update_modified=False)
 	time.sleep(1.2)
 	_phieu_kk(ct, kho, [{"item_code": a, "qty": 16}])
