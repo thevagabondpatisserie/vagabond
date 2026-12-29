@@ -981,7 +981,7 @@ CUA_NGO = {
 	"bao_bi.py": ["xem", "luu", "tong_ket"],
 	# v1023: app đọc lệnh sản xuất qua đây, dòng bao bì lệnh cũ theo kho nhận bánh.
 	"bao_bi_sx.py": ["doc_lenh", "phieu_tu_lenh"],
-	"chuyen_nhanh.py": ["goi_y", "dien_yeu_cau", "dien_hay_chuyen"],
+	"chuyen_nhanh.py": ["goi_y", "dien_yeu_cau", "dien_hay_chuyen", "mon_may_tinh"],
 	# Kiem ke xoay vong. Bon cua them 03/09/2026 cung dot nam nut hoc tu SAP.
 	# `chan_khi_dang_kiem`, `soat_truoc_khi_chot` va `chup_ton_so` la HOOK,
 	# phai nam NGOAI danh sach: mo ra ngoai la cho phep goi thang tu trinh

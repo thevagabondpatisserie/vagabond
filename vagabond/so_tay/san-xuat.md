@@ -68,7 +68,7 @@ Kho tổng giao và ghi sổ xong bếp mới Hoàn tất được.
 **Các bước**
 1. 00:15 mỗi đêm máy tự gửi phiếu cho kế hoạch hôm nay. Muốn xin thêm: mở phiếu kế hoạch, chọn [[Pastry]] hoặc [[Baker]] nếu chỉ xin một bếp, bấm [[Xin chuyển nguyên liệu]], [[Gửi phiếu xin]].
 2. Hoàn tất mà kho bếp thiếu: bấm [[📦 Gửi phiếu xin kho tổng]] trên hộp báo.
-3. Zalo báo nhóm Kho. Kho giao bao nhiêu ghi bấy nhiêu ở Xuất điều chuyển, ghi sổ xong hàng vào kho bếp.
+3. Zalo báo nhóm Kho. Kho lập phiếu ở Xuất điều chuyển: món đã điền sẵn, sửa số rồi ghi sổ.
 4. Bếp bấm Hoàn tất lại lệnh.
 
 **Vì sao bị chặn**
@@ -81,7 +81,7 @@ Kho tổng giao và ghi sổ xong bếp mới Hoàn tất được.
 **Lưu ý**
 - Máy tính theo bánh CHƯA làm, trừ hàng kho bếp có và phần đã xin. Bấm hai lần không ra hai phiếu.
 - Phiếu chỉ có món Kho tổng còn hàng. Món hết thì 06:00 tự vào Gom yêu cầu mua, cần gấp thì báo Thu mua.
-- Phiếu máy hôm trước Kho chưa giao gì thì tự đóng, tính vào phiếu mới.
+- Phần Kho chưa giao của phiếu máy hôm trước tính lại vào phiếu mới.
 - Hộp, túi và món làm ở quầy không nằm trong phiếu này.
 - Bếp này thiếu mà bếp kia còn: xem mục "Chuyển nguyên liệu giữa hai bếp".
 
