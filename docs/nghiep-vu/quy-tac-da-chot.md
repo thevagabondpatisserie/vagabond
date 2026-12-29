@@ -708,3 +708,7 @@
 - Nguyên văn: "Routing mấy này xấu thế nhỉ sao lại banh# mà bỏ luôn mấy cái /banh /banh# hết đi. Routing phải đẹp đẽ gọn gàng".
 - Trang đặt bánh ở thẳng thevagabondpatisserie.com, mỗi màn một địa chỉ chữ có nghĩa (/in-store, /dat-truoc, /in-season). Link cũ do `ten_mien.chuyen_ten_mien` chuyển 301; chữ người gõ do `link_gon.py` đổi.
 - /banh/<tên bánh>, /banh-si, /banh-co-san-hom-nay giữ nguyên vì là chữ có nghĩa. Ca chốt `thu_link_gon_1196` quét mọi trang khách.
+
+## Bán hàng tách thành hai ô: Đơn hàng và Sales, Thu ngân POS (anh Việt 29/12/2026, v1217)
+- Không còn ô Bán hàng trên trang chủ. Ô mới của Sales hay của quầy xếp vào đúng phân hệ theo người bấm hằng ngày; hai bên cùng dùng thì ô nằm ở cả hai, vẫn một màn.
+- Bảng chia: [tach-sales-thu-ngan-30-12-2026.md](tach-sales-thu-ngan-30-12-2026.md). Ca chốt `thu_tach_thu_ngan_1217`.

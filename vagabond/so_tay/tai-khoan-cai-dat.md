@@ -1161,7 +1161,7 @@ Từ khoá: trang chủ, tìm màn hình, không thấy nút, không thấy màn
 |---|---|---|
 | Mọi nhân viên | Trang chủ app | các ô phân hệ |
 
-Trang chủ là lưới ô lớn, mỗi ô một phân hệ: Việc cần làm, Đặt hàng, Sản xuất, Nhập kho, Xuất kho, Kiểm kê, Bán hàng, Giao hàng, Báo cáo, Thu mua, Kế toán, Nhân sự, Danh mục, Cài đặt.
+Trang chủ là lưới ô lớn, mỗi ô một phân hệ: Việc cần làm, Đặt hàng, Sản xuất, Nhập kho, Xuất kho, Kiểm kê, Đơn hàng và Sales, Thu ngân POS, Khách hàng, Marketing, Giao hàng, Báo cáo, Thu mua, Kế toán, Nhân sự, Danh mục, Cài đặt.
 
 **Các bước**
 1. Bấm ô phân hệ để mở danh sách màn bên trong.

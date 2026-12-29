@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1217
+- Hai phân hệ Đơn hàng và Sales, Thu ngân POS
+Sửa: Ô Bán hàng trên trang chủ tách thành hai ô: Đơn hàng và Sales, Thu ngân POS. Màn bên trong, link và quyền không đổi. | Hai phân hệ Đơn hàng và Sales, Thu ngân POS
+Việc Sales / Quầy: Quầy tính tiền, nộp tiền cuối ca ở ô Thu ngân POS. Sales nhận đơn, chat, bánh sỉ ở ô Đơn hàng và Sales. | Hai phân hệ Đơn hàng và Sales, Thu ngân POS
+
 ## v1209
 - Link trang đặt bánh không còn chữ banh#
 Sửa: Địa chỉ web đặt bánh bỏ hẳn /banh và /banh#. Link cũ, mã QR bàn cũ vẫn mở đúng chỗ và tự thành link gọn. | Link trang đặt bánh không còn chữ banh#
@@ -1608,9 +1613,9 @@ Việc Bếp / Kho: Nguyên liệu ghi số cân lúc lấy ra, Một mẻ ra đ
 - Đầu mã món NVLT, BTPB, BTPN, BAWC nghĩa là gì
 
 ## v918
-- Phân hệ Bán hàng: năm nhóm theo người làm
+- Hai phân hệ Đơn hàng và Sales, Thu ngân POS
 - Đơn bánh thiết kế riêng: cọc, thẻ OnePay, giao bánh
-- Thẻ hai màn ở đầu màn Bán hàng: Bánh mùa, Thu tại quầy, Bảng giá, QR tại bàn
+- Thẻ hai màn ở đầu màn: Bánh mùa, Thu tại quầy, Bảng giá, QR tại bàn
 - Thu tiền đơn web khách trả tại quầy
 - Bảng giá sỉ: bảng cho quán mới và bảng của từng nhóm quán
 - In mã QR bàn theo khu

@@ -2536,7 +2536,7 @@ def ra_trung_hang_dem():
 			"canh_bao", "hoa_don",
 			"%d đơn đang có hoá đơn trùng, doanh thu bị tính đôi" % len(nhom),
 			kenh_zalo.cat_dong(dong) + [
-				"Mở app, vào Bán hàng, Doanh thu Sales, chọn đúng ngày rồi bấm Rà và gỡ phiếu trùng."],
+				"Mở link bên dưới, chọn đúng ngày rồi bấm Rà và gỡ phiếu trùng."],
 			link=frappe.utils.get_url("/doanh-so"),
 			khoa="hd-trung:%s:%s" % (nowdate(), len(nhom)), ma_tin="hd_trung",
 		)
