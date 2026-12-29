@@ -57,6 +57,8 @@ class _Hop:
 		if lenh == "SEARCH":
 			return "OK", [b"7"]
 		luc = time.strftime('"%d-%b-%Y %H:%M:%S +0000"', time.gmtime(time.time() - 600))
+		if "BODY" not in a[1]:
+			return "OK", [("1 (UID 7 INTERNALDATE %s)" % luc).encode()]
 		return "OK", [(("1 (UID 7 INTERNALDATE %s BODY[] {%d}" % (luc, len(self.tho))).encode(), self.tho), b")"]
 
 

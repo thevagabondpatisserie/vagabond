@@ -163,6 +163,12 @@ def _mo_tm(m, ma):
 	return m.select(T.trich_ten(ma), readonly=True)[0] == "OK"
 
 
+def _mo_du(m, ma):
+	"""Thư mục của bản tóm tắt: không mở được thì cả lượt là hỏng, để mốc đọc không trôi qua thư bị sót."""
+	if not _mo_tm(m, ma):
+		raise LoiHop("Chưa mở được Hộp thư đến hoặc Spam. Hệ thống sẽ thử lại.")
+
+
 def _uid(m, *dk):
 	kq, du = m.uid("SEARCH", *dk)
 	if kq != "OK":
@@ -178,17 +184,30 @@ def _luc(dau):
 	return add_to_date(now_datetime(), seconds=-int(time.time() - time.mktime(t))) if t else None
 
 
-def _lay(m, uids, phan):
-	"""[(uid, giờ nhận, bytes)] theo thứ tự uids."""
-	if not uids:
-		return []
+def _nap(m, uids, phan):
 	du = []
-	for i in range(0, len(uids), 200):
-		kq, d = m.uid("FETCH", ",".join(str(x) for x in uids[i:i + 200]), "(UID INTERNALDATE %s)" % phan)
+	for i in range(0, len(uids), 500):
+		kq, d = m.uid("FETCH", ",".join(str(x) for x in uids[i:i + 500]), "(%s)" % phan)
 		if kq != "OK":
 			raise LoiHop("Hộp thư không trả nội dung thư.")
 		du += list(d or []) + [b""]
-	co = {}
+	return du
+
+
+def _gio(m, uids):
+	"""[(uid, giờ nhận)] mới nhất trước. Thư cũ chuyển vào thư mục có mã mới hơn nên không được xếp theo mã."""
+	ra = []
+	for x in _nap(m, uids, "UID INTERNALDATE"):
+		u = re.search(rb"\bUID (\d+)", x) if isinstance(x, bytes) else None
+		luc = _luc(x) if u else None
+		if luc:
+			ra.append((int(u.group(1)), luc))
+	return sorted(ra, key=lambda x: (x[1], x[0]), reverse=True)
+
+
+def _lay(m, uids, phan):
+	"""[(uid, giờ nhận, bytes)] theo thứ tự uids."""
+	du, co = _nap(m, uids, "UID INTERNALDATE " + phan), {}
 	for i, x in enumerate(du):
 		if not (isinstance(x, tuple) and len(x) > 1):
 			continue
@@ -234,12 +253,14 @@ def _thu_moi(m, tu):
 	from vagabond.hoa_don_thu import ngay_imap
 
 	ra, han = [], time.monotonic() + TRAN_DOC
-	for tm in _cac_thu_muc(m):
-		if tm["loai"] not in ("den", "spam") or not _mo_tm(m, tm["ma"]):
-			continue
+	cac = [x for x in _cac_thu_muc(m) if x["loai"] in ("den", "spam")]
+	if not any(x["loai"] == "den" for x in cac):
+		raise LoiHop("Không thấy Hộp thư đến trong hộp thư.")
+	for tm in cac:
+		_mo_du(m, tm["ma"])
 		# SINCE chỉ tính theo ngày của máy chủ: lùi thêm một ngày rồi lọc lại theo giờ.
-		for u, luc, tho in _lay(m, _uid(m, "SINCE", ngay_imap(str(add_to_date(tu, days=-1))[:10])), "BODY.PEEK[HEADER.FIELDS (DATE)]"):
-			if luc and luc > tu:
+		for u, luc in _gio(m, _uid(m, "SINCE", ngay_imap(str(add_to_date(tu, days=-1))[:10]))):
+			if luc > tu:
 				ra.append({"tm": tm["ma"], "uid": u, "gio": luc, "luc": str(luc)[:16], "spam": 1 if tm["loai"] == "spam" else 0})
 	ra.sort(key=lambda x: x["gio"], reverse=True)
 	chon, dang = ra[:T.SO_TOM], None
@@ -248,10 +269,12 @@ def _thu_moi(m, tu):
 			raise LoiHop("Hộp thư trả lời quá chậm.")
 		if x["tm"] != dang:
 			dang = x["tm"]
-			_mo_tm(m, dang)
+			_mo_du(m, dang)
 		d = _lay(m, [x["uid"]], "BODY.PEEK[]<0.%d>" % BYTE_TOM)
-		x.update(T.tach_thu(d[0][2] if d else b""))
-	return chon, len(ra) - len(chon)
+		if d:
+			x.update(T.tach_thu(d[0][2]))
+	# Thư vừa bị chuyển hay xoá giữa lượt thì không có nội dung: bỏ, không hiện dòng rỗng.
+	return [x for x in chon if "tieu_de" in x], len(ra) - len(chon)
 
 
 def _ai(nd):
@@ -408,7 +431,7 @@ def _tim(m, chu):
 			# Chữ tìm đi bằng literal nên dấu ngoặc hay xuống dòng không thành lệnh IMAP.
 			m.literal = chu.encode("utf-8")
 			uids = _uid(m, "CHARSET", "UTF-8", "TEXT")
-			ds = _lay(m, uids[:T.SO_TIM], "BODY.PEEK[HEADER.FIELDS (FROM SUBJECT)]")
+			ds = _lay(m, [x[0] for x in _gio(m, uids)[:T.SO_TIM]], "BODY.PEEK[HEADER.FIELDS (FROM SUBJECT)]")
 		except (OSError, m.error):
 			# Thư mục lớn quá giờ: đưa phần đã tìm được và nói rõ là chưa hết.
 			if not ra:

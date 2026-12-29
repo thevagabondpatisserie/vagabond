@@ -69,7 +69,7 @@ class Hop:
 	def select(self, ma, readonly=False):
 		self.kho.lenh.append(("SELECT", readonly))
 		self.dang = ma.strip('"')
-		return "OK", [b"1"]
+		return ("NO" if self.dang in self.kho.dong else "OK"), [b"1"]
 
 	def uid(self, lenh, *a):
 		self.kho.lenh.append((lenh,) + a)
@@ -84,6 +84,9 @@ class Hop:
 		for u in (int(x) for x in a[0].split(",")):
 			if u in co:
 				luc = time.strftime('"%d-%b-%Y %H:%M:%S +0000"', time.gmtime(co[u][0]))
+				if "BODY" not in a[1]:
+					ra.append(("%d (UID %d INTERNALDATE %s)" % (u, u, luc)).encode())
+					continue
 				tho = co[u][1].split(b"\n\n")[0] + b"\n\n" if "HEADER" in a[1] else co[u][1]
 				ra += [(("%d (UID %d INTERNALDATE %s BODY[] {%d}" % (u, u, luc, len(tho))).encode(), tho), b")"]
 		return "OK", ra
@@ -94,7 +97,7 @@ class Kho:
 		self.cd = Doi(dict({"bat": 1, "chu": CHU, "dia_chi": DIA, "ma": "", "kin": "", "moc": None, "xong_luc": None, "sang_luc": None, "loi": ""}, **cd))
 		gio = time.time()
 		self.hop = {"INBOX": {1: (gio - 90000 * 9, _thu_tho("Thư cũ", "cũ")), 2: (gio - 3600, _thu_tho("Hồ sơ TikTok", BI_MAT))}, "INBOX.Spam": {5: (gio - 60, _thu_tho("Khảo sát ByteDance", "Điền trước thứ Sáu"))}}
-		self.lenh, self.nk, self.chuong, self.hang, self.ai, self.nhac, self.khi_doc = [], [], [], [], "", [], None
+		self.lenh, self.nk, self.chuong, self.hang, self.ai, self.nhac, self.khi_doc, self.dong = [], [], [], [], "", [], None, ()
 
 	def get_value(self, bang, ten, cot, **k):
 		return 1
@@ -221,7 +224,7 @@ def _():
 	dung("có đọc", len(kho.lenh) > 8)
 	la("readonly", {x[1] for x in kho.lenh if x[0] == "SELECT"}, {True})
 	la("chỉ các lệnh đọc", {x if isinstance(x, str) else x[0] for x in kho.lenh} - {"NOI", "LOGIN", "LOGOUT", "SELECT", "SEARCH", "FETCH"}, set())
-	dung("luôn PEEK", all("BODY.PEEK[" in x[2] for x in kho.lenh if x[0] == "FETCH"))
+	dung("luôn PEEK", all("BODY.PEEK[" in x[2] for x in kho.lenh if x[0] == "FETCH" and "BODY" in x[2]) and any("BODY.PEEK[" in str(x) for x in kho.lenh))
 	la("mở bao nhiêu đóng bấy nhiêu", kho.lenh.count("LOGIN"), kho.lenh.count("LOGOUT"))
 	s = open(os.path.join(GOI, "thu_gd.py"), encoding="utf-8").read()
 	dung("mã không có lệnh ghi hộp thư, gửi thư", not re.search(r"\b(STORE|COPY|MOVE|EXPUNGE|APPEND)\b|\bm\.(store|append|expunge|copy|delete|create|rename)\(|sendmail|smtplib", s))
@@ -296,6 +299,40 @@ def _():
 			kho.hop["INBOX"][i] = (time.time() - 500 + i, ("From: a@noi-khac.test\nSubject: Hoá đơn %d\n\nx" % i).encode())
 		r = G.tim("hoá đơn")
 		la("30 thư mới nhất trong 45", (len(r["ds"]), r["tong"], r["ds"][0]["tieu_de"], r["het"]), (30, 45, "Hoá đơn 144", 1))
+
+
+@ca("v1213 (Codex) thư cũ chuyển vào có mã mới hơn: 30 kết quả vẫn chọn theo giờ nhận, không theo mã")
+def _():
+	kho = _noi_xong()
+	gio = time.time()
+	kho.hop["INBOX"] = {i: (gio - (10 if i == 1 else 90000 + i), ("From: a@noi-khac.test\nSubject: Hồ sơ %d\n\nx" % i).encode()) for i in range(1, 36)}
+	with _gia(kho):
+		r = G.tim("hồ sơ")
+	la("thư mới nhất có mặt, đứng đầu", (r["ds"][0]["uid"], [x["uid"] for x in r["ds"]], len(r["ds"]), r["tong"]), (1, list(range(1, 31)), 30, 35))
+
+
+@ca("v1213 (Codex) không mở được Hộp thư đến hay Spam: lượt sáng tính là hỏng, giữ mốc và bản cũ, giờ sau thử lại đủ thư")
+def _():
+	for dong in ("INBOX", "INBOX.Spam"):
+		kho = _noi_xong()
+		kho.ai = HAI
+		kho.dong = (dong,)
+		with _gia(kho):
+			G.chay_sang()
+			la(dong + ": chưa tính xong, có câu lỗi", (kho.cd["sang_luc"], kho.cd["kin"], kho.chuong, bool(kho.cd["loi"])), (None, "", [], True))
+			kho.dong = ()
+			G.chay_sang()
+			la(dong + ": thử lại đủ thư", (len(G.cho_man()["ds"]) + G.cho_man()["de_biet"], kho.cd["loi"]), (2, ""))
+	kho = _noi_xong()
+	kho.khi_doc = lambda: "BODY" in str(kho.lenh[-1]) and kho.hop["INBOX.Spam"].pop(5, None)
+	with _gia(kho):
+		G.chay_sang()
+		la("thư vừa bị xoá giữa lượt thì không hiện dòng rỗng", [x["tieu_de"] for x in G.cho_man()["ds"]], ["Hồ sơ TikTok"])
+	kho = _noi_xong()
+	kho.hop.pop("INBOX")
+	with _gia(kho):
+		G.chay_sang()
+	la("không có Hộp thư đến thì cũng là hỏng", (kho.cd["sang_luc"], bool(kho.cd["loi"])), (None, True))
 
 
 @ca("v1213 đọc một thư: đúng nội dung, tên tệp, bỏ thẻ HTML; thư mục lạ hay thư đã mất thì báo rõ")
