@@ -472,6 +472,10 @@
       ],
       "dong": [
         [
+          "kmChonAnhWeb",
+          "fetch(tuy.duong || '/api/method/upload_file', { method: 'POST', headers: hd, body: fd })"
+        ],
+        [
           "lgPost",
           "fetch(url, { method: 'POST', headers: hd, credentials: 'same-origin', body: JSON.stringify(body) })"
         ]
@@ -1105,7 +1109,7 @@
     "ggaLam": "Dispatcher thao tác Giảm giá: duyet, da_cai và ggaHoi chuyển tra_lai/huy/dung_som. Quét cả đối số ở nơi gọi để không bỏ sót API ghép tiền tố.",
     "lgPost": "Hộp đăng nhập chung khi hết phiên: gửi mã, xác minh, đặt lại mật khẩu hoặc login. Không đọc nghiệp vụ các ô; giữ xác thực Frappe.",
     "qmtUpTep": "POST upload_file đính biên lai mới; thao tác ghi giữ cửa cũ, API đọc PDF là tai_bien_lai hoặc tai_bien_lai_qc đã khai.",
-    "kmChonAnhWeb": "POST upload_file khi sửa Khuyến mãi, cùng bộ chọn ảnh KM/web. Không phải đọc nội dung CRMZL.",
+    "kmChonAnhWeb": "POST upload_file khi sửa Khuyến mãi, chọn hình đầu tin của Mẫu tin Zalo, cùng bộ chọn ảnh KM/web. Không phải đọc nội dung CRMZL.",
     "refreshCsrf": "GET lại HTML đường app để làm mới CSRF của upload; không trả hồ sơ Meta hoặc tệp đính kèm."
   }
 }

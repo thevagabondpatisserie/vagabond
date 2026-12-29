@@ -34,7 +34,7 @@ def _mau(**doi):
 		"doan": ["Chào <ten_khach>, đơn <ma_don> đã sẵn sàng tại tiệm."],
 		"bang": [{"nhan": "Mã đơn", "gia_tri": "<ma_don>"}, {"nhan": "Tổng tiền", "gia_tri": "<tong_tien>"}],
 		"doan_cuoi": "Cảm ơn bạn đã chọn tiệm.", "nut": [{"loai": "1", "chu": "Xem đơn hàng", "den": "https://vi-du.vn/<link>"}],
-		"ghi_chu": "", "o": [{"ten": "link", "kieu": "13", "vd": "don-mau"}],
+		"ghi_chu": "Ảnh demo: https://vi-du.vn/demo.jpg", "o": [{"ten": "link", "kieu": "13", "vd": "don-mau"}],
 	}
 	m.update(doi)
 	return m
@@ -99,7 +99,7 @@ def _than():
 	la("logo", g["layout"]["header"]["components"][0]["LOGO"]["dark"], {"type": "IMAGE", "media_id": "T"})
 	la("nút", g["layout"]["footer"]["components"][0]["BUTTONS"]["items"], [{"type": 2, "title": "Gọi tiệm", "content": "0900000000"}])
 	la("tham số khớp câu", [p["name"] for p in g["params"]], ["ten_khach", "ma_don", "tong_tien"])
-	dung("mẫu mới không có template_id", "template_id" not in g and "note" not in g)
+	dung("mẫu mới không có template_id", "template_id" not in g and "note" not in mz.goi_zalo(dict(m, ghi_chu=""), "S", "T", "x"))
 	la("mẫu sửa", mz.goi_zalo(m, "S", "T", "x", "77")["template_id"], "77")
 
 
@@ -349,3 +349,91 @@ def _nho():
 		la("bấm chip không hỏi Zalo thêm", len(k.goi), 1)
 		mz._mau_nho(True)
 		la("mở lại màn thì hỏi", len(k.goi), 2)
+
+
+# ------------------------------------------------------------ v1197 hình đầu tin
+
+def _anh_gia(rong, cao, kieu="PNG", mau=(200, 30, 30), che="RGB"):
+	import io
+
+	from PIL import Image
+
+	b = io.BytesIO()
+	Image.new(che, (rong, cao), mau).save(b, kieu)
+	return b.getvalue()
+
+
+@ca("v1197 hình đầu tin: có hình thì đứng thay logo, không hình thì vẫn là logo; đường dẫn lạ bị chặn; bản soạn cũ không có ô hình vẫn gửi được")
+def _hinh_than():
+	m = mz.chuan_mau(_mau(anh=" /files/hop-tet.jpg "))
+	la("giữ đường dẫn, đủ để gửi", (m["anh"], mz.loi_mau(m)), ("/files/hop-tet.jpg", []))
+	la("chỉ có hình, không có logo", mz.goi_zalo(m, "S", "T", "x", "", "H")["layout"]["header"]["components"], [{"IMAGES": {"items": [{"type": "IMAGE", "media_id": "H"}]}}])
+	cu = mz.chuan_mau(_mau())
+	la("bản cũ", (cu["anh"], mz.loi_mau(cu), list(mz.goi_zalo(cu, "S", "T", "x")["layout"]["header"]["components"][0])), ("", [], ["LOGO"]))
+	for u in ("/private/files/a.jpg", "https://vi-du.vn/a.jpg", "/files/a.pdf", "/files/a.jpg?x=1", '/files/a".jpg'):
+		la("chặn " + u, len(mz.loi_mau(mz.chuan_mau(_mau(anh=u)))), 1)
+
+
+@ca("v1197 chặn trước khi gửi Zalo: nút mở trang riêng của khách hoặc tin khuyến mãi mà ghi chú không có link thì không gửi được")
+def _thieu_link():
+	def loi(ghi_chu, den="https://vi-du.vn/banh", **d):
+		return mz.loi_mau(mz.chuan_mau(_mau(ghi_chu=ghi_chu, nut=[{"loai": "1", "chu": "Xem trang", "den": den}], **d)))
+	rieng, tv = "https://vi-du.vn/<link>", "https://vi-du.vn/thanh-vien#ho-so"
+	for nhan, a, sai in (
+		("nút trang riêng, ghi chú trống", ("", rieng), 1), ("ghi chú có chữ mà không link", ("Nút không cần đăng nhập.", rieng), 1),
+		("link cụt", ("Ảnh demo: https://", rieng), 1), ("trang thành viên phải đăng nhập", ("", tv), 1),
+		("có link demo", ("Demo https://vi-du.vn/files/a.jpg", rieng), 0), ("trang ai cũng mở được", ("",), 0),
+	):
+		la(nhan, len(loi(*a)), sai)
+	la("tin khuyến mãi thiếu link", ["link chương trình" in x for x in loi("", loai_tin="3")], [True])
+	la("tin khuyến mãi có link", loi("Chương trình: https://vi-du.vn/tet", loai_tin="3"), [])
+	la("nút gọi điện không cần demo", mz.loi_mau(mz.chuan_mau(_mau(ghi_chu="", nut=[{"loai": "2", "chu": "Gọi tiệm", "den": "0900000000"}]))), [])
+
+
+@ca("v1197 cắt hình: ảnh dọc, ngang, trong suốt đều ra JPG 16:9 dưới 500 KB, nền trong suốt thành trắng")
+def _hinh_cat():
+	import io
+	import os
+
+	try:
+		from PIL import Image
+	except ImportError:
+		return  # CI tầng một không có Pillow, ca bench v1197 chạy thật
+
+	for nhan, b in (("dọc", _anh_gia(600, 1400)), ("ngang", _anh_gia(3000, 900, "JPEG")), ("nhỏ", _anh_gia(80, 80))):
+		a = Image.open(io.BytesIO(mz.cat_hinh(b)))
+		la(nhan, (a.format, a.size), ("JPEG", (1200, 675)))
+	a = Image.open(io.BytesIO(mz.cat_hinh(_anh_gia(1600, 900, mau=(0, 0, 0, 0), che="RGBA"))))
+	dung("trong suốt thành trắng", min(a.getpixel((600, 300))) > 245)
+	nhieu = io.BytesIO()
+	Image.frombytes("RGB", (1200, 675), os.urandom(1200 * 675 * 3)).save(nhieu, "PNG")
+	dung("ảnh nhiều chi tiết vẫn dưới 500 KB", len(mz.cat_hinh(nhieu.getvalue())) <= 500 * 1024)
+
+
+@ca("v1197 gửi mẫu có hình: hình lên Zalo trước, mất hình hay Zalo không nhận hình thì chưa tạo mẫu và bản còn là nháp")
+def _hinh_gui():
+	for co_tep, nhan_hinh in ((True, True), (False, True), (True, False)):
+		k, than = Kho(), []
+		tep = type("Tep", (), {"get_content": lambda s: b"anh goc"})()
+		goc = k.api
+
+		def api(cach, duong, params=None, than_=None, tep=None, **kw):
+			t = kw.get("than", than_)
+			if tep and tep[0] == "hinh-dau-tin.jpg" and not nhan_hinh:
+				return {"error": -1, "message": "ảnh lỗi"}
+			if duong == "/template/create":
+				than.append(t)
+			if duong == "/upload/image":
+				la("tải hình đã cắt", tep[1], b"da cat anh goc")
+			return goc(cach, duong, params, t, tep)
+		with _the(k):
+			b = mz.luu_ban(mau=_mau(anh="/files/hop-tet.jpg"))
+			lay = frappe.get_doc
+			with um.patch.object(mz, "_goi", api), um.patch.object(mz, "cat_hinh", lambda b: b"da cat " + b), um.patch.object(frappe.db, "get_value", lambda dt_, loc, o=None, **kw: "F1" if co_tep and loc == {"file_url": "/files/hop-tet.jpg", "is_private": 0} else None), \
+				um.patch.object(frappe, "get_doc", lambda dt_, *a, **kw: tep if dt_ == "File" else lay(dt_, *a, **kw)):
+				if co_tep and nhan_hinh:
+					la("Zalo nhận", mz.gui_duyet(b["name"])["ok"], 1)
+					la("mẫu mang hình vừa tải", than[0]["layout"]["header"]["components"], [{"IMAGES": {"items": [{"type": "IMAGE", "media_id": "MID"}]}}])
+				else:
+					nem("dừng trước khi tạo mẫu", lambda: mz.gui_duyet(b["name"]))
+					la("còn nháp, chưa tạo mẫu", (k.bang[b["name"]]["trang_thai"], than), ("Nháp", []))
