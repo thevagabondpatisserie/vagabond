@@ -2782,7 +2782,7 @@ function vgbGo(k) {
   if (k === 'NBANH') return go(scrNhanBanh);
   if (k === 'KK') return go(scrKkList);
   if (k === 'DS') return go(scrDoanhSo);
-  if (k === 'DTREO') return go(scrDonTreo);
+  if (k === 'DTREO') { dtHomNay = 0; return go(scrDonTreo); }
   if (k === 'DSCK') return go(scrDoiSoatCk);
   if (k === 'TCTQ') return go(scrTcTongQuan);
   if (k === 'TCTIEN') return go(scrTcTien);

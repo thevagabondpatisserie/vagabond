@@ -202,12 +202,12 @@ async function phanCong(a, ma) { a.sheet = []; await a.bam(a.nut(ma)); a.sheet[0
 
   /* Codex vòng 3: con số ở thẻ đầu màn và danh sách mở ra khi bấm phải cùng một phạm vi, đang lọc kiểu gì cũng vậy. */
   var so = napApp(['Sales User']);
-  so.ds.push(don('T1', 'gan', {}, { ngay: '2026-11-19', tre: 1 }), don('T2', 'xu', {}, { ngay: '2026-11-18', tre: 1, gio: '15h - 17h' }));
+  so.ds.push(don('T1', 'gan', {}, { ngay: '2026-11-19', tre: 1, quen: 'hom_qua' }), don('T3', 'gan', {}, { quen: 'gio', con_phut: -5 }), don('T2', 'xu', {}, { ngay: '2026-11-18', tre: 1, gio: '15h - 17h' }));
   await so.mo();
   function soTren(chon) { return Number((so.tl.querySelector(chon).textContent.match(/\d+/) || [])[0]); }
   async function banhMo() {
     await so.bam(so.tl.querySelector('[data-sddmon]'));
-    var ov = so.tl.querySelectorAll('.sh').pop(), n = ov.querySelectorAll('b').reduce(function (t, b) { return t + Number(b.textContent); }, 0);
+    var ov = so.tl.querySelectorAll('.sh').pop(), n = ov.querySelectorAll('b').reduce(function (t, b) { return t + Number(b.textContent.replace('x', '')); }, 0);
     ov.remove(); return n;
   }
   for (var kt1 of ['', 'xong', 'huy', 'gan', 'lay']) {
@@ -216,8 +216,8 @@ async function phanCong(a, ma) { a.sheet = []; await a.bam(a.nut(ma)); a.sheet[0
   }
   Object.assign(so.g.sdd, { tt: 'xong', nguoi: 'giao@vi-du.test', gio: '9h - 11h', dau: 'thu', tim: 'zzz' }); so.g.sddVeLai(); await nghi();
   la('đang lọc người giao, khung giờ, dấu hiệu thì câu phạm vi nói rõ', /Người Giao, 9h - 11h, Có thu tiền/.test(so.tl.querySelector('[data-sddphamvi]').textContent), true);
-  var treGhi = soTren('[data-sddtre]'); await so.bam(so.tl.querySelector('[data-sddtre]'));
-  la('bấm dòng trễ giao ra đủ số đơn đã báo, dù đang lọc', [treGhi, so.tl.querySelectorAll('[data-sddthe]').length], [2, 2]);
+  var treGhi = soTren('[data-sddquen]'); await so.bam(so.tl.querySelector('[data-sddquen]'));
+  la('bấm dòng có thể quên giao ra đủ số đơn đã báo, dù đang lọc; đơn cũ đã biết kết cục (T2) không tính', [treGhi, so.tl.querySelectorAll('[data-sddthe]').length], [2, 2]);
 
   /* #1076: chỗ lệch và lỗi nhỏ anh Việt nhắc 27/12/2026. */
   var le = napApp(['Sales User']), dai = 'Căn hộ 12.08 Tháp B, Chung cư Mẫu Thử, 188 Đường Rất Dài Nguyễn Văn Ví Dụ, Phường Mẫu Cuối';

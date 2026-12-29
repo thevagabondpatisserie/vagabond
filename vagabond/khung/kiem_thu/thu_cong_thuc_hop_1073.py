@@ -96,12 +96,12 @@ def _kho():
 	def lenh(fg, skip=1, wip=0, nguon=NL):
 		d = Doi(docstatus=0, production_item=HOP, fg_warehouse=fg, skip_transfer=skip, from_wip_warehouse=wip, required_items=[
 			Doi(item_code=B1, source_warehouse=nguon), Doi(item_code="NVLT90001", source_warehouse=NL)])
-		with _khai(), um.patch.object(B, "_bo_loc_bao_bi", lambda ma: (lambda m: False)):
-			bao.append(B._dat_kho_lenh(d, chi_kho_bep=False))
+		with _khai(), um.patch.multiple(B, _bo_loc_bao_bi=lambda ma: (lambda m: False), _ten_ma=lambda ds: ", ".join(ds), _thieu_cua_phieu=lambda *a: []):
+			bao.append(B._dat_kho_lenh(d))
 		return [x.source_warehouse for x in d.required_items]
 	la("nhập Kho Sales", lenh(SALES), [SALES, NL])
 	la("nhập kho Thành phẩm bếp", lenh(TP), [TP, NL])
-	la("báo đúng dòng đã đổi", bao, [[(B1, NL)], [(B1, NL)]])
+	la("báo đúng dòng đã đổi", bao, [[(B1, NL, SALES)], [(B1, NL, TP)]])
 	la("kho trống", lenh(SALES, nguon=None), [SALES, NL])
 	la("người chọn kho khác", lenh(SALES, nguon="Kho Khác Thử - TV"), ["Kho Khác Thử - TV", NL])
 	la("người chọn kho Thành phẩm", lenh(SALES, nguon=TP), [TP, NL])
@@ -111,8 +111,8 @@ def _kho():
 		d = Doi(docstatus=0, purpose="Manufacture", work_order="LSX-THU-1", items=[
 			Doi(item_code=B1, s_warehouse=NL), Doi(item_code="NVLT90001", s_warehouse=NL),
 			Doi(item_code=mon, t_warehouse=tp, is_finished_item=1)])
-		w = {"skip_transfer": skip, "from_wip_warehouse": wip}
-		with _khai(), um.patch.object(B, "_bo_loc_bao_bi", lambda ma: (lambda m: False)), \
+		w = {"skip_transfer": skip, "from_wip_warehouse": wip, "source_warehouse": NL}
+		with _khai(), um.patch.multiple(B, _bo_loc_bao_bi=lambda ma: (lambda m: False), _ten_ma=lambda ds: ", ".join(ds), _thieu_cua_phieu=lambda *a: []), \
 				um.patch.object(frappe.db, "get_value", lambda dt, ten, cot, **k: {c: w[c] for c in cot}, create=True), \
 				um.patch.object(frappe, "msgprint", lambda c, **k: tin.append(c), create=True):
 			B.phieu_dat_kho(d)
