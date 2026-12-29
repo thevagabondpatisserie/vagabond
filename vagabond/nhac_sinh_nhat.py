@@ -214,7 +214,7 @@ def cho_trang(khach, sinh_nhat, nguoi=0, ngan_sach=0):
 def dam_bao():
 	"""Dòng đang TẮT và chưa từng khai mốc thì đặt sẵn bốn mốc và nhóm đối chứng. Dòng đang bật giữ nguyên cách cũ cho tới khi có người sửa."""
 	r = frappe.db.get_value(Z.DT_KB, MA, ["bat", "cac_moc"], as_dict=True)
-	if r and r.cac_moc is None and not cint(r.bat):
+	if r and r.get("cac_moc") is None and not cint(r.get("bat")):
 		frappe.db.set_value(Z.DT_KB, MA, {"cac_moc": T.MOC_CHUAN, "doi_chung": 10}, update_modified=False)
 
 

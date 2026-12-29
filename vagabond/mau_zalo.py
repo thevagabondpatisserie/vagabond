@@ -88,6 +88,10 @@ O_SAN = (
 	{"ten": "diem_hoan", "nhan": "Điểm được hoàn", "kieu": "10", "vd": "20000"},
 	{"ten": "diem_het_han", "nhan": "Điểm sắp hết hạn", "kieu": "10", "vd": "12000"},
 	{"ten": "ngay_het_han", "nhan": "Ngày điểm hết hạn", "kieu": "11", "vd": "31/01/2027"},
+	{"ten": "ngay_sinh_nhat", "nhan": "Ngày sinh nhật", "kieu": "11", "vd": "20/01/2027"},
+	{"ten": "so_ngay_con", "nhan": "Còn mấy ngày tới sinh nhật", "kieu": "10", "vd": "14"},
+	{"ten": "ngay_nhan", "nhan": "Ngày nhận bánh gợi ý", "kieu": "11", "vd": "20/01/2027"},
+	{"ten": "goi_y_banh", "nhan": "Bánh gợi ý còn nhận đặt", "kieu": "9", "vd": "Bánh mẫu A, Bánh mẫu B"},
 )
 
 # Không có loại 12 "Xem chi tiết": Zalo chỉ nhận loại đó ở mẫu voucher, mẫu tự
