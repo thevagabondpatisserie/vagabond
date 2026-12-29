@@ -1850,7 +1850,7 @@ def _tap(diem="", chang="", loai="", tim="", ky="", tu="", den="", trang_thai=""
 		if hop_diem(r) and hop_loai(r):
 			dem_chang[r["chang"]] = dem_chang.get(r["chang"], 0) + 1
 			dem_chang["tat_ca"] = dem_chang.get("tat_ca", 0) + 1
-			tien_chang[r["chang"]] = tien_chang.get(r["chang"], 0) + flt(r["grand_total"])
+			tien_chang[r["chang"]] = tien_chang.get(r["chang"], 0) + flt(r.get("grand_total"))
 			k = chuoi(r.get("vgb_tang_duyet")) or TT_CHO
 			dem_tt[k] = dem_tt.get(k, 0) + 1
 			dem_tt["tat_ca"] = dem_tt.get("tat_ca", 0) + 1
