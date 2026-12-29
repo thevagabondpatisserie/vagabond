@@ -248,13 +248,13 @@ def menu_dang_co(ht=None):
 	if not kenh:
 		frappe.throw("Không tìm thấy hội thoại.")
 	from vagabond import kiem_banh, tin_banh_co_san
-	from vagabond.ten_mien import link_khach
+	from vagabond.ten_mien import link_gui_khach
 
 	dc = _banh_dang_co()
 	nhom = dc.get("nhom") or []
 	co = {s["ma"] for g in nhom for s in g.get("sizes") or []}
 	ngoai = [x["ten"] for x in tin_banh_co_san.danh_sach(kiem_banh.bang().get("dong")) if x["ma"] not in co and not la_ma_si(x["ma"])]
-	return {"chu": t.chu_menu_banh(nhom, link_khach("/banh-co-san-hom-nay"), kenh), "so": len(nhom), "ngoai": ngoai}
+	return {"chu": t.chu_menu_banh(nhom, link_gui_khach("/banh-co-san-hom-nay"), kenh), "so": len(nhom), "ngoai": ngoai}
 
 
 @frappe.whitelist()

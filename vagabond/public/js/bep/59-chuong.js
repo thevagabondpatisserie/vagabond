@@ -195,8 +195,7 @@ function vdnLoc(dong, s) {
   var bd = typeof nsgBoDau === 'function' ? nsgBoDau : function (x) { return String(x || '').toLowerCase(); };
   var tu = bd(s.tim || '').trim().split(/\s+/).filter(Boolean);
   return (dong || []).filter(function (r) {
-    if (s.tt && r.chu !== s.tt) return false;
-    if (s.nhom && r.nhom !== s.nhom) return false;
+    if (!locKhop(s.tt, r.chu) || !locKhop(s.nhom, r.nhom)) return false;
     var c = bd([r.ten, r.phu, r.nhom, r.chu, r.ly_do, r.nguoi_xong].join(' '));
     return tu.every(function (t) { return c.indexOf(t) >= 0; });
   });
@@ -259,8 +258,8 @@ function vdnVe() {
     (dong.length > 4 ? '<input class="nt" id="vdnTim" type="search" placeholder="Tìm tên việc, người, phiếu" value="' + h(VDN.tim) + '" style="height:46px;text-align:left;font-size:15px;font-weight:400;padding:0 14px">' : '') +
     /* Không xem được việc nào: hai hàng lọc không có gì để lọc, chỉ giữ hàng Phạm vi để mở màn của mình. */
     (dong.length ? locGon([
-      { ten: 'Trạng thái', html: ccHang(c1) },
-      { ten: { dc: 'Kho nhận', hs: 'Bộ phận' }[kq.loai] || 'Điểm làm', html: ccHang(c2) }]) : '') + ccNhanHang('Phạm vi') + ccHang(c3) +
+      { ten: 'Trạng thái', tap: VDN.tt, html: ccHang(c1) },
+      { ten: { dc: 'Kho nhận', hs: 'Bộ phận' }[kq.loai] || 'Điểm làm', tap: VDN.nhom, html: ccHang(c2) }]) : '') + ccNhanHang('Phạm vi') + ccHang(c3) +
     (+kq.an ? '<div style="font-size:13px;color:#93370d;line-height:1.5">' + h(kq.an + ' việc trong tin không thuộc phạm vi của bạn nên không hiện.') + '</div>' : '') + '</div>';
   var k = frame('Việc được nhắc', dau + '<div id="vdnDs">' + vdnDsHtml() + '</div><div style="height:20px"></div>');
   var o = k.querySelector('#vdnTim');
@@ -538,8 +537,8 @@ function zrLoc(rows, loc, hn, bo) {
   loc = loc || {};
   return (rows || []).filter(function (r) {
     if (loc.tim && !vgbKhop([r.ten, r.phong_ban], loc.tim)) return false;
-    if (bo !== 'tt' && loc.tt && r.tt !== loc.tt) return false;
-    if (bo !== 'bp' && loc.bp && (r.bo_phan || []).indexOf(loc.bp) < 0) return false;
+    if (bo !== 'tt' && !locKhop(loc.tt, r.tt)) return false;
+    if (bo !== 'bp' && !locQua(loc.bp, function (k) { return (r.bo_phan || []).indexOf(k) >= 0; })) return false;
     if (bo !== 'ngay' && loc.ngay) {
       var c = zrCachNgay(r.luc_noi, hn);
       if (c == null || c >= +loc.ngay || c < 0) return false;
@@ -642,9 +641,9 @@ function zrDsVe() {
   var chua = rows.filter(function (r) { return r.tt === 'chua' && (r.bo_phan || []).length; }).length;
   var tim = '<div style="margin:0 12px 8px"><input class="nt" id="zr_tim" type="search" style="height:46px" placeholder="Tìm theo tên, phòng ban" value="' + h(loc.tim || '') + '" aria-label="Tìm nhân viên"></div>';
   var loc3 = '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' + locGon([
-      { ten: 'Trạng thái', html: hang(hTt) },
-      { ten: 'Bộ phận', html: hang(hBp) },
-      { ten: 'Nối trong', html: hang(hNg) }]) + '</div>';
+      { ten: 'Trạng thái', tap: loc.tt || '', html: hang(hTt) },
+      { ten: 'Bộ phận', tap: loc.bp || '', html: hang(hBp) },
+      { ten: 'Nối trong', ngay: 1, html: hang(hNg) }]) + '</div>';
   var dong;
   if (!rows.length) dong = '<div class="emp"><div class="e1">👥</div><div>Chưa có tài khoản nhân viên nào đang bật.</div></div>';
   else if (!ds.length) dong = '<div class="emp"><div class="e1">🔎</div><div>Không có ai khớp bộ lọc.</div><button type="button" class="btn gh" data-zrbo="1" style="margin:16px auto 0;width:auto;padding:0 16px;min-height:44px">Bỏ lọc</button></div>';

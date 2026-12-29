@@ -26,6 +26,8 @@ import json
 import re
 import unicodedata
 
+from vagabond.bo_loc_luu import dieu_kien
+
 # ------------------------------------------------------------ phần thuần
 
 DT = "Vagabond De Xuat Cong Thuc"
@@ -1051,7 +1053,7 @@ def danh_sach(trang_thai=None, tim=None, trang=0):
 		dem[t] = dem.get(t, 0) + 1
 	dem["tat_ca"] = sum(dem.values())
 	if trang_thai:
-		f["trang_thai"] = trang_thai
+		f["trang_thai"] = dieu_kien(trang_thai)
 	trang = max(0, cint(trang))
 	ra = frappe.get_all(DT, filters=f, or_filters=hoac, fields=["name", "loai", "ten_banh", "trang_thai", "nguoi_de_xuat", "modified"],
 		order_by="modified desc", start=trang * MOI_TRANG, page_length=MOI_TRANG + 1)

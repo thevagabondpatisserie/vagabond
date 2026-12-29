@@ -574,6 +574,10 @@ def _webhook():
 		# chua co ma don tai khoan ao: bu vao (chi khi o con trong).
 		_bu_ma_sepay(ma, goi.get("code"))
 		_bu_gio(ma, goi.get("transactionDate"))
+		# v1197: nhịp kéo lấy về trước thì quầy chưa được báo; mỗi dòng tiền vẫn chỉ báo một lần.
+		from vagabond import bao_tien_quay
+
+		bao_tien_quay.khi_gui_lai(ma)
 		return {"success": True, "message": "Giao dich %s da co trong so." % ma}
 
 	so_tk = _so_tk_chuan(goi.get("accountNumber"))
@@ -627,6 +631,10 @@ def _webhook():
 		tu_chot_ck.khi_co_giao_dich(bt.name)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "sepay: goi tu chot bill loi")
+	# v1197: tiền của bill quầy thì điện thoại người đứng quầy báo. Hàm này tự nuốt lỗi.
+	from vagabond import bao_tien_quay
+
+	bao_tien_quay.khi_co_giao_dich(bt.name)
 	return {"success": True, "message": "Da ghi %s." % bt.name}
 
 

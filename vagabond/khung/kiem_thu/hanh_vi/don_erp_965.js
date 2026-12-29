@@ -34,7 +34,7 @@ function appMoi(may) {
     'function toast(s) { __tin.push(String(s)); }', 'function busy() {}', 'function dSkin() {}', 'function vgbCss() {}', 'function money(x) { return String(x); }', 'function anhMon() { return ""; }',
     'function errMsg(e) { return String((e && e.message) || e); }', 'function addDays(d) { return d; }', 'function confirmSheet(t, c) { __may.hoi.push(c); return Promise.resolve(true); }',
     'function api(m, a) { __may.goi.push([m, a || {}]); return __may.api(m, a || {}); }',
-    'function vgbGomNhom() {}', 'function isSales() { return true; }', 'function scrHome() { frame("Nhà", "<div></div>"); }'].join('\n'), g);
+    'function tinBat() { return false; }', 'function vgbGomNhom() {}', 'function isSales() { return true; }', 'function scrHome() { frame("Nhà", "<div></div>"); }'].join('\n'), g);
   ['01-khung-app.js', '15-khuon-danh-sach.js', '12-van-don.js', '63-don-dat-truoc.js', '97-hop-thu.js'].forEach(function (t) { vm.runInContext(doc(t), g); });
   vm.runInContext('scrSoDonDatTruoc = async function () { __may.ds = (__may.ds || 0) + 1; frame("Quản lý đơn hàng đặt trước", "<div>ds</div>"); };', g);
   async function phat(loai, o) { var ev = domGia.suKien(loai, {}, o); (nghe[loai] || []).forEach(function (f) { f(ev); }); if (o['on' + loai]) o['on' + loai](ev); o.dispatchEvent(ev); await nghi(); }

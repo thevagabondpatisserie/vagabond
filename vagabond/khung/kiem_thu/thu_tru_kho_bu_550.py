@@ -129,9 +129,10 @@ class Hop:
 	def __init__(self, can, ton, da=None, si=None, hong_mon=None, hong_het=None):
 		self.can, self.ton, self.da = dict(can), dict(ton), dict(da or {})
 		self.si = D(name="HDB-26-10-00033", docstatus=1, vgb_tru_kho_ban=1, vgb_chua_tru_kho=1,
-			vgb_tru_bu="", company="CÔNG TY TNHH PATISSERIE VAGABOND")
+			vgb_tru_bu="", posting_date="2026-10-01", posting_time="10:10:00", company="CÔNG TY TNHH PATISSERIE VAGABOND")
 		self.si.update(si or {})
 		self.phieu, self.ghi, self.lui, self.diem_luu, self.khoa = [], [], [], [], []
+		self.dem = {}
 		self.hong_mon, self.hong_het = set(hong_mon or ()), hong_het
 
 	def lap_phieu(self, si, kho, tk632, lay, nguon):
@@ -159,6 +160,8 @@ class Hop:
 				patch.object(tb, "da_tru_cua", lambda ten: dict(self.da)), \
 				patch.object(tb, "_ton", lambda cap, khoa=False: {k: self.ton.get(k, 0) for k in cap}), \
 				patch.object(tb, "_lap_phieu", self.lap_phieu), \
+				patch("vagabond.moc_dem.dem_sau", lambda cap, luc: {k: v for k, v in self.dem.items() if k in cap}), \
+				patch.object(tb, "_cho_luot_dem", lambda luc: getattr(self, "cho", False)), \
 				patch.object(tb, "_ghi_hd", lambda si, gt: (self.ghi.append(("hd", dict(gt))), si.update(gt))), \
 				patch.object(tb, "now_datetime", lambda: "2026-10-01 14:20:00"), \
 				patch("vagabond.hach_toan_kho._kiem_cau_hinh", lambda kho, ct: "632 - Giá vốn hàng bán - TV"):

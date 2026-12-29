@@ -48,10 +48,12 @@ def _ngan_hang_gia(cty):
 	return tk, ba
 
 
-def _cho_giam_doc(tien, unc=True, tien_sao_ke=None, ngay_sao_ke=None):
-	"""Hồ sơ Chờ giám đốc của ca, cùng một dòng sao kê riêng mang mã hồ sơ."""
+def _cho_giam_doc(tien, unc=True, tien_sao_ke=None, ngay_sao_ke=None, tk_ba=None):
+	"""Hồ sơ Chờ giám đốc của ca, cùng một dòng sao kê riêng mang mã hồ sơ.
+
+	tk_ba: (sổ cái, Bank Account) của ca để nhiều hồ sơ chi chung một tài khoản."""
 	cty = cong_ty()
-	tk, ba = _ngan_hang_gia(cty)
+	tk, ba = tk_ba or _ngan_hang_gia(cty)
 	la("chỉ Bank Account của ca nằm trên tài khoản sổ cái của ca",
 		frappe.get_all("Bank Account", filters={"company": cty, "account": tk}, pluck="name"), [ba])
 	hd = _hoa_don_mua(tien, ncc=_ncc_gia())

@@ -21,6 +21,7 @@ import re
 SO = "Sales Order"
 VD = "Van Don"
 DC_TOI_THIEU, DC_TOI_DA = 8, 500
+DUONG_TOI_THIEU = 4  # v1188: đã chọn phường riêng thì ô còn lại chỉ là số nhà, tên đường ("5 D2")
 # Vận đơn tạm dừng là vận đơn Huỷ mang đúng lý do này, để mọi cửa giao hàng có sẵn đều chặn;
 # phân biệt với vận đơn Sales tự huỷ (máy không mở lại).
 TAM_DUNG = "Tạm dừng: đơn sỉ chưa đủ điều kiện giao"
@@ -35,20 +36,26 @@ def _gon(s, dai):
 
 def chuan_giao(raw):
 	"""Nơi giao khách sỉ gửi kèm đơn -> {dia_chi, nguoi_nhan, sdt_nhan}. Rỗng là khách không gửi
-	(trang cũ còn mở): lấy theo sổ địa chỉ. THUẦN."""
+	(trang cũ còn mở): lấy theo sổ địa chỉ. v1188: có mã phường (ô Phường giao) thì ghép tên phường vào
+	địa chỉ bằng đúng hàm của trang đặt bánh và trả thêm `phuong`; mã lạ thì bỏ qua. THUẦN."""
+	from vagabond import phuong_giao
+
 	if not isinstance(raw, dict):
 		return {}
 	dc = _gon(raw.get("dia_chi"), DC_TOI_DA + 1)
 	if not dc:
 		return {}
-	if len(dc) < DC_TOI_THIEU or len(dc) > DC_TOI_DA:
+	p = phuong_giao.tim(raw.get("phuong"))
+	du = len(dc) >= (DUONG_TOI_THIEU if p else DC_TOI_THIEU)
+	dc = phuong_giao.dia_chi_co_phuong(dc, p)
+	if not du or len(dc) > DC_TOI_DA:
 		raise ValueError("Điền địa chỉ giao đủ số nhà, tên đường, phường.")
 	sdt = re.sub(r"[\s.()+-]", "", str(raw.get("sdt_nhan") or ""))
 	if sdt.startswith("84"):
 		sdt = "0" + sdt[2:]
 	if sdt and not re.fullmatch(r"0\d{8,10}", sdt):
 		raise ValueError("Số điện thoại người nhận chưa đúng.")
-	return {"dia_chi": dc, "nguoi_nhan": _gon(raw.get("nguoi_nhan"), 140), "sdt_nhan": sdt}
+	return dict({"dia_chi": dc, "nguoi_nhan": _gon(raw.get("nguoi_nhan"), 140), "sdt_nhan": sdt}, **({"phuong": p["ten"]} if p else {}))
 
 
 def can_van_don(lich, trang_thai):
@@ -105,9 +112,13 @@ def _trong_so(khach):
 
 
 def giao_mac_dinh(khach):
-	"""Địa chỉ điền sẵn ở trang đặt sỉ: địa chỉ mặc định trong sổ, không có thì dòng dùng gần nhất."""
+	"""Địa chỉ điền sẵn ở trang đặt sỉ: địa chỉ mặc định trong sổ, không có thì dòng dùng gần nhất.
+	v1188: kèm phần tách sẵn cho hai ô của trang (duong, phuong_ma); dia_chi vẫn là cả dòng đã lưu."""
+	from vagabond import phuong_giao
+
 	a = _trong_so(khach)
-	return {k: a.get(k) or "" for k in ("dia_chi", "nguoi_nhan", "sdt_nhan")}
+	duong, ma = phuong_giao.tach_dia_chi(a.get("dia_chi"))
+	return dict({k: a.get(k) or "" for k in ("dia_chi", "nguoi_nhan", "sdt_nhan")}, duong=duong, phuong_ma=ma)
 
 
 def giao_cua_don(khach, du_lieu):
@@ -136,6 +147,8 @@ def nho_dia_chi(khach, giao):
 	for o in ("nguoi_nhan", "sdt_nhan"):
 		# Ô này điền sẵn trên trang đặt: quán xoá trắng là đã đổi ý, không giữ người nhận cũ.
 		d.set(o, giao.get(o) or "")
+	if giao.get("phuong"):
+		d.phuong = giao["phuong"]
 	d.so_lan = cint(d.get("so_lan")) + 1
 	d.lan_cuoi = nowdate()
 	d.mac_dinh = 1

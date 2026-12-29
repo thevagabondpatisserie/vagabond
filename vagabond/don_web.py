@@ -66,7 +66,7 @@ TRANG_THAI_CON_HIEU_LUC = ("Dang gui", "Da nhan", "Cho doi soat", "Da ghi so")
 PHUT_CHONG_TRUNG = 15
 NGUONG_MIEN_PHI_MAC_DINH = 1000000
 PHUT_BAO_SALES = 30
-URL_TRANG = "https://order.thevagabondpatisserie.com/banh"
+URL_TRANG = "https://thevagabondpatisserie.com/"
 
 RE_NONCE = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 RE_TOKEN = re.compile(r"^[A-Za-z0-9_-]{43}$")

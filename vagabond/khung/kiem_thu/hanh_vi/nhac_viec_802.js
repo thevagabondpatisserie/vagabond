@@ -25,7 +25,7 @@ function moi(duong, tim, traLoi) {
     h: function (s) { return (s == null ? '' : String(s)).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); },
     money: function (n) { return String(n); },
     errMsg: function (e) { return (e && e.message) || 'Lỗi'; },
-    posChipNut: function (attr, chu, dang, x, mau) { return '<button type="button" ' + attr + ' data-dang="' + (dang ? 1 : 0) + '">' + g.h(chu) + '</button>'; },
+    posChipNut: function (attr, chu, dang, x, mau) { return '<button type="button" ' + attr + ' data-dang="' + (dang ? 1 : 0) + '">' + chu + '</button>'; },
     frame: function (t, html) { ra.t = t; ra.html = html; return { querySelector: function () { return null; }, parentNode: null }; },
     toast: function (m) { ra.toast.push(m); },
     go: function (f, thay) { ra.go.push({ f: f, thay: !!thay }); },
@@ -79,7 +79,7 @@ ca('nhiều việc: ba hàng chip có đếm, chip trạng thái từng dòng, c
     var html = g.ra.html;
     dung('tiêu đề', g.ra.t === 'Việc được nhắc');
     dung('hàng Trạng thái, Kho nhận, Phạm vi', html.indexOf('>Trạng thái<') >= 0 && html.indexOf('>Kho nhận<') >= 0 && html.indexOf('>Phạm vi<') >= 0);
-    dung('chip đếm', html.indexOf('>Tất cả 2<') >= 0 && html.indexOf('>Chờ xác nhận 1<') >= 0 && html.indexOf('>Trong tin nhắc 3<') >= 0);
+    dung('chip đếm', html.replace(/<\/?span>/g, '').indexOf('>Tất cả 2<') >= 0 && html.replace(/<\/?span>/g, '').indexOf('>Chờ xác nhận 1<') >= 0 && html.replace(/<\/?span>/g, '').indexOf('>Trong tin nhắc 3<') >= 0);
     dung('chip mở rộng', html.indexOf('>Hàng chuyển về kho tôi<') >= 0);
     dung('2 dòng bấm được', dem(html, 'data-vdnmo=') === 2);
     dung('chip từng dòng', html.indexOf('Đã nhận đủ</span>') >= 0 && html.indexOf('Chờ xác nhận</span>') >= 0);

@@ -25,6 +25,8 @@ import json
 import frappe
 from frappe.utils import cint, flt, getdate, nowdate, today
 
+from vagabond.bo_loc_luu import qua
+
 QUYEN_XEM = {
 	"System Manager", "Accounts Manager", "Accounts User",
 	"AP Kiểm soát (FIN)", "AP Giám đốc", "Vagabond Bao cao",
@@ -404,12 +406,8 @@ def _doc_danh_sach(so_ngay=60, chip=None, tu_khoa=None, sao_ke=None, cong_ty=Non
 		r["sao_ke"] = tt_sk.get(r["name"]) or ""
 		if chi_doc:
 			r.update(user_remark="", cheque_no="", title="Bút toán")
-	if chip == "nhap":
-		rows = [r for r in rows if r["docstatus"] == 0]
-	elif chip == "da_ghi":
-		rows = [r for r in rows if r["docstatus"] == 1]
-	elif chip == "da_huy":
-		rows = [r for r in rows if r["docstatus"] == 2]
+	so_tt = {"nhap": 0, "da_ghi": 1, "da_huy": 2}
+	rows = [r for r in rows if qua(chip, lambda k: k not in so_tt or r["docstatus"] == so_tt[k])]
 	if sao_ke in ("chua", "du"):
 		rows = [r for r in rows if r["sao_ke"] == sao_ke]
 	if tu_khoa:

@@ -739,16 +739,13 @@ def dk_so_dong_y(kenh="", trang_thai="", tim="", noi_ghi=""):
 	một khách cũ. Tìm theo tên, mã khách hoặc số điện thoại (gõ một phần số).
 	Bảng: n = nhật ký đồng ý, c = Customer, h = hồ sơ CRM.
 	"""
+	from vagabond.bo_loc_thuan import dk_sql
+
 	dk, ts = [], []
-	if kenh in KENH:
-		dk.append("n.kenh = %s")
-		ts.append(kenh)
-	if trang_thai in ("Đồng ý", "Từ chối"):
-		dk.append("n.trang_thai = %s")
-		ts.append(trang_thai)
-	if noi_ghi in NOI_GHI:
-		dk.append("n.noi_ghi = %s")
-		ts.append(noi_ghi)
+	for m, v in (dk_sql("n.kenh", kenh, KENH), dk_sql("n.trang_thai", trang_thai, ("Đồng ý", "Từ chối")), dk_sql("n.noi_ghi", noi_ghi, NOI_GHI)):
+		if m:
+			dk.append(m)
+			ts.append(v)
 	c_tim, ts_tim = dk_tim_khach(tim, "n.khach")
 	if c_tim:
 		dk.append(c_tim)
@@ -766,10 +763,13 @@ def dk_ds_chien_dich(trang_thai="", tim="", da_chot=0):
 	trên máy nên chiến dịch cũ và số hiệu quả của nó không mở lại được. Lọc ở
 	máy chủ theo trạng thái, chữ tìm (tên hoặc mã) và "chỉ chiến dịch đã chốt".
 	"""
+	from vagabond.bo_loc_thuan import dk_sql
+
 	dk, ts = [], []
-	if trang_thai in TT_CD:
-		dk.append("trang_thai = %s")
-		ts.append(trang_thai)
+	m, v = dk_sql("trang_thai", trang_thai, TT_CD)
+	if m:
+		dk.append(m)
+		ts.append(v)
 	if cint(da_chot):
 		dk.append("trang_thai != 'Nháp'")
 	tim = str(tim or "").strip()[:80]

@@ -147,9 +147,9 @@ async function scrCongThuc() {
     var body = '<div class="chips">' + tabs + '</div>' +
       '<input class="tin" id="ctTim" placeholder="Tìm theo tên hoặc mã món" value="' + h(ctD.tim) + '" ' +
       'style="text-align:left;font-size:14.5px;padding:0 13px;margin-bottom:9px;width:100%">' +
-      '<div style="margin-bottom:9px">' + locGon([{ ten: 'Trạng thái', html: '<div class="chips">' + tts + '</div>' },
-        { ten: 'Hướng dẫn', html: '<div class="chips">' + hds + '</div>' },
-        { ten: 'Chặng', html: '<div class="chips">' + cgs + '</div>' }]) + '</div>' +
+      '<div style="margin-bottom:9px">' + locGon([{ ten: 'Trạng thái', tap: ctD.tt, html: '<div class="chips">' + tts + '</div>' },
+        { ten: 'Hướng dẫn', tap: ctD.hd, html: '<div class="chips">' + hds + '</div>' },
+        { ten: 'Chặng', tap: ctD.cg, html: '<div class="chips">' + cgs + '</div>' }]) + '</div>' +
       (ctD.boLocTab ? '<div style="font-size:12.5px;color:#0f766e;background:#ccfbf1;border-radius:8px;padding:7px 11px;margin-bottom:9px;line-height:1.5">🔎 Đang tìm cả tiệm, tạm bỏ lọc khu. ' +
         (Object.keys(ctD.theoTab || {}).map(function (k) { return (CT_TEN_TAB[k] || k) + ' ' + ctD.theoTab[k]; }).join(' · ') || 'không có kết quả') +
         '</div>' : '') +

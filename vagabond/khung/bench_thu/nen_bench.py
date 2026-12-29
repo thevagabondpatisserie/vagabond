@@ -248,6 +248,8 @@ def dung():
 		{"fieldname": "vgb_huy_luc", "fieldtype": "Datetime", "label": "Huỷ lúc", "read_only": 1, "insert_after": "vgb_huy"},
 		{"fieldname": "vgb_huy_boi", "fieldtype": "Data", "label": "Người huỷ", "read_only": 1, "insert_after": "vgb_huy"},
 	])
+	# v1186: lý do xuất huỷ, ô Data khai tay trên Desk của site; thiếu thì bảng hàng huỷ và tỉ lệ huỷ nổ Unknown column.
+	_truong("Stock Entry", [{"fieldname": "vgb_ly_do_huy", "fieldtype": "Data", "label": "Lý do huỷ", "insert_after": "remarks"}])
 	# #476: phần huỷ mềm PE đã có trên site (bản schema đọc-only), nhưng
 	# bench tích hợp chạy trước staging nên phải có cùng các ô này từ đầu.
 	# Dùng nguồn schema chung, không sửa bộ lọc nghiệp vụ để che thiếu cột.
@@ -270,6 +272,11 @@ def dung():
 	# Ô tạo tay trên Desk ngày trước, gom_mua.dong_cho_gom và don_mua_cho đọc bằng SQL.
 	_truong("Material Request", [
 		{"fieldname": "bo_phan_yeu_cau", "fieldtype": "Data", "label": "Bộ phận yêu cầu", "insert_after": "schedule_date"},
+	])
+	# v1183: hai ô khai trên Món, site có từ trước; thiếu thì nhãn hiệu, quy cách trên đơn mua luôn trống mà không ai thấy.
+	_truong("Item", [
+		{"fieldname": "custom_thuong_hieu", "fieldtype": "Data", "label": "Thương hiệu", "insert_after": "item_name"},
+		{"fieldname": "custom_quy_cach", "fieldtype": "Data", "label": "Quy cách", "insert_after": "custom_thuong_hieu"},
 	])
 	# v991: tên hàng nhà cung cấp trên đơn mua, phiếu nhập (một mã nhiều hãng).
 	from vagabond.ten_hang_ncc import TRUONG_MOI as _o_hang

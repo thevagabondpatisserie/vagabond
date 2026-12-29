@@ -7,9 +7,11 @@ Luật giữ: chỉ nhắc, không chặn người đang làm.
   - lech, mo_ta_giu: người bấm đang thấy đơn thế nào, đơn thật đang thế nào (T1);
   - chup, ghi_chup, doi: bản chụp đơn lúc phân công, in phiếu, kiểm hộp rồi so với bây giờ (T4, T8);
   - dau_khach: một khách nhiều đơn cùng ngày, hai khách trùng tên (T3);
-  - con_phut: đơn sắp tới giờ mà chưa có người giao (T6).
+  - con_phut: đơn sắp tới giờ mà chưa có người giao (T6);
+  - quen_giao: đơn sắp hết khung giờ mà chưa ai nhận giao, có thể quên (v1186).
 """
 
+import datetime
 import hashlib
 import json
 import re
@@ -21,6 +23,13 @@ from vagabond.so_don_thuan import bo_dau, gio_tu_datetime, phut_gio
 O_THAY = ("shipper", "kenh", "diem_pickup", "trang_thai", "chuyen", "booking_id")
 # Đơn hôm nay còn từng này phút là tới giờ mà chưa có người giao thì lên đầu danh sách.
 GAP_PHUT = 90
+# Có thể quên giao: còn từng này phút là hết khung giờ mà chưa ai nhận. Đo tuần 22 tới 28/12/2026 trên 486 đơn giao: báo ngay đầu
+# khung thì 96 đơn dính, phần lớn là xe hãng đã chở đi mà Sales ghi sau; báo lúc này còn khoảng 3 đơn mỗi ngày.
+QUEN_TRUOC_HET = 30
+KHUNG_PHUT = 120  # giờ nhận không có giờ kết thúc thì coi như khung hai tiếng
+KHONG_GIO_TU = 20 * 60  # đơn không ghi giờ nhận thì tính từ 20h
+# Kênh chưa nói lên ai chở. Kênh khác là đã chọn hãng xe.
+KENH_CHUA_CHON = ("", "Shipper nội bộ", "Khách tự lấy")
 NGUON_GIAO = ("chat", "web", "tay", "pancake")
 TEN_CHUNG = {"", "khach", "khach le", "khach hang", "khach tai quay"}
 XUNG = {"anh", "chi", "co", "chu", "ong", "ba", "bac", "mr", "ms", "mrs"}
@@ -55,7 +64,7 @@ def doc_thay(v):
 def mo_ta_giu(nay, ten_giao="", chup_gan=None):
 	"""Một câu: đơn đang ở tay ai, ai vừa phân công. chup_gan: bản chụp lúc phân công."""
 	giao = ten_giao or _gon(nay.get("shipper"))
-	if not giao and _gon(nay.get("kenh")) not in ("", "Shipper nội bộ", "Khách tự lấy"):
+	if not giao and _gon(nay.get("kenh")) not in KENH_CHUA_CHON:
 		giao = _gon(nay.get("kenh")) + (", đã gọi xe" if _gon(nay.get("booking_id")) else "")
 	tt = _gon(nay.get("trang_thai"))
 	if tt in ("Đã giao", "Huỷ", "Không giao được"):
@@ -250,6 +259,36 @@ def con_phut(r, hom_nay, phut_nay):
 	if phut == 9999 or phut - phut_nay > GAP_PHUT:
 		return None
 	return phut - phut_nay
+
+
+def quen_giao(r, hom_nay, phut_nay):
+	"""Đơn CÓ THỂ QUÊN GIAO (anh Việt 29/12/2026): sắp hết khung giờ mà chưa ai nhận giao. Trả lý do, không phải thì "".
+	"gio": hôm nay, còn QUEN_TRUOC_HET phút là hết khung nhận hoặc đã quá. "khong_gio": hôm nay, không ghi giờ, đã qua 20h.
+	"hom_qua": đơn hôm qua đã trả tiền (hay thu khi giao) mà vẫn chưa ai nhận.
+	Đơn đã có người giao, không giao được, khách tự lấy thì đã biết đang ở đâu, không tính. Cũ hơn hôm qua thì xem ở
+	bộ lọc Đơn cũ chưa xong, không treo cảnh báo. THUẦN."""
+	v = r.get("vdo") or {}
+	if "gan" not in (r.get("o") or [r.get("nhom")]) or r.get("nguon") not in NGUON_GIAO or r.get("tu_lay"):
+		return ""
+	if v.get("shipper") or v.get("booking_id"):
+		return ""
+	if _gon(v.get("kenh")) not in KENH_CHUA_CHON:
+		return ""
+	cach = (_ngay(hom_nay) - _ngay(r.get("ngay"))).days if r.get("ngay") else -1
+	if cach == 1:
+		return "" if r.get("tt") == "cho_tt" else "hom_qua"
+	if cach != 0:
+		return ""
+	phut = phut_gio(r.get("gio"))
+	if phut == 9999:
+		return "khong_gio" if phut_nay >= KHONG_GIO_TU else ""
+	het = phut_gio(str(r.get("gio")).partition("-")[2])
+	het = het if phut < het < 9999 else phut + KHUNG_PHUT
+	return "gio" if phut_nay >= het - QUEN_TRUOC_HET else ""
+
+
+def _ngay(x):
+	return datetime.date.fromisoformat(str(x)[:10])
 
 
 def con_phut_tra(r, hom_nay, phut_nay):

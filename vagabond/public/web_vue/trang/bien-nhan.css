@@ -10,7 +10,7 @@
 .bn6-buoc li+li::before{content:"";position:absolute;top:8px;left:calc(-50% + 16px);right:calc(50% + 16px);height:2px;background:rgba(255,255,255,.2)}
 .bn6-buoc li.xong{opacity:1}.bn6-buoc li.xong i{background:#4FDBF2;border-color:#4FDBF2}
 .bn6-buoc li.xong+li::before,.bn6-buoc li.xong::before{background:#4FDBF2}
-.bn6-buoc li.dang{opacity:1;color:#FDB738}.bn6-buoc li.dang i{border-color:#FDB738;box-shadow:0 0 0 5px rgba(253,183,56,.22)}
+.bn6-buoc li.dang{opacity:1;color:#fff}.bn6-buoc li.dang i{border-color:#4FDBF2;box-shadow:0 0 0 5px rgba(79,219,242,.22)}
 .bn6-xam{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.08);margin:0 0 18px;font-size:15px}
 .bn6-tt{border-radius:24px;border:1px solid rgba(79,219,242,.6);background:linear-gradient(160deg,rgba(79,219,242,.16),rgba(79,219,242,.03));padding:18px;margin:0 0 16px}
 .bn6-tt.ok{border-color:rgba(79,219,242,.4)}
@@ -20,7 +20,7 @@
 .bn6-cach{display:flex;align-items:center;gap:10px;font-size:14px;margin:0 0 12px}
 .bn6-logo-tt{height:20px;width:auto;background:#fff;border-radius:4px;padding:2px 4px}
 .bn6-phu{font-size:13px;line-height:1.5;opacity:.85;margin:8px 0}
-.bn6-loi{font-size:14px;color:#FDB738;margin:8px 0}
+.bn6-loi{font-size:14px;color:#FF7A6B;margin:8px 0}
 .bn6-nut{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border:0;border-radius:999px;background:#4FDBF2;color:#0e0e0e;font-family:inherit;font-weight:700;font-size:15px;line-height:1.2;letter-spacing:.04em;text-decoration:none;cursor:pointer;margin:12px 0 4px}
 .bn6-nut svg{width:20px;height:20px;fill:#0e0e0e}
 .bn6-nut[disabled]{opacity:.6}
@@ -44,7 +44,7 @@
 .bn6-chep span{font-size:13px;opacity:.75;flex:none;width:30%}
 .bn6-chep b{flex:1;min-width:0;font-size:15px;overflow-wrap:anywhere}
 .bn6-chep em{font-style:normal;font-size:13px;color:#4FDBF2;flex:none}
-.bn6-cho{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(253,183,56,.14);color:#FDB738;font-size:14px}
+.bn6-cho{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(79,219,242,.10);color:#4FDBF2;font-size:14px}
 .bn6-the{border-radius:20px;border:1px solid rgba(255,255,255,.12);padding:16px 18px;margin:0 0 16px;overflow:hidden}
 .bn6-the h2{font-size:13px;letter-spacing:.08em;margin:0 0 10px;opacity:.85}
 .bn6-dong-i{margin:6px 0;font-size:15px;line-height:1.45;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
@@ -60,7 +60,7 @@
 .bn6-tien{margin:10px 0 0}
 .bn6-tien div{display:flex;justify-content:space-between;gap:12px;font-size:14px;margin:6px 0}
 .bn6-tien dd{margin:0;text-align:right}
-.bn6-tien .giam dd{color:#4FDBF2}.bn6-tien .thieu dd{color:#FDB738}
+.bn6-tien .giam dd{color:#4FDBF2}.bn6-tien .thieu dd{color:#fff}
 .bn6-tong{display:flex;justify-content:space-between;align-items:baseline;margin:12px -18px -16px;padding:14px 18px;background:linear-gradient(90deg,rgba(79,219,242,.18),rgba(79,219,242,.05))}
 .bn6-tong b{font-size:24px;color:#4FDBF2}
 .bn6-cuoi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}

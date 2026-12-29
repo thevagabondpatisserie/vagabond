@@ -149,14 +149,16 @@ Dùng cho đơn in ấn, đơn đặt sản xuất có điều khoản cọc. Kh
 |---|---|
 | Đơn ... chưa duyệt gửi, chưa lập phiếu trả trước được. | Duyệt gửi đơn mua trước |
 | Chưa đính kèm chứng từ nào. ... | Đính báo giá hoặc hợp đồng |
+| Đơn này đã có hoá đơn cho toàn bộ giá trị rồi. ... | Trả theo hoá đơn ở Công nợ nhà cung cấp |
 
 **Hạch toán**
 | Nợ | Có | Khi nào |
 |---|---|---|
-| 331 (nhà cung cấp, neo đơn mua) | Tài khoản ngân hàng đã chọn | Kế toán bấm Xác nhận đã chuyển tiền |
+| 331 (nhà cung cấp, neo đơn mua) | Tài khoản ngân hàng đã chọn | Kế toán xác nhận đã chuyển, hoặc máy tự ghi |
 
 **Lưu ý**
 - Hoá đơn về thì cấn theo mục "Nối hoá đơn về sau vào phiếu chi trả trước".
+- Hoá đơn mới có một phần hoặc còn chờ ghi sổ thì chỉ nhắc, vẫn lập được.
 
 ## Nối hoá đơn về sau vào phiếu chi trả trước
 Từ khoá: nối hoá đơn về sau, cấn trừ, cấn cọc, cọc đã chi, trả trước, hoá đơn đến sau, phân bổ, allocate, offset, khớp sao kê cọc, đính UNC sau
@@ -170,7 +172,7 @@ Hoá đơn của khoản trả trước đã về và đã ghi sổ thì kế to
 **Các bước**
 1. Mở Duyệt phiếu chi, mở phiếu chi trả trước đã ghi sổ. Khối "Chi trước, hoá đơn về sau" có ba dòng: Sao kê ngân hàng, Uỷ nhiệm chi, Hoá đơn đã cấn.
 2. Sao kê chưa khớp thì bấm [[Khớp sao kê thủ công]].
-3. Chưa có UNC thì chọn tệp, bấm [[Lưu uỷ nhiệm chi]].
+3. Chưa có UNC thì bấm [[Đính kèm uỷ nhiệm chi]].
 4. Bấm [[Nối hoá đơn về sau (cấn trừ)]], chọn tờ hoá đơn (tờ cùng đơn mua đứng đầu).
 5. Đọc hộp "Cấn ... từ ... vào ...", bấm [[Cấn cọc]].
 
@@ -193,26 +195,61 @@ Làm trên hồ sơ trả nhà cung cấp: tick hoá đơn, bấm [[Cấn cọc 
 - Mất phản hồi thì bấm [[Kiểm kết quả lần cấn trước]], không bấm cấn lại.
 - Cấn xong vẫn xem ở chip [[Trả trước NCC]] màn Hồ sơ thanh toán.
 
-## Xem phiếu chi trả trước theo khuôn hồ sơ APP
-Từ khoá: phiếu chi trả trước, màn phiếu chi, thêm chứng từ, Thu mua, chuỗi duyệt, đã cấn, còn chưa cấn, duyệt chi trả trước, màn dài
+## Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+Từ khoá: phiếu chi trả trước, phiếu trả trước, đính UNC trước khi duyệt, chọn tài khoản chi, chọn TK nhận, thêm chứng từ, chuỗi duyệt, ký lại
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Kế toán, Giám đốc, Thu mua | Duyệt phiếu chi (/thanh-toan) | [[Lưu chứng từ vào phiếu]] |
+| Kế toán, Giám đốc, Thu mua | Duyệt phiếu chi (/thanh-toan) hoặc Hồ sơ thanh toán | [[Đính kèm uỷ nhiệm chi]], [[Chọn tài khoản chi]], [[Chọn TK nhận]] |
 
-Phiếu chi trả trước nhà cung cấp mở ra giống màn hồ sơ APP, ngắn gọn trong khoảng một màn rưỡi.
+Phiếu trả trước mở bằng đúng màn của hồ sơ thanh toán: cùng thứ tự khối, cùng nút.
 
 **Các bước**
-1. Mở Duyệt phiếu chi, mở phiếu trả trước. Thẻ màu đầu màn ghi trạng thái, số tiền, đơn mua kèm tổng tiền và tỉ lệ trả trước, đã cấn bao nhiêu, còn bao nhiêu.
-2. Ngay dưới là việc còn lại: Chuyển tiền (chờ chuyển tiền) hoặc ba việc sao kê, uỷ nhiệm chi, hoá đơn (đã ghi sổ).
-3. Chuỗi duyệt ghi ai lập, ai kiểm, ai duyệt, ai chuyển tiền và ngày.
-4. Hoá đơn trên phiếu, chứng từ đính kèm, diễn giải: bấm dòng đó để mở.
+1. Mở phiếu trả trước. Thẻ đầu ghi trạng thái, số tiền, đơn mua, tỉ lệ trả trước, đã cấn và còn lại.
+2. Tiền đi từ: kế toán bấm [[Chọn tài khoản chi]] khi chi từ tài khoản khác, ví dụ thấu chi.
+3. Chuyển tiền tới: bấm [[Tạo nội dung chuyển khoản]] để chép sang ngân hàng, hoặc [[Chọn TK nhận]] để đổi tài khoản của nhà cung cấp.
+4. Uỷ nhiệm chi: bấm [[Đính kèm uỷ nhiệm chi]] lúc nào cũng được, kể cả trước khi giám đốc duyệt.
 5. Giám đốc bấm [[Duyệt chi]] hoặc [[Trả lại]] ở thanh đáy.
-6. Hoá đơn, phiếu giao hàng về: người lập phiếu hoặc Thu mua mở khối Việc của bạn, chọn tệp, bấm [[Lưu chứng từ vào phiếu]]. Kế toán nối hoá đơn sau.
+6. Đủ uỷ nhiệm chi và sao kê thì máy tự ghi sổ. Chưa đủ thì kế toán bấm [[Xác nhận đã chuyển tiền]].
+7. Hoá đơn, phiếu giao hàng về: người lập phiếu, Thu mua hoặc Kế toán chọn tệp, bấm [[Lưu chứng từ vào phiếu]].
 
 **Lưu ý**
-- Phiếu bị trả lại rồi gửi lại thì chuỗi duyệt tính lại từ lượt gửi mới.
+- Đính nhầm uỷ nhiệm chi thì gỡ được tới khi phiếu ghi sổ.
+- Đổi tài khoản nhận sau khi giám đốc đã duyệt: phiếu về Chờ giám đốc duyệt để ký lại.
+- Phiếu đang trong lô chi: bỏ khỏi lô rồi mới đổi tài khoản nhận.
+- Nhà cung cấp chưa có tài khoản: khai ở màn Nhà cung cấp.
 - Phiếu chi thường (không trả trước) giữ màn cũ.
+
+## Phiếu trả trước: máy tự ghi sổ và gửi thư báo nhà cung cấp
+Từ khoá: phiếu trả trước, tự ghi sổ, máy ghi sổ, thư báo nhà cung cấp, gửi UNC, chờ xác nhận
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, Kế toán, Thu mua | Phiếu trả trước (mở từ Hồ sơ thanh toán hoặc Duyệt phiếu chi) | [[Duyệt chi]], [[Đính kèm uỷ nhiệm chi]], [[Gửi thư báo]] |
+
+**Các bước**
+1. Kế toán chuyển khoản, ghi mã phiếu vào nội dung, rồi bấm [[Đính kèm uỷ nhiệm chi]].
+2. Giám đốc bấm [[Duyệt chi]]. Đã có uỷ nhiệm chi và một dòng sao kê mang mã phiếu, đúng số tiền thì máy ghi sổ luôn.
+3. Giám đốc duyệt trước, uỷ nhiệm chi đính sau: máy thử ghi sổ ngay lúc đính.
+4. Ghi sổ xong, máy gửi thư báo kèm uỷ nhiệm chi tới email của nhà cung cấp, bản sao tới kế toán.
+5. Thư chưa đi thì bấm [[Gửi thư báo]] ở khối Thư báo nhà cung cấp.
+
+**Khi nào máy không tự ghi sổ**
+| Máy báo | Cách gỡ |
+|---|---|
+| Chưa đính uỷ nhiệm chi. ... | Kế toán đính uỷ nhiệm chi, máy tự thử lại |
+| Chưa thấy dòng sao kê mang mã phiếu. ... | Chờ sao kê về, bấm [[Xác nhận đã chuyển tiền]] |
+| Tiền đi bằng dòng gộp cả lô | Kế toán bấm [[Ghi nhận các dòng đã khớp]] ở lô chi |
+| Tài khoản duyệt không có quyền kế toán ... | Kế toán bấm [[Xác nhận đã chuyển tiền]] |
+
+**Hạch toán**
+| Nợ | Có | Khi nào |
+|---|---|---|
+| 331 (nhà cung cấp, neo đơn mua) | Tài khoản chi trên phiếu | Máy ghi khi giám đốc duyệt hoặc lúc đính uỷ nhiệm chi |
+
+**Lưu ý**
+- Bút toán giống hệt khi kế toán bấm. Máy không ghi được thì chữ ký giám đốc vẫn giữ.
+- Chưa có email: phiếu vẫn ghi sổ, người lập nhận tin để bổ sung email rồi gửi lại.
 
 ## Gỡ hoá đơn đã nối nhầm vào phiếu chi
 Từ khoá: gỡ hoá đơn, nối nhầm, cấn nhầm, gỡ cấn, bỏ nối, unreconcile, gỡ phân bổ, phiếu chi, trả trước, cọc nhà cung cấp
@@ -600,11 +637,12 @@ Mục Tiền đi từ cho biết hồ sơ trừ tiền ở tài khoản nào. Ch
 | Máy báo | Cách gỡ |
 |---|---|
 | Hồ sơ đã gắn giao dịch sao kê của tài khoản đang chọn. ... | Bấm [[Bỏ đối chiếu]] rồi chọn lại |
-| Hồ sơ đang nằm trong lô ... | Bỏ khỏi lô chi rồi chọn lại |
+| Hồ sơ đang nằm trong lô ... và sao kê chưa cho biết tiền đã đi từ tài khoản nào | Chờ sao kê về, hoặc bỏ khỏi lô chi rồi chọn lại |
+| Sao kê cho thấy tiền của hồ sơ này đã đi từ tài khoản ... | Chọn đúng tài khoản hệ thống nêu |
 
 **Lưu ý**
 - Chọn được từ lúc hồ sơ còn nháp tới trước khi ghi nhận. Đổi tài khoản chi không phải xin giám đốc duyệt lại, vì số tiền và người nhận giữ nguyên.
-- Một lô chi chỉ trừ tiền ở một tài khoản: hồ sơ chi từ thấu chi lập lô riêng.
+- Hồ sơ chi từ thấu chi nên lập lô riêng. Lỡ để chung lô mà đã chuyển làm hai đợt từ hai tài khoản: mở từng hồ sơ đi từ thấu chi, bấm [[Chọn tài khoản chi]], rồi về lô bấm [[Ghi nhận các dòng đã khớp]]. Không cần bỏ khỏi lô.
 
 ## Tin Zalo hồ sơ thanh toán tới đúng người
 Từ khoá: tin hồ sơ thanh toán, chờ kế toán kiểm, chờ giám đốc duyệt, đã duyệt chờ chuyển tiền, hồ sơ bị từ chối, đã chuyển tiền, thư báo chưa gửi, mở đúng hồ sơ
@@ -1266,8 +1304,8 @@ Chuỗi kẹt thì nhóm Zalo đã tích các tin dưới đây nhận tin sớm
 **Tin và lúc gửi**
 | Lúc | Tin |
 |---|---|
-| 20 và 45 phút sau giờ chuỗi (23:20, 23:45 khi chạy 23:00) | Kẹt ghi sổ, kẹt hoá đơn cuối ngày: đơn hôm nay chưa ghi sổ, đếm theo lý do |
-| 23:55 | Đơn chưa ghi sổ còn sót lúc 23:55 |
+| 20 và 45 phút sau giờ chuỗi (23:20, 23:45 khi chạy 23:00) | Kẹt ghi sổ, kẹt hoá đơn cuối ngày: chỉ đơn đã đủ điều kiện mà máy chưa ghi sổ xong |
+| 23:55 | Đơn chưa ghi sổ còn sót lúc 23:55: một tin, đếm theo lý do, cả hôm nay và ngày trước |
 | 07:30 sáng hôm sau | Kẹt ghi sổ, kẹt hoá đơn cuối ngày: đơn hôm qua |
 | Khi m-invoice từ chối người mua | Thông tin xuất hoá đơn sai, đơn chưa ghi sổ |
 
@@ -2060,7 +2098,7 @@ Từ khoá: lô chi, chuyển tiền theo lô, tệp lô MB, MB Biz, kiểm APP,
 Chọn hồ sơ nhà cung cấp đã qua kế toán duyệt (chờ giám đốc hay đã duyệt đều được); máy soát từng khoản và dựng tệp lô MB.
 
 **Các bước**
-1. Bấm [[Lập lô chi mới]], chọn hồ sơ, bấm [[Lập lô]].
+1. Bấm [[Lập lô chi mới]], chọn hồ sơ, bấm [[Lập lô]]. Chọn lẫn hai tài khoản chi thì hệ thống tự tách hai lô.
 2. Bấm từng lệnh đọc lý do. Cần xem: kiểm xong bấm [[Chấp nhận]], ghi lý do. Bị chặn: sửa hồ sơ rồi [[Kiểm lại]], hoặc [[Bỏ khỏi lô]].
 3. Bấm [[Kế toán duyệt bản]], rồi [[Xuất tệp MB bản]]. Tải lên MB Biz, xem số dư khả dụng trên MB, duyệt OTP.
 4. Sao kê về, đính UNC như cũ, bấm [[Ghi nhận các dòng đã khớp]].
@@ -2068,7 +2106,7 @@ Chọn hồ sơ nhà cung cấp đã qua kế toán duyệt (chờ giám đốc 
 
 **Lưu ý**
 - Bị chặn: tài khoản không có trong danh sách của nhà cung cấp hay trùng nhà cung cấp khác, ngân hàng sai danh mục, sao kê đã có tiền ra, vượt dư nợ. Cần xem: tài khoản mới sửa 30 ngày, từ 100 triệu, hoá đơn cao hơn phiếu nhập quá 2% (tối đa 200.000 đ), số lượng hoá đơn vượt phiếu nhập.
-- Món phiếu nhập ghi 0 đ được so với giá lần mua trước. Một phiếu nhập chia nhiều hoá đơn thì cộng các hoá đơn rồi mới so.
+- Món phiếu nhập ghi 0 đ được so với giá lần mua trước. Phiếu nhập nhiều hoá đơn thì so tổng.
 - Sửa dữ liệu chi là lô sang bản mới, phải duyệt lại. Tệp bản cũ đã xuất: lệnh chưa duyệt OTP thì huỷ trên MB.
 - Số dư khả dụng ghi Chưa kiểm (không gồm hạn mức thấu chi). MB chỉ nhận tệp từ 2 lệnh.
 
@@ -2101,9 +2139,9 @@ Phiếu trả trước gắn đơn mua đi chung lô với các hồ sơ khác, 
 
 **Các bước**
 1. Kế toán kiểm phiếu trả trước như cũ. Bấm [[Lập lô chi mới]], lọc chip Trả trước, tích phiếu cùng các hồ sơ khác, bấm [[Lập lô]].
-2. Làm tiếp như mục "Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô". Giám đốc bấm [[Giám đốc duyệt bản]] là duyệt luôn phiếu trả trước trong lô.
+2. Làm tiếp như mục "Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô". Giám đốc bấm [[Giám đốc duyệt bản]] là duyệt luôn phiếu trả trước trong lô. Phiếu đã có uỷ nhiệm chi và dòng sao kê riêng đúng số tiền thì máy ghi sổ luôn.
 3. Sao kê về, bấm [[Ghi nhận các dòng đã khớp]]: phiếu ghi sổ, Nợ 331, chờ hoá đơn về cấn trừ như cũ.
-4. Bấm lệnh, bấm [[Chia sẻ UNC]] để gửi nhà cung cấp: khoản trả trước không có thư tự gửi.
+4. Ghi sổ xong, máy gửi thư báo kèm uỷ nhiệm chi. Nhà cung cấp chưa có email thì bấm lệnh, bấm [[Chia sẻ UNC]].
 
 **Lưu ý**
 - Phiếu đang nằm trong lô thì màn phiếu chi có dòng vàng "Tiền đi theo lô, không chuyển lẻ".
@@ -2163,19 +2201,39 @@ Từ khoá: dòng gộp, trừ một cục, SePay báo một khoản cả lô, V
 MB có thể trừ cả lô một dòng ("VAGABOND TT Lo LC-... N GD ..."). Máy nhận dòng đó theo mã lô hay số tham chiếu lô.
 
 **Các bước**
-1. Trên BIZ MBBank tải bảng "Thông tin chi tiết giao dịch lô" (PDF) và tệp zip UNC của lô.
-2. Mở lô, bấm [[Tải kết quả từ MB]], chọn cả hai tệp. Máy đọc trạng thái từng lệnh, tự đính UNC vào từng hồ sơ.
-3. Lệnh MB báo không thành công hay lệch tiền hiện đỏ: không được ghi nhận, kế toán xử riêng.
+1. Trên BIZ MBBank tải tệp zip UNC của lô, giữ nguyên tệp. Không cần bảng kết quả.
+2. Ở danh sách lô bấm [[Tải kết quả từ MB]], chọn tệp zip của một hay nhiều lô. Hệ thống tự xếp về đúng lô và đính UNC vào từng hồ sơ.
+3. Mở lô, thẻ "Kết quả chuyển từ MB" cho thấy từng lần chuyển đủ UNC chưa. Lệnh hiện đỏ thì không ghi nhận, kế toán xử riêng.
 4. Thẻ "Dòng gộp đúng tổng" hiện thì bấm [[Ghi nhận các dòng đã khớp]]: máy ghi phiếu chi đúng số từng hồ sơ, nối vào phần tương ứng của dòng gộp.
 
 **Lưu ý**
 - Giám đốc duyệt sau: bấm lại [[Ghi nhận các dòng đã khớp]], hoặc mở hồ sơ bấm [[Ghi nhận đã thanh toán]].
 - Thẻ "Dòng gộp lệch" (kèm phí, thiếu lệnh): máy không tách, kế toán đối chiếu tay từng hồ sơ.
 - Đã có dòng gộp thì mọi lệnh trong lô bị chặn chuyển lần hai.
-- Chưa tải kết quả MB thì dòng gộp phải đúng tổng cả lô. Đã tải thì chỉ tính lệnh thành công.
-- Phải là tệp tải từ BIZ MBBank, không nhận ảnh chụp. Tải lại không đính trùng UNC.
-- Zip UNC chỉ nhận khi đã có bảng kết quả của lô (tải trước hay cùng lúc), tờ khác số tham chiếu bị từ chối.
-- Tải hôm sau vẫn được: ngày chi ghi theo "Ngày khởi tạo" lệnh trên MB, không theo ngày tải.
+- Không nhận ảnh chụp. Tải lại không đính trùng UNC.
+- Tiền ra chưa lên sao kê thì đợi sao kê về rồi tải lại.
+- Tiền đã ra mà thiếu UNC: Việc cần làm của Kế toán có dòng "Lô chi MB thiếu UNC", đủ thì tự mất.
+- Tải hôm sau vẫn được: ngày chi theo ngày tạo lệnh trên bảng MB, không có bảng thì theo ngày sao kê.
+
+## Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
+Từ khoá: hai đợt, DOT 2, nhiều dòng sao kê một lô, dòng gộp lệch, bảng kết quả của lô khác, tải nhầm bảng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Hồ sơ thanh toán > [[Lô chi MB: kiểm, xuất tệp, gửi UNC]] > bấm một lô | [[Tải kết quả từ MB]], [[Ghi nhận các dòng đã khớp]] |
+
+**Các bước**
+1. Lô vượt hạn mức nên chuyển trên MB làm nhiều đợt: giữ nguyên mã lô và số GD trong nội dung mỗi đợt (ví dụ 18 GD, DOT 2 2 GD).
+2. Các dòng sao kê cộng đúng tổng lô thì thẻ ghi "Dòng gộp đúng tổng" và hệ thống tự xếp hồ sơ vào đúng đợt. Bấm [[Ghi nhận các dòng đã khớp]].
+3. Có đợt chuyển từ tài khoản khác tài khoản khai trên hồ sơ (ví dụ thấu chi): hộp xác nhận nêu rõ hồ sơ, tài khoản. Đúng thì bấm [[Ghi nhận]], hệ thống đổi tài khoản chi theo sao kê rồi mới ghi.
+
+**Lưu ý**
+- Tải zip UNC của đợt nào thì hệ thống xếp đúng hồ sơ của đợt đó và ghi nhận được ngay, không phải chờ đợt sau, kể cả hai hồ sơ cùng số tiền.
+- Chưa có UNC mà hai hồ sơ cùng số tiền ở hai đợt thì hệ thống không đoán: tải zip UNC.
+- Hồ sơ TK công ty, hoàn ứng không hoá đơn: không tự đổi.
+- Tải nhầm tệp của lô khác: đã lên sao kê thì hệ thống tự xếp về đúng lô đó và báo lại; chưa thì báo đúng tệp nào nhầm, của lô nào, ngày nào. Chọn nhiều bảng mà có bảng đúng thì vẫn lưu bảng đúng và bỏ bảng nhầm; toàn bảng nhầm thì từ chối.
+- Lô chuyển hai đợt: tải bảng của từng đợt cùng lúc hay lần lượt đều được, hệ thống giữ đủ cả hai. Tệp zip UNC cũng vậy, tệp đính trước vẫn còn trên thẻ UNC cả lô.
+- Bảng nhầm lưu từ trước: tải lại đúng bảng.
 
 ## Lô chi MB: đính tệp zip UNC cả lô
 Từ khoá: tệp zip, zip UNC, tệp quá nặng, quá 12 MB, không đính được zip, UNC lẻ từng lệnh, giải nén
@@ -2189,8 +2247,8 @@ BIZ MBBank tải UNC của cả lô thành một tệp zip, mỗi lệnh một t
 **Các bước**
 1. Trên BIZ MBBank tải tệp zip UNC của lô về máy, giữ nguyên tệp.
 2. Mở lô, bấm [[Đính UNC cả lô]], chọn tệp zip.
-3. Lô đã tải bảng kết quả MB: máy đọc từng tờ, đính luôn vào đúng hồ sơ, báo số tờ vừa đính.
-4. Lô chưa tải bảng kết quả MB: máy lưu zip, báo chưa đính tờ nào. Bấm [[Tải kết quả từ MB]], chọn bảng "Thông tin chi tiết giao dịch lô" (PDF): máy đính từ zip đã lưu.
+3. Sao kê đã có tiền ra của lô: máy đọc từng tờ, đính luôn vào đúng hồ sơ, báo số tờ vừa đính.
+4. Tiền ra chưa lên sao kê: hệ thống lưu zip, báo chưa đính tờ nào. Đợi sao kê về rồi bấm [[Tải kết quả từ MB]], chọn lại tệp zip.
 
 **Lưu ý**
 - Tệp PDF hay ảnh vẫn giới hạn 12 MB. Zip quá 30 MB thì tải UNC của lô thành nhiều phần.

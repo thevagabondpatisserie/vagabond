@@ -501,9 +501,7 @@ function bmLocBan(ds, loc, nhom, tim, khoang, homNay) {
       var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(b.ngay || '');
       if (!m || new Date(+m[1], +m[2] - 1, +m[3], 23, 59).getTime() < moc) return false;
     }
-    var n = nhom ? ((b.viec || {})[nhom] || []).length : 0;
-    if (loc === 'co_viec' && nhom && !n) return false;
-    if (loc === 'co_viec' && !nhom && !Object.keys(b.viec || {}).some(function (k) { return (b.viec[k] || []).length; })) return false;
+    if (loc === 'co_viec' && !Object.keys(b.viec || {}).some(function (k) { return (b.viec[k] || []).length && locKhop(nhom, k); })) return false;
     if (!q) return true;
     var chu = ('v' + b.so + ' ' + (b.moi || []).map(function (x) { return x.chu; }).join(' ') + ' ' +
       Object.keys(b.viec || {}).map(function (k) { return (b.viec[k] || []).map(function (x) { return x.chu; }).join(' '); }).join(' ')).toLowerCase();
@@ -547,7 +545,7 @@ function bmVeDs() {
   var hang3 = hang([['7', '7 ngày'], ['30', '30 ngày'], ['', 'Mọi lúc']], 'data-bmkh', BM_DS.khoang);
   var loc = bmLocBan(ds, BM_DS.loc, BM_DS.nhom, BM_DS.tim, BM_DS.khoang);
   var html = '<div class="srch"><span style="color:#98a2b3">&#128269;</span><input id="bmTim" placeholder="Tìm: gọi món, BC19, v837..." value="' + h(BM_DS.tim) + '"></div>' +
-    '<div style="padding-bottom:10px">' + locGon([{ ten: 'Trạng thái', html: hang1 }, { ten: 'Bộ phận', html: hang2 }, { ten: 'Khoảng ngày', ngay: 1, html: hang3 }]) + '</div><div id="bmDsKq">' + bmDsHtml(loc) + '</div>';
+    '<div style="padding-bottom:10px">' + locGon([{ ten: 'Trạng thái', html: hang1 }, { ten: 'Bộ phận', tap: BM_DS.nhom, html: hang2 }, { ten: 'Khoảng ngày', ngay: 1, html: hang3 }]) + '</div><div id="bmDsKq">' + bmDsHtml(loc) + '</div>';
   var body = frame('Các bản đã lên', html);
   var o = document.getElementById('bmTim');
   if (o) o.addEventListener('input', function () {
@@ -564,7 +562,7 @@ function bmVeDs() {
     if (c.hasAttribute('data-bmbo')) { BM_DS.loc = 'tat_ca'; BM_DS.tim = ''; BM_DS.khoang = ''; bmVeDs(); return; }
     var so = parseInt(c.getAttribute('data-bmso'), 10);
     var b = ds.filter(function (x) { return x.so === so; })[0];
-    if (b) bmMoBang('xem', { ban: [b], cac_nhom: tin.cac_nhom, nhom: BM_DS.nhom || tin.nhom }, b.ngay ? 'Đã lên app ' + bmNgay(b.ngay).replace(' ', ' lúc ') : 'Bản đã lên');
+    if (b) bmMoBang('xem', { ban: [b], cac_nhom: tin.cac_nhom, nhom: locLaNhieu(BM_DS.nhom) ? tin.nhom : BM_DS.nhom || tin.nhom }, b.ngay ? 'Đã lên app ' + bmNgay(b.ngay).replace(' ', ' lúc ') : 'Bản đã lên');
   };
   return body;
 }
@@ -585,7 +583,7 @@ function bmDsHtml(loc) {
     return '<div class="emp"><div class="e2">' + (BM_DS.tim || BM_DS.loc !== 'tat_ca' || BM_DS.khoang ? 'Không có bản nào khớp bộ lọc.' : 'Chưa có bản nào ghi Có gì mới.') + '</div>' +
       (BM_DS.tim || BM_DS.loc !== 'tat_ca' || BM_DS.khoang ? '<button class="btn gh" data-bmbo="1" style="margin-top:10px">Bỏ lọc</button>' : '') + '</div>';
   }
-  return '<div class="bmC bmDs" style="margin:6px 12px 14px">' + loc.map(function (b) { return bmHangBan(b, BM_DS.nhom); }).join('') + '</div>';
+  return '<div class="bmC bmDs" style="margin:6px 12px 14px">' + loc.map(function (b) { return bmHangBan(b, locLaNhieu(BM_DS.nhom) ? '' : BM_DS.nhom); }).join('') + '</div>';
 }
 
 /* Quyết định sau khi biết số bản máy chủ. Trả về việc đã làm, để kiểm thử. */

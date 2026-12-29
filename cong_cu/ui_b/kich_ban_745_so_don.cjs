@@ -26,7 +26,7 @@ var M_TART = { ma: 'M-TART', ten: 'Tart chanh dây', sl: 1 };
 function vd(so, tt, them) { return Object.assign({ name: 'VD-2026-' + so, trang_thai: tt, kenh: 'Shipper nội bộ' }, them || {}); }
 var GIAO = 'giao.thu@example.com';
 var ROWS = [
-  dong('chat', 'VGB-1009', '2026-11-19', '15h - 17h', 'Anh Hoàng Nam', [M_TART], 'TCV', 'cho_giao', { tre: 1, thu: 320000, vdo: vd('00009', 'Chờ giao', { dia_chi: '9 Đường Mẫu' }), dia_chi: '9 Đường Mẫu' }),
+  dong('chat', 'VGB-1009', '2026-11-19', '15h - 17h', 'Anh Hoàng Nam', [M_TART], 'TCV', 'cho_giao', { tre: 1, quen: 'hom_qua', thu: 320000, vdo: vd('00009', 'Chờ giao', { dia_chi: '9 Đường Mẫu' }), dia_chi: '9 Đường Mẫu' }),
   dong('web', 'VGB-1042', '2026-11-20', '9h - 11h', 'Ngọc Lan', [M_KC], 'TCV', 'can_xu', { ma_nguon: [{ nhan: 'Mã web', ma: 'DW-2611-00042' }], anh: ANH[0] || '', nhan_tt: 'Không giao được', dia_chi: '18 Đường Mẫu, Phường Tân Định', nguoi_giao: 'Nhân viên Thử', vdo: vd('00042', 'Không giao được', { shipper: GIAO, dia_chi: '18 Đường Mẫu, Phường Tân Định', ly_do_loi: 'Khách không nghe máy' }) }),
   dong('chat', 'VGB-1047', '2026-11-20', '11h - 13h', 'Thu Hà', [M_PAN], 'SALES', 'cho_giao', { anh: ANH[1] || '', dia_chi: '5 Đường Minh Hoạ, Phường Thảo Điền', tien: 1577000, thu: 1577000, loi_chuc: 'Merry Christmas cô Lan', sales: 'Sales ca sáng', vdo: vd('00047', 'Chờ giao', { dia_chi: '5 Đường Minh Hoạ, Phường Thảo Điền', tien_thu_ho: 1577000, goi_truoc: 1, chup_truoc: 1 }) }),
   dong('pancake', '102418', '2026-11-20', '13h - 15h', 'Quốc Bảo', [M_TART, { ma: 'M-THIEP', ten: 'Thiệp chúc mừng', sl: 1 }], '', 'cho_giao', { anh: ANH[2] || '', dia_chi: '42 Đường Ví Dụ, Phường Bến Thành', vdo: vd('00118', 'Chờ giao', { kenh: 'Ahamove', dia_chi: '42 Đường Ví Dụ, Phường Bến Thành', tre_khung_gio: 1 }) }),
@@ -85,6 +85,6 @@ module.exports = [
   canh('so-don-nhieu', async function (t) { await t.click('#sddNhieu'); await t.waitForSelector('.shi'); }),
   canh('so-don-gop', async function (t) { await t.click('#sddNhieu'); await t.click('.shi'); await t.waitForSelector('#sddChot'); await bamDon(t, 'VGB-1047'); }),
   canh('so-don-phan-cong', async function (t) { await t.click('[data-sddthe$="VGB-1047"] [data-sddviec]'); await t.waitForSelector('.shi'); }),
-  canh('so-don-tre-giao', async function (t) { await t.click('[data-sddtre]'); await t.waitForSelector('[data-sddthe]'); }),
+  canh('so-don-tre-giao', async function (t) { await t.click('[data-sddquen]'); await t.waitForSelector('[data-sddthe]'); }),
   canh('so-don-cai-dat', async function (t) { await t.click('#vgbAct'); await t.waitForSelector('[data-hc]'); })
 ];

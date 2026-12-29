@@ -21,7 +21,7 @@ function moi() {
     ra: ra, console: console, Promise: Promise, JSON: JSON, Math: Math, Date: Date, String: String, Object: Object, Number: Number,
     h: function (s) { return (s == null ? '' : String(s)).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); },
     money: function (n) { return String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); },
-    posChipNut: function (attr, chu, dang, x, mau) { return '<button type="button" ' + attr + ' data-dang="' + (dang ? 1 : 0) + '" style="color:' + mau + '">' + g.h(chu) + '</button>'; },
+    posChipNut: function (attr, chu, dang, x, mau) { return '<button type="button" ' + attr + ' data-dang="' + (dang ? 1 : 0) + '" style="color:' + mau + '">' + chu + '</button>'; },
     frame: function (t, html, opt) { ra.t = t; ra.html = html; ra.footer = (opt || {}).footer || ''; return { querySelector: function () { return null; } }; },
     toast: function (m) { ra.toast.push(m); },
     go: function (f) { ra.go.push(f); },
@@ -143,7 +143,7 @@ ca('màn Công việc: ba hàng chip có đếm, tìm không dấu, dòng có ch
       { ma: 'v2', ten: 'Đóng lò nướng', ai: 'Người Mẫu C', han: '21:45 - 22:30', k: 'chua', chu: 'Chưa làm', mau: 'y', ten_diem: 'Điểm Mẫu A' }] };
   g.cvVe();
   var html = g.ra.html;
-  dung('chip đếm', html.indexOf('Tất cả 2') >= 0 && html.indexOf('Chưa làm 1') >= 0);
+  dung('chip đếm', html.replace(/<\/?span>/g, '').indexOf('Tất cả 2') >= 0 && html.replace(/<\/?span>/g, '').indexOf('Chưa làm 1') >= 0);
   dung('chip ngày', html.indexOf('Tháng này') >= 0 && html.indexOf('Mọi điểm') >= 0);
   dung('dòng xong có người, điểm, video', html.indexOf('✓ Người Mẫu B bấm Đã xong · 10 điểm · ▶ video') >= 0);
   dung('2 dòng', dem(html, 'data-cvct=') === 2);

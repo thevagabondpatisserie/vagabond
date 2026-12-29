@@ -209,7 +209,7 @@ async function scrXkPvNew() {
     var ds = XPV.bang || [];
     var q = (st.tim || '').toLowerCase().trim();
     return ds.filter(function (d) {
-      if (st.nhan && d.nhan !== st.nhan) return false;
+      if (!locKhop(st.nhan, d.nhan)) return false;
       if (!q) return true;
       return vgbKhop([d.ten, d.ma, d.nhom], q); /* v583: tim theo tung tu, bo dau, bo dau cau (vgbKhop). */
     });
@@ -308,7 +308,7 @@ async function scrXkPvNew() {
       '<div class="vf" id="xpvbangO">' +
       '<div class="vfh"><span class="ic">🧾</span><b>Đếm còn lại</b><span class="bat">Bắt buộc</span></div>' +
       '<input class="vfi" id="xpvtim" placeholder="Tìm tên hoặc mã hàng..." value="' + h(st.tim) + '" style="margin-bottom:8px">' +
-      '<div style="padding-bottom:9px">' + locGon([{ ten: 'Nhóm hàng', html: nhanChips() }]) + '</div>' +
+      '<div style="padding-bottom:9px">' + locGon([{ ten: 'Nhóm hàng', tap: st.nhan || '', html: nhanChips() }]) + '</div>' +
       '<div id="xpvBang">' + bangHtml() + '</div>' +
       tomTatHtml() +
       '</div>' +

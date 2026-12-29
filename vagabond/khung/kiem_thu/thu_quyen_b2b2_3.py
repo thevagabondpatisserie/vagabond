@@ -324,9 +324,9 @@ def giao_dien():
 
 @ca('B2b2 QLDT: cửa tìm xa và in phiếu bị thu trước khi đọc; dùng chung giữ vai cũ')
 def cua_phu():
-    from vagabond import van_don as vd, tim_ma_don, tang_qua
+    from vagabond import co_banh, van_don as vd, tim_ma_don, tang_qua
     with _world(scope=['QLDT','TQV'],roles=['Sales User']), patch.object(frappe,'get_all',side_effect=AssertionError('đọc trước cửa')):
-        bi_chan(tim_ma_don.tim,'DON-THU');bi_chan(vd.phieu_in_qldt,['VD-THU']);bi_chan(tang_qua.tin_zalo,'TQ-THU')
+        bi_chan(tim_ma_don.tim,'DON-THU');assert bi_chan(co_banh.lay,'["VD-THU"]')[1]=='Bạn chưa được vào mục này.';bi_chan(vd.phieu_in_qldt,['VD-THU']);bi_chan(tang_qua.tin_zalo,'TQ-THU')
     with _world(['QLDT','TQV'],scope=['QLDT','TQV']):
         bi_chan(tim_ma_don.tim,'DON-THU');bi_chan(tang_qua.tin_zalo,'TQ-THU')
     with _world(['QLDT'],scope=['QLDT']),patch.object(ncc,'_cong_ty_doc',return_value='CT-A'),patch.object(vd,'_doc_phieu_in',return_value=[]) as fn:

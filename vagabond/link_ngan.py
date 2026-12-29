@@ -34,4 +34,4 @@ def duong_form(duong, chuoi_hoi=""):
 	if not m:
 		return ""
 	hoi = str(chuoi_hoi or "").lstrip("?")
-	return "/banh?f=" + m.group(1) + ("&" + hoi if hoi else "")
+	return "/?f=" + m.group(1) + ("&" + hoi if hoi else "")

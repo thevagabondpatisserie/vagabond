@@ -185,3 +185,88 @@ def _thieu_a_thua_b():
 			filters={"vgb_nhan_tt": ndc.THIEU, "vgb_nhan_da_xu_ly": 0, "docstatus": 1}, pluck="name"))
 	finally:
 		_don()
+
+
+@ca("v1171 kho giao dư, một món hai dòng, nhận đủ: không lập phiếu trả, tồn hai kho giữ nguyên; nhận thiếu 2 thì trả đúng 2")
+def _hai_dong_mot_mon():
+	ct, kho_di, kho_nhan, a, b = _nen()
+	try:
+		_nhap(ct, a, kho_di, 19)
+		_nhap(ct, b, kho_di, 19)
+		goc = khong_nem("điều chuyển A 16 + 3", lambda: _chuyen(ct, [(a, 16), (a, 3)], kho_di, kho_nhan))
+		if not goc:
+			return
+		# Hai số cho hai dòng: đúng dạng tab mở từ bản cũ gửi lên.
+		r = khong_nem("nhận đủ", lambda: _xac_nhan(kho_nhan, goc.name, [{"ma": a, "nhan": 16}, {"ma": a, "nhan": 3}]))
+		if r:
+			la("Đã nhận đủ, không phiếu trả", (r["trang_thai"], r["phieu_tra"], _phieu_tra_cua(goc.name)), ("Đã nhận đủ", "", []))
+			la("tồn giữ nguyên", (_ton(a, kho_nhan), _ton(a, kho_di)), (19.0, 0.0))
+		goc = khong_nem("điều chuyển B 16 + 3", lambda: _chuyen(ct, [(b, 16), (b, 3)], kho_di, kho_nhan))
+		if not goc:
+			return
+		r = khong_nem("màn mới gửi một số cho cả món: 17", lambda: _xac_nhan(kho_nhan, goc.name, [{"ma": b, "nhan": 17}]))
+		if r:
+			for x in _phieu_tra_cua(goc.name):
+				nen._DA_TAO.append(("Stock Entry", x["name"]))
+			la("trả đúng 2", (_ton(b, kho_nhan), _ton(b, kho_di)), (17.0, 2.0))
+	finally:
+		_don()
+
+
+@ca("v1171 phiếu ghi đơn vị lớn (1 = 1.000 đơn vị kho): giao 2 nhận 1 thì sổ kho trả 1.000, không phải 1")
+def _don_vi_lon():
+	ct, kho_di, kho_nhan, a, _ = _nen()
+	try:
+		lon = _luu(frappe.get_doc(dict(doctype="UOM", uom_name="DV1171-" + frappe.generate_hash(length=6)))).name
+		mon = frappe.get_doc("Item", a)
+		mon.append("uoms", {"uom": lon, "conversion_factor": 1000})
+		mon.flags.ignore_permissions = True
+		mon.save(ignore_permissions=True)
+		_nhap(ct, a, kho_di, 2000)
+		se = xuat_kho._phieu_moi("chuyen", ct)
+		se.from_warehouse, se.to_warehouse = kho_di, kho_nhan
+		se.append("items", {"item_code": a, "qty": 2, "uom": lon, "conversion_factor": 1000, "s_warehouse": kho_di, "t_warehouse": kho_nhan,
+			"expense_account": xuat_kho._tk_chi_phi(ct)})
+		if khong_nem("điều chuyển 2 đơn vị lớn", lambda: (_luu(se), se.submit())) is None:
+			return
+		la("kho nhận có 2.000", _ton(a, kho_nhan), 2000.0)
+		r = khong_nem("nhận 1", lambda: _xac_nhan(kho_nhan, se.name, [{"ma": a, "nhan": 1}]))
+		if r:
+			for x in _phieu_tra_cua(se.name):
+				nen._DA_TAO.append(("Stock Entry", x["name"]))
+			la("mỗi kho 1.000", (_ton(a, kho_nhan), _ton(a, kho_di)), (1000.0, 1000.0))
+	finally:
+		_don()
+
+
+@ca("v1171 màn Xuất huỷ và Việc cần làm trên dữ liệu thật: phiếu huỷ nháp hiện, phiếu trừ kho bù không hiện")
+def _man_xuat_huy():
+	from vagabond import viec_can_lam
+
+	ct, kho_di, kho_nhan, a, _ = _nen()
+
+	def nhap(**o):
+		se = xuat_kho._phieu_moi("huy", ct)
+		se.from_warehouse = kho_di
+		se.append("items", {"item_code": a, "qty": 1, "s_warehouse": kho_di, "expense_account": xuat_kho._tk_chi_phi(ct)})
+		se = _luu(se)
+		if o:
+			# Ghi thẳng ô nối hoá đơn: ca này chỉ kiểm câu đọc danh sách, không cần hoá đơn thật.
+			frappe.db.set_value("Stock Entry", se.name, o, update_modified=False)
+		return se.name
+	try:
+		_nhap(ct, a, kho_di, 5)
+		huy, bu, bo = nhap(), nhap(vgb_hd_tru_bu="HD-KIEM-1171"), nhap(vgb_huy=1)
+		with patch.object(xuat_kho, "_duoc_xuat", lambda: True):
+			ten = {x["name"] for x in xuat_kho.ds_phieu("huy", 40)}
+		la("màn Xuất huỷ", (huy in ten, bu in ten, bo in ten), (True, False, False))
+		viec = {x["ma"] for x in viec_can_lam._viec_xuat_kho(set(), [kho_di], "khong-phai-toi@example.com")}
+		la("Việc cần làm của kho", (huy in viec, bo in viec), (True, False))
+		la("kho khác không thấy", viec_can_lam._viec_xuat_kho(set(), [kho_nhan], "khong-phai-toi@example.com"), [])
+	finally:
+		_don()
+
+
+# Cách ly Cài đặt kho (Codex #1171 P1, loại 15): `_nen` đặt allow_negative_stock; mọi ca của
+# tệp chỉ đọc, ghi Stock Settings giả, khung so dòng thật trong tabSingles ngay sau từng ca.
+nen.cai_dat_rieng_cho_tep(__name__, "Stock Settings")

@@ -31,12 +31,12 @@ class _Doc(dict):
 		self[o] = v
 
 
-def _chay(tk="THAUCHI", dong=(), but_toan=(), lo="", cty="CTY", kiem=None, **o):
+def _chay(tk="THAUCHI", dong=(), but_toan=(), lo="", ra="", cty="CTY", kiem=None, **o):
 	doc = _Doc(dict({"name": "APP-GIA", "loai": "NCC", "trang_thai": hs.TT_DA_DUYET}, **o))
 	with ExitStack() as s:
 		for vao, ten, tra in ((hs, "_kiem", None), (bs, "khoa_phieu", None), (hs, "_cong_ty_hoa_don", cty),
 				(hs, "_tk_cong_ty", TK), (bs, "doc_hien_tai", {"dong": list(dong)}), (hs, "_but_toan_cua_ho_so", list(but_toan)),
-				(lc, "_lo_khac", lo), (hs, "_nguon_chi_cho_man", {"ma": "CHINH"}), (hs, "_ghi_vet", None)):
+				(lc, "_lo_khac", lo), (lc, "tk_da_ra", ra), (hs, "_so_phai_chuyen", {"con": 1}), (hs, "_do_chinh_xac", 0), (hs, "_nguon_chi_cho_man", {"ma": "CHINH"}), (hs, "_ghi_vet", None)):
 			s.enter_context(patch.object(vao, ten, MagicMock(return_value=tra)))
 		if kiem:
 			s.enter_context(patch.object(hs, "_kiem", kiem))
@@ -54,6 +54,7 @@ def _duoc():
 	for t in (hs.TT_NHAP, hs.TT_CHO_FIN, hs.TT_CHO_GD, hs.TT_DA_DUYET, hs.TT_TU_CHOI):
 		for loai in ("NCC", "Hoan ung HD", None):
 			la("%s %s" % (t, loai), _chay(trang_thai=t, loai=loai), ([("tk_chi", "THAUCHI")], ""))
+	la("v1180 trong lô mà tiền đã ra đúng từ tài khoản chọn: đổi được", _chay(lo="LC-GIA", ra="THAUCHI"), ([("tk_chi", "THAUCHI")], ""))
 	la("chọn lại đúng tài khoản cũ: không ghi gì", _chay(tk_chi="THAUCHI"), ([], ""))
 
 
@@ -71,7 +72,8 @@ def _khong_duoc():
 		("đã gắn mã sao kê", dict(ma_giao_dich="BT-GIA"), "Bỏ đối chiếu"),
 		("đã giữ bộ sao kê", dict(dong=[{"name": "BT-GIA"}]), "Bỏ đối chiếu"),
 		("đã có bút toán", dict(but_toan=[{"name": "PE-GIA"}]), "bút toán"),
-		("đang trong lô chi", dict(lo="LC-GIA"), "LC-GIA"),
+		("trong lô, sao kê chưa về", dict(lo="LC-GIA"), "LC-GIA"),
+		("trong lô, tiền đã ra từ tài khoản khác", dict(lo="LC-GIA", ra="CHINH"), "đã đi từ tài khoản CHINH"),
 	):
 		ghi, loi = _chay(**k)
 		la("%s: không ghi" % ten, ghi, [])
@@ -106,3 +108,11 @@ def _man():
 	r = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "tk_chi_1154.js")],
 		capture_output=True, text=True, timeout=120)
 	dung("bộ hành vi chạy đạt:\n" + (r.stdout + r.stderr)[-2500:], r.returncode == 0)
+
+
+@ca("v1180 tiền của hồ sơ đã ra từ tài khoản nào: đọc đúng dòng gộp của nó, chưa chắc thì để trống")
+def _tk_da_ra():
+	for ten, phan, mong in (("có dòng", {"bt": "BT-2"}, "THAUCHI"), ("lô chưa tách được", {"bt": ""}, ""), ("không ở lô nào", None, "")):
+		with patch.object(lc, "phan_cua_ho_so", return_value=phan), \
+				patch.object(frappe.db, "get_value", side_effect=lambda dt, n, o: {"BT-2": "THAUCHI"}[n]):
+			la(ten, lc.tk_da_ra("APP-GIA", 1), mong)

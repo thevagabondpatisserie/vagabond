@@ -243,7 +243,7 @@ def du_lieu_tang():
         if dt!=t.SI:return []
         rows=[Row(name='TANG-A',company='CT-A',docstatus=1,grand_total=100,creation='2026-12-01',posting_date='2026-12-01',owner='nguoi@example.invalid'),
               Row(name='TANG-B',company='CT-B',docstatus=1,grand_total=200,creation='2026-12-01',posting_date='2026-12-01',owner='nguoi@example.invalid'),
-              Row(name='TANG-QL',company='CT-A',docstatus=0,grand_total=30,creation='2026-12-01',posting_date='2026-12-01',vgb_tang_ql_tt=t.QL_CHO,vgb_tang_ql='thu@example.invalid',vgb_tang_ql_nguoi_xin='nguoi@example.invalid')]
+              Row(name='TANG-QL',company='CT-A',docstatus=0,grand_total=30,creation='2026-12-01',posting_date='2026-12-01',vgb_tang_ql_tt=t.QL_CHO,vgb_tang_ql='thu@example.invalid',vgb_tang_ql_nguoi_xin='nguoi@example.invalid',vgb_tang_loai='noi_bo',vgb_tang_ma_ly_do='N1',vgb_tang_ly_do='Thử món, kiểm mẻ')]
         loc=kw.get('filters',{})
         if loc.get('company'):rows=[r for r in rows if r.company==loc['company']]
         if 'vgb_tang_ql' in loc:
@@ -266,7 +266,12 @@ def tang_nen():
             for mod,fn in [(old,legacy),(t,current)]:
                 with _world(scope=scope,roles=['Sales User']),du_lieu_tang() as calls,patch.dict(mod.__dict__,{'_diem_cua_don':lambda q:'DB-THU','_ten_diem':lambda:[],'_thieu_tai_khoan':lambda:0}):
                     r=getattr(mod,fn)();got.append((r,calls))
-            assert got[0]==got[1],current
+            # v1183 thêm chặng Chưa khai xong, v1185 thêm con_thieu: ba ô trên dòng, một chip và một lượt đếm ảnh (chỉ khoá đơn đã lọc phạm vi). Còn lại giữ y nền.
+            moi,goi=got[1]
+            for d in (moi[2] if isinstance(moi,tuple) else moi.get('dong') or []):d.pop('chua_khai',None);d.pop('chang_tang',None);d.pop('con_thieu',None)
+            if 'cac_chang' in moi:moi['cac_chang']=[c for c in moi['cac_chang'] if c['k']!='chua_khai']
+            if 'cac_chang' in got[0][0]:got[0][0]['cac_chang']=[c for c in got[0][0]['cac_chang'] if c['k']!='chua_khai']
+            assert (got[0][0],[c for c in got[0][1] if c[0]!='File'])==(moi,[c for c in goi if c[0]!='File']),current
             errors=[]
             for mod,fn in [(old,legacy),(t,current)]:
                 with _world(scope=scope):
@@ -398,6 +403,11 @@ def quy_them():
             assert getattr(n,'xuat_excel'+suffix)(chi_toi=0)['so_dong']==len(names)
             bi_chan(getattr(n,other))
             bi_chan(getattr(n,'danh_sach'+suffix),diem='DB-X')
+            # Chọn nhiều, loại trừ điểm (#1164) giao với phạm vi được xem (#1163), màn và Excel như nhau.
+            for diem,con in [('DB-A',['NQ-A']),('DB-A|DB-B',names),('!DB-A',[x for x in names if x!='NQ-A']),('!DB-X',names),('!DB-A|DB-B',[])]:
+                assert [r['name'] for r in getattr(n,'danh_sach'+suffix)(diem=diem)['ds']]==con,(suffix,diem)
+                assert getattr(n,'xuat_excel'+suffix)(diem=diem)['so_dong']==len(con),(suffix,diem)
+            bi_chan(getattr(n,'danh_sach'+suffix),diem='DB-A|DB-X')
             bi_chan(getattr(n,'chi_tiet'+suffix),'NQ-X')
             if suffix:bi_chan(n.chi_tiet_bntm,'NQ-B')
             d=getattr(n,'chi_tiet'+suffix)('NQ-A');assert 'tai_anh_' in d['anh_minh_chung'] and 'data:' not in d['chu_ky_ben_giao']

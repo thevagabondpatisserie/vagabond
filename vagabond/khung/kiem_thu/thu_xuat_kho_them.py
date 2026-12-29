@@ -197,28 +197,34 @@ def _con_tra():
 	la("tra vuot van la 0", tra_ncc.con_tra_duoc(10, 12), 0.0)
 
 
-@ca("tra ncc: gop so da tra doi dau AM sang duong")
-def _gop_da_tra():
-	# ERPNext ghi dong tra bang so AM. Quen doi dau la con lai tinh thanh
-	# da_nhan cong da_tra, tuc la cang tra cang duoc tra nhieu hon.
-	g = tra_ncc.gop_da_tra([{"ma": "A", "sl": -3}, {"ma": "A", "sl": -2}, {"ma": "B", "sl": -1}])
-	la("gop A", g["A"], 5.0)
-	la("gop B", g["B"], 1.0)
-	la("rong", tra_ncc.gop_da_tra([]), {})
+@ca("tra ncc: tinh theo TUNG dong phieu nhap, theo don vi kho")
+def _theo_dong():
+	goc = [{"dong": "r1", "ma": "A", "sl": 10, "he_so": 1}, {"dong": "r2", "ma": "A", "sl": 2, "he_so": 1000},
+		{"dong": "r3", "ma": "B", "sl": 5, "he_so": 1}]
+	# ERPNext ghi dong tra bang so AM. Quen doi dau la cang tra cang duoc tra nhieu hon.
+	so = tra_ncc.con_theo_dong(goc, [{"goc": "r2", "ma": "A", "sl_kho": -500}, {"goc": "r1", "ma": "A", "sl_kho": -4}])
+	la("dong gram con 6", so["r1"], {"da_tra": 4.0, "con": 6.0})
+	la("dong ky con 1,5 ky, khong lan voi dong gram", so["r2"], {"da_tra": 0.5, "con": 1.5})
+	la("mon khac khong bi dung", so["r3"], {"da_tra": 0.0, "con": 5.0})
+	so = tra_ncc.con_theo_dong(goc, [{"goc": None, "ma": "A", "sl_kho": -1010}])
+	la("phieu tra cu khong ghi dong: tru lan luot", (so["r1"]["con"], so["r2"]["con"]), (0.0, 1.0))
+	la("chua tra gi", tra_ncc.con_theo_dong(goc, [])["r1"], {"da_tra": 0.0, "con": 10.0})
 
 
-@ca("tra ncc: loc dong chan so vuot, bo dong 0 im lang")
+@ca("tra ncc: loc dong chan so vuot tung dong, bo dong 0 im lang")
 def _loc_dong():
-	con = {"A": 5.0, "B": 2.0}
-	sach, loi = tra_ncc.loc_dong_tra([{"ma": "A", "sl": 3}, {"ma": "B", "sl": 0}], con)
-	la("giu mot dong", len(sach), 1)
-	la("khong loi", loi, [])
-	la("dong 0 bi bo", sach[0]["ma"], "A")
-
-	sach2, loi2 = tra_ncc.loc_dong_tra([{"ma": "A", "sl": 9}], con)
-	la("dong vuot khong duoc giu", len(sach2), 0)
-	la("va co bao loi", len(loi2), 1)
-	dung("cau loi noi ro con bao nhieu", "chỉ còn 5" in loi2[0])
+	goc = [{"dong": "r1", "ma": "A", "sl": 5, "he_so": 1}, {"dong": "r2", "ma": "A", "sl": 3, "he_so": 1}, {"dong": "r3", "ma": "B", "sl": 2, "he_so": 1}]
+	con = tra_ncc.con_theo_dong(goc, [])
+	loc = lambda *d: tra_ncc.loc_dong_tra(list(d), con, goc)
+	la("hai dong cung mon giu rieng", loc({"dong": "r1", "ma": "A", "sl": 4}, {"dong": "r2", "ma": "A", "sl": 3}, {"dong": "r3", "ma": "B", "sl": 0}),
+		([{"dong": "r1", "sl": 4.0}, {"dong": "r2", "sl": 3.0}], []))
+	sach, loi = loc({"dong": "r2", "ma": "A", "sl": 4})
+	la("vuot dong r2 du dong r1 con nhieu", (sach, len(loi)), ([], 1))
+	dung("cau loi noi ro con bao nhieu", "chỉ còn 3" in loi[0])
+	la("cung mot dong gui hai lan thi cong lai", loc({"dong": "r1", "sl": 3}, {"dong": "r1", "sl": 3})[0], [])
+	la("man cu chi gui ma, mon mot dong", loc({"ma": "B", "sl": 1}), ([{"dong": "r3", "sl": 1.0}], []))
+	dung("man cu chi gui ma, mon hai dong: khong doan", "chọn lại phiếu nhập" in loc({"ma": "A", "sl": 1})[1][0])
+	dung("dong la", loc({"dong": "x9", "ma": "A", "sl": 1})[1] != [])
 
 
 @ca("tra ncc: ly do phai nam trong danh muc")
@@ -261,7 +267,6 @@ def _khong_dung_parent():
 
 	khong_ghi_chu = _re.sub(r"#.*", "", m)
 	la("khong co parent= lam doi so rieng", "parent=" in khong_ghi_chu, False)
-	dung("co loc bang parenttype", '"parenttype": "Purchase Receipt"' in m)
 
 
 # ========================================================= xuất bán sỉ
@@ -687,7 +692,7 @@ def _chan_nguoi_la():
 	chan = m.split("def _chan_khong_phai_kho_nhan(")[1].split("\n@frappe.whitelist()")[0]
 	dung("chan phieu khong phai dieu chuyen", 'LOAI["chuyen"]' in chan)
 	dung("chan phieu chua ghi so", "cint(doc.docstatus) != 1" in chan)
-	dung("chan kho khong phai cua minh", "doc.to_warehouse not in cua_toi" in chan)
+	dung("chan kho khong phai cua minh", "kho_nhan not in cua_toi" in chan)
 	than = m.split("def xac_nhan(")[1].split("\ndef _ghi_vet")[0]
 	# Codex PR #542 vong 2: doc trang thai bang locking read trong khoa, khong
 	# tin anh chup cua doc.

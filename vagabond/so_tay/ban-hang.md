@@ -118,14 +118,36 @@ Chọn Chuyển khoản thì máy hiện mã QR điền sẵn số tiền và n�
 |---|---|
 | Chưa khai số tài khoản nhận chuyển khoản nên chưa sinh được mã QR | Nhờ quản lý khai tài khoản nhận tiền của điểm bán |
 | Khoản này đã gắn cho hoá đơn ... | Một khoản tiền chỉ thuộc một hoá đơn, chọn khoản khác |
-| Bill mang mã ... (đang chờ lưu, sau 15 phút chưa ai lưu thì gắn được) | Có thể bill đó đang hiện mã QR ở máy khác. Chờ đủ 15 phút rồi dò lại |
+| Bill mang mã ... (đang chờ lưu, sau 15 phút chưa ai lưu thì gắn được) | Bill đó có thể đang mở ở máy khác. Chờ đủ 15 phút rồi dò lại |
+| Khách ghi hai mã trong một lần chuyển | Cộng các bill, so với tiền đã nhận, đúng thì lưu |
 
 **Lưu ý**
 - Hoá đơn chưa lưu thì dò chỉ để xem tiền về chưa; lưu xong mới gắn được.
-- Đơn Pancake đã có tài khoản riêng của đơn, đừng gửi thêm mã QR khác cho khách, tiền sẽ mất đường đối soát tự động.
+- Đơn Pancake đã có tài khoản riêng, đừng gửi mã QR khác cho khách.
 - Bill chuyển khoản chưa về đủ tiền thì máy chưa tự ghi sổ.
 - Quản lý cửa hàng xem mọi bill chuyển khoản trong ngày ở màn Đối soát chuyển khoản: xem mục "Đối soát bill trả chuyển khoản mọi điểm bán" (chương Kế toán).
 
+
+## Bán tại quầy: điện thoại báo khi khách chuyển khoản
+Từ khoá: báo tiền về, thông báo chuyển khoản, SePay, thay Lark, thông báo điện thoại, tiền về quầy, đã nhận tiền
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân, người đứng quầy | Bán tại quầy (/ban-tai-quay) | Chạm vào thông báo trên điện thoại |
+
+Khách chuyển khoản cho bill quầy thì điện thoại của người đứng quầy đang trong ca nhận thông báo: mã bill, số tiền, đã đủ hay còn thiếu.
+
+**Các bước**
+1. Quản lý khai tên một lần: Cài đặt, Điểm bán, chọn điểm, mục Nhân viên đứng điểm này, thêm người, bấm [[Lưu]].
+2. Người đứng quầy bật một lần trên điện thoại của mình: Cài đặt, [[Thông báo trên điện thoại]].
+3. Khi có thông báo, chạm vào để mở Bán tại quầy. Đang làm bill thì bill đó giữ nguyên.
+4. Thông báo ghi "không ghi mã bill": bấm [[Dò tiền chuyển khoản]] để tìm đúng khoản rồi gắn vào hoá đơn.
+5. Thông báo ghi "hai mã trong một lần chuyển": cộng các bill khách trả, so với số tiền đã nhận rồi mới chốt.
+
+**Lưu ý**
+- Chỉ báo tiền khách chuyển khoản cho quầy. Tiền thẻ Shinhan kết toán và tiền vào tài khoản công ty không báo.
+- Thông báo không có số dư tài khoản.
+- Trong giờ bán 7h tới 22h, chưa ai Vào ca thì báo mọi người của điểm. Ngoài giờ chỉ báo người còn trong ca.
 
 ## Bill chuyển khoản bị mất, huỷ nhầm hoặc bớt giá
 Từ khoá: app tải lại, mất bill, mở lại bill, chọn nhầm điểm bán, huỷ bill đã nhận tiền, lập lại bill, tiền dính bill cũ, bớt giá, khách trả thừa, chuyển lại tiền dư
@@ -755,10 +777,10 @@ Từ khoá: hàng tặng, biếu tặng, quà tặng, đền bù, KOL, marketing
 |---|---|---|
 | Thu ngân, Sales | Bán tại quầy (/ban-tai-quay); Doanh số (/doanh-so) | [[Gửi quản lý duyệt]] |
 
-Khách không trả tiền, hoá đơn vẫn xuất nguyên giá, nguyên thuế theo luật hàng biếu tặng. Từ v838 phải có quản lý duyệt rồi mới giao hàng tặng cho khách.
+Hoá đơn vẫn xuất nguyên giá, nguyên thuế. Quản lý duyệt rồi mới giao hàng tặng.
 
 **Các bước**
-1. Tính tiền như thường, chọn Hàng tặng, bấm [[Thu tiền]]. Đơn online thì mở Chi tiết đơn bên Doanh số, bấm chip Hàng tặng.
+1. Tính tiền như thường, chọn Hàng tặng, bấm [[Thu tiền]]. Đơn online thì mở Chi tiết đơn, bấm chip Hàng tặng. Màn Nhập đơn tay thì lưu xong máy tự mở đơn.
 2. Chọn Loại tặng: [[Khách VIP]], [[Đền bù]], [[Marketing]], [[Đối tác]], [[Nội bộ]] hoặc [[Khác]].
 3. Chọn một Lý do trong danh sách hiện ra.
 4. Cần ghi thêm thì điền ô bên dưới (người nhận, KOL, đối tác, lý do cụ thể). Có ghi chú Pancake thì bấm [[Chép vào]].
@@ -774,7 +796,8 @@ Khách không trả tiền, hoá đơn vẫn xuất nguyên giá, nguyên thuế
 | Đơn ... đã ghi sổ, không đổi sang Hàng tặng được nữa. | Liên hệ kế toán trưởng |
 
 **Lưu ý**
-- Một nút lưu cả phương thức, loại, lý do, ảnh. Thiếu một thứ là không lưu gì.
+- Đơn tặng luôn đủ giá bảng giá, không giảm giá. Điểm và mã khách đã dùng thì máy trả lại.
+- Khai chưa xong thì 23:55 người lập nhận tin nhắc riêng.
 
 ## Quản lý duyệt hàng tặng tại quầy
 Từ khoá: duyệt tặng tại quầy, quản lý duyệt hàng tặng, chờ quản lý, duyệt cho giao, xin duyệt tặng, hàng tặng chờ duyệt, từ chối tặng
@@ -811,11 +834,14 @@ Từ khoá: duyệt hàng tặng, duyệt đơn tặng, giám đốc duyệt, t�
 |---|---|---|
 | Giám đốc | Duyệt đơn hàng tặng (/duyet-don-hang-tang) | [[Duyệt đơn]], [[Từ chối]] |
 
-Đơn hàng tặng chỉ ghi sổ được sau khi Giám đốc duyệt. Đơn còn chờ quản lý tại quầy thì giám đốc bấm Duyệt đơn như thường, tính luôn bước quản lý; giám đốc từ chối thì quầy thấy hộp đỏ.
+Đơn hàng tặng chỉ ghi sổ được sau khi Giám đốc duyệt. Hệ thống kiểm sẵn, ghi Đề xuất duyệt hoặc Đề xuất xem lại, chia hai mục Đủ chứng cứ và Cần xem. Đơn còn chờ quản lý tại quầy thì giám đốc duyệt là tính luôn bước quản lý; từ chối thì quầy thấy hộp đỏ.
 
 **Các bước**
 1. Mở màn Duyệt đơn hàng tặng.
-2. Bấm [[Duyệt đơn]] hoặc [[Từ chối]].
+2. Bấm [[Duyệt đơn]] hoặc [[Từ chối]] ngay trên đơn.
+3. Duyệt nhiều đơn ở mục Đủ chứng cứ: bấm ô vuông hoặc [[Chọn tất cả]], rồi bấm nút Duyệt ở đáy màn.
+4. Chạm vào đơn để xem món, ảnh, mục Hệ thống đã kiểm.
+5. Bấm ô số ở đầu màn để lọc, bấm lại để bỏ lọc.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -825,7 +851,9 @@ Từ khoá: duyệt hàng tặng, duyệt đơn tặng, giám đốc duyệt, t�
 
 **Lưu ý**
 - Người tặng và người duyệt không là một người.
-- Sửa món hay số tiền sau khi duyệt thì đơn quay về chờ duyệt.
+- Sửa món, tiền, khách, lý do, ảnh hoặc khách trả tiền sau khi duyệt thì đơn quay về chờ duyệt.
+- Đủ chứng cứ khi: lý do chọn sẵn và đủ người nhận; quản lý khác người xin đã duyệt; không thấy khách trả tiền; giá khớp bảng giá; đơn đền bù có ảnh và đơn mua trong 30 ngày; người nhận chưa được tặng 2 đơn khác trong 90 ngày; người xin dưới 15 đơn trong 90 ngày; đơn không quá 2.000.000 đ.
+- Hệ thống không tự duyệt.
 
 ## Vì sao đơn còn treo, chưa ghi sổ được
 Từ khoá: đơn treo, đơn còn treo, chưa ghi sổ, không ghi sổ được, chưa chốt, cuối ngày, 23h, tự ghi sổ, đơn nháp, chưa xuất hoá đơn, chuỗi cuối ngày, pending
@@ -834,7 +862,7 @@ Từ khoá: đơn treo, đơn còn treo, chưa ghi sổ, không ghi sổ đượ
 |---|---|---|
 | Sales, thu ngân, kế toán | Đơn còn treo (/don-con-treo) | Chip lý do |
 
-Đơn từ hôm trước trở về chưa ghi sổ được nằm ở đây kèm lý do. Đơn hôm nay xem ở màn bán hàng của điểm bán.
+Đơn trước hôm nay chưa ghi sổ được nằm ở đây kèm lý do. Bấm [[Cả hôm nay]] để thấy thêm đơn hôm nay.
 
 **Các bước**
 1. Chọn khoảng 7, 14, 30 hoặc 90 ngày.
@@ -849,11 +877,11 @@ Từ khoá: đơn treo, đơn còn treo, chưa ghi sổ, không ghi sổ đượ
 | Chuyển khoản nhưng ngân hàng chưa nhận đủ tiền, cũng chưa có mã tham chiếu | Dò tiền về hoặc gõ mã tham chiếu |
 | Bán công nợ nhưng chưa chọn khách công nợ | Chọn khách |
 | Còn là phiếu tạm tính | Khách trả xong thì chốt hoá đơn |
-| Đơn hàng tặng đang chờ Giám đốc duyệt, hoặc bị từ chối | Nhắc Giám đốc, hoặc sửa theo lý do từ chối |
+| Đơn hàng tặng chưa khai xong, đang chờ duyệt hoặc bị từ chối | Người lập khai nốt hoặc sửa; chờ duyệt thì máy đã nhắc người duyệt |
 
 **Lưu ý**
 - Bill quầy đủ điều kiện nằm yên 4 tiếng thì máy tự ghi sổ và xuất hoá đơn. Phần còn lại chạy ở chuỗi cuối ngày, giờ đặt ở màn Cài đặt cuối ngày (mặc định 23:00).
-- 23:55 nhóm Zalo đã tích tin "Đơn chưa ghi sổ còn sót lúc 23:55" nhận tin báo đơn còn treo, không còn gửi thư.
+- 23:55 nhóm Zalo đã tích tin "Đơn chưa ghi sổ còn sót lúc 23:55" nhận một tin. Đơn tặng nhắc riêng người đang giữ việc.
 - Đơn hôm trước nay đã đủ điều kiện: máy tự ghi sổ vào hôm nay.
 - Ghi sổ tay, huỷ ghi sổ là việc của kế toán; cần thì liên hệ kế toán trưởng.
 
@@ -1592,6 +1620,58 @@ Bếp làm một mẻ lớn (BTP sẵn và đủ decor) cho những ngày sau. T
 - Số còn của đợt chỉ để bếp theo dõi. Web nhận theo ba ô Web nhận: ngày mai theo Bán được của phiếu ngày mai, ngày kia và ngày thứ ba theo BTP sẵn, xa hơn theo số tối đa mỗi ngày.
 - Lịch Refill của bếp nằm cuối màn, dưới danh sách bánh.
 
+## Đếm bánh cuối ngày ở quầy và tủ Sales
+Từ khoá: đếm bánh, kiểm bánh cuối ngày, kiểm tay, lệch, thiếu bánh, dư bánh, phiếu đếm, in phiếu đếm, chụp phiếu, chốt ngày, bánh trong tủ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quầy | Kiểm bánh hôm nay (/kiem-banh), tab của nơi mình | [[Đếm bánh]] |
+
+Đếm tủ trước khi chốt ngày. Ghi số xong hệ thống mới báo khớp hay lệch.
+
+**Các bước**
+1. Mở tab của nơi mình, bấm [[Đếm bánh]].
+2. Đếm bánh còn trong tủ, gồm cả bánh khách đặt mà chưa lấy. Gõ số, bấm Enter hoặc sang ô khác là đã lưu.
+3. Món có nhiều ngày làm thì ghi đủ từng ngày. Món đã hết thì ghi 0, hoặc bấm [[Các món còn lại đã hết, ghi 0]].
+4. Món báo lệch: bấm [[Xem chỗ lệch]], sửa ở đơn hoặc bill bị quên, rồi chọn lý do.
+5. Đóng, bấm [[Chốt ngày]].
+
+**Đếm bằng giấy**
+1. Bấm [[In phiếu đếm]], đi đếm rồi viết số vào phiếu.
+2. Bấm [[Chụp phiếu đã đếm]]. Hệ thống điền sẵn, xem lại từng số rồi bấm Lưu.
+
+**Hay gặp**
+| Việc | Cách làm |
+|---|---|
+| Đếm xong còn bán tiếp | Không cần đếm lại, hệ thống tự trừ phần bán sau lúc đếm |
+| Nhận thêm bánh sau khi đếm | Hệ thống bỏ số đếm cũ của món đó, đếm lại |
+| Đơn không giao được, bánh mang về tủ | Đếm cả bánh đó, báo dư là đúng |
+| Món không có trong danh sách | Bấm [[Thêm mã]] ở bảng rồi đếm |
+| Ghi nhầm | Gõ số khác. Xoá trắng ô là bỏ lần đếm |
+
+**Lưu ý**
+- Lệch chỉ để nhắc, không chặn chốt ngày, không trừ tồn kho.
+- Tồn đầu ngày mai lấy theo số đếm. Ở tủ Sales, bánh khách đã đặt còn nằm trong tủ được bớt ra.
+- Sales đếm được trong ngày hôm nay. Quầy đếm được khi bảng ngày đó chưa chốt.
+
+## Bánh nhận tự vào đợt nhập ở Kiểm bánh của quầy
+Từ khoá: đợt nhập, đợt 1, nhận bánh, cùng chuyến, chuyến khác, gõ hai lần, số nhận bánh
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quầy | Nhận bánh; Kiểm bánh, tab của quầy | [[Đã nhận, in N tem]] |
+
+Quầy ghi nhận ở màn Nhận bánh thì đợt nhập bên Kiểm bánh tự có số, không gõ lại. Chưa ghi ở Nhận bánh thì đợt nhập vẫn gõ tay như cũ.
+
+**Các bước**
+1. Bánh về, ghi ở màn Nhận bánh, đúng điểm nhận của quầy mình.
+2. Mở Kiểm bánh: dưới món có dòng "Đợt 1 lấy từ Nhận bánh".
+3. Quầy đã gõ tay một đợt trước đó thì đầu bảng hỏi. Cùng một chuyến thì bấm Cùng chuyến; chuyến khác thì bấm [[Chuyến khác, cộng thêm]].
+
+**Lưu ý**
+- Sửa, xoá bên Nhận bánh thì đợt đổi theo. Tự sửa ô đợt ở Kiểm bánh thì từ đó theo số vừa sửa.
+- Bảng đã chốt thì không đổi nữa.
+
 ## Xem lại bảng Kiểm bánh ngày cũ và bánh bán sau giờ chốt
 Từ khoá: hôm qua, ngày khác, ngày cũ, tra soát tồn, đã chốt, số lúc chốt, bán sau chốt, tồn hôm sau, chốt ngày, tồn sai
 
@@ -2082,7 +2162,7 @@ Từ v678 (giám đốc chốt 20/11/2026: hệ thống tự chốt).
 
 **Bạn cần làm**
 1. Quầy: thấy tin bàn đã chuyển khoản thì không thu nữa.
-2. Bill không tự chốt (chuyển thiếu, thiếu mã bill, bill chia nhiều cách trả): bấm Dò tiền chuyển khoản rồi chốt như cũ.
+2. Bill không tự chốt (chuyển thiếu, thiếu mã bill, một lần chuyển ghi hai mã bill, bill chia nhiều cách trả): bấm Dò tiền chuyển khoản rồi chốt như cũ.
 
 **Lưu ý**
 - Hệ thống chỉ chốt, ghi sổ vẫn theo nhịp và kiểm tiền lại lần nữa. Khách gọi thêm món sau khi lấy mã thì trang tự lấy số tiền mới.
@@ -2245,7 +2325,7 @@ Từ khoá: hộp tết, eau de mùi, hộp bánh dứa, khăn bandana, bánh m�
 - Bánh mùa trước hệ thống tự kéo vào bảng không lên web cho tới khi nhập Bếp làm, Nhà in giao, Nhóm hoặc Loại Panettone, Bûche.
 
 ## Quà tặng máy tự thêm vào đơn đặt
-Từ khoá: quà tặng, tặng món, mua x tặng y, mua 1 tặng 1, quà kèm đơn, khăn tặng, khăn bandana, 150 đơn đầu tiên, hết quà, hàng tặng
+Từ khoá: quà tặng, tặng món, mua x tặng y, mua 1 tặng 1, quà kèm đơn, khăn tặng, khăn bandana, 150 hộp đầu tiên, tổng số món quà, hết quà, hàng tặng
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -2254,21 +2334,21 @@ Từ khoá: quà tặng, tặng món, mua x tặng y, mua 1 tặng 1, quà kèm 
 
 **Khai chương trình**
 1. Màn Khuyến mãi, tạo chương trình, chọn cách thức Tặng món hoặc Mua X tặng Y.
-2. Thêm món Điều kiện (khách phải mua) và món Ưu đãi (được tặng). Tặng theo giá trị đơn thì điền hoá đơn tối thiểu.
+2. Thêm món Điều kiện (khách phải mua) và món Ưu đãi (được tặng). Theo giá trị đơn thì điền hoá đơn tối thiểu.
 3. Bật [[Máy tự thêm vào đơn đặt]].
-4. Điền ngày kết thúc và tổng số lượt, bật chương trình, bấm Lưu.
+4. Muốn giới hạn thì điền ngày kết thúc, tổng số lượt (đếm theo đơn) hoặc [[TỔNG SỐ MÓN QUÀ]]. Bật chương trình, bấm Lưu.
 
-**Khác nhau:** Tặng món cho mỗi đơn một phần. Mua X tặng Y đủ bao nhiêu bộ tặng bấy nhiêu.
+**Khác nhau:** Tặng món cho mỗi đơn một phần. Mua X tặng Y theo số bộ: 150 hộp đầu tiên mỗi hộp một khăn thì điền tổng số món quà 150. Còn 2 khăn mà khách mua 5 hộp thì đơn đó có 2 khăn.
 
 **Sales**
 - Chọn món khách mua, dưới mục Món tự hiện quà 0 đ và số lượt còn.
 - Không cần thêm món quà, không giảm giá tay. Lỡ thêm thì máy đổi món đó sang 0 đ. Thêm lần nữa là khách mua thêm, có tính tiền.
-- Quà vừa hết lượt lúc bấm Tạo đơn: món đã đổi trở lại dòng tính tiền, máy báo và chưa tạo đơn. Khách không mua thì bỏ món đó, rồi bấm Tạo đơn lại.
+- Quà vừa hết lúc bấm Tạo đơn: món trở lại dòng tính tiền, máy báo và chưa tạo đơn. Khách không mua thì bỏ món đó, bấm lại.
 - Sửa đơn đã lên mà thẻ báo đang tính tiền món quà: bấm Bỏ ra nếu khách không mua thêm.
 
 **Máy tự làm**
-- Đơn web và đơn Sales có quà ngay lúc lưu. Hết lượt, hết hạn thì ngừng.
-- Đơn huỷ hoặc bỏ món phải mua thì trả lượt. Đơn đã có quà giữ quà.
+- Đơn web và đơn Sales có quà ngay lúc lưu. Hết lượt, hết món quà, hết hạn thì ngừng.
+- Đơn đổi số hộp thì số quà đổi theo. Đơn huỷ thì trả lượt. Đơn đã có quà giữ quà.
 - Có điền chữ gọi quà trên web thì hết quà web tự bỏ câu đó.
 
 ## Quà tặng kèm đơn trên hoá đơn và sổ kho
@@ -3609,6 +3689,28 @@ Từ khoá: thông báo khách nhắn, chuông chat khách, tắt thông báo ch
 - Tin ghi chưa biết khách nhận chưa: xem lại trên kênh của khách trước khi gửi câu khác.
 - Bấm Xếp loại ở đầu màn để phân loại chat bằng tay, không cần bật trợ lý. Hàng này đứng yên khi cuộn.
 
+## Madeleine: tiếng chuông khi khách nhắn
+Từ khoá: chuông tin nhắn, tiếng chuông chat, âm báo tin khách, đổi chuông chat, tắt tiếng, khách nhắn không kêu, chat tư vấn khách
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quản lý | Madeleine | Biểu tượng chuông ở hàng nút trên cùng, [[Nghe thử]] |
+
+Khách nhắn tới là máy đang mở app kêu một tiếng ngắn, kể cả khi bạn đang ở màn khác của app. Tiếng này khác chuông đơn gọi món và âm báo tiền về.
+
+**Các bước**
+1. Vào app, chạm vào màn một lần. Từ lúc đó máy bắt đầu nghe tin, không cần mở Madeleine.
+2. Muốn đổi tiếng: mở Madeleine, bấm biểu tượng chuông cạnh nút cài đặt, chọn Hai nốt (có sẵn), Giọt nước hoặc Ba tiếng gõ. Bấm là nghe luôn.
+3. Không muốn máy này kêu: chọn Tắt tiếng. Biểu tượng chuông có gạch chéo.
+
+**Lưu ý**
+- Mỗi máy nhớ kiểu của máy đó. Khách gửi liền nhiều câu thì 10 giây mới kêu một lần. Sales trả lời thì không kêu.
+- Đang mở Madeleine thì kêu sau vài giây. Ở màn khác thì chậm khoảng 15 giây, để app chạy ngầm sau cửa sổ khác thì có thể chậm tới một phút.
+- Tải lại trang hay mở lại app thì chạm vào màn một lần nữa, trình duyệt mới cho phát tiếng.
+- Ai mở được Madeleine thì máy người đó kêu. Máy nào không trực chat thì chọn Tắt tiếng.
+- Khoá màn hình hay đóng app thì không có tiếng này, vẫn nhận thông báo trên điện thoại như trước.
+- Zalo riêng: chỉ máy đang đăng nhập tài khoản của chủ số kêu.
+
 ## Madeleine: khách nhắn nhiều kênh chung một khung chat
 Từ khoá: gộp chat, gộp kênh, khách nhắn Facebook và Zalo, trùng số điện thoại, trả lời qua kênh nào, tách chat, gộp nhầm, chat tư vấn khách
 
@@ -4186,7 +4288,7 @@ Màn này gộp Vận đơn và Quản lý đơn hàng đặt trước. Nhân vi
 2. Bấm một trong sáu ô số để chỉ xem nhóm đó, bấm lại để xem đủ.
 3. Bấm nút trên dòng để làm việc kế tiếp. Đơn Pancake cũng phân công, gọi xe, thu tiền ở đây.
 4. Bấm vào đơn để xem giao hàng, món, tiền, sửa đơn. Trên máy tính, đơn mở ở bên phải, danh sách vẫn còn.
-5. Bấm Cần chuẩn bị để xem tổng từng loại bánh.
+5. Bấm Cần chuẩn bị để xem tổng từng loại bánh. Dĩa, nĩa, nến nằm ở phần Đồ kèm theo đơn.
 
 **Đơn nằm ở điểm nào**
 | Nguồn | Điểm bán |
@@ -4202,6 +4304,92 @@ Màn này gộp Vận đơn và Quản lý đơn hàng đặt trước. Nhân vi
 - Đơn chưa biết điểm nằm ở chip Chưa rõ điểm.
 - Lọc không ra đơn: câu báo ghi đúng phạm vi đang lọc.
 - Đơn Pancake ngày xa về sau tối đa 30 phút.
+
+## In cờ cắm bánh, xếp sẵn trang A4
+Từ khoá: cờ bánh, in cờ, làm cờ, lời chúc, Figma, Happy Birthday, màu cờ, cờ vàng, cờ đỏ, in A4, cắt cờ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quầy | Đơn hàng | [[In cờ]] |
+
+Hệ thống đọc lời chúc trên đơn, vẽ cờ đúng màu của bánh, xếp kín trang A4. Không cần Figma.
+
+**Các bước**
+1. Mở Đơn hàng, lọc đúng ngày và điểm. Bấm [[In cờ]]. Chỉ một đơn thì mở đơn đó, bấm [[In cờ cho đơn này]].
+2. Nhìn lại từng lá cờ. Sai chữ hay đổi màu thì bấm [[Sửa chữ, màu]].
+3. Bấm [[+]] hoặc [[-]] để thêm, bớt số cờ. Số 0 là không in.
+4. Bấm [[In ... cờ]] ở đáy màn, chọn giấy A4, tỉ lệ 100%, in màu.
+5. Cắt theo mép cờ. Chữ nhỏ dưới cờ ghi mã đơn, giờ nhận, tên bánh.
+
+**Hay gặp**
+| Việc | Cách làm |
+|---|---|
+| Đơn hai bánh, một lời chúc | Chữ nằm ở bánh đầu. Bánh kia bấm [[Thêm cờ cho bánh này]] |
+| Cờ to hay nhỏ quá | Đổi Bề ngang lá cờ ở đầu màn |
+| Báo có đơn chưa lên cờ | Bấm dòng đó xem mã đơn. Ở Đơn hàng bấm Giao nhiều đơn, chọn Cập nhật đơn, rồi in lại |
+
+**Lưu ý**
+- Sửa chữ ở đây chỉ đổi lá cờ sắp in, lời chúc trên đơn giữ nguyên.
+- Panettone, Saigonettone, Tiramittone và bánh khách chọn không cắm cờ thì không hiện.
+- Giờ nhận, COD, thông tin hoá đơn ghi chung ô lời chúc được bỏ khỏi cờ. Vẫn nên nhìn lại trước khi in.
+
+## Tạo cờ nhanh không theo đơn, đổi màu cờ
+Từ khoá: tạo cờ nhanh, máy làm cờ, cờ gấp, đổi màu cờ, nhớ màu cờ, chữ thường, cờ cắm bánh
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quầy | Đơn hàng | [[Tạo cờ nhanh]] |
+
+**Các bước**
+1. Ở Đơn hàng hoặc màn In cờ bánh, bấm [[Tạo cờ nhanh]].
+2. Gõ mỗi dòng một cờ, tên bánh đứng trước dấu hai chấm: Very Cherry: Happy Birthday Anna. Dán nguyên ghi chú đơn cũng được.
+3. Bấm [[Tạo cờ]], nhìn lại rồi in như thường.
+
+**Màu cờ**
+| Việc | Cách làm |
+|---|---|
+| Bánh chưa có màu riêng | Bấm [[Sửa chữ, màu]], chọn màu, bấm [[Từ nay bánh ... luôn dùng cờ ...]]. Lần sau tự ra màu đó cho mọi người |
+| Khách xin màu khác | Ghi trong ngoặc ngay sau lời chúc: (cờ màu xanh dương) |
+| Khách dặn giữ chữ thường | Bấm [[Sửa chữ, màu]], chọn [[Giữ nguyên chữ]] |
+
+## Đơn hàng: đơn mới đặt, để không sót đơn nào
+Từ khoá: đơn mới, khách mới đặt, sắp xếp đơn, theo ngày giao, phát sinh trong ngày, đơn gấp, sót đơn, giờ đặt, nhãn Chưa xem, đơn chưa ai mở
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quản lý cửa hàng | Bán hàng, ô Đơn hàng | [[Theo ngày giao]], [[Phát sinh trong ngày]], [[Khách mới đặt]] |
+
+**Các bước**
+1. Bấm [[Khách mới đặt]]. Đơn vừa đặt đứng đầu, đủ mọi ngày nhận. Số màu xanh trên nút là số đơn chưa ai mở.
+2. Mở từng đơn có nhãn Chưa xem. Mở xong nhãn tắt cho mọi người.
+3. Bấm [[Phát sinh trong ngày]] để xem riêng đơn gấp: khách đặt hôm nay, nhận hôm nay. Số đỏ là đơn còn phải làm.
+4. Bấm [[Theo ngày giao]] để quay về đơn hôm nay, xếp theo giờ giao.
+
+**Lưu ý**
+- Mỗi đơn ghi giờ khách đặt. Ở Khách mới đặt, cột bên trái ghi ngày nhận.
+- Nhãn Chưa xem chỉ tắt khi Sales mở đơn. Giám đốc, Kế toán mở xem thì nhãn vẫn còn.
+- Đơn Sales tự lên không có nhãn Chưa xem. Đơn đã có người giao cũng không.
+- Mở đơn ra thấy dòng Mở đầu tiên: tên người mở và lúc mở.
+- Máy nào nhớ cách sắp xếp của máy đó.
+- Chỉ xem đơn chưa ai mở: chip Dấu hiệu, chọn Chưa xem.
+
+## Đơn hàng: đơn có thể quên giao
+Từ khoá: quên giao, sót đơn, đơn trễ, chưa ai nhận giao, chưa phân công, cảnh báo đỏ, đơn cũ chưa xong
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quản lý cửa hàng | Bán hàng, ô Đơn hàng | Dòng đỏ có thể quên giao ở đầu màn |
+
+**Các bước**
+1. Thấy dòng đỏ thì bấm vào: danh sách chỉ còn các đơn đó.
+2. Chưa ai đi giao: bấm [[Phân công giao hàng]], chọn người giao hoặc hãng xe.
+3. Đã giao rồi: mở đơn, ghi đúng người giao hoặc hãng xe và trạng thái. Đơn tự ra khỏi dòng đỏ.
+
+**Lưu ý**
+- Dòng đỏ chỉ đếm đơn giao tận nơi mà chưa ai nhận giao: hôm nay còn 30 phút là hết khung giờ, hoặc đơn hôm qua. Đơn không ghi giờ thì tính từ 20h.
+- Đặt xe hãng xong thì ghi hãng xe ngay lúc đó, không đợi giao xong, để đơn không bị báo nhầm.
+- Đơn đã có người giao, không giao được, khách tự lấy thì không báo.
+- Đơn ngày trước chưa bấm xong: chip ngày, chọn Đơn cũ chưa xong.
 
 ## Đơn hàng: sáu ô số nghĩa là gì
 Từ khoá: cần xử lý, chờ trả tiền, cần phân công, khách tự lấy, đang giao, đã giao, đơn huỷ, còn phải làm
@@ -4228,8 +4416,32 @@ Từ khoá: cần xử lý, chờ trả tiền, cần phân công, khách tự l
 - Cần chuẩn bị và Còn thu chỉ tính đơn chưa giao.
 - Đơn đã huỷ và chuyến chở hàng giữa các kho: chọn ở chip Trạng thái, chip Nguồn.
 
+## Đơn hàng và Chat: lọc theo nhân viên, khách cũ, ngày lên đơn, khách đợi lâu
+Từ khoá: lọc nhân viên lên đơn, sales lên đơn, khách cũ, khách mới, ngày lên đơn, khoảng ngày nhận, có số điện thoại, chưa có số, nhân viên phụ trách, đợi lâu nhất, khách chờ lâu, bộ lọc Pancake
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, Quầy | Đơn hàng | chip Nhân viên lên đơn, Khách cũ, mới, Ngày lên đơn |
+| Sales | Chat tư vấn khách | chip Thứ tự, Số điện thoại, Nhân viên |
+
+**Màn Đơn hàng**
+1. Nhân viên lên đơn: xem đơn của một hoặc nhiều người.
+2. Khách cũ, mới: khách cũ là người đã mua trước ngày lên đơn này, tính theo số điện thoại.
+3. Ngày lên đơn: xem đơn vừa lên hôm nay dù khách hẹn nhận ngày khác. Chọn được từ ngày tới ngày.
+4. Khoảng ngày nhận: chọn từ ngày tới ngày.
+5. Chip Đã lưu có sẵn các bộ dùng chung của từng điểm: giao sáng, giao chiều, tự lấy.
+
+**Màn Chat tư vấn khách**
+1. Thứ tự, chọn Đợi lâu nhất lên đầu: khách nhắn mà chưa ai trả lời xếp theo thời gian chờ, lâu nhất trên cùng. Mặc định vẫn là tin mới nhất trên cùng.
+2. Số điện thoại: lọc khách đã có số hoặc chưa có số để xin thêm.
+3. Nhân viên: xem khách đang do ai phụ trách, hoặc Chưa có người.
+
+**Lưu ý**
+- Đơn lên trên Pancake trước đây không ghi tên người lên đơn và ngày lên đơn nên nằm ở mục Chưa rõ.
+- Muốn chọn nhiều người hay loại trừ: xem mục Chọn nhiều, loại trừ và lưu bộ lọc hay dùng.
+
 ## Đơn hàng: tìm đơn bằng mã khách đọc
-Từ khoá: tìm đơn, mã đơn web, mã DW, mã WO, mã O2O, mã đơn hàng, khách khiếu nại, tra cứu đơn cũ, phiếu tặng
+Từ khoá: tìm đơn, tìm nhiều đơn, dán nhiều mã, mã đơn web, mã DW, mã WO, mã O2O, mã đơn hàng, khách khiếu nại, tra cứu đơn cũ, phiếu tặng
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -4250,6 +4462,7 @@ Khách chỉ biết mã của nơi khách đặt. Mã đó hiện trong chip tr�
 **Các bước**
 1. Gõ mã vào ô tìm. Có gạch hay không gạch, gõ phần đuôi từ năm ký tự đều được. Số đơn đặt trước ERP, số vận đơn, mã xe cũng tìm được.
 2. Đơn không có trong khoảng ngày đang xem thì hệ thống tự tìm ở mọi ngày. Bấm Xem đơn ngày để mở đúng ngày của đơn.
+3. Nhiều đơn: dán các mã cách nhau bằng dấu cách, ví dụ 101495 101496, tối đa 20 mã. Mã nào không có thì màn ghi ở dòng Không thấy.
 
 **Lưu ý**
 - Đơn gọi món tại bàn không giao đi nên không nằm trong danh sách. Ô tìm nói rõ điểm bán, bàn và số hoá đơn.
@@ -4269,6 +4482,24 @@ Từ khoá: sót đơn, quên phân công, đơn chưa có người giao, thông
 **Lưu ý**
 - Báo cho Sales đang trong ca; không ai trong ca thì báo mọi Sales. Phải bật Thông báo trên điện thoại ở Cài đặt.
 - Mỗi đơn báo một lần, dời giờ thì báo lại; lần báo nào chưa tới được điện thoại nào thì 15 phút sau báo lại. Đơn chưa trả tiền cũng được báo.
+
+## Đơn hàng: điện thoại báo khi khách trả đủ tiền
+Từ khoá: tiền về, chuyển khoản, đã nhận tiền, đủ tiền, thông báo điện thoại, SePay, báo Sales
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Bán hàng, ô Đơn hàng | Bấm vào thông báo |
+
+**Các bước**
+1. Khách trả đủ tiền đơn đặt trước, điện thoại nhận thông báo ghi mã đơn, số tiền và ngày nhận.
+2. Bấm thông báo để mở đúng đơn đó.
+3. Xem xong, bấm nút X ở đầu hàng bộ lọc để trở lại danh sách.
+
+**Lưu ý**
+- Báo cho Sales đang trong ca; không ai trong ca thì báo mọi Sales. Trước 7h và từ 22h chỉ báo người còn trong ca. Phải bật Thông báo trên điện thoại ở Cài đặt.
+- Áp dụng cho đơn có mã VGB, trả bằng chuyển khoản hoặc thẻ. Chuyển khoản về thì khoảng 5 phút sau có thông báo.
+- Trả chưa đủ, hoặc Sales tự bấm [[Ghi đã trả]], thì không có thông báo.
+- Đơn đã dời ngày nhận thì màn hiện nút Xem đơn ngày, bấm vào để mở.
 
 ## Đơn hàng: gợi ý sẵn người giao, hãng xe
 Từ khoá: gợi ý phân công, giao cho ai, chọn nhân viên giao hàng, chọn hãng xe, đặt BE hay nhân viên
@@ -4372,9 +4603,9 @@ Từ 16h hôm trước hoặc sáng ngày giao, hệ thống nhắn người đ�
 3. Chip Dấu hiệu, chọn Thiếu số ĐT: xin số người đặt, ghi vào đơn. "Chỉ có số nhận" có thể là quà: đừng gọi người nhận.
 4. Nhân viên giao hàng: đơn ghi "Nhờ nhận hộ" thì mở đơn, gọi đúng tên và số người nhận hộ.
 
-| Dấu trên đơn | Nghĩa là |
+| Dấu trên danh sách món | Nghĩa là |
 |---|---|
-| Đã xác nhận | Khách nhận đúng giờ, đúng địa chỉ |
+| Khách đồng ý giao | Đúng giờ, địa chỉ: khỏi gọi |
 | Chưa trả lời | Đã nhắn mà khách chưa bấm |
 | Cần gọi khách | Hệ thống chưa nhắn được |
 | Khách xin đổi | Khách muốn đổi giờ hoặc địa chỉ |
@@ -4382,14 +4613,14 @@ Từ 16h hôm trước hoặc sáng ngày giao, hệ thống nhắn người đ�
 
 **Lưu ý**
 - Quản lý Sales bật tin Hỏi trước khi giao ở Cài đặt trợ lý trả lời khách. Chưa bật thì hệ thống không nhắn.
-- Đơn không lên từ khung chat cần mẫu Zalo được duyệt và số người đặt.
-- Trang khách mở không hiện giá.
-- Người đặt khác người nhận: hệ thống chỉ nhắn người đặt.
+- Đơn ngoài khung chat cần mẫu Zalo được duyệt, số người đặt. Zalo hỏng thì gửi WhatsApp.
+- Trang khách không có giá.
+- Hệ thống chỉ nhắn người đặt.
 - Đơn đổi giờ hoặc địa chỉ sau khi khách xác nhận thì hệ thống hỏi lại, tối đa ba lần.
 - Bánh rời tiệm hoặc tới giờ giao thì khách không đổi được nữa.
 
 ## Đơn hàng: giao nhiều đơn cùng lúc
-Từ khoá: gộp chuyến, xếp tuyến, in vận đơn, in nhiều đơn, đối soát COD, đồng bộ Pancake, tạo vận đơn tay
+Từ khoá: in danh sách món, tổng món trong ngày, gộp chuyến, xếp tuyến, in vận đơn, in nhiều đơn, đối soát COD, đồng bộ Pancake, tạo vận đơn tay
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -4399,12 +4630,14 @@ Từ khoá: gộp chuyến, xếp tuyến, in vận đơn, in nhiều đơn, đ�
 1. Chọn ngày ở chip ngày, bấm [[Giao nhiều đơn]] ở đáy màn.
 2. Gộp chuyến: bấm từng đơn cùng ngày, bấm nút Gộp ở đáy, chọn người giao.
 3. In phiếu giao hàng: bấm từng đơn rồi bấm nút In ở đáy. Muốn lấy hết: bấm [[Chọn tất cả]]; chọn lại từ đầu: [[Bỏ chọn tất cả]].
-4. Xếp tuyến, Đối soát COD, Cập nhật đơn làm cho đúng ngày ghi trên nút.
-5. Tạo vận đơn tay (Sales): lấy sẵn ngày đang xem, dùng khi giao món không có đơn trên hệ thống.
+4. In danh sách món: mọi đơn đang xem được chọn sẵn, bấm vào đơn để bỏ ra, bấm nút In món ở đáy. Tờ A4 cộng theo món, tính cả đơn đã giao, bỏ đơn huỷ, có cột Thực tế và Lệch.
+5. Xếp tuyến, Đối soát COD, Cập nhật đơn làm cho đúng ngày ghi trên nút.
+6. Tạo vận đơn tay (Sales): lấy sẵn ngày đang xem, dùng khi giao món không có đơn trên hệ thống.
 
 **Lưu ý**
 - Đơn vừa đặt chưa chọn được: bấm Cập nhật đơn rồi chọn lại.
 - Đơn đã giao, đơn khác ngày không gộp chung chuyến được.
+- Danh sách món là món khách đặt. Đếm bánh còn trong tủ thì vào Kiểm bánh, bấm Đếm bánh.
 
 ## Mọi đơn thành đơn đặt trước ERP, nối yêu cầu sản xuất
 Từ khoá: đơn đặt trước ERP, công tắc 100% đơn, đơn Pancake vào ERP, gợi ý YCSX, yêu cầu sản xuất

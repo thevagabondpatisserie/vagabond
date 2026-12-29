@@ -76,6 +76,28 @@ function duLieu() {
   return B;
 }
 
+/* v1187 (Codex #1196): máy ảnh giả cho anh-nho.js. Ảnh gốc 4000 x 3000; bản thu 300 KB chỉ có
+   khi ca gọi may.xong(), để thấy trang có CHỜ thu xong rồi mới gửi hay không. */
+function mayAnh(g) {
+  var cu = g.document.createElement, may = { ve: [], xong: null };
+  g.File = function (khuc, ten, o) { this.size = khuc[0].size; this.name = ten; this.type = o.type; };
+  g.URL = { createObjectURL: function () { return 'blob:gia'; }, revokeObjectURL: function () {} };
+  g.Image = function () { var a = this; a.naturalWidth = 4000; a.naturalHeight = 3000; Object.defineProperty(a, 'src', { set: function () { Promise.resolve().then(function () { a.onload(); }); } }); };
+  g.document.createElement = function (ten) {
+    if (ten !== 'canvas') return cu(ten);
+    return { getContext: function () { return { drawImage: function (a, x, y, w, h) { may.ve.push([w, h]); }, getImageData: function () { return { data: [0, 0, 0, 255] }; } }; },
+      toBlob: function (r, kieu) { may.xong = function () { r({ size: 300000, type: kieu }); }; } };
+  };
+  return may;
+}
+/* Nạp đúng các tệp mà trang thật nạp, đúng thứ tự trong trang. */
+function napTheoTrang(g, ten) {
+  var ht = fs.readFileSync(path.join(GOC, 'vagabond', 'www', 'bien-tap-web.html'), 'utf8');
+  (ht.match(/web_order\/[a-z-]+\.js/g) || []).map(function (x) { return x.slice(10); })
+    .filter(function (x) { return ten.indexOf(x) >= 0; }).forEach(function (x) { vm.runInContext(doc(x), g, { filename: x }); });
+}
+function tepGui(form) { return form.tepThat.map(function (x) { return [x[0], x[1].name, x[1].type, x[1].size]; }); }
+
 function appMoi(tuy) {
   tuy = tuy || {};
   var tl = dg.taiLieuGia();
@@ -141,14 +163,13 @@ function appMoi(tuy) {
   };
   var g = { console: console, JSON: JSON, Math: Math, Number: Number, String: String, Object: Object, Array: Array, Promise: Promise, Error: Error,
     RegExp: RegExp, Date: Date, Intl: Intl, Set: Set, parseInt: parseInt, encodeURIComponent: encodeURIComponent, document: docu, fetch: fetchGia,
-    FormData: function () { this.tep = []; this.append = function (k, v) { this.tep.push([k, v && v.name]); }; } };
+    FormData: function () { this.tep = []; this.tepThat = []; this.append = function (k, v) { this.tep.push([k, v && v.name]); this.tepThat.push([k, v]); }; } };
   g.window = g;
   vm.createContext(g);
-  vm.runInContext(doc('chuyen-muc.js'), g, { filename: 'chuyen-muc.js' });
-  vm.runInContext(doc('bien-tap-blog.js'), g, { filename: 'bien-tap-blog.js' });
-  vm.runInContext(doc('bien-tap-moi.js'), g, { filename: 'bien-tap-moi.js' });
+  var may = mayAnh(g);
+  napTheoTrang(g, ['anh-nho.js', 'chuyen-muc.js', 'bien-tap-blog.js', 'bien-tap-moi.js']);
   var app = {
-    g: g, tl: tl, goi: goi, B: function () { return B; }, taiLai: function () { return taiLai; },
+    g: g, may: may, tl: tl, goi: goi, B: function () { return B; }, taiLai: function () { return taiLai; },
     tim: function (c) { return tl.body.querySelectorAll(c); },
     mot: function (c) { var r = tl.body.querySelectorAll(c); if (r.length !== 1) throw new Error('mong dung 1 ' + c + ', co ' + r.length); return r[0]; },
     bam: async function (el) { el.dispatchEvent(dg.suKien('click', {}, el)); await nghi(); },
@@ -573,7 +594,7 @@ function appMoi(tuy) {
         toggle: function (c, f) { var d = ds(), co = d.indexOf(c) >= 0; if (f === undefined) f = !co; d = d.filter(function (x) { return x !== c; }); if (f) d.push(c); el.setAttribute('class', d.join(' ')); return f; },
         contains: function (c) { return ds().indexOf(c) >= 0; } }; } });
     var ht = fs.readFileSync(path.join(GOC, 'vagabond', 'www', 'bien-tap-web.html'), 'utf8');
-    var than = ht.slice(ht.indexOf('<div id="bt-cu"'), ht.indexOf('<script src="/assets/vagabond/web_order/khoi.js'));
+    var than = ht.slice(ht.indexOf('<div id="bt-cu"'), ht.indexOf('<script src="/assets/vagabond/web_order/'));
     var tl = dg.taiLieuGia(); dg.doc(than, tl.body); tl.body.dataset.nguoi = 'mv';
     tl.getElementById('preview').contentWindow = { postMessage: function () {} };
     var khoi = [];
@@ -590,12 +611,15 @@ function appMoi(tuy) {
         createTextNode: function (x) { var e = tl.createElement('span'); e.textContent = x; return e; },
         querySelector: function (c) { return c.indexOf('meta') === 0 ? { content: 'csrf' } : (tl.querySelector(c) || {}); },
         querySelectorAll: function (c) { return tl.querySelectorAll(c); } },
-      fetch: function () { return Promise.resolve({ ok: true, status: 200, json: function () { return Promise.resolve({ message: JSON.parse(JSON.stringify(B)) }); } }); } };
+      FormData: function () { this.tepThat = []; this.append = function (k, v) { this.tepThat.push([k, v]); }; },
+      fetch: function (url, cau) {
+        var laAnh = String(url).indexOf('.tai_anh') > 0; if (laAnh) anhGui.push(cau.body);
+        return Promise.resolve({ ok: true, status: 200, json: function () { return Promise.resolve({ message: laAnh ? { url: '/files/web-moi.png' } : JSON.parse(JSON.stringify(B)) }); } }); } };
+    var anhGui = [], may = mayAnh(g);
     g.window = g; g.addEventListener = function () {}; g.confirm = function () { return true; };
     vm.createContext(g);
-    vm.runInContext(doc('khoi.js'), g, { filename: 'khoi.js' });
-    vm.runInContext(doc('bien-tap.js'), g, { filename: 'bien-tap.js' });
-    return { tl: tl, g: g,
+    napTheoTrang(g, ['anh-nho.js', 'khoi.js', 'bien-tap.js']);
+    return { tl: tl, g: g, may: may, anhGui: anhGui,
       them: async function (ten) { await nghi(); var b = [].slice.call(tl.getElementById('them-khoi').children).filter(function (x) { return String(x.textContent).indexOf(ten) >= 0; })[0]; b.onclick(); await nghi(); },
       so: function () { return String(tl.getElementById('so-khoi').textContent); },
       bao: function () { return String(tl.getElementById('trang-thai').textContent); } };
@@ -854,6 +878,39 @@ function appMoi(tuy) {
     await app.bam(ve);
     await app.bam(app.mot('.bt-chan-luu').querySelector('[data-luu]'));
     bang('ve anh co san', app.cuoi('luu_nhan').thay, { anh_thiep_nho: ['/files/web-moi.png', ''] });
+  });
+
+  await ca('v1187 (Codex #1196) The Tuyen dung: chon anh 12 MB thi CHO thu nho xong moi gui, may chu nhan dung ban da thu', async function () {
+    var app = appMoi(); await nghi();
+    await app.the('tuyen_dung');
+    var tep = app.mot('[data-tep-anh="VTT-0001"]');
+    tep.files = [{ name: 'quay-moi.png', type: 'image/png', size: 12 * 1024 * 1024 }];
+    var dang = tep.onchange(); await nghi();
+    bang('chua thu xong thi chua gui', app.dem('tai_anh'), 0);
+    app.may.xong(); await dang; await nghi();
+    bang('co anh', app.may.ve, [[1600, 1200]]);
+    bang('tep trong yeu cau', tepGui(app.cuoi('tai_anh')), [['file', 'quay-moi.jpg', 'image/jpeg', 300000]]);
+    bang('ghi vi tri', app.cuoi('doi_anh_tuyen_dung'), { ma_vi_tri: 'VTT-0001', anh: '/files/web-moi.png' });
+  });
+
+  await ca('v1187 (Codex #1196) Nang cao: chon anh nang o khoi thi gui ban da thu; anh nhe gui nguyen; anh khong thu duoc qua 10 MB thi chan', async function () {
+    var n = nangCao(1, 80); await nghi();
+    n.tl.getElementById('danh-sach').querySelector('.chon-khoi').onclick(); await nghi();
+    function oTep() { return [].slice.call(n.tl.getElementById('thuoc-tinh').querySelectorAll('input')).filter(function (x) { return x.type === 'file'; })[0]; }
+    var tep = oTep(); tep.files = [{ name: 'bia.jpg', type: 'image/jpeg', size: 12 * 1024 * 1024 }];
+    var dang = tep.onchange(); await nghi();
+    bang('chua thu xong thi chua gui', n.anhGui.length, 0);
+    n.may.xong(); await dang; await nghi();
+    bang('tep trong yeu cau', tepGui(n.anhGui[0]), [['file', 'bia.jpg', 'image/jpeg', 300000]]);
+    dung('bao da tai: ' + n.bao(), n.bao().indexOf('Đã tải ảnh') === 0);
+    tep = oTep(); tep.files = [{ name: 'nhe.png', type: 'image/png', size: 200000 }];
+    await tep.onchange(); await nghi();
+    bang('anh nhe gui nguyen', tepGui(n.anhGui[1]), [['file', 'nhe.png', 'image/png', 200000]]);
+    n.g.Image = function () { throw new Error('may cu'); };
+    tep = oTep(); tep.files = [{ name: 'to.jpg', type: 'image/jpeg', size: 11 * 1024 * 1024 }];
+    await tep.onchange(); await nghi();
+    bang('qua 10 MB khong gui', n.anhGui.length, 2);
+    dung('bao chon anh nho hon: ' + n.bao(), n.bao().indexOf('Chọn ảnh dưới 10 MB') === 0);
   });
 
   console.log('Bo ca kiem HANH VI v586: trinh bien tap theo the va the Tiec');

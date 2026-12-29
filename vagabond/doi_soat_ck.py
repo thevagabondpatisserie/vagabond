@@ -30,6 +30,7 @@ import re
 import frappe
 from frappe.utils import cint, flt, getdate, nowdate
 
+from vagabond import chiem_sao_ke
 from vagabond.pt_ck import DS_CK
 
 # Ba nguồn của chip lọc trong nút Dò tiền.
@@ -542,7 +543,8 @@ def _doc_ds_bill_ck(ngay=None, diem="", cong_ty=None, chi_doc=False):
 		dm = diem_cua_dong(r.vgb_quay, r.custom_nguon, ma, diem_ds)
 		if d and dm != d:
 			continue
-		nhan = max(flt((theo_ma.get(ma) or {}).get("nhan")), flt((theo_ma.get(ma_tc) or {}).get("nhan")),
+		ro, ro_tc = chiem_sao_ke.phan_ro(theo_ma.get(ma)), chiem_sao_ke.phan_ro(theo_ma.get(ma_tc))
+		nhan = max(flt(ro[0]), flt(ro_tc[0]),
 			flt((theo_don.get(str(r.custom_pancake_display_id or "").strip()) or {}).get("nhan")))
 		# Bill đã ghi sổ là đủ tiền, khỏi hỏi sao kê theo số tham chiếu từng dòng
 		# (v646: điểm Sales có vài chục đơn mỗi ngày).
@@ -554,6 +556,7 @@ def _doc_ds_bill_ck(ngay=None, diem="", cong_ty=None, chi_doc=False):
 			"name": r.name, "ma": (str(r.custom_pancake_display_id or "") or r.name) if chi_doc else ma, "ma_tc": "" if chi_doc else ma_tc, "quay": r.vgb_quay or "", "diem": dm,
 			"gio": str(r.creation or "")[11:16], "tong": flt(r.grand_total),
 			"nhan": nhan, "tt": tt, "ghi_so": cint(r.docstatus),
+			"nhieu_ma": 1 if tt != TT_DU and (ro[2] or ro_tc[2]) else 0,
 			"khach": r.customer_name or "",
 			"vet": "" if chi_doc else str(r.vgb_ghi_chu_doi_soat or "")[-160:],
 		})

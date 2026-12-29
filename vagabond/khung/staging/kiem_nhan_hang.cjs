@@ -1,4 +1,6 @@
 // #257: lỗi kho thật phải thả ô số; sửa rồi gửi lại phải ghi đúng một phiếu.
+// v1172: nút Đã nhận hàng trên phiếu xin đã bỏ, kho xuất ghi sổ một lần ở màn Soạn hàng. Ca đi theo luồng mới,
+// giữ đủ các điều cũ: kho 30 từ chối 50, ô số không khoá, sửa 20 ghi một phiếu, mở lại còn 30.
 const fs = require('fs');
 const path = require('path');
 const {chromium} = require('playwright');
@@ -19,62 +21,81 @@ const {chromium} = require('playwright');
     const p = await c.newPage();
     const loi = [];
     p.on('pageerror', e => loi.push(e.message));
-    async function moNhan() {
+    const GOI = '/api/method/vagabond.xuat_kho.luu_dieu_chuyen';
+    async function moPhieu() {
       await p.goto(goc + '/phan-he-dat-hang');
       await p.locator('[data-go="Transfer"]').click();
       await p.locator('[data-n="' + f.phieu + '"]').click();
-      await p.locator('#vRecv').click();
+      await p.locator('#vSoan').waitFor();
+      if (await p.locator('#vRecv').count()) throw new Error('Nút Đã nhận hàng cũ phải được bỏ (v1172)');
     }
-    await moNhan();
-    const o = p.locator('[data-q="0"]');
-    await o.waitFor();
-    if (await o.inputValue() !== '50') throw new Error('Mặc định số còn phải nhận phải là50');
+    const o = p.locator('[data-xsl="0"]');
+    async function moSoan(so) {
+      await p.locator('#vSoan').click();
+      await p.waitForFunction(v => { const x = document.querySelector('[data-xsl="0"]'); return x && x.value === v; }, so);
+    }
     async function gui() {
-      await p.locator('#rcOk').click();
-      const doi = p.waitForResponse(r => r.url().includes('/api/method/vagabond.lan_nhan.nhan_theo_phieu'));
-      await p.locator('.sh [data-y]').click();
+      const doi = p.waitForResponse(r => r.url().includes(GOI));
+      await p.locator('#vxLuu').click();
       const r = await doi;
       return {status: r.status(), body: await r.json()};
     }
-    const oCu = await o.elementHandle();
+    async function phieuCho(so) {
+      const cho = p.locator('.stk', {hasText: 'Còn thiếu'}).first();
+      await cho.waitFor();
+      const chu = (await cho.innerText()).replace(/\s+/g, ' ');
+      if (!new RegExp('Còn thiếu ' + so + ' ', 'i').test(chu + ' ')) throw new Error('Phiếu xin phải còn thiếu ' + so + ': ' + chu);
+    }
+    await moPhieu();
+    await phieuCho(50);
+    // Xin 50, kho có 30: máy điền 30. Gõ quá tồn thì màn báo, không gửi.
+    await moSoan('30');
+    let daGui = 0;
+    p.on('request', r => { if (r.url().includes(GOI)) daGui++; });
+    await o.fill('50');
+    await o.press('Tab');
+    await p.locator('#vxLuu').click();
+    await p.locator('.xktd', {hasText: 'Vượt tồn 30'}).waitFor();
+    if (daGui) throw new Error('Vượt tồn mà màn vẫn gửi lên máy chủ');
+    ket.buoc.push('Điền 30 theo tồn; gõ 50 thì báo vượt tồn, chưa gửi');
+    // Người khác vừa lấy hàng nên máy chủ thấy thiếu: gửi 50 thật lên máy chủ để nó từ chối.
+    await o.fill('30');
+    await o.press('Tab');
+    await p.route('**' + GOI, r => {
+      const than = r.request().postDataJSON();
+      than.dong = JSON.stringify(JSON.parse(than.dong).map(d => Object.assign(d, {sl: 50})));
+      return r.continue({postData: JSON.stringify(than)});
+    }, {times: 1});
     const lan1 = await gui();
-    if (lan1.status < 400 || lan1.body.exc_type !== 'NegativeStockError') {
-      throw new Error('Phải tái hiện đúng lỗi kho âm từ core: ' + JSON.stringify(lan1));
+    const cau1 = JSON.stringify(lan1.body);
+    const doc1 = [String(lan1.body.exception || '')].concat(JSON.parse(lan1.body._server_messages || '[]').map(m => {
+      try { return String(JSON.parse(m).message || m); } catch (x) { return String(m); }
+    })).join(' | ');
+    if (lan1.status < 400 || !/vượt quá tồn kho/.test(doc1) || !/tồn 30(\.0)?,/.test(doc1)) {
+      throw new Error('Máy chủ phải từ chối và nêu tồn thật 30: ' + lan1.status + ' ' + cau1);
     }
-    // v611 (Codex #498 4371298484): máy chủ thay câu lõi bằng câu dễ hiểu, giữ
-    // lớp NegativeStockError. Số tồn trong câu phải là tồn THẬT 30 của kho
-    // xuất: bản a4dda06 đọc Bin của giao dịch dở nên ra "kho đang có 0".
-    const chu1 = [String(lan1.body.exception || '')];
-    try {
-      JSON.parse(lan1.body._server_messages || '[]').forEach(m => {
-        try { chu1.push(String(JSON.parse(m).message || m)); } catch (x) { chu1.push(String(m)); }
-      });
-    } catch (x) { chu1.push(String(lan1.body._server_messages || '')); }
-    const cau1 = chu1.join(' | ');
-    if (!/chưa đủ hàng/.test(cau1) || !/kho đang có 30\b/.test(cau1)) {
-      throw new Error('Câu báo thiếu hàng phải nêu tồn thật 30: ' + cau1);
-    }
-    ket.buoc.push('Câu báo dễ hiểu: ' + cau1.slice(0, 160));
-    await p.waitForFunction(el => !el.isConnected, oCu);
-    await o.waitFor();
-    if (await o.isDisabled()) throw new Error('Lỗi kho âm làm khoá cứng ô số');
+    ket.buoc.push('Câu báo của máy chủ: ' + doc1.slice(0, 160));
+    await p.waitForFunction(() => { const n = document.querySelector('#vxLuu'); return n && !n.disabled; });
+    if (await o.isDisabled()) throw new Error('Lỗi thiếu tồn làm khoá cứng ô số');
+    if (await o.inputValue() !== '30') throw new Error('Lỗi thiếu tồn làm mất số đang soạn');
     await o.fill('20');
     await o.press('Tab');
     if (await o.inputValue() !== '20') throw new Error('Số sửa bị trả về số cũ');
-    ket.buoc.push('Kho30 từ chối nhận50, ô số mở lại và giữ số sửa20');
+    ket.buoc.push('Kho 30 từ chối 50, ô số còn mở và giữ số sửa 20');
     const lan2 = await gui();
-    if (lan2.status !== 200 || !lan2.body.message || !lan2.body.message.name) throw new Error('Sửa rồi nhận lại thất bại');
+    if (lan2.status !== 200 || !lan2.body.message || !lan2.body.message.name) throw new Error('Sửa rồi ghi sổ lại thất bại: ' + JSON.stringify(lan2.body));
     ket.phieu = lan2.body.message.name;
-    // Mở lại từ trang mới: không bấm vào chi tiết cũ trong lúc back/render
-    // sau POST đang chạy; đồng thời kiểm khoá localStorage qua lần tải mới.
-    await moNhan();
-    await o.waitFor();
-    if (await o.inputValue() !== '30' || await o.isDisabled()) throw new Error('Mở lại phải còn30 và không bị khoá');
-    const cho = await p.evaluate(k => localStorage.getItem(k), 'vgbLanNhanCho:Administrator:' + f.phieu);
-    if (cho !== null) throw new Error('Lần nhận thành công còn lưu trạng thái chờ');
-    if (loi.length) throw new Error(loi.join('\n'));
-    ket.buoc.push('Nhận20 thành công, mở lại còn30, không giữ khoá chờ');
+    // Mở lại từ trang mới: phiếu xin thấy đã giao 20, còn thiếu 30, và phiếu chuyển vừa lập.
+    await moPhieu();
+    await phieuCho(30);
+    await p.locator('[data-dcx="' + ket.phieu + '"]').waitFor();
+    const nho = await p.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('vgbMaGui:') && k.includes('luu_dieu_chuyen')));
+    if (nho.length) throw new Error('Ghi sổ xong mà mã lần gửi còn lưu: ' + nho);
     await p.screenshot({path: path.join(dich, 'nhan-hang.png'), fullPage: true});
+    // Soạn tiếp thì điền theo tồn còn lại 10, không phải 30 còn thiếu.
+    await moSoan('10');
+    ket.buoc.push('Giao 20 thành công, phiếu xin còn thiếu 30, soạn tiếp điền 10 theo tồn');
+    if (loi.length) throw new Error(loi.join('\n'));
     ket.dat = true;
   } catch (e) {ket.loi = e.stack; throw e;}
   finally {

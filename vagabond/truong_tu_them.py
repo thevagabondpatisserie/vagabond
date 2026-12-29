@@ -70,6 +70,9 @@ def dung():
 	# v991: tên hàng nhà cung cấp (hãng, quy cách) trên dòng đơn mua và phiếu nhập.
 	from vagabond import ten_hang_ncc
 	_dung_nhom(ten_hang_ncc.TRUONG_MOI, "ten_hang_ncc")
+	# v1183: nhãn hiệu, xuất xứ, quy cách. SAU ten_hang_ncc (chèn sau ô của nó).
+	from vagabond import dac_diem_hang
+	dac_diem_hang.dung()
 	# v1148: hai phiếu xin cùng món cùng kho chung một dòng đơn mua.
 	from vagabond import gop_dong_mua
 	_dung_nhom(gop_dong_mua.TRUONG_MOI, "gop_dong_mua")
@@ -83,10 +86,14 @@ def dung():
 	from vagabond import hang_duoc_mua
 	_dung_nhom(hang_duoc_mua.TRUONG_MOI, "hang_duoc_mua")
 	# v1053: đơn mua phần giao dư, dấu máy tự nối hoá đơn, số đọc từ phiếu giao hàng.
-	from vagabond import chon_phieu_nhap, lech_phieu_giao, nhan_du
+	from vagabond import chon_phieu_nhap, lech_phieu_giao, nhan_du, phieu_xin
 	_dung_nhom(nhan_du.TRUONG_MOI, "nhan_du")
+	_dung_nhom(phieu_xin.TRUONG_MOI, "phieu_xin")
 	_dung_nhom(chon_phieu_nhap.TRUONG_MOI, "chon_phieu_nhap")
 	_dung_nhom(lech_phieu_giao.TRUONG_MOI, "lech_phieu_giao")
+	# v1182: dấu hoá đơn mua đã bị thay thế. SAU lech_phieu_giao (chèn sau ô của nó).
+	from vagabond import hd_thay_the
+	_dung_nhom(hd_thay_the.TRUONG_MOI, "hd_thay_the")
 
 	# Hien HO TEN thay cho dia chi thu o moi o Link tro toi User, trong toan
 	# bo ERPNext ban may tinh. Anh Viet chot 02/09/2026. Mot dong, va moi o
@@ -512,6 +519,9 @@ def dung():
 	from vagabond import lan_nhan
 
 	_dung_nhom(lan_nhan.TRUONG_MOI, "lan_nhan")
+	# v1172: mã lần gửi cho mọi cửa lập phiếu kho (chong_gui_hai.py).
+	from vagabond import chong_gui_hai
+	_dung_nhom(chong_gui_hai.TRUONG_MOI, "chong_gui_hai")
 	from vagabond import coc_app
 	_dung_nhom(coc_app.TRUONG_MOI, "coc_app")
 	# O chua cau hinh tai khoan nhan chuyen khoan theo diem ban. Doc dau
@@ -535,6 +545,9 @@ def dung():
 	from vagabond import kiem_ke
 
 	_dung_nhom(kiem_ke.TRUONG_MOI, "kiem_ke")
+	from vagabond import hach_toan_kiem_ke
+
+	_dung_nhom(hach_toan_kiem_ke.TRUONG_MOI, "hach_toan_kiem_ke")
 	# Viec giao tu man Viec hom nay (#351): o can cu, khoa chong trung tren Task.
 	from vagabond import phan_tich
 

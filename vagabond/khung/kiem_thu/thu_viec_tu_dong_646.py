@@ -21,6 +21,7 @@ import re
 import subprocess
 import unittest.mock as um
 
+from vagabond.khung.kiem_thu import loc_gon_ma
 from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
 
 gia_lap()
@@ -317,7 +318,7 @@ def _man_app():
 		"var x=%s;var y=%s;"
 		"process.stdout.write(JSON.stringify({sua:c.tdhThe(x,1),xem:c.tdhThe(x,0),luon:c.tdhThe(y,1),"
 		"dem:c.tdhDem([x,y,{bat:0,mau:'r'}]),loc:c.tdhLoc([x,y],'Bếp').map(function(v){return v.ma;})}))") % (
-		json.dumps(_nen_js()), json.dumps(tep),
+		json.dumps(_nen_js() + loc_gon_ma.ma()), json.dumps(tep),
 		json.dumps({"ma": "ghi_nhan_cuoi_ca", "bo_phan": "Bếp", "ten": "Ghi nhận sản lượng cuối ca", "mo": "m", "may": "<b>x</b>",
 			"nguoi": "n", "o": "trong", "gio": "19:00", "gio_sua": 1, "han_kieu": "luc", "han": "22:00", "mo_ta_han": "Quá 22:00",
 			"bat": 1, "man": "MFG", "tinh_hinh": "3 lệnh hôm nay chưa ghi", "mau": "y", "co_san": 0}),

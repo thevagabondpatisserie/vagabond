@@ -20,7 +20,8 @@ const {chromium} = require('playwright');
     const loi = [];
     p.on('pageerror', e => loi.push(e.message));
     await p.goto(goc + '/duyet-don-hang-tang');
-    await p.locator('[data-dtgm="' + f.hoa_don + '"]').click();
+    // v1185: nút Duyệt nằm ngay trên thẻ, bấm được khi đơn còn thu gọn và chỉ có đúng một nút.
+    await p.locator('button[data-dtgm="' + f.hoa_don + '"][aria-expanded="false"]').waitFor();
     await p.locator('[data-dtgok="' + f.hoa_don + '"]').click();
     await p.locator('#hqIn').fill('Duyet ca thu staging257');
     const duyet = p.waitForResponse(r => r.url().includes('/api/method/vagabond.hang_tang.duyet'));

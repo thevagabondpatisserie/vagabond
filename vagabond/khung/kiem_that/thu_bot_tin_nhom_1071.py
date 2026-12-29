@@ -40,7 +40,7 @@ def _ban_va_1071():
 		la("chạy lại không đổi", vp.execute(), 0)
 	doc = lambda n: frappe.db.get_value("Vagabond Kenh Zalo", n, "tin_nhan") or ""  # noqa: E731
 	la("nhóm quầy", doc(ten[0]), "hd_hddt_sot, bh_dat_ban, bh_dat_ban_sap_toi, bh_tiec, "
-		"bh_goi_mon_tai_ban, bh_khach_can_tro_giup, bh_tang_cho_ql")
+		"bh_goi_mon_tai_ban, bh_khach_can_tro_giup, bh_tang_cho_ql, bh_tang_can_khai")
 	la("nhóm Kế toán, nhóm để trống, nhóm ngoài phạm vi giữ nguyên", (doc(ten[1]), doc(ten[2]), doc(ngoai)),
 		("c1_kt, v1_kt", "", "bh_dat_ban_huy, bh_dat_ban"))
 

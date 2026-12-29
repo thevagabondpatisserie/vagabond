@@ -572,7 +572,7 @@ function bbChipHtml(c) {
 /* THUẦN: lọc theo chip và ô tìm; bo là họ chip bỏ qua khi đếm cho chính họ đó. */
 function bbLoc(ds, bo) {
   return (ds || []).filter(function (d) {
-    return (bo === 'tt' || !BB.tt || d.trang_thai === BB.tt) && (bo === 'bep' || !BB.bep || d.bep === BB.bep) &&
+    return (bo === 'tt' || locKhop(BB.tt, d.trang_thai)) && (bo === 'bep' || locKhop(BB.bep, d.bep)) &&
       (!BB.tim || vgbKhop([d.phieu, d.mon, d.ai, d.bep], BB.tim));
   });
 }
@@ -623,8 +623,8 @@ async function scrBillBep() {
   function ve() {
     var ds = bbLoc(kq.ds);
     var cc = { ma: 'bb', cuon: true,
-      ho: [{ k: 'tt', ds: BB_TT, dem: dsDemTheo(bbLoc(kq.ds, 'tt'), function (d) { return d.trang_thai; }), chon: BB.tt, tatCa: 'Mọi bill', mau: '#0d9488', hienDu: true },
-        { k: 'bep', ds: kq.may.map(function (m) { return { k: m.bep, ten: m.bep }; }), dem: dsDemTheo(bbLoc(kq.ds, 'bep'), function (d) { return d.bep; }), chon: BB.bep, tatCa: 'Mọi bếp' },
+      ho: [{ k: 'tt', nhieu: 1, ds: BB_TT, dem: dsDemTheo(bbLoc(kq.ds, 'tt'), function (d) { return d.trang_thai; }), chon: BB.tt, tatCa: 'Mọi bill', mau: '#0d9488', hienDu: true },
+        { k: 'bep', nhieu: 1, ds: kq.may.map(function (m) { return { k: m.bep, ten: m.bep }; }), dem: dsDemTheo(bbLoc(kq.ds, 'bep'), function (d) { return d.bep; }), chon: BB.bep, tatCa: 'Mọi bếp' },
         { k: 'ngay', ds: BB_NGAY, chon: BB.ngay, mau: '#0369a1' }],
       tim: { gt: BB.tim, goiY: 'Tìm món, mã phiếu, người gửi' } };
     frame(BB_TEN, bbTinhTrang(kq) + dsCongCu(cc) + '<div class="sec">' + ds.length + ' bill</div><div class="card" id="bbDs">' +

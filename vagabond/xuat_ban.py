@@ -40,6 +40,7 @@ import frappe
 from frappe.utils import add_days, cint, flt, nowdate
 
 from vagabond import xuat_kho
+from vagabond.chong_gui_hai import mot_lan
 
 # 01/10/2026 (Codex #400 v7): gỡ vai đặt hàng lên thu mua khỏi tập này, vì nó
 # không phải vai bán hàng; kho vẫn vào bằng Stock User.
@@ -190,6 +191,7 @@ def tim_khach(tu_khoa=None, gioi_han=30):
 
 
 @frappe.whitelist()
+@mot_lan("Delivery Note")
 def luu(khach=None, kho=None, nguoi_nhan=None, hop_dong=None, ghi_chu=None, dong=None):
 	"""Lap phieu giao hang va GHI SO ngay."""
 	_kiem_quyen()

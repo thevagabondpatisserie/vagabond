@@ -111,6 +111,10 @@ def _doc():
 	la("số có dấu ngăn nghìn mơ hồ", [pg._so(x) for x in ("1.500 kg", "-3", True, float("nan"), "12,5")], [None, None, None, None, 12.5])
 	la("đơn vị", [pg.cung_dvt(*x) for x in (("Ký", "Kg"), ("PCS", "Cái"), ("Gram", "Kg"), ("", ""), ("Hộp", "Thùng"))],
 		[True, True, False, False, False])
+	la("đơn vị tiếng Anh trên phiếu giao", [pg.cung_dvt(*x) for x in (("BAG", "Túi"), ("Bags", "Bao"), ("TIN", "Lon"), ("Roll", "Cuộn"), ("Tray", "Khay"), ("Pail", "Xô"))], [True] * 6)
+	la("túi với bao, thùng, gói vẫn là đơn vị khác", [pg.cung_dvt(*x) for x in (("Túi", "Bao"), ("BAG", "Thùng"), ("BAG", "Gói"), ("Lon", "Thùng"))], [False] * 4)
+	tui = [{"khoa": "t", "ma": "SOC", "ten": "Socola giả", "hang": "", "dvt": "Túi", "con": 3, "can": 0}]
+	la("phiếu giao ghi BAG thì điền sẵn", pg.ghep(tui, {"dong": [{"stt": 1, "sl": 3, "dvt": "BAG"}]})["dong"], {"t": {"sl": 3.0, "dvt": "Túi", "dien": 1}})
 	la("món màn gửi hỏng", (pg.doc_mon("{"), pg.doc_mon([1, {"ten": "x"}])), ([], []))
 
 

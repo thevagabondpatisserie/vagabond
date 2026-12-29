@@ -46,8 +46,8 @@ function mnvLoc(rows, loc, homNay, bo) {
   loc = loc || {};
   return (rows || []).filter(function (r) {
     if (loc.tim && !vgbKhop([r.ho_ten, r.email, r.sdt, r.ten_bo_phan], loc.tim)) return false;
-    if (bo !== 'tt' && loc.tt && r.tt !== loc.tt) return false;
-    if (bo !== 'bp' && loc.bp && (r.loai === 'pns' ? 'pns' : r.bo_phan) !== loc.bp) return false;
+    if (bo !== 'tt' && !locKhop(loc.tt, r.tt)) return false;
+    if (bo !== 'bp' && !locKhop(loc.bp, r.loai === 'pns' ? 'pns' : r.bo_phan)) return false;
     if (bo !== 'ngay' && loc.ngay) {
       var c = nvCach(r.ngay_moi, homNay);
       if (c == null || -c > +loc.ngay || c > 0) return false;
@@ -111,8 +111,8 @@ function mnvVe() {
   var tim = '<div style="margin:0 12px 8px"><input class="nt" id="mnv_tim" type="search" style="height:46px" placeholder="Tìm theo tên, số điện thoại, bộ phận" value="' + h(loc.tim || '') + '" aria-label="Tìm lời mời"></div>';
   var loc3 = '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' +
     locGon([
-      { ten: 'Trạng thái', html: hang(hangTt) },
-      { ten: 'Bộ phận', html: hang(hangBp) },
+      { ten: 'Trạng thái', tap: loc.tt || '', html: hang(hangTt) },
+      { ten: 'Bộ phận', tap: loc.bp || '', html: hang(hangBp) },
       { ten: 'Ngày mời', ngay: 1, html: hang(hangNgay) }]) + '</div>';
   var dong;
   if (!rows.length) {

@@ -198,17 +198,31 @@ def _duong_nop():
 		la("nộp đúng quyền, nối phiếu", (nhan, kq["name"], doc.trang_thai), ([tu_dong], "PKK-1", "Đã ghi sổ"))
 
 
-@ca("v1085: máy chỉ dùng tài khoản kế toán đã chọn; chỉ có mặc định công ty hay tài khoản tạm thì để phiếu chờ")
+@ca("v1191: máy ghi hàng thiếu vào 1381, hàng thừa vào 3381; thiếu hay đã khoá một trong hai tài khoản thì phiếu chờ kế toán")
 def _tai_khoan():
-	def thu(nguon, tk="632 - TV", loai="Cost of Goods Sold"):
-		db = NS(get_value=lambda dt, n, f: loai if dt == "Account" else "TV")
-		with um.patch.object(_fr, "db", db), um.patch.object(kk, "_tk_goi_y", lambda kho, dau_ky=0: {"tk": tk, "nguon": nguon}):
+	from vagabond import but_toan
+
+	def thu(co, khoa=()):
+		db = NS(get_value=lambda dt, n, f: (n in khoa) if dt == "Account" else "TV")
+		with um.patch.object(_fr, "db", db), um.patch.object(but_toan, "_tim_tk", lambda so, cty: {"name": so + " - TV"} if so in co else None):
 			try:
-				return kk._vao_tu_dong(KHO)["expense_account"]
+				v = kk._vao_tu_dong(KHO)
+				return v["expense_account"], v["tk_thua"]
 			except _fr.ValidationError as e:
-				return "chờ" if "Kế toán ghi sổ phiếu này một lần" in str(e) else str(e)
-	la("theo nguồn", [thu("lan_truoc_kho"), thu("lan_truoc"), thu("mac_dinh"), thu("mac_dinh", ""), thu("lan_truoc", loai="Temporary")],
-		["632 - TV", "632 - TV", "chờ", "chờ", "chờ"])
+				return str(e)[:22]
+	la("đủ hai tài khoản", thu(("1381", "3381")), ("1381 - TV", "3381 - TV"))
+	la("thiếu 1381", thu(("3381",)), "Chưa có tài khoản 1381")
+	la("3381 đã khoá", thu(("1381", "3381"), ("3381 - TV",)), "Chưa có tài khoản 3381")
+
+
+@ca("v1191: chia từng dòng theo giá trị trên sổ kho: thừa sang tài khoản hàng thừa, thiếu và bằng 0 giữ nguyên")
+def _chia_dong():
+	from vagabond import hach_toan_kiem_ke as hk
+
+	so = {"a": [{"stock_value_difference": -5}], "b": [{"stock_value_difference": 7}], "c": [{"stock_value_difference": 0}],
+		"lô bù trừ còn thiếu": [{"stock_value_difference": 3}, {"stock_value_difference": -4}]}
+	ra = hk.chia_dong([{"name": k, "expense_account": "T"} for k in list(so) + ["không có dòng sổ"]], so, "H")
+	la("tài khoản từng dòng", [d["expense_account"] for d in ra], ["T", "H", "T", "T", "T"])
 
 
 @ca("v1085: chốt phiếu thì lưu số đếm trước, ghi sổ ngay sau, không qua Chờ duyệt của ai")
@@ -303,4 +317,66 @@ def _hanh_vi():
 	js = GOI / "khung" / "kiem_thu" / "hanh_vi" / "dem_ngay_vao_so_1085.js"
 	r = subprocess.run(["node", str(js)], capture_output=True, text=True, timeout=60, cwd=str(GOI.parent))
 	la(r.stdout + r.stderr, r.returncode, 0)
-	dung("đủ 7 ca", "PASS 7 ca" in r.stdout)
+	dung("đủ 8 ca", "PASS 8 ca" in r.stdout)
+
+
+@ca("v1185: thủ kho có vai quản lý vẫn không thấy tồn sổ khi đang đếm phiếu Đếm hôm nay; chốt xong thì thấy; phiếu lập tay như cũ")
+def _che_voi_quan_ly():
+	def mo(quan_ly, **k):
+		d = _phieu(**k)
+		d.as_dict = lambda: dict(vars(d), items=[dict(vars(r)) for r in d.items])
+		with um.patch.object(kk, "_duoc_dem", lambda: None), um.patch.object(_fr, "get_doc", lambda *a, **k: d), \
+				um.patch.object(kk, "_la_quan_ly", lambda: quan_ly), um.patch.object(kk, "moc_dem", lambda x: None):
+			r = kk.mo_phieu("KK-1")
+		return r["dem_mu"], r["items"][0]["ton_he_thong"]
+	la("quản lý, đang đếm", mo(True, kho=TONG), (1, None))
+	la("người đếm thường", mo(False, kho=TONG), (1, None))
+	la("huỷ rồi mở lại được nên vẫn che", mo(True, kho=TONG, trang_thai="Đã huỷ"), (1, None))
+	la("chốt xong quản lý thấy", mo(True, kho=TONG, trang_thai="Đã ghi sổ"), (0, 1000))
+	la("phiếu lập tay, quản lý vẫn thấy hai cột", mo(True, vgb_may_chia=0, ghi_chu="Cuối tháng"), (0, 1000))
+
+
+@ca("v1185: phiếu Đếm hôm nay lệch thì chuông app giám đốc đúng lúc chốt, mọi đường ghi sổ; khớp, phiếu lập tay, ghi sổ sau đó thì không báo thêm")
+def _bao_lech():
+	from vagabond import bao_cham_cong, hooks, thong_bao
+
+	def chay(sl, cu="Đang kiểm", moi="Chờ duyệt", **k):
+		gui, sau = [], []
+		p = _phieu(kho=TONG, trang_thai=moi, items=[Phieu(item_code="A", item_name="Bột mẫu", dvt="Gram", da_dem=1, so_luong=9900 if sl != 150 else 10000,
+			ton_he_thong=10000), Phieu(item_code="B", item_name="Khăn mẫu", dvt="Cái", da_dem=1, so_luong=sl, ton_he_thong=150)], **k)
+		p.get_doc_before_save = lambda: _phieu(trang_thai=cu)
+		with um.patch.object(bao_cham_cong, "_giam_doc", lambda: {"gd@vi-du.vn"}), um.patch.object(thong_bao, "gui", lambda *a, **k: gui.append(a)), \
+				um.patch.object(_fr, "db", NS(after_commit=NS(add=sau.append))):
+			kk.bao_lech_khi_chot(p)
+			la("chưa commit thì chưa gửi", gui, [])
+			for f in sau:
+				f()
+		return gui
+	g = chay(120)
+	la("một chuông cho giám đốc", [(x[0], x[1], x[3]) for x in g], [("gd@vi-du.vn", "Đếm lệch 2 món", "/kiem-ke")])
+	dung("món lệch nặng đứng trước: %s" % g, g[0][2].startswith("Kho tổng 307. Khăn mẫu: máy 150, đếm 120, lệch -30 Cái; Bột mẫu"))
+	la("khớp hết thì im", chay(150), [])
+	la("phiếu huỷ mở thẳng sang chốt vẫn báo", len(chay(120, cu="Đã huỷ")), 1)
+	la("ghi sổ sau khi đã chốt không báo lần hai", chay(120, cu="Chờ duyệt", moi="Đã ghi sổ"), [])
+	la("đang đếm thì chưa báo", chay(120, moi="Đang kiểm"), [])
+	la("phiếu lập tay đã có người duyệt", chay(120, vgb_may_chia=0), [])
+	dung("nối vào hook lưu", "vagabond.kiem_ke.bao_lech_khi_chot" in hooks.doc_events["Phieu Kiem Ke"]["on_update"])
+
+
+@ca("v1185: lưu thẳng trạng thái Đã ghi sổ thì bị chặn; chỉ đường ghi sổ thật đặt được; phiếu đã ghi sổ lưu lại bình thường")
+def _chan_tu_dat_da_ghi_so():
+	def luu(cu, co=None):
+		d = _phieu(trang_thai="Đã ghi sổ", name="KK-1")
+		d.get_doc_before_save = lambda: cu
+		with um.patch.object(_fr, "flags", {"vgb_kk_dang_ghi_so": co}):
+			try:
+				kk.giu_dau_may_chia(d)
+				return "qua"
+			except _fr.ValidationError:
+				return "chặn"
+	la("từ Đang kiểm", luu(_phieu()), "chặn")
+	la("từ Chờ duyệt", luu(_phieu(trang_thai="Chờ duyệt")), "chặn")
+	la("phiếu mới", luu(None), "chặn")
+	la("cờ của phiếu khác", luu(_phieu(trang_thai="Chờ duyệt"), "KK-2"), "chặn")
+	la("đường ghi sổ", luu(_phieu(trang_thai="Chờ duyệt"), "KK-1"), "qua")
+	la("đã ghi sổ từ trước", luu(_phieu(trang_thai="Đã ghi sổ")), "qua")

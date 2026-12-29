@@ -45,6 +45,8 @@ from frappe.utils import cint, flt, getdate, now_datetime, nowdate
 from vagabond import ten_ho_so as ths
 from vagabond import giam_doc_sua_huy, tep_dinh_kem
 
+from vagabond.bo_loc_luu import tri
+
 DT = "Vagabond De Nghi Chi"
 # Ô mà mọi tệp đính kèm của phiếu này nằm vào. Ghi rõ một chỗ để nhịp dọn
 # rác và các phép đếm sau này đều hỏi được câu "tệp nằm ở ô nào".
@@ -235,12 +237,25 @@ CHIP_THOI_GIAN = (
 def trang_thai_theo_chip(chip):
 	"""Chip nay ung voi nhung trang thai nao. THUAN.
 
-	Tra ve None nghia la khong loc (chip Tat ca).
+	Tra ve None nghia la khong loc (chip Tat ca). Danh sach rong nghia la
+	loai tru het moi trang thai: khong phieu nao, KHONG phai khong loc.
 	"""
-	for k, _ten, ds in CHIP_TRANG_THAI:
-		if k == (chip or "").strip():
-			return list(ds) if ds else None
-	return None
+	tru, chon = tri((chip or "").strip())
+	bang = {k: ds for k, _ten, ds in CHIP_TRANG_THAI if ds}
+	co = [t for k in chon for t in bang.get(k, ())]
+	if not co:
+		return None
+	# Loại trừ: mọi trạng thái đã khai trừ các trạng thái của chip được chọn.
+	return [t for t in NHAN_TRANG_THAI if t not in co] if tru else co
+
+
+def gan_loc_chip(loc, chip):
+	"""Them dieu kien trang thai vao bo loc, mot cho cho ca man Danh sach lan tep Excel. THUAN."""
+	tt = trang_thai_theo_chip(chip)
+	if tt is not None:
+		loc["trang_thai"] = ["in", tt or [""]]
+	return loc
+
 
 # Anh Việt chốt 19/08/2026. Từ ngưỡng này trở lên thì thêm một cấp giám đốc.
 # Một phiếu 50 nghìn tiền đá và một phiếu 50 triệu mua máy không nên đi cùng
@@ -1592,9 +1607,7 @@ def _doc_ds_man(chip="tat_ca", so_ngay=30, tim="", so_dong=100, nguoi_lap="", co
 	if nguoi_lap and (_vai() & (VAI_DUYET | VAI_KE_TOAN | VAI_GIAM_DOC)):
 		goc["nguoi_tao"] = nguoi_lap
 	loc = dict(goc)
-	tt = trang_thai_theo_chip(chip)
-	if tt:
-		loc["trang_thai"] = ["in", tt]
+	gan_loc_chip(loc, chip)
 
 	ds = frappe.get_all(
 		DT, filters=loc, or_filters=hoac,
@@ -2631,8 +2644,7 @@ def _doc_xuat_excel(chip="tat_ca", so_ngay=30, tim="", nguoi_lap="", cong_ty=Non
 		loc["nguoi_tao"] = nguoi_lap
 	if cint(so_ngay) > 0:
 		loc["creation"] = [">=", frappe.utils.add_days(nowdate(), -cint(so_ngay))]
-	if trang_thai_theo_chip(chip):
-		loc["trang_thai"] = ["in", trang_thai_theo_chip(chip)]
+	gan_loc_chip(loc, chip)
 	from vagabond import tim_kiem
 
 	hoac = [tim_kiem.loc_ten(DT, tim, ["name", "ten_khoan_chi"])] if tim else None

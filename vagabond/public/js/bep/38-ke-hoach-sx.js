@@ -220,15 +220,14 @@ async function scrKeHoachSX() {
     var goc = khsx.tab === 'tp' ? d.thanh_pham : (khsx.tab === 'btp' ? d.btp : d.nvl);
     var q = (khsx.tim || '').toLowerCase();
     var ds = goc.filter(function (x) {
-      if (khsx.bep && x.bep !== khsx.bep) return false;
-      if (khsx.muc && x.muc !== khsx.muc) return false;
+      if (!locKhop(khsx.bep, x.bep) || !locKhop(khsx.muc, x.muc)) return false;
       if (q && !vgbKhop([x.ten, x.ma], q)) return false; /* v583: tim theo tung tu, bo dau, bo dau cau (vgbKhop). */
       return true;
     });
 
     var than = dau + loi +
       '<div class="chips">' + tabs + '</div>' +
-      '<div style="padding-bottom:10px">' + locGon([{ ten: 'Trạng thái', html: '<div class="chips">' + mucs + '</div>' },
+      '<div style="padding-bottom:10px">' + locGon([{ ten: 'Trạng thái', tap: khsx.muc, html: '<div class="chips">' + mucs + '</div>' },
         { ten: 'Bếp', html: '<div class="chips">' + beps + '</div>' }]) + '</div>' +
       '<input class="tin" id="khsxTim" placeholder="Tìm theo tên hoặc mã món" value="' + h(khsx.tim) + '" ' +
       'style="text-align:left;font-size:14.5px;padding:0 13px;margin-bottom:9px;width:100%">' +

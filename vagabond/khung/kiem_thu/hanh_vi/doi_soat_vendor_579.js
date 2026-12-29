@@ -494,12 +494,12 @@ async function moTrungTam(canh) {
     dung('nhóm theo ngày, mới trước', c.indexOf('09/11/2026') >= 0 && c.indexOf('09/11/2026') < c.indexOf('08/11/2026'));
     dung('tên điểm và đối tác tiếng Việt, không lộ mã', c.indexOf('Trần Cao Vân · Thẻ Shinhan POS') >= 0 && c.indexOf('· shinhan') < 0);
     dung('có lời giải thích chip đang chọn', c.indexOf('Ba loại dưới đây gộp lại') >= 0);
-    await app.bam(app.mot('[data-dsvnbchip="tt|Sai mã"]'));
+    await app.bam(app.mot('[data-dsvnbtt="Sai mã"]'));
     bang('gửi đúng trạng thái', app.mc.cuoi('vagabond.doi_soat_vendor.bill_doi_tac').a.trang_thai, 'Sai mã');
     dung('giải thích Sai mã', app.chu().indexOf('sửa mã chuẩn chi trên bill') >= 0);
     bang('chỉ còn bill sai mã', app.tim('[data-dsvnbill-si]').length, 1);
-    await app.bam(app.mot('[data-dsvnbchip="tt|"]'));
-    await app.bam(app.mot('[data-dsvnbchip="diem|SALES"]'));
+    await app.bam(app.mot('[data-dsvnbtt=""]'));
+    await app.bam(app.mot('[data-dsvnbdiem="SALES"]'));
     bang('gửi đúng điểm', app.mc.cuoi('vagabond.doi_soat_vendor.bill_doi_tac').a.diem, 'SALES');
     await app.bam(app.mot('[data-dsvnbill-si="HDB-26-0850"]'));
     bang('mở đúng bill', app.g.__xemDon.slice(-1), ['HDB-26-0850']);

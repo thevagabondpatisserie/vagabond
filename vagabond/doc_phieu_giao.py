@@ -40,18 +40,21 @@ def _gon_dvt(v):
 
 
 # Cùng một đơn vị viết nhiều cách trên phiếu giao. Chỉ gom cách viết, không quy đổi.
+# v1178: phiếu giao in "BAG" mà đơn đặt Túi thì máy không điền. Một chữ tiếng Anh có thể
+# là nhiều đơn vị của mình (bag là túi hoặc bao), còn túi với bao vẫn là hai đơn vị khác nhau.
 _CUNG = {}
 for _nhom in (("kg", "kgs", "kilogram", "ki", "ky", "kilo", "kilogam"), ("gram", "gam", "gr", "g"), ("lit", "l", "litre", "liter", "lt"),
-	("cai", "pcs", "pc", "chiec", "nos"), ("hop", "box", "hu"), ("thung", "carton", "ctn", "case"), ("goi", "pack", "bich"),
-	("chai", "bottle")):
+	("cai", "pcs", "pc", "chiec", "nos"), ("hop", "box", "boxes", "hu"), ("thung", "carton", "cartons", "ctn", "case"),
+	("goi", "pack", "packs", "bich"), ("chai", "bottle", "bottles"), ("tui", "tuipack", "bag", "bags"), ("bao", "sack", "sacks", "bag", "bags"),
+	("lon", "tin", "tins"), ("cuon", "roll", "rolls"), ("khay", "tray", "trays"), ("xo", "pail", "pails", "bucket")):
 	for _t in _nhom:
-		_CUNG[_t] = _nhom[0]
+		_CUNG[_t] = _CUNG.get(_t, frozenset()) | {_nhom[0]}
 
 
 def cung_dvt(a, b):
 	"""Hai chữ đơn vị là một. Trống một bên thì KHÔNG coi là một. THUẦN."""
 	a, b = _gon_dvt(a), _gon_dvt(b)
-	return bool(a and b) and _CUNG.get(a, a) == _CUNG.get(b, b)
+	return bool(a and b) and (a == b or bool(_CUNG.get(a, {a}) & _CUNG.get(b, {b})))
 
 
 def _so(v):

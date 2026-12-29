@@ -12,12 +12,12 @@
 .ut-tien:empty{display:none}
 .ut-tien i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.14)}
 .ut-tien i.on{background:var(--cyan-bright)}
-.ut-buoc{margin-top:16px;font:600 13px var(--sans);letter-spacing:.1em;color:var(--amber)}
+.ut-buoc{margin-top:16px;font:600 13px var(--sans);letter-spacing:.1em;color:var(--cyan)}
 .ut-h1{font-family:'Vagabond Sans',var(--sans);font-weight:400;font-size:clamp(34px,9vw,44px);line-height:.95;color:var(--cyan-bright);margin:6px 0 4px;letter-spacing:.01em}
 .ut #gioi-thieu{white-space:pre-line;margin-top:8px}
 .ut-cau{margin-top:20px}
 .ut-hoi{font-size:14.5px;color:rgba(255,255,255,.88);margin-bottom:8px;line-height:1.45}
-.ut-hoi em{color:var(--amber);font-style:normal}
+.ut-hoi em{color:var(--cyan);font-style:normal}
 .ut-goi{font-size:13px;color:var(--fog);margin:-3px 0 9px;line-height:1.45}
 .trang-dich-vu .ut-cau input,.trang-dich-vu .ut-cau textarea{margin-top:0;background:#0f1111;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:13px 14px}
 .trang-dich-vu .ut-cau input:focus,.trang-dich-vu .ut-cau textarea:focus{border-color:var(--cyan-bright);outline:none}

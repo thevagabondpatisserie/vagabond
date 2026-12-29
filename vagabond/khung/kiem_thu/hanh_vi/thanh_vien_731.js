@@ -132,7 +132,7 @@ function tieuDe(t) { return t.tim('don').querySelectorAll('.don').map(function (
     var gio = JSON.parse(kho['vgb-gio-v1']).gio;
     bang('chỉ hai món thật', gio.map(function (x) { return [x.id, x.qty]; }), [['BAWC00140', 2], ['BKMN00011', 1]]);
     bang('màu theo cỡ đi kèm', gio[0].mau_co, { 16: ['Đỏ', 'Xanh Dương'] });
-    bang('chuyển trang', t.g.location.href, '/banh');
+    bang('chuyển trang', t.g.location.href, '/');
   });
 
   await ca('Mua lại đơn không có màu: giỏ như trước v731, không kèm khoá màu', async function () {

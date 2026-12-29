@@ -14,6 +14,7 @@ import json
 import frappe
 from frappe.utils import cint, flt
 
+from vagabond.dac_diem_hang import O as O_DD
 from vagabond.ten_hang_ncc import O_HANG
 
 EPS = 0.0001
@@ -38,13 +39,13 @@ def doc_o(v):
 
 
 def gop(cac_dong):
-	"""Gộp các dòng sắp lên đơn cùng món, đơn vị, hệ số, kho, giá và tên hàng nhà cung cấp. THUẦN.
+	"""Gộp các dòng sắp lên đơn cùng món, đơn vị, hệ số, kho, giá, tên hàng nhà cung cấp và nhãn hiệu. THUẦN.
 
 	cac_dong: dict dòng đơn mua đã nối `material_request`, `material_request_item`. Dòng đứng một mình giữ
 	nguyên nối của lõi. Dòng gộp lấy ngày cần sớm nhất."""
 	ra, theo = [], {}
 	for d in cac_dong:
-		k = tuple(d.get(o) or "" for o in ("item_code", "uom", "conversion_factor", "warehouse", "rate", O_HANG))
+		k = tuple(d.get(o) or "" for o in ("item_code", "uom", "conversion_factor", "warehouse", "rate", O_HANG, O_DD))
 		if k in theo:
 			theo[k].append(d)
 		else:

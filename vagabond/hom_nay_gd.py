@@ -114,6 +114,13 @@ def _viec_ca():
 	return T.viec_ca(kq[0], kq[1])
 
 
+def _kiem_banh():
+	"""v1200: đếm bánh cuối ngày của Sales và các quầy. Đọc hỏng thì bỏ dòng, đã có Error Log."""
+	from vagabond import kiem_cuoi_ngay
+	ok, kq = _im_lang(kiem_cuoi_ngay.tong_quan)
+	return T.kiem_banh(kq, frappe.utils.today()) if ok else None
+
+
 def _cho_anh():
 	from vagabond import viec_can_lam
 	ok, kq = _im_lang(lambda: viec_can_lam.danh_sach())
@@ -129,7 +136,7 @@ def tong_hop():
 	from vagabond import bon_so_lai, chi_phi_ai, suc_khoe
 	cho = _cho_anh()
 	vc = _viec_ca()
-	bp = T.bo_phan(so_lieu(), vc)
+	bp = T.bo_phan(so_lieu(), vc, _kiem_banh())
 	ok, ai = _im_lang(chi_phi_ai.tom_tat_hom_nay)
 	# #793 Sức khoẻ hệ thống: đọc bảng sự cố máy kiểm nền đã ghi; đọc hỏng thì None (màn ghi
 	# "chưa đọc được", không tô xanh).

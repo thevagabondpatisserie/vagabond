@@ -345,13 +345,16 @@ import frappe  # noqa: E402
 F = ["name", "loai", "nhan_vien", "ho_ten", "bo_phan", "diem", "lich_ca", "ngay", "tu_ngay", "den_ngay", "so_phut", "gio_vao",
 	"gio_ra", "loai_nghi", "ten_loai_nghi", "nguoi_nhan", "nguoi_nhan_ten", "lich_ca_doi", "ly_do", "trang_thai", "cap_can",
 	"nguoi_gui", "nguoi_duyet_1", "nguoi_duyet_2", "ly_do_tu_choi", "luot_cham", "thiet_bi", "creation", "modified", "ban_luu",
-	"thong_tin", "he_so"]
+	"thong_tin", "he_so", "nhac_luc"]
 
 
 def _tao(gt):
 	doc = frappe.get_doc(dict(gt, doctype=DT, ban_luu=0))
 	doc.flags.vgb_yc = True
 	doc.insert(ignore_permissions=True)
+	if doc.trang_thai == CHO_DUYET:
+		from vagabond import nhac_duyet_ns
+		nhac_duyet_ns.xep(doc.name)
 	return doc
 
 
@@ -669,6 +672,9 @@ def _dong(r, nguoi=None, pv=None, kt_gd=False):
 		d["duyet"] = 1 if duyet_duoc(tt, nguoi, r.nguoi_gui, _quyen_kt(r, cc._vai(), kt_gd), _la_phu_trach(r, pv)) else 0
 		# v876: dòng của chính người xem không có nút Duyệt (không ai tự duyệt): màn nói rõ vì sao.
 		d["cua_minh"] = 1 if (nguoi == r.nguoi_gui and tt in (CHO_DUYET, CHO_CAP_2)) else 0
+		if tt in (CHO_DUYET, CHO_CAP_2):
+			from vagabond import nhac_duyet_ns
+			d["han"] = nhac_duyet_ns.chu_han(r, cc._bay_gio())
 	return d
 
 
@@ -706,7 +712,14 @@ def lam_ds_duyet(tt="cho", tu=None, den=None, chi_ma=None):
 	if chi_ma is not None:
 		loc["name"] = ["in", list(chi_ma) or [""]]
 	ds = frappe.get_all(DT, filters=loc, fields=F, order_by="creation desc", limit_page_length=0)
+	if not tu and not den:
+		# Đơn còn chờ thì phải thấy dù ngày của đơn nằm ngoài khoảng đọc: đơn bị nhắc mà mở màn không thấy là kẹt mãi.
+		co = {r.name for r in ds}
+		ds += [r for r in frappe.get_all(DT, filters=dict({k: v for k, v in loc.items() if k == "name"}, trang_thai=["in", [CHO_DUYET, CHO_CAP_2]]), fields=F, limit_page_length=0) if r.name not in co]
 	ds = [r for r in ds if _la_phu_trach(r, pv)]
+	# Đơn còn chờ đứng đầu, đơn gửi trước đứng trước; phần đã xử lý vẫn mới trước.
+	cho = sorted((r for r in ds if r.trang_thai in (CHO_DUYET, CHO_CAP_2)), key=lambda r: str(r.creation))
+	ds = cho + [r for r in ds if r.trang_thai not in (CHO_DUYET, CHO_CAP_2)]
 	dong = [_dong(r, nguoi, pv, kt_gd) for r in ds]
 	dem = {"cho": sum(1 for x in dong if x["tt"] in (CHO_DUYET, CHO_CAP_2)), "da_duyet": sum(1 for x in dong if x["tt"] == DA_DUYET),
 		"tu_choi": sum(1 for x in dong if x["tt"] == TU_CHOI)}
@@ -725,6 +738,12 @@ def _them_thong_tin(dong):
 			continue
 		r = frappe.db.get_value(DT, x["ma"], F, as_dict=True)
 		phu = []
+		if r.loai == "thiet_bi":
+			p, c = cc.chu_doi_may(r.nhan_vien, r.thiet_bi)
+			phu.append(p)
+			if c:
+				x["canh_bao"] = c
+			x["ly_do"] = ""     # câu có sẵn "Đăng ký thiết bị chấm công mới" chỉ lặp lại tên đơn
 		if r.loai in ("di_muon", "ve_som"):
 			n = _so_lan_thang(r.nhan_vien, r.loai, r.ngay)
 			td = cd["yeu_cau"][r.loai]["toi_da"]
@@ -811,6 +830,11 @@ def xu_ly(ma=None, viec=None, ly_do=None):
 	if viec == "tu_choi_nhan":
 		doc.ly_do_tu_choi = "Người nhận không đồng ý"
 	doc.trang_thai = moi
+	if moi in (CHO_DUYET, CHO_CAP_2):
+		# Đơn vừa sang tay người duyệt khác: coi như chưa nhắc ai để người mới được báo ngay.
+		from vagabond import nhac_duyet_ns
+		doc.nhac_luc, doc.nhac_so, doc.nhac_hong = None, 0, None
+		nhac_duyet_ns.xep(doc.name)
 	doc.ban_luu = int(doc.ban_luu or 0) + 1
 	_nk(doc, {"duyet": "Duyệt", "tu_choi": "Từ chối", "huy": "Huỷ", "dong_y_nhan": "Người nhận đồng ý",
 		"tu_choi_nhan": "Người nhận không đồng ý"}[viec], ly_do)
@@ -965,23 +989,25 @@ def viec(nguoi, vai):
 	if cc.la_quan_ly(vai, nguoi, "duyet"):
 		pv = cc.quan_ly_cua(vai, nguoi, "duyet")
 		kt_gd = cc.la_ke_toan_gd(vai) or cc.pns_chuc(vai, "duyet")
-		dem = {}
+		from vagabond import nhac_duyet_ns
+		dem, bg = {}, cc._bay_gio()
 		for r in frappe.get_all(DT, filters={"trang_thai": ["in", [CHO_DUYET, CHO_CAP_2]]},
-				fields=["loai", "trang_thai", "nguoi_gui", "bo_phan", "diem", "ngay"], limit_page_length=0):
+				fields=["loai", "trang_thai", "nguoi_gui", "bo_phan", "diem", "ngay", "creation"], limit_page_length=0):
 			if duyet_duoc(r.trang_thai, nguoi, r.nguoi_gui, _quyen_kt(r, vai, kt_gd), _la_phu_trach(r, pv)) and not _khong_nhac_gd(r, vai, nguoi):
-				x = dem.setdefault(r.loai, [0, r.ngay])
+				x = dem.setdefault(r.loai, [0, r.ngay, 0])
 				x[0] += 1
 				x[1] = min(x[1], r.ngay)
-		for loai, (so, ng) in dem.items():
-			d = vtd.dong_viec("yeu_cau_ns", loai, "%s chờ duyệt" % cc.TEN_YC.get(loai, loai), "%d yêu cầu" % so, ng, False)
-			d["mo"] = "duyet"
+				x[2] += nhac_duyet_ns.chu_han(r, bg)["tre"]
+		for loai, (so, ng, tre) in dem.items():
+			d = vtd.dong_viec("yeu_cau_ns", loai, "Đơn nhân sự chờ duyệt", "%d đơn%s" % (so, ", %d đơn quá 24 giờ" % tre if tre else ""), ng, bool(tre))
+			d.update({"mo": "duyet", "tieu_de": cc.TEN_YC.get(loai, "Đơn nhân sự khác"), "nhom_don": NHOM.get(loai, "")})
 			ra.append(d)
 	hs = cc.toi()
 	if hs:
 		for r in frappe.get_all(DT, filters={"nguoi_nhan": hs.nhan_vien, "trang_thai": CHO_NHAN}, fields=F, limit_page_length=0):
 			d = vtd.dong_viec("yeu_cau_ns", r.name, "%s chờ bạn đồng ý" % cc.TEN_YC.get(r.loai), "%s · %s" % (r.ho_ten, cc.ten_ngay(r.ngay)),
 				r.ngay, False)
-			d["mo"] = "lich"
+			d.update({"mo": "lich", "tieu_de": cc.TEN_YC.get(r.loai, "Đơn nhân sự khác")})
 			ra.append(d)
 	# v794: phiếu biến động nhân sự chờ Kế toán, giám đốc duyệt (cùng nhóm Yêu cầu nhân sự).
 	from vagabond import bien_dong_ns, lich_su_ns

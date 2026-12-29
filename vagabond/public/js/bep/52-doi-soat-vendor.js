@@ -321,7 +321,7 @@ var DSVN_BILL_TT = [
 ];
 
 function dsvnChipBill(ho, k, ten, so, chon) {
-  return '<div class="chip' + (chon === k ? ' on' : '') + '" data-dsvnbchip="' + ho + '|' + h(k) + '" style="min-height:44px">' +
+  return '<div class="chip' + (chon === k ? ' on' : '') + '" data-dsvnb' + ho + '="' + h(k) + '" style="min-height:44px">' +
     h(ten) + (so != null ? ' ' + money(so) : '') + '</div>';
 }
 
@@ -341,7 +341,7 @@ async function scrDsvnBill() {
     return;
   }
   var dem = kq.dem || {}, tenDiem = kq.ten_diem || {}, tenKieu = kq.ten_kieu || {};
-  var chuThich = (DSVN_BILL_TT.filter(function (x) { return x[0] === L.tt; })[0] || DSVN_BILL_TT[0])[2];
+  var chuThich = locLaNhieu(L.tt) ? 'Đang xem: ' + locChu(L.tt, String) + '.' : (DSVN_BILL_TT.filter(function (x) { return x[0] === L.tt; })[0] || DSVN_BILL_TT[0])[2];
   var html = '<div class="card" style="padding:12px 14px;font-size:13.5px;color:#475467">Từng bill thu ngân chọn Shinhan POS, Payoo, ' +
     'GrabFood, ShopeeFood, Xanh SM Ngon từ ' + h(dsvnNgay(kq.tu)) + ' đến ' + h(dsvnNgay(kq.den)) +
     ' được dò trong báo cáo đối tác gửi về cho đúng ngày đó, theo mã chuẩn chi hoặc mã đơn và số tiền.' +
@@ -364,7 +364,7 @@ async function scrDsvnBill() {
       return dsvnChipBill('kieu', k, tenKieu[k] || k, kq.dem_kieu[k], L.kieu);
     }).join('') + '</div>';
   }
-  cc.hoThem = [{ ten: 'Trạng thái', html: hTt }, { ten: 'Điểm bán', html: hDiem }, { ten: 'Đối tác', html: hKieu }];
+  cc.hoThem = [{ ten: 'Trạng thái', tap: L.tt === 'tat_ca' ? '' : L.tt, html: hTt }, { ten: 'Điểm bán', tap: L.diem, html: hDiem }, { ten: 'Đối tác', tap: L.kieu, html: hKieu }];
   html += dsCongCu(cc);
   html += '<div style="font-size:13px;color:#667085;padding:0 4px 6px">' + h(chuThich) + '</div>';
   var hang = kq.hang || [];
@@ -398,12 +398,12 @@ async function scrDsvnBill() {
   });
   b.addEventListener('click', function (e) {
     if (dsvnBamTrang(e, scrDsvnBill)) return;
-    var t = e.target.closest('[data-dsvnbchip]');
-    if (t) {
-      var v = t.getAttribute('data-dsvnbchip'), i = v.indexOf('|');
-      L[v.slice(0, i)] = v.slice(i + 1);
-      return go(scrDsvnBill, true);
-    }
+    var t = ['tt', 'diem', 'kieu'].filter(function (k) {
+      var x = e.target.closest('[data-dsvnb' + k + ']');
+      if (x) L[k] = x.getAttribute('data-dsvnb' + k);
+      return x;
+    })[0];
+    if (t) return go(scrDsvnBill, true);
     t = e.target.closest('[data-dsvnbill-si]');
     if (t) {
       var ten = t.getAttribute('data-dsvnbill-si');
@@ -422,14 +422,14 @@ function dsvnCongCu(kq) {
   return {
     ma: 'dsvn',
     ho: [
-      { k: 'tt', tatCa: 'Mọi trạng thái', chon: DSVN.tt, dem: dem, mau: '#b42318',
+      { k: 'tt', nhieu: 1, tatCa: 'Mọi trạng thái', chon: DSVN.tt, dem: dem, mau: '#b42318',
         ds: [{ k: 'Cần xử lý', ten: 'Cần xử lý' }, { k: 'Chờ tiền về', ten: 'Chờ tiền về' }, { k: 'Chưa thấy tiền về', ten: 'Chưa thấy tiền' },
           { k: 'Lệch tiền về', ten: 'Lệch tiền về' }, { k: 'Cần chọn tiền về', ten: 'Trùng số tiền' }, { k: 'Chưa nối đủ', ten: 'Chưa nối đủ' },
           { k: 'Đã hoàn tất', ten: 'Đã hoàn tất' }] },
       /* v641: đường vào của nguồn (thư có chữ ký hay tải tay). */
-      { k: 'duong', tatCa: 'Mọi đường vào', chon: DSVN.duong, dem: kq.dem_duong || {}, mau: '#175cd3',
+      { k: 'duong', nhieu: 1, tatCa: 'Mọi đường vào', chon: DSVN.duong, dem: kq.dem_duong || {}, mau: '#175cd3',
         ds: DSVN_DUONG.map(function (d) { return { k: d[0], ten: d[1] }; }) },
-      { k: 'ven', tatCa: 'Mọi nguồn', chon: DSVN.vendor, dem: kq.dem_vendor || {}, mau: '#0d9488',
+      { k: 'ven', nhieu: 1, tatCa: 'Mọi nguồn', chon: DSVN.vendor, dem: kq.dem_vendor || {}, mau: '#0d9488',
         ds: (kq.vendor || []).map(function (v) { return { k: v, ten: v.length > 16 ? v.slice(0, 15) + '…' : v }; }) }
     ],
     ky: { chon: DSVN.ky, tu: DSVN.tu, den: DSVN.den },

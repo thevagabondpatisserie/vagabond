@@ -21,8 +21,11 @@ from vagabond.khung import hop_dong as khai
 from vagabond.quyen_phan_he import QUYEN_THU_MUA, chan_neu_khong_thu_mua
 from vagabond.khung import tinh as _tinh
 from vagabond import don_mua_cho as _cho
+from vagabond import don_mua_hoa_don as _dmhd
 from vagabond import thue_don_mua
 from vagabond.bo_phan_nguoi import ten_ngan_bo_phan, ten_ngan_kho
+
+from vagabond.bo_loc_luu import khop_loc
 
 # Danh sach nay o vagabond/quyen_phan_he.py, dung chung voi duyet YCMH,
 # danh muc nha cung cap va bang gia mua. Mot noi khai, khong co ban sao -
@@ -54,7 +57,8 @@ def _xep_po(d, bc=None):
 	if d.get("status") in ("Closed", "Completed"):
 		return "dong"
 	nhan = _tinh.so(d.get("per_received"))
-	hd = _tinh.so(d.get("per_billed"))
+	# v1186: hoá đơn nối qua phiếu nhập cũng là đã có hoá đơn (don_mua_hoa_don.py).
+	hd = _dmhd.phan_tram(d.get("per_billed"), ((bc or {}).get("hoa_don") or {}).get(d.get("name")))
 	if nhan < 99.99:
 		hom_nay = _tinh.ngay_chu((bc or {}).get("hom_nay"))
 		# v930: một nguồn chữ "quá hẹn" (don_mua_cho): Thu mua hẹn lại ngày giao
@@ -80,9 +84,9 @@ def _tre_ngay(hen, bc=None):
 	return (b - a).days
 
 
-def _nhom_po(d):
+def _nhom_po(d, hoa_don=None):
 	"""Ban co ngay he thong, cho duong cu goi. Ket qua y het _xep_po."""
-	return _xep_po(d, {"hom_nay": nowdate()})
+	return _xep_po(d, {"hom_nay": nowdate(), "hoa_don": hoa_don})
 
 
 NHOM_PO = [
@@ -146,13 +150,14 @@ def ds_po(so_ngay=60, tu_khoa="", ncc=None, nhom=None):
 
 	cho_ncc = ncc_tra_loi.don_cho_xu([d.name for d in ds])
 	kho = kho_cua_don([d.name for d in ds])
+	hoa_don = _dmhd.doc([d.name for d in ds])
 	q = (tu_khoa or "").strip().lower()
 	ra = []
 	for d in ds:
 		o = dict(d)
 		o["kho"] = kho.get(d.name) or []
 		o["ncc_cho"] = 1 if d.name in cho_ncc else 0
-		o["nhom"] = _nhom_po(d)
+		o["nhom"] = _nhom_po(d, hoa_don)
 		c = con_nhan.get(d.name) or {}
 		dong_roi = o["nhom"] in ("huy", "dong")
 		o["con_nhan"] = 0.0 if dong_roi else flt(c.get("sl_con"))
@@ -178,7 +183,7 @@ def ds_po(so_ngay=60, tu_khoa="", ncc=None, nhom=None):
 	# Dem va tong tinh tren TOAN BO tap khop dieu kien, cat danh sach sau -
 	# khong bao gio tinh tren phan da cat.
 	chon = (nhom or "").strip()
-	loc_ra = [o for o in ra if o["nhom"] == chon] if chon else ra
+	loc_ra = [o for o in ra if khop_loc(chon, o["nhom"])]
 	return {
 		"don": loc_ra[:300],
 		"tong_dong": len(loc_ra),
@@ -212,6 +217,7 @@ def xem_po(name):
 				"ma": r.item_code,
 				"ten": r.item_name,
 				"hang": r.get("vgb_hang_mua") or "",
+				"dd": r.get("vgb_dac_diem") or "",
 				"dan": r.get("vgb_dan_ncc") or "",
 				"giao": ten_ngan_bo_phan(r.get("vgb_giao_cho") or ""),
 				"kho": ten_ngan_kho(r.warehouse),
@@ -233,12 +239,8 @@ def xem_po(name):
 		fields=["parent"],
 		limit_page_length=0,
 	)
-	hd = frappe.get_all(
-		"Purchase Invoice Item",
-		filters={"purchase_order": name, "docstatus": 1},
-		fields=["parent"],
-		limit_page_length=0,
-	)
+	hoa_don = _dmhd.doc([name])
+	hd = hoa_don.get(name) or {}
 	return {
 		"name": d.name,
 		"ncc": d.supplier,
@@ -256,6 +258,7 @@ def xem_po(name):
 		"docstatus": d.docstatus,
 		"nhom": _nhom_po(
 			{
+				"name": d.name,
 				"docstatus": d.docstatus,
 				"status": d.status,
 				"per_received": d.per_received,
@@ -263,7 +266,8 @@ def xem_po(name):
 				"schedule_date": d.schedule_date,
 				"vgb_huy": d.get("vgb_huy"),
 				_cho.O_HEN_LAI: d.get(_cho.O_HEN_LAI),
-			}
+			},
+			hoa_don,
 		),
 		# v930: Thu mua hẹn lại ngày giao; ngày hẹn đang hiệu lực và số ngày trễ.
 		"hen_lai": str(d.get(_cho.O_HEN_LAI) or ""),
@@ -273,12 +277,13 @@ def xem_po(name):
 		# Kho đang nhận (phiếu nhập nháp gần đây): không coi là nhà cung cấp chưa giao.
 		"dang_nhan": 1 if d.name in _cho.don_dang_nhan([d.name]) else 0,
 		"da_nhan": flt(d.per_received),
-		"da_hoa_don": flt(d.per_billed),
+		"da_hoa_don": _dmhd.phan_tram(d.per_billed, hd),
 		"mon": mon,
 		# Vì sao không sửa được giá, tên hàng trên đơn này; rỗng là sửa được (sua_don_mua.py).
 		"khoa_sua": sua_don_mua.khoa_vi(d),
 		"phieu_nhap": sorted({r.parent for r in pnk}),
-		"hoa_don": sorted({r.parent for r in hd}),
+		"hoa_don": hd.get("hoa_don") or [],
+		"hoa_don_nhap": hd.get("hoa_don_nhap") or [],
 		"ghi_chu": d.get("terms") or "",
 		# Con phai nhan tren ca don, va lich su tung dot giao. Man hinh dung
 		# hai thu nay de bay bang lich su "dot 1 ngay 12/08 phieu PR-xxxx".
@@ -442,7 +447,8 @@ def _truoc_po(dong, bc):
 	"""
 	from vagabond import nhan_hang
 
-	return {"con_nhan": nhan_hang.con_lai_theo_don([r.get("name") for r in dong])}
+	ten = [r.get("name") for r in dong]
+	return {"con_nhan": nhan_hang.con_lai_theo_don(ten), "hoa_don": _dmhd.doc(ten)}
 
 
 def _con_nhan(r, bc):

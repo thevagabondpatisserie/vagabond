@@ -649,6 +649,12 @@ def _tre_giao():
 	theo = {r["ma"]: r for r in kq["rows"]}
 	la("đơn hôm qua chưa giao", theo["92002"]["tre"], 1)
 	la("đơn tương lai", theo["92001"]["tre"], 0)
+	la("cũ hai ngày, đơn tương lai: không báo quên giao", (theo["92002"].get("quen"), theo["92001"].get("quen")), (None, None))
+	bang = _bang_pancake()
+	for d in bang["Vagabond Don Hop Thu"]:
+		if d["name"] == "DHT-TRE":
+			d["du_lieu"] = json.dumps(dict(json.loads(d["du_lieu"]), ngay=_ngay(HOM_NAY, -1)))
+	la("đơn hôm qua chưa ai nhận: máy chủ gắn cờ quên giao", {r["ma"]: r.get("quen") for r in _chay(bang)[0]["rows"] if r.get("quen")}, {"92002": "hom_qua"})
 	hq = _ngay(HOM_NAY, -1)
 	la("thuần", [t.tre_giao({"ngay": hq, "tt": x}, HOM_NAY) for x in ("cho_tt", "cho_giao", "can_xu", "da_giao", "da_huy")],
 		[True, True, True, False, False])
@@ -667,7 +673,7 @@ def _ham_js(src, ten):
 	raise AssertionError("không cắt được %s" % ten)
 
 
-@ca("v745 màn: chip Trễ giao lọc đúng cờ của máy chủ, đếm khớp danh sách; tổng cần thu chỉ cộng số dương (chạy thật mã của màn trong node)")
+@ca("v745 màn: chip Đơn cũ chưa xong lọc đúng cờ của máy chủ, đếm khớp danh sách; tổng cần thu chỉ cộng số dương (chạy thật mã của màn trong node)")
 def _js_tre_thu():
 	import os
 	import subprocess
@@ -685,6 +691,7 @@ var rows = [
   { ngay: '2026-12-09', tt: 'cho_tt', tre: 0, thu: null },
   { ngay: '2026-12-20', tt: 'cho_giao', tre: 0, thu: -1 }
 ];
+rows[2].quen = 'gio';
 var loc = rows.filter(function (r) { return sddTrongNgay(r, 'tre_giao', HN); });
 process.stdout.write(JSON.stringify({ tre: loc.length, dem: sddDemNgay(rows, HN), thu: sddTongThu(rows),
   homNay: rows.filter(function (r) { return sddTrongNgay(r, 'hom_nay', HN); }).length,
@@ -693,10 +700,10 @@ process.stdout.write(JSON.stringify({ tre: loc.length, dem: sddDemNgay(rows, HN)
 	r = subprocess.run(["node", "-e", ma], capture_output=True, text=True, timeout=60)
 	la("node chạy", r.returncode, 0)
 	kq = json.loads(r.stdout)
-	la("lọc Trễ giao", kq["tre"], 1)
-	la("đếm chip khớp lọc", (kq["dem"]["tre_giao"], kq["dem"]["hom_nay"], kq["dem"]["ngay_mai"], kq["dem"]["tat_ca"]), (1, 1, 1, 3))
+	la("lọc Đơn cũ chưa xong", kq["tre"], 1)
+	la("đếm chip khớp lọc", (kq["dem"]["tre_giao"], kq["dem"]["quen"], kq["dem"]["hom_nay"], kq["dem"]["ngay_mai"], kq["dem"]["tat_ca"]), (1, 1, 1, 1, 3))
 	la("tổng cần thu", kq["thu"], 750000)
-	la("chip ngày: Trễ giao thay Đã qua", kq["chip"], ["hom_nay", "ngay_mai", "7_ngay", "tre_giao"])
+	la("chip ngày: có thể quên giao, đơn cũ chưa xong", kq["chip"], ["hom_nay", "ngay_mai", "7_ngay", "quen", "tre_giao"])
 
 
 @ca("v746 đổi giờ, địa chỉ, lời chúc trên Pancake trong CÙNG ngày: dòng chat theo Van Don (Codex #682 vòng 2); ngày, giờ chốt độc lập")

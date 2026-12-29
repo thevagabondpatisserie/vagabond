@@ -12,9 +12,271 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1169
+## v1210
 - Quyền theo bộ phận: soạn đề xuất và xem trước
 Mới: Bảng quyền theo bộ phận quản được thêm 25 mục Bán hàng, Giao hàng. Người được thêm mục chỉ xem, số điện thoại khách được ẩn. Quyền chỉ đổi từ lần Giám đốc bấm Áp dụng kế tiếp. | Quyền theo bộ phận: soạn đề xuất và xem trước
+
+## v1209
+- Link trang đặt bánh không còn chữ banh#
+Sửa: Địa chỉ web đặt bánh bỏ hẳn /banh và /banh#. Link cũ, mã QR bàn cũ vẫn mở đúng chỗ và tự thành link gọn. | Link trang đặt bánh không còn chữ banh#
+Việc Marketing: Phần giới thiệu trên Facebook, Instagram, Zalo OA, Google còn ghi /banh thì sửa thành thevagabondpatisserie.com. | Link trang đặt bánh không còn chữ banh#
+Việc Sales / Quầy: Gửi khách link thevagabondpatisserie.com, không thêm /banh. Khách mua tại quầy gửi link có đuôi /in-store. | Link trang đặt bánh không còn chữ banh#
+
+## v1208
+- In cờ cắm bánh, xếp sẵn trang A4
+- Tạo cờ nhanh không theo đơn, đổi màu cờ
+Mới: Nút In cờ ở màn Đơn hàng: hệ thống đọc lời chúc, vẽ cờ đúng màu theo bánh và xếp sẵn trang A4, chỉ việc in rồi cắt, không cần Figma. | In cờ cắm bánh, xếp sẵn trang A4
+Mới: Nút Tạo cờ nhanh: gõ hoặc dán lời chúc, mỗi dòng một cờ, không cần mở đơn. | Tạo cờ nhanh không theo đơn, đổi màu cờ
+Việc Sales / Quầy: Mở Đơn hàng, lọc ngày cần làm, bấm In cờ, nhìn lại chữ và màu rồi in giấy A4 tỉ lệ 100%. Bánh chưa có màu riêng thì chọn màu một lần, hệ thống nhớ cho lần sau. | In cờ cắm bánh, xếp sẵn trang A4
+
+## v1207
+- Hạn duyệt đơn 24 giờ và nhắc duyệt
+- Ghim app ra màn hình chính bị báo điện thoại mới
+Mới: Đơn nhân sự nào cũng có hạn duyệt 24 giờ. Người phụ trách bộ phận được báo ngay, nhắc lại tới khi duyệt hoặc từ chối, duyệt được ngay trên hộp nhắc khi vào app. | Hạn duyệt đơn 24 giờ và nhắc duyệt
+Sửa: Màn duyệt đơn mở ra thấy mọi đơn còn chờ, trước đây đơn tuần trước bị khuất. Việc cần làm ghi tên loại đơn bằng tiếng Việt. | Hạn duyệt đơn 24 giờ và nhắc duyệt
+Sửa: Ghim app ra màn hình chính iPhone không còn bị báo điện thoại mới (iOS 17.2 trở lên, mở Chấm công một lần trước khi ghim). | Ghim app ra màn hình chính bị báo điện thoại mới
+Việc các bộ phận: Người phụ trách bộ phận bật thông báo trên điện thoại, xử lý hết đơn đang chờ. | Hạn duyệt đơn 24 giờ và nhắc duyệt
+
+## v1206
+- Đếm bánh cuối ngày ở quầy và tủ Sales
+- Bánh nhận tự vào đợt nhập ở Kiểm bánh của quầy
+- Đơn hàng: giao nhiều đơn cùng lúc
+Mới: Kiểm bánh có nút Đếm bánh cho Sales và từng quầy: gõ số đếm xong hệ thống mới báo khớp hay lệch, chỉ sẵn đơn, bill nên xem. | Đếm bánh cuối ngày ở quầy và tủ Sales
+Mới: In phiếu đếm A4 rồi chụp lại, hệ thống đọc và điền sẵn số để người đếm xem lại. | Đếm bánh cuối ngày ở quầy và tủ Sales
+Mới: Bánh ghi ở màn Nhận bánh tự vào đợt nhập bên Kiểm bánh của quầy, không gõ hai lần. | Bánh nhận tự vào đợt nhập ở Kiểm bánh của quầy
+Mới: Đơn hàng, nút Giao nhiều đơn có In danh sách món: cộng món của cả ngày hoặc các đơn đã chọn. | Đơn hàng: giao nhiều đơn cùng lúc
+Việc Sales / Quầy: Cuối ngày bấm Đếm bánh trước khi bấm Chốt ngày; món lệch thì chọn lý do. | Đếm bánh cuối ngày ở quầy và tủ Sales
+
+## v1205
+- Gửi nhà in và ghi báo giá in
+- Đặt in: duyệt giá, in lại
+- Giao brief thiết kế cho Designer
+- Góp ý và duyệt bản thiết kế
+Mới: Bao bì, In ấn duyệt mẫu xong thì ghi báo giá nhà in, Thu mua duyệt giá, đặt in ngay trên brief; file in, báo giá, giá lần trước nằm chung một chỗ. | Đặt in: duyệt giá, in lại
+Mới: Nút Gửi nhà in tạo link để dán vào Zalo; nhà in xem file, chất liệu, quy cách và điền giá ngay trên link, giá vào thẳng brief. | Gửi nhà in và ghi báo giá in
+Mới: In lại mẫu cũ một lần bấm, file đã duyệt có sẵn. | Đặt in: duyệt giá, in lại
+Mới: Bao bì, In ấn có ô In cho ai và nút Đã có file in để khỏi qua bước thiết kế. | Giao brief thiết kế cho Designer
+Việc Marketing: Mẫu in duyệt xong thì designer bấm Gửi nhà in, dán link vào Zalo cho nhà in; chờ Thu mua duyệt giá rồi mới đặt in. | Gửi nhà in và ghi báo giá in
+Việc Kế toán / Thu mua: Thu mua duyệt giá in ở Brief thiết kế khi có tin; cần đơn mua thì bấm Soạn đơn mua. | Đặt in: duyệt giá, in lại
+
+## v1204
+- Madeleine: tiếng chuông khi khách nhắn
+Mới: Khách nhắn tới thì máy đang mở app kêu tiếng chuông, chọn được ba kiểu hoặc tắt trên từng máy. | Madeleine: tiếng chuông khi khách nhắn
+
+## v1203
+- Bán tại quầy: điện thoại báo khi khách chuyển khoản
+- Khách chuyển khoản ngay tại bàn, bill tự chốt
+- Thu chuyển khoản bằng mã QR và dò tiền về
+Mới: Khách chuyển khoản cho bill quầy thì điện thoại người đứng quầy trong ca nhận thông báo: mã bill, số tiền, đã đủ hay còn thiếu. | Bán tại quầy: điện thoại báo khi khách chuyển khoản
+Mới: Khách ghi hai mã bill trong một lần chuyển thì hệ thống không tự chốt bill nào, thu ngân đối chiếu tổng các bill rồi chốt. | Khách chuyển khoản ngay tại bàn, bill tự chốt
+Mới: Khách ghi hai mã bill trong một lần chuyển thì màn QR không báo ĐÃ NHẬN ĐỦ mà nhắc đối soát tay; danh sách hoá đơn, Đối soát chuyển khoản và Chốt ca ghi rõ CK ghi hai mã. | Thu chuyển khoản bằng mã QR và dò tiền về
+Việc Sales / Quầy: Quản lý điểm khai đủ tên ở Cài đặt, Điểm bán, mục Nhân viên đứng điểm này; mỗi người bật Thông báo trên điện thoại một lần. | Bán tại quầy: điện thoại báo khi khách chuyển khoản
+
+## v1202
+- Hàng chưa có hoá đơn, hai nhãn hiệu trùng tên, quy cách bao bì
+Mới: Hàng chưa có hoá đơn thì ghi nhãn hiệu, xuất xứ, quy cách ngay lúc đặt. Đơn sau chọn lại được, có hoá đơn thì hệ thống tự nhớ theo tên trên hoá đơn. | Hàng chưa có hoá đơn, hai nhãn hiệu trùng tên, quy cách bao bì
+Mới: Hai nhãn hiệu trùng một tên trên hoá đơn thì mỗi nhãn hiệu là một dòng để chọn, đơn mua ghi thành hai dòng. | Hàng chưa có hoá đơn, hai nhãn hiệu trùng tên, quy cách bao bì
+Mới: Quy cách bao bì sửa ngay ở nút Sửa giá, quy cách, lưu vào mã hàng. | Hàng chưa có hoá đơn, hai nhãn hiệu trùng tên, quy cách bao bì
+
+## v1199
+- Phiếu trả trước: máy tự ghi sổ và gửi thư báo nhà cung cấp
+Mới: Giám đốc duyệt phiếu trả trước đã có uỷ nhiệm chi và sao kê đúng số tiền thì máy tự ghi sổ. | Phiếu trả trước: máy tự ghi sổ và gửi thư báo nhà cung cấp
+Mới: Phiếu trả trước ghi sổ xong, máy gửi thư báo kèm uỷ nhiệm chi cho nhà cung cấp, bản sao cho kế toán. | Phiếu trả trước: máy tự ghi sổ và gửi thư báo nhà cung cấp
+Việc Kế toán: Chuyển khoản trả trước ghi mã phiếu vào nội dung và đính uỷ nhiệm chi ngay để máy tự ghi sổ. | Phiếu trả trước: máy tự ghi sổ và gửi thư báo nhà cung cấp
+Việc Thu mua: Bổ sung email cho nhà cung cấp hay trả trước để thư báo tự đi. | Phiếu trả trước: máy tự ghi sổ và gửi thư báo nhà cung cấp
+
+## v1198
+- Việc trên hệ thống trước khi Ra ca
+Mới: Quên bấm Ra ca thì phiếu lập sau giờ hết ca không còn trừ điểm. Điểm 0 oan từ 28/12 được gỡ. | Việc trên hệ thống trước khi Ra ca
+- Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+Mới: Phiếu Đếm hôm nay ghi hàng thiếu vào Nợ 1381, hàng thừa vào Có 3381. Trước đây cả hai vào 3381. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+Việc Kế toán / Thu mua: Theo dõi hàng thiếu của Đếm hôm nay ở 1381. Phiếu đã ghi trước bản này giữ nguyên ở 3381. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+
+## v1197
+- Xem, gửi thử và tạo mẫu tin Zalo
+Mới: Mẫu tin Zalo gắn được hình đầu tin thay logo, dùng cho tin ưu đãi dịp lễ, Tết mà Zalo đòi có hình. | Xem, gửi thử và tạo mẫu tin Zalo
+Việc Sales / Quầy: Soạn mẫu có nút mở trang riêng của khách thì dán link ảnh demo, tin khuyến mãi thì dán link chương trình vào Ghi chú cho Zalo, thiếu link hệ thống chưa cho gửi. | Xem, gửi thử và tạo mẫu tin Zalo
+
+## v1195
+- Tin Zalo của giám đốc: đọc, soạn sẵn, bấm mới gửi
+Mới: Giám đốc nối Zalo của mình qua Pancake, hệ thống đọc tin mỗi phút, soạn sẵn câu trả lời ở màn Hôm nay của giám đốc. Bấm Gửi thì tin mới đi. | Tin Zalo của giám đốc: đọc, soạn sẵn, bấm mới gửi
+Mới: Chỉ chủ số Zalo thấy phần này, không vào Madeleine. Cuộc riêng tư thì bấm Không đọc cuộc này nữa. | Tin Zalo của giám đốc: đọc, soạn sẵn, bấm mới gửi
+
+## v1194
+- Trang Bánh sỉ: ngày nhận, phường giao, gửi đơn
+Mới: Quán đặt sỉ chọn ngày nhận trên hàng ngày như màn Đặt bánh trước, chọn phường ở ô riêng như lúc thanh toán bánh lẻ; địa chỉ đã lưu giữ nguyên. | Trang Bánh sỉ: ngày nhận, phường giao, gửi đơn
+Sửa: Trang Bánh sỉ, Bảng giá sỉ dùng cùng phông chữ, nút, ô nhập, chân trang với trang đặt bánh; chỗ nhận mã bỏ logo Zalo. Giá, công nợ, lịch giao không đổi. | Trang Bánh sỉ: ngày nhận, phường giao, gửi đơn
+
+## v1193
+- Giám đốc duyệt đơn hàng tặng
+Mới: Màn duyệt đơn tặng có nút Duyệt ngay trên từng đơn, kèm lời đề xuất của hệ thống, chạm một lần là mở. | Giám đốc duyệt đơn hàng tặng
+
+## v1192
+- Xuất huỷ hàng hỏng, hết hạn
+- Ghi sổ hoặc bỏ phiếu xuất đang chờ
+Mới: Phiếu xuất huỷ lưu xong là trừ kho ngay, không còn chờ quản lý kho ghi sổ. | Xuất huỷ hàng hỏng, hết hạn
+Mới: Bản tin tiền sáng thứ Hai của Ban giám đốc có thêm bảng hàng huỷ trong tuần: theo kho, lý do, món nhiều tiền nhất. | Xuất huỷ hàng hỏng, hết hạn
+Việc Bếp / Kho: Kiểm lại kho và số lượng rồi mới bấm Lưu phiếu, trừ kho ngay. Lập nhầm thì báo quản lý kho huỷ phiếu. | Xuất huỷ hàng hỏng, hết hạn
+
+## v1191
+- Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+Mới: Phiếu trả trước nhà cung cấp đính được uỷ nhiệm chi trước khi giám đốc duyệt, như các khoản thanh toán khác. | Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+Mới: Phiếu trả trước chọn được tài khoản chi, tài khoản nhận và tạo nội dung chuyển khoản ngay trên phiếu. | Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+Sửa: Phiếu trả trước và hồ sơ thanh toán dùng chung một màn, cùng thứ tự khối và nút. | Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+Việc Kế toán / Thu mua: Chuyển khoản trả trước xong thì mở phiếu, bấm Đính kèm uỷ nhiệm chi ngay, không chờ giám đốc duyệt. | Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+
+## v1190
+- Xem đơn mua hàng, hàng về tới đâu
+- Trả trước cho nhà cung cấp khi chưa có hoá đơn
+Sửa: Đơn mua nhận ra hoá đơn đã nối qua phiếu nhập kho, không còn báo chưa có hoá đơn; hoá đơn chờ Kế toán ghi sổ được ghi riêng. | Xem đơn mua hàng, hàng về tới đâu
+Sửa: Đơn mua đã đủ hoá đơn ghi sổ thì không lập trả trước được nữa, tránh trả hai lần; hoá đơn còn chờ ghi sổ thì chỉ nhắc. | Trả trước cho nhà cung cấp khi chưa có hoá đơn
+
+## v1189
+- Không đổi thao tác: ảnh tải lên trang Biên tập website được thu nhỏ ngay trên máy trước khi gửi nên lên nhanh hơn, cách chọn ảnh như cũ.
+
+## v1188
+- Đơn hàng: điện thoại báo khi khách trả đủ tiền
+Mới: Khách trả đủ tiền đơn đặt trước (mã VGB) thì điện thoại của Sales đang trong ca nhận thông báo, bấm vào mở đúng đơn. | Đơn hàng: điện thoại báo khi khách trả đủ tiền
+Việc Sales / Quầy: Bật Thông báo trên điện thoại ở Cài đặt để nhận tin đơn đã đủ tiền. | Đơn hàng: điện thoại báo khi khách trả đủ tiền
+
+## v1187
+- Đơn hàng: đơn mới đặt, để không sót đơn nào
+- Đơn hàng: đơn có thể quên giao
+- Đơn hàng: tìm đơn bằng mã khách đọc
+- Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
+Mới: Nút Khách mới đặt ngay trên danh sách: đơn vừa đặt đứng đầu, đủ mọi ngày nhận, kể cả đơn giao ngày mai hay tuần sau. | Đơn hàng: đơn mới đặt, để không sót đơn nào
+Mới: Tab Phát sinh trong ngày: chỉ đơn khách đặt hôm nay và nhận hôm nay, kiểu đơn gấp, có số đơn còn phải làm. | Đơn hàng: đơn mới đặt, để không sót đơn nào
+Mới: Mỗi đơn ghi giờ khách đặt. Đơn chưa nhân viên bán hàng nào mở có nhãn Chưa xem màu xanh, mở ra thì nhãn tắt và đơn ghi tên người mở đầu tiên. | Đơn hàng: đơn mới đặt, để không sót đơn nào
+Mới: Dán nhiều mã một lúc vào ô tìm, cách nhau bằng dấu cách, là ra đủ các đơn. Mã nào không có thì màn nói rõ. | Đơn hàng: tìm đơn bằng mã khách đọc
+Sửa: Bỏ dòng báo đơn trễ giao từ ngày trước. Thay bằng dòng Có thể quên giao: chỉ báo đơn sắp hết khung giờ mà chưa ai nhận giao, phân công xong là mất. | Đơn hàng: đơn có thể quên giao
+Sửa: Cần chuẩn bị chỉ đếm bánh. Dĩa, nĩa, nến nằm riêng ở phần Đồ kèm theo đơn. | Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
+Việc Sales / Quầy: Mở Đơn hàng, bấm Khách mới đặt, mở từng đơn còn nhãn Chưa xem để không sót đơn nào. | Đơn hàng: đơn mới đặt, để không sót đơn nào
+
+## v1186
+- Điền nhanh phiếu điều chuyển
+- Xuất điều chuyển hàng sang kho khác
+- Xin chuyển nguyên liệu từ kho tổng về bếp
+Mới: Kho tổng lập phiếu chuyển cho bếp thì món bếp còn thiếu đã điền sẵn, số tròn chai, tròn bao. Kho sửa số rồi ghi sổ. | Điền nhanh phiếu điều chuyển
+Sửa: Phiếu máy gửi hôm trước mới giao một phần thì sang ngày mới phần còn lại tính lại từ tồn thật của bếp, không cộng dồn số cũ. | Xin chuyển nguyên liệu từ kho tổng về bếp
+Việc Bếp / Kho: Kho tổng mở Xuất điều chuyển, bấm +, chọn kho bếp nhận, sửa số món đã điền sẵn rồi ghi sổ. | Điền nhanh phiếu điều chuyển
+
+## v1185
+- Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+Sửa: Đang đếm phiếu Đếm hôm nay thì ai cũng không thấy số tồn trên máy, kể cả người có quyền quản lý kho. Chốt xong mới thấy. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+Mới: Phiếu Đếm hôm nay lệch so với máy thì điện thoại giám đốc báo món nào lệch bao nhiêu. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+
+## v1184
+- Giám đốc duyệt đơn hàng tặng
+- Bán hàng tặng: lập đơn và chọn lý do tặng
+- Hộp, đế, túi trong công thức bánh trừ ở kho đang có hàng
+- Mạng Wifi đổi, ghim điểm làm lệch
+- Vì sao đơn còn treo, chưa ghi sổ được
+- Tin báo kẹt ghi sổ cuối ngày và việc cần làm
+- Tin Zalo máy tự gửi buổi tối và theo nhịp
+Mới: Màn duyệt đơn tặng chia sẵn Đủ chứng cứ và Cần xem, chọn nhiều đơn duyệt một lần. | Giám đốc duyệt đơn hàng tặng
+Mới: Đơn tặng luôn đủ giá bảng giá ngay lần lưu đầu, trả lại điểm và mã khách đã dùng. | Bán hàng tặng: lập đơn và chọn lý do tặng
+Mới: Đơn chưa ghi sổ chỉ còn một tin mỗi tối, đơn tặng nhắc riêng người đang giữ việc. | Vì sao đơn còn treo, chưa ghi sổ được
+Việc Bếp: Hoàn tất lệnh không xoá dòng đế, hộp, túi. Máy tự trừ ở kho đang có hàng. | Hộp, đế, túi trong công thức bánh trừ ở kho đang có hàng
+Việc Sales / Quầy: Nhập đơn tay chọn Hàng tặng thì lưu xong máy mở đơn, chọn lý do rồi gửi quản lý duyệt. | Bán hàng tặng: lập đơn và chọn lý do tặng
+Việc Kế toán: Mạng Wifi tiệm đổi thì tin tới trong vài phút. Mở Cài đặt chấm công, bấm Thêm mạng này. | Mạng Wifi đổi, ghim điểm làm lệch
+
+## v1183
+- Nhãn hiệu, xuất xứ, quy cách trên đơn mua
+Mới: Đơn mua ghi riêng từng dòng Nhãn hiệu, Xuất xứ, Quy cách dưới tên món, thay tên dài trên hoá đơn nhà cung cấp. Bao bì ghi Quy cách, Chất liệu, In ấn. | Nhãn hiệu, xuất xứ, quy cách trên đơn mua
+Mới: Số trên bản in đơn mua có dấu chấm hàng nghìn, cột SL in đúng số lẻ như 2,5 Kg. | Nhãn hiệu, xuất xứ, quy cách trên đơn mua
+Việc Thu mua: Xuất xứ hệ thống không đoán. Bấm Sửa giá, nhãn hiệu ở Gom yêu cầu mua, ghi xuất xứ theo vỏ hộp một lần cho mỗi hàng. | Nhãn hiệu, xuất xứ, quy cách trên đơn mua
+Việc Kho: Lúc nhận hàng so nhãn hiệu, quy cách dưới tên món với nhãn trên thùng. | Nhãn hiệu, xuất xứ, quy cách trên đơn mua
+
+## v1182
+- Hoá đơn mua đã bị nhà cung cấp thay thế hoặc huỷ
+Mới: Nhà cung cấp xuất hoá đơn thay thế thì máy tự huỷ bản nháp của hoá đơn cũ, trên hoá đơn có nút mở hoá đơn mới. | Hoá đơn mua đã bị nhà cung cấp thay thế hoặc huỷ
+
+## v1181
+- Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
+- Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô
+- Lô chi MB: MB trừ cả lô một dòng sao kê
+- Lô chi MB: đính tệp zip UNC cả lô
+Mới: Tiền đi từ tài khoản khác tài khoản khai trên hồ sơ (ví dụ thấu chi) thì hộp Ghi nhận nêu rõ, bấm đồng ý là hệ thống đổi theo sao kê rồi ghi sổ. | Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
+Mới: Lập lô chọn lẫn hồ sơ của hai tài khoản chi thì hệ thống tự tách mỗi tài khoản một lô. | Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô
+Mới: Tải kết quả từ MB ngay ở danh sách Lô chi MB: chọn tệp zip UNC của lô nào cũng được, hệ thống tự xếp về đúng lô và đính vào từng hồ sơ. Không cần tải bảng kết quả nữa. | Lô chi MB: MB trừ cả lô một dòng sao kê
+Mới: Lô đã ra tiền mà còn thiếu UNC thì hiện trong Việc cần làm của Kế toán, đủ thì tự mất. | Lô chi MB: MB trừ cả lô một dòng sao kê
+Sửa: Lô chuyển nhiều đợt thì đợt nào đủ UNC ghi nhận được đợt đó, kể cả hai hồ sơ cùng số tiền. | Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
+Việc Kế toán / Thu mua: Chuyển xong trên MB, tải tệp zip UNC rồi bấm Tải kết quả từ MB ở danh sách Lô chi MB. | Lô chi MB: MB trừ cả lô một dòng sao kê
+
+## v1180
+- Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi
+- Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
+Sửa: Tải kết quả từ MB mà có tệp của lô khác thì hệ thống cảnh báo đúng tệp nào nhầm, của lô nào; bảng đúng chọn cùng lúc vẫn được lưu. Tải bảng, zip UNC của đợt sau không làm mất của đợt trước. | Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
+Sửa: Lô chi đã chuyển làm hai đợt từ hai tài khoản thì đổi được tài khoản chi của từng hồ sơ ngay trong lô, hệ thống chỉ nhận đúng tài khoản có tiền ra trên sao kê. | Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi
+Việc Kế toán / Thu mua: Hồ sơ trong lô đã chuyển từ thấu chi thì chọn tài khoản chi là thấu chi rồi mới ghi nhận. | Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi
+
+## v1179
+- Quà tặng máy tự thêm vào đơn đặt
+Mới: Chương trình Tặng món và Mua X tặng Y ở màn Khuyến mãi có ô Tổng số món quà. Tặng đủ số món là máy tự ngừng, không cần ngày kết thúc. | Quà tặng máy tự thêm vào đơn đặt
+Mới: Khăn hộp Tết tính theo hộp: mỗi hộp một khăn, 150 hộp đầu tiên. Đơn đã đặt trước được máy bù đủ khăn, tiền đơn không đổi. | Quà tặng máy tự thêm vào đơn đặt
+Việc Sales / Quầy: Khách mua nhiều hộp Tết thì xem dòng khăn 0 đ trong đơn đã bằng số hộp chưa. Gần hết quà thì đơn cuối chỉ nhận phần còn lại. | Quà tặng máy tự thêm vào đơn đặt
+
+## v1178
+- Chụp phiếu giao hàng, máy điền sẵn số
+Mới: Phiếu giao ghi đơn vị tiếng Anh như BAG, TIN, ROLL thì máy vẫn điền sẵn số cho món đặt theo Túi, Bao, Lon, Cuộn. | Chụp phiếu giao hàng, máy điền sẵn số
+
+## v1176
+- Tạo yêu cầu điều chuyển nội bộ (xin kho khác xuất hàng)
+- Nhận hàng điều chuyển không được vì kho xuất chưa đủ hàng
+- Xác nhận hàng chuyển về kho tôi
+- Xuất điều chuyển hàng sang kho khác
+- Tạo phiếu nhập kho khi nhà cung cấp giao hàng
+- Xuất huỷ hàng hỏng, hết hạn
+- Xuất trả hàng cho nhà cung cấp
+Mới: Phiếu yêu cầu điều chuyển cho thấy từng món đã giao bao nhiêu, còn thiếu bao nhiêu, kho nào đang có. Bỏ nút Đã nhận hàng. | Tạo yêu cầu điều chuyển nội bộ (xin kho khác xuất hàng)
+Mới: Phần còn thiếu thì xin từ kho đang có hàng bằng một nút, hoặc thu lại khi không cần nữa. | Nhận hàng điều chuyển không được vì kho xuất chưa đủ hàng
+Mới: Bấm lưu hai lần hay mạng chập chờn thì vẫn chỉ ra một phiếu kho. | Xuất điều chuyển hàng sang kho khác
+Mới: Hàng đã kiểm kê thì phiếu huỷ, phiếu nhập ghi sổ sau không trừ hay cộng lần nữa, máy hỏi trước khi ghi. | Tạo phiếu nhập kho khi nhà cung cấp giao hàng
+Việc Kho: Phiếu xin giao một phần vẫn nằm trong Việc cần làm tới khi giao đủ. Hết hàng thì mở phiếu, bấm Không giao phần còn thiếu và ghi lý do. | Xuất điều chuyển hàng sang kho khác
+Việc Bếp: Xin hàng theo cái, gram. Hàng tới không phải bấm Đã nhận hàng trên phiếu xin nữa. | Tạo yêu cầu điều chuyển nội bộ (xin kho khác xuất hàng)
+Việc Sales / Quầy: Kho D1, Kho NVHTN đếm ở Hàng chuyển về kho tôi như cũ. Khai thiếu thì phần thiếu tự chờ giao tiếp. | Xác nhận hàng chuyển về kho tôi
+
+## v1175
+- Xác nhận hàng chuyển về kho tôi
+- Xuất huỷ hàng hỏng, hết hạn
+Mới: Kho giao nhiều hơn số xin thì màn đếm hiện một dòng với tổng số giao. Bấm nhận đủ là Đã nhận đủ, máy không còn lập phiếu trả nhầm. | Xác nhận hàng chuyển về kho tôi
+Mới: Phiếu ghi theo ký mà kho tính gram thì phần nhận thiếu được trả đúng số gram, tin báo có ghi đơn vị. | Xác nhận hàng chuyển về kho tôi
+Việc Sales / Quầy: Kho D1 và Kho NVHTN đếm theo món rồi bấm Xác nhận đã nhận như cũ. Một món chỉ còn một dòng để đếm. | Xác nhận hàng chuyển về kho tôi
+Mới: Màn Xuất huỷ hiện đủ mọi phiếu đang chờ ghi sổ, kể cả phiếu lập từ lâu, không còn lẫn phiếu máy trừ kho cho hoá đơn bán. | Xuất huỷ hàng hỏng, hết hạn
+
+## v1174
+- Máy tự ghi sản xuất bánh mỗi đêm
+Mới: Lượt ghi đêm tự chuyển nguyên liệu bếp còn thiếu từ Kho tổng, Lab hoặc bếp kia trước khi ghi. Hàng Kho tổng đi nguyên chai, nguyên bao. | Máy tự ghi sản xuất bánh mỗi đêm
+Mới: Bếp đếm kho giữa ngày rồi đêm máy ghi sản xuất thì số đếm giữ nguyên, nguyên liệu không bị trừ thêm lần nữa. | Máy tự ghi sản xuất bánh mỗi đêm
+Việc Kho: Thấy phiếu điều chuyển có dấu "Máy tự ghi mỗi đêm" mà hàng chưa rời kho thì soạn đưa bếp đúng phiếu đó, không lập phiếu mới. | Máy tự ghi sản xuất bánh mỗi đêm
+
+## v1173
+- Không đổi thao tác: chỉ sửa giao diện web đặt bánh của khách. Hộp Chọn cỡ bánh, nút, ô nhập và dấu đóng về một kiểu bo tròn; bỏ câu khuyên "ăn thay bữa"; khung giờ chỉ sáng khi khách đã chọn.
+
+## v1172
+- Tự trả lời đánh giá Google mới
+Mới: Đánh giá Google có mục Tự trả lời đánh giá mới: chọn 4, 5 sao hoặc Mọi số sao thì AI trả lời thẳng trên Google, không cần người bấm. Mặc định đang tắt. | Tự trả lời đánh giá Google mới
+Việc Sales / Quầy: Khi đã bật tự trả lời 4, 5 sao thì chỉ còn đọc và gửi câu trả lời cho đánh giá 1 tới 3 sao. | Tự trả lời đánh giá Google mới
+Mới: Màn Chấm công có thẻ Khách gửi lời khen dưới Pháp ngữ hôm nay, mỗi ngày một câu khách khen trên Google. | Khách gửi lời khen trên màn Chấm công
+Việc Marketing: Đánh giá Google 1 tới 3 sao chưa trả lời nằm ở Việc cần làm. Bấm vào mở đúng đánh giá, đọc, sửa câu soạn sẵn rồi gửi. | Xem và trả lời đánh giá Google
+
+## v1171
+- Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Mới: Khi hệ thống hỏi khách trước lúc giao, số không nhận được Zalo thì nhận tin qua WhatsApp. Quản lý Sales bật tin thì mới chạy. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Việc Sales / Quầy: Đơn có chip "Khách đồng ý giao" trên danh sách món thì nhân viên giao hàng khỏi gọi trước. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+
+## v1170
+- Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
+Mới: Lô chi chuyển trên MB làm nhiều đợt mà cộng đúng tổng thì hệ thống tự xếp hồ sơ vào đúng đợt, không còn báo Cần xem cho cả lô. | Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
+Sửa: Tải nhầm bảng kết quả MB của lô khác thì hệ thống từ chối, nói ngày của bảng. | Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
+Việc Kế toán / Thu mua: Lô nào đang lưu nhầm bảng kết quả của lô khác thì tải lại đúng bảng từ BIZ MBBank. | Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
+
+## v1169
+- Chọn nhiều, loại trừ và lưu bộ lọc hay dùng
+- Đơn hàng và Chat: lọc theo nhân viên, khách cũ, ngày lên đơn, khách đợi lâu
+Mới: Mọi màn lưu được bộ lọc hay dùng, có dấu X để bỏ riêng từng chip. Bộ lọc từ ba lựa chọn chọn được nhiều mục một lúc hoặc loại trừ. | Chọn nhiều, loại trừ và lưu bộ lọc hay dùng
+Mới: Đơn hàng lọc được theo nhân viên lên đơn, khách cũ hay mới, ngày lên đơn. Chat tư vấn khách xếp được khách đợi lâu nhất lên đầu, lọc theo số điện thoại và nhân viên phụ trách. | Đơn hàng và Chat: lọc theo nhân viên, khách cũ, ngày lên đơn, khách đợi lâu
+Việc Sales / Quầy: Mở Đơn hàng, bấm chip Đã lưu để dùng bộ lọc có sẵn của điểm mình; lưu thêm bộ hay dùng. | Chọn nhiều, loại trừ và lưu bộ lọc hay dùng
 
 ## v1168
 - Quyền theo bộ phận: soạn đề xuất và xem trước
@@ -806,9 +1068,9 @@ Việc Kế toán / Thu mua: Trước 01/01, mở Cài đặt cuối ngày bấm
 Việc Sales / Quầy: Báo giá, hợp đồng tính giá chưa thuế cho tiệc từ 01/01/2027 phải để thuế 10%, tổng tiền khách trả sẽ tăng. Báo khách trước khi ký. | Đổi thuế 8% sang 10% và ký hiệu hoá đơn sang năm mới
 
 ## v1027
-- Hộp, túi trong công thức bánh trừ ở kho nhận bánh
-Mới: Bánh nhập thẳng kho Sales thì hộp, túi trong công thức trừ ở kho Sales lúc Bếp hoàn tất lệnh, Bếp không phải xoá tay dòng bao bì. | Hộp, túi trong công thức bánh trừ ở kho nhận bánh
-Việc Bếp / Kho: Kho chuyển hộp, túi từ Kho tổng 307 sang kho Sales trước ngày làm bánh; Bếp hoàn tất lệnh, không xoá dòng hộp, túi nữa. | Hộp, túi trong công thức bánh trừ ở kho nhận bánh
+- Hộp, đế, túi trong công thức bánh trừ ở kho đang có hàng
+Mới: Bánh nhập thẳng kho Sales thì hộp, túi trong công thức trừ ở kho Sales lúc Bếp hoàn tất lệnh, Bếp không phải xoá tay dòng bao bì. | Hộp, đế, túi trong công thức bánh trừ ở kho đang có hàng
+Việc Bếp / Kho: Kho chuyển hộp, túi từ Kho tổng 307 sang kho Sales trước ngày làm bánh; Bếp hoàn tất lệnh, không xoá dòng hộp, túi nữa. | Hộp, đế, túi trong công thức bánh trừ ở kho đang có hàng
 
 ## v1026
 - Tìm mã hàng trong ô chọn: gõ vài chữ đầu
@@ -1632,7 +1894,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Sao kê chưa có chứng từ: tiền đơn web và chữ VAGABOND1
 
 ## v838
-- Xem phiếu chi trả trước theo khuôn hồ sơ APP
+- Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
 - Gỡ hoá đơn đã nối nhầm vào phiếu chi
 
 ## v837

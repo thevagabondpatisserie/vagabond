@@ -214,6 +214,8 @@ def tinh_lai_lo(doanh_thu, gia_von):
 import frappe
 from frappe.utils import flt, now_datetime, nowdate
 
+from vagabond.chong_gui_hai import mot_lan
+
 # Ba truong moi, `after_migrate` tu dung lai sau moi lan deploy.
 TRUONG_MOI = {
 	"Stock Entry": [{
@@ -440,7 +442,12 @@ def _dung_du_an(hd):
 	return ma
 
 
+def _bu_gui_lai(ten, vao):
+	return {"ghi_chu": "Phiếu %s đã ghi sổ từ lần bấm trước, không lập thêm." % ten}
+
+
 @frappe.whitelist()
+@mot_lan("Stock Entry", bu=_bu_gui_lai)
 def xuat_nvl(hop_dong=None, dong=None, ghi_chu=None, ngay=None, kho=None):
 	"""Xuat nguyen lieu cho mot tiec. GHI THANG VAO SO KHO VA SO CAI.
 

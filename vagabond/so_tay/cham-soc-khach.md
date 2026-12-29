@@ -255,7 +255,7 @@ Từ khoá: đánh giá Google, review Google, khách chấm sao, trả lời re
 | Sales, Marketing, quản lý | Đánh giá Google (/danh-gia-google) | [[Gửi lên Google]], [[Soạn lại]], [[Đọc lại từ Google]] |
 | Quản trị hệ thống | Đánh giá Google | [[Kết nối Google]] |
 
-Hệ thống đọc đánh giá của các cửa hàng đang mở về app 15 phút một lần và soạn sẵn câu trả lời. Không câu nào tự gửi.
+Hệ thống đọc đánh giá của các cửa hàng đang mở về app 15 phút một lần và soạn sẵn câu trả lời.
 
 **Các bước**
 1. Phân hệ Khách hàng, bấm [[Đánh giá Google]]. Đang ở Madeleine thì bấm nút ngôi sao trên đầu màn.
@@ -266,16 +266,36 @@ Hệ thống đọc đánh giá của các cửa hàng đang mở về app 15 ph
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| Chưa nối Google | Quản trị hệ thống mở màn này, bấm [[Kết nối Google]], đăng nhập tài khoản quản lý hồ sơ Google của tiệm rồi bấm Cho phép. Làm một lần |
+| Chưa nối Google | Quản trị hệ thống mở màn này, bấm [[Kết nối Google]], đăng nhập tài khoản quản lý hồ sơ của tiệm, bấm Cho phép |
 | Đánh giá này vừa có người trả lời | Đọc câu đang có trên Google rồi mới quyết định thay |
 | Google từ chối | Sửa câu, bỏ số điện thoại, đường link rồi gửi lại |
 
 **Lưu ý**
 - Nối Google xong, đánh giá mới hiện. Lần đọc đầu mất vài phút.
-- Đánh giá mới từ 1 tới 3 sao báo chuông app cho quản lý và giám đốc.
+- Đánh giá 1 tới 3 sao báo chuông cho Marketing, quản lý, giám đốc và nằm ở Việc cần làm của Marketing tới khi trả lời.
 - Chỉ đánh giá viết sau khi nối Google được soạn sẵn; đánh giá cũ thì bấm [[AI soạn]].
 - Khách gỡ đánh giá thì app xoá lời khách theo quy định của Google.
 - Bản 1127.
+
+## Tự trả lời đánh giá Google mới
+Từ khoá: tự trả lời review, AI trả lời đánh giá Google, tự động trả lời, bật tắt tự trả lời
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, quản trị hệ thống | Đánh giá Google (/danh-gia-google) | [[Tắt]], [[4, 5 sao]], [[Mọi số sao]] |
+
+Bật thì AI trả lời thẳng trên Google, thường trong vòng 15 phút. Mặc định đang tắt.
+
+**Các bước**
+1. Mở Đánh giá Google, ở khung Tự trả lời đánh giá mới chọn [[4, 5 sao]] hoặc [[Mọi số sao]].
+2. Đọc câu hỏi lại, bấm [[Bật tự trả lời]]. Tên người bật được ghi lại.
+3. Muốn dừng thì chọn [[Tắt]].
+
+**Lưu ý**
+- Chỉ đánh giá viết từ lúc bật mới tự trả lời. Đánh giá viết trước đó vẫn do người gửi.
+- Câu có người đang sửa hay đã bấm [[Soạn lại]], hoặc AI viết dính số điện thoại, đường link, hứa tặng, giảm giá, hoàn tiền thì hệ thống để lại, đưa vào Việc cần làm của Marketing.
+- Muốn sửa câu đã lên Google thì mở đánh giá đó, sửa rồi bấm [[Gửi lên Google]].
+- Bản 1171.
 
 ## Xem hiệu quả chiến dịch
 Từ khoá: hiệu quả chiến dịch, đo chiến dịch, doanh thu chiến dịch, nhóm đối chứng, mang về thêm, tỷ lệ mua, bình quân mỗi khách, đơn dùng mã, kết thúc chiến dịch, ROI
@@ -340,6 +360,7 @@ Từ khoá: mẫu tin Zalo, mẫu ZNS, ZBS, tạo mẫu, soạn mẫu, gửi th�
 2. Lọc bằng chip [[Đã duyệt]], [[Chờ Zalo duyệt]], [[Bị từ chối]], hoặc tìm tên, mã mẫu.
 3. Gửi thử: mở mẫu đã duyệt, bấm [[Gửi thử]], kiểm số nhận, bấm [[Gửi 1 tin thử]]. Tin thật, có phí.
 4. Tạo mẫu: bấm [[+ Soạn mẫu mới]], chọn loại tin, viết tiêu đề và đoạn. Chỗ thay theo từng khách thì bấm [[+ Chèn ô tự điền]]. Nút dẫn khách vào web thì chọn [[Mở web tiệm]].
+   Tin ưu đãi Tết: bấm [[+ Chọn hình]]. Ghi chú cho Zalo cần link ảnh demo nếu nút mở trang riêng của khách, link chương trình nếu là tin khuyến mãi.
 5. Bấm [[Gửi Zalo duyệt]]. Còn thiếu thì chỗ cần sửa hiện ở đầu màn.
 6. Zalo duyệt xong: bấm [[Chép mã]], mở [[Tin Zalo tự động]], bấm [[Cài đặt]] ở tin cần dùng, dán mã mẫu.
 
@@ -351,9 +372,9 @@ Từ khoá: mẫu tin Zalo, mẫu ZNS, ZBS, tạo mẫu, soạn mẫu, gửi th�
 | Zalo chưa nhận, kèm lời của Zalo | Sửa theo lời Zalo. Lời báo về quyền thì gửi quản trị hệ thống |
 
 **Lưu ý**
-- Mẫu bị từ chối mà soạn trong app thì bấm [[Sửa và gửi lại]]. Mẫu tạo trên trang Zalo thì phải soạn mới.
+- Mẫu bị từ chối: bấm [[Sửa và gửi lại]]. Mẫu tạo trên trang Zalo thì soạn mới.
 - Mẫu chờ duyệt, đã duyệt không sửa được câu chữ.
-- Ô tự điền ngoài danh sách gợi ý thì tin tự động không có số liệu để điền, chỉ gửi thử được.
+- Ô tự điền ngoài danh sách gợi ý chỉ gửi thử được.
 
 ## Tin cảm ơn báo điểm chỉ gửi người đặt
 Từ khoá: tin cảm ơn, báo điểm, giá trị hoá đơn, số tiền đơn, đơn tặng, người được tặng, người nhận quà, lộ giá, số người nhận, tin Zalo sau đơn

@@ -45,6 +45,8 @@ ngay mình đang tạo ra một bậc nhảy hay không. Xem `diem_nhay_bac`.
 
 import json
 
+from vagabond.bo_loc_luu import dieu_kien
+
 # ------------------------------------------------------------ phần thuần
 # Trên mốc này KHÔNG chạm Frappe, để kiểm thử được mà không cần site.
 
@@ -1126,9 +1128,9 @@ def danh_sach(ky=None, bo=None, trang_thai=None):
 	ky, tu, den = khoang_ky(ky)
 	loc = {"ky": ky}
 	if bo:
-		loc["bo"] = bo
+		loc["bo"] = dieu_kien(bo)
 	if trang_thai:
-		loc["trang_thai"] = trang_thai
+		loc["trang_thai"] = dieu_kien(trang_thai)
 	ds = frappe.get_all(
 		DT, filters=loc,
 		fields=[

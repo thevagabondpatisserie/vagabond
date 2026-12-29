@@ -1,0 +1,68 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-28 21:40:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "module": "Vagabond",
+ "name": "Vagabond Bo Loc Man",
+ "modified": "2026-12-28 21:40:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "description": "Bộ lọc nhân viên đã lưu cho từng màn của app. Máy ghi, không sửa tay ở đây.",
+ "field_order": [
+  "man",
+  "ten",
+  "chung",
+  "an",
+  "loc"
+ ],
+ "fields": [
+  {
+   "fieldname": "man",
+   "fieldtype": "Data",
+   "label": "Màn (máy ghi)",
+   "reqd": 1,
+   "read_only": 1,
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ten",
+   "fieldtype": "Data",
+   "label": "Tên bộ lọc",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "chung",
+   "fieldtype": "Check",
+   "label": "Dùng chung",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "an",
+   "fieldtype": "Check",
+   "label": "Đã xoá khỏi danh sách"
+  },
+  {
+   "fieldname": "loc",
+   "fieldtype": "Code",
+   "label": "Điều kiện (máy ghi)",
+   "options": "JSON",
+   "read_only": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "links": [],
+ "title_field": "ten"
+}
