@@ -106,5 +106,18 @@ var BANH = ['BANH', 1, 100000], KHAN = ['KHAN', 1, 60000];
     g = quay({ loi: 1 }); await g.posTinhKm();
     bang('mất mạng', [g.gio(), g.__tin.length], [[BANH], 0]);
   });
+  await ca('phiếu chương trình: mở ra là đọc số liệu ngay, không phải bấm chip nào', async function () {
+    var g = quay({}), hoi = [];
+    require('./loc_gon_that.js')(g);
+    g.posChipNut = function (t, n) { return '<span ' + t + '>' + n + '</span>'; }; g.num = String; g.go = g.scrKhuyenMai = function () {}; g.CFGBH = null;
+    g.api = function (m, a) {
+      if (m === 'vagabond.khuyen_mai.xem_ctkm') return Promise.resolve({ km: { name: 'KM1', ten: 'Quà', cach_thuc: 'Tang mon', cach_ma: 'Ma dung mot lan', qr_che_do: 'Mo phong', dong_mon: [], dong_bac: [] } });
+      if (m === 'vagabond.qua_qr.so_lieu') { hoi.push(a.ctkm); return Promise.resolve({ cap: 7, nhan: 3, doi: 2, von_doi: 0, giu_ngan_sach: 0, ngoai_le: 0, cac_le: [] }); }
+      return Promise.resolve({});
+    };
+    await g.kmSheetCtkm('KM1'); await K.nghi(6);
+    bang('hỏi', hoi, ['KM1']);
+    bang('số', /Đã phát7 phần/.test(chu(g.document.body.querySelector('#kmQrSo'))), true);
+  });
   process.exit(hong ? 1 : 0);
 })();
