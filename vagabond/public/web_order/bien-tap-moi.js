@@ -1567,7 +1567,7 @@
     const hang = tao('div', 'bt-hang-nut');
     const luu = tao('button', 'bt-nut chinh', 'Lưu bánh'); luu.type = 'button'; luu.dataset.luuBanh = '1';
     luu.onclick = () => luuBanh(x.khoa);
-    const xem = tao('a', 'bt-nut', 'Xem như khách'); xem.href = '/banh'; xem.target = '_blank'; xem.rel = 'noopener';
+    const xem = tao('a', 'bt-nut', 'Xem như khách'); xem.href = 'https://thevagabondpatisserie.com'; xem.target = '_blank'; xem.rel = 'noopener';
     hang.append(luu, xem);
     g.append(hang);
     return g;

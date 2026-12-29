@@ -540,7 +540,7 @@ def _():
 	la("tổng có phí", tt["tong"], "686.000 đ")
 	la("giờ nhận", (tt["ngay_nhan"], tt["khung_gio"]), ("Thứ 7, 26/09", "13h - 15h"))
 	dung("không nói đã thanh toán", "đã thanh toán" not in html.lower())
-	dung("có Zalo và Messenger và Đặt thêm", "Nhắn Zalo" in html and "Nhắn Messenger" in html and 'href="/banh"' in html)
+	dung("có Zalo và Messenger và Đặt thêm", "Nhắn Zalo" in html and "Nhắn Messenger" in html and 'href="/"' in html)
 
 
 @ca("#367 F Chờ đối soát: câu 'không cần đặt lại', không in mã Pancake; phí chưa rõ không thành 0")
@@ -644,7 +644,7 @@ def _():
 	chu = json.dumps(g)
 	dung("không có số điện thoại gốc", "0931224334" not in chu and "931224334" not in chu.replace(don_web.bam("84931224334"), ""))
 	dung("không có email gốc", "example.com" not in chu)
-	la("URL nguồn", g["event_source_url"], "https://order.thevagabondpatisserie.com/banh")
+	la("URL nguồn", g["event_source_url"], "https://thevagabondpatisserie.com/")
 	la("giữ event_id", g["event_id"], "ev-1")
 	la("giá trị VND", (g["custom_data"]["value"], g["custom_data"]["currency"]), (650000, "VND"))
 	la("số điện thoại lạ thì không gửi ph", "ph" in don_web.goi_su_kien("x", "e", 1, 1, [], sdt="123")["user_data"], False)

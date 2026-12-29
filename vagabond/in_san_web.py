@@ -1415,7 +1415,7 @@ def html_banh_si(nd=None):
 				ka, e(u), e(chu), e(chu)) for ka, u, chu in anh))
 	nhom_nc = e(t("bsi769_nhom_nc", "Quý khách cần"))
 	ra = ['<div class="si"><main class="wrap si-main si-ngoai" id="siNgoai"><div class="si-dau">',
-		'<a class="si-logo" href="/banh"><img src="%s" alt="%s" width="78" height="32"></a>' % (LOGO, e(t("dat_banh_913466c0d", "The Vagabond Pâtisserie"))),
+		'<a class="si-logo" href="/"><img src="%s" alt="%s" width="78" height="32"></a>' % (LOGO, e(t("dat_banh_913466c0d", "The Vagabond Pâtisserie"))),
 		'<button type="button" class="si-dn-dau" data-si-mo-dn="1">%s</button></div>' % e(t("bsi769_mo_dn", "Đăng nhập đặt sỉ")),
 		'<section class="si-mo-dau" id="siMoDau"><p class="si-ks">%s</p>' % e(t("bsi_khach_si", "Khách sỉ")),
 		'<h1 class="si-h1-mo">%s</h1>' % e(t("bsi769_h1", "Croissant bơ Échiré cho quán cà phê")),
@@ -1442,7 +1442,7 @@ def html_banh_si(nd=None):
 			"".join("<li><b>0%d</b><span>%s</span></li>" % (i + 1, e(t(k, md))) for i, (k, md) in enumerate(SI_LY_DO))),
 		'<div class="si-hoi"><span>%s</span><a class="si-zalo" href="%s" target="_blank" rel="noopener noreferrer"><img src="%s" alt="" width="30" height="30"><span>%s</span></a></div></main>' % (
 			e(t("bsi_hoi_them", "Cần hỏi thêm?")), e(zalo), SI_ZALO_ANH, e(t("nut_zalo", "Zalo"))),
-		'<footer class="wrap si-chan"><a href="/banh">%s</a> · <a href="%s" target="_blank" rel="noopener">%s</a></footer></div>' % (e(t("bsi_ve_banh", "Về trang đặt bánh")), e(zalo), e(t("nut_zalo", "Zalo")))]
+		'<footer class="wrap si-chan"><a href="/">%s</a> · <a href="%s" target="_blank" rel="noopener">%s</a></footer></div>' % (e(t("bsi_ve_banh", "Về trang đặt bánh")), e(zalo), e(t("nut_zalo", "Zalo")))]
 	return "".join(ra) + the_moi(_moi_nd(nd, t, (), None, {"si": 1}))
 
 

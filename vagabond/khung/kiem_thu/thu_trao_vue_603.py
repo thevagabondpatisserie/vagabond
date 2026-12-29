@@ -58,7 +58,7 @@ def _():
 @ca("v603 tráo Vue: nút về trang đặt bánh theo đường đang phát")
 def _():
 	from vagabond.web_vue import trang_chu_dat_banh
-	for d, mong in (("/banh/xong/T", "/banh"), ("/banh/xong", "/banh"), ("/banh", "/banh"),
+	for d, mong in (("/banh/xong/T", "/"), ("/banh/xong", "/"), ("/banh", "/"),
 		("/web_moi/banh/xong/T", "/web_moi/banh"), ("/web_moi/dieu-khoan", "/web_moi/banh"),
 		("/banhx", "/web_moi/banh"), ("", "/web_moi/banh"), (None, "/web_moi/banh")):
 		la(repr(d), trang_chu_dat_banh(d), mong)
@@ -66,7 +66,7 @@ def _():
 
 @ca("v603 tráo Vue: biên nhận phát tại /banh/xong về /banh, chân trang trỏ chính sách công khai; ở /web_moi giữ đường thử")
 def _():
-	for duong, ve, cs in (("/banh/xong/T", "/banh", ["/chinh-sach-bao-mat", "/dieu-khoan"]),
+	for duong, ve, cs in (("/banh/xong/T", "/", ["/chinh-sach-bao-mat", "/dieu-khoan"]),
 		("/web_moi/banh/xong/T", "/web_moi/banh", ["/web_moi/chinh-sach-bao-mat", "/web_moi/dieu-khoan"])):
 		for token in ("T", ""):
 			c, d = _xong(duong if token else duong.rsplit("/", 1)[0], token)

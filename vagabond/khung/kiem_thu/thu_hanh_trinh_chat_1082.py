@@ -20,8 +20,8 @@ def _link():
 	la("không trùng", len(set(ma)), 200)
 	la("mã đơn VGB giữ nguyên, bỏ ký tự lạ", link_ngan.ma_thanh_toan("VGB2701/D0009")[:-8], "VGB2701D0009-")
 	la("không mã đơn", len(link_ngan.ma_thanh_toan("")), 8)
-	la("form", link_ngan.duong_form("/dat-banh/k7m2xq9p"), "/banh?f=k7m2xq9p")
-	la("form giữ nguồn khách", link_ngan.duong_form("/dat-banh/k7m2xq9p/", "?utm=fb"), "/banh?f=k7m2xq9p&utm=fb")
+	la("form", link_ngan.duong_form("/dat-banh/k7m2xq9p"), "/?f=k7m2xq9p")
+	la("form giữ nguồn khách", link_ngan.duong_form("/dat-banh/k7m2xq9p/", "?utm=fb"), "/?f=k7m2xq9p&utm=fb")
 	la("đường khác", [link_ngan.duong_form(x) for x in ("/dat-banh", "/dat-banh/ab", "/dat-banh/k7m2xq9p/x", "/banh", None)], [""] * 5)
 
 

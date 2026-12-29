@@ -20,7 +20,7 @@ function dauTrang() {
   /* v722: khách chưa đăng nhập không có thanh đầu trang; logo nằm giữa phần mở đầu (phương án H). */
   if (!toi) return null;
   return h('header', null, [h('div', {class: 'hd wrap si-hd'}, [
-    h('a', {class: 'logo-anh', href: '/banh'}, [h('img', {src: LOGO, alt: t('dat_banh_913466c0d', 'The Vagabond Pâtisserie'), width: 63, height: 26})]),
+    h('a', {class: 'logo-anh', href: '/'}, [h('img', {src: LOGO, alt: t('dat_banh_913466c0d', 'The Vagabond Pâtisserie'), width: 63, height: 26})]),
     h('nav', {class: 'si-nav'}, [
       nut(SI.man === 'dat' ? 'on' : '', t('bsi_tab_dat', 'Đặt hàng'), () => sangMan('dat'), {'data-si-tab': 'dat'}),
       nut(SI.man === 'tai_khoan' ? 'on' : '', t('bsi_tab_tk', 'Tài khoản'), () => sangMan('tai_khoan'), {'data-si-tab': 'tai_khoan'})])
@@ -151,7 +151,7 @@ function veNgoai() {
   return h('main', {class: 'wrap si-main si-ngoai', id: 'siNgoai'}, [
     /* v769 (#704): logo bên trái, nút Đăng nhập đặt sỉ bên phải cho khách cũ; phần mở đầu là croissant Échiré. */
     h('div', {class: 'si-dau'}, [
-      h('a', {class: 'si-logo', href: '/banh'}, [h('img', {src: LOGO, alt: t('dat_banh_913466c0d', 'The Vagabond Pâtisserie'), width: 78, height: 32})]),
+      h('a', {class: 'si-logo', href: '/'}, [h('img', {src: LOGO, alt: t('dat_banh_913466c0d', 'The Vagabond Pâtisserie'), width: 78, height: 32})]),
       h('button', {type: 'button', class: 'si-dn-dau', 'data-si-mo-dn': '1', onClick: () => toiCua('dn')}, t('bsi769_mo_dn', 'Đăng nhập đặt sỉ'))]),
     veMoDau(),
     h('section', {class: 'si-cua', id: 'siCua'}, [
@@ -310,7 +310,7 @@ export const TrangSi = {
     else if (SI.toi) than = veDat();
     else than = veNgoai();
     return h('div', {class: 'si'}, [dauTrang(), than,
-      h('footer', {class: 'wrap si-chan'}, [h('a', {href: '/banh'}, t('bsi_ve_banh', 'Về trang đặt bánh')), ' · ', h('a', {href: zaloTiem(), target: '_blank', rel: 'noopener'}, t('nut_zalo', 'Zalo'))])]);
+      h('footer', {class: 'wrap si-chan'}, [h('a', {href: '/'}, t('bsi_ve_banh', 'Về trang đặt bánh')), ' · ', h('a', {href: zaloTiem(), target: '_blank', rel: 'noopener'}, t('nut_zalo', 'Zalo'))])]);
   }
 };
 

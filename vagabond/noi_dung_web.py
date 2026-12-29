@@ -899,10 +899,19 @@ def _ban_cong_khai(khoa=False):
         hang = frappe.db.sql("select ban_cong_khai from `tabVagabond Noi Dung Web` where name=%s for update", (TEN,))
         if not hang:
             return copy.deepcopy(MAC_DINH)
-        return json.loads(hang[0][0] or json.dumps(MAC_DINH))
+        return _link_gon(json.loads(hang[0][0] or json.dumps(MAC_DINH)))
     if not frappe.db.exists(DOCTYPE, TEN):
         return copy.deepcopy(MAC_DINH)
-    return json.loads(frappe.db.get_value(DOCTYPE, TEN, "ban_cong_khai") or json.dumps(MAC_DINH))
+    return _link_gon(json.loads(frappe.db.get_value(DOCTYPE, TEN, "ban_cong_khai") or json.dumps(MAC_DINH)))
+
+
+def _link_gon(nd):
+    """THUẦN v1196: ô liên kết Marketing từng gõ /banh, /banh#/<màn> ra trang khách thành link gọn."""
+    from vagabond.link_gon import duong_gon
+    for k in nd.get("khoi") or []:
+        if k.get("lien_ket"):
+            k["lien_ket"] = duong_gon(k["lien_ket"])
+    return nd
 
 
 @frappe.whitelist(allow_guest=True)

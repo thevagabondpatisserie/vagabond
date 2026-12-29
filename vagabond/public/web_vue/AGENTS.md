@@ -2,7 +2,7 @@
 
 Áp cho trang khách: `vagabond/public/web_vue/` (banh, kho, trang, si), `vagabond/public/web_order/`, `vagabond/www/`, `vagabond/trang/`. Không đặt AGENTS.md trong `vagabond/www/`, vì Frappe phát mọi tệp trong thư mục đó thành trang web công khai.
 
-- Trang đặt bánh của khách là thevagabondpatisserie.com/banh. app.thevagabondpatisserie.com/banh không phải trang khách.
+- Trang đặt bánh của khách là thevagabondpatisserie.com, mỗi màn một địa chỉ gọn (/in-store, /dat-truoc...). Không viết link /banh hay /banh# (anh Việt 24/11, nhắc lại 29/12/2026); link cũ do ten_mien.chuyen_ten_mien chuyển. app.thevagabondpatisserie.com/banh không phải trang khách.
 - chay.py KHÔNG gồm các bộ kiểm riêng của trang khách mà CI có (bài học v663). Sửa trang khách thì chạy thêm:
   ```
   node cong_cu/kiem_web_vue_dom.cjs

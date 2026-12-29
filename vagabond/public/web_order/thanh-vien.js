@@ -473,7 +473,7 @@
       d.luc = Date.now();
       kho.setItem('vgb-gio-v1', JSON.stringify(d));
     } catch (e) { bao(C('tv7_mua_lai_loi', 'Trình duyệt đang chặn lưu giỏ. Quý khách chọn bánh lại ở trang Chọn bánh.'), true); return; }
-    location.href = '/banh';
+    location.href = '/';
   }
 
   /* ---------- trang chính ---------- */

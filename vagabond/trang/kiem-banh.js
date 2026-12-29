@@ -1025,7 +1025,7 @@ var KB_LOC = (function () {
 			+ 'Còn <b>' + tong + '</b> cái của <b>' + conBan.length + '</b> mã bán được hôm nay. '
 			+ 'Số này đã trừ đơn đã chốt và đơn đang giữ chỗ.</div>'
 			+ '<div style="padding:0 8px 9px;font-size:12.5px;color:#0a7;line-height:1.45">'
-			+ 'Đúng danh sách này đang hiện cho khách ở <a href="https://order.thevagabondpatisserie.com/banh" target="_blank" style="color:#0a7">order.thevagabondpatisserie.com</a>. '
+			+ 'Đúng danh sách này đang hiện cho khách ở <a href="https://thevagabondpatisserie.com" target="_blank" style="color:#0a7">thevagabondpatisserie.com</a>. '
 			+ 'Bấm “Thêm mã” là bánh lên web ngay, khỏi báo ai.</div>'
 			+ nhomHtml("CÒN BÁN HÔM NAY", "#0a7", conBan, "ban")
 			+ nhomHtml("HÔM NAY HẾT, NHẬN GIAO NGÀY MAI", "#c47f00", maiGiao, "mai")
