@@ -8236,6 +8236,8 @@ function vgbDangNhap() {
 function vgbMoTuThongBao(url, lan, chac) {
   var d = vgbDichHopLe(url), q = d.indexOf('?'), k = VGB_DUONG[(q >= 0 ? d.slice(0, q) : d).slice(1)];
   if (!k || !S.user || S.user === 'Guest') return false;
+  /* v1190: báo tiền quầy khi đang bán: ở yên trên bill đang làm, không hỏi, không mở lại màn. */
+  if (k === 'POS' && S.duong[S.duong.length - 1] === 'ban-tai-quay') return true;
   if (document.querySelector('.sh')) {
     if ((+lan || 0) < 120) setTimeout(function () { vgbMoTuThongBao(url, (+lan || 0) + 1); }, 500);
     return false;
@@ -32793,7 +32795,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1183';
+var APPVER = '1190';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }

@@ -24,6 +24,8 @@ KHÔNG tự chốt khi (dừng, để thu ngân xử lý như cũ):
   - bill không còn tạm tính, đã huỷ, đã ghi sổ;
   - bill đã chia nhiều dòng thanh toán (thu ngân đang tự chia);
   - tiền chưa đủ, hoặc dòng sao kê đã thuộc chứng từ khác;
+  - một lần chuyển ghi hai mã (hai bill, hay một bill và một đơn đặt trước): không
+    biết tiền chia cho bên nào (v1190);
   - tiền về hai ngân hàng khác nhau cho một bill (không đoán phương thức);
   - ưu đãi khách chọn đổi số giảm lúc tính lại (uu_dai_ban.truoc_chot dừng
     chốt để báo khách số mới).
@@ -39,7 +41,7 @@ lặng lẽ chốt bill tạm tính của ngày cũ; thu ngân, kế toán chố
 import frappe
 from frappe.utils import cint, flt, now_datetime
 
-from vagabond import ma_bill, pt_ck
+from vagabond import ma_bill, pt_ck, so_don_erp_thuan
 
 SI = "Sales Invoice"
 BT = "Bank Transaction"
@@ -58,7 +60,19 @@ def ma_trong_mo_ta(mo_ta):
 	return ra
 
 
-def ly_do_khong_chot(b, nhan, so_dong_tach, pts, co_chu):
+def ghi_nhieu_ma(cac_mo_ta):
+	"""Có lần chuyển nào ghi hơn một mã khác nhau không, kể cả mã đơn đặt trước. THUẦN.
+
+	ban_hang._sepay_bill chỉ dò đúng mã đang hỏi nên cộng TRỌN số tiền đó cho từng
+	bill và không tự thấy mã thứ hai."""
+	for x in cac_mo_ta or ():
+		chu = str(x or "").upper()
+		if len(set(ma_trong_mo_ta(chu)) | set(so_don_erp_thuan.RE_MA.findall(chu))) > 1:
+			return True
+	return False
+
+
+def ly_do_khong_chot(b, nhan, so_dong_tach, pts, co_chu, nhieu_ma=False):
 	"""Vì sao KHÔNG tự chốt một bill; rỗng là chốt được. THUẦN.
 
 	b             dict bill: docstatus, vgb_tam_tinh, vgb_huy, grand_total
@@ -66,6 +80,7 @@ def ly_do_khong_chot(b, nhan, so_dong_tach, pts, co_chu):
 	so_dong_tach  số dòng thanh toán chia nhiều đường của bill
 	pts           tập phương thức chuyển khoản suy ra từ nơi tiền về
 	co_chu        dòng sao kê đã thuộc chứng từ khác chưa
+	nhieu_ma      có lần chuyển ghi hơn một mã
 	"""
 	if cint(b.get("docstatus")) != 0 or cint(b.get("vgb_huy")):
 		return "khong_mo"
@@ -78,6 +93,8 @@ def ly_do_khong_chot(b, nhan, so_dong_tach, pts, co_chu):
 		return "khong_tien"
 	if flt(nhan) < tong - SAI_SO:
 		return "chua_du"
+	if nhieu_ma:
+		return "nhieu_ma"
 	if co_chu:
 		return "gd_co_chu"
 	if len(pts or ()) != 1 or "" in pts:
@@ -141,6 +158,13 @@ def _ba_cua_gd(ds_gd):
 		"select bank_account from `tabBank Transaction` where name in %(ds)s", {"ds": tuple(ds_gd)})]
 
 
+def _mo_ta_cua_gd(ds_gd):
+	if not ds_gd:
+		return []
+	return ["%s %s" % (r.get("description") or "", r.get("reference_number") or "") for r in frappe.get_all(
+		BT, filters={"name": ["in", list(ds_gd)]}, fields=["description", "reference_number"], limit_page_length=0)]
+
+
 def thu_chot(ten):
 	"""Khoá bill, đọc lại MỌI thứ sau khoá, đủ điều kiện thì chốt. Trả
 	{"ok": 1, "pt": ...} khi đã chốt, {"ok": 0, "ly_do": ...} khi không."""
@@ -162,7 +186,7 @@ def thu_chot(ten):
 	# không biết tiền về đâu, giữ "" để ly_do_khong_chot không tự chốt.
 	pts = {pt_ck.ck_cua_tk(b, ba_sh) for b in _ba_cua_gd(ds_gd)}
 	b = {k: si.get(k) for k in ("docstatus", "vgb_tam_tinh", "vgb_huy", "grand_total")}
-	ly = ly_do_khong_chot(b, g.get("nhan"), len(ttn.dong_cua(si.name)), pts, bool(chu))
+	ly = ly_do_khong_chot(b, g.get("nhan"), len(ttn.dong_cua(si.name)), pts, bool(chu), ghi_nhieu_ma(_mo_ta_cua_gd(ds_gd)))
 	if ly:
 		return {"ok": 0, "ly_do": ly, "nhan": flt(g.get("nhan"))}
 	pt = pts.pop()

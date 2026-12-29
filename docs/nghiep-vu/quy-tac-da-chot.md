@@ -628,3 +628,12 @@
 ## Lô chi MB: tài khoản chi theo sao kê, tách lô theo tài khoản (anh Việt 29/12/2026, v1181)
 - Đợt 2 của "Làm trọn, chia hai đợt". Tiền đã ra thì sao kê là căn cứ của tài khoản chi: máy điền theo sao kê, nhưng kế toán phải thấy rõ hồ sơ nào, từ tài khoản nào và bấm Ghi nhận thì mới đổi và ghi sổ.
 - Một lô chỉ chi từ một tài khoản: chọn lẫn thì máy tách ngay lúc lập, không để dòng lệch bị chặn rồi bắt kế toán bỏ ra lập lại.
+
+## Báo tiền chuyển khoản cho quầy (anh Việt 29/12/2026, v1190)
+- Nguyên văn: "cả sale và cả quầy chứ nhỉ. Còn tiền mà về shinhan như kiểu tiền cà thẻ thì đâu cần báo đúng không, chỉ là báo những cái có giao dịch do các bạn làm thôi, số dư các bạn cũng không được xem".
+- Chỉ báo tiền vào có mã bill quầy hoặc vào tài khoản riêng của một điểm bán. Tiền thẻ kết toán, khách sỉ trả nợ, tiền vào thẳng tài khoản công ty không báo. Không bao giờ ghi số dư.
+- Báo người khai ở Cài đặt điểm bán đang trong ca, một nơi `bao_tien_quay.py`. Chỉ báo, không chốt bill, không ghi sổ. Ca chốt `thu_bao_tien_quay_1190` (khung và bench).
+
+## Một lần chuyển ghi hai mã bill thì máy không tự chốt (29/12/2026, v1190)
+- Nối tiếp luật v678 "hệ thống sẽ tự chốt luôn": chỉ tự chốt khi biết chắc tiền của bill nào. Khách ghi hai mã (hai bill, hay một bill và một đơn đặt trước) trong một lần chuyển thì để thu ngân đối chiếu rồi chốt, không tự chia tiền.
+- Chỉ dừng bước tự chốt ở `tu_chot_ck.thu_chot`, không chặn thu ngân chốt tay, không đổi bước ghi sổ. Ca chốt `thu_hai_ma_bill_1190` (bench) và ca v1190 trong `thu_shinhan_o2o_678`.

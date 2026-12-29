@@ -161,7 +161,7 @@ def _tu_chot_thuan():
 # ------------------------------------------------------------ chạm hệ
 
 @contextlib.contextmanager
-def _chot_gia(si, nhan=None, gd=("ACC-BTN-1",), tk=(BA_MB,), chu=None, dong=(), ud_doi=False, pt_nguon=None):
+def _chot_gia(si, nhan=None, gd=("ACC-BTN-1",), tk=(BA_MB,), chu=None, dong=(), ud_doi=False, pt_nguon=None, mo_ta=MA):
 	"""Hệ giả quanh tu_chot_ck.thu_chot: bill si, SePay nhận `nhan` cho mã bill
 	qua các dòng gd ở các tài khoản tk."""
 	vet = {"khoa": [], "chot": [], "zalo": [], "sau": [], "commit": 0}
@@ -192,6 +192,7 @@ def _chot_gia(si, nhan=None, gd=("ACC-BTN-1",), tk=(BA_MB,), chu=None, dong=(), 
 			patch.object(vagabond, "ban_hang", bh, create=True), patch.object(vagabond, "doi_soat_sepay", dss, create=True), \
 			patch.object(vagabond, "pt_thanh_toan", ptt, create=True), patch.object(vagabond, "tra_truoc_khach", trtk, create=True), \
 			patch.object(_fr, "get_doc", side_effect=get_doc), \
+			patch.object(_fr, "get_all", side_effect=lambda dt, **k: [{"description": mo_ta}] if dt == tu_chot_ck.BT else [], create=True), \
 			patch.object(_fr.db, "sql", side_effect=lambda q, p=None, **k: [(b,) for b in tk], create=True), \
 			patch.object(_fr.db, "commit", lambda: vet.__setitem__("commit", vet["commit"] + 1), create=True), \
 			patch.object(ttn, "dong_cua", lambda n: list(dong)), \
@@ -239,6 +240,18 @@ def _tu_chot_chan():
 	si = _hd(custom_pancake_display_id="HDB-1")
 	with _chot_gia(si):
 		la("mã không phải mã bill", tu_chot_ck.thu_chot(si.name)["ly_do"], "khong_ma")
+
+
+@ca("v1190 một lần chuyển ghi hai mã: không tự chốt bill nào, không lưu, không báo quầy; một mã ghi hai lần vẫn tự chốt")
+def _hai_ma():
+	kq = []
+	for mo_ta in ("QR " + MA + " VGBX5MNP", "QR " + MA + " VGB2612E0042", "QR " + MA + " " + MA):
+		si = _hd(custom_pancake_display_id=MA)
+		with _chot_gia(si, mo_ta=mo_ta) as vet:
+			r = tu_chot_ck.thu_chot(si.name)
+		kq.append((r["ok"], r.get("ly_do"), si.vgb_tam_tinh, si.luu, len(vet["zalo"])))
+	la("hai bill, bill và đơn đặt trước, một mã", kq, [(0, "nhieu_ma", 1, 0, 0)] * 2 + [(1, None, 0, 1, 1)])
+	la("chưa đủ tiền thì vẫn báo chưa đủ", tu_chot_ck.ly_do_khong_chot({"vgb_tam_tinh": 1, "grand_total": 9}, 1, 0, {"x"}, False, True), "chua_du")
 
 
 @ca("v678 webhook SePay: tiền vào có mã bill thì xếp đúng một việc tự chốt mỗi mã sau commit; tiền ra, không mã thì không xếp; lỗi không ném ra webhook")

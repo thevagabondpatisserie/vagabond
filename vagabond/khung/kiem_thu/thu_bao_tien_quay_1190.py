@@ -1,0 +1,108 @@
+"""v1190 (anh Việt 29/12/2026): khách chuyển khoản cho quầy thì điện thoại người đứng quầy trong ca báo; tiền thẻ Shinhan kết toán,
+tiền vào thẳng tài khoản công ty thì không; không ghi số dư. Dữ liệu giả, không gửi thông báo thật."""
+
+import os
+import subprocess
+import sys
+import types
+from types import SimpleNamespace as NS
+from unittest.mock import patch
+
+from vagabond import bao_tien_quay as b
+from vagabond.khung.kiem_thu.nen import ca, dung, la
+
+MA = "TCVQ4PFX"
+DS = [{"ma": "SALES", "quay": "", "ten_ngan": "Sales Online", "nhan_vien": []}, {"ma": "TCV", "quay": "TCV", "ten_ngan": "9TCV", "nhan_vien": ["q1@vi-du.test", "q2@vi-du.test"]},
+	{"ma": "NVHTN", "quay": "NVHTN", "ten_ngan": "NVHTN", "nhan_vien": ["n1@vi-du.test"]}, {"ma": "MOI", "quay": "MOI", "ten_ngan": "Điểm mới", "nhan_vien": ["m1@vi-du.test"]}]
+
+
+@ca("v1190 đọc nội dung: mã bill ở đâu cũng ra; đơn đặt trước VGB để thông báo đơn đủ tiền lo; không mã thì rỗng")
+def _ma():
+	la("mã", [b.ma_trong(x) for x in ("QR chuyen tcvq4pfx FT1", "VGBQ4PFX", "THE SHINHAN KET TOAN", None)], [MA, "VGBQ4PFX", "", ""])
+	la("đơn đặt trước", [b.ma_trong("VGB2612E0042 ck"), b.ma_trong("khong ma", "VGB2612E0042")], [None, None])
+	la("mã SePay gửi riêng", b.ma_trong("khong ma", MA), MA)
+
+
+@ca("v1190 của điểm nào: theo quầy của bill, rồi tiền tố mã, rồi tài khoản riêng; tiền công ty, công nợ sỉ thì không của điểm nào")
+def _diem():
+	d = lambda *a: (b.diem_cua(*a, DS) or {}).get("ma")  # noqa: E731
+	la("bill, mã, tài khoản", [d("VGBQ4PFX", "MOI", ""), d(MA, None, ""), d("NVHQ4PFX", None, ""), d("SOLQ4PFX", "", ""), d("VGBQ4PFX", None, "@diem:MOI"), d("", None, "@diem:TCV")],
+		["MOI", "TCV", "NVHTN", "SALES", "MOI", "TCV"])
+	la("không báo", [d("", None, x) for x in ("", "@mac_dinh", "@phieu_cong_no", "@rieng_don", "@diem:LA")] + [d("VGBQ4PFX", None, "")], [None] * 6)
+
+
+@ca("v1190 chữ: mã và số tiền đứng đầu, nói đủ hay thiếu, không số dư, không tên khách")
+def _chu():
+	la("đủ, thiếu", (b.chu(MA, 185000, "9TCV", 185000, 185000), b.chu(MA, 100000, "9TCV", 185000, 100000)),
+		((MA + " 185.000 đ", "Khách đã chuyển khoản đủ tại 9TCV."), (MA + " 100.000 đ", "Khách vừa chuyển khoản tại 9TCV, bill còn thiếu 85.000 đ.")))
+	la("chưa lưu, không mã", (b.chu(MA, 185000, "9TCV")[1], b.chu("", 185000, "9TCV")),
+		("Khách vừa chuyển khoản tại 9TCV. Xem đủ tiền rồi chốt bill.", ("Nhận 185.000 đ", "Khách chuyển khoản tại 9TCV, không ghi mã bill. Mở Bán tại quầy, bấm Dò tiền chuyển khoản.")))
+	dung("tiêu đề không quá 20 chữ", len(b.chu(MA, 9850000, "")[0]) <= 20)
+
+
+class _G(dict):
+	__getattr__ = dict.get
+
+
+def _luot(mo_ta=MA, gio=10, trong_ca=("q2@vi-du.test",), bill=None, khoa="", nhan=0, sao_ke=None, **g):
+	import vagabond
+	from vagabond import chuong_chat, diem_ban, doi_soat_ck, thong_bao, tu_chot_ck
+
+	bh = types.ModuleType("vagabond.ban_hang")  # bản thật nạp requests ở đầu tệp, CI không có
+	bh._sepay_bill = lambda m: {"nhan": nhan, "gd": ["BT-1"]}
+	tin = []
+	gd = _G(dict({"deposit": 185000, "description": mo_ta, "docstatus": 1}, **g))
+	gia = NS(db=NS(get_value=lambda *a, **k: gd), utils=NS(now_datetime=lambda: NS(hour=gio)),
+		get_all=lambda dt, **k: [_G(description=sao_ke or mo_ta)] if dt == b.BT else ([_G(bill)] if bill else []) if dt == b.SI else [u for u in k["filters"]["name"][1] if u != "q1@vi-du.test" or gio != 11])
+	with patch.object(b, "frappe", gia), patch.object(tu_chot_ck, "frappe", gia), patch.object(diem_ban, "ds", lambda *a: DS), patch.object(doi_soat_ck, "bang_dau_he", lambda: [{"dau": "Q1GIA", "khoa": khoa}] if khoa else []), \
+		patch.dict(sys.modules, {"vagabond.ban_hang": bh}), patch.object(vagabond, "ban_hang", bh, create=True), patch.object(chuong_chat, "_sales", lambda: ["s1@vi-du.test"]), \
+		patch.object(chuong_chat, "_dang_lam", lambda n: set(trong_ca)), patch.object(thong_bao, "gui", lambda *a, **k: tin.append(a) or {"gui": 1}):
+		return b.bao("BT-1"), tin
+
+
+@ca("v1190 ai nhận: người của đúng điểm đang trong ca; không ai trong ca thì cả điểm; ngoài giờ không đánh thức; điểm Sales là vai Sales; tài khoản đã khoá thì thôi")
+def _ai():
+	ai = lambda **k: [x[0] for x in _luot(**k)[1]]  # noqa: E731
+	la("trong ca, cả điểm", (ai(), ai(trong_ca=("n1@vi-du.test",))), (["q2@vi-du.test"], ["q1@vi-du.test", "q2@vi-du.test"]))
+	la("ngoài giờ", (ai(gio=23, trong_ca=()), ai(gio=22), ai(gio=6, trong_ca=())), ([], ["q2@vi-du.test"], []))
+	la("Sales", ai(mo_ta="SOLQ4PFX"), ["s1@vi-du.test"])
+	la("tài khoản đã khoá", ai(gio=11, trong_ca=()), ["q2@vi-du.test"])
+
+
+@ca("v1190 không báo: tiền ra, dòng đã huỷ, tiền thẻ kết toán, khách sỉ, đơn đặt trước")
+def _khong():
+	la("không báo", [_luot(**k)[1] for k in ({"deposit": 0}, {"docstatus": 2}, {"mo_ta": "THE SHINHAN KET TOAN"}, {"mo_ta": "Q1GIA no thang 11", "khoa": "@phieu_cong_no"}, {"mo_ta": "VGB2612E0042 Q1GIA", "khoa": "@diem:TCV"})], [[]] * 5)
+	la("có tài khoản riêng của điểm mà không mã thì báo", _luot(mo_ta="Q1GIA 1 QR", khoa="@diem:TCV")[1][0][1:],
+		("Nhận 185.000 đ", b.chu("", 185000, "9TCV")[1], "/ban-tai-quay", "tien-quay-BT-1"))
+	la("bill đã lưu, còn thiếu", _luot(bill={"name": "SI", "vgb_quay": "TCV", "grand_total": 200000}, nhan=185000)[1][0][2], "Khách vừa chuyển khoản tại 9TCV, bill còn thiếu 15.000 đ.")
+	du = {"name": "SI", "vgb_quay": "TCV", "grand_total": 185000}
+	for ten, k in (("lần này", {"mo_ta": MA + " TCVX5MNP"}), ("lần trước", {"sao_ke": MA + " VGBX5MNP"})):
+		la(ten + " ghi hai mã: không nói đủ hay thiếu", _luot(bill=du, nhan=185000, **k)[1][0][2], b.chu(MA, 1, "9TCV")[1])
+	la("một mã ghi hai lần vẫn là đủ", _luot(mo_ta=MA + " " + MA, bill=du, nhan=185000)[1][0][2], "Khách đã chuyển khoản đủ tại 9TCV.")
+
+
+@ca("v1190 webhook: tiền vào xếp một việc sau khi lưu, tiền ra thì không, hỏng thì không ném ra SePay")
+def _webhook():
+	xep, tien = [], [185000]
+	db = NS(get_value=lambda *a, **k: tien[0])
+	with patch.object(b, "frappe", NS(db=db, enqueue=lambda m, **k: xep.append((m, k["ma_bt"], k["job_id"], k["enqueue_after_commit"], k["deduplicate"])))):
+		b.khi_co_giao_dich("BT-1")
+		tien[0] = 0
+		b.khi_co_giao_dich("BT-2")
+	la("một việc", xep, [("vagabond.bao_tien_quay.bao", "BT-1", "bao_tien_quay:BT-1", True, True)])
+	loi = []
+
+	def hong(*a, **k):
+		raise RuntimeError("hỏng")
+	with patch.object(b, "frappe", NS(db=NS(get_value=hong), get_traceback=lambda: "", log_error=lambda *a: loi.append(1))):
+		b.khi_co_giao_dich("BT-3")
+	la("ghi lỗi, không ném", loi, [1])
+	goc = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+	s = open(os.path.join(goc, "sepay.py"), encoding="utf-8").read()
+	dung("webhook gọi sau khi đã lưu", s.count("bao_tien_quay.khi_co_giao_dich(bt.name)") == 1 and s.index("bao_tien_quay.khi_co_giao_dich(bt.name)") > s.index("bt.submit()"))
+
+
+@ca("v1190 bấm thông báo: đang bán thì bill giữ nguyên, ở màn khác thì mở Bán tại quầy (hanh_vi/bao_tien_quay_1190.js)")
+def _man():
+	r = subprocess.run(["node", os.path.join(os.path.dirname(__file__), "hanh_vi", "bao_tien_quay_1190.js")], capture_output=True, text=True, timeout=120)
+	la(r.stdout[-2500:] + r.stderr[-800:], r.returncode, 0)
