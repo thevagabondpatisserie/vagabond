@@ -819,7 +819,35 @@ def _vong_id(ids, moc):
 	return [pid for pid in ids if pid > moc] + [pid for pid in ids if pid <= moc]
 
 
-def _doc_hang_doi(ids, khoa, ttl, gioi_han, han, c, k, bang, loi):
+def loi_tam_pancake(ma_http):
+	"""THUẦN: Pancake bận hay mất mạng (nhịp sau tự hết), không phải lỗi của riêng đơn đó."""
+	return ma_http is None or ma_http == 429 or ma_http >= 500
+
+
+def vi_sao_khong_doc(ma_http, e):
+	"""THUẦN: lý do ngắn, không chứa địa chỉ gọi."""
+	if ma_http is None:
+		return "không gọi được Pancake (%s)" % type(e).__name__
+	if ma_http != 200:
+		return "Pancake trả mã %d" % ma_http
+	return str(e)[:140] if type(e) is ValueError else "Pancake trả dữ liệu không đọc được"
+
+
+def loi_can_ghi(loi):
+	"""THUẦN: (lỗi ghi ngay, lỗi đơn cũ ghi thưa) từ danh sách lỗi một lượt kéo.
+
+	v1214: vài đơn đã quá ngày giao mà Vận đơn vẫn để mở, Pancake không trả thông tin nữa, nên cứ đọc lại là lỗi, ngày nào
+	cũng thêm dòng. Đơn cũ thì một dòng mỗi 24 giờ, kèm mã để Sales đóng; Pancake bận lúc đọc đơn cũ thì bỏ, vòng sau đọc lại."""
+	ngay, cu = [], []
+	for x in loi or []:
+		if not x.get("qua_han"):
+			ngay.append(x)
+		elif not x.get("tam"):
+			cu.append(x)
+	return ngay, cu
+
+
+def _doc_hang_doi(ids, khoa, ttl, gioi_han, han, c, k, bang, loi, qua_han=False):
 	"""Giới hạn lượt HTTP, trả số đã đọc riêng với số chưa tới lượt.
 
 	Đây là số của MỘT lượt, không phải số đơn đã hoàn tất trong cả vòng.
@@ -837,9 +865,11 @@ def _doc_hang_doi(ids, khoa, ttl, gioi_han, han, c, k, bang, loi):
 		# lần thử, kể cả lỗi; không để một HTTP lỗi chiếm mọi lượt sau.
 		cache_set(khoa, pid, ttl)
 		kq["moc_moi"] = pid
+		ma_http = None
 		try:
 			r = _mang().get("%s/shops/%s/orders/%s" % (PANCAKE, c.pancake_shop_id, pid),
 				params={"api_key": k}, timeout=min(TIMEOUT, 5, con_giay))
+			ma_http = r.status_code
 			if r.status_code != 200:
 				raise ValueError("Pancake chưa trả đơn thành công.")
 			body = r.json()
@@ -847,10 +877,11 @@ def _doc_hang_doi(ids, khoa, ttl, gioi_han, han, c, k, bang, loi):
 				raise ValueError("Pancake chưa trả đơn thành công.")
 			bang[pid] = _kiem_don_dong_bo(body.get("data") if isinstance(body, dict) else None, pid)
 			kq["doc_duoc"] += 1
-		except Exception:
+		except Exception as e:
 			kq["loi_doc"] += 1
-			# Không đưa exception mạng ra ngoài vì URL có thể chứa API key.
-			loi.append({"ma_don": pid, "loi": "Chưa đọc được đầy đủ đúng đơn Pancake; giữ dữ liệu cũ, thử lại."})
+			# Không đưa exception mạng ra ngoài vì URL có thể chứa API key: chỉ mã HTTP, tên lớp lỗi, hoặc câu của chính app.
+			loi.append({"ma_don": pid, "loi": "Chưa đọc được đầy đủ đúng đơn Pancake; giữ dữ liệu cũ, thử lại.",
+				"vi_sao": vi_sao_khong_doc(ma_http, e), "tam": loi_tam_pancake(ma_http), "qua_han": bool(qua_han)})
 	kq["chua_kiem"] = len(ids) - kq["da_thu"]
 	return kq
 
@@ -903,7 +934,7 @@ def _bo_sung_don_da_co(ds, ngay, c, k, loi, doi_chieu=None, den=None):
 	# expires_in_sec=None: qua nửa đêm vẫn tiếp tục đúng vòng đang đọc.
 	kq_cu = _doc_hang_doi(qua_han, khoa + "qua_han", None,
 		20 - kq_ngay["da_thu"], max(bat_dau + 15, time.monotonic() + 3) if qua_han else bat_dau,
-		c, k, bang, loi)
+		c, k, bang, loi, qua_han=True)
 	if doi_chieu is not None:
 		doi_chieu.update(ngay=kq_ngay, qua_han=kq_cu)
 	return list(bang.values())
@@ -1310,8 +1341,13 @@ def dong_bo_tu_dong():
 	for ngay in (nowdate(), add_days(nowdate(), 1)):
 		try:
 			ra = _dong_bo_pancake(ngay, cho=CHO_KHOA_LICH)
-			if ra.get("loi"):
-				frappe.log_error(frappe.as_json(ra["loi"]), "van_don: đơn cần đồng bộ lại")
+			moi, cu = loi_can_ghi(ra.get("loi"))
+			if moi:
+				frappe.log_error(frappe.as_json(moi), "van_don: đơn cần đồng bộ lại")
+			if cu:
+				from vagabond import loi_gian
+
+				loi_gian.ghi("van_don: đơn cũ không đọc được từ Pancake", frappe.as_json(cu), gio=24, fr=frappe)
 		except LockTimeoutError:
 			# v872: lượt khác (lịch đơn xa phút 18, 48 hay nút tay) đang giữ khoá. Bỏ lượt này, 5 phút
 			# sau kéo lại; chỉ báo khi bỏ liền nhiều lượt (khoá kẹt thật).
@@ -1878,6 +1914,8 @@ def _chup_in(da_in):
 def dau_chong_nham(name):
 	"""Chi tiết vận đơn: đơn đổi gì sau khi phân công, in phiếu; hộp đã kiểm chưa.
 	Kèm món, lời chúc để đối chiếu hộp và dấu của đúng nội dung đó: bấm lưu ảnh thì gửi lại dấu."""
+	from vagabond.don_ve_erp import gc_cua
+
 	_kiem_quyen_xem()
 	doc = frappe.get_doc("Van Don", name)
 	_kiem_don(doc)
@@ -1887,6 +1925,7 @@ def dau_chong_nham(name):
 	anh = {i.name: i.image for i in frappe.get_all("Item", filters={"name": ["in", ma]}, fields=["name", "image"],
 		ignore_permissions=True) if i.image} if ma else {}
 	return {"doi": chong_nham.doi(doc.get("ban_chup"), nay) if con else None, "hop": chong_nham.hop(doc.get("ban_chup"), nay),
+		"gc": gc_cua([{"ma": m.ma_hang, "ten": m.ten or m.ma_hang, "sl": m.so_luong} for m in doc.get("mon") or []], doc.get("ghi_chu_in")),
 		"loi_chuc": nay["loi_chuc"], "mon": [{"ten": m.ten or m.ma_hang, "sl": m.so_luong, "anh": anh.get(m.ma_hang) or ""} for m in doc.get("mon") or []],
 		"dau_hop": chong_nham.dau_hop(nay), "xn": hoi_truoc_giao_thuan.kem_xn(doc)}
 

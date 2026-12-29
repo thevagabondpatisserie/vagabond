@@ -361,6 +361,52 @@ function vdHoiChuaTra(ds) {
   return confirmSheet(ds.length > 1 ? ds.length + ' đơn chưa trả tiền' : 'Đơn chưa trả tiền',
     ds.slice(0, 6).join('\n') + (ds.length > 6 ? '\nvà ' + (ds.length - 6) + ' đơn nữa' : '') + '\n\nKhách chưa chuyển khoản, đơn cũng không ghi thu tiền khi giao. Giao đi là chưa có khoản nào để thu.', 'Vẫn giao');
 }
+/* Ghi chú của đơn đã tách phần (máy chủ: ghi_chu_don.ghep), mỗi phần một hàng: chip nói là gì, chữ đứng thẳng cột bên phải
+   (anh Việt 30/12/2026: "Lời chúc thì em tách chip ra chứ nhìn cho khoa học"). Thẻ đơn, bảng xem đơn, bảng Kiểm hộp cùng gọi.
+   gon: số dòng tối đa của chữ, 0 là hiện đủ. */
+var VD_GC_MAU = { chuc: ['#efe9fe', '#5b21b6'], thiep: ['#fdf0f6', '#9d174d'], do: ['#fee4e2', '#b42318'], tang: ['#dcfae6', '#05603a'], ghi: ['#eceff3', '#344054'] };
+function vdGcHang(k, chip, chu, gon, dam) {
+  var m = VD_GC_MAU[k];
+  return '<div data-gc="' + k + '" style="display:flex;flex-direction:row;align-items:flex-start;gap:8px;margin-top:5px">' +
+    '<span style="flex:none;box-sizing:border-box;min-width:86px;text-align:center;background:' + m[0] + ';color:' + m[1] + ';border-radius:8px;padding:2px 8px;font-size:13px;font-weight:700;line-height:1.45;white-space:nowrap">' + h(chip) + '</span>' +
+    (chu ? '<span style="flex:1;min-width:0;font-size:14px;line-height:1.5;color:' + (dam ? m[1] : '#1d2939') + ';font-weight:' + (dam ? 700 : 400) + ';overflow-wrap:anywhere;white-space:pre-line">' +
+      (gon ? '<span style="display:-webkit-box;-webkit-line-clamp:' + gon + ';-webkit-box-orient:vertical;overflow:hidden">' + h(chu) + '</span>' : h(chu)) + '</span>' : '') + '</div>';
+}
+/* Số lượng ghi bằng chữ ở mọi chỗ của màn Đơn hàng (anh Việt 30/12/2026: "Cái x2 x1 khó hiểu"). */
+function vdSl(n) { return (Number(n) || 0) + ' cái'; }
+/* Đồ kèm: mỗi món một dòng, không nối bằng dấu phẩy (anh Việt 30/12/2026: "Đồ kèm cũng chia dòng ra chứ đừng gộp").
+   ds: [{ten, sl}], sl bỏ trống khi số đã nằm trong chữ khách ghi. gon: thẻ đơn quá năm món thì hiện bốn dòng, còn lại đếm số. */
+function vdGcKem(chip, ds, gon) {
+  var m = VD_GC_MAU.ghi, hien = gon && ds.length > 5 ? ds.slice(0, 4) : ds;
+  return '<div data-gc="ghi" style="display:flex;flex-direction:row;align-items:flex-start;gap:8px;margin-top:5px">' +
+    '<span style="flex:none;box-sizing:border-box;min-width:86px;text-align:center;background:' + m[0] + ';color:' + m[1] + ';border-radius:8px;padding:2px 8px;font-size:13px;font-weight:700;line-height:1.45;white-space:nowrap">' + h(chip) + '</span>' +
+    '<span style="flex:1;min-width:0;font-size:14px;line-height:1.5;color:#1d2939">' + hien.map(function (x, i) {
+      return '<span data-gckem style="display:flex;flex-direction:row;align-items:baseline;gap:10px;' + (i ? 'margin-top:4px;padding-top:4px;border-top:1px solid #eaecf0' : '') + '"><span style="flex:1;min-width:0;overflow-wrap:anywhere">' + h(x.ten) + '</span>' +
+        (x.sl === undefined ? '' : '<b style="flex:none;white-space:nowrap">' + vdSl(x.sl) + '</b>') + '</span>';
+    }).join('') + (ds.length > hien.length ? '<span style="display:block;margin-top:4px;color:#475467;font-size:13.5px">và ' + (ds.length - hien.length) + ' món nữa, bấm để xem đủ</span>' : '') + '</span></div>';
+}
+/* Phần của một chiếc bánh. ten: ghi tên bánh đứng đầu khi ghi chú không nằm ngay dưới đúng bánh đó. */
+function vdGcBanh(b, gon, ten) {
+  var tb = [b.ten, b.co].filter(Boolean).join(' ');
+  return (ten && tb ? vdGcHang('ghi', 'Cho bánh', tb, gon, 1) : b.lech_co ? vdGcHang('do', 'Ghi chú cỡ', b.co, gon, 1) : '') +
+    (b.mau ? vdGcHang('ghi', 'Màu bánh', b.mau, gon, 1) : '') +
+    (b.chuc ? vdGcHang('chuc', 'Lời chúc', b.chuc, gon && 3, 1) : '') + (b.khong_co ? vdGcHang('ghi', 'Không cắm cờ', '') : '') +
+    (b.thiep || []).map(function (t) {
+      var nho = t.loai === 'Thiệp nhỏ' || t.loai === 'Thiệp', loai = nho ? '' : t.loai.replace(/^Thiệp\s*/, '');
+      return vdGcHang('thiep', nho ? t.loai : 'Thiệp', (loai ? loai.charAt(0).toUpperCase() + loai.slice(1) + ': ' : '') + (t.trang ? 'Để trắng' : t.chu || 'Chưa có chữ'), gon && 2);
+    }).join('') + ((b.kem || []).length ? vdGcKem('Kèm', b.kem, gon) : '');
+}
+/* Phần chung của cả đơn. Dị ứng đứng đầu, có ở mọi nơi hiện đơn. */
+function vdGcDau(gc) { return (gc.di_ung ? vdGcHang('do', 'Dị ứng', gc.di_ung, 0, 1) : '') + (gc.khong_co ? vdGcHang('ghi', 'Không cắm cờ', '') : ''); }
+function vdGcCuoi(gc, gon) {
+  return (gc.tang ? vdGcHang('tang', 'Bánh tặng', 'Không kèm hoá đơn', gon) : '') + (gc.con ? vdGcHang('ghi', 'Ghi chú', gc.con, gon && 3) : '') +
+    (gc.hd ? vdGcHang('ghi', 'Hoá đơn', gc.hd, gon && 1) : '');
+}
+/* Cả khối cho nơi xem đủ. Đơn nhiều loại bánh (nhieu) hay nhiều chiếc có ghi chú thì mỗi phần ghi rõ tên bánh. */
+function vdGcDu(gc) {
+  var ds = gc.banh || [], ten = gc.nhieu || ds.length > 1 || ds.some(function (b) { return b.ten && (b.o === null || b.o === undefined); });
+  return vdGcDau(gc) + ds.map(function (b, i) { return (i ? '<div style="height:8px"></div>' : '') + vdGcBanh(b, 0, ten); }).join('') + vdGcCuoi(gc, 0);
+}
 /* Khối đối chiếu: món, lời chúc, bốn số cuối. Dùng lúc trao bánh cho khách và lúc kiểm hộp.
    o: {khach, ma, sdt, loi_chuc, mon: [{ten, sl, anh}]}. tich: mỗi dòng là một ô phải tích. */
 function vdKhoiDoiChieu(o, tich) {
@@ -372,9 +418,9 @@ function vdKhoiDoiChieu(o, tich) {
   };
   return '<div style="display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-bottom:8px">' + sddMa(o.ma) + '<b style="font-size:16px">' + h(o.khach || 'Khách') + '</b></div>' +
     (tich ? '' : '<div style="font-size:15px;line-height:1.5;padding:9px 0">' + (so ? 'Hỏi khách bốn số cuối điện thoại: <b data-dcso style="font-size:18px;letter-spacing:1px">' + so + '</b>' : 'Đơn không có số điện thoại: hỏi khách tên và món đã đặt.') + '</div>') +
-    ((o.mon || []).map(function (m) { return dong('<span style="flex:1;min-width:0;overflow-wrap:anywhere">' + h(m.ten || '') + '</span><b style="flex:none">x' + (Number(m.sl) || 0) + '</b>', anhMon(m.anh || '')); }).join('') ||
+    ((o.mon || []).map(function (m) { return dong('<span style="flex:1;min-width:0;overflow-wrap:anywhere">' + h(m.ten || '') + '</span><b style="flex:none">' + vdSl(m.sl) + '</b>', anhMon(m.anh || '')); }).join('') ||
       dong('<span style="flex:1;min-width:0">Đơn chưa có danh sách món, xem lại đơn gốc.</span>')) +
-    dong('<span style="flex:1;min-width:0;overflow-wrap:anywhere">' + (o.loi_chuc ? 'Lời chúc: <b style="color:#6d28d9">' + h(o.loi_chuc) + '</b>' : 'Không có lời chúc') + '</span>');
+    dong('<span style="flex:1;min-width:0;overflow-wrap:anywhere">' + (o.gc && vdGcDu(o.gc) ? vdGcDu(o.gc) : o.loi_chuc ? 'Lời chúc: <b style="color:#6d28d9">' + h(o.loi_chuc) + '</b>' : 'Không có lời chúc') + '</span>');
 }
 /* Đọc lại món, lời chúc ngay lúc mở bảng đối chiếu: đơn có thể vừa đổi sau khi màn hiện ra.
    Lời chúc theo luật chung của sổ đơn: vận đơn thắng khi có giá trị, đơn gốc bù chỗ trống (o.vd: o đã lấy từ vận đơn).
@@ -383,7 +429,7 @@ async function vdDocHop(o) {
   busy(true);
   try {
     var m = await api('vagabond.van_don.dau_chong_nham', { name: o.name });
-    return Object.assign({}, o, { mon: (m.mon || []).length ? m.mon : o.mon, loi_chuc: m.loi_chuc || (o.vd ? '' : o.loi_chuc), dau: m.dau_hop });
+    return Object.assign({}, o, { mon: (m.mon || []).length ? m.mon : o.mon, loi_chuc: m.loi_chuc || (o.vd ? '' : o.loi_chuc), gc: m.loi_chuc ? m.gc : o.vd ? null : o.gc, dau: m.dau_hop });
   } finally { busy(false); }
 }
 /* Trước khi ghi Khách đã lấy: đối chiếu để không trao nhầm hộp cho khách trùng tên. Trả true là đúng khách, đúng hộp. */
@@ -1203,7 +1249,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1212';
+var APPVER = '1218';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }

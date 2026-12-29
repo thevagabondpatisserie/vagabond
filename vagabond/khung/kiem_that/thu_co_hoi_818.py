@@ -165,3 +165,70 @@ def _hai_sales():
 	la("Sales khác: không xử lý được", kq["b_xu_ly"], "chặn")
 	la("Sales được gán: thấy trên màn Hôm nay", kq["a_man"], chi)
 	la("Sales được gán cũng chỉ đọc qua màn, không qua API chuẩn", (kq["a_quyen"], kq["a_doc"]), (False, "chặn"))
+
+
+def _tin(ht, chu, luc, chieu="Ra"):
+	return _luu(frappe.get_doc({"doctype": "Vagabond Tin Nhan", "hoi_thoai": ht, "chieu": chieu, "loai": "Chữ", "nguon": "Trang hoặc Pancake" if chieu == "Ra" else "Khách",
+		"noi_dung": chu, "luc": luc, "ma_tin": "kiem1214-" + frappe.generate_hash(length=12)}))
+
+
+@ca("v1214 cơ hội: khách đã trả tiền trước khi im, đã có đơn ở đúng hội thoại, hay quá giờ kênh cho nhắn thì không mở; việc cũ đang mở cũng tự đóng")
+def _da_xong():
+	bg = now_datetime()
+	con, tra, don, het, huy, hai, gio, lai = [_ht(_khach()) for _ in range(8)]
+	gh = {"hoi_thoai": [con, tra, don, het, huy, hai, gio, lai], "form": [], "don_web": [], "co_hoi": None}
+
+	def dung_xong():
+		_tin(con, "Tiệm gửi link thông tin thanh toán", add_to_date(bg, hours=-6, minutes=-5))
+		_tin(tra, "Tiệm gửi link thông tin thanh toán", add_to_date(bg, hours=-6, minutes=-9))
+		_tin(tra, "Tiệm đã nhận được thanh toán, cảm ơn Quý khách", add_to_date(bg, hours=-6, minutes=-5))
+		_luu(frappe.get_doc({"doctype": "Vagabond Don Hop Thu", "hoi_thoai": don, "trang_thai": "Đã lên đơn", "gui_luc": add_to_date(bg, hours=-6, minutes=-5)}))
+		# Phiếu đặt không còn (huỷ, xoá ở Desk) mà huy_luc chưa kịp ghi: hop_thu_don.da_huy coi là đã huỷ.
+		h = _luu(frappe.get_doc({"doctype": "Vagabond Don Hop Thu", "hoi_thoai": huy, "trang_thai": "Đã lên đơn", "gui_luc": add_to_date(bg, hours=-6, minutes=-5)}))
+		frappe.db.set_value("Vagabond Don Hop Thu", h.name, "phieu_dat", "KIEM1214-KHONG-CO", update_modified=False)
+		# Lần đầu đã trả, rồi khách hỏi mua thêm và im.
+		_tin(hai, "Tiệm đã nhận được thanh toán, cảm ơn Quý khách", add_to_date(bg, hours=-9))
+		_tin(hai, "Mình muốn đặt thêm một bánh", add_to_date(bg, hours=-7), "Vào")
+		# Đã trả rồi hỏi giờ giao: vẫn là đã mua. Đã trả rồi nhờ đặt lại: lần mua mới (rà #1232).
+		for h, cau in ((gio, "Còn bao nhiêu phút nữa bánh tới?"), (lai, "Cho mình đặt lại y như hôm qua nhé")):
+			_tin(h, "Tiệm đã nhận được thanh toán, cảm ơn Quý khách", add_to_date(bg, hours=-9))
+			_tin(h, cau, add_to_date(bg, hours=-7), "Vào")
+		frappe.db.set_value(C.DT_HT, het, {"kenh": "facebook", "khach_nhan_cuoi": add_to_date(bg, hours=-25)}, update_modified=False)
+		# Hook của tin và đơn có thể dời mốc tin cuối của hội thoại: đặt lại đúng mốc của ca.
+		for h in gh["hoi_thoai"]:
+			frappe.db.set_value(C.DT_HT, h, {"tin_cuoi_luc": moc[h], "tin_cuoi_chieu": "Ra", "giai_doan": "Thanh toán", "luu_tru": 0, "loai_chat": ""}, update_modified=False)
+			if h != het:
+				frappe.db.set_value(C.DT_HT, h, "khach_nhan_cuoi", add_to_date(bg, hours=-7), update_modified=False)
+
+	moc = {h: frappe.db.get_value(C.DT_HT, h, "tin_cuoi_luc") for h in gh["hoi_thoai"]}
+	with patch.object(C, "_cai_dat", _cd):
+		C.quet(gh)
+		viec = [d.name for d in _cua_ca(gh)]
+		la("chưa có tín hiệu nào: mở đủ tám việc", len(viec), 8)
+		dung_xong()
+		C.quet(dict(gh, co_hoi=viec))
+		kq = {d.doi_tuong: (d.trang_thai, d.ket_qua) for d in _cua_ca(gh)}
+		la("mới gửi link, còn giờ nhắn: giữ", kq[con][0], T.MO)
+		la("đã trả tiền", kq[tra], (T.TU_DONG, "Khách đã mua"))
+		la("đã có đơn", kq[don], (T.TU_DONG, "Khách đã mua"))
+		la("đơn đã huỷ ở chứng từ nguồn: giữ", kq[huy][0], T.MO)
+		la("khách mua lần hai: giữ", kq[hai][0], T.MO)
+		la("đã trả, hỏi giờ giao", kq[gio], (T.TU_DONG, "Khách đã mua"))
+		la("nhờ đặt lại: giữ", kq[lai][0], T.MO)
+		la("quá giờ nhắn", kq[het], (T.TU_DONG, "Hết điều kiện: quá giờ kênh chat cho nhắn lại"))
+		# Khách như vậy ngay từ đầu thì không mở việc nào.
+		# Doctype chặn xoá qua bản ghi; đây chỉ là việc ca này vừa dựng nên gỡ thẳng ở bảng.
+		frappe.db.delete(C.DT, {"name": ["in", viec]})
+		C.quet(gh)
+		la("quét lại từ đầu: chỉ bốn khách còn dở", sorted(d.doi_tuong for d in _cua_ca(gh)), sorted([con, huy, hai, lai]))
+
+
+@ca("v1214 bản tin phát hành: đọc được giờ bản đang chạy lên site từ Patch Log thật")
+def _tuoi():
+	from vagabond import zalo_phat_hanh as Z
+
+	ban = Z._ban_site()
+	co = bool(frappe.db.sql("select name from `tabPatch Log` where patch like %s limit 1", "%#v" + str(ban)))
+	tuoi = Z._tuoi_ban(ban)
+	la("có dòng Patch Log thì ra tuổi", tuoi is not None, co)
+	dung("số ngày lùi nằm trong khoảng", 0 < Z.lui_tu_deploy(tuoi) <= Z.LUI_NGAY)

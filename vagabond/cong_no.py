@@ -2377,7 +2377,7 @@ def _ham_dinh_bien_nhan(ma_phieu, kq, so_ghi):
 		frappe.get_doc({
 			"doctype": "File", "file_name": "onepay-%s.html" % kq.get("ma"), "is_private": 1,
 			"attached_to_doctype": "Payment Entry", "attached_to_name": pe.name,
-			"content": bien_nhan_the_html(ma_phieu, kq, so_ghi, luc),
+			"content": bien_nhan_the_html(ma_phieu, kq, so_ghi, luc), "vgb_loai_giay": "bien-nhan",
 		}).insert(ignore_permissions=True)
 
 	return dinh

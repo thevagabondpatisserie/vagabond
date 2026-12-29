@@ -12,6 +12,46 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1218
+- Hai phân hệ Đơn hàng và Sales, Thu ngân POS
+Sửa: Ô Bán hàng trên trang chủ tách thành hai ô: Đơn hàng và Sales, Thu ngân POS. Màn bên trong, link và quyền không đổi. | Hai phân hệ Đơn hàng và Sales, Thu ngân POS
+Việc Sales / Quầy: Quầy tính tiền, nộp tiền cuối ca ở ô Thu ngân POS. Sales nhận đơn, chat, bánh sỉ ở ô Đơn hàng và Sales. | Hai phân hệ Đơn hàng và Sales, Thu ngân POS
+
+## v1217
+- Xem và trả lời đánh giá Google
+- Khách chê trên Google: mời nhắn Zalo rồi xử lý
+Mới: Ảnh khách chụp hiện ngay trong danh sách đánh giá Google. | Xem và trả lời đánh giá Google
+Mới: Câu soạn sẵn cho khách chấm 1 tới 3 sao mời khách nhắn Zalo The Vagabond để được hỗ trợ trực tiếp. | Khách chê trên Google: mời nhắn Zalo rồi xử lý
+Việc Marketing: Đánh giá 1 tới 3 sao đang có câu soạn sẵn cũ thì mở ra, bấm Soạn lại để có lời mời nhắn Zalo rồi gửi. | Khách chê trên Google: mời nhắn Zalo rồi xử lý
+Việc Sales / Quầy: Khách từ Google nhắn Zalo tới thì hỏi mã đơn hoặc bill, xử lý khiếu nại rồi nhờ quản lý cấp mã đền bù. Không xin khách sửa hay gỡ đánh giá. | Khách chê trên Google: mời nhắn Zalo rồi xử lý
+
+## v1216
+- Đơn hàng: đọc nhanh bánh, lời chúc trên thẻ đơn
+Sửa: Thẻ đơn không lặp tên bánh nữa. Mỗi bánh một hàng, cỡ và số lượng (2 cái) là ô nhỏ cạnh tên; đồ kèm mỗi món một dòng; Lời chúc, Thiệp, Bánh tặng, Dị ứng, Hoá đơn mỗi thứ một nhãn màu riêng. | Đơn hàng: đọc nhanh bánh, lời chúc trên thẻ đơn
+Việc Sales / Quầy: Đọc lời chúc ngay dưới đúng chiếc bánh. Thấy nhãn đỏ Ghi chú cỡ hoặc nhãn Cho bánh là ghi chú không khớp bánh trên đơn, hỏi lại khách trước khi làm. | Đơn hàng: đọc nhanh bánh, lời chúc trên thẻ đơn
+
+## v1215
+- Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+- Phiếu trả trước: máy tự ghi sổ và gửi thư báo nhà cung cấp
+- Phiếu trả trước: ngày ghi sổ, tài khoản chi, việc chờ xác nhận
+Sửa: Tệp đính vào phiếu chi mang đúng tên loại giấy, phiếu xuất kho không còn bị gọi là uỷ nhiệm chi. Tên cũ bị sai máy tự đặt lại. | Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+Sửa: Phiếu trả trước ghi sổ theo ngày tiền ra trên sao kê, không theo ngày lập phiếu. | Phiếu trả trước: ngày ghi sổ, tài khoản chi, việc chờ xác nhận
+Việc Kế toán: Giám đốc duyệt xong mà chưa ghi sổ thì phiếu nằm ở Việc cần làm, mở ra đính uỷ nhiệm chi hoặc bấm Xác nhận đã chuyển tiền. | Phiếu trả trước: ngày ghi sổ, tài khoản chi, việc chờ xác nhận
+
+## v1214
+- Hôm nay: khách đã muốn mua mà chưa xong
+- Sức khoẻ hệ thống trên Hôm nay của giám đốc
+- Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
+Sửa: Số Khách muốn mua chưa chốt chỉ còn khách nhắn lại được: hệ thống tự bỏ khách đã trả tiền, đã có đơn, quá giờ kênh chat cho nhắn. Dòng này chuyển từ Marketing sang Sales. | Hôm nay: khách đã muốn mua mà chưa xong
+Sửa: Sức khoẻ hệ thống nêu tên từng loại tin chưa có nhóm Zalo, thôi giữ mục không ai phải làm gì. | Sức khoẻ hệ thống trên Hôm nay của giám đốc
+Sửa: Máy tính Windows dùng trình duyệt Edge nhận được thông báo của app; bản tin cập nhật app vào lại nhóm Zalo. | Sức khoẻ hệ thống trên Hôm nay của giám đốc
+Việc Sales / Quầy: Mỗi ngày mở Hôm nay, chip Cần xử lý, bấm Mở chat nhắn từng khách, rồi bấm Đã xử lý hoặc Bỏ qua. | Hôm nay: khách đã muốn mua mà chưa xong
+
+## v1213
+- Thư của giám đốc: tóm tắt mỗi sáng, tìm thư
+Mới: Giám đốc nối hộp thư theo tên miền của tiệm ngay ở màn Hôm nay của giám đốc: mỗi sáng hệ thống đọc thư mới, cả Spam, tóm tắt thư cần xử lý; có ô tìm trong cả hộp thư. | Thư của giám đốc: tóm tắt mỗi sáng, tìm thư
+Mới: Chỉ chủ hộp thư thấy phần này. Hệ thống chỉ đọc, không gửi, không xoá, không lưu thư. | Thư của giám đốc: tóm tắt mỗi sáng, tìm thư
+
 ## v1212
 - Nối tin Facebook, Instagram của Sonneto vào Madeleine
 - Madeleine: trả lời khách Sonneto
@@ -1623,9 +1663,9 @@ Việc Bếp / Kho: Nguyên liệu ghi số cân lúc lấy ra, Một mẻ ra đ
 - Đầu mã món NVLT, BTPB, BTPN, BAWC nghĩa là gì
 
 ## v918
-- Phân hệ Bán hàng: năm nhóm theo người làm
+- Hai phân hệ Đơn hàng và Sales, Thu ngân POS
 - Đơn bánh thiết kế riêng: cọc, thẻ OnePay, giao bánh
-- Thẻ hai màn ở đầu màn Bán hàng: Bánh mùa, Thu tại quầy, Bảng giá, QR tại bàn
+- Thẻ hai màn ở đầu màn: Bánh mùa, Thu tại quầy, Bảng giá, QR tại bàn
 - Thu tiền đơn web khách trả tại quầy
 - Bảng giá sỉ: bảng cho quán mới và bảng của từng nhóm quán
 - In mã QR bàn theo khu

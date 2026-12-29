@@ -383,7 +383,7 @@ def _soan(d, viec="tra_loi_danh_gia"):
 	chu = T.sach_cau(hop_thu_tro_ly._goi(cfg(), T.LUAT, T.de_bai(d), viec=viec))
 	if not chu:
 		raise ValueError("AI trả câu trống")
-	return chu, "AI"
+	return T.kem_moi(chu, d.get("sao")), "AI"
 
 
 # ---------------------------------------------------------------- màn

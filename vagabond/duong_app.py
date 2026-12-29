@@ -442,7 +442,7 @@ TIEN_TO_PHAN_HE = "phan-he"
 # v661: phân hệ đổi TÊN HIỂN THỊ thì đường dẫn đã chạy phải giữ nguyên, không thì
 # link nhân viên đã lưu và link trong tin Zalo cũ mở ra trang chủ. Khai slug cũ ở
 # đây; phân hệ không có trong bảng này thì slug sinh từ tên như trước.
-SLUG_PHAN_HE_GIU = {"KHG": "khach-hang"}
+SLUG_PHAN_HE_GIU = {"KHG": "khach-hang", "BH": "ban-hang"}
 
 PHAN_HE = (
 	("DH", "Đặt hàng"),
@@ -450,7 +450,8 @@ PHAN_HE = (
 	("NK", "Nhập kho"),
 	("XK", "Xuất kho"),
 	("KK", "Kiểm kê"),
-	("BH", "Bán hàng"),
+	("BH", "Đơn hàng và Sales"),
+	("TN", "Thu ngân POS"),
 	("KHG", "Khách hàng"),
 	("MKT", "Marketing"),
 	("GH", "Giao hàng"),

@@ -1104,7 +1104,8 @@ var UIB_NHOM = {
   DH: 'robin', SX: 'mari', NK: 'verm', XK: 'emer', KK: 'indi', BH: 'gold',
   KHG: 'robin', MKT: 'verm', GH: 'mari', BC: 'indi', TM: 'emer', KT: 'robin', TC: 'gold',
   /* v900 ô App của Vagabond Atelier trên trang chủ. */
-  ATAPP: 'indi'
+  ATAPP: 'indi',
+  TN: 'emer'
 };
 var UIB_VONG = ['robin', 'mari', 'verm', 'emer', 'indi', 'gold'];
 

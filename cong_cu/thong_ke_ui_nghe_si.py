@@ -35,7 +35,7 @@ RA = os.path.join(GOC, "docs", "ui-nghe-si")
 # Nhóm trang chủ -> PR con (bản 4 mục 1). Thu mua đi cùng Kho vì chung luồng
 # hàng vào; Báo cáo, Nhân sự, Danh mục, Cài đặt là "các màn còn lại".
 PR_THEO_NHOM = OrderedDict([
-	("BH", 2), ("GH", 2),
+	("BH", 2), ("TN", 2), ("GH", 2),
 	("DH", 3), ("SX", 3), ("NK", 3), ("XK", 3), ("KK", 3), ("TM", 3),
 	("KT", 4), ("TC", 4),
 	("KHG", 5), ("MKT", 5), ("BC", 5), ("NS", 5), ("DM", 5), ("KHAC", 5),

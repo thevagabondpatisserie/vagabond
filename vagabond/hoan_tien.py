@@ -1464,7 +1464,7 @@ def _bao_ke_toan(ho_so, si):
 				"Lý do: %s" % (ly_do or "chưa ghi"),
 				"Người gửi: %s" % (ho_so.nguoi_duyet or ""),
 				"Nội dung CK: %s" % (ho_so.noi_dung_ck or ""),
-				"Mở app, Bán hàng, Hoàn tiền / Trả hàng để xem tài khoản nhận, ảnh khách gửi và xuất thông tin chuyển khoản MB Biz.",
+				"Mở link bên dưới để xem tài khoản nhận, ảnh khách gửi và xuất thông tin chuyển khoản MB Biz.",
 				"Tiền chỉ ghi sổ sau khi có Uỷ nhiệm chi từ e-banking đính kèm."],
 			link=frappe.utils.get_url("/hoan-tien?mo=" + quote_plus(ho_so.name)), khoa="hoan-tien:" + ho_so.name,
 			nguoi="Kế toán", nguon=ho_so.name, ma_tin="kt_hoan_tien")
@@ -4210,6 +4210,7 @@ def dinh_unc(ho_so=None, ten=None, noi_dung=None):
 		"content": noi,
 		"decode": True,
 		"is_private": 1,
+		ths.O_LOAI: "uy-nhiem-chi",
 	})
 	f.flags.ignore_permissions = True
 	f.insert(ignore_permissions=True)
@@ -4282,6 +4283,7 @@ def go_unc(ho_so=None, tep=None):
 	frappe.db.set_value("File", f.name, {
 		"attached_to_doctype": None, "attached_to_name": None,
 	}, update_modified=False)
+	ths.bo_ten(f.name)
 	try:
 		frappe.get_doc(DT, ho_so).add_comment(
 			"Comment", "Gỡ uỷ nhiệm chi %s khỏi phiếu chi %s." % (f.file_name or f.name, d.phieu_chi)

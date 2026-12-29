@@ -14,7 +14,7 @@ import json
 import frappe
 from frappe.utils import add_days, flt, nowdate
 
-from vagabond import chong_nham, cua_don, hoi_truoc_giao_thuan
+from vagabond import chong_nham, cua_don, ghi_chu_don, hoi_truoc_giao_thuan
 from vagabond import so_don_thuan as t
 
 QUYEN = ("Sales User", "Sales Manager", "System Manager", "VGB - Quản lý cửa hàng",
@@ -435,6 +435,9 @@ def danh_sach(tu=None, den=None):
 			m["anh"] = anh.get(m.get("ma")) or ""
 			if t.la_do_kem(m.get("ma"), bep):
 				m["kem"] = 1
+		# Đơn web: ghi chú và lời chúc cùng một ô, bản trên vận đơn là bản mới nhất nên không bày thêm bản lúc khách gửi.
+		ghi, khac = r.pop("chu_ghi", ""), r.pop("chu_khac", "")
+		r["gc"] = ghi_chu_don.ghep(r["mon"], ghi, "" if r["nguon"] == "web" and ghi else khac)
 	_gan_tra_lai(rows)
 	from vagabond import diem_ban
 

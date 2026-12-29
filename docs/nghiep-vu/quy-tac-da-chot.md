@@ -483,7 +483,8 @@
 
 ## Đánh giá Google trong phân hệ Khách hàng (anh Việt chọn trên thẻ 27/12/2026, v1127)
 - Đánh giá của khách trên Google về app và trả lời tại app. Chỗ chính là ô riêng Đánh giá Google trong phân hệ Khách hàng; bên Chat chỉ có nút mở sang.
-- Hệ thống chỉ soạn sẵn, người bấm gửi từng câu, app ghi tên người gửi. Không có đường nào tự gửi (quy định của Google).
+- Hệ thống soạn sẵn, người bấm gửi từng câu, app ghi tên người gửi. Từ v1171 có công tắc tự trả lời, giám đốc bật là lời đồng ý Google đòi; anh Việt chọn 28/12/2026: 4, 5 sao tự gửi, 1 tới 3 sao người gửi.
+- Khách chấm 1 tới 3 sao: câu trả lời mời khách nhắn Zalo của tiệm (anh Việt chọn trên thẻ 29/12/2026, v1217), không hứa quà trong câu công khai, không tặng quà để đổi lấy sửa hay gỡ đánh giá. Khách nhắn tới mới xử lý và cấp mã đền bù.
 - Đánh giá đã trả lời thẳng trên Google thì app không đè khi người bấm chưa xem câu đó. Ca chốt `thu_danh_gia_google_1124` (khung và bench).
 
 ## Đơn Sales hôm trước đã đủ điều kiện thì máy tự ghi sổ (anh Việt chọn "Máy tự làm" 28/12/2026 08:11, v1132)
@@ -682,6 +683,7 @@
 - Uỷ nhiệm chi đính được ở mọi bước, kể cả trước khi giám đốc duyệt; đính sớm không làm phiếu ghi sổ.
 - Đổi tài khoản nhận sau khi giám đốc đã duyệt thì phải ký lại.
 - v1198, anh Việt chọn 29/12/2026: giám đốc duyệt, đủ uỷ nhiệm chi và sao kê thì máy tự ghi sổ phiếu trả trước, rồi báo nhà cung cấp. Cùng điều kiện với hồ sơ (v727): một dòng sao kê mang mã phiếu, đúng số tiền, đúng tài khoản, còn nguyên; người bấm có vai kế toán. Thiếu điều nào thì kế toán bấm. Dòng gộp cả lô vẫn do kế toán ghi nhận ở lô. Không nối được sao kê thì lùi cả bút toán.
+- v1211, anh Việt 29/12/2026 "Sửa đi", "Bàn với codex còn lỗi gì không gom lại sửa luôn": tệp trên phiếu chi chỉ mang tên uỷ nhiệm chi khi thật nằm ở nơi ghi nhận uỷ nhiệm chi (`ten_ho_so.la_unc`), không gọi theo chứng từ mẹ. Phiếu trả trước ghi sổ theo ngày tiền ra trên sao kê, cùng luật v858 của hồ sơ. Giám đốc duyệt xong thì phiếu ở lại Việc cần làm của kế toán tới khi ghi sổ. Phiếu đã ghi sổ trước đó giữ nguyên.
 
 ## Xuất huỷ: phiếu nào cũng ghi sổ ngay (anh Việt 29/12/2026, v1186)
 - Anh chọn "Phiếu nào cũng ghi ngay": lập xong là trừ kho, giống phiếu điều chuyển, không qua quản lý kho. Đây là chính sách tự động đã duyệt cho đường ghi sổ này (H10.5): Nợ 6328, Có tài khoản kho.
@@ -714,3 +716,14 @@
 - Anh Việt: "Em làm cho sonneto (fb và ig) cũng đổ tin nhắn về madeleine nhé". Sonneto là hai kênh riêng có nhãn riêng, công tắc Nhận, Trả lời riêng, mặc định tắt. Một nguồn `kenh_sonneto.py`.
 - Trả lời khách Sonneto luôn đi từ Trang Sonneto, không bao giờ mượn mã của Trang The Vagabond, và ngược lại.
 - Trợ lý, câu mẫu tự học, tin tự động, lời nhắc cơ hội đều viết cho The Vagabond nên không chạy ở hai kênh này. Ca chốt `thu_sonneto_chat_1212`, có cả ca bench.
+
+## Thẻ đơn ở màn Đơn hàng: không lặp tên bánh, lời chúc là nhãn riêng (anh Việt 30/12/2026, v1216)
+- Nguyên văn: "Sao mặt hàng bị lặp lại? Lời chúc thì em tách chip ra chứ nhìn cho khoa học." Về tên bánh: "cũng cho thành chip hay làm sao nhìn cho dễ".
+- Số lượng ghi chữ "2 cái", không ghi "x2" ("Cái x2 x1 khó hiểu"). Đồ kèm mỗi món một dòng ("Đồ kèm cũng chia dòng ra chứ đừng gộp").
+- Một thông tin hiện một lần trên thẻ. Tên bánh, cỡ, số lượng lấy từ dòng món; ghi chú chỉ góp phần dòng món không có.
+- Tách ghi chú chỉ ở một phép `ghi_chu_don.tach`, KHÔNG MẤT CHỮ: phần không nhận ra nằm nguyên ở nhãn Ghi chú. Chỉ để xem, không ghi lại vào đơn.
+- Cách làm và câu hỏi cho người rà: [the-don-gon-30-12-2026.md](the-don-gon-30-12-2026.md).
+
+## Bán hàng tách thành hai ô: Đơn hàng và Sales, Thu ngân POS (anh Việt 29/12/2026, v1218)
+- Không còn ô Bán hàng trên trang chủ. Ô mới của Sales hay của quầy xếp vào đúng phân hệ theo người bấm hằng ngày; hai bên cùng dùng thì ô nằm ở cả hai, vẫn một màn.
+- Bảng chia: [tach-sales-thu-ngan-30-12-2026.md](tach-sales-thu-ngan-30-12-2026.md). Ca chốt `thu_tach_thu_ngan_1217`.

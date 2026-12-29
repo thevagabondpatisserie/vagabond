@@ -6,7 +6,7 @@
   /* v647: banner cũng chỉ sửa ở thẻ riêng (có ảnh điện thoại, ba vị trí đã chốt). */
   const LOAI_ERP = ['uu_dai', 'tuyen_dung', 'banner'];
   const LOAI_ERP_CHU = {
-    uu_dai: 'Khối Ưu đãi gõ tay này không còn ra trang khách. Ưu đãi trên web lấy thẳng từ ERP: tạo, sửa ở app, Bán hàng, Chương trình khuyến mãi, bật mục Website.',
+    uu_dai: 'Khối Ưu đãi gõ tay này không còn ra trang khách. Ưu đãi trên web lấy thẳng từ ERP: tạo, sửa ở app, Đơn hàng và Sales, Chương trình khuyến mãi, bật mục Website.',
     banner: 'Banner sửa ở thẻ Banner của trình biên tập theo thẻ: ảnh máy tính, ảnh điện thoại, chỗ đặt, link và ngày hiện.',
     tuyen_dung: 'Khối Tuyển dụng gõ tay này không còn ra trang khách. Vị trí trên web lấy thẳng từ app Nhân sự, Tuyển dụng. Ảnh thẻ của từng vị trí đổi ở thẻ Tuyển dụng của trình biên tập theo thẻ, bấm nút bên dưới.',
   };

@@ -77,6 +77,16 @@ function kq(them) {
   return x;
 }
 
+ca('ảnh khách hiện ngay trên dòng: tối đa bốn ảnh, còn lại ghi số, không ảnh thì không có hàng ảnh', async function () {
+  var u = function (n) { var r = []; for (var i = 1; i <= n; i++) r.push('https://anh.vi-du.test/' + i + '.jpg?a=1&b="' + i); return r; };
+  var g = moi(function () { return {}; });
+  var sau = g.dggDongHtml(dong({ anh: u(6) }), 0), hai = g.dggDongHtml(dong({ anh: u(2) }), 0), khong = g.dggDongHtml(dong(), 0);
+  dung('6 ảnh phải hiện 4', (sau.match(/<img /g) || []).length === 4 && sau.indexOf('>+2<') > 0 && sau.indexOf('Khách gửi 6 ảnh') > 0);
+  dung('2 ảnh hiện đủ 2, không ghi số dư', (hai.match(/<img /g) || []).length === 2 && !/>\+\d/.test(hai));
+  dung('không ảnh thì không có hàng ảnh', khong.indexOf('<img') < 0 && khong.indexOf('Khách gửi') < 0);
+  dung('link ảnh không thoát ra mã trang', sau.indexOf('b="1') < 0 && sau.indexOf('&quot;1') > 0);
+});
+
 ca('mở màn: chỉ gọi hàm đọc, mặc định Chưa trả lời, bộ lọc có đếm, chip từng dòng, chữ khách không thành mã trang', async function () {
   var g = moi(function () { return kq(); });
   await g.scrDanhGiaGoogle();

@@ -1183,7 +1183,7 @@ Từ khoá: trang chủ, tìm màn hình, không thấy nút, không thấy màn
 |---|---|---|
 | Mọi nhân viên | Trang chủ app | các ô phân hệ |
 
-Trang chủ là lưới ô lớn, mỗi ô một phân hệ: Việc cần làm, Đặt hàng, Sản xuất, Nhập kho, Xuất kho, Kiểm kê, Bán hàng, Giao hàng, Báo cáo, Thu mua, Kế toán, Nhân sự, Danh mục, Cài đặt.
+Trang chủ là lưới ô lớn, mỗi ô một phân hệ: Việc cần làm, Đặt hàng, Sản xuất, Nhập kho, Xuất kho, Kiểm kê, Đơn hàng và Sales, Thu ngân POS, Khách hàng, Marketing, Giao hàng, Báo cáo, Thu mua, Kế toán, Nhân sự, Danh mục, Cài đặt.
 
 **Các bước**
 1. Bấm ô phân hệ để mở danh sách màn bên trong.
@@ -1452,8 +1452,42 @@ Một màn gom việc mỗi sáng: việc đang chờ chính giám đốc quyế
 
 **Lưu ý**
 - Tài khoản không có quyền xem một màn thì dòng đó không hiện, không phải là không có việc.
+- Dòng Khách muốn mua chưa chốt nằm ở thẻ Sales / Quầy: Sales mở ra nhắn lại từng khách.
 - Phần Sức khoẻ hệ thống: xem mục Sức khoẻ hệ thống trên Hôm nay của giám đốc.
 - Gợi ý việc nên giao và lời nói trong họp sẽ có ở bản sau.
+
+## Thư của giám đốc: tóm tắt mỗi sáng, tìm thư
+Từ khoá: thư giám đốc, hộp thư giám đốc, đọc mail mỗi ngày, tóm tắt thư, tìm thư, nối hộp thư, mail spam
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, chủ hộp thư | Hôm nay của giám đốc (/hom-nay-giam-doc), phần Thư của giám đốc | [[Nối hộp thư]], [[Tìm]], [[Đọc lại ngay]] |
+
+Mỗi sáng từ 7 giờ hệ thống đọc thư mới ở Hộp thư đến và Spam, tóm tắt thư cần xử lý. Có thư cần xử lý thì điện thoại báo số thư.
+
+**Nối lần đầu**
+1. Mở Hôm nay của giám đốc, bấm [[Nối hộp thư]].
+2. Nhập địa chỉ hộp thư theo tên miền của tiệm và mật khẩu, bấm [[Lưu và bật]].
+3. Chờ khoảng một phút, bản tóm tắt đầu tiên tự hiện.
+
+**Mỗi ngày**
+1. Bấm một dòng để đọc cả thư. Trả lời thì mở ứng dụng thư.
+2. Tìm thư cũ: gõ tên người gửi hay chữ trong thư rồi bấm [[Tìm]]. Hệ thống tìm cả Spam và Thùng rác.
+3. Muốn có bản mới trong ngày thì bấm [[Đọc lại ngay]].
+
+**Chip**
+| Chip | Nghĩa |
+|---|---|
+| Cần xử lý | Chờ trả lời, ký, thanh toán, có hạn chót |
+| Nên đọc | Thông tin đáng biết, chưa phải làm gì |
+| Chưa tóm tắt | AI chưa tóm tắt được, bấm vào để đọc thư |
+
+**Lưu ý**
+- Chỉ chủ hộp thư thấy phần này.
+- Hệ thống chỉ đọc: không gửi, không xoá, thư chưa đọc vẫn còn dấu chưa đọc.
+- Phần đầu của thư mới có gửi cho AI để tóm tắt. Thư không lưu trên hệ thống.
+- Đổi mật khẩu hộp thư thì vào [[Cài đặt]] nhập lại. Bấm [[Tắt]] là xoá mật khẩu đã lưu.
+- Tệp đính kèm chỉ hiện tên, mở ở ứng dụng thư.
 
 ## Tin Zalo của giám đốc: đọc, soạn sẵn, bấm mới gửi
 Từ khoá: zalo giám đốc, tin zalo chờ trả lời, soạn sẵn câu trả lời, nối zalo pancake, trả lời zalo thay giám đốc
@@ -1541,7 +1575,7 @@ Máy tự kiểm mỗi 15 phút: việc tự động có chạy đúng giờ kh�
 **Các bước**
 1. Mở Hôm nay của giám đốc, phần Sức khoẻ hệ thống nằm dưới Anh cần quyết.
 2. Không có sự cố thì chỉ một dòng giờ máy kiểm gần nhất.
-3. Mỗi sự cố ghi chuyện gì đang xảy ra, lần gần nhất lúc nào, bộ phận, số trường hợp, đã tồn bao lâu và việc cần làm. Ghi "Không ai phải làm gì trên app" thì chỉ để biết. Dòng có chữ Mới là mới, nặng lên hoặc tái phát.
+3. Mỗi sự cố ghi chuyện gì đang xảy ra, lần gần nhất lúc nào, bộ phận, số trường hợp, đã tồn bao lâu và việc cần làm. Chữ Mới: mới, nặng lên hoặc tái phát.
 4. Đọc xong bấm Đã xem các sự cố mới. Sự cố vẫn còn tới khi máy kiểm thấy đã hết.
 
 **Chip**
@@ -1552,10 +1586,12 @@ Máy tự kiểm mỗi 15 phút: việc tự động có chạy đúng giờ kh�
 | Chưa kiểm đủ | Không có sự cố nhưng còn nguồn chưa kiểm được (xem danh sách) |
 
 **Lưu ý**
-- Hết lỗi thì sự cố tự đóng; lỗi quay lại thì mở lại đúng sự cố cũ, ghi số lần tái phát.
-- Dòng "mục máy chưa tự kiểm (không phải lỗi)": chưa có phép kiểm tự động, không phải đang hỏng.
-- Lỗi nhẹ đi thì mức tự hạ. Lỗi ghi "chưa rõ nguyên nhân" là việc của kỹ thuật.
-- Tồn bánh tươi để lâu trong kho: bánh còn tồn mà 7 ngày không nhập xuất là tồn ảo. Kế toán đưa dòng không còn thật về 0 bằng phiếu Kiểm kê.
+- Hết lỗi thì sự cố tự đóng; lỗi quay lại thì mở lại, ghi số lần tái phát.
+- "Mục máy chưa tự kiểm": không phải đang hỏng.
+- Lỗi "chưa rõ nguyên nhân" là việc của kỹ thuật.
+- Chuyện vô hại chỉ hiện khi từ 30 lần một ngày.
+- Tin chưa có nhóm Zalo: thẻ nêu tên tin. Mở Cài đặt lõi và API, mục Nhóm nhận tin, chọn nhóm.
+- Tồn bánh tươi để lâu trong kho: 7 ngày không nhập xuất là tồn ảo. Kế toán đưa dòng không còn thật về 0 bằng phiếu Kiểm kê.
 
 ## Trần chi AI mỗi ngày
 Từ khoá: chi phí AI, trần chi, USD, Anthropic, hết tiền AI, tạm dừng AI, đã dùng AI bao nhiêu

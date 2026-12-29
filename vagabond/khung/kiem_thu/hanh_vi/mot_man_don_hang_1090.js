@@ -208,7 +208,7 @@ if (require.main === module) (async function () {
   function soTren(chon) { return Number((so.tl.querySelector(chon).textContent.match(/\d+/) || [])[0]); }
   async function banhMo() {
     await so.bam(so.tl.querySelector('[data-sddmon]'));
-    var ov = so.tl.querySelectorAll('.sh').pop(), n = ov.querySelectorAll('b').reduce(function (t, b) { return t + Number(b.textContent.replace('x', '')); }, 0);
+    var ov = so.tl.querySelectorAll('.sh').pop(), n = ov.querySelectorAll('b').reduce(function (t, b) { return t + parseInt(b.textContent, 10); }, 0);
     ov.remove(); return n;
   }
   for (var kt1 of ['', 'xong', 'huy', 'gan', 'lay']) {
