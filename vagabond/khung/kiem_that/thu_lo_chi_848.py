@@ -713,6 +713,8 @@ def _tha_tep():
 	lo = _lo_da_xuat(ten)
 	r1, r2, chu = _ref_gia(), _ref_gia(), {}
 	hom_qua = str(add_days(today(), -1))
+	# Lô lập hôm qua, đợt một trừ tiền hôm qua: tiền không ra trước khi có lô.
+	frappe.db.set_value(lc.DT, lo["ma"], "creation", hom_qua + " 08:00:00", update_modified=False)
 	g1 = _bt_1180(tk_ba[1], lo["ma"], r1, tien[0], 1, hom_qua)
 	g2 = _bt_1180(tk_ba[1], lo["ma"] + " DOT 2", r2, tien[1] + tien[2], 2)
 	thieu = lambda: [x["thieu"] for x in lc.viec_thieu_unc() if x["ma"] == lo["ma"]]
