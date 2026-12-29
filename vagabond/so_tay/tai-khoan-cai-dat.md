@@ -1090,6 +1090,28 @@ Từ khoá: nối kênh, webhook, đăng ký nhận tin Trang, Instagram, Messen
 **Lưu ý**
 - Khi ứng dụng Meta chưa qua xét duyệt, chỉ tin của tài khoản có vai trò trong ứng dụng về được.
 
+## Nối tin Facebook, Instagram của Sonneto vào Madeleine
+Từ khoá: Sonneto, nối kênh Sonneto, đăng ký nhận tin Trang Sonneto, Facebook Sonneto, Instagram Sonneto
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quản trị hệ thống | Madeleine, bánh răng, mục Kết nối kênh | [[Đăng ký nhận tin Trang Sonneto]], [[Lưu kết nối]] |
+
+**Các bước**
+1. Trên Meta Business, Trang Sonneto phải cấp quyền Nội dung và Tin nhắn cho người dùng hệ thống Vagabond ERP.
+2. Mở Madeleine, bấm bánh răng, mục Kết nối kênh, bấm [[Đăng ký nhận tin Trang Sonneto]]. Nhãn đổi thành Đã đăng ký.
+3. Bật Nhận ở Facebook Sonneto và Instagram Sonneto, bấm [[Lưu kết nối]].
+4. Nhắn thử vào Trang Sonneto, thấy tin trong Madeleine thì bật Trả lời.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Chưa thấy tài khoản Instagram nối với Trang Sonneto nên chưa đăng ký. | Nối Instagram với Trang trên Meta rồi bấm lại |
+| Cuộc chat này Pancake còn giữ nên app chưa gửi được. | Đổi Định tuyến cuộc trò chuyện của Trang Sonneto trên Meta sang Vagabond ERP |
+
+**Lưu ý**
+- Bốn công tắc của Sonneto mặc định tắt. Tắt hay bật không ảnh hưởng kênh của The Vagabond.
+
 ## Khách Instagram nhắn dở trên Pancake
 Từ khoá: Pancake còn giữ, chưa gửi được Instagram, sót tin Instagram, standby, định tuyến cuộc trò chuyện
 

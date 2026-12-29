@@ -17,6 +17,17 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 Mới: Giám đốc nối hộp thư theo tên miền của tiệm ngay ở màn Hôm nay của giám đốc: mỗi sáng hệ thống đọc thư mới, cả Spam, tóm tắt thư cần xử lý; có ô tìm trong cả hộp thư. | Thư của giám đốc: tóm tắt mỗi sáng, tìm thư
 Mới: Chỉ chủ hộp thư thấy phần này. Hệ thống chỉ đọc, không gửi, không xoá, không lưu thư. | Thư của giám đốc: tóm tắt mỗi sáng, tìm thư
 
+## v1212
+- Nối tin Facebook, Instagram của Sonneto vào Madeleine
+- Madeleine: trả lời khách Sonneto
+Mới: Tin khách nhắn Facebook, Instagram của Sonneto vào chung Madeleine, có nhãn Sonneto, trả lời ngay trong app. | Madeleine: trả lời khách Sonneto
+Việc Sales / Quầy: Mở Madeleine thấy dòng khách có nhãn Sonneto thì tự trả lời tay, trợ lý không soạn câu cho khách này. | Madeleine: trả lời khách Sonneto
+
+## v1211
+- Việc trên hệ thống trước khi Ra ca
+Mới: Nút Ra ca ghi rõ việc đang giữ, ví dụ "Còn: Chốt két". Phiếu nhập kho chỉ nhắc, không giữ Ra ca. | Việc trên hệ thống trước khi Ra ca
+Mới: Có phiếu nhập mà hàng chưa tới thì chọn Hàng chưa về: không trừ điểm, Thu mua được báo. Điểm 0 oan của việc này được gỡ. | Việc trên hệ thống trước khi Ra ca
+
 ## v1210
 - Quà tặng kèm đơn trên hoá đơn và sổ kho
 Sửa: Đơn Pancake được tặng khăn: vận đơn có đủ số khăn, hoá đơn không trừ kho hai lần khi Sales đã tự thêm khăn vào đơn. | Quà tặng kèm đơn trên hoá đơn và sổ kho#
