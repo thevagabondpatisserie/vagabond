@@ -1,4 +1,4 @@
-"""v1190 (anh Việt 29/12/2026): khách chuyển khoản cho quầy thì điện thoại người đứng quầy trong ca báo; tiền thẻ Shinhan kết toán,
+"""v1197 (anh Việt 29/12/2026): khách chuyển khoản cho quầy thì điện thoại người đứng quầy trong ca báo; tiền thẻ Shinhan kết toán,
 tiền vào thẳng tài khoản công ty thì không; không ghi số dư. Dữ liệu giả, không gửi thông báo thật."""
 
 import os
@@ -17,14 +17,14 @@ DS = [{"ma": "SALES", "quay": "", "ten_ngan": "Sales Online", "nhan_vien": []}, 
 	{"ma": "NVHTN", "quay": "NVHTN", "ten_ngan": "NVHTN", "nhan_vien": ["n1@vi-du.test"]}, {"ma": "MOI", "quay": "MOI", "ten_ngan": "Điểm mới", "nhan_vien": ["m1@vi-du.test"]}]
 
 
-@ca("v1190 đọc nội dung: mã bill ở đâu cũng ra; đơn đặt trước VGB để thông báo đơn đủ tiền lo; không mã thì rỗng")
+@ca("v1197 đọc nội dung: mã bill ở đâu cũng ra; đơn đặt trước VGB để thông báo đơn đủ tiền lo; không mã thì rỗng")
 def _ma():
 	la("mã", [b.ma_trong(x) for x in ("QR chuyen tcvq4pfx FT1", "VGBQ4PFX", "THE SHINHAN KET TOAN", None)], [(MA, False), ("VGBQ4PFX", False), ("", False), ("", False)])
 	la("đơn đặt trước", [b.ma_trong("VGB2612E0042 ck"), b.ma_trong("khong ma", "VGB2612E0042"), b.ma_trong("VGB2612E0042 " + MA)], [("", True), ("", True), (MA, True)])
 	la("mã SePay gửi riêng", b.ma_trong("khong ma", MA), (MA, False))
 
 
-@ca("v1190 của điểm nào: theo quầy của bill, rồi tiền tố mã, rồi tài khoản riêng; tiền công ty, công nợ sỉ thì không của điểm nào")
+@ca("v1197 của điểm nào: theo quầy của bill, rồi tiền tố mã, rồi tài khoản riêng; tiền công ty, công nợ sỉ thì không của điểm nào")
 def _diem():
 	d = lambda *a: (b.diem_cua(*a, DS) or {}).get("ma")  # noqa: E731
 	la("bill, mã, tài khoản", [d("VGBQ4PFX", "MOI", ""), d(MA, None, ""), d("NVHQ4PFX", None, ""), d("SOLQ4PFX", "", ""), d("VGBQ4PFX", None, "@diem:MOI"), d("", None, "@diem:TCV")],
@@ -32,7 +32,7 @@ def _diem():
 	la("không báo", [d("", None, x) for x in ("", "@mac_dinh", "@phieu_cong_no", "@rieng_don", "@diem:LA")] + [d("VGBQ4PFX", None, "")], [None] * 6)
 
 
-@ca("v1190 chữ: mã và số tiền đứng đầu, nói đủ hay thiếu, không số dư, không tên khách")
+@ca("v1197 chữ: mã và số tiền đứng đầu, nói đủ hay thiếu, không số dư, không tên khách")
 def _chu():
 	la("đủ, thiếu", (b.chu(MA, 185000, "9TCV", 185000, 185000), b.chu(MA, 100000, "9TCV", 185000, 100000)),
 		((MA + " 185.000 đ", "Khách đã chuyển khoản đủ tại 9TCV."), (MA + " 100.000 đ", "Khách vừa chuyển khoản tại 9TCV, bill còn thiếu 85.000 đ.")))
@@ -66,7 +66,7 @@ def _luot(mo_ta=MA, gio=10, cache=None, chia=(), trong_ca=("q2@vi-du.test",), bi
 		return b.bao("BT-1"), tin
 
 
-@ca("v1190 ai nhận: người của đúng điểm đang trong ca; không ai trong ca thì cả điểm; ngoài giờ không đánh thức; điểm Sales là vai Sales; tài khoản đã khoá thì thôi")
+@ca("v1197 ai nhận: người của đúng điểm đang trong ca; không ai trong ca thì cả điểm; ngoài giờ không đánh thức; điểm Sales là vai Sales; tài khoản đã khoá thì thôi")
 def _ai():
 	ai = lambda **k: [x[0] for x in _luot(**k)[1]]  # noqa: E731
 	la("trong ca, cả điểm", (ai(), ai(trong_ca=("n1@vi-du.test",))), (["q2@vi-du.test"], ["q1@vi-du.test", "q2@vi-du.test"]))
@@ -78,7 +78,7 @@ def _ai():
 HAI = "Khách ghi hai mã trong một lần chuyển tại 9TCV. Đối soát tay trước khi chốt bill."
 
 
-@ca("v1190 không báo: tiền ra, dòng đã huỷ, tiền thẻ kết toán, khách sỉ, đơn đặt trước")
+@ca("v1197 không báo: tiền ra, dòng đã huỷ, tiền thẻ kết toán, khách sỉ, đơn đặt trước")
 def _khong():
 	la("không báo", [_luot(**k)[1] for k in ({"deposit": 0}, {"docstatus": 2}, {"mo_ta": "THE SHINHAN KET TOAN"}, {"mo_ta": "Q1GIA no thang 11", "khoa": "@phieu_cong_no"}, {"mo_ta": "VGB2612E0042 Q1GIA", "khoa": "@diem:TCV"})], [[]] * 5)
 	la("có tài khoản riêng của điểm mà không mã thì báo", _luot(mo_ta="Q1GIA 1 QR", khoa="@diem:TCV")[1][0][1:],
@@ -97,7 +97,7 @@ def _khong():
 	la("một mã ghi hai lần vẫn là đủ", _luot(mo_ta=MA + " " + MA, bill=du, nhan=185000)[1][0][2], "Khách đã chuyển khoản đủ tại 9TCV.")
 
 
-@ca("v1190 mỗi dòng tiền báo một lần: SePay gửi lại thì thôi, bộ nhớ đệm hỏng thì vẫn báo; giao dịch cũ hay không rõ giờ thì không báo lại")
+@ca("v1197 mỗi dòng tiền báo một lần: SePay gửi lại thì thôi, bộ nhớ đệm hỏng thì vẫn báo; giao dịch cũ hay không rõ giờ thì không báo lại")
 def _mot_lan():
 	class Kho(dict):
 		def make_key(self, k):
@@ -121,7 +121,7 @@ def _mot_lan():
 		la("còn mới", [b.con_moi(nay - dt.timedelta(minutes=p), nay) for p in (0, 29, 30, 31, 60 * 24 * 30)] + [b.con_moi(None, nay)], [True, True, True, False, False, False])
 
 
-@ca("v1190 webhook: tiền vào xếp một việc sau khi lưu, tiền ra thì không, hỏng thì không ném ra SePay")
+@ca("v1197 webhook: tiền vào xếp một việc sau khi lưu, tiền ra thì không, hỏng thì không ném ra SePay")
 def _webhook():
 	xep, tien = [], [185000]
 	db = NS(get_value=lambda *a, **k: tien[0])
@@ -160,7 +160,7 @@ def _gd(ten, tien, mo_ta, tc=""):
 	return {"name": ten, "deposit": tien, "description": mo_ta, "reference_number": tc}
 
 
-@ca("v1190 màn QR: một lần chuyển ghi hai mã thì KHÔNG báo đủ mà mời đối soát tay; khoản ghi một mã vẫn tính, đủ thì báo đủ; tiền cho cửa ghi sổ giữ nguyên")
+@ca("v1197 màn QR: một lần chuyển ghi hai mã thì KHÔNG báo đủ mà mời đối soát tay; khoản ghi một mã vẫn tính, đủ thì báo đủ; tiền cho cửa ghi sổ giữ nguyên")
 def _qr():
 	hoi = lambda ds, tien=185000, ma=MA: _ham_ban_hang(ds, lambda g: g["pos_kiem_sepay"](ma, tien))  # noqa: E731
 	gon = lambda r: (r["nhan"], r["du"], r.get("nhieu_ma", 0), r.get("nhan_chung", 0))  # noqa: E731
@@ -178,7 +178,7 @@ def _qr():
 	la("đường khớp khác không có dấu thì coi là rõ", [chiem_sao_ke.phan_ro(x) for x in ({"nhan": 5, "gd": ["B"]}, None)], [(5.0, ["B"], 0), (0.0, [], 0)])
 
 
-@ca("v1190 bấm thông báo và hai màn QR chạy app thật (hanh_vi/bao_tien_quay_1190.js)")
+@ca("v1197 bấm thông báo và hai màn QR chạy app thật (hanh_vi/bao_tien_quay_1190.js)")
 def _man():
 	r = subprocess.run(["node", os.path.join(os.path.dirname(__file__), "hanh_vi", "bao_tien_quay_1190.js")], capture_output=True, text=True, timeout=120)
 	la(r.stdout[-2500:] + r.stderr[-800:], r.returncode, 0)

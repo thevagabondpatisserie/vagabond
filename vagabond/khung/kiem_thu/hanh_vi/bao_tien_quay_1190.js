@@ -1,4 +1,4 @@
-/* v1190 báo tiền quầy: bấm thông báo khi app đang mở. Chạy NGUYÊN app_bep.js, máy chủ giả, dữ liệu giả.
+/* v1197 báo tiền quầy: bấm thông báo khi app đang mở. Chạy NGUYÊN app_bep.js, máy chủ giả, dữ liệu giả.
  *   node vagabond/khung/kiem_thu/hanh_vi/bao_tien_quay_1190.js */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');

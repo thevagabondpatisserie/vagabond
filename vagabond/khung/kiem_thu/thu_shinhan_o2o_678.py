@@ -247,7 +247,7 @@ def _tu_chot_chan():
 		la("mã không phải mã bill", tu_chot_ck.thu_chot(si.name)["ly_do"], "khong_ma")
 
 
-@ca("v1190 một lần chuyển ghi hai mã: không tự chốt bill nào, không lưu, không báo quầy; một mã ghi hai lần vẫn tự chốt")
+@ca("v1197 một lần chuyển ghi hai mã: không tự chốt bill nào, không lưu, không báo quầy; một mã ghi hai lần vẫn tự chốt")
 def _hai_ma():
 	kq = []
 	for mo_ta in ("QR " + MA + " VGBX5MNP", "QR " + MA + " VGB2612E0042", "QR " + MA + " " + MA):

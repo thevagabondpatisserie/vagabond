@@ -2704,7 +2704,7 @@ function vgbDangNhap() {
 function vgbMoTuThongBao(url, lan, chac) {
   var d = vgbDichHopLe(url), q = d.indexOf('?'), k = VGB_DUONG[(q >= 0 ? d.slice(0, q) : d).slice(1)];
   if (!k || !S.user || S.user === 'Guest') return false;
-  /* v1190: báo tiền quầy khi đang bán: ở yên trên bill đang làm, không hỏi, không mở lại màn. */
+  /* v1197: báo tiền quầy khi đang bán: ở yên trên bill đang làm, không hỏi, không mở lại màn. */
   if (k === 'POS' && S.duong[S.duong.length - 1] === 'ban-tai-quay') return true;
   if (document.querySelector('.sh')) {
     if ((+lan || 0) < 120) setTimeout(function () { vgbMoTuThongBao(url, (+lan || 0) + 1); }, 500);
@@ -2784,7 +2784,7 @@ function vgbGo(k) {
   if (k === 'NBANH') return go(scrNhanBanh);
   if (k === 'KK') return go(scrKkList);
   if (k === 'DS') return go(scrDoanhSo);
-  if (k === 'DTREO') return go(scrDonTreo);
+  if (k === 'DTREO') { dtHomNay = 0; return go(scrDonTreo); }
   if (k === 'DSCK') return go(scrDoiSoatCk);
   if (k === 'TCTQ') return go(scrTcTongQuan);
   if (k === 'TCTIEN') return go(scrTcTien);

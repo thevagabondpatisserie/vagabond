@@ -361,7 +361,7 @@ function posChipBill(r) {
      may chu that su chan vi chua ve tien thi chip nay moi do. */
   if (posLaCk(r.vgb_pt_thanh_toan)) {
     if (r.sepay_du) c.push(the('#dcfce7', '#166534', 'SePay ✓ đủ tiền'));
-    /* v1190: khách ghi hai mã trong một lần chuyển, thu ngân đối soát tay. */
+    /* v1197: khách ghi hai mã trong một lần chuyển, thu ngân đối soát tay. */
     else if (r.sepay_nhieu_ma) c.push(the('#fef3c7', '#92400e', '⚠ CK ghi hai mã'));
     else if (r.ly_do_treo === 'chua_ve_tien') c.push(the('#fee2e2', '#991b1b', '⏳ Chờ tiền về'));
     else c.push(the('#eef2ff', '#3730a3', '· Chưa đối soát được'));

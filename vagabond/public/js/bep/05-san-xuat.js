@@ -1982,9 +1982,10 @@ async function mfgHoanTatNhom(g, veLai) {
   var docs = [];
   busy(1);
   try {
-    for (var k = 0; k < con.length; k++) {
-      docs.push(chia.phan[k] > 0 ? await mfgDocLenh(con[k].ten) : null);
-    }
+    /* v1183: đọc cả nhóm một lượt để máy chủ xếp kho đế, hộp theo đúng thứ tự ghi. */
+    docs = await api('vagabond.bao_bi_sx.doc_lenh_nhom', {
+      ds: JSON.stringify(con.map(function (c, k) { return { ten: c.ten, so: chia.phan[k] }; }))
+    });
   } catch (e0) { busy(0); return toast('Chưa đọc được các lệnh nên máy chưa ghi gì. ' + errMsg(e0), 7000); }
   var kt, raNvl;
   try { raNvl = await mfgKiemNvlNhom(docs, chia.phan); kt = mfgPhanNvl(raNvl); }

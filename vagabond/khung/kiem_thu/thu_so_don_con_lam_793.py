@@ -9,6 +9,7 @@ Mã của màn chạy thật trong node: ba ca đầu chạy từng hàm, ca cu�
 
 import json
 import os
+import re
 import subprocess
 
 from vagabond.khung.kiem_thu.nen import ca, dung, la
@@ -44,8 +45,8 @@ function money(n) { return String(Math.round(Number(n) || 0)).replace(/\\B(?=(\\
 
 def _ma(than):
 	return (NEN + loc_gon_ma.ma() + _bien("63-don-dat-truoc.js", "SDD_LOC") + _bien("63-don-dat-truoc.js", "SDD_MAU").replace("\n};\n", "\n};\n") + "\nvar SDD_CHUA_RO = '_chua_ro';\n"
-		+ _js("63-don-dat-truoc.js", "sddCoLoc", "sddConLam", "sddPhamVi", "sddKhoangNgay", "sddTenDiem", "sddTongMon", "sddTongThu",
-			"sddTomTat", "sddBangMon", "sddXemMon", "sddMaTran", "sddLaMa", "sddVeXa", "sddVeDs", "sddRieng", "sddThieuDiem", "sddThieuDiaChi", "sddTrongO", "sddDemO", "sddViecTra", "sddViecPhu", "sddHaiNut", "sddGoiY", "sddNhanTt") + _js("15-khuon-danh-sach.js", "dsDemTheo") + """
+		+ _js("63-don-dat-truoc.js", "sddCoLoc", "sddConLam", "sddPhamVi", "sddXemGap", "sddKhoangNgay", "sddTenDiem", "sddTongMon", "sddTongThu",
+			"sddTomTat", "sddMonDong", "sddBangMon", "sddXemMon", "sddMaTran", "sddLaMa", "sddCacMa", "sddNhieuMa", "sddVeXa", "sddVeDs", "sddRieng", "sddThieuDiem", "sddThieuDiaChi", "sddTrongO", "sddDemO", "sddViecTra", "sddViecPhu", "sddHaiNut", "sddGoiY", "sddNhanTt") + _js("15-khuon-danh-sach.js", "dsDemTheo") + _js("00-nen.js", "anhMon") + """
 var kq = { cac_diem: [{ ma: 'TCV', ten: '9TCV' }], nguon: [{ k: 'chat', ten: 'Chat' }],
   nhom: [{ k: 'xu', ten: 'Cần xử lý' }, { k: 'tra', ten: 'Chờ trả tiền' }, { k: 'gan', ten: 'Cần phân công' }, { k: 'xong', ten: 'Đã giao' }, { k: 'huy', ten: 'Đã huỷ' }] };
 var SDD_MAN_RIENG = {}, bang = '';
@@ -69,7 +70,7 @@ process.stdout.write(JSON.stringify({ a: a, b: b, con: sddConLam(rows).length })
 	dung("8 đơn còn phải làm", "8 đơn còn phải làm" in a and "16 bánh" in a)
 	dung("tổng của kỳ nói rõ phạm vi", "trong 24 đơn hôm nay, mọi điểm" in a)
 	dung("tiền cần thu chỉ đơn chưa giao", "400.000đ</b>" in a and "Còn thu" in a)
-	dung("chuẩn bị chỉ đơn chưa giao, cả đơn cần xử lý", "Bánh B</span><b>16</b>" in b and "Bánh A" not in b)
+	dung("chuẩn bị chỉ đơn chưa giao, cả đơn cần xử lý", bool(re.search(r"Bánh B</div><b[^>]*>x16</b>", b)) and "Bánh A" not in b)
 	la("đơn cần xử lý (tạm dừng) vẫn tính còn phải làm", kq["con"], 8)
 
 

@@ -98,7 +98,7 @@ var posSepayNhan = 0, posPollId = null;
    nham ngay, thu ngan tra banh ma tien chua ve. Nen o day chi DEM, roi moi
    thu ngan bam nut "Do tien chuyen khoan" de tu nhin va tu chon. */
 var posSepayGoiY = 0;
-/* v1190: khách ghi hai mã trong một lần chuyển. Máy không biết phần nào của
+/* v1197: khách ghi hai mã trong một lần chuyển. Máy không biết phần nào của
    bill này nên không báo ĐÃ NHẬN ĐỦ, chỉ mời đối soát tay. null: không có;
    còn lại là số tiền của các lần chuyển đó. */
 var posSepayNhieu = null;

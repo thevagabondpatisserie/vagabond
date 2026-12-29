@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1190: khách chuyển khoản cho quầy thì điện thoại người đứng quầy trong ca báo.
+"""v1197: khách chuyển khoản cho quầy thì điện thoại người đứng quầy trong ca báo.
 
 Anh Việt 29/12/2026 14:14, sau khi bỏ Lark: "cả sale và cả quầy chứ nhỉ", "tiền mà về shinhan như kiểu tiền cà thẻ thì
 đâu cần báo", "chỉ là báo những cái có giao dịch do các bạn làm thôi, số dư các bạn cũng không được xem".

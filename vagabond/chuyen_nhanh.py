@@ -21,6 +21,12 @@ B  "Điền theo yêu cầu của cửa hàng": gom mọi Phiếu yêu cầu s�
 C  "Món hay chuyển": các món đã chuyển ít nhất hai lần giữa đúng cặp kho này
    trong 30 ngày, số để 0 kèm tồn. Món để 0 tự bỏ khi ghi sổ.
 
+D  "Món máy tính cho bếp" (anh Việt 29/12/2026: "đưa sẵn món máy tính vào ngay
+   màn Kho đang lập phiếu, Kho chỉ sửa số rồi bấm"): lượt 00:15 đã gửi phiếu
+   xin món bếp thiếu cho kế hoạch, nhưng ba ngày đầu Kho không mở phiếu nào mà
+   tự lập phiếu chuyển. Nay chọn xong hai kho là món nằm sẵn trong giỏ. Ghi sổ
+   thì máy tự nối vào phiếu đó (phieu_xin.dong_de_noi), không cần chọn phiếu.
+
 Phần đã giao của phiếu yêu cầu sản xuất KHÔNG đọc từ ordered_qty: ERPNext
 tính ô đó cho phiếu sản xuất theo Work Order, không theo phiếu chuyển. Nguồn
 đúng là tổng transfer_qty của Stock Entry Detail đã ghi sổ nối dòng phiếu,
@@ -283,6 +289,27 @@ def dien_yeu_cau(kho_xuat=None, kho_nhan=None, ngay="ca_hai"):
 		"bo": [{"ma": ma, "ten": (mon.get(ma) or {}).get("item_name") or ma} for ma in bo],
 		"ngay": ds_ngay,
 	}
+
+
+@frappe.whitelist()
+def mon_may_tinh(kho_xuat=None, kho_nhan=None):
+	"""Hướng D: món máy tính bếp còn thiếu, đang chờ kho này giao. Chỉ đọc.
+
+	Trả {"dong": [món kho xuất còn hàng, kèm số điền sẵn], "het": [tên món kho xuất đã hết]}."""
+	_quyen()
+	if not kho_xuat or not kho_nhan or kho_xuat == kho_nhan:
+		return {"dong": [], "het": []}
+	from vagabond import phieu_xin, xuat_kho
+
+	# Cùng khoảng ngày máy tự nối lúc ghi sổ: món điền sẵn thì chắc chắn nối được vào phiếu.
+	con = [d for d in phieu_xin.dong_con(kho_xuat=kho_xuat, kho_nhan=kho_nhan,
+		tu_ngay=str(getdate(nowdate()) - timedelta(days=phieu_xin.NGAY_TU_NOI))) if d["may"]]
+	soan = xuat_kho.dong_soan(con, kho_xuat, may=1) if con else []
+	mon = _mon([d["ma"] for d in soan])
+	for d in soan:
+		d["anh"] = (mon.get(d["ma"]) or {}).get("image") or ""
+		d["ten"] = d["ten"] or d["ma"]
+	return {"dong": [d for d in soan if flt(d["ton"]) > EPS], "het": [d["ten"] for d in soan if flt(d["ton"]) <= EPS]}
 
 
 def _hay_chuyen(kho_xuat, kho_nhan):

@@ -1,4 +1,4 @@
-"""v1190 ca TÍCH HỢP: dòng sao kê thật của bill quầy thì báo đúng người, đúng số, bill còn nguyên bản nháp, không bút toán.
+"""v1197 ca TÍCH HỢP: dòng sao kê thật của bill quầy thì báo đúng người, đúng số, bill còn nguyên bản nháp, không bút toán.
 
 Bill, khách, người dùng, tài khoản ngân hàng đều của riêng ca và lùi lại; không gửi thông báo thật."""
 
@@ -33,7 +33,7 @@ def _ma():
 			return m
 
 
-@ca("v1190 thật: khách trả một phần rồi trả đủ thì báo đúng người của điểm, đúng còn thiếu; ghi hai mã thì không đoán; tiền thẻ kết toán không báo; bill không đổi, không bút toán")
+@ca("v1197 thật: khách trả một phần rồi trả đủ thì báo đúng người của điểm, đúng còn thiếu; ghi hai mã thì không đoán; tiền thẻ kết toán không báo; bill không đổi, không bút toán")
 def _bao():
 	(lam, khoa), ba, m = _nguoi(), tai_khoan(), _ma()
 	diem = [{"ma": "TCV", "quay": "TCV", "ten_ngan": "Điểm kiểm", "nhan_vien": [lam, khoa]}]
@@ -57,7 +57,7 @@ def _bao():
 	la("không bút toán", frappe.db.count("GL Entry", {"voucher_no": hd.name}), 0)
 
 
-@ca("v1190 thật: nhịp kéo lấy sao kê về trước rồi webhook SePay mới tới và gửi lại: đúng một tin cho quầy, không thêm dòng tiền; giao dịch cũ thì không báo; không chốt bill, không bút toán")
+@ca("v1197 thật: nhịp kéo lấy sao kê về trước rồi webhook SePay mới tới và gửi lại: đúng một tin cho quầy, không thêm dòng tiền; giao dịch cũ thì không báo; không chốt bill, không bút toán")
 def _keo_truoc():
 	(lam, _), ba, m = _nguoi(), tai_khoan(), _ma()
 	diem = [{"ma": "TCV", "quay": "TCV", "ten_ngan": "Điểm kiểm", "nhan_vien": [lam]}]

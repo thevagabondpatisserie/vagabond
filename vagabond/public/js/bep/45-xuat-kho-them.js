@@ -196,6 +196,7 @@ function xktDongHtml(gio, opt) {
     if (d.da_nhan != null) phu += ' · đã nhận ' + vxSo(d.da_nhan) + (d.da_tra ? ', đã trả ' + vxSo(d.da_tra) : '') + ' · còn trả được ' + vxSo(d.con);
     s += '<div class="xktd">' + anhMon(d.anh) +
       '<div class="t"><b>' + h(d.ten || d.ma) + '</b><i>' + phu + '</i>' +
+      (d.can != null ? '<i>Bếp còn thiếu ' + vxSo(d.can) + ' ' + h(d.dvt || '') + '</i>' : '') +
       (qua ? '<i class="r">Vượt ' + (d.ton != null && opt.khoaTon ? 'tồn' : 'số còn trả được') + ' ' + vxSo(toiDa) + '</i>' : '') +
       '</div>' +
       '<div class="xktsl"><button type="button" data-xkm="' + i + '">−</button>' +

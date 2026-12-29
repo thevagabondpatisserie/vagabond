@@ -1,4 +1,4 @@
-"""v1190 ca TÍCH HỢP: một lần chuyển ghi hai mã bill thì không bill nào tự chốt; một mã, đủ tiền thì vẫn tự chốt.
+"""v1197 ca TÍCH HỢP: một lần chuyển ghi hai mã bill thì không bill nào tự chốt; một mã, đủ tiền thì vẫn tự chốt.
 
 Bill, sao kê, tài khoản ngân hàng đều của riêng ca và lùi lại; không gửi tin thật."""
 
@@ -28,7 +28,7 @@ def _xem(ten):
 	return frappe.db.get_value(T.SI, ten, ["docstatus", "vgb_tam_tinh", "vgb_pt_thanh_toan", "vgb_ma_tham_chieu", "modified"])
 
 
-@ca("v1190 thật: tiền một bill mà ghi hai mã thì cả hai bill còn tạm tính, không đổi gì; bill một mã đủ tiền vẫn tự chốt; không bút toán")
+@ca("v1197 thật: tiền một bill mà ghi hai mã thì cả hai bill còn tạm tính, không đổi gì; bill một mã đủ tiền vẫn tự chốt; không bút toán")
 def _hai_ma():
 	ba, (a, ma_a), (b, ma_b), (c, ma_c) = tai_khoan(), _bill(), _bill(), _bill()
 	tong = frappe.db.get_value(T.SI, a, "grand_total")
@@ -50,7 +50,7 @@ def _hai_ma():
 	dung("không bút toán", not frappe.db.count("GL Entry", {"voucher_no": ["in", [a, b, c]]}))
 
 
-@ca("v1190 thật: tiền hai bill chuyển một lần thì màn QR, danh sách hoá đơn, Đối soát chuyển khoản, Chốt ca, khối tiền thừa đều không báo đủ, chỉ báo ghi hai mã; bill một mã vẫn báo đủ")
+@ca("v1197 thật: tiền hai bill chuyển một lần thì màn QR, danh sách hoá đơn, Đối soát chuyển khoản, Chốt ca, khối tiền thừa đều không báo đủ, chỉ báo ghi hai mã; bill một mã vẫn báo đủ")
 def _man_bao_du():
 	from vagabond import ban_hang as bh, doi_soat_ck as ds
 

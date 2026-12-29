@@ -142,7 +142,7 @@ def ghi_nhieu_ma(mo_ta):
 
 
 def danh_dau_nhieu_ma(theo_ma, bo_qua, dong):
-	"""v1190: ghi thêm vào từng mã phần tiền RÕ, tại chỗ. THUẦN.
+	"""v1197: ghi thêm vào từng mã phần tiền RÕ, tại chỗ. THUẦN.
 
 	cong_tien chỉ nhận ra mã thứ hai khi mã đó cũng đang được hỏi. Hỏi một mã thì dòng
 	"MÃ-A MÃ-B" được cộng trọn cho A. `nhan`, `gd` giữ nguyên cho cửa ghi sổ; chỗ BÁO đã đủ

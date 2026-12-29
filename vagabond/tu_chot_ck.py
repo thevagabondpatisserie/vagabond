@@ -25,7 +25,7 @@ KHÔNG tự chốt khi (dừng, để thu ngân xử lý như cũ):
   - bill đã chia nhiều dòng thanh toán (thu ngân đang tự chia);
   - tiền chưa đủ, hoặc dòng sao kê đã thuộc chứng từ khác;
   - một lần chuyển ghi hai mã (hai bill, hay một bill và một đơn đặt trước): không
-    biết tiền chia cho bên nào, nên chỉ tính các lần chuyển ghi một mã (v1190);
+    biết tiền chia cho bên nào, nên chỉ tính các lần chuyển ghi một mã (v1197);
   - tiền về hai ngân hàng khác nhau cho một bill (không đoán phương thức);
   - ưu đãi khách chọn đổi số giảm lúc tính lại (uu_dai_ban.truoc_chot dừng
     chốt để báo khách số mới).

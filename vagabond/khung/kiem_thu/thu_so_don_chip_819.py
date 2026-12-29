@@ -84,7 +84,7 @@ function sddViec(r) { return r.nhom === 'gan' ? NUT : null; }
 var SDD_MAU = { gan: { ic: '📦', nen: '#e0f2fe', chu: '#075985', mau: '#0369a1' }, xu: { ic: '⚠️', nen: '#fee2e2', chu: '#991b1b', mau: '#b42318' } };
 function dsNhanGon(s) { return s; }
 var SDD_YC = [];
-""" + _js("00-nen.js", "anhMon") + _js("12-van-don.js", "vdDauXn", "vdChipXn") + _js("63-don-dat-truoc.js", "sddYcKhoa", "sddYcTen", "sddYcChip", "sddMonChu", "sddTenDiem", "sddGioGon", "sddLien", "sddMa", "sddChipMa", "sddHangMa", "sddConPhut", "sddDauNham", "sddGonDong", "sddGioCot", "sddRieng", "sddThieuDiem", "sddThieuDiaChi", "sddNhanTt", "sddChipTt", "sddNguoiGiao", "sddNut", "sddThe", "sddTrongO", "sddDemO", "sddViecTra", "sddViecPhu", "sddHaiNut", "sddGoiY") + """
+""" + _js("00-nen.js", "anhMon") + _js("12-van-don.js", "vdDauXn", "vdChipXn") + _js("63-don-dat-truoc.js", "sddYcKhoa", "sddYcTen", "sddYcChip", "sddMonChu", "sddTenDiem", "sddGioGon", "sddLien", "sddMa", "sddChipMa", "sddHangMa", "sddMoi", "sddChipMoi", "sddLucDat", "sddXepMoi", "sddNgayNgan", "sddConPhut", "sddDauNham", "sddGonDong", "sddGioCot", "sddRieng", "sddThieuDiem", "sddThieuDiaChi", "sddNhanTt", "sddChipTt", "sddNguoiGiao", "sddNut", "sddThe", "sddTrongO", "sddDemO", "sddViecTra", "sddViecPhu", "sddHaiNut", "sddGoiY") + """
 var kq = { cac_diem: [{ ma: 'TCV', ten: '9TCV' }], nhom: [{ k: 'gan', ten: 'Cần phân công' }, { k: 'xu', ten: 'Cần xử lý' }] };
 var a = sddThe({ khoa: 'chat:1', ma: 'CHT-1', nhan_nguon: 'Chat', gio: '13h - 15h', khach: 'Chị <b>Giả</b>', tt: 'cho_giao', nhom: 'gan', nhan_tt: 'Chờ giao',
   mon: [{ ten: 'Bánh A', sl: 2 }], anh: '/files/banh-a.jpg', loi_chuc: 'Chúc mừng', dia_chi: '1 Đường Giả', diem: 'TCV', thu: 450000 }, kq);
@@ -96,7 +96,7 @@ process.stdout.write(JSON.stringify({ a: a, b: b }));
 	dung("cột giờ màu chờ giao", "background:#e0f2fe" in a and '<b style="font-size:17px">13h</b><span>15h</span>' in a)
 	# So chữ người dùng đọc, không so thẻ bọc (mã đơn, giờ nằm trong thẻ chống ngắt dòng).
 	chu_a, chu_b = (re.sub(r"<[^>]+>", "", x).replace("&nbsp;", " ") for x in (a, b))
-	dung("đủ thông tin", all(x in chu_a for x in ("Bánh A x2", "✍️ Chúc mừng", "📍 1 Đường Giả", "💵 Thu 450.000đ", "Cần phân công")) and re.search(r"data-sddma[^>]*>CHT-1</b><span[^>]*>Chat</span>", a) and 'data-sddviec="gan"' in a)
+	dung("đủ thông tin", all(x in chu_a for x in ("Bánh A x2", "✍️ Chúc mừng", "📍 1 Đường Giả", "💵 Thu 450.000đ", "Cần phân công")) and re.search(r"data-sddma[^>]*>CHT-1</b><span[^>]*>(<span[^>]*>)?Chat</span>", a) and 'data-sddviec="gan"' in a)
 	dung("thoát HTML", "Chị &lt;b&gt;Giả&lt;/b&gt;" in a)
 	dung("cần xử lý tô đỏ, chưa có giờ, tự lấy, chưa rõ điểm", "background:#fee2e2" in b and "Chưa có giờ" in chu_b and "🏬 Tự lấy" in b and "Chưa rõ điểm" in b)
 	dung("đơn cần xử lý nói rõ chuyện gì", "Không giao được" in b and "data-sddviec" not in b)

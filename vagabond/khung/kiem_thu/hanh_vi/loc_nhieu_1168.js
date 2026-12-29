@@ -63,7 +63,7 @@ function man3() {
 }
 
 /* Màn 4: Đơn hàng, đổi Ngày lên đơn kéo theo ngày nhận, bằng sddDatLen thật của 63-don-dat-truoc.js. */
-vm.runInContext("var sdd = { ngay: 'hom_nay', len: '', tu: '', lenCu: 0 };" + ham(fs.readFileSync(BEP + '63-don-dat-truoc.js', 'utf8'), 'sddDatLen'), g);
+vm.runInContext("var sdd = { ngay: 'hom_nay', len: '', tu: '', lenCu: 0 };" + ham(fs.readFileSync(BEP + '63-don-dat-truoc.js', 'utf8'), 'sddDatLen') + ham(fs.readFileSync(BEP + '63-don-dat-truoc.js', 'utf8'), 'sddNgayMac'), g);
 function man4() {
   var s = g.sdd, muc = [{ k: 'hom_nay', ten: 'Hôm nay' }, { k: 'hom_qua', ten: 'Hôm qua' }], dem = { tat_ca: 2, hom_nay: 1, hom_qua: 1 };
   var c = { ma: 'thu4', ho: [{ k: 'ngay', tatCa: 'Mọi ngày tới', chon: s.ngay, dem: dem, ds: muc }, { k: 'len', ten: 'Ngày lên đơn', tatCa: 'Mọi lúc lên đơn', chon: s.len, dem: dem, ds: muc }] };
