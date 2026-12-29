@@ -450,7 +450,7 @@ function htkSheetTim(o) {
 
 /* ==================== 1. Danh sách hội thoại ==================== */
 
-/* v1197 nút chuông tin khách trên đầu Madeleine, cạnh nút cài đặt: đứng ở hàng ô tìm thì ô tìm hẹp tới mức không gõ được. */
+/* v1198 nút chuông tin khách trên đầu Madeleine, cạnh nút cài đặt: đứng ở hàng ô tìm thì ô tìm hẹp tới mức không gõ được. */
 function htkNutChuong(than) {
   var a = than.parentNode && than.parentNode.querySelector('#vgbAct');
   if (!a) return;
@@ -507,7 +507,7 @@ function htkHen(el, ms, fn, con) {
 
 /* v1082 (anh Việt 27/12, tăng tốc tối đa): hỏi máy chủ "có gì mới không" mỗi 3 giây, lời trả chỉ là một mã
    ngắn. Mã đổi thì tải lại ngay mọi khung đang mở, không chờ đủ 15 giây. Hỏi hỏng thì còn nhịp 15 giây. */
-/* v1197: còn bật chuông tin khách thì rời Madeleine hay chuyển sang tab khác vẫn hỏi, thưa hơn (15 giây), chỉ để kêu; các khung không
+/* v1198: còn bật chuông tin khách thì rời Madeleine hay chuyển sang tab khác vẫn hỏi, thưa hơn (15 giây), chỉ để kêu; các khung không
    tải lại. Tính theo giờ thật, không đếm lượt: tab khuất thì trình duyệt giãn setTimeout tới một phút một lượt. */
 var HTK_NHIP = { ds: [], ma: null, hen: 0, luc: 0, nghe: {} };
 function htkNhipChay() {

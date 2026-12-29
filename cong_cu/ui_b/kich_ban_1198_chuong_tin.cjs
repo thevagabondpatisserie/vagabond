@@ -1,6 +1,6 @@
-/* v1197 chuông báo tin khách: nút chuông trên Madeleine, bảng chọn tiếng, và tin mới thì kêu cả khi đã sang màn khác.
+/* v1198 chuông báo tin khách: nút chuông trên Madeleine, bảng chọn tiếng, và tin mới thì kêu cả khi đã sang màn khác.
  * Dữ liệu bịa của kịch bản 729.
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1197_chuong_tin.cjs --che-do bat --khung 390x844,1366x768 --ra /tmp/anh1197
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1198_chuong_tin.cjs --che-do bat --khung 390x844,1366x768 --ra /tmp/anh1198
  */
 'use strict';
 var chat = require('./kich_ban_729_hop_thu.cjs')[0];

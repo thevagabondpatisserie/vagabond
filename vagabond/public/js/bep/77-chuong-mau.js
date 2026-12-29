@@ -121,7 +121,7 @@ function gmbDoiTenChuong() {
 
 /* Nút "Chọn chuông" (dải báo đơn, màn Đơn giao của quầy): bảng riêng chỉ có khối
    chọn tiếng chuông, mở được cả khi không có đơn chờ. */
-/* v1197: cho === 'tin' là mở từ Madeleine, bảng chỉ có khối tin nhắn khách; xong() vẽ lại nút ở nơi gọi. */
+/* v1198: cho === 'tin' là mở từ Madeleine, bảng chỉ có khối tin nhắn khách; xong() vẽ lại nút ở nơi gọi. */
 function gmbMoChonChuong(cho, xong) {
   var cu = document.getElementById('gmbChonChuong');
   if (cu) cu.remove();
@@ -275,7 +275,7 @@ function tienKhoiChonBao() {
     '</div>';
 }
 
-/* ---------- v1197 (anh Việt 29/12/2026: "làm thêm cả tiếng chuông báo cho tin nhắn đến của khách hàng") ----------
+/* ---------- v1198 (anh Việt 29/12/2026: "làm thêm cả tiếng chuông báo cho tin nhắn đến của khách hàng") ----------
    Ngắn dưới 2 giây vì mỗi ngày vài trăm tin, và khác hẳn chuông đơn (dài 5 giây) lẫn âm tiền về (cao, trong).
    Mỗi máy nhớ một kiểu, có Tắt tiếng. Nhịp nghe tin ở 97-hop-thu.js (htkNhipChay). */
 var TIN_KHOA_MAU = 'vgb_tin_mau_bao', TIN_KHOA_LUC = 'vgb_tin_luc_keu', TIN_GIAN = 10000;

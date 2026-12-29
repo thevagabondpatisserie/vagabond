@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1197 chuông báo tin khách (anh Việt 29/12/2026: "làm thêm cả tiếng chuông báo cho tin nhắn đến của khách hàng").
+"""v1198 chuông báo tin khách (anh Việt 29/12/2026: "làm thêm cả tiếng chuông báo cho tin nhắn đến của khách hàng").
 Dữ liệu trong ca là dữ liệu giả."""
 
 import datetime
@@ -37,7 +37,7 @@ def _nghe(nho, ai):
 		return bool(r["k"]), bool(r["kr"])
 
 
-@ca("v1197 khách nhắn vào chat chung: ghi xong mới báo chuông, ai mở được Madeleine cũng nghe")
+@ca("v1198 khách nhắn vào chat chung: ghi xong mới báo chuông, ai mở được Madeleine cũng nghe")
 def _chung():
 	truoc, nho = _chay(None)
 	la("chưa ghi xong thì chưa báo", truoc, {})
@@ -47,7 +47,7 @@ def _chung():
 	dung("tin sau thì mã khác", nho.o != cu)
 
 
-@ca("v1197 Zalo riêng: chỉ chính chủ nghe; người khác và phiên quản trị đăng nhập hộ không nhận gì; hội thoại hỏng tên chủ thì không báo ai")
+@ca("v1198 Zalo riêng: chỉ chính chủ nghe; người khác và phiên quản trị đăng nhập hộ không nhận gì; hội thoại hỏng tên chủ thì không báo ai")
 def _rieng():
 	_t, nho = _chay("chu@vi.du")
 	la("chủ nghe", _nghe(nho, "chu@vi.du"), (False, True))
@@ -56,7 +56,7 @@ def _rieng():
 	la("hỏng tên chủ", _chay("")[1].o, {})
 
 
-@ca("v1197 tin cũ kênh gửi bù quá 10 phút thì không kêu, đúng 10 phút còn kêu; bộ nhớ đệm hỏng không làm hỏng việc nhận tin")
+@ca("v1198 tin cũ kênh gửi bù quá 10 phút thì không kêu, đúng 10 phút còn kêu; bộ nhớ đệm hỏng không làm hỏng việc nhận tin")
 def _cu():
 	p = datetime.timedelta(minutes=1)
 	la("11 phút", _chay(None, NAY - 11 * p)[1].o, {})
@@ -96,7 +96,7 @@ kho.vgb_tin_mau_bao='la';R.mau_la=c.tinMauBao();
 console.log(JSON.stringify(R))})();"""
 
 
-@ca("v1197 app: khách nhắn thì kêu, kể cả ở màn khác hay tab khuất; Sales trả lời không kêu; nhắn dồn kêu một lần; tắt tiếng, mất quyền thì thôi hỏi")
+@ca("v1198 app: khách nhắn thì kêu, kể cả ở màn khác hay tab khuất; Sales trả lời không kêu; nhắn dồn kêu một lần; tắt tiếng, mất quyền thì thôi hỏi")
 def _app():
 	r = subprocess.run(["node", "-e", JS], capture_output=True, text=True, timeout=60)
 	la("số tiếng đã kêu tới từng bước", json.loads(r.stdout or "null") or r.stderr[-400:], {

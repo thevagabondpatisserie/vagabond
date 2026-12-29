@@ -481,7 +481,7 @@ def lay_ten(ht):
 
 # ---------------------------------------------------------------- nhịp của màn
 KHOA_NHIP = "vgb_hop_thu_nhip"
-# v1197 chuông tin khách: mã của tin khách mới nhất, chỉ đổi khi KHÁCH nhắn. Chat riêng có khoá theo chủ, người khác không nghe.
+# v1198 chuông tin khách: mã của tin khách mới nhất, chỉ đổi khi KHÁCH nhắn. Chat riêng có khoá theo chủ, người khác không nghe.
 KHOA_TIN_KHACH = "vgb_hop_thu_tin_khach"
 TIN_MOI_PHUT = 10
 
