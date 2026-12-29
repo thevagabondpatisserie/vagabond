@@ -2135,6 +2135,24 @@ def tra_luot_web(ghi_chu):
 	return len(hang)
 
 
+def tra_luot_hoa_don(si_name):
+	"""v1183: bill còn nháp đổi sang Hàng tặng thì trả lại lượt chương trình, combo và mã đã tiêu cho đúng bill đó.
+	Cùng cách với tra_luot_web: khoá dòng trước, đánh dấu đã trả, không xoá. Gọi lần hai không đổi gì."""
+	hang = frappe.db.sql("select name, ctkm, combo from `tabVagabond CTKM Su Dung` "
+		"where hoa_don=%s and ifnull(da_tra, 0)=0 for update", (si_name,), as_dict=True)
+	for h in hang:
+		dt, ma = ("Vagabond Combo", h.get("combo")) if h.get("combo") else ("Vagabond CTKM", h.get("ctkm"))
+		if ma:
+			frappe.db.sql("update `tab%s` set da_dung=greatest(ifnull(da_dung, 0) - 1, 0) where name=%%s" % dt, (ma,))
+		frappe.db.sql("update `tabVagabond CTKM Su Dung` set da_tra=1 where name=%s", (h["name"],))
+	for v in frappe.db.sql("select name, lo from `tabVagabond Voucher` where hoa_don=%s and trang_thai='Da dung' for update",
+			(si_name,), as_dict=True):
+		frappe.db.sql("update `tabVagabond Voucher` set trang_thai='Chua dung', ngay_dung=NULL, hoa_don=NULL, tien_giam=0 where name=%s", (v["name"],))
+		if v.get("lo"):
+			_dem_lai_lo(v["lo"])
+	return len(hang)
+
+
 def gan_hoa_don_web(ghi_chu, si_name):
 	"""Codex #461 vòng 2: đơn web về tới hoá đơn ghi sổ thì nối lượt dùng
 	chương trình và mã dùng một lần đã giữ cho đơn đó với hoá đơn, để báo cáo

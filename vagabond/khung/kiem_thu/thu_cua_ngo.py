@@ -981,8 +981,8 @@ CUA_NGO = {
 	# v1013: thông tin mua bao bì trên mã, tổng kết mùa.
 	"bao_bi.py": ["xem", "luu", "tong_ket"],
 	# v1023: app đọc lệnh sản xuất qua đây, dòng bao bì lệnh cũ theo kho nhận bánh.
-	"bao_bi_sx.py": ["doc_lenh", "phieu_tu_lenh"],
-	"chuyen_nhanh.py": ["goi_y", "dien_yeu_cau", "dien_hay_chuyen"],
+	"bao_bi_sx.py": ["doc_lenh", "doc_lenh_nhom", "phieu_tu_lenh"],
+	"chuyen_nhanh.py": ["goi_y", "dien_yeu_cau", "dien_hay_chuyen", "mon_may_tinh"],
 	# Kiem ke xoay vong. Bon cua them 03/09/2026 cung dot nam nut hoc tu SAP.
 	# `chan_khi_dang_kiem`, `soat_truoc_khi_chot` va `chup_ton_so` la HOOK,
 	# phai nam NGOAI danh sach: mo ra ngoai la cho phep goi thang tu trinh
@@ -1134,7 +1134,8 @@ CUA_NGO = {
 	"hop_thu_thuan.py": [],
 	# v745 Quản lý đơn hàng đặt trước: danh_sach chỉ đọc, kiểm vai Sales, cửa hàng, kế toán,
 	# giám đốc; luu_diem_giao_web chỉ giám đốc, trưởng Sales, quản trị hệ thống.
-	"so_don.py": ["danh_sach", "luu_diem_giao_web"],
+	# v1186 da_mo: chỉ ghi một dòng View Log "đã mở đơn", kiểm quyền màn, chỉ Sales mới được tính.
+	"so_don.py": ["da_mo", "danh_sach", "luu_diem_giao_web"],
 	# v1168: bộ lọc đã lưu của mọi màn. Chỉ nhân viên (System User); của ai người đó sửa, bộ dùng chung chỉ quản lý.
 	"bo_loc_luu.py": ["ds", "luu", "an"],
 	# v1102: lap (lập hoặc mở lại vận đơn của đơn sỉ), dat_dia_chi (chọn nơi giao từ sổ địa chỉ của

@@ -317,4 +317,66 @@ def _hanh_vi():
 	js = GOI / "khung" / "kiem_thu" / "hanh_vi" / "dem_ngay_vao_so_1085.js"
 	r = subprocess.run(["node", str(js)], capture_output=True, text=True, timeout=60, cwd=str(GOI.parent))
 	la(r.stdout + r.stderr, r.returncode, 0)
-	dung("đủ 7 ca", "PASS 7 ca" in r.stdout)
+	dung("đủ 8 ca", "PASS 8 ca" in r.stdout)
+
+
+@ca("v1185: thủ kho có vai quản lý vẫn không thấy tồn sổ khi đang đếm phiếu Đếm hôm nay; chốt xong thì thấy; phiếu lập tay như cũ")
+def _che_voi_quan_ly():
+	def mo(quan_ly, **k):
+		d = _phieu(**k)
+		d.as_dict = lambda: dict(vars(d), items=[dict(vars(r)) for r in d.items])
+		with um.patch.object(kk, "_duoc_dem", lambda: None), um.patch.object(_fr, "get_doc", lambda *a, **k: d), \
+				um.patch.object(kk, "_la_quan_ly", lambda: quan_ly), um.patch.object(kk, "moc_dem", lambda x: None):
+			r = kk.mo_phieu("KK-1")
+		return r["dem_mu"], r["items"][0]["ton_he_thong"]
+	la("quản lý, đang đếm", mo(True, kho=TONG), (1, None))
+	la("người đếm thường", mo(False, kho=TONG), (1, None))
+	la("huỷ rồi mở lại được nên vẫn che", mo(True, kho=TONG, trang_thai="Đã huỷ"), (1, None))
+	la("chốt xong quản lý thấy", mo(True, kho=TONG, trang_thai="Đã ghi sổ"), (0, 1000))
+	la("phiếu lập tay, quản lý vẫn thấy hai cột", mo(True, vgb_may_chia=0, ghi_chu="Cuối tháng"), (0, 1000))
+
+
+@ca("v1185: phiếu Đếm hôm nay lệch thì chuông app giám đốc đúng lúc chốt, mọi đường ghi sổ; khớp, phiếu lập tay, ghi sổ sau đó thì không báo thêm")
+def _bao_lech():
+	from vagabond import bao_cham_cong, hooks, thong_bao
+
+	def chay(sl, cu="Đang kiểm", moi="Chờ duyệt", **k):
+		gui, sau = [], []
+		p = _phieu(kho=TONG, trang_thai=moi, items=[Phieu(item_code="A", item_name="Bột mẫu", dvt="Gram", da_dem=1, so_luong=9900 if sl != 150 else 10000,
+			ton_he_thong=10000), Phieu(item_code="B", item_name="Khăn mẫu", dvt="Cái", da_dem=1, so_luong=sl, ton_he_thong=150)], **k)
+		p.get_doc_before_save = lambda: _phieu(trang_thai=cu)
+		with um.patch.object(bao_cham_cong, "_giam_doc", lambda: {"gd@vi-du.vn"}), um.patch.object(thong_bao, "gui", lambda *a, **k: gui.append(a)), \
+				um.patch.object(_fr, "db", NS(after_commit=NS(add=sau.append))):
+			kk.bao_lech_khi_chot(p)
+			la("chưa commit thì chưa gửi", gui, [])
+			for f in sau:
+				f()
+		return gui
+	g = chay(120)
+	la("một chuông cho giám đốc", [(x[0], x[1], x[3]) for x in g], [("gd@vi-du.vn", "Đếm lệch 2 món", "/kiem-ke")])
+	dung("món lệch nặng đứng trước: %s" % g, g[0][2].startswith("Kho tổng 307. Khăn mẫu: máy 150, đếm 120, lệch -30 Cái; Bột mẫu"))
+	la("khớp hết thì im", chay(150), [])
+	la("phiếu huỷ mở thẳng sang chốt vẫn báo", len(chay(120, cu="Đã huỷ")), 1)
+	la("ghi sổ sau khi đã chốt không báo lần hai", chay(120, cu="Chờ duyệt", moi="Đã ghi sổ"), [])
+	la("đang đếm thì chưa báo", chay(120, moi="Đang kiểm"), [])
+	la("phiếu lập tay đã có người duyệt", chay(120, vgb_may_chia=0), [])
+	dung("nối vào hook lưu", "vagabond.kiem_ke.bao_lech_khi_chot" in hooks.doc_events["Phieu Kiem Ke"]["on_update"])
+
+
+@ca("v1185: lưu thẳng trạng thái Đã ghi sổ thì bị chặn; chỉ đường ghi sổ thật đặt được; phiếu đã ghi sổ lưu lại bình thường")
+def _chan_tu_dat_da_ghi_so():
+	def luu(cu, co=None):
+		d = _phieu(trang_thai="Đã ghi sổ", name="KK-1")
+		d.get_doc_before_save = lambda: cu
+		with um.patch.object(_fr, "flags", {"vgb_kk_dang_ghi_so": co}):
+			try:
+				kk.giu_dau_may_chia(d)
+				return "qua"
+			except _fr.ValidationError:
+				return "chặn"
+	la("từ Đang kiểm", luu(_phieu()), "chặn")
+	la("từ Chờ duyệt", luu(_phieu(trang_thai="Chờ duyệt")), "chặn")
+	la("phiếu mới", luu(None), "chặn")
+	la("cờ của phiếu khác", luu(_phieu(trang_thai="Chờ duyệt"), "KK-2"), "chặn")
+	la("đường ghi sổ", luu(_phieu(trang_thai="Chờ duyệt"), "KK-1"), "qua")
+	la("đã ghi sổ từ trước", luu(_phieu(trang_thai="Đã ghi sổ")), "qua")

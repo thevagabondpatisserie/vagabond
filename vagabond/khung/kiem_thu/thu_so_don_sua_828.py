@@ -49,10 +49,11 @@ function sddChipTt(r) { return '<span>' + h(r.nhan_tt || '') + '</span>'; }
 function sddNhanNgay(n, hn) { return n === hn ? 'Hôm nay' : 'Ngày ' + n; }
 function sddTenDiem(kq, m) { return m; }
 var SDD_TEN_MAN = { HTK: 'Madeleine', VD: 'Vận đơn' };
+var sdd = { daMo: {}, dangGhi: {}, kq: { hom_nay: '2026-12-16' } };
 """
 
 MAN = ["sddLyDoKhoa", "sddTachHd", "sddNgayThuong", "sddBanSua", "sddKhoi", "sddONhap", "sddChipChon", "sddHangChip", "sddNhanNho",
-	"sddDongXem", "sddGioGon", "sddLien", "sddMa", "sddChipMa", "sddHangMa", "sddDauCt", "sddMonDong", "sddChanCt", "sddRieng", "sddThieuDiem", "sddThieuDiaChi", "sddTrongO", "sddDemO", "sddViecTra", "sddViecPhu", "sddHaiNut", "sddGoiY", "sddXemChi", "sddConXem", "sddXem", "sddFormSua", "sddMoSuaChat", "sddLuuSua",
+	"sddDongXem", "sddGioGon", "sddLien", "sddMa", "sddChipMa", "sddHangMa", "sddMoi", "sddLucDat", "sddNguonCt", "sddDemMoi", "sddChuSapMoi", "sddGhiMo", "sddDauCt", "sddMonDong", "sddChanCt", "sddRieng", "sddThieuDiem", "sddThieuDiaChi", "sddTrongO", "sddDemO", "sddViecTra", "sddViecPhu", "sddHaiNut", "sddGoiY", "sddXemChi", "sddConXem", "sddXem", "sddFormSua", "sddMoSuaChat", "sddLuuSua",
 	"sddCoDoi", "sddRoiForm"]
 
 

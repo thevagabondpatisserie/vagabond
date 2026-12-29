@@ -669,7 +669,7 @@ def lam_chuyen_nvl(c, bay):
 	if da_gui and _chua_bao(khoa):
 		kenh_zalo.bao_hoac_ghi_loi("viec", "kho", "Phiếu chuyển nguyên liệu cho kế hoạch %s" % ten,
 			["Máy đã gửi %d phiếu xin chuyển từ Kho tổng 307 sang kho bếp:" % len(da_gui)] + dong +
-			["Mở Việc cần làm, soạn hàng theo phiếu rồi bấm Soạn hàng."],
+			["Mở Xuất điều chuyển, bấm +, chọn kho bếp nhận: món đã điền sẵn, sửa số theo hàng thực giao rồi ghi sổ."],
 			link=_url("/app/material-request?material_request_type=Material%20Transfer"),
 			khoa=khoa, nguon=ten, ma_tin="kho_chuyen_nvl_may_soan")
 		_da_bao(khoa)

@@ -3,7 +3,7 @@
 Anh Việt chọn 29/12/2026. Lõi ERPNext chỉ có một ô tài khoản chênh lệch cho cả phiếu nên thiếu và thừa đều rơi vào một chỗ.
 Ở đây ô `expense_account` là tài khoản hàng thiếu, ô `vgb_tk_thua` là tài khoản hàng thừa. Chọn theo giá trị trên sổ kho của
 từng dòng, trong chính hàm lõi dùng để dựng bút toán: tính lại giá vốn (repost) cũng ra đúng cách chia này, và một phiếu đếm
-vẫn chỉ có một phiếu điều chỉnh. Phiếu không khai `vgb_tk_thua` (lập tay, lập trước v1191) chạy y như lõi.
+vẫn chỉ có một phiếu điều chỉnh. Phiếu không khai `vgb_tk_thua` (lập tay, lập trước v1198) chạy y như lõi.
 """
 
 SO_THIEU, SO_THUA = "1381", "3381"
