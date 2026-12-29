@@ -4348,6 +4348,7 @@ Từ khoá: chưa in cờ, đã in cờ, thiếu cờ, in lại cờ, đổi l�
 |---|---|
 | Nhãn Đổi lời chúc, in lại cờ | Lời chúc hoặc bánh đã đổi sau khi in. Bỏ lá cờ cũ, in lá mới |
 | Cờ làm tay, làm bằng Tạo cờ nhanh | Mở đơn, bấm [[Đánh dấu đã có cờ]] |
+| Đơn hai lá mà mới in một lá | Đơn vẫn là Chưa in cờ. In nốt lá kia, hoặc không cần thì bấm [[Đánh dấu đã có cờ]] |
 | Bấm in rồi mà không in ra giấy | Mở đơn, bấm [[Đánh dấu chưa in cờ]] |
 | Muốn biết ai in, lúc nào | Mở đơn, xem dòng trên nút in cờ |
 

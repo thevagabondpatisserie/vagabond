@@ -233,7 +233,7 @@ def tach(ghi_chu, banh, mau_banh=()):
 
 def dau_in(co):
 	"""Dấu của chữ trên các lá cờ một đơn, rỗng là đơn không có cờ cần in. Đổi giờ nhận, COD, màu cờ thì dấu giữ nguyên. THUẦN."""
-	ds = [[c["khoa"], c["co"], " ".join(c["chu"].split())] for c in co or [] if c.get("chu")]
+	ds = [[c["khoa"], c["co"], c["so"], " ".join(c["chu"].split())] for c in co or [] if c.get("chu")]
 	return hashlib.sha1(json.dumps(ds, ensure_ascii=False).encode()).hexdigest()[:12] if ds else ""
 
 

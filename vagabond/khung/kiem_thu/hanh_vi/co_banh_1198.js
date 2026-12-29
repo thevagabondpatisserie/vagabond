@@ -202,6 +202,16 @@ assert(/13 đơn chưa lên cờ/.test(bao()) && !/A3|T\d/.test(bao()), 'chỉ m
   assert(/Đã ghi 1 đơn/.test(a.toast.pop()));
   a.dap['co_banh.da_in'] = null; a.g.open = () => null; await a.bam(a.q('#coIn')); assert.equal(ghi(a).length, 1, 'cửa sổ in bị chặn thì không ghi');
 
+  /* In thiếu một lá thì đơn vẫn là chưa in; in nốt lá còn lại mới ghi. Bớt số lá hay xoá chữ cũng là thiếu (Codex #1236). */
+  for (const bot of [async x => { await x.bam(x.q('[data-cobot="0_1"]')); }, async x => { await x.bam(x.q('[data-como="0_1"]')); await x.go('0_1', ''); }]) {
+    a = await co4(); a.dap['co_banh.lay'].don[1].dau = 'd1'; await a.bam(a.q('[data-sddinco]')); await bot(a);
+    await a.bam(a.q('#coIn')); assert.equal(a.in.length, 1); assert.equal(ghi(a).length, 0, 'mới in một trong hai lá'); assert(/1 đơn chưa in đủ cờ/.test(a.toast.pop()));
+    if (a.q('[data-cochu="0_1"]')) await a.go('0_1', 'Mừng thọ'); else await a.bam(a.q('[data-cothem="0_1"]'));
+    await a.bam(a.q('[data-cobot="0_0"]')); await a.bam(a.q('#coIn')); assert.equal(ghi(a).length, 1, 'in nốt lá kia thì đủ');
+  }
+  a = await co4(); a.dap['co_banh.lay'].don[1].co[0].so = 2; await a.bam(a.q('[data-sddinco]')); await a.bam(a.q('[data-cobot="0_0"]')); await a.bam(a.q('#coIn')); assert.equal(ghi(a).length, 0, 'cần hai lá giống nhau, mới in một');
+  await a.bam(a.q('[data-cobot="0_1"]')); await a.bam(a.q('#coIn')); assert.equal(ghi(a).length, 1);
+
   /* Đánh dấu tay trên đơn: hai chiều, gửi dấu của chữ đang thấy. */
   a = await co4(); await a.bam(a.the('A2'));
   assert(/In lúc 8h05 20\/11, Người Bán/.test(a.tl.querySelectorAll('[data-sddcoai]').pop().textContent), a.tl.querySelectorAll('[data-sddcoai]').pop().textContent);

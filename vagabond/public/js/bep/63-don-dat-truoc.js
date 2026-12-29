@@ -2308,11 +2308,19 @@ function coIn() {
 }
 /* Mở trang in là ghi các đơn vừa in, để mọi người thấy đơn nào còn thiếu cờ. Cờ tạo nhanh không thuộc đơn nào. */
 async function coGhiDaIn(la) {
-  var co = {}, don = [];
-  la.forEach(function (x) { if (x.d.vd && !co[x.d.vd]) { co[x.d.vd] = 1; don.push({ vd: x.d.vd, dau: x.d.dau || '' }); } });
-  if (!don.length) return;
+  var co = {}, don = [], thieu = 0;
+  la.forEach(function (x) { x.c.daIn = (x.c.daIn || 0) + 1; });
+  la.forEach(function (x) {
+    if (!x.d.vd || co[x.d.vd]) return;
+    co[x.d.vd] = 1;
+    /* Còn lá chưa in thì đơn vẫn là chưa in; cộng cả các lần in trước trên màn này. Đơn đã in đủ từ trước, in lại một lá hỏng thì thôi. */
+    if (x.d.co.every(function (c) { return (c.daIn || 0) >= (c.can || 0); })) return don.push({ vd: x.d.vd, dau: x.d.dau || '' });
+    if ((cob.dong.filter(function (r) { return r.vdo.name === x.d.vd; })[0] || {}).co_in !== 'roi') thieu++;
+  });
+  var bao = thieu ? thieu + ' đơn chưa in đủ cờ nên vẫn để Chưa in cờ.' : '';
+  if (!don.length) { if (bao) toast(bao + ' Không cần lá còn lại thì mở đơn, bấm Đánh dấu đã có cờ.', 7000); return; }
   try { await api('vagabond.co_banh.da_in', { don: JSON.stringify(don) }); } catch (e) { return toast('Trang in đã mở nhưng chưa ghi được là đã in cờ: ' + errMsg(e), 8000); }
-  toast('Đã ghi ' + don.length + ' đơn đã in cờ. In hỏng thì bấm in lại.', 5000);
+  toast('Đã ghi ' + don.length + ' đơn đã in cờ. ' + (bao || 'In hỏng thì bấm in lại.'), 6000);
 }
 async function coNapPhong() {
   if (!window.FontFace || !document.fonts || document.fonts._vgbCo) return;
@@ -2538,6 +2546,8 @@ async function scrInCo() {
     }
     if (!con() || cob !== giu) return;
     coBang = kq.mau;
+    /* Số lá đơn cần có, để biết đã in đủ chưa. */
+    (kq.don || []).forEach(function (d) { d.co.forEach(function (c) { c.can = String(c.chu || '').trim() ? c.so || 1 : 0; }); });
     /* Đơn không thấy lời chúc (chỉ ghi giờ, thông tin hoá đơn) xuống cuối. */
     var coChuDon = function (d) { return d.co.some(function (c) { return c.chu; }); };
     cob.don = (kq.don || []).filter(coChuDon).concat((kq.don || []).filter(function (d) { return !coChuDon(d); }));

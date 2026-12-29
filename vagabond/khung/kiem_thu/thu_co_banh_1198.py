@@ -190,6 +190,8 @@ def _():
 	goc = d("18h\nMừng bé", EPI)
 	la("đổi giờ nhận, COD", [d("9h - 11h\nMừng bé", EPI), d("COD\nMừng  bé", EPI)], [goc, goc])
 	la("đổi chữ, đổi bánh, đổi cỡ đều khác", len({goc, d("Mừng mẹ", EPI), d("Mừng bé", CHERRY), d("Mừng bé", dict(EPI, ten="Bánh Ổ Epi, size 16cm"))}), 4)
+	w = lambda sl: t.dau_in(t.tach("1. Epi Ø12cm%s | lời chúc: Mừng Mẫu" % sl, [EPI]))  # noqa: E731
+	la("thêm số cờ thì phải in lại", (w("") == w(" x1"), w(" x1") == w(" x2")), (True, False))
 	la("không cần cờ", [d("18h", EPI), d("", EPI), d("Quà tặng", PANE), t.dau_in(None)], [""] * 4)
 	la("trạng thái", [t.tinh_trang_in(*x) for x in (("a", None, None), ("", None, None), ("a", "2026", "a"), ("a", "2026", "b"), ("a", "2026", None), ("", "2026", "a"))],
 		["chua", "", "roi", "doi", "doi", "roi"])
