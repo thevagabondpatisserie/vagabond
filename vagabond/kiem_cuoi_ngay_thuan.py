@@ -19,6 +19,7 @@ O_KHO = "kiem_tay"
 LY_DO = (("hong", "Hỏng, bỏ"), ("tang", "Tặng, mời thử"), ("nham", "Bán nhầm món"), ("chua_ro", "Chưa rõ"))
 # Đơn Pancake hay sổ đơn ERP: 2 đã gửi, 3 đã nhận. Chỉ dùng khi đơn chưa có vận đơn.
 GIAO_HONG = "Không giao được"
+VD_HUY = "Huỷ"
 TT_DA_DI = (2, 3)
 RE_SIZE = re.compile(r"^(.*?)[,\s]*\bsize\b\s*(\d+(?:[.,]\d+)?)\s*cm\b\s*(.*)$", re.IGNORECASE)
 
@@ -83,6 +84,19 @@ def doc_don(v):
 	except (TypeError, ValueError):
 		return []
 	return [x for x in ds if isinstance(x, list) and len(x) == 4] if isinstance(ds, list) else []
+
+
+def chon_van_don(ds):
+	"""{mã đơn: vận đơn dùng để hỏi bánh đi chưa}. ds xếp cũ trước mới sau. Vận đơn còn hiệu lực thắng vận đơn huỷ.
+	Vận đơn huỷ chỉ được xét khi bánh đã đi (có roi_bep_luc): huỷ trên máy không làm bánh tự về tủ."""
+	ra = {}
+	for v in ds or []:
+		ma, huy = str(v.get("pancake_id")), v.get("trang_thai") == VD_HUY
+		cu = ra.get(ma)
+		if huy and (not v.get("roi_bep_luc") or (cu and cu.get("trang_thai") != VD_HUY)):
+			continue
+		ra[ma] = v
+	return ra
 
 
 def da_roi_tu(vd, tt_don, dang_giao):

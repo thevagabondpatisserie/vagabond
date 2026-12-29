@@ -67,6 +67,11 @@ def _tu():
 	for tt, ten in ((hong, "giao hỏng"), ("Đã giao", "sau đó giao được")):
 		x = _dong(sx=5, da_dat=1, chua_roi=T.chua_roi(v5, {"6": {"trang_thai": tt, "roi_bep_luc": "2026-12-29 10:00:00"}}, dang_giao).get("BA1", 0), da_dem=1, dem_sx=4, dem_roi=1)
 		la(ten + ": làm 5, đi 1, đếm 4 là khớp và mai còn 4", (T.lech_sales(x), [y[1] for y in kiem_banh.chuyen_ton(x, "2026-12-29", 1)]), (0, [0, 0, 4]))
+	roi, v = "2026-12-29 10:00:00", lambda tt, r=None: {"pancake_id": 7, "trang_thai": tt, "roi_bep_luc": r}
+	for ten, ds, mong in (("huỷ vận đơn sau khi bánh đi", [v("Huỷ", roi)], {}), ("huỷ vận đơn trước khi đi", [v("Huỷ")], {"BA1": 1}),
+			("huỷ rồi lập vận đơn mới chưa đi", [v("Huỷ", roi), v("Chờ giao")], {"BA1": 1}), ("vận đơn mới đã đi, sau đó mới sửa vận đơn huỷ", [v("Đang giao", roi), v("Huỷ", roi)], {}),
+			("vận đơn huỷ sửa sau vận đơn chờ", [v("Chờ giao"), v("Huỷ", roi)], {"BA1": 1}), ("trả về chờ giao sau khi đã đi", [v("Chờ giao", roi)], {}), ("không vận đơn", [], {"BA1": 1})):
+		la(ten, T.chua_roi([["7", "BA1", 1, 1]], T.chon_van_don(ds), dang_giao), mong)
 	d = _dong(da_dat=5, phat_sinh=1, chua_roi=4, giu_cho=2, cho_chot=1, huy=1)
 	la("đã rời tủ", T.da_di(d), 3)
 	la("không quá số đơn đã trừ", T.con_giu(_dong(da_dat=2, chua_roi=9)), 2)

@@ -458,9 +458,9 @@ def _goi_y(diem, doc, d, ngay):
 			cu = [x for x in _don_van_don(add_days(ngay, -3), add_days(ngay, -1), ma, ("Chờ giao", "Đang giao", "Chờ khách lấy", T.GIAO_HONG)) if not x["roi"] or x["tt"] == T.GIAO_HONG]
 			if cu:
 				ra.append(_y_don("Đơn của ngày trước còn chưa giao, bánh có thể vẫn trong tủ", cu))
-			ve = [x for x in _don_van_don(ngay, ngay, ma, (T.GIAO_HONG,)) if x["roi"]]
+			ve = [x for x in _don_van_don(ngay, ngay, ma, (T.GIAO_HONG, T.VD_HUY)) if x["roi"]]
 			if ve:
-				ra.append(_y_don("Đơn hôm nay không giao được. Bánh đã mang về tủ thì món này dư là đúng", ve))
+				ra.append(_y_don("Đơn hôm nay không giao được, hoặc huỷ vận đơn sau khi bánh đã đi. Bánh đã mang về tủ thì món này dư là đúng", ve))
 	elif lech < 0 and sales:
 		con = [x for x in _don_van_don(ngay, ngay, ma, ("Chờ giao", "Đang giao", "Chờ khách lấy")) if not x["roi"]]
 		if con:

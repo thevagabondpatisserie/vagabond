@@ -204,14 +204,13 @@ def dat_chua_roi(doc):
 
 	try:
 		don = kiem_cuoi_ngay_thuan.doc_don(getattr(doc, "don_trong_ngay", None))
-		vd = {}
+		vd = []
 		ma = sorted({x[0] for x in don if x[0]})
 		for i in range(0, len(ma), 200):
-			for v in frappe.get_all("Van Don", filters={"pancake_id": ["in", ma[i:i + 200]], "trang_thai": ["!=", "Huỷ"]},
+			vd += frappe.get_all("Van Don", filters={"pancake_id": ["in", ma[i:i + 200]]},
 					fields=["pancake_id", "trang_thai", "roi_bep_luc", "kenh", "tracking_url"], order_by="modified asc",
-					limit_page_length=0, ignore_permissions=True):
-				vd[str(v.pancake_id)] = v
-		con = kiem_cuoi_ngay_thuan.chua_roi(don, vd, dang_giao)
+					limit_page_length=0, ignore_permissions=True)
+		con = kiem_cuoi_ngay_thuan.chua_roi(don, kiem_cuoi_ngay_thuan.chon_van_don(vd), dang_giao)
 	except Exception:
 		frappe.log_error(title="Kiểm bánh: chưa đọc được đơn còn trong tủ", message=frappe.get_traceback())
 		return
