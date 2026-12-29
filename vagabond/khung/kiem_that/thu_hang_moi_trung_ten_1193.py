@@ -99,7 +99,8 @@ def _hang_moi():
 	hoa_don()
 	la("huỷ, lập lại không sinh thêm", frappe.db.get_value(dd.LOAI, ax, dd.O), _chu(A))
 	lc = th.lua_chon([w.f])[w.f]
-	la("có tên thật rồi thì thôi hiện hàng chưa có hoá đơn", ([x for x in lc if x.get("moi")], [x["dd"] for x in lc if x["ten"] == ten]), ([], [_chu(A)]))
+	la("có tên thật rồi thì thôi hiện hàng chưa có hoá đơn", ([x for x in lc if x.get("moi")], [x["ten"] for x in lc if x["ten"] == ten]), ([], [ten]))
+	la("đơn sau chọn tên thật thì tự có ba ô", dd.luu(w.f, w.ncc, ten, "")["dd"], _chu(A))
 
 
 @ca("v1193 thật CỔNG CHẶN: hai nhãn hiệu cùng tên, cùng giá từ hai phiếu xin ra đúng hai dòng, phần từng phiếu không đổi")
