@@ -17,6 +17,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 Mới: Giám đốc nối hộp thư theo tên miền của tiệm ngay ở màn Hôm nay của giám đốc: mỗi sáng hệ thống đọc thư mới, cả Spam, tóm tắt thư cần xử lý; có ô tìm trong cả hộp thư. | Thư của giám đốc: tóm tắt mỗi sáng, tìm thư
 Mới: Chỉ chủ hộp thư thấy phần này. Hệ thống chỉ đọc, không gửi, không xoá, không lưu thư. | Thư của giám đốc: tóm tắt mỗi sáng, tìm thư
 
+## v1210
+- Quà tặng kèm đơn trên hoá đơn và sổ kho
+Sửa: Đơn Pancake được tặng khăn: vận đơn có đủ số khăn, hoá đơn không trừ kho hai lần khi Sales đã tự thêm khăn vào đơn. | Quà tặng kèm đơn trên hoá đơn và sổ kho#
+
 ## v1209
 - Link trang đặt bánh không còn chữ banh#
 Sửa: Địa chỉ web đặt bánh bỏ hẳn /banh và /banh#. Link cũ, mã QR bàn cũ vẫn mở đúng chỗ và tự thành link gọn. | Link trang đặt bánh không còn chữ banh#
