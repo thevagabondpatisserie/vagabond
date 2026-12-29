@@ -27,6 +27,7 @@ from vagabond.cong_no import (
 	_tien_vn,
 )
 from vagabond.qr_chuyen_khoan import anh_qr as _qr_data_uri
+from vagabond import che_lien_he
 from vagabond import thue_ban_ra
 
 from vagabond.bo_loc_luu import dieu_kien, khop_loc, tri
@@ -2090,6 +2091,9 @@ def _html(name=None, d=None, cong_ty=None, chi_doc=False):
 	"""
 	if d is None:
 		d = _doc_chi_tiet(name, cong_ty=cong_ty, chi_doc=True) if chi_doc else _doc_chi_tiet(name)
+	if chi_doc:
+		# Phụ lục hợp đồng đưa thẳng cục dữ liệu vào đây, không qua _doc_chi_tiet.
+		che_lien_he.che(d)
 	c = _cd_doc() if chi_doc else _cd()
 	sng = bool(d.get("song_ngu"))
 	ra = []
@@ -3220,6 +3224,7 @@ def _cd_doc():
 
 
 def _che_hdg(d, name):
+	che_lien_he.che(d)
 	for i, r in enumerate(d.get("dong") or []):
 		if r.get("hinh"):
 			r["hinh"] = _url_anh_hdg(name, "bao_gia", i)

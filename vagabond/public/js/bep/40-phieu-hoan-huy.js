@@ -179,7 +179,7 @@ async function scrPhieuHoanHuy() {
         [ten_diem[r.diem_ban] || 'Chưa rõ điểm bán', '#f8fafc', '#e2e8f0', '#475467'],
         /* Nhan noi dung so tep, khong tu xung la uy nhiem chi: may chu
            khong biet tep nao la uy nhiem chi (anh Viet 31/08/2026). */
-        r.co_unc ? [(r.unc || []).length + ' chứng từ chi', '#ecfdf3', '#a6f4c5', '#05603a'] : null,
+        r.co_unc ? [(r.chi_doc ? r.so_unc : (r.unc || []).length) + ' chứng từ chi', '#ecfdf3', '#a6f4c5', '#05603a'] : null,
         (r.bang_chung || []).length ? [(r.bang_chung || []).length + ' ảnh bằng chứng',
           '#eff8ff', '#b2ddff', '#175cd3'] : null,
       ]) + (mo ? phChiTiet(r) : '') + '</div>' +
@@ -361,7 +361,8 @@ function phChiTiet(r) {
   s += phDong('Đối soát lúc', r.ngay_doi_soat);
   s += phDong('Người lập', r.nguoi_duyet);
   if (r.ly_do_tu_choi) s += phDong('Từ chối vì', r.ly_do_tu_choi);
-  s += phLuoiTep('Chứng từ kế toán đính trên phiếu chi', r.unc,
+  if (r.chi_doc && r.co_unc) s += phDong('Chứng từ chi', 'Đã có. Đang ẩn vì có số tài khoản của khách.');
+  else s += phLuoiTep('Chứng từ kế toán đính trên phiếu chi', r.unc,
     'Kế toán chưa đính chứng từ chi nào. Có uỷ nhiệm chi rồi thì nó hiện ở đây, ' +
     'bấm vào là tải về gửi khách được.', r.name);
   s += phLuoiTep('Ảnh bằng chứng người lập đính', r.bang_chung, '', r.name);

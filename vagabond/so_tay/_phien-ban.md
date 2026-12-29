@@ -20,7 +20,11 @@ Mới: Bảng quyền theo bộ phận quản được thêm 19 mục Kho, Sản
 
 ## v1212
 - Quyền theo bộ phận: soạn đề xuất và xem trước
-Mới: Bảng quyền theo bộ phận quản được thêm 25 mục Bán hàng, Giao hàng. Người được thêm mục chỉ xem, số điện thoại khách được ẩn. Quyền chỉ đổi từ lần Giám đốc bấm Áp dụng kế tiếp. | Quyền theo bộ phận: soạn đề xuất và xem trước
+Mới: Bảng quyền quản thêm 25 mục Bán hàng, Giao hàng. Người được thêm chỉ xem, liên hệ khách và hợp đồng đã ký được ẩn. Quyền đổi từ lần Giám đốc bấm Áp dụng kế tiếp. | Quyền theo bộ phận: soạn đề xuất và xem trước
+
+## v1210
+- Quà tặng kèm đơn trên hoá đơn và sổ kho
+Sửa: Đơn Pancake được tặng khăn: vận đơn có đủ số khăn, hoá đơn không trừ kho hai lần khi Sales đã tự thêm khăn vào đơn. | Quà tặng kèm đơn trên hoá đơn và sổ kho#
 
 ## v1209
 - Link trang đặt bánh không còn chữ banh#

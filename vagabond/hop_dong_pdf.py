@@ -35,6 +35,7 @@ import unicodedata
 import frappe
 from frappe.utils import cint, flt, getdate, nowdate
 
+from vagabond import che_lien_he
 from vagabond.cong_no import _chu_so_tien, _tien_vn
 
 DT = "Hop Dong Ban Hang"
@@ -341,10 +342,10 @@ def _doc_chi_tiet(name, cong_ty=None, chi_doc=False):
 	d["ben_b"] = _ben_b()
 	if chi_doc:
 		d["ben_b"]["ngan_hang"] = ""
-		from vagabond.hop_dong import _url_tep_hdg
+		che_lien_he.che(d)
 		for f in ("phu_luc_scan", "tep_hop_dong_chot"):
 			if d.get(f):
-				d[f] = _url_tep_hdg(name, f)
+				d[f] = che_lien_he.AN_TEP
 	d["so_goi_y"] = so_hop_dong(d.get("ngay_ky") or nowdate(), d.get("ten_khach") or "")
 	dot1, dot2 = chia_hai_dot(d.get("gia_tri"), d.get("dat_coc_pt"))
 	d["tien_dot1"] = dot1
@@ -1159,11 +1160,8 @@ def _khoi_phu_luc(name, so_hd, cong_ty=None, chi_doc=False):
 
 	if tep:
 		if chi_doc:
-			import mimetypes
-			from vagabond.banh_si import _file_tep_quan_he
-			f = _file_tep_quan_he(DT, name, tep)
-			kieu = mimetypes.guess_type(f.file_name)[0] or "application/octet-stream"
-			b64 = base64.b64encode(f.get_content()).decode()
+			# Bản khách đã ký có số điện thoại, địa chỉ: chỉ ghi nơi lưu, không nhúng ảnh.
+			kieu, b64 = "", ""
 		else:
 			kieu, b64 = _doc_anh_data(tep)
 		ghi = (

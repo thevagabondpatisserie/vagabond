@@ -956,7 +956,8 @@ def _doc_tai_tep(ho_so=None, tep=None, co="lon", cong_ty=None, chi_doc=False):
 		frappe.throw("Chưa biết cần tải tệp nào.")
 
 	cho_phep = [{"attached_to_doctype": HT_DT, "attached_to_name": ho_so}]
-	ma_pc = frappe.db.get_value(HT_DT, ho_so, "phieu_chi")
+	# Chứng từ trên phiếu chi in số tài khoản của khách: người chỉ xem không mở được.
+	ma_pc = frappe.db.get_value(HT_DT, ho_so, "phieu_chi") if not chi_doc else None
 	if ma_pc:
 		cho_phep.append({"attached_to_doctype": HT_PE, "attached_to_name": ma_pc})
 
@@ -1020,7 +1021,7 @@ def _doc_ds_phieu(diem="", loai="", trang_thai="", tim="", so_dong=200, cong_ty=
 	# v583: tìm theo từng từ, bỏ dấu, bỏ dấu câu, một nguồn ở tim_kiem.py.
 	from vagabond import tim_kiem
 
-	loc = tim_kiem.them_loc(loc, HT, tim, [k for k in TRUONG_TIM_PHIEU if k not in ("so_tk", "ten_tk")] if chi_doc else TRUONG_TIM_PHIEU)
+	loc = tim_kiem.them_loc(loc, HT, tim, [k for k in TRUONG_TIM_PHIEU if k not in ("so_tk", "ten_tk", "sdt", "ma_gd")] if chi_doc else TRUONG_TIM_PHIEU)
 
 	truong = ["name", "loai_hoan", "hoa_don", "ma_don_pancake", "diem_ban",
 		"so_tien",
@@ -1114,9 +1115,9 @@ def _doc_ds_phieu(diem="", loai="", trang_thai="", tim="", so_dong=200, cong_ty=
 	if chi_doc:
 		for d in dong:
 			_che_doc(d)
-			for cot in ("unc", "bang_chung"):
-				for tep in d.get(cot) or []:
-					tep["url"] = ""  # Màn lấy ruột qua tai_tep, không dùng URL riêng.
+			d["chi_doc"], d["so_unc"], d["unc"] = 1, len(d.get("unc") or []), []
+			for tep in d.get("bang_chung") or []:
+				tep["url"] = ""  # Màn lấy ruột qua tai_tep, không dùng URL riêng.
 	dm = str(diem or "").strip().upper()
 	lo = str(loai or "").strip()
 	hop = lambda r: khop_loc(dm, r["diem_ban"]) and khop_loc(lo, r["loai"])

@@ -50,5 +50,14 @@ const {run,g,tl}=require('./phan_quyen_a_1113.cjs');
  await open('DGQ','scrDonGiaoQuay()');assert(tl.querySelector('[data-dq]'));for(const k of ['xn','tc','xe','xong','bill'])assert(!tl.querySelector('[data-dq'+k+']'),k);
  await open('KBM','scrMuaVuDs()');assert(!tl.getElementById('mvMoi'));run('MV.mua="MUA-THU"');await open('KBM','scrMuaVu()');assert(!tl.getElementById('mvSoat'));assert(!tl.getElementById('mvThem'));assert(!tl.getElementById('mvDuBan'));assert(!calls.some(x=>x[0].endsWith('.xin_dong_bo')));
  for(const tab of ['sp','sl','lich','dot','dr','dm']){run('MV.xem='+JSON.stringify(tab)+';mvVe();');for(const attr of ['mvsx','mvnhain','mvgo','mvdotve','mvdotxoa','mvdrxoa','mvdmxoa','cbweb','cbton','cbsua'])assert(!tl.querySelector('[data-'+attr+']'),tab+': '+attr);}
+
+ // Codex #1228: địa chỉ, số điện thoại đã che thì không có nút chỉ đường, link gọi; vai cũ vẫn có.
+ vd.dia_chi='Đang ẩn. Chỉ Bán hàng và Kế toán xem được.';await open('VD','scrVanDon()');assert(!tl.querySelector('[data-di]'));
+ const goi=()=>[...tl.querySelectorAll('a')].filter(x=>/^tel:/.test(x.getAttribute('href')||''));
+ Object.assign(vd,{nguoi_nhan:'Người nhận thử',sdt_nhan:vd.dia_chi});await open('VD','scrVdView("VD-THU","VD")');assert(!tl.querySelector('[data-va="chiduong"]'));assert(!goi().length);
+ await open('KSK','scrKhachSuKienCt()');assert(!goi().length);
+ assert(run('qvGoi("0900000009","LINK")')==='LINK');
+ assert(run('vdNutDong({dia_chi:"9 Đường Thử",trang_thai:"Chờ giao"},false)').includes('data-di='));
+ await open('DGQ','scrDonGiaoQuay()');assert(!goi().length);
  console.log('B2b2.2: tám ô trên app thật, cửa riêng KH/QR và nút ghi theo vai cũ đạt');
 })().catch(e=>{console.error(e);process.exit(1);});

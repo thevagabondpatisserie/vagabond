@@ -446,6 +446,8 @@ def soan_tin_tx_huy(ten, ten_diem, r, snap, tu_may, link):
 
 import frappe  # noqa: E402
 
+from vagabond import che_lien_he  # noqa: E402
+
 try:
 	from frappe.rate_limiter import rate_limit  # noqa: E402
 except ImportError:  # Frappe giả của bộ kiểm tầng khung
@@ -906,7 +908,9 @@ def _doc_danh_sach(diem=None, ngay=None, cong_ty=None):
 		key=lambda x: (-1 if x.get("tx_huy") else thu_tu.get(x["tt"], 9), x["luc"]))
 	if cong_ty is not None:
 		for x in the:
-			x.update(chi_doc=1, sdt="Đang ẩn. Chỉ Bán hàng và Kế toán xem được.", xhd=None)
+			x.update(chi_doc=1, sdt=che_lien_he.AN, xhd=None)
+			# Link theo dõi tài xế mở ra địa chỉ giao và số người nhận.
+			che_lien_he.che(x, bo=("gsm_link",))
 	return {"ds": the, "diem": d["ma"], "ten_diem": d.get("ten_ngan") or d["ten"], "hen": list(PHUT_HEN), "ngay": so_ngay,
 		"ly_do": list(LY_DO_TU_CHOI), "cac_diem": [{"ma": x["ma"], "ten": x.get("ten_ngan") or x["ten"]} for x in cac]}
 

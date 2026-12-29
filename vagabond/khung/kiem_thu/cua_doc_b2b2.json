@@ -5175,11 +5175,6 @@
       "loai": "ghi",
       "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."
     },
-    "vagabond.hop_dong.tai_tep": {
-      "loai": "cua",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc cố định ở máy chủ; thu trước dữ liệu, thêm ô chỉ vào lõi đọc có phạm vi hoặc vẫn cần vai thao tác cũ."
-    },
     "vagabond.hop_dong_dieu_chinh.chot_dieu_chinh": {
       "loai": "ghi",
       "ly_do": "Thao tác tạo, sửa, gửi hoặc đối soát giữ nguyên phép kiểm vai cũ; thêm ô không mở quyền này."

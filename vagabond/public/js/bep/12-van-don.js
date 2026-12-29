@@ -688,7 +688,7 @@ async function scrVdView(name, cua) {
             (d.bao_quan === 'Đông' ? '🧊 Hàng đông' : '❄️ Hàng mát') +
             (d.phut_ngoai_lanh ? ' · tối đa ' + d.phut_ngoai_lanh + ' phút ngoài lạnh' : '') + '</div>' : '') +
         (d.so_kien ? '<div style="margin-top:3px">📦 ' + d.so_kien + ' kiện</div>' : '') +
-        (d.nguoi_giao ? '<div style="margin-top:3px">Người giao: <b>' + h(d.nguoi_giao) + '</b>' + (d.sdt_giao ? ' · <a href="tel:' + h(d.sdt_giao) + '">' + h(d.sdt_giao) + '</a>' : '') + '</div>' : '') +
+        (d.nguoi_giao ? '<div style="margin-top:3px">Người giao: <b>' + h(d.nguoi_giao) + '</b>' + (d.sdt_giao ? ' · ' + qvGoi(d.sdt_giao, '<a href="tel:' + h(d.sdt_giao) + '">' + h(d.sdt_giao) + '</a>') : '') + '</div>' : '') +
         '</div>'
       : '<div style="font-size:13px">' + h(d.dia_chi || '(chưa có địa chỉ)') + '</div>') +
     '<div style="color:#6b7280;font-size:13px">' + h(d.kenh) + (d.gio_giao ? ' · khung ' + h(d.gio_giao) : '') + (d.shipper ? ' · ' + h(vdTen(d.shipper)) : '') + (d.chuyen ? ' · 🧺' + h(d.chuyen) : '') + '</div>' +
@@ -1358,7 +1358,7 @@ function vdKhoiNhan(d) {
   var khac = (d.nguoi_nhan || '') && ((d.nguoi_nhan || '') !== (d.khach || '') || (d.sdt_nhan || '') !== (d.sdt || ''));
   if (khac) {
     s += '<div style="font-size:13px;margin-top:2px">Người nhận: <b>' + h(d.nguoi_nhan) + '</b>'
-      + (d.sdt_nhan ? ' · <a href="tel:' + h(d.sdt_nhan) + '">' + h(d.sdt_nhan) + '</a>' : '') + '</div>';
+      + (d.sdt_nhan ? ' · ' + qvGoi(d.sdt_nhan, '<a href="tel:' + h(d.sdt_nhan) + '">' + h(d.sdt_nhan) + '</a>') : '') + '</div>';
   }
   var t = [];
   if (d.goi_truoc) t.push(vdThe('#b45309', '📞 Gọi trước khi giao'));
@@ -1369,7 +1369,7 @@ function vdKhoiNhan(d) {
 }
 function vdNutPhanCong(d) {
   var b = [];
-  if (d.dia_chi || (d.lat && d.lng)) b.push('<button class="btn gh" data-va="chiduong" style="flex:1">' + vdAnhMap(20) + ' Chỉ đường</button>');
+  if (!d.chi_doc && (d.dia_chi || (d.lat && d.lng))) b.push('<button class="btn gh" data-va="chiduong" style="flex:1">' + vdAnhMap(20) + ' Chỉ đường</button>');
   if (isSales() && d.trang_thai !== 'Đã giao' && d.trang_thai !== 'Huỷ') {
     var ten = vdTen(d.shipper);
     b.push(d.diem_pickup
@@ -1551,7 +1551,7 @@ function vdMoDuong(dich) {
 function vdNutDong(r, chon) {
   if (chon) return '';
   var b = [];
-  if (r.dia_chi || (r.lat && r.lng)) b.push('<button class="btn gh" data-di="' + vdDich(r) + '" style="width:auto;padding:3px 10px;line-height:0">' + vdAnhMap(24) + '</button>');
+  if (!r.chi_doc && (r.dia_chi || (r.lat && r.lng))) b.push('<button class="btn gh" data-di="' + vdDich(r) + '" style="width:auto;padding:3px 10px;line-height:0">' + vdAnhMap(24) + '</button>');
   if (isSales() && r.trang_thai !== 'Đã giao' && r.trang_thai !== 'Huỷ') {
     b.push('<button class="btn gh" data-pc="1" style="width:auto;padding:4px 10px;font-size:12px">🛵 ' + (r.shipper ? h(vdTen(r.shipper)) : 'Phân công giao hàng') + '</button>');
   }

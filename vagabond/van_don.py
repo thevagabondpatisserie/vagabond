@@ -20,6 +20,7 @@ import re
 import frappe
 from frappe.utils import add_days, cint, flt, get_datetime, now_datetime, nowdate
 
+from vagabond import che_lien_he
 from vagabond import chong_nham
 from vagabond import gia_pancake
 from vagabond import hoi_truoc_giao_thuan
@@ -432,6 +433,10 @@ def _mon_tu_pancake(o):
 			"tang": 1 if it.get("is_bonus_product") else 0,
 			"ghi_chu": (it.get("note_product") or "").strip(),
 		})
+	if ra:
+		from vagabond import qua_tang_don
+
+		ra += qua_tang_don.mon_van_don(o)
 	return ra
 
 
@@ -3722,7 +3727,7 @@ def _kiem_pham_vi_vd(name, cong_ty):
 
 
 def _tep_vd_doc(d):
-	"""Bản cho người chỉ được thêm ô VD: ẩn số điện thoại, ảnh đi qua cửa của ô."""
+	"""Bản cho người chỉ được thêm ô VD: ẩn số điện thoại, địa chỉ, ghi chú; ảnh đi qua cửa của ô."""
 	from urllib.parse import urlencode
 	# Dòng xác nhận trước khi giao mang số người đặt, người nhận hộ và lời khách: chỉ giữ dấu trạng thái.
 	if "xn" in d or any(o in d for o in hoi_truoc_giao_thuan.O_DOC):
@@ -3733,6 +3738,9 @@ def _tep_vd_doc(d):
 	for field in ("sdt", "sdt_nhan", "sdt_giao"):
 		if field in d:
 			d[field] = ""
+	# Toạ độ và link theo dõi của hãng cũng dẫn tới địa chỉ, số điện thoại của khách.
+	che_lien_he.che(d, bo=("lat", "lng", "tracking_url"))
+	d["chi_doc"] = 1
 	for field in ("anh_giao", "anh_kiem_hop", "chu_ky"):
 		if d.get(field):
 			d[field] = "/api/method/vagabond.van_don.tai_tep_vd?" + urlencode({"name": d["name"], "truong": field})
