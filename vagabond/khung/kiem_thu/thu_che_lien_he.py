@@ -188,3 +188,34 @@ def _don_doi_ngay():
 			got = xem(tu, den, chi_doc)
 			assert got == mong, (tu, "chỉ xem" if chi_doc else "có vai", got, mong)
 
+
+
+@ca("Đơn hàng người chỉ xem: tiền, trạng thái, trễ, điểm của MỌI đơn mẫu y như người có vai, không lộ phiếu đặt")
+def _don_cung_so():
+	from vagabond import thu_ho_quay, van_don
+	from vagabond.khung.kiem_thu import thu_so_don_745 as cu
+	# So nguyên dòng chứ không so từng nguồn: bước nào chỉ chạy cho người có vai mà đổi số thì đỏ ở đây.
+	CHUNG = ("ma", "nguon", "ngay", "gio", "diem", "tien", "thu", "tt", "nhan_tt", "nhom", "tre", "o", "tu_lay", "khach", "dat")
+
+	def xem(chi_doc):
+		bang, tien = cu._bang_cht()
+		trong = lambda **k: {"rows": []}  # noqa: E731
+		so_don, _b, va, _pe = cu._vao(bang, cht=cu._cht_gia(tien, []), tkr=trong, si=trong)
+		ten = lambda dt: lambda ct: [r["name"] for r in bang[dt]]  # noqa: E731
+		va += [patch.object(thu_ho_quay, "_ten_don_doc", side_effect=ten("Vagabond Don Web")), patch.object(van_don, "_ten_van_don_doc", side_effect=ten("Van Don")),
+			patch.object(so_don, "_ten_chat_doc", side_effect=ten("Vagabond Don Hop Thu"))]
+		with ExitStack() as st:
+			for v in va:
+				st.enter_context(v)
+			return so_don._doc_danh_sach(**(dict(cong_ty="CT-THU") if chi_doc else {}))["rows"]
+
+	co_vai, chi_xem = xem(False), xem(True)
+	so = lambda rows: sorted([[k, str(r.get(k))] for k in CHUNG] for r in rows)  # noqa: E731
+	assert len(co_vai) > 10
+	for a, b in zip(so(co_vai), so(chi_xem)):
+		assert a == b, (a, b)
+	assert len(co_vai) == len(chi_xem)
+	theo = {r["ma"]: r for r in chi_xem}
+	assert [(theo["CHT-0000%d" % i]["tt"], theo["CHT-0000%d" % i]["thu"], theo["CHT-0000%d" % i]["tien"]) for i in (1, 3, 5)] == [
+		("cho_giao", 300000, 400000), ("cho_giao", 0, 350000), ("da_giao", 0, 250000)]
+	assert not [r["ma"] for r in chi_xem if {"so", "_so", "sua"} & set(r)]

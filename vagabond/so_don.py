@@ -115,7 +115,7 @@ def _doc_chat(tu, den, ds_diem, pids=None, cong_ty=None):
 			# đúng đường Sửa đơn của Chat tư vấn (sua_don, kiểm khoá lại ở máy chủ). Đơn Pancake sửa trên Pancake.
 			r["sua"] = d.name
 		ra.append(r)
-	return ra if cong_ty is not None else _ap_phieu_dat(ra)
+	return _ap_phieu_dat(ra)  # người chỉ xem cũng vậy: loc đã giữ đúng phiếu đặt của công ty mình
 
 
 def _ap_phieu_dat(ra):
@@ -692,7 +692,7 @@ def _ten_web_doc(cong_ty):
 def _che_don(r):
 	"""DTO của sổ đơn: bỏ dữ liệu liên hệ và mọi đường chuyển sang thao tác."""
 	r.update(chi_doc=1, sdt="Đang ẩn. Chỉ Bán hàng và Kế toán xem được.", dia_chi="", ghi_chu="", loi_chuc="")
-	for k in ("vdo", "sua", "don_erp", "phan_cong", "tra_lai", "hoi_thoai", "qr", "link", "sdt4", "cung_so", "trung_ten", "sales"):
+	for k in ("vdo", "sua", "so", "don_erp", "phan_cong", "tra_lai", "hoi_thoai", "qr", "link", "sdt4", "cung_so", "trung_ten", "sales"):
 		r.pop(k, None)
 
 

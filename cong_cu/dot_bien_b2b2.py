@@ -116,7 +116,9 @@ def chay_che():
         (dh,'_doc_ds_phieu',', "sdt", "ma_gd")',')',c._hoan_huy),
         (dg,'_doc_danh_sach','che_lien_he.che(x, bo=("gsm_link",))','None',c._quay),(tdw,'_doc_danh_sach','x["noi"] = che_lien_he.AN','pass',c._quay),
         (sd,'_doc_danh_sach','goc = t.chot_ngay(goc, ngay_vd, tu, den)','None',c._don_doi_ngay),
-        (sd,'_doc_danh_sach','if le:','if le and cong_ty is None:',c._don_doi_ngay)):
+        (sd,'_doc_danh_sach','if le:','if le and cong_ty is None:',c._don_doi_ngay),
+        (sd,'_doc_chat','return _ap_phieu_dat(ra)','return ra if cong_ty is not None else _ap_phieu_dat(ra)',c._don_cung_so),
+        (sd,'_che_don','"so", ','',c._don_cung_so)):
         ra.append(thu(mod,fn,cu,moi,test))
     return ra
 
