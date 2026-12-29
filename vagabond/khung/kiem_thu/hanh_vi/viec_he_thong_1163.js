@@ -57,6 +57,39 @@ ca('còn việc khoá: nút Ra ca khoá; chỉ còn việc nhắc: nút mở', f
   t = ve([dong('khach_cho', 'chua', 0)], 0).ra.html;
   dung('mở', !/aria-disabled="true"/.test(t) && t.indexOf('mới Ra ca được') < 0);
 });
+ca('v1210: nút Ra ca nói rõ việc đang giữ; nhiều việc thì ghi số và kể tên', function () {
+  function man(ten) {
+    var g = ve([dong('chot_ket', 'chua', 1)], ten.length);
+    g.ccKq.viec.con_ten = ten; g.ccVe();
+    return g.ra.html;
+  }
+  var t = man(['Chốt két']);
+  dung('nút ghi tên việc', t.indexOf('>Còn: Chốt két</span>') >= 0 && t.indexOf('Đang giữ Ra ca: Chốt két. Việc khác chưa xong vẫn Ra ca được.') >= 0);
+  t = man(['A', 'B', 'C', 'D']);
+  dung('bốn việc', t.indexOf('>Còn 4 việc</span>') >= 0 && t.indexOf('Đang giữ Ra ca: A, B, C và 1 việc nữa.') >= 0);
+});
+async function demNhap(mo, tra) {
+  var v = dong('dem_nhap', 'chua', 0, mo); v.chua_ve = 1;
+  var g = ve([v], 0), x = { api: [], mo: [], g: g };
+  tra = tra.slice(); g.dmy = String;
+  g.hoiChon = function () { return Promise.resolve(tra.shift()); };
+  g.api = function (m, a) { x.api.push(m + ' ' + a.phieu); return Promise.resolve({ ok: 1 }); };
+  g.vclMo = function (y) { x.mo.push(y.loai + ' ' + y.ma); };
+  await g.ccMoDemNhap(v);
+  return x;
+}
+var CHO = (async function () {
+  var HAI = { loai: 'nhap_kho', ma: '', ds: [{ ma: 'N1', ten: 'Phiếu nhập N1' }, { ma: 'N2', ten: 'Phiếu nhập N2' }] }, MOT = { loai: 'nhap_kho', ma: 'N1' };
+  var kq = [];
+  for (var c of [[MOT, ['chua'], 'vagabond.viec_he_thong.hang_chua_ve N1', ''], [MOT, ['dem'], '', 'nhap_kho N1'], [MOT, [null], '', ''],
+    [HAI, ['1', 'chua'], 'vagabond.viec_he_thong.hang_chua_ve N2', ''], [HAI, ['0', 'dem'], '', 'nhap_kho N1'], [HAI, [null], '', '']]) {
+    var x = await demNhap(c[0], c[1]);
+    kq.push([JSON.stringify(c[1]), x.api.join('|') === c[2] && x.mo.join('|') === c[3], x.api.join('|') + ' / ' + x.mo.join('|')]);
+  }
+  ca('v1210: việc đếm phiếu nhập hỏi hàng về chưa; chưa về thì báo đúng phiếu, về rồi thì mở đúng phiếu, thôi thì không làm gì', function () {
+    kq.forEach(function (k) { dung(k[0] + ' ra ' + k[2], k[1]); });
+  });
+})();
 ca('việc nhắc bấm là mở thẳng màn, đúng màn của từng loại, đúng phiếu khi chỉ còn một', function () {
   var goi = [];
   function chay(mo) {
@@ -114,6 +147,7 @@ ca('màn cài đặt: mỗi việc một hàng chip, việc nhắc không có ch
   dung('gửi ' + gui, gui.join() === '{"he_thong":{"nhan_hang":0}}');
 });
 (async function () {
+  await CHO;
   var x = hop('chua'); x.bam('khong');
   var hai = [{ ma: 'X1', ten: 'Phiếu X1', ngay: '2026-12-28', phu: '' }, { ma: 'X2', ten: 'Phiếu X2', ngay: '2026-12-29', phu: 'Kho D1 - KT' }];
   var cac = ['xuat_kho', 'nhan_hang', 'giao_hang', 'nhap_kho', 'chuyen_kho', 'don_mua'].map(function (l) { return chonPhieu(l, hai, '1'); });
