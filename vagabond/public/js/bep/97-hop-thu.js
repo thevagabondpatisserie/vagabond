@@ -526,13 +526,22 @@ function htkNhipChay() {
         }
       } catch (e) {
         /* Đăng xuất, hay người khác vào mà không có vai Sales: thôi nghe. Mất mạng thì vẫn hỏi tiếp. */
-        if (e && (e.status === 401 || e.status === 403)) HTK_NHIP.thoi = 1;
+        if (e && (e.status === 401 || e.status === 403)) HTK_NHIP.thoi = S.user || 1;
       }
     }
     HTK_NHIP.hen = 0;
     if (HTK_NHIP.ds.length || (tinBat() && !HTK_NHIP.thoi)) htkNhipChay();
   }, 3000);
 }
+
+/* v1198: người mở được Madeleine chạm vào app là chuông bắt đầu nghe, không phải mở Madeleine trước. Nghe theo cú chạm vì trình
+   duyệt cũng chỉ cho phát tiếng sau khi chạm. Để lắng nghe suốt: quyền có thể tải xong sau cú chạm đầu, hoặc đổi người đăng nhập. */
+function htkTuNghe() {
+  if (HTK_NHIP.hen || !tinBat() || !tcCo('HTK') || HTK_NHIP.thoi === (S.user || 1)) return;
+  HTK_NHIP.thoi = 0; HTK_NHIP.nghe = {};
+  htkNhipChay();
+}
+try { document.addEventListener('click', htkTuNghe, true); } catch (e) { }
 
 /* o: {con, chon(ht), dangChon, ngam (tải lại không hiện Đang tải), them (trang sau)} */
 async function htkNapDs(el, o) {

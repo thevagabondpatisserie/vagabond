@@ -3624,14 +3624,15 @@ Từ khoá: chuông tin nhắn, tiếng chuông chat, âm báo tin khách, đổ
 Khách nhắn tới là máy đang mở app kêu một tiếng ngắn, kể cả khi bạn đang ở màn khác của app. Tiếng này khác chuông đơn gọi món và âm báo tiền về.
 
 **Các bước**
-1. Vào app, mở Madeleine một lần. Từ lúc đó máy bắt đầu nghe tin.
-2. Muốn đổi tiếng: bấm biểu tượng chuông cạnh nút cài đặt, chọn Hai nốt (có sẵn), Giọt nước hoặc Ba tiếng gõ. Bấm là nghe luôn.
+1. Vào app, chạm vào màn một lần. Từ lúc đó máy bắt đầu nghe tin, không cần mở Madeleine.
+2. Muốn đổi tiếng: mở Madeleine, bấm biểu tượng chuông cạnh nút cài đặt, chọn Hai nốt (có sẵn), Giọt nước hoặc Ba tiếng gõ. Bấm là nghe luôn.
 3. Không muốn máy này kêu: chọn Tắt tiếng. Biểu tượng chuông có gạch chéo.
 
 **Lưu ý**
 - Mỗi máy nhớ kiểu của máy đó. Khách gửi liền nhiều câu thì 10 giây mới kêu một lần. Sales trả lời thì không kêu.
 - Đang mở Madeleine thì kêu sau vài giây. Ở màn khác thì chậm khoảng 15 giây, để app chạy ngầm sau cửa sổ khác thì có thể chậm tới một phút.
-- Tải lại trang hay mở lại app thì mở Madeleine một lần nữa và chạm vào màn, trình duyệt mới cho phát tiếng.
+- Tải lại trang hay mở lại app thì chạm vào màn một lần nữa, trình duyệt mới cho phát tiếng.
+- Ai mở được Madeleine thì máy người đó kêu. Máy nào không trực chat thì chọn Tắt tiếng.
 - Khoá màn hình hay đóng app thì không có tiếng này, vẫn nhận thông báo trên điện thoại như trước.
 - Zalo riêng: chỉ máy đang đăng nhập tài khoản của chủ số kêu.
 

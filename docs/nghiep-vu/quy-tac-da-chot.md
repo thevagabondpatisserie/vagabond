@@ -656,6 +656,6 @@
 
 ## Tiếng chuông trong app khi khách nhắn (anh Việt yêu cầu 29/12/2026, v1198)
 
-- Anh Việt: "Chắc phải làm thêm cả tiếng chuông báo cho tin nhắn đến của khách hàng". Khách nhắn vào Madeleine thì máy đang mở app kêu, mặc định bật, mỗi máy tự đổi tiếng hoặc tắt.
+- Anh Việt: "Chắc phải làm thêm cả tiếng chuông báo cho tin nhắn đến của khách hàng". Khách nhắn vào Madeleine thì máy đang mở app kêu, mặc định bật cho người mở được Madeleine, nghe từ cú chạm đầu tiên trong app, mỗi máy tự đổi tiếng hoặc tắt.
 - Chỉ tin của khách mới kêu, tin tiệm gửi và tin cũ kênh gửi bù quá 10 phút thì không. Kêu tối đa một lần mỗi 10 giây. Zalo riêng chỉ kêu ở máy của chủ số.
 - Thông báo điện thoại (gộp, quá 2 phút chưa trả lời) giữ nguyên. Ca chốt `thu_chuong_tin_1198`, bench `thu_chat_rieng_1144`.

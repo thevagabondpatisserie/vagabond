@@ -299,13 +299,14 @@ function tinNotChuong(ma) {
   if (ma === 'ba_go') return [0, 0.17, 0.34].map(function (t, i) { return { t: t, f: i === 2 ? 659.25 : 440, d: i === 2 ? 1 : 0.4, v: 0.95, k: 'ong' }; });
   return [{ t: 0, f: 587.33, d: 0.7, v: 0.8, k: 'hop' }, { t: 0.16, f: 880, d: 1.3, v: 0.8, k: 'hop' }];
 }
-/* Máy chưa được chạm lần nào thì loa còn khoá: bỏ tiếng này, không để dồn lại kêu một loạt ở cú chạm sau. */
-function tinKeu() {
+/* Máy chưa được chạm lần nào thì loa còn khoá: bỏ tiếng này, không để dồn lại kêu một loạt ở cú chạm sau.
+   duoc(): hỏi lần cuối ngay trước khi phát, chỉ gọi khi loa đã mở. */
+function tinKeu(duoc) {
   var not = tinNotChuong(tinMauBao()), ac = null;
   if (!not.length) return;
   try { ac = tienAc(); } catch (e) { }
   if (!ac) return;
-  var phat = function () { try { if (ac.state === 'running') tienKeuChuong(ac, not); } catch (e) { } };
+  var phat = function () { try { if (ac.state === 'running' && (!duoc || duoc())) tienKeuChuong(ac, not); } catch (e) { } };
   if (ac.state === 'running') phat(); else setTimeout(phat, 250);
 }
 /* THUẦN: so mã tin khách mới nhất máy chủ vừa trả với mã đã nghe (cu, ghi đè tại chỗ). Lượt đầu chỉ ghi nhớ. Mã trống là
@@ -319,19 +320,22 @@ function tinCoMoi(cu, r) {
   });
   return moi;
 }
-/* Khách gửi liền mấy câu thì kêu một lần trong TIN_GIAN. Mốc nằm ở localStorage nên mở hai tab cũng chỉ một tab kêu. */
+/* Khách gửi liền mấy câu thì kêu một lần trong TIN_GIAN. Mốc nằm ở localStorage nên mở hai tab cũng chỉ một tab kêu.
+   Tab nào phát được tiếng mới ghi mốc: tab loa còn khoá mà ghi trước thì tab kia im theo, mất hẳn tiếng (Codex #1213). */
 function tinBao() {
-  var luc = 0, nay = Date.now();
-  try { luc = +localStorage.getItem(TIN_KHOA_LUC) || 0; } catch (e) { }
-  if (!tinBat() || (nay >= luc && nay - luc < TIN_GIAN)) return false;
-  try { localStorage.setItem(TIN_KHOA_LUC, String(nay)); } catch (e) { }
-  tinKeu();
-  return true;
+  if (!tinBat()) return;
+  tinKeu(function () {
+    var luc = 0, nay = Date.now();
+    try { luc = +localStorage.getItem(TIN_KHOA_LUC) || 0; } catch (e) { }
+    if (nay >= luc && nay - luc < TIN_GIAN) return false;
+    try { localStorage.setItem(TIN_KHOA_LUC, String(nay)); } catch (e) { }
+    return true;
+  });
 }
 function tinKhoiChonBao() {
   var dang = tinMauBao();
   var m = TIN_MAU_BAO.filter(function (x) { return x.ma === dang; })[0];
-  return '<div style="font-size:14px;color:#52525b;line-height:1.5">Khách nhắn tới là máy này kêu, kể cả khi bạn đang ở màn khác của app. Mở Madeleine một lần sau khi vào app thì chuông bắt đầu nghe.</div>' +
+  return '<div style="font-size:14px;color:#52525b;line-height:1.5">Khách nhắn tới là máy này kêu, kể cả khi bạn đang ở màn khác của app. Vào app thì chạm vào màn một lần cho chuông bắt đầu nghe.</div>' +
     '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">' + TIN_MAU_BAO.map(function (x) {
       var on = x.ma === dang;
       return '<button data-tinmau="' + h(x.ma) + '" aria-pressed="' + on + '" style="min-height:44px;padding:0 14px;border-radius:999px;' +
