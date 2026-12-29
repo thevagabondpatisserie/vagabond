@@ -283,6 +283,13 @@ def _gop_tien(ds, khoa):
 	return sorted(ra.items(), key=lambda t: (-t[1], t[0]))
 
 
+def _neu_top(nhom, chu, loai, n=5):
+	"""Nêu n nhóm nhiều tiền nhất, phần còn lại gộp số nhóm và tiền: tin Zalo bị cắt ở 2.000 ký tự."""
+	con = nhom[n:]
+	return "; ".join([chu(k, t) for k, t in nhom[:n]] + (
+		["và %d %s khác %s" % (len(con), loai, tien(sum(t for _k, t in con)))] if con else []))
+
+
 def soan_huy(ds, truoc, tu):
 	"""THUẦN: bảng hàng huỷ của tuần (anh Việt chọn 29/12/2026, phiếu huỷ ghi sổ ngay không qua duyệt).
 
@@ -302,15 +309,16 @@ def soan_huy(ds, truoc, tu):
 	if cu:
 		ra.append("Trong đó phiếu lập từ các tuần trước, tuần này mới ghi sổ: %d phiếu, %s" % (
 			len({x["phieu"] for x in cu}), tien(sum(_f(x.get("tien")) for x in cu))))
-	ra.append("Huỷ theo kho: %s" % "; ".join("%s %s" % (ten_kho_ngan(k), tien(t)) for k, t in _gop_tien(ds, lambda x: x.get("kho"))))
-	ra.append("Huỷ theo lý do: %s" % "; ".join("%s %s" % (k, tien(t)) for k, t in _gop_tien(ds, lambda x: x.get("ly_do"))))
+	ra.append("Huỷ theo kho: %s" % _neu_top(_gop_tien(ds, lambda x: x.get("kho")),
+		lambda k, t: "%s %s" % (rut(ten_kho_ngan(k), 30), tien(t)), "kho"))
+	ra.append("Huỷ theo lý do: %s" % _neu_top(_gop_tien(ds, lambda x: x.get("ly_do")),
+		lambda k, t: "%s %s" % (rut(k, 40), tien(t)), "lý do"))
 	sl = {}
 	for x in ds:
 		sl[x["ma"]] = sl.get(x["ma"], 0.0) + _f(x.get("sl"))
 	ten = {x["ma"]: x for x in ds}
-	mon = _gop_tien(ds, lambda x: x["ma"])
-	ra.append("Huỷ nhiều tiền nhất: %s%s" % ("; ".join("%s %s %s, %s" % (rut(ten[m].get("ten") or m, 40), so(sl[m]),
-		ten[m].get("dvt") or "", tien(t)) for m, t in mon[:5]), "; và %d món khác" % (len(mon) - 5) if len(mon) > 5 else ""))
+	ra.append("Huỷ nhiều tiền nhất: %s" % _neu_top(_gop_tien(ds, lambda x: x["ma"]), lambda m, t: "%s %s %s, %s" % (
+		rut(ten[m].get("ten") or m, 40), so(sl[m]), ten[m].get("dvt") or "", tien(t)), "món"))
 	return ra
 
 

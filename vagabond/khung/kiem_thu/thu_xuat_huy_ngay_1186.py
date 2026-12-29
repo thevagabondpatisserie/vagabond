@@ -87,11 +87,25 @@ def _bang():
 	la("lý do", ra[3], "Huỷ theo lý do: Hết hạn 140.000 đ; Khác 75.000 đ")
 	la("món cộng qua các phiếu", ra[4], "Huỷ nhiều tiền nhất: Bánh A 5 Món, 125.000 đ; Bánh B 1 Món, 90.000 đ")
 	nhieu = ttc.soan_huy([_d("P1", "K - TV", "Khác", "M%d" % i, 1, 1000 + i) for i in range(12)], None, "2026-12-21")
-	dung("12 món: nêu 5, đếm phần còn lại, tổng đủ cả 12", nhieu[-1].endswith("; và 7 món khác") and "12.066 đ, 1 phiếu" in nhieu[0])
+	dung("12 món: nêu 5, đếm phần còn lại, tổng đủ cả 12", nhieu[-1].endswith("; và 7 món khác 7.021 đ") and "12.066 đ, 1 phiếu" in nhieu[0])
 	dung("món thứ sáu không nêu tên", "Bánh M7 " in nhieu[-1] and "Bánh M6 " not in nhieu[-1])
 	dung("tuần trước đọc hỏng thì không bịa số", "tuần trước" not in nhieu[0])
 	la("đọc hỏng", ttc.soan_huy(None, None, "2026-12-21"), ["Hàng huỷ: chưa đọc được"])
 	la("không có phiếu", ttc.soan_huy([], [], "2026-12-21"), ["Hàng huỷ: không có phiếu nào"])
+
+
+@ca("v1186 bảng hàng huỷ nằm trọn trong tin Zalo 2.000 ký tự dù nhiều kho, nhiều lý do, tên dài (Codex #1197)")
+def _vua_tin():
+	from vagabond import kenh_zalo as kz
+	ds = [_d("P%d" % i, "Bếp thử nghiệm số %d - Bán thành phẩm - TV" % (i % 20), "Lý do huỷ khá dài dòng của tiệm số %d" % (i % 9),
+		"Tên bánh rất dài để thử cắt chữ trên tin %d" % i, 1234.5, 123456789 + i, lap="2026-11-02 08:00:00") for i in range(60)]
+	so = 9876543210
+	phan = {"phai_thu": so, "ncc": (so, so - 1), "cho_chi": {"so": 150, "tien": so, "so_cho_duyet": 99, "tien_cho_duyet": so},
+		"tra_truoc": so, "du_bao": {"cuoi_ky": -so, "theo_tuan": {"qua_han": so}, "chua_chot": 6}, "huy": ds, "huy_truoc": ds}
+	td, dong = ttc.soan_tuan("2026-12-21", "2026-12-27", {"vao": so, "ra": so, "rong": -so}, {"vao": so, "ra": so}, phan)
+	tin = kz.soan_tin("ban_tin", td, dong, link="https://app.vagabond.test/tai-chinh-cong-ty")
+	dung("không bị cắt: %d ký tự" % len(tin), len(tin) <= kz.TOI_DA_KY_TU and all(d in tin for d in dong))
+	dung("phần gộp có số và tiền", "; và 15 kho khác " in tin and "; và 4 lý do khác " in tin and "; và 55 món khác " in tin)
 
 
 @ca("v1186 tỉ lệ bánh huỷ của tháng và bảng tuần cùng đọc một hàm")
