@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1187
+- Không đổi thao tác: ảnh tải lên trang Biên tập website được thu nhỏ ngay trên máy trước khi gửi nên lên nhanh hơn, cách chọn ảnh như cũ.
+
 ## v1181
 - Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
 - Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô

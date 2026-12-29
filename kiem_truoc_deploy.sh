@@ -188,6 +188,8 @@ node vagabond/khung/kiem_thu/hanh_vi/goi_nhieu_582.js
 node vagabond/khung/kiem_thu/hanh_vi/tim_583.js
 # v586: trinh bien tap website theo the (Minh Vu de xuat), the Tiec co dang ky.
 node vagabond/khung/kiem_thu/hanh_vi/bien_tap_586.js
+# v1187: anh tai len trinh bien tap web duoc thu nho tren may truoc khi gui.
+node vagabond/khung/kiem_thu/hanh_vi/anh_nho_1187.js
 # v607: khoi Hang tang ly do chon san (mot nut luu) va khoi So du tra truoc
 # tren don, ca tren man Chi tiet don Sales that.
 node vagabond/khung/kiem_thu/hanh_vi/tang_tra_truoc_607.js
