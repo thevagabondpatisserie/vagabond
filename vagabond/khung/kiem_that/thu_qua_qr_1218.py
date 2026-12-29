@@ -357,6 +357,12 @@ def _():
 		x, y = Q.cho_khach(a, cap_moi=True), Q.cho_khach(a, cap_moi=True)
 		la("in, in lại", (x["qua"], x["link"] == y["link"], frappe.db.count(Q.DT, {"don": a})), ("1 Khan Thử 1218", True, 1))
 		la("bill nhỏ, tạm tính", [Q.cho_khach(d, cap_moi=True) for d in (lap(1), lap(3, tam_tinh=1))], [None, None])
+		mon = [{"variation_info": {"display_id": m, "retail_price": g}, "quantity": 1} for m, g in ((banh, 190000), ("DVBH00001", 20000))]
+		la("đơn ERP có dòng phí giao lẫn trong món", Q._tien_banh({"items": mon, "total_discount": 5000}), 185000)
+		c = lap(2, phi_ship=20000)
+		la("phí giao không tính vào mức nhận quà", (round(frappe.db.get_value("Sales Invoice", c, "grand_total")), Q.nguon(c)["tien"]), (220000, 200000))
+		with patch.object(Q, "_cac_ct", return_value=[_ct(khan, qr_don_tu=210000, qr_ngan_sach=1000000)]):
+			la("đủ mức chỉ nhờ phí giao thì không có quà, đủ bằng tiền bánh thì có", [bool(Q.cho_khach(d, cap_moi=True)) for d in (c, lap(3, phi_ship=20000))], [False, True])
 		r = _nhan(a, SDT[1])
 		la("khách lẻ quét bill rồi có quà", (r["ok"], frappe.db.get_value(Q.DT, {"don": a}, "khach_goc") or ""), (1, ""))
 
@@ -409,7 +415,13 @@ def _ghi_so():
 			la("mã nối hoá đơn", frappe.db.get_value(Q.VC, r["ma"], "hoa_don"), hd.name)
 			# Đơn ERP đã có hoá đơn, kế toán hoàn tiền trên hoá đơn: đơn này không còn đủ mức tặng quà.
 			la("trước khi hoàn", (Q.nguon(o["id"])["tien"], Q._con_dat(o["id"], 100000)), (108000, True))
+			k = frappe.get_doc({"doctype": Q.DT, "ctkm": q.ctkm, "don": o["id"], "ma": "KT1218" + frappe.generate_hash(length=12), "trang_thai": T.CHO_NHAN, "luc": now_datetime(),
+				"kiem_luc": add_to_date(now_datetime(), seconds=2), "han_quet": add_days(nowdate(), 9), "muc_don": 100000, "gia_von_uoc": 25000}).insert(ignore_permissions=True)
+			la("chưa có gì đổi thì lượt quét không đụng", k.name in Q._can_soat(), False)
+			frappe.db.set_value(Q.DT, k.name, "kiem_luc", now_datetime(), update_modified=False)
 			_hoan(hd.name, 54000)
+			la("hoàn tiền trên hoá đơn: lượt quét tự chọn đúng quyền của đơn ERP", k.name in Q._can_soat(), True)
+			la("thu hồi, trả lại ngân sách", (Q.soat(k.name), T.THU_HOI in T.GIU_TIEN), (T.THU_HOI, False))
 			la("sau khi hoàn nửa tiền", (Q.nguon(o["id"])["tien"], Q._con_dat(o["id"], 100000), Q._con_dat(o["id"], 50000)), (54000, False, True))
 	finally:
 		H._tat()

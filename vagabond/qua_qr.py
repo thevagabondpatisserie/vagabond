@@ -21,6 +21,7 @@ import frappe
 from frappe.rate_limiter import rate_limit
 from frappe.utils import add_days, add_to_date, cint, flt, get_datetime, getdate, now_datetime, nowdate
 
+from vagabond import phi_giao
 from vagabond import qua_qr_thuan as T
 from vagabond import so_don_erp_thuan as S
 
@@ -82,7 +83,8 @@ def _von_phan(mon):
 def _tien_banh(o):
 	from vagabond.qua_tang_don import mua_cua
 
-	return mua_cua(o.get("items"))[1] - flt(o.get("total_discount"))
+	mon = [x for x in o.get("items") or [] if not phi_giao.la_phi_giao((x.get("variation_info") or {}).get("display_id"))]
+	return mua_cua(mon)[1] - flt(o.get("total_discount"))
 
 
 def _khach_cua_sdt(sdt):
@@ -94,9 +96,19 @@ def _khach_cua_sdt(sdt):
 	return (kh or {}).get("name") or ""
 
 
+def _bot_phi(where):
+	"""SQL: tiền bánh sau giảm giá của các hoá đơn theo điều kiện, không gồm phí giao (dòng phí riêng, giá đã có thuế)."""
+	return """select sum(s.grand_total - ifnull((select sum(i.amount) from `tabSales Invoice Item` i where i.parent = s.name and i.item_code = %s), 0))
+		from `tabSales Invoice` s where """ + where
+
+
+def _tien_hd(si):
+	return flt(frappe.db.sql(_bot_phi("s.name = %s"), (phi_giao.MA_PHI_GIAO, si))[0][0])
+
+
 def _da_tra_lai(si):
-	"""Tiền đã trả lại khách trên một hoá đơn, số âm. Hoàn một phần tiền hay trả hàng đều lập hoá đơn trả."""
-	return flt(frappe.db.sql("select sum(grand_total) from `tabSales Invoice` where return_against = %s and is_return = 1 and docstatus = 1", (si,))[0][0])
+	"""Tiền bánh đã trả lại khách trên một hoá đơn, số âm. Hoàn một phần tiền hay trả hàng đều lập hoá đơn trả."""
+	return flt(frappe.db.sql(_bot_phi("s.return_against = %s and s.is_return = 1 and s.docstatus = 1"), (phi_giao.MA_PHI_GIAO, si))[0][0])
 
 
 def nguon(don):
@@ -114,7 +126,7 @@ def nguon(don):
 		tra = sum(_da_tra_lai(si) for si in frappe.get_all("Sales Invoice", filters={"custom_pancake_id": don, "is_return": 0, "docstatus": 1}, pluck="name"))
 		return {"don": don, "tien": _tien_banh(o) + tra, "khach": _khach_cua_sdt(d.sdt), "luc": d.creation, "huy": tt in S.DA_HUY or tt in (4, 5),
 			"xong": flt(d.phai_tra) > 0 and (flt(d.da_tra) >= flt(d.phai_tra) - 0.5 or tt == S.TT_DA_NHAN) and (d.nguon or "") not in K.NGUON_KHONG_GIAM_HANG}
-	si = frappe.db.get_value("Sales Invoice", don, ["name", "docstatus", "is_return", "vgb_huy", "vgb_tam_tinh", "grand_total", "custom_nguon",
+	si = frappe.db.get_value("Sales Invoice", don, ["name", "docstatus", "is_return", "vgb_huy", "vgb_tam_tinh", "custom_nguon",
 		"vgb_pt_thanh_toan", "customer", "creation", "custom_pancake_id", "vgb_quay"], as_dict=True)
 	if not si or cint(si.is_return):
 		return None
@@ -123,7 +135,7 @@ def nguon(don):
 	from vagabond.ban_hang import KHACH_LE
 
 	khach = si.customer if not str(si.customer or "").startswith(KHACH_LE) else ""
-	return {"don": don, "tien": flt(si.grand_total) + _da_tra_lai(don), "khach": khach, "luc": si.creation, "huy": bool(cint(si.vgb_huy) or si.docstatus == 2),
+	return {"don": don, "tien": _tien_hd(don) + _da_tra_lai(don), "khach": khach, "luc": si.creation, "huy": bool(cint(si.vgb_huy) or si.docstatus == 2),
 		"xong": not cint(si.vgb_tam_tinh) and (si.vgb_pt_thanh_toan or "") not in ("Hàng tặng", "Công nợ")
 			and (si.custom_nguon or "") not in K.NGUON_KHONG_GIAM_HANG and bool(str(si.vgb_quay or "").strip())}  # chỉ hoá đơn lập tại quầy; hoá đơn Pancake kéo về không có mã quầy
 
@@ -535,17 +547,18 @@ def _bu_don(chi=None):
 
 
 def _can_soat():
-	"""Quyền cần xem lại: đang chờ hết hạn, mã trong ví vừa đổi, đơn gốc hay hoá đơn gốc vừa đổi, hoá đơn đổi quà chưa có giá vốn."""
+	"""Quyền cần xem lại: đang chờ hết hạn, mã trong ví vừa đổi, đơn gốc hay hoá đơn của đơn vừa đổi hoặc vừa có hoá đơn trả, hoá đơn đổi quà chưa có giá vốn."""
 	loc, gt = "", {"nay": nowdate(), "tu": add_days(nowdate(), -SO_NGAY_THEO), "mo": (T.CHO_NHAN, T.DA_NHAN, T.DA_DUNG)}
 	if _chi() is not None:
 		loc, gt["chi"] = " and q.ctkm in %(chi)s", tuple(_chi()) or ("",)
 	return frappe.db.sql("""select distinct q.name from `tab%s` q left join `tab%s` v on v.name = q.voucher left join `tab%s` d on d.name = q.don
-		left join `tabSales Invoice` s on s.name = q.don left join `tabSales Invoice` tr on tr.return_against = q.don and tr.is_return = 1
+		left join `tabSales Invoice` s on s.name = q.don left join `tabSales Invoice` e on e.custom_pancake_id = q.don
+		left join `tabSales Invoice` tr on tr.return_against = ifnull(e.name, q.don) and tr.is_return = 1
 		left join `tabSales Invoice` hd on hd.name = q.hoa_don_doi
 		where q.trang_thai in %%(mo)s and q.luc >= %%(tu)s%s and ((q.trang_thai = 'Cho nhan' and q.han_quet < %%(nay)s)
 			or (q.trang_thai = 'Da nhan' and (v.trang_thai != 'Chua dung' or v.han_dung < %%(nay)s)) or (q.trang_thai = 'Da dung'
 				and (ifnull(q.gia_von_that, 0) = 0 or ifnull(q.ngoai_le, '') != '' or v.trang_thai != 'Da dung' or hd.modified > q.kiem_luc))
-			or d.modified > q.kiem_luc or s.modified > q.kiem_luc or tr.modified > q.kiem_luc)""" % (DT, VC, S.DT, loc), gt, pluck=True)
+			or d.modified > q.kiem_luc or s.modified > q.kiem_luc or e.modified > q.kiem_luc or tr.modified > q.kiem_luc)""" % (DT, VC, S.DT, loc), gt, pluck=True)
 
 
 def _an_toan(ham, x):
