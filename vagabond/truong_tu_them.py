@@ -548,6 +548,9 @@ def dung():
 	from vagabond import hach_toan_kiem_ke
 
 	_dung_nhom(hach_toan_kiem_ke.TRUONG_MOI, "hach_toan_kiem_ke")
+	from vagabond import viec_he_thong
+
+	_dung_nhom(viec_he_thong.TRUONG_MOI, "viec_he_thong")
 	# Viec giao tu man Viec hom nay (#351): o can cu, khoa chong trung tren Task.
 	from vagabond import phan_tich
 
