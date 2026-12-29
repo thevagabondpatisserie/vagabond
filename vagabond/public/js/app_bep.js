@@ -86508,16 +86508,22 @@ async function sddXongChon() {
 /* v1184: thông báo đơn đủ tiền mở thẳng một đơn (?mo=<mã>&ngay=<ngày nhận>), một lần. Mã nằm trong ô tìm nên đơn đã
    dời ngày thì màn tự tìm ở mọi ngày. Điểm bán đã nhớ cho lần mở sau giữ nguyên. */
 var SDD_MO = null;
-try { SDD_MO = vgbMoTuDiaChi(location.search, location.pathname, '/quan-ly-don-hang-dat-truoc'); } catch (eSddMo) { SDD_MO = null; }
+/* THUẦN: {ma, ngay} từ địa chỉ. Đọc cả hai ngay lúc nạp trang: app về trang chủ trước khi mở màn nên địa chỉ khi đó đã mất. */
+function sddMoTu(tim, duong) {
+  var ma = vgbMoTuDiaChi(tim, duong, '/quan-ly-don-hang-dat-truoc');
+  if (!ma) return null;
+  var ngay = new URLSearchParams(String(tim || '')).get('ngay') || '';
+  return { ma: ma, ngay: /^\d{4}-\d{2}-\d{2}$/.test(ngay) ? ngay : '' };
+}
+try { SDD_MO = sddMoTu(location.search, location.pathname); } catch (eSddMo) { SDD_MO = null; }
 function sddNhanMo() {
-  var ma = SDD_MO, ngay = '';
+  var mo = SDD_MO;
   SDD_MO = null;
-  if (!ma) return '';
-  try { ngay = new URLSearchParams(location.search).get('ngay') || ''; } catch (e) { ngay = ''; }
+  if (!mo) return '';
   sddBoLoc();
-  sdd.tim = ma;
-  if (/^\d{4}-\d{2}-\d{2}$/.test(ngay)) sdd.tu = sdd.den = ngay;
-  return sddMaTran(ma);
+  sdd.tim = mo.ma;
+  if (mo.ngay) sdd.tu = sdd.den = mo.ngay;
+  return sddMaTran(mo.ma);
 }
 async function scrSoDonDatTruoc() {
   var tieuDe = 'Đơn hàng';

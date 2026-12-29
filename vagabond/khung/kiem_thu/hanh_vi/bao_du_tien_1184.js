@@ -107,7 +107,8 @@ function napApp(vai, rong, tim, nho) {
     a.ds = ds;
     a.dap['tim_ma_don.tim'] = { ds: [{ ma: 'VGB2612GIA1', nguon: 'Web', ngay: '2026-11-28', khach: 'Khách Giả', khoa: 'VGB2612GIA1', man: '' }] };
     a.dap['don_erp.mo'] = new Error('đơn giả');
-    await a.g.reset(a.g.scrHome); a.g.go(a.g.scrSoDonDatTruoc); await nghi();
+    /* Như app thật: __boot về trang chủ trước, vgbApDiaChi đổi địa chỉ và bỏ hết ?mo, ?ngay, rồi màn mới mở (Codex #1188). */
+    await a.g.reset(a.g.scrHome); a.g.location.search = ''; a.g.location.pathname = '/bep'; a.g.go(a.g.scrSoDonDatTruoc); await nghi();
     a.xem = function () { return a.goi.filter(function (x) { return x[0] === 'don_erp.mo'; }).map(function (x) { return x[1].ma; }); };
     a.khoang = function () { return a.goi.filter(function (x) { return x[0] === 'so_don.danh_sach'; }).map(function (x) { return [x[1].tu, x[1].den]; }); };
     return a;
