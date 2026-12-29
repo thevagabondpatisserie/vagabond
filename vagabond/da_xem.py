@@ -9,7 +9,7 @@ Lưu MỘT mốc trên hội thoại (khach_xem_luc): mọi tin tiệm gửi t�
 
 import time
 
-from vagabond import hop_thu_thuan as t
+from vagabond import hop_thu_thuan as t, kenh_sonneto as SO
 
 
 def _so(x):
@@ -25,15 +25,16 @@ def _sk(kenh, ma_kenh, ma_khach, ma_tin, moc_ms, toi_ms=0):
 
 
 def _du(ds):
-	return [x for x in ds if x["ma_kenh"] and x["ma_khach"] and (x["ma_tin"] or x["toi_ms"] > 0 or x["moc_ms"] > 0 and x["kenh"] != "facebook")]
+	return [x for x in ds if x["ma_kenh"] and x["ma_khach"] and (x["ma_tin"] or x["toi_ms"] > 0 or x["moc_ms"] > 0 and SO.goc(x["kenh"]) != "facebook")]
 
 
-def doc_meta(goi):
+def doc_meta(goi, bang_so=None):
 	"""Instagram báo read.mid, Messenger báo read.watermark (mọi tin tới mốc đó). THUẦN."""
 	goi = goi if isinstance(goi, dict) else {}
-	kenh = {"page": "facebook", "instagram": "instagram"}.get(goi.get("object"))
+	nen = {"page": "facebook", "instagram": "instagram"}.get(goi.get("object"))
 	ra = []
-	for e in (goi.get("entry") or []) if kenh else []:
+	for e in (goi.get("entry") or []) if nen else []:
+		kenh = SO.kenh_cua(nen, e.get("id"), bang_so)
 		for m in (e.get("messaging") or []) + (e.get("standby") or []):
 			r = m.get("read")
 			if not isinstance(r, dict):

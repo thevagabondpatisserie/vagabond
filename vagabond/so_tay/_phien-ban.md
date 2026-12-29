@@ -12,19 +12,28 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1214
+## v1220
 - Quyền theo bộ phận: soạn đề xuất và xem trước
 Mới: Bảng quyền quản thêm 14 mục Nhân sự, 18 mục Cài đặt. Người được thêm chỉ xem, lương và thông tin riêng được ẩn. Quyền đổi từ lần Giám đốc bấm Áp dụng kế tiếp. | Quyền theo bộ phận: soạn đề xuất và xem trước
 
-## v1213
+## v1219
 - Quyền theo bộ phận: soạn đề xuất và xem trước
 Mới: Bảng quyền quản thêm 19 mục Kho, Sản xuất, Mua hàng. Người được thêm chỉ xem, giá vốn và số điện thoại khách được ẩn. Quyền đổi từ lần Giám đốc bấm Áp dụng kế tiếp. | Quyền theo bộ phận: soạn đề xuất và xem trước
 
-## v1169
-
-## v1212
+## v1218
 - Quyền theo bộ phận: soạn đề xuất và xem trước
 Mới: Bảng quyền quản thêm 25 mục Bán hàng, Giao hàng. Người được thêm chỉ xem, liên hệ khách và hợp đồng đã ký được ẩn. Quyền đổi từ lần Giám đốc bấm Áp dụng kế tiếp. | Quyền theo bộ phận: soạn đề xuất và xem trước
+
+## v1212
+- Nối tin Facebook, Instagram của Sonneto vào Madeleine
+- Madeleine: trả lời khách Sonneto
+Mới: Tin khách nhắn Facebook, Instagram của Sonneto vào chung Madeleine, có nhãn Sonneto, trả lời ngay trong app. | Madeleine: trả lời khách Sonneto
+Việc Sales / Quầy: Mở Madeleine thấy dòng khách có nhãn Sonneto thì tự trả lời tay, trợ lý không soạn câu cho khách này. | Madeleine: trả lời khách Sonneto
+
+## v1211
+- Việc trên hệ thống trước khi Ra ca
+Mới: Nút Ra ca ghi rõ việc đang giữ, ví dụ "Còn: Chốt két". Phiếu nhập kho chỉ nhắc, không giữ Ra ca. | Việc trên hệ thống trước khi Ra ca
+Mới: Có phiếu nhập mà hàng chưa tới thì chọn Hàng chưa về: không trừ điểm, Thu mua được báo. Điểm 0 oan của việc này được gỡ. | Việc trên hệ thống trước khi Ra ca
 
 ## v1210
 - Quà tặng kèm đơn trên hoá đơn và sổ kho
