@@ -3,7 +3,9 @@
  * VGB_CO_IN=<tệp .html>: ghi lại trang in A4 để dựng PDF. VGB_ANH_MON như kịch bản 745.
  */
 'use strict';
-var goc = require('./kich_ban_745_so_don.cjs')[0];
+var CANH_745 = require('./kich_ban_745_so_don.cjs');
+function lay745(ten) { return CANH_745.filter(function (c) { return c.ten === ten; })[0]; }
+var goc = lay745('so-don');
 var ANH = process.env.VGB_ANH_MON ? JSON.parse(require('fs').readFileSync(process.env.VGB_ANH_MON, 'utf8')) : [];
 var MAU = [['do', 'Đỏ', '#e60046', '#ffffff'], ['vang', 'Vàng', '#f8c600', '#1c1a17'], ['cam', 'Cam đất', '#c45d34', '#ffffff'], ['xanh_la', 'Xanh lá', '#6f8f00', '#ffffff'],
   ['xanh_duong', 'Xanh dương', '#211fcf', '#ffffff'], ['hong', 'Hồng', '#f054a4', '#ffffff'], ['tim', 'Tím', '#7d1db5', '#ffffff']].map(function (m) { return { k: m[0], ten: m[1], nen: m[2], chu: m[3] }; });
@@ -30,9 +32,13 @@ DU_LIEU['vagabond.co_banh.chon_banh'] = { message: { mau: MAU, banh: [['Very Che
   return { ten: x[0], khoa: x[0].toLowerCase(), anh: ANH.length ? ANH[x[0].length % ANH.length] : '', mau: x[1], tu: 'quy_luat' }; }) } };
 async function moNhanh(t) { await goc.mo(t); await t.click('[data-conhanh]'); await t.waitForSelector('[data-cn="hinh"]', { timeout: 8000 }); }
 async function mo(t) { await goc.mo(t); await t.click('[data-sddinco]'); await t.waitForSelector('[data-cothe]', { timeout: 10000 }); await t.waitForTimeout(400); }
+var THE_GON = JSON.parse(JSON.stringify(lay745('so-don-the').du_lieu));
+THE_GON['vagabond.so_don.danh_sach'].message.rows.forEach(function (r, i) { r.co_in = ['chua', 'roi', 'doi'][i]; r.co_dau = 'x'; });
 function canh(ten, lam) { return { ten: ten, cho: '.gwrap', du_lieu: DU_LIEU, mo: lam }; }
 module.exports = [
   canh('co-nut', async function (t) { await goc.mo(t); }),
+  /* v1220: nhãn cờ đứng ngay dưới khối bánh và lời chúc của thẻ đơn gọn (v1216). */
+  Object.assign({}, lay745('so-don-the'), { ten: 'co-the-gon', du_lieu: THE_GON }),
   canh('co-loc-chua', async function (t) { await goc.mo(t); await t.click('[data-sddco="chua"]'); await t.waitForTimeout(300); }),
   canh('co-loc-roi', async function (t) { await goc.mo(t); await t.click('[data-sddco="roi"]'); await t.waitForTimeout(300); }),
   canh('co-trong-don', async function (t) { await goc.mo(t); await t.click('[data-sddthe*="102418"]'); await t.waitForSelector('[data-sddcodau]', { timeout: 8000 }); await t.waitForTimeout(400); await t.evaluate(function () { var o = document.querySelectorAll('[data-sddcodau]'); o[o.length - 1].scrollIntoView({ block: 'end' }); }); }),

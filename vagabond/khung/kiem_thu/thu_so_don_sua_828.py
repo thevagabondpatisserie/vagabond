@@ -53,13 +53,13 @@ var SDD_MAN_RIENG = {};
 var sdd = { daMo: {}, dangGhi: {}, kq: { hom_nay: '2026-12-16' } };
 """
 
-MAN = ["sddLyDoKhoa", "sddTachHd", "sddNgayThuong", "sddBanSua", "sddKhoi", "sddONhap", "sddChipChon", "sddHangChip", "sddNhanNho",
+MAN = ["sddLyDoKhoa", "sddGc", "sddNgayThuong", "sddBanSua", "sddKhoi", "sddONhap", "sddChipChon", "sddHangChip", "sddNhanNho",
 	"sddDongXem", "sddGioGon", "sddLien", "sddMa", "sddChipMa", "sddHangMa", "sddMoi", "sddLucDat", "sddNguonCt", "sddDemMoi", "sddChuSapMoi", "sddGhiMo", "sddDauCt", "sddMonDong", "sddChanCt", "sddRieng", "sddThieuDiem", "sddThieuDiaChi", "sddTrongO", "sddDemO", "sddViecTra", "sddViecPhu", "sddHaiNut", "sddGoiY", "sddXemChi", "sddNutCo1", "sddChipCo", "coNut", "sddConXem", "sddXem", "sddFormSua", "sddMoSuaChat", "sddLuuSua",
 	"sddCoDoi", "sddRoiForm"]
 
 
 def _ma_man():
-	return NEN + _bien("63-don-dat-truoc.js", "SDD_KHOA_SUA") + _js("00-nen.js", "anhMon", "addDays") + \
+	return NEN + _bien("63-don-dat-truoc.js", "SDD_KHOA_SUA") + _bien("12-van-don.js", "VD_GC_MAU") + _js("12-van-don.js", "vdGcHang", "vdSl", "vdGcKem", "vdGcBanh", "vdGcDau", "vdGcCuoi", "vdGcDu") + _js("00-nen.js", "anhMon", "addDays") + \
 		_js("97-hop-thu.js", "htkTomSua") + _js("63-don-dat-truoc.js", *MAN)
 
 
@@ -76,25 +76,6 @@ process.stdout.write(JSON.stringify(ra));
 	la("Pancake", kq["pancake"], "Đơn Pancake: sửa trên Pancake POS.")
 	la("chat lên Pancake", kq["chat"], "Đơn chat lên Pancake: sửa trên Pancake POS.")
 	dung("nguồn khác có chỗ sửa", all(kq[n] for n in ("web", "quay", "dat_truoc", "si", "la")))
-
-
-@ca("v828 thuần: tách thông tin hoá đơn lẫn trong lời chúc (công ty, MST, email, số dài) chỉ để xem; lời chúc thường giữ nguyên")
-def _tach():
-	ma = _ma_man() + """
-process.stdout.write(JSON.stringify([
-  sddTachHd('Happy Birthday Mẫu, Công ty TNHH Giả, MST 0100000000'),
-  sddTachHd('Chúc mừng sinh nhật mẹ'),
-  sddTachHd('Mừng thọ - xuất hoá đơn cho email ketoan@gia.vn'),
-  sddTachHd(''),
-  sddTachHd('0100000000 cty Giả')
-]));
-"""
-	a, b, c, d, e = _node(ma)
-	la("cắt ở Công ty", (a["loi_chuc"], a["hd"]), ("Happy Birthday Mẫu", "Công ty TNHH Giả, MST 0100000000"))
-	la("lời chúc thường", (b["loi_chuc"], b["hd"]), ("Chúc mừng sinh nhật mẹ", ""))
-	la("cắt ở xuất hoá đơn", (c["loi_chuc"], c["hd"]), ("Mừng thọ", "xuất hoá đơn cho email ketoan@gia.vn"))
-	la("rỗng", (d["loi_chuc"], d["hd"]), ("", ""))
-	la("chỉ hoá đơn", (e["loi_chuc"], e["hd"]), ("", "0100000000 cty Giả"))
 
 
 @ca("v828 thuần: bản gửi máy chủ giữ ô không đổi (cách trả, giảm, phí, địa chỉ), áp ô đã đổi, món về 0 thì bỏ; chuỗi rỗng Sales xoá vẫn là giá trị (không nuốt)")
@@ -259,9 +240,9 @@ def _xem_khoa():
 """.replace("(async function () {\n  var pc", "var DON_GOC = JSON.parse(JSON.stringify(DAP.mo_sua_don));\n(async function () {\n  var pc", 1)
 	kq = _node(ma)
 	la("Pancake không gọi máy chủ", kq["a"]["api"], 0)
-	dung("Pancake: câu khoá, không ô sửa, tách hoá đơn khỏi lời chúc",
+	dung("Pancake: câu khoá, không ô sửa, lời chúc còn đủ chữ",
 		"Đơn Pancake: sửa trên Pancake POS." in kq["a"]["html"] and "data-sddo" not in kq["a"]["html"] and "sddLuu" not in kq["a"]["html"]
-		and ">HPBD</span>" in kq["a"]["html"] and "Công ty Giả MST 0100000000" in kq["a"]["html"])
+		and ">HPBD, Công ty Giả MST 0100000000</span>" in kq["a"]["html"])
 	dung("khoá máy chủ: lý do, không ô sửa", "Đã gọi xe" in kq["b"] and "data-sddo" not in kq["b"])
 	la("Thêm món mở thẻ Tạo đơn của đúng hội thoại, đúng đơn", kq["htk"], ["HT-1", "DHT-0001"])
 	la("Codex #791: tới thẳng thẻ Tạo đơn (tab 1), không chỉ khung chat", kq["man"], ["khach", "HT-1", 1])

@@ -73,6 +73,14 @@ async function open(app,c,typing,mode,ui){
   before.html=before.html.replace(mkt,'<div class="gt" data-nhom="KHG"><div class="gi">💝</div><div><div class="gn">Khách hàng</div><div class="gs">1 nghiệp vụ</div></div></div>'+mkt);
   before.calls=[...before.calls,JSON.stringify(['vagabond.danh_gia_google.dem',{}])].sort();}
 
+ // v1217 (anh Việt 29/12/2026): ô Bán hàng tách thành Đơn hàng và Sales, Thu ngân POS. Số viết tay từng vai;
+ // hai bên trừ ô chung phải đúng bằng số ô Bán hàng cũ trong mẫu. Tập API không đổi.
+ const tach={sales:[17,11,7],quay:[16,11,7],marketing:[1,0,0],ketoan:[17,12,7],giamdoc:[2,2,1]}[name];
+ const bh=/<div class="gn">Bán hàng<\/div><div class="gs">(\d+) nghiệp vụ<\/div><\/div><\/div>/;
+ assert.equal(+bh.exec(before.html)[1],tach[0]+tach[1]-tach[2],name+' không mất, không thêm ô');
+ before.html=before.html.replace(bh,'<div class="gn">Đơn hàng và Sales</div><div class="gs">'+tach[0]+' nghiệp vụ</div></div></div>'+
+  (tach[1]?'<div class="gt" data-nhom="TN"><div class="gi">🏪</div><div><div class="gn">Thu ngân POS</div><div class="gs">'+tach[1]+' nghiệp vụ</div></div></div>':''));
+
  if(after.html!==before.html){fs.writeFileSync('/tmp/truoc-1113.html',before.html);fs.writeFileSync('/tmp/sau-1113.html',after.html);}
  assert.equal(after.html,before.html,name+' toàn trang');
  if(JSON.stringify([...new Set(after.calls)])!==JSON.stringify([...new Set(before.calls)])) console.error('EXTRA',after.calls.filter(x=>!before.calls.includes(x)),'MISSING',before.calls.filter(x=>!after.calls.includes(x)));

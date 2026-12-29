@@ -10,7 +10,7 @@ module.exports = [{
   ten: 'v901-dat-ban-30-ngay', cho: '.gwrap',
   du_lieu: { 'vagabond.dat_ban.ds_dat_ban': { message: { rows: rows, dem: { hom_nay: 0, ngay_mai: 1, '7_ngay': 1, '30_ngay': 3, da_qua: 2 }, hom_nay: ngay(0), khoang: '30_ngay', ly_do_mau: [] } } },
   mo: async function (t) {
-    await t.click('.gt[data-nhom="BH"]');
+    await t.click('.gt[data-nhom="TN"]');
     await t.waitForSelector('[data-go="DATBAN"]');
     await t.click('[data-go="DATBAN"]');
     await t.waitForSelector('[data-dscc="khoang|30_ngay"]', { timeout: 10000 });

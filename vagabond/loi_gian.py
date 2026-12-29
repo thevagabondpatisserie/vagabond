@@ -29,6 +29,9 @@ TIEN_TO_GIAN = (
 	"Vagabond: Pancake chan the don web",
 	"chi_phi_ai: có lượt gọi chưa ghi vào sổ",
 	"Zalo giám đốc: chưa",
+	"thong_bao: gui that bai",
+	"zalo_phat_hanh: khong doc duoc ban tin",
+	"van_don: đơn cũ không đọc được từ Pancake",
 )
 # Ô method của Error Log là Data 140 ký tự: so và ghi cùng một chuỗi đã cắt.
 DAI_TIEU_DE = 140

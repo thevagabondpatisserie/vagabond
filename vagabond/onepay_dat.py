@@ -237,7 +237,7 @@ def _lap_phieu(ten, t, kq, so):
 		frappe.get_doc({
 			"doctype": "File", "file_name": "onepay-%s.html" % kq["ma"], "is_private": 1,
 			"attached_to_doctype": PE, "attached_to_name": pe.name,
-			"content": bien_nhan_the_html("Đơn đặt bánh %s" % t["ma"], kq, so, luc),
+			"content": bien_nhan_the_html("Đơn đặt bánh %s" % t["ma"], kq, so, luc), "vgb_loai_giay": "bien-nhan",
 		}).insert(ignore_permissions=True)
 		pe.submit()
 		_giu_chu(pe, goc)

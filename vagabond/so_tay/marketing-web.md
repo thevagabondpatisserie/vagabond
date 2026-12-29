@@ -1017,7 +1017,7 @@ Từ khoá: mã đơn đầu, thẻ QR túi Grab, đơn thứ hai, giờ vắng,
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Marketing, quản lý | Bán hàng, Chương trình khuyến mãi - combo | ô Bật |
+| Marketing, quản lý | Đơn hàng và Sales, Chương trình khuyến mãi - combo | ô Bật |
 
 Máy đã lập sẵn bốn chương trình cho đơn đặt qua tab Tại quầy, đều đang TẮT và mức giảm 0: Đơn giao đầu tiên đặt thẳng trên web (mã GIAOLANDAU), Thẻ QR trong túi Grab (mã dùng một lần), Đơn thứ hai trong 14 ngày (ví quà), Giờ vắng 14h tới 17h cho đồ uống.
 
@@ -1286,7 +1286,7 @@ Từ khoá: hôm nay, cơ hội, khách chưa chốt, đơn bỏ dở, chat im, 
 | Sales, quản lý cửa hàng, Marketing | Hôm nay (/co-hoi-hom-nay) | [[Mở chat]], [[Đã xử lý]], [[Bỏ qua]] |
 | Giám đốc | Hôm nay, phần Quy tắc | [[Mô phỏng]], [[Tắt]], Dừng khẩn |
 
-Máy quét 15 phút, tìm chat khách im sau Lên đơn hay Thanh toán, form khách mở rồi hết hạn, đơn web bị từ chối. Khách mua ở kênh nào cũng tự đóng. Chỉ mô phỏng: máy KHÔNG gửi gì cho khách.
+Máy quét 15 phút, tìm chat khách im sau Lên đơn hay Thanh toán, form khách mở rồi hết hạn, đơn web bị từ chối. Khách mua ở kênh nào cũng tự đóng. Chat mà tiệm đã báo nhận tiền, đã lên đơn, hoặc quá giờ kênh cho nhắn (Facebook, Instagram 24 giờ, TikTok 48 giờ, Zalo 7 ngày) cũng tự đóng. Chỉ mô phỏng: máy KHÔNG gửi gì cho khách.
 
 **Các bước**
 1. Giám đốc mở Hôm nay, ở phần Quy tắc bấm [[Mô phỏng]] cho từng quy tắc muốn chạy. Máy chỉ xét chuyện từ lúc bật.
@@ -1303,6 +1303,7 @@ Máy quét 15 phút, tìm chat khách im sau Lên đơn hay Thanh toán, form kh
 **Lưu ý**
 - Lý do chỉ ghi khi có mã lỗi rõ; không có thì Chưa rõ. Giá trị ước tính chỉ có ở đơn web, không phải doanh thu.
 - Khách nhắn sau cùng là lượt Sales trả lời ở Madeleine, không vào đây.
+- Đơn web huỷ bên Pancake không tính là bị từ chối.
 
 ## Gửi đơn thật về Meta để quảng cáo học đúng
 Từ khoá: đơn thật, chiến dịch học sai, Conversions API, CAPI, Purchase, lượt mua, đơn chat, đơn quầy, Sales đặt hộ

@@ -51,6 +51,22 @@ var DU_LIEU = { 'vagabond.so_don.danh_sach': DANH_SACH,
   'vagabond.van_don.ds_shipper': { message: [{ user: GIAO, ten: 'Nhân viên Thử' }, { user: 'giao2.thu@example.com', ten: 'Nhân viên Mẫu' }] },
   'vagabond.van_don.ds_diem_pickup': { message: [{ ma: 'TCV', ngan: '9TCV', nhan: 'Pickup tại 9TCV', dia_chi: '9 Đường Mẫu' }] } };
 
+/* v1216: ghi chú của từng đơn tách bằng ĐÚNG phép của máy chủ (ghi_chu_don.ghep), để ảnh không khác màn thật. */
+var EPI = 'Bánh Ổ Epi, size 12cm', CANDLE = 'Bánh Ổ Candle, size 16cm', ROSE = 'Bánh Ổ Rose, size 16cm';
+function m(ma, ten, sl, kem) { return Object.assign({ ma: ma, ten: ten, sl: sl, anh: ANH[ma.charCodeAt(ma.length - 1) % (ANH.length || 1)] || '' }, kem ? { kem: 1 } : {}); }
+var THE = [
+  dong('web', 'VGB2611E0104', '2026-11-20', '9h - 11h', 'Khách Mẫu A', [m('B-1', EPI, 1)], 'TCV', 'cho_giao', { ma_nguon: [{ nhan: 'Mã web', ma: 'DW-2611-00104' }], dat: '2026-11-19 21:10', dia_chi: '18 Đường Mẫu, Phường Tân Định', ghi: 'BÁNH TẶNG - KHÔNG KÈM HOÁ ĐƠN\n1. Epi Ø12cm | lời chúc: Chúc mừng sinh nhật Bé Na 5 tuổi', vdo: vd('00104', 'Chờ giao', { dia_chi: '18 Đường Mẫu, Phường Tân Định', goi_truoc: 1 }) }),
+  dong('web', 'VGB2611E0105', '2026-11-20', '11h - 13h', 'Khách Mẫu B', [m('B-2', CANDLE, 1), m('B-3', ROSE, 2), m('X-1', 'Chọn bánh màu hồng', 1, 1), m('N-1', 'Nến số 5', 1, 1), m('D-1', 'Dĩa giấy', 10, 1)], 'SALES', 'cho_giao', { dat: '2026-11-20 08:05', dia_chi: '5 Đường Minh Hoạ, Phường Thảo Điền', tien: 1577000, thu: 1577000,
+    ghi: 'DỊ ỨNG: hạt điều\n1. Candle Ø16cm | màu bánh: Hồng | lời chúc: Happy Birthday Mom | thiệp nhỏ: Con chúc mẹ luôn vui, khoẻ và trẻ mãi. Cả nhà thương mẹ nhiều. | kèm: Nến số 5\n2. Rose Ø16cm | lời chúc: Mừng thọ bà ngoại', vdo: vd('00105', 'Chờ giao', { dia_chi: '5 Đường Minh Hoạ, Phường Thảo Điền', tien_thu_ho: 1577000, chup_truoc: 1 }) }),
+  dong('chat', 'VGB2611E0106', '2026-11-20', '15h - 17h', 'Khách Mẫu C', [m('B-1', EPI, 3)], 'TCV', 'cho_giao', { nhom: 'lay', tu_lay: 1, dat: '2026-11-18 15:00', ghi: 'Chúc mừng khai trương\nXuất hoá đơn Công ty Giả, MST 0100000000, ke.toan@vi-du.test', ghi_chu: 'Khách lấy sớm 10 phút', vdo: vd('00106', 'Chờ khách lấy', { kenh: 'Khách tự lấy', diem_pickup: 'TCV' }) })
+];
+THE.forEach(function (r) {
+  var ra = JSON.parse(require('child_process').execFileSync('python3', ['-B', '-c', 'import sys,json\nfrom vagabond import ghi_chu_don as g\nd=json.load(sys.stdin)\nd["gc"]=g.ghep(d["mon"],d["ghi"],d["ghi_chu"])\nprint(json.dumps(d))'],
+    { input: JSON.stringify(r), cwd: require('path').resolve(__dirname, '..', '..') }));
+  r.mon = ra.mon; r.gc = ra.gc; r.anh = r.mon[0].anh; r.loi_chuc = r.ghi;
+});
+var DU_LIEU_THE = Object.assign({}, DU_LIEU, { 'vagabond.so_don.danh_sach': { message: Object.assign({}, DANH_SACH.message, { rows: THE }) } });
+
 async function moSoDon(t) {
   await t.fill('.vgbtim', 'đơn hàng');
   await t.waitForSelector('#vgbKQ [data-go="QLDT"]');
@@ -63,6 +79,9 @@ async function bamDon(t, ma) { await t.click('[data-sddthe$="' + ma + '"]', { po
 function canh(ten, lam) { return { ten: ten, cho: '.gwrap', du_lieu: DU_LIEU, mo: async function (t) { await moSoDon(t); if (lam) await lam(t); await t.waitForTimeout(300); } }; }
 
 module.exports = [
+  { ten: 'so-don-the', cho: '.gwrap', du_lieu: DU_LIEU_THE, mo: async function (t) { await moSoDon(t); await t.evaluate(function () { document.querySelector('[data-sddthe]').scrollIntoView(); }); await t.waitForTimeout(300); } },
+  { ten: 'so-don-the-2', cho: '.gwrap', du_lieu: DU_LIEU_THE, mo: async function (t) { await moSoDon(t); await t.evaluate(function () { document.querySelectorAll('[data-sddthe]')[1].scrollIntoView(); }); await t.waitForTimeout(300); } },
+  { ten: 'so-don-the-xem', cho: '.gwrap', du_lieu: DU_LIEU_THE, mo: async function (t) { await moSoDon(t); await bamDon(t, 'VGB2611E0105'); await t.waitForTimeout(400); } },
   canh('so-don', async function (t) {
     /* Nút việc không được đè lên tiền thu, người giao (v1134: ở 390 px nút Phân công giao hàng che số tiền). */
     var de = await t.evaluate(function () { return [].slice.call(document.querySelectorAll('[data-sddthe] [data-sddviec]')).filter(function (n) {

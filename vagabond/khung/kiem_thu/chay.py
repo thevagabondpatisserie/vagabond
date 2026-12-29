@@ -40,6 +40,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_khoa_van_don_1047,
 	thu_toc_do_1053,
 	thu_tach_marketing_1101,
+	thu_tach_thu_ngan_1217,
 	thu_ghi_moc_1076, thu_bao_cham_cong_1079,
 	thu_bang_mon_1077,
 	thu_mo_bang_mon_1047,
@@ -413,6 +414,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_meta_doc_bu_839,
 	# v818 (#760 nền + M01 + M02) cơ hội bán hàng máy tự tìm, màn Hôm nay, chỉ mô phỏng.
 	thu_co_hoi_818,
+	# v1214 xử lỗi trên màn Hôm nay của giám đốc (anh Việt 29/12/2026).
+	thu_loi_man_giam_doc_1214,
 	thu_grab_lai_829,
 	# v830 (#760 M06b) phương án quảng cáo GrabFood dạng nháp, cổng chặn tạo, mô phỏng gửi lệnh.
 	thu_grab_qc_830,
@@ -750,6 +753,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tra_truoc_app_837,
 	thu_tra_truoc_mot_man_1187,
 	thu_tra_truoc_tu_dong_1198,
+	thu_ten_tep_phieu_chi_1211,
 	thu_ke_toan_loi_839,
 	# v868 hoàn cọc khách vào TK cá nhân Giám đốc (anh Việt duyệt ảnh 16/12/2026).
 	thu_hoan_coc_851,
@@ -909,6 +913,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tim_theo_hang_1092,
 	# v1101 tách phân hệ Khách hàng và Marketing (anh Việt 27/12/2026).
 	thu_tach_marketing_1101,
+	thu_tach_thu_ngan_1217,
 	thu_phan_quyen_a_1113,
 	thu_quyen_bo_phan_1128,
 	thu_quyen_vao_b2a,
@@ -957,10 +962,14 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_don_mua_hoa_don_1186,
 	# v1192 Zalo của giám đốc: đọc, soạn sẵn, bấm mới gửi, chỉ chủ thấy (anh Việt 29/12/2026).
 	thu_zalo_gd_1192,
+	# v1213 Thư của giám đốc: chỉ chủ thấy, chỉ đọc, không lưu thư (anh Việt 29/12/2026).
+	thu_thu_gd_1213,
 	# v1196 nhắc duyệt đơn nhân sự trong 24 giờ, ghim app không báo đổi máy (anh Việt 29/12/2026).
 	thu_nhac_duyet_1196,
 	# v1198 in cờ bánh xếp A4 (anh Việt 29/12/2026).
 	thu_co_banh_1198,
+	# v1216 thẻ đơn không lặp tên bánh, lời chúc tách chip (anh Việt 30/12/2026).
+	thu_the_don_1216,
 )
 
 
