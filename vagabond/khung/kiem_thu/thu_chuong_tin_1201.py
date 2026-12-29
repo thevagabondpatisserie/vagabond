@@ -121,4 +121,6 @@ def _app():
 def _cham():
 	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/chuong_tin_1201.js"], capture_output=True, text=True, timeout=60)
 	la("[số lần hỏi, số nốt đã phát]", json.loads(r.stdout or "null") or r.stderr[-600:], {"chua_cham": [0, 0], "cham_chua_co_quyen": [0, 0],
-		"cham_co_quyen": [1, 0], "khach_nhan": True, "cham_nua_khong_keu_lai": 0, "da_tat": [0, 0]})
+		"cham_co_quyen": [1, 0], "khach_nhan": True, "cham_nua_khong_keu_lai": 0, "da_tat": [0, 0],
+		# mở hai tab: một tin chỉ một tab kêu; câu gửi dồn đã gộp thì tab hỏi thưa cũng không kêu bù; tin sau vẫn kêu
+		"hai_tab_mot_tin": [True, False], "hai_tab_nhan_don": 0, "hai_tab_tin_sau": [True, False]})

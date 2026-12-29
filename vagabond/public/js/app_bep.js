@@ -102081,7 +102081,7 @@ function tienKhoiChonBao() {
 /* ---------- v1201 (anh Việt 29/12/2026: "làm thêm cả tiếng chuông báo cho tin nhắn đến của khách hàng") ----------
    Ngắn dưới 2 giây vì mỗi ngày vài trăm tin, và khác hẳn chuông đơn (dài 5 giây) lẫn âm tiền về (cao, trong).
    Mỗi máy nhớ một kiểu, có Tắt tiếng. Nhịp nghe tin ở 97-hop-thu.js (htkNhipChay). */
-var TIN_KHOA_MAU = 'vgb_tin_mau_bao', TIN_KHOA_LUC = 'vgb_tin_luc_keu', TIN_GIAN = 10000;
+var TIN_KHOA_MAU = 'vgb_tin_mau_bao', TIN_KHOA_LUC = 'vgb_tin_luc_keu', TIN_KHOA_MA = 'vgb_tin_ma_keu', TIN_GIAN = 10000;
 var TIN_MAU_BAO = [
   { ma: 'hai_not', ten: 'Hai nốt', mo_ta: 'Hai nốt ấm đi lên, nghe là biết có tin.' },
   { ma: 'giot_nuoc', ten: 'Giọt nước', mo_ta: 'Một tiếng nhỏ và trong, hợp chỗ yên tĩnh.' },
@@ -102124,11 +102124,15 @@ function tinCoMoi(cu, r) {
   return moi;
 }
 /* Khách gửi liền mấy câu thì kêu một lần trong TIN_GIAN. Mốc nằm ở localStorage nên mở hai tab cũng chỉ một tab kêu.
-   Tab nào phát được tiếng mới ghi mốc: tab loa còn khoá mà ghi trước thì tab kia im theo, mất hẳn tiếng (Codex #1213). */
-function tinBao() {
+   Tab nào phát được tiếng mới ghi mốc: tab loa còn khoá mà ghi trước thì tab kia im theo, mất hẳn tiếng (Codex #1213).
+   ma: mã tin vừa nghe, cũng nhớ chung: tab hỏi thưa nhận cùng tin sau hơn 10 giây thì không kêu lại, kể cả tin đã gộp vào tiếng trước. */
+function tinBao(ma) {
   if (!tinBat()) return;
   tinKeu(function () {
-    var luc = 0, nay = Date.now();
+    var luc = 0, nay = Date.now(), cu = '';
+    try { cu = localStorage.getItem(TIN_KHOA_MA) || ''; } catch (e) { }
+    if (ma && ma === cu) return false;
+    try { if (ma) localStorage.setItem(TIN_KHOA_MA, ma); } catch (e) { }
     try { luc = +localStorage.getItem(TIN_KHOA_LUC) || 0; } catch (e) { }
     if (nay >= luc && nay - luc < TIN_GIAN) return false;
     try { localStorage.setItem(TIN_KHOA_LUC, String(nay)); } catch (e) { }
@@ -115310,7 +115314,7 @@ function htkNhipChay() {
       HTK_NHIP.luc = Date.now();
       try {
         var r = (await api(HTK_M + 'nhip')) || {}, ma = r.n || '';
-        if (tinCoMoi(HTK_NHIP.nghe, r)) tinBao();
+        if (tinCoMoi(HTK_NHIP.nghe, r)) tinBao(HTK_NHIP.nghe.k + '|' + HTK_NHIP.nghe.kr);
         if (xem && ma !== HTK_NHIP.ma) {
           HTK_NHIP.ma = ma;
           HTK_NHIP.ds.forEach(function (m) { m.lap(); });

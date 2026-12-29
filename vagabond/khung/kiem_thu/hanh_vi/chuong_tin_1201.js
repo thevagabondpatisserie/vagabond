@@ -6,13 +6,13 @@
 var fs = require('fs'), path = require('path'), vm = require('vm'), dg = require('./dom_gia.js');
 var BEP = path.resolve(__dirname, '..', '..', '..', 'public', 'js', 'bep');
 
-function may(mau) {
+function may(mau, khoChung) {
   var tl = dg.taiLieuGia(), nghe = [], hen = [], so = 0, gio = 1790000000000, m = { not: 0, hoi: 0, quyen: false, tra: { n: '1', k: 'cu', kr: '' } };
   if (!tl.head) tl.head = tl.createElement('head');
   tl.hidden = false;
   tl.addEventListener = function (l, f) { nghe.push([l, f]); };
   tl.removeEventListener = function (l, f) { nghe = nghe.filter(function (x) { return x[0] !== l || x[1] !== f; }); };
-  var kho = mau ? { vgb_tin_mau_bao: mau } : {}, trongCham = false;
+  var kho = khoChung || (mau ? { vgb_tin_mau_bao: mau } : {}), trongCham = false;
   function nut() { return { gain: { value: 0, setValueAtTime: function () {}, linearRampToValueAtTime: function () {}, exponentialRampToValueAtTime: function () {} }, connect: function () {} }; }
   function Loa() { this.state = trongCham ? 'running' : 'suspended'; this.currentTime = 0; this.destination = {}; }
   Loa.prototype = { createGain: nut, createOscillator: function () { return { frequency: {}, connect: function () {}, start: function () { m.not++; }, stop: function () {} }; },
@@ -33,6 +33,8 @@ function may(mau) {
   m.tua = async function (giay) {
     for (var i = 0; i < giay; i++) { gio += 1000; var d = hen.filter(function (x) { return x.luc <= gio; }); hen = hen.filter(function (x) { return x.luc > gio; }); d.forEach(function (x) { x.f(); }); await nghi(); }
   };
+  /* Khung Madeleine đang mở: htkHen là cửa màn thật dùng, làm nhịp hỏi 3 giây. */
+  m.moMadeleine = function () { g.htkHen({ isConnected: true }, 15000, function () { return Promise.resolve(); }); };
   return m;
 }
 
@@ -44,5 +46,13 @@ function may(mau) {
   m.tra.k = 'moi'; await m.tua(20); R.khach_nhan = m.not > 0;
   var n = m.not; await m.cham(); await m.tua(30); R.cham_nua_khong_keu_lai = m.not - n;
   var t = may('tat'); t.quyen = true; await t.cham(); t.tra.k = 'moi'; await t.tua(30); R.da_tat = [t.hoi, t.not];
+  /* Codex #1213: hai tab chung một máy, tab Madeleine hỏi mỗi 3 giây, tab màn khác khoảng 15 giây. Cùng một tin thì chỉ một tab kêu. */
+  var chung = {}, a = may('', chung), b = may('', chung);
+  a.quyen = b.quyen = true; a.moMadeleine(); await a.cham(); await b.cham();
+  async function hai(giay) { for (var i = 0; i < giay; i++) { await a.tua(1); await b.tua(1); } }
+  async function dem(giay) { var x = a.not, y = b.not; await hai(giay); return [a.not > x, b.not > y]; }
+  await hai(5); a.tra.k = b.tra.k = 'tin1'; R.hai_tab_mot_tin = await dem(40);
+  a.tra.k = b.tra.k = 'tin2'; await hai(3); var d2 = a.not + b.not; a.tra.k = b.tra.k = 'tin3'; await hai(40); R.hai_tab_nhan_don = a.not + b.not - d2;
+  a.tra.k = b.tra.k = 'tin4'; R.hai_tab_tin_sau = await dem(40);
   console.log(JSON.stringify(R));
 })().catch(function (e) { console.error(e); process.exitCode = 1; });
