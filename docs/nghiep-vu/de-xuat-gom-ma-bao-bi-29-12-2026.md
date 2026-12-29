@@ -61,7 +61,7 @@ Bản in đơn mua, màn Đơn mua hàng và Nhận hàng hiện:
 
 - Hàng có hãng: Nhãn hiệu, Xuất xứ, Quy cách.
 - Bao bì đặt in riêng: Quy cách, Chất liệu, In ấn (không có nhãn hiệu).
-- Ô nào trống thì không in dòng đó. Trống cả thì in tên hàng nhà cung cấp như cũ, để không mất thông tin.
+- Ô nào trống thì không in dòng đó. Trống cả, hoặc ba dòng chưa mang đủ hạng, phần trăm của tên gốc, thì in thêm tên hàng nhà cung cấp như cũ.
 
 Cách lưu đề nghị:
 
@@ -69,7 +69,7 @@ Cách lưu đề nghị:
 2. Điền sẵn: nhãn hiệu bằng cách dò các hãng ở ô Thương hiệu trong tên hàng (`hang_duoc_mua.ten_goi`); quy cách từ `quy_cach_trong_ten` và đơn vị đã đối chiếu; xuất xứ không đoán, Thu mua ghi một lần cho mỗi hãng, các tên khác cùng hãng của cùng món tự theo.
 3. Khi lưu đơn mua, ba giá trị chép xuống dòng đơn, để đơn đã gửi không đổi khi sửa danh mục.
 4. Bao bì: tách ô Quy cách đã khai thành số đo, giấy và in ấn; không tách chắc được thì để cả câu ở dòng Quy cách.
-5. `vgb_hang_mua` giữ nguyên để khớp hoá đơn, chỉ thôi in ra khi đã có ít nhất nhãn hiệu hoặc quy cách.
+5. `vgb_hang_mua` giữ nguyên để khớp hoá đơn, chỉ thôi in ra khi ba dòng mới cộng tên món đã mang đủ thông tin phân biệt: có nhãn hiệu hoặc quy cách, VÀ mọi hạng, số hiệu, phần trăm mà `dau_hang(tên hàng)` đọc được đều có mặt trên tên món hoặc các dòng mới. Còn thiếu (ví dụ 35% béo, hạng MK4) thì tự thêm vào dòng Quy cách; không thêm được thì vẫn in tên gốc.
 6. Sửa ở chỗ đang có (nút Đổi tên hàng ở Gom yêu cầu mua, nút Sửa ở Đơn mua hàng), không thêm màn.
 7. Số tiền trên bản in dùng dấu chấm hàng nghìn.
 
@@ -77,10 +77,14 @@ Cách lưu đề nghị:
 
 Làm sau mục 3 và 4. Chỉ yêu cầu nhà làm bao bì riêng cho tiệm; nhà bán hàng có hãng giữ tên của họ, hệ thống tự nối.
 
-Câu yêu cầu: ghi mã của tiệm ở ô Mã hàng hoá trên hoá đơn điện tử, không được thì ghi mã ở đầu tên hàng. Đơn mua đã in sẵn cột Mã hàng nên họ chép theo. Phần mềm thêm một bước: hoá đơn có đúng mã đang mở thì nối theo mã trước, không có mới dò theo tên.
+Câu yêu cầu: ghi mã của tiệm ở ô Mã hàng hoá trên hoá đơn điện tử, không được thì ghi mã ở đầu tên hàng. Đơn mua đã in sẵn cột Mã hàng nên họ chép theo. Mã ghi trên hoá đơn chỉ là gợi ý, không thắng ánh xạ đã đối chiếu:
 
-## 6. Câu hỏi cho Codex
+- mã trùng với món dò theo tên: nối như hiện nay;
+- tên chưa có ánh xạ, mã đang mở, đơn vị đúng: chỉ điền sẵn khi mã đó có trên đơn mua hoặc phiếu nhập chưa có hoá đơn của đúng nhà cung cấp; không có thì để người chọn;
+- mã khác món dò theo tên: để dòng trống mã, ghi cả hai món làm gợi ý, người đối chiếu chọn. Tổng tiền khớp không đủ để kết luận đúng món.
 
-1. Mục 3: có cặp nào còn gom được mà không làm người xin lấy nhầm cỡ, hoặc cặp nào ở 3.1 không nên gom?
-2. Mục 4: lưu theo `MInvoice NCC Map` rồi chép xuống dòng đơn có đường nào làm rơi, chép sai khi một mã có hai hãng trên một đơn, khi gộp dòng, khi đổi nhà cung cấp?
-3. Mục 5: nối theo mã ghi trên hoá đơn có rủi ro gì khi nhà cung cấp chép nhầm mã?
+## 6. Kết quả bàn với Codex
+
+- Danh sách mã ở mục 3: không có góp ý.
+- Mục 4: phải giữ hạng và phần trăm béo khi thôi in tên gốc. Đã thêm ở ý 5, kèm ca kiểm: tên có 35% phải còn 35% trên bản in và màn Nhận hàng.
+- Mục 5: mã nhà cung cấp chép có thể nhầm. Đã đổi thành gợi ý, mâu thuẫn thì người xác nhận.
