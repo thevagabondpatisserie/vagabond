@@ -27,6 +27,12 @@ Việc Bếp: Hoàn tất lệnh không xoá dòng đế, hộp, túi. Máy tự
 Việc Sales / Quầy: Nhập đơn tay chọn Hàng tặng thì lưu xong máy mở đơn, chọn lý do rồi gửi quản lý duyệt. | Bán hàng tặng: lập đơn và chọn lý do tặng
 Việc Kế toán: Mạng Wifi tiệm đổi thì tin tới trong vài phút. Mở Cài đặt chấm công, bấm Thêm mạng này. | Mạng Wifi đổi, ghim điểm làm lệch
 
+## v1179
+- Quà tặng máy tự thêm vào đơn đặt
+Mới: Chương trình Tặng món và Mua X tặng Y ở màn Khuyến mãi có ô Tổng số món quà. Tặng đủ số món là máy tự ngừng, không cần ngày kết thúc. | Quà tặng máy tự thêm vào đơn đặt
+Mới: Khăn hộp Tết tính theo hộp: mỗi hộp một khăn, 150 hộp đầu tiên. Đơn đã đặt trước được máy bù đủ khăn, tiền đơn không đổi. | Quà tặng máy tự thêm vào đơn đặt
+Việc Sales / Quầy: Khách mua nhiều hộp Tết thì xem dòng khăn 0 đ trong đơn đã bằng số hộp chưa. Gần hết quà thì đơn cuối chỉ nhận phần còn lại. | Quà tặng máy tự thêm vào đơn đặt
+
 ## v1178
 - Chụp phiếu giao hàng, máy điền sẵn số
 Mới: Phiếu giao ghi đơn vị tiếng Anh như BAG, TIN, ROLL thì máy vẫn điền sẵn số cho món đặt theo Túi, Bao, Lon, Cuộn. | Chụp phiếu giao hàng, máy điền sẵn số

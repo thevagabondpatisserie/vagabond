@@ -321,6 +321,41 @@ def _dem_da_dung(ma_ctkm, ngay=None, thu_ngan=None, sdt=None, khoa=False):
 		return 0
 
 
+CACH_TANG = ("Tang mon", "Mua X tang Y")
+
+
+def mon_moi_bo(km):
+	"""Một phần quà của chương trình gồm mấy món (mua 1 hộp tặng 1 khăn là 1)."""
+	ds = km.get("dong_mon")
+	if ds is None:
+		ds = frappe.get_all("Vagabond CTKM Mon", filters={"parent": km.get("name"), "parenttype": "Vagabond CTKM"},
+			fields=["vai_tro", "so_luong"], limit_page_length=0)
+	return sum(flt(m.get("so_luong")) or 1 for m in ds if m.get("vai_tro") != "Dieu kien") or 1
+
+
+def luot_qua(ma_ctkm, khoa=False):
+	"""{dòng lượt: số món quà đang giữ}, bỏ lượt đã trả. khoa: đọc sau khoá, thấy cả lượt vừa ghi ở giao dịch khác."""
+	return {r[0]: flt(r[1]) for r in frappe.db.sql("select name, so_qua from `tabVagabond CTKM Su Dung` where ctkm = %%s and ifnull(da_tra, 0) = 0%s"
+		% (" for update" if khoa else ""), (ma_ctkm,))}
+
+
+def qua_con(km, khoa=False, luot=None):
+	"""v1179 (anh Việt 29/12/2026: "150 hộp đầu tiên không cần tính ngày", "tính theo hộp"). Số món quà còn tặng được, None là
+	chương trình không giới hạn theo số món. MỘT nơi tính cho quầy, đơn đặt, trang khách. luot: dòng lượt của chính đơn đang
+	xét, phần nó đang giữ không bị tính là của đơn khác và không bao giờ bị lấy lại."""
+	tran = flt(km.get("so_qua_toi_da"))
+	if tran <= 0 or km.get("cach_thuc") not in CACH_TANG:
+		return None
+	giu = luot_qua(km["name"], khoa)
+	cua_minh = giu.pop(luot, 0) if luot else 0
+	return max(0, cua_minh, tran - sum(giu.values()))
+
+
+def bo_con(km, con):
+	"""THUẦN khi km có dong_mon. Còn tặng được mấy phần quà trọn vẹn, None là không giới hạn."""
+	return None if con is None else int(con / mon_moi_bo(km) + 0.0001)
+
+
 def _hop_han_muc(km, sdt=None, ngay=None, khoa=False):
 	"""Tra (duoc_hay_khong, ly_do). Day la lop chan gian lan quan trong nhat:
 	mot chuong trinh giam sau ma khong co han muc thi mot thu ngan co the bam
@@ -330,6 +365,8 @@ def _hop_han_muc(km, sdt=None, ngay=None, khoa=False):
 	if cint(km.get("so_lan_toi_da")):
 		if _dem_da_dung(ma, khoa=khoa) >= cint(km["so_lan_toi_da"]):
 			return False, "chương trình đã dùng hết %d lượt" % cint(km["so_lan_toi_da"])
+	if bo_con(km, qua_con(km, khoa)) == 0:
+		return False, "chương trình đã tặng hết %d món quà" % cint(km["so_qua_toi_da"])
 	if cint(km.get("lan_moi_ngay")):
 		if _dem_da_dung(ma, ngay=ngay, khoa=khoa) >= cint(km["lan_moi_ngay"]):
 			return False, "hôm nay đã dùng hết %d lượt của chương trình" % cint(km["lan_moi_ngay"])
@@ -531,9 +568,12 @@ def _tinh_mot(km, gio, tong_hd):
 	# trinh thanh vo tac dung (bat duoc luc chay thu 11/08/2026).
 	tran_vong = int(sum(d["qty"] for d in gio)) + 10
 	so_bo = 0
+	bo_toi_da = km.get("bo_toi_da")  # v1179: số phần quà còn lại, tinh() đọc trước; None là không giới hạn
 	giam = 0.0
 	tang_dem, giam_dem, thieu_dem = {}, {}, {}
 	for _ in range(tran_vong):
+		if bo_toi_da is not None and so_bo >= bo_toi_da:
+			break
 		if dieu_kien:
 			du = True
 			for m in dieu_kien:
@@ -591,7 +631,7 @@ def _tinh_mot(km, gio, tong_hd):
 
 	if not giam and not them:
 		return {"giam": 0, "dien_giai": "hoá đơn chưa có món ưu đãi của chương trình", "them_mon": []}
-	return {"giam": giam, "dien_giai": ", ".join(ten_uu_dai) or "đủ điều kiện", "them_mon": them}
+	return {"giam": giam, "dien_giai": ", ".join(ten_uu_dai) or "đủ điều kiện", "them_mon": them, "so_qua": sum(tang_dem.values())}
 
 
 def _ten_mon(ma):
@@ -799,7 +839,7 @@ def ds_ctkm(quay=None, nguon=None, khach=None, sdt=None, ngay=None, tat_ca=0):
 			"hd_toi_thieu", "sl_toi_thieu", "giam_toi_da", "pham_vi",
 			"tu_ngay", "den_ngay", "gio_tu", "gio_den", "kenh", "quay",
 			"doi_tuong", "hang_khach", "nhom_khach", "nhom_mon", "da_dung",
-			"lan_moi_ngay", "lan_moi_ca", "lan_moi_khach", "so_lan_toi_da",
+			"lan_moi_ngay", "lan_moi_ca", "lan_moi_khach", "so_lan_toi_da", "so_qua_toi_da",
 			"hien_web", "web_anh", "web_mo_ta", "vi_phat", "vi_dip", "tu_them",
 		] + THU_TRONG_TUAN,
 		order_by="uu_tien asc, ten asc",
@@ -833,6 +873,8 @@ def ds_ctkm(quay=None, nguon=None, khach=None, sdt=None, ngay=None, tat_ca=0):
 		o["ly_do"] = ly_do
 		# v589: man cau hinh noi luon chuong trinh co dung duoc tren web khong.
 		o["ly_do_web"] = ly_do_khong_web(km)
+		if flt(km.get("so_qua_toi_da")) and km.cach_thuc in CACH_TANG:
+			o["da_tang"] = sum(luot_qua(km.name).values())
 		ra.append(o)
 	return {"km": ra}
 
@@ -1203,6 +1245,8 @@ def tinh(items, ctkm=None, ma=None, combo=None, quay=None, nguon=None,
 		if not ok:
 			bo.append({"ten": km.get("ten"), "ly_do": ly_do})
 			continue
+		if not cint(bo_qua_han_muc):
+			km["bo_toi_da"] = bo_con(km, qua_con(km))
 		kq = _tinh_mot(km, gio, tong_hd)
 		giam = flt(kq.get("giam"))
 		if flt(km.get("giam_toi_da")) and giam > flt(km["giam_toi_da"]):
@@ -1223,6 +1267,7 @@ def tinh(items, ctkm=None, ma=None, combo=None, quay=None, nguon=None,
 			"nhan_cach": NHAN_CACH_THUC.get(km.get("cach_thuc"), km.get("cach_thuc")),
 			"giam": _vnd(giam),
 			"dien_giai": kq.get("dien_giai") or "",
+			"so_qua": flt(kq.get("so_qua")),
 			"can_otp": cint(km.get("can_otp")),
 			"voucher": ma if km["name"] == ma_ctkm_tu_voucher else "",
 		})
@@ -1301,6 +1346,7 @@ def ghi_su_dung(kq, si_name=None, quay=None, nguon=None, khach=None, sdt=None,
 				"voucher": a.get("voucher") or "",
 				"hoa_don": si_name,
 				"tien_giam": flt(a.get("giam")),
+				"so_qua": flt(a.get("so_qua")),
 				"thu_ngan": frappe.session.user,
 				"quay": (quay or "").strip(),
 				"kenh": (nguon or "").strip(),
@@ -1653,7 +1699,7 @@ TRUONG_CTKM = [
 	"nhom_mon", "tu_ngay", "den_ngay", "gio_tu", "gio_den", "kenh", "quay",
 	"doi_tuong", "hang_khach", "nhom_khach", "cach_ma", "ma_co_dinh",
 	"han_ma", "can_otp", "lan_moi_ngay", "lan_moi_ca", "lan_moi_khach",
-	"so_lan_toi_da", "ghi_chu", "hien_web", "web_anh", "web_mo_ta",
+	"so_lan_toi_da", "so_qua_toi_da", "ghi_chu", "hien_web", "web_anh", "web_mo_ta",
 	"vi_phat", "vi_dip", "vi_so_lan", "vi_han_ngay", "tu_them", "ten_qua_web",
 ] + THU_TRONG_TUAN
 
