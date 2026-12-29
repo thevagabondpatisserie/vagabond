@@ -2164,20 +2164,19 @@ Từ khoá: dòng gộp, trừ một cục, SePay báo một khoản cả lô, V
 MB có thể trừ cả lô một dòng ("VAGABOND TT Lo LC-... N GD ..."). Máy nhận dòng đó theo mã lô hay số tham chiếu lô.
 
 **Các bước**
-1. Trên BIZ MBBank tải tệp zip UNC của lô, giữ nguyên tệp. Không cần tải bảng kết quả.
-2. Ở danh sách lô bấm [[Tải kết quả từ MB]], chọn tệp zip, của lô nào cũng được, nhiều lô một lượt cũng được. Hệ thống xếp về đúng lô theo số tham chiếu trên sao kê và đính UNC vào từng hồ sơ.
-3. Mở lô, thẻ "Kết quả chuyển từ MB" cho thấy từng lần chuyển đã đủ UNC chưa. Lệnh MB báo không thành công hay lệch tiền hiện đỏ: không được ghi nhận, kế toán xử riêng.
+1. Trên BIZ MBBank tải tệp zip UNC của lô, giữ nguyên tệp. Không cần bảng kết quả.
+2. Ở danh sách lô bấm [[Tải kết quả từ MB]], chọn tệp zip của một hay nhiều lô. Hệ thống tự xếp về đúng lô và đính UNC vào từng hồ sơ.
+3. Mở lô, thẻ "Kết quả chuyển từ MB" cho thấy từng lần chuyển đủ UNC chưa. Lệnh hiện đỏ thì không ghi nhận, kế toán xử riêng.
 4. Thẻ "Dòng gộp đúng tổng" hiện thì bấm [[Ghi nhận các dòng đã khớp]]: máy ghi phiếu chi đúng số từng hồ sơ, nối vào phần tương ứng của dòng gộp.
 
 **Lưu ý**
 - Giám đốc duyệt sau: bấm lại [[Ghi nhận các dòng đã khớp]], hoặc mở hồ sơ bấm [[Ghi nhận đã thanh toán]].
 - Thẻ "Dòng gộp lệch" (kèm phí, thiếu lệnh): máy không tách, kế toán đối chiếu tay từng hồ sơ.
 - Đã có dòng gộp thì mọi lệnh trong lô bị chặn chuyển lần hai.
-- Chưa tải kết quả MB thì dòng gộp phải đúng tổng cả lô. Đã tải thì chỉ tính lệnh thành công.
-- Phải là tệp tải từ BIZ MBBank, không nhận ảnh chụp. Tải lại không đính trùng UNC.
-- Tiền ra chưa lên sao kê thì hệ thống chưa biết tệp của lô nào: đợi sao kê về rồi tải lại.
-- Tiền đã ra mà còn thiếu UNC: Việc cần làm của Kế toán có dòng "Lô chi MB thiếu UNC", bấm là mở đúng lô, đủ UNC thì tự mất.
-- Tải hôm sau vẫn được: có bảng kết quả thì ngày chi theo "Ngày khởi tạo" lệnh trên MB, chỉ có UNC thì theo ngày sao kê.
+- Không nhận ảnh chụp. Tải lại không đính trùng UNC.
+- Tiền ra chưa lên sao kê thì đợi sao kê về rồi tải lại.
+- Tiền đã ra mà thiếu UNC: Việc cần làm của Kế toán có dòng "Lô chi MB thiếu UNC", đủ thì tự mất.
+- Tải hôm sau vẫn được: ngày chi theo ngày tạo lệnh trên bảng MB, không có bảng thì theo ngày sao kê.
 
 ## Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
 Từ khoá: hai đợt, DOT 2, nhiều dòng sao kê một lô, dòng gộp lệch, bảng kết quả của lô khác, tải nhầm bảng
