@@ -419,6 +419,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_food_app_834,
 	# v822 màn Hôm nay của giám đốc (phương án B) và chi phí AI theo việc có trần chi mỗi ngày.
 	thu_hom_nay_gd_822,
+	# v1200 Kiểm bánh cuối ngày: đếm kín, bánh trong tủ của Sales, nối Nhận bánh, chỉ chỗ lệch.
+	thu_kiem_cuoi_ngay_1200,
 	# v1046 Bốn số lãi trên màn đó (anh Việt chọn cả bốn số 25/12/2026).
 	thu_bon_so_lai_1046,
 	# v828 Ghi chính thức hàng loạt người thử việc chuyển từ iPOS (anh Việt 16/12/2026).

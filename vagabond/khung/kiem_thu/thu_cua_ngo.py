@@ -390,6 +390,9 @@ CUA_NGO = {
 	# cung, khong con duong nao mo lai. Xem `vagabond/kiem_kho.py`.
 	# `con_tren_quay_web` them 03/09/2026: cua cho KHACH VANG LAI (allow_guest)
 	# nuoi tab In store cua trang dat banh. Chi doc, chi tra ten-anh-gia-so con.
+	# v1200 Kiểm bánh cuối ngày: đọc danh sách đếm (không kèm số máy của món chưa đếm), ghi số đếm,
+	# ghi lý do lệch, trả lời đợt Nhận bánh cùng chuyến hay không, xem chỗ lệch, đọc ảnh phiếu.
+	"kiem_cuoi_ngay.py": ["phieu_dem", "luu_dem", "luu_ly_do", "tra_loi_chuyen", "cho_lech", "doc_phieu"],
 	"kiem_kho.py": [
 		"bang", "chot", "con_lai", "diem_ds", "them_dong", "tim_mon",
 		"luu_o", "xoa_dong", "mo_lai", "con_tren_quay_web",
