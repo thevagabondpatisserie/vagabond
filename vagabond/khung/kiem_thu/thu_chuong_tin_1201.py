@@ -115,3 +115,10 @@ def _app():
 		"tab_mo_van_keu": 1, "loa_vua_mo_khong_keu_lai": 2, "dai": True, "mau_la": "hai_not",
 		# chưa có quyền; có quyền thì nghe, không chạy hai vòng; lượt đầu ghi nhớ; tin mới kêu; bị từ chối thì thôi; người khác vào thì nghe lại từ đầu; đã tắt
 		"cham": [True, True, True, 0, 1, True, True, 1, True]})
+
+
+@ca("v1201 app thật: chạm vào màn bất kỳ là chuông bắt đầu nghe, chưa cần mở Madeleine; chưa có quyền hoặc đã tắt tiếng thì không hỏi máy chủ")
+def _cham():
+	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/chuong_tin_1201.js"], capture_output=True, text=True, timeout=60)
+	la("[số lần hỏi, số nốt đã phát]", json.loads(r.stdout or "null") or r.stderr[-600:], {"chua_cham": [0, 0], "cham_chua_co_quyen": [0, 0],
+		"cham_co_quyen": [1, 0], "khach_nhan": True, "cham_nua_khong_keu_lai": 0, "da_tat": [0, 0]})
