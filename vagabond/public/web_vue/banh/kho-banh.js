@@ -15,6 +15,7 @@ import {CONFIG, SLOTS, cakesGoc, NUMS, ADDONS, MAU_BANH_HEX, PICKUPS_GOC, LY_DO,
 import {thuong, dam, mau, lienKet, cauCoSo, noi} from './chu-giau.js';
 import {taoGoiBan, cauDn, cauKenhLoi, kenhMa, tenKenhMa} from './kho-goi-ban.js';
 import * as D from './dbt-thuan.js';
+import {taoPhuong} from './o-phuong.js';
 import {monBay, thanhMienPhi} from './goi-y-mua.js';
 
 const KHOA_LUU = 'vgb-gio-v1';
@@ -1141,25 +1142,9 @@ export function taoKho(moiTruong) {
      Ô gõ tìm thay ô chọn 20 khu vực theo quận cũ. Bảng phường đến từ máy chủ
      (cau_hinh_web.phuong). Ô chỉ để CHỌN phường: không có phí dự kiến (anh Việt
      bỏ 22/11/2026), phí giao chỉ tính theo địa chỉ khách gõ. Phường có phần
-     ngoài vùng giao thì báo "chưa tính được", không nhận nguyên phường. */
-  const dsPhuong = () => (S.cauHinh && S.cauHinh.phuong) || [];
-  const timPhuong = ma => (!ma ? null : dsPhuong().find(p => p.ma === ma) || null);
-  const phuongDangChon = computed(() => timPhuong(S.CO.phuong));
-  /* Máy chủ trả tên quận cũ ('Quận 3'); chữ 'cũ' lấy từ bảng chữ (Codex #606). */
-  const chuQuanCu = p => (p.quan_cu ? p.quan_cu + ' ' + t('ph684_cu', 'cũ') : '');
-  const goiYPhuong = computed(() => {
-    if (!S.CO.phMo) return [];
-    return T.locPhuong(dsPhuong(), S.CO.phTim).map(p => ({ma: p.ma, ten: p.ten, khop: p.khop || '',
-      phu: chuQuanCu(p) + (p.cu && p.cu.length ? ' · ' + (p.khop && p.khop !== p.quan_cu ? p.khop : p.cu.slice(0, 3).join(', ')) : ''),
-      ngoai: p.loai === 'mot_phan'}));
-  });
-  /* Chữ hiện trong ô khi đã chọn: "Phường … · Quận X cũ". */
-  const theoPhuong = computed(() => { const p = phuongDangChon.value; return p ? {chu: p.ten + ' · ' + chuQuanCu(p)} : null; });
-  function moPhuong() { S.CO.phMo = true; S.CO.phTim = ''; }
-  function goPhuong(v) { S.CO.phTim = String(v || ''); S.CO.phMo = true; }
-  function dongPhuong() { S.CO.phMo = false; S.CO.phTim = ''; }
-  function chonPhuong(ma) { const p = timPhuong(ma); if (!p) return; S.CO.phuong = p.ma; dongPhuong(); quoteShip(); }
-  function boPhuong() { S.CO.phuong = ''; dongPhuong(); quoteShip(); }
+     ngoài vùng giao thì báo "chưa tính được", không nhận nguyên phường.
+     v1188: phần tính của ô nằm ở o-phuong.js, dùng chung với trang Bánh sỉ. */
+  const {dsPhuong, phuongDangChon, timPhuong, goiYPhuong, theoPhuong, moPhuong, goPhuong, dongPhuong, chonPhuong, boPhuong} = taoPhuong({co: S.CO, ds: () => (S.cauHinh && S.cauHinh.phuong) || [], t: (...a) => t(...a), khiDoi: () => quoteShip()});
   /* Địa chỉ chọn từ gợi ý hay địa chỉ đã lưu: ghi đúng một phường mới thì tự điền;
      ghi một phường không khớp phường đang chọn thì bỏ chọn để khách chọn lại, không đoán. */
   function phuongTheoDiaChi(diaChi) {
