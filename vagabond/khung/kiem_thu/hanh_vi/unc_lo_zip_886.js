@@ -132,7 +132,7 @@ function napApp(tep, traMayChu, tuyChon) {
     'function errMsg(e) { return (e && e.message) || ""; }',
     'async function scrHome() { frame(APPNAME, "<div>trang chu</div>"); }',
     layHam(NEN, 'money'), 'function csrfTok() { return "gia"; }', 'function refreshCsrf() { return Promise.resolve(false); }',
-    layHam(QUAY, 'locHang'),
+    layHam(QUAY, 'locHang'), layHam(QUAY, 'locTim'),
     layHam(HOP, 'hopKhung'), layHam(HOP, 'baoTin'),
   ].join('\n;\n'), g);
   vm.runInContext(KHUNG, g, { filename: '01-khung-app.js' });
@@ -239,6 +239,17 @@ function hop(a) {
   la('Tải kết quả từ MB: gửi bảng và từng tờ, không gửi nguyên zip', m.tai.map(function (x) { return x.tep; }),
     ['Ket qua giao dich.pdf', '99990001_FT2688000000001.pdf', '99990001_FT2688000000002.pdf']);
   la('Tải kết quả từ MB: gọi đọc với đủ 3 tệp', m.goi.filter(function (x) { return x.m === 'vagabond.lo_chi.nap_ket_qua_mb'; }).map(function (x) { return JSON.parse(x.ts.tep).length; }), [3]);
+
+  /* v1177: kết quả có tệp tải nhầm thì hộp thoại cảnh báo, không báo "Đã đọc" như thường. */
+  for (var ca of [[{ bo_tep: ['Tệp nham.pdf là bảng kết quả của lô khác (LC-GIA-2).'], thanh_cong: 2 }, /Có tệp tải nhầm/, /nham\.pdf[\s\S]*Máy đã bỏ tệp này/],
+    [{ bo_tep: [], thanh_cong: 0 }, /Chưa lệnh nào thành công/, /0\/2 lệnh/], [{ thanh_cong: 2 }, /Đã đọc kết quả MB/, /2\/2 lệnh/]]) {
+    var w = napApp([new File([toGia(9)], 'kq.pdf', { type: 'application/pdf' })],
+      { 'vagabond.ho_so_bo_sung.nen_tep': function (ts) { return { ma: ts.tep, ten: 'kq.pdf', url: '/x' }; },
+        'vagabond.lo_chi.nap_ket_qua_mb': function () { return { lo: loGia(), nap: Object.assign({ co_bang: true, so_dong: 2, loi: [], unc_moi: 0, unc_bo: [], khong_doc: 0 }, ca[0]) }; } }, { tran: 10 * MB });
+    w.g.lcVeLo(loGia()); await nghi(); await w.tl.getElementById('lcMb').onclick(); await nghi();
+    var chu = w.tl.body.textContent;
+    la('tải nhầm: ' + ca[1], [ca[1].test(chu), ca[2].test(chu), /Có tệp tải nhầm/.test(chu)], [true, true, !!(ca[0].bo_tep || []).length]);
+  }
 
   /* 3. Zip quá 30 MB: chặn trên màn, không tải lên. */
   var c = napApp({ name: 'unc.zip', size: 31 * MB }, {});

@@ -24,6 +24,7 @@ import frappe
 from frappe.utils import add_days, cint, flt, nowdate
 
 from vagabond import chung_tu
+from vagabond.chong_gui_hai import mot_lan
 
 # Ai duoc tao phieu xuat.
 VAI_XUAT = {
@@ -301,14 +302,19 @@ def _doc_dong(dong):
 
 
 def _chan_qua_ton(kho, sach):
-	"""Khong cho xuat qua ton dang co - he thong dang chan ton am."""
-	thieu = []
+	"""Khong cho xuat qua ton dang co - he thong dang chan ton am.
+
+	Cộng các dòng cùng món trước khi so: từng dòng đủ tồn mà cộng lại vượt tồn thì phiếu
+	nháp lưu được rồi kẹt lúc ghi sổ."""
+	thieu, tong = [], {}
 	for d in sach:
+		tong[d["ma"]] = tong.get(d["ma"], 0.0) + flt(d["sl"])
+	for ma, sl in tong.items():
 		ton = flt(
-			frappe.db.get_value("Bin", {"item_code": d["ma"], "warehouse": kho}, "actual_qty")
+			frappe.db.get_value("Bin", {"item_code": ma, "warehouse": kho}, "actual_qty")
 		)
-		if d["sl"] > ton:
-			thieu.append("%s (tồn %s, xuất %s)" % (d["ma"], ton, d["sl"]))
+		if sl > ton + 0.0001:
+			thieu.append("%s (tồn %s, xuất %s)" % (ma, ton, sl))
 	if thieu:
 		frappe.throw("Số lượng xuất vượt quá tồn kho: " + "; ".join(thieu))
 
@@ -325,8 +331,9 @@ def _phieu_moi(loai, cong_ty):
 
 # Uu tien tai khoan nao khi ghi gia tri hang huy. Theo che do ke toan Viet Nam,
 # hao hut trong dinh muc tinh vao gia von hang ban (632); ngoai dinh muc thi
-# ke toan chuyen tay sang 811. Dat 632 lam mac dinh cho dung ban chat nhat.
-UU_TIEN_TK = ("632", "811", "6278", "642")
+# ke toan chuyen tay sang 811. Site co ca 632 va 6328 (chenh lech ton kho), phep tim theo dau ma nen
+# truoc v1172 ra so nao la do thu tu bang; moi phieu huy tu truoc toi nay deu vao 6328, giu dung so do.
+UU_TIEN_TK = ("6328", "632", "811", "6278", "642")
 
 
 def _tk_chi_phi(cong_ty):
@@ -358,6 +365,7 @@ def _tk_chi_phi(cong_ty):
 
 
 @frappe.whitelist()
+@mot_lan("Stock Entry")
 def luu_xuat_huy(kho=None, ly_do=None, ghi_chu=None, dong=None, anh=None):
 	"""Tao phieu xuat huy o dang BAN NHAP, cho quan ly kho ghi so.
 
@@ -436,21 +444,47 @@ def go_anh_xuat_huy(name=None):
 
 
 @frappe.whitelist()
-def ghi_so_xuat_huy(name=None):
-	"""Quan ly kho ghi so phieu huy - toi day ton moi thuc su tru."""
+def ghi_so_xuat_huy(name=None, bo_mon_da_dem=None):
+	"""Quan ly kho ghi so phieu huy - toi day ton moi thuc su tru.
+
+	v1172: hàng bỏ đi lúc lập phiếu. Món đã kiểm kê sau lúc đó thì số đếm đã không còn phần
+	bỏ đi, trừ nữa là trừ hai lần. Lần gọi đầu chưa ghi gì, trả `hoi` để màn hỏi; người ghi sổ
+	đồng ý (`bo_mon_da_dem`) thì chỉ trừ các món chưa đếm lại, số của món đã đếm ghi lại ở diễn giải."""
 	if not duoc_duyet():
 		frappe.throw("Chỉ quản lý kho mới được ghi sổ phiếu xuất huỷ.")
-	doc = frappe.get_doc("Stock Entry", name)
+	doc = frappe.get_doc("Stock Entry", name, for_update=True)
 	if doc.docstatus != 0:
 		frappe.throw("Phiếu này không còn ở trạng thái bản nháp.")
-	if doc.purpose != LOAI["huy"]:
-		frappe.throw("Phiếu này không phải phiếu xuất huỷ.")
+	# Xuất dùng nội bộ, phục vụ bán hàng và phiếu trừ kho bù cũng là Material Issue: mỗi loại có
+	# cửa ghi sổ riêng kèm việc riêng (Bảng kê 242, tài khoản theo mục đích).
+	if doc.purpose != LOAI["huy"] or doc.get("vgb_muc_dich_xuat") or doc.get("vgb_hd_tru_bu"):
+		frappe.throw("Phiếu này không phải phiếu xuất huỷ. Ghi sổ ở đúng màn đã lập ra nó.")
 	if cint(doc.get("vgb_huy")):
 		frappe.throw(
 			"Phiếu này đã bỏ nên không ghi sổ được. Lý do: %s. Muốn dùng lại thì "
 			"báo kế toán gỡ dấu huỷ, hoặc lập phiếu mới."
 			% (doc.get("vgb_huy_ly_do") or "không ghi")
 		)
+	from vagabond import moc_dem
+
+	dem = moc_dem.dem_sau([(d.item_code, d.s_warehouse) for d in doc.items], doc.creation)
+	da_dem = [d for d in doc.items if (d.item_code, d.s_warehouse) in dem]
+	if da_dem:
+		ke = ["%s %s %s (đếm %s)" % (d.item_name or d.item_code, ("%g" % flt(d.qty)), d.uom or "",
+			moc_dem.gio_vn(dem[(d.item_code, d.s_warehouse)])) for d in da_dem]
+		het = len(da_dem) == len(doc.items)
+		if bo_mon_da_dem is None:
+			# App bản cũ không gửi ô này và không biết hiện câu hỏi: báo lỗi rõ, đừng để màn tưởng đã ghi sổ.
+			frappe.throw("Đã kiểm kê sau khi lập phiếu: %s. Tải lại app rồi bấm Ghi sổ, máy sẽ bỏ phần đã kiểm kê." % "; ".join(ke))
+		if not cint(bo_mon_da_dem):
+			return {"ok": 0, "hoi": 1, "mon": ke, "het": int(het)}
+		vet = "Đã nằm trong kiểm kê, không trừ thêm: " + "; ".join(ke) + "."
+		if het:
+			chung_tu.danh_dau_huy(doc, vet)
+			frappe.db.commit()
+			return {"ok": 1, "name": doc.name, "trang_thai": "Đã bỏ"}
+		doc.set("items", [d for d in doc.items if d not in da_dem])
+		doc.remarks = ((doc.remarks or "") + ". " + vet).strip(". ") + "."
 	doc.flags.ignore_permissions = True
 	doc.submit()
 	frappe.db.commit()
@@ -478,6 +512,7 @@ def xoa_ban_nhap(name=None, ly_do=None):
 
 
 @frappe.whitelist()
+@mot_lan("Stock Entry")
 def luu_dieu_chuyen(kho_xuat=None, kho_nhan=None, ghi_chu=None, dong=None, yeu_cau=None, yeu_cau_ch=None):
 	"""Chuyen hang giua hai kho noi bo, ghi so ngay.
 
@@ -493,27 +528,45 @@ def luu_dieu_chuyen(kho_xuat=None, kho_nhan=None, ghi_chu=None, dong=None, yeu_c
 	sach = _doc_dong(dong)
 	_chan_qua_ton(kho_xuat, sach)
 
-	ct = _cong_ty()
-	doc = _phieu_moi("chuyen", ct)
-	doc.from_warehouse = kho_xuat
-	doc.to_warehouse = kho_nhan
-	doc.remarks = "Điều chuyển nội bộ%s" % ((". " + ghi_chu) if ghi_chu else "")
-	# Phieu chuyen kho khong ghi chi phi, nhung ERPNext van kiem tra o "TK chenh
-	# lech" cua tung dong nen van phai dien mot tai khoan chi phi that.
-	tk = _tk_chi_phi(ct)
 	# v655: chuyển theo phiếu yêu cầu thì mỗi dòng phải trỏ ĐÚNG dòng của phiếu
 	# (material_request_item); thiếu ô đó ERPNext không đếm được phần đã giao và
 	# validate_with_material_request còn ngã. Kho tổng giao NHIỀU hơn số xin
 	# (bếp xin 15 ml, kho giao nguyên chai 700 ml) thì phần trong số xin nối
 	# phiếu, phần dư thành dòng riêng không nối, để ERPNext không chặn "vượt
 	# số yêu cầu" mà hàng vẫn vào kho bếp đúng số thật giao.
-	dong_yc = _dong_con_cua_yeu_cau(yeu_cau, kho_xuat, kho_nhan) if yeu_cau else []
+	# v1172: người giao quên chọn phiếu thì máy tự nối vào phiếu đang chờ cùng kho, cùng món (107 phiếu
+	# Kho tổng lập trong một tháng chỉ 7 phiếu nối, phiếu xin cứ treo và bếp xin lại lần nữa).
+	from vagabond import phieu_xin
+	if yeu_cau:
+		_phieu_noi_duoc(yeu_cau)
+	dong_yc = phieu_xin.dong_de_noi(kho_xuat, kho_nhan, {d["ma"] for d in sach}, yeu_cau)
 	# v838 (hướng B): phiếu điền theo yêu cầu sản xuất của cửa hàng nối từng
 	# dòng vào đúng dòng phiếu yêu cầu, để lần sau phần đã giao tự trừ ra.
 	# Khoá dòng phiếu trước rồi mới cộng phần đã giao (chuyen_nhanh).
 	if yeu_cau_ch:
 		from vagabond import chuyen_nhanh
 		dong_yc = dong_yc + chuyen_nhanh.dong_con_yeu_cau_ch(yeu_cau_ch, kho_nhan, khoa=True)
+	ten = lap_phieu_chuyen(kho_xuat, kho_nhan, sach, "Điều chuyển nội bộ%s" % ((". " + ghi_chu) if ghi_chu else ""),
+		dong_yc, yeu_cau, cong_ty=frappe.db.get_value("Warehouse", kho_xuat, "company"))
+	noi = phieu_xin.phieu_da_noi(ten, bo=yeu_cau)
+	frappe.db.commit()
+	return {"ok": 1, "name": ten, "trang_thai": "Đã ghi sổ", "noi": noi}
+
+
+def lap_phieu_chuyen(kho_xuat, kho_nhan, sach, ghi_chu, dong_yc=None, yeu_cau=None, cong_ty=None, them=None):
+	"""Lập và ghi sổ một phiếu điều chuyển. MỘT đường cho màn Lập phiếu điều chuyển và máy tự
+	chuyển (tu_chuyen_nvl). Không kiểm quyền, không commit: việc của người gọi. Trả tên phiếu.
+
+	sach: [{ma, sl}] theo đơn vị kho; dong_yc: xem chia_theo_yeu_cau; them: ô thêm trên phiếu."""
+	ct = cong_ty or _cong_ty()
+	doc = _phieu_moi("chuyen", ct)
+	doc.from_warehouse = kho_xuat
+	doc.to_warehouse = kho_nhan
+	doc.remarks = ghi_chu
+	doc.update(them or {})
+	# Phieu chuyen kho khong ghi chi phi, nhung ERPNext van kiem tra o "TK chenh
+	# lech" cua tung dong nen van phai dien mot tai khoan chi phi that.
+	tk = _tk_chi_phi(ct)
 	for d in chia_theo_yeu_cau(sach, dong_yc):
 		hang = {
 			"item_code": d["ma"],
@@ -525,12 +578,13 @@ def luu_dieu_chuyen(kho_xuat=None, kho_nhan=None, ghi_chu=None, dong=None, yeu_c
 		if d.get("mr_item"):
 			hang["material_request"] = d.get("phieu") or yeu_cau
 			hang["material_request_item"] = d["mr_item"]
+		elif d.get("bu"):
+			hang["vgb_giao_bu_cho"] = d["bu"]
 		doc.append("items", hang)
 	doc.flags.ignore_permissions = True
 	doc.insert(ignore_permissions=True)
 	doc.submit()
-	frappe.db.commit()
-	return {"ok": 1, "name": doc.name, "trang_thai": "Đã ghi sổ"}
+	return doc.name
 
 
 def chia_theo_yeu_cau(sach, dong_yc):
@@ -540,7 +594,8 @@ def chia_theo_yeu_cau(sach, dong_yc):
 	chờ giao (theo thứ tự trên phiếu). Mỗi dòng hàng lấy dần phần còn chờ của
 	các dòng phiếu cùng mã; phần vượt thành dòng không nối phiếu. Trả
 	[{ma, sl, mr_item, phieu}] (mr_item rỗng là dòng không nối; phieu lấy từ
-	dòng yêu cầu nếu có, v838 nối nhiều phiếu yêu cầu cùng lúc)."""
+	dòng yêu cầu nếu có, v838 nối nhiều phiếu yêu cầu cùng lúc). Dòng yêu cầu có
+	`bu` là phần giao lại chỗ từng khai thiếu: không nối được ở lõi, trả ô `bu`."""
 	con = [dict(x, con=max(0.0, flt(x.get("con")))) for x in dong_yc or []]
 	ra = []
 	for d in sach or []:
@@ -551,7 +606,8 @@ def chia_theo_yeu_cau(sach, dong_yc):
 			if x["ma"] != ma or x["con"] <= 0.0005:
 				continue
 			lay = min(sl, x["con"])
-			ra.append({"ma": ma, "sl": lay, "mr_item": x["ten"], "phieu": x.get("phieu") or ""})
+			ra.append({"ma": ma, "sl": lay, "mr_item": "", "phieu": "", "bu": x["ten"]} if x.get("bu")
+				else {"ma": ma, "sl": lay, "mr_item": x["ten"], "phieu": x.get("phieu") or ""})
 			x["con"] -= lay
 			sl -= lay
 		if sl > 0.0005:
@@ -559,17 +615,10 @@ def chia_theo_yeu_cau(sach, dong_yc):
 	return ra
 
 
-def _dong_con_cua_yeu_cau(yeu_cau, kho_xuat, kho_nhan):
-	"""Dòng còn chờ giao của phiếu yêu cầu, khoá dòng để hai người giao cùng lúc
-	không cùng nối vào một phần còn chờ."""
-	mr = frappe.db.get_value("Material Request", yeu_cau,
-		["docstatus", "material_request_type", "set_from_warehouse"], as_dict=True)
+def _phieu_noi_duoc(yeu_cau):
+	mr = frappe.db.get_value("Material Request", yeu_cau, ["docstatus", "material_request_type"], as_dict=True)
 	if not mr or mr.docstatus != 1 or mr.material_request_type != "Material Transfer":
 		frappe.throw("Phiếu yêu cầu %s không còn chờ chuyển nên không nối được. Bỏ chọn phiếu rồi ghi sổ." % yeu_cau)
-	rows = frappe.db.sql("""select name, item_code, warehouse, stock_qty, ordered_qty
-		from `tabMaterial Request Item` where parent = %s order by idx for update""", (yeu_cau,), as_dict=True)
-	return [{"ten": r.name, "ma": r.item_code, "con": flt(r.stock_qty) - flt(r.ordered_qty)}
-		for r in rows if not r.warehouse or r.warehouse == kho_nhan]
 
 
 @frappe.whitelist()
@@ -580,20 +629,11 @@ def yeu_cau_cho_chuyen(kho_xuat=None):
 	nho, va so lieu dien san theo phieu.
 	"""
 	_duoc_xuat()
-	dieu_kien = {
-		"material_request_type": "Material Transfer",
-		"docstatus": 1,
-		"status": ["in", ["Pending", "Partially Ordered"]],
-	}
-	if kho_xuat:
-		dieu_kien["set_from_warehouse"] = kho_xuat
-	return frappe.get_all(
-		"Material Request",
-		filters=dieu_kien,
-		fields=["name", "transaction_date", "schedule_date", "set_warehouse", "status"],
-		order_by="transaction_date desc",
-		limit_page_length=30,
-	)
+	from vagabond import phieu_xin
+
+	ds = sorted(phieu_xin.gom_phieu(phieu_xin.dong_con(kho_xuat=kho_xuat or None)).values(), key=lambda p: (p["lap"], p["name"]), reverse=True)
+	return [{"name": p["name"], "transaction_date": p["lap"], "schedule_date": p["can_ngay"], "set_warehouse": p["kho_nhan"],
+		"so_mon": p["so_mon"], "mot_phan": p["mot_phan"], "nguoi": frappe.utils.get_fullname(p["nguoi"]) or ""} for p in ds]
 
 
 @frappe.whitelist()
@@ -601,27 +641,26 @@ def dong_cua_yeu_cau(name=None):
 	"""Cac dong con thieu cua mot phieu Dat hang noi bo."""
 	_duoc_xuat()
 	doc = frappe.get_doc("Material Request", name)
-	# v655: dòng hiện TỒN THẬT của kho xuất (trước đây hiện số xin ở chỗ chữ
-	# "tồn"), để kho tổng giao nguyên chai, nguyên bao biết kho còn bao nhiêu.
-	ma = list({d.item_code for d in doc.items if d.item_code})
+	from vagabond import phieu_xin
+
+	# v655: dòng hiện TỒN THẬT của kho xuất, để kho tổng giao nguyên chai, nguyên bao biết kho còn bao nhiêu.
+	# v1172: mọi số theo đơn vị KHO, cùng đơn vị với tồn và với ô người giao gõ.
+	dong = phieu_xin.dong_con(phieu=name)
+	kho, ma = doc.set_from_warehouse, sorted({d["ma"] for d in dong})
 	ton = {b.item_code: flt(b.actual_qty) for b in frappe.get_all("Bin", filters={"item_code": ["in", ma or [""]],
-		"warehouse": doc.set_from_warehouse or ""}, fields=["item_code", "actual_qty"], limit_page_length=0)} \
-		if doc.set_from_warehouse else {}
+		"warehouse": kho or ""}, fields=["item_code", "actual_qty"], limit_page_length=0)} if kho else {}
+	khac = [d for d in phieu_xin.dong_con(kho_xuat=kho, cac_ma=ma) if d["phieu"] != name] if kho and ma else []
+	nham = phieu_xin.moc_thuong([d["ma"] for d in dong if flt(d["he_so"]) > 1])
 	ra = []
-	for d in doc.items:
-		con = flt(d.qty) - flt(d.ordered_qty)
-		if con <= 0:
-			continue
-		ra.append(
-			{
-				"ma": d.item_code,
-				"ten": d.item_name,
-				"dvt": d.uom,
-				"sl": con,
-				"ton": ton.get(d.item_code, 0.0) if doc.set_from_warehouse else None,
-				"kho_nhan": d.warehouse,
-			}
-		)
+	for m in ma:
+		cua = [d for d in dong if d["ma"] == m]
+		con, cho = sum(d["con"] for d in cua), [d for d in khac if d["ma"] == m]
+		o = {"ma": m, "ten": cua[0]["ten_mon"], "dvt": cua[0]["dvt"], "sl": con, "ton": ton.get(m, 0.0) if kho else None, "kho_nhan": cua[0]["kho_nhan"],
+			"cho_khac": len({d["phieu"] for d in cho}), "nghi": int(any(phieu_xin.nghi_nham(d["xin"], d["he_so"], nham.get(m)) for d in cua))}
+		if cho and kho and con + sum(d["con"] for d in cho) > ton.get(m, 0.0):
+			# Tồn không đủ cho mọi nơi: gợi ý phần của phiếu này, nơi cần sớm lấy trước.
+			o["nen_giao"] = phieu_xin.chia_theo_ngay(ton.get(m, 0.0), cua + cho).get(name, 0.0)
+		ra.append(o)
 	return {
 		"name": doc.name,
 		"kho_xuat": doc.set_from_warehouse,
@@ -639,31 +678,27 @@ def ds_phieu(loai="huy", gioi_han=40):
 	# vgb_huy 0: phieu da bo phai loai o DAY, truoc khi cat 40 dong. Loc sau
 	# khi cat thi phieu bo chiem cho, day phieu that ra ngoai danh sach - bai
 	# hoc cu cua du an, khong duoc lap lai.
-	dieu_kien = {"purpose": LOAI[loai], "docstatus": ["<", 2], "vgb_huy": 0}
+	dieu_kien = {"purpose": LOAI[loai], "vgb_huy": 0}
 	if loai == "huy":
 		# Tu 02/09/2026 phieu XUAT DUNG NOI BO cung la Material Issue, chung
 		# mot `purpose` voi xuat huy, chi khac o `vgb_muc_dich_xuat`. Khong
 		# loc o day thi banh Marketing mang di chup nam lan trong danh sach
 		# hang huy, tuc la dung lai cai loi ma man moi sinh ra de chua.
 		dieu_kien["vgb_muc_dich_xuat"] = ["in", ["", None]]
-	ds = frappe.get_all(
-		"Stock Entry",
-		filters=dieu_kien,
-		fields=[
-			"name",
-			"posting_date",
-			"docstatus",
-			"from_warehouse",
-			"to_warehouse",
-			"total_outgoing_value",
-			"owner",
-			"remarks",
-			"vgb_huy",
-			"vgb_huy_ly_do",
-		],
-		order_by="creation desc",
-		limit_page_length=int(gioi_han or 40),
-	)
+		# v1171: phiếu máy trừ kho bù cho hoá đơn bán cũng là Material Issue, mỗi ngày vài trăm
+		# phiếu, từng chiếm hết 40 chỗ làm phiếu huỷ thật không hiện ra.
+		dieu_kien["vgb_hd_tru_bu"] = ["in", ["", None]]
+	# Phiếu chờ ghi sổ là việc phải làm nên lấy ĐỦ, phiếu đã ghi sổ chỉ lấy mấy tờ mới nhất.
+	ds = []
+	for tt, tran in ((0, 0), (1, int(gioi_han or 40))):
+		ds += frappe.get_all(
+			"Stock Entry",
+			filters=dict(dieu_kien, docstatus=tt),
+			fields=["name", "posting_date", "docstatus", "from_warehouse", "to_warehouse", "total_outgoing_value", "owner",
+				"remarks", "vgb_huy", "vgb_huy_ly_do"],
+			order_by="creation desc",
+			limit_page_length=tran,
+		)
 	ten = {}
 	for u in {d.owner for d in ds}:
 		ten[u] = frappe.db.get_value("User", u, "full_name") or u

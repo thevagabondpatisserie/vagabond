@@ -35,7 +35,7 @@ def _thuan():
 	la("số 0 là giá trị thật, vẫn gửi", [p["text"] for p in comp[0]["parameters"]], ["A", "9", "0", "10", "EXPLORER"])
 	la("chăm sóc chỉ có thân, không nút", len(comp), 1)
 	la("loại không có mẫu", kk.tham_so_wa("sinh_nhat", {})[0], "")
-	la("mọi kịch bản chăm sóc có mẫu", sorted(k for k in kk.MAU_WA if k != "xac_nhan_don"),
+	la("mọi kịch bản chăm sóc có mẫu", sorted(k for k in kk.MAU_WA if k not in kk.NUT_WA),
 		sorted(__import__("vagabond.zalo_kich_ban", fromlist=["x"]).CHAM_SOC_WA))
 	la("tên mẫu không trùng", len({v[0] for v in kk.MAU_WA.values()}), len(kk.MAU_WA))
 

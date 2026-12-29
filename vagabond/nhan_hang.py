@@ -32,14 +32,16 @@ QT-20  Khong xoa vinh vien, khong sua so goc. Dong mot don con no thi dung
 QT-24  Cau bao loi phai noi nguoi dung lam gi tiep.
 """
 
+import datetime
 import json
 import math
 
 import frappe
-from frappe.utils import add_days, cint, flt, getdate, nowdate
+from frappe.utils import add_days, cint, flt, getdate, now_datetime, nowdate
 
 from vagabond import bao_bi, kho_cai_dat, kho_sap, lech_phieu_giao, nhan_du
 from vagabond.bo_phan_nguoi import ten_ngan_bo_phan
+from vagabond.chong_gui_hai import mot_lan
 
 QUYEN_NHAN = {
 	"System Manager",
@@ -176,6 +178,19 @@ def go_anh_nhan(name=None, truong=None):
 	_ghi_vet("Purchase Receipt", name, "Gỡ %s khỏi phiếu nhận." % truong)
 	frappe.db.commit()
 	return {"ok": 1, "name": name, "truong": truong}
+
+
+@frappe.whitelist()
+def phieu_cho_nhan():
+	"""Tên các phiếu nhập nháp còn hàng để chờ: bỏ phiếu đã huỷ và phiếu của đơn đã đóng, đã huỷ.
+	Tab Chờ nhận và số trên ô Nhập kho cùng đọc hàm này."""
+	_kiem_quyen()
+	loc = {"docstatus": 0, "is_return": 0}
+	if nhan_du.co_o("Purchase Receipt", "vgb_huy"):
+		loc["vgb_huy"] = ["!=", 1]
+	ds = frappe.get_all("Purchase Receipt", filters=loc, pluck="name", order_by="name asc", limit_page_length=0)
+	het = nhan_du.phieu_het_don(ds)
+	return [x for x in ds if x not in het]
 
 
 @frappe.whitelist()
@@ -486,8 +501,48 @@ def _gia_nhan_nhap(pr):
 	return thieu
 
 
+NGAY_HOI_GIO_VE = 7
+
+
+def _gio_ve(dong_nhan, gio_ve):
+	"""Hàng về rồi kho mới nhập máy, mà giữa hai lúc đó đã kiểm kê: số đếm đã gồm chuyến hàng.
+
+	dong_nhan: [(dòng phiếu hay dòng đơn, số nhận)]. Trả (câu hỏi cho màn hay None, lúc hàng về hay None).
+	gio_ve: "hoi" là app mới, biết hiện câu hỏi; "truoc" là người nhận trả lời hàng về trước lần
+	kiểm kê, phiếu ghi trước lần đếm một phút để số đếm giữ nguyên; "sau" là hàng về sau. Bản
+	app cũ không gửi gì thì ghi như trước, không trả câu hỏi mà nó không hiểu."""
+	if gio_ve not in ("hoi", "truoc"):
+		return None, None
+	from vagabond import moc_dem
+
+	# Hàng không về trước ngày đặt: lần đếm trước ngày đơn thì dư vì lý do khác. Nhận gộp nhiều đơn
+	# khác ngày thì xét riêng từng ngày đặt, đơn mới không che lần đếm của đơn cũ.
+	don_cua = [r.get("purchase_order") or (r.parent if r.doctype == "Purchase Order Item" else "") or "" for r, _sl in dong_nhan]
+	ngay_dat = {x.name: str(x.transaction_date) for x in frappe.get_all("Purchase Order", filters={"name": ["in", sorted(set(don_cua) - {""})]},
+		fields=["name", "transaction_date"], limit_page_length=0)} if any(don_cua) else {}
+	som, theo_ngay, ten, thua = str(add_days(nowdate(), -NGAY_HOI_GIO_VE)), {}, {}, {}
+	for (r, sl), don in zip(dong_nhan, don_cua):
+		k, nhan = (r.item_code, r.warehouse), theo_ngay.setdefault(max(som, ngay_dat.get(don, "")), {})
+		nhan[k] = nhan.get(k, 0) + flt(sl) * (flt(r.conversion_factor) or 1.0)
+		ten[k] = r.item_name or r.item_code
+	for tu, nhan in theo_ngay.items():
+		for k, luc in moc_dem.dem_thua_gan_day(nhan, tu).items():
+			thua[k] = min(luc, thua.get(k, luc))
+	if not thua:
+		return None, None
+	if gio_ve == "truoc":
+		return None, min(thua.values()) - datetime.timedelta(minutes=1)
+	return {"luc": moc_dem.gio_vn(min(thua.values())),
+		"mon": ["%s, kiểm kê %s thấy dư" % (ten[k], moc_dem.gio_vn(luc)) for k, luc in sorted(thua.items(), key=lambda x: ten[x[0]])]}, None
+
+
+def _dat_gio_ve(pr, luc):
+	pr.posting_date, pr.posting_time, pr.set_posting_time = luc.date(), luc.time().replace(microsecond=0), 1
+	pr.remarks = ((pr.get("remarks") or "") + " | Ghi theo giờ hàng về, trước lần kiểm kê; nhập máy lúc %s." % str(now_datetime())[:16]).strip(" |")
+
+
 @frappe.whitelist(methods=["POST"])
-def ghi_phieu_nhap(doc, dong=None):
+def ghi_phieu_nhap(doc, dong=None, gio_ve=None):
 	"""Thay frappe.client.submit cho PR nháp, giữ quyền và validation lõi.
 
 	frappe/client.py submit dựng Document rồi submit. Ở đây kiểm quyền trên
@@ -513,6 +568,9 @@ def ghi_phieu_nhap(doc, dong=None):
 	if not nhap or not set(nhap).issubset(goc_dong):
 		frappe.throw("HSD và dòng nhận không khớp. Mở lại phiếu rồi thử lại.")
 	pr.set("items", [r for r in pr.items if r.name in nhap])
+	hoi, luc_ve = _gio_ve([(r, nhap[r.name]["sl"]) for r in pr.items], gio_ve)
+	if hoi:
+		return {"hoi_gio": hoi}
 	for truong in ("custom_hinh_nhan_hang_1", "custom_hinh_nhan_hang_2", "custom_scan_bien_ban"):
 		if truong in data: pr.set(truong, data[truong] or "")
 	if data.get(bao_bi.O_VUONG) or data.get(bao_bi.O_VUONG_GHI):
@@ -563,6 +621,8 @@ def ghi_phieu_nhap(doc, dong=None):
 			"vừa ghi; hàng này là chuyến giao thêm thì báo Thu mua lập đơn mới.")
 	if trong_nguong:
 		pr.remarks = ((pr.get("remarks") or "") + " | Nhận dư trong dung sai: " + " ".join(trong_nguong)).strip(" |")
+	if luc_ve:
+		_dat_gio_ve(pr, luc_ve)
 	canh = []
 	moc = "nhan_nhap_" + frappe.generate_hash(length=10)
 	frappe.db.savepoint(moc)
@@ -619,7 +679,7 @@ def doc_nhieu_phieu(phieu):
 
 
 @frappe.whitelist(methods=["POST"])
-def ghi_nhieu_phieu(phieu=None, vuong=None, vuong_ghi=None):
+def ghi_nhieu_phieu(phieu=None, vuong=None, vuong_ghi=None, gio_ve=None):
 	"""v838 (anh Việt chọn hướng A 16/12/2026): nhận một chuyến giao của nhà
 	cung cấp gồm nhiều phiếu nháp, xác nhận MỘT lần.
 
@@ -635,6 +695,14 @@ def ghi_nhieu_phieu(phieu=None, vuong=None, vuong_ghi=None):
 	không đếm thành nhiều lần; ưu tiên phiếu có bao bì."""
 	_kiem_quyen()
 	ds = doc_nhieu_phieu(phieu)
+	if gio_ve == "hoi":
+		# Hỏi một lần cho cả chuyến, TRƯỚC khi ghi phiếu nào.
+		sl = {k: x["sl"] for _t, _d, dong in ds for k, x in _doc_dong(dong).items()}
+		mo = frappe.get_all("Purchase Receipt", filters={"name": ["in", [t for t, _d, _x in ds]], "docstatus": 0}, pluck="name")
+		hoi, _luc = _gio_ve([(r, sl[r.name]) for t in mo for r in frappe.get_doc("Purchase Receipt", t).items if r.name in sl], gio_ve)
+		if hoi:
+			return {"hoi_gio": hoi}
+		gio_ve = "sau"
 	if vuong or vuong_ghi:
 		co = set(frappe.get_all("Purchase Receipt Item", filters={"parent": ["in", [t for t, _d, _x in ds]],
 			"item_group": bao_bi.NHOM}, pluck="parent", limit_page_length=0))
@@ -646,7 +714,7 @@ def ghi_nhieu_phieu(phieu=None, vuong=None, vuong_ghi=None):
 	ten = ""
 	try:
 		for ten, doc, dong in ds:
-			ra.append(ghi_phieu_nhap(doc, dong))
+			ra.append(ghi_phieu_nhap(doc, dong, gio_ve))
 	except Exception:
 		frappe.db.rollback(save_point=moc)
 		# Giữ nguyên lớp lỗi gốc (quy ước code), chỉ nói thêm phiếu nào hỏng.
@@ -663,8 +731,17 @@ def ghi_nhieu_phieu(phieu=None, vuong=None, vuong_ghi=None):
 		"don_du": don_du, "mon_du": mon_du}
 
 
+def _bu_gui_lai(ten, vao):
+	"""Gửi lại lần nhận đã thành phiếu: đủ các ô màn nhận hàng đọc sau khi lưu."""
+	don = vao.get("don")
+	sau = con_lai_theo_don([don]).get(don) or {}
+	return {"dot": len(_lich_su_nhan(don)), "con_lai": flt(sau.get("sl_con")), "so_mon_con": sau.get("so_mon_con") or 0,
+		"don_du": nhan_du.don_du_cua_phieu(ten)}
+
+
 @frappe.whitelist()
-def tao_phieu(don, dong=None, anh1=None, anh2=None, scan=None, ghi_chu=None, vuong=None, vuong_ghi=None):
+@mot_lan("Purchase Receipt", bu=_bu_gui_lai)
+def tao_phieu(don, dong=None, anh1=None, anh2=None, scan=None, ghi_chu=None, vuong=None, vuong_ghi=None, gio_ve=None):
 	"""Ghi mot phieu nhap kho cho dot giao nay, dung tu DON MUA.
 
 	Khong dung phieu nhap nhap tao san: don giao le ba lan thi phai lam
@@ -735,6 +812,9 @@ def tao_phieu(don, dong=None, anh1=None, anh2=None, scan=None, ghi_chu=None, vuo
 			"chuyến giao thêm thì báo Thu mua lập đơn mới." % don)
 	if not la:
 		frappe.throw("Tất cả các dòng đều để 0, chưa có gì để nhập kho.")
+	hoi, luc_ve = _gio_ve([(r, la[r.name].get("sl")) for r in goc.items if r.name in la], gio_ve)
+	if hoi:
+		return {"hoi_gio": hoi}
 
 	# LO VA HAN DUNG (SAP goi la batch va SLED). Mon quan ly theo lo thi
 	# khong duoc nhap ma bo trong han dung: lo khong han thi phep lay hang
@@ -844,6 +924,8 @@ def tao_phieu(don, dong=None, anh1=None, anh2=None, scan=None, ghi_chu=None, vuo
 	if canh_bao_han:
 		ghi += " " + "; ".join(canh_bao_han) + "."
 	pr.remarks = ((pr.get("remarks") or "") + " | " + ghi).strip(" |")
+	if luc_ve:
+		_dat_gio_ve(pr, luc_ve)
 
 	pr.flags.ignore_permissions = True
 	# v609: ghi sổ ngay nên không báo "chờ kho đếm", chỉ báo "đã nhập" ở on_submit.

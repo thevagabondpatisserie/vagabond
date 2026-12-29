@@ -13,6 +13,7 @@
 var tsChip = null, tsTim = '', tsNhom = null;
 
 async function scrTaiSan() {
+  if (qvChan('TS', 'Tài sản')) return;
   frame('Tài sản', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc sổ tài sản...</div></div>');
   var kq;
   var ts = {};
@@ -20,7 +21,7 @@ async function scrTaiSan() {
   if (tsTim) ts.tu_khoa = tsTim;
   if (tsNhom) ts.nhom = tsNhom;
   try { kq = await api('vagabond.tai_san.danh_sach', ts); }
-  catch (e) { frame('Tài sản', '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || 'Không tải được') + '</div></div>'); return; }
+  catch (e) { if (qvLoi(e, 'Tài sản')) return; frame('Tài sản', '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || 'Không tải được') + '</div></div>'); return; }
   var rows = kq.rows || [], dem = kq.dem || {};
 
   var html = '';
@@ -53,10 +54,10 @@ async function scrTaiSan() {
     ['het_khau_hao', '🏁 Hết khấu hao', dem.het_khau_hao],
     ['da_thanh_ly', '🚫 Đã thanh lý', dem.da_thanh_ly]
   ];
-  html += locGonThe([{ ten: 'Trạng thái', html: kmHangChip(CHIP.map(function (x) {
+  html += locGonThe([{ ten: 'Trạng thái', tap: tsChip || '', html: kmHangChip(CHIP.map(function (x) {
     return posChipNut('data-tsc="' + x[0] + '"', x[1] + ' · ' + (x[2] || 0), (tsChip || '') === x[0]);
   }).join('')) },
-    { ten: 'Nhóm tài sản', html: kmHangChip(
+    { ten: 'Nhóm tài sản', tap: tsNhom || '', html: kmHangChip(
     [['', '🏷 Mọi nhóm']].concat((kq.nhom || []).map(function (n) { return [n.ten, n.icon + ' ' + n.ten]; })).map(function (x) {
       return posChipNut('data-tsn="' + h(x[0]) + '"', h(x[1]), (tsNhom || '') === x[0]);
     }).join('')) }]);
@@ -309,6 +310,7 @@ function btNhanSaoKe(tt) {
 }
 
 async function scrButToan() {
+  if (qvChan('BT')) return;
   frame('Bút toán', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc...</div></div>');
   var kq;
   var ts = { so_ngay: btSoNgay };
@@ -333,7 +335,7 @@ async function scrButToan() {
 
   /* v718: thêm bộ lọc theo việc gắn sao kê ngân hàng và khoảng ngày (mục 2b.3). */
   var CHIP_SK = [['', 'Mọi bút toán', null], ['chua', 'Chưa gắn sao kê', dem.chua_gan], ['du', 'Đã gắn sao kê', dem.da_gan]];
-  html += locGonThe([{ ten: 'Trạng thái', html: hTt }, { ten: 'Sao kê', html: kmHangChip(CHIP_SK.map(function (x) {
+  html += locGonThe([{ ten: 'Trạng thái', tap: btChip || '', html: hTt }, { ten: 'Sao kê', html: kmHangChip(CHIP_SK.map(function (x) {
     return posChipNut('data-btsk="' + x[0] + '"', x[1] + (x[2] == null ? '' : ' · ' + (x[2] || 0)), btSaoKe === x[0]);
   }).join('')) },
     { ten: 'Khoảng ngày', ngay: 1, html: kmHangChip([30, 60, 90, 180].map(function (n) {
@@ -375,7 +377,7 @@ async function scrButToan() {
   });
   b.addEventListener('click', function (e) {
     var r = e.target.closest('[data-bt]'); if (!r) return;
-    go(function () { return scrButToanXem(r.getAttribute('data-bt')); });
+    go(function () { return scrButToanXem(r.getAttribute('data-bt'), 'BT'); });
   });
   var m = document.getElementById('btMoi');
   if (m) m.onclick = function () { btChonMau(); };
@@ -653,7 +655,7 @@ function btSaoKeHtml(d) {
 
 function btSaoKeGan(k, d) {
   var phia = ((d.sao_ke || {}).phia) || [];
-  function mo() { return go(function () { return scrButToanXem(d.ma); }, true); }
+  function mo() { return go(function () { return scrButToanXem(d.ma, d.cua_doc); }, true); }
   async function gan(p, dong, tong) {
     if (!await hoiCo('Gắn sao kê', 'Gắn ' + money(tong) + ' đ sao kê ' + p.nhan + ' vào bút toán ' + d.ma + '?\n\nChỉ ghi phần đối chiếu ngân hàng, không đổi bút toán. Gắn nhầm thì bấm Bỏ gắn.', 'Gắn ' + money(tong) + ' đ')) return false;
     busy(true);
@@ -697,12 +699,14 @@ function btSaoKeGan(k, d) {
 }
 
 
-async function scrButToanXem(ma) {
+async function scrButToanXem(ma, cuaDoc) {
+  if (cuaDoc === 'BT' && qvChan('BT')) return;
   frame('Bút toán', '<div class="emp"><div class="e1">⏳</div><div>Đang mở...</div></div>');
   var d;
-  try { d = await api('vagabond.but_toan.xem', { ma: ma }); }
+  try { d = await api(cuaDoc === 'BT' ? 'vagabond.but_toan.xem_bt' : 'vagabond.but_toan.xem', { ma: ma }); }
   catch (e) { frame('Bút toán', '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || 'Không mở được') + '</div></div>'); return; }
 
+  d.cua_doc = cuaDoc;
   var html = '<div class="card" style="padding:14px">' +
     '<div style="font-size:18px;font-weight:700">' + h(d.dien_giai) + '</div>' +
     '<div style="font-size:13px;color:#6b7280;margin-top:2px">' + h(d.ma) + ' · ' + hsNgayVn(String(d.ngay).slice(0, 10)) + '</div>' +
@@ -743,7 +747,7 @@ async function scrButToanXem(ma) {
     busy(true);
     try { var kq = await api('vagabond.but_toan.ghi_so', { ma: d.ma }); busy(false); toast(kq.loi_nhan, 4000); }
     catch (er) { busy(false); return baoTin((er && er.message) || 'Ghi sổ lỗi'); }
-    go(function () { return scrButToanXem(d.ma); }, true);
+    go(function () { return scrButToanXem(d.ma, d.cua_doc); }, true);
   };
   var hu = document.getElementById('btHuy');
   if (hu) hu.onclick = async function () {
@@ -752,7 +756,7 @@ async function scrButToanXem(ma) {
     busy(true);
     try { var kq = await api('vagabond.but_toan.huy', { ma: d.ma, ly_do: ly }); busy(false); toast(kq.loi_nhan, 5000); }
     catch (er) { busy(false); return baoTin((er && er.message) || 'Huỷ lỗi'); }
-    go(function () { return scrButToanXem(d.ma); }, true);
+    go(function () { return scrButToanXem(d.ma, d.cua_doc); }, true);
   };
 }
 
@@ -770,6 +774,7 @@ var skcDaGan = {};
 var skcDaNap = {};
 
 async function scrSaoKeCho() {
+  if (qvChan('SKCHO')) return;
   var luot = scrSaoKeCho.luot = (scrSaoKeCho.luot || 0) + 1, td = 'Sao kê chưa có chứng từ';
   frame(td, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc sao kê...</div></div>');
   var kq;
@@ -800,7 +805,7 @@ async function scrSaoKeCho() {
     kmHangChip([['', 'Tất cả'], ['vao', 'Tiền vào'], ['ra', 'Tiền ra']].map(function (x) {
       return posChipNut('data-skcchieu="' + x[0] + '"', x[1] + ' · ' + (dc[x[0]] || 0), skcLoc.chieu === x[0]);
     }).join('')) },
-    { ten: 'Nhóm', html: kmHangChip([posChipNut('data-skcnhom=""', 'Mọi nhóm', !skcLoc.nhom)].concat((kq.dem_nhom || []).map(function (x) {
+    { ten: 'Nhóm', tap: skcLoc.nhom, html: kmHangChip([posChipNut('data-skcnhom=""', 'Mọi nhóm', !skcLoc.nhom)].concat((kq.dem_nhom || []).map(function (x) {
       return posChipNut('data-skcnhom="' + h(x.ma) + '" title="' + h(x.ten) + '"', skcNhanNhom(x.ma, x.ten) + ' · ' + x.so, skcLoc.nhom === x.ma);
     })).join('')) },
     { ten: 'Khoảng ngày', ngay: 1, html: kmHangChip([[0, 'Từ ' + hsNgayVn(kq.moc).slice(0, 5)], [7, '7 ngày'], [30, '30 ngày']].map(function (x) {
@@ -856,6 +861,7 @@ function skcNhanNhom(ma, ten) {
 }
 
 function scrSaoKeChoXem(r) {
+  if (qvChan('SKCHO')) return;
   var lap = +((skcKq || {}).lap_duoc) && +r.but_toan_duoc;
   var daGan = skcDaGan[r.name];
   if (skcDaNap[r.name]) {
@@ -1066,6 +1072,7 @@ async function skcLapButToan(r) {
 }
 
 async function scrSaoKeChoGan(r) {
+  if (qvChan('SKCHO')) return;
   var td = 'Gắn bút toán có sẵn';
   frame(td, '<div class="emp"><div class="e1">⏳</div><div>Đang tìm bút toán...</div></div>');
   var kq;
@@ -1241,14 +1248,14 @@ async function scrCanhBaoTT() {
     [[7, '7 ngày'], [30, '30 ngày'], [90, '3 tháng']].map(function (x) {
       return posChipNut('data-cbn="' + x[0] + '"', x[1], cbNgay === x[0]);
     }).join('')) },
-    { ten: 'Loại lỗi', html: kmHangChip(
+    { ten: 'Loại lỗi', tap: cbLoai || '', html: kmHangChip(
     [['', '📚 Tất cả', d.tong]].concat(Object.keys(MAU).map(function (k) {
       return [k, MAU[k][3] + ' ' + MAU[k][4], dem[k] || 0];
     })).map(function (x) {
       return posChipNut('data-cbl="' + x[0] + '"', x[1] + ' · ' + (x[2] || 0), (cbLoai || '') === x[0]);
     }).join('')) }]);
 
-  var loc = cbLoai ? rows.filter(function (r) { return r.loi === cbLoai; }) : rows;
+  var loc = rows.filter(function (r) { return locKhop(cbLoai, r.loi); });
   html += '<div class="sec">Bấm để mở hoá đơn</div><div class="card">';
   if (!loc.length) html += '<div class="emp" style="padding:24px"><div class="e1">✅</div><div>Không có hoá đơn nào khớp bộ lọc. Sales đang chọn phương thức đúng.</div></div>';
   loc.forEach(function (r) {
@@ -1452,7 +1459,7 @@ async function scrBangGia() {
     ['co_gia', '✅ Đã có giá', dem.co_gia],
     ['lech_dvt', '⚠️ Thiếu quy đổi', dem.lech_dvt]
   ];
-  html += locGonThe([{ ten: 'Trạng thái', html: kmHangChip(CHIP.map(function (x) {
+  html += locGonThe([{ ten: 'Trạng thái', tap: bgChip || '', html: kmHangChip(CHIP.map(function (x) {
     return posChipNut('data-bgc="' + x[0] + '"', x[1] + ' · ' + (x[2] || 0), (bgChip || '') === x[0]);
   }).join('')) }]);
 
@@ -1649,6 +1656,9 @@ function nqKyTay(tuaDe) {
 
 /* ---- Danh sach phieu nop quy ---- */
 async function scrNopQuy() {
+  BNT_TOI = 0;
+  if (qvChan('NQ')) return;
+  var suaNq = ['System Manager', 'Sales User', 'Sales Manager', 'Accounts User', 'Accounts Manager'].some(hasRole);
   frame('Nộp quỹ tiền mặt', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc phiếu nộp quỹ...</div></div>');
   var kq;
   try {
@@ -1660,7 +1670,7 @@ async function scrNopQuy() {
     return;
   }
   var ds = kq.ds || [], dem = kq.dem || {};
-  var html = locGonThe([{ ten: 'Trạng thái', html: '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
+  var html = locGonThe([{ ten: 'Trạng thái', tap: nqLoc, html: '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
     [['', 'Tất cả'], ['Nháp', 'Nháp'], ['Chờ ký nhận', 'Chờ ký nhận'], ['Đã nộp quỹ', 'Đã nộp quỹ'], ['Đã huỷ', 'Đã huỷ']].map(function (c) {
       var on = nqLoc === c[0];
       var so = dem[c[0]] !== undefined ? dem[c[0]] : 0;
@@ -1668,7 +1678,7 @@ async function scrNopQuy() {
     }).join('') + '</div>' },
     { ten: 'Khoảng ngày', ngay: 1, html: mkChipNgay([[7, '7 ngày'], [30, '30 ngày'], [90, '3 tháng'], [0, 'Tất cả']], nqNgay, 'data-nqngay') }]);
   html += '<div style="display:flex;gap:9px;margin:2px 0 6px">' +
-    '<button class="btn" id="nqTao" style="flex:2;margin:0">＋ Lập phiếu nộp quỹ</button>' +
+    (suaNq ? '<button class="btn" id="nqTao" style="flex:2;margin:0">＋ Lập phiếu nộp quỹ</button>' : '') +
     '<button class="btn gh" id="nqXls" style="flex:1;margin:0">⬇ Tải Excel</button></div>';
   if (!ds.length) {
     html += '<div class="card"><div class="emp" style="padding:26px"><div class="e1">🫙</div><div>Không có phiếu nào ở nhóm này.</div></div></div>';
@@ -1693,7 +1703,7 @@ async function scrNopQuy() {
     t = e.target.closest('[data-nq]');
     if (t) { nqXem = t.getAttribute('data-nq'); return go(scrNopQuyXem, true); }
   };
-  document.getElementById('nqTao').onclick = function () { go(scrNopQuyTao); };
+  if (document.getElementById('nqTao')) document.getElementById('nqTao').onclick = function () { go(scrNopQuyTao); };
   /* Xuat DUNG bo loc dang xem - tep khac man hinh la co ngay hai ben cai
      nhau ve mot con so. */
   document.getElementById('nqXls').onclick = async function () {
@@ -1818,9 +1828,11 @@ async function scrNopQuyTao() {
 
 /* ---- Chi tiet phieu: bang ke, hai chu ky, Ky nhan tien, Tai PDF ---- */
 async function scrNopQuyXem() {
+  if (BNT_TOI ? qvChan('BNTM') : qvChan('NQ')) return;
+  var suaBnt = ['System Manager', 'Sales User', 'Sales Manager', 'Accounts User', 'Accounts Manager'].some(hasRole);
   frame('Phiếu nộp quỹ', '<div class="emp"><div class="e1">⏳</div></div>');
   var d;
-  try { d = await api('vagabond.nop_quy.chi_tiet', { ma: nqXem }); }
+  try { d = BNT_TOI ? await api('vagabond.nop_quy.chi_tiet_bntm', { ma: nqXem }) : await api('vagabond.nop_quy.chi_tiet', { ma: nqXem }); }
   catch (e) { frame('Phiếu nộp quỹ', '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || '') + '</div></div>'); return; }
   /* Ky doanh thu cua phieu: phieu theo NGAY thi ghi khoang ngay, phieu
      theo CA thi giu nguyen bang ca nhu cu. Bay bang ca RONG tren mot phieu
@@ -1881,7 +1893,7 @@ async function scrNopQuyXem() {
       'nhưng không còn giữ chỗ khoảng ngày của điểm bán nữa.</div></div>' + html;
   }
   var nut = '';
-  if (d.trang_thai === 'Nháp') {
+  if (suaBnt && d.trang_thai === 'Nháp') {
     nut += '<button class="btn" id="nqKyGiao" style="width:100%">Ký bên giao</button>';
   }
   /* Nut Ky nhan tien: chi ve ra khi may chu bao nguoi nay du vai. May chu
@@ -1945,7 +1957,7 @@ async function scrNopQuyXem() {
   document.getElementById('nqPdf').onclick = async function () {
     busy(true);
     try {
-      var fl = await api('vagabond.nop_quy.xuat_pdf', { ma: d.ma });
+      var fl = BNT_TOI ? await api('vagabond.nop_quy.xuat_pdf_bntm', { ma: d.ma }) : await api('vagabond.nop_quy.xuat_pdf', { ma: d.ma });
       busy(false);
       bcTaiVe(fl.ten_file, fl.b64, fl.kieu || 'application/pdf');
       toast('Đã tải ' + fl.ten_file, 3500);
@@ -1966,7 +1978,7 @@ async function scrNopQuyXem() {
 async function scrNopQuySua() {
   frame('Sửa phiếu nộp quỹ', '<div class="emp"><div class="e1">⏳</div></div>');
   var d;
-  try { d = await api('vagabond.nop_quy.chi_tiet', { ma: nqSuaMa }); }
+  try { d = await api('vagabond.nop_quy.xem_de_sua', { ma: nqSuaMa }); }
   catch (e) { frame('Sửa phiếu nộp quỹ', '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || '') + '</div></div>'); return; }
   if (!d.duoc_sua_huy) {
     frame('Sửa phiếu nộp quỹ', '<div class="emp"><div class="e1">🔒</div><div>Chỉ cấp giám đốc mới sửa được phiếu.</div></div>');

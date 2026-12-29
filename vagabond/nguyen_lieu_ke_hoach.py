@@ -275,6 +275,10 @@ def dong_phieu_cu():
 		frappe.db.savepoint("dong_phieu_nvl")
 		try:
 			d = frappe.get_doc("Material Request", m, for_update=True)
+			# Đọc lại sau khoá: kho có thể vừa giao phiếu này trong lúc máy đang rà danh sách.
+			if d.status != "Pending" or frappe.db.sql("""select 1 from `tabStock Entry Detail` where material_request = %s
+					and docstatus < 2 limit 1 lock in share mode""", (m,)):
+				continue
 			d.flags.ignore_permissions = True
 			d.update_status("Stopped")
 		except Exception:

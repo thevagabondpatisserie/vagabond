@@ -8,7 +8,7 @@
    Số chỗ còn do máy chủ tính (ND.ve, khoá khi đăng ký), trang chỉ hiện và chặn
    chọn quá số còn. Không v-html: chữ của Marketing và của khách luôn là chữ. */
 import {h, reactive} from '../lib/vue.esm-browser.prod.js';
-import {ND, t, mxh} from '../kho/chu.js';
+import {ND, t, boSo, mxh} from '../kho/chu.js';
 import {ghi} from '../kho/api.js';
 import {khachThay, veVe, anToan, ngay, dong as dongChu, DoanGap, NhanMon} from './noi-dung.js';
 
@@ -117,7 +117,7 @@ function sheetVe(k, homNay) {
      hạn đăng ký, câu chuyện, danh sách Bao gồm) phải đọc được ở sheet, như thẻ
      Tiệc cũ (TheTiec) từng hiện. Ca F49 chốt từng trường. */
   const chiTiet = chiTietSuKien(k, tt);
-  const dong = h('button', {class: 'vsk-dong', type: 'button', 'aria-label': t('vsk_dong', 'Đóng'), onClick: dongSheet}, '✕');
+  const dong = h('button', {class: 'vsk-dong', type: 'button', 'aria-label': t('vsk_dong', 'Đóng'), onClick: dongSheet}, h('svg', {class: 'dau-x', viewBox: '0 0 24 24', 'aria-hidden': 'true'}, [h('path', {d: 'M5 5l14 14M19 5L5 19'})]));
   let than;
   if (VSK.xong[k.id]) {
     than = [h('div', {class: 'vsk-xong', role: 'status'}, [
@@ -155,7 +155,7 @@ export const VeSuKien = {
     const coLoai = Object.keys(LOAI_SU_KIEN).filter(l => ds.some(k => loaiCua(k) === l));
     if (VSK.loai && !coLoai.includes(VSK.loai)) VSK.loai = '';
     const loc = ds.filter(k => !VSK.loai || loaiCua(k) === VSK.loai);
-    const dau = [h('div', {class: 'meta'}, [h('span', {class: 'num'}, [h('span', null, t('vsk_meta', '04 / Vé sự kiện'))]), h('span', null, t('vsk_meta_phai', 'Diễn ra tại The Vagabond'))]),
+    const dau = [h('div', {class: 'meta'}, [h('span', {class: 'num'}, [h('span', null, boSo(t('vsk_meta', '04 / Vé sự kiện')))]), h('span', null, t('vsk_meta_phai', 'Diễn ra tại The Vagabond'))]),
       h('h1', {class: 'h1'}, [t('vsk_tieu_de', 'Sự kiện'), h('em', null, t('vsk_tieu_de_phu', 'Tiệc, ra mắt món mới, buổi trò chuyện'))]),
       h('p', {class: 'tkr-lead'}, t('vsk_loi_dau', 'Đăng ký trước để giữ chỗ. Chúng tôi gọi xác nhận, đến cửa quý khách đọc mã vé.'))];
     let than;

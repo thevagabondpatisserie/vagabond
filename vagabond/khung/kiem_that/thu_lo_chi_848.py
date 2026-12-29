@@ -503,8 +503,14 @@ def _nap_mb():
 			b = _pdf_gia("unc-" + h.name)
 			chu[b] = _unc_chu(ref, h.name, t, f)
 			zz.writestr("99990001_FT%s.pdf" % f, b)
-	tep = [_tep_gia("Ket qua giao dich - gia.pdf", bang), _tep_gia("unc-gia.zip", z.getvalue())]
+	# v1177: chọn kèm bảng của lô khác, đọc sau bảng đúng: vẫn giữ bảng đúng, báo tệp nhầm.
+	nham = _pdf_gia("nham-" + lo["ma"])
+	chu[nham] = _bang_chu(_ref_gia(), [("APP-200101-%s" % ref[-6:], 5000, True, "26359999999999")])
+	tep_nham = _tep_gia("Ket qua lo khac - gia.pdf", nham)
+	tep = [_tep_gia("Ket qua giao dich - gia.pdf", bang), _tep_gia("unc-gia.zip", z.getvalue()), tep_nham]
 	man = _nap(lo, tep, chu)
+	la("báo đúng một tệp nhầm", (len(man["nap"]["bo_tep"]), "lo khac" in man["nap"]["bo_tep"][0]), (1, True))
+	la("tệp nhầm không gắn vào lô", frappe.db.get_value("File", tep_nham, "attached_to_name") or "", "")
 	la("đọc đủ lệnh thành công", (man["nap"]["co_bang"], man["nap"]["khong_doc"], man["nap"]["thanh_cong"], man["nap"]["so_dong"], man["nap"]["unc_moi"]), (True, 0, 2, 2, 2))
 	for (_hd, h), f in zip(cap, ft):
 		ds = [x.file_name or "" for x in ds_unc_tho(h.name)]

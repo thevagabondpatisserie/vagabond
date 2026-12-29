@@ -313,6 +313,7 @@ function chuTrongKhoi(k) { return k.tl.getElementById('pbTgForm').innerHTML; }
     ].concat(GIA_RONG.map(function (t) { return 'function ' + t + '() { return ""; }'; })).join('\n'),
     Object.assign(g, { __tin: tin, __mc: mc }));
     vm.runInContext(doc('01-khung-app.js'), g);
+    require('./nap_quyen_vao_that.cjs')(g);
     /* v617: màn Chi tiết đơn vẽ thanh bước bằng veBuoc THẬT của 15-khuon-danh-sach.js. */
     vm.runInContext((function () { var s = doc('15-khuon-danh-sach.js'), i = s.indexOf('function veBuoc('); return s.slice(i, s.indexOf('\nfunction ', i + 10)); })(), g);
     ['posCfgCk', 'posLaCk'].forEach(function (t) { vm.runInContext(layHam(t), g); });
@@ -612,6 +613,7 @@ function chuTrongKhoi(k) { return k.tl.getElementById('pbTgForm').innerHTML; }
       errMsg: function (e) { return String(e && e.message); }, go: function () {}, hoiChu: function () { return Promise.resolve('ok'); },
       scrDuyetTang: function () {}, scrPosBill: function () {}, scrTangBaoCao: function () {} };
     vm.createContext(g);
+    require('./nap_quyen_vao_that.cjs')(g, ['Accounts User']);
     vm.runInContext(doc('41-duyet-don-tang.js'), g);
     g.dtgChiTiet['SI-95631'] = ct;
     return { g: g, goi: goi, tin: tin };
@@ -714,6 +716,7 @@ function chuTrongKhoi(k) { return k.tl.getElementById('pbTgForm').innerHTML; }
       'function posKhoiQr() { return ""; }', 'function posNoiDungCk() { return ""; }',
     ].join('\n'), Object.assign(g, { __tin: tin, __mc: mc }));
     vm.runInContext(doc('01-khung-app.js'), g);
+    require('./nap_quyen_vao_that.cjs')(g);
     /* v617: màn Chi tiết đơn vẽ thanh bước bằng veBuoc THẬT của 15-khuon-danh-sach.js. */
     vm.runInContext((function () { var s = doc('15-khuon-danh-sach.js'), i = s.indexOf('function veBuoc('); return s.slice(i, s.indexOf('\nfunction ', i + 10)); })(), g);
     vm.runInContext(doc('08-doanh-so-sales.js'), g);

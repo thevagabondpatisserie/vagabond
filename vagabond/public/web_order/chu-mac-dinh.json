@@ -3240,11 +3240,6 @@
     "nhom": "dat_banh",
     "mac_dinh": "{so} người"
   },
-  "huong_size_meo_980": {
-    "ten": "Hộp chọn size: lời khuyên",
-    "nhom": "dat_banh",
-    "mac_dinh": "Tiệc đông người hoặc ăn thay bữa thì chọn lớn hơn một size."
-  },
   "huong_size_ok": {
     "ten": "Hộp chọn size: nút đóng chính",
     "nhom": "dat_banh",

@@ -38,6 +38,41 @@ function rcvGomNcc(ds, soMon, homNay) {
   return thu.map(function (k) { m[k].phieu.sort(); return m[k]; });
 }
 
+/* Màn con của scrRecvDoc: hai câu trả lời ngang nhau, nên không dùng confirmSheet (nút Huỷ của nó
+   sẽ bị hiểu là "về sau"). Chạm ra ngoài hay Quay lại thì chưa ghi gì. */
+function nhkHoiGioVe(hg) {
+  return new Promise(function (res) {
+    var ov = document.createElement('div'); ov.className = 'sh';
+    var nut = 'margin-top:var(--ui-kh-8,9px);white-space:normal;line-height:1.35;min-height:44px';
+    ov.innerHTML = '<div class="shb" style="padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 16px)">' +
+      '<div style="font-size:var(--ui-fs-17,17.5px);font-weight:700;margin-bottom:8px">Hàng về trước hay sau lần kiểm kê ' + h(hg.luc) + '?</div>' +
+      '<div style="font-size:15px;color:var(--ui-text-2,#5a6070);line-height:1.5;margin-bottom:10px">Lần kiểm kê đó đã thấy dư đúng món đang nhận:</div>' +
+      '<div style="max-height:35vh;overflow-y:auto;border:1px solid #e4e7ec;border-radius:10px;padding:4px 12px">' +
+      (hg.mon || []).map(function (x) { return '<div style="padding:8px 0;font-size:14px;line-height:1.4">' + h(x) + '</div>'; }).join('') + '</div>' +
+      '<button class="btn" data-gv="truoc" style="' + nut + '">Về trước, đã đếm chung rồi</button>' +
+      '<button class="btn" data-gv="sau" style="' + nut + '">Về sau, chưa đếm</button>' +
+      '<button class="btn gh" data-gv="" style="' + nut + '">Quay lại</button></div>';
+    document.body.appendChild(ov);
+    ov.onclick = function (e) {
+      var n = e.target.closest('[data-gv]');
+      if (!n && e.target !== ov) return;
+      ov.remove(); res(n ? n.getAttribute('data-gv') : '');
+    };
+  });
+}
+/* Màn con của scrRecvDoc: hỏi giờ hàng về khi kiểm kê gần đây đã thấy dư đúng món đang nhận.
+   gui(gio_ve) gọi máy chủ; máy chủ trả hoi_gio thì hỏi rồi gửi lại. Đóng hộp mà không chọn thì
+   chưa ghi gì, trả null. */
+async function nhkGuiGioVe(gui) {
+  var r = await gui('hoi');
+  if (!r || !r.hoi_gio) return r;
+  busy(0);
+  var tl = await nhkHoiGioVe(r.hoi_gio);
+  if (!tl) return null;
+  busy(1);
+  return gui(tl);
+}
+
 async function scrRecvList() {
   vgbCss();
   frame('Nhập kho', '<div class="emp"><div class="e1">⏳</div></div>');
@@ -76,6 +111,10 @@ async function scrRecvList() {
         filters: f, limit_page_length: 0, order_by: 'modified desc'
       });
     } catch (e) { }
+    if (t.k === 'cho') {
+      /* v1172: phiếu của đơn đã đóng, đã huỷ thì không còn hàng để chờ. Máy chủ không trả lời thì giữ đủ danh sách. */
+      try { var chN = await api('vagabond.nhan_hang.phieu_cho_nhan'); if (Array.isArray(chN)) docs = docs.filter(function (x) { return chN.indexOf(x.name) >= 0; }); } catch (eCh) { }
+    }
     D[t.k] = docs; dem[t.k] = docs.length;
   }
   var all = [];
@@ -629,9 +668,10 @@ async function scrRecvDoc(name) {
       var goi = rcvGoiPhieu(rcvD.docs, keep, rcvD), vg = nhkVuongGui(rcvD);
       if (goi.length === 1 && vg.vuong) { goi[0].doc.vgb_vuong = vg.vuong; goi[0].doc.vgb_vuong_ghi = vg.vuong_ghi; }
       var nhan = goi.length === 1
-        ? await api('vagabond.nhan_hang.ghi_phieu_nhap', { doc: goi[0].doc, dong: JSON.stringify(goi[0].dong) })
-        : await api('vagabond.nhan_hang.ghi_nhieu_phieu', { phieu: JSON.stringify(goi), vuong: vg.vuong, vuong_ghi: vg.vuong_ghi });
+        ? await nhkGuiGioVe(function (gv) { return api('vagabond.nhan_hang.ghi_phieu_nhap', { doc: goi[0].doc, dong: JSON.stringify(goi[0].dong), gio_ve: gv }); })
+        : await nhkGuiGioVe(function (gv) { return api('vagabond.nhan_hang.ghi_nhieu_phieu', { phieu: JSON.stringify(goi), vuong: vg.vuong, vuong_ghi: vg.vuong_ghi, gio_ve: gv }); });
       busy(0);
+      if (!nhan) return;
       if (nhan.canh_bao_han && nhan.canh_bao_han.length) await confirmSheet('Đã nhận hàng - kiểm tra hạn dùng', nhan.canh_bao_han.join('\n'), 'Đã xem');
       if (nhan.thieu_gia && nhan.thieu_gia.length) toast('Có món chưa có giá: ' + nhan.thieu_gia.join(', ') + '. Báo kế toán bổ sung giá.', 7000);
       await nhkBaoDu(nhan);
@@ -916,15 +956,16 @@ async function scrNhpDon(don) {
     if (!await confirmSheet('Xác nhận nhận hàng?', msg, 'Nhận hàng')) return;
     busy(1);
     try {
-      var r = await api('vagabond.nhan_hang.tao_phieu', {
+      var r = await nhkGuiGioVe(function (gv) { return api('vagabond.nhan_hang.tao_phieu', {
         don: don,
         dong: JSON.stringify(gui.map(function (x) {
           return { dong: x.dong, sl: x.got, hsd: (x.batch && x.hsd) ? x.hsd : '', pg: x.pg || 0 };
         })),
         anh1: nhpD.anh1, anh2: nhpD.anh2, scan: nhpD.scan,
-        vuong: nhkVuongGui(nhpD).vuong, vuong_ghi: nhkVuongGui(nhpD).vuong_ghi
-      });
+        vuong: nhkVuongGui(nhpD).vuong, vuong_ghi: nhkVuongGui(nhpD).vuong_ghi, gio_ve: gv
+      }); });
       busy(0);
+      if (!r) return;
       if (r.nhan_du && r.nhan_du.length) {
         setTimeout(function () { toast('Đã ghi vết ' + r.nhan_du.length + ' món nhận dư trong dung sai lên phiếu nhập.', 6000); }, 700);
       }

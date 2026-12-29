@@ -31,6 +31,8 @@ from vagabond import van_don_quyen
 from vagabond.lib import PANCAKE, TIMEOUT, aha_url, cache_get, cache_set, cfg, key
 from vagabond.vai_cua_hang import VAI_QLCH
 
+from vagabond.bo_loc_luu import chu_loc, khop_loc, tri
+
 QUYEN_SALES = {"System Manager", "Sales User", "Sales Manager"}  # 01/10: gỡ Bộ phận đặt hàng (vai thu mua)
 QUYEN_KE_TOAN = {"System Manager", "Accounts User", "Purchase User"}
 
@@ -2892,17 +2894,14 @@ def chi_phi_xuat_excel(tu_ngay=None, den_ngay=None, trang_thai=None, loai=None):
 	if not (_la_ke_toan() or _la_sales()):
 		frappe.throw("Chỉ kế toán, thu mua hoặc sales xuất được.")
 	ds = _chi_phi_quet(tu_ngay, den_ngay)
-	if trang_thai:
-		ds = [r for r in ds if (r.trang_thai or "") == trang_thai]
-	if loai:
-		ds = [r for r in ds if (r.loai or "") == loai]
+	ds = [r for r in ds if khop_loc(trang_thai, r.trang_thai) and khop_loc(loai, r.loai)]
 
 	bang = [
 		["CHI PHÍ XĂNG XE - SỬA XE"],
 		["Từ %s đến %s%s%s" % (
 			tu_ngay or "đầu kỳ", den_ngay or "hôm nay",
-			(" · %s" % trang_thai) if trang_thai else "",
-			(" · %s" % loai) if loai else "",
+			(" · %s" % chu_loc(trang_thai)) if trang_thai else "",
+			(" · %s" % chu_loc(loai)) if loai else "",
 		)],
 		["Số khoản", len(ds), "Tổng tiền", sum(flt(r.so_tien) for r in ds)],
 		[],
@@ -3395,7 +3394,8 @@ def _phi_app_quet(tu_ngay=None, den_ngay=None, app=None):
 	elif den_ngay:
 		loc["ngay_giao"] = ["<=", den_ngay]
 	if app:
-		loc["kenh"] = app
+		tru, chon = tri(app)
+		loc["kenh"] = ["in", [k for k in sorted(KENH_NGOAI) if (k in chon) != tru] or [""]] if tru or len(chon) > 1 else app
 	return frappe.get_all(
 		"Van Don", filters=loc,
 		fields=["name", "ngay_giao", "kenh", "phi_giao", "booking_id",
@@ -3484,7 +3484,7 @@ def phi_book_app_xuat_excel(tu_ngay=None, den_ngay=None, app=None):
 	bang = [
 		["PHÍ GIAO HÀNG BOOK APP"],
 		["Từ %s đến %s%s" % (tu_ngay or "đầu kỳ", den_ngay or "hôm nay",
-			(" · %s" % app) if app else "")],
+			(" · %s" % chu_loc(app)) if app else "")],
 		["Chỉ tính vận đơn trạng thái Đã giao, kênh giao là app ngoài"],
 		["Số chuyến", tt["tong_don"], "Tổng phí", tt["tong_tien"],
 		 "Bình quân một chuyến", tt["bq_chung"]],

@@ -608,7 +608,7 @@ function tltLoc(ds, tt, loai, tim) {
   var tu = stBoDau(tim).split(/\s+/).filter(Boolean);
   return ds.filter(function (x) {
     if (tt && (tt === 'da') !== !!x.da) return false;
-    if (loai && x.loai !== loai) return false;
+    if (!locKhop(loai, x.loai)) return false;
     var c = stBoDau(x.cau);
     return tu.every(function (t) { return c.indexOf(t) >= 0; });
   });
@@ -658,7 +658,7 @@ function tltVe() {
   stCss(); tlCss();
   var dem = function (tt) { return tltLoc(TLT.ds, tt, TLT_LOAI, TLT_TIM).length; };
   var html = locGonThe([{ ten: 'Trạng thái', html: kmHangChip(TLT_TT_DS.map(function (n) { return tltChip('data-tlttt="' + n[0] + '"', h(n[1]) + ' <span data-dem="1">' + dem(n[0]) + '</span>', TLT_TT === n[0]); }).join('')) },
-    { ten: 'Loại', html: kmHangChip(TLT_LOAI_DS.map(function (n) { return tltChip('data-tltloai="' + h(n[0]) + '"', h(n[1]), TLT_LOAI === n[0]); }).join('')) },
+    { ten: 'Loại', tap: TLT_LOAI, html: kmHangChip(TLT_LOAI_DS.map(function (n) { return tltChip('data-tltloai="' + h(n[0]) + '"', h(n[1]), TLT_LOAI === n[0]); }).join('')) },
     { ten: 'Khoảng ngày', ngay: 1, html: kmHangChip(TLT_NGAY_DS.map(function (n) { return tltChip('data-tltngay="' + n[0] + '"', h(n[1]), TLT_NGAY === n[0]); }).join('')) }]) +
     '<div class="card" style="padding:10px 12px;margin-top:10px"><input class="tin" id="tltTim" style="min-height:44px;font-size:15px;font-weight:500;text-align:left;padding:0 16px" placeholder="Tìm trong câu hỏi" value="' + h(TLT_TIM) + '"></div>' +
     '<div id="tltDs">' + tltDanhSach() + '</div>';

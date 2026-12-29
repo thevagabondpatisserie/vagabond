@@ -89,7 +89,7 @@ ca('4. chip loc: dem dung, an chip rong; loc can gap, kho con hang, chua co NCC'
   g.GM.loc = '';
   var nhom = [{ ncc: 'N1', mon: [mon({ ma: 'A', ngay_can: '2026-11-12' }), mon({ ma: 'B', ton: 5 })] }, { ncc: '', mon: [mon({ ma: 'C' })] }];
   var html = g.gmChipLoc(nhom);
-  assert.ok(html.indexOf('Tất cả 3') >= 0 && html.indexOf('Cần gấp 1') >= 0 && html.indexOf('Kho tổng còn hàng 1') >= 0 && html.indexOf('Chưa có nhà cung cấp 1') >= 0, html);
+  assert.ok(html.replace(/<\/?span>/g, '').indexOf('Tất cả 3') >= 0 && html.replace(/<\/?span>/g, '').indexOf('Cần gấp 1') >= 0 && html.replace(/<\/?span>/g, '').indexOf('Kho tổng còn hàng 1') >= 0 && html.replace(/<\/?span>/g, '').indexOf('Chưa có nhà cung cấp 1') >= 0, html);
   assert.ok(html.indexOf('Đã sửa số') < 0, 'chip rong thi an');
   assert.ok(g.gmHopLoc(nhom[0].mon[0], nhom[0], 'gap', '2026-11-12') && !g.gmHopLoc(nhom[0].mon[1], nhom[0], 'gap', '2026-11-12'));
   assert.ok(g.gmGap(mon({ ngay_can: '2026-11-13' }), '2026-11-12'), 'can ngay mai la gap');

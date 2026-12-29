@@ -2,6 +2,7 @@
 import ast
 import importlib
 import json
+import types
 from contextlib import contextmanager, ExitStack
 from pathlib import Path
 from unittest.mock import patch
@@ -10,6 +11,24 @@ from vagabond import quyen_vao as q
 from vagabond.khung.kiem_thu.nen import ca
 
 CUA = {
+    'SKCHO': [('sao_ke_cho','danh_sach',{}),('sao_ke_cho','but_toan_cho',{'giao_dich':'THU'})],
+    'BT': [('but_toan','danh_sach',{}),('but_toan','xem_bt',{'ma':'THU'}),('but_toan','danh_sach_mau_bt',{})],
+    'HT': [('hoan_tien',f,{}) for f in ('ds','xuat_excel')] + [('hoan_tien','chi_tiet_ht',{'ho_so':'THU'})] + [('hoan_tien',f,{'ho_so':'THU','tep':'THU'}) for f in ('tai_tep_ht','anh_ht')] + [('don_huy','ds_phieu_ht',{})],
+    'DSVN': [('doi_soat_vendor', f, {}) for f in ('ds','chi_tiet','bill_doi_tac','suc_khoe','hop_thu','ds_thu','tai_thu_goc','xem_truoc','ung_vien_tien_ve')] + [('doi_soat_vendor', f, {'name':'THU'}) for f in ('tai_thu_nguon','tai_tep_nguon')],
+    "DCM": [("doi_chieu_mua", "danh_sach", {})] + [("doi_chieu_mua", f, {"name": "THU"}) for f in ("xem", "so_sanh")],
+    "HDMUA": [("ke_toan", "ds_hoa_don_mua", {}), ("ke_toan", "tai_tep_hdmua", {"hoa_don": "THU", "loai": "pdf"})],
+    "DSTTNB": [("de_nghi_chi", "ds_man", {}), ("de_nghi_chi", "xuat_excel", {}), ("de_nghi_chi", "ds_man_dsttnb", {}), ("de_nghi_chi", "xuat_excel_dsttnb", {}), ("de_nghi_chi", "chi_tiet_dsttnb", {"ma_phieu": "THU"}), ("de_nghi_chi", "tai_tep_dsttnb", {"ma_phieu": "THU", "tep": "THU"})],
+    "APPTT": [("ho_so_tt", f + "_apptt", {}) for f in ("danh_sach", "xuat_excel")] + [("ho_so_tt", f + "_apptt", {"name": "THU"}) for f in ("chi_tiet", "xuat_ho_so", "xem_to_app", "phieu_tra_truoc")] + [("ho_so_tt", f + "_apptt", {"name": "THU", "tep": "THU"}) for f in ("tai_tep", "tep_tra_truoc")],
+    "DUCHI": [("du_chi", "ds", {})] + [("du_chi", f, {"ma": "THU"}) for f in ("chi_tiet", "ds_chuyen_khoan")] + [("lich_du_chi", "lich", {}), ("lich_du_chi", "chi_tiet_muc", {"name": "THU"})] + [("ho_so_tt", f + "_duchi", {"name": "THU"}) for f in ("chi_tiet", "xuat_ho_so", "xem_to_app")] + [("ho_so_tt", "tai_tep_duchi", {"name": "THU", "tep": "THU"})],
+    "CNPT": [("cong_no_ncc","danh_sach",{}), ("cong_no_ncc","tai_unc",{"hoa_don":"THU","tep":"THU"})] + [("cong_no_ncc",f,{"hoa_don":"THU"}) for f in ("khoan_da_tra","xem_truoc_erp")] + [("doi_chieu_ncc",f,{}) for f in ("danh_sach","chi_tiet","tai_tep","tai_bien_ban")] + [("khung.cong_cu_ds","xuat_excel",{"man":"cong_no_ncc"})],
+    "CN": [("cong_no",f,{"name":"THU"}) for f in ("xem_phieu","xem_truoc_phieu","xuat_phieu","xem_truoc_thu")] + [("cong_no",f,{}) for f in ("ds_khach_no","ds_phieu","ds_tien_da_ve")] + [("cong_no","tai_unc",{"phieu":"THU","hoa_don":"THU","tep":"THU"}), ("khung.cong_cu_ds","xuat_excel",{"man":"cong_no"}), ("khung.cong_cu_ds","xuat_excel",{"man":"tien_da_ve"})],
+    "SODU": [['tra_truoc_khach', 'ds', {}], ['tra_truoc_khach', 'so_khach', {'khach': 'THU'}], ['tra_truoc_khach', 'xem_hoan_coc', {'khach': 'THU', 'ten': 'THU'}]],
+    "GHDSI": [['gia_si', 'ds_hd', {}], ['gia_si', 'tai_tep_hd', {'name': 'THU'}]],
+    "NCC": [['ncc', 'danh_sach', {}], ['ncc', 'chi_tiet', {'ncc': 'THU'}], ['ncc', 'mon_chua_gan', {}], ['ncc', 'xuat_excel', {}]],
+    'BGSI': [['gia_si', 'ds_bang', {}], ['gia_si', 'xem_bang', {'ten': 'THU'}], ['gia_si', 'xuat_excel_bang', {'ten': 'THU'}]],
+    'TS': [['tai_san','cai_dat',{'that_su':0}],['tai_san','mo_khoa_ccdc',{'that_su':0}],['tai_san', 'danh_sach', {}], ['tai_san', 'chi_tiet', {'ma': 'THU'}], ['tai_san', 'xem_truoc_khau_hao', {}], ['tai_san', 'so_tai_san', {}]],
+
+    'GVT': [('gia_von_tam','tinh',{}),('gia_von_tam','chi_tiet',{'ma':'THU'}),('gia_von_tam','ds_thu',{}),('gia_von_tam','tinh_thu',{'phieu':{}}),('gia_von_tam','tim_nl',{'tu_khoa':'THU'})],
     'BCSANG': [('phan_tich', 'bang_sang', {}), ('phan_tich', 'nguoi_de_giao', {'khoa':'THU'})],
     'BCHUB': [('bao_cao', 'danh_sach', {}), ('bo_ho_so','tai',{'tu':'2026-08-01','den':'2026-08-31','nhom':'sai','so':1,'dau':'sai'})],
     'BGIA': [('bang_gia','danh_sach',{}), ('bang_gia','mau_excel',{})],
@@ -17,6 +36,14 @@ CUA = {
     'CP242': [('chi_phi_242','danh_sach',{}), ('chi_phi_242','danh_muc',{}), ('chi_phi_242','chi_tiet',{'ten':'THU'}), ('chi_phi_242','xem_thang',{'ky':'2026-12'})],
     'DSMETA': [('chi_phi_meta','ds_thang',{}), ('chi_phi_meta','chi_tiet_thang',{'ky':'2026-12'})],
 }
+for _suffix, _cell in [('_bntm','BNTM'),('','NQ')]:
+    CUA[_cell] = [('nop_quy',f+_suffix,{}) for f in ('danh_sach','xuat_excel')] + [
+        ('nop_quy',f+_suffix,{'ma':'THU'}) for f in ('chi_tiet','xuat_pdf')] + [
+        ('nop_quy','tai_anh_'+_cell.lower(),{'ma':'THU'}),('nop_quy','diem_'+_cell.lower(),{})]
+for _suffix, _cell in [('so_tang','SOTANG'),('duyet_tang','DUYETTANG')]:
+    CUA[_cell] = [('hang_tang','ds_'+_suffix,{}),('hang_tang','chi_tiet_'+_suffix,{'name':'THU'}),
+        ('hang_tang','bao_cao_'+_suffix,{}),('hang_tang','tai_anh_'+_suffix,{'name':'THU','tep':'THU'}),
+        ('khung.cong_cu_ds','xuat_excel',{'man':_suffix})]
 for _ma in ('BC03','BC04','BC05','BC08','BC07'):
     CUA['BC:'+_ma] = [('bao_cao', 'chay', {'ma':_ma}), ('bao_cao', 'xuat_excel', {'ma':_ma})]
 for _ma in ('DMSP','DMNSP','DMDVT','DMQD','DMKHO','DMBOM','DMNCC','DMNNCC','DMGIA','DMKH','DMNKH','DMPT','DMNH','DMTK','DMTHUE','DMTHUEM'):
@@ -47,13 +74,17 @@ def _world(allow=(), scope=None, roles=()):
 
 
 def _call(mod, fn, args):
+    if mod in ('cong_no','hang_tang','nop_quy','de_nghi_chi','hoan_tien','don_huy') or (mod == 'khung.cong_cu_ds' and args.get('man') in ('cong_no','tien_da_ve','so_tang','duyet_tang')):
+        from vagabond.khung.kiem_thu.thu_quyen_ncc_no import cua_ban_that
+        with cua_ban_that():
+            return getattr(importlib.import_module('vagabond.'+mod),fn)(**args)
     return getattr(importlib.import_module('vagabond.'+mod),fn)(**args)
 
 
 @ca('B2b.1 27 ô: mọi cửa trực tiếp bị thu trước khi đọc dữ liệu')
 def tat_ca_cua():
     assert q.O_THU_DUOC == CU_12 | set(CUA)
-    with _world(roles=['Accounts Manager','Vagabond Bao cao']), patch.object(frappe,'get_all',side_effect=AssertionError('đọc khi bị thu')):
+    with _world(roles=['Accounts Manager','Vagabond Bao cao']), patch.object(frappe,'get_all',side_effect=AssertionError('đọc khi bị thu')), patch.object(frappe,'get_doc',side_effect=AssertionError('đọc hồ sơ khi bị thu')), patch('vagabond.tai_san._cty',side_effect=AssertionError('đọc công ty khi bị thu')), patch.object(frappe.db,'get_value',side_effect=AssertionError('đọc giá trị khi bị thu')), patch.object(frappe.db,'sql',side_effect=AssertionError('SQL khi bị thu')), patch.object(frappe,'defaults',types.SimpleNamespace(get_user_default=lambda key: (_ for _ in ()).throw(AssertionError('đọc mặc định khi bị thu'))),create=True):
         for cell, entries in CUA.items():
             for mod, fn, args in entries:
                 try: _call(mod,fn,args)
@@ -353,3 +384,36 @@ def su_co_dich_vu():
                 expected=set(scope or CU_12)
                 assert set(h.xem_truoc('Tắt')['pham_vi'])==expected
                 assert h.trang_thai()['so_muc']==len(expected)
+
+
+@ca('B2b duoc_vao có ba kết quả: nơi gọi phải so với False, không dùng như đúng/sai')
+def ba_ket_qua():
+    import ast
+    from pathlib import Path
+    goc=Path(__file__).resolve().parents[2]
+    sai=[];thay=0
+    for p in goc.rglob('*.py'):
+        rel=p.relative_to(goc).as_posix()
+        if rel.startswith('khung/') or rel=='quyen_vao.py':continue
+        nguon=p.read_text(encoding='utf-8')
+        if 'duoc_vao(' not in nguon:continue
+        cay=ast.parse(nguon);dung_cach=set()
+        for n in ast.walk(cay):
+            if isinstance(n,ast.Compare) and isinstance(n.left,ast.Call) and isinstance(n.ops[0],(ast.Is,ast.IsNot)):
+                dung_cach.add(id(n.left))
+        for n in ast.walk(cay):
+            if isinstance(n,ast.Call) and getattr(n.func,'id',getattr(n.func,'attr',''))=='duoc_vao':
+                thay+=1
+                if id(n) not in dung_cach:sai.append('%s:%s'%(rel,n.lineno))
+    assert thay>=4 and not sai,(thay,sai)
+
+
+@ca('B2b hàng tặng: người chưa có trong bản quyền giữ phạm vi cũ, chỉ người bị thu mới thu hẹp')
+def pham_vi_tang_ba_ket_qua():
+    from unittest.mock import patch
+    import frappe
+    from vagabond import hang_tang as t, quyen_vao as v
+    with patch.object(frappe.session,'user','moi@example.invalid'):
+        for kq,hep in ((None,False),(True,False),(False,True)):
+            with patch.object(v,'duoc_vao',lambda ma,user=None:kq):
+                assert (t._pham_vi_dtq() is not None)==hep,kq

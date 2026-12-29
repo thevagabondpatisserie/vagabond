@@ -112,6 +112,7 @@ function appMoi() {
   vm.runInContext(require('./tim_chung.js'), g);
   vm.runInContext(nen.slice(nen.indexOf('function sheet('), nen.indexOf('function confirmSheet(')), g);
   vm.runInContext(doc('01-khung-app.js'), g);
+  require('./nap_quyen_vao_that.cjs')(g, ['Accounts User']);
   vm.runInContext(doc('15-khuon-danh-sach.js'), g);
   vm.runInContext(doc('11-khach-ca-hop-dong.js'), g);
   var app = {

@@ -29,6 +29,8 @@ import json
 import frappe
 from frappe.utils import add_months, cint, flt, getdate, nowdate, today
 
+from vagabond.bo_loc_luu import khop_loc, qua
+
 CTY_TRUONG = "company"
 
 QUYEN_XEM = {
@@ -250,6 +252,9 @@ def mo_khoa_ccdc(that_su=0):
 	viec may tu quyet. Ham chi doi mot truong account_type cua 242, khong
 	doi so hieu, khong doi ten, khong doi cha, khong dong toi so du.
 	"""
+	if not cint(that_su):
+		from vagabond.quyen_vao import kiem_doc_o
+		kiem_doc_o("TS", lambda: None)
 	_kiem(QUYEN_SUA, "sửa bảng hệ thống tài khoản")
 	cty = _cty()
 	n = NHOM_THEO_KEY["ccdc"]
@@ -277,6 +282,9 @@ def mo_khoa_ccdc(that_su=0):
 @frappe.whitelist()
 def cai_dat(that_su=0):
 	"""Lap nam nhom tai san mau. that_su=0 chi tra ve se lam gi."""
+	if not cint(that_su):
+		from vagabond.quyen_vao import kiem_doc_o
+		kiem_doc_o("TS", lambda: None)
 	_kiem(QUYEN_SUA, "cài đặt nhóm tài sản")
 	cty = _cty()
 	ra = []
@@ -312,7 +320,8 @@ def _nhom_cua(ten_nhom):
 
 @frappe.whitelist()
 def danh_sach(chip=None, tu_khoa=None, nhom=None):
-	_kiem(QUYEN_XEM, "xem sổ tài sản")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("TS", lambda: _kiem(QUYEN_XEM, "xem sổ tài sản"))
 	cty = _cty()
 	rows = frappe.get_all(
 		"Asset",
@@ -349,17 +358,13 @@ def danh_sach(chip=None, tu_khoa=None, nhom=None):
 	}
 	tat_ca = len(rows)
 
-	if chip == "dang_dung":
-		rows = [r for r in rows if r["status"] in ("Submitted", "Partially Depreciated")]
-	elif chip == "nhap":
-		rows = [r for r in rows if r["docstatus"] == 0]
-	elif chip == "het_khau_hao":
-		rows = [r for r in rows if r["status"] == "Fully Depreciated"]
-	elif chip == "da_thanh_ly":
-		rows = [r for r in rows if r["status"] in ("Sold", "Scrapped")]
-
-	if nhom:
-		rows = [r for r in rows if r["asset_category"] == nhom]
+	nhom_chip = {
+		"dang_dung": lambda r: r["status"] in ("Submitted", "Partially Depreciated"),
+		"nhap": lambda r: r["docstatus"] == 0,
+		"het_khau_hao": lambda r: r["status"] == "Fully Depreciated",
+		"da_thanh_ly": lambda r: r["status"] in ("Sold", "Scrapped"),
+	}
+	rows = [r for r in rows if qua(chip, lambda k: nhom_chip[k](r) if k in nhom_chip else True) and khop_loc(nhom, r["asset_category"])]
 	if tu_khoa:
 		# v583: tim theo tung tu, bo dau, bo dau cau (tim_kiem.py).
 		from vagabond import tim_kiem
@@ -385,7 +390,10 @@ def danh_sach(chip=None, tu_khoa=None, nhom=None):
 
 @frappe.whitelist()
 def chi_tiet(ma):
-	_kiem(QUYEN_XEM, "xem tài sản")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("TS", lambda: _kiem(QUYEN_XEM, "xem tài sản"))
+	if not (QUYEN_XEM & set(frappe.get_roles())) and frappe.db.get_value("Asset", ma, "company") != _cty():
+		frappe.throw("Tài sản không thuộc công ty đang xem.", frappe.PermissionError)
 	d = frappe.db.get_value(
 		"Asset", ma,
 		["name", "asset_name", "asset_category", "purchase_amount", "status",
@@ -535,8 +543,13 @@ def ghi_so(ma):
 
 @frappe.whitelist()
 def xem_truoc_khau_hao(den_ngay=None):
-	"""Ky nao den han ma chua ghi so. Xem truoc, khong ghi gi ca."""
-	_kiem(QUYEN_XEM, "xem khấu hao")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("TS", lambda: _kiem(QUYEN_XEM, "xem khấu hao"))
+	cty = None if QUYEN_XEM & set(frappe.get_roles()) else _cty()
+	return _doc_khau_hao(den_ngay, cty)
+
+
+def _doc_khau_hao(den_ngay=None, cong_ty=None):
 	den = getdate(den_ngay or today())
 	rows = frappe.db.sql(
 		"""select a.name, a.asset_name, a.asset_category,
@@ -545,9 +558,9 @@ def xem_truoc_khau_hao(den_ngay=None):
 		inner join `tabAsset Depreciation Schedule` p on p.name = s.parent
 		inner join `tabAsset` a on a.name = p.asset
 		where p.docstatus = 1 and a.docstatus = 1
-			and s.journal_entry is null and s.schedule_date <= %s
+			and s.journal_entry is null and s.schedule_date <= %s""" + (" and a.company = %s" if cong_ty else "") + """
 		order by s.schedule_date asc, a.asset_name asc""",
-		(den,), as_dict=True,
+		((den, cong_ty) if cong_ty else (den,)), as_dict=True,
 	)
 	gom = {}
 	for r in rows:
@@ -575,14 +588,16 @@ def xem_truoc_khau_hao(den_ngay=None):
 def chay_khau_hao(den_ngay=None):
 	"""Ghi so khau hao cho moi ky da den han tinh toi den_ngay."""
 	_kiem(QUYEN_SUA, "chạy khấu hao")
-	truoc = xem_truoc_khau_hao(den_ngay)
+	_kiem(QUYEN_XEM, "xem khấu hao")
+	truoc = _doc_khau_hao(den_ngay)
 	if not truoc["so_ky"]:
 		return {"ok": 1, "so_ky": 0, "tong": 0, "loi_nhan": "Không có kỳ nào tới hạn."}
 	from erpnext.assets.doctype.asset.depreciation import post_depreciation_entries
 
 	post_depreciation_entries(date=getdate(den_ngay or today()))
 	frappe.db.commit()  # nosemgrep - can chot truoc khi doc lai de bao dung so
-	sau = xem_truoc_khau_hao(den_ngay)
+	_kiem(QUYEN_XEM, "xem khấu hao")
+	sau = _doc_khau_hao(den_ngay)
 	da_chay = truoc["so_ky"] - sau["so_ky"]
 	return {
 		"ok": 1,
@@ -598,7 +613,8 @@ def chay_khau_hao(den_ngay=None):
 @frappe.whitelist()
 def so_tai_san():
 	"""So tong: nguyen gia, hao mon luy ke, gia tri con lai theo nhom."""
-	_kiem(QUYEN_XEM, "xem sổ tài sản")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("TS", lambda: _kiem(QUYEN_XEM, "xem sổ tài sản"))
 	ds = danh_sach()
 	gom = {}
 	for r in ds["rows"]:

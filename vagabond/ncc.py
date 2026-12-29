@@ -26,6 +26,8 @@ from vagabond.quyen_phan_he import QUYEN_THU_MUA
 
 from frappe.utils import add_days, cint, flt, getdate, nowdate
 
+from vagabond.bo_loc_luu import khop_loc, qua
+
 # Ai duoc dung phan he nay. Khop voi QUYEN_MUA ben mua_hang.py: gia mua va
 # nha cung cap la thong tin nhay cam, khong mo cho ca tiem.
 QUYEN_NCC = QUYEN_THU_MUA | {"AP Giám đốc"}
@@ -62,13 +64,11 @@ def danh_sach(tu_khoa="", nhom=None, chip=None, so_ngay=180):
 	nói được điều gì có ích, chứ danh sách 515 cái tên xếp theo bảng chữ cái
 	thì cuộn mỏi tay cũng không tìm ra ai.
 	"""
-	_kiem("xem danh mục nhà cung cấp")
-	loc = {}
-	if nhom:
-		loc["supplier_group"] = nhom
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NCC", lambda: _kiem("xem danh mục nhà cung cấp"))
+	chi_doc = not duoc_sua_tk(frappe.get_roles())
 	ds = frappe.get_all(
 		"Supplier",
-		filters=loc,
 		fields=[
 			"name", "supplier_name", "supplier_group", "disabled",
 			"email_id", "mobile_no", "tax_id",
@@ -90,7 +90,7 @@ def danh_sach(tu_khoa="", nhom=None, chip=None, so_ngay=180):
 	con_no, mua_cuoi = {}, {}
 	for r in frappe.get_all(
 		"Purchase Invoice",
-		filters={"docstatus": 1},
+		filters=dict(docstatus=1, **({"company": _cong_ty_doc()} if chi_doc else {})),
 		fields=["supplier", "outstanding_amount", "posting_date"],
 		limit_page_length=0,
 	):
@@ -103,7 +103,11 @@ def danh_sach(tu_khoa="", nhom=None, chip=None, so_ngay=180):
 	moc = str(add_days(nowdate(), -int(so_ngay or 180)))
 	q = (tu_khoa or "").strip().lower()
 	ra = []
+	# Hàng chip nhóm lấy từ MỌI nhà cung cấp: lấy từ bộ đã lọc thì chọn một nhóm xong các nhóm khác biến mất.
+	cac_nhom = sorted({r.supplier_group for r in ds if r.supplier_group})
 	for r in ds:
+		if not khop_loc(nhom, r.supplier_group):
+			continue
 		o = dict(r)
 		o["so_mon"] = so_mon.get(r.name, 0)
 		o["con_no"] = con_no.get(r.name, 0.0)
@@ -127,22 +131,25 @@ def danh_sach(tu_khoa="", nhom=None, chip=None, so_ngay=180):
 		"da_tat": lambda x: cint(x.get("disabled")),
 	}
 	dem = {k: len([x for x in ra if f(x)]) for k, f in CHIP.items()}
-	loc_ra = [x for x in ra if CHIP[chip](x)] if chip in CHIP else ra
+	loc_ra = [x for x in ra if qua(chip, lambda k: CHIP[k](x) if k in CHIP else True)]
 
 	return {
 		"rows": loc_ra,
 		"tat_ca": len(ra),
 		"dem": dem,
 		"tong_con_no": sum(x["con_no"] for x in loc_ra),
-		"nhom": sorted({x["supplier_group"] for x in ra if x.get("supplier_group")}),
-		"quyen": 1,
+		"nhom": cac_nhom,
+		"quyen": int(not chi_doc),
 	}
 
 
 @frappe.whitelist()
 def chi_tiet(ncc):
 	"""Một nhà cung cấp: hồ sơ, mặt hàng đã gán, và mặt hàng từng mua."""
-	_kiem("xem nhà cung cấp")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NCC", lambda: _kiem("xem nhà cung cấp"))
+	chi_doc = not duoc_sua_tk(frappe.get_roles())
+	cty = _cong_ty_doc() if chi_doc else None
 	doc = frappe.get_doc("Supplier", ncc)
 
 	da_gan = frappe.get_all(
@@ -175,9 +182,9 @@ def chi_tiet(ncc):
 		"""select it.item_code, it.item_name, it.rate, pi.posting_date, pi.name as hoa_don
 		from `tabPurchase Invoice Item` it
 		inner join `tabPurchase Invoice` pi on pi.name = it.parent
-		where pi.supplier = %s and pi.docstatus = 1""" + _bo_to_chenh() + """
+		where pi.supplier = %s and pi.docstatus = 1""" + _bo_to_chenh() + (" and pi.company = %s" if chi_doc else "") + """
 		order by pi.posting_date asc""",
-		(ncc,), as_dict=True,
+		((ncc, cty) if chi_doc else (ncc,)), as_dict=True,
 	):
 		lich_su[r.item_code] = {
 			"ma": r.item_code, "ten": r.item_name or r.item_code,
@@ -203,7 +210,8 @@ def chi_tiet(ncc):
 			"kenh": doc.get("kenh_dat_hang_mac_dinh") or "",
 			"khong_vat": cint(doc.get("khong_chiu_thue_gtgt")),
 		},
-		"tai_khoan": _tai_khoan(ncc),
+		"tai_khoan": {} if chi_doc else _tai_khoan(ncc),
+		**({"chi_doc": 1} if chi_doc else {}),
 		"mon_gan": mon_gan,
 		"tung_mua": tung_mua,
 		"so_mon_gan": len(mon_gan),
@@ -339,7 +347,7 @@ def luu_tai_khoan(ncc=None, so_tk=None, ngan_hang=None, chu_tk=None):
 # ------------------------------------------------- gán nhà cung cấp cho mặt hàng
 
 
-def _ncc_tu_lich_su(ma_mon=None):
+def _ncc_tu_lich_su(ma_mon=None, cong_ty=None):
 	"""Món nào đã từng mua của ai, mấy lần, giá gần nhất.
 
 	Quét cả đơn mua hàng lẫn hoá đơn mua: có món đặt đơn rồi mà chưa về hoá
@@ -369,12 +377,12 @@ def _ncc_tu_lich_su(ma_mon=None):
 		"""select it.item_code, pi.supplier, it.rate, pi.posting_date
 		from `tabPurchase Invoice Item` it
 		inner join `tabPurchase Invoice` pi on pi.name = it.parent
-		where pi.docstatus = 1""" + _bo_to_chenh() + loc, tham, as_dict=True), "hoá đơn mua")
+		where pi.docstatus = 1""" + _bo_to_chenh() + loc + (" and pi.company = %s" if cong_ty else ""), tham + ([cong_ty] if cong_ty else []), as_dict=True), "hoá đơn mua")
 	_nap(frappe.db.sql(
 		"""select it.item_code, po.supplier, it.rate, po.transaction_date as posting_date
 		from `tabPurchase Order Item` it
 		inner join `tabPurchase Order` po on po.name = it.parent
-		where po.docstatus = 1""" + loc, tham, as_dict=True), "đơn mua hàng")
+		where po.docstatus = 1""" + loc + (" and po.company = %s" if cong_ty else ""), tham + ([cong_ty] if cong_ty else []), as_dict=True), "đơn mua hàng")
 
 	# Mot mon co the mua cua nhieu nha. Xep nha mua nhieu lan nhat len truoc,
 	# cung so lan thi lay nha mua gan day hon - do la nha dang dung.
@@ -394,7 +402,8 @@ def mon_chua_gan(tu_khoa="", chi_co_goi_y=0, gioi_han=300):
 	mua hay hoá đơn thì bày sẵn tên nhà cung cấp kèm số lần mua và giá gần
 	nhất, tick một cái là gán xong.
 	"""
-	_kiem("gán nhà cung cấp cho mặt hàng")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NCC", lambda: _kiem("gán nhà cung cấp cho mặt hàng"))
 	da_gan = {r.parent for r in frappe.get_all("Item Supplier", fields=["parent"], limit_page_length=0)}
 
 	loc = {"is_purchase_item": 1, "disabled": 0}
@@ -411,7 +420,8 @@ def mon_chua_gan(tu_khoa="", chi_co_goi_y=0, gioi_han=300):
 	)
 	chua = [r for r in ds if r.name not in da_gan]
 
-	goi_y = _ncc_tu_lich_su([r.name for r in chua]) if chua else {}
+	goi_y = _ncc_tu_lich_su([r.name for r in chua],
+		cong_ty=None if duoc_sua_tk(frappe.get_roles()) else _cong_ty_doc()) if chua else {}
 	ten_ncc = {}
 	can = {o["ncc"] for v in goi_y.values() for o in v}
 	if can:
@@ -440,6 +450,7 @@ def mon_chua_gan(tu_khoa="", chi_co_goi_y=0, gioi_han=300):
 	return {
 		"rows": ra[: int(gioi_han or 300)],
 		"tong_chua_gan": len(chua),
+		**({"chi_doc": 1} if not duoc_sua_tk(frappe.get_roles()) else {}),
 		"co_goi_y": co_gy,
 		"khong_goi_y": len(ra) - co_gy,
 		"da_cat_bot": max(0, len(ra) - int(gioi_han or 300)),
@@ -521,7 +532,8 @@ def bo_gan(mon, ncc):
 @frappe.whitelist()
 def xuat_excel(tu_khoa="", nhom=None, chip=None):
 	"""Danh mục nhà cung cấp ra Excel cho chị Dung theo dõi."""
-	_kiem("xuất danh mục nhà cung cấp")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NCC", lambda: _kiem("xuất danh mục nhà cung cấp"))
 	kq = danh_sach(tu_khoa=tu_khoa, nhom=nhom, chip=chip)
 	rows = kq["rows"]
 	bang = [
@@ -560,3 +572,11 @@ def _bo_to_chenh():
 	điều chỉnh (đơn giá phần chênh 60.000 đ/kg không phải giá mua bơ)."""
 	from vagabond import hd_dieu_chinh
 	return hd_dieu_chinh.sql_bo_to_chenh("pi")
+
+
+def _cong_ty_doc():
+	"""Pháp nhân cho người chỉ được thêm ô, không đổi truy vấn của vai cũ."""
+	cty = frappe.defaults.get_user_default("Company") or frappe.db.get_single_value("Global Defaults", "default_company")
+	if not cty:
+		frappe.throw("Chưa đặt công ty mặc định.")
+	return cty

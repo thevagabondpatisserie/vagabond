@@ -113,7 +113,7 @@ body.tv-club:not(.tv-sang) .tv .chips button[aria-pressed=true]{background:var(-
 .tv-club #don .tong{color:var(--cyan);font-size:20px;margin-top:2px}
 .tv-club .trang-thai-don{border-radius:999px;padding:5px 12px;font-size:13px;white-space:nowrap}
 .tv-club .trang-thai-don.xanh{background:rgba(79,219,242,.12)}
-.tv-club .trang-thai-don.vang{background:rgba(219,126,42,.14)}
+.tv-club .trang-thai-don.vang{background:rgba(255,255,255,.1)}
 .tv-club .mon-don .ph{border-radius:14px;border-color:var(--line)}
 .tv-club .mon-don .c-name{color:#fff;font-size:20px}
 .tv-club .mon-don p{color:var(--fog);font-size:14px}

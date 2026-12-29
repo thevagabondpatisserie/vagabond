@@ -139,7 +139,7 @@ async function scrDoiSoatCk() {
   });
   var ds = tatCa.filter(function (r) {
     if (dsckTim) return dsckKhopTim(r, dsckTim);
-    if (dsckDiem && dsckDiemDong(r) !== dsckDiem) return false;
+    if (!locKhop(dsckDiem, dsckDiemDong(r))) return false;
     if (dsckTt === 'du') return r.tt === 'du';
     if (dsckTt === 'chua_xong') return r.tt !== 'du';
     return true;
@@ -148,7 +148,7 @@ async function scrDoiSoatCk() {
     ma: 'dsck',
     ho: [
       { k: 'tt', ds: DSCK_TT, dem: dem, chon: dsckTt, tatCa: 'Mọi bill', mau: '#0d9488' },
-      { k: 'diem', ds: diemDs.map(function (d) { return { k: d.k, ten: d.ten, ic: '🏪' }; }), dem: demDiem, chon: dsckDiem, tatCa: 'Mọi điểm bán', mau: '#4338ca', hienDu: true },
+      { k: 'diem', nhieu: 1, ds: diemDs.map(function (d) { return { k: d.k, ten: d.ten, ic: '🏪' }; }), dem: demDiem, chon: dsckDiem, tatCa: 'Mọi điểm bán', mau: '#4338ca', hienDu: true },
     ],
     tim: { gt: dsckTim, goiY: 'Tìm mã bill, số hoá đơn, tên khách', quet: true },
   };

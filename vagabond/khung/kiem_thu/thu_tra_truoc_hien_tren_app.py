@@ -113,7 +113,7 @@ def _du_chip_loc():
 def _dong_tra_truoc_mo_dung_man():
 	s = _js("19-ho-so-tt.js")
 	dung("co danh dau dong phieu chi", "data-hspc" in s)
-	dung("dong phieu chi goi scrPayView", "scrPayView(nm)" in s)
+	dung("dong phieu chi goi scrPayView", "scrPayView(nm, hsCuaDoc)" in s)
 	dung("giau nut xuat excel o chip tra truoc", "hsLoai === 'Tra truoc' ? ''" in s)
 
 

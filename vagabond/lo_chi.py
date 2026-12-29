@@ -819,6 +819,37 @@ def bang_cua_lo_khac(ds_ho_so, bang):
 	return bool(ma) and not ma & set(ds_ho_so or [])
 
 
+def tach_bang_nham(ds_ho_so, ds_bang):
+	"""(bảng của lô, bảng tải nhầm). THUẦN. Xét TỪNG bảng của lượt tải: 28/12/2026 kế
+	toán chọn hai bảng, bảng nhầm đọc sau đè mất bảng đúng mà máy không báo."""
+	nham = [b for b in ds_bang if bang_cua_lo_khac(ds_ho_so, b)]
+	return [b for b in ds_bang if b not in nham], nham
+
+
+def gop_bang(ds_bang):
+	"""Gộp các bảng kết quả MB của MỘT lô chuyển nhiều đợt thành một bảng. THUẦN.
+
+	Chọn trùng một bảng (cùng số tham chiếu) chỉ tính một lần. Lệnh hỏng ở đợt trước,
+	chuyển lại thành công ở đợt sau thì lấy lần thành công; thành công hai lần thì giữ
+	cả hai để `doi_chieu_mb` báo. Các đợt khác ngày thì để trống ngày."""
+	ds, co = [], set()
+	for b in ds_bang or []:
+		if not b.get("ref") or b["ref"] not in co:
+			ds.append(b)
+			co.add(b.get("ref"))
+	if len(ds) < 2:
+		return ds[0] if ds else None
+	dong = [r for b in ds for r in b.get("dong") or []]
+	xong = {r["app"] for r in dong if r.get("app") and r.get("ok")}
+	bo = [r for r in dong if r.get("app") in xong and not r.get("ok")]
+	tong, so_gd = [b.get("tong") for b in ds], [b.get("so_gd") for b in ds]
+	ngay = {b.get("ngay_tao") or "" for b in ds}
+	return {"ref": ds[-1].get("ref") or "", "refs": [b["ref"] for b in ds if b.get("ref")],
+		"tong": None if None in tong else sum(tong) - sum(float(r.get("tien") or 0) for r in bo),
+		"so_gd": None if None in so_gd else sum(so_gd) - len(bo),
+		"ngay_tao": ngay.pop() if len(ngay) == 1 else "", "dong": [r for r in dong if r not in bo]}
+
+
 def mb_theo_lo(dong, kq):
 	"""Đối chiếu LẠI bảng kết quả MB đã lưu với số tiền HIỆN TẠI của lô. THUẦN.
 
@@ -1391,13 +1422,15 @@ def _doc_dong(doc, tep, tru_ma, sepay, nguon=None, loi_nguon="", nguon_lo="", te
 
 def _dong_gop(ma, ref=""):
 	"""Dòng sao kê tiền ra (đã ghi sổ) mang mã lô, hay mang số tham chiếu lô
-	của MB (bảng kết quả lô), trong nội dung hay tham chiếu."""
+	của MB (bảng kết quả lô), trong nội dung hay tham chiếu. ref: một số, hoặc
+	danh sách số khi lô chuyển nhiều đợt."""
+	refs = [x for x in ([ref] if isinstance(ref, str) else ref or []) if x]
 	if not ma:
 		return []
 	dk, ts = ["description like %s", "reference_number like %s"], ["%LC%", "%LC%"]
-	if ref:
+	for x in refs:
 		dk += ["description like %s", "reference_number like %s"]
-		ts += ["%" + ref + "%", "%" + ref + "%"]
+		ts += ["%" + x + "%", "%" + x + "%"]
 	hang = frappe.db.sql(
 		"""select name, description, reference_number, withdrawal
 		from `tabBank Transaction`
@@ -1408,7 +1441,7 @@ def _dong_gop(ma, ref=""):
 	import re
 
 	def co_ref(chu):
-		return bool(ref) and bool(re.search(r"(?<!\d)%s(?!\d)" % re.escape(ref), str(chu or "")))
+		return any(re.search(r"(?<!\d)%s(?!\d)" % re.escape(x), str(chu or "")) for x in refs)
 
 	return [{"name": h.name, "tien": flt(h.withdrawal), "so_lenh": so_lenh_trong(h.get("description"))} for h in hang
 		if ma in (ma_lo_trong(h.get("description")) | ma_lo_trong(h.get("reference_number")))
@@ -1441,7 +1474,7 @@ def _sepay_lo(lo, ds_dong):
 	mb = mb_theo_lo(ds_dong, kq)
 	# Lô mới chưa có tên (mã cấp lúc lưu) thì chưa thể có dòng gộp.
 	co_lenh = {r.get("app") for r in kq.get("dong") or []}
-	g = chia_gop(dong, _dong_gop(getattr(lo, "name", None), kq.get("ref") or ""),
+	g = chia_gop(dong, _dong_gop(getattr(lo, "name", None), kq["refs"] if len(kq.get("refs") or []) > 1 else kq.get("ref") or ""),
 		thanh_cong=mb["thanh_cong"] if mb is not None else None,
 		hong=[x["ho_so"] for x in (mb or {}).get("loi") or [] if x["ho_so"] in co_lenh])
 	return gop_vao_sepay(sp, dong, g), g
@@ -2615,13 +2648,13 @@ def _dinh_unc_mb(ho_so, ten_tep, b, ft, ma):
 
 def _doc_pdf_mb(pdfs):
 	"""Phân loại các PDF tải từ BIZ MBBank: bảng kết quả lô, tờ UNC lẻ, tệp lạ.
-	Trả (bang hoặc None, [(doc_unc_mb + idx, tên, byte)], số tệp không đọc được)."""
-	bang, uncs, la = None, [], 0
+	Trả ([doc_bang_lo + tep], [(doc_unc_mb + idx, tên, byte)], số tệp không đọc được)."""
+	bang, uncs, la = [], [], 0
 	for ten, b in pdfs:
 		chu = _chu_pdf(b)
 		g = _gon(chu)
 		if "bulk transaction" in g or "giao dich lo" in g:
-			bang = doc_bang_lo(chu)
+			bang.append(dict(doc_bang_lo(chu), tep=ten))
 		elif "payment order" in g or "uy nhiem chi" in g:
 			u = doc_unc_mb(chu)
 			u["idx"] = len(uncs)
@@ -2631,13 +2664,21 @@ def _doc_pdf_mb(pdfs):
 	return bang, uncs, la
 
 
-def _dinh_uncs_lo(lo, dong, bang, uncs, ref):
+def _cau_bang_nham(b):
+	"""Câu nói đúng tệp nào nhầm, của lô nào, ngày nào."""
+	ma = sorted({r["app"] for r in b.get("dong") or [] if r.get("app")})
+	lo = frappe.db.get_value(DT_DONG, {"parenttype": DT, "ho_so": ["in", ma]}, "parent", order_by="creation desc")
+	return "Tệp %s là bảng kết quả của lô khác%s%s." % (b.get("tep") or "vừa tải", (" (" + lo + ")") if lo else "",
+		(", MB tạo ngày %s" % getdate(b["ngay_tao"]).strftime("%d/%m/%Y")) if b.get("ngay_tao") else "")
+
+
+def _dinh_uncs_lo(lo, dong, bang, uncs, refs):
 	"""Kiểm số tham chiếu lô của mọi tờ UNC rồi đính đúng tờ vào từng hồ sơ.
 	Một tờ lệch số tham chiếu thì từ chối cả tệp, không đính tờ nào. Trả (kq, số tờ vừa đính)."""
-	lech_ref = [u for u, _t, _b in uncs if u.get("ref") != ref]
+	lech_ref = [u for u, _t, _b in uncs if u.get("ref") not in refs]
 	if lech_ref:
 		frappe.throw("Có %d tờ UNC không mang số tham chiếu ···%s của lô này (thuộc lô MB khác hoặc máy không đọc được số). "
-			"Tải đúng tệp của lô này." % (len(lech_ref), ref[-4:]))
+			"Tải đúng tệp của lô này." % (len(lech_ref), ", ···".join(x[-4:] for x in refs)))
 	kq = doi_chieu_mb(dong, bang, [u for u, _t, _b in uncs])
 	da_dinh = 0
 	for x in kq["unc"]:
@@ -2654,13 +2695,16 @@ def _unc_lo_tu_zip(lo, f):
 	bang, uncs, la = _doc_pdf_mb(_pdf_trong(f.file_name or f.name, _byte_tep(f)))
 	if not uncs:
 		frappe.throw("Tệp zip không có tờ uỷ nhiệm chi nào của BIZ MBBank. Chọn đúng tệp zip UNC của lô (không giải nén, không đổi tên tệp bên trong).")
+	if bang_cua_lo_khac([d.ho_so for d in lo.dong], {"dong": [u for u, _t, _b in uncs]}):
+		frappe.throw("Tệp zip này là UNC của lô khác: không tờ nào thuộc lô %s. Chọn lại đúng tệp zip của lô." % lo.name)
 	dong = [{"ho_so": d.ho_so, "so_tien": flt(d.so_tien)} for d in lo.dong]
-	ref = _kq_mb(lo).get("ref") or ""
+	kq_mb = _kq_mb(lo)
+	ref = kq_mb.get("ref") or ""
 	ra = {"co_bang": False, "thanh_cong": 0, "so_dong": len(dong), "loi": [], "unc_moi": 0, "unc_bo": [],
 		"khong_doc": la, "so_to": len(uncs), "chua_ref": 0 if ref else 1}
 	if not ref:
 		return ra
-	kq, da_dinh = _dinh_uncs_lo(lo, dong, None, uncs, ref)
+	kq, da_dinh = _dinh_uncs_lo(lo, dong, None, uncs, kq_mb.get("refs") or [ref])
 	ra.update({"unc_moi": da_dinh, "unc_bo": kq["unc_bo"]})
 	return ra
 
@@ -2697,20 +2741,26 @@ def nap_ket_qua_mb(ma, tep=None):
 	# thể là bảng kết quả cộng mọi tờ UNC của lô.
 	if not ds or len(ds) > TEP_MB_TOI_DA + ZIP_TOI_DA_TEP:
 		frappe.throw("Chọn từ 1 tới %d tệp tải từ BIZ MBBank (bảng kết quả lô, tệp zip UNC)." % TEP_MB_TOI_DA)
-	pdfs = _gom_pdf_mb(_tep_cua_lo(ds, lo))
+	cac_bang, uncs, la = _doc_pdf_mb(_gom_pdf_mb(_tep_cua_lo(ds, lo)))
+	# v1177 (anh Việt 29/12/2026): tải nhầm thì máy phải cảnh báo. Có bảng đúng trong
+	# lượt thì vẫn lưu bảng đúng và báo tệp nhầm; toàn bảng nhầm thì từ chối.
+	cac_bang, nham = tach_bang_nham([d.ho_so for d in lo.dong], cac_bang)
+	bo_tep = [_cau_bang_nham(b) for b in nham]
+	if nham and not cac_bang:
+		frappe.throw("%s Không lệnh nào thuộc lô %s nên máy chưa lưu gì. Tải lại đúng bảng của lô từ BIZ MBBank." % (" ".join(bo_tep), ma))
+	bang = gop_bang(cac_bang)
+	ten_nham = {b.get("tep") for b in nham}
 	for ten in ds:
+		if ten_nham and (frappe.db.get_value("File", ten, "file_name") or ten) in ten_nham:
+			continue
 		frappe.db.set_value("File", ten, {"attached_to_doctype": DT, "attached_to_name": lo.name, "is_private": 1}, update_modified=False)
-	bang, uncs, la = _doc_pdf_mb(pdfs)
-	if bang and bang_cua_lo_khac([d.ho_so for d in lo.dong], bang):
-		frappe.throw("Bảng kết quả này là của lô khác%s: không lệnh nào thuộc lô %s. Tải lại đúng bảng của lô từ BIZ MBBank." % (
-			(" (MB tạo ngày %s)" % getdate(bang["ngay_tao"]).strftime("%d/%m/%Y")) if bang.get("ngay_tao") else "", ma))
 	bo_zip_lo = ""
 	if bang and not uncs:
 		# v886: zip UNC đã đính ở ô UNC cả lô trước khi có bảng thì giờ đính
 		# từng tờ, kế toán không phải chọn lại zip. Zip đó lệch số tham chiếu
 		# thì bỏ (báo lại), không chặn việc lưu bảng kết quả.
 		uncs = _uncs_cua_unc_lo(lo)
-		if uncs and any(u.get("ref") != bang.get("ref") for u, _t, _b in uncs):
+		if uncs and any(u.get("ref") not in (bang.get("refs") or [bang.get("ref")]) for u, _t, _b in uncs):
 			uncs = []
 			bo_zip_lo = "Zip UNC cả lô đã đính không mang số tham chiếu ···%s của lô: máy chưa đính tờ nào, đính lại đúng zip của lô." % str(bang.get("ref") or "")[-4:]
 	if not bang and not uncs:
@@ -2723,10 +2773,10 @@ def nap_ket_qua_mb(ma, tep=None):
 		frappe.throw("Chưa có bảng kết quả lô nên máy chưa biết số tham chiếu lô để kiểm tờ UNC. "
 			"Tải tệp PDF \"Kết quả giao dịch\" của lô (cùng lúc với tệp zip UNC cũng được).")
 	dong = [{"ho_so": d.ho_so, "so_tien": flt(d.so_tien)} for d in lo.dong]
-	kq, da_dinh = _dinh_uncs_lo(lo, dong, bang, uncs, ref)
+	kq, da_dinh = _dinh_uncs_lo(lo, dong, bang, uncs, (bang or cu).get("refs") or [ref])
 	if bang:
 		lo.ket_qua_mb = json.dumps({
-			"ref": bang["ref"], "tong": bang["tong"], "so_gd": bang["so_gd"], "ngay_tao": bang.get("ngay_tao") or "",
+			"ref": bang["ref"], "refs": bang.get("refs") or [bang["ref"]], "tong": bang["tong"], "so_gd": bang["so_gd"], "ngay_tao": bang.get("ngay_tao") or "",
 			"dong": [{"app": r["app"], "tien": r["tien"], "ok": r["ok"], "trang_thai": r["trang_thai"], "ft": r["ft"]} for r in bang["dong"]],
 			"thanh_cong": kq["thanh_cong"], "loi": kq["loi"], "ngoai_lo": kq["ngoai_lo"], "tong_loi": kq["tong_loi"],
 		}, ensure_ascii=False)
@@ -2736,10 +2786,10 @@ def nap_ket_qua_mb(ma, tep=None):
 	_vet(lo, "Tải kết quả MB%s: %s%d tờ UNC đính mới%s." % (
 		(" (tham chiếu ···%s)" % ref[-4:]) if ref else "",
 		("%d/%d lệnh thành công, " % (len(kq["thanh_cong"]), len(dong))) if bang else "",
-		da_dinh, (", %d tệp không đọc được" % la) if la else ""))
+		da_dinh, ((", %d tệp không đọc được" % la) if la else "") + ((". Bỏ tệp nhầm: " + " ".join(bo_tep)) if bo_tep else "")))
 	frappe.db.commit()
 	ra = _cho_man(lo)
-	ra["nap"] = {"co_bang": bool(bang), "thanh_cong": len(kq["thanh_cong"]), "so_dong": len(dong),
+	ra["nap"] = {"bo_tep": bo_tep, "co_bang": bool(bang), "thanh_cong": len(kq["thanh_cong"]), "so_dong": len(dong),
 		"loi": [("%s: %s" % (x["ho_so"], x["cau"])) for x in kq["loi"]] + kq["ngoai_lo"] + ([kq["tong_loi"]] if kq["tong_loi"] else []),
 		"unc_moi": da_dinh, "unc_bo": kq["unc_bo"] + ([bo_zip_lo] if bo_zip_lo else []), "khong_doc": la}
 	return ra

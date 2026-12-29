@@ -102,20 +102,95 @@ def _bang_nham():
 	la("lô nhiều đợt không lấy ngày của một bảng", (lc.ngay_chi_lo(_bang(DONG), 2), lc.ngay_chi_lo(_bang(DONG))), (None, "2026-01-01"))
 
 
-@ca("v1169 lô chi: tải bảng kết quả của lô khác thì từ chối, nói ngày của bảng, không lưu gì")
-def _tu_choi():
-	luu = []
-	lo = _lo({})
+KHAC = [{"ho_so": "APP-250909-000001", "so_tien": 5000}]
+
+
+def _nap(cac_bang, uncs=(), cu=None):
+	"""Chạy nap_ket_qua_mb với các bảng đọc được; trả (nap, kết quả đã lưu, tệp gắn vào lô, lỗi)."""
+	luu, gan = [], []
+	lo = _lo(cu or {})
 	lo.trang_thai, lo.xuat_ban, lo.ket_qua_mb = "Da xuat", 1, ""
-	hs = SimpleNamespace(VAI_FIN={"F"}, _tep_hop_le=lambda t: ["F1"])
+	hs = SimpleNamespace(VAI_FIN={"F"}, _tep_hop_le=lambda t: [b["tep"] for b in cac_bang] or ["U"])
+	doc = lambda dt, n=None, o=None, **k: "LC-250909-001" if dt == lc.DT_DONG else n
 	with patch.object(lc, "_hs", lambda: hs), patch.object(lc, "_chan", lambda *a: None), patch.object(lc, "_mo", lambda m: lo), \
 			patch.object(lc, "_gom_pdf_mb", lambda x: []), patch.object(lc, "_tep_cua_lo", lambda *a: []), patch.object(lc, "_luu", luu.append), \
-			patch.object(fr.db, "set_value", lambda *a, **k: None), \
-			patch.object(lc, "_doc_pdf_mb", lambda p: (_bang([{"ho_so": "APP-250909-000001", "so_tien": 5000}]), [], 0)):
-		loi = ""
+			patch.object(lc, "_vet", lambda *a: None), patch.object(lc, "_cho_man", lambda l: {}), patch.object(lc, "_dinh_unc_mb", lambda *a: True), \
+			patch.object(lc, "_uncs_cua_unc_lo", lambda l: []), patch.object(fr.db, "commit", lambda: None), \
+			patch.object(fr.db, "get_value", doc), patch.object(fr.db, "set_value", lambda dt, n, *a, **k: gan.append(n)), \
+			patch.object(lc, "_doc_pdf_mb", lambda p: (list(cac_bang), list(uncs), 0)):
 		try:
-			lc.nap_ket_qua_mb("LC-260101-001", "F1")
+			ra = lc.nap_ket_qua_mb("LC-260101-001", "F1")
 		except fr.ValidationError as e:
-			loi = str(e)
-	dung("từ chối, nói ngày của bảng", "của lô khác (MB tạo ngày 01/01/2026)" in loi)
-	la("không lưu", luu, [])
+			return None, luu, gan, str(e)
+	return ra["nap"], json.loads(lo.ket_qua_mb or "{}"), gan, ""
+
+
+def _tep(ds, ten, ref, **k):
+	return dict(_bang(ds), tep=ten, ref=ref, **k)
+
+
+@ca("v1169 lô chi: tải bảng kết quả của lô khác thì từ chối, nói tên tệp, lô, ngày của bảng, không lưu gì")
+def _tu_choi():
+	_n, luu, gan, loi = _nap([_tep(KHAC, "nham.pdf", "R9")])
+	dung("nói tệp, lô, ngày", "Tệp nham.pdf là bảng kết quả của lô khác (LC-250909-001), MB tạo ngày 01/01/2026." in loi)
+	la("không lưu, không gắn tệp", (luu, gan), ([], []))
+
+
+@ca("v1177 lô chi: chọn hai bảng, một đúng một nhầm: thứ tự nào cũng giữ bảng đúng và cảnh báo tệp nhầm")
+def _mot_dung_mot_nham():
+	dot2 = [d for d in DONG if d["ho_so"] in LON]
+	hai = [_tep(dot2, "dung.pdf", "R2"), _tep(KHAC, "nham.pdf", "R9")]
+	for ten, ds in (("nhầm đọc sau", hai), ("nhầm đọc trước", hai[::-1])):
+		nap, kq, gan, loi = _nap(ds)
+		la(ten, (loi, kq["ref"], sorted(kq["thanh_cong"]), gan), ("", "R2", sorted(LON), ["dung.pdf"]))
+		la(ten + ": cảnh báo đúng một tệp", (len(nap["bo_tep"]), "nham.pdf" in nap["bo_tep"][0]), (1, True))
+	la("không nhầm thì không cảnh báo", _nap(hai[:1])[0]["bo_tep"], [])
+
+
+@ca("v1177 lô chi: hai bảng của hai đợt gộp thành một, không bỏ bảng nào; UNC của cả hai đợt đều nhận, UNC lô khác thì không")
+def _gop_hai_bang():
+	d1, d2 = [d for d in DONG if d["ho_so"] not in LON], [d for d in DONG if d["ho_so"] in LON]
+	b1, b2 = _tep(d1, "a.pdf", "R1"), _tep(d2, "b.pdf", "R2")
+	to = lambda d, ref: (dict(app=d["ho_so"], tien=d["so_tien"], ft="FT1", ref=ref, idx=0), "u.pdf", b"")
+	nap, kq, _g, loi = _nap([b1, b2], [to(d1[0], "R1"), (dict(to(d2[0], "R2")[0], idx=1), "v.pdf", b"")])
+	la("đủ lệnh, đủ UNC, không lỗi", (loi, nap["thanh_cong"], nap["loi"], nap["unc_moi"], kq["refs"]), ("", len(DONG), [], 2, ["R1", "R2"]))
+	dung("UNC số tham chiếu lạ bị từ chối", "không mang số tham chiếu" in _nap([b1, b2], [to(d1[0], "R9")])[3])
+	la("bảng gộp đã lưu, tải thêm UNC đợt một vẫn nhận", _nap([], [to(d1[0], "R1")], cu=kq)[3], "")
+	la("chọn trùng một bảng", lc.gop_bang([b1, b1]), b1)
+	la("không có bảng", lc.gop_bang([]), None)
+	hong = dict(b1, dong=[dict(b1["dong"][0], ok=False)] + b1["dong"][1:])
+	lai = _tep(d1[:1], "c.pdf", "R3")
+	g = lc.gop_bang([hong, lai])
+	m = lc.doi_chieu_mb(d1, g, [])
+	la("đợt trước hỏng, chuyển lại được", (len(m["thanh_cong"]), m["loi"], m["tong_loi"]), (len(d1), [], ""))
+	m = lc.doi_chieu_mb(d1, lc.gop_bang([b1, lai]), [])
+	dung("chuyển thành công hai lần thì báo", "2 lệnh mang mã này" in m["loi"][0]["cau"])
+	la("khác ngày thì để trống", lc.gop_bang([b1, dict(b2, ngay_tao="2026-01-02")])["ngay_tao"], "")
+
+
+@ca("v1177 lô chi: đọc từng tệp giữ đủ mọi bảng kèm tên tệp; zip UNC toàn tờ của lô khác thì từ chối khi lô chưa có bảng")
+def _doc_du():
+	with patch.object(lc, "_chu_pdf", lambda b: "Detailed Statement of Bulk Transaction"), patch.object(lc, "doc_bang_lo", lambda c: {"dong": []}):
+		la("hai bảng", [b["tep"] for b in lc._doc_pdf_mb([("a", b""), ("b", b"")])[0]], ["a", "b"])
+	f = SimpleNamespace(name="Z", file_name="z.zip")
+	for ten, app, mong in (("lô khác", "APP-250909-000001", True), ("đúng lô", DONG[0]["ho_so"], False), ("không đọc được mã", "", False)):
+		with patch.object(lc, "_pdf_trong", lambda *a: []), patch.object(lc, "_byte_tep", lambda f: b""), \
+				patch.object(lc, "_doc_pdf_mb", lambda p: ([], [({"app": app}, "u", b"")], 0)):
+			try:
+				loi = "" if lc._unc_lo_tu_zip(_lo({}), f) else "?"
+			except fr.ValidationError as e:
+				loi = str(e)
+		la(ten, "UNC của lô khác" in loi, mong)
+
+
+@ca("v1177 lô chi: sao kê mang số tham chiếu của bất kỳ đợt nào cũng nhận là dòng gộp của lô")
+def _nhieu_ref():
+	hang = [fr._dict(name="BT-%s" % x, description="CHUYEN TIEN THEO LO " + x, reference_number="", withdrawal=1) for x in ("7001", "7002", "7003")]
+	with patch.object(fr.db, "sql", lambda *a, **k: hang):
+		for ref, mong in ((["7001", "7002"], ["BT-7001", "BT-7002"]), ("7002", ["BT-7002"]), ("", [])):
+			la(str(ref), [x["name"] for x in lc._dong_gop("LC-260101-001", ref)], mong)
+	hoi = []
+	kq = lc.gop_bang([_tep(DONG[:1], "a", "7001"), _tep(DONG[1:], "b", "7002")])
+	with patch.object(lc, "_hs", lambda: SimpleNamespace(_sepay_theo_ma_app=lambda d: {})), patch.object(lc, "_dong_gop", lambda ma, ref="": hoi.append(ref) or []):
+		lc._sepay_lo(_lo(kq), DONG)
+	la("lô hỏi đủ hai số", hoi, [["7001", "7002"]])

@@ -29,6 +29,8 @@ import re
 
 import frappe
 
+from vagabond.bo_loc_luu import khop_loc, qua, tri
+
 DT = "Vagabond Viec Ca"
 MA_HE_THONG = "he_thong"     # v1163: dòng kết quả máy tự ghi (viec_he_thong.py), không ai bấm Đã xong được
 CHUA = "Chưa làm"
@@ -1263,11 +1265,11 @@ def danh_sach(ngay=None, diem=None, tt=None, chi_lich=None, ngay_chon=None, tim=
 		x["ten_diem"] = ten_diem.get(x["diem"], x["diem"])
 	# Chip điểm theo quyền: xem mọi nơi thì mọi điểm đang hoạt động; không thì điểm mình phụ trách và
 	# điểm có việc trong phạm vi.
-	co_diem = None if (pv and pv[0]) else ({x["diem"] for x in dong} | set((pv or (0, set(), set()))[2]) | ({diem} if diem else set()))
+	co_diem = None if (pv and pv[0]) else ({x["diem"] for x in dong} | set((pv or (0, set(), set()))[2]) | set(tri(diem)[1]))
 	diem_ds = [{"ma": d["ma"], "ten": d["ten"]} for d in cd["diem"] if (d.get("hoat_dong") if co_diem is None else d["ma"] in co_diem)]
-	theo_diem = [x for x in dong if not diem or x["diem"] == diem]
+	theo_diem = [x for x in dong if khop_loc(diem, x["diem"])]
 	dem = {c: len([x for x in theo_diem if thuoc_chip(x["k"], c)]) for c, _t in NHOM_CHIP}
-	loc_tt = [x for x in theo_diem if thuoc_chip(x["k"], tt)]
+	loc_tt = [x for x in theo_diem if qua(tt, lambda c: thuoc_chip(x["k"], c))]
 	if tim:
 		loc_tt = [x for x in loc_tt if khop_tim(x, tim)]
 	if tt == "da_xong":
@@ -1401,7 +1403,7 @@ def lam_diem_thang(thang, bo_phan=None, pv=None, chi_lich=None, bay_gio=None):
 	from vagabond.onboard import _ten_bp
 	nguoi = []
 	for e in nv:
-		if bo_phan and e.department != bo_phan:
+		if not khop_loc(bo_phan, e.department):
 			continue
 		x = tong[e.name]
 		nguoi.append({"nhan_vien": e.name, "ho_ten": e.employee_name, "bo_phan": e.department or "", "ten_bo_phan": _ten_bp(e.department),
@@ -1420,7 +1422,7 @@ def diem_hoan_thanh(thang=None, bo_phan=None, ket_qua=None):
 	# Chip Bộ phận lấy từ mọi người trong phạm vi (trước khi lọc), để chọn một bộ phận rồi vẫn đổi được.
 	ds_bp = sorted({(x["bo_phan"], x["ten_bo_phan"]) for x in kq["nguoi"] if x["bo_phan"]}, key=lambda x: x[1])
 	if bo_phan:
-		kq["nguoi"] = [x for x in kq["nguoi"] if x["bo_phan"] == bo_phan]
+		kq["nguoi"] = [x for x in kq["nguoi"] if khop_loc(bo_phan, x["bo_phan"])]
 	dem = {"": len(kq["nguoi"]), "duoi": len([x for x in kq["nguoi"] if not x["dat"]]), "dat": len([x for x in kq["nguoi"] if x["dat"]])}
 	if ket_qua == "duoi":
 		kq["nguoi"] = [x for x in kq["nguoi"] if not x["dat"]]

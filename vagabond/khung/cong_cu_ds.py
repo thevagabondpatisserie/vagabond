@@ -50,6 +50,8 @@ KHOA_KY = tuple(k for k, _ in KY_NGAY)
 MAN_XUAT = {
 	"cong_no_ncc": "vagabond.cong_no_ncc.xuat_ds",
 	"hang_tang": "vagabond.hang_tang.xuat_ds",
+	"so_tang": "vagabond.hang_tang.xuat_so_tang",
+	"duyet_tang": "vagabond.hang_tang.xuat_duyet_tang",
 	"cong_no": "vagabond.cong_no.xuat_no",
 	"tien_da_ve": "vagabond.cong_no.xuat_tien_da_ve",
 	"tru_kho": "vagabond.tru_kho_bu.xuat_ds",

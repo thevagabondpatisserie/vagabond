@@ -21,6 +21,7 @@ def tong_theo_so(r):
 
 def tong_hop(ds, hom_nay, trang_thai="con_no", tu_khoa="", ky="", nhom=""):
     """THUẦN: chỉ nhận hóa đơn cùng công ty, không cộng lẫn các đồng tiền."""
+    from vagabond.bo_loc_thuan import qua
     from vagabond.khung.cong_cu_ds import khoang_ky
     tu, den = khoang_ky(ky, hom_nay)
     tim = str(tu_khoa or "").strip().casefold()
@@ -48,9 +49,8 @@ def tong_hop(ds, hom_nay, trang_thai="con_no", tu_khoa="", ky="", nhom=""):
         dem["con_no"] += int(no > 0)
         dem["qua_han"] += int(no > 0 and tre > 0)
         dem["mot_phan"] += int(phan)
-        if trang_thai == "con_no" and no <= 0 or trang_thai == "qua_han" and not (no > 0 and tre > 0):
-            continue
-        if trang_thai == "mot_phan" and not phan or trang_thai == "het_no" and not het:
+        thuoc = {"tat_ca": True, "con_no": no > 0, "qua_han": no > 0 and tre > 0, "mot_phan": phan, "het_no": het}
+        if not qua(trang_thai, thuoc.get):
             continue
         dong.append(dict(r, ngay=ngay, han=han, tre_ngay=tre if no > 0 else 0,
             con_no=float(no),
@@ -85,18 +85,19 @@ def chon_cong_ty(cong_ty=None):
     return cty, next((r for r in cty if r.name == ten), None)
 
 
-def _doc(cong_ty=None):
-    cty, co = chon_cong_ty(cong_ty)
+def _doc(cong_ty=None, chi_doc=False):
+    cty, co = _cong_ty_doc_cnpt(cong_ty) if chi_doc else chon_cong_ty(cong_ty)
+    doc = frappe.get_all if chi_doc else frappe.get_list
     if not co:
         return cty, None, []
     ten = co.name
-    ds = frappe.get_list("Purchase Invoice", filters={"docstatus": 1, "company": ten,
+    ds = doc("Purchase Invoice", filters={"docstatus": 1, "company": ten,
         "is_return": 0, "outstanding_amount": [">=", 0]}, fields=["name", "supplier", "supplier_name",
         "posting_date", "bill_date", "bill_no", "due_date", "grand_total", "base_grand_total",
         "rounded_total", "base_rounded_total", "outstanding_amount", "currency", "conversion_rate", "credit_to", "company"],
         order_by="posting_date desc, name desc", limit_page_length=0)
     # Không truy vấn mỗi hóa đơn; tên/mã NCC chỉ nối vào chứng từ đã được phép đọc.
-    ncc = {r.name: r for r in frappe.get_list("Supplier", filters={"name": ["in", list({r.supplier for r in ds}) or [""]]},
+    ncc = {r.name: r for r in doc("Supplier", filters={"name": ["in", list({r.supplier for r in ds}) or [""]]},
         fields=["name", "supplier_group", "custom_ma_ncc"], limit_page_length=0)}
     tk = dict(frappe.get_all("Account", filters={"company": ten, "name": ["in", list({r.credit_to for r in ds}) or [""]]},
         fields=["name", "account_currency"], as_list=True, limit_page_length=0))
@@ -110,10 +111,11 @@ def _doc(cong_ty=None):
     return cty, co, ds
 
 
-def _ket_qua(cong_ty=None, trang_thai="con_no", tu_khoa="", ky="", nhom="", **bo_qua):
-    if trang_thai not in ("tat_ca", "con_no", "qua_han", "mot_phan", "het_no"):
+def _ket_qua(cong_ty=None, trang_thai="con_no", tu_khoa="", ky="", nhom="", chi_doc=False, **bo_qua):
+    from vagabond.bo_loc_thuan import tri_sach
+    if not trang_thai or tri_sach(trang_thai, ("tat_ca", "con_no", "qua_han", "mot_phan", "het_no")) != trang_thai:
         frappe.throw("Chọn lại trạng thái công nợ rồi tải lại.")
-    cty, co, ds = _doc(cong_ty)
+    cty, co, ds = _doc(cong_ty, chi_doc=True) if chi_doc else _doc(cong_ty)
     from vagabond.du_chi import gan_han_du_tinh
     gan_han_du_tinh([r for r in ds if (r.get("outstanding_amount") or 0) > 0])
     kq = tong_hop(ds, nowdate(), trang_thai, tu_khoa, ky, nhom)
@@ -125,7 +127,9 @@ def _ket_qua(cong_ty=None, trang_thai="con_no", tu_khoa="", ky="", nhom="", **bo
 
 @frappe.whitelist()
 def danh_sach(cong_ty=None, trang_thai="con_no", tu_khoa="", ky="", nhom="", trang=0):
-    kq = _ket_qua(cong_ty, trang_thai, tu_khoa, ky, nhom)
+    from vagabond.quyen_vao import kiem_doc_o
+    chi_doc = kiem_doc_o("CNPT", lambda: True) is None and _chi_doc_cnpt()
+    kq = _ket_qua(cong_ty, trang_thai, tu_khoa, ky, nhom, chi_doc=chi_doc)
     dau = max(0, cint(trang)) * 30
     kq["dong"] = kq["dong"][dau:dau + 30]
     kq["con_nua"] = dau + 30 < kq["so_hd"]
@@ -136,21 +140,26 @@ def danh_sach(cong_ty=None, trang_thai="con_no", tu_khoa="", ky="", nhom="", tra
     if ten:
         # Codex #403 vòng 3: kế toán duyệt ngay trên dòng nên phải THẤY bằng
         # chứng: UNC, ngày đã trả, ghi chú, người gửi, lúc gửi.
+        loc_je = ""
+        tham_so_je = (tuple(ten), DAU_TRUOC_ERP + "%")
+        if chi_doc:
+            loc_je = " and je.company = %s and a.parenttype = 'Journal Entry' and a.party_type = 'Supplier' and exists (select 1 from `tabPurchase Invoice` h where h.name=a.reference_name and h.company=je.company and h.supplier=a.party and h.credit_to=a.account)"
+            tham_so_je += (kq["cong_ty"],)
         hang = frappe.db.sql("""select a.reference_name, je.name, sum(a.debit_in_account_currency),
                     je.owner, je.creation, je.cheque_date, je.user_remark
                 from `tabJournal Entry` je join `tabJournal Entry Account` a on a.parent = je.name
                 where je.docstatus = 0 and a.reference_type = 'Purchase Invoice' and a.reference_name in %s
-                  and je.user_remark like %s group by a.reference_name, je.name""",
-                (tuple(ten), DAU_TRUOC_ERP + "%"))
+                  and je.user_remark like %s""" + loc_je + " group by a.reference_name, je.name",
+                tham_so_je)
         tep = {}
         if hang:
             for f in frappe.get_all("File", filters={"attached_to_doctype": "Journal Entry",
-                    "attached_to_name": ["in", [h[1] for h in hang]]}, fields=["attached_to_name", "file_url"], order_by="creation"):
+                    "attached_to_name": ["in", [h[1] for h in hang]]}, fields=["attached_to_name", "file_url"] + (["name"] if chi_doc else []), order_by="creation"):
                 if (f.file_url or "").startswith(("/private/files/", "/files/")):
-                    tep.setdefault(f.attached_to_name, []).append(f.file_url)
+                    tep.setdefault(f.attached_to_name, []).append(f.name if chi_doc else f.file_url)
         # v552: kế toán thấy vế Có đang là tài khoản nào trước khi bấm duyệt.
         vco = {}
-        if hang:
+        if hang and not chi_doc:
             for je_, tk_ in frappe.db.sql("""select parent, account from `tabJournal Entry Account`
                     where parent in %s and credit_in_account_currency > 0 order by idx""",
                     (tuple({h[1] for h in hang}),)):
@@ -158,11 +167,11 @@ def danh_sach(cong_ty=None, trang_thai="con_no", tu_khoa="", ky="", nhom="", tra
                 if tk_ not in vco[je_]:
                     vco[je_].append(tk_)
         for hd, je, tien, ai, luc, ngay_tra, dg in hang:
-            cho.setdefault(hd, []).append({"je": je, "so_tien": float(tien or 0), "unc": tep.get(je, []),
+            cho.setdefault(hd, []).append({"je": je, "so_tien": float(tien or 0), "unc": [_url_unc(hd, f) for f in tep.get(je, [])] if chi_doc else tep.get(je, []),
                 "tk_co": ", ".join(_nhan_tk(t) for t in vco.get(je, [])),
                 "tk_co_ma": (vco.get(je) or [""])[0],
                 "nguoi_gui": frappe.utils.get_fullname(ai), "luc_gui": str(luc)[:16],
-                "ngay_tra": str(ngay_tra or "")[:10], "dien_giai": (dg or "")[len(DAU_TRUOC_ERP):].strip()})
+                "ngay_tra": str(ngay_tra or "")[:10], "dien_giai": "" if chi_doc else (dg or "")[len(DAU_TRUOC_ERP):].strip()})
     # v673: phiếu cấn trừ phí đối tác (lập từ đối soát) còn nháp, chờ kế toán
     # trưởng xác nhận, để dòng hoá đơn không nói "chưa làm gì".
     phi_dt = {}
@@ -185,7 +194,10 @@ def danh_sach(cong_ty=None, trang_thai="con_no", tu_khoa="", ky="", nhom="", tra
 
 
 def xuat_ds(**khac):
-    kq = _ket_qua(**khac)
+    from vagabond.quyen_vao import kiem_doc_o
+    chi_doc = kiem_doc_o("CNPT", lambda: True) is None and _chi_doc_cnpt()
+    khac.pop("chi_doc", None)
+    kq = _ket_qua(chi_doc=chi_doc, **khac)
     cot = [("company", "Công ty", "chu"), ("ma_ncc", "Mã NCC", "chu"),
         ("supplier", "Mã ERP NCC", "chu"), ("supplier_name", "Nhà cung cấp", "chu"),
         ("name", "Mã hóa đơn ERP", "chu"), ("bill_no", "Số hóa đơn NCC", "chu"),
@@ -217,6 +229,16 @@ def _cap_chung_tu(hoa_don, payment_entry=None, khoa=False):
 @frappe.whitelist()
 def khoan_da_tra(hoa_don):
     from vagabond import coc_app, tep_dinh_kem
+    from vagabond.quyen_vao import kiem_doc_o
+    chi_doc = kiem_doc_o("CNPT", lambda: True) is None and _chi_doc_cnpt()
+    if chi_doc:
+        hd = _hoa_don_doc_cnpt(hoa_don)
+        rows = frappe.get_all("Payment Entry", filters={"docstatus": 1, "company": hd.company,
+            "party_type": "Supplier", "party": hd.supplier, "paid_to": hd.credit_to},
+            fields=["name", "posting_date", "paid_amount", "unallocated_amount"], limit_page_length=0)
+        return {"rows": [dict(name=r.name, ngay=str(r.posting_date), tien=r.paid_amount,
+            con_coc=r.unallocated_amount, unc=[]) for r in rows], "hoa_don": hd.name,
+            "ncc": hd.supplier, "con_no": hd.outstanding_amount}
     hd, _ = _cap_chung_tu(hoa_don)
     # Chỉ trả lựa chọn cùng công ty/tài khoản; không đợi bấm cấn mới báo sai.
     hop_le = set(frappe.get_list("Payment Entry", filters={"docstatus": 1,
@@ -400,13 +422,18 @@ def _nhan_tk(tk):
     return nhan_tk(r.get("account_number"), r.get("account_name") or tk)
 
 
-def _cho_duyet(hoa_don):
+def _cho_duyet(hoa_don, cong_ty=None):
     """Bút toán nháp của luồng này đang treo trên hóa đơn: [(tên, tiền)]."""
+    loc = ""
+    args = (hoa_don, DAU_TRUOC_ERP + "%")
+    if cong_ty:
+        loc = " and je.company = %s and a.parenttype = 'Journal Entry' and a.party_type = 'Supplier' and exists (select 1 from `tabPurchase Invoice` h where h.name=a.reference_name and h.company=je.company and h.supplier=a.party and h.credit_to=a.account)"
+        args += (cong_ty,)
     rows = frappe.db.sql("""select je.name, sum(a.debit_in_account_currency)
         from `tabJournal Entry` je join `tabJournal Entry Account` a on a.parent = je.name
         where je.docstatus = 0 and a.reference_type = 'Purchase Invoice' and a.reference_name = %s
-          and je.user_remark like %s
-        group by je.name order by je.creation""", (hoa_don, DAU_TRUOC_ERP + "%"))
+          and je.user_remark like %s""" + loc + """
+        group by je.name order by je.creation""", args)
     return [(r[0], float(r[1] or 0)) for r in rows]
 
 
@@ -425,12 +452,14 @@ def _hd_truoc_erp(hoa_don):
 @frappe.whitelist()
 def xem_truoc_erp(hoa_don):
     """Màn khai khoản đã trả trước ERP: dư, phần đang chờ duyệt, ai được duyệt."""
-    hd = _hd_truoc_erp(hoa_don)
-    cho = _cho_duyet(hd.name)
+    from vagabond.quyen_vao import kiem_doc_o
+    chi_doc = kiem_doc_o("CNPT", lambda: True) is None and _chi_doc_cnpt()
+    hd = _hoa_don_doc_cnpt(hoa_don) if chi_doc else _hd_truoc_erp(hoa_don)
+    cho = _cho_duyet(hd.name, cong_ty=hd.company) if chi_doc else _cho_duyet(hd.name)
     return {"hoa_don": hd.name, "ncc": hd.supplier, "ten_ncc": hd.supplier_name, "bill_no": hd.bill_no or "",
         "con_no": float(hd.outstanding_amount), "cho_duyet": [{"je": j, "so_tien": t} for j, t in cho],
-        "dang_cho": sum(t for _, t in cho), "ke_toan": _la_ke_toan(), "tk_tam": _tk_tam(hd.company),
-        "tk_co": _nhan_tk(_tk_co_truoc_erp(hd.company))}
+        "dang_cho": sum(t for _, t in cho), "ke_toan": _la_ke_toan(), "tk_tam": "" if chi_doc else _tk_tam(hd.company),
+        "tk_co": "" if chi_doc else _nhan_tk(_tk_co_truoc_erp(hd.company))}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -560,3 +589,55 @@ def bo_truoc_erp(je):
     doc.add_comment("Comment", "%s bởi %s. Bút toán giữ lại ở trạng thái nháp, không ghi sổ." % (
         "Rút lại" if tu_chu else "Từ chối", frappe.session.user))
     return {"ok": 1}
+
+
+def _chi_doc_cnpt():
+    from vagabond.quyen_phan_he import QUYEN_THU_MUA
+    return not bool(QUYEN_THU_MUA & set(frappe.get_roles()))
+
+
+def _cong_ty_doc_cnpt(cong_ty=None):
+    from vagabond.ncc import _cong_ty_doc
+    ten = _cong_ty_doc()
+    if cong_ty and cong_ty != ten:
+        frappe.throw("Công ty không thuộc công nợ đang xem.", frappe.PermissionError)
+    co = frappe.db.get_value("Company", ten, ["name", "default_currency"], as_dict=True)
+    if not co:
+        frappe.throw("Chưa có công ty mặc định hợp lệ.", frappe.PermissionError)
+    return [co], co
+
+
+def _hoa_don_doc_cnpt(hoa_don):
+    _, co = _cong_ty_doc_cnpt()
+    if not frappe.db.exists("Purchase Invoice", {"name": hoa_don, "company": co.name,
+            "docstatus": 1, "is_return": 0, "outstanding_amount": [">=", 0]}):
+        frappe.throw("Hoá đơn không thuộc công nợ đang xem.", frappe.PermissionError)
+    return frappe.get_doc("Purchase Invoice", hoa_don)
+
+
+def _url_unc(hoa_don, tep):
+    from urllib.parse import urlencode
+    return "/api/method/vagabond.cong_no_ncc.tai_unc?" + urlencode({"hoa_don": hoa_don, "tep": tep})
+
+
+@frappe.whitelist()
+def tai_unc(hoa_don, tep):
+    from vagabond.quyen_vao import kiem_doc_o
+    from vagabond.mua_hang import _kiem_quyen
+    kiem_doc_o("CNPT", _kiem_quyen)
+    hd = _hoa_don_doc_cnpt(hoa_don)
+    f = frappe.get_doc("File", tep)
+    if f.attached_to_doctype != "Journal Entry" or not f.attached_to_name:
+        frappe.throw("Tệp không thuộc bút toán của hoá đơn.", frappe.PermissionError)
+    lien_ket = frappe.db.sql("""select je.name from `tabJournal Entry` je
+        join `tabJournal Entry Account` a on a.parent=je.name and a.parenttype='Journal Entry'
+        where je.name=%s and je.company=%s and je.docstatus=0 and je.user_remark like %s
+        and a.reference_type='Purchase Invoice' and a.reference_name=%s
+        and a.party_type='Supplier' and a.party=%s and a.account=%s""",
+        (f.attached_to_name, hd.company, DAU_TRUOC_ERP+'%', hd.name, hd.supplier, hd.credit_to))
+    if not lien_ket or not (f.file_url or '').startswith(('/files/', '/private/files/')):
+        frappe.throw("Bút toán không thuộc hoá đơn đang xem.", frappe.PermissionError)
+    frappe.local.response.filename = f.file_name
+    frappe.local.response.filecontent = f.get_content()
+    frappe.local.response.type = "download"
+    frappe.local.response.display_content_as = "attachment"

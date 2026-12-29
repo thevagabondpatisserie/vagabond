@@ -1379,7 +1379,7 @@ def _():
 	m = _js("05-san-xuat.js")
 	dung("có chip trên hàng", "Thiếu ' + w.thieu.length + ' nguyên liệu" in m)
 	dung("có chip lọc", "'⚠️ Thiếu nguyên liệu'" in m)
-	dung("lọc đúng", "mfg.han === 'thieu' && !(w.thieu && w.thieu.length)" in m)
+	dung("lọc đúng", "k === 'nay' ? w.ngay_can === today() : w.thieu && w.thieu.length" in m)
 
 
 @ca("nút của thẻ cha bắt TRƯỚC nút xổ thẻ")

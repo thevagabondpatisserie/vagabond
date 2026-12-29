@@ -89,6 +89,23 @@ def co_o(dt, o):
 		return False
 
 
+def phieu_het_don(ds_phieu):
+	"""Tập phiếu nhập nháp mà MỌI dòng đều thuộc đơn mua đã đóng hoặc đã huỷ: không còn hàng để chờ.
+
+	Tính lúc đọc, không đánh dấu lên phiếu: mở lại đơn là phiếu tự hiện lại, còn phiếu gộp
+	nhiều đơn vẫn hiện khi còn một đơn sống. Dòng không có đơn mua thì coi như còn chờ."""
+	ds_phieu = [x for x in ds_phieu or [] if x]
+	if not ds_phieu:
+		return set()
+	dong = frappe.get_all("Purchase Receipt Item", filters={"parent": ["in", ds_phieu], "parenttype": "Purchase Receipt"},
+		fields=["parent", "purchase_order"], limit_page_length=0)
+	don = sorted({d["purchase_order"] for d in dong if d.get("purchase_order")})
+	het = {p["name"] for p in frappe.get_all("Purchase Order", filters={"name": ["in", don]}, fields=["name", "docstatus", "status"],
+		limit_page_length=0) if cint(p["docstatus"]) == 2 or p["status"] in ("Closed", "Cancelled")} if don else set()
+	song = {d["parent"] for d in dong if d.get("purchase_order") not in het}
+	return {d["parent"] for d in dong} - song
+
+
 def _o_phieu(phieu, them=()):
 	"""Các ô cần đọc của phiếu nhập gốc. Ba ô ảnh nhận hàng tạo trên Desk, không nằm trong
 	mã, nên site cài mới không có: chỉ đọc ô có thật."""
@@ -179,7 +196,7 @@ def don_du_cua_phieu(phieu):
 	return frappe.get_all("Purchase Order", filters={O_TU_PHIEU: phieu}, pluck="name", order_by="name asc", limit_page_length=0)
 
 
-def cho_duyet(ncc=None):
+def cho_duyet(ncc=None, cong_ty=None):
 	"""Đơn phần dư đang chờ Thu mua: màn Đối chiếu, Việc cần làm cùng đọc ở đây."""
 	if not co_o("Purchase Order", O_TU_PHIEU):
 		return []
@@ -188,6 +205,8 @@ def cho_duyet(ncc=None):
 		loc["vgb_huy"] = 0
 	if ncc:
 		loc["supplier"] = ncc
+	if cong_ty is not None:
+		loc["company"] = cong_ty
 	return frappe.get_all("Purchase Order", filters=loc,
 		fields=["name", "supplier", "supplier_name", "transaction_date", "grand_total", O_TU_PHIEU + " as tu_phieu"],
 		order_by="transaction_date asc, name asc", limit_page_length=0)
@@ -272,6 +291,14 @@ def _nhap_kho(po, phieu_goc):
 	pr = make_purchase_receipt(po.name)
 	pr.posting_date = nowdate()
 	pr.set_posting_time = 1
+	# v1172: món đã kiểm kê sau chuyến giao thì số đếm đã gồm phần dư. Ghi phiếu đúng giờ nhận
+	# chuyến hàng: ERPNext giữ nguyên số đếm phía sau, công nợ và giá vốn vẫn vào đủ.
+	from vagabond import moc_dem
+
+	goc = frappe.db.get_value("Purchase Receipt", phieu_goc, ["posting_date", "posting_time"], as_dict=True)
+	dem = moc_dem.dem_sau([(r.item_code, r.warehouse) for r in pr.items], "%s %s" % (goc.posting_date, goc.posting_time)) if goc else {}
+	if dem:
+		pr.posting_date, pr.posting_time = goc.posting_date, goc.posting_time
 	for o, v in _o_phieu(phieu_goc).items():
 		pr.set(o, v)
 	canh = []
@@ -287,7 +314,8 @@ def _nhap_kho(po, phieu_goc):
 			canh.append(cau)
 		if flt(r.rate) <= 0:
 			r.allow_zero_valuation_rate = 1
-	ghi = ["Phần giao dư của phiếu %s, Thu mua duyệt." % phieu_goc] + ["Kiểm tra HSD: " + c for c in canh]
+	ghi = ["Phần giao dư của phiếu %s, Thu mua duyệt." % phieu_goc] + (
+		["Ghi theo giờ nhận hàng vì đã kiểm kê sau đó: %s." % ", ".join(sorted({m for m, _k in dem}))] if dem else []) + ["Kiểm tra HSD: " + c for c in canh]
 	pr.remarks = ((pr.get("remarks") or "") + " | " + " | ".join(ghi)).strip(" |")
 	pr.flags.ignore_permissions = True
 	pr.flags.vgb_nhap_ngay = True

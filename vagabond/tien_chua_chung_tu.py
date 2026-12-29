@@ -354,7 +354,9 @@ def loc_man(ds, chieu="", nhom="", so_ngay=0, tu_khoa="", hom_nay=""):
 			dem_nhom[k] = {"ma": k, "ten": d["ten_nhom"], "so": 0}
 			thu_tu.append(k)
 		dem_nhom[k]["so"] += 1
-	rows = [d for d in theo_chieu if not nhom or d["nhom"] == nhom]
+	from vagabond.bo_loc_luu import khop_loc
+
+	rows = [d for d in theo_chieu if khop_loc(nhom, d["nhom"])]
 	rows.sort(key=lambda d: (-_f(d.get("tien")), str(d.get("name"))))
 	return {"rows": rows, "dem_chieu": dem_chieu,
 		"dem_nhom": sorted((dem_nhom[k] for k in thu_tu), key=lambda x: (x["ma"] == "khac", -x["so"], x["ten"])),

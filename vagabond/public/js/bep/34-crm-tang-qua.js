@@ -103,8 +103,7 @@ var TQ_MAU_TT_DOT = { 'Dang chay': '#15803d', 'Nhap': '#b45309', 'Da dong': '#64
 var tqLocTtDot = '';
 /* THUẦN: lọc đợt theo trạng thái; khoá '' giữ nguyên danh sách. Đợt thiếu trạng thái tính là Nháp như máy chủ. */
 function tqLocDot(ds, k) {
-  if (!k) return (ds || []).slice();
-  return (ds || []).filter(function (x) { return (x.trang_thai_dot || 'Nhap') === k; });
+  return (ds || []).filter(function (x) { return locKhop(k, x.trang_thai_dot || 'Nhap'); });
 }
 function tqChipTtDot(d) {
   var k = d.trang_thai_dot || 'Nhap';
@@ -124,7 +123,7 @@ async function scrTqDot() {
   }
   var dsGoc = kq.ds || [];
   var ds = tqLocDot(dsGoc, tqLocTtDot);
-  var chipTt = dsGoc.length ? '<div style="padding:10px 12px 4px">' + locGon([{ ten: 'Trạng thái', html: '<div class="chips">' +
+  var chipTt = dsGoc.length ? '<div style="padding:10px 12px 4px">' + locGon([{ ten: 'Trạng thái', tap: tqLocTtDot, html: '<div class="chips">' +
     (kq.chip_tt || []).map(function (t) {
       return posChipNut('data-tqtt="' + h(t.k) + '"', h(t.ten) + ' <b>' + (t.so || 0) + '</b>', tqLocTtDot === t.k, false, TQ_MAU_TT_DOT[t.k]);
     }).join('') + '</div>' }]) + '</div>' : '';
@@ -262,7 +261,7 @@ function tqVeDs(kq) {
       '<div class="e3">Thử bỏ bớt bộ lọc, hoặc bấm chip Tất cả</div></div>';
 
   var b = frame(tq.ten_dot || 'Danh sách tặng quà',
-    '<div class="tqds" style="padding:10px 12px 0">' + locGon([{ ten: 'Trạng thái', html: chip }, { ten: 'Nhóm khách', html: chipNhom }, { ten: 'Ngày giao', ngay: 1, html: chipNgay }]) + '</div>' + tomTat + otim + '<div style="padding-top:4px">' + than + '</div>',
+    '<div class="tqds" style="padding:10px 12px 0">' + locGon([{ ten: 'Trạng thái', tap: tq.loc === 'tat_ca' ? '' : tq.loc || '', html: chip }, { ten: 'Nhóm khách', tap: tq.nhom || '', html: chipNhom }, { ten: 'Ngày giao', ngay: 1, html: chipNgay }]) + '</div>' + tomTat + otim + '<div style="padding-top:4px">' + than + '</div>',
     {
       fab: 1, onFab: function () { tq.form = null; go(scrTqSua); },
       /* Nut cong o goc phai mo tung phieu mot, nut nay them ca chuc nguoi
@@ -1289,7 +1288,7 @@ function tqVeThemLoat(kq) {
   var ds = kq.ds || [];
   var soChon = Object.keys(tqb.chon).length;
 
-  var chipHang = '<div style="padding:10px 12px 4px">' + locGon([{ ten: 'Hạng khách', html: '<div class="chips">' +
+  var chipHang = '<div style="padding:10px 12px 4px">' + locGon([{ ten: 'Hạng khách', tap: tqb.hang || '', html: '<div class="chips">' +
     '<span class="chip' + (tqb.hang ? '' : ' on') + '" data-hg="">Mọi hạng</span>' +
     (kq.hang || []).map(function (x) {
       return '<span class="chip' + (tqb.hang === x ? ' on' : '') + '" data-hg="' + h(x) + '">' +

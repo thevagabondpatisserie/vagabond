@@ -87,7 +87,7 @@ def _doc_chat(tu, den, ds_diem, pids=None):
 		loc["don_pancake"] = ["in", list(pids)]
 	ra = []
 	for d in frappe.get_all(DT, filters=loc,
-			fields=["name", "trang_thai", "tong", "ma_don", "don_pancake", "du_lieu", "hoi_thoai", "phieu_dat", "huy_luc"],
+			fields=["name", "creation", "trang_thai", "tong", "ma_don", "don_pancake", "du_lieu", "hoi_thoai", "phieu_dat", "huy_luc"],
 			limit_page_length=0):
 		try:
 			p = json.loads(d.du_lieu or "{}")
@@ -103,6 +103,7 @@ def _doc_chat(tu, den, ds_diem, pids=None):
 			ghi_chu=p.get("ghi_chu"), thu=d.tong if p.get("thanh_toan") == "tien_mat" else 0,
 			loi_chuc=p.get("loi_chuc"), sales=p.get("sales"))
 		# BL-14: Pancake báo huỷ ghi dấu ở huy_luc (huy_don_chat), kể cả khi chưa có Van Don.
+		r["tao"] = str(d.get("creation") or "")[:16]
 		r.update({"_d_tt": d.trang_thai, "_pt": p.get("thanh_toan") or "", "_huy": 1 if d.get("huy_luc") else 0})
 		if d.get("phieu_dat"):
 			r["_so"] = d.phieu_dat
@@ -143,7 +144,7 @@ def _doc_web(tu, den, ds_diem, pids=None):
 		else {"pancake_id": ["in", list(pids)]})
 	ra = []
 	for d in frappe.get_all("Vagabond Don Web", filters=loc,
-			fields=["name", "trang_thai", "ho_ten", "dien_thoai", "ngay_nhan", "tu_lay", "thanh_toan", "tien_banh",
+			fields=["name", "creation", "trang_thai", "ho_ten", "dien_thoai", "ngay_nhan", "tu_lay", "thanh_toan", "tien_banh",
 				"snapshot", "pancake_id", "pancake_display_id", "vgb_kenh", "vgb_tt_trang_thai"] + list(thq.TRUONG_TT),
 			limit_page_length=0):
 		if (d.get("vgb_kenh") or "") == KENH:
@@ -163,7 +164,7 @@ def _doc_web(tu, den, ds_diem, pids=None):
 			dia_chi="" if d.tu_lay else sn.get("dia_chi"), pancake_id=d.pancake_id, tien=d.tien_banh,
 			ghi_chu=sn.get("ghi_chu_in"), loi_chuc=sn.get("ghi_chu_in"),
 			thu=d.tien_banh if str(d.thanh_toan or "").strip().lower() == "cash" and thu_tt != "Da thu" else 0)
-		r["ma_goc"] = [("Mã web", d.name)]
+		r["ma_goc"], r["tao"] = [("Mã web", d.name)], str(d.get("creation") or "")[:16]
 		r.update({"_web_tt": d.trang_thai, "_thu": thu_tt, "_pt": d.thanh_toan or sn.get("thanh_toan") or ""})
 		ra.append(r)
 	return ra
@@ -184,7 +185,7 @@ def _doc_quay(tu, den):
 		tt = t.TT_QUAY.get(d.vgb_tt_quay or "", "cho_giao")
 		ra.append(t.dong("quay", d.name, str(d.creation), d.ho_ten, mon, diem=(d.vgb_diem or "").upper(),
 			gio=t.gio_tu_datetime(d.creation), tt=tt, nhan_tt=d.vgb_tt_quay, tu_lay=d.tu_lay, mo=d.name,
-			sdt=d.dien_thoai, dia_chi="" if d.tu_lay else sn.get("dia_chi"), tien=d.tien_banh, thu=0))
+			sdt=d.dien_thoai, dia_chi="" if d.tu_lay else sn.get("dia_chi"), tien=d.tien_banh, thu=0) | {"tao": str(d.creation or "")[:16]})
 	return ra
 
 
@@ -276,7 +277,7 @@ def _doc_tkr(tu, den, ds_diem):
 		ra.append(t.dong("dat_truoc", r.get("ma"), r.get("ngay"), r.get("khach"), [{"ma": "", "ten": ten, "sl": 1}],
 			diem=t.diem_theo_ten(r.get("diem_nhan"), ds_diem), gio=r.get("gio") or "", tt=tt, nhan_tt=r.get("nhan"),
 			tu_lay=1, mo=r.get("name"), sdt=r.get("sdt"), tien=r.get("tong"), thu=r.get("con_lai"),
-			ghi_chu=r.get("ghi_chu")) | {"anh": r.get("anh") or ""})
+			ghi_chu=r.get("ghi_chu")) | {"anh": r.get("anh") or "", "tao": str(r.get("dat_luc") or "")[:16]})
 	return ra
 
 
@@ -295,6 +296,7 @@ def _doc_si(tu, den):
 		nhan = r.get("nhan") if r.get("lich", "da_chot") == "da_chot" else r.get("lich_nhan")
 		ra.append(t.dong("si", r.get("ma"), ngay, r.get("khach"), mon, tt=t.TT_SI.get(r.get("trang_thai"), "cho_giao"),
 			nhan_tt=nhan, mo=r.get("name"), tien=r.get("tong")))
+		ra[-1]["tao"] = str(r.get("dat_luc") or "")[:16]
 		ra[-1]["phan_cong"] = 1 if can_van_don(r.get("lich"), r.get("trang_thai")) else 0
 	# Hoá đơn xuất lúc bánh rời kho, vận đơn huỷ sau đó: bánh chưa tới quán, còn phải phân công lại.
 	con = chua_toi([r["mo"] for r in ra if r["tt"] == "da_giao"])
@@ -409,6 +411,7 @@ def danh_sach(tu=None, den=None):
 		# Gợi ý hỏng thì bảng phân công vẫn đủ như cũ, chỉ ghi Error Log.
 		_thu("gợi ý người giao", lambda: goi_y_giao.gan(rows, hom_nay, phut_nay), [])
 	_ten_sales(rows)
+	_thu("khách cũ", lambda: _gan_khach_cu(rows), [])
 	don_ve_erp = _gan_erp(rows)
 	_gan_ma_nguon(rows)
 	from vagabond.don_ve_erp import mon_bep_lam
@@ -439,6 +442,21 @@ def danh_sach(tu=None, den=None):
 		"nguon": [{"k": k, "ten": v} for k, v in t.NGUON], "nhom": [{"k": k, "ten": v} for k, v in t.NHOM],
 		"an": list({x["nguon"]: x for x in an}.values()), "diem_giao_web": diem_giao_web(), "sua_cai_dat": 1 if _co_quyen(QUYEN_CAI) else 0,
 	}
+
+
+def _gan_khach_cu(rows):
+	"""Khách cũ là số điện thoại đã có hoá đơn mua trước ngày lên đơn này (ngày mua lần đầu của hồ sơ CRM, máy tính mỗi đêm,
+	gồm cả lịch sử Fabi). Đơn không có số điện thoại thì không ghi gì, màn để ở Chưa rõ."""
+	from vagabond.crm import DT_HO_SO
+	from vagabond.lib import sdt
+
+	so = {r["khoa"]: sdt(r.get("sdt")) for r in rows}
+	ds = sorted(set(so.values()) - {""})
+	dau = {}
+	if ds:
+		dau = {x.sdt: str(x.dau) for x in frappe.db.sql("select sdt, min(lan_dau) dau from `tab%s` where sdt in %%s and la_gop = 0 and lan_dau is not null group by sdt"
+			% DT_HO_SO, (tuple(ds),), as_dict=True)}
+	t.gan_khach_cu(rows, so, dau)
 
 
 def _gan_ma_nguon(rows):

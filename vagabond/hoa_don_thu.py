@@ -883,7 +883,7 @@ def quet_lai(tu_ngay=None):
 	return {"ok": 1, "tu": tu}
 
 
-def gan_tep(rows):
+def gan_tep(rows, chi_doc=False):
 	"""Thêm `tep_xml`, `tep_pdf` (đường dẫn tệp thật đang có) và `tep_ly_do` vào các
 	dòng hoá đơn mua (cần name, custom_minvoice_id). Màn Hoá đơn mua vào hiện nhãn
 	XML, PDF bấm mở được; thiếu thì hiện lý do (v654). Một lượt đọc cho cả trang."""
@@ -893,16 +893,16 @@ def gan_tep(rows):
 	pi = [r["name"] for r in rows]
 	mi = [r.get("custom_minvoice_id") for r in rows if r.get("custom_minvoice_id")]
 	tep = frappe.get_all("File", filters={"attached_to_doctype": ["in", ["Purchase Invoice", DT_HD]],
-		"attached_to_name": ["in", pi + mi]}, fields=["attached_to_name", "file_name", "file_url", "creation"],
+		"attached_to_name": ["in", pi + mi]}, fields=["attached_to_doctype", "attached_to_name", "file_name", "file_url", "creation"] + (["name"] if chi_doc else []),
 		order_by="creation desc", limit_page_length=0)
 	theo = {}
 	for f in tep:
 		k = nhan_tep(f.get("file_name"))
 		if k:
-			o = theo.setdefault(f.get("attached_to_name"), {})
+			o = theo.setdefault((f.get("attached_to_doctype"), f.get("attached_to_name")), {})
 			# Bản của chính nhà cung cấp (-NCC) đứng trước bản M-Invoice vẽ lại.
 			if k not in o or str(f.get("file_name") or "").endswith("-NCC.pdf"):
-				o[k] = f.get("file_url")
+				o[k] = f.get("name") if chi_doc else f.get("file_url")
 	ly = {}
 	if mi:
 		for r in frappe.get_all(DT, filters={"hd_dien_tu": ["in", mi]}, fields=["name", "hd_dien_tu", "ghi_chu", "trang_thai"],
@@ -910,13 +910,20 @@ def gan_tep(rows):
 			ly.setdefault(r.hd_dien_tu, r)
 	con = int(_moc().get("con") or 0)
 	for r in rows:
-		a = theo.get(r["name"], {})
-		b = theo.get(r.get("custom_minvoice_id"), {})
+		a = theo.get(("Purchase Invoice", r["name"]), {})
+		b = theo.get((DT_HD, r.get("custom_minvoice_id")), {})
 		r["tep_xml"] = a.get("xml") or b.get("xml") or ""
 		r["tep_pdf"] = a.get("pdf") or b.get("pdf") or ""
 		r["tep_ly_do"] = ly_do_tep(r["tep_xml"], r["tep_pdf"], ly.get(r.get("custom_minvoice_id")))
 		if not (r["tep_xml"] and r["tep_pdf"]) and not r["tep_ly_do"]:
 			r["tep_ly_do"] = ("Chưa thấy thư hoá đơn này trong hộp thư %s" % DIA_CHI_MAC_DINH) + (
 				" (máy còn %d thư chưa đọc, đọc mới nhất trước)" % con if con else "")
+	if chi_doc:
+		from urllib.parse import urlencode
+		for r in rows:
+			r["chi_doc"] = 1
+			for loai in ("xml", "pdf"):
+				if r.get("tep_" + loai):
+					r["tep_" + loai] = "/api/method/vagabond.ke_toan.tai_tep_hdmua?" + urlencode({"hoa_don": r["name"], "loai": loai})
 	return rows
 

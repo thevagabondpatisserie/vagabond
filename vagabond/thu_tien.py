@@ -1225,7 +1225,7 @@ def _gd_theo_so(cac_so):
 	return ra
 
 
-def phieu_thu_nhap(cac_si=None, chi_ma_gd=True):
+def phieu_thu_nhap(cac_si=None, chi_ma_gd=True, cong_ty=None):
 	"""Phiếu thu nháp và kết quả xác minh. CHỈ ĐỌC.
 
 	`cac_si` để trống là mọi phiếu thu nháp mang số tham chiếu; có danh sách
@@ -1247,6 +1247,8 @@ def phieu_thu_nhap(cac_si=None, chi_ma_gd=True):
 		if not ten_pe:
 			return []
 	loc = {"docstatus": 0, "payment_type": "Receive", "party_type": "Customer", "vgb_huy": 0}
+	if cong_ty:
+		loc["company"] = cong_ty
 	if chi_ma_gd:
 		loc["reference_no"] = ["is", "set"]
 	cac_pe = []

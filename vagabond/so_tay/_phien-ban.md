@@ -14,14 +14,72 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v1177
 - Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi
+- Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
+Sửa: Tải kết quả từ MB mà có tệp của lô khác thì hệ thống cảnh báo đúng tệp nào nhầm, của lô nào; bảng đúng chọn cùng lúc vẫn được lưu. | Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
 Sửa: Lô chi đã chuyển làm hai đợt từ hai tài khoản thì đổi được tài khoản chi của từng hồ sơ ngay trong lô, hệ thống chỉ nhận đúng tài khoản có tiền ra trên sao kê. | Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi
 Việc Kế toán / Thu mua: Hồ sơ trong lô đã chuyển từ thấu chi thì chọn tài khoản chi là thấu chi rồi mới ghi nhận. | Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi
 
-## v1169
+## v1176
+- Tạo yêu cầu điều chuyển nội bộ (xin kho khác xuất hàng)
+- Nhận hàng điều chuyển không được vì kho xuất chưa đủ hàng
+- Xác nhận hàng chuyển về kho tôi
+- Xuất điều chuyển hàng sang kho khác
+- Tạo phiếu nhập kho khi nhà cung cấp giao hàng
+- Xuất huỷ hàng hỏng, hết hạn
+- Xuất trả hàng cho nhà cung cấp
+Mới: Phiếu yêu cầu điều chuyển cho thấy từng món đã giao bao nhiêu, còn thiếu bao nhiêu, kho nào đang có. Bỏ nút Đã nhận hàng. | Tạo yêu cầu điều chuyển nội bộ (xin kho khác xuất hàng)
+Mới: Phần còn thiếu thì xin từ kho đang có hàng bằng một nút, hoặc thu lại khi không cần nữa. | Nhận hàng điều chuyển không được vì kho xuất chưa đủ hàng
+Mới: Bấm lưu hai lần hay mạng chập chờn thì vẫn chỉ ra một phiếu kho. | Xuất điều chuyển hàng sang kho khác
+Mới: Hàng đã kiểm kê thì phiếu huỷ, phiếu nhập ghi sổ sau không trừ hay cộng lần nữa, máy hỏi trước khi ghi. | Tạo phiếu nhập kho khi nhà cung cấp giao hàng
+Việc Kho: Phiếu xin giao một phần vẫn nằm trong Việc cần làm tới khi giao đủ. Hết hàng thì mở phiếu, bấm Không giao phần còn thiếu và ghi lý do. | Xuất điều chuyển hàng sang kho khác
+Việc Bếp: Xin hàng theo cái, gram. Hàng tới không phải bấm Đã nhận hàng trên phiếu xin nữa. | Tạo yêu cầu điều chuyển nội bộ (xin kho khác xuất hàng)
+Việc Sales / Quầy: Kho D1, Kho NVHTN đếm ở Hàng chuyển về kho tôi như cũ. Khai thiếu thì phần thiếu tự chờ giao tiếp. | Xác nhận hàng chuyển về kho tôi
+
+## v1175
+- Xác nhận hàng chuyển về kho tôi
+- Xuất huỷ hàng hỏng, hết hạn
+Mới: Kho giao nhiều hơn số xin thì màn đếm hiện một dòng với tổng số giao. Bấm nhận đủ là Đã nhận đủ, máy không còn lập phiếu trả nhầm. | Xác nhận hàng chuyển về kho tôi
+Mới: Phiếu ghi theo ký mà kho tính gram thì phần nhận thiếu được trả đúng số gram, tin báo có ghi đơn vị. | Xác nhận hàng chuyển về kho tôi
+Việc Sales / Quầy: Kho D1 và Kho NVHTN đếm theo món rồi bấm Xác nhận đã nhận như cũ. Một món chỉ còn một dòng để đếm. | Xác nhận hàng chuyển về kho tôi
+Mới: Màn Xuất huỷ hiện đủ mọi phiếu đang chờ ghi sổ, kể cả phiếu lập từ lâu, không còn lẫn phiếu máy trừ kho cho hoá đơn bán. | Xuất huỷ hàng hỏng, hết hạn
+
+## v1174
+- Máy tự ghi sản xuất bánh mỗi đêm
+Mới: Lượt ghi đêm tự chuyển nguyên liệu bếp còn thiếu từ Kho tổng, Lab hoặc bếp kia trước khi ghi. Hàng Kho tổng đi nguyên chai, nguyên bao. | Máy tự ghi sản xuất bánh mỗi đêm
+Mới: Bếp đếm kho giữa ngày rồi đêm máy ghi sản xuất thì số đếm giữ nguyên, nguyên liệu không bị trừ thêm lần nữa. | Máy tự ghi sản xuất bánh mỗi đêm
+Việc Kho: Thấy phiếu điều chuyển có dấu "Máy tự ghi mỗi đêm" mà hàng chưa rời kho thì soạn đưa bếp đúng phiếu đó, không lập phiếu mới. | Máy tự ghi sản xuất bánh mỗi đêm
+
+## v1173
+- Không đổi thao tác: chỉ sửa giao diện web đặt bánh của khách. Hộp Chọn cỡ bánh, nút, ô nhập và dấu đóng về một kiểu bo tròn; bỏ câu khuyên "ăn thay bữa"; khung giờ chỉ sáng khi khách đã chọn.
+
+## v1172
+- Tự trả lời đánh giá Google mới
+Mới: Đánh giá Google có mục Tự trả lời đánh giá mới: chọn 4, 5 sao hoặc Mọi số sao thì AI trả lời thẳng trên Google, không cần người bấm. Mặc định đang tắt. | Tự trả lời đánh giá Google mới
+Việc Sales / Quầy: Khi đã bật tự trả lời 4, 5 sao thì chỉ còn đọc và gửi câu trả lời cho đánh giá 1 tới 3 sao. | Tự trả lời đánh giá Google mới
+Mới: Màn Chấm công có thẻ Khách gửi lời khen dưới Pháp ngữ hôm nay, mỗi ngày một câu khách khen trên Google. | Khách gửi lời khen trên màn Chấm công
+Việc Marketing: Đánh giá Google 1 tới 3 sao chưa trả lời nằm ở Việc cần làm. Bấm vào mở đúng đánh giá, đọc, sửa câu soạn sẵn rồi gửi. | Xem và trả lời đánh giá Google
+
+## v1171
+- Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Mới: Khi hệ thống hỏi khách trước lúc giao, số không nhận được Zalo thì nhận tin qua WhatsApp. Quản lý Sales bật tin thì mới chạy. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+Việc Sales / Quầy: Đơn có chip "Khách đồng ý giao" trên danh sách món thì nhân viên giao hàng khỏi gọi trước. | Khách xác nhận trước khi giao, chỉ gọi đơn cần gọi
+
+## v1170
 - Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
 Mới: Lô chi chuyển trên MB làm nhiều đợt mà cộng đúng tổng thì hệ thống tự xếp hồ sơ vào đúng đợt, không còn báo Cần xem cho cả lô. | Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
 Sửa: Tải nhầm bảng kết quả MB của lô khác thì hệ thống từ chối, nói ngày của bảng. | Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
 Việc Kế toán / Thu mua: Lô nào đang lưu nhầm bảng kết quả của lô khác thì tải lại đúng bảng từ BIZ MBBank. | Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
+
+## v1169
+- Chọn nhiều, loại trừ và lưu bộ lọc hay dùng
+- Đơn hàng và Chat: lọc theo nhân viên, khách cũ, ngày lên đơn, khách đợi lâu
+Mới: Mọi màn lưu được bộ lọc hay dùng, có dấu X để bỏ riêng từng chip. Bộ lọc từ ba lựa chọn chọn được nhiều mục một lúc hoặc loại trừ. | Chọn nhiều, loại trừ và lưu bộ lọc hay dùng
+Mới: Đơn hàng lọc được theo nhân viên lên đơn, khách cũ hay mới, ngày lên đơn. Chat tư vấn khách xếp được khách đợi lâu nhất lên đầu, lọc theo số điện thoại và nhân viên phụ trách. | Đơn hàng và Chat: lọc theo nhân viên, khách cũ, ngày lên đơn, khách đợi lâu
+Việc Sales / Quầy: Mở Đơn hàng, bấm chip Đã lưu để dùng bộ lọc có sẵn của điểm mình; lưu thêm bộ hay dùng. | Chọn nhiều, loại trừ và lưu bộ lọc hay dùng
+
+## v1168
+- Quyền theo bộ phận: soạn đề xuất và xem trước
+Mới: Bảng quyền theo bộ phận quản được thêm 21 mục Kế toán, Tài chính. Người được thêm mục chỉ xem, số tài khoản được ẩn. Quyền chỉ đổi từ lần Giám đốc bấm Áp dụng kế tiếp. | Quyền theo bộ phận: soạn đề xuất và xem trước
 
 ## v1167
 - Lọc danh sách bằng hàng chip gọn

@@ -418,11 +418,16 @@ O_DOC = ["name", "khach", "ten_khach", "so_tien", "ly_do", "dien_giai", "trang_t
 	"ngay_ghi_so", "nguoi_gui", "ly_do_huy", "vgb_bo_sao_ke"]
 
 
-def cua_khach(khach):
+# Hồ sơ của ô Số dư không đọc thông tin chuyển tiền hay mã sao kê.
+O_DOC_SO = ["name", "khach", "ten_khach", "so_tien", "ly_do", "trang_thai",
+	"creation", "ngay_ghi_so", "phieu_ghi_so", "nguoi_gui"]
+
+
+def cua_khach(khach, chi_doc=False):
 	"""Các phiếu hoàn cọc của một khách, mới trước (cho sổ khách)."""
 	t = _ttk()
 	return [_ban_ghi(r) for r in frappe.get_all(
-		DT, filters={"khach": khach, "cong_ty": t._cong_ty()}, fields=O_DOC,
+		DT, filters={"khach": khach, "cong_ty": t._cong_ty()}, fields=O_DOC_SO if chi_doc else O_DOC,
 		order_by="creation desc", limit_page_length=0)]
 
 

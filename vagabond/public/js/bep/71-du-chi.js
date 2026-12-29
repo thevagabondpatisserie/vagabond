@@ -75,6 +75,7 @@ function dcnDaChon(r) { return (Number(dcnSoTra(r)) || 0) > 0; }
 function dcnHopLoc(r, loc, nd, q, chu) {
   if (q && !vgbKhop(chu || '', q)) return false;
   if (!loc) return true;
+  if (locLaNhieu(loc)) return locQua(loc, function (k) { return dcnHopLoc(r, k, nd, '', ''); });
   if (loc === 'han') return dcnToiHan(r, nd);
   if (loc === 'qua') return !!r.han && r.han < today();
   if (loc === 'giu') return r.dang_giu > 0;
@@ -308,12 +309,13 @@ function dcnChipLoc(d) {
     ['han', 'qua', 'giu', 'tra', 'chua'].forEach(function (k) { if (dcnHopLoc(r, k, d.ngay_dot, '', '')) dem[k]++; });
   });
   var ds = [['', 'Tất cả'], ['qua', '⏰ Quá hạn'], ['han', '🔴 Tới hạn'], ['tra', '☑ Đã chọn trả'], ['chua', '☐ Chưa chọn'], ['giu', '⏳ APP khác giữ']];
-  return '<div style="padding-bottom:10px">' + locGon([{ ten: 'Trạng thái', html: '<div class="chips">' + ds.filter(function (x) { return !x[0] || dem[x[0]]; }).map(function (x) {
-    return '<button type="button" class="chip' + (DCN.loc === x[0] ? ' on' : '') + '" data-dcnloc="' + x[0] + '" style="min-height:44px;flex:none">' + h(x[1]) + ' ' + dem[x[0]] + '</button>';
+  return '<div style="padding-bottom:10px">' + locGon([{ ten: 'Trạng thái', tap: DCN.loc, html: '<div class="chips">' + ds.filter(function (x) { return !x[0] || dem[x[0]]; }).map(function (x) {
+    return '<button type="button" class="chip' + (DCN.loc === x[0] ? ' on' : '') + '" data-dcnloc="' + x[0] + '" style="min-height:44px;flex:none">' + h(x[1]) + ' <span>' + dem[x[0]] + '</span></button>';
   }).join('') + '</div>' }]) + '</div>';
 }
 
 async function scrDuChi(giu) {
+  if (qvChan('DUCHI')) return;
   /* giu: bấm mở, đóng một khối thì vẽ lại từ số đang có, không đọc lại máy chủ. */
   if (giu !== 1 || !DCN.ds) {
   var conMan = vgbManNay();
@@ -331,7 +333,7 @@ async function scrDuChi(giu) {
   /* v711 (anh Việt 03/12/2026, ảnh duyệt 1/4 hướng A): thứ người dùng đến để bấm
      nằm ở màn đầu (2b điều 17): nút soạn đợt và các đợt. Lịch dự chi, tiền khả
      dụng, lịch hằng tháng là phần đọc, xuống dưới và thu gọn. */
-  var html = ((soan || lq.sua) ? '<div style="display:flex;gap:8px;margin:0 0 12px">' +
+  var html = (LDC.l && LDC.l.chua_gom_nhap_tay ? '<div class="hint">Chưa gồm khoản nhập tay</div>' : '') + ((soan || lq.sua) ? '<div style="display:flex;gap:8px;margin:0 0 12px">' +
       (soan ? '<button class="btn" id="dcnSoan" style="margin:0;flex:3;min-height:48px">💸 Soạn đợt dự chi</button>' : '') +
       (lq.sua ? '<button class="btn gh" id="ldcThem" style="margin:0;flex:2;min-height:48px;font-size:14px">＋ Thêm dự chi</button>' : '') + '</div>' : '') +
     '<div style="font-size:13px;font-weight:700;color:#475467;margin:0 2px 6px">CÁC ĐỢT DỰ CHI</div>' +
@@ -504,6 +506,7 @@ function dcnCauSoDu(d, tra) {
 }
 
 async function scrDuChiXem(giu) {
+  if (qvChan('DUCHI')) return;
   var moMoi = !giu;
   if (!giu || !DCN.d || DCN.d.ma !== DCN.ma) {
     frame('Dự chi công nợ', '<div class="emp"><div class="e1">⏳</div></div>');
@@ -715,7 +718,7 @@ async function dcnChuyenKhoan() {
   var b = frame('Chuyển khoản đợt ' + dmy(DCN.d.ngay_dot).slice(0, 5), html);
   b.onclick = function (e) {
     var a = e.target.closest('[data-dcnapp]');
-    if (a) { var ma = a.getAttribute('data-dcnapp'); return go(function () { return scrHoSoTTView(ma); }); }
+    if (a) { var ma = a.getAttribute('data-dcnapp'); return go(function () { return scrHoSoTTView(ma, 'duchi'); }); }
   };
 }
 
@@ -897,7 +900,7 @@ function ldcBam(e) {
   var m = e.target.closest('[data-ldcmo]');
   if (m) {
     var p = m.getAttribute('data-ldcmo').split('|');
-    if (p[0] === 'app') { var ma = p[1]; go(function () { return scrHoSoTTView(ma); }); return true; }
+    if (p[0] === 'app') { var ma = p[1]; go(function () { return scrHoSoTTView(ma, 'duchi'); }); return true; }
     if (p[0] === 'lich') {
       var y = ((LDC.l && LDC.l.lich_chi) || []).filter(function (z) { return z.name === p[1]; })[0];
       if (y) { LDC.lichForm = ldcLichMo(y); go(scrLichChi); }
