@@ -12,10 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1196
+## v1197
 - Xem, gửi thử và tạo mẫu tin Zalo
 Mới: Mẫu tin Zalo gắn được hình đầu tin thay logo, dùng cho tin ưu đãi dịp lễ, Tết mà Zalo đòi có hình. | Xem, gửi thử và tạo mẫu tin Zalo
-Việc Sales / Quầy: Mẫu bị Zalo từ chối vì thiếu link demo thì ghi link ảnh demo vào Ghi chú cho Zalo rồi gửi lại. | Xem, gửi thử và tạo mẫu tin Zalo
+Việc Sales / Quầy: Soạn mẫu có nút mở trang riêng của khách thì dán link ảnh demo, tin khuyến mãi thì dán link chương trình vào Ghi chú cho Zalo, thiếu link hệ thống chưa cho gửi. | Xem, gửi thử và tạo mẫu tin Zalo
 
 ## v1190
 - Xem đơn mua hàng, hàng về tới đâu

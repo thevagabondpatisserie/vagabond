@@ -34,7 +34,7 @@ def _mau(**doi):
 		"doan": ["Chào <ten_khach>, đơn <ma_don> đã sẵn sàng tại tiệm."],
 		"bang": [{"nhan": "Mã đơn", "gia_tri": "<ma_don>"}, {"nhan": "Tổng tiền", "gia_tri": "<tong_tien>"}],
 		"doan_cuoi": "Cảm ơn bạn đã chọn tiệm.", "nut": [{"loai": "1", "chu": "Xem đơn hàng", "den": "https://vi-du.vn/<link>"}],
-		"ghi_chu": "", "o": [{"ten": "link", "kieu": "13", "vd": "don-mau"}],
+		"ghi_chu": "Ảnh demo: https://vi-du.vn/demo.jpg", "o": [{"ten": "link", "kieu": "13", "vd": "don-mau"}],
 	}
 	m.update(doi)
 	return m
@@ -99,7 +99,7 @@ def _than():
 	la("logo", g["layout"]["header"]["components"][0]["LOGO"]["dark"], {"type": "IMAGE", "media_id": "T"})
 	la("nút", g["layout"]["footer"]["components"][0]["BUTTONS"]["items"], [{"type": 2, "title": "Gọi tiệm", "content": "0900000000"}])
 	la("tham số khớp câu", [p["name"] for p in g["params"]], ["ten_khach", "ma_don", "tong_tien"])
-	dung("mẫu mới không có template_id", "template_id" not in g and "note" not in g)
+	dung("mẫu mới không có template_id", "template_id" not in g and "note" not in mz.goi_zalo(dict(m, ghi_chu=""), "S", "T", "x"))
 	la("mẫu sửa", mz.goi_zalo(m, "S", "T", "x", "77")["template_id"], "77")
 
 
@@ -351,7 +351,7 @@ def _nho():
 		la("mở lại màn thì hỏi", len(k.goi), 2)
 
 
-# ------------------------------------------------------------ v1196 hình đầu tin
+# ------------------------------------------------------------ v1197 hình đầu tin
 
 def _anh_gia(rong, cao, kieu="PNG", mau=(200, 30, 30), che="RGB"):
 	import io
@@ -363,7 +363,7 @@ def _anh_gia(rong, cao, kieu="PNG", mau=(200, 30, 30), che="RGB"):
 	return b.getvalue()
 
 
-@ca("v1196 hình đầu tin: có hình thì đứng thay logo, không hình thì vẫn là logo; đường dẫn lạ bị chặn; bản soạn cũ không có ô hình vẫn gửi được")
+@ca("v1197 hình đầu tin: có hình thì đứng thay logo, không hình thì vẫn là logo; đường dẫn lạ bị chặn; bản soạn cũ không có ô hình vẫn gửi được")
 def _hinh_than():
 	m = mz.chuan_mau(_mau(anh=" /files/hop-tet.jpg "))
 	la("giữ đường dẫn, đủ để gửi", (m["anh"], mz.loi_mau(m)), ("/files/hop-tet.jpg", []))
@@ -374,7 +374,23 @@ def _hinh_than():
 		la("chặn " + u, len(mz.loi_mau(mz.chuan_mau(_mau(anh=u)))), 1)
 
 
-@ca("v1196 cắt hình: ảnh dọc, ngang, trong suốt đều ra JPG 16:9 dưới 500 KB, nền trong suốt thành trắng")
+@ca("v1197 chặn trước khi gửi Zalo: nút mở trang riêng của khách hoặc tin khuyến mãi mà ghi chú không có link thì không gửi được")
+def _thieu_link():
+	def loi(ghi_chu, den="https://vi-du.vn/banh", **d):
+		return mz.loi_mau(mz.chuan_mau(_mau(ghi_chu=ghi_chu, nut=[{"loai": "1", "chu": "Xem trang", "den": den}], **d)))
+	rieng, tv = "https://vi-du.vn/<link>", "https://vi-du.vn/thanh-vien#ho-so"
+	for nhan, a, sai in (
+		("nút trang riêng, ghi chú trống", ("", rieng), 1), ("ghi chú có chữ mà không link", ("Nút không cần đăng nhập.", rieng), 1),
+		("link cụt", ("Ảnh demo: https://", rieng), 1), ("trang thành viên phải đăng nhập", ("", tv), 1),
+		("có link demo", ("Demo https://vi-du.vn/files/a.jpg", rieng), 0), ("trang ai cũng mở được", ("",), 0),
+	):
+		la(nhan, len(loi(*a)), sai)
+	la("tin khuyến mãi thiếu link", ["link chương trình" in x for x in loi("", loai_tin="3")], [True])
+	la("tin khuyến mãi có link", loi("Chương trình: https://vi-du.vn/tet", loai_tin="3"), [])
+	la("nút gọi điện không cần demo", mz.loi_mau(mz.chuan_mau(_mau(ghi_chu="", nut=[{"loai": "2", "chu": "Gọi tiệm", "den": "0900000000"}]))), [])
+
+
+@ca("v1197 cắt hình: ảnh dọc, ngang, trong suốt đều ra JPG 16:9 dưới 500 KB, nền trong suốt thành trắng")
 def _hinh_cat():
 	import io
 	import os
@@ -382,7 +398,7 @@ def _hinh_cat():
 	try:
 		from PIL import Image
 	except ImportError:
-		return  # CI tầng một không có Pillow, ca bench v1196 chạy thật
+		return  # CI tầng một không có Pillow, ca bench v1197 chạy thật
 
 	for nhan, b in (("dọc", _anh_gia(600, 1400)), ("ngang", _anh_gia(3000, 900, "JPEG")), ("nhỏ", _anh_gia(80, 80))):
 		a = Image.open(io.BytesIO(mz.cat_hinh(b)))
@@ -394,7 +410,7 @@ def _hinh_cat():
 	dung("ảnh nhiều chi tiết vẫn dưới 500 KB", len(mz.cat_hinh(nhieu.getvalue())) <= 500 * 1024)
 
 
-@ca("v1196 gửi mẫu có hình: hình lên Zalo trước, mất hình hay Zalo không nhận hình thì chưa tạo mẫu và bản còn là nháp")
+@ca("v1197 gửi mẫu có hình: hình lên Zalo trước, mất hình hay Zalo không nhận hình thì chưa tạo mẫu và bản còn là nháp")
 def _hinh_gui():
 	for co_tep, nhan_hinh in ((True, True), (False, True), (True, False)):
 		k, than = Kho(), []

@@ -1,5 +1,5 @@
-/* v1196 màn Soạn mẫu tin Zalo có hình đầu tin, chụp bằng ĐÚNG app_bep.js với máy chủ giả, dữ liệu bịa.
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1196_mau_zalo_hinh.cjs --che-do bat --khung 390x844 --ra /tmp/anh1196 */
+/* v1197 màn Soạn mẫu tin Zalo có hình đầu tin, chụp bằng ĐÚNG app_bep.js với máy chủ giả, dữ liệu bịa.
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1197_mau_zalo_hinh.cjs --che-do bat --khung 390x844 --ra /tmp/anh1197 */
 'use strict';
 var DM = { loai_tin: [{ k: '1', ten: 'Giao dịch', phu: 'a' }, { k: '2', ten: 'Chăm sóc', phu: 'b' }, { k: '3', ten: 'Khuyến mãi', phu: 'Ưu đãi, mời mua.' }],
   nut: [{ k: '1', ten: 'Mở web tiệm', phu: 'Bấm vào mở một trang trên web của tiệm.' }, { k: '2', ten: 'Gọi điện', phu: 'd' }],

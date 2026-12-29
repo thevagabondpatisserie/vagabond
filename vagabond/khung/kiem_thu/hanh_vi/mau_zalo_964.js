@@ -163,7 +163,7 @@ function dem(g, t) { return g.goi.filter(function (x) { return x[0] === t; }); }
     g = dungMoi({ xoa_ban: { ok: 1 } }); await g.go(function () { return g.scrMauZaloSoan('MTZ-1'); });
     await bam(g, mot(g, '[data-mzxoa]')); bang('mốc', dem(g, 'xoa_ban')[0][1], { name: 'MTZ-1', modified: 'm1' }); dung('lùi về', g.bao.indexOf('BACK') >= 0);
   });
-  await ca('v1196 hình đầu tin: chọn thì đứng thay logo và đi theo bản lưu; bỏ thì về logo; tải xong lúc đã rời màn thì không vẽ đè', async function () {
+  await ca('v1197 hình đầu tin: chọn thì đứng thay logo và đi theo bản lưu; bỏ thì về logo; tải xong lúc đã rời màn thì không vẽ đè', async function () {
     var g = dungMoi({ luu_ban: ban({ loi: ['x'] }) }), xong; g.kmChonAnhWeb = function (f) { xong = f; };
     await g.go(function () { return g.scrMauZaloSoan('MTZ-1'); });
     var xt = function () { return g.khung.querySelectorAll('#mzXt')[0].innerHTML; };

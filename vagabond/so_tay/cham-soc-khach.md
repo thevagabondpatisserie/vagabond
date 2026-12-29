@@ -361,6 +361,7 @@ Từ khoá: mẫu tin Zalo, mẫu ZNS, ZBS, tạo mẫu, soạn mẫu, gửi th�
 3. Gửi thử: mở mẫu đã duyệt, bấm [[Gửi thử]], kiểm số nhận, bấm [[Gửi 1 tin thử]]. Tin thật, có phí.
 4. Tạo mẫu: bấm [[+ Soạn mẫu mới]], chọn loại tin, viết tiêu đề và đoạn. Chỗ thay theo từng khách thì bấm [[+ Chèn ô tự điền]]. Nút dẫn khách vào web thì chọn [[Mở web tiệm]].
    Tin ưu đãi dịp lễ, Tết: bấm [[+ Chọn hình]] ở Hình đầu tin. Hình đứng thay logo, hệ thống tự cắt khung ngang 16:9.
+   Nút mở trang riêng của từng khách: dán link ảnh demo trang đó vào Ghi chú cho Zalo. Tin khuyến mãi: dán link chương trình trên web. Thiếu link thì hệ thống chưa cho gửi.
 5. Bấm [[Gửi Zalo duyệt]]. Còn thiếu thì chỗ cần sửa hiện ở đầu màn.
 6. Zalo duyệt xong: bấm [[Chép mã]], mở [[Tin Zalo tự động]], bấm [[Cài đặt]] ở tin cần dùng, dán mã mẫu.
 

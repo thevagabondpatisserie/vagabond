@@ -98,6 +98,7 @@ NUT = (
 )
 
 RE_O = re.compile(r"<([^<>]*)>")
+RE_LINK = re.compile(r"https://[^\s/]+\.[^\s/]+")
 RE_ANH = re.compile(r"^/files/[^?#<>\"\'\\]+\.(?:png|jpe?g|webp)$", re.I)
 # Hình đầu tin của Zalo: khung 16:9, PNG hoặc JPG, không quá 500 KB.
 ANH_RONG, ANH_CAO, ANH_NANG = 1200, 675, 500 * 1024
@@ -255,6 +256,13 @@ def loi_mau(m):
 		ra.append("Hình đầu tin chưa đúng: bấm Đổi hình, chọn ảnh PNG, JPG hoặc WebP.")
 	if len(m["ghi_chu"]) > 400:
 		ra.append("Ghi chú cho Zalo tối đa 400 ký tự.")
+	# 26/12 rồi 29/12/2026 Zalo từ chối cùng một lý do (NOTE_2): nút mở trang riêng
+	# của từng khách, hoặc trang phải đăng nhập, mà ghi chú không có link ảnh demo.
+	if not RE_LINK.search(m["ghi_chu"]):
+		if any("<" in n["den"] or "/thanh-vien" in n["den"] for n in m["nut"]):
+			ra.append("Nút mở trang riêng của từng khách: ghi link ảnh demo trang đó vào Ghi chú cho Zalo, thiếu là Zalo từ chối.")
+		if m["loai_tin"] == "3":
+			ra.append("Tin khuyến mãi: ghi link chương trình trên web vào Ghi chú cho Zalo, thiếu là Zalo từ chối.")
 	link = {t for n in m["nut"] for t in o_trong(n["den"])}
 	for o in m["o"]:
 		if not RE_TEN_O.match(o["ten"]):
