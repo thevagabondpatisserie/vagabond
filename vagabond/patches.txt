@@ -964,3 +964,4 @@ vagabond.patches.v1186_moc_don_moi
 vagabond.patches.dong_bo_cau_truc #v1188
 vagabond.patches.dong_bo_cau_truc #v1189
 vagabond.patches.dong_bo_cau_truc #v1190
+vagabond.patches.dong_bo_cau_truc #v1196

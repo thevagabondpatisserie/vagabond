@@ -98,6 +98,9 @@ NUT = (
 )
 
 RE_O = re.compile(r"<([^<>]*)>")
+RE_ANH = re.compile(r"^/files/[^?#<>\"\'\\]+\.(?:png|jpe?g|webp)$", re.I)
+# Hình đầu tin của Zalo: khung 16:9, PNG hoặc JPG, không quá 500 KB.
+ANH_RONG, ANH_CAO, ANH_NANG = 1200, 675, 500 * 1024
 RE_TEN_O = re.compile(r"^[a-z][a-z0-9_]{0,29}$")
 RE_NGAY = re.compile(r"(?<!\d)(\d{2})/(\d{2})/(\d{4})(?!\d)")
 
@@ -139,7 +142,7 @@ def chuan_mau(d):
 		"doan_cuoi": _chu(d.get("doan_cuoi")),
 		"nut": [{"loai": str(x.get("loai") or ""), "chu": _chu(x.get("chu")), "den": _chu(x.get("den"))} for x in ds("nut")
 			if isinstance(x, dict) and (_chu(x.get("chu")) or _chu(x.get("den")))],
-		"ghi_chu": _chu(d.get("ghi_chu")),
+		"ghi_chu": _chu(d.get("ghi_chu")), "anh": _chu(d.get("anh")),
 	}
 	cu = {str(x.get("ten") or ""): x for x in ds("o") if isinstance(x, dict)}
 	san = {x["ten"]: x for x in O_SAN}
@@ -248,6 +251,8 @@ def loi_mau(m):
 				ra.append("%s cần đường dẫn bắt đầu bằng https://, ô tự điền (nếu có) đứng cuối đường dẫn." % ten)
 			elif len(n["den"]) > 200:
 				ra.append("Đường dẫn của %s tối đa 200 ký tự." % ten.lower())
+	if m.get("anh") and not RE_ANH.match(m["anh"]):
+		ra.append("Hình đầu tin chưa đúng: bấm Đổi hình, chọn ảnh PNG, JPG hoặc WebP.")
 	if len(m["ghi_chu"]) > 400:
 		ra.append("Ghi chú cho Zalo tối đa 400 ký tự.")
 	link = {t for n in m["nut"] for t in o_trong(n["den"])}
@@ -268,10 +273,11 @@ def loi_mau(m):
 	return ra
 
 
-def goi_zalo(m, sang, toi, theo_doi, ma_mau=""):
+def goi_zalo(m, sang, toi, theo_doi, ma_mau="", hinh=""):
 	"""Bản soạn -> thân yêu cầu /template/create hoặc /template/edit. THUẦN.
 
-	`sang`, `toi` là media_id logo cho nền sáng và nền tối.
+	`sang`, `toi` là media_id logo cho nền sáng và nền tối. `hinh` là media_id hình
+	đầu tin: Zalo chỉ nhận một trong hai, có hình thì hình đứng thay logo.
 	"""
 	anh = lambda x: {"type": "IMAGE", "media_id": x}  # noqa: E731
 	than = [{"TITLE": {"value": m["tieu_de"]}}]
@@ -285,7 +291,7 @@ def goi_zalo(m, sang, toi, theo_doi, ma_mau=""):
 	ra = {
 		"template_name": m["ten_mau"], "template_type": 1, "tag": m["loai_tin"],
 		"layout": {
-			"header": {"components": [{"LOGO": {"light": anh(sang), "dark": anh(toi)}}]},
+			"header": {"components": [{"IMAGES": {"items": [anh(hinh)]}} if hinh else {"LOGO": {"light": anh(sang), "dark": anh(toi)}}]},
 			"body": {"components": than},
 			"footer": {"components": [{"BUTTONS": {"items": nut}}]},
 		},
@@ -653,6 +659,44 @@ def _logo():
 	return ra
 
 
+def cat_hinh(b):
+	"""Ảnh bất kỳ -> JPG đúng khung 16:9, cắt giữa, dưới 500 KB. THUẦN."""
+	import io
+
+	from PIL import Image, ImageOps
+
+	a = ImageOps.exif_transpose(Image.open(io.BytesIO(b)))
+	if a.mode != "RGB":
+		# Nền trong suốt thành trắng, không thành đen.
+		a = a.convert("RGBA")
+		nen = Image.new("RGB", a.size, "white")
+		nen.paste(a, mask=a.getchannel("A"))
+		a = nen
+	a = ImageOps.fit(a, (ANH_RONG, ANH_CAO), Image.LANCZOS)
+	for q in (90, 80, 70, 55, 40):
+		ra = io.BytesIO()
+		a.save(ra, "JPEG", quality=q, optimize=True)
+		if ra.tell() <= ANH_NANG:
+			break
+	return ra.getvalue()
+
+
+def _hinh(url):
+	"""media_id của hình đầu tin. Chỉ đọc tệp công khai đã tải lên app."""
+	ten = frappe.db.get_value("File", {"file_url": url, "is_private": 0}, "name")
+	if not ten:
+		frappe.throw("Không thấy hình đầu tin trên hệ thống. Bấm Đổi hình, chọn lại ảnh rồi gửi.")
+	try:
+		b = cat_hinh(frappe.get_doc("File", ten).get_content())
+	except Exception:
+		frappe.throw("Không đọc được hình đầu tin. Bấm Đổi hình, chọn ảnh PNG, JPG hoặc WebP khác rồi gửi.")
+	j = _goi("POST", "/upload/image", tep=("hinh-dau-tin.jpg", b, "image/jpeg"))
+	mid = (j.get("data") or {}).get("media_id") if j.get("error") == 0 else None
+	if not mid:
+		frappe.throw("Chưa tải được hình đầu tin lên Zalo nên chưa gửi mẫu. " + cau_loi(j))
+	return mid
+
+
 def _xong(doc, tt, ket_qua, ma_mau=None):
 	doc.trang_thai = tt
 	doc.ket_qua = ket_qua[:500]
@@ -718,7 +762,8 @@ def gui_duyet(name=None, modified=None):
 			frappe.throw("Trên Zalo đã có mẫu tên này. Đặt tên khác rồi gửi.")
 		if frappe.db.exists(DT, {"ten_mau": m["ten_mau"], "trang_thai": DANG_GUI, "name": ["!=", doc.name]}):
 			frappe.throw("Một mẫu cùng tên đang gửi dở. Đặt tên khác rồi gửi.")
-	sang, toi = _logo()
+	hinh = _hinh(m["anh"]) if m["anh"] else ""
+	sang, toi = ("", "") if hinh else _logo()
 	truoc = doc.trang_thai
 	doc.trang_thai = DANG_GUI
 	doc.luc_gui = now_datetime()
@@ -729,7 +774,7 @@ def gui_duyet(name=None, modified=None):
 	# lần sau hỏi lại Zalo chứ không gửi trùng.
 	frappe.db.commit()
 	j = _goi("POST", "/template/edit" if doc.ma_mau else "/template/create",
-		than=goi_zalo(m, sang, toi, "%s-%d" % (doc.name, doc.lan_gui), doc.ma_mau or ""))
+		than=goi_zalo(m, sang, toi, "%s-%d" % (doc.name, doc.lan_gui), doc.ma_mau or "", hinh))
 	doc = _khoa_ban(name)
 	if j.get("error") == 0:
 		ma = (j.get("data") or {}).get("template_id") or doc.ma_mau

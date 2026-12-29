@@ -163,6 +163,20 @@ function dem(g, t) { return g.goi.filter(function (x) { return x[0] === t; }); }
     g = dungMoi({ xoa_ban: { ok: 1 } }); await g.go(function () { return g.scrMauZaloSoan('MTZ-1'); });
     await bam(g, mot(g, '[data-mzxoa]')); bang('mốc', dem(g, 'xoa_ban')[0][1], { name: 'MTZ-1', modified: 'm1' }); dung('lùi về', g.bao.indexOf('BACK') >= 0);
   });
+  await ca('v1196 hình đầu tin: chọn thì đứng thay logo và đi theo bản lưu; bỏ thì về logo; tải xong lúc đã rời màn thì không vẽ đè', async function () {
+    var g = dungMoi({ luu_ban: ban({ loi: ['x'] }) }), xong; g.kmChonAnhWeb = function (f) { xong = f; };
+    await g.go(function () { return g.scrMauZaloSoan('MTZ-1'); });
+    var xt = function () { return g.khung.querySelectorAll('#mzXt')[0].innerHTML; };
+    dung('ban đầu là logo', xt().indexOf('logo-zns-sang') >= 0 && !mot(g, '[data-mzboanh]'));
+    await bam(g, mot(g, '[data-mzanh]')); xong('/files/tet.jpg'); await cho();
+    dung('hình thay logo', xt().indexOf('/files/tet.jpg') >= 0 && xt().indexOf('logo-zns-sang') < 0);
+    await bam(g, g.tai.getElementById('mzLuu')); bang('lưu kèm hình', JSON.parse(dem(g, 'luu_ban')[0][1].mau).anh, '/files/tet.jpg');
+    g = dungMoi(); g.kmChonAnhWeb = function (f) { xong = f; }; await g.go(function () { return g.scrMauZaloSoan('MTZ-1'); });
+    await bam(g, mot(g, '[data-mzanh]')); xong('/files/tet.jpg'); await cho(); await bam(g, mot(g, '[data-mzboanh]'));
+    bang('bỏ hình', [g.MZ.mau.anh, g.khung.querySelectorAll('#mzXt')[0].innerHTML.indexOf('logo-zns-sang') >= 0], ['', true]);
+    await bam(g, mot(g, '[data-mzanh]')); g.go(function () { g.frame('Màn khác', 'KHAC'); }); xong('/files/tet.jpg'); await cho();
+    bang('giữ màn mới', g.khung.innerHTML, 'KHAC');
+  });
   console.log('\nKet qua: ' + ket.dat + ' dat, ' + ket.hong + ' hong');
   process.exit(ket.hong ? 1 : 0);
 })();

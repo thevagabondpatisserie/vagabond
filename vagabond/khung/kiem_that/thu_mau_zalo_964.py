@@ -83,3 +83,37 @@ def _mau_zalo_964():
 		dung("xoá từ màn cũ bị chặn", _bi_chan(lambda: mz.xoa_ban(n["name"], "2000-01-01 00:00:00")))
 		mz.xoa_ban(n["name"], n["modified"])
 		dung("xoá nháp", not frappe.db.exists(mz.DT, n["name"]))
+
+
+@ca("v1196 thật: gửi mẫu có hình đầu tin đọc đúng tệp công khai của ca, cắt 16:9 rồi mới tạo mẫu; tệp riêng tư thì dừng, bản còn nháp")
+def _hinh_dau_tin_1196():
+	import io
+
+	from PIL import Image
+
+	from vagabond import mau_zalo as mz
+
+	khoa, goi = frappe.generate_hash(length=8), []
+	b = io.BytesIO()
+	Image.new("RGB", (900, 900), (30, 90, 160)).save(b, "PNG")
+
+	def tep(rieng):
+		return frappe.get_doc({"doctype": "File", "file_name": "kiem1196-%s-%d.png" % (khoa, rieng), "is_private": rieng, "content": b.getvalue() + khoa.encode() + bytes([rieng])}).insert(ignore_permissions=True)
+
+	def api(cach, duong, params=None, than=None, tep=None):
+		goi.append((duong, than, tep))
+		return {"error": 0, "data": [] if duong == "/template/all" else {"media_id": "HINH1196", "template_id": "990001196"}}
+
+	cong, rieng = tep(0), tep(1)
+	with patch.object(mz, "_goi", api):
+		n = mz.luu_ban(mau=dict(_mau("Mẫu kiểm 1196 " + khoa), anh=cong.file_url))
+		la("lưu được", n["loi"], [])
+		la("hình giữ qua cơ sở dữ liệu", mz.mo_ban(n["name"])["ban"]["mau"]["anh"], cong.file_url)
+		la("Zalo nhận", mz.gui_duyet(n["name"])["ma_mau"], "990001196")
+		la("tải hình trước, tạo mẫu sau, không tải logo", [x[0] for x in goi], ["/template/all", "/upload/image", "/template/create"])
+		la("hình đúng khung", Image.open(io.BytesIO(goi[1][2][1])).size, (1200, 675))
+		la("mẫu mang đúng hình", goi[2][1]["layout"]["header"]["components"], [{"IMAGES": {"items": [{"type": "IMAGE", "media_id": "HINH1196"}]}}])
+		del goi[:]
+		r = mz.luu_ban(mau=dict(_mau("Mẫu kiểm 1196 b " + khoa), anh="/files/" + rieng.file_url.split("/")[-1]))
+		dung("tệp riêng tư bị chặn", _bi_chan(lambda: mz.gui_duyet(r["name"])))
+		la("chưa tạo mẫu, còn nháp", ([x[0] for x in goi], frappe.db.get_value(mz.DT, r["name"], "trang_thai")), (["/template/all"], "Nháp"))
