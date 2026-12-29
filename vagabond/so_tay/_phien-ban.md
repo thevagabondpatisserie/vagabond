@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1177
+## v1179
 - Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi
 - Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
 Sửa: Tải kết quả từ MB mà có tệp của lô khác thì hệ thống cảnh báo đúng tệp nào nhầm, của lô nào; bảng đúng chọn cùng lúc vẫn được lưu. Tải bảng, zip UNC của đợt sau không làm mất của đợt trước. | Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả

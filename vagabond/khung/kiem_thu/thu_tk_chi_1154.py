@@ -54,7 +54,7 @@ def _duoc():
 	for t in (hs.TT_NHAP, hs.TT_CHO_FIN, hs.TT_CHO_GD, hs.TT_DA_DUYET, hs.TT_TU_CHOI):
 		for loai in ("NCC", "Hoan ung HD", None):
 			la("%s %s" % (t, loai), _chay(trang_thai=t, loai=loai), ([("tk_chi", "THAUCHI")], ""))
-	la("v1177 trong lô mà tiền đã ra đúng từ tài khoản chọn: đổi được", _chay(lo="LC-GIA", ra="THAUCHI"), ([("tk_chi", "THAUCHI")], ""))
+	la("v1179 trong lô mà tiền đã ra đúng từ tài khoản chọn: đổi được", _chay(lo="LC-GIA", ra="THAUCHI"), ([("tk_chi", "THAUCHI")], ""))
 	la("chọn lại đúng tài khoản cũ: không ghi gì", _chay(tk_chi="THAUCHI"), ([], ""))
 
 
@@ -110,7 +110,7 @@ def _man():
 	dung("bộ hành vi chạy đạt:\n" + (r.stdout + r.stderr)[-2500:], r.returncode == 0)
 
 
-@ca("v1177 tiền của hồ sơ đã ra từ tài khoản nào: đọc đúng dòng gộp của nó, chưa chắc thì để trống")
+@ca("v1179 tiền của hồ sơ đã ra từ tài khoản nào: đọc đúng dòng gộp của nó, chưa chắc thì để trống")
 def _tk_da_ra():
 	for ten, phan, mong in (("có dòng", {"bt": "BT-2"}, "THAUCHI"), ("lô chưa tách được", {"bt": ""}, ""), ("không ở lô nào", None, "")):
 		with patch.object(lc, "phan_cua_ho_so", return_value=phan), \

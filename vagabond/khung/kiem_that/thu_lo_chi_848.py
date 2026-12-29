@@ -327,7 +327,7 @@ def _hai_dot_ghi():
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 
 
-@ca("v1177 lô chi: đợt hai chuyển từ tài khoản KHÁC (thấu chi): chưa đổi nguồn thì không ghi; chỉ đổi được sang đúng tài khoản có tiền ra; đổi xong kiểm lại không bị chặn, ghi Nợ 331, Có đúng hai tài khoản")
+@ca("v1179 lô chi: đợt hai chuyển từ tài khoản KHÁC (thấu chi): chưa đổi nguồn thì không ghi; chỉ đổi được sang đúng tài khoản có tiền ra; đổi xong kiểm lại không bị chặn, ghi Nợ 331, Có đúng hai tài khoản")
 def _hai_dot_hai_tai_khoan():
 	truoc = _dem_that()
 	tk_ba, thau_chi = _ngan_hang_gia(cong_ty()), _ngan_hang_gia(cong_ty())
@@ -337,13 +337,13 @@ def _hai_dot_hai_tai_khoan():
 	# Cửa chọn tài khoản chi chỉ nhận hồ sơ nhà cung cấp.
 	frappe.db.set_value(DT, lon, {"loai": "NCC", "loai_cp_thue": None}, update_modified=False)
 	lo = _tao_lo([h.name for _hd, h in cap])
-	dung("sao kê chưa về: chưa đổi được trong lô", _loi_1177(lambda: hs.chon_tk_chi(lon, thau_chi[1])))
+	dung("sao kê chưa về: chưa đổi được trong lô", _loi_1179(lambda: hs.chon_tk_chi(lon, thau_chi[1])))
 	_dong_gop_gia(tk_ba[1], lo["ma"], tien[0] + tien[1], 2)
 	g2 = _dong_gop_gia(thau_chi[1], lo["ma"] + " DOT 2", tien[2], 1)
 	kq = {x["ho_so"]: x["ok"] for x in _ghi(lo)["ket_qua"]}
 	la("chưa đổi nguồn: hai hồ sơ đợt một ghi được, hồ sơ đợt hai thì không", kq, {cap[0][1].name: 1, cap[1][1].name: 1, lon: 0})
 	la("hồ sơ đợt hai chưa có bút toán", hs._but_toan_cua_ho_so(lon), [])
-	dung("hồ sơ đợt một đã trả thì không đổi được", _loi_1177(lambda: hs.chon_tk_chi(cap[0][1].name, thau_chi[1])))
+	dung("hồ sơ đợt một đã trả thì không đổi được", _loi_1179(lambda: hs.chon_tk_chi(cap[0][1].name, thau_chi[1])))
 	hs.chon_tk_chi(lon, thau_chi[1])
 	la("hồ sơ vẫn trong lô", lc._lo_khac(lon), lo["ma"])
 	with patch.object(lc, "_vet", lambda *a, **k: None):
@@ -365,8 +365,8 @@ def _hai_dot_hai_tai_khoan():
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 
 
-def _loi_1177(ham):
-	diem = "lo_1177"
+def _loi_1179(ham):
+	diem = "lo_1179"
 	frappe.db.savepoint(diem)
 	try:
 		ham()
@@ -503,7 +503,7 @@ def _nap_mb():
 			b = _pdf_gia("unc-" + h.name)
 			chu[b] = _unc_chu(ref, h.name, t, f)
 			zz.writestr("99990001_FT%s.pdf" % f, b)
-	# v1177: chọn kèm bảng của lô khác, đọc sau bảng đúng: vẫn giữ bảng đúng, báo tệp nhầm.
+	# v1179: chọn kèm bảng của lô khác, đọc sau bảng đúng: vẫn giữ bảng đúng, báo tệp nhầm.
 	nham = _pdf_gia("nham-" + lo["ma"])
 	chu[nham] = _bang_chu(_ref_gia(), [("APP-200101-%s" % ref[-6:], 5000, True, "26359999999999")])
 	tep_nham = _tep_gia("Ket qua lo khac - gia.pdf", nham)
@@ -607,7 +607,7 @@ def _nap_unc_truoc_bang():
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 
 
-@ca("v1177 lô chi (kế toán báo 29/12): bảng kết quả hai đợt tải LẦN LƯỢT, giữ đủ lệnh cả hai; mỗi hồ sơ ghi đúng số vào đúng dòng của đợt nó")
+@ca("v1179 lô chi (kế toán báo 29/12): bảng kết quả hai đợt tải LẦN LƯỢT, giữ đủ lệnh cả hai; mỗi hồ sơ ghi đúng số vào đúng dòng của đợt nó")
 def _nap_lan_luot():
 	truoc = _dem_that()
 	tk_ba = _ngan_hang_gia(cong_ty())
