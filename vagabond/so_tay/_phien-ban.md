@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1178
+- Chụp phiếu giao hàng, máy điền sẵn số
+Mới: Phiếu giao ghi đơn vị tiếng Anh như BAG, TIN, ROLL thì máy vẫn điền sẵn số cho món đặt theo Túi, Bao, Lon, Cuộn. | Chụp phiếu giao hàng, máy điền sẵn số
+
 ## v1176
 - Tạo yêu cầu điều chuyển nội bộ (xin kho khác xuất hàng)
 - Nhận hàng điều chuyển không được vì kho xuất chưa đủ hàng
