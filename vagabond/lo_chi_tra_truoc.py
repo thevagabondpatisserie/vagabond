@@ -117,12 +117,15 @@ def _don(ten_don, tru):
 	co = {r.name: r for r in frappe.get_all(PO, filters={"name": ["in", list(ten_don)]},
 		fields=["name", "docstatus", "status", "grand_total", "rounded_total", "advance_paid", "per_billed", "currency", "vgb_huy"],
 		limit_page_length=0)}
+	from vagabond import don_mua_hoa_don
+
+	hoa_don = don_mua_hoa_don.doc(list(co))
 	ra = []
 	for t in ten_don:
 		r = co.get(t) or frappe._dict()
 		ra.append({"ten": t, "docstatus": 2 if cint(r.vgb_huy) else r.docstatus, "phieu_khac": _phieu_khac(t, tru), "status": r.status,
 			"tong": max(flt(r.grand_total), flt(r.rounded_total)), "da_tra_truoc": flt(r.advance_paid),
-			"da_lap_hd": flt(r.per_billed), "tien_te": r.currency})
+			"da_lap_hd": don_mua_hoa_don.phan_tram(r.per_billed, hoa_don.get(t)), "tien_te": r.currency})
 	return ra
 
 
@@ -272,7 +275,7 @@ def ghi_nhan(ten, so_tien=None, tu_dong=False):
 	Cùng hàm điều kiện với hồ sơ (`tu_ghi_nhan_app.ly_do_chua_tu_ghi`), rồi đúng
 	thân của nút "Xác nhận đã chuyển tiền".
 
-	tu_dong (v1195, anh Việt chọn 29/12/2026): máy tự ghi khi giám đốc duyệt, chặt hơn
+	tu_dong (v1198, anh Việt chọn 29/12/2026): máy tự ghi khi giám đốc duyệt, chặt hơn
 	lượt kế toán bấm ở lô: không nhận dòng gộp cả lô, dòng sao kê phải còn nguyên, và
 	không nối được sao kê thì ném lỗi để nơi gọi lùi cả bút toán."""
 	from vagabond import duyet_chi as dc

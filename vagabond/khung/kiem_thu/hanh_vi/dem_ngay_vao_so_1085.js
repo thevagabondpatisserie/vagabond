@@ -89,6 +89,16 @@ async function ca(ten, f) { try { await f(); dat++; } catch (e) { hong++; consol
     var m = await mo(0, [], [true]);
     bang('không gọi', m.chot, []); bang('chờ duyệt', m.luu.slice(-1), ['Chờ duyệt']);
   });
+  await ca('v1185: đang đếm mù thì màn nhập số không nói gì về tồn trên máy', async function () {
+    var m = await mo(1, [{ ok: 1, da_ghi: 1 }], [true]), g = m.g, r = { item_code: 'M1', ton_he_thong: 150, dvt: 'Cái' };
+    bang('đang mù', [g.kkCauTon(r), g.kkCauTon({ ton_he_thong: 0 })], ['', '']);
+    g.kk.mu = 0;
+    bang('quản lý xem phiếu lập tay', [g.kkCauTon(r), g.kkCauTon({ ton_he_thong: 0 })], [' · máy đang có 150 Cái', ' · máy chưa có tồn']);
+    var nhan = []; g.kkCountSheet = async function (t, l) { nhan.push(l); return null; };
+    g.kk.mu = 1; g.kk.rows[0].ton_he_thong = 150;
+    await g.kkPackAsk(0);
+    chac('không lộ ở hộp đếm: ' + nhan, nhan.length === 1 && nhan[0].indexOf('máy') < 0);
+  });
   await ca('Kho tổng: bộ phận Kho, người giữ kho sửa được; bếp chỉ xem', async function () {
     var m = await mo(1, [{ ok: 1, da_ghi: 1 }], [true]), g = m.g, T = 'Kho tổng 307 - TV';
     function voi(me) { g.S.me = me; return [g.kkCanEditWh(T), g.kkCanEditWh('Pastry - Nguyên liệu - TV')]; }

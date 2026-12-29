@@ -107,7 +107,7 @@ def _cua_la():
 @ca("v534 hàng tặng: chặng tách Đã duyệt thành Chờ ghi sổ và Hoàn tất")
 def _chang():
 	from vagabond.hang_tang import chang_cua, KHOA_CHANG
-	la("năm chặng (v838 thêm Chờ quản lý)", KHOA_CHANG, ("cho_quan_ly", "cho_duyet", "cho_ghi_so", "hoan_tat", "tu_choi"))
+	la("sáu chặng (v838 thêm Chờ quản lý, v1183 thêm Chưa khai xong)", KHOA_CHANG, ("chua_khai", "cho_quan_ly", "cho_duyet", "cho_ghi_so", "hoan_tat", "tu_choi"))
 	la("chờ duyệt", chang_cua("Chờ duyệt", 0), "cho_duyet")
 	la("ô trống là chờ duyệt", chang_cua("", 0), "cho_duyet")
 	la("đã duyệt chưa ghi sổ", chang_cua("Đã duyệt", 0), "cho_ghi_so")
@@ -793,6 +793,8 @@ MIEN = {
 	"scrAtelierApps": "v900 ô App: app Vagabond Atelier của một người và bộ phận (mỗi người tối đa 20 app), có hai hàng chip có đếm và ô tìm riêng; không phải sổ chứng từ để tra",
 }
 DOT1 = ("scrCongNo", "scrDuyetTang")
+# Màn tách phần đọc máy chủ và phần vẽ (v1185): thanh công cụ nằm ở hàm vẽ, màn phải gọi đúng hàm đó.
+VE_RIENG = {"scrDuyetTang": "dtgVe"}
 
 
 def _man_danh_sach():
@@ -816,6 +818,10 @@ def _man_danh_sach():
 				if all(re.search(r"\.(ds|danh_sach(?:_\w+)?|ds_\w+|\w+_ds|bang)$", g) for g in (a, b)):
 					goi.append(b)
 			if any(re.search(r"\.(ds|danh_sach|ds_\w+|\w+_ds|bang)$", g) for g in goi):
+				ve = VE_RIENG.get(m.group(1))
+				if ve and ve + "()" in than:
+					k = s.index("\nfunction %s(" % ve)
+					than += s[k:s.index("\n}\n", k)]
 				ra[m.group(1)] = (f, "dsCongCu(" in than)
 	return ra
 

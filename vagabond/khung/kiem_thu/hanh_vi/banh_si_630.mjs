@@ -11,7 +11,7 @@ import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {ND} from '../../../public/web_vue/kho/chu.js';
-import {SI, datMoiTruong, khoiDong, dsNgay, tamTinh, napToi, thoat} from '../../../public/web_vue/si/kho-si.js';
+import {SI, PHUONG, datMoiTruong, khoiDong, dsNgay, tamTinh, napToi, thoat} from '../../../public/web_vue/si/kho-si.js';
 import {TrangSi} from '../../../public/web_vue/si/app.js';
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
@@ -27,6 +27,10 @@ function cay(v) {
   if (v == null || v === false) return null;
   if (Array.isArray(v)) return v.map(cay).filter(Boolean);
   if (typeof v !== 'object') return String(v);
+  /* v1188: ô Phường giao và chân trang là thành phần của trang đặt bánh (có ca riêng), ở đây chỉ giữ tên và props;
+     hàng ngày vẽ thật các nút nằm trong. */
+  if (['OPhuong', 'ChanTrang'].includes(v.type.name)) return {the: v.type.name, props: v.props || {}, con: []};
+  if (v.type.name === 'RailCuon') return {the: 'RailCuon', props: v.props || {}, con: cay(v.children.default())};
   if (typeof v.type === 'object' && v.type.render) return cay(v.type.render.call(Object.assign({}, v.props || {})));
   const con = typeof v.children === 'string' ? [v.children] : cay(v.children || []);
   return {the: typeof v.type === 'string' ? v.type : '', props: v.props || {}, con};
@@ -63,15 +67,17 @@ const TOI = () => ({giao: {dia_chi: '12 Đường Thử, Phường Mẫu', nguoi
   no: {tong: 6194880, han_gan: '2026-11-10', so_qua_han: 0, dong: [
     {hoa_don: 'HDB-1', ngay: '2026-10-26', tien: 2064960, han: '2026-11-10'}, {hoa_don: 'HDB-2', ngay: '2026-10-29', tien: 2064960, han: '2026-11-13'}]}});
 
+const PH = [{ma: 'M1', ten: 'Phường Mẫu', quan_cu: 'Quận 1', cu: ['Phường Cũ'], loai: ''}, {ma: 'M2', ten: 'Phường Hai', quan_cu: 'Quận 3', cu: [], loai: 'mot_phan'}];
 async function moi(toi) {
   VET = []; HEN = [];
   ND.nhan = {}; ND.daTai = true; ND.xemThu = false;
+  Object.assign(SI.oPh, {phuong: '', phTim: '', phMo: false, goc: null}); SI.cauHinh = {};
   Object.assign(SI, {giao: {dia_chi: '', nguoi_nhan: '', sdt_nhan: ''}, man: 'cho', otp: 1, toi: null, ngay: '', sl: {}, ghiChu: '', dangGui: false, loi: '', maLan: '', bao: '', kq: null,
     trangThai: '', lanHoi: 0, henHoi: null, qrNo: null, dangQr: false, loiQr: '', dangQrDon: '', loiQrDon: ''});
   SI.dk = {nhu_cau: 'thu_banh', ten_quan: '', sdt: '', loai_hinh: '', luong: '', ghi_chu: '', gui: false, xong: '', xong_nc: '', loi: '', maLan: ''};
   SI.the = 'dk';
   SI.dn = {mo: false, sdt: '', ma: '', buoc: 'sdt', gui: false, loi: '', song: 0};
-  TRA = {'vagabond.banh_si.san_sang': {otp: 1, so_ngay: 3}, 'vagabond.banh_si.toi': toi || {ok: 0, ly_do: 'chua_dang_nhap'}};
+  TRA = {'vagabond.don_web.cau_hinh_web': {phuong: PH}, 'vagabond.banh_si.san_sang': {otp: 1, so_ngay: 3}, 'vagabond.banh_si.toi': toi || {ok: 0, ly_do: 'chua_dang_nhap'}};
   await khoiDong();
 }
 
@@ -85,8 +91,8 @@ await ca('người ngoài (v722 phương án H, v769): KHÔNG hiện giá, khôn
   la('không thanh đầu trang khi chưa đăng nhập', tim(c, x => x.the === 'header').length, 0);
   la('nút gạt', tim(c, co('data-si-the')).map(n => [n.props['data-si-the'], chu(n), n.props['aria-selected']]),
     [['dn', 'Đã có tài khoản', 'false'], ['dk', 'Quán mới đăng ký', 'true']]);
-  la('bốn lý do', tim(tim(c, x => x.the === 'ol'), x => x.the === 'li').map(chu), ['01Bánh chất lượng với tiêu chuẩn khắt khe', '02Nguyên liệu tuyển lựa từ các vùng tốt nhất trên thế giới',
-    '03Quảng cáo kéo khách cùng The Vagabond trên mọi nền tảng', '04Thời gian giao bánh linh hoạt']);
+  la('bốn lý do', tim(tim(c, x => x.the === 'ol'), x => x.the === 'li').map(n => chu(n).replace(/\u00a0/g, ' ')), ['01Bánh chất lượng với tiêu chuẩn khắt khe', '02Nguyên liệu tuyển lựa từ các vùng tốt nhất trên thế giới',
+    '03Quảng cáo kéo khách cùng The Vagabond trên mọi nền tảng', '04Xuất hoá đơn đúng mặt hàng, đầy đủ giấy phép khi được yêu cầu thanh tra']);
   la('bốn ô loại hình có biểu tượng', tim(c, co('data-si-loai')).map(n => [n.props['data-si-loai'], tim(n, x => x.the === 'svg').length]),
     [['cafe', 1], ['khach_san', 1], ['nha_hang', 1], ['khac', 1]]);
   dung('không mời gọi điện', !/[Gg]ọi Sales|gọi lại|tel:/.test(chu(c)));
@@ -138,10 +144,14 @@ await ca('đăng nhập: số chưa mở đặt sỉ thì báo đăng ký; đún
   la('ngày chọn sẵn là ngày sớm nhất', SI.ngay, '2026-11-05');
 });
 
-await ca('ngày giao: sáu chip từ ngày sớm nhất (đặt + 3), ô ngày khác có min đúng', async () => {
+await ca('v1188 ngày giao: hàng ngày cuộn ngang của màn Đặt bánh trước, hai tuần từ ngày sớm nhất, chữ Thứ 5 và 05/11, ô ngày khác có min đúng', async () => {
   await moi(TOI());
-  la('chip', tim(ve(), co('data-si-ngay')).map(n => n.props['data-si-ngay']), dsNgay('2026-11-05'));
-  la('ngày đầu', dsNgay('2026-11-05')[0], '2026-11-05');
+  const rail = mot(ve(), n => n.the === 'RailCuon', 'hàng ngày'), o = tim(rail, co('data-si-ngay'));
+  la('nút cùng kiểu .day', o.map(n => String(n.props.class).split(' ')[0]).filter(x => x !== 'day'), []);
+  la('ngày', o.map(n => n.props['data-si-ngay']), dsNgay('2026-11-05', '2026-11-02').map(d => d.iso));
+  la('số ngày, chữ hai ngày đầu, qua tuần', [o.length, chu(o[0]), chu(o[1]), chu(o[3])], [14, 'Thứ 505/11', 'Thứ 606/11', 'Chủ nhật08/11']);
+  la('ngày mai', dsNgay('2026-12-31', '2026-12-30', 2).map(d => d.ten + ' ' + d.ngay), ['Ngày mai 31/12', 'Thứ 6 01/01']);
+  la('chỉ ngày sớm nhất sáng', o.filter(n => /\bon\b/.test(n.props.class)).map(n => n.props['data-si-ngay']), ['2026-11-05']);
   la('min ô ngày', tim(ve(), x => x.props.name === 'si_ngay')[0].props.min, '2026-11-05');
   mot(ve(), co('data-si-ngay', '2026-11-07'), 'chip').props.onClick();
   la('đổi ngày', SI.ngay, '2026-11-07');
@@ -446,6 +456,43 @@ await ca('v1102 nơi giao: tự điền từ sổ của quán; để trống, s�
   la('gửi kèm nơi giao', VET.filter(v => v[0] === 'vagabond.banh_si.dat')[0][1].du_lieu.giao, {dia_chi: '34 Đường Mới', nguoi_nhan: '', sdt_nhan: '+84 900 000 111'});
   await thoat();
   la('quán khác đăng nhập cùng máy không thấy địa chỉ cũ', SI.giao, {dia_chi: '', nguoi_nhan: '', sdt_nhan: ''});
+});
+
+await ca('v1188 nơi giao tách phường: địa chỉ đã lưu điền hai ô, không sửa thì gửi lại nguyên văn; đổi phường thì gửi mã phường; bấm nút chỉ còn Gửi đơn', async () => {
+  const toi = TOI(); toi.giao = {dia_chi: '12 Đường Thử, Phường Mẫu, TP. Hồ Chí Minh', duong: '12 Đường Thử', phuong_ma: 'M1', nguoi_nhan: '', sdt_nhan: ''};
+  await moi(toi); await cho();
+  const o = n => tim(ve(), x => x.props.name === n)[0], giao = () => VET.filter(v => v[0] === 'vagabond.banh_si.dat').pop()[1].du_lieu.giao;
+  la('hai ô', [SI.giao.dia_chi, PHUONG.theoPhuong.value.chu], ['12 Đường Thử', 'Phường Mẫu · Quận 1 cũ']);
+  la('ô Phường giao của màn Thông tin đơn hàng', mot(ve(), n => n.the === 'OPhuong', 'ô phường').props.coBang, true);
+  la('nút', chu(mot(ve(), co('data-si-gui'), 'nút')), 'Gửi đơn');
+  const gui = async () => { SI.man = 'dat'; mot(ve(), co('data-si-sl', 'BANU00001'), 'ô').props.onInput({target: {value: '5'}}); mot(ve(), co('data-si-gui'), 'nút').props.onClick(); await cho(); await cho(); };
+  TRA['vagabond.banh_si.dat'] = {ok: 1, ma: 'BSI26110010', trang_thai: 'cho_giao', dong: []};
+  await gui();
+  la('nguyên văn', giao(), {dia_chi: '12 Đường Thử, Phường Mẫu, TP. Hồ Chí Minh', nguoi_nhan: '', sdt_nhan: ''});
+  PHUONG.moPhuong(); PHUONG.goPhuong('hai'); la('gõ không dấu, không báo phí', PHUONG.goiYPhuong.value.map(p => [p.ten, p.ngoai]), [['Phường Hai', false]]);
+  PHUONG.chonPhuong('M2'); await gui();
+  la('đổi phường', giao(), {dia_chi: '12 Đường Thử', phuong: 'M2', nguoi_nhan: '', sdt_nhan: ''});
+  SI.man = 'dat'; o('si_dia_chi').props.onInput({target: {value: '5 D2'}}); await gui();
+  la('số nhà, tên đường ngắn vẫn gửi được khi đã chọn phường', giao().dia_chi, '5 D2');
+  await thoat();
+  la('đăng xuất thì xoá phường', [SI.oPh.phuong, SI.oPh.goc], ['', null]);
+});
+
+await ca('v1188 địa chỉ cũ không tách được phường: giữ nguyên cả dòng, gửi lại đúng dòng đó; bảng phường tải hỏng thì ô Phường giao ẩn, vẫn đặt được', async () => {
+  const toi = TOI(); toi.giao = {dia_chi: '5 Đường Cũ, Phường 5, Quận 7', duong: '5 Đường Cũ, Phường 5, Quận 7', phuong_ma: '', nguoi_nhan: '', sdt_nhan: ''};
+  await moi(toi);
+  SI.cauHinh = {};
+  la('giữ nguyên', [SI.giao.dia_chi, SI.oPh.phuong], ['5 Đường Cũ, Phường 5, Quận 7', '']);
+  la('ô phường ẩn', mot(ve(), n => n.the === 'OPhuong', 'ô phường').props.coBang, false);
+  mot(ve(), co('data-si-sl', 'BANU00001'), 'ô').props.onInput({target: {value: '5'}});
+  TRA['vagabond.banh_si.dat'] = {ok: 1, ma: 'BSI26110011', trang_thai: 'cho_giao', dong: []};
+  mot(ve(), co('data-si-gui'), 'nút').props.onClick(); await cho(); await cho();
+  la('gửi', VET.filter(v => v[0] === 'vagabond.banh_si.dat')[0][1].du_lieu.giao.dia_chi, '5 Đường Cũ, Phường 5, Quận 7');
+});
+
+await ca('v1188 mọi màn sỉ dùng chân trang của trang đặt bánh, không còn dòng Về trang đặt bánh', async () => {
+  await moi(TOI());
+  for (const m of ['dat', 'tai_khoan', 'ngoai']) { SI.man = m; if (m === 'ngoai') SI.toi = null; la(m, [mot(ve(), n => n.the === 'ChanTrang', 'chân trang').props.si, chu(ve()).includes('Về trang đặt bánh')], [true, false]); }
 });
 
 for (const l of loi) console.log('  HONG  ' + l);

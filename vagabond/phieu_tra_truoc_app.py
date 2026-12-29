@@ -11,7 +11,7 @@ và giữ thân của các cửa ghi; các cửa cũ của hồ sơ (`ho_so_tt.c
 về đây, nên màn không phải biết hai bộ cửa.
 
 Phiếu chỉ vào sổ ở `duyet_chi.ghi_so_da_chuyen`, sau chữ ký giám đốc và có uỷ nhiệm
-chi: kế toán bấm xác nhận, hoặc từ v1195 máy tự ghi (`tu_ghi_nhan_app`, anh Việt chọn
+chi: kế toán bấm xác nhận, hoặc từ v1198 máy tự ghi (`tu_ghi_nhan_app`, anh Việt chọn
 29/12/2026) khi giám đốc duyệt hay kế toán đính uỷ nhiệm chi mà sao kê đã đủ tiền.
 """
 

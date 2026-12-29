@@ -36,7 +36,7 @@ chưa có uỷ nhiệm chi. Đính xong thì máy thử lại đúng các điề
 với hồ sơ giám đốc ĐÃ duyệt. Thao tác của người vẫn là hai cú: giám đốc duyệt
 và kế toán đính uỷ nhiệm chi. Không nới điều kiện nào.
 
-PHIẾU TRẢ TRƯỚC NHÀ CUNG CẤP (v1195, anh Việt chọn 29/12/2026, "Lên tối nay, làm
+PHIẾU TRẢ TRƯỚC NHÀ CUNG CẤP (v1198, anh Việt chọn 29/12/2026, "Lên tối nay, làm
 tiếp phần tự động"): cùng hai lúc thử, cùng hàm điều kiện, ghi sổ qua đúng thân
 `duyet_chi.ghi_so_da_chuyen` của nút Xác nhận đã chuyển tiền. Thêm một điều: ghi
 sổ xong mà không nối được dòng sao kê thì lùi cả bút toán.

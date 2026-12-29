@@ -3384,3 +3384,8 @@ kiểm vai cũ. `None` không phải là bị thu. Ca và đột biến giữ đ
 
 - Đổi API hay thêm hàm quyền vào một màn thì bench còn chạy `vagabond/khung/staging/*.cjs` sau hai lượt ca nghiệp vụ. Bộ này không nằm trong cổng máy, nên máy xanh, 1.240 ca bench xanh mà bước mở màn vẫn đỏ sau 30 phút.
 - Luật: trước khi đẩy, grep tên cửa vừa đổi trong `khung/staging/` và chạy các tệp không cần site: `thu_tai_van_don.cjs`, `thu_quyen_nen.cjs`, `do_the_cho_549.cjs`.
+
+## Ảnh gốc tải lên trang biên tập web giữ máy chủ tới một phút (29/12/2026, v1187)
+
+- Máy chủ thu ảnh về cạnh 1600 từ v697 nhưng trình duyệt vẫn gửi ảnh gốc. Chín ảnh tải cùng lúc qua mạng tiệm, mỗi lượt mất 3 tới 61 giây.
+- Luật: chỗ nào nhận ảnh người dùng chọn thì thu nhỏ trên máy trước khi gửi (`web_order/anh-nho.js`, `vxNenAnh`, `hsNenAnh`), máy chủ thu lại lần nữa chỉ để phòng.

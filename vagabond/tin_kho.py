@@ -462,7 +462,7 @@ def khi_ghi_so_phieu_nhap(doc, method=None):
 def khi_lap_phieu_kho(doc, method=None):
 	"""Hook Stock Entry after_insert: phiếu xuất huỷ còn nháp, chờ ghi sổ."""
 	try:
-		if cint(doc.get("docstatus")) != 0:
+		if cint(doc.get("docstatus")) != 0 or (getattr(doc, "flags", None) or {}).get("vgb_ghi_ngay"):
 			return
 		if _loai_phieu(doc) != "huy":
 			return

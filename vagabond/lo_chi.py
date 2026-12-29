@@ -1983,7 +1983,7 @@ def _unc_tung_dong(lo, tt_hs):
 		except Exception:
 			co_unc = False
 		thu = tom_tat_thu(hang_doi.get(d.ho_so), bool(cint(h.get("email_da_gui"))))
-		# Phiếu trả trước ghi sổ trước v1195 chưa từng có thư tự gửi: nhắc chia sẻ UNC, không báo thư lỗi.
+		# Phiếu trả trước ghi sổ trước v1198 chưa từng có thư tự gửi: nhắc chia sẻ UNC, không báo thư lỗi.
 		co_email = email[(ncc, h.get("email_ncc"))] and not (phieu and not thu and h.get("trang_thai") == HS_DA_TRA)
 		k = trang_thai_unc(co_unc, co_email, thu, h.get("trang_thai"), bool(d.get("chia_se_luc")))
 		luc = h.get("email_gui_luc") if k == UNC_GUI else d.get("chia_se_luc") if k == UNC_CHIA_SE else None

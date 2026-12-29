@@ -508,7 +508,7 @@ async function dongY(m) { bam(hop(m).querySelector('[data-hkok]'), 'Go hoa don')
     assert.equal(goi(m, 'frappe.model.workflow.apply_workflow').length, 0);
   });
 
-  await ca('v1195 giam doc duyet: may ghi so luon thi noi ro da ghi so va thu; thieu dieu kien thi noi ly do, van la da ky', async () => {
+  await ca('v1198 giam doc duyet: may ghi so luon thi noi ro da ghi so va thu; thieu dieu kien thi noi ly do, van la da ky', async () => {
     for (const [tu, co, khong] of [
       [{ ok: 1, but_toan: 'APP-GIA-1', thu: { gui: 1 } }, ['máy đã ghi sổ phiếu', 'đã xếp hàng gửi'], ['chờ kế toán']],
       [{ ok: 1, but_toan: 'APP-GIA-1', thu: { gui: 0, vi_sao: 'Chưa có email NCC.' } }, ['máy đã ghi sổ phiếu', 'chưa gửi: Chưa có email NCC.'], ['đã xếp hàng']],
@@ -525,7 +525,7 @@ async function dongY(m) { bam(hop(m).querySelector('[data-hkok]'), 'Go hoa don')
     }
   });
 
-  await ca('v1195 phieu da ghi so: co nut Gui thu bao, goi dung cua thu; da gui roi thi khong gui lai', async () => {
+  await ca('v1198 phieu da ghi so: co nut Gui thu bao, goi dung cua thu; da gui roi thi khong gui lai', async () => {
     const DA_TRA = { docstatus: 1, workflow_state: 'Đã duyệt - Đã ghi sổ' };
     const m = dung(Object.assign({}, GOC, { pe: DA_TRA, hs: { trang_thai: 'Da thanh toan', da_ghi_so: 1, email_ncc: 'a@ncc.example.com' }, dap: { 'vagabond.ho_so_tt.gui_email_ncc': { ok: 1 } } }));
     m.g.hoiNhap = async () => 'a@ncc.example.com';

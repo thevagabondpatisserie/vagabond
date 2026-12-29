@@ -2,10 +2,10 @@
 
 Hai nghiep vu, hai luat khac nhau vi rui ro khac nhau:
 
-1. XUAT HUY - hang roi khoi cong ty, gia tri mat that. Nhan vien chi TAO
-   phieu nhap (ban nhap) kem ly do va anh chup; phai quan ly kho bam Ghi so
-   thi ton moi tru. Giong nguyen tac anh Viet chot cho kiem ke: nguoi dem va
-   nguoi ghi so khong duoc la mot.
+1. XUẤT HUỶ: hàng rời khỏi công ty, giá trị mất thật. Tới 29/12/2026 phiếu phải chờ quản lý kho
+   ghi sổ, và 125 phiếu kẹt từ tháng 10 vì nhiều kho không có ai được ghi. Anh Việt chọn
+   29/12/2026 "Phiếu nào cũng ghi ngay": lập xong là trừ kho, giám đốc nhận bảng hàng huỷ mỗi
+   tuần (tin_tai_chinh.soan_huy). Cửa ghi_so_xuat_huy chỉ còn cho phiếu nháp lập trước đó.
 
 2. XUAT DIEU CHUYEN NOI BO - hang chi doi kho, tong tai san khong doi, va kho
    nhan con phai dem lai luc nhan. Nen cho ghi so ngay de bep khong phai cho
@@ -367,11 +367,9 @@ def _tk_chi_phi(cong_ty):
 @frappe.whitelist()
 @mot_lan("Stock Entry")
 def luu_xuat_huy(kho=None, ly_do=None, ghi_chu=None, dong=None, anh=None):
-	"""Tao phieu xuat huy o dang BAN NHAP, cho quan ly kho ghi so.
+	"""Lập phiếu xuất huỷ và ghi sổ ngay, tồn trừ cùng lúc (anh Việt chọn 29/12/2026).
 
-	Nguoi tao khong tu ghi so duoc, ke ca khi ho co quyen: muon ghi so thi
-	vao lai phieu bam Ghi so, de con luu ai la nguoi duyet.
-	"""
+	Ghi sổ hỏng thì cả phiếu lùi, không để lại bản nháp: giống lập phiếu điều chuyển."""
 	_duoc_xuat()
 	if not kho:
 		frappe.throw("Chưa chọn kho xuất.")
@@ -399,9 +397,11 @@ def luu_xuat_huy(kho=None, ly_do=None, ghi_chu=None, dong=None, anh=None):
 			},
 		)
 	doc.flags.ignore_permissions = True
+	doc.flags.vgb_ghi_ngay = 1  # tin_kho: không nhắc "chờ ghi sổ" cho phiếu ghi luôn
 	doc.insert(ignore_permissions=True)
+	doc.submit()
 	frappe.db.commit()
-	return {"ok": 1, "name": doc.name, "trang_thai": "Chờ ghi sổ"}
+	return {"ok": 1, "name": doc.name, "trang_thai": "Đã ghi sổ"}
 
 
 @frappe.whitelist()
@@ -633,7 +633,7 @@ def yeu_cau_cho_chuyen(kho_xuat=None):
 
 	ds = sorted(phieu_xin.gom_phieu(phieu_xin.dong_con(kho_xuat=kho_xuat or None)).values(), key=lambda p: (p["lap"], p["name"]), reverse=True)
 	return [{"name": p["name"], "transaction_date": p["lap"], "schedule_date": p["can_ngay"], "set_warehouse": p["kho_nhan"],
-		"so_mon": p["so_mon"], "mot_phan": p["mot_phan"], "nguoi": frappe.utils.get_fullname(p["nguoi"]) or ""} for p in ds]
+		"so_mon": p["so_mon"], "mot_phan": p["mot_phan"], "may": cint(p["may"]), "nguoi": frappe.utils.get_fullname(p["nguoi"]) or ""} for p in ds]
 
 
 @frappe.whitelist()
@@ -645,12 +645,29 @@ def dong_cua_yeu_cau(name=None):
 
 	# v655: dòng hiện TỒN THẬT của kho xuất, để kho tổng giao nguyên chai, nguyên bao biết kho còn bao nhiêu.
 	# v1172: mọi số theo đơn vị KHO, cùng đơn vị với tồn và với ô người giao gõ.
-	dong = phieu_xin.dong_con(phieu=name)
-	kho, ma = doc.set_from_warehouse, sorted({d["ma"] for d in dong})
+	return {
+		"name": doc.name,
+		"kho_xuat": doc.set_from_warehouse,
+		"kho_nhan": doc.set_warehouse,
+		"dong": dong_soan(phieu_xin.dong_con(phieu=name), doc.set_from_warehouse, may=cint(doc.get("vgb_may_soan"))),
+	}
+
+
+def dong_soan(dong, kho, may=0):
+	"""Số điền sẵn cho người soạn hàng, gộp theo món. MỘT nguồn cho màn soạn theo phiếu xin và phần
+	máy điền sẵn ở màn Lập phiếu điều chuyển (chuyen_nhanh.mon_may_tinh).
+
+	dong: các dòng của phieu_xin.dong_con; may: phiếu do máy tính cho bếp. Kho tổng giao phiếu máy thì
+	`sl_dien` là số nguyên chai, nguyên bao (anh Việt 28/12/2026: đừng làm cho kho tổng bị lẻ)."""
+	from vagabond import kho_san_xuat as ksx
+	from vagabond import phieu_xin, tu_chuyen_nvl
+
+	phieu, ma = {d["phieu"] for d in dong}, sorted({d["ma"] for d in dong})
 	ton = {b.item_code: flt(b.actual_qty) for b in frappe.get_all("Bin", filters={"item_code": ["in", ma or [""]],
 		"warehouse": kho or ""}, fields=["item_code", "actual_qty"], limit_page_length=0)} if kho else {}
-	khac = [d for d in phieu_xin.dong_con(kho_xuat=kho, cac_ma=ma) if d["phieu"] != name] if kho and ma else []
+	khac = [d for d in phieu_xin.dong_con(kho_xuat=kho, cac_ma=ma) if d["phieu"] not in phieu] if kho and ma else []
 	nham = phieu_xin.moc_thuong([d["ma"] for d in dong if flt(d["he_so"]) > 1])
+	goi = tu_chuyen_nvl._quy_cach_cua(set(ma)) if may and ma and kho == ksx.KHO_GOC else {}
 	ra = []
 	for m in ma:
 		cua = [d for d in dong if d["ma"] == m]
@@ -659,14 +676,12 @@ def dong_cua_yeu_cau(name=None):
 			"cho_khac": len({d["phieu"] for d in cho}), "nghi": int(any(phieu_xin.nghi_nham(d["xin"], d["he_so"], nham.get(m)) for d in cua))}
 		if cho and kho and con + sum(d["con"] for d in cho) > ton.get(m, 0.0):
 			# Tồn không đủ cho mọi nơi: gợi ý phần của phiếu này, nơi cần sớm lấy trước.
-			o["nen_giao"] = phieu_xin.chia_theo_ngay(ton.get(m, 0.0), cua + cho).get(name, 0.0)
+			chia = phieu_xin.chia_theo_ngay(ton.get(m, 0.0), cua + cho)
+			o["nen_giao"] = round(sum(chia.get(p, 0.0) for p in phieu), 6)
+		if goi.get(m):
+			o["sl_dien"] = tu_chuyen_nvl.so_nguyen_goi(o.get("nen_giao", con), ton.get(m, 0.0), goi[m])
 		ra.append(o)
-	return {
-		"name": doc.name,
-		"kho_xuat": doc.set_from_warehouse,
-		"kho_nhan": doc.set_warehouse,
-		"dong": ra,
-	}
+	return ra
 
 
 @frappe.whitelist()

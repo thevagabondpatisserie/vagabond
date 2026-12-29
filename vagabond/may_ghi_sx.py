@@ -505,12 +505,23 @@ def _cac_lan_dem(cac_ma, cac_kho, tu):
 	return ra
 
 
-def _kho_tieu_hao(ma_banh, cac_ma, nguon, dich):
-	"""{mã: kho phiếu hoàn tất thật sẽ trừ}: nguyên liệu ở kho bếp, bao bì và bánh trong hộp ở kho nhận bánh."""
+def _kho_tieu_hao(ma_banh, vat_tu, nguon, dich, luc=None):
+	"""{mã: kho phiếu hoàn tất ghi lúc `luc` sẽ trừ}: nguyên liệu ở kho bếp, bánh trong hộp ở kho nhận
+	bánh, bao bì theo tồn hai kho đó (bao_bi_sx.chon_kho_bao_bi, v1183). vat_tu: [{"ma", "can"}]."""
 	from vagabond.bao_bi_sx import _dat_kho_lenh
-	dong = [frappe._dict(item_code=m, source_warehouse=nguon) for m in cac_ma]
-	_dat_kho_lenh(frappe._dict(skip_transfer=1, fg_warehouse=dich, production_item=ma_banh, required_items=dong), False)
+	dong = [frappe._dict(item_code=m["ma"], required_qty=m["can"], source_warehouse=nguon) for m in vat_tu]
+	_dat_kho_lenh(frappe._dict(skip_transfer=1, source_warehouse=nguon, fg_warehouse=dich, production_item=ma_banh,
+		required_items=dong), luc)
 	return {d.item_code: d.source_warehouse for d in dong}
+
+
+def _kho_dem_lien_quan(ma_banh, cac_ma, nguon, dich):
+	"""{mã: các kho mà lần đếm có thể đổi phiếu này}. Bao bì xét cả hai kho vì kho trừ tuỳ tồn lúc ghi;
+	`_xet_dem` mới quyết lần đếm nào đúng kho thật sự trừ."""
+	from vagabond.bao_bi_sx import _bo_loc_bao_bi, kho_bao_bi
+	kho = _kho_tieu_hao(ma_banh, [{"ma": m, "can": 0} for m in cac_ma], nguon, dich)
+	la_bb = _bo_loc_bao_bi(cac_ma) if kho_bao_bi(dich) else (lambda m: False)
+	return {m: {nguon, dich} if la_bb(m) else {k} for m, k in kho.items()}
 
 
 def _dinh_muc(ma_banh, bom, sl, nguon, dich, cong_ty, luc, giu=None, cap=1):
@@ -521,7 +532,7 @@ def _dinh_muc(ma_banh, bom, sl, nguon, dich, cong_ty, luc, giu=None, cap=1):
 	from vagabond.kho_san_xuat import mon_tu_lam
 	from vagabond.lo_hang import _ton_khong_lo
 	vat_tu = [{"ma": m, "can": flt(d.qty)} for m, d in get_bom_items_as_dict(bom, cong_ty, qty=sl, fetch_exploded=1).items()]
-	kho = _kho_tieu_hao(ma_banh, [m["ma"] for m in vat_tu], nguon, dich)
+	kho = _kho_tieu_hao(ma_banh, vat_tu, nguon, dich, luc)
 	ra = {(m["ma"], kho[m["ma"]]): m["can"] for m in vat_tu}
 	if cap > CAP_TOI_DA:
 		return ra
@@ -674,10 +685,10 @@ def _lam_mot_banh(ma, kho, so, ngay, commit, phan=None):
 		# Bánh bán hôm nay có thể làm từ hôm trước; không lùi quá ngày bật máy.
 		return max(bat, _luc(luc.date() - timedelta(days=1), "00:00:00"))
 	# Chỉ lần đếm đúng kho tiêu hao mới liên quan: điểm bán đếm hụt bột không nói gì về kho bếp.
-	cho_dung = _kho_tieu_hao(ma, _ma_trong_cay(bom), nguon, kho)
+	cho_dung = _kho_dem_lien_quan(ma, _ma_trong_cay(bom), nguon, kho)
 	dem = {}
 	for luc, dong in _cac_lan_dem(set(cho_dung), (nguon, kho), tu_cua(phan[0][0][0])).items():
-		dong = {k: v for k, v in dong.items() if cho_dung[k[0]] == k[1]}
+		dong = {k: v for k, v in dong.items() if k[1] in cho_dung[k[0]]}
 		if dong:
 			dem[luc] = dong
 	dat, ly_do, da_lam = 0, [], {}

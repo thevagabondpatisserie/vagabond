@@ -1,4 +1,4 @@
-"""v1195: phiếu trả trước nhà cung cấp tự ghi sổ và tự có thư báo, trên ERPNext thật.
+"""v1198: phiếu trả trước nhà cung cấp tự ghi sổ và tự có thư báo, trên ERPNext thật.
 
 Cổng kế toán H10.5. Đường ghi sổ mới: anh Việt chọn 29/12/2026 trên thẻ quyết định. Thao tác duyệt là
 chữ ký giám đốc trên đúng số tiền và nơi nhận; bằng chứng là uỷ nhiệm chi cùng MỘT dòng sao kê mang mã
@@ -40,8 +40,8 @@ def _hop_thu():
 
 
 def _co_email(ncc):
-	c = frappe.get_doc({"doctype": "Contact", "first_name": "KT1195", "links": [{"link_doctype": "Supplier", "link_name": ncc}],
-		"email_ids": [{"email_id": "chinh1195@ncc.example.com", "is_primary": 1}, {"email_id": "phu1195@ncc.example.com"}]})
+	c = frappe.get_doc({"doctype": "Contact", "first_name": "KT1198", "links": [{"link_doctype": "Supplier", "link_name": ncc}],
+		"email_ids": [{"email_id": "chinh1198@ncc.example.com", "is_primary": 1}, {"email_id": "phu1198@ncc.example.com"}]})
 	c.insert(ignore_permissions=True)
 	_DA_TAO.append(("Contact", c.name))
 
@@ -56,7 +56,7 @@ def _chua_ghi(ten, buoc=dc.TT_DA_DUYET_CHI):
 	la("không bút toán, giữ bước", (_so_cai(ten), _o(ten, "docstatus", "workflow_state")), ([], (0, buoc)))
 
 
-@ca("v1195 giám đốc duyệt khi đã có uỷ nhiệm chi và sao kê: máy ghi sổ đúng Nợ/Có một lần, nối sao kê, thư báo tới nhà cung cấp và bản sao kế toán, bấm lại không ghi hay gửi thêm")
+@ca("v1198 giám đốc duyệt khi đã có uỷ nhiệm chi và sao kê: máy ghi sổ đúng Nợ/Có một lần, nối sao kê, thư báo tới nhà cung cấp và bản sao kế toán, bấm lại không ghi hay gửi thêm")
 def _tron():
 	truoc = _dem_that()
 	with _workflow(), _hop_thu():
@@ -80,7 +80,7 @@ def _tron():
 		la("hai thư", sorted(thu), sorted(thu_ncc.ma_thu(pe.name, x) for x in ("ncc", "ke-toan")))
 		toi = lambda m: {x[1] for x in getaddresses(m.get_all("To", []) + m.get_all("Cc", []))}
 		m = thu[thu_ncc.ma_thu(pe.name, "ncc")]
-		la("đủ địa chỉ nhà cung cấp", toi(m), {"chinh1195@ncc.example.com", "phu1195@ncc.example.com"})
+		la("đủ địa chỉ nhà cung cấp", toi(m), {"chinh1198@ncc.example.com", "phu1198@ncc.example.com"})
 		la("bản sao riêng", toi(thu[thu_ncc.ma_thu(pe.name, "ke-toan")]), {hs.EMAIL_KE_TOAN})
 		dung("kèm uỷ nhiệm chi", [p.get_filename() for p in m.walk() if p.get_filename()][0].startswith("UNC-"))
 		than = "".join(p.get_payload(decode=True).decode("utf-8") for p in m.walk() if p.get_content_type() == "text/html")
@@ -88,7 +88,7 @@ def _tron():
 		dung("không nói thanh toán hoá đơn hay đối chiếu công nợ", "hoá đơn dưới đây" not in than and "đối chiếu công nợ" not in than)
 
 		h = hs.chi_tiet(pe.name)["ho_so"]
-		la("màn: đã gửi, đủ bằng chứng", (h["email_da_gui"], len(h["thu_bang_chung"]), h["email_gui_toi"]), (1, 2, "chinh1195@ncc.example.com"))
+		la("màn: đã gửi, đủ bằng chứng", (h["email_da_gui"], len(h["thu_bang_chung"]), h["email_gui_toi"]), (1, 2, "chinh1198@ncc.example.com"))
 		dung("chuỗi duyệt đủ bốn bước, có ngày", all(b["xong"] and b["luc"] for b in h["chuoi"]))
 		la("không còn việc gửi lại thư", tin_ho_so_tt.con_thu_chua_gui(pe.name), False)
 		dung("tin nhờ kế toán chuyển tiền bị bỏ", not dc.con_cho_chuyen_tien(pe.name))
@@ -104,7 +104,7 @@ def _tron():
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 
 
-@ca("v1195 giám đốc duyệt trước, kế toán đính uỷ nhiệm chi sau: lúc đính đủ thì máy ghi sổ đúng Nợ/Có")
+@ca("v1198 giám đốc duyệt trước, kế toán đính uỷ nhiệm chi sau: lúc đính đủ thì máy ghi sổ đúng Nợ/Có")
 def _dinh_sau():
 	truoc = _dem_that()
 	with _workflow():
@@ -123,7 +123,7 @@ def _dinh_sau():
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 
 
-@ca("v1195 cổng chặn: thiếu uỷ nhiệm chi, sao kê lệch tiền, hai dòng, khác tài khoản, người duyệt không có vai kế toán thì KHÔNG ghi sổ, chữ ký còn, không có thư")
+@ca("v1198 cổng chặn: thiếu uỷ nhiệm chi, sao kê lệch tiền, hai dòng, khác tài khoản, người duyệt không có vai kế toán thì KHÔNG ghi sổ, chữ ký còn, không có thư")
 def _chan():
 	truoc = _dem_that()
 	with _workflow(), _hop_thu():
@@ -157,7 +157,7 @@ def _chan():
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 
 
-@ca("v1195 ghi sổ xong mà không nối được sao kê: lùi cả bút toán, đơn mua không bị tính đã trả, chữ ký giám đốc còn")
+@ca("v1198 ghi sổ xong mà không nối được sao kê: lùi cả bút toán, đơn mua không bị tính đã trả, chữ ký giám đốc còn")
 def _lui():
 	truoc = _dem_that()
 	with _workflow():
@@ -176,7 +176,7 @@ def _lui():
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 
 
-@ca("v1195 dòng MB trừ gộp cả lô: máy không tự ghi khi giám đốc duyệt; kế toán bấm Ghi nhận ở lô thì ghi đúng và có thư báo")
+@ca("v1198 dòng MB trừ gộp cả lô: máy không tự ghi khi giám đốc duyệt; kế toán bấm Ghi nhận ở lô thì ghi đúng và có thư báo")
 def _lo_gop():
 	truoc = _dem_that()
 	with _workflow(), _hop_thu():
@@ -203,7 +203,7 @@ def _lo_gop():
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 
 
-@ca("v1195 thư của phiếu trả trước: xem trước và gửi thử được khi chưa trả, không tính là đã gửi")
+@ca("v1198 thư của phiếu trả trước: xem trước và gửi thử được khi chưa trả, không tính là đã gửi")
 def _gui_thu():
 	truoc = _dem_that()
 	with _workflow(), _hop_thu():

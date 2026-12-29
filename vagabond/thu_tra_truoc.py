@@ -1,4 +1,4 @@
-"""Thư báo nhà cung cấp cho phiếu trả trước (v1195, anh Việt chọn 29/12/2026).
+"""Thư báo nhà cung cấp cho phiếu trả trước (v1198, anh Việt chọn 29/12/2026).
 
 Trước bản này chỉ hồ sơ công nợ có thư báo, khoản trả trước thì Thu mua phải tự
 chia sẻ uỷ nhiệm chi. Nay phiếu trả trước đi ĐÚNG cửa của hồ sơ

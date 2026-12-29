@@ -725,7 +725,7 @@ Từ khoá: tin Zalo buổi tối, tin 23 giờ, báo cáo cuối ngày, sản l
 |---|---|---|
 | Quản trị hệ thống chọn nhóm nhận | Cài đặt lõi và API (/cai-dat-loi-va-api) | [[Chọn tin nhận]] |
 
-Tin theo giờ buổi tối và tin nhắc lặp theo nhịp. Tên đúng như trong hộp Chọn tin nhận.
+Tên đúng như trong hộp Chọn tin nhận.
 
 **Lịch**
 | Giờ | Tin | Bộ phận |
@@ -737,6 +737,8 @@ Tin theo giờ buổi tối và tin nhắc lặp theo nhịp. Tên đúng như t
 | 23:00 | Tồn bánh cuối ngày từng chi nhánh, kèm ảnh bảng (23:00) | Kho |
 | 23:50 | Bản tin tối cho giám đốc (23:50) | Ban giám đốc |
 | 23:55 | Đơn chưa ghi sổ còn sót lúc 23:55 | Kế toán |
+| 23:55 | Đơn tặng chưa khai xong hoặc bị từ chối | Người lập |
+| 23:55 | Đơn tặng chờ Giám đốc duyệt | Ban giám đốc |
 | 23:55 | Đã ghi sổ mà chưa xuất hoá đơn điện tử | Kế toán |
 | 02:00 | Đơn có hoá đơn trùng (doanh thu tính đôi) | Kế toán |
 | Mỗi 15 phút | Đặt bàn còn 3 giờ mà chưa xác nhận | Bán hàng, cửa hàng |
@@ -745,9 +747,8 @@ Tin theo giờ buổi tối và tin nhắc lặp theo nhịp. Tên đúng như t
 | Mỗi giờ | Hồ sơ quá 3 ngày chưa ai gọi | Ban giám đốc |
 
 **Lưu ý**
-- Báo cáo cuối ngày có doanh thu, giảm giá, sửa huỷ và mục Cần để ý; số giống màn Báo cáo.
+- Tin không nhóm nào tích thì vào chuông trong app.
 - Tin còn lại gửi ngay khi việc xảy ra, trừ tin gộp theo giờ.
-- Ngưỡng của mục Cần để ý: việc này do giám đốc quyết.
 
 ## Tin Zalo gộp theo giờ và nhật ký cuối ngày
 Từ khoá: tin gộp, gom tin Zalo, nhật ký kho, nhật ký cuối ngày, tin 22 giờ, bậc nhắc, lên giám đốc
@@ -1431,6 +1432,38 @@ Một màn gom việc mỗi sáng: việc đang chờ chính giám đốc quyế
 - Tài khoản không có quyền xem một màn thì dòng đó không hiện, không phải là không có việc.
 - Phần Sức khoẻ hệ thống: xem mục Sức khoẻ hệ thống trên Hôm nay của giám đốc.
 - Gợi ý việc nên giao và lời nói trong họp sẽ có ở bản sau.
+
+## Tin Zalo của giám đốc: đọc, soạn sẵn, bấm mới gửi
+Từ khoá: zalo giám đốc, tin zalo chờ trả lời, soạn sẵn câu trả lời, nối zalo pancake, trả lời zalo thay giám đốc
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, chủ số Zalo | Hôm nay của giám đốc (/hom-nay-giam-doc), phần Tin Zalo chờ trả lời | [[Nối Zalo]], [[Gửi]], [[Không trả lời]] |
+
+Hệ thống đọc Zalo của giám đốc qua Pancake mỗi phút, chọn tin đang chờ giám đốc và soạn sẵn câu trả lời. Không câu nào tự gửi. Tin ở đây không vào Madeleine.
+
+**Nối lần đầu**
+1. Trên Pancake, nối Zalo, chỉ để giám đốc xem được trang đó.
+2. Ở Pancake, vào Cài đặt trang, Công cụ, tạo mã ở ô Public API access token.
+3. Mở Hôm nay của giám đốc, bấm [[Nối Zalo]], dán Mã trang (pzl_ và dãy số) và Mã truy cập trang, bấm [[Lưu và bật]].
+
+**Mỗi ngày**
+1. Tin cần quyết thì điện thoại báo, từ 7 giờ tới 22 giờ. Tin đêm báo lúc 7 giờ sáng.
+2. Bấm một dòng để đọc mấy tin cuối và câu đã soạn. Sửa nếu cần rồi bấm [[Gửi]].
+3. Không cần trả lời thì bấm [[Không trả lời]]. Trả lời thẳng trên điện thoại thì dòng đó tự hết.
+
+**Chip**
+| Chip | Nghĩa |
+|---|---|
+| Cần quyết | Xin duyệt, tiền, nhân sự, sự cố, việc gấp |
+| Chờ trả lời | Có người chờ câu trả lời, không gấp |
+| Chưa rõ đã gửi | Mất phản hồi lúc gửi. Mở Zalo kiểm lại rồi trả lời trên đó |
+
+**Lưu ý**
+- Chỉ chủ số Zalo thấy phần này.
+- Nội dung tin có gửi cho AI để soạn. Cuộc riêng tư thì bấm [[Không đọc cuộc này nữa]]. Mở lại ở [[Cài đặt]].
+- Chỉ gửi được chữ. Ảnh, tệp và nhắc tên trong nhóm thì gửi trên Zalo.
+- Tin tới trước lúc bật không hiện.
 
 ## Bốn số lãi trên Hôm nay của giám đốc
 Từ khoá: bốn số lãi, lãi theo món, lãi theo kênh, GrabFood lãi bao nhiêu, lương trên doanh thu, tiền còn đủ chi mấy tuần, món nào lãi thấp

@@ -1,4 +1,4 @@
-"""v1195: giám đốc duyệt phiếu trả trước đã đủ uỷ nhiệm chi và sao kê thì máy ghi sổ, rồi báo nhà cung cấp.
+"""v1198: giám đốc duyệt phiếu trả trước đã đủ uỷ nhiệm chi và sao kê thì máy ghi sổ, rồi báo nhà cung cấp.
 
 Anh Việt chọn 29/12/2026. Phần thuần và thứ tự gọi ở đây; sổ cái thật ở kiem_that cùng tên; màn thật ở
 hanh_vi/go_hoa_don_830.js.
@@ -16,7 +16,7 @@ from vagabond import tu_ghi_nhan_app as tg
 from vagabond.khung.kiem_thu.nen import ca, dung, la
 
 
-@ca("v1195 máy tự ghi chặt hơn kế toán bấm ở lô: dòng gộp, dòng đã dùng một phần, thiếu vai thì không ghi; không nối được sao kê thì ném lỗi để lùi")
+@ca("v1198 máy tự ghi chặt hơn kế toán bấm ở lô: dòng gộp, dòng đã dùng một phần, thiếu vai thì không ghi; không nối được sao kê thì ném lỗi để lùi")
 def _dieu_kien():
 	goi = []
 
@@ -43,7 +43,7 @@ def _dieu_kien():
 	la("kế toán bấm ở lô: dòng gộp vẫn ghi được", (chay(bc={"lo": "LC-GIA-1"}, tu_dong=False), goi), ("", [("ghi", False), "noi"]))
 
 
-@ca("v1195 thứ tự: ghi sổ, lưu, đóng lô, rồi mới gửi thư; chưa đủ điều kiện thì không lưu, không thư; câu lý do gọi đúng tên phiếu và nút")
+@ca("v1198 thứ tự: ghi sổ, lưu, đóng lô, rồi mới gửi thư; chưa đủ điều kiện thì không lưu, không thư; câu lý do gọi đúng tên phiếu và nút")
 def _thu_tu():
 	goi = []
 	with um.patch.object(fr.db, "get_value", lambda dt, t, o, **k: 0 if o == "docstatus" else "BT-GIA"), \
@@ -60,7 +60,7 @@ def _thu_tu():
 	fr.flags.pop("vgb_tu_ghi_nhan_gd", None)
 
 
-@ca("v1195 thư tự gửi không bao giờ làm hỏng lượt ghi sổ, và phiếu trả công nợ không có thư này")
+@ca("v1198 thư tự gửi không bao giờ làm hỏng lượt ghi sổ, và phiếu trả công nợ không có thư này")
 def _thu_an_toan():
 	from vagabond import tra_truoc
 	with um.patch.object(fr, "get_doc", lambda *a, **k: fr._dict(name="A")), um.patch.object(fr, "log_error", lambda *a, **k: None), \
@@ -73,7 +73,7 @@ def _thu_an_toan():
 			dung("hỏng thì trả lý do", r["gui"] == 0 and "hỏng" in r["vi_sao"])
 
 
-@ca("v1195 dấu đã gửi đọc từ vết; gửi thử không tính; tin đổi bước nói đúng ai ghi sổ")
+@ca("v1198 dấu đã gửi đọc từ vết; gửi thử không tính; tin đổi bước nói đúng ai ghi sổ")
 def _chu():
 	la("địa chỉ từ vết", th.toi_tu_vet(th.VET_DA_GUI + "a@ncc.example.com, CC b@ncc.example.com, kèm 1 tệp"), "a@ncc.example.com")
 	la("gửi thử không phải dấu", th.toi_tu_vet("Xếp hàng gửi thử thư tới a@ncc.example.com"), "")

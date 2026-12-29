@@ -393,7 +393,7 @@ def ds_ncc_chon(so_ngay=365):
 
 	for r in frappe.get_all(
 		"Purchase Invoice",
-		filters={"docstatus": 0},
+		filters={"docstatus": 0, "vgb_huy": ["!=", 1]},
 		fields=["supplier", "supplier_name", "grand_total"],
 		limit_page_length=0,
 	):
@@ -3539,7 +3539,7 @@ def gui_email_ncc(name, email=None, gui_that=1, thu_nghiem=0):
 	_kiem(VAI_LAP | VAI_FIN, "gửi thư báo nhà cung cấp")
 	from vagabond import phieu_tra_truoc_app as ptt
 	from vagabond import thu_tra_truoc
-	# v1195: phiếu trả trước đi cùng cửa thư này, khác lời thư và chỗ ghi dấu.
+	# v1198: phiếu trả trước đi cùng cửa thư này, khác lời thư và chỗ ghi dấu.
 	phieu = ptt.la_phieu(name)
 	loai_ct = "Payment Entry" if phieu else "Vagabond Ho So TT"
 	if cint(gui_that):
