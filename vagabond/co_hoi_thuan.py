@@ -270,8 +270,12 @@ def nguon_chat_doi(ch, ht):
 	return ""
 
 
-_DA_NHAN_TIEN = re.compile(r"thanh toán thành công|đã nhận được (?:thanh toán|chuyển khoản|tiền)|đã nhận (?:thanh toán|chuyển khoản|tiền)")
-_XIN_TIEN = re.compile(r"link (?:thông tin )?thanh toán|quét mã|mã qr|thanh toán cho đơn hàng|tổng đơn|tổng tiền|số tài khoản")
+_SO_TIEN = r"\d[\d.,]*\s*(?:đồng|đ|₫|vnđ|vnd|k)\b"
+# Tin tự động ghi số tiền chen giữa: "đã nhận 780.000 đ thanh toán cho đơn hàng" (tin_tu_dong_thuan, mẫu nhan_tien).
+_DA_NHAN_TIEN = re.compile(r"thanh toán thành công|đã nhận (?:được |đủ )?(?:" + _SO_TIEN + r"|(?:thanh toán|chuyển khoản|tiền)\b)")
+_BAO_HUY = re.compile(r"(?:đơn hàng|đơn)\b[^.!?\n]{0,60} đã được h(?:uỷ|ủy)\b")
+_BAO_LEN_DON = re.compile(r"xin xác nhận đơn hàng")
+_XIN_TIEN = re.compile(r"link (?:để )?thanh toán|thông tin thanh toán|phiếu đặt bánh đã điền|quét mã|mã qr|thanh toán cho đơn hàng|tổng đơn|tổng tiền|số tài khoản")
 _CHUA_CHAC = re.compile(r"(?:chưa|khi|nếu|đang chờ)[^.!?,;\n]{0,20}$")
 
 
@@ -304,16 +308,17 @@ def da_mua_xong(tin, don=()):
 	Đi theo thời gian, sự kiện SAU thắng (Codex #1232: khách mua lần hai trong cùng hội thoại vẫn là cơ hội mới):
 	  - có đơn, hoặc tiệm báo đã nhận tiền: xong;
 	  - tiệm xin tiền sau khi đã nhận tiền, hoặc khách hỏi mua tiếp: lại chưa xong. Link gửi ngay sau khi lên đơn là của đơn đó.
+	  - tiệm báo huỷ đơn mà không còn đơn nào hiệu lực: chưa xong.
 	Bỏ tin trợ lý (không xác nhận được tiền), tin gửi lỗi, và lời khách tự nói đã chuyển: phải có tiệm xác nhận."""
 	viec = [(ngay_gio(l), 0, None) for l in don or () if ngay_gio(l)]
 	cuoi = datetime.datetime.min
 	for t in tin or ():
 		cuoi = ngay_gio(t.get("luc")) or cuoi
 		viec.append((cuoi, 1, t))
-	xong, len_don = False, None
+	xong, len_don, co_don = False, None, False
 	for luc, _loai, t in sorted(viec, key=lambda v: v[:2]):
 		if t is None:
-			xong, len_don = True, luc
+			xong, len_don, co_don = True, luc, True
 			continue
 		chu = unicodedata.normalize("NFC", str(t.get("noi_dung") or "")).lower()
 		if (t.get("chieu") or "") == "Vào":
@@ -322,7 +327,11 @@ def da_mua_xong(tin, don=()):
 			continue
 		if (t.get("chieu") or "") != "Ra" or (t.get("nguon") or "") == "Trợ lý" or (t.get("trang_thai") or "") in ("Chờ duyệt", "Lỗi", "Đã bỏ"):
 			continue
-		if _bao_da_nhan_tien(chu):
+		if _BAO_HUY.search(chu):
+			xong = xong and co_don  # tiền đã nhận là của đơn vừa huỷ; còn đơn khác hiệu lực thì vẫn là đã mua
+		elif _BAO_LEN_DON.search(chu):
+			pass  # tin gửi lại khi sửa đơn: đã có đơn trong `don` nói thay
+		elif _bao_da_nhan_tien(chu):
 			xong, len_don = True, None
 		elif _XIN_TIEN.search(chu) and not (len_don and luc - len_don <= datetime.timedelta(hours=GIO_GUI_LINK)):
 			xong = False

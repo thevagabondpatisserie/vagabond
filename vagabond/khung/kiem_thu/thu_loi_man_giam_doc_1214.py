@@ -59,6 +59,20 @@ def _lan_hai():
 	la("lần hai cũng lên đơn", T.da_mua_xong([t(1, nhan), t(20, "Mình muốn đặt thêm một bánh", "Vào"), t(21.1, link)], don + [BG + datetime.timedelta(hours=21)]), True)
 	la("hỏi mua trước khi lên đơn không tính là lần sau", T.da_mua_xong([t(-1, "Cho mình đặt bánh", "Vào")], don), True)
 	la("không đơn, không tin", T.da_mua_xong([], []), False)
+	# Chính các mẫu máy đang gửi (Codex #1232: tin nhan_tien có số tiền chen giữa bị hiểu là đang xin tiền).
+	from vagabond import tin_tu_dong_thuan as TD
+
+	def mau(ma):
+		chu = TD.mau(ma)[7]
+		for o, v in TD.MAU_THU.items():
+			chu = chu.replace(o, v)
+		return chu.replace("[anh/chị]", "Quý khách")
+
+	la("chỉ có tin báo đã nhận tiền", T.da_mua_xong([t(3, mau("nhan_tien"))]), True)
+	for ma in TD.MA:
+		la("đơn còn hiệu lực, 3 giờ sau có tin mẫu " + ma, T.da_mua_xong([t(3, mau(ma))], don), ma not in ("qr", "the", "form"))
+	la("đã trả rồi huỷ, không còn đơn", T.da_mua_xong([t(1, nhan), t(3, mau("huy_don"))]), False)
+	la("huỷ đơn cũ, còn đơn mới", T.da_mua_xong([t(-1, nhan), t(3, mau("huy_don"))], don), True)
 	# Rà QA-1120 trên #1232: hỏi giờ giao và kể lại đơn cũ thì vẫn là đã mua; "đặt lại" là lần mua mới.
 	for cau in ("Còn bao nhiêu phút nữa bánh tới?", "Bao nhiêu lâu nữa giao ạ", "Chờ thêm 10 phút nhé", "Hôm qua mình đặt 2 hộp sao chưa thấy",
 			"Mình đã đặt bánh lúc sáng", "Cho mình đặt lại giờ giao", "Mình muốn đặt lại lịch giao", "Cho mình lấy lại hoá đơn"):
