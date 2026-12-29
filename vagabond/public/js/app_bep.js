@@ -35781,7 +35781,7 @@ async function kmSheetCtkm(ma) {
     box.querySelector('.x').onclick = function () { ov.remove(); };
     bat('[data-kmc]', function (o) { kmSua.cach_thuc = o.getAttribute('data-kmc'); if (!kmLaTang(kmSua)) kmSua.tu_them = 0; });
     bat('[data-kmqr]', function (o) { kmSua.qr_che_do = o.getAttribute('data-kmqr'); });
-    kmTaiSoQr();
+    kmTaiSoQr(box);
     bat('[data-kmtt]', function () {
       kmSua.tu_them = kmSua.tu_them ? 0 : 1;
       if (kmSua.tu_them) { kmSua.cach_ma = 'Khong can ma'; kmSua.can_otp = 0; kmSua.vi_phat = 0; }
@@ -35985,8 +35985,9 @@ function kmQrSoSanh(s) {
   if (!s.du) return '<div style="padding-top:6px">Đang gom số khách quay lại: ' + money(s.n_qua) + ' khách có quà, ' + money(s.n_doi_chung) + ' khách đối chứng. Mỗi nhóm đủ 30 khách thì có kết luận.</div>';
   return '<div style="padding-top:6px">Quay lại trong 30 ngày: khách có quà ' + String(s.tl_qua).replace('.', ',') + '%, đối chứng ' + String(s.tl_doi_chung).replace('.', ',') + '%. Lãi tăng thêm sau khi trừ giá vốn quà: <b>' + money(s.lai_them) + ' đ</b>.</div>';
 }
-async function kmTaiSoQr() {
-  var o = document.getElementById('kmQrSo');
+/* goc là tờ phiếu: lúc mở lần đầu tờ phiếu chưa nằm trong trang nên không tìm theo document. */
+async function kmTaiSoQr(goc) {
+  var o = goc.querySelector('#kmQrSo');
   if (!o) return;
   var dong = function (a, b) { return '<div style="display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #eef0f3"><span>' + a + '</span><b style="color:#101828;text-align:right">' + b + '</b></div>'; };
   try {
