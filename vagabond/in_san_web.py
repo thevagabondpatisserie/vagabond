@@ -102,7 +102,7 @@ SI_BIEU_TUONG = {
 	"khac": (("circle", {"cx": "6", "cy": "12", "r": "1.2"}), ("circle", {"cx": "12", "cy": "12", "r": "1.2"}), ("circle", {"cx": "18", "cy": "12", "r": "1.2"})),
 }
 SI_LY_DO = (("bsi_ly_do_1", "Bánh chất lượng với tiêu chuẩn khắt khe"), ("bsi_ly_do_2", "Nguyên liệu tuyển lựa từ các vùng tốt nhất trên thế giới"),
-	("bsi_ly_do_3", "Quảng cáo kéo khách cùng The Vagabond trên mọi nền tảng"), ("bsi_ly_do_4", "Thời gian giao bánh linh hoạt"))
+	("bsi_ly_do_3", "Quảng cáo kéo khách cùng The Vagabond trên mọi nền tảng"), ("bsi1188_ly_do_4", "Xuất hoá đơn đúng mặt hàng, đầy đủ giấy phép khi được yêu cầu thanh tra"))
 SI_ZALO_ANH = "/assets/vagabond/web_order/logo-kenh/zalo.png"
 # v769 (#704): si/kho-si.js NHU_CAU, si/app.js ANH_SI, BUOC_SI (ca thu_banh_si_thu_769 so hai bên).
 SI_NHU_CAU = (("thu_banh", "bsi769_nc_thu", "Thử bánh"), ("bang_gia", "bsi769_nc_gia", "Nhận bảng giá"))
@@ -1375,12 +1375,12 @@ def seo_mua_banh(ten, ten_mua, gia, mo_ta, mau=None):
 
 
 # ---------------------------------------------------------------- Bánh sỉ
-def html_banh_si(nd=None):
+def html_banh_si(nd=None, bay=None, ch=None):
 	"""THUẦN: trang Bánh sỉ (/banh-si), màn công khai (si/app.js veNgoai). v769 (#704): đầu trang có
 	logo và nút Đăng nhập đặt sỉ; phần mở đầu croissant Échiré (chữ, ảnh Marketing đã tải, ba bước,
 	nút Đăng ký thử bánh và Nhận bảng giá); thẻ có nút gạt "Đã có tài khoản" / "Quán mới đăng ký"
 	đang mở thẻ đăng ký (nhu cầu Thử bánh), bốn lý do, nút Zalo. Không có giá. Chữ và ảnh lấy từ
-	nhãn của Biên tập web."""
+	nhãn của Biên tập web. v1188: chân trang là chân trang của trang đặt bánh (chan_trang)."""
 	t = _chu(nd)
 	zalo = _zalo(nd)
 	phu = t("bsi_khong_bat_buoc", "Không bắt buộc")
@@ -1442,8 +1442,8 @@ def html_banh_si(nd=None):
 			"".join("<li><b>0%d</b><span>%s</span></li>" % (i + 1, e(t(k, md))) for i, (k, md) in enumerate(SI_LY_DO))),
 		'<div class="si-hoi"><span>%s</span><a class="si-zalo" href="%s" target="_blank" rel="noopener noreferrer"><img src="%s" alt="" width="30" height="30"><span>%s</span></a></div></main>' % (
 			e(t("bsi_hoi_them", "Cần hỏi thêm?")), e(zalo), SI_ZALO_ANH, e(t("nut_zalo", "Zalo"))),
-		'<footer class="wrap si-chan"><a href="/banh">%s</a> · <a href="%s" target="_blank" rel="noopener">%s</a></footer></div>' % (e(t("bsi_ve_banh", "Về trang đặt bánh")), e(zalo), e(t("nut_zalo", "Zalo")))]
-	return "".join(ra) + the_moi(_moi_nd(nd, t, (), None, {"si": 1}))
+		chan_trang(nd, t, bay or datetime.datetime.now(), cau_hinh=ch, si=True), "</div>"]
+	return "".join(ra) + the_moi(_moi_nd(nd, t, (), None, {"si": 1, "thong_tin": (nd or {}).get("thong_tin") or {}, "chinh_sach": (ch or {}).get("chinh_sach") or []}))
 
 
 # ---------------------------------------------------------------- chọn màn theo đường dẫn
@@ -1499,9 +1499,9 @@ def cua_hang_hien(nd):
 	return [c for c in (ds if isinstance(ds, list) else []) if c and c.get("hien") and c.get("dia_chi")]
 
 
-def chan_trang(nd, t, bay, co_mua=False, cau_hinh=None):
+def chan_trang(nd, t, bay, co_mua=False, cau_hinh=None, si=False):
 	"""chan-trang.js ChanTrang lúc Vue vừa dựng: lời mời, thương hiệu và mạng xã hội, cửa hàng (địa
-	chỉ, giờ mở cửa, chỉ đường), liên hệ, các mục mua bánh, cam kết, pháp nhân."""
+	chỉ, giờ mở cửa, chỉ đường), liên hệ, các mục mua bánh, cam kết, pháp nhân. si: trang Bánh sỉ, bỏ các câu chỉ đúng cho đơn lẻ."""
 	lh = (nd or {}).get("lien_he") or {}
 	mxh = mang_xa_hoi(lh)
 	email = str(lh.get("email") or "").strip()
@@ -1530,15 +1530,19 @@ def chan_trang(nd, t, bay, co_mua=False, cau_hinh=None):
 		mien_phi, km = float(cfg.get("mien_phi_tu") or 0), float(cfg.get("mien_phi_km") or 0)
 	except (TypeError, ValueError):
 		mien_phi, km = 0, 0
-	if mien_phi > 0:
+	if si:
+		cam_ket = [(t("ct630_gtgt", "Giá đã gồm thuế GTGT"), "")]
+	elif mien_phi > 0:
 		cam_ket = [(t("ct630_gtgt", "Giá đã gồm thuế GTGT"), ""), ((t("ct675_mien_phi_km", "Miễn phí giao cho đơn từ {tien} trong bán kính {km} km", {"tien": tien_vn(mien_phi), "km": "%g" % km})
 			if km > 0 else t("ct630_mien_phi", "Miễn phí giao cho đơn từ {tien}", {"tien": tien_vn(mien_phi)})), "fNotePhi")]
 	else:
 		cam_ket = [(t("dat_banh_8b550092a", "Giá đã gồm thuế GTGT, chưa gồm phí vận chuyển"), "fNotePhi")]
 	hop = cfg.get("mien_phi_hop")
-	if hop:
+	if hop and not si:
 		cam_ket.append((cau_hop(hop, t), "fMpHop"))
-	cam_ket += [(t("ct630_hoa_don", "Xuất hoá đơn điện tử theo yêu cầu"), ""), (t("dat_banh_4c203e5ec", "Giá và tồn kho thay đổi theo mùa và nguyên liệu nhập khẩu"), "")]
+	cam_ket.append((t("ct630_hoa_don", "Xuất hoá đơn điện tử theo yêu cầu"), ""))
+	if not si:
+		cam_ket.append((t("dat_banh_4c203e5ec", "Giá và tồn kho thay đổi theo mùa và nguyên liệu nhập khẩu"), ""))
 	cs = [c for c in (cfg.get("chinh_sach") if isinstance(cfg.get("chinh_sach"), list) else []) if c and re.match(r"^/[a-z-]+$", str(c.get("duong") or ""))]
 	ten_cs = t("dat_banh_e9ba7dd58", "Chính sách")
 	ten_mua = t("ct630_mua_banh", "Mua bánh")
@@ -1592,7 +1596,7 @@ def html_trang(duong, nguon, bay=None, duong_mon=None):
 	"""THUẦN: HTML in sẵn của một đường dẫn, hoặc rỗng nếu màn đó không in sẵn. nguon là ba hàm
 	đọc dữ liệu {"ton", "mua", "nd"} (đúng các hàm trang đang gọi); duong_mon(khoa) trả link
 	trang /mon của một bánh theo mùa. v728: mọi màn của trang đặt bánh có thêm khối cuối trang và
-	chân trang (trang Bánh sỉ có chân trang riêng, không thêm)."""
+	chân trang (trang Bánh sỉ tự in chân trang trong html_banh_si, không có khối cuối trang)."""
 	d = chuan_duong(duong)
 	bay = bay or datetime.datetime.now()
 	nho, goc = {}, nguon
@@ -1604,7 +1608,7 @@ def html_trang(duong, nguon, bay=None, duong_mon=None):
 			return nho[k]
 		return doc
 	nguon = {k: mot_lan(k) for k in goc}
-	ra = _html_man(d, nguon, bay, duong_mon)
+	ra = _html_man(d, nguon, bay, duong_mon) if d != "/banh-si" else html_banh_si(nguon["nd"](), bay, _ch(nguon))
 	if not ra or d == "/banh-si":
 		return ra
 	# Chân trang có mục Đặt bánh của mùa khi đang có mùa (đúng trạng thái của trang sau khi nạp xong).
@@ -1612,11 +1616,15 @@ def html_trang(duong, nguon, bay=None, duong_mon=None):
 		co_mua = bool((nguon["mua"]() or {}).get("co")) if "mua" in nguon else False
 	except Exception:
 		co_mua = False
+	return them_cuoi_trang(ra, nguon["nd"](), bay, co_mua, _ch(nguon))
+
+
+def _ch(nguon):
+	"""Cấu hình của chân trang; đọc hỏng thì chân trang vẫn in, thiếu phần đó."""
 	try:
-		ch = nguon["ch"]() if "ch" in nguon else None
+		return nguon["ch"]() if "ch" in nguon else None
 	except Exception:
-		ch = None
-	return them_cuoi_trang(ra, nguon["nd"](), bay, co_mua, ch)
+		return None
 
 
 def _html_man(d, nguon, bay, duong_mon):
@@ -1637,8 +1645,6 @@ def _html_man(d, nguon, bay, duong_mon):
 		if muc == "banh":
 			return html_banh_chi_tiet(nguon["ton"](), nguon["nd"](), khoa, bay)
 		return html_muc_chi_tiet(muc.replace("-", "_"), nguon["nd"](), khoa, bay)
-	if d == "/banh-si":
-		return html_banh_si(nguon["nd"]())
 	return ""
 
 

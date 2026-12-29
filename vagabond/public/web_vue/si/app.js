@@ -8,13 +8,14 @@ import {createApp, h} from '../lib/vue.esm-browser.prod.js';
 import {t, napNoiDung, zaloTiem, docMoi, apMoi, anhWeb} from '../kho/chu.js';
 import {LOGO} from '../banh/anh.js';
 import {BieuTuong} from '../banh/bieu-tuong.js';
-import {AnhMon} from '../banh/thanh-phan.js';
+import {AnhMon, RailCuon} from '../banh/thanh-phan.js';
+import {OPhuong} from '../banh/o-phuong.js';
+import {ChanTrang} from '../banh/chan-trang.js';
 import {SI, LOAI_HINH, LUONG, NHU_CAU, khoiDong as khoiDongKho, dsNgay, dm, thu, tienVN, tamTinh, chonNgay, datSl, cong,
-  datLai, guiDon, moQrNo, moQrDon, donChoChuyen, donChoDongY, dongYLich, guiDangKy, guiMa, xacThuc, thoat, sangMan, giaSl, mucKhac} from './kho-si.js';
+  datLai, guiDon, moQrNo, moQrDon, donChoChuyen, donChoDongY, dongYLich, guiDangKy, guiMa, xacThuc, thoat, sangMan, giaSl, mucKhac, PHUONG} from './kho-si.js';
 
 const anToan = u => typeof u === 'string' && !/[\s\\]/.test(u) && !u.startsWith('/private/') && ((u[0] === '/' && u[1] !== '/') || /^https:\/\/[^/@]+(?:\/|$)/.test(u));
 const nut = (lop, chu, bam, them) => h('button', Object.assign({class: lop, type: 'button', onClick: bam}, them || {}), chu);
-const chip = (on, chu, bam, them) => h('button', Object.assign({type: 'button', class: 'si-chip' + (on ? ' on' : ''), 'aria-pressed': String(!!on), onClick: bam}, them || {}), chu);
 /* v1188: ô của màn đặt hàng cùng khung với ô đăng ký; đuôi "(không bắt buộc)" của nhãn tách sang phải. */
 const nhanO = (nhan, o) => { const k = /^(.*?)\s*\(([^()]+)\)$/.exec(nhan); return k ? oKhung(k[1], o, {phu: k[2].charAt(0).toUpperCase() + k[2].slice(1)}) : oKhung(nhan, o); };
 
@@ -43,11 +44,12 @@ export const BIEU_TUONG = {
   nha_hang: [['path', {d: 'M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10'}], ['path', {d: 'M17 3c-2 2-2 6 0 8v10'}]],
   khac: [['circle', {cx: '6', cy: '12', r: '1.2'}], ['circle', {cx: '12', cy: '12', r: '1.2'}], ['circle', {cx: '18', cy: '12', r: '1.2'}]],
 };
+/* Khoảng trắng dính (U+00A0) giữ các từ ghép "giấy phép", "hoá đơn", "The Vagabond" không bị cắt đôi ở cuối dòng thẻ hẹp. */
 export const LY_DO_SI = [
   ['bsi_ly_do_1', 'Bánh chất lượng với tiêu chuẩn khắt khe'],
   ['bsi_ly_do_2', 'Nguyên liệu tuyển lựa từ các vùng tốt nhất trên thế giới'],
-  ['bsi_ly_do_3', 'Quảng cáo kéo khách cùng The Vagabond trên mọi nền tảng'],
-  ['bsi_ly_do_4', 'Thời gian giao bánh linh hoạt'],
+  ['bsi_ly_do_3', 'Quảng cáo kéo khách cùng The Vagabond trên mọi nền tảng'],
+  ['bsi1188_ly_do_4', 'Xuất hoá đơn đúng mặt hàng, đầy đủ giấy phép khi được yêu cầu thanh tra'],
 ];
 const bieuTuong = k => h('svg', {class: 'si-bt', viewBox: '0 0 24 24', 'aria-hidden': 'true'}, (BIEU_TUONG[k] || []).map(([the, a]) => h(the, a)));
 /* Ô nhập đóng khung: nhãn và chữ phụ ("Không bắt buộc") ở hàng trên, ô gõ ở hàng dưới. */
@@ -167,7 +169,7 @@ function veNgoai() {
 
 /* ---------------- (2) đặt hàng ---------------- */
 function veDat() {
-  const toi = SI.toi, mon = toi.mon || [], tt = tamTinh(), ngay = dsNgay(toi.ngay_som);
+  const toi = SI.toi, mon = toi.mon || [], tt = tamTinh(), ngay = dsNgay(toi.ngay_som, toi.hom_nay);
   if (!mon.length) return h('main', {class: 'wrap si-main', id: 'siDat'}, [
     h('h1', {class: 'h1 si-h1'}, [toi.ten, h('em', null, t('bsi_khach_si', 'Khách sỉ'))]),
     h('p', {class: 'si-the', 'data-si-rong': '1'}, t('bsi_chua_gia', 'Sales chưa mở giá món nào cho quý khách. Nhắn Zalo cho chúng tôi để Sales gửi bảng giá.'))]);
@@ -178,7 +180,9 @@ function veDat() {
       choCk.length > 1 ? t('bsi_nhac_cho_ck_n', '{so} đơn đang chờ chuyển khoản.', {so: choCk.length}) : t('bsi_nhac_cho_ck', 'Đơn {ma} đang chờ chuyển khoản.', {ma: choCk[0].ma}),
       ' ', h('a', {href: '#', onClick: e => { e.preventDefault(); sangMan('tai_khoan'); }}, t('bsi_xem_ma_qr', 'Xem mã QR'))]) : null,
     h('p', {class: 'si-lbl'}, t('bsi770_ngay_muon', 'Ngày muốn nhận')),
-    h('div', {class: 'si-chips', role: 'radiogroup'}, ngay.map(n => chip(SI.ngay === n, thu(n) + ' ' + dm(n), () => chonNgay(n), {'data-si-ngay': n}))),
+    /* v1188 (anh Việt 29/12/2026): đúng hàng ngày cuộn ngang của màn Đặt bánh trước. */
+    h(RailCuon, {idRail: 'siNgay'}, () => ngay.map(n => h('button', {type: 'button', key: n.iso, class: ['day', {on: SI.ngay === n.iso}], 'aria-pressed': String(SI.ngay === n.iso),
+      'data-si-ngay': n.iso, onClick: () => chonNgay(n.iso)}, [h('span', null, n.ten), h('b', null, n.ngay)]))),
     oKhung(t('bsi_ngay_khac', 'Ngày khác'), h('input', {type: 'date', min: toi.ngay_som, value: SI.ngay, name: 'si_ngay',
       onInput: e => chonNgay(e.target.value)})),
     h('p', {class: 'si-note'}, t('bsi_ngay_note', 'Giao sớm nhất sau {so} ngày kể từ ngày đặt.', {so: toi.so_ngay})),
@@ -196,7 +200,9 @@ function veDat() {
           onInput: e => datSl(m.ma, e.target.value)}),
         nut('', [h(BieuTuong, {ten: 'cong'})], () => cong(m.ma, 1), {'aria-label': t('bsi_them', 'Thêm một'), 'data-si-cong': m.ma})])])])))]),
     h('p', {class: 'si-lbl'}, t('bsi1102_noi_giao', 'Nơi giao')),
-    nhanO(t('bsi1102_dia_chi', 'Địa chỉ giao'), h('textarea', {rows: 2, maxlength: 500, name: 'si_dia_chi', autocomplete: 'street-address', placeholder: t('bsi1102_dia_chi_vd', 'Số nhà, tên đường, phường'), value: SI.giao.dia_chi, onInput: e => { SI.giao.dia_chi = e.target.value; SI.loi = ''; }})),
+    /* v1188 (anh Việt 29/12/2026): phường tách riêng, dùng đúng ô Phường giao của màn Thông tin đơn hàng. */
+    h(OPhuong, {kho: PHUONG, co: SI.oPh, coBang: PHUONG.dsPhuong().length > 0}),
+    nhanO(t('dat_banh_c67579097', 'Địa chỉ chi tiết'), h('textarea', {rows: 2, maxlength: 500, name: 'si_dia_chi', autocomplete: 'street-address', placeholder: t('bsi1188_dia_chi_vd', 'Số nhà, tên đường'), value: SI.giao.dia_chi, onInput: e => { SI.giao.dia_chi = e.target.value; SI.loi = ''; }})),
     nhanO(t('bsi1102_nguoi_nhan', 'Người nhận (không bắt buộc)'), h('input', {maxlength: 140, name: 'si_nguoi_nhan', autocomplete: 'name', value: SI.giao.nguoi_nhan, onInput: e => { SI.giao.nguoi_nhan = e.target.value; }})),
     nhanO(t('bsi1102_sdt_nhan', 'Số điện thoại người nhận (không bắt buộc)'), h('input', {type: 'tel', inputmode: 'tel', maxlength: 20, name: 'si_sdt_nhan', autocomplete: 'tel', value: SI.giao.sdt_nhan, onInput: e => { SI.giao.sdt_nhan = e.target.value; SI.loi = ''; }})),
     h('p', {class: 'si-note'}, t('bsi1102_nho', 'Địa chỉ được lưu cho các đơn sau.')),
@@ -207,7 +213,7 @@ function veDat() {
       h('div', {class: 't'}, [h('span', null, t('bsi_tong_tam', 'Tạm tính (đã gồm VAT)')), h('b', {'data-si-tam': '1'}, tienVN(tt.tong))]),
       h('div', null, [h('span', null, t('bsi_thanh_toan', 'Thanh toán')), h('span', null, toi.cuoi_ky ? t('bsi_tt_cuoi_ky', 'Cuối kỳ ({so} ngày)', {so: toi.ky_no}) : t('bsi_tt_truoc', 'Chuyển khoản qua QR sau khi đặt'))])]),
     h('button', {class: 'si-btn', type: 'button', disabled: SI.dangGui, 'data-si-gui': '1', onClick: guiDon},
-      SI.dangGui ? t('bsi_dang_gui', 'Đang gửi...') : t('bsi770_dat_don', 'Gửi đơn, muốn nhận {ngay}', {ngay: SI.ngay ? thu(SI.ngay) + ' ' + dm(SI.ngay) : ''})),
+      SI.dangGui ? t('bsi_dang_gui', 'Đang gửi...') : t('bsi1188_gui_don', 'Gửi đơn')),
     SI.loi ? h('p', {class: 'si-loi', role: 'alert', 'data-si-loi': '1'}, SI.loi) : null,
     h('p', {class: 'si-note'}, t('bsi_vat_note', 'Giá đã gồm VAT. Hoá đơn VAT tách thuế theo từng món, xuất theo mã số thuế của quán.'))]);
 }
@@ -312,7 +318,8 @@ export const TrangSi = {
     else if (SI.toi) than = veDat();
     else than = veNgoai();
     return h('div', {class: 'si'}, [dauTrang(), than,
-      h('footer', {class: 'wrap si-chan'}, [h('a', {href: '/banh'}, t('bsi_ve_banh', 'Về trang đặt bánh')), ' · ', h('a', {href: zaloTiem(), target: '_blank', rel: 'noopener'}, t('nut_zalo', 'Zalo'))])]);
+      /* v1188: chân trang của trang đặt bánh, thay dòng "Về trang đặt bánh · Zalo". */
+      h(ChanTrang, {si: true, kho: {S: {cauHinh: SI.cauHinh}}})]);
   }
 };
 
@@ -322,7 +329,7 @@ export function khoiDong(goc = '#app') {
      màn đó với đúng nhãn đã in, không qua dòng "Đang tải..."; khách sỉ đã đăng nhập vẫn
      được chuyển sang màn đặt hàng khi máy chủ trả lời. */
   const moi = docMoi(document);
-  if (moi && moi.si) { apMoi(moi); SI.man = 'ngoai'; }
+  if (moi && moi.si) { apMoi(moi); SI.man = 'ngoai'; if (Array.isArray(moi.chinh_sach)) SI.cauHinh = {chinh_sach: moi.chinh_sach}; }
   napNoiDung(window);
   khoiDongKho();
   return createApp(TrangSi).mount(goc);

@@ -1,0 +1,110 @@
+/* v1188 (anh Việt 29/12/2026): ba khối khách thấy ở cả trang đặt bánh lẫn trang Bánh sỉ, tách từ banh.css để
+   hai trang dùng MỘT kiểu: hàng ngày cuộn ngang (RailCuon), ô Phường giao (o-phuong.js), chân trang (chan-trang.js).
+   Trang nào dùng ba khối này nạp tệp này sau nen.css, trước nut-ve-tinh.css. Đừng viết lại các luật này ở tệp khác.
+   Phông chân trang theo luật chung: chữ đọc là Qualy, phông hệ thống chỉ cho nhãn in hoa và nút. */
+/* ---------- hàng ngày ---------- */
+.rail{display:flex;gap:8px;overflow-x:auto;padding:16px 20px 6px;margin:0 -20px;scrollbar-width:none}
+@media(min-width:900px){.rail{padding:16px 40px 6px;margin:0 -40px}}
+.rail::-webkit-scrollbar{display:none}
+.day{flex:0 0 auto;width:auto;min-width:70px;padding:11px 10px 12px;text-align:center;border:1px solid var(--line);transition:.25s}
+.day span{display:block;white-space:nowrap;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--fog-2)}
+.day b{display:block;font-family:var(--sans);font-size:21px;font-weight:600;letter-spacing:0;margin-top:3px}
+.day small{display:block;font-size:13px;color:var(--fog-2);margin-top:2px}
+.day.on{border-color:var(--cyan);background:rgba(79,219,242,.10)}
+.day.on b{color:var(--cyan)}
+.day.best{position:relative}
+.day.off{opacity:.4;border-style:dashed}
+.day.best::after{content:'';position:absolute;top:7px;right:7px;width:6px;height:6px;border-radius:50%;background:var(--cyan)}
+/* v684 (BẢN 2 mục 2.3): ô Phường giao (chỉ chọn phường, không phí dự kiến). Ô bo tròn cao 48, ghim, viền Robin nhạt; danh sách thẻ bo 18. */
+html body .ph-o{position:relative;display:flex;align-items:center;gap:8px;min-height:48px;border-radius:24px;border:1px solid rgba(79,219,242,.45);background:rgba(79,219,242,.05);padding:0 6px 0 14px}
+html body .ph-o.mo{border-color:var(--cyan,#4FDBF2)}
+html body .ph-ghim{flex:none;width:20px;height:20px;fill:none;stroke:var(--cyan,#4FDBF2);stroke-width:1.6}
+html body .ph-o input{flex:1;min-width:0;min-height:46px;border:0;background:transparent;color:inherit;font-family:var(--qualy);font-size:var(--chu-16,16px);padding:0;outline:none;box-shadow:none}
+/* v693: câu gợi ý dài ở cỡ chú thích để không bị cắt ở 390 px; chữ khách gõ vẫn 16 px. */
+html body .ph-o input::placeholder{font-size:var(--chu-13,13px)}
+html body .ph-bo{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer}
+html body .ph-bo svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+html body .ph-ds{margin-top:8px;border-radius:18px;border:1px solid rgba(79,219,242,.35);background:var(--bg-2,#141414);overflow:hidden}
+html body .ph-dong{display:flex;width:100%;align-items:center;gap:12px;min-height:56px;padding:8px 16px;border:0;border-bottom:1px solid rgba(255,255,255,.06);background:transparent;color:inherit;text-align:left;cursor:pointer}
+html body .ph-dong:last-child{border-bottom:0}
+html body .ph-dong:focus-visible{outline:2px solid var(--cyan,#4FDBF2);outline-offset:-2px}
+html body .ph-chu{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+html body .ph-chu b{font-size:15px;font-weight:600}
+html body .ph-chu small{font-size:13px;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .ph-chu em{font-style:normal;color:var(--cyan,#4FDBF2);opacity:1}
+html body .ph-tien{flex:none;font-size:14px;color:var(--cyan,#4FDBF2);white-space:nowrap}
+html body .ph-rong{margin:0;padding:14px 16px;font-size:14px;line-height:1.45}
+/* v630 chân trang (anh Việt duyệt mẫu 4, 02/11/2026): dải mời, bốn cột, dòng cam
+   kết, dòng pháp lý. Điện thoại (<=700px) gấp cột thành mục bấm mở; khung lưới
+   và hàng đáy thành display:contents để xếp lại thứ tự bằng order. Vùng bấm 44,
+   chữ tối thiểu 13. Tiền tố ctr- tránh .cta (thanh giỏ) và .ct- (trang khách). */
+footer.ctr{border-top:1px solid var(--line-2);padding:0 0 calc(28px + env(safe-area-inset-bottom));margin-top:20px}
+body.has-bar footer.ctr{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+.ctr-khung{display:flex;flex-direction:column}
+.ctr-moi{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;padding:40px 0 34px;border-bottom:1px solid var(--line-2);background:radial-gradient(60% 120% at 80% 0%,rgba(79,219,242,.12),transparent 70%)}
+html body .ctr-moi-h{font-family:'Vagabond Sans',var(--sans);font-weight:400;font-size:clamp(34px,5vw,56px);line-height:1.14;letter-spacing:.01em;text-transform:uppercase;color:var(--cyan);margin:0}
+.ctr-moi-h em{display:block;font-family:var(--serif);font-style:normal;text-transform:none;letter-spacing:0;color:var(--paper);opacity:.9;font-size:clamp(16px,1.6vw,19px);line-height:1.4;margin-top:6px}
+.ctr-moi-nut{display:flex;gap:10px;flex:none}
+.ctr-nut{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 26px;font-family:var(--sans);font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;white-space:nowrap;text-decoration:none;transition:background .2s}
+.ctr-nut-chinh{background:var(--cyan);color:var(--ink-on-cyan,#1A1A1A)}
+.ctr-nut-chinh:hover{background:var(--cyan-bright)}
+.ctr-nut-vien{border:1px solid var(--cyan);color:var(--cyan)}
+.ctr-nut-vien:hover{background:rgba(79,219,242,.12)}
+.ctr a:focus-visible,.ctr button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.ctr-luoi{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:28px;padding:34px 0 26px}
+.ctr-logo{height:34px;width:auto;opacity:.95}
+.ctr-cau{font-family:var(--qualy);font-size:14px;color:var(--fog);line-height:1.6;margin:14px 0 0;max-width:30ch}
+.ctr-mxh{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.ctr-mxh-nut{width:44px;height:44px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--fog);text-decoration:none;transition:color .2s,border-color .2s}
+.ctr-mxh-nut:hover{color:var(--cyan);border-color:var(--cyan)}
+.ctr-mxh-nut svg{width:20px;height:20px;display:block}
+.ctr-mxh-chu{font-family:var(--qualy);font-size:13px;font-weight:600;letter-spacing:.02em}
+html body .ctr-h{font-family:var(--sans);font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);font-weight:500;line-height:1.4;margin:0 0 8px}
+.ctr-mo{display:none}
+.ctr-than{font-family:var(--qualy);font-size:14px;color:var(--fog);line-height:1.6;min-width:0}
+.ctr-than p{margin:0 0 4px}
+.ctr-than b{color:var(--paper);font-weight:500}
+.ctr-than a{display:flex;align-items:center;min-height:44px;color:var(--fog);text-decoration:none;overflow-wrap:anywhere}
+.ctr-than a:hover{color:var(--cyan)}
+.ctr-ch+.ctr-ch{margin-top:16px}
+.ctr-ch b{display:block;font-size:15px;margin-bottom:4px}
+.ctr-than a.ctr-chi-duong{color:var(--cyan)}
+.ctr-cam-ket{list-style:none;margin:0;padding:16px 0;display:flex;flex-wrap:wrap;gap:6px 26px;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2)}
+.ctr-cam-ket li{display:flex;align-items:baseline;gap:8px;font-family:var(--qualy);font-size:13px;color:var(--fog);line-height:1.6}
+.ctr-cam-ket i{flex:none;font-style:normal;color:var(--cyan)}
+.ctr-day{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding-top:12px}
+.ctr-phap-ly{font-family:var(--qualy);font-size:13px;color:rgba(255,255,255,.5);line-height:1.7;padding-top:12px}
+.ctr-phap-ly p{margin:0}
+.ctr-chinh-sach .ctr-h{display:none}
+.ctr-chinh-sach .ctr-than{font-size:13px}
+.ctr-cs{display:flex;flex-wrap:wrap;gap:0 18px;justify-content:flex-end}
+.ctr-than .ctr-cs a{color:var(--fog);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:1000px){.ctr-luoi{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){
+  .ctr-moi{flex-direction:column;align-items:stretch;gap:16px;padding:32px 0 24px;order:1}
+  .ctr-moi-nut .ctr-nut{flex:1;padding:0 12px}
+  .ctr-luoi,.ctr-day{display:contents}
+  .ctr-thuong-hieu{order:2;padding:24px 0 14px}
+  .ctr-cua-hang{order:3}.ctr-lien-he{order:4}.ctr-mua{order:5}.ctr-chinh-sach{order:6}
+  .ctr-cam-ket{order:7;flex-direction:column;gap:2px;border-bottom:0;padding:14px 0 6px}
+  .ctr-phap-ly{order:8}
+  .ctr-phap-ly span{display:block}
+  .ctr-phap-ly .ctr-cham{display:none}
+  .ctr-muc{border-top:1px solid var(--line-2)}
+  html body .ctr-h{display:none}
+  .ctr-mo{display:flex;width:100%;min-height:52px;align-items:center;justify-content:space-between;gap:12px;padding:0;font-family:var(--sans);font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--paper);text-align:left}
+  .ctr-muc.mo .ctr-mo{color:var(--cyan)}
+  .ctr-dau{position:relative;width:14px;height:14px;flex:none;color:var(--fog)}
+  .ctr-dau::before,.ctr-dau::after{content:"";position:absolute;left:0;right:0;top:50%;height:1.5px;margin-top:-.75px;background:currentColor}
+  .ctr-dau::after{transform:rotate(90deg);transition:transform .2s}
+  .ctr-muc.mo .ctr-dau::after{transform:rotate(0deg)}
+  .ctr-muc:not(.mo) .ctr-than{display:none}
+  .ctr-muc.mo .ctr-than{padding:0 0 14px}
+  .ctr-cs{justify-content:flex-start}
+}
+/* v667: Bếp trung tâm dưới các cửa hàng ở chân trang, chữ như tiêu đề cột (không ẩn ở máy hẹp). */
+html body .ctr-bep{margin-top:18px;text-wrap:balance}html body .ctr-bep-h{font-family:var(--sans);font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);font-weight:500;line-height:1.4;margin:0 0 6px}
+/* v722: cột Liên hệ chân trang có nút Zalo thay số điện thoại. */
+.ctr-cau-dong{display:block}
+.ctr-zalo{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px 0 7px;border:1px solid rgba(79,219,242,.5);border-radius:999px;color:var(--cyan);text-decoration:none;font-family:var(--qualy);font-size:15px}
+.ctr-zalo img{width:28px;height:28px;border-radius:8px;display:block}

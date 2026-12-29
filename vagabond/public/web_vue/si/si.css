@@ -2,8 +2,8 @@
    toàn bộ web"): viết lại cho cùng kiểu trang đặt bánh.
    Phông: chữ đọc, ô nhập, giá là Qualy (thừa hưởng từ body trong nen.css, tệp này KHÔNG khai lại);
    tên quán, tiêu đề là Vagabond Sans; phông hệ thống chỉ cho nhãn in hoa và chữ trên nút.
-   Cỡ chữ theo thang 13/16/20/24/36/48. Nút, chip ngày, ô chọn, nút tròn - + lấy hình từ
-   banh/nut-ve-tinh.css; ở đây chỉ đặt bề ngang và khoảng cách. ra_nut_web.py (cảnh si:) chặn phông lạ. */
+   Cỡ chữ theo thang 13/16/20/24/36/48. Nút, ô chọn, nút tròn - + lấy hình từ banh/nut-ve-tinh.css;
+   hàng ngày, ô Phường giao, chân trang lấy từ banh/khoi-chung.css, dùng chung với trang đặt bánh; ở đây chỉ đặt bề ngang và khoảng cách. ra_nut_web.py (cảnh si:) chặn phông lạ. */
 /* Hoạ tiết quỹ đạo làm nền cố định như trang đặt bánh (banh.css), nằm dưới nội dung. */
 .sky{position:fixed;inset:-10%;z-index:0;pointer-events:none;opacity:.6}
 .sky svg{width:100%;height:100%}
@@ -49,14 +49,23 @@
 .si-o2 :is(input,textarea){flex:1;min-width:0;width:100%;background:transparent;border:none;color:var(--paper);font:inherit;font-size:16px;line-height:1.6;outline:none;min-height:30px;resize:none;color-scheme:dark}
 .si-o2 :is(input,textarea):is(:focus,:focus-visible){outline:none;box-shadow:none}
 .si-o2 :is(input,textarea)::placeholder{color:var(--fog-2);opacity:1}
-/* Ngày muốn nhận. */
-.si-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
-@media(min-width:680px){.si-chips{grid-template-columns:repeat(6,1fr)}}
-.si-chip{border:1px solid var(--line);padding:9px 8px;min-height:48px;font-family:var(--qualy);font-size:16px;color:var(--paper);white-space:nowrap}
-/* Nút: hình ở banh/nut-ve-tinh.css. */
+/* Ô Phường giao (banh/o-phuong.js) đứng trong cùng khung với các ô khác của trang này. */
+.si #phuongBlock{border:1px solid var(--line);border-radius:18px;padding:10px 18px;margin-top:10px;background:#000;transition:border-color .2s}
+.si #phuongBlock:focus-within{border-color:var(--cyan)}
+.si #phuongBlock label{display:block;font-size:13px;line-height:1.6;color:var(--fog)}
+.si #phuongBlock:focus-within label{color:var(--cyan)}
+html body .si .ph-o{border:0;border-radius:0;background:transparent;padding:0;min-height:44px;margin-bottom:-6px}
+html body .si .ph-o input{min-height:44px;color:var(--paper)}
+html body .si .ph-o input:is(:focus,:focus-visible){outline:none;box-shadow:none}
+html body .si .ph-o input::placeholder{color:var(--fog-2);opacity:1}
+html body .si .ph-bo{margin-right:-12px}
+html body .si .ph-ds{margin:6px -8px 2px}
+/* Nút: hình ở banh/nut-ve-tinh.css. Nhãn Marketing sửa dài hơn thì xuống dòng trong nút, không đẩy trang
+   ra ngoài màn 390 px (Codex #1199). */
+html body .si .si-dn-dau.si-dn-dau{white-space:normal;padding:6px 16px}
 html body .si .si-btn.si-btn{width:100%;margin-top:18px;white-space:normal}
-html body .si .si-btn2.si-btn2{width:100%;margin-top:12px;min-height:48px}
-html body .si .si-tbl .si-btn2.si-btn2{width:auto;margin:0;min-height:44px;padding:0 14px;letter-spacing:.06em;white-space:nowrap}
+html body .si .si-btn2.si-btn2{width:100%;margin-top:12px;min-height:48px;padding:8px 16px;white-space:normal}
+html body .si .si-tbl .si-btn2.si-btn2{width:max-content;max-width:190px;margin:0;min-height:44px;padding:6px 14px;letter-spacing:.06em}
 .si-btn2:disabled{opacity:.5}
 .si-lk{min-height:44px;padding:0 4px;font-family:var(--qualy);font-size:16px;color:var(--cyan);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 /* Bảng món, đơn, hoá đơn. */
@@ -65,10 +74,10 @@ html body .si .si-tbl .si-btn2.si-btn2{width:auto;margin:0;min-height:44px;paddi
 .si-tbl td+td{padding-left:12px}
 .si-tbl td.n{color:var(--paper)}
 .si-tbl td.n small{display:block;color:var(--fog-2);font-size:13px;line-height:1.55;margin-top:3px}
-.si-tbl td.n small span{display:block;white-space:nowrap}
+.si-tbl td.n small span{display:block}
 .si-tbl td.n small.amber,.amber{color:var(--cyan)}
 .si-tbl td.p{color:var(--cyan);text-align:right;white-space:nowrap}
-.si-tbl td.q{text-align:right;white-space:nowrap}
+.si-tbl td.q{padding-left:4px;text-align:right;white-space:nowrap}
 .si-anh{width:56px}
 .si-anh img{display:block;width:56px;height:56px;object-fit:cover;border-radius:14px;background:#141414}
 .si-qty{display:inline-flex;align-items:center;gap:6px;padding:4px}
@@ -89,8 +98,6 @@ html body .si .si-tbl .si-btn2.si-btn2{width:auto;margin:0;min-height:44px;paddi
 .si-ck{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font-size:16px;line-height:1.5;margin-top:16px}
 .si-ck dt{color:var(--fog-2)}
 .si-ck dd{color:var(--paper);text-align:right;word-break:break-word}
-.si-chan{font-size:13px;line-height:1.6;color:var(--fog-2);padding-top:14px;padding-bottom:24px;border-top:1px solid var(--line-2)}
-.si-chan a{display:inline-block;padding:12px 0;color:var(--fog)}
 @media(min-width:900px){.si-main{padding-top:34px}}
 /* Nền quỹ đạo đứng yên trên máy cảm ứng để cuộn mượt (cùng luật trang đặt bánh, 14/11/2026). */
 .sky{contain:strict;transform:translateZ(0)}
@@ -119,15 +126,15 @@ html body .si .si-tbl .si-btn2.si-btn2{width:auto;margin:0;min-height:44px;paddi
 html body .si .si-nut-mo .si-btn.si-btn{margin-top:0}
 .si-cua{border:1px solid var(--line-2);background:#070707;border-radius:28px;padding:12px 16px 22px;scroll-margin-top:12px}
 .si-gat{display:flex;gap:4px;padding:4px;border:1px solid var(--cyan);border-radius:999px;background:#000}
-.si-gat button{flex:1 1 auto;min-height:46px;border-radius:999px;padding:6px 4px;letter-spacing:0;white-space:nowrap;font-family:var(--qualy);font-size:16px;line-height:1.25;color:var(--fog)}
+.si-gat button{flex:1 1 auto;min-height:46px;border-radius:999px;padding:6px 4px;letter-spacing:0;font-family:var(--qualy);font-size:16px;line-height:1.25;color:var(--fog)}
 .si-gat button.on{background:var(--cyan);color:var(--ink-on-cyan,#1A1A1A)}
 .si-cua .si-lbl{margin:0 0 10px}
 .si-nhom{margin-top:26px}
 .si-dn{margin-top:16px}
 .si-o-luoi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .si-o-luoi.ba{grid-template-columns:repeat(3,1fr)}
-.si-o-chon{display:flex;align-items:center;gap:8px;letter-spacing:0;min-height:54px;padding:10px 12px;border:1px solid var(--line);background:#000;font-family:var(--qualy);font-size:16px;line-height:1.35;color:var(--fog);text-align:left}
-.si-o-luoi.ba .si-o-chon{justify-content:center;text-align:center;padding:10px 4px;font-size:13px;white-space:nowrap}
+.si-o-chon{display:flex;align-items:center;gap:6px;letter-spacing:0;min-height:54px;padding:10px;border:1px solid var(--line);background:#000;font-family:var(--qualy);font-size:16px;line-height:1.35;color:var(--fog);text-align:left}
+.si-o-luoi.ba .si-o-chon{justify-content:center;text-align:center;padding:10px 4px;font-size:13px}
 .si-bt{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .si-o-chon.on .si-bt{stroke:var(--cyan)}
 .si-cua .si-note{text-align:center;text-wrap:balance}

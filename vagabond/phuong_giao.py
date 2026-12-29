@@ -211,6 +211,28 @@ def co_phuong(dia_chi, p):
 	return False
 
 
+_THANH_PHO = {"thanh pho ho chi minh", "tp ho chi minh", "tphcm", "tp hcm", "ho chi minh", "viet nam"}
+
+
+def tach_dia_chi(dia_chi):
+	"""Địa chỉ một dòng đã lưu -> (số nhà và tên đường, mã phường) để điền hai ô tách của trang Bánh sỉ
+	(v1188). Không chắc thì mã phường rỗng và giữ nguyên cả dòng, không đoán. THUẦN.
+
+	Địa chỉ kiểu cũ (còn Quận, Huyện): tên phường trong đó là phường CŨ nên chỉ nhận phường đứng CUỐI
+	dòng, đúng chỗ dia_chi_co_phuong nối vào."""
+	s = " ".join(str(dia_chi or "").split())
+	phan = [x.strip() for x in s.split(",")]
+	xet = phan[-1:] if la_dia_chi_cu(s) else phan
+	thay = [(x, p) for x in xet for p in danh_sach() if co_phuong(x, p)]
+	if len(thay) != 1:
+		return s, ""
+	chu, p = thay[0]
+	con = [x for x in phan if x and x != chu]
+	while con and " ".join(re.sub(r"[^a-z0-9 ]+", " ", bo_dau(con[-1])).split()) in _THANH_PHO:
+		con.pop()
+	return (", ".join(con), p["ma"]) if con else (s, "")
+
+
 def dia_chi_co_phuong(dia_chi, p):
 	"""Địa chỉ gửi Pancake mang tên phường mới (mục 2.3). THUẦN.
 

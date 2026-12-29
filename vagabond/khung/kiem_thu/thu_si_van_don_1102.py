@@ -24,6 +24,18 @@ def _chuan():
 	la("gọn", sv.chuan_giao({"dia_chi": "  12   Đường Thử, Phường Mẫu ", "nguoi_nhan": " Quầy  bar ", "sdt_nhan": "+84 900 000 110"}),
 		{"dia_chi": "12 Đường Thử, Phường Mẫu", "nguoi_nhan": "Quầy bar", "sdt_nhan": "0900000110"})
 	la("trang cũ, ô trống, sai dạng", [sv.chuan_giao(x) for x in (None, {}, {"dia_chi": "  "}, "x", {"nguoi_nhan": "A"})], [{}] * 5)
+	# v1188: ô Phường giao tách riêng, máy chủ ghép tên phường; mã lạ bỏ qua; đã ghi phường thì không ghép hai lần.
+	la("có mã phường", sv.chuan_giao({"dia_chi": "12 Đường Thử", "phuong": "84_VN12901"}), {"dia_chi": "12 Đường Thử, Phường Sài Gòn", "nguoi_nhan": "", "sdt_nhan": "", "phuong": "Phường Sài Gòn"})
+	la("mã lạ, ghi sẵn phường, số nhà ngắn", [sv.chuan_giao({"dia_chi": a, "phuong": b})["dia_chi"] for a, b in (("12 Đường Thử", "x"), ("12 Đường Thử, P. Sài Gòn", "84_VN12901"), ("5 D2", "84_VN12901"))],
+		["12 Đường Thử", "12 Đường Thử, P. Sài Gòn", "5 D2, Phường Sài Gòn"])
+	nem("chỉ chọn phường, số nhà cụt", lambda: sv.chuan_giao({"dia_chi": "12", "phuong": "84_VN12901"}), ValueError)
+	nem("ghép xong quá dài", lambda: sv.chuan_giao({"dia_chi": "a" * 495, "phuong": "84_VN12901"}), ValueError)
+	from vagabond.phuong_giao import tach_dia_chi
+
+	la("tách địa chỉ đã lưu", [tach_dia_chi(x) for x in ("12 Đường Thử, Phường Sài Gòn, TP. Hồ Chí Minh", "9 Tân Sơn, Phường Tân Sơn", "5 Đường Thử, Quận 7, Phường Tân Mỹ")],
+		[("12 Đường Thử", "84_VN12901"), ("9 Tân Sơn", "84_VN12961"), ("5 Đường Thử, Quận 7", "84_VN12920")])
+	la("không chắc thì giữ nguyên cả dòng", [tach_dia_chi(x) for x in ("5 Đường Thử, Phường Tân Phú, Quận 7", "12 Đường Thử, Phường Mẫu", "Phường Sài Gòn", None)],
+		[("5 Đường Thử, Phường Tân Phú, Quận 7", ""), ("12 Đường Thử, Phường Mẫu", ""), ("Phường Sài Gòn", ""), ("", "")])
 	nem("quá ngắn", lambda: sv.chuan_giao({"dia_chi": "Q1"}), ValueError)
 	nem("quá dài", lambda: sv.chuan_giao({"dia_chi": "a" * 501}), ValueError)
 	nem("số sai", lambda: sv.chuan_giao({"dia_chi": "12 Đường Thử", "sdt_nhan": "123"}), ValueError)

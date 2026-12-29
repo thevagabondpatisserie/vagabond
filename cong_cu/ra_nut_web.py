@@ -303,7 +303,7 @@ def si_mau(**them):
 		'mon': [gia('A1', 'Croissant bơ Échiré', [[1, 32000], [50, 30000], [200, 28000]]), gia('A2', 'Kouign amann caramel muối biển Guérande', [[1, 42000]])],
 		'sap_giao': [don('SI-001', trang_thai='cho_tt', nhan='Chờ chuyển khoản'), don('SI-002', lich='cho_khach', ngay_muon='2027-01-05', ngay_xn='2027-01-06')],
 		'lich_su': [don('SI-000', trang_thai='da_giao', nhan='Đã giao')], 'don_truoc': {'ma': 'SI-000', 'ngay': '2026-12-20', 'dong': [{'ma': 'A1', 'sl': 50}], 'bo': 0},
-		'giao': None, 'no': None}, **them)
+		'giao': {'nguoi_nhan': 'Người Thử', 'sdt_nhan': '0900000000', 'dia_chi': '12 Đường Thử, Phường Sài Gòn', 'duong': '12 Đường Thử', 'phuong_ma': '84_VN12901'}, 'no': None}, **them)
 
 
 SI_NO = {'cuoi_ky': 1, 'sap_giao': [], 'no': {'tong': 5120000, 'han_gan': '2027-01-10', 'so_qua_han': 1,

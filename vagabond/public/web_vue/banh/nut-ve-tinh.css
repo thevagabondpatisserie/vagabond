@@ -87,9 +87,9 @@ html body :is(.cm-chips button,.gb-tang button,.nums button):is(.on,[aria-presse
 }
 html body .gb-tang button[aria-pressed=true] span{color:var(--vt-ink)}
 /* Ngày, khung giờ: bo 18 thay vì tròn hẳn. */
-html body :is(.rail .day,.rail .slot,.si-chip){border-radius:18px;border-color:rgba(255,255,255,.2)}
-html body :is(.rail .day,.rail .slot,.si-chip).on{background:var(--vt-xanh);border-color:var(--vt-xanh);color:var(--vt-ink);box-shadow:0 0 0 3px #000,0 0 0 4px rgba(79,219,242,.5)}
-html body :is(.rail .day,.rail .slot,.si-chip).on *{color:var(--vt-ink)}
+html body :is(.rail .day,.rail .slot){border-radius:18px;border-color:rgba(255,255,255,.2)}
+html body :is(.rail .day,.rail .slot).on{background:var(--vt-xanh);border-color:var(--vt-xanh);color:var(--vt-ink);box-shadow:0 0 0 3px #000,0 0 0 4px rgba(79,219,242,.5)}
+html body :is(.rail .day,.rail .slot).on *{color:var(--vt-ink)}
 /* Thẻ chọn lớn (cách nhận, cách trả, size): khi chọn KHÔNG tô đặc, chữ giữ trắng. */
 html body :is(.seg button,button.pick,button.size,.si-o-chon){border-radius:18px}
 html body :is(.seg button,button.pick,button.size,.si-o-chon).on{background:rgba(79,219,242,.10);border-color:var(--vt-xanh);box-shadow:0 0 0 1px rgba(79,219,242,.5);color:var(--paper,#fff)}

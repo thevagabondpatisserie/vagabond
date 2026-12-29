@@ -200,6 +200,9 @@ NHAN_DA_GO = frozenset((
     # v980 trang đặt bánh: nút "Tất cả mục" rút còn "Mục", bỏ các câu mời nhắn Zalo trong luồng đặt. Đổi khoá để chữ cũ
     # đã lưu ở Biên tập web không đè chữ mới.
     "mm_tat_ca_muc", "huong_size_meo", "mm_hoac_zalo",
+    # v1188 (anh Việt 29/12/2026) trang Bánh sỉ: lý do 4 đổi câu, nút chỉ còn "Gửi đơn", phường tách riêng, chân trang
+    # của trang đặt bánh thay dòng "Về trang đặt bánh · Zalo".
+    "bsi_ly_do_4", "bsi770_dat_don", "bsi1102_dia_chi", "bsi1102_dia_chi_vd", "bsi_ve_banh",
 ))
 
 

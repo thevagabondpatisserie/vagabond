@@ -13,7 +13,8 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 
 ## v1188
-- Không đổi thao tác: trang Bánh sỉ và trang Bảng giá sỉ dùng cùng phông chữ, nút, ô nhập với toàn trang đặt bánh; chỗ nhận mã bỏ logo Zalo, hai nút Nhận mã qua Zalo và Nhận mã qua WhatsApp giống nhau. Giá, lịch giao và cách đặt giữ nguyên.
+- Trang Bánh sỉ: quán chọn ngày nhận trên hàng ngày như màn Đặt bánh trước, chọn phường ở ô riêng như lúc thanh toán bánh lẻ; địa chỉ đã lưu giữ nguyên. Nút cuối là "Gửi đơn". Xem mục "Trang Khách sỉ: quán mới đăng ký thử croissant Échiré".
+- Trang Bánh sỉ và trang Bảng giá sỉ dùng cùng phông chữ, nút, ô nhập, chân trang với trang đặt bánh; hai nút Nhận mã qua Zalo và Nhận mã qua WhatsApp giống nhau, bỏ logo Zalo. Giá, công nợ, lịch giao không đổi.
 
 ## v1181
 - Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả

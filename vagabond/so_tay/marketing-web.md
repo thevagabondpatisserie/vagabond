@@ -238,6 +238,9 @@ Từ khoá: khách sỉ, bánh sỉ, trang sỉ, thử bánh, đăng ký thử b
 **Lưu ý**
 - Trang không hứa mẫu miễn phí, số mẫu hay thời gian trả lời.
 - Đăng ký trước v770 không có chip nhu cầu.
+- Từ v1188, quán đặt hàng chọn ngày trên hàng ngày (14 ngày từ ngày sớm nhất), gõ số nhà, tên đường rồi chọn phường ở ô [[Phường giao]] riêng, bấm [[Gửi đơn]]. Phường đi theo đơn sang vận đơn, lần sau tự điền lại.
+- Quán đã lưu địa chỉ một dòng từ trước: không sửa thì đơn gửi đúng dòng cũ.
+- Chân trang dùng chung với trang đặt bánh, sửa ở Biên tập web, nhóm chân trang.
 ## Nhận bảng giá sỉ tự động qua Zalo
 Từ khoá: nhận bảng giá, bảng giá sỉ quán mới, gửi bảng giá tự động, tin Zalo bảng giá, trang bảng giá sỉ, tải bảng giá PDF
 
