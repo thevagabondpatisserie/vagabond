@@ -18,6 +18,12 @@ Mới: Đơn mua ghi riêng từng dòng Nhãn hiệu, Xuất xứ, Quy cách d�
 Mới: Số trên bản in đơn mua có dấu chấm hàng nghìn, cột SL in đúng số lẻ như 2,5 Kg. | Nhãn hiệu, xuất xứ, quy cách trên đơn mua
 Việc Thu mua: Xuất xứ hệ thống không đoán. Bấm Sửa giá, nhãn hiệu ở Gom yêu cầu mua, ghi xuất xứ theo vỏ hộp một lần cho mỗi hàng. | Nhãn hiệu, xuất xứ, quy cách trên đơn mua
 Việc Kho: Lúc nhận hàng so nhãn hiệu, quy cách dưới tên món với nhãn trên thùng. | Nhãn hiệu, xuất xứ, quy cách trên đơn mua
+## v1180
+- Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi
+- Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
+Sửa: Tải kết quả từ MB mà có tệp của lô khác thì hệ thống cảnh báo đúng tệp nào nhầm, của lô nào; bảng đúng chọn cùng lúc vẫn được lưu. Tải bảng, zip UNC của đợt sau không làm mất của đợt trước. | Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
+Sửa: Lô chi đã chuyển làm hai đợt từ hai tài khoản thì đổi được tài khoản chi của từng hồ sơ ngay trong lô, hệ thống chỉ nhận đúng tài khoản có tiền ra trên sao kê. | Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi
+Việc Kế toán / Thu mua: Hồ sơ trong lô đã chuyển từ thấu chi thì chọn tài khoản chi là thấu chi rồi mới ghi nhận. | Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi
 
 ## v1179
 - Quà tặng máy tự thêm vào đơn đặt
