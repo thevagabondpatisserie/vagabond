@@ -1675,6 +1675,14 @@ tv1218_qua_moi
 tv1218_qua_nguoi_khac
 tv1218_qua_nhan_vien
 tv1218_qua_thu_hoi
+tv1219_con
+tv1219_da_nhan
+tv1219_du
+tv1219_ghi
+tv1219_het
+tv1219_moc
+tv1219_qua
+tv1219_ten
 tv653_da_gui_wa
 tv653_nut_otp
 tv653_o_sdt

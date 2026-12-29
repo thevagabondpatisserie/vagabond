@@ -156,6 +156,25 @@ class VagabondCTKM(Document):
 			if not self.get("qr_tu_luc") or not cu or cu.get("qr_che_do") != self.qr_che_do or not cint(cu.get("bat")):
 				self.qr_tu_luc = frappe.utils.now_datetime()
 
+		# --- ho chieu banh (v1219) ---
+		from vagabond import ho_chieu_thuan
+
+		if not self.get("hc_che_do"):
+			self.hc_che_do = "Tat"
+		if ho_chieu_thuan.dang_mo(self):
+			for d in uu_dai:
+				d.kieu_giam = "Tang mien phi"
+			if cint(self.get("vi_han_ngay")) <= 0:
+				self.vi_han_ngay = 30
+			if not self.get("hc_tu_ngay"):
+				self.hc_tu_ngay = frappe.utils.nowdate()
+			loi = ho_chieu_thuan.loi_khai(self.as_dict())
+			la = [n for n in ho_chieu_thuan.dong(self.get("hc_nhom")) if not frappe.db.exists("Item Group", n)]
+			if not loi and la:
+				loi = "Nhóm món không có trong danh mục: %s. Chọn lại nhóm." % ", ".join(la)
+			if loi and cint(self.bat):
+				frappe.throw(loi)
+
 		# --- thoi gian ---
 		if self.tu_ngay and self.den_ngay and str(self.den_ngay) < str(self.tu_ngay):
 			frappe.throw("Ngày kết thúc đang sớm hơn ngày bắt đầu.")

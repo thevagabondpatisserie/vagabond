@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1219
+- Hộ chiếu bánh, tích dấu theo loại bánh đã mua (Le Passeport Vagabond)
+Mới: Chương trình khuyến mãi có mục Hộ chiếu bánh: khách mua đủ số loại bánh thì quà tự vào Ví, dấu đếm từ hoá đơn thật, không ai đóng tay. | Hộ chiếu bánh, tích dấu theo loại bánh đã mua (Le Passeport Vagabond)
+Việc Marketing: Muốn chạy thì chọn Mô phỏng trước để xem bao nhiêu khách sẽ đủ dấu, giám đốc duyệt rồi mới bật Tự chạy. Mặc định đang Tắt. | Hộ chiếu bánh, tích dấu theo loại bánh đã mua (Le Passeport Vagabond)
+
 ## v1218
 - Quà trên mã QR sau khi khách trả tiền (Le Petit Cadeau)
 - Khách dùng quà trong ví tại quầy và trên đơn đặt

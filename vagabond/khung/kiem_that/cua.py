@@ -220,6 +220,7 @@ from vagabond.khung.kiem_that import thu_mua_vu_web_693  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_qua_tang_1161  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_so_qua_1179  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_qua_qr_1218  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_ho_chieu_1219  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_seo_mua_708  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_in_san_714  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_indexnow_716  # noqa: F401,E402

@@ -19,6 +19,7 @@ import frappe
 from frappe.rate_limiter import rate_limit
 from frappe.utils import add_days, add_to_date, cint, flt, get_datetime, getdate, now_datetime, nowdate
 
+from vagabond import ho_chieu_thuan as H
 from vagabond import qua_qr_thuan as T
 from vagabond import so_don_erp_thuan as S
 
@@ -75,6 +76,30 @@ def _von_phan(mon):
 	return sum(von) if von and all(v > 0 for v in von) else 0.0
 
 
+def con_ngan_sach(ten, km, von, chay, khoa=True):
+	"""Còn đủ ngân sách và lượt cho thêm một phần quà không. Khoá chương trình rồi mới cộng: hai đơn cùng tranh phần cuối thì đơn sau
+	thấy đơn trước. Mô phỏng cộng riêng, không ăn vào ngân sách thật. khoa False chỉ để hiện lên trang, không dùng để cấp."""
+	from vagabond import khuyen_mai as K
+
+	if khoa:
+		K.khoa_ctkm([ten])
+	giu = frappe.db.sql("select gia_von_uoc, trang_thai from `tab%s` where ctkm = %%s and trang_thai in %%s%s" % (DT, " for update" if khoa else ""), (ten, T.GIU_TIEN + (T.MO_PHONG,)), as_dict=True)
+	giu = [r for r in giu if (r.trang_thai != T.MO_PHONG) == bool(chay)]
+	return T.vua_ngan_sach(km.get("qr_ngan_sach"), sum(flt(r.gia_von_uoc) for r in giu), von) and T.con_luot(km, len(giu), K.mon_moi_bo(km))
+
+
+def tao_ma(km, khach, sdt, han, nguon_ma):
+	"""Mã trong ví của đúng một khách. Trả mã."""
+	from vagabond import khuyen_mai as K
+	from vagabond.zalo_kich_ban import cat
+
+	vc = K._sinh_ma_moi(1)[0]
+	frappe.get_doc({"doctype": VC, "ma": vc, "ctkm": km["name"], "ten_ctkm": cat(km.get("ten"), 140), "trang_thai": "Chua dung", "han_dung": han,
+		"khach": cat(frappe.db.get_value("Customer", khach, "customer_name"), 140), "sdt": sdt, "danh_cho": khach, "gui_cho": nguon_ma,
+		"chi_nguoi_nhan": 1}).insert(ignore_permissions=True)
+	return vc
+
+
 # ---------------------------------------------------------------- đơn gốc
 
 def _tien_banh(o):
@@ -121,6 +146,10 @@ def nguon(don):
 
 
 def _con_dat(don, muc):
+	if H.la_khoa(don):  # quà của Hộ chiếu bánh: không có đơn gốc, đếm lại dấu
+		from vagabond import ho_chieu
+
+		return ho_chieu.con_dat(don)
 	n = nguon(don)
 	return bool(n) and T.don_con_dat(n["tien"], muc, n["huy"])
 
@@ -148,12 +177,8 @@ def cap(don):
 			continue
 		mon = _mon(km)
 		von = _von_phan(mon)
-		# Khoá chương trình rồi mới cộng: hai đơn cùng tranh phần ngân sách cuối thì đơn sau thấy đơn trước.
-		K.khoa_ctkm([ten])
-		giu = frappe.db.sql("select gia_von_uoc, trang_thai from `tab%s` where ctkm = %%s and trang_thai in %%s for update" % DT, (ten, T.GIU_TIEN + (T.MO_PHONG,)), as_dict=True)
 		chay = km["qr_che_do"] == "Tu chay"
-		giu = [r for r in giu if (r.trang_thai != T.MO_PHONG) == chay]
-		if not T.vua_ngan_sach(km.get("qr_ngan_sach"), sum(flt(r.gia_von_uoc) for r in giu), von) or not T.con_luot(km, len(giu), K.mon_moi_bo(km)):
+		if not con_ngan_sach(ten, km, von, chay):
 			continue
 		hom = getdate(nowdate())
 		han = add_days(hom, cint(km.get("qr_quet_ngay")) or 30)
@@ -263,7 +288,7 @@ def nhan(ma=None):
 	"""Khách đã xác minh số nhận quà vào Ví. Gọi lại (quét lại, mất mạng giữa chừng) trả đúng quà cũ, không cấp thêm."""
 	from vagabond import khuyen_mai as K
 	from vagabond import thanh_vien as tv
-	from vagabond.zalo_kich_ban import cat, ngay_vn
+	from vagabond.zalo_kich_ban import ngay_vn
 
 	tv._khong_cache()
 	nd, kh, ly = _phien()
@@ -298,10 +323,7 @@ def nhan(ma=None):
 	if cint(km.get("lan_moi_khach")) and cint(frappe.db.sql("select count(*) from `tab%s` where khach = %%s and ctkm = %%s and trang_thai != %%s for update" % DT,
 			(khach, q.ctkm, T.THU_HOI))[0][0]) >= cint(km["lan_moi_khach"]):
 		return {"ok": 0, "ly_do": "qua_het_luot"}
-	vc = K._sinh_ma_moi(1)[0]
-	frappe.get_doc({"doctype": VC, "ma": vc, "ctkm": q.ctkm, "ten_ctkm": cat(km.get("ten"), 140), "trang_thai": "Chua dung", "han_dung": han,
-		"khach": cat(frappe.db.get_value("Customer", khach, "customer_name"), 140), "sdt": nd, "danh_cho": khach, "gui_cho": "Quà trên mã QR",
-		"chi_nguoi_nhan": 1}).insert(ignore_permissions=True)
+	vc = tao_ma(km, khach, nd, han, "Quà trên mã QR")
 	frappe.db.set_value(DT, q.name, {"trang_thai": T.DA_NHAN, "khach": khach, "nhan_luc": now_datetime(), "voucher": vc})
 	frappe.db.commit()
 	return {"ok": 1, "cu": 0, "qua": q.cau_qua, "ma": vc, "han": ngay_vn(han), "trang_thai": "dung_duoc"}
@@ -461,9 +483,12 @@ def soat(ten):
 	if not q or q.trang_thai in (T.MO_PHONG, T.DOI_CHUNG):
 		return None
 	v = frappe.db.get_value(VC, q.voucher, ["name", "trang_thai", "han_dung", "hoa_don"], as_dict=True, for_update=True) if q.voucher else None
+	hc = H.la_khoa(q.don)
 	tt, huy_ma, loi = T.buoc_tiep(q, v, _con_dat(q.don, q.muc_don), nowdate())
+	if loi and hc:
+		loi = "Khách trả bánh sau khi dùng quà hộ chiếu, không còn đủ dấu"
 	if huy_ma:
-		frappe.db.set_value(VC, q.voucher, {"trang_thai": "Da huy", "ghi_chu": "Đơn gốc đã huỷ hoặc hoàn tiền"})
+		frappe.db.set_value(VC, q.voucher, {"trang_thai": "Da huy", "ghi_chu": "Khách trả bánh, không còn đủ dấu" if hc else "Đơn gốc đã huỷ hoặc hoàn tiền"})
 	moi = {"trang_thai": tt, "ngoai_le": loi, "kiem_luc": now_datetime()}
 	if tt == T.DA_DUNG:
 		from vagabond import khuyen_mai as K
@@ -507,7 +532,9 @@ def _can_soat():
 		where q.trang_thai in %%(mo)s and q.luc >= %%(tu)s%s and ((q.trang_thai = 'Cho nhan' and q.han_quet < %%(nay)s)
 			or (q.trang_thai = 'Da nhan' and (v.trang_thai != 'Chua dung' or v.han_dung < %%(nay)s)) or (q.trang_thai = 'Da dung'
 				and (ifnull(q.gia_von_that, 0) = 0 or ifnull(q.ngoai_le, '') != '' or v.trang_thai != 'Da dung' or hd.modified > q.kiem_luc))
-			or d.modified > q.kiem_luc or s.modified > q.kiem_luc or tr.modified > q.kiem_luc)""" % (DT, VC, S.DT, loc), gt, pluck=True)
+			or d.modified > q.kiem_luc or s.modified > q.kiem_luc or tr.modified > q.kiem_luc
+			or (left(q.don, 3) = 'HC:' and exists (select 1 from `tabSales Invoice` x where x.customer = q.khach_goc and x.modified > q.kiem_luc
+				and (x.is_return = 1 or x.docstatus = 2 or x.vgb_huy = 1))))""" % (DT, VC, S.DT, loc), gt, pluck=True)
 
 
 def _an_toan(ham, x):
@@ -573,12 +600,12 @@ def so_lieu(ctkm=None):
 	that = [r for r in ds if r.trang_thai == T.DA_DUNG]
 	ra.update(giu_ngan_sach=sum(flt(r.gia_von_uoc) for r in giu), von_doi=sum(flt(r.gia_von_that) or flt(r.gia_von_uoc) for r in that),
 		von_mo_phong=sum(flt(r.gia_von_uoc) for r in ds if r.trang_thai == T.MO_PHONG),
-		cac_le=[{"don": r.don, "hoa_don": r.hoa_don_doi or "", "ly_do": r.ngoai_le} for r in le[:20]])
+		cac_le=[{"don": frappe.db.get_value("Customer", r.khach_goc, "customer_name") if H.la_khoa(r.don) else r.don, "hoa_don": r.hoa_don_doi or "", "ly_do": r.ngoai_le} for r in le[:20]])
 	cu = [r for r in ds if get_datetime(r.luc) <= add_days(now_datetime(), -30)]
 	co = [r for r in cu if r.trang_thai not in (T.MO_PHONG, T.DOI_CHUNG)]
 	ra["so_sanh"] = T.so_sanh(_nhom_30(co), _nhom_30([r for r in cu if r.trang_thai == T.DOI_CHUNG]),
 		sum(flt(r.gia_von_that) or flt(r.gia_von_uoc) for r in co if r.trang_thai == T.DA_DUNG)) if co else None
 	if ctkm and not ds:
 		km = K._doc_ctkm(ctkm)
-		ra["thieu_von"] = 1 if T.dang_mo(km) and not _von_phan(_mon(km)) else 0
+		ra["thieu_von"] = 1 if (T.dang_mo(km) or H.dang_mo(km)) and not _von_phan(_mon(km)) else 0
 	return ra

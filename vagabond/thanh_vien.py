@@ -462,6 +462,10 @@ def toi():
 		'don_loi':ls['loi'], 'don_chua_mo':ls['chua_mo'], 'co_ho_so':bool(kh)}
 	ra.update(_phan_moi(kh, noi_dia))
 	ra['the_le'] = _the_le(kh.get('name'))
+	if kh:  # v1219: dấu và mốc của Hộ chiếu bánh, đếm từ hoá đơn thật
+		from vagabond import ho_chieu
+
+		ra['ho_chieu'] = ho_chieu.cho_trang(kh['name'])
 	# v658: hạng không được dùng điểm (diem_web.HANG_CAM_TIEU, cùng luật quầy và
 	# web) thì khối điểm trên trang không mời "Đặt bánh và dùng điểm".
 	from vagabond.diem_web import HANG_CAM_TIEU
@@ -1064,6 +1068,10 @@ def cap_vi_tv():
 			"sdt": noi_dia, "danh_cho": khach, "gui_cho": "Ví quà thành viên", "chi_nguoi_nhan": 1}).insert(ignore_permissions=True)
 		moi.append({"ma": ma, "ten": km.ten or "", "uu_dai": mo_ta_uu_dai(km)[0], "han": ngay_vn(han)})
 	frappe.db.commit()
+	# v1219: đủ dấu hộ chiếu thì quà vào ví ngay lúc mở trang, không đợi lượt quét. Lỗi ở đây không làm mất mã vừa cấp ở trên.
+	from vagabond import ho_chieu, qua_qr
+
+	moi += qua_qr._an_toan(ho_chieu.xet, khach) or []
 	return {'ok':1, 'moi':moi}
 
 

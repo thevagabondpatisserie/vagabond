@@ -168,6 +168,7 @@
     het_han: ['tv6_vc_het', 'Hết hạn', 'xam'], da_huy: ['tv6_vc_huy', 'Đã huỷ', 'xam'] };
   function veVi(d) {
     const g = tim('vi'); g.replaceChildren();
+    if (d.ho_chieu) veHoChieu(d.ho_chieu, g);
     const ds = d.vi || [];
     if (!ds.length) g.append(tao('p', C('tv6_vi_rong', 'Chưa có voucher nào. Quà sinh nhật và ưu đãi sẽ nằm ở đây.'), 'phu nho'));
     ds.forEach(v => {
@@ -183,6 +184,31 @@
       if (v.mon && v.mon.length) veQuaMon(v, trai, phai);
       ve.append(trai, phai); g.append(ve);
     });
+  }
+  /* v1219 Le Passeport Vagabond: mỗi loại bánh đã mua là một dấu, đủ mốc thì quà tự vào Ví. Số do máy chủ đếm từ hoá đơn. */
+  function veHoChieu(h, g) {
+    const o = tao('section', '', 'hc'); o.setAttribute('data-ho-chieu', '');
+    const ke = h.moc.find(m => !m.xong);
+    o.append(tao('h3', C('tv1219_ten', 'Hộ chiếu bánh'), 'hc-ten'),
+      tao('p', ke ? (ke.co >= ke.can ? C('tv1219_du', 'Quý khách đã đủ {can} loại bánh. Quà {qua} đang được chuyển vào Ví.', { can: ke.can, qua: ke.qua })
+        : C('tv1219_con', 'Còn {con} loại bánh nữa để nhận {qua}.', { con: ke.can - ke.co, qua: ke.qua }))
+        : C('tv1219_het', 'Quý khách đã nhận đủ quà của các mốc.')));
+    const tong = Math.max(h.so_dau, (ke || h.moc[h.moc.length - 1]).can), moc = {};
+    h.moc.forEach(m => { moc[m.can] = m; });
+    const luoi = tao('ol', '', 'hc-luoi');
+    for (let i = 0; i < Math.min(tong, 60); i++) {
+      const x = h.dau[i], li = tao('li', '', x ? 'co' : ''), hinh = tao('span', '', 'hc-hinh');
+      if (x && /^\/(files|assets)\//.test(x.anh || '')) { const a = tao('img'); a.src = x.anh; a.alt = ''; a.loading = 'lazy'; hinh.append(a); }
+      else hinh.append(tao('b', String(i + 1)));
+      li.append(hinh, tao('small', x ? x.ten : moc[i + 1] ? C('tv1219_qua', 'Quà') : '\u00a0'));
+      if (moc[i + 1]) li.classList.add('moc');
+      luoi.append(li);
+    }
+    const ds = tao('ul', '', 'hc-moc');
+    h.moc.forEach(m => { const li = tao('li'); li.append(tao('span', C('tv1219_moc', '{can} loại bánh: {qua}', { can: m.can, qua: m.qua })),
+      tao('span', m.xong ? C('tv1219_da_nhan', 'Đã nhận') : m.co + '/' + m.can, 'chip-tt ' + (m.xong ? 'xanh' : 'xam'))); ds.append(li); });
+    o.append(luoi, ds, tao('p', C('tv1219_ghi', 'Mỗi loại bánh một dấu, tính theo hoá đơn mang số điện thoại của Quý khách. Dấu mới có sau khi đơn hoàn tất.'), 'phu nho'));
+    g.append(o);
   }
   /* Quà là món: ảnh món, và nút để hệ thống tự đưa món vào đơn kế tiếp. Thu ngân không gõ mã. */
   function veQuaMon(v, trai, phai) {
@@ -685,7 +711,7 @@
      có mã mới. Lỗi mạng không chặn trang hồ sơ. */
   let viBao = '';
   async function capVi(d) {
-    if (!d || !(Number(d.vi_cho) > 0)) return '';
+    if (!d || !(Number(d.vi_cho) > 0 || (d.ho_chieu && d.ho_chieu.cho))) return '';
     try {
       const r = await api('cap_vi_tv', {});
       const n = ((r && r.ok && r.moi) || []).length;

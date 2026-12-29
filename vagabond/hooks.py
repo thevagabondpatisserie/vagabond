@@ -1194,6 +1194,8 @@ scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("v
 scheduler_events["cron"]["*/15 * * * *"].append("vagabond.diem_don.quet_tra_diem")
 # v1218: quà trên mã QR, bù đơn còn sót, hết hạn, thu hồi, đối chiếu giá vốn. Chưa chương trình nào bật thì gần như không làm gì.
 scheduler_events["cron"]["*/15 * * * *"].append("vagabond.qua_qr.quet")
+# v1219: Hộ chiếu bánh, thưởng khách vừa đủ dấu. Chưa chương trình nào bật thì không làm gì.
+scheduler_events["cron"]["*/15 * * * *"].append("vagabond.ho_chieu.quet")
 
 # Bộ sao kê chỉ được ghi qua cửa có khóa và kiểm quyền, không từ payload Desk.
 for _dt_bo_sk in ("Vagabond Ho So TT", "Vagabond De Nghi Chi", "Vagabond Hoan Tien", "Vagabond Cong No", "Journal Entry",

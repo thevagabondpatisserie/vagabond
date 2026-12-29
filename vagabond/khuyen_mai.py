@@ -816,6 +816,10 @@ def danh_muc():
 		"hang": [r.name for r in hang],
 		"nhom_khach": [r.name for r in nhom],
 		"nhom_mon": [r.name for r in nhom_mon],
+		# v1219: nhóm đang có món bán, cho bộ sưu tập của Hộ chiếu bánh.
+		"nhom_ban": frappe.db.sql_list("""select distinct item_group from `tabItem` where is_sales_item = 1 and disabled = 0 and standard_rate > 0 and item_group not in
+			('Nguyên vật liệu Thô', 'Bán thành phẩm Bánh', 'Bán thành phẩm Nước', 'Nhân bán thành phẩm', 'Tài sản Cố định', 'Công cụ Dụng cụ', 'Bao bì', 'Văn phòng phẩm')
+			order by item_group"""),
 		"quay": _quay_ds(),
 	}
 
@@ -840,7 +844,7 @@ def ds_ctkm(quay=None, nguon=None, khach=None, sdt=None, ngay=None, tat_ca=0):
 			"tu_ngay", "den_ngay", "gio_tu", "gio_den", "kenh", "quay",
 			"doi_tuong", "hang_khach", "nhom_khach", "nhom_mon", "da_dung",
 			"lan_moi_ngay", "lan_moi_ca", "lan_moi_khach", "so_lan_toi_da", "so_qua_toi_da",
-			"hien_web", "web_anh", "web_mo_ta", "vi_phat", "vi_dip", "tu_them", "qr_che_do",
+			"hien_web", "web_anh", "web_mo_ta", "vi_phat", "vi_dip", "tu_them", "qr_che_do", "hc_che_do",
 		] + THU_TRONG_TUAN,
 		order_by="uu_tien asc, ten asc",
 		limit_page_length=0,
@@ -1702,6 +1706,7 @@ TRUONG_CTKM = [
 	"so_lan_toi_da", "so_qua_toi_da", "ghi_chu", "hien_web", "web_anh", "web_mo_ta",
 	"vi_phat", "vi_dip", "vi_so_lan", "vi_han_ngay", "tu_them", "ten_qua_web",
 	"qr_che_do", "qr_don_tu", "qr_ngan_sach", "qr_quet_ngay", "qr_doi_chung",
+	"hc_che_do", "hc_moc", "hc_nhom", "hc_tu_ngay",
 ] + THU_TRONG_TUAN
 
 

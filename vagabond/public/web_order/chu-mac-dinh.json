@@ -10844,6 +10844,46 @@
     "nhom": "bien_nhan",
     "mac_dinh": "Nhận quà"
   },
+  "tv1219_ten": {
+    "ten": "Hộ chiếu bánh",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Hộ chiếu bánh"
+  },
+  "tv1219_du": {
+    "ten": "Quý khách đã đủ {can} loại bánh. Quà {qua} đang được chuyển ",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Quý khách đã đủ {can} loại bánh. Quà {qua} đang được chuyển vào Ví."
+  },
+  "tv1219_con": {
+    "ten": "Còn {con} loại bánh nữa để nhận {qua}.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Còn {con} loại bánh nữa để nhận {qua}."
+  },
+  "tv1219_het": {
+    "ten": "Quý khách đã nhận đủ quà của các mốc.",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Quý khách đã nhận đủ quà của các mốc."
+  },
+  "tv1219_qua": {
+    "ten": "Quà",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Quà"
+  },
+  "tv1219_moc": {
+    "ten": "{can} loại bánh: {qua}",
+    "nhom": "thanh_vien",
+    "mac_dinh": "{can} loại bánh: {qua}"
+  },
+  "tv1219_da_nhan": {
+    "ten": "Đã nhận",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Đã nhận"
+  },
+  "tv1219_ghi": {
+    "ten": "Mỗi loại bánh một dấu, tính theo hoá đơn mang số điện thoại ",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Mỗi loại bánh một dấu, tính theo hoá đơn mang số điện thoại của Quý khách. Dấu mới có sau khi đơn hoàn tất."
+  },
   "tv1218_qua_khong_thay": {
     "ten": "Không tìm thấy phần quà này. Quý khách vui lòng quét lại mã trên hoá đơn.",
     "nhom": "thanh_vien",
