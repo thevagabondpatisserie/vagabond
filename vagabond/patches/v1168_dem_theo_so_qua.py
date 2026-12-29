@@ -18,8 +18,10 @@ def dien_so_qua():
 	from vagabond import khuyen_mai as K
 	from vagabond import so_don_erp_thuan as S
 
-	n = 0
-	for ma in frappe.get_all("Vagabond CTKM", filters={"cach_thuc": ["in", K.CACH_TANG]}, pluck="name", limit_page_length=0):
+	n, loc, chi = 0, {"cach_thuc": ["in", K.CACH_TANG]}, getattr(frappe.flags, "vgb_chi_ctkm", None)
+	if chi is not None:
+		loc["name"] = ["in", list(chi) or [""]]  # ca bench: chỉ chương trình của ca, cùng cờ với qua_tang_don.xet
+	for ma in frappe.get_all("Vagabond CTKM", filters=loc, pluck="name", limit_page_length=0):
 		mot = K.mon_moi_bo({"name": ma})
 		for r in frappe.db.sql("select name, don from `tabVagabond CTKM Su Dung` where ctkm = %s and ifnull(da_tra, 0) = 0 and ifnull(so_qua, 0) = 0", (ma,), as_dict=True):
 			dl = frappe.db.get_value(S.DT, r.don, "du_lieu") if S.la_ma(r.don) else None

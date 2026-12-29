@@ -63,3 +63,14 @@ def _():
 	co = [{"variation_id": "KHAN", "quantity": 2, "qua_cho": "KM1"}]
 	la("giữ, bớt, chưa có dòng quà", [q.khong_them({"KHAN": 5}, co), q.khong_them({"KHAN": 1}, co), q.khong_them({"KHAN": 5}, []), q.khong_them({"TUI": 1}, co)],
 		[{"KHAN": 2}, {"KHAN": 1}, {"KHAN": 5}, {}])
+
+
+@ca("v1168 hoá đơn đơn Pancake cũ (Codex #1180): chỉ dựng đúng số quà sổ lượt đang giữ, không tự lấy phần còn trống; chương trình không giới hạn thì theo số hộp")
+def _():
+	o = {"id": "D1", "items": [{"quantity": 4, "variation_info": {"display_id": "HOP", "retail_price": 1}}]}
+	ra = []
+	for tran, so in ((5, 1), (5, 3), (5, 0), (0, 1)):
+		with _giu(L1=so, L2=1), patch.object(q, "_dang_giu", lambda *a: {"KM1": "L1"}), patch.object(K, "_doc_ctkm", lambda m: _km(tran)), \
+				patch.object(q, "_san_pham", lambda ds: {m: {"gia": 1} for m in ds}):
+			ra.append([(r["item_code"], r["qty"]) for r in q.dong_hoa_don(o)])
+	la("số khăn", ra, [[("KHAN", 1)], [("KHAN", 3)], [("KHAN", 1)], [("KHAN", 4)]])

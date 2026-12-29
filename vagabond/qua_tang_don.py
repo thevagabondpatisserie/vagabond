@@ -219,6 +219,14 @@ def _bo_cho(km, luot, khoa=False):
 	return max(1, bo) if bo is not None and luot else bo
 
 
+def _bo_dang_giu(km, luot):
+	"""Số phần quà sổ lượt đang ghi cho đơn, None là chương trình không giới hạn theo món. Dựng hoá đơn chỉ đọc số này, không tự
+	lấy thêm phần đang trống: hai hoá đơn cùng thấy một phần trống là tặng quá trần (Codex #1180). Cấp thêm chỉ ở soat_don_cu, dưới khoá."""
+	from vagabond import khuyen_mai as K
+
+	return None if K.qua_con(km) is None else max(1, K.bo_con(km, K.luot_qua(km["name"]).get(luot, 0)))
+
+
 def _san_pham(cac_ma):
 	ma = sorted({m for m in cac_ma if m})
 	return {r.name: {"ten": r.item_name or r.name, "gia": r.standard_rate or 0, "anh": r.image or ""} for r in frappe.get_all("Item",
@@ -454,7 +462,7 @@ def dong_hoa_don(o):
 	mua, tien = mua_cua(o.get("items"))
 	qua = []
 	for km in (_doc_ctkm(x) for x in sorted(giu)):
-		qua += vua(km, qua_cua(km, mua, tien), _bo_cho(km, giu[km["name"]])).items()
+		qua += vua(km, qua_cua(km, mua, tien), _bo_dang_giu(km, giu[km["name"]])).items()
 	sp = _san_pham([m for m, _sl in qua])
 	return [dict(DONG_TANG, item_code=m, qty=sl, price_list_rate=sp[m]["gia"]) for m, sl in qua if m in sp]
 

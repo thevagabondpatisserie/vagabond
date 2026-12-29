@@ -1,5 +1,6 @@
 """v1168 bench: quà giới hạn theo số món trên ERPNext thật (anh Việt 29/12/2026: "tính theo hộp"). Dữ liệu GIẢ, cách ly như ca 1161."""
 import json
+from unittest.mock import patch
 
 import frappe
 
@@ -60,8 +61,11 @@ def _():
 		q.soat_don_cu([cu("KIEM1168B", 3), cu("KIEM1168A", 4)])
 		la("A trước", _so(km), {"KIEM1168A": 4, "KIEM1168B": 1})
 		la("hoá đơn", [[(r["item_code"], r["qty"]) for r in B._dong_hang(cu(m, n))[0]] for m, n in (("KIEM1168A", 4), ("KIEM1168B", 3))], [[(hop, 4), (khan, 4)], [(hop, 3), (khan, 1)]])
-		q.soat_don_cu([cu("KIEM1168A", 4, 6), cu("KIEM1168B", 3)])
-		la("A huỷ thì B đủ", _so(km), {"KIEM1168B": 3})
+		hd = lambda m, n: [(r["item_code"], r["qty"]) for r in B._dong_hang(cu(m, n))[0]]  # noqa: E731
+		q.soat_don_cu([cu("KIEM1168A", 4, 6)])
+		la("A huỷ, B chưa soát lại: hoá đơn B vẫn đúng số đang giữ", (hd("KIEM1168B", 3), _so(km)), ([(hop, 3), (khan, 1)], {"KIEM1168B": 1}))
+		q.soat_don_cu([cu("KIEM1168B", 3)])
+		la("soát lại thì B đủ, hoá đơn theo sổ", (_so(km), hd("KIEM1168B", 3)), ({"KIEM1168B": 3}, [(hop, 3), (khan, 3)]))
 
 
 @ca("v1168 bench: quầy tính và ghi đúng số khăn đã tặng, đơn đặt sau chỉ còn phần còn lại")
@@ -87,6 +91,12 @@ def _():
 		km = _ct([(hop, 1)], [(khan, 1)], so_lan_toi_da=9)
 		a, b, so, gui = (_dat((hop, n)) for n in (3, 5, 2, 2))
 		q.ghi_luot(K._doc_ctkm(km), "KIEM1168P", "Pancake", "", "", 60000)
+		# Chương trình và lượt ngoài phạm vi ca, cũng chưa có số món: bản vá trong ca không được chạm.
+		ngoai = _ct([(hop, 1)], [(khan, 1)], tu_them=0, ten="Ngoài phạm vi kiểm 1161")
+		frappe.flags.vgb_chi_ctkm = [km]
+		q.ghi_luot(K._doc_ctkm(ngoai), "KIEM1168N", "Pancake", "", "", 0, so_qua=0)
+		so_ngoai = lambda: frappe.db.sql("select count(*), sum(so_qua), max(modified) from `tab%s` where ctkm != %%s" % q.LUOT, (km,))  # noqa: E731
+		truoc = so_ngoai()
 		la("Tặng món: chưa đổi cách thức thì bản vá thôi", V.ap(km, 9), None)
 		K.luu_ctkm(json.dumps({"cach_thuc": "Mua X tang Y"}), km)
 		C.sua(gui["id"], {"status": 2})
@@ -96,13 +106,19 @@ def _():
 		la("đã gửi đi thì không thêm khăn", cu_gui, {khan: 1})
 		V.dien_so_qua()
 		la("điền số món từ dòng quà trong đơn", _so(km), {a["id"]: 1, b["id"]: 1, so["id"]: 1, gui["id"]: cu_gui[khan], "KIEM1168P": 1})
-		ra = V.ap(km, 9)
-		la("số đơn", (ra["doi"], ra["bo_qua"], ra["loi"]), (2, 2, 0))
+		frappe.db.sql("update `tab%s` set so_qua = 0 where ctkm = %%s" % q.LUOT, (km,))
+		with patch.object(V, "KHAN", km), patch.object(V, "SO_QUA", 9):
+			V.execute()
+			mot = (_so(km), frappe.db.count("Error Log", {"method": ["like", "v1168:%"]}))
+			V.execute()
+			la("execute chạy lại không đổi", (_so(km), frappe.db.count("Error Log", {"method": ["like", "v1168:%"]})), mot)
 		la("trần", frappe.db.get_value(q.KM, km, ["so_lan_toi_da", "so_qua_toi_da"]), (0, 9))
 		sau = [C.doc(x["id"]) for x in (a, b, so)]
 		con_b = 9 - 3 - 1 - 1 - cu_gui[khan]
 		la("khăn", [q.qua_trong_don(o["items"]) for o in sau], [{khan: 3}, {khan: min(5, con_b)}, {khan: 1}])
 		la("tiền không đổi", [o["total_price_after_sub_discount"] for o in sau], [o["total_price_after_sub_discount"] for o in (a, b, so)])
 		dung("không vượt trần", sum(_so(km).values()) <= 9)
-		la("chạy lại", (V.ap(km, 9), V.bu_qua(km)["doi"]), (None, 0))
+		ra = V.bu_qua(km)
+		la("xét lại: giữ nguyên, bỏ qua, lỗi", (ra["doi"], ra["nguyen"], ra["bo_qua"], ra["loi"]), (0, 2, 2, 0))
+		la("lượt ngoài phạm vi giữ nguyên", so_ngoai(), truoc)
 	la("chương trình, mùa thật giữ nguyên", _that(), that)
