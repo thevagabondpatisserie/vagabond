@@ -271,6 +271,11 @@ def dung():
 	_truong("Material Request", [
 		{"fieldname": "bo_phan_yeu_cau", "fieldtype": "Data", "label": "Bộ phận yêu cầu", "insert_after": "schedule_date"},
 	])
+	# v1183: hai ô khai trên Món, site có từ trước; thiếu thì nhãn hiệu, quy cách trên đơn mua luôn trống mà không ai thấy.
+	_truong("Item", [
+		{"fieldname": "custom_thuong_hieu", "fieldtype": "Data", "label": "Thương hiệu", "insert_after": "item_name"},
+		{"fieldname": "custom_quy_cach", "fieldtype": "Data", "label": "Quy cách", "insert_after": "custom_thuong_hieu"},
+	])
 	# v991: tên hàng nhà cung cấp trên đơn mua, phiếu nhập (một mã nhiều hãng).
 	from vagabond.ten_hang_ncc import TRUONG_MOI as _o_hang
 	for _dt, _ds in _o_hang.items():

@@ -344,18 +344,33 @@ def mo_ta_moi(mo_ta, ten):
 	return "<div>%s</div>%s" % (dau, cu)
 
 
-O_IN = "{{ row.item_name }}</td>"
+O_TEN_MON = "{{ row.item_name }}"
+O_IN = O_TEN_MON + "</td>"
+IN_CU = "{%% if row.%s %%}<br><b>{{ row.%s | e }}</b>{%% endif %%}" % (O_HANG, O_HANG)
+DAU_MOI = "vgb_dac_diem_in(row)"
+# Mỗi dòng "Nhãn: giá trị" dưới tên món (dac_diem_hang.py); đơn cũ chưa có thì hàm trả tên hàng, không nhãn.
+IN_MOI = ("{% for nhan, gt in " + DAU_MOI + " %}<br>{% if nhan %}<span style=\"color:#6b6257;\">{{ nhan }}:</span> {{ gt | e }}"
+	"{% else %}{{ gt | e }}{% endif %}{% endfor %}")
+DUOI_MOI = IN_MOI + "</td>"
 
 
 def chen_vao_mau_in(html):
-	"""Mẫu in đơn mua thêm tên hàng dưới tên món. Đã có thì giữ nguyên; không thấy đúng một
-	ô tên món thì trả None, không đoán chỗ chèn. THUẦN."""
+	"""Mẫu in đơn mua: tên món in đậm, bên dưới là Nhãn hiệu, Xuất xứ, Quy cách. THUẦN.
+
+	Đã có thì giữ nguyên. Mẫu đã chèn tên hàng kiểu cũ (v991) thì thay đúng chỗ đó, giữ lời dặn, kho giao
+	đang có quanh nó. Không thấy đúng một chỗ thì trả None, không đoán."""
 	html = str(html or "")
-	if O_HANG in html:
+	if DAU_MOI in html:
 		return html
-	if html.count(O_IN) != 1:
+	if html.count(O_TEN_MON) != 1:
 		return None
-	return html.replace(O_IN, "{{ row.item_name }}{%% if row.%s %%}<br><b>{{ row.%s | e }}</b>{%% endif %%}</td>" % (O_HANG, O_HANG))
+	if html.count(IN_CU) == 1:
+		html = html.replace(IN_CU, IN_MOI)
+	elif O_HANG not in html and html.count(O_IN) == 1:
+		html = html.replace(O_IN, O_TEN_MON + DUOI_MOI)
+	else:
+		return None
+	return html if "<b>" + O_TEN_MON in html else html.replace(O_TEN_MON, "<b>" + O_TEN_MON + "</b>")
 
 
 # ============================================================ PHẦN CHẠM HỆ

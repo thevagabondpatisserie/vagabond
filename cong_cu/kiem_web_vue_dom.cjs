@@ -2034,7 +2034,7 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     const b=await context.newPage(); await b.goto(url+'/web_moi/banh#/dat-truoc'); await b.locator('#rail .day').nth(1).waitFor(); const mauNgay=await kieu(b,NGAY), mauChan=await kieu(b,CHAN); await b.close();
     for (const giao of [null,{nguoi_nhan:'Người Thử',sdt_nhan:'0900000000',dia_chi:'12 Đường Thử, Phường Thử Nghiệm',duong:'12 Đường Thử',phuong_ma:'P2'}]) {
       const p=await context.newPage(), gui=[]; await p.setViewportSize({width:390,height:844});
-      await p.route('**/api/method/vagabond.don_web.cau_hinh_web*',async r=>{const q=await r.fetch(),d=await q.json(); d.message.phuong=[{ma:'P1',ten:'Phường Bến Thử'},{ma:'P2',ten:'Phường Thử Nghiệm'}]; await r.fulfill({response:q,json:d});});
+      await p.route('**/api/method/vagabond.don_web.cau_hinh_web*',async r=>{const q=await r.fetch(),d=await q.json(); d.message.phuong=[{ma:'P1',ten:'Phường Bến Thử',khu:'q1',quan_cu:'Quận 1',cu:[],loai:''},{ma:'P2',ten:'Phường Thử Nghiệm',khu:'q1',quan_cu:'Quận 1',cu:[],loai:''}]; await r.fulfill({response:q,json:d});});
       await p.route('**/api/method/vagabond.banh_si.*',r=>{const u=r.request().url(); if(/dat_hang|gui_don|\.dat(\?|$)/.test(u))gui.push(r.request().postData()||u);
         return r.fulfill({json:{message:u.includes('san_sang')?{otp:1,kenh_ma:{zalo:1,whatsapp:1}}:{ok:1,ten:'Café Thử',ky_no:15,hom_nay:'2026-12-29',ngay_som:'2026-12-31',so_ngay:2,giao,no:null,lich_su:[],sap_giao:[],
           mon:[{ma:'A1',ten:'Croissant bơ Échiré',nhom:'',gia:32000,muc:[[1,32000]],anh:'',dvt:'Cái'}]}}});});

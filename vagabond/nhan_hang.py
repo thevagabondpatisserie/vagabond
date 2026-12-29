@@ -347,6 +347,7 @@ def chi_tiet(don):
 				"ten": r.item_name or r.item_code,
 				# v991: hãng và quy cách đã đặt, để Kho nhận đúng hàng.
 				"hang": r.get("vgb_hang_mua") or "",
+				"dd": r.get("vgb_dac_diem") or "",
 				# v1013: đếm xong giao cho bộ phận nào, đã dặn nhà cung cấp đóng gói ra sao.
 				"giao": ten_ngan_bo_phan(r.get("vgb_giao_cho") or ""),
 				"dan": r.get("vgb_dan_ncc") or "",
