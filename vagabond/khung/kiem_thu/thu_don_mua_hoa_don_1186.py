@@ -31,6 +31,8 @@ def _tinh():
 	la("đơn toàn hàng tặng vẫn tính được", dh.tinh([_d("1", 2, 0), _d("2", 2, 0)], [_h("1", 2)])["A"], 50.0)
 	la("dòng 0 đ trong đơn có tiền không kéo xuống", dh.tinh([_d("1", 2, 500), _d("2", 1, 0)], [_h("1", 2)])["A"], 100.0)
 	la("đơn khác không lẫn", dh.tinh(don + [_d("1", 1, 9, "B")], [_h("1", 1, "B")]), {"A": 0.0, "B": 100.0})
+	la("thiếu rất ít cũng không tròn thành đủ", dh.tinh([_d("1", 1, 100000000), _d("2", 1, 5000)], [_h("1", 1)])["A"], dh.CHUA_DU)
+	dung("mốc chưa đủ nằm dưới mốc chặn", dh.CHUA_DU < 99.99)
 	la("đơn không có số lượng", dh.tinh([_d("1", 0, 0)], [_h("1", 3)]), {"A": 0.0})
 	la("lấy số lớn hơn", [dh.phan_tram(0, {"phan_tram": 100.0}), dh.phan_tram(40, {"phan_tram": 0}), dh.phan_tram(None, None)], [100.0, 40.0, 0.0])
 
@@ -47,13 +49,15 @@ def _nhom():
 
 @ca("v1186 đọc theo đơn: tờ nháp để riêng, không tính phần trăm; một dòng hoá đơn không đếm hai lần; đơn lạ bỏ qua")
 def _doc():
-	o = lambda ten, hd, ds, don, dong, ton: frappe._dict(name=ten, hoa_don=hd, docstatus=ds, is_return=0, ton=ton, don=don, dong=dong)
+	o = lambda ten, hd, ds, don, dong, ton: frappe._dict(name=ten, hoa_don=hd, docstatus=ds, is_return=0, ton=ton, qty=ton, uom="Kg", pr_detail="PN-" + dong, don=don, dong=dong)
 	thang = [o("a", "HD-1", 1, "A", "1", 5)]
 	qua = [o("a", "HD-1", 1, "A", "1", 5), o("b", "HD-2", 1, "A", "1", 5), o("c", "HD-3", 0, "B", "9", 7), o("d", "HD-9", 1, "LA", "1", 1)]
 	dong = [frappe._dict(name="1", parent="A", stock_qty=20, amount=100)]
 	hoi = []
 
 	def sql(cau, *a, **k):
+		if "Quy Cach Doi Chieu" in cau:
+			return []
 		hoi.append(cau)
 		return list(thang if "pii.purchase_order in" in cau else qua)
 	with patch.object(frappe.db, "sql", sql), patch.object(frappe.db, "has_column", lambda *a: True, create=True), \
@@ -128,3 +132,28 @@ def _chan_tra_truoc():
 	po.update(per_billed=100)
 	la("ERPNext tự báo đủ thì vẫn chặn", chay(None)[0]["lap_duoc"], 0)
 	la("mỗi lần chỉ hỏi đúng đơn đang xem", {tuple(h) for h in hoi}, {("A",)})
+
+
+@ca("v1186 quy cách: phiếu nhập được xác nhận lại 500 g thành 1.000 g mỗi hộp thì hoá đơn 9 trên 18 hộp là 50%, không phải đủ")
+def _quy_cach():
+	cc = {"he_so_cu": 500, "he_so_moi": 1000, "uom": "Hộp"}
+	r = lambda qty, hs, uom="Hộp": {"qty": qty, "ton": qty * hs, "uom": uom}
+	la("đổi về quy cách lúc đặt", [dh.ve_quy_cach_goc(*x) for x in (
+		(r(9, 1000), cc), (r(9, 500), cc), (r(-9, 1000), cc), (r(9000, 1, "Gram"), cc), (r(9, 1000), None))],
+		[4500.0, 4500.0, -4500.0, 4500.0, 9000.0])
+
+	def doc(*hd):
+		qua = [frappe._dict(name="d%d" % i, hoa_don="HD-%d" % i, docstatus=1, is_return=int(q < 0), qty=q, ton=q * hs, uom="Hộp",
+			pr_detail="PN-1", don="A", dong="1") for i, (q, hs) in enumerate(hd)]
+
+		def sql(cau, *a, **k):
+			if "Quy Cach Doi Chieu" in cau:
+				return [frappe._dict(cc, dong_nhap="PN-1")]
+			return [] if "pii.purchase_order in" in cau else qua
+		with patch.object(frappe.db, "sql", sql), patch.object(frappe.db, "has_column", lambda *a: True, create=True), \
+				patch.object(frappe, "get_all", lambda *a, **k: [frappe._dict(name="1", parent="A", stock_qty=9000, amount=5400000)]):
+			return dh.doc(["A"])["A"]["phan_tram"]
+	la("9 hộp", doc((9, 1000)), 50.0)
+	la("đủ 18 hộp", doc((9, 1000), (9, 1000)), 100.0)
+	la("đủ rồi trả lại 9", doc((18, 1000), (-9, 1000)), 50.0)
+	la("hoá đơn cũ còn hệ số 500", doc((9, 500)), 50.0)

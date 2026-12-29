@@ -117,3 +117,20 @@ def _chan_tra_truoc():
 	hai.flags.ignore_permissions = True
 	hai.cancel()
 	la("huỷ một tờ", xem(), MO_NHAC)
+
+
+@ca("v1186 thật: phiếu nhập đã xác nhận lại quy cách 500 thành 1.000: hoá đơn 9 trên 18 hộp là 50% và vẫn trả trước được, đủ 18 hộp mới chặn")
+def _quy_cach_da_sua():
+	from vagabond import tra_truoc as tr
+	from vagabond.khung.kiem_that import quy_cach_252 as qc
+
+	pr, sr = qc._nen(co_don=True)
+	don = pr.items[0].purchase_order
+	qc._xac_nhan(pr, sr)
+	xem = lambda: (dh.doc([don])[don]["phan_tram"], tr.chi_tiet_don(don)["lap_duoc"])
+	mot = qc._pi(pr, qty=9)
+	mot.submit()
+	la("hoá đơn mang hệ số mới", mot.items[0].stock_qty, 9000)
+	la("mới một nửa", xem(), (50.0, 1))
+	qc._pi(pr, qty=9).submit()
+	la("đủ 18 hộp", xem(), (100.0, 0))
