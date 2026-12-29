@@ -132,6 +132,14 @@ function may(d, cai) {
   a.g.__dapChu.push('2.000 hộp'); await a.bam('#dinLai');
   const l = s.lan('dat_in.in_lai'); ra.in_lai = [l.length, l[0].a.khoa_tao === l[1].a.khoa_tao && l[0].a.khoa_tao.length >= 8, l[1].a.chat_lieu];
 
+  s = may(brief('Đã đặt in', { in_lai: true }, [], { dung_cho: 'In cho đơn khách', don_khach: 'EV-CU' })); a = appMoi(s, 'ds@vagabond.invalid');
+  a.chay('hoiNgay = function () { return Promise.resolve("2027-02-01"); }');
+  await a.mo('scrBrfXem("' + MA + '")');
+  s.tra['dat_in.in_lai'] = () => Promise.reject(new Error('mất mạng'));
+  a.g.__dapChon.push('In cho đơn khách'); a.g.__dapChu.push('EV-MOI', '500 thiệp'); await a.bam('#dinLai');
+  a.g.__dapChon.push('Tiệm dùng'); a.g.__dapChu.push('500 thiệp'); await a.bam('#dinLai');
+  ra.in_lai_khach = s.lan('dat_in.in_lai').map(x => [x.a.dung_cho, x.a.don_khach, x.a.chat_lieu]);
+
   s = may(brief('Đã duyệt giá', { don_mua: true, da_dat: true }), TM); a = appMoi(s, 'tm@vagabond.invalid');
   s.tra['dat_in.tep_soan_don'] = () => Promise.resolve({ tep: [{ url: '/private/files/bg.pdf', ten: 'bg.pdf' }] });
   s.tra['bao_gia_mua.doc_bao_gia'] = () => Promise.resolve({ ma: 'L2' });

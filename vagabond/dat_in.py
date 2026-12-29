@@ -569,9 +569,10 @@ def _chep_tep(goc, ten, ma=None):
 
 
 @frappe.whitelist(methods=["POST"])
-def in_lai(ma=None, chat_lieu=None, han=None, khoa_tao=None):
+def in_lai(ma=None, chat_lieu=None, han=None, khoa_tao=None, dung_cho=None, don_khach=None):
 	"""In lại mẫu cũ: brief mới cùng yêu cầu, cùng tệp đã duyệt, vào thẳng bước báo giá. khoa_tao do màn sinh
-	một lần: bấm hai lần hay mạng gửi lại vẫn một brief."""
+	một lần: bấm hai lần hay mạng gửi lại vẫn một brief. Mẫu từng in cho đơn khách thì phải nói lần này in cho đơn nào,
+	hay tiệm dùng: brief mới đã duyệt sẵn nên không sửa lại được."""
 	b = _b()
 	khoa_tao = str(khoa_tao or "").strip()[:60]
 	if len(khoa_tao) < 8:
@@ -587,17 +588,25 @@ def in_lai(ma=None, chat_lieu=None, han=None, khoa_tao=None):
 	n = b.ngay(han)
 	if not n or n < b._hom_nay():
 		frappe.throw("Chọn ngày cần có hàng, từ hôm nay.")
+	cho, don = cu.dung_cho, ""
+	if cu.dung_cho == KHACH:
+		cho, don = str(dung_cho or ""), " ".join(str(don_khach or "").split())[:b.TRAN["don_khach"]]
+		if cho not in DUNG_CHO:
+			frappe.throw("Chọn lần này in cho ai: tiệm dùng hay in cho đơn khách.")
+		if cho == KHACH and not don:
+			frappe.throw("Ghi đơn của khách lần này.")
+		don = don if cho == KHACH else ""
 	# Người làm cũ đã nghỉ: người bấm In lại tự xin báo giá.
 	lam = cu.nguoi_lam if b._nguoi_chon([cu.nguoi_lam]) else frappe.session.user
 	b._kiem_nguoi_lam(lam)
 	giu_o = ("ten", "loai", "muc_dich", "chu_bat_buoc", "luu_y", "co", "dang_o", "dai", "rong", "cao", "co_khac", "nha_in",
-		"dung_cho", "don_khach", "ma_hang", "link_loi", "nguoi_duyet", "duyet_luc")
+		"ma_hang", "link_loi", "nguoi_duyet", "duyet_luc")
 	doc = frappe.get_doc(dict({o: cu.get(o) for o in giu_o}, doctype=b.DT, trang_thai=b.TT_XONG, in_tt=IN_BG, nguoi_lam=lam, han=n, vong=1, ban_luu=1,
 		chat_lieu=str(chat_lieu or "").strip()[:b.TRAN["chat_lieu"]], nguoi_giao=frappe.session.user, khoa_tao=khoa_tao, doi_luc=b._bay_gio(),
-		in_lai_tu=cu.name, mau_goc=_goc(cu)))
-	if doc.dung_cho == KHACH:
-		# Đơn khách lần trước đã xong: lần này in cho đơn nào thì người đặt ghi lại.
-		doc.don_khach = ""
+		in_lai_tu=cu.name, mau_goc=_goc(cu), dung_cho=cho, don_khach=don))
+	if cu.dung_cho == KHACH:
+		# Mục đích cũ tả đơn, tên khách của lần trước.
+		doc.muc_dich = ""
 	doc.flags.vgb_brief = True
 	doc.insert(ignore_permissions=True)
 	for t in cu.tep:

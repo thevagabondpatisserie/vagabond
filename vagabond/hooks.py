@@ -1644,6 +1644,8 @@ permission_query_conditions = {
 	"Vagabond Atelier Lan Chay": "vagabond.atelier_ai.dieu_kien_doc_lan",
 	# v942: nhân viên giao hàng chỉ đọc vận đơn của mình, kể cả mở bằng link.
 	"Van Don": "vagabond.van_don.dieu_kien_doc",
+	# v1200: Thu mua chỉ đọc brief Bao bì, In ấn, kể cả qua Desk và cửa đọc chuẩn (Codex #1219).
+	"Vagabond Brief Thiet Ke": "vagabond.brief_thiet_ke.dieu_kien_doc",
 	# v1144: chat Zalo riêng chỉ chủ số Zalo đọc được, chặn cả System Manager.
 	"Vagabond Hoi Thoai": "vagabond.chat_rieng.dieu_kien_ht",
 	"Vagabond Tin Nhan": "vagabond.chat_rieng.dieu_kien_tin",
@@ -1653,6 +1655,7 @@ has_permission = {
 	"Vagabond Atelier Nhat Ky": "vagabond.atelier.co_quyen_doc_nk",
 	"Vagabond Atelier Lan Chay": "vagabond.atelier_ai.co_quyen_doc_lan",
 	"Van Don": "vagabond.van_don.co_quyen_doc",
+	"Vagabond Brief Thiet Ke": "vagabond.brief_thiet_ke.co_quyen_doc",
 	"Vagabond Hoi Thoai": "vagabond.chat_rieng.co_quyen",
 	"Vagabond Tin Nhan": "vagabond.chat_rieng.co_quyen",
 }

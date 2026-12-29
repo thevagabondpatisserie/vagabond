@@ -100900,6 +100900,17 @@ async function dinDocGia(d, g, xong) {
   g.doc = 'loi'; g.loi = 'Đọc lâu quá chưa xong. Điền tay các ô bên dưới.'; xong();
 }
 async function dinInLai(d) {
+  /* Mẫu từng in cho đơn khách: hỏi đơn lần này, brief mới duyệt sẵn nên không sửa lại được. */
+  var cho = d.dung_cho, don = '';
+  if (cho === 'In cho đơn khách') {
+    cho = await hoiChon('Lần này in cho ai', '', [{ k: 'In cho đơn khách', nhan: 'Đơn khách khác', mo_ta: 'Ghi mã đơn ở bước sau' }, { k: 'Tiệm dùng', nhan: 'Tiệm dùng', mo_ta: 'Chi phí của tiệm' }]);
+    if (!cho || BRF.d !== d) return;
+    if (cho === 'In cho đơn khách') {
+      don = await hoiChu('Đơn của khách lần này', 'Lần trước in cho ' + (d.don_khach || 'đơn chưa ghi mã') + '.', brfNho('in_lai_don', d), { goi_y: 'Mã đơn hoặc tên sự kiện', bat_buoc: 1, nut: 'Tiếp' });
+      if (!don || BRF.d !== d) return;
+      brfNho('in_lai_don', d, don);
+    }
+  }
   var v = await hoiChu('In lại mẫu này', 'Dùng đúng file đã duyệt, vào thẳng bước báo giá. Ghi chất liệu và số lượng lần này.', brfNho('in_lai', d) || d.chat_lieu, { goi_y: 'Ví dụ: giấy ivory 300, 2.000 hộp', bat_buoc: 1, nut: 'Chọn ngày cần hàng' });
   if (!v || BRF.d !== d) return;
   brfNho('in_lai', d, v);
@@ -100911,9 +100922,9 @@ async function dinInLai(d) {
   if (BRF.dang) return;
   var top = S.stack[S.stack.length - 1];
   BRF.dang = 1; busy(1);
-  try { r = await api('vagabond.dat_in.in_lai', { ma: d.name, chat_lieu: v, han: n, khoa_tao: kh }); }
+  try { r = await api('vagabond.dat_in.in_lai', { ma: d.name, chat_lieu: v, han: n, khoa_tao: kh, dung_cho: cho, don_khach: don }); }
   catch (e) { return baoTin(errMsg(e)); } finally { BRF.dang = 0; busy(0); }
-  delete DIN.khoa[d.name]; brfNho('in_lai', d, '');
+  delete DIN.khoa[d.name]; brfNho('in_lai', d, ''); brfNho('in_lai_don', d, '');
   toast('Đã mở việc in lại, ' + r.ten_lam + ' xin báo giá.', 4000);
   if (S.stack[S.stack.length - 1] === top && BRF.d === d) go(function () { return scrBrfXem(r.name); });
 }

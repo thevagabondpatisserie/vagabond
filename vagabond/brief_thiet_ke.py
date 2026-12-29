@@ -300,6 +300,27 @@ def _tm(user=None, vai=None):
 	return dat_in.la_thu_mua(user, vai)
 
 
+def _chi_thu_mua(user, vai=None):
+	"""Người đọc brief chỉ nhờ vai Thu mua: Desk, API tài liệu và tệp đính kèm cũng phải theo `quyen`."""
+	vai = set(vai) if vai is not None else _vai(user)
+	soan, duyet, gd = _bac(user, vai)
+	return bool(_tm(user, vai) and not (soan or duyet or gd or user == "Administrator" or "System Manager" in vai))
+
+
+def co_quyen_doc(doc, ptype=None, user=None):
+	"""Hook has_permission. Chỉ thu hẹp quyền Thu mua; người khác theo vai và chia sẻ như cũ."""
+	user = user or frappe.session.user
+	return bool(not _chi_thu_mua(user) or doc.get("loai") in LOAI_IN or doc.get("nguoi_lam") == user)
+
+
+def dieu_kien_doc(user=None):
+	"""Hook permission_query_conditions, cùng luật với co_quyen_doc."""
+	user = user or frappe.session.user
+	if not _chi_thu_mua(user):
+		return ""
+	return "(`tab%s`.loai in (%s) or `tab%s`.nguoi_lam = %s)" % (DT, ", ".join(frappe.db.escape(x) for x in LOAI_IN), DT, frappe.db.escape(user))
+
+
 def _quyen(doc):
 	return quyen(doc if isinstance(doc, dict) else doc.as_dict(), frappe.session.user, *_bac(), tm=_tm())
 

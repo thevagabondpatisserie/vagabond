@@ -121,6 +121,16 @@ def _in_lai():
 			m2 = _gia(moi, so_luong=200, tong=2400000)
 			la("so đơn giá lần trước: 10.000 lên 12.000", (m2["dat_in"]["lan_truoc"]["don_gia"], m2["dat_in"]["bao_gia"][0]["lech"]), (10000.0, 20.0))
 			la("brief cũ không tự so với lần sau", B.chi_tiet(d["name"])["dat_in"]["lan_truoc"], None)
+		k = _in(w, "khoa-in-khach", dung_cho=D.KHACH, don_khach="EV-CU", muc_dich="Đơn EV-CU, khách Giả")
+		with _Doi(w["tm"]):
+			k = D.khong_in(k["name"], k["ban_luu"], "Khách huỷ")
+			lai = lambda khoa, **a: D.in_lai(k["name"], "50 tờ", str(add_days(today(), 9)), khoa, **a)
+			_nem("chưa nói in cho ai", lambda: lai("khoa-lai-2"), frappe.ValidationError)
+			_nem("chưa ghi đơn khách mới", lambda: lai("khoa-lai-2", dung_cho=D.KHACH, don_khach=" "), frappe.ValidationError)
+			x, y = lai("khoa-lai-2", dung_cho=D.KHACH, don_khach="EV-MOI"), lai("khoa-lai-3", dung_cho=D.TIEM, don_khach="EV-MOI")
+			for z in (x, y):
+				nen._DA_TAO.append((B.DT, z["name"]))
+			la("brief mới mang đơn mới, không còn chữ của đơn cũ", [(z["dung_cho"], z["don_khach"], z["muc_dich"]) for z in (x, y)], [(D.KHACH, "EV-MOI", ""), (D.TIEM, "", "")])
 		f = frappe.get_doc("File", {"attached_to_doctype": B.DT, "attached_to_name": moi["name"]})
 		dung("designer mở được tệp từ brief mới", frappe.has_permission("File", "read", doc=f, user=w["ds"]) and len(f.get_content(encodings=[])) > 100)
 
@@ -182,7 +192,7 @@ def _thu_mua():
 	w = _w()
 	with um.patch("vagabond.kenh_zalo.bao", lambda *a, **k: None), _theo_vai_cua_ca(w):
 		with _Doi(w["mkt"]):
-			x = B.tao(_o(w["tag"]), w["ds"], "[]", "khoa-mxh-1")
+			x = B.tao(_o(w["tag"]), w["ds"], json.dumps([_tep(w["tag"], 8)]), "khoa-mxh-1")
 			nen._DA_TAO.append((B.DT, x["name"]))
 		with _Doi(w["tm"]):
 			_nem("brief mạng xã hội", lambda: B.tao(_o(w["tag"]), w["ds"], "[]", "khoa-tm-1"), frappe.PermissionError)
@@ -190,6 +200,12 @@ def _thu_mua():
 			d = B.tao(_o(w["tag"], loai=B.L_IN, co_khac="A5", dung_cho=D.KHACH, don_khach="EV-GIA"), w["ds"], "[]", "khoa-tm-2")
 			nen._DA_TAO.append((B.DT, d["name"]))
 			la("chỉ thấy brief in", [r["name"] for r in B.danh_sach("mo", tim=w["tag"])["ds"]], [d["name"]])
+			# Cửa đọc chuẩn của Frappe: tài liệu, danh sách, tệp đính kèm (Codex #1219).
+			tep = frappe.get_doc("File", {"attached_to_doctype": B.DT, "attached_to_name": x["name"]})
+			doc_duoc = lambda ma, u: bool(frappe.has_permission(B.DT, "read", doc=frappe.get_doc(B.DT, ma), user=u))
+			la("Thu mua đọc brief in, không đọc brief mạng xã hội và tệp của nó", (doc_duoc(d["name"], w["tm"]), doc_duoc(x["name"], w["tm"]), bool(frappe.has_permission("File", "read", doc=tep, user=w["tm"]))), (True, False, False))
+			la("danh sách chuẩn cũng vậy", frappe.get_list(B.DT, filters={"name": ["in", [d["name"], x["name"]]]}, pluck="name"), [d["name"]])
+			la("Marketing và người làm đọc như cũ", (doc_duoc(x["name"], w["mkt"]), doc_duoc(x["name"], w["ds"]), doc_duoc(x["name"], w["khac"])), (True, True, False))
 			la("mục đích giữ lại", (d["dung_cho"], d["don_khach"], d["dat_in"]), (D.KHACH, "EV-GIA", None))
 			_nem("Thu mua không duyệt mẫu", lambda: B.duyet(d["name"], B.nop(d["name"], d["ban_luu"], "[]", "https://x.example/a")["ban_luu"]), frappe.PermissionError)
 

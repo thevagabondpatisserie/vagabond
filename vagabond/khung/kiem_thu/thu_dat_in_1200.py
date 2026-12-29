@@ -87,6 +87,7 @@ def _man():
 	la("thiếu chất liệu thì không gửi, gửi hỏng không mất chữ", (k["gui_thieu"], k["gui_giu"]), (0, {"cl": "giấy 300, 1.000 hộp", "qc": "cán mờ, bế"}))
 	la("xong thì chép ngay lời nhắn có link", k["gui_xong"], [{"ma": "BTK-1", "ban_luu": 5, "chat_lieu": "giấy 300, 1.000 hộp", "loi": "cán mờ, bế"},
 		["The Vagabond nhờ báo giá in: Hộp mẫu.\nQuy cách, file in và chỗ gửi giá ở link này:\nhttps://s.example/bao-gia-in/k7"], False, True])
+	la("in lại mẫu của đơn khách thì hỏi đơn lần này, không mang đơn cũ", k["in_lai_khach"], [["In cho đơn khách", "EV-MOI", "500 thiệp"], ["Tiệm dùng", "", "500 thiệp"]])
 	la("in lại gửi hỏng rồi gửi lại cùng một khoá", k["in_lai"], [2, True, "2.000 hộp"])
 	la("soạn đơn mua mang mã brief", k["don"], ["/private/files/bg.pdf", "BTK-1"])
 	la("lưu đơn gửi kèm brief", k["don_luu"], "BTK-1")
@@ -123,3 +124,19 @@ def _link_nha_in():
 	la("đã chọn giá thì bỏ ô gửi", 'id="tong"' in T.dung_html(T.cong_khai(dict(d, in_tt=D.IN_OK))), False)
 	la("link hỏng nói rõ cách lấy link mới", "nhận link mới" in T.dung_html(None), True)
 	la("tên tệp tải xuống sạch", T.ten_tep_an_toan('a"\r\nX: 1/b.pdf'), "a X: 1 b.pdf")
+
+
+@ca("v1200 cửa đọc chuẩn: người chỉ có vai Thu mua đọc brief Bao bì, In ấn và brief của chính mình; người khác theo vai như cũ")
+def _cua_doc():
+	from unittest import mock
+
+	from vagabond import brief_thiet_ke as B
+
+	def doc(vai, loai, lam="ds"):
+		with mock.patch.object(B, "_vai", lambda user=None: set(vai)):
+			return B.co_quyen_doc({"loai": loai, "nguoi_lam": lam}, user="tm")
+	for vai in (["Thu mua"], ["Purchase User"], ["Purchase Manager", "Employee"]):
+		la("%s" % vai, [doc(vai, x) for x in B.LOAI], [x in B.LOAI_IN for x in B.LOAI])
+	la("brief giao cho chính mình", doc(["Thu mua"], B.L_MXH, "tm"), True)
+	la("kiêm Marketing, giám đốc, quản trị, hay không phải Thu mua thì hook không thu hẹp",
+		[doc(v, B.L_MXH) for v in (["Thu mua", "Marketing"], ["Thu mua", "Giám đốc"], ["Purchase User", "System Manager"], ["Employee"])], [True] * 4)
