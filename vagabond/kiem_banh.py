@@ -203,7 +203,7 @@ def dat_chua_roi(doc):
 	from vagabond.trang_don_thuan import dang_giao
 
 	try:
-		don = kiem_cuoi_ngay_thuan.doc_don(doc.get("don_trong_ngay"))
+		don = kiem_cuoi_ngay_thuan.doc_don(getattr(doc, "don_trong_ngay", None))
 		vd = {}
 		ma = sorted({x[0] for x in don if x[0]})
 		for i in range(0, len(ma), 200):

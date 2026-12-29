@@ -67,6 +67,15 @@ def _chan_ghi(diem, ngay):
 		kiem_kho._chan_neu_khong_duoc_sua()
 
 
+def _chan_xem(diem):
+	"""Phiếu đếm và chỗ lệch có mã đơn, mã bill: chỉ người đọc được bảng Kiểm bánh, hoặc người sửa được bảng quầy."""
+	from vagabond import kiem_kho
+
+	if frappe.has_permission("Kiem Banh Ngay", "read") or (not _la_sales(diem) and kiem_kho._duoc_sua()):
+		return
+	frappe.throw("Tài khoản này chưa có quyền xem phiếu đếm bánh.", frappe.PermissionError)
+
+
 def _luu(diem, doc):
 	from vagabond import kiem_kho
 
@@ -176,6 +185,7 @@ def phieu_dem(diem=None, ngay=None):
 	"""Danh sách món phải đếm. Món chưa đếm thì KHÔNG có số máy trong câu trả lời."""
 	from vagabond import kiem_kho
 
+	_chan_xem(diem)
 	ngay = getdate(ngay)
 	doc = _mo(diem, ngay)
 	if not _la_sales(diem):
@@ -469,6 +479,7 @@ def _goi_y(diem, doc, d, ngay):
 @frappe.whitelist()
 def cho_lech(diem=None, ngay=None, ma_hang=None):
 	"""Những chỗ nên xem trước của MỘT món đang lệch. Chỉ đọc; là gợi ý, không kết luận thay người."""
+	_chan_xem(diem)
 	ngay = getdate(ngay)
 	doc = _mo(diem, ngay)
 	d = next((x for x in doc.dong if x.ma_hang == ma_hang), None)

@@ -31,6 +31,7 @@ function nap() {
     document: tl, location: { href: '' }, setTimeout: function (f) { f(); }, confirm: function (t) { a.hoi.push(t); return a.dongY; },
     open: function () { return { document: { write: function (x) { a.in_ = x; }, close: function () {} }, focus: function () {}, print: function () { a.daIn = 1; } }; },
     fetch: function (u, o) {
+      if (/upload_file$/.test(u)) { a.tep = o.body.ds; return tra(200, { file_url: '/private/files/x.jpg' }); }
       var ten = u.split('.').pop(), b = JSON.parse(o.body);
       a.goi.push([ten, b]);
       if (a.hong && ten === 'luu_dem') return tra(417, a.hong);
@@ -40,9 +41,16 @@ function nap() {
         d.ket = x.so ? { dem: t, may: MAY[x.ma], lech: t - MAY[x.ma], sau: 0, ly_do: '', luc: '20:15', boi: 'Người Đếm' } : null;
       });
       if (ten === 'luu_ly_do') a.db.dong.filter(function (y) { return y.ma === b.ma_hang; })[0].ket.ly_do = b.ly_do;
+      if (ten === 'doc_phieu') return tra(200, { so: { BA1: { dem_sx: 1 }, BA2: { dem_d1: 3 }, BA3: { dem_sx: 2 } }, la: [{ ten: 'Bánh <lạ>', so: 2 }] });
       if (ten === 'cho_lech') return tra(200, { ds: [{ chu: 'Đơn <chưa> giao', don: [{ ma: 'W1', ngay: '2026-12-29' }] }] });
       return tra(200, JSON.parse(JSON.stringify(a.db)));
     } };
+  /* Ảnh giả: nén xong là một tệp. */
+  g.URL = { createObjectURL: function () { return 'blob:x'; }, revokeObjectURL: function () {} };
+  g.Image = function () { var t = this; t.width = 4000; t.height = 3000; Object.defineProperty(t, 'src', { set: function () { t.onload(); } }); };
+  g.FormData = function () { this.ds = []; }; g.FormData.prototype.append = function (k, v, t) { this.ds.push(t || [k, v]); };
+  var taoCu = tl.createElement.bind(tl);
+  tl.createElement = function (t) { var e = taoCu(t); if (t === 'canvas') { e.getContext = function () { return { drawImage: function () {} }; }; e.toBlob = function (f) { a.canh = [e.width, e.height]; f({}); }; } return e; };
   g.window = g; vm.createContext(g); vm.runInContext(src, g);
   a.g = g; a.tl = tl;
   a.lop = function () { return tl.body.querySelector('#db-lop'); };
@@ -107,6 +115,12 @@ function nap() {
   a = nap(); a.db.dong[0].lo[0].so = 5; a.db.dong[0].ket = { dem: 5, may: 5, lech: 0, sau: 0, ly_do: '', luc: '20:00', boi: '' };
   await a.g.DEM_BANH.mo('SALES', '2026-12-29', 'BA3'); await nghi();
   la('mở đúng món thì con trỏ nằm ở ô của món đó', a.mon('BA3').querySelector('[data-o]')._daFocus, true);
+  a.goi = []; i = a.go('BA3', 'dem_sx', '8'); a.focus = null;
+  var oAnh = a.lop().querySelector('#db-anh'); oAnh.files = [{}]; oAnh.dispatchEvent({ type: 'change', target: oAnh }); await nghi();
+  la('ảnh nén xuống 2000 điểm, tên tệp theo quy ước, để riêng tư', [a.canh, a.tep], [[2000, 1500], ['PHIEU-DEM-SALES-2026-12-29.jpg', ['is_private', '1']]]);
+  la('máy đọc ảnh: món đã đếm và món đang gõ giữ nguyên, món thiếu ngày làm chưa lưu được, không tự ghi gì', [a.mon('BA1').querySelector('[data-o]').value, a.mon('BA3').querySelector('[data-o]').value,
+    a.mon('BA2').querySelector('[data-o]').value, /Lưu 1 món/.test(a.lop().querySelector('#db-day').textContent), a.goi.filter(function (x) { return x[0] === 'luu_dem'; }).length], ['5', '8', '3', true, 0]);
+  la('dòng viết thêm được nói ra', /Bánh <lạ> \(2\)/.test(a.lop().querySelector('#db-bao').textContent), true);
   a.goi = [];
   i = a.go('BA3', 'dem_sx', '9'); a.dongY = false; await a.bam(a.lop().querySelector('[data-dong]'));
   la('đóng khi còn số chưa lưu thì hỏi', [a.hoi.length, !!a.lop()], [1, true]);

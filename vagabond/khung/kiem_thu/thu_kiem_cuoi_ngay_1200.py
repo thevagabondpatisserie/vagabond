@@ -128,7 +128,7 @@ def _nhan():
 	la("đã trả lời thì đợt sau không hỏi lại", (s["nhap_3"], h), (3, []))
 	bo = T.go_noi(T.doc_noi(json.dumps(n)), "nhap_2")
 	s2, _n, h = _noi(dict(s, nhap_2=9), json.dumps(bo), {1: 6, 2: 3})
-	la("quầy tự sửa ô đã nối: theo số tay, không kéo lại, không hỏi", (s2["nhap_2"], s2["nhap_3"], h), (9, 3, []))
+	la("quầy tự sửa ô đã nối: theo số tay, không kéo lại, không hỏi, không thêm ô khác", ([s2[k] for k in O], h), ([6, 9, 3, 0, 0, 0], []))
 	s, n, h = _noi({}, "", {i: 1 for i in range(1, 9)})
 	la("hơn sáu đợt thì gộp vào ô cuối, đủ tổng", (sum(s.values()), s["nhap_6"], h), (8, 3, []))
 	day = {k: 1 for k in O}

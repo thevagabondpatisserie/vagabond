@@ -812,7 +812,11 @@ var KB_LOC = (function () {
 		var nTuVan = document.getElementById("kb-tuvan");
 		if (nTuVan) nTuVan.onclick = kbTuVan;
 		var nutDem = document.getElementById("kb-dem");
-		if (nutDem) nutDem.onclick = function () { window.DEM_BANH.mo("SALES", NGAY_CHON, "", function () { VE_TRUOC = null; taiLai(); }); };
+		if (nutDem) nutDem.onclick = function () {
+			/* Kéo đơn mới nhất trong lúc người đếm ra tủ: đơn vừa giao mà bảng chưa biết thì món đó báo lệch oan. */
+			if (!daQua(NGAY_CHON)) API("dong_bo", { ngay: NGAY_CHON }).then(nhan).catch(function () {});
+			window.DEM_BANH.mo("SALES", NGAY_CHON, "", function () { VE_TRUOC = null; taiLai(); });
+		};
 		document.getElementById("kb-chot").onclick = function () {
 			if (!window.confirm("Chốt sổ hôm nay? Số còn lại sẽ chuyển thành tồn đầu ngày mai và bảng hôm nay bị khoá.")) return;
 			bao("Đang chốt ngày...");
