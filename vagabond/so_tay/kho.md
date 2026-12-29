@@ -736,7 +736,7 @@ Mỗi sáng 07:30 bot gửi nhóm Zalo bếp, Kho tên 10 món cần đếm. Má
 
 **Lưu ý**
 - Vào sổ rồi thì không sửa trên app được. Gõ sai thì báo kế toán.
-- Giá vốn theo sổ kho, tài khoản theo lần kế toán chọn trước.
+- Giá vốn theo sổ kho. Thiếu ghi Nợ 1381, thừa ghi Có 3381.
 - Đang đếm thì không ai thấy số tồn trên máy. Lệch thì báo giám đốc.
 - Bấm lại thẻ trong ngày là mở lại phiếu đó.
 - Phiếu bị huỷ hay đếm dở chưa chốt thì món đó chưa tính là đã đếm, máy chia lại.

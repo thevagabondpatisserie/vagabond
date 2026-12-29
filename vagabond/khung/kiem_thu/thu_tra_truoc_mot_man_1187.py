@@ -72,15 +72,14 @@ def _mot_man():
 	# Việc của hồ sơ mà phiếu trả trước không có. Thêm một dòng ở đây là quyết định có lý do.
 	ngoai_le = {
 		"suatk": "QT-31: tài khoản nhận chọn từ danh mục, không gõ tay",
-		"guithu": "Thư báo nhà cung cấp chưa có mẫu cho khoản trả trước", "xemthu": "như guithu",
 		"xuatbo": "Bản in phiếu chi đã đủ chữ ký và chứng từ",
 	}
 	an = set()
 	for doan in re.findall(r"!laPC[^\n]*(?:\n[^\n]*){0,24}", than):
 		an |= set(re.findall(r'data-hsv="([a-z_]+)"', doan.split("var nut = [];")[0]))
-	thua = sorted(k for k in an if k in ("dinhunc", "chontkchi", "chontk", "noidungck"))
-	la("bốn việc kế toán cần không bị giấu khỏi phiếu trả trước", thua, [])
-	dung("ngoại lệ vẫn còn thật", all('data-hsv="%s"' % k in than or k == "xemthu" for k in ngoai_le))
+	thua = sorted(k for k in an if k in ("dinhunc", "chontkchi", "chontk", "noidungck", "guithu", "xemthu", "guithuthu"))
+	la("các việc kế toán cần không bị giấu khỏi phiếu trả trước", thua, [])
+	dung("ngoại lệ vẫn còn thật", all('data-hsv="%s"' % k in than for k in ngoai_le))
 	pay = _than("04-tao-phieu.js", "scrPayView")
 	dung("màn phiếu chi giao phiếu trả trước cho màn hồ sơ", "return scrHoSoTTView(name, cuaDoc, ho)" in pay)
 	tat = (BEP / "04-tao-phieu.js").read_text(encoding="utf-8")

@@ -173,7 +173,7 @@ def ke_hoach_thu_loi(hs, vi_sao):
 	ma = hs.get("name") or ""
 	return {"loai": "viec", "chu_de": "cong_no", "ma_tin": "tm_hstt_thu_loi", "kiem": "hstt_thu_chua_gui",
 		"link": duong_mo(ma), "nguon": ma, "khoa": "hstt_thu:%s" % ma,
-		"tieu_de": "Hồ sơ %s đã chuyển tiền nhưng thư báo chưa gửi" % ma,
+		"tieu_de": "%s %s đã chuyển tiền nhưng thư báo chưa gửi" % ("Phiếu trả trước" if hs.get("loai") == "Tra truoc" else "Hồ sơ", ma),
 		"dong": ["Nhà cung cấp: %s" % (hs.get("ncc_ten") or hs.get("ncc") or ""),
 			"Lý do: %s" % (str(vi_sao or "").strip()[:160] or "chưa rõ"),
 			"Bấm link, sửa email nhà cung cấp nếu cần rồi bấm Gửi lại thư."],
@@ -317,4 +317,10 @@ def con_tu_choi(ma):
 
 
 def con_thu_chua_gui(ma):
+	from vagabond.lo_chi_tra_truoc import la_phieu
+
+	if la_phieu(ma):
+		from vagabond.thu_tra_truoc import da_gui
+
+		return ma not in da_gui([ma])
 	return not cint(frappe.db.get_value("Vagabond Ho So TT", ma, "email_da_gui"))
