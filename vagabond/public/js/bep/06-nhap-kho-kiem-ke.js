@@ -598,7 +598,7 @@ async function scrRecvDoc(name) {
          giữ nguyên cách cũ. */
       var tran = po ? Math.min(tren, po.con) : tren;
       return {
-        row: r.name, pr: docs[r.__pi].name, pi: r.__pi, code: r.item_code, nm: r.item_name || r.item_code, hang: r.vgb_hang_mua || '',
+        row: r.name, pr: docs[r.__pi].name, pi: r.__pi, code: r.item_code, nm: r.item_name || r.item_code, hang: r.vgb_hang_mua || '', dd: r.vgb_dac_diem || '',
         uom: r.uom || r.stock_uom || '', wh: r.warehouse, ord: tran,
         giao: shortDep(r.vgb_giao_cho || ''), dan: r.vgb_dan_ncc || '',
         tren: tren, po: po, coDon: r.purchase_order_item ? 1 : 0, hc: hcan[r.item_code] || 0,
@@ -864,7 +864,23 @@ function nhpNhac(x) {
 
 /* v991: hãng và quy cách đã đặt, để Kho nhận đúng hàng (một mã có nhiều hãng). */
 function nhpHang(x) {
-  return (x.hang ? '<div style="font-size:14px;font-weight:700;color:#0B7C93;line-height:1.4;word-break:break-word">' + h(x.hang) + '</div>' : '') + hdmDong(x);
+  return ddhDong(x) + hdmDong(x);
+}
+
+/* v1183 (anh Việt 29/12/2026): Nhãn hiệu, Xuất xứ, Quy cách dưới tên món, thay tên dài trên hoá đơn nhà cung cấp.
+   x.dd là ô chữ mỗi dòng "Nhãn: giá trị" (dac_diem_hang.py). Đơn cũ chưa có thì hiện tên hàng như trước. */
+function ddhDoc(dd) {
+  return String(dd || '').split('\n').map(function (s) {
+    var m = /^(Nhãn hiệu|Xuất xứ|Quy cách|Chất liệu|In ấn|Tên hàng):\s*(.*)$/.exec(s.trim());
+    return m ? [m[1], m[2]] : ['', s.trim()];
+  }).filter(function (x) { return x[1]; });
+}
+function ddhDong(x) {
+  var ds = ddhDoc(x.dd);
+  if (!ds.length && x.hang) return '<div style="font-size:14px;font-weight:700;color:#0B7C93;line-height:1.4;word-break:break-word">' + h(x.hang) + '</div>';
+  return ds.length ? '<div style="font-size:14px;line-height:1.5;word-break:break-word">' + ds.map(function (d) {
+    return '<div>' + (d[0] ? '<span style="color:#5a6070">' + d[0] + ':</span> ' : '') + '<b style="color:#0B7C93">' + h(d[1]) + '</b></div>';
+  }).join('') + '</div>' : '';
 }
 
 /* v1021: hãng được mua và tiêu chuẩn đã chốt của một món (hang_duoc_mua.py), chung cho Gom yêu cầu mua,
@@ -901,7 +917,7 @@ async function scrNhpDon(don) {
     anh1: '', anh2: '', scan: '', vuong: [], vuong_ghi: '',
     lines: (d.mon || []).map(function (m) {
       return {
-        dong: m.dong, code: m.ma, nm: m.ten, hang: m.hang || '', hang_duoc_mua: m.hang_duoc_mua || '', tieu_chuan: m.tieu_chuan || '', giao: m.giao || '', dan: m.dan || '', uom: m.dvt, wh: m.kho,
+        dong: m.dong, code: m.ma, nm: m.ten, hang: m.hang || '', dd: m.dd || '', hang_duoc_mua: m.hang_duoc_mua || '', tieu_chuan: m.tieu_chuan || '', giao: m.giao || '', dan: m.dan || '', uom: m.dvt, wh: m.kho,
         dat: m.sl_dat, daNhan: m.sl_da_nhan, con: m.sl_con,
         /* MAC DINH BANG CON LAI. Day la chot chan chong nhap trung lo.
            v930: hàng cân thì để 0, kho cân rồi gõ số kí (hang_can.py). */

@@ -6,6 +6,7 @@ bản in đọc đúng mức đơn đã tính.
 """
 
 import json
+import re
 
 from vagabond import thue_don_mua as thue
 from vagabond.bo_phan_nguoi import ten_ngan_kho
@@ -91,6 +92,23 @@ def sua_mau_in(html):
 	return html
 
 
+_SO_CU = re.compile(r'\{\{ "\{:,\.0f\}"\.format\((row\.|doc\.)?(\w+(?:\.\w+)?)\) \}\}')
+
+
+def vgb_so_in(v, le=0):
+	"""THUẦN: số trên bản in, dấu chấm hàng nghìn, dấu phẩy số lẻ. le: số lẻ tối đa, bỏ số 0 cuối.
+
+	Cột SL trước đây làm tròn về số nguyên: đặt 2,5 Kg in ra 2."""
+	chu = ("{:,.%df}" % le).format(float(v or 0))
+	chu = chu.rstrip("0").rstrip(".") if le else chu
+	return chu.translate(str.maketrans(",.", ".,"))
+
+
+def sua_so(html):
+	"""THUẦN: mọi ô số của mẫu in đi qua vgb_so_in. Ô số lượng giữ tới ba số lẻ."""
+	return _SO_CU.sub(lambda m: "{{ vgb_so_in(%s%s%s) }}" % (m.group(1) or "", m.group(2), ", 3" if "qty" in m.group(2) else ""), str(html or ""))
+
+
 def sua_mau_in_tren_site(ten=MAU_IN):
 	"""after_migrate, chạy sau ten_hang_ncc và bao_bi vì hai chỗ đó tìm ô tên món còn nguyên. Mẫu đã bị sửa khác đi thì ghi nhật ký, không đoán, không làm ngã lượt cập nhật."""
 	import frappe
@@ -106,7 +124,7 @@ def sua_mau_in_tren_site(ten=MAU_IN):
 		co_kho = chen_kho_giao(moi)
 		if co_kho is None:
 			frappe.log_error("Mẫu in %s không còn đúng một ô tên món, chưa ghi được kho nhận từng món." % ten, "in_don_mua: mẫu in đơn mua")
-		moi = co_kho or moi
+		moi = sua_so(co_kho or moi)
 		if moi == cu:
 			return 0
 		frappe.db.set_value("Print Format", ten, "html", moi)

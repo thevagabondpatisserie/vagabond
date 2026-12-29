@@ -10,6 +10,7 @@ import unittest.mock as um
 from pathlib import Path
 
 from vagabond import bang_gia_nhap as bg
+from vagabond import dac_diem_hang as dd
 from vagabond import gia_don_mua as gd
 from vagabond import sua_don_mua as sd
 from vagabond import ten_hang_ncc as th
@@ -97,10 +98,10 @@ class _Dm(_Po):
 	pass
 
 
-def _sua(gia, ten="", cu=300000, hang=M, lien=(), **o):
+def _sua(gia, ten="", cu=300000, hang=M, lien=(), gui=None, bao_bi=False, **o):
 	"""Chạy thật sua_don_mua.sua trên đơn giả. Trả (lỗi, dòng, các bước đã chạy)."""
 	r = _Dm(name="R1", idx=1, item_code="TRA-F", uom="Kg", conversion_factor=1000, stock_uom="Gram", rate=cu, price_list_rate=150000,
-		margin_type="Amount", margin_rate_or_amount=110000, vgb_hang_mua=hang, description=th.mo_ta_moi("Ghi chú", hang))
+		margin_type="Amount", margin_rate_or_amount=110000, vgb_hang_mua=hang, vgb_dac_diem="Nhãn hiệu: Cũ", description=th.mo_ta_moi("Ghi chú", hang))
 	d, buoc = _Dm(name="PO-1", docstatus=1, status="To Receive and Bill", supplier="A", items=[r], flags=_Dm()), []
 	d["add_comment"] = lambda loai, chu: buoc.append(("ghi chú", chu))
 	d.update(o)
@@ -109,9 +110,12 @@ def _sua(gia, ten="", cu=300000, hang=M, lien=(), **o):
 			um.patch.object(sd.frappe.db, "sql", lambda q, *a, **k: buoc.append("khoá") or [("PO-1",)] if "for update" in q else []), \
 			um.patch.object(sd.frappe.utils, "fmt_money", lambda v, precision=0: "%.0f" % v, create=True), \
 			um.patch.object(sd.frappe.utils, "escape_html", lambda x: x, create=True), \
+			um.patch.object(dd, "tinh", lambda ds: ["Nhãn hiệu: %s" % ((x["nguoi"] or {}).get("Nhãn hiệu") or x["hang"]) if x["hang"] else "" for x in ds]), \
+			um.patch.object(dd, "bao_bi_cua", lambda m: {"TRA-F": []} if bao_bi else {}), \
+			um.patch.object(dd, "nho", lambda *a: buoc.append(("nhớ",) + a)), \
 			um.patch.object(th, "lua_chon", lambda m: {"TRA-F": [_o(F, 190), dict(_o("Tên nhà khác", 5), ncc="B")]}):
 		try:
-			sd.sua("PO-1", "R1", gia, ten, gia_cu=300000, ten_cu=M)
+			sd.sua("PO-1", "R1", gia, ten, gia_cu=300000, ten_cu=M, dac_diem=gui)
 			return "", r, buoc
 		except Exception as e:
 			return str(e), r, buoc
@@ -124,8 +128,10 @@ def _sua_don():
 	la("giá, không còn phần chênh cũ", (r.rate, r.price_list_rate, r.margin_type, r.margin_rate_or_amount), (190000.0, 190000.0, "", 0))
 	la("tên, mô tả gửi nhà cung cấp", (r.vgb_hang_mua, M in r.description, "Ghi chú" in r.description), (F, False, True))
 	dung("ghi chú nói từ giá nào sang giá nào", "300000" in buoc[2][1] and "190000" in buoc[2][1])
+	la("đổi hàng thì nhãn hiệu cũ không sót lại", (r.vgb_dac_diem, [b for b in buoc if b[0] == "nhớ"]), ("Nhãn hiệu: " + F, []))
 	loi, r, _b = _sua(190000, "")
-	with um.patch.object(sd, "_quyen", lambda: None), um.patch.object(sd, "khoa_vi", lambda d: ""), \
+	la("bỏ tên hàng thì bỏ luôn ba dòng", r.vgb_dac_diem, "")
+	with um.patch.object(dd, "tinh", lambda ds: ["" for _x in ds]), um.patch.object(dd, "bao_bi_cua", lambda m: {}), um.patch.object(sd, "_quyen", lambda: None), um.patch.object(sd, "khoa_vi", lambda d: ""), \
 			um.patch.object(sd.frappe, "get_doc", lambda *a, **k: _Dm(name="PO-1", supplier="A", items=[r])), \
 			um.patch.object(th, "lua_chon", lambda m: {"TRA-F": [_o(F, 190), dict(_o("Tên nhà khác", 5), ncc="B")]}):
 		la("hộp sửa chỉ đưa tên của đúng nhà cung cấp, giá theo Kg", [(x["ten"], x["gia"]) for x in sd.xem("PO-1", "R1")["hang"]], [(F, 190000.0)])
@@ -146,6 +152,23 @@ def _sua_don():
 					x = sd.xem("PO-1", "R1")
 					la("%s, đơn %s" % (ten, tien), (x.get("gom"), x["hang"][0]["ten"], x["hang"][0]["gia"]), (mong[0], F, mong[1] * he))
 	la("bỏ tên hàng", (loi, r.vgb_hang_mua, "Hàng đặt" in r.description), ("", "", False))
+
+
+@ca("v1183 đơn đã xác nhận: chỉ sửa giá thì không đụng ba dòng; sửa ba ô thì ghi dòng và nhớ cho đơn sau; bao bì thì không nhớ")
+def _sua_dac_diem():
+	gui = '{"Nhãn hiệu":"Mẫu","Xuất xứ":"Nhật Bản","Quy cách":"Túi 1 kg"}'
+	loi, r, buoc = _sua(190000, M)
+	la("chỉ sửa giá", (loi, r.vgb_dac_diem, [b[0] for b in buoc if b[0] == "nhớ"]), ("", "Nhãn hiệu: Cũ", []))
+	loi, r, buoc = _sua(300000, M, gui=gui)
+	la("giá, tên giữ nguyên mà vẫn lưu", (loi, r.vgb_dac_diem, r.rate), ("", "Nhãn hiệu: Mẫu", 300000.0))
+	la("nhớ đúng nhà cung cấp, đúng tên", [b[1:3] for b in buoc if b[0] == "nhớ"], [("A", M)])
+	dung("ghi chú có dòng mới", any(b[0] == "ghi chú" and "Nhãn hiệu: Mẫu" in b[1] for b in buoc))
+	loi, r, buoc = _sua(300000, M, gui=gui, bao_bi=True)
+	la("bao bì", (loi, r.vgb_dac_diem, buoc), ("", "Nhãn hiệu: Cũ", ["khoá"]))
+	loi, r, buoc = _sua(300000, M, gui="[")
+	dung("gửi hỏng: " + loi, "chưa đọc được" in loi and "ghi" not in buoc)
+	loi, r, buoc = _sua(300000, M, gui=gui, lien=[("phiếu nhập", "PN-1")])
+	dung("có phiếu nhập thì không nhớ, không ghi: " + loi, "PN-1" in loi and buoc == ["khoá"])
 
 
 @ca("v1164 CỔNG CHẶN sửa đơn mua: đã có phiếu nhập, hoá đơn, phiếu trả trước, đơn đóng, giá hỏng, tên lạ, người khác vừa sửa thì không ghi gì")

@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1183
+- Nhãn hiệu, xuất xứ, quy cách trên đơn mua
+Mới: Đơn mua ghi riêng từng dòng Nhãn hiệu, Xuất xứ, Quy cách dưới tên món, thay tên dài trên hoá đơn nhà cung cấp. Bao bì ghi Quy cách, Chất liệu, In ấn. | Nhãn hiệu, xuất xứ, quy cách trên đơn mua
+Mới: Số trên bản in đơn mua có dấu chấm hàng nghìn, cột SL in đúng số lẻ như 2,5 Kg. | Nhãn hiệu, xuất xứ, quy cách trên đơn mua
+Việc Thu mua: Xuất xứ hệ thống không đoán. Bấm Sửa giá, nhãn hiệu ở Gom yêu cầu mua, ghi xuất xứ theo vỏ hộp một lần cho mỗi hàng. | Nhãn hiệu, xuất xứ, quy cách trên đơn mua
+Việc Kho: Lúc nhận hàng so nhãn hiệu, quy cách dưới tên món với nhãn trên thùng. | Nhãn hiệu, xuất xứ, quy cách trên đơn mua
+
 ## v1179
 - Quà tặng máy tự thêm vào đơn đặt
 Mới: Chương trình Tặng món và Mua X tặng Y ở màn Khuyến mãi có ô Tổng số món quà. Tặng đủ số món là máy tự ngừng, không cần ngày kết thúc. | Quà tặng máy tự thêm vào đơn đặt
