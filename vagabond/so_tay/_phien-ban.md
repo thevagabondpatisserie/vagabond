@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1196
+## v1199
 - Hạn duyệt đơn 24 giờ và nhắc duyệt
 - Ghim app ra màn hình chính bị báo điện thoại mới
 Mới: Đơn nhân sự nào cũng có hạn duyệt 24 giờ. Người phụ trách bộ phận được báo ngay, nhắc lại tới khi duyệt hoặc từ chối, duyệt được ngay trên hộp nhắc khi vào app. | Hạn duyệt đơn 24 giờ và nhắc duyệt

@@ -654,7 +654,7 @@
 - Nguyên văn: "Hiện tại không sử dụng lark để báo tiền chuyển khoản sepay nữa". Phần Sales anh chọn "Làm đi": khách trả đủ tiền đơn đặt trước thì điện thoại Sales trong ca báo, bấm mở đúng đơn.
 - Móc một nơi `cua_don.xong_tien`, báo ở `bao_du_tien.py`, mỗi đơn mỗi mức tiền một lần. Ngoài 7h tới 22h chỉ báo người còn trong ca. Không vào nhóm Zalo, không ghi tên khách. Ca chốt `thu_bao_du_tien_1184` (khung và bench).
 
-## Duyệt đơn nhân sự trong 24 giờ (anh Việt 29/12/2026, v1196)
+## Duyệt đơn nhân sự trong 24 giờ (anh Việt 29/12/2026, v1199)
 - Mọi loại đơn nhân sự (bổ sung công, xác nhận lượt chấm, xin nghỉ, thiết bị mới...) phải báo cho trưởng bộ phận và được duyệt hoặc từ chối trong 24 giờ kể từ lúc lập đơn. Nhắc liên tục tới khi xử lý xong, không để tồn tới cuối tháng. Một nguồn `nhac_duyet_ns.py`.
 - Tiêu đề, tên dòng trên màn không bao giờ là mã nội bộ không dấu.
 - Ghim app ra màn hình chính không phải là đổi thiết bị. Không tự duyệt thiết bị chỉ vì giống loại máy.
