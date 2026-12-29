@@ -12,6 +12,15 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1180
+- Lô chi MB: MB trừ cả lô một dòng sao kê
+- Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
+- Lô chi MB: đính tệp zip UNC cả lô
+Mới: Tải kết quả từ MB ngay ở danh sách Lô chi MB: chọn tệp zip UNC của lô nào cũng được, hệ thống tự xếp về đúng lô và đính vào từng hồ sơ. Không cần tải bảng kết quả nữa. | Lô chi MB: MB trừ cả lô một dòng sao kê
+Mới: Lô đã ra tiền mà còn thiếu UNC thì hiện trong Việc cần làm của Kế toán, đủ thì tự mất. | Lô chi MB: MB trừ cả lô một dòng sao kê
+Sửa: Lô chuyển nhiều đợt thì đợt nào đủ UNC ghi nhận được đợt đó, kể cả hai hồ sơ cùng số tiền. | Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
+Việc Kế toán / Thu mua: Chuyển xong trên MB, tải tệp zip UNC rồi bấm Tải kết quả từ MB ở danh sách Lô chi MB. | Lô chi MB: MB trừ cả lô một dòng sao kê
+
 ## v1177
 - Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi
 - Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả

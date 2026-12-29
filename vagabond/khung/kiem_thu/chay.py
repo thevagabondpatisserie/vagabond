@@ -836,6 +836,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_ra_app_976,
 	thu_ra_du_chi_1149,
 	thu_lo_chi_nhieu_dot_1169,
+	thu_lo_chi_tu_xep_1180,
 	# v977 đối chiếu công nợ với nhà cung cấp, trang supplier (anh Việt 22/12/2026).
 	thu_doi_chieu_ncc_977,
 	# v1060 Cổng nhà cung cấp: đăng nhập bắt buộc, đơn mua, thanh toán, lịch nghỉ, quà (anh Việt 25/12/2026).

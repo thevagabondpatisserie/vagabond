@@ -596,13 +596,9 @@ def _nap_unc_truoc_bang():
 	bang = _pdf_gia("bang-khac-" + lo["ma"])
 	chu[bang] = _bang_chu(_ref_gia(), [(cap[0][1].name, tien[0], True, "2635%010d" % 21)])
 	t2 = [_tep_gia("Ket qua giao dich - khac.pdf", bang), _tep_gia("unc-truoc-2.zip", z.getvalue())]
-	frappe.db.savepoint("ca852_unc")
-	try:
-		_nap(lo, t2, chu)
-		dung("tờ UNC khác số tham chiếu bảng bị từ chối", False)
-	except frappe.ValidationError as e:
-		frappe.db.rollback(save_point="ca852_unc")
-		dung("báo tờ không mang số tham chiếu lô", "số tham chiếu" in str(e))
+	man = _nap(lo, t2, chu)
+	la("bảng lưu, tờ UNC khác số tham chiếu không đính", (man["nap"]["thanh_cong"], man["nap"]["unc_moi"]), (1, 0))
+	dung("báo tờ chưa có trên sao kê", any("số tham chiếu" in x for x in man["nap"]["bo_tep"]))
 	la("vẫn không đính tờ nào", dem_unc(cap[0][1].name), 0)
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 
@@ -630,4 +626,103 @@ def _nap_lan_luot():
 		_DA_TAO.extend((b["doctype"], b["name"]) for b in bo)
 		g.reload()
 		la("%s đúng dòng, đúng số" % h.name, [float(r.allocated_amount) for r in g.payment_entries if r.payment_entry == bo[0]["name"]], [float(t)])
+	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
+
+
+def _bt_1180(ba, ma_lo, ref, tien, so_gd, ngay=None):
+	g = frappe.new_doc("Bank Transaction")
+	g.date, g.bank_account, g.deposit, g.withdrawal = ngay or today(), ba, 0, tien
+	g.description = "VAGABOND TT Lo %s %s GD %s" % (ma_lo, so_gd, ref)
+	g.reference_number = "FT-KIEM1180-%s" % frappe.generate_hash(length=5)
+	_luu(g)
+	g.submit()
+	return g
+
+
+def _zip_1180(ref, ds, chu):
+	"""ds: [(hồ sơ, tiền, FT)]. Trả byte tệp zip UNC một lần chuyển."""
+	import io
+	import zipfile
+
+	z = io.BytesIO()
+	with zipfile.ZipFile(z, "w") as zz:
+		for h, t, ft in ds:
+			b = _pdf_gia("unc1180-%s-%s" % (ref, h))
+			chu[b] = _unc_chu(ref, h, t, ft)
+			zz.writestr("99990001_FT%s.pdf" % ft, b)
+	return z.getvalue()
+
+
+def _tha(tep, chu):
+	import json as _j
+
+	theo_khoa = {_khoa_pdf(b): c for b, c in chu.items()}
+	with patch.object(lc, "_chu_pdf", lambda b: chu.get(b) or theo_khoa.get(_khoa_pdf(b), "")), patch.object(lc, "_vet", lambda *a, **k: None):
+		return lc.nap_tep_mb(_j.dumps(tep))
+
+
+@ca("v1180 lô chi: thả zip UNC ở danh sách, KHÔNG có bảng kết quả: máy xếp đúng lô, đúng lần chuyển kể cả hai hồ sơ cùng số tiền; đủ đợt nào ghi được đợt đó, Nợ 331, Có đúng ngân hàng, đúng ngày sao kê; thả lại không đính thêm")
+def _tha_tep():
+	from frappe.utils import add_days
+	from vagabond.tra_tien_app import dem_unc
+
+	truoc = _dem_that()
+	tk_ba = _ngan_hang_gia(cong_ty())
+	tien = [1346000, 1346000, 7127000]
+	cap = [_ho_so_chung(tk_ba, t, unc=False) for t in tien]
+	ten = [h.name for _hd, h in cap]
+	lo = _lo_da_xuat(ten)
+	r1, r2, chu = _ref_gia(), _ref_gia(), {}
+	hom_qua = str(add_days(today(), -1))
+	g1 = _bt_1180(tk_ba[1], lo["ma"], r1, tien[0], 1, hom_qua)
+	g2 = _bt_1180(tk_ba[1], lo["ma"] + " DOT 2", r2, tien[1] + tien[2], 2)
+	thieu = lambda: [x["thieu"] for x in lc.viec_thieu_unc() if x["ma"] == lo["ma"]]
+	la("nhắc thiếu ba tờ", thieu(), [3])
+	z1 = _zip_1180(r1, [(ten[0], tien[0], "2635%010d" % 41)], chu)
+	z2 = _zip_1180(r2, [(ten[1], tien[1], "2635%010d" % 42), (ten[2], tien[2], "2635%010d" % 43)], chu)
+	kq = _tha([_tep_gia("unc-1180-2.zip", z2)], chu)
+	la("xếp đúng lô", ([(x["ma"], x["ok"]) for x in kq["lo"]], kq["bo"]), ([(lo["ma"], 1)], []))
+	la("UNC vào đúng hai hồ sơ đợt hai, còn thiếu một", ([dem_unc(x) for x in ten], thieu()), ([0, 1, 1], [1]))
+	la("đợt hai ghi được, hồ sơ chưa có UNC thì không", [x["ok"] for x in _ghi(lo)["ket_qua"]], [0, 1, 1])
+	_tha([_tep_gia("unc-1180-1.zip", z1)], chu)
+	_tha([_tep_gia("unc-1180-1b.zip", z1)], chu)
+	la("đủ UNC, thả lại không đính thêm, hết nhắc", ([dem_unc(x) for x in ten], thieu()), ([1, 1, 1], []))
+	la("ghi nốt", [x["ok"] for x in _ghi(lo)["ket_qua"]], [1, 1, 1])
+	tk_nh = frappe.db.get_value("Bank Account", tk_ba[1], "account")
+	for (hd, h), t, g, ngay in zip(cap, tien, (g1, g2, g2), (hom_qua, today(), today())):
+		bo = hs._but_toan_cua_ho_so(h.name)
+		_DA_TAO.extend((b["doctype"], b["name"]) for b in bo)
+		la("%s một bút toán" % h.name, len(bo), 1)
+		g.reload()
+		la("%s đúng dòng sao kê, đúng số" % h.name, [float(r.allocated_amount) for r in g.payment_entries if r.payment_entry == bo[0]["name"]], [float(t)])
+		la("%s ngày chi theo sao kê" % h.name, str(frappe.db.get_value(DT, h.name, "ngay_thanh_toan")), str(ngay))
+		gl = frappe.get_all("GL Entry", filters={"voucher_type": bo[0]["doctype"], "voucher_no": bo[0]["name"], "is_cancelled": 0}, fields=["account", "debit", "credit", "party"])
+		la("%s Nợ 331" % h.name, [(r.account, float(r.debit), r.party) for r in gl if float(r.debit) > 0], [(hd.credit_to, float(t), hd.supplier)])
+		la("%s Có đúng ngân hàng" % h.name, [(r.account, float(r.credit)) for r in gl if float(r.credit) > 0], [(tk_nh, float(t))])
+	la("hai dòng sao kê đối chiếu đủ", [g1.status, g2.status], ["Reconciled"] * 2)
+	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
+
+
+@ca("v1180 lô chi: UNC cũ của lô đã huỷ không vào lô mới dù trùng mã hồ sơ và số tiền; số tham chiếu chưa lên sao kê thì không đính, không lưu gì")
+def _unc_lo_huy():
+	from vagabond.tra_tien_app import dem_unc
+
+	truoc = _dem_that()
+	tk_ba = _ngan_hang_gia(cong_ty())
+	_hd, h = _ho_so_chung(tk_ba, 1347000, unc=False)
+	cu = _lo_da_xuat([h.name])
+	frappe.db.set_value(lc.DT, cu["ma"], "trang_thai", lc.TT_HUY, update_modified=False)
+	moi = _lo_da_xuat([h.name])
+	r_cu, r_la, chu = _ref_gia(), _ref_gia(), {}
+	_bt_1180(tk_ba[1], cu["ma"], r_cu, 1347000, 1)
+	kq = _tha([_tep_gia("unc-1180-cu.zip", _zip_1180(r_cu, [(h.name, 1347000, "2635%010d" % 51)], chu))], chu)
+	la("về lô cũ, bị từ chối vì đã huỷ", [(x["ma"], x["ok"]) for x in kq["lo"]], [(cu["ma"], 0)])
+	frappe.db.savepoint("ca1180")
+	try:
+		_nap(moi, [_tep_gia("unc-1180-la.zip", _zip_1180(r_la, [(h.name, 1347000, "2635%010d" % 52)], chu))], chu)
+		dung("số chưa có trên sao kê bị từ chối", False)
+	except frappe.ValidationError as e:
+		frappe.db.rollback(save_point="ca1180")
+		dung("nói chưa có tiền ra trên sao kê", "chưa có tiền ra trên sao kê" in str(e))
+	la("không tờ nào vào hồ sơ, lô mới không lưu gì", (dem_unc(h.name), frappe.db.get_value(lc.DT, moi["ma"], "ket_qua_mb") or ""), (0, ""))
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)

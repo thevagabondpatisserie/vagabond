@@ -2090,6 +2090,8 @@ function vclMo(x) {
      cham). Mo bang man Ho so TT thi may chu bao "Khong tim thay Vagabond Ho
      So TT ...". Man Ho so thanh toan da chia dung tu v408 bang o data-hspc,
      man nay tra no not. */
+  /* v1180: lô chi MB thiếu UNC, `ma` là mã lô. */
+  if (l === 'ho_so_tt' && +x.lo_chi) return go(function () { return scrLoChiXem(x.ma); });
   if (l === 'ho_so_tt') return go(function () { vclLaPhieuChi(x) ? scrPayView(x.ma) : scrHoSoTTView(x.ma); });
   /* Hai nhanh them 31/08/2026 cho che do giam doc: hai anh chi con thay ba
      loai viec he trong, nen ba loai do bat buoc phai bam mo duoc ngay tren

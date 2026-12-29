@@ -2164,9 +2164,9 @@ Từ khoá: dòng gộp, trừ một cục, SePay báo một khoản cả lô, V
 MB có thể trừ cả lô một dòng ("VAGABOND TT Lo LC-... N GD ..."). Máy nhận dòng đó theo mã lô hay số tham chiếu lô.
 
 **Các bước**
-1. Trên BIZ MBBank tải bảng "Thông tin chi tiết giao dịch lô" (PDF) và tệp zip UNC của lô.
-2. Mở lô, bấm [[Tải kết quả từ MB]], chọn cả hai tệp. Máy đọc trạng thái từng lệnh, tự đính UNC vào từng hồ sơ.
-3. Lệnh MB báo không thành công hay lệch tiền hiện đỏ: không được ghi nhận, kế toán xử riêng.
+1. Trên BIZ MBBank tải tệp zip UNC của lô, giữ nguyên tệp. Không cần tải bảng kết quả.
+2. Ở danh sách lô bấm [[Tải kết quả từ MB]], chọn tệp zip, của lô nào cũng được, nhiều lô một lượt cũng được. Hệ thống xếp về đúng lô theo số tham chiếu trên sao kê và đính UNC vào từng hồ sơ.
+3. Mở lô, thẻ "Kết quả chuyển từ MB" cho thấy từng lần chuyển đã đủ UNC chưa. Lệnh MB báo không thành công hay lệch tiền hiện đỏ: không được ghi nhận, kế toán xử riêng.
 4. Thẻ "Dòng gộp đúng tổng" hiện thì bấm [[Ghi nhận các dòng đã khớp]]: máy ghi phiếu chi đúng số từng hồ sơ, nối vào phần tương ứng của dòng gộp.
 
 **Lưu ý**
@@ -2175,8 +2175,9 @@ MB có thể trừ cả lô một dòng ("VAGABOND TT Lo LC-... N GD ..."). Máy
 - Đã có dòng gộp thì mọi lệnh trong lô bị chặn chuyển lần hai.
 - Chưa tải kết quả MB thì dòng gộp phải đúng tổng cả lô. Đã tải thì chỉ tính lệnh thành công.
 - Phải là tệp tải từ BIZ MBBank, không nhận ảnh chụp. Tải lại không đính trùng UNC.
-- Zip UNC chỉ nhận khi đã có bảng kết quả của lô (tải trước hay cùng lúc), tờ khác số tham chiếu bị từ chối.
-- Tải hôm sau vẫn được: ngày chi ghi theo "Ngày khởi tạo" lệnh trên MB, không theo ngày tải.
+- Tiền ra chưa lên sao kê thì hệ thống chưa biết tệp của lô nào: đợi sao kê về rồi tải lại.
+- Tiền đã ra mà còn thiếu UNC: Việc cần làm của Kế toán có dòng "Lô chi MB thiếu UNC", bấm là mở đúng lô, đủ UNC thì tự mất.
+- Tải hôm sau vẫn được: có bảng kết quả thì ngày chi theo "Ngày khởi tạo" lệnh trên MB, chỉ có UNC thì theo ngày sao kê.
 
 ## Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
 Từ khoá: hai đợt, DOT 2, nhiều dòng sao kê một lô, dòng gộp lệch, bảng kết quả của lô khác, tải nhầm bảng
@@ -2190,9 +2191,9 @@ Từ khoá: hai đợt, DOT 2, nhiều dòng sao kê một lô, dòng gộp lệ
 2. Các dòng sao kê cộng đúng tổng lô thì thẻ ghi "Dòng gộp đúng tổng" và hệ thống tự xếp hồ sơ vào đúng đợt. Bấm [[Ghi nhận các dòng đã khớp]].
 
 **Lưu ý**
-- Mới ra một đợt thì thẻ còn ghi "Dòng gộp lệch", chờ đợt sau.
-- Hai hồ sơ cùng số tiền ở hai đợt: hệ thống không đoán, Kế toán chọn dòng sao kê trong từng hồ sơ.
-- Tải nhầm bảng kết quả hay tệp zip UNC của lô khác: hệ thống báo đúng tệp nào nhầm, của lô nào, ngày nào. Chọn nhiều bảng mà có bảng đúng thì vẫn lưu bảng đúng và bỏ bảng nhầm; toàn bảng nhầm thì từ chối.
+- Tải zip UNC của đợt nào thì hệ thống xếp đúng hồ sơ của đợt đó và ghi nhận được ngay, không phải chờ đợt sau, kể cả hai hồ sơ cùng số tiền.
+- Chưa có UNC mà hai hồ sơ cùng số tiền ở hai đợt thì hệ thống không đoán: tải zip UNC.
+- Tải nhầm tệp của lô khác: đã lên sao kê thì hệ thống tự xếp về đúng lô đó và báo lại; chưa thì báo đúng tệp nào nhầm, của lô nào, ngày nào. Chọn nhiều bảng mà có bảng đúng thì vẫn lưu bảng đúng và bỏ bảng nhầm; toàn bảng nhầm thì từ chối.
 - Lô chuyển hai đợt: tải bảng của từng đợt cùng lúc hay lần lượt đều được, hệ thống giữ đủ cả hai. Tệp zip UNC cũng vậy, tệp đính trước vẫn còn trên thẻ UNC cả lô.
 - Bảng nhầm đã lưu từ trước không còn được dùng, tải lại đúng bảng.
 
@@ -2208,8 +2209,8 @@ BIZ MBBank tải UNC của cả lô thành một tệp zip, mỗi lệnh một t
 **Các bước**
 1. Trên BIZ MBBank tải tệp zip UNC của lô về máy, giữ nguyên tệp.
 2. Mở lô, bấm [[Đính UNC cả lô]], chọn tệp zip.
-3. Lô đã tải bảng kết quả MB: máy đọc từng tờ, đính luôn vào đúng hồ sơ, báo số tờ vừa đính.
-4. Lô chưa tải bảng kết quả MB: máy lưu zip, báo chưa đính tờ nào. Bấm [[Tải kết quả từ MB]], chọn bảng "Thông tin chi tiết giao dịch lô" (PDF): máy đính từ zip đã lưu.
+3. Sao kê đã có tiền ra của lô: máy đọc từng tờ, đính luôn vào đúng hồ sơ, báo số tờ vừa đính.
+4. Tiền ra chưa lên sao kê: hệ thống lưu zip, báo chưa đính tờ nào. Đợi sao kê về rồi bấm [[Tải kết quả từ MB]], chọn lại tệp zip.
 
 **Lưu ý**
 - Tệp PDF hay ảnh vẫn giới hạn 12 MB. Zip quá 30 MB thì tải UNC của lô thành nhiều phần.

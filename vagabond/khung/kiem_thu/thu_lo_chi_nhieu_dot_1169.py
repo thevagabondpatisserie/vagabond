@@ -105,18 +105,25 @@ def _bang_nham():
 KHAC = [{"ho_so": "APP-250909-000001", "so_tien": 5000}]
 
 
-def _nap(cac_bang, uncs=(), cu=None, zip_co=()):
+def _man(lo):
+	mb = lc.mb_hien([{"ho_so": d.ho_so, "so_tien": d.so_tien} for d in lo.dong], lc._kq_mb(lo))
+	return {"mb": dict(mb, thanh_cong=len(mb["thanh_cong"]), loi=mb["loi"] + ([mb["tong_loi"]] if mb["tong_loi"] else []))} if mb else {"mb": None}
+
+
+def _nap(cac_bang, uncs=(), cu=None, zip_co=(), lo_cua=None):
 	"""Chạy nap_ket_qua_mb với các bảng đọc được; trả (nap, kết quả đã lưu, tệp gắn vào lô, lỗi)."""
 	luu, gan = [], []
-	lo = _lo(cu or {})
-	lo.trang_thai, lo.xuat_ban, lo.ket_qua_mb = "Da xuat", 1, ""
+	cot = {"ket_qua_mb": json.dumps(cu or {})}
+	lo = type("Lo", (), {"get": lambda s, k, m=None: getattr(s, k, m)})()
+	lo.__dict__.update(cot, name="LC-260101-001", trang_thai="Da xuat", xuat_ban=1,
+		dong=[SimpleNamespace(ho_so=d["ho_so"], so_tien=d["so_tien"]) for d in DONG])
 	hs = SimpleNamespace(VAI_FIN={"F"}, _tep_hop_le=lambda t: [b["tep"] for b in cac_bang] or ["U"])
 	doc = lambda dt, n=None, o=None, **k: "LC-250909-001" if dt == lc.DT_DONG else n
 	with patch.object(lc, "_hs", lambda: hs), patch.object(lc, "_chan", lambda *a: None), patch.object(lc, "_mo", lambda m: lo), \
 			patch.object(lc, "_gom_pdf_mb", lambda x: []), patch.object(lc, "_tep_cua_lo", lambda *a: []), patch.object(lc, "_luu", luu.append), \
-			patch.object(lc, "_vet", lambda *a: None), patch.object(lc, "_cho_man", lambda l: {}), patch.object(lc, "_dinh_unc_mb", lambda *a: True), \
+			patch.object(lc, "_vet", lambda *a: None), patch.object(lc, "_cho_man", _man), patch.object(lc, "_lo_cua_ref", lambda r: lo_cua or {x: {"LC-260101-001"} for x in lc.bang_theo_dot(cu) if x}), patch.object(lc, "_dinh_unc_mb", lambda *a: True), \
 			patch.object(lc, "_uncs_cua_unc_lo", lambda l: list(zip_co)), patch.object(fr.db, "commit", lambda: None), \
-			patch.object(fr.db, "get_value", doc), patch.object(fr.db, "set_value", lambda dt, n, *a, **k: gan.append(n)), \
+			patch.object(lc, "_thieu_unc", lambda l: 0), patch.object(fr, "get_doc", lambda *a, **k: lo), patch.object(fr.db, "get_value", doc), patch.object(fr.db, "set_value", lambda dt, n, *a, **k: gan.append(n)), \
 			patch.object(lc, "_doc_pdf_mb", lambda p: (list(cac_bang), list(uncs), 0)):
 		try:
 			ra = lc.nap_ket_qua_mb("LC-260101-001", "F1")
@@ -154,7 +161,8 @@ def _gop_hai_bang():
 	to = lambda d, ref: (dict(app=d["ho_so"], tien=d["so_tien"], ft="FT1", ref=ref, idx=0), "u.pdf", b"")
 	nap, kq, _g, loi = _nap([b1, b2], [to(d1[0], "R1"), (dict(to(d2[0], "R2")[0], idx=1), "v.pdf", b"")])
 	la("đủ lệnh, đủ UNC, không lỗi", (loi, nap["thanh_cong"], nap["loi"], nap["unc_moi"], kq["refs"]), ("", len(DONG), [], 2, ["R1", "R2"]))
-	dung("UNC số tham chiếu lạ bị từ chối", "không mang số tham chiếu" in _nap([b1, b2], [to(d1[0], "R9")])[3])
+	la_ref = _nap([b1, b2], [to(d1[0], "R9")])[0]
+	la("UNC số tham chiếu lạ: không đính, nói rõ, bảng đúng vẫn lưu", (la_ref["unc_moi"], "···R9 chưa có tiền ra trên sao kê" in la_ref["bo_tep"][0], la_ref["thanh_cong"]), (0, True, len(DONG)))
 	la("bảng gộp đã lưu, tải thêm UNC đợt một vẫn nhận", _nap([], [to(d1[0], "R1")], cu=kq)[3], "")
 	la("chọn trùng một bảng", lc.gop_bang([b1, b1]), b1)
 	la("không có bảng", lc.gop_bang([]), None)

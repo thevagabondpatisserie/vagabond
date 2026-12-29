@@ -251,6 +251,20 @@ function hop(a) {
     la('tải nhầm: ' + ca[1], [ca[1].test(chu), ca[2].test(chu), /Có tệp tải nhầm/.test(chu)], [true, true, !!(ca[0].bo_tep || []).length]);
   }
 
+  /* v1180: thả tệp ở danh sách lô: gửi mọi tờ, không hỏi lô nào, báo từng lô; lỗi thì không vẽ lại. */
+  var dsLo = { 'vagabond.lo_chi.ds': function () { return { rows: [], nhan: {}, quyen: { fin: true } }; } };
+  var th = napApp(zipGia('unc.zip'), Object.assign({ 'vagabond.lo_chi.nap_tep_mb': function () { return { khong_doc: 0, bo: ['1 tờ UNC chưa đính.'],
+    lo: [{ ma: 'LC-A', ok: 1, cau: 'LC-A: 2/2 lệnh thành công', loi: [] }, { ma: 'LC-B', ok: 0, cau: 'LC-B: Lô LC-B đã huỷ.', loi: [] }] }; } }, dsLo));
+  await th.g.scrLoChi(); await nghi(); await th.tl.getElementById('lcTha').onclick(); await nghi();
+  var gt = th.goi.filter(function (x) { return x.m === 'vagabond.lo_chi.nap_tep_mb'; });
+  la('thả ở danh sách: gửi đủ tờ, không gửi mã lô', [gt.length, gt[0] && JSON.parse(gt[0].ts.tep).length, gt[0] && Object.keys(gt[0].ts)], [1, 2, ['tep']]);
+  la('thả ở danh sách: báo từng lô và tệp chưa xếp', [/✓ LC-A: 2\/2/, /✕ LC-B: Lô LC-B đã huỷ/, /✕ 1 tờ UNC chưa đính/, /Có tệp cần xem lại/].map(function (r) { return r.test(th.tl.body.textContent); }), [true, true, true, true]);
+  var kt = napApp(zipGia('unc.zip'), { 'vagabond.lo_chi.ds': function () { return { rows: [], nhan: {}, quyen: { lap: true } }; } });
+  await kt.g.scrLoChi(); await nghi();
+  la('Thu mua không có nút thả tệp', !!kt.tl.getElementById('lcTha'), false);
+  var the = th.g.lcTheMb(null, { fin: true }, [{ ref4: '0001', ngay: '2026-01-02', tien: 5000, so_lenh: 2, ro: 1, tk: 'MB ···0101', unc: 1 }]);
+  la('thẻ từng lần chuyển', [/UNC 1\/2/.test(the), /02\/01\/2026 · MB ···0101 · tham chiếu ···0001/.test(the)], [true, true]);
+
   /* 3. Zip quá 30 MB: chặn trên màn, không tải lên. */
   var c = napApp({ name: 'unc.zip', size: 31 * MB }, {});
   c.g.lcVeLo(loGia()); await nghi();

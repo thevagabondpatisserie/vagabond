@@ -47,7 +47,7 @@ def _man():
 	r = subprocess.run(["node", os.path.join(GOI, "khung", "kiem_thu", "hanh_vi", "unc_lo_zip_886.js")],
 		capture_output=True, text=True, timeout=120)
 	dung("bộ hành vi chạy đạt:\n" + (r.stdout + r.stderr)[-1500:], r.returncode == 0)
-	dung("đủ 30 ca", "30 ca dat, 0 ca hong" in r.stdout)
+	dung("đủ 34 ca", "34 ca dat, 0 ca hong" in r.stdout)
 
 
 @ca("v886 màn và máy chủ cùng một giới hạn zip UNC cả lô")
@@ -78,7 +78,8 @@ def _chay(lo, b, chu, ref):
 	f = SimpleNamespace(file_name="unc-gia.zip", name="F-GIA")
 	with patch.object(lc, "_byte_tep", lambda _f: b), \
 			patch.object(lc, "_chu_pdf", lambda x: chu.get(x, "")), \
-			patch.object(lc, "_kq_mb", lambda _lo: {"ref": ref} if ref else {}), \
+			patch.object(lc, "_kq_mb", lambda _lo: {"ref": ref, "dong": []} if ref else {}), \
+			patch.object(lc, "_lo_cua_ref", lambda r: {ref: {lo.name}} if ref else {}), \
 			patch.object(lc, "_dinh_unc_mb", lambda hs, ten, bb, ft, ma: dinh.append((hs, ft)) or True):
 		ra = lc._unc_lo_tu_zip(lo, f)
 	return ra, dinh
