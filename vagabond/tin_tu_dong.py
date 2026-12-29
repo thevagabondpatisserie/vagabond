@@ -230,7 +230,7 @@ def _con_giao(ma, vd, don, khoa, gia_tri=None):
 
 def gui_su_kien(ma, ht, gia_tri, khoa, don=None, vd=None, don_giao=None):
 	"""Việc nền: gửi tin `ma` cho hội thoại `ht`. Trả một chữ ngắn cho ca kiểm:
-	tat, khong_ht, nhom, rieng, huy, da_co, chan, gui, loi. `vd`, `don_giao`: Vận đơn và đơn chat của tin giao hàng."""
+	tat, khong_ht, nhom, rieng, sonneto, huy, da_co, chan, gui, loi. `vd`, `don_giao`: Vận đơn và đơn chat của tin giao hàng."""
 	c = hop_thu.cd()
 	k = cai(c)
 	if ma not in T.MA or not k["tin"][ma]["bat"]:
@@ -241,6 +241,8 @@ def gui_su_kien(ma, ht, gia_tri, khoa, don=None, vd=None, don_giao=None):
 		return "nhom"  # v1082: nhóm chat không nhận tin tự động
 	if chat_rieng.chu_cua(ht) is not None:
 		return "rieng"  # v1144: máy không tự nhắn từ Zalo riêng của một người
+	if hop_thu.SO.la(frappe.db.get_value(hop_thu.DT_HT, ht, "kenh")):
+		return "sonneto"  # câu tự động soạn cho The Vagabond, không gửi từ Trang Sonneto
 	khoa = str(khoa)[:60]
 	if don:
 		from vagabond import hop_thu_don
@@ -462,7 +464,9 @@ def _hts_cua_khach(ht, khach):
 
 def danh_gia(ht):
 	"""Nút Mời đánh giá Google trên hội thoại: được bấm không, vì sao, có gợi ý không."""
-	h = frappe.db.get_value(hop_thu.DT_HT, ht, ["khach"], as_dict=True) or {}
+	h = frappe.db.get_value(hop_thu.DT_HT, ht, ["khach", "kenh"], as_dict=True) or {}
+	if hop_thu.SO.la(h.get("kenh")):
+		return {"duoc": 0, "ly_do": "Link đánh giá Google là của The Vagabond nên không mời khách nhắn qua Sonneto.", "goi_y": 0, "cua_hang": [], "mac_dinh": ""}
 	hts = _hts_cua_khach(ht, h.get("khach"))
 	bay_gio = now_datetime()
 	tu = bay_gio - timedelta(days=T.NGAY_KHOA_PHAN_NAN)

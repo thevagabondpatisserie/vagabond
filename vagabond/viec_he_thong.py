@@ -25,6 +25,7 @@ MA_CH = "he_thong"
 TEN_CH = "Việc trên hệ thống"
 TAT, NHAC, KHOA = 0, 1, 2
 CHO_KHACH_GIO = 2      # khách chờ quá chừng này giờ mới tính
+O_CHUA_VE, O_CHUA_VE_BOI = "vgb_chua_ve_ngay", "vgb_chua_ve_boi"  # v1210: ngày Kho bấm Hàng chưa về, ai bấm
 XONG_MUON_GIO = 24     # xử lý xong trong chừng này giờ sau Ra ca thì là Xong muộn
 QUEN_RA_GIO = 2        # ca hết quá chừng này giờ mà chưa bấm Ra ca thì máy tự ghi kết quả
 SAP_VAO_PHUT = 60      # đồng nghiệp chưa vào ca, trễ quá chừng này thì coi như không tới
@@ -112,12 +113,12 @@ def dong_the(ma, che_do, x, khong=None):
 	n = len(x["con"])
 	co_khoa = che_do == KHOA
 	tt, k, chu, mau = ("Chưa làm", "chua", "Còn %d" % n, "r" if co_khoa else "y") if n else ("Xong", "xong", "Đã xong", "g")
-	phu = "Còn %d %s · %s" % (n, DON_VI[ma], CACH[ma]) if n else "Máy đã kiểm, không còn %s nào" % DON_VI[ma]
+	phu = "%sCòn %d %s · %s" % ("" if co_khoa else "Chỉ nhắc, không giữ Ra ca · ", n, DON_VI[ma], CACH[ma]) if n else "Máy đã kiểm, không còn %s nào" % DON_VI[ma]
 	if n and khong is not None:
 		tt, k, chu, mau, phu = "Không làm được", "khong", "Không làm được", "r", "Còn %d %s · Lý do: %s" % (n, DON_VI[ma], khong)
 	return {"ma": "ht:" + ma, "ht": 1, "ten": TEN[ma], "han": "", "phu": phu, "bang_chung": "", "tt": tt, "k": k, "chu": chu, "mau": mau,
 		"ai_xong": "", "ly_do": khong or "", "chan_ra": 1 if co_khoa else 0, "duoc_xong": 0, "chua_toi": "", "chung": 0,
-		"mo": x.get("mo") or {}, "con": n}
+		"mo": x.get("mo") or {}, "con": n, "chua_ve": 1 if ma == "dem_nhap" and n else 0}
 
 
 def con_khoa(dong):
@@ -288,7 +289,11 @@ def _giao_hang(b, tu):
 
 
 def _dem_nhap(b, tu):
-	if not b.kho:
+	"""Phiếu nhập còn chờ đếm. v1210: chỉ giao cho người vào được màn nhận hàng (28 người giữ kho mà 24 người bấm vào là báo
+	thiếu quyền), và bỏ phiếu đã có người bấm Hàng chưa về trong ngày: hàng chưa tới thì không ai đếm được."""
+	from vagabond import nhan_hang
+
+	if not b.kho or not nhan_hang.QUYEN_NHAN & b.vai:
 		return None
 	from vagabond.don_mua_cho import _loc_pn_song
 
@@ -300,16 +305,62 @@ def _dem_nhap(b, tu):
 	from vagabond.nhan_du import phieu_het_don
 
 	het = phieu_het_don([d.name for d in ds if not d.docstatus])
+	het |= _chua_ve([d.name for d in ds if not d.docstatus], b.nay)
 	ds = [d for d in ds if d.name not in het]
 	con = [d.name for d in ds if not d.docstatus]
 	return {"con": con, "xong": [d.name for d in ds if d.docstatus], "mo": _mo("nhap_kho", [_dong_mo("Phiếu nhập", d, d.posting_date, d.supplier_name)
 		for d in ds if not d.docstatus])} if ds else None
 
 
+def _chua_ve(cac_ma, ngay):
+	"""Các phiếu nhập được bấm Hàng chưa về từ ngày này. Sang hôm sau hỏi lại."""
+	if not cac_ma or not frappe.db.has_column("Purchase Receipt", O_CHUA_VE):
+		return set()
+	return set(frappe.get_all("Purchase Receipt", filters={"name": ["in", list(cac_ma)], O_CHUA_VE: [">=", ngay]}, pluck="name", limit_page_length=0))
+
+
+@frappe.whitelist(methods=["POST"])
+def hang_chua_ve(phieu=None):
+	"""v1210: phiếu nhập có rồi mà hàng chưa tới. Hôm nay thôi nhắc mọi người giữ kho đó, không ai bị trừ điểm; người lập đơn
+	mua được báo để gọi nhà cung cấp. Không đổi gì trên phiếu nhập: hàng tới lúc nào thì đếm lúc đó."""
+	from vagabond import nhan_hang, xuat_kho
+
+	nhan_hang._kiem_quyen()
+	ph = frappe.db.get_value("Purchase Receipt", str(phieu or ""), ["name", "docstatus", O_CHUA_VE, "supplier_name"], as_dict=True, for_update=True)
+	if not ph:
+		frappe.throw("Không tìm thấy phiếu nhập này.")
+	dong = frappe.get_all("Purchase Receipt Item", filters={"parent": ph.name}, fields=["warehouse", "item_name", "purchase_order"], order_by="idx", limit_page_length=0)
+	if not {d.warehouse for d in dong} & set(xuat_kho._kho_phu_trach()):
+		frappe.throw("Phiếu này không giao về kho bạn phụ trách.")
+	if ph.docstatus:
+		frappe.throw("Phiếu này đã được ghi nhận rồi, không còn chờ hàng.")
+	nay = frappe.utils.nowdate()
+	if str(ph.get(O_CHUA_VE) or "") == nay:
+		return {"ok": 1, "da_co": 1}
+	frappe.db.set_value("Purchase Receipt", ph.name, {O_CHUA_VE: nay, O_CHUA_VE_BOI: frappe.session.user}, update_modified=False)
+	nhan_hang._ghi_vet("Purchase Receipt", ph.name, "báo hàng chưa về")
+	_bao_chua_ve(ph, dong, nay)
+	return {"ok": 1}
+
+
+def _bao_chua_ve(ph, dong, nay):
+	"""Tin riêng cho người lập từng đơn mua, một đơn một tin mỗi ngày."""
+	from vagabond import kenh_zalo
+	from vagabond.nhan_su import link_app
+
+	ten = frappe.utils.get_fullname(frappe.session.user)
+	for don in sorted({d.purchase_order for d in dong if d.purchase_order}):
+		mon = [d.item_name for d in dong if d.purchase_order == don]
+		kenh_zalo.bao("viec", "kho", "Hàng chưa về: %s" % ph.supplier_name, ["Món: %s%s" % (", ".join(mon[:3]), " và %d món nữa" % (len(mon) - 3) if len(mon) > 3 else ""),
+			"Kho báo: %s" % ten], link="%s/don-mua-hang?mo=%s" % (link_app(), don), khoa="chua_ve:%s:%s" % (don, nay), nguoi="Thu mua", nguon=don,
+			ma_tin="tm_don_mua_tre_hen", nguoi_giu=[[frappe.db.get_value("Purchase Order", don, "owner")]], vao_nhom=0)
+
+
 def _soan_hang(b, tu):
-	if not b.kho:
+	from vagabond import phieu_xin, xuat_kho
+
+	if not b.kho or not xuat_kho.VAI_XUAT & b.vai:
 		return None
-	from vagabond import phieu_xin
 
 	ds = [p for p in phieu_xin.soan_duoc(phieu_xin.dong_con(kho_xuat=b.kho, tu_ngay=str(tu)[:10])).values() if p["can_ngay"] and p["can_ngay"] <= b.nay]
 	con = [p["name"] for p in ds]
@@ -375,6 +426,13 @@ def _don_mua_no(**loc):
 	return [d.name for d in ds if d.get("trang_thai_pnk") != "Đã nhập đủ"]
 
 
+TRUONG_MOI = {"Purchase Receipt": [
+	{"fieldname": O_CHUA_VE, "label": "Kho báo hàng chưa về ngày", "fieldtype": "Date", "insert_after": "posting_time", "read_only": 1, "no_copy": 1, "allow_on_submit": 1},
+	{"fieldname": O_CHUA_VE_BOI, "label": "Người báo hàng chưa về", "fieldtype": "Link", "options": "User", "insert_after": O_CHUA_VE, "read_only": 1, "no_copy": 1,
+		"allow_on_submit": 1},
+]}
+
+
 NGUON = {"chot_ket": _chot_ket, "nhan_hang": _nhan_hang, "giao_hang": _giao_hang, "dem_nhap": _dem_nhap, "soan_hang": _soan_hang,
 	"xuat_nhap": _xuat_nhap, "khach_cho": _khach_cho, "thu_mua": _thu_mua}
 
@@ -400,7 +458,7 @@ def con_treo(ma, cac_ma):
 		from vagabond.nhan_du import phieu_het_don
 
 		con = ds("Purchase Receipt", docstatus=0, **({"vgb_huy": ["!=", 1]} if frappe.db.has_column("Purchase Receipt", "vgb_huy") else {}))
-		het = phieu_het_don(con)
+		het = phieu_het_don(con) | _chua_ve(con, frappe.utils.nowdate())
 		return [x for x in con if x not in het]
 	if ma == "soan_hang":
 		from vagabond import phieu_xin
@@ -662,6 +720,19 @@ def go_tinh_oan(chi_ma=None):
 			frappe.db.delete(cv.DT, {"name": v.name})
 		n += 1
 	return n
+
+
+def go_dem_nhap_oan(chi_ma=None):
+	"""Bản vá v1210, chạy một lần: trước bản này việc Đếm phiếu nhập kho giao cả cho người không có quyền nhập kho và không có
+	lối báo hàng chưa về, nên điểm 0 của việc này không nói được ai quên. Bỏ các dòng còn sót đó. Quản lý đã xét hay đã chấm thì
+	giữ. Trả số dòng đã bỏ."""
+	loc = {"cau_hinh": MA_CH, "ma_viec": "dem_nhap", "trang_thai": _dt().CHUA}
+	if chi_ma is not None:
+		loc["lich_ca"] = ["in", list(chi_ma) or [""]]
+	ds = [v.name for v in frappe.get_all(_dt().DT, filters=loc, fields=["name", "xet", "diem_qly"], limit_page_length=0) if not v.xet and v.diem_qly in (None, "")]
+	for ten in ds:
+		frappe.db.delete(_dt().DT, {"name": ten})
+	return len(ds)
 
 
 def con_sot_cua(cac_lich):

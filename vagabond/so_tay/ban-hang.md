@@ -3527,6 +3527,24 @@ Từ khoá: khách đã xem, đã đọc, seen, khách xem mà không trả lờ
 - Không thấy chữ chưa chắc là khách chưa đọc: khách có thể tắt báo đã xem.
 - Quản trị hệ thống bật một lần: Meta for Developers, Webhooks, Instagram, messaging_seen; Zalo Developers, Webhook, sự kiện người dùng đã xem tin nhắn.
 
+## Madeleine: trả lời khách Sonneto
+Từ khoá: Sonneto, Facebook Sonneto, Instagram Sonneto, nhãn Sonneto, trợ lý không soạn, khách nhắn Trang Sonneto
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Madeleine | [[Gửi]] |
+
+**Các bước**
+1. Mở Madeleine. Khách nhắn Trang Facebook, Instagram của Sonneto có nhãn Sonneto trên dòng khách.
+2. Muốn xem riêng khách Sonneto: ở bộ lọc kênh, chọn Facebook Sonneto hoặc Instagram Sonneto.
+3. Mở khách, gõ câu trả lời, bấm [[Gửi]]. Khách nhận tin từ Trang Sonneto.
+
+**Lưu ý**
+- Trợ lý không soạn câu và tin tự động không gửi cho khách Sonneto, vì các câu đó viết cho The Vagabond. Sales tự trả lời và tự báo khách.
+- Nút Điền từ chat ở thẻ Tạo đơn vẫn dùng được khi Sales bấm. Không mời khách Sonneto đánh giá Google vì link là của The Vagabond.
+- Khách nhắn quá 24 giờ thì hết giờ nhắn, giống Facebook và Instagram của The Vagabond.
+- Kênh chỉ hiện tin sau khi quản trị hệ thống đăng ký và bật Nhận, xem mục Nối tin Facebook, Instagram của Sonneto vào Madeleine.
+
 ## Madeleine: tên người đặt tự điền kèm cách xưng hô
 Từ khoá: tên người đặt, tự điền tên, Anh, Chị, gọi khách, xưng hô, thẻ Tạo đơn, dùng tên
 
