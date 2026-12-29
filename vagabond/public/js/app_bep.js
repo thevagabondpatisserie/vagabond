@@ -32529,7 +32529,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1169';
+var APPVER = '1170';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -51709,8 +51709,8 @@ function lcVeLo(lo) {
   var lyN = (lo.chua_duyet || []).length;
   if (song && lyN) html += '<button type="button" class="card" data-lcly="1" style="display:block;width:100%;text-align:left;font:inherit;padding:10px 13px;font-size:13.5px;color:#92400e;background:#fffbeb;min-height:44px;cursor:pointer;line-height:1.5"><b>Chưa duyệt được bản ' + lo.ban + ':</b> ' + lyN + ' lệnh cần xử lý. Bấm xem.</button>';
   /* v861: MB trừ cả lô một dòng sao kê (anh Việt 16/12/2026). */
-  if (lo.gop) html += '<div class="card" data-lcgop="1" style="padding:10px 13px;font-size:13.5px;line-height:1.5;' + (lo.gop.ket_qua === 'khop' ? 'background:#ecfdf5;color:#065f46' : 'background:#fffbeb;color:#92400e') + '">' +
-    lcChip(lo.gop.ket_qua === 'khop' ? 'Dòng gộp đúng tổng' : 'Dòng gộp lệch', lo.gop.ket_qua === 'khop' ? LC_MAU['Dat'] : LC_MAU['Can xem']) + ' ' + h(lo.gop.cau) + '</div>';
+  if (lo.gop) html += '<div class="card" data-lcgop="1" style="padding:10px 13px;font-size:13.5px;line-height:1.5;' + (lo.gop.du ? 'background:#ecfdf5;color:#065f46' : 'background:#fffbeb;color:#92400e') + '">' +
+    lcChip(lo.gop.du ? 'Dòng gộp đúng tổng' : 'Dòng gộp lệch', lo.gop.du ? LC_MAU['Dat'] : LC_MAU['Can xem']) + ' ' + h(lo.gop.cau) + '</div>';
   html += '<div class="card" style="padding:10px 13px;background:#f9fafb;font-size:13px;color:#4b5563;line-height:1.5">' + lcChip('Chưa kiểm', LC_MAU['Chua kiem']) + ' Số dư khả dụng: xem trên MB Biz trước khi duyệt OTP.</div>';
   if (lo.mot_lenh) html += '<div class="card" style="padding:10px 13px;background:#fffbeb;font-size:13px;color:#92400e;line-height:1.5">' + h(lo.mot_lenh) + '</div>';
   /* v861: kết quả chuyển tiền theo lô tải tay từ BIZ MBBank (anh Việt 16/12/2026). */

@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1170
+- Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
+Mới: Lô chi chuyển trên MB làm nhiều đợt mà cộng đúng tổng thì hệ thống tự xếp hồ sơ vào đúng đợt, không còn báo Cần xem cho cả lô. | Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
+Sửa: Tải nhầm bảng kết quả MB của lô khác thì hệ thống từ chối, nói ngày của bảng. | Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
+Việc Kế toán / Thu mua: Lô nào đang lưu nhầm bảng kết quả của lô khác thì tải lại đúng bảng từ BIZ MBBank. | Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
+
 ## v1169
 - Chọn nhiều, loại trừ và lưu bộ lọc hay dùng
 - Đơn hàng và Chat: lọc theo nhân viên, khách cũ, ngày lên đơn, khách đợi lâu

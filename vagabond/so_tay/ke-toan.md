@@ -2177,6 +2177,22 @@ MB có thể trừ cả lô một dòng ("VAGABOND TT Lo LC-... N GD ..."). Máy
 - Zip UNC chỉ nhận khi đã có bảng kết quả của lô (tải trước hay cùng lúc), tờ khác số tham chiếu bị từ chối.
 - Tải hôm sau vẫn được: ngày chi ghi theo "Ngày khởi tạo" lệnh trên MB, không theo ngày tải.
 
+## Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
+Từ khoá: hai đợt, DOT 2, nhiều dòng sao kê một lô, dòng gộp lệch, bảng kết quả của lô khác, tải nhầm bảng
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Hồ sơ thanh toán > [[Lô chi MB: kiểm, xuất tệp, gửi UNC]] > bấm một lô | [[Tải kết quả từ MB]], [[Ghi nhận các dòng đã khớp]] |
+
+**Các bước**
+1. Lô vượt hạn mức nên chuyển trên MB làm nhiều đợt: giữ nguyên mã lô và số GD trong nội dung mỗi đợt (ví dụ 18 GD, DOT 2 2 GD).
+2. Các dòng sao kê cộng đúng tổng lô thì thẻ ghi "Dòng gộp đúng tổng" và hệ thống tự xếp hồ sơ vào đúng đợt. Bấm [[Ghi nhận các dòng đã khớp]].
+
+**Lưu ý**
+- Mới ra một đợt thì thẻ còn ghi "Dòng gộp lệch", chờ đợt sau.
+- Hai hồ sơ cùng số tiền ở hai đợt: hệ thống không đoán, Kế toán chọn dòng sao kê trong từng hồ sơ.
+- Tải nhầm bảng kết quả của lô khác: hệ thống từ chối và nói ngày của bảng. Bảng nhầm đã lưu từ trước không còn được dùng, tải lại đúng bảng.
+
 ## Lô chi MB: đính tệp zip UNC cả lô
 Từ khoá: tệp zip, zip UNC, tệp quá nặng, quá 12 MB, không đính được zip, UNC lẻ từng lệnh, giải nén
 
