@@ -1098,6 +1098,10 @@ def _tra_ma(ma, quay=None, nguon=None):
 		frappe.throw("Mã %s đã bị huỷ." % ma)
 	if v.han_dung and getdate(v.han_dung) < getdate(nowdate()):
 		frappe.throw("Mã %s hết hạn ngày %s." % (ma, v.han_dung))
+	from vagabond import qua_qr
+
+	if not qua_qr.goc_con_dat(ma):
+		frappe.throw("Quà %s không còn dùng được vì đơn tặng quà đã huỷ hoặc đã hoàn tiền." % ma)
 	km = _doc_ctkm(v.ctkm)
 	if not cint(km.get("bat")):
 		frappe.throw("Chương trình của mã %s đang tắt." % ma)

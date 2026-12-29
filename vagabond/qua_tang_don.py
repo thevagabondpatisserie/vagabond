@@ -193,7 +193,8 @@ def xet(o, luc, don=None, khoa=False, chi=None):
 	chon = None if don or tt in DA_GIAO else qua_qr.cho_don(o)
 	if chon and (chi is not None and chon.ctkm not in chi or chon.ctkm in dang_chay):
 		chon = None
-	if chon and not _con_hang(o, mua, tien, chon.ctkm):
+	giu_banh = _con_hang(o, mua, tien, chon.ctkm) if chon else None
+	if giu_banh is None:
 		chon = None  # hết hàng: đơn vẫn đi, quà ở lại ví
 	if not (giu or dang_chay or chon):
 		return []
@@ -218,17 +219,17 @@ def xet(o, luc, don=None, khoa=False, chi=None):
 		if tt in DA_GIAO:
 			qua = khong_them(qua, [x for x in o.get("items") or [] if x.get("qua_cho") == km["name"]])
 		if qua:
-			ra.append({"km": km, "qua": qua, "luot": giu.get(km["name"]) or "", "voucher": chon.name if cua_vi else ""})
+			ra.append({"km": km, "qua": qua, "luot": giu.get(km["name"]) or "", "voucher": chon.name if cua_vi else "", "giu": giu_banh if cua_vi else None})
 	return ra
 
 
 def _con_hang(o, mua, tien, ctkm):
-	"""Quà khách chọn trong ví còn hàng cho ngày nhận không. Xét trước khi khoá chương trình, cùng thứ tự khoá với đơn web."""
+	"""Quà khách chọn trong ví còn hàng cho ngày nhận không, None là không (qua_qr.con_hang). Xét trước khi khoá chương trình, cùng thứ tự khoá với đơn web."""
 	from vagabond import qua_qr
 	from vagabond.khuyen_mai import _doc_ctkm
 
 	qua = qua_cua(_doc_ctkm(ctkm), mua, tien)
-	return bool(qua) and qua_qr.con_hang(o, qua)
+	return qua_qr.con_hang(o, qua) if qua else None
 
 
 def _tieu_ma(x, o):
@@ -274,6 +275,11 @@ def ap(o, luc, don=None):
 	# Món tặng vừa ngưng dùng: đơn khách vẫn đi, chỉ không có phần quà đó.
 	ds = [x for x in ds if all(m in sp for m in x["qua"])]
 	ds = [x for x in ds if not x.get("voucher") or _tieu_ma(x, o)]
+	for x in ds:
+		if x.get("giu") and o.get("don_web"):
+			from vagabond import qua_qr
+
+			qua_qr.giu_cho_qua(o["don_web"], x["giu"])
 	con, moi = {x["km"]["name"] for x in ds}, []
 	for km, luot in _dang_giu(don, True).items():
 		if km not in con:

@@ -69,8 +69,13 @@ def _():
 	s = T.tom_tat({T.CHO_NHAN: 10, T.DA_NHAN: 20, T.DA_DUNG: 15, T.HET_HAN: 4, T.THU_HOI: 1, T.MO_PHONG: 7, T.DOI_CHUNG: 5}, 1)
 	la("tóm tắt", (s["cap"], s["nhan"], s["doi"], s["can_thiep_100"], T.tom_tat({}, 0)["can_thiep_100"]), (50, 35, 15, 2.0, 0.0))
 	a, b = {"khach": 100, "quay_lai": 40, "lai": 5000000}, {"khach": 50, "quay_lai": 10, "lai": 1000000}
-	la("lãi thêm: 100 khách x (50.000 - 20.000) - giá vốn quà 1.000.000", T.so_sanh(a, b, 1000000), {"tl_qua": 40.0, "tl_doi_chung": 20.0, "n_qua": 100, "n_doi_chung": 50, "du": 1, "lai_them": 2000000})
-	la("ít khách, không có khách", (T.so_sanh(a, dict(b, khach=29), 0)["lai_them"], T.so_sanh({"khach": 0, "quay_lai": 0, "lai": 0}, {"khach": 0, "quay_lai": 0, "lai": 0}, 0)["du"]), (None, 0))
+	la("lãi thêm: 100 khách x (50.000 - 20.000), giá vốn quà đã nằm trong lãi nên không trừ lần nữa", T.so_sanh(a, b), {"tl_qua": 40.0, "tl_doi_chung": 20.0, "n_qua": 100, "n_doi_chung": 50, "du": 1, "lai_them": 3000000})
+	la("ít khách, không có khách", (T.so_sanh(a, dict(b, khach=29))["lai_them"], T.so_sanh({"khach": 0, "quay_lai": 0, "lai": 0}, {"khach": 0, "quay_lai": 0, "lai": 0})["du"]), (None, 0))
+	from vagabond import lai_khach
+
+	d = lambda goc, sl, tien: {"goc": goc, "khach": goc[0], "luc": 1, "ngay": 1, "item_code": "M", "sl": sl, "tien": tien}  # noqa: E731
+	ds = [d("A1", 3, 300), d("A1", -1, -100), d("B1", 2, 200), d("B1", -2, -200), d("C1", 2, 200), d("C1", 0, -200), d("D1", 1, 0), d("F1", 1, 0), d("F1", -1, 0), d("E1", 1, 100), dict(d("E1", 1, 50), item_code="?")]
+	la("bù trả hàng: trả một phần, trả hết, hoàn hết tiền, đơn 0 đ, đơn 0 đ trả lại, món chưa biết giá vốn", [(x["khach"], x["lai"]) for x in lai_khach.rong(ds, {"M": 40})], [("A", 120), ("D", -40), ("E", 60)])
 	la("câu quà", T.cau_qua([{"ten": "Bánh Giả", "sl": 1}, {"ten": "Trà Giả", "sl": 2.0}]), "1 Bánh Giả, 2 Trà Giả")
 
 

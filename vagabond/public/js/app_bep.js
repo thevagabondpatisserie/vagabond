@@ -34402,6 +34402,8 @@ async function posTinhKm() {
 async function posQuaVi() {
   var kh = (posDon.khach_no && posDon.khach_no.ma) || posDon.khach_ma || '', d = posDon;
   if (d.quaVi && d.quaVi.kh !== kh) posBoQuaVi();
+  /* Thu ngân vừa đổi sang mã khác hay xoá mã: món quà của mã cũ phải rời giỏ, nếu không khách bị tính tiền món không đặt. */
+  if (d.quaVi && d.quaVi.ma && d.maVc !== d.quaVi.ma) { posBoQuaVi(); d.quaVi = { kh: kh, bo: 1, luc: Date.now() }; }
   if (!kh || !(d.mon || []).length || d.maVc || (d.quaVi && (d.quaVi.bo || Date.now() - d.quaVi.luc < 20000))) return;
   d.quaVi = { kh: kh, luc: Date.now(), bao: (d.quaVi || {}).bao };
   try {

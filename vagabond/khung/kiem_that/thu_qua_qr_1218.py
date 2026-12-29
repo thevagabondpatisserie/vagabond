@@ -3,16 +3,20 @@
 Đi đúng đường thật: đơn trả đủ tiền sinh quyền, khách quét rồi nhận vào Ví, bấm Dùng cho đơn kế tiếp, món tự vào đơn đặt hoặc
 hoá đơn quầy, ghi sổ, đối chiếu giá vốn. Dữ liệu GIẢ, cách ly bằng cờ vgb_chi_ctkm; quyền và mã thật chứng minh giữ nguyên."""
 import inspect
+import json
 from contextlib import contextmanager
 from unittest.mock import patch
 
 import frappe
-from frappe.utils import add_days, add_to_date, flt, now_datetime, nowdate
+from frappe.utils import add_days, add_to_date, flt, getdate, now_datetime, nowdate
 
 from vagabond import ban_hang as B
 from vagabond import cua_don as C
 from vagabond import diem_ban
+from vagabond import don_web
+from vagabond import giu_ton_web as g
 from vagabond import khuyen_mai as K
+from vagabond import lai_khach
 from vagabond import qua_qr as Q
 from vagabond import qua_qr_thuan as T
 from vagabond import thanh_vien as tv
@@ -191,7 +195,7 @@ def _quay():
 @ca("v1218 bench: tại quầy chỉ cần gắn khách, màn tính tiền tự nhận mã và món quà, lưu hoá đơn đúng tiền; mã vừa dùng ở đơn đặt thì quầy bị chặn, không tặng hai lần")
 def _():
 	banh, khan = _ma("Banh", 100000), _ma("Khan", 60000, 25000)
-	quay, cty, le = _quay(), _nen()[0], frappe.db.get_value("Customer", {"disabled": 0, "is_internal_customer": 0}, "name")
+	quay, cty = _quay(), _nen()[0]
 	with _canh(), patch.object(B, "_cong_ty", return_value=cty):
 		_ct(khan, qr_ngan_sach=1000000)
 		r = _nhan(_don(banh))
@@ -211,6 +215,116 @@ def _():
 		E.nem("hoá đơn thứ hai cùng mã bị chặn", lap)
 		la("đối soát thấy đúng hoá đơn", (Q.soat(frappe.db.get_value(Q.DT, {"voucher": r["ma"]}, "name")), frappe.db.get_value(Q.DT, {"voucher": r["ma"]}, "hoa_don_doi")), (T.DA_DUNG, hd["name"]))
 		B.pos_huy_bill(hd["name"], ly_do="Kiểm") if hasattr(B, "pos_huy_bill") else None
+
+
+
+@ca("v1218 bench: thu ngân gõ thẳng mã quà mà đơn gốc vừa huỷ thì xem trước và lưu hoá đơn đều bị từ chối, không chờ lượt quét; mã thường không đổi")
+def _():
+	banh, khan = _ma("Banh", 100000), _ma("Khan", 60000, 25000)
+	quay, cty = _quay(), _nen()[0]
+	with _canh(), patch.object(B, "_cong_ty", return_value=cty):
+		_ct(khan, qr_ngan_sach=1000000)
+		goc = _don(banh)
+		r, khach = _nhan(goc), Q._khach_cua_sdt(SDT[0])
+		gio = frappe.as_json([{"item_code": banh, "qty": 1, "rate": 100000}, {"item_code": khan, "qty": 1, "rate": 60000}])
+		xem = lambda: K.xem_truoc(items=gio, ma=r["ma"], quay=quay, nguon="Tại chỗ", khach=khach)  # noqa: E731
+		la("đơn gốc còn đạt: gõ tay vẫn dùng được", xem()["tong_giam"], 60000)
+		C.sua(goc, {"status": 6})
+		la("mã trong ví chưa bị quét", _vc(r["ma"]), "Chua dung")
+		E.nem("xem trước", xem)
+		E.nem("lưu hoá đơn", lambda: B.tao_don_tay(nguon="Tại chỗ", quay=quay, items=gio, khach_ma=khach, ma_voucher=r["ma"], pt="Tiền mặt", ma_don="KT1218" + frappe.generate_hash(length=6)))
+		la("mã không sinh từ QR", Q.goc_con_dat("KT1218-MA-THUONG"), True)
+
+
+@ca("v1218 bench: quà là bánh trong đơn web giữ suất ngay trong chính đơn web, khách sau không lấy được suất đã tặng; đơn khách đặt trên web gửi đúng tên bản ghi sang sổ đơn")
+def _():
+	from vagabond.khung.kiem_that import thu_don_web_367 as W
+	from vagabond.khung.kiem_that.thu_the_banh_tru_giu_719 import _don_web
+
+	banh, qua = _ma("Banh", 100000), _ma("QuaBanh", 60000, 25000)
+	nay = getdate(add_days(E.NGAY, -1))
+	with _canh(), patch.object(g, "hom_nay", lambda: nay):
+		frappe.db.set_single_value(C.CD, "pancake_shop_id", "1218", update_modified=False)
+		la("không có đơn thật trong cửa sổ của ca", g.chua_dem(nay), {})
+		kb = frappe.get_doc({"doctype": "Kiem Banh Ngay", "ngay": E.NGAY, "dong": [{"ma_hang": m, "ten_banh": "Bánh Thử 1218", "sx": n} for m, n in ((banh, 9), (qua, 1))]}).insert(ignore_permissions=True)
+		nen._DA_TAO.append((kb.doctype, kb.name))
+		_ct(qua, qr_ngan_sach=1000000)
+		vi = [_nhan(_don(banh, sdt=s), s)["ma"] for s in SDT[:2]]
+		for s, m in zip(SDT, vi):
+			_goi(Q.chon, s, ma=m)
+		w = _don_web(E.NGAY, {banh: 1}, "")
+		o = G._dat((banh, 1), bill_phone_number=SDT[0], tu_web=1, khach_phien=1, don_web=w)
+		la("quà vào đơn, đơn không mang ô nội bộ", (G._hang(o), "don_web" in C.doc(o["id"])), ([(banh, 1), (qua, 1)], False))
+		la("đơn web giữ cả món mua và món quà", g.chua_dem(nay), {E.NGAY: {banh: 1, qua: 1}})
+		la("khách khác mua đúng chiếc đó thì hết", len(g.kiem_va_giu([{"variation_id": qua, "quantity": 1}], E.NGAY)[0]), 1)
+		o = G._dat((banh, 1), bill_phone_number=SDT[1], tu_web=1, khach_phien=1, don_web=_don_web(E.NGAY, {banh: 1}, ""))
+		la("quà của khách sau: hết suất thì ở lại ví", (G._hang(o), _vc(vi[1])), ([(banh, 1)], "Chua dung"))
+		# Món quà làm theo mẻ: suất ghi ở khối của mẻ.
+		me = {"dong": {qua: 1}, "ngay": E.NGAY}
+		w2 = _don_web(E.NGAY, {banh: 1}, "")
+		Q.giu_cho_qua(w2, {g.O_RF: me})
+		Q.giu_cho_qua(w2, {g.O_RF: me})
+		la("theo mẻ, cộng dồn", json.loads(frappe.db.get_value(g.DT, w2, "snapshot"))[g.O_RF], {"dong": {qua: 2}, "ngay": E.NGAY})
+		khac, o = _ma("QuaKhac", 60000), {"estimate_delivery_date": E.NGAY + "T03:00:00"}
+		la("món không có phiếu, không theo mẻ: tặng được, không phải giữ", Q.con_hang(o, {khac: 1}), {})
+		with patch.object(g, "kiem_va_giu_refill", lambda *a: (["hết"], None)):
+			la("mẻ hết suất thì không tặng", Q.con_hang(o, {khac: 1}), None)
+	# Khách đặt trên web: đơn sang sổ ERP phải mang đúng tên bản ghi đang giữ bánh.
+	goi, that = [], C.tao
+
+	def thu(than, *a, **k):
+		goi.append(than.get("don_web"))
+		than["items"][0]["variation_id"] = banh  # bản giả của ca 367 trả mã món kiểu Pancake
+		return that(than, *a, **k)
+
+	with _canh(), patch.object(C, "tao", thu):
+		r, _v = W._goi(dict(W._don(banh), nonce="KiemThat1218" + "x" * 12), lambda: None)
+	nen._DA_TAO.append((don_web.DOCTYPE, r.get("ma_yeu_cau")))
+	la("đơn web gửi tên bản ghi", (r.get("ok"), goi), (1, [r.get("ma_yeu_cau")]))
+
+
+@ca("v1218 bench: đo quay lại và lãi 30 ngày trên hoá đơn đã ghi sổ: trả hết hàng hay huỷ thì không tính là quay lại, trả một phần thì trừ đúng phần trả")
+def _do_lai_ca():
+	nen._boc_rieng(_do_lai, ("Vagabond Settings", "Stock Settings"))()
+
+
+def _do_lai():
+	from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_sales_return
+
+	from vagabond.khung.kiem_that import thu_hach_toan_kho_542 as H
+
+	ma = _ma("LaiKhach", 108000)
+	ct = _nen()[0]
+	khach = []
+	for i in range(4):
+		k = frappe.get_doc({"doctype": "Customer", "customer_name": "Khách Giả 1218 %d" % i, "customer_type": "Individual"}).insert(ignore_permissions=True)
+		nen._DA_TAO.append((k.doctype, k.name))
+		khach.append(k.name)
+
+	def ban(kh, sl):
+		hd = H._hoa_don(ct, ma, sl)
+		hd.customer = kh
+		hd.save()
+		hd.submit()
+		return hd.name
+
+	def tra(ten, sl):
+		r = make_sales_return(ten)
+		r.items[0].qty = -sl
+		r.flags.ignore_permissions = True
+		H._luu(r)
+		r.submit()
+
+	luc = add_to_date(now_datetime(), hours=-3)
+	hd = [ban(k, 3) for k in khach]
+	tra(hd[1], 1)
+	tra(hd[2], 3)
+	frappe.db.set_value("Sales Invoice", hd[3], "vgb_huy", 1, update_modified=False)
+	with patch("vagabond.bon_so_lai.gia_von", lambda *a, **k: {ma: 40000}):
+		la("còn hai hoá đơn, lãi đã trừ phần trả", sorted((x["khach"], round(x["lai"])) for x in lai_khach.hoa_don(khach, luc)), sorted([(khach[0], 180000), (khach[1], 120000)]))
+		ds = [frappe._dict(khach_goc=k, luc=luc) for k in khach]
+		x = Q._nhom_30(ds)
+		la("nhóm: 4 khách, 2 quay lại", (x["khach"], x["quay_lai"], round(x["lai"])), (4, 2, 300000))
 
 
 @ca("v1218 bench: hoá đơn quầy đủ tiền có mã QR quà lúc in, in lại vẫn một mã; hoá đơn tạm tính, hàng tặng, bill nhỏ thì không")

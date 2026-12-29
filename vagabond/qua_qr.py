@@ -15,6 +15,8 @@ Tệp này không ghi sổ cái, không ghi kho: món quà đi trong hoá đơn 
 import re
 import secrets
 
+import json
+
 import frappe
 from frappe.rate_limiter import rate_limit
 from frappe.utils import add_days, add_to_date, cint, flt, get_datetime, getdate, now_datetime, nowdate
@@ -361,9 +363,14 @@ def ma_da_chon(khach, khoa_ma=None):
 		(khach, add_to_date(now_datetime(), hours=-T.CHON_GIO), nowdate()) + ((khoa_ma,) if khoa_ma else ()), as_dict=True)
 	if not r:
 		return None
-	# Quà từ mã QR mà đơn gốc vừa huỷ: không cho dùng, lượt quét sẽ thu hồi.
-	q = frappe.db.get_value(DT, {"voucher": r[0].name}, ["don", "muc_don"], as_dict=True)
-	return None if q and not _con_dat(q.don, q.muc_don) else r[0]
+	return r[0] if goc_con_dat(r[0].name) else None
+
+
+def goc_con_dat(ma):
+	"""Mã trong ví sinh từ mã QR mà đơn gốc vừa huỷ hay hoàn tiền: không cho dùng ngay, không chờ lượt quét thu hồi.
+	Mọi cửa tiêu mã đều hỏi hàm này (khuyen_mai._tra_ma và ma_da_chon). Mã thường luôn đạt."""
+	q = frappe.db.get_value(DT, {"voucher": ma}, ["don", "muc_don"], as_dict=True)
+	return not q or _con_dat(q.don, q.muc_don)
 
 
 def cho_don(o):
@@ -376,7 +383,8 @@ def cho_don(o):
 
 
 def con_hang(o, qua):
-	"""Món quà còn đủ cho ngày nhận của đơn không. Bánh đọc đúng phép giữ bánh của web; món mua về đọc tồn kho."""
+	"""Món quà còn đủ cho ngày nhận của đơn không: None là hết, còn thì trả phần giữ bánh {ô snapshot: khối} để giu_cho_qua ghi vào đơn web.
+	Bánh đọc đúng phép giữ bánh của web (theo phiếu ngày và theo mẻ); món mua về đọc tồn kho."""
 	from vagabond import giu_ton_web
 	from vagabond.cua_don import _giao_vn
 
@@ -387,9 +395,33 @@ def con_hang(o, qua):
 			if not x.get("qua_cho"):
 				da[x.get("variation_id")] = da.get(x.get("variation_id"), 0) + cint(x.get("quantity"))
 	hang = [{"variation_id": m, "quantity": cint(sl) + da.get(m, 0)} for m, sl in qua.items()]
-	thieu, giu = giu_ton_web.kiem_va_giu(hang, str(getdate(giao))) if giao else ([], None)
-	co_phieu = set(((giu or {}).get("dong") or {}))
-	return not thieu and _du_kho({h["variation_id"]: h["quantity"] for h in hang if h["variation_id"] not in co_phieu})
+	giu = {}
+	for o_giu, ham in ((giu_ton_web.O, giu_ton_web.kiem_va_giu), (giu_ton_web.O_RF, giu_ton_web.kiem_va_giu_refill)) if giao else ():
+		thieu, khoi = ham(hang, str(getdate(giao)))
+		if thieu:
+			return None
+		if khoi:
+			giu[o_giu] = khoi
+	co_phieu = {m for k in giu.values() for m in k.get("dong") or {}}
+	return giu if _du_kho({h["variation_id"]: h["quantity"] for h in hang if h["variation_id"] not in co_phieu}) else None
+
+
+def giu_cho_qua(don_web, giu):
+	"""Cộng phần bánh của món quà vào chỗ giữ của đơn web, cùng giao dịch với lúc thêm quà: khách kế tiếp thấy ngay suất đã lấy.
+	Đơn web lưu chỗ giữ món khách mua trước khi quà được thêm. Nhịp đếm Kiểm bánh và đổi, huỷ đơn đọc cùng khối này."""
+	from vagabond import giu_ton_web as g
+
+	if not giu or not don_web:
+		return
+	r = frappe.db.sql("select snapshot, ngay_nhan from `tab%s` where name = %%s for update" % g.DT, (don_web,), as_dict=True)
+	if not r:
+		return
+	snap = json.loads(r[0].snapshot or "{}")
+	for k, khoi in giu.items():
+		cu = snap.setdefault(k, dict(khoi, dong={}))
+		for m, sl in khoi["dong"].items():
+			cu["dong"][m] = cint(cu["dong"].get(m)) + cint(sl)
+	frappe.db.set_value(g.DT, don_web, {"snapshot": json.dumps(snap, ensure_ascii=False), g.O_NGAY: g.ngay_nguon(snap, r[0].ngay_nhan)}, update_modified=False)
 
 
 def _du_kho(can, kho=None):
@@ -534,26 +566,15 @@ def quet(chi=None):
 # ---------------------------------------------------------------- 5. số liệu trên phiếu chương trình
 
 def _nhom_30(ds):
-	"""{khach, quay_lai, lai} trong 30 ngày sau đơn gốc của các khách biết danh tính. Lãi theo cùng giá vốn với màn Bốn số lãi."""
+	"""{khach, quay_lai, lai} trong 30 ngày sau đơn gốc của các khách biết danh tính. Lãi đã bù trả hàng, đã trừ giá vốn món quà (lai_khach)."""
+	from vagabond import lai_khach
+
 	dau = {}
 	for r in ds:
 		if r.khach_goc and (r.khach_goc not in dau or r.luc < dau[r.khach_goc]):
 			dau[r.khach_goc] = r.luc
-	if not dau:
-		return {"khach": 0, "quay_lai": 0, "lai": 0}
-	from vagabond import bon_so_lai
-
-	von, lai, ve = bon_so_lai.gia_von() or {}, 0.0, set()
-	khach = list(dau)
-	for i in range(0, len(khach), 200):
-		for r in frappe.db.sql("""select s.customer, s.creation, i.item_code, i.base_net_amount tien, i.stock_qty sl from `tabSales Invoice` s
-				join `tabSales Invoice Item` i on i.parent = s.name where s.customer in %s and s.docstatus = 1 and s.is_return = 0 and s.creation >= %s""",
-				(tuple(khach[i:i + 200]), min(dau.values())), as_dict=True):
-			if dau[r.customer] + frappe.utils.datetime.timedelta(hours=1) < r.creation <= add_days(dau[r.customer], 30):
-				ve.add(r.customer)
-				if flt(von.get(r.item_code)) > 0:
-					lai += flt(r.tien) - flt(r.sl) * flt(von[r.item_code])
-	return {"khach": len(dau), "quay_lai": len(ve), "lai": lai}
+	hd = [x for x in lai_khach.hoa_don(dau, min(dau.values())) if add_to_date(dau[x["khach"]], hours=1) < x["luc"] <= add_days(dau[x["khach"]], 30)] if dau else []
+	return {"khach": len(dau), "quay_lai": len({x["khach"] for x in hd}), "lai": sum(x["lai"] for x in hd)}
 
 
 @frappe.whitelist()
@@ -576,8 +597,7 @@ def so_lieu(ctkm=None):
 		cac_le=[{"don": r.don, "hoa_don": r.hoa_don_doi or "", "ly_do": r.ngoai_le} for r in le[:20]])
 	cu = [r for r in ds if get_datetime(r.luc) <= add_days(now_datetime(), -30)]
 	co = [r for r in cu if r.trang_thai not in (T.MO_PHONG, T.DOI_CHUNG)]
-	ra["so_sanh"] = T.so_sanh(_nhom_30(co), _nhom_30([r for r in cu if r.trang_thai == T.DOI_CHUNG]),
-		sum(flt(r.gia_von_that) or flt(r.gia_von_uoc) for r in co if r.trang_thai == T.DA_DUNG)) if co else None
+	ra["so_sanh"] = T.so_sanh(_nhom_30(co), _nhom_30([r for r in cu if r.trang_thai == T.DOI_CHUNG])) if co else None
 	if ctkm and not ds:
 		km = K._doc_ctkm(ctkm)
 		ra["thieu_von"] = 1 if T.dang_mo(km) and not _von_phan(_mon(km)) else 0
