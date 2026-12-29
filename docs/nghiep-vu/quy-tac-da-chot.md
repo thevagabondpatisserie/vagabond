@@ -659,3 +659,19 @@
 - Làm nối tiếp trên brief Bao bì, In ấn, không có màn riêng. Bước in là ô riêng `in_tt`, trạng thái brief giữ Đã duyệt. Mô đun `dat_in.py`.
 - Gửi nhà in bằng link dán vào Zalo (anh Việt 29/12/2026: "share ra một cái link rồi gửi vào Zalo... có brief, có chất liệu, có quy cách để cho họ báo giá"). Trang `trang_nha_in.py` không cần đăng nhập nên chỉ có các ô ở `cong_khai`; không bao giờ hiện giá cũ, báo giá nhà khác, đơn khách. Đối chiếu công nợ vẫn bắt buộc đăng nhập.
 - Duyệt giá: Thu mua hoặc giám đốc. Phần này không ghi sổ, không chi tiền; đơn mua, hoá đơn, thanh toán đi đường cũ.
+
+## Phiếu trả trước và hồ sơ thanh toán là một màn (anh Việt 29/12/2026, v1187)
+- Kế toán báo lần thứ hai việc phiếu trả trước khác các khoản thanh toán khác; anh giao "làm triệt để". Không vẽ lại cho giống: hai loại dùng CHUNG một màn, một bộ nút. Thêm việc gì cho hồ sơ thì phiếu trả trước phải có theo.
+- Uỷ nhiệm chi đính được ở mọi bước, kể cả trước khi giám đốc duyệt; đính sớm không làm phiếu ghi sổ.
+- Đổi tài khoản nhận sau khi giám đốc đã duyệt thì phải ký lại.
+
+## Xuất huỷ: phiếu nào cũng ghi sổ ngay (anh Việt 29/12/2026, v1186)
+- Anh chọn "Phiếu nào cũng ghi ngay": lập xong là trừ kho, giống phiếu điều chuyển, không qua quản lý kho. Đây là chính sách tự động đã duyệt cho đường ghi sổ này (H10.5): Nợ 6328, Có tài khoản kho.
+- Đổi lại giám đốc nhận bảng hàng huỷ mỗi tuần, nằm trong Bản tin tiền tuần sáng thứ Hai, không thêm tin riêng. Số lấy từ `tai_chinh.dong_huy`, cùng nguồn với tỉ lệ bánh huỷ của tháng.
+- Phiếu nháp lập trước đó vẫn ghi qua `ghi_so_xuat_huy`: món đã kiểm kê sau lúc lập thì không trừ lần nữa.
+
+## Zalo của giám đốc: hệ thống đọc và soạn sẵn, giám đốc duyệt mới gửi (anh Việt chọn 29/12/2026, v1192)
+- Đọc qua Pancake mỗi phút để máy tính không phải mở. KHÔNG đưa vào Madeleine: hai nơi không được khai cùng một số.
+- Không có đường tự gửi. Muốn tự trả lời loại tin nào thì phải hỏi giám đốc trước, kèm loại tin và câu mẫu.
+- Chỉ chủ số Zalo đọc được. Nội dung mã hoá, xử lý xong hay tắt đọc thì xoá. Chuông, nhật ký lỗi không mang nội dung tin.
+- Tiền, lương, giá, nhân sự: AI chỉ soạn câu ghi nhận hoặc hỏi thêm, không tự hứa, không tự duyệt.

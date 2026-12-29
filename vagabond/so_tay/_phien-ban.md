@@ -13,15 +13,44 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 
 ## v1200
-- Đặt in: báo giá, duyệt giá, in lại
+- Gửi nhà in và ghi báo giá in
+- Đặt in: duyệt giá, in lại
 - Giao brief thiết kế cho Designer
 - Góp ý và duyệt bản thiết kế
-Mới: Bao bì, In ấn duyệt mẫu xong thì ghi báo giá nhà in, Thu mua duyệt giá, đặt in ngay trên brief; file in, báo giá, giá lần trước nằm chung một chỗ. | Đặt in: báo giá, duyệt giá, in lại
-Mới: Nút Gửi nhà in tạo link để dán vào Zalo; nhà in xem file, chất liệu, quy cách và điền giá ngay trên link, giá vào thẳng brief. | Đặt in: báo giá, duyệt giá, in lại
-Mới: In lại mẫu cũ một lần bấm, file đã duyệt có sẵn. | Đặt in: báo giá, duyệt giá, in lại
+Mới: Bao bì, In ấn duyệt mẫu xong thì ghi báo giá nhà in, Thu mua duyệt giá, đặt in ngay trên brief; file in, báo giá, giá lần trước nằm chung một chỗ. | Đặt in: duyệt giá, in lại
+Mới: Nút Gửi nhà in tạo link để dán vào Zalo; nhà in xem file, chất liệu, quy cách và điền giá ngay trên link, giá vào thẳng brief. | Gửi nhà in và ghi báo giá in
+Mới: In lại mẫu cũ một lần bấm, file đã duyệt có sẵn. | Đặt in: duyệt giá, in lại
 Mới: Bao bì, In ấn có ô In cho ai và nút Đã có file in để khỏi qua bước thiết kế. | Giao brief thiết kế cho Designer
-Việc Marketing: Mẫu in duyệt xong thì designer bấm Gửi nhà in, dán link vào Zalo cho nhà in; chờ Thu mua duyệt giá rồi mới đặt in. | Đặt in: báo giá, duyệt giá, in lại
-Việc Kế toán / Thu mua: Thu mua duyệt giá in ở Brief thiết kế khi có tin; cần đơn mua thì bấm Soạn đơn mua. | Đặt in: báo giá, duyệt giá, in lại
+Việc Marketing: Mẫu in duyệt xong thì designer bấm Gửi nhà in, dán link vào Zalo cho nhà in; chờ Thu mua duyệt giá rồi mới đặt in. | Gửi nhà in và ghi báo giá in
+Việc Kế toán / Thu mua: Thu mua duyệt giá in ở Brief thiết kế khi có tin; cần đơn mua thì bấm Soạn đơn mua. | Đặt in: duyệt giá, in lại
+
+## v1195
+- Tin Zalo của giám đốc: đọc, soạn sẵn, bấm mới gửi
+Mới: Giám đốc nối Zalo của mình qua Pancake, hệ thống đọc tin mỗi phút, soạn sẵn câu trả lời ở màn Hôm nay của giám đốc. Bấm Gửi thì tin mới đi. | Tin Zalo của giám đốc: đọc, soạn sẵn, bấm mới gửi
+Mới: Chỉ chủ số Zalo thấy phần này, không vào Madeleine. Cuộc riêng tư thì bấm Không đọc cuộc này nữa. | Tin Zalo của giám đốc: đọc, soạn sẵn, bấm mới gửi
+
+## v1194
+- Trang Bánh sỉ: ngày nhận, phường giao, gửi đơn
+Mới: Quán đặt sỉ chọn ngày nhận trên hàng ngày như màn Đặt bánh trước, chọn phường ở ô riêng như lúc thanh toán bánh lẻ; địa chỉ đã lưu giữ nguyên. | Trang Bánh sỉ: ngày nhận, phường giao, gửi đơn
+Sửa: Trang Bánh sỉ, Bảng giá sỉ dùng cùng phông chữ, nút, ô nhập, chân trang với trang đặt bánh; chỗ nhận mã bỏ logo Zalo. Giá, công nợ, lịch giao không đổi. | Trang Bánh sỉ: ngày nhận, phường giao, gửi đơn
+
+## v1193
+- Giám đốc duyệt đơn hàng tặng
+Mới: Màn duyệt đơn tặng có nút Duyệt ngay trên từng đơn, kèm lời đề xuất của hệ thống, chạm một lần là mở. | Giám đốc duyệt đơn hàng tặng
+
+## v1192
+- Xuất huỷ hàng hỏng, hết hạn
+- Ghi sổ hoặc bỏ phiếu xuất đang chờ
+Mới: Phiếu xuất huỷ lưu xong là trừ kho ngay, không còn chờ quản lý kho ghi sổ. | Xuất huỷ hàng hỏng, hết hạn
+Mới: Bản tin tiền sáng thứ Hai của Ban giám đốc có thêm bảng hàng huỷ trong tuần: theo kho, lý do, món nhiều tiền nhất. | Xuất huỷ hàng hỏng, hết hạn
+Việc Bếp / Kho: Kiểm lại kho và số lượng rồi mới bấm Lưu phiếu, trừ kho ngay. Lập nhầm thì báo quản lý kho huỷ phiếu. | Xuất huỷ hàng hỏng, hết hạn
+
+## v1191
+- Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+Mới: Phiếu trả trước nhà cung cấp đính được uỷ nhiệm chi trước khi giám đốc duyệt, như các khoản thanh toán khác. | Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+Mới: Phiếu trả trước chọn được tài khoản chi, tài khoản nhận và tạo nội dung chuyển khoản ngay trên phiếu. | Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+Sửa: Phiếu trả trước và hồ sơ thanh toán dùng chung một màn, cùng thứ tự khối và nút. | Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+Việc Kế toán / Thu mua: Chuyển khoản trả trước xong thì mở phiếu, bấm Đính kèm uỷ nhiệm chi ngay, không chờ giám đốc duyệt. | Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
 
 ## v1190
 - Xem đơn mua hàng, hàng về tới đâu
@@ -1792,7 +1821,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Sao kê chưa có chứng từ: tiền đơn web và chữ VAGABOND1
 
 ## v838
-- Xem phiếu chi trả trước theo khuôn hồ sơ APP
+- Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
 - Gỡ hoá đơn đã nối nhầm vào phiếu chi
 
 ## v837

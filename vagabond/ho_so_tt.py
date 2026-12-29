@@ -2122,6 +2122,10 @@ def _phu_hd_sau(doc):
 @frappe.whitelist()
 def chi_tiet(name):
 	_kiem_cua_doc_cu()
+	from vagabond import phieu_tra_truoc_app as ptt
+
+	if ptt.la_phieu(name):
+		return ptt.doc_chi_tiet(name)
 	_kiem(VAI_LAP | VAI_FIN | VAI_GD, "xem hồ sơ thanh toán")
 	return _doc_chi_tiet(name=name)
 
@@ -3794,6 +3798,10 @@ def noi_dung_chuyen_khoan(name, luu=1):
 	Trả thêm dòng dán thẳng vào file lô: các cột phân cách bằng Tab, dán vào
 	Excel là mỗi cột một ô, khỏi phải tách tay.
 	"""
+	from vagabond import phieu_tra_truoc_app as ptt
+
+	if ptt.la_phieu(name):
+		return ptt.noi_dung_chuyen_khoan(name)
 	_kiem(VAI_LAP | VAI_FIN | VAI_GD, "xem hồ sơ thanh toán")
 	doc = frappe.get_doc("Vagabond Ho So TT", name)
 
@@ -3816,7 +3824,14 @@ def noi_dung_chuyen_khoan(name, luu=1):
 			if doc.get(k):
 				doc.db_set(k, doc.get(k), update_modified=False)
 		frappe.db.commit()
+	return _ck_cho_man(doc, nd)
 
+
+def _ck_cho_man(doc, nd=None):
+	"""Sáu ô và dòng dán vào tệp lô MB. Một thân cho hồ sơ và phiếu trả trước
+	(phiếu đã dựng dạng hồ sơ, xem lo_chi_tra_truoc.doc)."""
+	nd = nd or _noi_dung_ck(doc)
+	so_tien = flt(doc.con_lai) if doc.con_lai is not None else flt(doc.tong_tien)
 	thieu = []
 	if not (doc.stk_nhan or "").strip():
 		thieu.append("số tài khoản")
@@ -3929,6 +3944,10 @@ def doi_tk_nhan(name, tk_hoan=None):
 	Đường gõ tay `sua_tk_nhan` vẫn còn, cho những hồ sơ mà chị Dung chưa kịp
 	khai Bank Account bên Next.
 	"""
+	from vagabond import phieu_tra_truoc_app as ptt
+
+	if ptt.la_phieu(name):
+		return ptt.doi_tk_nhan(name, tk_hoan)
 	_kiem(VAI_LAP | VAI_FIN, "sửa tài khoản nhận tiền")
 	doc = frappe.get_doc("Vagabond Ho So TT", name)
 	if doc.trang_thai == TT_DA_TRA:
@@ -3989,6 +4008,10 @@ def _nguon_chi_cho_man(doc):
 def ds_tk_chi(name):
 	"""Tài khoản công ty chọn được cho hồ sơ này, đúng công ty của hoá đơn."""
 	_kiem(VAI_FIN, "chọn tài khoản chi")
+	from vagabond import phieu_tra_truoc_app as ptt
+
+	if ptt.la_phieu(name):
+		return ptt.ds_tk_chi(name)
 	cty = _cong_ty_hoa_don(frappe.get_doc("Vagabond Ho So TT", name))
 	return {"tk": _tk_cong_ty(cty) if cty else []}
 
@@ -4007,6 +4030,10 @@ def chon_tk_chi(name, tk_chi):
 	from vagabond.lo_chi import _lo_khac, tk_da_ra
 
 	_kiem(VAI_FIN, "chọn tài khoản chi")
+	from vagabond import phieu_tra_truoc_app as ptt
+
+	if ptt.la_phieu(name):
+		return ptt.chon_tk_chi(name, tk_chi)
 
 	def kiem(doc, tk):
 		lo = _lo_khac(doc.name)
@@ -6274,6 +6301,10 @@ def chi_tiet_apptt(name):
 	from vagabond.quyen_vao import kiem_doc_o
 	kiem_doc_o("APPTT", lambda: _kiem(VAI_LAP | VAI_FIN | VAI_GD, "xem hồ sơ thanh toán"))
 	ct = _cong_ty_doc_o()
+	from vagabond import phieu_tra_truoc_app as ptt
+
+	if ptt.la_phieu(name):
+		return ptt.doc_chi_tiet(name, cong_ty=ct, chi_doc=ct is not None)
 	return _doc_chi_tiet(name, cong_ty=ct, chi_doc=ct is not None)
 
 
@@ -6327,11 +6358,16 @@ def phieu_tra_truoc_apptt(name):
 	ra["references"] = [{k: r.get(k) for k in ("reference_doctype", "reference_name", "allocated_amount")}
 		for r in d.references if r.reference_doctype in ("Purchase Invoice", "Purchase Order")
 		and frappe.db.get_value(r.reference_doctype, r.reference_name, "company") == ct]
+	ra["tep"] = tep_phieu_doc(name)
+	return ra
+
+
+def tep_phieu_doc(name):
+	"""Tệp của phiếu trả trước cho người chỉ xem, tải qua cửa tep_tra_truoc_apptt."""
 	from urllib.parse import urlencode
-	ra["tep"] = [{"file_name": f.file_name, "file_url": "/api/method/vagabond.ho_so_tt.tep_tra_truoc_apptt?" + urlencode({"name": name, "tep": f.name})}
+	return [{"file_name": f.file_name, "file_url": "/api/method/vagabond.ho_so_tt.tep_tra_truoc_apptt?" + urlencode({"name": name, "tep": f.name})}
 		for f in frappe.get_all("File", filters={"attached_to_doctype": "Payment Entry", "attached_to_name": name},
 		fields=["name", "file_name"], limit_page_length=0)]
-	return ra
 
 
 @frappe.whitelist()

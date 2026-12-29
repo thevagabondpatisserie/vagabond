@@ -105,7 +105,7 @@ TIN = {
 	"bgd_kiem_quy_lech": ("Ban giám đốc", "Kiểm quỹ lệch quá 2 triệu, chờ giám đốc duyệt",
 		"Ngay khi kế toán kiểm quỹ tiền mặt công ty mà lệch quá 2.000.000 đ: số máy, số đếm, lý do.", "viec", "cong_no"),
 	"bgd_tien_tuan": ("Ban giám đốc", "Bản tin tiền tuần (thứ Hai 08:00)",
-		"Thứ Hai 08:00: dòng tiền tuần trước, công nợ, phiếu chi chờ chuyển tiền, tiền khách gửi trước, dự báo 30 ngày.", "ban_tin", "cong_no"),
+		"Thứ Hai 08:00: dòng tiền tuần trước, hàng huỷ, công nợ, phiếu chi chờ, tiền khách gửi trước, dự báo 30 ngày.", "ban_tin", "cong_no"),
 	"bgd_lai_lo_thang": ("Ban giám đốc", "Lãi lỗ tháng (ngày 05, 08:00)",
 		"Ngày 05 hằng tháng: doanh thu, giá vốn, chi phí, lãi ròng tháng trước, so với tháng liền trước.", "ban_tin", "cong_no"),
 	# v641 (anh Việt duyệt 06/11/2026): đối soát qua hộp thư doisoat@ (doi_soat_thu.py).
@@ -358,7 +358,7 @@ TIN = {
 	"tm_hang_ve_chua_hoa_don": ("Thu mua", "Hàng về quá 3 ngày chưa có hoá đơn (08:25)",
 		"08:25 mỗi sáng, phiếu nhập đã ghi sổ quá 3 ngày mà chưa có hoá đơn mua.", "viec", "kho"),
 	"tm_gia_in": ("Thu mua", "Báo giá in chờ duyệt",
-		"Designer vừa ghi báo giá của nhà in cho bao bì, ấn phẩm: gửi riêng Thu mua để duyệt giá.", "viec", "cong_no"),
+		"Có báo giá của nhà in cho bao bì, ấn phẩm: gửi riêng Thu mua để duyệt giá.", "viec", "cong_no"),
 	"tm_gom_mua": ("Thu mua", "Yêu cầu mua chờ gom thành đơn mua",
 		"09:00 và 15:00 (sửa được): còn yêu cầu mua các bộ phận đã gửi mà thu mua chưa gom.", "viec", "kho"),
 	"tm_hstt_tra_lai": ("Thu mua", "Hồ sơ thanh toán của bạn bị từ chối",
@@ -489,7 +489,7 @@ TIN = {
 		"Giám đốc vừa duyệt, đồng ý nội dung hoặc trả lại kèm góp ý một bài đăng gửi giám đốc duyệt.", "viec", "don_web"),
 	# v949 (anh Việt 22/12/2026): brief thiết kế (brief_thiet_ke.py), gửi riêng đúng người tới lượt.
 	"mkt_brief": ("Marketing", "Brief thiết kế tới lượt bạn",
-		"Brief mới, đổi yêu cầu, bản chờ duyệt, cần sửa, đã duyệt, tới hạn (08:20), giá in đã duyệt: gửi riêng đúng người giữ.", "viec", "don_web"),
+		"Brief mới, đổi yêu cầu, chờ duyệt, cần sửa, đã duyệt, tới hạn (08:20), giá in: gửi riêng đúng người giữ.", "viec", "don_web"),
 	# v1073 (anh Việt chọn 26/12/2026): bánh làm để chụp hình (banh_chup_hinh.py), gửi riêng người xin.
 	"mkt_banh_chup_xong": ("Marketing", "Bánh chụp hình đã xong",
 		"Bếp vừa làm xong bánh xin để chụp hình, quay phim: gửi riêng người xin, kèm phiếu xuất dùng đã soạn sẵn.", "viec", "don_web"),
