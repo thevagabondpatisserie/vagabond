@@ -4186,7 +4186,7 @@ Màn này gộp Vận đơn và Quản lý đơn hàng đặt trước. Nhân vi
 2. Bấm một trong sáu ô số để chỉ xem nhóm đó, bấm lại để xem đủ.
 3. Bấm nút trên dòng để làm việc kế tiếp. Đơn Pancake cũng phân công, gọi xe, thu tiền ở đây.
 4. Bấm vào đơn để xem giao hàng, món, tiền, sửa đơn. Trên máy tính, đơn mở ở bên phải, danh sách vẫn còn.
-5. Bấm Cần chuẩn bị để xem tổng từng loại bánh.
+5. Bấm Cần chuẩn bị để xem tổng từng loại bánh. Dĩa, nĩa, nến nằm ở phần Đồ kèm theo đơn.
 
 **Đơn nằm ở điểm nào**
 | Nguồn | Điểm bán |
@@ -4202,6 +4202,26 @@ Màn này gộp Vận đơn và Quản lý đơn hàng đặt trước. Nhân vi
 - Đơn chưa biết điểm nằm ở chip Chưa rõ điểm.
 - Lọc không ra đơn: câu báo ghi đúng phạm vi đang lọc.
 - Đơn Pancake ngày xa về sau tối đa 30 phút.
+
+## Đơn hàng: đơn mới đặt, để không sót đơn nào
+Từ khoá: đơn mới, mới đặt trước, sắp xếp đơn, theo ngày giao, sót đơn, giờ đặt, nhãn Mới, chưa ai mở, kiểm bánh
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quản lý cửa hàng | Bán hàng, ô Đơn hàng | [[Mới đặt trước]], [[Theo ngày giao]] |
+
+**Các bước**
+1. Bấm [[Mới đặt trước]]. Đơn vừa đặt đứng đầu, đủ mọi ngày nhận. Số màu xanh trên nút là số đơn chưa ai mở.
+2. Mở từng đơn có nhãn Mới, kiểm bánh cho khách. Mở xong nhãn tắt cho mọi người.
+3. Bấm [[Theo ngày giao]] để quay về đơn hôm nay, xếp theo giờ giao.
+
+**Lưu ý**
+- Mỗi đơn ghi giờ khách đặt. Ở Mới đặt trước, cột bên trái ghi ngày nhận.
+- Nhãn Mới chỉ tắt khi Sales mở đơn. Giám đốc, Kế toán mở xem thì nhãn vẫn còn.
+- Đơn Sales tự lên không có nhãn Mới. Đơn đã có người giao cũng không.
+- Mở đơn ra thấy dòng Mở đầu tiên: tên người mở và lúc mở.
+- Máy nào nhớ cách sắp xếp của máy đó.
+- Chỉ xem đơn chưa ai mở: chip Dấu hiệu, chọn Chưa ai mở.
 
 ## Đơn hàng: sáu ô số nghĩa là gì
 Từ khoá: cần xử lý, chờ trả tiền, cần phân công, khách tự lấy, đang giao, đã giao, đơn huỷ, còn phải làm
@@ -4253,7 +4273,7 @@ Từ khoá: lọc nhân viên lên đơn, sales lên đơn, khách cũ, khách m
 - Muốn chọn nhiều người hay loại trừ: xem mục Chọn nhiều, loại trừ và lưu bộ lọc hay dùng.
 
 ## Đơn hàng: tìm đơn bằng mã khách đọc
-Từ khoá: tìm đơn, mã đơn web, mã DW, mã WO, mã O2O, mã đơn hàng, khách khiếu nại, tra cứu đơn cũ, phiếu tặng
+Từ khoá: tìm đơn, tìm nhiều đơn, dán nhiều mã, mã đơn web, mã DW, mã WO, mã O2O, mã đơn hàng, khách khiếu nại, tra cứu đơn cũ, phiếu tặng
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -4274,6 +4294,7 @@ Khách chỉ biết mã của nơi khách đặt. Mã đó hiện trong chip tr�
 **Các bước**
 1. Gõ mã vào ô tìm. Có gạch hay không gạch, gõ phần đuôi từ năm ký tự đều được. Số đơn đặt trước ERP, số vận đơn, mã xe cũng tìm được.
 2. Đơn không có trong khoảng ngày đang xem thì hệ thống tự tìm ở mọi ngày. Bấm Xem đơn ngày để mở đúng ngày của đơn.
+3. Nhiều đơn: dán các mã cách nhau bằng dấu cách, ví dụ 101495 101496, tối đa 20 mã. Mã nào không có thì màn ghi ở dòng Không thấy.
 
 **Lưu ý**
 - Đơn gọi món tại bàn không giao đi nên không nằm trong danh sách. Ô tìm nói rõ điểm bán, bàn và số hoá đơn.

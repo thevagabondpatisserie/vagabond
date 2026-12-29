@@ -245,6 +245,54 @@ def giong_ma(ma):
 	return len(k) >= 5 and bool(re.search(r"[0-9]", k)) and not re.match(r"^(0|84)[0-9]{8,}$", k)
 
 
+MA_TOI_DA = 20
+
+
+def tach_ma(chu):
+	"""Nhiều mã dán một lượt, cách nhau bằng dấu cách, dấu phẩy hay xuống dòng: ["101495", "101496"]. Trống khi chữ gõ
+	không phải nhiều mã (một mã có dấu cách, tên khách, số điện thoại viết rời). THUẦN. Cùng phép với sddNhieuMa ở màn."""
+	ds = [x for x in re.split(r"[\s,;]+", str(chu or "").strip()) if x]
+	if len(ds) < 2 or re.match(r"^\+?(0|84)[0-9]{8,10}$", "".join(ds)) or not all(giong_ma(x) for x in ds):
+		return []
+	ra, da = [], set()
+	for x in ds:
+		if ma_tran(x) not in da:
+			da.add(ma_tran(x))
+			ra.append(x)
+	return ra[:MA_TOI_DA]
+
+
+# Đơn mới (anh Việt giao 29/12/2026, Sales báo sót đơn): nơi ghi "đã mở" là View Log của Frappe, theo chứng từ gốc của đơn.
+XEM_DT = {"web": "Vagabond Don Web", "so": "Vagabond So Don", "vd": "Van Don", "dat": "Sales Order"}
+MOI_NGAY = 7
+
+
+def khoa_xem(r):
+	"""Các chứng từ mang đơn này, đầu danh sách là nơi ghi khi mở: ["web:DW-1", "so:VGB1", "vd:VD-1"]. THUẦN.
+	Đơn web có mã VGB sau khi vào sổ, có vận đơn sau nữa: hỏi đủ mọi nơi để đơn đã mở không thành Mới lần nữa."""
+	ds = []
+	if r.get("nguon") in ("web", "quay") and r.get("mo"):
+		ds.append("web:" + r["mo"])
+	if r.get("don_erp"):
+		ds.append("so:" + r["don_erp"])
+	if r.get("nguon") in ("dat_truoc", "si") and r.get("mo"):
+		ds.append("dat:" + r["mo"])
+	if r.get("vd"):
+		ds.append("vd:" + r["vd"])
+	return ds
+
+
+def la_moi(r, da_mo, tu):
+	"""Đơn chưa nhân viên bán hàng nào mở. tu: mốc 'YYYY-MM-DD HH:MM', đơn lên trước đó thì thôi. THUẦN.
+	Đơn Sales tự lên thì người lên đã biết; đơn đã có người giao, đang giao, đã xong thì đã có người xử lý."""
+	if da_mo or not r.get("xem") or not r.get("dat") or r["dat"] < tu:
+		return False
+	if r.get("nguon") in ("chat", "tay") and r.get("sales"):
+		return False
+	v = r.get("vdo") or {}
+	return r.get("nhom") in ("xu", "tra", "gan", "lay") and not v.get("shipper") and not v.get("booking_id")
+
+
 def ma_nguon(r, tang=""):
 	"""Các mã riêng của nơi đơn sinh ra, để hiện cạnh mã chính: [{nhan, ma}]. THUẦN.
 

@@ -12,6 +12,16 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1186
+- Đơn hàng: đơn mới đặt, để không sót đơn nào
+- Đơn hàng: tìm đơn bằng mã khách đọc
+- Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
+Mới: Nút Mới đặt trước ngay trên danh sách: đơn vừa đặt đứng đầu, đủ mọi ngày nhận, kể cả đơn giao ngày mai hay tuần sau. | Đơn hàng: đơn mới đặt, để không sót đơn nào
+Mới: Mỗi đơn ghi giờ khách đặt. Đơn chưa nhân viên bán hàng nào mở có nhãn Mới màu xanh, mở ra thì nhãn tắt và đơn ghi tên người mở đầu tiên. | Đơn hàng: đơn mới đặt, để không sót đơn nào
+Mới: Dán nhiều mã một lúc vào ô tìm, cách nhau bằng dấu cách, là ra đủ các đơn. Mã nào không có thì màn nói rõ. | Đơn hàng: tìm đơn bằng mã khách đọc
+Sửa: Cần chuẩn bị chỉ đếm bánh. Dĩa, nĩa, nến nằm riêng ở phần Đồ kèm theo đơn. | Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
+Việc Sales / Quầy: Mở Đơn hàng, bấm Mới đặt trước, mở từng đơn còn nhãn Mới để kiểm bánh. | Đơn hàng: đơn mới đặt, để không sót đơn nào
+
 ## v1181
 - Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
 - Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô

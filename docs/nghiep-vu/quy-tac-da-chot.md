@@ -622,3 +622,8 @@
 ## Lô chi MB: tài khoản chi theo sao kê, tách lô theo tài khoản (anh Việt 29/12/2026, v1181)
 - Đợt 2 của "Làm trọn, chia hai đợt". Tiền đã ra thì sao kê là căn cứ của tài khoản chi: máy điền theo sao kê, nhưng kế toán phải thấy rõ hồ sơ nào, từ tài khoản nào và bấm Ghi nhận thì mới đổi và ghi sổ.
 - Một lô chỉ chi từ một tài khoản: chọn lẫn thì máy tách ngay lúc lập, không để dòng lệch bị chặn rồi bắt kế toán bỏ ra lập lại.
+
+## Màn Đơn hàng: đơn mới không sót, không dễ nhầm (anh Việt giao 29/12/2026, v1186)
+- Nguyên văn: "sửa triệt để làm sao cho giao diện của phần này thật tối ưu, không dễ nhầm lẫn". Sales xin: sắp xếp Mới đặt trước hoặc Theo ngày giao, giờ khách đặt và nhãn Mới trên từng đơn, dán nhiều mã một lần.
+- Mới đặt trước phải gồm mọi ngày nhận: phần lớn đơn vừa đặt là giao ngày khác, lọc Hôm nay thì vẫn sót.
+- Cách làm và các lựa chọn: [don-hang-don-moi-29-12-2026.md](don-hang-don-moi-29-12-2026.md).

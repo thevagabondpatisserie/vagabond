@@ -22,6 +22,8 @@ QUYEN = ("Sales User", "Sales Manager", "System Manager", "VGB - Quản lý cử
 QUYEN_CAI = ("System Manager", "Giám đốc", "Sales Manager")
 # Ô Cài đặt đọc thẳng bảng Singles (lib.cfg_o), không cần thêm cột doctype.
 O_DIEM_GIAO_WEB = "vgb_so_don_diem_giao_web"
+# Mốc bắt đầu gắn nhãn Mới, bản vá v1186_moc_don_moi ghi một lần: đơn lên trước bản này không bỗng dưng thành Mới.
+O_MOC_DON_MOI = "vgb_moc_don_moi"
 # Anh Việt chốt 08/12/2026: đơn web giao tận nơi mặc định tính cho 9 Trần Cao Vân
 # (District 1). Ô chưa từng lưu thì dùng mặc định này; "Chưa chọn" lưu dấu KHONG_CHON
 # để phân biệt với ô trống (cfg_o trả chuỗi rỗng cho cả hai).
@@ -196,7 +198,7 @@ def _doc_van_don(tu, den, ds_diem):
 	from vagabond import van_don
 
 	ds = frappe.get_all("Van Don", filters=van_don.loc_don_khach({"ngay_giao": ["between", [tu, den]]}),
-		fields=sorted(set(t.O_VAN_DON) | {"khach", "sdt", "ngay_giao", "gio_giao", "tag_gio", "ghi_chu", "pancake_id",
+		fields=sorted(set(t.O_VAN_DON) | {"creation", "khach", "sdt", "ngay_giao", "gio_giao", "tag_gio", "ghi_chu", "pancake_id",
 			"ghi_chu_in", "ban_chup", "don_si"} | set(hoi_truoc_giao_thuan.O_KEM)), limit_page_length=0)
 	mon = {}
 	if ds:
@@ -217,7 +219,7 @@ def _doc_van_don(tu, den, ds_diem):
 			gio=_gio_vd(d), tt=g, nhan_tt=d.trang_thai, tu_lay=tu_lay, mo=d.name,
 			sdt=d.sdt, dia_chi="" if tu_lay else d.dia_chi, pancake_id=d.pancake_id, thu=d.tien_thu_ho,
 			loi_chuc=d.ghi_chu_in)
-		dong.update({"vd": d.name, "vdo": _khoi_vd(d, mon.get(d.name))})
+		dong.update({"vd": d.name, "vdo": _khoi_vd(d, mon.get(d.name)), "_vao": str(d.creation or "")[:16]})
 		ra.append({"name": d.name, "pancake_id": d.pancake_id, "trang_thai": d.trang_thai, "tien_thu_ho": d.tien_thu_ho,
 			"dong": dong})
 	return ra
@@ -426,6 +428,9 @@ def danh_sach(tu=None, den=None):
 		# v1084: bảng xem đơn vẽ ảnh từng món (bánh, dĩa, nĩa, mua thêm), không chỉ ảnh đầu dòng.
 		for m in r["mon"]:
 			m["anh"] = anh.get(m.get("ma")) or ""
+			# Dĩa, nĩa, nến, phí giao không phải bánh: đếm riêng để số bánh cần chuẩn bị là số bánh thật.
+			if bep and m.get("ma") and m["ma"] not in bep:
+				m["kem"] = 1
 	_gan_tra_lai(rows)
 	from vagabond import diem_ban
 
@@ -435,6 +440,8 @@ def danh_sach(tu=None, den=None):
 	for r in rows:
 		if cua_don.la_ma(r.get("pancake_id")):
 			r["don_erp"] = r["pancake_id"]
+	_gan_dat(rows)
+	_thu("đơn mới", lambda: _gan_moi(rows, gio_nay), [])
 	return {
 		"len_don": 1 if cua_don.bat() and don_erp._duoc_ghi() else 0, "don_ve_erp": don_ve_erp, "rows": t.sap_xep(rows), "tu": tu, "den": den, "hom_nay": hom_nay,
 		"cac_diem": [{"ma": d["ma"], "ten": d.get("ten_ngan") or d.get("ngan") or d["ten"]} for d in ds_diem],
@@ -442,6 +449,67 @@ def danh_sach(tu=None, den=None):
 		"nguon": [{"k": k, "ten": v} for k, v in t.NGUON], "nhom": [{"k": k, "ten": v} for k, v in t.NHOM],
 		"an": list({x["nguon"]: x for x in an}.values()), "diem_giao_web": diem_giao_web(), "sua_cai_dat": 1 if _co_quyen(QUYEN_CAI) else 0,
 	}
+
+
+def _gan_dat(rows):
+	"""r["dat"]: lúc khách đặt, để xếp Mới đặt trước và hiện trên từng đơn. Đơn mã VGB lên tay lấy giờ của sổ đơn ERP.
+	Đơn Pancake cũ không có giờ đặt thì lấy lúc đơn vào hệ thống, ghi dat_vao để màn nói đúng là giờ nào."""
+	thieu = sorted({r["don_erp"] for r in rows if r.get("don_erp") and not r.get("tao")})
+	gio = {d.name: str(d.creation)[:16] for d in frappe.get_all(cua_don.DT, filters={"name": ["in", thieu]},
+		fields=["name", "creation"], limit_page_length=0)} if thieu else {}
+	for r in rows:
+		vao = r.pop("_vao", "")
+		if not r.get("tao") and gio.get(r.get("don_erp")):
+			r["tao"] = gio[r["don_erp"]]
+		r["dat"] = r.get("tao") or vao
+		if vao and not r.get("tao"):
+			r["dat_vao"] = 1
+
+
+def moc_don_moi():
+	"""Đơn lên từ lúc này mới gắn nhãn Mới. Đọc thẳng bảng Singles: bản vá ghi mốc trước khi ô Cài đặt được dựng."""
+	r = frappe.db.sql("select value from `tabSingles` where doctype=%s and field=%s", ("Vagabond Settings", O_MOC_DON_MOI))
+	return str(r[0][0] or "")[:16] if r else ""
+
+
+def _gan_moi(rows, luc):
+	"""Nhãn Mới và ai mở đơn đầu tiên. Nguồn là View Log, chỉ do da_mo ghi. Chưa có mốc thì chưa gắn nhãn."""
+	theo = {}
+	for r in rows:
+		r["xem"] = t.khoa_xem(r)
+		for k in r["xem"]:
+			theo[k.split(":", 1)[1]] = None
+	if theo:
+		for d in frappe.get_all("View Log", filters={"reference_doctype": ["in", list(t.XEM_DT.values())], "reference_name": ["in", list(theo)]},
+				fields=["reference_name", "viewed_by", "creation"], order_by="creation asc", limit_page_length=0):
+			theo[d.reference_name] = theo.get(d.reference_name) or d
+	ten = {u.name: u.full_name for u in frappe.get_all("User", filters={"name": ["in", sorted({d.viewed_by for d in theo.values() if d})]},
+		fields=["name", "full_name"], limit_page_length=0)}
+	moc = moc_don_moi()
+	tu = max(moc, str(add_days(luc, -t.MOI_NGAY))[:16])
+	for r in rows:
+		co = sorted((theo[k.split(":", 1)[1]] for k in r["xem"] if theo.get(k.split(":", 1)[1])), key=lambda d: d.creation)
+		if co:
+			r["mo_dau"] = {"ten": ten.get(co[0].viewed_by) or str(co[0].viewed_by).split("@")[0], "luc": str(co[0].creation)[:16]}
+		if moc and t.la_moi(r, co, tu):
+			r["moi"] = 1
+
+
+@frappe.whitelist()
+def da_mo(xem=None):
+	"""Nhân viên bán hàng vừa mở một đơn: tắt nhãn Mới cho mọi người. Giám đốc, Kế toán mở xem thì nhãn giữ nguyên,
+	vì chưa phải người kiểm bánh cho khách. Chỉ ghi một dòng View Log, không chạm đơn."""
+	_kiem_quyen()
+	if not _co_quyen(("Sales User", "Sales Manager")) or _co_quyen(("Giám đốc",)):
+		return {"ghi": 0}
+	loai, _, ma = str(xem or "").partition(":")
+	dt = t.XEM_DT.get(loai)
+	if not dt or not ma or not frappe.db.exists(dt, ma):
+		frappe.throw("Không tìm thấy đơn này. Tải lại màn Đơn hàng rồi mở lại.")
+	if not frappe.db.exists("View Log", {"reference_doctype": dt, "reference_name": ma}):
+		frappe.get_doc({"doctype": "View Log", "viewed_by": frappe.session.user, "reference_doctype": dt,
+			"reference_name": ma}).insert(ignore_permissions=True)
+	return {"ghi": 1}
 
 
 def _gan_khach_cu(rows):
