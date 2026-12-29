@@ -23,11 +23,11 @@ import hashlib
 import re
 import unicodedata
 
-from vagabond import pancake_tin_thuan as P, trich_tin
+from vagabond import kenh_sonneto as SO, pancake_tin_thuan as P, trich_tin
 from vagabond.so_don_erp_thuan import la_ma as la_so_don
 
-KENH = ("facebook", "instagram", "tiktok", "zalo", "zalo_cn", "zalo_rieng", "whatsapp")
-TEN_KENH = {"facebook": "Facebook", "instagram": "Instagram", "tiktok": "TikTok", "zalo": "Zalo", "zalo_cn": "Zalo cá nhân", "zalo_rieng": "Zalo riêng", "whatsapp": "WhatsApp"}
+KENH = ("facebook", "instagram", SO.FB, SO.IG, "tiktok", "zalo", "zalo_cn", "zalo_rieng", "whatsapp")
+TEN_KENH = {"facebook": "Facebook", "instagram": "Instagram", SO.FB: "Facebook Sonneto", SO.IG: "Instagram Sonneto", "tiktok": "TikTok", "zalo": "Zalo", "zalo_cn": "Zalo cá nhân", "zalo_rieng": "Zalo riêng", "whatsapp": "WhatsApp"}
 
 # Cửa sổ được nhắn tính từ tin cuối của KHÁCH (giờ).
 # - Messenger, Instagram: 24 giờ (chuẩn của Meta). Ngoài 24 giờ phải có thẻ
@@ -37,8 +37,8 @@ TEN_KENH = {"facebook": "Facebook", "instagram": "Instagram", "tiktok": "TikTok"
 # - Zalo OA: tin tư vấn gửi được trong 7 ngày sau tương tác của khách, trong
 #   48 giờ đầu không tính phí (bảng giá gói Tăng trưởng).
 # - Zalo cá nhân: Zalo không đặt hạn; 30 ngày để khách cũ không nằm mãi ở Chưa trả lời (v1066).
-CUA_SO_GIO = {"facebook": 24, "instagram": 24, "tiktok": 48, "whatsapp": 24, "zalo": 168, "zalo_cn": 720, "zalo_rieng": 720}
-MIEN_PHI_GIO = {"facebook": 24, "instagram": 24, "tiktok": 48, "whatsapp": 24, "zalo": 48, "zalo_cn": 720, "zalo_rieng": 720}
+CUA_SO_GIO = {"facebook": 24, "instagram": 24, SO.FB: 24, SO.IG: 24, "tiktok": 48, "whatsapp": 24, "zalo": 168, "zalo_cn": 720, "zalo_rieng": 720}
+MIEN_PHI_GIO = {"facebook": 24, "instagram": 24, SO.FB: 24, SO.IG: 24, "tiktok": 48, "whatsapp": 24, "zalo": 48, "zalo_cn": 720, "zalo_rieng": 720}
 
 GIAI_DOAN = ("Mới hỏi", "Tư vấn", "Lên đơn", "Thanh toán", "Đã nhận")
 GIAI_THICH_GIAI_DOAN = {
@@ -436,8 +436,9 @@ def _chu_nut(tieu_de, payload):
 	return str(tieu_de or "") or payload or "[Khách bấm nút]"
 
 
-def doc_meta(goi):
+def doc_meta(goi, bang_so=None):
 	"""Gói sự kiện Messenger hoặc Instagram -> danh sách tin. THUẦN.
+	bang_so: mã Trang, mã Instagram của Sonneto (kenh_sonneto.bang_ma); một gói có thể mang tin của hai Trang.
 
 	object "page" là Messenger, "instagram" là Instagram, cùng dạng
 	entry[].messaging[]. Tin vọng (is_echo) là tin Trang gửi đi, có thể từ
@@ -449,12 +450,13 @@ def doc_meta(goi):
 	"""
 	goi = goi if isinstance(goi, dict) else {}
 	vat = goi.get("object")
-	kenh = {"page": "facebook", "instagram": "instagram"}.get(vat)
-	if not kenh:
+	nen = {"page": "facebook", "instagram": "instagram"}.get(vat)
+	if not nen:
 		return []
 	ra = []
 	for e in goi.get("entry") or []:
 		ma_kenh = str(e.get("id") or "")
+		kenh = SO.kenh_cua(nen, ma_kenh, bang_so)
 		for m in (e.get("messaging") or []) + (e.get("standby") or []):
 			gui = str((m.get("sender") or {}).get("id") or "")
 			nhan = str((m.get("recipient") or {}).get("id") or "")
@@ -1460,7 +1462,7 @@ def ket_qua_dang_ky_trang(j):
 # lời khách, mục Kết nối kênh, thay cho trang Desk (anh không mở được Desk).
 # v965: ô ngày của mục Kết nối kênh.
 O_KET_NOI_NGAY = ("bo_pancake_tu",)
-O_KET_NOI_BAT = ("bat", "bo_pancake", "pancake_doc_cu", "len_don_erp", "don_ve_erp", "sua_don_pancake", "fb_nhan", "fb_gui", "ig_nhan", "ig_gui", "tt_nhan", "tt_gui", "zl_nhan", "zl_gui", "zcn_nhan", "zcn_gui", "zcr_nhan", "zcr_gui", "wa_nhan", "wa_gui")
+O_KET_NOI_BAT = ("bat", "bo_pancake", "pancake_doc_cu", "len_don_erp", "don_ve_erp", "sua_don_pancake", "fb_nhan", "fb_gui", "ig_nhan", "ig_gui", "fbso_nhan", "fbso_gui", "igso_nhan", "igso_gui", "tt_nhan", "tt_gui", "zl_nhan", "zl_gui", "zcn_nhan", "zcn_gui", "zcr_nhan", "zcr_gui", "wa_nhan", "wa_gui")
 # v1144: các ô chủ Zalo riêng tự khai được dù không phải quản trị.
 O_RIENG = ("zcr_nhan", "zcr_gui", "zcr_chu", "pc_zcr_trang", "pc_zcr_ma")
 O_KET_NOI_KHOA = ("meta_verify_token", "meta_app_secret", "pc_fb_ma", "pc_ig_ma", "pc_tt_ma", "pc_zcn_ma", "pc_zcr_ma")
@@ -1730,7 +1732,7 @@ def _payload_dat(ten):
 
 def _vua(kenh, chu):
 	"""Tin chữ còn trong trần của kênh. Instagram đếm byte (chữ có dấu tốn 2, 3 byte), kênh khác đếm ký tự. THUẦN."""
-	return len(chu.encode("utf-8")) <= 1000 if kenh == "instagram" else len(chu) <= 2000
+	return len(chu.encode("utf-8")) <= 1000 if SO.goc(kenh) == "instagram" else len(chu) <= 2000
 
 
 def chu_menu_banh(nhom, link, kenh=""):
@@ -1762,7 +1764,7 @@ def goi_the_mon(kenh, mon, chu_kem=""):
 	chứ không theo số thứ tự, để xoá câu kèm rồi gửi lại thì thẻ không mượn khoá của câu kèm đã tới (Codex #702).
 	Câu gửi kèm rỗng thì không có tin chữ đầu (Messenger, Instagram, WhatsApp) hoặc tin nút dùng câu mặc định (Zalo).
 	"""
-	chu_kem = str(chu_kem or "").strip()
+	kenh, chu_kem = SO.goc(kenh), str(chu_kem or "").strip()
 	ra = []
 	if kenh in ("facebook", "instagram"):
 		if chu_kem:

@@ -13,7 +13,7 @@ import frappe
 from vagabond.quyen_vao import kiem_doc_o
 from frappe.utils import add_to_date, cint, get_datetime, now_datetime
 
-from vagabond import chat_rieng
+from vagabond import chat_rieng, kenh_sonneto
 from vagabond import co_hoi_thuan as T
 
 from vagabond.bo_loc_luu import tri_sach
@@ -131,8 +131,8 @@ def _ung_vien(quy_tac, moc, bay_gio, cd, gh):
 		gio_im = T.so_nguyen(cd.get("co_hoi_gio_im"), T.GIO_IM_MAC_DINH)
 		loc = _gioi_han([["tin_cuoi_luc", ">=", moc], ["tin_cuoi_chieu", "=", "Ra"]], gh.get("hoi_thoai"))
 		for x in _doc_het(DT_HT, loc, COT_HT):
-			if la_nhom(x.get("ma_khach_kenh")) or x.get("kenh") == RIENG:
-				continue  # v1082: nhóm chat không phải một khách hỏi dở; v1144: chat riêng không đưa ra cho Sales khác nhắc
+			if la_nhom(x.get("ma_khach_kenh")) or x.get("kenh") == RIENG or kenh_sonneto.la(x.get("kenh")):
+				continue  # Sonneto: lời nhắc soạn cho The Vagabond; v1082: nhóm chat không phải một khách hỏi dở; v1144: chat riêng không đưa ra cho Sales khác nhắc
 			dk, luc = T.chat_chua_chot(x, bay_gio, gio_im, moc)
 			if dk:
 				ra.append((x, luc))

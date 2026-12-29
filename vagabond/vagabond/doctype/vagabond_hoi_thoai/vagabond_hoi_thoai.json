@@ -86,7 +86,7 @@
    "fieldname": "kenh",
    "fieldtype": "Select",
    "label": "Kênh",
-   "options": "facebook\ninstagram\ntiktok\nzalo\nzalo_cn\nzalo_rieng\nwhatsapp",
+   "options": "facebook\ninstagram\nfacebook_so\ninstagram_so\ntiktok\nzalo\nzalo_cn\nzalo_rieng\nwhatsapp",
    "reqd": 1,
    "in_list_view": 1,
    "in_standard_filter": 1,

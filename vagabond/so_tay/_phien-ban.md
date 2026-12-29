@@ -26,6 +26,17 @@ Sửa: Sức khoẻ hệ thống nêu tên từng loại tin chưa có nhóm Zal
 Sửa: Máy tính Windows dùng trình duyệt Edge nhận được thông báo của app; bản tin cập nhật app vào lại nhóm Zalo. | Sức khoẻ hệ thống trên Hôm nay của giám đốc
 Việc Sales / Quầy: Mỗi ngày mở Hôm nay, chip Cần xử lý, bấm Mở chat nhắn từng khách, rồi bấm Đã xử lý hoặc Bỏ qua. | Hôm nay: khách đã muốn mua mà chưa xong
 
+## v1212
+- Nối tin Facebook, Instagram của Sonneto vào Madeleine
+- Madeleine: trả lời khách Sonneto
+Mới: Tin khách nhắn Facebook, Instagram của Sonneto vào chung Madeleine, có nhãn Sonneto, trả lời ngay trong app. | Madeleine: trả lời khách Sonneto
+Việc Sales / Quầy: Mở Madeleine thấy dòng khách có nhãn Sonneto thì tự trả lời tay, trợ lý không soạn câu cho khách này. | Madeleine: trả lời khách Sonneto
+
+## v1211
+- Việc trên hệ thống trước khi Ra ca
+Mới: Nút Ra ca ghi rõ việc đang giữ, ví dụ "Còn: Chốt két". Phiếu nhập kho chỉ nhắc, không giữ Ra ca. | Việc trên hệ thống trước khi Ra ca
+Mới: Có phiếu nhập mà hàng chưa tới thì chọn Hàng chưa về: không trừ điểm, Thu mua được báo. Điểm 0 oan của việc này được gỡ. | Việc trên hệ thống trước khi Ra ca
+
 ## v1210
 - Quà tặng kèm đơn trên hoá đơn và sổ kho
 Sửa: Đơn Pancake được tặng khăn: vận đơn có đủ số khăn, hoá đơn không trừ kho hai lần khi Sales đã tự thêm khăn vào đơn. | Quà tặng kèm đơn trên hoá đơn và sổ kho#

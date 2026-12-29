@@ -28,7 +28,7 @@ import frappe
 from frappe.utils import cint, get_datetime, now_datetime
 
 from vagabond import hop_thu_thuan as t
-from vagabond import chat_rieng, pancake_tin_thuan as P, trich_tin
+from vagabond import chat_rieng, kenh_sonneto as SO, pancake_tin_thuan as P, trich_tin
 
 from vagabond.bo_loc_luu import tri_sach
 
@@ -39,7 +39,7 @@ DT_CD = "Vagabond Cai Dat Hop Thu"
 VAI_XEM = ("Sales User", "Sales Manager", "System Manager", "VGB - Quản lý cửa hàng")
 VAI_CAI = ("Sales Manager", "System Manager", "Giám đốc")
 VAI_KET_NOI = ("System Manager",)
-O_KENH = {"facebook": ("fb_nhan", "fb_gui"), "instagram": ("ig_nhan", "ig_gui"),
+O_KENH = {"facebook": ("fb_nhan", "fb_gui"), "instagram": ("ig_nhan", "ig_gui"), SO.FB: SO.O_KENH[SO.FB], SO.IG: SO.O_KENH[SO.IG],
 	"tiktok": ("tt_nhan", "tt_gui"), "zalo": ("zl_nhan", "zl_gui"), "zalo_cn": ("zcn_nhan", "zcn_gui"), P.RIENG: ("zcr_nhan", "zcr_gui"), "whatsapp": ("wa_nhan", "wa_gui")}
 TRANG_DS = 50
 TRANG_TIN = 60
@@ -226,6 +226,8 @@ def ghi_tin(tin, nguon="Meta"):
 	# v1082 nhóm Zalo: nhiều người chung một khung, nên số điện thoại, xưng hô không đoán từ tin và trợ lý không đọc, không soạn.
 	# v1144 chat riêng cũng vậy: trợ lý không đọc, không đoán gì từ chữ trong tin.
 	nhom = rieng or P.la_nhom(tin["ma_khach"])
+	# Kênh Sonneto: vẫn nhận số điện thoại khách gõ, nhưng trợ lý (soạn cho The Vagabond) không đọc, không soạn.
+	tro_ly = not nhom and not SO.la(tin["kenh"])
 	try:
 		d.insert(ignore_permissions=True)
 	except frappe.DuplicateEntryError:
@@ -256,7 +258,7 @@ def ghi_tin(tin, nguon="Meta"):
 			cap["loai_chat_tay"] = 0
 		from vagabond import hop_thu_goi_y
 
-		if hop_thu_goi_y.bat(c) and not nhom:
+		if hop_thu_goi_y.bat(c) and tro_ly:
 			# v777 Gợi ý cho Sales: hẹn trợ lý đọc lại sau khi khách ngừng nhắn (tin rời gom một lượt).
 			cap["goi_y_cho"] = hop_thu_goi_y.G.hen_doc(now_datetime(), hop_thu_goi_y.CHO_GIAY)
 		xung = "" if nhom else _xung_tu_tra_loi(ht, h, tin.get("noi_dung"))
@@ -285,7 +287,7 @@ def ghi_tin(tin, nguon="Meta"):
 	# v771: WhatsApp cho biết chắc số người nhắn; đúng một hồ sơ trùng số thì tự nối.
 	if vao and tin["kenh"] == "whatsapp" and not h.get("khach"):
 		tu_noi_theo_sdt(ht, tin["ma_khach"])
-	if vao and not nhom and cint(c.get("tro_ly_bat")) and not _soan_theo_hen(c):
+	if vao and tro_ly and cint(c.get("tro_ly_bat")) and not _soan_theo_hen(c):
 		frappe.enqueue("vagabond.hop_thu_tro_ly.soan", queue="short", ht=ht, enqueue_after_commit=True,
 			job_id="hop_thu_soan_" + ht, deduplicate=True)
 	if vao and moi_nhat:
@@ -420,14 +422,15 @@ def meta(**_ts):
 		return _tra("chu ky sai", 401)
 	try:
 		goi = json.loads(than.decode("utf-8") or "{}")
-		for tin in t.doc_meta(goi):
+		bang_so = SO.bang_ma(c.get(SO.O_TRANG), c.get(SO.O_IG))
+		for tin in t.doc_meta(goi, bang_so):
 			ghi_tin(tin)
 		frappe.db.commit()
 	except Exception:
 		frappe.db.rollback()
 		frappe.log_error(title="Chat tư vấn khách: xử lý sự kiện Meta", message=frappe.get_traceback())
 		return _tra("ok")
-	da_xem.nhan(da_xem.doc_meta, goi)
+	da_xem.nhan(lambda g: da_xem.doc_meta(g, bang_so), goi)
 	return _tra("ok")
 
 
@@ -458,9 +461,9 @@ def lay_ten(ht):
 		return
 	ten, anh = "", ""
 	try:
-		if h.kenh in ("facebook", "instagram"):
-			truong = "first_name,last_name,profile_pic" if h.kenh == "facebook" else "name,username,profile_pic"
-			j = _graph_trang("GET", h.ma_khach_kenh, params={"fields": truong})
+		if SO.goc(h.kenh) in ("facebook", "instagram"):
+			truong = "first_name,last_name,profile_pic" if SO.goc(h.kenh) == "facebook" else "name,username,profile_pic"
+			j = _graph_trang("GET", h.ma_khach_kenh, kenh=h.kenh, params={"fields": truong})
 			ten = (j.get("name") or " ".join(x for x in (j.get("last_name"), j.get("first_name")) if x) or j.get("username") or "")
 			anh = j.get("profile_pic") or ""
 		elif h.kenh == "zalo":
@@ -498,6 +501,11 @@ TIN_MOI_PHUT = 10
 def ma_tin_khach():
 	"""Mã một tin khách: mốc mili giây rồi phần ngẫu nhiên. Mốc tăng dần để app biết lời đáp cũ tới muộn mà không kêu lại."""
 	return "%d-%s" % (time.time() * 1000, secrets.token_hex(3))
+
+
+def tro_ly_doc(ht):
+	"""Trợ lý được đọc hội thoại này không: chat riêng và chat Sonneto thì không. MỘT nơi trả lời."""
+	return chat_rieng.chu_cua(ht) is None and not SO.la(frappe.db.get_value(DT_HT, ht, "kenh"))
 
 
 def _bao_chuong(ht, luc):
@@ -568,8 +576,8 @@ class LoiMaTrang(LoiGui):
 	"""Meta từ chối mã Trang (mã lỗi 190): chắc chắn chưa gửi, được xin mã mới rồi gửi lại."""
 
 
-def _token_trang(lam_moi=False):
-	"""Mã Trang để gửi tin. v1082: trước đây mỗi tin hỏi Meta /me/accounts rồi mới gửi, Sales chờ gấp
+def _token_trang(lam_moi=False, kenh=""):
+	"""Mã Trang để gửi tin; kênh Sonneto lấy mã của Trang Sonneto, không bao giờ mượn Trang The Vagabond. v1082: trước đây mỗi tin hỏi Meta /me/accounts rồi mới gửi, Sales chờ gấp
 	đôi (đo 26/12: 2,3 tới 2,9 giây một tin). Nay giữ sẵn tối đa GIO_MA_TRANG giờ, lưu dạng MÃ HOÁ
 	bằng khoá của site. Khoá nhớ gồm dấu của mã khai ở Cài đặt nên đổi mã hay đổi Trang là áp ngay."""
 	import hashlib
@@ -578,8 +586,8 @@ def _token_trang(lam_moi=False):
 
 	from vagabond import mxh
 
-	c = mxh._cfg()
-	khoa = "vgb_ma_trang:" + hashlib.sha256(json.dumps(mxh.nguon_cua(c, mxh.HIEU_VGB)).encode()).hexdigest()[:24]
+	c, hieu = mxh._cfg(), mxh.HIEU_SO if SO.la(kenh) else mxh.HIEU_VGB
+	khoa = "vgb_ma_trang:" + hashlib.sha256(json.dumps(mxh.nguon_cua(c, hieu)).encode()).hexdigest()[:24]
 	if not lam_moi:
 		try:
 			luu = frappe.cache().get_value(khoa)
@@ -589,7 +597,7 @@ def _token_trang(lam_moi=False):
 			# Bản nhớ hỏng thì xin lại Meta như trước, không chặn Sales gửi.
 			pass
 	try:
-		tok = mxh._trang_hieu(c, mxh.HIEU_VGB)["token"]
+		tok = mxh._trang_hieu(c, hieu)["token"]
 	except mxh.LoiDang as e:
 		raise LoiGui(e.chu)
 	try:
@@ -602,13 +610,13 @@ def _token_trang(lam_moi=False):
 GIO_MA_TRANG = 6
 
 
-def _graph_trang(phuong_thuc, duong, **k):
-	"""Gọi Meta bằng mã Trang đã giữ sẵn. Mã cũ bị từ chối thì xin mã mới, gọi lại ĐÚNG MỘT lần.
+def _graph_trang(phuong_thuc, duong, *, kenh, **k):
+	"""Gọi Meta bằng mã Trang đã giữ sẵn. kenh bắt buộc để không nơi nào quên mà gửi nhầm từ Trang khác. Mã cũ bị từ chối thì xin mã mới, gọi lại ĐÚNG MỘT lần.
 	Lỗi khác, nhất là Chưa rõ, ném thẳng: gọi lại có thể gửi khách hai tin."""
 	try:
-		return _graph(phuong_thuc, duong, _token_trang(), **k)
+		return _graph(phuong_thuc, duong, _token_trang(kenh=kenh), **k)
 	except LoiMaTrang:
-		return _graph(phuong_thuc, duong, _token_trang(lam_moi=True), **k)
+		return _graph(phuong_thuc, duong, _token_trang(lam_moi=True, kenh=kenh), **k)
 
 
 def _graph(phuong_thuc, duong, tok, params=None, than=None, form=None, tep=None):
@@ -671,8 +679,8 @@ def _gui_kenh(h, chu, msg=None):
 		from vagabond import pancake_tin
 
 		return pancake_tin.gui(h, (msg or {}).get("text") or chu)
-	if h.kenh in ("facebook", "instagram"):
-		j = _graph_trang("POST", "me/messages", than={"recipient": {"id": h.ma_khach_kenh},
+	if SO.goc(h.kenh) in ("facebook", "instagram"):
+		j = _graph_trang("POST", "me/messages", kenh=h.kenh, than={"recipient": {"id": h.ma_khach_kenh},
 			"messaging_type": "RESPONSE", "message": msg or {"text": chu}})
 		return str(j.get("message_id") or "")
 	if h.kenh == "zalo":
@@ -759,6 +767,8 @@ def gui_trong_khoa(ht, chu, nguon, nguoi, khoa_gui, du_thao=None, tin_khach_cuoi
 	if not nguoi and P.la_nhom(h.get("ma_khach_kenh")):
 		# v1082: máy không tự gửi gì vào nhóm chat, chỉ Sales bấm mới gửi.
 		return {"ok": 0, "tin": du_thao or "", "bo_qua": 1, "loi": "Máy không tự gửi tin vào nhóm chat."}
+	if not nguoi and SO.la(h.kenh):
+		return {"ok": 0, "tin": du_thao or "", "bo_qua": 1, "loi": SO.CHU_MAY}
 	if tin_khach_cuoi and _tin_khach_cuoi(ht) != tin_khach_cuoi:
 		return {"ok": 0, "tin": du_thao or "", "bo_qua": 1,
 			"loi": "Khách vừa nhắn thêm sau câu trợ lý soạn: câu soạn chờ Sales duyệt."}
@@ -1200,7 +1210,7 @@ def mo(ht=None, truoc=None, tu_chon=0, xem=1):
 		nk = json.loads(h.get("tl_trang_thai") or "{}")
 	except ValueError:
 		nk = {}
-	tro_ly = t.chu_nhat_ky(nk, h.khach_nhan_cuoi, bay_gio, 0 if chat_rieng.la_rieng(h) else cint(c.get("tro_ly_bat")), cho_tra_loi=cint(h.cho_tra_loi))
+	tro_ly = t.chu_nhat_ky(nk, h.khach_nhan_cuoi, bay_gio, 0 if chat_rieng.la_rieng(h) or SO.la(h.kenh) else cint(c.get("tro_ly_bat")), cho_tra_loi=cint(h.cho_tra_loi))
 	goi_y_gop = gop_kenh.goi_y(h)
 	from vagabond import khach_cho
 
@@ -1619,7 +1629,7 @@ def cai_dat():
 		# v761: mục Form đặt bánh gửi khách (tiêu đề, lời dặn, hạn link, ô hiện hay ẩn).
 		"form_khach": _form_cai_dat(c),
 		"kenh": [{"ma": k, "ten": t.TEN_KENH[k], "nhan": 1 if cint(c.get(O_KENH[k][0])) else 0,
-			"gui": 1 if cint(c.get(O_KENH[k][1])) else 0} for k in t.KENH if k != P.RIENG],
+			"gui": 1 if cint(c.get(O_KENH[k][1])) else 0} for k in t.KENH if k != P.RIENG and not SO.la(k)],
 		"tro_ly_bat": cint(c.get("tro_ly_bat")),
 		"goi_y_bat": cint(c.get("goi_y_bat")), "tu_dien_bat": cint(c.get("tu_dien_bat")),
 		"che_do": ma_che_do,
@@ -1702,6 +1712,7 @@ def _ket_noi(c):
 		"kenh": [{"ma": k, "ten": t.TEN_KENH[k], "o_nhan": O_KENH[k][0], "o_gui": O_KENH[k][1],
 			"nhan": 1 if cint(c.get(O_KENH[k][0])) else 0, "gui": 1 if cint(c.get(O_KENH[k][1])) else 0} for k in t.KENH
 			if k != P.RIENG or thay],
+		"so_dang_ky": 1 if c.get(SO.O_TRANG) and c.get(SO.O_IG) else 0,
 		"khoa": {
 			"meta_verify_token": 1 if _khoa_cd(c, "meta_verify_token") else 0,
 			"meta_app_secret": 1 if _khoa_cd(c, "meta_app_secret") else 0,
@@ -1779,8 +1790,8 @@ def _gia_tri_sau(c, o, thay):
 
 
 @frappe.whitelist(methods=["POST"])
-def dang_ky_trang():
-	"""Nút "Đăng ký nhận tin Trang" (màn Cài đặt trợ lý, mục Kết nối kênh).
+def dang_ky_trang(hieu=None):
+	"""Nút "Đăng ký nhận tin Trang" (màn Cài đặt trợ lý, mục Kết nối kênh). hieu "sonneto": Trang Sonneto.
 
 	POST /{trang}/subscribed_apps bằng token Trang lấy từ token người dùng hệ thống
 	ở Cài đặt lõi và API. Không có bước này Meta không gửi tin Messenger, Instagram
@@ -1793,10 +1804,15 @@ def dang_ky_trang():
 
 	from vagabond import mxh
 
+	if hieu not in (None, "", mxh.HIEU_VGB, mxh.HIEU_SO):
+		frappe.throw("Thương hiệu không hợp lệ.")
+	so = hieu == mxh.HIEU_SO
 	try:
-		tr = mxh._trang_hieu(mxh._cfg(), mxh.HIEU_VGB)
+		tr = mxh._trang_hieu(mxh._cfg(), mxh.HIEU_SO if so else mxh.HIEU_VGB)
 	except mxh.LoiDang as e:
 		frappe.throw(e.chu)
+	if so:
+		_ghi_ma_sonneto(tr)
 	try:
 		r = requests.post("%s/%s/subscribed_apps" % (mxh.GRAPH, tr["id"]), timeout=20,
 			params={"subscribed_fields": t.TRUONG_TRANG, "access_token": tr["token"]})
@@ -1811,6 +1827,20 @@ def dang_ky_trang():
 		frappe.throw(chu)
 	ig = (tr.get("ig") or {}).get("username") or ""
 	return {"ok": 1, "trang": tr.get("ten") or "", "ig": ig}
+
+
+def _ghi_ma_sonneto(tr):
+	"""Ghi mã Trang, mã Instagram Sonneto TRƯỚC khi xin Meta gửi tin: tin tới mà chưa có mã là lẫn vào kênh The Vagabond.
+	Thiếu Instagram thì dừng, vì Meta gửi tin Instagram theo cùng đăng ký của Trang."""
+	ig = str((tr.get("ig") or {}).get("id") or "")
+	if not ig:
+		frappe.throw("Chưa thấy tài khoản Instagram nối với Trang Sonneto nên chưa đăng ký. Nối Instagram với Trang trên Meta rồi bấm lại.")
+	c = cd()
+	c.set(SO.O_TRANG, str(tr["id"]))
+	c.set(SO.O_IG, ig)
+	c.flags.ignore_permissions = True
+	c.save()
+	frappe.db.commit()
 
 
 def doc_ds(v, mac_dinh):
@@ -1850,7 +1880,7 @@ def luu_cai_dat(du_lieu=None):
 		qt = [m for m in d["quan_trong"] if m in t.MA_QUAN_TRONG]
 		c.quan_trong = json.dumps(sorted(set(qt) | set(t.QUAN_TRONG_LUON)))
 	if d.get("tu_dong_kenh") is not None:
-		c.tu_dong_kenh = json.dumps([k for k in d["tu_dong_kenh"] if k in t.KENH and k != P.RIENG])
+		c.tu_dong_kenh = json.dumps([k for k in d["tu_dong_kenh"] if k in t.KENH and k != P.RIENG and not SO.la(k)])
 	for o in ("gio_tu", "gio_den"):
 		if d.get(o) is not None:
 			v = str(d[o]).strip()
