@@ -32945,7 +32945,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1209';
+var APPVER = '1210';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -109568,10 +109568,10 @@ function ccVe() {
     ';color:' + (conViec ? '#344054' : '#fff') + ';display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer">' +
     ccHinhNut(ra) +
     '<span style="font-size:24px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">' + h(nut.chu || 'Vào ca') + '</span>' +
-    '<span style="margin-top:4px;font-size:15px;font-weight:600;opacity:.9">' + h(conViec ? 'Còn ' + conViec + ' việc' : String(kq.bay_gio || '').slice(11, 16)) + '</span></button>' +
+    '<span style="margin-top:4px;max-width:156px;line-height:1.3;font-size:15px;font-weight:600;opacity:.9">' + h(conViec ? ccChuConViec(kq.viec, conViec) : String(kq.bay_gio || '').slice(11, 16)) + '</span></button>' +
     '<div style="display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;justify-content:center">' + dk + '</div>' +
     (kq.chan ? '<div style="font-size:14px;color:#b42318;margin-top:10px;line-height:1.5">' + h(kq.chan) + '</div>' :
-      conViec ? '<div style="font-size:14px;color:#b42318;margin-top:10px;line-height:1.5">Xong hết việc của ca mới Ra ca được. Còn ' + conViec + ' việc ở ngay dưới.</div>' :
+      conViec ? '<div style="font-size:14px;color:#b42318;margin-top:10px;line-height:1.5">' + h(ccCauConViec(kq.viec, conViec)) + '</div>' :
       (cach.length ? '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:10px;line-height:1.5">' + h(cach[0]) + '</div>' :
         '<div style="font-size:13px;color:var(--ui-text-2,#475467);margin-top:10px">' + (+kq.chup_anh ? (ra ? 'Chụp ảnh để chấm công ra ca.' : 'Chụp ảnh để chấm công vào ca.') : 'Bấm nút là xong.') + '</div>')) + '</div>';
   /* v1101: thẻ đứng trên nút chấm. Trước nằm dưới nút, phải kéo xuống mới thấy. */
@@ -109926,6 +109926,16 @@ function ccConViec(kq) {
   if (!v || !+v.chan_bat || ((kq.nut || {}).viec !== 'ra')) return 0;
   return +v.con_chan || 0;
 }
+/* v1210 THUẦN: nút Ra ca nói rõ việc nào đang giữ. Trước chỉ ghi "Còn 1 việc" nên thu ngân tưởng việc chỉ nhắc cũng giữ ca. */
+function ccChuConViec(v, n) {
+  var ten = (v || {}).con_ten || [];
+  return n === 1 && ten.length === 1 ? 'Còn: ' + ten[0] : 'Còn ' + n + ' việc';
+}
+function ccCauConViec(v, n) {
+  var ten = (v || {}).con_ten || [];
+  if (!ten.length) return 'Xong hết việc của ca mới Ra ca được. Còn ' + n + ' việc ở ngay dưới.';
+  return 'Đang giữ Ra ca: ' + ten.slice(0, 3).join(', ') + (ten.length > 3 ? ' và ' + (ten.length - 3) + ' việc nữa' : '') + '. Việc khác chưa xong vẫn Ra ca được.';
+}
 /* THUẦN: lời dặn cuối thẻ. v1146: việc đếm 10 món mở phiếu, không có lối Không làm được. */
 function ccCauTheViec(ds) {
   var dem = ds.some(function (v) { return +v.dem && v.k !== 'xong'; }), khac = ds.some(function (v) { return !+v.dem && !+v.ht; });
@@ -110045,8 +110055,31 @@ async function ccChonPhieuHt(mo) {
   var x = mo.ds[+k];
   ccMoManHt({ loai: x.loai || mo.loai, ma: x.ma });
 }
+/* v1210: có phiếu nhập mà hàng chưa tới thì bấm Hàng chưa về, hôm nay thôi nhắc và không trừ điểm. */
+async function ccMoDemNhap(v) {
+  var ds = (v.mo || {}).ds || [], ma = (v.mo || {}).ma;
+  if (ds.length) {
+    var k = await hoiChon('Còn ' + ds.length + ' phiếu nhập', 'Chọn phiếu để đếm hàng hoặc báo hàng chưa về.', ds.map(function (x, i) {
+      return { k: String(i), nhan: x.ten, mo_ta: [x.ngay ? dmy(x.ngay) : '', x.phu].filter(Boolean).join(' · ') };
+    }));
+    if (k == null || k === '') return;
+    ma = ds[+k].ma;
+  }
+  var c = await hoiChon('Hàng của phiếu ' + ma, 'Hàng đã tới kho chưa?', [
+    { k: 'dem', nhan: 'Hàng đã về, đếm hàng', mo_ta: 'Mở phiếu, đếm rồi ghi nhận' },
+    { k: 'chua', nhan: 'Hàng chưa về', mo_ta: 'Không trừ điểm. Thu mua được báo, mai máy hỏi lại' }]);
+  if (c === 'dem') return ccMoManHt({ loai: 'nhap_kho', ma: ma });
+  if (c !== 'chua' || ccViecDang) return;
+  ccViecDang = 1;
+  try {
+    var r = await api('vagabond.viec_he_thong.hang_chua_ve', { phieu: ma });
+    toast(+r.da_co ? 'Hôm nay đã có người báo phiếu này chưa về.' : 'Đã ghi hàng chưa về và báo Thu mua.', 4000);
+  } catch (e) { toast(errMsg(e) || 'Chưa gửi được. Kiểm mạng rồi bấm lại.', 6000); }
+  finally { ccViecDang = 0; go(scrCc, true); }
+}
 function ccMoViecHt(v) {
   if (v.k === 'xong') return toast('Máy đã kiểm: việc này xong rồi.', 3000);
+  if (+v.chua_ve) return ccMoDemNhap(v);
   if (!+v.chan_ra) return ccMoManHt(v.mo);
   var ds = [{ k: 'mo', ic: '📱', t: 'Mở màn làm việc này', p: 'Làm xong thì máy tự ghi Đã xong' }];
   if (v.k === 'chua') ds.push({ k: 'khong', ic: '⚠️', t: 'Không làm được', p: 'Ghi lý do rồi Ra ca. Quản lý chưa chấp nhận thì việc vẫn tính 0 điểm.', mau: '#b42318' });

@@ -1508,12 +1508,13 @@ Từ khoá: việc hệ thống, chốt két, đã nhận hàng, đơn đang gia
 |---|---|---|
 | Mọi nhân viên có việc | Chấm công (/cham-cong), thẻ Việc của ca trước khi Ra ca | Bấm vào dòng việc |
 
-Máy tự xem phiếu của bạn đã xử lý xong chưa. Không có nút Đã xong.
+Máy tự xem phiếu của bạn đã xử lý xong chưa.
 
 **Các bước**
 1. Trước khi về, mở [[Chấm công]], xem thẻ VIỆC CỦA CA TRƯỚC KHI RA CA.
 2. Dòng nào ghi "Còn 1", "Còn 2" thì bấm vào, app mở đúng màn. Làm xong phiếu thì máy tự ghi Đã xong.
-3. Kẹt thật (máy treo, hàng chưa tới) thì bấm dòng đó, chọn [[Không làm được]], ghi lý do, bấm [[Gửi]] rồi Ra ca.
+3. Có phiếu nhập mà hàng chưa tới: bấm dòng Đếm phiếu nhập kho, chọn [[Hàng chưa về]]. Không trừ điểm, Thu mua được báo, mai hỏi lại.
+4. Kẹt thật (máy treo, hàng chuyển chưa tới) thì bấm dòng đó, chọn [[Không làm được]], ghi lý do, bấm [[Gửi]] rồi Ra ca.
 
 **Phải xong mới Ra ca được**
 - Chốt két: người về sau cùng ở quầy. Còn đồng nghiệp làm tiếp thì bạn về bình thường.
@@ -1523,6 +1524,8 @@ Máy tự xem phiếu của bạn đã xử lý xong chưa. Không có nút Đã
 **Chỉ nhắc, vẫn Ra ca được:** đếm phiếu nhập kho, soạn hàng các nơi yêu cầu, phiếu xuất còn nháp, trả lời khách chờ quá 2 giờ, đơn mua quá hẹn.
 
 **Lưu ý**
+- Nút Ra ca ghi việc đang giữ, như "Còn: Chốt két".
+- Việc đếm phiếu nhập chỉ giao người có quyền.
 - Xong trước khi về 10 điểm. Còn sót 0 điểm. Xử lý xong trong 24 giờ sau đó 5 điểm.
 - Báo Không làm được vẫn 0 điểm tới khi quản lý chấp nhận lý do.
 - Quên bấm Ra ca thì máy tự chấm sau 2 giờ, chỉ tính phiếu có từ trước giờ hết ca. Phiếu lập sau giờ đó không trừ điểm bạn.

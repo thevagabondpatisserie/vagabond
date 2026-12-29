@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1210
+- Việc trên hệ thống trước khi Ra ca
+Mới: Nút Ra ca ghi rõ việc đang giữ, ví dụ "Còn: Chốt két". Phiếu nhập kho chỉ nhắc, không giữ Ra ca. | Việc trên hệ thống trước khi Ra ca
+Mới: Có phiếu nhập mà hàng chưa tới thì chọn Hàng chưa về: không trừ điểm, Thu mua được báo. Điểm 0 oan của việc này được gỡ. | Việc trên hệ thống trước khi Ra ca
+
 ## v1209
 - Link trang đặt bánh không còn chữ banh#
 Sửa: Địa chỉ web đặt bánh bỏ hẳn /banh và /banh#. Link cũ, mã QR bàn cũ vẫn mở đúng chỗ và tự thành link gọn. | Link trang đặt bánh không còn chữ banh#

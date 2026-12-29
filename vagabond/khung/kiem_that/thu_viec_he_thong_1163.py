@@ -29,6 +29,15 @@ from vagabond.khung.kiem_that.thu_nhan_nvl import _mon_thuong, _yeu_cau
 from vagabond.khung.kiem_that.thu_tra_thieu_639 import _luu
 
 
+def nem(nhan, ham):
+	"""Phải bị từ chối bằng câu báo của app, không phải lỗi máy."""
+	try:
+		ham()
+	except frappe.ValidationError:
+		return
+	dung(nhan, False)
+
+
 def _nay():
 	return str(getdate(nowdate()))
 
@@ -337,7 +346,29 @@ def _nguon():
 	pn.append("items", {"item_code": mon, "qty": 10, "rate": 1000, "warehouse": nguon, "purchase_order": po.name, "purchase_order_item": po.items[0].name})
 	_luu(pn)
 	la("phiếu nhập nháp: đúng kho", (doc("dem_nhap"), doc("dem_nhap", kho=den), treo("dem_nhap", pn.name)), ([pn.name], [], [pn.name]))
+	# v1210: không vào được màn nhận hàng thì không giao việc; hàng chưa về thì hôm nay thôi nhắc, mai hỏi lại.
+	with patch.object(frappe, "get_roles", lambda *a: ["Employee", "Bộ phận đặt hàng"]):
+		la("người không có quyền nhập kho không có việc này", doc("dem_nhap"), [])
+	from vagabond import kenh_zalo
+
+	tin = []
+	with patch.object(kenh_zalo, "bao", lambda *a, **k: tin.append((a, k))):
+		with patch.object(xuat_kho, "_kho_phu_trach", lambda *a: [den]):
+			nem("kho khác không báo thay được", lambda: ht.hang_chua_ve(pn.name))
+		with patch.object(xuat_kho, "_kho_phu_trach", lambda *a: [nguon]):
+			with patch.object(frappe, "get_roles", lambda *a: ["Employee"]):
+				nem("không có quyền nhập kho thì không báo được", lambda: ht.hang_chua_ve(pn.name))
+			la("chưa ai báo được thì phiếu còn nguyên", (doc("dem_nhap"), tin), ([pn.name], []))
+			la("báo hai lần chỉ ghi một", (ht.hang_chua_ve(pn.name), ht.hang_chua_ve(pn.name)), ({"ok": 1}, {"ok": 1, "da_co": 1}))
+	la("một tin, đúng người lập đơn, đúng đơn, không vào nhóm", [(k["nguoi_giu"], k["nguon"], k["vao_nhom"]) for _a, k in tin], [([[po.owner]], po.name, 0)])
+	la("hàng chưa về: hết nhắc, không còn treo", (doc("dem_nhap"), treo("dem_nhap", pn.name)), ([], []))
+	frappe.db.set_value("Purchase Receipt", pn.name, ht.O_CHUA_VE, add_days(nay, -1), update_modified=False)
+	la("báo từ hôm qua thì hôm nay hỏi lại", (doc("dem_nhap"), treo("dem_nhap", pn.name)), ([pn.name], [pn.name]))
+	frappe.db.set_value("Purchase Receipt", pn.name, ht.O_CHUA_VE, nay, update_modified=False)
+	pn.reload()
 	pn.submit()
+	with patch.object(xuat_kho, "_kho_phu_trach", lambda *a: [nguon]):
+		nem("phiếu đã ghi nhận thì không báo chưa về được", lambda: ht.hang_chua_ve(pn.name))
 	la("ghi sổ rồi thì hết, đơn mua cũng hết", (doc("dem_nhap"), treo("dem_nhap", pn.name), treo("thu_mua", po.name)), ([], [], []))
 	# Khách chờ
 	ht1 = _luu(frappe.get_doc({"doctype": H.DT_HT, "kenh": "zalo", "khoa": "kiem1163-" + uuid.uuid4().hex[:8], "ma_khach_kenh": "k" + uuid.uuid4().hex[:8],
@@ -385,3 +416,22 @@ def _ban_va():
 			(0, {"che_do": 2, "tu": moc}, 8))
 		bv.execute()
 		la("chạy lại không bật lại việc đã tắt", (cv.cai_dat()["he_thong"]["chot_ket"]["che_do"], cv._ban()), (0, 6))
+
+
+@ca("v1210 thật: bản vá bỏ điểm 0 của việc Đếm phiếu nhập, giữ việc khác, giữ dòng quản lý đã chấm hay đã xét; chạy lại không đổi")
+def _go_dem_nhap():
+	nay = _nay()
+
+	def dong(lich, ma, tt="Chưa làm"):
+		d = frappe.get_doc({"doctype": cv.DT, "khoa": uuid.uuid4().hex, "ngay": nay, "diem": "d-kt", "nhom": "lc:" + lich, "cach": "rieng", "lich_ca": lich,
+			"cau_hinh": ht.MA_CH, "ma_viec": ma, "ten_viec": ht.TEN[ma], "trang_thai": tt, "gia_tri": "[]", "han_tu": nay + " 06:00:00", "han_den": nay + " 14:00:00"})
+		d.flags.vgb_cv = True
+		d.flags.ignore_links = True
+		return _luu(d).name
+	ma = ["KT1210-" + uuid.uuid4().hex[:8] for _i in range(4)]
+	oan, khac = dong(ma[0], "dem_nhap"), dong(ma[0], "soan_hang")
+	xong, cham, xet = dong(ma[1], "dem_nhap", "Xong"), dong(ma[2], "dem_nhap"), dong(ma[3], "dem_nhap")
+	frappe.db.set_value(cv.DT, cham, "diem_qly", "5")
+	frappe.db.set_value(cv.DT, xet, "xet", "Không chấp nhận")
+	la("bỏ đúng một dòng", (ht.go_dem_nhap_oan(ma), ht.go_dem_nhap_oan(ma)), (1, 0))
+	la("dòng khác giữ nguyên", [bool(frappe.db.exists(cv.DT, x)) for x in (oan, khac, xong, cham, xet)], [False, True, True, True, True])
