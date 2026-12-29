@@ -155,6 +155,13 @@ function napApp(vai, rong, kho) {
   d.dap['so_don.da_mo'] = { ghi: 1 }; await d.bam(d.the('VGB2611E0001'));
   la('mở lại thì ghi lại được', moi(d), []);
 
+  /* Đang chờ máy chủ mà đổi cách sắp xếp (màn vẽ lại), rồi ghi hỏng: nhãn và số đếm phải còn. */
+  var f = napApp(['Sales User']), hong1; f.dap['so_don.da_mo'] = { then: function (x, tu) { hong1 = tu; } }; await f.mo();
+  var bamF = f.bam(f.the('VGB2611E0001')); await nghi(); await f.bam(sap('moi', f)); await f.bam(f.the('VGB2611E0001'));
+  la('bấm lại lúc đang ghi thì không gửi lần hai', f.goi.filter(function (x) { return x[0] === 'so_don.da_mo'; }).length, 1);
+  hong1(new Error('Mất mạng')); await bamF; await nghi();
+  la('vẽ lại giữa chừng rồi ghi hỏng: nhãn và số đếm còn đủ', [moi(f), /2 mới/.test(sap('moi', f).textContent)], [['VGB2611E0002', 'VGB2611E0001'], true]);
+
   /* Dán nhiều mã. */
   var e = napApp(['Sales User']); await e.mo();
   var go = async function (q) { var o = e.tl.getElementById('sddDsTim'); o.value = q; o.dispatchEvent(dg.suKien('input', {}, o)); await nghi(); };

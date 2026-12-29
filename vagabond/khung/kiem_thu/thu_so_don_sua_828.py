@@ -49,7 +49,7 @@ function sddChipTt(r) { return '<span>' + h(r.nhan_tt || '') + '</span>'; }
 function sddNhanNgay(n, hn) { return n === hn ? 'Hôm nay' : 'Ngày ' + n; }
 function sddTenDiem(kq, m) { return m; }
 var SDD_TEN_MAN = { HTK: 'Madeleine', VD: 'Vận đơn' };
-var sdd = { daMo: {}, kq: { hom_nay: '2026-12-16' } };
+var sdd = { daMo: {}, dangGhi: {}, kq: { hom_nay: '2026-12-16' } };
 """
 
 MAN = ["sddLyDoKhoa", "sddTachHd", "sddNgayThuong", "sddBanSua", "sddKhoi", "sddONhap", "sddChipChon", "sddHangChip", "sddNhanNho",

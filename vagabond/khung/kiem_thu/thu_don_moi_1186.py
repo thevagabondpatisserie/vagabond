@@ -40,6 +40,13 @@ def _khoa():
 	la("mọi loại chứng từ đều có nơi ghi", sorted({k.split(":")[0] for k in t.khoa_xem({"nguon": "web", "mo": "a", "don_erp": "b", "vd": "c"}) + ["dat:x"]} - set(t.XEM_DT)), [])
 
 
+@ca("v1186 đồ kèm: mã bếp không làm; cả khoảng ngày chỉ có đồ kèm vẫn nhận ra; đọc danh mục hỏng, món không mã thì không đoán")
+def _kem():
+	la("có bánh, có dĩa", [t.la_do_kem(x, {"BANH": 1}) for x in ("BANH", "DIA")], [False, True])
+	la("chỉ có dĩa trong khoảng ngày", t.la_do_kem("DIA", {}), True)
+	la("đọc hỏng, món không mã", [t.la_do_kem("DIA", None), t.la_do_kem("", {}), t.la_do_kem(None, {})], [False] * 3)
+
+
 @ca("v1186 nạp cả màn: Mới đặt trước ra đơn của mọi ngày nhận, nhãn Mới tắt đúng lúc, dán nhiều mã ra đủ đơn, dĩa không tính là bánh (hanh_vi/don_moi_1186.js)")
 def _man():
 	r = subprocess.run(["node", os.path.join(os.path.dirname(__file__), "hanh_vi", "don_moi_1186.js")], capture_output=True, text=True, timeout=120)

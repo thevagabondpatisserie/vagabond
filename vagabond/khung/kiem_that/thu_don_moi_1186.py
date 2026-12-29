@@ -35,7 +35,7 @@ def _xem(*khoa):
 	return frappe.get_all("View Log", filters={"reference_name": ["in", [k.split(":", 1)[1] for k in khoa]]}, fields=["reference_doctype", "reference_name", "viewed_by"])
 
 
-def _nhan_moi(V, dw, m):
+def _nhan_moi(V, dw, m, ma):
 	dong = lambda: {r["mo"] if r["nguon"] == "web" else r.get("pancake_id"): r for r in _tat_ca_dong()}
 	co = lambda k: (dong().get(k) or {}).get("moi")
 	la("chưa có mốc thì chưa đơn nào là Mới", (co(dw), co(m)), (None, None))
@@ -53,6 +53,14 @@ def _nhan_moi(V, dw, m):
 	la("lúc đặt lấy từ chứng từ gốc", (w.get("dat"), s.get("dat")),
 		tuple(str(frappe.db.get_value(dt, n, "creation"))[:16] for dt, n in (("Vagabond Don Web", dw), (C.DT, m))))
 	la("nơi ghi đã mở: chứng từ gốc đứng đầu", ((w.get("xem") or [""])[0], (s.get("xem") or [""])[0], "vd:" + _vd(m).name in (s.get("xem") or [])), ("web:" + dw, "so:" + m, True))
+
+	# Trong ngày của ca không món nào có công thức hay mã bánh: mọi món là đồ kèm, kể cả khi danh mục bếp làm rỗng.
+	la("ngày chỉ có đồ kèm vẫn nhận ra đồ kèm", {x.get("kem") for r in d.values() for x in r["mon"] if x.get("ma") == ma}, {1})
+	with patch("vagabond.don_ve_erp.mon_bep_lam", side_effect=ValueError("hỏng")):
+		la("đọc danh mục hỏng thì không đoán", {x.get("kem") for r in dong().values() for x in r["mon"] if x.get("ma") == ma}, {None})
+	with patch("vagabond.kiem_banh.TIEN_TO_THEM_TAY", (ma,)):
+		frappe.db.set_value("Item", ma, "is_stock_item", 1, update_modified=False)
+		la("là bánh thì không phải đồ kèm", {x.get("kem") for r in dong().values() for x in r["mon"] if x.get("ma") == ma}, {None})
 
 	k = "web:" + dw
 	with _vai("All", "Sales User", "Giám đốc"):
@@ -89,7 +97,7 @@ def _moi():
 		_keo()
 		dw = _web(ma)
 		with nen.singles_rieng(CD):
-			_nhan_moi(V, dw, m)
+			_nhan_moi(V, dw, m, ma)
 
 		r = khong_nem("tìm ba mã", lambda: T.tim("%s, %s DW-9912-99999" % (dw, m))) or {}
 		la("ra đủ hai đơn, nói đúng mã không có", (sorted(x["ma"] for x in r.get("ds") or []), r.get("thieu")), (sorted([dw, m]), ["DW-9912-99999"]))

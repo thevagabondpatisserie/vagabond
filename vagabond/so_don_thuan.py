@@ -245,6 +245,12 @@ def giong_ma(ma):
 	return len(k) >= 5 and bool(re.search(r"[0-9]", k)) and not re.match(r"^(0|84)[0-9]{8,}$", k)
 
 
+def la_do_kem(ma, bep):
+	"""Dĩa, nĩa, nến, phí giao: đếm riêng để số bánh cần chuẩn bị là số bánh thật. THUẦN.
+	bep: các mã bếp làm trong khoảng đang đọc, None khi đọc hỏng (không đoán). Rỗng vẫn là câu trả lời thật."""
+	return bep is not None and bool(ma) and ma not in bep
+
+
 MA_TOI_DA = 20
 
 

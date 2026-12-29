@@ -86008,7 +86008,7 @@ var SDD_QUYEN = ['Sales User', 'Sales Manager', 'System Manager', 'VGB - Quản 
 function coQuyenSdd() { return SDD_QUYEN.some(function (v) { return hasRole(v); }); }
 
 /* tt: nhóm việc đang lọc. mo: khoá đơn đang mở. ov: khung chi tiết đang mở. chon: đang chọn nhiều đơn {de, ngay, ds}. */
-var sdd = { diem: null, nguon: '', tt: '', yc: '', nguoi: '', gio: '', dau: '', nhan: '', sales: '', khach: '', len: '', sap: '', daMo: {}, ngay: 'hom_nay', tim: '', tu: '', den: '', kq: null, mo: '', ov: null, chon: null };
+var sdd = { diem: null, nguon: '', tt: '', yc: '', nguoi: '', gio: '', dau: '', nhan: '', sales: '', khach: '', len: '', sap: '', daMo: {}, dangGhi: {}, ngay: 'hom_nay', tim: '', tu: '', den: '', kq: null, mo: '', ov: null, chon: null };
 /* Màu của từng nhóm việc. Màu luôn đi kèm chữ. */
 var SDD_MAU = {
   xu: { ic: '⚠️', nen: '#fee2e2', chu: '#991b1b', mau: '#b42318' },
@@ -86256,10 +86256,11 @@ function sddNguonCt(r, nguon, homNay) {
 /* Nhân viên bán hàng mở đơn hay bấm việc trên đơn thì tắt nhãn Mới cho mọi người. Máy chủ quyết ai được tính (giám đốc, kế toán xem thì
    nhãn giữ nguyên). Ghi hỏng thì nhãn còn đó, lần sau mở lại ghi. */
 async function sddGhiMo(r) {
-  if (!sddMoi(r) || !(r.xem || []).length) return;
-  sdd.daMo[r.khoa] = 1;
-  try { if (!((await api('vagabond.so_don.da_mo', { xem: r.xem[0] })) || {}).ghi) delete sdd.daMo[r.khoa]; }
-  catch (e) { delete sdd.daMo[r.khoa]; }
+  if (!sddMoi(r) || !(r.xem || []).length || sdd.dangGhi[r.khoa]) return;
+  /* Đang ghi khác với đã mở: màn vẽ lại lúc đang chờ thì nhãn vẫn còn, ghi hỏng không phải trả lại gì (Codex, PR 1195). */
+  sdd.dangGhi[r.khoa] = 1;
+  try { if (((await api('vagabond.so_don.da_mo', { xem: r.xem[0] })) || {}).ghi) sdd.daMo[r.khoa] = 1; } catch (e) { }
+  delete sdd.dangGhi[r.khoa];
   if (sddMoi(r)) return;
   Array.prototype.forEach.call(document.querySelectorAll('[data-sddthe]'), function (o) {
     var c = o.getAttribute('data-sddthe') === r.khoa && o.querySelector('[data-sddmoi]');

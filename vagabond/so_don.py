@@ -418,18 +418,19 @@ def danh_sach(tu=None, den=None):
 	_gan_ma_nguon(rows)
 	from vagabond.don_ve_erp import mon_bep_lam
 
-	bep = _thu("mon", lambda: mon_bep_lam([m.get("ma") for r in rows for m in r["mon"]]), []) or {}
+	bep = _thu("mon", lambda: mon_bep_lam([m.get("ma") for r in rows for m in r["mon"]]), [])
+	# Rỗng dạng dict là đọc được mà không có món bếp làm (cả khoảng ngày chỉ có dĩa, nĩa); _thu trả [] là đọc hỏng, khi đó không đoán.
+	bep = bep if isinstance(bep, dict) else None
 	anh = _anh(rows)
 	for r in rows:
-		r["mon"], so_banh = t.banh_truoc(r["mon"], bep)
+		r["mon"], so_banh = t.banh_truoc(r["mon"], bep or {})
 		if not r.get("anh"):
 			# Đơn có bánh thì ảnh đầu dòng phải là ảnh bánh, không lấy ảnh dĩa hay thiệp thay.
 			r["anh"] = next((anh[m["ma"]] for m in r["mon"][:so_banh or None] if m.get("ma") in anh), "")
 		# v1084: bảng xem đơn vẽ ảnh từng món (bánh, dĩa, nĩa, mua thêm), không chỉ ảnh đầu dòng.
 		for m in r["mon"]:
 			m["anh"] = anh.get(m.get("ma")) or ""
-			# Dĩa, nĩa, nến, phí giao không phải bánh: đếm riêng để số bánh cần chuẩn bị là số bánh thật.
-			if bep and m.get("ma") and m["ma"] not in bep:
+			if t.la_do_kem(m.get("ma"), bep):
 				m["kem"] = 1
 	_gan_tra_lai(rows)
 	from vagabond import diem_ban
