@@ -172,7 +172,7 @@ def _nhom_va_loi():
 	ghi = _chay_gui(_du_lieu_tuan(), [{"ten_nhom": "VGB • BP • Bán hàng & Sales", "chat_id": "bh", "bat": 1,
 		"tin_nhan": "bh_dat_ban"}])
 	la("nhóm Sales không nhận", [g for g in ghi if "noi_dung" in g and g["nhom"] != "Chuông trong app"], [])
-	la("tin không nhóm nào tích thì vào chuông trong app, không mất (v1180)", {g["nhom"] for g in ghi if "noi_dung" in g}, {"Chuông trong app"})
+	la("tin không nhóm nào tích thì vào chuông trong app, không mất (v1183)", {g["nhom"] for g in ghi if "noi_dung" in g}, {"Chuông trong app"})
 
 	def hong(tu, den):
 		raise RuntimeError("mất kết nối cơ sở dữ liệu")
@@ -408,7 +408,7 @@ def _chuoi_bep():
 		[kz.khoa_tin("du-lieu-hao-hut-bep:%s:2026-10-28" % b, "sx") for b in ("Baker", "Pastry", "Lab")])
 	ghi = _chay_gui(_du_lieu_tuan(), NHOM_KT, ham="gui_tuan_bep")
 	la("nhóm Kế toán không nhận tin bếp", [g for g in ghi if "noi_dung" in g and g["nhom"] != "Chuông trong app"], [])
-	la("tin không nhóm nào tích thì vào chuông trong app, không mất (v1180)", {g["nhom"] for g in ghi if "noi_dung" in g}, {"Chuông trong app"})
+	la("tin không nhóm nào tích thì vào chuông trong app, không mất (v1183)", {g["nhom"] for g in ghi if "noi_dung" in g}, {"Chuông trong app"})
 
 
 @ca("v619 tin bếp: bếp không có việc thì không gửi")

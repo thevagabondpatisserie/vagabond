@@ -223,5 +223,5 @@ def _chuyen_kho():
 		la("màn hiện Đã nhận đủ, chỉ xem", ([x["k"] for x in kq["dong"]], [x["mo"] for x in kq["dong"]]), (["xong"], ["dc_xem"]))
 	con = {r.name: r for r in frappe.get_all(DT_TIN, fields=["name", "chat_id", "trang_thai", "ma_tin"], limit_page_length=0)}
 	dung("tin có sẵn trên sổ còn đủ", tin_that <= set(con))
-	# v1180: tin "Đã chuyển hàng giữa kho" của phiếu trong ca không nhóm nào nhận thì chỉ nằm ở chuông, không gửi đi đâu.
+	# v1183: tin "Đã chuyển hàng giữa kho" của phiếu trong ca không nhóm nào nhận thì chỉ nằm ở chuông, không gửi đi đâu.
 	la("ngoài nhóm của ca chỉ có tin trong app", {r.trang_thai for n, r in con.items() if n not in tin_that and r.chat_id != chat} - {"Trong app"}, set())

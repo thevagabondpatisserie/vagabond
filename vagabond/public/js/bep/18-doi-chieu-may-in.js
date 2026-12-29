@@ -1642,7 +1642,7 @@ async function khSheetSoDiem() {
 
    Man nay bay het ra: tung don, ly do, so tien SePay da nhan, va nut xu. */
 var dtNgay = 14, dtLoc = '';
-/* v1180: link tin 23:55 mở đúng tập tin đã đếm (?mo=ca-hom-nay: cả hôm nay), hoặc đúng một đơn (?mo=<mã đơn>). */
+/* v1183: link tin 23:55 mở đúng tập tin đã đếm (?mo=ca-hom-nay: cả hôm nay), hoặc đúng một đơn (?mo=<mã đơn>). */
 var dtHomNay = 0, DT_MO = null;
 try { DT_MO = vgbMoTuDiaChi(location.search, location.pathname, '/don-con-treo'); } catch (eDtMo) { DT_MO = null; }
 var DT_MAU = {

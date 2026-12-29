@@ -94,7 +94,7 @@ def _vao_chuong():
 	with _so([]) as ghi:
 		kz._ghi_hop_thu(_tin("bgd_ung_vien_qua_han"))
 		kz._ghi_hop_thu(_tin("kho_da_nhap"))
-	# v1180 (anh Việt 29/12/2026): tin không nhóm nào nhận thì vào chuông của bộ phận, không để mất.
+	# v1183 (anh Việt 29/12/2026): tin không nhóm nào nhận thì vào chuông của bộ phận, không để mất.
 	la("tin khác không nhóm nào tích thì vào chuông", [d["trang_thai"] for d in ghi], ["Trong app"] * 2)
 
 

@@ -1,4 +1,4 @@
-"""v1180 ca TÍCH HỢP (Codex #1183): tin chuông riêng của ai chỉ người đó đọc được.
+"""v1183 ca TÍCH HỢP (Codex #1183): tin chuông riêng của ai chỉ người đó đọc được.
 
 Ghi bằng đường gửi thật (kenh_zalo._ghi_hop_thu), đọc bằng cửa thật (chuong.thong_bao, chuong.dem) dưới từng tài khoản,
 qua bộ lọc SQL của Frappe thật. Tài khoản, mạng, dòng tin đều của ca; sổ tin có sẵn trên site không được đọc (#592)."""
@@ -15,7 +15,7 @@ DT_TIN = "Vagabond Tin Kenh"
 
 
 def _nguoi(ten, vai=()):
-	u = frappe.get_doc({"doctype": "User", "email": "%s-%s@example.com" % (ten, frappe.generate_hash(length=8)), "first_name": "Kiểm thử 1180",
+	u = frappe.get_doc({"doctype": "User", "email": "%s-%s@example.com" % (ten, frappe.generate_hash(length=8)), "first_name": "Kiểm thử 1183",
 		"send_welcome_email": 0, "user_type": "System User", "roles": [{"role": r} for r in vai]})
 	u.flags.ignore_permissions = True
 	u.insert(ignore_permissions=True)
@@ -23,13 +23,13 @@ def _nguoi(ten, vai=()):
 	return u.name
 
 
-@ca("v1180 thật: chuông riêng chỉ đúng người thấy, giám đốc và đồng nghiệp không thấy; tin chung của Nhân sự theo đúng quyền; ghi lại không thêm dòng")
+@ca("v1183 thật: chuông riêng chỉ đúng người thấy, giám đốc và đồng nghiệp không thấy; tin chung của Nhân sự theo đúng quyền; ghi lại không thêm dòng")
 def _chuong_rieng():
 	dau = frappe.generate_hash(length=10)
 	a, b, la_ai, kt, gd = _nguoi("a"), _nguoi("b"), _nguoi("khac"), _nguoi("kt", ["Accounts Manager"]), _nguoi("gd", ["AP Giám đốc"])
 	tin = {"loai": "viec", "chu_de": "tuyen_dung", "tieu_de": "Mạng kiểm " + dau, "dong": ["Địa chỉ 203.0.113.9 " + dau],
-		"khoa": "kt1180:" + dau, "ma_tin": "ns_diem_lech", "chuong_rieng": lambda: {a: {}, b: {"tieu_de": "Bạn kiểm " + dau, "dong": ["Chỉ b " + dau]}}}
-	chung = {"loai": "viec", "chu_de": "tuyen_dung", "tieu_de": "Kỳ công kiểm " + dau, "dong": [], "khoa": "kt1180c:" + dau, "ma_tin": "ns_khoa_ky"}
+		"khoa": "kt1183:" + dau, "ma_tin": "ns_diem_lech", "chuong_rieng": lambda: {a: {}, b: {"tieu_de": "Bạn kiểm " + dau, "dong": ["Chỉ b " + dau]}}}
+	chung = {"loai": "viec", "chu_de": "tuyen_dung", "tieu_de": "Kỳ công kiểm " + dau, "dong": [], "khoa": "kt1183c:" + dau, "ma_tin": "ns_khoa_ky"}
 	with patch.object(kenh_zalo, "_cac_nhom", lambda: []):
 		la("không có dòng nào gửi Zalo", kenh_zalo._ghi_hop_thu(dict(tin)), [])
 		kenh_zalo._ghi_hop_thu(dict(tin))

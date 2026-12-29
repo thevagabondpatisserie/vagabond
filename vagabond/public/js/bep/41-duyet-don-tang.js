@@ -35,7 +35,7 @@ var dtgLoai = '';      // chip loại tặng
 var dtgTim = '';       // ô tìm
 var dtgMo = {};        // mã đơn nào đang mở rộng
 var dtgChiTiet = {};   // chi tiết đã đọc về, khỏi hỏi lại máy chủ
-var dtgChon = {};      // v1180: đơn đủ chứng cứ đang được chọn để duyệt cùng lúc
+var dtgChon = {};      // v1183: đơn đủ chứng cứ đang được chọn để duyệt cùng lúc
 var dtgTienChon = 0, dtgDangDuyet = false;
 
 /* Khối chỉ đọc trên dòng tối đa hai dòng (AGENTS điều 17): lý do đầu trên một dòng, số lý do còn lại ở dòng hai.
@@ -146,7 +146,7 @@ async function scrDuyetTang() {
   var cc = dtgCongCu(kq);
   html += dsCongCu(cc);
 
-  /* v1180: giám đốc thấy hai mục riêng. Đủ chứng cứ thì chọn rồi duyệt cùng lúc; Cần xem thì mở từng đơn. */
+  /* v1183: giám đốc thấy hai mục riêng. Đủ chứng cứ thì chọn rồi duyệt cùng lúc; Cần xem thì mở từng đơn. */
   var du = [], xem = [], khac = [];
   dong.forEach(function (r) { (!kq.duyet_duoc || !r.chung_cu ? khac : r.chung_cu.du ? du : xem).push(r); });
   var conChon = {};
@@ -275,7 +275,7 @@ function dtgThan(r, kq) {
       'Đơn <b>Đền bù sự cố</b> chưa có ảnh chứng minh nên chưa duyệt được. ' +
       'Nhờ người lập đính ảnh vào đơn rồi bấm lưu lại.</div>';
   }
-  /* v1180: từng mục máy đã kiểm, để người duyệt thấy vì sao đơn đủ hay chưa đủ. */
+  /* v1183: từng mục máy đã kiểm, để người duyệt thấy vì sao đơn đủ hay chưa đủ. */
   if (ct.chung_cu && (ct.chung_cu.muc || []).length) {
     s += '<div style="margin-top:10px;font-size:13px;line-height:1.55"><b style="color:#475467">Máy đã kiểm</b>' +
       ct.chung_cu.muc.map(function (m) {
@@ -387,7 +387,7 @@ async function dtgBam(ev) {
   var t;
   if (ev.target.closest('[data-dtgbc]')) return go(scrTangBaoCao);
 
-  /* v1180: chọn và duyệt nhiều đơn đủ chứng cứ. Máy chủ xét lại từng đơn, đơn nào vừa đổi thì bỏ lại. */
+  /* v1183: chọn và duyệt nhiều đơn đủ chứng cứ. Máy chủ xét lại từng đơn, đơn nào vừa đổi thì bỏ lại. */
   t = ev.target.closest('[data-dtgck]');
   if (t) {
     var maCk = t.getAttribute('data-dtgck');

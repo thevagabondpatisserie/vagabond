@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1180 (lỗi nhân viên báo 29/12/2026): mỗi tối một tin đơn chưa ghi sổ, đơn tặng nhắc riêng đúng người giữ việc.
+"""v1183 (lỗi nhân viên báo 29/12/2026): mỗi tối một tin đơn chưa ghi sổ, đơn tặng nhắc riêng đúng người giữ việc.
 Đơn, tên, tài khoản trong ca đều bịa."""
 import sys
 from types import SimpleNamespace as NS
@@ -21,7 +21,7 @@ def don(ten, ly_do="san_sang", chang="", **k):
 		posting_date="2026-12-29", grand_total=10000, custom_pancake_display_id="P" + ten, owner="", vgb_tang_ly_do=""), **k)
 
 
-@ca("v1180 mỗi đơn rơi đúng một dòng: máy đang ghi, máy kẹt, chờ người, và ba tay của đơn tặng theo chặng")
+@ca("v1183 mỗi đơn rơi đúng một dòng: máy đang ghi, máy kẹt, chờ người, và ba tay của đơn tặng theo chặng")
 def _chia():
 	ds = [don("A"), don("B"), don("C", "chua_ve_tien"), don("T1", "tang_chua_khai", "chua_khai"), don("T2", "tang_tu_choi", "tu_choi"),
 		don("T3", "tang_cho_duyet", "cho_quan_ly"), don("T4", "tang_cho_duyet", "cho_duyet"), don("T5", "san_sang", "cho_ghi_so")]
@@ -48,7 +48,7 @@ def _nhac(ds, ql=("ql1@vi.du", "ql2@vi.du")):
 	return goi
 
 
-@ca("v1180 nhắc đơn tặng: chưa khai về người lập, qua một ngày hoặc không rõ người lập thêm quản lý cửa hàng, chờ quản lý về đúng người được chọn, chờ duyệt về Giám đốc; không tin nào vào nhóm")
+@ca("v1183 nhắc đơn tặng: chưa khai về người lập, qua một ngày hoặc không rõ người lập thêm quản lý cửa hàng, chờ quản lý về đúng người được chọn, chờ duyệt về Giám đốc; không tin nào vào nhóm")
 def _nhac_dung_nguoi():
 	goi = _nhac([don("M", "x", "chua_khai", owner="nv1@vi.du"), don("C", "x", "tu_choi", owner="nv2@vi.du", posting_date="2026-12-28", vgb_tang_y_kien="Sai món"),
 		don("K", "x", "chua_khai"), don("Q", "x", "cho_quan_ly", vgb_tang_ql="ql1@vi.du"), don("G", "x", "cho_duyet")])
@@ -64,7 +64,7 @@ def _nhac_dung_nguoi():
 	la("không có đơn tặng thì im", _nhac([don("A")]), [])
 
 
-@ca("v1180 đơn chưa khai xong không tính là chờ duyệt: thiếu lý do, thiếu ảnh đền bù, chưa chọn quản lý; đủ rồi hoặc đã duyệt thì không")
+@ca("v1183 đơn chưa khai xong không tính là chờ duyệt: thiếu lý do, thiếu ảnh đền bù, chưa chọn quản lý; đủ rồi hoặc đã duyệt thì không")
 def _chua_khai():
 	du = dict(docstatus=0, vgb_pt_thanh_toan="Hàng tặng", vgb_tang_loai="noi_bo", vgb_tang_ma_ly_do="N1", vgb_tang_ly_do="Thử món, kiểm mẻ")
 	f = ht.chua_khai_xong
@@ -78,7 +78,7 @@ def _chua_khai():
 		f(dict(du, vgb_tang_ly_do="", docstatus=1)), f(dict(du, vgb_tang_ly_do="", vgb_tang_duyet=ht.TT_TU_CHOI))), (False,) * 3)
 
 
-@ca("v1180 máy chỉ tự kéo đơn Sales của ngày trước, bill quầy đã đủ điều kiện vẫn để lượt của quầy")
+@ca("v1183 máy chỉ tự kéo đơn Sales của ngày trước, bill quầy đã đủ điều kiện vẫn để lượt của quầy")
 def _khong_keo_quay():
 	import inspect
 	import frappe

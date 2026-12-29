@@ -218,7 +218,7 @@ def ql_chan(ql_tt):
 
 
 def chua_khai_xong(don, so_anh=None):
-	"""Đơn tặng còn NHÁP mà người lập chưa khai xong. THUẦN (v1180).
+	"""Đơn tặng còn NHÁP mà người lập chưa khai xong. THUẦN (v1183).
 
 	Thiếu loại, lý do, ảnh bắt buộc, hoặc chưa chọn quản lý nào để xin duyệt. Đơn như vậy chưa phải việc của
 	quản lý hay Giám đốc: không vào hàng chờ duyệt, không tính vào số chờ. `so_anh` None là chưa đếm ảnh."""
@@ -382,7 +382,7 @@ def soan_ly_do(ma, them=""):
 
 
 def ly_do_du(ma, ly_do):
-	"""Lý do đã lưu có phải lý do chọn sẵn và đủ phần điền kèm không. THUẦN (v1180). Trả (đủ, câu)."""
+	"""Lý do đã lưu có phải lý do chọn sẵn và đủ phần điền kèm không. THUẦN (v1183). Trả (đủ, câu)."""
 	r = ly_do_theo_ma(ma)
 	ly = chuoi(ly_do)
 	if not r:
@@ -641,7 +641,7 @@ TRUONG_MOI = {
 			"hidden": 1,
 			"description": "Mã lý do chọn sẵn, để báo cáo cộng theo lý do.",
 		},
-		# v1180: dấu chứng cứ lúc Giám đốc duyệt (chung_cu_tang.goi_dau).
+		# v1183: dấu chứng cứ lúc Giám đốc duyệt (chung_cu_tang.goi_dau).
 		{
 			"fieldname": "vgb_tang_dau_cc",
 			"label": "Dấu chứng cứ lúc duyệt",
@@ -807,7 +807,7 @@ def _chan_neu_khong_duyet():
 
 
 def truoc_khi_cong_tong(doc, method=None):
-	"""Hook before_validate (v1180): đơn tặng, quà theo đợt ghi ĐỦ giá bán ngay từ lần lưu đầu.
+	"""Hook before_validate (v1183): đơn tặng, quà theo đợt ghi ĐỦ giá bán ngay từ lần lưu đầu.
 
 	Đúng luật hàng biếu tặng: giá tính thuế là giá bán của hàng cùng loại tại thời điểm tặng. ERPNext cộng tổng SAU
 	bước này nên giảm giá phải bỏ ở đây. Đơn đang bán đổi sang tặng thì trả lại điểm, lượt, mã khách đã dùng.
@@ -923,7 +923,7 @@ def truoc_khi_luu(doc, method=None):
 		doc.get("vgb_tang_duyet"), thieu,
 		doc.get("vgb_tang_dau_van"), _dau_van_cua_to(doc),
 	)
-	# v1180: chứng cứ đổi sau khi duyệt thì cũng về Chờ duyệt. Lúc ghi sổ để truoc_khi_ghi_so nói đúng câu.
+	# v1183: chứng cứ đổi sau khi duyệt thì cũng về Chờ duyệt. Lúc ghi sổ để truoc_khi_ghi_so nói đúng câu.
 	if moi == TT_DUYET and getattr(doc, "_action", "save") != "submit" and _chung_cu_doi(doc)[0]:
 		moi = TT_CHO
 	if chuoi(doc.get("vgb_tang_duyet")) != moi:
@@ -938,7 +938,7 @@ def truoc_khi_luu(doc, method=None):
 
 
 def _chung_cu_doi(doc):
-	"""(phải duyệt lại, câu) của đơn đã duyệt (v1180); câu rỗng là chứng cứ còn nguyên. Đơn duyệt trước v1180
+	"""(phải duyệt lại, câu) của đơn đã duyệt (v1183); câu rỗng là chứng cứ còn nguyên. Đơn duyệt trước v1183
 	không có dấu chứng cứ thì luôn rỗng."""
 	from vagabond import chung_cu_tang
 
@@ -1700,7 +1700,7 @@ def nhac_nguoi_lap(name):
 
 
 def don_cho_giam_doc(them=(), chi_don=None):
-	"""Đơn tặng còn nháp đang Chờ duyệt mà người lập ĐÃ khai xong (v1180). Gồm cả đơn chờ quản lý: giám đốc
+	"""Đơn tặng còn nháp đang Chờ duyệt mà người lập ĐÃ khai xong (v1183). Gồm cả đơn chờ quản lý: giám đốc
 	duyệt thay được. Một nguồn cho số trên Trang chủ và Việc cần làm."""
 	loc = {"docstatus": 0, "vgb_huy": 0, "vgb_pt_thanh_toan": PT_TANG, "vgb_tang_duyet": TT_CHO}
 	if chi_don is not None:
@@ -1907,7 +1907,7 @@ def _doc_ds_don(diem="", trang_thai="", loai="", tim="", so_dong=200, chang="", 
 
 
 def _gan_chung_cu(dong):
-	"""v1180: gắn `chung_cu` cho các đơn đang chờ Giám đốc hoặc quản lý, để màn duyệt chia Đủ chứng cứ và Cần xem.
+	"""v1183: gắn `chung_cu` cho các đơn đang chờ Giám đốc hoặc quản lý, để màn duyệt chia Đủ chứng cứ và Cần xem.
 	Đọc hỏng cả lượt thì đơn nằm ở Cần xem, không bao giờ rơi vào Đủ."""
 	from vagabond import chung_cu_tang
 
@@ -2000,7 +2000,7 @@ def _doc_chi_tiet(name, loc_doc=None, chi_doc=False, cua_anh=""):
 	d["thieu"] = thieu_gi(d, so_anh=len(d["anh"]))
 	d["cau_thieu"] = [THIEU[m] for m in d["thieu"]]
 	d["creation"] = str(d.get("creation") or "")[:16]
-	# v1180: từng mục chứng cứ, chỉ đọc cho người duyệt và chỉ khi đơn còn chờ.
+	# v1183: từng mục chứng cứ, chỉ đọc cho người duyệt và chỉ khi đơn còn chờ.
 	if not chi_doc and duoc_duyet() and chuoi(d.get("vgb_tang_duyet")) not in (TT_DUYET, TT_TU_CHOI):
 		mot = [{"name": name, "chang": "cho_duyet"}]
 		_gan_chung_cu(mot)
@@ -2051,7 +2051,7 @@ def _ghi_vet(si, viec):
 def duyet(name, y_kien="", chi_khi_du=0):
 	"""Giám đốc duyệt một đơn hàng tặng.
 
-	chi_khi_du=1: nút duyệt nhiều đơn cùng lúc (v1180). Máy chủ xét lại chứng cứ, không còn đủ thì không duyệt.
+	chi_khi_du=1: nút duyệt nhiều đơn cùng lúc (v1183). Máy chủ xét lại chứng cứ, không còn đủ thì không duyệt.
 
 	Ghi lại DẤU VÂN của đơn ngay lúc duyệt. Sửa ruột sau đó là đơn tự rơi
 	về Chờ duyệt, xem `truoc_khi_luu`.
@@ -2102,7 +2102,7 @@ def _ghi_duyet(si, y_kien=""):
 	if chuoi(si.get("vgb_tang_ql_tt")) not in (QL_DUYET, QL_KHONG_CAN):
 		gt.update({"vgb_tang_ql_tt": QL_DUYET, "vgb_tang_ql": frappe.session.user,
 			"vgb_tang_ql_luc": now_datetime(), "vgb_tang_ql_dau": _dau_van_cua_to(si)})
-	# v1180: dấu chứng cứ, sau khi đã chốt ai là quản lý duyệt. Cùng hàm với lúc kiểm lại.
+	# v1183: dấu chứng cứ, sau khi đã chốt ai là quản lý duyệt. Cùng hàm với lúc kiểm lại.
 	from vagabond import chung_cu_tang
 
 	si.vgb_tang_ql = gt.get("vgb_tang_ql", si.get("vgb_tang_ql"))
@@ -2114,7 +2114,7 @@ def _ghi_duyet(si, y_kien=""):
 
 
 def ve_cho_duyet(name):
-	"""Đưa đơn nháp đã duyệt về Chờ duyệt vì chứng cứ đổi (v1180). Xét lại dưới khoá, còn nguyên thì thôi."""
+	"""Đưa đơn nháp đã duyệt về Chờ duyệt vì chứng cứ đổi (v1183). Xét lại dưới khoá, còn nguyên thì thôi."""
 	frappe.db.get_value(SI, name, "name", for_update=True)
 	si = frappe.get_doc(SI, name)
 	if cint(si.docstatus) != 0 or not la_don_tang(si) or chuoi(si.get("vgb_tang_duyet")) != TT_DUYET:

@@ -130,7 +130,7 @@ def _giam_doc():
 
 
 def chuong_theo_nguoi(cd, dong, soan_nv, soan_ql, cua=None):
-	"""v1180: tin của từng người khi không nhóm Zalo nào nhận (kenh_zalo.bao chuong_rieng). dong: các dòng có
+	"""v1183: tin của từng người khi không nhóm Zalo nào nhận (kenh_zalo.bao chuong_rieng). dong: các dòng có
 	nhan_vien, bo_phan, diem. Nhân viên đọc phần của mình (soan_nv), quản lý xếp lịch của bộ phận hay điểm đọc
 	phần mình quản lý (soan_ql). cua(dòng): các mã nhân viên của dòng. Dòng nào không có quản lý thì tới giám đốc."""
 	cua = cua or (lambda r: [r.get("nhan_vien")])

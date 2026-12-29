@@ -1,4 +1,4 @@
-"""v1180 ca TÍCH HỢP: đơn hàng tặng đúng giá ngay lần lưu đầu, trả lượt khuyến mãi, và chứng cứ đổi thì phải duyệt lại.
+"""v1183 ca TÍCH HỢP: đơn hàng tặng đúng giá ngay lần lưu đầu, trả lượt khuyến mãi, và chứng cứ đổi thì phải duyệt lại.
 
 Tầng khung chốt phép thuần. Tầng này hỏi ERPNext thật: hook before_validate chạy TRƯỚC bước cộng tổng; VAT ghi sổ tính
 trên đủ giá bán (đối chiếu bảng giá tới số tiền, chiều Nợ/Có, đúng tài khoản); các câu đọc chứng cứ chạy được trên cột
@@ -56,10 +56,10 @@ def _them(dt, **k):
 def _don(tang=True, giam=20000):
 	"""Đơn nháp của ca: một món giá bảng 108.000 đ gồm VAT 8%, người lập ghi giá 50.000 đ và giảm thêm 20.000 đ."""
 	goc = _hoa_don(False)
-	ma = "BASS-KIEM-1180-B"
+	ma = "BASS-KIEM-1183-B"
 	if not frappe.db.exists("Item", ma):
-		_mon(ma, "Bánh Thử 1180", GIA)
-	khach = _them("Customer", customer_name="Khách Thử 1180", customer_type="Individual")
+		_mon(ma, "Bánh Thử 1183", GIA)
+	khach = _them("Customer", customer_name="Khách Thử 1183", customer_type="Individual")
 	hd = frappe.copy_doc(goc)
 	hd.customer, hd.customer_name = khach.name, khach.customer_name
 	hd.customer_address = hd.contact_person = hd.address_display = None
@@ -90,7 +90,7 @@ def _duyet(hd):
 	return hd
 
 
-@ca("v1180 bench: đơn tặng đúng tổng theo bảng giá NGAY lần lưu đầu, lưu lại không đổi, VAT ghi sổ tính trên đủ giá bán")
+@ca("v1183 bench: đơn tặng đúng tổng theo bảng giá NGAY lần lưu đầu, lưu lại không đổi, VAT ghi sổ tính trên đủ giá bán")
 def _gia_va_so():
 	hd = _don()
 	la("giá từng món theo bảng giá", hd.items[0].rate, GIA)
@@ -112,21 +112,21 @@ def _gia_va_so():
 	la("khách không nợ", hd.outstanding_amount, 0)
 
 
-@ca("v1180 bench: đơn bán thường giữ nguyên giá người lập và khoản giảm")
+@ca("v1183 bench: đơn bán thường giữ nguyên giá người lập và khoản giảm")
 def _ban_thuong():
 	hd = _don(tang=False)
 	la("giá", hd.items[0].rate, 50000)
 	la("tổng", hd.grand_total, 80000)
 
 
-@ca("v1180 bench: bill đang bán đổi sang tặng thì trả đúng lượt chương trình và mã của bill đó, gọi lại không trả thêm")
+@ca("v1183 bench: bill đang bán đổi sang tặng thì trả đúng lượt chương trình và mã của bill đó, gọi lại không trả thêm")
 def _tra_luot():
 	hd = _don(tang=False)
-	ct = _them("Vagabond CTKM", ma_ctkm="KIEM1180" + nen.chu_thu(6).upper(), ten="Chương trình kiểm 1180", cach_thuc="Giam tong hoa don", gia_tri=5, bat=0)
+	ct = _them("Vagabond CTKM", ma_ctkm="KIEM1183" + nen.chu_thu(6).upper(), ten="Chương trình kiểm 1183", cach_thuc="Giam tong hoa don", gia_tri=5, bat=0)
 	frappe.db.set_value("Vagabond CTKM", ct.name, "da_dung", 3)
 	luot = _them("Vagabond CTKM Su Dung", ngay=hd.posting_date, ctkm=ct.name, hoa_don=hd.name, tien_giam=20000)
 	khac = _them("Vagabond CTKM Su Dung", ngay=hd.posting_date, ctkm=ct.name, tien_giam=1000)
-	ma = _them("Vagabond Voucher", ma="KIEM1180" + nen.chu_thu(6).upper(), ctkm=ct.name)
+	ma = _them("Vagabond Voucher", ma="KIEM1183" + nen.chu_thu(6).upper(), ctkm=ct.name)
 	frappe.db.set_value("Vagabond Voucher", ma.name, {"trang_thai": "Da dung", "hoa_don": hd.name, "tien_giam": 20000})
 	hd.vgb_km = ct.name
 	hd.vgb_pt_thanh_toan = "Hàng tặng"
@@ -142,7 +142,7 @@ def _tra_luot():
 	la("vẫn 2 lượt", frappe.db.get_value("Vagabond CTKM", ct.name, "da_dung"), 2)
 
 
-@ca("v1180 bench: bảy mục chứng cứ đọc được trên cột thật của ERPNext; phiếu thu gắn đơn thì đơn rơi vào Cần xem")
+@ca("v1183 bench: bảy mục chứng cứ đọc được trên cột thật của ERPNext; phiếu thu gắn đơn thì đơn rơi vào Cần xem")
 def _doc_that():
 	hd = _don()
 	kq = cc.doc([hd.name])[hd.name]
@@ -169,12 +169,12 @@ def _doc_that():
 	la("đơn rơi vào Cần xem", cc.doc([hd.name])[hd.name]["du"], 0)
 
 
-@ca("v1180 bench: đổi chứng cứ sau khi duyệt thì về Chờ duyệt; khách trả tiền sau khi duyệt thì KHÔNG ghi sổ nào; đơn duyệt trước bản này giữ nguyên")
+@ca("v1183 bench: đổi chứng cứ sau khi duyệt thì về Chờ duyệt; khách trả tiền sau khi duyệt thì KHÔNG ghi sổ nào; đơn duyệt trước bản này giữ nguyên")
 def _doi_sau_duyet():
 	hd = _duyet(_don())
 	dung("có dấu chứng cứ", hd.vgb_tang_dau_cc.startswith("c1:"))
 	hd.vgb_tang_ma_ly_do = "N2"
-	hd.vgb_tang_ly_do = ht.soan_ly_do("N2", "Tên giả 1180")[1]
+	hd.vgb_tang_ly_do = ht.soan_ly_do("N2", "Tên giả 1183")[1]
 	hd.save()
 	la("đổi lý do", (hd.vgb_tang_duyet, hd.vgb_tang_dau_cc or ""), (ht.TT_CHO, ""))
 
@@ -202,12 +202,12 @@ def _doi_sau_duyet():
 	la("đơn duyệt trước bản này không bị duyệt lại", hd.vgb_tang_duyet, ht.TT_DUYET)
 
 
-@ca("v1180 bench: nhịp đồng bộ Pancake chạy lại trên đơn tặng đã duyệt: giá Pancake khác không làm mất duyệt, đổi số lượng thì phải duyệt lại")
+@ca("v1183 bench: nhịp đồng bộ Pancake chạy lại trên đơn tặng đã duyệt: giá Pancake khác không làm mất duyệt, đổi số lượng thì phải duyệt lại")
 def _dong_bo_sau_duyet():
 	from vagabond import ban_hang
 
 	hd = _don()
-	hd.custom_pancake_id = "KIEM1180-" + nen.chu_thu(8)
+	hd.custom_pancake_id = "KIEM1183-" + nen.chu_thu(8)
 	hd.save()
 	_duyet(hd)
 
@@ -217,7 +217,7 @@ def _dong_bo_sau_duyet():
 				patch.object(ban_hang, "_doan_thanh_toan", return_value=("", "")), patch.object(ban_hang, "dong_thanh_toan_pancake", return_value=[]):
 			frappe.local.vgb_dong_bo = True
 			try:
-				ban_hang._upsert_hoa_don({"id": hd.custom_pancake_id, "display_id": "KIEM1180"}, hd.posting_date, hd.company, hd.customer)
+				ban_hang._upsert_hoa_don({"id": hd.custom_pancake_id, "display_id": "KIEM1183"}, hd.posting_date, hd.company, hd.customer)
 			finally:
 				frappe.local.vgb_dong_bo = False
 		hd.reload()

@@ -422,7 +422,7 @@ function ccBienNhan(r, viec) {
   r = r || {};
   /* v913: máy mới vừa gửi quản lý duyệt, lượt chấm CHƯA ghi. */
   if (+r.cho_tb) return r.chu || 'Đã gửi quản lý duyệt điện thoại này. Quản lý duyệt xong, bấm chấm công lại.';
-  /* v1180: nhiều người trong tiệm cùng gặp mạng lạ thì không phải lỗi của người chấm. */
+  /* v1183: nhiều người trong tiệm cùng gặp mạng lạ thì không phải lỗi của người chấm. */
   var cxn = +r.mang_doi ? ' Wifi tiệm có thể vừa đổi, không cần chấm lại. Chờ quản lý xác nhận.' : +r.cho_xac_nhan ? ' Chờ quản lý xác nhận' + (r.ly_do ? ': ' + r.ly_do : '') + '.' : '';
   if (+r.lap) {
     var vuaRa = r.loai === 'Ra ca', muonRa = viec === 'ra';

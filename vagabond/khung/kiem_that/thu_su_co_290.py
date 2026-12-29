@@ -38,7 +38,7 @@ def dong_bo_tang():
     hd.save(ignore_permissions=True);hd.reload()
     ban_hang.pos_chot(hd.name,pt='Hàng tặng')
     hang_tang.luu_thong_tin(hd.name,loai='marketing',ly_do='Tặng sự kiện tiệm sau khi Sales chọn tay')
-    hd.reload()  # v1180: cửa duyệt thật đọc lại đơn dưới khoá; giá đã về giá bảng ở lần lưu trên.
+    hd.reload()  # v1183: cửa duyệt thật đọc lại đơn dưới khoá; giá đã về giá bảng ở lần lưu trên.
     hang_tang._ghi_duyet(hd,'Duyệt quà fixture đồng bộ')
     hd.reload()
     la('lựa chọn tay hạ cờ máy',hd.vgb_pt_do_may,0)

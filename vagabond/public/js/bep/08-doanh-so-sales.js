@@ -1506,7 +1506,7 @@ async function scrDsNhapTay() {
     var oMtc = document.getElementById('dstMtc');
     var oMa = document.getElementById('dstMa');
     var boc = oMtc ? oMtc.parentElement : null;
-    /* v1180: đơn tặng không có mã tham chiếu, không có giảm giá. */
+    /* v1183: đơn tặng không có mã tham chiếu, không có giảm giá. */
     var tang = dsTay.pt === 'Hàng tặng';
     var oGiam = document.getElementById('dstGiam'), oTang = document.getElementById('dstTangLoi');
     if (oGiam) oGiam.style.display = tang ? 'none' : '';
@@ -1642,7 +1642,7 @@ async function dsTayLuu() {
     });
     busy(false); dstDangLuu = false; toast(tang ? 'Đã lưu. Chọn lý do tặng để gửi duyệt.' : 'Đã lưu đơn nháp', tang ? 4500 : 0); dsTay = null;
   } catch (e) { busy(false); dstDangLuu = false; return baoTin((e && e.message) || 'Lưu lỗi'); }
-  /* v1180: mở thẳng đơn vừa lưu để khai lý do, cùng cách với màn quầy. Lưu nháp không bị chặn. */
+  /* v1183: mở thẳng đơn vừa lưu để khai lý do, cùng cách với màn quầy. Lưu nháp không bị chặn. */
   if (tang && r && r.name) { var tenTang = r.name; return go(function () { return scrDsView(tenTang, true); }, true); }
   go(scrDoanhSo, true);
 }

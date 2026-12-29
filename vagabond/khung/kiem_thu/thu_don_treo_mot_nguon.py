@@ -149,7 +149,7 @@ def _bien():
 	la("đếm kỳ 7 ngày", g["dem_don_treo"](7)["so"], 2)
 
 
-@ca("v1180 bill quầy đang bật tự ghi sổ cũng nằm trong màn và ô; quầy tắt thì không; link tin 23:55 tính cả hôm nay")
+@ca("v1183 bill quầy đang bật tự ghi sổ cũng nằm trong màn và ô; quầy tắt thì không; link tin 23:55 tính cả hôm nay")
 def _quay():
 	bang = _bang("2026-11-23")
 	g = _moi_truong("2026-11-23", bang, [], quay=("D1",))

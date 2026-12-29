@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Ca kiểm v1015, sửa v1180: bao bì trong công thức thành phẩm trừ ở kho nào (QT-41).
+"""Ca kiểm v1015, sửa v1183: bao bì trong công thức thành phẩm trừ ở kho nào (QT-41).
 
 Khải báo: hộp, túi Bûche bị trừ ở kho Pastry khi hoàn tất lệnh, trong khi hàng ở Kho Sales.
 Dữ liệu giả cùng dạng (MON0000x, BAOBI0000x, kho "... - TV").
-v1180 (Zalo 29/12/2026): đế bánh nằm ở kho Pastry mà máy kéo dòng về Kho Sales, bếp chọn lại kho thì lần
+v1183 (Zalo 29/12/2026): đế bánh nằm ở kho Pastry mà máy kéo dòng về Kho Sales, bếp chọn lại kho thì lần
 lưu sau máy kéo đi tiếp. Mặc định trong các ca: hộp chỉ có ở Kho Sales (TON_HOP).
 """
 
@@ -107,7 +107,7 @@ def _phieu_ok():
 	la("lưu lần hai không đổi thêm", _chay(d), [PASTRY_NL, SALES, "Kho Khác Thử - TV", None])
 
 
-@ca("v1180 chọn kho bao bì: bếp đủ thì trừ ở bếp, không đủ thì kho nhận bánh, kể cả khi không kho nào đủ (lời anh Việt 29/12/2026)")
+@ca("v1183 chọn kho bao bì: bếp đủ thì trừ ở bếp, không đủ thì kho nhận bánh, kể cả khi không kho nào đủ (lời anh Việt 29/12/2026)")
 def _chon():
 	def chon(kho, bep, sales, can=5, giu=False, nhan=SALES):
 		t = {("DE", PASTRY_NL): bep, ("DE", SALES): sales, ("DE", KHAC): 0}
@@ -128,7 +128,7 @@ def _chon():
 		[{"ma": "DE", "kho": WIP, "can": 1}], PASTRY_NL, SALES, lambda m, k: {WIP: 2}.get(k, 9)), [WIP])
 
 
-@ca("v1180 nhiều dòng cùng mã: dòng trước lấy trước, dòng sau xét trên phần còn lại, không hai dòng cùng tính một số tồn")
+@ca("v1183 nhiều dòng cùng mã: dòng trước lấy trước, dòng sau xét trên phần còn lại, không hai dòng cùng tính một số tồn")
 def _nhieu_dong():
 	t = {("DE", PASTRY_NL): 5, ("DE", SALES): 4}
 	d = lambda can, kho=PASTRY_NL, **k: dict({"ma": "DE", "kho": kho, "can": can}, **k)
@@ -138,7 +138,7 @@ def _nhieu_dong():
 	la("dòng đã chọn lô vẫn trừ vào phần còn", chon(d(4, giu=True), d(3)), [PASTRY_NL, SALES])
 
 
-@ca("v1180 phiếu: nhu cầu theo đơn vị kho (hộp 10 cái), tồn đọc tại giờ của phiếu, kho người chọn không bị kéo đi ở lần lưu sau")
+@ca("v1183 phiếu: nhu cầu theo đơn vị kho (hộp 10 cái), tồn đọc tại giờ của phiếu, kho người chọn không bị kéo đi ở lần lưu sau")
 def _phieu_ton():
 	thung = _phieu()
 	thung["items"][1].update(qty=1, conversion_factor=10)
@@ -161,12 +161,12 @@ def _phieu_ton():
 	la("đọc tồn đúng giờ phiếu lùi ngày", str((luc[0] or {}).get("posting_date")), "2020-02-28")
 
 
-@ca("v1180 phiếu đã ghi sổ, đang huỷ thì không đổi kho")
+@ca("v1183 phiếu đã ghi sổ, đang huỷ thì không đổi kho")
 def _da_ghi():
 	la("đã ghi sổ", _chay(_phieu(docstatus=1)), [PASTRY_NL, PASTRY_NL, "Kho Khác Thử - TV", None])
 
 
-@ca("v1180 phiếu bị xoá dòng bao bì so với lệnh: nhắc người bấm, báo Kế toán sau ghi sổ, không chặn; mã thay thế tính là có")
+@ca("v1183 phiếu bị xoá dòng bao bì so với lệnh: nhắc người bấm, báo Kế toán sau ghi sổ, không chặn; mã thay thế tính là có")
 def _thieu():
 	la("thuần", B.thieu_bao_bi(["A", "B", "B", "", "C"], ["A", None]), ["B", "C"])
 	tin, bao = [], []

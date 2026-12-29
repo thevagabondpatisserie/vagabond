@@ -1,5 +1,5 @@
 'use strict';
-/* v1180: màn Duyệt đơn tặng chia Đủ chứng cứ / Cần xem, và Nhập đơn tay khi chọn Hàng tặng. Nạp nguyên app, máy chủ giả. */
+/* v1183: màn Duyệt đơn tặng chia Đủ chứng cứ / Cần xem, và Nhập đơn tay khi chọn Hàng tặng. Nạp nguyên app, máy chủ giả. */
 const assert=require('assert');
 const {run,g,tl}=require('./phan_quyen_a_1113.cjs');
 const cho=()=>new Promise(r=>setImmediate(r));

@@ -6551,7 +6551,7 @@ _quet52 = _bh52.split("def _quet_don_treo(")[1].split("\ndef ")[0]
 # kiểm v685, UI15). Lượt quét phải đi qua đúng hàm đó, và hàm đó vẫn chừa ra
 # đơn có cờ huỷ và phiếu tạm tính.
 _loc52 = _bh52.split("def _loc_don_treo(")[1].split("\ndef ")[0]
-# v1180: phần chừa ra nằm ở _loc_nhap, dùng chung cho đơn Sales, bill quầy và tin 23:55.
+# v1183: phần chừa ra nằm ở _loc_nhap, dùng chung cho đơn Sales, bill quầy và tin 23:55.
 la("bộ lọc đơn treo lấy từ _loc_nhap", "return _loc_nhap(" in _loc52, True)
 _loc52 = _bh52.split("def _loc_nhap(")[1].split("\ndef ")[0]
 la("lượt quét đơn treo lọc bằng _loc_don_treo", "for loc in _loc_don_treo(so_ngay," in _quet52 and "filters=loc |" in _quet52, True)

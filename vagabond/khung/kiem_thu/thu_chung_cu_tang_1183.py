@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1180: đơn Hàng tặng khai đủ, đúng giá bảng giá, và màn duyệt chia Đủ chứng cứ / Cần xem.
+"""v1183: đơn Hàng tặng khai đủ, đúng giá bảng giá, và màn duyệt chia Đủ chứng cứ / Cần xem.
 Đơn, khách, mã trong ca đều bịa."""
 import subprocess
 import sys
@@ -22,7 +22,7 @@ def _xet(**k):
 	return kq["du"], [m["k"] for m in kq["muc"] if m["dat"] != 1]
 
 
-@ca("v1180 đủ chứng cứ chỉ khi MỌI mục đạt; mỗi mục hỏng hay chưa đọc được đều đẩy đơn sang Cần xem")
+@ca("v1183 đủ chứng cứ chỉ khi MỌI mục đạt; mỗi mục hỏng hay chưa đọc được đều đẩy đơn sang Cần xem")
 def _tung_muc():
 	la("đơn tốt", _xet(), (1, []))
 	for ten, doi, muc in [
@@ -54,7 +54,7 @@ def _tung_muc():
 	la("không có mục nào thì không phải là đủ", cc.ket([])["du"], 0)
 
 
-@ca("v1180 giá từng dòng: giá riêng của điểm đứng trước giá chung; combo, món chưa có giá, khách sỉ là chưa xác minh chứ không phải đạt")
+@ca("v1183 giá từng dòng: giá riêng của điểm đứng trước giá chung; combo, món chưa có giá, khách sỉ là chưa xác minh chứ không phải đạt")
 def _gia():
 	d = lambda ma, rate, **k: dict(item_code=ma, item_name=ma, rate=rate, **k)
 	chung, diem = {"A": 100, "B": 50}, {"A": 120}
@@ -67,7 +67,7 @@ def _gia():
 	la("phí giao không xét", cc.gia_dong([d("SHIP", 9), d("B", 50)], diem, chung, bo_qua=("SHIP",))[0], 1)
 
 
-@ca("v1180 đếm số lần tặng: 90 ngày tính tới ngày đơn, bỏ chính nó và đơn sau nó, khách gộp trả chưa đếm được")
+@ca("v1183 đếm số lần tặng: 90 ngày tính tới ngày đơn, bỏ chính nó và đơn sau nó, khách gộp trả chưa đếm được")
 def _dem():
 	r = lambda n, k, x, ng: dict(name=n, customer=k, nguoi_xin=x, ngay=ng)
 	don = dict(r("X", "K1", "a@vi.du", date(2026, 12, 29)), khach_that=True)
@@ -77,7 +77,7 @@ def _dem():
 	la("khách gộp", cc.dem_lan(dict(don, khach_that=False), cung), (None, 1))
 
 
-@ca("v1180 dấu chứng cứ: đổi khách, lý do, quản lý, ảnh, giá món thì lệch; tiền và số lần chỉ tính phần xấu đi; đơn duyệt bằng dấu cũ giữ nguyên")
+@ca("v1183 dấu chứng cứ: đổi khách, lý do, quản lý, ảnh, giá món thì lệch; tiền và số lần chỉ tính phần xấu đi; đơn duyệt bằng dấu cũ giữ nguyên")
 def _dau():
 	goc = ("K", "marketing", "M1", "ly do", "ql", ["/a", "/b"], [("A", 1, 100)])
 	d = cc.dau(*goc)
@@ -97,7 +97,7 @@ def _dau():
 	la("lúc duyệt chưa đọc được thì không hỏi lại", cc.doi_ngoai_to(cc.goi_dau(d, None, False), None, False), (False, ""))
 
 
-@ca("v1180 lý do: phải là lý do chọn sẵn và đủ phần điền kèm; gõ tay thì chưa đủ")
+@ca("v1183 lý do: phải là lý do chọn sẵn và đủ phần điền kèm; gõ tay thì chưa đủ")
 def _ly_do():
 	for ma, _lo, nhan, can in ht.LY_DO_SAN:
 		_l, ly, loi = ht.soan_ly_do(ma, "Tên giả đầy đủ 01/01, tặng dịp khai trương")
@@ -148,7 +148,7 @@ def _chay(to, nguon=False, no=None):
 	return goi, [d["rate"] for d in to["items"]]
 
 
-@ca("v1180 đơn đổi sang tặng: trả điểm và lượt một lần, bỏ mọi khoản giảm TRƯỚC khi cộng tổng, giá theo bảng giá; combo, phí giao, món chưa có giá giữ nguyên")
+@ca("v1183 đơn đổi sang tặng: trả điểm và lượt một lần, bỏ mọi khoản giảm TRƯỚC khi cộng tổng, giá theo bảng giá; combo, phí giao, món chưa có giá giữ nguyên")
 def _hook():
 	to = _to()
 	goi, gia = _chay(to)
@@ -172,7 +172,7 @@ def _hook():
 	la("đơn mới tinh chưa có gì để trả", _chay(_to(moi=1))[0], [])
 
 
-@ca("v1180 chứng cứ hỏng cả lượt thì đơn nằm ở Cần xem; chỉ gắn cho đơn đang chờ duyệt hoặc chờ quản lý")
+@ca("v1183 chứng cứ hỏng cả lượt thì đơn nằm ở Cần xem; chỉ gắn cho đơn đang chờ duyệt hoặc chờ quản lý")
 def _gan():
 	ds = [{"name": "A", "chang": "cho_duyet"}, {"name": "B", "chang": "cho_quan_ly"}, {"name": "C", "chang": "chua_khai"}, {"name": "D", "chang": "hoan_tat"}]
 
@@ -183,7 +183,7 @@ def _gan():
 	la("cần xem", [(r["chung_cu"]["du"] if "chung_cu" in r else "-") for r in ds], [0, 0, "-", "-"])
 
 
-@ca("v1180 hành vi trên app thật: hai mục, chọn tất cả, duyệt lần lượt có xét lại, đơn hỏng báo riêng; Nhập đơn tay Hàng tặng bỏ giảm giá và mở thẳng đơn")
+@ca("v1183 hành vi trên app thật: hai mục, chọn tất cả, duyệt lần lượt có xét lại, đơn hỏng báo riêng; Nhập đơn tay Hàng tặng bỏ giảm giá và mở thẳng đơn")
 def _man():
-	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/duyet_tang_1180.cjs"], capture_output=True, text=True)
+	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/duyet_tang_1183.cjs"], capture_output=True, text=True)
 	dung("ca node: " + (r.stderr or r.stdout)[-900:], r.returncode == 0)
