@@ -653,3 +653,8 @@
 ## Báo tiền chuyển khoản không qua Lark (anh Việt 29/12/2026, v1184)
 - Nguyên văn: "Hiện tại không sử dụng lark để báo tiền chuyển khoản sepay nữa". Phần Sales anh chọn "Làm đi": khách trả đủ tiền đơn đặt trước thì điện thoại Sales trong ca báo, bấm mở đúng đơn.
 - Móc một nơi `cua_don.xong_tien`, báo ở `bao_du_tien.py`, mỗi đơn mỗi mức tiền một lần. Ngoài 7h tới 22h chỉ báo người còn trong ca. Không vào nhóm Zalo, không ghi tên khách. Ca chốt `thu_bao_du_tien_1184` (khung và bench).
+
+## Phiếu trả trước và hồ sơ thanh toán là một màn (anh Việt 29/12/2026, v1187)
+- Kế toán báo lần thứ hai việc phiếu trả trước khác các khoản thanh toán khác; anh giao "làm triệt để". Không vẽ lại cho giống: hai loại dùng CHUNG một màn, một bộ nút. Thêm việc gì cho hồ sơ thì phiếu trả trước phải có theo.
+- Uỷ nhiệm chi đính được ở mọi bước, kể cả trước khi giám đốc duyệt; đính sớm không làm phiếu ghi sổ.
+- Đổi tài khoản nhận sau khi giám đốc đã duyệt thì phải ký lại.
