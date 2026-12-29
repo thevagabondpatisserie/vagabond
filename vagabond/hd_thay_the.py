@@ -150,6 +150,10 @@ def quet(chi_ma=None):
 		fields=["name", "docstatus", "vgb_huy", "bill_no", "supplier_name", "grand_total", "custom_minvoice_id", O_DAU],
 		order_by="name asc", limit_page_length=0):
 		viec = viec_cua_to(p)
+		if viec == "huy":
+			# Kế toán có thể vừa ghi sổ sau lúc đọc danh sách: khoá tờ, đọc lại rồi mới quyết (Codex #1201).
+			p.update(frappe.db.get_value(PI, p["name"], ["docstatus", "vgb_huy", O_DAU], as_dict=True, for_update=True) or {"docstatus": 2})
+			viec = viec_cua_to(p)
 		if not viec:
 			continue
 		tt, moi = het[p["custom_minvoice_id"]], thay.get(p["custom_minvoice_id"])

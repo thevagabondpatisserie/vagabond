@@ -119,6 +119,31 @@ def _da_ghi_so():
 	la("lượt sau không báo lại", _quet(g, t), ({"huy": [], "bao": []}, []))
 
 
+@ca("v1190 trên ERPNext thật: danh sách đọc lúc còn nháp mà tờ đã ghi sổ xong thì không huỷ, sổ cái giữ nguyên, báo đúng (Codex #1201)")
+def _ghi_so_chen_giua():
+	x = _dung(ghi_so=True)
+	if not x:
+		return
+	g, t, goc, _moi = x
+	so = lambda: frappe.get_all("GL Entry", filters={"voucher_type": PI, "voucher_no": goc.name},
+		fields=["account", "debit", "credit", "is_cancelled"], order_by="name")
+	truoc, that = so(), frappe.get_all
+
+	def cu(dt, *a, **k):
+		ra = that(dt, *a, **k)
+		for r in ra if dt == PI else ():
+			if r.get("name") == goc.name and "docstatus" in r:
+				r["docstatus"] = 0
+		return ra
+	with patch.object(frappe, "get_all", cu):
+		kq, tin = _quet(g, t)
+	la("chỉ báo", kq, {"huy": [], "bao": [goc.name]})
+	la("tin nói đã ghi sổ", [k["khoa"] for k in tin], ["hd-thay-the:%s:so" % goc.name])
+	goc.reload()
+	la("vẫn đã ghi sổ", (goc.docstatus, goc.vgb_huy or 0), (1, 0))
+	la("sổ cái giữ nguyên", so(), truoc)
+
+
 @ca("v1182 bản vá tích tin mới cho nhóm chạy được hai lần, không nổ")
 def _ban_va():
 	from vagabond.patches import v1182_tin_hd_thay_the as v

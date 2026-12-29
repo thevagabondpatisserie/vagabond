@@ -142,6 +142,25 @@ def _da_ghi_so():
 	dung("bấm tin mở đúng tờ", he.tin[0]["link"].endswith("mo=HD-100"))
 
 
+@ca("v1190 Kế toán ghi sổ, hoặc Kế toán huỷ, đúng lúc máy đang quét: đọc lại dưới khoá rồi mới quyết (Codex #1201)")
+def _chen_giua():
+	def chay(**moi):
+		he = _He(*_du_lieu())
+		cu = he.get_value
+
+		def doc(dt, ten, f=None, as_dict=False, for_update=False, **k):
+			if dt == hdc.PI and for_update:
+				he.pi(ten).update(moi)
+			return cu(dt, ten, f, as_dict)
+		he.fr.db.get_value = doc
+		return he, he.chay(tt.quet)
+	he, kq = chay(docstatus=1)
+	la("vừa ghi sổ: chỉ báo, không huỷ", (kq, he.pi("HD-100")["vgb_huy"]), ({"huy": [], "bao": ["HD-100"]}, 0))
+	la("tin nói đúng là đã ghi sổ", [x["khoa"] for x in he.tin], ["hd-thay-the:HD-100:so"])
+	he, kq = chay(docstatus=2)
+	la("vừa bị huỷ: không làm gì", (kq, he.tin), ({"huy": [], "bao": []}, []))
+
+
 @ca("v1182 kênh báo tắt lúc phát hiện: chưa đóng dấu, bật lại thì lượt sau vẫn báo Kế toán đúng một lần")
 def _kenh_tat():
 	he = _He(*_du_lieu(docstatus=1))
