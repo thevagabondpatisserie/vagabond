@@ -43,7 +43,7 @@ LOAI_THEO_O = {
 	("Purchase Invoice", ""): "hoa-don",
 	("MInvoice Invoice", ""): "hoa-don",
 	("Sales Invoice", ""): "chung-tu",
-	# v1210: chỉ các ô uỷ nhiệm chi mới là uỷ nhiệm chi. Bảng cũ gọi MỌI tệp trên phiếu chi là uỷ
+	# v1211: chỉ các ô uỷ nhiệm chi mới là uỷ nhiệm chi. Bảng cũ gọi MỌI tệp trên phiếu chi là uỷ
 	# nhiệm chi, phiếu xuất kho đính lúc lập phiếu cũng thế, kế toán tưởng đã có UNC.
 	("Payment Entry", "vgb_chi_unc"): "uy-nhiem-chi",
 	("Payment Entry", "vgb_thu_unc"): "uy-nhiem-chi",

@@ -1,4 +1,4 @@
-"""v1210, trên ERPNext thật: tên tệp phiếu chi đúng loại giấy, bản vá tên cũ, và ngày ghi sổ phiếu trả trước.
+"""v1211, trên ERPNext thật: tên tệp phiếu chi đúng loại giấy, bản vá tên cũ, và ngày ghi sổ phiếu trả trước.
 
 Cổng kế toán H10.5: không thêm đường ghi sổ. Phiếu trả trước vẫn chỉ vào sổ sau chữ ký giám đốc, uỷ nhiệm
 chi và sao kê; ca đối chiếu Nợ/Có, số tiền, tài khoản và NGÀY bút toán với dòng sao kê nguồn."""
@@ -36,7 +36,7 @@ def _tep_o_desk(pe):
 		"attached_to_field": "vgb_thu_unc_tep"})).name
 
 
-@ca("v1210 thật: phiếu xuất kho đính lúc lập phiếu là chứng từ, tờ đính ở ô uỷ nhiệm chi là uỷ nhiệm chi, chuyển chứng từ sang ô UNC thì tên đổi theo, gỡ ra thì bỏ tên")
+@ca("v1211 thật: phiếu xuất kho đính lúc lập phiếu là chứng từ, tờ đính ở ô uỷ nhiệm chi là uỷ nhiệm chi, chuyển chứng từ sang ô UNC thì tên đổi theo, gỡ ra thì bỏ tên")
 def _dat_ten():
 	truoc = _dem_that()
 	with _workflow():
@@ -56,9 +56,9 @@ def _dat_ten():
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 
 
-@ca("v1210 thật: bản vá chỉ trả tệp sai loại về hàng đặt tên, tờ uỷ nhiệm chi thật giữ nguyên tên; quét xong đúng loại, chạy lại không đổi")
+@ca("v1211 thật: bản vá chỉ trả tệp sai loại về hàng đặt tên, tờ uỷ nhiệm chi thật giữ nguyên tên; quét xong đúng loại, chạy lại không đổi")
 def _va():
-	from vagabond.patches import v1210_ten_tep_phieu_chi as v
+	from vagabond.patches import v1211_ten_tep_phieu_chi as v
 
 	truoc = _dem_that()
 	with _workflow():
@@ -81,7 +81,7 @@ def _va():
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 
 
-@ca("v1210 thật: phiếu trả trước lập trước, tiền ra ngày khác: bút toán mang ngày sao kê ở cả hai đường máy tự ghi và kế toán bấm; Nợ/Có không đổi")
+@ca("v1211 thật: phiếu trả trước lập trước, tiền ra ngày khác: bút toán mang ngày sao kê ở cả hai đường máy tự ghi và kế toán bấm; Nợ/Có không đổi")
 def _ngay_ghi_so():
 	truoc = _dem_that()
 	ra = add_days(today(), -1)
@@ -111,7 +111,7 @@ def _ngay_ghi_so():
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 
 
-@ca("v1210 thật: giám đốc duyệt mà chưa chuyển tiền thì phiếu nằm ở Việc cần làm nhóm chờ chuyển tiền, ghi sổ xong thì tự mất")
+@ca("v1211 thật: giám đốc duyệt mà chưa chuyển tiền thì phiếu nằm ở Việc cần làm nhóm chờ chuyển tiền, ghi sổ xong thì tự mất")
 def _viec():
 	truoc = _dem_that()
 	with _workflow():
@@ -127,7 +127,7 @@ def _viec():
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 
 
-@ca("v1210 thật, cổng chặn: kế toán bấm xác nhận mà sao kê đi từ tài khoản khác hoặc đã dùng cho chứng từ khác thì KHÔNG có bút toán; đổi đúng tài khoản chi thì ghi Có đúng nơi tiền ra")
+@ca("v1211 thật, cổng chặn: kế toán bấm xác nhận mà sao kê đi từ tài khoản khác hoặc đã dùng cho chứng từ khác thì KHÔNG có bút toán; đổi đúng tài khoản chi thì ghi Có đúng nơi tiền ra")
 def _xac_nhan_tay():
 	truoc = _dem_that()
 	with _workflow():
@@ -159,7 +159,7 @@ def _xac_nhan_tay():
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
 
 
-@ca("v1210 thật: khoản trả trước chuyển hai lần, kế toán xác nhận: một bút toán đủ số theo ngày lần cuối, cả hai dòng sao kê nối đủ, thư lấy ngày và mã của cả bộ; chạy lại không nối thêm")
+@ca("v1211 thật: khoản trả trước chuyển hai lần, kế toán xác nhận: một bút toán đủ số theo ngày lần cuối, cả hai dòng sao kê nối đủ, thư lấy ngày và mã của cả bộ; chạy lại không nối thêm")
 def _hai_lan():
 	truoc = _dem_that()
 	hom_qua = add_days(today(), -1)

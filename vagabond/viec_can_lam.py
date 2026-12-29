@@ -672,7 +672,7 @@ def _viec_tra_truoc(vai):
 	buoc = []
 	if vai & VAI_KE_TOAN or vai & VAI_GIAM_DOC:
 		buoc.append(tt.TT_CHO_FIN)
-		# v1210: giám đốc duyệt xong thì còn việc chuyển tiền, đính uỷ nhiệm chi, xác nhận. Hồ sơ
+		# v1211: giám đốc duyệt xong thì còn việc chuyển tiền, đính uỷ nhiệm chi, xác nhận. Hồ sơ
 		# thanh toán ở bước này vẫn nằm trong danh sách, phiếu trả trước thì biến mất.
 		buoc.append(tt.TT_DA_DUYET_CHI)
 	if vai & VAI_GIAM_DOC:

@@ -840,7 +840,7 @@ def ly_do_bo_dong(tien_phieu, dong):
 
 def _ly_do_dong_phieu(doc, bc, da_chi):
 	"""Phiếu TRẢ TRƯỚC: khoá các dòng sao kê mang mã phiếu rồi soát tài khoản và phần tiền còn, TRƯỚC khi
-	ghi sổ (v1210, Codex #1225). Trước đó nút kế toán bấm chỉ so tổng tiền: tiền ra từ tài khoản khác thì
+	ghi sổ (v1211, Codex #1225). Trước đó nút kế toán bấm chỉ so tổng tiền: tiền ra từ tài khoản khác thì
 	bút toán vẫn ghi Có tài khoản trên phiếu, tới lúc nối sao kê mới báo. Dòng gộp cả lô đã soát ở `tien_ra`."""
 	from vagabond.tra_truoc import neo_phieu
 
@@ -855,7 +855,7 @@ def _ly_do_dong_phieu(doc, bc, da_chi):
 
 
 def _ngay_tien_ra(doc, bc, da_chi):
-	"""Ngày tiền ra theo sao kê cho phiếu TRẢ TRƯỚC, None thì giữ ngày trên phiếu (v1210).
+	"""Ngày tiền ra theo sao kê cho phiếu TRẢ TRƯỚC, None thì giữ ngày trên phiếu (v1211).
 
 	Phiếu mang ngày LẬP; duyệt và chuyển tiền có khi nhiều ngày sau, nên bút toán vào sổ trước cả ngày
 	tiền ra. Cùng luật v858 của hồ sơ thanh toán: ngày chi là ngày trên sao kê, nhiều dòng thì ngày dòng
@@ -994,7 +994,7 @@ def _dong_mang_ma(ten_pe):
 
 
 def _noi_nhieu_dong(pe, ds):
-	"""Nối phiếu vào từng dòng sao kê mang mã của nó tới khi đủ số phiếu (v1210, Codex #1225). Trước đó chỉ
+	"""Nối phiếu vào từng dòng sao kê mang mã của nó tới khi đủ số phiếu (v1211, Codex #1225). Trước đó chỉ
 	mở một dòng và đòi dòng đó đủ cả số phiếu, nên khoản chuyển hai lần không nối được dòng nào.
 	Trả lý do khi không đủ; nơi gọi lùi về điểm lưu, không để nối dở."""
 	can = flt(pe.paid_amount)

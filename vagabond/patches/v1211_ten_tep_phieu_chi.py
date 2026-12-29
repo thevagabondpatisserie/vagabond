@@ -1,4 +1,4 @@
-"""v1210: bỏ tên hồ sơ sai loại giấy để nhịp đặt tên làm lại.
+"""v1211: bỏ tên hồ sơ sai loại giấy để nhịp đặt tên làm lại.
 
 Bảng loại giấy cũ gọi mọi tệp trên phiếu chi là "uỷ nhiệm chi", kể cả phiếu xuất kho, hoá đơn, biên
 nhận; tệp lệnh chi xuất từ lô cũng thế. Ngược lại tờ uỷ nhiệm chi trên hồ sơ thanh toán mang tên

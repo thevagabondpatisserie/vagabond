@@ -12,13 +12,17 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1210
+## v1211
 - Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
 - Phiếu trả trước: máy tự ghi sổ và gửi thư báo nhà cung cấp
 - Phiếu trả trước: ngày ghi sổ, tài khoản chi, việc chờ xác nhận
 Sửa: Tệp đính vào phiếu chi mang đúng tên loại giấy, phiếu xuất kho không còn bị gọi là uỷ nhiệm chi. Tên cũ bị sai máy tự đặt lại. | Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
 Sửa: Phiếu trả trước ghi sổ theo ngày tiền ra trên sao kê, không theo ngày lập phiếu. | Phiếu trả trước: ngày ghi sổ, tài khoản chi, việc chờ xác nhận
 Việc Kế toán: Giám đốc duyệt xong mà chưa ghi sổ thì phiếu nằm ở Việc cần làm, mở ra đính uỷ nhiệm chi hoặc bấm Xác nhận đã chuyển tiền. | Phiếu trả trước: ngày ghi sổ, tài khoản chi, việc chờ xác nhận
+
+## v1210
+- Quà tặng kèm đơn trên hoá đơn và sổ kho
+Sửa: Đơn Pancake được tặng khăn: vận đơn có đủ số khăn, hoá đơn không trừ kho hai lần khi Sales đã tự thêm khăn vào đơn. | Quà tặng kèm đơn trên hoá đơn và sổ kho#
 
 ## v1209
 - Link trang đặt bánh không còn chữ banh#

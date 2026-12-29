@@ -68,6 +68,19 @@ def _():
 		la("B đã giao: không ghi thêm khăn vào đơn đã đi", (_so(km), hd("KIEM1179B", 3)), ({"KIEM1179B": 1}, [(hop, 3), (khan, 1)]))
 		q.soat_don_cu([cu("KIEM1179B", 3)])
 		la("soát lại thì B đủ, hoá đơn theo sổ", (_so(km), hd("KIEM1179B", 3)), ({"KIEM1179B": 3}, [(hop, 3), (khan, 3)]))
+		# v1210: Sales đã tự gõ 2 khăn rồi giảm đơn đúng tiền khăn, hoá đơn và vận đơn chỉ thêm khăn còn thiếu.
+		from vagabond import van_don as V
+
+		tay = dict(cu("KIEM1179B", 3), total_discount=120000)
+		tay["items"].append({"quantity": 2, "variation_info": {"display_id": khan, "retail_price": 60000, "name": "Khăn Sales gõ"}})
+		la("Sales gõ tay", ([(r["item_code"], r["qty"], r.get("is_free_item") or 0) for r in B._dong_hang(tay)[0]], [(m["ma_hang"], m["so_luong"], m["tang"]) for m in V._mon_tu_pancake(tay)]),
+			([(hop, 3, 0), (khan, 2, 0), (khan, 1, 1)], [(hop, 3, 0), (khan, 2, 0), (khan, 1, 1)]))
+		vd = frappe.get_doc({"doctype": "Van Don", "ngay_giao": "2027-01-25", "ma_don": "KIEM1179B", "pancake_id": "KIEM1179B", "khach": "Khách giả", "sdt": "0900001210", "dia_chi": "1 Đường Thử", "trang_thai": "Chờ giao"})
+		vd.flags.ignore_permissions = vd.flags.ignore_mandatory = True
+		vd.insert()
+		V._ghi_mon(vd.name, V._mon_tu_pancake(cu("KIEM1179B", 3)))
+		la("vận đơn ghi được, đọc lại không coi là đổi", ([(m.ma_hang, m.so_luong, m.tang) for m in frappe.get_doc("Van Don", vd.name).mon], V._mon_khac(vd.name, V._mon_tu_pancake(cu("KIEM1179B", 3)))),
+			([(hop, 3, 0), (khan, 3, 1)], False))
 
 
 @ca("v1179 bench: quầy tính và ghi đúng số khăn đã tặng, đơn đặt sau chỉ còn phần còn lại")
@@ -132,3 +145,57 @@ def _():
 		la("xét lại: giữ nguyên, bỏ qua, lỗi", (ra["doi"], ra["nguyen"], ra["bo_qua"], ra["loi"]), (0, 2, 2, 0))
 		la("lượt ngoài phạm vi giữ nguyên", so_ngoai(), truoc)
 	la("chương trình, mùa thật giữ nguyên", _that(), that)
+
+
+@ca("v1210 bench: đơn Pancake Sales đã tự gõ khăn rồi giảm đơn, ghi sổ thật: gõ đủ hay gõ thiếu thì kho đều trừ đúng 2 khăn, khách trả đúng tiền 2 hộp, sổ cái cân")
+def _():
+	from vagabond.khung.kiem_that import nen
+
+	nen._boc_rieng(_pancake_ghi_so, ("Vagabond Settings", "Stock Settings"))()
+
+
+def _pancake_ghi_so():
+	from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
+
+	from vagabond import ban_hang as B
+	from vagabond import hach_toan_kho as hk
+	from vagabond.khung.kiem_that import thu_hach_toan_kho_542 as H
+
+	hop, khan = (H._mon_thu("KT1210-%s-%s" % (x, frappe.generate_hash(length=8))) for x in "HK")
+	try:
+		ct, kho, _tk621, _tk154, tk632 = H._nen("KT1210-")
+		tk_tang = H._tk(ct, "64181", "Chi phí biếu tặng khách hàng", "Expense")
+		for ma, gia in ((hop, 40000), (khan, 25000)):
+			ph = make_stock_entry(item_code=ma, qty=10, company=ct, to_warehouse=kho, rate=gia, do_not_save=True)
+			H._luu(ph)
+			ph.submit()
+		for ma, gia in ((hop, 108000), (khan, 60000)):
+			frappe.db.set_value("Item", ma, {"standard_rate": gia, "is_sales_item": 1}, update_modified=False)
+		with _canh():
+			km = _ct([(hop, 1)], [(khan, 1)], cach_thuc="Mua X tang Y", so_qua_toi_da=10)
+			for go in (2, 1, 0):  # số khăn Sales đã tự gõ, giảm đơn đúng bằng tiền số khăn đó
+				ma = "KIEM1210%s" % go
+				o = {"id": ma, "status": 1, "total_discount": 60000 * go, "items": [{"quantity": 2, "variation_info": {"display_id": hop, "retail_price": 108000}}]
+					+ ([{"quantity": go, "variation_info": {"display_id": khan, "retail_price": 60000}}] if go else [])}
+				q.ghi_luot(K._doc_ctkm(km), ma, "Pancake", "", "", 60000, so_qua=2)
+				with patch.object(hk, "_tk_mon_tang", lambda cty: tk_tang):
+					hd = H._hoa_don(ct, hop, 2)
+					hd.set("items", [])
+					for r in B._dong_hang(o)[0]:
+						hd.append("items", r)
+					hd.apply_discount_on, hd.discount_amount = "Grand Total", o["total_discount"]
+					hd.save()
+					hd.reload()
+					hd.flags.ignore_permissions = True
+					hd.submit()
+				hd.reload()
+				xuat, von = {}, {}
+				for r in frappe.get_all("Stock Ledger Entry", filters={"voucher_type": "Sales Invoice", "voucher_no": hd.name, "is_cancelled": 0}, fields=["item_code", "actual_qty", "stock_value_difference"]):
+					xuat[r.item_code] = xuat.get(r.item_code, 0) + r.actual_qty
+					von[r.item_code] = von.get(r.item_code, 0) - r.stock_value_difference
+				gl = H._gl("Sales Invoice", hd.name)
+				la("Sales gõ %s: khách trả, phải thu, xuất kho" % go, (round(hd.grand_total), round(hd.outstanding_amount), xuat), (216000, 216000, {hop: -2, khan: -2}))
+				la("Sales gõ %s: giá vốn vào 632 và biếu tặng, sổ cân" % go, (round(H._so(gl, tk632) + H._so(gl, tk_tang), 2), H._so(gl, tk_tang), round(sum(d.debit - d.credit for d in gl), 2)),
+					(round(von[hop] + von[khan], 2), round(von[khan] * (2 - go) / 2, 2), 0))
+	finally:
+		H._tat()

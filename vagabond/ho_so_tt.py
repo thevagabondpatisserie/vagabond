@@ -2580,12 +2580,12 @@ def _ghi_vet(name, viec):
 
 
 def _dau_thu_tra_truoc(ds):
-	"""Dấu "đã báo NCC" và ngày trả cho dòng phiếu trả trước đã ghi sổ, như dòng hồ sơ (v1210)."""
+	"""Dấu "đã báo NCC" và ngày trả cho dòng phiếu trả trước đã ghi sổ, như dòng hồ sơ (v1211)."""
 	from vagabond import thu_tra_truoc
 
 	xong = [o for o in ds if o.get("trang_thai") == TT_DA_TRA]
 	gui = thu_tra_truoc.da_gui([o["name"] for o in xong])
-	# Ngày trên dòng sao kê đã nối. Phiếu ghi sổ trước v1210 mang ngày lập nên không lấy ngày phiếu.
+	# Ngày trên dòng sao kê đã nối. Phiếu ghi sổ trước v1211 mang ngày lập nên không lấy ngày phiếu.
 	ngay = {r.name: r.clearance_date for r in frappe.get_all("Payment Entry", filters={"name": ["in", [o["name"] for o in xong]]},
 		fields=["name", "clearance_date"], limit_page_length=0)} if xong else {}
 	for o in xong:
