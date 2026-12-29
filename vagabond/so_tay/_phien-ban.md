@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1171
+## v1172
 - Tự trả lời đánh giá Google mới
 Mới: Đánh giá Google có mục Tự trả lời đánh giá mới: chọn 4, 5 sao hoặc Mọi số sao thì AI trả lời thẳng trên Google, không cần người bấm. Mặc định đang tắt. | Tự trả lời đánh giá Google mới
 Việc Sales / Quầy: Khi đã bật tự trả lời 4, 5 sao thì chỉ còn đọc và gửi câu trả lời cho đánh giá 1 tới 3 sao. | Tự trả lời đánh giá Google mới
