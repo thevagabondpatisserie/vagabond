@@ -59,8 +59,8 @@ function nap2() {
   require('./quyen_vao_gia.cjs')(g); vm.createContext(g);
   var K = doc('01-khung-app.js');
   vm.runInContext([
-    'var VGB_SO_VE = 0;', ham(K, 'vgbManNay'), 'var hngdKq = null, dtgChiTiet = {};',
-    ham(doc('58-crm.js'), 'hngdDaXem'), ham(doc('41-duyet-don-tang.js'), 'dtgBam'),
+    'var VGB_SO_VE = 0;', ham(K, 'vgbManNay'), 'var hngdKq = null, dtgChiTiet = {}, dtgDoc = {};',
+    ham(doc('58-crm.js'), 'hngdDaXem'), ham(doc('41-duyet-don-tang.js'), 'dtgQuen'), ham(doc('41-duyet-don-tang.js'), 'dtgBam'),
     ham(doc('63-don-dat-truoc.js'), 'sddConXem'), 'function sddRong() { return false; }',
     ham(doc('63-don-dat-truoc.js'), 'sddXem'),
     'function roiMan() { VGB_SO_VE++; }',

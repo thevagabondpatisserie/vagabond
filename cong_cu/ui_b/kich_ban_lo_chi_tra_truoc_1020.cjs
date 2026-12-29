@@ -26,9 +26,9 @@ async function moDs(t) {
 }
 var goc837 = tt.filter(function (k) { return k.ten === 'v837-tra-truoc-cho-gd' || /cho-g/.test(k.ten); })[0] || tt[tt.length - 1];
 var dlPhieu = Object.assign({}, goc837.du_lieu);
-var cd = JSON.parse(JSON.stringify(dlPhieu['vagabond.duyet_chi.chuoi_duyet']));
-cd.message.lo = 'LC-261210-002';
-dlPhieu['vagabond.duyet_chi.chuoi_duyet'] = cd;
+var cd = JSON.parse(JSON.stringify(dlPhieu['vagabond.ho_so_tt.chi_tiet']));
+cd.message.ho_so.lo = 'LC-261210-002';
+dlPhieu['vagabond.ho_so_tt.chi_tiet'] = cd;
 module.exports = [
   { ten: 'v1026-lap-lo', cho: '.gwrap', du_lieu: dl, mo: async function (t) { await moDs(t); await t.click('#lcMoi'); await t.waitForSelector('[data-uv]'); await t.click('[data-uv="APP-261210-000999"]'); await t.waitForTimeout(400); } },
   { ten: 'v1026-lenh-tra-truoc', cho: '.gwrap', du_lieu: dl, mo: async function (t) { await moDs(t); await t.click('[data-lc="LC-261210-002"]'); await t.waitForTimeout(600); await t.click('[data-lcd="APP-261210-000999"]'); await t.waitForTimeout(400); } },

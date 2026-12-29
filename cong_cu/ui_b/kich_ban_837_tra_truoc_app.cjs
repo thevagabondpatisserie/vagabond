@@ -20,7 +20,27 @@ var VET = [
   { content: 'Chờ giám đốc duyệt', owner: 'Kế toán Mẫu', creation: '2026-12-10 11:00:00' },
   { content: 'Đã duyệt chi - chờ chuyển tiền', owner: 'Giám đốc Mẫu', creation: '2026-12-10 15:00:00' }
 ];
-function duLieu(buoc, chu) {
+/* v1187: bản đọc của vagabond.phieu_tra_truoc_app.doc_chi_tiet (một màn với hồ sơ thanh toán). */
+function chiTiet(pe, buoc, vet, them) {
+  var xong = pe.docstatus === 1, k = { po: [], pnk: [], scan: [], hddt: [], hoa_don: '', so_hd_ncc: '', ngay_hd: '' };
+  var bg = { file: 'F1', ten: 'Bao-gia-don-mua-mau.pdf', url: '/files/bao-gia-mau.pdf' };
+  return Object.assign({ ho_so: { la_phieu_chi: 1, ma: pe.name, loai: 'Tra truoc', ngay: pe.posting_date, ncc: pe.party, ten_ncc: pe.party_name, so_ncc: 1,
+    trang_thai: xong ? 'Da thanh toan' : (vet.length > 2 ? 'Da duyet' : 'Cho giam doc'), nhan: xong ? 'Đã chuyển tiền, đã ghi sổ' : (vet.length > 2 ? 'Đã duyệt chi, chờ chuyển tiền' : 'Chờ giám đốc duyệt chi'),
+    buoc: buoc, da_ghi_so: xong ? 1 : 0, tong_tien: pe.paid_amount, con_lai: pe.paid_amount, da_tam_ung: 0, ten_nhan: 'CONG TY TNHH MAU', stk_nhan: '0000111122', ngan_hang_nhan: 'Ngân hàng Mẫu', tk_nhan: 'BA-1',
+    noi_dung_ck: 'VAGABOND APP 261210 000999 TRA TRUOC', ma_giao_dich: xong ? 'FT-MAU-0999' : '', tep_dinh_kem: [],
+    nguon_chi: { ma: 'A', ten: 'Tiền gửi chính', ngan_hang: 'MB Bank', so_tk: '0000001111', mac_dinh: 0, doi_duoc: xong ? 0 : 1 },
+    don_mua: ['DMH-2026-00999'], tong_don: 11016000, da_can: xong ? 5508000 : 0, lo: '', co_lan_can: xong ? 1 : 0, dien_giai: pe.remarks, dau: 'mau',
+    chuoi: [
+      { ma: 'lap', nhan: 'Lập phiếu', xong: 1, ai: 'Nhân viên Thu mua', luc: '2026-12-10' },
+      { ma: 'fin', nhan: 'Kế toán kiểm tra', xong: vet.length >= 2 ? 1 : 0, ai: 'Kế toán Mẫu', luc: '2026-12-10' },
+      { ma: 'gd', nhan: 'Giám đốc duyệt chi', xong: vet.length >= 3 ? 1 : 0, ai: vet.length >= 3 ? 'Giám đốc Mẫu' : '', luc: vet.length >= 3 ? '2026-12-10' : '' },
+      { ma: 'chi', nhan: 'Chuyển tiền, ghi sổ', xong: xong ? 1 : 0, ai: xong ? 'Kế toán Mẫu' : '', luc: xong ? '2026-12-11' : '' }] },
+    dong: [Object.assign({}, k, { don_mua: 'DMH-2026-00999', noi_dung: 'Đơn mua DMH-2026-00999', tong_don: 11016000, ngay_don: '2026-12-09', so_tien: xong ? 0 : 5508000, scan: [bg] })]
+      .concat(xong ? [Object.assign({}, k, { hoa_don: 'HDM-261213-000999', so_hd_ncc: '0000999', ngay_hd: '2026-12-13', con_no_hien_tai: 0, so_tien: 5508000 })] : []),
+    hd_sau: [], phu_hd_sau: { can: 0, da_noi: 0, du: true }, ho_so_dinh_kem: [{ file: 'F3', ten: 'De-nghi-thanh-toan-mau.pdf', url: '/files/de-nghi-mau.pdf' }],
+    unc: [{ file: 'F2', ten: 'UNC-5-508-000-mau.pdf', url: '/files/unc-mau.pdf', co: 1000 }], unc_go_duoc: xong ? 0 : 1, quyen: { lap: 1, fin: 1, gd: 0 } }, them || {});
+}
+function duLieu(buoc, chu, them) {
   var pe = phieu(buoc);
   if (chu) pe.owner = chu;
   var vet = buoc === 'Chờ giám đốc duyệt' ? VET.slice(0, 2) : VET;
@@ -34,11 +54,8 @@ function duLieu(buoc, chu) {
         { file_url: '/files/de-nghi-mau.pdf', file_name: 'De-nghi-thanh-toan-mau.pdf' }] };
       return { message: [] };
     },
-    'vagabond.duyet_chi.chuoi_duyet': { message: { buoc: [
-      { ma: 'lap', nhan: 'Lập phiếu', xong: 1, ai: 'Nhân viên Thu mua', luc: '2026-12-10' },
-      { ma: 'fin', nhan: 'Kế toán kiểm tra', xong: vet.length >= 2 ? 1 : 0, ai: 'Kế toán Mẫu', luc: '2026-12-10' },
-      { ma: 'gd', nhan: 'Giám đốc duyệt chi', xong: vet.length >= 3 ? 1 : 0, ai: 'Giám đốc Mẫu', luc: '2026-12-10' },
-      { ma: 'chi', nhan: 'Chuyển tiền, ghi sổ', xong: pe.docstatus === 1 ? 1 : 0, ai: 'Kế toán Mẫu', luc: '2026-12-11' }] } },
+    'vagabond.ho_so_tt.chi_tiet': { message: chiTiet(pe, buoc, vet, them) },
+    'vagabond.duyet_chi.tinh_hinh': { message: { so_unc: 1, du_tien: 1, da_chi: 5508000, tong_tien: 5508000, ma_gd: 'FT-MAU-0999' } },
     'frappe.client.get': function (t) { return t && t.doctype === 'Payment Entry' ? { message: pe } : { message: {} }; },
     'vagabond.coc_app.tra_truoc_xem': { message: { la_tra_truoc: 1, payment_entry: pe.name, ncc: pe.party, ten_ncc: pe.party_name, tien: 5508000,
       con_coc: 0, don_mua: ['DMH-2026-00999'], sao_ke: ['ACC-BTN-2026-0999'], can_noi_sao_ke: 0, so_unc: 1,
@@ -61,11 +78,13 @@ function moPhieu(loc) {
 }
 module.exports = [
   { ten: 'v837-tra-truoc-da-ghi-so', cho: '.gwrap', du_lieu: duLieu('Đã duyệt - Đã ghi sổ'), mo: moPhieu('Đã xử lý') },
-  { ten: 'v837-tra-truoc-mo-them-unc', cho: '.gwrap', du_lieu: duLieu('Đã duyệt - Đã ghi sổ'),
-    mo: async function (t) { await moPhieu('Đã xử lý')(t); await t.click('#pvThemUnc summary'); await t.waitForTimeout(300); } },
+  { ten: 'v1187-chon-tk-nhan', cho: '.gwrap', du_lieu: Object.assign(duLieu('Chờ giám đốc duyệt'), { 'vagabond.phieu_tra_truoc_app.ds_tk_nhan': { message: { tk: [
+      { ma: 'BA-1', ten: 'CONG TY TNHH MAU', ngan_hang: 'Ngân hàng Mẫu', so_tk: '0000111122', mac_dinh: 1 },
+      { ma: 'BA-2', ten: 'CONG TY TNHH MAU', ngan_hang: 'Ngân hàng Thử', so_tk: '0000333344', mac_dinh: 0 }] } } }),
+    mo: async function (t) { await moPhieu('Chờ giám đốc duyệt')(t); await t.click('[data-hsv="chontk"]'); await t.waitForTimeout(600); } },
   /* Thu mua Uyên 16/12: người lập phiếu (vai AP Officer, Purchase User, không vai kế toán) thấy khối
      Việc của bạn. Chủ phiếu là người đang đăng nhập của máy giả. */
-  { ten: 'v837-nguoi-lap-them-chung-tu', cho: '.gwrap', du_lieu: Object.assign(duLieu('Đã duyệt - Đã ghi sổ', 'thu.nghiem@vagabond.thu'), {
+  { ten: 'v837-nguoi-lap-them-chung-tu', cho: '.gwrap', du_lieu: Object.assign(duLieu('Đã duyệt - Đã ghi sổ', 'thu.nghiem@vagabond.thu', { quyen: { lap: 1, fin: 0, gd: 0 } }), {
       'vagabond.nhan_su.khoi_dong': { message: { kho: ['Kho Tổng - TV'], nhom: [], vai: ['AP Officer', 'Purchase User', 'Stock User'],
         toi: { full_name: 'Nhân viên Thu mua', bo_phan: 'Thu mua' }, quyen_nen: null } } }),
     mo: async function (t) {
@@ -78,5 +97,6 @@ module.exports = [
       await t.click('[data-n="APP-261210-000999"]');
       await t.waitForSelector('#pvLuuCT', { timeout: 10000 }); await t.waitForTimeout(400);
     } },
-  { ten: 'v837-tra-truoc-cho-gd-duyet', cho: '.gwrap', du_lieu: duLieu('Chờ giám đốc duyệt'), mo: moPhieu('Chờ giám đốc duyệt') }
+  { ten: 'v837-tra-truoc-cho-gd-duyet', cho: '.gwrap', du_lieu: duLieu('Chờ giám đốc duyệt'), mo: moPhieu('Chờ giám đốc duyệt') },
+  { ten: 'v1187-da-duyet-chi', cho: '.gwrap', du_lieu: duLieu('Đã duyệt chi - chờ chuyển tiền'), mo: moPhieu('📄 Tôi lập') }
 ];
