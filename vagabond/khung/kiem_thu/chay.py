@@ -957,6 +957,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_zalo_gd_1192,
 	# v1196 nhắc duyệt đơn nhân sự trong 24 giờ, ghim app không báo đổi máy (anh Việt 29/12/2026).
 	thu_nhac_duyet_1196,
+	# v1198 in cờ bánh xếp A4 (anh Việt 29/12/2026).
+	thu_co_banh_1198,
 )
 
 

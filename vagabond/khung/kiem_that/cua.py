@@ -442,3 +442,5 @@ from vagabond.khung.kiem_that import thu_dat_in_1200  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_kiem_cuoi_ngay_1200  # noqa: F401,E402
 # v1196 nhắc duyệt đơn nhân sự, nhận lại máy sau khi ghim app.
 from vagabond.khung.kiem_that import thu_nhac_duyet_1196  # noqa: F401,E402
+# v1198 in cờ bánh: đọc vận đơn, nhớ màu, chặn người ngoài Bán hàng.
+from vagabond.khung.kiem_that import thu_co_banh_1198  # noqa: F401,E402

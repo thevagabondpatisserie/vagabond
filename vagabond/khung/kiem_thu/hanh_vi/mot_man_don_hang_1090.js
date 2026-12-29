@@ -109,7 +109,8 @@ function thay(o) { return JSON.stringify(Object.assign({ shipper: '', kenh: '', 
 function bang(a) { return a.tl.querySelectorAll('.sh').pop(); }
 async function phanCong(a, ma) { a.sheet = []; await a.bam(a.nut(ma)); a.sheet[0].chon({ value: 'giao@vi-du.test', label: 'x' }); await nghi(); }
 
-(async function () {
+module.exports = { napApp: napApp, don: don, nghi: nghi };
+if (require.main === module) (async function () {
   var a = napApp(['Sales User']);
   await a.mo();
   la('nút trên dòng là đúng một việc kế tiếp', chuNut(a), ['A1:Phân công giao hàng', 'A2:Phân công giao hàng', 'A3:Gọi xe', 'B1:Giao lại', 'C1:Gửi lại mã QR', 'D1:Khách đã lấy', 'D2:Khách đã lấy', 'E1:Link theo dõi', 'F1:', 'S1:Mở đơn']);

@@ -66,6 +66,15 @@ TRUONG_MOI = {
 			"hidden": 1,
 		},
 		{
+			# v1198: màu cờ cắm bánh nhớ riêng từng bánh (JSON), chọn ở màn In cờ (co_banh).
+			"fieldname": "vgb_co_banh_mau",
+			"insert_after": "vgb_moc_don_moi",
+			"label": "Màu cờ theo bánh",
+			"fieldtype": "Long Text",
+			"read_only": 1,
+			"hidden": 1,
+		},
+		{
 			"fieldname": "khoa_so_ngay",
 			"insert_after": "sec_khoa_so",
 			"label": "Khoá sổ trước bao nhiêu ngày",

@@ -227,7 +227,7 @@ function doTrongTrang(thamSo) {
     var chu = nut.nodeValue.replace(/\s+/g, ' ').trim();
     var cha = nut.parentElement;
     if (!chu || !cha || daXet.has(cha) || !hien(cha)) continue;
-    if (cha.closest('script,style')) continue;
+    if (cha.closest('script,style,[data-hinh-in]')) continue; /* data-hinh-in: hình xem trước thứ sẽ in ra giấy */
     if (chiDau && !cha.closest('.vh')) continue;
     daXet.add(cha);
     var cs = getComputedStyle(cha), co = parseFloat(cs.fontSize);

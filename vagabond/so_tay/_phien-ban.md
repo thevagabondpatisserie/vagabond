@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1208
+- In cờ cắm bánh, xếp sẵn trang A4
+- Tạo cờ nhanh không theo đơn, đổi màu cờ
+Mới: Nút In cờ ở màn Đơn hàng: hệ thống đọc lời chúc, vẽ cờ đúng màu theo bánh và xếp sẵn trang A4, chỉ việc in rồi cắt, không cần Figma. | In cờ cắm bánh, xếp sẵn trang A4
+Mới: Nút Tạo cờ nhanh: gõ hoặc dán lời chúc, mỗi dòng một cờ, không cần mở đơn. | Tạo cờ nhanh không theo đơn, đổi màu cờ
+Việc Sales / Quầy: Mở Đơn hàng, lọc ngày cần làm, bấm In cờ, nhìn lại chữ và màu rồi in giấy A4 tỉ lệ 100%. Bánh chưa có màu riêng thì chọn màu một lần, hệ thống nhớ cho lần sau. | In cờ cắm bánh, xếp sẵn trang A4
+
 ## v1207
 - Hạn duyệt đơn 24 giờ và nhắc duyệt
 - Ghim app ra màn hình chính bị báo điện thoại mới
