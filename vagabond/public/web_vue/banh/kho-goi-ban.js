@@ -260,7 +260,7 @@ export function gomSize(ds) {
   return ra;
 }
 
-/* v640: menu đang chạy của điểm (Bán hàng > Biên tập menu) gửi kèm nhom_menu
+/* v640: menu đang chạy của điểm (Đơn hàng và Sales > Biên tập menu) gửi kèm nhom_menu
    [{ma, ten, loai}] theo thứ tự quản lý kéo thả; mỗi đồ uống mang nhom_hien.
    Trả {nhom (chip), ds (món theo thứ tự nhóm rồi thứ tự món)}. THUẦN. */
 export function theoMenu(nhomMenu, banh, nuoc, t) {

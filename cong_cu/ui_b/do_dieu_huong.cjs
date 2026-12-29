@@ -39,8 +39,8 @@ var MAN = [
   { ten: 'Báo cáo', nhom: 'BC', go: 'BCHUB' },
   { ten: 'Đối soát COD', nhom: 'GH', go: 'DSCOD' },
   { ten: 'Đơn còn treo', nhom: 'BH', go: 'DTREO' },
-  { ten: 'Đặt bàn', nhom: 'BH', go: 'DATBAN' },
-  { ten: 'Tính tiền', nhom: 'BH', go: 'POS' }
+  { ten: 'Đặt bàn', nhom: 'TN', go: 'DATBAN' },
+  { ten: 'Tính tiền', nhom: 'TN', go: 'POS' }
 ];
 
 var pw;

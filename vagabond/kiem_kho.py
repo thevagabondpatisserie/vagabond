@@ -966,7 +966,7 @@ def _con_tren_quay_web_tinh():
 			from vagabond import bien_tap_menu
 
 			# v640: thứ tự nhóm và món, món ẩn, tuỳ chọn và topping theo menu đang
-			# chạy của điểm (Bán hàng > Biên tập menu), cùng nguồn cửa gọi món.
+			# chạy của điểm (Đơn hàng và Sales > Biên tập menu), cùng nguồn cửa gọi món.
 			ds_uong = goi_mon_ban.do_uong_cua_diem(d["ma"], ngay)
 			ds_tp = goi_mon_ban.topping_cua_diem(d["ma"])
 			menu_uong = bien_tap_menu.menu_hien_hanh(d["ma"], ds_uong, ds_tp)

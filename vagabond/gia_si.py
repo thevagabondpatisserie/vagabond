@@ -284,7 +284,7 @@ def tin_hd_kq(khach, mon, gia, duyet, ly_do=""):
 	dong = ["GIÁ HỢP ĐỒNG SỈ " + ("ĐÃ DUYỆT" if duyet else "BỊ TRẢ LẠI"), "Khách: %s" % khach, "Món: %s" % mon]
 	if not duyet and ly_do:
 		dong.append("Lý do: %s" % ly_do)
-	dong.append("Xem ở app: Bán hàng > Khách sỉ web > khách đó.")
+	dong.append("Xem ở app: Đơn hàng và Sales > Khách sỉ web > khách đó.")
 	return "\n".join(dong)
 
 
@@ -945,7 +945,7 @@ def nhac_het_han():
 		d = ngay(den)
 		noi_dung = "\n".join(["GIÁ HỢP ĐỒNG SỈ SẮP HẾT HẠN", "Khách: %s" % (ten or kh),
 			"Hết hạn: %s" % d.strftime("%d/%m/%Y")] + (["Hợp đồng: %s" % so_hd] if so_hd else []) +
-			["Món: %s" % ", ".join(mon[:10]), "Sau ngày này quán trả giá bảng được gán. Gia hạn ở app: Bán hàng > Khách sỉ web."])
+			["Món: %s" % ", ".join(mon[:10]), "Sau ngày này quán trả giá bảng được gán. Gia hạn ở app: Đơn hàng và Sales > Khách sỉ web."])
 		_bao_hd_het(noi_dung, "ghd_het:%s:%s:%s" % (kh, so_hd, den), kh)
 
 

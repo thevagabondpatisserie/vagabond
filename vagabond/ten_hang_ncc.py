@@ -394,6 +394,7 @@ def _mon_song(cac_ma):
 	"""Các mã còn dùng và chưa gom về mã chung."""
 	from vagabond.hang_duoc_mua import O_CHUNG
 
+	cac_ma = {m for m in cac_ma or [] if m}  # dòng hoá đơn không có mã món (chi phí, dịch vụ) thì mã là None
 	if not cac_ma:
 		return set()
 	co_chung = frappe.db.has_column("Item", O_CHUNG)
