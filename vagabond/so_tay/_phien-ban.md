@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1168
+## v1169
 - Chọn nhiều, loại trừ và lưu bộ lọc hay dùng
 - Đơn hàng và Chat: lọc theo nhân viên, khách cũ, ngày lên đơn, khách đợi lâu
 Mới: Mọi màn lưu được bộ lọc hay dùng, có dấu X để bỏ riêng từng chip. Bộ lọc từ ba lựa chọn chọn được nhiều mục một lúc hoặc loại trừ. | Chọn nhiều, loại trừ và lưu bộ lọc hay dùng
