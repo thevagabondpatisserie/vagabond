@@ -148,6 +148,15 @@ def _hook():
 	la("đổi tên và người tự ghi", chay(r(hang="Y", chu="Nhãn hiệu: Tay"), r()), "Nhãn hiệu: Tay")
 	la("không đổi gì", chay(r(chu="Nhãn hiệu: Tay"), r(chu="Nhãn hiệu: Tay")), "Nhãn hiệu: Tay")
 	la("tính hỏng", chay(r(hang="Y"), r(), um.Mock(side_effect=RuntimeError("x"))), "")
+	d = _Don([r(chu="")])
+	d["docstatus"] = 1
+	with um.patch.object(dd, "tinh", lambda ds: ["Nhãn hiệu: SAI"]):
+		dd.dien_don_mua(d)
+	la("đơn đã xác nhận thì hook không đụng", d["items"][0]["vgb_dac_diem"], "")
+	from vagabond import hooks
+	mon = hooks.doc_events["Purchase Order"]["validate"]
+	dung("chạy sau khi điền tên hàng, trước khi ghi mô tả", mon.index("vagabond.ten_hang_ncc.dien_don_mua")
+		< mon.index("vagabond.dac_diem_hang.dien_don_mua") < mon.index("vagabond.ten_hang_ncc.ghi_mo_ta"))
 
 
 @ca("v1183 ghi nhớ vào ánh xạ: đúng nhà cung cấp, đúng tên, KHÔNG đổi mốc sửa để ánh xạ nối nhầm không thắng lại hoá đơn")
@@ -164,6 +173,28 @@ def _nho():
 
 class _A(dict):
 	__getattr__ = dict.get
+
+
+@ca("v1183 CỔNG CHẶN: nhà cung cấp chưa khai mã số thuế không lấy nhầm phần ghi của bên khác; người không phải Thu mua không ghi được")
+def _cong_chan():
+	from vagabond import hang_duoc_mua, quyen_phan_he
+
+	class _Cam(Exception):
+		pass
+
+	d = {"ma": "M", "ten_mon": "Kem", "ncc": "A", "hang": "Kem X", "dvt": "Hộp", "he_so": 1000, "dvt_kho": "ML"}
+	ax = [_A(name="1", mst="", ten="kem x", chu="Nhãn hiệu: Của bên khác", ma="M")]
+	with um.patch.object(dd, "_anh_xa", lambda *a, **k: ax), um.patch.object(dd, "_xuat_xu", lambda m: ({}, {})), \
+			um.patch.object(dd, "bao_bi_cua", lambda m: {}), um.patch.object(hang_duoc_mua, "doc", lambda m: {}), \
+			um.patch.object(dd.frappe, "get_all", lambda *a, **k: [_A(name="A", tax_id="")], create=True):
+		dung("không lấy của bên khác", "bên khác" not in dd.tinh([d])[0])
+	with um.patch.object(quyen_phan_he, "chan_neu_khong_thu_mua", um.Mock(side_effect=_Cam())), \
+			um.patch.object(dd, "nho", um.Mock(side_effect=AssertionError("đã ghi"))):
+		try:
+			dd.luu("M", "A", "Kem X", "{}")
+			dung("phải bị chặn", False)
+		except _Cam:
+			pass
 
 
 @ca("v1183 màn (node): dòng Nhãn hiệu, hộp sửa ba ô, chỉ gửi khi có sửa")
