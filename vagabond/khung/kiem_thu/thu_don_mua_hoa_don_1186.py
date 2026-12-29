@@ -1,0 +1,84 @@
+"""v1186: đơn mua nhận ra hoá đơn đã nối qua phiếu nhập (Thu mua báo 29/12/2026). Dữ liệu giả."""
+
+import subprocess
+from unittest.mock import patch
+
+import frappe
+
+from vagabond import don_mua_hoa_don as dh, lo_chi_tra_truoc as tt, mua_hang
+from vagabond.khung.kiem_thu.nen import HOM_NAY, ca, don_mua, dung, la
+
+
+def _d(dong, ton, tien, don="A"):
+	return {"don": don, "dong": dong, "ton": ton, "tien": tien}
+
+
+def _h(dong, ton, don="A"):
+	return {"don": don, "dong": dong, "ton": ton}
+
+
+@ca("v1186 phần trăm hoá đơn: theo số lượng từng dòng; nhiều hoá đơn cộng lại; dòng thừa không bù dòng thiếu; trả hàng trừ ra")
+def _tinh():
+	don = [_d("1", 10, 1000), _d("2", 4, 3000)]
+	pt = lambda *hd: dh.tinh(don, hd)["A"]
+	la("chưa có", pt(), 0.0)
+	la("đủ cả hai", pt(_h("1", 10), _h("2", 4)), 100.0)
+	la("chỉ dòng 1, cân theo tiền", pt(_h("1", 10)), 25.0)
+	la("hai tờ cộng lại", pt(_h("1", 6), _h("1", 4), _h("2", 4)), 100.0)
+	la("dòng 1 thừa không bù dòng 2", pt(_h("1", 100)), 25.0)
+	la("trả hàng trừ ra", pt(_h("1", 10), _h("2", 4), _h("2", -4)), 25.0)
+	la("trả nhiều hơn không xuống âm", pt(_h("1", -5)), 0.0)
+	la("đơn toàn hàng tặng vẫn tính được", dh.tinh([_d("1", 2, 0), _d("2", 2, 0)], [_h("1", 2)])["A"], 50.0)
+	la("dòng 0 đ trong đơn có tiền không kéo xuống", dh.tinh([_d("1", 2, 500), _d("2", 1, 0)], [_h("1", 2)])["A"], 100.0)
+	la("đơn khác không lẫn", dh.tinh(don + [_d("1", 1, 9, "B")], [_h("1", 1, "B")]), {"A": 0.0, "B": 100.0})
+	la("đơn không có số lượng", dh.tinh([_d("1", 0, 0)], [_h("1", 3)]), {"A": 0.0})
+	la("lấy số lớn hơn", [dh.phan_tram(0, {"phan_tram": 100.0}), dh.phan_tram(40, {"phan_tram": 0}), dh.phan_tram(None, None)], [100.0, 40.0, 0.0])
+
+
+@ca("v1186 xếp nhóm: nhận đủ, hoá đơn nối qua phiếu nhập thì là Xong; chưa nhận đủ thì vẫn chờ hàng")
+def _nhom():
+	d = don_mua(1, per_received=100, per_billed=0)
+	bc = lambda pt: {"hom_nay": HOM_NAY, "hoa_don": {d["name"]: {"phan_tram": pt}}}
+	la("đủ", mua_hang._xep_po(d, bc(100.0)), "xong")
+	la("mới một phần", mua_hang._xep_po(d, bc(60.0)), "cho_hoa_don")
+	la("đơn khác có hoá đơn không lây sang", mua_hang._xep_po(d, {"hom_nay": HOM_NAY, "hoa_don": {"DMH-KHAC": {"phan_tram": 100}}}), "cho_hoa_don")
+	la("chưa nhận đủ", mua_hang._xep_po(dict(d, per_received=50), bc(100.0)), "nhan_mot_phan")
+
+
+@ca("v1186 đọc theo đơn: tờ nháp để riêng, không tính phần trăm; một dòng hoá đơn không đếm hai lần; đơn lạ bỏ qua")
+def _doc():
+	o = lambda ten, hd, ds, don, dong, ton: frappe._dict(name=ten, hoa_don=hd, docstatus=ds, is_return=0, ton=ton, don=don, dong=dong)
+	thang = [o("a", "HD-1", 1, "A", "1", 5)]
+	qua = [o("a", "HD-1", 1, "A", "1", 5), o("b", "HD-2", 1, "A", "1", 5), o("c", "HD-3", 0, "B", "9", 7), o("d", "HD-9", 1, "LA", "1", 1)]
+	dong = [frappe._dict(name="1", parent="A", stock_qty=20, amount=100)]
+	hoi = []
+
+	def sql(cau, *a, **k):
+		hoi.append(cau)
+		return list(thang if "pii.purchase_order in" in cau else qua)
+	with patch.object(frappe.db, "sql", sql), patch.object(frappe.db, "has_column", lambda *a: True, create=True), \
+			patch.object(frappe, "get_all", lambda *a, **k: dong):
+		la("kết quả", dh.doc(["A", "B", "A", None]), {
+			"A": {"phan_tram": 50.0, "hoa_don": ["HD-1", "HD-2"], "hoa_don_nhap": []},
+			"B": {"phan_tram": 0.0, "hoa_don": [], "hoa_don_nhap": ["HD-3"]}})
+		la("hai câu hỏi hoá đơn cho cả tập", len(hoi), 2)
+		dung("bỏ tờ đã bỏ và tờ đã huỷ", all("vgb_huy, 0) = 0" in c and "pi.docstatus < 2" in c for c in hoi))
+	la("không có đơn thì không hỏi", dh.doc([]), {})
+
+
+@ca("v1186 trả trước: đơn đã có hoá đơn qua phiếu nhập thì lô chi nhắc kiểm trả hai lần, không chặn")
+def _tra_truoc():
+	po = frappe._dict(name="A", docstatus=1, status="To Bill", grand_total=1000, rounded_total=0, advance_paid=0, per_billed=0, currency="VND", vgb_huy=0)
+	with patch.object(frappe, "get_all", lambda *a, **k: [po]), patch.object(tt, "_phieu_khac", lambda *a: []), \
+			patch.object(dh, "doc", lambda ds: {"A": {"phan_tram": 100.0}}):
+		ds = tt._don(["A"], "PE-1")
+	la("phần trăm thật", ds[0]["da_lap_hd"], 100.0)
+	ly, _nhac = tt.kiem_don_mua(ds, 500)
+	la("chỉ nhắc", [m for m, _c in ly], [tt.lc.XEM])
+	dung("có câu trả hai lần", "tránh trả hai lần" in ly[0][1])
+
+
+@ca("v1186 màn đơn mua: có hoá đơn, chờ Kế toán ghi sổ, chưa có gì đều nói rõ")
+def _man():
+	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/don_mua_hoa_don_1186.cjs"], capture_output=True, text=True)
+	dung("ca node: " + (r.stderr or r.stdout)[-900:], r.returncode == 0)

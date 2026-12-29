@@ -416,3 +416,5 @@ from vagabond.khung.kiem_that import thu_goi_y_giao_1162  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_loc_nhieu_1168  # noqa: F401,E402
 # v1172 nhập, xuất, điều chuyển kho: yêu cầu giao một phần, giao bù, gửi hai lần, hàng đã kiểm kê.
 from vagabond.khung.kiem_that import thu_kho_nen_1172  # noqa: F401,E402
+# v1186 đơn mua nhận ra hoá đơn nối qua phiếu nhập.
+from vagabond.khung.kiem_that import thu_don_mua_hoa_don_1186  # noqa: F401,E402

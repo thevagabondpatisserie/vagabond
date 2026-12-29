@@ -32775,7 +32775,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1180';
+var APPVER = '1186';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -39042,7 +39042,9 @@ async function scrDonMuaXem() {
   html += bgmHoSo(d);
   html += '<div class="sec">Đã nối với</div><div class="card" style="padding:12px 14px;font-size:13.5px;line-height:1.8">' +
     '<div>Phiếu nhập kho: ' + (d.phieu_nhap.length ? '<b>' + d.phieu_nhap.map(h).join(', ') + '</b>' : '<span style="color:#b45309">chưa có phiếu nào</span>') + '</div>' +
-    '<div>Hoá đơn mua: ' + (d.hoa_don.length ? '<b>' + d.hoa_don.map(h).join(', ') + '</b>' : '<span style="color:#b45309">chưa có hoá đơn nào</span>') + '</div>' +
+    '<div>Hoá đơn mua: ' + (d.hoa_don.length ? '<b>' + d.hoa_don.map(h).join(', ') + '</b>' : '<span style="color:#b45309">' + ((d.hoa_don_nhap || []).length ? 'chưa ghi sổ' : 'chưa có hoá đơn nào') + '</span>') + '</div>' +
+    /* v1186: hoá đơn đã nối mà Kế toán chưa ghi sổ thì nói rõ, để Thu mua khỏi đi tìm. */
+    ((d.hoa_don_nhap || []).length ? '<div>Hoá đơn chờ Kế toán ghi sổ: <b>' + d.hoa_don_nhap.map(h).join(', ') + '</b></div>' : '') +
     '</div>';
 
   var bx = frame('Đơn mua hàng', html, d.docstatus === 0 && !d.giao_du ? { footer: '<button type="button" class="btn" id="bgmXn" style="margin:0">Xác nhận đơn mua</button>' } : undefined);

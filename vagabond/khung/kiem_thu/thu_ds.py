@@ -13,6 +13,7 @@ from vagabond import ke_toan, mua_hang
 from vagabond.khung import ds as khung_ds
 from vagabond.khung.kiem_thu import nen
 from vagabond.khung.kiem_thu.nen import ca, don_mua, dung, hoa_don_mua, la
+from unittest.mock import patch
 
 
 def _dat_po(ds):
@@ -24,9 +25,11 @@ def _dat_hdm(ds):
 
 
 def _so_po(nhan, **tham):
-	cu = mua_hang.ds_po(so_ngay=tham.get("so_ngay", 60),
-		tu_khoa=tham.get("tu_khoa", ""), nhom=tham.get("chip"))
-	moi = khung_ds.dung(mua_hang.BANG_PO, dict(tham))
+	# v1186: cứ hai đơn thì một đơn có hoá đơn nối qua phiếu nhập, hai đường phải xếp nhóm như nhau.
+	with patch.object(mua_hang._dmhd, "doc", lambda ds: {t: {"phan_tram": 100.0} for t in sorted(ds)[::2]}):
+		cu = mua_hang.ds_po(so_ngay=tham.get("so_ngay", 60),
+			tu_khoa=tham.get("tu_khoa", ""), nhom=tham.get("chip"))
+		moi = khung_ds.dung(mua_hang.BANG_PO, dict(tham))
 	la(nhan + " - số dòng hiện", len(moi["dong"]), len(cu["don"]))
 	la(nhan + " - tổng dòng", moi["tong_dong"], cu["tong_dong"])
 	la(nhan + " - số dòng bị giấu", moi["bi_cat"], cu["bi_cat"])

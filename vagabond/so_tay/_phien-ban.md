@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1186
+- Xem đơn mua hàng, hàng về tới đâu
+Sửa: Đơn mua nhận ra hoá đơn đã nối qua phiếu nhập kho, không còn báo chưa có hoá đơn; hoá đơn chờ Kế toán ghi sổ được ghi riêng. | Xem đơn mua hàng, hàng về tới đâu
+
 ## v1180
 - Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi
 - Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả

@@ -929,6 +929,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_doi_nguoi_1150,
 	# v1154 hồ sơ nhà cung cấp chọn tài khoản chi, ví dụ thấu chi (anh Việt 28/12/2026).
 	thu_tk_chi_1154,
+	# v1186 đơn mua nhận ra hoá đơn nối qua phiếu nhập (Thu mua báo 29/12/2026).
+	thu_don_mua_hoa_don_1186,
 )
 
 
