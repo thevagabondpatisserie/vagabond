@@ -1392,11 +1392,14 @@ def _loc_doc_quy(loc, pham_vi):
 		return loc
 	loc = dict(loc)
 	diem = loc.get("diem_ban")
-	if diem and diem not in pham_vi["diem_ban"][1]:
+	# Bộ lọc điểm là một mã, hoặc ["in"/"not in", [mã]] khi chọn nhiều hay loại trừ (bo_loc_thuan.dieu_kien).
+	tru, chon = (diem[0] == "not in", list(diem[1])) if isinstance(diem, (list, tuple)) else (False, [diem] if diem else [])
+	duoc = pham_vi["diem_ban"][1]
+	if not tru and any(d not in duoc for d in chon):
 		frappe.throw("Điểm bán không thuộc biên nhận đang xem.", frappe.PermissionError)
-	for key, value in pham_vi.items():
-		if key != "diem_ban" or not diem:
-			loc[key] = value
+	loc.update(pham_vi)
+	if chon:
+		loc["diem_ban"] = ["in", [d for d in duoc if (d in chon) != tru] or [""]]
 	return loc
 
 
