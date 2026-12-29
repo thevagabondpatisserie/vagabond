@@ -403,7 +403,7 @@ def _hinh_gui():
 
 		def api(cach, duong, params=None, than_=None, tep=None, **kw):
 			t = kw.get("than", than_)
-			if duong == "/upload/image" and not nhan_hinh:
+			if tep and tep[0] == "hinh-dau-tin.jpg" and not nhan_hinh:
 				return {"error": -1, "message": "ảnh lỗi"}
 			if duong == "/template/create":
 				than.append(t)
