@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1204
+- Madeleine: tiếng chuông khi khách nhắn
+Mới: Khách nhắn tới thì máy đang mở app kêu tiếng chuông, chọn được ba kiểu hoặc tắt trên từng máy. | Madeleine: tiếng chuông khi khách nhắn
+
 ## v1203
 - Bán tại quầy: điện thoại báo khi khách chuyển khoản
 - Khách chuyển khoản ngay tại bàn, bill tự chốt
