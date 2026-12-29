@@ -49,6 +49,13 @@ function duyet(m) { return m.goi.filter(function (x) { return x[0] === 'zalo_gd_
     bam(m, '[data-hzhduyet]'); bam(m, '[data-hzhduyet]'); await cho();
     bang('gọi', duyet(m), [[{ ma: 'H1', k: 'k1', chu: 'Chữ sửa', hen: '2026-12-30 09:15' }]]); bang('đóng', q(m, '.shb').length, 0);
   });
+  await ca('Codex #1243: tin Đã duyệt sửa rồi đóng không lưu thì mở lại vẫn là bản máy chủ giữ; tin Chờ duyệt sửa dở thì danh sách hiện đúng chữ sẽ gửi', async function () {
+    var m = dungMoi({ 'zalo_gd.cho_man': mh([hen(1, { tt: 'Đã duyệt' }), hen(2)]), 'zalo_gd_hen.khung': { du: 1, ds: [{ k: 'z', ten: 'Người Z', nhom: 0 }] } }); await m.g.hzlTai(); m.g.hzhMo('H1');
+    var go = function (c) { var o = m.tai.getElementById('hzhChu'), g = m.tai.getElementById('hzhHen'); o.value = c; o.oninput(); g.value = '2026-12-30T10:00'; g.oninput(); };
+    go('Chưa lưu'); m.g.chonK = 'z'; bam(m, '[data-hzhai]'); await cho(); bam(m, '.x');
+    var x = m.g.hngdZl.hen[0]; bang('giữ nguyên', [x.chu, x.hen, x.k, x.ten], ['Chữ 1', '2026-12-30 08:00', 'k1', 'Người 1']);
+    m.g.hzhMo('H2'); go('Sửa dở'); bam(m, '.x'); dung('danh sách hiện chữ mới', chu(m.khoi).indexOf('Sửa dở') >= 0 && chu(m.khoi).indexOf('Chữ 2') < 0);
+  });
   await ca('Duyệt cả: chỉ tin đã đủ người nhận và không có lỗi; hộp hỏi ghi tên từng người', async function () {
     var m = dungMoi({ 'zalo_gd.cho_man': mh([hen(1), hen(2), hen(3, { loi: 'Quá giờ' }), hen(4, { tt: 'Đã duyệt' }), hen(5, { tt: 'Chưa rõ' })]), 'zalo_gd_hen.duyet': mh([]) });
     await m.g.hzlTai(); m.g.hzhDuyetCa(); m.g.hzhDuyetCa(); await cho();

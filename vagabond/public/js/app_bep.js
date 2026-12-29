@@ -82799,6 +82799,8 @@ async function hzhChonNguoi(x) {
 function hzhMo(ma) {
   var x = hzhDs().filter(function (y) { return y.ma === ma; })[0];
   if (!x) return;
+  /* Tin đã duyệt thì máy chủ đang giữ bản cũ: sửa trên bản sao, đóng mà không Lưu là bỏ (Codex #1243). */
+  if (x.tt === 'Đã duyệt') x = Object.assign({}, x);
   var sua = x.tt === 'Chờ duyệt' || x.tt === 'Đã duyệt', nhan = 'display:block;font-size:14px;font-weight:700;color:#344054;margin-bottom:6px', o = 'width:100%;box-sizing:border-box;font-size:16px;border:1px solid #d0d5dd;border-radius:12px;';
   var than = (x.loi ? '<div style="font-size:14px;color:#b42318">' + h(x.loi) + '</div>' : '') + (x.tt === 'Đang gửi' ? '<div style="font-size:14px;color:#344054">Tin đang gửi. Tải lại màn sau một phút.</div>' : '') +
     '<div><div style="' + nhan + '">Người nhận</div>' + (sua ? '<button type="button" class="btn gh" id="hzhAi" data-hzhai="1" style="width:100%!important;text-align:left">' + h(x.ten || 'Chọn khung chat của ' + x.nguoi) + '</button>' : '<div style="font-size:15px">' + h(x.ten || x.nguoi) + '</div>') + '</div>' +
@@ -82818,8 +82820,8 @@ function hzhMo(ma) {
     if (m) { hngdZl = m; hzlVe(); s.dong(); toast(bo ? 'Đã bỏ tin này' : 'Đã duyệt, tới giờ máy chủ tự gửi'); }
   });
   var c = document.getElementById('hzhChu'), g = document.getElementById('hzhHen');
-  if (c) c.oninput = function () { x.chu = c.value; };
-  if (g) g.oninput = g.onchange = function () { x.hen = String(g.value || '').replace('T', ' '); };
+  if (c) c.oninput = function () { x.chu = c.value; hzlVe(); };
+  if (g) g.oninput = g.onchange = function () { x.hen = String(g.value || '').replace('T', ' '); hzlVe(); };
 }
 
 /* ==================== v964 Mẫu tin Zalo ====================
