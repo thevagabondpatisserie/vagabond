@@ -153,6 +153,47 @@ def _():
 		la("đã xem rồi thì thay được, bản cũ không quay lại", (kq["ok"], _cua(hs)["R2"].tra_loi), (1, "Câu khác"))
 
 
+@ca("1124 đánh giá Google v1171: bật 4, 5 sao thì chỉ đánh giá khen mới tự lên Google, tắt thì không câu nào tự gửi")
+def _():
+	hs, goi = _hs(), []
+	ds = [_rv(hs, 1), _rv(hs, 2, starRating="ONE"), _rv(hs, 3), _rv(hs, 4, createTime="2020-01-01T00:00:00Z")]
+	so_put = lambda: len([g for g in goi if g[0] == "PUT"])
+	with patch.object(frappe.db, "commit", _khong), patch.object(D, "_goi", _google(ds, goi)), patch.object(D, "_tok", lambda: "T"):
+		D._doc_ho_so("T", hs, True)
+		c = _cua(hs)
+		chi = [x.name for x in c.values()]
+		for ma in ("R1", "R2", "R4"):
+			frappe.db.set_value(D.DT, c[ma].name, {"nhap": "Trân trọng cảm ơn Quý khách.", "nhap_boi": "AI"})
+		frappe.db.set_value(D.DT, c["R3"].name, {"nhap": "Đang gõ dở", "nhap_boi": "Nhân Viên Giả"})
+		muc = {}
+		dung("ô lưu mức có trên Cài đặt", frappe.get_meta(D.CAI_DAT).has_field(D.O_TU_GUI))
+		with patch.object(D, "_doc_tu_gui", lambda: muc), patch.object(frappe.db, "rollback", _khong):
+			la("đang tắt", (D._tu_gui(chi), so_put()), (0, 0))
+			muc.update(T.doi_muc({}, T.KHEN, add_to_date(now_datetime(), days=-30), "Giám Đốc Giả"))
+			la("chỉ một câu tự lên", (D._tu_gui(chi), so_put()), (1, 1))
+			la("lượt sau không gửi lại", (D._tu_gui(chi), so_put()), (0, 1))
+		c = _cua(hs)
+		la("đúng câu khen mới", [c[m].trang_thai for m in ("R1", "R2", "R3", "R4")], [T.XONG, T.CHUA, T.CHUA, T.CHUA])
+		la("ghi rõ hệ thống gửi", frappe.db.get_value(D.DT, c["R1"].name, ["nhap_boi", "nguoi_gui"]), (T.MAY_GUI, ""))
+
+
+@ca("1124 đánh giá Google v1171: đánh giá xấu vào Việc cần làm rồi tự hết khi trả lời xong; lời khen chỉ lấy câu 5 sao còn trên Google")
+def _():
+	hs = _hs()
+	khen = "Bánh ngon, không quá ngọt, nhân viên thân thiện và nhiệt tình."
+	ds = [_rv(hs, 1, starRating="ONE", comment="Bánh khô"), _rv(hs, 2, comment=khen), _rv(hs, 3, starRating="TWO", createTime="2020-01-01T00:00:00Z", updateTime="2020-01-01T00:00:00Z")]
+	with patch.object(frappe.db, "commit", _khong), patch.object(D, "_goi", _google(ds, [])), patch.object(D, "_doc_tu_gui", lambda: {}), \
+			patch.object(D, "_doc_tt", lambda: {"moc": str(now_datetime())[:19]}):
+		D._doc_ho_so("T", hs, True)
+		c = _cua(hs)
+		chi = [x.name for x in c.values()]
+		la("một việc", [(x["ma"], x["tt"]) for x in D.viec(chi)], [(c["R1"].name, "cho_tra_loi")])
+		la("lời khen", D.loi_khen(chi=chi)["cau"], khen)
+		frappe.db.set_value(D.DT, c["R1"].name, "trang_thai", T.XONG)
+		frappe.db.set_value(D.DT, c["R2"].name, "trang_thai", T.GO)
+		la("trả lời xong, khách gỡ", (D.viec(chi), D.loi_khen(chi=chi)), ([], None))
+
+
 @ca("1124 đánh giá Google: đếm theo chip khớp danh sách, tìm có dấu phần trăm, sửa tay trên Desk bị chặn, vai lạ không xem được")
 def _():
 	hs = _hs()

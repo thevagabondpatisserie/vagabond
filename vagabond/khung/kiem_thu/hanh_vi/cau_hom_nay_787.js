@@ -182,6 +182,22 @@ function viTri(m, chon) { var s = m.khung.innerHTML || ''; return s.indexOf(chon
     dung('thẻ câu ngay sau nút chấm', viTri(m, 'data-cccham') < viTri(m, 'data-ccthecau') && viTri(m, 'data-ccthecau') < viTri(m, 'data-ccdk'));
   });
 
+  await ca('v1171 Khách gửi lời khen: ngay dưới Pháp ngữ, năm sao vẽ tay khác nhau, chữ khách không thành thẻ HTML; không có câu thì không có thẻ', async function () {
+    var m = moMan(kqVao({ loi_khen: { cau: 'Bánh ngon <b>lắm</b>', cua_hang: '9 Phố Mẫu', thang: '12/2026' } }), [0]);
+    await m.g.scrCc(); await tick();
+    var the = q(m, '[data-cckhen]');
+    dung('có thẻ', the && chu(the).indexOf('KHÁCH GỬI LỜI KHEN') >= 0 && chu(the).indexOf('Khách đánh giá trên Google, 9 Phố Mẫu, tháng 12/2026') >= 0);
+    dung('chữ khách không thành thẻ', m.g.ccTheKhen({ loi_khen: { cau: 'Bánh ngon <b>lắm</b>' } }).indexOf('Bánh ngon &lt;b&gt;lắm&lt;/b&gt;') >= 0);
+    dung('ngay sau Pháp ngữ', viTri(m, 'data-ccthecau') < viTri(m, 'data-cckhen') && viTri(m, 'data-cckhen') < viTri(m, 'data-ccdk'));
+    var sao = {}; [0, 1, 2, 3, 4].forEach(function (i) { sao[m.g.ccSaoTay(i)] = 1; });
+    dung('năm ngôi khác nhau, vẽ lại vẫn thế', Object.keys(sao).length === 5 && m.g.ccSaoTay(2) === m.g.ccSaoTay(2) && !/NaN/.test(Object.keys(sao).join('')));
+    var ra = moMan(kqVao({ nut: { viec: 'ra', chu: 'Ra ca' }, loi_khen: { cau: 'Bánh ngon' } }));
+    await ra.g.scrCc(); await tick();
+    dung('lúc Ra ca cũng có', !!q(ra, '[data-cckhen]'));
+    var kh = moMan(kqVao({ loi_khen: null })); await kh.g.scrCc(); await tick();
+    dung('không có câu', !q(kh, '[data-cckhen]') && !!q(kh, '[data-ccthecau]'));
+  });
+
   await ca('nút Ra ca: thẻ việc của ca đứng trước thẻ câu, không có dòng Thở 3 nhịp', async function () {
     var m = moMan(kqVao({ nut: { viec: 'ra', chu: 'Ra ca' }, viec: { chan_bat: 1, xong: 1, tong: 2, ds: [{ ma: 'V1', ten: 'Lau tủ bánh', xong: 0, bat_buoc: 1 }] } }));
     await m.g.scrCc(); await tick();

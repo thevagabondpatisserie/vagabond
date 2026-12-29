@@ -2203,7 +2203,7 @@ async function mzXoa() {
 
 /* ===== v1127 Đánh giá Google (danh_gia_google.py).
    Anh Việt 27/12/2026: đưa đánh giá Google về ERP và trả lời tại đây, phần chính ở phân hệ Khách hàng, bên Chat
-   chỉ có nút mở sang. Máy đọc 15 phút một lần, AI soạn sẵn; KHÔNG tự gửi, người bấm Gửi từng câu. Số đếm, điểm
+   chỉ có nút mở sang. Máy đọc 15 phút một lần, AI soạn sẵn; người bấm Gửi từng câu, trừ khi giám đốc bật tự trả lời (28/12/2026). Số đếm, điểm
    trung bình, trạng thái đều do máy chủ trả (điểm trung bình là số của Google). ===== */
 var DGG_P = 'vagabond.danh_gia_google.';
 var DGG = { tt: 'Chưa trả lời', sao: '', ch: '', khoang: '90_ngay', tim: '' }, dggKq = null, dggLuot = 0;
@@ -2265,7 +2265,7 @@ function dggDongHtml(r, i) {
     '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--ui-text-2,#475467)">' + dggSao(r.sao) + '<span>' + h(r.ten_dia_diem + ' · ' + dggLuc(r.sua_luc)) + '</span></div>' +
     '<div style="font-size:14px;line-height:1.5;color:' + (r.noi_dung ? 'var(--ui-ink,#101828)' : '#475467') + ';display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere">' + h(dggTomTat(r)) + '</div>' +
     (r.khach_sua ? '<div style="font-size:13px;font-weight:700;color:#93370d">Khách sửa đánh giá sau khi đã trả lời</div>' : '') +
-    (r.nhap && r.trang_thai === 'Chưa trả lời' ? '<div style="font-size:13px;color:#175cd3">' + h(r.nhap_boi === 'AI' || r.nhap_boi === 'Câu mẫu' ? 'Đã soạn sẵn câu trả lời, chờ bạn đọc và gửi' : 'Đang soạn dở: ' + (r.nhap_boi || '')) + '</div>' : '') + '</div>';
+    (r.nhap && r.trang_thai === 'Chưa trả lời' ? '<div style="font-size:13px;color:#175cd3">' + h(/^(AI|Câu mẫu)(,|$)/.test(r.nhap_boi || '') ? 'Đã soạn sẵn câu trả lời, chờ bạn đọc và gửi' : 'Đang soạn dở: ' + (r.nhap_boi || '')) + '</div>' : '') + '</div>';
 }
 function dggDsHtml() {
   var kq = dggKq || {}, ds = kq.dong || [];
@@ -2291,6 +2291,26 @@ function dggHoSoHtml(kq) {
     return '<div style="display:flex;align-items:center;gap:8px;font-size:14px"><span style="flex:1;min-width:0;color:var(--ui-text-2,#475467)">' + h(x.ten) + '</span><b style="font-size:16px;color:var(--ui-ink,#101828)">' + (x.tb == null ? '-' : h(String(Math.round(x.tb * 10) / 10).replace('.', ','))) + '</b>' + dggMotSao(1) + '<span style="color:var(--ui-text-2,#475467)">' + money(x.tong) + ' đánh giá</span></div>';
   }).join('');
 }
+var DGG_MUC = [['tat', 'Tắt'], ['khen', '4, 5 sao'], ['moi', 'Mọi số sao']];
+/* Khung Tự trả lời: ai cũng thấy đang ở mức nào, giám đốc và quản trị đổi được. */
+function dggTuGuiHtml(kq) {
+  var t = kq.tu_gui || {}, muc = t.muc || 'tat';
+  if (!kq.noi) return '';
+  var chu = muc === 'tat' ? 'AI soạn sẵn, người đọc rồi bấm gửi.' : muc === 'khen' ? 'Đánh giá mới 4, 5 sao: AI trả lời thẳng trên Google. Từ 1 tới 3 sao: AI soạn sẵn, người đọc rồi gửi.' : 'Mọi đánh giá mới: AI trả lời thẳng trên Google, không ai đọc trước.';
+  return '<div class="card" style="padding:14px 16px"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1;min-width:0;font-size:15px;color:var(--ui-ink,#101828)">Tự trả lời đánh giá mới</b>' + ccChip(muc === 'tat' ? 'Đang tắt' : 'Đang bật', muc === 'tat' ? 'x' : 'g') + '</div>' +
+    '<div style="font-size:14px;line-height:1.5;color:var(--ui-text-2,#475467);margin-top:4px">' + chu + (muc !== 'tat' && t.boi ? ' ' + h('Người bật: ' + t.boi + ', ' + dggLuc(t.luc) + '.') : '') + '</div>' +
+    (t.doi ? '<div style="margin-top:10px">' + ccHang(DGG_MUC.map(function (x) { return ccNutChip('data-dggmuc="' + x[0] + '"', x[1], null, muc === x[0], '#0d9488'); }).join('')) + '</div>' : '') + '</div>';
+}
+async function dggDatMuc(k, muc) {
+  if (muc === ((dggKq.tu_gui || {}).muc || 'tat')) return;
+  if (muc !== 'tat' && !(await hoiCo('Bật tự trả lời?', (muc === 'khen' ? 'Đánh giá mới 4, 5 sao' : 'Mọi đánh giá mới, kể cả khách chê,') + ' sẽ được AI trả lời công khai trên Google, không ai đọc lại trước. Đánh giá viết trước lúc bật thì không tự trả lời. Tắt lại lúc nào cũng được.', 'Bật tự trả lời'))) return;
+  try {
+    var r = await api(DGG_P + 'dat_tu_gui', { muc: muc });
+    toast(muc === 'tat' ? 'Đã tắt tự trả lời.' : 'Đã bật tự trả lời.', 3000);
+    dggKq.tu_gui = Object.assign({}, dggKq.tu_gui, r);
+    if (k.isConnected) k.querySelector('#dggMuc').innerHTML = dggTuGuiHtml(dggKq);
+  } catch (e) { toast(errMsg(e), 5000); }
+}
 /* Hàng chip lọc kèm số đếm, tách riêng để lúc gõ tìm thay được mà không đụng ô đang gõ. */
 function dggLocHtml() {
   var kq = dggKq || {}, so = function (ds, t) { var x = (ds || []).filter(function (y) { return y.t === t; })[0]; return x ? x.so : 0; };
@@ -2309,7 +2329,7 @@ function dggLocHtml() {
 }
 function dggVe() {
   var kq = dggKq || {}, hs = dggHoSoHtml(kq);
-  var k = frame('Đánh giá Google', dggBaoHtml(kq) + '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' + hs +
+  var k = frame('Đánh giá Google', dggBaoHtml(kq) + '<div id="dggMuc">' + dggTuGuiHtml(kq) + '</div><div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' + hs +
     '<input class="nt" id="dggTim" type="search" aria-label="Tìm đánh giá" placeholder="Tìm tên khách, nội dung" value="' + h(DGG.tim) + '" style="height:46px;text-align:left;font-size:15px;font-weight:400;padding:0 14px">' +
     '<div id="dggLoc">' + dggLocHtml() + '</div></div>' +
     '<div id="dggDs">' + dggDsHtml() + '</div>' +
@@ -2323,6 +2343,7 @@ function dggVe() {
     if ((t = e.target.closest('[data-dggsao]'))) { DGG.sao = t.getAttribute('data-dggsao'); return scrDanhGiaGoogle(); }
     if ((t = e.target.closest('[data-dggch]'))) { DGG.ch = t.getAttribute('data-dggch'); return scrDanhGiaGoogle(); }
     if ((t = e.target.closest('[data-dggkg]'))) { DGG.khoang = t.getAttribute('data-dggkg'); return scrDanhGiaGoogle(); }
+    if ((t = e.target.closest('[data-dggmuc]'))) return dggDatMuc(k, t.getAttribute('data-dggmuc'));
     if ((t = e.target.closest('[data-dggnoi]'))) return dggNoi(t);
     if ((t = e.target.closest('[data-dgglai]'))) {
       t.disabled = true; t.textContent = 'Đang đọc...';
@@ -2378,7 +2399,7 @@ function dggThanHtml(r) {
     }).join('') + '</div>' : '') +
     (r.khach_sua ? '<div style="font-size:14px;font-weight:700;color:#93370d;margin-top:10px">Khách sửa đánh giá sau khi đã trả lời. Đọc lại rồi sửa câu trả lời nếu cần.</div>' : '') +
     (r.link ? '<a href="' + h(r.link) + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:700;color:#175cd3">Mở trên Google</a>' : '') + '</div>' +
-    (r.tra_loi ? '<div class="card" style="padding:14px 16px"><div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#475467);margin-bottom:4px">' + h('Câu đang có trên Google' + (r.tra_loi_luc ? ', ' + dggLuc(r.tra_loi_luc) : '') + (r.nguoi_gui ? ', gửi từ app: ' + r.nguoi_gui : '')) + '</div>' + chu(r.tra_loi) +
+    (r.tra_loi ? '<div class="card" style="padding:14px 16px"><div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#475467);margin-bottom:4px">' + h('Câu đang có trên Google' + (r.tra_loi_luc ? ', ' + dggLuc(r.tra_loi_luc) : '') + (r.may_gui ? ', hệ thống tự gửi' : r.nguoi_gui ? ', gửi từ app: ' + r.nguoi_gui : '')) + '</div>' + chu(r.tra_loi) +
       (r.ly_do_tu_choi ? '<div style="font-size:14px;line-height:1.5;color:#b42318;margin-top:8px">' + h('Google từ chối: ' + r.ly_do_tu_choi + ' Sửa câu rồi gửi lại.') + '</div>' : '') +
       (r.trang_thai === 'Chờ Google duyệt' ? '<div style="font-size:14px;color:#93370d;margin-top:8px">Google đang duyệt, duyệt xong khách mới thấy.</div>' : '') + '</div>' : '');
 }
@@ -2480,8 +2501,8 @@ async function scrDggMo(ma, r) {
 }
 /* THUẦN: câu nhỏ trên ô trả lời, nói câu đang có là của ai. */
 function dggGhi(r) {
-  if (r.nhap && r.nhap_boi === 'AI') return 'AI soạn sẵn. Đọc lại, sửa cho đúng chuyện của khách rồi gửi.';
-  if (r.nhap && r.nhap_boi === 'Câu mẫu') return 'Câu mẫu cho khách chỉ chấm sao. Sửa nếu cần rồi gửi.';
+  if (r.nhap && /^AI(,|$)/.test(r.nhap_boi || '')) return 'AI soạn sẵn. Đọc lại, sửa cho đúng chuyện của khách rồi gửi.';
+  if (r.nhap && /^Câu mẫu(,|$)/.test(r.nhap_boi || '')) return 'Câu mẫu cho khách chỉ chấm sao. Sửa nếu cần rồi gửi.';
   if (r.nhap) return 'Câu đang soạn dở' + (r.nhap_boi ? ' của ' + r.nhap_boi : '') + ', chưa gửi.';
   return 'Câu này hiện công khai trên Google, chỉ gửi khi bạn bấm nút.';
 }
