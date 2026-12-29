@@ -39063,7 +39063,7 @@ function sgHop(o) {
       '<button type="button" data-sgthem style="min-height:44px;border:0;background:none;color:#0B7C93;font:inherit;font-size:13.5px;font-weight:700;padding:0;text-align:left"></button></div>' : '') +
     (coQc ? '<label for="sgQc" style="display:block;font-size:14px;font-weight:700;margin-top:6px">Quy cách</label>' +
       '<textarea class="nt" id="sgQc" rows="3" maxlength="140" placeholder="Ví dụ: 150x150x150 mm, Ivory 350gsm, in 2 màu 1 mặt" style="box-sizing:border-box;width:100%;font-size:16px;line-height:1.45;margin:4px 0">' + h(o.qc) + '</textarea>' +
-      '<div style="font-size:13px;line-height:1.5;color:#5a6070;margin:2px 0 8px">Ghi kích thước, chất liệu, in ấn, cách nhau dấu phẩy. Lưu vào mã hàng, mọi đơn sau tự theo.</div>' : '') +
+      '<div style="font-size:13px;line-height:1.5;color:#5a6070;margin:2px 0 8px">Ghi kích thước, chất liệu, in ấn, cách nhau dấu phẩy. Lưu vào mã hàng, mọi đơn sau tự theo. Mã đã gom vào mã chung mà để trống thì theo quy cách của mã chung.</div>' : '') +
     '<div data-sgloi role="alert" style="color:#b3261e;font-size:14px;font-weight:700;line-height:1.45"></div>',
     '<button class="btn gh" data-sgthoi style="flex:1;margin:0">Thôi</button><button class="btn" data-sgluu style="flex:2;margin:0">Lưu</button>');
   var gia = k.box.querySelector('#sgGia'), loi = k.box.querySelector('[data-sgloi]');

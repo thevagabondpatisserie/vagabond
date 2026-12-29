@@ -418,18 +418,20 @@ def them_lua_chon(ra, hoi, con, don_vi, dvt_kho):
 	don = don_mua_gan_nhat(set(hoi) | set(con), [o["ten"] for ds in ra.values() for o in ds if len(nhieu(o)) > 1])
 	for m in hoi:
 		cua = [r for r in don if m in (r.ma, con.get(r.ma)) and r.dvt_kho == dvt_kho.get(m) and flt(r.cf) > 0 and r.ncc in mst]
-		ds = []
+		ds, lan = [], {}
 		for o in ra.get(m) or []:
 			cac = nhieu(o)
 			for i, b in enumerate(cac if len(cac) > 1 else []):
 				r = next((r for r in cua if r.ncc == o["ncc"] and khoa(r.ten) == khoa(o["ten"]) and khoa(r.bo[HIEU]) == khoa(b.get(HIEU))), None)
 				so = {"gia": flt(r.gia) / flt(r.cf), "ngay": str(r.ngay)} if r else {} if not i else {"gia": 0.0, "ngay": ""}
 				ds.append(dict(o, hieu=b.get(HIEU) or "", **so))
+				if r:
+					lan[id(ds[-1])] = cua.index(r)
 			if len(cac) < 2:
 				ds.append(o)
 		moi, gon = [], lambda b: (khoa(b.get(HIEU)), "".join(khoa(b.get(CACH)).split()))  # noqa: E731
 		thay = set()
-		for r in cua:
+		for i, r in enumerate(cua):
 			k = (r.ncc,) + gon(r.bo)
 			if khoa(r.ten) or k in thay:
 				continue
@@ -437,6 +439,7 @@ def them_lua_chon(ra, hoi, con, don_vi, dvt_kho):
 			dung_dv = abs(flt((don_vi.get(m) or {}).get(r.dvt)) - flt(r.cf)) < 1e-6
 			moi.append({"ten": "", "ncc": r.ncc, "dvt": r.dvt if dung_dv else "", "he_so": flt(r.cf) if dung_dv else 0.0, "gia": flt(r.gia) / flt(r.cf),
 				"ngay": str(r.ngay), "hieu": r.bo[HIEU], "moi": 1, "bo": r.bo, "dd": viet(list(r.bo.items()))})
+			lan[id(moi[-1])] = i
 		if moi:
 			co = [o for o in ds if any(o["ncc"] == x["ncc"] for x in moi)]
 			chu = tinh([{"ma": m, "ncc": o["ncc"], "hang": o["ten"], "hieu": o.get("hieu"), "dvt": o["dvt"] or dvt_kho[m], "he_so": o["he_so"] or 1,
@@ -444,7 +447,8 @@ def them_lua_chon(ra, hoi, con, don_vi, dvt_kho):
 			da = {(o["ncc"],) + gon(dict(doc(c))) for o, c in zip(co, chu)}
 			ds += [x for x in moi if (x["ncc"],) + gon(x["bo"]) not in da]
 		if ds:
-			ra[m] = sorted(ds, key=lambda o: o["ngay"], reverse=True)
+			# Cùng ngày thì đơn lập sau đứng trước: `cua` đã xếp theo giờ lập đơn, ô ngày không có giờ (Codex #1208).
+			ra[m] = sorted(sorted(ds, key=lambda o: lan.get(id(o), len(cua))), key=lambda o: o["ngay"], reverse=True)
 	return ra
 
 
@@ -572,10 +576,11 @@ def chep_tu_phieu_nhap(doc_, method=None):
 
 
 def ghi_quy_cach(ma, cu, moi):
-	"""Thu mua sửa ô Quy cách của mã bao bì. Mã theo hãng chưa khai thì ghi ở mã chung, đúng nơi `hang_duoc_mua.doc` đang đọc."""
+	"""Thu mua sửa ô Quy cách của mã bao bì. Mã theo hãng chưa khai thì ghi ở mã chung, đúng nơi `hang_duoc_mua.doc` đang đọc.
+	Trả quy cách đang áp dụng SAU khi ghi: mã có mã chung mà xoá trắng thì theo mã chung, màn phải thấy đúng chữ đó (Codex #1208)."""
 	from vagabond import hang_duoc_mua
 
-	cu, moi = _gon(cu), _gon(moi)
+	cu, moi, hoi = _gon(cu), _gon(moi), ma
 	if ma not in qc_bao_bi([ma]) or not frappe.db.has_column("Item", "custom_quy_cach"):
 		frappe.throw("Chỉ mã bao bì ghi quy cách ở đây.")
 	if len(moi) > 140:
@@ -592,7 +597,7 @@ def ghi_quy_cach(ma, cu, moi):
 	frappe.db.set_value("Item", ma, "custom_quy_cach", moi)
 	frappe.get_doc("Item", ma).add_comment("Info", "Thu mua sửa quy cách \"%s\" thành \"%s\"."
 		% (frappe.utils.escape_html(dang or "để trống"), frappe.utils.escape_html(moi or "để trống")))
-	return moi
+	return moi or _gon(qc_bao_bi([hoi]).get(hoi))
 
 
 @frappe.whitelist(methods=["POST"])

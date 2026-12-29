@@ -185,6 +185,10 @@ def _danh_sach():
 	la("một nhãn hiệu: như cũ", rut(_lua([], "Nhãn hiệu: A")), [("Kem Hộp", None, 7.0, "2026-12-01", None)])
 	la("hai nhãn hiệu, B vừa mua", rut(_lua([_dong("B", "Kem Hộp"), _dong("B", "Kem hộp", "2026-12-10", 1)], hai)),
 		[("Kem Hộp", "B", 5.0, "2026-12-20", None), ("Kem Hộp", "A", 7.0, "2026-12-01", None)])
+	cung = [_dong("B", "Kem Hộp"), _dong("A", "Kem Hộp", gia=9000)]
+	la("hai nhãn hiệu đặt cùng ngày: đơn lập sau đứng trước, cả khi đứng sau trong ô nhớ", [[o["hieu"] for o in _lua(d, hai)] for d in (cung, cung[::-1])], [["B", "A"], ["A", "B"]])
+	la("máy chọn sẵn đúng nhãn hiệu, đúng giá của đơn đó", [(o["hieu"], o["gia"]) for o in [th.mac_dinh(_lua(cung, hai), "A")]], [("B", 5.0)])
+	la("hàng mới đặt sau cùng trong ngày thì đứng đầu", [o["hieu"] for o in _lua([_dong("Mới")] + cung, hai)], ["Mới", "B", "A"])
 	la("nhãn hiệu mới thêm chưa mua lần nào thì chưa có giá", rut(_lua([], hai))[1], ("Kem Hộp", "B", 0.0, "", None))
 	moi = _lua([_dong("Mới"), _dong("Mới", gia=9, ngay="2026-12-02"), _dong("Mới", cach="Hộp 2 lít", cf=2000), _dong("Bên khác", ncc="Z")])
 	la("hàng mới, mỗi nhãn hiệu và quy cách một dòng; đơn vị không còn trên món thì để trống", [(o["hieu"], o["bo"][C], o["dvt"], o["he_so"], o["gia"]) for o in moi if o.get("moi")],
@@ -251,6 +255,13 @@ def _quy_cach():
 
 	la("ghi", ghi("10x10 mm", " 12x12  mm "), ("", [("BB", "custom_quy_cach", "12x12 mm")]))
 	la("người kia đã ghi đúng vậy", ghi("cũ", "10x10 mm"), ("", []))
+	kho = {"CON": {"custom_quy_cach": "10x10"}, "CHUNG": {"custom_quy_cach": "20x20"}}
+	doc_kho = lambda m: {x: {"quy_cach": (kho[x]["custom_quy_cach"] or kho["CHUNG"]["custom_quy_cach"])} for x in m}  # noqa: E731
+	with um.patch.object(dd, "qc_bao_bi", lambda m: {x: doc_kho([x])[x]["quy_cach"] for x in m}), um.patch.object(hang_duoc_mua, "ma_chung_cua", lambda m: {"CON": "CHUNG"}), \
+			um.patch.object(dd.frappe.db, "has_column", lambda *a: True, create=True), um.patch.object(dd.frappe.db, "sql", lambda q, m, **k: [[kho[m]["custom_quy_cach"]]]), \
+			um.patch.object(dd.frappe.db, "get_value", lambda dt, m, *a, **k: kho[m]), um.patch.object(dd.frappe.db, "set_value", lambda dt, m, o, v, **k: kho[m].update({o: v})), \
+			um.patch.object(dd.frappe.utils, "escape_html", lambda x: x, create=True), um.patch.object(dd.frappe, "get_doc", lambda *a: um.Mock()):
+		la("mã con xoá trắng thì theo mã chung, trả đúng chữ đang áp dụng, mã chung giữ nguyên", (dd.ghi_quy_cach("CON", "10x10", ""), dict(kho["CHUNG"])), ("20x20", {"custom_quy_cach": "20x20"}))
 	for x in (ghi("cũ", "12x12"), ghi("10x10 mm", "12", bao_bi=False), ghi("10x10 mm", "x" * 141)):
 		dung("không ghi: " + x[0], x[0] and not x[1])
 	with um.patch.object(quyen_phan_he, "chan_neu_khong_thu_mua", um.Mock(side_effect=_Loi("cấm"))), um.patch.object(dd, "ghi_quy_cach", um.Mock(side_effect=AssertionError("đã ghi"))):
