@@ -102,7 +102,7 @@ async function scrKhachSuKienCt() {
       return '<div class="card" data-skdong="' + h(r.name) + '" style="padding:12px 13px' + (huy ? ';opacity:.55' : '') + '">' +
         '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:18px;letter-spacing:.06em">' + h(r.ma_ve) + '</b>' + skChip(r.trang_thai) + '</div>' +
         '<div style="font-size:15px;font-weight:700;margin-top:4px">' + h(r.ten) + ' · ' + r.so_ve + ' vé</div>' +
-        '<div style="font-size:13.5px;margin-top:2px"><a href="tel:' + h(String(r.sdt || '').replace(/[^0-9+]/g, '')) + '">' + h(r.sdt) + '</a></div>' +
+        '<div style="font-size:13.5px;margin-top:2px">' + qvGoi(r.sdt, '<a href="tel:' + h(String(r.sdt || '').replace(/[^0-9+]/g, '')) + '">' + h(r.sdt) + '</a>') + '</div>' +
         (r.ghi_chu ? '<div style="font-size:13px;color:#475467;margin-top:4px">' + h(r.ghi_chu) + '</div>' : '') + nut + '</div>';
     }).join('');
   }

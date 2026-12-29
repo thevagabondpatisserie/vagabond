@@ -38,6 +38,7 @@ import re
 import frappe
 from frappe.utils import add_days, cint, flt, now_datetime, nowdate
 
+from vagabond import che_lien_he
 from vagabond import ten_ho_so as ths
 from vagabond import so_don_erp_thuan
 from vagabond.lib import cfg, sdt
@@ -3659,7 +3660,10 @@ def _doc_chi_tiet(ho_so, cong_ty=None, chi_doc=False):
 	if chi_doc:
 		_che_doc(ra)
 		_tep_doc(ra, "anh")
-		_tep_doc(ra, "unc")
+		# Uỷ nhiệm chi in số tài khoản của khách: màn chỉ biết đã có (co_unc).
+		ra["unc"] = []
+		if ra.get("don_huy"):
+			che_lien_he.che(ra["don_huy"])
 		ra["chi_doc"] = 1
 		ra["gd_vao_ct"] = None
 	return ra
@@ -4720,6 +4724,7 @@ def _kiem_ho_so_doc(ho_so, cong_ty):
 
 
 def _che_doc(d):
+	che_lien_he.che(d)
 	for k in ("so_tk", "ten_tk", "ngan_hang", "noi_dung_ck", "ma_gd", "gd_vao", "tk_chi", "loi_sinh_ct", "vgb_bo_sao_ke"):
 		if k in d:
 			d[k] = ""
@@ -4741,7 +4746,7 @@ def _tep_ht(ho_so, tep):
 		_kiem_ho_so_doc(ho_so, ct)
 	elif not frappe.db.exists(DT, ho_so):
 		frappe.throw("Không tìm thấy phiếu hoàn tiền.")
-	ma_pc = frappe.db.get_value(DT, ho_so, "phieu_chi")
+	ma_pc = frappe.db.get_value(DT, ho_so, "phieu_chi") if ct is None else None
 	for dt, ma in [(DT, ho_so)] + ([(PE, ma_pc)] if ma_pc else []):
 		f = frappe.db.get_value("File", {"name": tep, "attached_to_doctype": dt, "attached_to_name": ma},
 			["name", "file_name", "file_url"], as_dict=True)

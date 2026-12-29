@@ -195,7 +195,7 @@ def _doc_ds_khach(tu_khoa="", dang="", hang="", cong_ty=None):
 		from vagabond import tim_kiem
 
 		# None: chữ tìm không có từ nào (chỉ dấu câu) thì coi như không tìm.
-		ten_khop = tim_kiem.ten_khop("Customer", q, ["name", "customer_name", "tax_id", "mobile_no"], 2000)
+		ten_khop = tim_kiem.ten_khop("Customer", q, ["name", "customer_name"] + (["tax_id", "mobile_no"] if cong_ty is None else []), 2000)
 	co_hang = bool(frappe.db.has_column("Customer", "vgb_hang"))
 	co_tieu_cu = bool(frappe.db.has_column("Customer", "vgb_chi_tieu_cu"))
 	rong = {"khach": [], "tong_tien": 0, "so_si": 0, "so_le": 0, "tong_so": 0, "da_tai": 0}

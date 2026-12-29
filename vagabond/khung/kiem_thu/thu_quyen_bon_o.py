@@ -236,11 +236,15 @@ def ht_tep_chung():
         def value(dt,loc,fields,**kw):
             if dt==ht.DT:return 'PC-THU-A'
             assert dt=='File'
-            if loc==dict(name='F-THU',attached_to_doctype=ht.PE,attached_to_name='PC-THU-A'):
+            # Uỷ nhiệm chi trên phiếu chi in số tài khoản khách: người chỉ xem không mở được.
+            if loc==dict(name='F-UNC',attached_to_doctype=ht.PE,attached_to_name='PC-THU-A'):
+                return Dong(name='F-UNC',file_name='unc.pdf',file_url='/private/files/unc.pdf')
+            if loc==dict(name='F-THU',attached_to_doctype=ht.DT,attached_to_name='HT-THU-A'):
                 return Dong(name='F-THU',file_name='thu.pdf',file_url='/private/files/thu.pdf')
             return None
         with patch.object(frappe.db,'get_value',side_effect=value):
             assert ht.tai_tep_ht('HT-THU-A','F-THU')['b64']=='VEhV'
+            bi_chan(ht.tai_tep_ht,'HT-THU-A','F-UNC');bi_chan(don_huy._doc_tai_tep,'HT-THU-A','F-UNC',cong_ty='CT-THU-A',chi_doc=True)
             bi_chan(ht.tai_tep_ht,'HT-THU-A','F-KHAC');bi_chan(ht.tai_tep_ht,'HT-THU-B','F-THU')
             assert body.call_count==1
     with _world(scope=['HT'],roles=['Accounts User']),du_lieu_ht():

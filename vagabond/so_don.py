@@ -387,35 +387,33 @@ def _doc_danh_sach(tu=None, den=None, cong_ty=None):
 	ds_diem = _ds_diem()
 	an = []
 	goc = []
-	if cong_ty is not None:
-		goc += _doc_chat(tu, den, ds_diem, cong_ty=cong_ty)
-		goc += _doc_web(tu, den, ds_diem, cong_ty=cong_ty)
-		vd = _doc_van_don(tu, den, ds_diem, cong_ty=cong_ty)
-		rows = t.gop_van_don(goc, [v for v in vd if not v.get("don_si")])
-		rows += _doc_quay(tu, den, cong_ty=cong_ty)
-		rows += _doc_tkr(tu, den, ds_diem, cong_ty=cong_ty)
-		rows += t.gop_si(_doc_si(tu, den, cong_ty=cong_ty), [v for v in vd if v.get("don_si")])
-	else:
-		goc += _thu("chat", lambda: _doc_chat(tu, den, ds_diem), an)
-		goc += _thu("web", lambda: _doc_web(tu, den, ds_diem), an)
-		vd = _thu("pancake", lambda: _doc_van_don(tu, den, ds_diem), an)
-		# Ngày nhận hiện hành là ngày trên Van Don (Sales dời lịch ở Pancake). Đơn
-		# chat, web có ngày gốc ngoài khoảng mà Van Don đã dời vào khoảng: đọc theo
-		# mã Pancake. Rồi chốt ngày một lần, trước khi lọc khoảng và gộp.
-		da_doc = {str(r.get("pancake_id")) for r in goc if r.get("pancake_id")}
-		le = sorted({str(v.get("pancake_id")) for v in vd if v.get("pancake_id")} - da_doc)
-		if le:
-			goc += _thu("chat", lambda: _doc_chat(tu, den, ds_diem, pids=le), an)
-			goc += _thu("web", lambda: _doc_web(tu, den, ds_diem, pids=le), an)
-		ma_pc = sorted({str(r.get("pancake_id")) for r in goc if r.get("pancake_id")})
-		ngay_vd = _thu("pancake", lambda: _ngay_van_don(ma_pc), an) or {}
-		goc = t.chot_ngay(goc, ngay_vd, tu, den)
-		vd_si = [v for v in vd if v.get("don_si")]
-		rows = t.gop_van_don(_bo_thu_quay(goc), [v for v in vd if not v.get("don_si")])
-		rows += _thu("quay", lambda: _doc_quay(tu, den), an)
-		if _co_quyen(_quyen_tkr()):
-			rows += _thu("dat_truoc", lambda: _doc_tkr(tu, den, ds_diem), an)
-		rows += t.gop_si(_thu("si", lambda: _doc_si(tu, den), an) if _co_quyen(_quyen_si()) else [], vd_si)
+	# Một đường cho cả hai: người chỉ được thêm ô (cong_ty) đọc cùng các bước, chỉ khác phạm vi
+	# công ty; nguồn hỏng thì báo lỗi, không lặng lẽ thiếu đơn.
+	pv = {} if cong_ty is None else {"cong_ty": cong_ty}
+
+	def lay(ten, ham):
+		return _thu(ten, ham, an) if cong_ty is None else ham()
+
+	goc += lay("chat", lambda: _doc_chat(tu, den, ds_diem, **pv))
+	goc += lay("web", lambda: _doc_web(tu, den, ds_diem, **pv))
+	vd = lay("pancake", lambda: _doc_van_don(tu, den, ds_diem, **pv))
+	# Ngày nhận hiện hành là ngày trên Van Don (Sales dời lịch ở Pancake). Đơn
+	# chat, web có ngày gốc ngoài khoảng mà Van Don đã dời vào khoảng: đọc theo
+	# mã Pancake. Rồi chốt ngày một lần, trước khi lọc khoảng và gộp.
+	da_doc = {str(r.get("pancake_id")) for r in goc if r.get("pancake_id")}
+	le = sorted({str(v.get("pancake_id")) for v in vd if v.get("pancake_id")} - da_doc)
+	if le:
+		goc += lay("chat", lambda: _doc_chat(tu, den, ds_diem, pids=le, **pv))
+		goc += lay("web", lambda: _doc_web(tu, den, ds_diem, pids=le, **pv))
+	ma_pc = sorted({str(r.get("pancake_id")) for r in goc if r.get("pancake_id")})
+	ngay_vd = lay("pancake", lambda: _ngay_van_don(ma_pc)) or {}
+	goc = t.chot_ngay(goc, ngay_vd, tu, den)
+	vd_si = [v for v in vd if v.get("don_si")]
+	rows = t.gop_van_don(_bo_thu_quay(goc), [v for v in vd if not v.get("don_si")])
+	rows += lay("quay", lambda: _doc_quay(tu, den, **pv))
+	if cong_ty is not None or _co_quyen(_quyen_tkr()):
+		rows += lay("dat_truoc", lambda: _doc_tkr(tu, den, ds_diem, **pv))
+	rows += t.gop_si(lay("si", lambda: _doc_si(tu, den, **pv)) if cong_ty is not None or _co_quyen(_quyen_si()) else [], vd_si)
 	rows = [t.chot_thu(r) for r in rows]
 	for r in rows:
 		r["tre"] = 1 if t.tre_giao(r, hom_nay) else 0

@@ -1143,7 +1143,9 @@ async function scrHdView(name) {
         ' · ' +
         (hd.nguoi_ky_b ? '<b>' + h(hd.nguoi_ky_b) + '</b>' + (hd.chuc_vu_ky_b ? ' (' + h(hd.chuc_vu_ky_b) + ')' : '') : '<span style="color:#b3261e">bên B còn trống</span>') +
       '</div>' +
-      (hd.phu_luc_scan
+      (hd.phu_luc_scan && d.chi_doc
+        ? '<div style="font-size:13px;color:#0a6b3a">Phụ lục 01: đã có bản khách ký. ' + h(hd.phu_luc_scan) + '</div>'
+        : hd.phu_luc_scan
         ? '<div style="font-size:13px;color:#0a6b3a">Phụ lục 01: đã đính kèm bản khách ký, bấm để xem <a href="' + h(hd.phu_luc_scan) + '" target="_blank">tệp</a>.</div>'
         : '<div style="font-size:13px;color:#b3261e">Phụ lục 01: chưa có bản khách ký, đang ghép bản báo giá do máy dựng.</div>') +
       '<div style="display:flex;gap:8px;margin-top:10px">' +
@@ -1157,7 +1159,7 @@ async function scrHdView(name) {
            chỉ mờ đi. Máy chủ cũng chặn đường đó, nên có mở công cụ nhà phát
            triển gọi tay cũng không ra tờ máy tự sinh. */
         ? '<button class="btn gh" id="hdXem" style="margin:0;flex:1;padding:8px 10px;font-size:13px">👁 Xem bản máy dựng</button>' +
-          '<button class="btn gh" id="hdTaiChot" style="margin:0;flex:1.3;padding:8px 10px;font-size:13px">📄 Tải bản đã chốt</button>' +
+          (d.chi_doc ? '' : '<button class="btn gh" id="hdTaiChot" style="margin:0;flex:1.3;padding:8px 10px;font-size:13px">📄 Tải bản đã chốt</button>') +
           '<button class="btn" id="hdMail" style="margin:0;flex:1.2;padding:8px 10px;font-size:13px">📧 Gửi Email</button>'
         : '<button class="btn gh" id="hdXem" style="margin:0;flex:1;padding:8px 10px;font-size:13px">👁 Xem trước</button>' +
           '<button class="btn gh" id="hdPdf" style="margin:0;flex:1;padding:8px 10px;font-size:13px">📄 Xuất PDF</button>' +
@@ -1173,7 +1175,7 @@ async function scrHdView(name) {
   var b = frame('Chi tiết hợp đồng', html, { footer: '<button class="btn" id="hdGan">🔗 Gắn hoá đơn vào hợp đồng</button>' });
   if (d.chi_doc) {
     b.querySelectorAll('button,input[type="file"]').forEach(function (el) {
-      if (['hdXem','hdPdf','hdTaiChot','hdLichSu'].indexOf(el.id) < 0) { el.disabled = true; el.style.display = 'none'; }
+      if (['hdXem','hdPdf','hdLichSu'].indexOf(el.id) < 0) { el.disabled = true; el.style.display = 'none'; }
     });
     var gan = document.getElementById('hdGan'); if (gan) { gan.disabled = true; gan.style.display = 'none'; }
   }
@@ -2760,7 +2762,9 @@ function htCtUnc(d) {
   var h_ = '<div class="sec">Uỷ nhiệm chi và kết thúc phiếu</div>' +
     '<div class="card" style="padding:12px 14px">';
 
-  if (coUnc && tep.length) {
+  if (coUnc && d.chi_doc) {
+    h_ += '<div style="font-size:13px;color:#475467;line-height:1.6;padding-bottom:4px">Đã có uỷ nhiệm chi. Tệp đang ẩn vì có số tài khoản của khách, chỉ Bán hàng và Kế toán mở được.</div>';
+  } else if (coUnc && tep.length) {
     /* Anh UNC ve thanh HINH NHO chu khong con la mot dong ten tep
        IMG_xxx.jpg (anh Viet 20/08/2026: "Dung the img de render anh duoi
        dang Thumbnail nho, click vao thi phong to"). Ruot anh di qua duong
@@ -4936,7 +4940,8 @@ function hdKhoiBanChot(hd) {
       h(hd.tep_chot_nguoi || '') + ' tải lên lúc ' + h(String(hd.tep_chot_luc || '').slice(0, 16)) + '</div>' +
       (hd.tep_chot_ghi_chu ? '<div style="font-size:12px;color:#065f46;margin-top:4px;line-height:1.55">' + h(hd.tep_chot_ghi_chu) + '</div>' : '') +
       '<div style="font-size:12px;color:#065f46;margin-top:6px;line-height:1.6">' +
-      'Tờ gửi khách và tờ đem đi ký là bản này. Nút Xuất PDF tự sinh đã tắt.</div>' +
+      'Tờ gửi khách và tờ đem đi ký là bản này. Nút Xuất PDF tự sinh đã tắt.' +
+      (/^(\/|https?:)/.test(hd.tep_hop_dong_chot) ? '' : ' ' + h(hd.tep_hop_dong_chot)) + '</div>' +
       '<div style="display:flex;gap:8px;margin-top:9px">' +
       '<button class="btn gh" id="hdChotDoi" style="margin:0;flex:1;padding:8px 10px;font-size:13px">Đổi tệp khác</button>' +
       '<button class="btn gh" id="hdChotGo" style="margin:0;flex:1;padding:8px 10px;font-size:13px">Gỡ, dùng lại bản máy</button>' +

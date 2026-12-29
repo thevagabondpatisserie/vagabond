@@ -47,7 +47,7 @@ CUA_NGO = {
 	],
 	"hop_dong.py": [
 		"danh_sach", "chi_tiet", "tao", "doi_trang_thai", "sua_nguoi_ky", "go_phu_luc_scan",
-		"gan_hoa_don", "hoa_don_chua_gan", "tai_tep",
+		"gan_hoa_don", "hoa_don_chua_gan",
 	],
 	# v1154: khai cả mô đun hồ sơ thanh toán, gồm hai cửa chọn tài khoản chi.
 	# `_buoc_ke_tiep_khi_gui` là hàm nội bộ, từng bị dính nhầm decorator.
