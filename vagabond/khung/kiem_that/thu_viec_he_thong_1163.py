@@ -420,6 +420,8 @@ def _ban_va():
 
 @ca("v1210 thật: bản vá bỏ điểm 0 của việc Đếm phiếu nhập, giữ việc khác, giữ dòng quản lý đã chấm hay đã xét; chạy lại không đổi")
 def _go_dem_nhap():
+	from vagabond.patches import v1210_dem_nhap_oan as bv
+
 	nay = _nay()
 
 	def dong(lich, ma, tt="Chưa làm"):
@@ -433,5 +435,10 @@ def _go_dem_nhap():
 	xong, cham, xet = dong(ma[1], "dem_nhap", "Xong"), dong(ma[2], "dem_nhap"), dong(ma[3], "dem_nhap")
 	frappe.db.set_value(cv.DT, cham, "diem_qly", "5")
 	frappe.db.set_value(cv.DT, xet, "xet", "Không chấp nhận")
-	la("bỏ đúng một dòng", (ht.go_dem_nhap_oan(ma), ht.go_dem_nhap_oan(ma)), (1, 0))
+	# Chạy đúng execute() như lúc cập nhật site; chỉ thu phạm vi về dòng của ca để không đụng dòng thật.
+	that, bo = ht.go_dem_nhap_oan, []
+	with patch.object(ht, "go_dem_nhap_oan", lambda *a: bo.append(that(ma))):
+		bv.execute()
+		bv.execute()
+	la("lần đầu bỏ đúng một dòng, lần hai không đổi", bo, [1, 0])
 	la("dòng khác giữ nguyên", [bool(frappe.db.exists(cv.DT, x)) for x in (oan, khac, xong, cham, xet)], [False, True, True, True, True])
