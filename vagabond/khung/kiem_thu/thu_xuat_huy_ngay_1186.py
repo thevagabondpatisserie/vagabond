@@ -115,7 +115,7 @@ def _mot_nguon():
 		la("cộng theo kho", tc._hao_hut_so("2026-12-01", "2026-12-31")[2], {"K1": 150.0, "K2": 7.0})
 
 
-@ca("v1186 màn Xuất huỷ: không còn phiếu chờ thì mở tab Đã ghi sổ; nút lưu nói trừ kho ngay, lưu xong báo đã trừ")
+@ca("v1186 màn Xuất huỷ: không còn phiếu chờ thì mở tab Đã ghi sổ; nút lưu hỏi lại kho, món trước khi trừ, không đồng ý thì không gửi")
 def _man():
 	node = shutil.which("node")
 	dung("có node", bool(node))
@@ -125,5 +125,8 @@ def _man():
 	la("tab mở đầu khi không có phiếu chờ", k["tab_khong_cho"], "xong")
 	la("tab mở đầu khi còn phiếu cũ", k["tab_con_cho"], "cho")
 	la("chữ trên màn lập phiếu", (k["nut"], k["chu_cu"]), ("Lưu phiếu, trừ kho ngay", False))
+	la("không đồng ý: chưa gửi, phiếu còn nguyên, bấm lại được", k["khong_dong_y"], [0, True, 1])
+	la("hỏi đúng kho, nút đỏ", (k["hoi"][0], k["hoi"][2], k["hoi"][3]), ("Trừ hàng khỏi Kho Giả - GIA?", "Trừ kho ngay", True))
+	dung("nêu lý do, món, số lượng", "Khác, 1 món:" in k["hoi"][1] and "- Món A: 2 Cái" in k["hoi"][1])
 	la("gửi một lần đúng kho, món", (k["gui"]["kho"], json.loads(k["gui"]["dong"]), k["lan"]), ("Kho Giả - GIA", [{"ma": "A", "sl": 2}], 1))
 	la("báo sau khi lưu", (k["bao"], k["tab_sau"]), ("Đã ghi sổ PXD-GIA-1, tồn kho đã trừ.", "xong"))

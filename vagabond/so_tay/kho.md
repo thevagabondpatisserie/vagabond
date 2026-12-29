@@ -446,7 +446,7 @@ Hàng hỏng thật, hết hạn, thất thoát thì lập phiếu xuất huỷ.
 3. Chọn Lý do huỷ: Hỏng, vỡ trong quá trình làm; Hết hạn sử dụng; Không đạt chất lượng; Mẫu thử, nếm, chụp hình; Bánh trưng bày hết ngày; Thất thoát chưa rõ nguyên nhân; Khác.
 4. Chụp ảnh chứng minh (bắt buộc).
 5. Bấm [[+ Thêm hàng]], chọn món, sửa số lượng.
-6. Kiểm lại kho, số lượng rồi bấm [[Lưu phiếu, trừ kho ngay]].
+6. Kiểm lại kho, số lượng rồi bấm [[Lưu phiếu, trừ kho ngay]]. Máy hỏi lại kho và món, đúng thì bấm [[Trừ kho ngay]].
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |

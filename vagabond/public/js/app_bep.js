@@ -8863,7 +8863,7 @@ async function scrXkHuyNew() {
     '<input class="vfi" id="vxGc" placeholder="Ví dụ: bánh trưng bày hết ngày 03/08" value="' + h(XK.ghiChu) + '">' +
     '</div>' +
 
-    '<button class="vxb" id="vxLuu">Lưu phiếu, trừ kho ngay</button>' +
+    '<button class="vxb r" id="vxLuu">Lưu phiếu, trừ kho ngay</button>' +
     '<div style="font-size:12px;color:#98a2b3;text-align:center;margin-top:10px">' +
     'Kiểm lại kho và số lượng trước khi lưu. Lập nhầm thì báo quản lý kho huỷ phiếu.</div></div>');
 
@@ -8945,12 +8945,22 @@ async function scrXkHuyNew() {
       return;
     }
     if (!XK.gio.length) { toast('Chưa có món nào.'); return; }
+    /* v1186: chạm là ghi sổ, người lập không tự sửa lại được, nên hỏi lại đúng kho và món (Codex #1197).
+       Chốt nội dung gửi TRƯỚC khi hỏi: đồng ý cái gì thì gửi đúng cái đó. */
+    var gui = {
+      kho: XK.kho, ly_do: XK.lyDo, ghi_chu: XK.ghiChu, anh: XK.anh,
+      dong: JSON.stringify(XK.gio.map(function (d) { return { ma: d.ma, sl: d.sl }; }))
+    };
+    var ds = XK.gio.slice(0, 8).map(function (d) { return '- ' + (d.ten || d.ma) + ': ' + vxSo(d.sl) + ' ' + (d.dvt || ''); });
+    if (XK.gio.length > 8) ds.push('- và ' + (XK.gio.length - 8) + ' món khác');
     this.disabled = true;
     try {
-      var r = await api('vagabond.xuat_kho.luu_xuat_huy', {
-        kho: XK.kho, ly_do: XK.lyDo, ghi_chu: XK.ghiChu, anh: XK.anh,
-        dong: JSON.stringify(XK.gio.map(function (d) { return { ma: d.ma, sl: d.sl }; }))
-      });
+      if (!await confirmSheet('Trừ hàng khỏi ' + shortWh(gui.kho) + '?', gui.ly_do + ', ' + XK.gio.length + ' món:\n' + ds.join('\n') +
+        '\nGhi sổ xong không tự sửa được, lập nhầm phải nhờ quản lý kho huỷ phiếu.', 'Trừ kho ngay', true)) {
+        this.disabled = false;
+        return;
+      }
+      var r = await api('vagabond.xuat_kho.luu_xuat_huy', gui);
       XK.gio = []; XK.anh = ''; XK.ghiChu = ''; XK.tabH = 'xong';
       toast('Đã ghi sổ ' + r.name + ', tồn kho đã trừ.');
       go(function () { return scrXkView(r.name); }, true);

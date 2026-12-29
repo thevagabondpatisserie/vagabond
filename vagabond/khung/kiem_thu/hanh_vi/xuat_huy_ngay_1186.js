@@ -26,7 +26,12 @@ function may(nhap) {
   ra.nut = a.tim('#vxLuu').textContent;
   ra.chu_cu = /quản lý ghi sổ|bấm Ghi sổ/.test(a.chu());
   a.chay('document.querySelector("#vxKho").value=XK.kho;document.querySelector("#vxLy").value="Khác";');
+  a.chay('window.__h=[];confirmSheet=function(t,m,o,d){window.__h.push([t,m,o,!!d]);return Promise.resolve(window.__h.length>1);}');
+  const dem = () => s.goi.filter(x => x.m === 'vagabond.xuat_kho.luu_xuat_huy').length;
   await a.bam('#vxLuu'); await cho();
+  ra.khong_dong_y = [dem(), !a.tim('#vxLuu').disabled, a.chay('XK.gio.length')];
+  await a.bam('#vxLuu'); await cho();
+  ra.hoi = JSON.parse(JSON.stringify(a.chay('window.__h[1]')));
   const g = s.goi.filter(x => x.m === 'vagabond.xuat_kho.luu_xuat_huy');
   ra.gui = g[0] && g[0].a; ra.lan = g.length; ra.bao = a.chay('window.__b[window.__b.length-1]'); ra.tab_sau = a.chay('XK.tabH');
   console.log(JSON.stringify(ra));
