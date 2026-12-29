@@ -133,6 +133,20 @@ def xet(khach):
 	return moi
 
 
+def xet_lai(khach):
+	"""xet, ghi luôn. Thua khoá của lượt chạy cùng lúc thì làm lại từ đầu trên số mới, tối đa ba lần."""
+	for lan in range(3):
+		try:
+			ra = xet(khach)
+			frappe.db.commit()
+			return ra
+		except (frappe.QueryDeadlockError, frappe.DuplicateEntryError):
+			frappe.db.rollback()
+			frappe.clear_messages()
+			if lan == 2:
+				raise
+
+
 def quet(chi=None):
 	"""15 phút một lần: khách đã xác minh số mà có hoá đơn vừa đổi thì xét lại. chi: mã khách của ca kiểm."""
 	from vagabond.thanh_vien import sdt_chuan
@@ -145,7 +159,7 @@ def quet(chi=None):
 	for r in frappe.db.sql("""select distinct s.customer kh, c.mobile_no so from `tabSales Invoice` s join `tabCustomer` c on c.name = s.customer
 			where s.modified >= %(nay)s and s.docstatus = 1 and ifnull(c.mobile_no, '') != ''""" + (" and s.customer in %(chi)s" if chi is not None else ""), loc, as_dict=True):
 		if sdt_chuan(r.so) in so:
-			Q._an_toan(xet, r.kh)
+			Q._an_toan(xet_lai, r.kh)
 			n += 1
 	return n
 

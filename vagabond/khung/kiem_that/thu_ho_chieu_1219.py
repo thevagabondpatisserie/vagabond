@@ -184,7 +184,7 @@ def _():
 		la("mô phỏng", (P.xet(ds[0]), _dong(km, ds[0]).trang_thai, P.cho_trang(ds[0]), frappe.db.count(Q.VC, {"ctkm": km})), ([], T.MO_PHONG, None, 0))
 		frappe.db.set_value(Q.KM, km, "hc_che_do", "Tu chay")
 		with patch.object(P, "cac_so_da_xac_minh", lambda: {tv.sdt_chuan(SDT[0])}):
-			P.quet(chi=ds)
+			la("chỉ xét số đã xác minh", P.quet(chi=ds), 1)
 		la("lượt quét chỉ cấp cho số đã xác minh, dòng mô phỏng lên thật", [_dong(km, k).trang_thai for k in ds], [T.DA_NHAN, None, None])
 		la("hết ngân sách: không phát, không hứa trên trang", (P.xet(ds[1]), P.cho_trang(ds[1])), ([], None))
 		la("người đã nhận vẫn thấy", P.cho_trang(ds[0])["moc"][0]["xong"], 1)

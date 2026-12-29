@@ -1071,7 +1071,7 @@ def cap_vi_tv():
 	# v1219: đủ dấu hộ chiếu thì quà vào ví ngay lúc mở trang, không đợi lượt quét. Lỗi ở đây không làm mất mã vừa cấp ở trên.
 	from vagabond import ho_chieu, qua_qr
 
-	moi += qua_qr._an_toan(ho_chieu.xet, khach) or []
+	moi += qua_qr._an_toan(ho_chieu.xet_lai, khach) or []
 	return {'ok':1, 'moi':moi}
 
 
