@@ -345,6 +345,9 @@ def cac_cua():
         before=_vai_toan_bo()
         with _policy(w):
             for cell,entries in CUA.items():
+                # Việc của mình xét người đứng tên trước rồi mới tới ô: ca B2b4 dựng
+                # đúng căn cứ đó và kiểm cả năm cửa NSCV.
+                if cell=='NSCV': continue
                 for mod,name,args in entries:
                     fn=getattr(importlib.import_module('vagabond.'+mod),name)
                     frappe.is_whitelisted(getattr(fn,'_vgb_goc',fn))

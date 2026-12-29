@@ -166,6 +166,10 @@ def _cua():
     return json.loads((Path(__file__).parents[1]/'kiem_thu/cua_doc_b2b4.json').read_text())['cua']
 
 
+def _cua_cai_dat():
+    return json.loads((Path(__file__).parents[1]/'kiem_thu/cua_doc_b2b4.json').read_text())['cai_dat']
+
+
 @nen.ca('B2b4 bench: mọi cửa bị thu, chỉ đọc căn cứ sở hữu rồi chặn dữ liệu và tệp')
 def cac_cua():
     from vagabond import cong_viec as cv, kpi
@@ -467,12 +471,14 @@ def cdweb():
 
 @nen.ca('B2b4 cài đặt bench: mọi cửa bị thu chặn trước dữ liệu; chứng từ và GL không đổi')
 def cai_dat_bi_thu():
-    cua=json.loads((Path(__file__).parents[1]/'kiem_thu/cua_doc_b2b4.json').read_text())['cai_dat']
+    from vagabond import quyen_vao
+    cua=_cua_cai_dat()
     entries=[(cell,getattr(importlib.import_module('vagabond.'+mod),fn),args)
              for cell,rows in cua.items() for mod,fn,args in rows]
     with _nguoi_thu() as w:
         frappe.set_user(w['khac'])
         with _policy(w,[],scope=list(cua)),_dem():
+            quyen_vao._danh_tinh(w['khac'])  # danh tính người xem đọc trước, một lần mỗi yêu cầu
             for cell,f,args in entries:
                 frappe.is_whitelisted(getattr(f,'_vgb_goc',f))
                 with patch.object(frappe,'get_all',side_effect=AssertionError('Đọc trước cửa')),patch.object(frappe,'get_doc',side_effect=AssertionError('Đọc trước cửa')),patch.object(frappe.db,'get_value',side_effect=AssertionError('Đọc trước cửa')):
