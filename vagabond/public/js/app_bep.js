@@ -8243,6 +8243,8 @@ function vgbDangNhap() {
 function vgbMoTuThongBao(url, lan, chac) {
   var d = vgbDichHopLe(url), q = d.indexOf('?'), k = VGB_DUONG[(q >= 0 ? d.slice(0, q) : d).slice(1)];
   if (!k || !S.user || S.user === 'Guest') return false;
+  /* v1197: báo tiền quầy khi đang bán: ở yên trên bill đang làm, không hỏi, không mở lại màn. */
+  if (k === 'POS' && S.duong[S.duong.length - 1] === 'ban-tai-quay') return true;
   if (document.querySelector('.sh')) {
     if ((+lan || 0) < 120) setTimeout(function () { vgbMoTuThongBao(url, (+lan || 0) + 1); }, 500);
     return false;
@@ -21033,7 +21035,7 @@ function posMaBill(maDiem) {
   return posTienTo(maDiem) + s;
 }
 function posMoi() {
-  posSepayNhan = 0; posSepayGoiY = 0;
+  posSepayNhan = 0; posSepayGoiY = 0; posSepayNhieu = null;
   /* Chế độ mặc định phải là chế độ CÓ THẬT của điểm bán này. Điểm Sales
      Online không bán tại chỗ, để nguyên 'Tại chỗ' là máy chủ từ chối đơn với
      câu "Nguồn đơn (trống) không có trong danh mục". */
@@ -21056,9 +21058,21 @@ var posSepayNhan = 0, posPollId = null;
    nham ngay, thu ngan tra banh ma tien chua ve. Nen o day chi DEM, roi moi
    thu ngan bam nut "Do tien chuyen khoan" de tu nhin va tu chon. */
 var posSepayGoiY = 0;
+/* v1197: khách ghi hai mã trong một lần chuyển. Máy không biết phần nào của
+   bill này nên không báo ĐÃ NHẬN ĐỦ, chỉ mời đối soát tay. null: không có;
+   còn lại là số tiền của các lần chuyển đó. */
+var posSepayNhieu = null;
+/* Mã bill mà ba số trên đang nói tới. Mở xem bill khác thì không được mang
+   chữ ĐÃ NHẬN ĐỦ của bill này sang. */
+var posSepayMa = '';
+function posNhieuMaChu(tien) {
+  return '⚠ <b>Khách ghi hai mã trong một lần chuyển' + (tien > 0 ? ' ' + money(tien) + '&nbsp;đ' : '') + '.</b> Hệ thống không biết phần nào của hoá đơn này. ' +
+    'Đối soát tay: cộng các hoá đơn khách trả, so với số tiền đã nhận, đúng thì lưu từng hoá đơn.';
+}
 function posPollTat() { if (posPollId) { clearInterval(posPollId); posPollId = null; } }
 function posPollBat(ma, tien) {
   posPollTat();
+  if (ma !== posSepayMa) { posSepayMa = ma; posSepayNhan = 0; posSepayGoiY = 0; posSepayNhieu = null; }
   posPollId = setInterval(async function () {
     /* Roi man tinh tien thi tu tat, khoi goi may chu vo ich. */
     if (!document.getElementById('posNd')) return posPollTat();
@@ -21068,6 +21082,8 @@ function posPollBat(ma, tien) {
       if (kq && flt0(kq.nhan) > posSepayNhan) { posSepayNhan = flt0(kq.nhan); doi = true; }
       var gy = kq ? (parseInt(kq.goi_y, 10) || 0) : 0;
       if (gy !== posSepayGoiY) { posSepayGoiY = gy; doi = true; }
+      var nm = kq && kq.nhieu_ma ? flt0(kq.nhan_chung) : null;
+      if (nm !== posSepayNhieu) { posSepayNhieu = nm; doi = true; }
       if (doi && document.getElementById('posNd')) go(scrPosQuay, true);
       if (kq && kq.du) { posPollTat(); if (typeof tienBao === 'function') tienBao(kq.nhan, 'ck:' + ma); }
     } catch (e) { }
@@ -23077,7 +23093,9 @@ function posKhoiQr(noiDung, tien, nguon, maDiem, pt) {
   if (!url) return posQrLoi(q,noiDung,tien);
   if (!tien) return '<div style="font-size:13px;color:#6b7280">Thêm món vào hoá đơn rồi mã QR chuyển khoản sẽ hiện ra đây.</div>';
   /* Tien ve du la khoi nay tu doi mau xanh - poll SePay 5 giay mot lan. */
-  if (posSepayNhan >= tien - 1) {
+  var cuaBill = !!posSepayMa && String(noiDung || '').slice(-posSepayMa.length) === posSepayMa;
+  var nhieuMa = cuaBill && posSepayNhieu !== null, goiY = cuaBill ? posSepayGoiY : 0;
+  if (cuaBill && posSepayNhan >= tien - 1) {
     return '<div style="border:2px solid #16a34a;border-radius:12px;padding:16px;text-align:center;background:#f0fdf4">' +
       '<div style="font-size:34px">✅</div>' +
       '<div style="font-size:18px;font-weight:800;color:#15803d">ĐÃ NHẬN ĐỦ ' + money(posSepayNhan) + ' đ</div>' +
@@ -23090,9 +23108,9 @@ function posKhoiQr(noiDung, tien, nguon, maDiem, pt) {
     '<div style="font-size:18px;font-weight:800;color:#0f766e">' + money(tien) + ' đ</div>' +
     '<div style="font-size:13px;color:#374151;margin-top:2px">Nội dung: <b>' + h(noiDung) + '</b></div>' +
     '<div style="font-size:12px;color:#98a2b3;margin-top:2px">' + h(q.ten || '') + ' · ' + h((q.bank || '') + ' ' + (q.stk || '')) + '</div>' +
-    '<div id="posChoTien" style="font-size:12px;color:#b45309;margin-top:8px">' +
-    (posSepayGoiY
-      ? '💡 Có ' + posSepayGoiY + ' khoản đúng ' + money(tien) + ' đ vừa về mà chưa hoá đơn nào nhận. Bấm nút bên dưới để xem.'
+    '<div id="posChoTien" style="font-size:' + (nhieuMa ? 14 : 12) + 'px;line-height:1.5;color:#b45309;margin-top:8px">' +
+    (nhieuMa ? posNhieuMaChu(posSepayNhieu) : goiY
+      ? '💡 Có ' + goiY + ' khoản đúng ' + money(tien) + ' đ vừa về mà chưa hoá đơn nào nhận. Bấm nút bên dưới để xem.'
       : '⏳ Đang chờ tiền về... màn hình tự báo khi ngân hàng nhận đủ.') + '</div>' +
     /* NUT DO TAY, anh Viet 01/09/2026: may de xuat, nguoi quyet dinh. */
     '<button class="btn gh" data-dotien style="width:100%;margin:10px 0 0">🔎 Dò tiền chuyển khoản</button>' +
@@ -23283,6 +23301,8 @@ function posQrSheet(soPhieu, tien, siName, nguon, maDiem, pt) {
     if (!document.body.contains(ov)) return clearInterval(pid);
     try {
       var kq = await api('vagabond.ban_hang.pos_kiem_sepay', { noi_dung: soPhieu, tien: tien });
+      var baoCho = ov.querySelector('#qrsBao');
+      if (kq && !kq.du && kq.nhieu_ma && baoCho) { baoCho.style.fontSize = '14px'; baoCho.innerHTML = posNhieuMaChu(flt0(kq.nhan_chung)); }
       if (kq && kq.du) {
         clearInterval(pid);
         if (typeof tienBao === 'function') tienBao(kq.nhan, 'ck:' + soPhieu);
@@ -23872,6 +23892,8 @@ function posChipBill(r) {
      may chu that su chan vi chua ve tien thi chip nay moi do. */
   if (posLaCk(r.vgb_pt_thanh_toan)) {
     if (r.sepay_du) c.push(the('#dcfce7', '#166534', 'SePay ✓ đủ tiền'));
+    /* v1197: khách ghi hai mã trong một lần chuyển, thu ngân đối soát tay. */
+    else if (r.sepay_nhieu_ma) c.push(the('#fef3c7', '#92400e', '⚠ CK ghi hai mã'));
     else if (r.ly_do_treo === 'chua_ve_tien') c.push(the('#fee2e2', '#991b1b', '⏳ Chờ tiền về'));
     else c.push(the('#eef2ff', '#3730a3', '· Chưa đối soát được'));
   }
@@ -24965,7 +24987,7 @@ async function scrPosBill(name) {
   function pbVeThua() {
     var o = document.getElementById('pbThua');
     if (!o) return;
-    var nhanTien = pbTien ? Number(pbTien.nhan) || 0 : 0;
+    var nhanTien = pbTien && !pbTien.nhieu_ma ? Number(pbTien.nhan) || 0 : 0;
     var phai = pbPhaiThuHien();
     var thua = Math.round(nhanTien - phai);
     if (!(nhanTien > 0) || thua <= 1) { o.innerHTML = ''; return; }
@@ -25763,7 +25785,8 @@ async function posHuyCoTien(d, maBill, mon, tien) {
     ov.innerHTML = '<div class="shb" style="padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 16px)">' +
       '<div style="font-size:18px;font-weight:800;margin-bottom:8px">Huỷ bill ' + h(ma) + '</div>' +
       '<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:10px 12px;margin-bottom:12px;color:#991b1b;font-size:13.5px;line-height:1.5">' +
-      '<b>Bill này đã nhận ' + money(tien.nhan) + ' đ chuyển khoản.</b> Chọn cách xử lý tiền trước khi huỷ.</div>' +
+      '<b>Bill này đã nhận ' + money(tien.nhan) + ' đ chuyển khoản.</b> Chọn cách xử lý tiền trước khi huỷ.' +
+      (tien.nhieu_ma ? ' <b>Khách ghi hai mã trong một lần chuyển, có thể có tiền của hoá đơn khác: đối soát tay trước.</b>' : '') + '</div>' +
       op('lai', 'Chọn nhầm điểm bán: lập lại ở điểm khác',
         'Chọn điểm đúng. Máy chép món sang bill mới ở điểm đó; lưu xong máy tự chuyển ' + money(tien.nhan) + ' đ sang bill mới.',
         '<div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:8px">' + chip + '</div>') +
@@ -27025,7 +27048,7 @@ async function scrPosChotCa() {
   html += '<div class="sec">Đối soát chuyển khoản (SePay)</div><div class="card" style="padding:6px 14px">' +
     dRow('✅ SePay đã nhận', k.ck_ve || 0, 'khớp theo mã hoá đơn VGB trong nội dung CK', '#0f766e');
   (k.ck_thieu || []).forEach(function (c) {
-    html += dRow('⚠ ' + h(c.bill) + ' còn thiếu', c.thieu, 'kiểm với khách / SePay trước khi ghi sổ', '#b91c1c');
+    html += dRow('⚠ ' + h(c.bill) + ' còn thiếu', c.thieu, c.nhieu_ma ? 'khách ghi hai mã trong một lần chuyển, đối soát tay' : 'kiểm với khách / SePay trước khi ghi sổ', '#b91c1c');
   });
   if (!(k.ck_thieu || []).length) html += '<div style="padding:8px 0;color:#15803d;font-size:13px">Không hoá đơn chuyển khoản nào thiếu tiền 👍</div>';
   html += '</div>';
@@ -27052,7 +27075,7 @@ function posInChotCa(k) {
   var dd = function (a, b) { return '<div class="d"><span>' + a + '</span><b>' + b + '</b></div>'; };
   var tt = k.tam_tinh || { so: 0, tien: 0 };
   var thanPt = (k.pt || []).map(function (p) { return dd(h(p.pt) + ' (' + p.so + ' hoá đơn)', money(p.tien) + ' đ'); }).join('');
-  var thanThieu = (k.ck_thieu || []).map(function (c) { return dd('Thiếu ' + h(c.bill), money(c.thieu) + ' đ'); }).join('');
+  var thanThieu = (k.ck_thieu || []).map(function (c) { return dd('Thiếu ' + h(c.bill) + (c.nhieu_ma ? ' (CK ghi hai mã)' : ''), money(c.thieu) + ' đ'); }).join('');
   w.document.write('<html><head><meta charset="utf-8"><title>Chốt ca ' + h(k.quay || '') + '</title><style>' +
     '@page{size:' + inKho('chot_ca').css + ';margin:0}*{margin:0;padding:0;box-sizing:border-box}' +
     'body{width:' + inKho('chot_ca').rong + 'mm;margin:0 auto;font-family:Arial,sans-serif;font-size:11.5px;color:#000;padding:4mm 0 6mm}' +
@@ -32916,7 +32939,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1202';
+var APPVER = '1203';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -80219,6 +80242,7 @@ function dsckChip(r) {
   };
   var c = '';
   if (r.tt === 'du') c += the('#dcfce7', '#166534', '✅ Đã khớp đủ tiền');
+  else if (r.nhieu_ma) c += the('#fef3c7', '#92400e', '⚠ CK ghi hai mã');
   else if (r.tt === 'thieu') c += the('#fef3c7', '#92400e', '⚠ Mới nhận ' + money(r.nhan) + ' đ');
   else c += the('#eef2ff', '#3730a3', '· Chưa khớp khoản nào');
   c += r.ghi_so ? the('#dcfce7', '#166534', 'Đã ghi sổ') : the('#e5e7eb', '#374151', 'Chưa ghi sổ');

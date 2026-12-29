@@ -118,14 +118,36 @@ Chọn Chuyển khoản thì máy hiện mã QR điền sẵn số tiền và n�
 |---|---|
 | Chưa khai số tài khoản nhận chuyển khoản nên chưa sinh được mã QR | Nhờ quản lý khai tài khoản nhận tiền của điểm bán |
 | Khoản này đã gắn cho hoá đơn ... | Một khoản tiền chỉ thuộc một hoá đơn, chọn khoản khác |
-| Bill mang mã ... (đang chờ lưu, sau 15 phút chưa ai lưu thì gắn được) | Có thể bill đó đang hiện mã QR ở máy khác. Chờ đủ 15 phút rồi dò lại |
+| Bill mang mã ... (đang chờ lưu, sau 15 phút chưa ai lưu thì gắn được) | Bill đó có thể đang mở ở máy khác. Chờ đủ 15 phút rồi dò lại |
+| Khách ghi hai mã trong một lần chuyển | Cộng các bill, so với tiền đã nhận, đúng thì lưu |
 
 **Lưu ý**
 - Hoá đơn chưa lưu thì dò chỉ để xem tiền về chưa; lưu xong mới gắn được.
-- Đơn Pancake đã có tài khoản riêng của đơn, đừng gửi thêm mã QR khác cho khách, tiền sẽ mất đường đối soát tự động.
+- Đơn Pancake đã có tài khoản riêng, đừng gửi mã QR khác cho khách.
 - Bill chuyển khoản chưa về đủ tiền thì máy chưa tự ghi sổ.
 - Quản lý cửa hàng xem mọi bill chuyển khoản trong ngày ở màn Đối soát chuyển khoản: xem mục "Đối soát bill trả chuyển khoản mọi điểm bán" (chương Kế toán).
 
+
+## Bán tại quầy: điện thoại báo khi khách chuyển khoản
+Từ khoá: báo tiền về, thông báo chuyển khoản, SePay, thay Lark, thông báo điện thoại, tiền về quầy, đã nhận tiền
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân, người đứng quầy | Bán tại quầy (/ban-tai-quay) | Chạm vào thông báo trên điện thoại |
+
+Khách chuyển khoản cho bill quầy thì điện thoại của người đứng quầy đang trong ca nhận thông báo: mã bill, số tiền, đã đủ hay còn thiếu.
+
+**Các bước**
+1. Quản lý khai tên một lần: Cài đặt, Điểm bán, chọn điểm, mục Nhân viên đứng điểm này, thêm người, bấm [[Lưu]].
+2. Người đứng quầy bật một lần trên điện thoại của mình: Cài đặt, [[Thông báo trên điện thoại]].
+3. Khi có thông báo, chạm vào để mở Bán tại quầy. Đang làm bill thì bill đó giữ nguyên.
+4. Thông báo ghi "không ghi mã bill": bấm [[Dò tiền chuyển khoản]] để tìm đúng khoản rồi gắn vào hoá đơn.
+5. Thông báo ghi "hai mã trong một lần chuyển": cộng các bill khách trả, so với số tiền đã nhận rồi mới chốt.
+
+**Lưu ý**
+- Chỉ báo tiền khách chuyển khoản cho quầy. Tiền thẻ Shinhan kết toán và tiền vào tài khoản công ty không báo.
+- Thông báo không có số dư tài khoản.
+- Trong giờ bán 7h tới 22h, chưa ai Vào ca thì báo mọi người của điểm. Ngoài giờ chỉ báo người còn trong ca.
 
 ## Bill chuyển khoản bị mất, huỷ nhầm hoặc bớt giá
 Từ khoá: app tải lại, mất bill, mở lại bill, chọn nhầm điểm bán, huỷ bill đã nhận tiền, lập lại bill, tiền dính bill cũ, bớt giá, khách trả thừa, chuyển lại tiền dư
@@ -2088,7 +2110,7 @@ Từ v678 (giám đốc chốt 20/11/2026: hệ thống tự chốt).
 
 **Bạn cần làm**
 1. Quầy: thấy tin bàn đã chuyển khoản thì không thu nữa.
-2. Bill không tự chốt (chuyển thiếu, thiếu mã bill, bill chia nhiều cách trả): bấm Dò tiền chuyển khoản rồi chốt như cũ.
+2. Bill không tự chốt (chuyển thiếu, thiếu mã bill, một lần chuyển ghi hai mã bill, bill chia nhiều cách trả): bấm Dò tiền chuyển khoản rồi chốt như cũ.
 
 **Lưu ý**
 - Hệ thống chỉ chốt, ghi sổ vẫn theo nhịp và kiểm tiền lại lần nữa. Khách gọi thêm món sau khi lấy mã thì trang tự lấy số tiền mới.
