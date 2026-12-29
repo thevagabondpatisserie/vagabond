@@ -83,8 +83,8 @@ def _():
 		# Bill quầy ghi trước bản này: bản vá đọc lại số khăn từ món trên hoá đơn.
 		from vagabond.patches import v1179_dem_theo_so_qua as V
 
-		frappe.get_doc({"doctype": "Sales Invoice Item", "name": "KIEM1179-1", "parent": "HD-KIEM-1179-Q", "parenttype": "Sales Invoice", "parentfield": "items", "idx": 1, "item_code": hop, "qty": 2}).db_insert()
-		frappe.get_doc({"doctype": "Sales Invoice Item", "name": "KIEM1179-2", "parent": "HD-KIEM-1179-Q", "parenttype": "Sales Invoice", "parentfield": "items", "idx": 2, "item_code": khan, "qty": 2}).db_insert()
+		frappe.get_doc({"doctype": "Sales Invoice Item", "name": "KIEM1179-1", "parent": "HD-KIEM-1179-Q", "parenttype": "Sales Invoice", "parentfield": "items", "idx": 1, "item_code": hop, "qty": 2, "rate": 100000, "amount": 200000}).db_insert()
+		frappe.get_doc({"doctype": "Sales Invoice Item", "name": "KIEM1179-2", "parent": "HD-KIEM-1179-Q", "parenttype": "Sales Invoice", "parentfield": "items", "idx": 2, "item_code": khan, "qty": 2, "rate": 60000, "amount": 120000}).db_insert()
 		frappe.db.sql("update `tab%s` set so_qua = 0, hoa_don = 'HD-KIEM-1179-Q' where ctkm = %%s and ifnull(don, '') = ''" % q.LUOT, (km,))
 		V.dien_so_qua()
 		la("số khăn của bill cũ", _so(km).get(None, _so(km).get("")), 2)

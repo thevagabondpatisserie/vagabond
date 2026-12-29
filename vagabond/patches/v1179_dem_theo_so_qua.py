@@ -14,11 +14,12 @@ SO_QUA = 150
 
 
 def _qua_quay(km, hoa_don):
-	"""Số món quà một bill quầy đã tặng, tính lại từ món trên hoá đơn bằng đúng phép của quầy. Chỉ đọc."""
+	"""Số món quà một bill quầy đã tặng, tính lại từ món trên hoá đơn bằng đúng phép của quầy. Chỉ đọc.
+	Dòng quà có thể đã về 0 đ trên hoá đơn: phép của quầy chỉ đếm món có giá, nên lấy giá niêm yết thay."""
 	from vagabond import khuyen_mai as K
 
-	gio = [{"item_code": d.item_code, "qty": flt(d.qty), "rate": flt(d.rate), "tien": flt(d.amount), "nhom": ""} for d in frappe.get_all("Sales Invoice Item",
-		filters={"parent": hoa_don}, fields=["item_code", "qty", "rate", "amount"], order_by="idx asc", limit_page_length=0)]
+	gio = [{"item_code": d.item_code, "qty": flt(d.qty), "rate": flt(d.rate) or flt(d.price_list_rate) or 1, "tien": flt(d.amount), "nhom": ""} for d in frappe.get_all("Sales Invoice Item",
+		filters={"parent": hoa_don}, fields=["item_code", "qty", "rate", "price_list_rate", "amount"], order_by="idx asc", limit_page_length=0)]
 	return flt(K._tinh_mot(km, gio, sum(d["tien"] for d in gio)).get("so_qua")) if gio else 0
 
 
