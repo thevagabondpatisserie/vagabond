@@ -481,7 +481,7 @@ Mỗi việc thiết kế là một brief: đủ yêu cầu, một người làm
 **Các bước**
 1. Mở Marketing, chọn Brief thiết kế, bấm [[＋ Brief mới]].
 2. Chọn loại: Mạng xã hội, Bao bì, Video hoặc In ấn. Khổ ảnh, khổ video tự điền theo nơi đăng.
-3. Điền Tên việc, Để làm gì. Chưa nghĩ ra chữ lên hình thì bấm [[✨ Gợi ý chữ]], chọn một trong ba bộ rồi bấm [[Dùng chữ này]]. Ảnh không cần chữ thì bấm [[Không có chữ]]. Thêm ảnh mẫu.
+3. Điền Tên việc, Để làm gì. Chưa nghĩ ra chữ lên hình thì bấm [[✨ Gợi ý chữ]], chọn một bộ rồi bấm [[Dùng chữ này]]. Ảnh không cần chữ thì bấm [[Không có chữ]]. Thêm ảnh mẫu.
 4. Bao bì, In ấn: chọn In cho ai. Có sẵn file in thì bấm [[Đã có file in]] rồi đính kèm.
 5. Chọn Cần xong trước và Giao cho, bấm [[Gửi Designer]].
 6. Cần đổi yêu cầu, hạn hay người làm: mở brief, bấm [[Sửa yêu cầu, đổi hạn, đổi người]].
@@ -526,7 +526,7 @@ Từ khoá: duyệt thiết kế, góp ý, ghim, trả lại, sửa bản, duy�
 |---|---|---|
 | Marketing, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[Duyệt]] |
 
-Mạng xã hội, In ấn: Marketing duyệt là xong mẫu. Bao bì, Video: Marketing duyệt trước, giám đốc duyệt cuối. Bao bì, In ấn duyệt mẫu xong thì sang bước báo giá, xem mục Đặt in: báo giá, duyệt giá, in lại.
+Mạng xã hội, In ấn: Marketing duyệt là xong mẫu. Bao bì, Video: Marketing duyệt trước, giám đốc duyệt cuối. Bao bì, In ấn duyệt mẫu xong thì sang bước báo giá, xem mục Gửi nhà in và ghi báo giá in.
 
 **Các bước**
 1. Mở brief Chờ duyệt, xem bản mới nhất.
