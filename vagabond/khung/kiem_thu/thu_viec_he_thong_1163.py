@@ -58,6 +58,11 @@ def _doi():
 def _loc_truoc():
 	luc = {"a": _t("14:29"), "b": _t("14:30"), "c": _t("14:31"), "d": None}
 	la("lọc", ht.loc_truoc(["a", "b", "c", "d", "e"], luc, _t("14:30")), ["a", "b"])
+	for ten, tin, mong in (("khách nhắn hai tin, đợi từ tin đầu", [("10:00", 0), ("11:00", 0)], "10:00"),
+			("đã trả lời rồi nhắn tiếp thì tính từ tin sau", [("10:00", 0), ("10:30", 1), ("12:00", 0)], "12:00"),
+			("đã trả lời hết", [("10:00", 0), ("10:30", 1)], None), ("trả lời sau lúc ghi thì lúc đó vẫn đợi", [("10:00", 0), ("17:30", 1)], "10:00"),
+			("nhắn sau lúc ghi", [("17:30", 0)], None), ("không còn tin", [], None)):
+		la(ten, ht.cho_tu_luc([(_t(g), ra) for g, ra in tin], _t("17:00")), mong and _t(mong))
 
 
 @ca("v1163: chốt két là việc của người về sau cùng: còn đồng nghiệp đang làm hay sắp vào ca thì không giữ người về trước")

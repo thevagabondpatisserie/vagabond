@@ -220,6 +220,11 @@ def _quen_het_gio():
 			_cu_di("Material Request", _yeu_cau(mon, den, nguon, 5, cty).name, "%s %s" % (x.nay, gio))
 			frappe.db.set_value(hs_m.DT, x.hs, "nguoi_dung", frappe.session.user, update_modified=False)
 			la(ten, (ht.quet([x.lich], get_datetime("%s 17:00:00" % x.nay)), len(_viec([x.lich]))), (mong, mong))
+			# Phiếu đã xử lý xong: lập trong ca thì được Xong, lập sau ca thì không có dòng nào (Codex #1204).
+			frappe.db.delete(cv.DT, {"lich_ca": x.lich})
+			with patch("vagabond.phieu_xin.soan_duoc", lambda *a, **k: {}):
+				ht.quet([x.lich], get_datetime("%s 17:00:00" % x.nay))
+			la(ten + ", đã xử lý", [v.trang_thai for v in _viec([x.lich]).values()], [cv.XONG] * mong)
 			frappe.db.delete(cv.DT, {"lich_ca": x.lich})
 			frappe.db.sql("update `tabMaterial Request` set docstatus = 2 where set_from_warehouse = %s", (den,))
 	with _nguoi_lam(ht.NHAC, den) as x:
@@ -248,6 +253,26 @@ def _quen_het_gio():
 			frappe.db.set_value(cc.DT_LICH, x.lich, "ra_luc", None, update_modified=False)
 			bv.execute()
 			la("chỉ còn phiếu lập sau thì gỡ dòng", frappe.db.exists(cv.DT, v), None)
+			# Dòng khách chờ bản trước đã ghi: chỉ có mã hội thoại nên phải đọc lại giờ tin nhắn (Codex #1204).
+			from vagabond import hop_thu_khach as H
+
+			def khach(*tin):
+				h = _luu(frappe.get_doc({"doctype": H.DT_HT, "kenh": "zalo", "khoa": "kiem1191-" + uuid.uuid4().hex[:8],
+					"ma_khach_kenh": "k" + uuid.uuid4().hex[:8], "ten_hien": "Khách Giả 1191"})).name
+				for gio, chieu in tin:
+					_luu(frappe.get_doc({"doctype": H.DT_TIN, "hoi_thoai": h, "chieu": chieu, "luc": "%s %s" % (x.nay, gio), "noi_dung": "thử",
+						"trang_thai": "Đã gửi" if chieu == "Ra" else "", "khoa": "kiem1191-" + uuid.uuid4().hex}))
+				return h
+			trong = khach(("12:00:00", "Vào"), ("17:30:00", "Ra"))
+			sau = khach(("12:00:00", "Vào"), ("12:10:00", "Ra"), ("14:31:00", "Vào"))
+			chua_du = khach(("13:00:00", "Vào"))
+			for ten, ds, mong in (("khách nhắn sau giờ hết ca hay chưa đợi đủ hai giờ thì bỏ", [trong, sau, chua_du], [trong]), ("chỉ còn khách như vậy thì gỡ dòng", [sau, chua_du], None)):
+				ht.ghi_ket_qua(r, x.cvc["he_thong"], frappe.session.user, get_datetime("%s 17:00:00" % x.nay), co={"khach_cho": {"con": ds}})
+				k = _viec([x.lich])["khach_cho"].name
+				bv.execute()
+				co = frappe.db.get_value(cv.DT, k, "gia_tri")
+				la(ten, ht.doc_ma(co) if co else None, mong)
+				frappe.db.delete(cv.DT, {"lich_ca": x.lich})
 
 
 @ca("v1163 thật: bảy nguồn còn lại đọc đúng bảng thật: phiếu của ca hiện ra, xử lý xong thì hết")
