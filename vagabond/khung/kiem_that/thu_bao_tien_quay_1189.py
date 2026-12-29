@@ -32,7 +32,7 @@ def _ma():
 			return m
 
 
-@ca("v1189 thật: khách trả một phần rồi trả đủ thì báo đúng người của điểm, đúng còn thiếu; tiền thẻ kết toán không báo; bill không đổi, không bút toán")
+@ca("v1189 thật: khách trả một phần rồi trả đủ thì báo đúng người của điểm, đúng còn thiếu; ghi hai mã thì không đoán; tiền thẻ kết toán không báo; bill không đổi, không bút toán")
 def _bao():
 	(lam, khoa), ba, m = _nguoi(), tai_khoan(), _ma()
 	diem = [{"ma": "TCV", "quay": "TCV", "ten_ngan": "Điểm kiểm", "nhan_vien": [lam, khoa]}]
@@ -48,6 +48,8 @@ def _bao():
 		la("trả một phần, chỉ người còn làm việc", (B.bao(mot.name), tin), (1, [(lam,) + B.chu(m, 100000, "Điểm kiểm", tong, 100000) + (B.DUONG, "tien-quay-" + mot.name)]))
 		hai = _sao_ke(ba, tong - 100000, "QR " + m)
 		la("trả đủ", (B.bao(hai.name), tin[-1][1:3]), (1, B.chu(m, tong - 100000, "Điểm kiểm", tong, tong)))
+		lan = _sao_ke(ba, 50000, "%s va %s" % (m, _ma()))
+		la("một lần chuyển ghi hai mã bill: không nói đủ hay thiếu", (B.bao(lan.name), tin[-1][1:3]), (1, B.chu(m, 50000, "Điểm kiểm")))
 		n = len(tin)
 		la("tiền thẻ kết toán không báo", (B.bao(_sao_ke(ba, 5000000, "THE KET TOAN GIA 1189").name), len(tin)), (0, n))
 	la("bill không đổi", frappe.db.get_value(B.SI, hd.name, ["docstatus", "modified", "grand_total", "outstanding_amount"]), truoc)

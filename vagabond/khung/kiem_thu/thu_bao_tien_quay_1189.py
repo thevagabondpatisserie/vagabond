@@ -44,16 +44,16 @@ class _G(dict):
 	__getattr__ = dict.get
 
 
-def _luot(mo_ta=MA, gio=10, trong_ca=("q2@vi-du.test",), bill=None, khoa="", nhan=0, **g):
+def _luot(mo_ta=MA, gio=10, trong_ca=("q2@vi-du.test",), bill=None, khoa="", nhan=0, sao_ke=None, **g):
 	import vagabond
 	from vagabond import chuong_chat, diem_ban, doi_soat_ck, thong_bao
 
 	bh = types.ModuleType("vagabond.ban_hang")  # bản thật nạp requests ở đầu tệp, CI không có
-	bh._sepay_bill = lambda m: {"nhan": nhan}
+	bh._sepay_bill = lambda m: {"nhan": nhan, "gd": ["BT-1"]}
 	tin = []
 	gd = _G(dict({"deposit": 185000, "description": mo_ta, "docstatus": 1}, **g))
 	gia = NS(db=NS(get_value=lambda *a, **k: gd), utils=NS(now_datetime=lambda: NS(hour=gio)),
-		get_all=lambda dt, **k: ([_G(bill)] if bill else []) if dt == b.SI else [u for u in k["filters"]["name"][1] if u != "q1@vi-du.test" or gio != 11])
+		get_all=lambda dt, **k: [_G(description=sao_ke or mo_ta)] if dt == b.BT else ([_G(bill)] if bill else []) if dt == b.SI else [u for u in k["filters"]["name"][1] if u != "q1@vi-du.test" or gio != 11])
 	with patch.object(b, "frappe", gia), patch.object(diem_ban, "ds", lambda *a: DS), patch.object(doi_soat_ck, "bang_dau_he", lambda: [{"dau": "Q1GIA", "khoa": khoa}] if khoa else []), \
 		patch.dict(sys.modules, {"vagabond.ban_hang": bh}), patch.object(vagabond, "ban_hang", bh, create=True), patch.object(chuong_chat, "_sales", lambda: ["s1@vi-du.test"]), \
 		patch.object(chuong_chat, "_dang_lam", lambda n: set(trong_ca)), patch.object(thong_bao, "gui", lambda *a, **k: tin.append(a) or {"gui": 1}):
@@ -75,7 +75,10 @@ def _khong():
 	la("có tài khoản riêng của điểm mà không mã thì báo", _luot(mo_ta="Q1GIA 1 QR", khoa="@diem:TCV")[1][0][1:],
 		("Nhận 185.000 đ", b.chu("", 185000, "9TCV")[1], "/ban-tai-quay", "tien-quay-BT-1"))
 	la("bill đã lưu, còn thiếu", _luot(bill={"name": "SI", "vgb_quay": "TCV", "grand_total": 200000}, nhan=185000)[1][0][2], "Khách vừa chuyển khoản tại 9TCV, bill còn thiếu 15.000 đ.")
-	la("một lần chuyển ghi hai mã: không đoán còn thiếu bao nhiêu", _luot(bill={"name": "SI", "vgb_quay": "TCV", "grand_total": 200000}, nhan=0)[1][0][2], b.chu(MA, 1, "9TCV")[1])
+	du = {"name": "SI", "vgb_quay": "TCV", "grand_total": 185000}
+	for ten, k in (("lần này", {"mo_ta": MA + " TCVX5MNP"}), ("lần trước", {"sao_ke": MA + " VGBX5MNP"})):
+		la(ten + " ghi hai mã: không nói đủ hay thiếu", _luot(bill=du, nhan=185000, **k)[1][0][2], b.chu(MA, 1, "9TCV")[1])
+	la("một mã ghi hai lần vẫn là đủ", _luot(mo_ta=MA + " " + MA, bill=du, nhan=185000)[1][0][2], "Khách đã chuyển khoản đủ tại 9TCV.")
 
 
 @ca("v1189 webhook: tiền vào xếp một việc sau khi lưu, tiền ra thì không, hỏng thì không ném ra SePay")

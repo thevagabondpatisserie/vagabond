@@ -37,6 +37,11 @@ def ma_trong(mo_ta, ma_sepay=""):
 	return m.group(0) if m else ""
 
 
+def ghi_nhieu_ma(cac_mo_ta):
+	"""THUẦN: có lần chuyển nào ghi hai mã bill khác nhau không. Có thì không biết tiền chia cho bill nào."""
+	return any(len(set(ma_bill.RE_MA.findall(str(x or "").upper()))) > 1 for x in cac_mo_ta)
+
+
 def diem_cua(ma, quay_bill, khoa_tk, ds_diem):
 	"""THUẦN: điểm bán nhận khoản này, None nếu không của điểm nào.
 	Theo thứ tự: bill đã lưu ở quầy nào, tiền tố mã bill, tài khoản riêng của điểm."""
@@ -84,6 +89,16 @@ def _bill(ma):
 	return r[0] if r else None
 
 
+def _da_nhan(ma):
+	"""Tổng đã nhận của bill; 0 khi chưa có hoặc có lần chuyển ghi nhiều mã, để không nói đủ hay thiếu.
+	Phép cộng chung chỉ dò đúng mã đang hỏi nên không tự thấy mã thứ hai."""
+	from vagabond import ban_hang
+
+	o = ban_hang._sepay_bill(ma) or {}
+	gd = frappe.get_all(BT, filters={"name": ["in", o["gd"]]}, fields=["description", "reference_number"]) if o.get("gd") else []
+	return 0 if ghi_nhieu_ma("%s %s" % (g.description or "", g.reference_number or "") for g in gd) else flt(o.get("nhan"))
+
+
 def _nguoi(d):
 	"""Người nhận của một điểm bán, cùng phép chọn ca với chuông chat."""
 	from vagabond import chuong_chat
@@ -102,7 +117,7 @@ def _nguoi(d):
 
 def bao(ma_bt):
 	"""Việc nền. Trả số máy đã nhận."""
-	from vagabond import ban_hang, diem_ban, doi_soat_ck, thong_bao
+	from vagabond import diem_ban, doi_soat_ck, thong_bao
 
 	g = frappe.db.get_value(BT, ma_bt, ["deposit", "description", "reference_number", "docstatus", "vgb_ma_sepay"], as_dict=True)
 	if not g or cint(g.docstatus) != 1 or flt(g.deposit) <= 0:
@@ -116,6 +131,6 @@ def bao(ma_bt):
 	d = diem_cua(ma, b.vgb_quay if b else None, khoa, diem_ban.ds())
 	if not d:
 		return 0
-	nhan = flt((ban_hang._sepay_bill(ma) or {}).get("nhan")) if b else 0
+	nhan = _da_nhan(ma) if b else 0
 	tieu_de, than = chu(ma, g.deposit, d.get("ten_ngan") or d.get("ten") or d["ma"], b.grand_total if b and nhan else None, nhan)
 	return sum((thong_bao.gui(u, tieu_de, than, DUONG, "tien-quay-" + str(ma_bt), giu_phut=GIU_PHUT) or {}).get("gui") or 0 for u in _nguoi(d))
