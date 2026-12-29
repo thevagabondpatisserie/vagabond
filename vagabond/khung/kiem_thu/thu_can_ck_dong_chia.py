@@ -100,7 +100,7 @@ def _danh_sach():
 
 @ca("v1122 (anh Việt 27/12/2026): đơn Sales trống cách trả là máy chưa nhận ra tiền, tin báo không nói nhân viên chưa chọn")
 def _khong_do_loi_nhan_vien():
-	from vagabond import ghi_so_dieu_kien as gsdk, hddt_bu
+	from vagabond import don_chua_ghi, ghi_so_dieu_kien as gsdk, hddt_bu
 
 	g = dict(ghi_so_dieu_kien=gsdk)
 	nap("ban_hang.py", "_ly_do_treo", g)
@@ -108,7 +108,8 @@ def _khong_do_loi_nhan_vien():
 	la("lý do riêng", ma, "chua_thay_tien")
 	s = (GOC / "ban_hang.py").read_text(encoding="utf-8")
 	chu = re.search(r'LY_DO_TREO\["chua_thay_tien"\] = "([^"]+)"', s).group(1)
-	tin = hddt_bu.soan_bao_dong("2026-12-27", "23:20", {ma: 2}, {ma: 200000}, {ma: chu})
+	nhom = don_chua_ghi.chia([D(name="A%d" % i, ly_do=ma, hom_nay=1, grand_total=100000) for i in range(2)])
+	tin = don_chua_ghi.soan_tin_toi(nhom, {ma: chu})
 	dung("tin nói máy chưa nhận ra tiền", any("Máy chưa nhận ra tiền" in x for x in tin[1]))
 	dung("không còn câu đổ lỗi", not any("Chưa chọn" in x for x in tin[1]))
 	dung("nhịp rải vẫn bỏ qua như trước", hddt_bu.rai_bo_qua(ma) and hddt_bu.rai_bo_qua("chua_pt"))
@@ -171,6 +172,7 @@ def _pos_khong_hoi_tung_bill():
 def _gan_ca_danh_sach():
 	s = (GOC / "ban_hang.py").read_text(encoding="utf-8")
 	la("không còn chỗ gắn cho danh sách đã lọc", re.findall(r"_gan_can_ck\(\[", s), [])
-	than = s.split("\ndef bao_dong_ghi_so(")[1].split("\ndef ")[0]
-	dung("chuông ghi sổ gắn trước vòng lặp", "_gan_can_ck(rows)" in than
-		and than.index("_gan_can_ck(rows)") < than.index("_ly_do_treo(r, sepay)"))
+	# v1178: chuông ghi sổ, tin 23:55 và màn đọc chung _quet_don_treo.
+	than = s.split("\ndef _quet_don_treo(")[1].split("\ndef ")[0]
+	dung("chuông ghi sổ gắn trước vòng lặp", "_gan_can_ck(ds)" in than
+		and than.index("_gan_can_ck(ds)") < than.index("_ly_do_treo(r, sepay)"))

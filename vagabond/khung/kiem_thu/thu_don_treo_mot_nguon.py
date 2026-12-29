@@ -86,7 +86,7 @@ def _bang(hom_nay):
 	]
 
 
-def _moi_truong(hom_nay, bang, ghi):
+def _moi_truong(hom_nay, bang, ghi, quay=()):
 	def get_all(dt, filters=None, fields=None, order_by=None, limit_page_length=None):
 		ghi.append(("get_all", dt, filters))
 		return [D(r) for r in bang if _khop(r, filters)]
@@ -102,6 +102,10 @@ def _moi_truong(hom_nay, bang, ghi):
 		"add_days": _add_days,
 		"getdate": _ngay,
 		"int": int,
+		"cint": int,
+		"_quay_tu_ghi_so": lambda: set(quay),
+		"_khach_le": lambda: "LE",
+		"ghi_so_dieu_kien": NS(HANG_TANG="Hàng tặng", ly_do=lambda r, **k: ""),
 		"flt": lambda x: float(x or 0),
 		"_kiem_quyen_doc_luu_don": lambda: None,
 		"_sepay_theo_don": lambda *a: {},
@@ -111,7 +115,7 @@ def _moi_truong(hom_nay, bang, ghi):
 		"LY_DO_TREO": {"chua_pt": "Chưa có phương thức"},
 	}
 	cay = ast.parse(SRC.read_text(encoding="utf-8"))
-	for ten in ("_loc_don_treo", "dem_don_treo", "_quet_don_treo"):
+	for ten in ("_loc_nhap", "_loc_don_treo", "dem_don_treo", "_quet_don_treo"):
 		fn = next((n for n in cay.body if isinstance(n, ast.FunctionDef) and n.name == ten), None)
 		if fn is None:
 			raise AssertionError("ban_hang.py thiếu hàm %s" % ten)
@@ -143,6 +147,18 @@ def _bien():
 	g = _moi_truong("2026-11-23", _bang("2026-11-23"), [])
 	la("đổi kỳ 7 ngày: chỉ còn trong 7 ngày", sorted(r.name for r in g["_quet_don_treo"](7)), ["GIUA", "HOM-QUA"])
 	la("đếm kỳ 7 ngày", g["dem_don_treo"](7)["so"], 2)
+
+
+@ca("v1178 bill quầy đang bật tự ghi sổ cũng nằm trong màn và ô; quầy tắt thì không; link tin 23:55 tính cả hôm nay")
+def _quay():
+	bang = _bang("2026-11-23")
+	g = _moi_truong("2026-11-23", bang, [], quay=("D1",))
+	la("có bill quầy, xếp theo ngày", [r.name for r in g["_quet_don_treo"](14)], ["BIEN-14", "GIUA", "CO-QUAY", "HOM-QUA"])
+	la("ô đếm bằng màn", g["dem_don_treo"](14)["so"], 4)
+	la("lý do bill quầy đọc như màn tính tiền", [r["ly_do"] for r in g["_quet_don_treo"](14) if r.vgb_quay], ["san_sang"])
+	la("cả hôm nay, không lấy ngày tương lai", sorted(r.name for r in g["_quet_don_treo"](14, None, 1)),
+		["BIEN-14", "CO-QUAY", "GIUA", "HOM-NAY", "HOM-QUA"])
+	la("quầy khác bật thì không lấy D1", _moi_truong("2026-11-23", bang, [], quay=("TCV",))["dem_don_treo"](14)["so"], 3)
 
 
 @ca("UI15 dựng lại số cũ: bộ lọc cũ của trình duyệt đếm dư đơn hôm nay và tương lai")

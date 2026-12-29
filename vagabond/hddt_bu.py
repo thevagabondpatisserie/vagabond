@@ -308,29 +308,15 @@ def con_duoc_ghi_so(si, ngay):
 	return str(si.get("posting_date") or "")[:10] == str(ngay or "")[:10]
 
 
-def soan_bao_dong(ngay, gio, dem, tien, ten_ly_do):
-	"""Tin cảnh báo còn đơn chưa ghi sổ. THUẦN. Không còn đơn thì trả None.
+def soan_bao_dong(ngay, gio, so, tien):
+	"""Tin MÁY KẸT: đơn đủ điều kiện mà máy chưa ghi sổ xong. THUẦN. Không có đơn nào thì None.
 
-	dem, tien: mã lý do -> số đơn, số tiền. ten_ly_do: mã -> câu tiếng Việt.
-	Đơn đủ điều kiện mà còn nháp là MÁY chưa làm xong, nói trước; đơn cần
-	người xử nói sau, kèm việc phải làm."""
-	tong = sum(int(v or 0) for v in (dem or {}).values())
-	if not tong:
+	v1178: đơn chờ người xử không nằm ở tin này, đã có tin 23:55 (don_chua_ghi.soan_tin_toi)."""
+	if not int(so or 0):
 		return None
-	tong_tien = sum(float(v or 0) for v in (tien or {}).values())
-	tieu_de = "Ngày %s lúc %s còn %d đơn chưa ghi sổ, %s đ" % (
-		_dmy(ngay), gio, tong, _tien_vn(tong_tien))
-	dong = []
-	san = int((dem or {}).get("san_sang") or 0)
-	if san:
-		dong.append("%d đơn đủ điều kiện mà máy chưa ghi sổ xong (%s đ). Mở Cài đặt, mục Cuối ngày, bấm Chạy ngay; "
-			"vẫn còn thì báo kỹ thuật." % (san, _tien_vn((tien or {}).get("san_sang"))))
-	for ma, so in sorted((dem or {}).items(), key=lambda x: -int(x[1] or 0)):
-		if ma == "san_sang" or not so:
-			continue
-		dong.append("%d đơn: %s (%s đ)" % (int(so), (ten_ly_do or {}).get(ma, ma), _tien_vn((tien or {}).get(ma))))
-	dong.append("Xem từng đơn ở Bán hàng, mục Đơn còn treo.")
-	return tieu_de, dong
+	return ("Máy chưa ghi sổ xong %d đơn đủ điều kiện ngày %s (lúc %s), %s đ" % (int(so), _dmy(ngay), gio, _tien_vn(tien)),
+		["Mở Cài đặt, mục Cuối ngày, bấm Chạy ngay; vẫn còn thì báo kỹ thuật.",
+			"Xem từng đơn ở Bán hàng, mục Đơn còn treo."])
 
 
 def _dmy(ngay):

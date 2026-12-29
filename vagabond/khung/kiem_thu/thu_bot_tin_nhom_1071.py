@@ -94,7 +94,8 @@ def _vao_chuong():
 	with _so([]) as ghi:
 		kz._ghi_hop_thu(_tin("bgd_ung_vien_qua_han"))
 		kz._ghi_hop_thu(_tin("kho_da_nhap"))
-	la("tin khác không nhóm nào tích thì vẫn im như cũ", ghi, [])
+	# v1178 (anh Việt 29/12/2026): tin không nhóm nào nhận thì vào chuông của bộ phận, không để mất.
+	la("tin khác không nhóm nào tích thì vào chuông", [d["trang_thai"] for d in ghi], ["Trong app"] * 2)
 
 
 @ca("v1071 vao_nhom=0: nhóm không nhận, Zalo riêng và chuông vẫn có; vao_nhom=1 thì nhóm nhận, không thêm dòng chuông")

@@ -161,6 +161,7 @@ CHO_NGAY = 1
 # Manager hỏi 28/09/2026 chỗ xem lại các bill đã tặng thành công: đó chính là
 # chặng Hoàn tất, nên phải tách ra thành chip riêng.
 CHANG = (
+	("chua_khai", "Chưa khai xong", "✏️"),
 	("cho_quan_ly", "Chờ quản lý", "🙋"),
 	("cho_duyet", "Chờ duyệt", "⏳"),
 	("cho_ghi_so", "Chờ ghi sổ", "📝"),
@@ -216,7 +217,20 @@ def ql_chan(ql_tt):
 	return ""
 
 
-def chang_cua(tang_duyet, docstatus, ql_tt=""):
+def chua_khai_xong(don, so_anh=None):
+	"""Đơn tặng còn NHÁP mà người lập chưa khai xong. THUẦN (v1178).
+
+	Thiếu loại, lý do, ảnh bắt buộc, hoặc chưa chọn quản lý nào để xin duyệt. Đơn như vậy chưa phải việc của
+	quản lý hay Giám đốc: không vào hàng chờ duyệt, không tính vào số chờ. `so_anh` None là chưa đếm ảnh."""
+	d = don or {}
+	if _so(d.get("docstatus")) or chuoi(d.get("vgb_tang_duyet")) in (TT_DUYET, TT_TU_CHOI):
+		return False
+	if thieu_gi(d, so_anh=so_anh):
+		return True
+	return chuoi(d.get("vgb_tang_ql_tt")) == QL_CHO and not chuoi(d.get("vgb_tang_ql"))
+
+
+def chang_cua(tang_duyet, docstatus, ql_tt="", chua_khai=False):
 	"""Đơn tặng đang ở chặng nào. THUẦN.
 
 	Đã ghi sổ thì là Hoàn tất, bất kể ô duyệt: máy chủ chặn ghi sổ đơn chưa
@@ -234,6 +248,8 @@ def chang_cua(tang_duyet, docstatus, ql_tt=""):
 	tt = (tang_duyet or "").strip()
 	if tt == TT_TU_CHOI:
 		return "tu_choi"
+	if chua_khai and tt != TT_DUYET:
+		return "chua_khai"
 	if chuoi(ql_tt) == QL_CHO:
 		return "cho_quan_ly"
 	if tt == TT_DUYET:
@@ -695,6 +711,35 @@ def _anh_cua_to(name):
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "hang_tang: doc anh dinh kem")
 	return ra
+
+
+def dem_anh(ten):
+	"""{tên tờ: số ảnh đang đính}, đọc MỘT lượt cho cả danh sách. Đọc hỏng thì ném ra: nơi gọi quyết."""
+	ten = [t for t in (ten or []) if t]
+	ra = {t: 0 for t in ten}
+	if not ten:
+		return ra
+	for f in frappe.get_all("File", filters={"attached_to_doctype": SI, "attached_to_name": ["in", ten]},
+		fields=["attached_to_name", "file_url", "file_name"], limit_page_length=0):
+		if la_anh(f.get("file_name")) or la_anh(f.get("file_url")):
+			ra[f.get("attached_to_name")] = ra.get(f.get("attached_to_name"), 0) + 1
+	return ra
+
+
+def gan_chua_khai(dong):
+	"""Gắn `chua_khai` và `chang_tang` cho các dòng đơn tặng. MỘT nguồn cho màn duyệt, số chờ duyệt, việc cần
+	làm, màn Đơn còn treo và tin 23:55. Dòng cần đủ các ô thieu_gi, chua_khai_xong đọc. Chỉ đếm ảnh của đơn
+	thuộc loại bắt buộc ảnh; đọc ảnh hỏng thì không báo oan là thiếu ảnh."""
+	can = [d.get("name") for d in dong if not _so(d.get("docstatus")) and can_anh(d.get("vgb_tang_loai"))]
+	try:
+		anh = dem_anh(can)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "hang_tang: dem anh don tang")
+		anh = {}
+	for d in dong:
+		d["chua_khai"] = 1 if chua_khai_xong(d, so_anh=anh.get(d.get("name"))) else 0
+		d["chang_tang"] = chang_cua(d.get("vgb_tang_duyet"), d.get("docstatus"), d.get("vgb_tang_ql_tt"), d["chua_khai"])
+	return dong
 
 
 def _dong_cua_to(doc):
@@ -1467,6 +1512,22 @@ def nguoi_dat_tang(lich_su, chu_don):
 	return chu_don
 
 
+def nguoi_lap(name, chu_don):
+	"""Người đã đặt đơn sang Hàng tặng; đơn máy tự lập mà không ai đổi thì rỗng."""
+	ls = []
+	try:
+		for v in frappe.get_all(
+			"Version",
+			filters={"ref_doctype": SI, "docname": name},
+			fields=["owner", "data"], order_by="creation desc", limit_page_length=50,
+		):
+			ls.append({"owner": v.get("owner"), "data": frappe.parse_json(v.get("data") or "{}") or {}})
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "hang_tang: doc lich su don tang")
+	ai = nguoi_dat_tang(ls, chu_don)
+	return "" if ai in (None, "", "Administrator", "Guest") else ai
+
+
 @frappe.whitelist()
 def nhac_nguoi_lap(name):
 	"""Giám đốc nhắc người lập khai nốt đơn tặng còn thiếu (v607).
@@ -1482,18 +1543,8 @@ def nhac_nguoi_lap(name):
 	thieu = thieu_gi(si, so_anh=len(da_co))
 	if not thieu:
 		frappe.throw("Đơn %s đã khai đủ thông tin, không cần nhắc." % name)
-	ls = []
-	try:
-		for v in frappe.get_all(
-			"Version",
-			filters={"ref_doctype": SI, "docname": name},
-			fields=["owner", "data"], order_by="creation desc", limit_page_length=50,
-		):
-			ls.append({"owner": v.get("owner"), "data": frappe.parse_json(v.get("data") or "{}") or {}})
-	except Exception:
-		frappe.log_error(frappe.get_traceback(), "hang_tang: doc lich su don tang")
-	ai = nguoi_dat_tang(ls, si.owner)
-	if not ai or ai in ("Administrator", "Guest"):
+	ai = nguoi_lap(name, si.owner)
+	if not ai:
 		frappe.throw("Không tìm ra người lập đơn %s để nhắc." % name)
 	ma = chuoi(si.get("custom_pancake_display_id")) or name
 	frappe.get_doc({
@@ -1513,6 +1564,17 @@ def nhac_nguoi_lap(name):
 	return {"ok": 1, "nguoi": ai, "ten": ten_nguoi.ten(ai)}
 
 
+def don_cho_giam_doc(them=(), chi_don=None):
+	"""Đơn tặng còn nháp đang Chờ duyệt mà người lập ĐÃ khai xong (v1178). Gồm cả đơn chờ quản lý: giám đốc
+	duyệt thay được. Một nguồn cho số trên Trang chủ và Việc cần làm."""
+	loc = {"docstatus": 0, "vgb_huy": 0, "vgb_pt_thanh_toan": PT_TANG, "vgb_tang_duyet": TT_CHO}
+	if chi_don is not None:
+		loc["name"] = ["in", list(chi_don) or [""]]
+	ds = frappe.get_all(SI, filters=loc, fields=sorted({"name", "docstatus", "vgb_tang_duyet", "vgb_tang_loai",
+		"vgb_tang_ly_do", "vgb_tang_ql_tt", "vgb_tang_ql", *them}), order_by="creation asc", limit_page_length=0)
+	return [d for d in gan_chua_khai(ds) if not d["chua_khai"]]
+
+
 @frappe.whitelist()
 def dem_cho_duyet():
 	"""Số đơn tặng đang chờ duyệt, và bao nhiêu cái chờ quá hạn.
@@ -1522,16 +1584,7 @@ def dem_cho_duyet():
 	"""
 	_quyen()
 	try:
-		ds = frappe.get_all(
-			SI,
-			filters={
-				"docstatus": 0, "vgb_huy": 0,
-				"vgb_pt_thanh_toan": PT_TANG,
-				"vgb_tang_duyet": TT_CHO,
-			},
-			fields=["name", "creation"],
-			limit_page_length=0,
-		)
+		ds = don_cho_giam_doc(["creation"])
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "hang_tang: dem cho duyet")
 		return {"cho": 0, "qua_han": 0}
@@ -1620,11 +1673,12 @@ def _tap(diem="", chang="", loai="", tim="", ky="", tu="", den="", trang_thai=""
 	hom_nay = nowdate()
 	nguoi = frappe.session.user
 	gd = duoc_duyet(nguoi)
+	gan_chua_khai(dong)
 	for d in dong:
 		d["diem_ban"] = _diem_cua_don(d.get("vgb_quay"))
 		d["nhan_loai"] = NHAN_LOAI.get(chuoi(d.get("vgb_tang_loai")), "Chưa chọn")
 		d["da_ghi_so"] = 1 if cint(d.get("docstatus")) == 1 else 0
-		d["chang"] = chang_cua(d.get("vgb_tang_duyet"), d.get("docstatus"), d.get("vgb_tang_ql_tt"))
+		d["chang"] = d["chang_tang"]
 		# v838: người đang xem quyết được bậc quản lý của dòng này không (nút trên màn).
 		d["ql_duoc"] = 1 if (not chi_doc and d["chang"] == "cho_quan_ly" and nguoi != chuoi(d.get("vgb_tang_ql_nguoi_xin"))
 			and (nguoi == chuoi(d.get("vgb_tang_ql")) or gd)) else 0
