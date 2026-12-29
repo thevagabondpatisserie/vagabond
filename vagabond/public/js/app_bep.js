@@ -32945,7 +32945,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1212';
+var APPVER = '1220';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -82014,6 +82014,7 @@ var CRM_ZL_IC = { sau_mua: '🧾', sinh_nhat: '🎂', quay_lai: '👋', quay_lai
 var crmZlDl = null;
 
 function crmZlTrangThai(k) {
+  if (k.sinh_nhat && k.sinh_nhat.nac === 'mo_phong') return crmTag('Mô phỏng, chưa gửi ai', 'lam');
   if (!+k.bat) return crmTag('Đang tắt', 'xam');
   if (+k.san_sang) return crmTag('Đang chạy', 'xanh');
   return crmTag(k.ly_do || 'Chưa chạy được', 'vang');
@@ -82063,6 +82064,16 @@ function crmZlUuDai(k, sua) {
     (sua ? '<button class="btn gh" data-crmzlgiam="' + h(k.ctkm) + '" style="margin:8px 0 0;min-height:44px">✏️ Sửa mức giảm</button>' +
       '<div style="font-size:13px;color:#667085;margin-top:4px;line-height:1.4">Mở chương trình ở màn Khuyến mãi. Đổi mức giảm là đổi cho cả voucher đã gửi khách mà khách chưa dùng.</div>' : ''));
 }
+/* v1220 Nhắc sinh nhật: mốc đang áp, số mô phỏng, so với nhóm không nhắc, và nút Mô phỏng. Số do máy chủ đếm. */
+function crmZlSinhNhat(k, sua) {
+  var s = k.sinh_nhat; if (!s) return '';
+  var chu = 'Nhắc trước sinh nhật (ngày): <b>' + h(s.moc) + '</b>';
+  if (s.nac === 'mo_phong') chu += '<br>Mô phỏng 30 ngày: sẽ nhắc <b>' + money(s.mp_nhac) + '</b> tin, bỏ qua ' + money(s.mp_bo) + '. Xem từng khách và lý do ở nút Tin đã gửi.';
+  if (s.nac !== 'tat' && s.n_nhan + s.n_dc) chu += '<br>Đặt bánh cho dịp sinh nhật: khách được nhắc <b>' + String(s.tl_nhan).replace('.', ',') + '%</b> (' + money(s.n_nhan) + ' khách), nhóm không nhắc ' + String(s.tl_dc).replace('.', ',') + '% (' + money(s.n_dc) + ' khách). ' +
+    (+s.du ? 'Lãi tăng thêm ước tính <b>' + money(s.lai_them) + 'đ</b>, chưa trừ phí tin.' : 'Mỗi nhóm cần đủ 30 khách mới kết luận.');
+  return '<div data-crmzlsn="1" style="font-size:13.5px;color:#344054;line-height:1.55;background:#f8fafc;border-radius:12px;padding:10px 12px;margin:8px 0">' + chu +
+    (sua && !+k.bat ? '<button class="btn gh" data-crmzlmp="' + (s.nac === 'mo_phong' ? 0 : 1) + '" style="margin:8px 0 0;min-height:44px">' + (s.nac === 'mo_phong' ? 'Dừng mô phỏng' : '🧪 Mô phỏng, chưa gửi ai') + '</button>' : '') + '</div>';
+}
 function crmZlThe(k, sua) {
   var d = k.dem || {}, hn = d.hom_nay || {}, bm = d.ba_muoi || {};
   var mau = 'Mẫu Zalo ' + h(k.ma_mau || 'chưa gắn') + ': <b>' + h(k.mau_trang_thai) + '</b>' + (k.mau_gia ? ' · ' + money(+k.mau_gia) + 'đ một tin' : '');
@@ -82074,7 +82085,7 @@ function crmZlThe(k, sua) {
     (sua ? crmCongTac('data-crmzlbat="' + h(k.ma) + '"', +k.bat) : '') + '</div>' +
     '<div style="margin-top:8px">' + crmZlTrangThai(k) + (+k.km ? crmTag('Tin khuyến mãi, chỉ khách đã đồng ý', 'lam') : crmTag('Tin chăm sóc', 'lam')) + '</div>' +
     '<div style="font-size:13.5px;color:#475467;margin:2px 0 4px;line-height:1.5">' + h(k.giai_thich) + '</div>' +
-    crmZlUuDai(k, sua) +
+    crmZlUuDai(k, sua) + crmZlSinhNhat(k, sua) +
     '<div data-crmzldem="' + h(k.ma) + '" style="display:flex;gap:8px;margin:8px 0 6px">' +
     crmZlOSo('Gửi hôm nay', crmZlSo(hn, 'Đã gửi'), '#05603a') + crmZlOSo('Đang chờ', crmZlSo(hn, 'Chờ gửi'), '#93370d') + crmZlOSo('Lỗi', crmZlSo(hn, 'Lỗi'), '#b42318') + '</div>' +
     '<div style="font-size:13px;color:#667085;line-height:1.5">30 ngày: gửi ' + money(crmZlSo(bm, 'Đã gửi')) + ' tin · phí khoảng ' + money(d.phi || 0) + 'đ</div>' +
@@ -82124,6 +82135,11 @@ async function scrCrmZalo(dl) {
     if ((t = e.target.closest('[data-crmzlcd]'))) return crmZlSheetCaiDat(crmZlTim(t.getAttribute('data-crmzlcd')));
     if ((t = e.target.closest('[data-crmzlthu]'))) return crmZlSheetThu(crmZlTim(t.getAttribute('data-crmzlthu')));
     if ((t = e.target.closest('[data-crmzltin]'))) { var ma = t.getAttribute('data-crmzltin'); crmZlTinTt = ''; crmZlTinTim = ''; crmZlTinKy = ''; crmZlTinTu = ''; crmZlTinDen = ''; return go(function () { return scrCrmZaloTin(ma); }); }
+    if ((t = e.target.closest('[data-crmzlmp]'))) {
+      busy(true);
+      try { var m = await api('vagabond.zalo_kich_ban.luu_kich_ban', { ma: 'nhac_sinh_nhat', dat: JSON.stringify({ mo_phong: t.getAttribute('data-crmzlmp') }) }); busy(false); toast(+t.getAttribute('data-crmzlmp') ? 'Đang mô phỏng, chưa gửi ai. Danh sách có sau vài phút, trong giờ gửi.' : 'Đã dừng mô phỏng.', 4000); return scrCrmZalo(m); }
+      catch (er) { busy(false); return toast(errMsg(er), 5000); }
+    }
     if ((t = e.target.closest('[data-crmzlkiem]'))) {
       busy(true);
       try { var d = await api('vagabond.zalo_kich_ban.kiem_mau_zalo', { ma: t.getAttribute('data-crmzlkiem') }); busy(false); toast('Đã hỏi lại Zalo.', 2200); return scrCrmZalo(d); }
@@ -82180,7 +82196,8 @@ function crmZlSheetCaiDat(k) {
       crmZlMuc('Mẫu tin và lúc gửi') +
       crmZlO('crmZlMau', 'MÃ MẪU ZALO', 'Mã mẫu tin đã đăng ký với Zalo. Đổi mã thì máy hỏi lại Zalo mẫu mới đã duyệt chưa.', k.ma_mau, 'chu', ' data-khong-ngan="mã mẫu tin" inputmode="numeric"');
     /* v645: chữ ô số ngày do máy chủ trả theo từng kịch bản, màn không đoán theo mã. */
-    if (k.nhan_ngay) html += crmZlO('crmZlNgay', h(k.nhan_ngay), h(k.goi_y_ngay || ''), k.so_ngay, 'so');
+    if (k.sinh_nhat) html += crmZlO('crmZlMoc', 'CÁC MỐC NHẮC (SỐ NGÀY TRƯỚC SINH NHẬT)', 'Cách nhau bằng dấu phẩy, ví dụ 14, 7, 3, 0. Số 0 là đúng ngày sinh nhật. Khách đã đặt bánh thì các mốc sau tự dừng.', k.sinh_nhat.moc, 'chu', ' data-khong-ngan="danh sách số ngày" inputmode="text"');
+    else if (k.nhan_ngay) html += crmZlO('crmZlNgay', h(k.nhan_ngay), h(k.goi_y_ngay || ''), k.so_ngay, 'so');
     if (k.nhan_nhac) html += crmZlO('crmZlNhac', h(k.nhan_nhac), 'Một khách nhận tối đa một tin này trong bấy nhiêu ngày.', k.nhac_lai_ngay, 'so');
     if (+k.do_hieu_qua) html += crmZlO('crmZlDc', 'NHÓM ĐỐI CHỨNG (%)', 'Phần trăm khách giữ lại không gửi, để báo cáo thứ Hai so được tin này có làm khách quay lại không. Để 0 là gửi tất cả, tối đa 50.', k.doi_chung, 'so');
     if (k.kieu === 'co_san' && String(k.ma).indexOf('den_bu') !== 0) html += '<div style="font-size:13px;color:#667085;margin:12px 0 0;line-height:1.45">Tin này nhắc đúng mã khách đang giữ, ưu đãi và hạn lấy từ chính mã đó, không phát mã mới.</div>';
@@ -82234,6 +82251,7 @@ function crmZlSheetCaiDat(k) {
   function gtO(id) { var o = box.querySelector('#' + id); return o ? o.value : undefined; }
   function docO() {
     var dat = { ma_mau: gtO('crmZlMau'), tran_ngay: gtO('crmZlTran'), gio_tu: gtO('crmZlTu'), gio_den: gtO('crmZlDen') };
+    if (gtO('crmZlMoc') !== undefined) dat.cac_moc = gtO('crmZlMoc');
     if (gtO('crmZlNgay') !== undefined) dat.so_ngay = gtO('crmZlNgay');
     if (gtO('crmZlNhac') !== undefined) dat.nhac_lai_ngay = gtO('crmZlNhac');
     if (gtO('crmZlDc') !== undefined) dat.doi_chung = gtO('crmZlDc');
@@ -82241,7 +82259,7 @@ function crmZlSheetCaiDat(k) {
     return dat;
   }
   function datO(dat) {
-    var map = { ma_mau: 'crmZlMau', tran_ngay: 'crmZlTran', gio_tu: 'crmZlTu', gio_den: 'crmZlDen', so_ngay: 'crmZlNgay', nhac_lai_ngay: 'crmZlNhac',
+    var map = { ma_mau: 'crmZlMau', tran_ngay: 'crmZlTran', gio_tu: 'crmZlTu', gio_den: 'crmZlDen', so_ngay: 'crmZlNgay', cac_moc: 'crmZlMoc', nhac_lai_ngay: 'crmZlNhac',
       han_ngay: 'crmZlHan', ten_uu_dai: 'crmZlTenUd', dieu_kien: 'crmZlDk', doi_chung: 'crmZlDc' };
     Object.keys(map).forEach(function (f) { var o = box.querySelector('#' + map[f]); if (o && dat[f] !== undefined) o.value = dat[f]; });
   }
@@ -82277,12 +82295,12 @@ async function scrCrmZaloTin(ma, them) {
   crmZlTinDong = bat ? crmZlTinDong.concat(d.ds || []) : (d.ds || []);
   crmZlTinCon = +d.con_nua ? 1 : 0;
   if (!bat) crmZlTinDem = d.dem || null;
-  var cc = { ma: 'crmZlTin', chang: { nhieu: 1, ds: ['Đã gửi', 'Chờ gửi', 'Lỗi', 'Bỏ qua'].map(function (t) { return { k: t, ten: t }; }), dem: crmZlTinDem, chon: crmZlTinTt, tatCa: 'Tất cả' },
+  var cc = { ma: 'crmZlTin', chang: { nhieu: 1, ds: ['Đã gửi', 'Chờ gửi', 'Lỗi', 'Bỏ qua', 'Mô phỏng'].map(function (t) { return { k: t, ten: t }; }), dem: crmZlTinDem, chon: crmZlTinTt, tatCa: 'Tất cả' },
     /* Codex PR #517 vòng 6: chip khoảng ngày dùng chung, lọc ở máy chủ; số đếm trạng thái theo phạm vi lọc (AGENTS.md mục 3). */
     ky: { chon: crmZlTinKy, tu: crmZlTinTu, den: crmZlTinDen },
     /* Codex PR #517 vòng 2: tìm ở máy chủ, ra cả dòng chưa tải (AGENTS.md 2b.5). */
     tim: { goiY: 'Tìm tên khách, số điện thoại, hoá đơn, voucher', gt: crmZlTinTim, quet: true } };
-  var mauTt = { 'Đã gửi': 'xanh', 'Chờ gửi': 'vang', 'Lỗi': 'do', 'Bỏ qua': 'xam' };
+  var mauTt = { 'Đã gửi': 'xanh', 'Chờ gửi': 'vang', 'Lỗi': 'do', 'Bỏ qua': 'xam', 'Mô phỏng': 'lam' };
   var html = dsCongCu(cc) + (crmZlTinDong.length ? '<div class="card">' + crmZlTinDong.map(function (r) {
     return '<div data-crmzltinkh="' + h(r.khach) + '" style="padding:12px 14px;border-bottom:1px solid #f0f2f6;cursor:pointer">' +
       '<div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:14.5px">' + h(r.ten_khach) + '</b>' + crmTag(r.trang_thai, mauTt[r.trang_thai]) + '</div>' +

@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1220
+- Nhắc sinh nhật sắp tới qua Zalo
+Mới: Nhắc sinh nhật trước 14, 7, 3 ngày và đúng ngày, tự dừng khi khách đã đặt bánh. Đang tắt, có nút Mô phỏng để xem trước. | Nhắc sinh nhật sắp tới qua Zalo
+Việc Marketing: Bấm Mô phỏng ở thẻ Nhắc sinh nhật sắp tới, vài ngày sau xem danh sách sẽ nhắc. | Nhắc sinh nhật sắp tới qua Zalo
+
 ## v1212
 - Nối tin Facebook, Instagram của Sonneto vào Madeleine
 - Madeleine: trả lời khách Sonneto

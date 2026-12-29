@@ -447,3 +447,5 @@ from vagabond.khung.kiem_that import thu_nhac_duyet_1196  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_co_banh_1198  # noqa: F401,E402
 # v1212 tin Facebook, Instagram của Sonneto về Madeleine.
 from vagabond.khung.kiem_that import thu_sonneto_chat_1212  # noqa: F401,E402
+# v1220 nhắc sinh nhật: dừng khi đã đặt qua mọi kênh, mô phỏng không gửi, gợi ý bánh.
+from vagabond.khung.kiem_that import thu_nhac_sinh_nhat_1220  # noqa: F401,E402

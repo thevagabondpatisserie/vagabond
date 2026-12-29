@@ -10574,6 +10574,132 @@
     "mac_dinh": "Đăng nhập bằng số điện thoại đặt bánh để dùng điểm cho đơn {don}.",
     "nhieu_dong": true
   },
+  "tv1220_con": {
+    "ten": "Sinh nhật ở trang thành viên: Dòng nhỏ khi còn mấy ngày",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Còn {con} ngày tới sinh nhật {ngay}",
+    "nhieu_dong": false
+  },
+  "tv1220_nay": {
+    "ten": "Sinh nhật ở trang thành viên: Dòng nhỏ đúng ngày sinh nhật",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Chúc mừng sinh nhật Quý khách",
+    "nhieu_dong": false
+  },
+  "tv1220_da_dat": {
+    "ten": "Sinh nhật ở trang thành viên: Tiêu đề khi đã đặt bánh",
+    "nhom": "thanh_vien",
+    "mac_dinh": "The Vagabond đã nhận đơn bánh cho dịp này",
+    "nhieu_dong": false
+  },
+  "tv1220_da_dat_chu": {
+    "ten": "Sinh nhật ở trang thành viên: Câu khi đã đặt bánh",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Quý khách sẽ không nhận thêm lời nhắc sinh nhật.",
+    "nhieu_dong": false
+  },
+  "tv1220_ten": {
+    "ten": "Sinh nhật ở trang thành viên: Tiêu đề gợi ý bánh",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Bánh cho ngày sinh nhật",
+    "nhieu_dong": false
+  },
+  "tv1220_nguoi": {
+    "ten": "Sinh nhật ở trang thành viên: Nhãn số người",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Số người",
+    "nhieu_dong": false
+  },
+  "tv1220_tat_ca": {
+    "ten": "Sinh nhật ở trang thành viên: Lựa chọn mọi số người",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Tất cả",
+    "nhieu_dong": false
+  },
+  "tv1220_toi": {
+    "ten": "Sinh nhật ở trang thành viên: Lựa chọn số người",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Tới {n} người",
+    "nhieu_dong": false
+  },
+  "tv1220_tien": {
+    "ten": "Sinh nhật ở trang thành viên: Nhãn ngân sách",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Ngân sách",
+    "nhieu_dong": false
+  },
+  "tv1220_moi_gia": {
+    "ten": "Sinh nhật ở trang thành viên: Lựa chọn mọi mức giá",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Mọi mức giá",
+    "nhieu_dong": false
+  },
+  "tv1220_duoi": {
+    "ten": "Sinh nhật ở trang thành viên: Lựa chọn mức giá",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Tới {tien}",
+    "nhieu_dong": false
+  },
+  "tv1220_het": {
+    "ten": "Sinh nhật ở trang thành viên: Câu khi chưa có bánh phù hợp",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Chưa có bánh phù hợp còn nhận được cho dịp này. Quý khách vui lòng chọn số người hoặc ngân sách khác.",
+    "nhieu_dong": true
+  },
+  "tv1220_nhan": {
+    "ten": "Sinh nhật ở trang thành viên: Câu trên danh sách bánh",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Các bánh còn nhận đặt, nhận ngày {ngay}.",
+    "nhieu_dong": false
+  },
+  "tv1220_phan": {
+    "ten": "Sinh nhật ở trang thành viên: Khẩu phần của bánh",
+    "nhom": "thanh_vien",
+    "mac_dinh": "{a} tới {b} người",
+    "nhieu_dong": false
+  },
+  "tv1220_dat": {
+    "ten": "Sinh nhật ở trang thành viên: Nút đặt bánh",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Đặt bánh",
+    "nhieu_dong": false
+  },
+  "tv1220_loi": {
+    "ten": "Sinh nhật ở trang thành viên: Câu khi chưa tải được gợi ý",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Chưa tải được gợi ý bánh. Quý khách vui lòng thử lại sau.",
+    "nhieu_dong": false
+  },
+  "tv1220_kenh": {
+    "ten": "Sinh nhật ở trang thành viên: Hồ sơ, tên mục chọn cách nhắc",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Nhắc sinh nhật",
+    "nhieu_dong": false
+  },
+  "tv1220_k_zalo": {
+    "ten": "Sinh nhật ở trang thành viên: Hồ sơ, nhắc qua Zalo",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Qua Zalo",
+    "nhieu_dong": false
+  },
+  "tv1220_k_trang": {
+    "ten": "Sinh nhật ở trang thành viên: Hồ sơ, chỉ nhắc trên trang",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Chỉ trên trang này",
+    "nhieu_dong": false
+  },
+  "tv1220_k_tat": {
+    "ten": "Sinh nhật ở trang thành viên: Hồ sơ, không nhắc",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Không nhắc",
+    "nhieu_dong": false
+  },
+  "tv1220_k_ghi": {
+    "ten": "Sinh nhật ở trang thành viên: Hồ sơ, câu giải thích cách nhắc",
+    "nhom": "thanh_vien",
+    "mac_dinh": "Nhắc qua Zalo cần bật ô đồng ý nhận tin ở trên. Lời nhắc tự dừng khi Quý khách đã đặt bánh.",
+    "nhieu_dong": true
+  },
   "bgs890_td_trang": {
     "ten": "Bảng giá sỉ: Tiêu đề thẻ trình duyệt",
     "nhom": "banh_si",

@@ -221,6 +221,54 @@
     return ra;
   }
 
+  /* v1220 Sinh nhật sắp tới: chọn số người, ngân sách, ra bánh còn nhận được đúng dịp, bấm là vào đặt bánh. Khách đã đặt thì chỉ báo đã nhận đơn. */
+  function veSinhNhat(s) {
+    const g = tim('sinh-nhat'); if (!g) return;
+    an(g, !s); g.replaceChildren(); if (!s) return;
+    g.append(tao('p', s.con ? C('tv1220_con', 'Còn {con} ngày tới sinh nhật {ngay}', { con: s.con, ngay: String(s.ngay).slice(0, 5) }) : C('tv1220_nay', 'Chúc mừng sinh nhật Quý khách'), 'nhan cyan'));
+    if (s.da_dat) {
+      g.append(tao('h2', C('tv1220_da_dat', 'The Vagabond đã nhận đơn bánh cho dịp này')), tao('p', C('tv1220_da_dat_chu', 'Quý khách sẽ không nhận thêm lời nhắc sinh nhật.'), 'phu nho'));
+      return;
+    }
+    g.append(tao('h2', C('tv1220_ten', 'Bánh cho ngày sinh nhật')));
+    const nhom = (khoa, nhan, ds) => {
+      const o = tao('div', '', 'chips');
+      ds.forEach(([v, chu]) => {
+        const b = tao('button', chu); b.type = 'button'; b.setAttribute('data-sn-' + khoa, v); b.setAttribute('aria-pressed', Number(s[khoa === 'nguoi' ? 'nguoi' : 'ngan_sach']) === v ? 'true' : 'false');
+        b.onclick = () => chonSinhNhat(khoa === 'nguoi' ? v : s.nguoi, khoa === 'nguoi' ? s.ngan_sach : v);
+        o.append(b);
+      });
+      g.append(tao('p', nhan, 'nhan'), o);
+    };
+    nhom('nguoi', C('tv1220_nguoi', 'Số người'), [[0, C('tv1220_tat_ca', 'Tất cả')]].concat([4, 8, 12, 20].map(n => [n, C('tv1220_toi', 'Tới {n} người', { n: n })])));
+    nhom('tien', C('tv1220_tien', 'Ngân sách'), [[0, C('tv1220_moi_gia', 'Mọi mức giá')]].concat([700000, 1000000, 1500000].map(n => [n, C('tv1220_duoi', 'Tới {tien}', { tien: dong(n) })])));
+    if (!s.banh.length) {
+      g.append(tao('p', C('tv1220_het', 'Chưa có bánh phù hợp còn nhận được cho dịp này. Quý khách vui lòng chọn số người hoặc ngân sách khác.'), 'phu'));
+      return;
+    }
+    g.append(tao('p', C('tv1220_nhan', 'Các bánh còn nhận đặt, nhận ngày {ngay}.', { ngay: s.nhan }), 'phu nho'));
+    const ds = tao('div', '', 'sn-ds');
+    s.banh.forEach(b => {
+      const a = tao('a', '', 'sn-banh'); a.href = b.link;
+      const hinh = tao('span', '', 'sn-hinh');
+      if (/^(https:\/\/|\/(files|assets)\/)/.test(b.anh || '')) { const i = tao('img'); i.src = b.anh; i.alt = ''; i.loading = 'lazy'; hinh.append(i); }
+      const chu = tao('span', '', 'sn-chu');
+      chu.append(tao('b', b.ten), tao('small', [b.cm ? b.cm + ' cm' : '', b.nguoi ? C('tv1220_phan', '{a} tới {b} người', { a: b.nguoi[0], b: b.nguoi[1] }) : ''].filter(Boolean).join(' · ')), tao('span', dong(b.gia), 'sn-gia'));
+      a.append(hinh, chu, tao('span', C('tv1220_dat', 'Đặt bánh'), 'sn-dat')); ds.append(a);
+    });
+    g.append(ds);
+  }
+  let luotSn = 0;
+  async function chonSinhNhat(nguoi, tien) {
+    const luot = ++luotSn;
+    try {
+      const r = await api('goi_y_sinh_nhat', { nguoi: nguoi, ngan_sach: tien });
+      if (luot !== luotSn) return; /* khách đã bấm lựa chọn khác, bỏ câu trả lời cũ */
+      if (!r.ok) throw new Error(lyDo[r.ly_do] || C('tv1220_loi', 'Chưa tải được gợi ý bánh. Quý khách vui lòng thử lại sau.'));
+      veSinhNhat(r.sinh_nhat);
+    } catch (e) { if (luot === luotSn) bao(e.message, true); }
+  }
+
   /* J1c: lõi ở góc, mỗi hạng theo chi tiêu một cung, hạng cao gần lõi nhất. */
   function veHanhTrinh(tl, hang, td) {
     const k = tim('hanh-trinh'), ve = tim('ht-ve');
@@ -503,6 +551,7 @@
     const sh = tl && tl.sap_het;
     an(tim('diem-het'), !(dungDuoc && sh && Number(sh.diem) > 0));
     if (sh && Number(sh.diem) > 0) ghepCum(tim('diem-het'), C('tv658_sap_het', '{diem} hết hạn ngày {ngay}. Dùng trước để không mất.', { diem: '{diem}', ngay: '{ngay}' }), { diem: so(sh.diem) + ' ' + C('tv658_diem', 'điểm'), ngay: sh.ngay || '' });
+    luotSn++; veSinhNhat(d.sinh_nhat);
     veT1(tim('the-le'), tl, hang, td);
     veU3(tim('dung-diem'), dungDuoc ? tl : null, d.diem, true);
     const muc = d.muc || { du: 0, tong: 5, thieu_qua: [] };
@@ -610,13 +659,25 @@
     const chu = tao('span', ''); chu.append(tao('b', C('tv6_dy_tieu_de', 'Đồng ý nhận tin từ Vagabond qua Zalo')),
       tao('small', C('tv6_dy_mo_ta', 'Quà sinh nhật, voucher, báo đơn bánh. Tắt lúc nào cũng được trong trang thành viên.')));
     dy.append(ck, chu); f.append(dy);
+    if (cheDo !== 'qua') { /* v1220: khách chọn nơi nhận nhắc sinh nhật hoặc ngừng nhắc */
+      const o = tao('div', '', 'o-st'), ds = tao('div', '', 'chips');
+      o.append(tao('span', C('tv1220_kenh', 'Nhắc sinh nhật'), 'nhan'));
+      [['Zalo', C('tv1220_k_zalo', 'Qua Zalo')], ['Trang thành viên', C('tv1220_k_trang', 'Chỉ trên trang này')], ['Không nhắc', C('tv1220_k_tat', 'Không nhắc')]].forEach(([v, ten]) => {
+        const b = tao('button', ten); b.type = 'button'; b.setAttribute('data-kenh-nhac', v); b.setAttribute('aria-pressed', (hs.kenh_nhac || 'Zalo') === v ? 'true' : 'false');
+        b.onclick = () => ds.querySelectorAll('[data-kenh-nhac]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+        ds.append(b);
+      });
+      o.append(ds, tao('small', C('tv1220_k_ghi', 'Nhắc qua Zalo cần bật ô đồng ý nhận tin ở trên. Lời nhắc tự dừng khi Quý khách đã đặt bánh.'), 'phu nho'));
+      f.append(o);
+    }
     const nut = tao('button', cheDo === 'qua' ? C('tv6_nhan_qua_nut', 'Nhận quà {uu_dai}', { uu_dai: soQua(d && d.qua && d.qua.uu_dai) }) : C('tv6_luu_ho_so', 'Lưu hồ sơ'), 'chinh rong');
     nut.id = cheDo === 'qua' ? 'nut-nhan-qua' : 'nut-luu-hs'; f.append(nut);
   }
   function docForm(f) {
     const gt = id => { const o = f.querySelector('#' + id); return o ? String(o.value || '').trim() : ''; };
     const ck = f.querySelector('#o-dong-y');
-    return { ten: gt('o-ten'), ngay: gt('o-ngay'), thang: gt('o-thang'), nam: gt('o-nam'), email: gt('o-email'),
+    const kn = Array.prototype.filter.call(f.querySelectorAll('[data-kenh-nhac]'), b => b.getAttribute('aria-pressed') === 'true')[0];
+    return { kenh_nhac: kn ? kn.getAttribute('data-kenh-nhac') : undefined, ten: gt('o-ten'), ngay: gt('o-ngay'), thang: gt('o-thang'), nam: gt('o-nam'), email: gt('o-email'),
       so_thich: Array.prototype.filter.call(f.querySelectorAll('[data-st]'), b => b.getAttribute('aria-pressed') === 'true').map(b => b.getAttribute('data-st')),
       dong_y_zalo: !!(ck && ck.checked) };
   }
