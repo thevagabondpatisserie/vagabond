@@ -537,6 +537,12 @@ def _gan_ten_hang(nhom, cac_ma):
 			m["hang_chon"] = next((i for i, o in enumerate(ds_) if o is chon), -1)
 		g["tien"] = round(sum(m["mua"] * _gia_hien(m) for m in g["mon"]))
 		g["tien_thue"] = round(sum(m["mua"] * _gia_hien(m) * flt(m.get("thue")) / 100 for m in g["mon"]))
+	try:
+		from vagabond import dac_diem_hang
+
+		dac_diem_hang.gan_lua_chon([m for g in nhom for m in g["mon"]])
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "gom_mua: nhãn hiệu, quy cách")
 
 
 def _gia_hien(m):

@@ -214,6 +214,7 @@ def xem_po(name):
 				"ma": r.item_code,
 				"ten": r.item_name,
 				"hang": r.get("vgb_hang_mua") or "",
+				"dd": r.get("vgb_dac_diem") or "",
 				"dan": r.get("vgb_dan_ncc") or "",
 				"giao": ten_ngan_bo_phan(r.get("vgb_giao_cho") or ""),
 				"kho": ten_ngan_kho(r.warehouse),
