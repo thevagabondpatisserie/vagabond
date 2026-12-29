@@ -208,8 +208,8 @@ function gmMoTaHang(m, o, gia) {
 
 /* THUẦN: giá một đơn vị kho đổi ra đơn vị mua, kèm chữ: "2.000.000 đ/Kg". */
 function gmChuGia(m, o, gia) { var u = gmDvGia(m, o); return money(gia * u.he_so) + ' đ/' + u.dvt; }
-function gmNutGia(m, i) {
-  return '<button type="button" data-gmgia="' + h(m.ma) + '" data-gmphan="' + i + '" style="min-height:44px;border:0;background:none;color:#0B7C93;font-size:13.5px;font-weight:700;padding:0 14px 0 0">Sửa giá</button>';
+function gmNutGia(m, i, o) {
+  return '<button type="button" data-gmgia="' + h(m.ma) + '" data-gmphan="' + i + '" style="min-height:44px;border:0;background:none;color:#0B7C93;font-size:13.5px;font-weight:700;padding:0 14px 0 0">' + (o && m.dd_sua ? 'Sửa giá, nhãn hiệu' : 'Sửa giá') + '</button>';
 }
 /* Nhắc khi tên hàng ghi hạng khác hạng của món (ten_hang_ncc.khac_hang), không chặn. */
 function gmNhacHang(m, p) {
@@ -219,6 +219,11 @@ function gmNhacHang(m, p) {
   return chu && '<div style="font-size:13px;line-height:1.5;color:#b45309;font-weight:400">' + h(chu) + '</div>';
 }
 
+/* v1183: Nhãn hiệu, Xuất xứ, Quy cách sẽ in trên đơn. Tên gốc đã hiện ngay trên nên không nhắc lại. */
+function gmDacDiem(o) {
+  var ds = ddhDoc(o.dd).filter(function (x) { return x[0] !== 'Tên hàng'; });
+  return ds.length ? '<div style="font-size:13px;line-height:1.5;color:#1f2937">' + ds.map(function (x) { return (x[0] ? x[0] + ': ' : '') + h(x[1]); }).join('<br>') + '</div>' : '';
+}
 /* v991: khối tên hàng dưới mỗi món. Không có tên nào thì chỉ có nút Sửa giá; có tên thì luôn đổi được,
    kể cả đổi về Không ghi tên hàng; từ hai tên mới có nút mua thêm hãng khác. */
 function gmKhoiHang(m, nccNhom) {
@@ -229,20 +234,20 @@ function gmKhoiHang(m, nccNhom) {
   var kieu = 'flex:1 1 100%;min-width:0;text-align:left;font-size:13.5px;line-height:1.45;color:#1f2937;';
   return '<div style="padding:0 14px 10px 14px">' + chot + phan.map(function (p, i) {
     var chu = p.o ? '<b style="word-break:break-word">' + h(p.o.ten) + '</b><div style="font-size:13px;color:#5a6070">' + h(gmMoTaHang(m, p.o, p.gia)) +
-      (p.o.ncc !== nccNhom ? ' · <b>đơn riêng cho ' + h(p.o.ten_ncc) + '</b>' : '') + '</div>' +
+      (p.o.ncc !== nccNhom ? ' · <b>đơn riêng cho ' + h(p.o.ten_ncc) + '</b>' : '') + '</div>' + gmDacDiem(p.o) +
       (p.o.da_chot === false ? '<div style="font-size:13px;color:#b45309">Chưa thấy ghi hãng được mua, kiểm lại trước khi đặt</div>' : '') + gmNhacHang(m, p) :
       '<b>' + (p.khong ? 'Không ghi tên hàng' : 'Chưa chọn tên hàng') + '</b><div style="font-size:13px;color:#5a6070">' +
         (gmGiaPhan(m, p) ? (p.gia != null ? 'giá sửa ' : 'giá lần trước ') + h(gmChuGia(m, null, gmGiaPhan(m, p))) : 'chưa có giá mua') + '</div>' + gmNhacHang(m, p);
     return '<div style="display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:8px">' +
       '<button type="button" data-gmhang="' + h(m.ma) + '" data-gmphan="' + i + '" style="' + kieu +
         'display:flex;gap:8px;min-height:44px;background:#f2f7f8;border:1px solid #d6e6ea;border-radius:10px;padding:7px 10px"><span style="flex:1;min-width:0">' + chu + '</span><span style="color:#0B7C93;font-size:13px;flex:none">Đổi</span></button>' +
-      (tach ? gmNutGia(m, i) + '<div style="flex:1;text-align:right;font-size:13px;color:#5a6070">' + (i ? 'Số mua' : 'Còn lại') + ' (' + h(m.dvt) + ')</div>' : '') +
+      (tach ? gmNutGia(m, i, p.o) + '<div style="flex:1;text-align:right;font-size:13px;color:#5a6070">' + (i ? 'Số mua' : 'Còn lại') + ' (' + h(m.dvt) + ')</div>' : '') +
       (i ? '<input class="tin" data-gmthem="' + h(m.ma) + '" data-gmphan="' + i + '" inputmode="decimal" data-sl="1" value="' + h(slChuoi(p.sl)) +
         '" style="width:120px;margin:0;padding-left:4px;padding-right:4px;text-align:center;flex:none" aria-label="Số mua ' + h(p.o.ten) + '">' +
         '<button type="button" data-gmbo="' + h(m.ma) + '" data-gmphan="' + i + '" aria-label="Bỏ hãng này" style="width:44px;height:44px;flex:none;border:0;background:none;font-size:18px;color:#6b7280">✕</button>'
         : tach ? '<div data-gmcon="' + h(m.ma) + '" style="width:120px;flex:none;text-align:center;font-size:14px;font-weight:700">' + (isNaN(p.sl) ? '?' : num(p.sl)) + '</div><div style="width:44px;flex:none"></div>' : '') + '</div>';
   }).join('') +
-    (tach ? '' : gmNutGia(m, 0)) +
+    (tach ? '' : gmNutGia(m, 0, phan[0].o)) +
     (ds.length > phan.length && phan[0].o ? '<button type="button" data-gmthemhang="' + h(m.ma) + '" style="min-height:44px;border:0;background:none;color:#0B7C93;font-size:13.5px;font-weight:700;padding:0">＋ Mua thêm hãng khác</button>' : '') +
     '</div>';
 }
@@ -757,7 +762,14 @@ function gmSuaGia(ma, i) {
   var m = gmTimMon(ma), p = m && gmPhan(m)[i];
   if (!p) return;
   var u = gmDvGia(m, p.o);
-  sgHop({ ten: m.ten + (p.o ? ' (' + p.o.ten + ')' : ''), dvt: u.dvt, gia: gmGiaPhan(m, p) * u.he_so, hang: null, luu: async function (gia) {
+  sgHop({ ten: m.ten + (p.o ? ' (' + p.o.ten + ')' : ''), dvt: u.dvt, gia: gmGiaPhan(m, p) * u.he_so, hang: null, dd: p.o && m.dd_sua ? p.o.dd || '' : null, luu: async function (gia, ten, dd) {
+    if (dd) {
+      busy(1);
+      try { p.o.dd = (await api('vagabond.dac_diem_hang.luu', { ma: ma, ncc: p.o.ncc, ten: p.o.ten, dac_diem: JSON.stringify(dd) })).dd; }
+      finally { busy(0); }
+      /* Chỉ sửa ba ô thì không biến giá lần trước thành giá sửa tay. */
+      if (Math.abs(gia - gmGiaPhan(m, p) * u.he_so) < 1e-6) return scrGomMua(1);
+    }
     var g = GM.hang[ma] = GM.hang[ma] || {};
     g.them = g.them || [];
     if (i) g.them.filter(function (x) { return gmTimHang(m, x); })[i - 1].gia = gia / u.he_so;

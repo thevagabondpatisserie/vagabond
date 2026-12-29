@@ -107,10 +107,10 @@ def _ban_in():
 		po = _po(w, _dung(w, 8, 5, 0, None), "2027-01-05")
 		in_ra = lambda: frappe.render_template(frappe.db.get_value("Print Format", mau.name, "html"), {"doc": po})  # noqa: E731
 		la("sửa mẫu, lần hai không đổi", (in_don_mua.sua_mau_in_tren_site(mau.name), in_don_mua.sua_mau_in_tren_site(mau.name)), (1, 0))
-		la("in từng món", in_ra(), "[10%|10,000|110,000][5%|5,000|105,000][0%|0|100,000][10%|10,000|110,000]")
+		la("in từng món", in_ra(), "[10%|10.000|110.000][5%|5.000|105.000][0%|0|100.000][10%|10.000|110.000]")
 		la("tổng các dòng bằng tổng đơn", round(sum(in_don_mua.vgb_thue_in(po, d)["tien"] for d in po.items)), _so(po)[2])
 		_doi_can(po, "2026-12-31")
-		dung("cần hàng trong tháng 12 in 8%", in_ra().startswith("[8%|8,000|108,000]"))
+		dung("cần hàng trong tháng 12 in 8%", in_ra().startswith("[8%|8.000|108.000]"))
 
 
 @ca("v1054 thật: đơn mua tháng 12 nhập kho sau hạn thì phiếu nhập tính 10%, nhập trong hạn giữ 8%; sổ kho và sổ cái như cũ; trả hàng theo tờ gốc")

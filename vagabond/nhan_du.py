@@ -55,7 +55,7 @@ O_DAU = ("supplier", "company", "currency", "conversion_rate", "buying_price_lis
 	# v1058: đơn gốc đã chọn thuế suất (kể cả KCT) thì phần dư theo đúng lựa chọn đó.
 	thue_don_mua.O_CHON, thue_don_mua.O_GOM)
 O_DONG = ("item_code", "item_name", "description", "uom", "stock_uom", "conversion_factor", "rate",
-	"warehouse", "cost_center", "project", "expense_account", "item_tax_template", "vgb_hang_mua", "vgb_giao_cho",
+	"warehouse", "cost_center", "project", "expense_account", "item_tax_template", "vgb_hang_mua", "vgb_dac_diem", "vgb_giao_cho",
 	thue_don_mua.O_DONG)
 O_ANH = ("custom_hinh_nhan_hang_1", "custom_hinh_nhan_hang_2", "custom_scan_bien_ban")
 
