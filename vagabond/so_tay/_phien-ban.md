@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1212
+- Nối tin Facebook, Instagram của Sonneto vào Madeleine
+- Madeleine: trả lời khách Sonneto
+Mới: Tin khách nhắn Facebook, Instagram của Sonneto vào chung Madeleine, có nhãn Sonneto, trả lời ngay trong app. | Madeleine: trả lời khách Sonneto
+Việc Sales / Quầy: Mở Madeleine thấy dòng khách có nhãn Sonneto thì tự trả lời tay, trợ lý không soạn câu cho khách này. | Madeleine: trả lời khách Sonneto
+
 ## v1211
 - Việc trên hệ thống trước khi Ra ca
 Mới: Nút Ra ca ghi rõ việc đang giữ, ví dụ "Còn: Chốt két". Phiếu nhập kho chỉ nhắc, không giữ Ra ca. | Việc trên hệ thống trước khi Ra ca
