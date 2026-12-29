@@ -1623,7 +1623,7 @@ Từ khoá: đếm bánh, kiểm bánh cuối ngày, kiểm tay, lệch, thiếu
 |---|---|
 | Đếm xong còn bán tiếp | Không cần đếm lại, hệ thống tự trừ phần bán sau lúc đếm |
 | Nhận thêm bánh sau khi đếm | Đếm lại đúng món đó |
-| Đơn không giao được, bánh mang về tủ | Đếm cả bánh đó. Hệ thống báo dư là đúng, bấm [[Xem chỗ lệch]] sẽ thấy đơn |
+| Đơn không giao được, bánh mang về tủ | Đếm cả bánh đó, báo dư là đúng |
 | Món không có trong danh sách | Bấm [[Thêm mã]] ở bảng rồi đếm |
 | Ghi nhầm | Gõ số khác. Xoá trắng ô là bỏ lần đếm |
 
