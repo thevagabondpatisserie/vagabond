@@ -140,6 +140,8 @@ def _don():
 	m = _mua()
 	mon = _dung(m, 8, 8)
 	w = _w()
+	# Đúng nhóm vai Thu mua ở nguoi_dung.py: Purchase User để ERPNext cho đọc tài khoản phải trả lúc lưu đơn.
+	frappe.get_doc("User", w["tm"]).add_roles("Purchase User")
 	with um.patch("vagabond.kenh_zalo.bao", lambda *a, **k: None), _theo_vai_cua_ca(w):
 		d = _in(w)
 		ma = d["name"]

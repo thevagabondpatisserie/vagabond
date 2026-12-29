@@ -574,7 +574,7 @@ Từ khoá: in ấn, bao bì, duyệt giá in, đặt in, in lại, hộp, túi,
 2. Bấm [[Duyệt giá]], hoặc [[Chưa đồng ý]] kèm lý do để designer hỏi lại.
 3. Designer đặt nhà in rồi bấm [[Đã đặt in]], chọn ngày hẹn giao.
 4. Cần đơn mua thì Thu mua bấm [[Soạn đơn mua]]: đơn soạn từ tờ báo giá đã duyệt, nối sẵn với brief.
-5. Lần sau in tiếp: mở brief cũ, bấm [[In lại mẫu này]]. File đã duyệt có sẵn.
+5. Lần sau in tiếp: mở brief cũ, bấm [[In lại mẫu này]]. File đã duyệt có sẵn. Mẫu in cho đơn khách thì ghi đơn lần này, hay chọn Tiệm dùng.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |

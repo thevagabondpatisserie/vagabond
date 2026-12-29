@@ -304,7 +304,7 @@ def _chi_thu_mua(user, vai=None):
 	"""Người đọc brief chỉ nhờ vai Thu mua: Desk, API tài liệu và tệp đính kèm cũng phải theo `quyen`."""
 	vai = set(vai) if vai is not None else _vai(user)
 	soan, duyet, gd = _bac(user, vai)
-	return bool(_tm(user, vai) and not (soan or duyet or gd or user == "Administrator" or "System Manager" in vai))
+	return bool(_tm(user, vai) and not (soan or duyet or gd or user == "Administrator"))
 
 
 def co_quyen_doc(doc, ptype=None, user=None):
