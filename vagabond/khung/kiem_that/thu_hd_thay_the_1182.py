@@ -18,27 +18,30 @@ PI = "Purchase Invoice"
 TEN = "Món thử v1182"
 
 
-def _mi(so, trang_thai, mst, hd_goc=""):
+def _mi(so, trang_thai, mst, dvt, hd_goc=""):
 	return _luu(frappe.get_doc({
 		"doctype": "MInvoice Invoice", "ma_hd_id": "kiem-1182-" + frappe.generate_hash(length=20),
 		"loai": "Đầu vào", "ky_hieu": "C26KTT", "so_hd": so, "ngay_lap": today(),
 		"nguoi_mua_ban": "Kiểm thử trong điểm lưu v1182", "mst_doi_tac": mst,
 		"tien_truoc_thue": 100000, "tien_thue": 0, "tong_tien": 100000, "trang_thai": trang_thai, "hd_goc": hd_goc,
-		"chi_tiet": frappe.as_json([{"ten": TEN, "sluong": 1, "dgia": 100000, "thtien": 100000, "dvtinh": "Cái"}]),
+		"chi_tiet": frappe.as_json([{"ten": TEN, "sluong": 1, "dgia": 100000, "thtien": 100000, "dvtinh": dvt}]),
 	}))
 
 
 def _dung(ghi_so=False):
 	so = int(frappe.generate_hash(length=8), 16)
 	mst, so_goc = "03" + str(so % 10 ** 8).zfill(8), 30000 + so % 60000
-	g = _mi(str(so_goc), "Gốc", mst)
 	goc = _phieu([(TEN, 1, 100000)])
+	# Món lấy từ kho dữ liệu bench nên đơn vị mỗi lượt một khác: hoá đơn thử ghi đúng đơn vị của
+	# món đó, không thì cửa quy đổi đơn vị chặn ghi sổ (bench #1184 chạy trúng món tính bằng Yard).
+	dvt = frappe.db.get_value("Item", goc.items[0].item_code, "stock_uom")
+	g = _mi(str(so_goc), "Gốc", mst, dvt)
 	goc.custom_minvoice_id = g.name
 	if not khong_nem("lưu tờ gốc lúc còn là Gốc", lambda: _luu(goc)):
 		return None
 	if ghi_so and not khong_nem("ghi sổ tờ gốc", lambda: goc.submit() or True):
 		return None
-	t = _mi(str(so_goc + 7), "Thay thế", mst, "KH C26KTT - So %s - Ngay %s" % (so_goc, today()))
+	t = _mi(str(so_goc + 7), "Thay thế", mst, dvt, "KH C26KTT - So %s - Ngay %s" % (so_goc, today()))
 	moi = _phieu([(TEN, 1, 100000)], goc.items[0].item_code, goc.supplier)
 	moi.custom_minvoice_id = t.name
 	if not khong_nem("lưu tờ thay thế", lambda: _luu(moi)):
