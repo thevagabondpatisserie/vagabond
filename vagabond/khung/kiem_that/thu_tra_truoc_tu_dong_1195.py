@@ -18,10 +18,11 @@ from frappe.utils import flt
 
 from vagabond import duyet_chi as dc
 from vagabond import ho_so_tt as hs
+from vagabond import lo_chi as lc
 from vagabond import thu_ncc, thu_tra_truoc, tin_ho_so_tt
 from vagabond import tu_ghi_nhan_app as tg
 from vagabond.khung.kiem_that.nen import _DA_TAO, ca, cong_ty, dung, la
-from vagabond.khung.kiem_that.thu_lo_chi_816 import _ghi, _tao_lo
+from vagabond.khung.kiem_that.thu_lo_chi_816 import _tao_lo
 from vagabond.khung.kiem_that.thu_lo_chi_848 import _dong_gop_gia
 from vagabond.khung.kiem_that.thu_lo_chi_tra_truoc_1020 import PE, _duyet, _kiem_so_cai, _phieu, _so_cai, _workflow
 from vagabond.khung.kiem_that.thu_tra_truoc_mot_man_1187 import _bam, _dinh, _loi, _o, _tien_ra
@@ -93,7 +94,8 @@ def _tron():
 		dung("tin nhờ kế toán chuyển tiền bị bỏ", not dc.con_cho_chuyen_tien(pe.name))
 
 		so = len(_so_cai(pe.name))
-		la("thử lại thì thôi", tg.thu_sau_duyet(pe.name), None)
+		la("thử lại: báo đã làm rồi", tg.thu_sau_duyet(pe.name).get("da_lam_roi"), 1)
+		la("đính thêm uỷ nhiệm chi khi đã ghi sổ: không thử nữa", tg.thu_sau_dinh_unc(pe.name), None)
 		_loi(lambda: dc.xac_nhan_da_chuyen(pe.name))
 		la("gửi lại báo đã có", hs.gui_email_ncc(pe.name).get("da_co"), 1)
 		frappe.db.delete("Email Queue", {"reference_doctype": PE, "reference_name": pe.name})
@@ -191,7 +193,8 @@ def _lo_gop():
 			tu = tg.thu_sau_duyet(pe.name)
 			dung("dòng gộp để kế toán: %s" % tu, not tu["ok"] and tu["vi_sao"])
 			_chua_ghi(pe.name)
-		kq = _ghi(lo)
+		# Gọi thẳng cửa của lô: hàm `_ghi` dùng chung của ca 816 chặn thư.
+		kq = lc.ghi_nhan_khop(lo["ma"])
 		la("lô ghi nhận: %s" % kq["ket_qua"], [x["ok"] for x in kq["ket_qua"]], [1, 1])
 		for po, pe in cap:
 			pe.reload()
