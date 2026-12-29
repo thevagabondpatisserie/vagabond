@@ -710,7 +710,7 @@ Mỗi sáng 07:30 bot gửi nhóm Zalo bếp, Kho tên 10 món cần đếm. Má
 | Đã chốt, số đếm đã lưu. Chưa vào sổ được | Bếp không phải làm gì. Kế toán xem lý do rồi ghi sổ phiếu đó |
 
 **Lưu ý**
-- Vào sổ rồi thì không sửa lại trên app được. Lỡ gõ sai thì báo kế toán.
+- Vào sổ rồi thì không sửa trên app được. Gõ sai thì báo kế toán.
 - Giá vốn theo sổ kho, tài khoản theo lần kế toán chọn trước.
 - Đang đếm thì không ai thấy số tồn trên máy. Lệch thì báo giám đốc.
 - Bấm lại thẻ trong ngày là mở lại phiếu đó.
