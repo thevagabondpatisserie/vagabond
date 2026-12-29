@@ -50,7 +50,7 @@ BO_PHAN_TIN = {
 	"Ban Giám đốc": TAT_CA,
 	"Ban giám đốc": TAT_CA,
 }
-# v1178: tin Nhân sự không thuộc phòng ban nào (tiệm bỏ phòng Nhân sự), nên theo đúng quyền của việc.
+# v1179: tin Nhân sự không thuộc phòng ban nào (tiệm bỏ phòng Nhân sự), nên theo đúng quyền của việc.
 # Bốn mã còn lại của Nhân sự nói về từng người, nơi phát chỉ đích danh (kenh_zalo.bao chuong_rieng).
 NS_THEO_QUYEN = {
 	"ns_khoa_ky": "ke_toan", "ns_gui_luong": "ke_toan", "ns_bien_dong": "ke_toan", "ns_ho_so_qua_han": "ke_toan",
@@ -169,7 +169,7 @@ def _doc_tin(ma, gioi_han=0, sau=None, truoc=None, den=None):
 		return frappe.get_all("Vagabond Tin Kenh", filters=dk + them, or_filters=hien,
 			fields=["name", "ma_tin", "noi_dung", "luc_gui as luc"], order_by="luc_gui desc", limit_page_length=gioi_han)
 
-	# v1178: tin riêng của một người chỉ người đó thấy, kể cả giám đốc cũng không thấy bản của người khác.
+	# v1179: tin riêng của một người chỉ người đó thấy, kể cả giám đốc cũng không thấy bản của người khác.
 	ds = doc([["nhom", "=", CHUONG_RIENG], ["nguoi_giu", "=", frappe.session.user]])
 	if ma:
 		ds = sorted(ds + doc([["nhom", "!=", CHUONG_RIENG], ["ma_tin", "in", ma]]), key=lambda x: str(x.get("luc") or ""), reverse=True)

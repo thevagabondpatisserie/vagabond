@@ -755,10 +755,10 @@ Từ khoá: hàng tặng, biếu tặng, quà tặng, đền bù, KOL, marketing
 |---|---|---|
 | Thu ngân, Sales | Bán tại quầy (/ban-tai-quay); Doanh số (/doanh-so) | [[Gửi quản lý duyệt]] |
 
-Khách không trả tiền, hoá đơn vẫn xuất nguyên giá, nguyên thuế theo luật hàng biếu tặng. Từ v838 phải có quản lý duyệt rồi mới giao hàng tặng cho khách.
+Hoá đơn vẫn xuất nguyên giá, nguyên thuế. Quản lý duyệt rồi mới giao hàng tặng.
 
 **Các bước**
-1. Tính tiền như thường, chọn Hàng tặng, bấm [[Thu tiền]]. Đơn online thì mở Chi tiết đơn bên Doanh số, bấm chip Hàng tặng.
+1. Tính tiền như thường, chọn Hàng tặng, bấm [[Thu tiền]]. Đơn online thì mở Chi tiết đơn, bấm chip Hàng tặng. Màn Nhập đơn tay thì lưu xong máy tự mở đơn.
 2. Chọn Loại tặng: [[Khách VIP]], [[Đền bù]], [[Marketing]], [[Đối tác]], [[Nội bộ]] hoặc [[Khác]].
 3. Chọn một Lý do trong danh sách hiện ra.
 4. Cần ghi thêm thì điền ô bên dưới (người nhận, KOL, đối tác, lý do cụ thể). Có ghi chú Pancake thì bấm [[Chép vào]].
@@ -774,7 +774,8 @@ Khách không trả tiền, hoá đơn vẫn xuất nguyên giá, nguyên thuế
 | Đơn ... đã ghi sổ, không đổi sang Hàng tặng được nữa. | Liên hệ kế toán trưởng |
 
 **Lưu ý**
-- Một nút lưu cả phương thức, loại, lý do, ảnh. Thiếu một thứ là không lưu gì.
+- Đơn tặng luôn đủ giá bảng giá, không giảm giá. Điểm và mã khách đã dùng thì máy trả lại.
+- Khai chưa xong thì 23:55 người lập nhận tin nhắc riêng.
 
 ## Quản lý duyệt hàng tặng tại quầy
 Từ khoá: duyệt tặng tại quầy, quản lý duyệt hàng tặng, chờ quản lý, duyệt cho giao, xin duyệt tặng, hàng tặng chờ duyệt, từ chối tặng
@@ -811,11 +812,13 @@ Từ khoá: duyệt hàng tặng, duyệt đơn tặng, giám đốc duyệt, t�
 |---|---|---|
 | Giám đốc | Duyệt đơn hàng tặng (/duyet-don-hang-tang) | [[Duyệt đơn]], [[Từ chối]] |
 
-Đơn hàng tặng chỉ ghi sổ được sau khi Giám đốc duyệt. Đơn còn chờ quản lý tại quầy thì giám đốc bấm Duyệt đơn như thường, tính luôn bước quản lý; giám đốc từ chối thì quầy thấy hộp đỏ.
+Đơn hàng tặng chỉ ghi sổ được sau khi Giám đốc duyệt. Máy kiểm sẵn từng đơn rồi chia hai mục: Đủ chứng cứ và Cần xem. Đơn còn chờ quản lý tại quầy thì giám đốc bấm Duyệt đơn như thường, tính luôn bước quản lý; giám đốc từ chối thì quầy thấy hộp đỏ.
 
 **Các bước**
 1. Mở màn Duyệt đơn hàng tặng.
-2. Bấm [[Duyệt đơn]] hoặc [[Từ chối]].
+2. Mục Đủ chứng cứ: bấm ô vuông từng đơn hoặc [[Chọn tất cả]], rồi bấm nút Duyệt kèm số đơn.
+3. Mục Cần xem: đọc dòng chữ nêu chỗ cần xem, bấm vào đơn để xem mục Máy đã kiểm.
+4. Bấm [[Duyệt đơn]] hoặc [[Từ chối]].
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -825,7 +828,9 @@ Từ khoá: duyệt hàng tặng, duyệt đơn tặng, giám đốc duyệt, t�
 
 **Lưu ý**
 - Người tặng và người duyệt không là một người.
-- Sửa món hay số tiền sau khi duyệt thì đơn quay về chờ duyệt.
+- Sửa món, số tiền, khách, lý do, ảnh sau khi duyệt thì đơn quay về chờ duyệt. Khách trả tiền sau khi duyệt cũng vậy.
+- Đủ chứng cứ khi: lý do chọn sẵn và đủ người nhận; quản lý khác người xin đã duyệt; không thấy khách trả tiền; giá khớp bảng giá; đơn đền bù có ảnh và đơn mua trong 30 ngày; người nhận chưa được tặng 2 đơn khác trong 90 ngày; người xin dưới 15 đơn trong 90 ngày; đơn không quá 2.000.000 đ.
+- Máy chỉ chia mục, không tự duyệt.
 
 ## Vì sao đơn còn treo, chưa ghi sổ được
 Từ khoá: đơn treo, đơn còn treo, chưa ghi sổ, không ghi sổ được, chưa chốt, cuối ngày, 23h, tự ghi sổ, đơn nháp, chưa xuất hoá đơn, chuỗi cuối ngày, pending
@@ -834,7 +839,7 @@ Từ khoá: đơn treo, đơn còn treo, chưa ghi sổ, không ghi sổ đượ
 |---|---|---|
 | Sales, thu ngân, kế toán | Đơn còn treo (/don-con-treo) | Chip lý do |
 
-Đơn từ hôm trước trở về chưa ghi sổ được nằm ở đây kèm lý do. Đơn hôm nay xem ở màn bán hàng của điểm bán.
+Đơn trước hôm nay chưa ghi sổ được nằm ở đây kèm lý do. Bấm [[Cả hôm nay]] để thấy thêm đơn hôm nay.
 
 **Các bước**
 1. Chọn khoảng 7, 14, 30 hoặc 90 ngày.
@@ -849,11 +854,11 @@ Từ khoá: đơn treo, đơn còn treo, chưa ghi sổ, không ghi sổ đượ
 | Chuyển khoản nhưng ngân hàng chưa nhận đủ tiền, cũng chưa có mã tham chiếu | Dò tiền về hoặc gõ mã tham chiếu |
 | Bán công nợ nhưng chưa chọn khách công nợ | Chọn khách |
 | Còn là phiếu tạm tính | Khách trả xong thì chốt hoá đơn |
-| Đơn hàng tặng đang chờ Giám đốc duyệt, hoặc bị từ chối | Nhắc Giám đốc, hoặc sửa theo lý do từ chối |
+| Đơn hàng tặng chưa khai xong, đang chờ duyệt hoặc bị từ chối | Người lập khai nốt hoặc sửa; chờ duyệt thì máy đã nhắc người duyệt |
 
 **Lưu ý**
 - Bill quầy đủ điều kiện nằm yên 4 tiếng thì máy tự ghi sổ và xuất hoá đơn. Phần còn lại chạy ở chuỗi cuối ngày, giờ đặt ở màn Cài đặt cuối ngày (mặc định 23:00).
-- 23:55 nhóm Zalo đã tích tin "Đơn chưa ghi sổ còn sót lúc 23:55" nhận tin báo đơn còn treo, không còn gửi thư.
+- 23:55 nhóm Zalo đã tích tin "Đơn chưa ghi sổ còn sót lúc 23:55" nhận một tin. Đơn tặng nhắc riêng người đang giữ việc.
 - Đơn hôm trước nay đã đủ điều kiện: máy tự ghi sổ vào hôm nay.
 - Ghi sổ tay, huỷ ghi sổ là việc của kế toán; cần thì liên hệ kế toán trưởng.
 

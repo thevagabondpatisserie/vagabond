@@ -1437,6 +1437,7 @@ async function scrDsNhapTay() {
   });
   html += '<div style="padding:10px 0"><button class="btn gh" id="dstThem" style="width:100%">➕ Thêm món</button></div></div>';
   html += '<div class="sec">Giảm giá và phí giao</div><div class="card" style="padding:12px 14px;display:grid;gap:10px">' +
+    '<div id="dstTangLoi" style="display:none;font-size:13px;color:#92400e;line-height:1.5">Hàng tặng xuất đủ giá bán: không giảm giá, không trừ điểm. Lưu xong máy mở đơn để chọn lý do tặng.</div>' +
     '<input class="tin" id="dstGiam" placeholder="Giảm giá cả đơn (đ), vd chiết khấu Grab" data-oso="tien" inputmode="numeric" value="' + h(dstNganCach(dsTay.giam)) + '">' +
     '<input class="tin" id="dstShip" placeholder="Phí giao thu của khách (đ), để trống nếu không" data-oso="tien" inputmode="numeric" value="' + h(dstNganCach(dsTay.ship)) + '">' +
     '</div>';
@@ -1505,7 +1506,15 @@ async function scrDsNhapTay() {
     var oMtc = document.getElementById('dstMtc');
     var oMa = document.getElementById('dstMa');
     var boc = oMtc ? oMtc.parentElement : null;
-    if (dsPt.length === 1) {
+    /* v1179: đơn tặng không có mã tham chiếu, không có giảm giá. */
+    var tang = dsTay.pt === 'Hàng tặng';
+    var oGiam = document.getElementById('dstGiam'), oTang = document.getElementById('dstTangLoi');
+    if (oGiam) oGiam.style.display = tang ? 'none' : '';
+    if (oTang) oTang.style.display = tang ? '' : 'none';
+    if (tang) {
+      if (boc) boc.style.display = 'none';
+      if (oMa) oMa.placeholder = 'Số phiếu nội bộ (không bắt buộc)';
+    } else if (dsPt.length === 1) {
       // Don san: ma don ben app CHINH LA ma tham chieu, chi nhap mot lan.
       if (boc) boc.style.display = 'none';
       if (oMa) oMa.placeholder = (q.nhan || 'Mã đơn bên app') + (q.vd ? ' - vd ' + q.vd : '');
@@ -1603,7 +1612,8 @@ async function dsTayLuu() {
      do se roi vao Sales Online, doanh thu quay hut mot to ma khong ai thay. */
   var dsDiem = dstDiemDs(dsTay.nguon);
   if (dsDiem.length > 1 && !dsTay.quay) return baoTin('Nguồn "' + dsTay.nguon + '" dùng chung cho nhiều điểm bán. Chọn điểm bán trước khi lưu.');
-  var giam = parseFloat(dsTay.giam || 0) || 0, ship = parseFloat(dsTay.ship || 0) || 0;
+  var tang = dsTay.pt === 'Hàng tặng';
+  var giam = tang ? 0 : parseFloat(dsTay.giam || 0) || 0, ship = parseFloat(dsTay.ship || 0) || 0;
   var tong = dsTay.mon.reduce(function (t, m) { return t + m.qty * m.rate; }, 0) - giam + ship;
   var tenDiem = '';
   dsDiem.forEach(function (x) { if (x.ma === dsTay.quay) tenDiem = x.ten; });
@@ -1615,13 +1625,14 @@ async function dsTayLuu() {
   if (dstDangLuu) return;
   dstDangLuu = true;
   busy(true);
+  var r;
   try {
-    await api('vagabond.ban_hang.tao_don_tay', {
+    r = await api('vagabond.ban_hang.tao_don_tay', {
       ngay: dsNgay, nguon: dsTay.nguon, ma_don: dsTay.ma, ten_khach: dsTay.ten, dien_thoai: dsTay.sdt,
       /* Chuyen khoan ma thu ngan khong go gi thi lay chinh ma bill in tren
          QR lam ma tham chieu, de SePay doi soat dung to khach da chuyen. */
       pt: dsTay.pt || '',
-      ma_tham_chieu: (dsTay.mtc || '').trim() || (posLaCk(dsTay.pt) ? dsTay.bill : ''),
+      ma_tham_chieu: tang ? '' : (dsTay.mtc || '').trim() || (posLaCk(dsTay.pt) ? dsTay.bill : ''),
       items: JSON.stringify(dsTay.mon.map(function (m) { return { item_code: m.item_code, qty: m.qty, rate: m.rate }; })),
       giam_gia: giam, phi_ship: ship, quay: dsTay.quay || '',
       /* May chu da co san tham so nay tu lau (tao_don_tay), chi la man nay
@@ -1629,8 +1640,10 @@ async function dsTayLuu() {
          khach y het don quay va don Pancake. */
       khach_ma: dsTay.khach_ma || ''
     });
-    busy(false); dstDangLuu = false; toast('Đã lưu đơn nháp'); dsTay = null;
+    busy(false); dstDangLuu = false; toast(tang ? 'Đã lưu. Chọn lý do tặng để gửi duyệt.' : 'Đã lưu đơn nháp', tang ? 4500 : 0); dsTay = null;
   } catch (e) { busy(false); dstDangLuu = false; return baoTin((e && e.message) || 'Lưu lỗi'); }
+  /* v1179: mở thẳng đơn vừa lưu để khai lý do, cùng cách với màn quầy. Lưu nháp không bị chặn. */
+  if (tang && r && r.name) { var tenTang = r.name; return go(function () { return scrDsView(tenTang, true); }, true); }
   go(scrDoanhSo, true);
 }
 

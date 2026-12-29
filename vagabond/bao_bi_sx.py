@@ -10,8 +10,9 @@ source_warehouse của lệnh trước kho ghi ở dòng công thức), tức kh
 Nhưng hộp, túi không bao giờ về Pastry: Kho tổng 307 chuyển sang Sales giữ. Khải
 phải xoá tay hai dòng bao bì trước khi ghi phiếu hoàn tất.
 
-v1178 LUẬT (QT-41 sửa 29/12/2026): kho đang ghi trên dòng mà ĐỦ hàng thì để nguyên, bất kể máy
-hay người đặt. Không đủ mới xét kho còn lại trong hai kho: kho bếp của lệnh, kho nhận bánh.
+v1179 LUẬT (QT-41 sửa 29/12/2026, anh Việt 09:57 cùng ngày: "nếu như bếp còn tồn đế và hộp thì trừ ở
+đó", "Còn không thì tự trừ ở sales"): xét TỪNG dòng, kho bếp của lệnh đủ thì trừ ở bếp, không đủ thì
+trừ ở kho nhận bánh. Không xét kho nào nhiều hơn, không giữ Kho Sales của lệnh cũ khi bếp đang đủ.
 Vì sao: luật v1023 kéo MỌI bao bì về kho nhận bánh. Đúng với hộp, túi (Sales giữ), sai với đế
 bánh (bếp giữ, kho nhận bánh không có cái nào): bếp chọn lại kho Pastry thì lần lưu sau máy kéo
 đi tiếp, phải xoá dòng đế mới ghi được phiếu. Bánh nhập kho bếp thì giữ như cũ.
@@ -71,7 +72,7 @@ def _gan_kho(d, o_kho, kho):
 
 
 def chon_kho_bao_bi(dong, kho_bep, kho_nhan, ton):
-	"""THUẦN (v1178): kho trừ của từng dòng bao bì. Trả danh sách kho cùng thứ tự với `dong`.
+	"""THUẦN (v1179): kho trừ của từng dòng bao bì. Trả danh sách kho cùng thứ tự với `dong`.
 
 	dong: [{"ma", "kho", "can", "giu"}]; can theo ĐƠN VỊ KHO; giu là dòng đã chọn lô, gói lô.
 	ton(mã, kho): tồn dùng được cho đúng phiếu này.
@@ -92,16 +93,7 @@ def chon_kho_bao_bi(dong, kho_bep, kho_nhan, ton):
 		if d.get("giu") or not kho_nhan or (cu and cu not in (bep, kho_nhan)):
 			chon = cu
 		else:
-			dang = cu or bep or kho_nhan
-			kia = kho_nhan if dang != kho_nhan else bep
-			if not kia or con_lai(ma, dang) + LI_TI >= can:
-				chon = dang
-			elif con_lai(ma, kia) + LI_TI >= can:
-				chon = kia
-			elif abs(con_lai(ma, dang) - con_lai(ma, kia)) <= LI_TI:
-				chon = kho_nhan
-			else:
-				chon = max((dang, kia), key=lambda k: con_lai(ma, k))
+			chon = bep if bep and con_lai(ma, bep) + LI_TI >= can else kho_nhan
 		if chon:
 			con[(ma, chon)] = max(0.0, con_lai(ma, chon) - can)
 		ra.append(chon)
@@ -109,7 +101,7 @@ def chon_kho_bao_bi(dong, kho_bep, kho_nhan, ton):
 
 
 def thieu_bao_bi(cua_lenh, tren_phieu):
-	"""THUẦN (v1178): mã bao bì lệnh cần mà phiếu hoàn tất không còn dòng nào. Giữ thứ tự của lệnh."""
+	"""THUẦN (v1179): mã bao bì lệnh cần mà phiếu hoàn tất không còn dòng nào. Giữ thứ tự của lệnh."""
 	co = {m for m in tren_phieu or [] if m}
 	ra = []
 	for m in cua_lenh or []:

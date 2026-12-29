@@ -311,7 +311,7 @@ def con_duoc_ghi_so(si, ngay):
 def soan_bao_dong(ngay, gio, so, tien):
 	"""Tin MÁY KẸT: đơn đủ điều kiện mà máy chưa ghi sổ xong. THUẦN. Không có đơn nào thì None.
 
-	v1178: đơn chờ người xử không nằm ở tin này, đã có tin 23:55 (don_chua_ghi.soan_tin_toi)."""
+	v1179: đơn chờ người xử không nằm ở tin này, đã có tin 23:55 (don_chua_ghi.soan_tin_toi)."""
 	if not int(so or 0):
 		return None
 	return ("Máy chưa ghi sổ xong %d đơn đủ điều kiện ngày %s (lúc %s), %s đ" % (int(so), _dmy(ngay), gio, _tien_vn(tien)),

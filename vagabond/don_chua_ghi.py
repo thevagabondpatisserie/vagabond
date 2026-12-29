@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Đơn chưa ghi sổ: chia người nhận và soạn tin tối 23:55 (v1178, anh Việt chọn 29/12/2026).
+"""Đơn chưa ghi sổ: chia người nhận và soạn tin tối 23:55 (v1179, anh Việt chọn 29/12/2026).
 
 Trước bản này bốn lượt tin (23:20, 23:45, 23:55, 07:30) do HAI hàm đếm hai kiểu: một hàm đếm một ngày cả
 Sales lẫn quầy, một hàm đếm 14 ngày tới hôm qua chỉ đơn Sales. Nhân viên nhận bốn tin số khác nhau cho

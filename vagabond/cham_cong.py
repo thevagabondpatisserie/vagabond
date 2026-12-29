@@ -690,7 +690,7 @@ def con_can_nhac(dau, r, dong, cd, bay_gio, nghi=None):
 
 def soan_nhac(dau, ds, minh=False):
 	"""THUẦN: tin nhắc của một đầu (vào, ra) cho một ca. ds: [{ho_ten, ten_bo_phan}]. Trả (tiêu đề, dòng).
-	minh (v1178): tin gửi cho chính người quên chấm."""
+	minh (v1179): tin gửi cho chính người quên chấm."""
 	ten_ca = ds[0].get("ten_ca") or "ca"
 	gio = ds[0].get("gio_vao") if dau == "vao" else ds[0].get("gio_ra")
 	td = "%s chưa chấm %s %s (%s %s)" % ("Bạn" if minh else "%d người" % len(ds), "vào" if dau == "vao" else "ra", ten_ca, "vào ca" if dau == "vao" else "hết ca", gio)
@@ -992,13 +992,13 @@ def soat_diem(diem_ds, luot_ds, nguoi=SOAT_NGUOI):
 	return ra
 
 
-NHANH_GIO = 3          # v1178: soát nhanh đọc mấy giờ gần nhất
+NHANH_GIO = 3          # v1179: soát nhanh đọc mấy giờ gần nhất
 NHANH_NGUOI = 3        # và cần bao nhiêu người khác nhau
 NHANH_MOI_PHUT = 10    # chỉ soát khi vừa có lượt ở mạng lạ
 
 
 def soat_nhanh(diem_ds, luot_ds, bay_gio):
-	"""THUẦN (v1178): mạng tiệm vừa đổi trong ca, báo trong vài phút thay vì đợi 08:15 hôm sau (29/12/2026 mạng Bếp
+	"""THUẦN (v1179): mạng tiệm vừa đổi trong ca, báo trong vài phút thay vì đợi 08:15 hôm sau (29/12/2026 mạng Bếp
 	đổi, cả sáng nhân viên chấm phải chờ duyệt). Gắt hơn soat_diem vì xét ít giờ: NHANH_GIO giờ gần nhất, NHANH_NGUOI
 	người trong bán kính, và từ lần đầu thấy mạng mới KHÔNG còn lượt nào ở mạng cũ của điểm. luot_ds đọc cả tuần:
 	mạng từng gặp ở ngoài mọi điểm (4G, mạng nhà) thì bỏ. Chỉ trả gợi ý mang_moi; người vẫn phải bấm Thêm mạng này."""
@@ -1020,7 +1020,7 @@ def soat_nhanh(diem_ds, luot_ds, bay_gio):
 
 
 def dong_nghiep_cung_mang(diem_ds, luot_ds, ip, nhan_vien, nguoi=2):
-	"""THUẦN (v1178): đủ `nguoi` đồng nghiệp KHÁC cũng đứng trong điểm làm mà ở đúng mạng lạ này: mạng tiệm có thể
+	"""THUẦN (v1179): đủ `nguoi` đồng nghiệp KHÁC cũng đứng trong điểm làm mà ở đúng mạng lạ này: mạng tiệm có thể
 	vừa đổi, không phải lỗi của người chấm. Chỉ đổi câu trên màn, lượt chấm vẫn chờ duyệt như cũ."""
 	diem = [d for d in (diem_ds or []) if d.get("hoat_dong", 1)]
 	if not ip or any(ip in (d.get("ip") or []) for d in diem):
@@ -1852,7 +1852,7 @@ def _luot_gan_day(bay_gio=None, chi_luot=None, gio=SOAT_NGAY * 24, **them):
 
 
 def _soat_diem_gan_day(cd, bay_gio=None, chi_luot=None):
-	"""v876: gợi ý sửa điểm làm từ lượt chấm SOAT_NGAY ngày gần đây. v1178: gộp cả gợi ý của soat_nhanh, để người nhận
+	"""v876: gợi ý sửa điểm làm từ lượt chấm SOAT_NGAY ngày gần đây. v1179: gộp cả gợi ý của soat_nhanh, để người nhận
 	tin nhanh mở màn là thấy nút Thêm mạng này và bấm được (ap_goi_y_diem tính lại bằng chính hàm này)."""
 	ds = _luot_gan_day(bay_gio, chi_luot)
 	ra = soat_diem(cd["diem"], ds)
@@ -3581,7 +3581,7 @@ def bao_soat_diem(bay_gio=None, chi_luot=None):
 
 
 def bao_mang_doi(bay_gio=None, chi_luot=None):
-	"""Việc nền 5 phút một lần (v1178, soat_nhanh). Chỉ đọc cả tuần khi vừa có lượt trong bán kính ở mạng chưa khai.
+	"""Việc nền 5 phút một lần (v1179, soat_nhanh). Chỉ đọc cả tuần khi vừa có lượt trong bán kính ở mạng chưa khai.
 	Chạy ngoài lượt bấm nên không làm người đang chấm phải chờ. Cùng khoá với tin 08:15: một mạng báo một lần."""
 	cd = _cd()
 	biet = {ip for d in cd["diem"] for ip in (d.get("ip") or [])}

@@ -12,6 +12,21 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1179
+- Giám đốc duyệt đơn hàng tặng
+- Bán hàng tặng: lập đơn và chọn lý do tặng
+- Hộp, đế, túi trong công thức bánh trừ ở kho đang có hàng
+- Mạng Wifi đổi, ghim điểm làm lệch
+- Vì sao đơn còn treo, chưa ghi sổ được
+- Tin báo kẹt ghi sổ cuối ngày và việc cần làm
+- Tin Zalo máy tự gửi buổi tối và theo nhịp
+Mới: Màn duyệt đơn tặng chia sẵn Đủ chứng cứ và Cần xem, chọn nhiều đơn duyệt một lần. | Giám đốc duyệt đơn hàng tặng
+Mới: Đơn tặng luôn đủ giá bảng giá ngay lần lưu đầu, trả lại điểm và mã khách đã dùng. | Bán hàng tặng: lập đơn và chọn lý do tặng
+Mới: Đơn chưa ghi sổ chỉ còn một tin mỗi tối, đơn tặng nhắc riêng người đang giữ việc. | Vì sao đơn còn treo, chưa ghi sổ được
+Việc Bếp: Hoàn tất lệnh không xoá dòng đế, hộp, túi. Máy tự trừ ở kho đang có hàng. | Hộp, đế, túi trong công thức bánh trừ ở kho đang có hàng
+Việc Sales / Quầy: Nhập đơn tay chọn Hàng tặng thì lưu xong máy mở đơn, chọn lý do rồi gửi quản lý duyệt. | Bán hàng tặng: lập đơn và chọn lý do tặng
+Việc Kế toán: Mạng Wifi tiệm đổi thì tin tới trong vài phút. Mở Cài đặt chấm công, bấm Thêm mạng này. | Mạng Wifi đổi, ghim điểm làm lệch
+
 ## v1176
 - Tạo yêu cầu điều chuyển nội bộ (xin kho khác xuất hàng)
 - Nhận hàng điều chuyển không được vì kho xuất chưa đủ hàng
@@ -860,9 +875,9 @@ Việc Kế toán / Thu mua: Trước 01/01, mở Cài đặt cuối ngày bấm
 Việc Sales / Quầy: Báo giá, hợp đồng tính giá chưa thuế cho tiệc từ 01/01/2027 phải để thuế 10%, tổng tiền khách trả sẽ tăng. Báo khách trước khi ký. | Đổi thuế 8% sang 10% và ký hiệu hoá đơn sang năm mới
 
 ## v1027
-- Hộp, túi trong công thức bánh trừ ở kho nhận bánh
-Mới: Bánh nhập thẳng kho Sales thì hộp, túi trong công thức trừ ở kho Sales lúc Bếp hoàn tất lệnh, Bếp không phải xoá tay dòng bao bì. | Hộp, túi trong công thức bánh trừ ở kho nhận bánh
-Việc Bếp / Kho: Kho chuyển hộp, túi từ Kho tổng 307 sang kho Sales trước ngày làm bánh; Bếp hoàn tất lệnh, không xoá dòng hộp, túi nữa. | Hộp, túi trong công thức bánh trừ ở kho nhận bánh
+- Hộp, đế, túi trong công thức bánh trừ ở kho đang có hàng
+Mới: Bánh nhập thẳng kho Sales thì hộp, túi trong công thức trừ ở kho Sales lúc Bếp hoàn tất lệnh, Bếp không phải xoá tay dòng bao bì. | Hộp, đế, túi trong công thức bánh trừ ở kho đang có hàng
+Việc Bếp / Kho: Kho chuyển hộp, túi từ Kho tổng 307 sang kho Sales trước ngày làm bánh; Bếp hoàn tất lệnh, không xoá dòng hộp, túi nữa. | Hộp, đế, túi trong công thức bánh trừ ở kho đang có hàng
 
 ## v1026
 - Tìm mã hàng trong ô chọn: gõ vài chữ đầu

@@ -20365,6 +20365,7 @@ async function scrDsNhapTay() {
   });
   html += '<div style="padding:10px 0"><button class="btn gh" id="dstThem" style="width:100%">➕ Thêm món</button></div></div>';
   html += '<div class="sec">Giảm giá và phí giao</div><div class="card" style="padding:12px 14px;display:grid;gap:10px">' +
+    '<div id="dstTangLoi" style="display:none;font-size:13px;color:#92400e;line-height:1.5">Hàng tặng xuất đủ giá bán: không giảm giá, không trừ điểm. Lưu xong máy mở đơn để chọn lý do tặng.</div>' +
     '<input class="tin" id="dstGiam" placeholder="Giảm giá cả đơn (đ), vd chiết khấu Grab" data-oso="tien" inputmode="numeric" value="' + h(dstNganCach(dsTay.giam)) + '">' +
     '<input class="tin" id="dstShip" placeholder="Phí giao thu của khách (đ), để trống nếu không" data-oso="tien" inputmode="numeric" value="' + h(dstNganCach(dsTay.ship)) + '">' +
     '</div>';
@@ -20433,7 +20434,15 @@ async function scrDsNhapTay() {
     var oMtc = document.getElementById('dstMtc');
     var oMa = document.getElementById('dstMa');
     var boc = oMtc ? oMtc.parentElement : null;
-    if (dsPt.length === 1) {
+    /* v1179: đơn tặng không có mã tham chiếu, không có giảm giá. */
+    var tang = dsTay.pt === 'Hàng tặng';
+    var oGiam = document.getElementById('dstGiam'), oTang = document.getElementById('dstTangLoi');
+    if (oGiam) oGiam.style.display = tang ? 'none' : '';
+    if (oTang) oTang.style.display = tang ? '' : 'none';
+    if (tang) {
+      if (boc) boc.style.display = 'none';
+      if (oMa) oMa.placeholder = 'Số phiếu nội bộ (không bắt buộc)';
+    } else if (dsPt.length === 1) {
       // Don san: ma don ben app CHINH LA ma tham chieu, chi nhap mot lan.
       if (boc) boc.style.display = 'none';
       if (oMa) oMa.placeholder = (q.nhan || 'Mã đơn bên app') + (q.vd ? ' - vd ' + q.vd : '');
@@ -20531,7 +20540,8 @@ async function dsTayLuu() {
      do se roi vao Sales Online, doanh thu quay hut mot to ma khong ai thay. */
   var dsDiem = dstDiemDs(dsTay.nguon);
   if (dsDiem.length > 1 && !dsTay.quay) return baoTin('Nguồn "' + dsTay.nguon + '" dùng chung cho nhiều điểm bán. Chọn điểm bán trước khi lưu.');
-  var giam = parseFloat(dsTay.giam || 0) || 0, ship = parseFloat(dsTay.ship || 0) || 0;
+  var tang = dsTay.pt === 'Hàng tặng';
+  var giam = tang ? 0 : parseFloat(dsTay.giam || 0) || 0, ship = parseFloat(dsTay.ship || 0) || 0;
   var tong = dsTay.mon.reduce(function (t, m) { return t + m.qty * m.rate; }, 0) - giam + ship;
   var tenDiem = '';
   dsDiem.forEach(function (x) { if (x.ma === dsTay.quay) tenDiem = x.ten; });
@@ -20543,13 +20553,14 @@ async function dsTayLuu() {
   if (dstDangLuu) return;
   dstDangLuu = true;
   busy(true);
+  var r;
   try {
-    await api('vagabond.ban_hang.tao_don_tay', {
+    r = await api('vagabond.ban_hang.tao_don_tay', {
       ngay: dsNgay, nguon: dsTay.nguon, ma_don: dsTay.ma, ten_khach: dsTay.ten, dien_thoai: dsTay.sdt,
       /* Chuyen khoan ma thu ngan khong go gi thi lay chinh ma bill in tren
          QR lam ma tham chieu, de SePay doi soat dung to khach da chuyen. */
       pt: dsTay.pt || '',
-      ma_tham_chieu: (dsTay.mtc || '').trim() || (posLaCk(dsTay.pt) ? dsTay.bill : ''),
+      ma_tham_chieu: tang ? '' : (dsTay.mtc || '').trim() || (posLaCk(dsTay.pt) ? dsTay.bill : ''),
       items: JSON.stringify(dsTay.mon.map(function (m) { return { item_code: m.item_code, qty: m.qty, rate: m.rate }; })),
       giam_gia: giam, phi_ship: ship, quay: dsTay.quay || '',
       /* May chu da co san tham so nay tu lau (tao_don_tay), chi la man nay
@@ -20557,8 +20568,10 @@ async function dsTayLuu() {
          khach y het don quay va don Pancake. */
       khach_ma: dsTay.khach_ma || ''
     });
-    busy(false); dstDangLuu = false; toast('Đã lưu đơn nháp'); dsTay = null;
+    busy(false); dstDangLuu = false; toast(tang ? 'Đã lưu. Chọn lý do tặng để gửi duyệt.' : 'Đã lưu đơn nháp', tang ? 4500 : 0); dsTay = null;
   } catch (e) { busy(false); dstDangLuu = false; return baoTin((e && e.message) || 'Lưu lỗi'); }
+  /* v1179: mở thẳng đơn vừa lưu để khai lý do, cùng cách với màn quầy. Lưu nháp không bị chặn. */
+  if (tang && r && r.name) { var tenTang = r.name; return go(function () { return scrDsView(tenTang, true); }, true); }
   go(scrDoanhSo, true);
 }
 
@@ -32775,7 +32788,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1176';
+var APPVER = '1179';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -46898,7 +46911,7 @@ async function khSheetSoDiem() {
 
    Man nay bay het ra: tung don, ly do, so tien SePay da nhan, va nut xu. */
 var dtNgay = 14, dtLoc = '';
-/* v1178: link tin 23:55 mở đúng tập tin đã đếm (?mo=ca-hom-nay: cả hôm nay), hoặc đúng một đơn (?mo=<mã đơn>). */
+/* v1179: link tin 23:55 mở đúng tập tin đã đếm (?mo=ca-hom-nay: cả hôm nay), hoặc đúng một đơn (?mo=<mã đơn>). */
 var dtHomNay = 0, DT_MO = null;
 try { DT_MO = vgbMoTuDiaChi(location.search, location.pathname, '/don-con-treo'); } catch (eDtMo) { DT_MO = null; }
 var DT_MAU = {
@@ -68265,8 +68278,11 @@ var dtgLoai = '';      // chip loại tặng
 var dtgTim = '';       // ô tìm
 var dtgMo = {};        // mã đơn nào đang mở rộng
 var dtgChiTiet = {};   // chi tiết đã đọc về, khỏi hỏi lại máy chủ
+var dtgChon = {};      // v1179: đơn đủ chứng cứ đang được chọn để duyệt cùng lúc
+var dtgTienChon = 0, dtgDangDuyet = false;
 
 function dtgMauTt(tt) {
+  if (tt === 'Chưa khai xong') return ['#fef2f2', '#fecaca', '#b3261e'];
   if (tt === 'Chờ quản lý') return ['#fff7ed', '#fdba74', '#9a3412'];
   if (tt === 'Chờ duyệt') return ['#fffbeb', '#fcd34d', '#92400e'];
   if (tt === 'Đã duyệt') return ['#ecfdf3', '#a6f4c5', '#05603a'];
@@ -68365,22 +68381,29 @@ async function scrDuyetTang() {
   var cc = dtgCongCu(kq);
   html += dsCongCu(cc);
 
-  html += '<div class="sec">' + dong.length + ' đơn' +
-    (kq.con_nua ? ' trên tổng ' + kq.tong_dong : '') +
-    ' · bấm để xem từng món</div><div class="card">';
+  /* v1179: giám đốc thấy hai mục riêng. Đủ chứng cứ thì chọn rồi duyệt cùng lúc; Cần xem thì mở từng đơn. */
+  var du = [], xem = [], khac = [];
+  dong.forEach(function (r) { (!kq.duyet_duoc || !r.chung_cu ? khac : r.chung_cu.du ? du : xem).push(r); });
+  var conChon = {};
+  du.forEach(function (r) { if (dtgChon[r.name]) conChon[r.name] = 1; });
+  dtgChon = conChon;
   if (!dong.length) {
-    html += '<div class="emp" style="padding:24px"><div class="e1">🎁</div>' +
-      '<div>Không có đơn hàng tặng nào trong nhóm này.</div></div>';
+    html += '<div class="sec">0 đơn</div><div class="card">' + '<div class="emp" style="padding:24px"><div class="e1">🎁</div>' +
+      '<div>Không có đơn hàng tặng nào trong nhóm này.</div></div></div>';
   }
   var tenDiem = {};
   (kq.diem || []).forEach(function (o) { tenDiem[o.k] = o.ten; });
-  dong.forEach(function (r) {
-    var tt = r.chang === 'cho_quan_ly' ? 'Chờ quản lý' : (r.vgb_tang_duyet || 'Chờ duyệt');
+  var veDon = function (r) {
+    var tt = r.chang === 'chua_khai' ? 'Chưa khai xong' : r.chang === 'cho_quan_ly' ? 'Chờ quản lý' : (r.vgb_tang_duyet || 'Chờ duyệt');
     var m = dtgMauTt(tt);
     var mo = !!dtgMo[r.name];
+    var laDu = du.indexOf(r) >= 0;
     html += '<div class="hub" data-dtgm="' + h(r.name) + '" style="align-items:flex-start' +
       (r.cho_lau ? ';background:#fffbfb;border-left:3px solid #b3261e' : '') + '">' +
-      '<div class="hi">' + (r.da_ghi_so ? '✅' : (r.cho_lau ? '⚠️' : '🎁')) + '</div>' +
+      (laDu ? '<button type="button" data-dtgck="' + h(r.name) + '" role="checkbox" aria-checked="' + (dtgChon[r.name] ? 'true' : 'false') +
+        '" aria-label="Chọn đơn ' + h(r.custom_pancake_display_id || r.name) + '" style="flex:0 0 44px;width:44px;height:44px;border:0;background:transparent;' +
+        'padding:0;font-size:22px;color:#0f766e;cursor:pointer">' + (dtgChon[r.name] ? '☑' : '☐') + '</button>' :
+        '<div class="hi">' + (r.da_ghi_so ? '✅' : (r.cho_lau ? '⚠️' : '🎁')) + '</div>') +
       '<div class="ht"><div class="h1">' +
       h(r.custom_pancake_display_id ? '#' + r.custom_pancake_display_id : r.name) +
       ' · ' + h(r.customer_name || 'Khách lẻ') + '</div>' +
@@ -68391,7 +68414,8 @@ async function scrDuyetTang() {
         [tenDiem[r.diem_ban] || 'Chưa rõ điểm bán', '#f8fafc', '#e2e8f0', '#475467'],
         r.da_ghi_so ? ['Đã ghi sổ', '#ecfdf3', '#a6f4c5', '#05603a'] : null,
         r.cho_lau ? ['Chờ ' + r.cho_ngay + ' ngày', '#fef2f2', '#fecaca', '#b3261e'] : null,
-      ]) + '</div>' +
+      ]) + (xem.indexOf(r) >= 0 ? '<div style="margin-top:6px;font-size:13px;color:#9a3412;line-height:1.5">' +
+        (r.chung_cu.can_xem || []).map(function (c) { return '<div>- ' + h(c) + '</div>'; }).join('') + '</div>' : '') + '</div>' +
       '<div style="text-align:right;white-space:nowrap">' +
       '<b style="font-size:13.5px">' + money(r.grand_total) + '</b>' +
       '<div style="font-size:11px;color:#98a2b3">' + h(r.creation || '') + '</div></div></div>' +
@@ -68403,8 +68427,22 @@ async function scrDuyetTang() {
          Nam ngoai con duoc mot cai loi thu hai: bam vao trong phan chi
          tiet khong con lam dong sap hang lai. */
       (mo ? dtgThan(r, kq) : '');
-  });
-  html += '</div>';
+  };
+  var veMuc = function (tieuDe, ds, dau) {
+    if (!ds.length) return;
+    html += '<div class="sec">' + tieuDe + '</div>' + (dau || '') + '<div class="card">';
+    ds.forEach(veDon);
+    html += '</div>';
+  };
+  var soChon = Object.keys(dtgChon).length;
+  dtgTienChon = du.reduce(function (t, r) { return t + (dtgChon[r.name] ? Number(r.grand_total) || 0 : 0); }, 0);
+  veMuc('Đủ chứng cứ · ' + du.length + ' đơn', du,
+    '<div style="display:flex;gap:9px;margin:0 0 9px"><button class="btn gh" data-dtgtat="1" style="flex:1;margin:0;min-height:44px">' +
+    (soChon === du.length ? 'Bỏ chọn tất cả' : 'Chọn tất cả') + '</button><button class="btn" data-dtgduyetnhieu="1" style="flex:2;margin:0;min-height:44px"' +
+    (soChon ? '' : ' disabled') + '>' + (soChon ? 'Duyệt ' + soChon + ' đơn' : 'Chọn đơn để duyệt') + '</button></div>');
+  veMuc('Cần xem · ' + xem.length + ' đơn', xem);
+  veMuc((du.length || xem.length ? 'Đơn khác · ' : '') + khac.length + ' đơn' +
+    (kq.con_nua ? ' trên tổng ' + kq.tong_dong : '') + ' · bấm để xem từng món', khac);
 
   if (!conMan()) return;
   var than = frame(DTG_TEN, html, {
@@ -68472,6 +68510,14 @@ function dtgThan(r, kq) {
       'border:1px solid #fecaca;border-radius:8px;font-size:12px;color:#b3261e">' +
       'Đơn <b>Đền bù sự cố</b> chưa có ảnh chứng minh nên chưa duyệt được. ' +
       'Nhờ người lập đính ảnh vào đơn rồi bấm lưu lại.</div>';
+  }
+  /* v1179: từng mục máy đã kiểm, để người duyệt thấy vì sao đơn đủ hay chưa đủ. */
+  if (ct.chung_cu && (ct.chung_cu.muc || []).length) {
+    s += '<div style="margin-top:10px;font-size:13px;line-height:1.55"><b style="color:#475467">Máy đã kiểm</b>' +
+      ct.chung_cu.muc.map(function (m) {
+        return '<div style="display:flex;gap:7px;margin-top:3px;color:' + (m.dat === 1 ? '#05603a' : '#9a3412') + '"><span style="flex:none">' +
+          (m.dat === 1 ? '✓' : m.dat === 0 ? '!' : '?') + '</span><span style="min-width:0">' + h(m.ten) + ': ' + h(m.cau) + '</span></div>';
+      }).join('') + '</div>';
   }
   s += d('Mã đơn', r.name);
   /* So hoa don dien tu da xuat cho chinh don nay. Anh Viet 02/09/2026:
@@ -68549,9 +68595,50 @@ function dtgThan(r, kq) {
   return s + '</div>';
 }
 
+async function dtgDuyetNhieu() {
+  var ds = Object.keys(dtgChon);
+  if (!ds.length || dtgDangDuyet) return;
+  dtgDangDuyet = true;
+  var xong = 0, ghi = 0, loi = [], conMan = vgbManNay();
+  try {
+    if (!await xacNhan('Duyệt ' + ds.length + ' đơn tặng đủ chứng cứ, tổng ' + money(dtgTienChon) + ' đ? Mỗi đơn được ghi sổ và gửi phát hành hoá đơn nguyên giá theo cấu hình.')) return;
+    busy(true);
+    for (var i = 0; i < ds.length; i++) {
+      try {
+        var kq = await api('vagabond.hang_tang.duyet', { name: ds[i], y_kien: '', chi_khi_du: 1 });
+        if (kq.trang_thai === 'Đã duyệt') xong++;
+        if (kq.ghi_so) ghi++;
+        if (kq.loi) loi.push(ds[i] + ': ' + kq.loi);
+      } catch (e) { loi.push(ds[i] + ': ' + errMsg(e)); }
+      delete dtgChiTiet[ds[i]];
+    }
+  } finally { busy(false); dtgDangDuyet = false; }
+  dtgChon = {};
+  if (loi.length) await baoTin('Đã duyệt ' + xong + ' trên ' + ds.length + ' đơn, ghi sổ ' + ghi + ' đơn.\n\n' + loi.join('\n'), 'Kết quả duyệt');
+  else toast('Đã duyệt và ghi sổ ' + ghi + ' đơn.', 4000);
+  if (conMan()) return go(scrDuyetTang, true);
+}
+
 async function dtgBam(ev) {
   var t;
   if (ev.target.closest('[data-dtgbc]')) return go(scrTangBaoCao);
+
+  /* v1179: chọn và duyệt nhiều đơn đủ chứng cứ. Máy chủ xét lại từng đơn, đơn nào vừa đổi thì bỏ lại. */
+  t = ev.target.closest('[data-dtgck]');
+  if (t) {
+    var maCk = t.getAttribute('data-dtgck');
+    if (dtgChon[maCk]) delete dtgChon[maCk]; else dtgChon[maCk] = 1;
+    return go(scrDuyetTang, true);
+  }
+  t = ev.target.closest('[data-dtgtat]');
+  if (t) {
+    var ck = Array.prototype.slice.call(root.querySelectorAll('[data-dtgck]')).map(function (o) { return o.getAttribute('data-dtgck'); });
+    var het = ck.every(function (m) { return dtgChon[m]; });
+    dtgChon = {};
+    if (!het) ck.forEach(function (m) { dtgChon[m] = 1; });
+    return go(scrDuyetTang, true);
+  }
+  if (ev.target.closest('[data-dtgduyetnhieu]')) return dtgDuyetNhieu();
 
   /* Sales Manager 28/09/2026: đơn tặng xong rồi vẫn phải mở lại được đúng
      tờ bill để tra, không phải đi tìm ở màn khác. */
@@ -108021,7 +108108,7 @@ function ccBienNhan(r, viec) {
   r = r || {};
   /* v913: máy mới vừa gửi quản lý duyệt, lượt chấm CHƯA ghi. */
   if (+r.cho_tb) return r.chu || 'Đã gửi quản lý duyệt điện thoại này. Quản lý duyệt xong, bấm chấm công lại.';
-  /* v1178: nhiều người trong tiệm cùng gặp mạng lạ thì không phải lỗi của người chấm. */
+  /* v1179: nhiều người trong tiệm cùng gặp mạng lạ thì không phải lỗi của người chấm. */
   var cxn = +r.mang_doi ? ' Wifi tiệm có thể vừa đổi, không cần chấm lại. Chờ quản lý xác nhận.' : +r.cho_xac_nhan ? ' Chờ quản lý xác nhận' + (r.ly_do ? ': ' + r.ly_do : '') + '.' : '';
   if (+r.lap) {
     var vuaRa = r.loai === 'Ra ca', muonRa = viec === 'ra';

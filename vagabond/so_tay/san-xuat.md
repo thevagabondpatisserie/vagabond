@@ -1350,22 +1350,23 @@ Trước đây: ô chọn chỉ ra món khi chữ gõ đứng liền nhau đúng
 - Máy tự nhớ hãng từ mọi lần đã mua (hoá đơn mua, đơn mua) và từ ô Thương hiệu của mã hàng. Hàng mới mua thì khoảng 30 phút sau tải lại app là gõ ra.
 - Gõ hãng mà không ra: hoá đơn của hàng đó chưa được chọn mã hàng, hoặc tên trên hoá đơn không ghi hãng. Báo Kế toán ghi thêm hãng vào ô Thương hiệu.
 
-## Hộp, túi trong công thức bánh trừ ở kho nhận bánh
-Từ khoá: bao bì, hộp bánh, túi bánh, Bûche, trừ hộp, xoá dòng bao bì, Kho Sales, hoàn tất lệnh
+## Hộp, đế, túi trong công thức bánh trừ ở kho đang có hàng
+Từ khoá: bao bì, đế bánh, hộp bánh, túi bánh, Bûche, trừ hộp, xoá dòng bao bì, Kho Sales, hoàn tất lệnh
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Bếp Pastry, Baker | Lệnh sản xuất, phiếu hoàn tất lệnh | Hoàn tất |
 | Kho, Sales | Phiếu điều chuyển Kho tổng 307 sang kho Sales | Ghi sổ |
 
-Trước đây: công thức bánh có hộp, túi thì khi Bếp hoàn tất lệnh máy trừ hộp, túi ở kho nguyên liệu của bếp, trong khi hộp, túi nằm ở kho Sales. Bếp phải xoá tay hai dòng đó. Từ nay: bánh nhập thẳng kho Sales (hay kho điểm bán) thì máy tự trừ hộp, túi ở chính kho nhận bánh.
+Bánh nhập thẳng kho Sales (hay kho điểm bán) thì máy xét từng món hộp, đế, túi: kho bếp còn đủ thì trừ ở bếp, không đủ thì trừ ở kho nhận bánh.
 
 **Các bước**
-1. Kho chuyển hộp, túi từ Kho tổng 307 sang kho Sales trước ngày làm bánh.
-2. Bếp hoàn tất lệnh như thường, KHÔNG xoá dòng hộp, túi.
-3. Phiếu hoàn tất hiện dòng "Bao bì trừ ở kho nhận bánh" kèm tên kho.
+1. Kho chuyển hộp, đế, túi về kho bếp hoặc kho Sales trước ngày làm bánh.
+2. Bếp hoàn tất lệnh như thường, KHÔNG xoá dòng hộp, đế, túi.
+3. Máy đổi kho trừ của dòng nào thì phiếu báo tên kho dòng đó.
 
 **Lưu ý**
 - Bánh nhập kho thành phẩm của bếp thì hộp, túi vẫn trừ ở kho bếp như cũ.
-- Kho Sales thiếu hộp, túi thì phiếu hoàn tất báo thiếu: Kho chuyển thêm rồi bấm Hoàn tất lại.
+- Ai xoá dòng hộp, đế, túi rồi ghi sổ thì kế toán kho nhận tin "Phiếu sản xuất thiếu bao bì so với công thức".
+- Cả hai kho đều thiếu thì phiếu hoàn tất báo thiếu: Kho chuyển thêm rồi bấm Hoàn tất lại.
 - Lệnh tạo trước bản này cũng được máy đổi lúc hoàn tất.

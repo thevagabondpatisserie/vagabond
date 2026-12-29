@@ -193,9 +193,9 @@
   chuẩn chi vào ghi chú đơn). Dữ liệu máy cần thì nhập bằng nút, ô chọn ngay tại màn người đó đang làm,
   hoặc máy tự khớp. Đơn khách tới lấy: quầy bấm thu ngay trên vận đơn, cho cả đơn Pancake và đơn lên bằng Tạo đơn.
 - **QT-41. Bao bì trong công thức thành phẩm trừ ở kho đang có hàng.** Anh Việt chốt 24/12/2026 (v1023),
-  sửa 29/12/2026 (v1178). Bánh nhập kho không phải kho bếp (Kho Sales, kho điểm bán) thì dòng bao bì chỉ trừ ở
-  một trong hai kho: kho bếp của lệnh hoặc kho nhận bánh. Kho đang ghi trên dòng đủ thì giữ, kể cả người chọn;
-  không đủ mà kho kia đủ thì đổi và báo; không kho nào đủ thì lấy kho có nhiều hơn, bằng nhau thì kho nhận bánh.
+  sửa 29/12/2026 (v1179). Bánh nhập kho không phải kho bếp (Kho Sales, kho điểm bán) thì xét từng dòng: kho bếp
+  của lệnh đủ hàng thì trừ ở bếp, không đủ thì trừ ở kho nhận bánh (anh Việt 29/12: "nếu như bếp còn tồn đế và hộp thì
+  trừ ở đó", "Còn không thì tự trừ ở sales"). Hộp vẫn nằm trong công thức, không tách ra phiếu xuất dùng.
   Bản đầu kéo mọi bao bì về kho nhận bánh: đúng với hộp, túi (Sales giữ), sai với đế bánh (bếp giữ).
   Dòng đã chọn lô, dòng ở kho thứ ba thì giữ; bánh nhập kho bếp giữ như cũ. Bao bì vẫn nằm trong công thức
   (QT-32). Một nguồn: `bao_bi_sx.chon_kho_bao_bi`; ca chốt `thu_bao_bi_sx_1015` (khung và bench).
@@ -610,3 +610,7 @@
 - Kho quên chọn phiếu thì máy tự nối phiếu đang chờ trong 14 ngày. Chỉ nhắc, không chặn người đang giao.
 - Chuyển sang xin kho khác thì bớt ở phiếu gốc và lập phiếu mới trong một giao dịch, không nhu cầu nào nằm ở hai phiếu.
 - Mốc kiểm kê (`moc_dem.py`): chứng từ vào sổ sau lần đếm mà hàng đã đi hoặc đã về trước lần đếm thì không đổi tồn thêm. Xét riêng từng kho.
+- **Đơn hàng tặng: máy kiểm chứng cứ, người vẫn duyệt.** Anh Việt chọn "Sửa trọn cụm" 29/12/2026 (v1179). Đơn tặng ghi đủ
+  giá bảng giá, không giảm, trả lại điểm và mã đã dùng. Màn duyệt chia Đủ chứng cứ (mọi mục đạt) và Cần xem; mục chưa đọc
+  được không bao giờ là đạt. Các mức 2 đơn người nhận, 15 đơn người xin trong 90 ngày, 2.000.000 đ một đơn là mức tạm để chia
+  mục, không chặn. Máy KHÔNG tự duyệt. Chứng cứ xấu đi sau khi duyệt thì đơn về Chờ duyệt. Một nguồn: `chung_cu_tang.py`.

@@ -1986,7 +1986,7 @@ def _dong_bo_doanh_so(ngay=None, im_lang=False):
 	return kq
 
 
-def _sepay_theo_don(shop_id, ma_dons, cong_ty=None):
+def _sepay_theo_don(shop_id, ma_dons, cong_ty=None, nem=False):
 	"""Tien SePay da nhan cho tung don, doc mot lan cho ca bang doanh so.
 
 	Noi dung chuyen khoan do Pancake sinh ra co doan S<shop>O<so don>T, day
@@ -2042,6 +2042,8 @@ def _sepay_theo_don(shop_id, ma_dons, cong_ty=None):
 				(" and bank_account in (select name from `tabBank Account` where company=%(ct)s)" if cong_ty is not None else ""),
 				{"ds": tuple(don_erp), **({"ct": cong_ty} if cong_ty is not None else {})}, as_dict=True))
 	except Exception:
+		if nem:
+			raise  # v1179: nơi gọi phải phân biệt "chưa đọc được" với "không có tiền"
 		frappe.log_error(frappe.get_traceback(), "ban_hang: doc giao dich SePay")
 		return {}
 	re_don = re.compile(r"S%sO(\d+)T" % re.escape(shop_id), re.IGNORECASE)
@@ -3266,7 +3268,7 @@ def ghi_so_mot_don_nen(ten, ngay, cho_xuat=True, nguon=""):
 def _loc_nhap(ngay, quay_bat):
 	"""THUẦN: các bộ lọc đơn nháp thuộc chuỗi ghi sổ: Sales (có mã Pancake), rồi quầy đang bật.
 
-	MỘT nguồn cho chuỗi 23h, màn Đơn còn treo, ô Trang chủ và mọi tin báo (v1178). `ngay` là một ngày hoặc
+	MỘT nguồn cho chuỗi 23h, màn Đơn còn treo, ô Trang chủ và mọi tin báo (v1179). `ngay` là một ngày hoặc
 	điều kiện ["between", [từ, đến]]."""
 	chung = {"posting_date": ngay, "docstatus": 0, "vgb_tam_tinh": 0, "vgb_huy": 0}
 	ra = [{**chung, "custom_pancake_id": ["!=", ""], "vgb_quay": ["in", ["", None]]}]
@@ -4239,7 +4241,7 @@ def _loc_don_treo(so_ngay=14, hom_nay=None, ca_hom_nay=0, quay_bat=()):
 	site tu 14 ngay truoc toi hom qua, nen o hien 11 ma man chi co 3).
 
 	Ngay lay theo ngay cua site (nowdate), tu so_ngay ngay truoc toi HOM QUA:
-	don hom nay xem o man ban hang cua diem ban. ca_hom_nay=1 (v1178): tính cả hôm nay, đúng phạm vi tin 23:55.
+	don hom nay xem o man ban hang cua diem ban. ca_hom_nay=1 (v1179): tính cả hôm nay, đúng phạm vi tin 23:55.
 	Trả DANH SÁCH bộ lọc (Sales, rồi quầy đang bật tự ghi sổ).
 	"""
 	hom_nay = hom_nay or nowdate()
@@ -4448,7 +4450,7 @@ def _duoc_tu_keo(r, hom_nay, khach_le=""):
 	from vagabond import ngay_ban
 
 	nay = getdate(hom_nay)
-	# v1178: danh sách treo nay có cả bill quầy. Máy chỉ tự chuyển ngày cho đơn Sales, đúng phạm vi anh
+	# v1179: danh sách treo nay có cả bill quầy. Máy chỉ tự chuyển ngày cho đơn Sales, đúng phạm vi anh
 	# Việt duyệt 28/12; bill quầy để kế toán bấm.
 	if (r.get("vgb_quay") or "").strip():
 		return False
@@ -4536,7 +4538,7 @@ def canh_bao_don_treo(chi_don=None):
 	that su can nguoi xu. Khong con don nao thi khong gui gi - khong ai
 	muon moi dem nhan mot cai tin "khong co gi".
 
-	v1178 (anh Việt chọn 29/12/2026): MỘT tin cho Sales và Kế toán, đếm cả hôm nay lẫn ngày trước, Sales lẫn
+	v1179 (anh Việt chọn 29/12/2026): MỘT tin cho Sales và Kế toán, đếm cả hôm nay lẫn ngày trước, Sales lẫn
 	quầy, link mở đúng tập đã đếm. Đơn tặng nhắc riêng người đang giữ việc. Xem don_chua_ghi.py.
 	"""
 	try:
@@ -4615,7 +4617,7 @@ def bao_dong_ghi_so_sang():
 def bao_dong_ghi_so(ngay, chi_don=None):
 	"""Chuông MÁY KẸT: đơn của một ngày đã đủ điều kiện mà vẫn nháp.
 
-	v1178: đơn chờ NGƯỜI (chưa về tiền, chờ duyệt tặng) không kêu ở đây nữa, đã có tin 23:55
+	v1179: đơn chờ NGƯỜI (chưa về tiền, chờ duyệt tặng) không kêu ở đây nữa, đã có tin 23:55
 	(canh_bao_don_treo). Cùng một nguồn đọc với màn Đơn còn treo (_quet_don_treo).
 	Không ném lỗi ra ngoài: đây là chuông, hỏng chuông không được làm hỏng việc khác."""
 	try:
@@ -5073,6 +5075,10 @@ def tao_don_tay(
 
 		khach_ma = _km0.khach_cua_ma(ma_voucher) or khach_ma
 	khach_km = khach_no or khach_ma or None
+	# v1179: đơn Hàng tặng xuất đủ giá, không tính ưu đãi, không trừ lượt, mã hay điểm của khách.
+	tang = not cint(tam_tinh) and (pt or "").strip() == ghi_so_dieu_kien.HANG_TANG
+	if tang:
+		giam_gia, ctkm_ap, combo_ap, ma_voucher, khach_km, ve_diem = 0, None, None, "", None, ""
 	if ctkm_ap or combo_ap or (ma_voucher or "").strip() or khach_km:
 		from vagabond import khuyen_mai as _km
 
