@@ -1135,6 +1135,9 @@ CUA_NGO = {
 	# v745 Quản lý đơn hàng đặt trước: danh_sach chỉ đọc, kiểm vai Sales, cửa hàng, kế toán,
 	# giám đốc; luu_diem_giao_web chỉ giám đốc, trưởng Sales, quản trị hệ thống.
 	"so_don.py": ["danh_sach", "luu_diem_giao_web"],
+	# v1197: In cờ bánh, cùng nhóm người với màn Đơn hàng (so_don._kiem_quyen); nho_mau chỉ ghi màu cờ của một bánh.
+	"co_banh.py": ["lay", "nho_mau"],
+	"co_banh_thuan.py": [],
 	# v1168: bộ lọc đã lưu của mọi màn. Chỉ nhân viên (System User); của ai người đó sửa, bộ dùng chung chỉ quản lý.
 	"bo_loc_luu.py": ["ds", "luu", "an"],
 	# v1102: lap (lập hoặc mở lại vận đơn của đơn sỉ), dat_dia_chi (chọn nơi giao từ sổ địa chỉ của

@@ -1,0 +1,41 @@
+# -*- coding: utf-8 -*-
+"""Bench v1197: In cờ bánh đọc vận đơn thật trên MariaDB, nhớ màu trong Cài đặt riêng của ca, người ngoài
+Bán hàng bị chặn, và không đụng gì tới vận đơn. Dữ liệu giả, không đường ghi sổ."""
+
+import json
+
+import frappe
+from frappe.utils import nowdate
+
+from vagabond import co_banh as h
+from vagabond.khung.kiem_that import nen
+from vagabond.khung.kiem_that.nen import ca, la, nem
+from vagabond.khung.kiem_that.thu_don_chat_erp_747 import _luu
+from vagabond.khung.kiem_that.thu_shipper_don_minh_942 import _la_nguoi, _nguoi
+
+
+@ca("1197 thật: In cờ đọc đúng lời chúc, giờ, bánh của vận đơn; nhớ màu giữ màu bánh khác; vai ngoài Bán hàng bị chặn; vận đơn giữ nguyên")
+def _():
+	ma = "KT1197X" + nen.ma_chu()
+
+	def vd(so, ghi, mon):
+		return _luu(frappe.get_doc({"doctype": "Van Don", "ngay_giao": nowdate(), "tag_gio": "9h - 11h", "ma_don": ma + so, "khach": "Khách giả", "sdt": "0900001197",
+			"dia_chi": "1 Đường Thử", "kenh": "Shipper nội bộ", "trang_thai": "Chờ giao", "ghi_chu_in": ghi,
+			"mon": [{"ten": t, "so_luong": 1, "gia": 1000} for t in mon]})).name
+
+	v1 = vd("A", "18h\n1. Epi Ø12cm | lời chúc: Mừng bé Mẫu\n2. Very Cherry Ø18cm | không cắm cờ", ["Bánh Ổ Epi, size 12cm", "Very Cherry, size 18cm"])
+	v2 = vd("B", "trước 11g\nHappy Birthday", ["Very Cherry, size 18cm"])
+	truoc = frappe.db.get_all("Van Don", {"name": ["in", [v1, v2]]}, ["name", "modified", "ghi_chu_in"], order_by="name")
+	sales, ngoai = _nguoi("Sales User"), _nguoi("HR User")
+	with nen.singles_rieng("Vagabond Settings"):
+		kq = _la_nguoi(sales, lambda: h.lay(json.dumps([v2, v1])))
+		la("đúng đơn, đúng thứ tự, đúng giờ", [(d["vd"], d["gio"]) for d in kq["don"]], [(v2, "9h - 11h"), (v1, "9h - 11h")])
+		la("không cắm cờ thì không có lá nào", [(c["ten"], c["chu"], c["mau"], c["tu"]) for c in kq["don"][1]["co"]], [("Epi", "Mừng bé Mẫu", "vang", "quy_luat")])
+		_la_nguoi(sales, lambda: h.nho_mau("Bánh Ổ Epi, size 16cm", "nau"))
+		_la_nguoi(sales, lambda: h.nho_mau("Obon", "tim"))
+		la("nhớ hai bánh, mọi cỡ", h._doc_nho(), {"epi": "nau", "obon": "tim"})
+		la("lần sau tự ra màu đã nhớ", h.lay(json.dumps([v1]))["don"][0]["co"][0]["mau"], "nau")
+		nem("người ngoài không đọc được", lambda: _la_nguoi(ngoai, lambda: h.lay(json.dumps([v1]))))
+		nem("người ngoài không đổi được màu", lambda: _la_nguoi(ngoai, lambda: h.nho_mau("Epi", "do")))
+		la("màu giữ nguyên sau khi bị chặn", h._doc_nho()["epi"], "nau")
+	la("vận đơn giữ nguyên", frappe.db.get_all("Van Don", {"name": ["in", [v1, v2]]}, ["name", "modified", "ghi_chu_in"], order_by="name"), truoc)
