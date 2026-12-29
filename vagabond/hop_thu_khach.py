@@ -231,7 +231,7 @@ def ghi_tin(tin, nguon="Meta"):
 	except frappe.DuplicateEntryError:
 		return ""
 	h = frappe.db.get_value(DT_HT, ht, ["tin_cuoi_luc", "khach_nhan_cuoi", "so_chua_doc", "giai_doan", "khach", "sdt",
-		"xung_ho", "cho_nhac"], as_dict=True) or {}
+		"xung_ho", "cho_nhac", "hua_nhan_lai", "hen_luc"], as_dict=True) or {}
 	if cint(h.get("cho_nhac")):
 		# v1215: khách hay tiệm vừa nhắn thêm thì câu nhắn lại đang chờ hết hợp.
 		from vagabond import nhac_khach
@@ -268,6 +268,10 @@ def ghi_tin(tin, nguon="Meta"):
 				cap["sdt"] = so
 	elif moi_nhat:
 		cap["cho_tra_loi"] = 0
+		if cint(h.get("hua_nhan_lai")):
+			from vagabond import nhac_khach
+
+			nhac_khach.sales_da_nhan(ht, h)
 	if tin.get("quang_cao"):
 		cap["nguon_qc"] = tin["quang_cao"]
 	if tin.get("ten") and moi:

@@ -146,6 +146,7 @@ def kiem_luu(cu, d, bay_gio):
 CHU_TIEM_HEN_BAO = re.compile(r"\bde em (hoi|kiem tra|check|xem lai|bao)\b|\bem (se )?(bao|nhan|phan hoi|tra loi) lai\b(?! bep)|"
 	r"\bcho em (xin )?(it phut|vai phut|chut|mot chut|xiu|ti|lat)\b|\bbep (se )?(bao|phan hoi)\b")
 _DAT_ROI = re.compile(r"\b(da|vua|moi) (dat|mua)\b|\b(dat|mua)( banh)?( (tren|qua|o) \w+)? (roi|xong)\b|\b(mua|dat) (cho|ben|tiem) khac\b")
+_NOI_KHAC = re.compile(r"\b(mua|dat|lay)( banh)?( o)? (cho|ben|tiem|noi) khac\b")
 CHU_KHACH_THOI = re.compile(r"\bkhong (mua|dat|lay|can)( banh)?( nua| dau)\b|\bthoi (khong|khoi|em|de)\b|\bkhoi (can|nhan)\b|\bdung nhan\b|"
 	r"\bhuy (don|giup|banh)\b|\b(de|hen) (dip|khi|lan) (khac|sau)\b")
 _CHUA = re.compile(r"\b(chua|khong) (dat|mua)\b")
@@ -241,6 +242,10 @@ def chon(d, hom_nay):
 	if d.get("da_mua"):
 		return _thoi("khách đã mua")
 	don = d.get("don")
+	# Đơn chưa trả mà khách đã mua nơi khác thì cũng thôi. "Chị đặt rồi" thì có thể là chính đơn này: xét sau.
+	if any(_NOI_KHAC.search(x) and not _CHUA.search(x) for x in vao):
+		return _thoi("khách nói đã đặt nơi khác")
+	no = any(CHU_TIEM_HEN_BAO.search(x) for x in _chu(tiem, "Ra"))
 
 	def soan(nhom, gia_tri=None, bo_tin_1=False):
 		if bo_tin_1 and da_gui:
@@ -258,10 +263,12 @@ def chon(d, hom_nay):
 			return _thoi("đơn không chờ thanh toán")
 		if str(don.get("ngay") or "9999")[:10] < hom_nay:
 			return _thoi("ngày nhận đã qua")
+		if no:
+			return sales("Tiệm hẹn báo lại mà khách chưa nhận được câu trả lời.")
 		return soan("chua_tra", {O_DON: don["ma"]})
 	if any(_DAT_ROI.search(x) and not _CHUA.search(x) for x in vao):
 		return _thoi("khách nói đã đặt")
-	if any(CHU_TIEM_HEN_BAO.search(x) for x in _chu(tiem, "Ra")):
+	if no:
 		return sales("Tiệm hẹn báo lại mà khách chưa nhận được câu trả lời.")
 	if d.get("form"):
 		return soan("mo_phieu")

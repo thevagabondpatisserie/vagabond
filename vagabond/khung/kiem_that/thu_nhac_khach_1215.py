@@ -98,6 +98,15 @@ def _():
 		H.gui(ht=no, noi_dung="Dạ bếp báo còn bánh ạ", khoa_gui="k1215n")
 		la("Sales đã trả lời: Hứa nhắn lại do hệ thống bật tự tắt", _o(no)[2], 0)
 
+		no2 = _hoi_thoai(gio, tiem="Dạ chị chờ chút, bếp báo thì nhắn chị ngay ạ")
+		NK._quet(k, c, gio, [no2])
+		la("hệ thống bật Hứa nhắn lại", _o(no2)[2], 1)
+		NK.sales_da_nhan(no2, frappe.db.get_value(H.DT_HT, no2, ["hua_nhan_lai", "hen_luc"], as_dict=True))
+		la("nhận ra lời hứa của hệ thống bằng cột giờ thật", _o(no2)[2], 0)
+		frappe.db.set_value(H.DT_HT, no2, {"hua_nhan_lai": 1, "hen_luc": gio + timedelta(hours=2)}, update_modified=False)
+		NK.sales_da_nhan(no2, frappe.db.get_value(H.DT_HT, no2, ["hua_nhan_lai", "hen_luc"], as_dict=True))
+		la("lời hứa Sales tự đặt thì giữ", _o(no2)[2], 1)
+
 		e = _hoi_thoai(gio)
 		NK._quet(k, c, gio, [e])
 		tat = N.doc_cai("")

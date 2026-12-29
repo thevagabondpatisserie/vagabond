@@ -153,6 +153,70 @@ def _so():
 	la("không rõ size, chưa rõ số, món lạ, ngày không mở", [N.so_con(ds, "Bánh Thử"), N.so_con(ds, "Bánh Mẫu"), N.so_con(ds, "Khác"), N.so_con(None, "Bánh Thử")], [None] * 4)
 
 
+@ca("v1215 Codex #1234: đơn chưa trả mà khách nói mua chỗ khác thì thôi, tiệm còn nợ câu trả lời thì giao Sales; nói đã đặt chính đơn đó thì vẫn nhắc")
+def _don_va_loi_khach():
+	don = {"ma": "VGB1", "tien": "cho_tra", "ngay": "2026-12-12"}
+	for cau in ("Chị mua chỗ khác rồi em", "Anh đặt bên khác rồi", "Chị mua tiệm khác nha"):
+		la(cau, _chon(don=don, tin=_tin(khach=cau)), "thoi")
+	la("khách nói đã đặt đơn này", _chon(don=don, tin=_tin(khach="Chị vừa đặt rồi đó")), ("soan", "chua_tra", 1))
+	la("tiệm hẹn báo lại", _chon(don=don, tin=_tin(tiem="Dạ để em hỏi bếp rồi báo chị nha")), "sales")
+	la("đã trả thì không giao Sales", _chon(don=dict(don, tien="da_tra"), tin=_tin(tiem="Dạ để em hỏi bếp rồi báo chị nha")), "thoi")
+
+
+@ca("v1215 Codex #1234: ô link viết thường hay hoa đều lấy link; không có link thì không soạn")
+def _o_link():
+	import types
+	import unittest.mock as um
+
+	import frappe
+
+	from vagabond import hop_thu_don, nhac_khach, tin_tu_dong
+
+	for o, link, mong in (("[link thanh toán]", "https://vd.thu/d", "Dạ link đơn VGB1:\nhttps://vd.thu/d"),
+			("[LINK THANH TOÁN]", "https://vd.thu/d", "Dạ link đơn VGB1:\nhttps://vd.thu/d"), ("[Link thanh toán]", "", "")):
+		k = _k()
+		k["nhom"]["chua_tra"]["chu"][1] = "Dạ link đơn [Mã đơn]: " + o
+		with um.patch.object(frappe, "get_doc", lambda *a: types.SimpleNamespace(), create=True), um.patch.object(hop_thu_don, "_du_lieu", lambda d: {}), \
+				um.patch.object(hop_thu_don, "link_tra", lambda d, p: link), um.patch.object(tin_tu_dong, "xung_cua", lambda ht: "chị"):
+			la(o + link, nhac_khach._soan_chu("HT", {"nhom": "chua_tra", "lan": 1, "gia_tri": {N.O_DON: "VGB1"}}, {"ten": "D"}, k), mong)
+
+
+@ca("v1215 Codex #1234: Sales trả lời trên Pancake hay trong app đều tắt Hứa nhắn lại do hệ thống bật, kể cả khi khách đã nhắn thêm; lời hứa Sales tự đặt thì giữ")
+def _hua():
+	from vagabond.khung.kiem_thu.thu_hop_thu_729 import BAY_GIO, CD_BAT, Kho, Moi, _ht_mo
+	from vagabond.khung.kiem_thu.thu_hop_thu_729 import t as thuan
+
+	gio = datetime.timedelta(hours=1)
+
+	def dung_kho(hen):
+		kho = Kho(CD_BAT)
+		_ht_mo(kho, 2)
+		# Hệ thống bật lời hứa một giờ trước; sau đó khách nhắn thêm nên mốc khách nhắn đã đổi.
+		kho.bang["Vagabond Hoi Thoai"]["HT-1"].update({"khoa": "facebook:PAGE1:U1", "hua_nhan_lai": 1, "hen_luc": hen,
+			"khach_nhan_cuoi": BAY_GIO - gio / 2, "tin_cuoi_luc": BAY_GIO - gio / 2})
+		kho.bang["Vagabond Tin Nhan"]["G1"] = {"name": "G1", "hoi_thoai": "HT-1", "chieu": "Nội bộ", "khoa_gui": "nhac_sales:HT-1:20261210090000",
+			"luc": BAY_GIO - gio, "ma_tin": "noi:1", "trang_thai": "Đã nhận"}
+		return kho
+
+	def pancake(hk, chieu="Ra"):
+		dung("ghi được tin", hk.ghi_tin(thuan._tin("facebook", "PAGE1", "U1", "mid-9", chieu,
+			int((BAY_GIO - datetime.timedelta(hours=7)).replace(tzinfo=datetime.timezone.utc).timestamp() * 1000), "Dạ còn bánh ạ")))
+
+	def app(hk):
+		import unittest.mock as um
+
+		with um.patch.object(hk, "_gui_kenh", lambda h, c: "mid-8"):
+			la("gửi được", hk.gui_trong_khoa("HT-1", "Dạ còn bánh ạ", "Sales", "s@x", "k9")["ok"], 1)
+
+	for ten, hen, lam, mong in (("Pancake, máy hứa", BAY_GIO - gio, pancake, 0), ("app, máy hứa", BAY_GIO - gio, app, 0),
+			("Pancake, Sales hứa giờ khác", BAY_GIO + gio, pancake, 1), ("Pancake, Sales hứa không giờ", None, pancake, 1),
+			("app, Sales hứa giờ khác", BAY_GIO + gio, app, 1), ("khách nhắn, máy hứa", BAY_GIO - gio, lambda hk: pancake(hk, "Vào"), 1)):
+		kho = dung_kho(hen)
+		with Moi(kho) as hk:
+			lam(hk)
+		la(ten, kho.bang["Vagabond Hoi Thoai"]["HT-1"]["hua_nhan_lai"], mong)
+
+
 @ca("v1215 máy không tự gửi: phần nhắn lại không gọi cửa gửi khách nào")
 def _khong_gui():
 	s = open(os.path.join(GOC, "nhac_khach.py"), encoding="utf-8").read()

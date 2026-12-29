@@ -216,7 +216,7 @@ def _mot(ht, k, c, bay_gio, kq):
 	if not r2 or get_datetime(r2[0][0]) != get_datetime(h.tin_cuoi_luc) or cint(r2[0][1]) or cint(r2[0][2]):
 		return
 	if r["viec"] == N.SALES:
-		kq["sales"] += _giao_sales(ht, r["ly_do"], h, bay_gio)
+		kq["sales"] += _giao_sales(ht, r["ly_do"], h)
 		return
 	if frappe.db.exists(hop_thu.DT_TIN, {"hoi_thoai": ht, "trang_thai": "Chờ duyệt"}):
 		return
@@ -234,7 +234,7 @@ def _soan_chu(ht, r, don, k):
 
 	gt = dict(r["gia_tri"])
 	chu = k["nhom"][r["nhom"]]["chu"][r["lan"]]
-	if r["nhom"] == "chua_tra" and N.O_LINK in chu:
+	if r["nhom"] == "chua_tra" and N.O_LINK.lower() in chu.lower():
 		from vagabond import hop_thu_don as D
 
 		d = frappe.get_doc(D.DT, don["ten"])
@@ -244,25 +244,24 @@ def _soan_chu(ht, r, don, k):
 	return tin_tu_dong.T.dien(chu, gt, tin_tu_dong.xung_cua(ht))
 
 
-def _khoa_sales(ht, h):
-	return "nhac_sales:%s:%s" % (ht, get_datetime(h.get("khach_nhan_cuoi")).strftime("%Y%m%d%H%M%S"))
-
-
 def sales_da_nhan(ht, h):
-	"""Sales vừa nhắn khách: Hứa nhắn lại do MÁY bật thì tắt. Lời hứa Sales tự đặt thì giữ."""
-	if h.get("khach_nhan_cuoi") and frappe.db.exists(hop_thu.DT_TIN, {"hoi_thoai": ht, "khoa_gui": _khoa_sales(ht, h)}):
+	"""Tiệm vừa trả lời khách (trong app, trên Pancake hay trên kênh): Hứa nhắn lại do MÁY bật thì tắt. Lời hứa Sales
+	tự đặt thì giữ. Nhận ra bằng giờ hẹn trùng đúng giờ dòng nội bộ của máy: khách nhắn thêm hay không đều nhận ra."""
+	if cint(h.get("hua_nhan_lai")) and h.get("hen_luc") and frappe.db.exists(hop_thu.DT_TIN, {"hoi_thoai": ht,
+			"khoa_gui": ["like", "nhac_sales:%"], "luc": h.get("hen_luc")}):
 		frappe.db.set_value(hop_thu.DT_HT, ht, {"hua_nhan_lai": 0, "hen_luc": None}, update_modified=False)
 
 
-def _giao_sales(ht, ly_do, h, bay_gio):
+def _giao_sales(ht, ly_do, h):
 	"""Việc cần người: bật Hứa nhắn lại, hẹn ngay lúc này. Mỗi lần khách im chỉ báo một lần."""
-	khoa = _khoa_sales(ht, h)
+	khoa = "nhac_sales:%s:%s" % (ht, get_datetime(h.get("khach_nhan_cuoi")).strftime("%Y%m%d%H%M%S"))
 	if frappe.db.exists(hop_thu.DT_TIN, {"hoi_thoai": ht, "khoa_gui": khoa}):
 		return 0
 	from vagabond import tin_tu_dong
 
 	tin_tu_dong._ghi_noi_bo(ht, "Khách đang chờ. " + ly_do, khoa)
-	frappe.db.set_value(hop_thu.DT_HT, ht, {"hua_nhan_lai": 1, "hen_luc": bay_gio}, update_modified=False)
+	frappe.db.set_value(hop_thu.DT_HT, ht, {"hua_nhan_lai": 1,
+		"hen_luc": frappe.db.get_value(hop_thu.DT_TIN, {"hoi_thoai": ht, "khoa_gui": khoa}, "luc")}, update_modified=False)
 	hop_thu.bao_man(ht, sau_commit=True)
 	return 1
 
