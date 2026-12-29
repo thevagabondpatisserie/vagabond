@@ -87,6 +87,12 @@ var BANH = ['BANH', 1, 100000], KHAN = ['KHAN', 1, 60000];
     g.posDon.khach_ma = ''; await g.posTinhKm();
     bang('gỡ khách: còn đúng món khách mua', [g.gio(), g.posDon.maVc], [[BANH, KHAN], '']);
   });
+  await ca('quầy: thu ngân đổi sang mã khác hay xoá mã thì món quà cũ rời giỏ, mã mới giữ nguyên, máy không tự áp lại quà', async function () {
+    var g = quay({}); await g.posTinhKm(); g.posDon.maVc = 'MAKHAC'; await g.posTinhKm(); await g.posTinhKm();
+    bang('đổi mã', [g.gio(), g.posDon.maVc], [[BANH], 'MAKHAC']);
+    g = quay({}); g.posDon.mon.push({ item_code: 'KHAN', ten: 'Khăn Giả', qty: 1, rate: 60000 }); await g.posTinhKm(); g.posDon.maVc = ''; await g.posTinhKm(); await g.posTinhKm();
+    bang('xoá mã, còn đúng món khách mua', [g.gio(), g.posDon.maVc], [[BANH, KHAN], '']);
+  });
   await ca('quầy: đổi sang khách không có quà thì món quà rời giỏ', async function () {
     var g = quay({}); await g.posTinhKm(); g.posDon.khach_ma = 'KH-B'; await g.posTinhKm();
     bang('giỏ', [g.gio(), g.posDon.maVc], [[BANH], '']);

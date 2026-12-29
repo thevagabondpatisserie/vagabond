@@ -108,12 +108,12 @@ def tom_tat(dem, ngoai_le):
 		"can_thiep_100": round(ngoai_le * 100.0 / phat, 1) if phat else 0.0}
 
 
-def so_sanh(co_qua, doi_chung, gia_von_qua):
+def so_sanh(co_qua, doi_chung):
 	"""Lãi tăng thêm so với nhóm đối chứng. Mỗi nhóm: {khach, quay_lai, lai} của khách biết danh tính, đã đủ 30 ngày.
-	Dưới 30 khách mỗi nhóm thì chưa kết luận, không đưa số cho người đọc hiểu nhầm."""
+	Lãi đưa vào đã trừ giá vốn quà (lai_khach), không trừ lần nữa. Dưới 30 khách mỗi nhóm thì chưa kết luận, không đưa số cho người đọc hiểu nhầm."""
 	def tl(n):
 		return round(n["quay_lai"] * 100.0 / n["khach"], 1) if n.get("khach") else 0.0
 	ra = {"tl_qua": tl(co_qua), "tl_doi_chung": tl(doi_chung), "n_qua": co_qua.get("khach", 0), "n_doi_chung": doi_chung.get("khach", 0)}
 	ra["du"] = 1 if ra["n_qua"] >= 30 and ra["n_doi_chung"] >= 30 else 0
-	ra["lai_them"] = round((so(co_qua.get("lai")) / ra["n_qua"] - so(doi_chung.get("lai")) / ra["n_doi_chung"]) * ra["n_qua"] - so(gia_von_qua)) if ra["du"] else None
+	ra["lai_them"] = round((so(co_qua.get("lai")) / ra["n_qua"] - so(doi_chung.get("lai")) / ra["n_doi_chung"]) * ra["n_qua"]) if ra["du"] else None
 	return ra

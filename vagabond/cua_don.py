@@ -263,6 +263,7 @@ def tao(than, nguon="", trang_thai=None, khoa_gui=None):
 			return doc(cu)
 	tu_web = bool((than or {}).get("tu_web")) if isinstance(than, dict) else False
 	phien = bool((than or {}).get("khach_phien")) if isinstance(than, dict) else False
+	don_web = str((than or {}).get("don_web") or "") if isinstance(than, dict) else ""
 	phai_co = (than or {}).get("qua_phai_co") if isinstance(than, dict) else None
 	than = _than(than)
 	if trang_thai is not None:
@@ -279,7 +280,10 @@ def tao(than, nguon="", trang_thai=None, khoa_gui=None):
 		o["tu_web"] = 1
 	if phien:
 		o["khach_phien"] = 1  # v1218: đúng phiên đăng nhập của số đặt, mới được dùng quà trong ví
+	if don_web:
+		o["don_web"] = don_web  # đơn web đang giữ bánh: phần bánh của món quà cộng vào đó, không lưu vào đơn
 	o, luot = _dat_qua(o, now_datetime())
+	o.pop("don_web", None)
 	if phai_co:
 		from vagabond import qua_tang_don
 
