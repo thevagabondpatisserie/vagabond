@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 from vagabond import chuyen_nhanh as cn
 from vagabond import kho_san_xuat as ksx
+from vagabond import nguyen_lieu_ke_hoach as nlk
 from vagabond import phieu_xin, tu_chuyen_nvl, xuat_kho
 from vagabond.khung.kiem_thu.nen import ca, la
 
@@ -99,3 +100,23 @@ def _chan():
 	la("mất mạng: vẫn lập tay được, phiếu máy hiện lại ở chip", k["hong"], [[], True, True])
 	la("mở lại bản soạn dở: số chưa sửa theo số mới, số đã sửa giữ nguyên, món đã giao rồi thì rời giỏ", k["lam_moi"],
 		[["BOT", 200, 1], ["SUA", 7, 1], ["GO", 6, 0], ["TAY", 3, 0]])
+	la("đã sửa số thì giữ qua ba lần mở lại, kể cả khi số máy trùng đúng số đã sửa", k["sua_giu"], [700, 700, 700])
+
+
+@ca("v1184 CỔNG CHẶN: dọn phần giao dở đi hết mọi phiếu còn chờ dù tích hơn 100; phiếu người lập, phiếu hôm nay, chưa đụng, đang soạn nháp thì chừa")
+def _don_do():
+	def p(ten, may=1, tt="Partially Ordered", lap="2026-08-14"):
+		return {"phieu": ten, "ma": "BOT", "con": 5, "may": may, "tt": tt, "lap": lap}
+	cu = ["M%03d" % i for i in range(130)]
+	cho = [p(m) for m in cu] + [p("TRA", tt="Transferred"), p("NGUOI", may=0), p("NAY", lap="2026-08-15"), p("CHUA", tt="Pending"), p("NHAP")]
+	ghi = []
+	db = types.SimpleNamespace(savepoint=lambda t: None, rollback=lambda **k: None, sql=lambda cau, gt=None, **k: [(1,)] if gt == ("NHAP",) else [])
+
+	def dong_con(phieu=None, kho_xuat=None, khoa=False, **k):
+		return [d for d in cho if d["phieu"] == phieu] if phieu else list(cho)
+	with patch.object(nlk.frappe, "db", db, create=True), patch.object(nlk, "nowdate", lambda: "2026-08-15"), \
+			patch.object(phieu_xin, "dong_con", dong_con), \
+			patch.object(phieu_xin, "_ghi_bo", lambda m, chon, ly_do, dong_phieu=True: ghi.append((m, chon[0][1], dong_phieu))):
+		ra = nlk._bo_phan_do(TONG)
+	la("đủ mọi phiếu, gồm phiếu nhận thiếu trả lại", ra, cu + ["TRA"])
+	la("ghi đúng phần còn chờ, không đóng cứng phiếu", ghi, [(m, 5, False) for m in cu + ["TRA"]])

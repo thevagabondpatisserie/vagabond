@@ -15,7 +15,7 @@ xin kho tổng (kho_san_xuat). Món máy không tính được thì để riêng
 """
 
 import frappe
-from frappe.utils import cint, flt, nowdate
+from frappe.utils import cint, flt, getdate, nowdate
 
 SAU_TOI_DA = 10
 TAT, KHONG_BEP, CHUA_CONG_THUC = "đã ngừng dùng", "chưa khai Bếp phụ trách", "bán thành phẩm chưa có công thức"
@@ -293,19 +293,21 @@ def _bo_phan_do(kho):
 	Để nguyên thì số cũ vừa bị trừ khỏi phiếu mới, vừa nằm sẵn trong giỏ của Kho ở màn lập phiếu."""
 	from vagabond import phieu_xin
 
-	ds = [r[0] for r in frappe.db.sql("""select mr.name from `tabMaterial Request` mr
-		where mr.docstatus = 1 and mr.material_request_type = 'Material Transfer' and mr.vgb_may_soan = 1
-			and mr.set_from_warehouse = %(goc)s and mr.status in ('Partially Ordered', 'Partially Received') and mr.transaction_date < %(nay)s
-			and not exists (select 1 from `tabStock Entry Detail` d where d.material_request = mr.name and d.docstatus = 0)
-		order by mr.name desc limit 100""", {"goc": kho, "nay": nowdate()})]
+	# Đi từ phần THẬT SỰ còn chờ, không lọc theo trạng thái rồi cắt số lượng: phiếu đã thôi chờ vẫn giữ trạng
+	# thái giao một phần, tích lại sẽ che mất phiếu cũ hơn (Codex #1189). Pending là việc của dong_phieu_cu.
+	nay = getdate(nowdate())
+	ds = sorted({d["phieu"] for d in phieu_xin.dong_con(kho_xuat=kho) if d["may"] and d["tt"] != "Pending" and getdate(d["lap"]) < nay})
 	ra = []
 	for m in ds:
 		frappe.db.savepoint("bo_phan_do")
 		try:
 			con = phieu_xin.dong_con(phieu=m, khoa=True)
-			if con:
-				phieu_xin._ghi_bo(m, [(d, d["con"]) for d in con], "Máy tính lại cho ngày mới", dong_phieu=False)
-				ra.append(m)
+			# Kho đang soạn nháp theo phiếu này thì để nguyên. Xem sau khoá.
+			if not con or frappe.db.sql("""select 1 from `tabStock Entry Detail` where material_request = %s and docstatus = 0
+					limit 1 lock in share mode""", (m,)):
+				continue
+			phieu_xin._ghi_bo(m, [(d, d["con"]) for d in con], "Máy tính lại cho ngày mới", dong_phieu=False)
+			ra.append(m)
 		except Exception:
 			frappe.db.rollback(save_point="bo_phan_do")
 			frappe.log_error(frappe.get_traceback(), "nguyen_lieu_ke_hoach: thôi phần dở %s" % m)

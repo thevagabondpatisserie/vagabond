@@ -80,5 +80,6 @@ async function mo(o, ls) {
   ({ s, a } = await mo({ hong: 1 })); ra.hong = [gio(a), !!a.tim('#vxThem'), !!a.tim('[data-ckyc="YC-MAY"]')];
   ra.lam_moi = JSON.parse(JSON.stringify(a.chay('ckLamMoiMay([{ma:"BOT",sl:1000,slMay:1000,may:1},{ma:"SUA",sl:7,slMay:40,may:1},{ma:"CU",sl:5,slMay:5,may:1},{ma:"GO",sl:6,slMay:5,may:1},{ma:"TAY",sl:3}],' +
     '[{ma:"BOT",sl:200,ton:900},{ma:"SUA",sl:50,ton:90}]).map(function (d) { return [d.ma, d.sl, d.may || 0]; })')));
+  ra.sua_giu = JSON.parse(JSON.stringify(a.chay('(function () { var g = [{ma:"BOT",sl:700,slMay:1000,may:1}], r = []; [700, 500, 900].forEach(function (n) { g = ckLamMoiMay(g, [{ma:"BOT",sl:n,ton:5000}]); r.push(g[0].sl); }); return r; })()')));
   process.stdout.write(JSON.stringify(ra));
 })().catch(e => { process.stderr.write(String(e && e.stack || e)); process.exit(1); });

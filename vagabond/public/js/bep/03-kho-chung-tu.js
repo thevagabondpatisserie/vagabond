@@ -579,7 +579,9 @@ function ckLamMoiMay(gio, ds) {
     /* Bếp không còn chờ món này: giữ số người soạn đã gõ như món tự thêm. */
     if (!m) { d.may = 0; d.can = null; return d; }
     if (d.sl === d.slMay) return m;
-    d.ton = m.ton; d.can = m.can; d.slMay = m.slMay;
+    /* Giữ slMay cũ: đó là số máy điền lúc người soạn sửa. Thay bằng số mới thì có lúc trùng số đã gõ,
+       lần mở sau tưởng chưa ai sửa (Codex #1189). */
+    d.ton = m.ton; d.can = m.can;
     return d;
   });
 }
