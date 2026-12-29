@@ -398,6 +398,11 @@ def quy_them():
             assert getattr(n,'xuat_excel'+suffix)(chi_toi=0)['so_dong']==len(names)
             bi_chan(getattr(n,other))
             bi_chan(getattr(n,'danh_sach'+suffix),diem='DB-X')
+            # Chọn nhiều, loại trừ điểm (#1164) giao với phạm vi được xem (#1163), màn và Excel như nhau.
+            for diem,con in [('DB-A',['NQ-A']),('DB-A|DB-B',names),('!DB-A',[x for x in names if x!='NQ-A']),('!DB-X',names),('!DB-A|DB-B',[])]:
+                assert [r['name'] for r in getattr(n,'danh_sach'+suffix)(diem=diem)['ds']]==con,(suffix,diem)
+                assert getattr(n,'xuat_excel'+suffix)(diem=diem)['so_dong']==len(con),(suffix,diem)
+            bi_chan(getattr(n,'danh_sach'+suffix),diem='DB-A|DB-X')
             bi_chan(getattr(n,'chi_tiet'+suffix),'NQ-X')
             if suffix:bi_chan(n.chi_tiet_bntm,'NQ-B')
             d=getattr(n,'chi_tiet'+suffix)('NQ-A');assert 'tai_anh_' in d['anh_minh_chung'] and 'data:' not in d['chu_ky_ben_giao']
