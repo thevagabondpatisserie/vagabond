@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1172
+## v1176
 - Tạo yêu cầu điều chuyển nội bộ (xin kho khác xuất hàng)
 - Nhận hàng điều chuyển không được vì kho xuất chưa đủ hàng
 - Xác nhận hàng chuyển về kho tôi
@@ -28,7 +28,7 @@ Việc Kho: Phiếu xin giao một phần vẫn nằm trong Việc cần làm t�
 Việc Bếp: Xin hàng theo cái, gram. Hàng tới không phải bấm Đã nhận hàng trên phiếu xin nữa. | Tạo yêu cầu điều chuyển nội bộ (xin kho khác xuất hàng)
 Việc Sales / Quầy: Kho D1, Kho NVHTN đếm ở Hàng chuyển về kho tôi như cũ. Khai thiếu thì phần thiếu tự chờ giao tiếp. | Xác nhận hàng chuyển về kho tôi
 
-## v1171
+## v1175
 - Xác nhận hàng chuyển về kho tôi
 - Xuất huỷ hàng hỏng, hết hạn
 Mới: Kho giao nhiều hơn số xin thì màn đếm hiện một dòng với tổng số giao. Bấm nhận đủ là Đã nhận đủ, máy không còn lập phiếu trả nhầm. | Xác nhận hàng chuyển về kho tôi
@@ -36,7 +36,7 @@ Mới: Phiếu ghi theo ký mà kho tính gram thì phần nhận thiếu đư�
 Việc Sales / Quầy: Kho D1 và Kho NVHTN đếm theo món rồi bấm Xác nhận đã nhận như cũ. Một món chỉ còn một dòng để đếm. | Xác nhận hàng chuyển về kho tôi
 Mới: Màn Xuất huỷ hiện đủ mọi phiếu đang chờ ghi sổ, kể cả phiếu lập từ lâu, không còn lẫn phiếu máy trừ kho cho hoá đơn bán. | Xuất huỷ hàng hỏng, hết hạn
 
-## v1170
+## v1174
 - Máy tự ghi sản xuất bánh mỗi đêm
 Mới: Lượt ghi đêm tự chuyển nguyên liệu bếp còn thiếu từ Kho tổng, Lab hoặc bếp kia trước khi ghi. Hàng Kho tổng đi nguyên chai, nguyên bao. | Máy tự ghi sản xuất bánh mỗi đêm
 Mới: Bếp đếm kho giữa ngày rồi đêm máy ghi sản xuất thì số đếm giữ nguyên, nguyên liệu không bị trừ thêm lần nữa. | Máy tự ghi sản xuất bánh mỗi đêm
