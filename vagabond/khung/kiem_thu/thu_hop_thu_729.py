@@ -296,7 +296,7 @@ class Kho:
 		if order_by and order_by.startswith("luc desc"):
 			ds.sort(key=lambda r: r.get("luc") or dt.datetime.min, reverse=True)
 		if pluck:
-			return [r[pluck] for r in ds]
+			return [r.get(pluck) for r in ds]
 		return ds[:limit_page_length] if limit_page_length else ds
 
 

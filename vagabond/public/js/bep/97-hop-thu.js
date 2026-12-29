@@ -364,6 +364,7 @@ function htkCss() {
     /* v757 Tin tự động gửi khách (Cài đặt trợ lý) và hai chip mới ở ô soạn. */
     '.hk-td{padding:12px 16px;border-bottom:1px solid var(--ui-line,#eef0f3)}',
     '.hk-td .hk-g{padding:0;border:0}',
+    '.hk-nlk{font-size:13px;font-weight:600;color:var(--ui-ink,#101828);margin-top:10px}.hk-nlk .hk-tt{display:inline-flex}.hk-nlk + .xem{margin-top:2px}',
     '.hk-td .g b .hk-tt{display:inline-flex;width:auto;flex:none;vertical-align:middle;margin-left:6px}',
     '.hk-td .xem{font-size:14px;color:var(--ui-text-2,#5a6070);line-height:1.45;margin:6px 0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}',
     '.hk-td .hk-nb{min-height:44px;font-size:14px;padding:0 14px}',
@@ -712,6 +713,7 @@ function htkNhanPhu(r) {
   var loai = r.loai_chat ? htkTt(r.loai_mau || 'xm', r.loai_chat) : '';
   if (loai && r.loai_mau === 'do') return loai;
   if (r.tt === 'hua_nhan_lai' && r.hen_luc) return htkTt('vi', 'Nhắc ' + htkGio(r.hen_luc), 'clock');
+  if (+r.cho_nhac) return htkTt('ai', 'Nên nhắn lại', 'sparkles');
   if (+r.co_du_thao) return htkTt('ai', 'Trợ lý đã soạn', 'sparkles');
   if (loai) return loai;
   return r.giai_doan && r.giai_doan !== 'Mới hỏi' && r.tt !== 'cho_thanh_toan' ? htkTt('vi', r.giai_doan) : '';
@@ -1096,9 +1098,9 @@ function htkVeDaiTin(el, ht, o) {
   if (m.tro_ly) html += '<div class="hk-tl" role="status">' + htkIc('sparkles', 14) + '<span>' + h(m.tro_ly) + '</span></div>';
   m.du_thao.forEach(function (d) {
     if (htkCho(ht).some(function (x) { return x.dt === d.name; })) return; /* câu này đang gửi */
-    html += '<div class="hk-goi" data-dt="' + h(d.name) + '"><div class="h">' + htkIc('sparkles', 16) + 'Trợ lý soạn sẵn, chờ duyệt</div>' +
+    html += '<div class="hk-goi" data-dt="' + h(d.name) + '"><div class="h">' + htkIc('sparkles', 16) + (d.nhac_lai ? 'Nhắn lại khách, hệ thống soạn sẵn' : 'Trợ lý soạn sẵn, chờ duyệt') + '</div>' +
       (d.nhom_chu && d.nhom_chu.length ? '<div class="hk-c" style="margin-bottom:8px">' + d.nhom_chu.map(function (n) { return htkTt('va', n); }).join('') + '</div>' : '') +
-      (d.ly_do_cho ? '<div class="ng">Chờ duyệt vì: ' + h(d.ly_do_cho) + '</div>' : '') +
+      (d.ly_do_cho ? '<div class="ng">' + (d.nhac_lai ? 'Vì: ' : 'Chờ duyệt vì: ') + h(d.ly_do_cho) + '</div>' : '') +
       '<div class="nd">' + h(d.noi_dung) + '</div>' +
       (d.mon_kem && d.mon_kem.length ? '<div class="ng">Gửi kèm thẻ món: ' + h(d.mon_kem.join(', ')) + '</div>' : '') +
       (d.dua_tren ? '<div class="ng">Dựa trên: ' + h(d.dua_tren) + '</div>' : '<div class="ng"></div>') +
@@ -3957,6 +3959,7 @@ function htkVeCaiDat(el, c) {
     '<div class="hk-o"><label>Đến</label><input type="time" data-o="gio_den" value="' + h(c.gio_den) + '"' + (sua ? '' : ' disabled') + '></div></div>' +
     '<div class="hk-nh" style="padding-top:4px">Ngoài giờ này trợ lý gửi Câu hẹn ngoài giờ (mục bên dưới).</div></div>';
   html += htkTinTdHtml(c, sua);
+  html += htkNhanLaiHtml(c, sua);
   html += htkFormCdHtml(c, sua);
   html += '<div class="sec">Trợ lý học từ đâu</div><div class="card">' +
     /* v811 (#774 mục 7): tư liệu mới, mặc định tắt (mùa Noel). */
@@ -3997,6 +4000,7 @@ function htkVeCaiDat(el, c) {
       b.onclick = function () { var i = c.tu_dong_kenh.indexOf(b.dataset.tudong); if (i >= 0) c.tu_dong_kenh.splice(i, 1); else c.tu_dong_kenh.push(b.dataset.tudong); htkVeCaiDat(el, htkGiuO(el, c)); };
     });
     htkTinTdGan(el, c);
+    htkNhanLaiGan(el, c);
     htkFormCdGan(el, c);
     htkNhapDcGan(el);
     var dk = el.querySelector('[data-dktrang]');
@@ -4015,7 +4019,7 @@ function htkVeCaiDat(el, c) {
       try {
         var r = await api(HTK_M + 'luu_cai_dat', { du_lieu: JSON.stringify({ tro_ly_bat: c.tro_ly_bat, goi_y_bat: c.goi_y_bat ? 1 : 0, tu_dien_bat: c.tu_dien_bat ? 1 : 0, che_do: c.che_do, quan_trong: c.quan_trong, tu_dong_kenh: c.tu_dong_kenh,
           gio_tu: c.gio_tu, gio_den: c.gio_den, so_tay: c.so_tay, tin_tu_dong: htkTinTdGoi(c), link_danh_gia: c.link_danh_gia || [],
-          form_khach: htkFormCdGoi(c), tl_tu_lieu_moi: c.tl_tu_lieu_moi ? 1 : 0, so_tay_muc: c.so_tay_muc || [] }) });
+          nhan_lai: htkNhanLaiGoi(c), form_khach: htkFormCdGoi(c), tl_tu_lieu_moi: c.tl_tu_lieu_moi ? 1 : 0, so_tay_muc: c.so_tay_muc || [] }) });
         /* Công tắc, khoá ở mục Kết nối kênh lưu bằng nút riêng: chưa lưu thì giữ trên màn và nhắc. */
         var kn = c.ket_noi, doi = htkKnDuoc(kn) && htkKnDoi(el, kn);
         if (doi && r.ket_noi) { r.ket_noi.bat = kn.bat; r.ket_noi.len_don_erp = kn.len_don_erp; r.ket_noi.sua_don_pancake = kn.sua_don_pancake; r.ket_noi.don_ve_erp = kn.don_ve_erp; r.ket_noi.bo_pancake = kn.bo_pancake; r.ket_noi.bo_pancake_tu = kn.bo_pancake_tu; r.ket_noi.pancake_doc_cu = kn.pancake_doc_cu; r.ket_noi.pancake = kn.pancake; r.ket_noi.kenh = kn.kenh; r.ket_noi.rieng = kn.rieng; r.ket_noi.nhap = kn.nhap; r.ket_noi.doi = 1; r.ket_noi.goc = kn.goc; }
@@ -4331,6 +4335,56 @@ function htkTinTdGan(el, c) {
   });
 }
 
+/* v1215 (anh Việt 29/12/2026 chọn "Máy soạn, Sales bấm gửi"): mục Nhắn lại khách hỏi dở. Một công tắc chung, một công tắc
+   mỗi nhóm, sửa chữ bằng cùng sheet Sửa tin. Lưu chung bằng nút Lưu cài đặt. */
+function htkNhanLaiTin(c) {
+  return ((c.nhan_lai || {}).nhom || []).reduce(function (a, n) { return a.concat(n.tin); }, []);
+}
+function htkNhanLaiHtml(c, sua) {
+  var k = c.nhan_lai;
+  if (!k) return '';
+  function ct(bat, nhan, gan, tat) {
+    return '<button class="hk-ct' + (bat ? ' on' : '') + '" role="switch" aria-checked="' + (bat ? 'true' : 'false') + '" aria-label="' + h(nhan) + '" ' + gan + (sua && !tat ? '' : ' disabled') + '><i></i></button>';
+  }
+  return '<div class="sec">Nhắn lại khách hỏi dở</div><div class="card">' +
+    '<div class="hk-g"><div class="g"><b>Hệ thống soạn, Sales bấm gửi</b><span>' + (k.bat ? 'Đang bật: khách im thì hệ thống soạn sẵn câu trong khung chat, Sales xem rồi bấm Gửi. Hệ thống không tự gửi.' :
+      'Đang tắt: không soạn câu nhắn lại nào.') + '</span></div>' + ct(k.bat, 'Nhắn lại khách hỏi dở', 'data-nlbat') + '</div>' +
+    (k.bat && !c.goi_y_bat ? '<div class="hk-nh">Gợi ý cho Sales đang tắt nên chỉ soạn được cho hai nhóm: có đơn chưa thanh toán, mở phiếu chưa gửi.</div>' : '') +
+    k.nhom.map(function (n) {
+      var so = n.so || {};
+      return '<div class="hk-td"><div class="hk-g"><div class="g"><b>' + h(n.ten) + '</b><span>' + h(n.khi_nao) + '</span></div>' + ct(n.bat, n.ten, 'data-nlnhom="' + h(n.ma) + '"', !k.bat) + '</div>' +
+        (so.gui ? '<div class="hk-nh" style="padding:4px 0 0">7 ngày qua: đã gửi ' + so.gui + ', khách nhắn lại ' + so.lai + ', có đơn ' + so.don + '.</div>' : '') +
+        n.tin.map(function (x) {
+          return '<div class="hk-nlk">' + h(x.khi_nao) + (x.da_sua ? ' ' + htkTt('ai', 'Đã sửa') : '') + '</div><div class="xem">' + h(x.chu) + '</div>' +
+            (sua ? '<button class="hk-nb" data-nlsua="' + h(x.ma) + '" aria-label="Sửa chữ ' + h(x.ten) + '">' + htkIc('pencil', 16) + 'Sửa chữ</button>' : '');
+        }).join('') + '</div>';
+    }).join('') +
+    '<div class="hk-nh" style="padding-top:8px">Mỗi khách tối đa hai tin trong 7 ngày, chỉ từ 8 giờ tới 21 giờ. Khách trả lời, đã mua, khiếu nại hoặc hết giờ nhắn thì câu soạn tự bỏ. ' +
+    'Tiệm còn nợ câu trả lời, khách công ty, bánh đã hết thì hệ thống bật Hứa nhắn lại để Sales tự xử lý.</div></div>';
+}
+function htkNhanLaiGan(el, c) {
+  var k = c.nhan_lai;
+  if (!k) return;
+  el.querySelector('[data-nlbat]').onclick = function () { k.bat = k.bat ? 0 : 1; htkVeCaiDat(el, htkGiuO(el, c)); };
+  el.querySelectorAll('[data-nlnhom]').forEach(function (b) {
+    b.onclick = function () {
+      var n = k.nhom.filter(function (y) { return y.ma === b.dataset.nlnhom; })[0];
+      if (!n || !k.bat) return;
+      n.bat = n.bat ? 0 : 1; htkVeCaiDat(el, htkGiuO(el, c));
+    };
+  });
+  el.querySelectorAll('[data-nlsua]').forEach(function (b) { b.onclick = function () { htkSuaTinTd(el, c, b.dataset.nlsua); }; });
+}
+function htkNhanLaiGoi(c) {
+  var k = c.nhan_lai, r = {};
+  if (!k) return undefined;
+  k.nhom.forEach(function (n) {
+    r[n.ma] = { bat: n.bat ? 1 : 0, chu: {} };
+    n.tin.forEach(function (x) { r[n.ma].chu[x.ma.split(':')[2]] = x.chu; });
+  });
+  return { bat: k.bat ? 1 : 0, nhom: r };
+}
+
 /* v761 mục Form đặt bánh gửi khách: tiêu đề, lời dặn, hạn link, ô Hiện hay Ẩn. Ngày giờ, địa chỉ,
    lời chúc luôn có (thiếu thì không giao, bếp không viết bánh được) nên không có công tắc. */
 function htkFormCdHtml(c, sua) {
@@ -4382,7 +4436,7 @@ function htkTinTdGoi(c) {
 /* Sheet Sửa chữ: ô chữ, chip chèn ô máy tự điền, khung "Khách sẽ thấy" do máy chủ điền thử
    (MỘT nguồn điền ô: tin_tu_dong_thuan.dien), câu lỗi tại chỗ. Tin Mời đánh giá có thêm link từng cửa hàng. */
 function htkSuaTinTd(el, c, ma) {
-  var x = (c.tin_tu_dong || []).filter(function (y) { return y.ma === ma; })[0];
+  var x = (c.tin_tu_dong || []).concat(htkNhanLaiTin(c)).filter(function (y) { return y.ma === ma; })[0];
   if (!x) return;
   var lk = (c.link_danh_gia || []).map(function (y) { return { ma: y.ma, ten: y.ten, url: y.url }; });
   var than = '<div class="hk-nh" style="padding:12px 16px 4px">' + h(x.khi_nao) + '</div>' +

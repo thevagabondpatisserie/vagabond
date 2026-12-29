@@ -57,6 +57,8 @@ TT_HUA = "hua_nhan_lai"
 TT_CHO_TT = "cho_thanh_toan"
 TT_HET_GIO = "het_gio"
 TT_DA_TRA_LOI = "da_tra_loi"
+# v1215: khách hỏi dở đã có câu nhắn lại soạn sẵn. Chỉ là chip lọc, dòng vẫn mang trạng thái chính.
+TT_NHAC = "nen_nhan_lai"
 TT_DONG = {
 	TT_CHUA_TRA_LOI: ("Chưa trả lời", "do"),
 	TT_DA_DOC: ("Đã đọc", "va"),
@@ -67,9 +69,9 @@ TT_DONG = {
 }
 # Chip lọc hàng một, theo thứ tự trên màn. "cua_toi": Sales phụ trách là mình (người trả lời đầu tiên tự
 # thành Sales phụ trách, cap_sau_gui); v751 đưa lên thứ hai như các hộp chat khác (anh Việt 08/12).
-LOC_TT = ("", "cua_toi", TT_CHUA_TRA_LOI, TT_DA_DOC, TT_CHO_TT, TT_HUA, TT_HET_GIO)
+LOC_TT = ("", "cua_toi", TT_CHUA_TRA_LOI, TT_DA_DOC, TT_NHAC, TT_CHO_TT, TT_HUA, TT_HET_GIO)
 TEN_LOC_TT = {"": "Tất cả", TT_CHUA_TRA_LOI: "Chưa trả lời", TT_DA_DOC: "Đã đọc, chưa trả lời", "cua_toi": "Của tôi", TT_HUA: "Hứa nhắn lại",
-	TT_CHO_TT: "Chờ thanh toán", TT_HET_GIO: "Hết giờ nhắn"}
+	TT_NHAC: "Nên nhắn lại", TT_CHO_TT: "Chờ thanh toán", TT_HET_GIO: "Hết giờ nhắn"}
 # v1116 (anh Việt chọn 27/12/2026 "Đọc xong là rời danh sách"): khách ở Chưa trả lời khi còn tin CHƯA AI ĐỌC. Mở đọc rồi mà
 # chưa trả lời thì sang Đã đọc, chưa trả lời để cuối ca lướt lại, không mất khách. MỘT nguồn cho danh sách, số trang chủ,
 # chuông Chat khách (chuong_chat), nút Khách chờ tiếp theo (khach_cho) và Cần làm hôm nay.
@@ -323,6 +325,7 @@ def _dk_tt(tt, nguoi, bay_gio_sql):
 		TT_CHUA_TRA_LOI: (DK_CHUA_DOC + " and h.han_nhan > %s", [bay_gio_sql]),
 		TT_DA_DOC: (DK_DA_DOC + " and h.han_nhan > %s", [bay_gio_sql]),
 		TT_HUA: ("h.hua_nhan_lai = 1", []),
+		TT_NHAC: ("h.cho_nhac = 1", []),
 		TT_CHO_TT: ("h.giai_doan = 'Thanh toán'", []),
 		TT_HET_GIO: ("(h.han_nhan is null or h.han_nhan <= %s) and (h.cho_tra_loi = 1 or h.hua_nhan_lai = 1)", [bay_gio_sql]),
 		"cua_toi": ("h.sales = %s", [nguoi or ""]),
@@ -353,7 +356,7 @@ def dk_loc(tt, kenh, so_ngay, tim, nguoi, bay_gio_sql, giai_doan="", loai="", sd
 	if so_ngay:
 		# v1060 (anh Việt duyệt 25/12/2026): khách chưa được trả lời mà còn giờ nhắn thì luôn nằm trong danh sách, dù tin cuối
 		# đã quá khoảng ngày đang chọn (Zalo 7 ngày, TikTok 48 giờ). Đặt ở đây nên danh sách và mọi số đếm cùng một luật.
-		dk.append("(h.tin_cuoi_luc >= date_sub(%s, interval %s day) or (h.cho_tra_loi = 1 and h.han_nhan > %s))")
+		dk.append("(h.tin_cuoi_luc >= date_sub(%s, interval %s day) or (h.cho_tra_loi = 1 and h.han_nhan > %s) or h.cho_nhac = 1)")
 		ts.extend([bay_gio_sql, int(so_ngay), bay_gio_sql])
 	if tt:
 		c, p = _dk_tt(tt, nguoi, bay_gio_sql)

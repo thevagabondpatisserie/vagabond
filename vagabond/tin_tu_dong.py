@@ -94,6 +94,12 @@ def luu_tu_man(c, tin_moi, link_moi):
 def xem_thu(ma=None, chu=None, xung=None):
 	"""Khung "Khách sẽ thấy" của sheet Sửa chữ: điền dữ liệu giả, kèm câu lỗi nếu có."""
 	hop_thu._kiem()
+	from vagabond import nhac_khach_thuan as N
+
+	nhom, lan = N.tach_ma(ma)
+	if nhom:
+		# v1215: câu nhắn lại khách hỏi dở, sửa chữ bằng cùng sheet.
+		return {"chu": T.dien(chu, N.MAU_THU, str(xung or "chị")), "loi": N.kiem_chu(nhom, lan, chu)}
 	if ma not in T.MA:
 		frappe.throw("Tin lạ.")
 	x = str(xung or "chị")

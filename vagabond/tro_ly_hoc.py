@@ -210,7 +210,7 @@ def gom_cau_sua():
 		return 0
 	tao = 0
 	for x in frappe.get_all(hop_thu.DT_TIN, filters={"ban_tro_ly": ["is", "set"], "trang_thai": "Đã gửi",
-			"modified": [">=", add_days(now_datetime(), -2)]},
+			"nhac_lai": ["is", "not set"], "modified": [">=", add_days(now_datetime(), -2)]},
 			fields=["name", "hoi_thoai", "noi_dung", "luc", "chu_de", "ban_tro_ly"], limit_page_length=500):
 		if not T.giong_nhau(x.ban_tro_ly, x.noi_dung) and _tao(x, x.noi_dung, "Sales sửa"):
 			tao += 1
