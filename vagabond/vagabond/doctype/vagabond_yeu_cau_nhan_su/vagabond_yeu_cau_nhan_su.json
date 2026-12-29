@@ -34,6 +34,8 @@
   "thiet_bi",
   "thong_tin",
   "ban_luu",
+  "nhac_luc",
+  "nhac_so",
   "nhat_ky"
  ],
  "fields": [
@@ -204,6 +206,18 @@
    "label": "Bản lưu"
   },
   {
+   "fieldname": "nhac_luc",
+   "fieldtype": "Datetime",
+   "label": "Nhắc người duyệt lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nhac_so",
+   "fieldtype": "Int",
+   "label": "Số lần đã nhắc",
+   "read_only": 1
+  },
+  {
    "fieldname": "nhat_ky",
    "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
@@ -211,7 +225,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-25 13:00:00.000000",
+ "modified": "2026-12-29 17:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Yeu Cau Nhan Su",

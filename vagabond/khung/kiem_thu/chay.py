@@ -933,6 +933,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_doi_nguoi_1150,
 	# v1154 hồ sơ nhà cung cấp chọn tài khoản chi, ví dụ thấu chi (anh Việt 28/12/2026).
 	thu_tk_chi_1154,
+	# v1196 nhắc duyệt đơn nhân sự trong 24 giờ, ghim app không báo đổi máy (anh Việt 29/12/2026).
+	thu_nhac_duyet_1196,
 )
 
 

@@ -2001,7 +2001,7 @@ function vclVe(kq) {
         body += '<div data-v="' + i + '" style="background:#fff;border-radius:16px;margin:8px 12px;padding:13px 15px;' +
           'display:flex;align-items:center;gap:12px;box-shadow:0 1px 3px rgba(16,24,40,.07)">' +
           '<div style="font-size:22px">' + (vclIcon(x.loai) || '📄') + '</div>' +
-          '<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:15px">' + h(x.tieu || x.tieu_de || x.ma) +
+          '<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:15px">' + h(vclTieuDe(x)) +
           /* Dấu này chỉ hiện khi máy đã GIAO đích danh phiếu cho người đang
              xem. Việc của bộ phận và việc giao cho mình là hai chuyện, và
              lẫn hai chuyện đó là cách một phiếu nằm ba ngày không ai nhận. */
@@ -2036,6 +2036,11 @@ function vclVe(kq) {
   raGanThe(b, ds);
 }
 
+/* THUẦN: tên dòng việc. Mã phiếu thì hiện mã; mã nội bộ kiểu bo_sung, xac_nhan thì không bao giờ hiện ra màn (anh Việt
+   29/12/2026 "tiêu đề nó lại là những cái chữ không dấu"): máy chủ quên gửi tên thì lấy tên nhóm. */
+function vclTieuDe(x) {
+  return x.tieu || x.tieu_de || (/^[a-z]+(_[a-z0-9]+)*$/.test(x.ma || '') ? x.nhom : x.ma) || 'Việc cần làm';
+}
 function vclIcon(l) {
   return {
     chuyen_kho: '📦', san_xuat: '🎂', nhap_kho: '📥', xuat_kho: '📤',
@@ -2158,7 +2163,7 @@ function vclMo(x) {
   if (l === 'yeu_cau_ns' && x.mo === 'bien_dong') return go(scrBienDong);
   /* v944: tài khoản nhận lương mới chờ Kế toán xác nhận. */
   if (l === 'yeu_cau_ns' && x.mo === 'trang_ns') { tnsS.muc = 'cho'; return go(scrTrangNs); }
-  if (l === 'yeu_cau_ns') { if (x.mo === 'lich') { llvS.nguon = 'cho_toi'; llvS.tt = ''; return go(scrLlv); } return go(scrNsDuyet); }
+  if (l === 'yeu_cau_ns') { if (x.mo === 'lich') { llvS.nguon = 'cho_toi'; llvS.tt = ''; return go(scrLlv); } dyS = { tt: 'cho', nhom: x.nhom_don || '', khoang: '' }; dyMo = ''; return go(scrNsDuyet); }
   if (l === 'ycsx_thieu') {
     toast('Ở bước chọn món, bấm Gợi ý từ hệ thống để lấy đúng số còn thiếu.', 5000);
     return startDraft(typeOf('Manufacture'));

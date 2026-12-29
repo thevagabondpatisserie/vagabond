@@ -1569,6 +1569,9 @@ scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("va
 scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("vagabond.tu_lo_lich.bao_chua_ai_nhan")
 # v955: lịch tự chạy mỗi tuần (lặp, nhắc, mời, gửi), chỉ bộ phận bật mới chạy.
 scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("vagabond.lich_tu_chay.chay")
+# Nhắc người phụ trách duyệt đơn nhân sự trong 24 giờ (anh Việt 29/12/2026); 08:30 báo giám đốc đơn đã quá hạn.
+scheduler_events.setdefault("cron", {}).setdefault("*/10 * * * *", []).append("vagabond.nhac_duyet_ns.quet")
+scheduler_events.setdefault("cron", {}).setdefault("30 8 * * *", []).append("vagabond.nhac_duyet_ns.bao_giam_doc")
 # v876: soát điểm làm (mạng đổi, ghim lệch) mỗi sáng 08:15 giờ site.
 scheduler_events.setdefault("cron", {}).setdefault("15 8 * * *", []).append("vagabond.cham_cong.bao_soat_diem")
 # v978: xét lại đơn Xác nhận lượt chấm đang chờ, tự duyệt đơn đủ bằng chứng, trước giờ quản lý mở màn.

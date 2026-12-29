@@ -756,6 +756,7 @@ CUA_NGO = {
 	"chuong.py": ["da_xem", "dem", "thong_bao"],
 	"chuong_chat.py": ["cua_toi", "dat"],
 	"bao_cham_cong.py": ["cua_toi", "dat"],
+	"nhac_duyet_ns.py": ["cua_toi"],
 	"nhac_mon_san.py": ["bang", "danh_dau"],
 	"cong_ty_khach.py": ["bo", "luu"],
 	# Gan Assignee that, them 21/08/2026. Chi mot duong DOC, va no chi doc
