@@ -129,7 +129,8 @@ def _():
 		la("giờ", [d["gio"] for d in kq["don"]], ["10:00", "9h - 11h"])
 		h.nho_mau("Bánh Ổ OBON, size 10cm", "xanh_la")
 		la("giữ màu bánh khác", json.loads(kho["v"]), {"epi": "tim", "obon": "xanh_la"})
-		la("mọi cửa đều kiểm quyền", len(quyen), 2)
+		# lay hỏi hai lần: cửa của ô Đơn hàng khi bảng quyền chưa áp dụng, rồi quyền thao tác cũ.
+		la("mọi cửa đều kiểm quyền", len(quyen), 3)
 		la("tạo nhanh dùng màu đã nhớ", [(c["chu"], c["mau"]) for c in h.tao_nhanh("Obon: Mừng bé")["co"]], [("Mừng bé", "xanh_la")])
 		quyen.pop()
 		nem("màu lạ", lambda: h.nho_mau("Epi", "den"))

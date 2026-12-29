@@ -130,8 +130,9 @@ function bsiVeDs(kq) {
 }
 
 async function scrDonSiWeb() {
+  if (qvChan('BSI')) return;
   var tieuDe = 'Đơn sỉ web';
-  if (!coQuyenBsiXem()) {
+  if (!qvCo('BSI', coQuyenBsiXem())) {
     frame(tieuDe, '<div class="emp"><div class="e1">🔒</div><div>Màn này mở cho Sales, cửa hàng, kho, bếp, kế toán và giám đốc.</div></div>');
     return;
   }
@@ -391,8 +392,9 @@ function bsiNutChinh(r) {
 }
 
 async function scrDonSiWebCt() {
+  if (qvChan('BSI')) return;
   var tieuDe = 'Chi tiết đơn sỉ web';
-  if (!coQuyenBsiXem() || !bsiMo) { go(scrDonSiWeb, true); return; }
+  if (!qvCo('BSI', coQuyenBsiXem()) || !bsiMo) { go(scrDonSiWeb, true); return; }
   frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc đơn...</div></div>');
   var r;
   try { r = await api('vagabond.banh_si.xem_don', { name: bsiMo }); }
@@ -473,7 +475,7 @@ function bsiTheDk(r) {
     (r.nhu_cau ? '<span data-bsinc="1" style="display:inline-block;margin-top:5px;background:' + (r.nhu_cau === 'Thử bánh' ? '#fef3c7;color:#92400e' : '#f2f4f7;color:#475467') +
       ';border-radius:999px;padding:2px 9px;font-size:13px;font-weight:700">' + h(r.nhu_cau) + '</span>' : '') +
     '<div style="font-size:13px;color:#475467;margin-top:2px">' + h(r.loai_hinh) + ' · ' + h(r.luong_tuan) + '/tuần</div>' +
-    '<div style="font-size:13px;margin-top:2px"><a href="tel:' + h(r.sdt) + '">' + h(r.sdt) + '</a>' + (r.mst ? ' · MST ' + h(r.mst) : '') + ' · ' + h(bsiDdMm(r.luc)) + '</div>' +
+    '<div style="font-size:13px;margin-top:2px">' + qvGoi(r.sdt, '<a href="tel:' + h(r.sdt) + '">' + h(r.sdt) + '</a>') + (r.mst ? ' · MST ' + h(r.mst) : '') + ' · ' + h(bsiDdMm(r.luc)) + '</div>' +
     (r.ten_khach ? '<div style="font-size:12.5px;color:#15803d;margin-top:3px">Đã gắn khách ' + h(r.ten_khach) + '</div>' : '') +
     (r.xu_ly ? '<div style="font-size:12.5px;color:#475467;margin-top:3px">' + h(r.xu_ly) + '</div>' : '') + '</div>';
 }
@@ -721,8 +723,9 @@ function bsiSheetTuChoi(r) {
 }
 
 async function scrKhachSiWeb() {
+  if (qvChan('BSIKH')) return;
   var tieuDe = 'Khách sỉ web';
-  if (!coQuyenBsiSales()) {
+  if (!qvCo('BSIKH', coQuyenBsiSales())) {
     frame(tieuDe, '<div class="emp"><div class="e1">🔒</div><div>Màn này mở cho Sales và giám đốc.</div></div>');
     return;
   }
@@ -753,7 +756,7 @@ async function scrKhachSiWeb() {
   }
   if (!conMan()) return;
   var than = frame(tieuDe, (typeof vgbCapMan === 'function' ? vgbCapMan('BSIKH') : '') + html,
-    { footer: '<button class="btn" id="bsiThemQuan" style="margin:0">＋ Thêm quán</button>' });
+    { footer: coQuyenBsiSales() ? '<button class="btn" id="bsiThemQuan" style="margin:0">＋ Thêm quán</button>' : '' });
   var nutThem = document.getElementById('bsiThemQuan');
   if (nutThem) nutThem.onclick = bsiSheetThemQuan;
   dsCongCuNoi(than, cc, function (ho, k) {
@@ -766,7 +769,7 @@ async function scrKhachSiWeb() {
     var t = e.target.closest('[data-bsidk]');
     if (t) {
       var r = (dk.rows || []).filter(function (x) { return x.name === t.getAttribute('data-bsidk'); })[0];
-      if (r && r.trang_thai === 'Chờ duyệt') bsiSheetDuyet(r);
+      if (r && r.trang_thai === 'Chờ duyệt' && coQuyenBsiSales()) bsiSheetDuyet(r);
       else if (r && r.khach) { bsiKhMo = r.khach; go(scrGiaSi); }
       return;
     }
@@ -903,8 +906,9 @@ function bsiGanTim(than, id, idRong, ds, thuocTinh) {
 }
 
 async function scrGiaSi() {
+  if (qvChan('BSIKH')) return;
   var tieuDe = 'Giá khách sỉ';
-  if (!coQuyenBsiSales() || !bsiKhMo) { go(scrKhachSiWeb, true); return; }
+  if (!qvCo('BSIKH', coQuyenBsiSales()) || !bsiKhMo) { go(scrKhachSiWeb, true); return; }
   frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc giá của quán...</div></div>');
   var kq;
   try { kq = await api('vagabond.banh_si.bang_gia', { khach: bsiKhMo }); }
@@ -926,7 +930,7 @@ async function scrGiaSi() {
     /* v1101: giấy phép kinh doanh không bắt buộc; quán trả cuối kỳ chưa có thì nhắc màu vàng. */
     '<button data-bsigpkd="1" style="display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 0;background:none;border:none;text-align:left;cursor:pointer">' +
     '<span style="flex:1"><b style="font-size:14.5px">Giấy phép kinh doanh</b><div style="font-size:13px;color:' + (!k.vgb_si_gpkd && k.vgb_si_cuoi_ky ? '#b45309' : '#667085') + '">' +
-    (k.vgb_si_gpkd ? 'Đã có, bấm để xem hoặc thay' : k.vgb_si_cuoi_ky ? 'Chưa có. Quán trả cuối kỳ nên có bản chụp' : 'Chưa có, không bắt buộc') + '</div></span><span>›</span></button></div>';
+    (k.vgb_si_gpkd && !coQuyenBsiSales() ? 'Đã có. ' + h(k.vgb_si_gpkd) : k.vgb_si_gpkd ? 'Đã có, bấm để xem hoặc thay' : k.vgb_si_cuoi_ky ? 'Chưa có. Quán trả cuối kỳ nên có bản chụp' : 'Chưa có, không bắt buộc') + '</div></span><span>›</span></button></div>';
   /* Bảng giá của quán: chip từng bảng đang bật. Bảng cho quán mới là mặc định (lưu trống). */
   var dangBac = kq.bac || '';
   html += '<div class="card" style="padding:10px 13px"><div style="font-size:13.5px;font-weight:700;margin-bottom:2px">Bảng giá của quán</div>' +
@@ -965,13 +969,19 @@ async function scrGiaSi() {
           '<span style="font-size:14px;color:#0369a1;font-weight:700">' + money(g.gia) + 'đ ›</span></div>';
       }).join('') + '</div>';
   }
-  var than = frame(tieuDe, html, { footer: '<button class="btn" id="bsiThemMon" style="margin:0">+ Thêm giá hợp đồng</button>' });
-  document.getElementById('bsiThemMon').onclick = function () { bsiSheetThemMon(k.name); };
+  var than = frame(tieuDe, html, { footer: coQuyenBsiSales() ? '<button class="btn" id="bsiThemMon" style="margin:0">+ Thêm giá hợp đồng</button>' : '' });
+  if (document.getElementById('bsiThemMon')) document.getElementById('bsiThemMon').onclick = function () { bsiSheetThemMon(k.name); };
   /* Ô tìm cho từng danh sách món (Codex PR 851, PR 863): giá đang trả, món đã ngừng bán, gợi ý. */
   bsiGanTim(than, 'bsiGiaTim', 'bsiGiaRong', gia, 'data-bsigiamon');
   bsiGanTim(than, 'bsiNgungTim', 'bsiNgungRong', ngung, 'data-bsingungmon');
   bsiGanTim(than, 'bsiGoiYTim', 'bsiGoiYRong', goiY, 'data-bsigoiy');
+  if (!coQuyenBsiSales()) {
+    than.querySelectorAll('[data-bsict],[data-bsibac],[data-bsisdt],[data-bsibanlai],[data-bsigpkd]').forEach(function (el) { el.disabled = true; });
+  }
   than.addEventListener('click', async function (e) {
+    if (!coQuyenBsiSales()) {
+      return;
+    }
     var t = e.target.closest('[data-bsict]');
     if (t) {
       var la = t.getAttribute('data-bsict') === 'web';
@@ -1414,7 +1424,7 @@ async function scrGiaHdCho() {
         : ' · <span style="color:#b45309">món chưa có trong bảng mức sàn</span>') + '</div>' +
       '<div style="font-size:13px;color:#475467;margin-top:2px">' + (r.so_hd ? 'Hợp đồng ' + h(r.so_hd) + ' · ' : '') + 'từ ' + h(bsiDdMm(r.tu_ngay)) +
       (r.den_ngay ? ' tới ' + h(bsiDdMm(r.den_ngay)) : ', không hạn') + ' · ' + h(r.ten_nguoi_gui || 'Sales') + ' gửi ' + h(bsiDdMm(r.luc_gui)) + '</div>' +
-      (r.tep ? '<a href="' + h(r.tep) + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:4px;font-size:13px;min-height:44px;line-height:44px">📎 Xem tệp hợp đồng</a>' : '') +
+      (r.tep && !/^(\/|https?:)/.test(r.tep) ? '<div style="font-size:13px;color:#475467;margin-top:2px">' + h(r.tep) + '</div>' : r.tep ? '<a href="' + h(r.tep) + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:4px;font-size:13px;min-height:44px;line-height:44px">📎 Xem tệp hợp đồng</a>' : '') +
       (r.ly_do && r.trang_thai !== 'Đã duyệt' ? '<div style="font-size:13px;color:#b42318;margin-top:2px">' + h(r.ly_do) + '</div>' : '') +
       (duyet && r.trang_thai === 'Chờ Kế toán duyệt' ? '<div style="display:flex;gap:8px;margin-top:9px">' +
         '<button class="btn gh" data-ghdtra="' + h(r.name) + '" style="margin:0;flex:1">Trả lại</button>' +

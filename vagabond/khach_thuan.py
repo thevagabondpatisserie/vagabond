@@ -57,17 +57,18 @@ def dk_ds_khach(nhom_si, dang="", hang="", ten_khop=None, co_hang=True):
 	return " and ".join(dk), ts
 
 
-def cau_ds_khach(where, co_hang=True, co_tieu_cu=True, so_dong=SO_DONG_TOI_DA, dem_si=False):
+def cau_ds_khach(where, co_hang=True, co_tieu_cu=True, so_dong=SO_DONG_TOI_DA, dem_si=False, cong_ty=None):
 	"""Hai câu SQL: danh sách xếp theo chi tiêu giảm dần, và dòng tổng của cả nhóm
 	(số khách, tổng chi tiêu, số khách sỉ khi dem_si: tham số %(nhom_si_dem)s)."""
 	tieu_cu = "ifnull(c.vgb_chi_tieu_cu, 0)" if co_tieu_cu else "0"
 	cot_hang = "ifnull(c.vgb_hang, '')" if co_hang else "''"
-	tu = "from `tabCustomer` c left join %s s on s.customer = c.name where %s" % (CHI_TIEU_12_THANG, where)
+	chi_tieu = CHI_TIEU_12_THANG if cong_ty is None else CHI_TIEU_12_THANG.replace("group by customer", "and company = %(cong_ty)s group by customer")
+	tu = "from `tabCustomer` c left join %s s on s.customer = c.name where %s" % (chi_tieu, where)
 	ds = (
-		"select c.name, c.customer_name, c.customer_group, c.tax_id, c.mobile_no, "
+		"select c.name, c.customer_name, c.customer_group, %s, "
 		"%s hang, %s tieu_cu, ifnull(s.tien, 0) tien_erp, ifnull(s.so_don, 0) so_don, s.gan_nhat "
 		"%s order by (ifnull(s.tien, 0) + %s) desc, c.customer_name asc limit %d"
-	) % (cot_hang, tieu_cu, tu, tieu_cu, int(so_dong))
+	) % ("c.tax_id, c.mobile_no" if cong_ty is None else "'' tax_id, '' mobile_no", cot_hang, tieu_cu, tu, tieu_cu, int(so_dong))
 	tong = (
 		"select count(*) n, sum(ifnull(s.tien, 0) + %s) tien, %s si %s"
 	) % (tieu_cu, "sum(c.customer_group in %(nhom_si_dem)s)" if dem_si else "0", tu)

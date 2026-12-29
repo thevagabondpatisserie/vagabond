@@ -4,11 +4,11 @@
    chay dung chuoi bam cua ke toan: mo man, chon loai, go so, ghi ly do, bam
    Mo khoa; roi bam Dong khoa tren to dang mo. */
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
-const source=fs.readFileSync('vagabond/public/js/bep/17-cai-dat.js','utf8');
+const source=require('./quyen_vao_that.cjs')+'\n'+fs.readFileSync('vagabond/public/js/bep/17-cai-dat.js','utf8');
 function dungMoiTruong(suaDuoc){
   const calls=[],toasts=[],notes=[],els={};let html='',khung=null;
   const el=id=>els[id]||(els[id]={id,value:'',onclick:null});
-  const ctx={
+  const ctx={S:{user:"thu@example.invalid"},
     h:s=>String(s==null?'':s),ngayNgan:s=>s,busy:()=>{},toast:x=>toasts.push(x),baoTin:x=>notes.push(x),
     posChipNut:(a,t,on)=>'<button '+a+(on?' data-on':'')+'>'+t+'</button>',kmHangChip:x=>'<div>'+x+'</div>',
     confirmSheet:async()=>true,

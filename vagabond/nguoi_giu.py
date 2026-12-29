@@ -247,6 +247,18 @@ def _sua_duoc():
 
 @frappe.whitelist()
 def danh_sach_mang():
+	"""Cửa đọc CDZRDS; quyền thao tác và các lối dùng chung giữ vai cũ."""
+	from vagabond.quyen_vao import kiem_doc_o, dang_ap
+	ma_o = 'CDZRDS'
+	kiem_doc_o(ma_o, lambda: _chi_quan_ly())
+	from vagabond import zalo_rieng
+	if dang_ap(ma_o) and not zalo_rieng._duoc_xem_danh_sach():
+		return {"chi_doc": 1, "dong": [{"ten": ten, "bo_phan": TEN_PHONG.get(bp, bp), "tt": "Người nhận đang ẩn"}
+		    for bp, ten, _giai in MANG.values()], "an": "người giữ việc và liên hệ. Chỉ quản lý và quản trị xem được."}
+	return _doc_danh_sach_mang()
+
+
+def _doc_danh_sach_mang():
 	"""Màn Ai đã nhận tin Zalo, phần Người giữ việc theo mảng."""
 	_chi_quan_ly()
 	bang = doc()
@@ -296,4 +308,4 @@ def luu_mang(mang=None, nguoi=None):
 		frappe.db.commit()
 	finally:
 		frappe.db.sql("select release_lock(%s)", (KHOA,))
-	return danh_sach_mang()
+	return _doc_danh_sach_mang()

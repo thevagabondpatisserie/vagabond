@@ -33,6 +33,7 @@ APP = GOC / "vagabond"
 
 # (tệp, hàm) -> lý do được chỉ đọc điểm ĐANG BẬT.
 CHI_DANG_BAN = {
+	("web_dong_bo.py", "_ma_dang_len_web"): "chỉ đếm món đang lên trang khách của quầy đang bán; nhánh chỉ đọc không ghi lỗi cấu hình",
 	("ban_hang.py", "_nguon_don"): "màn tính tiền: nguồn đơn của các quầy đang bán",
 	("ban_hang.py", "_quay"): "màn tính tiền: thẻ chọn quầy đang bán",
 	("ban_hang.py", "cau_hinh_ban_hang"): "cấu hình màn tính tiền, máy in, mẫu in của quầy đang bán",
@@ -55,7 +56,7 @@ CHI_DANG_BAN = {
 	("goi_mon_ban.py", "_diem"): "gọi món tại bàn ở quầy đang bán",
 	("goi_mon_ban.py", "diem_in_qr"): "in mã QR gọi món cho quầy đang bán",
 	("may_in.py", "kho_theo_vai_tro"): "máy in của quầy đang bán",
-	("nhan_banh.py", "diem_nhan"): "kho nhận bánh của điểm đang bán lên đầu danh sách, kho khác vẫn có đủ",
+	("nhan_banh.py", "_doc_diem_nhan"): "kho nhận bánh của điểm đang bán lên đầu danh sách, kho khác vẫn có đủ",
 	("may_in.py", "tuyen_qz"): "máy in của quầy đang bán",
 }
 

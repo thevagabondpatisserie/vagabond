@@ -557,8 +557,9 @@ function zrDem(rows, loc, hn) {
 }
 
 async function scrZaloRiengDs() {
+  if (qvChan('CDZRDS', 'Ai đã nhận tin Zalo')) return;
   var td = 'Ai đã nhận tin Zalo', conMan = vgbManNay(scrZaloRiengDs);
-  if (!coQuyenZrDs()) { frame(td, '<div class="emp"><div class="e1">🔒</div><div>Màn này chỉ mở cho quản lý và quản trị hệ thống.</div></div>'); return; }
+  if (!qvCo('CDZRDS', coQuyenZrDs())) { frame(td, '<div class="emp"><div class="e1">🔒</div><div>Màn này chỉ mở cho quản lý và quản trị hệ thống.</div></div>'); return; }
   frame(td, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc danh sách nhân viên...</div></div>');
   var ds;
   try { ds = await api('vagabond.zalo_rieng.danh_sach', {}); }
@@ -570,6 +571,7 @@ async function scrZaloRiengDs() {
     return;
   }
   if (!conMan()) return;
+  if (ds.chi_doc) return nsDsChiDoc(td, ds.dong, ds.an);
   zrDs = ds;
   zrMang = null; zrMangLoi = '';
   try { zrMang = await api('vagabond.nguoi_giu.danh_sach_mang', {}); }

@@ -2,6 +2,17 @@
 TZ=UTC PYTHONPATH=/tmp/chanreq:. python3 -B cong_cu/dot_bien_b2b1.py
 """
 import ast
+import sys
+if __name__ == '__main__' and '--b2b4' in sys.argv:
+    from cong_cu.dot_bien_b2b4 import chay
+    ket_qua = chay()
+    print('%d/%d đột biến B2b.4 bị bắt' % (sum(ket_qua), len(ket_qua)))
+    raise SystemExit(0 if all(ket_qua) else 1)
+if __name__ == '__main__' and '--b2b3' in sys.argv:
+    from cong_cu.dot_bien_b2b3 import chay
+    ket_qua = chay()
+    print('%d/%d đột biến B2b.3 bị bắt' % (sum(ket_qua), len(ket_qua)))
+    raise SystemExit(0 if all(ket_qua) else 1)
 from pathlib import Path
 from vagabond.khung.kiem_thu import nen
 nen.gia_lap()
@@ -98,6 +109,13 @@ def thu_bon_o():
     mutate(sk, '_doc_danh_sach', 'mo_ta=""', 'mo_ta=r.get("mo_ta")', 'SKCHO lộ tài khoản trong nội dung', bo.skcho_cua)
     mutate(sk, '_doc_but_toan_cho', 'if giao_dich not in {r["ten"] for r in gd}:', 'if False:', 'SKCHO bộ chọn ngoài dòng được xem', bo.skcho_cua)
 
+
+
+if '--b2b2-3' in __import__('sys').argv:
+    from cong_cu.dot_bien_b2b2 import chay_phan_ba
+    ket_qua = chay_phan_ba()
+    print('%d/%d đột biến phần ba bắt được' % (sum(ket_qua), len(ket_qua)))
+    raise SystemExit(0 if all(ket_qua) else 1)
 
 
 if '--bon-o' in __import__('sys').argv:

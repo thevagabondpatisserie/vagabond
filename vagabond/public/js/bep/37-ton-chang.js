@@ -38,6 +38,8 @@ async function tchTai() {
 }
 
 async function scrTonChang() {
+  if (qvChan('TONCHANG')) return;
+  tch.d = null;
   if (!tch.d) {
     frame('Tồn kho theo chặng', '<div class="emp"><div class="e1">⏳</div></div>');
     try { await tchTai(); }

@@ -140,7 +140,7 @@ function dungMoi(vai) {
   vm.runInNewContext(HAM, that, { filename: 'ham-nen.js' });
   var quyen = doc('02-trang-chu.js');
   vm.runInNewContext("var TC_QUYEN = {user:null,ma:{},trang_thai:'cho',luot:0};\n" +
-    ['qvHieuLuc','qvCo','qvBaoChan','qvChan','qvLoi','qvGhi','tcCo','tcCuaQuyen'].map(function (ten) { return layHam(quyen, ten); }).join('\n'),
+    ['qvHieuLuc','qvCo','qvGoi','qvBaoChan','qvChan','qvLoi','qvGhi','tcCo','tcCuaQuyen'].map(function (ten) { return layHam(quyen, ten); }).join('\n'),
     that, { filename: '02-trang-chu.js:quyen-that' });
   vm.runInNewContext(MAN, that, { filename: '64-banh-si.js' });
   return { g: that, tai: tai, khung: khung, goi: goi, toast: toastDs, dieuHuong: dieuHuong, kho: kho };

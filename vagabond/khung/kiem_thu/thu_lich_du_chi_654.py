@@ -549,7 +549,7 @@ def _dot_an_so_du():
 	# v1149: đợt còn hiệu lực hiện số dư HIỆN TẠI của mục Tài chính, không lấy số lưu lúc soạn.
 	song = {"so_tien": 300 * TR, "da_biet": 300 * TR, "thieu": []}
 	for xem, mong in ((True, (float(300 * TR), 0)), (False, (None, 1))):
-		with um.patch.object(l, "so_du_kha_dung", lambda: song), um.patch.object(du_chi, "_xem_so_du", lambda: xem), um.patch.object(du_chi, "so_ngay_no_cua", lambda *a: {}), \
+		with um.patch.object(l, "so_du_kha_dung", lambda: song), um.patch.object(du_chi, "_xem_so_du", lambda: xem), um.patch.object(du_chi, "so_ngay_no_cua", lambda *a, cong_ty=None: {}), \
 				um.patch.object(fr, "get_roles", lambda *a: ["Purchase User"], create=True), um.patch.object(ho_so_tt, "VAI_LAP", {"Purchase User"}):
 			r = du_chi._cho_man(doc)
 		la("người %s xem Tài chính: số dư đợt" % ("được" if xem else "không được"), (r["so_du"], r["an_so_du"]), mong)

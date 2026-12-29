@@ -1614,7 +1614,7 @@ if _ns_full:
 		d = dict(_HD_GIA)
 		if sua:
 			d.update(sua)
-		_ns_full["chi_tiet"] = lambda name: d
+		_ns_full["_doc_chi_tiet"] = lambda name: d
 		try:
 			return _ns_full["_html"]("HDBH-TEST")
 		except Exception as _e2:
@@ -1664,7 +1664,7 @@ la("so tien co dong bang chu", "_chu_so_tien" in _hdp_src, True)
 # soi mot mieng nguon da rong ruot roi bao dat.
 _than_pdf = (
 	_hdp_src.split("def _khoi_phu_luc(")[1].split("\ndef ")[0]
-	+ _hdp_src.split("def xuat_pdf(")[1].split("\ndef ")[0]
+	+ _hdp_src.split("def _doc_xuat_pdf(")[1].split("\ndef ")[0]
 )
 la("PDF gom phu luc", "PHỤ LỤC 01" in _than_pdf, True)
 la("phu luc bat dau o trang moi", "page-break-before:always" in _than_pdf, True)
@@ -1822,7 +1822,7 @@ la("xau phong van con Arial lam luoi do", "Arial" in _NGAN_XEP, True)
 # cau CSS cu chi liet ke mot so the, the nao ngoai danh sach (li, h3,
 # small...) thi roi ve phong mac dinh. Nen ca kiem doi tu "co liet ke du
 # the" sang "quet bang dau sao".
-_khung = _hdp_src.split("def xuat_pdf(")[1].split("\ndef ")[0]
+_khung = _hdp_src.split("def _doc_xuat_pdf(")[1].split("\ndef ")[0]
 la("khung PDF ap font bang dau sao", "khung_style()" in _khung, True)
 la("khong con liet ke tung the nua",
    "body,td,th,div,p,span,b,i,table{font-family:" in _hdp_src, False)
@@ -1849,7 +1849,7 @@ if _ns_full:
 				 "don_gia": 25720000, "thanh_tien": 25720000}
 			],
 		})
-		_ns_full["chi_tiet"] = lambda name: _d_dash
+		_ns_full["_doc_chi_tiet"] = lambda name: _d_dash
 		_to_a = _ns_full["_html"]("HDBH-TEST")
 	except Exception:
 		_to_a = None
@@ -1895,7 +1895,7 @@ if _ns_full:
 		_d_ky = dict(_HD_GIA)
 		_d_ky.update({"nguoi_ky_a": "Ms. Trang Phạm", "chuc_vu_ky_a": "Giám đốc",
 		              "nguoi_ky_b": "Nguyễn Hoàng Việt", "chuc_vu_ky_b": "Giám đốc"})
-		_ns_full["chi_tiet"] = lambda name: _d_ky
+		_ns_full["_doc_chi_tiet"] = lambda name: _d_ky
 		_to_ky = _ns_full["_html"]("HDBH-TEST")
 	except Exception:
 		_to_ky = None
@@ -1943,7 +1943,7 @@ if _ns_full:
 	_d_leak["ben_b"] = dict(_HD_GIA["ben_b"])
 	_d_leak["ben_b"].update({"dai_dien": "Loan Anh", "chuc_vu": "Sales Manager"})
 	try:
-		_ns_full["chi_tiet"] = lambda name: _d_leak
+		_ns_full["_doc_chi_tiet"] = lambda name: _d_leak
 		_to_leak = _ns_full["_html"]("HDBH-TEST")
 	except Exception:
 		_to_leak = None
@@ -2027,7 +2027,7 @@ if _ns_full:
 		"dien_thoai": "0933751352", "email": "anhntl@thevagabondpatisserie.com",
 	})
 	try:
-		_ns_full["chi_tiet"] = lambda name: _d_lh
+		_ns_full["_doc_chi_tiet"] = lambda name: _d_lh
 		_to_lh = _ns_full["_html"]("HDBH-TEST")
 	except Exception:
 		_to_lh = None
@@ -5679,11 +5679,11 @@ la("chi nhan PDF", 'DUOI_NHAN = (".pdf",)' in _hdc45, True)
 la("tep cat rieng tu", '"is_private": 1' in _duong_tep45, True)
 # Chan o MAY CHU chu khong chi an nut: duong gui email va duong tai ve deu
 # di qua xuat_pdf, an nut chi bit mot cua.
-_xp45 = _pdf45.split("def xuat_pdf(")[1].split("\n# ---")[0]
+_xp45 = _pdf45.split("def _doc_xuat_pdf(")[1].split("\n# ---")[0]
 la("xuat PDF tu sinh bi chan khi da co ban chot", "if ban_chot_cua(name):" in _xp45, True)
 _ge45 = _pdf45.split("def gui_email(")[1]
 la("gui email dinh kem ban da chot khi co",
-   "tai_ve_ban_chot(name) if la_ban_chot else xuat_pdf(name)" in _ge45, True)
+   "_doc_tai_ve_ban_chot(name) if la_ban_chot else _doc_xuat_pdf(name)" in _ge45, True)
 la("chi mot cong duy nhat hoi co ban chot hay khong",
    _pdf45.count("ban_chot_cua(name)"), 2)
 # Go ban chot: bat buoc ghi ly do, va KHONG xoa tep (QT-20).
@@ -6273,7 +6273,10 @@ la("chi tra bon ky tu cuoi", "k[-4:]" in _soi49, True)
 la("khoa ngan thi khong he lo gi", '"..."' in _soi49, True)
 la("co duong soi khoa", "def soi_khoa(" in _sp49, True)
 _sk49 = _sp49.split("def soi_khoa(")[1].split("@frappe.whitelist()")[0]
-la("soi khoa chi cho quan ly tai chinh", 'if not {"System Manager", "Accounts Manager"} & set(frappe.get_roles())' in _sk49, True)
+# B2b.4: phep kiem vai nam trong mot ham rieng, loi doc khoa goi ham do truoc khi doc.
+_vai49 = _sp49[_sp49.index("def _quyen_soi_khoa("):]
+la("soi khoa chi cho quan ly tai chinh",
+   'if not {"System Manager", "Accounts Manager"} & set(frappe.get_roles())' in _vai49 and "_quyen_soi_khoa()" in _sk49, True)
 la("soi ca bon o khoa", "sepay_hmac_2" in _sk49, True)
 # Khong duoc lo ca khoa ra ngoai.
 for _cam49 in ('return key(c,', 'ra[o] = key(c'):

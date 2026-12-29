@@ -236,6 +236,7 @@ async function vgbChonMon(o) {
 
 /* ---------- Cua vao: Quan ly hop dong mua ban ---------- */
 async function scrHopDongHub() {
+  if (qvChan('HDG')) return;
   frame('Quản lý hợp đồng mua bán', '<div class="emp"><div class="e1">⏳</div><div>Đang đếm...</div></div>');
   var conMan = vgbManNay(scrHopDongHub);
   var dem = {}, shd = 0, stv = 0, smau = 0;
@@ -282,6 +283,7 @@ async function scrHopDongHub() {
 /* ---------- Danh sach bao gia: chip loc theo viec can lam ---------- */
 var bgLoc = null, bgTT = null, bgTim = '', bgBanCu = 0;
 async function scrBaoGia() {
+  if (qvChan('HDG')) return;
   frame('Báo giá', '<div class="emp"><div class="e1">⏳</div><div>Đang tải báo giá...</div></div>');
   var kq, ci;
   try {
@@ -350,6 +352,7 @@ async function scrBaoGia() {
 
 /* ---------- Xem mot to ---------- */
 async function scrBgXem(name) {
+  if (qvChan('HDG')) return;
   frame('Báo giá', '<div class="emp"><div class="e1">⏳</div></div>');
   var d, ci, ls;
   try {
@@ -1409,9 +1412,11 @@ async function bgMoiHoi() {
 
 /* ---------- Mau bao gia ---------- */
 async function scrMauBg() {
+  if (qvChan('HDG')) return;
+  await bgCaiDat();
   frame('Mẫu báo giá', '<div class="emp"><div class="e1">⏳</div></div>');
   var ds;
-  try { ds = await api('vagabond.bao_gia.mau_ds', {}); }
+  try { ds = await api('vagabond.bao_gia.mau_ds', {}); ds = ds.ds || ds; }
   catch (e) { frame('Mẫu báo giá', '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || 'Không tải được') + '</div></div>'); return; }
   var html = '<div class="card" style="padding:12px 14px;font-size:13.5px;color:#6b7280;line-height:1.65">' +
     'Mẫu giữ sẵn câu chữ, điều khoản, quy trình vận hành, dịch vụ thêm và cả các dòng sản phẩm. ' +
@@ -1428,7 +1433,7 @@ async function scrMauBg() {
   html += '</div>';
   var b = frame('Mẫu báo giá', html);
   b.addEventListener('click', function (e) {
-    var r = e.target.closest('[data-m]'); if (!r) return;
+    var r = e.target.closest('[data-m]'); if (!r || !BG_CAI || !BG_CAI.duoc_sua) return;
     var nm = r.getAttribute('data-m');
     var ten = (ds.filter(function (x) { return x.name === nm; })[0] || {}).ten_mau || nm;
     sheet('Mẫu ' + ten, [
@@ -2050,6 +2055,7 @@ async function bgLuu(raPdf) {
 /* ---------- Thu vien bao gia ---------- */
 var tvLoai = null, tvTay = null;
 async function scrThuVien() {
+  if (qvChan('HDG')) return;
   frame('Thư viện báo giá', '<div class="emp"><div class="e1">⏳</div></div>');
   var kq, ci;
   try { ci = await bgCaiDat(); kq = await api('vagabond.bao_gia.tv_danh_sach', tvLoai ? { loai: tvLoai } : {}); }
@@ -2094,6 +2100,7 @@ function tvDoc() {
 }
 
 async function scrTvSua(name) {
+  if (qvChan('HDG')) return;
   if (!tvTay) {
     if (name) {
       busy(true);
@@ -2138,6 +2145,8 @@ async function scrTvSua(name) {
   if (d.name) chan = '<button class="btn dg" id="tvXoa" style="margin:0;flex:1">Xoá</button>' + chan;
   var b = frame(d.name ? 'Sửa mục thư viện' : 'Thêm vào thư viện', html, { footer: '<div style="display:flex;gap:8px">' + chan + '</div>' });
 
+  var tvQuyen = await bgCaiDat();
+  if (!tvQuyen.duoc_sua) { document.querySelectorAll('#tvLuu,#tvXoa,#tvTai,#tvAnh,#tvDich').forEach(function(el){el.remove();}); b.querySelectorAll('input,textarea,button').forEach(function(el){el.disabled=true;}); return; }
   b.addEventListener('click', async function (e) {
     var el;
     if ((el = e.target.closest('[data-tvk]'))) { tvDoc(); tvTay.loai = el.getAttribute('data-tvk'); return go(function () { return scrTvSua(name); }, true); }
@@ -2201,6 +2210,8 @@ async function scrTvSua(name) {
 /* ---------- Cai dat cau chu khung to ---------- */
 var cdTay = null;
 async function scrBgCaiDat() {
+  if (qvChan('HDG')) return;
+  var quyenCd = await bgCaiDat();
   if (!cdTay) {
     busy(true);
     try { cdTay = await api('vagabond.bao_gia.cd_doc', {}); busy(false); }
@@ -2228,6 +2239,7 @@ async function scrBgCaiDat() {
     '<div ' + BGNHAN + '>Chính sách huỷ và thay đổi</div>' + ota('chinh_sach_huy_vi', d.chinh_sach_huy_vi, 4) + ota('chinh_sach_huy_en', d.chinh_sach_huy_en, 4) +
     '<div ' + BGNHAN + '>Lưu ý</div>' + ota('luu_y_vi', d.luu_y_vi, 3) + ota('luu_y_en', d.luu_y_en, 3) + '</div>';
   frame('Câu chữ khung tờ báo giá', html, { footer: '<button class="btn" id="cdLuu">Lưu cài đặt</button>' });
+  if (!quyenCd.duoc_sua) { document.getElementById('cdLuu').remove(); document.querySelectorAll('[id^=cd_]').forEach(function(el){el.disabled=true;}); return; }
   document.getElementById('cdLuu').onclick = async function () {
     var g = function (id) { var el = document.getElementById('cd_' + id); return el ? el.value : undefined; };
     var o = {};

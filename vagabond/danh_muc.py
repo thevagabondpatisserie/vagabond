@@ -240,6 +240,19 @@ def _ten_day_du(loai, ten, quy_cach):
 
 @frappe.whitelist()
 def cai_dat():
+	"""Cửa đọc CDSP; quyền thao tác và các lối dùng chung giữ vai cũ."""
+	from vagabond.quyen_vao import kiem_doc_o, dang_ap
+	ma_o = 'CDSP'
+	kiem_doc_o(ma_o, lambda: _kiem_quyen())
+	from vagabond.ban_hang import QUYEN_BAN_HANG
+	if dang_ap(ma_o) and not bool(QUYEN_BAN_HANG & set(frappe.get_roles())):
+		return {"chi_doc": 1, "dong": [{"ten": r["name"], "tt": "Nhóm sản phẩm"}
+		    for r in frappe.get_all("Item Group", filters={"is_group": 0}, fields=["name"], order_by="name asc", limit_page_length=0)],
+		    "an": "ô tạo mã và đồng bộ sản phẩm. Chỉ người có quyền bán hàng xem được."}
+	return _doc_cai_dat()
+
+
+def _doc_cai_dat():
 	_kiem_quyen()
 	nhom = frappe.get_all(
 		"Item Group",
@@ -308,6 +321,8 @@ def xem_truoc(nhom=None, loai=None, ten=None, quy_cach=None, thuong_hieu=None):
 	Chi XEM, khong cap ma that: cap ma o day thi moi lan go them mot chu la
 	dot mat mot so trong day, ngay lam viec la thung mot khoang lon.
 	"""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('CDSP', lambda: _kiem_quyen())
 	_kiem_quyen()
 	nhom = str(nhom or "").strip()
 	l = _loai(loai)
@@ -363,6 +378,8 @@ def tim_trung(ten=None, quy_cach=None, nhom=None, loai=None, so_dong=8):
 	re hon nhieu so voi gop ma sau: gop ma la phai keo theo moi hoa don,
 	phieu nhap kho va lich su ban hang da tro toi.
 	"""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('CDSP', lambda: _kiem_quyen())
 	_kiem_quyen()
 	return _tim_trung(ten=ten, quy_cach=quy_cach, nhom=nhom, loai=loai, so_dong=so_dong)
 
@@ -675,6 +692,8 @@ def gan_day(so_dong=30, tim="", trang=1):
 	tồn tại, nhưng mang cờ `day_duoc = 0`. Máy chủ chốt cờ đó chứ không để
 	màn hình tự đoán, và `pancake_sp` chặn lần nữa lúc đẩy thật.
 	"""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('CDSP', lambda: _kiem_quyen())
 	_kiem_quyen()
 	from vagabond import pancake_ket_qua as pkq
 

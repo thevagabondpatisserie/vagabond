@@ -58,7 +58,7 @@ def _thu_tu():
 		{"ten": "a", "phieu": "P1", "ma": "A", "xin": 1, "ngay": "2026-12-29", "kho": K2},
 		{"ten": "b", "phieu": "P0", "ma": "A", "xin": 2, "ngay": "2026-12-28", "kho": K2}]
 	la("hai nơi một thứ tự", [[p["dong"] for p in gm.gom(d, {})[0]["mon"][0]["phieu"]], [x["ten"] for x in gm.xep_dong(d)]], [["b", "z", "a"]] * 2)
-	with um.patch.object(gm, "_gan_con_lai", lambda r: d[:2]), um.patch.object(gm, "_da_duyet_chua_dat", lambda m: d[2:]), \
+	with um.patch.object(gm, "_gan_con_lai", lambda r, cong_ty=None: d[:2]), um.patch.object(gm, "_da_duyet_chua_dat", lambda m, cong_ty=None: d[2:]), \
 			um.patch.object(gm.frappe, "db", um.MagicMock()):
 		la("dòng đã duyệt trước mà cần sớm thì cũng được chia trước", [x["ten"] for x in gm.dong_cho_gom()], ["b", "z", "a"])
 

@@ -549,6 +549,12 @@ def _thang_dung(thang):
 
 @frappe.whitelist()
 def tinh_trang(thang=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NSBC", lambda: None)
+	return _doc_tinh_trang(thang)
+
+
+def _doc_tinh_trang(thang=None):
 	"""Thẻ Gửi Phòng Nhân sự trên Bảng chấm công tháng: kỳ công, các lượt gửi, cài đặt tự khoá."""
 	vai = _kiem_xem()
 	thang = _thang_dung(thang)
@@ -593,6 +599,8 @@ def gui_lai(thang=None):
 @frappe.whitelist(methods=["POST"])
 def tai_tep(thang=None):
 	"""Tải tệp tính lương của tháng ĐÃ KHOÁ (Kế toán, giám đốc, tài khoản xem của Phòng Nhân sự)."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NSBC", lambda: None)
 	_kiem_xem()
 	thang = _thang_dung(thang)
 	ky = _ky(thang) or {}

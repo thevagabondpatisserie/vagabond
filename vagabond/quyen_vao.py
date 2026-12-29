@@ -65,6 +65,17 @@ def duoc_vao(ma_o, user=None):
     return quyet_dinh(ma_o, n, cs['dong'], pc.get('kiem_nhiem', ()), pc.get('ngoai_le', ()))
 
 
+def dang_ap(ma_o):
+    """Ô thuộc phạm vi ảnh chụp đang hiệu lực; dùng cùng dấu nhớ trong yêu cầu."""
+    cs = doc_chinh_sach_hieu_luc(ma_o)
+    return cs is not None and ma_o in cs.get('pham_vi', O_THU_DUOC)
+
+
+def o_vao(ma, *cha):
+    """Màn con còn lối vào hợp lệ từ cha; ngoài đợt vẫn đi qua cửa vai cũ."""
+    return next((m for m in (ma,) + cha if duoc_vao(m) is not False), ma)
+
+
 def kiem_doc_o(ma_o, kiem_cu):
     cs = doc_chinh_sach_hieu_luc(ma_o)
     if cs is None or ('luoc_do' in cs and ma_o not in cs['pham_vi']) or _giu_cu(cs, frappe.session.user):
@@ -91,3 +102,8 @@ def ghep_boot(kq):
     cu['ma'] = sorted((old - scope) | {ma for ma, allow in decisions.items() if allow is True or (allow is None and ma in old)})
     if cs.get('su_co'):
         cu['loi_quyen'] = 'Chưa đọc được quyền của mục này. Các việc khác vẫn dùng được.'
+
+
+def cach_mo_tep(ten):
+    """Chỉ ảnh mới mở thẳng; tệp khác (html, svg) chạy được mã nên buộc tải về."""
+    return "inline" if str(ten or "").lower().endswith((".png", ".jpg", ".jpeg", ".webp", ".gif")) else "attachment"

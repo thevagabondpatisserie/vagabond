@@ -9,7 +9,7 @@ var path = require('path');
 var vm = require('vm');
 var dg = require('./dom_gia.js');
 var TEP = path.resolve(__dirname, '..', '..', '..', 'public', 'js', 'bep', '17-cai-dat.js');
-var GOC = fs.readFileSync(TEP, 'utf8');
+var GOC = require('./quyen_vao_that.cjs') + '\n' + fs.readFileSync(TEP, 'utf8');
 var HET = GOC.indexOf('async function scrDiemBan()');
 if (HET < 0) throw new Error('khong thay cho het man Cuoi ngay');
 
@@ -20,7 +20,7 @@ function man(o) {
   var may = { bat: 1, gio: '23:00', diem: [], bat_hddt_chung: 1, bat_ky_chung: 1,
     thue: { den: '2026-12-31', tu_10: '2027-01-01', ky_nay: '1C26THU', nam_sau: 2027, ky_sau: '1C27THU' } };
   Object.assign(may, o.may || {});
-  var g = {
+  var g = {S:{user:"thu@example.invalid"},
     document: tai, console: console, Date: Date, String: String, Object: Object, JSON: JSON, Promise: Promise,
     h: function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); },
     today: function () { return '2026-12-24'; }, busy: function () {}, toast: function () {},

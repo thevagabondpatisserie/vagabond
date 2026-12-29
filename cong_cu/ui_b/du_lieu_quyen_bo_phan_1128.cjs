@@ -22,6 +22,15 @@ function tao(n) {
     'vagabond.cham_cong.ds_nguoi':{message:[]},
     'vagabond.bo_phan_ns.ds':{message:{bo_phan:[{ma:'Bếp thử',ten:'Bếp thử',dung:1,chuc_danh:[]}],nguoi:[]}},
     'vagabond.cham_cong.cai_dat_xem':{message:{cd:{bo_phan:{},ca:[],diem:[],quyen:{}},ds_bo_phan:[{ma:'Bếp thử',ten:'Bếp thử'}],ban:'2026-12-28'}}};
+  for (const [cu, moi] of [
+    ['vagabond.quyen_bo_phan.xem', 'vagabond.quyen_bo_phan.xem_nscdc'],
+    ['vagabond.quyen_bo_phan.xem', 'vagabond.quyen_bo_phan.xem_nsnv'],
+    ['vagabond.quyen_bo_phan.xem_nguoi', 'vagabond.quyen_bo_phan.xem_nguoi_nsnv'],
+    ['vagabond.cham_cong.ds_nguoi', 'vagabond.cham_cong.ds_nguoi_nscdc'],
+    ['vagabond.cham_cong.ds_nguoi', 'vagabond.cham_cong.ds_nguoi_nsq'],
+    ['vagabond.cham_cong.cai_dat_xem', 'vagabond.cham_cong.cai_dat_xem_nsq'],
+    ['vagabond.bo_phan_ns.ds', 'vagabond.bo_phan_ns.ds_nscdc']
+  ]) du_lieu[moi] = du_lieu[cu];
   return {cau,nguoi,nv,p,du_lieu};
 }
 module.exports={tao};

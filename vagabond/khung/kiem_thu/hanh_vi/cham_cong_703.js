@@ -64,14 +64,16 @@ function dungMoi(vai) {
     navigator: { clipboard: { writeText: function () { return Promise.resolve(); } } },
     api: function (duong, ts) {
       goi.push({ duong: duong, ts: ts });
-      var t = TRA_THEO[duong];
-      if (t === undefined && duong === 'vagabond.quyen_bo_phan.xem') t = QB_MAU;
+      var cu = duong.replace(/_(nsnv|nscdc|nsq)$/, '');
+      var t = TRA_THEO[duong] === undefined ? TRA_THEO[cu] : TRA_THEO[duong];
+      if (t === undefined && cu === 'vagabond.quyen_bo_phan.xem') t = QB_MAU;
       if (t instanceof Error) return Promise.reject(t);
       return Promise.resolve(JSON.parse(JSON.stringify(t === undefined ? { ok: 1 } : (typeof t === 'function' ? t(ts) : t))));
     }
   };
   that.window = that;
   require('./loc_gon_that.js')(that);
+  require('./quyen_o_that.cjs')(that);
   vm.runInNewContext(HAM, that, { filename: 'ham-nen.js' });
   vm.runInNewContext(TD, that, { filename: '60-tuyen-dung.js' });
   vm.runInNewContext(OB, that, { filename: '82-onboard.js' });
@@ -635,12 +637,12 @@ function luaChon(s, ch) { var ds = s.querySelectorAll('.shi'); for (var i = 0; i
     TRA_THEO = { 'vagabond.cham_cong.cai_dat_xem': CD6(), 'vagabond.cham_cong.ds_nguoi': [{ ma: 'ql@example.com', ten: 'Quản Lý Mẫu' }], 'vagabond.bo_phan_ns.ds': BP };
     var m = dungMoi(['Accounts Manager']);
     m.g.nsgMoCdc('bp'); await tick(); await tick(); await tick(); await tick();
-    bang('đã nạp bộ phận và người chọn được', [goiCua(m, 'vagabond.bo_phan_ns.ds').length, goiCua(m, 'vagabond.cham_cong.ds_nguoi').length], [1, 1]);
+    bang('đã nạp bộ phận và người chọn được', [goiCua(m, 'vagabond.bo_phan_ns.ds_nscdc').length, goiCua(m, 'vagabond.cham_cong.ds_nguoi_nscdc').length], [1, 1]);
     dung('có nút Thêm bộ phận, dòng có số người', !!q(m, '[data-cdcbpthem]') && chu(m.khung).indexOf('1 người') >= 0);
     bam(q(m, '[data-cdcbp="BP1 - TV"]')); await tick();
     dung('chạm bộ phận mở màn sửa, thấy người thuộc bộ phận', m.g._t === 'Phục vụ' && chu(m.khung).indexOf('Nhân Viên A') >= 0);
     m.g.nsgMoCdc('ca'); await tick(); await tick();
-    bang('nhóm khác không gọi thêm danh sách bộ phận', goiCua(m, 'vagabond.bo_phan_ns.ds').length, 1);
+    bang('nhóm khác không gọi thêm danh sách bộ phận', goiCua(m, 'vagabond.bo_phan_ns.ds_nscdc').length, 1);
   });
 
   await ca('v706 Bộ phận: nút Thêm bộ phận; sửa tên, người phụ trách, thêm và bỏ người; Lưu gọi bo_phan_ns.luu với đủ người rồi lưu người phụ trách theo mã mới', async function () {

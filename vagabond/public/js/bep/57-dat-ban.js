@@ -143,12 +143,12 @@ function dbThe(r, i) {
   var goi = tel ? '<a href="tel:' + h(tel) + '" data-dbgoi="' + i + '" style="flex:0 0 76px;height:44px;border-radius:11px;' +
     'border:1.5px solid #0d9488;color:#0d9488;background:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;' +
     'justify-content:center;text-decoration:none">📞 Gọi</a>' : '';
-  if (r.trang_thai === 'Chờ xác nhận') {
+  if (!r.chi_doc && r.trang_thai === 'Chờ xác nhận') {
     nut.push(goi);
     if (!dbDaQuaGio(r)) nut.push(dbNut('data-dbxn="' + i + '"', '✓ Xác nhận', 'ok', true));
     else nut.push('<div style="flex:1;font-size:12.5px;color:#b45309;align-self:center;text-align:center">Đã quá giờ hẹn</div>');
     nut.push(dbNut('data-dbhuy="' + i + '"', '✕ Huỷ', 'huy'));
-  } else if (r.trang_thai === 'Đã xác nhận') {
+  } else if (!r.chi_doc && r.trang_thai === 'Đã xác nhận') {
     nut.push(goi, dbNut('data-dbden="' + i + '"', '🪑 Khách đã đến', 'den', true), dbNut('data-dbhuy="' + i + '"', '✕ Huỷ', 'huy'));
   }
   return '<div class="card" data-dbthe="' + h(r.name) + '" style="padding:12px 13px">' +
@@ -331,7 +331,8 @@ function dbSheetHuy(r, lyDoMau) {
 
 async function scrDatBan() {
   var tieuDe = 'Thông tin đặt bàn';
-  if (!coQuyenDatBan()) {
+  if (qvChan('DATBAN')) return;
+  if (!qvCo('DATBAN', coQuyenDatBan())) {
     frame(tieuDe, '<div class="emp"><div class="e1">🔒</div><div>Chỉ quản lý cửa hàng và Sales xem được đặt bàn.</div></div>');
     return;
   }

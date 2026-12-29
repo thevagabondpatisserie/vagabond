@@ -143,6 +143,13 @@ def _otp_ma(buoc):
 
 @frappe.whitelist()
 def otp_hien_tai():
+	from vagabond.quyen_vao import duoc_vao, kiem_doc_o
+	if all(duoc_vao(o) is False for o in ("OTP", "POS")):
+		kiem_doc_o("OTP", _kiem_doc_otp)
+	return _doc_otp_hien_tai()
+
+
+def _kiem_doc_otp():
 	"""Ma OTP dang hieu luc - chi quan ly duoc xem."""
 	_kiem_quyen_ban()
 	if not _otp_la_sep():
@@ -150,6 +157,10 @@ def otp_hien_tai():
 			"Chỉ quản lý được cấp mã OTP. Bạn cần sửa hoặc xoá hoá đơn thì "
 			"liên hệ quản lý ca để xin mã."
 		)
+
+
+def _doc_otp_hien_tai():
+	_kiem_doc_otp()
 	buoc = _otp_buoc()
 	con = int((buoc + 1) * OTP_PHUT * 60 - time.time())
 	return {"ma": _otp_ma(buoc), "con_lai": max(0, con), "phut": OTP_PHUT}
@@ -4678,6 +4689,19 @@ def _hddt_diem_dang_bat():
 
 @frappe.whitelist()
 def cai_dat_cuoi_ngay():
+	"""Cửa đọc CDCN; quyền thao tác và các lối dùng chung giữ vai cũ."""
+	from vagabond.quyen_vao import kiem_doc_o, dang_ap
+	ma_o = 'CDCN'
+	kiem_doc_o(ma_o, lambda: _kiem_quyen_ban())
+	if dang_ap(ma_o) and not bool(QUYEN_BAN_VA_KE_TOAN & set(frappe.get_roles())):
+		c = cfg()
+		return {"chi_doc": 1, "dong": [{"ten": "Chạy cuối ngày", "phu": "Giờ chạy: " + _gio_hop_le(c.get("tu_ghi_so_gio")),
+		    "tt": "Đang bật" if cint(c.get("tu_ghi_so_bat") if c.get("tu_ghi_so_bat") is not None else 1) else "Đang tắt"}],
+		    "an": "nhật ký và cấu hình hoá đơn. Chỉ Bán hàng và Kế toán xem được."}
+	return _doc_cai_dat_cuoi_ngay()
+
+
+def _doc_cai_dat_cuoi_ngay():
 	"""Man Cai dat tren app doc cau hinh chuoi cuoi ngay theo tung diem ban."""
 	_kiem_quyen_ban()
 	c = cfg()
@@ -4733,6 +4757,8 @@ def cai_dat_cuoi_ngay():
 @frappe.whitelist()
 def kiem_ky_hieu_hddt():
 	"""Hỏi m-invoice dải hoá đơn của năm nay và năm sau đã mở chưa. Chỉ đọc."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CDCN", lambda: None)
 	return thue_ban_ra._kiem_ky_hieu()
 
 
@@ -4790,7 +4816,7 @@ def luu_cai_dat_cuoi_ngay(bat=None, gio=None, ghi_so=None, hddt=None, thue_8_den
 		"Cấu hình cuối ngày: %s giờ %s, tự ghi sổ [%s], xuất hoá đơn [%s]"
 		% ("bật" if cint(bat) else "tắt", _gio_hop_le(gio), ", ".join(ghi_so), ", ".join(hddt))
 	)
-	return cai_dat_cuoi_ngay()
+	return _doc_cai_dat_cuoi_ngay()
 
 
 def _ghi_vet_cai_dat(viec):
@@ -4824,7 +4850,7 @@ def chay_cuoi_ngay_ngay_bay_gio():
 	frappe.db.commit()
 	frappe.clear_cache(doctype="Vagabond Settings")
 	tu_ghi_so_cuoi_ngay(bo_qua_gio=True, chay_tay=True)
-	return cai_dat_cuoi_ngay()
+	return _doc_cai_dat_cuoi_ngay()
 @frappe.whitelist()
 def bu_email_xhd(ngay=None):
 	"""Bu email nhan hoa don cho cac don DA dong bo ve ma con trong email.
@@ -5921,7 +5947,7 @@ import hashlib
 RE_MA_BILL = ma_bill.RE_MA
 
 
-def _sepay_theo_ma_bill(ds_ma, so_ngay=45):
+def _sepay_theo_ma_bill(ds_ma, so_ngay=45, cong_ty=None):
 	"""Tien SePay da nhan theo MA BILL QUAY (VGBxxxxx trong noi dung CK).
 
 	Khac voi don Pancake khop mach S<shop>O<don>T, bill quay in ma VGB len
@@ -5957,8 +5983,9 @@ def _sepay_theo_ma_bill(ds_ma, so_ngay=45):
 			"""select name, description, deposit, withdrawal, reference_number
 			from `tabBank Transaction`
 			where docstatus < 2 and date >= %s
-			and (description regexp %s or reference_number regexp %s)""",
-			(add_days(nowdate(), -n), mau, mau), as_dict=True)
+			and (description regexp %s or reference_number regexp %s)""" +
+			(" and bank_account in (select name from `tabBank Account` where company=%s)" if cong_ty is not None else ""),
+			(add_days(nowdate(), -n), mau, mau) + ((cong_ty,) if cong_ty is not None else ()), as_dict=True)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "ban_hang: doc SePay theo ma bill")
 		return {}, []
@@ -8371,3 +8398,12 @@ def tim_don(tu_khoa="", so_dong=40):
 	return {"ds": ds, "tu_khoa": tu, "vi_sao": "" if ds else (
 		'Không thấy đơn nào khớp "%s". Thử gõ mã đơn Pancake, số điện thoại khách, hoặc một phần tên khách.' % tu
 	)}
+
+
+@frappe.whitelist()
+def otp_muc():
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("OTP", _kiem_doc_otp)
+	if not (QUYEN_BAN_VA_KE_TOAN & set(frappe.get_roles()) and _otp_la_sep()):
+		return {"dang_an": 1, "thong_bao": "Đang ẩn. Chỉ quản lý được cấp mã xem được."}
+	return _doc_otp_hien_tai()

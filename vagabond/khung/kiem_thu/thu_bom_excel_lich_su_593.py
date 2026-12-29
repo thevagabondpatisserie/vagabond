@@ -91,7 +91,7 @@ def _():
 			[{"bom": "BOM-A"}, {"bom": "BOM-B"}]}
 
 	import frappe.utils.xlsxutils as xl
-	with patch.object(ct, "danh_sach", ds), \
+	with patch.object(ct, "_doc_danh_sach", ds), \
 			patch.object(ct.frappe, "get_doc", lambda _dt, ten: doc(ten)), \
 			patch.object(xl, "make_xlsx", lambda bang, _ten: cac_bang.append(bang) or b"xlsx"):
 		with _vai(["Manufacturing Manager"]):
@@ -127,7 +127,7 @@ def _():
 @ca("#469: Excel chuyển đủ bộ lọc hướng dẫn tới cùng nguồn danh sách")
 def _():
 	import frappe.utils.xlsxutils as xl
-	with _vai(["Manufacturing Manager"]), patch.object(ct, "danh_sach", return_value={"ds": []}) as ds, \
+	with _vai(["Manufacturing Manager"]), patch.object(ct, "_doc_danh_sach", return_value={"ds": []}) as ds, \
 			patch.object(xl, "make_xlsx", return_value=b"xlsx"):
 		ct.xuat_excel(tab="baker", trang_thai="ban_cu", tim="brioche", huong_dan="lech", chang="btp")
 		ds.assert_called_once_with("baker", "ban_cu", "brioche", "lech", "btp", _tat_ca=True)
@@ -218,7 +218,7 @@ def _():
 	import frappe.utils.xlsxutils as xl
 	for api in (ct.xuat_excel, ct.nhat_ky):
 		with _vai(["Sales User"]), patch.object(ct.frappe, "get_all", return_value=[]), \
-				patch.object(ct, "danh_sach", return_value={"ds": []}), \
+				patch.object(ct, "_doc_danh_sach", return_value={"ds": []}), \
 				patch.object(xl, "make_xlsx", return_value=b"xlsx"):
 			# Không mock helper quyền: bỏ lời gọi helper ở API phải làm ca này đỏ.
 			nem(api.__name__, api, Exception)
@@ -228,7 +228,7 @@ def _():
 def _():
 	import frappe.utils.xlsxutils as xl
 	bang = []
-	with _vai(["Manufacturing Manager"]), patch.object(ct, "danh_sach", return_value={"ds": []}) as ds, \
+	with _vai(["Manufacturing Manager"]), patch.object(ct, "_doc_danh_sach", return_value={"ds": []}) as ds, \
 			patch.object(xl, "make_xlsx", side_effect=lambda b, _: bang.append(b) or b"xlsx"):
 		ct.xuat_excel(trang_thai=None)
 		ds.assert_called_once_with(None, None, None, None, None, _tat_ca=True)

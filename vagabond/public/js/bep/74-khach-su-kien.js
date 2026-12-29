@@ -51,8 +51,9 @@ function skChip(tt) {
 }
 
 async function scrKhachSuKien() {
+  if (qvChan('KSK')) return;
   var tieuDe = 'Khách sự kiện';
-  if (!coQuyenSk()) {
+  if (!qvCo('KSK', coQuyenSk())) {
     frame(tieuDe, '<div class="emp"><div class="e1">🔒</div><div>Màn này mở cho Quầy, Sales, Marketing và giám đốc.</div></div>');
     return;
   }
@@ -81,8 +82,9 @@ async function scrKhachSuKien() {
 }
 
 async function scrKhachSuKienCt() {
+  if (qvChan('KSK')) return;
   var tieuDe = 'Khách của sự kiện';
-  if (!coQuyenSk() || !skMo) { go(scrKhachSuKien, true); return; }
+  if (!qvCo('KSK', coQuyenSk()) || !skMo) { go(scrKhachSuKien, true); return; }
   frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc danh sách khách...</div></div>');
   var kq;
   try { kq = await api('vagabond.tiec_web.khach_su_kien', { tiec_id: skMo }); }
@@ -93,14 +95,14 @@ async function scrKhachSuKienCt() {
     if (!loc.length) return '<div class="emp"><div class="e1">🔎</div><div>' + (ds.length ? 'Không có vé khớp. Thử mã vé hoặc 4 số cuối điện thoại.' : 'Chưa có khách đăng ký.') + '</div></div>';
     return loc.map(function (r) {
       var huy = r.trang_thai === 'Đã hủy';
-      var nut = huy ? '' : r.da_vao
+      var nut = (huy || !coQuyenSk()) ? '' : r.da_vao
         ? '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px"><span style="color:#15803d;font-weight:700;font-size:14px">✓ Đã vào cửa' + (r.vao_luc ? ' lúc ' + h(r.vao_luc.slice(11, 16)) : '') + '</span>' +
           '<button class="btn gh" data-skbo="' + h(r.name) + '" style="margin:0;min-height:44px;padding:6px 12px;font-size:13px">Bỏ dấu</button></div>'
         : '<button class="btn" data-skvao="' + h(r.name) + '" style="margin:8px 0 0;width:100%;min-height:48px;font-size:15px">Đã vào cửa · ' + r.so_ve + ' vé</button>';
       return '<div class="card" data-skdong="' + h(r.name) + '" style="padding:12px 13px' + (huy ? ';opacity:.55' : '') + '">' +
         '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b style="font-size:18px;letter-spacing:.06em">' + h(r.ma_ve) + '</b>' + skChip(r.trang_thai) + '</div>' +
         '<div style="font-size:15px;font-weight:700;margin-top:4px">' + h(r.ten) + ' · ' + r.so_ve + ' vé</div>' +
-        '<div style="font-size:13.5px;margin-top:2px"><a href="tel:' + h(String(r.sdt || '').replace(/[^0-9+]/g, '')) + '">' + h(r.sdt) + '</a></div>' +
+        '<div style="font-size:13.5px;margin-top:2px">' + qvGoi(r.sdt, '<a href="tel:' + h(String(r.sdt || '').replace(/[^0-9+]/g, '')) + '">' + h(r.sdt) + '</a>') + '</div>' +
         (r.ghi_chu ? '<div style="font-size:13px;color:#475467;margin-top:4px">' + h(r.ghi_chu) + '</div>' : '') + nut + '</div>';
     }).join('');
   }

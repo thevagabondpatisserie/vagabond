@@ -129,7 +129,9 @@ def _luot(site, sites_path, parent_id):
                     frappe.set_user(g['kt']);h._xoa_nho()
                     assert 'Sales User' in frappe.get_roles(g['kt'])
                     _chan(lambda:crm.nhom_khach())
-                    assert v.kiem_doc_o('KH',lambda:'cũ')=='cũ'
+                    # HTK không bao giờ vào bảng (dùng chung nhiều màn), nên luôn theo vai cũ.
+                    assert 'HTK' not in v.O_THU_DUOC
+                    assert v.kiem_doc_o('HTK',lambda:'cũ')=='cũ'
                     frappe.set_user('Administrator')
                     fresh=_user(tag,'moi',[])
                     # Người mới mời có hồ sơ và bộ phận nhưng chưa có vai: khung để là tài khoản

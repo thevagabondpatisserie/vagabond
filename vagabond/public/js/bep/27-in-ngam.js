@@ -590,7 +590,7 @@ function bbDong(d) {
     '<div style="margin-top:6px">' + bbChipHtml(bbChip(d)) +
     (d.huy && d.loai !== 'Huỷ' ? ' ' + bbChipHtml(['Phiếu đã huỷ', '#f8fafc', '#e2e8f0', '#64748b']) : '') + '</div>' +
     (d.loi ? '<div style="font-size:13px;color:' + (d.trang_thai === 'Bỏ qua' ? '#64748b' : '#b3261e') + ';margin-top:5px">' + h(d.loi) + '</div>' : '') + '</div>' +
-    (d.loai !== 'In thử' && (d.trang_thai === 'Đã in' || d.trang_thai === 'Bỏ qua') ?
+    (!d.chi_doc && d.loai !== 'In thử' && (d.trang_thai === 'Đã in' || d.trang_thai === 'Bỏ qua') ?
       '<button class="btn gh" data-bblai="' + h(d.name) + '" style="flex:0 0 auto;width:auto;margin:0;min-height:44px;padding:0 12px;font-size:14px;white-space:nowrap">In lại</button>' : '') + '</div>';
 }
 
@@ -609,6 +609,7 @@ function bbTinhTrang(kq) {
 }
 
 async function scrBillBep() {
+  if (qvChan('BILLBEP', 'Bill bếp')) return;
   frame(BB_TEN, bbTrong('⏳', 'Đang đọc danh sách bill...'));
   var conMan = vgbManNay(scrBillBep), kq;
   try { kq = await api('vagabond.in_bep.danh_sach', { ngay: ngayCong(today(), -Number(BB.ngay)) }); }

@@ -26,6 +26,7 @@ var DQ_NGAY_DS = [[1, '24 giờ qua'], [7, '7 ngày qua']];
 function dqTien(n) { return (n === null || n === undefined) ? 'chưa rõ' : money(Number(n) || 0) + ' đ'; }
 /* THUẦN: các nút việc được làm ở trạng thái này (trùng don_quay.CHUYEN của máy chủ). */
 function dqViec(x) {
+  if (x.chi_doc) return [];
   if (x.tt === 'Chờ quầy xác nhận') return ['xac_nhan', 'tu_choi'];
   if (x.tt === 'Đã xác nhận') return x.tu_lay ? ['xong'] : ['goi_xe', 'xong'];
   /* v727: tài xế huỷ mà máy chưa thấy (tài xế gọi báo) thì quầy tự bấm. */
@@ -65,6 +66,7 @@ function dqChip(attr, chu, chon) {
 }
 
 async function scrDonGiaoQuay(diem) {
+  if (qvChan('DGQ')) return;
   if (diem) DQ_DIEM = diem;
   if (!DQ_DIEM && typeof posQuay !== 'undefined' && posQuay) DQ_DIEM = posQuay.ma || '';
   var conMan = vgbManNay(scrDonGiaoQuay);
@@ -100,8 +102,8 @@ function dqThe(x) {
   return '<div class="card" data-dq="' + h(x.ma) + '" style="padding:12px 13px;margin-bottom:10px' + (x.tx_huy ? ';border:1.5px solid #fca5a5' : '') + '">' +
     '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="flex:1;font-size:15.5px;min-width:0;overflow-wrap:anywhere">' + h(x.ten) + ' · ' + h(x.ma) + '</b>' +
     '<span style="flex:none;background:' + m[0] + ';color:' + m[1] + ';font-weight:700;font-size:13px;border-radius:999px;padding:4px 10px">' + h(m[2]) + '</span></div>' +
-    '<div style="font-size:13.5px;color:#4a5061;line-height:1.5;margin-bottom:6px">' + (x.tu_lay ? 'Khách tự lấy tại quầy' : 'Giao tới: ' + h(x.dia_chi)) +
-    ' · <a href="tel:' + h(x.sdt) + '" style="color:#0B7C93">' + h(x.sdt) + '</a> · đặt lúc ' + h(String(x.luc).slice(11, 16)) +
+    '<div style="font-size:13.5px;color:#4a5061;line-height:1.5;margin-bottom:6px">' + (x.tu_lay ? 'Khách tự lấy tại quầy' : x.chi_doc ? 'Giao tận nơi' : 'Giao tới: ' + h(x.dia_chi)) +
+    ' · ' + (x.chi_doc ? 'điện thoại, địa chỉ đang ẩn, chỉ Bán hàng và Kế toán xem được' : '<a href="tel:' + h(x.sdt) + '" style="color:#0B7C93">' + h(x.sdt) + '</a>') + ' · đặt lúc ' + h(String(x.luc).slice(11, 16)) +
     (x.hen ? ' · hẹn ' + x.hen + ' phút' : '') + '</div>' +
     (x.tx_huy ? '<div data-dqtxbao="1" style="font-size:13.5px;color:#9b1c1c;background:#fdecec;border-radius:8px;padding:7px 10px;margin-bottom:6px;line-height:1.45">' +
       'Tài xế GreenSM đã huỷ chuyến. Bấm Tìm tài xế mới để gọi xe khác.</div>' : '') + mon +
@@ -113,7 +115,7 @@ function dqThe(x) {
     '<div style="font-size:13.5px;margin-top:8px;line-height:1.5">Đã trả ' + dqTien(x.da_thu) + ' qua ' + h(x.cach_thu || 'chuyển khoản') +
     (x.tu_lay ? '' : ' · phí giao ' + (x.mien_phi ? 'miễn phí' : dqTien(x.phi))) + (x.giam ? ' · giảm ' + dqTien(x.giam) : '') + '</div>' +
     (x.gsm_link ? '<div style="margin-top:6px"><a href="' + h(x.gsm_link) + '" target="_blank" rel="noopener" style="color:#0B7C93;font-weight:700;font-size:14px;display:inline-flex;align-items:center;min-height:44px">Theo dõi tài xế ↗</a></div>' : '') +
-    (x.bill ? '<button data-dqbill="' + h(x.bill) + '" style="border:0;background:none;color:#0B7C93;font-weight:700;font-size:14px;min-height:44px;padding:0;cursor:pointer">Mở phiếu tạm tính ' + h(x.bill) + '</button>' : '') +
+    (x.bill && !x.chi_doc ? '<button data-dqbill="' + h(x.bill) + '" style="border:0;background:none;color:#0B7C93;font-weight:700;font-size:14px;min-height:44px;padding:0;cursor:pointer">Mở phiếu tạm tính ' + h(x.bill) + '</button>' : '') +
     (x.tt === 'Từ chối' ? '<div style="font-size:13px;color:#9b1c1c;margin-top:4px">Lý do: ' + h(x.ly_do) + (x.can_hoan ? ' · đã báo kế toán hoàn tiền' : '') + '</div>' : '') +
     (nut ? '<div style="display:flex;gap:8px;margin-top:10px">' + nut + '</div>' : '') + '</div>';
 }
@@ -292,12 +294,13 @@ function tdwCanThu(x) { return x.tt === 'chua_thu' || x.tt === 'thieu' || x.tt =
 function tdwChip(attr, chu, chon) { return dqChip(attr, chu, chon); }
 
 async function scrThuDonWeb(diem) {
+  if (qvChan('TDW')) return;
   if (diem) TDW_DIEM = diem;
   if (!TDW_DIEM && typeof posQuay !== 'undefined' && posQuay) TDW_DIEM = posQuay.ma || '';
   var conMan = vgbManNay(scrThuDonWeb);
   busy(true);
   var kq = null, loi = '';
-  try { kq = await api('vagabond.thu_ho_quay.danh_sach', { diem: TDW_DIEM, khoang: TDW_KHOANG, tim: TDW_MA }); }
+  try { kq = await api('vagabond.thu_ho_quay.danh_sach_tdw', { diem: TDW_DIEM, khoang: TDW_KHOANG, tim: TDW_MA }); }
   catch (e) { loi = (e && e.message) || ''; }
   busy(false);
   /* Lượt mở cũ về muộn (đổi khoảng ngày, đổi điểm, sang màn khác): không ghi đè (sổ mẫu lỗi loại 8). */
@@ -310,6 +313,7 @@ async function scrThuDonWeb(diem) {
 
 /* THUẦN: phần tiền và nút của một đơn, chung cho thẻ Thu tại quầy và chi tiết vận đơn khách tự lấy. */
 function tdwTien(x) {
+  if (x.chi_doc) return '<div style="font-size:14px;margin-top:8px">' + h(x.tt_chu || '') + ' · còn ' + dqTien(x.con || 0) + '</div>';
   var tien;
   if (x.tt === 'quay_da_thu') {
     tien = '<div style="font-size:14px;margin-top:8px;line-height:1.5">Quầy ' + h(x.quay) + ' đã thu <b>' + dqTien(x.so) + '</b> · ' + h(x.pt) +
@@ -383,9 +387,9 @@ function tdwVe() {
       '. Kiểm mạng rồi bấm Tải lại; vẫn không được thì báo quản lý.</div>';
   } else {
     html = '<div class="card" style="padding:12px 14px;font-size:13.5px;color:#4a5061;line-height:1.5">' +
-      'Khách đặt bánh trên web hoặc đặt với Sales (Zalo, Instagram, Facebook) mà trả tại quầy: bấm Thu ở đúng đơn. Tiền vào ca của quầy, đơn và hoá đơn vẫn của Sales.</div>' +
+      (TDW && TDW.chi_doc ? 'Chỉ xem đơn có chứng từ trong công ty đang xem. Việc thu tiền dành cho Bán hàng và Kế toán.' : 'Khách đặt bánh trên web hoặc đặt với Sales (Zalo, Instagram, Facebook) mà trả tại quầy: bấm Thu ở đúng đơn. Tiền vào ca của quầy, đơn và hoá đơn vẫn của Sales.') + '</div>' +
       (TDW && TDW.pc_loi ? '<div class="card" data-tdwpcloi="1" style="padding:10px 14px;font-size:14px;color:#93370d;background:#fef0c7">' + h(TDW.pc_loi) + '</div>' : '') +
-      (TDW && !TDW.ca_mo ? '<div class="card" style="padding:10px 14px;font-size:14px;color:#93370d;background:#fef0c7">Quầy chưa mở ca. Mở ca ở màn Tính tiền rồi mới thu.</div>' : '') +
+      (TDW && !TDW.chi_doc && !TDW.ca_mo ? '<div class="card" style="padding:10px 14px;font-size:14px;color:#93370d;background:#fef0c7">Quầy chưa mở ca. Mở ca ở màn Tính tiền rồi mới thu.</div>' : '') +
       '<div class="card" style="padding:12px 14px"><div style="font-size:13px;color:#4a5061">' +
       h((TDW_KHOANG_DS.filter(function (k) { return k[0] === TDW_KHOANG; })[0] || ['', ''])[1]) + '</div>' +
       '<div style="font-size:20px;font-weight:800;margin:2px 0 8px">Còn phải thu ' + dqTien(dem.con) + '</div>' +

@@ -12,6 +12,18 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1220
+- Quyền theo bộ phận: soạn đề xuất và xem trước
+Mới: Bảng quyền quản thêm 14 mục Nhân sự, 18 mục Cài đặt. Người được thêm chỉ xem, lương và thông tin riêng được ẩn. Quyền đổi từ lần Giám đốc bấm Áp dụng kế tiếp. | Quyền theo bộ phận: soạn đề xuất và xem trước
+
+## v1219
+- Quyền theo bộ phận: soạn đề xuất và xem trước
+Mới: Bảng quyền quản thêm 19 mục Kho, Sản xuất, Mua hàng. Người được thêm chỉ xem, giá vốn và số điện thoại khách được ẩn. Quyền đổi từ lần Giám đốc bấm Áp dụng kế tiếp. | Quyền theo bộ phận: soạn đề xuất và xem trước
+
+## v1218
+- Quyền theo bộ phận: soạn đề xuất và xem trước
+Mới: Bảng quyền quản thêm 25 mục Bán hàng, Giao hàng. Người được thêm chỉ xem, liên hệ khách và hợp đồng đã ký được ẩn. Quyền đổi từ lần Giám đốc bấm Áp dụng kế tiếp. | Quyền theo bộ phận: soạn đề xuất và xem trước
+
 ## v1212
 - Nối tin Facebook, Instagram của Sonneto vào Madeleine
 - Madeleine: trả lời khách Sonneto
