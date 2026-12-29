@@ -144,6 +144,7 @@ JS_PHONG = r"""() => {
   for (const e of document.querySelectorAll('body *')) {
     if (e.closest('svg, noscript, script, style') || !e.getClientRects().length) continue;
     const s = getComputedStyle(e), o = e.matches('input:not([type=checkbox]):not([type=radio]), textarea, select');
+    if (e.matches('.rail .day b')) continue; // số ngày: cùng phông số với màn Đặt bánh trước
     if (!o && ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
     const p = s.fontFamily.split(',')[0].replace(/["']/g, '').trim();
     if (p === 'Qualy Text' || p === 'Vagabond Sans' || (!o && s.textTransform === 'uppercase')) continue;

@@ -44,7 +44,9 @@ body.has-bar footer.ctr{padding-bottom:calc(100px + env(safe-area-inset-bottom))
 .ctr-moi{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;padding:40px 0 34px;border-bottom:1px solid var(--line-2);background:radial-gradient(60% 120% at 80% 0%,rgba(79,219,242,.12),transparent 70%)}
 html body .ctr-moi-h{font-family:'Vagabond Sans',var(--sans);font-weight:400;font-size:clamp(34px,5vw,56px);line-height:1.14;letter-spacing:.01em;text-transform:uppercase;color:var(--cyan);margin:0}
 .ctr-moi-h em{display:block;font-family:var(--serif);font-style:normal;text-transform:none;letter-spacing:0;color:var(--paper);opacity:.9;font-size:clamp(16px,1.6vw,19px);line-height:1.4;margin-top:6px}
-.ctr-moi-nut{display:flex;gap:10px;flex:none}
+.ctr-moi-nut{display:flex;gap:10px;flex:0 1 auto;min-width:0}
+/* v1188: nhãn Marketing sửa dài thì xuống dòng trong nút, không đẩy nút ra ngoài màn. */
+html body .ctr-moi-nut .ctr-nut.ctr-nut{white-space:normal;min-width:0;text-align:center}
 .ctr-nut{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 26px;font-family:var(--sans);font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;white-space:nowrap;text-decoration:none;transition:background .2s}
 .ctr-nut-chinh{background:var(--cyan);color:var(--ink-on-cyan,#1A1A1A)}
 .ctr-nut-chinh:hover{background:var(--cyan-bright)}

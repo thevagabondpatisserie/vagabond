@@ -183,7 +183,7 @@ function veDat() {
     /* v1188 (anh Việt 29/12/2026): đúng hàng ngày cuộn ngang của màn Đặt bánh trước. */
     h(RailCuon, {idRail: 'siNgay'}, () => ngay.map(n => h('button', {type: 'button', key: n.iso, class: ['day', {on: SI.ngay === n.iso}], 'aria-pressed': String(SI.ngay === n.iso),
       'data-si-ngay': n.iso, onClick: () => chonNgay(n.iso)}, [h('span', null, n.ten), h('b', null, n.ngay)]))),
-    oKhung(t('bsi_ngay_khac', 'Ngày khác'), h('input', {type: 'date', min: toi.ngay_som, value: SI.ngay, name: 'si_ngay',
+    oKhung(t('bsi_ngay_khac', 'Ngày khác'), h('input', {type: 'date', min: toi.ngay_som, value: ngay.some(n => n.iso === SI.ngay) ? '' : SI.ngay, name: 'si_ngay',
       onInput: e => chonNgay(e.target.value)})),
     h('p', {class: 'si-note'}, t('bsi_ngay_note', 'Giao sớm nhất sau {so} ngày kể từ ngày đặt.', {so: toi.so_ngay})),
     h('p', {class: 'si-note', 'data-si-ngay-note': '1'}, t('bsi770_ngay_note', 'Sales xem lịch Bếp rồi xác nhận ngày giao. Quý khách theo dõi trong Tài khoản.')),

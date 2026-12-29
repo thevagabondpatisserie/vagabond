@@ -9,6 +9,9 @@
 .sky svg{width:100%;height:100%}
 .glow{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(56% 46% at 70% 26%,rgba(79,219,242,.11),transparent 66%)}
 .si{min-height:100vh;display:flex;flex-direction:column;position:relative;z-index:2;--nut-chu:15px}
+.si footer.ctr{--nut-chu:16px}
+/* Máy tính: hàng ngày nằm gọn trong cột ô nhập, không thò ra lề phải. */
+@media(min-width:900px){.si .rail{margin:0 -4px;padding-left:4px;padding-right:4px}}
 /* Chọn bằng bàn phím: vòng Robin như trang đặt bánh (thao-tac.css). */
 .si :is(button,a):focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
 .si-hd{gap:12px}

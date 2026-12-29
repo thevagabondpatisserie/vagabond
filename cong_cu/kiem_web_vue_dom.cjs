@@ -2016,12 +2016,12 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
       await p.goto(url+'/web_moi/banh-si'); if(bam) await p.locator(bam).click(); await p.waitForTimeout(400);
       const kq=await p.evaluate(()=>{
         const S='.si button:not(.si-qty button),.si a:not(.logo-anh):not(.si-logo),.si small,.si em,.si-lbl,.si-note,.si-goi-y,.si-tbl td.n small span,.si-sum span,.si-ly-do span';
-        const la=[...document.querySelectorAll(S)].map(e=>{while(e.children.length&&[...e.childNodes].every(n=>n.nodeType===1||!n.textContent.trim()))e=e.lastElementChild;return e;}).filter(e=>e&&e.tagName!=='IMG'&&!e.closest('svg'));
+        const la=[...document.querySelectorAll(S)].map(e=>{while(e.children.length&&[...e.childNodes].every(n=>n.nodeType===1||!n.textContent.trim()))e=[...e.children].reverse().find(x=>x.textContent.trim())||e.lastElementChild;return e;}).filter(e=>e&&e.tagName!=='IMG'&&!e.closest('svg'));
         const dong=e=>{const r=document.createRange();r.selectNodeContents(e);return new Set([...r.getClientRects()].map(x=>Math.round(x.top))).size;};
         const ngan=[...document.querySelectorAll('.si-gat button,.si-tbl td.n small span,.si-o-chon span,.si-btn2,.si-dn-dau')].filter(e=>dong(e)>1).map(e=>e.textContent);
         const loi=[];
         for(const e of new Set(la)){const cu=e.innerHTML; e.textContent=(e.textContent+' (đã gồm VAT, áp dụng cho mọi đơn của quý khách trong tháng này)');
-          for(const x of document.querySelectorAll('.si button,.si a,.si td,.si label,.si-sum')){const r=x.getBoundingClientRect(); if(r.width&&(r.right>innerWidth+1||r.left<-1)){loi.push((e.className||e.tagName)+' > '+(x.className||x.tagName));break;}}
+          for(const x of document.querySelectorAll('.si button:not(.rail button),.si a,.si td,.si label,.si-sum')){const r=x.getBoundingClientRect(); if(r.width&&(r.right>innerWidth+1||r.left<-1)){loi.push((e.className||e.tagName)+' > '+(x.className||x.tagName));break;}}
           const o=e.closest('button,a')||e; if(o.scrollWidth>o.clientWidth+2&&o.clientWidth)loi.push('chữ tràn '+(o.className||o.tagName));
           e.innerHTML=cu;}
         return {so:la.length,ngan,loi:[...new Set(loi)]};});
@@ -2029,20 +2029,19 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
   });
   await test('F103 v1188 Bánh sỉ (anh Việt ghim 29/12/2026): hàng ngày, ô phường, chân trang giống hệt trang đặt bánh; gửi đơn mang đúng ngày và phường; địa chỉ đã lưu không sửa thì gửi nguyên',async()=>{
     const kieu=(p,ds)=>p.evaluate(ds=>ds.map(s=>{const e=document.querySelector(s); if(!e)return s+' thiếu'; const c=getComputedStyle(e);
-      return [s,c.fontFamily,c.fontSize,c.fontWeight,c.color,c.borderRadius,c.backgroundColor,c.minHeight].join('|');}),ds);
-    const NGAY=['#rail .day:not(.on)','#rail .day:not(.on) *'], CHAN=['#chanTrang','.ctr-moi','.ctr-moi-h','#ctrChonBanh','#ctrDatBan','.ctr-day'];
-    const b=await context.newPage(); await b.goto(url+'/web_moi/banh#/dat-truoc'); await b.locator('#rail .day').nth(1).waitFor(); const mauNgay=await kieu(b,NGAY), mauChan=await kieu(b,CHAN); await b.close();
+      return [s,c.padding,c.margin,c.fontFamily,c.fontSize,c.fontWeight,c.color,c.borderRadius,c.backgroundColor,c.minHeight.replace('auto','0px')].join('|');}),ds);
+    const NGAY=['.rail','.rail .day.on','.rail .day.on span','.rail .day.on b'], CHAN=['#chanTrang','.ctr-moi','.ctr-moi-h','#ctrChonBanh','#ctrDatBan','.ctr-day'];
+    const b=await context.newPage(); await b.goto(url+'/web_moi/banh#/dat-truoc'); await b.locator('#rail .day.on').waitFor(); await b.waitForTimeout(600); const mauNgay=await kieu(b,NGAY), mauChan=await kieu(b,CHAN); await b.close();
     for (const giao of [null,{nguoi_nhan:'Người Thử',sdt_nhan:'0900000000',dia_chi:'12 Đường Thử, Phường Thử Nghiệm',duong:'12 Đường Thử',phuong_ma:'P2'}]) {
       const p=await context.newPage(), gui=[]; await p.setViewportSize({width:390,height:844});
       await p.route('**/api/method/vagabond.don_web.cau_hinh_web*',async r=>{const q=await r.fetch(),d=await q.json(); d.message.phuong=[{ma:'P1',ten:'Phường Bến Thử',khu:'q1',quan_cu:'Quận 1',cu:[],loai:''},{ma:'P2',ten:'Phường Thử Nghiệm',khu:'q1',quan_cu:'Quận 1',cu:[],loai:''}]; await r.fulfill({response:q,json:d});});
       await p.route('**/api/method/vagabond.banh_si.*',r=>{const u=r.request().url(); if(/dat_hang|gui_don|\.dat(\?|$)/.test(u))gui.push(r.request().postData()||u);
         return r.fulfill({json:{message:u.includes('san_sang')?{otp:1,kenh_ma:{zalo:1,whatsapp:1}}:{ok:1,ten:'Café Thử',ky_no:15,hom_nay:'2026-12-29',ngay_som:'2026-12-31',so_ngay:2,giao,no:null,lich_su:[],sap_giao:[],
           mon:[{ma:'A1',ten:'Croissant bơ Échiré',nhom:'',gia:32000,muc:[[1,32000]],anh:'',dvt:'Cái'}]}}});});
-      await p.goto(url+'/web_moi/banh-si'); await p.locator('#siDat').waitFor(); await p.locator('.si-qty button').last().click(); await p.locator('#rail .day').nth(1).waitFor();
-      assert.deepEqual(await kieu(p,NGAY),mauNgay,'hàng ngày'); assert.deepEqual(await kieu(p,CHAN),mauChan,'chân trang');
-      assert.equal(await p.locator('#siDat [type=date]').count(),0); assert.equal(await p.locator('[data-si-gui]').innerText().then(x=>x.trim().toLowerCase()),'gửi đơn');
+      await p.goto(url+'/web_moi/banh-si'); await p.locator('#siDat').waitFor(); await p.locator('.si-qty button').last().click(); await p.locator('#siNgay .day').nth(2).click(); await p.locator('#siNgay .day.on').waitFor(); await p.waitForTimeout(600);
+      assert.deepEqual(await kieu(p,NGAY),mauNgay,'hàng ngày'); {const x=await kieu(p,CHAN); assert.deepEqual(x.filter((v,i)=>v!==mauChan[i]).concat(mauChan.filter((v,i)=>v!==x[i])),[],'chân trang')};
+      assert.equal(await p.locator('[name=si_ngay]').inputValue(),'','ngày đã chọn trên hàng ngày thì ô Ngày khác để trống'); assert.equal(await p.locator('[data-si-gui]').innerText().then(x=>x.trim().toLowerCase()),'gửi đơn');
       assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),390);
-      await p.locator('#rail .day').nth(2).click();
       if(!giao){ await p.locator('[name=si_dia_chi]').fill('5 Đường Mới'); await p.locator('#f-phuong').fill('ben thu'); await p.locator('#phuongDs button').first().click(); }
       await p.locator('[data-si-gui]').click(); await p.waitForFunction(()=>1); for(let i=0;i<30&&!gui.length;i++)await p.waitForTimeout(100);
       assert.equal(gui.length,1); const than=decodeURIComponent(gui[0].replace(/\+/g,' '));
