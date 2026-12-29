@@ -60,7 +60,8 @@ def _tien_ra(pe, ba, tien):
 
 
 def _o(ten, *o):
-	return tuple(frappe.db.get_value(PE, ten, list(o)))
+	r = frappe.db.get_value(PE, ten, list(o))
+	return tuple(r) if isinstance(r, (list, tuple)) else (r,)  # một ô thì Frappe trả thẳng giá trị
 
 
 def _bam(ten, nut, dau=None):

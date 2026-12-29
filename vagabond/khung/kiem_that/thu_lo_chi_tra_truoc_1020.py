@@ -48,8 +48,16 @@ def _workflow():
 		"send_email_alert": 0, "workflow_state_field": "workflow_state", "states": states,
 		"transitions": [dict(t, allow_self_approval=1) for t in trans]}))
 	ten = lambda dt: dc.TEN_WORKFLOW if dt == PE else None
-	with patch("frappe.model.workflow.get_workflow_name", ten), patch("frappe.model.meta.get_workflow_name", ten):
-		yield
+	# Che đủ BA nơi giữ tên hàm. Thiếu workflow_action (hook on_update của "*") thì tên quy trình của ca bị ghi vào
+	# Redis; ca lùi điểm lưu xong Redis vẫn giữ, mọi phiếu chi sau đó báo "Workflow not found" (bench #1192, 64 ca đỏ).
+	try:
+		with patch("frappe.model.workflow.get_workflow_name", ten), patch("frappe.model.meta.get_workflow_name", ten), \
+			patch("frappe.workflow.doctype.workflow_action.workflow_action.get_workflow_name", ten):
+			yield
+		dung("quy trình của ca không lọt vào bộ nhớ đệm chung", not frappe.cache.hget("workflow", PE))
+	finally:
+		frappe.clear_document_cache("Workflow", dc.TEN_WORKFLOW)
+		frappe.clear_cache(doctype=PE)
 
 
 def _phieu(tk_ba, tien, tong=None, ncc=None):
