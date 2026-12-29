@@ -59,6 +59,7 @@ TEN_VIEC = {
 	"doc_bill_ttnb": "Đọc bill thanh toán nội bộ",
 	"atelier_tim_web": "Atelier tìm nhà cung cấp trên mạng",
 	"atelier_app_ai": "App AI của Vagabond Atelier",
+	"zalo_giam_doc": "Đọc và soạn trả lời Zalo của giám đốc",
 	"khac": "Việc khác",
 }
 # v923 (anh Việt 20/12/2026 "đã bao nhiêu lần sửa rồi mà vẫn nuốt hết tiền"): bỏ miễn trần cho
@@ -67,7 +68,7 @@ TEN_VIEC = {
 UU_TIEN = frozenset()
 # v923: việc TỰ CHẠY theo tin khách hay hồ sơ mới (không ai bấm). Các việc này dừng ở MUC_TU_DONG
 # phần trăm của trần, phần còn lại để dành cho việc người bấm (soạn bài, đọc tem, Điền từ chat...).
-TU_DONG = frozenset(["tra_loi_khach", "goi_y_sales", "ho_so_ung_vien", "tra_loi_danh_gia"])
+TU_DONG = frozenset(["tra_loi_khach", "goi_y_sales", "ho_so_ung_vien", "tra_loi_danh_gia", "zalo_giam_doc"])
 MUC_TU_DONG = 80
 # Báo trước khi tới mức này (phần trăm của trần).
 MUC_BAO = 80

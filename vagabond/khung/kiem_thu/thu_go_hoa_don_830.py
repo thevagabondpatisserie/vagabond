@@ -154,7 +154,7 @@ def _man():
 	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/go_hoa_don_830.js"], cwd=GOC,
 		capture_output=True, text=True, timeout=120)
 	la(r.stdout[-1500:] + r.stderr[-1500:], r.returncode, 0)
-	dung("đủ 23 ca", "23 ca dat, 0 ca hong" in r.stdout)
+	dung("đủ 29 ca", "29 ca dat, 0 ca hong" in r.stdout)
 
 
 

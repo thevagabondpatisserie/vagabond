@@ -1,6 +1,6 @@
 # Đề xuất: Kiểm bánh cuối ngày cho Sales và cửa hàng (29/12/2026)
 
-Trạng thái: bàn cách làm, chưa viết mã, chưa có màn nào đổi. Nhờ người rà góp ý CÁCH LÀM (sáu câu hỏi của bản một đã trả lời xong ở PR #1211).
+Trạng thái: anh Việt chọn làm trọn cả ba đợt ngày 29/12/2026. Đã viết mã trong bản v1200, chưa merge, chưa deploy. Phần dưới giữ nguyên bản đề xuất đã rà ở PR #1211.
 
 ## Yêu cầu gốc
 Sales cần tờ "In danh sách món" để kiểm cuối ngày, như nút In danh sách của Pancake:

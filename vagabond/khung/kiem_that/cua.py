@@ -414,6 +414,8 @@ from vagabond.khung.kiem_that import thu_hoi_truoc_giao_1142  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_doi_nguoi_1150  # noqa: F401,E402
 # v1154 hồ sơ nhà cung cấp chi từ tài khoản kế toán chọn (thấu chi): Có đúng tài khoản đã chọn.
 from vagabond.khung.kiem_that import thu_tk_chi_1154  # noqa: F401,E402
+# v1187 phiếu trả trước trên màn hồ sơ: đính UNC trước duyệt, đổi tài khoản chi, nhận, ký lại, ghi sổ đúng Nợ/Có.
+from vagabond.khung.kiem_that import thu_tra_truoc_mot_man_1187  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_can_phan_cong_1159  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_bao_du_tien_1184  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_goi_y_giao_1162  # noqa: F401,E402
@@ -427,5 +429,7 @@ from vagabond.khung.kiem_that import thu_mon_may_tinh_1184  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_don_moi_1186  # noqa: F401,E402
 # v1186 đơn mua nhận ra hoá đơn nối qua phiếu nhập.
 from vagabond.khung.kiem_that import thu_don_mua_hoa_don_1186  # noqa: F401,E402
+# v1192 Zalo của giám đốc: bảng thật, quyền, mã hoá, đọc tới gửi.
+from vagabond.khung.kiem_that import thu_zalo_gd_1192  # noqa: F401,E402
 # v1200 Kiểm bánh cuối ngày: đếm quầy và tủ Sales, nối Nhận bánh, chốt sang ngày mai.
 from vagabond.khung.kiem_that import thu_kiem_cuoi_ngay_1200  # noqa: F401,E402

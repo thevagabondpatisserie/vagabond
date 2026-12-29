@@ -131,7 +131,18 @@
     },
     "scrDuChi": {
       "api": [
+        "frappe.client.get",
+        "frappe.client.get_list",
+        "frappe.desk.form.utils.add_comment",
+        "frappe.model.workflow.apply_workflow",
         "upload_file",
+        "vagabond.coc_app.can_coc",
+        "vagabond.coc_app.danh_sach",
+        "vagabond.coc_app.go_duoc",
+        "vagabond.coc_app.go_hoa_don_da_noi",
+        "vagabond.coc_app.noi_sao_ke_coc",
+        "vagabond.coc_app.sao_ke_coc",
+        "vagabond.coc_app.tra_truoc_xem",
         "vagabond.doi_chieu_app.bo",
         "vagabond.doi_chieu_app.danh_sach",
         "vagabond.doi_chieu_app.gan",
@@ -146,6 +157,9 @@
         "vagabond.du_chi.luu",
         "vagabond.du_chi.luu_so_ngay_no",
         "vagabond.du_chi.soan_lai",
+        "vagabond.duyet_chi.them_chung_tu",
+        "vagabond.duyet_chi.tinh_hinh",
+        "vagabond.duyet_chi.xac_nhan_da_chuyen",
         "vagabond.ho_so_bo_sung.danh_dau_cho_hoa_don",
         "vagabond.ho_so_bo_sung.danh_sach_hoa_don",
         "vagabond.ho_so_bo_sung.go_noi",
@@ -168,6 +182,7 @@
         "vagabond.ho_so_tt.gui_email_ncc",
         "vagabond.ho_so_tt.kiem_sepay",
         "vagabond.ho_so_tt.noi_dung_chuyen_khoan",
+        "vagabond.ho_so_tt.phieu_tra_truoc_apptt",
         "vagabond.ho_so_tt.sua_tk_nhan",
         "vagabond.ho_so_tt.tim_giao_dich",
         "vagabond.ho_so_tt.xem_to_app",
@@ -186,12 +201,21 @@
         "vagabond.lich_du_chi.luu_muc",
         "vagabond.lich_du_chi.noi_app",
         "vagabond.lich_du_chi.xoa_muc",
+        "vagabond.lo_chi.chi_tiet",
+        "vagabond.lo_chi.da_chia_se",
+        "vagabond.lo_chi.gui_bgd",
+        "vagabond.lo_chi.xem_bgd",
+        "vagabond.phieu_tra_truoc_app.ds_tk_nhan",
+        "vagabond.phieu_tra_truoc_app.duyet",
         "vagabond.ra_app.mot",
         "vagabond.ra_du_chi.dot",
         "vagabond.tam_ung_app.bo_can",
         "vagabond.tam_ung_app.can",
         "vagabond.tam_ung_app.danh_sach",
+        "vagabond.tep_dinh_kem.go_ra",
+        "vagabond.tep_dinh_kem.nap_tam",
         "vagabond.tra_tien_app.dinh_unc",
+        "vagabond.tra_tien_app.ds_unc",
         "vagabond.tra_tien_app.go_unc"
       ],
       "chua_ro": [
@@ -206,6 +230,18 @@
         [
           "scrKhopSepay",
           "api(o.api_doc || 'vagabond.doi_soat_sepay.ung_vien', Object.assign(o.api_doc ? {} : {loai:o.loai, ma_phieu:o.ma}, loc, o.tham_so_doc || {}))"
+        ],
+        [
+          "lcGoi",
+          "api('vagabond.lo_chi.' + phuong, ts)"
+        ],
+        [
+          "lcUpTho",
+          "fetch('/api/method/upload_file', {\n      method: 'POST', credentials: 'same-origin', cache: 'no-store',\n      headers: { 'X-Frappe-CSRF-Token': csrfTok() }, body: fd\n    })"
+        ],
+        [
+          "lcChiaSe",
+          "fetch(ds[i].url, { credentials: 'same-origin' })"
         ]
       ],
       "da_ra": true
@@ -995,8 +1031,6 @@
         "vagabond.doi_chieu_app.gan",
         "vagabond.doi_chieu_app.nho_mau",
         "vagabond.doi_soat_sepay.ung_vien",
-        "vagabond.duyet_chi.chuoi_duyet",
-        "vagabond.duyet_chi.dinh_unc_sau",
         "vagabond.duyet_chi.them_chung_tu",
         "vagabond.duyet_chi.tinh_hinh",
         "vagabond.duyet_chi.xac_nhan_da_chuyen",
@@ -1071,6 +1105,8 @@
         "vagabond.ngan_hang.tim",
         "vagabond.nha_cung_cap.danh_muc",
         "vagabond.nha_cung_cap.tao",
+        "vagabond.phieu_tra_truoc_app.ds_tk_nhan",
+        "vagabond.phieu_tra_truoc_app.duyet",
         "vagabond.ra_app.ds",
         "vagabond.ra_app.duyet",
         "vagabond.ra_app.mot",
@@ -3778,14 +3814,6 @@
       "loai": "ghi",
       "ly_do": "Thao tác lập, sửa, duyệt, đối soát, gửi, tải vào hoặc gỡ dữ liệu; giữ nguyên cửa thao tác cũ. Không cấp từ quyền đọc ô, không tự gọi khi mở màn chỉ đọc."
     },
-    "vagabond.duyet_chi.chuoi_duyet": {
-      "loai": "dung_chung",
-      "ly_do": "Giữ cửa vai/quyền chứng từ cũ cho màn khác hoặc ô chọn trong thao tác. Nhánh chỉ thêm ô không gọi cửa này; chi tiết của ô dùng API hậu tố riêng, nút thao tác lấy từ vai cũ."
-    },
-    "vagabond.duyet_chi.dinh_unc_sau": {
-      "loai": "ghi",
-      "ly_do": "Thao tác lập, sửa, duyệt, đối soát, gửi, tải vào hoặc gỡ dữ liệu; giữ nguyên cửa thao tác cũ. Không cấp từ quyền đọc ô, không tự gọi khi mở màn chỉ đọc."
-    },
     "vagabond.duyet_chi.them_chung_tu": {
       "loai": "ghi",
       "ly_do": "Thao tác lập, sửa, duyệt, đối soát, gửi, tải vào hoặc gỡ dữ liệu; giữ nguyên cửa thao tác cũ. Không cấp từ quyền đọc ô, không tự gọi khi mở màn chỉ đọc."
@@ -4099,6 +4127,14 @@
     "vagabond.sua_don_mua.xem": {
       "loai": "dung_chung",
       "ly_do": "Dữ liệu cho tờ sửa dòng đơn mua, đòi vai Thu mua ngay trong hàm. Người chỉ thêm ô không có nút Sửa nên không gọi."
+    },
+    "vagabond.phieu_tra_truoc_app.ds_tk_nhan": {
+      "loai": "dung_chung",
+      "ly_do": "Ô chọn tài khoản nhận trong thao tác của người lập phiếu, Thu mua, Kế toán; kiểm vai ngay trong hàm. Người chỉ thêm ô không có nút chọn nên không gọi."
+    },
+    "vagabond.phieu_tra_truoc_app.duyet": {
+      "loai": "ghi",
+      "ly_do": "Nút của đường duyệt phiếu chi, Frappe kiểm vai theo bước. Không cấp từ quyền đọc ô, không tự gọi khi mở màn chỉ đọc."
     }
   },
   "doc_chung_khong_nam_trong_man": {

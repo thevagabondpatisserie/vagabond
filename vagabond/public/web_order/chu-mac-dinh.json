@@ -4734,12 +4734,12 @@
   "bsi_ly_do_3": {
     "ten": "Bánh sỉ: Quảng cáo kéo khách cùng The Vagabond trên mọi nền tảng",
     "nhom": "banh_si",
-    "mac_dinh": "Quảng cáo kéo khách cùng The Vagabond trên mọi nền tảng"
+    "mac_dinh": "Quảng cáo kéo khách cùng The Vagabond trên mọi nền tảng"
   },
-  "bsi_ly_do_4": {
-    "ten": "Bánh sỉ: Thời gian giao bánh linh hoạt",
+  "bsi1188_ly_do_4": {
+    "ten": "Bánh sỉ: lý do 4, xuất hoá đơn và giấy phép",
     "nhom": "banh_si",
-    "mac_dinh": "Thời gian giao bánh linh hoạt"
+    "mac_dinh": "Xuất hoá đơn đúng mặt hàng, đầy đủ giấy phép khi được yêu cầu thanh tra"
   },
   "bsi_khach_si": {
     "ten": "Bánh sỉ: Khách sỉ",
@@ -4776,10 +4776,10 @@
     "nhom": "banh_si",
     "mac_dinh": "Sales xem lịch Bếp rồi xác nhận ngày giao. Quý khách theo dõi trong Tài khoản."
   },
-  "bsi770_dat_don": {
-    "ten": "Bánh sỉ: nút gửi đơn kèm ngày muốn nhận",
+  "bsi1188_gui_don": {
+    "ten": "Bánh sỉ: nút gửi đơn",
     "nhom": "banh_si",
-    "mac_dinh": "Gửi đơn, muốn nhận {ngay}"
+    "mac_dinh": "Gửi đơn"
   },
   "bsi770_muon_ngay": {
     "ten": "Bánh sỉ: dòng Muốn nhận trên màn đã gửi đơn",
@@ -5060,11 +5060,6 @@
     "ten": "Bánh sỉ: Đang tải...",
     "nhom": "banh_si",
     "mac_dinh": "Đang tải..."
-  },
-  "bsi_ve_banh": {
-    "ten": "Bánh sỉ: Về trang đặt bánh",
-    "nhom": "banh_si",
-    "mac_dinh": "Về trang đặt bánh"
   },
   "bsi_title": {
     "ten": "Bánh sỉ: tên thẻ trình duyệt của trang",
@@ -10754,15 +10749,10 @@
     "nhom": "dat_banh",
     "mac_dinh": "Số bánh cập nhật theo từng hoá đơn tại quầy. Muốn giữ bánh, quý khách đặt ngay trên trang này."
   },
-  "bsi1102_dia_chi": {
-    "ten": "Bánh sỉ: Địa chỉ giao",
+  "bsi1188_dia_chi_vd": {
+    "ten": "Bánh sỉ: Số nhà, tên đường",
     "nhom": "banh_si",
-    "mac_dinh": "Địa chỉ giao"
-  },
-  "bsi1102_dia_chi_vd": {
-    "ten": "Bánh sỉ: Số nhà, tên đường, phường",
-    "nhom": "banh_si",
-    "mac_dinh": "Số nhà, tên đường, phường"
+    "mac_dinh": "Số nhà, tên đường"
   },
   "bsi1102_loi_dc": {
     "ten": "Bánh sỉ: Quý khách vui lòng điền địa chỉ giao: số nhà, tên đường, phường.",
