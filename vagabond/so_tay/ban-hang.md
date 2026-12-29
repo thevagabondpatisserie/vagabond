@@ -2361,7 +2361,7 @@ Từ khoá: hoá đơn có quà tặng, dòng 0 đồng, chi phí biếu tặng,
 - Món quà nằm trên hoá đơn bán với giá 0 đ, giữ nguyên dòng này khi ghi sổ.
 - Ghi sổ thì kho trừ món quà, giá mua vào [[Tài khoản chi phí biếu tặng]] trong Cài đặt. Món bán vẫn vào 632.
 - Chưa khai tài khoản này thì giá món quà vào 632.
-- Đơn cũ bên Pancake đang giữ lượt: món quà tự có khi lập hoá đơn.
+- Đơn cũ bên Pancake đang giữ lượt: món quà tự có trên vận đơn và hoá đơn. Sales đã tự thêm quà vào đơn thì chỉ thêm phần còn thiếu.
 
 ## Bánh mùa Giáng sinh trên web: sốt chấm và lịch nhận
 Từ khoá: sốt chấm, sốt panettone, sốt trứng muối, pastry cream, 2 hũ, lịch nhận panettone, thứ 2 4 6, đặt trước 3 ngày, bûche đặt trước 2 ngày, cài đặt mùa vụ

@@ -432,6 +432,10 @@ def _mon_tu_pancake(o):
 			"tang": 1 if it.get("is_bonus_product") else 0,
 			"ghi_chu": (it.get("note_product") or "").strip(),
 		})
+	if ra:
+		from vagabond import qua_tang_don
+
+		ra += qua_tang_don.mon_van_don(o)
 	return ra
 
 

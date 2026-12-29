@@ -94,3 +94,23 @@ def _():
 				ra.append((ghi, q.dong_hoa_don(o)[0]["qty"]))
 	# Đơn chưa giao, có trần: lượt vừa cấp thêm nằm ở sổ thật, bản giả sổ vẫn là 1 nên hoá đơn đọc 1.
 	la("số ghi, số trên hoá đơn", ra, [([4], 1), ([], 1), ([4], 4), ([], 1)])
+
+
+@ca("v1210 đơn Pancake mà Sales đã tự gõ khăn tặng: hoá đơn, vận đơn không thêm lần hai, thiếu bao nhiêu thêm bấy nhiêu; khăn khách mua thêm vẫn là khăn mua")
+def _():
+	from vagabond import van_don as V
+
+	don = lambda khan, giam=0, **k: {"id": "D1", "status": 1, "total_discount": giam, "items": [  # noqa: E731
+		{"quantity": 4, "variation_info": {"display_id": "HOP", "retail_price": 100000}}] + [dict({"quantity": n, "variation_info": {"display_id": "KHAN", "retail_price": g}}, **k) for n, g in khan]}
+	ra, vd = [], []
+	with _giu(L1=4), patch.object(q, "_dang_giu", lambda *a: {"KM1": "L1"}), patch.object(K, "_doc_ctkm", lambda m: _km()), \
+			patch.object(q, "_san_pham", lambda ds: {m: {"gia": 60000, "ten": "Khăn thử"} for m in ds}):
+		for o in (don([]), don([(4, 60000)], 240000), don([(4, 0)]), don([(1, 60000)], 60000), don([(2, 60000)]), don([(6, 60000)], 240000),
+				don([(4, 60000)], discount_each_product=100, is_discount_percent=True), don([(4, 60000)], is_bonus_product=True), don([(1, 0), (2, 60000)], 60000), don([(1, 60000), (2, 60000)], 60000)):
+			ra.append(sum(r["qty"] for r in q.dong_hoa_don(o)))
+			vd.append(sum(m["so_luong"] for m in V._mon_tu_pancake(o) if m["ma_hang"] == "KHAN" and m["tang"] and m["ten"] == "Khăn thử"))
+		la("đơn ERP đã có dòng quà", q.mon_van_don(dict(don([]), id="VGB2612E0001")), [])
+		dong = V._mon_tu_pancake(don([]))[-1]
+	la("chưa gõ, giảm cấp đơn, 0 đ, gõ thiếu, khách mua, vừa tặng vừa mua, giảm dòng, hàng tặng, lẫn, giảm chỉ bù một dòng", ra, [4, 0, 0, 3, 4, 0, 0, 0, 2, 3])
+	la("vận đơn cùng số với hoá đơn", vd, ra)
+	la("dòng trên vận đơn", dong, {"ma_hang": "KHAN", "ten": "Khăn thử", "so_luong": 4.0, "gia": 60000.0, "tang": 1, "ghi_chu": ""})
