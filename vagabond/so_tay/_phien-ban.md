@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1213
+- Thư của giám đốc: tóm tắt mỗi sáng, tìm thư
+Mới: Giám đốc nối hộp thư theo tên miền của tiệm ngay ở màn Hôm nay của giám đốc: mỗi sáng hệ thống đọc thư mới, cả Spam, tóm tắt thư cần xử lý; có ô tìm trong cả hộp thư. | Thư của giám đốc: tóm tắt mỗi sáng, tìm thư
+Mới: Chỉ chủ hộp thư thấy phần này. Hệ thống chỉ đọc, không gửi, không xoá, không lưu thư. | Thư của giám đốc: tóm tắt mỗi sáng, tìm thư
+
 ## v1212
 - Nối tin Facebook, Instagram của Sonneto vào Madeleine
 - Madeleine: trả lời khách Sonneto

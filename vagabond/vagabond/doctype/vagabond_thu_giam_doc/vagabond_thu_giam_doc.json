@@ -1,0 +1,89 @@
+{
+ "actions": [],
+ "creation": "2026-12-30 00:30:00.000000",
+ "description": "Hộp thư riêng của giám đốc. Khai ở màn Hôm nay của giám đốc, không khai ở đây. Không vai nào mở được trên Desk.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "bat",
+  "chu",
+  "dia_chi",
+  "ma",
+  "moc",
+  "xong_luc",
+  "sang_luc",
+  "loi",
+  "kin"
+ ],
+ "fields": [
+  {
+   "fieldname": "bat",
+   "fieldtype": "Check",
+   "label": "Đang bật",
+   "default": "0",
+   "read_only": 1
+  },
+  {
+   "fieldname": "chu",
+   "fieldtype": "Link",
+   "label": "Chủ hộp thư",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dia_chi",
+   "fieldtype": "Data",
+   "label": "Địa chỉ hộp thư",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ma",
+   "fieldtype": "Password",
+   "label": "Mật khẩu đã mã hoá",
+   "read_only": 1
+  },
+  {
+   "fieldname": "moc",
+   "fieldtype": "Datetime",
+   "label": "Tóm tắt thư từ lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "xong_luc",
+   "fieldtype": "Datetime",
+   "label": "Đọc xong lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sang_luc",
+   "fieldtype": "Datetime",
+   "label": "Lượt sáng gần nhất",
+   "read_only": 1
+  },
+  {
+   "fieldname": "loi",
+   "fieldtype": "Data",
+   "label": "Lỗi lượt gần nhất",
+   "read_only": 1
+  },
+  {
+   "fieldname": "kin",
+   "fieldtype": "Long Text",
+   "label": "Bản tóm tắt đã mã hoá",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-30 00:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Thu Giam Doc",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "issingle": 1
+}
