@@ -404,13 +404,15 @@ def _lap_cac_phieu(si, kho, tk632, lay, nguon):
 	Một món lỗi lô (lô tắt, lô không đủ) không được kéo các món khác về
 	"chưa trừ" như v542. Trả về (danh sách phiếu, {(mã, kho): đã lấy}, lỗi).
 	"""
+	from vagabond.lo_hang import lui_diem_luu
+
 	def mot_lan(phan):
 		moc = "vgb_bp_" + frappe.generate_hash(length=10)
 		frappe.db.savepoint(moc)
 		try:
 			return _lap_phieu(si, kho, tk632, phan, nguon), None
 		except Exception as loi:
-			frappe.db.rollback(save_point=moc)
+			lui_diem_luu(moc)
 			frappe.clear_last_message()
 			if not isinstance(loi, frappe.ValidationError):
 				raise
@@ -431,13 +433,18 @@ def _lap_cac_phieu(si, kho, tk632, lay, nguon):
 	return phieu, da_lay, cac_loi
 
 
-def tru_bu(ten_si, nguon="máy", tay=False):
+def tru_bu(ten_si, nguon="máy", tay=False, tran=None, vua_lam=None):
 	"""Trừ phần còn thiếu của một hoá đơn bằng tồn hiện có. Không bao giờ ném.
 
 	tay=True: người bấm nút, được trừ lại cả tờ "Gỡ tay". Lượt tự động bỏ
 	qua tờ đó để không lập lại phiếu kế toán vừa huỷ có chủ ý.
+	tran: {(mã, kho): số tối đa} lượt tự ghi sản xuất dành cho tờ này (v1170), mã không có thì không giới hạn.
+	vua_lam: {(mã, kho)} bánh lượt đó vừa nhập kho hôm nay: nhập sau lần đếm nên trừ cũng phải sau lần đếm.
+
+	v1172: món đã kiểm kê sau lúc bán thì phần bán đó đã nằm trong số đếm, không trừ nữa.
 	"""
 	from vagabond import hach_toan_kho as hk
+	from vagabond.lo_hang import lui_diem_luu
 	if frappe.flags.get("vgb_dang_tru_bu"):
 		return {"ok": 0, "loi": "Đang trừ bù trong cùng lượt."}
 	moc = "vgb_bu_" + frappe.generate_hash(length=10)
@@ -461,10 +468,21 @@ def tru_bu(ten_si, nguon="máy", tay=False):
 			return {"ok": 0, "loi": "Cấu hình kho hoặc tài khoản giá vốn chưa hợp lệ: %s" % loi}
 		da = da_tru_cua(si.name)
 		thieu = con_thieu(can_cua(si, kho), da)
+		from vagabond import moc_dem
+		ban_luc = moc_dem.luc_ban(si)
+		dem = {k: v for k, v in moc_dem.dem_sau(thieu, ban_luc).items() if k not in (vua_lam or ())}
+		cho_dem = {}
+		if dem and vua_lam is None and _cho_luot_dem(ban_luc):
+			# Tối nay máy còn ghi phần bếp làm cho đúng các hoá đơn này: để nguyên, chưa kết luận.
+			cho_dem = {k: thieu[k] for k in dem}
+		thieu = {k: v for k, v in thieu.items() if k not in dem}
 		ton = _ton(thieu, khoa=True)
+		if tran:
+			ton = {k: min(v, flt(tran[k])) if k in tran else v for k, v in ton.items()}
 		lay = ke_hoach(thieu, ton)
 		phieu, da_lay, cac_loi = _lap_cac_phieu(si, kho, tk632, lay, nguon) if lay else ([], {}, [])
 		con = con_thieu(thieu, da_lay)
+		con.update(cho_dem)
 		if phieu or not con:
 			bu = gia_tri_bu(bool(da) or bool(phieu), con)
 		else:
@@ -478,12 +496,18 @@ def tru_bu(ten_si, nguon="máy", tay=False):
 			gia_tri["vgb_ly_do_chua_tru_kho"] = cau[:1000]
 		else:
 			gia_tri["vgb_chua_tru_kho"] = 0
-			gia_tri["vgb_ly_do_chua_tru_kho"] = "Đã trừ bù đủ lúc %s." % str(now_datetime())[:16]
+			gia_tri["vgb_ly_do_chua_tru_kho"] = ("Đã trừ bù đủ lúc %s." % str(now_datetime())[:16]
+				if da or phieu or not dem else "")
+		if dem and not cho_dem:
+			# Giá trị phần này đã nằm ở bút toán chênh lệch của phiếu kiểm kê, không ghi thêm 632.
+			gia_tri["vgb_ly_do_chua_tru_kho"] = ("%s Đã nằm trong kiểm kê, không trừ thêm: %s." % (
+				gia_tri["vgb_ly_do_chua_tru_kho"], ", ".join("%s (đếm %s)" % (m, moc_dem.gio_vn(v))
+				for (m, _k), v in sorted(dem.items())))).strip()[:1000]
 		_ghi_hd(si, gia_tri)
 		return {"ok": 1, "phieu": phieu, "da_tru": {"%s|%s" % k: v for k, v in da_lay.items()},
 			"con_thieu": {"%s|%s" % k: v for k, v in con.items()}, "loi_mon": cac_loi}
 	except Exception as loi:
-		frappe.db.rollback(save_point=moc)
+		lui_diem_luu(moc)
 		frappe.clear_last_message()
 		cau = str(loi) or type(loi).__name__
 		try:
@@ -496,6 +520,14 @@ def tru_bu(ten_si, nguon="máy", tay=False):
 		return {"ok": 0, "loi": cau}
 	finally:
 		frappe.flags.vgb_dang_tru_bu = False
+
+
+def _cho_luot_dem(ban_luc):
+	"""Hoá đơn hôm nay còn chờ lượt máy ghi sản xuất 23:35 (may_ghi_sx) hay không."""
+	from frappe.utils import nowdate
+	from vagabond.may_ghi_sx import moc_hieu_luc
+	moc, ngay = moc_hieu_luc(), str(ban_luc)[:10]
+	return bool(moc and ngay >= str(moc)[:10] and ngay >= nowdate())
 
 
 def _hd_cho(kho=None, tu_dong=True):

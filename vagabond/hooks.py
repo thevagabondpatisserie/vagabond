@@ -448,6 +448,7 @@ doc_events = {
 	"Stock Entry": {
 		"validate": ["vagabond.hang_tang_kho.chan_xuat_tay", "vagabond.he_so_chung_tu.kiem", "vagabond.kho_san_xuat.nhac_nhap_sai_kho"],
 		"before_validate": [
+			"vagabond.nhan_dieu_chuyen.dien_kho_dau_phieu",
 			"vagabond.tai_khoan_chi_phi.kiem",
 			"vagabond.lo_het_han.mo_chot",
 			"vagabond.kho_san_xuat.gan_kho_thanh_pham",
@@ -468,6 +469,8 @@ doc_events = {
 		# Huy phieu dieu chuyen thi van don di kem phai tat theo. Ngay
 		# 04/09/2026 co hai to van don nam "Cho giao" trong khi phieu goc da
 		# huy tu lau, khong ai bat duoc vi van don khong biet gi ve phieu goc.
+		# v1172: phần giao bù cộng ngay trên dòng yêu cầu, để hai người giao cùng lúc không giao hai lần.
+		"on_submit": ["vagabond.phieu_xin.khi_ghi_so_chuyen"],
 		"on_cancel": "vagabond.van_don.dong_van_don_khi_huy_phieu",
 	},
 	# Cùng bảng chi phí với Phiếu kho: bảo vệ cả nhập gia công và phân bổ.
@@ -1276,6 +1279,10 @@ for _dt_tk, _sk_tk, _ham_tk in (
 	("Stock Entry", "validate", "vagabond.goi_y_mua.canh_bao_muc_giu"),
 	("Delivery Note", "on_submit", "vagabond.tin_kho.khi_ghi_so_giao_si"),
 	("Phieu Kiem Ke", "on_update", "vagabond.tin_kho.khi_doi_phieu_kiem_ke"),
+	# v1172: đóng mã lần gửi lên phiếu kho, bấm lại sau khi rớt mạng không lập thêm phiếu.
+	("Stock Entry", "before_insert", "vagabond.chong_gui_hai.dong_dau"),
+	("Purchase Receipt", "before_insert", "vagabond.chong_gui_hai.dong_dau"),
+	("Delivery Note", "before_insert", "vagabond.chong_gui_hai.dong_dau"),
 ):
 	_cu_tk = doc_events.setdefault(_dt_tk, {}).get(_sk_tk, [])
 	doc_events[_dt_tk][_sk_tk] = ([_cu_tk] if isinstance(_cu_tk, str) else list(_cu_tk)) + [_ham_tk]
@@ -1318,6 +1325,9 @@ for _dt_v611, _sk_v611, _ham_v611 in (
 	# v948: Yêu cầu sản xuất tự in ra bill ở bếp.
 	("Material Request", "on_submit", "vagabond.in_bep.khi_gui"),
 	("Material Request", "on_cancel", "vagabond.in_bep.khi_huy"),
+	# v1172: huỷ phiếu xin kho khác thì phần đó quay lại phiếu gốc.
+	("Material Request", "on_cancel", "vagabond.phieu_xin.khi_huy"),
+	("Stock Entry", "on_cancel", "vagabond.phieu_xin.khi_ghi_so_chuyen"),
 	# v1073: bánh chụp hình, bếp làm xong thì soạn phiếu xuất dùng nháp và báo người xin.
 	("Stock Entry", "on_submit", "vagabond.banh_chup_hinh.khi_san_xuat"),
 	("Material Request", "on_update_after_submit", "vagabond.banh_chup_hinh.khi_sua"),

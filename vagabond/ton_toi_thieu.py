@@ -158,15 +158,12 @@ def _cho_giao(cac_ma, hom_nay):
 
 
 def _bep_dang_xin(kho, cac_ma):
-	"""Phiếu xin chuyển kho đã gửi mà Kho tổng chưa giao. ERPNext ghi ordered_qty theo đơn vị kho."""
-	return {r.ma: flt(r.sl) for r in frappe.db.sql("""select mri.item_code as ma,
-			sum(mri.stock_qty - mri.ordered_qty) as sl
-		from `tabMaterial Request Item` mri join `tabMaterial Request` mr on mr.name = mri.parent
-		where mr.docstatus = 1 and mr.material_request_type = 'Material Transfer'
-			and mr.status in ('Pending', 'Partially Ordered') and mr.transaction_date >= %(tu)s
-			and coalesce(nullif(mri.from_warehouse, ''), mr.set_from_warehouse) = %(kho)s
-			and mri.item_code in %(ma)s and mri.stock_qty > mri.ordered_qty
-		group by mri.item_code""", {"kho": kho, "ma": tuple(cac_ma), "tu": add_days(nowdate(), -SO_NGAY_GAN)}, as_dict=True)}
+	"""Phiếu xin chuyển kho đã gửi mà Kho tổng chưa giao, theo đơn vị kho. Dòng xin nhầm đơn vị thì không
+	tính vào số cần mua: màn phiếu xin nhắc người lập sửa."""
+	from vagabond import phieu_xin
+
+	return phieu_xin.tong_theo_mon(phieu_xin.bo_dong_nghi_nham(
+		phieu_xin.dong_con(kho_xuat=kho, cac_ma=cac_ma, tu_ngay=add_days(nowdate(), -SO_NGAY_GAN))))
 
 
 def _don_nhap(kho, cac_ma):

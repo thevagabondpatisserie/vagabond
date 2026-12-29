@@ -43,6 +43,7 @@ import frappe
 from frappe.utils import cint, flt
 
 from vagabond import bo_phan, chung_tu, xuat_kho
+from vagabond.chong_gui_hai import mot_lan
 
 # Muc dich xuat dung noi bo. Moi muc: (ma, ten hien tren app, uu tien tai
 # khoan).
@@ -357,6 +358,7 @@ def dung_nhap(kho, m, bo_phan_chiu, ghi_chu, sach, ct, ten_md=None, tk=None, the
 
 
 @frappe.whitelist()
+@mot_lan("Stock Entry")
 def luu(kho=None, muc_dich=None, bo_phan_chiu=None, ghi_chu=None, dong=None, anh=None, cach_phan_bo=None, so_ky=None):
 	"""Tao phieu xuat dung noi bo o dang BAN NHAP, cho quan ly kho ghi so."""
 	xuat_kho._duoc_xuat()

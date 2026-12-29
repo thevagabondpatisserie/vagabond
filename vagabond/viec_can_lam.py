@@ -326,47 +326,9 @@ def _bo_phan(nguoi=None):
 
 
 def _viec_chuyen_kho(vai, kho):
-	ra = []
-	loc = {
-		"material_request_type": "Material Transfer",
-		"docstatus": 1,
-		"status": ["in", ["Pending", "Partially Ordered"]],
-	}
-	# Kho mình giữ thì phải SOẠN hàng. Không giữ kho nào thì không có việc
-	# soạn, chứ không phải thấy hết mọi kho.
-	if kho:
-		l2 = dict(loc)
-		l2["set_from_warehouse"] = ["in", kho]
-		for x in frappe.get_all(
-			"Material Request", filters=l2,
-			fields=["name", "set_from_warehouse", "set_warehouse", "schedule_date"],
-			order_by="schedule_date asc", limit_page_length=60,
-		):
-			ra.append({
-				"loai": "chuyen_kho", "ma": x["name"],
-				"nhom": "Kho bạn giữ phải soạn hàng",
-				"phu": "%s → %s" % (x.get("set_from_warehouse") or "", x.get("set_warehouse") or ""),
-				"ngay": str(x.get("schedule_date") or ""),
-				"tt": "tre_hen" if _tre(x.get("schedule_date")) else "cho_soan",
-			})
-		l3 = dict(loc)
-		l3["set_warehouse"] = ["in", kho]
-		da = {r["ma"] for r in ra}
-		for x in frappe.get_all(
-			"Material Request", filters=l3,
-			fields=["name", "set_from_warehouse", "set_warehouse", "schedule_date", "per_ordered"],
-			order_by="schedule_date asc", limit_page_length=60,
-		):
-			if x["name"] in da or not (x.get("per_ordered") or 0) > 0:
-				continue
-			ra.append({
-				"loai": "chuyen_kho", "ma": x["name"],
-				"nhom": "Hàng đã chuyển, chờ bạn xác nhận nhận",
-				"phu": "%s → %s" % (x.get("set_from_warehouse") or "", x.get("set_warehouse") or ""),
-				"ngay": str(x.get("schedule_date") or ""),
-				"tt": "cho_nhan",
-			})
-	return ra
+	from vagabond import phieu_xin
+
+	return phieu_xin.viec(kho, frappe.session.user)
 
 
 def _viec_san_xuat(vai, bo_phan):
@@ -434,12 +396,18 @@ def _viec_sai_kho(vai, bo_phan, kho=None):
 
 
 def _viec_nhap_kho(vai, kho):
+	from vagabond import nhan_du
+
 	ra = []
-	for x in frappe.get_all(
-		"Purchase Receipt", filters={"docstatus": 0},
+	ds = frappe.get_all(
+		"Purchase Receipt", filters=dict({"docstatus": 0}, **({"vgb_huy": ["!=", 1]} if nhan_du.co_o("Purchase Receipt", "vgb_huy") else {})),
 		fields=["name", "supplier_name", "posting_date", "set_warehouse"],
-		order_by="posting_date asc", limit_page_length=60,
-	):
+		order_by="posting_date asc", limit_page_length=0,
+	)
+	het = nhan_du.phieu_het_don([x["name"] for x in ds])
+	for x in ds:
+		if x["name"] in het:
+			continue
 		# Lọc theo kho mình giữ. Bản cũ KHÔNG có dòng này, nên ai mở màn
 		# cũng thấy toàn bộ phiếu nhập nháp của cả tiệm - đúng chỗ anh Việt
 		# kêu. Người giữ kho thì thấy kho mình; thu mua và giám đốc thấy hết.
@@ -456,15 +424,15 @@ def _viec_nhap_kho(vai, kho):
 
 def _viec_xuat_kho(vai, kho, nguoi):
 	ra = []
+	# v1171: lọc phiếu của mình NGAY trong câu đọc, bỏ phiếu đã huỷ. Trước đây cắt 60 phiếu mới nhất
+	# của cả tiệm rồi mới lọc, nên phiếu chờ lâu rơi khỏi việc của mọi người.
 	for x in frappe.get_all(
 		"Stock Entry",
-		filters={"docstatus": 0, "purpose": ["in", ["Material Transfer", "Material Issue"]]},
+		filters={"docstatus": 0, "vgb_huy": 0, "purpose": ["in", ["Material Transfer", "Material Issue"]]},
+		or_filters=[["owner", "=", nguoi]] + ([["from_warehouse", "in", list(kho)]] if kho else []),
 		fields=["name", "from_warehouse", "to_warehouse", "posting_date", "owner"],
-		order_by="creation desc", limit_page_length=60,
+		order_by="creation asc", limit_page_length=0,
 	):
-		cua_toi = x.get("owner") == nguoi or (kho and x.get("from_warehouse") in kho)
-		if not cua_toi:
-			continue
 		ra.append({
 			"loai": "xuat_kho", "ma": x["name"], "nhom": "Phiếu xuất nháp chờ ghi sổ",
 			"phu": "%s → %s" % (x.get("from_warehouse") or "", x.get("to_warehouse") or ""),

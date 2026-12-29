@@ -12,6 +12,36 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1176
+- Tạo yêu cầu điều chuyển nội bộ (xin kho khác xuất hàng)
+- Nhận hàng điều chuyển không được vì kho xuất chưa đủ hàng
+- Xác nhận hàng chuyển về kho tôi
+- Xuất điều chuyển hàng sang kho khác
+- Tạo phiếu nhập kho khi nhà cung cấp giao hàng
+- Xuất huỷ hàng hỏng, hết hạn
+- Xuất trả hàng cho nhà cung cấp
+Mới: Phiếu yêu cầu điều chuyển cho thấy từng món đã giao bao nhiêu, còn thiếu bao nhiêu, kho nào đang có. Bỏ nút Đã nhận hàng. | Tạo yêu cầu điều chuyển nội bộ (xin kho khác xuất hàng)
+Mới: Phần còn thiếu thì xin từ kho đang có hàng bằng một nút, hoặc thu lại khi không cần nữa. | Nhận hàng điều chuyển không được vì kho xuất chưa đủ hàng
+Mới: Bấm lưu hai lần hay mạng chập chờn thì vẫn chỉ ra một phiếu kho. | Xuất điều chuyển hàng sang kho khác
+Mới: Hàng đã kiểm kê thì phiếu huỷ, phiếu nhập ghi sổ sau không trừ hay cộng lần nữa, máy hỏi trước khi ghi. | Tạo phiếu nhập kho khi nhà cung cấp giao hàng
+Việc Kho: Phiếu xin giao một phần vẫn nằm trong Việc cần làm tới khi giao đủ. Hết hàng thì mở phiếu, bấm Không giao phần còn thiếu và ghi lý do. | Xuất điều chuyển hàng sang kho khác
+Việc Bếp: Xin hàng theo cái, gram. Hàng tới không phải bấm Đã nhận hàng trên phiếu xin nữa. | Tạo yêu cầu điều chuyển nội bộ (xin kho khác xuất hàng)
+Việc Sales / Quầy: Kho D1, Kho NVHTN đếm ở Hàng chuyển về kho tôi như cũ. Khai thiếu thì phần thiếu tự chờ giao tiếp. | Xác nhận hàng chuyển về kho tôi
+
+## v1175
+- Xác nhận hàng chuyển về kho tôi
+- Xuất huỷ hàng hỏng, hết hạn
+Mới: Kho giao nhiều hơn số xin thì màn đếm hiện một dòng với tổng số giao. Bấm nhận đủ là Đã nhận đủ, máy không còn lập phiếu trả nhầm. | Xác nhận hàng chuyển về kho tôi
+Mới: Phiếu ghi theo ký mà kho tính gram thì phần nhận thiếu được trả đúng số gram, tin báo có ghi đơn vị. | Xác nhận hàng chuyển về kho tôi
+Việc Sales / Quầy: Kho D1 và Kho NVHTN đếm theo món rồi bấm Xác nhận đã nhận như cũ. Một món chỉ còn một dòng để đếm. | Xác nhận hàng chuyển về kho tôi
+Mới: Màn Xuất huỷ hiện đủ mọi phiếu đang chờ ghi sổ, kể cả phiếu lập từ lâu, không còn lẫn phiếu máy trừ kho cho hoá đơn bán. | Xuất huỷ hàng hỏng, hết hạn
+
+## v1174
+- Máy tự ghi sản xuất bánh mỗi đêm
+Mới: Lượt ghi đêm tự chuyển nguyên liệu bếp còn thiếu từ Kho tổng, Lab hoặc bếp kia trước khi ghi. Hàng Kho tổng đi nguyên chai, nguyên bao. | Máy tự ghi sản xuất bánh mỗi đêm
+Mới: Bếp đếm kho giữa ngày rồi đêm máy ghi sản xuất thì số đếm giữ nguyên, nguyên liệu không bị trừ thêm lần nữa. | Máy tự ghi sản xuất bánh mỗi đêm
+Việc Kho: Thấy phiếu điều chuyển có dấu "Máy tự ghi mỗi đêm" mà hàng chưa rời kho thì soạn đưa bếp đúng phiếu đó, không lập phiếu mới. | Máy tự ghi sản xuất bánh mỗi đêm
+
 ## v1173
 - Không đổi thao tác: chỉ sửa giao diện web đặt bánh của khách. Hộp Chọn cỡ bánh, nút, ô nhập và dấu đóng về một kiểu bo tròn; bỏ câu khuyên "ăn thay bữa"; khung giờ chỉ sáng khi khách đã chọn.
 

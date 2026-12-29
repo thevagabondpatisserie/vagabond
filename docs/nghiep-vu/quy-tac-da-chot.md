@@ -484,6 +484,12 @@
 - Chỉ bánh thành phẩm có công thức mặc định đã duyệt. Bánh còn ở kho khác thì thiếu phiếu chuyển, không làm thêm. Không ghi lùi ngày, không ghi âm kho.
 - Ghi theo công thức không đo được hao hụt, chỉ kiểm kê mới đo. Phiếu máy ghi không được tính là số bếp cân.
 - Một nguồn: `may_ghi_sx.py`. Ca chốt `thu_may_ghi_sx_1134` (khung và bench).
+- Kho bếp thiếu nguyên liệu thì lượt đêm tự chuyển về trước khi ghi (v1170). Nguyên văn anh Việt 28/12/2026 23:13: "Khi chuyển từ kho tổng thì có những cái như kiểu là rượu là một chai 750ml thì phải chuyển cả chai, đừng làm cho kho tổng bị lẻ."
+- LUẬT Kho tổng 307: hàng rời kho đi nguyên chai, bao, hộp theo quy cách khai trên món (`tu_chuyen_nvl.quy_cach`). Sổ đang có phần lẻ đủ dùng thì chuyển hết phần lẻ đó. Kg, Lít không phải quy cách. Món chưa khai quy cách thì máy không tự chuyển. Lab và bếp kia chuyển đúng số thiếu.
+- Đang có phiếu xin chờ giao mã nào thì máy chỉ chuyển đúng mã đó, không thay bằng mã hãng khác: phần đối trừ phiếu xin chỉ nhận đúng mã, chuyển mã khác là Kho tổng giao hai lần.
+- Bếp đếm kho trước hay sau khi làm bánh (`may_ghi_sx._lam_mot_banh`): bán trước lần đếm thì bánh chắc chắn làm trước; bán sau lần đếm thì xem số đếm hụt so với sổ có khớp nguyên liệu bánh dùng không (`truoc_dem`), xét tới lần đếm của ngày liền trước. Làm trước thì cả chuỗi phiếu ghi ngay trước lần đếm, số đếm giữ nguyên. Làm sau thì trừ sau lần đếm. Hụt nửa chừng là chưa rõ: để chờ, nêu lý do cho kế toán. Trước lần đếm sổ không đủ thì cũng để chờ, không trừ vào hàng về sau.
+- Bánh làm cho hoá đơn nào chỉ trừ cho hoá đơn đó trong lượt đêm (`tran_hoa_don`): hoá đơn cũ chưa làm được vẫn chờ, không lấy bánh của hoá đơn mới.
+- Chỉ lượt đêm được tự chuyển và ghi lùi. Bếp bấm Hoàn tất mà thiếu thì vẫn gửi phiếu xin như v655. Ca chốt `thu_tu_chuyen_nvl_1170` (khung và bench).
 
 ## Trang hộp Tết và màu tiêu đề món (anh Việt 28/12/2026, v1136)
 - Tiêu đề món và tiêu đề mục trên nền đen của trang khách dùng xanh Robin, không dùng màu cam vì khó đọc. Màu cam còn ở nền nút, trạng thái và lời nhắc.
@@ -595,3 +601,10 @@
 - Chat tư vấn khách vẫn mặc định tin mới nhất trên cùng (chốt 24/12); Đợi lâu nhất là lựa chọn thêm.
 - Khách cũ là khách đã mua TRƯỚC ngày lên đơn, theo số điện thoại; không có số thì ghi Chưa rõ.
 - Ca chốt `thu_loc_nhieu_1168` (khung và bench).
+
+## Yêu cầu điều chuyển kho (anh Việt 28/12/2026, v1176)
+- Nguyên văn: "sửa phần này thật triệt để và máy có thể tham gia vào ở khâu nào". Kho xuất ghi sổ một lần lúc chuyển, không làm kho đi đường. Bên nhận chỉ đếm; chỉ Kho D1 và Kho NVHTN phải bấm nhận.
+- Còn thiếu bao nhiêu tính ở một nơi: `phieu_xin.dong_con`, theo đơn vị kho. Không nơi nào khác tự lấy số xin trừ số đã giao.
+- Kho quên chọn phiếu thì máy tự nối phiếu đang chờ trong 14 ngày. Chỉ nhắc, không chặn người đang giao.
+- Chuyển sang xin kho khác thì bớt ở phiếu gốc và lập phiếu mới trong một giao dịch, không nhu cầu nào nằm ở hai phiếu.
+- Mốc kiểm kê (`moc_dem.py`): chứng từ vào sổ sau lần đếm mà hàng đã đi hoặc đã về trước lần đếm thì không đổi tồn thêm. Xét riêng từng kho.

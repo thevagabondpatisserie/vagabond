@@ -266,6 +266,10 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_loc_gon_952,
 	thu_bo_loc_1163,
 	thu_loc_nhieu_1168,
+	# v1171 xác nhận nhận hàng đếm theo tổng của món (anh Việt chọn 28/12/2026).
+	thu_dem_nhan_1171,
+	thu_kho_nen_1172,
+	thu_phieu_xin_1172,
 	# v1032 vòng viền ô gõ nằm đúng khung, ô tìm màn Trợ lý trả lời khách (anh Việt 24/12/2026).
 	thu_o_tim_1032,
 	# v1087 mọi ô số có dấu ngăn cách, làm ở lõi (anh Việt 27/12/2026).
@@ -485,7 +489,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	# v1015 bao bì trong công thức thành phẩm trừ ở kho nhận bánh (anh Việt 24/12/2026).
 	thu_bao_bi_sx_1015,
 	# v1134 máy tự ghi sản xuất bánh mỗi đêm (anh Việt 28/12/2026).
-	thu_may_ghi_sx_1134,
+	thu_may_ghi_sx_1134, thu_tu_chuyen_nvl_1170,
 	# v1020 thuế 8% hay 10% và ký hiệu hoá đơn theo ngày (chị Dung 24/12/2026).
 	thu_thue_ky_hieu_1020,
 	# v1054 thuế đơn mua, phiếu nhập, Gom yêu cầu mua theo ngày (anh Việt 25/12/2026).

@@ -536,6 +536,14 @@ def ban_truoc_ghi_so(doc, method=None):
 		return
 	nhom = nhu_cau_kho(_hang_ton(doc), [p for p in doc.get("packed_items") or []
 		if p.get("item_code") and frappe.get_cached_value("Item", p.item_code, "is_stock_item")])
+	if doc.get("vgb_ngay_ban") and str(doc.vgb_ngay_ban)[:10] < str(doc.posting_date)[:10]:
+		# v1172: hoá đơn đổi ngày ghi sổ. Món đã kiểm kê từ hôm bán tới nay thì số đếm đã gồm
+		# phần bán này; để đường trừ bù tách từng món (tru_kho_bu.tru_bu), không trừ cả tờ.
+		from vagabond import moc_dem
+		dem = moc_dem.dem_sau(nhom, moc_dem.luc_ban(doc))
+		if dem:
+			_bo_tru_kho(doc, "Đã kiểm kê sau ngày bán: %s." % ", ".join(sorted({m for m, _k in dem})))
+			return
 	from erpnext.stock.utils import get_stock_balance
 	ton = {}
 	for (ma, kho) in sorted(nhom):
