@@ -381,17 +381,30 @@ function dtgNut(r, kq, thieu) {
 /* Còn đứng ở màn này không. Hỏi theo thẻ đang hiện, không theo số lần vẽ: lọc hay tải lại cùng màn thì chi tiết về vẫn vẽ. */
 function dtgDangDung() { return !!root.querySelector('[data-dtgthe]'); }
 
+/* Đơn này đang có lượt đọc của ĐÚNG cửa, người và lần đọc hiện tại không. */
+function dtgDangDoc(ma) {
+  var d = dtgDoc[ma];
+  return !!d && d.cua === dtgCua && d.dau === dtgDauDoc && d.nguoi === S.user;
+}
+
+/* Bỏ chi tiết đã đọc và cả lượt đang đọc dở của một đơn vừa đổi, để lần vẽ sau đọc số mới. */
+function dtgQuen(ma) { delete dtgChiTiet[ma]; delete dtgDoc[ma]; }
+
 /* Đọc chi tiết một đơn rồi vẽ lại. Thẻ đã mở ngay lúc chạm; chạm thêm trong lúc chờ không đọc lần hai. */
 async function dtgDocCt(ma) {
-  if (dtgChiTiet[ma] || dtgDoc[ma]) return;
-  dtgDoc[ma] = 1;
-  var cua = dtgCua, dau = dtgDauDoc, nguoi = S.user, loi = null;
+  if (dtgChiTiet[ma] || dtgDangDoc(ma)) return;
+  /* Lượt đọc mang theo cửa, người và lần đọc của nó. Đổi cửa giữa chừng thì lượt cũ không giữ chỗ của lượt mới,
+     và khi về muộn thì không ghi, không xoá dấu, không vẽ gì lên cửa mới. */
+  var luot = dtgDoc[ma] = { cua: dtgCua, dau: dtgDauDoc, nguoi: S.user }, loi = null, ct = null;
   try {
-    var ct = await api('vagabond.hang_tang.' + (cua === 'SOTANG' ? 'chi_tiet_so_tang' : cua === 'DUYETTANG' ? 'chi_tiet_duyet_tang' : 'chi_tiet'), { name: ma });
-    if (cua === dtgCua && dau === dtgDauDoc && nguoi === S.user) dtgChiTiet[ma] = ct;
+    ct = await api('vagabond.hang_tang.' + (luot.cua === 'SOTANG' ? 'chi_tiet_so_tang' : luot.cua === 'DUYETTANG' ? 'chi_tiet_duyet_tang' : 'chi_tiet'), { name: ma });
   } catch (e) { loi = e; }
+  if (dtgDoc[ma] !== luot) return;
+  var dung = dtgDangDoc(ma);
   delete dtgDoc[ma];
-  if (cua !== dtgCua || dau !== dtgDauDoc || nguoi !== S.user || !dtgDangDung()) return;
+  if (!dung) return;
+  if (!loi) dtgChiTiet[ma] = ct;
+  if (!dtgDangDung()) return;
   if (loi) {
     delete dtgMo[ma];
     if (qvLoi(loi, DTG_TEN)) return;
@@ -416,7 +429,7 @@ async function dtgDuyetNhieu() {
         if (kq.ghi_so) ghi++;
         if (kq.loi) loi.push(ds[i] + ': ' + kq.loi);
       } catch (e) { loi.push(ds[i] + ': ' + errMsg(e)); }
-      delete dtgChiTiet[ds[i]];
+      dtgQuen(ds[i]);
     }
   } finally { busy(false); dtgDangDuyet = false; }
   dtgChon = {};
@@ -470,7 +483,7 @@ async function dtgBam(ev) {
       else if (kq.thong_bao) await baoTin(kq.thong_bao, 'Đã ghi sổ, chờ phát hành');
       else toast(kq.xuat_hddt ? 'Đã duyệt, ghi sổ và gửi phát hành HĐĐT.' : 'Đã duyệt.');
     } catch (e) { return baoTin(errMsg(e), 'Không duyệt được'); }
-    delete dtgChiTiet[ma];
+    dtgQuen(ma);
     return go(scrDuyetTang, true);
   }
 
@@ -482,7 +495,7 @@ async function dtgBam(ev) {
       await api('vagabond.hang_tang.ql_duyet', { name: maQ });
       toast('Đã duyệt cho giao. Màn quầy tự chuyển xanh.', 4000);
     } catch (e) { if (!conQ()) return; return baoTin(errMsg(e), 'Không duyệt được'); }
-    delete dtgChiTiet[maQ];
+    dtgQuen(maQ);
     /* Codex #813: đã rời màn trong lúc chờ thì không kéo người dùng về Duyệt hàng tặng. */
     if (!conQ()) return;
     return go(scrDuyetTang, true);
@@ -498,7 +511,7 @@ async function dtgBam(ev) {
     try {
       await api('vagabond.hang_tang.ql_tu_choi', { name: maQt, ly_do: lyQ });
     } catch (e) { if (!conT()) return; return baoTin(errMsg(e), 'Không từ chối được'); }
-    delete dtgChiTiet[maQt];
+    dtgQuen(maQt);
     if (!conT()) return;
     return go(scrDuyetTang, true);
   }
@@ -523,7 +536,7 @@ async function dtgBam(ev) {
     try {
       await api('vagabond.hang_tang.tu_choi', { name: maTc, ly_do: ly });
     } catch (e) { return baoTin(errMsg(e), 'Không từ chối được'); }
-    delete dtgChiTiet[maTc];
+    dtgQuen(maTc);
     return go(scrDuyetTang, true);
   }
 
@@ -532,7 +545,7 @@ async function dtgBam(ev) {
     var maM = t.getAttribute('data-dtgm');
     /* v1185: mở hay thu ngay lúc chạm. Trước đây phải chờ hai lượt đọc mới thấy gì, nên người dùng chạm lần hai và
        lần hai lại đóng đơn (anh Việt 29/12/2026). Đang đọc dở mà chạm nữa thì giữ mở. */
-    if (dtgMo[maM] && dtgDoc[maM]) return;
+    if (dtgMo[maM] && dtgDangDoc(maM)) return;
     if (dtgMo[maM]) { delete dtgMo[maM]; return dtgVe(); }
     dtgMo[maM] = 1;
     dtgVe();

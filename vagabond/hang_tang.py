@@ -1840,6 +1840,8 @@ def _tap(diem="", chang="", loai="", tim="", ky="", tu="", den="", trang_thai=""
 	hop_chang = lambda r: khop_loc(ch, r["chang"]) and hop_trang_thai_cu(tt_cu, r.get("vgb_tang_duyet"))
 
 	dem_diem, dem_chang, dem_loai, dem_tt = {}, {}, {}, {}
+	# Tiền từng chặng cộng cùng phạm vi với số đơn, để ô số trên màn không ghép hai phạm vi (Codex #1190).
+	tien_chang = {}
 	for r in dong:
 		if hop_loai(r) and hop_chang(r):
 			k = r["diem_ban"] or "?"
@@ -1848,6 +1850,7 @@ def _tap(diem="", chang="", loai="", tim="", ky="", tu="", den="", trang_thai=""
 		if hop_diem(r) and hop_loai(r):
 			dem_chang[r["chang"]] = dem_chang.get(r["chang"], 0) + 1
 			dem_chang["tat_ca"] = dem_chang.get("tat_ca", 0) + 1
+			tien_chang[r["chang"]] = tien_chang.get(r["chang"], 0) + flt(r["grand_total"])
 			k = chuoi(r.get("vgb_tang_duyet")) or TT_CHO
 			dem_tt[k] = dem_tt.get(k, 0) + 1
 			dem_tt["tat_ca"] = dem_tt.get("tat_ca", 0) + 1
@@ -1862,6 +1865,7 @@ def _tap(diem="", chang="", loai="", tim="", ky="", tu="", den="", trang_thai=""
 	return {
 		"ra": ra, "chang": ch, "tu": tu_ngay or "", "den": den_ngay or "",
 		"dem_diem": dem_diem, "dem_chang": dem_chang, "dem_loai": dem_loai, "dem": dem_tt,
+		"tien_chang": tien_chang,
 	}
 
 
@@ -1897,9 +1901,9 @@ def _doc_ds_don(diem="", trang_thai="", loai="", tim="", so_dong=200, chang="", 
 		"dem_chang": t["dem_chang"],
 		"dem": t["dem"],
 		"dem_loai": t["dem_loai"],
-		"tien_cho": sum(flt(r["grand_total"]) for r in ra if r["chang"] == "cho_duyet"),
-		"tien_cho_ql": sum(flt(r["grand_total"]) for r in ra if r["chang"] == "cho_quan_ly"),
-		"tien_duyet": sum(flt(r["grand_total"]) for r in ra if r["chang"] == "cho_ghi_so"),
+		"tien_cho": t["tien_chang"].get("cho_duyet", 0),
+		"tien_cho_ql": t["tien_chang"].get("cho_quan_ly", 0),
+		"tien_duyet": t["tien_chang"].get("cho_ghi_so", 0),
 		"duyet_duoc": 1 if duyet_duoc else 0,
 		"thieu_tai_khoan": _thieu_tai_khoan(),
 		"nguong_cho": CHO_NGAY,

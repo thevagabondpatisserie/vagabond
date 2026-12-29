@@ -206,3 +206,26 @@ def _anh_mon_1185():
 		raise RuntimeError("bịa")
 	with patch.object(phan_tich, "_anh_mon", hong):
 		la("vẫn đủ món", [(m["qty"], m["anh"]) for m in ht._gan_anh_mon(mon)], [(1, ""), (2, ""), (3, "")])
+
+
+@ca("v1185 ô số ở đầu màn: số đơn và số tiền cùng phạm vi, lọc một chặng không làm tiền chặng khác về 0, vẫn theo điểm và loại")
+def _o_so_1185():
+	def hang(ten, chang, tien, diem, loai):
+		return {"name": ten, "chang_tang": chang, "grand_total": tien, "vgb_quay": diem, "vgb_tang_loai": loai, "docstatus": 0,
+			"vgb_tang_duyet": "Chờ duyệt", "creation": "2026-12-29 08:00:00", "posting_date": "2026-12-29"}
+	L1, L2 = ht.LOAI_TANG[0][0], ht.LOAI_TANG[1][0]
+
+	def doc(**k):
+		ds = [hang("A", "cho_duyet", 100, "D1", L1), hang("B", "cho_duyet", 20, "D3", L1), hang("C", "cho_quan_ly", 70, "D1", L1),
+			hang("D", "cho_quan_ly", 5, "D1", L2), hang("E", "cho_ghi_so", 9, "D1", L1)]
+		with patch.object(ht.frappe, "get_all", lambda *a, **kw: ds), patch.object(ht, "gan_chua_khai", lambda d: d), \
+				patch.object(ht, "_diem_cua_don", lambda q: q), patch.object(ht.ten_nguoi, "gan", lambda *a: None), \
+				patch.object(ht, "duoc_duyet", lambda *a: False), patch.object(ht, "_ten_diem", lambda: []):
+			kq = ht._doc_ds_don(**k)
+		dc = kq["dem_chang"]
+		return [r["name"] for r in kq["dong"]], [(dc.get(c, 0), kq[t]) for c, t in (("cho_duyet", "tien_cho"), ("cho_quan_ly", "tien_cho_ql"), ("cho_ghi_so", "tien_duyet"))]
+	la("không lọc", doc(), (list("ABCDE"), [(2, 120), (2, 75), (1, 9)]))
+	la("chọn Chờ giám đốc", doc(chang="cho_duyet"), (["A", "B"], [(2, 120), (2, 75), (1, 9)]))
+	la("chọn Chờ quản lý", doc(chang="cho_quan_ly"), (["C", "D"], [(2, 120), (2, 75), (1, 9)]))
+	la("theo điểm bán", doc(chang="cho_duyet", diem="D1"), (["A"], [(1, 100), (2, 75), (1, 9)]))
+	la("theo loại", doc(chang="cho_duyet", loai=L2), ([], [(0, 0), (1, 5), (0, 0)]))

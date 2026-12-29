@@ -61,6 +61,17 @@ const cho=async()=>{for(let i=0;i<6;i++)await new Promise(r=>setImmediate(r));};
  giuCt=[];await bam(the('T2'));run('frame("Màn khác","<p>khác</p>")');giuCt.splice(0).forEach(f=>f());await cho();giuCt=null;
  assert(than().includes('khác')&&!than().includes('Bánh giả'),'không vẽ đè');
 
+ // Đổi cửa lúc đang đọc: cửa mới đọc lượt của mình, lượt cũ về muộn không ghi gì lên cửa mới.
+ giuCt=[];run('dtgCua="DTQ";dtgMo={};dtgChiTiet={};dtgDoc={};');await run('scrDuyetTang()');await bam(the('T2'));
+ run('dtgCua="DUYETTANG";');await run('scrDuyetTang()');await cho();await bam(the('T2'));
+ assert.strictEqual(goi.filter(x=>x[0]==='chi_tiet_duyet_tang').length,1,'cửa mới tự đọc');
+ const [cu,moi]=giuCt.splice(0);cu();await cho();
+ assert(than().includes('Đang đọc từng món'),'lượt cũ không vẽ lên cửa mới');
+ await bam(the('T2'));assert(than().includes('Đang đọc từng món'),'lượt cũ không xoá dấu đang đọc của lượt mới');
+ assert.strictEqual(goi.filter(x=>x[0]==='chi_tiet_duyet_tang').length,1);
+ moi();await cho();giuCt=null;assert(than().includes('Bánh giả')&&!than().includes('Đang đọc từng món'),'không kẹt sau khi đổi cửa');
+ run('dtgCua="DTQ";');
+
  // Ô số là bộ lọc.
  run('dtgMo={};');await run('scrDuyetTang()');await bam(nut('data-dtgthe','cho_duyet')[0]);assert.strictEqual(goi[goi.length-1][1].chang,'cho_duyet');
  await bam(nut('data-dtgthe','cho_duyet')[0]);assert.strictEqual(goi[goi.length-1][1].chang,'','bấm lại là bỏ lọc');
