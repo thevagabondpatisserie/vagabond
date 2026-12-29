@@ -88,6 +88,13 @@ const {run,g,tl} = require('./phan_quyen_a_1113.cjs');
   const html=tl.getElementById('nsdcDong').innerHTML;
   for(const color of ['#0f766e','#b45309','#b42318','#667085'])assert(html.includes(color),color);
   assert(!tl.querySelector('[data-kpi-doc]')&&!tl.querySelector('[data-td-doc]'));
+  // Cài đặt không có bộ phận, ngày: không chip vô dụng, không chữ giữ chỗ; Đang bật, Đang dùng màu xanh, tắt màu xám.
+  g.rows=[{ten:'Máy A',phu:'Quầy thử',tt:'Đang bật'},{ten:'Máy B',tt:'Đang dùng'},{ten:'Máy C',tt:'Đang tắt'},{ten:'Máy D',tt:'Ngừng dùng'}];
+  run('nsDsChiDoc("Máy in",window.rows,"thông tin riêng.")');
+  assert.deepStrictEqual(Array.from(tl.querySelectorAll('[data-nsdc-loc]')).map(x=>x.getAttribute('data-nsdc-loc')),['tt']);
+  assert(!tl.getElementById('nsdcDong').textContent.includes('Chưa có bộ phận'));
+  const cd=tl.getElementById('nsdcDong').innerHTML;
+  assert.strictEqual((cd.match(/#0f766e/g)||[]).length,2);assert.strictEqual((cd.match(/#667085/g)||[]).length,2);
   run('nsDsChiDoc("Nhân viên",[],"liên hệ.","2026-12-28")');assert(tl.getElementById('nsdcDong').textContent.includes('Chưa có dữ liệu'));
   console.log('B2b4 nhân sự: cửa màn, lối cá nhân và màn con, tìm giữ ô gõ, ba lọc và màu trạng thái đạt');
 })().catch(e=>{console.error(e);process.exitCode=1;});

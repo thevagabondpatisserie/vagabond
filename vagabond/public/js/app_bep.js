@@ -115326,7 +115326,9 @@ function nsDsChiDoc(ten, dong, an, homNay) {
   var hn = String(homNay || today()).slice(0, 10);
   var moc = new Date(hn + 'T12:00:00'); moc.setDate(moc.getDate() - 29);
   var tu30 = moc.getFullYear() + '-' + String(moc.getMonth() + 1).padStart(2, '0') + '-' + String(moc.getDate()).padStart(2, '0');
-  var rows = dong.map(function (r) { return { ten: r.ten || '', phu: r.phu || '', bo_phan: r.bo_phan || 'Chưa có bộ phận', tt: r.tt || 'Chưa có trạng thái', ngay: String(r.ngay || '').slice(0, 10) }; });
+  // Cài đặt không có bộ phận hay ngày: không in chữ "Chưa có bộ phận" và không đưa chip lọc vô dụng.
+  var coBp = dong.some(function (r) { return r.bo_phan; }), coNgay = dong.some(function (r) { return r.ngay; });
+  var rows = dong.map(function (r) { return { ten: r.ten || '', phu: r.phu || '', bo_phan: r.bo_phan || (coBp ? 'Chưa có bộ phận' : ''), tt: r.tt || 'Chưa có trạng thái', ngay: String(r.ngay || '').slice(0, 10) }; });
   var body = frame(ten, '<div class="card" style="padding:12px 14px;font-size:14px">Đang ẩn ' + h(an) + '</div>' +
     '<div class="card" style="padding:12px 14px"><input class="nt" id="nsdcTim" type="search" placeholder="Tìm theo tên" aria-label="Tìm theo tên" style="min-height:44px;font-size:14px"><div id="nsdcLoc" style="margin-top:10px"></div></div>' +
     '<div id="nsdcDong"></div>');
@@ -115339,10 +115341,11 @@ function nsDsChiDoc(ten, dong, an, homNay) {
   }
   function mau(tt) {
     var t = vgbBoDau(tt);
+    if (/^(dang (lam|bat|dung|chay|ban|mo|ap dung)|gia dang ap dung|da bat)/.test(t)) return '#0f766e';
     if (/huy|nghi|dung|loai/.test(t)) return '#667085';
     if (/tu choi|khong|qua han|can xu/.test(t)) return '#b42318';
     if (/cho|moi|chua/.test(t)) return '#b45309';
-    if (/xong|hoan thanh|da duyet|da chi|da day chi|da nhan|dang lam/.test(t)) return '#0f766e';
+    if (/xong|hoan thanh|da duyet|da chi|da day chi|da nhan/.test(t)) return '#0f766e';
     return '#667085';
   }
   function ve() {
@@ -115351,7 +115354,7 @@ function nsDsChiDoc(ten, dong, an, homNay) {
       { k: 'tt', chu: loc.tt || 'Trạng thái', chon: !!loc.tt },
       { k: 'bp', chu: loc.bp || 'Bộ phận', chon: !!loc.bp },
       { k: 'ngay', chu: loc.ngay === '30' ? '30 ngày' : loc.ngay === 'thang' ? 'Tháng này' : 'Khoảng ngày', chon: !!loc.ngay }
-    ];
+    ].filter(function (c) { return c.k === 'tt' || (c.k === 'bp' ? coBp : coNgay); });
     chips.sort(function (a, b) { return +b.chon - +a.chon; });
     body.querySelector('#nsdcLoc').innerHTML = kmHangChip(
       ((loc.tim || loc.tt || loc.bp || loc.ngay) ? nut('data-nsdc-bo="1"', '× Bỏ lọc', false) : '') +
