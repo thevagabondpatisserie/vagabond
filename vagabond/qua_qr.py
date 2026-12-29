@@ -28,7 +28,7 @@ from vagabond import so_don_erp_thuan as S
 DT, KM, VC = "Vagabond Qua QR", "Vagabond CTKM", "Vagabond Voucher"
 RE_MA = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 SO_NGAY_BU = 3        # đơn trả tiền trong bấy nhiêu ngày mà chưa có quyền thì bù
-SO_NGAY_THEO = 60     # còn theo dõi đơn gốc và giá vốn trong bấy nhiêu ngày
+SO_NGAY_THEO = 60     # quà ĐÃ DÙNG còn theo dõi đơn gốc và giá vốn trong bấy nhiêu ngày; quà chưa dùng thì theo tới khi hết hạn
 SO_NGAY_KHO = 2       # hoá đơn đã ghi sổ quá bấy nhiêu ngày mà món quà chưa trừ kho thì là ngoại lệ
 COT = ["name", "ctkm", "ten_ctkm", "don", "ma", "trang_thai", "han_quet", "cau_qua", "so_mon", "gia_von_uoc", "muc_don", "khach", "khach_goc",
 	"voucher", "luc", "ngoai_le", "gia_von_that"]
@@ -538,7 +538,7 @@ def _bu_don(chi=None):
 		return 0
 	muc = min(flt(x) for x in frappe.get_all(KM, filters={"name": ["in", ct]}, pluck="qr_don_tu", limit_page_length=0))
 	n = 0
-	for don in frappe.db.sql("""select d.name from `tab%s` d left join `tab%s` q on q.don = d.name where q.name is null and d.creation >= %%s
+	for don in frappe.db.sql("""select d.name from `tab%s` d left join `tab%s` q on q.don = d.name where q.name is null and d.modified >= %%s
 			and d.phai_tra >= %%s and d.trang_thai not in (4, 5, 6, 7) and (d.da_tra >= d.phai_tra - 0.5 or d.trang_thai = 3)%s order by d.creation"""
 			% (S.DT, DT, " and d.name in %s" if chi is not None else ""),
 			(add_days(nowdate(), -SO_NGAY_BU), muc) + ((tuple(chi) or ("",),) if chi is not None else ()), pluck=True):
@@ -555,7 +555,7 @@ def _can_soat():
 		left join `tabSales Invoice` s on s.name = q.don left join `tabSales Invoice` e on e.custom_pancake_id = q.don
 		left join `tabSales Invoice` tr on tr.return_against = ifnull(e.name, q.don) and tr.is_return = 1
 		left join `tabSales Invoice` hd on hd.name = q.hoa_don_doi
-		where q.trang_thai in %%(mo)s and q.luc >= %%(tu)s%s and ((q.trang_thai = 'Cho nhan' and q.han_quet < %%(nay)s)
+		where q.trang_thai in %%(mo)s and (q.luc >= %%(tu)s or q.trang_thai != 'Da dung' or v.trang_thai != 'Da dung')%s and ((q.trang_thai = 'Cho nhan' and q.han_quet < %%(nay)s)
 			or (q.trang_thai = 'Da nhan' and (v.trang_thai != 'Chua dung' or v.han_dung < %%(nay)s)) or (q.trang_thai = 'Da dung'
 				and (ifnull(q.gia_von_that, 0) = 0 or ifnull(q.ngoai_le, '') != '' or v.trang_thai != 'Da dung' or hd.modified > q.kiem_luc))
 			or d.modified > q.kiem_luc or s.modified > q.kiem_luc or e.modified > q.kiem_luc or tr.modified > q.kiem_luc)""" % (DT, VC, S.DT, loc), gt, pluck=True)
