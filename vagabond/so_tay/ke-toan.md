@@ -149,6 +149,7 @@ Dùng cho đơn in ấn, đơn đặt sản xuất có điều khoản cọc. Kh
 |---|---|
 | Đơn ... chưa duyệt gửi, chưa lập phiếu trả trước được. | Duyệt gửi đơn mua trước |
 | Chưa đính kèm chứng từ nào. ... | Đính báo giá hoặc hợp đồng |
+| Đơn này đã có hoá đơn cho toàn bộ giá trị rồi. ... | Trả theo hoá đơn ở Công nợ nhà cung cấp |
 
 **Hạch toán**
 | Nợ | Có | Khi nào |
@@ -157,6 +158,7 @@ Dùng cho đơn in ấn, đơn đặt sản xuất có điều khoản cọc. Kh
 
 **Lưu ý**
 - Hoá đơn về thì cấn theo mục "Nối hoá đơn về sau vào phiếu chi trả trước".
+- Hoá đơn mới có một phần hoặc còn chờ ghi sổ thì chỉ nhắc, vẫn lập được.
 
 ## Nối hoá đơn về sau vào phiếu chi trả trước
 Từ khoá: nối hoá đơn về sau, cấn trừ, cấn cọc, cọc đã chi, trả trước, hoá đơn đến sau, phân bổ, allocate, offset, khớp sao kê cọc, đính UNC sau
@@ -1267,8 +1269,8 @@ Chuỗi kẹt thì nhóm Zalo đã tích các tin dưới đây nhận tin sớm
 **Tin và lúc gửi**
 | Lúc | Tin |
 |---|---|
-| 20 và 45 phút sau giờ chuỗi (23:20, 23:45 khi chạy 23:00) | Kẹt ghi sổ, kẹt hoá đơn cuối ngày: đơn hôm nay chưa ghi sổ, đếm theo lý do |
-| 23:55 | Đơn chưa ghi sổ còn sót lúc 23:55 |
+| 20 và 45 phút sau giờ chuỗi (23:20, 23:45 khi chạy 23:00) | Kẹt ghi sổ, kẹt hoá đơn cuối ngày: chỉ đơn đã đủ điều kiện mà máy chưa ghi sổ xong |
+| 23:55 | Đơn chưa ghi sổ còn sót lúc 23:55: một tin, đếm theo lý do, cả hôm nay và ngày trước |
 | 07:30 sáng hôm sau | Kẹt ghi sổ, kẹt hoá đơn cuối ngày: đơn hôm qua |
 | Khi m-invoice từ chối người mua | Thông tin xuất hoá đơn sai, đơn chưa ghi sổ |
 

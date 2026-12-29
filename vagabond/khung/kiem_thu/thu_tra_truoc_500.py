@@ -129,7 +129,7 @@ def _thu_tu_luu_roi_moi_day():
 		docstatus=1, get=lambda k, *a: {"status": "To Receive and Bill",
 			"advance_paid": 0, "per_billed": 0, "supplier_name": "NCC"}.get(k, a[0] if a else None))
 	bo = [
-		patch.object(tt, "_chan", lambda: None),
+		patch.object(tt, "_chan", lambda: None), patch.object(tt, "_hoa_don", lambda ds: {}),
 		patch.object(tt, "_dung_phieu", lambda *a: pe),
 		patch.object(tt, "_ghi_chu", lambda *a: None),
 		patch.object(tt, "_gan_tep", lambda *a: thu_tu.append("gan_tep")),
@@ -168,7 +168,7 @@ def _cau_bao_noi_that():
 		docstatus=1, get=lambda k, *a: {"status": "To Receive and Bill",
 			"advance_paid": 0, "per_billed": 0, "supplier_name": "NCC"}.get(k, a[0] if a else None))
 	bo = [
-		patch.object(tt, "_chan", lambda: None),
+		patch.object(tt, "_chan", lambda: None), patch.object(tt, "_hoa_don", lambda ds: {}),
 		patch.object(tt, "_dung_phieu", lambda *a: pe),
 		patch.object(tt, "_ghi_chu", lambda *a: None),
 		patch.object(tt, "_gan_tep", lambda *a: None),

@@ -638,6 +638,7 @@ Xem đơn đã gửi nhà cung cấp, đã nhận bao nhiêu, đã lên hoá đ�
 **Các bước**
 1. Mở Đơn mua hàng. Chọn khoảng ngày (30 ngày, 60 ngày, 6 tháng) và nhóm, hoặc gõ ô tìm.
 2. Bấm một đơn để xem mặt hàng, mục Các đợt đã nhận hàng, Đã nối với, Thư gửi nhà cung cấp.
+3. Mục Đã nối với ghi hoá đơn đã ghi sổ và hoá đơn chờ Kế toán ghi sổ. Hoá đơn nối vào phiếu nhập kho của đơn cũng hiện ở đây.
 
 **Trạng thái thư**
 | Nhãn | Nghĩa |
@@ -648,6 +649,7 @@ Xem đơn đã gửi nhà cung cấp, đã nhận bao nhiêu, đã lên hoá đ�
 | Chưa gửi | Chưa ai bấm gửi |
 
 **Lưu ý**
+- Đơn nhận đủ hàng mà còn ở nhóm Chưa có hoá đơn: hoá đơn chưa về, chưa nối phiếu nhập ở Đối chiếu mua, hoặc chưa đủ số lượng.
 - Tháng 8/2026 từng có 26 thư đơn mua không đi mà màn vẫn báo xong. Thấy Gửi lỗi thì báo quản trị hệ thống, đừng gửi lại liên tục.
 - Đơn còn món chưa về: kho nhận tiếp ở màn Nhập kho, thẻ [[Còn phải nhận]] (xem chương Kho).
 

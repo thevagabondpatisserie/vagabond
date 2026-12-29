@@ -173,7 +173,7 @@ def _viec_ca():
 def _chuyen_kho():
 	tag = uuid.uuid4().hex[:6]
 	chat = "kt-%s" % tag
-	tin_that = frappe.db.count(DT_TIN, {"chat_id": ["!=", chat]})
+	tin_that = set(frappe.get_all(DT_TIN, pluck="name", limit_page_length=0))
 	ct, kho_di, kho_nhan, a, _b = t639._nen()
 	t639._nhap(ct, a, kho_di, 2)
 	goc = khong_nem("điều chuyển 2 A", lambda: t639._chuyen(ct, [(a, 2)], kho_di, kho_nhan))
@@ -221,4 +221,7 @@ def _chuyen_kho():
 		la("soạn lại trả None để nơi gửi bỏ tin", kenh_zalo._soan_lai(t.name, r), None)
 		kq = nhac_viec.tap("dc", goc.name)
 		la("màn hiện Đã nhận đủ, chỉ xem", ([x["k"] for x in kq["dong"]], [x["mo"] for x in kq["dong"]]), (["xong"], ["dc_xem"]))
-	la("tin thật trên sổ giữ nguyên", frappe.db.count(DT_TIN, {"chat_id": ["!=", chat]}), tin_that)
+	con = {r.name: r for r in frappe.get_all(DT_TIN, fields=["name", "chat_id", "trang_thai", "ma_tin"], limit_page_length=0)}
+	dung("tin có sẵn trên sổ còn đủ", tin_that <= set(con))
+	# v1183: tin "Đã chuyển hàng giữa kho" của phiếu trong ca không nhóm nào nhận thì chỉ nằm ở chuông, không gửi đi đâu.
+	la("ngoài nhóm của ca chỉ có tin trong app", {r.trang_thai for n, r in con.items() if n not in tin_that and r.chat_id != chat} - {"Trong app"}, set())

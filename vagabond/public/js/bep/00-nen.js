@@ -314,10 +314,19 @@ html.ui-b .lcg-dx{background:var(--ui-ink,#0d9488);border-color:var(--ui-ink,#0d
 .sdd-nut>button{padding:0 6px!important;white-space:normal!important;line-height:1.2}
 .sdd-nut>button:last-child:nth-child(odd){grid-column:1/-1}
 /* Dòng báo trễ thẳng lề và cách đều các thẻ. */
+.sdd-tong{font-size:14px;color:#475467;line-height:1.5;margin-top:8px}
+.sdd-tien{display:flex;flex-flow:row wrap;align-items:center;justify-content:space-between;gap:0 16px;min-height:44px;margin-bottom:-6px}
+.sdd-sap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:14px 16px 0;padding:4px;border-radius:14px;background:#e4e9ee}
+html.ui-b .sdd-sap{margin:4px 0 0}
+.sdd-sap>button{margin:0;min-width:0;min-height:44px;padding:4px 3px;border:0;border-radius:11px;background:none;color:#344054;font:inherit;font-size:14px;font-weight:700;line-height:1.25;cursor:pointer}
+.sdd-sap>button.on{background:#fff;color:#0b2a33;box-shadow:0 1px 4px rgba(16,24,40,.18)}
 .sdd-tre{box-sizing:border-box;width:calc(100% - 32px)!important;margin:12px 16px}
 html.ui-b .sdd-tre{width:100%!important;margin:0 0 12px}
 @media (max-width:1000px){#sddCt{display:none}}
 @media (min-width:1001px){.sdd-so{grid-template-columns:repeat(6,minmax(0,1fr))}
+.sdd-tong{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.sdd-tien{flex:none}
+.sdd-sap{max-width:660px}
 .sdd-hai{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:16px;margin:0 16px;align-items:start}
 html.ui-b .sdd-hai{margin:0}
 .sdd-hai #sddDs .card{margin-left:0!important;margin-right:0!important}

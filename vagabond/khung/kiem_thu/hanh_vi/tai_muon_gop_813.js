@@ -54,7 +54,7 @@ function nap2() {
     go: function (f) { ve.push('go:' + (f && f.name)); }, scrDuyetTang: function scrDuyetTang() {},
     hngdVe: function () { ve.push('hngd'); },
     sddLyDoKhoa: function () { return ''; }, sddXemChi: function () { ve.push('chi'); },
-    sddFormSua: function () { ve.push('form'); },
+    sddGhiMo: function () {}, sddFormSua: function () { ve.push('form'); },
     cho: cho, ve: ve };
   require('./quyen_vao_gia.cjs')(g); vm.createContext(g);
   var K = doc('01-khung-app.js');

@@ -747,17 +747,9 @@ def _viec_hang_tang(vai):
 	from vagabond import hang_tang as ht
 
 	ra = []
-	for x in frappe.get_all(
-		"Sales Invoice",
-		filters={
-			"docstatus": 0, "vgb_huy": 0,
-			"vgb_pt_thanh_toan": ht.PT_TANG,
-			"vgb_tang_duyet": ht.TT_CHO,
-		},
-		fields=["name", "creation", "posting_date", "customer_name",
-			"grand_total", "vgb_tang_loai", "custom_pancake_display_id"],
-		order_by="creation asc", limit_page_length=60,
-	):
+	# v1183: đơn người lập chưa khai xong chưa phải việc của giám đốc.
+	for x in ht.don_cho_giam_doc(["creation", "posting_date", "customer_name", "grand_total",
+			"custom_pancake_display_id"])[:60]:
 		so_ngay, keu = ht.cho_bao_lau(ht.TT_CHO, x.get("creation"))
 		ra.append({
 			"loai": "hang_tang", "ma": x["name"],

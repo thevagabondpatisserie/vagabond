@@ -203,11 +203,13 @@
 - **QT-40. Không bắt nhân viên ghi chú theo cú pháp để máy đọc.** Anh Việt 24/12/2026 (chê cách ghi mã
   chuẩn chi vào ghi chú đơn). Dữ liệu máy cần thì nhập bằng nút, ô chọn ngay tại màn người đó đang làm,
   hoặc máy tự khớp. Đơn khách tới lấy: quầy bấm thu ngay trên vận đơn, cho cả đơn Pancake và đơn lên bằng Tạo đơn.
-- **QT-41. Bao bì trong công thức thành phẩm trừ ở kho nhận bánh.** Anh Việt chốt 24/12/2026,
-  v1023 (Khải báo hộp, túi Bûche bị trừ ở kho Pastry trong khi Kho tổng 307 chuyển sang Sales giữ).
-  Bánh nhập kho không phải kho bếp (Kho Sales, kho điểm bán) thì dòng bao bì của lệnh và phiếu hoàn
-  tất lấy từ chính kho đó; bánh nhập kho bếp thì giữ như cũ. Bao bì vẫn nằm trong công thức (QT-32).
-  Một nguồn: `bao_bi_sx.kho_bao_bi`; ca chốt `thu_bao_bi_sx_1015` (khung và bench).
+- **QT-41. Bao bì trong công thức thành phẩm trừ ở kho đang có hàng.** Anh Việt chốt 24/12/2026 (v1023),
+  sửa 29/12/2026 (v1183). Bánh nhập kho không phải kho bếp (Kho Sales, kho điểm bán) thì xét từng dòng: kho bếp
+  của lệnh đủ hàng thì trừ ở bếp, không đủ thì trừ ở kho nhận bánh (anh Việt 29/12: "nếu như bếp còn tồn đế và hộp thì
+  trừ ở đó", "Còn không thì tự trừ ở sales"). Hộp vẫn nằm trong công thức, không tách ra phiếu xuất dùng.
+  Bản đầu kéo mọi bao bì về kho nhận bánh: đúng với hộp, túi (Sales giữ), sai với đế bánh (bếp giữ).
+  Dòng đã chọn lô, dòng ở kho thứ ba thì giữ; bánh nhập kho bếp giữ như cũ. Bao bì vẫn nằm trong công thức
+  (QT-32). Một nguồn: `bao_bi_sx.chon_kho_bao_bi`; ca chốt `thu_bao_bi_sx_1015` (khung và bench).
 - **QT-47. Đơn event thu tiền bằng mọi cách trả; việc giữa các bộ phận nằm trên đơn, Zalo chỉ báo.** Anh Việt
   chốt 24/12/2026, v1025: "Làm luôn cả tiền. không chỉ chuyển khoản qua QR"; "Gửi vào nhóm là chỉ để thông báo
   thôi". Tiền đơn đi qua đường có sẵn: Đề nghị thanh toán (phiếu thanh toán hợp đồng, QR), Ghi khách đã trả
@@ -227,6 +229,9 @@
   24/12/2026, v1025. Màn Rà hồ sơ và Lô chi so món đó với giá lần mua trước (ưu tiên cùng nhà cung cấp, trong
   365 ngày); chỉ Cần xem khi tăng từ 10% và chênh từ ngưỡng tiền, hoặc chưa từng mua. Dòng đánh dấu hàng tặng mà
   hoá đơn tính tiền vẫn là Cần xem. Một nguồn: `lo_chi.kiem_nhap`; ca chốt `thu_ra_app_976`.
+- **QT-48. Đơn mua đã đủ hoá đơn ghi sổ thì chặn lập phiếu trả trước.** Anh Việt chọn "Chặn" 29/12/2026, v1186. Tính cả hoá
+  đơn nối qua phiếu nhập kho, vì ERPNext báo 0% cho đường đó. Hoá đơn còn chờ ghi sổ hoặc mới có một phần thì chỉ nhắc, vẫn
+  lập được. Một nguồn: `don_mua_hoa_don.doc`; ca chốt `thu_don_mua_hoa_don_1186` (khung và bench).
 - **QT-46. Thu mua chủ động trữ hàng, bếp không phải đặt.** Anh Việt chốt 24/12/2026 (v1035).
   - Tồn tối thiểu của nguyên liệu ở Kho tổng tính ở MỘT nơi, `ton_toi_thieu.tinh`: lượng Kho tổng xuất một ngày x
     (số ngày nhà cung cấp giao + số ngày dự phòng). Không đọc định mức công thức. Hàng tươi
@@ -395,6 +400,8 @@
 - Chỉ phiếu mang dấu `vgb_may_chia` do máy chủ đặt khi bấm Đếm hôm nay. Gõ ghi chú giống, đổi kho, đổi ngày thì qua duyệt như phiếu lập tay.
 - Giá vốn theo sổ kho tại lúc chốt, tài khoản chênh lệch theo lần trước kế toán chọn. Kế toán chưa chọn lần nào thì phiếu chờ. Máy không bịa lý do lệch, để trống.
 - Số gõ gấp 10 lần hoặc dưới 1/10 tồn sổ thì hỏi lại người đếm một lần, không chặn, không cho thấy tồn sổ.
+- Đang đếm phiếu này thì không ai thấy tồn sổ, kể cả người có vai quản lý kho (v1185, 29/12/2026: thủ kho có vai Stock Manager nên thấy sẵn số máy). Chốt xong mới hiện.
+  Phiếu huỷ còn mở lại được nên cũng che. Chốt mà lệch thì chuông app giám đốc nêu món lệch, bất kể ai ghi sổ (`kiem_ke.bao_lech_khi_chot`). "Đã ghi sổ" chỉ `_ghi_so` đặt được, lưu thẳng thì chặn.
 - Không ghi được (chưa có giá vốn, sổ kho khoá) thì giữ số đếm, để Chờ duyệt kèm lý do cho kế toán.
 - Phiếu kiểm kê lập tay (cả kho, cuối tháng, tồn đầu kỳ) vẫn do người có quyền ghi sổ. Ca chốt: `thu_dem_ngay_vao_so_1085` (khung và bench).
 - Chưa đếm xong thì không Ra ca (anh Việt 28/12/2026: "đưa luôn vào việc phải làm nếu không làm thì không được check out", v1146). Áp cho bộ phận có phiếu:
@@ -619,7 +626,12 @@
 - Còn thiếu bao nhiêu tính ở một nơi: `phieu_xin.dong_con`, theo đơn vị kho. Không nơi nào khác tự lấy số xin trừ số đã giao.
 - Kho quên chọn phiếu thì máy tự nối phiếu đang chờ trong 14 ngày. Chỉ nhắc, không chặn người đang giao.
 - Chuyển sang xin kho khác thì bớt ở phiếu gốc và lập phiếu mới trong một giao dịch, không nhu cầu nào nằm ở hai phiếu.
+- Món máy tính cho bếp nằm sẵn ở màn Lập phiếu điều chuyển (v1186). Em đề nghị "đưa sẵn món máy tính vào ngay màn Kho đang lập phiếu, Kho chỉ sửa số rồi bấm", anh Việt 29/12/2026: "Đồng ý". Lý do: ba ngày đầu Kho không mở phiếu máy nào mà tự lập phiếu chuyển. Số điền từ Kho tổng tròn chai, tròn bao; số điền sẵn tính ở một nơi `xuat_kho.dong_soan`. Ghi sổ vẫn do Kho bấm. Phần giao dở của phiếu máy hôm trước thôi chờ, phiếu mới tính lại từ tồn thật; phiếu người lập không đụng. Ca chốt `thu_mon_may_tinh_1184` (khung và bench).
 - Mốc kiểm kê (`moc_dem.py`): chứng từ vào sổ sau lần đếm mà hàng đã đi hoặc đã về trước lần đếm thì không đổi tồn thêm. Xét riêng từng kho.
+- **Đơn hàng tặng: máy kiểm chứng cứ, người vẫn duyệt.** Anh Việt chọn "Sửa trọn cụm" 29/12/2026 (v1183). Đơn tặng ghi đủ
+  giá bảng giá, không giảm, trả lại điểm và mã đã dùng. Màn duyệt chia Đủ chứng cứ (mọi mục đạt) và Cần xem; mục chưa đọc
+  được không bao giờ là đạt. Các mức 2 đơn người nhận, 15 đơn người xin trong 90 ngày, 2.000.000 đ một đơn là mức tạm để chia
+  mục, không chặn. Máy KHÔNG tự duyệt. Chứng cứ xấu đi sau khi duyệt thì đơn về Chờ duyệt. Một nguồn: `chung_cu_tang.py`.
 
 ## Lô chi MB: tải nhầm tệp thì máy phải cảnh báo; lô chi từ hai tài khoản (anh Việt 29/12/2026, v1180)
 - Nguyên văn: "Nếu kế toán tải nhầm máy phải cảnh báo". Kiểm TỪNG tệp của lượt tải theo mã hồ sơ, nói đúng tệp nào nhầm, của lô nào. Có bảng đúng trong lượt thì giữ bảng đúng, không để bảng đọc sau đè bảng đọc trước. Lô chuyển nhiều đợt: bảng và zip UNC tải lần lượt đều giữ đủ, mỗi số tham chiếu MB một bảng (kế toán báo 29/12).
@@ -633,3 +645,16 @@
 ## Lô chi MB: tài khoản chi theo sao kê, tách lô theo tài khoản (anh Việt 29/12/2026, v1181)
 - Đợt 2 của "Làm trọn, chia hai đợt". Tiền đã ra thì sao kê là căn cứ của tài khoản chi: máy điền theo sao kê, nhưng kế toán phải thấy rõ hồ sơ nào, từ tài khoản nào và bấm Ghi nhận thì mới đổi và ghi sổ.
 - Một lô chỉ chi từ một tài khoản: chọn lẫn thì máy tách ngay lúc lập, không để dòng lệch bị chặn rồi bắt kế toán bỏ ra lập lại.
+
+## Màn Đơn hàng: đơn mới không sót, không dễ nhầm (anh Việt giao 29/12/2026, v1186)
+- Nguyên văn: "sửa triệt để làm sao cho giao diện của phần này thật tối ưu, không dễ nhầm lẫn". Sales xin: sắp xếp đơn mới đặt lên trước hoặc theo ngày giao, giờ khách đặt và nhãn Mới trên từng đơn, dán nhiều mã một lần.
+- Nút tên là "Khách mới đặt", không gọi "Mới đặt trước": dễ hiểu nhầm là đơn đặt trước hay đơn giao trong ngày (anh Việt hỏi lại 29/12/2026).
+- Tab "Phát sinh trong ngày" (anh Việt 29/12/2026): "những đơn nào mà ngày đặt và ngày nhận giống nhau... kiểu những đơn gấp". Một nguồn `so_don_thuan.trong_ngay`.
+- Nhãn trên đơn chưa Sales nào mở tên là "Chưa xem", không gọi "Mới": Mới bên Pancake là trạng thái khác, ở app là đơn Tạm (anh Việt hỏi 29/12/2026). Không ghi câu bảo Sales đi kiểm bánh.
+- Khách mới đặt phải gồm mọi ngày nhận: phần lớn đơn vừa đặt là giao ngày khác, lọc Hôm nay thì vẫn sót.
+- Cảnh báo giao hàng chỉ cho đơn CÓ KHẢ NĂNG QUÊN GIAO (anh Việt 29/12/2026: "không giao thì mới cảnh báo chứ vì có khả năng là quên giao"): sắp hết khung giờ mà chưa ai nhận giao. Đơn chỉ chưa bấm Đã giao thì để ở bộ lọc, không báo đỏ. Một nguồn `chong_nham.quen_giao`.
+- Cách làm và các lựa chọn: [don-hang-don-moi-29-12-2026.md](don-hang-don-moi-29-12-2026.md).
+
+## Báo tiền chuyển khoản không qua Lark (anh Việt 29/12/2026, v1184)
+- Nguyên văn: "Hiện tại không sử dụng lark để báo tiền chuyển khoản sepay nữa". Phần Sales anh chọn "Làm đi": khách trả đủ tiền đơn đặt trước thì điện thoại Sales trong ca báo, bấm mở đúng đơn.
+- Móc một nơi `cua_don.xong_tien`, báo ở `bao_du_tien.py`, mỗi đơn mỗi mức tiền một lần. Ngoài 7h tới 22h chỉ báo người còn trong ca. Không vào nhóm Zalo, không ghi tên khách. Ca chốt `thu_bao_du_tien_1184` (khung và bench).
