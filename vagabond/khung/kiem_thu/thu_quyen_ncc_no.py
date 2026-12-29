@@ -176,7 +176,7 @@ def ghd_tep():
 def cua_ban_that():
     # Nạp nguyên cổng vai từ nguồn, không kéo mô đun đồng bộ mạng vào ca khung.
     src=Path('vagabond/ban_hang.py').read_text()
-    wanted={'QUYEN_BAN_HANG','QUYEN_BAN_HANG_THAT','QUYEN_BAN_VA_KE_TOAN','_kiem_quyen_ban','_kiem_quyen'}
+    wanted={'otp_muc','_kiem_doc_otp','_doc_otp_hien_tai','_otp_la_sep','KHACH_LE','QUYEN_BAN_HANG','QUYEN_BAN_HANG_THAT','QUYEN_BAN_VA_KE_TOAN','_kiem_quyen_ban','_kiem_quyen'}
     mod=types.ModuleType('vagabond.ban_hang');mod.frappe=frappe
     for n in ast.parse(src).body:
         if isinstance(n,ast.Assign) and any(isinstance(v,ast.Name) and v.id in wanted for v in n.targets) or isinstance(n,ast.FunctionDef) and n.name in wanted:

@@ -1499,10 +1499,11 @@ def the_diem_in(d):
 @frappe.whitelist()
 def diem_in_qr():
 	"""Các điểm có quầy để chọn khi in QR, kèm sơ đồ bàn (v647)."""
-	_kiem_quyen_in()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("GMBQR", _kiem_quyen_in)
 	from vagabond import diem_ban
 
-	return [the_diem_in(d) for d in diem_ban.ds(chi_bat=True) if d["quay"]]
+	return [dict(the_diem_in(d), **({"chi_doc": 1} if not QUYEN_IN_QR & set(frappe.get_roles()) else {})) for d in diem_ban.ds(chi_bat=True) if d["quay"]]
 
 
 @frappe.whitelist(methods=["POST"])
@@ -1536,7 +1537,8 @@ def luu_so_do_ban(diem=None, so_do=None, dia_chi_qr=None, dong_y_mat=0):
 def to_qr(diem=None, tu=1, den=20, ban=None):
 	"""Các tờ QR của một điểm. v647: ban là các bàn đã tích (theo sơ đồ);
 	không gửi ban thì in bàn số từ tu tới den như trước."""
-	_kiem_quyen_in()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("GMBQR", _kiem_quyen_in)
 	from vagabond.qr_chuyen_khoan import anh_lien_ket
 
 	d = _diem(diem)
@@ -1555,6 +1557,13 @@ def to_qr(diem=None, tu=1, den=20, ban=None):
 		ds = ds_ban(tu, den)
 		if not ds:
 			frappe.throw("Số bàn từ 1 tới %d." % BAN_TOI_DA)
+	if not QUYEN_IN_QR & set(frappe.get_roles()):
+		# Chỉ kết xuất lại bàn đang có, không tạo thêm bàn hoặc đổi sơ đồ.
+		co = {b for g in so_do_ban.nhom_ban(so_do_ban.chuan_so_do(d.get("so_do_ban"))) for b in g["ban"]}
+		if not co:
+			co = set(ds_ban(1, 20))
+		if not set(ds) <= co:
+			frappe.throw("Chỉ xem mã của bàn đang có trong sơ đồ.", frappe.PermissionError)
 	ten = d.get("ten_ngan") or d["ten"]
 	ra = []
 	for n in ds:

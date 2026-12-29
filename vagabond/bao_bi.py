@@ -340,7 +340,7 @@ def cai_dat():
 	return {"nhom": NHOM, "phan": PHAN, "dong": DONG_THUNG, "bo_phan": _bo_phan(), "bo": [r[0] for r in bo]}
 
 
-def lich_giao(cac_ma):
+def lich_giao(cac_ma, cong_ty=None):
 	"""Số ngày đặt trước, số ngày thực tế, số ngày trễ của từng mã (gom_lich_giao)."""
 	if not cac_ma:
 		return {}
@@ -350,8 +350,8 @@ def lich_giao(cac_ma):
 		join `tabPurchase Order` po on po.name = poi.parent and po.docstatus = 1
 		join `tabPurchase Receipt Item` pri on pri.purchase_order_item = poi.name
 		join `tabPurchase Receipt` pr on pr.name = pri.parent and pr.docstatus = 1 and ifnull(pr.is_return, 0) = 0
-		where poi.item_code in %(ma)s
-		group by poi.name, poi.item_code, po.transaction_date, poi.schedule_date""", {"ma": tuple(cac_ma)}, as_dict=True))
+		where poi.item_code in %(ma)s""" + (" and po.company=%(ct)s and pr.company=%(ct)s" if cong_ty is not None else "") + """
+		group by poi.name, poi.item_code, po.transaction_date, poi.schedule_date""", {"ma": tuple(cac_ma), **({"ct": cong_ty} if cong_ty is not None else {})}, as_dict=True))
 
 
 def _doc_ma(cac_ma):
@@ -539,10 +539,18 @@ def dat_vuong(pr, vuong, ghi):
 
 @frappe.whitelist()
 def tong_ket(mua):
+	from vagabond.quyen_vao import kiem_doc_o
+	from vagabond.ban_hang import _kiem_quyen, QUYEN_BAN_HANG
+	kiem_doc_o("KBM", _kiem_quyen)
+	if QUYEN_BAN_HANG & set(frappe.get_roles()):
+		return _doc_tong_ket(mua)
+	from vagabond.ncc import _cong_ty_doc
+	return _doc_tong_ket(mua, cong_ty=_cong_ty_doc())
+
+
+def _doc_tong_ket(mua, cong_ty=None):
 	"""Thẻ Tổng kết của một mùa ở Kiểm bánh theo mùa: vướng lúc nhận, bao bì về trễ, bao bì còn dư."""
-	from vagabond.ban_hang import _kiem_quyen
 	from vagabond.mua_vu import DT
-	_kiem_quyen()
 	mv = frappe.db.get_value(DT, mua, ["name", "ten_mua", "tu_ngay", "den_ngay"], as_dict=True)
 	if not mv:
 		frappe.throw("Không tìm thấy mùa vụ này.")
@@ -552,7 +560,7 @@ def tong_ket(mua):
 		limit_page_length=0)}
 	cua_mua = [m for m, r in item.items() if khoa and mua_cua(r.item_name) == khoa]
 
-	phieu = frappe.get_all("Purchase Receipt", filters={"docstatus": 1, "is_return": 0, O_VUONG: ["is", "set"],
+	phieu = frappe.get_all("Purchase Receipt", filters={**({"company": cong_ty} if cong_ty is not None else {}), "docstatus": 1, "is_return": 0, O_VUONG: ["is", "set"],
 		"posting_date": ["between", [tu, getdate(mv.den_ngay)]]}, fields=["name", "supplier", "supplier_name", "posting_date",
 		O_VUONG, O_VUONG_GHI], order_by="posting_date desc, creation desc", limit_page_length=0)
 	hang = {}
@@ -566,14 +574,14 @@ def tong_ket(mua):
 	co_bb = {(p.supplier, x.strip()) for p in giu if any(m in item for m in hang.get(p.name, [])) for x in p[O_VUONG].split(";")}
 	vuong = [dict(v, ncc=ten_ncc[n], bao_bi=(n, v["loai"]) in co_bb) for n, ds in gom_vuong(giu).items() for v in ds]
 
-	giao = [dict(v, ten=item[m].item_name) for m, v in lich_giao(cua_mua).items()]
+	giao = [dict(v, ten=item[m].item_name) for m, v in (lich_giao(cua_mua, cong_ty=cong_ty) if cong_ty is not None else lich_giao(cua_mua)).items()]
 	ton = []
 	if cua_mua:
-		ts = {"ma": tuple(cua_mua)}
-		con = dict(frappe.db.sql("select item_code, sum(actual_qty) from `tabBin` where item_code in %(ma)s group by item_code", ts))
+		ts = {"ma": tuple(cua_mua), **({"ct": cong_ty} if cong_ty is not None else {})}
+		con = dict(frappe.db.sql("select item_code, sum(actual_qty) from `tabBin` where item_code in %(ma)s" + (" and warehouse in (select name from `tabWarehouse` where company=%(ct)s)" if cong_ty is not None else "") + " group by item_code", ts))
 		for m, sl in frappe.db.sql("""select pri.item_code, sum(pri.stock_qty) from `tabPurchase Receipt Item` pri
 				join `tabPurchase Receipt` pr on pr.name = pri.parent
-				where pr.docstatus = 1 and pri.item_code in %(ma)s group by pri.item_code""", ts):
+				where pr.docstatus = 1 and pri.item_code in %(ma)s""" + (" and pr.company=%(ct)s" if cong_ty is not None else "") + " group by pri.item_code", ts):
 			ton.append({"ten": item[m].item_name, "dvt": item[m].stock_uom, "nhan": flt(sl), "con": flt(con.get(m))})
 	return {"mua": mv.name, "ten": mv.ten_mua, "tu": str(tu), "den": str(mv.den_ngay), "so_bao_bi": len(cua_mua),
 		"dong": dong_tong_ket(vuong, giao, ton)}

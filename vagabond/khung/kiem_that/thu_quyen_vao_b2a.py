@@ -42,7 +42,8 @@ def cac_cua():
             frappe.set_user(w['nv'])
             cs = {'phien_ban':1, 'nguoi':{w['nv']:{'vai':[], 'bo_phan':w['bp'], 'cap':'nhan_vien', 'hien_nay':[]}}, 'dong':[]}
             from vagabond.khung.kiem_that.thu_quyen_b2b1 import CUA as CUA_MOI
-            la('đủ mọi ô được khai hỗ trợ', set(CUA) | set(CUA_MOI), set(q.O_THU_DUOC))
+            from vagabond.khung.kiem_that.thu_quyen_b2b2 import CUA as CUA_B2B2
+            la('đủ mọi ô được khai hỗ trợ', set(CUA) | set(CUA_MOI) | set(CUA_B2B2), set(q.O_THU_DUOC))
             with chinh_sach_thu(cs):
                 for ma, ds in CUA.items():
                     for mod, name in ds:

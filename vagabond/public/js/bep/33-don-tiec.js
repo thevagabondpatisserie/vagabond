@@ -555,6 +555,7 @@ function evTaiLoi(tieuDe, e, thuLai) {
 
 /* chiVe: chỉ vẽ lại theo chip, ô tìm (không hỏi lại máy chủ). */
 async function scrDonEvent(chiVe) {
+  if (qvChan('EVT')) return;
   /* Chốt chung của app (#793): lời đáp muộn không vẽ đè màn mới. */
   var con = vgbManNay(scrDonEvent);
   if (!chiVe || !EV.kq) {
@@ -606,17 +607,17 @@ function evFormRong() {
     gia_tri: '', ghi_chu_bep: '', khach_hang: '', ten_hs: '', ten_khach: '', sdt_khach: '', mst: '', ten_cty: '', mon: [], khoa_sua: 0, bep_truong: 0, cho: null, co_in: 0, noi_dung_in: '' };
 }
 
-async function evMoSua(ten) {
+async function evMoSua(ten, cua) {
   if (!ten) { evF = evFormRong(); return go(scrEvSua); }
   var toi = evDinh();
   busy(true);
   var d;
-  try { d = await api('vagabond.don_event.chi_tiet', { ten: ten }); }
+  try { d = await api(cua === 'EVSAP' ? 'vagabond.don_event.chi_tiet_evsap' : cua === 'viec' ? 'vagabond.don_event.chi_tiet_viec' : 'vagabond.don_event.chi_tiet', { ten: ten }); }
   catch (e) { busy(false); return toast(errMsg(e), 7000); }
   busy(false);
   if (evDinh() !== toi) return;
   evF = {
-    name: d.name, ban_so: d.ban_so, ma: d.ma, ten: d.ten, loai: d.loai, ngay: d.ngay, gio: d.gio,
+    cua: cua, name: d.name, ban_so: d.ban_so, ma: d.ma, ten: d.ten, loai: d.loai, ngay: d.ngay, gio: d.gio,
     so_khach: d.so_khach || '', dia_diem: d.dia_diem, gia_tri: d.gia_tri || '', ghi_chu_bep: d.ghi_chu_bep,
     khach_hang: d.khach_hang, ten_hs: d.khach_hang ? (d.ten_khach || d.khach_hang) : '', ten_khach: d.ten_khach, sdt_khach: d.sdt_khach,
     mon: (d.mon || []).map(function (m) {
@@ -973,7 +974,7 @@ async function evLuu(f) {
   else if (r.cho_bep) toast('Đã gửi bếp trưởng bản xin đổi. Đơn giữ bản ' + r.ban_so + ' tới khi bếp trưởng đồng ý.', 7000);
   else toast('Đã lưu bản ' + r.ban_so + '. Bếp nhận tin phần đổi.', 6000);
   if (!conForm) return;
-  if (r.moi) return go(function () { return scrEvXem(r.ten); }, true);
+  if (r.moi) return go(function () { return scrEvXem(r.ten, f.cua); }, true);
   back();
 }
 
@@ -1192,11 +1193,12 @@ function evDoiHtml(doi) {
     doi.map(function (x) { return '<b>Bản ' + x.ban + ' đổi:</b><br>' + x.thay_doi.map(h).join('<br>'); }).join('<br>') + '</div>';
 }
 
-async function scrEvXem(ten) {
+async function scrEvXem(ten, cua) {
+  if (cua !== 'viec' && qvChan(cua === 'EVSAP' ? 'EVSAP' : 'EVT')) return;
   var con = vgbManNay(scrEvXem);
   frame('Đơn event', '<div class="emp"><div class="e1">⏳</div><div class="e2">Đang mở đơn...</div></div>');
   var d;
-  try { d = await api('vagabond.don_event.chi_tiet', { ten: ten }); }
+  try { d = await api(cua === 'EVSAP' ? 'vagabond.don_event.chi_tiet_evsap' : cua === 'viec' ? 'vagabond.don_event.chi_tiet_viec' : 'vagabond.don_event.chi_tiet', { ten: ten }); }
   catch (e) { if (con()) evTaiLoi('Đơn event', e, function () { render(); }); return; }
   if (!con()) return;
   /* Trạng thái do máy chủ tính (don_event_thuan.tt_dong), màn không tự tính lại. */
@@ -1226,7 +1228,7 @@ async function scrEvXem(ten) {
   if ((d.doi_chua_xem || []).length) html += evDoiHtml(d.doi_chua_xem);
   if (d.ghi_chu_bep) html += '<div class="sec">Ghi chú cho bếp</div><div class="card" style="padding:12px 14px;font-size:14px;line-height:1.6;white-space:pre-line">' + h(d.ghi_chu_bep) + '</div>';
   if (d.co_in) html += '<div class="sec">In logo, thiệp</div><div class="card" style="padding:12px 14px;font-size:14px;line-height:1.6;white-space:pre-line">' + h(d.noi_dung_in || '') + '</div>';
-  if (tt !== 'huy') html += evTienHtml(d) + evViecHtml(d);
+  if (!d.chi_doc && tt !== 'huy') html += evTienHtml(d) + evViecHtml(d);
 
   html += '<div class="sec">Khách đổi gì, khi nào</div><div class="card" style="padding:0;overflow:hidden">' +
     (d.lich_su || []).map(function (x) {
@@ -1245,11 +1247,11 @@ async function scrEvXem(ten) {
   var nut = [];
   if (d.bep && tt !== 'huy' && d.ban_so > d.bep_xem_ban) nut.push('<button class="btn' + (d.sua ? ' gh' : '') + '" id="evDaXem" style="flex:1;margin:0">Bếp đã xem bản ' + d.ban_so + '</button>');
   if (d.sua) nut.push('<button class="btn" id="evSua" style="flex:1;margin:0">Sửa, lưu bản ' + (d.ban_so + 1) + '</button>');
-  else if (tt !== 'huy') nut.push('<button class="btn gh" id="evXuat" style="flex:1;margin:0">Xuất cho event</button>');
+  else if (!d.chi_doc && tt !== 'huy') nut.push('<button class="btn gh" id="evXuat" style="flex:1;margin:0">Xuất cho event</button>');
   var b = frame(d.ma || 'Đơn event', html, nut.length ? { footer: '<div style="display:flex;gap:8px;width:100%">' + nut.join('') + '</div>' } : {});
 
   var gan = function (id, fn) { var o = document.getElementById(id); if (o) o.onclick = fn; };
-  gan('evSua', function () { evMoSua(d.name); });
+  gan('evSua', function () { evMoSua(d.name, cua); });
   gan('evXuat', function () { go(function () { return scrTiecXem(d.name); }); });
   b.addEventListener('click', async function (e) {
     var n = e.target.closest('[data-evbp]');
@@ -1319,15 +1321,16 @@ async function scrEvXem(ten) {
 /* ------------------------------------------------------ Event sắp tới (bếp) */
 
 async function scrEventSapToi(chiVe) {
+  if (qvChan('EVSAP')) return;
   if (EV_MO) {
     var mo = EV_MO; EV_MO = '';
-    return go(function () { return scrEvXem(mo); });
+    return go(function () { return scrEvXem(mo, 'EVSAP'); });
   }
   var con = vgbManNay(scrEventSapToi);
   if (!chiVe || !EVB.kq) {
     frame('Event sắp tới', '<div class="emp"><div class="e1">⏳</div><div class="e2">Đang tải event...</div></div>');
     var kq0;
-    try { kq0 = await api('vagabond.don_event.danh_sach', {}); }
+    try { kq0 = await api('vagabond.don_event.danh_sach_evsap', {}); }
     catch (e) { if (con()) evTaiLoi('Event sắp tới', e, function () { render(); }); return; }
     if (!con()) return;
     EVB.kq = kq0;
@@ -1347,7 +1350,7 @@ async function scrEventSapToi(chiVe) {
   dsCongCuNoi(b, cc, evDoiLoc(EVB, function () { scrEventSapToi(1); }));
   b.addEventListener('click', function (e) {
     var x = e.target.closest('[data-evxem]');
-    if (x) { var n = x.getAttribute('data-evxem'); return go(function () { return scrEvXem(n); }); }
+    if (x) { var n = x.getAttribute('data-evxem'); return go(function () { return scrEvXem(n, 'EVSAP'); }); }
     var u = e.target.closest('[data-evxuat]');
     if (u) { var m = u.getAttribute('data-evxuat'); return go(function () { return scrTiecXem(m); }); }
   });
@@ -1386,5 +1389,5 @@ function evTheBep(r, kq) {
     '<div style="font-size:13px;color:#6b7280;line-height:1.45">' + h(r.ma) + '</div></div></div>' + chip + '</div>' + evChipTg(r) +
     evTheMon(r.mon, doi) + evDoiGon(doi) +
     '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn gh" data-evxem="' + h(r.name) + '" style="flex:1;margin:0">Xem chi tiết</button>' +
-    (r.tt !== 'huy' ? '<button class="btn" data-evxuat="' + h(r.name) + '" style="flex:1;margin:0">Xuất cho event</button>' : '') + '</div></div>';
+    (!r.chi_doc && r.tt !== 'huy' ? '<button class="btn" data-evxuat="' + h(r.name) + '" style="flex:1;margin:0">Xuất cho event</button>' : '') + '</div></div>';
 }

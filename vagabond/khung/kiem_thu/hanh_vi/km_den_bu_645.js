@@ -56,8 +56,8 @@ function khoi(o) {
     document: tai, __goi: goi, __tin: tin };
   g.__api = function (m, a) {
     goi.push({ m: m, a: JSON.parse(JSON.stringify(a || {})) });
-    if (m === 'vagabond.khuyen_mai.ds_ctkm') return Promise.resolve({ km: [] });
-    if (m === 'vagabond.khuyen_mai.ds_combo') return Promise.resolve({ combo: [] });
+    if (m === 'vagabond.khuyen_mai.ds_ctkm_km') return Promise.resolve({ km: [] });
+    if (m === 'vagabond.khuyen_mai.ds_combo_km') return Promise.resolve({ combo: [] });
     if (m === 'vagabond.don_dau_web.doc_cai_dat') return Promise.resolve({ cai_dat: { bat: 1, giam: 50000, toi_thieu: 300000, can_otp: 1, hien_thanh_toan: 1, hien_uu_dai: 1 }, otp_mo: 1 });
     if (m === 'vagabond.den_bu.xem_don') {
       if (!a.q) return Promise.resolve({ ok: 0, muc: MUC, ds_ly_do: LY, ly_do: '' });
@@ -82,6 +82,7 @@ function khoi(o) {
     'function posDoc() {} function posNguonThuc() { return "Tại quầy"; } function scrPosQuay() {}',
     layHam(fs.readFileSync(path.join(BEP, '09-tinh-tien-quay.js'), 'utf8'), 'posChipNut'),
   ].join('\n'), g);
+  var homeCu = g.scrHome; require('./quyen_o_that.cjs')(g); g.scrHome = homeCu;
   vm.runInContext(fs.readFileSync(path.join(BEP, '13-khuyen-mai.js'), 'utf8'), g);
   return g;
 }
