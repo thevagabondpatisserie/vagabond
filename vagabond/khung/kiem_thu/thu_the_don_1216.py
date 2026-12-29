@@ -3,6 +3,7 @@
 
 Luật giữ bằng ca: ghi chú tách thành phần có tên mà KHÔNG MẤT CHỮ; phần nào không nhận ra thì nằm nguyên ở Ghi chú. Dữ liệu giả."""
 
+import itertools
 import os
 import re
 import subprocess
@@ -49,6 +50,13 @@ def _tay():
 	la("có tên bánh, thiệp nhiều dòng", [(b["chuc"], b["thiep"][0]["chu"]) for b in g.tach("Epi Ø12cm | lời chúc: A | thiệp nhỏ: Gửi mẹ\nCon yêu mẹ")["banh"]], [("A", "Gửi mẹ\nCon yêu mẹ")])
 	x = g.tach("Lời chúc: HPBD\nNa\nCông ty Giả MST 0100000000\nThiệp nhỏ: Gửi mẹ")
 	la("lời chúc rồi hoá đơn", ([b["chuc"] for b in x["banh"]], x["hd"][:11]), (["HPBD\nNa"], "Công ty Giả"))
+	dan = "18h\nGọi trước 15 phút\nNgười nhận 0900000001"
+	for dau, mong in (("Thiệp nhỏ: Gửi mẹ\nCon yêu mẹ", ("", "Gửi mẹ\nCon yêu mẹ")), ("Lời chúc: Gửi mẹ\nCon yêu mẹ", ("Gửi mẹ\nCon yêu mẹ", "")), ("Gửi mẹ\nCon yêu mẹ", ("Gửi mẹ\nCon yêu mẹ", "")),
+		("Epi Ø12cm | thiệp nhỏ: Gửi mẹ\nCon yêu mẹ", ("", "Gửi mẹ\nCon yêu mẹ")), ("HPBD\nThiệp nhỏ: Gửi mẹ\nCon yêu mẹ", ("HPBD", "Gửi mẹ\nCon yêu mẹ"))):
+		x = g.tach(dau + "\n" + dan)
+		la("Codex #1233 lượt 3, lời dặn ra khỏi chữ: " + dau[:20], ([(b["chuc"], "".join(t["chu"] for t in b["thiep"])) for b in x["banh"]], x["con"]), ([mong], dan))
+	x = g.tach("Thiệp nhỏ: Gửi mẹ\nCông ty Giả\nMST 0100000000\n1 Đường Giả")
+	la("thiệp rồi hoá đơn nhiều dòng", (x["banh"][0]["thiep"][0]["chu"], x["hd"], x["con"]), ("Gửi mẹ", "Công ty Giả\nMST 0100000000\n1 Đường Giả", ""))
 	la("dòng web có số là trọn vẹn, Sales thêm dưới thì là ghi chú", (g.tach("1. Epi Ø12cm | lời chúc: A\nKhách quen")["con"], g.tach("1. Epi Ø12cm | lời chúc: A\nKhách quen")["banh"][0]["chuc"]), ("Khách quen", "A"))
 	la("trống", _phan(g.tach("")), {})
 	la("không cần cờ", (g.tach("không cắm cờ")["khong_co"], g.tach("không cắm cờ")["banh"]), (1, []))
@@ -66,6 +74,17 @@ def _khong_mat():
 		mat = [t for t in re.findall(r"\w+", s.lower().replace("ø", "")) if t not in bo and not re.fullmatch(r"[12]", t) and t not in con]
 		la(s[:40], mat, [])
 
+	# Xáo thứ tự các kiểu dòng hay gặp, mỗi lần ba dòng: thứ tự nào cũng không được mất chữ.
+	dong = ["18h", "Gọi trước 15 phút", "HPBD Na", "Con yêu mẹ", "Lời chúc: Vui nhé", "Thiệp nhỏ: Gửi bà", "1. Epi Ø12cm | lời chúc: Mừng", "Epi Ø12cm | thiệp nhỏ: Xinh",
+		"Người nhận 0900000001", "Xuất hoá đơn Công ty Giả", "MST 0100000000", "Chúc mừng Công ty Giả 5 tuổi", "9h-11h, Mừng thọ", "DỊ ỨNG: hạt điều"]
+	bo |= {"dị", "ứng", "1"}
+	mat = {}
+	for bo_ba in itertools.permutations(dong, 3):
+		con = set(re.findall(r"\w+", _moi_chu(g.tach("\n".join(bo_ba))).lower()))
+		thieu = [t for t in re.findall(r"\w+", " ".join(bo_ba).lower().replace("ø", "")) if t not in bo and t not in con]
+		if thieu:
+			mat[bo_ba] = thieu
+	la("mọi thứ tự", mat, {})
 
 @ca("v1216 gắn vào đúng bánh: tên, cỡ tách riêng; bánh đổi mà ghi chú cũ thì giữ tên; lệch cỡ thì nói; màu Candle gắn vào bánh")
 def _ghep():
