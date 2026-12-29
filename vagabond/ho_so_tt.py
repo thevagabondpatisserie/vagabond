@@ -4005,7 +4005,7 @@ def chon_tk_chi(name, tk_chi):
 	ghi sổ: bút toán vẫn chờ kế toán bấm Ghi nhận đã thanh toán.
 	"""
 	from vagabond import bo_sao_ke_db as bs
-	from vagabond.lo_chi import _lo_khac
+	from vagabond.lo_chi import _lo_khac, tk_da_ra
 
 	_kiem(VAI_FIN, "chọn tài khoản chi")
 	bs.khoa_phieu("Vagabond Ho So TT", name)
@@ -4030,7 +4030,14 @@ def chon_tk_chi(name, tk_chi):
 		frappe.throw("Hồ sơ đã có bút toán ghi sổ nên không đổi tài khoản chi được. Kế toán kiểm bút toán đó trước.")
 	lo = _lo_khac(doc.name)
 	if lo:
-		frappe.throw("Hồ sơ đang nằm trong lô %s, một lô chỉ chi từ một tài khoản. Bỏ khỏi lô trước khi đổi tài khoản chi." % lo)
+		# v1180 (29/12/2026): lô chuyển hai đợt từ hai tài khoản. Tiền đã ra thì sao
+		# kê là căn cứ: chỉ nhận đúng tài khoản có tiền ra, hồ sơ vẫn ở trong lô.
+		ra = tk_da_ra(doc.name, _so_phai_chuyen(doc, _do_chinh_xac())["con"])
+		if not ra:
+			frappe.throw("Hồ sơ đang nằm trong lô %s và sao kê chưa cho biết tiền đã đi từ tài khoản nào. "
+				"Chờ sao kê về, hoặc bỏ khỏi lô rồi đổi tài khoản chi." % lo)
+		if ra != tk["ma"]:
+			frappe.throw("Sao kê cho thấy tiền của hồ sơ này đã đi từ tài khoản %s. Chọn đúng tài khoản đó." % ra)
 	cu = (_nguon_chi_cho_man(doc) or {}).get("ma") or "chưa xác định"
 	doc.db_set("tk_chi", tk["ma"], update_modified=False)
 	_ghi_vet(doc.name, "Chọn tài khoản chi %s (trước đó: %s) bởi %s" % (tk["ma"], cu, frappe.session.user))
