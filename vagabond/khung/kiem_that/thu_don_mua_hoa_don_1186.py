@@ -134,3 +134,7 @@ def _quy_cach_da_sua():
 	la("mới một nửa", xem(), (50.0, 1))
 	qc._pi(pr, qty=9).submit()
 	la("đủ 18 hộp", xem(), (100.0, 0))
+
+
+# Ca quy cách bật theo dõi lô trong Stock Settings: mọi ca của tệp dùng Cài đặt riêng, khung so dòng thật ngay sau từng ca.
+nen.cai_dat_rieng_cho_tep(__name__, "Stock Settings")
