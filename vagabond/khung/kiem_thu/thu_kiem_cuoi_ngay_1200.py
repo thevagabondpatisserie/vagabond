@@ -60,6 +60,13 @@ def _tu():
 	don = [["1", "BA1", 2, 1], ["2", "BA1", 1, 1], ["3", "BA1", 1, 1], ["4", "BA1", 1, 3], ["5", "BA1", 4, 1]]
 	vd = {"1": {"trang_thai": "Chờ giao", "roi_bep_luc": None}, "2": {"trang_thai": "Đã giao"}, "3": {"trang_thai": "Đang giao", "roi_bep_luc": "2026-12-29 10:00:00"}}
 	la("đơn 1 và 5 còn trong tủ, 2 3 đã đi, 4 chưa có vận đơn nhưng khách đã nhận", T.chua_roi(don, vd, dang_giao), {"BA1": 6})
+	hong = "Không giao được"
+	di = [T.da_roi_tu(dict({"trang_thai": hong}, **k), 1, dang_giao) for k in ({"roi_bep_luc": "2026-12-29 10:00:00"}, {"kenh": "Ahamove", "tracking_url": "https://vi.du/1"}, {}, {"kenh": "Shipper nội bộ"})]
+	la("không giao được: đã đi thì vẫn là đã rời tủ, chưa đi thì còn trong tủ", di, [True, True, False, False])
+	v5 = [["6", "BA1", 1, 1]]
+	for tt, ten in ((hong, "giao hỏng"), ("Đã giao", "sau đó giao được")):
+		x = _dong(sx=5, da_dat=1, chua_roi=T.chua_roi(v5, {"6": {"trang_thai": tt, "roi_bep_luc": "2026-12-29 10:00:00"}}, dang_giao).get("BA1", 0), da_dem=1, dem_sx=4, dem_roi=1)
+		la(ten + ": làm 5, đi 1, đếm 4 là khớp và mai còn 4", (T.lech_sales(x), [y[1] for y in kiem_banh.chuyen_ton(x, "2026-12-29", 1)]), (0, [0, 0, 4]))
 	d = _dong(da_dat=5, phat_sinh=1, chua_roi=4, giu_cho=2, cho_chot=1, huy=1)
 	la("đã rời tủ", T.da_di(d), 3)
 	la("không quá số đơn đã trừ", T.con_giu(_dong(da_dat=2, chua_roi=9)), 2)

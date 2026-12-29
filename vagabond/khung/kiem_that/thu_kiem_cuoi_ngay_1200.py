@@ -125,6 +125,9 @@ def _sales():
 		with patch.object(K, "_mo", lambda *a, **k: frappe.get_doc("Kiem Banh Ngay", b.name)):
 			chu = json.dumps(K.cho_lech("SALES", nowdate(), ma)["ds"], ensure_ascii=False)
 		dung("chỉ đúng đơn chưa bấm giao, bỏ đơn đã giao: " + chu, x1 in chu and x2 not in chu)
+		x3 = "KTC" + chu_thu(6)
+		_van_don(x3, ma, "Không giao được", roi_bep_luc=frappe.utils.now_datetime())
+		la("không giao được sau khi đi: đã rời tủ", [(x["ma"], x["roi"]) for x in K._don_van_don(nowdate(), nowdate(), ma, ("Không giao được",))], [(x3, 1)])
 		la_ai, truoc = _nguoi("khong-vai", []), frappe.session.user
 		try:
 			frappe.set_user(la_ai)

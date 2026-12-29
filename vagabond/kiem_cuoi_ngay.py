@@ -402,7 +402,7 @@ def tra_loi_chuyen(diem=None, ngay=None, ma_hang=None, dot=0, o=""):
 # ---------------------------------------------------------- chỉ chỗ lệch
 
 def _don_van_don(ngay_tu, ngay_den, ma, trang_thai):
-	"""Vận đơn của khách có món này trong khoảng ngày: [{ma, ngay, roi, name}]."""
+	"""Vận đơn của khách có món này trong khoảng ngày: [{ma, ngay, sl, tt, roi}]."""
 	from vagabond.trang_don_thuan import dang_giao
 
 	ds = frappe.db.sql(
@@ -412,7 +412,7 @@ def _don_van_don(ngay_tu, ngay_den, ma, trang_thai):
 			and ifnull(v.la_dieu_chuyen, 0) = 0
 		group by v.name order by v.ngay_giao, v.gio_giao, v.name limit 50""",
 		{"tu": ngay_tu, "den": ngay_den, "ma": ma, "tt": tuple(trang_thai)}, as_dict=True)
-	return [{"ma": v.ma_don or v.name, "ngay": str(v.ngay_giao), "sl": cint(v.sl), "roi": 1 if v.roi_bep_luc or dang_giao(v) else 0} for v in ds]
+	return [{"ma": v.ma_don or v.name, "ngay": str(v.ngay_giao), "sl": cint(v.sl), "tt": v.trang_thai, "roi": 1 if T.da_roi_tu(v, 0, dang_giao) else 0} for v in ds]
 
 
 def _y_don(chu, ds, toi_da=4):
@@ -455,9 +455,12 @@ def _goi_y(diem, doc, d, ngay):
 			if yc > vao:
 				ra.append({"chu": "Yêu cầu sản xuất hôm nay là %d cái, bảng mới ghi %d cái. Có thể còn một đợt nhận chưa ghi." % (yc, vao)})
 		if sales:
-			cu = [x for x in _don_van_don(add_days(ngay, -3), add_days(ngay, -1), ma, ("Chờ giao", "Đang giao", "Chờ khách lấy", "Không giao được")) if not x["roi"]]
+			cu = [x for x in _don_van_don(add_days(ngay, -3), add_days(ngay, -1), ma, ("Chờ giao", "Đang giao", "Chờ khách lấy", T.GIAO_HONG)) if not x["roi"] or x["tt"] == T.GIAO_HONG]
 			if cu:
 				ra.append(_y_don("Đơn của ngày trước còn chưa giao, bánh có thể vẫn trong tủ", cu))
+			ve = [x for x in _don_van_don(ngay, ngay, ma, (T.GIAO_HONG,)) if x["roi"]]
+			if ve:
+				ra.append(_y_don("Đơn hôm nay không giao được. Bánh đã mang về tủ thì món này dư là đúng", ve))
 	elif lech < 0 and sales:
 		con = [x for x in _don_van_don(ngay, ngay, ma, ("Chờ giao", "Đang giao", "Chờ khách lấy")) if not x["roi"]]
 		if con:

@@ -18,6 +18,7 @@ O_DEM = tuple(x[1] for x in LO)
 O_KHO = "kiem_tay"
 LY_DO = (("hong", "Hỏng, bỏ"), ("tang", "Tặng, mời thử"), ("nham", "Bán nhầm món"), ("chua_ro", "Chưa rõ"))
 # Đơn Pancake hay sổ đơn ERP: 2 đã gửi, 3 đã nhận. Chỉ dùng khi đơn chưa có vận đơn.
+GIAO_HONG = "Không giao được"
 TT_DA_DI = (2, 3)
 RE_SIZE = re.compile(r"^(.*?)[,\s]*\bsize\b\s*(\d+(?:[.,]\d+)?)\s*cm\b\s*(.*)$", re.IGNORECASE)
 
@@ -86,10 +87,13 @@ def doc_don(v):
 
 def da_roi_tu(vd, tt_don, dang_giao):
 	"""Bánh của đơn này đã rời tủ chưa. vd: vận đơn hoặc None; dang_giao: phép chung của trang đơn khách
-	(người của tiệm bấm Bắt đầu giao, hoặc hãng xe nhận chuyến). Mới phân công thì bánh còn trong tủ."""
+	(người của tiệm bấm Bắt đầu giao, hoặc hãng xe nhận chuyến). Mới phân công thì bánh còn trong tủ.
+	Không giao được sau khi đã đi: bánh vẫn là đã rời tủ, máy không tự coi là đã mang về."""
 	if not vd:
 		return _i(tt_don) in TT_DA_DI
-	return vd.get("trang_thai") == "Đã giao" or bool(dang_giao(vd))
+	if vd.get("trang_thai") == "Đã giao" or vd.get("roi_bep_luc"):
+		return True
+	return bool(dang_giao(dict(vd, trang_thai="Đang giao") if vd.get("trang_thai") == GIAO_HONG else vd))
 
 
 def chua_roi(don, vd, dang_giao):
