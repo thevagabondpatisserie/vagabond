@@ -167,7 +167,7 @@ function hop(a) {
   la('gọi đính UNC cả lô đúng lô, đủ tờ, kèm tên zip', a.goi.map(function (x) { return [x.m, x.ts.ma, JSON.parse(x.ts.tep || '[]').map(function (t) { return t.ma; }), x.ts.zip_ten]; }),
     [['vagabond.lo_chi.dinh_unc_lo', 'LC-GIA-886', ['FILE-GIA-1', 'FILE-GIA-2'], 'UNC_LC-GIA-886.zip']]);
   la('hộp báo số tờ vừa đính', /Đính mới 2 tờ UNC/.test(hop(a)), true);
-  la('màn vẽ lại có tệp zip đã đính', !!(a.tl.getElementById('lcUncLo') && /Đính lại UNC cả lô/.test(a.tl.getElementById('lcUncLo').textContent)), true);
+  la('màn vẽ lại có tệp zip đã đính', !!(a.tl.getElementById('lcUncLo') && /Đính thêm UNC cả lô/.test(a.tl.getElementById('lcUncLo').textContent)), true);
 
   /* 2. Lô chưa có bảng kết quả: máy chủ báo chưa đính, màn chỉ cách tải bảng. */
   var b = napApp(zipGia('unc.zip'), { 'vagabond.lo_chi.dinh_unc_lo': function () {
@@ -239,6 +239,27 @@ function hop(a) {
   la('Tải kết quả từ MB: gửi bảng và từng tờ, không gửi nguyên zip', m.tai.map(function (x) { return x.tep; }),
     ['Ket qua giao dich.pdf', '99990001_FT2688000000001.pdf', '99990001_FT2688000000002.pdf']);
   la('Tải kết quả từ MB: gọi đọc với đủ 3 tệp', m.goi.filter(function (x) { return x.m === 'vagabond.lo_chi.nap_ket_qua_mb'; }).map(function (x) { return JSON.parse(x.ts.tep).length; }), [3]);
+
+  /* v1180: kết quả có tệp tải nhầm thì hộp thoại cảnh báo, không báo "Đã đọc" như thường. */
+  for (var ca of [[{ bo_tep: ['Tệp nham.pdf là bảng kết quả của lô khác (LC-GIA-2).'], thanh_cong: 2 }, /Có tệp tải nhầm/, /nham\.pdf[\s\S]*Máy đã bỏ tệp này/],
+    [{ bo_tep: [], thanh_cong: 0 }, /Chưa lệnh nào thành công/, /0\/2 lệnh/], [{ thanh_cong: 2 }, /Đã đọc kết quả MB/, /2\/2 lệnh/]]) {
+    var w = napApp([new File([toGia(9)], 'kq.pdf', { type: 'application/pdf' })],
+      { 'vagabond.ho_so_bo_sung.nen_tep': function (ts) { return { ma: ts.tep, ten: 'kq.pdf', url: '/x' }; },
+        'vagabond.lo_chi.nap_ket_qua_mb': function () { return { lo: loGia(), nap: Object.assign({ co_bang: true, so_dong: 2, loi: [], unc_moi: 0, unc_bo: [], khong_doc: 0 }, ca[0]) }; } }, { tran: 10 * MB });
+    w.g.lcVeLo(loGia()); await nghi(); await w.tl.getElementById('lcMb').onclick(); await nghi();
+    var chu = w.tl.body.textContent;
+    la('tải nhầm: ' + ca[1], [ca[1].test(chu), ca[2].test(chu), /Có tệp tải nhầm/.test(chu)], [true, true, !!(ca[0].bo_tep || []).length]);
+  }
+
+  /* Codex #1176 (quy tắc 17): 30 lần đính vẫn một dòng đếm, nằm dưới nút, tệp nào cũng mở được. */
+  var tc = napApp(null, {}), l30 = loGia(), cu30 = [];
+  for (var q3 = 0; q3 < 30; q3++) cu30.push({ ten: 'dot-' + q3 + '.zip', url: '/private/files/dot-' + q3 + '.zip' });
+  l30.unc_lo = { ten: 'moi.zip', url: '/x', luc: '2026-12-29 09:00:00', cu: cu30 };
+  tc.g.lcVeLo(l30); await nghi();
+  var h30 = tc.tl.getElementById('vgbBody').innerHTML, dt = h30.indexOf('data-lctepcu2'), cuoiDt = h30.indexOf('</details>', dt);
+  la('30 tệp đính trước: một dòng đếm, dưới nút, mọi tệp nằm trong phần gập',
+    [/Xem 30 tệp đính trước/.test(h30), dt > h30.indexOf('id="lcUncLo"'), h30.indexOf('dot-0.zip') > dt, h30.lastIndexOf('dot-29.zip') < cuoiDt], [true, true, true, true]);
+  la('chưa có tệp cũ: không vẽ', tc.g.lcTepCu([]) + tc.g.lcTepCu(null), '');
 
   /* 3. Zip quá 30 MB: chặn trên màn, không tải lên. */
   var c = napApp({ name: 'unc.zip', size: 31 * MB }, {});
