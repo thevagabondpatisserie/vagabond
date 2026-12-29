@@ -214,6 +214,10 @@ CUA_NGO = {
 	"goi_y_mua.py": ["bao_cao_goi_y", "cap_quay", "danh_muc", "dat_muc_giu", "doi_nhieu", "duoi_muc_giu", "goi_y_dat_truoc", "luu_cai_dat", "luu_cap", "man_hinh"],
 	# v949 Brief thiết kế: quyền theo brief_thiet_ke.quyen ở máy chủ (người soạn, người duyệt, đúng người được giao).
 	"brief_thiet_ke.py": ["cai_dat", "chi_tiet", "danh_dau", "danh_sach", "duyet", "gop_y", "huy", "nhan", "nop", "sua", "tao", "tao_bai", "tra_lai", "xoa_gop_y"],
+	# v1200 Đặt in: quyền theo dat_in.quyen ở máy chủ (người làm, người giao, Thu mua, giám đốc).
+	"dat_in.py": ["bo_gia", "chua_dong_y", "da_dat", "doc_gia", "doi_gia", "duyet_gia", "gui_nha_in", "in_lai", "ket_qua_doc", "khong_in", "tat_link", "tep_soan_don", "them_gia"],
+	# Link gửi nhà in: khách vãng lai, mã 12 ký tự ngẫu nhiên, chỉ tên miền supplier, 20 lượt một giờ.
+	"trang_nha_in.py": ["gui_gia"],
 	# v954 Kế hoạch marketing: quyền theo ke_hoach_marketing.quyen ở máy chủ (người lập, đúng người được giao việc, giám đốc).
 	"ke_hoach_marketing.py": ["cai_dat", "chi_tiet", "danh_dau", "danh_sach", "duyet", "ghi_chi", "huy", "lich", "lich_ky", "luu_viec", "sua", "tao", "tao_bai", "tra_lai", "xoa_chi", "xoa_viec"],
 	# v958 Giảm giá Food App: xem như Lãi và quảng cáo Food App, lập Marketing, duyệt giám đốc.

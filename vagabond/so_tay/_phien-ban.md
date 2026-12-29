@@ -12,6 +12,17 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1200
+- Đặt in: báo giá, duyệt giá, in lại
+- Giao brief thiết kế cho Designer
+- Góp ý và duyệt bản thiết kế
+Mới: Bao bì, In ấn duyệt mẫu xong thì ghi báo giá nhà in, Thu mua duyệt giá, đặt in ngay trên brief; file in, báo giá, giá lần trước nằm chung một chỗ. | Đặt in: báo giá, duyệt giá, in lại
+Mới: Nút Gửi nhà in tạo link để dán vào Zalo; nhà in xem file, chất liệu, quy cách và điền giá ngay trên link, giá vào thẳng brief. | Đặt in: báo giá, duyệt giá, in lại
+Mới: In lại mẫu cũ một lần bấm, file đã duyệt có sẵn. | Đặt in: báo giá, duyệt giá, in lại
+Mới: Bao bì, In ấn có ô In cho ai và nút Đã có file in để khỏi qua bước thiết kế. | Giao brief thiết kế cho Designer
+Việc Marketing: Mẫu in duyệt xong thì designer bấm Gửi nhà in, dán link vào Zalo cho nhà in; chờ Thu mua duyệt giá rồi mới đặt in. | Đặt in: báo giá, duyệt giá, in lại
+Việc Kế toán / Thu mua: Thu mua duyệt giá in ở Brief thiết kế khi có tin; cần đơn mua thì bấm Soạn đơn mua. | Đặt in: báo giá, duyệt giá, in lại
+
 ## v1190
 - Xem đơn mua hàng, hàng về tới đâu
 - Trả trước cho nhà cung cấp khi chưa có hoá đơn

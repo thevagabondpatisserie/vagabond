@@ -452,7 +452,7 @@ Từ khoá: brief, thiết kế, designer, giao việc, bao bì, hộp bánh, vi
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Marketing, quản lý, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[＋ Brief mới]] |
+| Marketing, quản lý, giám đốc; Thu mua với Bao bì, In ấn | Brief thiết kế (/brief-thiet-ke) | [[＋ Brief mới]] |
 
 Mỗi việc thiết kế là một brief: đủ yêu cầu, một người làm, một hạn. Chữ gõ dở tự lưu trên máy.
 
@@ -460,8 +460,9 @@ Mỗi việc thiết kế là một brief: đủ yêu cầu, một người làm
 1. Mở Marketing, chọn Brief thiết kế, bấm [[＋ Brief mới]].
 2. Chọn loại: Mạng xã hội, Bao bì, Video hoặc In ấn. Khổ ảnh, khổ video tự điền theo nơi đăng.
 3. Điền Tên việc, Để làm gì. Chưa nghĩ ra chữ lên hình thì bấm [[✨ Gợi ý chữ]], chọn một trong ba bộ rồi bấm [[Dùng chữ này]]; vẫn sửa được. Ảnh không cần chữ thì bấm [[Không có chữ]]. Thêm ảnh mẫu.
-4. Chọn Cần xong trước và Giao cho, bấm [[Gửi Designer]].
-5. Cần đổi yêu cầu, hạn hay người làm: mở brief, bấm [[Sửa yêu cầu, đổi hạn, đổi người]].
+4. Bao bì, In ấn: chọn In cho ai (Tiệm dùng hay In cho đơn khách). Có sẵn file in thì bấm [[Đã có file in]] rồi đính kèm, khỏi qua bước thiết kế.
+5. Chọn Cần xong trước và Giao cho, bấm [[Gửi Designer]].
+6. Cần đổi yêu cầu, hạn hay người làm: mở brief, bấm [[Sửa yêu cầu, đổi hạn, đổi người]].
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -503,7 +504,7 @@ Từ khoá: duyệt thiết kế, góp ý, ghim, trả lại, sửa bản, duy�
 |---|---|---|
 | Marketing, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[Duyệt]] |
 
-Mạng xã hội, In ấn: Marketing duyệt là xong. Bao bì, Video: Marketing duyệt trước, giám đốc duyệt cuối.
+Mạng xã hội, In ấn: Marketing duyệt là xong mẫu. Bao bì, Video: Marketing duyệt trước, giám đốc duyệt cuối. Bao bì, In ấn duyệt mẫu xong thì sang bước báo giá, xem mục Đặt in: báo giá, duyệt giá, in lại.
 
 **Các bước**
 1. Mở brief Chờ duyệt, xem bản mới nhất.
@@ -517,6 +518,39 @@ Mạng xã hội, In ấn: Marketing duyệt là xong. Bao bì, Video: Marketing
 |---|---|
 | Người làm không tự duyệt bản của mình | Nhờ người khác trong Marketing hoặc giám đốc duyệt |
 | Brief vừa đổi ở máy khác, đã nạp bản mới | Xem lại rồi bấm tiếp |
+
+## Đặt in: báo giá, duyệt giá, in lại
+Từ khoá: in ấn, bao bì, nhà in, báo giá in, duyệt giá in, file in, link gửi nhà in, gửi nhà in, in lại, hộp, túi, tem, thiệp, đặt in, giá lần trước, in cho khách
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Designer | Brief thiết kế (/brief-thiet-ke) | [[Gửi nhà in]], [[Ghi báo giá]], [[Đã đặt in]] |
+| Thu mua, giám đốc | Brief thiết kế (/brief-thiet-ke) | [[Duyệt giá]], [[Chưa đồng ý]], [[Soạn đơn mua]] |
+
+Brief Bao bì, In ấn duyệt mẫu xong thì đi tiếp ngay trên brief đó: Báo giá, Duyệt giá, Đặt in. File in, báo giá, giá các lần trước nằm chung một chỗ.
+
+**Các bước**
+1. Designer mở brief, bấm [[Gửi nhà in]], kiểm chất liệu, số lượng, quy cách rồi bấm [[Tạo link và chép]]. Mở Zalo, dán vào khung chat với nhà in. Một link gửi được nhiều nhà in.
+2. Nhà in mở link, xem quy cách, tải file in, điền giá và bấm Gửi báo giá: giá vào thẳng brief, Thu mua nhận tin. Nhà in gửi báo giá qua Zalo thì designer bấm [[Ghi báo giá]], chọn ảnh hoặc PDF. Hệ thống đọc và điền nhà in, tổng tiền, số lượng; so lại rồi bấm [[Gửi Thu mua duyệt]]. Có nhà in khác thì bấm [[＋ Báo giá khác]].
+3. Thu mua nhận tin Zalo và thấy ở Việc cần làm. Màn cho biết đơn giá cao hay thấp hơn lần trước bao nhiêu phần trăm. Bấm [[Duyệt giá]], hoặc [[Chưa đồng ý]] kèm lý do để designer hỏi lại.
+4. Giá đã duyệt: designer đặt nhà in rồi bấm [[Đã đặt in]], chọn ngày hẹn giao.
+5. Cần đơn mua thì Thu mua bấm [[Soạn đơn mua]]: hệ thống soạn từ chính tờ báo giá đã duyệt, đơn nối sẵn với brief.
+6. Lần sau in tiếp: mở brief cũ, bấm [[In lại mẫu này]], ghi số lượng, ngày cần hàng. File đã duyệt có sẵn, vào thẳng bước báo giá.
+
+**Vì sao bị chặn**
+| Máy báo | Cách gỡ |
+|---|---|
+| Chỉ Thu mua hoặc giám đốc duyệt giá in | Chờ Thu mua duyệt |
+| Giá chưa được duyệt nên chưa đặt in được | Ghi báo giá rồi chờ Thu mua duyệt |
+| Đã có đơn mua theo giá này | Huỷ đơn mua đó trước rồi mới đổi giá |
+
+**Lưu ý**
+- Link gửi nhà in mở được 30 ngày. Nhà in không thấy giá cũ, đơn khách, báo giá của nhà khác. Gửi nhầm thì bấm [[Tắt link]].
+- Nhà in gửi nhầm hay gửi trùng: bấm [[Bỏ báo giá]] ở dòng đó.
+- Tổng tiền ghi số phải trả, đã gồm thuế.
+- In cho đơn khách: đơn của khách phải có dòng tiền in thì hoá đơn xuất cho khách mới có khoản này.
+- Hoá đơn của nhà in về thì hiện trên brief: khớp hay lệch giá đã duyệt, đã trả chưa. Trả tiền vẫn làm ở Hồ sơ thanh toán như cũ.
+- Tìm file in, giá cũ: ô Loại chọn Bao bì hoặc In ấn, ô trạng thái chọn [[Đã đặt in]].
 
 ## Soạn và duyệt bài đăng mạng xã hội
 Từ khoá: bài đăng, mạng xã hội, Facebook, Instagram, Threads, Zalo OA, Story, lịch đăng, AI soạn chữ, giờ vàng
