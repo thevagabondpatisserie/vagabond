@@ -14,7 +14,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v1213
 - Quyền theo bộ phận: soạn đề xuất và xem trước
-Mới: Bảng quyền theo bộ phận quản được thêm 19 mục Kho, Sản xuất, Mua hàng. Người được thêm mục chỉ xem, giá trị và giá vốn được ẩn. Quyền chỉ đổi từ lần Giám đốc bấm Áp dụng kế tiếp. | Quyền theo bộ phận: soạn đề xuất và xem trước
+Mới: Bảng quyền quản thêm 19 mục Kho, Sản xuất, Mua hàng. Người được thêm chỉ xem, giá vốn và số điện thoại khách được ẩn. Quyền đổi từ lần Giám đốc bấm Áp dụng kế tiếp. | Quyền theo bộ phận: soạn đề xuất và xem trước
 
 ## v1169
 

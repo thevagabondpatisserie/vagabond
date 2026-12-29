@@ -920,6 +920,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_quyen_b2b3_2,
 	thu_quyen_b2b3_po,
 	thu_che_lien_he,
+	thu_che_lien_he_crm,
 	thu_quyen_bang_gia_tai_san,
 	thu_quyen_ncc_no,
 	thu_quyen_cn_tang_quy,
