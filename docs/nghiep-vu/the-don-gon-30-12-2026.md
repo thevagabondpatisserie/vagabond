@@ -12,6 +12,8 @@ Trạng thái: anh Việt giao ngày 30/12/2026, làm ở v1216. Tài liệu nà
 | Việc | Chọn | Cách khác đã cân nhắc |
 |---|---|---|
 | Tên bánh | Mỗi bánh một hàng: ảnh, tên đậm, chip cỡ, chip số lượng (tô đậm từ hai chiếc), chip màu | Cả tên cũng là chip: tên dài thành khối viền to, khó đọc hơn chữ đậm |
+| Số lượng | Ghi chữ "2 cái" (hàm `vdSl`), mọi chỗ của màn Đơn hàng. Anh Việt 30/12: "Cái x2 x1 khó hiểu" | x2 như trên hoá đơn: người đọc không hiểu |
+| Đồ kèm | Mỗi món một dòng (hàm `vdGcKem`), quá năm món thì thẻ hiện bốn, đếm phần còn lại. Anh Việt 30/12: "Đồ kèm cũng chia dòng ra chứ đừng gộp" | Nối bằng dấu phẩy: dễ sót món |
 | Lời chúc, thiệp | Nhãn màu đứng thẳng cột bên trái, chữ bên phải, nằm ngay dưới đúng bánh | Gom hết xuống cuối thẻ: phải tự nối lời chúc với bánh |
 | Ghi chú không khớp bánh trên đơn | Vẫn hiện, ghi rõ "Cho bánh ..." hoặc "Ghi chú cỡ ...". Chỉ nhắc, không chặn | Bỏ đi: mất chữ của khách |
 | Phần không nhận ra | Để nguyên ở nhãn Ghi chú | Đoán: sai lời chúc còn tệ hơn |

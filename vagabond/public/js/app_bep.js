@@ -32114,6 +32114,19 @@ function vdGcHang(k, chip, chu, gon, dam) {
     (chu ? '<span style="flex:1;min-width:0;font-size:14px;line-height:1.5;color:' + (dam ? m[1] : '#1d2939') + ';font-weight:' + (dam ? 700 : 400) + ';overflow-wrap:anywhere;white-space:pre-line">' +
       (gon ? '<span style="display:-webkit-box;-webkit-line-clamp:' + gon + ';-webkit-box-orient:vertical;overflow:hidden">' + h(chu) + '</span>' : h(chu)) + '</span>' : '') + '</div>';
 }
+/* Số lượng ghi bằng chữ ở mọi chỗ của màn Đơn hàng (anh Việt 30/12/2026: "Cái x2 x1 khó hiểu"). */
+function vdSl(n) { return (Number(n) || 0) + ' cái'; }
+/* Đồ kèm: mỗi món một dòng, không nối bằng dấu phẩy (anh Việt 30/12/2026: "Đồ kèm cũng chia dòng ra chứ đừng gộp").
+   ds: [{ten, sl}], sl bỏ trống khi số đã nằm trong chữ khách ghi. gon: thẻ đơn quá năm món thì hiện bốn dòng, còn lại đếm số. */
+function vdGcKem(chip, ds, gon) {
+  var m = VD_GC_MAU.ghi, hien = gon && ds.length > 5 ? ds.slice(0, 4) : ds;
+  return '<div data-gc="ghi" style="display:flex;flex-direction:row;align-items:flex-start;gap:8px;margin-top:5px">' +
+    '<span style="flex:none;box-sizing:border-box;min-width:86px;text-align:center;background:' + m[0] + ';color:' + m[1] + ';border-radius:8px;padding:2px 8px;font-size:13px;font-weight:700;line-height:1.45;white-space:nowrap">' + h(chip) + '</span>' +
+    '<span style="flex:1;min-width:0;font-size:14px;line-height:1.5;color:#1d2939">' + hien.map(function (x, i) {
+      return '<span data-gckem style="display:flex;flex-direction:row;align-items:baseline;gap:10px;' + (i ? 'margin-top:4px;padding-top:4px;border-top:1px solid #eaecf0' : '') + '"><span style="flex:1;min-width:0;overflow-wrap:anywhere">' + h(x.ten) + '</span>' +
+        (x.sl === undefined ? '' : '<b style="flex:none;white-space:nowrap">' + vdSl(x.sl) + '</b>') + '</span>';
+    }).join('') + (ds.length > hien.length ? '<span style="display:block;margin-top:4px;color:#475467;font-size:13.5px">và ' + (ds.length - hien.length) + ' món nữa, bấm để xem đủ</span>' : '') + '</span></div>';
+}
 /* Phần của một chiếc bánh. ten: ghi tên bánh đứng đầu khi ghi chú không nằm ngay dưới đúng bánh đó. */
 function vdGcBanh(b, gon, ten) {
   var tb = [b.ten, b.co].filter(Boolean).join(' ');
@@ -32123,7 +32136,7 @@ function vdGcBanh(b, gon, ten) {
     (b.thiep || []).map(function (t) {
       var nho = t.loai === 'Thiệp nhỏ' || t.loai === 'Thiệp', loai = nho ? '' : t.loai.replace(/^Thiệp\s*/, '');
       return vdGcHang('thiep', nho ? t.loai : 'Thiệp', (loai ? loai.charAt(0).toUpperCase() + loai.slice(1) + ': ' : '') + (t.trang ? 'Để trắng' : t.chu || 'Chưa có chữ'), gon && 2);
-    }).join('') + ((b.kem || []).length ? vdGcHang('ghi', 'Kèm', b.kem.join(', '), gon) : '');
+    }).join('') + ((b.kem || []).length ? vdGcKem('Kèm', b.kem.map(function (x) { return { ten: x }; }), gon) : '');
 }
 /* Phần chung của cả đơn. Dị ứng đứng đầu, có ở mọi nơi hiện đơn. */
 function vdGcDau(gc) { return (gc.di_ung ? vdGcHang('do', 'Dị ứng', gc.di_ung, 0, 1) : '') + (gc.khong_co ? vdGcHang('ghi', 'Không cắm cờ', '') : ''); }
@@ -32147,7 +32160,7 @@ function vdKhoiDoiChieu(o, tich) {
   };
   return '<div style="display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-bottom:8px">' + sddMa(o.ma) + '<b style="font-size:16px">' + h(o.khach || 'Khách') + '</b></div>' +
     (tich ? '' : '<div style="font-size:15px;line-height:1.5;padding:9px 0">' + (so ? 'Hỏi khách bốn số cuối điện thoại: <b data-dcso style="font-size:18px;letter-spacing:1px">' + so + '</b>' : 'Đơn không có số điện thoại: hỏi khách tên và món đã đặt.') + '</div>') +
-    ((o.mon || []).map(function (m) { return dong('<span style="flex:1;min-width:0;overflow-wrap:anywhere">' + h(m.ten || '') + '</span><b style="flex:none">x' + (Number(m.sl) || 0) + '</b>', anhMon(m.anh || '')); }).join('') ||
+    ((o.mon || []).map(function (m) { return dong('<span style="flex:1;min-width:0;overflow-wrap:anywhere">' + h(m.ten || '') + '</span><b style="flex:none">' + vdSl(m.sl) + '</b>', anhMon(m.anh || '')); }).join('') ||
       dong('<span style="flex:1;min-width:0">Đơn chưa có danh sách món, xem lại đơn gốc.</span>')) +
     dong('<span style="flex:1;min-width:0;overflow-wrap:anywhere">' + (o.gc && vdGcDu(o.gc) ? vdGcDu(o.gc) : o.loi_chuc ? 'Lời chúc: <b style="color:#6d28d9">' + h(o.loi_chuc) + '</b>' : 'Không có lời chúc') + '</span>');
 }
@@ -86855,11 +86868,11 @@ function sddMonThe(r) {
       var m = x.m, sl = Number(m.sl) || 0;
       return '<div data-sddbanh style="display:flex;flex-direction:row;align-items:center;gap:9px;margin-top:6px">' + anhMon(m.anh || (k ? '' : r.anh)) +
         '<div style="flex:1;min-width:0;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 6px"><b style="font-size:15.5px;line-height:1.35;color:#0b2a33;overflow-wrap:anywhere">' + h(m.ten_ngan || m.ten) + '</b>' +
-        (m.co ? sddChipMon(m.co) : '') + sddChipMon('x' + sl, sl > 1) + (m.mau ? sddChipMon('Màu ' + m.mau) : '') + '</div></div>' + gon(cua(x.i));
+        (m.co ? sddChipMon(m.co) : '') + sddChipMon(vdSl(sl), sl > 1) + (m.mau ? sddChipMon('Màu ' + m.mau) : '') + '</div></div>' + gon(cua(x.i));
     }).join('') + (banh.length > hien.length ? '<div style="font-size:13.5px;color:#475467;margin-top:5px">và ' + (banh.length - hien.length) + ' bánh nữa, bấm để xem đủ</div>' : '') +
     /* Ghi chú không khớp bánh nào đang có thì phải ghi tên. Bánh bị ẩn vì đơn dài thì ghi chú của nó ở bảng xem đơn. */
     gon(ds.filter(function (b) { return b.o === null || b.o === undefined || (!banh.length && thay.indexOf(b.o) < 0); }), 1) +
-    (kem.length ? vdGcHang('ghi', 'Đồ kèm', kem.map(function (x) { return (x.m.ten_ngan || x.m.ten) + ' x' + (Number(x.m.sl) || 0); }).join(', '), 2) : '') +
+    (kem.length ? vdGcKem('Đồ kèm', kem.map(function (x) { return { ten: x.m.ten_ngan || x.m.ten, sl: x.m.sl }; }), 1) : '') +
     vdGcCuoi(gc.con && gc.con === (r.vdo || {}).ly_do_loi ? Object.assign({}, gc, { con: '' }) : gc, 2);
 }
 function sddTenDiem(kq, ma) {
@@ -87722,7 +87735,7 @@ function sddBangMon(rows) {
   var mon = sddTongMon(sddConLam(rows)), nKem = mon.filter(function (m) { return m.kem; }).length;
   return '<div style="font-size:17px;font-weight:800;margin-bottom:6px">Cần chuẩn bị · ' + (mon.length - nKem) + ' món</div>' +
     mon.map(function (m, i) {
-      return (nKem && i === mon.length - nKem ? '<div data-sddkem style="font-size:14px;font-weight:800;color:#475467;margin-top:14px;padding-bottom:4px">Đồ kèm theo đơn · ' + nKem + ' món</div>' : '') + sddMonDong(m.ten, m.anh, '<b style="font-size:15px">x' + m.sl + '</b>');
+      return (nKem && i === mon.length - nKem ? '<div data-sddkem style="font-size:14px;font-weight:800;color:#475467;margin-top:14px;padding-bottom:4px">Đồ kèm theo đơn · ' + nKem + ' món</div>' : '') + sddMonDong(m.ten, m.anh, '<b style="font-size:15px">' + vdSl(m.sl) + '</b>');
     }).join('');
 }
 /* THUẦN: tên màn gốc theo khoá điều hướng. */
@@ -87917,7 +87930,7 @@ function sddGanGiao(ov, r, hoi) {
 }
 /* Xem gọn (đơn không sửa trên màn này, hay máy chủ báo khoá): cùng bố cục khối, kèm lý do. */
 function sddXemChi(r, kq, lyDo) {
-  var mon = (r.mon || []).map(function (m) { return sddMonDong(m.ten, m.anh, '<b style="font-size:15px">x' + (Number(m.sl) || 0) + '</b>'); }).join('') ||
+  var mon = (r.mon || []).map(function (m) { return sddMonDong(m.ten, m.anh, '<b style="font-size:15px">' + vdSl(m.sl) + '</b>'); }).join('') ||
     '<div style="font-size:14px;color:#667085">Chưa có món.</div>';
   var ov = sddMoSheetCt(sddDauCt(r) + sddKhoiGiao(r) +
     sddKhoi('NHẬN BÁNH', sddDongXem('Ngày nhận', h(sddNgayThuong(r.ngay, kq.hom_nay)) + (r.gio ? ' · <b>' + sddLien(sddGioGon(r.gio)) + '</b>' : '')) +
@@ -88143,7 +88156,7 @@ function ddeVe(d) {
   function dong(a, b) { return sddDongXem(a, b); }
   function nut(id, chu, them) { return '<button type="button" class="btn gh" id="' + id + '" style="margin:0;min-height:48px' + (them || '') + '">' + chu + '</button>'; }
   var mon = p.mon.map(function (m) {
-    return sddMonDong(m.ten || m.ma, m.anh, '<span style="flex:none;text-align:right"><b style="font-size:15px">x' + m.sl + '</b><span style="display:block;font-size:13px;color:#475467">' +
+    return sddMonDong(m.ten || m.ma, m.anh, '<span style="flex:none;text-align:right"><b style="font-size:15px">' + vdSl(m.sl) + '</b><span style="display:block;font-size:13px;color:#475467">' +
       (m.qua ? 'Quà tặng' : money(m.gia * m.sl - (Number(m.giam) || 0)) + ' đ') + '</span></span>');
   }).join('');
   var con = t.con > 0, tra = con || t.da_tra > 0, nhan = p.nhan_rieng ? h(p.ten_nhan) + (p.sdt_nhan ? ' · ' + h(p.sdt_nhan) : '') : '';

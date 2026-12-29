@@ -59,7 +59,7 @@ MAN = ["sddLyDoKhoa", "sddGc", "sddNgayThuong", "sddBanSua", "sddKhoi", "sddONha
 
 
 def _ma_man():
-	return NEN + _bien("63-don-dat-truoc.js", "SDD_KHOA_SUA") + _bien("12-van-don.js", "VD_GC_MAU") + _js("12-van-don.js", "vdGcHang", "vdGcBanh", "vdGcDau", "vdGcCuoi", "vdGcDu") + _js("00-nen.js", "anhMon", "addDays") + \
+	return NEN + _bien("63-don-dat-truoc.js", "SDD_KHOA_SUA") + _bien("12-van-don.js", "VD_GC_MAU") + _js("12-van-don.js", "vdGcHang", "vdSl", "vdGcKem", "vdGcBanh", "vdGcDau", "vdGcCuoi", "vdGcDu") + _js("00-nen.js", "anhMon", "addDays") + \
 		_js("97-hop-thu.js", "htkTomSua") + _js("63-don-dat-truoc.js", *MAN)
 
 

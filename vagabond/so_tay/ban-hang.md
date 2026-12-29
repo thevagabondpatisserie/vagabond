@@ -4378,7 +4378,7 @@ Từ khoá: lời chúc, thiệp, bánh tặng, dị ứng, cỡ bánh, số lư
 | Sales, Quầy, quản lý cửa hàng | Bán hàng, ô Đơn hàng | Bấm vào đơn để xem đủ chữ |
 
 **Các bước**
-1. Đọc từng hàng bánh: ảnh, tên, cỡ, số lượng, màu. Từ hai chiếc trở lên, ô số lượng tô đậm.
+1. Đọc từng hàng bánh: ảnh, tên, cỡ, số lượng (1 cái, 2 cái), màu. Từ 2 cái trở lên, ô số lượng tô đậm.
 2. Đọc các nhãn ngay dưới bánh. Nhãn nằm dưới bánh nào là của bánh đó.
 3. Chữ dài thì thẻ rút gọn. Bấm vào đơn, xem khối Lời chúc và ghi chú để đọc đủ.
 4. Kiểm hộp và Khách đã lấy cũng hiện cùng các nhãn này để đối chiếu.
@@ -4391,6 +4391,7 @@ Từ khoá: lời chúc, thiệp, bánh tặng, dị ứng, cỡ bánh, số lư
 | Bánh tặng (xanh) | Không bỏ hoá đơn vào hộp |
 | Ghi chú cỡ (đỏ) | Ghi chú ghi cỡ khác với bánh trên đơn |
 | Cho bánh | Lời chúc ghi cho bánh không còn trên đơn |
+| Đồ kèm | Mỗi món một dòng, số lượng ở cuối dòng |
 
 **Lưu ý**
 - Hệ thống tự tách từ ô ghi chú của đơn. Phần nào chưa nhận ra thì nằm nguyên ở nhãn Ghi chú, không mất chữ.

@@ -110,12 +110,12 @@ function napApp(vai, rong, kho) {
   var chu = function (x) { return x.textContent.replace(/\u00a0/g, ' '); }, dem = function (s, t) { return s.split(t).length - 1; };
   var gc = function (x) { return x.querySelectorAll('[data-gc]').map(function (o) { return o.getAttribute('data-gc') + ':' + chu(o); }); };
   var t1 = a.the('VGB2611E0001'), t2 = a.the('VGB2611E0002'), t3 = a.the('101495');
-  la('tên bánh hiện đúng một lần, có chip cỡ và số lượng', [dem(chu(t1), 'Epi'), dem(chu(t1), '12cm'), chu(t1.querySelector('[data-sddbanh]'))], [1, 1, '🍰Epi12cmx1']);
+  la('tên bánh hiện đúng một lần, có chip cỡ và số lượng', [dem(chu(t1), 'Epi'), dem(chu(t1), '12cm'), chu(t1.querySelector('[data-sddbanh]'))], [1, 1, '🍰Epi12cm1 cái']);
   la('lời chúc là chip riêng, bánh tặng là chip riêng, chữ khách được thoát', gc(t1), ['chuc:Lời chúcMừng &lt;Na&gt;', 'tang:Bánh tặngKhông kèm hoá đơn']);
   la('không còn thẻ con tên Na', t1.querySelectorAll('na').length, 0);
-  la('đơn nhiều bánh: mỗi bánh một hàng, dòng chọn màu và đồ kèm không thành bánh', t2.querySelectorAll('[data-sddbanh]').map(chu), ['🍰Epi12cmx2', '🍰Candle16cmx1Màu Hồng']);
+  la('đơn nhiều bánh: mỗi bánh một hàng, dòng chọn màu và đồ kèm không thành bánh', t2.querySelectorAll('[data-sddbanh]').map(chu), ['🍰Epi12cm2 cái', '🍰Candle16cm1 cáiMàu Hồng']);
   la('ghi chú nằm dưới đúng bánh; khác cỡ thì nói; bánh không còn trong đơn thì ghi tên', gc(t2),
-    ['do:Dị ứnghạt điều', 'do:Ghi chú cỡ16cm', 'chuc:Lời chúcLời E', 'chuc:Lời chúcLời C', 'thiep:Thiệp nhỏĐể trắng', 'ghi:Cho bánhRose 12cm', 'chuc:Lời chúcLời R', 'ghi:KèmNến số 7', 'ghi:Đồ kèmDĩa giấy x10', 'ghi:Ghi chúGọi trước 15 phút', 'ghi:Hoá đơnCông ty Giả']);
+    ['do:Dị ứnghạt điều', 'do:Ghi chú cỡ16cm', 'chuc:Lời chúcLời E', 'chuc:Lời chúcLời C', 'thiep:Thiệp nhỏĐể trắng', 'ghi:Cho bánhRose 12cm', 'chuc:Lời chúcLời R', 'ghi:KèmNến số 7', 'ghi:Đồ kèmDĩa giấy10 cái', 'ghi:Ghi chúGọi trước 15 phút', 'ghi:Hoá đơnCông ty Giả']);
   la('dữ liệu bản cũ chưa có gc vẫn hiện đủ chữ', gc(t3), ['chuc:Lời chúcBản cũ', 'ghi:Ghi chúGọi &lt;trước&gt;']);
   /* Bảng đối chiếu hộp: cùng khối, hai bánh trở lên thì ghi rõ tên. */
   var d = a.tl.createElement('div'); d.innerHTML = g.vdKhoiDoiChieu(g.sddDoiChieu(rows()[1]), true);
@@ -129,6 +129,15 @@ function napApp(vai, rong, kho) {
   for (var i = 0; i < 20; i++) nhieu.gc.banh.push({ ten: 'Epi', co: '12cm', chuc: 'Lời ' + i, o: 0, thiep: [{ loai: 'Thiệp nhỏ', chu: 'T' + i }] });
   d.innerHTML = g.sddMonThe(nhieu); la('thẻ có trần, nói còn bao nhiêu', [gc(d).length, chu(d.querySelector('[data-sddgcthem]'))], [4, 'và ghi chú của 18 chiếc nữa, bấm để xem đủ']);
   d.innerHTML = g.vdGcDu(nhieu.gc); la('bảng xem đơn đủ 20', gc(d).filter(function (x) { return /^chuc/.test(x); }).length, 20);
+  /* Anh Việt 30/12/2026: "Cái x2 x1 khó hiểu", "Đồ kèm cũng chia dòng ra chứ đừng gộp". */
+  var dong = function (x) { return x.querySelectorAll('[data-gckem]').map(chu); }, nk = rows()[0];
+  var kem = function (n) { var ds = [{ ten: 'Epi', ten_ngan: 'Epi', sl: 1 }]; for (var i = 1; i <= n; i++) ds.push({ ten: 'Đồ ' + i, sl: i, kem: 1 }); nk.mon = ds; d.innerHTML = g.sddMonThe(nk); return dong(d); };
+  la('mỗi món đồ kèm một dòng, số lượng bằng chữ', kem(5), ['Đồ 11 cái', 'Đồ 22 cái', 'Đồ 33 cái', 'Đồ 44 cái', 'Đồ 55 cái']);
+  la('quá năm món thì hiện bốn, đếm phần còn lại', [kem(7).length, /và 3 món nữa, bấm để xem đủ/.test(chu(d))], [4, true]);
+  d.innerHTML = g.vdGcDu({ banh: [{ ten: 'Epi', co: '12cm', kem: ['Nến số 7', '2 nĩa <gỗ>', 'a', 'b', 'c', 'd'], o: 0 }] });
+  la('đồ kèm trong ghi chú cũng chia dòng, bảng xem đơn hiện đủ, chữ khách được thoát', dong(d), ['Nến số 7', '2 nĩa &lt;gỗ&gt;', 'a', 'b', 'c', 'd']);
+  d.innerHTML = g.sddBangMon(rows()) + g.vdKhoiDoiChieu(g.sddDoiChieu(rows()[1]), true);
+  la('Cần chuẩn bị, Kiểm hộp không còn x1, x2', /x\d/.test(chu(d)), false);
   d.innerHTML = g.vdKhoiDoiChieu({ mon: [], loi_chuc: '', gc: {} }, true);
   la('đơn không có lời chúc thì nói rõ', /Không có lời chúc/.test(chu(d)), true);
   la('không lỗi ngầm', noMuon, []);
