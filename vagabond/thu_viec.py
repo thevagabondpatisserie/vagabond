@@ -1177,8 +1177,20 @@ def lam_ghi_ct(chi_hs=None):
 def nhan_vien():
 	"""Ô Nhân viên: mọi người có hồ sơ nhân sự hoặc hồ sơ Nhân viên. Không có lương, giấy tờ,
 	số tài khoản. Đọc đủ, không giới hạn số dòng."""
+	from vagabond.quyen_vao import kiem_doc_o
+	from vagabond import cham_cong as cc
 	vai = _vai()
-	_kiem_nv(vai)
+	kiem_doc_o("NSNV", lambda: _kiem_nv(vai))
+	from vagabond.quyen_vao import doc_chinh_sach_hieu_luc
+	cs = doc_chinh_sach_hieu_luc("NSNV")
+	if cs is None or ("luoc_do" in cs and "NSNV" not in cs["pham_vi"]):
+		return _doc_nhan_vien(vai)
+	if not (la_nguoi_duyet(vai) or la_pns(vai) or cc.la_quan_ly_nv(vai)):
+		return _nhan_vien_chi_doc()
+	return _doc_nhan_vien(vai)
+
+
+def _doc_nhan_vien(vai):
 	kq = danh_sach_nv(vai)
 	# v706: người được gán ở Quyền nhân sự theo vài bộ phận chỉ thấy người của các bộ phận đó.
 	from vagabond import cham_cong as cc
@@ -1253,3 +1265,28 @@ def danh_sach_nv(vai, chi_hs=None, chi_nv=None):
 	ra.sort(key=lambda x: (x["ngay_vao"] or ""), reverse=True)
 	return {"dong": ra, "hom_nay": str(hn), "quyen_danh_gia": 1 if la_nguoi_duyet(vai) else 0,
 		"chuyen_ho_so": 1 if hs_m.thao_tac_duoc(vai) else 0, "ghi_nhan_tv": 1 if (la_nguoi_duyet(vai) or _pns_thao_tac(vai)) else 0}
+
+
+def _nhan_vien_chi_doc():
+	from vagabond.ncc import _cong_ty_doc
+	from vagabond import ho_so_nhan_su as hs
+	ct = _cong_ty_doc()
+	ds = hs._tom_tat_cong_ty(ct)
+	truong = ["name", "employee_name", "department", "status", "date_of_joining"]
+	if frappe.get_meta("Employee").has_field("designation"):
+		truong.append("designation")
+	nv = frappe.get_all("Employee", filters={"company": ct}, fields=truong, limit_page_length=0)
+	da = {r.get("nhan_vien") for r in ds}
+	dong = [{"k": r["name"], "ho_ten": r.get("ho_ten"), "bo_phan": r.get("bo_phan"), "ten_bo_phan": r.get("ten_bo_phan"),
+		"ngay_vao": r.get("ngay_bat_dau"), "chu": r.get("trang_thai"), "chuc_danh": r.get("chuc_danh"), "nhom": "dang"} for r in ds]
+	dong += [{"k": r["name"], "ho_ten": r.get("employee_name"), "bo_phan": r.get("department"), "ten_bo_phan": r.get("department"),
+		"ngay_vao": str(r.get("date_of_joining") or ""), "chu": "Đang làm" if r.get("status") == "Active" else "Đã nghỉ",
+		"chuc_danh": r.get("designation"), "nhom": "dang" if r.get("status") == "Active" else "nghi"} for r in nv if r["name"] not in da]
+	return {"chi_doc": 1, "dong": dong, "hom_nay": str(_hom_nay()), "quyen_danh_gia": 0, "chuyen_ho_so": 0, "ghi_nhan_tv": 0}
+
+
+@frappe.whitelist()
+def xem_nsnv(ma=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NSNV", lambda: None)
+	return xem(ma)

@@ -108,7 +108,7 @@ CUA_NGO = {
 		"tep_tra_truoc_apptt",
 	],
 	"ke_toan.py": ["ds_hoa_don_ban", "ds_hoa_don_mua", "tai_tep_hdmua"],
-	"quyen_bo_phan.py": ["xem", "soan_de_xuat", "xem_truoc", "luu_bo_phan", "xem_nguoi", "luu_nguoi"],
+	"quyen_bo_phan.py": ["xem_nscdc", "xem_nsnv", "xem_nguoi_nsnv", "xem", "soan_de_xuat", "xem_truoc", "luu_bo_phan", "xem_nguoi", "luu_nguoi"],
 	"nhan_su.py": ['xem_truoc_thu_moi', 'moi_nhan_su', 'ds_nhan_su_theo_vai', 'khoi_dong', 'o_duoc_vao'],
 	# v1047: bảng ảnh món nhỏ, chỉ người đọc được Item.
 	"anh_nho.py": ["ds"],
@@ -167,12 +167,12 @@ CUA_NGO = {
 	# v622 phân hệ Tuyển dụng: vi_tri_cong_khai và ung_tuyen mở cho khách vãng lai
 	# (form /ung-tuyen); tám hàm của màn Tuyển dụng chặn quyền QUYEN_TUYEN_DUNG.
 	# v699: onboard nhân viên mới và Cài đặt nhân sự (nhân sự đợt 1a, #632).
-	"onboard.py": ["xem", "luu", "duyet", "tra_lai", "gui", "pns_duyet", "pns_tra_lai", "cai_dat_xem", "cai_dat_luu"],
+	"onboard.py": ["xem_nsnv", "xem", "luu", "duyet", "tra_lai", "gui", "pns_duyet", "pns_tra_lai", "cai_dat_xem", "cai_dat_luu"],
 	# v701: hồ sơ nhân sự người mới tự hoàn thiện (nhân sự đợt 1b).
-	"ho_so_nhan_su.py": ["cua_toi", "xem", "dong_y", "luu_phan", "luu_cong_viec", "tai_tep", "xoa_tep", "mo_lai_tep", "xem_tep", "gui", "duyet", "tra_lai",
+	"ho_so_nhan_su.py": ["cua_toi_hsns", "xem_nsnv", "cua_toi", "xem", "dong_y", "luu_phan", "luu_cong_viec", "tai_tep", "xoa_tep", "mo_lai_tep", "xem_tep", "gui", "duyet", "tra_lai",
 		"ngan_hang_chon", "gui_lai_thu_moi"],
 	# v702: đánh giá thử việc, báo Phòng Nhân sự ký hợp đồng và ô Nhân viên (nhân sự đợt 1c).
-	"thu_viec.py": ["mo", "xem", "luu", "duyet", "tra_lai", "gui", "pns_xong", "pns_tra_lai", "nhan_vien", "ghi_nhan_tv", "chay_thu_ct", "ghi_ct"],
+	"thu_viec.py": ["xem_nsnv", "mo", "xem", "luu", "duyet", "tra_lai", "gui", "pns_xong", "pns_tra_lai", "nhan_vien", "ghi_nhan_tv", "chay_thu_ct", "ghi_ct"],
 	"chuyen_ho_so.py": ["chay_thu", "chuyen_that", "moi_tai_khoan", "chay_thu_tv", "nhap_tv", "chay_thu_duyet", "duyet_ipos",
 		"loai_phep", "chay_thu_phep", "nhap_phep"],
 	"anh_dai_dien.py": ["doi_anh", "anh_toi"],
@@ -184,7 +184,7 @@ CUA_NGO = {
 	"nhac_viec.py": ["tap"],
 	"cong_viec.py": ["danh_dau", "danh_sach", "chi_tiet", "xem_tep", "cham_diem", "diem_hoan_thanh", "xuat_diem", "dua_vao_danh_gia",
 		"cai_dat_xem", "cai_dat_luu"],
-	"bo_phan_ns.py": ["ds", "luu"],
+	"bo_phan_ns.py": ["ds_nscdc", "ds", "luu"],
 	"ban_dong_hanh.py": ["chon"],
 	"dau_tich_phuoc.py": ["gui", "hu_dau", "da_moi"],
 	# v896 Pâtisserie University: đề hôm nay, trả lời, tổng quan (chỉ đọc hoặc ghi của chính mình).
@@ -194,11 +194,11 @@ CUA_NGO = {
 	"tang_ca.py": ["gui", "khong"],
 	"cham_hoi.py": ["bu_gio"],
 	"tu_lo_lich.py": ["nhan_ca", "nhuong_ca", "thoi_nhuong", "nhan_nhuong"],
-	"cham_cong.py": ["cai_dat_xem", "cai_dat_luu", "ap_goi_y_diem", "cua_toi", "dong_y", "dong_y_them", "cham", "xem_anh", "anh_dang_ky", "lich_toi", "dong_nghiep",
+	"cham_cong.py": ["xem_anh_nsdy", "cai_dat_xem_nsq", "ds_nguoi_nsq", "ds_nguoi_nscdc", "cai_dat_xem", "cai_dat_luu", "ap_goi_y_diem", "cua_toi", "dong_y", "dong_y_them", "cham", "xem_anh", "anh_dang_ky", "lich_toi", "dong_nghiep",
 		"ds_nguoi", "xep_lich_xem", "xep_them", "xep_bo", "xep_doi", "chep_tuan_truoc", "gui_lich", "bang_cong", "sua_gio", "chi_tiet_ca", "khoa_ky", "xuat", "dang_ky_xem", "dang_ky_gui", "xep_nhan", "xep_nhan_het",
 		"luu_mau_lich", "xoa_mau_lich", "xep_theo_mau"],
 	# v712: tình trạng nhóm cài đặt, báo cáo nhân sự tổng quan, một cửa xuất Excel của Nhân sự.
-	"bao_cao_ns.py": ["cai_dat_tong_quan", "bao_cao_tong_quan", "xuat_excel"],
+	"bao_cao_ns.py": ["xuat_nhan_vien", "xuat_bao_cao", "cai_dat_tong_quan", "bao_cao_tong_quan", "xuat_excel"],
 	"yeu_cau_ns.py": ["gui", "ds_duyet", "xu_ly"],
 	# v794: tệp tính lương, khoá kỳ tự động; phiếu biến động nhân sự.
 	"lich_su_ns.py": ["tu_sua", "doi_tai_khoan", "xu_ly_tai_khoan"],
@@ -210,8 +210,8 @@ CUA_NGO = {
 	"ncc_tra_loi.py": ["xu"],
 	"trang_doi_tac_ns.py": ["gui_ma", "xac_thuc", "thoat", "du_lieu", "chi_tiet", "tai_excel", "quan_ly", "cap", "bat_tat", "hien_nguoi"],
 	"luong_ky.py": ["tinh_trang", "gui_lai", "tai_tep"],
-	"bien_dong_ns.py": ["ds", "nguoi_chon", "cu_cua", "tao", "xu_ly"],
-	"tuyen_dung.py": ["vi_tri_cong_khai", "ung_tuyen", "tong_quan", "dem_cho_goi", "luu_vi_tri", "bat_tat_vi_tri",
+	"bien_dong_ns.py": ["nguoi_chon_nsbd", "cu_cua_nsbd", "ds", "nguoi_chon", "cu_cua", "tao", "xu_ly"],
+	"tuyen_dung.py": ["bo_phan_onboard", "vi_tri_cong_khai", "ung_tuyen", "tong_quan", "dem_cho_goi", "luu_vi_tri", "bat_tat_vi_tri",
 		"them_ho_so", "cap_nhat", "loai", "cham", "ghi_cong_thu", "ghi_lien_he",
 		# v625: tai_cv mở cho khách vãng lai (tải CV trước khi gửi, có trần lượt);
 		# năm hàm AI và tệp CV chặn quyền QUYEN_TUYEN_DUNG ở máy chủ (_uv_xem).
@@ -357,7 +357,7 @@ CUA_NGO = {
 	# `tinh_lai` va `so_lieu_tu_dong` CO Y khong nam trong danh sach. Hai ham
 	# do tinh ra tien hoa hong; mo ra ngoai la cho trinh duyet tu quyet so
 	# tien. Man hinh chi duoc XEM so may chu da tinh, khong duoc tu tinh.
-	"kpi.py": [
+	"kpi.py": ["cai_dat_kpi",
 		"cai_dat", "cham", "chi_tiet", "cua_toi", "danh_sach", "day_chi",
 		"dung_phieu", "duyet", "luu_cai_dat", "nguoi_dung", "tra_lai",
 		# Them 02/09/2026: nhan vien tu lap phieu duyet KPI va hoa hong cho

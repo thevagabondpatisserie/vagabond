@@ -2883,7 +2883,7 @@ function vgbGo(k) {
   if (k === 'NSBAO') return go(scrNsBaoCao);
   if (k === 'NSBD') return go(scrBienDong);
 
-  if (k === 'HSNS') return go(function () { return scrHsns(); });
+  if (k === 'HSNS') return go(function () { return scrHsns(null, false, true); });
   if (k === 'NSNV') return go(scrNv);
   if (k === 'NSMOI') return go(scrMoiNv);
   if (k === 'NSCC') return go(scrCc);

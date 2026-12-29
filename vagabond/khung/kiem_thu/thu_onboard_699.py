@@ -95,6 +95,9 @@ def _kiem_xem_truoc():
 	cay = ast.parse(src)
 	ham = {n.name: n for n in cay.body if isinstance(n, ast.FunctionDef)}
 	def goi_dau(ten):
+		if ten == "cai_dat_xem":
+			dung("cửa cấu hình dùng lõi đã kiểm vai", any(isinstance(n, ast.Call) and getattr(n.func, "id", "") == "_doc_cai_dat_xem" for n in ast.walk(ham[ten])))
+			return goi_dau("_doc_cai_dat_xem")
 		for n in ast.walk(ham[ten]):
 			if isinstance(n, ast.Call) and getattr(n.func, "id", "") in ("_kiem_xem", "_chuyen", "_kiem_cai_dat"):
 				return n.func.id

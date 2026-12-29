@@ -258,7 +258,7 @@ def _cua():
 	src = ast.get_source_segment(mn, ham["_chuyen"])
 	dung("_chuyen kiểm xem trước xung đột và trước đã xử lý", src.find("_kiem_xem(") < src.find("_xung_dot(") < src.find("da_xu_ly_truoc("))
 	src = ast.get_source_segment(mn, ham["nhan_vien"])
-	dung("ô Nhân viên chặn quyền trước khi đọc", src.find("_kiem_nv(") < src.find("danh_sach_nv("))
+	dung("ô Nhân viên chặn quyền trước khi đọc", 0 <= src.find("_kiem_nv(") < src.find("_doc_nhan_vien("))
 	src = ast.get_source_segment(mn, ham["danh_sach_nv"])
 	for o in ("luong", "so_cccd", "so_tai_khoan", "tep", "diem", "nhan_xet"):
 		dung("ô Nhân viên không đọc %s" % o, '"%s"' % o not in src)

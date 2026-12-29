@@ -85,9 +85,10 @@ function nvDem(rows, loc, homNay) {
 }
 
 async function scrNv() {
+  if (qvChan('NSNV', 'Nhân viên')) return;
   if (typeof QB !== 'undefined') QB.nv = null;
   var tieuDe = 'Nhân viên';
-  if (!coQuyenXemNv()) {
+  if (!qvCo('NSNV', coQuyenXemNv())) {
     frame(tieuDe, '<div class="emp"><div class="e1">🔒</div><div>Danh sách nhân viên chỉ mở cho Kế toán, giám đốc, Phòng Nhân sự và người được gán ở Quyền nhân sự.</div></div>');
     return;
   }
@@ -104,6 +105,11 @@ async function scrNv() {
 
 function nvVe() {
   var kq = nvKq || { dong: [] }, rows = kq.dong || [], hn = kq.hom_nay, loc = nvLocS;
+  if (kq.chi_doc) {
+    frame('Nhân viên', '<div class="card" style="padding:12px 14px">Đang ẩn liên hệ, hồ sơ và thu nhập. Chỉ người có quyền nhân sự xem được.</div>' +
+      '<div class="sec">' + rows.length + ' nhân viên</div>' + (rows.length ? rows.map(function (r) { return '<div class="card" style="padding:12px 14px"><b>' + h(r.ho_ten || '') + '</b><div>' + h(r.ten_bo_phan || '') + ' · ' + h(r.chuc_danh || '') + '</div><div>' + h(r.chu || '') + ' · ' + h(dmy(r.ngay_vao || '')) + '</div></div>'; }).join('') : '<div class="emp">Chưa có nhân viên trong công ty.</div>'));
+    return;
+  }
   var dem = nvDem(rows, loc, hn);
   var ds = nvLoc(rows, loc, hn);
   var chip = function (attr, chu, so, dang, mau) { return posChipNut(attr, chu + ' ' + money(so || 0), dang, false, mau || '#0d9488').replace('style="', 'style="min-height:44px;'); };
@@ -230,9 +236,9 @@ function nvMo(r) {
   }
   sheet(r.ho_ten, viec, '', function (it) {
     if (it.value === 'quyenbp') qbNvMo(r);
-    else if (it.value === 'hs') go(function () { return scrHsns(r.ho_so); });
-    else if (it.value === 'dg') go(function () { return r.danh_gia ? scrDgtv(r.danh_gia) : scrDgtv('', r.onboard); });
-    else if (it.value === 'ob') go(function () { return scrObPhieu('', r.onboard); });
+    else if (it.value === 'hs') go(function () { return scrHsns(r.ho_so, true); });
+    else if (it.value === 'dg') go(function () { return r.danh_gia ? scrDgtv(r.danh_gia, null, true) : scrDgtv('', r.onboard, true); });
+    else if (it.value === 'ob') go(function () { return scrObPhieu('', r.onboard, true); });
     else if (it.value === 'tk') nvMoiTk(r);
     else if (it.value === 'bdnghi' || it.value === 'bddoi') { bdMoPhieu(r.ho_so, r.ho_ten, it.value === 'bdnghi' ? 'Nghỉ việc' : 'Thay đổi'); }
     else if (it.value === 'tvct' || it.value === 'tvnghi') nvGhiTv(r, it.value === 'tvct' ? 'chinh_thuc' : 'nghi');

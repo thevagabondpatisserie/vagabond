@@ -280,3 +280,10 @@ def _luu(ma, ten, ds_k, dung, chi=None, cv=None):
 	kq["ma"] = ma
 	kq["them"], kq["bo"], kq["doi_chuc_danh"] = len(them), len(bo), so_cv
 	return kq
+
+
+@frappe.whitelist()
+def ds_nscdc():
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NSCDC", lambda: None)
+	return ds()

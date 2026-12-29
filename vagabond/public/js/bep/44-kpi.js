@@ -35,6 +35,7 @@ function kpiChipLoai(x) {
 
 /* ---------------- màn chính: danh sách phiếu của một kỳ ---------------- */
 async function scrKPI() {
+  if (qvChan('KPI', 'KPI')) return;
   frame('KPI và hoa hồng', '<div class="emp"><div class="e1">⏳</div><div>Đang cộng sổ kỳ...</div></div>');
   var kq;
   try { kq = await api('vagabond.kpi.danh_sach', { ky: kpiKy || '', bo: kpiBo, trang_thai: kpiTT }); }
@@ -44,6 +45,11 @@ async function scrKPI() {
     return;
   }
   kpiKy = kq.ky;
+  if (kq.chi_doc) {
+    var docBody = frame('KPI và hoa hồng', kpiChiDocHtml(kq.ds || []));
+    docBody.addEventListener('click', function (e) { var el = e.target.closest('[data-kpi-doc]'); if (el) { kpiMa = el.getAttribute('data-kpi-doc'); go(scrKPICt); } });
+    return;
+  }
 
   var html = '<div class="card" style="padding:13px 14px;background:#f0fdfa;border:1.5px solid #99f6e4">' +
     '<div style="font-size:12px;color:#0f766e">KỲ ' + h(kq.ky) + ' · ' +
@@ -162,7 +168,7 @@ async function kpiChonNguoi() {
   catch (e) { return baoTin((e && e.message) || 'Không đọc được danh sách người dùng'); }
   if (!ds.length) return baoTin('Chưa có tài khoản nào để dựng phiếu.');
   var cf;
-  try { cf = await api('vagabond.kpi.cai_dat', {}); } catch (e) { cf = null; }
+  try { cf = await api('vagabond.kpi.cai_dat_kpi', {}); } catch (e) { cf = null; }
   var bo = Object.keys((cf && cf.cf && cf.cf.bo) || { sales: 1 });
   sheet('Dựng phiếu KPI cho ai',
     ds.map(function (x) { return { value: x.ma, label: x.ten, phu: x.ma }; }), '',
@@ -186,6 +192,7 @@ async function kpiChonNguoi() {
 
 /* -------------------- chi tiết một phiếu: chấm và duyệt ---------------- */
 async function scrKPICt() {
+  if (qvChan('KPI', 'KPI')) return;
   frame('Phiếu KPI', '<div class="emp"><div class="e1">⏳</div><div>Đang mở...</div></div>');
   var d;
   try { d = await api('vagabond.kpi.chi_tiet', { ma: kpiMa }); }
@@ -194,6 +201,7 @@ async function scrKPICt() {
       h((e && e.message) || 'Không mở được phiếu') + '</div></div>');
     return;
   }
+  if (d.chi_doc) { frame('Phiếu KPI', kpiChiDocHtml([d], true)); return; }
   var suaDuoc = d.duoc_bam && d.trang_thai === 'Cho quan ly' && !d.dong_bang;
 
   var html = '<div class="card" style="padding:13px 14px;background:#f0fdfa;border:1.5px solid #99f6e4">' +
@@ -409,6 +417,7 @@ async function scrKPICt() {
 
 /* ------------- bảng chỉ tiêu, bậc hoa hồng và ô thử tính -------------- */
 async function scrKPICau() {
+  if (qvChan('KPICD', 'KPI')) return;
   frame('Bảng chỉ tiêu', '<div class="emp"><div class="e1">⏳</div><div>Đang mở...</div></div>');
   var kq;
   try { kq = await api('vagabond.kpi.cai_dat', {}); }
@@ -417,6 +426,7 @@ async function scrKPICau() {
       h((e && e.message) || 'Không mở được') + '</div></div>');
     return;
   }
+  if (kq.chi_doc) { frame('Bảng chỉ tiêu', kpiChiDocHtml([], true) + '<div class="card" style="padding:12px 14px">' + (kq.so_bo || 0) + ' bộ chỉ tiêu · ' + (kq.so_bac || 0) + ' bậc hoa hồng</div>'); return; }
   var cf = kq.cf || {};
 
   var html = '<div class="card" style="padding:12px 14px;font-size:13px;line-height:1.7;color:#374151">' +
@@ -572,6 +582,7 @@ async function kpiLuuCau(cf) {
 
 /* ------------------- nhân viên xem điểm của chính mình ---------------- */
 async function scrKPIToi() {
+  if (qvChan('KPITOI', 'KPI')) return;
   frame('KPI của tôi', '<div class="emp"><div class="e1">⏳</div><div>Đang mở...</div></div>');
   var d;
   try { d = await api('vagabond.kpi.cua_toi', { ky: kpiKy || '' }); }
@@ -771,4 +782,11 @@ async function scrKPITuKhai() {
     kpiKy = (kq && kq.ky) || kpiKy;
     go(scrKPIToi, true);
   };
+}
+
+function kpiChiDocHtml(rows, chiTiet) {
+  return '<div class="card" style="padding:12px 14px">Đang ẩn điểm, nhận xét và số tiền. Chỉ người có vai quản lý KPI xem được.</div>' +
+    rows.map(function (r) { return '<div class="card" style="padding:12px 14px"><b>' + h(r.ten_nguoi || '') + '</b><div>' + h(r.bo_phan || '') + ' · ' + h(r.ky || '') + '</div><div>' + h(r.trang_thai || '') + '</div>' +
+      (chiTiet ? '' : '<button class="btn gh" style="min-height:44px" data-kpi-doc="' + h(r.name) + '">Xem</button>') + '</div>'; }).join('') +
+    (!rows.length && !chiTiet ? '<div class="emp">Chưa có phiếu trong kỳ.</div>' : '');
 }

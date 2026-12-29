@@ -282,7 +282,13 @@ def _cua():
 			if not isinstance(f, ast.FunctionDef) or not any("whitelist" in ast.unparse(d) for d in f.decorator_list):
 				continue
 			than = ast.unparse(f)
-			if f.name in mien:
+			ten = f.name
+			loi = {"ds_nguoi_nsq": "ds_nguoi", "ds_nguoi_nscdc": "ds_nguoi", "xem_anh_nsdy": "xem_anh"}.get(ten)
+			if loi:
+				dung("cửa cố định gọi lõi bảo vệ", "kiem_doc_o(" in than and ("return " + loi + "(") in than)
+				than = ast.unparse(next(n for n in cay.body if isinstance(n, ast.FunctionDef) and n.name == loi))
+				ten = loi
+			if ten in mien:
 				dung("%s đọc theo người đăng nhập" % f.name, "toi()" in than or "_hs_toi()" in than or "_doc_khoa" in than)
 			else:
 				dung("%s kiểm quyền" % f.name, any(x in than for x in ("_kiem_quan_ly(", "la_ke_toan_gd()", "la_cai_dat_ns()", "_vai()")))

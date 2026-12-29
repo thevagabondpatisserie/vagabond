@@ -67,17 +67,18 @@ function dgDocO(k) {
    kết quả máy chủ vừa trả, để bản nháp tự lưu theo dõi lại phần sửa tiếp (như crmCdSan, 58). */
 var dgSan = null;
 
-async function scrDgtv(ma, onboard) {
+async function scrDgtv(ma, onboard, tuNhanVien) {
+  if (tuNhanVien && qvChan('NSNV', 'Nhân viên')) return;
   var tieuDe = 'Đánh giá thử việc';
   var kq;
   if (ma && dgSan && dgSan.ma === ma) { kq = dgSan; dgSan = null; dgTay = null; dgSuaLai = false; dgVe(kq); return; }
   dgSan = null;
   frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang mở phiếu đánh giá thử việc...</div></div>');
-  try { kq = ma ? await api('vagabond.thu_viec.xem', { ma: ma }) : await api('vagabond.thu_viec.mo', { onboard: onboard }); }
+  try { kq = ma ? await api(tuNhanVien ? 'vagabond.thu_viec.xem_nsnv' : 'vagabond.thu_viec.xem', { ma: ma }) : await api('vagabond.thu_viec.mo', { onboard: onboard }); }
   catch (e) {
     var k0 = frame(tieuDe, '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e)) + '</div>' +
       '<button type="button" class="btn gh" data-dgthu="1" style="margin:16px auto 0;width:auto;padding:0 16px;min-height:44px">Thử lại</button></div>');
-    k0.onclick = function (ev) { if (ev.target.closest('[data-dgthu]')) go(function () { return scrDgtv(ma, onboard); }, true); };
+    k0.onclick = function (ev) { if (ev.target.closest('[data-dgthu]')) go(function () { return scrDgtv(ma, onboard, tuNhanVien); }, true); };
     return;
   }
   dgTay = null; dgSuaLai = false;

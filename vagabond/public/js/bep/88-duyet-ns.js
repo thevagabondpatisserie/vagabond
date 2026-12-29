@@ -29,6 +29,7 @@ function dyLoc(dong, s, homNay, bo) {
 }
 
 async function scrNsDuyet() {
+  if (qvChan('NSDY', 'Cấp quản lý duyệt đơn')) return;
   frame('Cấp quản lý duyệt đơn', ccCho('Đang đọc yêu cầu...'));
   try { dyKq = await api('vagabond.yeu_cau_ns.ds_duyet', {}); }
   catch (e) { var k0 = frame('Cấp quản lý duyệt đơn', ccLoi(errMsg(e), 'data-dythu="1"')); k0.onclick = function (ev) { if (ev.target.closest('[data-dythu]')) go(scrNsDuyet, true); }; return; }
@@ -100,7 +101,7 @@ async function dyBam(e) {
   if (e.target.closest('[data-dybo]')) { dyS = { tt: 'cho', nhom: '', khoang: '' }; dyVe(); return; }
   if ((t = e.target.closest('[data-dyanh]'))) {
     try {
-      var a = await api('vagabond.cham_cong.xem_anh', { luot: t.getAttribute('data-dyanh') });
+      var a = await api('vagabond.cham_cong.xem_anh_nsdy', { luot: t.getAttribute('data-dyanh') });
       var hk = hopKhung('Ảnh lượt chấm', '<img src="' + a.anh + '" alt="Ảnh lượt chấm" style="width:100%;border-radius:12px">',
         '<button class="btn gh" data-hcx style="flex:1;margin:0;min-height:48px">Đóng</button>');
       hk.box.onclick = function (ev) { if (ev.target.closest('[data-hcx]') || ev.target.closest('.x')) hk.dong(); };

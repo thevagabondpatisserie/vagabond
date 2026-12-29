@@ -1232,6 +1232,8 @@ def danh_sach(ngay=None, diem=None, tt=None, chi_lich=None, ngay_chon=None, tim=
 	"""Màn Công việc: việc trong khoảng ngày ca và phạm vi người xem, đếm theo trạng thái. Quản lý: phạm
 	vi quản lý (cộng việc của chính mình); nhân viên: việc của ca mình (#763). Lọc phạm vi, trạng thái,
 	tìm đều ở máy chủ TRƯỚC khi cắt trang; số đếm tính trên cùng phạm vi. Đã hoàn thành: mới nhất trước."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NSCV", lambda: None)
 	cc = _cc()
 	pv, hs = _pham_vi_xem()
 	bg = cc._bay_gio()
@@ -1289,6 +1291,12 @@ def _ten_nguoi_dung(u):
 
 @frappe.whitelist()
 def chi_tiet(ma=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NSCV", lambda: None)
+	return _doc_chi_tiet(ma)
+
+
+def _doc_chi_tiet(ma=None):
 	"""Chi tiết một việc. Quản lý trong phạm vi: xem, chấm, xét. Nhân viên: chỉ xem việc của ca mình
 	(#763). Tách ba người: được giao, bấm Đã xong (hay báo Không làm được), chấm lại gần nhất."""
 	cc = _cc()
@@ -1328,6 +1336,8 @@ def chi_tiet(ma=None):
 @frappe.whitelist()
 def xem_tep(ma=None):
 	"""Ảnh hoặc video bằng chứng: người trong nhóm của việc, quản lý trong phạm vi."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NSCV", lambda: None)
 	v = frappe.db.get_value(DT, ma, F_VIEC, as_dict=True)
 	if not v or not v.tep:
 		frappe.throw("Việc này không có ảnh hay video.")
@@ -1377,7 +1387,7 @@ def cham_diem(ma=None, diem=None, nhan_xet=None, xet=None):
 		doc.ban_luu = int(doc.ban_luu or 0) + 1
 		doc.flags.vgb_cv = True
 		doc.save(ignore_permissions=True)
-		return chi_tiet(v.name)
+		return _doc_chi_tiet(v.name)
 	finally:
 		_mo(k)
 
@@ -1412,6 +1422,8 @@ def lam_diem_thang(thang, bo_phan=None, pv=None, chi_lich=None, bay_gio=None):
 
 @frappe.whitelist()
 def diem_hoan_thanh(thang=None, bo_phan=None, ket_qua=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NSCV", lambda: None)
 	cc = _cc()
 	pv = _pham_vi()
 	hn = cc._hom_nay()
@@ -1437,6 +1449,8 @@ def diem_hoan_thanh(thang=None, bo_phan=None, ket_qua=None):
 
 @frappe.whitelist()
 def xuat_diem(thang=None, bo_phan=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NSCV", lambda: None)
 	cc = _cc()
 	pv = _pham_vi()
 	thang = thang if re.match(r"^\d{4}-\d{2}$", str(thang or "")) else str(cc._hom_nay())[:7]

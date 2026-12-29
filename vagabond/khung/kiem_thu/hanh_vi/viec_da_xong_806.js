@@ -18,6 +18,7 @@ function doc(t) { return fs.readFileSync(path.join(GOC, 'vagabond', 'public', 'j
 function moi(apiTra) {
   var ra = { toast: [], go: [], api: [], khung: null };
   var g = {
+    S: {user: 'thu@example.invalid', roles: []},
     ra: ra, console: console, Promise: Promise, JSON: JSON, Math: Math, Date: Date, String: String, Object: Object, Number: Number,
     h: function (s) { return (s == null ? '' : String(s)).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); },
     money: function (n) { return String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); },
@@ -28,10 +29,10 @@ function moi(apiTra) {
     api: function (m, a) { ra.api.push([m, JSON.parse(JSON.stringify(a))]); return apiTra(m, a); },
     errMsg: function (e) { return e.message || String(e); },
     coQuyenCaiDatNs: function () { return false; }, hasRole: function () { return false; },
-    document: { querySelector: function () { return null; }, getElementById: function () { return null; } },
+    document: { addEventListener: function () {}, querySelector: function () { return null; }, getElementById: function () { return null; } },
     setTimeout: setTimeout, clearTimeout: clearTimeout, navigator: {}, localStorage: { getItem: function () { return ''; }, setItem: function () {} }
   };
-  vm.createContext(g); require('./loc_gon_that.js')(g);
+  vm.createContext(g); require('./loc_gon_that.js')(g); require('./quyen_o_that.cjs')(g);
   vm.runInContext(doc('87-cham-cong.js'), g, { filename: '87-cham-cong.js' });
   vm.runInContext(doc('94-nhan-su-them.js'), g, { filename: '94-nhan-su-them.js' });
   return g;

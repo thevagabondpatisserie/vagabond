@@ -156,6 +156,15 @@ def _catalogue():
 
 @frappe.whitelist()
 def xem():
+    from vagabond.quyen_vao import kiem_doc_o
+    from vagabond.cham_cong import la_cai_dat_ns, _cai_dat_chi_doc
+    kiem_doc_o("NSCD", _quyen)
+    if not la_cai_dat_ns():
+        return _cai_dat_chi_doc()
+    return _doc_xem()
+
+
+def _doc_xem():
     _quyen()
     b = _bang()
     return dict(_catalogue(), phien_ban=int(b.phien_ban or 0), da_soan=int(b.da_soan or 0),
@@ -335,6 +344,8 @@ def luu_bo_phan(bo_phan=None, cap=None, cac_o=None, ban=None):
 
 @frappe.whitelist()
 def xem_truoc():
+    from vagabond.quyen_vao import kiem_doc_o
+    kiem_doc_o('NSCD', lambda: None)
     _quyen()
     b = _bang()
     if not b.da_soan:
@@ -365,6 +376,12 @@ def _tim_nguoi(user=None, nhan_vien=None, ho_so=None):
 
 @frappe.whitelist()
 def xem_nguoi(user=None, nhan_vien=None, ho_so=None):
+    from vagabond.quyen_vao import kiem_doc_o
+    kiem_doc_o("NSCD", lambda: None)
+    return _doc_xem_nguoi(user, nhan_vien, ho_so)
+
+
+def _doc_xem_nguoi(user=None, nhan_vien=None, ho_so=None):
     _quyen()
     n = _tim_nguoi(user, nhan_vien, ho_so)
     b = _bang()
@@ -432,3 +449,24 @@ def luu_nguoi(user=None, kiem_nhiem=None, ngoai_le=None, ban=None):
         p.sua_ngoai_le = 1
         p.save(ignore_permissions=True)
         return _luu(b)
+
+
+@frappe.whitelist()
+def xem_nguoi_nsnv(user=None, nhan_vien=None, ho_so=None):
+    from vagabond.quyen_vao import kiem_doc_o
+    kiem_doc_o("NSNV", lambda: None)
+    return _doc_xem_nguoi(user, nhan_vien, ho_so)
+
+
+@frappe.whitelist()
+def xem_nsnv():
+    from vagabond.quyen_vao import kiem_doc_o
+    kiem_doc_o("NSNV", lambda: None)
+    return _doc_xem()
+
+
+@frappe.whitelist()
+def xem_nscdc():
+    from vagabond.quyen_vao import kiem_doc_o
+    kiem_doc_o("NSCDC", lambda: None)
+    return _doc_xem()

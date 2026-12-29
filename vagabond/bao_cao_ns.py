@@ -259,6 +259,16 @@ def _kiem_kt_gd():
 
 @frappe.whitelist()
 def cai_dat_tong_quan():
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NSCD", lambda: None)
+	if not cc.la_cai_dat_ns():
+		# Cửa cũ quyết định cả câu lỗi khi chưa áp dụng hoặc ngoài ảnh chụp.
+		kiem_doc_o("NSCD", _doc_cai_dat_tong_quan)
+		return cc._cai_dat_chi_doc()
+	return _doc_cai_dat_tong_quan()
+
+
+def _doc_cai_dat_tong_quan():
 	"""Tình trạng 10 nhóm của ô Cài đặt nhân sự (chỉ đọc; sửa ở màn của từng nhóm)."""
 	if not cc.la_cai_dat_ns():
 		frappe.throw("Cài đặt nhân sự chỉ mở cho Kế toán, giám đốc và người có vai Cài đặt nhân sự.", frappe.PermissionError)
@@ -325,7 +335,10 @@ def lam_bao_cao(thang=None, diem=None, chi_hs=None, chi_nv=None, chi_lich=None, 
 
 @frappe.whitelist()
 def bao_cao_tong_quan(thang=None, diem=None):
-	_kiem_kt_gd()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NSBAO", _kiem_kt_gd)
+	if not cc.la_ke_toan_gd():
+		return _bao_cao_chi_doc(thang, diem)
 	return lam_bao_cao(thang, diem)
 
 
@@ -349,6 +362,15 @@ LOAI_XUAT = ("cong_ngay", "nhan_vien", "lich_tuan", "don_da_duyet", "bao_cao")
 def xuat_excel(loai=None, tham_so=None):
 	"""Một cửa cho các tệp Excel của Nhân sự (bảng công tháng giữ ở cham_cong.xuat). Mỗi loại gọi lại
 	đúng hàm của màn tương ứng, nên quyền và phạm vi người xem trùng với màn."""
+	from vagabond.quyen_vao import kiem_doc_o
+	if loai == "nhan_vien":
+		kiem_doc_o("NSNV", lambda: None)
+	if loai == "bao_cao":
+		kiem_doc_o("NSBAO", lambda: None)
+	return _xuat_excel(loai, tham_so)
+
+
+def _xuat_excel(loai=None, tham_so=None):
 	ts = json.loads(tham_so) if isinstance(tham_so, str) and tham_so else (tham_so or {})
 	if not isinstance(ts, dict) or loai not in LOAI_XUAT:
 		frappe.throw("Không rõ cần xuất bảng nào.")
@@ -361,7 +383,8 @@ def xuat_excel(loai=None, tham_so=None):
 		return _tep(bang_ngay_xuat(dong, kq["ngay"]), "cham-cong-%s.xlsx" % kq["ngay"], "Cham cong ngay")
 	if loai == "nhan_vien":
 		from vagabond import thu_viec
-		kq = thu_viec.nhan_vien()
+		thu_viec._kiem_nv(thu_viec._vai())
+		kq = thu_viec._doc_nhan_vien(thu_viec._vai())
 		return _tep(nhan_vien_xuat(_chi(kq["dong"], ts, "k"), kq["hom_nay"]), "nhan-vien-%s.xlsx" % kq["hom_nay"], "Nhan vien")
 	if loai == "lich_tuan":
 		kq = cc.xep_lich_xem(ts.get("tuan"), ts.get("diem"), ts.get("bo_phan"))
@@ -383,3 +406,39 @@ def xuat_excel(loai=None, tham_so=None):
 	bc["bo_phan"] = loc_bo_phan(bc["bo_phan"], ts.get("loc"))
 	bc["tong"] = tong_cua(bc["bo_phan"])
 	return _tep(bao_cao_xuat(bc), "bao-cao-nhan-su-%s.xlsx" % bc["thang"], "Bao cao nhan su")
+
+
+@frappe.whitelist(methods=["POST"])
+def xuat_nhan_vien(tham_so=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	from vagabond import thu_viec
+	kiem_doc_o("NSNV", lambda: None)
+	thu_viec._kiem_nv(thu_viec._vai())
+	return _xuat_excel("nhan_vien", tham_so)
+
+
+@frappe.whitelist(methods=["POST"])
+def xuat_bao_cao(tham_so=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NSBAO", lambda: None)
+	_kiem_kt_gd()
+	return _xuat_excel("bao_cao", tham_so)
+
+
+def _bao_cao_chi_doc(thang, diem):
+	from vagabond.ncc import _cong_ty_doc
+	from vagabond import ho_so_nhan_su as hs, yeu_cau_ns as yc
+	ct = _cong_ty_doc()
+	from vagabond.bo_phan_chung import ma_cong_ty
+	bp = ma_cong_ty(cong_ty=ct)
+	nv = frappe.get_all("Employee", filters={"company": ct}, pluck="name", limit_page_length=0)
+	hoso = [r["name"] for r in hs._tom_tat_cong_ty(ct)]
+	loc = {"nhan_vien": ["in", nv or [""]], "bo_phan": ["in", bp or [""]]}
+	lich = frappe.get_all(cc.DT_LICH, filters=loc, pluck="name", limit_page_length=0)
+	ycau = frappe.get_all(yc.DT, filters=loc, pluck="name", limit_page_length=0)
+	d = lam_bao_cao(thang, diem, chi_hs=hoso, chi_nv=nv, chi_lich=lich, chi_yc=ycau)
+	# Chỉ số lượng và ngày, không chuyển tiếp cấu hình điểm hoặc nhận xét.
+	return {"chi_doc": 1, "thang": d["thang"], "bo_phan": [{k: r.get(k) for k in
+		("ma", "ten", "quan_so", "moi", "nghi", "phep", "gio_cong", "di_muon", "so_ca", "quen_cham")}
+		for r in d.get("bo_phan") or []], "thu_viec": [{k: r.get(k) for k in ("ho_ten", "ten_bo_phan", "het")}
+		for r in d.get("thu_viec") or []]}

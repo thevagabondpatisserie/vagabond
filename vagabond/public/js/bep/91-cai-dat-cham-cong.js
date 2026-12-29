@@ -32,11 +32,13 @@ function cdcMa(ten, ds) {
 }
 
 async function scrCdCc() {
-  if (!coMoCaiDatNs()) { frame('Cài đặt chấm công', '<div class="emp"><div class="e1">🔒</div><div>Cài đặt chấm công chỉ mở cho Kế toán, giám đốc và người có vai Cài đặt nhân sự.</div></div>'); return; }
+  if (qvChan('NSCDC', 'Cài đặt chấm công')) return;
+  if (!qvCo('NSCDC', coMoCaiDatNs())) { frame('Cài đặt chấm công', '<div class="emp"><div class="e1">🔒</div><div>Cài đặt chấm công chỉ mở cho Kế toán, giám đốc và người có vai Cài đặt nhân sự.</div></div>'); return; }
   frame('Cài đặt chấm công', ccCho('Đang đọc cài đặt...'));
   try { cdcKq = await api('vagabond.cham_cong.cai_dat_xem', {}); }
   catch (e) { frame('Cài đặt chấm công', ccLoi(errMsg(e))); return; }
   cdcS = { nhom: '', sua: null, i: -1 };
+  if (cdcKq.chi_doc) { frame('Cài đặt chấm công', nsCauHinhChiDoc(cdcKq)); return; }
   cdcVe();
 }
 
@@ -379,8 +381,8 @@ async function cdcMoNhom(nhom) {
   var s = cdcS;
   s.nhom = nhom; s.sua = null; s.i = -1;
   if (nhom === 'bp') {
-    if (!cdcNguoi) { try { cdcNguoi = await api('vagabond.cham_cong.ds_nguoi', {}); } catch (er) { cdcNguoi = []; } }
-    try { cdcBp = await api('vagabond.bo_phan_ns.ds', {}); } catch (er) { cdcBp = null; toast(errMsg(er), 5000); }
+    if (!cdcNguoi) { try { cdcNguoi = await api('vagabond.cham_cong.ds_nguoi_nscdc', {}); } catch (er) { cdcNguoi = []; } }
+    try { cdcBp = await api('vagabond.bo_phan_ns.ds_nscdc', {}); } catch (er) { cdcBp = null; toast(errMsg(er), 5000); }
   }
 }
 async function cdcBam(e) {
@@ -432,7 +434,7 @@ async function cdcBam(e) {
       x.bo_phan = bp || []; cdcVeMot(); return;
     }
     if (e.target.closest('[data-cdcpt]')) {
-      if (!cdcNguoi) { try { cdcNguoi = await api('vagabond.cham_cong.ds_nguoi', {}); } catch (er) { cdcNguoi = []; } }
+      if (!cdcNguoi) { try { cdcNguoi = await api('vagabond.cham_cong.ds_nguoi_nscdc', {}); } catch (er) { cdcNguoi = []; } }
       sheet('Phụ trách quầy', [{ value: '', label: 'Không chọn ai', phu: 'Yêu cầu do người phụ trách bộ phận, Kế toán, giám đốc duyệt' }].concat(cdcNguoi.map(function (n) { return { value: n.ma, label: n.ten, phu: n.ma }; })),
         x.phu_trach || '', function (it) { x.phu_trach = it.value; cdcVeMot(); }, true);
       return;

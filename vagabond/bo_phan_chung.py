@@ -121,3 +121,12 @@ def khoa(ma):
 	"""Khoá một bộ phận tới hết giao dịch, để hai người cùng bộ phận không ghi chồng nhau (nhận ca, nhường ca)."""
 	import frappe
 	frappe.db.sql("select name from `tabDepartment` where name=%s for update", ma)
+
+
+def ma_cong_ty(cong_ty, chi_dang_dung=False):
+	"""Mã bộ phận của công ty cho DTO chỉ đọc; không trả nhóm tin hay người phụ trách."""
+	import frappe
+	loc = {"company": cong_ty}
+	if chi_dang_dung:
+		loc.update(disabled=0, is_group=0)
+	return frappe.get_all("Department", filters=loc, pluck="name", order_by="name asc", limit_page_length=0)

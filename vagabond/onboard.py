@@ -1255,6 +1255,12 @@ def _kiem_cai_dat():
 
 @frappe.whitelist()
 def cai_dat_xem():
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NSCD", lambda: None)
+	return _doc_cai_dat_xem()
+
+
+def _doc_cai_dat_xem():
 	_kiem_cai_dat()
 	tho = _cai_dat_tho()
 	cd = lay_cai_dat(tho)
@@ -1332,4 +1338,11 @@ def cai_dat_luu(du_lieu=None):
 		frappe.clear_cache(doctype=DT_CD)
 		frappe.get_doc({"doctype": "Comment", "comment_type": "Info", "reference_doctype": DT_CD,
 			"reference_name": DT_CD, "content": "Đổi %s" % ", ".join(doi)}).insert(ignore_permissions=True)
-	return cai_dat_xem()
+	return _doc_cai_dat_xem()
+
+
+@frappe.whitelist()
+def xem_nsnv(ung_vien=None, ma=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NSNV", lambda: None)
+	return xem(ung_vien, ma)

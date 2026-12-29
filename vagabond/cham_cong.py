@@ -1777,6 +1777,15 @@ def _ip():
 
 @frappe.whitelist()
 def cai_dat_xem():
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NSCDC", lambda: None)
+	if not la_cai_dat_ns():
+		kiem_doc_o("NSCDC", _doc_cai_dat_xem)
+		return _cai_dat_chi_doc()
+	return _doc_cai_dat_xem()
+
+
+def _doc_cai_dat_xem():
 	if not la_cai_dat_ns():
 		frappe.throw("Cài đặt chấm công chỉ mở cho Kế toán, giám đốc và người có vai Cài đặt nhân sự.", frappe.PermissionError)
 	cd = _cd()
@@ -1834,7 +1843,7 @@ def ap_goi_y_diem(ma=None, loai=None, ip=None, ban=None):
 		_ghi_cd(cu, moi)
 	finally:
 		frappe.db.sql("select release_lock('vgb_cai_dat_cham_cong')")
-	return cai_dat_xem()
+	return _doc_cai_dat_xem()
 
 
 @frappe.whitelist(methods=["POST"])
@@ -1871,7 +1880,7 @@ def _luu_cai_dat(du_lieu, ban, lay_ip_cho):
 				if ip not in d["ip"]:
 					d["ip"] = (d["ip"] + [ip])[-10:]
 	_ghi_cd(cu, moi)
-	return cai_dat_xem()
+	return _doc_cai_dat_xem()
 
 
 def _ghi_cd(cu, moi):
@@ -2547,6 +2556,8 @@ def xep_lich_xem(tuan=None, diem=None, bo_phan=None, tat_ca=None):
 	"""tat_ca=1 (#762): xem mọi bộ phận được phép ở điểm đang chọn. Đây là cờ lọc riêng, không phải
 	mã bộ phận: bo_phan trả rỗng. Từ v948 gửi lịch, chép tuần, nhận hết nhận cùng cờ này; mẫu lịch và
 	xuất Excel vẫn đòi chọn một bộ phận."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NSXL", lambda: None)
 	_kiem_quan_ly("xep_lich")
 	pv = quan_ly_cua(chuc="xep_lich")
 	cd = _cd()
@@ -3088,6 +3099,8 @@ def xep_nhan_het(tuan=None, diem=None, bo_phan=None, tat_ca=None):
 
 @frappe.whitelist()
 def bang_cong(che_do="hom_nay", ngay_xem=None, thang=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NSBC", lambda: None)
 	_kiem_quan_ly("bang_cong")
 	return lam_bang_cong(che_do, ngay_xem, thang)
 
@@ -3224,6 +3237,8 @@ def _bao_nv_sua_gio(r, cu, moi, ly_do):
 def chi_tiet_ca(ma=None):
 	"""v823: màn Chi tiết ca của Bảng chấm công: giờ máy chấm, giờ đang dùng, giờ công, số công, nhật ký
 	sửa giờ và có sửa được không (cùng luật với sua_gio). Chỉ người xem được bảng công của dòng đó."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NSBC", lambda: None)
 	_kiem_quan_ly("bang_cong")
 	if not ma or not frappe.db.exists(DT_LICH, ma):
 		frappe.throw("Không thấy ca.")
@@ -3309,6 +3324,8 @@ def bang_xuat(nguoi, ma_nv, ghi_chu=None):
 def xuat(thang=None):
 	"""Xuất bảng công tháng (Excel). v712: ai mở được Bảng chấm công thì xuất được, tệp chỉ gồm
 	người trong phạm vi của người đó (lam_bang_cong lọc); Phòng Nhân sự vẫn xuất được như trước."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NSBC", lambda: None)
 	if not (la_ke_toan_gd() or VAI_PNS in _vai()):
 		_kiem_quan_ly("bang_cong")
 	kq = lam_bang_cong("thang", thang=thang)
@@ -3532,3 +3549,41 @@ def bao_soat_diem(bay_gio=None, chi_luot=None):
 				khoa=khoa_soat_diem(g), ma_tin="ns_diem_lech"):
 			n += 1
 	return {"bao": n, "goi_y": len(goi_y)}
+
+
+def _cai_dat_chi_doc():
+	from vagabond.ncc import _cong_ty_doc
+	from vagabond.bo_phan_chung import ma_cong_ty
+	bp = ma_cong_ty(cong_ty=_cong_ty_doc(), chi_dang_dung=True)
+	return {"chi_doc": 1, "bo_phan": [{"ten": ma} for ma in bp]}
+
+
+@frappe.whitelist()
+def cai_dat_xem_nsq():
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NSQ", lambda: None)
+	if not la_cai_dat_ns():
+		kiem_doc_o("NSQ", _doc_cai_dat_xem)
+		return _cai_dat_chi_doc()
+	return _doc_cai_dat_xem()
+
+
+@frappe.whitelist()
+def ds_nguoi_nsq():
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NSQ", lambda: None)
+	return ds_nguoi()
+
+
+@frappe.whitelist()
+def ds_nguoi_nscdc():
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NSCDC", lambda: None)
+	return ds_nguoi()
+
+
+@frappe.whitelist()
+def xem_anh_nsdy(luot=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NSDY", lambda: None)
+	return xem_anh(luot)

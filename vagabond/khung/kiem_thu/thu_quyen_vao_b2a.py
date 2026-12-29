@@ -291,7 +291,7 @@ def tat_ca_cua():
     from contextlib import ExitStack
     cs = _cs(); cs['dong'] = []
     from vagabond.khung.kiem_thu.thu_quyen_b2b1 import CUA
-    assert set(CUA_DOC) | set(CUA) | {'PO','KHSX','INGIAY','BILLBEP','CTBOM','DXCT','TIEC','GOMMUA','KHMUA','STOCK','NHANDC','NBANH','XKH','XKNB','XKPV','XKD','XKTRA','XKSI','TONCHANG','EVSAP','EVT','QLDT','DDT','TQV','DATBAN','BTM','KM','GMBQR','KH','KSK','VD','CPX','OTP','TDW','DGQ','KBM','BSI','BSIKH','HDG','DSCK','DSCOD','PHIAPP','CBTT','PHHUY'} == q.O_THU_DUOC
+    assert set(CUA_DOC) | set(CUA) | {'TD','KPI','KPICD','KPITOI','NSNV','NSMOI','NSCD','HSNS','NSDY','NSXL','NSCV','NSBC','NSCDC','NSQ','NSBAO','NSBD','PO','KHSX','INGIAY','BILLBEP','CTBOM','DXCT','TIEC','GOMMUA','KHMUA','STOCK','NHANDC','NBANH','XKH','XKNB','XKPV','XKD','XKTRA','XKSI','TONCHANG','EVSAP','EVT','QLDT','DDT','TQV','DATBAN','BTM','KM','GMBQR','KH','KSK','VD','CPX','OTP','TDW','DGQ','KBM','BSI','BSIKH','HDG','DSCK','DSCOD','PHIAPP','CBTT','PHHUY'} == q.O_THU_DUOC
     assert sum(map(len, CUA_DOC.values())) == 36
     with ExitStack() as s:
         s.enter_context(patch.object(frappe.session, 'user', 'thu@example.invalid'))

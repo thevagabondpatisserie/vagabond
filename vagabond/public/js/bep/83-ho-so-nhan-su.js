@@ -44,15 +44,17 @@ function hsPhanCuaKhe(khe) {
   return '';
 }
 
-async function scrHsns(ma) {
+async function scrHsns(ma, tuNhanVien, tuHoSoToi) {
+  if (tuHoSoToi && qvChan('HSNS', 'Hồ sơ nhân sự của tôi')) return;
+  if (tuNhanVien && qvChan('NSNV', 'Nhân viên')) return;
   var td = 'Hồ sơ nhân sự';
   frame(td, '<div class="emp"><div class="e1">⏳</div><div>Đang mở hồ sơ nhân sự...</div></div>');
   var kq;
-  try { kq = ma ? await api('vagabond.ho_so_nhan_su.xem', { ma: ma }) : await api('vagabond.ho_so_nhan_su.cua_toi', {}); }
+  try { kq = ma ? await api(tuNhanVien ? 'vagabond.ho_so_nhan_su.xem_nsnv' : 'vagabond.ho_so_nhan_su.xem', { ma: ma }) : await api(tuHoSoToi ? 'vagabond.ho_so_nhan_su.cua_toi_hsns' : 'vagabond.ho_so_nhan_su.cua_toi', {}); }
   catch (e) {
     frame(td, '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e)) + '</div>' +
       '<button type="button" class="btn gh" data-hsthu="1" style="margin:16px auto 0;width:auto;padding:0 16px;min-height:44px">Thử lại</button></div>')
-      .addEventListener('click', function (ev) { if (ev.target.closest('[data-hsthu]')) go(function () { return scrHsns(ma); }, true); });
+      .addEventListener('click', function (ev) { if (ev.target.closest('[data-hsthu]')) go(function () { return scrHsns(ma, tuNhanVien, tuHoSoToi); }, true); });
     return;
   }
   if (kq.khong_co) {

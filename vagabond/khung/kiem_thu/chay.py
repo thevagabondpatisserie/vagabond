@@ -887,6 +887,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_quyen_b2b2_1,
 	thu_quyen_b2b2_2,
 	thu_quyen_b2b2_3,
+	thu_quyen_b2b4_1,
 	thu_quyen_b2b3_1,
 	thu_quyen_b2b3_2,
 	thu_quyen_b2b3_po,

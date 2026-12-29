@@ -447,6 +447,15 @@ def _dong(r, vai, nguoi, hn):
 def ds(tu=None, den=None):
 	"""Màn Biến động nhân sự: phiếu trong phạm vi người xem (màn lọc chip trạng thái, loại, khoảng
 	ngày). Đọc đủ, không giới hạn số dòng; khoảng ngày theo ngày hiệu lực (trống là mọi lúc)."""
+	from vagabond.quyen_vao import kiem_doc_o, doc_chinh_sach_hieu_luc
+	kiem_doc_o("NSBD", lambda: None)
+	cs = doc_chinh_sach_hieu_luc("NSBD")
+	if cs is not None and "NSBD" in cs.get("pham_vi", ()) and _pham_vi() is None:
+		return _ds_chi_doc(tu, den)
+	return _doc_ds(tu, den)
+
+
+def _doc_ds(tu=None, den=None):
 	vai, pv = _kiem_xem()
 	loc = {}
 	if tu or den:
@@ -806,3 +815,31 @@ def bien_dong_thang(thang, chi_nv=None):
 			ra.append(dict(base, loai="Nghỉ việc", ngay=e.relieving_date, noi_dung="Ngày làm việc cuối %s (ghi ở thử việc hoặc hồ sơ Nhân viên)"
 				% str(e.relieving_date)[:10], luong_cu="", luong_moi="", phu_cap=""))
 	return ra
+
+
+def _ds_chi_doc(tu, den):
+	from vagabond.ncc import _cong_ty_doc
+	from vagabond import ho_so_nhan_su as hs
+	nv = {r["name"]: r for r in hs._tom_tat_cong_ty(_cong_ty_doc())}
+	loc = {"ho_so": ["in", list(nv) or [""]]}
+	if tu or den:
+		loc["ngay_hieu_luc"] = ["between", [_ngay(tu) or datetime.date(2000, 1, 1), _ngay(den) or datetime.date(2100, 1, 1)]]
+	ds = frappe.get_all(DT, filters=loc, fields=["name", "ho_so", "nhan_vien", "loai", "trang_thai", "ngay_hieu_luc"], order_by="ngay_hieu_luc desc", limit_page_length=0)
+	return {"chi_doc": 1, "dong": [{"ma": r["name"], "ho_ten": nv[r["ho_so"]].get("ho_ten"),
+		"ten_bo_phan": nv[r["ho_so"]].get("ten_bo_phan"), "loai": r.get("loai"), "tt": r.get("trang_thai"),
+		"ngay": str(r.get("ngay_hieu_luc") or "")} for r in ds if r.get("nhan_vien") == nv[r["ho_so"]].get("nhan_vien")],
+		"ghi": 0, "luong": 0, "ke_toan": 0, "hom_nay": str(_hom_nay())}
+
+
+@frappe.whitelist()
+def nguoi_chon_nsbd():
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NSBD", lambda: None)
+	return nguoi_chon()
+
+
+@frappe.whitelist()
+def cu_cua_nsbd(ho_so=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NSBD", lambda: None)
+	return cu_cua(ho_so)

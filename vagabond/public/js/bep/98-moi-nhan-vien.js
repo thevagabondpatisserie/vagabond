@@ -76,8 +76,9 @@ function mnvChipTt(k) {
 }
 
 async function scrMoiNv() {
+  if (qvChan('NSMOI', 'Mời nhân viên')) return;
   var tieuDe = 'Mời nhân viên';
-  if (!coQuyenMoiNv()) {
+  if (!qvCo('NSMOI', coQuyenMoiNv())) {
     frame(tieuDe, '<div class="emp"><div class="e1">🔒</div><div>Mời nhân viên chỉ mở cho Kế toán, giám đốc và Phòng Nhân sự.</div></div>');
     return;
   }
@@ -94,6 +95,11 @@ async function scrMoiNv() {
 
 function mnvVe() {
   var kq = mnvKq || { dong: [] }, rows = kq.dong || [], hn = kq.hom_nay, loc = mnvLocS;
+  if (kq.chi_doc) {
+    frame('Mời nhân viên', '<div class="card" style="padding:12px 14px">Đang ẩn liên hệ và nội dung lời mời. Chỉ người có quyền mời nhân viên xem được.</div>' + '<div class="sec">' + rows.length + ' lời mời</div>' +
+      (rows.length ? rows.map(function (r) { return '<div class="card" style="padding:12px 14px"><b>' + h(r.ho_ten || '') + '</b><div>' + h(r.ten_bo_phan || '') + '</div><div>' + h(r.tt || '') + ' · ' + h(dmy(r.ngay_moi || '')) + '</div></div>'; }).join('') : '<div class="emp">Chưa có lời mời trong công ty.</div>'));
+    return;
+  }
   var dem = mnvDem(rows, loc, hn), ds = mnvLoc(rows, loc, hn);
   var chip = function (attr, chu, so, dang, mau) { return posChipNut(attr, chu + ' ' + money(so || 0), dang, false, mau || '#0d9488').replace('style="', 'style="min-height:44px;'); };
   var hang = function (nd) { return '<div class="cuon-ngang" style="display:flex;flex-direction:row;flex-wrap:nowrap;gap:7px;overflow-x:auto;padding:2px 0">' + nd + '</div>'; };

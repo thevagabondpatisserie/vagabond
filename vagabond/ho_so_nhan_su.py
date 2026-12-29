@@ -2221,3 +2221,33 @@ def xoa_giay_to_nghi_viec(chi_ma=None):
 		except Exception:
 			frappe.log_error(frappe.get_traceback(), "ho_so_nhan_su: xoa giay to %s" % r.name)
 	return da_xoa
+
+
+def _tom_tat_cong_ty(cong_ty):
+	"""DTO nhân sự tối thiểu; người chưa có Employee phải có bộ phận cùng công ty."""
+	from vagabond.bo_phan_chung import ma_cong_ty
+	bp = ma_cong_ty(cong_ty=cong_ty)
+	truong = ["name"] + (["designation"] if frappe.get_meta("Employee").has_field("designation") else [])
+	nv = frappe.get_all("Employee", filters={"company": cong_ty}, fields=truong, limit_page_length=0)
+	chuc_danh = {r["name"]: r.get("designation") for r in nv}
+	ds = frappe.get_all(DT, filters={"bo_phan": ["in", bp or [""]]},
+		fields=["name", "ho_ten", "bo_phan", "ten_bo_phan", "ngay_bat_dau", "trang_thai", "nhan_vien", "creation"], limit_page_length=0)
+	return [{"name": r["name"], "ho_ten": r.get("ho_ten"), "bo_phan": r.get("bo_phan"), "ten_bo_phan": r.get("ten_bo_phan"),
+		"ngay_bat_dau": str(r.get("ngay_bat_dau") or ""), "trang_thai": r.get("trang_thai"), "nhan_vien": r.get("nhan_vien"),
+		"chuc_danh": chuc_danh.get(r.get("nhan_vien")), "creation": str(r.get("creation") or "")}
+		for r in ds if not r.get("nhan_vien") or r["nhan_vien"] in chuc_danh]
+
+
+@frappe.whitelist()
+def xem_nsnv(ma=None):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NSNV", lambda: None)
+	return xem(ma)
+
+
+@frappe.whitelist()
+def cua_toi_hsns():
+	"""Cửa màn của tôi; hồ sơ bắt buộc và nhận việc vẫn dùng cua_toi."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HSNS", lambda: None)
+	return cua_toi()

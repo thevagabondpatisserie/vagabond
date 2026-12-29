@@ -30,13 +30,15 @@ function qnsTom(v, chuc, tenBp) {
 }
 
 async function scrQuyenNs() {
+  if (qvChan('NSQ', 'Quyền nhân sự')) return;
   var td = 'Quyền nhân sự';
-  if (!coMoCaiDatNs()) { frame(td, '<div class="emp"><div class="e1">🔒</div><div>Quyền nhân sự chỉ mở cho Kế toán, giám đốc và người có vai Cài đặt nhân sự.</div></div>'); return; }
+  if (!qvCo('NSQ', coMoCaiDatNs())) { frame(td, '<div class="emp"><div class="e1">🔒</div><div>Quyền nhân sự chỉ mở cho Kế toán, giám đốc và người có vai Cài đặt nhân sự.</div></div>'); return; }
   frame(td, ccCho('Đang đọc quyền...'));
   try {
-    qnsKq = await api('vagabond.cham_cong.cai_dat_xem', {});
-    if (!qnsNguoi) qnsNguoi = await api('vagabond.cham_cong.ds_nguoi', {});
+    qnsKq = await api('vagabond.cham_cong.cai_dat_xem_nsq', {});
+    if (!qnsKq.chi_doc && !qnsNguoi) qnsNguoi = await api('vagabond.cham_cong.ds_nguoi_nsq', {});
   } catch (e) { var k0 = frame(td, ccLoi(errMsg(e), 'data-qnsthu="1"')); k0.onclick = function (ev) { if (ev.target.closest('[data-qnsthu]')) go(scrQuyenNs, true); }; return; }
+  if (qnsKq.chi_doc) { frame('Quyền nhân sự', nsCauHinhChiDoc(qnsKq)); return; }
   qnsS = null;
   qnsVe();
 }

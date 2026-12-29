@@ -534,6 +534,15 @@ LOC_DANH_SACH = [["email_moi", "is", "set"], ["nguon", "=", NGUON_MOI], ["zalo_m
 @frappe.whitelist()
 def danh_sach():
 	"""Danh sách lời mời cho màn Mời nhân viên. Không có giấy tờ, lương, số tài khoản."""
+	from vagabond.quyen_vao import kiem_doc_o, doc_chinh_sach_hieu_luc
+	kiem_doc_o("NSMOI", lambda: None)
+	cs = doc_chinh_sach_hieu_luc("NSMOI")
+	if cs is not None and "NSMOI" in cs.get("pham_vi", ()) and not _quyen()[0]:
+		return _danh_sach_chi_doc()
+	return _doc_danh_sach()
+
+
+def _doc_danh_sach():
 	_kiem()
 	from vagabond import ho_so_nhan_su as hs_m
 	from vagabond.onboard import VAI_PNS
@@ -1130,3 +1139,12 @@ def huy(k=None):
 			frappe.db.set_value("User", nguoi, "mobile_no", None)
 	frappe.delete_doc(hs_m.DT, doc.name, ignore_permissions=True, force=True)
 	return {"ok": 1, "cau": cau}
+
+
+def _danh_sach_chi_doc():
+	from vagabond import ho_so_nhan_su as hs
+	from vagabond.ncc import _cong_ty_doc
+	ds = hs._tom_tat_cong_ty(_cong_ty_doc())
+	co = set(frappe.get_all(hs.DT, filters={"name": ["in", [r["name"] for r in ds] or [""]]}, or_filters=LOC_DANH_SACH, pluck="name", limit_page_length=0))
+	return {"chi_doc": 1, "dong": [{"k": r["name"], "ho_ten": r.get("ho_ten"), "ten_bo_phan": r.get("ten_bo_phan"),
+		"tt": r.get("trang_thai"), "ngay_bat_dau": r.get("ngay_bat_dau"), "ngay_moi": r.get("creation", "")[:10]} for r in ds if r["name"] in co]}

@@ -1011,7 +1011,43 @@ TRUONG_UV = ["name", "vi_tri", "ten_vi_tri", "ho_ten", "sdt", "email", "khu_vuc"
 def tong_quan():
 	"""Dữ liệu màn Tuyển dụng: vị trí, hồ sơ 120 ngày gần nhất (kèm hồ sơ cũ còn
 	đang xử lý), số đầu màn."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("TD", _kiem_quyen)
+	if not co_quyen():
+		return _tong_quan_chi_doc()
+	return _doc_tong_quan()
+
+
+def _tong_quan_chi_doc():
+	"""Hồ sơ có vị trí thuộc bộ phận cùng công ty; không đọc CV hay đánh giá."""
+	from vagabond.ncc import _cong_ty_doc
+	from vagabond.bo_phan_chung import ma_cong_ty
+	bp = ma_cong_ty(cong_ty=_cong_ty_doc())
+	vt = frappe.get_all(VT, filters={"bo_phan": ["in", bp or [""]]},
+		fields=["name", "tieu_de", "bo_phan", "dang_tuyen"], limit_page_length=0)
+	ten = {v["name"]: v for v in vt}
+	loc = {"vi_tri": ["in", list(ten) or [""]], "da_an_danh": 0}
+	truong = ["name", "ho_ten", "vi_tri", "trang_thai", "creation"]
+	moc = str((frappe.utils.now_datetime() - timedelta(days=120)).date())
+	rows = frappe.get_all(UV, filters=loc, or_filters={"creation": [">=", moc],
+		"trang_thai": ["in", [MOI, LIEN_HE, HEN_PV, LAM_THU, DE_NGHI]]},
+		fields=truong, order_by="creation desc", limit_page_length=500)
+	co = {r["name"] for r in rows}
+	rows += [r for r in frappe.get_all(UV, filters=dict(loc, tien_cong_thu=[">", 0], da_tra_cong=0),
+		fields=truong, order_by="creation desc", limit_page_length=500) if r["name"] not in co]
+	return {"chi_doc": 1, "rows": [{"name": r["name"], "ho_ten": r.get("ho_ten"),
+		"ten_vi_tri": ten[r["vi_tri"]].get("tieu_de"), "bo_phan": ten[r["vi_tri"]].get("bo_phan"),
+		"trang_thai": r.get("trang_thai"), "creation": str(r.get("creation") or "")} for r in rows]}
+
+
+@frappe.whitelist()
+def bo_phan_onboard():
+	"""Bộ chọn nhận việc giữ vai cũ, không phụ thuộc ô Tuyển dụng."""
 	_kiem_quyen()
+	return {"bo_phan": _doc_tong_quan()["bo_phan"]}
+
+
+def _doc_tong_quan():
 	hn = _hom_nay()
 	bay_gio = frappe.utils.now_datetime()
 	vt = _ds_vi_tri()
@@ -1116,6 +1152,8 @@ def _tra_tep(ten_tep, noi_dung, kieu):
 @frappe.whitelist()
 def xem_cv(name):
 	"""Mở tệp CV ngay trong trình duyệt (riêng tư: chỉ quyền Tuyển dụng)."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("TD", lambda: None)
 	r = _uv_xem(name)
 	if not r.tep_cv:
 		frappe.throw("Hồ sơ này chưa có tệp CV.")
@@ -1129,6 +1167,8 @@ def xem_cv(name):
 @frappe.whitelist()
 def anh_ung_vien(name):
 	"""Ảnh chân dung nhỏ AI cắt từ CV, cho thẻ ứng viên."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("TD", lambda: None)
 	import base64
 	r = _uv_xem(name)
 	s = str(r.anh_dai_dien or "")
@@ -1140,6 +1180,8 @@ def anh_ung_vien(name):
 @frappe.whitelist()
 def ho_so_ai(name):
 	"""Bảng Hồ sơ AI: điểm từng tiêu chí, thông tin rút từ CV, câu nên hỏi."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("TD", lambda: None)
 	r = _uv_xem(name)
 	try:
 		kq = json.loads(r.ai_ket_qua) if r.ai_ket_qua else None
