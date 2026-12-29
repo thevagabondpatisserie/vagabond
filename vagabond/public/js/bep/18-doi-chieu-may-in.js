@@ -89,6 +89,37 @@ async function scrDoiChieuMua() {
   if (o) o.onchange = function () { dcmTim = o.value; go(scrDoiChieuMua, true); };
 }
 
+/* v1182: thẻ nói tờ này đã bị thay, hay thay cho tờ nào, kèm nút mở tờ kia. */
+function dcmTheThay(tt, d) {
+  if (!tt || !(tt.bi_thay || tt.thay_cho)) return '';
+  var kia = tt.to || null, chu;
+  if (tt.bi_thay) {
+    chu = +d.docstatus === 1
+      ? 'Tờ này đã ghi sổ. Kế toán xem lại để không ghi chi phí và công nợ hai lần.'
+      : cint0(d.vgb_huy) ? 'Bản nháp này đã huỷ, không cần đối chiếu nữa.'
+        : 'Không đối chiếu, không ghi sổ tờ này. Làm trên hoá đơn mới.';
+  } else {
+    chu = kia && kia.docstatus === 1
+      ? 'Tờ cũ đã ghi sổ. Kế toán xử lý tờ cũ trước rồi mới ghi sổ tờ này.'
+      : 'Tờ cũ không còn hiệu lực. Đối chiếu và ghi sổ trên tờ này.';
+  }
+  return '<div class="card" style="padding:13px 14px;background:#f5f3ff;border:1.5px solid #c4b5fd">' +
+    '<b style="font-size:14px;color:#5b21b6">🔁 ' + (tt.bi_thay ? 'Hoá đơn này hết hiệu lực: ' + h(tt.bi_thay) : 'Hoá đơn này thay cho hoá đơn ' + h(tt.thay_cho)) + '</b>' +
+    '<div style="font-size:13px;color:#4c1d95;line-height:1.65;margin-top:5px">' + chu + '</div>' +
+    (kia ? '<button class="btn gh" data-dcmthay="' + h(kia.name) + '" style="margin:9px 0 0;width:100%">' + (tt.bi_thay ? 'Mở hoá đơn mới ' : 'Mở hoá đơn cũ ') + h(kia.name) + '</button>' : '') +
+    '</div>';
+}
+
+function dcmGanMoThay() {
+  Array.prototype.forEach.call(document.querySelectorAll('[data-dcmthay]'), function (n) {
+    n.onclick = function (e) {
+      e.stopPropagation();
+      var ten = n.getAttribute('data-dcmthay'); dcmPhieu = []; dcmSs = null;
+      go(function () { return scrDcmXem(ten); });
+    };
+  });
+}
+
 function dcmChip(d) {
   var the = function (bg, fg, chu, tieu) {
     return '<span' + (tieu ? ' title="' + h(tieu) + '"' : '') + ' style="display:inline-block;background:' + bg + ';color:' + fg + ';font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;margin:2px 5px 0 0;white-space:nowrap">' + chu + '</span>';
@@ -96,8 +127,10 @@ function dcmChip(d) {
   /* v526 vong 4: nhan gon "🧾 Hồ sơ · 0123", cau day du trong title (AGENTS.md muc 18). */
   if (d.ho_so_chi) return the('#dbeafe', '#1e40af', '🧾 Hồ sơ · ' + h(String(d.ho_so_chi).slice(-4)),
     'Chứng từ (hoá đơn đến sau) của hồ sơ ' + d.ho_so_chi + ', không ghi sổ');
-  if (d.nhom === 'xong') return the('#dcfce7', '#166534', '✅ Đã ghi sổ');
-  if (d.nhom === 'huy') return the('#fee2e2', '#991b1b', '🚫 Đã huỷ');
+  /* v1182: nhà cung cấp đã xuất tờ khác thay cho tờ này (hd_thay_the.py). */
+  var thay = d.vgb_to_thay_the ? the('#ede9fe', '#5b21b6', '🔁 Hết hiệu lực', d.vgb_to_thay_the) : '';
+  if (d.nhom === 'xong') return the('#dcfce7', '#166534', '✅ Đã ghi sổ') + thay;
+  if (d.nhom === 'huy') return the('#fee2e2', '#991b1b', '🚫 Đã huỷ') + thay;
   if (d.noi_cu) return the('#fee2e2', '#991b1b', '⚠️ Phiếu nhập đã bị hoá đơn khác lấy, nối lại');
   /* v666: tờ hoá đơn điều chỉnh không nối phiếu nhập, chờ ghi sổ sau tờ gốc. */
   if (d.dieu_chinh && d.nhom === 'cho_ghi_so') return the('#ede9fe', '#5b21b6', '🧾 Hoá đơn điều chỉnh, chờ ghi sổ');
@@ -336,7 +369,7 @@ async function scrDcmXem(name) {
     '<div style="font-size:12.5px;color:#6b7280;margin-top:3px">' + h(d.name) + ' · ' + ngayNgan(d.posting_date) +
     (d.bill_no ? ' · số ' + h(d.bill_no) : '') + '</div>' +
     '<div style="display:flex;justify-content:space-between;margin-top:8px"><span style="font-size:13px;color:#374151">Tổng hoá đơn</span><b style="font-size:16px">' + money(d.grand_total) + ' đ</b></div>' +
-    '<div style="margin-top:6px">' + dcmChip({ nhom: kq.nhom, noi_cu: kq.noi_cu, so_phieu_goi_y: gy.length, ho_so_chi: kq.ho_so_chi }) + '</div></div>';
+    '<div style="margin-top:6px">' + dcmChip({ nhom: kq.nhom, noi_cu: kq.noi_cu, so_phieu_goi_y: gy.length, ho_so_chi: kq.ho_so_chi, vgb_to_thay_the: d.vgb_to_thay_the }) + '</div></div>' + dcmTheThay(kq.thay_the, d);
 
   /* To sinh tu hoa don dien tu ma tong tien lech ban goc: noi ngay o day,
      truoc khi nguoi ta ngoi doi chieu tung mon. Anh Viet 26/08/2026. */
@@ -2050,6 +2083,7 @@ async function dcmGanXong(name, idx, itemCode, doi, heSo, dvtKhai) {
    Chi dung lai bang dong hang; nha cung cap, ngay, so hoa don, dong thue
    deu giu nguyen vi chung von lay tu hoa don dien tu ma ra. */
 function dcmGanDungLai(name) {
+  dcmGanMoThay();
   var n = document.getElementById('dcmDungLai');
   if (!n) return;
   n.onclick = async function () {

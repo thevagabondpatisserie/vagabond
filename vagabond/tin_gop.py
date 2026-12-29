@@ -89,6 +89,8 @@ LOAI_CUA_MA = {
 	"tm_du_chi": "v14",
 	# v1053: giao dư, hoá đơn lệch hàng đã nhận.
 	"tm_hang_giao_du": "v14", "tm_lech_phieu_giao": "v14", "kho_tra_hang_du": "v12",
+	# v1182: hoá đơn mua đã ghi sổ mà hết hiệu lực.
+	"kt_hd_mua_thay_the": "v15",
 	# v930: hàng đã đặt chưa về (don_mua_cho.py).
 	"tm_bo_phan_hoi_hang": "v14", "bep_hang_cho_ve": "v14", "bh_hang_cho_ve": "v14",
 	"hd_dau_vao": "v15", "kt_diem_het_han": "v15", "kt_tien_chua_gan": "v15", "kt_tien_ra_chua_gan": "v15",
@@ -259,7 +261,7 @@ GIO_GOM = {}
 for _ma in ("kho_lo_sap_het_han", "kho_ton_duoi_muc", "kho_ton_am", "kho_ycdc_treo", "bep_kiem_ke_sang", "kho_kiem_ke_sang"):
 	GIO_GOM[_ma] = ("06:00",)
 for _ma in ("kt_tien_chua_gan", "kt_tien_ra_chua_gan", "kt_nop_nh_chua_khop", "kt_ds_chua_thay_tien",
-		"kt_ds_don_thieu_erp", "kt_ds_bill_lech", "hd_dau_vao", "kt_diem_het_han"):
+		"kt_ds_don_thieu_erp", "kt_ds_bill_lech", "hd_dau_vao", "kt_diem_het_han", "kt_hd_mua_thay_the"):
 	GIO_GOM[_ma] = ("09:00",)
 # v1071 (anh Việt 26/12/2026): phiếu nhập chờ đếm và hàng chuyển tới chưa nhận chung một tin, 2 lần mỗi ngày.
 for _ma in ("kho_nhap_cho_kiem", "kho_chuyen_chua_nhan"):

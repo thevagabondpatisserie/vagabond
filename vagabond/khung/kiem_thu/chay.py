@@ -595,6 +595,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_do_luong_ga_664,
 	# v666 hoá đơn điều chỉnh của nhà cung cấp trên màn Đối chiếu mua.
 	thu_hd_dieu_chinh_666,
+	# v1182 hoá đơn mua bị thay thế: một nơi quyết định, xử cả bản nháp đã dựng từ trước.
+	thu_hd_thay_the_1182,
 	# v667 tiền nộp thừa trả OnePay ở đơn Pancake cũ (Loan Anh, đơn 97790).
 	thu_tien_du_onepay_667,
 	# v740 khoản OnePay trả thẻ trên web (mã DW...) cho Chuyển lại tiền dư và Đối soát (Loan Anh 08/12).

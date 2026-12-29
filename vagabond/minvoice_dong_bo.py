@@ -415,7 +415,9 @@ def keo(so_ngay=None, tu_ngay="", den_ngay="", chi_loai="", do_lai_het=0):
 			"Chỉ quản lý hoặc kế toán mới chạy kéo bù hoá đơn được. Nhờ kế toán "
 			"trưởng hoặc quản trị hệ thống chạy giúp."
 		)
-	return _keo(so_ngay, tu_ngay, den_ngay, chi_loai, do_lai_het)
+	kq = _keo(so_ngay, tu_ngay, den_ngay, chi_loai, do_lai_het)
+	xu_hd_mua_thay_the()
+	return kq
 
 
 def dong_bo_tu_dong():
@@ -427,6 +429,7 @@ def dong_bo_tu_dong():
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "MInvoice: nhip 15 phut vo loi")
 	_noi_thay_the()
+	xu_hd_mua_thay_the()
 
 
 def _noi_thay_the():
@@ -439,6 +442,18 @@ def _noi_thay_the():
 		doi_soat_hddt_ra.noi_thay_the_tu_dong()
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "MInvoice: noi to thay the vo loi")
+
+
+def xu_hd_mua_thay_the():
+	"""v1182: hoá đơn mua đã dựng của tờ bị thay thế, bị huỷ (hd_thay_the.quet). Chạy sau MỌI
+	lượt kéo và trước bước dựng chứng từ, kể cả khi lượt kéo lỗi."""
+	try:
+		from vagabond import hd_thay_the
+		return hd_thay_the.quet()
+	except Exception:
+		frappe.db.rollback()
+		frappe.log_error(frappe.get_traceback(), "MInvoice: xu hoa don mua bi thay the vo loi")
+		return {}
 
 
 def tu_lanh_hang_dem():
@@ -455,3 +470,4 @@ def tu_lanh_hang_dem():
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "MInvoice: nhip dem vo loi")
 	_noi_thay_the()
+	xu_hd_mua_thay_the()

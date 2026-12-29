@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1182
+- Hoá đơn mua đã bị nhà cung cấp thay thế hoặc huỷ
+Mới: Nhà cung cấp xuất hoá đơn thay thế thì máy tự huỷ bản nháp của hoá đơn cũ, trên hoá đơn có nút mở hoá đơn mới. | Hoá đơn mua đã bị nhà cung cấp thay thế hoặc huỷ
+
 ## v1181
 - Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
 - Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô

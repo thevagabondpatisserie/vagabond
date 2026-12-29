@@ -267,7 +267,7 @@ def tra_truoc_xem(payment_entry):
         for x in hd:
             x["don_mua"] = sorted(theo.get(x.name) or ())
     nhap = frappe.get_list("Purchase Invoice", filters={"supplier": pe.party, "company": pe.company,
-        "docstatus": 0}, fields=["name", "bill_no", "grand_total"], limit_page_length=20)
+        "docstatus": 0, "vgb_huy": ["!=", 1]}, fields=["name", "bill_no", "grand_total"], limit_page_length=20)
     return {
         "la_tra_truoc": 1, "payment_entry": pe.name, "ncc": pe.party, "ten_ncc": pe.party_name or pe.party,
         "tien": flt(pe.paid_amount), "con_coc": con_coc, "don_mua": don_mua,
