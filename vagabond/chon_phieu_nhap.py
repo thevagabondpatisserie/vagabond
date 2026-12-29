@@ -199,7 +199,7 @@ def can_cua_hoa_don(dong, nhom=None):
 # -------------------------------------------------------------- chạm hệ
 
 
-def phieu_con_hang(ncc):
+def phieu_con_hang(ncc, cong_ty=None):
 	"""Phiếu nhập đã ghi sổ của các nhà cung cấp mà hoá đơn chưa lấy hết.
 
 	MỘT nguồn cho màn danh sách, màn chi tiết và lượt tự nối. KHÔNG giới hạn ngày.
@@ -211,7 +211,7 @@ def phieu_con_hang(ncc):
 	if not ncc:
 		return {}
 	ds = frappe.get_all("Purchase Receipt",
-		filters={"supplier": ["in", ncc], "docstatus": 1, "is_return": 0, "per_billed": ["<", 99.99]},
+		filters={"supplier": ["in", ncc], "docstatus": 1, "is_return": 0, "per_billed": ["<", 99.99], **({"company": cong_ty} if cong_ty is not None else {})},
 		fields=["name", "supplier", "posting_date", "total", "grand_total", "per_billed"],
 		order_by="posting_date asc, name asc", limit_page_length=0)
 	if not ds:
@@ -226,7 +226,7 @@ def phieu_con_hang(ncc):
 		r["nhan"] = dvt_mua.ton(r.get("qty"), r["hs"])
 		r["phieu"] = r["parent"]
 		kho[r["name"]] = r
-	dc._da_dung_o_hoa_don_khac(kho, None)
+	dc._da_dung_o_hoa_don_khac(kho, None, cong_ty=cong_ty) if cong_ty is not None else dc._da_dung_o_hoa_don_khac(kho, None)
 	dong = {}
 	for r in kho.values():
 		dong.setdefault(r["parent"], []).append(r)

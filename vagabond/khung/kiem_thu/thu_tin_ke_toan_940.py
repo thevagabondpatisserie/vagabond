@@ -212,9 +212,12 @@ function doc(t){return fs.readFileSync(process.argv[1]+'/'+t,'utf8');}
 function lay(src,t){var d=src.search(new RegExp('(?:async )?function '+t+'\\('));if(d<0)throw new Error('thieu '+t);
   var i=src.indexOf('{',d),s=0;for(var j=i;j<src.length;j++){if(src[j]==='{')s++;else if(src[j]==='}'){s--;if(!s)return src.slice(d,j+1);}}}
 function dong(src,dau){var i=src.indexOf(dau);if(i<0)throw new Error('thieu '+dau);var j=src.indexOf('\n',i);j=src.indexOf('\n',j+1);return src.slice(i,j);}
+var QUYEN=doc('02-trang-chu.js');
 var KHUNG=doc('01-khung-app.js'),MH=doc('16-mua-hang.js'),KH=doc('11-khach-ca-hop-dong.js');
 async function chay(duong, tim){
   var location={pathname:duong,search:tim};
+  var S={user:'thu@example.invalid'}, TC_QUYEN={user:null};
+  eval(['qvHieuLuc','qvCo','qvChan','qvBaoChan','tcCo','tcCuaQuyen'].map(function(t){return lay(QUYEN,t);}).join('\n'));
   var goi=[],ve=[],ngan=[];
   function api(m,a){goi.push([m,a]);return Promise.reject(new Error('API giả'));}
   function frame(t){ve.push(t);return {querySelectorAll:function(){return [];}};}
@@ -250,11 +253,11 @@ def _mo_chay_that():
 	if r.returncode:
 		raise AssertionError(r.stderr[-1200:])
 	tt, hti, khong, sai = json.loads(r.stdout)
-	la("TTNB: gọi đúng API chi tiết với đúng mã", tt["mo"], [["vagabond.de_nghi_chi.chi_tiet", {"ma_phieu": "TTNB-26-12-00045"}]])
-	la("TTNB: lùi về danh sách, không mở lại phiếu", [m for m, a in tt["sau_lui"]], ["vagabond.de_nghi_chi.ds_man"])
-	la("hoàn tiền: gọi đúng API chi tiết với đúng mã", hti["mo"], [["vagabond.hoan_tien.chi_tiet", {"ho_so": "HT-2026-00112"}]])
+	la("TTNB: gọi đúng API chi tiết với đúng mã", tt["mo"], [["vagabond.de_nghi_chi.chi_tiet_dsttnb", {"ma_phieu": "TTNB-26-12-00045"}]])
+	la("TTNB: lùi về danh sách, không mở lại phiếu", [m for m, a in tt["sau_lui"]], ["vagabond.de_nghi_chi.ds_man_dsttnb"])
+	la("hoàn tiền: gọi đúng API chi tiết với đúng mã", hti["mo"], [["vagabond.hoan_tien.chi_tiet_ht", {"ho_so": "HT-2026-00112"}]])
 	la("hoàn tiền: lùi về danh sách", [m for m, a in hti["sau_lui"]], ["vagabond.hoan_tien.ds"])
-	la("đối chứng: không có ?mo= thì mở danh sách", [m for m, a in khong["mo"]], ["vagabond.de_nghi_chi.ds_man"])
+	la("đối chứng: không có ?mo= thì mở danh sách", [m for m, a in khong["mo"]], ["vagabond.de_nghi_chi.ds_man_dsttnb"])
 	la("đối chứng: tham số khác không mở phiếu", [m for m, a in sai["mo"]], ["vagabond.hoan_tien.ds"])
 
 

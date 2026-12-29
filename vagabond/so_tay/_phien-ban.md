@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1168
+- Quyền theo bộ phận: soạn đề xuất và xem trước
+Mới: Bảng quyền theo bộ phận quản được thêm 21 mục Kế toán, Tài chính. Người được thêm mục chỉ xem, số tài khoản được ẩn. Quyền chỉ đổi từ lần Giám đốc bấm Áp dụng kế tiếp. | Quyền theo bộ phận: soạn đề xuất và xem trước
+
 ## v1167
 - Lọc danh sách bằng hàng chip gọn
 Mới: Đang lọc gì thì đầu hàng bộ lọc có nút Bỏ lọc với dấu X: bấm một lần là tắt hết bộ lọc và chữ đang tìm. Ô tìm nào đang có chữ cũng có dấu X ở cuối ô để xoá nhanh. | Lọc danh sách bằng hàng chip gọn

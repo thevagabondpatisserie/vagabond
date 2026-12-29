@@ -277,13 +277,13 @@ def _thu_tu_may_chu():
 	neu = _dong(sua, "if doi_sua:")
 	la("sửa bill: chặn đúng khi có dòng lệch giá", len(neu), 1)
 	dung("điều kiện chặn đứng ngay trên câu chặn", neu[0] + 1 == chan2[0])
-	dung("chặn sau khi đặt giá, trước khi xét OTP", ap2[0] < chan2[0] < _dong(sua, "can_otp, vi_sao = quyen_quay.can_otp(si, items, giam_gia)")[0])
+	dung("chặn sau khi đặt giá, trước khi xét OTP", ap2[0] < chan2[0] < _dong(sua, ast.unparse(ast.parse("can_otp, vi_sao = quyen_quay.can_otp(si, items, giam_gia)")))[0])
 	dung("sửa bill: tham số mặc định tắt cho màn cũ", any(a.arg == "gia_theo_diem" for a in sua.args.args))
 	la("giá điểm khi sửa bill đọc một lần từ quầy của bill", len(_dong(sua, "gia_diem_sua = diem_ban.gia_rieng_cua_quay(si.get('vgb_quay'))")), 1)
 	# Codex PR #532 vòng 3: món lẻ thêm mới trùng thành phần combo được kiểm theo CÙNG bảng giá điểm.
 	la("kiểm dòng combo dùng giá điểm", len(_dong(sua, "rows.append(giu_dong_sua(si, r, d, gia_diem_sua))")), 1)
 	la("một chỗ đặt giá khi sửa bill", len(ap2), 1)
-	dung("trước khi xét OTP", ap2[0] < _dong(sua, "can_otp, vi_sao = quyen_quay.can_otp(si, items, giam_gia)")[0])
+	dung("trước khi xét OTP", ap2[0] < _dong(sua, ast.unparse(ast.parse("can_otp, vi_sao = quyen_quay.can_otp(si, items, giam_gia)")))[0])
 	cfg = _ham(src, "cau_hinh_ban_hang")
 	dung("màn quầy nhận điểm của tài khoản và giá riêng", "diem_cua_toi" in ast.unparse(cfg) and "'gia_rieng': diem_ban.gia_rieng(" in ast.unparse(cfg))
 

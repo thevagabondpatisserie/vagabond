@@ -33,6 +33,7 @@ function dcmCanCuConLai(s) {
 }
 
 async function scrDoiChieuMua() {
+  if (qvChan('DCM')) return;
   if (DCM_MO) {
     var moDcm = DCM_MO; DCM_MO = null; dcmPhieu = []; dcmSs = null;
     return go(function () { return scrDcmXem(moDcm); });
@@ -110,6 +111,7 @@ function dcmChip(d) {
 }
 
 async function scrDcmXem(name) {
+  if (qvChan('DCM')) return;
   frame('Đối chiếu ' + name, '<div class="emp"><div class="e1">⏳</div></div>');
   var kq;
   try { kq = await api('vagabond.doi_chieu_mua.xem', { name: name }); }

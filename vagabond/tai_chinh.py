@@ -1063,7 +1063,8 @@ def _phai_thu():
 	nên lập phiếu đòi nợ làm khoản nợ biến khỏi Tài chính dù chưa thu đồng nào.
 	"""
 	from vagabond import cong_no
-	kq = cong_no.ds_khach_no() or {}
+	cong_no._kiem_quyen_cong_no()
+	kq = cong_no.bang_khach_no() or {}
 	if "tong_ca_phieu" not in kq:
 		frappe.throw("Màn Công nợ chưa trả tổng nợ kể cả phiếu đòi nợ.")
 	return flt(kq["tong_ca_phieu"])
@@ -1089,7 +1090,8 @@ def _cho_chi():
 
 def _tra_truoc():
 	from vagabond import tra_truoc_khach
-	ds = (tra_truoc_khach.ds() or {}).get("khach") or []
+	tra_truoc_khach._quyen()
+	ds = (tra_truoc_khach._doc_ds() or {}).get("khach") or []
 	return round(sum(flt(x.get("con_chua_can")) for x in ds), 2), len([x for x in ds if flt(x.get("con_chua_can")) > 0])
 
 

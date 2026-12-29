@@ -934,6 +934,8 @@ def tai_tep(ho_so=None, tep=None, co="lon"):
 	from vagabond.hoan_tien import PE as HT_PE
 	from vagabond.hoan_tien import ruot_tep_b64
 
+	from vagabond.hoan_tien import _kiem_cua_doc_chung
+	_kiem_cua_doc_chung()
 	_quyen_xem_phieu()
 	ho_so = (ho_so or "").strip()
 	tep = (tep or "").strip()
@@ -963,6 +965,22 @@ def tai_tep(ho_so=None, tep=None, co="lon"):
 
 @frappe.whitelist()
 def ds_phieu(diem="", loai="", trang_thai="", tim="", so_dong=200):
+	from vagabond.hoan_tien import _kiem_cua_doc_chung
+	_kiem_cua_doc_chung()
+	_quyen_xem_phieu()
+	return _doc_ds_phieu(diem, loai, trang_thai, tim, so_dong)
+
+
+@frappe.whitelist()
+def ds_phieu_ht(diem="", loai="", trang_thai="", tim="", so_dong=200):
+	from vagabond.quyen_vao import kiem_doc_o
+	from vagabond.hoan_tien import _cong_ty_doc
+	kiem_doc_o("HT", _quyen_xem_phieu)
+	ct = _cong_ty_doc()
+	return _doc_ds_phieu(diem, loai, trang_thai, tim, so_dong, cong_ty=ct, chi_doc=ct is not None)
+
+
+def _doc_ds_phieu(diem="", loai="", trang_thai="", tim="", so_dong=200, cong_ty=None, chi_doc=False):
 	"""Danh sách phiếu hoàn tiền, dựng cho các điểm bán theo dõi.
 
 	Anh Việt 31/08/2026: màn danh mục phiếu hoàn tiền trước giờ chỉ có bên
@@ -983,17 +1001,17 @@ def ds_phieu(diem="", loai="", trang_thai="", tim="", so_dong=200):
 	bẫy mà `thu_phieu_hoan_huy.py` canh: cắt dòng làm ở bước CUỐI, sau khi đã
 	lọc xong và đã đếm xong. Cùng cách tầng khung dựng danh sách vẫn làm.
 	"""
-	_quyen_xem_phieu()
 	from vagabond.hoan_tien import DT as HT
 
-	loc = {}
+	from vagabond.hoan_tien import _ma_doc_cong_ty, _che_doc, _tep_doc
+	loc = {"name": ["in", _ma_doc_cong_ty(cong_ty) or [""]]} if chi_doc else {}
 	tt = str(trang_thai or "").strip()
 	if tt and tt in TT_PHIEU:
 		loc["trang_thai"] = tt
 	# v583: tìm theo từng từ, bỏ dấu, bỏ dấu câu, một nguồn ở tim_kiem.py.
 	from vagabond import tim_kiem
 
-	loc = tim_kiem.them_loc(loc, HT, tim, TRUONG_TIM_PHIEU)
+	loc = tim_kiem.them_loc(loc, HT, tim, [k for k in TRUONG_TIM_PHIEU if k not in ("so_tk", "ten_tk")] if chi_doc else TRUONG_TIM_PHIEU)
 
 	truong = ["name", "loai_hoan", "hoa_don", "ma_don_pancake", "diem_ban",
 		"so_tien",
@@ -1068,7 +1086,7 @@ def ds_phieu(diem="", loai="", trang_thai="", tim="", so_dong=200):
 		# liệu quá khứ (QT-11): phiếu nào có người mở mới được vá.
 		if not (d.get("diem_ban") or "").strip():
 			suy = diem_cua_phieu(d.get("loai_hoan"), quay.get(hd) if hd else None)
-			if suy:
+			if suy and not chi_doc:
 				frappe.db.set_value(HT, d["name"], "diem_ban", suy,
 					update_modified=False)
 			d["diem_ban"] = suy
@@ -1084,6 +1102,11 @@ def ds_phieu(diem="", loai="", trang_thai="", tim="", so_dong=200):
 		d["creation"] = str(d.get("creation") or "")[:16]
 		d["ngay_doi_soat"] = str(d.get("ngay_doi_soat") or "")[:16]
 
+	if chi_doc:
+		for d in dong:
+			_che_doc(d)
+			_tep_doc(d, "unc")
+			_tep_doc(d, "bang_chung")
 	dm = str(diem or "").strip().upper()
 	lo = str(loai or "").strip()
 	hop = lambda r: ((not dm or r["diem_ban"] == dm)

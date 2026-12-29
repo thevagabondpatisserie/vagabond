@@ -580,7 +580,7 @@ def _he_sepay(lap):
 	th.dat(cn, "_giu_gd", lambda d, ds: "\n".join(ds))
 	th.dat(cn, "_sepay_cn", lambda ma: {"nhan": 13000000.0, "so_gd": 1, "gd": ["BT-S"]})
 	th.dat(cn, "_gui_thu_da_nhan", lambda d, **k: nk.append(("gui_thu",)) or (True, "x@y"))
-	th.dat(cn, "xem_phieu", lambda name: {})
+	th.dat(cn, "_doc_xem_phieu", lambda name: {})
 	th.dat(tt, "xep_gui_thu", lambda ds: nk.append(("xep_thu", tuple(ds))))
 	th.dat(tt, "lap_phieu_thu_theo_gd", lambda cac_si, g, so, gc="", **k: lap(nk, cac_si, g, so, k))
 	from vagabond.khung.kiem_thu.thu_cong_no_571 import _cua_bo_gia, GD

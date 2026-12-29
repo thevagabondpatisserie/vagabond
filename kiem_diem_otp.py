@@ -1352,7 +1352,7 @@ for _t in ("ly_do_tu_choi", "nguoi_tu_choi", "ngay_tu_choi"):
 	   '"fieldname": "%s"' % _t in _ht_src, True)
 
 # --- Chip va o tim: loc va DEM deu phai chay o may chu ---
-_than_ds2 = _ht_src.split("def ds(")[1].split("\ndef ")[0]
+_than_ds2 = _ht_src.split("def _doc_ds(")[1].split("\ndef ")[0]
 la("ham ds nhan o tim", "tim=\"\"" in _ht_src.split("def ds(")[1][:60], True)
 la("o tim chay o may chu chu khong loc mang", "or_filters=hoac" in _than_ds2, True)
 # v583: tim qua tim_kiem (tach tung tu, bo dau, bo dau cau), mot nguon.
@@ -1370,7 +1370,7 @@ for _c in ("Chờ chi", "Đã chi", "Đã đối soát", "Đã huỷ / Từ ch�
 # --- Dong bam duoc de mo chi tiet ---
 la("moi dong co vung bam duoc", 'class="htmo"' in _kh_src, True)
 # v706: mo chi tiet qua go() de nut Quay lai ve dung danh sach.
-la("bam dong thi mo man chi tiet", "var ma = n.getAttribute('data-ht'); go(function () { return htChiTiet(ma); });" in _kh_src, True)
+la("bam dong thi mo man chi tiet", "var ma = n.getAttribute('data-ht'); go(function () { return htChiTiet(ma, 'HT'); });" in _kh_src, True)
 la("may chu co ham chi tiet phieu", "def chi_tiet(ho_so)" in _ht_src, True)
 # Nut ben trong dong phai chan noi bot, neu khong bam Chuyen khoan lai mo
 # luon ca man chi tiet.
@@ -4047,7 +4047,7 @@ la("man chi tiet bay canh bao", "if (d.loi_sinh_ct) {" in _js37, True)
 # --- Xuat Excel cho chi Dung ---
 la("co ham xuat Excel", "def xuat_excel(trang_thai=\"\", tim=\"\", so_dong=500):" in _ht37, True)
 la("xuat dung bo loc dang hien tren man, khong viet lai truy van",
-   "kq = ds(trang_thai=trang_thai, so_dong=so_dong, tim=tim)" in _ht37, True)
+   "kq = _doc_ds(trang_thai=trang_thai, so_dong=so_dong, tim=tim, cong_ty=cong_ty, chi_doc=chi_doc)" in _ht37, True)
 # So tai khoan bat dau bang so 0: de dang so thi Excel an mat so 0 dau, va
 # ke toan chuyen nham tai khoan.
 la("so tai khoan ep thanh chuoi trong Excel", '"\'" + str(r.get("so_tk") or "")' in _ht37, True)
@@ -4060,10 +4060,10 @@ la("Excel co cot canh bao loi sinh chung tu", '"Cảnh báo",' in _ht37, True)
 # duoi khoa "ds". Ca kiem cu chi soi chu trong ma nguon nen khong thay gi.
 #
 # Hai phep duoi day doi chieu THAT: ten khoa, va tung ten cot.
-_than_ds37 = _ht37.split("def ds(trang_thai=")[1].split("\n@frappe.whitelist()")[0]
+_than_ds37 = _ht37.split("def _doc_ds(trang_thai=")[1].split("\n@frappe.whitelist()")[0]
 _khoa_tra = set(re.findall(r'return \{\s*"(\w+)"', _than_ds37)) | set(re.findall(r'"(\w+)": ds_', _than_ds37))
 la("ds() tra danh sach duoi khoa \"ds\"", '"ds": ds_' in _than_ds37, True)
-_than_xls37 = _ht37.split("def xuat_excel(")[1].split("\n@frappe.whitelist()")[0]
+_than_xls37 = _ht37.split("def _doc_xuat_excel(")[1].split("\n@frappe.whitelist()")[0]
 la("xuat_excel doc dung khoa do", 'kq.get("ds")' in _than_xls37, True)
 # Kiem dong LENH chu khong kiem chuoi xuat hien trong tep: doan ghi chu
 # ke lai loi cu cung chua dung chuoi do.
@@ -4316,7 +4316,7 @@ la("khong nen lai tep UNC truoc khi gui", "toDataURL" in _unc39, False)
 
 # Ba khoa may chu tra ve phai dung ten voi ba khoa man hinh doc. Day dung
 # la kieu loi da lam tep Excel dau tien xuat ra 0 dong (kq.get("rows")).
-_ct39 = _ht39.split("def chi_tiet(")[1].split("\n@frappe.whitelist()")[0]
+_ct39 = _ht39.split("def _doc_chi_tiet(")[1].split("\n@frappe.whitelist()")[0]
 for _k39 in ("unc", "co_unc", "dinh_duoc_unc", "ket_thuc_duoc"):
 	la("chi_tiet tra ve khoa %s" % _k39, 'ra["%s"]' % _k39 in _ct39, True)
 	la("man hinh doc dung khoa %s" % _k39, "d.%s" % _k39 in _js39, True)

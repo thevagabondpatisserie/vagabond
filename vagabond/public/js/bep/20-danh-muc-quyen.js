@@ -11,6 +11,7 @@
 var nccTim = '', nccNhom = null, nccChip = null, nccGanChon = {}, nccChiGoiY = 1;
 
 async function scrNcc() {
+  if (qvChan('NCC')) return;
   frame('Nhà cung cấp', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc danh mục...</div></div>');
   var kq;
   var ts = {};
@@ -18,7 +19,7 @@ async function scrNcc() {
   if (nccNhom) ts.nhom = nccNhom;
   if (nccChip) ts.chip = nccChip;
   try { kq = await api('vagabond.ncc.danh_sach', ts); }
-  catch (e) { frame('Nhà cung cấp', '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || 'Không tải được') + '</div></div>'); return; }
+  catch (e) { if (qvLoi(e, 'NCC')) return; frame('Nhà cung cấp', '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || 'Không tải được') + '</div></div>'); return; }
   var rows = kq.rows || [], dem = kq.dem || {};
 
   var html = '<div class="card" style="padding:12px 14px"><input class="tin" id="nccQ" placeholder="Tìm theo tên, mã số thuế, số điện thoại" value="' + h(nccTim) + '" style="margin:0"></div>';
@@ -46,7 +47,7 @@ async function scrNcc() {
     '<b style="font-size:19px;color:#0f766e">còn nợ ' + money(kq.tong_con_no) + ' đ</b></div></div>';
 
   html += '<div style="display:flex;gap:8px;margin-bottom:10px">' +
-    '<button class="btn" id="nccGan" style="flex:2;margin:0">🔗 Gán NCC cho mặt hàng</button>' +
+    (kq.quyen ? '<button class="btn" id="nccGan" style="flex:2;margin:0">🔗 Gán NCC cho mặt hàng</button>' : '') +
     '<button class="btn gh" id="nccXuat" style="flex:1;margin:0">📊 Excel</button></div>';
 
   html += '<div class="sec">Danh sách · bấm để xem hồ sơ</div><div class="card">';
@@ -79,7 +80,7 @@ async function scrNcc() {
     var m = r.getAttribute('data-ncc');
     go(function () { return scrNccXem(m); });
   });
-  document.getElementById('nccGan').onclick = function () { nccGanChon = {}; go(scrNccGan); };
+  if (document.getElementById('nccGan')) document.getElementById('nccGan').onclick = function () { nccGanChon = {}; go(scrNccGan); };
   document.getElementById('nccXuat').onclick = async function () {
     busy(true);
     try {
@@ -138,10 +139,11 @@ function nccTkHop(ma, tenNcc, tk, xong) {
 }
 
 async function scrNccXem(ma) {
+  if (qvChan('NCC')) return;
   frame('Nhà cung cấp', '<div class="emp"><div class="e1">⏳</div><div>Đang mở hồ sơ...</div></div>');
   var d;
   try { d = await api('vagabond.ncc.chi_tiet', { ncc: ma }); }
-  catch (e) { frame('Nhà cung cấp', '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || 'Không mở được') + '</div></div>'); return; }
+  catch (e) { if (qvLoi(e, 'NCC')) return; frame('Nhà cung cấp', '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || 'Không mở được') + '</div></div>'); return; }
   var n = d.ncc;
 
   var o = function (nhan, gt) {
@@ -164,7 +166,7 @@ async function scrNccXem(ma) {
      nao, phieu chi in ra trong so tai khoan. Sua o day, may ghi vao Bank
      Account cua nha cung cap, phieu chi va mau in doc tu do. */
   var tk = d.tai_khoan || {};
-  html += '<div class="sec">Tài khoản nhận tiền</div><div class="card" style="padding:12px 14px">' +
+  if (!d.chi_doc) html += '<div class="sec">Tài khoản nhận tiền</div><div class="card" style="padding:12px 14px">' +
     (tk.so_tk
       ? o('Chủ tài khoản', tk.chu_tk) + o('Số tài khoản', tk.so_tk) + o('Ngân hàng', tk.ngan_hang)
       : '<div style="font-size:13px;color:#b45309;line-height:1.5">Chưa có số tài khoản. Phiếu chi cho nhà này in ra sẽ trống phần tài khoản nhận tiền, kế toán không biết chuyển đi đâu.</div>') +
@@ -182,15 +184,15 @@ async function scrNccXem(ma) {
     html += '<div class="hub" style="cursor:default"><div class="hub-i">📦</div>' +
       '<div class="hub-t"><div class="t1">' + h(x.ten) + '</div>' +
       '<div class="t2">' + h(x.ma) + (x.dvt ? ' · ' + h(x.dvt) : '') + (x.ma_ncc ? ' · mã bên NCC ' + h(x.ma_ncc) : '') + '</div></div>' +
-      '<button class="btn gh" data-nccbo="' + h(x.ma) + '" style="margin:0;padding:5px 10px;font-size:12px">Gỡ</button></div>';
+      (!d.chi_doc ? '<button class="btn gh" data-nccbo="' + h(x.ma) + '" style="margin:0;padding:5px 10px;font-size:12px">Gỡ</button>' : '') + '</div>';
   });
   html += '</div>';
 
   if (d.tung_mua.length) {
     html += '<div class="sec">' + d.so_tung_mua + ' món đã từng mua của nhà này nhưng chưa gán</div>' +
       '<div class="card" style="padding:12px 14px;font-size:13px;line-height:1.6;color:#374151">' +
-      'Máy dò từ hoá đơn mua đã ghi sổ. Bấm <b>Gán hết</b> để gắn cả ' + d.so_tung_mua + ' món này cho nhà cung cấp, sau này lập đơn mua sẽ tự gợi ý đúng nhà.' +
-      '<button class="btn" id="nccGanHet" style="margin-top:10px">🔗 Gán hết ' + d.so_tung_mua + ' món</button></div>';
+      (d.chi_doc ? 'Lịch sử mặt hàng từ hoá đơn mua đã ghi sổ.' : 'Máy dò từ hoá đơn mua đã ghi sổ. Bấm <b>Gán hết</b> để gắn cả ' + d.so_tung_mua + ' món này cho nhà cung cấp, sau này lập đơn mua sẽ tự gợi ý đúng nhà.') +
+      (!d.chi_doc ? '<button class="btn" id="nccGanHet" style="margin-top:10px">🔗 Gán hết ' + d.so_tung_mua + ' món</button>' : '') + '</div>';
     html += '<div class="card">';
     d.tung_mua.slice(0, 60).forEach(function (x) {
       html += '<div class="hub" style="cursor:default"><div class="hub-i">🧾</div>' +
@@ -261,17 +263,19 @@ async function scrNccXem(ma) {
 
 /* Man tra loi thang cau hoi cua Uyen: mat hang nao chua gan, gan o day. */
 async function scrNccGan() {
+  if (qvChan('NCC')) return;
   frame('Gán nhà cung cấp', '<div class="emp"><div class="e1">⏳</div><div>Đang dò lịch sử mua...</div></div>');
   var d;
   try { d = await api('vagabond.ncc.mon_chua_gan', { chi_co_goi_y: nccChiGoiY ? 1 : 0, gioi_han: 300 }); }
-  catch (e) { frame('Gán nhà cung cấp', '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || 'Không tải được') + '</div></div>'); return; }
+  catch (e) { if (qvLoi(e, 'NCC')) return; frame('Gán nhà cung cấp', '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || 'Không tải được') + '</div></div>'); return; }
   var rows = d.rows || [];
-  var soChon = Object.keys(nccGanChon).length;
+  var sua = !d.chi_doc;
+  var soChon = sua ? Object.keys(nccGanChon).length : 0;
 
   var html = '<div class="card" style="padding:12px 14px;font-size:13px;line-height:1.6;color:#374151">' +
     'Còn <b>' + d.tong_chua_gan + '</b> mặt hàng chưa gán nhà cung cấp. Máy đã dò đơn mua và hoá đơn mua để đoán ai bán món nào: ' +
     '<b>' + d.co_goi_y + '</b> món có gợi ý, <b>' + d.khong_goi_y + '</b> món chưa từng mua nên phải gán tay.<br>' +
-    'Bấm vào một dòng để chọn nhà cung cấp máy gợi ý, rồi bấm nút dưới cùng để gán cả loạt.</div>';
+    (sua ? 'Bấm vào một dòng để chọn nhà cung cấp máy gợi ý, rồi bấm nút dưới cùng để gán cả loạt.' : 'Đang xem gợi ý từ lịch sử mua.') + '</div>';
 
   html += locGonThe([{ ten: 'Gợi ý', html: kmHangChip(
     [[1, '💡 Chỉ món có gợi ý'], [0, '📋 Xem hết']].map(function (x) {
@@ -310,6 +314,7 @@ async function scrNccGan() {
     el.onclick = function () { nccChiGoiY = +el.getAttribute('data-nccgy'); go(scrNccGan, true); };
   });
   b.addEventListener('click', async function (e) {
+    if (!sua) return;
     var r = e.target.closest('[data-nccm]'); if (!r) return;
     var ma = r.getAttribute('data-nccm');
     var mon = rows.filter(function (x) { return x.ma === ma; })[0];

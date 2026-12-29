@@ -1543,15 +1543,16 @@ function pvGon(tieu_de, than, id) {
     tieu_de + '</summary><div style="padding:0 0 12px">' + than + '</div></details>';
 }
 
-async function scrPayView(name) {
+async function scrPayView(name, cuaDoc) {
+  if (cuaDoc === 'apptt' && qvChan('APPTT')) return;
   frame(name, '<div class="emp"><div class="e1">⏳</div></div>');
   var d;
-  try { d = await api('frappe.client.get', { doctype: 'Payment Entry', name: name }); }
+  try { d = cuaDoc === 'apptt' ? await api('vagabond.ho_so_tt.phieu_tra_truoc_apptt', { name: name }) : await api('frappe.client.get', { doctype: 'Payment Entry', name: name }); }
   catch (e) {
     /* v714: mã APP-yymmdd-nnnnnn dùng chung cho phiếu chi và hồ sơ thanh toán. Không có phiếu chi
        mang mã này thì đó là hồ sơ: mở màn hồ sơ thay cho màn đứng ở đồng hồ cát. Lỗi khác thì
        nói ra bằng chữ. */
-    if (payKhongCo(e)) return scrHoSoTTView(name);
+    if (payKhongCo(e)) return scrHoSoTTView(name, cuaDoc);
     frame(name, '<div class="emp"><div class="e1">⚠️</div><div class="e2">Chưa mở được phiếu chi này</div>' +
       '<div style="font-size:13px;color:#667085;margin-top:8px;padding:0 18px">' + h(errMsg(e) || 'Kiểm tra mạng rồi mở lại.') + '</div></div>');
     return;
@@ -1566,8 +1567,8 @@ async function scrPayView(name) {
       'tự tạo khi đối soát sao kê, kế toán xử lý ở màn khác.</div></div>');
     return;
   }
-  var files = await getList('File', { fields: ['file_url', 'file_name'], filters: { attached_to_doctype: 'Payment Entry', attached_to_name: name }, limit_page_length: 20 });
-  var acts = PAYFLOW.filter(function (t) { return t.state === d.workflow_state && hasRole(t.role); });
+  var files = d.chi_doc ? d.tep : await getList('File', { fields: ['file_url', 'file_name'], filters: { attached_to_doctype: 'Payment Entry', attached_to_name: name }, limit_page_length: 20 });
+  var acts = d.chi_doc ? [] : PAYFLOW.filter(function (t) { return t.state === d.workflow_state && hasRole(t.role); });
   /* v830: go hoa don da noi nham (chi Dung 15/12, APP-26-11-167). Chi hien
      khi phieu co lan can tren app; may chu tra dung cac to go duoc. Khoi dat
      NGAY DUOI the so tien, TRUOC danh sach "Hoa don thanh toan" (luat 17,
@@ -1583,7 +1584,7 @@ async function scrPayView(name) {
   }).join('');
   /* v837: phiếu trả trước vẽ theo khuôn hồ sơ APP. Đọc tình hình trả trước TRƯỚC khi vẽ
      để thẻ trạng thái có số đã cấn, còn chưa cấn. */
-  var laTT = pvLaTraTruoc(d);
+  var laTT = !d.chi_doc && pvLaTraTruoc(d);
   var tt = null, cd = null;
   if (laTT && d.docstatus === 1 && hsCoQuyenCanCoc()) {
     try { tt = await api('vagabond.coc_app.tra_truoc_xem', { payment_entry: name }); }
@@ -1633,7 +1634,7 @@ async function scrPayView(name) {
      toan: chuyen tien that, dinh to uy nhiem chi, doi chieu giao dich ngan
      hang. Man noi ro dang thieu cai nao chu khong de nguoi ta bam roi mo
      doan cau bao loi. */
-  var chuyenTien = d.workflow_state === 'Đã duyệt chi - chờ chuyển tiền' && hasRole('AP Kiểm soát (FIN)');
+  var chuyenTien = !d.chi_doc && d.workflow_state === 'Đã duyệt chi - chờ chuyển tiền' && hasRole('AP Kiểm soát (FIN)');
   var viecTT = '';
   if (chuyenTien) {
     var th = null;
@@ -1681,7 +1682,8 @@ async function scrPayView(name) {
       tdkNoi(khungUnc, 'pvunc', oUnc);
     }
   }
-  document.getElementById('pvPrint').onclick = function () {
+  if (d.chi_doc) document.getElementById('pvPrint').remove();
+  else document.getElementById('pvPrint').onclick = function () {
     window.open('/printview?doctype=Payment%20Entry&name=' + encodeURIComponent(name) + '&format=' + encodeURIComponent('Vagabond - Chứng từ thanh toán') + '&no_letterhead=0&_lang=vi', '_blank');
   };
   var f = root.querySelector('.vf');

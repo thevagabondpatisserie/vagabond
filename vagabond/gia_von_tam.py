@@ -801,7 +801,8 @@ def _bang():
 @frappe.whitelist()
 def tinh():
 	"""Dữ liệu cả màn Giá vốn tạm tính. Chỉ đọc."""
-	_kiem(QUYEN_XEM, "xem giá vốn tạm tính")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("GVT", lambda: _kiem(QUYEN_XEM, "xem giá vốn tạm tính"))
 	bang, he_so = _bang()
 	bang.update({
 		"he_so": he_so, "cap_nhat_luc": now_datetime().strftime("%H:%M"),
@@ -816,7 +817,8 @@ def tinh():
 def chi_tiet(ma, bom=None):
 	"""Các dòng nguyên liệu một tầng của một món (hoặc của một công thức con
 	khi bấm xuống bán thành phẩm). Chỉ đọc."""
-	_kiem(QUYEN_XEM, "xem giá vốn tạm tính")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("GVT", lambda: _kiem(QUYEN_XEM, "xem giá vốn tạm tính"))
 	thanh_phan, ma_bom, gia_la_cua, ket, _ten, mo_ho = _doc()
 	bom = bom or ma_bom.get(ma)
 	if not bom and ma in mo_ho:
@@ -957,7 +959,8 @@ def ds_thu(tu_khoa="", bat_dau=0, trang_thai="", nhom="", khoang=""):
 	lại. Giờ trả `con_nua` và `bat_dau_tiep` để màn nạp tiếp. Codex #486 v7:
 	lọc trạng thái, nhóm, khoảng ngày lập và đếm chip ở máy chủ
 	(loc_trang_thu), trả lại bộ lọc đã dùng để Xem thêm đi đúng bộ lọc đó."""
-	_kiem(QUYEN_XEM, "xem giá vốn tạm tính")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("GVT", lambda: _kiem(QUYEN_XEM, "xem giá vốn tạm tính"))
 	tu, bd = chuan_trang(tu_khoa, bat_dau)
 	tt, nh, kh = chuan_loc_thu(trang_thai, nhom, khoang)
 	loc = [["da_bo", "=", 0]]
@@ -981,7 +984,8 @@ def ds_thu(tu_khoa="", bat_dau=0, trang_thai="", nhom="", khoang=""):
 @frappe.whitelist()
 def tinh_thu(phieu):
 	"""Tính thử một phiếu chưa lưu (màn nhập gọi mỗi lần đổi). Chỉ đọc."""
-	_kiem(QUYEN_XEM, "xem giá vốn tạm tính")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("GVT", lambda: _kiem(QUYEN_XEM, "xem giá vốn tạm tính"))
 	try:
 		p = chuan_phieu(phieu)
 	except ValueError as e:
@@ -1091,7 +1095,8 @@ def bo_thu(name, phien_ban=None):
 def tim_nl(tu_khoa):
 	"""Tìm nguyên liệu, bán thành phẩm, bao bì để thêm vào phiếu thử. Chỉ trong
 	các nhóm NHOM_NL và nhóm con (Codex #486 v13), không phải mọi thứ trừ bánh."""
-	_kiem(QUYEN_XEM, "xem giá vốn tạm tính")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("GVT", lambda: _kiem(QUYEN_XEM, "xem giá vốn tạm tính"))
 	tu = str(tu_khoa or "").strip()[:80]
 	if len(tu) < 2:
 		return []

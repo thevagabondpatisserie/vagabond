@@ -1104,8 +1104,9 @@ function gsLoc(mon, chip, tim) {
 }
 
 async function scrBangGiaSi(ten) {
+  if (qvChan('BGSI', 'Bảng giá sỉ')) return;
   var tieuDe = 'Bảng giá sỉ';
-  if (!coQuyenGiaSiXem()) { frame(tieuDe, '<div class="emp"><div class="e1">🔒</div><div>Màn này mở cho giám đốc, Sales và Kế toán.</div></div>'); return; }
+  if (!qvCo('BGSI', coQuyenGiaSiXem())) { frame(tieuDe, '<div class="emp"><div class="e1">🔒</div><div>Màn này mở cho giám đốc, Sales và Kế toán.</div></div>'); return; }
   if (ten && ten !== GS.ten) { GS.ten = ten; GS.sua = {}; }
   frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc bảng giá sỉ...</div></div>');
   var conMan = vgbManNay(scrBangGiaSi);
@@ -1116,6 +1117,7 @@ async function scrBangGiaSi(ten) {
     GS.kq = GS.ten ? await api('vagabond.gia_si.xem_bang', { ten: GS.ten }) : null;
   } catch (e) {
     if (!conMan()) return;
+    if (qvLoi(e, tieuDe)) return;
     frame(tieuDe, '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e)) + ' Kiểm tra mạng rồi mở lại màn.</div></div>');
     return;
   }
@@ -1384,12 +1386,13 @@ var GHD = { tt: 'Chờ Kế toán duyệt', khach: '', ky: '', tim: '' };
 
 async function scrGiaHdCho() {
   var tieuDe = 'Giá hợp đồng sỉ';
-  if (!coQuyenGiaSiXem()) { frame(tieuDe, '<div class="emp"><div class="e1">🔒</div><div>Màn này mở cho Kế toán, Sales và giám đốc.</div></div>'); return; }
+  if (qvChan('GHDSI')) return;
+  if (!qvCo('GHDSI', coQuyenGiaSiXem())) { frame(tieuDe, '<div class="emp"><div class="e1">🔒</div><div>Màn này mở cho Kế toán, Sales và giám đốc.</div></div>'); return; }
   frame(tieuDe, '<div class="emp"><div class="e1">⏳</div><div>Đang đọc giá hợp đồng...</div></div>');
   var conMan = vgbManNay(scrGiaHdCho);
   var kq;
   try { kq = await api('vagabond.gia_si.ds_hd', { trang_thai: GHD.tt, khach: GHD.khach, ky: GHD.ky, tim: GHD.tim }); }
-  catch (e) { if (!conMan()) return; frame(tieuDe, '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e)) + ' Kiểm tra mạng rồi mở lại màn.</div></div>'); return; }
+  catch (e) { if (!conMan()) return; if (qvLoi(e, "GHDSI")) return; frame(tieuDe, '<div class="emp"><div class="e1">⚠️</div><div>' + h(errMsg(e)) + ' Kiểm tra mạng rồi mở lại màn.</div></div>'); return; }
   if (!conMan()) return;
   var rows = kq.rows || [], dem = kq.dem_tt || {};
   dem.tat_ca = kq.tong || 0;

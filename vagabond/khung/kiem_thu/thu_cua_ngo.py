@@ -79,7 +79,21 @@ CUA_NGO = {
 		"dinh_tep_hoa_don",
 		"go_tep_hoa_don",
 		"dem_tep_hoa_don",
+		# B2b.1b: cửa đọc theo ô, mỗi cửa gác đúng một ô.
+		"chi_tiet_duchi",
+		"xuat_ho_so_duchi",
+		"xem_to_app_duchi",
+		"tai_tep_duchi",
+		"danh_sach_apptt",
+		"xuat_excel_apptt",
+		"chi_tiet_apptt",
+		"xuat_ho_so_apptt",
+		"xem_to_app_apptt",
+		"tai_tep_apptt",
+		"phieu_tra_truoc_apptt",
+		"tep_tra_truoc_apptt",
 	],
+	"ke_toan.py": ["ds_hoa_don_ban", "ds_hoa_don_mua", "tai_tep_hdmua"],
 	"quyen_bo_phan.py": ["xem", "soan_de_xuat", "xem_truoc", "luu_bo_phan", "xem_nguoi", "luu_nguoi"],
 	"nhan_su.py": ['xem_truoc_thu_moi', 'moi_nhan_su', 'ds_nhan_su_theo_vai', 'khoi_dong', 'o_duoc_vao'],
 	# v1047: bảng ảnh món nhỏ, chỉ người đọc được Item.
@@ -253,7 +267,7 @@ CUA_NGO = {
 	"ghim.py": ["lay", "luu"],
 	# v570: trang Cài đặt lõi và API trên app. Phép thuần (bo_cuc, gia_tri,
 	# ep_kieu, kiem_thay_doi, kiem_dong_bang) KHÔNG mở ra ngoài.
-	"doi_soat_vendor.py": ["bill_doi_tac", "bo_chon_tien_ve", "chi_tiet", "chon_tien_ve", "cua_hoa_don", "doc_hop_thu_ngay", "doc_lai_tep", "doc_lai_thu", "doi_chieu_lai", "ds", "ds_thu", "dung_ban_sua", "duyet_nguon", "hop_thu", "nhan", "quet_email", "suc_khoe", "tai_len", "tai_thu_goc", "thu_ket_noi", "tu_choi_nguon", "ung_vien_tien_ve", "xac_nhan_noi", "xac_nhan_nguon", "xem_truoc"],
+	"doi_soat_vendor.py": ["bill_doi_tac", "bo_chon_tien_ve", "chi_tiet", "chon_tien_ve", "cua_hoa_don", "doc_hop_thu_ngay", "doc_lai_tep", "doc_lai_thu", "doi_chieu_lai", "ds", "ds_thu", "dung_ban_sua", "duyet_nguon", "hop_thu", "nhan", "quet_email", "suc_khoe", "tai_len", "tai_thu_goc", "tai_thu_nguon", "tai_tep_nguon", "thu_ket_noi", "tu_choi_nguon", "ung_vien_tien_ve", "xac_nhan_noi", "xac_nhan_nguon", "xem_truoc"],
 	# v866: chứng từ chi thẻ tín dụng không thuộc Meta (kế toán chọn tài khoản).
 	"chi_the_khac.py": ["ghi_so_chi_the", "lap_chi_the", "quyet_trung_the", "soan_chi_the", "tim_tk_chi"],
 	"cai_dat_loi.py": ["lay", "luu", "tim_lien_ket"],
@@ -292,7 +306,7 @@ CUA_NGO = {
 	# v890 giá sỉ ba tầng: mọi hàm kiểm vai ở máy chủ (xem: giám đốc, Sales, Kế toán; sửa
 	# bảng: giám đốc; gán bảng, gửi giá hợp đồng: Sales; duyệt, trả lại: Kế toán).
 	"gia_si.py": ["ds_bang", "xem_bang", "luu_bang", "tao_bang", "doi_bang", "xuat_excel_bang", "nap_excel_bang",
-		"gan_bac", "gui_gia_hd", "duyet_hd", "tra_lai_hd", "ds_hd"],
+		"gan_bac", "gui_gia_hd", "duyet_hd", "tra_lai_hd", "ds_hd", "tai_tep_hd"],
 	# v633: thanh toán thẻ OnePay. `tao_gd` là cửa của trang khách /tra-the
 	# (allow_guest, đòi khoá riêng của phiếu); `ipn` là điểm OnePay gọi về
 	# (allow_guest, tự kiểm chữ ký HMAC). Còn lại là hàm nội bộ.
@@ -483,7 +497,7 @@ CUA_NGO = {
 	# v1041: máy đọc bill, duyệt gộp phiếu máy soát đạt, thưởng cộng vào kỳ lương.
 	"ttnb_may_soat.py": ["doc_bill", "duyet_gop"],
 	"ttnb_thuong.py": ["nguoi_lam"],
-	"de_nghi_chi.py": ["xuat_excel", "ycps_cua_toi",
+	"de_nghi_chi.py": ["tai_tep_dsttnb", "chi_tiet_dsttnb", "ds_man_dsttnb", "xuat_excel_dsttnb", "xuat_excel", "ycps_cua_toi",
 		"danh_muc", "danh_sach",
 		# v871: mẫu lặp hàng tháng của riêng người lập, ô chọn nhà cung cấp.
 		"luu_mau", "ds_mau", "xoa_mau", "ds_ncc",
@@ -522,7 +536,8 @@ CUA_NGO = {
 	"ca_quay.py": ["chi_tiet", "chot_ca", "danh_sach", "mo_ca", "tinh_trang"],
 	# `huy` va `sua` them 04/09/2026: cua sua/huy cua cap giam doc. Ca hai
 	# deu chan vai o may chu qua `giam_doc_sua_huy.chan`, khong tin nut an.
-	"nop_quy.py": ["ca_cho_nop", "chi_tiet", "danh_sach", "doanh_thu_diem",
+	"nop_quy.py": ["danh_sach_bntm", "chi_tiet_bntm", "xuat_excel_bntm", "xuat_pdf_bntm",
+		"tai_anh_bntm", "tai_anh_nq", "diem_bntm", "diem_nq", "xem_de_sua", "ca_cho_nop", "chi_tiet", "danh_sach", "doanh_thu_diem",
 		"huy", "ky_giao", "ky_nhan", "sua", "tao", "tao_theo_ngay",
 		"tim_nguoi_nhan", "xuat_excel", "xuat_pdf"],
 	# Trang thai gui thu tren chung tu. `danh_dau_cho_gui` la hook va
@@ -599,7 +614,7 @@ CUA_NGO = {
 	"bo_ao.py": ["chay", "xem"],
 	"thu_tien.py": ["chan_doan_ghi_so", "ghi_so_phieu_thu", "nhan_tien_ve", "soat_hinh_thuc_chua_khai", "soat_thieu_chung_tu", "tom_tat", "ung_vien_tien_ve"],
 	"don_huy.py": ["bo_qua", "dem_cho_hoan", "dem_phieu_cho", "dong_bo", "ds",
-		"ds_phieu", "tai_tep", "tao_hoan", "tim_don_de_hoan", "xem_hoan",
+		"ds_phieu", "ds_phieu_ht", "tai_tep", "tao_hoan", "tim_don_de_hoan", "xem_hoan",
 		"xong_tra_khac", "xuat_excel", "xuat_excel_phieu"],
 	# Cay kho bon chang, them 21/08/2026. `gan_kho_nguon` la hook validate
 	# cua Work Order nen KHONG whitelist.
@@ -677,7 +692,8 @@ CUA_NGO = {
 	# ham hook (truoc_khi_luu, truoc_khi_ghi_so, sau_khi_ghi_so, khi_huy) do
 	# hooks.py goi, KHONG duoc mo ra ngoai; `bo_sung_mac_dinh` ben
 	# pt_thanh_toan cung vay, no chi chay trong after_migrate.
-	"hang_tang.py": ["cai_dat", "luu_thong_tin", "dem_cho_duyet", "ds_don",
+	"hang_tang.py": ["ds_so_tang", "chi_tiet_so_tang", "bao_cao_so_tang", "tai_anh_so_tang",
+		"ds_duyet_tang", "chi_tiet_duyet_tang", "bao_cao_duyet_tang", "tai_anh_duyet_tang", "cai_dat", "luu_thong_tin", "dem_cho_duyet", "ds_don",
 		"chi_tiet", "duyet", "tu_choi", "bao_cao",
 		# v607: một nút lưu đơn tặng, gợi ý tên khách và ghi chú Pancake,
 		# giám đốc nhắc người lập khai nốt.
@@ -763,7 +779,7 @@ CUA_NGO = {
 	"tra_truoc.py": ["chi_tiet_don", "ds_don_mua", "ds_nguon_tien", "ds_phieu", "tao_phieu"],
 	# v607: số dư khách trả trước, trừ dần.
 	# v615: kế toán chọn tài khoản phải thu Giám đốc thu hộ ngay trên màn nạp (kiểm quyền trong hàm).
-	"tra_truoc_khach.py": ["ap_dung", "cai_dat", "ds", "ghi_so_phieu_nap", "luu_tk_gd", "so_du", "so_khach", "tao_phieu_nap",
+	"tra_truoc_khach.py": ["xem_hoan_coc", "ap_dung", "cai_dat", "ds", "ghi_so_phieu_nap", "luu_tk_gd", "so_du", "so_khach", "tao_phieu_nap",
 		"tim_tk_gd"],
 	# v851: hoàn cọc khách vào TK cá nhân Giám đốc. tao, huy, do_tien_ra, mo_form, chi_tiet,
 	# cac_ngan_hang kiểm vai bán hàng; ghi_so kiểm vai kế toán trong hàm.
@@ -787,7 +803,7 @@ CUA_NGO = {
 		"tim_tai_khoan"],
 
 	"hoan_tien.py": [
-		"chi_tiet", "dem_cho_chi",
+		"chi_tiet", "chi_tiet_ht", "tai_tep_ht", "anh_ht", "dem_cho_chi",
 		# dinh_unc va hoan_thanh them ngay 19/08/2026: luong KET THUC phieu
 		# hoan tien. Truoc do phieu di den "Da doi soat" roi dung mai o do,
 		# vi buoc ghi so nam tren Desk chu khong tren man /bep.
@@ -866,14 +882,14 @@ CUA_NGO = {
 	"bao_cao_chu.py": ["xem_truoc"],
 	"kenh_zalo.py": ["dang_ky_webhook", "gui_thu", "kiem_webhook", "luu_bot", "nhan", "nhom_da_nhan_bot", "xem_truoc"],
 	# v552: man But toan them doi_tai_khoan (chi Dung doi ve Co tren nhap).
-	"but_toan.py": ["danh_sach", "danh_sach_mau", "doi_tai_khoan", "ghi_so", "huy", "tao", "tim_ncc", "tim_tai_khoan", "xem"],
+	"but_toan.py": ["xem_bt", "danh_sach_mau_bt", "danh_sach", "danh_sach_mau", "doi_tai_khoan", "ghi_so", "huy", "tao", "tim_ncc", "tim_tai_khoan", "xem"],
 	# v718 Gắn sao kê cho bút toán và màn Sao kê chưa có chứng từ (kế toán).
 	"but_toan_sao_ke.py": ["bo_gan", "gan", "ung_vien"],
 	"sao_ke_cho.py": ["but_toan_cho", "danh_sach"],
 	"sao_ke_duyet.py": ["duyet_doi_tac", "duyet_loat", "ghi_tra_truoc", "goi_y_tra_truoc"],
-	"cong_no_ncc.py": ["bo_truoc_erp", "danh_sach", "duyet_truoc_erp", "khoan_da_tra", "lap_truoc_erp",
+	"cong_no_ncc.py": ["tai_unc", "bo_truoc_erp", "danh_sach", "duyet_truoc_erp", "khoan_da_tra", "lap_truoc_erp",
 		"luu_unc", "xem_truoc_erp"],
-	"cong_no.py": ["ds_khach_no", "ds_phieu", "ds_tien_da_ve", "gui_thu_da_nhan", "huy_phieu",
+	"cong_no.py": ["tai_unc", "ds_khach_no", "ds_phieu", "ds_tien_da_ve", "gui_thu_da_nhan", "huy_phieu",
 		"khop_tay", "kiem_sepay", "tao_phieu", "thong_tin_xhd", "tim_giao_dich_thu", "tim_khach",
 		"xem_phieu", "xem_truoc_phieu", "xem_truoc_thu", "xuat_phieu"],
 	# v534 (#380): cua xuat Excel dung chung cho moi man danh sach.
