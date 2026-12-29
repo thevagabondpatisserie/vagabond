@@ -57,7 +57,8 @@ def chay():
     ]
     cases += [
         (kpi, 'nguoi_dung', '_kiem_quyen()', 'from vagabond.quyen_vao import kiem_doc_o\n\tkiem_doc_o("KPI", lambda: None)\n\t_kiem_quyen()', t.ra_1_nguoi_ban),
-        (cv, 'danh_sach', 'if pv is not None:', 'if True:', t.ra_2_viec_toi),
+        (cv, 'danh_sach', 'if not hs:', 'if True:', t.ra_2_viec_toi),
+        (cv, 'danh_sach', 'pv = None', 'pass', t.ra_2_viec_toi),
         (cv, '_doc_chi_tiet', 'not (v and _la_viec_cua_toi(v, hs))', 'True', t.ra_2_viec_toi),
         (cv, 'xem_tep', 'if not cua_toi:', 'if True:', t.ra_2_viec_toi),
         (q, 'o_vao', '(ma,) + cha', '(ma,)', t.ra_3_man_con),
@@ -84,7 +85,10 @@ def thu_man():
     subprocess.run(cmd, check=True, capture_output=True, text=True)
     src = Path('vagabond/public/js/app_bep.js').read_text()
     cases = [
-        ('NSCV chặn nhầm nhân viên', 'S.chamCong && +S.chamCong.ql && qvChan', 'qvChan'),
+        ('NSCV chặn nhầm nhân viên', 'S.chamCong && +S.chamCong.ql && !+S.chamCong.nv && qvChan', 'qvChan'),
+        ('NSCV chặn nhầm quản lý có hồ sơ', '!+S.chamCong.nv && qvChan', 'qvChan'),
+        ('Bộ lọc trạng thái chỉ hiểu một giá trị', "locKhop(loc.tt, r.tt)", '(!loc.tt || loc.tt === r.tt)'),
+        ('Bộ lọc bỏ chọn nhiều', "tatCa: tatCa, nhieu: 1, ds: ds.map", 'tatCa: tatCa, ds: ds.map'),
         ('NSCV chặn nhầm việc của quản lý', 'async function scrCvCt(ma) {', "async function scrCvCt(ma) { if (qvChan('NSCV', 'Công việc')) return;"),
         ('Màn con quên cha ở qvChanMot', 'cacMa.some(tcCo)', 'tcCo(cacMa[0])'),
         ('Màn con quên cha ở qvCo', '(Array.isArray(ma) ? ma : [ma]).some(tcCo)', '(Array.isArray(ma) ? [ma[0]] : [ma]).some(tcCo)'),

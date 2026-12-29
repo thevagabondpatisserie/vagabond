@@ -1237,11 +1237,14 @@ def danh_sach(ngay=None, diem=None, tt=None, chi_lich=None, ngay_chon=None, tim=
 	"""Màn Công việc: việc trong khoảng ngày ca và phạm vi người xem, đếm theo trạng thái. Quản lý: phạm
 	vi quản lý (cộng việc của chính mình); nhân viên: việc của ca mình (#763). Lọc phạm vi, trạng thái,
 	tìm đều ở máy chủ TRƯỚC khi cắt trang; số đếm tính trên cùng phạm vi. Đã hoàn thành: mới nhất trước."""
-	from vagabond.quyen_vao import kiem_doc_o
+	from vagabond.quyen_vao import duoc_vao, kiem_doc_o
 	cc = _cc()
 	pv, hs = _pham_vi_xem()
-	if pv is not None:
-		kiem_doc_o("NSCV", lambda: None)
+	if pv is not None and duoc_vao("NSCV") is False:
+		# Bị thu ô thì mất phần quản lý, vẫn xem việc của chính mình (lối Chấm công, Việc đã hoàn thành).
+		if not hs:
+			kiem_doc_o("NSCV", lambda: None)
+		pv = None
 	bg = cc._bay_gio()
 	hn = bg.date()
 	k = ngay or "hom_nay"

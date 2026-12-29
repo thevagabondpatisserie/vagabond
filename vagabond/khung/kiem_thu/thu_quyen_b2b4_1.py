@@ -371,6 +371,10 @@ def ra_2_viec_toi():
         assert cv.xem_tep('CV-A')['tep'].startswith('data:image/jpeg;')
         with patch.object(cv,'_pham_vi_xem',return_value=((True,set(),set()),hs)),patch.object(cv,'_loc_pham_vi',return_value=[v]):
             assert cv.chi_tiet('CV-A')['ma']=='CV-A'
+            # Codex PR 1241: danh sách cũng hạ về việc của mình, không đọc việc của người khác, không còn cờ quản lý.
+            with patch.object(cv,'_dam_bao_khoang',side_effect=AssertionError('dựng việc trong phạm vi quản lý')),patch.object(cv,'_loc_pham_vi',side_effect=AssertionError('đọc phạm vi quản lý')):
+                d=cv.danh_sach()
+                assert [r['ma'] for r in d['dong']]==['CV-A'] and d['ql']==0 and d['sua_cau_hinh']==0
         # Việc khác bị chặn trước khi đọc thành viên hay tệp.
         with patch.object(cv,'_la_viec_cua_toi',return_value=False):
             assert bi_chan(cv.chi_tiet,'CV-A')[1]=='Bạn chưa được vào mục này.'
