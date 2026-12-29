@@ -17,6 +17,15 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 Mới: Khách hỏi rồi im thì Madeleine soạn sẵn câu nhắn lại, Sales xem rồi bấm Gửi. Hệ thống không tự gửi. | Madeleine: nhắn lại khách hỏi dở
 Việc Sales / Quầy: Quản lý Sales vào Madeleine, bánh răng, mục Nhắn lại khách hỏi dở để bật. Sales lọc chip Nên nhắn lại mỗi ngày, xem câu soạn rồi bấm Gửi. | Madeleine: nhắn lại khách hỏi dở
 
+## v1214
+- Hôm nay: khách đã muốn mua mà chưa xong
+- Sức khoẻ hệ thống trên Hôm nay của giám đốc
+- Hôm nay của giám đốc: việc chờ anh, bộ phận, chi phí AI
+Sửa: Số Khách muốn mua chưa chốt chỉ còn khách nhắn lại được: hệ thống tự bỏ khách đã trả tiền, đã có đơn, quá giờ kênh chat cho nhắn. Dòng này chuyển từ Marketing sang Sales. | Hôm nay: khách đã muốn mua mà chưa xong
+Sửa: Sức khoẻ hệ thống nêu tên từng loại tin chưa có nhóm Zalo, thôi giữ mục không ai phải làm gì. | Sức khoẻ hệ thống trên Hôm nay của giám đốc
+Sửa: Máy tính Windows dùng trình duyệt Edge nhận được thông báo của app; bản tin cập nhật app vào lại nhóm Zalo. | Sức khoẻ hệ thống trên Hôm nay của giám đốc
+Việc Sales / Quầy: Mỗi ngày mở Hôm nay, chip Cần xử lý, bấm Mở chat nhắn từng khách, rồi bấm Đã xử lý hoặc Bỏ qua. | Hôm nay: khách đã muốn mua mà chưa xong
+
 ## v1209
 - Link trang đặt bánh không còn chữ banh#
 Sửa: Địa chỉ web đặt bánh bỏ hẳn /banh và /banh#. Link cũ, mã QR bàn cũ vẫn mở đúng chỗ và tự thành link gọn. | Link trang đặt bánh không còn chữ banh#

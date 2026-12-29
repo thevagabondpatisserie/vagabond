@@ -413,6 +413,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_meta_doc_bu_839,
 	# v818 (#760 nền + M01 + M02) cơ hội bán hàng máy tự tìm, màn Hôm nay, chỉ mô phỏng.
 	thu_co_hoi_818,
+	# v1214 xử lỗi trên màn Hôm nay của giám đốc (anh Việt 29/12/2026).
+	thu_loi_man_giam_doc_1214,
 	thu_grab_lai_829,
 	# v830 (#760 M06b) phương án quảng cáo GrabFood dạng nháp, cổng chặn tạo, mô phỏng gửi lệnh.
 	thu_grab_qc_830,

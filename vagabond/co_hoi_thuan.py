@@ -19,6 +19,7 @@ suy lý do từ im lặng (#760 M01).
 import datetime
 import json
 import re
+import unicodedata
 
 QUY_TAC = {
 	"m01_chat": {"ten": "Chat khách chưa chốt", "nguon": "Chat",
@@ -58,6 +59,11 @@ GIAI_DOAN_CHOT = ("Lên đơn", "Thanh toán")
 GIO_IM_MAC_DINH = 4
 TRAN_MAC_DINH = 2  # lần liên hệ tối đa một khách trong 7 ngày, gộp mọi chiến dịch
 CUA_SO_GIO = 72  # chỉ xét sự kiện trong 72 giờ gần nhất: dữ liệu cũ không kích hoạt
+# v1214 (anh Việt 29/12/2026 hỏi "khách chưa chốt thì phải xử lý sao"): màn đếm 160 khách mà phần lớn đã trả tiền
+# hoặc đã quá giờ kênh cho nhắn. Đọc tin TIỆM gửi trong chừng này giờ trước lúc khách im để biết đã trả tiền chưa.
+GIO_DOC_TIN = 72
+# Mã đơn web huỷ bên Pancake (doi_chieu_don_web.LY_DO_HUY): Sales hoặc khách huỷ, không phải hệ thống từ chối.
+MA_NGUOI_HUY = ("pancake_da_huy",)
 GIO_GUI = (8, 21)  # khung giờ được liên hệ, giờ Việt Nam
 
 
@@ -173,7 +179,7 @@ def web_bi_tu_choi(d, moc):
 	if not moc or (d.get("trang_thai") or "") != "Da huy":
 		return False, None
 	ma = (d.get("ly_do") or "").strip()
-	if not ma:
+	if not ma or ma in MA_NGUOI_HUY:
 		return False, None
 	luc = ngay_gio(d.get("modified")) or ngay_gio(d.get("creation"))
 	if not luc or luc < moc:
@@ -262,6 +268,33 @@ def nguon_chat_doi(ch, ht):
 	if moi and cu and moi.replace(microsecond=0) > cu.replace(microsecond=0):
 		return "hội thoại có tin mới"
 	return ""
+
+
+_DA_NHAN_TIEN = re.compile(r"thanh toán thành công|đã nhận được (?:thanh toán|chuyển khoản|tiền)|đã nhận (?:thanh toán|chuyển khoản|tiền)")
+_XIN_TIEN = re.compile(r"link (?:thông tin )?thanh toán|quét mã|mã qr|thanh toán cho đơn hàng|tổng đơn|tổng tiền|số tài khoản")
+_CHUA_CHAC = re.compile(r"(?:chưa|khi|nếu|đang chờ)[^.!?,;\n]{0,20}$")
+
+
+def _bao_da_nhan_tien(chu):
+	"""Câu này báo tiền ĐÃ về, không phải "chưa nhận được", "sau khi thanh toán thành công"."""
+	return any(not _CHUA_CHAC.search(chu[:m.start()]) for m in _DA_NHAN_TIEN.finditer(chu))
+
+
+def da_tra_tien(tin):
+	"""tin: [{chieu, nguon, noi_dung}] theo thứ tự thời gian, tới lúc khách im. Lời cuối cùng của tiệm về tiền là
+	"đã nhận" thì khách đã trả. Sau đó tiệm lại gửi mã, link thanh toán (đơn khác) thì chưa.
+
+	Bỏ tin trợ lý (có thể mới soạn, và trợ lý không xác nhận tiền), bỏ tin khách tự nói đã chuyển: phải có tiệm xác nhận."""
+	da = False
+	for t in tin or ():
+		if (t.get("chieu") or "") != "Ra" or (t.get("nguon") or "") == "Trợ lý" or (t.get("trang_thai") or "") in ("Chờ duyệt", "Lỗi", "Đã bỏ"):
+			continue
+		chu = unicodedata.normalize("NFC", str(t.get("noi_dung") or "")).lower()
+		if _bao_da_nhan_tien(chu):
+			da = True
+		elif _XIN_TIEN.search(chu):
+			da = False
+	return da
 
 
 # ---------------------------------------------------------------- kiểm trước khi liên hệ

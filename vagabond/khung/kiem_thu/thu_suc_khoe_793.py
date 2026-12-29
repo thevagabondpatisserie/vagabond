@@ -102,9 +102,10 @@ def _noi_ro():
 	la("cùng một kiểu trên năm chứng từ vẫn là lỗi lặp", (g["khac"]["so"], g["khac"]["roi"]), (5, False))
 	dung("lời không lộ tiêu đề lạ", "Đơn" not in T.loi_lap("khac", g["khac"])[1])
 	# Đúng thẻ người xem hỏi: XML hoá đơn mua một dòng giãn, trước ghi Ảnh hưởng bộ phận và "Báo kỹ thuật đọc Error Log".
-	g = T.gom_loi_lap([("chu_ky_cqt: M-Invoice từ chối tải XML", _p(-90))])
+	# v1214: chuyện vô hại chỉ còn mở sự cố khi từ NGUONG_LE dòng.
+	g = T.gom_loi_lap([("chu_ky_cqt: M-Invoice từ chối tải XML", _p(-90))] * T.NGUONG_LE)
 	la("lỗi đã biết, không ai phải làm gì", T.loi_lap("chu_ky_cqt", g["chu_ky_cqt"]), (T.NHE,
-		"M-Invoice không cho tải tệp XML của hoá đơn mua, tệp gửi qua email vẫn vào (1 lần). Lần gần nhất 08:30 01/03.", T.KHONG_VIEC))
+		"M-Invoice không cho tải tệp XML của hoá đơn mua, tệp gửi qua email vẫn vào (30 lần). Lần gần nhất 08:30 01/03.", T.KHONG_VIEC))
 	g = T.gom_loi_lap([("Vagabond: phát hành trong ngày 2099-03-01", LUC), ("ban_hang tu ghi so: HDB-GIA-1", LUC), ("ban_hang tu ghi so: HDB-GIA-2", LUC),
 		("ban_hang: hỏng lạ", LUC)])
 	muc, anh, viec = T.loi_lap("ban_hang", g["ban_hang"])
