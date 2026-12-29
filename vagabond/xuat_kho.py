@@ -2,10 +2,10 @@
 
 Hai nghiep vu, hai luat khac nhau vi rui ro khac nhau:
 
-1. XUAT HUY - hang roi khoi cong ty, gia tri mat that. Nhan vien chi TAO
-   phieu nhap (ban nhap) kem ly do va anh chup; phai quan ly kho bam Ghi so
-   thi ton moi tru. Giong nguyen tac anh Viet chot cho kiem ke: nguoi dem va
-   nguoi ghi so khong duoc la mot.
+1. XUẤT HUỶ: hàng rời khỏi công ty, giá trị mất thật. Tới 29/12/2026 phiếu phải chờ quản lý kho
+   ghi sổ, và 125 phiếu kẹt từ tháng 10 vì nhiều kho không có ai được ghi. Anh Việt chọn
+   29/12/2026 "Phiếu nào cũng ghi ngay": lập xong là trừ kho, giám đốc nhận bảng hàng huỷ mỗi
+   tuần (tin_tai_chinh.soan_huy). Cửa ghi_so_xuat_huy chỉ còn cho phiếu nháp lập trước đó.
 
 2. XUAT DIEU CHUYEN NOI BO - hang chi doi kho, tong tai san khong doi, va kho
    nhan con phai dem lai luc nhan. Nen cho ghi so ngay de bep khong phai cho
@@ -367,11 +367,9 @@ def _tk_chi_phi(cong_ty):
 @frappe.whitelist()
 @mot_lan("Stock Entry")
 def luu_xuat_huy(kho=None, ly_do=None, ghi_chu=None, dong=None, anh=None):
-	"""Tao phieu xuat huy o dang BAN NHAP, cho quan ly kho ghi so.
+	"""Lập phiếu xuất huỷ và ghi sổ ngay, tồn trừ cùng lúc (anh Việt chọn 29/12/2026).
 
-	Nguoi tao khong tu ghi so duoc, ke ca khi ho co quyen: muon ghi so thi
-	vao lai phieu bam Ghi so, de con luu ai la nguoi duyet.
-	"""
+	Ghi sổ hỏng thì cả phiếu lùi, không để lại bản nháp: giống lập phiếu điều chuyển."""
 	_duoc_xuat()
 	if not kho:
 		frappe.throw("Chưa chọn kho xuất.")
@@ -399,9 +397,11 @@ def luu_xuat_huy(kho=None, ly_do=None, ghi_chu=None, dong=None, anh=None):
 			},
 		)
 	doc.flags.ignore_permissions = True
+	doc.flags.vgb_ghi_ngay = 1  # tin_kho: không nhắc "chờ ghi sổ" cho phiếu ghi luôn
 	doc.insert(ignore_permissions=True)
+	doc.submit()
 	frappe.db.commit()
-	return {"ok": 1, "name": doc.name, "trang_thai": "Chờ ghi sổ"}
+	return {"ok": 1, "name": doc.name, "trang_thai": "Đã ghi sổ"}
 
 
 @frappe.whitelist()

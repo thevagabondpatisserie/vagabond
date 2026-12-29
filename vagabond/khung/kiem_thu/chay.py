@@ -838,6 +838,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_lo_chi_nhieu_dot_1169,
 	thu_lo_chi_tu_xep_1180,
 	thu_lo_chi_tk_sao_ke_1181,
+	# v1186 phiếu xuất huỷ ghi sổ ngay, bảng hàng huỷ mỗi tuần (anh Việt chọn 29/12/2026).
+	thu_xuat_huy_ngay_1186,
 	# v977 đối chiếu công nợ với nhà cung cấp, trang supplier (anh Việt 22/12/2026).
 	thu_doi_chieu_ncc_977,
 	# v1060 Cổng nhà cung cấp: đăng nhập bắt buộc, đơn mua, thanh toán, lịch nghỉ, quà (anh Việt 25/12/2026).

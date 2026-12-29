@@ -622,3 +622,8 @@
 ## Lô chi MB: tài khoản chi theo sao kê, tách lô theo tài khoản (anh Việt 29/12/2026, v1181)
 - Đợt 2 của "Làm trọn, chia hai đợt". Tiền đã ra thì sao kê là căn cứ của tài khoản chi: máy điền theo sao kê, nhưng kế toán phải thấy rõ hồ sơ nào, từ tài khoản nào và bấm Ghi nhận thì mới đổi và ghi sổ.
 - Một lô chỉ chi từ một tài khoản: chọn lẫn thì máy tách ngay lúc lập, không để dòng lệch bị chặn rồi bắt kế toán bỏ ra lập lại.
+
+## Xuất huỷ: phiếu nào cũng ghi sổ ngay (anh Việt 29/12/2026, v1186)
+- Anh chọn "Phiếu nào cũng ghi ngay": lập xong là trừ kho, giống phiếu điều chuyển, không qua quản lý kho. Đây là chính sách tự động đã duyệt cho đường ghi sổ này (H10.5): Nợ 6328, Có tài khoản kho.
+- Đổi lại giám đốc nhận bảng hàng huỷ mỗi tuần, nằm trong Bản tin tiền tuần sáng thứ Hai, không thêm tin riêng. Số lấy từ `tai_chinh.dong_huy`, cùng nguồn với tỉ lệ bánh huỷ của tháng.
+- Phiếu nháp lập trước đó vẫn ghi qua `ghi_so_xuat_huy`: món đã kiểm kê sau lúc lập thì không trừ lần nữa.

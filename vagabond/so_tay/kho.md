@@ -436,9 +436,9 @@ Từ khoá: xuất huỷ, huỷ hàng, bỏ hàng, hàng hỏng, hàng hết h�
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Người giữ kho lập, Quản lý kho ghi sổ | Xuất huỷ (/xuat-huy) | [[Lưu phiếu, chờ quản lý ghi sổ]] |
+| Người giữ kho | Xuất huỷ (/xuat-huy) | [[Lưu phiếu, trừ kho ngay]] |
 
-Hàng hỏng thật, hết hạn, thất thoát thì lập phiếu xuất huỷ. Tồn chỉ trừ khi quản lý kho ghi sổ.
+Hàng hỏng thật, hết hạn, thất thoát thì lập phiếu xuất huỷ. Lưu phiếu xong là tồn kho trừ ngay, không chờ duyệt.
 
 **Các bước**
 1. Mở Xuất huỷ, bấm nút +.
@@ -446,7 +446,7 @@ Hàng hỏng thật, hết hạn, thất thoát thì lập phiếu xuất huỷ.
 3. Chọn Lý do huỷ: Hỏng, vỡ trong quá trình làm; Hết hạn sử dụng; Không đạt chất lượng; Mẫu thử, nếm, chụp hình; Bánh trưng bày hết ngày; Thất thoát chưa rõ nguyên nhân; Khác.
 4. Chụp ảnh chứng minh (bắt buộc).
 5. Bấm [[+ Thêm hàng]], chọn món, sửa số lượng.
-6. Bấm [[Lưu phiếu, chờ quản lý ghi sổ]].
+6. Kiểm lại kho, số lượng rồi bấm [[Lưu phiếu, trừ kho ngay]].
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -454,16 +454,15 @@ Hàng hỏng thật, hết hạn, thất thoát thì lập phiếu xuất huỷ.
 | Chưa chọn kho xuất / Chưa chọn lý do huỷ | Chọn đủ |
 | Phiếu xuất huỷ bắt buộc có ảnh chứng minh | Chụp ảnh |
 | Số lượng xuất vượt quá tồn kho | Sửa số |
-| Chỉ quản lý kho mới được ghi sổ phiếu xuất huỷ | Nhờ quản lý kho |
 
 **Hạch toán**
 | Nợ | Có | Khi nào |
 |---|---|---|
-| 6328 Chênh lệch tồn kho | Tài khoản kho xuất | Khi quản lý ghi sổ |
+| 6328 Chênh lệch tồn kho | Tài khoản kho xuất | Khi lưu phiếu |
 
 **Lưu ý**
-- Tab Chờ ghi sổ hiện đủ mọi phiếu đang chờ, kể cả phiếu lập từ lâu.
-- Món đã kiểm kê sau lúc lập phiếu: máy hỏi, đồng ý thì chỉ trừ món chưa kiểm, không trừ hai lần.
+- Lập nhầm: nhờ quản lý kho huỷ phiếu trên máy tính, lập phiếu mới.
+- Bản tin tiền sáng thứ Hai có bảng hàng huỷ cho giám đốc.
 - Hao hụt ngoài định mức kế toán chuyển tay sang 811.
 - Bánh chụp ảnh, mời khách, ăn ca thì dùng Xuất dùng nội bộ.
 - Phiếu điều chuyển đã ghi sổ có nút [[Xuất huỷ hàng này tại ...]] cho hàng nhận về không bán được.
@@ -637,7 +636,7 @@ Từ khoá: ghi sổ phiếu xuất, duyệt phiếu xuất huỷ, duyệt xuấ
 |---|---|---|
 | Quản lý kho ghi sổ; người lập bỏ phiếu | Xuất huỷ (/xuat-huy), Xuất dùng nội bộ (/xuat-dung-noi-bo) | [[Ghi sổ phiếu này]] |
 
-Phiếu xuất huỷ và xuất dùng nội bộ nằm ở thẻ Chờ ghi sổ cho tới khi quản lý kho ghi sổ hoặc người lập bỏ phiếu.
+Phiếu xuất dùng nội bộ nằm ở thẻ Chờ ghi sổ cho tới khi quản lý kho ghi sổ hoặc người lập bỏ phiếu. Phiếu xuất huỷ mới trừ kho ngay khi lưu; thẻ Chờ ghi sổ của Xuất huỷ chỉ còn phiếu cũ.
 
 **Các bước ghi sổ**
 1. Mở màn, chọn thẻ Chờ ghi sổ, bấm vào phiếu.
@@ -658,6 +657,7 @@ Phiếu xuất huỷ và xuất dùng nội bộ nằm ở thẻ Chờ ghi sổ 
 
 **Lưu ý**
 - Phiếu bỏ không bị xoá, vẫn nằm trong danh sách để tra.
+- Phiếu xuất huỷ có món đã kiểm kê sau lúc lập: máy hỏi, đồng ý thì chỉ trừ món chưa kiểm, không trừ hai lần.
 - Ảnh gỡ được (nút ✕ góc ảnh) khi phiếu chưa ghi sổ.
 
 ## Kiểm kê kho: tạo phiếu và đếm hàng

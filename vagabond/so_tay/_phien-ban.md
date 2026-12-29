@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1186
+- Xuất huỷ hàng hỏng, hết hạn
+- Ghi sổ hoặc bỏ phiếu xuất đang chờ
+Mới: Phiếu xuất huỷ lưu xong là trừ kho ngay, không còn chờ quản lý kho ghi sổ. | Xuất huỷ hàng hỏng, hết hạn
+Mới: Bản tin tiền sáng thứ Hai của Ban giám đốc có thêm bảng hàng huỷ trong tuần: theo kho, lý do, món nhiều tiền nhất. | Xuất huỷ hàng hỏng, hết hạn
+Việc Bếp / Kho: Kiểm lại kho và số lượng rồi mới bấm Lưu phiếu, trừ kho ngay. Lập nhầm thì báo quản lý kho huỷ phiếu. | Xuất huỷ hàng hỏng, hết hạn
+
 ## v1181
 - Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
 - Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô

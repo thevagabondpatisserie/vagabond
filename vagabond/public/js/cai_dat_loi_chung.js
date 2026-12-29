@@ -134,7 +134,7 @@ var VGB_ZALO_TIN = {
 	bgd_tien_cuoi_ngay: ['Ban giám đốc', 'Tiền cuối ngày (23:35)', '23:35 mỗi tối: số dư từng tài khoản, từng két, tiền vào ra trong ngày, khoản chi lớn nhất.'],
 	bgd_ket_lech: ['Ban giám đốc', 'Két lệch tiền mặt khi chốt ca', 'Ngay khi chốt ca: tiền mặt lệch từ 50.000 đ, hoặc ca mở quá 24 giờ mới chốt.'],
 	bgd_kiem_quy_lech: ['Ban giám đốc', 'Kiểm quỹ lệch quá 2 triệu, chờ giám đốc duyệt', 'Ngay khi kế toán kiểm quỹ tiền mặt công ty mà lệch quá 2.000.000 đ: số máy, số đếm, lý do.'],
-	bgd_tien_tuan: ['Ban giám đốc', 'Bản tin tiền tuần (thứ Hai 08:00)', 'Thứ Hai 08:00: dòng tiền tuần trước, công nợ, phiếu chi chờ chuyển tiền, tiền khách gửi trước, dự báo 30 ngày.'],
+	bgd_tien_tuan: ['Ban giám đốc', 'Bản tin tiền tuần (thứ Hai 08:00)', 'Thứ Hai 08:00: dòng tiền tuần trước, hàng huỷ, công nợ, phiếu chi chờ, tiền khách gửi trước, dự báo 30 ngày.'],
 	bgd_lai_lo_thang: ['Ban giám đốc', 'Lãi lỗ tháng (ngày 05, 08:00)', 'Ngày 05 hằng tháng: doanh thu, giá vốn, chi phí, lãi ròng tháng trước, so với tháng liền trước.'],
 	bgd_ds_tai_tay: ['Ban giám đốc', 'Tệp đối soát tải tay chờ giám đốc duyệt', 'Ngay khi có người tải tay tệp đối soát, hoặc thư đối tác không chữ ký số đang chờ duyệt.'],
 	bgd_kiem_ke_qua_han: ['Ban giám đốc', 'Phiếu kiểm kê chờ duyệt quá lâu (bậc 2)', 'Phiếu kiểm kê Chờ duyệt quá bậc hai (mặc định 72 giờ, tức 3 ngày) mà quản lý kho chưa ghi sổ.'],

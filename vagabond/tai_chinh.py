@@ -1023,6 +1023,15 @@ def lai_lo_thang(thang=""):
 		"ky": ky_lai_lo(t, hom), "ky_truoc": ky_lai_lo(tt, hom)}
 
 
+def dong_huy(tu, den):
+	"""Từng dòng hàng xuất huỷ đã ghi sổ trong kỳ. MỘT nguồn cho tỉ lệ bánh huỷ và bảng hàng huỷ tuần."""
+	return frappe.db.sql("""select e.name phieu, e.creation lap, e.vgb_ly_do_huy ly_do, d.s_warehouse kho,
+			d.item_code ma, d.item_name ten, d.transfer_qty sl, d.stock_uom dvt, d.basic_amount tien
+		from `tabStock Entry Detail` d join `tabStock Entry` e on e.name=d.parent
+		where e.docstatus=1 and e.posting_date between %s and %s and e.purpose='Material Issue'
+		and coalesce(e.vgb_ly_do_huy,'')!=''""", (str(tu), str(den)), as_dict=True)
+
+
 def _hao_hut_so(tu, den):
 	kk = frappe.db.sql("""select i.warehouse, sum(i.amount_difference) from `tabStock Reconciliation Item` i
 		join `tabStock Reconciliation` s on s.name=i.parent
@@ -1033,11 +1042,10 @@ def _hao_hut_so(tu, den):
 		where e.docstatus=1 and e.posting_date between %s and %s and d.s_warehouse is not null and d.s_warehouse!=''
 		and (e.purpose='Manufacture' or (e.purpose='Material Issue' and coalesce(e.vgb_ly_do_huy,'')=''))
 		group by d.s_warehouse""", (str(tu), str(den)))
-	huy = frappe.db.sql("""select d.s_warehouse, sum(d.basic_amount) from `tabStock Entry Detail` d
-		join `tabStock Entry` e on e.name=d.parent
-		where e.docstatus=1 and e.posting_date between %s and %s and e.purpose='Material Issue'
-		and coalesce(e.vgb_ly_do_huy,'')!='' group by d.s_warehouse""", (str(tu), str(den)))
-	return {x[0]: flt(x[1]) for x in kk}, {x[0]: flt(x[1]) for x in dung}, {x[0]: flt(x[1]) for x in huy}
+	huy = {}
+	for x in dong_huy(tu, den):
+		huy[x["kho"]] = huy.get(x["kho"], 0.0) + flt(x["tien"])
+	return {x[0]: flt(x[1]) for x in kk}, {x[0]: flt(x[1]) for x in dung}, huy
 
 
 @frappe.whitelist()

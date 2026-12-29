@@ -273,7 +273,45 @@ def soan_tuan(tu, den, dt, dt_truoc, phan):
 		if db.get("chua_chot"):
 			s += "; còn %d nguồn chưa chốt số dư đầu" % int(_f(db.get("chua_chot")))
 		ra.append(s)
-	return "Tiền tuần %s - %s" % (ngay_dm(tu), ngay_dm(den)), ra
+	return "Tiền tuần %s - %s" % (ngay_dm(tu), ngay_dm(den)), ra + soan_huy(phan.get("huy"), phan.get("huy_truoc"), tu)
+
+
+def _gop_tien(ds, khoa):
+	ra = {}
+	for x in ds:
+		ra[khoa(x)] = ra.get(khoa(x), 0.0) + _f(x.get("tien"))
+	return sorted(ra.items(), key=lambda t: (-t[1], t[0]))
+
+
+def soan_huy(ds, truoc, tu):
+	"""THUẦN: bảng hàng huỷ của tuần (anh Việt chọn 29/12/2026, phiếu huỷ ghi sổ ngay không qua duyệt).
+
+	ds, truoc: các dòng của tai_chinh.dong_huy tuần này và tuần trước; None là đọc hỏng."""
+	from vagabond.tin_hao_hut import ten_kho_ngan
+	from vagabond.tin_kho import so
+
+	if ds is None:
+		return ["Hàng huỷ: chưa đọc được"]
+	if not ds:
+		return ["Hàng huỷ: không có phiếu nào"]
+	dau = "Hàng huỷ: %s, %d phiếu" % (tien(sum(_f(x.get("tien")) for x in ds)), len({x["phieu"] for x in ds}))
+	if truoc is not None:
+		dau += " (tuần trước %s)" % tien(sum(_f(x.get("tien")) for x in truoc))
+	ra = [dau]
+	cu = [x for x in ds if str(x.get("lap") or "")[:10] < str(tu)[:10]]
+	if cu:
+		ra.append("Trong đó phiếu lập từ các tuần trước, tuần này mới ghi sổ: %d phiếu, %s" % (
+			len({x["phieu"] for x in cu}), tien(sum(_f(x.get("tien")) for x in cu))))
+	ra.append("Huỷ theo kho: %s" % "; ".join("%s %s" % (ten_kho_ngan(k), tien(t)) for k, t in _gop_tien(ds, lambda x: x.get("kho"))))
+	ra.append("Huỷ theo lý do: %s" % "; ".join("%s %s" % (k, tien(t)) for k, t in _gop_tien(ds, lambda x: x.get("ly_do"))))
+	sl = {}
+	for x in ds:
+		sl[x["ma"]] = sl.get(x["ma"], 0.0) + _f(x.get("sl"))
+	ten = {x["ma"]: x for x in ds}
+	mon = _gop_tien(ds, lambda x: x["ma"])
+	ra.append("Huỷ nhiều tiền nhất: %s%s" % ("; ".join("%s %s %s, %s" % (rut(ten[m].get("ten") or m, 40), so(sl[m]),
+		ten[m].get("dvt") or "", tien(t)) for m, t in mon[:5]), "; và %d món khác" % (len(mon) - 5) if len(mon) > 5 else ""))
+	return ra
 
 
 # --- Tin 5: lãi lỗ tháng
@@ -471,7 +509,8 @@ def tin_tuan(hom_nay=None):
 		return tc._tra_truoc()[0]
 
 	phan = {"phai_thu": _phan(tc._phai_thu), "ncc": _phan(ncc), "cho_chi": _phan(tc._cho_chi),
-		"tra_truoc": _phan(tra_truoc), "du_bao": _phan(tc.du_bao_30_tinh)}
+		"tra_truoc": _phan(tra_truoc), "du_bao": _phan(tc.du_bao_30_tinh),
+		"huy": _phan(lambda: tc.dong_huy(tu, den)), "huy_truoc": _phan(lambda: tc.dong_huy(add_days(tu, -7), add_days(tu, -1)))}
 	return soan_tuan(tu, den, dt, dt_truoc, phan)
 
 
