@@ -1484,6 +1484,13 @@ def phan_cua_ho_so(ho_so, phai):
 	return co[0] if co else (ra[0] if ra else None)
 
 
+def tk_da_ra(ho_so, phai):
+	"""Bank Account mà tiền của hồ sơ ĐÃ đi ra, theo dòng sao kê gộp của lô; "" khi
+	sao kê chưa cho biết chắc (chưa có dòng, hay lô chưa tách được)."""
+	p = phan_cua_ho_so(ho_so, phai)
+	return (frappe.db.get_value("Bank Transaction", p["bt"], "bank_account") or "") if p and p["bt"] else ""
+
+
 def _con_chua_ghi(ds_ho_so):
 	ds = list(ds_ho_so)
 	con = frappe.get_all(DT_HS, filters={"name": ["in", ds or [""]], "trang_thai": ["!=", HS_DA_TRA]},
@@ -1517,14 +1524,18 @@ def _kiem_lai(lo):
 		doc = _doc_ho_so(ten, tep_cu[ten].get("loai_ct"))
 		nguon, loi = _nguon_cua(doc)
 		doc_tep.append((ten, doc, _dong_tep(doc), nguon, loi))
-	sepay, _g = _sepay_lo(lo, [{"ho_so": t, "so_tien": p["so_tien"]} for t, _d, p, _n, _l in doc_tep])
+	sepay, g = _sepay_lo(lo, [{"ho_so": t, "so_tien": p["so_tien"]} for t, _d, p, _n, _l in doc_tep])
 	# Một tệp lô MB trừ từ một tài khoản: chọn tài khoản chung trước, rồi mới
 	# kiểm từng dòng (v809).
 	chung = nguon_chung([n for _t, _d, _p, n, _l in doc_tep])
 	ten_chung = next((n.get("ten") for _t, _d, _p, n, _l in doc_tep if n and n.get("tk") == chung), chung)
 	moi = []
 	for ten, doc, tep, nguon, loi in doc_tep:
-		kq = kiem_dong(_doc_dong(doc, tep, lo.name, sepay, nguon, loi, chung, ten_chung), cd)
+		# v1177: tiền đã ra đúng từ tài khoản chi của hồ sơ thì luật "một tệp một tài
+		# khoản" không còn gì để chặn (lô chuyển hai đợt từ hai tài khoản).
+		bt = (g.get("bt_cua") or {}).get(ten)
+		da_ra = bool(bt and nguon and frappe.db.get_value("Bank Transaction", bt, "bank_account") == nguon["tk"])
+		kq = kiem_dong(_doc_dong(doc, tep, lo.name, sepay, nguon, loi, "" if da_ra else chung, ten_chung), cd)
 		cu = tep_cu[ten]
 		moi.append(dict(tep, loai_ct=DT_PE if doc.get("loai") == LOAI_TRA_TRUOC else DT_HS, nha_cung_cap=doc.nha_cung_cap, ten_ncc=doc.ten_ncc, ket_qua=kq["ket_qua"],
 			ly_do=json.dumps({"ly_do": kq["ly_do"], "nhac": kq["nhac"], "kq_duyet": kq["ket_qua_duyet"]}, ensure_ascii=False),

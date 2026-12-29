@@ -600,11 +600,12 @@ Mục Tiền đi từ cho biết hồ sơ trừ tiền ở tài khoản nào. Ch
 | Máy báo | Cách gỡ |
 |---|---|
 | Hồ sơ đã gắn giao dịch sao kê của tài khoản đang chọn. ... | Bấm [[Bỏ đối chiếu]] rồi chọn lại |
-| Hồ sơ đang nằm trong lô ... | Bỏ khỏi lô chi rồi chọn lại |
+| Hồ sơ đang nằm trong lô ... và sao kê chưa cho biết tiền đã đi từ tài khoản nào | Chờ sao kê về, hoặc bỏ khỏi lô chi rồi chọn lại |
+| Sao kê cho thấy tiền của hồ sơ này đã đi từ tài khoản ... | Chọn đúng tài khoản hệ thống nêu |
 
 **Lưu ý**
 - Chọn được từ lúc hồ sơ còn nháp tới trước khi ghi nhận. Đổi tài khoản chi không phải xin giám đốc duyệt lại, vì số tiền và người nhận giữ nguyên.
-- Một lô chi chỉ trừ tiền ở một tài khoản: hồ sơ chi từ thấu chi lập lô riêng.
+- Hồ sơ chi từ thấu chi nên lập lô riêng. Lỡ để chung lô mà đã chuyển làm hai đợt từ hai tài khoản: mở từng hồ sơ đi từ thấu chi, bấm [[Chọn tài khoản chi]], rồi về lô bấm [[Ghi nhận các dòng đã khớp]]. Không cần bỏ khỏi lô.
 
 ## Tin Zalo hồ sơ thanh toán tới đúng người
 Từ khoá: tin hồ sơ thanh toán, chờ kế toán kiểm, chờ giám đốc duyệt, đã duyệt chờ chuyển tiền, hồ sơ bị từ chối, đã chuyển tiền, thư báo chưa gửi, mở đúng hồ sơ

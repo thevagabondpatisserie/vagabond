@@ -157,6 +157,19 @@ def _kiem_lai():
 			um.patch.object(lc, "_dong_tep", lambda d: dict(tep, ho_so=d.name)), \
 			um.patch.object(lc, "_doc_dong", doc_dong), um.patch.object(lc, "giu_dau_dong", lambda c: {}):
 		lc._kiem_lai(lo)
+		# v1177: lô chuyển hai đợt từ hai tài khoản. Chỉ khi dòng sao kê của hồ sơ đúng tài
+		# khoản chi của nó thì mới thôi so với tài khoản chung.
+		sau = {}
+		for ba in ("112-THAUCHI", "112-GIA-MB", None):
+			lo2 = _Lo(name="LC-GIA-1", ban=1, dau_van_tay="", dong=[fr._dict(ho_so=t) for t in docs])
+			with um.patch.object(lc, "_sepay_lo", lambda l, ds: ({}, {"bt_cua": {"APP-GIA-1": "BT-2"}})), \
+					um.patch.object(fr.db, "get_value", lambda dt_, n, o: ba):
+				lc._kiem_lai(lo2)
+			sau[ba] = [d.ket_qua for d in lo2.dong]
+	la("tiền ra đúng tài khoản chi: không chặn", sau["112-THAUCHI"], [lc.DAT] * 3)
+	la("tiền ra từ tài khoản khác hồ sơ: vẫn chặn", sau["112-GIA-MB"][0], lc.CHAN)
+	la("không đọc được tài khoản: vẫn chặn", sau[None][0], lc.CHAN)
+	vao = vao[:3]
 	la("mọi dòng kiểm với tài khoản chung đã chọn", vao, [(t, "112-GIA-MB") for t in docs])
 	la("kết quả từng dòng", [(d.ho_so, d.ket_qua) for d in lo.dong],
 		[("APP-GIA-1", lc.CHAN), ("APP-GIA-2", lc.DAT), ("APP-GIA-3", lc.DAT)])

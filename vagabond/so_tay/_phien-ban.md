@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1177
+- Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi
+Sửa: Lô chi đã chuyển làm hai đợt từ hai tài khoản thì đổi được tài khoản chi của từng hồ sơ ngay trong lô, hệ thống chỉ nhận đúng tài khoản có tiền ra trên sao kê. | Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi
+Việc Kế toán / Thu mua: Hồ sơ trong lô đã chuyển từ thấu chi thì chọn tài khoản chi là thấu chi rồi mới ghi nhận. | Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi
+
 ## v1169
 - Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
 Mới: Lô chi chuyển trên MB làm nhiều đợt mà cộng đúng tổng thì hệ thống tự xếp hồ sơ vào đúng đợt, không còn báo Cần xem cho cả lô. | Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
