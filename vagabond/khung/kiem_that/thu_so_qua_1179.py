@@ -68,6 +68,19 @@ def _():
 		la("B đã giao: không ghi thêm khăn vào đơn đã đi", (_so(km), hd("KIEM1179B", 3)), ({"KIEM1179B": 1}, [(hop, 3), (khan, 1)]))
 		q.soat_don_cu([cu("KIEM1179B", 3)])
 		la("soát lại thì B đủ, hoá đơn theo sổ", (_so(km), hd("KIEM1179B", 3)), ({"KIEM1179B": 3}, [(hop, 3), (khan, 3)]))
+		# v1210: Sales đã tự gõ 2 khăn rồi giảm đơn đúng tiền khăn, hoá đơn và vận đơn chỉ thêm khăn còn thiếu.
+		from vagabond import van_don as V
+
+		tay = dict(cu("KIEM1179B", 3), total_discount=120000)
+		tay["items"].append({"quantity": 2, "variation_info": {"display_id": khan, "retail_price": 60000, "name": "Khăn Sales gõ"}})
+		la("Sales gõ tay", ([(r["item_code"], r["qty"], r.get("is_free_item") or 0) for r in B._dong_hang(tay)[0]], [(m["ma_hang"], m["so_luong"], m["tang"]) for m in V._mon_tu_pancake(tay)]),
+			([(hop, 3, 0), (khan, 2, 0), (khan, 1, 1)], [(hop, 3, 0), (khan, 2, 0), (khan, 1, 1)]))
+		vd = frappe.get_doc({"doctype": "Van Don", "ngay_giao": "2027-01-25", "ma_don": "KIEM1179B", "pancake_id": "KIEM1179B", "khach": "Khách giả", "sdt": "0900001210", "dia_chi": "1 Đường Thử", "trang_thai": "Chờ giao"})
+		vd.flags.ignore_permissions = vd.flags.ignore_mandatory = True
+		vd.insert()
+		V._ghi_mon(vd.name, V._mon_tu_pancake(cu("KIEM1179B", 3)))
+		la("vận đơn ghi được, đọc lại không coi là đổi", ([(m.ma_hang, m.so_luong, m.tang) for m in frappe.get_doc("Van Don", vd.name).mon], V._mon_khac(vd.name, V._mon_tu_pancake(cu("KIEM1179B", 3)))),
+			([(hop, 3, 0), (khan, 3, 1)], False))
 
 
 @ca("v1179 bench: quầy tính và ghi đúng số khăn đã tặng, đơn đặt sau chỉ còn phần còn lại")
