@@ -519,7 +519,7 @@ function htkNhipChay() {
       HTK_NHIP.luc = Date.now();
       try {
         var r = (await api(HTK_M + 'nhip')) || {}, ma = r.n || '';
-        if (tinCoMoi(HTK_NHIP.nghe, r)) tinBao(HTK_NHIP.nghe.k + '|' + HTK_NHIP.nghe.kr);
+        if (tinCoMoi(HTK_NHIP.nghe, r)) tinBao(tinMoc(HTK_NHIP.nghe));
         if (xem && ma !== HTK_NHIP.ma) {
           HTK_NHIP.ma = ma;
           HTK_NHIP.ds.forEach(function (m) { m.lap(); });

@@ -5,6 +5,7 @@ Dữ liệu trong ca là dữ liệu giả."""
 import datetime
 import json
 import subprocess
+import time
 from unittest import mock as um
 
 from vagabond.khung.kiem_thu.nen import Doi, ca, dung, la
@@ -28,6 +29,11 @@ def _chay(chu, luc=NAY, nho=None, commit=True):
 	return truoc, nho
 
 
+def _ma():
+	with Moi(Kho()) as hk:
+		return hk.ma_tin_khach()
+
+
 def _nghe(nho, ai):
 	from vagabond import pancake_tin
 
@@ -45,6 +51,10 @@ def _chung():
 	cu = dict(nho.o)
 	_chay(None, nho=nho)
 	dung("tin sau thì mã khác", nho.o != cu)
+	# App đọc phần đầu của mã làm mốc (tinMoc ở 77-chuong-mau.js) để lời đáp cũ tới muộn không kêu lại.
+	with um.patch.object(time, "time", lambda: 1790000000.5):
+		ma = _ma()
+	la("mã mở đầu bằng mốc mili giây", ma.split("-")[0], "1790000000500")
 
 
 @ca("v1201 Zalo riêng: chỉ chính chủ nghe; người khác và phiên quản trị đăng nhập hộ không nhận gì; hội thoại hỏng tên chủ thì không báo ai")
@@ -123,4 +133,6 @@ def _cham():
 	la("[số lần hỏi, số nốt đã phát]", json.loads(r.stdout or "null") or r.stderr[-600:], {"chua_cham": [0, 0], "cham_chua_co_quyen": [0, 0],
 		"cham_co_quyen": [1, 0], "khach_nhan": True, "cham_nua_khong_keu_lai": 0, "da_tat": [0, 0],
 		# mở hai tab: một tin chỉ một tab kêu; câu gửi dồn đã gộp thì tab hỏi thưa cũng không kêu bù; tin sau vẫn kêu
-		"hai_tab_mot_tin": [True, False], "hai_tab_nhan_don": 0, "hai_tab_tin_sau": [True, False]})
+		"hai_tab_mot_tin": [True, False], "hai_tab_nhan_don": 0, "hai_tab_tin_sau": [True, False],
+		# lời đáp cũ tới sau tin mới hơn thì không kêu lại, và không làm mất tiếng của tin kế tiếp
+		"dap_muon_a_keu": True, "dap_muon_b_keu": 0, "sau_dap_muon": [True, False]})

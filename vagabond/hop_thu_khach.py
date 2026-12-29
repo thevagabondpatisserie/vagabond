@@ -486,6 +486,11 @@ KHOA_TIN_KHACH = "vgb_hop_thu_tin_khach"
 TIN_MOI_PHUT = 10
 
 
+def ma_tin_khach():
+	"""Mã một tin khách: mốc mili giây rồi phần ngẫu nhiên. Mốc tăng dần để app biết lời đáp cũ tới muộn mà không kêu lại."""
+	return "%d-%s" % (time.time() * 1000, secrets.token_hex(3))
+
+
 def _bao_chuong(ht, luc):
 	"""Khách vừa nhắn: đổi mã sau commit để app đang mở kêu. Tin cũ đọc bù từ kênh (quá TIN_MOI_PHUT) thì không kêu."""
 	if get_datetime(luc) < now_datetime() - datetime.timedelta(minutes=TIN_MOI_PHUT):
@@ -497,7 +502,7 @@ def _bao_chuong(ht, luc):
 
 	def dat():
 		try:
-			frappe.cache().set_value(khoa, secrets.token_hex(6), expires_in_sec=86400)
+			frappe.cache().set_value(khoa, ma_tin_khach(), expires_in_sec=86400)
 		except Exception:
 			# Mất một tiếng chuông, không được làm hỏng việc nhận tin.
 			pass
