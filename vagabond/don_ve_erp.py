@@ -306,6 +306,19 @@ def mon_bep_lam(ds_ma):
 		if i.default_bom or str(i.name).startswith(TIEN_TO_THEM_TAY)}
 
 
+def gc_cua(mon, ghi, khac=""):
+	"""Ghi chú của một đơn đã tách phần (ghi_chu_don.ghep), dùng cho bảng xem đơn và bảng Kiểm hộp. mon: [{ma, ten, sl}], không bị đổi."""
+	from vagabond import ghi_chu_don
+	from vagabond.so_don_thuan import la_do_kem
+
+	mon = [{k: m.get(k) for k in ("ma", "ten", "sl")} for m in mon or []]
+	bep = mon_bep_lam([m["ma"] for m in mon])
+	for m in mon:
+		if la_do_kem(m["ma"], bep):
+			m["kem"] = 1
+	return ghi_chu_don.ghep(mon, ghi, khac)
+
+
 def _dong_can(ngay, ma=None):
 	"""Dòng món của đơn đặt trước (Pancake và chat ERP) nhận ngày này, còn hiệu lực, theo giờ nhận."""
 	them, gt = "", [str(ngay)]

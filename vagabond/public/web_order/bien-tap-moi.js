@@ -367,7 +367,7 @@
     const mo = tao('a', 'bt-nut chinh', 'Mở Chương trình khuyến mãi trên ERP'); mo.setAttribute('href', '/khuyen-mai'); mo.setAttribute('target', '_blank'); mo.setAttribute('rel', 'noopener');
     dau.append(mo);
     g.append(dau);
-    g.append(tao('p', 'bt-rong', 'Ưu đãi trên web lấy thẳng từ ERP. Tạo hoặc sửa chương trình ở app: Bán hàng, Chương trình khuyến mãi, bật mục Website. Bật, tắt hay hết hạn trên ERP là web đổi theo ngay, không nhập lại ở đây.'));
+    g.append(tao('p', 'bt-rong', 'Ưu đãi trên web lấy thẳng từ ERP. Tạo hoặc sửa chương trình ở app: Đơn hàng và Sales, Chương trình khuyến mãi, bật mục Website. Bật, tắt hay hết hạn trên ERP là web đổi theo ngay, không nhập lại ở đây.'));
     const hang = tao('div', 'bt-hang');
     const ds = B.uu_dai_erp || [];
     if (!ds.length) hang.append(tao('p', 'bt-rong', 'Chưa có chương trình nào bật Hiện trên website.'));

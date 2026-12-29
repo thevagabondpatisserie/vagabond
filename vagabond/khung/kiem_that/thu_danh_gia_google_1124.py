@@ -108,7 +108,8 @@ def _():
 		frappe.db.set_value(D.DT, c["R2"].name, {"nhap": "Sales đang gõ", "nhap_boi": "Nhân Viên Giả"})
 		la("soạn hai câu: một AI, một câu mẫu", D._soan_san(moc, chi), 2)
 		c = _cua(hs)
-		la("AI", (c["R1"].nhap, c["R1"].nhap_boi), ("Trân trọng cảm ơn Quý khách.", "AI"))
+		moi = "Trân trọng cảm ơn Quý khách. " + T.MOI_ZALO  # R1 chấm 2 sao
+		la("AI", (c["R1"].nhap, c["R1"].nhap_boi), (moi, "AI"))
 		la("chỉ chấm sao thì câu mẫu", c["R4"].nhap_boi, "Câu mẫu")
 		D.luu_nhap(c["R1"].name, "")
 		la("xoá trắng câu soạn sẵn thì mở lại vẫn trống, máy không soạn lại", (_cua(hs)["R1"].nhap or "", D._soan_san(moc, chi)), ("", 0))
@@ -120,7 +121,7 @@ def _():
 			kq = D.soan(c["R1"].name)
 		la("AI xong muộn không đè câu vừa lưu", _cua(hs)["R1"].nhap, "Gõ lúc AI chạy")
 		la("và nói rõ, trả đúng câu đang lưu chứ không trả câu AI", (kq.get("giu"), kq["dong"]["nhap"], "nhap" in kq), (1, "Gõ lúc AI chạy", False))
-		la("không ai chen vào thì câu AI được lưu", (D.soan(c["R1"].name)["nhap"], _cua(hs)["R1"].nhap), ("Trân trọng cảm ơn Quý khách.",) * 2)
+		la("không ai chen vào thì câu AI được lưu", (D.soan(c["R1"].name)["nhap"], _cua(hs)["R1"].nhap), (moi,) * 2)
 		la("không đè, không soạn đánh giá cũ", (c["R2"].nhap, c["R3"].nhap or ""), ("Sales đang gõ", ""))
 		D._ghi(T.ban_ghi(_rv(hs, 4, comment="Khách viết thêm lời giả"), hs), now_datetime())
 		D._ghi(T.ban_ghi(_rv(hs, 2, comment="Khách sửa lời giả"), hs), now_datetime())

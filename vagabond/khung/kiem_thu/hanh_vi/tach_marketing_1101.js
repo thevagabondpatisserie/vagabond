@@ -62,6 +62,12 @@ async function thay(bo) {
     if (n.k !== 'KHG' && n.k !== 'MKT') return;
     ra[n.k] = n.keys.filter(function (x) { return hub[x]; });
   });
+  /* v1217: hai phân hệ tách từ Bán hàng. luoi là các ô lớn thật đang vẽ trên trang chủ, dem là số huy hiệu. */
+  const o = tl.getElementById('vgbDuoi').innerHTML;
+  ra.luoi = Array.from(o.matchAll(/data-nhom="(\w+)"/g), m => m[1]);
+  ['BH', 'TN'].forEach(function (x) { const n = nhom.find(y => y.k === x); ra[x] = n ? n.keys.filter(y => hub[y]) : null; });
+  ra.timLap = chay('vgbDanhBaNghiepVu()').map(x => x.k).filter((x, i, a) => a.indexOf(x) !== i);
+  if (bo.mo) { ra.mo = {}; for (const d of bo.mo) { chay('vgbGo')(chay('VGB_DUONG')[d]); await nghi(); const v = tl.getElementById('vgb').innerHTML; ra.mo[d] = Array.from(v.matchAll(/data-go="(\w+)"/g), m => m[1]); } }
   ra.ten = nhom.filter(n => n.k === 'KHG' || n.k === 'MKT').map(n => n.ten);
   return ra;
 }

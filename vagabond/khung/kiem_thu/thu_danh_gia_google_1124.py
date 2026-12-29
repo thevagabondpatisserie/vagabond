@@ -92,6 +92,22 @@ def _cau():
 		dung("câu mẫu trang trọng", "Quý khách" in c and "The Vagabond" in c and not re.search(r"anh/chị|\bnha\b|\bnhé\b|tiệm", c))
 
 
+@ca("v1217 khách chấm 1 tới 3 sao thì câu soạn luôn mời nhắn Zalo, đúng thứ tiếng, không hứa quà; 4, 5 sao không mời")
+def _moi_zalo():
+	from vagabond import hop_thu_tro_ly
+	viet, anh = "Cảm ơn góp ý của Quý khách.", "Thank you for your feedback."
+	for s in range(1, 6):
+		c = T.cau_khong_chu(s)
+		la("câu mẫu %s sao" % s, "Zalo" in c, s <= 3)
+		dung("câu mời không có số, link, quà", not T._RIENG.search(c) and not T._GIU_LAI.search(c) and "voucher" not in c.lower())
+		with um.patch.object(hop_thu_tro_ly, "_goi", lambda *a, **k: viet), um.patch("vagabond.lib.cfg", lambda: None):
+			la("đường soạn %s sao" % s, D._soan({"sao": s, "noi_dung": "Lời giả"}), (viet + " " + T.MOI_ZALO if s <= 3 else viet, "AI"))
+	la("khách viết tiếng Anh thì mời bằng tiếng Anh", T.kem_moi(anh, 3), anh + " " + T.MOI_ZALO_ANH)
+	dung("câu mời tiếng Anh không bị giữ lại", not T._GIU_LAI.search(T.MOI_ZALO_ANH))
+	la("AI đã mời thì không mời hai lần", T.kem_moi("Mời Quý khách nhắn Zalo The Vagabond.", 2), "Mời Quý khách nhắn Zalo The Vagabond.")
+	la("AI trả trống thì vẫn trống", T.kem_moi("", 1), "")
+
+
 @ca("v1127 lỗi Google thành việc cần làm, không lẫn chữ của bài đăng")
 def _loi():
 	noi = mxh.CAU_NOI_LAI_GG
