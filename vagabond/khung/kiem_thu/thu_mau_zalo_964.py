@@ -414,7 +414,7 @@ def _hinh_cat():
 def _hinh_gui():
 	for co_tep, nhan_hinh in ((True, True), (False, True), (True, False)):
 		k, than = Kho(), []
-		tep = type("Tep", (), {"get_content": lambda s: b"anh goc"})()
+		tep = type("Tep", (), {"get_content": lambda s, encodings=None: b"anh goc" if encodings == [] else "anh goc"})()
 		goc = k.api
 
 		def api(cach, duong, params=None, than_=None, tep=None, **kw):
