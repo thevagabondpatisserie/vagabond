@@ -8,7 +8,7 @@ Mọi dòng nằm trong MỘT ô chữ `vgb_dac_diem`, mỗi dòng "Nhãn: giá 
   - dòng đơn mua, phiếu nhập: đúng những gì in ra và Kho thấy. ERPNext tự chép ô cùng tên sang phiếu nhập;
   - MInvoice NCC Map: các ô Thu mua đã ghi cho một tên hàng, giữ cả nhãn để trống, vì để trống cũng là
     người đã chọn. Một mã có nhiều hãng nên không đặt trên Món.
-    Nhà cung cấp ghi hai nhãn hiệu bằng một tên thì ô này giữ nhiều bộ, cách nhau một dòng trống (v1193).
+    Nhà cung cấp ghi hai nhãn hiệu bằng một tên thì ô này giữ nhiều bộ, cách nhau một dòng trống (v1201).
 Hàng mới chưa có hoá đơn thì chưa có tên để nối: ba ô nằm ngay trên dòng đơn mua, `vgb_hang_mua` để trống, đơn
 sau chọn lại từ đơn mua đó; lúc hoá đơn ghi sổ thì chép sang ánh xạ của tên thật.
 Máy chỉ điền điều đọc được: nhãn hiệu có trong tên và đã khai ở ô Thương hiệu, quy cách theo đơn vị đã đối

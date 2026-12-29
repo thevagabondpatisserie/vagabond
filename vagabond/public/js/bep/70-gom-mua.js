@@ -46,7 +46,7 @@ function gmSoMua(m) {
    cấp máy chủ gửi về (ten_hang_ncc.py), m.hang_chon là tên điền sẵn theo lần mua
    gần nhất. GM.hang[mã] chỉ có khi thu mua đổi: { chinh: {ten, ncc, gia}, them: [{ten, ncc, sl, gia}] };
    chinh.khong là chọn Không ghi tên hàng, gia là giá sửa tay theo một đơn vị kho.
-   v1193: một tên có nhiều nhãn hiệu thì máy chủ gửi mỗi nhãn hiệu một lựa chọn kèm `hieu`; hàng chưa có hoá đơn thì
+   v1201: một tên có nhiều nhãn hiệu thì máy chủ gửi mỗi nhãn hiệu một lựa chọn kèm `hieu`; hàng chưa có hoá đơn thì
    `ten` trống, `moi` là ba ô Thu mua ghi { nhãn: chữ }. */
 function gmTimHang(m, x) {
   if (!x) return null;

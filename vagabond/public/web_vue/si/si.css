@@ -1,142 +1,156 @@
-/* v630 trang Bánh sỉ (/banh-si): cùng chữ, màu, đường kẻ của trang đặt bánh
-   (nen.css), bố cục theo mẫu m2 anh Việt duyệt 02/11/2026. */
+/* v630 trang Bánh sỉ (/banh-si, /bang-gia-si). v1188 (anh Việt 29/12/2026: "chữ không đồng bộ với
+   toàn bộ web"): viết lại cho cùng kiểu trang đặt bánh.
+   Phông: chữ đọc, ô nhập, giá là Qualy (thừa hưởng từ body trong nen.css, tệp này KHÔNG khai lại);
+   tên quán, tiêu đề là Vagabond Sans; phông hệ thống chỉ cho nhãn in hoa và chữ trên nút.
+   Cỡ chữ theo thang 13/16/20/24/36/48. Nút, ô chọn, nút tròn - + lấy hình từ banh/nut-ve-tinh.css;
+   hàng ngày, ô Phường giao, chân trang lấy từ banh/khoi-chung.css, dùng chung với trang đặt bánh; ở đây chỉ đặt bề ngang và khoảng cách. ra_nut_web.py (cảnh si:) chặn phông lạ. */
 /* Hoạ tiết quỹ đạo làm nền cố định như trang đặt bánh (banh.css), nằm dưới nội dung. */
 .sky{position:fixed;inset:-10%;z-index:0;pointer-events:none;opacity:.6}
 .sky svg{width:100%;height:100%}
 .glow{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(56% 46% at 70% 26%,rgba(79,219,242,.11),transparent 66%)}
-.si{min-height:100vh;display:flex;flex-direction:column;position:relative;z-index:2}
+.si{min-height:100vh;display:flex;flex-direction:column;position:relative;z-index:2;--nut-chu:15px}
+.si footer.ctr{--nut-chu:16px}
+/* Máy tính: hàng ngày nằm gọn trong cột ô nhập, không thò ra lề phải. */
+@media(min-width:900px){.si .rail{margin:0 -4px;padding-left:4px;padding-right:4px}}
+/* Chọn bằng bàn phím: vòng Robin như trang đặt bánh (thao-tac.css). */
+.si :is(button,a):focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
 .si-hd{gap:12px}
 .si-nav{display:flex;gap:4px}
-.si-nav button,.si-dn-nut{font-family:var(--sans);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--fog);padding:12px 10px;min-height:44px}
+.si-nav button{font-family:var(--sans);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--fog);padding:12px 10px;min-height:44px}
 .si-nav button.on{color:var(--paper);box-shadow:inset 0 -1px 0 var(--cyan)}
-.si-dn-nut{border:1px solid var(--line);color:var(--paper)}
-.si-main{flex:1;padding-top:18px;padding-bottom:28px;max-width:720px}
-.meta{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--sans);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--fog-2)}
-.si-h1{margin-top:10px;font-size:clamp(38px,10vw,64px);line-height:.98}
-.si-h1 em{display:block;font-family:var(--serif);font-style:normal;text-transform:none;color:var(--paper);font-size:clamp(18px,4.6vw,24px);opacity:.9;margin-top:6px;letter-spacing:0}
-.si-h1-nho{font-size:clamp(28px,7vw,44px)}
-.si-h1+.meta{margin-top:20px}
-.si-so{font-size:clamp(34px,9vw,52px)}
-.si-lbl{font-family:var(--sans);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--fog-2);margin-top:20px}
-.si-li{list-style:none;margin-top:6px}
-.si-li li{font-size:14px;color:var(--fog);margin-top:4px;padding-left:14px;position:relative}
-.si-li li::before{content:'·';position:absolute;left:2px;color:var(--cyan)}
-.si-the{border:1px solid var(--line-2);background:var(--card);padding:14px;margin-top:16px}
+.si-main{flex:1;padding-top:22px;padding-bottom:36px;max-width:720px}
+/* Nhãn in hoa. */
+.meta,.si-lbl{font-family:var(--sans);font-size:13px;line-height:1.5;letter-spacing:.1em;text-transform:uppercase;color:var(--fog-2)}
+.meta{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.si-lbl{margin-top:28px}
+.si-h1{margin-top:6px;font-weight:400;font-size:48px;line-height:1}
+.si-h1-nho{font-size:36px}
+.si-h1 em{display:block;font-family:var(--serif);font-style:normal;font-weight:400;text-transform:none;color:var(--paper);font-size:16px;line-height:1.5;margin-top:8px;letter-spacing:0}
+.si-h1+.meta{margin-top:24px}
+.si-so{font-size:48px;text-transform:none}
+/* Thẻ, dòng báo. */
+.si-the{border:1px solid var(--line-2);background:var(--card);border-radius:24px;padding:18px 20px;margin-top:16px;font-size:16px;line-height:1.6}
+.si-the>:first-child{margin-top:0}
 .si-xong{border-color:var(--cyan)}
-.si-o{display:block;border:1px solid var(--line);padding:9px 12px;margin-top:8px;font-family:var(--sans)}
-.si-o small{display:block;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--fog-2);margin-bottom:3px}
-.si-o input,.si-o textarea{width:100%;background:transparent;border:none;color:var(--paper);font:inherit;font-size:16px;outline:none;min-height:28px;resize:vertical}
-.si-o:focus-within{border-color:var(--cyan)}
-.si-o-ngay{max-width:260px}
-.si-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
-.si-chip{border:1px solid var(--line);padding:9px 13px;min-height:44px;font-family:var(--sans);font-size:13px;color:var(--fog)}
-.si-chip.on{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 0 1px var(--cyan) inset}
-.si-btn{display:block;width:100%;text-align:center;background:var(--cyan);color:var(--ink-on-cyan,#1A1A1A);padding:14px;min-height:48px;font-family:var(--sans);font-size:var(--nut-chu,16px);letter-spacing:var(--nut-gian,.06em);text-transform:uppercase;font-weight:700;margin-top:16px}
-.si-btn:disabled{opacity:.55}
-.si-btn2{display:block;width:100%;text-align:center;border:1px solid var(--line);color:var(--paper);padding:12px;min-height:46px;font-family:var(--sans);font-size:13px;letter-spacing:.1em;text-transform:uppercase;margin-top:10px}
-.si-note{font-family:var(--sans);font-size:13px;color:var(--fog-2);margin-top:10px;line-height:1.55}
+.si-xong .si-lbl{margin:0 0 8px}
+.si-tt{font-size:16px;line-height:1.55;padding:14px 18px;margin-top:16px;border:1px solid var(--line);border-radius:18px}
+.si-tt.cho{color:var(--paper)}
+.si-tt.ok{border-color:var(--cyan);color:var(--cyan)}
+.si-note,.si-goi-y{font-size:13px;line-height:1.6;color:var(--fog-2);margin-top:10px}
+.si-note b{font-weight:400;color:var(--paper)}
 .si-bao{color:var(--cyan)}
-.si-loi{font-family:var(--sans);font-size:13px;color:#ff9a8b;margin-top:10px}
-.si-tbl{width:100%;border-collapse:collapse;font-family:var(--sans);font-size:14px;margin-top:10px}
-.si-tbl td{padding:10px 4px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+.si-bao a{display:inline-block;padding:11px 0;margin:-11px 0;text-decoration:underline;text-underline-offset:3px}
+.si-loi{font-size:13px;line-height:1.6;color:#ff9a8b;margin-top:10px}
+/* Ô nhập: nhãn và "Không bắt buộc" ở hàng trên, ô gõ ở hàng dưới. */
+.si-o2{display:block;border:1px solid var(--line);border-radius:18px;padding:10px 18px;margin-top:10px;background:#000;transition:border-color .2s}
+.si-o2:focus-within{border-color:var(--cyan)}
+.si-o2-dau{display:flex;justify-content:space-between;gap:8px;font-size:13px;line-height:1.6;color:var(--fog-2)}
+.si-o2-dau small{font-size:13px;color:var(--fog)}
+.si-o2:focus-within .si-o2-dau small{color:var(--cyan)}
+.si-o2-dau em{flex:none;font-style:normal}
+.si-o2-than{display:flex;align-items:center;margin-top:2px}
+.si-o2 :is(input,textarea){flex:1;min-width:0;width:100%;background:transparent;border:none;color:var(--paper);font:inherit;font-size:16px;line-height:1.6;outline:none;min-height:30px;resize:none;color-scheme:dark}
+.si-o2 :is(input,textarea):is(:focus,:focus-visible){outline:none;box-shadow:none}
+.si-o2 :is(input,textarea)::placeholder{color:var(--fog-2);opacity:1}
+/* Ô Phường giao (banh/o-phuong.js) đứng trong cùng khung với các ô khác của trang này. */
+.si #phuongBlock{border:1px solid var(--line);border-radius:18px;padding:10px 18px;margin-top:10px;background:#000;transition:border-color .2s}
+.si #phuongBlock:focus-within{border-color:var(--cyan)}
+.si #phuongBlock label{display:block;font-size:13px;line-height:1.6;color:var(--fog)}
+.si #phuongBlock:focus-within label{color:var(--cyan)}
+html body .si .ph-o{border:0;border-radius:0;background:transparent;padding:0;min-height:44px;margin-bottom:-6px}
+html body .si .ph-o input{min-height:44px;color:var(--paper)}
+html body .si .ph-o input:is(:focus,:focus-visible){outline:none;box-shadow:none}
+html body .si .ph-o input::placeholder{color:var(--fog-2);opacity:1}
+html body .si .ph-bo{margin-right:-12px}
+html body .si .ph-ds{margin:6px -8px 2px}
+/* Nút: hình ở banh/nut-ve-tinh.css. Nhãn Marketing sửa dài hơn thì xuống dòng trong nút, không đẩy trang
+   ra ngoài màn 390 px (Codex #1199). */
+html body .si .si-dn-dau.si-dn-dau{white-space:normal;padding:6px 16px}
+html body .si .si-btn.si-btn{width:100%;margin-top:18px;white-space:normal}
+html body .si .si-btn2.si-btn2{width:100%;margin-top:12px;min-height:48px;padding:8px 16px;white-space:normal}
+html body .si .si-tbl .si-btn2.si-btn2{width:max-content;max-width:190px;margin:0;min-height:44px;padding:6px 14px;letter-spacing:.06em}
+.si-btn2:disabled{opacity:.5}
+.si-lk{min-height:44px;padding:0 4px;font-family:var(--qualy);font-size:16px;color:var(--cyan);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+/* Bảng món, đơn, hoá đơn. */
+.si-tbl{width:100%;border-collapse:collapse;font-size:16px;line-height:1.45;margin-top:8px}
+.si-tbl td{padding:14px 0;border-bottom:1px solid var(--line-2);vertical-align:middle}
+.si-tbl td+td{padding-left:12px}
 .si-tbl td.n{color:var(--paper)}
-.si-tbl td.n small{display:block;color:var(--fog-2);font-size:13px;margin-top:2px}
+.si-tbl td.n small{display:block;color:var(--fog-2);font-size:13px;line-height:1.55;margin-top:3px}
+.si-tbl td.n small span{display:block}
 .si-tbl td.n small.amber,.amber{color:var(--cyan)}
 .si-tbl td.p{color:var(--cyan);text-align:right;white-space:nowrap}
-.si-tbl td.q{text-align:right;white-space:nowrap}
-.si-anh{width:52px}
-.si-anh img,.si-anh span{width:44px;height:44px;object-fit:cover;display:flex;align-items:center;justify-content:center;background:#141414}
-.si-qty{display:inline-flex;border:1px solid var(--line);align-items:center}
-.si-qty button{width:38px;height:44px;color:var(--fog);font-size:18px}
-.si-qty button:disabled{opacity:.35}
-.si-qty input{width:48px;height:44px;text-align:center;background:transparent;border:none;color:var(--paper);font:inherit;font-size:16px;font-weight:600}
-.si-sum{border-top:1px solid var(--line-2);margin-top:16px;padding-top:10px;font-family:var(--sans);font-size:13.5px}
-.si-sum div{display:flex;justify-content:space-between;gap:12px;margin-top:5px;color:var(--fog)}
+.si-tbl td.q{padding-left:4px;text-align:right;white-space:nowrap}
+.si-anh{width:56px}
+.si-anh img{display:block;width:56px;height:56px;object-fit:cover;border-radius:14px;background:#141414}
+.si-qty{display:inline-flex;align-items:center;gap:6px;padding:4px}
+.si-qty button{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;flex:none}
+.si-qty svg{width:20px;height:20px}
+.si-qty input{width:40px;height:44px;padding:0;text-align:center;background:transparent;border:none;border-radius:12px;color:var(--paper);font:inherit;font-size:16px}
+.si-qty input:is(:focus,:focus-visible){outline:none;box-shadow:inset 0 0 0 1px var(--cyan)}
+/* Tổng đơn. */
+.si-sum{border:1px solid var(--line-2);border-radius:24px;background:var(--card);margin-top:24px;padding:14px 20px;font-size:16px;line-height:1.5}
+.si-sum div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:6px 0;color:var(--fog)}
+.si-sum span:first-child{flex:none;max-width:62%}
+.si-sum span:last-child{text-align:right}
 .si-sum .t{color:var(--paper)}
-.si-sum .t b{color:var(--cyan);font-size:17px}
-.si-tt{font-family:var(--sans);font-size:14px;padding:10px 12px;margin-top:14px;border:1px solid var(--line)}
-.si-tt.cho{border-color:rgba(255,255,255,.45);color:var(--paper)}
-.si-tt.ok{border-color:var(--cyan);color:var(--cyan)}
-.si-qr{margin-top:14px}
-.si-qr img{background:#fff;padding:8px;margin:0 auto;width:220px;height:220px}
-.si-ck{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-family:var(--sans);font-size:13.5px;margin-top:10px}
+.si-sum .t b{color:var(--cyan);font-size:20px;font-weight:400;white-space:nowrap}
+/* Mã QR và thông tin chuyển khoản. */
+.si-qr{margin-top:16px}
+.si-qr img{display:block;background:#fff;padding:12px;margin:0 auto;width:240px;height:240px;border-radius:24px}
+.si-ck{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font-size:16px;line-height:1.5;margin-top:16px}
 .si-ck dt{color:var(--fog-2)}
-.si-ck dd{color:var(--paper);word-break:break-word}
-.si-chan{font-family:var(--sans);font-size:13px;color:var(--fog-2);padding:18px 20px 28px;border-top:1px solid var(--line-2)}
-.si-chan a{color:var(--fog)}
-@media(min-width:900px){.si-main{padding-top:30px}}
-/* Codex #531 f4: nút mở lại QR trong dòng đơn chờ chuyển khoản, không kéo giãn cả hàng. */
-.si-tbl .si-btn2{display:inline-block;width:auto;margin:0;padding:8px 10px;min-height:44px;white-space:nowrap}
+.si-ck dd{color:var(--paper);text-align:right;word-break:break-word}
+@media(min-width:900px){.si-main{padding-top:34px}}
 /* Nền quỹ đạo đứng yên trên máy cảm ứng để cuộn mượt (cùng luật trang đặt bánh, 14/11/2026). */
 .sky{contain:strict;transform:translateZ(0)}
 @media (hover:none),(pointer:coarse){.sky .spin{animation:none}}
-/* ---------- v722 trang ngoài phương án H (anh Việt chọn 06/12/2026) ----------
-   Logo và chữ "Khách sỉ" giữa màn, một thẻ có nút gạt "Đã có tài khoản" / "Đăng ký nhận bảng
-   giá", ô nhập đóng khung bo góc (nhãn nằm trong ô), bốn lý do dạng ô, nút Zalo. Chỉ một kiểu
-   chữ thân (var(--sans)); Vagabond Sans chỉ cho chữ "Khách sỉ". */
+
+/* ---------- Trang ngoài: phương án H anh Việt chọn 06/12/2026 (v722), mở đầu Échiré (v769) ---------- */
 .si-ngoai{max-width:520px;padding-top:0}
 .si-dau{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 10px}
 .si-logo{display:block;min-height:44px;padding:6px 6px 6px 0}
 .si-logo img{width:78px;height:auto;display:block}
-/* v769 (#704): nút Đăng nhập đặt sỉ ở đầu trang cho khách cũ. */
-.si-dn-dau{min-height:44px;padding:0 16px;border:1px solid rgba(79,219,242,.55);border-radius:22px;background:rgba(79,219,242,.06);font-family:var(--sans);font-size:14px;font-weight:600;color:var(--cyan);white-space:nowrap}
-/* v769: phần mở đầu croissant Échiré. Ảnh có sẵn khung 4:5 để trang không xê dịch khi ảnh tải xong. */
-.si-mo-dau{padding:8px 0 24px}
-.si-ks{margin:0;font-family:'Vagabond Sans',var(--sans);font-weight:400;font-size:40px;line-height:1;letter-spacing:0;text-transform:none;color:var(--cyan)}
-.si-h1-mo{margin:10px 0 0;font-family:var(--serif);font-weight:400;font-size:clamp(32px,8.6vw,46px);line-height:1.08;letter-spacing:0;text-transform:none;color:var(--paper)}
-.si-dan{margin:12px 0 0;font-family:var(--sans);font-size:16px;line-height:1.55;color:var(--fog)}
-.si-anh-mo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.si-mo-dau{padding:12px 0 32px}
+.si-ks{margin:0;font-family:'Vagabond Sans',var(--sans);font-weight:400;font-size:48px;line-height:1;text-transform:uppercase;color:var(--cyan)}
+.si-h1-mo{margin:12px 0 0;font-family:var(--serif);font-weight:400;font-size:clamp(28px,7.6vw,36px);line-height:1.2;letter-spacing:0;text-transform:none;color:var(--paper);text-wrap:balance}
+.si-dan{margin:14px 0 0;font-size:16px;line-height:1.65;color:var(--fog)}
+/* Ảnh có sẵn khung để trang không xê dịch khi ảnh tải xong. */
+.si-anh-mo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
 .si-anh-mo.mot{grid-template-columns:1fr}
 .si-anh-mo figure{margin:0}
-.si-anh-mo img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:16px;background:#111}
+.si-anh-mo img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:24px;background:#111}
 .si-anh-mo.mot img{aspect-ratio:4/3}
-.si-anh-mo figcaption{margin-top:6px;font-family:var(--sans);font-size:13px;line-height:1.4;color:var(--fog-2)}
-.si-buoc{list-style:none;margin:16px 0 0;padding:0;font-family:var(--sans);font-size:15px;line-height:1.5;color:var(--paper)}
-.si-buoc li{position:relative;padding-left:18px;margin-top:4px}
-.si-buoc li::before{content:'';position:absolute;left:2px;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--cyan)}
-.si-nut-mo{margin-top:8px}
-.si-nut-mo .si-btn{display:flex;align-items:center;justify-content:center;border-radius:28px;min-height:56px;text-transform:none;letter-spacing:0;font-weight:600}
-.si-nut-mo .si-btn2{border-radius:24px;text-transform:none;letter-spacing:0;font-size:15px;min-height:48px}
-.si-cua{border:1px solid var(--line-2);background:#070707;border-radius:24px;padding:12px 16px 20px}
-.si-gat{display:flex;gap:4px;padding:4px;border:1px solid var(--line-2);border-radius:26px;background:#000}
-.si-gat button{flex:1;min-height:44px;border-radius:22px;padding:6px 8px;font-family:var(--sans);font-size:14px;line-height:1.25;color:var(--fog)}
-.si-gat button.on{background:var(--cyan);color:var(--ink-on-cyan,#1A1A1A);font-weight:600}
+.si-anh-mo figcaption{margin-top:8px;font-size:13px;line-height:1.5;color:var(--fog-2)}
+.si-buoc{list-style:none;margin:18px 0 0;padding:0;font-size:16px;line-height:1.6;color:var(--paper)}
+.si-buoc li{position:relative;padding-left:20px;margin-top:6px}
+.si-buoc li::before{content:'';position:absolute;left:2px;top:.65em;width:6px;height:6px;border-radius:50%;background:var(--cyan)}
+.si-nut-mo{margin-top:24px}
+html body .si .si-nut-mo .si-btn.si-btn{margin-top:0}
+.si-cua{border:1px solid var(--line-2);background:#070707;border-radius:28px;padding:12px 16px 22px;scroll-margin-top:12px}
+.si-gat{display:flex;gap:4px;padding:4px;border:1px solid var(--cyan);border-radius:999px;background:#000}
+.si-gat button{flex:1 1 auto;min-height:46px;border-radius:999px;padding:6px 4px;letter-spacing:0;font-family:var(--qualy);font-size:16px;line-height:1.25;color:var(--fog)}
+.si-gat button.on{background:var(--cyan);color:var(--ink-on-cyan,#1A1A1A)}
 .si-cua .si-lbl{margin:0 0 10px}
-.si-nhom{margin-top:20px}
+.si-nhom{margin-top:26px}
 .si-dn{margin-top:16px}
-.si-o2{display:block;border:1px solid var(--line);border-radius:14px;padding:10px 16px;margin-top:10px;font-family:var(--sans);background:#000}
-.si-o2:focus-within{border-color:var(--cyan);background:rgba(79,219,242,.06)}
-.si-o2-dau{display:flex;justify-content:space-between;gap:8px}
-.si-o2-dau small{font-size:13px;font-weight:500;color:var(--fog)}
-.si-o2:focus-within .si-o2-dau small{color:var(--cyan)}
-.si-o2-dau em{font-style:normal;font-size:13px;color:var(--fog-2)}
-.si-o2-than{display:flex;align-items:center;gap:8px;margin-top:2px}
-.si-o2-than img{width:22px;height:22px;border-radius:6px;flex:none}
-.si-o2 input,.si-o2 textarea{flex:1;min-width:0;width:100%;background:transparent;border:none;color:var(--paper);font:inherit;font-size:17px;outline:none;min-height:30px;resize:vertical}
-.si-o2 input::placeholder,.si-o2 textarea::placeholder{color:var(--fog-2)}
-.si-goi-y{font-family:var(--sans);font-size:13px;line-height:1.5;color:var(--fog-2);margin-top:6px}
-.si-o-luoi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.si-o-luoi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .si-o-luoi.ba{grid-template-columns:repeat(3,1fr)}
-.si-o-chon{display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#000;font-family:var(--sans);font-size:14px;line-height:1.3;color:var(--fog);text-align:left}
-.si-o-luoi.ba .si-o-chon{justify-content:center;text-align:center;padding:10px 6px}
-.si-o-chon.on{border-color:var(--cyan);box-shadow:0 0 0 .5px var(--cyan) inset;background:rgba(79,219,242,.1);color:var(--paper);font-weight:600}
-.si-bt{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.si-o-chon{display:flex;align-items:center;gap:6px;letter-spacing:0;min-height:54px;padding:10px;border:1px solid var(--line);background:#000;font-family:var(--qualy);font-size:16px;line-height:1.35;color:var(--fog);text-align:left}
+.si-o-luoi.ba .si-o-chon{justify-content:center;text-align:center;padding:10px 4px;font-size:13px}
+.si-bt{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .si-o-chon.on .si-bt{stroke:var(--cyan)}
-.si-cua .si-btn{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:28px;min-height:56px;text-transform:none;letter-spacing:0;font-weight:600;margin-top:18px}
-.si-cua .si-btn img{width:26px;height:26px;border-radius:7px}
-.si-cua .si-btn2{border-radius:24px;text-transform:none;letter-spacing:0;font-size:14px}
-.si-cua .si-note{text-align:center}
-.si-cua .si-xong{border:1px solid var(--cyan);border-radius:16px;margin-top:16px}
-.si-chuyen{font-family:var(--sans);font-size:14px;color:var(--fog-2);text-align:center;margin-top:12px}
-.si-lk{min-height:44px;padding:0 4px;font-family:var(--sans);font-size:14px;font-weight:600;color:var(--cyan)}
-.si-vi-sao{margin-top:28px}
-.si-ly-do{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 0;padding:0}
-.si-ly-do li{border:1px solid var(--line-2);border-radius:14px;padding:12px 14px;font-family:var(--sans);font-size:14px;line-height:1.45;color:var(--paper)}
-.si-ly-do b{display:block;margin-bottom:4px;font-size:13px;font-weight:600;color:var(--cyan)}
-.si-hoi{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:26px;font-family:var(--sans);font-size:15px;color:var(--fog)}
-.si-zalo{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 6px;border:1px solid rgba(79,219,242,.5);border-radius:22px;background:rgba(79,219,242,.06);color:var(--cyan)}
+.si-cua .si-note{text-align:center;text-wrap:balance}
+.si-cua .si-xong{margin-top:16px}
+/* v767: khách chọn nhận mã qua Zalo hay WhatsApp. v1188: hai nút giống hệt nhau, xếp chồng để chữ nằm
+   trọn một dòng, không logo kênh nào. */
+.si-hai-nut-ma{display:grid;gap:12px;margin-top:18px}
+html body .si .si-hai-nut-ma .si-btn.si-btn{margin-top:0}
+.si-chuyen{font-size:16px;line-height:1.5;color:var(--fog-2);text-align:center;margin-top:16px}
+.si-vi-sao{margin-top:36px}
+.si-ly-do{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 0;padding:0}
+.si-ly-do li{border:1px solid var(--line-2);border-radius:18px;padding:16px;font-size:16px;line-height:1.5;color:var(--paper)}
+.si-ly-do b{display:block;margin-bottom:6px;font-family:'Vagabond Sans',var(--sans);font-size:24px;line-height:1;font-weight:400;color:var(--cyan)}
+.si-hoi{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:32px;font-size:16px;color:var(--fog)}
+.si-zalo{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 6px;border:1px solid rgba(79,219,242,.5);border-radius:999px;background:rgba(79,219,242,.06);color:var(--cyan)}
 .si-zalo img{width:30px;height:30px;border-radius:8px}
-
-/* v767: hai nút nhận mã cạnh nhau (Zalo, WhatsApp), khách chọn một. */
-.si-hai-nut-ma{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px;margin-top:16px}
-.si-hai-nut-ma .si-btn{margin-top:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 8px;line-height:1.25;letter-spacing:0;text-transform:none;font-size:15px}

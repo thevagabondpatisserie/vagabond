@@ -1,4 +1,4 @@
-"""v1193: hàng mới chưa có hoá đơn, hai nhãn hiệu trùng một tên trên hoá đơn, quy cách bao bì (anh Việt 29/12/2026).
+"""v1201: hàng mới chưa có hoá đơn, hai nhãn hiệu trùng một tên trên hoá đơn, quy cách bao bì (anh Việt 29/12/2026).
 
 Bẫy phải giữ: hàng mới không có tên để nối nên ba ô dễ bị máy điền đè; hai nhãn hiệu cùng tên, cùng giá dễ bị
 gộp thành một dòng, nhà cung cấp chỉ giao một thứ. Nhãn hiệu, giá trong ca là giả."""
@@ -28,7 +28,7 @@ def _loi(f, *a):
 	return ""
 
 
-@ca("v1193 một tên giữ nhiều nhãn hiệu: ô nhớ cũ đọc như trước; thêm nhãn hiệu không đè hàng cũ, kể cả khi chưa ai ghi gì")
+@ca("v1201 một tên giữ nhiều nhãn hiệu: ô nhớ cũ đọc như trước; thêm nhãn hiệu không đè hàng cũ, kể cả khi chưa ai ghi gì")
 def _nhieu_bo():
 	cu = "Nhãn hiệu: A\nXuất xứ:\nQuy cách: Hộp"
 	la("một bộ, giữ nhãn để trống", (dd.cac_bo(cu), dd.viet_cac_bo(dd.cac_bo(cu))), ([{H: "A", U: "", C: "Hộp"}], cu))
@@ -47,7 +47,7 @@ def _nhieu_bo():
 	la("hai người thêm hai nhãn hiệu khác nhau thì giữ cả hai", [o[H] for o in dd.sua_bo(hai, {H: ("", "D")}, {H: "A"}, True, True)[0]], ["A", "B", "D"])
 
 
-@ca("v1193 thêm nhãn hiệu mà để trống Xuất xứ: Gom và Đơn mua cùng theo xuất xứ đã ghi của nhãn hiệu đó; Quy cách để trống thì trống thật")
+@ca("v1201 thêm nhãn hiệu mà để trống Xuất xứ: Gom và Đơn mua cùng theo xuất xứ đã ghi của nhãn hiệu đó; Quy cách để trống thì trống thật")
 def _xuat_xu_trong():
 	gui = dd.doc_gui({H: ["", "B"], C: ["", ""]})
 	bo = dd.bo_them(gui)
@@ -63,7 +63,7 @@ def _xuat_xu_trong():
 		la("không bấm thêm thì không qua đây", (loi != "", dem.call_count), (True, 0))
 
 
-@ca("v1193 hoá đơn về: chép nhãn hiệu sang tên thật, không đè bộ đã ghi; huỷ rồi lập lại không sinh thêm")
+@ca("v1201 hoá đơn về: chép nhãn hiệu sang tên thật, không đè bộ đã ghi; huỷ rồi lập lại không sinh thêm")
 def _chep():
 	b, d = {H: "B", U: "Ý", C: "Túi 1 kg"}, {H: "D", U: "", C: ""}
 	la("tên chưa ghi gì", dd.chen_bo([], b, {}), [b])
@@ -103,7 +103,7 @@ class _Ket(Exception):
 	pass
 
 
-@ca("v1193 đơn nháp hàng mới: đổi đơn vị thì ba ô còn nguyên; đổi món, đổi nhà cung cấp, chọn tên hàng thì bỏ; máy không điền tên hãng cũ")
+@ca("v1201 đơn nháp hàng mới: đổi đơn vị thì ba ô còn nguyên; đổi món, đổi nhà cung cấp, chọn tên hàng thì bỏ; máy không điền tên hãng cũ")
 def _don_nhap():
 	chu = "Nhãn hiệu: Mới\nXuất xứ: Ý\nQuy cách: Bao 5 kg"
 
@@ -140,7 +140,7 @@ def _don_nhap():
 	la("lần đặt gần nhất là hàng mới thì theo hàng mới", (x.vgb_hang_mua, x.vgb_dac_diem), ("", chu))
 
 
-@ca("v1193 CỔNG CHẶN hai nhãn hiệu cùng tên, cùng giá từ hai phiếu xin: đúng hai dòng, phần từng phiếu không đổi")
+@ca("v1201 CỔNG CHẶN hai nhãn hiệu cùng tên, cùng giá từ hai phiếu xin: đúng hai dòng, phần từng phiếu không đổi")
 def _gop():
 	d = [{"item_code": "M", "uom": "Kg", "conversion_factor": 1, "warehouse": "K", "rate": 10, th.O_HANG: "T", dd.O: "Nhãn hiệu: " + h, "qty": q,
 		"material_request": "YC%d" % i, "material_request_item": "r%d" % i, "schedule_date": "2026-12-30"} for i, (h, q) in enumerate((("A", 3), ("B", 2), ("A", 1)))]
@@ -155,7 +155,7 @@ def _gop():
 		dung("màn cũ không nói nhãn hiệu nào: không đoán", "không còn trong danh sách" in kq.get("loi", "") and not don)
 
 
-@ca("v1193 chốt hàng mới: ba ô lên đơn, không có tên hoá đơn giả, giá Thu mua gõ; thiếu nhãn hiệu thì báo")
+@ca("v1201 chốt hàng mới: ba ô lên đơn, không có tên hoá đơn giả, giá Thu mua gõ; thiếu nhãn hiệu thì báo")
 def _chot_moi():
 	bo = {H: "Mới", U: "Ý", C: "Hộp 1 lít"}
 	kq, don, _ = _chot([{"ma": "KEM", "sl": 6000, "ncc": "A", "moi": bo, "gia": 90}])
@@ -178,7 +178,7 @@ def _dong(hieu, ten="", ngay="2026-12-20", gia=5000, cach="Hộp 1 lít", cf=100
 	return _A(ma="M", ten=ten, ncc=ncc, bo={H: hieu, U: "", C: cach}, dvt="Hộp", cf=cf, dvt_kho="ML", gia=gia, ngay=ngay)
 
 
-@ca("v1193 danh sách chọn: mỗi nhãn hiệu một dòng, giá theo đơn mua gần nhất của đúng nhãn hiệu; hàng mới hiện tới khi có hoá đơn")
+@ca("v1201 danh sách chọn: mỗi nhãn hiệu một dòng, giá theo đơn mua gần nhất của đúng nhãn hiệu; hàng mới hiện tới khi có hoá đơn")
 def _danh_sach():
 	rut = lambda ds: [(o["ten"], o.get("hieu"), o["gia"], o["ngay"], o.get("moi")) for o in ds]  # noqa: E731
 	hai = "Nhãn hiệu: A\n\nNhãn hiệu: B"
@@ -195,14 +195,14 @@ def _danh_sach():
 	la("máy chọn sẵn nhãn hiệu mua gần nhất", dd._xep_gan_nhat(dd.cac_bo(hai), don, "A", "Kem hộp")[0][H], "B")
 
 
-@ca("v1193 nối hoá đơn: hai nhãn hiệu cùng tên hay cùng chưa có tên thì dòng giá gần nhất đứng trước; một nhãn hiệu giữ thứ tự cũ")
+@ca("v1201 nối hoá đơn: hai nhãn hiệu cùng tên hay cùng chưa có tên thì dòng giá gần nhất đứng trước; một nhãn hiệu giữ thứ tự cũ")
 def _noi():
 	d = lambda n, h, g, t="": {"name": n, th.O_HANG: t, dd.O: "Nhãn hiệu: " + h if h else "", "rate": g, "hs": 1}  # noqa: E731
 	la("theo giá", [[r["name"] for r in th.xep_dong_nhap([d("1", "A", 10, t), d("2", "B", 20, t)], "T", 20)] for t in ("", "T")], [["2", "1"], ["2", "1"]])
 	la("một nhãn hiệu", [r["name"] for r in th.xep_dong_nhap([d("1", "A", 10), d("2", "a", 20), d("3", "", 20)], "T", 20)], ["1", "2", "3"])
 
 
-@ca("v1193 sửa trên đơn mua: hàng mới ghi lên dòng, không ghi ánh xạ; đổi về không ghi tên thì bỏ; thêm nhãn hiệu cùng tên; quy cách bao bì")
+@ca("v1201 sửa trên đơn mua: hàng mới ghi lên dòng, không ghi ánh xạ; đổi về không ghi tên thì bỏ; thêm nhãn hiệu cùng tên; quy cách bao bì")
 def _sua_don():
 	gui = json.dumps({H: ["", "Mới"], C: ["", "Bao 5 kg"]})
 
@@ -227,7 +227,7 @@ def _sua_don():
 	la("màn cũ không gửi gì thêm", sua(190000, F), ("", F, "Nhãn hiệu: " + F, []))
 
 
-@ca("v1193 CỔNG CHẶN quy cách bao bì: chỉ mã bao bì, người khác vừa sửa thì báo, chỉ Thu mua ghi được")
+@ca("v1201 CỔNG CHẶN quy cách bao bì: chỉ mã bao bì, người khác vừa sửa thì báo, chỉ Thu mua ghi được")
 def _quy_cach():
 	from vagabond import quyen_phan_he
 
@@ -261,7 +261,7 @@ def _quy_cach():
 			pass
 
 
-@ca("v1193 màn (node): ghi hàng mới, thêm nhãn hiệu cùng tên, quy cách bao bì ngay trong hộp sửa giá")
+@ca("v1201 màn (node): ghi hàng mới, thêm nhãn hiệu cùng tên, quy cách bao bì ngay trong hộp sửa giá")
 def _man():
 	t = Path(__file__).resolve().parent / "hanh_vi" / "hang_moi_trung_ten_1193.js"
 	r = subprocess.run(["node", str(t)], capture_output=True, text=True, timeout=60)

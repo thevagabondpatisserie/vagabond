@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1193 chạy THẬT: hàng mới chưa có hoá đơn, hai nhãn hiệu trùng một tên, quy cách bao bì (anh Việt 29/12/2026).
+"""v1201 chạy THẬT: hàng mới chưa có hoá đơn, hai nhãn hiệu trùng một tên, quy cách bao bì (anh Việt 29/12/2026).
 
 Đối chiếu: số lượng, giá, tổng đơn, phần từng phiếu xin, sổ cái hoá đơn không đổi vì ba ô; ghi sổ hoá đơn thì nhãn hiệu
 sang tên thật, huỷ lập lại không sinh thêm. Mọi bản ghi dựng riêng cho ca, dữ liệu giả, tự lùi về điểm lưu."""
@@ -43,7 +43,7 @@ def _chot(w, dong):
 	return frappe.get_doc("Purchase Order", r["don"])
 
 
-@ca("v1193 thật: đặt hàng mới, đổi đơn vị, mở lại thì ba ô còn nguyên; đơn sau chọn lại được; hoá đơn ghi sổ thì nhớ theo tên thật, sổ cái không đổi")
+@ca("v1201 thật: đặt hàng mới, đổi đơn vị, mở lại thì ba ô còn nguyên; đơn sau chọn lại được; hoá đơn ghi sổ thì nhớ theo tên thật, sổ cái không đổi")
 def _hang_moi():
 	w = _the_gioi()
 	_xin(w, 2000)
@@ -103,7 +103,7 @@ def _hang_moi():
 	la("đơn sau chọn tên thật thì tự có ba ô", dd.luu(w.f, w.ncc, ten, "")["dd"], _chu(A))
 
 
-@ca("v1193 thật CỔNG CHẶN: hai nhãn hiệu cùng tên, cùng giá từ hai phiếu xin ra đúng hai dòng, phần từng phiếu không đổi")
+@ca("v1201 thật CỔNG CHẶN: hai nhãn hiệu cùng tên, cùng giá từ hai phiếu xin ra đúng hai dòng, phần từng phiếu không đổi")
 def _hai_nhan_hieu():
 	w = _the_gioi()
 	ax = _ax(w, F, _chu(A))
@@ -125,7 +125,7 @@ def _hai_nhan_hieu():
 		la("đã đặt cho phiếu " + str(sl), flt(frappe.db.get_value("Material Request Item", {"parent": y.name}, "ordered_qty")), sl)
 
 
-@ca("v1193 thật: sửa trên đơn đã xác nhận sang hàng mới; quy cách bao bì lưu vào mã hàng; tiền không đổi")
+@ca("v1201 thật: sửa trên đơn đã xác nhận sang hàng mới; quy cách bao bì lưu vào mã hàng; tiền không đổi")
 def _sua():
 	from vagabond.khung.kiem_that import thu_bao_bi_1013 as t
 

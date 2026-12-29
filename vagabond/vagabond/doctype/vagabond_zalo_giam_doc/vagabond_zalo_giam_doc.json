@@ -1,0 +1,68 @@
+{
+ "actions": [],
+ "creation": "2026-12-29 16:00:00.000000",
+ "description": "Zalo của giám đốc qua Pancake. Khai ở màn Hôm nay của giám đốc, không khai ở đây. Không vai nào mở được trên Desk.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "bat",
+  "chu",
+  "trang",
+  "ma",
+  "tu",
+  "moc"
+ ],
+ "fields": [
+  {
+   "fieldname": "bat",
+   "fieldtype": "Check",
+   "label": "Đang bật",
+   "default": "0",
+   "read_only": 1
+  },
+  {
+   "fieldname": "chu",
+   "fieldtype": "Link",
+   "label": "Chủ số Zalo",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "trang",
+   "fieldtype": "Data",
+   "label": "Mã trang trên Pancake",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ma",
+   "fieldtype": "Password",
+   "label": "Mã truy cập trang",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tu",
+   "fieldtype": "Int",
+   "label": "Đọc từ lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "moc",
+   "fieldtype": "Int",
+   "label": "Mốc đọc gần nhất",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-29 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Zalo Giam Doc",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "issingle": 1
+}

@@ -1,6 +1,6 @@
 # Đề xuất: ghi nhãn hiệu cho hàng mới, và hai nhãn hiệu trùng một tên hoá đơn
 
-Ngày 29/12/2026. Codex rà đạt (#1205), anh Việt chọn "Làm cả hai", đã viết ở v1193. Nối tiếp #1187 (v1183).
+Ngày 29/12/2026. Codex rà đạt (#1205), anh Việt chọn "Làm cả hai", đã viết ở v1201. Nối tiếp #1187 (v1183).
 
 ## Vấn đề
 #1187 nhớ Nhãn hiệu, Xuất xứ, Quy cách theo từng tên hàng trên hoá đơn của từng nhà cung cấp. Còn hai chỗ hở:

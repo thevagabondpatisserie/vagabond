@@ -169,7 +169,7 @@ def _tuan():
 		{"phai_thu": 140618750, "ncc": (1538476487, 1538476487),
 			"cho_chi": {"so": 15, "tien": 108715080, "so_cho_duyet": 0, "tien_cho_duyet": 0},
 			"tra_truoc": 49176500,
-			"du_bao": {"cuoi_ky": -350988019, "theo_tuan": {"qua_han": 1429761407}, "chua_chot": 6}})
+			"du_bao": {"cuoi_ky": -350988019, "theo_tuan": {"qua_han": 1429761407}, "chua_chot": 6}, "huy": []})
 	la("tiêu đề", td, "Tiền tuần 26/10 - 01/11")
 	la("các dòng", dong, [
 		"Tiền vào 405.208.222 đ, tiền ra 142.119.596 đ, dư ra 263.088.626 đ (tuần trước vào 772.885.124 đ, ra 575.062.253 đ)",
@@ -179,10 +179,11 @@ def _tuan():
 		"Tiền khách gửi trước (của khách, không phải của mình): 49.176.500 đ",
 		"Dự báo 30 ngày tới: âm 350.988.019 đ, vì đang tính cả 1.429.761.407 đ nợ nhà cung cấp quá hạn; "
 		"còn 6 nguồn chưa chốt số dư đầu",
+		"Hàng huỷ: không có phiếu nào",
 	])
 	_, d2 = ttc.soan_tuan("2026-10-26", "2026-11-01", None, None,
 		{"phai_thu": None, "ncc": (100, 20), "cho_chi": None, "tra_truoc": None, "du_bao": None})
-	la("phần hỏng ghi chưa đọc được", sum(1 for x in d2 if "chưa đọc được" in x), 5)
+	la("phần hỏng ghi chưa đọc được", sum(1 for x in d2 if "chưa đọc được" in x), 6)
 	dung("quá hạn một phần ghi số quá hạn", "Mình còn nợ nhà cung cấp: 100 đ, trong đó quá hạn 20 đ" in d2)
 
 

@@ -1,4 +1,4 @@
-/* v1193 hành vi: hàng mới chưa có hoá đơn, hai nhãn hiệu cùng một tên, quy cách bao bì. Nạp thật các hàm của 70 và 16.
+/* v1201 hành vi: hàng mới chưa có hoá đơn, hai nhãn hiệu cùng một tên, quy cách bao bì. Nạp thật các hàm của 70 và 16.
  * Chạy: node vagabond/khung/kiem_thu/hanh_vi/hang_moi_trung_ten_1193.js */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert/strict');
