@@ -36,6 +36,7 @@
   "ban_luu",
   "nhac_luc",
   "nhac_so",
+  "nhac_hong",
   "nhat_ky"
  ],
  "fields": [
@@ -218,6 +219,12 @@
    "read_only": 1
   },
   {
+   "fieldname": "nhac_hong",
+   "fieldtype": "Small Text",
+   "label": "Người gửi tin chưa được, chờ thử lại",
+   "read_only": 1
+  },
+  {
    "fieldname": "nhat_ky",
    "ignore_xss_filter": 1,
    "fieldtype": "Long Text",
@@ -225,7 +232,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-29 17:00:00.000000",
+ "modified": "2026-12-29 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Vagabond Yeu Cau Nhan Su",

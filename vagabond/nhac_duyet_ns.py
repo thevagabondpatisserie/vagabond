@@ -26,7 +26,7 @@ GIAN, GIAN_TRE = 180, 60          # phút giữa hai lần nhắc: còn hạn, �
 GIO_TU, GIO_TOI = 7, 21           # chỉ rung trong khoảng giờ này
 GIU_PHUT = 180                    # máy tắt mạng thì giữ tin chừng này phút; lâu hơn đã có tin nhắc sau
 DANG_DUYET = (yc.CHO_DUYET, yc.CHO_CAP_2)
-COT = ["name", "loai", "nhan_vien", "ho_ten", "bo_phan", "diem", "ngay", "trang_thai", "nguoi_gui", "creation", "nhac_luc", "nhac_so"]
+COT = ["name", "loai", "nhan_vien", "ho_ten", "bo_phan", "diem", "ngay", "trang_thai", "nguoi_gui", "creation", "nhac_luc", "nhac_so", "nhac_hong"]
 
 
 # ------------------------------------------------------------------ THUẦN
@@ -79,12 +79,16 @@ def toi_nhac(r, bg):
 	return bg - truoc >= datetime.timedelta(minutes=GIAN_TRE if bg >= han else GIAN)
 
 
+def hong_cua(r):
+	"""THUẦN: tập người lượt trước gửi hỏng, lượt sau phải thử lại dù đơn chưa tới giờ nhắc."""
+	return {x for x in str(r.get("nhac_hong") or "").split("\n") if x}
+
+
 def gom(ds, nhan, bg):
 	"""THUẦN: ({người: các đơn ghi trong tin}, {đơn tính là vừa nhắc}). Ai có MỘT đơn tới lượt thì tin ghi hết đơn của
 	người đó. Đơn chỉ tính là vừa nhắc khi MỌI người phải nhận đều có tin lượt này: người khác chưa được báo thì nhịp của
-	họ giữ nguyên. Không kéo người khác vào cùng lượt: một người gửi hỏng, thử lại mỗi 10 phút, không được làm đồng nghiệp
-	bị rung theo."""
-	nguoi = {u for r in ds if toi_nhac(r, bg) for u in nhan[r["name"]]}
+	họ giữ nguyên. Ai lượt trước gửi hỏng thì thử lại RIÊNG người đó, đồng nghiệp đã nhận không bị rung theo (Codex #1215)."""
+	nguoi = {u for r in ds for u in (nhan[r["name"]] if toi_nhac(r, bg) else nhan[r["name"]] & hong_cua(r))}
 	return {u: [r for r in ds if u in nhan[r["name"]]] for u in sorted(nguoi)}, \
 		{r["name"] for r in ds if nhan[r["name"]] and nhan[r["name"]] <= nguoi}
 
@@ -164,34 +168,42 @@ def xep(ma):
 
 def quet(chi_ma=None, bay_gio=None):
 	"""Việc nền: ngay sau khi có đơn, và mỗi 10 phút. Đánh dấu SAU khoá dòng rồi mới gửi, nên hai lượt chạy cùng lúc không
-	báo hai lần. Có điện thoại, Zalo mà gửi hỏng hết thì trả dấu cũ để lượt sau thử lại. chi_ma: ca bench truyền đúng đơn
+	báo hai lần. Ai có điện thoại, Zalo mà gửi hỏng thì ghi tên vào nhac_hong để lượt sau thử lại riêng người đó. chi_ma: ca bench truyền đúng đơn
 	của ca. Trả số người đã nhận tin."""
 	bg = cc.luc(bay_gio) or cc._bay_gio()
 	if not trong_gio(bg):
 		return 0
 	ds = _dang_cho(chi_ma)
-	if not any(toi_nhac(r, bg) for r in ds):
+	if not any(toi_nhac(r, bg) or hong_cua(r) for r in ds):
 		return 0
 	# Đọc lại SAU khoá: đơn vừa duyệt, hoặc lượt chạy khác vừa nhắc thì thôi.
 	ds = _dang_cho([r.name for r in ds], khoa=True)
-	theo, vua = gom(ds, _nhan_cua(ds), bg)
-	cu = {r.name: (r.nhac_luc, int(r.nhac_so or 0)) for r in ds if r.name in vua}
+	nhan = _nhan_cua(ds)
+	theo, vua = gom(ds, nhan, bg)
 	tin = {u: soan(theo[u], bg) for u in theo}
-	for ma, (_luc, so) in cu.items():
-		_dau(ma, bg, so + 1)
+	for r in ds:
+		if r.name in vua:
+			_ghi(r.name, nhac_luc=bg, nhac_so=int(r.nhac_so or 0) + 1)
+		con = (hong_cua(r) & nhan[r.name]) - set(theo)     # vừa thử lại, hoặc không còn phải duyệt đơn này thì bỏ tên
+		if con != hong_cua(r):
+			_ghi(r.name, nhac_hong="\n".join(sorted(con)))
 	if not frappe.flags.get("vagabond_kiem_that"):
 		frappe.db.commit()     # nhả khoá dòng trước khi gọi ra ngoài: gửi chậm không được làm người đang bấm Duyệt phải chờ
 	kq = {u: _gui(u, tin[u], bg) for u in theo}
-	for ma, (luc, so) in cu.items():
-		ket = [kq[u] for u in theo if any(r.name == ma for r in theo[u])]
-		if "loi" in ket and "duoc" not in ket:
-			_dau(ma, luc, so, chi_khi=bg)
+	hong = {u for u, x in kq.items() if x == "loi"}
+	if hong:
+		# Khoá đọc lại: trong lúc gửi, đơn có thể đã duyệt xong hoặc sang tay người duyệt khác.
+		cu = {r.name: r.trang_thai for r in ds if nhan[r.name] & hong}
+		for r in _dang_cho(list(cu), khoa=True):
+			if r.trang_thai != cu[r.name]:
+				continue
+			_ghi(r.name, nhac_hong="\n".join(sorted(hong_cua(r) | (nhan[r.name] & hong))))
 	return sum(1 for x in kq.values() if x == "duoc")
 
 
-def _dau(ma, luc, so, chi_khi=None):
-	frappe.db.sql("update `tab%s` set nhac_luc=%%s, nhac_so=%%s where name=%%s%s" % (yc.DT, " and nhac_luc=%s" if chi_khi else ""),
-		(luc, so, ma) + ((chi_khi,) if chi_khi else ()))
+def _ghi(ma, **cot):
+	"""Ghi dấu nhắc, không đổi mốc sửa của đơn: người đang mở đơn không bị báo đơn vừa đổi."""
+	frappe.db.set_value(yc.DT, ma, cot, update_modified=False)
 
 
 def _gui(u, tin, bg):

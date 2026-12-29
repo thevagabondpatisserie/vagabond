@@ -72,8 +72,8 @@ class _H(dict):
 
 @ca("v1196 gửi hỏng thì 10 phút sau thử lại đúng người đó, đồng nghiệp đã nhận không bị rung theo; ghi tin Zalo hỏng cũng là hỏng (Codex #1215)")
 def _hong():
-	so = {"Y1": _H(_r("Y1")), "Y2": _H(_r("Y2"))}
-	nhan, goi, zalo = {"Y1": {"a", "b"}, "Y2": {"b"}}, [], [None]
+	so = {"Y1": _H(_r("Y1"))}
+	nhan, goi, zalo = {"Y1": {"a", "b"}}, [], [None]
 	may = {"a": 1, "b": 0}
 	db, zr = nd.frappe.db, mock.MagicMock()
 	zr._ban_ghi = lambda u: _H(bat=1, chat_id="c-" + u)
@@ -83,20 +83,25 @@ def _hong():
 	tb = mock.MagicMock()
 	tb.gui = lambda u, *a, **k: goi.append(u) or {"gui": may[u]}
 
-	def dau(ma, luc, n, chi_khi=None):
-		so[ma].update(nhac_luc=luc, nhac_so=n)
+	def ghi(ma, **cot):
+		so[ma].update(cot)
 	quet = lambda gio: (goi.clear(), nd.quet(bay_gio="2026-12-28 %s:00" % gio), list(goi))[1:]
 	import vagabond
-	with mock.patch.object(nd, "_dang_cho", lambda chi=None, khoa=False: [_H(r) for r in so.values()]), mock.patch.object(nd, "_nhan_cua", lambda ds: nhan), \
-			mock.patch.object(nd, "_dau", dau), mock.patch.object(db, "commit", lambda: None, create=True), mock.patch.object(db, "exists", lambda *x, **k: None, create=True), \
+	with mock.patch.object(nd, "_dang_cho", lambda chi=None, khoa=False: [_H(r) for r in so.values() if chi is None or r["name"] in chi]), mock.patch.object(nd, "_nhan_cua", lambda ds: nhan), \
+			mock.patch.object(nd, "_ghi", ghi), mock.patch.object(db, "commit", lambda: None, create=True), mock.patch.object(db, "exists", lambda *x, **k: None, create=True), \
 			mock.patch.object(nd.frappe, "get_traceback", lambda: "", create=True), mock.patch.object(nd.frappe, "utils", mock.MagicMock(), create=True), \
 			mock.patch.dict("sys.modules", {"vagabond.thong_bao": tb, "vagabond.kenh_zalo": kz, "vagabond.zalo_rieng": zr, "frappe.utils": mock.MagicMock()}), \
 			mock.patch.multiple(vagabond, create=True, thong_bao=tb, kenh_zalo=kz, zalo_rieng=zr):
-		la("a nhận, b hỏng", quet("09:10"), (1, ["a", "b", "zalo"]))
-		la("đơn chung đã có người nhận, đơn riêng của b trả về chưa nhắc", (bool(so["Y1"].nhac_luc), so["Y2"].nhac_luc), (True, None))
-		la("mười phút sau chỉ thử lại b", quet("09:20"), (0, ["b", "zalo"]))
+		la("một đơn chung: a nhận, b hỏng", (quet("09:10"), so["Y1"].nhac_hong), ((1, ["a", "b", "zalo"]), "b"))
+		la("mười phút sau chỉ thử lại b, vẫn hỏng thì vẫn nhớ", (quet("09:20"), so["Y1"].nhac_hong), ((0, ["b", "zalo"]), "b"))
 		zalo[0] = ["K"]
-		la("ghi được tin thì thôi thử lại", (quet("09:30"), quet("09:40")), ((1, ["b", "zalo"]), (0, [])))
+		la("ghi được tin thì thôi thử lại", (quet("09:30"), quet("09:40"), so["Y1"].nhac_hong), ((1, ["b", "zalo"]), (0, []), ""))
+		la("nhịp của a không đổi: đủ ba giờ từ lần đầu", (quet("12:09"), quet("12:10")), ((0, []), (2, ["a", "b", "zalo"])))
+		so["Y2"], nhan["Y2"], zalo[0] = _H(_r("Y2")), {"b"}, None
+		la("đơn mới của riêng b, gửi hỏng: a không bị rung", (quet("12:20"), quet("12:30")), ((0, ["b", "zalo"]), (0, ["b", "zalo"])))
+		nhan["Y1"], nhan["Y2"] = {"a"}, {"a"}
+		quet("12:40")
+		la("b thôi phụ trách thì bỏ tên, không thử lại mãi", (so["Y1"].nhac_hong, so["Y2"].nhac_hong), ("", ""))
 		kq = lambda: nd._gui("b", ("Mẫu", "", "Y2"), L("2026-12-28 09:50:00"))
 		zr._ban_ghi = lambda u: None
 		la("không có kênh nào", kq(), "khong_kenh")

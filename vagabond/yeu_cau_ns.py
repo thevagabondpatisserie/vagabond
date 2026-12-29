@@ -833,7 +833,7 @@ def xu_ly(ma=None, viec=None, ly_do=None):
 	if moi in (CHO_DUYET, CHO_CAP_2):
 		# Đơn vừa sang tay người duyệt khác: coi như chưa nhắc ai để người mới được báo ngay.
 		from vagabond import nhac_duyet_ns
-		doc.nhac_luc, doc.nhac_so = None, 0
+		doc.nhac_luc, doc.nhac_so, doc.nhac_hong = None, 0, None
 		nhac_duyet_ns.xep(doc.name)
 	doc.ban_luu = int(doc.ban_luu or 0) + 1
 	_nk(doc, {"duyet": "Duyệt", "tu_choi": "Từ chối", "huy": "Huỷ", "dong_y_nhan": "Người nhận đồng ý",

@@ -49,7 +49,8 @@ def _nhac():
 			with patch.object(nd, "_zalo", lambda *x: "loi"), patch.object(frappe.db, "exists", lambda *x, **k: True):
 				la("gửi hỏng", quet("10:05", "2030-01-08"), (0, 1))
 			ket[0] = 1
-			la("lượt sau thử lại", quet("10:15", "2030-01-08"), (1, 1))
+			la("nhớ người gửi hỏng", frappe.db.get_value(yc.DT, a, "nhac_hong"), ql)
+			la("lượt sau thử lại, xong thì thôi", (quet("10:15", "2030-01-08"), quet("10:25", "2030-01-08"), frappe.db.get_value(yc.DT, a, "nhac_hong") or ""), ((1, 1), (0, 0), ""))
 			la("tin tổng của giám đốc", ((goi.clear(), nd.bao_giam_doc([a, b], "2030-01-08 08:30:00"))[1], [x[:2] for x in goi]), (1, [(gd, "2 đơn quá 24 giờ")]))
 			la("chưa quá hạn thì không có tin tổng", nd.bao_giam_doc([a, b], "2030-01-07 08:30:00"), 0)
 			frappe.db.set_value(yc.DT, a, "trang_thai", yc.DA_DUYET)
@@ -80,10 +81,10 @@ def _hop():
 				la("quản lý: đơn cũ, đã quá hạn, không có đơn của mình", cua(ql), (1, [(a, 1, 1)]))
 				la("giám đốc: chỉ đơn của quản lý gửi", cua(gd), (1, [(cua_ql, 1, 0)]))
 				la("người thường", cua(nv), (0, []))
-				frappe.db.set_value(yc.DT, a, "nhac_luc", h.bg, update_modified=False)
+				frappe.db.set_value(yc.DT, a, {"nhac_luc": h.bg, "nhac_hong": ql}, update_modified=False)
 				frappe.set_user(ql)
 				la("duyệt cấp 1", yc.xu_ly(a, "duyet")["tt"], yc.CHO_CAP_2)
-				la("chưa nhắc ai ở cấp 2", frappe.db.get_value(yc.DT, a, ["nhac_luc", "nhac_so"]), (None, 0))
+				la("chưa nhắc ai ở cấp 2", frappe.db.get_value(yc.DT, a, ["nhac_luc", "nhac_so", "nhac_hong"]), (None, 0, None))
 				la("chuyển sang giám đốc", (cua(ql)[1], [x[0] for x in cua(gd)[1]]), ([], [a, cua_ql]))
 			finally:
 				frappe.set_user(truoc)
