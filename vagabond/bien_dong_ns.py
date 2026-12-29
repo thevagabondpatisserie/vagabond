@@ -739,7 +739,7 @@ def viec(nguoi, vai):
 		return []
 	d = vtd.dong_viec("yeu_cau_ns", "bien_dong", "Biến động nhân sự chờ duyệt", "%d phiếu nghỉ việc, đổi lương, cấp quản lý" % len(ds_p),
 		min(r.ngay_hieu_luc for r in ds_p), False)
-	d["mo"] = "bien_dong"
+	d.update({"mo": "bien_dong", "tieu_de": "Phiếu biến động nhân sự"})
 	return [d]
 
 

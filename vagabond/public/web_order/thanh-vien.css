@@ -30,11 +30,11 @@
 .trang-dich-vu input,.trang-dich-vu textarea{display:block;width:100%;min-width:0;min-height:44px;margin-top:8px;background:var(--bg-2);color:var(--paper);border:1px solid var(--line);border-radius:0;padding:12px;font:16px var(--qualy);color-scheme:dark}
 .trang-dich-vu textarea{min-height:100px;resize:vertical}
 .luoi{display:grid;grid-template-columns:1fr 1fr;gap:20px}.chip{display:flex;flex-wrap:wrap;gap:8px}.gui-rong{width:100%;margin-top:24px}
-.thong-bao{padding:16px 0;color:var(--fog)}.thong-bao:empty{display:none}.loi{color:var(--amber)}
+.thong-bao{padding:16px 0;color:var(--fog)}.thong-bao:empty{display:none}.loi{color:#FF7A6B}
 .don{padding:24px 0;border-bottom:1px solid var(--line-2)}
 .don h3{font-size:15px;font-weight:400}.don .tong{color:var(--cyan);font-size:18px}
 .trang-thai-don{font:13px var(--sans);border:1px solid currentColor;padding:5px 10px;display:inline-block}
-.trang-thai-don.xanh{color:var(--cyan)}.trang-thai-don.vang{color:var(--amber)}.trang-thai-don.xam{color:var(--fog)}
+.trang-thai-don.xanh{color:var(--cyan)}.trang-thai-don.vang{color:var(--paper)}.trang-thai-don.xam{color:var(--fog)}
 .mon-don{display:flex;gap:16px;align-items:center;margin-top:16px;min-width:0}
 .mon-don .ph{width:68px;height:68px;flex:0 0 68px;display:grid;place-items:center;background:var(--bg-2);border:1px solid var(--line-2);overflow:hidden}
 .mon-don .ph img{width:100%;height:100%;object-fit:cover}.mon-don .c-name{font-family:'Vagabond Sans',var(--sans);text-transform:uppercase;color:var(--cyan);font-size:21px;line-height:1.2;overflow-wrap:anywhere}
@@ -48,7 +48,7 @@
    thành viên) để không đổi giao diện đặt bàn. */
 .trang-dich-vu main.tv{padding-top:30px;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .tv .nhan{font:13px var(--qualy);letter-spacing:.1em}
-.nhan.sang{color:var(--paper)}.nhan.cyan,.cyan{color:var(--cyan-bright)}.vang{color:var(--amber)}
+.nhan.sang{color:var(--paper)}.nhan.cyan,.cyan{color:var(--cyan-bright)}.vang{color:var(--cyan)}
 .ngoac{font-size:13px;color:var(--fog-2);letter-spacing:.04em;margin:30px 0 10px}
 .ngoac:before{content:"[ "}.ngoac:after{content:" ]"}
 .tieu-de{font-family:'Vagabond Sans',var(--sans);font-weight:400;font-size:clamp(38px,10vw,52px)!important;line-height:.98!important;color:var(--paper)!important;margin:8px 0 12px}
@@ -75,7 +75,7 @@
 .hang-ten{font-size:22px!important;margin:6px 0 0}
 .tien-do{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .td-dau{display:flex;justify-content:space-between;font:13px var(--qualy);letter-spacing:.1em;text-transform:uppercase;color:var(--fog)}
-.td-dau span:first-child{color:var(--amber)}
+.td-dau span:first-child{color:var(--cyan)}
 .td-thanh{height:4px;background:var(--line-2);margin:12px 0 10px;position:relative}
 .td-thanh b{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#B4522E,var(--amber))}
 .so3{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:24px 0 0}

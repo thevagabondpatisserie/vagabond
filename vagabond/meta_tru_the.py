@@ -35,6 +35,8 @@ import json
 import re
 from datetime import date, datetime, timedelta, timezone
 
+from vagabond.bo_loc_luu import khop_loc
+
 DT = "Vagabond Meta Tru The"
 CAI_DAT = "Vagabond Settings"
 
@@ -767,7 +769,7 @@ def _doc_danh_sach(tu=None, den=None, trang_thai=None):
 	khop = _khop_quanh(rows)
 	dem = dem_trang_thai(rows)
 	tong = sum(float(r.so_tien or 0) for r in rows if (r.tien_te or "VND") == "VND")
-	ds = [_dong(r, khop.get(r.ma_gd)) for r in rows if not trang_thai or r.trang_thai == trang_thai]
+	ds = [_dong(r, khop.get(r.ma_gd)) for r in rows if khop_loc(trang_thai, r.trang_thai)]
 	v = _vai()
 	return {"rows": ds, "dem": dem, "tong": tong, "tu": str(tu), "den": str(den),
 		"duoc_lap": 1 if v & VAI_LAP else 0, "duoc_duyet": 1 if v & VAI_DUYET else 0,

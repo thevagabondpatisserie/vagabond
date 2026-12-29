@@ -19,7 +19,7 @@ import frappe
 from vagabond import chong_nham
 
 NHAC_PHUT = 60
-# Quá giờ lâu hơn chừng này thì thôi báo, dòng báo trễ trên màn đã nói.
+# Quá giờ lâu hơn chừng này thì thôi báo, dòng có thể quên giao trên màn nói tiếp.
 QUA_PHUT = 60
 # Điện thoại mất mạng thì hãng giữ tin tới giờ hẹn của đơn sớm nhất, ít nhất chừng này phút.
 GIU_IT_NHAT = 15

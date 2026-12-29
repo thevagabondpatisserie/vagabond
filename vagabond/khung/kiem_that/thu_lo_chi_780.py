@@ -18,8 +18,8 @@ from unittest.mock import patch
 
 from vagabond import ho_so_tt as hs
 from vagabond import lo_chi as lc
-from vagabond.khung.kiem_that.nen import ca, la, dung, _DA_TAO
-from vagabond.khung.kiem_that.thu_tu_ghi_nhan_727 import _cho_giam_doc, _dem_that
+from vagabond.khung.kiem_that.nen import ca, la, dung, _DA_TAO, cong_ty
+from vagabond.khung.kiem_that.thu_tu_ghi_nhan_727 import _cho_giam_doc, _dem_that, _ngan_hang_gia
 
 DT = "Vagabond Ho So TT"
 
@@ -35,9 +35,10 @@ def _tao_lo(ds):
 def _ghi_nhan_khop():
 	tien = 3170000
 	truoc = _dem_that()
-	hd, h, g = _cho_giam_doc(tien)
+	chung = _ngan_hang_gia(cong_ty())
+	hd, h, g = _cho_giam_doc(tien, tk_ba=chung)
 	frappe.db.set_value(DT, h.name, {"trang_thai": hs.TT_DA_DUYET, "gd_boi": "gd-thu@example.com"}, update_modified=False)
-	hd2, h2, g2 = _cho_giam_doc(1850000)
+	hd2, h2, g2 = _cho_giam_doc(1850000, tk_ba=chung)
 	lo = _tao_lo([h.name, h2.name])
 	la("lô hai dòng", lo["so_dong"], 2)
 	dong = {d["ho_so"]: d for d in lo["dong"]}
@@ -74,8 +75,9 @@ def _ghi_nhan_khop():
 
 @ca("v780 lô chi: sửa tài khoản nhận trên hồ sơ thì lô sang bản mới, kế toán duyệt bản cũ bị từ chối")
 def _ban_moi():
-	hd, h, g = _cho_giam_doc(2210000)
-	hd2, h2, g2 = _cho_giam_doc(1430000)
+	chung = _ngan_hang_gia(cong_ty())
+	hd, h, g = _cho_giam_doc(2210000, tk_ba=chung)
+	hd2, h2, g2 = _cho_giam_doc(1430000, tk_ba=chung)
 	lo = _tao_lo([h.name, h2.name])
 	la("bản đầu", lo["ban"], 1)
 	frappe.db.set_value(DT, h.name, "stk_nhan", "0007770001", update_modified=False)
@@ -103,8 +105,9 @@ def _lo_da_duyet(ds):
 def _gui_bgd_that():
 	from vagabond import kenh_zalo
 
-	hd, h, g = _cho_giam_doc(2640000)
-	hd2, h2, g2 = _cho_giam_doc(1170000)
+	chung = _ngan_hang_gia(cong_ty())
+	hd, h, g = _cho_giam_doc(2640000, tk_ba=chung)
+	hd2, h2, g2 = _cho_giam_doc(1170000, tk_ba=chung)
 	lo = _lo_da_duyet([h.name, h2.name])
 	nhom = frappe.db.get_value("Supplier", hd.supplier, "supplier_group") or lc.NHOM_KHAC
 	bao = []
@@ -130,8 +133,9 @@ def _gui_bgd_that():
 
 @ca("v784 lô chi: màn lô đọc tình trạng UNC từng dòng từ cột thật; Chia sẻ UNC ghi cột dòng lô; đính UNC cả lô gắn File thật, không kéo tệp của chứng từ khác")
 def _unc_that():
-	hd, h, g = _cho_giam_doc(1980000)
-	hd2, h2, g2 = _cho_giam_doc(1210000)
+	chung = _ngan_hang_gia(cong_ty())
+	hd, h, g = _cho_giam_doc(1980000, tk_ba=chung)
+	hd2, h2, g2 = _cho_giam_doc(1210000, tk_ba=chung)
 	lo = _lo_da_duyet([h.name, h2.name])
 	frappe.db.set_value(lc.DT, lo["ma"], {"trang_thai": lc.TT_DA_XUAT, "xuat_ban": lo["ban"]}, update_modified=False)
 	ct = lc.chi_tiet(lo["ma"])

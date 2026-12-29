@@ -72,12 +72,12 @@ async function scrKPI() {
       '</div></div>';
   }
 
-  html += locGonThe([{ ten: 'Bộ phận', html: kmHangChip(
+  html += locGonThe([{ ten: 'Bộ phận', tap: kpiBo, html: kmHangChip(
     posChipNut('data-kpibo=""', 'Mọi bộ phận', !kpiBo, false, '#4338ca') +
     (kq.bo || []).map(function (b) {
       return posChipNut('data-kpibo="' + h(b.k) + '"', h(b.ten), kpiBo === b.k, false, '#4338ca');
     }).join('')
-  ) }, { ten: 'Trạng thái', html: kmHangChip(
+  ) }, { ten: 'Trạng thái', tap: kpiTT, html: kmHangChip(
     posChipNut('data-kpitt=""', 'Mọi trạng thái', !kpiTT) +
     (kq.trang_thai || []).map(function (t) {
       /* Chip hiện CHỮ CÓ DẤU, còn giá trị gửi lên máy chủ vẫn là chữ lưu

@@ -27,7 +27,8 @@ def po_data(mod=m):
             patch.object(ncc_tra_loi,'lich_nghi',return_value=[]),patch.object(hang_duoc_mua,'gan',return_value=None), \
             patch.object(sua_don_mua,'khoa_vi',return_value=''),patch.object(ten_ho_so,'tep_cua',return_value=[]), \
             patch.object(nhan_du,'thong_tin',return_value=None),patch.object(dat_san,'khoi',return_value=None), \
-            patch.object(thue_don_mua,'thue_hien',return_value={}),patch.object(m._cho,'don_dang_nhan',return_value=set()):
+            patch.object(thue_don_mua,'thue_hien',return_value={}),patch.object(m._cho,'don_dang_nhan',return_value=set()), \
+            patch.object(m._dmhd,'doc',return_value={}):
         yield calls,rows
 
 
@@ -51,6 +52,11 @@ def po():
         assert not any(c[0]=='doc' for c in calls)
         before=len(calls);bi_chan(m.xem_po,'PO-B');assert not any(c[:2]==('all','Purchase Order Item') for c in calls[before:])
         assert not m.ds_po(0,ncc='NCC-KHAC')['don']
+        # Bộ lọc nhiều lựa chọn và hoá đơn nối qua phiếu nhập: người chỉ xem thấy đúng như người mua hàng.
+        nhom=ds['don'][0]['nhom'];nhieu=nhom+'|huy'
+        assert [d['name'] for d in m.ds_po(0,nhom=nhieu)['don']]==['PO-A'] and not m.ds_po(0,nhom='huy|dong')['don']
+        with patch.object(m,'_nhom_po',side_effect=lambda d,hd=None:'co' if hd=={'PO-A':1} else 'khong'),patch.object(m._dmhd,'doc',return_value={'PO-A':1}):
+            assert m.ds_po(0)['don'][0]['nhom']=='co' and m.xem_po('PO-A')['nhom']=='co'
         assert not m.ds_po(0,tu_khoa='PO-B')['don']
         for fn,args in [(bg.tai_bo,('PO-A',)),(bg.xac_nhan,('PO-A',)),(bg.them_ho_so,('PO-A',[])),(bg.doc_bao_gia,([],)),(bg.luu,('{}',)),(sua.sua,('PO-A','DONG-A',100)),(cho.hen_lai,('PO-A','2099-01-03')),(nhan_du.duyet,('PO-A',))]:
             bi_chan(fn,*args)

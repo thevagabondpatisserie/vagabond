@@ -3434,3 +3434,8 @@ hàm rỗng rồi luôn kiểm vai cũ. Không dùng vai đó làm hàm dự ph�
 `kiem_doc_o`, vì người được thêm ô sẽ đi qua mà không được kiểm vai.
 Ca `thu_quyen_b2b3_po.cua_phu`, hành vi `quyen_b2b3_2.cjs` và bộ
 `dot_bien_b2b3.py` giữ cả cửa máy chủ và việc màn chỉ đọc không gọi cửa phụ.
+
+## Ảnh gốc tải lên trang biên tập web giữ máy chủ tới một phút (29/12/2026, v1187)
+
+- Máy chủ thu ảnh về cạnh 1600 từ v697 nhưng trình duyệt vẫn gửi ảnh gốc. Chín ảnh tải cùng lúc qua mạng tiệm, mỗi lượt mất 3 tới 61 giây.
+- Luật: chỗ nào nhận ảnh người dùng chọn thì thu nhỏ trên máy trước khi gửi (`web_order/anh-nho.js`, `vxNenAnh`, `hsNenAnh`), máy chủ thu lại lần nữa chỉ để phòng.

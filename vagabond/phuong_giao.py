@@ -211,6 +211,32 @@ def co_phuong(dia_chi, p):
 	return False
 
 
+_THANH_PHO = {"thanh pho ho chi minh", "tp ho chi minh", "tphcm", "tp hcm", "hcm", "ho chi minh", "viet nam"}
+
+
+def tach_dia_chi(dia_chi):
+	"""Địa chỉ một dòng đã lưu -> (số nhà và tên đường, mã phường) để điền hai ô tách của trang Bánh sỉ
+	(v1188). Không chắc thì mã phường rỗng và giữ nguyên cả dòng, không đoán. THUẦN.
+
+	Chỉ nhận phường khi sau nó không còn gì ngoài tên thành phố. Dòng có Quận, Huyện (viết đủ hay viết
+	tắt Q.7): tên phường trong đó là phường CŨ, chỉ nhận phường đứng CUỐI dòng, đúng chỗ dia_chi_co_phuong
+	nối vào, và phải thuộc đúng quận số đã ghi (Codex #1199)."""
+	s = " ".join(str(dia_chi or "").split())
+	gon = lambda x: " ".join(re.sub(r"[^a-z0-9 ]+", " ", bo_dau(x)).split())
+	phan = [x.strip() for x in s.split(",") if x.strip()]
+	thay = [(i, p) for i, x in enumerate(phan) for p in danh_sach() if co_phuong(x, p)]
+	quan = re.findall(r"\b(?:quan|q) ?(\d{1,2})\b", gon(s))
+	cu = bool(quan) or la_dia_chi_cu(s)
+	if cu:
+		thay = [(i, p) for i, p in thay if i == len(phan) - 1 and all(p["quan_cu"] == "Quận %d" % int(q) for q in quan)]
+	if len(thay) != 1:
+		return s, ""
+	i, p = thay[0]
+	if not i or any(gon(x) not in _THANH_PHO for x in phan[i + 1:]):
+		return s, ""
+	return ", ".join(phan[:i]), p["ma"]
+
+
 def dia_chi_co_phuong(dia_chi, p):
 	"""Địa chỉ gửi Pancake mang tên phường mới (mục 2.3). THUẦN.
 

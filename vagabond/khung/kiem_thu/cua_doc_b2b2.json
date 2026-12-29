@@ -7,7 +7,8 @@
           "scrVdView"
         ],
         "upload_file": [
-          "vdUpload"
+          "vdUpload",
+          "huUpTep"
         ],
         "vagabond.ban_hang.otp_hien_tai": [
           "posXinPhep",
@@ -37,6 +38,18 @@
         "vagabond.banh_si.xep_lich": [
           "bsiSheetLich"
         ],
+        "vagabond.co_banh.lay": [
+          "scrInCo",
+          "scrInCo"
+        ],
+        "vagabond.co_banh.nho_mau": [
+          "scrInCo",
+          "scrInCo"
+        ],
+        "vagabond.co_banh.tao_nhanh": [
+          "coTaoNhanh",
+          "coTaoNhanh"
+        ],
         "vagabond.dia_chi.chi_tiet_dia_chi": [
           "htkFormDiaChi",
           "htkFormDiaChi"
@@ -46,8 +59,7 @@
           "htkFormDiaChi"
         ],
         "vagabond.don_erp.doi_trang_thai": [
-          "ddeVe",
-          "ddeHoiHuy"
+          "ddeVe"
         ],
         "vagabond.don_erp.ghi_da_tra": [
           "ddeGhiTra"
@@ -62,6 +74,18 @@
           "ddeXem",
           "ddeXem"
         ],
+        "vagabond.don_huy.tao_hoan": [
+          "dhGui",
+          "dhGui"
+        ],
+        "vagabond.don_huy.xem_hoan": [
+          "dhMo",
+          "dhMo"
+        ],
+        "vagabond.don_huy.xong_tra_khac": [
+          "dhGhiKhac",
+          "dhGhiKhac"
+        ],
         "vagabond.don_quay.danh_sach": [
           "scrDonGiaoQuay",
           "scrDonGiaoQuay"
@@ -73,6 +97,10 @@
         "vagabond.don_ve_erp.da_bao_bep": [
           "sddGanErp",
           "sddGanErp"
+        ],
+        "vagabond.ho_so_bo_sung.nen_tep": [
+          "huUpTep",
+          "huUpTep"
         ],
         "vagabond.hoan_tien.tao": [
           "htFGui",
@@ -94,6 +122,10 @@
           "hoanMoFormDu",
           "hoanMoFormDu"
         ],
+        "vagabond.hoi_truoc_giao.da_sap_xep": [
+          "vdXnXong",
+          "vdXnXong"
+        ],
         "vagabond.hop_thu_don.bo_dia_chi": [
           "htkFormDiaChi"
         ],
@@ -102,6 +134,18 @@
         ],
         "vagabond.hop_thu_don.so_dia_chi": [
           "htkSoDiaChi"
+        ],
+        "vagabond.huy_don.bang_chung_chat": [
+          "dhMo",
+          "dhMo"
+        ],
+        "vagabond.huy_don.huy": [
+          "hdyBam",
+          "hdyBam"
+        ],
+        "vagabond.huy_don.xem": [
+          "hdyMo",
+          "hdyMo"
         ],
         "vagabond.khung.cong_cu_ds.xuat_excel": [
           "dsXuatExcel",
@@ -128,6 +172,10 @@
         "vagabond.si_van_don.lap": [
           "sddCoVd",
           "sddCoVd"
+        ],
+        "vagabond.so_don.da_mo": [
+          "sddGhiMo",
+          "sddGhiMo"
         ],
         "vagabond.so_don.danh_sach": [
           "sddTaiNen",
@@ -340,38 +388,6 @@
         "vagabond.van_don.xac_nhan_cod": [
           "scrVdCod",
           "scrVdCod"
-        ],
-        "vagabond.don_huy.tao_hoan": [
-          "dhGui",
-          "dhGui"
-        ],
-        "vagabond.don_huy.xem_hoan": [
-          "dhMo",
-          "dhMo"
-        ],
-        "vagabond.don_huy.xong_tra_khac": [
-          "dhGhiKhac",
-          "dhGhiKhac"
-        ],
-        "vagabond.ho_so_bo_sung.nen_tep": [
-          "huUpTep",
-          "huUpTep"
-        ],
-        "vagabond.hoi_truoc_giao.da_sap_xep": [
-          "vdXnXong",
-          "vdXnXong"
-        ],
-        "vagabond.huy_don.bang_chung_chat": [
-          "dhMo",
-          "dhMo"
-        ],
-        "vagabond.huy_don.huy": [
-          "hdyBam",
-          "hdyBam"
-        ],
-        "vagabond.huy_don.xem": [
-          "hdyMo",
-          "hdyMo"
         ]
       },
       "chua_ro": [
@@ -417,7 +433,8 @@
           "scrVdView"
         ],
         "upload_file": [
-          "vdUpload"
+          "vdUpload",
+          "huUpTep"
         ],
         "vagabond.ban_hang.otp_hien_tai": [
           "posXinPhep",
@@ -447,6 +464,18 @@
         "vagabond.banh_si.xep_lich": [
           "bsiSheetLich"
         ],
+        "vagabond.co_banh.lay": [
+          "scrInCo",
+          "scrInCo"
+        ],
+        "vagabond.co_banh.nho_mau": [
+          "scrInCo",
+          "scrInCo"
+        ],
+        "vagabond.co_banh.tao_nhanh": [
+          "coTaoNhanh",
+          "coTaoNhanh"
+        ],
         "vagabond.dia_chi.chi_tiet_dia_chi": [
           "htkFormDiaChi",
           "htkFormDiaChi"
@@ -456,8 +485,7 @@
           "htkFormDiaChi"
         ],
         "vagabond.don_erp.doi_trang_thai": [
-          "ddeVe",
-          "ddeHoiHuy"
+          "ddeVe"
         ],
         "vagabond.don_erp.ghi_da_tra": [
           "ddeGhiTra"
@@ -472,6 +500,18 @@
           "ddeXem",
           "ddeXem"
         ],
+        "vagabond.don_huy.tao_hoan": [
+          "dhGui",
+          "dhGui"
+        ],
+        "vagabond.don_huy.xem_hoan": [
+          "dhMo",
+          "dhMo"
+        ],
+        "vagabond.don_huy.xong_tra_khac": [
+          "dhGhiKhac",
+          "dhGhiKhac"
+        ],
         "vagabond.don_quay.danh_sach": [
           "scrDonGiaoQuay",
           "scrDonGiaoQuay"
@@ -483,6 +523,10 @@
         "vagabond.don_ve_erp.da_bao_bep": [
           "sddGanErp",
           "sddGanErp"
+        ],
+        "vagabond.ho_so_bo_sung.nen_tep": [
+          "huUpTep",
+          "huUpTep"
         ],
         "vagabond.hoan_tien.tao": [
           "htFGui",
@@ -504,6 +548,10 @@
           "hoanMoFormDu",
           "hoanMoFormDu"
         ],
+        "vagabond.hoi_truoc_giao.da_sap_xep": [
+          "vdXnXong",
+          "vdXnXong"
+        ],
         "vagabond.hop_thu_don.bo_dia_chi": [
           "htkFormDiaChi"
         ],
@@ -512,6 +560,18 @@
         ],
         "vagabond.hop_thu_don.so_dia_chi": [
           "htkSoDiaChi"
+        ],
+        "vagabond.huy_don.bang_chung_chat": [
+          "dhMo",
+          "dhMo"
+        ],
+        "vagabond.huy_don.huy": [
+          "hdyBam",
+          "hdyBam"
+        ],
+        "vagabond.huy_don.xem": [
+          "hdyMo",
+          "hdyMo"
         ],
         "vagabond.khung.cong_cu_ds.xuat_excel": [
           "dsXuatExcel",
@@ -538,6 +598,10 @@
         "vagabond.si_van_don.lap": [
           "sddCoVd",
           "sddCoVd"
+        ],
+        "vagabond.so_don.da_mo": [
+          "sddGhiMo",
+          "sddGhiMo"
         ],
         "vagabond.so_don.danh_sach": [
           "sddTaiNen",
@@ -750,38 +814,6 @@
         "vagabond.van_don.xac_nhan_cod": [
           "scrVdCod",
           "scrVdCod"
-        ],
-        "vagabond.don_huy.tao_hoan": [
-          "dhGui",
-          "dhGui"
-        ],
-        "vagabond.don_huy.xem_hoan": [
-          "dhMo",
-          "dhMo"
-        ],
-        "vagabond.don_huy.xong_tra_khac": [
-          "dhGhiKhac",
-          "dhGhiKhac"
-        ],
-        "vagabond.ho_so_bo_sung.nen_tep": [
-          "huUpTep",
-          "huUpTep"
-        ],
-        "vagabond.hoi_truoc_giao.da_sap_xep": [
-          "vdXnXong",
-          "vdXnXong"
-        ],
-        "vagabond.huy_don.bang_chung_chat": [
-          "dhMo",
-          "dhMo"
-        ],
-        "vagabond.huy_don.huy": [
-          "hdyBam",
-          "hdyBam"
-        ],
-        "vagabond.huy_don.xem": [
-          "hdyMo",
-          "hdyMo"
         ]
       },
       "chua_ro": [
@@ -2285,7 +2317,8 @@
           "scrVdView"
         ],
         "upload_file": [
-          "vdUpload"
+          "vdUpload",
+          "huUpTep"
         ],
         "vagabond.ban_hang.otp_hien_tai": [
           "posXinPhep",
@@ -2315,6 +2348,18 @@
         "vagabond.banh_si.xep_lich": [
           "bsiSheetLich"
         ],
+        "vagabond.co_banh.lay": [
+          "scrInCo",
+          "scrInCo"
+        ],
+        "vagabond.co_banh.nho_mau": [
+          "scrInCo",
+          "scrInCo"
+        ],
+        "vagabond.co_banh.tao_nhanh": [
+          "coTaoNhanh",
+          "coTaoNhanh"
+        ],
         "vagabond.dia_chi.chi_tiet_dia_chi": [
           "htkFormDiaChi",
           "htkFormDiaChi"
@@ -2324,8 +2369,7 @@
           "htkFormDiaChi"
         ],
         "vagabond.don_erp.doi_trang_thai": [
-          "ddeVe",
-          "ddeHoiHuy"
+          "ddeVe"
         ],
         "vagabond.don_erp.ghi_da_tra": [
           "ddeGhiTra"
@@ -2340,6 +2384,18 @@
           "ddeXem",
           "ddeXem"
         ],
+        "vagabond.don_huy.tao_hoan": [
+          "dhGui",
+          "dhGui"
+        ],
+        "vagabond.don_huy.xem_hoan": [
+          "dhMo",
+          "dhMo"
+        ],
+        "vagabond.don_huy.xong_tra_khac": [
+          "dhGhiKhac",
+          "dhGhiKhac"
+        ],
         "vagabond.don_quay.danh_sach": [
           "scrDonGiaoQuay",
           "scrDonGiaoQuay"
@@ -2351,6 +2407,10 @@
         "vagabond.don_ve_erp.da_bao_bep": [
           "sddGanErp",
           "sddGanErp"
+        ],
+        "vagabond.ho_so_bo_sung.nen_tep": [
+          "huUpTep",
+          "huUpTep"
         ],
         "vagabond.hoan_tien.tao": [
           "htFGui",
@@ -2372,6 +2432,10 @@
           "hoanMoFormDu",
           "hoanMoFormDu"
         ],
+        "vagabond.hoi_truoc_giao.da_sap_xep": [
+          "vdXnXong",
+          "vdXnXong"
+        ],
         "vagabond.hop_thu_don.bo_dia_chi": [
           "htkFormDiaChi"
         ],
@@ -2380,6 +2444,18 @@
         ],
         "vagabond.hop_thu_don.so_dia_chi": [
           "htkSoDiaChi"
+        ],
+        "vagabond.huy_don.bang_chung_chat": [
+          "dhMo",
+          "dhMo"
+        ],
+        "vagabond.huy_don.huy": [
+          "hdyBam",
+          "hdyBam"
+        ],
+        "vagabond.huy_don.xem": [
+          "hdyMo",
+          "hdyMo"
         ],
         "vagabond.khung.cong_cu_ds.xuat_excel": [
           "dsXuatExcel",
@@ -2406,6 +2482,10 @@
         "vagabond.si_van_don.lap": [
           "sddCoVd",
           "sddCoVd"
+        ],
+        "vagabond.so_don.da_mo": [
+          "sddGhiMo",
+          "sddGhiMo"
         ],
         "vagabond.so_don.danh_sach": [
           "sddTaiNen",
@@ -2618,38 +2698,6 @@
         "vagabond.van_don.xac_nhan_cod": [
           "scrVdCod",
           "scrVdCod"
-        ],
-        "vagabond.don_huy.tao_hoan": [
-          "dhGui",
-          "dhGui"
-        ],
-        "vagabond.don_huy.xem_hoan": [
-          "dhMo",
-          "dhMo"
-        ],
-        "vagabond.don_huy.xong_tra_khac": [
-          "dhGhiKhac",
-          "dhGhiKhac"
-        ],
-        "vagabond.ho_so_bo_sung.nen_tep": [
-          "huUpTep",
-          "huUpTep"
-        ],
-        "vagabond.hoi_truoc_giao.da_sap_xep": [
-          "vdXnXong",
-          "vdXnXong"
-        ],
-        "vagabond.huy_don.bang_chung_chat": [
-          "dhMo",
-          "dhMo"
-        ],
-        "vagabond.huy_don.huy": [
-          "hdyBam",
-          "hdyBam"
-        ],
-        "vagabond.huy_don.xem": [
-          "hdyMo",
-          "hdyMo"
         ]
       },
       "chua_ro": [
@@ -2695,7 +2743,8 @@
           "scrVdView"
         ],
         "upload_file": [
-          "vdUpload"
+          "vdUpload",
+          "huUpTep"
         ],
         "vagabond.ban_hang.otp_hien_tai": [
           "posXinPhep",
@@ -2725,6 +2774,18 @@
         "vagabond.banh_si.xep_lich": [
           "bsiSheetLich"
         ],
+        "vagabond.co_banh.lay": [
+          "scrInCo",
+          "scrInCo"
+        ],
+        "vagabond.co_banh.nho_mau": [
+          "scrInCo",
+          "scrInCo"
+        ],
+        "vagabond.co_banh.tao_nhanh": [
+          "coTaoNhanh",
+          "coTaoNhanh"
+        ],
         "vagabond.dia_chi.chi_tiet_dia_chi": [
           "htkFormDiaChi",
           "htkFormDiaChi"
@@ -2734,8 +2795,7 @@
           "htkFormDiaChi"
         ],
         "vagabond.don_erp.doi_trang_thai": [
-          "ddeVe",
-          "ddeHoiHuy"
+          "ddeVe"
         ],
         "vagabond.don_erp.ghi_da_tra": [
           "ddeGhiTra"
@@ -2750,6 +2810,18 @@
           "ddeXem",
           "ddeXem"
         ],
+        "vagabond.don_huy.tao_hoan": [
+          "dhGui",
+          "dhGui"
+        ],
+        "vagabond.don_huy.xem_hoan": [
+          "dhMo",
+          "dhMo"
+        ],
+        "vagabond.don_huy.xong_tra_khac": [
+          "dhGhiKhac",
+          "dhGhiKhac"
+        ],
         "vagabond.don_quay.danh_sach": [
           "scrDonGiaoQuay",
           "scrDonGiaoQuay"
@@ -2761,6 +2833,10 @@
         "vagabond.don_ve_erp.da_bao_bep": [
           "sddGanErp",
           "sddGanErp"
+        ],
+        "vagabond.ho_so_bo_sung.nen_tep": [
+          "huUpTep",
+          "huUpTep"
         ],
         "vagabond.hoan_tien.tao": [
           "htFGui",
@@ -2782,6 +2858,10 @@
           "hoanMoFormDu",
           "hoanMoFormDu"
         ],
+        "vagabond.hoi_truoc_giao.da_sap_xep": [
+          "vdXnXong",
+          "vdXnXong"
+        ],
         "vagabond.hop_thu_don.bo_dia_chi": [
           "htkFormDiaChi"
         ],
@@ -2790,6 +2870,18 @@
         ],
         "vagabond.hop_thu_don.so_dia_chi": [
           "htkSoDiaChi"
+        ],
+        "vagabond.huy_don.bang_chung_chat": [
+          "dhMo",
+          "dhMo"
+        ],
+        "vagabond.huy_don.huy": [
+          "hdyBam",
+          "hdyBam"
+        ],
+        "vagabond.huy_don.xem": [
+          "hdyMo",
+          "hdyMo"
         ],
         "vagabond.khung.cong_cu_ds.xuat_excel": [
           "dsXuatExcel",
@@ -2816,6 +2908,10 @@
         "vagabond.si_van_don.lap": [
           "sddCoVd",
           "sddCoVd"
+        ],
+        "vagabond.so_don.da_mo": [
+          "sddGhiMo",
+          "sddGhiMo"
         ],
         "vagabond.so_don.danh_sach": [
           "sddTaiNen",
@@ -3028,38 +3124,6 @@
         "vagabond.van_don.xac_nhan_cod": [
           "scrVdCod",
           "scrVdCod"
-        ],
-        "vagabond.don_huy.tao_hoan": [
-          "dhGui",
-          "dhGui"
-        ],
-        "vagabond.don_huy.xem_hoan": [
-          "dhMo",
-          "dhMo"
-        ],
-        "vagabond.don_huy.xong_tra_khac": [
-          "dhGhiKhac",
-          "dhGhiKhac"
-        ],
-        "vagabond.ho_so_bo_sung.nen_tep": [
-          "huUpTep",
-          "huUpTep"
-        ],
-        "vagabond.hoi_truoc_giao.da_sap_xep": [
-          "vdXnXong",
-          "vdXnXong"
-        ],
-        "vagabond.huy_don.bang_chung_chat": [
-          "dhMo",
-          "dhMo"
-        ],
-        "vagabond.huy_don.huy": [
-          "hdyBam",
-          "hdyBam"
-        ],
-        "vagabond.huy_don.xem": [
-          "hdyMo",
-          "hdyMo"
         ]
       },
       "chua_ro": [
@@ -3586,7 +3650,8 @@
           "scrVdView"
         ],
         "upload_file": [
-          "vdUpload"
+          "vdUpload",
+          "huUpTep"
         ],
         "vagabond.ban_hang.otp_hien_tai": [
           "posXinPhep",
@@ -3616,6 +3681,18 @@
         "vagabond.banh_si.xep_lich": [
           "bsiSheetLich"
         ],
+        "vagabond.co_banh.lay": [
+          "scrInCo",
+          "scrInCo"
+        ],
+        "vagabond.co_banh.nho_mau": [
+          "scrInCo",
+          "scrInCo"
+        ],
+        "vagabond.co_banh.tao_nhanh": [
+          "coTaoNhanh",
+          "coTaoNhanh"
+        ],
         "vagabond.dia_chi.chi_tiet_dia_chi": [
           "htkFormDiaChi",
           "htkFormDiaChi"
@@ -3625,8 +3702,7 @@
           "htkFormDiaChi"
         ],
         "vagabond.don_erp.doi_trang_thai": [
-          "ddeVe",
-          "ddeHoiHuy"
+          "ddeVe"
         ],
         "vagabond.don_erp.ghi_da_tra": [
           "ddeGhiTra"
@@ -3641,6 +3717,18 @@
           "ddeXem",
           "ddeXem"
         ],
+        "vagabond.don_huy.tao_hoan": [
+          "dhGui",
+          "dhGui"
+        ],
+        "vagabond.don_huy.xem_hoan": [
+          "dhMo",
+          "dhMo"
+        ],
+        "vagabond.don_huy.xong_tra_khac": [
+          "dhGhiKhac",
+          "dhGhiKhac"
+        ],
         "vagabond.don_quay.danh_sach": [
           "scrDonGiaoQuay",
           "scrDonGiaoQuay"
@@ -3652,6 +3740,10 @@
         "vagabond.don_ve_erp.da_bao_bep": [
           "sddGanErp",
           "sddGanErp"
+        ],
+        "vagabond.ho_so_bo_sung.nen_tep": [
+          "huUpTep",
+          "huUpTep"
         ],
         "vagabond.hoan_tien.tao": [
           "htFGui",
@@ -3673,6 +3765,10 @@
           "hoanMoFormDu",
           "hoanMoFormDu"
         ],
+        "vagabond.hoi_truoc_giao.da_sap_xep": [
+          "vdXnXong",
+          "vdXnXong"
+        ],
         "vagabond.hop_thu_don.bo_dia_chi": [
           "htkFormDiaChi"
         ],
@@ -3681,6 +3777,18 @@
         ],
         "vagabond.hop_thu_don.so_dia_chi": [
           "htkSoDiaChi"
+        ],
+        "vagabond.huy_don.bang_chung_chat": [
+          "dhMo",
+          "dhMo"
+        ],
+        "vagabond.huy_don.huy": [
+          "hdyBam",
+          "hdyBam"
+        ],
+        "vagabond.huy_don.xem": [
+          "hdyMo",
+          "hdyMo"
         ],
         "vagabond.khung.cong_cu_ds.xuat_excel": [
           "dsXuatExcel",
@@ -3707,6 +3815,10 @@
         "vagabond.si_van_don.lap": [
           "sddCoVd",
           "sddCoVd"
+        ],
+        "vagabond.so_don.da_mo": [
+          "sddGhiMo",
+          "sddGhiMo"
         ],
         "vagabond.so_don.danh_sach": [
           "scrSoDonDatTruoc",
@@ -3919,38 +4031,6 @@
         "vagabond.van_don.xac_nhan_cod": [
           "scrVdCod",
           "scrVdCod"
-        ],
-        "vagabond.don_huy.tao_hoan": [
-          "dhGui",
-          "dhGui"
-        ],
-        "vagabond.don_huy.xem_hoan": [
-          "dhMo",
-          "dhMo"
-        ],
-        "vagabond.don_huy.xong_tra_khac": [
-          "dhGhiKhac",
-          "dhGhiKhac"
-        ],
-        "vagabond.ho_so_bo_sung.nen_tep": [
-          "huUpTep",
-          "huUpTep"
-        ],
-        "vagabond.hoi_truoc_giao.da_sap_xep": [
-          "vdXnXong",
-          "vdXnXong"
-        ],
-        "vagabond.huy_don.bang_chung_chat": [
-          "dhMo",
-          "dhMo"
-        ],
-        "vagabond.huy_don.huy": [
-          "hdyBam",
-          "hdyBam"
-        ],
-        "vagabond.huy_don.xem": [
-          "hdyMo",
-          "hdyMo"
         ]
       },
       "chua_ro": [
@@ -6100,6 +6180,25 @@
     "vagabond.hoi_truoc_giao.da_sap_xep": {
       "loai": "ghi",
       "ly_do": "Đã sắp xếp yêu cầu của khách: hàm chỉ nhận Bán hàng, không cấp từ quyền đọc ô."
+    },
+    "vagabond.co_banh.lay": {
+      "loai": "cua",
+      "ham_gac": "kiem_doc_o",
+      "ly_do": "Đọc lời chúc của đơn để in cờ, chỉ chạy trong màn Đơn hàng. Thu ô Đơn hàng thì chặn trước khi đọc; người chỉ xem không có nút và vẫn cần quyền Đơn hàng cũ."
+    },
+    "vagabond.co_banh.tao_nhanh": {
+      "loai": "dung_chung",
+      "ly_do": "Tách chữ người dùng tự gõ thành cờ, không đọc đơn hay khách nào; giữ phép kiểm quyền Đơn hàng cũ."
+    },
+    "vagabond.co_banh.nho_mau": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Nhớ màu cờ của bánh, là thao tác ghi; giữ kiểm quyền Đơn hàng cũ. Thêm ô không cấp quyền ghi."
+    },
+    "vagabond.so_don.da_mo": {
+      "loai": "ghi",
+      "ham_gac": "quyen_cu",
+      "ly_do": "Ghi ai mở đơn đầu tiên; màn chỉ xem không gọi, máy chủ giữ kiểm quyền Đơn hàng cũ."
     }
   },
   "cua_may_chu": [

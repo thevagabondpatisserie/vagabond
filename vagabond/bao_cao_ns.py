@@ -13,6 +13,8 @@ import json
 
 from vagabond import cham_cong as cc
 
+from vagabond.bo_loc_luu import chu_loc, khop_loc, tri_sach
+
 # ------------------------------------------------------------- thuần: tình trạng nhóm cài đặt
 
 NHOM_CD = ("chung", "ho_so", "thu_viec", "diem", "ca", "cham", "yc", "bp", "quyen", "viec", "dt", "hh")
@@ -297,7 +299,7 @@ def lam_bao_cao(thang=None, diem=None, chi_hs=None, chi_nv=None, chi_lich=None, 
 	d1 = cc.cuoi_thang(d0)
 	cd = cd or cc._cd()
 	ds_diem = [{"ma": d["ma"], "ten": d["ten"]} for d in cd["diem"] if d.get("hoat_dong")]
-	if diem and diem not in [d["ma"] for d in ds_diem]:
+	if diem and tri_sach(diem, [d["ma"] for d in ds_diem]) != diem:
 		frappe.throw("Không thấy điểm làm.")
 	nv = thu_viec.danh_sach_nv(cc._vai(), chi_hs=chi_hs, chi_nv=chi_nv)["dong"]
 	loc_e = {"relieving_date": ["between", [d0, d1]]}
@@ -307,19 +309,19 @@ def lam_bao_cao(thang=None, diem=None, chi_hs=None, chi_nv=None, chi_lich=None, 
 		fields=["name", "department", "relieving_date"], limit_page_length=0)]
 	lich = cc.dong_lich({"ngay": ["between", [d0, d1]], "trang_thai": ["in", [cc.DA_GUI, cc.CHO_DUYET]]}, chi_lich)
 	if diem:
-		lich = [r for r in lich if r.diem == diem]
+		lich = [r for r in lich if khop_loc(diem, r.diem)]
 	ca_tinh = [(r.bo_phan or "", t) for r, t in cc.tinh_nhieu(lich, cd, bg)]
 	loc_y = {"loai": "nghi", "trang_thai": yc.DA_DUYET, "tu_ngay": ["<=", d1], "den_ngay": [">=", d0]}
 	if chi_yc is not None:
 		loc_y["name"] = ["in", list(chi_yc) or [""]]
 	phep = [(y.bo_phan or "", yc.so_ngay_trong(y.tu_ngay, y.den_ngay, d0, d1)) for y in frappe.get_all(yc.DT, filters=loc_y,
-		fields=["bo_phan", "diem", "tu_ngay", "den_ngay"], limit_page_length=0) if not diem or y.diem == diem]
+		fields=["bo_phan", "diem", "tu_ngay", "den_ngay"], limit_page_length=0) if khop_loc(diem, y.diem)]
 	from vagabond.onboard import _ten_bp
 	ma_bp = {r.get("bo_phan") for r in nv} | {x["bo_phan"] for x in nghi_viec} | {m for m, _t in ca_tinh} | {m for m, _n in phep}
 	kq = tinh_bao_cao(nv, nghi_viec, ca_tinh, phep, d0, d1, hn, {m: _ten_bp(m) for m in ma_bp if m})
 	kq.update(thang="%04d-%02d" % (d0.year, d0.month), ten_thang="tháng %d/%d" % (d0.month, d0.year),
 		tinh_toi=bg.strftime("%H:%M ngày %d/%m/%Y"), ds_thang=ds_thang(hn), ds_diem=ds_diem, diem=diem or "",
-		ten_diem=next((d["ten"] for d in ds_diem if d["ma"] == diem), ""))
+		ten_diem=chu_loc(diem, {d["ma"]: d["ten"] for d in ds_diem}) if diem else "")
 	return kq
 
 

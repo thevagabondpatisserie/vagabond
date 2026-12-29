@@ -68,7 +68,7 @@ Kho tổng giao và ghi sổ xong bếp mới Hoàn tất được.
 **Các bước**
 1. 00:15 mỗi đêm máy tự gửi phiếu cho kế hoạch hôm nay. Muốn xin thêm: mở phiếu kế hoạch, chọn [[Pastry]] hoặc [[Baker]] nếu chỉ xin một bếp, bấm [[Xin chuyển nguyên liệu]], [[Gửi phiếu xin]].
 2. Hoàn tất mà kho bếp thiếu: bấm [[📦 Gửi phiếu xin kho tổng]] trên hộp báo.
-3. Zalo báo nhóm Kho. Kho giao bao nhiêu ghi bấy nhiêu ở Xuất điều chuyển, ghi sổ xong hàng vào kho bếp.
+3. Zalo báo nhóm Kho. Kho lập phiếu ở Xuất điều chuyển: món đã điền sẵn, sửa số rồi ghi sổ.
 4. Bếp bấm Hoàn tất lại lệnh.
 
 **Vì sao bị chặn**
@@ -81,7 +81,7 @@ Kho tổng giao và ghi sổ xong bếp mới Hoàn tất được.
 **Lưu ý**
 - Máy tính theo bánh CHƯA làm, trừ hàng kho bếp có và phần đã xin. Bấm hai lần không ra hai phiếu.
 - Phiếu chỉ có món Kho tổng còn hàng. Món hết thì 06:00 tự vào Gom yêu cầu mua, cần gấp thì báo Thu mua.
-- Phiếu máy hôm trước Kho chưa giao gì thì tự đóng, tính vào phiếu mới.
+- Phần Kho chưa giao của phiếu máy hôm trước tính lại vào phiếu mới.
 - Hộp, túi và món làm ở quầy không nằm trong phiếu này.
 - Bếp này thiếu mà bếp kia còn: xem mục "Chuyển nguyên liệu giữa hai bếp".
 
@@ -368,27 +368,27 @@ Từ khoá: máy tự ghi, tự hoàn tất lệnh, ghi sản xuất theo số b
 |---|---|---|
 | Bếp, kế toán giá thành, Giám đốc | Sản xuất (/san-xuat), Dữ liệu hao hụt (/du-lieu-hao-hut) | [[Hoàn tất]] |
 
-Khoảng 23:35 mỗi đêm hệ thống ghi sản xuất cho bánh đã bán chưa có phiếu làm, tính từ ngày ở ô "Máy tự ghi sản xuất từ ngày" (Vagabond Settings). Ô trống là tắt.
+23:35 mỗi đêm hệ thống ghi sản xuất cho bánh đã bán chưa có phiếu làm, từ ngày ở ô "Máy tự ghi sản xuất từ ngày" (Vagabond Settings). Ô trống là tắt.
 
 **Các bước**
-1. Sales ghi đúng ô Bếp làm và Huỷ ở Kiểm bánh như thường ngày.
-2. Đêm: hệ thống ghi lệnh theo số bán và phần dư ở Kiểm bánh, trừ nguyên liệu kho bếp, nhập bánh vào kho điểm bán, trừ kho cho hoá đơn.
-3. Bếp thấy tồn lệch: báo kế toán giá thành huỷ phiếu sai hoặc kiểm kê lại. Phiếu đã huỷ không được ghi lại.
-4. Kế toán giá thành: mở Dữ liệu hao hụt, xem "Máy chưa ghi đủ sản xuất đêm gần nhất".
+1. Sales ghi đúng ô Bếp làm và Huỷ ở Kiểm bánh.
+2. Đêm: hệ thống ghi lệnh theo số bán và phần dư ở Kiểm bánh, trừ nguyên liệu kho bếp, nhập bánh vào kho điểm bán, trừ kho cho hoá đơn. Kho bếp thiếu thì chuyển từ Kho tổng (nguyên chai, nguyên bao), Lab hoặc bếp kia sang.
+3. Bếp thấy tồn lệch: báo kế toán giá thành huỷ phiếu sai hoặc kiểm kê lại. Phiếu huỷ không ghi lại.
+4. Kế toán giá thành mở Dữ liệu hao hụt, xem "Máy chưa ghi đủ sản xuất đêm gần nhất".
 
 **Lý do máy chưa ghi**
 | Ghi chú | Cách xử lý |
 |---|---|
-| Chưa đủ nguyên liệu | Nhập hoặc chuyển nguyên liệu vào kho bếp, đêm sau ghi tiếp |
+| Chưa đủ nguyên liệu | Nhập hàng, hoặc khai Đơn vị mua là chai, bao cho món chưa khai |
 | Bánh còn tồn ở kho khác, thiếu phiếu chuyển kho | Lập phiếu điều chuyển sang kho điểm bán |
 | Đang có lệnh sản xuất mở | Bấm [[Hoàn tất]] lệnh đó, hoặc huỷ nếu tạo nhầm |
+| Chưa rõ làm trước hay sau lần đếm kho | [[Hoàn tất]] lệnh rồi đếm lại kho bếp |
 | Chưa có công thức đang dùng | Lập và ghi sổ công thức |
 
 **Lưu ý**
-- Bếp vẫn hoàn tất lệnh tay được; phần đã ghi không ghi lại.
-- Hoá đơn trước ngày bật không được làm bù.
-- Bánh huỷ trong ngày không được ghi sản xuất.
-- Số trừ là theo công thức; hao hụt thật chỉ thấy khi kiểm kê kho bếp.
+- Bếp vẫn hoàn tất lệnh tay được.
+- Hoá đơn trước ngày bật và bánh huỷ không được ghi.
+- Đếm kho bếp trước hoặc sau khi làm bánh đều được, số đếm giữ nguyên.
 
 ## Vì sao không hoàn tất được lệnh sản xuất
 Từ khoá: không hoàn tất được, lỗi hoàn tất, bị chặn, thiếu hàng, thiếu nguyên liệu, không đủ tồn, kho không đủ, thiếu lô, batch mandatory, lệnh treo, lỗi sản xuất
@@ -1350,22 +1350,23 @@ Trước đây: ô chọn chỉ ra món khi chữ gõ đứng liền nhau đúng
 - Máy tự nhớ hãng từ mọi lần đã mua (hoá đơn mua, đơn mua) và từ ô Thương hiệu của mã hàng. Hàng mới mua thì khoảng 30 phút sau tải lại app là gõ ra.
 - Gõ hãng mà không ra: hoá đơn của hàng đó chưa được chọn mã hàng, hoặc tên trên hoá đơn không ghi hãng. Báo Kế toán ghi thêm hãng vào ô Thương hiệu.
 
-## Hộp, túi trong công thức bánh trừ ở kho nhận bánh
-Từ khoá: bao bì, hộp bánh, túi bánh, Bûche, trừ hộp, xoá dòng bao bì, Kho Sales, hoàn tất lệnh
+## Hộp, đế, túi trong công thức bánh trừ ở kho đang có hàng
+Từ khoá: bao bì, đế bánh, hộp bánh, túi bánh, Bûche, trừ hộp, xoá dòng bao bì, Kho Sales, hoàn tất lệnh
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
 | Bếp Pastry, Baker | Lệnh sản xuất, phiếu hoàn tất lệnh | Hoàn tất |
 | Kho, Sales | Phiếu điều chuyển Kho tổng 307 sang kho Sales | Ghi sổ |
 
-Trước đây: công thức bánh có hộp, túi thì khi Bếp hoàn tất lệnh máy trừ hộp, túi ở kho nguyên liệu của bếp, trong khi hộp, túi nằm ở kho Sales. Bếp phải xoá tay hai dòng đó. Từ nay: bánh nhập thẳng kho Sales (hay kho điểm bán) thì máy tự trừ hộp, túi ở chính kho nhận bánh.
+Bánh nhập thẳng kho Sales (hay kho điểm bán) thì máy xét từng món hộp, đế, túi: kho bếp còn đủ thì trừ ở bếp, không đủ thì trừ ở kho nhận bánh.
 
 **Các bước**
-1. Kho chuyển hộp, túi từ Kho tổng 307 sang kho Sales trước ngày làm bánh.
-2. Bếp hoàn tất lệnh như thường, KHÔNG xoá dòng hộp, túi.
-3. Phiếu hoàn tất hiện dòng "Bao bì trừ ở kho nhận bánh" kèm tên kho.
+1. Kho chuyển hộp, đế, túi về kho bếp hoặc kho Sales trước ngày làm bánh.
+2. Bếp hoàn tất lệnh như thường, KHÔNG xoá dòng hộp, đế, túi.
+3. Máy đổi kho trừ của dòng nào thì phiếu báo tên kho dòng đó.
 
 **Lưu ý**
 - Bánh nhập kho thành phẩm của bếp thì hộp, túi vẫn trừ ở kho bếp như cũ.
-- Kho Sales thiếu hộp, túi thì phiếu hoàn tất báo thiếu: Kho chuyển thêm rồi bấm Hoàn tất lại.
+- Ai xoá dòng hộp, đế, túi rồi ghi sổ thì kế toán kho nhận tin "Phiếu sản xuất thiếu bao bì so với công thức".
+- Cả hai kho đều thiếu thì phiếu hoàn tất báo thiếu: Kho chuyển thêm rồi bấm Hoàn tất lại.
 - Lệnh tạo trước bản này cũng được máy đổi lúc hoàn tất.

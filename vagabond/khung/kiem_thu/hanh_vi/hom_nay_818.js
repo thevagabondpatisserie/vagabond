@@ -27,7 +27,7 @@ function moi(traLoi) {
     money: function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); },
     errMsg: function (e) { return (e && e.message) || 'Lỗi'; },
     hasRole: function () { return false; },
-    posChipNut: function (attr, chu, dang) { return '<button type="button" ' + attr + ' data-dang="' + (dang ? 1 : 0) + '">' + g.h(chu) + '</button>'; },
+    posChipNut: function (attr, chu, dang) { return '<button type="button" ' + attr + ' data-dang="' + (dang ? 1 : 0) + '">' + chu + '</button>'; },
     frame: function (t, html) { ra.t = t; ra.html = html; return { querySelector: function () { return null; }, parentNode: null }; },
     toast: function (m) { ra.toast.push(m); },
     go: function (f, thay) { ra.go.push({ f: f, thay: !!thay }); },
@@ -88,8 +88,8 @@ ca('mở màn: chỉ gọi hàm đọc, mặc định Cần xử lý 7 ngày, ba
     dung('chỉ một lời gọi đọc', g.ra.api.length === 1 && g.ra.api[0][0] === 'vagabond.co_hoi.hom_nay');
     dung('bộ lọc mặc định', g.ra.api[0][1].tt === 'Mở' && g.ra.api[0][1].khoang === '7_ngay');
     dung('ba nhãn hàng', html.indexOf('Trạng thái') >= 0 && html.indexOf('Nguồn') >= 0 && html.indexOf('Khoảng ngày') >= 0);
-    dung('chip trạng thái có đếm', html.indexOf('Cần xử lý 2') >= 0 && html.indexOf('Tự đóng 3') >= 0 && html.indexOf('Tất cả 6') >= 0);
-    dung('chip nguồn có đếm cả mục 0', html.indexOf('Form khách 0') >= 0);
+    dung('chip trạng thái có đếm', html.replace(/<\/?span>/g, '').indexOf('Cần xử lý 2') >= 0 && html.replace(/<\/?span>/g, '').indexOf('Tự đóng 3') >= 0 && html.replace(/<\/?span>/g, '').indexOf('Tất cả 6') >= 0);
+    dung('chip nguồn có đếm cả mục 0', html.replace(/<\/?span>/g, '').indexOf('Form khách 0') >= 0);
     dung('chip trạng thái trên từng dòng', dem(html, '>Cần xử lý</span>') === 2);
     dung('giá trị có số ghi Ước tính', html.indexOf('Ước tính 450.000đ') >= 0);
     dung('không số thì không ghi 0', html.indexOf('Chưa ước tính được') >= 0 && html.indexOf('Ước tính 0') < 0);

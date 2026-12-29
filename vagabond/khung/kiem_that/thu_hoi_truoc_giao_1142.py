@@ -21,7 +21,7 @@ from vagabond.khung.kiem_that.thu_shipper_don_minh_942 import _la_nguoi, _nguoi
 
 @ca("1142 thật: lịch hỏi đúng đơn ngày mai một lần, link không giá; khách bấm xin đổi thì Đơn hàng, Vận đơn cùng thấy; Sales bấm Đã sắp xếp; nhân viên giao hàng không bấm được")
 def _():
-	khoa = frappe.generate_hash(length=8).upper()
+	khoa = nen.ma_chu()
 	mai = str(add_days(nowdate(), 1))
 	luc = get_datetime(nowdate() + " 16:10:00")
 	ma = "KT1142X" + khoa
@@ -72,6 +72,7 @@ def _():
 		_dong_chat(v4, ht2, luc, gui)
 		_tu_choi(v5, v6, luc)
 		_don_qua(vd, luc)
+		_whatsapp(vd, luc)
 		tra = getattr(G.tra_loi, "__wrapped__", G.tra_loi)
 		trang = theo_doi_giao.du_lieu(theo)
 		dung("trang không có giá", "780" not in json.dumps(trang, ensure_ascii=False, default=str) and trang["xn"]["k"] == "")
@@ -128,6 +129,22 @@ def _don_qua(vd, luc):
 			v = vd(so, **dict(van_don._tu_pancake(o), tag_gio="14h - 16h"))
 			la("đơn quà, số người đặt %r" % dat, (G.gui(v, luc, True, "M1"), zl), kq)
 			la("dấu nhắc", frappe.utils.cint((van_don.dau_chong_nham(v)["xn"] or {}).get("thieu_dat")), 0 if dat else 1)
+
+
+def _whatsapp(vd, luc):
+	"""Zalo báo số không dùng Zalo thì gửi mẫu WhatsApp có nút mở trang theo dõi; lượt sau không gửi lại."""
+	from vagabond import whatsapp, zalo
+
+	wa, ts = [], [{"name": "ma_don", "type": "STRING", "maxLength": 60, "require": True}]
+	with patch.object(zalo, "doc_mau", lambda m: {"ok": 1, "tham_so": ts}), patch.object(zalo, "token", lambda c: "x"), \
+			patch.object(zalo, "gui_mau", lambda *a: {"error": -118}), patch.object(whatsapp, "cau_hinh", lambda c: {"phone_id": "1", "ngon_ngu": "vi"}), \
+			patch("vagabond.lib.key", lambda *a: "x"), \
+			patch.object(whatsapp, "gui_mau", lambda c, so, ten, tham, ngon, components=None: wa.append((so, ten, components)) or (True, "")):
+		v = vd("W")
+		la("gửi một lần", (G.gui(v, luc, True, "M1"), G.gui(v, luc, True, "M1"), [x[:2] for x in wa]), ("gui", "thoi", [("84900001142", "vgb_hoi_giao")]))
+	x = frappe.db.get_value("Van Don", v, ["xn_tt", "xn_kenh", "ma_theo_doi"], as_dict=True)
+	la("đã hỏi, ghi rõ đường gửi", (x.xn_tt, x.xn_kenh), ("Đã hỏi", "WhatsApp"))
+	la("nút mở đúng trang, tin không giá", (wa[0][2][1]["parameters"][0]["text"], "780" in json.dumps(wa[0][2])), (x.ma_theo_doi, False))
 
 
 def _tu_choi(v5, v6, luc):

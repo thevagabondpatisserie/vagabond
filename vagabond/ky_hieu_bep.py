@@ -160,17 +160,18 @@ def viet_hien(k):
 def loc_man(ds, nguon="", tim=""):
 	"""Lọc danh sách màn theo chip nguồn ("tat" là đã tắt) và ô tìm; đếm từng chip trên
 	danh sách đã lọc tìm. THUẦN."""
+	from vagabond.bo_loc_thuan import qua, tri, tri_sach
+
 	t = dx.chuan_hoa(tim)
 	theo_tim = [x for x in ds if not t or t in dx.chuan_hoa("%s %s %s %s" % (x["viet"], x["ten_day"], x["ten_ma"], x["ma"]))]
 	dem = {"tat_ca": sum(1 for x in theo_tim if not x["tat"]), "tat": sum(1 for x in theo_tim if x["tat"])}
 	for n in CAC_NGUON:
 		dem[n] = sum(1 for x in theo_tim if x["nguon"] == n and not x["tat"])
-	if nguon == "tat":
-		hien = [x for x in theo_tim if x["tat"]]
-	elif nguon in CAC_NGUON:
-		hien = [x for x in theo_tim if x["nguon"] == nguon and not x["tat"]]
-	else:
-		hien = [x for x in theo_tim if not x["tat"]]
+	nguon = tri_sach(nguon, ("tat",) + tuple(CAC_NGUON))
+	hien = [x for x in theo_tim if qua(nguon, lambda k: x["tat"] if k == "tat" else x["nguon"] == k and not x["tat"])]
+	# Dòng đã tắt chỉ hiện khi chọn đúng chip Đã tắt, loại trừ nguồn khác thì vẫn ẩn.
+	if tri(nguon)[0] or not nguon:
+		hien = [x for x in hien if not x["tat"]]
 	return {"ds": hien, "dem": dem}
 
 

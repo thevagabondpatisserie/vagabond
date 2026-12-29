@@ -32,7 +32,7 @@ def _bo(so, khoa, don=None, **vd):
 
 @ca("1141 thật: đơn web đã phân công thì người đặt nhận đúng một tin Zalo có mã theo dõi của Vận đơn; đi BE cũng có; đơn huỷ, tự lấy, chưa phân công, chờ Sales xác nhận thì không; quét lại không gửi thêm")
 def _():
-	khoa = frappe.generate_hash(length=8).upper()
+	khoa = nen.ma_chu()
 	goi = []
 
 	def gui_gia(cfg, so, mau, data, dau):
@@ -63,7 +63,7 @@ def _():
 
 @ca("1141 thật (Codex #1134): đơn web từ khung chat, tin chat chờ thì đợi, chat đã gửi thì bỏ, chat hỏng hay tắt thì đi Zalo; Zalo đã gửi thì việc nền của chat không gửi thêm")
 def _():
-	khoa = frappe.generate_hash(length=8).upper()
+	khoa = nen.ma_chu()
 	goi = []
 	gio = get_datetime("%s 08:30:00" % nowdate())
 

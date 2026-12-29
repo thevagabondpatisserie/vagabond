@@ -46,6 +46,8 @@ from frappe.utils import cint, flt, now_datetime, nowdate
 
 from vagabond import ca_quay, giam_doc_sua_huy
 
+from vagabond.bo_loc_luu import chu_loc, dieu_kien
+
 NQ = "Vagabond Nop Quy"
 
 TT_NHAP = "Nháp"
@@ -925,13 +927,13 @@ def _loc_danh_sach(trang_thai=None, tu_ngay=None, den_ngay=None, tim="",
 		diem=None, chi_toi=0):
 	loc = {}
 	if trang_thai:
-		loc["trang_thai"] = trang_thai
+		loc["trang_thai"] = dieu_kien(trang_thai)
 	if tu_ngay and den_ngay:
 		loc["ngay"] = ["between", [tu_ngay, den_ngay]]
 	elif tu_ngay:
 		loc["ngay"] = [">=", tu_ngay]
 	if diem:
-		loc["diem_ban"] = str(diem).strip().upper()
+		loc["diem_ban"] = dieu_kien(str(diem).strip().upper())
 	# Nhân viên điểm bán chỉ cần thấy phiếu mình lập. Đây là bộ lọc cho gọn
 	# màn, KHÔNG phải hàng rào bảo mật: hàng rào nằm ở `_kiem_quyen`.
 	if cint(chi_toi):
@@ -1087,7 +1089,7 @@ def _doc_xuat_excel(trang_thai="", tu_ngay=None, den_ngay=None, tim="", so_dong=
 	bang = [
 		["PHIẾU NỘP QUỸ TIỀN MẶT"],
 		["Xuất lúc", str(now_datetime())[:19],
-			"Bộ lọc", NHAN_TRANG_THAI.get(trang_thai, "Tất cả") if trang_thai else "Tất cả",
+			"Bộ lọc", chu_loc(trang_thai, NHAN_TRANG_THAI) or "Tất cả",
 			"Từ ngày", tu_ngay or "(không)", "Đến ngày", den_ngay or "(không)"],
 		["Số phiếu", len(rows),
 			"Tổng thực nhận", sum(flt(r.get("tong_thuc_nhan")) for r in rows),
@@ -1390,11 +1392,14 @@ def _loc_doc_quy(loc, pham_vi):
 		return loc
 	loc = dict(loc)
 	diem = loc.get("diem_ban")
-	if diem and diem not in pham_vi["diem_ban"][1]:
+	# Bộ lọc điểm là một mã, hoặc ["in"/"not in", [mã]] khi chọn nhiều hay loại trừ (bo_loc_thuan.dieu_kien).
+	tru, chon = (diem[0] == "not in", list(diem[1])) if isinstance(diem, (list, tuple)) else (False, [diem] if diem else [])
+	duoc = pham_vi["diem_ban"][1]
+	if not tru and any(d not in duoc for d in chon):
 		frappe.throw("Điểm bán không thuộc biên nhận đang xem.", frappe.PermissionError)
-	for key, value in pham_vi.items():
-		if key != "diem_ban" or not diem:
-			loc[key] = value
+	loc.update(pham_vi)
+	if chon:
+		loc["diem_ban"] = ["in", [d for d in duoc if (d in chon) != tru] or [""]]
 	return loc
 
 

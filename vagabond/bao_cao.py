@@ -37,6 +37,8 @@ import frappe
 from vagabond import bo_ho_so, diem_ban, pt_ck
 from frappe.utils import add_days, add_months, flt, getdate, nowdate
 
+from vagabond.bo_loc_luu import dieu_kien, qua
+
 # Ai duoc xem. Anh Viet chot 12/08/2026: ban giam doc, Loan Anh (quan ly
 # sales), De (quan ly cua hang), Dung (ke toan), Vu (marketing - xem so de
 # len chuong trinh khuyen mai). Nguoi moi thi cap vai tro "Vagabond Bao cao"
@@ -191,9 +193,9 @@ def _hoa_don(tu, den, diem=None, nguon=None, pt=None):
 		"posting_date": ["between", [str(tu), str(den)]],
 	}
 	if nguon:
-		loc["custom_nguon"] = nguon
+		loc["custom_nguon"] = dieu_kien(nguon)
 	if pt:
-		loc["vgb_pt_thanh_toan"] = pt
+		loc["vgb_pt_thanh_toan"] = dieu_kien(pt)
 	ds = frappe.get_all(
 		"Sales Invoice",
 		filters=loc,
@@ -213,8 +215,9 @@ def _hoa_don(tu, den, diem=None, nguon=None, pt=None):
 	# vay: no van nam trong he thong de doi chieu, nhung khong phai tien.
 	ds = [r for r in ds if not r.get("vgb_tam_tinh") and not r.get("vgb_huy")]
 	if diem:
-		can = [d.strip().upper() for d in str(diem).split(",") if d.strip()]
-		ds = [r for r in ds if _diem(r) in can]
+		# Nhiều điểm ngăn bằng dấu phẩy (bản cũ) hoặc 'A|B', '!A|B' của chip Chọn nhiều.
+		can = "|".join(x.strip().upper() for x in str(diem).replace(",", "|").split("|"))
+		ds = [r for r in ds if qua(can, lambda k: _diem(r) == k)]
 	for r in ds:
 		r["_nhap"] = 1 if int(r.get("docstatus") or 0) == 0 else 0
 		r["ghi_so"] = NHAN_NHAP if r["_nhap"] else NHAN_GHI
@@ -1112,6 +1115,8 @@ def chay(ma, ky="ngay", moc=None, tu=None, den=None, diem=None, nguon=None, pt=N
 	# còn BC17 xếp theo NGÀY LẬP hoá đơn. Hai tập khác nhau khi đơn được kéo
 	# ngày, nên BC17 không đọc và không trả đầu trang chung (Codex #369 vòng 4).
 	tat_ca = [] if khong_loc else _hoa_don(t, d, diem=diem, nguon=nguon, pt=pt)
+	# Chip nguồn, phương thức lấy từ bộ CHƯA lọc: lấy từ bộ đã lọc thì bấm một chip là cả hàng chip biến mất.
+	ca_ky = _hoa_don(t, d, diem=diem) if (nguon or pt) else tat_ca
 	so_nhap, tien_nhap = _do_nhap(tat_ca)
 	hd = _loc_nhap(tat_ca, n)
 	kq = b["ham"](hd, tu=t, den=d)
@@ -1232,8 +1237,8 @@ def chay(ma, ky="ngay", moc=None, tu=None, den=None, diem=None, nguon=None, pt=N
 		"bo_tep": kq.get("bo_tep") or [],
 		# Chip loc doc tu TAT CA don trong ky, ke ca don chua ghi so: tat
 		# cong tac di ma chip cung bien mat thi nguoi dung tuong app hong.
-		"nguon_loc": [] if khong_loc else sorted({(r.custom_nguon or "").strip() for r in tat_ca if (r.custom_nguon or "").strip()}),
-		"pt_loc": [] if khong_loc else sorted({(r.vgb_pt_thanh_toan or "").strip() for r in tat_ca if (r.vgb_pt_thanh_toan or "").strip()}),
+		"nguon_loc": [] if khong_loc else sorted({(r.custom_nguon or "").strip() for r in ca_ky if (r.custom_nguon or "").strip()}),
+		"pt_loc": [] if khong_loc else sorted({(r.vgb_pt_thanh_toan or "").strip() for r in ca_ky if (r.vgb_pt_thanh_toan or "").strip()}),
 		# Diem ban gui kem de man hinh dung hang chip theo DANH SACH THAT,
 		# khong cai cung ba diem trong ma nguon app.
 		"diem_ban": _diem_ban(),

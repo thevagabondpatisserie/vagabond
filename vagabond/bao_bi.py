@@ -307,7 +307,7 @@ def gom_lich_giao(dong):
 def chen_vao_mau_in(html):
 	"""Mẫu in đơn mua thêm lời dặn dưới tên hàng. Đã có thì giữ nguyên; không thấy đúng một chỗ
 	thì None, không đoán. THUẦN. Chạy sau ten_hang_ncc.chen_vao_mau_in."""
-	from vagabond.ten_hang_ncc import O_HANG, O_IN
+	from vagabond.ten_hang_ncc import DUOI_MOI, O_HANG, O_IN
 	html = str(html or "")
 	if O_DAN in html:
 		return html
@@ -315,7 +315,7 @@ def chen_vao_mau_in(html):
 		"{%% if row.%s %%}<br><i>Ghi ngoài thùng: giao {{ row.%s.replace(' - ' ~ (frappe.db.get_value('Company', "
 		"doc.company, 'abbr') or ''), '') | e }}</i>{%% endif %%}</td>") % (
 		O_DAN, O_DAN, O_GIAO, O_GIAO)
-	for neo in ("{{ row.%s | e }}</b>{%% endif %%}</td>" % O_HANG, O_IN):
+	for neo in (DUOI_MOI, "{{ row.%s | e }}</b>{%% endif %%}</td>" % O_HANG, O_IN):
 		if html.count(neo) == 1:
 			return html.replace(neo, neo[:-len("</td>")] + them)
 	return None

@@ -115,6 +115,8 @@ if __name__ == "__main__":
 	thu_no808 = subprocess.run([sys.executable, "-m", "vagabond.khung.bench_thu.thu_no_dong_thoi_808"], check=False)
 	# v1073 (Codex #1052): hai yêu cầu chụp hình tranh một cái bánh, hai kết nối thật.
 	chup1073 = subprocess.run([sys.executable, "-m", "vagabond.khung.bench_thu.chup_hinh_dong_thoi_1073"], check=False)
+	# v1172 (Codex #1174): hai người cùng giao bù, cùng trả nhà cung cấp trên một phiếu, hai kết nối thật.
+	kho1172 = subprocess.run([sys.executable, "-m", "vagabond.khung.bench_thu.giao_bu_dong_thoi_1172"], check=False)
 	# Render và HTTP upload chạy sau bộ hoàn nguyên, trên site dùng một lần.
 	qr474 = subprocess.run([sys.executable, "-m", "vagabond.khung.bench_thu.qr_474"], check=False)
 	in_app = subprocess.run([sys.executable, "-m", "vagabond.khung.bench_thu.in_app_263"], check=False)
@@ -125,5 +127,5 @@ if __name__ == "__main__":
 	cong_thuc = subprocess.run([sys.executable, "-m", "vagabond.khung.bench_thu.cong_thuc_334"], check=False)
 	# UI Nghệ sĩ công nghệ PR 1: công tắc giao diện trên trang /bep thật, theo từng tài khoản, không qua bộ nhớ đệm.
 	ui_b = subprocess.run([sys.executable, "-m", "vagabond.khung.bench_thu.giao_dien_ui_b"], check=False)
-	if ui_b.returncode or chup1073.returncode or thu_no808.returncode or thu476.returncode or ton476.returncode or bo476.returncode or qr474.returncode or cong_thuc.returncode or tra_truoc.returncode or not dat or kho.returncode or app.returncode or in_app.returncode or phan_bo.returncode or can_tru.returncode or don_dep.returncode:
+	if ui_b.returncode or kho1172.returncode or chup1073.returncode or thu_no808.returncode or thu476.returncode or ton476.returncode or bo476.returncode or qr474.returncode or cong_thuc.returncode or tra_truoc.returncode or not dat or kho.returncode or app.returncode or in_app.returncode or phan_bo.returncode or can_tru.returncode or don_dep.returncode:
 		raise RuntimeError("Có cửa tích hợp đỏ. Đọc JSON từng lượt, M-Invoice và kho; không phát hành.")

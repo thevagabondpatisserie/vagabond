@@ -16,13 +16,13 @@ function lay(dau, MA) {
 }
 const CHAI = { dvt: 'Chai', he_so: 900 }, UOMS = [{ uom: 'ML', cf: 1 }, { uom: 'Chai', cf: 900 }];
 function moi(gy, loai) {
-  const g = { console, JSON, Math, Number, String, Object, Array, isNaN, S: { draft: { type: loai || 'Purchase', time: '08:00', items: [] } }, GM: { sua: {}, hang: {}, dan: {}, dvm: {} }, goi: [], hoi: '',
+  const g = { ddNho: () => ({}), console, JSON, Math, Number, String, Object, Array, isNaN, S: { draft: { type: loai || 'Purchase', time: '08:00', items: [] } }, GM: { sua: {}, hang: {}, dan: {}, dvm: {} }, goi: [], hoi: '',
     num: String, h: String, hm: String, kl: (s, d) => s + ' ' + d, hcLocDvt: u => u, xinMaChung: async r => r, tonKhoTong: async () => ({}),
     confirmSheet: async (t, m) => { g.hoi = m; return false; },
     api: async (m, a) => { g.goi.push([m, a.ma_hang]); if (gy instanceof Error) throw gy; return { mon: gy }; },
     getList: async dt => dt === 'Item' ? [{ name: 'DAU', item_name: 'Dầu mẫu', stock_uom: 'ML' }] : [{ parent: 'DAU', uom: 'Chai', conversion_factor: 900 }] };
   vm.createContext(g);
-  vm.runInContext(['async function buildItems', 'async function dvmLay', 'function dvmNghi', 'function dvmKhoi', 'function dvmVe', 'async function dvmTai', 'async function dvmHoi'].map(t => lay(t, TAO)).join('\n') + '\n' + ['function gmDonViNho', 'function gmDoiDvm', 'function gmDauDvm', 'function gmSoMua', 'function gmTimHang', 'function gmPhan', 'function gmDongChot', 'function gmCacKho'].map(t => lay(t, GOM)).join('\n'), g);
+  vm.runInContext(['async function buildItems', 'async function dvmLay', 'function dvmNghi', 'function dvmLon', 'function dvmKhoi', 'function dvmVe', 'async function dvmTai', 'async function dvmHoi'].map(t => lay(t, TAO)).join('\n') + '\n' + ['function gmDonViNho', 'function gmDoiDvm', 'function gmDauDvm', 'function gmSoMua', 'function gmTimHang', 'function gmPhan', 'function gmDongChot', 'function gmCacKho'].map(t => lay(t, GOM)).join('\n'), g);
   return g;
 }
 (async () => {
@@ -41,7 +41,7 @@ function moi(gy, loai) {
   g = moi(new Error('mất mạng'));
   assert.equal((await g.buildItems([{ item_code: 'DAU' }]))[0].uom, 'ML', 'gợi ý hỏng vẫn lên được phiếu');
   g = moi({ DAU: CHAI }, 'Material Transfer');
-  assert.equal((await g.buildItems([{ item_code: 'DAU' }]))[0].uom, 'ML'); assert.equal(g.goi.length, 0, 'phiếu chuyển kho không dùng đơn vị mua');
+  assert.equal((await g.buildItems([{ item_code: 'DAU' }]))[0].uom, 'ML'); /* v1172: có gợi ý để nhắc khi xin 3 ML, nhưng không lấy đơn vị mua làm sẵn. */
 
   /* Bản nháp cũ chưa có ô mua: đọc bù rồi nhắc. */
   g = moi({ DAU: CHAI });

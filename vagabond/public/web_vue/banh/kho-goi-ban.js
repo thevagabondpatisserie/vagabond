@@ -647,7 +647,7 @@ export function taoGoiBan(moiTruong, S) {
       anh: m.anh || '', thanhPhan: m.loai === 'combo' ? (m.thanh_phan || []) : null});
     if (!G.nonce) G.nonce = T.taoNonce(ngauNhien);
     G.loi = '';
-    toast(t('goi_ban_da_them', 'Đã thêm {ten}', {ten: tenHien}));
+    toast(t('goi_ban_da_them', 'Đã thêm {ten}', {ten: tenHien}), true);
   }
   function doiSl(i, d) {
     const x = G.gio[i]; if (!x) return;

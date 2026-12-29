@@ -385,15 +385,20 @@ def _chuyen_co_ma(ma_lan, ma, tu_kho, den_kho, cty):
 
 
 def _nhan_qua_cua(ma_lan, mr, tu_kho, den_kho, ma, so, cty):
+	from unittest.mock import patch
+
 	from vagabond import lan_nhan
 
-	return lan_nhan.nhan_theo_phieu(
-		ma_lan_nhan=ma_lan, phieu=mr.name, kho_xuat=tu_kho, kho_nhan=den_kho, cong_ty=cty,
-		dong=[{
-			"item_code": ma, "qty": so, "uom": _uom(), "conversion_factor": 1,
-			"material_request": mr.name, "material_request_item": mr.items[0].name,
-		}],
-	)
+	# v1172 cửa này thôi nhận yêu cầu điều chuyển (thu_kho_nen_1172 kiểm phần chặn). Các ca ở đây kiểm
+	# mã lần nhận, lô và hạn dùng của chính cửa, nên bỏ qua phần chặn đó.
+	with patch.object(lan_nhan, "_chan_dieu_chuyen", lambda *a: None):
+		return lan_nhan.nhan_theo_phieu(
+			ma_lan_nhan=ma_lan, phieu=mr.name, kho_xuat=tu_kho, kho_nhan=den_kho, cong_ty=cty,
+			dong=[{
+				"item_code": ma, "qty": so, "uom": _uom(), "conversion_factor": 1,
+				"material_request": mr.name, "material_request_item": mr.items[0].name,
+			}],
+		)
 
 
 @ca("lan nhan: MR 100, nhan 30 voi ma K1, gui LAI K1 tra ve dung phieu cu, MR van 30; ma K2 nhan 20 thi MR 50")

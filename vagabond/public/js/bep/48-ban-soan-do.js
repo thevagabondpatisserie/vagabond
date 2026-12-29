@@ -527,10 +527,39 @@ function sdMoLai(k) {
 }
 
 /* ---- boc khung app, MOT lan ---- */
+/* Mã lần gửi (chong_gui_hai.py): giữ nguyên khi chưa biết máy chủ đã ghi chưa (rớt mạng, máy chủ
+   quá tải), kể cả sau khi tải lại trang; bỏ khi máy chủ đã trả lời rõ, dù được hay bị từ chối. */
+var SD_GUI = {
+  'vagabond.xuat_kho.luu_xuat_huy': '', 'vagabond.xuat_kho.luu_dieu_chuyen': '', 'vagabond.xuat_noi_bo.luu': '',
+  'vagabond.xuat_ban.luu': '', 'vagabond.tra_ncc.luu': 'phieu', 'vagabond.nhan_hang.tao_phieu': 'don', 'vagabond.tiec.xuat_nvl': 'hop_dong'
+};
+var SD_GUI_NHO = {};
+function sdMaGui(m, a) {
+  if (!Object.prototype.hasOwnProperty.call(SD_GUI, m)) return null;
+  var k = 'vgbMaGui:' + sdNguoi() + ':' + m + ':' + (SD_GUI[m] && a ? a[SD_GUI[m]] || '' : ''), ls = sdKho(), r = SD_GUI_NHO[k];
+  if (!r && ls) { try { r = JSON.parse(ls.getItem(k) || 'null'); } catch (e) { r = null; } }
+  if (!r || !(r.luc > Date.now() - 864e5)) {
+    var b = '';
+    try { var u = new Uint8Array(12); crypto.getRandomValues(u); for (var i = 0; i < 12; i++) b += (u[i] + 256).toString(16).slice(1); }
+    catch (e2) { b = Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2); }
+    r = { ma: 'g' + Date.now().toString(36) + '-' + b, luc: Date.now() };
+  }
+  SD_GUI_NHO[k] = r;
+  try { if (ls) ls.setItem(k, JSON.stringify(r)); } catch (e3) { }
+  return { k: k, ma: r.ma };
+}
+function sdBoMaGui(g) { delete SD_GUI_NHO[g.k]; sdXoa(g.k); }
+
 var sdApiGoc = api;
 api = async function (method, args) {
-  var dk = SD.dk, loai = SD.loai;
-  var kq = await sdApiGoc(method, args);
+  var dk = SD.dk, loai = SD.loai, gui = sdMaGui(method, args), kq;
+  if (!gui) kq = await sdApiGoc(method, args);
+  else {
+    var kem = {}; sdGan(kem, args); kem.ma_gui = gui.ma;
+    try { kq = await sdApiGoc(method, kem); }
+    catch (e) { if (e && e.status >= 400 && e.status < 500) sdBoMaGui(gui); throw e; }
+    sdBoMaGui(gui);
+  }
   try { if (dk && sdLaLuu(loai, method, args) && sdDaTaoPhieu(kq) && !(SD_MAN[loai].chuaLuu && SD_MAN[loai].chuaLuu(kq))) sdDaLuu(dk); } catch (e) { }
   return kq;
 };

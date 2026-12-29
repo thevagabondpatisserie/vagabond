@@ -334,7 +334,7 @@ def _dien():
 def _mau_in():
 	cu = "<td>{{ row.item_code }}</td><td>{{ row.item_name }}</td>"
 	moi = th.chen_vao_mau_in(cu)
-	dung("có ô tên hàng, có thoát ký tự", "row.vgb_hang_mua | e" in moi and "{% if row.vgb_hang_mua %}" in moi and "%%" not in moi)
+	dung("có dòng dưới tên món, có thoát ký tự (v1183)", "in vgb_dac_diem_in(row) %}" in moi and moi.count("{{ gt | e }}") == 2 and "%%" not in moi)
 	la("chạy lại không đổi", th.chen_vao_mau_in(moi), moi)
 	la("mẫu lạ", (th.chen_vao_mau_in("<td>x</td>"), th.chen_vao_mau_in(cu + cu)), (None, None))
 	with um.patch.object(th.frappe.db, "get_value", um.Mock(side_effect=RuntimeError("x"))), \

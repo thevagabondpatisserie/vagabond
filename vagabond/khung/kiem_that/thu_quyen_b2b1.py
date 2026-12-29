@@ -759,7 +759,7 @@ def nop_quy_doc():
     from vagabond import nop_quy as n, diem_ban
     with _nguoi_thu() as w:
         frappe.set_user('Administrator')
-        tag='B2B-NQ-'+frappe.generate_hash(length=12)
+        tag=('B2B-NQ-'+frappe.generate_hash(length=12)).upper()
         def fixture(suffix,**fields):
             d=frappe.get_doc(dict(doctype=n.NQ,name=tag+suffix,**fields));d.db_insert()
             nen._DA_TAO.append((n.NQ,d.name));return d.name
@@ -772,6 +772,8 @@ def nop_quy_doc():
         for suffix,cell,expected in [('_bntm','BNTM',{a}),('','NQ',{a,b})]:
             with _policy(w,[cell]),patch.object(diem_ban,'ds',return_value=[{'ma':tag+'-A','ten':'Điểm thử A','ten_ngan':'A'},{'ma':tag+'-B','ten':'Điểm thử B','ten_ngan':'B'}]),patch('frappe.utils.pdf.get_pdf',side_effect=lambda html,**kw:html.encode()),patch('vagabond.mau_chuan.khung_trang',side_effect=lambda html,*args,**kw:html):
                 nen.la('đúng tập phiếu',{r['name'] for r in getattr(n,'danh_sach'+suffix)(chi_toi=0)['ds']},expected)
+                for diem,con in [('%s-A|%s-B'%(tag,tag),expected),('!%s-A'%tag,expected-{a}),('!%s-X'%tag,expected)]:
+                    nen.la('chọn nhiều, loại trừ điểm',{r['name'] for r in getattr(n,'danh_sach'+suffix)(diem=diem)['ds']},con)
                 nen.la('chi tiết',getattr(n,'chi_tiet'+suffix)(a)['ma'],a)
                 nen.dung('PDF đọc được',bool(getattr(n,'xuat_pdf'+suffix)(a)['b64']))
                 nen.la('Excel cùng tập',getattr(n,'xuat_excel'+suffix)(chi_toi=0)['so_dong'],len(expected))

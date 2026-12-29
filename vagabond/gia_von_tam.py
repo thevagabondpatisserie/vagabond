@@ -33,6 +33,8 @@ from frappe.utils import flt, getdate, nowdate, now_datetime
 from vagabond import gia_mua, tim_kiem
 from vagabond.vai_cua_hang import VAI_QLCT
 
+from vagabond.bo_loc_luu import khop_loc, tri_sach
+
 BANG_GIA = "Giá vốn tạm tính"
 BANG_GIA_NHAP = gia_mua.BANG_GIA_MAC_DINH   # bảng mua mặc định của Cài đặt mua hàng (#825)
 BANG_GIA_BAN_MAC_DINH = "Standard Selling"
@@ -617,10 +619,8 @@ TT_THU = ("vuot_gia_ban", "vong", "thieu_gia", "duoi_muc_tieu", "chua_dat_muc_ti
 
 def chuan_loc_thu(trang_thai, nhom, khoang, nhom_hop_le=NHOM_BAN):
 	"""Bộ lọc chip của danh sách phiếu thử. THUẦN. Giá trị lạ về rỗng (tất cả)."""
-	tt = str(trang_thai or "").strip()
-	nh = str(nhom or "").strip()
 	kh = str(khoang or "").strip()
-	return (tt if tt in TT_THU else "", nh if (nh in nhom_hop_le or nh == CHUA_NHOM) else "",
+	return (tri_sach(trang_thai, TT_THU), tri_sach(nhom, list(nhom_hop_le) + [CHUA_NHOM]),
 		kh if kh in KHOANG_THU else "")
 
 
@@ -638,10 +638,10 @@ def loc_trang_thu(ds, trang_thai="", nhom="", bat_dau=0, trang=TRANG_THU):
 	Số trên chip trạng thái đếm trong nhóm đang chọn, số trên chip nhóm đếm
 	trong trạng thái đang chọn: bấm chip nào cũng ra đúng số thẻ đã hiện."""
 	def khop_nhom(p):
-		return not nhom or (p.get("nhom") or CHUA_NHOM) == nhom
+		return khop_loc(nhom, p.get("nhom") or CHUA_NHOM)
 
 	def khop_tt(p):
-		return not trang_thai or p.get("trang_thai") == trang_thai
+		return khop_loc(trang_thai, p.get("trang_thai"))
 	dem_tt, dem_nhom = {}, {}
 	for p in ds:
 		if khop_nhom(p):

@@ -30,7 +30,8 @@ vm.createContext(g); require('./loc_gon_that.js')(g);
 var NEN = fs.readFileSync(path.join(GOC, 'vagabond', 'public', 'js', 'bep', '00-nen.js'), 'utf8');
 ['slDoc', 'slCham', 'slChuoi'].forEach(function (t) { vm.runInContext(layHam(NEN, t), g); });
 vm.runInContext(layHam(fs.readFileSync(path.join(GOC, 'vagabond', 'public', 'js', 'bep', '06-nhap-kho-kiem-ke.js'), 'utf8'), 'hdmDong'), g);
-['gmDuTon', 'gmSoMua', 'gmTimHang', 'gmPhan', 'gmTienMon', 'gmGiaPhan', 'gmDvGia', 'gmChuGia', 'gmNutGia', 'gmNhacHang', 'gmMoTaHang', 'gmKhoiHang', 'gmTien', 'gmCachNgay', 'gmGap', 'gmChipMon', 'gmCacKho', 'gmChipKho', 'gmHopLoc', 'gmThue', 'gmCauTien', 'gmStChip', 'gmDaiChip', 'gmDan', 'gmHanDat', 'gmNutDu', 'gmVuong', 'gmKhoiDan', 'gmCacBo', 'gmKhoiBo', 'gmDonViNho', 'gmDauTrung', 'gmConTrung', 'gmPhieuTrung', 'gmSoMoi', 'gmKhoiTrung', 'gmMon', 'gmNhom', 'gmTienDo', 'gmChipLoc'].forEach(function (t) {
+vm.runInContext(layHam(fs.readFileSync(path.join(GOC, 'vagabond', 'public', 'js', 'bep', '06-nhap-kho-kiem-ke.js'), 'utf8'), 'ddhDoc'), g);
+['gmDuTon', 'gmSoMua', 'gmTimHang', 'gmPhan', 'gmTienMon', 'gmGiaPhan', 'gmDvGia', 'gmChuGia', 'gmNutGia', 'gmNhacHang', 'gmMoTaHang', 'gmDacDiem', 'gmQuyCach', 'gmTenHang', 'gmKhoiHang', 'gmTien', 'gmCachNgay', 'gmGap', 'gmChipMon', 'gmCacKho', 'gmChipKho', 'gmHopLoc', 'gmThue', 'gmCauTien', 'gmStChip', 'gmDaiChip', 'gmDan', 'gmHanDat', 'gmNutDu', 'gmVuong', 'gmKhoiDan', 'gmCacBo', 'gmKhoiBo', 'gmDonViNho', 'gmDauTrung', 'gmConTrung', 'gmPhieuTrung', 'gmSoMoi', 'gmKhoiTrung', 'gmMon', 'gmNhom', 'gmTienDo', 'gmChipLoc'].forEach(function (t) {
   var ma = layHam(SRC, t); if (ma) vm.runInContext(ma, g);
 });
 
@@ -89,7 +90,7 @@ ca('4. chip loc: dem dung, an chip rong; loc can gap, kho con hang, chua co NCC'
   g.GM.loc = '';
   var nhom = [{ ncc: 'N1', mon: [mon({ ma: 'A', ngay_can: '2026-11-12' }), mon({ ma: 'B', ton: 5 })] }, { ncc: '', mon: [mon({ ma: 'C' })] }];
   var html = g.gmChipLoc(nhom);
-  assert.ok(html.indexOf('Tất cả 3') >= 0 && html.indexOf('Cần gấp 1') >= 0 && html.indexOf('Kho tổng còn hàng 1') >= 0 && html.indexOf('Chưa có nhà cung cấp 1') >= 0, html);
+  assert.ok(html.replace(/<\/?span>/g, '').indexOf('Tất cả 3') >= 0 && html.replace(/<\/?span>/g, '').indexOf('Cần gấp 1') >= 0 && html.replace(/<\/?span>/g, '').indexOf('Kho tổng còn hàng 1') >= 0 && html.replace(/<\/?span>/g, '').indexOf('Chưa có nhà cung cấp 1') >= 0, html);
   assert.ok(html.indexOf('Đã sửa số') < 0, 'chip rong thi an');
   assert.ok(g.gmHopLoc(nhom[0].mon[0], nhom[0], 'gap', '2026-11-12') && !g.gmHopLoc(nhom[0].mon[1], nhom[0], 'gap', '2026-11-12'));
   assert.ok(g.gmGap(mon({ ngay_can: '2026-11-13' }), '2026-11-12'), 'can ngay mai la gap');

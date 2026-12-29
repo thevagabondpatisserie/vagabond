@@ -288,9 +288,11 @@
     const tep = tao('input'); tep.type = 'file'; tep.accept = 'image/png,image/jpeg,image/webp';
     tep.onchange = async () => {
       if (!tep.files[0]) return;
-      const f = tep.files[0]; if (f.size > 10 * 1024 * 1024) { bao('Chọn ảnh dưới 10 MB.', true); return; }
+      let f = tep.files[0];
       khoa(true); bao('Đang tải ảnh...');
       try {
+        if (window.VgbAnhNho) f = await window.VgbAnhNho.thuNho(f);
+        if (f.size > 10 * 1024 * 1024) throw new Error('Chọn ảnh dưới 10 MB.');
         const form = new FormData(); form.append('file', f);
         const r = await fetch('/api/method/vagabond.noi_dung_web.tai_anh', {method:'POST', credentials:'same-origin', headers:{'X-Frappe-CSRF-Token':document.querySelector('meta[name=csrf-token]').content}, body:form});
         const d = await r.json(); if (!r.ok || !d.message?.url) throw new Error('Không tải được ảnh. Kiểm tra quyền Marketing và định dạng PNG, JPG hoặc WebP.');

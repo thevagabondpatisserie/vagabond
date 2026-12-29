@@ -42,6 +42,8 @@ import json
 import frappe
 from frappe.utils import add_days, cint, getdate, now_datetime
 
+from vagabond import kiem_cuoi_ngay_thuan
+
 DT = "Vagabond Kiem Kho Diem"
 DT_DONG = "Vagabond Kiem Kho Dong"
 
@@ -98,6 +100,24 @@ def tinh_lech(kiem_tay, co_kiem, co_the_ban):
 	if not co_kiem:
 		return 0
 	return cint(kiem_tay) - cint(co_the_ban)
+
+
+def sau_dem(o, ban=None):
+	"""Số bán ra SAU lúc đếm của dòng này. THUẦN. Dòng chưa đếm, hay đếm trước bản v1200 (không ghi giờ), trả 0.
+
+	Đếm xong quầy vẫn bán tiếp: phần này không làm món thành lệch, và phải trừ khỏi số chuyển sang ngày mai."""
+	from vagabond.kiem_cuoi_ngay_thuan import ban_sau_dem
+
+	lay = (lambda k: o.get(k) if hasattr(o, "get") else getattr(o, k, None))
+	if not _co_kiem(o) or not lay("dem_luc"):
+		return 0
+	return ban_sau_dem(lay("da_ban") if ban is None else ban, lay("ban_luc_dem"))
+
+
+def ton_sang_mai(o):
+	"""Tồn đầu ngày mai của một dòng. MỘT chỗ cho cả chốt ngày và lúc mở bảng ngày mới. THUẦN."""
+	lay = (lambda k: o.get(k) if hasattr(o, "get") else getattr(o, k, None))
+	return con_lai_ngay_mai(cint(lay("kiem_tay")) - sau_dem(o), _co_kiem(o), lay("co_the_ban"))
 
 
 def dot_ke_tiep(o):
@@ -318,7 +338,7 @@ def _lay_hoac_tao(diem, ngay):
 	cu = _phieu_truoc(d["ma"], ngay)
 	if cu:
 		for r in cu.dong:
-			ton = con_lai_ngay_mai(r.kiem_tay, _co_kiem(r), r.co_the_ban)
+			ton = ton_sang_mai(r)
 			if not ton and not la_banh(r.ma_hang):
 				# Mon them tay ma het sach thi khong keo sang, de bang
 				# ngay moi khong dai them vi nhung dong bang khong.
@@ -358,7 +378,8 @@ def _tinh_lai(doc, ban=None):
 	for r in doc.dong:
 		db = cint(ban.get(r.ma_hang) or 0)
 		ctb = tinh_co_the_ban(r.ton_dau, tong_nhap(r), db, r.hong, r.dieu_chinh)
-		lc = tinh_lech(r.kiem_tay, _co_kiem(r), ctb)
+		# Số máy tại lúc đếm: bán tiếp sau khi đếm không làm món thành lệch.
+		lc = tinh_lech(r.kiem_tay, _co_kiem(r), ctb + sau_dem(r, db))
 		if cint(r.da_ban) != db or cint(r.co_the_ban) != ctb or cint(r.lech) != lc:
 			r.da_ban, r.co_the_ban, r.lech = db, ctb, lc
 			doi = True
@@ -391,6 +412,11 @@ def _ra_dong(r):
 		"theo_doi": 1 if dang_theo_doi(r) else 0,
 		"lech": cint(r.lech),
 		"ghi_chu": r.ghi_chu or "",
+		"dem_luc": str(r.get("dem_luc") or "")[11:16],
+		"sau_dem": sau_dem(r),
+		"ly_do": r.get("ly_do_lech") or "",
+		# Ô đợt nào lấy số từ Nhận bánh (v1200), để màn ghi nhãn cho quầy khỏi gõ lại.
+		"tu_nhan": sorted(kiem_cuoi_ngay_thuan.doc_noi(r.get("nguon_nhap"))["o"]),
 	}
 
 
@@ -403,23 +429,51 @@ def diem_ds():
 	]
 
 
+def _noi_nhan_banh(doc):
+	"""v1200: đợt bên Nhận bánh tự vào đợt nhập. Hỏng thì bảng vẫn mở với số đang có."""
+	from vagabond import kiem_cuoi_ngay
+
+	try:
+		if kiem_cuoi_ngay.dong_bo_nhan(doc.diem, doc.ngay):
+			return frappe.get_doc(DT, doc.name)
+	except Exception:
+		frappe.db.rollback()
+		frappe.log_error(frappe.get_traceback(), "kiem_kho: noi Nhan banh loi")
+		return frappe.get_doc(DT, doc.name)
+	return doc
+
+
+def _cho_tra_loi(doc):
+	from vagabond import kiem_cuoi_ngay
+
+	try:
+		return kiem_cuoi_ngay.cho_tra_loi(doc)
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "kiem_kho: doc dot nhan cho tra loi")
+		return {}
+
+
 @frappe.whitelist()
 def bang(diem, ngay=None):
 	"""Bang kiem kho cua mot diem trong mot ngay, cot may da do lai."""
 	ngay = getdate(ngay) if ngay else getdate()
 	doc = _lay_hoac_tao(diem, ngay)
+	doc = _noi_nhan_banh(doc)
 	doc = _luu_may(doc)
 	# Ten va anh doc THANG tu danh muc Hang hoa moi lan mo bang, khong luu
 	# lai trong dong. Ten luu trong dong la ten luc them ma, doi ten mon
 	# ben danh muc thi bang nay con giu ten cu - dung cai bay dang lam man
 	# Ke hoach san xuat hien "Nuoc, ml" cho mot mon da doi ten tu lau.
 	ho_so = _ho_so_hang([r.ma_hang for r in doc.dong])
+	cho = _cho_tra_loi(doc)
 	dong = []
 	for r in sorted(doc.dong, key=lambda x: str(x.ma_hang or "")):
 		o = _ra_dong(r)
 		h = ho_so.get(r.ma_hang) or {}
 		o["ten_banh"] = h.get("ten") or o["ten_banh"]
 		o["hinh"] = h.get("hinh") or ""
+		if cho.get(r.ma_hang):
+			o["cho_tra_loi"] = cho[r.ma_hang]
 		dong.append(o)
 	return {
 		"diem": doc.diem,
@@ -483,6 +537,7 @@ def luu_o(diem, ngay, ma_hang, truong, gia_tri):
 	doc = _lay_hoac_tao(diem, ngay)
 	if doc.tinh_trang == TT_CHOT:
 		frappe.throw("Ngày này đã chốt sổ, không sửa nữa.")
+	dem_lai = False
 	for r in doc.dong:
 		if r.ma_hang != ma_hang:
 			continue
@@ -490,20 +545,30 @@ def luu_o(diem, ngay, ma_hang, truong, gia_tri):
 			r.ghi_chu = str(gia_tri or "")[:500]
 		elif truong == "kiem_tay":
 			# Chuoi rong nghia la xoa lan dem, khong phai dem duoc khong.
-			if str(gia_tri or "").strip() == "":
-				r.kiem_tay, r.da_kiem = 0, 0
-			else:
-				r.kiem_tay, r.da_kiem = max(0, cint(gia_tri)), 1
+			# v1200: đi chung một đường với tấm Đếm bánh, để có giờ đếm và số đã bán lúc đếm.
+			from vagabond import kiem_cuoi_ngay
+
+			_tinh_lai(doc)
+			kiem_cuoi_ngay.ghi_dem_quay(r, None if str(gia_tri or "").strip() == "" else max(0, cint(gia_tri)))
 		elif truong == "dieu_chinh":
 			r.dieu_chinh = cint(gia_tri)  # cot nay duoc am, do la nghia cua no
 		else:
+			vao = cint(r.ton_dau) + tong_nhap(r)
 			r.set(truong, max(0, cint(gia_tri)))
+			if truong != "hong":
+				from vagabond import kiem_cuoi_ngay
+
+				dem_lai = kiem_cuoi_ngay.bo_dem_cu_quay(r, vao)
+			if truong in O_NHAP and r.get("nguon_nhap"):
+				# Quầy tự sửa ô đang lấy từ Nhận bánh: theo số tay, máy thôi kéo lại.
+				r.nguon_nhap = json.dumps(kiem_cuoi_ngay_thuan.go_noi(
+					kiem_cuoi_ngay_thuan.doc_noi(r.get("nguon_nhap")), truong))
 		# Co nguoi cham vao dong nay, tu day tro di no duoc theo doi that.
 		r.theo_doi = 1
 		_tinh_lai(doc)
 		doc.save(ignore_permissions=True)
 		frappe.db.commit()
-		return _ra_dong([x for x in doc.dong if x.ma_hang == ma_hang][0])
+		return dict(_ra_dong([x for x in doc.dong if x.ma_hang == ma_hang][0]), dem_lai=1 if dem_lai else 0)
 	frappe.throw("Không thấy mã %s trong bảng." % ma_hang)
 
 
@@ -629,7 +694,7 @@ def chot(diem, ngay=None, dong_y_som=0):
 		sau.diem, sau.ngay, sau.tinh_trang = doc.diem, mai, TT_BAN
 	cu = {r.ma_hang: r for r in sau.dong}
 	for r in doc.dong:
-		ton = con_lai_ngay_mai(r.kiem_tay, _co_kiem(r), r.co_the_ban)
+		ton = ton_sang_mai(r)
 		if r.ma_hang in cu:
 			cu[r.ma_hang].ton_dau = ton
 		elif ton or la_banh(r.ma_hang):

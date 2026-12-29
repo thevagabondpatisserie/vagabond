@@ -23,6 +23,8 @@ from vagabond import hop_thu_khach as hop_thu
 from vagabond import hop_thu_thuan as t
 from vagabond import tro_ly_tu_lieu_thuan as T
 
+from vagabond.bo_loc_luu import dieu_kien, tri_sach
+
 DT = "Vagabond Cau Mau Tro Ly"
 TRANG_THAI = ("Chờ duyệt", "Đã duyệt", "Bỏ")
 DAI_TOI_THIEU, DAI_TOI_DA = 20, 500
@@ -119,12 +121,12 @@ def ds_cau_mau(trang_thai=None, chu_de=None, tim=None, so_ngay=None):
 	hop_thu._kiem()
 	from vagabond import dem_nhom
 
-	tt = trang_thai if trang_thai in TRANG_THAI else "Chờ duyệt"
+	tt = dieu_kien(tri_sach(trang_thai, TRANG_THAI) or "Chờ duyệt")
 	nd = cint(so_ngay) if cint(so_ngay) in SO_NGAY else 0
 	moc = {"modified": [">=", add_days(now_datetime(), -nd)]} if nd else {}
 	loc = dict(moc, trang_thai=tt)
 	if chu_de:
-		loc["chu_de"] = str(chu_de)
+		loc["chu_de"] = dieu_kien(chu_de)
 	if tim:
 		loc["cau"] = ["like", "%%%s%%" % str(tim)[:60]]
 	dem_tt = dem_nhom.dem_theo(DT, "trang_thai", dict(moc))

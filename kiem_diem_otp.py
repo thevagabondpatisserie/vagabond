@@ -3966,7 +3966,7 @@ la("ho so hoan ung khong gui bo loc ncc len may chu", "ncc: laHU ? '' : hsTaoNcc
 # can canh van y nguyen va khong duoc noi long: ho so HOAN UNG thi khong bao
 # gio thay khoi nay, vi nha cung cap da duoc tra tien tu luc mua.
 la("man chi tiet an the thu bao NCC voi ho so hoan ung",
-   "if (!laHU) {\n    var daTra = hs.trang_thai === 'Da thanh toan';" in _js35, True)
+   "if (!laHU && !hs.chi_doc) {\n    var daTra = hs.trang_thai === 'Da thanh toan';" in _js35, True)
 la("nut gui THAT van doi ho so da thanh toan",
    "daTra ? '<button class=\"btn\" data-hsv=\"guithu\"" in _js35, True)
 
@@ -4403,6 +4403,8 @@ def _nap_ham_dnc42():
 				 "de_nghi_chi:TT_VAO_LUONG", "exec"), mt, mt)
 	m = re.search(r"^CHIP_TRANG_THAI = \(.*?^\)", src, re.S | re.M)
 	exec(compile(m.group(0), "de_nghi_chi:CHIP", "exec"), mt, mt)
+	# Phep doc chuoi chon nhieu (v1168) la mo dun thuan, chay that luon.
+	exec(compile(open("vagabond/bo_loc_thuan.py", encoding="utf-8").read(), "bo_loc_thuan", "exec"), mt, mt)
 	for ten in ("trang_thai_theo_chip", "khop_noi_dung", "noi_dung_ck"):
 		m = re.search(r"^def %s\(.*?(?=^def |\Z)" % re.escape(ten), src, re.S | re.M)
 		exec(compile(m.group(0), "de_nghi_chi:%s" % ten, "exec"), mt, mt)
@@ -6549,7 +6551,10 @@ _quet52 = _bh52.split("def _quet_don_treo(")[1].split("\ndef ")[0]
 # kiểm v685, UI15). Lượt quét phải đi qua đúng hàm đó, và hàm đó vẫn chừa ra
 # đơn có cờ huỷ và phiếu tạm tính.
 _loc52 = _bh52.split("def _loc_don_treo(")[1].split("\ndef ")[0]
-la("lượt quét đơn treo lọc bằng _loc_don_treo", "filters=_loc_don_treo(so_ngay)" in _quet52, True)
+# v1183: phần chừa ra nằm ở _loc_nhap, dùng chung cho đơn Sales, bill quầy và tin 23:55.
+la("bộ lọc đơn treo lấy từ _loc_nhap", "return _loc_nhap(" in _loc52, True)
+_loc52 = _bh52.split("def _loc_nhap(")[1].split("\ndef ")[0]
+la("lượt quét đơn treo lọc bằng _loc_don_treo", "for loc in _loc_don_treo(so_ngay," in _quet52 and "filters=loc |" in _quet52, True)
 la("lượt quét đơn treo vẫn chừa ra đơn có cờ huỷ", '"vgb_huy": 0' in _loc52, True)
 la("lượt quét vẫn chừa ra phiếu tạm tính", '"vgb_tam_tinh": 0' in _loc52, True)
 _ly52 = _bh52.split("def _ly_do_treo(")[1].split("\ndef ")[0]

@@ -43,7 +43,7 @@ async function scrStock() {
       '<div class="card"><div class="fld" data-w><div class="fi">🏬</div><div class="ft"><div class="fl">Kho</div>' +
       '<div class="fv">' + h(shortWh(stk.wh)) + '</div></div><div class="fc">&#8250;</div></div></div>' +
       srchBox('sq', 'Tìm tên hoặc mã hàng', stk.q, true) +
-      locGonThe([{ ten: 'Loại hàng', html: '<div class="chips">' + chips + '</div>' }]) +
+      locGonThe([{ ten: 'Loại hàng', tap: stk.chip, html: '<div class="chips">' + chips + '</div>' }]) +
       '<div style="display:flex;align-items:center;gap:8px;margin:-2px 0 9px;flex-wrap:wrap">' +
       '<div style="font-size:12.5px;color:#0f766e;background:#ccfbf1;border-radius:8px;padding:7px 11px;flex:1;min-width:0;line-height:1.5">📊 ' + h(d.tom_tat || '') + (d.dang_loc ? '<div style="color:#5a6070;margin-top:2px">Cả kho: ' + h(d.tom_tat_kho || '') + '</div>' : '') + '</div>' +
       '<div style="display:flex;gap:6px">' + sap + '</div></div>' +
@@ -661,14 +661,13 @@ async function scrMfgList() {
   var all = kq.lenh || [];
 
   function hopLe(w) {
-    if (mfg.tab === 'open' && w.xong) return false;
-    if (mfg.tab === 'chua' && !(!w.xong && !(w.so_da > 0))) return false;
-    if (mfg.tab === 'dang' && !(!w.xong && w.so_da > 0)) return false;
-    if (mfg.tab === 'done' && w.trang_thai !== 'Completed') return false;
-    if (mfg.bep && w.bep !== mfg.bep) return false;
-    if (mfg.han === 'qua' && !(w.ngay_can && w.ngay_can < today() && !w.xong)) return false;
-    if (mfg.han === 'nay' && w.ngay_can !== today()) return false;
-    if (mfg.han === 'thieu' && !(w.thieu && w.thieu.length)) return false;
+    if (!locQua(mfg.tab, function (k) {
+      return k === 'open' ? !w.xong : k === 'chua' ? !w.xong && !(w.so_da > 0) : k === 'dang' ? !w.xong && w.so_da > 0 : k === 'done' ? w.trang_thai === 'Completed' : true;
+    })) return false;
+    if (!locKhop(mfg.bep, w.bep)) return false;
+    if (!locQua(mfg.han, function (k) {
+      return k === 'qua' ? w.ngay_can && w.ngay_can < today() && !w.xong : k === 'nay' ? w.ngay_can === today() : w.thieu && w.thieu.length;
+    })) return false;
     if (mfg.mon && w.ma_mon !== mfg.mon) return false;
     return true;
   }
@@ -739,7 +738,7 @@ async function scrMfgList() {
     var veLoc = function (ds) {
       return ds.map(function (c) {
         var on = (c[0] === 'bep') ? (mfg.bep === c[1]) : (mfg.han === c[1]);
-        return '<div class="chip' + (on ? ' on' : '') + '" data-f="' + c[0] + '" data-v="' + h(c[1]) + '">' + h(c[2]) + '</div>';
+        return '<div class="chip' + (on ? ' on' : '') + '" data-f' + c[0] + '="' + h(c[1]) + '">' + h(c[2]) + '</div>';
       }).join('');
     };
     var cBep = veLoc([['bep', '', 'Mọi bếp']].concat((kq.cac_bep || []).map(function (b) { return ['bep', b.ma, b.ten]; })));
@@ -755,8 +754,8 @@ async function scrMfgList() {
       '<div class="row2" style="margin-bottom:12px">' +
       '<button class="btn gh" id="mNoBom">🧾 Món chưa có công thức</button>' +
       '<button class="btn gh" id="mQuet">📷 Quét mã mẻ</button></div>' +
-      locGonThe([{ ten: 'Trạng thái', html: '<div class="chips">' + cTt + '</div>' }, { ten: 'Bếp', html: '<div class="chips">' + cBep + '</div>' },
-        { ten: 'Hạn', chon: 1, html: '<div class="chips">' + cHan + '</div>' }], { nut: cMon }) +
+      locGonThe([{ ten: 'Trạng thái', tap: mfg.tab, html: '<div class="chips">' + cTt + '</div>' }, { ten: 'Bếp', tap: mfg.bep, html: '<div class="chips">' + cBep + '</div>' },
+        { ten: 'Hạn', chon: 1, tap: mfg.han, html: '<div class="chips">' + cHan + '</div>' }], { nut: cMon }) +
       (f.length ? '<div class="lst">' + nhom.map(function (g) {
         return g.gop ? theGop(g) : hangLenh(g.con[0], 0);
       }).join('') + '</div>'
@@ -786,11 +785,10 @@ async function scrMfgList() {
       if (e.target.closest('[data-xmon]')) { mfg.mon = ''; return draw(); }
       var c = e.target.closest('[data-t]');
       if (c) { mfg.tab = c.dataset.t; return draw(); }
-      var lo = e.target.closest('[data-f]');
+      var lo = e.target.closest('[data-fbep],[data-fhan]');
       if (lo) {
-        var v = lo.dataset.v;
-        if (lo.dataset.f === 'bep') mfg.bep = (mfg.bep === v ? '' : v);
-        else mfg.han = (mfg.han === v ? '' : v);
+        var ho = lo.hasAttribute('data-fbep') ? 'bep' : 'han', v = lo.getAttribute('data-f' + ho);
+        mfg[ho] = mfg[ho] === v ? '' : v;
         return draw();
       }
       var g = e.target.closest('[data-g]');
@@ -1985,9 +1983,10 @@ async function mfgHoanTatNhom(g, veLai) {
   var docs = [];
   busy(1);
   try {
-    for (var k = 0; k < con.length; k++) {
-      docs.push(chia.phan[k] > 0 ? await mfgDocLenh(con[k].ten) : null);
-    }
+    /* v1183: đọc cả nhóm một lượt để máy chủ xếp kho đế, hộp theo đúng thứ tự ghi. */
+    docs = await api('vagabond.bao_bi_sx.doc_lenh_nhom', {
+      ds: JSON.stringify(con.map(function (c, k) { return { ten: c.ten, so: chia.phan[k] }; }))
+    });
   } catch (e0) { busy(0); return toast('Chưa đọc được các lệnh nên máy chưa ghi gì. ' + errMsg(e0), 7000); }
   var kt, raNvl;
   try { raNvl = await mfgKiemNvlNhom(docs, chia.phan); kt = mfgPhanNvl(raNvl); }

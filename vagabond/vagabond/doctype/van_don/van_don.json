@@ -38,6 +38,7 @@
   "xn_so_lan",
   "xn_dau",
   "xn_loi",
+  "xn_kenh",
   "sdt_dat",
   "sec_giao",
   "anh_kiem_hop",
@@ -305,6 +306,13 @@
    "fieldname": "xn_loi",
    "fieldtype": "Small Text",
    "label": "Lý do chưa nhắn được",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "xn_kenh",
+   "fieldtype": "Data",
+   "label": "Kênh khách nhận tin hỏi",
    "read_only": 1,
    "no_copy": 1
   },
@@ -634,7 +642,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-28 16:00:00.000000",
+ "modified": "2026-12-28 23:30:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Van Don",

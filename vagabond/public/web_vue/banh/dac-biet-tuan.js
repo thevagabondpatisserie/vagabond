@@ -9,7 +9,7 @@
    Luật nút (dbt-thuan.js): chưa tới giờ mở đơn khoá và ghi "Mở đơn" + ngày;
    qua giờ chốt hay hết số lượng khoá và ghi "Đã chốt đơn tuần này". */
 import {h, reactive} from '../lib/vue.esm-browser.prod.js';
-import {ND, t, tMon} from '../kho/chu.js';
+import {ND, t, boSo, tMon} from '../kho/chu.js';
 import {anToan, dong as dongChu} from './noi-dung.js';
 import * as D from './dbt-thuan.js';
 
@@ -41,7 +41,7 @@ function DauTab(dot, luc) {
   const hien = D.mocHienTai(dot, luc);
   const dn = dot.dem_nguoc === '1' ? D.demNguoc(dot, luc) : null;
   return h('header', {class: 'dbt-dau'}, [
-    h('div', {class: 'meta dbt-meta'}, [h('span', {class: 'num'}, [h('span', null, t('dbt_meta', '05 / Đặc biệt tuần này'))]),
+    h('div', {class: 'meta dbt-meta'}, [h('span', {class: 'num'}, [h('span', null, boSo(t('dbt_meta', '05 / Đặc biệt tuần này')))]),
       h('span', {class: 'dbt-nhan-phai'}, dot.nhan || t('dbt_nhan_mac_dinh', 'Chỉ cuối tuần'))]),
     h('h1', {class: 'dbt-tieu'}, dong.flatMap((d, i) => (i ? [h('br'), d] : [d]))),
     dot.noi_dung ? h('p', {class: 'dbt-mo-ta'}, dot.noi_dung) : null,

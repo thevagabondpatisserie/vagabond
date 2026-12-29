@@ -55,7 +55,7 @@ function dungMoi(traLoi) {
     },
   };
   that.window = that;
-  require('./quyen_o_that.cjs')(that);
+  var homeCu = that.scrHome; require('./quyen_o_that.cjs')(that); that.scrHome = homeCu;
   vm.runInNewContext(HAM, that, { filename: 'ham.js' });
   return { g: that, tai: tai, khung: khung, goi: goi };
 }

@@ -29,7 +29,7 @@ GOC = pathlib.Path(__file__).resolve().parents[3]
 @ca("v923 trần: việc tự chạy (trả lời khách, Gợi ý, hồ sơ ứng viên) dừng ở 80%, việc người bấm dừng ở 100%; trần 0 dừng mọi việc; không còn việc miễn trần")
 def _tran():
 	la("không còn việc miễn trần", sorted(T.UU_TIEN), [])
-	la("việc tự chạy", sorted(T.TU_DONG), ["goi_y_sales", "ho_so_ung_vien", "tra_loi_danh_gia", "tra_loi_khach"])
+	la("việc tự chạy", sorted(T.TU_DONG), ["goi_y_sales", "ho_so_ung_vien", "tra_loi_danh_gia", "tra_loi_khach", "zalo_giam_doc"])
 	for v in T.TU_DONG:
 		dung("mã %s có tên trên màn" % v, v in T.TEN_VIEC)
 		la("%s dưới 80%% được gọi" % v, T.bi_chan(v, 3.99, 5.0), "")
