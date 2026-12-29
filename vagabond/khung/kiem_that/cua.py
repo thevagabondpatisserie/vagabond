@@ -415,6 +415,7 @@ from vagabond.khung.kiem_that import thu_doi_nguoi_1150  # noqa: F401,E402
 # v1154 hồ sơ nhà cung cấp chi từ tài khoản kế toán chọn (thấu chi): Có đúng tài khoản đã chọn.
 from vagabond.khung.kiem_that import thu_tk_chi_1154  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_can_phan_cong_1159  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_bao_du_tien_1184  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_goi_y_giao_1162  # noqa: F401,E402
 # v1168 bộ lọc đã lưu (riêng, dùng chung), bản vá gieo bộ chung, bộ lọc mới của Chat tư vấn khách.
 from vagabond.khung.kiem_that import thu_loc_nhieu_1168  # noqa: F401,E402

@@ -646,3 +646,7 @@
 - Khách mới đặt phải gồm mọi ngày nhận: phần lớn đơn vừa đặt là giao ngày khác, lọc Hôm nay thì vẫn sót.
 - Cảnh báo giao hàng chỉ cho đơn CÓ KHẢ NĂNG QUÊN GIAO (anh Việt 29/12/2026: "không giao thì mới cảnh báo chứ vì có khả năng là quên giao"): sắp hết khung giờ mà chưa ai nhận giao. Đơn chỉ chưa bấm Đã giao thì để ở bộ lọc, không báo đỏ. Một nguồn `chong_nham.quen_giao`.
 - Cách làm và các lựa chọn: [don-hang-don-moi-29-12-2026.md](don-hang-don-moi-29-12-2026.md).
+
+## Báo tiền chuyển khoản không qua Lark (anh Việt 29/12/2026, v1184)
+- Nguyên văn: "Hiện tại không sử dụng lark để báo tiền chuyển khoản sepay nữa". Phần Sales anh chọn "Làm đi": khách trả đủ tiền đơn đặt trước thì điện thoại Sales trong ca báo, bấm mở đúng đơn.
+- Móc một nơi `cua_don.xong_tien`, báo ở `bao_du_tien.py`, mỗi đơn mỗi mức tiền một lần. Ngoài 7h tới 22h chỉ báo người còn trong ca. Không vào nhóm Zalo, không ghi tên khách. Ca chốt `thu_bao_du_tien_1184` (khung và bench).

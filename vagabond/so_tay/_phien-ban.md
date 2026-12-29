@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1188
+- Đơn hàng: điện thoại báo khi khách trả đủ tiền
+Mới: Khách trả đủ tiền đơn đặt trước (mã VGB) thì điện thoại của Sales đang trong ca nhận thông báo, bấm vào mở đúng đơn. | Đơn hàng: điện thoại báo khi khách trả đủ tiền
+Việc Sales / Quầy: Bật Thông báo trên điện thoại ở Cài đặt để nhận tin đơn đã đủ tiền. | Đơn hàng: điện thoại báo khi khách trả đủ tiền
+
 ## v1187
 - Đơn hàng: đơn mới đặt, để không sót đơn nào
 - Đơn hàng: đơn có thể quên giao

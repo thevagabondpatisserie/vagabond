@@ -4339,6 +4339,24 @@ Từ khoá: sót đơn, quên phân công, đơn chưa có người giao, thông
 - Báo cho Sales đang trong ca; không ai trong ca thì báo mọi Sales. Phải bật Thông báo trên điện thoại ở Cài đặt.
 - Mỗi đơn báo một lần, dời giờ thì báo lại; lần báo nào chưa tới được điện thoại nào thì 15 phút sau báo lại. Đơn chưa trả tiền cũng được báo.
 
+## Đơn hàng: điện thoại báo khi khách trả đủ tiền
+Từ khoá: tiền về, chuyển khoản, đã nhận tiền, đủ tiền, thông báo điện thoại, SePay, báo Sales
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales | Bán hàng, ô Đơn hàng | Bấm vào thông báo |
+
+**Các bước**
+1. Khách trả đủ tiền đơn đặt trước, điện thoại nhận thông báo ghi mã đơn, số tiền và ngày nhận.
+2. Bấm thông báo để mở đúng đơn đó.
+3. Xem xong, bấm nút X ở đầu hàng bộ lọc để trở lại danh sách.
+
+**Lưu ý**
+- Báo cho Sales đang trong ca; không ai trong ca thì báo mọi Sales. Trước 7h và từ 22h chỉ báo người còn trong ca. Phải bật Thông báo trên điện thoại ở Cài đặt.
+- Áp dụng cho đơn có mã VGB, trả bằng chuyển khoản hoặc thẻ. Chuyển khoản về thì khoảng 5 phút sau có thông báo.
+- Trả chưa đủ, hoặc Sales tự bấm [[Ghi đã trả]], thì không có thông báo.
+- Đơn đã dời ngày nhận thì màn hiện nút Xem đơn ngày, bấm vào để mở.
+
 ## Đơn hàng: gợi ý sẵn người giao, hãng xe
 Từ khoá: gợi ý phân công, giao cho ai, chọn nhân viên giao hàng, chọn hãng xe, đặt BE hay nhân viên
 
