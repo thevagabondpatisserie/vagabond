@@ -251,6 +251,11 @@ def giu_dau_may_chia(doc, method=None):
 	dau; phieu cu giu dau dang nam trong CSDL. Doi kho, doi ngay, hay nguoi
 	khong duoc dem kho do luu phieu thi mat dau, phieu qua duyet nhu lap tay."""
 	cu = doc.get_doc_before_save()
+	# Codex #1191: "Đã ghi sổ" chi `_ghi_so` dat, sau khi so kho da doi that. Luu thang trang thai nay
+	# la mo khoa Ra ca ma khong co phieu dieu chinh, khong ai biet.
+	if doc.get("trang_thai") == "Đã ghi sổ" and (not cu or cu.get("trang_thai") != "Đã ghi sổ") \
+			and frappe.flags.get("vgb_kk_dang_ghi_so") != doc.get("name"):
+		frappe.throw("Phiếu kiểm kê chỉ sang Đã ghi sổ khi bấm Chốt phiếu hoặc Ghi sổ vào phần mềm.")
 	giu = cu and cint(cu.get("vgb_may_chia")) and cu.get("kho") == doc.get("kho") \
 		and str(cu.get("ngay_kiem")) == str(doc.get("ngay_kiem")) and duoc_dem_kho(doc.get("kho"))
 	doc.vgb_may_chia = 1 if giu else 0
@@ -722,6 +727,7 @@ def mo_phieu(name):
 	quan_ly = _la_quan_ly()
 	# v1185: phieu Dem hom nay che voi MOI nguoi khi dang dem. Thu kho co vai Stock Manager,
 	# tinh la quan ly, nen truoc day nguoi dem Kho tong thay san so may roi go theo.
+	# Phieu da huy mo lai dem tiep duoc nen cung che (Codex #1191).
 	hien = kho_sap.duoc_thay_ton_so(doc.trang_thai, quan_ly and not tu_ghi_so_duoc(doc))
 	ra = doc.as_dict()
 	ra["items"] = kho_sap.che_ton_so(ra.get("items") or [], hien)
@@ -925,7 +931,11 @@ def _ghi_so(name, phieu, tu_dong=False):
 			ma = sr.name
 		doc.trang_thai = "Đã ghi sổ"
 		doc.stock_reconciliation = ma
-		doc.save()
+		frappe.flags.vgb_kk_dang_ghi_so = name
+		try:
+			doc.save()
+		finally:
+			frappe.flags.vgb_kk_dang_ghi_so = None
 		# v609: tin cho kho (dòng lệch) và kế toán (giá trị chênh lệch đã vào sổ).
 		from vagabond import tin_kho
 		tin_kho.bao_kiem_ke_da_ghi_so(doc, ma)
@@ -990,8 +1000,6 @@ def _thu_ghi_so(name, kho):
 	try:
 		kq = _ghi_so(name, _vao_tu_dong(kho), tu_dong=True)
 		frappe.db.commit()
-		if not kq["khong_doi"]:
-			_bao_giam_doc_lech(name)
 		return {"ok": 1, "da_ghi": 1, "name": kq["name"], "khong_doi": kq["khong_doi"]}
 	except frappe.ValidationError as e:
 		ly_do = frappe.utils.strip_html(str(e))[:300]
@@ -1022,20 +1030,26 @@ def cau_lech(doc):
 		for t, d, r in ds]
 
 
-def _bao_giam_doc_lech(name):
-	"""v1185: phieu Dem hom nay vao so khong qua ai duyet, nen so lech phai toi chuong app cua
-	giam doc, mot lan moi phieu. Goi SAU commit; bao hong khong duoc lam hong viec chot."""
+def bao_lech_khi_chot(doc, method=None):
+	"""Hook on_update, v1185: phieu Dem hom nay vao so khong qua ai duyet, nen lech thi chuong app cua
+	giam doc keu. Bam vao LUC CHOT (Dang kiem sang da dem), khong bam vao luc ghi so: may tu ghi, quan ly
+	bam Ghi so hay luu thang deu qua day dung mot lan (Codex #1191). Gui sau commit, hong thi chi ghi loi."""
+	cu = doc.get_doc_before_save()
+	if not cu or cu.get("trang_thai") in TRANG_THAI_DA_DEM or doc.get("trang_thai") not in TRANG_THAI_DA_DEM or not tu_ghi_so_duoc(doc):
+		return
+	ds, ten, noi = cau_lech(doc), str(doc.get("name")), ten_noi_dem(doc.get("kho"))
+	if ds:
+		frappe.db.after_commit.add(lambda: _gui_lech(ten, noi, ds))
+
+
+def _gui_lech(ten, noi, ds):
 	try:
 		from vagabond import thong_bao
 		from vagabond.bao_cham_cong import _giam_doc
 
-		doc = frappe.get_doc("Phieu Kiem Ke", name)
-		ds = cau_lech(doc)
-		if not ds:
-			return
 		than = "; ".join(ds[:3]) + ("; và %d món nữa" % (len(ds) - 3) if len(ds) > 3 else "")
 		for u in sorted(_giam_doc()):
-			thong_bao.gui(u, "Đếm lệch %d món" % len(ds), "%s. %s" % (ten_noi_dem(doc.get("kho")), than), "/kiem-ke", "kk-lech-" + str(name))
+			thong_bao.gui(u, "Đếm lệch %d món" % len(ds), "%s. %s" % (noi, than), "/kiem-ke", "kk-lech-" + ten)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "kiem_ke: bao dem lech")
 

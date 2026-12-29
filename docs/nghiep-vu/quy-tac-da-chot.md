@@ -385,7 +385,7 @@
 - Giá vốn theo sổ kho tại lúc chốt, tài khoản chênh lệch theo lần trước kế toán chọn. Kế toán chưa chọn lần nào thì phiếu chờ. Máy không bịa lý do lệch, để trống.
 - Số gõ gấp 10 lần hoặc dưới 1/10 tồn sổ thì hỏi lại người đếm một lần, không chặn, không cho thấy tồn sổ.
 - Đang đếm phiếu này thì không ai thấy tồn sổ, kể cả người có vai quản lý kho (v1185, 29/12/2026: thủ kho có vai Stock Manager nên thấy sẵn số máy). Chốt xong mới hiện.
-  Vào sổ mà lệch thì chuông app giám đốc nêu món lệch. Một nguồn: `kiem_ke.cau_lech`.
+  Phiếu huỷ còn mở lại được nên cũng che. Chốt mà lệch thì chuông app giám đốc nêu món lệch, bất kể ai ghi sổ (`kiem_ke.bao_lech_khi_chot`). "Đã ghi sổ" chỉ `_ghi_so` đặt được, lưu thẳng thì chặn.
 - Không ghi được (chưa có giá vốn, sổ kho khoá) thì giữ số đếm, để Chờ duyệt kèm lý do cho kế toán.
 - Phiếu kiểm kê lập tay (cả kho, cuối tháng, tồn đầu kỳ) vẫn do người có quyền ghi sổ. Ca chốt: `thu_dem_ngay_vao_so_1085` (khung và bench).
 - Chưa đếm xong thì không Ra ca (anh Việt 28/12/2026: "đưa luôn vào việc phải làm nếu không làm thì không được check out", v1146). Áp cho bộ phận có phiếu:

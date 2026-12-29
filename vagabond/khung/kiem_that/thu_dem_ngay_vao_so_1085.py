@@ -285,7 +285,19 @@ def _thu_kho_dem_mu():
 	with patch.object(kiem_ke, "la_kho_bep_dem", lambda t: True):
 		p.save(ignore_permissions=True)
 	la("đã nhập số vẫn che", mo(), (1, None))
-	with patch.object(bao_cham_cong, "_giam_doc", lambda: {"gd-1185@vi-du.vn"}), patch.object(thong_bao, "gui", lambda *a, **k: gui.append(a)):
+	# Lưu thẳng trạng thái Đã ghi sổ: chặn ở máy chủ, tồn và phiếu giữ nguyên.
+	p.reload()
+	p.trang_thai = "Đã ghi sổ"
+	try:
+		with patch.object(kiem_ke, "la_kho_bep_dem", lambda t: True):
+			p.save(ignore_permissions=True)
+		dung("lưu thẳng Đã ghi sổ phải bị chặn", False)
+	except frappe.ValidationError:
+		frappe.clear_messages()
+	la("chưa đổi gì", (frappe.db.get_value("Phieu Kiem Ke", p.name, "trang_thai"), _ton(m, kho)), ("Đang kiểm", 150))
+	# Bench không commit thật, nên chạy việc sau commit ngay lúc hook xếp.
+	with patch.object(bao_cham_cong, "_giam_doc", lambda: {"gd-1185@vi-du.vn"}), patch.object(thong_bao, "gui", lambda *a, **k: gui.append(a)), \
+			patch.object(frappe.db.after_commit, "add", lambda f: f()):
 		kq = khong_nem("chốt", lambda: _chot(p.name))
 	la("vào sổ theo số đếm", ((kq or {}).get("da_ghi"), _ton(m, kho), frappe.session.user), (1, 120, truoc))
 	la("một chuông", [x[:2] for x in gui], [("gd-1185@vi-du.vn", "Đếm lệch 1 món")])
