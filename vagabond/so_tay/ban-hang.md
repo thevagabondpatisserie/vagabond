@@ -127,6 +127,26 @@ Chọn Chuyển khoản thì máy hiện mã QR điền sẵn số tiền và n�
 - Quản lý cửa hàng xem mọi bill chuyển khoản trong ngày ở màn Đối soát chuyển khoản: xem mục "Đối soát bill trả chuyển khoản mọi điểm bán" (chương Kế toán).
 
 
+## Bán tại quầy: điện thoại báo khi khách chuyển khoản
+Từ khoá: báo tiền về, thông báo chuyển khoản, SePay, thay Lark, thông báo điện thoại, tiền về quầy, đã nhận tiền
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân, người đứng quầy | Bán tại quầy (/ban-tai-quay) | Chạm vào thông báo trên điện thoại |
+
+Khách chuyển khoản cho bill quầy thì điện thoại của người đứng quầy đang trong ca nhận thông báo: mã bill, số tiền, đã đủ hay còn thiếu.
+
+**Các bước**
+1. Quản lý khai tên một lần: Cài đặt, Điểm bán, chọn điểm, mục Nhân viên đứng điểm này, thêm người, bấm [[Lưu]].
+2. Người đứng quầy bật một lần trên điện thoại của mình: Cài đặt, [[Thông báo trên điện thoại]].
+3. Khi có thông báo, chạm vào để mở Bán tại quầy. Đang làm bill thì bill đó giữ nguyên.
+4. Thông báo ghi "không ghi mã bill": bấm [[Dò tiền chuyển khoản]] để tìm đúng khoản rồi gắn vào hoá đơn.
+
+**Lưu ý**
+- Chỉ báo tiền khách chuyển khoản cho quầy. Tiền thẻ Shinhan kết toán và tiền vào tài khoản công ty không báo.
+- Thông báo không có số dư tài khoản.
+- Trong giờ bán 7h tới 22h, chưa ai Vào ca thì báo mọi người của điểm. Ngoài giờ chỉ báo người còn trong ca.
+
 ## Bill chuyển khoản bị mất, huỷ nhầm hoặc bớt giá
 Từ khoá: app tải lại, mất bill, mở lại bill, chọn nhầm điểm bán, huỷ bill đã nhận tiền, lập lại bill, tiền dính bill cũ, bớt giá, khách trả thừa, chuyển lại tiền dư
 

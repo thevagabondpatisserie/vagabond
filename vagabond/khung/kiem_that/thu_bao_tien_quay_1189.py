@@ -1,0 +1,54 @@
+"""v1189 ca TÍCH HỢP: dòng sao kê thật của bill quầy thì báo đúng người, đúng số, bill còn nguyên bản nháp, không bút toán.
+
+Bill, khách, người dùng, tài khoản ngân hàng đều của riêng ca và lùi lại; không gửi thông báo thật."""
+
+from unittest.mock import patch
+
+import frappe
+
+from vagabond import bao_tien_quay as B, chuong_chat, diem_ban, thong_bao
+from vagabond.khung.kiem_that import nen
+from vagabond.khung.kiem_that.nen import ca, khong_nem, la
+from vagabond.khung.kiem_that.thu_can_phan_cong_1159 import tai_khoan
+from vagabond.khung.kiem_that.thu_don_chat_erp_747 import _sao_ke
+from vagabond.khung.kiem_that.thu_hang_tang_227 import _hoa_don
+
+
+def _nguoi():
+	"""Hai người dùng của riêng ca: một đang làm, một đã khoá."""
+	ra = []
+	for bat in (1, 0):
+		u = frappe.get_doc({"doctype": "User", "email": "quay-%s@vi-du.test" % frappe.generate_hash(length=10), "first_name": "Kiểm 1189",
+			"send_welcome_email": 0, "enabled": bat}).insert(ignore_permissions=True)
+		nen._DA_TAO.append(("User", u.name))
+		ra.append(u.name)
+	return ra
+
+
+def _ma():
+	while True:
+		m = "TCV" + "".join("ACDEFGHJKLMNPQRSTUVWXY3456789"[ord(c) % 29] for c in frappe.generate_hash(length=5))
+		if not frappe.db.exists(B.SI, {"custom_pancake_display_id": m}):
+			return m
+
+
+@ca("v1189 thật: khách trả một phần rồi trả đủ thì báo đúng người của điểm, đúng còn thiếu; tiền thẻ kết toán không báo; bill không đổi, không bút toán")
+def _bao():
+	(lam, khoa), ba, m = _nguoi(), tai_khoan(), _ma()
+	diem = [{"ma": "TCV", "quay": "TCV", "ten_ngan": "Điểm kiểm", "nhan_vien": [lam, khoa]}]
+	hd = _hoa_don(False)
+	frappe.db.set_value(B.SI, hd.name, {"custom_pancake_display_id": m, "vgb_quay": "TCV"}, update_modified=False)
+	truoc = frappe.db.get_value(B.SI, hd.name, ["docstatus", "modified", "grand_total", "outstanding_amount"])
+	tong, tin, xep = truoc[2], [], []
+	with patch.object(diem_ban, "ds", lambda *a, **k: diem), patch.object(chuong_chat, "_dang_lam", lambda *a: {lam, khoa}), \
+		patch.object(thong_bao, "gui", lambda *a, **k: tin.append(a) or {"gui": 1}), patch.object(frappe, "enqueue", lambda f, **k: xep.append((f, k["ma_bt"]))):
+		mot = _sao_ke(ba, 100000, "QR " + m)
+		khong_nem("webhook xếp việc", lambda: B.khi_co_giao_dich(mot.name))
+		la("một việc", [x for x in xep if x[0] == "vagabond.bao_tien_quay.bao"], [("vagabond.bao_tien_quay.bao", mot.name)])
+		la("trả một phần, chỉ người còn làm việc", (B.bao(mot.name), tin), (1, [(lam,) + B.chu(m, 100000, "Điểm kiểm", tong, 100000) + (B.DUONG, "tien-quay-" + mot.name)]))
+		hai = _sao_ke(ba, tong - 100000, "QR " + m)
+		la("trả đủ", (B.bao(hai.name), tin[-1][1:3]), (1, B.chu(m, tong - 100000, "Điểm kiểm", tong, tong)))
+		n = len(tin)
+		la("tiền thẻ kết toán không báo", (B.bao(_sao_ke(ba, 5000000, "THE KET TOAN GIA 1189").name), len(tin)), (0, n))
+	la("bill không đổi", frappe.db.get_value(B.SI, hd.name, ["docstatus", "modified", "grand_total", "outstanding_amount"]), truoc)
+	la("không bút toán", frappe.db.count("GL Entry", {"voucher_no": hd.name}), 0)

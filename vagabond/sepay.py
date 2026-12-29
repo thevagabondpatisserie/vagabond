@@ -627,6 +627,10 @@ def _webhook():
 		tu_chot_ck.khi_co_giao_dich(bt.name)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "sepay: goi tu chot bill loi")
+	# v1189: tiền của bill quầy thì điện thoại người đứng quầy báo. Hàm này tự nuốt lỗi.
+	from vagabond import bao_tien_quay
+
+	bao_tien_quay.khi_co_giao_dich(bt.name)
 	return {"success": True, "message": "Da ghi %s." % bt.name}
 
 

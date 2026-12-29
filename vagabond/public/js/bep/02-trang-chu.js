@@ -2704,6 +2704,8 @@ function vgbDangNhap() {
 function vgbMoTuThongBao(url, lan, chac) {
   var d = vgbDichHopLe(url), q = d.indexOf('?'), k = VGB_DUONG[(q >= 0 ? d.slice(0, q) : d).slice(1)];
   if (!k || !S.user || S.user === 'Guest') return false;
+  /* v1189: báo tiền quầy khi đang bán: ở yên trên bill đang làm, không hỏi, không mở lại màn. */
+  if (k === 'POS' && S.duong[S.duong.length - 1] === 'ban-tai-quay') return true;
   if (document.querySelector('.sh')) {
     if ((+lan || 0) < 120) setTimeout(function () { vgbMoTuThongBao(url, (+lan || 0) + 1); }, 500);
     return false;
