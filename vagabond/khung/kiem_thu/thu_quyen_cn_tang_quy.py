@@ -266,9 +266,9 @@ def tang_nen():
             for mod,fn in [(old,legacy),(t,current)]:
                 with _world(scope=scope,roles=['Sales User']),du_lieu_tang() as calls,patch.dict(mod.__dict__,{'_diem_cua_don':lambda q:'DB-THU','_ten_diem':lambda:[],'_thieu_tai_khoan':lambda:0}):
                     r=getattr(mod,fn)();got.append((r,calls))
-            # v1183 thêm chặng Chưa khai xong: hai ô trên dòng, một chip và một lượt đếm ảnh (chỉ khoá đơn đã lọc phạm vi). Còn lại giữ y nền.
+            # v1183 thêm chặng Chưa khai xong, v1185 thêm con_thieu: ba ô trên dòng, một chip và một lượt đếm ảnh (chỉ khoá đơn đã lọc phạm vi). Còn lại giữ y nền.
             moi,goi=got[1]
-            for d in (moi[2] if isinstance(moi,tuple) else moi.get('dong') or []):d.pop('chua_khai',None);d.pop('chang_tang',None)
+            for d in (moi[2] if isinstance(moi,tuple) else moi.get('dong') or []):d.pop('chua_khai',None);d.pop('chang_tang',None);d.pop('con_thieu',None)
             if 'cac_chang' in moi:moi['cac_chang']=[c for c in moi['cac_chang'] if c['k']!='chua_khai']
             if 'cac_chang' in got[0][0]:got[0][0]['cac_chang']=[c for c in got[0][0]['cac_chang'] if c['k']!='chua_khai']
             assert (got[0][0],[c for c in got[0][1] if c[0]!='File'])==(moi,[c for c in goi if c[0]!='File']),current

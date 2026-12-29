@@ -2098,11 +2098,9 @@ function vclMo(x) {
      app. Man Viec can lam ma day nguoi ta sang may tinh thi coi nhu khong
      co man. */
   if (l === 'nop_quy') return go(function () { BNT_TOI = 0; nqXem = x.ma; return scrNopQuyXem(); });
-  /* Chi loc san o tim ve dung don do, KHONG mo san phan chi tiet: phan do
-     doc chi tiet bang mot loi goi rieng luc nguoi ta bam vao, mo san ma
-     chua goi thi no dung mai o cau "Dang doc tung mon". */
+  /* v1185: lọc đúng đơn đó và bày sẵn chi tiết (dtgMoSan); màn tự đọc chi tiết khi có danh sách. */
   if (l === 'hang_tang') return go(function () {
-    dtgChang = ''; dtgKy = ''; dtgDiem = ''; dtgLoai = ''; dtgTim = x.ma; dtgCua = 'DUYETTANG'; return scrDuyetTang();
+    dtgChang = ''; dtgKy = ''; dtgDiem = ''; dtgLoai = ''; dtgTim = x.ma; dtgMoSan = x.ma; dtgCua = 'DUYETTANG'; return scrDuyetTang();
   });
   /* v641: tệp đối soát tải tay (hay thư không chữ ký) chờ giám đốc duyệt: mở
      thẳng màn chi tiết nguồn, có nút Duyệt và Từ chối. */

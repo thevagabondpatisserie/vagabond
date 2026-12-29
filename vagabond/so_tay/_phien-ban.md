@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1193
+- Giám đốc duyệt đơn hàng tặng
+Mới: Màn duyệt đơn tặng có nút Duyệt ngay trên từng đơn, kèm lời đề xuất của hệ thống, chạm một lần là mở. | Giám đốc duyệt đơn hàng tặng
+
 ## v1192
 - Xuất huỷ hàng hỏng, hết hạn
 - Ghi sổ hoặc bỏ phiếu xuất đang chờ
