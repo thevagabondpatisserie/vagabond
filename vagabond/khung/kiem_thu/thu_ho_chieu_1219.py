@@ -42,6 +42,7 @@ def _():
 def _():
 	la("hai cỡ, mua lặp", _ten([_d("Bánh A, size 12cm", 1), _d("Bánh A, size 16cm", 2, "HD2"), _d("bánh a", 1, "HD3")]), ["Bánh A"])
 	la("quà 0 đ", _ten([_d("Bánh A", 1, tien=0)]), [])
+	la("hoàn nửa tiền giữ bánh còn dấu, hoàn hết tiền thì mất", [_ten([_d("Bánh A", 1, tien=1000), _d("Bánh A", 0, tien=-n)]) for n in (500, 1000)], [["Bánh A"], []])
 	la("trả một phần, trả hết", [_ten([_d("Bánh A", 3), _d("Bánh A", -n)]) for n in (1, 3)], [["Bánh A"], []])
 	la("trả hoá đơn này, còn hoá đơn kia", _ten([_d("Bánh A", 1), _d("Bánh A", -1), _d("Bánh A", 1, "HD2")]), ["Bánh A"])
 	ds = [_d("Bánh A", 1, ngay="2026-12-03"), _d("Bánh B", 2, "HD2", "2026-12-01"), _d("Bánh B", -2, "HD2", "2026-12-05"), _d("Bánh B", 1, "HD3", "2026-12-06"), _d("Bánh C", 1, "HD4", "2026-12-02")]

@@ -631,7 +631,7 @@ def _tinh_mot(km, gio, tong_hd):
 
 	if not giam and not them:
 		return {"giam": 0, "dien_giai": "hoá đơn chưa có món ưu đãi của chương trình", "them_mon": []}
-	return {"giam": giam, "dien_giai": ", ".join(ten_uu_dai) or "đủ điều kiện", "them_mon": them, "so_qua": sum(tang_dem.values())}
+	return {"giam": giam, "dien_giai": ", ".join(ten_uu_dai) or "đủ điều kiện", "them_mon": them, "so_qua": sum(tang_dem.values()), "mon_qua": tang_dem}
 
 
 def _ten_mon(ma):
@@ -1276,6 +1276,7 @@ def tinh(items, ctkm=None, ma=None, combo=None, quay=None, nguon=None,
 			"giam": _vnd(giam),
 			"dien_giai": kq.get("dien_giai") or "",
 			"so_qua": flt(kq.get("so_qua")),
+			"mon_qua": kq.get("mon_qua") or {},
 			"can_otp": cint(km.get("can_otp")),
 			"voucher": ma if km["name"] == ma_ctkm_tu_voucher else "",
 		})
@@ -1355,6 +1356,7 @@ def ghi_su_dung(kq, si_name=None, quay=None, nguon=None, khach=None, sdt=None,
 				"hoa_don": si_name,
 				"tien_giam": flt(a.get("giam")),
 				"so_qua": flt(a.get("so_qua")),
+				"mon_qua": frappe.as_json(a["mon_qua"]) if a.get("mon_qua") else "",  # v1219: món đã tặng lúc đó, chương trình đổi món sau này không ảnh hưởng
 				"thu_ngan": frappe.session.user,
 				"quay": (quay or "").strip(),
 				"kenh": (nguon or "").strip(),
@@ -2207,6 +2209,7 @@ def giu_luot_web(kq, khach=None, sdt=None, ngay=None, ghi_chu=""):
 			"voucher": a.get("voucher") or "",
 			"hoa_don": None,
 			"tien_giam": flt(a.get("giam")),
+			"mon_qua": frappe.as_json(a["mon_qua"]) if a.get("mon_qua") else "",
 			"thu_ngan": frappe.session.user,
 			"quay": "",
 			"kenh": NGUON_WEB,

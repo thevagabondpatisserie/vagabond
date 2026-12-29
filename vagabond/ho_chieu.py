@@ -29,32 +29,42 @@ def _cac_ct():
 
 def _dong_ban(khach, km):
 	"""Dòng bánh thuộc bộ sưu tập trên hoá đơn đã ghi sổ của khách, từ ngày bắt đầu đếm. Hoá đơn trả hàng có số lượng âm."""
+	from vagabond.ghi_so_dieu_kien import HANG_TANG
 	from vagabond.khuyen_mai import NGUON_KHONG_GIAM_HANG
+	from vagabond.lai_khach import sql_hoan_tien
 
 	nhom = T.dong(km.get("hc_nhom"))
 	if not khach or not nhom:
 		return []
-	return frappe.db.sql("""select if(s.is_return = 1, ifnull(s.return_against, s.name), s.name) hd, i.item_code ma, it.item_name ten, it.image anh, i.stock_qty sl, i.base_net_amount tien, s.posting_date ngay
+	# g là hoá đơn gốc: nguồn, cách trả tiền, ngày của hoá đơn trả đều xét theo hoá đơn gốc. Hoàn một phần tiền thì khách giữ bánh.
+	return frappe.db.sql("""select g.name hd, i.item_code ma, it.item_name ten, it.image anh, if(""" + sql_hoan_tien("s", "g") + """, 0, i.stock_qty) sl,
+			i.base_net_amount tien, s.posting_date ngay
 		from `tabSales Invoice` s join `tabSales Invoice Item` i on i.parent = s.name join `tabItem` it on it.name = i.item_code
-		left join `tabSales Invoice` g on g.name = s.return_against
+		join `tabSales Invoice` g on g.name = if(s.is_return = 1, ifnull(s.return_against, s.name), s.name)
 		where s.customer = %(kh)s and s.docstatus = 1 and ifnull(s.vgb_huy, 0) = 0 and it.item_group in %(nhom)s
-			and if(s.is_return = 1, ifnull(g.posting_date, s.posting_date), s.posting_date) >= %(tu)s
-			and ifnull(s.custom_nguon, '') not in %(bo)s""",
-		{"kh": khach, "nhom": tuple(nhom), "tu": getdate(km.get("hc_tu_ngay") or nowdate()), "bo": tuple(NGUON_KHONG_GIAM_HANG)}, as_dict=True)
+			and g.posting_date >= %(tu)s and ifnull(g.custom_nguon, '') not in %(bo)s and ifnull(g.vgb_pt_thanh_toan, '') != %(tang)s""",
+		{"kh": khach, "nhom": tuple(nhom), "tu": getdate(km.get("hc_tu_ngay") or nowdate()), "bo": tuple(NGUON_KHONG_GIAM_HANG), "tang": HANG_TANG}, as_dict=True)
 
 
 def _qua_tai_quay(ds_hd):
-	"""{(hoá đơn, món): số được tặng} của các hoá đơn quầy. Đơn đặt không tính ở đây: món quà của nó đã là dòng 0 đ."""
+	"""{(hoá đơn, món): số được tặng} của các hoá đơn quầy. Đơn đặt không tính ở đây: món quà của nó đã là dòng 0 đ.
+	Đọc món ĐÃ tặng ghi ở từng lượt dùng. Lượt cũ, trước khi có ô đó, thì suy theo chương trình."""
 	if not ds_hd:
 		return {}
-	ra = {}
+	ra, cu = {}, []
+	for r in frappe.db.sql("""select name, hoa_don, mon_qua from `tabVagabond CTKM Su Dung`
+			where hoa_don in %(hd)s and ifnull(don, '') = '' and ifnull(da_tra, 0) = 0""", {"hd": tuple(ds_hd)}, as_dict=True):
+		if not r.mon_qua:
+			cu.append(r.name)
+		for ma, sl in (frappe.parse_json(r.mon_qua) if r.mon_qua else {}).items():
+			ra[(r.hoa_don, ma)] = ra.get((r.hoa_don, ma), 0) + flt(sl)
 	for r in frappe.db.sql("""select u.hoa_don hd, m.item_code ma, sum(ifnull(nullif(m.so_luong, 0), 1) * greatest(1, ifnull(u.so_qua, 0) / b.bo)) sl
 			from `tabVagabond CTKM Su Dung` u join `tabVagabond CTKM` k on k.name = u.ctkm and k.cach_thuc in ('Tang mon', 'Mua X tang Y')
 			join `tabVagabond CTKM Mon` m on m.parent = k.name and m.parenttype = 'Vagabond CTKM' and m.vai_tro != 'Dieu kien'
 			join (select parent, sum(ifnull(nullif(so_luong, 0), 1)) bo from `tabVagabond CTKM Mon` where parenttype = 'Vagabond CTKM' and vai_tro != 'Dieu kien' group by parent) b
 				on b.parent = k.name
-			where u.hoa_don in %(hd)s and ifnull(u.don, '') = '' and ifnull(u.da_tra, 0) = 0 group by u.hoa_don, m.item_code""", {"hd": tuple(ds_hd)}, as_dict=True):
-		ra[(r.hd, r.ma)] = flt(r.sl)
+			where u.name in %(cu)s group by u.hoa_don, m.item_code""", {"cu": tuple(cu)}, as_dict=True) if cu else []:
+		ra[(r.hd, r.ma)] = ra.get((r.hd, r.ma), 0) + flt(r.sl)
 	return ra
 
 

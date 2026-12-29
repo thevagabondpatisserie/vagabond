@@ -72,19 +72,20 @@ def cac_dau(dong_ban, qua=None):
 	"""Dấu của một khách từ các dòng hoá đơn đã ghi sổ: [{ten, ma, anh, ngay}], xếp theo ngày mua đầu tiên.
 	dong_ban: [{hd (hoá đơn gốc), ten, ma, sl (âm khi trả hàng), tien, ngay, anh}]. Món 0 đ là quà, không đóng dấu.
 	qua: {(hd, ma): số món được tặng}, vì hoá đơn quầy để giá bán ở dòng quà rồi trừ trên cả hoá đơn.
-	Tính số còn lại trên từng hoá đơn trước: trả hoá đơn này không làm mất bánh mua ở hoá đơn khác. Trả hết mới mất dấu, mua lặp vẫn một dấu."""
+	Tính số còn lại trên từng hoá đơn trước: trả hoá đơn này không làm mất bánh mua ở hoá đơn khác. Trả hết hàng hay hoàn hết tiền mới mất dấu, hoàn một phần tiền (sl 0) thì còn, mua lặp vẫn một dấu."""
 	con = {}
 	for r in dong_ban or []:
 		if not T.so(r.get("tien")):
 			continue
-		g = con.setdefault((r.get("hd"), r.get("ma")), {"ten": r.get("ten"), "ma": r.get("ma"), "anh": r.get("anh") or "", "ngay": None, "sl": 0.0})
+		g = con.setdefault((r.get("hd"), r.get("ma")), {"ten": r.get("ten"), "ma": r.get("ma"), "anh": r.get("anh") or "", "ngay": None, "sl": 0.0, "tien": 0.0})
 		g["sl"] += T.so(r.get("sl"))
+		g["tien"] += T.so(r.get("tien"))
 		if T.so(r.get("sl")) > 0 and (g["ngay"] is None or str(r.get("ngay")) < str(g["ngay"])):
 			g["ngay"] = r.get("ngay")
 	gop = {}
 	for k, g in con.items():
 		ten, loai = loai_banh(g["ten"])
-		if not loai or g["ngay"] is None or g["sl"] - T.so((qua or {}).get(k)) <= 0.0001:
+		if not loai or g["ngay"] is None or g["tien"] <= 0.5 or g["sl"] - T.so((qua or {}).get(k)) <= 0.0001:
 			continue
 		x = gop.setdefault(loai, {"ten": ten, "ma": g["ma"], "anh": g["anh"], "ngay": g["ngay"]})
 		x["anh"] = x["anh"] or g["anh"]

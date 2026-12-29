@@ -220,6 +220,27 @@ def _():
 		la("khách trả đúng một bánh", flt(r["grand_total"]), 100000)
 		frappe.db.set_value("Sales Invoice", r["name"], "docstatus", 1, update_modified=False)  # chỉ xét phép đếm dấu, không ghi sổ
 		try:
-			la("dấu", sorted(d["ten"] for d in P.dau(kh, frappe.get_doc(Q.KM, km))), ["Croissant Thử", "Tarte Thử"])
+			dem = lambda: sorted(d["ten"] for d in P.dau(kh, frappe.get_doc(Q.KM, km)))  # noqa: E731
+			la("dấu", dem(), ["Croissant Thử", "Tarte Thử"])
+			frappe.db.sql("update `tabVagabond CTKM Mon` set item_code = %s where parent = %s and vai_tro != 'Dieu kien'", (a, km))
+			la("chương trình đổi món quà: bánh từng được tặng vẫn không có dấu, bánh đã mua không mất dấu", dem(), ["Croissant Thử", "Tarte Thử"])
 		finally:
 			frappe.db.set_value("Sales Invoice", r["name"], "docstatus", 0, update_modified=False)
+
+
+@ca("v1219 bench: hoàn một phần tiền thì khách giữ bánh nên còn dấu, hoàn hết thì mất; hoá đơn Hàng tặng không có dấu, kể cả khi có hoá đơn trả của nó")
+def _():
+	nhom = _nhom("Banh")
+	ds = [_banh("%s Thử" % t, nhom) for t in ("Tarte", "Babka", "Croissant", "Entremet")]
+	kh = _khach(SDT[0])
+	with _canh():
+		km = frappe.get_doc(Q.KM, _ct(ds[0], nhom, moc=9))
+		hd = [_hd(kh, (m, 2, 100000)) for m in ds]
+		dem = lambda: sorted(d["ten"] for d in P.dau(kh, km))  # noqa: E731
+		la("bốn hoá đơn mua", len(dem()), 4)
+		B18._hoan(hd[1], 100000)
+		B18._hoan(hd[2], 200000)
+		la("hoàn nửa tiền còn dấu, hoàn hết thì mất", dem(), ["Babka Thử", "Entremet Thử", "Tarte Thử"])
+		_tra(hd[3], 1)
+		frappe.db.set_value("Sales Invoice", hd[3], "vgb_pt_thanh_toan", "Hàng tặng", update_modified=False)
+		la("hàng tặng, trả một phần", dem(), ["Babka Thử", "Tarte Thử"])
