@@ -32892,7 +32892,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1189';
+var APPVER = '1190';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -39113,6 +39113,17 @@ async function sgMoDon(d, m) {
     } });
 }
 
+/* Dòng mã chứng từ đã nối. Quá ba mã thì chỉ hiện hai mã đầu và số còn lại, chạm mới mở đủ (AGENTS điều 17). */
+function poMaNoi(nhan, ds, rong) {
+  ds = ds || [];
+  var dam = function (x) { return '<b>' + x.map(h).join(', ') + '</b>'; };
+  if (!ds.length) return '<div>' + nhan + ': <span style="color:#b45309">' + rong + '</span></div>';
+  if (ds.length <= 3) return '<div>' + nhan + ': ' + dam(ds) + '</div>';
+  return '<div>' + nhan + ' (' + ds.length + '): ' + dam(ds.slice(0, 2)) + ' và ' + (ds.length - 2) + ' nữa</div>' +
+    '<details><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:13.5px;color:#0B7C93">Xem đủ ' + ds.length + ' mã</summary>' +
+    '<div style="padding-bottom:8px">' + ds.map(function (x) { return '<div><b>' + h(x) + '</b></div>'; }).join('') + '</div></details>';
+}
+
 async function scrDonMuaXem() {
   frame('Đơn mua hàng', '<div class="emp"><div class="e1">⏳</div></div>');
   var d;
@@ -39188,8 +39199,10 @@ async function scrDonMuaXem() {
 
   html += bgmHoSo(d);
   html += '<div class="sec">Đã nối với</div><div class="card" style="padding:12px 14px;font-size:13.5px;line-height:1.8">' +
-    '<div>Phiếu nhập kho: ' + (d.phieu_nhap.length ? '<b>' + d.phieu_nhap.map(h).join(', ') + '</b>' : '<span style="color:#b45309">chưa có phiếu nào</span>') + '</div>' +
-    '<div>Hoá đơn mua: ' + (d.hoa_don.length ? '<b>' + d.hoa_don.map(h).join(', ') + '</b>' : '<span style="color:#b45309">chưa có hoá đơn nào</span>') + '</div>' +
+    poMaNoi('Phiếu nhập kho', d.phieu_nhap, 'chưa có phiếu nào') +
+    poMaNoi('Hoá đơn mua', d.hoa_don, (d.hoa_don_nhap || []).length ? 'chưa ghi sổ' : 'chưa có hoá đơn nào') +
+    /* v1186: hoá đơn đã nối mà Kế toán chưa ghi sổ thì nói rõ, để Thu mua khỏi đi tìm. */
+    ((d.hoa_don_nhap || []).length ? poMaNoi('Hoá đơn chờ Kế toán ghi sổ', d.hoa_don_nhap) : '') +
     '</div>';
 
   var bx = frame('Đơn mua hàng', html, d.docstatus === 0 && !d.giao_du ? { footer: '<button type="button" class="btn" id="bgmXn" style="margin:0">Xác nhận đơn mua</button>' } : undefined);
@@ -60976,6 +60989,7 @@ async function scrTraTruocTao() {
       (x.da_tra_truoc > 0 ? ' · <span style="color:#0f766e">đã ứng ' + money(x.da_tra_truoc) + '</span>' : '') +
       (x.da_lap_hd > 0 ? ' · đã lập HĐ ' + Math.round(x.da_lap_hd) + '%' : '') + '</div>' +
       (x.lap_duoc ? '' : '<div style="font-size:11.5px;color:#b45309;margin-top:4px">' + h(x.vi_sao) + '</div>') +
+      (x.nhac_hd ? '<div style="font-size:13px;color:#b45309;margin-top:4px">' + h(x.nhac_hd) + '</div>' : '') +
       '</div>';
   });
   html += '</div></div>';
@@ -61003,6 +61017,7 @@ async function scrTraTruocTao() {
   /* ---------- 3. So tien ---------- */
   if (ttChiTiet && ttChiTiet.lap_duoc) {
     html += '<div class="sec">3 · Số tiền trả trước</div><div class="card" style="padding:10px 12px">' +
+      (ttChiTiet.nhac_hd ? '<div id="ttNhacHd" style="font-size:13px;line-height:1.5;color:#b45309;margin-bottom:8px">' + h(ttChiTiet.nhac_hd) + '</div>' : '') +
       '<input class="tin" id="ttTien" data-oso="tien" inputmode="numeric" placeholder="0" value="' + (ttSoTien ? money(ttSoTien) : '') + '" style="font-size:20px;font-weight:800;text-align:right">' +
       '<div style="font-size:12px;color:#6b7280;margin-top:7px;line-height:1.5">Nhiều nhất <b>' + money(ttChiTiet.tran) + ' đ</b>, là phần còn lại của đơn sau khi trừ khoản đã ứng.</div>' +
       kmHangChip([25, 30, 50, 70, 100].map(function (p) {

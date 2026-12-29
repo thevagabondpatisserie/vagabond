@@ -70,6 +70,7 @@ async function scrTraTruocTao() {
       (x.da_tra_truoc > 0 ? ' · <span style="color:#0f766e">đã ứng ' + money(x.da_tra_truoc) + '</span>' : '') +
       (x.da_lap_hd > 0 ? ' · đã lập HĐ ' + Math.round(x.da_lap_hd) + '%' : '') + '</div>' +
       (x.lap_duoc ? '' : '<div style="font-size:11.5px;color:#b45309;margin-top:4px">' + h(x.vi_sao) + '</div>') +
+      (x.nhac_hd ? '<div style="font-size:13px;color:#b45309;margin-top:4px">' + h(x.nhac_hd) + '</div>' : '') +
       '</div>';
   });
   html += '</div></div>';
@@ -97,6 +98,7 @@ async function scrTraTruocTao() {
   /* ---------- 3. So tien ---------- */
   if (ttChiTiet && ttChiTiet.lap_duoc) {
     html += '<div class="sec">3 · Số tiền trả trước</div><div class="card" style="padding:10px 12px">' +
+      (ttChiTiet.nhac_hd ? '<div id="ttNhacHd" style="font-size:13px;line-height:1.5;color:#b45309;margin-bottom:8px">' + h(ttChiTiet.nhac_hd) + '</div>' : '') +
       '<input class="tin" id="ttTien" data-oso="tien" inputmode="numeric" placeholder="0" value="' + (ttSoTien ? money(ttSoTien) : '') + '" style="font-size:20px;font-weight:800;text-align:right">' +
       '<div style="font-size:12px;color:#6b7280;margin-top:7px;line-height:1.5">Nhiều nhất <b>' + money(ttChiTiet.tran) + ' đ</b>, là phần còn lại của đơn sau khi trừ khoản đã ứng.</div>' +
       kmHangChip([25, 30, 50, 70, 100].map(function (p) {

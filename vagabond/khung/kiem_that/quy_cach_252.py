@@ -18,7 +18,7 @@ def _luu(doc):
     return doc
 
 
-def _nen():
+def _nen(co_don=False):
     ct = nen.cong_ty()
     kho = nen.mot_kho(ct)
     for field, val in [('enable_serial_and_batch_no_for_item', 1), ('use_serial_batch_fields', 1)]:
@@ -30,11 +30,20 @@ def _nen():
     mon.append('uoms', dict(uom=hop, conversion_factor=500))
     mon.save(ignore_permissions=True)
     lo = _lo_thu(ma).name
+    noi = {}
+    if co_don:
+        # v1186: đơn mua đặt lúc danh mục còn hệ số 500, phiếu nhập đi từ đơn đó.
+        po = frappe.get_doc(dict(doctype='Purchase Order', company=ct, supplier=nen.mot_nha_cung_cap(),
+            currency='VND', conversion_rate=1, transaction_date=add_days(today(), -4), schedule_date=add_days(today(), -3),
+            items=[dict(item_code=ma, qty=18, uom=hop, conversion_factor=500, rate=300000, warehouse=kho,
+                schedule_date=add_days(today(), -3))]))
+        _luu(po); po.submit()
+        noi = dict(purchase_order=po.name, purchase_order_item=po.items[0].name)
     pr = frappe.get_doc(dict(doctype='Purchase Receipt', company=ct,
         supplier=nen.mot_nha_cung_cap(), currency='VND', conversion_rate=1,
         posting_date=add_days(today(), -3), posting_time='10:00:00', set_posting_time=1,
         items=[dict(item_code=ma, qty=18, uom=hop, conversion_factor=500,
-            rate=300000, warehouse=kho, batch_no=lo, use_serial_batch_fields=1)]))
+            rate=300000, warehouse=kho, batch_no=lo, use_serial_batch_fields=1, **noi)]))
     # Dựng lịch sử bằng Document thật: lúc nhập danh mục còn hệ số500.
     # Sau đó sửa danh mục thành1000; không tắt hook hay Server Script live.
     _luu(pr); pr.submit()

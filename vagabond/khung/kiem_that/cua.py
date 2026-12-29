@@ -425,3 +425,5 @@ from vagabond.khung.kiem_that import thu_kho_nen_1172  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_mon_may_tinh_1184  # noqa: F401,E402
 # v1186 đơn mới không bị sót: giờ đặt, nhãn Chưa xem, tìm nhiều mã.
 from vagabond.khung.kiem_that import thu_don_moi_1186  # noqa: F401,E402
+# v1186 đơn mua nhận ra hoá đơn nối qua phiếu nhập.
+from vagabond.khung.kiem_that import thu_don_mua_hoa_don_1186  # noqa: F401,E402
