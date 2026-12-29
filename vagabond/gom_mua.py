@@ -225,9 +225,11 @@ def dung_man(dong, cho):
 def doc_phan_chot(dong, lua_chon, ncc_nhom):
 	"""Các phần (từng hãng) của mỗi món gửi lên. THUẦN, gọi sau `doc_dong_chot`.
 
+	`moi` là ba ô của hàng chưa có hoá đơn, không có tên để đối chiếu nên lấy đúng chữ người ghi.
 	Trả ({ma: [{sl, ncc, hang, gia, khong_ten}]}, lỗi). `hang` là lựa chọn đọc từ máy chủ, không tin tên
 	gửi lên: tên không còn trong danh sách thì từ chối. Dòng không gửi tên thì mua của
 	nhà cung cấp của nhóm, `hang` trống."""
+	from vagabond import dac_diem_hang as dd
 	from vagabond import ten_hang_ncc as th
 
 	if isinstance(dong, str):
@@ -238,9 +240,19 @@ def doc_phan_chot(dong, lua_chon, ncc_nhom):
 		if not ma:
 			continue
 		ten, ncc = str(x.get("ten") or "").strip(), str(x.get("ncc") or "").strip() or ncc_nhom
-		hang = th.tim(lua_chon.get(ma), ten, ncc) if ten else None
+		hang = th.tim(lua_chon.get(ma), ten, ncc, x.get("hieu")) if ten else None
 		if ten and not hang:
 			return None, "Tên hàng \"%s\" không còn trong danh sách của món %s. Tải lại màn rồi chọn lại." % (ten, ma)
+		if not ten and x.get("moi"):
+			try:
+				gui = dd.doc_gui({n: ["", v] for n, v in dict(x["moi"]).items()}) or {}
+			except (ValueError, TypeError) as e:
+				return None, str(e) if str(e).startswith("Ô ") else "Nhãn hiệu, xuất xứ, quy cách của món %s chưa đọc được. Tải lại màn rồi ghi lại." % ma
+			bo = {n: gui[n][1] if n in gui else "" for n in dd.NGUOI_GHI}
+			if not bo[dd.HIEU]:
+				return None, "Món %s còn trống Nhãn hiệu của hàng mới." % ma
+			hang = next((o for o in lua_chon.get(ma) or [] if o.get("moi") and o["ncc"] == ncc and o["bo"] == bo), None) or {
+				"ten": "", "ncc": ncc, "dvt": "", "he_so": 0.0, "gia": 0.0, "ngay": "", "moi": 1, "bo": bo, "hieu": bo[dd.HIEU]}
 		sl = float(str(x.get("sl")).replace(",", "."))
 		if sl > EPS and not ncc:
 			return None, "Món %s chưa có nhà cung cấp. Chọn nhà cung cấp rồi chốt." % ma
@@ -533,7 +545,7 @@ def _gan_ten_hang(nhom, cac_ma):
 			m["gia"] = th.gia_mot_don_vi_kho(None, ds_, m["gia"])
 			m["hang"] = [dict(o, ten_ncc=ten.get(o["ncc"]) or o["ncc"],
 				gia=th.gia_mot_don_vi_kho(o, ds_, m["gia"]),
-				da_chot=hdm.da_chot(o["ten"], m.get("hang_duoc_mua"))) for o in ds_]
+				da_chot=hdm.da_chot(o["ten"] or o.get("hieu"), m.get("hang_duoc_mua"))) for o in ds_]
 			m["hang_chon"] = next((i for i, o in enumerate(ds_) if o is chon), -1)
 		g["tien"] = round(sum(m["mua"] * _gia_hien(m) for m in g["mon"]))
 		g["tien_thue"] = round(sum(m["mua"] * _gia_hien(m) * flt(m.get("thue")) / 100 for m in g["mon"]))
@@ -616,6 +628,7 @@ def _lap_don(ncc, dong, chia, phan=None, lua_chon=None, dan=None, khong_ten=()):
 	dan: {mã: (lời dặn, bộ phận nhận)} thu mua đã xem trên màn; mã không có thì hook điền.
 	khong_ten: các món Thu mua chọn Không ghi tên hàng."""
 	from vagabond import bao_bi, don_vi_mua, gop_dong_mua
+	from vagabond import dac_diem_hang as dd
 	from vagabond import ten_hang_ncc as th
 
 	po = frappe.new_doc("Purchase Order")
@@ -643,8 +656,13 @@ def _lap_don(ncc, dong, chia, phan=None, lua_chon=None, dan=None, khong_ten=()):
 			"stock_uom": d.get("dvt"), "conversion_factor": cf, "warehouse": d.get("kho"),
 			"schedule_date": max(getdate(d["ngay"]), po.schedule_date) if d.get("ngay") else po.schedule_date,
 			"material_request": d["phieu"], "material_request_item": d["ten"]}
-		if hang:
+		# Nhãn hiệu gắn TRƯỚC khi gộp: hai nhãn hiệu cùng tên, cùng giá phải ra hai dòng.
+		if hang and hang.get("moi"):
+			dong_po[dd.O] = dd.viet(list(hang["bo"].items()))
+		elif hang:
 			dong_po[th.O_HANG] = hang["ten"]
+			if hang.get("hieu") is not None:
+				dong_po[dd.O] = dd.tinh([dict(dd.cua_dong(dong_po, ncc), ten_mon=d.get("ten_mon"), hieu=hang["hieu"])])[0]
 		if d["ma"] in (dan or {}):
 			dong_po[bao_bi.O_DAN], dong_po[bao_bi.O_GIAO] = dan[d["ma"]]
 		g = gia_tay if gia_tay is not None else th.gia_mot_don_vi_kho(hang, (lua_chon or {}).get(d["ma"]), gia.get(d["ma"]))

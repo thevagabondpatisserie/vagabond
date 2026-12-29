@@ -195,13 +195,14 @@ def gia_chung_dung(gia_chung, lua_chon):
 	return flt(dung[0]["gia"]) if dung else 0.0
 
 
-def tim(lua_chon, ten, ncc):
-	"""Lựa chọn đúng tên và đúng nhà cung cấp, không có thì None. THUẦN."""
+def tim(lua_chon, ten, ncc, hieu=None):
+	"""Lựa chọn đúng tên và đúng nhà cung cấp, không có thì None. Một tên có nhiều nhãn hiệu thì phải đúng cả nhãn
+	hiệu; không nói nhãn hiệu nào thì None, không đoán. THUẦN."""
 	k = khoa(ten)
-	for o in lua_chon or []:
-		if k and o["ncc"] == ncc and khoa(o["ten"]) == k:
-			return o
-	return None
+	ds = [o for o in lua_chon or [] if k and o["ncc"] == ncc and khoa(o["ten"]) == k]
+	if len(ds) > 1:
+		ds = [o for o in ds if hieu is not None and khoa(o.get("hieu")) == khoa(hieu)]
+	return ds[0] if ds else None
 
 
 def gia_mot_don_vi_kho(hang, lua_chon, gia_chung):
@@ -272,9 +273,12 @@ def xep_dong_nhap(dong_nhap, ten, gia_kho, ten_dong_khac=()):
 
 	Phiếu chỉ có một tên hàng (hay chưa ghi tên) thì giữ nguyên thứ tự cũ. Có từ hai tên:
 	đúng tên trước, rồi dòng chưa ghi tên, rồi dòng tên khác, sau cùng là dòng mà một dòng
-	hoá đơn khác gọi đúng tên. Cùng hạng thì dòng có giá gần giá hoá đơn hơn đứng trước."""
+	hoá đơn khác gọi đúng tên. Cùng tên (hay cùng chưa có tên) mà hai nhãn hiệu thì xét theo giá. Cùng hạng thì dòng có giá gần giá hoá đơn hơn đứng trước."""
 	ds = list(dong_nhap or [])
-	if len({khoa(r.get(O_HANG)) for r in ds if khoa(r.get(O_HANG))}) < 2:
+	from vagabond.dac_diem_hang import HIEU, O, doc
+
+	hieu = {khoa(dict(doc(r.get(O))).get(HIEU)) for r in ds} - {""}
+	if len({khoa(r.get(O_HANG)) for r in ds if khoa(r.get(O_HANG))}) < 2 and len(hieu) < 2:
 		return ds
 	k, khac = khoa(ten), {khoa(x) for x in ten_dong_khac or () if khoa(x)} - {khoa(ten)}
 
@@ -478,10 +482,13 @@ def lua_chon(cac_ma):
 		a["ncc"] = sorted(da_ban.get((a["mst"], khoa(a["ten"])), ())) or ncc_theo_mst.get(a["mst"], [])
 	anh_xa, dong = gop_ma_con(anh_xa, dong, con, don_vi, dvt_kho)
 	ra = {m: ds for m, ds in gom_lua_chon(anh_xa, dong, don_vi, dvt_kho).items() if m in hoi}
+	from vagabond import dac_diem_hang
+
+	ra = dac_diem_hang.them_lua_chon(ra, hoi, con, don_vi, dvt_kho)
 	mon = ten_de_so(ra)
 	for m, ds in ra.items():
 		for o in ds:
-			o["khac_hang"] = 1 if khac_hang(mon.get(m), o["ten"]) else 0
+			o["khac_hang"] = 1 if khac_hang(mon.get(m), o["ten"] or o.get("dd")) else 0
 	return ra
 
 
@@ -489,10 +496,13 @@ def dien_don_mua(doc, method=None):
 	"""Đơn mua MỚI, mọi đường lập (app, Desk): dòng chưa ghi tên hàng thì điền tên của lần
 	mua gần nhất từ đúng nhà cung cấp, chỉ khi đơn vị của dòng đúng cỡ của tên đó (khác cỡ
 	thì để trống, không đoán hãng khác). Tên khác hạng với món thì không điền. Món Thu mua đã
-	bấm Không ghi tên hàng nằm ở flags.vgb_khong_ten. Hỏng thì bỏ qua, không chặn việc mua hàng."""
+	bấm Không ghi tên hàng nằm ở flags.vgb_khong_ten. Dòng đã ghi Nhãn hiệu mà chưa có tên là hàng mới
+	chưa có hoá đơn: điền tên của hãng cũ vào là đặt nhầm. Hỏng thì bỏ qua, không chặn việc mua hàng."""
 	if cint(doc.get("docstatus")) != 0 or not doc.get("supplier"):
 		return
-	trong = [r for r in doc.get("items") or [] if r.get("item_code") and not khoa(r.get(O_HANG))
+	from vagabond import dac_diem_hang as dd
+
+	trong = [r for r in doc.get("items") or [] if r.get("item_code") and not khoa(r.get(O_HANG)) and not dd.bo_hang_moi(r.get(dd.O), "")
 		and r.item_code not in ((getattr(doc, "flags", None) or {}).get("vgb_khong_ten") or ())]
 	if not trong or not doc.is_new():
 		return
@@ -504,6 +514,9 @@ def dien_don_mua(doc, method=None):
 	for r in trong:
 		o = mac_dinh(lc.get(r.item_code), doc.supplier)
 		if o and dung_quy_cach(o, r.get("uom"), r.get("conversion_factor"), r.get("stock_uom")):
+			if o.get("moi"):
+				r.set(dd.O, o["dd"])
+				continue
 			r.set(O_HANG, o["ten"])
 
 

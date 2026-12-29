@@ -220,7 +220,7 @@ def phieu_con_hang(ncc, cong_ty=None):
 	for r in dong_hieu_luc(frappe.get_all("Purchase Receipt Item",
 		filters={"parent": ["in", [p["name"] for p in ds]], "docstatus": 1},
 		fields=["name", "parent", "item_code", "item_name", "qty", "rate", "amount", "billed_amt",
-			"uom", "conversion_factor", "stock_uom", "stock_qty", "vgb_hang_mua"],
+			"uom", "conversion_factor", "stock_uom", "stock_qty", "vgb_hang_mua", "vgb_dac_diem"],
 		order_by="parent asc, idx asc", limit_page_length=0)):
 		r["hs"] = dvt_mua.he_so(r.get("conversion_factor"))
 		r["nhan"] = dvt_mua.ton(r.get("qty"), r["hs"])

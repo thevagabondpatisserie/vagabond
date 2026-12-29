@@ -378,7 +378,7 @@ Máy điền giá, tên hàng của lần mua gần nhất. Khác thực tế th
 - Mỗi lần sửa có ghi chú trên đơn: ai sửa, giá cũ, giá mới.
 
 ## Nhãn hiệu, xuất xứ, quy cách trên đơn mua
-Từ khoá: nhãn hiệu, thương hiệu, xuất xứ, quy cách, chất liệu, in ấn, tên hàng dài, bản in đơn mua, PO, đơn đặt hàng, vỏ hộp
+Từ khoá: nhãn hiệu, thương hiệu, xuất xứ, quy cách, hàng mới, hãng mới, bao bì, hai hãng cùng tên, chất liệu, in ấn, tên hàng dài, bản in đơn mua, PO, đơn đặt hàng, vỏ hộp
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -399,9 +399,29 @@ Dưới tên món, đơn mua ghi riêng từng dòng Nhãn hiệu, Xuất xứ, 
 - Ô để trống thì đơn không in dòng đó.
 - Hàng khác cùng món, cùng nhãn hiệu tự theo xuất xứ đã ghi.
 - Có thêm dòng Tên hàng là khi chưa rõ nhãn hiệu, hoặc ba dòng chưa nói đủ loại hàng (nấm nâu, 35% béo). Ghi nhãn hiệu và quy cách đủ thì dòng đó tự bỏ.
-- Bao bì ghi Quy cách, Chất liệu, In ấn, lấy từ ô Quy cách trên mã hàng. Sai thì sửa ở mã hàng.
+- Bao bì in Quy cách, Chất liệu, In ấn, lấy từ ô Quy cách của mã hàng.
 - Đơn lập trước bản này vẫn in tên hàng như cũ.
 - Tên trên hoá đơn nhà cung cấp vẫn được giữ để khớp hoá đơn.
+
+## Hàng chưa có hoá đơn, hai nhãn hiệu trùng tên, quy cách bao bì
+Từ khoá: hàng mới, hãng mới, nhãn hiệu mới, hai hãng cùng tên, bao bì, quy cách, chất liệu, in ấn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Gom yêu cầu mua (/gom-yeu-cau-mua), Đơn mua hàng (/don-mua-hang) | [[Sửa giá, nhãn hiệu]], [[Sửa giá, quy cách]] |
+
+**Hàng chưa có hoá đơn**
+1. Món chưa có tên hàng: bấm [[Sửa giá, nhãn hiệu]], ghi Nhãn hiệu, Xuất xứ, Quy cách, giá, bấm [[Lưu]].
+2. Món đã có tên hàng khác: bấm [[Đổi]], chọn Hàng chưa có trong danh sách rồi ghi như trên.
+3. Đơn sau hàng này nằm sẵn trong danh sách chọn. Hoá đơn đầu tiên ghi sổ thì hệ thống tự nhớ theo tên trên hoá đơn.
+
+**Hai nhãn hiệu trùng một tên trên hoá đơn**
+1. Bấm [[Sửa giá, nhãn hiệu]], bấm [[＋ Thêm nhãn hiệu khác cùng tên này]].
+2. Ghi nhãn hiệu mới, bấm [[Lưu]]. Lần sau bấm [[Đổi]] để chọn, mỗi nhãn hiệu một dòng.
+
+**Bao bì**
+1. Bấm [[Sửa giá, quy cách]], ghi kích thước, chất liệu, in ấn, cách nhau dấu phẩy.
+2. Bấm [[Lưu]]. Quy cách lưu vào mã hàng, mọi đơn sau tự theo.
 
 ## Kế hoạch mua hàng cho bánh theo mùa
 Từ khoá: kế hoạch mua hàng, bánh mùa, bánh Tết, nguyên liệu cần mua, bán thành phẩm làm thêm, purchase plan

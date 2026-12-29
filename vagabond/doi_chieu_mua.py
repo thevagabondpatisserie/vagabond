@@ -190,7 +190,7 @@ def _dong_pnk(ten_pnk):
 		filters={"parent": ten_pnk, "docstatus": 1},
 		fields=[
 			"name", "item_code", "item_name", "qty", "rate", "amount", "billed_amt",
-			"uom", "conversion_factor", "stock_uom", "stock_qty", "vgb_hang_mua",
+			"uom", "conversion_factor", "stock_uom", "stock_qty", "vgb_hang_mua", "vgb_dac_diem",
 		],
 		order_by="idx asc",
 		limit_page_length=0,

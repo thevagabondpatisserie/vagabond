@@ -173,6 +173,11 @@
     Chất liệu, In ấn (anh Việt duyệt ảnh 29/12/2026). Tên trên hoá đơn chỉ giữ để khớp hoá đơn, in ra khi
     chưa rõ nhãn hiệu hoặc còn thiếu hạng, phần trăm. Xuất xứ không đoán. Nguồn: `dac_diem_hang.py`,
     ca chốt `thu_dac_diem_hang_1183` (khung và bench).
+  - Ba ô ghi theo từng hàng ở Gom yêu cầu mua hoặc Đơn mua hàng, không ghi ở mã hàng, vì một mã mua nhiều hãng.
+    Hàng chưa có hoá đơn thì ghi lúc đặt; hai nhãn hiệu trùng một tên hoá đơn thì mỗi nhãn hiệu một lựa chọn, một dòng
+    đơn mua. Riêng bao bì ghi quy cách vào mã hàng, sửa được trong app (anh Việt chọn 29/12/2026). Thiết kế:
+    [de-xuat-hang-moi-va-trung-ten-29-12-2026.md](de-xuat-hang-moi-va-trung-ten-29-12-2026.md), ca chốt
+    `thu_hang_moi_trung_ten_1193` (khung và bench).
 
 - **QT-37. Mỗi loại mã một quy tắc, máy cấp số.** Anh Việt chốt 23/12/2026, duyệt bảy
   loại ngày 24/12/2026.

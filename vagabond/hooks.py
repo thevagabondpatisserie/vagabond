@@ -719,6 +719,8 @@ doc_events = {
 		# ERPNext.
 		"on_submit": [
 			"vagabond.bang_gia_nhap.cap_nhat_tu_hoa_don",
+			# v1193: hàng đặt lúc chưa có hoá đơn, nay có tên thật thì nhớ nhãn hiệu theo tên đó.
+			"vagabond.dac_diem_hang.chep_tu_phieu_nhap",
 			# v551: tờ nối làm hoá đơn đến sau của hồ sơ đã chi trả trước NCC
 			# thì máy tự phân bổ phiếu chi trả trước vào tờ ngay lúc ghi sổ.
 			"vagabond.tra_truoc_ncc.khi_ghi_so_hd",

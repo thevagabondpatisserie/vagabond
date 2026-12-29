@@ -111,7 +111,7 @@ def _sua(gia, ten="", cu=300000, hang=M, lien=(), gui=None, bao_bi=False, nho={"
 			um.patch.object(sd.frappe.utils, "fmt_money", lambda v, precision=0: "%.0f" % v, create=True), \
 			um.patch.object(sd.frappe.utils, "escape_html", lambda x: x, create=True), \
 			um.patch.object(dd, "tinh", lambda ds: ["Nhãn hiệu: %s" % ((x["nguoi"] or {}).get("Nhãn hiệu") or x["hang"]) if x["hang"] else "" for x in ds]), \
-			um.patch.object(dd, "bao_bi_cua", lambda m: {"TRA-F": []} if bao_bi else {}), \
+			um.patch.object(dd, "qc_bao_bi", lambda m: {"TRA-F": "10x10 mm"} if bao_bi else {}), \
 			um.patch.object(dd, "nho", lambda *a: buoc.append(("nhớ",) + a) or nho), \
 			um.patch.object(th, "lua_chon", lambda m: {"TRA-F": [_o(F, 190), dict(_o("Tên nhà khác", 5), ncc="B")]}):
 		try:
@@ -133,7 +133,7 @@ def _sua_don():
 	la("đổi hàng thì nhãn hiệu cũ không sót lại", (r.vgb_dac_diem, [b for b in buoc if b[0] == "nhớ"]), ("Nhãn hiệu: " + F, []))
 	loi, r, _b = _sua(190000, "")
 	la("bỏ tên hàng thì bỏ luôn ba dòng", r.vgb_dac_diem, "")
-	with um.patch.object(dd, "tinh", lambda ds: ["" for _x in ds]), um.patch.object(dd, "bao_bi_cua", lambda m: {}), um.patch.object(sd, "_quyen", lambda: None), um.patch.object(sd, "khoa_vi", lambda d: ""), \
+	with um.patch.object(dd, "tinh", lambda ds: ["" for _x in ds]), um.patch.object(dd, "qc_bao_bi", lambda m: {}), um.patch.object(sd, "_quyen", lambda: None), um.patch.object(sd, "khoa_vi", lambda d: ""), \
 			um.patch.object(sd.frappe, "get_doc", lambda *a, **k: _Dm(name="PO-1", supplier="A", items=[r])), \
 			um.patch.object(th, "lua_chon", lambda m: {"TRA-F": [_o(F, 190), dict(_o("Tên nhà khác", 5), ncc="B")]}):
 		la("hộp sửa chỉ đưa tên của đúng nhà cung cấp, giá theo Kg", [(x["ten"], x["gia"]) for x in sd.xem("PO-1", "R1")["hang"]], [(F, 190000.0)])
