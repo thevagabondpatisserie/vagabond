@@ -73,25 +73,29 @@ def _loi(kh):
 
 
 def _gui(ds):
-	"""Chạy việc gửi thật, chỉ trên dòng của ca."""
+	"""Chạy việc gửi thật, chỉ trên dòng của ca. Câu bỏ tin quá hạn của việc gửi chạy trên cả bảng nên đẩy hạn ra rất xa: tin ngoài ca không bị đụng."""
 	goc = frappe.db.get_all
 
 	def loc(dt, *a, **k):
 		if dt == Z.DT_TIN:
 			k["filters"] = dict(k.get("filters") or {}, khach=["in", list(ds)])
 		return goc(dt, *a, **k)
-	with patch.object(frappe.db, "get_all", loc):
+	with patch.object(frappe.db, "get_all", loc), patch.object(Z, "CHO_TOI_DA_GIO", 200000):
 		return Z.gui_hang_doi()
 
 
 def _that(ds):
-	return frappe.db.sql("select count(*), max(modified) from `tabVagabond Tin Zalo Khach` where ifnull(khach, '') not in %s", (tuple(ds) or ("",),))[0]
+	return frappe.db.sql("select count(*), ifnull(sum(crc32(concat_ws('|', name, trang_thai, ifnull(loi, ''), ifnull(luc_gui, ''), modified))), 0) from `tabVagabond Tin Zalo Khach` where ifnull(khach, '') not in %s", (tuple(ds) or ("",),))[0]
 
 
 @ca("v1220 bench: mô phỏng ghi sẽ nhắc ai và vì sao không, KHÔNG gửi; bật thật thì gửi một tin mỗi mốc, chạy lại không trùng, đủ tham số mẫu")
 def _():
 	a, b, c, d = _khach(SDT[0], 14), _khach(SDT[1], 6), _khach(SDT[2], 14, kenh_nhac_sn=T.KENH_TAT), _khach(SDT[3], 10)
 	ds, nay = [a, b, c, d], getdate(nowdate())
+	ngoai = Z.khoa_tin(N.MA, "NGOAI-CA-1220", moc=2020)  # như một tin thật đang chờ đã quá hạn của khách ngoài ca
+	Z._dam_bao()
+	Z._ghi_cho(N.MA, ngoai, a)
+	frappe.db.sql("update `tabVagabond Tin Zalo Khach` set khach = null, creation = '2020-01-01 08:00:00' where khoa = %s", (ngoai,))
 	that, nam = _that(ds), lambda n: getdate(add_days(nowdate(), n)).year
 	with _canh(mo_phong=1) as goi:
 		la("quét mô phỏng: đúng mốc 14, mốc 7 lỡ một ngày được bù", N.quet(nay, ds), 2)
@@ -109,7 +113,7 @@ def _():
 		x = [g for g in goi if g[0] == SDT[0][1:]][0][1]
 		la("tham số", (x["ngay_sinh_nhat"], x["so_ngay_con"], x["goi_y_banh"]), (Z.ngay_vn(add_days(nay, 14)), "14", "Bánh Kiểm 1220"))
 		la("tắt thì không quét", (frappe.db.set_value(Z.DT_KB, N.MA, {"bat": 0, "mo_phong": 0}), N.quet(nay, ds))[1], 0)
-	la("sổ tin khách thật giữ nguyên", _that(ds), that)
+	la("sổ tin ngoài ca giữ nguyên, kể cả tin đang chờ đã quá hạn", (_that(ds), frappe.db.get_value(Z.DT_TIN, {"khoa": ngoai}, "trang_thai")), (that, Z.TT_CHO))
 
 
 def _don(loai, kh, sdt, ngay):
@@ -187,6 +191,17 @@ def _():
 			N.quet(nay, ds)
 		_gui(ds)
 		la("chỉ khách còn lại nhận", [g[0] for g in goi], [SDT[3][1:]])
+		frappe.db.delete(Z.DT_TIN, {"khach": ["in", ds]})
+		goi.clear()
+		with patch.object(T, "doi_chung", lambda kh, p: False):
+			la("xếp hai lời nhắc", N.quet(nay, [ds[0], ds[3]]), 2)
+		Z._ghi_cho("sinh_nhat", Z.khoa_tin("sinh_nhat", ds[3], moc=getdate(add_days(nay, 3)).year), ds[3], trang_thai=Z.TT_GUI)
+		_gui(ds)
+		la("lời nhắc xếp trước, tin quà tới sau: chỉ khách không có tin quà nhận", [g[0] for g in goi], [SDT[0][1:]])
+		dung("lý do: %s" % _loi(ds[3]), frappe.db.get_value(Z.DT_TIN, {"khach": ds[3], "kich_ban": N.MA}, "trang_thai") == Z.TT_BO)
+		frappe.db.delete(Z.DT_TIN, {"khach": ["in", ds]})
+		with patch.object(T, "doi_chung", lambda kh, p: kh == ds[0]):
+			N.quet(nay, ds[:1])
 		dung("đối chứng ghi đúng chữ báo cáo đếm", _loi(ds[0]).startswith(Z.LY_DO_DOI_CHUNG))
 
 
@@ -250,14 +265,14 @@ def _do_lai():
 	from vagabond.khung.kiem_that.thu_cua_thue_243 import _nen
 	from vagabond.khung.kiem_that.thu_mua_vu_web_693 import _mon
 
-	ma, ct, khach = _mon("KT1220-" + frappe.generate_hash(length=6), "Bánh Thử 1220", 108000), _nen()[0], []
-	for i in range(4):
+	ma, nuoc, ct, khach = _mon("BAW1220" + frappe.generate_hash(length=6), "Bánh Thử 1220", 108000), _mon("KT1220-" + frappe.generate_hash(length=6), "Nước Thử 1220", 108000), _nen()[0], []
+	for i in range(5):
 		k = frappe.get_doc({"doctype": "Customer", "customer_name": "Khách Giả 1220 %d" % i, "customer_type": "Individual"}).insert(ignore_permissions=True)
 		nen._DA_TAO.append((k.doctype, k.name))
 		khach.append(k.name)
 	hd = []
 	for k in khach:
-		d = H._hoa_don(ct, ma, 3)
+		d = H._hoa_don(ct, nuoc if k == khach[4] else ma, 3)
 		d.customer = k
 		d.save()
 		d.submit()
@@ -270,8 +285,8 @@ def _do_lai():
 		r.submit()
 	frappe.db.set_value("Sales Invoice", hd[3], "vgb_huy", 1, update_modified=False)
 	nay = getdate(nowdate())
-	with patch("vagabond.bon_so_lai.gia_von", lambda *a, **k: {ma: 40000}):
+	with patch("vagabond.bon_so_lai.gia_von", lambda *a, **k: {ma: 40000, nuoc: 40000}):
 		x = N._nhom([(k, nay) for k in khach])
-		la("4 khách, 2 có mua, lãi đã trừ phần trả", (x["khach"], x["dat"], round(x["lai"])), (4, 2, 300000))
+		la("5 khách, 2 có mua, lãi đã trừ phần trả, khách chỉ uống nước không tính", (x["khach"], x["dat"], round(x["lai"])), (5, 2, 300000))
 		la("dịp khác", N._nhom([(khach[0], add_days(nay, 90))])["dat"], 0)
 	la("không có ai", N._nhom([]), {"khach": 0, "dat": 0, "lai": 0.0})

@@ -182,7 +182,7 @@ def gia_tri(row, kh):
 	ly = T.vi_sao_khong(kh, con, True, True)
 	if not ly or ly.startswith("Khách đã đặt bánh"):  # các điều kiện của khách đều đạt thì mới đọc đơn và tồn
 		ngay, ds = tim_banh(dip, bay)
-		ly = T.vi_sao_khong(kh, con, da_dat(row.khach, kh.get("sdt84"), dip), ds)
+		ly = T.vi_sao_khong(kh, con, da_dat(row.khach, kh.get("sdt84"), dip), ds, _tin_qua(row.khach, dip, bay.date()))
 	if ly:
 		return None, ly
 	return {"ten_khach": kh["ten"], "hang": kh.get("hang") or "Thành viên", "tong_diem": Z.so_dep(float(kh.get("diem") or 0)), "ma_khach": row.khach,
@@ -219,14 +219,14 @@ def dam_bao():
 
 
 def _nhom(ds):
-	"""{khach, dat, lai} của các (khách, dịp): có mua bánh trong dịp đó không, lãi gộp của các hoá đơn đó. Đã bù trả hàng, bỏ hoá đơn huỷ (lai_khach)."""
+	"""{khach, dat, lai} của các (khách, dịp): có mua bánh nguyên ổ trong dịp đó không (ghé uống nước thì không tính), lãi gộp của các hoá đơn đó. Đã bù trả hàng, bỏ hoá đơn huỷ (lai_khach)."""
 	from vagabond import lai_khach
 
 	ra, theo = {"khach": len(ds), "dat": 0, "lai": 0.0}, {}
 	for x in lai_khach.hoa_don({k for k, _d in ds}, min(d for _k, d in ds) - timedelta(days=T.TRUOC_DIP)) if ds else []:
 		theo.setdefault(x["khach"], []).append(x)
 	for kh, dip in ds:
-		hd = [x for x in theo.get(kh) or [] if dip - timedelta(days=T.TRUOC_DIP) <= getdate(x["ngay"]) <= dip + timedelta(days=T.SAU_DIP)]
+		hd = [x for x in theo.get(kh) or [] if x["banh_o"] and dip - timedelta(days=T.TRUOC_DIP) <= getdate(x["ngay"]) <= dip + timedelta(days=T.SAU_DIP)]
 		ra["dat"] += 1 if hd else 0
 		ra["lai"] += sum(x["lai"] for x in hd)
 	return ra
