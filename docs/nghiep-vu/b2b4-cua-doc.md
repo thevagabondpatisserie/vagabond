@@ -1,4 +1,4 @@
-# B2b.4: cửa đọc nhân sự
+# B2b.4: cửa đọc nhân sự và cài đặt
 
 Bảng đã áp dụng chỉ tác động các ô có trong ảnh chụp và `O_THU_DUOC`. Chưa áp dụng hoặc ô ngoài ảnh chụp giữ kết quả, câu lỗi, loại lỗi và truy vấn nghiệp vụ cũ; dấu được đọc một lần mỗi yêu cầu. Màn mới: không. Tệp dùng chung: `quyen_vao.py`, `quyen_vao_thuan.py` và bản ghép `public/js/app_bep.js`. Các mô-đun máy chủ trong bảng nằm dưới `vagabond/`, phần `bep/` nằm dưới `vagabond/public/js/`.
 
@@ -168,3 +168,63 @@ HEAD giữ nguyên `ed68e5578dbd3bd5de326cc4f88e71119ff95754`, nhánh
 `codex/phan-quyen-b2b4`. Làm tiếp đúng working tree theo chỉ dẫn phiên,
 không cập nhật nhánh theo `origin/main` cục bộ và không fetch. Không có
 SHA mới; Claude rà và commit. Không merge, không deploy.
+
+## Cài đặt B2b.4.2 ngày 29/12/2026
+
+Công bố đủ 18 ô dưới đây trong mã sản phẩm và hai kiểm kê. Màn mới: không. Nhánh chỉ được thêm ô dùng lại `nsDsChiDoc`, chỉ tìm và lọc; không có thanh nút thao tác. Các cấu hình dùng chung giữ giá trị và lỗi cũ. Khi cấu hình JSON hỏng, nhánh chỉ đọc không ghi cả Error Log; các luồng cũ vẫn ghi lỗi như trước.
+
+- CDTDH: Chỉ đọc cấu hình tên việc, bộ phận, giờ và bật tắt; không gọi _tinh_hinh, không mở lưu hoặc nhắc tin. cau_hinh và nhịp nền giữ nguyên.
+
+- CDDB: Cửa riêng danh_sach_cddb; danh_sach, ds, Phiếu hoàn tiền và Desk giữ nguyên. Thêm ô chỉ thấy tên và trạng thái. Còn lối từ BGDB.
+
+- BGDB: Thêm ô đọc giá còn hạn, tên món và điểm; không đọc số bán hay ảnh. Giá quầy và cấu hình bán hàng không gác. Còn lối từ CDDB.
+
+- CDKS: Chỉ cấu hình ngày khoá; chứng từ mở khoá vẫn cần vai cũ. Lưu gọi lõi, không gác pham_vi_khoa hoặc khoa_cua_to.
+
+- CDPT: Thêm ô đọc tên và trạng thái phương thức. luu trả lõi không gác ô; ds, bang_tham_chieu cho quầy và ghi sổ không đổi.
+
+- CDTK: Cửa riêng; Desk và bộ chọn danh_sach giữ nguyên. Nhánh mới che số/chủ tài khoản. tk_cho, bang_theo_nguon và QR không đổi.
+
+- CDSP: Thêm ô đọc nhóm sản phẩm, không dựng danh mục. Xem trước, tìm mã gần đây và tìm trùng vẫn đòi vai cũ; mo_ma và _tim_trung dùng chung không gác.
+
+- CDMI: Chỉ tên, khổ giấy và trạng thái máy; không dò QZ. Hai cửa lưu trả lõi không gác ô; poll, ds và căn tem vận hành giữ nguyên.
+
+- CDMU: Nhánh mới chỉ có thông số số/bật tắt của mẫu chung; không nội dung tự nhập hoặc nút in. theo_diem, luu và tra_mac_dinh giữ lõi cũ.
+
+- CDQQ: Chỉ đọc tên mức và mức đang áp dụng; không cấp quyền thao tác quầy. muc và lõi phản hồi sau lưu giữ nguyên.
+
+- CDHT: Cửa hạng riêng; ds_hang, cai_dat_hang và dữ liệu khách giữ vai cũ. Không ảnh, đếm khách, sửa điểm hoặc xét hạng. Cửa diem_han chỉ đọc hạn điểm. Xem thử xét hạng và đốt điểm gác CDHT rồi vẫn đòi vai cũ; lịch nền dùng lõi không whitelist.
+
+- CDCN: Thêm ô chỉ giờ chạy và bật tắt; không nhật ký, không gọi m-invoice. Lưu/chạy tay trả lõi. Nhánh xem thử của `hddt_cho_xuat.xu_ly_ngay_cu` gác CDCN và vẫn đòi vai cũ; nhánh thực thi, ghi sổ và xuất hoá đơn nền không gác.
+
+- CDKHO: Nhánh mới chỉ đọc ba ngưỡng. doc, hsd_toi_thieu_cua và lõi sau lưu giữ nguyên; không gác vận hành kho.
+
+- CDTL: Chỉ bật tắt và hạn mức, không giải mã khoá, đọc Zalo hoặc gọi danh sách mô hình. hoi giữ nguyên; luu trả lõi cũ.
+
+- CDSE: Thêm ô chỉ trạng thái bật tắt; soi_khoa không đọc khoá, kể cả đuôi. Không đọc giao dịch hoặc bản đồ tài khoản. Xem thử nạp bù gác CDSE và vẫn đòi vai cũ; thực thi nạp bù và webhook giữ nguyên.
+
+- NHAPSK: Chỉ tài khoản công ty đang dùng, che toàn bộ số. Không xem trước hoặc tải tệp; nap dùng lõi đọc tệp giữ quyền nhập cũ.
+
+- CDZRDS: Chỉ tên và trạng thái nhân sự cùng công ty, không user, số điện thoại, mã Zalo, lỗi hay link bot. Mảng chỉ tên, không người nhận. Nhắc tin và luu_mang dùng lõi cũ.
+
+- CDWEB: Chỉ số sản phẩm mỗi nhóm đang lên web, không đọc khoá hoặc nhật ký; không gọi mạng/đồng bộ. Giữ vai cũ cho thao tác đồng bộ.
+
+HNGD, CDLOI, PTDON, PTCH, QLND, QLQ để ngoài vì O_GIAM_DOC khoá riêng cho Giám đốc; VCL để ngoài vì là ô chung và danh sách cá nhân. Không sửa các ô này.
+
+### Tệp sản phẩm của lượt cài đặt
+
+- Máy chủ: `ban_hang.py`, `bao_bi.py`, `chung_tu.py`, `danh_muc.py`, `diem_ban.py`, `diem_han.py`, `hddt_cho_xuat.py`, `khach_hang.py`, `kho_cai_dat.py`, `mau_in_quay.py`, `may_in.py`, `nguoi_giu.py`, `nhap_sao_ke.py`, `pt_thanh_toan.py`, `quyen_quay.py`, `quyen_vao_thuan.py`, `sepay.py`, `tai_khoan.py`, `tro_ly.py`, `viec_tu_dong.py`, `web_dong_bo.py`, `zalo_rieng.py`. Đều nằm trong `vagabond/`; không đổi `quyen_vao.py` của lượt trước.
+- Màn đang có: `bep/17-cai-dat.js`, `18-doi-chieu-may-in.js`, `35-tro-ly.js`, `36-mau-in.js`, `59-chuong.js`, `65-bang-gia-diem.js`, `69-tu-dong-hoa.js`; đã ghép `app_bep.js`.
+- Kiểm: `thu_quyen_b2b4_2.py` đăng ký trong `chay.py`; mẫu nền `mau_b2b4_2.json`, ca hành vi `quyen_b2b4_2.cjs`, ca bench trong `thu_quyen_b2b4.py`, hai kiểm kê và `dot_bien_b2b4.py`. Ba whitelist mới đã vào `thu_cua_ngo.py`.
+
+### Kết quả và phần chờ Claude rà
+
+Nền lượt cài đặt: `e12e61f5aee14d2e2535d8926d7639434e3e208e`, nhánh `codex/phan-quyen-b2b4`.
+
+- 34/34 ca khung, kiểm kê và whitelist đạt ở lượt cuối. Bao gồm 26 ca cài đặt mới, hai ca B2b.1, năm ca cửa ngõ và một ca B2a. Log: `/private/tmp/b2b4-cai-dat/khung-cuoi.log`.
+- 42/42 đột biến cài đặt bị bắt: bỏ từng cửa trong 36 cửa đọc, lộ tài khoản hoặc bí mật, sai công ty, mất lối cha và ghi Error Log ở nhánh chỉ đọc. Đột biến chạy trong bộ nhớ, không đổi tệp sản phẩm.
+- Các bộ hành vi liên quan đã đạt, gồm bốn bộ nạp từng phần đã chuyển sang nạp hàm quyền thật. App ghép kiểm 18 màn ở 0, 1, 60 dòng, thu/thêm ô và lối cha. Chưa có bằng chứng CSS hoặc ảnh 390px trên trình duyệt thật.
+- Ca bench đã thêm cho 18 ô và mọi cửa bị thu: chỉ bản ghi giả, không commit, so số chứng từ, GL, kho, tài khoản và Error Log trước/sau. Chưa chạy ERPNext vì phiên này không gọi site.
+- Pyflakes đã chạy bằng bản có sẵn trên máy với Python 3.12. Không có cảnh báo mới trong mã sản phẩm; import đăng ký ca trong `chay.py` bị báo unused như các ca có sẵn.
+- Chốt chặn `--base HEAD --cay` chỉ còn C4: APPVER 1170 giữ nguyên theo yêu cầu phiên. Không sửa APPVER, `patches.txt` hoặc `_phien-ban.md`.
+- Không commit, push, đổi nhánh, merge hay deploy. Claude rà và commit; kết quả tại đây chỉ là working tree, không phải bằng chứng đã triển khai.

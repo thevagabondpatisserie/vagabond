@@ -297,12 +297,13 @@ def _chuan(d, i=0):
 	}
 
 
-def ds(chi_dung=False):
+def ds(chi_dung=False, ghi_loi=True):
 	"""Toan bo phuong thuc, da chuan hoa va sap theo thu tu."""
 	try:
 		tho = json.loads((cfg_o(TRUONG) or "").strip() or "[]")
 	except Exception:
-		frappe.log_error(frappe.get_traceback(), "pt_thanh_toan: cau hinh hong")
+		if ghi_loi:
+			frappe.log_error(frappe.get_traceback(), "pt_thanh_toan: cau hinh hong")
 		tho = []
 	if not isinstance(tho, list) or not tho:
 		tho = MAC_DINH
@@ -403,6 +404,19 @@ def bang_tham_chieu():
 
 @frappe.whitelist()
 def danh_sach():
+	"""Cửa đọc CDPT; quyền thao tác và các lối dùng chung giữ vai cũ."""
+	from vagabond.quyen_vao import kiem_doc_o, dang_ap
+	from vagabond.ban_hang import _kiem_quyen
+	ma_o = 'CDPT'
+	kiem_doc_o(ma_o, lambda: _kiem_quyen())
+	from vagabond.ban_hang import QUYEN_BAN_HANG
+	if dang_ap(ma_o) and not bool(QUYEN_BAN_HANG & set(frappe.get_roles())):
+		return {"chi_doc": 1, "dong": [{"ten": r["ten"], "tt": "Đang dùng" if r.get("dung") else "Ngừng dùng"}
+		    for r in ds(ghi_loi=False)], "an": "mã tham chiếu và cấu hình đối soát. Chỉ người có quyền bán hàng xem được."}
+	return _doc_danh_sach()
+
+
+def _doc_danh_sach():
 	from vagabond.ban_hang import _kiem_quyen
 
 	_kiem_quyen()
@@ -594,7 +608,7 @@ def luu(pt=None):
 		"Sửa phương thức thanh toán: %s"
 		% ", ".join("%s%s" % (d["ten"], "" if d["dung"] else " (tắt)") for d in ra)
 	)
-	return danh_sach()
+	return _doc_danh_sach()
 
 
 # v678: phương thức mới của mã nguồn đứng cạnh phương thức nào trên màn tính tiền.

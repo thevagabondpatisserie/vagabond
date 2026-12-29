@@ -4639,6 +4639,19 @@ def _hddt_diem_dang_bat():
 
 @frappe.whitelist()
 def cai_dat_cuoi_ngay():
+	"""Cửa đọc CDCN; quyền thao tác và các lối dùng chung giữ vai cũ."""
+	from vagabond.quyen_vao import kiem_doc_o, dang_ap
+	ma_o = 'CDCN'
+	kiem_doc_o(ma_o, lambda: _kiem_quyen_ban())
+	if dang_ap(ma_o) and not bool(QUYEN_BAN_VA_KE_TOAN & set(frappe.get_roles())):
+		c = cfg()
+		return {"chi_doc": 1, "dong": [{"ten": "Chạy cuối ngày", "phu": "Giờ chạy: " + _gio_hop_le(c.get("tu_ghi_so_gio")),
+		    "tt": "Đang bật" if cint(c.get("tu_ghi_so_bat") if c.get("tu_ghi_so_bat") is not None else 1) else "Đang tắt"}],
+		    "an": "nhật ký và cấu hình hoá đơn. Chỉ Bán hàng và Kế toán xem được."}
+	return _doc_cai_dat_cuoi_ngay()
+
+
+def _doc_cai_dat_cuoi_ngay():
 	"""Man Cai dat tren app doc cau hinh chuoi cuoi ngay theo tung diem ban."""
 	_kiem_quyen_ban()
 	c = cfg()
@@ -4694,6 +4707,8 @@ def cai_dat_cuoi_ngay():
 @frappe.whitelist()
 def kiem_ky_hieu_hddt():
 	"""Hỏi m-invoice dải hoá đơn của năm nay và năm sau đã mở chưa. Chỉ đọc."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CDCN", lambda: None)
 	return thue_ban_ra._kiem_ky_hieu()
 
 
@@ -4751,7 +4766,7 @@ def luu_cai_dat_cuoi_ngay(bat=None, gio=None, ghi_so=None, hddt=None, thue_8_den
 		"Cấu hình cuối ngày: %s giờ %s, tự ghi sổ [%s], xuất hoá đơn [%s]"
 		% ("bật" if cint(bat) else "tắt", _gio_hop_le(gio), ", ".join(ghi_so), ", ".join(hddt))
 	)
-	return cai_dat_cuoi_ngay()
+	return _doc_cai_dat_cuoi_ngay()
 
 
 def _ghi_vet_cai_dat(viec):
@@ -4785,7 +4800,7 @@ def chay_cuoi_ngay_ngay_bay_gio():
 	frappe.db.commit()
 	frappe.clear_cache(doctype="Vagabond Settings")
 	tu_ghi_so_cuoi_ngay(bo_qua_gio=True, chay_tay=True)
-	return cai_dat_cuoi_ngay()
+	return _doc_cai_dat_cuoi_ngay()
 @frappe.whitelist()
 def bu_email_xhd(ngay=None):
 	"""Bu email nhan hoa don cho cac don DA dong bo ve ma con trong email.

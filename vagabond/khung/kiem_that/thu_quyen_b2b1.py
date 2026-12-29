@@ -347,7 +347,7 @@ def cac_cua():
             for cell,entries in CUA.items():
                 for mod,name,args in entries:
                     fn=getattr(importlib.import_module('vagabond.'+mod),name)
-                    frappe.is_whitelisted(fn)
+                    frappe.is_whitelisted(getattr(fn,'_vgb_goc',fn))
                     try: frappe.call(fn,**args)
                     except frappe.PermissionError as e:
                         nen.la(cell+'.'+name,str(e),'Bạn chưa được vào mục này.')

@@ -35,7 +35,8 @@ GOI = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 
 # Danh sach cua ngo tung mo dun. Chot ngay 19/08/2026.
 CUA_NGO = {
-	"khach_hang.py": ["ds_hang", "ds_khach", "dat_hang", "goi_y_hang", "so_diem", "so_diem_kh", "sua_diem", "cai_dat_hang", "luu_hang", "xet_lai", "dat_hang_nhieu", "ho_so", "ho_so_kh", "luu_ho_so", "the_tren_don", "ds_hang_kh"],
+    "tai_khoan.py": ["danh_sach", "luu", "danh_sach_cdtk"],
+	"khach_hang.py": ["cai_dat_hang_cdht", "ds_hang", "ds_khach", "dat_hang", "goi_y_hang", "so_diem", "so_diem_kh", "sua_diem", "cai_dat_hang", "luu_hang", "xet_lai", "dat_hang_nhieu", "ho_so", "ho_so_kh", "luu_ho_so", "the_tren_don", "ds_hang_kh"],
 	# B2b.2: ảnh báo giá và tệp hợp đồng kiểm quan hệ hồ sơ trước nội dung.
 	"bao_gia.py": [
 		"cai_dat", "danh_sach", "chi_tiet", "moi", "luu", "doi_trang_thai",
@@ -317,7 +318,7 @@ CUA_NGO = {
 	"mau_in_quay.py": ["danh_sach", "luu", "tra_mac_dinh"],
 	# v631: diem ban tu nhan theo tai khoan, bang gia rieng theo diem.
 	"diem_don.py": ["gui_ma", "xac_thuc", "dung", "bo"],
-	"diem_ban.py": ["danh_sach", "luu", "bang_gia_diem", "luu_gia", "xuat_excel_gia", "nap_excel_gia"],
+	"diem_ban.py": ["danh_sach_cddb", "danh_sach", "luu", "bang_gia_diem", "luu_gia", "xuat_excel_gia", "nap_excel_gia"],
 	# v890 giá sỉ ba tầng: mọi hàm kiểm vai ở máy chủ (xem: giám đốc, Sales, Kế toán; sửa
 	# bảng: giám đốc; gán bảng, gửi giá hợp đồng: Sales; duyệt, trả lại: Kế toán).
 	"gia_si.py": ["ds_bang", "xem_bang", "luu_bang", "tao_bang", "doi_bang", "xuat_excel_bang", "nap_excel_bang",

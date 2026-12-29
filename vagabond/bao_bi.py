@@ -388,6 +388,8 @@ def goi_y(ten, bo_qua=None):
 def xem(item_code):
 	"""Thông tin mua của một mã bao bì đã có; mã chưa khai lần nào thì điền gợi ý, chưa lưu gì."""
 	from vagabond import danh_muc
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o('CDSP', lambda: danh_muc._kiem_quyen())
 	danh_muc._kiem_quyen()
 	r = _doc_ma([item_code]).get(item_code)
 	if not r or r.item_group != NHOM:
