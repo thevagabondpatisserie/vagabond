@@ -1389,10 +1389,10 @@ def html_banh_si(nd=None):
 		con = "".join("<%s %s></%s>" % (the, " ".join('%s="%s"' % (a, v) for a, v in thuoc.items()), the) for the, thuoc in SI_BIEU_TUONG.get(k, ()))
 		return '<svg class="si-bt" viewBox="0 0 24 24" aria-hidden="true">%s</svg>' % con
 
-	def o_khung(nhan, o, phu_chu="", zalo_anh=False):
-		return '<label class="si-o2"><span class="si-o2-dau"><small>%s</small>%s</span><span class="si-o2-than">%s%s</span></label>' % (
+	def o_khung(nhan, o, phu_chu=""):
+		return '<label class="si-o2"><span class="si-o2-dau"><small>%s</small>%s</span><span class="si-o2-than">%s</span></label>' % (
 			e(nhan), "<em>%s</em>" % e(phu_chu) if phu_chu else "",
-			'<img src="%s" alt="" width="22" height="22">' % SI_ZALO_ANH if zalo_anh else "", o)
+			o)
 
 	def o_chon(ds, khoa, bt):
 		return "".join('<button type="button" class="si-o-chon" aria-pressed="false" data-si-%s="%s">%s<span>%s</span></button>' % (
@@ -1431,7 +1431,7 @@ def html_banh_si(nd=None):
 		o_khung(t("bsi_dk_ten", "Tên quán hoặc công ty"), '<input value="" name="si_dk_ten_quan" maxlength="140" autocomplete="organization" placeholder="%s">' % e(t("bsi_dk_ten_vd", "Ví dụ: Café Lá Me"))),
 		'<div class="si-o-luoi" role="radiogroup" aria-label="%s">%s</div></div>' % (e(t("bsi_dk_loai", "Loại hình")), o_chon(SI_LOAI_HINH, "loai", True)),
 		'<div class="si-nhom"><p class="si-lbl">%s</p>' % e(t("bsi_nhom_lien_he", "Liên hệ")),
-		o_khung(t("bsi_dk_sdt", "Số Zalo"), '<input value="" name="si_dk_sdt" type="tel" inputmode="tel" autocomplete="tel" placeholder="%s">' % e(t("bsi_dk_sdt_vd", "09xx xxx xxx")), zalo_anh=True),
+		o_khung(t("bsi_dk_sdt", "Số Zalo"), '<input value="" name="si_dk_sdt" type="tel" inputmode="tel" autocomplete="tel" placeholder="%s">' % e(t("bsi_dk_sdt_vd", "09xx xxx xxx"))),
 		'<p class="si-goi-y">%s</p>' % e(t("bsi_dk_sdt_goi_y", "Dùng số này để đăng nhập sau này, không cần mật khẩu.")),
 		'</div><div class="si-nhom"><p class="si-lbl">%s</p><p class="si-goi-y">%s</p>' % (e(t("bsi_nhom_nhu_cau", "Nhu cầu")), e(t("bsi_dk_luong", "Dự kiến mỗi tuần"))),
 		'<div class="si-o-luoi ba" role="radiogroup" aria-label="%s">%s</div>' % (e(t("bsi_dk_luong", "Dự kiến mỗi tuần")), o_chon(SI_LUONG, "luong", False)),

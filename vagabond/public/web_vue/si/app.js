@@ -7,13 +7,16 @@
 import {createApp, h} from '../lib/vue.esm-browser.prod.js';
 import {t, napNoiDung, zaloTiem, docMoi, apMoi, anhWeb} from '../kho/chu.js';
 import {LOGO} from '../banh/anh.js';
+import {BieuTuong} from '../banh/bieu-tuong.js';
+import {AnhMon} from '../banh/thanh-phan.js';
 import {SI, LOAI_HINH, LUONG, NHU_CAU, khoiDong as khoiDongKho, dsNgay, dm, thu, tienVN, tamTinh, chonNgay, datSl, cong,
   datLai, guiDon, moQrNo, moQrDon, donChoChuyen, donChoDongY, dongYLich, guiDangKy, guiMa, xacThuc, thoat, sangMan, giaSl, mucKhac} from './kho-si.js';
 
 const anToan = u => typeof u === 'string' && !/[\s\\]/.test(u) && !u.startsWith('/private/') && ((u[0] === '/' && u[1] !== '/') || /^https:\/\/[^/@]+(?:\/|$)/.test(u));
 const nut = (lop, chu, bam, them) => h('button', Object.assign({class: lop, type: 'button', onClick: bam}, them || {}), chu);
 const chip = (on, chu, bam, them) => h('button', Object.assign({type: 'button', class: 'si-chip' + (on ? ' on' : ''), 'aria-pressed': String(!!on), onClick: bam}, them || {}), chu);
-const nhanO = (nhan, o) => h('label', {class: 'si-o'}, [h('small', null, nhan), o]);
+/* v1188: ô của màn đặt hàng cùng khung với ô đăng ký; đuôi "(không bắt buộc)" của nhãn tách sang phải. */
+const nhanO = (nhan, o) => { const k = /^(.*?)\s*\(([^()]+)\)$/.exec(nhan); return k ? oKhung(k[1], o, {phu: k[2].charAt(0).toUpperCase() + k[2].slice(1)}) : oKhung(nhan, o); };
 
 function dauTrang() {
   const toi = SI.toi;
@@ -50,7 +53,7 @@ const bieuTuong = k => h('svg', {class: 'si-bt', viewBox: '0 0 24 24', 'aria-hid
 /* Ô nhập đóng khung: nhãn và chữ phụ ("Không bắt buộc") ở hàng trên, ô gõ ở hàng dưới. */
 const oKhung = (nhan, o, them = {}) => h('label', {class: 'si-o2'}, [
   h('span', {class: 'si-o2-dau'}, [h('small', null, nhan), them.phu ? h('em', null, them.phu) : null]),
-  h('span', {class: 'si-o2-than'}, [them.zalo ? h('img', {src: ZALO_ANH, alt: '', width: 22, height: 22}) : null, o])]);
+  h('span', {class: 'si-o2-than'}, [o])]);
 const oChon = (on, chu, bam, them, bt) => h('button', Object.assign({type: 'button', class: 'si-o-chon' + (on ? ' on' : ''), 'aria-pressed': String(!!on), onClick: bam}, them),
   [bt ? bieuTuong(bt) : null, h('span', null, chu)]);
 function gat(k, chu) {
@@ -65,13 +68,12 @@ function veDangNhap() {
     d.buoc === 'sdt'
       ? h('form', {onSubmit: e => { e.preventDefault(); guiMa(SI.kenhMa.zalo ? 'zalo' : 'whatsapp'); }}, [
         oKhung(t('tv767_si_dn_sdt', 'Số điện thoại đã đăng ký'), h('input', {type: 'tel', inputmode: 'tel', autocomplete: 'tel', name: 'si_dn_sdt', value: d.sdt,
-          placeholder: t('bsi_dk_sdt_vd', '09xx xxx xxx'), onInput: e => { d.sdt = e.target.value; d.loi = ''; }}), {zalo: true}),
+          placeholder: t('bsi_dk_sdt_vd', '09xx xxx xxx'), onInput: e => { d.sdt = e.target.value; d.loi = ''; }})),
         h('p', {class: 'si-goi-y'}, t('bsi_dn_chu', 'Chỉ số đã được Sales mở đặt sỉ mới nhận mã. Không cần mật khẩu.')),
-        /* v767: hai nút cạnh nhau, khách chọn nhận mã qua Zalo hay WhatsApp. */
+        /* v767: khách chọn nhận mã qua Zalo hay WhatsApp. v1188 (anh Việt 29/12/2026): hai nút cùng một kiểu, không logo kênh nào. */
         h('div', {class: 'si-hai-nut-ma'}, [
           SI.kenhMa.zalo ? h('button', {class: 'si-btn', type: 'submit', disabled: d.gui, 'data-si-gui-ma': 'zalo', onClick: e => { e.preventDefault(); guiMa('zalo'); }},
-            [h('img', {src: ZALO_ANH, alt: '', width: 26, height: 26}),
-              h('span', null, d.gui && d.kenh === 'zalo' ? t('bsi_dang_gui', 'Đang gửi...') : t('tv767_nut_zalo', 'Nhận mã qua Zalo'))]) : null,
+            h('span', null, d.gui && d.kenh === 'zalo' ? t('bsi_dang_gui', 'Đang gửi...') : t('tv767_nut_zalo', 'Nhận mã qua Zalo'))) : null,
           SI.kenhMa.whatsapp ? h('button', {class: 'si-btn', type: 'button', disabled: d.gui, 'data-si-gui-ma': 'whatsapp', onClick: () => guiMa('whatsapp')},
             h('span', null, d.gui && d.kenh === 'whatsapp' ? t('bsi_dang_gui', 'Đang gửi...') : t('tv767_nut_wa', 'Nhận mã qua WhatsApp'))) : null])])
       : h('form', {onSubmit: e => { e.preventDefault(); xacThuc(); }}, [
@@ -107,7 +109,7 @@ function veDangKy() {
       h('div', {class: 'si-o-luoi', role: 'radiogroup', 'aria-label': t('bsi_dk_loai', 'Loại hình')},
         LOAI_HINH.map(([k, kk, md]) => oChon(d.loai_hinh === k, t(kk, md), () => { d.loai_hinh = k; d.loi = ''; }, {'data-si-loai': k}, k)))]),
     h('div', {class: 'si-nhom'}, [h('p', {class: 'si-lbl'}, t('bsi_nhom_lien_he', 'Liên hệ')),
-      oKhung(t('bsi_dk_sdt', 'Số Zalo'), o('sdt', {type: 'tel', inputmode: 'tel', autocomplete: 'tel', placeholder: t('bsi_dk_sdt_vd', '09xx xxx xxx')}), {zalo: true}),
+      oKhung(t('bsi_dk_sdt', 'Số Zalo'), o('sdt', {type: 'tel', inputmode: 'tel', autocomplete: 'tel', placeholder: t('bsi_dk_sdt_vd', '09xx xxx xxx')})),
       h('p', {class: 'si-goi-y'}, t('bsi_dk_sdt_goi_y', 'Dùng số này để đăng nhập sau này, không cần mật khẩu.'))]),
     h('div', {class: 'si-nhom'}, [h('p', {class: 'si-lbl'}, t('bsi_nhom_nhu_cau', 'Nhu cầu')),
       h('p', {class: 'si-goi-y'}, t('bsi_dk_luong', 'Dự kiến mỗi tuần')),
@@ -177,22 +179,22 @@ function veDat() {
       ' ', h('a', {href: '#', onClick: e => { e.preventDefault(); sangMan('tai_khoan'); }}, t('bsi_xem_ma_qr', 'Xem mã QR'))]) : null,
     h('p', {class: 'si-lbl'}, t('bsi770_ngay_muon', 'Ngày muốn nhận')),
     h('div', {class: 'si-chips', role: 'radiogroup'}, ngay.map(n => chip(SI.ngay === n, thu(n) + ' ' + dm(n), () => chonNgay(n), {'data-si-ngay': n}))),
-    h('label', {class: 'si-o si-o-ngay'}, [h('small', null, t('bsi_ngay_khac', 'Ngày khác')), h('input', {type: 'date', min: toi.ngay_som, value: SI.ngay, name: 'si_ngay',
-      onInput: e => chonNgay(e.target.value)})]),
+    oKhung(t('bsi_ngay_khac', 'Ngày khác'), h('input', {type: 'date', min: toi.ngay_som, value: SI.ngay, name: 'si_ngay',
+      onInput: e => chonNgay(e.target.value)})),
     h('p', {class: 'si-note'}, t('bsi_ngay_note', 'Giao sớm nhất sau {so} ngày kể từ ngày đặt.', {so: toi.so_ngay})),
     h('p', {class: 'si-note', 'data-si-ngay-note': '1'}, t('bsi770_ngay_note', 'Sales xem lịch Bếp rồi xác nhận ngày giao. Quý khách theo dõi trong Tài khoản.')),
     dt && (dt.dong || []).length ? nut('si-btn2', t('bsi_dat_lai', 'Đặt lại như đơn {ngay}', {ngay: dm(dt.ngay)}), datLai, {'data-si-dat-lai': '1'}) : null,
     SI.bao ? h('p', {class: 'si-note si-bao', role: 'status'}, SI.bao) : null,
     h('table', {class: 'si-tbl'}, [h('tbody', null, mon.map(m => h('tr', {'data-si-mon': m.ma}, [
-      h('td', {class: 'si-anh'}, anToan(m.anh) ? [h('img', {src: m.anh, alt: '', loading: 'lazy'})] : [h('span', null, '🥐')]),
+      h('td', {class: 'si-anh'}, [h(AnhMon, {src: anToan(m.anh) ? m.anh : '', alt: ''})]),
       h('td', {class: 'n'}, [m.ten, h('small', null, (m.dvt ? m.dvt + ' · ' : '') + tienVN(giaSl(m, SI.sl[m.ma] || 0))),
         /* v890: món có mức theo số cái thì ghi các mức dưới giá. */
-        mucKhac(m).length ? h('small', {'data-si-muc': m.ma}, mucKhac(m).map(x => t('bsi890_muc', 'Từ {so} cái {gia}', {so: x.tu, gia: tienVN(x.gia)})).join(' · ')) : null]),
+        mucKhac(m).length ? h('small', {'data-si-muc': m.ma}, mucKhac(m).map(x => h('span', null, t('bsi890_muc', 'Từ {so} cái {gia}', {so: x.tu, gia: tienVN(x.gia)})))) : null]),
       h('td', {class: 'q'}, [h('span', {class: 'si-qty'}, [
-        nut('', '−', () => cong(m.ma, -1), {'aria-label': t('bsi_bot', 'Bớt một'), 'data-si-tru': m.ma, disabled: !(SI.sl[m.ma] > 0)}),
+        nut('', [h(BieuTuong, {ten: 'tru'})], () => cong(m.ma, -1), {'aria-label': t('bsi_bot', 'Bớt một'), 'data-si-tru': m.ma, disabled: !(SI.sl[m.ma] > 0)}),
         h('input', {inputmode: 'numeric', 'aria-label': t('bsi_so_luong', 'Số lượng'), value: String(SI.sl[m.ma] || 0), 'data-si-sl': m.ma,
           onInput: e => datSl(m.ma, e.target.value)}),
-        nut('', '+', () => cong(m.ma, 1), {'aria-label': t('bsi_them', 'Thêm một'), 'data-si-cong': m.ma})])])])))]),
+        nut('', [h(BieuTuong, {ten: 'cong'})], () => cong(m.ma, 1), {'aria-label': t('bsi_them', 'Thêm một'), 'data-si-cong': m.ma})])])])))]),
     h('p', {class: 'si-lbl'}, t('bsi1102_noi_giao', 'Nơi giao')),
     nhanO(t('bsi1102_dia_chi', 'Địa chỉ giao'), h('textarea', {rows: 2, maxlength: 500, name: 'si_dia_chi', autocomplete: 'street-address', placeholder: t('bsi1102_dia_chi_vd', 'Số nhà, tên đường, phường'), value: SI.giao.dia_chi, onInput: e => { SI.giao.dia_chi = e.target.value; SI.loi = ''; }})),
     nhanO(t('bsi1102_nguoi_nhan', 'Người nhận (không bắt buộc)'), h('input', {maxlength: 140, name: 'si_nguoi_nhan', autocomplete: 'name', value: SI.giao.nguoi_nhan, onInput: e => { SI.giao.nguoi_nhan = e.target.value; }})),

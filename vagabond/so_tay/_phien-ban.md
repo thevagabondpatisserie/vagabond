@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1188
+- Không đổi thao tác: trang Bánh sỉ và trang Bảng giá sỉ dùng cùng phông chữ, nút, ô nhập với toàn trang đặt bánh; chỗ nhận mã bỏ logo Zalo, hai nút Nhận mã qua Zalo và Nhận mã qua WhatsApp giống nhau. Giá, lịch giao và cách đặt giữ nguyên.
+
 ## v1181
 - Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
 - Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô

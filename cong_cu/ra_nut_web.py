@@ -51,6 +51,7 @@ TRANG_WWW = {
 	'/thanh-vien': ('vagabond/www/thanh-vien.html', ['#dang-nhap', '#ho-so', '#xac-thuc']),
 	'/ung-tuyen': ('vagabond/www/ung-tuyen.html', []),
 	'/chinh-sach-bao-mat': ('vagabond/www/chinh-sach.html', []),
+	'/bang-gia-si': ('vagabond/www/bang-gia-si.html', []),
 	'/banh/xong/thu': ('vagabond/www/banh/xong.html', []),
 }
 
@@ -135,6 +136,23 @@ JS_BAN_CU = r"""() => {
   return [...ra.values()];
 }"""
 
+# v1188 (anh Việt 29/12/2026, trang Bánh sỉ: "chữ không được đồng bộ với toàn bộ web, có mấy chỗ có phông
+# khác"): cả web chỉ có Qualy (chữ đọc, ô nhập, giá) và Vagabond Sans (tiêu đề, tên). Phông hệ thống chỉ
+# dành cho nhãn, nút IN HOA. Đo phông trình duyệt thật sự dùng ở từng chỗ có chữ, kể cả chữ trong ô nhập.
+JS_PHONG = r"""() => {
+  const ra = new Map();
+  for (const e of document.querySelectorAll('body *')) {
+    if (e.closest('svg, noscript, script, style') || !e.getClientRects().length) continue;
+    const s = getComputedStyle(e), o = e.matches('input:not([type=checkbox]):not([type=radio]), textarea, select');
+    if (!o && ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+    const p = s.fontFamily.split(',')[0].replace(/["']/g, '').trim();
+    if (p === 'Qualy Text' || p === 'Vagabond Sans' || (!o && s.textTransform === 'uppercase')) continue;
+    const ten = e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/)[0] : '');
+    if (!ra.has(ten)) ra.set(ten, {loai: 'phong_la', nut: ten, phong: p, chu: (e.innerText || '').trim().slice(0, 30)});
+  }
+  return [...ra.values()];
+}"""
+
 # v762 (ảnh anh Việt 09/12/2026): nút có viên nhìn thấy vẽ bằng ::before lùi vào trong vùng
 # bấm 44 px (Đặt bàn, Khách sỉ, Thành viên). Khi rê chuột hay chọn bằng bàn phím, nếu chính
 # vùng bấm hiện viền, vòng sáng hay bóng thì thành hai vòng lồng nhau. Tìm mọi nút như vậy.
@@ -196,6 +214,15 @@ def dung_www(tep, hien):
 		'doi_ngon_ngu': '<a href="#">English</a>', 'chan_trang': '', 'du_lieu': '{}',
 		'nhan': {'dat_ban_nhan': 'ĐẶT BÀN', 'dat_ban_tieu_de': 'Đặt bàn tại Vagabond', 'dat_ban_mo_ta': 'Chọn chi nhánh, ngày và giờ.',
 			'dat_ban_dong': 'Tạm ngưng nhận đặt bàn.', 'dat_ban_nut': 'Gửi yêu cầu đặt bàn', 'dat_ban_ho_tro': 'Cần hỗ trợ?'}}
+	if tep.endswith('bang-gia-si.html'):
+		nhan = json.loads((GOC / 'vagabond/public/web_order/chu-mac-dinh.json').read_text())
+		def chu(khoa, **bien):
+			c = (nhan.get(khoa) or {}).get('mac_dinh') or khoa
+			for k, v in bien.items():
+				c = c.replace('{%s}' % k, str(v))
+			return c
+		moi.globals['frappe'] = {'utils': {'formatdate': lambda ngay, khuon=None: ngay}}
+		mau.update(chu=chu, bang=BANG_GIA_SI, ten_quan='Café Thử Nghiệm', nut_zalo='Zalo', gia=lambda x: '{:,}'.format(x).replace(',', '.'))
 	html = moi.from_string(s).render(**mau)
 	for sel in hien:
 		html = html.replace('id="%s" ' % sel[1:], 'id="%s" data-ra-hien ' % sel[1:])
@@ -233,6 +260,8 @@ def mo_canh(page, url, canh, nhan=None):
 			page.evaluate("() => document.querySelectorAll('[data-ra-hien]').forEach(e => e.hidden = false)")
 		return
 	ban, con = canh.split(':', 1)
+	if ban == 'si':
+		return mo_canh_si(page, url, con)
 	duong = '/web_moi/banh' if ban == 'vue' else '/banh'
 	if con == 'gui-loi':
 		page.route('**/api/method/vagabond.don_hang.tao_don*', lambda r: r.fulfill(status=200, content_type='application/json',
@@ -265,7 +294,60 @@ def mo_canh(page, url, canh, nhan=None):
 			page.wait_for_timeout(200)
 
 
-CANH = ['cu:trang-chu', 'cu:chi-tiet', 'cu:huong-size', 'cu:in-store', 'cu:gio-giao', 'cu:gio-tu-lay', 'cu:gui-loi',
+# Trang Bánh sỉ (/banh-si), dữ liệu GIẢ: màn ngoài, đăng nhập, nhập mã và các màn sau đăng nhập.
+def si_mau(**them):
+	gia = lambda ma, ten, muc: {'ma': ma, 'ten': ten, 'nhom': 'Bánh mặn', 'gia': muc[0][1], 'muc': muc, 'anh': '', 'dvt': 'Cái'}
+	don = lambda ma, **d: dict({'ma': ma, 'ngay': '2027-01-05', 'so_cai': 80, 'tong': 2560000, 'con_lai': 2560000, 'trang_thai': 'cho_giao',
+		'nhan': 'Chờ giao', 'lich_khach': 'chờ Sales chốt ngày', 'tra_truoc': 1}, **d)
+	return dict({'ok': 1, 'ten': 'Café Thử Nghiệm', 'cuoi_ky': 0, 'ky_no': 15, 'hom_nay': '2026-12-29', 'ngay_som': '2026-12-31', 'so_ngay': 2,
+		'mon': [gia('A1', 'Croissant bơ Échiré', [[1, 32000], [50, 30000], [200, 28000]]), gia('A2', 'Kouign amann caramel muối biển Guérande', [[1, 42000]])],
+		'sap_giao': [don('SI-001', trang_thai='cho_tt', nhan='Chờ chuyển khoản'), don('SI-002', lich='cho_khach', ngay_muon='2027-01-05', ngay_xn='2027-01-06')],
+		'lich_su': [don('SI-000', trang_thai='da_giao', nhan='Đã giao')], 'don_truoc': {'ma': 'SI-000', 'ngay': '2026-12-20', 'dong': [{'ma': 'A1', 'sl': 50}], 'bo': 0},
+		'giao': None, 'no': None}, **them)
+
+
+SI_NO = {'cuoi_ky': 1, 'sap_giao': [], 'no': {'tong': 5120000, 'han_gan': '2027-01-10', 'so_qua_han': 1,
+	'dong': [{'hoa_don': 'HD-0001', 'han': '2026-12-20', 'tien': 2560000}, {'hoa_don': 'HD-0002', 'han': '2027-01-10', 'tien': 2560000}]}}
+SI_KQ = {'ma': 'SI-003', 'ngay_muon': '2027-01-05', 'tra_truoc': 1, 'dong': [{'ten': 'Croissant bơ Échiré', 'sl': 60, 'tien': 1800000}], 'chua_vat': 1666667,
+	'vat': 133333, 'tong': 1800000, 'qr': {'anh': '', 'so_tien': 1800000, 'noi_dung': 'SI003', 'ngan_hang': 'Ngân hàng thử', 'stk': '0000000000', 'ten_tk': 'CONG TY THU'}}
+BANG_GIA_SI = {'ap_tu': '01/01/2027', 'ba_muc': 1, 'cot': [[1, 49], [50, 199], [200, 0]], 'mon': [
+	{'ten': 'Croissant bơ Échiré', 'nhom': 'Bánh mặn', 'anh': '', 'gia': [32000, 30000, 28000]},
+	{'ten': 'Kouign amann caramel muối biển Guérande', 'nhom': 'Bánh khô', 'anh': '', 'gia': [42000, 40000, None]}]}
+
+
+def mo_canh_si(page, url, con):
+	toi = {'ok': 0} if con in ('ngoai', 'dang-nhap', 'ma', 'da-gui') else si_mau(**(SI_NO if con == 'no' else {'mon': [], 'sap_giao': [], 'lich_su': [], 'don_truoc': None} if con == 'rong' else {}))
+	tra = {'toi': toi, 'san_sang': {'otp': 1, 'kenh_ma': {'zalo': 1, 'whatsapp': 1}}, 'gui_ma': {'ok': 1, 'song_giay': 300}, 'dang_ky': {'ok': 1, 'ma': 'X'}}
+	page.route('**/api/method/vagabond.banh_si.*', lambda r: r.fulfill(status=200, content_type='application/json',
+		body=json.dumps({'message': tra.get(r.request.url.split('?')[0].rsplit('.', 1)[-1], {'ok': 0})}, ensure_ascii=False)))
+	page.goto(url + '/web_moi/banh-si', wait_until='networkidle')
+	if con in ('dang-nhap', 'ma'):
+		page.locator('[data-si-the=dn]').click()
+	if con == 'ma':
+		page.locator('[name=si_dn_sdt]').fill('0900000000')
+		page.locator('[data-si-gui-ma=whatsapp]').click()
+		page.wait_for_selector('[name=si_dn_ma]')
+	if con == 'da-gui':
+		page.locator('[name=si_dk_ten_quan]').fill('Café Thử')
+		page.locator('[name=si_dk_sdt]').fill('0900000000')
+		page.locator('[data-si-loai=cafe]').click()
+		page.locator('[data-si-luong]').first.click()
+		page.locator('[data-si-gui-dk]').click()
+		page.wait_for_selector('#siDangKyXong')
+	if con in ('tai-khoan', 'no'):
+		page.locator('[data-si-tab=tai_khoan]').click()
+		page.wait_for_selector('#siTaiKhoan')
+	if con in ('dat', 'rong'):
+		page.wait_for_selector('#siDat')
+	if con == 'xong':
+		page.wait_for_selector('#siDat')
+		page.evaluate("async kq => { const m = await import('/assets/vagabond/web_vue/si/kho-si.js'); m.SI.kq = kq; m.SI.trangThai = 'cho_tt'; m.SI.man = 'xong'; }", SI_KQ)
+		page.wait_for_selector('#siXong')
+	page.wait_for_timeout(250)
+
+
+CANH = ['si:ngoai', 'si:dang-nhap', 'si:ma', 'si:da-gui', 'si:dat', 'si:rong', 'si:tai-khoan', 'si:no', 'si:xong', 'www:/bang-gia-si',
+	'cu:trang-chu', 'cu:chi-tiet', 'cu:huong-size', 'cu:in-store', 'cu:gio-giao', 'cu:gio-tu-lay', 'cu:gui-loi',
 	'vue:trang-chu', 'vue:chi-tiet', 'vue:huong-size', 'vue:gio-giao', 'vue:gui-loi',
 	'www:/dat-ban', 'www:/dat-ban#loi', 'www:/thanh-vien', 'www:/thanh-vien#club', 'www:/ung-tuyen', 'www:/chinh-sach-bao-mat',
 	'www:/banh/xong/thu']
@@ -308,6 +390,8 @@ def chay(cong, anh, nguong=44, chi=None):
 							# Bản cũ (cu:, trang/banh.html) chỉ để so, không còn phát cho khách.
 							if not co_loi and not canh.startswith('cu:'):
 								kq['loi'] += page.evaluate(JS_BAN_CU)
+								if canh.startswith('si:') or canh == 'www:/bang-gia-si':
+									kq['loi'] += page.evaluate(JS_PHONG)
 								kq['loi'] += kiem_vong_lech(page)
 							ten = '%s-%s-%d' % (canh.replace(':', '_').replace('/', '_'), 'baoloi' if co_loi else 'thuong', rong)
 							if anh:

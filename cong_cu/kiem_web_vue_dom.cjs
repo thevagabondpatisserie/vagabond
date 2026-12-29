@@ -1993,6 +1993,18 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     assert.equal(x.mot,true,'nhãn ngắn phải nằm trên một dòng');
     assert.deepEqual(x.ra,[['dòng trạng thái',true],['cỡ bánh',true],['nhãn có sẵn',true]]); await p.close();
   });
+  await test('F101 v1188 Bánh sỉ (anh Việt 29/12/2026): chỗ nhận mã không logo kênh nào, hai nút Zalo và WhatsApp cùng cỡ cùng kiểu',async()=>{
+    const p=await context.newPage();
+    await p.route('**/api/method/vagabond.banh_si.*',r=>r.fulfill({json:{message:r.request().url().includes('san_sang')?{otp:1,kenh_ma:{zalo:1,whatsapp:1}}:{ok:0}}}));
+    await p.goto(url+'/web_moi/banh-si'); await p.locator('[data-si-the=dn]').click();
+    await p.locator('[data-si-gui-ma=whatsapp]').waitFor();
+    assert.equal(await p.locator('#siCua img').count(),0,'thẻ đăng nhập không còn logo');
+    const kieu=await p.locator('[data-si-gui-ma]').evaluateAll(ds=>ds.map(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e),v=getComputedStyle(e,'::before');
+      return [Math.round(r.width),Math.round(r.height),s.fontFamily,s.fontSize,s.fontWeight,s.color,s.borderRadius,v.backgroundColor].join('|');}));
+    assert.equal(kieu.length,2); assert.equal(kieu[0],kieu[1],'hai nút phải giống hệt nhau');
+    await p.locator('[data-si-the=dk]').click(); assert.equal(await p.locator('#siCua img').count(),0,'thẻ đăng ký không còn logo');
+    await p.close();
+  });
   assert.deepEqual(errors,[]);
   console.log(`${passed} ca DOM đạt`);
 } finally {if(browser)await browser.close();server.kill();}})().catch(e=>{console.error(e);process.exitCode=1;});
