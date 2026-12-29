@@ -113,6 +113,11 @@ def xet(h, k, bay_gio):
 	don = _don(cac_ht, bay_gio)
 	if don and don["tien"] != "cho_tra" and get_datetime(don["luc"]) < get_datetime(tin[0].luc):
 		don = None  # đơn cũ đã xong, khách đang hỏi chuyện mới
+	# Mua xong rồi hỏi mua thêm ngay trong lượt (Codex #1234): đơn, tin, tiền cũ không nói gì về lần này.
+	truoc = []
+	if not don or don["tien"] not in ("cho_tra", "tam"):
+		truoc, tin = N.tach_lan_mua(tin, [don["luc"]] if don else [])
+		don = None if truoc else don
 	ch = {"khach": h.get("khach"), "sdt": h.get("sdt")}
 	sau = don["luc"] if don else tin[0].luc
 	# Đơn còn ở Pancake thì chỉ thấy tiền qua câu tiệm báo đã nhận (một phép với màn Hôm nay).
@@ -125,7 +130,7 @@ def xet(h, k, bay_gio):
 	return N.quyet({
 		"kenh": h.kenh, "khach_luc": tu, "tiem_luc": h.tin_cuoi_luc, "han": h.han_nhan,
 		"loai": h.get("loai_chat"), "giai_doan": h.get("giai_doan"), "hua": cint(h.get("hua_nhan_lai")),
-		"khieu_nai": co_hoi._khieu_nai(ch, bay_gio), "tu_choi": _tu_choi(h.get("khach")), "tin": tin, "don": don, "da_mua": da_mua,
+		"khieu_nai": co_hoi._khieu_nai(ch, bay_gio), "tu_choi": _tu_choi(h.get("khach")), "tin": tin, "tin_truoc": truoc, "don": don, "da_mua": da_mua,
 		"form": bool(frappe.db.exists(co_hoi.DT_FORM, {"hoi_thoai": h.name, "trang_thai": "Chờ khách điền", "mo_luc": [">=", tin[0].luc]})),
 		"moi": moi, "dien": gy.get("dien"), "goi_y_mon": gy.get("goi_y_mon"),
 		"ten_mon": dict(frappe.get_all("Item", filters={"name": ["in", mon]}, fields=["name", "item_name"], as_list=True)) if mon else {},

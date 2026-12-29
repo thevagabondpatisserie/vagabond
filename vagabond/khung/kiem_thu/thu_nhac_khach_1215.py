@@ -217,6 +217,59 @@ def _hua():
 		la(ten, kho.bang["Vagabond Hoi Thoai"]["HT-1"]["hua_nhan_lai"], mong)
 
 
+@ca("v1215 Codex #1234: mua xong rồi hỏi mua thêm trong cùng lượt chat thì vẫn soạn; chưa hỏi thêm, đơn tạm giữ, hay có nhắc dị ứng từ lần trước thì không")
+def _mua_them():
+	import types
+	import unittest.mock as um
+
+	import frappe
+
+	from vagabond import chat_rieng, co_hoi, gop_kenh, nhac_khach
+
+	class D(dict):
+		__getattr__ = dict.get
+
+	def tin(*ds):
+		return [D(name="T%d" % i, chieu=c, nguon="Khách" if c == "Vào" else "Sales", trang_thai="Đã gửi", noi_dung=x, luc=l) for i, (c, x, l) in enumerate(ds)]
+
+	hoi = [("Vào", "Bánh này giá sao em", _g(10, 8)), ("Ra", "Dạ bánh 780.000 đ ạ", _g(10, 8, 5))]
+	xong = hoi + [("Vào", "Chị đặt rồi nha", _g(10, 8, 55)), ("Ra", "Dạ tiệm đã nhận được thanh toán ạ", _g(10, 9, 5))]
+	them = [("Vào", "Chị muốn đặt thêm bánh nữa, giá sao em", _g(10, 11, 55)), ("Ra", "Dạ bánh 650.000 đ ạ", _g(10, 12))]
+	hoa_don = []
+
+	def xet(ds, tien, luc=_g(10, 9)):
+		ds = tin(*ds)
+		vao = [x for x in ds if x.chieu == "Vào"][-1]
+		h = D(name="HT", kenh="facebook", khach="KH", tin_cuoi_chieu="Ra", tin_cuoi_luc=ds[-1].luc, khach_nhan_cuoi=vao.luc,
+			han_nhan=vao.luc + datetime.timedelta(hours=24), loai_chat="Hỏi mua", giai_doan="Tư vấn", goi_y=json.dumps({"tin": vao.name, "dien": {}}))
+		don = {"ten": "D", "ma": "VGB1", "tien": tien, "ngay": "2026-12-12", "luc": luc} if tien else None
+		db = types.SimpleNamespace(exists=lambda *a, **k: None)
+		with um.patch.multiple(nhac_khach, _tin=lambda ht: ds, _don=lambda a, b: don, _tu_choi=lambda k: ""), \
+				um.patch.multiple(co_hoi, _da_mua=lambda ch, sau: any(x > sau for x in hoa_don), _cho_tien=lambda ch, sau: False,
+					_khieu_nai=lambda *a: False, _so_lien_he=lambda *a: 0), \
+				um.patch.object(gop_kenh, "nhom", lambda *a: ["HT"]), um.patch.object(chat_rieng, "la_rieng", lambda h: False), \
+				um.patch.object(frappe, "db", db, create=True), um.patch.object(frappe, "get_all", lambda *a, **k: [], create=True):
+			r, d = nhac_khach.xet(h, _k(), ds[-1].luc + datetime.timedelta(hours=4))
+		return r["viec"], r.get("nhom"), bool(d)
+
+	for tien in ("da_tra", "khi_nhan"):
+		la("hỏi mua thêm, đơn " + tien, xet(xong + them, tien), ("soan", "hoi_gia", False))
+		la("chưa hỏi thêm, đơn " + tien, xet(xong, tien)[0], "thoi")
+	hoa_don.append(_g(10, 9, 1))
+	la("hoá đơn của lần trước, đơn ở Pancake", xet(xong + them, ""), ("soan", "hoi_gia", False))
+	hoa_don.append(_g(10, 13))
+	la("có hoá đơn sau khi hỏi thêm", xet(xong + them, "da_tra")[0], "thoi")
+	hoa_don.clear()
+	la("tiền đơn mới cũng đã nhận", xet(xong + them + [("Ra", "Dạ tiệm đã nhận được thanh toán ạ", _g(10, 12, 30))], "da_tra")[0], "thoi")
+	la("đơn tạm giữ: Sales đang lo", xet(xong + them, "tam")[0], "thoi")
+	la("đơn mới chưa trả thì nhắc đơn đó", xet(xong + them, "cho_tra", _g(10, 12))[:2], ("soan", "chua_tra"))
+	la("đơn trước chưa trả mà hỏi thêm: vẫn nhắc đơn đó", xet(hoi + them, "cho_tra")[:2], ("soan", "chua_tra"))
+	la("biết đã trả từ đơn, chat không có câu báo tiền", xet(hoi + them, "da_tra"), ("soan", "hoi_gia", False))
+	la("tiệm xin tiền lần nữa, khách không hỏi mua thêm", xet(xong + [("Ra", "Tiệm gửi link thông tin thanh toán", _g(10, 12)),
+		("Vào", "Ok em nha", _g(10, 12, 5)), ("Ra", "Dạ vâng ạ", _g(10, 12, 6))], "da_tra")[0], "thoi")
+	la("dị ứng nhắc ở lần trước vẫn chặn", xet([("Vào", "Bé bị dị ứng hạt", _g(10, 7, 50))] + xong + them, "da_tra")[0], "thoi")
+
+
 @ca("v1215 máy không tự gửi: phần nhắn lại không gọi cửa gửi khách nào")
 def _khong_gui():
 	s = open(os.path.join(GOC, "nhac_khach.py"), encoding="utf-8").read()

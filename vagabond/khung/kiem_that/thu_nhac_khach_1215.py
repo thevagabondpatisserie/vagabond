@@ -121,6 +121,13 @@ def _():
 		tr = _hoi_thoai(gio, tiem="Dạ tiệm đã nhận thanh toán 780.000 đ ạ")
 		NK._quet(k, c, gio, [tr])
 		la("tiệm đã báo nhận tiền (đơn ở Pancake): không soạn", len(_nhap(tr)), 0)
+		mt = _hoi_thoai(gio, khach="Chị muốn đặt thêm bánh nữa, giá sao ạ")
+		for i, (chieu, nguon, chu) in enumerate((("Vào", "Khách", "Bánh này giá sao ạ"), ("Ra", "Sales", "Dạ tiệm đã nhận thanh toán 780.000 đ ạ"))):
+			_luu(frappe.get_doc({"doctype": H.DT_TIN, "hoi_thoai": mt, "chieu": chieu, "loai": "Chữ", "nguon": nguon, "trang_thai": "Đã gửi" if i else "Đã nhận",
+				"noi_dung": chu, "luc": gio - timedelta(hours=6 - i), "ma_tin": "k1215:" + frappe.generate_hash(length=12)}))
+		with patch.object(NK, "_don", lambda cac, bg: {"ten": "", "ma": "K1215", "tien": "da_tra", "ngay": "", "luc": gio - timedelta(hours=5, minutes=30)}):
+			NK._quet(k, c, gio, [mt])
+		la("mua xong rồi hỏi mua thêm trong cùng lượt: vẫn soạn", [x.nhac_lai for x in _nhap(mt)], ["hoi_gia:1"])
 		with patch.object(co_hoi, "_da_mua", lambda ch, sau: True):
 			g = _hoi_thoai(gio)
 			NK._quet(k, c, gio, [g])

@@ -13,7 +13,7 @@ import datetime
 import json
 import re
 
-from vagabond.co_hoi_thuan import GIO_GUI, TRAN_MAC_DINH, ngay_gio
+from vagabond.co_hoi_thuan import GIO_GUI, TRAN_MAC_DINH, da_mua_xong, ngay_gio
 from vagabond.goi_y_sales_thuan import bo_dau
 from vagabond.tin_tu_dong_thuan import _O, O_XUNG, TRAN_CHU
 
@@ -210,13 +210,26 @@ def _thoi(ly_do):
 	return {"viec": THOI, "ly_do": ly_do}
 
 
+def tach_lan_mua(tin, don=()):
+	"""Khách mua xong rồi hỏi mua tiếp ngay trong lượt chat: (tin của lần trước, tin của lần đang hỏi). THUẦN.
+
+	don: lúc lên của các đơn còn hiệu lực. Đã mua xong hay chưa chỉ hỏi co_hoi_thuan.da_mua_xong. Không thấy lần
+	mới do chính khách mở lời thì trả ([], tin): coi như vẫn là lần cũ."""
+	tin = list(tin or [])
+	if not da_mua_xong(tin, don):
+		for i in range(len(tin) - 1, 0, -1):
+			if da_mua_xong(tin[:i], don):
+				return (tin[:i], tin[i:]) if tin[i].get("chieu") == "Vào" else ([], tin)
+	return [], tin
+
+
 def chon(d, hom_nay):
 	"""Khách dừng ở đâu, còn được nhắn không. Chưa xét giờ.
 
 	d: loai, giai_doan, khieu_nai, hua, tu_choi (chữ lý do hồ sơ), tin (lượt hiện tại, cũ trước), don
 	(None hoặc {ma, tien, ngay}), da_mua, form, moi (gợi ý đọc tới tin khách cuối), dien, goi_y_mon,
 	ten_mon, con (hàm (tên, ngày) -> số còn nhận hoặc None), da_gui (tin nhắn lại từ lúc khách im),
-	da_bo (Sales đã bấm Bỏ), lien_he (lần liên hệ trong 7 ngày).
+	tin_truoc (tin của lần mua trước, chỉ để dò dị ứng), da_bo (Sales đã bấm Bỏ), lien_he (lần liên hệ trong 7 ngày).
 	Trả {viec: soan|sales|thoi, nhom, lan, gia_tri, ly_do}."""
 	khach, tiem = khoi_cuoi(d.get("tin") or [])
 	if not khach or not tiem:
@@ -235,7 +248,7 @@ def chon(d, hom_nay):
 	da_gui = int(d.get("da_gui") or 0)
 	if da_gui >= 2 or int(d.get("lien_he") or 0) >= TRAN_MAC_DINH:
 		return _thoi("đã nhắn đủ số lần")
-	if any(_DI_UNG.search(x) for x in vao):
+	if any(_DI_UNG.search(x) for x in vao + _chu(d.get("tin_truoc") or [], "Vào")):
 		return _thoi("khách có nhắc dị ứng")
 	if any(CHU_KHACH_THOI.search(x) for x in vao):
 		return _thoi("khách nói thôi")
