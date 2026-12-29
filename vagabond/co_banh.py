@@ -68,7 +68,7 @@ def lay(names):
 			"anh": (bep.get(m.ma_hang) or {}).get("image") or ""} for m in mon.get(n) or [] if m.ma_hang in bep]
 		# Bánh ổ, bánh khúc cây mới cắm cờ; đơn không có bánh nào như vậy thì để mọi món bếp làm cho Sales chọn.
 		banh = [b for b in banh if str(b["ma"]).upper().startswith(TIEN_TO_MA)] or banh
-		co = t.tach(d.ghi_chu_in, banh, [x for x in (t.mau_chon(m.ten) for m in mon.get(n) or []) if x])
+		co = t.tach(d.ghi_chu_in, banh, [x for m in mon.get(n) or [] for x in [t.mau_chon(m.ten)] * max(1, int(m.so_luong or 1)) if x])
 		for c in co:
 			c["mau"], c["tu"] = t.mau(c["ten"], nho, c.get("mau_banh"), c.get("xin"))
 		ra.append({"vd": n, "ma": d.ma_don or n, "khach": d.khach or "", "ngay": str(d.ngay_giao or "")[:10],

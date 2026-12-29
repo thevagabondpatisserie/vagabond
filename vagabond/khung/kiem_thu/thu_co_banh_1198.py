@@ -84,6 +84,10 @@ def _():
 		[("Mừng bé", ("xanh_duong", "khach")), ("Mừng bé", ("hong", "khach")), ("Mừng bé (lớp lá)", ("tim", "nho"))])
 	la("web ghi màu bánh", ghi[0]["mau_banh"], "Xanh lá")
 	la("Sales chọn bằng món màu", [x["mau_banh"] for x in t.tach("A", [EPI, CANDLE], [t.mau_chon("Chọn bánh màu Xanh Dương, Size 12 cm")])], ["", "Xanh Dương"])
+	hai = dict(CANDLE, sl=2)
+	la("lời chúc đánh số vẫn giữ màu đúng chiếc", [(x["ten"], x["chu"], x["mau_banh"]) for x in t.tach("1. Mừng bé\n2. Mừng mẹ\n3. Mừng bà", [hai, EPI], ["Xanh lá", "Hồng"])],
+		[("Candle", "Mừng bé", "Xanh lá"), ("Candle", "Mừng mẹ", "Hồng"), ("Epi", "Mừng bà", "")])
+	la("hai dòng Candle, dòng đầu hai chiếc", [x["mau_banh"] for x in t.tach("A", [hai, CANDLE], ["Xanh lá", "Xanh lá", "Hồng"])], ["Xanh lá", "Hồng"])
 	la("món khác không phải màu", t.mau_chon("Nến số 2"), "")
 	la("mọi màu trong bảng có thật", {m for m, _c2 in t.QUY_LUAT} | {m for _c2, m in t.THEO_MAU_BANH} | {t.MAU_MAC_DINH} <= set(t.MA_MAU), True)
 

@@ -182,22 +182,23 @@ def tach(ghi_chu, banh, mau_banh=()):
 		return ra[:SO_CO_TOI_DA]
 	if _RE_KHONG_CO.search(chu):
 		return []
-	chu, ra, mau_con = bo_viec(chu), [], list(mau_banh or ())
+	# tung_chiec: từng chiếc bánh kèm màu khách chọn của đúng chiếc đó; một dòng món có thể nhiều chiếc.
+	chu, ra, mau_con, tung_chiec = bo_viec(chu), [], list(mau_banh or ()), []
 	for b in banh:
 		ten, co = ten_gon(b.get("ten"))
-		candle = khoa(ten) == "candle"
-		ra.append(_co(ten, co, b, "", 0, mau_con.pop(0) if candle and mau_con else ""))
+		so = max(1, int(float(b.get("sl") or 1)))
+		cua = [mau_con.pop(0) if khoa(ten) == "candle" and mau_con else "" for _ in range(so)]
+		tung_chiec += [(ten, co, b, m) for m in cua]
+		ra.append(_co(ten, co, b, "", 0, cua[0]))
 	if not sach_chu(chu):
 		return ra[:SO_CO_TOI_DA]
 	if not ra:
 		# Chỉ có Panettone thì không cờ. Không nhận ra bánh nào thì vẫn cho Sales thấy chữ, bấm thêm mới in.
 		return [] if co_mon else [dict(_co("Bánh", "", {}, sach_chu(chu), 1), so=0)]
 	dong = [sach_chu(re.sub(r"^\s*(?:\d{1,2}[.)]|[-+*•])\s+", "", d)) for d in chu.split("\n")]
-	so_banh = sum(max(1, int(float(b.get("sl") or 1))) for b in banh)
-	if len(dong) > 1 and len(dong) == so_banh and all(re.match(r"\s*(?:\d{1,2}[.)]|[-+*•])\s+", d) for d in chu.split("\n")):
+	if len(dong) > 1 and len(dong) == len(tung_chiec) and all(re.match(r"\s*(?:\d{1,2}[.)]|[-+*•])\s+", d) for d in chu.split("\n")):
 		# Sales đánh số mỗi bánh một dòng.
-		ghep = [b for b in banh for _ in range(max(1, int(float(b.get("sl") or 1))))]
-		return [_co(ten_gon(b["ten"])[0], ten_gon(b["ten"])[1], b, d, 1) for b, d in zip(ghep, dong)][:SO_CO_TOI_DA]
+		return [_co(ten, co, b, d, 1, m) for (ten, co, b, m), d in zip(tung_chiec, dong)][:SO_CO_TOI_DA]
 	moi_banh = re.match(r"^\s*cờ\s+(\d{1,2})\s+bánh\b", chu, re.I)
 	for x in ra if moi_banh and int(moi_banh.group(1)) == len(ra) else ra[:1]:
 		loi, xin = mau_khach(sach_chu(chu))

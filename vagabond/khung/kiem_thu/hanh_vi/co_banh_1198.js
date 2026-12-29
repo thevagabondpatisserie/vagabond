@@ -33,7 +33,8 @@ function app(vai) {
   assert.deepEqual(JSON.parse(lay[0][1].names), ['VD-A2', 'VD-A1'], 'gửi đúng vận đơn, theo giờ nhận');
   assert.equal(a.dinh(), 'scrInCo');
   const chu = a.q('#vgbBody').textContent;
-  assert(/1 đơn có ghi chú nhưng chưa vào danh sách giao hàng.*A3/.test(chu), 'đơn chưa có vận đơn phải báo, không im lặng');
+  assert(/1 đơn chưa lên cờ/.test(chu), 'đơn chưa có vận đơn phải báo, không im lặng');
+  await a.bam(a.q('[data-coxemthieu]')); assert(/A3\. Ở màn Đơn hàng/.test(a.q('[data-cothieu]').textContent));
   assert(chu.indexOf('Khách A1') < chu.indexOf('Khách A2'), 'đơn không thấy lời chúc xuống cuối');
   assert.equal(a.q('#coIn').textContent, 'In 2 cờ · 1 trang A4');
 
@@ -102,6 +103,17 @@ function app(vai) {
   assert.deepEqual(thuong(g.coChia('HAPPY BIRTHDAY MY SWEETHEART', 2, x => x.length)), ['HAPPY BIRTHDAY', 'MY SWEETHEART']);
   assert.deepEqual(thuong(g.coChia('CHÚC MỪNG NGÀY CƯỚI BỐ MẸ, CẢ NHÀ YÊU BỐ MẸ NHIỀU', 2, x => x.length)), ['CHÚC MỪNG NGÀY CƯỚI BỐ MẸ,', 'CẢ NHÀ YÊU BỐ MẸ NHIỀU'], 'không cắt đôi từ ghép');
   assert.deepEqual(thuong(g.coChu({ chu: ' Mẹ  yêu \n\n 25/12 ' }, false)), ['MẸ YÊU', '25/12']);
+
+  /* Nhiều đơn chưa có vận đơn: một dòng đếm số, bấm mới ra mã đơn. */
+  a = app(); for (let i = 0; i < 12; i++) a.ds.push(don('T' + i, 'gan', null, { loi_chuc: 'Mừng' })); await a.mo(); await a.bam(a.q('[data-sddinco]'));
+  const bao = () => a.q('[data-cothieu]').textContent;
+assert(/13 đơn chưa lên cờ/.test(bao()) && !/A3|T\d/.test(bao()), 'chỉ một dòng đếm số: ' + bao());
+  await a.bam(a.q('[data-coxemthieu]')); assert.equal((bao().match(/A3|T\d+/g) || []).length, 13);
+
+  /* Ghi chú dài thu còn hai dòng, bấm mới mở; ghi chú ngắn thì không có nút. */
+  a = app(); a.dap['co_banh.lay'].don[0].ghi = 'Ghi chú dài '.repeat(20); await a.mo(); await a.bam(a.q('[data-sddinco]'));
+  assert.equal(a.tl.querySelectorAll('[data-comoghi]').length, 1);
+  await a.bam(a.q('[data-comoghi]')); assert.equal(a.tl.querySelectorAll('[data-comoghi]').length, 0);
 
   /* Nút trên bảng xem một đơn. */
   a = app(); await a.mo(); await a.bam(a.the('A1'));

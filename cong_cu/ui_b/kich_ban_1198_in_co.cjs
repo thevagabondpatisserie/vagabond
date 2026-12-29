@@ -20,10 +20,14 @@ var DU_LIEU = Object.assign({}, goc.du_lieu, { 'vagabond.co_banh.lay': { message
 var ds = JSON.parse(JSON.stringify(goc.du_lieu['vagabond.so_don.danh_sach']));
 ds.message.rows.forEach(function (r) { if (/1042|1051|102418/.test(r.ma)) r.loi_chuc = 'Happy Birthday'; if (/1042|1047|1051|102418/.test(r.ma)) r.vdo = r.vdo || { name: 'VD-2026-0' + r.ma.slice(-4), trang_thai: 'Chờ giao' }; });
 DU_LIEU['vagabond.so_don.danh_sach'] = ds;
+/* Thêm năm đơn chưa vào danh sách giao hàng để xem dòng báo thu gọn. */
+var THIEU = JSON.parse(JSON.stringify(DU_LIEU)), mau = ds.message.rows.filter(function (r) { return /1042/.test(r.ma); })[0];
+for (var i = 1; i < 6; i++) THIEU['vagabond.so_don.danh_sach'].message.rows.push(Object.assign({}, JSON.parse(JSON.stringify(mau)), { khoa: 'vgb:t' + i, ma: 'VGB-200' + i, vdo: null, name: 'T' + i }));
 async function mo(t) { await goc.mo(t); await t.click('[data-sddinco]'); await t.waitForSelector('[data-cothe]', { timeout: 10000 }); await t.waitForTimeout(400); }
 function canh(ten, lam) { return { ten: ten, cho: '.gwrap', du_lieu: DU_LIEU, mo: lam }; }
 module.exports = [
   canh('co-nut', async function (t) { await goc.mo(t); }),
+  Object.assign(canh('co-xem-thieu', async function (t) { await mo(t); }), { du_lieu: THIEU }),
   canh('co-xem', async function (t) {
     await mo(t);
     if (process.env.VGB_CO_IN) {

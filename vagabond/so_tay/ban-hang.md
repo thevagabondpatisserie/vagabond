@@ -4229,7 +4229,7 @@ Hệ thống đọc lời chúc trên đơn, vẽ cờ đúng màu của bánh, 
 |---|---|
 | Đơn hai bánh, một lời chúc | Chữ nằm ở bánh đầu. Bánh kia bấm [[Thêm cờ cho bánh này]] |
 | Cờ to hay nhỏ quá | Đổi Bề ngang lá cờ ở đầu màn |
-| Báo đơn chưa vào danh sách giao hàng | Ở Đơn hàng bấm Giao nhiều đơn, chọn Cập nhật đơn, rồi in lại |
+| Báo có đơn chưa lên cờ | Bấm dòng đó xem mã đơn. Ở Đơn hàng bấm Giao nhiều đơn, chọn Cập nhật đơn, rồi in lại |
 
 **Lưu ý**
 - Sửa chữ ở đây chỉ đổi lá cờ sắp in, lời chúc trên đơn giữ nguyên.
