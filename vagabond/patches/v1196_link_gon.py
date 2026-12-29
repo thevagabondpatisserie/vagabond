@@ -9,14 +9,18 @@ CD = "Vagabond Cai Dat Hop Thu"
 BANG = (("Vagabond Chu De Bai", "cta"), ("Vagabond Cau Mau Tro Ly", "cau"), ("Vagabond Muc So Tay Tro Ly", "noi_dung"))
 
 
-def execute():
+def execute(chi=None):
+	"""chi: ca bench đưa {doctype: [tên bản ghi của ca]}, chỉ đọc và sửa đúng các bản đó; bản cập nhật để None."""
 	import frappe
 	from vagabond.link_gon import chu_gon
 
 	for dt, o in BANG:
 		if not frappe.db.table_exists(dt):
 			continue
-		for r in frappe.get_all(dt, filters={o: ["like", "%thevagabondpatisserie.com%"]}, fields=["name", o], limit_page_length=0):
+		loc = {o: ["like", "%thevagabondpatisserie.com%"]}
+		if chi is not None:
+			loc["name"] = ["in", chi.get(dt) or [""]]
+		for r in frappe.get_all(dt, filters=loc, fields=["name", o], limit_page_length=0):
 			moi = chu_gon(r[o])
 			if moi != r[o]:
 				frappe.db.set_value(dt, r["name"], o, moi, update_modified=False)

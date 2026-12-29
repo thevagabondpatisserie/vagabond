@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """v1196 bản vá đổi link /banh, /banh# trong chân bài và câu mẫu, chạy execute() thật trên bench.
-Chủ đề do ca tạo; Cài đặt hộp thư chạy trên tên giả (singles_rieng)."""
+Bản vá chỉ nhận chủ đề do ca đưa vào; chủ đề C đứng ngoài danh sách để chứng minh bản ghi khác không bị đụng; Cài đặt hộp thư chạy trên tên giả (singles_rieng)."""
 import frappe
 
 from vagabond import bai_dang as x
@@ -23,10 +23,13 @@ def _ban_va():
 
 	a = tao("Chủ đề giả 1196 A", "💻Website: %s/banh\nTại quầy: %s/banh#/in-store" % (W, W))
 	b = tao("Chủ đề giả 1196 B", "Bánh sỉ: %s/banh-si" % W)
+	cu_c = "Website: %s/banh" % W
+	c = tao("Chủ đề giả 1196 C", cu_c)
 	with nen.singles_rieng(bv.CD):
 		frappe.db.set_single_value(bv.CD, "so_tay", "## Đặt web\nMời Quý khách xem %s/banh nhé" % W, update_modified=False)
 		for lan in (1, 2):
-			bv.execute()
+			bv.execute({x.DT_CHU_DE: [a, b]})
+			la("bản ghi ngoài danh sách giữ nguyên, lần %d" % lan, frappe.db.get_value(x.DT_CHU_DE, c, "cta"), cu_c)
 			la("chân bài đổi, lần %d" % lan, frappe.db.get_value(x.DT_CHU_DE, a, "cta"), "💻Website: %s\nTại quầy: %s/in-store" % (W, W))
 			la("chân bài khác giữ, lần %d" % lan, frappe.db.get_value(x.DT_CHU_DE, b, "cta"), "Bánh sỉ: %s/banh-si" % W)
 			la("câu mẫu, lần %d" % lan, frappe.db.get_single_value(bv.CD, "so_tay", cache=False), "## Đặt web\nMời Quý khách xem %s nhé" % W)
