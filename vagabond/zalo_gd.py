@@ -154,12 +154,14 @@ def _tinh_trang(ok, chu=""):
 
 def _doc(c):
 	"""Đọc cuộc chat vừa đổi. Mốc chỉ dời khi đã đọc hết, để không sót tin."""
+	from vagabond import loi_gian
+
 	trang, tok = c.trang, _tok(c)
 	if not (trang and tok):
 		raise PT.LoiPancakeTin("Thiếu mã trang hoặc mã truy cập trang.")
 	bat_dau, han = int(time.time()), time.monotonic() + TRAN_GIAY
 	moc = max(cint(c.tu), cint(c.moc))
-	n, het = 0, True
+	n, het, lien = 0, True, 0
 	for h in PT._hoi_thoai_moi(trang, tok, moc - P.LUI_GIAY):
 		if time.monotonic() > han:
 			het = False
@@ -177,6 +179,16 @@ def _doc(c):
 		except PT.LoiTuChoi:
 			# Pancake từ chối riêng cuộc này, hỏi lại cũng vậy: bỏ qua để không giữ các cuộc khác.
 			xong = True
+		except Exception as e:
+			# Một cuộc hỏng không chặn các cuộc sau; mốc đứng lại để lượt sau đọc lại cuộc đó.
+			frappe.db.rollback()
+			het, lien = False, lien + 1
+			if lien >= 3:
+				raise
+			if not isinstance(e, PT.LoiPancakeTin):
+				loi_gian.ghi("Zalo giám đốc: chưa đọc được một cuộc chat", "Loại lỗi: %s" % type(e).__name__, gio=6, fr=frappe)
+			continue
+		lien = 0
 		frappe.db.commit()
 		if xong is None:
 			het = False
@@ -301,8 +313,8 @@ def _mot(x, chu):
 
 def _goi_man(c):
 	if not _la_chu(c):
-		# Giám đốc chưa có ai khai thì được mời khai; mọi người khác không biết phần này có tồn tại.
-		return {"khai": 1} if not c.get("chu") and _duoc_khai(chat_rieng.nguoi_xem()) else None
+		# Chưa ai khai, hay chủ cũ đã nghỉ: giám đốc thì được mời khai; mọi người khác không biết phần này có tồn tại.
+		return {"khai": 1} if not _chu_con_dung(c.get("chu")) and _duoc_khai(chat_rieng.nguoi_xem()) else None
 	ds = frappe.get_all(DT_TIN, filters={"chu": c.chu, "trang_thai": ["in", T.DANG_MO], "khong_doc": 0},
 		fields=["name", "tin_cuoi", "la_nhom", "muc", "trang_thai", "luc", "kin"], order_by="luc desc", limit_page_length=0)
 	ds.sort(key=lambda x: 0 if x.muc == T.QUYET else 1)
@@ -415,7 +427,12 @@ def gui(ma=None, dau=None, chu=None):
 	frappe.db.commit()
 	kq, bao = T.XONG, ""
 	try:
-		if not _con_dung(c, nd, d.tin_cuoi):
+		try:
+			con = _con_dung(c, nd, d.tin_cuoi)
+		except PT.LoiMang:
+			# Mới hỏi, chưa gửi gì: chắc chắn chưa đi, được bấm gửi lại.
+			raise PT.LoiPancakeTin("Pancake chưa trả lời nên tin chưa gửi. Thử lại sau ít phút.")
+		if not con:
 			raise PT.LoiPancakeTin("Cuộc chat này vừa có tin mới hoặc đã được trả lời trên Zalo. Chờ một phút rồi tải lại màn.")
 		PT._goi("POST", PT._duong_tin(c.trang, nd["ma"]), _tok(c), than={"action": "reply_inbox", "message": cau})
 	except PT.LoiMang:

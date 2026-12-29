@@ -112,6 +112,8 @@ class Kho:
 				raise self.loi_gui
 			self.gui = getattr(self, "gui", []) + [than["message"]]
 			return {"id": "r"}
+		if getattr(self, "loi_doc", None) and not duong.endswith("/conversations"):
+			raise self.loi_doc
 		if duong.endswith("/conversations"):
 			return {"conversations": list(self.ht)}
 		return {"messages": list(self.tin.get(duong.split("/conversations/")[1].split("/")[0], []))}
@@ -257,6 +259,12 @@ def _():
 			Z.quet()
 			dau, kho.loi_gui = Z.cho_man()["ds"][0]["dau"], loi
 			la("kết quả", (Z.gui(ten, dau, "Câu")["ok"], kho.dong[ten]["trang_thai"]), (0, tt))
+	kho, ten = _san_sang()
+	with _gia(kho):
+		Z.quet()
+		dau, kho.loi_doc = Z.cho_man()["ds"][0]["dau"], PT.LoiMang("mất")
+		la("mất mạng lúc hỏi trước khi gửi: chưa gửi, gửi lại được", (Z.gui(ten, dau, "Câu")["ok"], kho.dong[ten]["trang_thai"], hasattr(kho, "gui")), (0, T.CHO_DUYET, False))
+		kho.loi_doc = None
 	kho.dong[ten].update(trang_thai=T.DANG_GUI, gui_luc=NAY - dt.timedelta(minutes=1))
 	with _gia(kho):
 		Z.quet()
@@ -375,6 +383,18 @@ def _():
 	dung("cả hai chỗ có ghi", len(kho.nk) == 2 and all("ValueError" in x for x in kho.nk))
 	dung("không lọt nội dung", BI_MAT not in str(kho.nk) + str(r))
 	la("mốc không dời khi đọc hỏng", kho.cd["moc"], 0)
+	kho = Kho()
+	for i in "12":
+		_cuoc(kho, [_tin("m" + i, "hỏi " + i)], khach="9" + i)
+	that = P.doc_tin
+	kho.ai = [QUYET, "đáp"]
+	with _gia(kho), um.patch.object(P, "doc_tin", lambda k, tr, h, *a: hong() if h["id"].endswith("91") else that(k, tr, h, *a)):
+		Z.quet()
+		la("một cuộc hỏng không chặn cuộc sau, mốc đứng lại", (len(Z.cho_man()["ds"]), kho.cd["moc"]), (1, 0))
+	kho = Kho()
+	with _gia(kho, KHAC, ("Giám đốc",)):
+		Z.frappe.get_roles = lambda u: ["Giám đốc"] if u == KHAC else []
+		la("chủ cũ đã nghỉ: giám đốc mới được mời khai, không thấy tin cũ", Z.cho_man(), {"khai": 1})
 
 
 @ca("v1191 khai mã: mã truy cập mã hoá, màn không trả mã; số đang ở Madeleine bị từ chối; bật lại chỉ nhận tin từ lúc bật; đổi số xoá tin cũ")
