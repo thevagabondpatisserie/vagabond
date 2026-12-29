@@ -31,7 +31,7 @@ var NEN = fs.readFileSync(path.join(GOC, 'vagabond', 'public', 'js', 'bep', '00-
 ['slDoc', 'slCham', 'slChuoi'].forEach(function (t) { vm.runInContext(layHam(NEN, t), g); });
 vm.runInContext(layHam(fs.readFileSync(path.join(GOC, 'vagabond', 'public', 'js', 'bep', '06-nhap-kho-kiem-ke.js'), 'utf8'), 'hdmDong'), g);
 vm.runInContext(layHam(fs.readFileSync(path.join(GOC, 'vagabond', 'public', 'js', 'bep', '06-nhap-kho-kiem-ke.js'), 'utf8'), 'ddhDoc'), g);
-['gmDuTon', 'gmSoMua', 'gmTimHang', 'gmPhan', 'gmTienMon', 'gmGiaPhan', 'gmDvGia', 'gmChuGia', 'gmNutGia', 'gmNhacHang', 'gmMoTaHang', 'gmDacDiem', 'gmKhoiHang', 'gmTien', 'gmCachNgay', 'gmGap', 'gmChipMon', 'gmCacKho', 'gmChipKho', 'gmHopLoc', 'gmThue', 'gmCauTien', 'gmStChip', 'gmDaiChip', 'gmDan', 'gmHanDat', 'gmNutDu', 'gmVuong', 'gmKhoiDan', 'gmCacBo', 'gmKhoiBo', 'gmDonViNho', 'gmDauTrung', 'gmConTrung', 'gmPhieuTrung', 'gmSoMoi', 'gmKhoiTrung', 'gmMon', 'gmNhom', 'gmTienDo', 'gmChipLoc'].forEach(function (t) {
+['gmDuTon', 'gmSoMua', 'gmTimHang', 'gmPhan', 'gmTienMon', 'gmGiaPhan', 'gmDvGia', 'gmChuGia', 'gmNutGia', 'gmNhacHang', 'gmMoTaHang', 'gmDacDiem', 'gmQuyCach', 'gmTenHang', 'gmKhoiHang', 'gmTien', 'gmCachNgay', 'gmGap', 'gmChipMon', 'gmCacKho', 'gmChipKho', 'gmHopLoc', 'gmThue', 'gmCauTien', 'gmStChip', 'gmDaiChip', 'gmDan', 'gmHanDat', 'gmNutDu', 'gmVuong', 'gmKhoiDan', 'gmCacBo', 'gmKhoiBo', 'gmDonViNho', 'gmDauTrung', 'gmConTrung', 'gmPhieuTrung', 'gmSoMoi', 'gmKhoiTrung', 'gmMon', 'gmNhom', 'gmTienDo', 'gmChipLoc'].forEach(function (t) {
   var ma = layHam(SRC, t); if (ma) vm.runInContext(ma, g);
 });
 

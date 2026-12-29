@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1202
+- Hàng chưa có hoá đơn, hai nhãn hiệu trùng tên, quy cách bao bì
+Mới: Hàng chưa có hoá đơn thì ghi nhãn hiệu, xuất xứ, quy cách ngay lúc đặt. Đơn sau chọn lại được, có hoá đơn thì hệ thống tự nhớ theo tên trên hoá đơn. | Hàng chưa có hoá đơn, hai nhãn hiệu trùng tên, quy cách bao bì
+Mới: Hai nhãn hiệu trùng một tên trên hoá đơn thì mỗi nhãn hiệu là một dòng để chọn, đơn mua ghi thành hai dòng. | Hàng chưa có hoá đơn, hai nhãn hiệu trùng tên, quy cách bao bì
+Mới: Quy cách bao bì sửa ngay ở nút Sửa giá, quy cách, lưu vào mã hàng. | Hàng chưa có hoá đơn, hai nhãn hiệu trùng tên, quy cách bao bì
+
 ## v1199
 - Phiếu trả trước: máy tự ghi sổ và gửi thư báo nhà cung cấp
 Mới: Giám đốc duyệt phiếu trả trước đã có uỷ nhiệm chi và sao kê đúng số tiền thì máy tự ghi sổ. | Phiếu trả trước: máy tự ghi sổ và gửi thư báo nhà cung cấp

@@ -25,13 +25,13 @@ function moi(m, traLoi) {
     hopKhung: (t, than, chan) => {
       const oSo = { value: (than.match(/id="sgGia"[^>]*value="([^"]*)"/) || [])[1] }, loi = { textContent: '' }, nutTen = { innerHTML: '' };
       return g.hop = { than, chan, oSo, loi, nutTen, dongRoi: false, ov: {}, dong() { this.dongRoi = true; },
-        box: { querySelector: s => s === '#sgGia' ? oSo : s === '[data-sgloi]' ? loi : s === '[data-sgten]' ? nutTen : null } };
+        box: { querySelector: s => s === '#sgGia' ? oSo : s === '[data-sgloi]' ? loi : s === '[data-sgten]' ? nutTen : /^\[data-sg(nhac|them|khoidd)\]$/.test(s) ? {} : null } };
     } };
   g.bam = async attr => g.hop.box.onclick({ target: { closest: s => s === '[' + attr + ']' ? {} : null } });
   vm.createContext(g);
   vm.runInContext(['function gmSoMua', 'function gmTimHang', 'function gmPhan', 'function gmGiaPhan', 'function gmDvGia', 'function gmDongChot', 'function gmTienMon', 'function gmMoTaHang',
-    'function gmChuGia', 'function gmNutGia', 'function gmNhacHang', 'function gmKhoiHang', 'function gmTimMon', 'async function gmDoiHang', 'function gmSuaGia', 'function gmDacDiem'].map(t => lay(t, GOM)).join('\n') + '\n' +
-    ['function sgHop', 'function sgLuaChon', 'async function sgMoDon', 'function sgDoc', 'function sgDaSua'].map(t => lay(t, DON)).join('\n') + '\n' + lay('function ddhDoc', NHAP) + '\n' + /var SG_DD = .*/.exec(DON)[0], g);
+    'function gmChuGia', 'function gmNutGia', 'function gmNhacHang', 'function gmKhoiHang', 'function gmTimMon', 'async function gmDoiHang', 'function gmSuaGia', 'function gmDacDiem', 'function gmGhiHang', 'function gmTenHang', 'function gmQuyCach', 'function gmDatHang'].map(t => lay(t, GOM)).join('\n') + '\n' +
+    ['function sgHop', 'function sgLuaChon', 'async function sgMoDon', 'function sgDoc', 'function sgDaSua', 'function sgBo'].map(t => lay(t, DON)).join('\n') + '\n' + lay('function ddhDoc', NHAP) + '\n' + /var SG_DD = .*/.exec(DON)[0], g);
   g.chot = () => JSON.parse(JSON.stringify(g.gmDongChot(g.GM.d.nhom[0])));
   return g;
 }

@@ -105,16 +105,20 @@ def xem(don, dong):
 		frappe.throw(vi)
 	r = _dong(d, dong)
 	lua = _lua(d, r)
-	chu = dd.tinh([dict(dd.cua_dong(r, d.supplier), hang=o["ten"]) for o in lua])
+	chu = dd.tinh([dict(dd.cua_dong(r, d.supplier), hang=o["ten"], hieu=o.get("hieu")) for o in lua])
+	qc = dd.qc_bao_bi([r.item_code])
 	he_so = 0 if _ngoai_te(d) else flt(r.conversion_factor) * (he_so_gom(d.get("taxes"), r.get("item_tax_rate")) or 0)
-	return {"gom": int(gia_gom_thue(d.get("taxes"))), "dd": _dang_ghi(d, r), "dd_sua": 0 if dd.bao_bi_cua([r.item_code]) else 1, "hang": [{"ten": o["ten"], "gia": flt(o["gia"] * he_so, 6), "ngay": o["ngay"],
-		"khac_hang": o["khac_hang"], "dd": c} for o, c in zip(lua, chu)]}
+	return {"gom": int(gia_gom_thue(d.get("taxes"))), "dd": _dang_ghi(d, r), "dd_sua": 0 if qc else 1, "qc": qc.get(r.item_code), "hang": [{"ten": o["ten"], "gia": flt(o["gia"] * he_so, 6), "ngay": o["ngay"],
+		"khac_hang": o["khac_hang"], "hieu": o.get("hieu"), "moi": o.get("moi") or 0, "dd": o["dd"] if o.get("moi") else c} for o, c in zip(lua, chu)]}
 
 
 @frappe.whitelist(methods=["POST"])
-def sua(don, dong, gia, ten="", gia_cu=None, ten_cu="", dac_diem=None):
+def sua(don, dong, gia, ten="", gia_cu=None, ten_cu="", dac_diem=None, hieu=None, moi=None, them=0, quy_cach=None):
 	"""Ghi giá (theo đơn vị của dòng) và tên hàng mới. `gia_cu`, `ten_cu` là số người bấm đang nhìn.
 	`dac_diem`: các ô Nhãn hiệu, Xuất xứ, Quy cách người bấm đã sửa (dac_diem_hang.doc_gui); nhớ cho các đơn sau.
+	`hieu`: nhãn hiệu đã chọn khi tên hàng có nhiều nhãn hiệu. `them` 1: ghi thêm nhãn hiệu khác cùng tên này.
+	`moi` 1: hàng chưa có hoá đơn, `ten` trống, ba ô ghi trên dòng; 0: không ghi tên hàng; không gửi: giữ như đang ghi.
+	`quy_cach` [chữ lúc mở, chữ mới]: ô Quy cách của mã bao bì, ghi vào mã hàng.
 	Trả `nho` 0 khi tên hàng chưa nối nên chưa nhớ được."""
 	_quyen()
 	if not frappe.db.sql("select name from `tabPurchase Order` where name = %s for update", don):
@@ -124,38 +128,64 @@ def sua(don, dong, gia, ten="", gia_cu=None, ten_cu="", dac_diem=None):
 	if vi:
 		frappe.throw(vi)
 	r = _dong(d, dong)
-	moi = doc_gia(gia)
-	if moi is None:
+	gia_moi = doc_gia(gia)
+	if gia_moi is None:
 		frappe.throw("Giá mua chưa đúng, gõ số lớn hơn 0.")
 	cu, hang_cu = flt(r.rate), str(r.get(th.O_HANG) or "")
 	if gia_cu is not None and abs(flt(gia_cu) - cu) > 1e-6 or th.khoa(ten_cu) != th.khoa(hang_cu):
 		frappe.throw("Dòng này vừa có người sửa. Tải lại màn rồi sửa lại.")
-	ten = str(ten or "").strip()
-	if th.khoa(ten) == th.khoa(hang_cu):
-		ten = hang_cu
-	elif ten:
-		o = th.tim(_lua(d, r), ten, d.supplier)
+	ten, dd_cu = str(ten or "").strip(), str(r.get(dd.O) or "")
+	bao_bi, hang_moi, o = dd.qc_bao_bi([r.item_code]), dd.bo_hang_moi(dd_cu, hang_cu), None
+	gui = None if bao_bi else dd.hoac_chan(dd.doc_gui, dac_diem)
+	la_moi = not ten and not bao_bi and (bool(cint(moi)) if moi is not None else bool(hang_moi))
+	doi_hieu = hieu is not None and th.khoa(hieu) != th.khoa(dict(dd.doc(dd_cu)).get(dd.HIEU))
+	if ten and (th.khoa(ten) != th.khoa(hang_cu) or doi_hieu):
+		o = th.tim(_lua(d, r), ten, d.supplier, hieu)
 		if not o:
 			frappe.throw("Tên hàng \"%s\" không còn trong danh sách của món này. Tải lại màn rồi chọn lại." % ten)
 		ten = o["ten"]
-	gui = dd.hoac_chan(dd.doc_gui, dac_diem) if ten else None
-	if gui and dd.bao_bi_cua([r.item_code]):
-		gui = None
-	hien = _dang_ghi(d, r) if gui and ten == hang_cu else ""
-	r.set(th.O_HANG, ten)
-	if gui and ten != hang_cu:
-		hien = dd.tinh([dd.cua_dong(r, d.supplier)])[0]
-	hien = dict(dd.doc(hien))
-	nguoi = dd.hoac_chan(dd.ghep, hien, gui) if gui else None
-	dd_cu = str(r.get(dd.O) or "")
-	dd_moi = dd.tinh([dd.cua_dong(r, d.supplier, nguoi)])[0] if nguoi or ten != hang_cu else dd_cu
-	if abs(moi - cu) <= 1e-6 and ten == hang_cu and dd_moi == dd_cu and not nguoi:
+	elif ten:
+		ten = hang_cu
+	da_nho = True
+	if la_moi:
+		# Vừa bấm Đổi (có `hieu`) thì màn gửi đủ ba ô của lựa chọn: hai hàng mới có thể cùng nhãn hiệu, khác quy cách (Codex #1208).
+		nen = hang_moi if hang_moi and hieu is None else {}
+		nguoi = dd.hoac_chan(dd.ghep, nen, gui or {})
+		if not nguoi[dd.HIEU]:
+			frappe.throw("Ghi Nhãn hiệu của hàng mới rồi lưu.")
+		r.set(th.O_HANG, "")
+		dd_moi = dd.viet(list(nguoi.items()))
+	else:
+		gui = gui if ten else None
+		hien = _dang_ghi(d, r) if gui and not o else ""
+		r.set(th.O_HANG, ten)
+		dong = dd.cua_dong(r, d.supplier)
+		if o:
+			dong["hieu"] = o.get("hieu")
+		if gui and o:
+			hien = dd.tinh([dong])[0]
+		hien = dict(dd.doc(hien))
+		if gui and cint(them):
+			nguoi = dd.bo_them(gui)
+		else:
+			nguoi = dd.hoac_chan(dd.ghep, hien, gui) if gui else None
+		if gui:
+			da_nho = dd.hoac_chan(dd.nho, d.supplier, ten, gui, hien, False, bool(cint(them)))
+		if quy_cach and bao_bi:
+			qc = frappe.parse_json(quy_cach)
+			if not isinstance(qc, list) or len(qc) != 2:
+				frappe.throw("Quy cách gửi lên chưa đọc được. Tải lại màn rồi sửa lại.")
+			dd.ghi_quy_cach(r.item_code, qc[0], qc[1])
+		tinh_lai = nguoi or o or ten != hang_cu or (quy_cach and bao_bi) or (hang_moi and moi is not None)
+		dd_moi = dd.tinh([dict(dong, nguoi=nguoi)])[0] if tinh_lai else dd_cu
+		if gui and cint(them) and not nguoi[dd.HIEU]:
+			frappe.throw("Ghi nhãn hiệu mới rồi lưu.")
+	if abs(gia_moi - cu) <= 1e-6 and ten == hang_cu and dd_moi == dd_cu and not gui:
 		return {"ok": 1, "doi": 0}
 	r.set(dd.O, dd_moi)
-	da_nho = dd.nho(d.supplier, ten, gui, hien) if gui else True
 	r.description = th.mo_ta_moi(r.get("description"), ten)
 	# Giá Thu mua chốt là giá cuối: bỏ giá bảng, chiết khấu cũ để lõi không tính ngược lại giá sai.
-	r.update({"rate": moi, "price_list_rate": moi, "discount_percentage": 0, "discount_amount": 0, "margin_type": "",
+	r.update({"rate": gia_moi, "price_list_rate": gia_moi, "discount_percentage": 0, "discount_amount": 0, "margin_type": "",
 		"margin_rate_or_amount": 0, "rate_with_margin": 0, "pricing_rules": ""})
 	d.flags.ignore_permissions = True
 	if d.docstatus == 1:
@@ -165,7 +195,7 @@ def sua(don, dong, gia, ten="", gia_cu=None, ten_cu="", dac_diem=None):
 	le, dv = (2, d.currency) if _ngoai_te(d) else (0, "đ")
 	so = lambda v: frappe.utils.fmt_money(v, precision=le)  # noqa: E731
 	d.add_comment("Info", "Sửa dòng %s: giá %s thành %s %s mỗi %s, tên hàng \"%s\" thành \"%s\"%s."
-		% (r.idx, so(cu), so(moi), dv, r.uom, frappe.utils.escape_html(hang_cu or "không ghi"), frappe.utils.escape_html(ten or "không ghi"),
+		% (r.idx, so(cu), so(gia_moi), dv, r.uom, frappe.utils.escape_html(hang_cu or "không ghi"), frappe.utils.escape_html(ten or "không ghi"),
 			"; " + frappe.utils.escape_html(dd_moi.replace("\n", ", ")) if dd_moi and dd_moi != dd_cu else ""))
 	return {"ok": 1, "doi": 1, "nho": 1 if da_nho else 0, "tong": flt(d.grand_total)}
 

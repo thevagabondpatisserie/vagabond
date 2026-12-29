@@ -26,13 +26,13 @@ function moi(m, traLoi) {
       const oSo = { value: (than.match(/id="sgGia"[^>]*value="([^"]*)"/) || [])[1] }, loi = { textContent: '' }, nutTen = { innerHTML: '' };
       const oDd = [0, 1, 2].map(i => ({ value: (than.match(new RegExp('id="sgDd' + i + '"[^>]*value="([^"]*)"')) || [])[1] })), khoi = { hidden: / hidden>/.test(than) };
       return g.hop = { oDd, khoi, than, chan, oSo, loi, nutTen, dongRoi: false, ov: {}, dong() { this.dongRoi = true; },
-        box: { querySelector: s => s === '#sgGia' ? oSo : /^#sgDd/.test(s) ? oDd[+s.slice(5)] : s === '[data-sgkhoidd]' ? khoi : s === '[data-sgloi]' ? loi : s === '[data-sgten]' ? nutTen : null } };
+        box: { querySelector: s => s === '#sgGia' ? oSo : /^#sgDd/.test(s) ? oDd[+s.slice(5)] : s === '[data-sgkhoidd]' ? khoi : s === '[data-sgloi]' ? loi : s === '[data-sgten]' ? nutTen : /^\[data-sg(nhac|them)\]$/.test(s) ? {} : null } };
     } };
   g.bam = async attr => g.hop.box.onclick({ target: { closest: s => s === '[' + attr + ']' ? {} : null } });
   vm.createContext(g);
   vm.runInContext(['function gmSoMua', 'function gmTimHang', 'function gmPhan', 'function gmGiaPhan', 'function gmDvGia', 'function gmDongChot', 'function gmTienMon', 'function gmMoTaHang',
-    'function gmChuGia', 'function gmNutGia', 'function gmNhacHang', 'function gmKhoiHang', 'function gmTimMon', 'async function gmDoiHang', 'function gmSuaGia', 'function gmDacDiem'].map(t => lay(t, GOM)).join('\n') + '\n' +
-    ['function sgHop', 'function sgLuaChon', 'async function sgMoDon', 'function sgDoc', 'function sgDaSua'].map(t => lay(t, DON)).join('\n') + '\n' + lay('function ddhDoc', NHAP) + '\n' + lay('function ddhDong', NHAP) + '\n' + /var SG_DD = .*/.exec(DON)[0], g);
+    'function gmChuGia', 'function gmNutGia', 'function gmNhacHang', 'function gmKhoiHang', 'function gmTimMon', 'async function gmDoiHang', 'function gmSuaGia', 'function gmDacDiem', 'function gmHangMoi', 'function gmGhiHang', 'function gmTenHang', 'function gmQuyCach', 'function gmDatHang', 'function gmHopMoi', 'function gmNhanHieuMoi'].map(t => lay(t, GOM)).join('\n') + '\n' +
+    ['function sgHop', 'function sgLuaChon', 'async function sgMoDon', 'function sgDoc', 'function sgDaSua', 'function sgBo', 'function sgChuBo'].map(t => lay(t, DON)).join('\n') + '\n' + lay('function ddhDoc', NHAP) + '\n' + lay('function ddhDong', NHAP) + '\n' + /var SG_DD = .*/.exec(DON)[0], g);
   g.chot = () => JSON.parse(JSON.stringify(g.gmDongChot(g.GM.d.nhom[0])));
   return g;
 }
