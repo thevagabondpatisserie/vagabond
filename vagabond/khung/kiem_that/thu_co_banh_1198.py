@@ -9,9 +9,17 @@ from frappe.utils import nowdate
 
 from vagabond import co_banh as h
 from vagabond.khung.kiem_that import nen
-from vagabond.khung.kiem_that.nen import ca, la, nem
+from vagabond.khung.kiem_that.nen import ca, dung, la
 from vagabond.khung.kiem_that.thu_don_chat_erp_747 import _luu
 from vagabond.khung.kiem_that.thu_shipper_don_minh_942 import _la_nguoi, _nguoi
+
+
+def _loi(ham):
+	try:
+		ham()
+	except Exception as e:
+		return e
+	return None
 
 
 @ca("1198 thật: In cờ đọc đúng lời chúc, giờ, bánh của vận đơn; nhớ màu giữ màu bánh khác; vai ngoài Bán hàng bị chặn; vận đơn giữ nguyên")
@@ -43,7 +51,7 @@ def _():
 		la("nhớ hai bánh, mọi cỡ", h._doc_nho(), {"epi": "hong", "obon": "tim"})
 		la("lần sau tự ra màu đã nhớ", h.lay(json.dumps([v1]))["don"][0]["co"][0]["mau"], "hong")
 		la("tạo cờ nhanh dùng màu đã nhớ", [(c["ten"], c["chu"], c["mau"]) for c in _la_nguoi(sales, lambda: h.tao_nhanh("Obon: Mừng bé Mẫu"))["co"]], [("Obon", "Mừng bé Mẫu", "tim")])
-		nem("người ngoài không đọc được", lambda: _la_nguoi(ngoai, lambda: h.lay(json.dumps([v1]))))
-		nem("người ngoài không đổi được màu", lambda: _la_nguoi(ngoai, lambda: h.nho_mau("Epi", "do")))
+		dung("người ngoài không đọc được", isinstance(_loi(lambda: _la_nguoi(ngoai, lambda: h.lay(json.dumps([v1])))), frappe.PermissionError))
+		dung("người ngoài không đổi được màu", isinstance(_loi(lambda: _la_nguoi(ngoai, lambda: h.nho_mau("Epi", "do"))), frappe.PermissionError))
 		la("màu giữ nguyên sau khi bị chặn", h._doc_nho()["epi"], "hong")
 	la("vận đơn giữ nguyên", frappe.db.get_all("Van Don", {"name": ["in", [v1, v2]]}, ["name", "modified", "ghi_chu_in"], order_by="name"), truoc)
