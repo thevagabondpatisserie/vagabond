@@ -1,0 +1,65 @@
+"""v1168 (anh Việt 29/12/2026): "150 hộp đầu tiên không cần tính ngày", "tính theo hộp". Quà giới hạn theo SỐ MÓN, không theo số đơn.
+
+Ca chốt phần thuần: số món còn lại, đơn cuối nhận phần còn lại, quà đơn đang giữ không bị lấy lại, quầy cùng luật. Dữ liệu GIẢ."""
+from unittest.mock import patch
+
+from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la
+
+gia_lap()
+
+from vagabond import khuyen_mai as K  # noqa: E402
+from vagabond import qua_tang_don as q  # noqa: E402
+
+
+def _km(tran=150, qua=(("KHAN", 1),), cach="Mua X tang Y"):
+	return {"name": "KM1", "bat": 1, "cach_thuc": cach, "so_qua_toi_da": tran, "dong_mon": [{"vai_tro": "Dieu kien", "item_code": "HOP", "so_luong": 1}]
+		+ [{"vai_tro": "Uu dai", "item_code": m, "so_luong": n} for m, n in qua]}
+
+
+def _giu(**luot):
+	return patch.object(K, "luot_qua", lambda ma, khoa=False: dict(luot))
+
+
+@ca("v1168 số món quà còn lại: trừ lượt của đơn khác, không trừ phần của chính đơn; đã tặng quá thì là 0, đơn cũ vẫn giữ phần mình; 0 là không giới hạn")
+def _():
+	with _giu(A=60, B=88):
+		la("đơn mới, đơn A", [K.qua_con(_km()), K.qua_con(_km(), luot="A")], [2, 62])
+		la("giảm trần xuống dưới số đã tặng", [K.qua_con(_km(100)), K.qua_con(_km(100), luot="A")], [0, 60])
+		la("không giới hạn, cách thức khác", [K.qua_con(_km(0)), K.qua_con(_km(None)), K.qua_con(_km(cach="Giam gia mon"))], [None] * 3)
+		la("hạn mức", [K._hop_han_muc(_km(n))[0] for n in (148, 149, 0)], [False, True, True])
+
+
+@ca("v1168 đơn cuối nhận phần còn lại, không tặng nửa phần: còn 2 khăn mà mua 5 hộp thì 2 khăn; phần quà hai món mà còn một món thì hết")
+def _():
+	km = _km()
+	la("mua 5 hộp", [q.vua(km, q.qua_cua(km, {"HOP": 5}, 1), bo) for bo in (None, 9, 5, 2, 0)], [{"KHAN": 5}] * 3 + [{"KHAN": 2}, {}])
+	hai = _km(qua=(("KHAN", 1), ("TUI", 2)))
+	la("một phần ba món", [K.bo_con(hai, c) for c in (None, 2, 3, 8)], [None, 0, 1, 2])
+	la("bớt đều các món", q.vua(hai, q.qua_cua(hai, {"HOP": 4}, 1), 2), {"KHAN": 2, "TUI": 4})
+	with _giu(A=149):
+		la("còn một món: phần ba món coi như hết, câu trên web tự ẩn", [q._con_tang(_km()), q._con_tang(hai)], [True, False])
+	with _giu(A=0, B=150):
+		la("lượt cũ chưa đếm vẫn giữ một phần", q._bo_cho(_km(), "A"), 1)
+
+
+@ca("v1168 quầy cùng luật: bill mua 4 hộp lúc còn 3 khăn chỉ được 3, ghi đúng số khăn đã tặng; hết thì báo lý do")
+def _():
+	gio = [{"item_code": "HOP", "qty": 4, "rate": 500000, "tien": 2000000, "nhom": ""}, {"item_code": "KHAN", "qty": 4, "rate": 60000, "tien": 240000, "nhom": ""}]
+	with patch.object(K, "_gia_ban", lambda ma: 60000), patch.object(K, "_ten_mon", lambda ma: ma):
+		ra = [K._tinh_mot(dict(_km(), bo_toi_da=b), gio, 2240000) for b in (None, 3, 0)]
+	la("giảm, số quà", [(r["giam"], r.get("so_qua", 0)) for r in ra], [(240000, 4), (180000, 3), (0, 0)])
+
+
+@ca("v1168 khai: giới hạn theo số món cũng là giới hạn, chương trình mọi đơn chỉ cần một trong các ô")
+def _():
+	mon = {"KHAN": {"disabled": 0, "is_sales_item": 1}}
+	km = dict(_km(), dong_mon=[{"vai_tro": "Uu dai", "item_code": "KHAN", "so_luong": 1}])
+	la("có ô số món", q.loi_khai(km, mon), "")
+	dung("không ô nào", "tổng số món quà" in q.loi_khai(dict(km, so_qua_toi_da=0), mon))
+
+
+@ca("v1168 đơn đã rời tiệm: chương trình đổi sang mỗi hộp một khăn thì không ghi thêm khăn vào đơn đã đi, chỉ giữ hoặc bớt")
+def _():
+	co = [{"variation_id": "KHAN", "quantity": 2, "qua_cho": "KM1"}]
+	la("giữ, bớt, chưa có dòng quà", [q.khong_them({"KHAN": 5}, co), q.khong_them({"KHAN": 1}, co), q.khong_them({"KHAN": 5}, []), q.khong_them({"TUI": 1}, co)],
+		[{"KHAN": 2}, {"KHAN": 1}, {"KHAN": 5}, {}])

@@ -980,6 +980,7 @@ function kmHtmlCt(ds) {
       (x.can_otp ? kmChipNho('🔐 cần OTP', '#fef2f2', '#b3261e') : '') +
       (x.bat && !x.dung_duoc ? kmChipNho(h(x.ly_do), '#fff7ed', '#9a3412') : '') +
       (kmTuThem(x) ? kmChipNho('Máy tự thêm', '#ecfdf3', '#067647') : '') + (x.da_dung ? kmChipNho('đã dùng ' + x.da_dung + (x.so_lan_toi_da ? '/' + x.so_lan_toi_da : ''), '#f6f7f9', '#6b7280') : '') +
+      (+x.so_qua_toi_da && kmLaTang(x) ? kmChipNho('đã tặng ' + money(x.da_tang || 0) + '/' + money(x.so_qua_toi_da) + ' món', '#f6f7f9', '#6b7280') : '') +
       (x.hien_web ? kmChipNho(x.ly_do_web ? '🌐 hiện web, chỉ dùng tại quầy' : '🌐 hiện web', '#e0f2fe', '#075985') : '') +
       '</div>' +
       '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:4px">' + kmChipPhamVi(x) + '</div>' +
@@ -1323,7 +1324,8 @@ async function kmSheetCtkm(ma) {
       kmO('TỐI ĐA MỖI NGÀY (toàn hệ thống)', 'kmLanNgay', k.lan_moi_ngay, '0', 'number') +
       (tt ? '' : kmO('TỐI ĐA MỖI THU NGÂN MỖI NGÀY', 'kmLanCa', k.lan_moi_ca, '0', 'number')) +
       kmO('TỐI ĐA MỖI SỐ ĐIỆN THOẠI KHÁCH', 'kmLanKhach', k.lan_moi_khach, '0', 'number') +
-      kmO('TỔNG SỐ LƯỢT CẢ CHƯƠNG TRÌNH', 'kmTongLan', k.so_lan_toi_da, '0', 'number') +
+      kmO('TỔNG SỐ LƯỢT CẢ CHƯƠNG TRÌNH', 'kmTongLan', k.so_lan_toi_da, '0', 'number', kmLaTang(k) ? 'Mỗi đơn là một lượt, dù được tặng mấy món.' : '') +
+      (kmLaTang(k) ? kmO('TỔNG SỐ MÓN QUÀ', 'kmSoQua', k.so_qua_toi_da, '0', 'number', 'Tặng đủ số món này là máy ngừng, đơn cuối chỉ nhận phần còn lại. Ví dụ 150 hộp đầu tiên, mỗi hộp một khăn: chọn Mua X tặng Y rồi điền 150.') : '') +
       kmOta('GHI CHÚ', 'kmGhiChu', k.ghi_chu, '');
 
     }
@@ -1364,6 +1366,7 @@ async function kmSheetCtkm(ma) {
     if (document.getElementById('kmLanCa')) k.lan_moi_ca = kmN('kmLanCa');
     if (document.getElementById('kmLanKhach')) k.lan_moi_khach = kmN('kmLanKhach');
     if (document.getElementById('kmTongLan')) k.so_lan_toi_da = kmN('kmTongLan');
+    if (document.getElementById('kmSoQua')) k.so_qua_toi_da = kmN('kmSoQua');
     if (document.getElementById('kmGhiChu')) k.ghi_chu = kmV('kmGhiChu');
     if (document.getElementById('kmTenQua')) k.ten_qua_web = kmV('kmTenQua');
     if (document.getElementById('kmWebMoTa')) k.web_mo_ta = kmV('kmWebMoTa');
@@ -1612,7 +1615,7 @@ function kmHtmlTuThem(k) {
   if (!+k.tu_them) return html + '<div style="font-size:13px;color:#667085;margin-bottom:10px;line-height:1.5">Bật thì đơn web và đơn Sales lên đủ điều kiện có thêm món Ưu đãi 0 đ ngay lúc lưu, không ai thêm tay.</div>';
   return html + '<div style="font-size:13px;line-height:1.55;margin-bottom:10px;padding:9px 11px;border-radius:9px;background:#ecfdf3;color:#067647">' +
     'Đơn có món Điều kiện thì máy thêm món Ưu đãi giá 0&nbsp;đ. ' + (k.cach_thuc === 'Tang mon' ? 'Mỗi đơn một phần, dù mua nhiều.' : 'Đủ bao nhiêu bộ thì tặng bấy nhiêu.') +
-    ' Muốn giới hạn thì điền ngày kết thúc và tổng số lượt, đủ là máy ngừng. Đơn huỷ thì trả lượt.<br>Ở KÊNH BÁN, đơn Sales lên trong app tính là Pancake, đơn khách tự đặt là Website.</div>' +
+    ' Muốn giới hạn thì điền ngày kết thúc, tổng số lượt hoặc tổng số món quà, đủ là máy ngừng. Đơn huỷ thì trả lượt.<br>Ở KÊNH BÁN, đơn Sales lên trong app tính là Pancake, đơn khách tự đặt là Website.</div>' +
     kmO('CHỮ GỌI QUÀ TRÊN WEB', 'kmTenQua', k.ten_qua_web, 'khăn bandana', 'text', 'Điền đúng chữ đang đăng trên web thì hết quà web tự bỏ câu đó. Không đăng web thì để trống.');
 }
 function kmHtmlDongMon(k) {

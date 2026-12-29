@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1168
+- Quà tặng máy tự thêm vào đơn đặt
+Mới: Chương trình Tặng món và Mua X tặng Y ở màn Khuyến mãi có ô Tổng số món quà. Tặng đủ số món là máy tự ngừng, không cần ngày kết thúc. | Quà tặng máy tự thêm vào đơn đặt
+Mới: Khăn hộp Tết tính theo hộp: mỗi hộp một khăn, 150 hộp đầu tiên. Đơn đã đặt trước được máy bù đủ khăn, tiền đơn không đổi. | Quà tặng máy tự thêm vào đơn đặt
+Việc Sales / Quầy: Khách mua nhiều hộp Tết thì xem dòng khăn 0 đ trong đơn đã bằng số hộp chưa. Gần hết quà thì đơn cuối chỉ nhận phần còn lại. | Quà tặng máy tự thêm vào đơn đặt
+
 ## v1167
 - Lọc danh sách bằng hàng chip gọn
 Mới: Đang lọc gì thì đầu hàng bộ lọc có nút Bỏ lọc với dấu X: bấm một lần là tắt hết bộ lọc và chữ đang tìm. Ô tìm nào đang có chữ cũng có dấu X ở cuối ô để xoá nhanh. | Lọc danh sách bằng hàng chip gọn

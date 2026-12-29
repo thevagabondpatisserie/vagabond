@@ -3533,7 +3533,7 @@ function mvChuQua(ds) {
   if (!ds.length) return '';
   var dong = ds.map(function (q) {
     return '<div style="margin-top:6px;font-size:13px;color:' + (q.con ? '#067a5f' : '#667085') + '">🎁 ' + h(q.ten) + ': ' +
-      money(q.da) + (q.so ? '/' + money(q.so) : '') + ' đơn' + (q.den_ngay ? ', tới hết ' + mvNgay(q.den_ngay) : '') + (q.con ? '' : '. Đã ngừng tặng') + '</div>';
+      (q.so_mon ? money(q.da_mon) + '/' + money(q.so_mon) + ' món, ' : '') + money(q.da) + (q.so ? '/' + money(q.so) : '') + ' đơn' + (q.den_ngay ? ', tới hết ' + mvNgay(q.den_ngay) : '') + (q.con ? '' : '. Đã ngừng tặng') + '</div>';
   });
   if (dong.length === 1) return '<div id="mvQua">' + dong[0] + '</div>';
   /* Từ hai chương trình thì một dòng đếm, bấm mới mở: chương trình cũ dồn lại không đẩy hàng tab xuống (Codex #1160). */
