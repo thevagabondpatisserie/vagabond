@@ -1254,7 +1254,7 @@ async function payDoHoSo(ve) {
 
        Danh sach tra ve DA loc theo vai roi, moi dong deu la viec cua chinh
        nguoi nay. Nen dem tat ca, tru ban nhap cua nguoi khac. */
-    var cua_toi = ds.filter(function (x) { return (x.buoc || x.tt) !== 'ban_nhap'; });
+    var cua_toi = ds.filter(function (x) { return (x.buoc || x.tt) !== 'ban_nhap' && !+x.lo_chi; });
     paySoHoSo = cua_toi.length;
     paySoTre = cua_toi.filter(function (x) { return x.tt === 'tre_hen'; }).length;
   } catch (e) { return; }

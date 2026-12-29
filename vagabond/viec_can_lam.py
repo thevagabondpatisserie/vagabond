@@ -648,7 +648,21 @@ def _viec_ho_so_tt(vai):
 	# ngoai danh sach viec can lam thi phieu nam cho khong ai biet: phieu
 	# APP-26-08-713 lap 28/08 nam khong ai cham toi 03/09.
 	ra.extend(_viec_tra_truoc(vai))
+	if vai & VAI_KE_TOAN:
+		ra.extend(_viec_lo_thieu_unc())
 	return ra
+
+
+def _viec_lo_thieu_unc():
+	"""Lô chi MB tiền đã ra mà thiếu UNC (anh Việt 29/12/2026). Mở thẳng lô; đủ UNC thì tự mất.
+	`lo_chi` 1: `ma` là mã lô, không phải mã hồ sơ, app đọc ô này trước khi chọn màn."""
+	from vagabond import lo_chi
+
+	return [{
+		"phieu_chi": 0, "lo_chi": 1, "loai": "ho_so_tt", "ma": x["ma"], "nhom": "Lô chi MB thiếu UNC",
+		"phu": "Thiếu %d/%d tờ UNC, tải tệp zip từ BIZ MBBank" % (x["thieu"], x["so_dong"]),
+		"tien": x["tien"], "ngay": x["ngay"], "buoc": "cho_chi", "tt": "tre_hen" if _tre(x["ngay"]) else "cho_chi",
+	} for x in lo_chi.viec_thieu_unc()]
 
 
 def _viec_tra_truoc(vai):
