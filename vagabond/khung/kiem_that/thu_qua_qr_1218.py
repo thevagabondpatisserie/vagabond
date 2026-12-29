@@ -161,6 +161,16 @@ def _():
 		_goi(Q.chon, SDT[0], ma=v)
 		frappe.db.set_value(Q.VC, v, "chon_dung", add_to_date(now_datetime(), hours=-25))
 		la("chọn quá 24 giờ thì thôi", G._hang(G._dat((banh, 1), bill_phone_number=SDT[0])), [(banh, 1)])
+		d3 = _don(banh)
+		la("nhận hay chưa nhận đều theo tới khi hết hạn, dù quyền đã quá 60 ngày", bool(Q.cap(d3)), True)
+		cu = dict(luc=add_days(now_datetime(), -100), kiem_luc=add_to_date(now_datetime(), seconds=5))
+		q1, q3 = Q.cua_don(d1).name, Q.cua_don(d3).name
+		for q in (q1, q3):
+			frappe.db.set_value(Q.DT, q, cu, update_modified=False)
+		la("còn hạn thì không bị chọn", {q1, q3} & set(Q._can_soat()), set())
+		frappe.db.set_value(Q.VC, v, "han_dung", add_days(nowdate(), -1))
+		frappe.db.set_value(Q.DT, q3, "han_quet", add_days(nowdate(), -1))
+		la("hết hạn thì được chọn và trả lại ngân sách", (sorted({q1, q3} & set(Q._can_soat())), Q.soat(q1), Q.soat(q3), T.HET_HAN in T.GIU_TIEN), (sorted((q1, q3)), T.HET_HAN, T.HET_HAN, False))
 		frappe.flags.vgb_chi_ctkm = []
 		_ct(_ma("La", 60000, 0))
 		la("món chưa biết giá vốn", Q.cap(_don(banh)), None)
@@ -173,10 +183,15 @@ def _():
 def _():
 	banh, khan = _ma("Banh", 100000), _ma("Khan", 60000, 25000)
 	with _canh():
-		_ct(khan)
+		km = _ct(khan)
 		d = _don(banh)
 		Q.quet(chi=[d])
 		la("bù", _tt(d), (T.CHO_NHAN, ""))
+		x = _don(banh, sdt=SDT[2])
+		frappe.db.set_value(Q.KM, km, "qr_tu_luc", add_days(now_datetime(), -20), update_modified=False)
+		frappe.db.sql("update `tabVagabond So Don` set creation = %s where name = %s", (add_days(now_datetime(), -10), x))
+		Q.quet(chi=[x])
+		la("đơn đặt trước mười ngày, hôm nay mới trả đủ tiền", _tt(x), (T.CHO_NHAN, ""))
 		Q.quet(chi=[d])
 		la("chạy lại không thêm", frappe.db.count(Q.DT, {"don": d}), 1)
 		r = _nhan(d)
