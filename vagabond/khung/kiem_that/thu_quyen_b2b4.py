@@ -150,6 +150,8 @@ def pham_vi():
             with _policy(w,[],scope=['NSCV']),patch.object(cc,'toi',return_value=frappe._dict(nhan_vien=tag,bo_phan=tag)):
                 r=cv.danh_sach(ngay='hom_qua');nen.dung('việc tự lọc của mình',any(d['ma']==tag for d in r['dong']))
                 nen.la('chi tiết việc mình',cv.chi_tiet(tag)['ma'],tag)
+                with patch.object(cc,'quan_ly_cua',return_value=(True,set(),set())):
+                    r=cv.danh_sach(ngay='hom_qua');nen.dung('quản lý mất ô vẫn thấy việc mình',any(d['ma']==tag for d in r['dong']));nen.la('không còn quyền quản lý',r['ql'],0)
                 _chi_mua_chan(cv.cham_diem,tag)
 
 

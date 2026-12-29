@@ -44,6 +44,13 @@ const {run,g,tl} = require('./phan_quyen_a_1113.cjs');
     run('TC_QUYEN.ma={'+cell+':true};');calls=[];await run(fn);
     assert.deepStrictEqual(calls,[api]);assert(tl.getElementById('vgbBody').textContent.includes('Ngoài phạm vi thử'));
   }
+  // Codex PR 1241: quản lý có hồ sơ nhân viên bị thu ô Công việc vẫn vào danh sách việc của mình, kể cả lối Chấm công.
+  g.reply=async m=>{calls.push(m);throw new Error('Lỗi đọc thử');};
+  for(const fn of ['scrCv()','cvMoDaXong()']) {
+    run('TC_QUYEN.ma={};S.chamCong={ql:1,nv:1};');calls=[];run(fn);await new Promise(r=>setTimeout(r,20));
+    assert(calls.includes('vagabond.cong_viec.danh_sach'),fn);
+  }
+  run('S.chamCong={ql:1};');
   // Thu ô Hồ sơ không chặn lối nộp hồ sơ bắt buộc.
   g.reply=async m=>{calls.push(m);return {khong_co:1};};calls=[];run('TC_QUYEN.ma={};');await run('scrHsns()');
   assert.deepStrictEqual(calls,['vagabond.ho_so_nhan_su.cua_toi']);
@@ -76,22 +83,28 @@ const {run,g,tl} = require('./phan_quyen_a_1113.cjs');
   inp.value='khong khop';inp.oninput();assert(tl.getElementById('nsdcDong').textContent.includes('Không có dòng khớp, bỏ lọc'));
   tl.querySelector('[data-nsdc-bo]').click();assert.strictEqual(inp.value,'');
   assert.strictEqual(tl.querySelectorAll('[data-nsdc-dong]').length,4);
-  function chon(k,label) {
-    tl.querySelector('[data-nsdc-loc="'+k+'"]').click();
-    const options=tl.querySelectorAll('.shi');const opt=options.find(x=>x.textContent.includes(label));assert(opt,label);opt.click();
+  // Bộ lọc dùng chung: một giá trị, nhiều giá trị, loại trừ (Codex PR 1241), số đếm theo các bộ lọc còn lại.
+  const loc=(k,v)=>{const c=tl.querySelector('[data-dscc="'+k+'|'+v+'"]');assert(c,k+' '+v);c.click();};
+  const soDong=()=>tl.querySelectorAll('[data-nsdc-dong]').length, chuDong=()=>tl.getElementById('nsdcDong').textContent;
+  function nhieu(k,ds,tru) {
+    const n=Array.from(tl.querySelectorAll('[data-locnhieu]')).find(x=>x.getAttribute('data-locnhieu').split('|')[0]===k);assert(n,'chip chọn nhiều '+k);n.click();
+    const sh=tl.querySelector('.loc-n');assert(sh,'hộp chọn nhiều '+k);
+    if(tru)sh.querySelector('[data-lnk="1"]').click();
+    ds.forEach(v=>sh.querySelector('[data-ln="'+v+'"]').click());sh.querySelector('[data-lnok]').click();
   }
-  chon('tt','Chờ duyệt (1)');assert.strictEqual(tl.querySelectorAll('[data-nsdc-dong]').length,1);
-  tl.querySelector('[data-nsdc-bo]').click();chon('bp','Bếp (2)');assert.strictEqual(tl.querySelectorAll('[data-nsdc-dong]').length,2);
-  tl.querySelector('[data-nsdc-bo]').click();chon('ngay','30 ngày');assert.strictEqual(tl.querySelectorAll('[data-nsdc-dong]').length,3);
-  chon('ngay','Tháng này');assert.strictEqual(tl.querySelectorAll('[data-nsdc-dong]').length,3);
-  tl.querySelector('[data-nsdc-bo]').click();
+  loc('tt','Chờ duyệt');assert.strictEqual(soDong(),1);loc('tt','');assert.strictEqual(soDong(),4);
+  nhieu('tt',['Chờ duyệt','Cần xử lý']);assert.strictEqual(soDong(),2);assert(chuDong().includes('Trần Bình')&&chuDong().includes('Cao Chi'));
+  loc('tt','');nhieu('tt',['Đã nghỉ'],1);assert.strictEqual(soDong(),3);assert(!chuDong().includes('Dương Dung'));
+  loc('bp','Bếp');assert.strictEqual(soDong(),1);assert(tl.querySelector('[data-dscc="tt|Đã hoàn thành"]').textContent.includes('1'));
+  loc('bp','');loc('tt','');assert.strictEqual(soDong(),4);
+  loc('ngay','30');assert.strictEqual(soDong(),3);loc('ngay','thang');assert.strictEqual(soDong(),3);loc('ngay','');
   const html=tl.getElementById('nsdcDong').innerHTML;
   for(const color of ['#0f766e','#b45309','#b42318','#667085'])assert(html.includes(color),color);
   assert(!tl.querySelector('[data-kpi-doc]')&&!tl.querySelector('[data-td-doc]'));
   // Cài đặt không có bộ phận, ngày: không chip vô dụng, không chữ giữ chỗ; Đang bật, Đang dùng màu xanh, tắt màu xám.
   g.rows=[{ten:'Máy A',phu:'Quầy thử',tt:'Đang bật'},{ten:'Máy B',tt:'Đang dùng'},{ten:'Máy C',tt:'Đang tắt'},{ten:'Máy D',tt:'Ngừng dùng'}];
   run('nsDsChiDoc("Máy in",window.rows,"thông tin riêng.")');
-  assert.deepStrictEqual(Array.from(tl.querySelectorAll('[data-nsdc-loc]')).map(x=>x.getAttribute('data-nsdc-loc')),['tt']);
+  assert.deepStrictEqual([...new Set(Array.from(tl.querySelectorAll('[data-dscc]')).map(x=>x.getAttribute('data-dscc').split('|')[0]))],['tt']);
   assert(!tl.getElementById('nsdcDong').textContent.includes('Chưa có bộ phận'));
   const cd=tl.getElementById('nsdcDong').innerHTML;
   assert.strictEqual((cd.match(/#0f766e/g)||[]).length,2);assert.strictEqual((cd.match(/#667085/g)||[]).length,2);

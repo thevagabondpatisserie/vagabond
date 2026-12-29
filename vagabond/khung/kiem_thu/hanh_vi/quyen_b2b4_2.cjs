@@ -21,7 +21,7 @@ const data=require('../cua_doc_b2b4.json');
    assert(!body.querySelector('[role="switch"]'),cell+' không công tắc');
    assert(!body.querySelector('a'),cell+' không tải tệp');
    assert(!tl.querySelector('.vf'),cell+' không thanh nút trống');
-   for(const button of body.querySelectorAll('button'))assert(button.getAttribute('data-nsdc-loc')!==null||button.getAttribute('data-nsdc-bo')!==null,cell+' chỉ nút lọc');
+   for(const button of body.querySelectorAll('button'))assert(button.closest('[data-lcg]')||button.getAttribute('data-nsdc-bo')!==null,cell+' chỉ nút lọc');
    // Danh sách dài dùng chính khung có tìm và chip, nhập không mất tiêu điểm.
    g.reply=async()=>({chi_doc:1,dong:Array.from({length:60},(_,i)=>({...row,ten:'Dòng '+i})),an:'thông tin riêng.'});
    run('TDH.d=null;dmCai=null;');await run(screen+'()');

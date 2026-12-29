@@ -3856,6 +3856,11 @@
       "ma_o": "KPI",
       "da_ra": true,
       "api": [
+        "frappe.core.doctype.user.user.reset_password",
+        "login",
+        "vagabond.dang_nhap_nv.dang_nhap",
+        "vagabond.dang_nhap_nv.gui_ma",
+        "vagabond.khung.cong_cu_ds.xuat_excel",
         "vagabond.kpi.cai_dat",
         "vagabond.kpi.cai_dat_kpi",
         "vagabond.kpi.cham",
@@ -3868,7 +3873,12 @@
         "vagabond.kpi.nguoi_dung",
         "vagabond.kpi.tra_lai"
       ],
-      "chua_ro": [],
+      "chua_ro": [
+        [
+          "lgPost",
+          "fetch(url, { method: 'POST', headers: hd, credentials: 'same-origin', body: JSON.stringify(body) })"
+        ]
+      ],
       "ranh_man": [
         "scrTaiSan",
         "scrTsXem",
@@ -4030,13 +4040,23 @@
       "ma_o": "NSMOI",
       "da_ra": true,
       "api": [
+        "frappe.core.doctype.user.user.reset_password",
+        "login",
+        "vagabond.dang_nhap_nv.dang_nhap",
+        "vagabond.dang_nhap_nv.gui_ma",
+        "vagabond.khung.cong_cu_ds.xuat_excel",
         "vagabond.moi_nhan_vien.chep_zalo",
         "vagabond.moi_nhan_vien.danh_sach",
         "vagabond.moi_nhan_vien.gui_lai",
         "vagabond.moi_nhan_vien.huy",
         "vagabond.moi_nhan_vien.moi"
       ],
-      "chua_ro": [],
+      "chua_ro": [
+        [
+          "lgPost",
+          "fetch(url, { method: 'POST', headers: hd, credentials: 'same-origin', body: JSON.stringify(body) })"
+        ]
+      ],
       "ranh_man": [
         "scrTaiSan",
         "scrTsXem",
@@ -4366,6 +4386,10 @@
       "ma_o": "CDTDH",
       "da_ra": true,
       "api": {
+        "vagabond.khung.cong_cu_ds.xuat_excel": [
+          "dsXuatExcel",
+          "dsXuatExcel"
+        ],
         "vagabond.viec_tu_dong.ds": [
           "scrTuDongHoa",
           "scrTuDongHoa"
@@ -4417,6 +4441,10 @@
         "vagabond.diem_ban.luu": [
           "dbLuu",
           "dbLuu"
+        ],
+        "vagabond.khung.cong_cu_ds.xuat_excel": [
+          "dsXuatExcel",
+          "dsXuatExcel"
         ]
       },
       "chua_ro": [],
@@ -4473,6 +4501,10 @@
         "vagabond.diem_ban.xuat_excel_gia": [
           "bgdXuat",
           "bgdXuat"
+        ],
+        "vagabond.khung.cong_cu_ds.xuat_excel": [
+          "dsXuatExcel",
+          "dsXuatExcel"
         ]
       },
       "chua_ro": [],
@@ -4527,6 +4559,10 @@
         "vagabond.chung_tu.mo_khoa_mot_to": [
           "ksMoTo",
           "ksMoTo"
+        ],
+        "vagabond.khung.cong_cu_ds.xuat_excel": [
+          "dsXuatExcel",
+          "dsXuatExcel"
         ]
       },
       "chua_ro": [],
@@ -4562,6 +4598,10 @@
       "ma_o": "CDPT",
       "da_ra": true,
       "api": {
+        "vagabond.khung.cong_cu_ds.xuat_excel": [
+          "dsXuatExcel",
+          "dsXuatExcel"
+        ],
         "vagabond.pt_thanh_toan.danh_sach": [
           "scrPtThanhToan",
           "scrPtThanhToan",
@@ -4609,6 +4649,10 @@
         "vagabond.ban_hang.cau_hinh_ban_hang": [
           "cfgBanHang",
           "cfgBanHang"
+        ],
+        "vagabond.khung.cong_cu_ds.xuat_excel": [
+          "dsXuatExcel",
+          "dsXuatExcel"
         ],
         "vagabond.tai_khoan.danh_sach_cdtk": [
           "scrTaiKhoan",
@@ -4689,6 +4733,10 @@
         "vagabond.danh_muc.xem_truoc": [
           "dmHoiXem",
           "dmHoiXem"
+        ],
+        "vagabond.khung.cong_cu_ds.xuat_excel": [
+          "dsXuatExcel",
+          "dsXuatExcel"
         ]
       },
       "chua_ro": [],
@@ -4735,6 +4783,10 @@
         "vagabond.in_ngam.ky": [
           "inNoiQz",
           "inNoiQz"
+        ],
+        "vagabond.khung.cong_cu_ds.xuat_excel": [
+          "dsXuatExcel",
+          "dsXuatExcel"
         ],
         "vagabond.may_in.danh_sach": [
           "scrMayIn",
@@ -4806,6 +4858,10 @@
           "inNoiQz",
           "inNoiQz"
         ],
+        "vagabond.khung.cong_cu_ds.xuat_excel": [
+          "dsXuatExcel",
+          "dsXuatExcel"
+        ],
         "vagabond.mau_in_quay.danh_sach": [
           "scrMauIn",
           "scrMauIn"
@@ -4852,6 +4908,10 @@
       "ma_o": "CDQQ",
       "da_ra": true,
       "api": {
+        "vagabond.khung.cong_cu_ds.xuat_excel": [
+          "dsXuatExcel",
+          "dsXuatExcel"
+        ],
         "vagabond.quyen_quay.cai_dat": [
           "scrQuyenQuay",
           "scrQuyenQuay"
@@ -4924,6 +4984,10 @@
           "scrXetLaiHang",
           "xlVe",
           "xlVe"
+        ],
+        "vagabond.khung.cong_cu_ds.xuat_excel": [
+          "dsXuatExcel",
+          "dsXuatExcel"
         ]
       },
       "chua_ro": [
@@ -4985,6 +5049,10 @@
           "cdKeo",
           "cdKeo",
           "cdKeo"
+        ],
+        "vagabond.khung.cong_cu_ds.xuat_excel": [
+          "dsXuatExcel",
+          "dsXuatExcel"
         ]
       },
       "chua_ro": [],
@@ -5027,6 +5095,10 @@
         "vagabond.kho_cai_dat.luu": [
           "ckLuu",
           "ckLuu"
+        ],
+        "vagabond.khung.cong_cu_ds.xuat_excel": [
+          "dsXuatExcel",
+          "dsXuatExcel"
         ]
       },
       "chua_ro": [],
@@ -5062,6 +5134,10 @@
       "ma_o": "CDTL",
       "da_ra": true,
       "api": {
+        "vagabond.khung.cong_cu_ds.xuat_excel": [
+          "dsXuatExcel",
+          "dsXuatExcel"
+        ],
         "vagabond.tro_ly.cai_dat": [
           "scrTroLyCaiDat",
           "scrTroLyCaiDat"
@@ -5116,6 +5192,10 @@
       "ma_o": "CDSE",
       "da_ra": true,
       "api": {
+        "vagabond.khung.cong_cu_ds.xuat_excel": [
+          "dsXuatExcel",
+          "dsXuatExcel"
+        ],
         "vagabond.sepay.dat_hmac": [
           "seLuuHmac",
           "seLuuHmac"
@@ -5174,6 +5254,10 @@
       "ma_o": "NHAPSK",
       "da_ra": true,
       "api": {
+        "vagabond.khung.cong_cu_ds.xuat_excel": [
+          "dsXuatExcel",
+          "dsXuatExcel"
+        ],
         "vagabond.nhap_sao_ke.danh_sach_tai_khoan": [
           "scrNhapSaoKe",
           "scrNhapSaoKe"
@@ -5224,6 +5308,10 @@
       "ma_o": "CDZRDS",
       "da_ra": true,
       "api": {
+        "vagabond.khung.cong_cu_ds.xuat_excel": [
+          "dsXuatExcel",
+          "dsXuatExcel"
+        ],
         "vagabond.nguoi_giu.danh_sach_mang": [
           "scrZaloRiengDs",
           "scrZaloRiengDs"
@@ -5278,6 +5366,10 @@
       "ma_o": "CDWEB",
       "da_ra": true,
       "api": {
+        "vagabond.khung.cong_cu_ds.xuat_excel": [
+          "dsXuatExcel",
+          "dsXuatExcel"
+        ],
         "vagabond.web_dong_bo.dong_bo": [
           "scrCaiDatWeb",
           "scrCaiDatWeb"

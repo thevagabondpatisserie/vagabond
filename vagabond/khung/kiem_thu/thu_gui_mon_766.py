@@ -282,7 +282,7 @@ def _gui_kenh(kenh, msg):
 
 	ghi = {}
 	h = Doi(kenh=kenh, ma_khach_kenh="KH84900000001")
-	va = [um.patch.object(hk, "_token_trang", lambda: "tok"),
+	va = [um.patch.object(hk, "_token_trang", lambda **k: "tok"),
 		um.patch.object(hk, "_graph", lambda pt, d, tok, than=None, **k: ghi.update(than=than) or {"message_id": "m1"}),
 		um.patch.object(zalo_oa, "_post", lambda d, than: ghi.update(than=than) or (True, "", {"data": {"message_id": "z1"}})),
 		um.patch.object(whatsapp, "_goi", lambda pt, d, tok, than=None, **k: ghi.update(than=than) or (200, {"messages": [{"id": "w1"}]})),
