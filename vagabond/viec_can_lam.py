@@ -672,6 +672,9 @@ def _viec_tra_truoc(vai):
 	buoc = []
 	if vai & VAI_KE_TOAN or vai & VAI_GIAM_DOC:
 		buoc.append(tt.TT_CHO_FIN)
+		# v1210: giám đốc duyệt xong thì còn việc chuyển tiền, đính uỷ nhiệm chi, xác nhận. Hồ sơ
+		# thanh toán ở bước này vẫn nằm trong danh sách, phiếu trả trước thì biến mất.
+		buoc.append(tt.TT_DA_DUYET_CHI)
 	if vai & VAI_GIAM_DOC:
 		buoc.append(tt.TT_CHO_GD)
 	if not buoc:
@@ -681,6 +684,7 @@ def _viec_tra_truoc(vai):
 	for o in tt.gom_phieu(so_ngay=180):
 		if o.get("buoc_phieu_chi") not in buoc:
 			continue
+		b = "cho_chi" if o.get("buoc_phieu_chi") == tt.TT_DA_DUYET_CHI else "cho_duyet"
 		ra.append({
 			# `phieu_chi` la o SONG CON, khong phai o trang tri.
 			#
@@ -701,10 +705,10 @@ def _viec_tra_truoc(vai):
 			"phu": o.get("ten_ncc") or "",
 			"tien": float(o.get("tong_tien") or 0),
 			"ngay": str(o.get("ngay") or ""),
-			"buoc": "cho_duyet",
+			"buoc": b,
 			# Nam cho qua mot tuan thi coi nhu tre: tien da hua voi nha cung
 			# cap tu luc dat don, giu phieu lai chi lam don giao cham.
-			"tt": "tre_hen" if int(o.get("cho_ngay") or 0) > 7 else "cho_duyet",
+			"tt": "tre_hen" if int(o.get("cho_ngay") or 0) > 7 else b,
 		})
 	return ra
 

@@ -369,6 +369,9 @@ def gan_vao(doctype, ten_chung_tu, o="tep_dinh_kem", ds_url=None, loai=None):
 		# Tệp đã thuộc về đúng chứng từ này rồi thì coi như xong, không làm
 		# lại. Lưu phiếu lần hai không được sinh ra một bản sao.
 		if r.attached_to_doctype == doctype and r.attached_to_name == ten_chung_tu:
+			# Tờ đã nằm ở mục Chứng từ nay được đính vào ô uỷ nhiệm chi: tên theo ô mới.
+			if ten_ho_so.LOAI_THEO_O.get((doctype, o or "-")) == "uy-nhiem-chi":
+				ten_ho_so.doi_loai(r.name, "uy-nhiem-chi")
 			xong.append(u)
 			continue
 		if r.attached_to_doctype or r.attached_to_name:

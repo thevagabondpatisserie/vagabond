@@ -470,7 +470,8 @@ def tien_ra(ten_phieu):
 	from vagabond.ho_so_tt import _sepay_theo_ma_app
 
 	o = (_sepay_theo_ma_app([ten_phieu]) or {}).get(ten_phieu) or {}
-	ra = {"chi": flt(o.get("chi")), "so_gd": cint(o.get("so_gd")), "ma_gd": o.get("ma_gd") or "", "lo": "", "vi_sao": ""}
+	ra = {"chi": flt(o.get("chi")), "so_gd": cint(o.get("so_gd")), "ma_gd": o.get("ma_gd") or "", "lo": "", "vi_sao": "",
+		"ngay": o.get("ngay_cuoi") or ""}
 	if ra["so_gd"]:
 		return ra
 	from vagabond.lo_chi import phan_cua_ho_so
@@ -482,7 +483,7 @@ def tien_ra(ten_phieu):
 	ly = lo["cau"] or _ly_do_dong_gop(pe, lo["bt"])
 	if ly:
 		return dict(ra, vi_sao=ly)
-	return dict(ra, chi=flt(pe.paid_amount), so_gd=1, ma_gd=lo["bt"], lo=lo["lo"])
+	return dict(ra, chi=flt(pe.paid_amount), so_gd=1, ma_gd=lo["bt"], lo=lo["lo"], ngay="")
 
 
 def _con_cho_phieu(g, khoa=False):
@@ -648,7 +649,7 @@ def chuoi_cua(doc):
 	chi = frappe.get_all("Comment", filters={"reference_doctype": PE, "reference_name": doc.name,
 		"comment_type": "Info"}, or_filters=[["content", "like", VET_XAC_NHAN + "%"], ["content", "like", VET_MAY_GHI + "%"]],
 		fields=["creation"], order_by="creation desc", limit_page_length=1)
-	ra = dung_chuoi_duyet(vet, doc.get("nguoi_lap_ten") or tn(doc.owner), doc.posting_date,
+	ra = dung_chuoi_duyet(vet, doc.get("nguoi_lap_ten") or tn(doc.owner), str(doc.get("creation") or doc.posting_date or "")[:10],
 		tn(doc.get("vgb_chi_boi")), chi[0].creation if chi else doc.posting_date, cint(doc.docstatus) == 1)
 	for b in ra:
 		if b["ma"] in ("fin", "gd") and b["ai"]:
@@ -794,6 +795,9 @@ def ghi_so_da_chuyen(doc, ma_giao_dich=None, ly_do_som=None):
 	doc.vgb_chi_boi = frappe.session.user
 	if ly_do and not sepay_du(flt(doc.paid_amount), da_chi):
 		doc.vgb_chi_ly_do_som = ly_do
+	ngay = _ngay_tien_ra(doc, bc, da_chi)
+	if ngay:
+		doc.posting_date = doc.reference_date = ngay
 	doc.workflow_state = TT_DA_GHI_SO
 	# Co rieng cho hang rao biet la duong nay DA SOAT roi, khoi soat hai lan.
 	doc.flags.vgb_da_soat_duyet_chi = 1
@@ -812,6 +816,21 @@ def ghi_so_da_chuyen(doc, ma_giao_dich=None, ly_do_som=None):
 		),
 	)
 	return bc["lo"]
+
+
+def _ngay_tien_ra(doc, bc, da_chi):
+	"""Ngày tiền ra theo sao kê cho phiếu TRẢ TRƯỚC, None thì giữ ngày trên phiếu (v1210).
+
+	Phiếu mang ngày LẬP; duyệt và chuyển tiền có khi nhiều ngày sau, nên bút toán vào sổ trước cả ngày
+	tiền ra. Cùng luật v858 của hồ sơ thanh toán: ngày chi là ngày trên sao kê, nhiều dòng thì ngày dòng
+	cuối. Ghi sổ sớm khi chưa có sao kê thì không có ngày nào để theo."""
+	from vagabond.tra_truoc import neo_phieu
+	from vagabond.tu_ghi_nhan_app import ngay_chi_that
+
+	if not sepay_du(flt(doc.paid_amount), da_chi) or not neo_phieu(doc):
+		return None
+	ngay = bc.get("ngay") or (frappe.db.get_value("Bank Transaction", bc["ma_gd"], "date") if bc.get("ma_gd") else None)
+	return ngay_chi_that(None, ngay)
 
 
 def noi_va_ghi_vet(ten):

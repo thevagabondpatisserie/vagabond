@@ -215,6 +215,7 @@ Phiếu trả trước mở bằng đúng màn của hồ sơ thanh toán: cùng
 
 **Lưu ý**
 - Đính nhầm uỷ nhiệm chi thì gỡ được tới khi phiếu ghi sổ.
+- Chỉ tờ ở khối Uỷ nhiệm chi mới mang tên "uy-nhiem-chi". Phiếu xuất kho, hoá đơn mang tên "chung-tu".
 - Đổi tài khoản nhận sau khi giám đốc đã duyệt: phiếu về Chờ giám đốc duyệt để ký lại.
 - Phiếu đang trong lô chi: bỏ khỏi lô rồi mới đổi tài khoản nhận.
 - Nhà cung cấp chưa có tài khoản: khai ở màn Nhà cung cấp.
@@ -248,6 +249,8 @@ Từ khoá: phiếu trả trước, tự ghi sổ, máy ghi sổ, thư báo nhà
 | 331 (nhà cung cấp, neo đơn mua) | Tài khoản chi trên phiếu | Máy ghi khi giám đốc duyệt hoặc lúc đính uỷ nhiệm chi |
 
 **Lưu ý**
+- Ngày ghi sổ là ngày tiền ra trên sao kê, không phải ngày lập phiếu.
+- Duyệt chi xong mà chưa ghi sổ: phiếu nằm ở Việc cần làm của kế toán tới khi xong.
 - Bút toán giống hệt khi kế toán bấm. Máy không ghi được thì chữ ký giám đốc vẫn giữ.
 - Chưa có email: phiếu vẫn ghi sổ, người lập nhận tin để bổ sung email rồi gửi lại.
 

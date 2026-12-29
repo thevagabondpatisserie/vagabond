@@ -682,6 +682,7 @@
 - Uỷ nhiệm chi đính được ở mọi bước, kể cả trước khi giám đốc duyệt; đính sớm không làm phiếu ghi sổ.
 - Đổi tài khoản nhận sau khi giám đốc đã duyệt thì phải ký lại.
 - v1198, anh Việt chọn 29/12/2026: giám đốc duyệt, đủ uỷ nhiệm chi và sao kê thì máy tự ghi sổ phiếu trả trước, rồi báo nhà cung cấp. Cùng điều kiện với hồ sơ (v727): một dòng sao kê mang mã phiếu, đúng số tiền, đúng tài khoản, còn nguyên; người bấm có vai kế toán. Thiếu điều nào thì kế toán bấm. Dòng gộp cả lô vẫn do kế toán ghi nhận ở lô. Không nối được sao kê thì lùi cả bút toán.
+- v1210, anh Việt 29/12/2026 "Sửa đi", "Bàn với codex còn lỗi gì không gom lại sửa luôn": tệp trên phiếu chi chỉ mang tên uỷ nhiệm chi khi thật nằm ở nơi ghi nhận uỷ nhiệm chi (`ten_ho_so.la_unc`), không gọi theo chứng từ mẹ. Phiếu trả trước ghi sổ theo ngày tiền ra trên sao kê, cùng luật v858 của hồ sơ. Giám đốc duyệt xong thì phiếu ở lại Việc cần làm của kế toán tới khi ghi sổ. Phiếu đã ghi sổ trước đó giữ nguyên.
 
 ## Xuất huỷ: phiếu nào cũng ghi sổ ngay (anh Việt 29/12/2026, v1186)
 - Anh chọn "Phiếu nào cũng ghi ngay": lập xong là trừ kho, giống phiếu điều chuyển, không qua quản lý kho. Đây là chính sách tự động đã duyệt cho đường ghi sổ này (H10.5): Nợ 6328, Có tài khoản kho.
