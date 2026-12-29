@@ -2883,7 +2883,7 @@ function vgbGo(k) {
   if (k === 'NSBAO') return go(scrNsBaoCao);
   if (k === 'NSBD') return go(scrBienDong);
 
-  if (k === 'HSNS') return go(function () { return scrHsns(null, false, true); });
+  if (k === 'HSNS') return go(function () { return scrHsns(); });
   if (k === 'NSNV') return go(scrNv);
   if (k === 'NSMOI') return go(scrMoiNv);
   if (k === 'NSCC') return go(scrCc);
@@ -2953,10 +2953,14 @@ function vgbGo(k) {
 
 /* B2a chỉ đổi cửa vào khi máy chủ báo đang hiệu lực. */
 function qvHieuLuc() { return TC_QUYEN.user === S.user && !!TC_QUYEN.hieu_luc; }
-function qvCo(ma, cu) { return qvHieuLuc() ? tcCo(ma) : cu; }
+function qvCo(ma, cu) { return qvHieuLuc() ? (Array.isArray(ma) ? ma : [ma]).some(tcCo) : cu; }
 function qvBaoChan(ten) {
   var b = frame(ten, '<div class="card" style="padding:12px 14px"><p style="margin:0 0 12px">Bạn chưa được vào mục này.</p><button class="btn" data-qvhome="1" style="min-height:44px">Về trang chủ</button></div>');
   b.querySelector('[data-qvhome]').onclick = function () { go(scrHome); };
+}
+function qvChanMot(cacMa, ten) {
+  if (!qvHieuLuc() || cacMa.some(tcCo)) return false;
+  qvBaoChan(ten); return true;
 }
 function qvChan(ma, ten) {
   if (!qvHieuLuc() || tcCo(ma)) return false;

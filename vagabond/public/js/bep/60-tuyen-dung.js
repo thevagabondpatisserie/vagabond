@@ -770,8 +770,7 @@ async function scrTuyenDung() {
   }
   tdKq = kq;
   if (kq.chi_doc) {
-    var docBody = frame(tieuDe, tdChiDocHtml(kq.rows || []));
-    docBody.addEventListener('click', function (e) { var el = e.target.closest('[data-td-doc]'); if (el) go(function () { return scrTdChiTiet(el.getAttribute('data-td-doc')); }); });
+    nsDsChiDoc(tieuDe, (kq.rows || []).map(function (r) { return { ten: r.ho_ten, phu: r.ten_vi_tri, bo_phan: r.bo_phan, tt: r.trang_thai, ngay: r.creation }; }), 'liên hệ, CV, đánh giá và tiền công. Chỉ người có quyền Tuyển dụng xem được.');
     return;
   }
   /* Mở từ tin Zalo (/tuyen-dung?mo=...): vào thẳng trang chi tiết, một lần. */
@@ -948,7 +947,7 @@ async function scrTdChiTiet(name) {
       .addEventListener('click', function (e) { if (e.target.closest('[data-tdvedanhsach]')) go(scrTuyenDung, true); });
     return;
   }
-  if (kq.chi_doc) { frame(tieuDe, tdChiDocHtml([rows[i]], true)); return; }
+  if (kq.chi_doc) return scrTuyenDung();
   var r = rows[i], tel = String(r.sdt || '').replace(/[^0-9]/g, '');
   var phu = [h(r.ten_vi_tri || r.vi_tri), h(r.nguon || ''), h(tdGioNgay(r.creation))].filter(Boolean).join(' · ');
   var canh = [];
@@ -1238,12 +1237,4 @@ async function scrTdThemHs() {
       back();
     } catch (e) { busy(false); nut.disabled = false; toast(errMsg(e), 5000); }
   };
-}
-
-function tdChiDocHtml(rows, chiTiet) {
-  return '<div class="card" style="padding:12px 14px">Đang ẩn liên hệ, CV, đánh giá và tiền công. Chỉ người có quyền Tuyển dụng xem được.</div>' +
-    '<div class="sec">' + rows.length + ' hồ sơ</div>' + (rows.length ? rows.map(function (r) {
-      return '<div class="card" style="padding:12px 14px"><b>' + h(r.ho_ten || '') + '</b><div>' + h(r.ten_vi_tri || '') + '</div><div>' + h(r.trang_thai || '') + ' · ' + h(dmy(String(r.creation || '').slice(0, 10))) + '</div>' +
-        (chiTiet ? '' : '<button class="btn gh" style="min-height:44px" data-td-doc="' + h(r.name) + '">Xem</button>') + '</div>';
-    }).join('') : '<div class="emp">Chưa có hồ sơ trong công ty.</div>');
 }

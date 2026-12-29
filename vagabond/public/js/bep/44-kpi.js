@@ -46,8 +46,7 @@ async function scrKPI() {
   }
   kpiKy = kq.ky;
   if (kq.chi_doc) {
-    var docBody = frame('KPI và hoa hồng', kpiChiDocHtml(kq.ds || []));
-    docBody.addEventListener('click', function (e) { var el = e.target.closest('[data-kpi-doc]'); if (el) { kpiMa = el.getAttribute('data-kpi-doc'); go(scrKPICt); } });
+    nsDsChiDoc('KPI và hoa hồng', (kq.ds || []).map(function (r) { return { ten: r.ten_nguoi, phu: r.ky, bo_phan: r.bo_phan, tt: r.trang_thai, ngay: r.ky ? r.ky + '-01' : '' }; }), 'điểm, nhận xét và số tiền. Chỉ người có vai quản lý KPI xem được.');
     return;
   }
 
@@ -192,7 +191,6 @@ async function kpiChonNguoi() {
 
 /* -------------------- chi tiết một phiếu: chấm và duyệt ---------------- */
 async function scrKPICt() {
-  if (qvChan('KPI', 'KPI')) return;
   frame('Phiếu KPI', '<div class="emp"><div class="e1">⏳</div><div>Đang mở...</div></div>');
   var d;
   try { d = await api('vagabond.kpi.chi_tiet', { ma: kpiMa }); }
@@ -201,7 +199,6 @@ async function scrKPICt() {
       h((e && e.message) || 'Không mở được phiếu') + '</div></div>');
     return;
   }
-  if (d.chi_doc) { frame('Phiếu KPI', kpiChiDocHtml([d], true)); return; }
   var suaDuoc = d.duoc_bam && d.trang_thai === 'Cho quan ly' && !d.dong_bang;
 
   var html = '<div class="card" style="padding:13px 14px;background:#f0fdfa;border:1.5px solid #99f6e4">' +
@@ -417,7 +414,7 @@ async function scrKPICt() {
 
 /* ------------- bảng chỉ tiêu, bậc hoa hồng và ô thử tính -------------- */
 async function scrKPICau() {
-  if (qvChan('KPICD', 'KPI')) return;
+  if (qvChanMot(['KPICD', 'KPI', 'NSCD'], 'KPI')) return;
   frame('Bảng chỉ tiêu', '<div class="emp"><div class="e1">⏳</div><div>Đang mở...</div></div>');
   var kq;
   try { kq = await api('vagabond.kpi.cai_dat', {}); }
@@ -582,7 +579,6 @@ async function kpiLuuCau(cf) {
 
 /* ------------------- nhân viên xem điểm của chính mình ---------------- */
 async function scrKPIToi() {
-  if (qvChan('KPITOI', 'KPI')) return;
   frame('KPI của tôi', '<div class="emp"><div class="e1">⏳</div><div>Đang mở...</div></div>');
   var d;
   try { d = await api('vagabond.kpi.cua_toi', { ky: kpiKy || '' }); }
@@ -784,9 +780,6 @@ async function scrKPITuKhai() {
   };
 }
 
-function kpiChiDocHtml(rows, chiTiet) {
-  return '<div class="card" style="padding:12px 14px">Đang ẩn điểm, nhận xét và số tiền. Chỉ người có vai quản lý KPI xem được.</div>' +
-    rows.map(function (r) { return '<div class="card" style="padding:12px 14px"><b>' + h(r.ten_nguoi || '') + '</b><div>' + h(r.bo_phan || '') + ' · ' + h(r.ky || '') + '</div><div>' + h(r.trang_thai || '') + '</div>' +
-      (chiTiet ? '' : '<button class="btn gh" style="min-height:44px" data-kpi-doc="' + h(r.name) + '">Xem</button>') + '</div>'; }).join('') +
-    (!rows.length && !chiTiet ? '<div class="emp">Chưa có phiếu trong kỳ.</div>' : '');
+function kpiChiDocHtml() {
+  return '<div class="card" style="padding:12px 14px">Đang ẩn điểm, nhận xét và số tiền. Chỉ người có vai quản lý KPI xem được.</div>';
 }

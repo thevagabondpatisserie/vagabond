@@ -284,6 +284,6 @@ def _luu(ma, ten, ds_k, dung, chi=None, cv=None):
 
 @frappe.whitelist()
 def ds_nscdc():
-	from vagabond.quyen_vao import kiem_doc_o
-	kiem_doc_o("NSCDC", lambda: None)
+	from vagabond.quyen_vao import kiem_doc_o, o_vao
+	kiem_doc_o(o_vao("NSCDC", "NSCD"), lambda: None)
 	return ds()

@@ -1,6 +1,9 @@
 """Đột biến cửa nhân sự trong bộ nhớ; không sửa tệp hay gọi site."""
 import ast
 import importlib
+import os
+import subprocess
+import tempfile
 from pathlib import Path
 from vagabond.khung.kiem_thu import nen
 nen.gia_lap()
@@ -29,20 +32,21 @@ def thu(mod, fn, cu, moi, test):
 
 def chay():
     # Ca gốc phải xanh trước khi đột biến, tránh tính lỗi fixture thành bắt được.
-    tests = (t.cac_cua, t.td, t.kpi, t.nhan_vien, t.cai_dat, t.bao_cao_bien_dong, t.td_nen)
+    tests = (t.cac_cua, t.td, t.kpi, t.nhan_vien, t.cai_dat, t.bao_cao_bien_dong, t.td_nen, t.ra_1_nguoi_ban, t.ra_2_viec_toi, t.ra_3_man_con, t.ra_4_ho_so, t.ra_5_kpi_toi, t.hieu_luc_chung, t.onboard_bo_phan)
     for test in tests:
         test()
     cases = []
     for cell, entries in t.cua_doc().items():
         for mod, fn, _args in entries:
             m = importlib.import_module('vagabond.' + mod)
+            if mod == 'cong_viec' and fn == 'chi_tiet': fn = '_doc_chi_tiet'
             # Thay mọi lời gọi cổng trong hàm: có cửa gọi lại cùng ô cho vai cũ.
             cases.append((m, fn, 'kiem_doc_o(', '(lambda *a: None)(', t.cac_cua))
-    from vagabond import tuyen_dung as td, kpi, ho_so_nhan_su as hs, cham_cong as cc, bao_cao_ns as bc
+    from vagabond import tuyen_dung as td, kpi, ho_so_nhan_su as hs, cham_cong as cc, bao_cao_ns as bc, cong_viec as cv, quyen_vao as q
     cases += [
         (td, '_tong_quan_chi_doc', 'cong_ty=_cong_ty_doc()', 'cong_ty="CT-B"', t.td),
         (td, '_tong_quan_chi_doc', '"ho_ten": r.get("ho_ten")', '"ho_ten": r.get("ho_ten"), "sdt": r.get("sdt")', t.td),
-        (td, 'bo_phan_onboard', 'return {"bo_phan":', 'kiem_doc_o("TD", lambda: None)\n\treturn {"bo_phan":', t.td),
+        (td, 'bo_phan_onboard', 'return _bo_phan_tuyen_dung()', 'kiem_doc_o("TD", lambda: None)\n\treturn _bo_phan_tuyen_dung()', t.td),
         (kpi, '_nguoi_doc', 'cong_ty[r["user_id"]] == {ct}', 'True', t.kpi),
         (kpi, '_phieu_chi_doc', '"chi_doc": 1', '"chi_doc": 1, "hoa_hong": 987654321', t.kpi),
         (hs, '_tom_tat_cong_ty', 'cong_ty=cong_ty', 'cong_ty="CT-B"', t.nhan_vien),
@@ -51,12 +55,50 @@ def chay():
         (bc, '_bao_cao_chi_doc', 'chi_hs=hoso', 'chi_hs=None', t.bao_cao_bien_dong),
         (td, 'tong_quan', 'return _doc_tong_quan()', 'return dict(_doc_tong_quan(), chi_doc=1)', t.td_nen),
     ]
+    cases += [
+        (kpi, 'nguoi_dung', '_kiem_quyen()', 'from vagabond.quyen_vao import kiem_doc_o\n\tkiem_doc_o("KPI", lambda: None)\n\t_kiem_quyen()', t.ra_1_nguoi_ban),
+        (cv, 'danh_sach', 'if pv is not None:', 'if True:', t.ra_2_viec_toi),
+        (cv, '_doc_chi_tiet', 'not (v and _la_viec_cua_toi(v, hs))', 'True', t.ra_2_viec_toi),
+        (cv, 'xem_tep', 'if not cua_toi:', 'if True:', t.ra_2_viec_toi),
+        (q, 'o_vao', '(ma,) + cha', '(ma,)', t.ra_3_man_con),
+        (cc, 'cai_dat_xem', 'o_vao("NSCDC", "NSCD")', '"NSCDC"', t.ra_3_man_con),
+        (cc, 'cai_dat_xem_nsq', 'o_vao("NSQ", "NSCD")', '"NSQ"', t.ra_3_man_con),
+        (kpi, 'cai_dat', 'o_vao("KPICD", "KPI", "NSCD")', '"KPICD"', t.ra_3_man_con),
+        (kpi, 'chi_tiet', 'frappe.db.get_value(DT, ma, "nguoi") != frappe.session.user', 'True', t.ra_5_kpi_toi),
+    ]
+    cases += [
+        (q, 'dang_ap', "cs is not None and ma_o in cs.get('pham_vi', O_THU_DUOC)", 'True', t.hieu_luc_chung),
+        (td, 'bo_phan_onboard', 'return _bo_phan_tuyen_dung()', 'return _doc_tong_quan()["bo_phan"]', t.onboard_bo_phan),
+    ]
     # Lõi dùng chung phải được kiểm bằng chính cổng thật.
     td.kiem_doc_o = importlib.import_module('vagabond.quyen_vao').kiem_doc_o
     try:
-        return [thu(*args) for args in cases]
+        return [thu(*args) for args in cases] + thu_man()
     finally:
         del td.kiem_doc_o
+
+
+def thu_man():
+    """Chạy app ghép thật từ tệp tạm, tuyệt đối không ghi đè nguồn sản phẩm."""
+    cmd = ['node', 'vagabond/khung/kiem_thu/hanh_vi/quyen_b2b4.cjs']
+    subprocess.run(cmd, check=True, capture_output=True, text=True)
+    src = Path('vagabond/public/js/app_bep.js').read_text()
+    cases = [
+        ('NSCV chặn nhầm nhân viên', 'S.chamCong && +S.chamCong.ql && qvChan', 'qvChan'),
+        ('NSCV chặn nhầm việc của quản lý', 'async function scrCvCt(ma) {', "async function scrCvCt(ma) { if (qvChan('NSCV', 'Công việc')) return;"),
+        ('Màn con quên cha ở qvChanMot', 'cacMa.some(tcCo)', 'tcCo(cacMa[0])'),
+        ('Màn con quên cha ở qvCo', '(Array.isArray(ma) ? ma : [ma]).some(tcCo)', '(Array.isArray(ma) ? [ma[0]] : [ma]).some(tcCo)'),
+    ]
+    ra = []
+    with tempfile.TemporaryDirectory(prefix='b2b4-dot-bien-') as folder:
+        for ten, cu, moi in cases:
+            assert cu in src, ten
+            p = Path(folder)/'app_bep.js';p.write_text(src.replace(cu, moi))
+            r = subprocess.run(cmd, env=dict(os.environ, NGUON_APP=str(p)), capture_output=True, text=True)
+            caught = r.returncode != 0
+            print('BẮT' if caught else 'SÓT', ten)
+            ra.append(caught)
+    return ra
 
 
 if __name__ == '__main__':

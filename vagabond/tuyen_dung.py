@@ -1044,7 +1044,13 @@ def _tong_quan_chi_doc():
 def bo_phan_onboard():
 	"""Bộ chọn nhận việc giữ vai cũ, không phụ thuộc ô Tuyển dụng."""
 	_kiem_quyen()
-	return {"bo_phan": _doc_tong_quan()["bo_phan"]}
+	return _bo_phan_tuyen_dung()
+
+
+def _bo_phan_tuyen_dung():
+	return [{"k": d["name"], "ten": _ten_bo_phan(d["name"])} for d in frappe.get_all("Department",
+		filters={"disabled": 0, "is_group": 0}, fields=["name"], order_by="name", limit_page_length=100)
+		if d["name"] != "All Departments"]
 
 
 def _doc_tong_quan():
@@ -1110,9 +1116,7 @@ def _doc_tong_quan():
 		v["trang_thai_web"] = trang_thai_web(v, hn)
 		v["khach_thay"] = 1 if con_mo(v, hn) else 0
 		v["ds_tieu_chi"] = tieu_chi_cua(v)
-	bo_phan = [{"k": d["name"], "ten": _ten_bo_phan(d["name"])} for d in frappe.get_all("Department",
-		filters={"disabled": 0, "is_group": 0}, fields=["name"], order_by="name", limit_page_length=100)
-		if d["name"] != "All Departments"]
+	bo_phan = _bo_phan_tuyen_dung()
 	kq = {
 		"vi_tri": vt, "rows": rows, "hom_nay": hn, "bay_gio": str(bay_gio)[:19],
 		"tom_tat": tom_tat(rows, hn, bay_gio), "nguon": list(NGUON), "ly_do_dung": list(LY_DO_DUNG),

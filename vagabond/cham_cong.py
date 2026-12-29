@@ -1777,10 +1777,10 @@ def _ip():
 
 @frappe.whitelist()
 def cai_dat_xem():
-	from vagabond.quyen_vao import kiem_doc_o
-	kiem_doc_o("NSCDC", lambda: None)
+	from vagabond.quyen_vao import kiem_doc_o, o_vao
+	kiem_doc_o(o_vao("NSCDC", "NSCD"), lambda: None)
 	if not la_cai_dat_ns():
-		kiem_doc_o("NSCDC", _doc_cai_dat_xem)
+		kiem_doc_o(o_vao("NSCDC", "NSCD"), _doc_cai_dat_xem)
 		return _cai_dat_chi_doc()
 	return _doc_cai_dat_xem()
 
@@ -3560,25 +3560,25 @@ def _cai_dat_chi_doc():
 
 @frappe.whitelist()
 def cai_dat_xem_nsq():
-	from vagabond.quyen_vao import kiem_doc_o
-	kiem_doc_o("NSQ", lambda: None)
+	from vagabond.quyen_vao import kiem_doc_o, o_vao
+	kiem_doc_o(o_vao("NSQ", "NSCD"), lambda: None)
 	if not la_cai_dat_ns():
-		kiem_doc_o("NSQ", _doc_cai_dat_xem)
+		kiem_doc_o(o_vao("NSQ", "NSCD"), _doc_cai_dat_xem)
 		return _cai_dat_chi_doc()
 	return _doc_cai_dat_xem()
 
 
 @frappe.whitelist()
 def ds_nguoi_nsq():
-	from vagabond.quyen_vao import kiem_doc_o
-	kiem_doc_o("NSQ", lambda: None)
+	from vagabond.quyen_vao import kiem_doc_o, o_vao
+	kiem_doc_o(o_vao("NSQ", "NSCD"), lambda: None)
 	return ds_nguoi()
 
 
 @frappe.whitelist()
 def ds_nguoi_nscdc():
-	from vagabond.quyen_vao import kiem_doc_o
-	kiem_doc_o("NSCDC", lambda: None)
+	from vagabond.quyen_vao import kiem_doc_o, o_vao
+	kiem_doc_o(o_vao("NSCDC", "NSCD"), lambda: None)
 	return ds_nguoi()
 
 

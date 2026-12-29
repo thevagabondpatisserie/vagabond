@@ -2243,11 +2243,3 @@ def xem_nsnv(ma=None):
 	from vagabond.quyen_vao import kiem_doc_o
 	kiem_doc_o("NSNV", lambda: None)
 	return xem(ma)
-
-
-@frappe.whitelist()
-def cua_toi_hsns():
-	"""Cửa màn của tôi; hồ sơ bắt buộc và nhận việc vẫn dùng cua_toi."""
-	from vagabond.quyen_vao import kiem_doc_o
-	kiem_doc_o("HSNS", lambda: None)
-	return cua_toi()

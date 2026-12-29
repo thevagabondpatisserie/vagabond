@@ -1181,9 +1181,8 @@ def nhan_vien():
 	from vagabond import cham_cong as cc
 	vai = _vai()
 	kiem_doc_o("NSNV", lambda: _kiem_nv(vai))
-	from vagabond.quyen_vao import doc_chinh_sach_hieu_luc
-	cs = doc_chinh_sach_hieu_luc("NSNV")
-	if cs is None or ("luoc_do" in cs and "NSNV" not in cs["pham_vi"]):
+	from vagabond.quyen_vao import dang_ap
+	if not dang_ap("NSNV"):
 		return _doc_nhan_vien(vai)
 	if not (la_nguoi_duyet(vai) or la_pns(vai) or cc.la_quan_ly_nv(vai)):
 		return _nhan_vien_chi_doc()

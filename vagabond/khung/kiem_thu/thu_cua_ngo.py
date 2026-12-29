@@ -169,7 +169,7 @@ CUA_NGO = {
 	# v699: onboard nhân viên mới và Cài đặt nhân sự (nhân sự đợt 1a, #632).
 	"onboard.py": ["xem_nsnv", "xem", "luu", "duyet", "tra_lai", "gui", "pns_duyet", "pns_tra_lai", "cai_dat_xem", "cai_dat_luu"],
 	# v701: hồ sơ nhân sự người mới tự hoàn thiện (nhân sự đợt 1b).
-	"ho_so_nhan_su.py": ["cua_toi_hsns", "xem_nsnv", "cua_toi", "xem", "dong_y", "luu_phan", "luu_cong_viec", "tai_tep", "xoa_tep", "mo_lai_tep", "xem_tep", "gui", "duyet", "tra_lai",
+	"ho_so_nhan_su.py": ["xem_nsnv", "cua_toi", "xem", "dong_y", "luu_phan", "luu_cong_viec", "tai_tep", "xoa_tep", "mo_lai_tep", "xem_tep", "gui", "duyet", "tra_lai",
 		"ngan_hang_chon", "gui_lai_thu_moi"],
 	# v702: đánh giá thử việc, báo Phòng Nhân sự ký hợp đồng và ô Nhân viên (nhân sự đợt 1c).
 	"thu_viec.py": ["xem_nsnv", "mo", "xem", "luu", "duyet", "tra_lai", "gui", "pns_xong", "pns_tra_lai", "nhan_vien", "ghi_nhan_tv", "chay_thu_ct", "ghi_ct"],
@@ -198,7 +198,7 @@ CUA_NGO = {
 		"ds_nguoi", "xep_lich_xem", "xep_them", "xep_bo", "xep_doi", "chep_tuan_truoc", "gui_lich", "bang_cong", "sua_gio", "chi_tiet_ca", "khoa_ky", "xuat", "dang_ky_xem", "dang_ky_gui", "xep_nhan", "xep_nhan_het",
 		"luu_mau_lich", "xoa_mau_lich", "xep_theo_mau"],
 	# v712: tình trạng nhóm cài đặt, báo cáo nhân sự tổng quan, một cửa xuất Excel của Nhân sự.
-	"bao_cao_ns.py": ["xuat_nhan_vien", "xuat_bao_cao", "cai_dat_tong_quan", "bao_cao_tong_quan", "xuat_excel"],
+	"bao_cao_ns.py": ["cai_dat_tong_quan", "bao_cao_tong_quan", "xuat_excel"],
 	"yeu_cau_ns.py": ["gui", "ds_duyet", "xu_ly"],
 	# v794: tệp tính lương, khoá kỳ tự động; phiếu biến động nhân sự.
 	"lich_su_ns.py": ["tu_sua", "doi_tai_khoan", "xu_ly_tai_khoan"],

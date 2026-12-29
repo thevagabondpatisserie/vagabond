@@ -408,23 +408,6 @@ def _xuat_excel(loai=None, tham_so=None):
 	return _tep(bao_cao_xuat(bc), "bao-cao-nhan-su-%s.xlsx" % bc["thang"], "Bao cao nhan su")
 
 
-@frappe.whitelist(methods=["POST"])
-def xuat_nhan_vien(tham_so=None):
-	from vagabond.quyen_vao import kiem_doc_o
-	from vagabond import thu_viec
-	kiem_doc_o("NSNV", lambda: None)
-	thu_viec._kiem_nv(thu_viec._vai())
-	return _xuat_excel("nhan_vien", tham_so)
-
-
-@frappe.whitelist(methods=["POST"])
-def xuat_bao_cao(tham_so=None):
-	from vagabond.quyen_vao import kiem_doc_o
-	kiem_doc_o("NSBAO", lambda: None)
-	_kiem_kt_gd()
-	return _xuat_excel("bao_cao", tham_so)
-
-
 def _bao_cao_chi_doc(thang, diem):
 	from vagabond.ncc import _cong_ty_doc
 	from vagabond import ho_so_nhan_su as hs, yeu_cau_ns as yc

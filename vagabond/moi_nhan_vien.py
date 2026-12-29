@@ -534,10 +534,9 @@ LOC_DANH_SACH = [["email_moi", "is", "set"], ["nguon", "=", NGUON_MOI], ["zalo_m
 @frappe.whitelist()
 def danh_sach():
 	"""Danh sách lời mời cho màn Mời nhân viên. Không có giấy tờ, lương, số tài khoản."""
-	from vagabond.quyen_vao import kiem_doc_o, doc_chinh_sach_hieu_luc
+	from vagabond.quyen_vao import kiem_doc_o, dang_ap
 	kiem_doc_o("NSMOI", lambda: None)
-	cs = doc_chinh_sach_hieu_luc("NSMOI")
-	if cs is not None and "NSMOI" in cs.get("pham_vi", ()) and not _quyen()[0]:
+	if dang_ap("NSMOI") and not _quyen()[0]:
 		return _danh_sach_chi_doc()
 	return _doc_danh_sach()
 

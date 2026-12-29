@@ -1173,12 +1173,10 @@ def danh_sach(ky=None, bo=None, trang_thai=None):
 @frappe.whitelist()
 def chi_tiet(ma=None):
 	"""Một phiếu đầy đủ, kèm quyền bấm bước hiện tại tính ở máy chủ."""
-	from vagabond.quyen_vao import kiem_doc_o
-	kiem_doc_o("KPI", lambda: None)
-	from vagabond.quyen_vao import doc_chinh_sach_hieu_luc
-	cs = doc_chinh_sach_hieu_luc("KPI")
-	if cs is not None and "KPI" in cs.get("pham_vi", ()) and not (_vai() & VAI_XEM):
-		return _chi_tiet_chi_doc(ma)
+	from vagabond.quyen_vao import dang_ap, kiem_doc_o
+	if dang_ap("KPI") and frappe.db.get_value(DT, ma, "nguoi") != frappe.session.user:
+		kiem_doc_o("KPI", lambda: None)
+		_kiem_quyen()
 	return _doc_chi_tiet(ma)
 
 
@@ -1220,8 +1218,6 @@ def cua_toi(ky=None):
 	Đây là thứ làm KPI có tác dụng. Cuối kỳ mới cho biết thì nó chỉ là
 	bảng chấm điểm, không phải công cụ điều hành.
 	"""
-	from vagabond.quyen_vao import kiem_doc_o
-	kiem_doc_o("KPITOI", lambda: None)
 	ky, tu, den = khoang_ky(ky)
 	ten = frappe.db.get_value(DT, {"ky": ky, "nguoi": frappe.session.user}, "name")
 	if not ten:
@@ -1327,8 +1323,8 @@ def _hai_dau_ky(ky):
 @frappe.whitelist()
 def cai_dat():
 	"""Bảng cấu hình: bộ tiêu chí, bậc hoa hồng, trần, và phép soát bậc."""
-	from vagabond.quyen_vao import kiem_doc_o
-	kiem_doc_o("KPICD", _kiem_quyen)
+	from vagabond.quyen_vao import kiem_doc_o, o_vao
+	kiem_doc_o(o_vao("KPICD", "KPI", "NSCD"), _kiem_quyen)
 	if not (_vai() & VAI_XEM):
 		return _cai_dat_chi_doc()
 	return _doc_cai_dat()
@@ -1388,8 +1384,6 @@ def luu_cai_dat(du_lieu=None):
 @frappe.whitelist()
 def nguoi_dung():
 	"""Danh sách tài khoản còn hoạt động, để quản lý chọn dựng phiếu."""
-	from vagabond.quyen_vao import kiem_doc_o
-	kiem_doc_o("KPI", lambda: None)
 	_kiem_quyen()
 	ra = []
 	for r in frappe.get_all(
@@ -1434,15 +1428,6 @@ def _danh_sach_chi_doc(ky, bo, trang_thai):
 	ds = frappe.get_all(DT, filters=loc, fields=["name", "nguoi", "ky", "trang_thai"],
 		order_by="creation desc", limit_page_length=0)
 	return {"chi_doc": 1, "ky": ky, "ds": [_phieu_chi_doc(r, nguoi) for r in ds]}
-
-
-def _chi_tiet_chi_doc(ma):
-	nguoi = _nguoi_doc()
-	ds = frappe.get_all(DT, filters={"name": ma, "nguoi": ["in", list(nguoi) or [""]]},
-		fields=["name", "nguoi", "ky", "trang_thai"], limit_page_length=1)
-	if not ds:
-		frappe.throw("Không thấy phiếu trong công ty.", frappe.PermissionError)
-	return _phieu_chi_doc(ds[0], nguoi)
 
 
 def _cai_dat_chi_doc():

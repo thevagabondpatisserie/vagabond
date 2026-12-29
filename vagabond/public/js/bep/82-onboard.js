@@ -1,3 +1,4 @@
+var obBp = null;
 /* ==================== v699 Onboard nhân viên mới (nhân sự đợt 1a, #632) ====
 
 Anh Việt 28/11/2026 (PR #628, tài liệu nhân sự mục 8): quản lý bấm Đề xuất
@@ -374,8 +375,8 @@ function obVe(kq) {
     }
     if (e.target.closest('[data-obbp]')) {
       obDocO(k);
-      var bp = ((tdKq && tdKq.bo_phan) || []).map(function (x) { return { value: x.k, label: x.ten }; });
-      if (!bp.length) { try { tdKq = await api('vagabond.tuyen_dung.bo_phan_onboard', {}); bp = (tdKq.bo_phan || []).map(function (x) { return { value: x.k, label: x.ten }; }); } catch (e2) { toast(errMsg(e2), 4000); return; } }
+      var bp = (obBp || []).map(function (x) { return { value: x.k, label: x.ten }; });
+      if (!bp.length) { try { obBp = await api('vagabond.tuyen_dung.bo_phan_onboard', {}); bp = (obBp || []).map(function (x) { return { value: x.k, label: x.ten }; }); } catch (e2) { toast(errMsg(e2), 4000); return; } }
       sheet('Chọn bộ phận', bp, obTay.bo_phan, function (it) {
         var doiBp = obTay.bo_phan !== it.value;
         obTay.bo_phan = it.value; obTay.ten_bo_phan = it.label;

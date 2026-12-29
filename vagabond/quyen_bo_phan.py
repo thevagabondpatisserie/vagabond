@@ -467,6 +467,6 @@ def xem_nsnv():
 
 @frappe.whitelist()
 def xem_nscdc():
-    from vagabond.quyen_vao import kiem_doc_o
-    kiem_doc_o("NSCDC", lambda: None)
+    from vagabond.quyen_vao import kiem_doc_o, o_vao
+    kiem_doc_o(o_vao("NSCDC", "NSCD"), lambda: None)
     return _doc_xem()

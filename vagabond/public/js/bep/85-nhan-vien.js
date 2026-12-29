@@ -106,8 +106,7 @@ async function scrNv() {
 function nvVe() {
   var kq = nvKq || { dong: [] }, rows = kq.dong || [], hn = kq.hom_nay, loc = nvLocS;
   if (kq.chi_doc) {
-    frame('Nhân viên', '<div class="card" style="padding:12px 14px">Đang ẩn liên hệ, hồ sơ và thu nhập. Chỉ người có quyền nhân sự xem được.</div>' +
-      '<div class="sec">' + rows.length + ' nhân viên</div>' + (rows.length ? rows.map(function (r) { return '<div class="card" style="padding:12px 14px"><b>' + h(r.ho_ten || '') + '</b><div>' + h(r.ten_bo_phan || '') + ' · ' + h(r.chuc_danh || '') + '</div><div>' + h(r.chu || '') + ' · ' + h(dmy(r.ngay_vao || '')) + '</div></div>'; }).join('') : '<div class="emp">Chưa có nhân viên trong công ty.</div>'));
+    nsDsChiDoc('Nhân viên', rows.map(function (r) { return { ten: r.ho_ten, phu: r.chuc_danh, bo_phan: r.ten_bo_phan, tt: r.chu, ngay: r.ngay_vao }; }), 'liên hệ, hồ sơ và thu nhập. Chỉ người có quyền nhân sự xem được.', hn);
     return;
   }
   var dem = nvDem(rows, loc, hn);

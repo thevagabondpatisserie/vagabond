@@ -30,9 +30,9 @@ function qnsTom(v, chuc, tenBp) {
 }
 
 async function scrQuyenNs() {
-  if (qvChan('NSQ', 'Quyền nhân sự')) return;
+  if (qvChanMot(['NSQ', 'NSCD'], 'Quyền nhân sự')) return;
   var td = 'Quyền nhân sự';
-  if (!qvCo('NSQ', coMoCaiDatNs())) { frame(td, '<div class="emp"><div class="e1">🔒</div><div>Quyền nhân sự chỉ mở cho Kế toán, giám đốc và người có vai Cài đặt nhân sự.</div></div>'); return; }
+  if (!qvCo(['NSQ', 'NSCD'], coMoCaiDatNs())) { frame(td, '<div class="emp"><div class="e1">🔒</div><div>Quyền nhân sự chỉ mở cho Kế toán, giám đốc và người có vai Cài đặt nhân sự.</div></div>'); return; }
   frame(td, ccCho('Đang đọc quyền...'));
   try {
     qnsKq = await api('vagabond.cham_cong.cai_dat_xem_nsq', {});

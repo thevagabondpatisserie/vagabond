@@ -76,8 +76,8 @@ def td():
         d=m.tong_quan();assert d['chi_doc']==1 and [x['name'] for x in d['rows']]==['UV-A'];rieng_tu(d)
         for f in ('xem_cv','anh_ung_vien','ho_so_ai','cham_lai'):
             bi_chan(getattr(m,f),'UV-A')
-    with _world(scope=['TD'],roles=[m.VAI_TUYEN_DUNG]),patch.object(m,'_doc_tong_quan',return_value={'bo_phan':[{'k':'BP-A','ten':'Bếp thử'}],'rows':[{'email':'kin@example.invalid'}]}):
-        assert m.bo_phan_onboard()=={'bo_phan':[{'k':'BP-A','ten':'Bếp thử'}]}
+    with _world(scope=['TD'],roles=[m.VAI_TUYEN_DUNG]),patch.object(m,'_doc_tong_quan',side_effect=AssertionError('Không đọc ứng viên')),patch.object(m,'_bo_phan_tuyen_dung',return_value=[{'k':'BP-A','ten':'Bếp thử'}]):
+        assert m.bo_phan_onboard()==[{'k':'BP-A','ten':'Bếp thử'}]
 
 
 @ca('B2b4 TD: chưa bật và ảnh cũ giữ lỗi, dữ liệu, truy vấn tuyển dụng')
@@ -100,15 +100,15 @@ def td_nen():
 @ca('B2b4 KPI: hai cửa cấu hình độc lập, dữ liệu đúng công ty và không tiền, không mở ghi')
 def kpi():
     from vagabond import kpi as m
-    entries=[('KPI','danh_sach',()),('KPI','chi_tiet',('K-A',)),('KPI','nguoi_dung',()),('KPI','cai_dat_kpi',()),('KPICD','cai_dat',()),('KPITOI','cua_toi',())]
+    entries=[('KPI','danh_sach',()),('KPI','cai_dat_kpi',()),('KPICD','cai_dat',())]
     for cell,f,a in entries:
-        with _world(scope=[cell]),patch.object(frappe,'get_doc',side_effect=AssertionError('Đọc trước cửa')),patch.object(frappe,'get_all',side_effect=AssertionError('Đọc trước cửa')):
+        with _world(scope=[cell,"KPI","NSCD"]),patch.object(frappe,'get_doc',side_effect=AssertionError('Đọc trước cửa')),patch.object(frappe,'get_all',side_effect=AssertionError('Đọc trước cửa')):
             assert bi_chan(getattr(m,f),*a)[1]=='Bạn chưa được vào mục này.'
     rows={'Employee':[Dong(name='NV-'+x,user_id='u'+x,employee_name='Nhân viên thử',department='BP-'+x,company='CT-'+x) for x in 'AB'],
           m.DT:[Dong(name='K-'+x,nguoi='u'+x,ky='2026-12',trang_thai=m.TT_QUAN_LY,hoa_hong='987654321',nhan_xet='RIENG-TU') for x in 'AB']}
     with _world(['KPI'],scope=['KPI','KPICD']),data_ns(rows):
         d=m.danh_sach('2026-12');assert [x['name'] for x in d['ds']]==['K-A'];rieng_tu(d)
-        rieng_tu(m.chi_tiet('K-A'));bi_chan(m.chi_tiet,'K-B')
+        bi_chan(m.chi_tiet,'K-A');bi_chan(m.chi_tiet,'K-B')
         for f,a in [('nguoi_dung',()),('cai_dat_kpi',()),('dung_phieu',()),('luu_cai_dat',())]:bi_chan(getattr(m,f),*a)
     with _world(['KPICD'],scope=['KPI','KPICD']),patch.object(m,'cau_hinh',return_value={'bo':{'sales':{'ten':'RIENG-TU'}},'bac':[{'tien':987654321}]}):
         d=m.cai_dat();assert d=={'chi_doc':1,'so_bo':1,'so_bac':1,'sua_duoc':0};rieng_tu(d)
@@ -143,13 +143,13 @@ def ho_so_data():
 def nhan_vien():
     from vagabond import thu_viec as tv, moi_nhan_vien as mn, bao_cao_ns as bc, cham_cong as cc
     for o,f in [('NSNV',tv.nhan_vien),('NSMOI',mn.danh_sach)]:
-        with _world(scope=[o]):assert bi_chan(f)[1]=='Bạn chưa được vào mục này.'
+        with _world(scope=[o,'NSCD']):assert bi_chan(f)[1]=='Bạn chưa được vào mục này.'
     with _world(['NSNV','NSMOI'],scope=['NSNV','NSMOI']),data_ns(ho_so_data()),patch.object(cc,'la_quan_ly_nv',return_value=False):
         from vagabond.ho_so_nhan_su import _tom_tat_cong_ty
         rieng_tu(_tom_tat_cong_ty('CT-A'))
         d=tv.nhan_vien();assert [r['k'] for r in d['dong']]==['HS-A'];rieng_tu(d)
         d=mn.danh_sach();assert [r['k'] for r in d['dong']]==['HS-A'];rieng_tu(d)
-        for f,a in [(bc.xuat_nhan_vien,()),(bc.xuat_excel,('nhan_vien',)),(mn.moi,()),(mn.gui_lai,('HS-A',)),(tv.ghi_nhan_tv,())]:bi_chan(f,*a)
+        for f,a in [(bc.xuat_excel,('nhan_vien',)),(mn.moi,()),(mn.gui_lai,('HS-A',)),(tv.ghi_nhan_tv,())]:bi_chan(f,*a)
     for scope in ([],CU_12):
         with _world(scope=scope),patch.object(cc,'la_quan_ly_nv',return_value=False):
             assert bi_chan(nen_cu(tv).nhan_vien)==bi_chan(tv.nhan_vien)
@@ -164,7 +164,7 @@ def cai_dat():
     from vagabond import cham_cong as cc, bao_cao_ns as bc, quyen_bo_phan as qb, quyen_hieu_luc as qh
     entries=[('NSCD',bc.cai_dat_tong_quan),('NSCD',qb.xem),('NSCD',qb.xem_nguoi),('NSCD',qb.xem_truoc),('NSCD',qh.trang_thai),('NSCD',qh.lich_su),('NSCD',qh.xem_truoc),('NSQ',cc.cai_dat_xem_nsq),('NSQ',cc.ds_nguoi_nsq),('NSCDC',cc.cai_dat_xem),('NSCDC',cc.ds_nguoi_nscdc)]
     for o,f in entries:
-        with _world(scope=[o]):assert bi_chan(f)[1]=='Bạn chưa được vào mục này.'
+        with _world(scope=[o,'NSCD']):assert bi_chan(f)[1]=='Bạn chưa được vào mục này.'
     rows={'Department':[Dong(name='Bếp thử A',company='CT-A',disabled=0,is_group=0),Dong(name='Bếp thử B',company='CT-B',disabled=0,is_group=0)]}
     for o,f in [('NSCD',bc.cai_dat_tong_quan),('NSCD',qb.xem),('NSQ',cc.cai_dat_xem_nsq),('NSCDC',cc.cai_dat_xem)]:
         with _world([o],scope=['NSCD','NSQ','NSCDC']),data_ns(rows),patch.object(cc,'la_cai_dat_ns',return_value=False):
@@ -180,10 +180,10 @@ def cai_dat():
         assert qb.xem_nsnv()['dong']
 
 
-@ca('B2b4 HSNS, NSDY, NSXL, NSBC, NSCV: thu màn không đổi phạm vi quản lý, giữ đường bắt buộc')
+@ca('B2b4 NSDY, NSXL, NSBC, NSCV: thu màn không đổi phạm vi quản lý, giữ đường bắt buộc')
 def pham_vi_cu():
     from vagabond import ho_so_nhan_su as hs, yeu_cau_ns as yc, cham_cong as cc, cong_viec as cv, luong_ky as lk
-    cases=[('HSNS',hs,'cua_toi_hsns',()),('NSDY',yc,'ds_duyet',()),('NSXL',cc,'xep_lich_xem',()),('NSBC',cc,'bang_cong',()),('NSBC',cc,'chi_tiet_ca',('CA-A',)),('NSBC',cc,'xuat',()),('NSBC',lk,'tai_tep',()),('NSCV',cv,'danh_sach',()),('NSCV',cv,'chi_tiet',('CV-A',)),('NSCV',cv,'xem_tep',('CV-A',)),('NSCV',cv,'diem_hoan_thanh',()),('NSCV',cv,'xuat_diem',())]
+    cases=[('NSDY',yc,'ds_duyet',()),('NSXL',cc,'xep_lich_xem',()),('NSBC',cc,'bang_cong',()),('NSBC',cc,'chi_tiet_ca',('CA-A',)),('NSBC',cc,'xuat',()),('NSBC',lk,'tai_tep',()),('NSCV',cv,'diem_hoan_thanh',()),('NSCV',cv,'xuat_diem',())]
     for cell,m,f,a in cases:
         with _world(scope=[cell]),patch.object(frappe.db,'get_value',side_effect=AssertionError('Đọc trước cửa')),patch.object(frappe,'get_all',side_effect=AssertionError('Đọc trước cửa')):
             assert bi_chan(getattr(m,f),*a)[1]=='Bạn chưa được vào mục này.'
@@ -210,12 +210,12 @@ def bao_cao_bien_dong():
     def report(thang,diem,**kw):
         assert kw=={'chi_hs':['HS-A'],'chi_nv':['NV-A'],'chi_lich':['CA-A'],'chi_yc':['YC-A']}
         return {'thang':'2026-12','bo_phan':[{'ma':'BP-A','ten':'Bếp thử','quan_so':1,'ly_do':'RIENG-TU'}],'thu_viec':[{'ho_ten':'Nhân viên thử','ten_bo_phan':'Bếp thử','het':'2026-12-31','email':'kin@example.invalid'}]}
-    for cell,f in [('NSBAO',bc.bao_cao_tong_quan),('NSBAO',bc.xuat_bao_cao),('NSBD',bd.ds),('NSBD',bd.nguoi_chon_nsbd),('NSBD',bd.cu_cua_nsbd)]:
+    for cell,f in [('NSBAO',bc.bao_cao_tong_quan),('NSBD',bd.ds),('NSBD',bd.nguoi_chon_nsbd),('NSBD',bd.cu_cua_nsbd)]:
         with _world(scope=[cell]):assert bi_chan(f)[1]=='Bạn chưa được vào mục này.'
     with _world(['NSBAO','NSBD'],scope=['NSBAO','NSBD']),data_ns(rows),patch.object(bd,'_pham_vi',return_value=None),patch.object(bc,'lam_bao_cao',side_effect=report):
         d=bc.bao_cao_tong_quan();assert d['bo_phan'][0]['quan_so']==1;rieng_tu(d)
         d=bd.ds();assert [r['ma'] for r in d['dong']]==['BD-A'];rieng_tu(d)
-        for f in (bc.xuat_bao_cao,bd.nguoi_chon_nsbd,bd.cu_cua_nsbd,bd.tao):bi_chan(f)
+        for f in (bd.nguoi_chon_nsbd,bd.cu_cua_nsbd,bd.tao):bi_chan(f)
     for mod,fn in [(bc,'bao_cao_tong_quan'),(bd,'ds')]:
         for scope in ([],CU_12):
             with _world(scope=scope),patch.object(bd,'_pham_vi',return_value=None):
@@ -228,18 +228,25 @@ def cua_doc():
 
 @ca('B2b4: gọi thẳng mọi cửa trong kiểm kê, thu trước truy vấn nghiệp vụ')
 def cac_cua():
+    from vagabond import cong_viec as cv, kpi
+    def identity(dt, *a, **kw):
+        if dt == cv.DT: return Dong(name='CV-A',tep='/private/files/thu.jpg')
+        if dt == kpi.DT: return 'khac@example.invalid'
+        raise AssertionError('Đọc trước cửa: '+dt)
     for cell,entries in cua_doc().items():
         for mod,fn,args in entries:
-            with _world(scope=[cell]),patch('vagabond.ncc._cong_ty_doc',side_effect=AssertionError('Đọc công ty trước cửa')),patch('vagabond.quyen_bo_phan._gd',return_value=False),patch.object(frappe,'get_all',side_effect=AssertionError('Đọc trước cửa')),patch.object(frappe,'get_doc',side_effect=AssertionError('Đọc trước cửa')),patch.object(frappe.db,'get_value',side_effect=AssertionError('Đọc trước cửa')):
-                assert bi_chan(getattr(importlib.import_module('vagabond.'+mod),fn),**args)[1]=='Bạn chưa được vào mục này.',(cell,mod,fn)
+            with _world(scope=list(cua_doc())),patch.object(cv,'_loc_pham_vi',side_effect=AssertionError('Đọc phạm vi việc trước cửa')),patch.object(cv,'_pham_vi_xem',return_value=((True,set(),set()),None)),patch.object(cv,'_hs',return_value=None),patch('vagabond.ncc._cong_ty_doc',side_effect=AssertionError('Đọc công ty trước cửa')),patch('vagabond.quyen_bo_phan._gd',return_value=False),patch.object(frappe,'get_all',side_effect=AssertionError('Đọc trước cửa')),patch.object(frappe,'get_doc',side_effect=AssertionError('Đọc trước cửa')),patch.object(frappe.db,'get_value',side_effect=identity):
+                call_args=dict(args)
+                if mod=='cong_viec' and fn in ('chi_tiet','xem_tep'):call_args={'ma':'CV-A'}
+                assert bi_chan(getattr(importlib.import_module('vagabond.'+mod),fn),**call_args)[1]=='Bạn chưa được vào mục này.',(cell,mod,fn)
 
 
-@ca('B2b4: kiểm kê màn thật, có cửa cố định và ca cho đủ 16 ô')
+@ca('B2b4: kiểm kê màn thật, có cửa cố định và ca cho đủ 14 ô')
 def kiem_ke():
     import os,subprocess
     d=json.loads(Path(__file__).with_name('cua_doc_b2b4.json').read_text())
     from vagabond.quyen_vao_thuan import O_THU_DUOC
-    assert set(d['o_cong_bo'])==set('TD KPI KPICD KPITOI NSNV NSMOI NSCD HSNS NSDY NSXL NSCV NSBC NSCDC NSQ NSBAO NSBD'.split())
+    assert set(d['o_cong_bo'])==set('TD KPI KPICD NSNV NSMOI NSCD NSDY NSXL NSCV NSBC NSCDC NSQ NSBAO NSBD'.split())
     assert set(d['o_cong_bo'])<=O_THU_DUOC and set(d['cua'])==set(d['o_cong_bo'])
     en=dict(os.environ,VGB_QUET_ROOTS=json.dumps(list(d['man'])),VGB_QUET_STOP=json.dumps(d['ranh_man']))
     actual=json.loads(subprocess.check_output(['node',str(Path(__file__).with_name('quet_cua_b2a.cjs'))],env=en,text=True))
@@ -272,7 +279,7 @@ def dau_mot_lan():
                         for _ in range(2):
                             try:fn(**args)
                             except (frappe.ValidationError,PermissionError):pass
-                        assert len(calls)==1,(mod,name,calls)
+                        assert len(calls)==(0 if mod=='cong_viec' and name in ('danh_sach','chi_tiet','xem_tep') else 1),(mod,name,calls)
 
 
 @ca('B2b4: nền nhân viên và lời mời có dữ liệu, giữ nguyên kết quả và truy vấn')
@@ -293,7 +300,7 @@ def loi_nen():
     from vagabond import kpi as kp, ho_so_nhan_su as hs, bao_cao_ns as bc, cham_cong as cc, yeu_cau_ns as yc
     # Lõi vẫn nhận đúng tham số và chỉ được gọi một lần; dữ liệu chứa tiền của mình được giữ nguyên.
     cases=[(kp,'cua_toi','cua_toi','_doc_chi_tiet',{'co':1,'name':'K-A','hoa_hong':123},('2026-12',)),
-           (hs,'cua_toi','cua_toi_hsns','_cho_man',{'ma':'HS-A','ho_ten':'Người thử','email':'kin@example.invalid'},()),
+           (hs,'cua_toi','cua_toi','_cho_man',{'ma':'HS-A','ho_ten':'Người thử','email':'kin@example.invalid'},()),
            (bc,'bao_cao_tong_quan','bao_cao_tong_quan','lam_bao_cao',{'bo_phan':[{'ma':'BP-A','quan_so':2}]},('2026-12',)),
            (cc,'bang_cong','bang_cong','lam_bang_cong',{'dong':[{'ma':'CA-A','gio':8}]},()),
            (yc,'ds_duyet','ds_duyet','lam_ds_duyet',{'dong':[{'ma':'YC-A','tt':'Chờ duyệt'}]},())]
@@ -341,3 +348,107 @@ def pham_vi_nen():
                     obj=nen_cu(m) if cu else m
                     d=getattr(obj,fn)(*args);assert d['dong'];out.append((d,calls))
             assert out[0]==out[1],fn
+
+
+@ca('B2b4 rà 1: thu KPI vẫn chọn người bán bill, giữ vai và dữ liệu cũ')
+def ra_1_nguoi_ban():
+    from vagabond import kpi as m
+    rows={'User':[Dong(name='ban@example.invalid',full_name='Người bán thử',enabled=1,user_type='System User')]}
+    with _world(scope=['KPI'],roles=['Accounts Manager']),data_ns(rows):
+        assert m.nguoi_dung()=={'ds':[{'ma':'ban@example.invalid','ten':'Người bán thử'}]}
+    with _world(['KPI'],scope=['KPI']),data_ns(rows):
+        assert bi_chan(m.nguoi_dung)==bi_chan(nen_cu(m).nguoi_dung)
+
+
+@ca('B2b4 rà 2: nhân viên và quản lý mất NSCV vẫn mở việc của chính mình')
+def ra_2_viec_toi():
+    from vagabond import cong_viec as cv, cham_cong as cc
+    hs=Dong(nhan_vien='NV-A')
+    v=Dong(name='CV-A',nv_xong='NV-A',ngay='2026-08-15',diem='D-A',ten_viec='Việc thử',trang_thai=cv.XONG,tep='/private/files/thu.jpg')
+    with _world(scope=['NSCV']),patch.object(cv,'_pham_vi_xem',return_value=(None,hs)),patch.object(cv,'_viec_cua_toi',return_value=[v]),patch.object(cv,'_thanh_vien',return_value=({},None)),patch.object(cv,'_cho_man_ql',return_value={'ma':'CV-A','diem':'D-A','k':'xong'}),patch.object(cc,'_cd',return_value=cc.lay_cai_dat({})),patch.object(cv,'tinh_viec',return_value={'k':'xong','vi_pham':0,'tien':0}),patch.object(frappe.db,'get_value',return_value=v),patch.object(cv,'_hs',return_value=hs),patch.object(frappe,'get_doc',return_value=types.SimpleNamespace(get_content=lambda:b'anh-thu')):
+        assert cv.danh_sach()['dong'][0]['ma']=='CV-A'
+        assert cv.chi_tiet('CV-A')['ma']=='CV-A'
+        assert cv.xem_tep('CV-A')['tep'].startswith('data:image/jpeg;')
+        with patch.object(cv,'_pham_vi_xem',return_value=((True,set(),set()),hs)),patch.object(cv,'_loc_pham_vi',return_value=[v]):
+            assert cv.chi_tiet('CV-A')['ma']=='CV-A'
+        # Việc khác bị chặn trước khi đọc thành viên hay tệp.
+        with patch.object(cv,'_la_viec_cua_toi',return_value=False):
+            assert bi_chan(cv.chi_tiet,'CV-A')[1]=='Bạn chưa được vào mục này.'
+            assert bi_chan(cv.xem_tep,'CV-A')[1]=='Bạn chưa được vào mục này.'
+
+
+@ca('B2b4 rà 3: cấu hình con đi qua cha hợp lệ hoặc ngoài đợt, tất cả mất mới chặn')
+def ra_3_man_con():
+    from vagabond import cham_cong as cc, kpi, bo_phan_ns as bp, quyen_bo_phan as qb
+    entries=[('NSCDC',['NSCD'],cc,'cai_dat_xem','_doc_cai_dat_xem'),('NSCDC',['NSCD'],cc,'ds_nguoi_nscdc','ds_nguoi'),('NSCDC',['NSCD'],bp,'ds_nscdc','ds'),('NSCDC',['NSCD'],qb,'xem_nscdc','_doc_xem'),('NSQ',['NSCD'],cc,'cai_dat_xem_nsq','_doc_cai_dat_xem'),('NSQ',['NSCD'],cc,'ds_nguoi_nsq','ds_nguoi'),('KPICD',['KPI','NSCD'],kpi,'cai_dat','_doc_cai_dat')]
+    for cell,parents,m,fn,leaf in entries:
+        for allowed,scope in [([p],[cell]+parents) for p in parents]+[([],[cell]),([] ,CU_12)]:
+            with _world(allowed,scope=scope,roles=['Accounts Manager']),patch.object(cc,'la_cai_dat_ns',return_value=True),patch.object(m,leaf,return_value={'dong':[{'ten':'Dữ liệu thử'}]}):
+                assert getattr(m,fn)()=={'dong':[{'ten':'Dữ liệu thử'}]},(cell,fn,allowed)
+        with _world(scope=[cell]+parents):
+            assert bi_chan(getattr(m,fn))[1]=='Bạn chưa được vào mục này.'
+
+
+@ca('B2b4 rà 4: HSNS không thu, hồ sơ bắt buộc của người chưa xếp bộ phận luôn còn')
+def ra_4_ho_so():
+    from vagabond import quyen_vao as q, ho_so_nhan_su as hs
+    from vagabond.quyen_vao_thuan import O_THU_DUOC
+    with _world(scope=O_THU_DUOC):
+        boot={'o_trang_chu':{'ma':['HSNS']}}
+        q.ghep_boot(boot)
+        assert 'HSNS' in boot['o_trang_chu']['ma']
+        with patch.object(frappe.db,'get_value',return_value='HS-A'),patch.object(frappe,'get_doc',return_value=Dong(name='HS-A')),patch.object(hs,'_cho_man',return_value={'ma':'HS-A'}):
+            assert hs.cua_toi()=={'ma':'HS-A'}
+
+
+@ca('B2b4 rà 5: KPI cá nhân luôn đọc được, thêm KPI không đọc phiếu người khác')
+def ra_5_kpi_toi():
+    from vagabond import kpi as m, quyen_vao as q
+    from vagabond.quyen_vao_thuan import O_THU_DUOC
+    with _world(scope=['KPI','KPITOI']),patch.object(frappe.db,'get_value',return_value='K-A'),patch.object(m,'_doc_chi_tiet',return_value={'name':'K-A'}):
+        assert m.cua_toi('2026-12')['name']=='K-A'
+    with _world(scope=O_THU_DUOC):
+        boot={'o_trang_chu':{'ma':['KPITOI']}};q.ghep_boot(boot)
+        assert 'KPITOI' in boot['o_trang_chu']['ma']
+    doc=Dong(name='K-A',nguoi='thu@example.invalid',ky='2026-12',trang_thai=m.TT_DA_CHI)
+    doc.as_dict=lambda:dict(name='K-A',nguoi=doc.nguoi,ky=doc.ky,trang_thai=doc.trang_thai)
+    with _world(scope=['KPI']),patch.object(frappe,'get_doc',return_value=doc),patch.object(frappe.db,'get_value',side_effect=lambda dt,key,f,**kw:doc.nguoi if f=='nguoi' else None),patch.object(m,'duoc_bam',return_value=(False,'Chỉ xem')),patch.object(m.tep_dinh_kem,'hien',return_value=[]):
+        assert m.chi_tiet('K-A')['la_cua_toi']==1
+    doc.nguoi='khac@example.invalid'
+    with _world(['KPI'],scope=['KPI']),patch.object(frappe.db,'get_value',return_value=doc.nguoi),patch.object(frappe,'get_doc',return_value=doc):
+        assert bi_chan(m.chi_tiet,'K-A')==bi_chan(m._kiem_quyen)
+
+
+@ca('B2b4 rà 7: dang_ap dùng cùng nguồn, o_vao giữ lối ngoài đợt và None')
+def hieu_luc_chung():
+    from vagabond import quyen_vao as q
+    for policy,expected in [(None,False),({'luoc_do':1,'pham_vi':['NSCD']},False),({'luoc_do':1,'pham_vi':['NSNV']},True)]:
+        with patch.object(q,'doc_chinh_sach_hieu_luc',return_value=policy) as doc:
+            assert q.dang_ap('NSNV') is expected
+            doc.assert_called_once_with('NSNV')
+    for values,expected in [([False,None],'NSCD'),([False,False],'NSCDC'),([True],'NSCDC')]:
+        with patch.object(q,'duoc_vao',side_effect=values):assert q.o_vao('NSCDC','NSCD')==expected
+
+
+@ca('B2b4 rà 8: nhận việc chỉ đọc bộ phận, không đọc hồ sơ ứng viên')
+def onboard_bo_phan():
+    from vagabond import tuyen_dung as td
+    rows={'Department':[Dong(name='BP-A',disabled=0,is_group=0)]}
+    with _world(scope=['TD'],roles=['VGB - Tuyển dụng']),data_ns(rows) as calls,patch.object(td,'_ten_bo_phan',side_effect=lambda x:x),patch.object(td,'_doc_tong_quan',side_effect=AssertionError('Đọc hồ sơ ứng viên')):
+        assert td.bo_phan_onboard()==[{'k':'BP-A','ten':'BP-A'}]
+        assert [c[1] for c in calls]==['Department']
+
+
+@ca('B2b4 NSCV: lỗi cũ và chi tiết có dữ liệu giữ nguyên ngoài đợt')
+def viec_toi_nen():
+    from vagabond import cong_viec as cv, cham_cong as cc
+    v=Dong(name='CV-A',nv_xong='NV-A',ngay='2026-08-15',diem='D-A',ten_viec='Việc thử',trang_thai=cv.XONG,tep='/private/files/thu.jpg')
+    for scope in ([],CU_12):
+        for exists in (True,False):
+            out=[]
+            for old in (True,False):
+                with _world(scope=scope),patch.object(cv,'_pham_vi_xem',return_value=(None,Dong(nhan_vien='NV-A'))),patch.object(cv,'_thanh_vien',return_value=({},None)),patch.object(cv,'_cho_man_ql',return_value={'ma':'CV-A','diem':'D-A','k':'xong'}),patch.object(cc,'_cd',return_value=cc.lay_cai_dat({})),patch.object(cv,'tinh_viec',return_value={'k':'xong','vi_pham':0,'tien':0}),patch.object(frappe.db,'get_value',return_value=v if exists else None) as read:
+                    obj=nen_cu(cv) if old else cv
+                    got=obj.chi_tiet('CV-A') if exists else bi_chan(obj.chi_tiet,'CV-A')
+                    out.append((got,read.call_args_list))
+            assert out[0]==out[1]

@@ -447,10 +447,9 @@ def _dong(r, vai, nguoi, hn):
 def ds(tu=None, den=None):
 	"""Màn Biến động nhân sự: phiếu trong phạm vi người xem (màn lọc chip trạng thái, loại, khoảng
 	ngày). Đọc đủ, không giới hạn số dòng; khoảng ngày theo ngày hiệu lực (trống là mọi lúc)."""
-	from vagabond.quyen_vao import kiem_doc_o, doc_chinh_sach_hieu_luc
+	from vagabond.quyen_vao import kiem_doc_o, dang_ap
 	kiem_doc_o("NSBD", lambda: None)
-	cs = doc_chinh_sach_hieu_luc("NSBD")
-	if cs is not None and "NSBD" in cs.get("pham_vi", ()) and _pham_vi() is None:
+	if dang_ap("NSBD") and _pham_vi() is None:
 		return _ds_chi_doc(tu, den)
 	return _doc_ds(tu, den)
 
