@@ -120,6 +120,11 @@ def e(v):
 	return html.escape(str(v if v is not None else ""), quote=True)
 
 
+def bo_so(chu):
+	"""Bỏ số tự ghi đầu dòng nhỏ của mục ("00 / Giao bánh"), cùng luật boSo của kho/chu.js. THUẦN."""
+	return re.sub(r"^\s*\d{1,2}\s*/\s*", "", str(chu or ""))
+
+
 def tien_vn(n):
 	"""1250000 thành "1.250.000 đ" (thuan.js tienVN)."""
 	try:
@@ -422,7 +427,7 @@ def _than_mua(d, nd, t, bay, the_ten="h1"):
 	"""Phần màn In season (mau.js <main id="season">): tên mùa, hạn đặt, lịch nhận, các thẻ bánh.
 	the_ten: thẻ của tên mùa; trang chi tiết một bánh dùng "div" vì H1 của trang đó là tên bánh."""
 	ra = ['<main id="season"><div class="noi-dung-theo-tab" data-vgb-vi-tri="season">%s</div><section class="wrap"><div class="mua-hd">' % _khoi_vi_tri(nd, "season", bay),
-		'<div class="meta"><span class="num" id="muaSo"><span>%s</span></span></div>' % e(t("dat_banh_323acda9d", "00 / Đặt bánh của mùa")),
+		'<div class="meta"><span class="num" id="muaSo"><span>%s</span></span></div>' % e(bo_so(t("dat_banh_323acda9d", "00 / Đặt bánh của mùa"))),
 		'<%s class="h1" id="muaTen">%s</%s>' % (the_ten, e(d.get("ten_mua") or t("dat_banh_d7e8f3298", "Hàng theo mùa")), the_ten),
 		'<div class="mua-han" id="muaHan">%s</div>' % e(han_mua(d, bay, t))]
 	luat = luat_tab_mua(d, t)
@@ -799,10 +804,10 @@ def html_hom_nay(ton, nd=None, bay=None, gio_ton="", the_ten="h1", them=""):
 	the = [the_banh(c, True, dm, nd, t) for c in cakes]
 	ra = [khung_dau(nd, t, bay, "/"),
 		'<main id="today"><div class="noi-dung-theo-tab" data-vgb-vi-tri="today">%s</div><section class="wrap hero">' % _khoi_vi_tri(nd, "today", bay),
-		'<div class="meta"><span class="num"><span>%s</span></span><span id="dateline"></span></div>' % e(t("dat_banh_9360a53fc", "01 / Có sẵn")),
+		'<div class="meta"><span class="num"><span>%s</span></span><span id="dateline"></span></div>' % e(bo_so(t("dat_banh_9360a53fc", "01 / Có sẵn"))),
 		'<%s class="h1">%s<em id="bigDate"></em></%s>' % (the_ten, _tieu_de_muc(nd, "today", ["Bánh", "hôm nay"]), the_ten),
 		'<p class="dong-tt" id="dongTrangThai">%s<span class="live"><i class="dot"></i><span id="synced">%s %s</span></span></p></section><div class="wrap">' % (
-			"".join(p + " · " for p in phan), e(t("dat_banh_9c4a42cb2", "cập nhật")), e(gio_ton)),
+			"".join('<span class="dtt-phan">%s ·</span> ' % p for p in phan), e(t("dat_banh_9c4a42cb2", "cập nhật")), e(gio_ton)),
 		'<div class="note" id="prepNote">%s</div>' % ghi_chu,
 		'<div class="grid" id="grid-today"%s>%s</div>' % ("" if the else ' style="display:none"', _the_banh_html(the, t)),
 		'<div class="empty" id="empty-today" style="display:%s"><div class="big">%s</div><p>%s</p><a class="btn" href="/dat-truoc">%s</a></div></div></main>' % (
@@ -836,10 +841,10 @@ def html_dat_truoc(ton, nd=None, bay=None, gio_ton="", the_ten="h1", them=""):
 	khung = []
 	for i, k in enumerate(KHUNG):
 		tat = not _khung_ok(chon, k, bay.hour)
-		khung.append('<button class="slot%s%s" type="button"%s>%s</button>' % (" on" if i == lich["khung"] and not tat else "", " off" if tat else "",
+		khung.append('<button class="slot%s" type="button"%s>%s</button>' % (" off" if tat else "",
 			' disabled aria-disabled="true"' if tat else "", e(k["t"])))
 	d = bay.date() + datetime.timedelta(days=chon)
-	ghi = "%s <b>%s %s</b>, khung <b>%s</b>." % (e(t("dat_banh_c3baf86a6", "Nhận bánh")), THU[d.weekday()], dmy(d), e(t("chon_lai_gio", "Vui lòng chọn khung giờ còn nhận")))
+	ghi = "%s <b>%s %s</b>. <b>%s</b>." % (e(t("dat_banh_c3baf86a6", "Nhận bánh")), THU[d.weekday()], dmy(d), e(t("chon_lai_gio", "Vui lòng chọn khung giờ còn nhận")))
 	if chon == 0:
 		ghi += " %s <b>%s</b>." % (e(t("dat_banh_342df54b8", "Đơn trong ngày cần trước")), e(t("dat_banh_ebdea35ca", "{gia_tri_a} tiếng", {"gia_tri_a": GIO_CHUAN_BI})))
 	elif chon == 1:
@@ -854,7 +859,7 @@ def html_dat_truoc(ton, nd=None, bay=None, gio_ton="", the_ten="h1", them=""):
 		t("dat_banh_685100bce", "Danh mục đặt trước đang được bếp cập nhật, quý khách quay lại sau chút xíu"))
 	ra = [khung_dau(nd, t, bay, "/dat-truoc"),
 		'<main id="order"><div class="noi-dung-theo-tab" data-vgb-vi-tri="order">%s</div><section class="wrap hero">' % _khoi_vi_tri(nd, "order", bay),
-		'<div class="meta"><span class="num"><span>%s</span></span><span><span>%s</span></span></div>' % (e(t("dat_banh_d0d81dd57", "02 / Đặt trước")), e(t("dat_banh_0dc2a0248", "Bếp làm theo đơn"))),
+		'<div class="meta"><span class="num"><span>%s</span></span><span><span>%s</span></span></div>' % (e(bo_so(t("dat_banh_d0d81dd57", "02 / Đặt trước"))), e(t("dat_banh_0dc2a0248", "Bếp làm theo đơn"))),
 		'<%s class="h1">%s</%s></section><div class="wrap">' % (the_ten, _tieu_de_muc(nd, "order", ["Đặt", "bánh trước"]), the_ten),
 		muc("dat_banh_6dcd4ce23", "A", "dat_banh_41d54a1aa", "Ngày nhận bánh"), '<div class="rail" id="rail">%s</div>' % "".join(ngay),
 		'<div class="note hom-nay-goi"><a href="/">%s →</a></div>' % e(t("can_banh_hom_nay", "Cần bánh hôm nay? Xem mục Bánh ổ hôm nay")),
@@ -1080,7 +1085,7 @@ def _bang_banh(c, dm, nd, t, bay):
 	if c.get("bao_quan"):
 		ra.append('<div class="them-tt" id="s-bao-quan"><h2 class="h-sec">%s</h2><p>%s</p></div>' % (e(t("ct675_bao_quan", "Bảo quản và sử dụng")), e(c["bao_quan"])))
 	ra.append('</details>')
-	ra.append('<div class="sec"><span class="n">01</span><h2><span>%s</span></h2><i class="rule"></i><button type="button" class="huong-size" id="s-huongsize" aria-haspopup="dialog" aria-controls="huongSize"><i aria-hidden="true">?</i><span>%s</span></button></div>' % (
+	ra.append('<div class="sec"><span class="n">01</span><h2><span>%s</span></h2><i class="rule"></i><button type="button" class="huong-size" id="s-huongsize" aria-haspopup="dialog" aria-controls="huongSize"><svg class="dau-hoi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.3 9.4a2.8 2.8 0 1 1 4.2 2.4c-1 .6-1.5 1.2-1.5 2.3"/><path d="M12 17.2v.1"/></svg><span>%s</span></button></div>' % (
 		e(t("dat_banh_0e619c4c4", "Giá bánh")), e(t("huong_size_nut", "Chọn cỡ bánh"))))
 	ra.append('<div class="sizes" id="s-sizes">%s</div>' % "".join('<button class="size%s" type="button" data-ma="%s"><b>%s</b><span>%s</span>%s%s</button>' % (
 		" on" if d["on"] else "", e(d["ma"]), e(tien_vn(d["gia"] or 0)), e(d["nhan"]), '<span class="size-kt">%s</span>' % e(d["kt"]) if d["kt"] else "",

@@ -31,9 +31,9 @@ html body :is(.sua-gio,.cart .rm,.numpick .x){
 }
 html body .cart-add{display:inline-flex;align-items:center;gap:8px;min-height:44px}
 html body .sua-gio{color:var(--cyan);text-decoration:none}
-html body :is(.btn,.cta .btn:not(.btn-md):not(.btn-lg):not(.btn-xs)){
-  border-radius:4px;min-height:52px;letter-spacing:.03em;
-}
+/* v1171 (anh Việt 28/12/2026: "cái ô đã hiểu sao lại có cái viền"): luật cũ ép góc 4 px bằng :is(), mà :is()
+   mang độ ưu tiên của vế mạnh nhất, nên thắng cả viên bo tròn của nut-ve-tinh.css và nút nào ngoài thanh .cta
+   cũng thành viên xanh nằm trong một khung vuông. Hình nút chỉ khai ở nut-ve-tinh.css. */
 html body .cta .btn:not(.btn-md):not(.btn-lg):not(.btn-xs){padding:14px 12px;font-size:var(--nut-chu,16px)}
 html body .sheet .s-head{margin-top:20px;padding-top:0}
 html body .sheet .s-head h2{font-family:'Vagabond Sans',var(--sans);font-size:clamp(34px,4vw,54px);line-height:1.15;margin:0}
@@ -42,7 +42,7 @@ html body .sheet .sec{margin-top:24px;padding:0 0 6px}
 html body .sheet .sec h3,html body .sheet .sec h2{font-family:var(--sans);font-size:13px;letter-spacing:.08em;line-height:1.6}
 html body .sheet .fine{font-size:13px;line-height:1.7;margin-top:12px}
 html body .sheet .sizes{margin-top:12px;gap:8px}
-html body .sheet .size{flex:1;min-width:132px;border-radius:4px;padding:12px}
+html body .sheet .size{flex:1;min-width:132px;padding:12px 14px}
 html body .sheet .size b{font-family:var(--sans);font-size:16px}
 html body .sheet .size span{font-size:13px;line-height:1.6;color:var(--fog)}
 html body .chon-so-luong{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0;font-size:14px}
@@ -69,13 +69,13 @@ html body footer{padding:28px 0 32px}
 html body footer .f-note{margin:0 0 16px;font-size:13px;line-height:1.8}
 html body footer .f-phap-nhan{margin-top:16px;line-height:1.9}
 @media(min-width:960px){
-  html body .sheet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;padding:32px max(32px,calc((100vw - 1200px)/2))!important;align-items:start}
+  html body .sheet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;padding:32px max(32px,calc((100vw - 1200px)/2)) 0!important;align-items:start}
   html body .sheet>.wrap{width:100%;max-width:none;padding:0;margin:0;min-width:0}
   html body .sheet>.wrap:first-child{position:sticky;top:0}
   html body .sheet .hero-img{width:100%;aspect-ratio:4/5;max-height:calc(100vh - 64px)}
   html body .sheet .hero-img::after{display:none}
   html body .sheet .s-head{margin-top:0}
-  html body .sheet .thumbs{margin:0 0 16px}
+  html body .sheet .thumbs{margin:0 0 16px;padding:14px 0}
 }
 @media(max-width:959px){
   html body .sheet{padding-bottom:0!important}

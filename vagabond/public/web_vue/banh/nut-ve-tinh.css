@@ -8,7 +8,7 @@
 html body{--vt-ink:var(--ink-on-cyan,#1A1A1A);--vt-xanh:var(--cyan,#4FDBF2)}
 
 /* ---------- 1. Nút chính: vành ngoài, viên xanh bên trong, mặt trăng ↗ ---------- */
-html body :is(button.btn:not(.btn-xs),.bar .go,a.web-nut,.ctr-nut-chinh,.empty .btn,a.td-ung){
+html body :is(button.btn:not(.btn-xs),.bar .go,a.web-nut,.ctr-nut-chinh,.empty .btn,a.td-ung,button.tkr-nut){
   --nm:var(--vt-xanh);
   position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;
   min-height:52px;padding:0 60px 0 24px;margin:0;border:1px solid var(--nm);border-radius:999px;
@@ -16,21 +16,21 @@ html body :is(button.btn:not(.btn-xs),.bar .go,a.web-nut,.ctr-nut-chinh,.empty .
   font:600 var(--nut-chu,16px)/1.2 var(--sans,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif);
   font-style:normal;letter-spacing:var(--nut-gian,.06em);text-transform:uppercase;white-space:nowrap;text-align:center;
 }
-html body :is(button.btn:not(.btn-xs),.bar .go,a.web-nut,.ctr-nut-chinh,.empty .btn,a.td-ung)::before{
+html body :is(button.btn:not(.btn-xs),.bar .go,a.web-nut,.ctr-nut-chinh,.empty .btn,a.td-ung,button.tkr-nut)::before{
   content:"";position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;right:52px;border-radius:999px;background:var(--nm);
 }
-html body :is(button.btn:not(.btn-xs),.bar .go:not(:has(.vt-so)),a.web-nut,.ctr-nut-chinh,.empty .btn,a.td-ung)::after{
+html body :is(button.btn:not(.btn-xs),.bar .go:not(:has(.vt-so)),a.web-nut,.ctr-nut-chinh,.empty .btn,a.td-ung,button.tkr-nut)::after{
   content:"";position:absolute;top:4px;bottom:4px;right:4px;width:42px;border-radius:50%;
   background:var(--nm) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 17L17 7M9 7h8v8' fill='none' stroke='%231A1A1A' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat;
 }
-html body :is(button.btn:not(.btn-xs),.bar .go,a.web-nut,.ctr-nut-chinh,.empty .btn,a.td-ung):hover{filter:brightness(1.06)}
-html body :is(button.btn:not(.btn-xs),.bar .go,a.web-nut,.ctr-nut-chinh,.empty .btn,a.td-ung):disabled{opacity:.5}
+html body :is(button.btn:not(.btn-xs),.bar .go,a.web-nut,.ctr-nut-chinh,.empty .btn,a.td-ung,button.tkr-nut):hover{filter:brightness(1.06)}
+html body :is(button.btn:not(.btn-xs),.bar .go,a.web-nut,.ctr-nut-chinh,.empty .btn,a.td-ung,button.tkr-nut):disabled{opacity:.5}
 /* Hàng mùa vụ giữ màu cam của mục (anh Việt: cam giữ nguyên). */
 html body .sheet.mua button.btn{--nm:var(--amber,#DB7E2A)}
 /* Nút trong thanh .cta (Gửi đặt bánh, Thêm vào giỏ) giãn hết hàng. */
 html body .cta button.btn:not(.btn-xs){flex:1;min-width:0;padding:0 60px 0 22px;font-size:var(--nut-chu,16px)}
 /* Chữ dài (tiếng Anh, giá kèm) không được đè lên mặt trăng: cắt bằng dấu ba chấm thay vì tràn. */
-html body :is(button.btn:not(.btn-xs),.bar .go,a.web-nut,.ctr-nut-chinh,.empty .btn,a.td-ung)>span:not(.vt-so){overflow:hidden;text-overflow:ellipsis}
+html body :is(button.btn:not(.btn-xs),.bar .go,a.web-nut,.ctr-nut-chinh,.empty .btn,a.td-ung,button.tkr-nut)>span:not(.vt-so){overflow:hidden;text-overflow:ellipsis;line-height:1.6}
 
 /* Thanh giỏ dưới đáy: mặt trăng hiện SỐ BÁNH trong giỏ thay mũi tên. */
 /* v693: nút Xem giỏ không co lại khi chữ bên trái dài, chữ "Xem giỏ" luôn hiện đủ (ảnh anh Việt 24/11/2026 chỉ còn "XEM"). */
@@ -41,16 +41,16 @@ html body .bar .go .vt-so{
 }
 
 /* ---------- 2. Nút phụ: viên viền xanh mờ, nền xanh 6%, chữ xanh in hoa ---------- */
-html body :is(.cart-add,.sua-gio,.huong-size,.td-them,.ctr-nut-vien,.vsk-rong a,nav.dich-vu a){
+html body :is(.cart-add,.sua-gio,.huong-size,.td-them,.ctr-nut-vien,.tkr-nut2,.vsk-rong a,nav.dich-vu a){
   border:1px solid rgba(79,219,242,.5);border-radius:999px;background:rgba(79,219,242,.06);color:var(--vt-xanh);
   font:500 13px/1.3 var(--sans,sans-serif);font-style:normal;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;
 }
-html body :is(.cart-add,.sua-gio,.huong-size,.td-them,.ctr-nut-vien,.vsk-rong a){
+html body :is(.cart-add,.sua-gio,.huong-size,.td-them,.ctr-nut-vien,.tkr-nut2,.vsk-rong a){
   position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;
 }
 /* v663 (CI ra nút): cao thật 44 (AGENTS.md điều 13). Phần trong suốt nhô ra bằng ::after
    không được máy đo vùng bấm tính, lại làm chữ bị coi là tràn, nên không dùng. */
-html body :is(.cart-add,.sua-gio,.huong-size,.td-them,.ctr-nut-vien,.vsk-rong a):hover{background:rgba(79,219,242,.12)}
+html body :is(.cart-add,.sua-gio,.huong-size,.td-them,.ctr-nut-vien,.tkr-nut2,.vsk-rong a):hover{background:rgba(79,219,242,.12)}
 /* Thanh dịch vụ đầu trang: Đặt bàn, Khách sỉ, Thành viên vừa một hàng ở 390 px. */
 html body nav.dich-vu{gap:6px}
 /* v693: nhãn 13 px (trước 10,5 px in hoa) viết thường, giãn nhẹ để ba nút vẫn vừa một hàng ở 390 px. */
@@ -107,7 +107,7 @@ html body .c-them:hover,html body .c-them:focus-visible{color:var(--vt-ink);filt
 html body .qty button:first-child{border:1px solid rgba(255,255,255,.2);border-radius:50%;background:#0B0B0B;color:var(--paper,#fff);box-shadow:none}
 html body .qty button:first-child:disabled{opacity:.45}
 /* Đóng, quay lại: tròn, viền xanh, nền đen 60%, biểu tượng xanh. */
-html body :is(.close,.chia-se,.hs-x,.kenh-dong,.bk,a.td-lui){
+html body :is(.close,.chia-se,.hs-x,.kenh-dong,.vsk-dong,.tkr-lui,.bk,a.td-lui){
   width:44px;height:44px;min-width:44px;min-height:44px;border:1px solid var(--vt-xanh);border-radius:50%;
   background:rgba(0,0,0,.6);color:var(--vt-xanh);display:inline-grid;place-items:center;
 }
@@ -156,6 +156,9 @@ html body aside.kenh-noi.thu .kenh-bang{display:none}
 /* Luật cũ ".cta .btn:not(.btn-md):not(.btn-lg):not(.btn-xs)" (thao-tac.css) có độ ưu tiên
    cao hơn nhóm :is ở trên, nên nút trong thanh .cta phải nhắc lại hình viên tròn. */
 html body .cta button.btn:not(.btn-md):not(.btn-lg):not(.btn-xs){border-radius:999px;min-height:52px;padding:0 60px 0 22px;letter-spacing:var(--nut-gian,.06em);font-size:var(--nut-chu,16px)}
+/* v1171: nút .btn ngoài thanh .cta (hộp Chọn cỡ bánh, giỏ trống) cũng phải nhắc lại, vì nen.css có
+   ".btn:not(.btn-md):not(.btn-lg):not(.btn-xs)" ép góc vuông, đệm 30 và chữ 13. */
+html body :is(button.btn,.empty .btn):not(.btn-md):not(.btn-lg):not(.btn-xs){border-radius:999px;padding:0 60px 0 24px;letter-spacing:var(--nut-gian,.06em);font-size:var(--nut-chu,16px)}
 
 /* ---------- 6. Tab Tại quầy gọn vùng đầu (v667, anh Việt 17/11/2026) ----------
    Chọn cửa hàng bằng thanh gạt, một dòng nhãn, ô tìm có nút kính lúp tròn,
@@ -286,7 +289,7 @@ html body .gb-luot-dau{align-items:center;margin-bottom:8px}
 html body .gb-luot-dau b{font:400 13px/1.3 var(--qualy);letter-spacing:.06em}
 html body .gb-tt{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.2);font:500 13px/1.2 var(--sans);text-align:left}
 html body .gb-tt::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
-html body .gb-tt.cho{color:#F4C26B;border-color:rgba(244,194,107,.45);background:rgba(244,194,107,.07)}
+html body .gb-tt.cho{color:var(--paper);border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.06)}
 html body .gb-tt.ok{color:var(--cyan);border-color:rgba(79,219,242,.45);background:rgba(79,219,242,.07)}
 html body .gb-tt.tat{color:#FF7A6B;border-color:rgba(255,122,107,.45)}
 html body .gb-luot-dong{font-size:14.5px}
@@ -344,7 +347,7 @@ html body .gb-sheet .gb-cta::after{content:"";position:absolute;top:4px;bottom:4
 html body .gb-sheet .gb-cta[disabled]{opacity:.45;color:var(--vt-ink)}
 html body .gb-luot-dau b{white-space:nowrap}
 html body .gb-luot-cau{margin:-2px 0 8px;font-size:13px;line-height:1.5;color:var(--fog)}
-html body .gb-chip.cho{color:#F4C26B;border:1px solid rgba(244,194,107,.45);background:rgba(244,194,107,.07)}
+html body .gb-chip.cho{color:var(--paper);border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.06)}
 html body .gb-chip.tat{color:#FF9A8D;border:1px solid rgba(255,122,107,.45);background:rgba(255,122,107,.06)}
 html body .gb-club .gb-loi{margin:10px 0 0}
 /* Chữ từ 13 điểm (AGENTS.md 2b): nhãn in hoa giãn chữ của các bảng gọi món cũng 13. */

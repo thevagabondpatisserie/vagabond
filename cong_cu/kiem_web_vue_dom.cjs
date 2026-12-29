@@ -1426,6 +1426,11 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
       /* Toạ độ lẻ nửa điểm ảnh làm tròn có thể lệch 1 px giữa hai lần mở; chữ và số phần tử phải trùng hẳn. */
       /* Bảng chi tiết bánh chỉ in phần đầu (ảnh, tên, mô tả, size, giá, lịch nhận); phần chọn mua bên dưới Vue thêm vào làm cột chữ trên máy tính xê dịch tới 3 px. */
       const sau=await v.p.evaluate(DO,MAN[man]);
+      /* v1171: khung giờ mặc định của máy không được sáng như khách đã chọn; bấm rồi mới sáng. */
+      if (man==='/dat-truoc') {
+        assert.equal(await v.p.locator('#slots .slot.on').count(),0,'chưa chọn giờ thì không khung nào sáng');
+        await v.p.locator('#slots .slot:not([disabled])').first().click(); assert.equal(await v.p.locator('#slots .slot.on').count(),1,'bấm một khung thì khung đó sáng');
+      }
       const lech=Object.keys(Object.assign({},truoc,sau)).filter(k=>{const a=String(truoc[k]).split('|'),b=String(sau[k]).split('|');
         return truoc[k]===undefined||sau[k]===undefined||a[4]!==b[4]||[0,1,2,3].some(i=>Math.abs(a[i]-b[i])>(man.startsWith('/in-season/')&&k.indexOf('#sm-name')!==0?4:1));}).map(k=>k+': in sẵn '+truoc[k]+' ¦ Vue '+sau[k]);
       assert.deepEqual(lech.filter(k=>!k.startsWith('ngang')),[],'bố cục và chữ sau khi Vue dựng trùng bản in sẵn: '+man+' ở '+w+' px');
@@ -1971,6 +1976,22 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     await p.evaluate(()=>{window.dispatchEvent(new Event('touchstart'));window.scrollTo(0,0);}); await sleep(1500);
     assert.equal(await p.evaluate(()=>scrollY),0,'khách đã chạm thì không giật trang');
     assert.deepEqual(loi,[]); await c.unrouteAll({behavior:'ignoreErrors'}); await c.close();
+  });
+  await test('F100 v1171 Codex #1172: nhãn dài Marketing tự soạn thì xuống dòng trong khung 390 px, nhãn ngắn vẫn một dòng',async()=>{
+    const p=await context.newPage(); await p.goto(url+'/web_moi/banh'); await p.locator('.dtt-phan').first().waitFor();
+    const x=await p.evaluate(()=>{
+      const dai='Hôm nay đã hết khung giờ nhận bánh. Quý khách vui lòng đặt trước để nhận bánh vào ngày mai.';
+      const o=document.querySelector('.dtt-phan'); o.textContent='Khung nhận kế tiếp ·';
+      const mot=o.getBoundingClientRect().height, dong=parseFloat(getComputedStyle(o).lineHeight);
+      const ra=[]; const do_=(ten,e)=>{e.textContent=dai+' '+dai;const r=e.getBoundingClientRect();ra.push([ten,r.left>=0&&r.right<=innerWidth&&e.scrollWidth<=e.clientWidth+1]);};
+      do_('dòng trạng thái',o);
+      const sz=[...document.querySelectorAll('.c-sizes .sz')].find(e=>e.getClientRects().length); if(sz)do_('cỡ bánh',sz);
+      const m=document.querySelector('.c-sizes')||document.body,t=document.createElement('span');t.className='tag-co-san';m.appendChild(t);do_('nhãn có sẵn',t);
+      return {ra,mot:mot<dong*1.6};});
+    for(const m of ['#/','#/dat-truoc','#/in-season','#/in-store','#/ve-su-kien']){ await p.goto(url+'/web_moi/banh'+m); await p.waitForTimeout(250);
+      assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.meta .num')].map(e=>e.textContent.trim()).filter(c=>/^\d/.test(c))),[],m+' còn số mục riêng, lệch thanh Đang xem'); }
+    assert.equal(x.mot,true,'nhãn ngắn phải nằm trên một dòng');
+    assert.deepEqual(x.ra,[['dòng trạng thái',true],['cỡ bánh',true],['nhãn có sẵn',true]]); await p.close();
   });
   assert.deepEqual(errors,[]);
   console.log(`${passed} ca DOM đạt`);
