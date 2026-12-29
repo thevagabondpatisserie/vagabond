@@ -1570,33 +1570,58 @@ def _doc_dong(doc, tep, tru_ma, sepay, nguon=None, loi_nguon="", nguon_lo="", te
 	}
 
 
-def _dong_gop(ma, ref=""):
-	"""Dòng sao kê tiền ra (đã ghi sổ) mang mã lô, hay mang số tham chiếu lô
-	của MB (bảng kết quả lô), trong nội dung hay tham chiếu. ref: một số, hoặc
-	danh sách số khi lô chuyển nhiều đợt."""
-	refs = [x for x in ([ref] if isinstance(ref, str) else ref or []) if x]
-	if not ma:
-		return []
+def _refs(ref):
+	"""Danh sách số tham chiếu từ một số, danh sách số, hoặc kết quả MB đã lưu. THUẦN."""
+	if isinstance(ref, dict):
+		ref = ref.get("refs") or ref.get("ref")
+	return [str(x) for x in ([ref] if isinstance(ref, str) else ref or []) if x]
+
+
+def cua_lo(h, ma, refs):
+	"""Dòng tiền ra h có phải của lô ma: mang mã lô, hay mang một số tham chiếu đã
+	lưu của lô (dòng có khi chỉ ghi số tham chiếu). THUẦN. Mọi nơi hỏi qua đây."""
+	import re
+
+	chu = [str(h.get("description") or ""), str(h.get("reference_number") or "")]
+	return any(ma in ma_lo_trong(c) for c in chu) or any(
+		re.search(r"(?<!\d)%s(?!\d)" % re.escape(x), c) for x in refs for c in chu)
+
+
+def _sao_ke_gop(refs, tu_ngay=None, ds_bt=None):
+	"""Dòng tiền ra đã ghi sổ có thể của lô chi: có chữ LC hay một số tham chiếu trong
+	refs. Người gọi lọc đúng lô bằng cua_lo. ds_bt: chỉ đọc trong các dòng này."""
 	dk, ts = ["description like %s", "reference_number like %s"], ["%LC%", "%LC%"]
 	for x in refs:
 		dk += ["description like %s", "reference_number like %s"]
 		ts += ["%" + x + "%", "%" + x + "%"]
-	hang = frappe.db.sql(
+	them = ""
+	if tu_ngay:
+		them += " and date >= %s"
+		ts.append(tu_ngay)
+	if ds_bt is not None:
+		if not ds_bt:
+			return []
+		them += " and name in %s"
+		ts.append(tuple(ds_bt))
+	return frappe.db.sql(
 		"""select name, description, reference_number, withdrawal, date, bank_account
 		from `tabBank Transaction`
 		where docstatus = 1 and withdrawal > 0 and ifnull(deposit, 0) = 0
-		and (""" + " or ".join(dk) + ")",
+		and (""" + " or ".join(dk) + ")" + them,
 		tuple(ts), as_dict=True,
 	)
-	import re
 
-	def co_ref(chu):
-		return any(re.search(r"(?<!\d)%s(?!\d)" % re.escape(x), str(chu or "")) for x in refs)
 
+def _dong_gop(ma, ref=""):
+	"""Dòng sao kê tiền ra (đã ghi sổ) mang mã lô, hay mang số tham chiếu lô
+	của MB (bảng kết quả lô), trong nội dung hay tham chiếu. ref: một số, hoặc
+	danh sách số khi lô chuyển nhiều đợt."""
+	refs = _refs(ref)
+	if not ma:
+		return []
 	return [{"name": h.name, "tien": flt(h.withdrawal), "so_lenh": so_lenh_trong(h.get("description")),
-		"refs": sorted(ref_trong(h.get("description"), h.get("reference_number"))), "ngay": str(h.get("date") or ""), "tk": h.get("bank_account") or ""} for h in hang
-		if ma in (ma_lo_trong(h.get("description")) | ma_lo_trong(h.get("reference_number")))
-		or co_ref(h.get("description")) or co_ref(h.get("reference_number"))]
+		"refs": sorted(ref_trong(h.get("description"), h.get("reference_number"))), "ngay": str(h.get("date") or ""), "tk": h.get("bank_account") or ""}
+		for h in _sao_ke_gop(refs) if cua_lo(h, ma, refs)]
 
 
 def _kq_mb(lo):
@@ -3179,38 +3204,30 @@ def nap_tep_mb(tep=None):
 		"loi": [] if "hong" in m else m["nap"]["loi"] + m["nap"]["unc_bo"]} for k, m in kq.items()], "bo": bo, "khong_doc": la}
 
 
-def viec_thieu_unc(ds_lo=None):
+def viec_thieu_unc(ds_lo=None, ds_bt=None):
 	"""Các lô đã xuất tệp, tiền đã ra mà còn thiếu UNC, cho Việc cần làm của Kế toán.
 	Đủ UNC thì dòng tự mất. Trả [{ma, thieu, so_dong, tien, ngay}].
 
-	ds_lo: chỉ đọc các lô này và sao kê mang mã của chúng; None là mọi lô."""
+	ds_lo, ds_bt: chỉ đọc các lô, các dòng sao kê này (ca kiểm); None là tất cả."""
 	loc = {"trang_thai": TT_DA_XUAT}
 	if ds_lo is not None:
 		loc["name"] = ["in", list(ds_lo)]
 	los = [] if ds_lo is not None and not ds_lo else frappe.get_all(DT, filters=loc, fields=["name", "creation", "tong", "ket_qua_mb"], limit_page_length=0)
 	if not los:
 		return []
-	gop = {}
-	# Ngân hàng có thể bỏ dấu gạch trong mã lô nên mẫu tìm chừa chỗ đó; ma_lo_trong lọc đúng mã.
-	mau = ["%LC%"] if ds_lo is None else ["%" + x.name.replace("-", "%") + "%" for x in los]
-	dk = " or ".join(["description like %s or reference_number like %s"] * len(mau))
-	for h in frappe.db.sql("""select name, description, reference_number, withdrawal, date from `tabBank Transaction`
-			where docstatus = 1 and withdrawal > 0 and ifnull(deposit, 0) = 0 and date >= %s
-			and (""" + dk + ")", tuple([getdate(min(x.creation for x in los))] + [m for m in mau for _i in (0, 1)]), as_dict=True):
-		for ma in ma_lo_trong(h.get("description")) | ma_lo_trong(h.get("reference_number")):
-			gop.setdefault(ma, []).append({"so_lenh": so_lenh_trong(h.get("description")), "ngay": str(h.get("date") or "")})
+	tho = {x.name: _refs(_kq_mb(frappe._dict(ket_qua_mb=x.ket_qua_mb))) for x in los}
+	hang = _sao_ke_gop(sorted({r for ds in tho.values() for r in ds}), getdate(min(x.creation for x in los)), ds_bt)
 	ra = []
 	for lo in los:
-		if not gop.get(lo.name):
+		if not any(cua_lo(h, lo.name, tho[lo.name]) for h in hang):
 			continue
 		ds = frappe.get_all(DT_DONG, filters={"parent": lo.name, "parenttype": DT}, fields=["ho_so", "loai_ct"], limit_page_length=0)
-		try:
-			hong = _lenh_hong(json.loads(lo.ket_qua_mb or "{}") or {})
-		except Exception:
-			hong = []
-		n = so_unc_thieu([d.ho_so for d in ds], gop[lo.name], [d.ho_so for d in ds if _unc_cua(d.ho_so, d.loai_ct or DT_HS)], hong)
+		# Đọc lại kèm dòng của lô: bảng tải nhầm từ lô khác không được tính số tham chiếu.
+		kq = _kq_mb(frappe._dict(ket_qua_mb=lo.ket_qua_mb, dong=ds))
+		gop = [{"so_lenh": so_lenh_trong(h.get("description")), "ngay": str(h.get("date") or "")} for h in hang if cua_lo(h, lo.name, _refs(kq))]
+		n = so_unc_thieu([d.ho_so for d in ds], gop, [d.ho_so for d in ds if _unc_cua(d.ho_so, d.loai_ct or DT_HS)], _lenh_hong(kq))
 		if n:
-			ra.append({"ma": lo.name, "thieu": n, "so_dong": len(ds), "tien": flt(lo.tong), "ngay": min(g["ngay"] for g in gop[lo.name])})
+			ra.append({"ma": lo.name, "thieu": n, "so_dong": len(ds), "tien": flt(lo.tong), "ngay": min(g["ngay"] for g in gop)})
 	return ra
 
 

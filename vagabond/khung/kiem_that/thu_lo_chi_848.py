@@ -720,18 +720,30 @@ def _tha_tep():
 	# Lô giả thứ hai, cũng đã trừ tiền và thiếu UNC: việc của lô này không được đọc sang nó.
 	_hd_b, h_b = _ho_so_chung(tk_ba, 1349000, unc=False)
 	lo_b = _lo_da_xuat([h_b.name])
-	_bt_1180(tk_ba[1], lo_b["ma"], _ref_gia(), 1349000, 1)
-	da_doc = set()
-	unc_goc = lc._unc_cua
+	g_b = _bt_1180(tk_ba[1], lo_b["ma"], _ref_gia(), 1349000, 1)
+	da_doc, sao_ke = set(), set()
+	unc_goc, sk_goc = lc._unc_cua, lc._sao_ke_gop
 
-	def thieu(ds_lo=None):
-		with patch.object(lc, "_unc_cua", lambda h, l=None: (da_doc.add(h), unc_goc(h, l))[1]):
-			return [x["thieu"] for x in lc.viec_thieu_unc(ds_lo or [lo["ma"]])]
+	def thieu(ma=None, bt=None):
+		def doc_sk(*a, **k):
+			hang = sk_goc(*a, **k)
+			sao_ke.update(h.name for h in hang)
+			return hang
+
+		with patch.object(lc, "_unc_cua", lambda h, l=None: (da_doc.add(h), unc_goc(h, l))[1]), patch.object(lc, "_sao_ke_gop", doc_sk):
+			return [x["thieu"] for x in lc.viec_thieu_unc([ma or lo["ma"]], bt or [g1.name, g2.name])]
 
 	la("nhắc thiếu ba tờ", thieu(), [3])
-	la("chỉ đọc hồ sơ của lô được hỏi", sorted(da_doc), sorted(ten))
-	la("hỏi lô kia thì ra lô kia", thieu([lo_b["ma"]]), [1])
+	la("chỉ đọc hồ sơ và sao kê của ca", (sorted(da_doc), sorted(sao_ke)), (sorted(ten), sorted([g1.name, g2.name])))
+	la("hỏi lô kia thì ra lô kia", thieu(lo_b["ma"], [g_b.name]), [1])
+	# Sao kê chỉ ghi số tham chiếu, không ghi mã lô: nhận ra khi lô đã lưu số đó (Codex #1182).
+	g_r = _bt_1180(tk_ba[1], "", _ref_gia(), 1349000, 1)
+	r_r = next(iter(lc.ref_trong(g_r.description)))
+	la("chưa lưu số thì chưa biết của lô nào", thieu(lo_b["ma"], [g_r.name]), [])
+	frappe.db.set_value(lc.DT, lo_b["ma"], "ket_qua_mb", frappe.as_json({"ref": r_r, "refs": [r_r]}), update_modified=False)
+	la("đã lưu số thì nhắc", thieu(lo_b["ma"], [g_r.name]), [1])
 	da_doc.clear()
+	sao_ke.clear()
 	z1 = _zip_1180(r1, [(ten[0], tien[0], "2635%010d" % 41)], chu)
 	z2 = _zip_1180(r2, [(ten[1], tien[1], "2635%010d" % 42), (ten[2], tien[2], "2635%010d" % 43)], chu)
 	kq = _tha([_tep_gia("unc-1180-2.zip", z2)], chu)
@@ -741,7 +753,7 @@ def _tha_tep():
 	_tha([_tep_gia("unc-1180-1.zip", z1)], chu)
 	_tha([_tep_gia("unc-1180-1b.zip", z1)], chu)
 	la("đủ UNC, thả lại không đính thêm, hết nhắc", ([dem_unc(x) for x in ten], thieu()), ([1, 1, 1], []))
-	la("vẫn không đọc sang lô kia", sorted(da_doc), sorted(ten))
+	la("vẫn không đọc sang lô kia", (sorted(da_doc), sorted(sao_ke)), (sorted(ten), sorted([g1.name, g2.name])))
 	la("ghi nốt", [x["ok"] for x in _ghi(lo)["ket_qua"]], [1, 1, 1])
 	tk_nh = frappe.db.get_value("Bank Account", tk_ba[1], "account")
 	for (hd, h), t, g, ngay in zip(cap, tien, (g1, g2, g2), (hom_qua, today(), today())):

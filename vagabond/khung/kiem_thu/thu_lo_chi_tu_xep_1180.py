@@ -178,16 +178,33 @@ def _viec():
 			patch.object(lc, "_unc_cua", lambda h, l=None: [1] if h in co else []):
 		la("chỉ lô thiếu", [(x["ma"], x["thieu"], x["so_dong"], x["ngay"]) for x in lc.viec_thieu_unc()], [("LC-260101-001", 2, 3, "2026-01-02")])
 		v = vc._viec_lo_thieu_unc()[0]
-	hoi, tim = [], []
-	with patch.object(fr, "get_all", lambda dt, filters=None, **k: (hoi.append(filters), [x for x in los if x.name in filters["name"][1]])[1] if dt == lc.DT else dong(filters["parent"])), \
-			patch.object(fr.db, "sql", lambda cau, ts, **k: (tim.append((cau.count("%s"), ts[1:])), bt)[1]), patch.object(lc, "_unc_cua", lambda h, l=None: [1] if h in co else []):
-		la("hỏi một lô", [x["ma"] for x in lc.viec_thieu_unc(["LC-260101-001"])], ["LC-260101-001"])
-		la("hỏi rỗng thì không đọc gì", (lc.viec_thieu_unc([]), len(hoi)), ([], 1))
-	la("sao kê chỉ tìm theo mã lô đó", tim, [(3, ("%LC%260101%001%",) * 2)])
 	la("dòng việc", (v["loai"], v["lo_chi"], v["ma"], v["phu"]), ("ho_so_tt", 1, "LC-260101-001", "Thiếu 2/3 tờ UNC, tải tệp zip từ BIZ MBBank"))
 	for vai, mong in ((vc.VAI_KE_TOAN, 1), (vc.VAI_THU_MUA, 0), (vc.VAI_GIAM_DOC - vc.VAI_KE_TOAN, 0)):
 		with patch.object(fr, "get_all", lambda *a, **k: []), patch.object(vc, "_viec_tra_truoc", lambda v: []), patch.object(vc, "_viec_lo_thieu_unc", lambda: [1]):
 			la("theo vai", len(vc._viec_ho_so_tt(vai)), mong)
+
+
+@ca("v1181 việc cần làm: sao kê chỉ ghi số tham chiếu MB vẫn nhắc đúng lô đã lưu số đó, cùng một phép với màn lô; bảng tải nhầm thì không tính")
+def _viec_ref():
+	bang = lambda ref, app: json.dumps({"ref": ref, "refs": [ref], "dong": [{"app": app, "ok": True}]})
+	los = [fr._dict(name="LC-260101-00%d" % i, creation=datetime(2026, 1, 1), tong=1000000, ket_qua_mb=k) for i, k in ((1, bang(R1, A)), (2, bang(R2, C)), (3, ""))]
+	dong = {"LC-260101-001": A, "LC-260101-002": B, "LC-260101-003": C}
+	bt = [fr._dict(name="BT%d" % i, description="THANH TOAN THEO LO " + r, reference_number="FT", withdrawal=1000000, date="2026-01-02") for i, r in ((1, R1), (2, R2), (3, R1 + "7"))]
+	cau = []
+
+	def sql(c, ts, **k):
+		cau.append((c.count("%s"), len(ts), c, ts))
+		return bt
+
+	with patch.object(fr, "get_all", lambda dt, filters=None, **k: [x for x in los if "name" not in filters or x.name in filters["name"][1]] if dt == lc.DT else [fr._dict(ho_so=dong[filters["parent"]], loai_ct="")]), \
+			patch.object(fr.db, "sql", sql), patch.object(lc, "_unc_cua", lambda h, l=None: []):
+		la("chỉ lô đã lưu đúng số; bảng nhầm của lô khác không tính", [(x["ma"], x["thieu"]) for x in lc.viec_thieu_unc()], [("LC-260101-001", 1)])
+		la("cùng phép với màn lô", [x["name"] for x in lc._dong_gop("LC-260101-001", R1)], ["BT1"])
+		cau.clear()
+		la("hỏi một lô, một dòng", [x["ma"] for x in lc.viec_thieu_unc(["LC-260101-001"], ["BT1"])], ["LC-260101-001"])
+		la("giới hạn nằm ngay trong câu hỏi", ("name in %s" in cau[0][2], cau[0][3][-1], cau[0][0] == cau[0][1]), (True, ("BT1",), True))
+		cau.clear()
+		la("hỏi rỗng thì không đọc sao kê", (lc.viec_thieu_unc([]), lc.viec_thieu_unc(None, []), cau), ([], [], []))
 
 
 @ca("v1181 việc cần làm trên máy: dòng thiếu UNC mở thẳng lô, dòng hồ sơ vẫn mở hồ sơ")
