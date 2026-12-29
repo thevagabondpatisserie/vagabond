@@ -17,6 +17,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 Sửa: Ô Bán hàng trên trang chủ tách thành hai ô: Đơn hàng và Sales, Thu ngân POS. Màn bên trong, link và quyền không đổi. | Hai phân hệ Đơn hàng và Sales, Thu ngân POS
 Việc Sales / Quầy: Quầy tính tiền, nộp tiền cuối ca ở ô Thu ngân POS. Sales nhận đơn, chat, bánh sỉ ở ô Đơn hàng và Sales. | Hai phân hệ Đơn hàng và Sales, Thu ngân POS
 
+## v1210
+- Quà tặng kèm đơn trên hoá đơn và sổ kho
+Sửa: Đơn Pancake được tặng khăn: vận đơn có đủ số khăn, hoá đơn không trừ kho hai lần khi Sales đã tự thêm khăn vào đơn. | Quà tặng kèm đơn trên hoá đơn và sổ kho#
+
 ## v1209
 - Link trang đặt bánh không còn chữ banh#
 Sửa: Địa chỉ web đặt bánh bỏ hẳn /banh và /banh#. Link cũ, mã QR bàn cũ vẫn mở đúng chỗ và tự thành link gọn. | Link trang đặt bánh không còn chữ banh#
