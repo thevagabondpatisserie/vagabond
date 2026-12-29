@@ -81,7 +81,7 @@ def _ten_tep():
 def _so_khai():
 	from vagabond.khung.cong_cu_ds import MAN_XUAT
 	from vagabond.khung.kiem_thu.thu_cua_ngo import _ten_whitelist
-	la("sổ màn xuất", sorted(MAN_XUAT), ["cong_no", "cong_no_ncc", "hang_tang", "hoa_hong_gioi_thieu", "tien_da_ve", "tru_kho"])
+	la("sổ màn xuất", sorted(MAN_XUAT), ["cong_no", "cong_no_ncc", "duyet_tang", "hang_tang", "hoa_hong_gioi_thieu", "so_tang", "tien_da_ve", "tru_kho"])
 	for man, duong in MAN_XUAT.items():
 		mo_dun, ham = duong.rsplit(".", 1)
 		tep = mo_dun.split(".", 1)[1].replace(".", "/") + ".py"
@@ -140,9 +140,9 @@ def _tang_chung():
 	s = _doc("hang_tang.py")
 	i = s.find("def ds_don(")
 	j = s.find("\n# Cột Excel", i)
-	dung("ds_don đọc từ _tap", "_tap(diem, chang, loai, tim, ky, tu, den, trang_thai)" in s[i:j])
+	dung("ds_don đọc từ _tap", "_tap(diem, chang, loai, tim, ky, tu, den, trang_thai, loc_doc, chi_doc)" in s[i:j])
 	i = s.find("def xuat_ds(")
-	dung("xuat_ds đọc từ _tap", "_tap(diem, chang, loai, tim, ky, tu, den)" in s[i:i + 900])
+	dung("xuat_ds đọc từ _tap", "_tap(diem, chang, loai, tim, ky, tu, den, loc_doc=loc_doc, chi_doc=chi_doc)" in s[i:i + 1600])
 	dung("xuat_ds kiểm quyền như màn", "_quyen()" in s[i:i + 900])
 	js = io.open(os.path.join(BEP, "41-duyet-don-tang.js"), encoding="utf-8").read()
 	dung("nút xem lại bill", "data-dtgbill" in js and "scrPosBill(maB)" in js)
@@ -153,7 +153,7 @@ def _tang_chung():
 	bh = [nh for nh in thu_gom_nhom_565._bang_nhom()["nhom"] if nh["k"] == "BH"]
 	dung("lối vào Sổ hàng tặng ở nhóm Bán hàng", bool(bh) and "SOTANG" in bh[0]["keys"]
 		and any("SOTANG" in g["keys"] for g in bh[0].get("nhom") or []))
-	dung("lối vào mở sẵn chặng Hoàn tất", "if (k === 'SOTANG') { dtgChang = 'hoan_tat';" in tc)
+	dung("lối vào mở sẵn chặng Hoàn tất", "if (k === 'SOTANG') { dtgCua = 'SOTANG'; dtgChang = 'hoan_tat';" in tc)
 
 
 # ------------------------------------------------------ tiền đã về, phiếu thu
@@ -307,12 +307,12 @@ def _chia_con_no():
 	i = s.find("def bang_khach_no(")  # v630: phép tính tách khỏi cửa whitelist ds_khach_no
 	than = s[i:s.find("\ndef ", i + 10)]
 	# Codex #531 vòng 4: phép tính dời vào tinh_con_doi, dùng chung với lập phiếu đòi nợ.
-	dung("ds_khach_no đi qua phép thuần", "rows, the_ve, khach_cho = tinh_con_doi(rows)" in than
+	dung("ds_khach_no đi qua phép thuần", "rows, the_ve, khach_cho = tinh_con_doi(rows, cong_ty) if cong_ty else tinh_con_doi(rows)" in than
 		and "return tt.chia_no_hoa_don(rows, ve)" in s[s.find("def tinh_con_doi("):s.find("def ds_khach_no(")])
 	# v630: cửa ds_khach_no chỉ còn cổng quyền rồi gọi bang_khach_no (trang Bánh sỉ gọi phép tính không cổng).
 	j = s.find("def ds_khach_no(")
 	cua = s[j:s.find("\ndef ", j + 10)]
-	dung("ds_khach_no kiểm quyền trước khi tính", 0 < cua.find("_kiem_quyen_cong_no()") < cua.find("return bang_khach_no(tim)"))
+	dung("ds_khach_no kiểm quyền trước khi tính", 0 < cua.find('kiem_doc_o("CN", _kiem_quyen_cong_no)') < cua.find("return bang_khach_no(tim,"))
 	dung("cộng khách theo số còn đòi", 'o["tien"] += flt(r["con_doi"])' in than)
 	dung("dòng hoá đơn: tiền là số còn đòi", '"tien": flt(r["con_doi"])' in than)
 	dung("dòng hoá đơn: có số đã về", '"da_ve": flt(r["da_ve"])' in than)
@@ -811,6 +811,10 @@ def _man_danh_sach():
 			j = min(x for x in (s.find("\nfunction ", i + 10), s.find("\nasync function ", i + 10), len(s)) if x > 0)
 			than = s[i:j]
 			goi = re.findall(r"api\('vagabond\.([\w.]+)'", than)
+			# Hai nhánh cùng đọc danh sách, chỉ khác cửa quyền của ô.
+			for a, b in re.findall(r"api\([^\n?]+\? 'vagabond\.([\w.]+)' : 'vagabond\.([\w.]+)'", than):
+				if all(re.search(r"\.(ds|danh_sach(?:_\w+)?|ds_\w+|\w+_ds|bang)$", g) for g in (a, b)):
+					goi.append(b)
 			if any(re.search(r"\.(ds|danh_sach|ds_\w+|\w+_ds|bang)$", g) for g in goi):
 				ra[m.group(1)] = (f, "dsCongCu(" in than)
 	return ra

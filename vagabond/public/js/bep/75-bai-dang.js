@@ -2095,8 +2095,8 @@ function brfCongCu(kq) {
     ['Chờ giám đốc', 'Chờ giám đốc'], ['Đã duyệt', 'Đã duyệt'], ['Đã huỷ', 'Đã huỷ']];
   return { ma: 'brf',
     ho: [
-      { k: 'tt', ds: tt.map(function (x) { return { k: x[0], ten: x[1] }; }), dem: kq.dem_tt, chon: BRF.tt, tatCa: 'Mọi trạng thái', mau: '#0d9488' },
-      { k: 'loai', ds: BRF_LOAI.map(function (x) { return { k: x.k, ten: x.k }; }), dem: kq.dem_loai, chon: BRF.loai, tatCa: 'Mọi loại' },
+      { k: 'tt', nhieu: 1, ds: tt.map(function (x) { return { k: x[0], ten: x[1] }; }), dem: kq.dem_tt, chon: BRF.tt, tatCa: 'Mọi trạng thái', mau: '#0d9488' },
+      { k: 'loai', nhieu: 1, ds: BRF_LOAI.map(function (x) { return { k: x.k, ten: x.k }; }), dem: kq.dem_loai, chon: BRF.loai, tatCa: 'Mọi loại' },
       { k: 'han', ds: [{ k: 'tuan_nay', ten: 'Hạn tuần này' }, { k: 'thang_nay', ten: 'Hạn tháng này' }], chon: BRF.han, tatCa: 'Mọi ngày', mau: '#b45309' }
     ],
     tim: { gt: BRF.tim, goiY: 'Tìm tên việc, người làm' } };
@@ -2650,8 +2650,8 @@ function kmkCongCu(kq, cai) {
   var tt = [['mo', 'Đang mở'], ['tre', 'Có việc trễ'], ['Chờ giám đốc', 'Chờ giám đốc'], ['Trả lại', 'Trả lại'], ['Đang chạy', 'Đang chạy'], ['Đã xong', 'Đã xong'], ['Đã huỷ', 'Đã huỷ']];
   return { ma: 'kmk',
     ho: [
-      { k: 'tt', ds: tt.map(function (x) { return { k: x[0], ten: x[1] }; }), dem: kq.dem_tt, chon: KMK.tt, tatCa: 'Mọi trạng thái', mau: '#0d9488' },
-      { k: 'mau', ds: (cai.mau || []).map(function (x) { return { k: x.k, ten: x.ten }; }), dem: kq.dem_mau, chon: KMK.mau, tatCa: 'Mọi mẫu' },
+      { k: 'tt', nhieu: 1, ds: tt.map(function (x) { return { k: x[0], ten: x[1] }; }), dem: kq.dem_tt, chon: KMK.tt, tatCa: 'Mọi trạng thái', mau: '#0d9488' },
+      { k: 'mau', nhieu: 1, ds: (cai.mau || []).map(function (x) { return { k: x.k, ten: x.ten }; }), dem: kq.dem_mau, chon: KMK.mau, tatCa: 'Mọi mẫu' },
       { k: 'khoang', ds: [{ k: 'thang_nay', ten: 'Tháng này' }, { k: 'thang_sau', ten: 'Tháng sau' }], chon: KMK.khoang, tatCa: 'Mọi ngày', mau: '#b45309' }
     ],
     tim: { gt: KMK.tim, goiY: 'Tìm tên kế hoạch' } };
@@ -2704,7 +2704,7 @@ async function scrKmk() {
 
 /* ---------------- lịch dịp ---------------- */
 function kmkLocDip(ds, loai) {
-  return (ds || []).filter(function (x) { return loai === 'tat' || (loai === 'chinh' ? x.loai !== 'Ngày đôi' : x.loai === loai); });
+  return (ds || []).filter(function (x) { return locQua(loai, function (k) { return k === 'tat' || (k === 'chinh' ? x.loai !== 'Ngày đôi' : x.loai === k); }); });
 }
 async function scrKmkLich() {
   var tieu = 'Kế hoạch marketing', con = vgbManNay(scrKmkLich), kq;
@@ -2719,7 +2719,7 @@ async function scrKmkLich() {
 }
 function kmkVeLich() {
   var hn = today(), ds = kmkLocDip(KMK.lich, KMK.loaiDip), loai = [['chinh', 'Dịp chính']].concat(['Tặng quà', 'Âm lịch', 'Nghỉ lễ', 'Ngày đôi'].map(function (x) { return [x, x]; }), [['tat', 'Tất cả']]);
-  var html = kmkMuc('lich') + kmkLichDoan() + '<div style="margin:10px 0">' + locGon([{ ten: 'Loại dịp', html: kmHangChip(loai.map(function (x) {
+  var html = kmkMuc('lich') + kmkLichDoan() + '<div style="margin:10px 0">' + locGon([{ ten: 'Loại dịp', tap: KMK.loaiDip === 'tat' ? '' : KMK.loaiDip, html: kmHangChip(loai.map(function (x) {
     return posChipNut('data-kmkloai="' + x[0] + '"', x[1] + ' (' + kmkLocDip(KMK.lich, x[0]).length + ')', KMK.loaiDip === x[0], false, '#0d9488');
   }).join('')) }]) + '</div>' + (ds.length ? '<div class="card" style="padding:2px 14px">' + ds.map(function (x) {
     var i = KMK.lich.indexOf(x), nen = x.ke_hoach.length ? '' : x.bat_dau > hn ? 'Nên bắt đầu từ ' + brfNgay(x.bat_dau) : 'Nên bắt đầu ngay';

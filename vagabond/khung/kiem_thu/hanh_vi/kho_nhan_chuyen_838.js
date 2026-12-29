@@ -70,6 +70,7 @@ function mayChu() {
     if (m === 'vagabond.xuat_kho.dong_cua_yeu_cau') {
       return Promise.resolve({ dong: [{ ma: 'BOT', ten: 'Bột Giả', dvt: 'Kg', ton: 40, sl: 15 }] });
     }
+    if (m === 'vagabond.phieu_xin.tinh_trang') return Promise.resolve({ name: a.name, dong: [{ ten: 'MRI-1', ma: 'BOT', ten_mon: 'Bột Giả', dvt: 'Kg', dvt_xin: 'Kg', sl_xin: 15, xin: 15, da_giao: 0, con: 15, bo: 0, ly_do: '', ton: 40, khac: [], nghi: 0 }], chuyen: [], tiep: [] });
     if (m === 'vagabond.xuat_kho.luu_dieu_chuyen') return Promise.resolve({ name: 'MAT-STE-GIA-1' });
     return Promise.resolve({ dong: [], items: [] });
   };
@@ -251,7 +252,8 @@ function caThuan(a) {
   };
 }
 
-(async function () {
+module.exports = { appMoi: appMoi, nghi: nghi };   /* phieu_xin_1172.js dùng chung cách dựng app */
+if (require.main === module) (async function () {
   const ra = {};
   ra.thuan = caThuan(appMoi(mayChu()));
   ra.nhan_gop = await caNhanGop();

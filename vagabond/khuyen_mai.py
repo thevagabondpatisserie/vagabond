@@ -340,7 +340,7 @@ def luot_qua(ma_ctkm, khoa=False):
 
 
 def qua_con(km, khoa=False, luot=None):
-	"""v1168 (anh Việt 29/12/2026: "150 hộp đầu tiên không cần tính ngày", "tính theo hộp"). Số món quà còn tặng được, None là
+	"""v1179 (anh Việt 29/12/2026: "150 hộp đầu tiên không cần tính ngày", "tính theo hộp"). Số món quà còn tặng được, None là
 	chương trình không giới hạn theo số món. MỘT nơi tính cho quầy, đơn đặt, trang khách. luot: dòng lượt của chính đơn đang
 	xét, phần nó đang giữ không bị tính là của đơn khác và không bao giờ bị lấy lại."""
 	tran = flt(km.get("so_qua_toi_da"))
@@ -568,7 +568,7 @@ def _tinh_mot(km, gio, tong_hd):
 	# trinh thanh vo tac dung (bat duoc luc chay thu 11/08/2026).
 	tran_vong = int(sum(d["qty"] for d in gio)) + 10
 	so_bo = 0
-	bo_toi_da = km.get("bo_toi_da")  # v1168: số phần quà còn lại, tinh() đọc trước; None là không giới hạn
+	bo_toi_da = km.get("bo_toi_da")  # v1179: số phần quà còn lại, tinh() đọc trước; None là không giới hạn
 	giam = 0.0
 	tang_dem, giam_dem, thieu_dem = {}, {}, {}
 	for _ in range(tran_vong):

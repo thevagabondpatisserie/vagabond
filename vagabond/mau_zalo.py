@@ -363,6 +363,7 @@ def gop_dong(zalo, luu, dung_o):
 
 def loc_dong(ds, tt="", dung="", tu=None, den=None, tim=""):
 	"""Lọc danh sách và đếm từng chip trong phạm vi các bộ lọc CÒN LẠI. THUẦN."""
+	from vagabond.bo_loc_thuan import khop_loc
 	from vagabond.khung.cong_cu_ds import trong_khoang
 	from vagabond.zalo_kich_ban import chu_tim
 
@@ -370,13 +371,13 @@ def loc_dong(ds, tt="", dung="", tu=None, den=None, tim=""):
 	nen = [r for r in ds if trong_khoang(r["ngay"], tu, den) and (not t or t in _bo_dau(" ".join([r["ten"], r["ma"]] + r["dung"])))]
 	nhom = lambda r: "dang" if r["dung"] else "chua"  # noqa: E731
 	a = [r for r in nen if not dung or nhom(r) == dung]
-	b = [r for r in nen if not tt or r["tt"] == tt]
+	b = [r for r in nen if khop_loc(tt, r["tt"])]
 	dem_tt, dem_dung = {"tat_ca": len(a)}, {"tat_ca": len(b)}
 	for r in a:
 		dem_tt[r["tt"]] = dem_tt.get(r["tt"], 0) + 1
 	for r in b:
 		dem_dung[nhom(r)] = dem_dung.get(nhom(r), 0) + 1
-	return [r for r in a if not tt or r["tt"] == tt], dem_tt, dem_dung
+	return [r for r in a if khop_loc(tt, r["tt"])], dem_tt, dem_dung
 
 
 def _bo_dau(s):

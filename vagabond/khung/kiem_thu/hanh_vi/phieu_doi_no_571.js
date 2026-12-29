@@ -39,7 +39,8 @@ function moPhieu(d, hongQr) {
   if(hongQr) that.qrcode=undefined;
   const veQr = that.posQrTao;
   that.posQrTao = function(q, nd, tien) { ve.tienQr=tien; return veQr(q,nd,tien); };
-  vm.runInNewContext(SRC, that, { filename: '11-khach-ca-hop-dong.js' });
+  require('./nap_quyen_vao_that.cjs')(that, ['Accounts User']);
+  vm.runInContext(SRC, that, { filename: '11-khach-ca-hop-dong.js' });
   return that.scrCnPhieu('X').then(function () { return ve; });
 }
 

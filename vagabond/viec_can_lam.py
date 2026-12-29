@@ -30,6 +30,8 @@ cái nào nữa.
 import frappe
 from frappe.utils import getdate, nowdate
 
+from vagabond.bo_loc_luu import khop_loc
+
 # ------------------------------------------------------------------ vai
 #
 # Tên vai lấy từ site thật, không bịa: kiểm ngày 19/08/2026 thì Uyên giữ
@@ -129,6 +131,8 @@ LOAI_PHIEU = (
 	("meta_tru_the", "Hồ sơ trừ tiền Meta", "🧾"),
 	# v1019 (anh Việt 24/12/2026): phần việc Thu mua, Kế toán, Marketing trên đơn event (don_event.viec).
 	("don_event", "Đơn event", "🎉"),
+	# v1171 (anh Việt 28/12/2026): đánh giá Google 1 tới 3 sao chưa trả lời, vào việc của Marketing (danh_gia_google.viec).
+	("danh_gia_google", "Đánh giá Google", "⭐"),
 )
 
 # ====================================================== CHẾ ĐỘ GIÁM ĐỐC
@@ -171,7 +175,7 @@ VIEC_THEO_NGUOI = ("lich_tuan", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_m
 # v701: hai loại nhân sự không cần cổng bán hàng. Tài khoản Phòng Nhân sự (người ngoài
 # công ty) và người mới chưa có gói chức vụ không mang vai bán hàng, trước đây bị cổng
 # chặn hoặc chỉ thấy việc giao đích danh nên không thấy việc onboard, hồ sơ của mình.
-VIEC_KHONG_CAN_BAN_HANG = ("lich_tuan", "onboard", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "bao_tri", "tai_san", "meta_tru_the", "brief", "ke_hoach_mkt", "tim_khach_si", "giam_gia_app", "don_event")
+VIEC_KHONG_CAN_BAN_HANG = ("lich_tuan", "onboard", "ho_so_nv", "thu_viec", "yeu_cau_ns", "de_xuat_mon", "bao_tri", "tai_san", "meta_tru_the", "brief", "ke_hoach_mkt", "tim_khach_si", "giam_gia_app", "don_event", "danh_gia_google")
 # v732: de_xuat_mon cũng tự lọc theo người (de_xuat_mon.viec): Kế toán thấy đề xuất chờ
 # tạo mã, người đề xuất thấy phiếu của mình bị trả lại. Mọi tài khoản gửi đề xuất được
 # (anh Việt 07/12/2026), nên người không mang vai bán hàng cũng phải thấy phiếu bị trả.
@@ -251,6 +255,8 @@ MA_TRAN = {
 	"meta_tru_the": VAI_MKT | {"AP Kiểm soát (FIN)", "Accounts Manager", "System Manager"},
 	# v1019: đơn event tự lọc theo bộ phận của người xem (don_event.viec).
 	"don_event": VAI_THU_MUA | VAI_KE_TOAN | VAI_MKT,
+	# v1171: quản lý cửa hàng, giám đốc đã có chuông; việc trả lời là của Marketing.
+	"danh_gia_google": set(VAI_MKT),
 }
 
 
@@ -320,47 +326,9 @@ def _bo_phan(nguoi=None):
 
 
 def _viec_chuyen_kho(vai, kho):
-	ra = []
-	loc = {
-		"material_request_type": "Material Transfer",
-		"docstatus": 1,
-		"status": ["in", ["Pending", "Partially Ordered"]],
-	}
-	# Kho mình giữ thì phải SOẠN hàng. Không giữ kho nào thì không có việc
-	# soạn, chứ không phải thấy hết mọi kho.
-	if kho:
-		l2 = dict(loc)
-		l2["set_from_warehouse"] = ["in", kho]
-		for x in frappe.get_all(
-			"Material Request", filters=l2,
-			fields=["name", "set_from_warehouse", "set_warehouse", "schedule_date"],
-			order_by="schedule_date asc", limit_page_length=60,
-		):
-			ra.append({
-				"loai": "chuyen_kho", "ma": x["name"],
-				"nhom": "Kho bạn giữ phải soạn hàng",
-				"phu": "%s → %s" % (x.get("set_from_warehouse") or "", x.get("set_warehouse") or ""),
-				"ngay": str(x.get("schedule_date") or ""),
-				"tt": "tre_hen" if _tre(x.get("schedule_date")) else "cho_soan",
-			})
-		l3 = dict(loc)
-		l3["set_warehouse"] = ["in", kho]
-		da = {r["ma"] for r in ra}
-		for x in frappe.get_all(
-			"Material Request", filters=l3,
-			fields=["name", "set_from_warehouse", "set_warehouse", "schedule_date", "per_ordered"],
-			order_by="schedule_date asc", limit_page_length=60,
-		):
-			if x["name"] in da or not (x.get("per_ordered") or 0) > 0:
-				continue
-			ra.append({
-				"loai": "chuyen_kho", "ma": x["name"],
-				"nhom": "Hàng đã chuyển, chờ bạn xác nhận nhận",
-				"phu": "%s → %s" % (x.get("set_from_warehouse") or "", x.get("set_warehouse") or ""),
-				"ngay": str(x.get("schedule_date") or ""),
-				"tt": "cho_nhan",
-			})
-	return ra
+	from vagabond import phieu_xin
+
+	return phieu_xin.viec(kho, frappe.session.user)
 
 
 def _viec_san_xuat(vai, bo_phan):
@@ -428,12 +396,18 @@ def _viec_sai_kho(vai, bo_phan, kho=None):
 
 
 def _viec_nhap_kho(vai, kho):
+	from vagabond import nhan_du
+
 	ra = []
-	for x in frappe.get_all(
-		"Purchase Receipt", filters={"docstatus": 0},
+	ds = frappe.get_all(
+		"Purchase Receipt", filters=dict({"docstatus": 0}, **({"vgb_huy": ["!=", 1]} if nhan_du.co_o("Purchase Receipt", "vgb_huy") else {})),
 		fields=["name", "supplier_name", "posting_date", "set_warehouse"],
-		order_by="posting_date asc", limit_page_length=60,
-	):
+		order_by="posting_date asc", limit_page_length=0,
+	)
+	het = nhan_du.phieu_het_don([x["name"] for x in ds])
+	for x in ds:
+		if x["name"] in het:
+			continue
 		# Lọc theo kho mình giữ. Bản cũ KHÔNG có dòng này, nên ai mở màn
 		# cũng thấy toàn bộ phiếu nhập nháp của cả tiệm - đúng chỗ anh Việt
 		# kêu. Người giữ kho thì thấy kho mình; thu mua và giám đốc thấy hết.
@@ -450,15 +424,15 @@ def _viec_nhap_kho(vai, kho):
 
 def _viec_xuat_kho(vai, kho, nguoi):
 	ra = []
+	# v1171: lọc phiếu của mình NGAY trong câu đọc, bỏ phiếu đã huỷ. Trước đây cắt 60 phiếu mới nhất
+	# của cả tiệm rồi mới lọc, nên phiếu chờ lâu rơi khỏi việc của mọi người.
 	for x in frappe.get_all(
 		"Stock Entry",
-		filters={"docstatus": 0, "purpose": ["in", ["Material Transfer", "Material Issue"]]},
+		filters={"docstatus": 0, "vgb_huy": 0, "purpose": ["in", ["Material Transfer", "Material Issue"]]},
+		or_filters=[["owner", "=", nguoi]] + ([["from_warehouse", "in", list(kho)]] if kho else []),
 		fields=["name", "from_warehouse", "to_warehouse", "posting_date", "owner"],
-		order_by="creation desc", limit_page_length=60,
+		order_by="creation asc", limit_page_length=0,
 	):
-		cua_toi = x.get("owner") == nguoi or (kho and x.get("from_warehouse") in kho)
-		if not cua_toi:
-			continue
 		ra.append({
 			"loai": "xuat_kho", "ma": x["name"], "nhom": "Phiếu xuất nháp chờ ghi sổ",
 			"phu": "%s → %s" % (x.get("from_warehouse") or "", x.get("to_warehouse") or ""),
@@ -963,6 +937,12 @@ def _viec_tim_khach_si(nguoi, vai):
 	return tim_khach_si.viec(nguoi, set(vai))
 
 
+def _viec_danh_gia_google():
+	"""v1171: đánh giá Google cần người trả lời (danh_gia_google.viec)."""
+	from vagabond import danh_gia_google
+	return danh_gia_google.viec()
+
+
 def _viec_du_chi(vai):
 	"""v653 (#555): đợt dự chi đúng bước của người xem (du_chi.viec)."""
 	from vagabond import du_chi
@@ -987,6 +967,8 @@ NHAN_TT = {
 	# v838: máy báo hỏng chưa ghi Đã sửa (bao_tri.viec).
 	"dang_hong": "đang hỏng",
 	"chua_xem": "chưa xem",
+	# v1171: đánh giá Google.
+	"cho_tra_loi": "chờ trả lời", "gg_tu_choi": "Google từ chối",
 }
 MAU_TT = {
 	"tre_hen": "#c0392b", "qua_han": "#c0392b", "cho_soan": "#c77700",
@@ -995,6 +977,7 @@ MAU_TT = {
 	"chua_lien_he": "#c77700", "chua_tang": "#7a4bbf",
 	"cho_gui": "#0a8f9e", "cho_pns": "#c77700", "tra_lai": "#c0392b", "sap_han": "#c77700",
 	"dang_hong": "#c0392b", "chua_xem": "#c77700",
+	"cho_tra_loi": "#c77700", "gg_tu_choi": "#c0392b",
 }
 
 
@@ -1012,7 +995,7 @@ def danh_sach(loai="", trang_thai=""):
 	chi_viec_giao = False
 	if not (QUYEN_BAN_HANG & set(vai)):
 		# v838: người giữ kho không mang vai bán hàng vẫn vào được để thấy việc bảo trì máy.
-		if not (_viec_goi_y(nguoi) or _co_viec_nhan_su(nguoi, vai) or thay_duoc("bao_tri", vai) or _co_viec_tai_san(nguoi, vai) or thay_duoc("meta_tru_the", vai) or _viec_brief(nguoi, vai) or _viec_ke_hoach_mkt(nguoi, vai) or _viec_tim_khach_si(nguoi, vai) or _viec_giam_gia_app(nguoi, vai)):
+		if not (_viec_goi_y(nguoi) or _co_viec_nhan_su(nguoi, vai) or thay_duoc("bao_tri", vai) or _co_viec_tai_san(nguoi, vai) or thay_duoc("meta_tru_the", vai) or thay_duoc("danh_gia_google", vai) or _viec_brief(nguoi, vai) or _viec_ke_hoach_mkt(nguoi, vai) or _viec_tim_khach_si(nguoi, vai) or _viec_giam_gia_app(nguoi, vai)):
 			_kiem_quyen()
 		chi_viec_giao = True
 	kho = _kho_cua(nguoi)
@@ -1057,6 +1040,7 @@ def danh_sach(loai="", trang_thai=""):
 		("tai_san", lambda: _viec_tai_san(nguoi, vai)),
 		("meta_tru_the", lambda: _viec_meta_tru_the(vai)),
 		("don_event", lambda: _viec_don_event(nguoi, vai)),
+		("danh_gia_google", lambda: _viec_danh_gia_google()),
 	]
 
 	if chi_viec_giao:
@@ -1088,12 +1072,12 @@ def danh_sach(loai="", trang_thai=""):
 	for v in tat_ca:
 		dem_loai[v["loai"]] = dem_loai.get(v["loai"], 0) + 1
 	loai = (loai or "").strip()
-	trong_loai = [v for v in tat_ca if not loai or v["loai"] == loai]
+	trong_loai = [v for v in tat_ca if khop_loc(loai, v["loai"])]
 	for v in trong_loai:
 		dem_tt[v["tt"]] = dem_tt.get(v["tt"], 0) + 1
 
 	tt = (trang_thai or "").strip()
-	hien = [v for v in trong_loai if not tt or v["tt"] == tt]
+	hien = [v for v in trong_loai if khop_loc(tt, v["tt"])]
 	# Việc trễ hẹn lên đầu, rồi tới hạn gần nhất.
 	hien.sort(key=lambda v: (0 if v.get("tt") in ("tre_hen", "qua_han") else 1, v.get("ngay") or "9"))
 

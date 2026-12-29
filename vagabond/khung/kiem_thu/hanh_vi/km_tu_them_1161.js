@@ -16,7 +16,7 @@ la('Tặng món đang bật', co({ cach_thuc: 'Tang mon', tu_them: 1 }), [true, 
 la('Mua X tặng Y đang bật', co({ cach_thuc: 'Mua X tang Y', tu_them: 1 }), [true, true, true, false, true]);
 la('đổi sang cách thức khác thì không còn tự thêm', g.kmTuThem({ cach_thuc: 'Giam tong hoa don', tu_them: 1 }), false);
 la('câu web', [g.kmLyDoWeb({ cach_thuc: 'Tang mon', tu_them: 0 }) !== '', g.kmLyDoWeb({ cach_thuc: 'Tang mon', tu_them: 1, kenh: '', quay: '' })], [true, '']);
-/* v1168: ô Tổng số món quà nằm trong phiếu, đọc lại lúc lưu, chỉ hiện ở chương trình tặng món; danh sách và màn mùa đếm theo món. */
+/* v1179: ô Tổng số món quà nằm trong phiếu, đọc lại lúc lưu, chỉ hiện ở chương trình tặng món; danh sách và màn mùa đếm theo món. */
 la('ô số món quà chỉ ở chương trình tặng', [/kmLaTang\(k\) \? kmO\('TỔNG SỐ MÓN QUÀ', 'kmSoQua', k\.so_qua_toi_da/.test(src), /k\.so_qua_toi_da = kmN\('kmSoQua'\)/.test(src)], [true, true]);
 var src2 = fs.readFileSync(path.resolve(__dirname, '..', '..', '..', 'public', 'js', 'bep', '11-khach-ca-hop-dong.js'), 'utf8'), a2 = src2.indexOf('function mvChuQua(');
 g.money = String; g.mvNgay = String; vm.runInContext(src2.slice(a2, src2.indexOf('\n}', a2) + 2), g);

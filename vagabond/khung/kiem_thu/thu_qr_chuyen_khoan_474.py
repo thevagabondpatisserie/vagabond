@@ -83,7 +83,7 @@ def _khung_pdf():
  tree=ast.parse((GOC/'vagabond/cong_no.py').read_text())
  f=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='_phieu_html')
  d=dict(qr=dict(bank='MB',stk='123',ten='Vagabond'),tong_tien=1000,ma_phieu='THUQR')
- env=dict(xem_phieu=lambda name:d,frappe=types.SimpleNamespace(utils=types.SimpleNamespace(escape_html=html.escape),db=types.SimpleNamespace(get_value=lambda *a:""),session=types.SimpleNamespace(user="test")),flt=lambda v:float(v or 0),_ngay_vn=lambda v:'',_tien_vn=lambda v:str(v),_chu_so_tien=lambda v:'Một nghìn',TEN_NGAN_HANG_DAY_DU={})
+ env=dict(_doc_xem_phieu=lambda name:d,frappe=types.SimpleNamespace(utils=types.SimpleNamespace(escape_html=html.escape),db=types.SimpleNamespace(get_value=lambda *a:""),session=types.SimpleNamespace(user="test")),flt=lambda v:float(v or 0),_ngay_vn=lambda v:'',_tien_vn=lambda v:str(v),_chu_so_tien=lambda v:'Một nghìn',TEN_NGAN_HANG_DAY_DU={})
  exec(compile(ast.Module(body=[f],type_ignores=[]),'cong_no.py','exec'),env)
  env['_qr_data_uri']=lambda *a:'data:image/svg+xml;base64,QR'
  co=env['_phieu_html']('THUQR')

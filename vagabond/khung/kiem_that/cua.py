@@ -217,7 +217,7 @@ from vagabond.khung.kiem_that import thu_viec_da_xong_806  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_nhan_su_them_712  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_mua_vu_web_693  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_qua_tang_1161  # noqa: F401,E402
-from vagabond.khung.kiem_that import thu_so_qua_1168  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_so_qua_1179  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_seo_mua_708  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_in_san_714  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_indexnow_716  # noqa: F401,E402
@@ -397,6 +397,7 @@ from vagabond.khung.kiem_that import thu_quyen_vao_b2a  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_ma_ngung_ke_hoach_1133  # noqa: F401,E402
 # v1134 máy tự ghi sản xuất bánh mỗi đêm.
 from vagabond.khung.kiem_that import thu_may_ghi_sx_1134  # noqa: F401,E402
+from vagabond.khung.kiem_that import thu_tu_chuyen_nvl_1170  # noqa: F401,E402
 # v1135 hộp Tết: phí giao từ 5 hộp qua đúng cửa tạo đơn, thẻ vị có hình, bản vá chạy thật.
 from vagabond.khung.kiem_that import thu_hop_tet_vi_phi_1135  # noqa: F401,E402
 # B2b.1 cửa đọc theo bảng cho Báo cáo, Danh mục.
@@ -411,3 +412,7 @@ from vagabond.khung.kiem_that import thu_doi_nguoi_1150  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_tk_chi_1154  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_can_phan_cong_1159  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_goi_y_giao_1162  # noqa: F401,E402
+# v1168 bộ lọc đã lưu (riêng, dùng chung), bản vá gieo bộ chung, bộ lọc mới của Chat tư vấn khách.
+from vagabond.khung.kiem_that import thu_loc_nhieu_1168  # noqa: F401,E402
+# v1172 nhập, xuất, điều chuyển kho: yêu cầu giao một phần, giao bù, gửi hai lần, hàng đã kiểm kê.
+from vagabond.khung.kiem_that import thu_kho_nen_1172  # noqa: F401,E402

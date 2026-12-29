@@ -27,9 +27,7 @@ function bgdDoiDiem(ma) {
    chua_gia (đã bán mà chưa có giá riêng), tat_ca, hoặc "nhom:<nhóm món>". */
 function bgdLoc(mon, chip, tim) {
   return (mon || []).filter(function (m) {
-    if (chip === 'da_ban' && !(+m.da_ban > 0)) return false;
-    if (chip === 'chua_gia' && !(+m.da_ban > 0 && !(+m.gia_diem > 0))) return false;
-    if (String(chip || '').indexOf('nhom:') === 0 && m.nhom !== chip.slice(5)) return false;
+    if (!locQua(chip, function (k) { return k === 'da_ban' ? +m.da_ban > 0 : k === 'chua_gia' ? +m.da_ban > 0 && !(+m.gia_diem > 0) : k.indexOf('nhom:') === 0 ? m.nhom === k.slice(5) : true; })) return false;
     if (tim && !vgbKhop([m.ten, m.ma, m.nhom], tim)) return false;
     return true;
   });
@@ -89,7 +87,7 @@ function bgdVe() {
   var chip = function (k, chu, so) { return posChipNut('data-bgdchip="' + h(k) + '"', chu + (so != null ? ' · ' + money(so) : ''), BGD.chip === k, false, '#0d9488'); };
   html += '<div class="card" style="padding:10px 12px;display:flex;flex-direction:column;gap:9px">' +
     '<div style="font-size:13.5px;color:#475467;line-height:1.5"><b style="color:#101828">' + h(d.ten || tenNgan) + '</b> · món có giá ở đây thì quầy bán giá này, ô trống là bán giá chung.</div>' +
-    locGon([{ ten: 'Nhóm món', html: kmHangChip(chip('da_ban', 'Đã bán ở ' + h(tenNgan) + ' ' + (kq.so_ngay || 30) + ' ngày', daBan.length) +
+    locGon([{ ten: 'Nhóm món', tap: BGD.chip === 'tat_ca' ? '' : BGD.chip, html: kmHangChip(chip('da_ban', 'Đã bán ở ' + h(tenNgan) + ' ' + (kq.so_ngay || 30) + ' ngày', daBan.length) +
       chip('chua_gia', 'Chưa có giá ' + h(tenNgan), chuaGia.length) +
       Object.keys(nhom).sort().map(function (n) { return chip('nhom:' + n, h(n), nhom[n]); }).join('') +
       chip('tat_ca', 'Tất cả món bán', mon.length)) }]) +

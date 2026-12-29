@@ -213,7 +213,7 @@ def _khong_don_cu():
 @ca("v667 màn kế toán: thấy OnePay đã về theo bảng kê và phần nộp thừa máy tính, cùng hàm với lúc Sales lập")
 def _ke_toan():
 	import inspect
-	than = inspect.getsource(ht.chi_tiet)
+	than = inspect.getsource(ht._doc_chi_tiet)
 	dung("đọc OnePay theo đơn cũ ghi trên phiếu", '_onepay_da_ve(si, d.get("don_tra_tien")' in than)
 	dung("phần nộp thừa cùng một hàm", "_tien_da_nhan_tien_du(si" in than and "tran_tien_du(" in than)
 

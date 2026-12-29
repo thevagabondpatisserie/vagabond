@@ -41,7 +41,7 @@
 .si-tbl td{padding:10px 4px;border-bottom:1px solid var(--line-2);vertical-align:middle}
 .si-tbl td.n{color:var(--paper)}
 .si-tbl td.n small{display:block;color:var(--fog-2);font-size:13px;margin-top:2px}
-.si-tbl td.n small.amber,.amber{color:var(--amber)}
+.si-tbl td.n small.amber,.amber{color:var(--cyan)}
 .si-tbl td.p{color:var(--cyan);text-align:right;white-space:nowrap}
 .si-tbl td.q{text-align:right;white-space:nowrap}
 .si-anh{width:52px}
@@ -55,7 +55,7 @@
 .si-sum .t{color:var(--paper)}
 .si-sum .t b{color:var(--cyan);font-size:17px}
 .si-tt{font-family:var(--sans);font-size:14px;padding:10px 12px;margin-top:14px;border:1px solid var(--line)}
-.si-tt.cho{border-color:var(--amber);color:var(--amber)}
+.si-tt.cho{border-color:rgba(255,255,255,.45);color:var(--paper)}
 .si-tt.ok{border-color:var(--cyan);color:var(--cyan)}
 .si-qr{margin-top:14px}
 .si-qr img{background:#fff;padding:8px;margin:0 auto;width:220px;height:220px}

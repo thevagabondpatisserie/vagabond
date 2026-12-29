@@ -843,7 +843,12 @@ def luu_tk_gd(tk=""):
 @frappe.whitelist()
 def ds(tim=""):
 	"""Danh sách khách đang có tiền trả trước, số dư từng người."""
-	_quyen()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("SODU", _quyen)
+	return _doc_ds(tim)
+
+
+def _doc_ds(tim=""):
 	nap = cac_phieu_nap()
 	giu = _dong_giu_cho()
 	theo = {}
@@ -865,13 +870,16 @@ def ds(tim=""):
 		s.update({"khach": o["khach"], "ten": o["ten"], "lan_cuoi": o["lan_cuoi"]})
 		ra.append(s)
 	ra.sort(key=lambda x: (-x["kha_dung_tam"], x["ten"]))
-	return {"khach": ra, "la_ke_toan": 1 if _la_ke_toan() else 0}
+	return {"khach": ra, "la_ke_toan": 1 if _la_ke_toan() else 0,
+		**({"chi_doc": 1} if not _co_quyen_cu() else {})}
 
 
 @frappe.whitelist()
 def so_khach(khach):
 	"""Sổ của một khách: từng lần nạp, từng đơn đã trừ, từng đơn đang giữ chỗ."""
-	_quyen()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("SODU", _quyen)
+	chi_doc = not _co_quyen_cu()
 	khach = chuoi(khach)
 	if not frappe.db.exists("Customer", khach):
 		frappe.throw("Không có khách %s." % khach)
@@ -894,8 +902,11 @@ def so_khach(khach):
 			filters={"reference_name": ["in", ten_nap], "parenttype": SI, "docstatus": 1},
 			fields=["parent", "allocated_amount"], limit_page_length=0,
 		):
-			hd = frappe.db.get_value(SI, a.parent, ["posting_date", "custom_pancake_display_id",
+			loc_hd = {"name": a.parent, "company": _cong_ty(), "customer": khach, "docstatus": 1} if chi_doc else a.parent
+			hd = frappe.db.get_value(SI, loc_hd, ["posting_date", "custom_pancake_display_id",
 				"grand_total"], as_dict=True) or {}
+			if chi_doc and not hd:
+				continue
 			dong.append({
 				"loai": "tru", "ngay": str(hd.get("posting_date") or ""), "chung_tu": a.parent,
 				"doctype": SI, "so": tron(a.allocated_amount),
@@ -914,7 +925,7 @@ def so_khach(khach):
 	# v851: phiếu hoàn cọc của khách (chờ chuyển, đã ghi sổ, đã huỷ).
 	from vagabond import hoan_coc
 
-	cac_hoan = hoan_coc.cua_khach(khach)
+	cac_hoan = hoan_coc.cua_khach(khach, chi_doc=True) if chi_doc else hoan_coc.cua_khach(khach)
 	for hc in cac_hoan:
 		if hc["trang_thai"] == hoan_coc.TT_HUY:
 			continue
@@ -931,6 +942,9 @@ def so_khach(khach):
 	s.update({"khach": khach, "ten": frappe.db.get_value("Customer", khach, "customer_name"),
 		"dong": dong, "la_ke_toan": 1 if _la_ke_toan() else 0,
 		"hoan": [h for h in cac_hoan if h["trang_thai"] in hoan_coc.TT_MO]})
+	if chi_doc:
+		s.update(chi_doc=1, hoan_duoc=0, coc_du=None)
+		return s
 	# Cọc vào TK cá nhân Giám đốc còn hoàn được bao nhiêu, và hợp đồng đã thu đủ (nếu có).
 	try:
 		toi_da, con_coc, _s = hoan_coc._toi_da(khach)
@@ -1279,3 +1293,25 @@ def thu_nap_tai_quay(quay, tu_luc, den_luc, theo_ngay=False):
 		k = chuoi(r.mode_of_payment) or "Chưa rõ"
 		ra[k] = ra.get(k, 0.0) + flt(r.paid_amount)
 	return ra
+
+
+def _co_quyen_cu():
+	from vagabond.ban_hang import QUYEN_BAN_VA_KE_TOAN
+	return bool(QUYEN_BAN_VA_KE_TOAN & set(frappe.get_roles()))
+
+
+@frappe.whitelist()
+def xem_hoan_coc(khach, ten):
+	"""Hồ sơ hẹp từ sổ khách, giữ cửa thao tác hoàn cọc ở hoan_coc."""
+	from vagabond.quyen_vao import kiem_doc_o
+	from vagabond import hoan_coc as h
+	kiem_doc_o("SODU", _quyen)
+	if _co_quyen_cu():
+		return h.chi_tiet(ten)
+	rows = frappe.get_all(h.DT, filters={"name": chuoi(ten), "khach": chuoi(khach),
+		"cong_ty": _cong_ty()}, fields=h.O_DOC_SO, limit_page_length=1)
+	if not rows:
+		frappe.throw("Phiếu không thuộc sổ khách đang xem.", frappe.PermissionError)
+	result = h._ban_ghi(rows[0])
+	result.update(chi_doc=1, la_ke_toan=0, sao_ke=[], so_anh=0, tk_gd=None)
+	return result

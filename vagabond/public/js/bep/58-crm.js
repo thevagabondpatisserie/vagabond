@@ -312,12 +312,12 @@ function crmGoiLoc(ds, tt, cd, tim) {
   var so = String(tim || '').replace(/[^0-9]/g, '');
   var chiSo = so.length >= 3 && so.length === String(tim || '').replace(/[\s.+-]/g, '').length;
   return (ds || []).filter(function (r) {
-    if (cd && r.chien_dich !== cd) return false;
+    if (!locKhop(cd, r.chien_dich)) return false;
     if (tim) {
       if (chiSo) return String(r.sdt || '').replace(/[^0-9]/g, '').indexOf(so) >= 0;
       return vgbKhop([r.ten_khach, r.khach], tim);
     }
-    return !tt || r.trang_thai === tt;
+    return locKhop(tt, r.trang_thai);
   });
 }
 
@@ -349,7 +349,7 @@ async function scrCrmGoi(daCo) {
   var html = '';
   dsCd.forEach(function (k) {
     var c = cd[k];
-    if (crmGoiCd && crmGoiCd !== k) return;
+    if (!locKhop(crmGoiCd, k)) return;
     html += '<div class="card" data-crmcd="' + h(k) + '" style="padding:12px 14px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14.5px">' +
       '<span>' + h(c.ten) + '</span><b>Đã gọi ' + c.xong + ' / ' + c.tong + '</b></div>' +
       '<div style="height:8px;background:#f0f2f6;border-radius:4px;overflow:hidden;margin-top:6px"><i style="display:block;height:100%;background:#50DBF2;width:' +
@@ -361,14 +361,14 @@ async function scrCrmGoi(daCo) {
   /* Thanh công cụ chung (AGENTS 2b.3, 2b.5): chip trạng thái có đếm, chip
      chiến dịch khi có hơn một chiến dịch, ô tìm tên hoặc số điện thoại. */
   var dem = {}, demCd = {};
-  ds.filter(function (r) { return !crmGoiCd || r.chien_dich === crmGoiCd; }).forEach(function (r) {
+  ds.filter(function (r) { return locKhop(crmGoiCd, r.chien_dich); }).forEach(function (r) {
     dem[r.trang_thai] = (dem[r.trang_thai] || 0) + 1; dem.tat_ca = (dem.tat_ca || 0) + 1;
   });
   ds.forEach(function (r) { demCd[r.chien_dich] = (demCd[r.chien_dich] || 0) + 1; demCd.tat_ca = (demCd.tat_ca || 0) + 1; });
   var cc = {
     ma: 'crmGoi',
-    chang: { ds: CRM_TT_GOI.map(function (t) { return { k: t, ten: t }; }), dem: dem, chon: crmGoiTt, tatCa: 'Tất cả' },
-    ho: dsCd.length > 1 ? [{ k: 'cd', tatCa: 'Mọi chiến dịch', chon: crmGoiCd, dem: demCd,
+    chang: { nhieu: 1, ds: CRM_TT_GOI.map(function (t) { return { k: t, ten: t }; }), dem: dem, chon: crmGoiTt, tatCa: 'Tất cả' },
+    ho: dsCd.length > 1 ? [{ k: 'cd', nhieu: 1, tatCa: 'Mọi chiến dịch', chon: crmGoiCd, dem: demCd,
       ds: dsCd.map(function (k) { return { k: k, ten: cd[k].ten }; }) }] : [],
     tim: { gt: crmGoiTim, goiY: '🔎 Tìm tên khách, số điện thoại' }
   };
@@ -721,9 +721,9 @@ async function scrCrmDongY(them) {
     ma: 'crmDy',
     chang: { ds: [{ k: 'Đồng ý', ten: 'Đồng ý' }, { k: 'Từ chối', ten: 'Từ chối' }], dem: null, chon: crmDyLoc, tatCa: 'Tất cả' },
     ho: [
-      { k: 'kenh', tatCa: 'Mọi kênh', chon: crmDyKenh, dem: null, mau: '#0B7C93',
+      { k: 'kenh', nhieu: 1, tatCa: 'Mọi kênh', chon: crmDyKenh, dem: null, mau: '#0B7C93',
         ds: CRM_KENH.map(function (k) { return { k: k, ten: CRM_IC_KENH[k] + ' ' + k }; }) },
-      { k: 'noi', tatCa: 'Mọi nơi ghi', chon: crmDyNoi, dem: d.theo_noi || null,
+      { k: 'noi', nhieu: 1, tatCa: 'Mọi nơi ghi', chon: crmDyNoi, dem: d.theo_noi || null,
         ds: CRM_NOI_GHI.map(function (x) { return { k: x[0], ten: x[1] + ' ' + x[0] }; }) }
     ],
     tim: { gt: crmDyTim, goiY: '🔎 Tìm tên khách, mã khách, số điện thoại' }
@@ -795,7 +795,7 @@ async function scrCrmCdDs(them) {
   var dem = d.dem || {};
   var cc = {
     ma: 'crmCd',
-    chang: { ds: ['Nháp', 'Đang chạy', 'Đã kết thúc'].map(function (t) { return { k: t, ten: t }; }), dem: dem, chon: crmCdTt, tatCa: 'Tất cả' },
+    chang: { nhieu: 1, ds: ['Nháp', 'Đang chạy', 'Đã kết thúc'].map(function (t) { return { k: t, ten: t }; }), dem: dem, chon: crmCdTt, tatCa: 'Tất cả' },
     tim: { gt: crmCdTim, goiY: '🔎 Tìm tên hoặc mã chiến dịch' }
   };
   var ds = crmCdDsDong, coGi = +dem.tat_ca || crmCdTim || crmCdTt;
@@ -1321,7 +1321,7 @@ function crmZlThe(k, sua) {
 
 var crmZlLoc = '';
 var CRM_ZL_LOC = [{ k: 'chay', ten: 'Đang chạy' }, { k: 'can', ten: 'Cần xử lý' }, { k: 'tat', ten: 'Đang tắt' }, { k: 'km', ten: 'Có ưu đãi' }];
-function crmZlKhop(k, loc) { return !loc || (loc === 'km' ? !!+k.km : crmZlNhom(k) === loc); }
+function crmZlKhop(k, loc) { return locQua(loc, function (m) { return m === 'km' ? !!+k.km : crmZlNhom(k) === m; }); }
 
 async function scrCrmZalo(dl) {
   if (qvChan('CRMZL', 'Khách hàng và Marketing')) return;
@@ -1337,8 +1337,8 @@ async function scrCrmZalo(dl) {
   var dem = { tat_ca: tat.length };
   CRM_ZL_LOC.forEach(function (c) { dem[c.k] = tat.filter(function (k) { return crmZlKhop(k, c.k); }).length; });
   /* Chip đang chọn mà không còn kịch bản nào khớp (vừa bật, vừa tắt) thì về Tất cả. */
-  if (crmZlLoc && !dem[crmZlLoc]) crmZlLoc = '';
-  var cc = { ma: 'crmZl', chang: { ds: CRM_ZL_LOC, dem: dem, chon: crmZlLoc, tatCa: 'Tất cả' } };
+  if (crmZlLoc && !locTri(crmZlLoc).ds.some(function (k) { return dem[k]; })) crmZlLoc = '';
+  var cc = { ma: 'crmZl', chang: { nhieu: 1, ds: CRM_ZL_LOC, dem: dem, chon: crmZlLoc, tatCa: 'Tất cả' } };
   var hien = tat.filter(function (k) { return crmZlKhop(k, crmZlLoc); });
   var html = '<div style="font-size:13px;color:#667085;margin:0 2px 10px;line-height:1.5">Hệ thống tự gửi tin Zalo cho khách theo mẫu đã được Zalo duyệt. ' +
     'Câu chữ nằm trong mẫu, hệ thống chỉ điền tên khách, mã hoá đơn, điểm, mã voucher. Mỗi tin tốn phí theo giá Zalo ghi trên từng kịch bản.</div>' +
@@ -1508,7 +1508,7 @@ async function scrCrmZaloTin(ma, them) {
   crmZlTinDong = bat ? crmZlTinDong.concat(d.ds || []) : (d.ds || []);
   crmZlTinCon = +d.con_nua ? 1 : 0;
   if (!bat) crmZlTinDem = d.dem || null;
-  var cc = { ma: 'crmZlTin', chang: { ds: ['Đã gửi', 'Chờ gửi', 'Lỗi', 'Bỏ qua'].map(function (t) { return { k: t, ten: t }; }), dem: crmZlTinDem, chon: crmZlTinTt, tatCa: 'Tất cả' },
+  var cc = { ma: 'crmZlTin', chang: { nhieu: 1, ds: ['Đã gửi', 'Chờ gửi', 'Lỗi', 'Bỏ qua'].map(function (t) { return { k: t, ten: t }; }), dem: crmZlTinDem, chon: crmZlTinTt, tatCa: 'Tất cả' },
     /* Codex PR #517 vòng 6: chip khoảng ngày dùng chung, lọc ở máy chủ; số đếm trạng thái theo phạm vi lọc (AGENTS.md mục 3). */
     ky: { chon: crmZlTinKy, tu: crmZlTinTu, den: crmZlTinDen },
     /* Codex PR #517 vòng 2: tìm ở máy chủ, ra cả dòng chưa tải (AGENTS.md 2b.5). */
@@ -1614,8 +1614,8 @@ function hnVe() {
     '<div style="font-size:14px;color:var(--ui-ink,#101828);line-height:1.5">' + h('Khách đã muốn mua mà chưa xong. ' + (tk.tong ? tk.tong + ' cơ hội trong khoảng đã chọn: máy tự đóng ' + tk.tu_dong + ', nhân viên xử lý ' + tk.nhan_vien + ', khách đã mua ' + tk.da_mua + '.' : 'Chưa có cơ hội nào trong khoảng đã chọn.')) + '</div>' +
     ((tk.tong || 0) > 4 || HN.tim ? '<input class="nt" id="hnTim" type="search" placeholder="Tìm tên khách, số điện thoại" value="' + h(HN.tim) + '" style="height:46px;text-align:left;font-size:15px;font-weight:400;padding:0 14px">' : '') +
     locGon([
-      { ten: 'Trạng thái', html: ccHang(c1) },
-      { ten: 'Nguồn', html: ccHang(c2) },
+      { ten: 'Trạng thái', tap: HN.tt, html: ccHang(c1) },
+      { ten: 'Nguồn', tap: HN.nguon, html: ccHang(c2) },
       { ten: 'Khoảng ngày', ngay: 1, html: ccHang(c3) }]) + '</div>';
   var k = frame('Hôm nay', dau + '<div id="hnDs">' + hnDsHtml() + '</div>' + hnQuyTacHtml(kq) + '<div style="height:20px"></div>');
   var o = k.querySelector('#hnTim'), hen = null;
@@ -1889,8 +1889,8 @@ async function mzDs(moi) {
   if (!moi) busy(false);
   if (!con()) return;
   mzDl = d;
-  var chang = d.trang_thai.filter(function (x) { return (d.dem_tt || {})[x.k] || mzLoc.tt === x.k; });
-  var cc = { ma: 'mz', chang: { ds: chang, dem: d.dem_tt, chon: mzLoc.tt, tatCa: 'Tất cả' },
+  var chang = d.trang_thai.filter(function (x) { return (d.dem_tt || {})[x.k] || locTri(mzLoc.tt).ds.indexOf(x.k) >= 0; });
+  var cc = { ma: 'mz', chang: { nhieu: 1, ds: chang, dem: d.dem_tt, chon: mzLoc.tt, tatCa: 'Tất cả' },
     ho: [{ k: 'dung', ds: [{ k: 'dang', ten: 'Đang dùng' }, { k: 'chua', ten: 'Chưa dùng' }], dem: d.dem_dung, chon: mzLoc.dung, tatCa: 'Mọi mẫu' }],
     ky: { chon: mzLoc.ky, tu: mzLoc.tu, den: mzLoc.den }, tim: { goiY: 'Tìm tên mẫu, mã mẫu', gt: mzLoc.tim } };
   var coLoc = Object.keys(mzLoc).some(function (k) { return mzLoc[k]; });
@@ -2203,7 +2203,7 @@ async function mzXoa() {
 
 /* ===== v1127 Đánh giá Google (danh_gia_google.py).
    Anh Việt 27/12/2026: đưa đánh giá Google về ERP và trả lời tại đây, phần chính ở phân hệ Khách hàng, bên Chat
-   chỉ có nút mở sang. Máy đọc 15 phút một lần, AI soạn sẵn; KHÔNG tự gửi, người bấm Gửi từng câu. Số đếm, điểm
+   chỉ có nút mở sang. Máy đọc 15 phút một lần, AI soạn sẵn; người bấm Gửi từng câu, trừ khi giám đốc bật tự trả lời (28/12/2026). Số đếm, điểm
    trung bình, trạng thái đều do máy chủ trả (điểm trung bình là số của Google). ===== */
 var DGG_P = 'vagabond.danh_gia_google.';
 var DGG = { tt: 'Chưa trả lời', sao: '', ch: '', khoang: '90_ngay', tim: '' }, dggKq = null, dggLuot = 0;
@@ -2265,7 +2265,7 @@ function dggDongHtml(r, i) {
     '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--ui-text-2,#475467)">' + dggSao(r.sao) + '<span>' + h(r.ten_dia_diem + ' · ' + dggLuc(r.sua_luc)) + '</span></div>' +
     '<div style="font-size:14px;line-height:1.5;color:' + (r.noi_dung ? 'var(--ui-ink,#101828)' : '#475467') + ';display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere">' + h(dggTomTat(r)) + '</div>' +
     (r.khach_sua ? '<div style="font-size:13px;font-weight:700;color:#93370d">Khách sửa đánh giá sau khi đã trả lời</div>' : '') +
-    (r.nhap && r.trang_thai === 'Chưa trả lời' ? '<div style="font-size:13px;color:#175cd3">' + h(r.nhap_boi === 'AI' || r.nhap_boi === 'Câu mẫu' ? 'Đã soạn sẵn câu trả lời, chờ bạn đọc và gửi' : 'Đang soạn dở: ' + (r.nhap_boi || '')) + '</div>' : '') + '</div>';
+    (r.nhap && r.trang_thai === 'Chưa trả lời' ? '<div style="font-size:13px;color:#175cd3">' + h(/^(AI|Câu mẫu)(,|$)/.test(r.nhap_boi || '') ? 'Đã soạn sẵn câu trả lời, chờ bạn đọc và gửi' : 'Đang soạn dở: ' + (r.nhap_boi || '')) + '</div>' : '') + '</div>';
 }
 function dggDsHtml() {
   var kq = dggKq || {}, ds = kq.dong || [];
@@ -2291,11 +2291,31 @@ function dggHoSoHtml(kq) {
     return '<div style="display:flex;align-items:center;gap:8px;font-size:14px"><span style="flex:1;min-width:0;color:var(--ui-text-2,#475467)">' + h(x.ten) + '</span><b style="font-size:16px;color:var(--ui-ink,#101828)">' + (x.tb == null ? '-' : h(String(Math.round(x.tb * 10) / 10).replace('.', ','))) + '</b>' + dggMotSao(1) + '<span style="color:var(--ui-text-2,#475467)">' + money(x.tong) + ' đánh giá</span></div>';
   }).join('');
 }
+var DGG_MUC = [['tat', 'Tắt'], ['khen', '4, 5 sao'], ['moi', 'Mọi số sao']];
+/* Khung Tự trả lời: ai cũng thấy đang ở mức nào, giám đốc và quản trị đổi được. */
+function dggTuGuiHtml(kq) {
+  var t = kq.tu_gui || {}, muc = t.muc || 'tat';
+  if (!kq.noi) return '';
+  var chu = muc === 'tat' ? 'AI soạn sẵn, người đọc rồi bấm gửi.' : muc === 'khen' ? 'Đánh giá mới 4, 5 sao: AI trả lời thẳng trên Google. Từ 1 tới 3 sao: AI soạn sẵn, người đọc rồi gửi.' : 'Mọi đánh giá mới: AI trả lời thẳng trên Google, không ai đọc trước.';
+  return '<div class="card" style="padding:14px 16px"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1;min-width:0;font-size:15px;color:var(--ui-ink,#101828)">Tự trả lời đánh giá mới</b>' + ccChip(muc === 'tat' ? 'Đang tắt' : 'Đang bật', muc === 'tat' ? 'x' : 'g') + '</div>' +
+    '<div style="font-size:14px;line-height:1.5;color:var(--ui-text-2,#475467);margin-top:4px">' + chu + (muc !== 'tat' && t.boi ? ' ' + h('Người bật: ' + t.boi + ', ' + dggLuc(t.luc) + '.') : '') + '</div>' +
+    (t.doi ? '<div style="margin-top:10px">' + ccHang(DGG_MUC.map(function (x) { return ccNutChip('data-dggmuc="' + x[0] + '"', x[1], null, muc === x[0], '#0d9488'); }).join('')) + '</div>' : '') + '</div>';
+}
+async function dggDatMuc(k, muc) {
+  if (muc === ((dggKq.tu_gui || {}).muc || 'tat')) return;
+  if (muc !== 'tat' && !(await hoiCo('Bật tự trả lời?', (muc === 'khen' ? 'Đánh giá mới 4, 5 sao' : 'Mọi đánh giá mới, kể cả khách chê,') + ' sẽ được AI trả lời công khai trên Google, không ai đọc lại trước. Đánh giá viết trước lúc bật thì không tự trả lời. Tắt lại lúc nào cũng được.', 'Bật tự trả lời'))) return;
+  try {
+    var r = await api(DGG_P + 'dat_tu_gui', { muc: muc });
+    toast(muc === 'tat' ? 'Đã tắt tự trả lời.' : 'Đã bật tự trả lời.', 3000);
+    dggKq.tu_gui = Object.assign({}, dggKq.tu_gui, r);
+    if (k.isConnected) k.querySelector('#dggMuc').innerHTML = dggTuGuiHtml(dggKq);
+  } catch (e) { toast(errMsg(e), 5000); }
+}
 /* Hàng chip lọc kèm số đếm, tách riêng để lúc gõ tìm thay được mà không đụng ô đang gõ. */
 function dggLocHtml() {
   var kq = dggKq || {}, so = function (ds, t) { var x = (ds || []).filter(function (y) { return y.t === t; })[0]; return x ? x.so : 0; };
   var tongTt = (kq.dem_tt || []).reduce(function (t, x) { return t + (x.t === 'Đã gỡ trên Google' ? 0 : x.so); }, 0);
-  var c1 = DGG_TT.filter(function (x) { return x[0] === 'Chưa trả lời' || x[0] === 'Đã trả lời' || so(kq.dem_tt, x[0]) || DGG.tt === x[0]; }).map(function (x) {
+  var c1 = DGG_TT.filter(function (x) { return x[0] === 'Chưa trả lời' || x[0] === 'Đã trả lời' || so(kq.dem_tt, x[0]) || locTri(DGG.tt).ds.indexOf(x[0]) >= 0; }).map(function (x) {
     return ccNutChip('data-dggtt="' + h(x[0]) + '"', x[1], so(kq.dem_tt, x[0]), DGG.tt === x[0], x[0] === 'Chưa trả lời' ? '#b42318' : '#0d9488');
   }).join('') + ccNutChip('data-dggtt=""', 'Tất cả', tongTt, !DGG.tt);
   var c2 = ccNutChip('data-dggsao=""', 'Mọi số sao', null, !DGG.sao, '#4338ca') + (kq.dem_sao || []).map(function (x) {
@@ -2305,11 +2325,11 @@ function dggLocHtml() {
     return ccNutChip('data-dggch="' + h(x.t) + '"', h(x.t), x.so, DGG.ch === x.t, '#075985');
   }).join('');
   var c4 = DGG_KHOANG.map(function (x) { return ccNutChip('data-dggkg="' + x[0] + '"', x[1], null, DGG.khoang === x[0], '#075985'); }).join('');
-  return locGon([{ ten: 'Trạng thái', html: ccHang(c1) }, { ten: 'Số sao', html: ccHang(c2) }, { ten: 'Cửa hàng', html: ccHang(c3) }, { ten: 'Khoảng ngày', ngay: 1, html: ccHang(c4) }]);
+  return locGon([{ ten: 'Trạng thái', tap: DGG.tt, html: ccHang(c1) }, { ten: 'Số sao', tap: String(DGG.sao || ''), html: ccHang(c2) }, { ten: 'Cửa hàng', tap: DGG.ch, html: ccHang(c3) }, { ten: 'Khoảng ngày', ngay: 1, html: ccHang(c4) }]);
 }
 function dggVe() {
   var kq = dggKq || {}, hs = dggHoSoHtml(kq);
-  var k = frame('Đánh giá Google', dggBaoHtml(kq) + '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' + hs +
+  var k = frame('Đánh giá Google', dggBaoHtml(kq) + '<div id="dggMuc">' + dggTuGuiHtml(kq) + '</div><div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' + hs +
     '<input class="nt" id="dggTim" type="search" aria-label="Tìm đánh giá" placeholder="Tìm tên khách, nội dung" value="' + h(DGG.tim) + '" style="height:46px;text-align:left;font-size:15px;font-weight:400;padding:0 14px">' +
     '<div id="dggLoc">' + dggLocHtml() + '</div></div>' +
     '<div id="dggDs">' + dggDsHtml() + '</div>' +
@@ -2323,6 +2343,7 @@ function dggVe() {
     if ((t = e.target.closest('[data-dggsao]'))) { DGG.sao = t.getAttribute('data-dggsao'); return scrDanhGiaGoogle(); }
     if ((t = e.target.closest('[data-dggch]'))) { DGG.ch = t.getAttribute('data-dggch'); return scrDanhGiaGoogle(); }
     if ((t = e.target.closest('[data-dggkg]'))) { DGG.khoang = t.getAttribute('data-dggkg'); return scrDanhGiaGoogle(); }
+    if ((t = e.target.closest('[data-dggmuc]'))) return dggDatMuc(k, t.getAttribute('data-dggmuc'));
     if ((t = e.target.closest('[data-dggnoi]'))) return dggNoi(t);
     if ((t = e.target.closest('[data-dgglai]'))) {
       t.disabled = true; t.textContent = 'Đang đọc...';
@@ -2378,7 +2399,7 @@ function dggThanHtml(r) {
     }).join('') + '</div>' : '') +
     (r.khach_sua ? '<div style="font-size:14px;font-weight:700;color:#93370d;margin-top:10px">Khách sửa đánh giá sau khi đã trả lời. Đọc lại rồi sửa câu trả lời nếu cần.</div>' : '') +
     (r.link ? '<a href="' + h(r.link) + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:700;color:#175cd3">Mở trên Google</a>' : '') + '</div>' +
-    (r.tra_loi ? '<div class="card" style="padding:14px 16px"><div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#475467);margin-bottom:4px">' + h('Câu đang có trên Google' + (r.tra_loi_luc ? ', ' + dggLuc(r.tra_loi_luc) : '') + (r.nguoi_gui ? ', gửi từ app: ' + r.nguoi_gui : '')) + '</div>' + chu(r.tra_loi) +
+    (r.tra_loi ? '<div class="card" style="padding:14px 16px"><div style="font-size:13px;font-weight:700;color:var(--ui-text-2,#475467);margin-bottom:4px">' + h('Câu đang có trên Google' + (r.tra_loi_luc ? ', ' + dggLuc(r.tra_loi_luc) : '') + (r.may_gui ? ', hệ thống tự gửi' : r.nguoi_gui ? ', gửi từ app: ' + r.nguoi_gui : '')) + '</div>' + chu(r.tra_loi) +
       (r.ly_do_tu_choi ? '<div style="font-size:14px;line-height:1.5;color:#b42318;margin-top:8px">' + h('Google từ chối: ' + r.ly_do_tu_choi + ' Sửa câu rồi gửi lại.') + '</div>' : '') +
       (r.trang_thai === 'Chờ Google duyệt' ? '<div style="font-size:14px;color:#93370d;margin-top:8px">Google đang duyệt, duyệt xong khách mới thấy.</div>' : '') + '</div>' : '');
 }
@@ -2480,8 +2501,8 @@ async function scrDggMo(ma, r) {
 }
 /* THUẦN: câu nhỏ trên ô trả lời, nói câu đang có là của ai. */
 function dggGhi(r) {
-  if (r.nhap && r.nhap_boi === 'AI') return 'AI soạn sẵn. Đọc lại, sửa cho đúng chuyện của khách rồi gửi.';
-  if (r.nhap && r.nhap_boi === 'Câu mẫu') return 'Câu mẫu cho khách chỉ chấm sao. Sửa nếu cần rồi gửi.';
+  if (r.nhap && /^AI(,|$)/.test(r.nhap_boi || '')) return 'AI soạn sẵn. Đọc lại, sửa cho đúng chuyện của khách rồi gửi.';
+  if (r.nhap && /^Câu mẫu(,|$)/.test(r.nhap_boi || '')) return 'Câu mẫu cho khách chỉ chấm sao. Sửa nếu cần rồi gửi.';
   if (r.nhap) return 'Câu đang soạn dở' + (r.nhap_boi ? ' của ' + r.nhap_boi : '') + ', chưa gửi.';
   return 'Câu này hiện công khai trên Google, chỉ gửi khi bạn bấm nút.';
 }

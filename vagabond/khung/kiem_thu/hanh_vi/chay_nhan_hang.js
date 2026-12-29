@@ -68,11 +68,13 @@ function bang(mo, a, b) {
 
 /* ---------- dung moi truong ---------- */
 
-/* Phieu yeu cau dieu chuyen noi bo, dung so do that tren site 06/09/2026:
+/* v1172: yeu cau dieu chuyen bo nut "Da nhan hang"; man nhan theo phieu chi con duong bep giao hang
+   (yeu cau san xuat), nen phieu mau la loai do.
+   Dung so do that tren site 06/09/2026:
    NVLT00109 con 330.000 o Kho Lab nhung chi 50.000 nam o lo con han. */
 function phieuMau(them) {
   var p = {
-    name: 'MAT-MR-0001', docstatus: 1, material_request_type: 'Material Transfer',
+    name: 'MAT-MR-0001', docstatus: 1, material_request_type: 'Manufacture', custom_bep_nhan: 'Bep Lab',
     status: 'Pending', transaction_date: '2026-09-06', schedule_date: '2026-09-06',
     set_from_warehouse: 'Kho Lab - TV', set_warehouse: 'Kho Bep - TV', owner: 'khai',
     items: [{
@@ -178,7 +180,9 @@ function dungMan(canh) {
         return Promise.resolve((ma[1] || []).map(function (m) { return { name: m, has_batch_no: 1 }; }));
       }
       if (dt === 'Batch') return Promise.resolve([{ name: 'NVLT00109-006', expiry_date: '2026-09-11' }]);
-      return Promise.resolve([]);   /* khong co phieu nhap nao, khong co dong giao nao */
+      if (dt === 'Stock Entry Detail') return Promise.resolve(canh.daGiao || []);
+      if (dt === 'Stock Entry') return Promise.resolve((canh.daGiao || []).map(function (x) { return { name: x.parent, docstatus: 1, creation: '2026-09-06 08:00:00' }; }));
+      return Promise.resolve([]);   /* khong co phieu nhap nao */
     },
     confirmSheet: function () { return Promise.resolve(canh.dongY !== 0); },
     busy: function () {},
@@ -218,7 +222,10 @@ function dungMan(canh) {
     layHam(kho, 'bepWhFg'),
     docTep('04-tao-phieu.js').match(/var MR_CHUP[^\n]*\nfunction mrChup\([^\n]*\n/)[0],
     layHam(kho, 'canGiaoBep'),
-    layHam(kho, 'canReceive'),
+    layHam(kho, 'mrDcCon'),
+    layHam(kho, 'mrDcDong'),
+    layHam(kho, 'mrDcKhoi'),
+    layHam(kho, 'mrDongLanCho'),
     layHam(kho, 'scrMRView'),
     layNeuCo(kho, 'soGoTay'),
     layNeuCo(kho, 'mrApSo'),
@@ -246,7 +253,7 @@ function dungMan(canh) {
    cua chinh cai onclick, vi onclick la ham async: loi trong do khong noi len
    qua click() ma nam trong promise. */
 async function moTuManChiTiet(m, idNut, T) {
-  await m.g.scrMRView('MAT-MR-0001', T || { key: 'Material Transfer', title: 'Dieu chuyen noi bo' });
+  await m.g.scrMRView('MAT-MR-0001', T || { key: 'Manufacture', title: 'Yeu cau san xuat' });
   var nut = m.tai.getElementById(idNut);
   if (!nut) throw new Error('Man chi tiet khong co nut #' + idNut);
   try {
@@ -288,7 +295,7 @@ function ca(ten, ham) { CAC_CA.push([ten, ham]); }
 
 ca('1. tu man chi tiet phieu, bam "Da nhan hang" thi man Nhan hang phai MO RA', async function () {
   var m = dungMan();
-  var loi = await moTuManChiTiet(m, 'vRecv');
+  var loi = await moTuManChiTiet(m, 'vGiao');
   dung('nut khong nem loi' + (loi ? ': ' + loi.message : ''), !loi);
   dung('co o so luong', !!m.tai.querySelector('[data-q="0"]'));
   dung('co nut Xac nhan', !!m.tai.getElementById('rcOk'));
@@ -296,7 +303,7 @@ ca('1. tu man chi tiet phieu, bam "Da nhan hang" thi man Nhan hang phai MO RA', 
 
 ca('2. chinh so 60000 roi xac nhan: dong gui di KHONG kem lo, may chu chon', async function () {
   var m = dungMan();
-  await moTuManChiTiet(m, 'vRecv');
+  await moTuManChiTiet(m, 'vGiao');
   goSo(m, 0, 60000);
   await bamXacNhan(m);
   var it = dongGui(m);
@@ -311,7 +318,7 @@ ca('2. chinh so 60000 roi xac nhan: dong gui di KHONG kem lo, may chu chon', asy
 
 ca('3. khong con hoi get_batch_qty, va nguon khong con fefoPick', async function () {
   var m = dungMan();
-  await moTuManChiTiet(m, 'vRecv');
+  await moTuManChiTiet(m, 'vGiao');
   goSo(m, 0, 60000);
   await bamXacNhan(m);
   var co = m.goiApi.filter(function (x) { return String(x.duong).indexOf('get_batch_qty') >= 0; });
@@ -321,7 +328,7 @@ ca('3. khong con hoi get_batch_qty, va nguon khong con fefoPick', async function
 
 ca('4. khong bao gio bao "khong du lo hang" o phia man hinh nua', async function () {
   var m = dungMan();
-  await moTuManChiTiet(m, 'vRecv');
+  await moTuManChiTiet(m, 'vGiao');
   goSo(m, 0, 60000);
   await bamXacNhan(m);
   dung('khong con cau do', m.toast.join(' ').indexOf('không đủ lô hàng') < 0);
@@ -332,7 +339,7 @@ ca('5. giu don vi nguoi go va he so quy doi sau khi qua man', async function () 
   var p = phieuMau();
   p.items[0].uom = 'Tui'; p.items[0].qty = 2; p.items[0].conversion_factor = 1000;
   var m = dungMan({ phieu: p });
-  await moTuManChiTiet(m, 'vRecv');
+  await moTuManChiTiet(m, 'vGiao');
   await bamXacNhan(m);
   var d = dongGui(m)[0];
   bang('don vi nguoi go', d.uom, 'Tui');
@@ -342,7 +349,7 @@ ca('5. giu don vi nguoi go va he so quy doi sau khi qua man', async function () 
 
 ca('6. bam Xac nhan hai lan trong luc dang gui chi tao MOT phieu kho', async function () {
   var m = dungMan();
-  await moTuManChiTiet(m, 'vRecv');
+  await moTuManChiTiet(m, 'vGiao');
   var ok = m.tai.getElementById('rcOk');
   ok.onclick(dg.suKien('click', {}, ok));
   ok.onclick(dg.suKien('click', {}, ok));
@@ -352,7 +359,7 @@ ca('6. bam Xac nhan hai lan trong luc dang gui chi tao MOT phieu kho', async fun
 
 ca('7. gui hong thi bo co, bam lai duoc ngay', async function () {
   var m = dungMan({ hongKhiGui: 1 });
-  await moTuManChiTiet(m, 'vRecv');
+  await moTuManChiTiet(m, 'vGiao');
   await bamXacNhan(m);
   bang('co da duoc bo', m.g.RCV_DANG_GUI, 0);
   dung('co bao loi', m.toast.length > 0);
@@ -360,7 +367,7 @@ ca('7. gui hong thi bo co, bam lai duoc ngay', async function () {
 
 ca('8. nut + khong cho nhan qua so tren phieu', async function () {
   var m = dungMan();
-  await moTuManChiTiet(m, 'vRecv');
+  await moTuManChiTiet(m, 'vGiao');
   var cong = m.tai.querySelector('[data-p="0"]');
   cong.click();
   bang('da o max thi khong tang', m.g.rcv.rows[0].qty, 60000);
@@ -403,7 +410,7 @@ async function guiMatPhanHoi(canh) {
   /* Mac dinh mang VAN DUT sau do (traHong): lan cho khong tu giai quyet
      duoc, nguoi dung con dung truoc man va bam tiep. */
   var m = dungMan(Object.assign({ phieu: phieu100(), hongKhiGui: 1, hongToiLan: 1, traHong: 1 }, canh || {}));
-  await moTuManChiTiet(m, 'vRecv');
+  await moTuManChiTiet(m, 'vGiao');
   goSo(m, 0, 30);
   await bamXacNhan(m);
   bang('lan mot da gui', cacLanGui(m).length, 1);
@@ -463,7 +470,7 @@ ca('13. thoat man roi MO LAI: lan cho doc lai tu localStorage, may tu tra va bao
   var ma1 = maLan(m1, 0);
   /* Mo lai bang mot man moi, dung chung may chu gia va localStorage. */
   var m2 = dungMan({ phieu: phieu100(), mayChu: m1.mayChu, luuTru: m1.luuTru });
-  await moTuManChiTiet(m2, 'vRecv');
+  await moTuManChiTiet(m2, 'vGiao');
   for (var i = 0; i < 20; i++) await new Promise(function (r) { setTimeout(r, 2); });
   var tra = m2.goiApi.filter(function (x) { return x.duong === TRA; });
   bang('da hoi may chu dung ma cu', tra.length && tra[0].ts.ma_lan_nhan, ma1);
@@ -476,7 +483,7 @@ ca('13. thoat man roi MO LAI: lan cho doc lai tu localStorage, may tu tra va bao
 ca('14. thoat man roi mo lai khi may chu CHUA co phieu (mat mang truoc khi luu): giu khoa, gui lai dung ma va payload cu', async function () {
   var m1 = await (async function () {
     var m = dungMan({ phieu: phieu100(), hongKhiGui: 1, hongToiLan: 1, loiTruocKhiLuu: 1 });
-    await moTuManChiTiet(m, 'vRecv');
+    await moTuManChiTiet(m, 'vGiao');
     goSo(m, 0, 30);
     await bamXacNhan(m);
     bang('may chu chua co phieu', soPhieu(m), 0);
@@ -484,7 +491,7 @@ ca('14. thoat man roi mo lai khi may chu CHUA co phieu (mat mang truoc khi luu):
   })();
   var ma1 = maLan(m1, 0);
   var m2 = dungMan({ phieu: phieu100(), mayChu: m1.mayChu, luuTru: m1.luuTru });
-  await moTuManChiTiet(m2, 'vRecv');
+  await moTuManChiTiet(m2, 'vGiao');
   for (var i = 0; i < 20; i++) await new Promise(function (r) { setTimeout(r, 2); });
   dung('van bay bang lan nhan dang cho', coBangCho(m2));
   bang('ma phuc hoi dung', m2.g.rcv.ma_lan, ma1);
@@ -500,9 +507,9 @@ ca('15. sau khi lan cu xac nhan xong, nhan tiep 20 la lan MOI: ma moi, hai phieu
   await bamXacNhan(m);              /* giai quyet lan cu: da co */
   bang('mot phieu sau khi giai quyet', soPhieu(m), 1);
   /* Mo lai man chi tiet: phieu tra ve da nhan 30, con 70. */
-  var p = phieu100(); p.items[0].ordered_qty = 30;
-  var m2 = dungMan({ phieu: p, mayChu: m.mayChu, luuTru: m.luuTru });
-  await moTuManChiTiet(m2, 'vRecv');
+  var p = phieu100();
+  var m2 = dungMan({ phieu: p, daGiao: [{ parent: 'MAT-STE-0009', material_request_item: p.items[0].name, transfer_qty: 30 }], mayChu: m.mayChu, luuTru: m.luuTru });
+  await moTuManChiTiet(m2, 'vGiao');
   dung('khong con bang cho', !coBangCho(m2));
   bang('so con phai nhan tai lai la 70', m2.g.rcv.rows[0].max, 70);
   goSo(m2, 0, 20);
@@ -514,7 +521,7 @@ ca('15. sau khi lan cu xac nhan xong, nhan tiep 20 la lan MOI: ma moi, hai phieu
 
 ca('16. may chu TU CHOI ro rang (417): khong co phieu, khong khoa, sua so roi gui lai la lan moi', async function () {
   var m = dungMan({ phieu: phieu100(), hongKhiGui: 1, hongToiLan: 1, loiRoRang: 1 });
-  await moTuManChiTiet(m, 'vRecv');
+  await moTuManChiTiet(m, 'vGiao');
   goSo(m, 0, 30);
   await bamXacNhan(m);
   bang('khong co phieu', soPhieu(m), 0);
@@ -529,7 +536,7 @@ ca('16. may chu TU CHOI ro rang (417): khong co phieu, khong khoa, sua so roi gu
 
 ca('17. gui xong binh thuong: localStorage sach, ma doi, khong con duong frappe.client.insert/submit', async function () {
   var m = dungMan();
-  await moTuManChiTiet(m, 'vRecv');
+  await moTuManChiTiet(m, 'vGiao');
   await bamXacNhan(m);
   bang('localStorage trong', Object.keys(m.luuTru).length, 0);
   dung('ma da doi sang lan moi', m.g.rcv.ma_lan !== maLan(m, 0));
@@ -537,14 +544,14 @@ ca('17. gui xong binh thuong: localStorage sach, ma doi, khong con duong frappe.
   bang('duong cu khong duoc goi', cu.length, 0);
   var g = cacLanGui(m)[0].ts;
   bang('phieu', g.phieu, 'MAT-MR-0001');
-  bang('kho xuat', g.kho_xuat, 'Kho Lab - TV');
+  bang('kho xuat', g.kho_xuat, 'Kho Lab TP - TV');
   bang('kho nhan', g.kho_nhan, 'Kho Bep - TV');
   dung('dong khong kem batch_no', !('batch_no' in g.dong[0]));
 });
 
 ca('18. chua gui lan nao thi sua so luong la lan nhan khac: ma doi (khong lien quan lan cho)', async function () {
   var m = dungMan();
-  await moTuManChiTiet(m, 'vRecv');
+  await moTuManChiTiet(m, 'vGiao');
   var ma1 = m.g.rcv.ma_lan;
   goSo(m, 0, 50000);
   dung('ma doi khi sua so truoc khi gui', m.g.rcv.ma_lan !== ma1);
@@ -571,7 +578,7 @@ ca('18. chua gui lan nao thi sua so luong la lan nhan khac: ma doi (khong lien q
 ['setItem', 'getItem'].forEach(function (ham) {
   ca('lỗi bộ nhớ ' + ham + ' không phát request nhận', async function () {
     var m = dungMan({ phieu: phieu100() });
-    await moTuManChiTiet(m, 'vRecv');
+    await moTuManChiTiet(m, 'vGiao');
     m.g.localStorage[ham] = function () { throw new Error('Bộ nhớ không dùng được'); };
     await bamXacNhan(m);
     bang('không gửi', cacLanGui(m).length, 0);
@@ -594,7 +601,7 @@ ca('18. chua gui lan nao thi sua so luong la lan nhan khac: ma doi (khong lien q
 ca('dữ liệu chờ hỏng không mở đường nhận mới', async function () {
   var m = dungMan();
   m.g.localStorage.getItem = function () { return '{hong'; };
-  await moTuManChiTiet(m, 'vRecv');
+  await moTuManChiTiet(m, 'vGiao');
   dung('không có nút nhận', !m.tai.getElementById('rcOk'));
   bang('không gửi', cacLanGui(m).length, 0);
 });
@@ -626,13 +633,13 @@ ca('phiếu huỷ chỉ đóng pending sau khi xác nhận đã đối chiếu, 
 [[417, 'NegativeStockError'], [417, 'MandatoryError'], [403, 'PermissionError'], [404, 'DoesNotExistError'], [417, 'LinkValidationError']].forEach(function (loi) {
   ca('lần gửi đầu bị từ chối ' + loi.join('/') + ' thì sửa số và nhận lại được', async function () {
     var m = dungMan({ phieu: phieu100(), hongKhiGui: 1, hongToiLan: 1, loiRoRang: 1, maLoi: loi[0], loaiLoi: loi[1] });
-    await moTuManChiTiet(m, 'vRecv');
+    await moTuManChiTiet(m, 'vGiao');
     goSo(m, 0, 30);
     await bamXacNhan(m);
     bang('không có phiếu', soPhieu(m), 0);
     bang('không có pending', m.g.rcv.cho, null);
     bang('storage đã sạch', Object.keys(m.luuTru).length, 0);
-    await moTuManChiTiet(m, 'vRecv');
+    await moTuManChiTiet(m, 'vGiao');
     goSo(m, 0, 20);
     bang('sửa số được', m.g.rcv.rows[0].qty, 20);
     await bamXacNhan(m);
@@ -718,7 +725,7 @@ ca('Codex 549: go so hong hay 0 het thi bao ro, khong goi may chu', async functi
 });
 
 ca('Codex 549: phieu chuyen kho nhap van nhu cu (chi xem, Gui duyet nguyen phieu)', async function () {
-  var p = phieuMau({ docstatus: 0, status: 'Draft' });
+  var p = phieuMau({ docstatus: 0, status: 'Draft', material_request_type: 'Material Transfer' });
   var m = dungMan({ phieu: p });
   await m.g.scrMRView('MAT-MR-0001', { key: 'Material Transfer', title: 'Dieu chuyen noi bo' });
   dung('khong co o sua', !m.tai.querySelector('[data-q="0"]'));

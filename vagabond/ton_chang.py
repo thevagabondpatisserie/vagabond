@@ -42,6 +42,8 @@ from vagabond.kho_san_xuat import (
 	BTP_SAN_SANG, BTP_SO_CAP, NGUYEN_LIEU, TEN_CHANG, THANH_PHAM,
 )
 
+from vagabond.bo_loc_luu import qua
+
 # Thứ tự đi lên của dây chuyền. Màn hình xếp chip theo đúng thứ tự này.
 THU_TU = (NGUYEN_LIEU, BTP_SO_CAP, BTP_SAN_SANG, THANH_PHAM)
 
@@ -145,15 +147,13 @@ SAI_KHO = "sai_kho"
 def loc_theo_chang(ds, chang):
 	"""Lọc danh sách dòng theo chặng. THUẦN.
 
-	Chặng rỗng nghĩa là lấy hết. Chặng `chua` nghĩa là chỉ lấy các mã chưa
-	phân chặng.
+	Chặng rỗng nghĩa là lấy hết. Chặng `chua` là các mã chưa phân chặng, `sai_kho`
+	là các mã đang nằm sai kho. Chọn nhiều và loại trừ theo bo_loc_thuan.
 	"""
 	c = (chang or "").strip()
 	if not c:
 		return list(ds or [])
-	if c == CHUA_PHAN:
-		return [d for d in (ds or []) if not (d.get("chang") or "")]
-	return [d for d in (ds or []) if (d.get("chang") or "") == c]
+	return [d for d in (ds or []) if qua(c, lambda k: bool(d.get("sai_kho")) if k == SAI_KHO else (d.get("chang") or "") == ("" if k == CHUA_PHAN else k))]
 
 
 def kho_sai_chang(chang_mon, chang_kho):
@@ -371,8 +371,6 @@ def ton_theo_chang(bep=None, chang=None, tim=None, gioi_han=300):
 	d_quyen = bool(set(frappe.get_roles()) & set(QUYEN_GHI))
 	bang = gop_dong(tat_ca)
 	ds = loc_theo_chang(tat_ca, chang)
-	if chang == SAI_KHO:
-		ds = [d for d in tat_ca if d.get("sai_kho")]
 	if tim:
 		# v583: tim theo tung tu, bo dau, bo dau cau (tim_kiem.py).
 		from vagabond import tim_kiem

@@ -2041,7 +2041,7 @@ def cua_toi(tb=None):
 		"tb_tt": tb_tt, "kiem": cd["kiem"], "viec": _viec_cua_ca(hs, [x for x in (ca, nut.get("ca2")) if x], bg),
 		"tang_ca": tang_ca.cho_man(hs, gan, cd), "hoi": cham_hoi.cau_hoi(nut, dong, bg, cd), "thieu": cham_hoi.the_thieu(hs, tinh, cd, bg),
 		"ban_dong_hanh": _phan_vui(hs, "ban_dong_hanh", ca, bg), "dau": _phan_vui(hs, "dau_tich_phuoc", ca, bg),
-		"nhac_hs": _nhac_ho_so(hs),
+		"nhac_hs": _nhac_ho_so(hs), "loi_khen": _phan_vui(hs, "loi_khen", ca, bg),
 	}
 
 
@@ -2057,12 +2057,15 @@ def _nhac_ho_so(hs):
 
 
 def _phan_vui(hs, mo_dun, ca, bg):
-	"""v874: Bạn đồng hành, Đậu tích phước trên màn Chấm công. Lỗi đọc phần này không được làm hỏng
+	"""v874: Bạn đồng hành, Đậu tích phước, v1171 Khách gửi lời khen trên màn Chấm công. Lỗi đọc phần này không được làm hỏng
 	màn chấm công: trả None thì app giữ màn như cũ."""
 	try:
 		if mo_dun == "ban_dong_hanh":
 			from vagabond import ban_dong_hanh
 			return ban_dong_hanh.cho_man(hs)
+		if mo_dun == "loi_khen":
+			from vagabond import danh_gia_google
+			return danh_gia_google.loi_khen(bg)
 		from vagabond import dau_tich_phuoc
 		return dau_tich_phuoc.cho_man(hs, ca, bg)
 	except Exception:

@@ -65,6 +65,7 @@ Hàng nhà cung cấp giao tới thì thủ kho đếm và nhập kho trên app 
 **Lưu ý**
 - Xác nhận xong là phiếu khoá. Nhập sai số thì liên hệ kế toán trưởng.
 - Món nhận thiếu thì phần còn lại vẫn treo trên đơn, nhận tiếp ở thẻ [[Còn phải nhận]].
+- Máy hỏi hàng về trước hay sau lần kiểm kê: chọn đúng giờ hàng tới. Về trước thì số đếm giữ nguyên, không cộng hai lần.
 - Món chưa có giá: máy lấy giá mua gần nhất, không có thì nhập giá 0 và ghi chú để kế toán bổ sung.
 - Hộp "Đã nhận hàng - kiểm tra hạn dùng" chỉ là lời nhắc, không chặn. Kiểm chất lượng thật trước khi dùng.
 
@@ -389,10 +390,11 @@ Phiếu điều chuyển ghi sổ là hàng đã vào kho bạn trong sổ. Ch�
 | Phiếu này chuyển về kho ..., không phải kho bạn phụ trách | Người giữ kho nhận xác nhận |
 
 **Lưu ý**
-- Màn này KHÔNG sửa tồn. Phần nhận thiếu thành việc cần làm cho thủ kho đối chiếu.
+- Mỗi món một dòng, gồm cả phần kho giao dư số xin.
+- Khai thiếu: máy lập phiếu trả về kho giao. Khai thừa: thủ kho đối chiếu.
 - Đã xác nhận thì không xác nhận đè. Khai sai thì báo thủ kho.
 - Phiếu về Kho D1, Kho NVHTN ghi sổ quá 2 giờ chưa xác nhận: nhóm Zalo kho nhận tin VIỆC CẦN LÀM gộp theo kho nhận, mỗi phiếu nhắc một lần, link mở đúng các phiếu trong tin.
-- Hàng xin bằng Yêu cầu điều chuyển nội bộ (phân hệ Đặt hàng, /phan-he-dat-hang): mở phiếu, bấm [[Đã nhận hàng]]. Bước này trừ kho xuất và cộng kho nhận thật.
+- Khai thiếu thì phần thiếu tự quay lại chờ giao trên phiếu xin, không phải xin lại.
 
 ## Xuất điều chuyển hàng sang kho khác
 Từ khoá: điều chuyển, chuyển kho, xuất chuyển, chuyển hàng sang bếp, chuyển bánh ra cửa hàng, chuyển nguyên liệu, material transfer, stock transfer, PDC, chuyển nội bộ
@@ -406,7 +408,7 @@ Chuyển hàng từ kho này sang kho khác. Phiếu ghi sổ ngay.
 **Các bước**
 1. Mở Xuất điều chuyển, bấm nút +.
 2. Chạm ô Kho xuất và ô Kho nhận để chọn kho (máy nhớ lựa chọn lần trước).
-3. Dùng khối Điền nhanh nếu có (xem mục "Điền nhanh phiếu điều chuyển"), hoặc chạm chip một phiếu ở "Yêu cầu điều chuyển chờ giao".
+3. Dùng khối Điền nhanh nếu có (xem mục "Điền nhanh phiếu điều chuyển"), hoặc chạm chip một phiếu ở "Yêu cầu điều chuyển chờ giao". Nhiều phiếu thì bấm nút Tìm.
 4. Bấm [[+ Thêm hàng]] cho món ngoài phần điền sẵn, chọn món (chỉ hiện mã còn tồn ở kho xuất), sửa số lượng.
 5. Ghi chú nếu cần, bấm [[Ghi sổ phiếu chuyển]].
 
@@ -424,8 +426,10 @@ Chuyển hàng từ kho này sang kho khác. Phiếu ghi sổ ngay.
 
 **Lưu ý**
 - Kho D1 và Kho NVHTN đếm và xác nhận ở màn Hàng chuyển về kho tôi. Kho khác không phải bấm.
+- Quên chọn phiếu xin thì máy tự nối phiếu đang chờ trong 14 ngày.
+- Không đủ cho mọi nơi: máy chia nơi cần sớm trước. Số xin nghi nhầm đơn vị để 0.
 - Đổi kho xuất thì phải chọn lại hàng.
-- Hàng đi thẳng từ kho giao sang kho nhận. Phiếu không sinh vận đơn, không hiện ở màn Đơn hàng của Sales.
+- Phiếu không sinh vận đơn.
 
 ## Xuất huỷ hàng hỏng, hết hạn
 Từ khoá: xuất huỷ, huỷ hàng, bỏ hàng, hàng hỏng, hàng hết hạn, hàng vỡ, bánh trưng bày hết ngày, thất thoát, write off, scrap, material issue, PXD
@@ -455,9 +459,11 @@ Hàng hỏng thật, hết hạn, thất thoát thì lập phiếu xuất huỷ.
 **Hạch toán**
 | Nợ | Có | Khi nào |
 |---|---|---|
-| 632 Giá vốn hàng bán | Tài khoản kho xuất | Khi quản lý ghi sổ |
+| 6328 Chênh lệch tồn kho | Tài khoản kho xuất | Khi quản lý ghi sổ |
 
 **Lưu ý**
+- Tab Chờ ghi sổ hiện đủ mọi phiếu đang chờ, kể cả phiếu lập từ lâu.
+- Món đã kiểm kê sau lúc lập phiếu: máy hỏi, đồng ý thì chỉ trừ món chưa kiểm, không trừ hai lần.
 - Hao hụt ngoài định mức kế toán chuyển tay sang 811.
 - Bánh chụp ảnh, mời khách, ăn ca thì dùng Xuất dùng nội bộ.
 - Phiếu điều chuyển đã ghi sổ có nút [[Xuất huỷ hàng này tại ...]] cho hàng nhận về không bán được.
@@ -587,6 +593,7 @@ Trả hàng lỗi, giao sai về nhà cung cấp, neo vào phiếu nhập gốc 
 | 3311 | Tài khoản kho | Khi ghi sổ, ngược phiếu nhập gốc |
 
 **Lưu ý**
+- Một món nằm hai dòng trên phiếu nhập thì gõ số trả ở đúng dòng, mỗi dòng một giá.
 - Phiếu ghi sổ ngay, tồn giảm cùng lúc. Không dùng Xuất huỷ cho hàng trả nhà cung cấp.
 
 ## Xuất bán sỉ, lập phiếu giao hàng cho khách doanh nghiệp
@@ -1059,27 +1066,28 @@ Nhà cung cấp giao một chuyến cho nhiều đơn mua thì đếm và xác n
 - Muốn mở từng phiếu như cũ thì chọn chip [[Từng phiếu]].
 
 ## Nhận hàng điều chuyển không được vì kho xuất chưa đủ hàng
-Từ khoá: nhận hàng không được, kho xuất chưa đủ hàng, chưa đủ hàng để chuyển, Đã nhận hàng, yêu cầu điều chuyển nội bộ, chưa có giá nhập, Tỷ giá định giá, valuation rate
+Từ khoá: nhận hàng không được, kho xuất chưa đủ hàng, chưa đủ hàng để chuyển, Đã nhận hàng, yêu cầu điều chuyển nội bộ, giao một phần, còn thiếu
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Bếp, cửa hàng (bên nhận); kho xuất | Yêu cầu điều chuyển nội bộ (/phan-he-dat-hang) | [[Đã nhận hàng]] |
+| Kho xuất; bếp, cửa hàng (bên nhận) | Yêu cầu điều chuyển nội bộ (/phan-he-dat-hang) | [[Soạn hàng (kho xuất)]] |
 
-Bên nhận bấm Đã nhận hàng mà kho xuất chưa có đủ món trong sổ thì máy chặn, không trừ kho nào.
+Kho xuất ghi sổ một lần lúc chuyển. Bên nhận không lập phiếu, chỉ đếm hàng ở Hàng chuyển về kho tôi. Nút Đã nhận hàng cũ đã bỏ vì trừ kho lần hai.
 
 **Các bước**
-1. Đọc câu báo: món nào thiếu, kho xuất đang có bao nhiêu.
-2. Kho xuất hoàn tất lệnh sản xuất hoặc nhập kho món thiếu vào đúng kho xuất.
-3. Bên nhận mở lại phiếu, bấm [[Đã nhận hàng]].
+1. Mở phiếu yêu cầu, xem từng món: Đã giao, Còn thiếu, kho xuất còn bao nhiêu, kho nào khác đang có.
+2. Kho xuất còn hàng: kho bấm [[Soạn hàng (kho xuất)]], máy điền phần còn thiếu.
+3. Kho xuất hết: bấm [[Xin từ kho đang có hàng]], chọn kho. Máy lập phiếu mới gửi kho đó và bớt đúng phần đó ở phiếu này.
+4. Không cần nữa: người xin bấm [[Thu lại phần chưa giao]].
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
 |---|---|
-| ... chưa đủ hàng để chuyển: .... Bếp hoặc kho cần ghi nhận sản xuất hoặc nhập kho các món này vào ... trước, rồi bấm nhận lại. | Kho xuất hoàn tất lệnh hoặc nhập kho món thiếu, rồi bên nhận bấm lại |
+| Có món vừa được giao đủ trong lúc xem phiếu | Mở lại phiếu lấy số mới |
+| Chỉ người giữ kho xuất mới báo không giao được | Nhờ kho xuất |
 
 **Lưu ý**
-- Trong câu đó, món ghi "kho đang có ..." là thiếu số lượng; món ghi "có hàng nhưng máy chưa có giá nhập, báo kế toán" là kho có hàng mà chưa có giá vốn.
-- Từ 25/10/2026, nhận hàng không được vì kho xuất thiếu thì máy không ghi phiếu nào, nhóm Zalo Kho nhận tin "Nhận hàng không được: kho xuất chưa đủ hàng" kèm phiếu, người bấm, món thiếu.
+- Món làm xong mà sổ chưa có: bếp hoàn tất lệnh sản xuất trước, rồi kho mới chuyển được.
 
 ## Hỏi lại khi còn dòng chưa đánh dấu Đã đếm lúc nhập kho
 Từ khoá: Đã đếm, tick, vòng tròn, nhập kho, nhận hàng, xác nhận nhập kho, chưa đánh dấu, nhập nhầm món chưa về

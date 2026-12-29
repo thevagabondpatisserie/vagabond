@@ -8,6 +8,8 @@ grand_total va outstanding_amount cua cac hoa don da submit.
 import frappe
 from frappe.utils import cint, flt, getdate, nowdate
 
+from vagabond.bo_loc_luu import dieu_kien
+
 # Anh Viet 14/08/2026: *"cấp quyền truy cập cho Loan Anh, thu mua và kế toán"*.
 # Loan Anh dang co vai Sales User nen vao duoc ngay. Them thu mua va ke toan
 # truong vao day cho du bo.
@@ -64,7 +66,7 @@ def danh_sach(trang_thai=None):
 	# Don event co man rieng (o Don event), khong hien o danh sach Hop dong.
 	loc = {"ma_event": ["is", "not set"]}
 	if trang_thai:
-		loc["trang_thai"] = trang_thai
+		loc["trang_thai"] = dieu_kien(trang_thai)
 	ds = frappe.get_all(
 		"Hop Dong Ban Hang",
 		filters=loc,
@@ -86,7 +88,14 @@ def danh_sach(trang_thai=None):
 		hd["co_nguoi_ky"] = 1 if (hd.get("nguoi_ky_a") and hd.get("nguoi_ky_b")) else 0
 		hd["co_ban_chot"] = 1 if (hd.get("tep_hop_dong_chot") or "").strip() else 0
 		hd["con_ngay"] = _con_ngay(hd.get("ngay_su_kien"), hom_nay)
-	return {"rows": ds, "dem": dem_chip(ds), "nhan": NHAN_TT}
+	dem = dem_chip(ds)
+	if trang_thai:
+		# Số trên chip trạng thái là số của cả sổ, không phải của nhóm đang lọc: thiếu thì không chọn thêm nhóm khác được.
+		so = {}
+		for r in frappe.get_all("Hop Dong Ban Hang", filters={"ma_event": ["is", "not set"]}, fields=["trang_thai"], limit_page_length=0):
+			so[r.trang_thai] = so.get(r.trang_thai, 0) + 1
+		dem.update(so, tat_ca=sum(so.values()))
+	return {"rows": ds, "dem": dem, "nhan": NHAN_TT}
 
 
 # Nhan tieng Viet cua trang thai hop dong. De o day chu khong o man hinh

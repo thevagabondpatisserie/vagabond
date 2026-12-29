@@ -115,6 +115,8 @@ def _goi_nhan(frappe, ma_lan, mr, tu_kho, den_kho, ma, so, cty):
 	# material_request_item thì ERPNext validate_with_material_request tìm
 	# không ra dòng MR và đổ AttributeError 'NoneType' ... 'item_code'.
 	dong_mr = frappe.db.get_value("Material Request Item", {"parent": mr, "item_code": ma}, "name")
+	# v1172 cửa này thôi nhận yêu cầu điều chuyển; phép này kiểm mã lần nhận khi hai kết nối gửi cùng lúc.
+	lan_nhan._chan_dieu_chuyen = lambda *a: None
 	return lan_nhan.nhan_theo_phieu(
 		ma_lan_nhan=ma_lan, phieu=mr, kho_xuat=tu_kho, kho_nhan=den_kho, cong_ty=cty,
 		dong=[{

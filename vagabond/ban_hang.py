@@ -1986,7 +1986,7 @@ def _dong_bo_doanh_so(ngay=None, im_lang=False):
 	return kq
 
 
-def _sepay_theo_don(shop_id, ma_dons):
+def _sepay_theo_don(shop_id, ma_dons, cong_ty=None):
 	"""Tien SePay da nhan cho tung don, doc mot lan cho ca bang doanh so.
 
 	Noi dung chuyen khoan do Pancake sinh ra co doan S<shop>O<so don>T, day
@@ -2030,15 +2030,17 @@ def _sepay_theo_don(shop_id, ma_dons):
 		gds = frappe.db.sql(
 			"""select name, description, deposit, withdrawal, reference_number
 			from `tabBank Transaction`
-			where docstatus < 2 and description regexp %s""",
-			mau,
+			where docstatus < 2 and description regexp %s""" +
+			(" and bank_account in (select name from `tabBank Account` where company=%s)" if cong_ty is not None else ""),
+			(mau, cong_ty) if cong_ty is not None else mau,
 			as_dict=True,
 		)
 		if don_erp and noi_tien_don.co_o():
 			gds = list(gds) + list(frappe.db.sql(
 				"""select name, description, deposit, withdrawal, reference_number, vgb_don_noi
-				from `tabBank Transaction` where docstatus < 2 and vgb_don_noi in %(ds)s""",
-				{"ds": tuple(don_erp)}, as_dict=True))
+				from `tabBank Transaction` where docstatus < 2 and vgb_don_noi in %(ds)s""" +
+				(" and bank_account in (select name from `tabBank Account` where company=%(ct)s)" if cong_ty is not None else ""),
+				{"ds": tuple(don_erp), **({"ct": cong_ty} if cong_ty is not None else {})}, as_dict=True))
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "ban_hang: doc giao dich SePay")
 		return {}
@@ -6150,7 +6152,7 @@ def _gd_chua_ai_nhan(ngay=None):
 RE_MA_NGAN_HANG = re.compile(r"[A-Z0-9]{6,40}")
 
 
-def _sepay_theo_tham_chieu(ma, so_ngay=45):
+def _sepay_theo_tham_chieu(ma, so_ngay=45, cong_ty=None):
 	"""Tien theo SO THAM CHIEU ngan hang go tay vao o Ma tham chieu.
 
 	Khop DUNG BANG o `reference_number`, khong dung regexp long: so tham
@@ -6166,8 +6168,9 @@ def _sepay_theo_tham_chieu(ma, so_ngay=45):
 		gds = frappe.db.sql(
 			"""select name, deposit, withdrawal, reference_number
 			from `tabBank Transaction`
-			where docstatus < 2 and date >= %s and upper(trim(reference_number)) = %s""",
-			(add_days(nowdate(), -n), ma), as_dict=True)
+			where docstatus < 2 and date >= %s and upper(trim(reference_number)) = %s""" +
+			(" and bank_account in (select name from `tabBank Account` where company=%s)" if cong_ty is not None else ""),
+			(add_days(nowdate(), -n), ma) + ((cong_ty,) if cong_ty is not None else ()), as_dict=True)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "ban_hang: doc SePay theo tham chieu")
 		return {}

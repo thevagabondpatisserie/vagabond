@@ -191,7 +191,7 @@ function bcThanhKy(anDiem) {
     (anDiem ? '' : posChipNut('data-bcnhap="1"', '🧾 Tính cả đơn chưa ghi sổ', bcNhapDangBat(), false, '#b45309')) +
     '</div>';
   return '<div class="card" style="padding:11px 12px">' +
-    locGon([{ ten: 'Khoảng ngày', ngay: 1, html: kmHangChip(h1) }, { ten: 'Điểm bán', html: anDiem ? '' : kmHangChip(h2) }]) + dieu + ss + '</div>';
+    locGon([{ ten: 'Khoảng ngày', ngay: 1, html: kmHangChip(h1) }, { ten: 'Điểm bán', tap: bcDiem, html: anDiem ? '' : kmHangChip(h2) }]) + dieu + ss + '</div>';
 }
 
 /* Noi tay mot to lap thang tren m-invoice vao don (v527, anh Viet chot
@@ -559,7 +559,7 @@ async function scrBaoCaoXem() {
       kq.pt_loc.map(function (n) { return posChipNut('data-bcpt="' + h(n) + '"', h(n), bcLocPt === n); }).join('')
     );
   }
-  html += locGonThe([{ ten: 'Nguồn đơn', html: hNguon }, { ten: 'Phương thức', html: hPt }]);
+  html += locGonThe([{ ten: 'Nguồn đơn', tap: bcLocNguon, html: hNguon }, { ten: 'Phương thức', tap: bcLocPt, html: hPt }]);
 
   html += '<div class="card" style="padding:10px 12px">' + kmHangChip(
     posChipNut('data-bcxem="bang"', '📋 Bảng', bcXem === 'bang') +

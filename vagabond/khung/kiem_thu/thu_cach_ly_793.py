@@ -121,6 +121,65 @@ def _ham_ghi(f, doc):
     return ham
 
 
+@ca("bench vắt qua nửa đêm: ca hỏng vì sang ngày mới được chạy lại trọn một lần và vẫn phải đạt; không đổi ngày thì đỏ là đỏ")
+def _qua_nua_dem():
+    def chay(ngay, dat_lan, ro_ri=False):
+        """ngay: ngày đọc được lần lượt; dat_lan: lượt thứ mấy của ca thì đạt."""
+        f, n = _nap(ro_ri)
+        con, lan = list(ngay), []
+
+        def ham():
+            lan.append(1)
+            f.db.sql("insert into `tabSingles` (doctype, field, value) values (%s, %s, %s)", (CD, "o", "gia"))
+            n["dung"]("phép so của ca", len(lan) == dat_lan)
+        n["CA"].append(("ca đêm", ham))
+        with patch.dict(n, nowdate=lambda: con.pop(0) if len(con) > 1 else con[0]):
+            k = n["chay_het"](im=0)
+        return len(lan), k["dat"], k["hong"], k["sach"], len(k["qua_nua_dem"])
+    a, b = "2026-12-28", "2026-12-29"
+    la("đổi ngày giữa ca, lượt lại đạt", chay([a, b], 2), (2, 1, 0, 1, 1))
+    la("lượt lại vẫn hỏng thì đỏ, không thử tiếp", chay([a, b], 3), (2, 0, 1, 1, 1))
+    la("không đổi ngày thì đỏ ngay", chay([a, a], 2), (1, 0, 1, 1, 0))
+    la("đạt lúc đổi ngày thì không chạy lại", chay([a, b], 1), (1, 1, 0, 1, 0))
+    # Codex #1173: lượt đầu làm sót dữ liệu ngoài điểm lưu rồi đỏ, lượt sau dọn mất dấu và đạt. Không được chạy lượt sau.
+    def sot(ghi, xoa):
+        f, n = _nap(True)
+        con, lan = [a, b], []
+
+        def ham():
+            lan.append(1)
+            (ghi if len(lan) == 1 else xoa)(f, n)
+            n["dung"]("phép so của ca", len(lan) == 2)
+        n["CA"].append(("ca sót", ham))
+        with patch.dict(n, nowdate=lambda: con.pop(0) if len(con) > 1 else con[0]):
+            k = n["chay_het"](im=0)
+        return len(lan), k["dat"], k["hong"], k["sach"], len(k["qua_nua_dem"])
+    la("lượt đầu để sót Cài đặt thì đỏ luôn, không chạy lại", sot(
+        lambda f, n: f.db.singles.update({(CD, "sot"): "1"}), lambda f, n: f.db.singles.pop((CD, "sot"))), (1, 0, 1, 0, 0))
+
+    def moi_moc(f):
+        return [f.db.du_lieu] + list(f.db.moc.values())
+    for ten, loai, ghi_so in (("đếm được", None, False), ("ca đã ghi vào sổ dọn", "ToDo", True)):
+        def ghi(f, n):
+            khoa = (loai or n["DEM_CANH"][0], "sot")
+            [m.update({khoa: 1}) for m in moi_moc(f)]
+            if ghi_so:
+                n["_DA_TAO"].append(khoa)
+
+        def xoa(f, n):
+            [m.pop((loai or n["DEM_CANH"][0], "sot"), None) for m in moi_moc(f)]
+        la("lượt đầu để sót chứng từ (%s) thì đỏ luôn, không chạy lại" % ten, sot(ghi, xoa), (1, 0, 1, 0, 0))
+    f, n = _nap()
+    f.local.new_doc_templates = ngoai = {"Phiếu": a}
+    thay = []
+    for _ in range(2):
+        n["CA"].append(("ca tạo phiếu", lambda: thay.append(f.local.new_doc_templates.setdefault("Phiếu", b))))
+    n["chay_het"](im=0)
+    la("mỗi ca bắt đầu với bộ mẫu bản ghi trống, không giữ ngày của ca trước", thay, [b, b])
+    dung("sau ca trả lại bộ mẫu của phiên", f.local.new_doc_templates is ngoai and ngoai == {"Phiếu": a})
+    la("mất điểm lưu thì không chạy lại", clt.hong_vi_doi_ngay(["x"], True, a, b), False)
+
+
 @ca("#793 singles_rieng: đọc, ghi Cài đặt đi sang tên giả; dòng thật giữ nguyên; bộ đệm dọn trước và sau")
 def _singles_rieng():
     f, n = _nap()

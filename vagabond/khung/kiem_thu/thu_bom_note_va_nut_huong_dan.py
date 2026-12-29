@@ -258,7 +258,7 @@ def _():
 	ky = MA_CT.split("def danh_sach(")[1].split(")")[0]
 	for t in ("tab=None", "trang_thai=None", "tim=None", "huong_dan=None"):
 		dung("có tham số %s" % t, t in ky)
-	dung("lệch lọc riêng chứ không so bằng", 'if huong_dan == "lech":' in MA_CT)
+	dung("lệch lọc riêng chứ không so bằng", 'x.get("hd_lech") if k == "lech"' in MA_CT)
 	dung("lọc theo cờ lệch", 'x.get("hd_lech")' in MA_CT)
 
 

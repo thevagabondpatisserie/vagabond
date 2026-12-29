@@ -172,7 +172,10 @@ def _khong_ten_nguoi():
 def dem_viet_tat():
 	dem = dict((k, 0) for k in MOC_VIET_TAT)
 	for p in sorted(glob.glob(os.path.join(_goc(), "vagabond", "public", "js", "bep", "*.js"))):
-		for _, c in chuoi_js(io.open(p, encoding="utf-8").read()):
+		nguon = io.open(p, encoding="utf-8").read()
+		# Mã ô trong lời gọi kiểm quyền không hiện ra màn, không tính là chữ viết tắt.
+		nguon = re.sub(r"\b(qvChan\(|qvCo\(|qvLoi\(\w+, ?)(['\"])[\w:]+\2", r"\1\2\2", nguon)
+		for _, c in chuoi_js(nguon):
 			for k in dem:
 				dem[k] += len(re.findall(r"\b%s\b" % k, c))
 	return dem

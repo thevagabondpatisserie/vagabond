@@ -20,7 +20,9 @@ function layHam(src, ten) {
   }
 }
 function layBien(src, ten) { const a = src.indexOf('\nvar ' + ten + ' = '); return src.slice(a + 1, src.indexOf('\n};', a) + 3); }
-const MA = [require('./tim_chung.js'), layHam(NEN, 'h'), layHam(NEN, 'money'), 'var VGB_NGUONG_TIM = 7;',
+const CUA_HS = HS.match(/^var hsCuaDoc = .*;$/m);
+if (!CUA_HS) throw new Error('Thiếu khai báo cửa đọc hồ sơ thật');
+const MA = [CUA_HS[0], require('./tim_chung.js'), layHam(NEN, 'h'), layHam(NEN, 'money'), 'var VGB_NGUONG_TIM = 7;',
   layHam(HOP, 'vgbCanOTim'), layHam(HOP, 'vgbOTim'), layHam(HOP, 'vgbNoiOTim'), layHam(HOP, 'hopKhung'), layHam(HOP, 'hoiChu'), layHam(HOP, 'hoiCo'), layHam(HOP, 'baoTin'),
   layHam(QUAY, 'locHang'), layHam(QUAY, 'locTim'), layHam(CHU, 'vclLaPhieuChi'), layBien(HS, 'LC_MAU'), layHam(HS, 'lcChip'),
   HS.slice(HS.indexOf('\nvar RA = {'))].join('\n;\n');
@@ -58,7 +60,7 @@ function dung(rows, o) {
       return {};
     },
   };
-  that.globalThis = that; vm.createContext(that); vm.runInContext(MA, that, { filename: 'ra_976' });
+  that.globalThis = that; vm.createContext(that); require('./loc_gon_that.js')(that); vm.runInContext(MA, that, { filename: 'ra_976' });
   return { g: that, tai, goi, di, toast, khung, than: () => tai.getElementById('vgbBody'), duyet: () => goi.filter(x => x.duong === 'vagabond.ra_app.duyet') };
 }
 async function cho(n) { for (let i = 0; i < (n || 30); i++) await new Promise(r => setImmediate(r)); }

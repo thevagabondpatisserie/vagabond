@@ -159,7 +159,7 @@ def _dung_phieu():
 	ham = [n for n in cay.body if isinstance(n, ast.FunctionDef) and n.name in ("_phieu_html", "_khoi_hai_cach")]
 	la("đủ hai hàm in phiếu", sorted(n.name for n in ham), ["_khoi_hai_cach", "_phieu_html"])
 	d = dict(qr=dict(bank="MB", stk="123", ten="Vagabond"), tong_tien=1224000, ma_phieu="DNTT-26-11-00002")
-	env = dict(xem_phieu=lambda name: d, frappe=types.SimpleNamespace(utils=types.SimpleNamespace(escape_html=html.escape),
+	env = dict(_doc_xem_phieu=lambda name: d, frappe=types.SimpleNamespace(utils=types.SimpleNamespace(escape_html=html.escape),
 		db=types.SimpleNamespace(get_value=lambda *a: ""), session=types.SimpleNamespace(user="test"),
 		log_error=lambda *a, **k: None, get_traceback=lambda: ""),
 		flt=lambda v: float(v or 0), _ngay_vn=lambda v: "", _tien_vn=lambda v: "{:,.0f}".format(float(v)).replace(",", "."),

@@ -83,8 +83,9 @@ def dung():
 	from vagabond import hang_duoc_mua
 	_dung_nhom(hang_duoc_mua.TRUONG_MOI, "hang_duoc_mua")
 	# v1053: đơn mua phần giao dư, dấu máy tự nối hoá đơn, số đọc từ phiếu giao hàng.
-	from vagabond import chon_phieu_nhap, lech_phieu_giao, nhan_du
+	from vagabond import chon_phieu_nhap, lech_phieu_giao, nhan_du, phieu_xin
 	_dung_nhom(nhan_du.TRUONG_MOI, "nhan_du")
+	_dung_nhom(phieu_xin.TRUONG_MOI, "phieu_xin")
 	_dung_nhom(chon_phieu_nhap.TRUONG_MOI, "chon_phieu_nhap")
 	_dung_nhom(lech_phieu_giao.TRUONG_MOI, "lech_phieu_giao")
 
@@ -512,6 +513,9 @@ def dung():
 	from vagabond import lan_nhan
 
 	_dung_nhom(lan_nhan.TRUONG_MOI, "lan_nhan")
+	# v1172: mã lần gửi cho mọi cửa lập phiếu kho (chong_gui_hai.py).
+	from vagabond import chong_gui_hai
+	_dung_nhom(chong_gui_hai.TRUONG_MOI, "chong_gui_hai")
 	from vagabond import coc_app
 	_dung_nhom(coc_app.TRUONG_MOI, "coc_app")
 	# O chua cau hinh tai khoan nhan chuyen khoan theo diem ban. Doc dau

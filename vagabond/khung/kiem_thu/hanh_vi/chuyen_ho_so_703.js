@@ -232,8 +232,8 @@ function thuMau() {
       nhan_vien: 'E-' + k, nguon: 'iPOS HRM', chi_nhanh: 'Điểm Mẫu A', chuc_vu: 'Nhân viên', loai_nv: 'Toàn thời gian', anh: '', chua_tk: 0 }, them || {});
   }
   function chipThem(m, k, gt) {
-    var ds = m.khung.querySelectorAll('[data-nvthem]');
-    for (var i = 0; i < ds.length; i++) if (ds[i].getAttribute('data-nvthem') === k && ds[i].getAttribute('data-gt') === gt) return ds[i];
+    var ds = m.khung.querySelectorAll('[data-nvt' + k + ']');
+    for (var i = 0; i < ds.length; i++) if (ds[i].getAttribute('data-nvt' + k) === gt) return ds[i];
     return null;
   }
   await ca('v793 ô Nhân viên: lọc Địa điểm làm việc, Chức danh, Cấp quản lý, Loại nhân viên có đếm; bấm chip lọc đúng người; chip Mọi về tất cả; ảnh đại diện thay chữ cái', async function () {

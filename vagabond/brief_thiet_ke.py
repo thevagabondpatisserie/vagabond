@@ -29,6 +29,8 @@ from datetime import date, datetime, timedelta
 
 import frappe
 
+from vagabond.bo_loc_luu import dk_sql, tri, tri_sach
+
 DT = "Vagabond Brief Thiet Ke"
 
 L_MXH, L_BAO_BI, L_VIDEO, L_IN = "Mạng xã hội", "Bao bì", "Video", "In ấn"
@@ -488,9 +490,9 @@ def danh_sach(trang_thai=None, loai=None, han=None, tim=None, trang=1):
 	if not (soan or gd):
 		dk["nguoi"] = "b.nguoi_lam = %(toi)s"
 		gt["toi"] = frappe.session.user
-	if loai in LOAI:
-		dk["loai"] = "b.loai = %(loai)s"
-		gt["loai"] = loai
+	m, v = dk_sql("b.loai", loai, LOAI, "loai")
+	if m:
+		dk["loai"], gt["loai"] = m, v
 	tu, den = khoang_han(han, hn)
 	if tu:
 		dk["han"] = "b.han between %(tu)s and %(den)s"
@@ -499,13 +501,18 @@ def danh_sach(trang_thai=None, loai=None, han=None, tim=None, trang=1):
 	if tim:
 		dk["tim"] = "(b.ten like %(tim)s or b.name like %(tim)s or u.full_name like %(tim)s)"
 		gt["tim"] = "%" + tim.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
-	if trang_thai == "mo":
-		dk["tt"] = mo
-	elif trang_thai == "qua_han":
-		dk["tt"] = mo + " and b.han < %(hn)s"
-	elif trang_thai in TRANG_THAI:
-		dk["tt"] = "b.trang_thai = %(tt)s"
-		gt["tt"] = trang_thai
+
+	def _tt(k):
+		if k == "mo":
+			return mo
+		if k == "qua_han":
+			return mo + " and " + "b.han < %(hn)s"
+		return "b.trang_thai = " + frappe.db.escape(k)
+
+	tru, chon = tri(tri_sach(trang_thai, ("mo", "qua_han") + TRANG_THAI))
+	if chon:
+		# ifnull: dòng thiếu hạn cho ra NULL, loại trừ mà không bọc thì dòng đó biến mất.
+		dk["tt"] = ("not " if tru else "") + "ifnull(%s, 0)" % " or ".join("(%s)" % _tt(k) for k in chon)
 	tu_bang = " from `tab%s` b left join `tabUser` u on u.name = b.nguoi_lam where " % DT
 
 	def _where(bo=""):

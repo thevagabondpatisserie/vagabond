@@ -14,7 +14,7 @@ function ccChip(chu, mau) {
   return '<span style="display:inline-flex;align-items:center;min-height:26px;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;background:' + m[0] + ';color:' + m[1] + '">' + h(chu) + '</span>';
 }
 function ccNutChip(attr, chu, so, dang, mau) {
-  return posChipNut(attr, chu + (so == null ? '' : ' ' + money(so)), dang, false, mau || '#0d9488').replace('style="', 'style="min-height:44px;');
+  return posChipNut(attr, chu + (so == null ? '' : ' <span>' + money(so) + '</span>'), dang, false, mau || '#0d9488').replace('style="', 'style="min-height:44px;');
 }
 /* Công tắc cả dòng: một nút role switch (vùng bấm là cả dòng, máy đọc màn đọc được bật tắt). */
 function ccCongTac(attr, on, nhan, phu) {
@@ -337,7 +337,7 @@ function ccVe() {
   /* Ra ca: bộ câu nghỉ ngơi, thiền (CC_CAU_RA). */
   var cau = ccTheCau(ccCauI >= 0 && ccCauBo === (ra ? 'ra' : 'vao') ? ccCauI : ccCauMoi(ra), !ra, ra);
   ccCauLuc = Date.now();
-  var k = frame('Chấm công', ccTheThieu(kq.thieu) + dau + otcThe(kq.tang_ca) + (ra ? ccTheViec(kq.viec) + bdhTheDau(kq, ra) + cau + bdhGocTinh(kq) : cau + bdhGocTinh(kq) + ccTheViec(kq.viec) + bdhTheDau(kq, ra)) + anhDk + ds + '<div style="height:20px"></div>', {
+  var k = frame('Chấm công', ccTheThieu(kq.thieu) + dau + otcThe(kq.tang_ca) + (ra ? ccTheViec(kq.viec) + bdhTheDau(kq, ra) + cau + ccTheKhen(kq) + bdhGocTinh(kq) : cau + ccTheKhen(kq) + bdhGocTinh(kq) + ccTheViec(kq.viec) + bdhTheDau(kq, ra)) + anhDk + ds + '<div style="height:20px"></div>', {
     footer: '<div style="display:flex;flex-direction:row;gap:8px"><button type="button" class="btn gh" data-cclich="1" style="flex:1;min-height:48px">Lịch làm việc</button>' +
       '<button type="button" class="btn gh" data-ccbs="1" style="flex:1;min-height:48px">Bổ sung công</button></div>'
   });
@@ -901,6 +901,7 @@ function llvKhoang(k, homNay) {
 }
 /* THUẦN: lọc dòng ca theo chip trạng thái. can: cần xử lý (đỏ); cho: chờ duyệt, vàng. */
 function llvLoc(dong, tt) {
+  if (locLaNhieu(tt)) return (dong || []).filter(function (r) { return locQua(tt, function (k) { return llvLoc([r], k).length > 0; }); });
   return (dong || []).filter(function (r) {
     if (tt === 'can') return r.mau === 'r';
     if (tt === 'cho') return r.mau === 'y';
@@ -914,6 +915,7 @@ function llvLoc(dong, tt) {
 var LLV_TT_YC = [['', 'Tất cả'], ['cho', 'Đang chờ'], ['duyet', 'Đã duyệt'], ['khong', 'Từ chối, đã huỷ']];
 /* THUẦN: lọc yêu cầu theo chip. */
 function llvLocYc(ds, tt) {
+  if (locLaNhieu(tt)) return (ds || []).filter(function (r) { return locQua(tt, function (k) { return llvLocYc([r], k).length > 0; }); });
   return (ds || []).filter(function (r) {
     if (tt === 'cho') return r.mau === 'y';
     if (tt === 'duyet') return r.mau === 'g';
@@ -960,7 +962,7 @@ function llvVe() {
   /* Yêu cầu là các yêu cầu gần nhất, không theo khoảng ngày của lịch: ẩn hàng Khoảng ngày cho khỏi hiểu nhầm. */
   var laYc = s.nguon === 'yc' || s.nguon === 'cho_toi';
   var loc = '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' + ccNhanHang('Xem') + ccHang(hN) +
-    locGon([{ ten: 'Trạng thái', html: ccHang(hT) }, { ten: 'Khoảng ngày', ngay: 1, html: laYc ? '' : ccHang(hK) }]) +
+    locGon([{ ten: 'Trạng thái', tap: s.tt || '', html: ccHang(hT) }, { ten: 'Khoảng ngày', ngay: 1, html: laYc ? '' : ccHang(hK) }]) +
     (laYc ? '<div style="font-size:13px;color:var(--ui-text-2,#475467)">Các yêu cầu gần đây nhất, mới nhất ở trên.</div>' : '') + '</div>';
   var than;
   if (s.nguon === 'yc' || s.nguon === 'cho_toi') {
@@ -1443,6 +1445,39 @@ function ccTheCau(i, coTho, ra) {
       '<span style="display:block;font-size:13px;color:#4a535b">30 giây, không bắt buộc</span></span>' +
       '<span aria-hidden="true" style="flex:none;font-size:20px;color:#475467">›</span></button>' : '') +
     '</div>';
+}
+/* THUẦN. v1171 (anh Việt 28/12/2026): "bên dưới pháp ngữ hôm nay đó là Khách gửi lời khen kèm hình 5 ngôi sao kiểu
+   handdraw". Một ngôi sao nét tay: mười đỉnh lệch nhẹ theo i nên năm ngôi không ngôi nào giống ngôi nào, tô màu
+   lem khỏi nét như bút sáp, viền đi hai lượt. */
+function ccSaoTay(i) {
+  function lech(k, bien) { var v = Math.sin((i + 1) * 91.7 + k * 47.3) * 10000; return (v - Math.floor(v) - .5) * 2 * bien; }
+  function net(luot, bien) {
+    var d = [], xoay = lech(luot + 60, .13);
+    for (var k = 0; k <= 10; k++) {
+      var g = -Math.PI / 2 + xoay + (k % 10) * Math.PI / 5, r = k % 2 ? 6.9 : 15.2;
+      var x = 20 + Math.cos(g) * r + lech(k + luot * 20, bien), y = 21 + Math.sin(g) * r + lech(k + 10 + luot * 20, bien);
+      if (!k) d.push('M' + x.toFixed(1) + ' ' + y.toFixed(1));
+      else {
+        var gc = g - Math.PI / 10, rc = 11 + lech(k + 30 + luot * 20, .8);
+        d.push('Q' + (20 + Math.cos(gc) * rc).toFixed(1) + ' ' + (21 + Math.sin(gc) * rc).toFixed(1) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1));
+      }
+    }
+    return d.join('');
+  }
+  return '<svg viewBox="0 0 40 40" width="42" height="42" style="display:block;flex:none">' +
+    '<path d="' + net(0, 1) + 'Z" fill="#FFD23F" transform="translate(1.3 .9)"/>' +
+    '<path d="' + net(0, 1) + '" fill="none" stroke="#1F3FA8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="' + net(1, 1.1) + '" fill="none" stroke="#1F3FA8" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/></svg>';
+}
+/* THUẦN: thẻ Khách gửi lời khen. Máy chủ chọn câu (danh_gia_google.loi_khen), mỗi ngày một câu; không có câu thì không có thẻ. */
+function ccTheKhen(kq) {
+  var k = (kq || {}).loi_khen;
+  if (!k || !k.cau) return '';
+  return '<div class="card" data-cckhen="1" style="padding:16px 18px;background:linear-gradient(135deg,#fffbeb,#fff4e0)">' +
+    '<div style="font-size:13px;font-weight:700;letter-spacing:.04em;color:#8a4b00">KHÁCH GỬI LỜI KHEN</div>' +
+    '<div role="img" aria-label="Khách chấm 5 sao" style="display:flex;flex-direction:row;gap:4px;margin:8px 0 2px -4px">' + [0, 1, 2, 3, 4].map(ccSaoTay).join('') + '</div>' +
+    '<div style="font-size:18px;line-height:1.45;font-weight:600;color:#121619;margin-top:6px;overflow-wrap:anywhere">“' + h(k.cau) + '”</div>' +
+    '<div style="font-size:13px;color:#4a535b;margin-top:8px">' + h('Khách đánh giá trên Google' + (k.cua_hang ? ', ' + k.cua_hang : '') + (k.thang ? ', tháng ' + k.thang : '')) + '</div></div>';
 }
 /* THUẦN: trạng thái Thở 3 nhịp ở giây thứ t (hít 4 giây, thở ra 6 giây, 3 nhịp = 30 giây). */
 var CC_THO = { hit: 4, tha: 6, nhip: 3 };

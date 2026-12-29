@@ -1,4 +1,4 @@
-"""v1168 (anh Việt 29/12/2026): "gia hạn quà thành 150 hộp đầu tiên không cần tính ngày", "tính theo hộp".
+"""v1179 (anh Việt 29/12/2026): "gia hạn quà thành 150 hộp đầu tiên không cần tính ngày", "tính theo hộp".
 
 Hai việc. (1) Lượt quà ghi trước bản này chưa có ô Số món quà: đếm lại từ dòng quà trong đơn, không có thì một phần. (2) Chương
 trình khăn hộp Tết, anh chọn mỗi hộp một khăn: giới hạn 150 lượt đổi thành 150 món quà, rồi xét lại các đơn đang giữ lượt theo
@@ -50,10 +50,10 @@ def bu_qua(ma):
 			continue
 		# Xem trước, đơn nào đổi tiền thì không ghi.
 		try:
-			frappe.db.savepoint("vgb_v1168")
+			frappe.db.savepoint("vgb_v1179")
 			frappe.flags.vgb_qua_phai_dat = True
 			moi, _l = cua_don._dat_qua(cu, frappe.db.get_value(S.DT, don, "creation"), don)
-			frappe.db.rollback(save_point="vgb_v1168")
+			frappe.db.rollback(save_point="vgb_v1179")
 			if cint(moi.get("total_price_after_sub_discount")) != cint(cu.get("total_price_after_sub_discount")):
 				raise ValueError("tiền đơn sẽ đổi")
 			if qua_tang_don.qua_trong_don(moi["items"]) == qua_tang_don.qua_trong_don(cu["items"]):
@@ -62,9 +62,9 @@ def bu_qua(ma):
 			cua_don.sua(don, lambda o: {"status": o.get("status")})
 			dem["doi"] += 1
 		except Exception:
-			frappe.db.rollback(save_point="vgb_v1168")
+			frappe.db.rollback(save_point="vgb_v1179")
 			dem["loi"] += 1
-			frappe.log_error(title="v1168: đơn %s chưa bù được quà" % don, message=frappe.get_traceback())
+			frappe.log_error(title="v1179: đơn %s chưa bù được quà" % don, message=frappe.get_traceback())
 		finally:
 			frappe.flags.vgb_qua_phai_dat = False
 	return dem
@@ -79,4 +79,4 @@ def ap(ma, so):
 
 
 def execute():
-	print("v1168_dem_theo_so_qua: điền %s lượt, khăn %s" % (dien_so_qua(), ap(KHAN, SO_QUA)))
+	print("v1179_dem_theo_so_qua: điền %s lượt, khăn %s" % (dien_so_qua(), ap(KHAN, SO_QUA)))

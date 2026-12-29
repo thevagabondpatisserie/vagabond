@@ -192,7 +192,16 @@ def _nhan_mang_stt():
 	dung("kem loai chung tu neu co", 'x.get("loai_chung_tu")' in than)
 	dung("kem so phieu noi bo neu co", 'x.get("de_nghi_chi")' in than)
 	# Anh trung chi lay mot lan, khong thi noi phieu xong la anh in hai lan.
-	dung("chan anh trung", "if not ma or ma in da_lay:" in than)
+	from unittest.mock import patch
+	from vagabond import ho_so_tt as hs
+	tep = {"file": "FILE-THU", "ten": "anh-thu.jpg"}
+	du_lieu = {"dong": [{"tep_dong": [{"ten": "khong-ma.jpg"}, tep], "scan": [tep]},
+		{"tep_dong": [tep]}], "ho_so_dinh_kem": [tep]}
+	with patch.object(hs, "_anh_b64", return_value="YW5o") as doc:
+		anh, bo = hs._gom_anh_ho_so(du_lieu)
+		la("ảnh trùng chỉ đọc một lần dù có ở nhiều khoản và đính chung", doc.call_count, 1)
+		la("chỉ một ảnh, giữ nhãn khoản đầu", (len(anh), bo, anh[0]["nhan"]),
+			(1, [], "Khoản 1 · anh-thu.jpg"))
 
 
 @ca("ban in: tep khong phai anh van giu MA File that de con ghep PDF")
