@@ -12,13 +12,25 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1184
+## v1186
 - Điền nhanh phiếu điều chuyển
 - Xuất điều chuyển hàng sang kho khác
 - Xin chuyển nguyên liệu từ kho tổng về bếp
 Mới: Kho tổng lập phiếu chuyển cho bếp thì món bếp còn thiếu đã điền sẵn, số tròn chai, tròn bao. Kho sửa số rồi ghi sổ. | Điền nhanh phiếu điều chuyển
 Sửa: Phiếu máy gửi hôm trước mới giao một phần thì sang ngày mới phần còn lại tính lại từ tồn thật của bếp, không cộng dồn số cũ. | Xin chuyển nguyên liệu từ kho tổng về bếp
 Việc Bếp / Kho: Kho tổng mở Xuất điều chuyển, bấm +, chọn kho bếp nhận, sửa số món đã điền sẵn rồi ghi sổ. | Điền nhanh phiếu điều chuyển
+
+## v1181
+- Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
+- Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô
+- Lô chi MB: MB trừ cả lô một dòng sao kê
+- Lô chi MB: đính tệp zip UNC cả lô
+Mới: Tiền đi từ tài khoản khác tài khoản khai trên hồ sơ (ví dụ thấu chi) thì hộp Ghi nhận nêu rõ, bấm đồng ý là hệ thống đổi theo sao kê rồi ghi sổ. | Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
+Mới: Lập lô chọn lẫn hồ sơ của hai tài khoản chi thì hệ thống tự tách mỗi tài khoản một lô. | Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô
+Mới: Tải kết quả từ MB ngay ở danh sách Lô chi MB: chọn tệp zip UNC của lô nào cũng được, hệ thống tự xếp về đúng lô và đính vào từng hồ sơ. Không cần tải bảng kết quả nữa. | Lô chi MB: MB trừ cả lô một dòng sao kê
+Mới: Lô đã ra tiền mà còn thiếu UNC thì hiện trong Việc cần làm của Kế toán, đủ thì tự mất. | Lô chi MB: MB trừ cả lô một dòng sao kê
+Sửa: Lô chuyển nhiều đợt thì đợt nào đủ UNC ghi nhận được đợt đó, kể cả hai hồ sơ cùng số tiền. | Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
+Việc Kế toán / Thu mua: Chuyển xong trên MB, tải tệp zip UNC rồi bấm Tải kết quả từ MB ở danh sách Lô chi MB. | Lô chi MB: MB trừ cả lô một dòng sao kê
 
 ## v1180
 - Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi

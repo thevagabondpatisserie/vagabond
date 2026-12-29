@@ -608,9 +608,18 @@
 - Còn thiếu bao nhiêu tính ở một nơi: `phieu_xin.dong_con`, theo đơn vị kho. Không nơi nào khác tự lấy số xin trừ số đã giao.
 - Kho quên chọn phiếu thì máy tự nối phiếu đang chờ trong 14 ngày. Chỉ nhắc, không chặn người đang giao.
 - Chuyển sang xin kho khác thì bớt ở phiếu gốc và lập phiếu mới trong một giao dịch, không nhu cầu nào nằm ở hai phiếu.
-- Món máy tính cho bếp nằm sẵn ở màn Lập phiếu điều chuyển (v1184). Em đề nghị "đưa sẵn món máy tính vào ngay màn Kho đang lập phiếu, Kho chỉ sửa số rồi bấm", anh Việt 29/12/2026: "Đồng ý". Lý do: ba ngày đầu Kho không mở phiếu máy nào mà tự lập phiếu chuyển. Số điền từ Kho tổng tròn chai, tròn bao; số điền sẵn tính ở một nơi `xuat_kho.dong_soan`. Ghi sổ vẫn do Kho bấm. Phần giao dở của phiếu máy hôm trước thôi chờ, phiếu mới tính lại từ tồn thật; phiếu người lập không đụng. Ca chốt `thu_mon_may_tinh_1184` (khung và bench).
+- Món máy tính cho bếp nằm sẵn ở màn Lập phiếu điều chuyển (v1186). Em đề nghị "đưa sẵn món máy tính vào ngay màn Kho đang lập phiếu, Kho chỉ sửa số rồi bấm", anh Việt 29/12/2026: "Đồng ý". Lý do: ba ngày đầu Kho không mở phiếu máy nào mà tự lập phiếu chuyển. Số điền từ Kho tổng tròn chai, tròn bao; số điền sẵn tính ở một nơi `xuat_kho.dong_soan`. Ghi sổ vẫn do Kho bấm. Phần giao dở của phiếu máy hôm trước thôi chờ, phiếu mới tính lại từ tồn thật; phiếu người lập không đụng. Ca chốt `thu_mon_may_tinh_1184` (khung và bench).
 - Mốc kiểm kê (`moc_dem.py`): chứng từ vào sổ sau lần đếm mà hàng đã đi hoặc đã về trước lần đếm thì không đổi tồn thêm. Xét riêng từng kho.
 
 ## Lô chi MB: tải nhầm tệp thì máy phải cảnh báo; lô chi từ hai tài khoản (anh Việt 29/12/2026, v1180)
 - Nguyên văn: "Nếu kế toán tải nhầm máy phải cảnh báo". Kiểm TỪNG tệp của lượt tải theo mã hồ sơ, nói đúng tệp nào nhầm, của lô nào. Có bảng đúng trong lượt thì giữ bảng đúng, không để bảng đọc sau đè bảng đọc trước. Lô chuyển nhiều đợt: bảng và zip UNC tải lần lượt đều giữ đủ, mỗi số tham chiếu MB một bảng (kế toán báo 29/12).
 - Lô đã chuyển hai đợt từ hai tài khoản thì giữ nguyên lô (anh chọn "Sửa máy, giữ nguyên lô" 29/12). Đổi tài khoản chi của hồ sơ trong lô chỉ khi sao kê cho thấy tiền ra đúng từ tài khoản đó.
+
+## Lô chi MB: máy tự xếp tệp, zip UNC là đủ (anh Việt 29/12/2026, v1181)
+- Anh chọn "Làm trọn, chia hai đợt". Đợt 1: thả tệp một chỗ, máy xếp về đúng lô; zip UNC là đủ; nhắc khi thiếu UNC. Đợt 2: máy điền tài khoản chi theo sao kê, tách lô theo tài khoản. Kế toán vẫn bấm Ghi nhận.
+- Xếp tệp theo số tham chiếu MB trên sao kê, không theo mã hồ sơ: UNC cũ của lô đã huỷ không được vào lô mới. Số chưa lên sao kê thì không đoán.
+- Tổng tiền chỉ để kiểm: một dòng sao kê chỉ được tách khi các lệnh cùng số tham chiếu cộng đúng số tiền của nó.
+
+## Lô chi MB: tài khoản chi theo sao kê, tách lô theo tài khoản (anh Việt 29/12/2026, v1181)
+- Đợt 2 của "Làm trọn, chia hai đợt". Tiền đã ra thì sao kê là căn cứ của tài khoản chi: máy điền theo sao kê, nhưng kế toán phải thấy rõ hồ sơ nào, từ tài khoản nào và bấm Ghi nhận thì mới đổi và ghi sổ.
+- Một lô chỉ chi từ một tài khoản: chọn lẫn thì máy tách ngay lúc lập, không để dòng lệch bị chặn rồi bắt kế toán bỏ ra lập lại.
