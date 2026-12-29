@@ -663,3 +663,9 @@
 - Anh chọn "Phiếu nào cũng ghi ngay": lập xong là trừ kho, giống phiếu điều chuyển, không qua quản lý kho. Đây là chính sách tự động đã duyệt cho đường ghi sổ này (H10.5): Nợ 6328, Có tài khoản kho.
 - Đổi lại giám đốc nhận bảng hàng huỷ mỗi tuần, nằm trong Bản tin tiền tuần sáng thứ Hai, không thêm tin riêng. Số lấy từ `tai_chinh.dong_huy`, cùng nguồn với tỉ lệ bánh huỷ của tháng.
 - Phiếu nháp lập trước đó vẫn ghi qua `ghi_so_xuat_huy`: món đã kiểm kê sau lúc lập thì không trừ lần nữa.
+
+## Zalo của giám đốc: hệ thống đọc và soạn sẵn, giám đốc duyệt mới gửi (anh Việt chọn 29/12/2026, v1192)
+- Đọc qua Pancake mỗi phút để máy tính không phải mở. KHÔNG đưa vào Madeleine: hai nơi không được khai cùng một số.
+- Không có đường tự gửi. Muốn tự trả lời loại tin nào thì phải hỏi giám đốc trước, kèm loại tin và câu mẫu.
+- Chỉ chủ số Zalo đọc được. Nội dung mã hoá, xử lý xong hay tắt đọc thì xoá. Chuông, nhật ký lỗi không mang nội dung tin.
+- Tiền, lương, giá, nhân sự: AI chỉ soạn câu ghi nhận hoặc hỏi thêm, không tự hứa, không tự duyệt.
