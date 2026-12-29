@@ -54,6 +54,12 @@ def _doi():
 	la("lưu qua khối chung", cv.kiem_khoi({"he_thong": {"giao_hang": 0}}, {"he_thong": cu}, {}, NAY, BG)[1]["he_thong"]["giao_hang"]["che_do"], 0)
 
 
+@ca("v1191: người quên Ra ca chỉ chịu phiếu lập trước hay đúng giờ hết ca; không rõ giờ lập thì không tính")
+def _loc_truoc():
+	luc = {"a": _t("14:29"), "b": _t("14:30"), "c": _t("14:31"), "d": None}
+	la("lọc", ht.loc_truoc(["a", "b", "c", "d", "e"], luc, _t("14:30")), ["a", "b"])
+
+
 @ca("v1163: chốt két là việc của người về sau cùng: còn đồng nghiệp đang làm hay sắp vào ca thì không giữ người về trước")
 def _nguoi_sau():
 	def r(nv, bd, kt, vao=None, ra=None):

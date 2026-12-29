@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1191
+- Việc trên hệ thống trước khi Ra ca
+Mới: Quên bấm Ra ca thì phiếu lập sau giờ hết ca không còn trừ điểm. Điểm 0 oan từ 28/12 được gỡ. | Việc trên hệ thống trước khi Ra ca
+
 ## v1183
 - Nhãn hiệu, xuất xứ, quy cách trên đơn mua
 Mới: Đơn mua ghi riêng từng dòng Nhãn hiệu, Xuất xứ, Quy cách dưới tên món, thay tên dài trên hoá đơn nhà cung cấp. Bao bì ghi Quy cách, Chất liệu, In ấn. | Nhãn hiệu, xuất xứ, quy cách trên đơn mua

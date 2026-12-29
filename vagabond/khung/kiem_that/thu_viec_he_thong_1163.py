@@ -196,12 +196,58 @@ def _bao_roi_quen():
 	with _nguoi_lam(ht.KHOA, den) as x:
 		_hang_chuyen(mon, nguon, den, cty)
 		x.cvc["he_thong"]["soan_hang"] = dict(x.cvc["he_thong"]["nhan_hang"], che_do=ht.NHAC)
-		_yeu_cau(mon, den, nguon, 5, cty)
+		_cu_di("Material Request", _yeu_cau(mon, den, nguon, 5, cty).name)
 		frappe.db.set_value(hs_m.DT, x.hs, "nguoi_dung", frappe.session.user, update_modified=False)
 		ht.bao_khong(x.ho, "ht:nhan_hang", "Hàng chưa tới nơi", "%s 14:20:00" % x.nay)
 		tt = lambda: {k: v.trang_thai for k, v in _viec([x.lich]).items()}
 		la("máy ghi việc còn lại", (ht.quet([x.lich], get_datetime("%s 17:00:00" % x.nay)), tt()), (1, {"nhan_hang": cv.KHONG, "soan_hang": cv.CHUA}))
 		la("lượt sau thôi", (ht.quet([x.lich], get_datetime("%s 18:00:00" % x.nay)), tt()), (0, {"nhan_hang": cv.KHONG, "soan_hang": cv.CHUA}))
+
+
+@ca("v1191 thật: quên Ra ca thì chỉ chịu phiếu có trước giờ hết ca; bản vá gỡ điểm 0 oan, dòng đúng và dòng quản lý đã chấm giữ nguyên")
+def _quen_het_gio():
+	from vagabond.patches import v1191_quen_ra_ca as bv
+
+	cty, nguon, den, mon, co = _kho_co_hang()
+	if not co:
+		return
+	chi_soan = lambda x: x.cvc.update({"he_thong": dict(ht.lay({}), soan_hang={"che_do": ht.NHAC, "tu": _tu()})})
+	for ten, gio, mong in (("lập trước giờ hết ca", "14:29:59", 1), ("lập sau giờ hết ca", "14:30:01", 0)):
+		with _nguoi_lam(ht.NHAC, den) as x:
+			chi_soan(x)
+			_cd1, kt = cc.khung_ca(*frappe.db.get_value(cc.DT_LICH, x.lich, ["ngay", "gio_vao", "gio_ra"]))
+			la("ca giả hết lúc 14:30", str(kt)[11:], "14:30:00")
+			_cu_di("Material Request", _yeu_cau(mon, den, nguon, 5, cty).name, "%s %s" % (x.nay, gio))
+			frappe.db.set_value(hs_m.DT, x.hs, "nguoi_dung", frappe.session.user, update_modified=False)
+			la(ten, (ht.quet([x.lich], get_datetime("%s 17:00:00" % x.nay)), len(_viec([x.lich]))), (mong, mong))
+			frappe.db.delete(cv.DT, {"lich_ca": x.lich})
+			frappe.db.sql("update `tabMaterial Request` set docstatus = 2 where set_from_warehouse = %s", (den,))
+	with _nguoi_lam(ht.NHAC, den) as x:
+		chi_soan(x)
+		cu = _yeu_cau(mon, den, nguon, 5, cty).name
+		moi = _yeu_cau(mon, den, nguon, 5, cty).name
+		_cu_di("Material Request", cu)
+		_cu_di("Material Request", moi, "%s 16:00:00" % x.nay)
+		r = cc.dong_lich({"name": x.lich})
+		# Đúng cách bản trước chấm: không có giờ hết ca nên tính cả hai phiếu.
+		ht.ghi_ket_qua(r, x.cvc["he_thong"], frappe.session.user, get_datetime("%s 17:00:00" % x.nay))
+		v = _viec([x.lich])["soan_hang"].name
+		doc = lambda: ht.doc_ma(frappe.db.get_value(cv.DT, v, "gia_tri"))
+		la("dòng cũ tính cả hai", sorted(doc()), sorted([cu, moi]))
+		that = ht.go_tinh_oan
+		with patch.object(ht, "go_tinh_oan", lambda: that([x.lich])):
+			bv.execute()
+			la("còn phiếu có từ trước thì giữ dòng, bỏ phiếu sau", doc(), [cu])
+			frappe.db.set_value(cv.DT, v, {"gia_tri": '["%s"]' % moi, "diem_qly": "0"}, update_modified=False)
+			bv.execute()
+			la("quản lý đã chấm thì không đụng", doc(), [moi])
+			frappe.db.set_value(cv.DT, v, "diem_qly", "", update_modified=False)
+			frappe.db.set_value(cc.DT_LICH, x.lich, "ra_luc", "%s 16:30:00" % x.nay, update_modified=False)
+			bv.execute()
+			la("người có bấm Ra ca thì không đụng", doc(), [moi])
+			frappe.db.set_value(cc.DT_LICH, x.lich, "ra_luc", None, update_modified=False)
+			bv.execute()
+			la("chỉ còn phiếu lập sau thì gỡ dòng", frappe.db.exists(cv.DT, v), None)
 
 
 @ca("v1163 thật: bảy nguồn còn lại đọc đúng bảng thật: phiếu của ca hiện ra, xử lý xong thì hết")
