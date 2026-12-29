@@ -19,6 +19,10 @@ const cho=()=>new Promise(r=>setImmediate(r));
  assert(than().includes('Chưa khai xong'),'đơn chưa khai có nhãn riêng');
  assert.strictEqual(tl.querySelectorAll('[data-dtgck]').length,2,'chỉ đơn đủ mới chọn được');
  assert(than().includes('Chọn đơn để duyệt'));
+ // Dòng đơn chỉ nêu lý do đầu và số lý do còn lại (Codex #1183); đủ lý do nằm ở phần mở đơn.
+ assert(!than().includes('lý do nữa'),'một lý do thì không đếm thêm');
+ DS[2].chung_cu.can_xem=['Lý do A','Lý do B','Lý do C','Lý do D'];await run('scrDuyetTang()');
+ assert(than().includes('Lý do A')&&than().includes('Và 3 lý do nữa')&&!than().includes('Lý do B'),'tối đa hai dòng');
  const bam=async sel=>{g.t=tl.querySelector(sel);assert(g.t,sel);await run('dtgBam({target:window.t})');await cho();await cho();};
  await bam('[data-dtgck]');assert(than().includes('Duyệt 1 đơn'));
  await bam('[data-dtgtat]');assert(than().includes('Duyệt 2 đơn'));assert(than().includes('Bỏ chọn tất cả'));
@@ -28,6 +32,12 @@ const cho=()=>new Promise(r=>setImmediate(r));
  assert.deepStrictEqual(d.map(x=>[x[1].name,x[1].chi_khi_du]),[['T1',1],['T2',1]],'máy chủ xét lại từng đơn');
  assert(g.hoi.includes('tổng 200.000 đ'));assert(g.bao[0].includes('Đã duyệt 1 trên 2 đơn')&&g.bao[0].includes('Đơn T2 cần xem lại'));
  assert.strictEqual(run('Object.keys(dtgChon).length'),0);
+ // Nhiều đơn lỗi: hộp kết quả nêu 5 đơn đầu rồi đếm phần còn lại.
+ const cu=g.reply,giu=DS.splice(0);for(let i=0;i<8;i++)DS.push(don('L'+i,{chung_cu:{du:1,can_xem:[],muc:[]}}));
+ g.reply=async(m,a)=>{if(m.endsWith('.duyet'))throw new Error('hỏng');return cu(m,a);};
+ await run('scrDuyetTang()');await bam('[data-dtgtat]');await bam('[data-dtgduyetnhieu]');for(let i=0;i<20;i++)await cho();
+ const cuoi=g.bao[g.bao.length-1];assert(cuoi.includes('L4')&&!cuoi.includes('L5')&&cuoi.includes('Và 3 đơn nữa'),cuoi);
+ DS.splice(0,8,...giu);g.reply=cu;
  duyetDuoc=0;await run('scrDuyetTang()');
  assert(!tl.querySelector('[data-dtgck]')&&!tl.querySelector('[data-dtgduyetnhieu]'),'không phải giám đốc thì không có nút duyệt nhiều');
 

@@ -817,7 +817,7 @@ Từ khoá: duyệt hàng tặng, duyệt đơn tặng, giám đốc duyệt, t�
 **Các bước**
 1. Mở màn Duyệt đơn hàng tặng.
 2. Mục Đủ chứng cứ: bấm ô vuông từng đơn hoặc [[Chọn tất cả]], rồi bấm nút Duyệt kèm số đơn.
-3. Mục Cần xem: đọc dòng chữ nêu chỗ cần xem, bấm vào đơn để xem mục Máy đã kiểm.
+3. Mục Cần xem: đọc lý do đầu ngay trên dòng, bấm vào đơn để xem đủ ở mục Máy đã kiểm.
 4. Bấm [[Duyệt đơn]] hoặc [[Từ chối]].
 
 **Vì sao bị chặn**

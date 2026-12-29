@@ -68284,6 +68284,14 @@ var dtgChiTiet = {};   // chi tiết đã đọc về, khỏi hỏi lại máy c
 var dtgChon = {};      // v1180: đơn đủ chứng cứ đang được chọn để duyệt cùng lúc
 var dtgTienChon = 0, dtgDangDuyet = false;
 
+/* Khối chỉ đọc trên dòng tối đa hai dòng (AGENTS điều 17): lý do đầu trên một dòng, số lý do còn lại ở dòng hai.
+   Đủ mọi lý do nằm ở mục Máy đã kiểm khi bấm mở đơn. */
+function dtgCanXem(ds) {
+  if (!ds.length) return '';
+  return '<div style="margin-top:6px;font-size:13px;color:#9a3412;line-height:1.5"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' +
+    h(ds[0]) + '</div>' + (ds.length > 1 ? '<div>Và ' + (ds.length - 1) + ' lý do nữa, bấm để xem</div>' : '') + '</div>';
+}
+
 function dtgMauTt(tt) {
   if (tt === 'Chưa khai xong') return ['#fef2f2', '#fecaca', '#b3261e'];
   if (tt === 'Chờ quản lý') return ['#fff7ed', '#fdba74', '#9a3412'];
@@ -68417,8 +68425,7 @@ async function scrDuyetTang() {
         [tenDiem[r.diem_ban] || 'Chưa rõ điểm bán', '#f8fafc', '#e2e8f0', '#475467'],
         r.da_ghi_so ? ['Đã ghi sổ', '#ecfdf3', '#a6f4c5', '#05603a'] : null,
         r.cho_lau ? ['Chờ ' + r.cho_ngay + ' ngày', '#fef2f2', '#fecaca', '#b3261e'] : null,
-      ]) + (xem.indexOf(r) >= 0 ? '<div style="margin-top:6px;font-size:13px;color:#9a3412;line-height:1.5">' +
-        (r.chung_cu.can_xem || []).map(function (c) { return '<div>- ' + h(c) + '</div>'; }).join('') + '</div>' : '') + '</div>' +
+      ]) + (xem.indexOf(r) >= 0 ? dtgCanXem(r.chung_cu.can_xem || []) : '') + '</div>' +
       '<div style="text-align:right;white-space:nowrap">' +
       '<b style="font-size:13.5px">' + money(r.grand_total) + '</b>' +
       '<div style="font-size:11px;color:#98a2b3">' + h(r.creation || '') + '</div></div></div>' +
@@ -68617,7 +68624,7 @@ async function dtgDuyetNhieu() {
     }
   } finally { busy(false); dtgDangDuyet = false; }
   dtgChon = {};
-  if (loi.length) await baoTin('Đã duyệt ' + xong + ' trên ' + ds.length + ' đơn, ghi sổ ' + ghi + ' đơn.\n\n' + loi.join('\n'), 'Kết quả duyệt');
+  if (loi.length) await baoTin('Đã duyệt ' + xong + ' trên ' + ds.length + ' đơn, ghi sổ ' + ghi + ' đơn.\n\n' + loi.slice(0, 5).join('\n') + (loi.length > 5 ? '\nVà ' + (loi.length - 5) + ' đơn nữa chưa xong, vẫn còn trong danh sách.' : ''), 'Kết quả duyệt');
   else toast('Đã duyệt và ghi sổ ' + ghi + ' đơn.', 4000);
   if (conMan()) return go(scrDuyetTang, true);
 }
