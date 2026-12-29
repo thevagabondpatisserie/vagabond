@@ -1,4 +1,4 @@
-"""v1215: nhắn lại khách hỏi dở, chạy trên ERPNext thật trong điểm lưu.
+"""v1219: nhắn lại khách hỏi dở, chạy trên ERPNext thật trong điểm lưu.
 
 Tầng khung đã chạy phép chọn tình huống và giờ. Tầng này hỏi điều nó không trả lời được: cột nhac_lai,
 cho_nhac có thật; câu SQL của lượt quét, của số 7 ngày; câu soạn nằm Chờ duyệt mà KHÔNG gọi kênh; khách nhắn

@@ -4347,7 +4347,7 @@ function htkTinTdGan(el, c) {
   });
 }
 
-/* v1215 (anh Việt 29/12/2026 chọn "Máy soạn, Sales bấm gửi"): mục Nhắn lại khách hỏi dở. Một công tắc chung, một công tắc
+/* v1219 (anh Việt 29/12/2026 chọn "Máy soạn, Sales bấm gửi"): mục Nhắn lại khách hỏi dở. Một công tắc chung, một công tắc
    mỗi nhóm, sửa chữ bằng cùng sheet Sửa tin. Lưu chung bằng nút Lưu cài đặt. */
 function htkNhanLaiTin(c) {
   return ((c.nhan_lai || {}).nhom || []).reduce(function (a, n) { return a.concat(n.tin); }, []);

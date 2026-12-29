@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1215 Nhắn lại khách hỏi dở trong Madeleine: phần chạm hệ thống.
+"""v1219 Nhắn lại khách hỏi dở trong Madeleine: phần chạm hệ thống.
 
 Anh Việt 29/12/2026 chọn "Máy soạn, Sales bấm gửi". Lịch 10 phút tìm khách đã im đủ lâu, soạn sẵn
 một câu theo chỗ khách dừng (nhac_khach_thuan) thành tin "Chờ duyệt" như câu trợ lý soạn: Sales

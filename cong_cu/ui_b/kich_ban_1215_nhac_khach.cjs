@@ -1,4 +1,4 @@
-/* v1215 Nhắn lại khách hỏi dở: mục trong Cài đặt trợ lý và câu soạn trong khung chat. Dữ liệu bịa, mục cài đặt lấy
+/* v1219 Nhắn lại khách hỏi dở: mục trong Cài đặt trợ lý và câu soạn trong khung chat. Dữ liệu bịa, mục cài đặt lấy
  * thẳng từ nhac_khach_thuan.cho_man.
  *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1215_nhac_khach.cjs --che-do bat --khung 390x844 --ra /tmp/anh1215 */
 'use strict';

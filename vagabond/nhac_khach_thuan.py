@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1215 Nhắn lại khách hỏi dở trong Madeleine: phần THUẦN (không chạm Frappe).
+"""v1219 Nhắn lại khách hỏi dở trong Madeleine: phần THUẦN (không chạm Frappe).
 
 Anh Việt 29/12/2026 chọn "Máy soạn, Sales bấm gửi": tới giờ máy soạn sẵn câu, Sales xem rồi
 bấm. Máy KHÔNG tự gửi; muốn tự gửi phải có PR riêng và anh duyệt.

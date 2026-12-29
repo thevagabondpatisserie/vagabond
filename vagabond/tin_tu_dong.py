@@ -98,7 +98,7 @@ def xem_thu(ma=None, chu=None, xung=None):
 
 	nhom, lan = N.tach_ma(ma)
 	if nhom:
-		# v1215: câu nhắn lại khách hỏi dở, sửa chữ bằng cùng sheet.
+		# v1219: câu nhắn lại khách hỏi dở, sửa chữ bằng cùng sheet.
 		return {"chu": T.dien(chu, N.MAU_THU, str(xung or "chị")), "loi": N.kiem_chu(nhom, lan, chu)}
 	if ma not in T.MA:
 		frappe.throw("Tin lạ.")

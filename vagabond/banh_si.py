@@ -758,7 +758,7 @@ def tin_dang_ky(dk):
 	if dk.get("gui_bang"):
 		# v890: bảng giá tự gửi; Sales chỉ cần biết, không phải gửi lại.
 		dong.append("Bảng giá cho quán mới: %s" % dk["gui_bang"])
-	dong.append("Sales gọi lại, duyệt ở app: Bán hàng > Khách sỉ web.")
+	dong.append("Sales gọi lại, duyệt ở app: Đơn hàng và Sales > Khách sỉ web.")
 	return "\n".join(dong)
 
 

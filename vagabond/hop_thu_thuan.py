@@ -57,7 +57,7 @@ TT_HUA = "hua_nhan_lai"
 TT_CHO_TT = "cho_thanh_toan"
 TT_HET_GIO = "het_gio"
 TT_DA_TRA_LOI = "da_tra_loi"
-# v1215: khách hỏi dở đã có câu nhắn lại soạn sẵn. Chỉ là chip lọc, dòng vẫn mang trạng thái chính.
+# v1219: khách hỏi dở đã có câu nhắn lại soạn sẵn. Chỉ là chip lọc, dòng vẫn mang trạng thái chính.
 TT_NHAC = "nen_nhan_lai"
 TT_DONG = {
 	TT_CHUA_TRA_LOI: ("Chưa trả lời", "do"),

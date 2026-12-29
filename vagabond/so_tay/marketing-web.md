@@ -1017,7 +1017,7 @@ Từ khoá: mã đơn đầu, thẻ QR túi Grab, đơn thứ hai, giờ vắng,
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Marketing, quản lý | Bán hàng, Chương trình khuyến mãi - combo | ô Bật |
+| Marketing, quản lý | Đơn hàng và Sales, Chương trình khuyến mãi - combo | ô Bật |
 
 Máy đã lập sẵn bốn chương trình cho đơn đặt qua tab Tại quầy, đều đang TẮT và mức giảm 0: Đơn giao đầu tiên đặt thẳng trên web (mã GIAOLANDAU), Thẻ QR trong túi Grab (mã dùng một lần), Đơn thứ hai trong 14 ngày (ví quà), Giờ vắng 14h tới 17h cho đồ uống.
 

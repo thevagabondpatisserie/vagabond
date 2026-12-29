@@ -235,7 +235,7 @@ def ghi_tin(tin, nguon="Meta"):
 	h = frappe.db.get_value(DT_HT, ht, ["tin_cuoi_luc", "khach_nhan_cuoi", "so_chua_doc", "giai_doan", "khach", "sdt",
 		"xung_ho", "cho_nhac", "hua_nhan_lai", "hen_luc"], as_dict=True) or {}
 	if cint(h.get("cho_nhac")):
-		# v1215: khách hay tiệm vừa nhắn thêm thì câu nhắn lại đang chờ hết hợp.
+		# v1219: khách hay tiệm vừa nhắn thêm thì câu nhắn lại đang chờ hết hợp.
 		from vagabond import nhac_khach
 
 		nhac_khach.bo_nhap(ht)
@@ -842,7 +842,7 @@ def gui_trong_khoa(ht, chu, nguon, nguoi, khoa_gui, du_thao=None, tin_khach_cuoi
 		frappe.db.set_value(DT_HT, ht, chat_rieng.cap_tin_cuoi(ht_cap, chu_rieng), update_modified=True)
 	_tinh_du_thao(ht)
 	if not du_thao and cint(h.get("cho_nhac")):
-		# v1215: Sales tự nhắn tin khác thì câu nhắn lại đang chờ bỏ luôn, khách không nhận hai câu.
+		# v1219: Sales tự nhắn tin khác thì câu nhắn lại đang chờ bỏ luôn, khách không nhận hai câu.
 		from vagabond import nhac_khach
 
 		nhac_khach.bo_nhap(ht)
@@ -856,7 +856,7 @@ def gui_trong_khoa(ht, chu, nguon, nguoi, khoa_gui, du_thao=None, tin_khach_cuoi
 
 
 def _tinh_du_thao(ht):
-	"""MỘT nơi tính hội thoại còn câu soạn chờ Sales không, và có phải câu nhắn lại khách (v1215)."""
+	"""MỘT nơi tính hội thoại còn câu soạn chờ Sales không, và có phải câu nhắn lại khách (v1219)."""
 	cho = frappe.get_all(DT_TIN, filters={"hoi_thoai": ht, "trang_thai": "Chờ duyệt"}, pluck="nhac_lai", limit_page_length=0)
 	frappe.db.set_value(DT_HT, ht, {"co_du_thao": 1 if cho else 0, "cho_nhac": 1 if any(cho) else 0}, update_modified=False)
 
@@ -1624,7 +1624,7 @@ def cai_dat():
 		"bat": cint(c.get("bat")),
 		# v757: mục Tin tự động gửi khách (câu hẹn ngoài giờ nằm trong đây).
 		"tin_tu_dong": tin_td, "link_danh_gia": link_dg,
-		# v1215: mục Nhắn lại khách hỏi dở (máy soạn, Sales bấm gửi).
+		# v1219: mục Nhắn lại khách hỏi dở (máy soạn, Sales bấm gửi).
 		"nhan_lai": nhac_khach.cho_man_cai_dat(c),
 		# v761: mục Form đặt bánh gửi khách (tiêu đề, lời dặn, hạn link, ô hiện hay ẩn).
 		"form_khach": _form_cai_dat(c),

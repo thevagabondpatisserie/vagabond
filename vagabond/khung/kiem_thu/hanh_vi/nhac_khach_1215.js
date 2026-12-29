@@ -1,4 +1,4 @@
-/* v1215: mục Nhắn lại khách hỏi dở của Cài đặt trợ lý, chạy hàm thật trong 97-hop-thu.js.
+/* v1219: mục Nhắn lại khách hỏi dở của Cài đặt trợ lý, chạy hàm thật trong 97-hop-thu.js.
  *   node nhac_khach_1215.js '<JSON nhac_khach_thuan.cho_man>'     in JSON {tên: [được, mong]} */
 'use strict';
 var fs = require('fs'), path = require('path'), vm = require('vm');

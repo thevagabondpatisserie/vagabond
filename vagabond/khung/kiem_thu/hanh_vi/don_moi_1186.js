@@ -121,7 +121,7 @@ function napApp(vai, rong, kho) {
   la('số bánh cần chuẩn bị không cộng dĩa', [/3 bánh/.test(nutMon), /13|10/.test(nutMon)], [true, false]);
   a.tl.querySelector('[data-sddmon]').click(); await nghi();
   var bang = a.tl.querySelectorAll('.sh').pop();
-  la('bảng chuẩn bị: bánh trước, đồ kèm nằm riêng, bánh có ảnh', [/Bánh Ax3Đồ kèm theo đơn · 1 mónDĩa giấyx10|Bánh Ax3.*Đồ kèm theo đơn · 1 món.*Dĩa giấyx10/.test(bang.textContent), bang.querySelectorAll('img').length, bang.querySelectorAll('[data-sddkem]').length], [true, 1, 1]);
+  la('bảng chuẩn bị: bánh trước, đồ kèm nằm riêng, bánh có ảnh', [/Bánh A3 cái.*Đồ kèm theo đơn · 1 món.*Dĩa giấy10 cái/.test(bang.textContent), bang.querySelectorAll('img').length, bang.querySelectorAll('[data-sddkem]').length], [true, 1, 1]);
   bang.remove();
 
   /* Khách mới đặt: mọi ngày nhận, mới nhất đứng đầu, nhớ trên máy. */

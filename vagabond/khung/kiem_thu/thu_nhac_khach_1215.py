@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1215: nhắn lại khách hỏi dở, máy soạn, Sales bấm gửi (anh Việt chọn 29/12/2026).
+"""v1219: nhắn lại khách hỏi dở, máy soạn, Sales bấm gửi (anh Việt chọn 29/12/2026).
 
 Ca chốt các cái bẫy: nhắn nhầm người đã mua hay đã nói thôi, hỏi lại điều khách đã nói, soạn trong đêm hay
 sau khi hết giờ nhắn, quá hai tin, hứa còn bánh khi chưa biết số, và máy tự gửi. Tên, mã trong ca là dữ liệu giả.
@@ -51,7 +51,7 @@ def _chon(**k):
 MON = {"mon": [{"ma": "M1", "sl": 1}]}
 
 
-@ca("v1215 chỗ khách dừng: mỗi tình huống ra đúng nhóm, không hỏi lại điều khách đã nói")
+@ca("v1219 chỗ khách dừng: mỗi tình huống ra đúng nhóm, không hỏi lại điều khách đã nói")
 def _nhom():
 	la("hỏi giá", _chon(), ("soan", "hoi_gia", 1))
 	la("đã nói ngày thì không hỏi ngày, chờ tin 2", _chon(dien={"ngay": "2026-12-20"}), ("soan", "hoi_gia", 2))
@@ -68,7 +68,7 @@ def _nhom():
 	la("tin 2 của đơn chưa trả", _chon(don={"ma": "VGB1", "tien": "cho_tra", "ngay": "2026-12-12"}, da_gui=1), ("soan", "chua_tra", 2))
 
 
-@ca("v1215 điểm dừng: đã mua, đã trả, khiếu nại, nói thôi, đặt nơi khác, dị ứng, ngày đã qua, đủ hai tin thì không soạn")
+@ca("v1219 điểm dừng: đã mua, đã trả, khiếu nại, nói thôi, đặt nơi khác, dị ứng, ngày đã qua, đủ hai tin thì không soạn")
 def _dung():
 	for ten, k in {
 		"đã mua": {"da_mua": True}, "đơn đã trả": {"don": {"ma": "V", "tien": "da_tra"}}, "trả lúc nhận": {"don": {"ma": "V", "tien": "khi_nhan"}},
@@ -85,7 +85,7 @@ def _dung():
 	la("khách nhắn sau cùng: tới lượt Sales trả lời", _chon(tin=_tin()[:1]), "thoi")
 
 
-@ca("v1215 giao Sales: tiệm còn nợ câu trả lời, khách công ty, số lượng lớn, bánh hết thì không soạn cho khách")
+@ca("v1219 giao Sales: tiệm còn nợ câu trả lời, khách công ty, số lượng lớn, bánh hết thì không soạn cho khách")
 def _sales():
 	for cau in ("Dạ để em hỏi bếp rồi báo chị nha", "Dạ chị chờ em xíu, em báo lại ngay ạ", "Cho em xin ít phút ạ"):
 		la(cau, _chon(tin=_tin(tiem=cau)), "sales")
@@ -97,7 +97,7 @@ def _sales():
 	la("để xem lại, chưa rõ số: không hứa còn bánh", _chon(tin=xl, dien=dict(MON, ngay="2026-12-20")), "thoi")
 
 
-@ca("v1215 giờ soạn: tin 1 sau 3 giờ, tin 2 trước hạn 2 giờ, đêm sang 8 giờ sáng, quá hạn thì thôi")
+@ca("v1219 giờ soạn: tin 1 sau 3 giờ, tin 2 trước hạn 2 giờ, đêm sang 8 giờ sáng, quá hạn thì thôi")
 def _gio():
 	k = _k()
 	la("2 giờ 59 phút: chờ", N.quyet(_d(), k, _g(10, 12, 29))["viec"], "cho")
@@ -112,7 +112,7 @@ def _gio():
 	la("nhóm tắt", N.quyet(_d(), _k(0), _g(10, 13))["viec"], "thoi")
 
 
-@ca("v1215 chữ mẫu: không gọi khách là mình, không xưng tôi, không gạch dài; điền xong không còn ngoặc vuông hay anh/chị")
+@ca("v1219 chữ mẫu: không gọi khách là mình, không xưng tôi, không gạch dài; điền xong không còn ngoặc vuông hay anh/chị")
 def _chu():
 	n = 0
 	for ma, _t, _k2, _o, chu in N.NHOM_NHAC_KHACH:
@@ -130,7 +130,7 @@ def _chu():
 	la("tách mã", [N.tach_ma(x) for x in ("nl:hoi_gia:2", "nl:phi_giao:2", "nl:la:1", "qr")], [("hoi_gia", 2), (None, 0), (None, 0), (None, 0)])
 
 
-@ca("v1215 cài đặt: mặc định tắt hết, bật thì ghi mốc và bật lại dời mốc, lưu lại không đổi mốc, chữ mặc định không chép")
+@ca("v1219 cài đặt: mặc định tắt hết, bật thì ghi mốc và bật lại dời mốc, lưu lại không đổi mốc, chữ mặc định không chép")
 def _cai():
 	k = N.doc_cai(None)
 	la("mặc định tắt", (k["bat"], sum(x["bat"] for x in k["nhom"].values())), (0, 0))
@@ -146,14 +146,14 @@ def _cai():
 	la("ô hỏng về tắt", N.doc_cai("{hong")["bat"], 0)
 
 
-@ca("v1215 số còn nhận: chỉ tin khi khớp chắc một dòng, không thì coi như chưa rõ")
+@ca("v1219 số còn nhận: chỉ tin khi khớp chắc một dòng, không thì coi như chưa rõ")
 def _so():
 	ds = [{"ten": "Bánh Thử", "co": "16cm", "so": 3}, {"ten": "Bánh Thử", "co": "20cm", "so": 0}, {"ten": "Bánh Mẫu", "co": "", "so": 4, "chua_ro": True}]
 	la("đúng size", (N.so_con(ds, "Bánh Thử 16cm"), N.so_con(ds, "Bánh Thử 20cm")), (3, 0))
 	la("không rõ size, chưa rõ số, món lạ, ngày không mở", [N.so_con(ds, "Bánh Thử"), N.so_con(ds, "Bánh Mẫu"), N.so_con(ds, "Khác"), N.so_con(None, "Bánh Thử")], [None] * 4)
 
 
-@ca("v1215 Codex #1234: đơn chưa trả mà khách nói mua chỗ khác thì thôi, tiệm còn nợ câu trả lời thì giao Sales; nói đã đặt chính đơn đó thì vẫn nhắc")
+@ca("v1219 Codex #1234: đơn chưa trả mà khách nói mua chỗ khác thì thôi, tiệm còn nợ câu trả lời thì giao Sales; nói đã đặt chính đơn đó thì vẫn nhắc")
 def _don_va_loi_khach():
 	don = {"ma": "VGB1", "tien": "cho_tra", "ngay": "2026-12-12"}
 	for cau in ("Chị mua chỗ khác rồi em", "Anh đặt bên khác rồi", "Chị mua tiệm khác nha"):
@@ -163,7 +163,7 @@ def _don_va_loi_khach():
 	la("đã trả thì không giao Sales", _chon(don=dict(don, tien="da_tra"), tin=_tin(tiem="Dạ để em hỏi bếp rồi báo chị nha")), "thoi")
 
 
-@ca("v1215 Codex #1234: ô link viết thường hay hoa đều lấy link; không có link thì không soạn")
+@ca("v1219 Codex #1234: ô link viết thường hay hoa đều lấy link; không có link thì không soạn")
 def _o_link():
 	import types
 	import unittest.mock as um
@@ -181,7 +181,7 @@ def _o_link():
 			la(o + link, nhac_khach._soan_chu("HT", {"nhom": "chua_tra", "lan": 1, "gia_tri": {N.O_DON: "VGB1"}}, {"ten": "D"}, k), mong)
 
 
-@ca("v1215 Codex #1234: Sales trả lời trên Pancake hay trong app đều tắt Hứa nhắn lại do hệ thống bật, kể cả khi khách đã nhắn thêm; lời hứa Sales tự đặt thì giữ")
+@ca("v1219 Codex #1234: Sales trả lời trên Pancake hay trong app đều tắt Hứa nhắn lại do hệ thống bật, kể cả khi khách đã nhắn thêm; lời hứa Sales tự đặt thì giữ")
 def _hua():
 	from vagabond.khung.kiem_thu.thu_hop_thu_729 import BAY_GIO, CD_BAT, Kho, Moi, _ht_mo
 	from vagabond.khung.kiem_thu.thu_hop_thu_729 import t as thuan
@@ -217,7 +217,7 @@ def _hua():
 		la(ten, kho.bang["Vagabond Hoi Thoai"]["HT-1"]["hua_nhan_lai"], mong)
 
 
-@ca("v1215 Codex #1234: mua xong rồi hỏi mua thêm trong cùng lượt chat thì vẫn soạn; chưa hỏi thêm, đơn tạm giữ, hay có nhắc dị ứng từ lần trước thì không")
+@ca("v1219 Codex #1234: mua xong rồi hỏi mua thêm trong cùng lượt chat thì vẫn soạn; chưa hỏi thêm, đơn tạm giữ, hay có nhắc dị ứng từ lần trước thì không")
 def _mua_them():
 	import types
 	import unittest.mock as um
@@ -272,13 +272,13 @@ def _mua_them():
 	la("dị ứng nhắc ở lần trước vẫn chặn", xet([("Vào", "Bé bị dị ứng hạt", _g(10, 7, 50))] + xong + them, "da_tra")[0], "thoi")
 
 
-@ca("v1215 máy không tự gửi: phần nhắn lại không gọi cửa gửi khách nào")
+@ca("v1219 máy không tự gửi: phần nhắn lại không gọi cửa gửi khách nào")
 def _khong_gui():
 	s = open(os.path.join(GOC, "nhac_khach.py"), encoding="utf-8").read()
 	la("cửa gửi trong tệp", re.findall(r"gui_trong_khoa\(|gui_the\(|_tu_gui\(|_gui_kenh\(|hop_thu\.gui\(|gui_su_kien\(", s), [])
 
 
-@ca("v1215 màn thật trong node: mục cài đặt, công tắc nhóm khoá khi tắt chung, gói gửi máy chủ")
+@ca("v1219 màn thật trong node: mục cài đặt, công tắc nhóm khoá khi tắt chung, gói gửi máy chủ")
 def _man():
 	r = subprocess.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hanh_vi", "nhac_khach_1215.js"),
 		json.dumps(N.cho_man(_k()), ensure_ascii=False)], capture_output=True, text=True, timeout=60)
