@@ -735,6 +735,7 @@ CUA_NGO = {
 	# Truoc do man nay gom viec ngay tren may khach va phan lon khong loc vai.
 	"viec_can_lam.py": ["danh_sach", "dem"],
 	# v646 Cài đặt tự động hoá: đọc danh sách việc, lưu bật tắt và giờ một việc.
+	"viec_he_thong.py": ["hang_chua_ve"],
 	"viec_tu_dong.py": ["ds", "luu"],
 	# v646 Thu mua: gom yêu cầu mua theo nhà cung cấp, chốt một nhóm thành đơn mua.
 	"gom_mua.py": ["ds", "tim_ncc", "chot", "tu_choi", "lay_phieu_moi"],

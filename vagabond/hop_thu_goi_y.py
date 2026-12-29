@@ -103,7 +103,7 @@ def doc_mot(ht):
 	if frappe.flags.get("vagabond_kiem_that"):
 		return ""
 	c = hop_thu.cd()
-	if not bat(c) or chat_rieng.chu_cua(ht) is not None:
+	if not bat(c) or not hop_thu.tro_ly_doc(ht):
 		return ""
 	cg = cfg()
 	if not key(cg, "tro_ly_khoa"):
@@ -266,7 +266,7 @@ def cho_hoi_thoai(h):
 def _cho_hoi_thoai(h):
 	c = hop_thu.cd()
 	gy = G.doc_luu(h.get("goi_y"))
-	doc = not chat_rieng.la_rieng(h)  # chat riêng: trợ lý không đọc
+	doc = not chat_rieng.la_rieng(h) and not hop_thu.SO.la(h.get("kenh"))  # chat riêng, chat Sonneto: trợ lý không đọc
 	ra = {"bat": bat(c) and doc, "tu_dien": tu_dien_bat(c) and doc, "loai": h.get("loai_chat") or "", "tay": cint(h.get("loai_chat_tay")),
 		"loai_ai": gy.get("loai") or "", "loai_ds": [{"ma": x, "giai_thich": G.GIAI_THICH_LOAI[x], "mau": G.MAU_LOAI[x]} for x in G.LOAI_CHAT],
 		"mau": G.MAU_LOAI.get(h.get("loai_chat") or "", "xm"), "tom_tat": "", "viec": [], "luc": "", "dang_doc": 0, "ly_do": ""}
@@ -302,7 +302,7 @@ def cho_tao_don(ht):
 	"""Phần tự điền cho thẻ Tạo đơn: các ô trợ lý trích được theo tin mốc. Đơn đã lên SAU tin
 	mốc thì không trả (không điền đơn cũ vào nháp mới)."""
 	c = hop_thu.cd()
-	ra = {"bat": tu_dien_bat(c) and chat_rieng.chu_cua(ht) is None, "kq": None}
+	ra = {"bat": tu_dien_bat(c) and hop_thu.tro_ly_doc(ht), "kq": None}
 	if not ra["bat"]:
 		return ra
 	gy = G.doc_luu(frappe.db.get_value(hop_thu.DT_HT, ht, "goi_y"))
