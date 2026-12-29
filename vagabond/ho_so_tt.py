@@ -3537,9 +3537,14 @@ def gui_email_ncc(name, email=None, gui_that=1, thu_nghiem=0):
 	from vagabond.tra_tien_app import ds_unc_tho
 
 	_kiem(VAI_LAP | VAI_FIN, "gửi thư báo nhà cung cấp")
+	from vagabond import phieu_tra_truoc_app as ptt
+	from vagabond import thu_tra_truoc
+	# v1198: phiếu trả trước đi cùng cửa thư này, khác lời thư và chỗ ghi dấu.
+	phieu = ptt.la_phieu(name)
+	loai_ct = "Payment Entry" if phieu else "Vagabond Ho So TT"
 	if cint(gui_that):
-		frappe.db.get_value("Vagabond Ho So TT", name, "name", for_update=True)
-	doc = frappe.get_doc("Vagabond Ho So TT", name)
+		frappe.db.get_value(loai_ct, name, "name", for_update=True)
+	doc = thu_tra_truoc.cho_thu(name) if phieu else frappe.get_doc("Vagabond Ho So TT", name)
 	# Ho so hoan ung: tien cong ty chuyen la chuyen cho NGUOI DA UNG, con
 	# nha cung cap thi da duoc tra tien tu luc mua. Gui thu "chung toi da
 	# thanh toan cong no" cho ho la bao mot viec khong xay ra, va voi ho so
@@ -3570,8 +3575,8 @@ def gui_email_ncc(name, email=None, gui_that=1, thu_nghiem=0):
 		frappe.throw("Gửi thử chỉ nhận đúng một địa chỉ email, không CC ai.")
 	if cint(gui_that) and not ds:
 		frappe.throw("Chưa có email NCC. Điền email trên nhà cung cấp hoặc liên hệ rồi gửi lại.")
-	dinh = _tep_dinh_thu(ds_unc_tho(doc.name), doc.name, nghiem=bool(cint(gui_that) and not thu))
-	noi_dung = _thu_html(doc, dinh)
+	dinh = _tep_dinh_thu(thu_tra_truoc.ds_unc(name) if phieu else ds_unc_tho(doc.name), doc.name, nghiem=bool(cint(gui_that) and not thu))
+	noi_dung = thu_tra_truoc.thu_html(doc, dinh) if phieu else _thu_html(doc, dinh)
 	if not dinh:
 		noi_dung = "<p><b>BẢN XEM THỬ: chưa có UNC đọc được, chưa đủ điều kiện gửi NCC.</b></p>" + noi_dung
 	if not cint(gui_that):
@@ -3580,17 +3585,19 @@ def gui_email_ncc(name, email=None, gui_that=1, thu_nghiem=0):
 		frappe.throw("Chưa đính UNC. Đính uỷ nhiệm chi đọc được vào hồ sơ rồi gửi lại.")
 	# Frappe16.27.1 email.sendmail xây Email Queue trong transaction;
 	# delayed=True không tạo callback SMTP. Hai thư và dấu hồ sơ commit cùng nhau.
-	if not thu and (cint(doc.email_da_gui) or thu_ncc.bang_chung(name)):
-		return {"ok": 1, "da_co": 1, "toi": doc.email_gui_toi or ", ".join(ds), "thu_bang_chung": thu_ncc.bang_chung(name)}
+	if not thu and (cint(doc.email_da_gui) or thu_ncc.bang_chung(name, loai_ct)):
+		return {"ok": 1, "da_co": 1, "toi": doc.email_gui_toi or ", ".join(ds), "thu_bang_chung": thu_ncc.bang_chung(name, loai_ct)}
 	if not thu and doc.trang_thai != TT_DA_TRA:
 		frappe.throw("Hồ sơ không còn Đã thanh toán. Kiểm lại trạng thái trước khi gửi thư.")
 	tieu_de = "%s%s - Thông báo thanh toán và đề nghị đối chiếu công nợ (%s)" % (
 		"[GỬI THỬ] " if thu else "", TEN_TIEM, doc.name)
+	if phieu:
+		tieu_de = thu_tra_truoc.tieu_de(TEN_TIEM, doc.name, thu)
 	frappe.db.savepoint("thu_ncc_hai_ban")
 	try:
 		q = frappe.sendmail(recipients=ds[:1], cc=[] if thu else ds[1:], sender=EMAIL_THU_MUA,
 			subject=tieu_de, message=noi_dung, attachments=dinh,
-			reference_doctype="Vagabond Ho So TT", reference_name=doc.name,
+			reference_doctype=loai_ct, reference_name=doc.name,
 			message_id=None if thu else thu_ncc.ma_thu(name,"ncc"), delayed=True, retry=2,
 			expose_recipients="header")
 		if not q:
@@ -3602,18 +3609,24 @@ def gui_email_ncc(name, email=None, gui_that=1, thu_nghiem=0):
 			ban_sao = "<p><b>BẢN SAO KẾ TOÁN</b><br>Thư NCC được xếp hàng lúc %s.<br>Gửi tới: %s<br>CC: %s</p>" % (h(str(now_datetime())),h(ds[0]),h(", ".join(ds[1:])))
 			q2 = frappe.sendmail(recipients=[EMAIL_KE_TOAN], cc=[], sender=EMAIL_THU_MUA,
 				subject="[BAN SAO] " + tieu_de, message=ban_sao+noi_dung, attachments=dinh,
-				reference_doctype="Vagabond Ho So TT", reference_name=doc.name,
+				reference_doctype=loai_ct, reference_name=doc.name,
 				message_id=thu_ncc.ma_thu(name,"ke-toan"), delayed=True, retry=2, expose_recipients="header")
 			if not q2:
 				frappe.throw("Chưa tạo được bản sao kế toán. Chưa xếp hàng thư NCC; kiểm hộp thư rồi thử lại.")
 			doc.db_set("email_da_gui", 1, update_modified=False)
 			doc.db_set("email_gui_luc", now_datetime(), update_modified=False)
 			doc.db_set("email_gui_toi", ", ".join(ds), update_modified=False)
+			if phieu:
+				# Vết là dấu đã gửi của phiếu nên phải lưu cùng lượt với thư, không ghi sau.
+				frappe.get_doc({"doctype": "Comment", "comment_type": "Info", "reference_doctype": loai_ct,
+					"reference_name": doc.name, "content": "%s%s, CC %s, kèm %d tệp" % (thu_tra_truoc.VET_DA_GUI, ds[0],
+						", ".join(ds[1:]), len(dinh))}).insert(ignore_permissions=True)
 	except Exception:
 		frappe.db.rollback(save_point="thu_ncc_hai_ban")
 		raise
 	frappe.db.commit()
-	_ghi_vet(doc.name, "%s thư tới %s, CC %s, kèm %d tệp; xem trạng thái hàng đợi để biết đã gửi." % ("Xếp hàng gửi thử" if thu else "Xếp hàng", ds[0], ", ".join(ds[1:]), len(dinh)))
+	if not phieu:
+		_ghi_vet(doc.name, "%s thư tới %s, CC %s, kèm %d tệp; xem trạng thái hàng đợi để biết đã gửi." % ("Xếp hàng gửi thử" if thu else "Xếp hàng", ds[0], ", ".join(ds[1:]), len(dinh)))
 	return {"ok": 1, "toi": ds[0], "cc": [] if thu else ds[1:], "thu_nghiem": thu, "tep": len(dinh), "xep_hang": 1}
 
 

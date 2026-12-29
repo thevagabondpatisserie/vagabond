@@ -1224,6 +1224,8 @@ extend_doctype_class['Payment Entry'] = ['vagabond.bo_sao_ke_document.KhoaBoHoan
 doc_events['Payment Entry']['before_validate'].append('vagabond.bo_sao_ke_thu.bao_ve')
 doc_events['Payment Entry']['on_submit'].append('vagabond.bo_sao_ke_thu.khi_ghi_so')
 
+# v1198: phiếu Đếm hôm nay ghi hàng thiếu vào 1381, hàng thừa vào 3381.
+extend_doctype_class["Stock Reconciliation"] = ["vagabond.hach_toan_kiem_ke.ThieuThua"]
 extend_doctype_class["Journal Entry"] = ["vagabond.bo_sao_ke_document.KhoaBoCapQuy"]
 
 _old_cap_cancel = doc_events.setdefault("Journal Entry", {}).get("on_cancel", [])
