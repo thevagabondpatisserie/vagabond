@@ -10,7 +10,7 @@ source_warehouse của lệnh trước kho ghi ở dòng công thức), tức kh
 Nhưng hộp, túi không bao giờ về Pastry: Kho tổng 307 chuyển sang Sales giữ. Khải
 phải xoá tay hai dòng bao bì trước khi ghi phiếu hoàn tất.
 
-v1179 LUẬT (QT-41 sửa 29/12/2026, anh Việt 09:57 cùng ngày: "nếu như bếp còn tồn đế và hộp thì trừ ở
+v1180 LUẬT (QT-41 sửa 29/12/2026, anh Việt 09:57 cùng ngày: "nếu như bếp còn tồn đế và hộp thì trừ ở
 đó", "Còn không thì tự trừ ở sales"): xét TỪNG dòng, kho bếp của lệnh đủ thì trừ ở bếp, không đủ thì
 trừ ở kho nhận bánh. Không xét kho nào nhiều hơn, không giữ Kho Sales của lệnh cũ khi bếp đang đủ.
 Vì sao: luật v1023 kéo MỌI bao bì về kho nhận bánh. Đúng với hộp, túi (Sales giữ), sai với đế
@@ -72,7 +72,7 @@ def _gan_kho(d, o_kho, kho):
 
 
 def chon_kho_bao_bi(dong, kho_bep, kho_nhan, ton):
-	"""THUẦN (v1179): kho trừ của từng dòng bao bì. Trả danh sách kho cùng thứ tự với `dong`.
+	"""THUẦN (v1180): kho trừ của từng dòng bao bì. Trả danh sách kho cùng thứ tự với `dong`.
 
 	dong: [{"ma", "kho", "can", "giu"}]; can theo ĐƠN VỊ KHO; giu là dòng đã chọn lô, gói lô.
 	ton(mã, kho): tồn dùng được cho đúng phiếu này.
@@ -101,7 +101,7 @@ def chon_kho_bao_bi(dong, kho_bep, kho_nhan, ton):
 
 
 def thieu_bao_bi(cua_lenh, tren_phieu):
-	"""THUẦN (v1179): mã bao bì lệnh cần mà phiếu hoàn tất không còn dòng nào. Giữ thứ tự của lệnh."""
+	"""THUẦN (v1180): mã bao bì lệnh cần mà phiếu hoàn tất không còn dòng nào. Giữ thứ tự của lệnh."""
 	co = {m for m in tren_phieu or [] if m}
 	ra = []
 	for m in cua_lenh or []:

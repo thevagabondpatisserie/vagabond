@@ -20434,7 +20434,7 @@ async function scrDsNhapTay() {
     var oMtc = document.getElementById('dstMtc');
     var oMa = document.getElementById('dstMa');
     var boc = oMtc ? oMtc.parentElement : null;
-    /* v1179: đơn tặng không có mã tham chiếu, không có giảm giá. */
+    /* v1180: đơn tặng không có mã tham chiếu, không có giảm giá. */
     var tang = dsTay.pt === 'Hàng tặng';
     var oGiam = document.getElementById('dstGiam'), oTang = document.getElementById('dstTangLoi');
     if (oGiam) oGiam.style.display = tang ? 'none' : '';
@@ -20570,7 +20570,7 @@ async function dsTayLuu() {
     });
     busy(false); dstDangLuu = false; toast(tang ? 'Đã lưu. Chọn lý do tặng để gửi duyệt.' : 'Đã lưu đơn nháp', tang ? 4500 : 0); dsTay = null;
   } catch (e) { busy(false); dstDangLuu = false; return baoTin((e && e.message) || 'Lưu lỗi'); }
-  /* v1179: mở thẳng đơn vừa lưu để khai lý do, cùng cách với màn quầy. Lưu nháp không bị chặn. */
+  /* v1180: mở thẳng đơn vừa lưu để khai lý do, cùng cách với màn quầy. Lưu nháp không bị chặn. */
   if (tang && r && r.name) { var tenTang = r.name; return go(function () { return scrDsView(tenTang, true); }, true); }
   go(scrDoanhSo, true);
 }
@@ -32788,7 +32788,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1179';
+var APPVER = '1180';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -46911,7 +46911,7 @@ async function khSheetSoDiem() {
 
    Man nay bay het ra: tung don, ly do, so tien SePay da nhan, va nut xu. */
 var dtNgay = 14, dtLoc = '';
-/* v1179: link tin 23:55 mở đúng tập tin đã đếm (?mo=ca-hom-nay: cả hôm nay), hoặc đúng một đơn (?mo=<mã đơn>). */
+/* v1180: link tin 23:55 mở đúng tập tin đã đếm (?mo=ca-hom-nay: cả hôm nay), hoặc đúng một đơn (?mo=<mã đơn>). */
 var dtHomNay = 0, DT_MO = null;
 try { DT_MO = vgbMoTuDiaChi(location.search, location.pathname, '/don-con-treo'); } catch (eDtMo) { DT_MO = null; }
 var DT_MAU = {
@@ -68278,7 +68278,7 @@ var dtgLoai = '';      // chip loại tặng
 var dtgTim = '';       // ô tìm
 var dtgMo = {};        // mã đơn nào đang mở rộng
 var dtgChiTiet = {};   // chi tiết đã đọc về, khỏi hỏi lại máy chủ
-var dtgChon = {};      // v1179: đơn đủ chứng cứ đang được chọn để duyệt cùng lúc
+var dtgChon = {};      // v1180: đơn đủ chứng cứ đang được chọn để duyệt cùng lúc
 var dtgTienChon = 0, dtgDangDuyet = false;
 
 function dtgMauTt(tt) {
@@ -68381,7 +68381,7 @@ async function scrDuyetTang() {
   var cc = dtgCongCu(kq);
   html += dsCongCu(cc);
 
-  /* v1179: giám đốc thấy hai mục riêng. Đủ chứng cứ thì chọn rồi duyệt cùng lúc; Cần xem thì mở từng đơn. */
+  /* v1180: giám đốc thấy hai mục riêng. Đủ chứng cứ thì chọn rồi duyệt cùng lúc; Cần xem thì mở từng đơn. */
   var du = [], xem = [], khac = [];
   dong.forEach(function (r) { (!kq.duyet_duoc || !r.chung_cu ? khac : r.chung_cu.du ? du : xem).push(r); });
   var conChon = {};
@@ -68511,7 +68511,7 @@ function dtgThan(r, kq) {
       'Đơn <b>Đền bù sự cố</b> chưa có ảnh chứng minh nên chưa duyệt được. ' +
       'Nhờ người lập đính ảnh vào đơn rồi bấm lưu lại.</div>';
   }
-  /* v1179: từng mục máy đã kiểm, để người duyệt thấy vì sao đơn đủ hay chưa đủ. */
+  /* v1180: từng mục máy đã kiểm, để người duyệt thấy vì sao đơn đủ hay chưa đủ. */
   if (ct.chung_cu && (ct.chung_cu.muc || []).length) {
     s += '<div style="margin-top:10px;font-size:13px;line-height:1.55"><b style="color:#475467">Máy đã kiểm</b>' +
       ct.chung_cu.muc.map(function (m) {
@@ -68623,7 +68623,7 @@ async function dtgBam(ev) {
   var t;
   if (ev.target.closest('[data-dtgbc]')) return go(scrTangBaoCao);
 
-  /* v1179: chọn và duyệt nhiều đơn đủ chứng cứ. Máy chủ xét lại từng đơn, đơn nào vừa đổi thì bỏ lại. */
+  /* v1180: chọn và duyệt nhiều đơn đủ chứng cứ. Máy chủ xét lại từng đơn, đơn nào vừa đổi thì bỏ lại. */
   t = ev.target.closest('[data-dtgck]');
   if (t) {
     var maCk = t.getAttribute('data-dtgck');
@@ -108108,7 +108108,7 @@ function ccBienNhan(r, viec) {
   r = r || {};
   /* v913: máy mới vừa gửi quản lý duyệt, lượt chấm CHƯA ghi. */
   if (+r.cho_tb) return r.chu || 'Đã gửi quản lý duyệt điện thoại này. Quản lý duyệt xong, bấm chấm công lại.';
-  /* v1179: nhiều người trong tiệm cùng gặp mạng lạ thì không phải lỗi của người chấm. */
+  /* v1180: nhiều người trong tiệm cùng gặp mạng lạ thì không phải lỗi của người chấm. */
   var cxn = +r.mang_doi ? ' Wifi tiệm có thể vừa đổi, không cần chấm lại. Chờ quản lý xác nhận.' : +r.cho_xac_nhan ? ' Chờ quản lý xác nhận' + (r.ly_do ? ': ' + r.ly_do : '') + '.' : '';
   if (+r.lap) {
     var vuaRa = r.loai === 'Ra ca', muonRa = viec === 'ra';

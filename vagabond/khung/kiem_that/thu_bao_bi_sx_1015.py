@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1015, sửa v1179, chạy THẬT: bao bì của công thức thành phẩm trừ ở kho nào (QT-41).
+"""v1015, sửa v1180, chạy THẬT: bao bì của công thức thành phẩm trừ ở kho nào (QT-41).
 
 Câu tầng khung không trả lời được: hook before_validate đổi kho dòng bao bì có được
 ERPNext giữ tới lúc ghi sổ kho không, sổ kho có trừ đúng kho nhận bánh và KHÔNG trừ kho
@@ -94,7 +94,7 @@ def _lenh(cty, bep, sales, tp, dong, sl):
 	return wo
 
 
-@ca("v1179 lệnh thật: đế ở kho bếp, hộp ở kho Sales, một phiếu trừ đúng hai kho; lệnh cũ mang kho Sales vẫn trừ đế ở bếp; sổ cái khớp sổ kho")
+@ca("v1180 lệnh thật: đế ở kho bếp, hộp ở kho Sales, một phiếu trừ đúng hai kho; lệnh cũ mang kho Sales vẫn trừ đế ở bếp; sổ cái khớp sổ kho")
 def _de_o_bep():
 	cty = cong_ty()
 	bep, sales, bot, de, hop, nhom = _hang_bep(cty)
@@ -126,7 +126,7 @@ def _de_o_bep():
 		la("sổ cái khớp sổ kho", {a: v for a, v in co.items() if v}, {a: v for a, v in mong.items() if v})
 
 
-@ca("v1179 phiếu thật ghi lùi: tồn xét tại giờ của phiếu, đế về bếp sau giờ đó không tính là có")
+@ca("v1180 phiếu thật ghi lùi: tồn xét tại giờ của phiếu, đế về bếp sau giờ đó không tính là có")
 def _lui_ngay():
 	cty = cong_ty()
 	bep, sales, bot, de, hop, nhom = _hang_bep(cty)
@@ -142,7 +142,7 @@ def _lui_ngay():
 	la("cả hai kho đều trống ở giờ đó: kho nhận bánh", d["items"][0].s_warehouse, sales)
 
 
-@ca("v1179 phiếu thật bị xoá dòng hộp vẫn ghi sổ được, máy nhận ra đúng hộp thiếu")
+@ca("v1180 phiếu thật bị xoá dòng hộp vẫn ghi sổ được, máy nhận ra đúng hộp thiếu")
 def _xoa_dong():
 	cty = cong_ty()
 	bep, sales, bot, de, hop, nhom = _hang_bep(cty)

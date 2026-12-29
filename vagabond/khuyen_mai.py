@@ -2090,7 +2090,7 @@ def tra_luot_web(ghi_chu):
 
 
 def tra_luot_hoa_don(si_name):
-	"""v1179: bill còn nháp đổi sang Hàng tặng thì trả lại lượt chương trình, combo và mã đã tiêu cho đúng bill đó.
+	"""v1180: bill còn nháp đổi sang Hàng tặng thì trả lại lượt chương trình, combo và mã đã tiêu cho đúng bill đó.
 	Cùng cách với tra_luot_web: khoá dòng trước, đánh dấu đã trả, không xoá. Gọi lần hai không đổi gì."""
 	hang = frappe.db.sql("select name, ctkm, combo from `tabVagabond CTKM Su Dung` "
 		"where hoa_don=%s and ifnull(da_tra, 0)=0 for update", (si_name,), as_dict=True)

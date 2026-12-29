@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1179
+## v1180
 - Giám đốc duyệt đơn hàng tặng
 - Bán hàng tặng: lập đơn và chọn lý do tặng
 - Hộp, đế, túi trong công thức bánh trừ ở kho đang có hàng

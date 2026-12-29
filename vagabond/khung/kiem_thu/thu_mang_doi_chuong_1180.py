@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1179 (lỗi nhân viên báo 29/12/2026): mạng Wifi điểm làm vừa đổi thì báo trong vài phút; tin không nhóm Zalo nào
+"""v1180 (lỗi nhân viên báo 29/12/2026): mạng Wifi điểm làm vừa đổi thì báo trong vài phút; tin không nhóm Zalo nào
 nhận thì vào chuông của đúng người. Mạng, tài khoản, tên trong ca đều bịa."""
 import datetime
 import types
@@ -26,13 +26,13 @@ def _l(nv, ip, gio, o=A, ngay=29, dinh_vi=True):
 BA = [_l("NV1", MANG_MOI, "04:50"), _l("NV2", MANG_MOI, "04:55"), _l("NV3", MANG_MOI, "05:10")]
 
 
-@ca("v1179 mạng vừa đổi: ba người trong bán kính, trong 3 giờ, sau đó không ai còn ở mạng cũ thì gợi ý ngay; hôm trước còn mạng cũ không cản")
+@ca("v1180 mạng vừa đổi: ba người trong bán kính, trong 3 giờ, sau đó không ai còn ở mạng cũ thì gợi ý ngay; hôm trước còn mạng cũ không cản")
 def _nhanh():
 	hq = [_l("NV%d" % i, CU, "05:00", ngay=28) for i in range(8)]
 	la("báo", [(g["ma"], g["loai"], g["ip"], g["so_nguoi"]) for g in cc.soat_nhanh([A, B], hq + BA, NAY)], [("a", "mang_moi", MANG_MOI, 3)])
 
 
-@ca("v1179 mạng vừa đổi, KHÔNG báo: hai người, một người chấm ba lần, không có định vị, quá 3 giờ, mạng cũ vẫn dùng sau đó, mạng từng gặp ở xa trong tuần (4G), mạng của điểm khác, điểm tắt")
+@ca("v1180 mạng vừa đổi, KHÔNG báo: hai người, một người chấm ba lần, không có định vị, quá 3 giờ, mạng cũ vẫn dùng sau đó, mạng từng gặp ở xa trong tuần (4G), mạng của điểm khác, điểm tắt")
 def _nhanh_khong():
 	xa = dict(_l("NV9", MANG_MOI, "20:00", ngay=25), vi_do=10.9, kinh_do=106.9)
 	for ten, ds, diem in (("hai người", BA[:2], [A, B]), ("một người ba lần", [dict(x, nhan_vien="NV1") for x in BA], [A, B]),
@@ -43,7 +43,7 @@ def _nhanh_khong():
 		la(ten, cc.soat_nhanh(diem, ds, NAY), [])
 
 
-@ca("v1179 câu cho người chấm: có hai đồng nghiệp KHÁC cùng mạng lạ mới nói Wifi tiệm có thể vừa đổi")
+@ca("v1180 câu cho người chấm: có hai đồng nghiệp KHÁC cùng mạng lạ mới nói Wifi tiệm có thể vừa đổi")
 def _cau():
 	cung = lambda ds, nv="NV8", ip=MANG_MOI: cc.dong_nghiep_cung_mang([A, B], ds, ip, nv)
 	la("hai đồng nghiệp", cung(BA[:2]), True)
@@ -52,7 +52,7 @@ def _cau():
 	la("đồng nghiệp không có định vị", cung([_l("NV1", MANG_MOI, "05:00", dinh_vi=False), BA[1]]), False)
 
 
-@ca("v1179 việc nền: không có mạng lạ thì không đọc cả tuần; có thì báo một tin, cùng khoá với tin 08:15, kèm người nhận chuông")
+@ca("v1180 việc nền: không có mạng lạ thì không đọc cả tuần; có thì báo một tin, cùng khoá với tin 08:15, kèm người nhận chuông")
 def _nen():
 	goi, doc = [], []
 
@@ -69,7 +69,7 @@ def _nen():
 	la("mã, khoá", (k["ma_tin"], k["khoa"]), ("ns_diem_lech", cc.khoa_soat_diem({"loai": "mang_moi", "ma": "a", "ip": MANG_MOI})))
 
 
-@ca("v1179 mọi mã tin đều có người đọc ở chuông: theo phòng ban, theo quyền, chỉ đích danh, hoặc giám đốc và quản trị")
+@ca("v1180 mọi mã tin đều có người đọc ở chuông: theo phòng ban, theo quyền, chỉ đích danh, hoặc giám đốc và quản trị")
 def _du_tuyen():
 	phong = {bp for v in ch.BO_PHAN_TIN.values() if v != ch.TAT_CA for bp in v}
 	mo_coi = [m for m, v in kz.TIN.items() if v[0] not in phong and v[0] not in ("Ban giám đốc", "Hệ thống")
@@ -86,7 +86,7 @@ def _du_tuyen():
 		dung(bp + ": không mã Nhân sự, Ban giám đốc nào theo phòng ban", not [m for m in xem if m[:3] in ("ns_", "bgd")])
 
 
-@ca("v1179 chuông riêng: đúng người mới thấy; người khác, kể cả giám đốc, không thấy bản của họ")
+@ca("v1180 chuông riêng: đúng người mới thấy; người khác, kể cả giám đốc, không thấy bản của họ")
 def _rieng():
 	from vagabond.khung.kiem_thu import thu_chuong_619 as c
 	so = [c._tin("r1", "ns_quen_cham", "✅ VIỆC CẦN LÀM: Bạn chưa chấm ra", "2026-10-28 08:10:00.000001", "Trong app", nhom=tin_gop.CHUONG_RIENG, nguoi_giu="nv@vagabond.vn"),
@@ -116,7 +116,7 @@ def _ghi(nhom, **them):
 	return ra, dong, len(hoi), tin
 
 
-@ca("v1179 tin không ai nhận: có người chỉ đích danh thì mỗi người một dòng chuông riêng, không thì vào chuông bộ phận; có nhóm nhận thì như cũ; kết quả trả về vẫn chỉ là dòng gửi Zalo")
+@ca("v1180 tin không ai nhận: có người chỉ đích danh thì mỗi người một dòng chuông riêng, không thì vào chuông bộ phận; có nhóm nhận thì như cũ; kết quả trả về vẫn chỉ là dòng gửi Zalo")
 def _khong_nhom():
 	ra, dong, hoi, tin = _ghi([])
 	la("hai dòng riêng", [(a, b, c) for a, b, c, _ in dong], [(tin_gop.CHUONG_RIENG, "nv@x.test", kz.TRONG_APP), (tin_gop.CHUONG_RIENG, "ql@x.test", kz.TRONG_APP)])
@@ -131,7 +131,7 @@ def _khong_nhom():
 	la("mã không khai: không dòng nào, nơi gọi ghi Error Log", (ra, dong, tin.get("co_chuong")), ([], [], None))
 
 
-@ca("v1179 không ghi Error Log khi tin đã vào chuông; không có chuông thì vẫn ghi")
+@ca("v1180 không ghi Error Log khi tin đã vào chuông; không có chuông thì vẫn ghi")
 def _log():
 	for co, mong in ((1, 0), (0, 1)):
 		log = []
@@ -146,7 +146,7 @@ def _log():
 		la("có chuông %d" % co, len(log), mong)
 
 
-@ca("v1179 chia tin cho từng người: nhân viên đọc phần mình, quản lý đọc phần bộ phận mình, không có quản lý thì giám đốc; tài khoản tắt thì bỏ; việc không làm được không gửi nhân viên")
+@ca("v1180 chia tin cho từng người: nhân viên đọc phần mình, quản lý đọc phần bộ phận mình, không có quản lý thì giám đốc; tài khoản tắt thì bỏ; việc không làm được không gửi nhân viên")
 def _chia():
 	cd = {"bo_phan": {"BEP": {"phu_trach": ["ql@x.test"]}, "KHO": {"phu_trach": []}}, "diem": [], "quyen": {"xep@x.test": {"xep_lich": 1, "bo_phan": ["BEP"]}}}
 	dong = [Doi(name="1", nhan_vien="NV1", bo_phan="BEP"), Doi(name="2", nhan_vien="NV2", bo_phan="KHO"), Doi(name="3", nhan_vien="NV3", bo_phan="BEP")]
@@ -165,7 +165,7 @@ def _chia():
 		la("quản lý cũng quên: một tin", bao_cham_cong.chuong_theo_nguoi(cd, dong[:1], ten("minh"), ten("ql"))["ql@x.test"], ("ql", ["1"]))
 
 
-@ca("v1179 tin nhắc chính người quên chấm: xưng Bạn, không kê tên người khác")
+@ca("v1180 tin nhắc chính người quên chấm: xưng Bạn, không kê tên người khác")
 def _soan():
 	ds = [{"ho_ten": "Trần Mẫu An", "ten_bo_phan": "Bếp Mẫu", "ten_ca": "Ca Sáng", "gio_vao": "05:00", "gio_ra": "14:00"}]
 	td, dong = cc.soan_nhac("ra", ds, True)

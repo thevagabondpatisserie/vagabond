@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Chứng cứ của một đơn hàng tặng (v1179, anh Việt chọn "Sửa trọn cụm" 29/12/2026).
+"""Chứng cứ của một đơn hàng tặng (v1180, anh Việt chọn "Sửa trọn cụm" 29/12/2026).
 
 Anh Việt 29/12: "anh cũng duyệt mù mờ ấy mà, bản thân anh cũng không biết đó có phải đơn tặng hay không".
 Máy kiểm sẵn từng mục rồi chia màn duyệt thành hai nhóm: Đủ chứng cứ, và Cần xem kèm đúng lý do cần xem.
@@ -173,7 +173,7 @@ def goi_dau(dau_to, tien, vuot):
 
 
 def doi_tren_to(goi, dau_to):
-	"""Chứng cứ trên tờ đã đổi sau khi duyệt? Đơn duyệt trước v1179 không có dấu thì không. THUẦN."""
+	"""Chứng cứ trên tờ đã đổi sau khi duyệt? Đơn duyệt trước v1180 không có dấu thì không. THUẦN."""
 	return bool(goi) and str(goi).split("|")[0] != dau_to
 
 

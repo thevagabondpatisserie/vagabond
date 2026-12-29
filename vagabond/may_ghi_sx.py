@@ -507,7 +507,7 @@ def _cac_lan_dem(cac_ma, cac_kho, tu):
 
 def _kho_tieu_hao(ma_banh, vat_tu, nguon, dich, luc=None):
 	"""{mã: kho phiếu hoàn tất ghi lúc `luc` sẽ trừ}: nguyên liệu ở kho bếp, bánh trong hộp ở kho nhận
-	bánh, bao bì theo tồn hai kho đó (bao_bi_sx.chon_kho_bao_bi, v1179). vat_tu: [{"ma", "can"}]."""
+	bánh, bao bì theo tồn hai kho đó (bao_bi_sx.chon_kho_bao_bi, v1180). vat_tu: [{"ma", "can"}]."""
 	from vagabond.bao_bi_sx import _dat_kho_lenh
 	dong = [frappe._dict(item_code=m["ma"], required_qty=m["can"], source_warehouse=nguon) for m in vat_tu]
 	_dat_kho_lenh(frappe._dict(skip_transfer=1, source_warehouse=nguon, fg_warehouse=dich, production_item=ma_banh,

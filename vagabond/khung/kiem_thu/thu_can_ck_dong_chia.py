@@ -172,7 +172,7 @@ def _pos_khong_hoi_tung_bill():
 def _gan_ca_danh_sach():
 	s = (GOC / "ban_hang.py").read_text(encoding="utf-8")
 	la("không còn chỗ gắn cho danh sách đã lọc", re.findall(r"_gan_can_ck\(\[", s), [])
-	# v1179: chuông ghi sổ, tin 23:55 và màn đọc chung _quet_don_treo.
+	# v1180: chuông ghi sổ, tin 23:55 và màn đọc chung _quet_don_treo.
 	than = s.split("\ndef _quet_don_treo(")[1].split("\ndef ")[0]
 	dung("chuông ghi sổ gắn trước vòng lặp", "_gan_can_ck(ds)" in than
 		and than.index("_gan_can_ck(ds)") < than.index("_ly_do_treo(r, sepay)"))

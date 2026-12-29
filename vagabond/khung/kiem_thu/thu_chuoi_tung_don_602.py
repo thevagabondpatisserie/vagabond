@@ -624,7 +624,7 @@ def _keo():
 # ------------------------------------------------------------- báo động
 
 
-@ca("v602 báo động: máy kẹt thì báo Zalo chủ đề Hoá đơn; đơn chờ người, đơn ngày khác, không còn đơn thì im (v1179)")
+@ca("v602 báo động: máy kẹt thì báo Zalo chủ đề Hoá đơn; đơn chờ người, đơn ngày khác, không còn đơn thì im (v1180)")
 def _bao_dong():
 	import sys
 	from unittest.mock import patch

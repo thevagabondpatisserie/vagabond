@@ -733,7 +733,7 @@ def _viec_hang_tang(vai):
 	from vagabond import hang_tang as ht
 
 	ra = []
-	# v1179: đơn người lập chưa khai xong chưa phải việc của giám đốc.
+	# v1180: đơn người lập chưa khai xong chưa phải việc của giám đốc.
 	for x in ht.don_cho_giam_doc(["creation", "posting_date", "customer_name", "grand_total",
 			"custom_pancake_display_id"])[:60]:
 		so_ngay, keu = ht.cho_bao_lau(ht.TT_CHO, x.get("creation"))
