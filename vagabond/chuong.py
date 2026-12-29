@@ -51,12 +51,12 @@ BO_PHAN_TIN = {
 	"Ban giám đốc": TAT_CA,
 }
 # v1183: tin Nhân sự không thuộc phòng ban nào (tiệm bỏ phòng Nhân sự), nên theo đúng quyền của việc.
-# Bốn mã còn lại của Nhân sự nói về từng người, nơi phát chỉ đích danh (kenh_zalo.bao chuong_rieng).
+# Các mã còn lại của Nhân sự nói về từng người, nơi phát chỉ đích danh (kenh_zalo.bao chuong_rieng).
 NS_THEO_QUYEN = {
 	"ns_khoa_ky": "ke_toan", "ns_gui_luong": "ke_toan", "ns_bien_dong": "ke_toan", "ns_ho_so_qua_han": "ke_toan",
 	"ns_ung_vien_moi": "tuyen_dung", "ns_ung_vien_qua_han": "tuyen_dung",
 }
-NS_TUNG_NGUOI = ("ns_diem_lech", "ns_quen_cham", "ns_viec_nhac", "ns_viec_khong", "ns_viec_danh_gia")
+NS_TUNG_NGUOI = ("ns_diem_lech", "ns_quen_cham", "ns_viec_nhac", "ns_viec_khong", "ns_viec_danh_gia", "ns_don_cho_duyet")
 VAI_XEM_HET = ("System Manager", "AP Giám đốc")
 RE_MO = re.compile(r"^Mở:\s*(\S+)\s*$", re.M)
 

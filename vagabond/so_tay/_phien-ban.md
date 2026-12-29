@@ -12,6 +12,14 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1207
+- Hạn duyệt đơn 24 giờ và nhắc duyệt
+- Ghim app ra màn hình chính bị báo điện thoại mới
+Mới: Đơn nhân sự nào cũng có hạn duyệt 24 giờ. Người phụ trách bộ phận được báo ngay, nhắc lại tới khi duyệt hoặc từ chối, duyệt được ngay trên hộp nhắc khi vào app. | Hạn duyệt đơn 24 giờ và nhắc duyệt
+Sửa: Màn duyệt đơn mở ra thấy mọi đơn còn chờ, trước đây đơn tuần trước bị khuất. Việc cần làm ghi tên loại đơn bằng tiếng Việt. | Hạn duyệt đơn 24 giờ và nhắc duyệt
+Sửa: Ghim app ra màn hình chính iPhone không còn bị báo điện thoại mới (iOS 17.2 trở lên, mở Chấm công một lần trước khi ghim). | Ghim app ra màn hình chính bị báo điện thoại mới
+Việc các bộ phận: Người phụ trách bộ phận bật thông báo trên điện thoại, xử lý hết đơn đang chờ. | Hạn duyệt đơn 24 giờ và nhắc duyệt
+
 ## v1206
 - Đếm bánh cuối ngày ở quầy và tủ Sales
 - Bánh nhận tự vào đợt nhập ở Kiểm bánh của quầy

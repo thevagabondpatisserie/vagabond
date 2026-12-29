@@ -1456,6 +1456,56 @@ def tinh_trang_tb(ma, ds_tb):
 	return "moi"
 
 
+def chon_ma_tb(tb, ck, ds_tb):
+	"""THUẦN: máy đang chấm là máy nào. tb: mã app giữ trong bộ nhớ của trang; ck: mã trong cookie máy chủ đặt khi máy đã
+	được duyệt. iPhone ghim app ra màn hình chính thì app ghim có bộ nhớ trang MỚI, trống trơn, nên cùng một điện thoại mà
+	ra mã mới và bị báo đổi thiết bị (anh Việt 29/12/2026); cookie thì iPhone chép sang (từ iOS 17.2). Chỉ dùng cookie khi
+	mã của app chưa ai biết, và chỉ khi cookie là máy ĐÃ DUYỆT của chính người này. Trả (mã gốc, mã băm, tình trạng)."""
+	ma, ma_ck = ma_thiet_bi(tb), ma_thiet_bi(ck)
+	tt = tinh_trang_tb(ma, ds_tb)
+	if tt in ("moi", "dau") and tinh_trang_tb(ma_ck, ds_tb) == "dung":
+		return str(ck).strip(), ma_ck, "dung"
+	return str(tb or "").strip(), ma, tt
+
+
+GHIM = " [ghim]"     # app gắn vào cuối tên máy khi đang mở từ biểu tượng trên màn hình chính
+
+
+def _loai_may(ten):
+	"""THUẦN: (loại máy, mẫu máy). iPhone không khai mẫu; số iOS cũng không dùng được để so: cùng một máy, Safari khai 18.7
+	mà Chrome khai 26.6. Android đời mới giấu mẫu máy thành chữ K."""
+	s = str(ten or "")
+	m = re.search(r"\((iPhone|iPad)", s)
+	if m:
+		return m.group(1), ""
+	m = re.search(r"Android \d+[^;)]*; ([^;)]+)", s)
+	if m:
+		mau = m.group(1).split(" Build")[0].strip()
+		return "Android", "" if mau in ("K", "wv") or re.match(r"^[a-z]{2}-[a-zA-Z]{2}$", mau) else mau
+	return ("Android" if "Android" in s else "Máy tính Windows" if "Windows" in s else "Máy tính Mac" if "Macintosh" in s else "Máy khác"), ""
+
+
+def ten_may(ten):
+	"""THUẦN: "iPhone, mở bằng Safari" từ chuỗi trình duyệt tự khai."""
+	s = str(ten or "")
+	loai, mau = _loai_may(s)
+	bang = next((t for k, t in (("Zalo", "Zalo"), ("CriOS", "Chrome"), ("SamsungBrowser", "Samsung Internet"), ("Edg", "Edge"), ("Chrome", "Chrome"), ("Safari", "Safari")) if k in s), "")
+	return loai + (" " + mau if mau else "") + ("" if s.endswith(GHIM) else ", mở bằng %s" % bang if bang else "")
+
+
+def so_may(moi, cu):
+	"""THUẦN: (dòng phụ, câu nhắc) cho người duyệt đơn Thiết bị mới. moi: tên máy đang xin; cu: tên các máy đã duyệt của
+	người này. Hệ thống không tự duyệt theo loại máy: hai người dùng cùng loại điện thoại là chuyện thường."""
+	phu = ten_may(moi) + (", mở từ app ghim ở màn hình chính" if str(moi or "").endswith(GHIM) else "")
+	loai, mau = _loai_may(moi)
+	ds = [_loai_may(x) for x in cu]
+	if not ds or loai == "Máy khác":
+		return phu, ""
+	if any(a == loai and (not b or not mau or b == mau) for a, b in ds):
+		return phu, "Cùng loại với máy đã đăng ký: có thể vẫn là điện thoại cũ, vừa ghim app hoặc đổi trình duyệt. Hỏi nhân viên rồi hãy duyệt."
+	return phu, "Khác máy đã đăng ký: %s." % ", ".join(list(dict.fromkeys((a + " " + b).strip() for a, b in ds))[:3])
+
+
 # ------------------------------------------------------------- thuần: bảng công
 
 # v957: giờ tăng ca đã duyệt theo từng hệ số, cột riêng, không cộng vào công hay giờ công.
@@ -2045,6 +2095,28 @@ def _cho_man_dong(r, t, hom_nay):
 		"phat_sinh": int(r.phat_sinh or 0), "cho_xac_nhan": int(r.cho_xac_nhan or 0), "nhuong": 1 if r.get("nhuong_luc") else 0}
 
 
+COOKIE_TB, COOKIE_TB_GIAY = "vgb_tb_cc", 400 * 86400
+
+
+def _ck_tb():
+	"""Mã máy trong cookie. Chạy ngoài lượt gọi web (việc nền, ca kiểm) thì rỗng."""
+	yc_web = getattr(frappe.local, "request", None)
+	return (yc_web.cookies.get(COOKIE_TB) or "") if yc_web else ""
+
+
+def _dat_ck_tb(tb):
+	"""Nhớ máy đã duyệt vào cookie, gia hạn mỗi lần mở màn. Trang không đọc được cookie này (httponly)."""
+	cm = getattr(frappe.local, "cookie_manager", None)
+	if cm and ma_thiet_bi(tb):
+		cm.set_cookie(COOKIE_TB, str(tb).strip(), max_age=COOKIE_TB_GIAY, httponly=True, secure=True, samesite="Lax")
+
+
+def chu_doi_may(nhan_vien, tb):
+	"""Câu so máy đang xin với các máy đã duyệt của nhân viên, cho thẻ duyệt Thiết bị mới."""
+	cu = frappe.get_all(DT_TB, filters={"nhan_vien": nhan_vien, "trang_thai": "Đã duyệt", "name": ["!=", tb or ""]}, pluck="ten", limit_page_length=0)
+	return so_may(frappe.db.get_value(DT_TB, tb, "ten") if tb else "", cu)
+
+
 # ---------- màn Chấm công của tôi
 
 @frappe.whitelist()
@@ -2063,9 +2135,10 @@ def cua_toi(tb=None):
 	cham_hoi.danh_tc(dong)
 	nut = nut_cham(dong, bg, cd)
 	dy = dong_y_cua(hs)
-	ma_tb = ma_thiet_bi(tb)
 	ds_tb = frappe.get_all(DT_TB, filters={"nhan_vien": hs.nhan_vien}, fields=["ma", "trang_thai"], limit_page_length=0)
-	tb_tt = tinh_trang_tb(ma_tb, ds_tb)
+	goc_tb, _ma, tb_tt = chon_ma_tb(tb, _ck_tb(), ds_tb)
+	if tb_tt == "dung":
+		_dat_ck_tb(goc_tb)
 	diem_ds = _diem_cham(cd, nut["ca"], hs)
 	dk = kiem_dieu_kien(cd, diem_ds, _ip(), None, None, "dung" if tb_tt == "dau" else tb_tt, dy or {}, kieu_4g(cd, hs.bo_phan, nut["viec"]))
 	dk_luc_mo_man(dk["dk"])
@@ -2223,9 +2296,8 @@ def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None, y=None, ca=
 	viec, r, r2 = theo_y(y, *chon_ca_cham(dong, bg, cd), dong, bg, cd)
 	kiem_dung_ca(ca, viec, r, r2)
 	nghi = y == "nghi" and viec == "ra" and not r2 and cham_hoi.nghi_duoc(r, bg)
-	ma_tb = ma_thiet_bi(tb)
 	ds_tb = frappe.get_all(DT_TB, filters={"nhan_vien": hs.nhan_vien}, fields=["name", "ma", "trang_thai"], limit_page_length=0)
-	tb_tt = tinh_trang_tb(ma_tb, ds_tb)
+	goc_tb, ma_tb, tb_tt = chon_ma_tb(tb, _ck_tb(), ds_tb)
 	vua_gui_tb = False
 	if tb_tt in ("dau", "moi") and ma_tb and dy.get("thiet_bi"):
 		tbd = frappe.get_doc({"doctype": DT_TB, "nhan_vien": hs.nhan_vien, "ho_ten": hs.ho_ten, "ma": ma_tb,
@@ -2238,6 +2310,8 @@ def _cham(hs, dy, cd, tb, vi_do, kinh_do, anh, ten_tb, bay_gio=None, y=None, ca=
 			yc.tao_thiet_bi(tbd.name, hs)
 			vua_gui_tb = True
 		tb_tt = "dung" if tb_tt == "dau" else "cho"
+	if tb_tt == "dung":
+		_dat_ck_tb(goc_tb)
 	try:
 		vd = float(vi_do) if vi_do not in (None, "") else None
 		kd = float(kinh_do) if kinh_do not in (None, "") else None

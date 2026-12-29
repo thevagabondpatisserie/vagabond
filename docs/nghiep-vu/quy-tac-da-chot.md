@@ -699,3 +699,8 @@
 - Anh Việt: "Chắc phải làm thêm cả tiếng chuông báo cho tin nhắn đến của khách hàng". Khách nhắn vào Madeleine thì máy đang mở app kêu, mặc định bật cho người mở được Madeleine, nghe từ cú chạm đầu tiên trong app, mỗi máy tự đổi tiếng hoặc tắt.
 - Chỉ tin của khách mới kêu, tin tiệm gửi và tin cũ kênh gửi bù quá 10 phút thì không. Kêu tối đa một lần mỗi 10 giây. Zalo riêng chỉ kêu ở máy của chủ số.
 - Thông báo điện thoại (gộp, quá 2 phút chưa trả lời) giữ nguyên. Ca chốt `thu_chuong_tin_1201`, bench `thu_chat_rieng_1144`.
+
+## Duyệt đơn nhân sự trong 24 giờ (anh Việt 29/12/2026, v1199)
+- Mọi loại đơn nhân sự (bổ sung công, xác nhận lượt chấm, xin nghỉ, thiết bị mới...) phải báo cho trưởng bộ phận và được duyệt hoặc từ chối trong 24 giờ kể từ lúc lập đơn. Nhắc liên tục tới khi xử lý xong, không để tồn tới cuối tháng. Một nguồn `nhac_duyet_ns.py`.
+- Tiêu đề, tên dòng trên màn không bao giờ là mã nội bộ không dấu.
+- Ghim app ra màn hình chính không phải là đổi thiết bị. Không tự duyệt thiết bị chỉ vì giống loại máy.

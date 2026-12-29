@@ -622,7 +622,7 @@ async function ccBam(e, boHoiWifi, y) {
     if (+kq.chup_anh) { ccDang = 0; toast('Việc của ca đã xong hết. Bấm Ra ca lại để chụp ảnh và chấm.', 5000); return; }
   }
   try {
-    var ts = { y: y && y !== 'thuong' ? y : '', tb: ccMaTb(), ten_tb: String(navigator.userAgent || '').slice(0, 140) };
+    var ts = { y: y && y !== 'thuong' ? y : '', tb: ccMaTb(), ten_tb: String(navigator.userAgent || '').slice(0, 130) + (typeof pwaDaCaiRaManHinh === 'function' && pwaDaCaiRaManHinh() ? ' [ghim]' : '') };
     /* v720: mở máy ảnh trước, ngay trong lượt bấm; lấy vị trí sau khi đã có ảnh. */
     if (+kq.chup_anh) {
       ts.anh = await ccChupAnh();

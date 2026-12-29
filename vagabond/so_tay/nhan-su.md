@@ -1150,6 +1150,42 @@ Từ khoá: cấp quản lý duyệt đơn, duyệt yêu cầu, duyệt nghỉ, 
 - Tệp xuất có cột Lý do.
 - Đơn Xác nhận lượt chấm: xem mục "Lượt chấm chờ duyệt, hệ thống tự duyệt".
 
+## Hạn duyệt đơn 24 giờ và nhắc duyệt
+Từ khoá: nhắc duyệt đơn, quá 24 giờ, hạn duyệt, đơn chờ bạn duyệt, quá hạn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người phụ trách bộ phận, Kế toán, giám đốc | Hộp nhắc khi vào app; Nhân sự, Cấp quản lý duyệt đơn (/duyet-nhan-su) | [[Duyệt]], [[Từ chối]], [[Để sau]] |
+
+**Các bước**
+1. Bật thông báo trên điện thoại một lần.
+2. Có thông báo thì bấm vào, app mở đúng đơn.
+3. Đọc thẻ, bấm [[Duyệt]] hoặc [[Từ chối]] (phải ghi lý do).
+
+**Lưu ý**
+- Mọi loại đơn phải duyệt hoặc từ chối trong 24 giờ kể từ lúc gửi. Thẻ ghi Còn mấy giờ hoặc Quá hạn mấy giờ, đơn gửi trước đứng trước. Mở màn là thấy mọi đơn còn chờ, kể cả đơn tuần trước.
+- Có đơn là điện thoại người phụ trách bộ phận báo ngay. Chưa xử lý thì 3 giờ nhắc lại, quá 24 giờ thì mỗi giờ, từ 7:00 tới 21:00. Bấm thông báo mở đúng đơn.
+- Vào app có hộp "đơn chờ bạn duyệt": bấm [[Duyệt]] hoặc [[Từ chối]] ngay trên hộp. [[Để sau]] thì 15 phút nữa nhắc lại. Hộp chỉ nhắc, không khoá app.
+- Bộ phận chưa chọn người phụ trách thì người phụ trách điểm làm nhận, không có nữa thì giám đốc nhận. Chọn người phụ trách ở Cài đặt chấm công.
+- Chưa bật thông báo mà đã nối Zalo thì nhận Zalo riêng, nhiều nhất hai tin một ngày. 8:30 sáng giám đốc nhận số đơn đã quá 24 giờ theo bộ phận.
+
+## Ghim app ra màn hình chính bị báo điện thoại mới
+Từ khoá: thiết bị mới, đổi thiết bị, ghim app, màn hình chính, điện thoại mới
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Nhân sự, Chấm công (/cham-cong) | [[Vào ca]] |
+| Người phụ trách bộ phận, Kế toán, giám đốc | Nhân sự, Cấp quản lý duyệt đơn (/duyet-nhan-su) | [[Duyệt]], [[Từ chối]] |
+
+**Các bước**
+1. Nhân viên mở màn Chấm công bằng trình duyệt đang dùng một lần, rồi mới thêm app ra màn hình chính từ chính trình duyệt đó.
+2. Mở app từ biểu tượng mới, chấm công bình thường.
+3. Vẫn báo điện thoại mới thì người phụ trách đọc thẻ Thiết bị mới: máy gì, có giống máy đã đăng ký không. Hỏi nhân viên rồi bấm [[Duyệt]] hoặc [[Từ chối]].
+
+**Lưu ý**
+- iPhone nhận lại được máy cũ từ iOS 17.2. iPhone cũ hơn, hoặc đổi trình duyệt (ví dụ từ Zalo sang Safari), thì vẫn phải duyệt một lần.
+- Hệ thống không tự duyệt khi chỉ giống loại máy, vì hai người có thể dùng cùng loại điện thoại.
+
 ## Lượt chấm chờ duyệt, hệ thống tự duyệt
 Từ khoá: xác nhận lượt chấm, tự duyệt, đúng wifi tiệm, wifi lạ, máy dùng chung, bằng chứng chấm công
 

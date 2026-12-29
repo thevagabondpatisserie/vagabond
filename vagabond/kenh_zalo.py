@@ -464,6 +464,9 @@ TIN = {
 		"Khoá kỳ xong: đã gửi tệp tính lương (người nhận, số người), hoặc lỗi kèm lý do để Kế toán bấm Gửi lại.", "viec", "tuyen_dung"),
 	"ns_bien_dong": ("Nhân sự", "Phiếu biến động nhân sự chờ duyệt",
 		"Quản lý đề xuất nghỉ việc, đổi lương, phụ cấp, cấp quản lý của một người: chờ Kế toán hoặc giám đốc duyệt.", "viec", "tuyen_dung"),
+	# anh Việt 29/12/2026: nhac_duyet_ns._zalo.
+	"ns_don_cho_duyet": ("Nhân sự", "Đơn nhân sự chờ bạn duyệt",
+		"Zalo riêng cho người duyệt chưa bật thông báo trên app: ai gửi, loại đơn, hạn 24 giờ.", "viec", "tuyen_dung"),
 	# v943 (anh Việt 22/12/2026): ho_so_qua_han.bao_ke_toan.
 	"ns_ho_so_qua_han": ("Nhân sự", "Nhân viên quá hạn bổ sung hồ sơ (08:20)",
 		"Nhân viên quá hạn 30 ngày mà hồ sơ còn thiếu, nhắc lại mỗi 7 ngày: tên người, link mở đúng hồ sơ.", "viec", "tuyen_dung"),
