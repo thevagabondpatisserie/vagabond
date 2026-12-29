@@ -12,6 +12,8 @@ Anh Việt giao 29/12/2026: sửa lỗi tên tệp trên phiếu chi, và bàn v
 | Phiếu trả trước ghi sổ theo ngày LẬP phiếu | Tiền ra ngày khác thì sổ cái lệch ngày với sao kê. Hồ sơ đã theo ngày sao kê từ v858 | `duyet_chi._ngay_tien_ra` |
 | Giám đốc duyệt xong, phiếu biến khỏi Việc cần làm | Sao kê hay uỷ nhiệm chi về sau thì không ai được nhắc bấm Xác nhận. Hồ sơ ở cùng bước vẫn còn | Thêm bước Đã duyệt chi cho kế toán, giám đốc |
 | Dòng phiếu trả trước ở danh sách luôn `email_da_gui = 0`, không có ngày trả | Đã báo nhà cung cấp mà danh sách không hiện | `_dau_thu_tra_truoc` |
+| Kế toán bấm Xác nhận: chỉ so tổng tiền, không so tài khoản và phần tiền còn của dòng sao kê (Codex #1225) | Tiền ra từ tài khoản B mà bút toán ghi Có tài khoản A | `_ly_do_dong_phieu` khoá và soát trước khi ghi sổ |
+| Khoản chuyển nhiều lần chỉ mở một dòng sao kê để nối (Codex #1225) | Không dòng nào nối được, thư báo có thể ghi sai ngày | `_noi_nhieu_dong`, thư lấy ngày lần cuối |
 
 ## Giữ nguyên, có chủ ý
 

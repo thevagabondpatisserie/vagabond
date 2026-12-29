@@ -5,17 +5,18 @@ chi và sao kê; ca đối chiếu Nợ/Có, số tiền, tài khoản và NGÀY
 from unittest.mock import patch
 
 import frappe
-from frappe.utils import add_days, today
+from frappe.utils import add_days, flt, today
 
 from vagabond import duyet_chi as dc
 from vagabond import ho_so_tt as hs
 from vagabond import phieu_tra_truoc_app as tta
 from vagabond import ten_ho_so as th
+from vagabond import thu_tra_truoc
 from vagabond import viec_can_lam as vcl
 from vagabond.khung.kiem_that.nen import ca, cong_ty, dung, la
 from vagabond.khung.kiem_that.thu_bo_ho_so_1066 import _tep
 from vagabond.khung.kiem_that.thu_lo_chi_tra_truoc_1020 import PE, _kiem_so_cai, _phieu, _so_cai, _workflow
-from vagabond.khung.kiem_that.thu_tra_truoc_mot_man_1187 import _bam, _dinh, _o, _tien_ra
+from vagabond.khung.kiem_that.thu_tra_truoc_mot_man_1187 import _bam, _dinh, _loi, _o, _tien_ra
 from vagabond.khung.kiem_that.thu_tu_ghi_nhan_727 import _dem_that, _ngan_hang_gia
 
 
@@ -112,4 +113,64 @@ def _viec():
 		_dinh(pe.name)
 		la("đã ghi sổ", _o(pe.name, "docstatus"), (1,))
 		la("hết việc", xem(), [])
+	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
+
+
+@ca("v1210 thật, cổng chặn: kế toán bấm xác nhận mà sao kê đi từ tài khoản khác hoặc đã dùng cho chứng từ khác thì KHÔNG có bút toán; đổi đúng tài khoản chi thì ghi Có đúng nơi tiền ra")
+def _xac_nhan_tay():
+	truoc = _dem_that()
+	with _workflow():
+		a, b = _ngan_hang_gia(cong_ty()), _ngan_hang_gia(cong_ty())
+		po, pe = _phieu(a, 1360000)
+		_bam(pe.name, "Duyệt chi")
+		_tien_ra(pe, b[1], 1360000)
+		_dinh(pe.name)
+		loi = _loi(lambda: dc.xac_nhan_da_chuyen(pe.name))
+		dung("nói tài khoản tiền ra: %s" % loi, b[1] in loi and "Chọn tài khoản chi" in loi)
+		la("không bút toán, giữ bước", (_so_cai(pe.name), _o(pe.name, "docstatus", "workflow_state")), ([], (0, dc.TT_DA_DUYET_CHI)))
+		hs.chon_tk_chi(pe.name, b[1])
+		dc.xac_nhan_da_chuyen(pe.name)
+		pe.reload()
+		_kiem_so_cai(po, pe, b[0], 1360000)
+		la("tài khoản cũ không bị trừ", frappe.db.count("GL Entry", {"account": a[0]}), 0)
+
+		_po1, dau = _phieu(a, 1370000)
+		_bam(dau.name, "Duyệt chi")
+		g = _tien_ra(dau, a[1], 1370000)
+		_dinh(dau.name)
+		la("phiếu đầu đã dùng dòng", _o(dau.name, "docstatus"), (1,))
+		_po2, sau = _phieu(a, 1370000)
+		_bam(sau.name, "Duyệt chi")
+		with patch.object(dc, "_so_unc", return_value=1), patch.object(dc, "tien_ra", return_value={"chi": 1370000.0, "so_gd": 1,
+				"ma_gd": g.name, "lo": "", "vi_sao": "", "ngay": today(), "ds_gd": [g.name]}):
+			dung("dòng đã dùng", "chứng từ khác" in _loi(lambda: dc.xac_nhan_da_chuyen(sau.name)))
+		la("không bút toán thứ hai", _so_cai(sau.name), [])
+	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
+
+
+@ca("v1210 thật: khoản trả trước chuyển hai lần, kế toán xác nhận: một bút toán đủ số theo ngày lần cuối, cả hai dòng sao kê nối đủ, thư lấy ngày và mã của cả bộ; chạy lại không nối thêm")
+def _hai_lan():
+	truoc = _dem_that()
+	hom_qua = add_days(today(), -1)
+	with _workflow():
+		tk = _ngan_hang_gia(cong_ty())
+		po, pe = _phieu(tk, 1380000)
+		_bam(pe.name, "Duyệt chi")
+		g1, g2 = _tien_ra(pe, tk[1], 400000), _tien_ra(pe, tk[1], 980000)
+		for g, n in ((g1, add_days(today(), -2)), (g2, hom_qua)):
+			frappe.db.set_value("Bank Transaction", g.name, "date", n)
+		tu = _dinh(pe.name)["tu_ghi_nhan"]
+		la("máy không tự ghi khoản nhiều dòng", (tu["ok"], _so_cai(pe.name)), (0, []))
+		dc.xac_nhan_da_chuyen(pe.name)
+		pe.reload()
+		_kiem_so_cai(po, pe, tk[0], 1380000)
+		la("ngày lần cuối", str(pe.posting_date), hom_qua)
+
+		def noi():
+			return [[flt(r.allocated_amount) for r in frappe.get_doc("Bank Transaction", g.name).payment_entries
+				if r.payment_entry == pe.name] for g in (g1, g2)]
+		la("nối đủ cả hai dòng", noi(), [[400000.0], [980000.0]])
+		la("chạy lại", (dc.noi_sao_ke(pe.name), noi()), ("", [[400000.0], [980000.0]]))
+		t = thu_tra_truoc.cho_thu(pe.name)
+		la("thư theo cả bộ", (str(t.ngay_thanh_toan), set(t.ma_giao_dich.split(", "))), (hom_qua, {g1.reference_number, g2.reference_number}))
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)

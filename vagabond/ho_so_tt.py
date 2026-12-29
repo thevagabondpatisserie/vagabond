@@ -2617,7 +2617,8 @@ def _sepay_theo_ma_app(ds_ma):
 		for ten in ds:
 			if not (co_ma(g.get("description"), ten) or co_ma(g.get("reference_number"), ten)):
 				continue
-			o = ra.setdefault(ten, {"chi": 0.0, "so_gd": 0, "ma_gd": "", "ngay": None})
+			o = ra.setdefault(ten, {"chi": 0.0, "so_gd": 0, "ma_gd": "", "ngay": None, "ds_gd": []})
+			o["ds_gd"].append(g.get("name") or "")
 			o["chi"] += flt(g.get("withdrawal"))
 			o["so_gd"] += 1
 			if not o["ma_gd"]:

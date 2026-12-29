@@ -471,7 +471,7 @@ def tien_ra(ten_phieu):
 
 	o = (_sepay_theo_ma_app([ten_phieu]) or {}).get(ten_phieu) or {}
 	ra = {"chi": flt(o.get("chi")), "so_gd": cint(o.get("so_gd")), "ma_gd": o.get("ma_gd") or "", "lo": "", "vi_sao": "",
-		"ngay": o.get("ngay_cuoi") or ""}
+		"ngay": o.get("ngay_cuoi") or "", "ds_gd": sorted(x for x in o.get("ds_gd") or [] if x)}
 	if ra["so_gd"]:
 		return ra
 	from vagabond.lo_chi import phan_cua_ho_so
@@ -789,6 +789,10 @@ def ghi_so_da_chuyen(doc, ma_giao_dich=None, ly_do_som=None):
 	if not kq["ok"]:
 		frappe.throw(kq["vi_sao"], title="Chưa ghi sổ phiếu chi được")
 
+	ly = _ly_do_dong_phieu(doc, bc, da_chi)
+	if ly:
+		frappe.throw(ly, title="Chưa ghi sổ phiếu chi được")
+
 	# Tiền ra bằng dòng gộp của lô thì mã giao dịch là chính dòng đó, không theo
 	# số người bấm gõ (số tham chiếu trên uỷ nhiệm chi là của từng lệnh).
 	doc.vgb_chi_ma_gd = bc["ma_gd"] if bc["lo"] else (ma_giao_dich or bc["ma_gd"] or "").strip()
@@ -816,6 +820,38 @@ def ghi_so_da_chuyen(doc, ma_giao_dich=None, ly_do_som=None):
 		),
 	)
 	return bc["lo"]
+
+
+def ly_do_bo_dong(tien_phieu, dong):
+	"""Các dòng sao kê mang mã phiếu có dùng được để ghi sổ không. THUẦN. "" là được.
+
+	dong: [{"dung_tk": đúng tài khoản chi của phiếu, "tk": tên tài khoản của dòng, "con": phần chưa
+	dùng cho chứng từ khác}]."""
+	sai = next((d for d in dong if not d["dung_tk"]), None)
+	if sai:
+		return ("Sao kê cho thấy tiền của phiếu đi từ tài khoản %s, khác tài khoản chi trên phiếu. Bấm "
+			"Chọn tài khoản chi, chọn đúng tài khoản đó rồi xác nhận lại." % sai["tk"])
+	con = sum(flt(d["con"]) for d in dong)
+	if con + LECH_NOI < flt(tien_phieu):
+		return ("Dòng sao kê mang mã phiếu đã dùng cho chứng từ khác, chỉ còn %s trên %s. Kế toán mở Sao kê "
+			"chưa có chứng từ kiểm lại dòng đó trước khi ghi sổ." % (_tien(con), _tien(tien_phieu)))
+	return ""
+
+
+def _ly_do_dong_phieu(doc, bc, da_chi):
+	"""Phiếu TRẢ TRƯỚC: khoá các dòng sao kê mang mã phiếu rồi soát tài khoản và phần tiền còn, TRƯỚC khi
+	ghi sổ (v1210, Codex #1225). Trước đó nút kế toán bấm chỉ so tổng tiền: tiền ra từ tài khoản khác thì
+	bút toán vẫn ghi Có tài khoản trên phiếu, tới lúc nối sao kê mới báo. Dòng gộp cả lô đã soát ở `tien_ra`."""
+	from vagabond.tra_truoc import neo_phieu
+
+	if not bc.get("ds_gd") or not sepay_du(flt(doc.paid_amount), da_chi) or not neo_phieu(doc):
+		return ""
+	dong = []
+	for ten in bc["ds_gd"]:
+		g = frappe.get_doc("Bank Transaction", ten, for_update=True)
+		dong.append({"dung_tk": frappe.db.get_value("Bank Account", g.bank_account, "account") == doc.paid_from,
+			"tk": g.bank_account, "con": min(flt(g.unallocated_amount), _con_cho_phieu(g, True))})
+	return ly_do_bo_dong(doc.paid_amount, dong)
 
 
 def _ngay_tien_ra(doc, bc, da_chi):
@@ -905,6 +941,13 @@ def noi_sao_ke(ten_pe):
 		g = frappe.get_doc("Bank Transaction", bt, for_update=True)
 		da_noi = _da_noi(g, pe.name)
 		ba_account = frappe.db.get_value("Bank Account", g.bank_account, "account")
+		if not da_noi and flt(g.unallocated_amount) + LECH_NOI < flt(pe.paid_amount):
+			nhieu = _dong_mang_ma(pe.name)
+			if len(nhieu) > 1 and bt in nhieu:
+				ly = _noi_nhieu_dong(pe, nhieu)
+				if ly:
+					frappe.db.rollback(save_point="vgb_noi_sao_ke")
+				return ly
 		ly = ly_do_khong_noi(pe, g.as_dict(), ba_account, da_noi)
 		if not ly:
 			# Dòng đang nằm trong bộ sao kê của chứng từ khác (hồ sơ APP, phiếu
@@ -940,6 +983,39 @@ def noi_sao_ke(ten_pe):
 		frappe.db.rollback(save_point="vgb_noi_sao_ke")
 		frappe.clear_messages()
 		return "lỗi khi nối: %s" % str(e)[:160]
+
+
+def _dong_mang_ma(ten_pe):
+	"""Mọi dòng sao kê tiền ra mang mã phiếu: một khoản có thể chuyển thành nhiều lần."""
+	from vagabond.ho_so_tt import _sepay_theo_ma_app
+
+	o = (_sepay_theo_ma_app([ten_pe]) or {}).get(ten_pe) or {}
+	return sorted(x for x in o.get("ds_gd") or [] if x)
+
+
+def _noi_nhieu_dong(pe, ds):
+	"""Nối phiếu vào từng dòng sao kê mang mã của nó tới khi đủ số phiếu (v1210, Codex #1225). Trước đó chỉ
+	mở một dòng và đòi dòng đó đủ cả số phiếu, nên khoản chuyển hai lần không nối được dòng nào.
+	Trả lý do khi không đủ; nơi gọi lùi về điểm lưu, không để nối dở."""
+	can = flt(pe.paid_amount)
+	for ten in ds:
+		g = frappe.get_doc("Bank Transaction", ten, for_update=True)
+		lay = min(flt(g.unallocated_amount), _con_cho_phieu(g, True), can)
+		ly = ly_do_khong_noi(dict(pe, paid_amount=lay), g.as_dict(), frappe.db.get_value("Bank Account", g.bank_account, "account"), _da_noi(g, pe.name))
+		if ly:
+			return "đã nối một phần từ trước, kế toán nối nốt ở Đối chiếu ngân hàng" if ly == "da_noi" else ly
+		if lay <= 0:
+			continue
+		g.flags.ignore_permissions = True
+		g.add_payment_entries([{"payment_doctype": PE, "payment_name": pe.name}])
+		g.unallocated_amount = lay
+		g.allocate_payment_entries()
+		g.save(ignore_permissions=True)
+		g.reload()
+		can -= sum(flt(r.allocated_amount) for r in g.payment_entries or [] if r.payment_document == PE and r.payment_entry == pe.name)
+		if can <= LECH_NOI:
+			return ""
+	return "các dòng sao kê mang mã phiếu không còn đủ tiền chưa đối chiếu"
 
 
 def noi_sao_ke_con_thieu(chi_phieu=None):

@@ -39,6 +39,7 @@ def _ngay():
 	la("ngày dòng cuối", chay({"ngay": "2027-01-04", "ma_gd": "BT"}), "2027-01-04")
 	la("dòng gộp cả lô: ngày của dòng", chay({"ngay": "", "ma_gd": "BT", "lo": "LC-GIA"}), "2027-01-05")
 	la("ghi sổ sớm, chưa có sao kê", chay({"ngay": "", "ma_gd": ""}, chi=0.0), None)
+	la("ghi sổ sớm khi tiền mới về một phần", chay({"ngay": "2027-01-04", "ma_gd": "BT"}, chi=400000.0), None)
 	la("phiếu chi khác", chay({"ngay": "2027-01-04", "ma_gd": "BT"}, neo=False), None)
 
 
@@ -51,3 +52,14 @@ def _viec():
 		la("kế toán", xem(vcl.VAI_KE_TOAN), [("0", "cho_duyet", "cho_duyet"), ("2", "cho_chi", "cho_chi"), ("3", "cho_chi", "tre_hen")])
 		la("giám đốc", [x[0] for x in xem(vcl.VAI_GIAM_DOC)], ["0", "1", "2", "3"])
 		la("thu mua", xem(vcl.VAI_THU_MUA - vcl.VAI_KE_TOAN - vcl.VAI_GIAM_DOC), [])
+
+
+@ca("v1210 dòng sao kê mang mã phiếu: khác tài khoản chi thì chỉ cách đổi tài khoản, đã dùng cho chứng từ khác thì không ghi, chuyển nhiều lần thì cộng phần còn")
+def _bo_dong():
+	d = lambda con, dung_tk=True: {"dung_tk": dung_tk, "tk": "TK GIA B", "con": con}  # noqa: E731
+	la("một dòng đủ", dc.ly_do_bo_dong(1000000, [d(1000000)]), "")
+	la("hai lần đủ", dc.ly_do_bo_dong(1000000, [d(400000), d(600000)]), "")
+	dung("khác tài khoản", "TK GIA B" in dc.ly_do_bo_dong(1000000, [d(1000000, False)]))
+	dung("một trong hai dòng khác tài khoản", "Chọn tài khoản chi" in dc.ly_do_bo_dong(1000000, [d(1000000), d(5, False)]))
+	dung("đã dùng một phần", "chỉ còn 400.000 đ" in dc.ly_do_bo_dong(1000000, [d(400000)]))
+	dung("đã dùng hết", dc.ly_do_bo_dong(1000000, [d(0)]))

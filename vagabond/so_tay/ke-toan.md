@@ -202,7 +202,7 @@ Từ khoá: phiếu chi trả trước, phiếu trả trước, đính UNC trư�
 |---|---|---|
 | Kế toán, Giám đốc, Thu mua | Duyệt phiếu chi (/thanh-toan) hoặc Hồ sơ thanh toán | [[Đính kèm uỷ nhiệm chi]], [[Chọn tài khoản chi]], [[Chọn TK nhận]] |
 
-Phiếu trả trước mở bằng đúng màn của hồ sơ thanh toán: cùng thứ tự khối, cùng nút.
+Phiếu trả trước dùng chung màn với hồ sơ thanh toán.
 
 **Các bước**
 1. Mở phiếu trả trước. Thẻ đầu ghi trạng thái, số tiền, đơn mua, tỉ lệ trả trước, đã cấn và còn lại.
@@ -214,8 +214,7 @@ Phiếu trả trước mở bằng đúng màn của hồ sơ thanh toán: cùng
 7. Hoá đơn, phiếu giao hàng về: người lập phiếu, Thu mua hoặc Kế toán chọn tệp, bấm [[Lưu chứng từ vào phiếu]].
 
 **Lưu ý**
-- Đính nhầm uỷ nhiệm chi thì gỡ được tới khi phiếu ghi sổ.
-- Chỉ tờ ở khối Uỷ nhiệm chi mới mang tên "uy-nhiem-chi". Phiếu xuất kho, hoá đơn mang tên "chung-tu".
+- Đính nhầm uỷ nhiệm chi thì gỡ được tới khi phiếu ghi sổ. Tệp chứng từ khác mang tên "chung-tu".
 - Đổi tài khoản nhận sau khi giám đốc đã duyệt: phiếu về Chờ giám đốc duyệt để ký lại.
 - Phiếu đang trong lô chi: bỏ khỏi lô rồi mới đổi tài khoản nhận.
 - Nhà cung cấp chưa có tài khoản: khai ở màn Nhà cung cấp.
@@ -249,10 +248,30 @@ Từ khoá: phiếu trả trước, tự ghi sổ, máy ghi sổ, thư báo nhà
 | 331 (nhà cung cấp, neo đơn mua) | Tài khoản chi trên phiếu | Máy ghi khi giám đốc duyệt hoặc lúc đính uỷ nhiệm chi |
 
 **Lưu ý**
-- Ngày ghi sổ là ngày tiền ra trên sao kê, không phải ngày lập phiếu.
-- Duyệt chi xong mà chưa ghi sổ: phiếu nằm ở Việc cần làm của kế toán tới khi xong.
-- Bút toán giống hệt khi kế toán bấm. Máy không ghi được thì chữ ký giám đốc vẫn giữ.
-- Chưa có email: phiếu vẫn ghi sổ, người lập nhận tin để bổ sung email rồi gửi lại.
+- Máy không ghi được thì chữ ký giám đốc vẫn giữ.
+- Chưa có email: phiếu vẫn ghi sổ, người lập nhận tin để bổ sung rồi gửi lại.
+
+## Phiếu trả trước: ngày ghi sổ, tài khoản chi, việc chờ xác nhận
+Từ khoá: phiếu trả trước, ngày ghi sổ, ngày sao kê, sai tài khoản chi, chuyển nhiều lần, việc cần làm, xác nhận đã chuyển tiền
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Kế toán | Việc cần làm, mở phiếu trả trước | [[Xác nhận đã chuyển tiền]], [[Chọn tài khoản chi]] |
+
+**Các bước**
+1. Giám đốc duyệt chi xong mà chưa ghi sổ thì phiếu nằm ở Việc cần làm của kế toán. Mở phiếu từ đó.
+2. Đính uỷ nhiệm chi nếu còn thiếu.
+3. Sao kê đã về thì bấm [[Xác nhận đã chuyển tiền]]. Ghi sổ xong phiếu tự rời Việc cần làm.
+
+**Khi máy không cho xác nhận**
+| Máy báo | Cách gỡ |
+|---|---|
+| Tiền của phiếu đi từ tài khoản ... | Bấm [[Chọn tài khoản chi]], chọn đúng tài khoản đó rồi xác nhận lại |
+| Dòng sao kê mang mã phiếu đã dùng cho chứng từ khác ... | Mở Sao kê chưa có chứng từ kiểm lại dòng đó |
+
+**Lưu ý**
+- Ngày ghi sổ là ngày tiền ra trên sao kê. Chuyển nhiều lần thì lấy ngày lần cuối.
+- Phiếu đã ghi sổ trước ngày 30/12/2026 giữ nguyên ngày cũ.
 
 ## Gỡ hoá đơn đã nối nhầm vào phiếu chi
 Từ khoá: gỡ hoá đơn, nối nhầm, cấn nhầm, gỡ cấn, bỏ nối, unreconcile, gỡ phân bổ, phiếu chi, trả trước, cọc nhà cung cấp
