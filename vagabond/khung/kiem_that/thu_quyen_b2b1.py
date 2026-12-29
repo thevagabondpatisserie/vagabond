@@ -68,6 +68,8 @@ def _chi_mua_doc_rieng(tap):
             ten = [x for x in ten if x == cu]
         elif cu and cu[0] == 'in':
             ten = [x for x in ten if x in cu[1]]
+        elif cu and cu[0] == 'not in':
+            ten = [x for x in ten if x not in cu[1]]
         elif cu:
             raise AssertionError('Bộ lọc tên chưa được fixture hỗ trợ: ' + str(cu))
         loc['name'] = ['in', ten or ['KHONG-CO-BAN-GHI-THU']]

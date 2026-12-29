@@ -319,6 +319,8 @@ def _cho_cua(cd, bo_phan, ngay_ca, ca, diem):
 @frappe.whitelist()
 def nguoi_cho(bo_phan=None, ngay_ca=None, ca=None, diem=None):
 	"""Người nhận được một chỗ còn thiếu, người ít giờ tuần đó đứng trước."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NSXL", lambda: None)
 	cc._kiem_quan_ly("xep_lich")
 	cc._kiem_pham_vi_xep(diem, bo_phan)
 	cd = cc._cd()

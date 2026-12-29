@@ -97,12 +97,14 @@ function dungMoi(vai) {
     toast: function (m) { toastDs.push(m); },
     api: function (duong, ts) {
       goi.push({ duong: duong, ts: ts });
+      if (duong === 'vagabond.tuyen_dung.bo_phan_onboard') return Promise.resolve(JSON.parse(JSON.stringify(XEM.bo_phan)));
       if (duong === 'vagabond.onboard.xem') return Promise.resolve(JSON.parse(JSON.stringify(XEM)));
       if (duong === 'vagabond.onboard.cai_dat_xem' || duong === 'vagabond.onboard.cai_dat_luu') return Promise.resolve(JSON.parse(JSON.stringify(CD)));
       return Promise.resolve(JSON.parse(JSON.stringify(LUU_TRA || XEM)));
     },
   };
   that.window = that;
+  require('./quyen_o_that.cjs')(that);
   vm.runInNewContext(HAM, that, { filename: 'ham-nen.js' });
   vm.runInNewContext(MAN, that, { filename: '82-onboard.js' });
   return { g: that, tai: tai, khung: khung, goi: goi, toast: toastDs, chep: chep };
@@ -441,6 +443,18 @@ async function mo(vai, kq) { XEM = kq; LUU_TRA = null; var m = dungMoi(vai); awa
     dung('phiếu cũ không có ô mới: ghi Chưa có, không lỗi', chu(cu.khung).indexOf('Giờ làm') >= 0);
     bang('phiếu cũ mở lại không tính là sửa', cu.g.obDoi(Object.assign({}, PHIEU, { chuc_danh: '', ngay_nghi: '' }), PHIEU), []);
     bang('sửa chức danh, giờ, ngày nghỉ là sửa (chặn Duyệt số cũ)', cu.g.obDoi(Object.assign({}, ph, { chuc_danh: 'Baker', gio_chuan_tuan: 44, ngay_nghi: 'Nghỉ chủ nhật' }), ph), ['chuc_danh', 'gio_chuan_tuan', 'ngay_nghi']);
+  });
+
+  await ca('B2b4 bộ chọn nhận việc nhớ riêng trong phiên, không làm hỏng dữ liệu Tuyển dụng', async function () {
+    var m = await mo(['VGB - Tuyển dụng'], kqMan('', { luu: 1, de_xuat: 1 }));
+    var cu = { vi_tri: [{ name: 'VT-THU' }], hinh_thuc: ['Toàn thời gian'], bo_phan: [] };
+    m.g.tdKq = cu;
+    for (var i = 0; i < 2; i++) {
+      bam(q(m.khung, '[data-obbp]')); await tick(); await tick();
+      bam(sheet(m).querySelectorAll('.shi')[0]); await tick(); await tick();
+      dung('dữ liệu tuyển dụng giữ nguyên', m.g.tdKq === cu);
+    }
+    bang('đọc bộ chọn đúng một lần', m.goi.filter(function (x) { return x.duong === 'vagabond.tuyen_dung.bo_phan_onboard'; }).length, 1);
   });
 
   console.log('v699 Onboard app: ' + ket.dat + ' ca dat, ' + ket.hong + ' ca hong');

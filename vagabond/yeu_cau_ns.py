@@ -692,6 +692,8 @@ def _tom_tat(r):
 @frappe.whitelist()
 def ds_duyet(tt="cho", tu=None, den=None):
 	"""Danh sách cho ô Duyệt: trong phạm vi của người xem. tt: cho / da_duyet / tu_choi."""
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("NSDY", lambda: None)
 	cc._kiem_quan_ly("duyet")
 	return lam_ds_duyet(tt, tu, den)
 

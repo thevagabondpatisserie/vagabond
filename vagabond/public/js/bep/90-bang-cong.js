@@ -95,6 +95,7 @@ function bcMoTuThongBao(ma) {
 }
 
 async function scrBangCong() {
+  if (qvChan('NSBC', 'Bảng chấm công')) return;
   if (bcMoSan) { var mo = bcMoSan; bcMoSan = ''; bcMoCa(mo); return; }
   frame('Bảng chấm công', ccCho('Đang tổng hợp công...'));
   try { bcKq = await api('vagabond.cham_cong.bang_cong', { che_do: bcS.che_do, ngay_xem: bcS.ngay, thang: bcS.thang }); }
@@ -179,6 +180,7 @@ var bcCa = { ma: '', kq: null, sua: null };
 function bcMoCa(ma) { bcCa = { ma: ma, kq: null, sua: null }; go(scrBcCa); }
 
 async function scrBcCa() {
+  if (qvChan('NSBC', 'Chi tiết ca')) return;
   frame('Chi tiết ca', ccCho('Đang tải ca...'));
   var conMan = vgbManNay(scrBcCa), kq;
   try { kq = await api('vagabond.cham_cong.chi_tiet_ca', { ma: bcCa.ma }); }

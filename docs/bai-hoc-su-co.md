@@ -3434,3 +3434,9 @@ hàm rỗng rồi luôn kiểm vai cũ. Không dùng vai đó làm hàm dự ph�
 `kiem_doc_o`, vì người được thêm ô sẽ đi qua mà không được kiểm vai.
 Ca `thu_quyen_b2b3_po.cua_phu`, hành vi `quyen_b2b3_2.cjs` và bộ
 `dot_bien_b2b3.py` giữ cả cửa máy chủ và việc màn chỉ đọc không gọi cửa phụ.
+
+## 29/12/2026 - B2b.4: quyền ô không chặn đường cá nhân và màn con
+
+Cửa được gọi từ bill, việc ca cá nhân hoặc màn cấu hình con không thể gác theo một ô trang chủ đơn lẻ. Rà cả caller Python, bộ chọn, chuông và Chấm công; giữ vai cũ ở cửa dùng chung, bỏ gác việc của chính mình. Màn có điều kiện `['hoac']` không nằm trên trang chủ phải giữ các lối cha hợp lệ ở cả máy chủ và máy khách. Hồ sơ bắt buộc và ô chung không đưa vào tập thu quyền. Ca hồi quy phải mở đúng lối này khi đã thu ô; B2b.4 đã có năm ca đỏ trước sửa, xanh sau sửa.
+
+Bộ chọn nhận việc chỉ đọc danh mục bộ phận và nhớ bằng biến riêng; không lấy cả hồ sơ ứng viên hoặc ghi đè dữ liệu của màn Tuyển dụng. Khi đổi hình dạng trả về, cập nhật ca hành vi theo API thật và thử chuyển qua lại hai màn. Ca chỉ nạp vài phần app phải nạp hàm quyền thật, kể cả khi lỗi bị khung nuốt và tiến trình vẫn trả mã 0.

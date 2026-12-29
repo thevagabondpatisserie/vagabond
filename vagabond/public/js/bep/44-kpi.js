@@ -35,6 +35,7 @@ function kpiChipLoai(x) {
 
 /* ---------------- màn chính: danh sách phiếu của một kỳ ---------------- */
 async function scrKPI() {
+  if (qvChan('KPI', 'KPI')) return;
   frame('KPI và hoa hồng', '<div class="emp"><div class="e1">⏳</div><div>Đang cộng sổ kỳ...</div></div>');
   var kq;
   try { kq = await api('vagabond.kpi.danh_sach', { ky: kpiKy || '', bo: kpiBo, trang_thai: kpiTT }); }
@@ -44,6 +45,10 @@ async function scrKPI() {
     return;
   }
   kpiKy = kq.ky;
+  if (kq.chi_doc) {
+    nsDsChiDoc('KPI và hoa hồng', (kq.ds || []).map(function (r) { return { ten: r.ten_nguoi, phu: r.ky, bo_phan: r.bo_phan, tt: r.trang_thai, ngay: r.ky ? r.ky + '-01' : '' }; }), 'điểm, nhận xét và số tiền. Chỉ người có vai quản lý KPI xem được.');
+    return;
+  }
 
   var html = '<div class="card" style="padding:13px 14px;background:#f0fdfa;border:1.5px solid #99f6e4">' +
     '<div style="font-size:12px;color:#0f766e">KỲ ' + h(kq.ky) + ' · ' +
@@ -162,7 +167,7 @@ async function kpiChonNguoi() {
   catch (e) { return baoTin((e && e.message) || 'Không đọc được danh sách người dùng'); }
   if (!ds.length) return baoTin('Chưa có tài khoản nào để dựng phiếu.');
   var cf;
-  try { cf = await api('vagabond.kpi.cai_dat', {}); } catch (e) { cf = null; }
+  try { cf = await api('vagabond.kpi.cai_dat_kpi', {}); } catch (e) { cf = null; }
   var bo = Object.keys((cf && cf.cf && cf.cf.bo) || { sales: 1 });
   sheet('Dựng phiếu KPI cho ai',
     ds.map(function (x) { return { value: x.ma, label: x.ten, phu: x.ma }; }), '',
@@ -409,6 +414,7 @@ async function scrKPICt() {
 
 /* ------------- bảng chỉ tiêu, bậc hoa hồng và ô thử tính -------------- */
 async function scrKPICau() {
+  if (qvChanMot(['KPICD', 'KPI', 'NSCD'], 'KPI')) return;
   frame('Bảng chỉ tiêu', '<div class="emp"><div class="e1">⏳</div><div>Đang mở...</div></div>');
   var kq;
   try { kq = await api('vagabond.kpi.cai_dat', {}); }
@@ -417,6 +423,7 @@ async function scrKPICau() {
       h((e && e.message) || 'Không mở được') + '</div></div>');
     return;
   }
+  if (kq.chi_doc) { frame('Bảng chỉ tiêu', kpiChiDocHtml([], true) + '<div class="card" style="padding:12px 14px">' + (kq.so_bo || 0) + ' bộ chỉ tiêu · ' + (kq.so_bac || 0) + ' bậc hoa hồng</div>'); return; }
   var cf = kq.cf || {};
 
   var html = '<div class="card" style="padding:12px 14px;font-size:13px;line-height:1.7;color:#374151">' +
@@ -771,4 +778,8 @@ async function scrKPITuKhai() {
     kpiKy = (kq && kq.ky) || kpiKy;
     go(scrKPIToi, true);
   };
+}
+
+function kpiChiDocHtml() {
+  return '<div class="card" style="padding:12px 14px">Đang ẩn điểm, nhận xét và số tiền. Chỉ người có vai quản lý KPI xem được.</div>';
 }

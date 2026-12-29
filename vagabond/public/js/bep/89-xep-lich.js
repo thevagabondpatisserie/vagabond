@@ -93,6 +93,7 @@ function xepLyDo(kq, nv, ngay, ca) {
 function ccPhut(s) { var m = String(s || '').match(/^(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : 0; }
 
 async function scrXepLich() {
+  if (qvChan('NSXL', 'Xếp lịch')) return;
   var luot = ++xepLuot, kq;
   frame('Xếp lịch', ccCho('Đang đọc lịch tuần...'));
   try { kq = await api('vagabond.cham_cong.xep_lich_xem', { tuan: xepS.tuan, diem: xepS.diem, bo_phan: xepS.tat_ca ? '' : xepS.bo_phan, tat_ca: xepS.tat_ca ? 1 : 0 }); }
