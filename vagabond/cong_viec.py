@@ -925,7 +925,8 @@ def cho_cua_toi(hs, ca, bay_gio):
 	cau = ([cau_chan_dem(d)] if thieu else []) + ([viec_he_thong.cau_khoa(giu)] if giu else []) + ([cau_chan(chan)] if chan else [])
 	return {"ds": ([dong_dem(d)] if d else []) + ht + [cho_man_nv(v, bay_gio) for v in ds],
 		"xong": len([v for v in ds if v.trang_thai != CHUA]) + (1 if d and d["xong"] else 0) + len([x for x in ht if x["k"] != "chua"]),
-		"tong": len(ds) + (1 if d else 0) + len(ht), "con_chan": len(chan) + thieu + len(giu), "cau_chan": " ".join(cau),
+		"tong": len(ds) + (1 if d else 0) + len(ht), "con_chan": len(chan) + thieu + len(giu),
+		"con_ten": ([d["ten"]] if thieu else []) + [x["ten"] for x in giu] + [v.ten_viec for v in chan], "cau_chan": " ".join(cau),
 		"chan_bat": 1 if cv["cai_dat"]["chan_ra"] or thieu or giu else 0}
 
 
