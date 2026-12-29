@@ -1520,7 +1520,7 @@ Máy tự kiểm mỗi 15 phút: việc tự động có chạy đúng giờ kh�
 **Các bước**
 1. Mở Hôm nay của giám đốc, phần Sức khoẻ hệ thống nằm dưới Anh cần quyết.
 2. Không có sự cố thì chỉ một dòng giờ máy kiểm gần nhất.
-3. Mỗi sự cố ghi chuyện gì đang xảy ra, lần gần nhất lúc nào, bộ phận, số trường hợp, đã tồn bao lâu và việc cần làm. Dòng có chữ Mới là mới, nặng lên hoặc tái phát.
+3. Mỗi sự cố ghi chuyện gì đang xảy ra, lần gần nhất lúc nào, bộ phận, số trường hợp, đã tồn bao lâu và việc cần làm. Chữ Mới: mới, nặng lên hoặc tái phát.
 4. Đọc xong bấm Đã xem các sự cố mới. Sự cố vẫn còn tới khi máy kiểm thấy đã hết.
 
 **Chip**
@@ -1531,9 +1531,9 @@ Máy tự kiểm mỗi 15 phút: việc tự động có chạy đúng giờ kh�
 | Chưa kiểm đủ | Không có sự cố nhưng còn nguồn chưa kiểm được (xem danh sách) |
 
 **Lưu ý**
-- Hết lỗi thì sự cố tự đóng; lỗi quay lại thì mở lại đúng sự cố cũ, ghi số lần tái phát.
+- Hết lỗi thì sự cố tự đóng; lỗi quay lại thì mở lại, ghi số lần tái phát.
 - "Mục máy chưa tự kiểm": không phải đang hỏng.
-- Lỗi nhẹ đi thì mức tự hạ. Lỗi ghi "chưa rõ nguyên nhân" là việc của kỹ thuật.
+- Lỗi "chưa rõ nguyên nhân" là việc của kỹ thuật.
 - Chuyện vô hại chỉ hiện khi từ 30 lần một ngày.
 - Tin chưa có nhóm Zalo: thẻ nêu tên tin. Mở Cài đặt lõi và API, mục Nhóm nhận tin, chọn nhóm.
 - Tồn bánh tươi để lâu trong kho: 7 ngày không nhập xuất là tồn ảo. Kế toán đưa dòng không còn thật về 0 bằng phiếu Kiểm kê.
