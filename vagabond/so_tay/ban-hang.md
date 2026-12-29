@@ -3614,6 +3614,27 @@ Từ khoá: thông báo khách nhắn, chuông chat khách, tắt thông báo ch
 - Tin ghi chưa biết khách nhận chưa: xem lại trên kênh của khách trước khi gửi câu khác.
 - Bấm Xếp loại ở đầu màn để phân loại chat bằng tay, không cần bật trợ lý. Hàng này đứng yên khi cuộn.
 
+## Madeleine: tiếng chuông khi khách nhắn
+Từ khoá: chuông tin nhắn, tiếng chuông chat, âm báo tin khách, đổi chuông chat, tắt tiếng, khách nhắn không kêu, chat tư vấn khách
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quản lý | Madeleine | Biểu tượng chuông ở hàng nút trên cùng, [[Nghe thử]] |
+
+Khách nhắn tới là máy đang mở app kêu một tiếng ngắn, kể cả khi bạn đang ở màn khác của app. Tiếng này khác chuông đơn gọi món và âm báo tiền về.
+
+**Các bước**
+1. Vào app, mở Madeleine một lần. Từ lúc đó máy bắt đầu nghe tin.
+2. Muốn đổi tiếng: bấm biểu tượng chuông cạnh nút cài đặt, chọn Hai nốt (có sẵn), Giọt nước hoặc Ba tiếng gõ. Bấm là nghe luôn.
+3. Không muốn máy này kêu: chọn Tắt tiếng. Biểu tượng chuông có gạch chéo.
+
+**Lưu ý**
+- Mỗi máy nhớ kiểu của máy đó. Khách gửi liền nhiều câu thì 10 giây mới kêu một lần. Sales trả lời thì không kêu.
+- Đang mở Madeleine thì kêu sau vài giây. Ở màn khác thì chậm khoảng 15 giây, để app chạy ngầm sau cửa sổ khác thì có thể chậm tới một phút.
+- Tải lại trang hay mở lại app thì mở Madeleine một lần nữa và chạm vào màn, trình duyệt mới cho phát tiếng.
+- Khoá màn hình hay đóng app thì không có tiếng này, vẫn nhận thông báo trên điện thoại như trước.
+- Zalo riêng: chỉ máy đang đăng nhập tài khoản của chủ số kêu.
+
 ## Madeleine: khách nhắn nhiều kênh chung một khung chat
 Từ khoá: gộp chat, gộp kênh, khách nhắn Facebook và Zalo, trùng số điện thoại, trả lời qua kênh nào, tách chat, gộp nhầm, chat tư vấn khách
 

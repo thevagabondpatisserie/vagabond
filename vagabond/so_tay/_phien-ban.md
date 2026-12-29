@@ -12,6 +12,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1197
+- Madeleine: tiếng chuông khi khách nhắn
+
 ## v1190
 - Xem đơn mua hàng, hàng về tới đâu
 - Trả trước cho nhà cung cấp khi chưa có hoá đơn

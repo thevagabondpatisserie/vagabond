@@ -653,3 +653,9 @@
 ## Báo tiền chuyển khoản không qua Lark (anh Việt 29/12/2026, v1184)
 - Nguyên văn: "Hiện tại không sử dụng lark để báo tiền chuyển khoản sepay nữa". Phần Sales anh chọn "Làm đi": khách trả đủ tiền đơn đặt trước thì điện thoại Sales trong ca báo, bấm mở đúng đơn.
 - Móc một nơi `cua_don.xong_tien`, báo ở `bao_du_tien.py`, mỗi đơn mỗi mức tiền một lần. Ngoài 7h tới 22h chỉ báo người còn trong ca. Không vào nhóm Zalo, không ghi tên khách. Ca chốt `thu_bao_du_tien_1184` (khung và bench).
+
+## Tiếng chuông trong app khi khách nhắn (anh Việt yêu cầu 29/12/2026, v1197)
+
+- Anh Việt: "Chắc phải làm thêm cả tiếng chuông báo cho tin nhắn đến của khách hàng". Khách nhắn vào Madeleine thì máy đang mở app kêu, mặc định bật, mỗi máy tự đổi tiếng hoặc tắt.
+- Chỉ tin của khách mới kêu, tin tiệm gửi và tin cũ kênh gửi bù quá 10 phút thì không. Kêu tối đa một lần mỗi 10 giây. Zalo riêng chỉ kêu ở máy của chủ số.
+- Thông báo điện thoại (gộp, quá 2 phút chưa trả lời) giữ nguyên. Ca chốt `thu_chuong_tin_1197`, bench `thu_chat_rieng_1144`.

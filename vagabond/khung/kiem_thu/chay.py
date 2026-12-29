@@ -936,6 +936,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_form_cho_xac_nhan_1145,
 	# v1144 Zalo riêng của một nhân viên, chỉ người đó xem được (anh Việt 28/12/2026).
 	thu_chat_rieng_1144,
+	thu_chuong_tin_1197,
 	# v1143 ô Chat tư vấn khách tên Madeleine (anh Việt chốt 28/12/2026).
 	thu_ten_madeleine_1143,
 	# v1150 duyệt xong bấm lùi ra màn đăng nhập (anh Việt 28/12/2026).

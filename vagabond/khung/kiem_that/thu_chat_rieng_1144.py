@@ -59,7 +59,8 @@ def _():
 
 	khoa_truoc = _khoa_that()
 	with nen.singles_rieng(H.DT_CD) as ban_do, patch.object(frappe.db, "commit", lambda *a, **k: None), patch.object(frappe.db, "rollback", lambda *a, **k: None), \
-			patch.object(frappe, "enqueue", lambda *a, **k: None), patch.object(pt, "_goi", goi):
+			patch.object(frappe, "enqueue", lambda *a, **k: None), patch.object(pt, "_goi", goi), \
+			patch.object(H, "KHOA_TIN_KHACH", "kt1197:%d" % bay):
 		try:
 			# Ô khoá nằm ở bảng __Auth theo TÊN của Cài đặt. Lưu sẵn bản riêng mang tên giả thì ca không ghi, không xoá khoá thật.
 			d = frappe.get_doc(H.DT_CD)
@@ -82,6 +83,16 @@ def _():
 			ht = frappe.db.get_value(H.DT_HT, {"ma_kenh": trang}, "name")
 			ma_tin = frappe.db.get_value(H.DT_TIN, {"hoi_thoai": ht}, "name")
 			la("bảng: đúng chủ, không có chữ của khách", (frappe.db.get_value(H.DT_HT, ht, "chu_rieng"), bi_mat in _dong(H.DT_HT, ("name", ht)), bi_mat in _dong(H.DT_TIN, ("hoi_thoai", ht))), (chu, False, False))
+
+			# v1197 tiếng chuông trong app: tin của Zalo riêng chỉ máy của chủ nghe.
+			def nghe(ai):
+				frappe.set_user(ai)
+				r = H.nhip()
+				return bool(r["k"]), bool(r["kr"])
+			la("chưa commit: chưa ai nghe", [nghe(x) for x in (chu, qt)], [(False, False)] * 2)
+			frappe.db.after_commit.run()
+			la("commit xong: chỉ chủ nghe", [nghe(x) for x in (chu, qt)], [(False, True), (False, False)])
+			frappe.cache().delete_value("kt1197:%d:%s" % (bay, chu))
 
 			frappe.set_user(chu)
 			ds = khong_nem("danh sách của chủ", lambda: H.danh_sach(so_ngay=0, kenh=R.RIENG)) or {}

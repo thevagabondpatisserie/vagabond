@@ -19,6 +19,7 @@ Dữ liệu chat là dữ liệu cá nhân của khách: chỉ vai Sales, quản
 và quản trị đọc được (VAI_XEM), mỗi tin gửi đi ghi người gửi.
 """
 
+import datetime
 import json
 import secrets
 import time
@@ -278,6 +279,8 @@ def ghi_tin(tin, nguon="Meta"):
 	if vao and not nhom and cint(c.get("tro_ly_bat")) and not _soan_theo_hen(c):
 		frappe.enqueue("vagabond.hop_thu_tro_ly.soan", queue="short", ht=ht, enqueue_after_commit=True,
 			job_id="hop_thu_soan_" + ht, deduplicate=True)
+	if vao and moi_nhat:
+		_bao_chuong(ht, luc)
 	bao_man(ht, sau_commit=True)
 	return d.name
 
@@ -478,6 +481,27 @@ def lay_ten(ht):
 
 # ---------------------------------------------------------------- nhịp của màn
 KHOA_NHIP = "vgb_hop_thu_nhip"
+# v1197 chuông tin khách: mã của tin khách mới nhất, chỉ đổi khi KHÁCH nhắn. Chat riêng có khoá theo chủ, người khác không nghe.
+KHOA_TIN_KHACH = "vgb_hop_thu_tin_khach"
+TIN_MOI_PHUT = 10
+
+
+def _bao_chuong(ht, luc):
+	"""Khách vừa nhắn: đổi mã sau commit để app đang mở kêu. Tin cũ đọc bù từ kênh (quá TIN_MOI_PHUT) thì không kêu."""
+	if get_datetime(luc) < now_datetime() - datetime.timedelta(minutes=TIN_MOI_PHUT):
+		return
+	chu = chat_rieng.chu_cua(ht)
+	if chu == "":
+		return
+	khoa = KHOA_TIN_KHACH + (":" + chu if chu else "")
+
+	def dat():
+		try:
+			frappe.cache().set_value(khoa, secrets.token_hex(6), expires_in_sec=86400)
+		except Exception:
+			# Mất một tiếng chuông, không được làm hỏng việc nhận tin.
+			pass
+	frappe.db.after_commit.add(dat)
 
 
 def bao_man(ht, sau_commit=False):
@@ -506,7 +530,9 @@ def nhip():
 	from vagabond import pancake_tin
 
 	pancake_tin.nhac_quet()
-	return {"n": frappe.cache().get_value(KHOA_NHIP) or ""}
+	kho, toi = frappe.cache(), chat_rieng.nguoi_xem()
+	return {"n": kho.get_value(KHOA_NHIP) or "", "k": kho.get_value(KHOA_TIN_KHACH) or "",
+		"kr": (kho.get_value(KHOA_TIN_KHACH + ":" + toi) or "") if toi else ""}
 
 
 # ---------------------------------------------------------------- gọi kênh
