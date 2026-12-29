@@ -196,7 +196,7 @@ def _banh_si_va_duong():
 	t = _than(s.html_banh_si(ND))
 	# v769 (#704): H1 là dòng croissant Échiré; ba bước (3 li) đứng trước bốn lý do (4 li).
 	la("đúng một H1", re.findall(r"<h1[^>]*>(.*?)</h1>", t), ["Croissant bơ Échiré cho quán cà phê"])
-	dung("bốn lý do và form đăng ký (v722 phương án H, v769)", t.count("<li>") == 7 and '<form class="si-dk" id="siDangKy">' in t and 'name="si_dk_ten_quan"' in t and "Gửi đăng ký" in t
+	dung("bốn lý do và form đăng ký (v722 phương án H, v769)", t[:t.index('<footer')].count("<li>") == 7 and '<form class="si-dk" id="siDangKy">' in t and 'name="si_dk_ten_quan"' in t and "Gửi đăng ký" in t
 		and "Đăng ký thử bánh" in t and "Nhận bảng giá" in t and "Đã có tài khoản" in t and "Cần hỏi thêm?" in t and "tel:" not in t and "0931" not in t)
 	dung("không có giá", " đ<" not in t and "000" not in t.replace("0931 224 334", "").replace("0931224334", ""))
 	la("mồi báo đây là màn công khai của trang sỉ", _moi(s.html_banh_si(ND))["si"], 1)
@@ -262,7 +262,7 @@ def _khop_trang():
 	app = (WEB / "kho/chu.js").read_text() + kb + (WEB / "si/app.js").read_text()
 	dung("trang nhận dữ liệu mồi: nhãn, khối, cờ đã đủ; áp tồn với giờ máy chủ in; trang sỉ mở thẳng màn công khai",
 		"if (Array.isArray(moi.khoi)) ND.khoi = moi.khoi;" in app and "if (moi.du) ND.daTai = true;" in app
-		and "function apTonMoi(m, gio) {" in app and "napTon, apTonMoi, napMua" in app and "if (moi && moi.si) { apMoi(moi); SI.man = 'ngoai'; }" in app)
+		and "function apTonMoi(m, gio) {" in app and "napTon, apTonMoi, napMua" in app and "if (moi && moi.si) { apMoi(moi); SI.man = 'ngoai';" in app)
 
 
 def _seo(duong, nhan=None):
