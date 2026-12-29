@@ -369,7 +369,7 @@ def viec(vai):
 	from vagabond import viec_tu_dong as vtd
 	d = vtd.dong_viec("yeu_cau_ns", "doi_tai_khoan", "Tài khoản nhận lương chờ xác nhận", "%d nhân viên gửi số mới" % len(ds),
 		min(r.luc for r in ds).date(), False)
-	d["mo"] = "trang_ns"
+	d.update({"mo": "trang_ns", "tieu_de": "Tài khoản nhận lương"})
 	return [d]
 
 

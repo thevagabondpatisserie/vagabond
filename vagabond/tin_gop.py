@@ -85,7 +85,7 @@ LOAI_CUA_MA = {
 	"kho_kiem_ke_sang": "v11",
 	"kho_nhap_cho_kiem": "v12", "kho_chuyen_chua_nhan": "v12", "kho_ycdc_moi": "v12", "kho_huy_cho_ghi_so": "v12",
 	"bgd_kiem_ke_qua_han": "v13", "kho_kiem_ke_cho_duyet": "v13", "kho_kiem_ke_qua_han": "v13",
-	"tm_yeu_cau_mua": "v14", "tm_don_mua_tre_hen": "v14", "tm_hang_ve_chua_hoa_don": "v14", "tm_gom_mua": "v14",
+	"tm_yeu_cau_mua": "v14", "tm_gia_in": "v14", "tm_don_mua_tre_hen": "v14", "tm_hang_ve_chua_hoa_don": "v14", "tm_gom_mua": "v14",
 	"tm_du_chi": "v14",
 	# v1053: giao dư, hoá đơn lệch hàng đã nhận.
 	"tm_hang_giao_du": "v14", "tm_lech_phieu_giao": "v14", "kho_tra_hang_du": "v12",
@@ -105,7 +105,7 @@ LOAI_CUA_MA = {
 	"kt_gia_hd_si_cho": "v16",
 	"bgd_lo_chi": "v17", "bgd_kiem_quy_lech": "v17", "bgd_ds_tai_tay": "v17", "bgd_tang_cho_duyet": "v17",
 	"ns_ung_vien_moi": "v18", "ns_ung_vien_qua_han": "v18", "bgd_ung_vien_qua_han": "v18",
-	"ns_quen_cham": "v19", "ns_viec_nhac": "v19", "ns_viec_khong": "v19", "ns_viec_danh_gia": "v19", "ns_diem_lech": "v19",
+	"ns_quen_cham": "v19", "ns_viec_nhac": "v19", "ns_viec_khong": "v19", "ns_viec_danh_gia": "v19", "ns_diem_lech": "v19", "ns_don_cho_duyet": "v20",
 	"ns_khoa_ky": "v20", "ns_gui_luong": "v20", "ns_bien_dong": "v20", "ns_ho_so_qua_han": "v20",
 	"mkt_banh_cho_anh": "v21", "mkt_bai_cho_duyet": "v21", "mkt_bai_dang_den_gio": "v21", "mkt_bai_gd_duyet": "v21",
 	# v949: brief thiết kế (brief_thiet_ke.py).

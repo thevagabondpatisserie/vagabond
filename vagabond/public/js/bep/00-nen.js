@@ -2052,9 +2052,10 @@ function qdVe(m, thieu, k) {
   };
   return k;
 }
+function qdBan() { return document.querySelector('.sh') || document.querySelector('[data-ccdyok]') || qdDangGo() || (!tcConO(TC_LUOT) && Date.now() - QD_CHAM < QD_NGHI); }
 async function qdNhac() {
   /* Đang gõ, đang bấm việc, đang đọc lời đồng ý hay đang mở hộp khác thì không chen, nhịp sau nhắc. */
-  function ban() { return document.querySelector('.sh') || document.querySelector('[data-ccdyok]') || qdDangGo() || (!tcConO(TC_LUOT) && Date.now() - QD_CHAM < QD_NGHI); }
+  var ban = qdBan;
   if ((QD_LAN && Date.now() - QD_LAN < QD_GIAN) || ban()) return;
   /* Mục đồng ý chỉ máy chủ biết nên lần vào app nào cũng hỏi; hỏi hỏng thì đợi nhịp sau, không gọi dồn. */
   var truoc = QD_LAN, t; QD_LAN = Date.now();
@@ -2089,12 +2090,12 @@ function qdGan() {
    Máy tính chuyển tab liên tục nên giữ nhịp 15 phút. */
 function qdRaVao(an, luc) {
   if (an) { qdRaVao.ra = luc; return; }
-  if (qdRaVao.ra && luc - qdRaVao.ra >= QD_VANG && qdLaDienThoai()) QD_LAN = 0;
+  if (qdRaVao.ra && luc - qdRaVao.ra >= QD_VANG && qdLaDienThoai()) QD_LAN = DY_LAN = 0;
   qdRaVao.ra = 0;
 }
 function qdHenNhac() {
   clearTimeout(qdHenNhac.hen);
-  qdHenNhac.hen = setTimeout(function () { qdNhac().catch(function () { }); }, 1200);
+  qdHenNhac.hen = setTimeout(function () { qdNhac().catch(function () { }).then(dyNhac).catch(function () { }); }, 1200);
 }
 
 async function pwaDangKyDay() {

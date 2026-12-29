@@ -12,6 +12,43 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1208
+- In cờ cắm bánh, xếp sẵn trang A4
+- Tạo cờ nhanh không theo đơn, đổi màu cờ
+Mới: Nút In cờ ở màn Đơn hàng: hệ thống đọc lời chúc, vẽ cờ đúng màu theo bánh và xếp sẵn trang A4, chỉ việc in rồi cắt, không cần Figma. | In cờ cắm bánh, xếp sẵn trang A4
+Mới: Nút Tạo cờ nhanh: gõ hoặc dán lời chúc, mỗi dòng một cờ, không cần mở đơn. | Tạo cờ nhanh không theo đơn, đổi màu cờ
+Việc Sales / Quầy: Mở Đơn hàng, lọc ngày cần làm, bấm In cờ, nhìn lại chữ và màu rồi in giấy A4 tỉ lệ 100%. Bánh chưa có màu riêng thì chọn màu một lần, hệ thống nhớ cho lần sau. | In cờ cắm bánh, xếp sẵn trang A4
+
+## v1207
+- Hạn duyệt đơn 24 giờ và nhắc duyệt
+- Ghim app ra màn hình chính bị báo điện thoại mới
+Mới: Đơn nhân sự nào cũng có hạn duyệt 24 giờ. Người phụ trách bộ phận được báo ngay, nhắc lại tới khi duyệt hoặc từ chối, duyệt được ngay trên hộp nhắc khi vào app. | Hạn duyệt đơn 24 giờ và nhắc duyệt
+Sửa: Màn duyệt đơn mở ra thấy mọi đơn còn chờ, trước đây đơn tuần trước bị khuất. Việc cần làm ghi tên loại đơn bằng tiếng Việt. | Hạn duyệt đơn 24 giờ và nhắc duyệt
+Sửa: Ghim app ra màn hình chính iPhone không còn bị báo điện thoại mới (iOS 17.2 trở lên, mở Chấm công một lần trước khi ghim). | Ghim app ra màn hình chính bị báo điện thoại mới
+Việc các bộ phận: Người phụ trách bộ phận bật thông báo trên điện thoại, xử lý hết đơn đang chờ. | Hạn duyệt đơn 24 giờ và nhắc duyệt
+
+## v1206
+- Đếm bánh cuối ngày ở quầy và tủ Sales
+- Bánh nhận tự vào đợt nhập ở Kiểm bánh của quầy
+- Đơn hàng: giao nhiều đơn cùng lúc
+Mới: Kiểm bánh có nút Đếm bánh cho Sales và từng quầy: gõ số đếm xong hệ thống mới báo khớp hay lệch, chỉ sẵn đơn, bill nên xem. | Đếm bánh cuối ngày ở quầy và tủ Sales
+Mới: In phiếu đếm A4 rồi chụp lại, hệ thống đọc và điền sẵn số để người đếm xem lại. | Đếm bánh cuối ngày ở quầy và tủ Sales
+Mới: Bánh ghi ở màn Nhận bánh tự vào đợt nhập bên Kiểm bánh của quầy, không gõ hai lần. | Bánh nhận tự vào đợt nhập ở Kiểm bánh của quầy
+Mới: Đơn hàng, nút Giao nhiều đơn có In danh sách món: cộng món của cả ngày hoặc các đơn đã chọn. | Đơn hàng: giao nhiều đơn cùng lúc
+Việc Sales / Quầy: Cuối ngày bấm Đếm bánh trước khi bấm Chốt ngày; món lệch thì chọn lý do. | Đếm bánh cuối ngày ở quầy và tủ Sales
+
+## v1205
+- Gửi nhà in và ghi báo giá in
+- Đặt in: duyệt giá, in lại
+- Giao brief thiết kế cho Designer
+- Góp ý và duyệt bản thiết kế
+Mới: Bao bì, In ấn duyệt mẫu xong thì ghi báo giá nhà in, Thu mua duyệt giá, đặt in ngay trên brief; file in, báo giá, giá lần trước nằm chung một chỗ. | Đặt in: duyệt giá, in lại
+Mới: Nút Gửi nhà in tạo link để dán vào Zalo; nhà in xem file, chất liệu, quy cách và điền giá ngay trên link, giá vào thẳng brief. | Gửi nhà in và ghi báo giá in
+Mới: In lại mẫu cũ một lần bấm, file đã duyệt có sẵn. | Đặt in: duyệt giá, in lại
+Mới: Bao bì, In ấn có ô In cho ai và nút Đã có file in để khỏi qua bước thiết kế. | Giao brief thiết kế cho Designer
+Việc Marketing: Mẫu in duyệt xong thì designer bấm Gửi nhà in, dán link vào Zalo cho nhà in; chờ Thu mua duyệt giá rồi mới đặt in. | Gửi nhà in và ghi báo giá in
+Việc Kế toán / Thu mua: Thu mua duyệt giá in ở Brief thiết kế khi có tin; cần đơn mua thì bấm Soạn đơn mua. | Đặt in: duyệt giá, in lại
+
 ## v1204
 - Madeleine: tiếng chuông khi khách nhắn
 Mới: Khách nhắn tới thì máy đang mở app kêu tiếng chuông, chọn được ba kiểu hoặc tắt trên từng máy. | Madeleine: tiếng chuông khi khách nhắn

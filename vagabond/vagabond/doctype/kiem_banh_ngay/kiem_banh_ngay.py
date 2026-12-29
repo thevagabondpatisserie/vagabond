@@ -9,6 +9,7 @@ class KiemBanhNgay(Document):
 		self._giu_nguon_ton()
 		self._chan_sua_sx()
 		self._ghi_nguoi_sx()
+		self._bo_dem_cu()
 		# "Co the ban" TINH o day, khong tin so tu ngoai gui vao.
 		# Ton dau mang dau CONG (chot voi anh Viet 01/08): banh hom qua van
 		# ban duoc, theo doi NSX de uu tien day hang cu di truoc.
@@ -181,6 +182,12 @@ class KiemBanhNgay(Document):
 		Tách ra để bàn giả kiểm thử thay được."""
 		ham = getattr(self, "get_doc_before_save", None)
 		return ham() if ham else None
+
+	def _bo_dem_cu(self):
+		"""v1206: bánh vào tủ sau lúc đếm thì bỏ số đếm cũ để đếm lại, không chốt sang mai bằng số đã lỗi thời."""
+		from vagabond import kiem_cuoi_ngay
+
+		kiem_cuoi_ngay.bo_dem_cu_sales(self, self._ban_truoc())
 
 	def _giu_nguon_ton(self):
 		"""Ai sửa ô tồn qua Desk hay API document thì cũng phải để lại nguồn.

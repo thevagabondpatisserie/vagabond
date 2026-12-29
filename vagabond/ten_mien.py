@@ -353,7 +353,8 @@ def cong_tac_mien_chinh():
 
 # v1060: tên miền supplier chỉ gọi được hàm của chính Cổng nhà cung cấp (cong_ncc.py, cong_ncc_muc.py), không gọi
 # được đăng nhập, danh sách hay tệp của app và ERP.
-API_NCC = ("/api/method/vagabond.cong_ncc.", "/api/method/vagabond.cong_ncc_muc.")
+# v1200: thêm cửa gửi báo giá của link gửi nhà in (trang_nha_in.py).
+API_NCC = ("/api/method/vagabond.cong_ncc.", "/api/method/vagabond.cong_ncc_muc.", "/api/method/vagabond.trang_nha_in.")
 
 
 def chuyen_mien_ns(host, duong, lenh=""):
@@ -365,6 +366,10 @@ def chuyen_mien_ns(host, duong, lenh=""):
 	d = "/" + str(duong or "").lstrip("/")
 	if _mien(host) == MIEN_NCC and (lenh or d.startswith("/api/") and not d.startswith(API_NCC)):
 		return "/"
+	if _mien(host) == MIEN_NCC:
+		from vagabond.trang_nha_in_thuan import tach_duong
+		if tach_duong(d):
+			return ""
 	if d == "/" or d in ("/favicon.ico", "/robots.txt") or any(d.startswith(x) for x in ("/api/", "/assets/", "/.well-known/")):
 		return ""
 	return "/"

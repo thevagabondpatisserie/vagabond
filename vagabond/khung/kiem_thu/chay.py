@@ -57,7 +57,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_chon_luong,
 	thu_man_danh_sach_hoso,
 	thu_cua_ngo, thu_cuon_va_o_tim,
-	thu_de_nghi_chi, thu_ttnb_317, thu_anh_chung_1037, thu_ttnb_may_1040, thu_tu_doi_1041, thu_duyet_chi_truoc_871, thu_meta_tru_the_890, thu_brief_thiet_ke_949, thu_ke_hoach_marketing_954, thu_tim_khach_si_956, thu_giam_gia_app_958, thu_lich_ky_964, thu_dien_giai, thu_dinh_kem_go,
+	thu_de_nghi_chi, thu_ttnb_317, thu_anh_chung_1037, thu_ttnb_may_1040, thu_tu_doi_1041, thu_duyet_chi_truoc_871, thu_meta_tru_the_890, thu_brief_thiet_ke_949, thu_dat_in_1200, thu_ke_hoach_marketing_954, thu_tim_khach_si_956, thu_giam_gia_app_958, thu_lich_ky_964, thu_dien_giai, thu_dinh_kem_go,
 	thu_diem_ban_va_chiem,
 	thu_dinh_tuyen_ngan_hang, thu_sepay_mb_247,
 	thu_phi_book_app,
@@ -419,6 +419,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_food_app_834,
 	# v822 màn Hôm nay của giám đốc (phương án B) và chi phí AI theo việc có trần chi mỗi ngày.
 	thu_hom_nay_gd_822,
+	# v1200 Kiểm bánh cuối ngày: đếm kín, bánh trong tủ của Sales, nối Nhận bánh, chỉ chỗ lệch.
+	thu_kiem_cuoi_ngay_1200,
 	# v1046 Bốn số lãi trên màn đó (anh Việt chọn cả bốn số 25/12/2026).
 	thu_bon_so_lai_1046,
 	# v828 Ghi chính thức hàng loạt người thử việc chuyển từ iPOS (anh Việt 16/12/2026).
@@ -953,6 +955,10 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_don_mua_hoa_don_1186,
 	# v1192 Zalo của giám đốc: đọc, soạn sẵn, bấm mới gửi, chỉ chủ thấy (anh Việt 29/12/2026).
 	thu_zalo_gd_1192,
+	# v1196 nhắc duyệt đơn nhân sự trong 24 giờ, ghim app không báo đổi máy (anh Việt 29/12/2026).
+	thu_nhac_duyet_1196,
+	# v1198 in cờ bánh xếp A4 (anh Việt 29/12/2026).
+	thu_co_banh_1198,
 )
 
 

@@ -109,7 +109,8 @@ function thay(o) { return JSON.stringify(Object.assign({ shipper: '', kenh: '', 
 function bang(a) { return a.tl.querySelectorAll('.sh').pop(); }
 async function phanCong(a, ma) { a.sheet = []; await a.bam(a.nut(ma)); a.sheet[0].chon({ value: 'giao@vi-du.test', label: 'x' }); await nghi(); }
 
-(async function () {
+module.exports = { napApp: napApp, don: don, nghi: nghi };
+if (require.main === module) (async function () {
   var a = napApp(['Sales User']);
   await a.mo();
   la('nút trên dòng là đúng một việc kế tiếp', chuNut(a), ['A1:Phân công giao hàng', 'A2:Phân công giao hàng', 'A3:Gọi xe', 'B1:Giao lại', 'C1:Gửi lại mã QR', 'D1:Khách đã lấy', 'D2:Khách đã lấy', 'E1:Link theo dõi', 'F1:', 'S1:Mở đơn']);
@@ -170,7 +171,7 @@ async function phanCong(a, ma) { a.sheet = []; await a.bam(a.nut(ma)); a.sheet[0
 
   /* Gộp chuyến. */
   a.sheet = []; await a.bam(a.tl.getElementById('sddNhieu'));
-  la('Giao nhiều đơn đủ việc', a.sheet[0].ds.map(function (x) { return x.value; }), ['gop', 'tuyen', 'in', 'cod', 'dong_bo', 'tay']);
+  la('Giao nhiều đơn đủ việc', a.sheet[0].ds.map(function (x) { return x.value; }), ['gop', 'tuyen', 'in', 'mon', 'cod', 'dong_bo', 'tay']);
   a.sheet[0].chon({ value: 'gop' }); await nghi();
   la('gộp chuyến: chỉ đơn cần phân công, không có nút trên dòng', [a.tl.querySelectorAll('[data-sddthe]').length, a.tl.querySelectorAll('[data-sddviec]').length], [4, 0]);
   await a.bam(a.the('A1')); await a.bam(a.the('A3')); await a.bam(a.the('A2'));
@@ -271,7 +272,7 @@ async function phanCong(a, ma) { a.sheet = []; await a.bam(a.nut(ma)); a.sheet[0
   la('kế toán: không có Phân công, Gọi xe, Giao lại', chuNut(kt), ['A1:', 'A2:', 'A3:', 'B1:', 'C1:Gửi lại mã QR', 'D1:Khách đã lấy', 'D2:Khách đã lấy', 'E1:Link theo dõi', 'F1:', 'S1:Mở đơn']);
   la('kế toán: khối giao hàng không có đổi người, gọi xe', /data-sddviec="(gan|xe)"/.test(kt.g.sddKhoiGiao(kt.ds[0])), false);
   await kt.bam(kt.tl.getElementById('sddNhieu'));
-  la('kế toán: không gộp chuyến, xếp tuyến, tạo vận đơn tay (việc của Sales)', kt.sheet[0].ds.map(function (x) { return x.value; }), ['in', 'cod', 'dong_bo']);
+  la('kế toán: không gộp chuyến, xếp tuyến, tạo vận đơn tay (việc của Sales)', kt.sheet[0].ds.map(function (x) { return x.value; }), ['in', 'mon', 'cod', 'dong_bo']);
 
   /* Màn Vận đơn cũ. */
   var s = napApp(['Sales User']); await s.mo('scrVanDon');
@@ -389,6 +390,32 @@ async function phanCong(a, ma) { a.sheet = []; await a.bam(a.nut(ma)); a.sheet[0
   var giuApi = c.g.api, thaApi; c.g.api = function (m, ts) { return new Promise(function (ok) { thaApi = function () { ok(giuApi(m, ts)); }; }); };
   c.ds[0].khach = 'Khách Muộn'; c.g.sdd.luc = c.g.sdd.nenLuc = 0; var p2 = c.g.sddTaiNen(); c.g.sdd.chon = { de: 'in', ngay: '', ds: {} }; thaApi(); await p2; await nghi();
   la('T2 trả lời về lúc đã bắt đầu chọn đơn thì bỏ', c.g.sdd.kq.rows[0].khach, 'Khách Vừa Đổi'); c.g.sdd.chon = null; c.g.api = giuApi;
+
+  /* v1200 In danh sách món: chọn sẵn cả danh sách đang xem, kể cả đơn đã giao và đơn chưa có vận đơn. */
+  var i9 = napApp(['Sales User']);
+  i9.ds[9].mon = [{ ma: 'M', ten: 'Bánh A', sl: 2 }, { ma: 'S16', ten: 'Bánh Ổ B, size 16cm', sl: 1 }, { ma: 'PK', ten: 'Nến <số>', sl: 3, kem: 1 }];
+  i9.ds.forEach(function (r) { if (r.ma === 'G1') r.mon = [{ ma: 'HUY', ten: 'Bánh Đơn Huỷ', sl: 9 }]; });
+  await i9.mo(); i9.sheet = [];
+  i9.g.sddNhieuDon(i9.g.sdd.kq); i9.sheet[0].chon({ value: 'mon' }); await nghi();
+  var to9 = '', chan9 = true;
+  i9.g.open = function () { return chan9 ? null : { document: { open: function () {}, write: function (x) { to9 += x; }, close: function () {} } }; };
+  var ma9 = function () { return Object.keys(i9.g.sdd.chon.ds).map(function (k) { return k.split(':')[1]; }).sort().join(','); };
+  la('v1200 chọn sẵn mọi đơn trừ đơn huỷ', ma9(), 'A1,A2,A3,B1,C1,D1,D2,E1,F1,S1');
+  var nut9 = function () { return i9.tl.getElementById('sddChot').textContent; }, o9 = i9.tl.getElementById('sddDsTim');
+  o9.value = 'A1'; o9.dispatchEvent(dg.suKien('input', {}, o9)); await nghi();
+  la('v1206 gõ ô tìm: chỉ chọn đơn đang thấy, nút đếm theo', [ma9(), /1 đơn/.test(nut9())], ['A1', true]);
+  o9.value = ''; o9.dispatchEvent(dg.suKien('input', {}, o9)); await nghi();
+  la('v1206 xoá ô tìm: chọn lại đủ', ma9(), 'A1,A2,A3,B1,C1,D1,D2,E1,F1,S1');
+  await i9.g.sddXongChon();
+  la('v1200 trình duyệt chặn cửa sổ in: báo, phần đã chọn còn nguyên', [/chặn cửa sổ in/.test(i9.toast.pop()), !!i9.g.sdd.chon], [true, true]);
+  await i9.bam(i9.the('A1')); chan9 = false;
+  la('v1200 bấm vào đơn là bỏ ra, máy không tự chọn lại', ma9(), 'A2,A3,B1,C1,D1,D2,E1,F1,S1');
+  await i9.g.sddXongChon();
+  var hang9 = (to9.match(/<tr><td.*?<\/tr>/g) || []).map(function (x) { return x.replace(/<\/td><td[^>]*>/g, '|').replace(/<[^>]*>/g, ''); });
+  la('v1200 tờ in: mã, tên, cỡ, số theo đơn, hai cột trống; đồ kèm sau bánh', hang9, ['M|Bánh A||10||', 'S16|Bánh Ổ B|16cm|1||', 'PK|Nến &lt;số&gt;||3||']);
+  la('v1200 đầu tờ: ngày, điểm bán, số đơn; không có món của đơn huỷ', [/Ngày nhận: <b>20\/11\/2026<\/b>/.test(to9), /9TCV/.test(to9), /Số đơn: <b>9<\/b>/.test(to9), /Đơn Huỷ/.test(to9), /CHƯA ĐỦ/.test(to9)], [true, true, true, false, false]);
+  la('v1200 thiếu một nguồn đơn thì ghi ngay đầu tờ', /CHƯA ĐỦ: hệ thống chưa đọc được đơn Sỉ/.test(i9.g.sddToMon(i9.ds, { nguon: i9.g.sdd.kq.nguon, an: [{ nguon: 'si' }] }, '')), true);
+  la('v1200 in xong thoát chế độ chọn, không ghi gì', [i9.g.sdd.chon, i9.ghi()], [null, []]);
 
   la('không có lời gọi nổ muộn', noMuon, []);
   console.log(dat + ' ca đạt, ' + hong + ' ca hỏng.');

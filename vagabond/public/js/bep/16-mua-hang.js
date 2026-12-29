@@ -701,11 +701,12 @@ async function bgmChonTep(ds) {
   finally { busy(0); }
   await bgmDoc(tep);
 }
-async function bgmDoc(tep) {
+/* brief: việc in đã duyệt giá mà đơn này soạn từ đó (75-bai-dang.js, dat_in.py). */
+async function bgmDoc(tep, brief) {
   busy(1);
   try {
     var r = await api('vagabond.bao_gia_mua.doc_bao_gia', { urls: JSON.stringify(tep.map(function (t) { return t.url; })) });
-    BGM = { ma: r.ma, tep: tep, tt: 'dang', loi: '', d: null };
+    BGM = { ma: r.ma, tep: tep, tt: 'dang', loi: '', d: null, brief: brief || '' };
   } catch (e) { toast(errMsg(e), 7000); return; }
   finally { busy(0); }
   go(scrDonBaoGia, S.stack[S.stack.length - 1] === scrDonBaoGia);
@@ -793,7 +794,7 @@ async function scrDonBaoGia() {
       '<div style="font-size:14px;line-height:1.55;color:#4b5563;margin-top:6px;overflow-wrap:anywhere">' + (dang ? tenTep + '<br>Thường mất dưới một phút. Đọc xong màn này tự hiện bản soạn.' : h(BGM.loi)) + '</div></div>' +
       (dang ? '' : '<button type="button" class="btn" data-bgmlai>Đọc lại tệp này</button><button type="button" class="btn gh" data-bgmkhac style="margin-top:10px">Chọn tệp khác</button>'));
     b0.onclick = function (e) {
-      if (e.target.closest('[data-bgmlai]')) return bgmDoc(BGM.tep);
+      if (e.target.closest('[data-bgmlai]')) return bgmDoc(BGM.tep, BGM.brief);
       if (e.target.closest('[data-bgmkhac]')) { BGM = null; return go(scrDonMua, true); }
     };
     if (dang) bgmCho(BGM.ma);
@@ -862,7 +863,7 @@ async function bgmLuuDon() {
   if (nho.length && !await hoiCo('Vẫn lưu nháp?', 'Đơn còn: ' + nho.join('; ') + '.\nLưu nháp được, sửa tiếp trong đơn trước khi xác nhận.', 'Lưu nháp')) return;
   busy(1);
   try {
-    var r = await api('vagabond.bao_gia_mua.luu', { du_lieu: JSON.stringify(bgmGui()) });
+    var r = await api('vagabond.bao_gia_mua.luu', { du_lieu: JSON.stringify(bgmGui()), brief: BGM.brief || '' });
     BGM = null; poXem = r.don;
     toast(r.da_co ? 'Báo giá này đã có đơn ' + r.don : 'Đã lưu nháp đơn ' + r.don, 5000);
     go(scrDonMuaXem, true);

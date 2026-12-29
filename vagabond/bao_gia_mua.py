@@ -539,8 +539,9 @@ def xem_thu(du_lieu):
 
 
 @frappe.whitelist(methods=["POST"])
-def luu(du_lieu):
-	"""Lưu bản soạn thành đơn mua NHÁP, kèm tệp báo giá. Bấm hai lần chỉ ra một đơn."""
+def luu(du_lieu, brief=None):
+	"""Lưu bản soạn thành đơn mua NHÁP, kèm tệp báo giá. Bấm hai lần chỉ ra một đơn.
+	brief: việc in đã duyệt giá mà đơn này soạn từ đó (dat_in.noi_don), cùng một lượt lưu."""
 	_quyen()
 	b, loi = kiem_nhap(du_lieu)
 	if loi:
@@ -569,6 +570,10 @@ def luu(du_lieu):
 	if b["tong_xem"] is not None and abs(flt(po.grand_total) - b["tong_xem"]) > 1:
 		frappe.throw("Tổng đơn sau khi lưu là %s đ, khác số vừa xem. Đơn chưa được lưu, kiểm lại rồi bấm lần nữa."
 			% frappe.utils.fmt_money(po.grand_total, 0))
+	if brief:
+		from vagabond import dat_in
+
+		dat_in.noi_don(brief, po.name)
 	if b["so"]:
 		po.add_comment("Comment", "Soạn từ báo giá số %s." % frappe.utils.escape_html(b["so"]))
 	return dict(_tom_tat(po, b), don=po.name)

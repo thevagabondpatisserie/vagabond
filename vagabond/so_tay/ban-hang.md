@@ -1620,6 +1620,58 @@ Bếp làm một mẻ lớn (BTP sẵn và đủ decor) cho những ngày sau. T
 - Số còn của đợt chỉ để bếp theo dõi. Web nhận theo ba ô Web nhận: ngày mai theo Bán được của phiếu ngày mai, ngày kia và ngày thứ ba theo BTP sẵn, xa hơn theo số tối đa mỗi ngày.
 - Lịch Refill của bếp nằm cuối màn, dưới danh sách bánh.
 
+## Đếm bánh cuối ngày ở quầy và tủ Sales
+Từ khoá: đếm bánh, kiểm bánh cuối ngày, kiểm tay, lệch, thiếu bánh, dư bánh, phiếu đếm, in phiếu đếm, chụp phiếu, chốt ngày, bánh trong tủ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quầy | Kiểm bánh hôm nay (/kiem-banh), tab của nơi mình | [[Đếm bánh]] |
+
+Đếm tủ trước khi chốt ngày. Ghi số xong hệ thống mới báo khớp hay lệch.
+
+**Các bước**
+1. Mở tab của nơi mình, bấm [[Đếm bánh]].
+2. Đếm bánh còn trong tủ, gồm cả bánh khách đặt mà chưa lấy. Gõ số, bấm Enter hoặc sang ô khác là đã lưu.
+3. Món có nhiều ngày làm thì ghi đủ từng ngày. Món đã hết thì ghi 0, hoặc bấm [[Các món còn lại đã hết, ghi 0]].
+4. Món báo lệch: bấm [[Xem chỗ lệch]], sửa ở đơn hoặc bill bị quên, rồi chọn lý do.
+5. Đóng, bấm [[Chốt ngày]].
+
+**Đếm bằng giấy**
+1. Bấm [[In phiếu đếm]], đi đếm rồi viết số vào phiếu.
+2. Bấm [[Chụp phiếu đã đếm]]. Hệ thống điền sẵn, xem lại từng số rồi bấm Lưu.
+
+**Hay gặp**
+| Việc | Cách làm |
+|---|---|
+| Đếm xong còn bán tiếp | Không cần đếm lại, hệ thống tự trừ phần bán sau lúc đếm |
+| Nhận thêm bánh sau khi đếm | Hệ thống bỏ số đếm cũ của món đó, đếm lại |
+| Đơn không giao được, bánh mang về tủ | Đếm cả bánh đó, báo dư là đúng |
+| Món không có trong danh sách | Bấm [[Thêm mã]] ở bảng rồi đếm |
+| Ghi nhầm | Gõ số khác. Xoá trắng ô là bỏ lần đếm |
+
+**Lưu ý**
+- Lệch chỉ để nhắc, không chặn chốt ngày, không trừ tồn kho.
+- Tồn đầu ngày mai lấy theo số đếm. Ở tủ Sales, bánh khách đã đặt còn nằm trong tủ được bớt ra.
+- Sales đếm được trong ngày hôm nay. Quầy đếm được khi bảng ngày đó chưa chốt.
+
+## Bánh nhận tự vào đợt nhập ở Kiểm bánh của quầy
+Từ khoá: đợt nhập, đợt 1, nhận bánh, cùng chuyến, chuyến khác, gõ hai lần, số nhận bánh
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quầy | Nhận bánh; Kiểm bánh, tab của quầy | [[Đã nhận, in N tem]] |
+
+Quầy ghi nhận ở màn Nhận bánh thì đợt nhập bên Kiểm bánh tự có số, không gõ lại. Chưa ghi ở Nhận bánh thì đợt nhập vẫn gõ tay như cũ.
+
+**Các bước**
+1. Bánh về, ghi ở màn Nhận bánh, đúng điểm nhận của quầy mình.
+2. Mở Kiểm bánh: dưới món có dòng "Đợt 1 lấy từ Nhận bánh".
+3. Quầy đã gõ tay một đợt trước đó thì đầu bảng hỏi. Cùng một chuyến thì bấm Cùng chuyến; chuyến khác thì bấm [[Chuyến khác, cộng thêm]].
+
+**Lưu ý**
+- Sửa, xoá bên Nhận bánh thì đợt đổi theo. Tự sửa ô đợt ở Kiểm bánh thì từ đó theo số vừa sửa.
+- Bảng đã chốt thì không đổi nữa.
+
 ## Xem lại bảng Kiểm bánh ngày cũ và bánh bán sau giờ chốt
 Từ khoá: hôm qua, ngày khác, ngày cũ, tra soát tồn, đã chốt, số lúc chốt, bán sau chốt, tồn hôm sau, chốt ngày, tồn sai
 
@@ -4253,6 +4305,53 @@ Màn này gộp Vận đơn và Quản lý đơn hàng đặt trước. Nhân vi
 - Lọc không ra đơn: câu báo ghi đúng phạm vi đang lọc.
 - Đơn Pancake ngày xa về sau tối đa 30 phút.
 
+## In cờ cắm bánh, xếp sẵn trang A4
+Từ khoá: cờ bánh, in cờ, làm cờ, lời chúc, Figma, Happy Birthday, màu cờ, cờ vàng, cờ đỏ, in A4, cắt cờ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quầy | Đơn hàng | [[In cờ]] |
+
+Hệ thống đọc lời chúc trên đơn, vẽ cờ đúng màu của bánh, xếp kín trang A4. Không cần Figma.
+
+**Các bước**
+1. Mở Đơn hàng, lọc đúng ngày và điểm. Bấm [[In cờ]]. Chỉ một đơn thì mở đơn đó, bấm [[In cờ cho đơn này]].
+2. Nhìn lại từng lá cờ. Sai chữ hay đổi màu thì bấm [[Sửa chữ, màu]].
+3. Bấm [[+]] hoặc [[-]] để thêm, bớt số cờ. Số 0 là không in.
+4. Bấm [[In ... cờ]] ở đáy màn, chọn giấy A4, tỉ lệ 100%, in màu.
+5. Cắt theo mép cờ. Chữ nhỏ dưới cờ ghi mã đơn, giờ nhận, tên bánh.
+
+**Hay gặp**
+| Việc | Cách làm |
+|---|---|
+| Đơn hai bánh, một lời chúc | Chữ nằm ở bánh đầu. Bánh kia bấm [[Thêm cờ cho bánh này]] |
+| Cờ to hay nhỏ quá | Đổi Bề ngang lá cờ ở đầu màn |
+| Báo có đơn chưa lên cờ | Bấm dòng đó xem mã đơn. Ở Đơn hàng bấm Giao nhiều đơn, chọn Cập nhật đơn, rồi in lại |
+
+**Lưu ý**
+- Sửa chữ ở đây chỉ đổi lá cờ sắp in, lời chúc trên đơn giữ nguyên.
+- Panettone, Saigonettone, Tiramittone và bánh khách chọn không cắm cờ thì không hiện.
+- Giờ nhận, COD, thông tin hoá đơn ghi chung ô lời chúc được bỏ khỏi cờ. Vẫn nên nhìn lại trước khi in.
+
+## Tạo cờ nhanh không theo đơn, đổi màu cờ
+Từ khoá: tạo cờ nhanh, máy làm cờ, cờ gấp, đổi màu cờ, nhớ màu cờ, chữ thường, cờ cắm bánh
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quầy | Đơn hàng | [[Tạo cờ nhanh]] |
+
+**Các bước**
+1. Ở Đơn hàng hoặc màn In cờ bánh, bấm [[Tạo cờ nhanh]].
+2. Gõ mỗi dòng một cờ, tên bánh đứng trước dấu hai chấm: Very Cherry: Happy Birthday Anna. Dán nguyên ghi chú đơn cũng được.
+3. Bấm [[Tạo cờ]], nhìn lại rồi in như thường.
+
+**Màu cờ**
+| Việc | Cách làm |
+|---|---|
+| Bánh chưa có màu riêng | Bấm [[Sửa chữ, màu]], chọn màu, bấm [[Từ nay bánh ... luôn dùng cờ ...]]. Lần sau tự ra màu đó cho mọi người |
+| Khách xin màu khác | Ghi trong ngoặc ngay sau lời chúc: (cờ màu xanh dương) |
+| Khách dặn giữ chữ thường | Bấm [[Sửa chữ, màu]], chọn [[Giữ nguyên chữ]] |
+
 ## Đơn hàng: đơn mới đặt, để không sót đơn nào
 Từ khoá: đơn mới, khách mới đặt, sắp xếp đơn, theo ngày giao, phát sinh trong ngày, đơn gấp, sót đơn, giờ đặt, nhãn Chưa xem, đơn chưa ai mở
 
@@ -4521,7 +4620,7 @@ Từ 16h hôm trước hoặc sáng ngày giao, hệ thống nhắn người đ�
 - Bánh rời tiệm hoặc tới giờ giao thì khách không đổi được nữa.
 
 ## Đơn hàng: giao nhiều đơn cùng lúc
-Từ khoá: gộp chuyến, xếp tuyến, in vận đơn, in nhiều đơn, đối soát COD, đồng bộ Pancake, tạo vận đơn tay
+Từ khoá: in danh sách món, tổng món trong ngày, gộp chuyến, xếp tuyến, in vận đơn, in nhiều đơn, đối soát COD, đồng bộ Pancake, tạo vận đơn tay
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
@@ -4531,12 +4630,14 @@ Từ khoá: gộp chuyến, xếp tuyến, in vận đơn, in nhiều đơn, đ�
 1. Chọn ngày ở chip ngày, bấm [[Giao nhiều đơn]] ở đáy màn.
 2. Gộp chuyến: bấm từng đơn cùng ngày, bấm nút Gộp ở đáy, chọn người giao.
 3. In phiếu giao hàng: bấm từng đơn rồi bấm nút In ở đáy. Muốn lấy hết: bấm [[Chọn tất cả]]; chọn lại từ đầu: [[Bỏ chọn tất cả]].
-4. Xếp tuyến, Đối soát COD, Cập nhật đơn làm cho đúng ngày ghi trên nút.
-5. Tạo vận đơn tay (Sales): lấy sẵn ngày đang xem, dùng khi giao món không có đơn trên hệ thống.
+4. In danh sách món: mọi đơn đang xem được chọn sẵn, bấm vào đơn để bỏ ra, bấm nút In món ở đáy. Tờ A4 cộng theo món, tính cả đơn đã giao, bỏ đơn huỷ, có cột Thực tế và Lệch.
+5. Xếp tuyến, Đối soát COD, Cập nhật đơn làm cho đúng ngày ghi trên nút.
+6. Tạo vận đơn tay (Sales): lấy sẵn ngày đang xem, dùng khi giao món không có đơn trên hệ thống.
 
 **Lưu ý**
 - Đơn vừa đặt chưa chọn được: bấm Cập nhật đơn rồi chọn lại.
 - Đơn đã giao, đơn khác ngày không gộp chung chuyến được.
+- Danh sách món là món khách đặt. Đếm bánh còn trong tủ thì vào Kiểm bánh, bấm Đếm bánh.
 
 ## Mọi đơn thành đơn đặt trước ERP, nối yêu cầu sản xuất
 Từ khoá: đơn đặt trước ERP, công tắc 100% đơn, đơn Pancake vào ERP, gợi ý YCSX, yêu cầu sản xuất

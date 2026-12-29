@@ -1255,7 +1255,7 @@ scheduler_events.setdefault("cron", {}).setdefault("30 7 * * *", []).append("vag
 # bộ dựng trang đặt bánh. Xem vagabond/theo_doi_giao.py.
 # v944 (anh Việt 22/12/2026): trang Biến động nhân sự cho Phòng Nhân sự, hr.thevagabondpatisserie.com.
 # v977 (anh Việt 22/12/2026): trang đối chiếu công nợ cho nhà cung cấp, supplier.thevagabondpatisserie.com.
-page_renderer = ["vagabond.theo_doi_giao.TrangTheoDoi", "vagabond.trang_doi_tac_ns.TrangDoiTacNS", "vagabond.cong_ncc.TrangCongNCC", "vagabond.trang_banh_vue.TrangBanhVue"]
+page_renderer = ["vagabond.theo_doi_giao.TrangTheoDoi", "vagabond.trang_doi_tac_ns.TrangDoiTacNS", "vagabond.cong_ncc.TrangCongNCC", "vagabond.trang_nha_in.TrangNhaIn", "vagabond.trang_banh_vue.TrangBanhVue"]
 
 # v605 (anh Việt 18/10/2026): tên miền chính thevagabondpatisserie.com phát
 # trang đặt bánh, order. và www. chuyển 301 về đó. Chạy ở before_request để
@@ -1581,6 +1581,9 @@ scheduler_events["cron"]["*/5 * * * *"].append("vagabond.cham_cong.bao_mang_doi"
 scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("vagabond.tu_lo_lich.bao_chua_ai_nhan")
 # v955: lịch tự chạy mỗi tuần (lặp, nhắc, mời, gửi), chỉ bộ phận bật mới chạy.
 scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("vagabond.lich_tu_chay.chay")
+# Nhắc người phụ trách duyệt đơn nhân sự trong 24 giờ (anh Việt 29/12/2026); 08:30 báo giám đốc đơn đã quá hạn.
+scheduler_events.setdefault("cron", {}).setdefault("*/10 * * * *", []).append("vagabond.nhac_duyet_ns.quet")
+scheduler_events.setdefault("cron", {}).setdefault("30 8 * * *", []).append("vagabond.nhac_duyet_ns.bao_giam_doc")
 # v876: soát điểm làm (mạng đổi, ghim lệch) mỗi sáng 08:15 giờ site.
 scheduler_events.setdefault("cron", {}).setdefault("15 8 * * *", []).append("vagabond.cham_cong.bao_soat_diem")
 # v978: xét lại đơn Xác nhận lượt chấm đang chờ, tự duyệt đơn đủ bằng chứng, trước giờ quản lý mở màn.
@@ -1648,6 +1651,8 @@ permission_query_conditions = {
 	"Vagabond Atelier Lan Chay": "vagabond.atelier_ai.dieu_kien_doc_lan",
 	# v942: nhân viên giao hàng chỉ đọc vận đơn của mình, kể cả mở bằng link.
 	"Van Don": "vagabond.van_don.dieu_kien_doc",
+	# v1200: Thu mua chỉ đọc brief Bao bì, In ấn, kể cả qua Desk và cửa đọc chuẩn (Codex #1219).
+	"Vagabond Brief Thiet Ke": "vagabond.brief_thiet_ke.dieu_kien_doc",
 	# v1144: chat Zalo riêng chỉ chủ số Zalo đọc được, chặn cả System Manager.
 	"Vagabond Hoi Thoai": "vagabond.chat_rieng.dieu_kien_ht",
 	"Vagabond Tin Nhan": "vagabond.chat_rieng.dieu_kien_tin",
@@ -1657,6 +1662,7 @@ has_permission = {
 	"Vagabond Atelier Nhat Ky": "vagabond.atelier.co_quyen_doc_nk",
 	"Vagabond Atelier Lan Chay": "vagabond.atelier_ai.co_quyen_doc_lan",
 	"Van Don": "vagabond.van_don.co_quyen_doc",
+	"Vagabond Brief Thiet Ke": "vagabond.brief_thiet_ke.co_quyen_doc",
 	"Vagabond Hoi Thoai": "vagabond.chat_rieng.co_quyen",
 	"Vagabond Tin Nhan": "vagabond.chat_rieng.co_quyen",
 }
