@@ -2114,6 +2114,8 @@ window.MON_SAN = (function () {
    ------------------------------------------------------------------ */
 window.DEM_BANH = (function () {
 	var DIEM = "", NGAY = "", DL = null, GO = {}, MAY = {}, LOC = "", TIM = "", LOP = null, XONG = null, DANG = {}, CHO = {}, HANG = Promise.resolve();
+	/* LAN: số thứ tự lần mở tấm. LY: số lý do đang lưu. HONG: vừa có lần lưu hỏng. DOI: đang chờ lưu xong để đóng. */
+	var LAN = 0, LY = 0, HONG = 0, DOI = 0;
 	var LOC_DS = [["", "Tất cả"], ["chua", "Chưa đếm"], ["khop", "Khớp"], ["lech", "Lệch"]];
 
 	function h(t) {
@@ -2138,10 +2140,15 @@ window.DEM_BANH = (function () {
 			throw new Error(loi || (r.status === 403 ? "Tài khoản này chưa có quyền ghi số đếm." : "Máy chủ đang trục trặc. Lát nữa thử lại."));
 		});
 	}
-	function API(m, b) {
-		return fetch("/api/method/vagabond.kiem_cuoi_ngay." + m, {
-			method: "POST", headers: dau(1), credentials: "same-origin", body: JSON.stringify(Object.assign({ diem: DIEM, ngay: NGAY }, b || {}))
-		}).then(doc);
+	function goi(m, b) {
+		return fetch("/api/method/vagabond.kiem_cuoi_ngay." + m, { method: "POST", headers: dau(1), credentials: "same-origin", body: JSON.stringify(b) }).then(doc);
+	}
+	/* Chụp điểm, ngày và lần mở NGAY LÚC BẤM. Việc chạy sau (xếp hàng lưu, chờ ảnh) dùng đúng phạm vi này,
+	   câu trả lời của tấm đã đóng thì con() là false và bị bỏ. */
+	function phamVi() {
+		var d = DIEM, n = NGAY, lan = LAN;
+		return { diem: d, ngay: n, con: function () { return lan === LAN && !!LOP; },
+			goi: function (m, b) { return goi(m, Object.assign({ diem: d, ngay: n }, b || {})); } };
 	}
 	function loi(e) {
 		var x = String((e && e.message) || "").replace(/<[^>]*>/g, "");
@@ -2238,15 +2245,12 @@ window.DEM_BANH = (function () {
 			gui.push({ ma: x.ma, so: so || null }); giu[x.ma] = JSON.stringify(GO[x.ma] || {}); DANG[x.ma] = 1; delete CHO[x.ma];
 		});
 		if (!gui.length) return Promise.resolve();
-		var phien = DIEM + "|" + NGAY;
+		var pv = phamVi();
 		capNhat();
 		/* Lưu lần lượt: câu trả lời của lần trước không đè lên số của lần sau. */
 		HANG = HANG.then(function () {
-			return fetch("/api/method/vagabond.kiem_cuoi_ngay.luu_dem", {
-				method: "POST", headers: dau(1), credentials: "same-origin",
-				body: JSON.stringify({ diem: phien.split("|")[0], ngay: phien.split("|")[1], dong: JSON.stringify(gui) })
-			}).then(doc).then(function (m) {
-				if (phien !== DIEM + "|" + NGAY || !DL) return;
+			return pv.goi("luu_dem", { dong: JSON.stringify(gui) }).then(function (m) {
+				if (!pv.con()) return;
 				gui.forEach(function (g) {
 					delete DANG[g.ma]; delete MAY[g.ma];
 					/* Người đếm gõ tiếp trong lúc đang lưu thì giữ số mới, lưu ở lần rời ô sau. */
@@ -2255,7 +2259,8 @@ window.DEM_BANH = (function () {
 				DL = m;
 				capNhat();
 			}).catch(function (e) {
-				if (phien !== DIEM + "|" + NGAY || !DL) return;
+				if (!pv.con()) return;
+				HONG = 1;
 				gui.forEach(function (g) { delete DANG[g.ma]; CHO[g.ma] = "Chưa lưu. " + loi(e) + " "; });
 				bao(loi(e), true); capNhat();
 			});
@@ -2275,7 +2280,7 @@ window.DEM_BANH = (function () {
 	function xemCho(n, x) {
 		var o = n.querySelector(".db-cho");
 		o.textContent = "Đang xem đơn, bill và sổ nhận...";
-		API("cho_lech", { ma_hang: x.ma }).then(function (m) {
+		phamVi().goi("cho_lech", { ma_hang: x.ma }).then(function (m) {
 			o.innerHTML = (m.ds || []).length ? "<ul>" + m.ds.map(function (y) {
 				return "<li>" + h(y.chu) + (y.don || []).map(function (d) {
 					return ' <a href="/quan-ly-don-hang-dat-truoc?mo=' + encodeURIComponent(d.ma) + "&ngay=" + encodeURIComponent(d.ngay) + '">' + h(d.ma) + "</a>";
@@ -2319,16 +2324,15 @@ window.DEM_BANH = (function () {
 		});
 	}
 	function chup(tep) {
-		var nut = el("db-chup"), phien = DIEM + "|" + NGAY;
+		var nut = el("db-chup"), pv = phamVi();
 		nut.disabled = true; bao("Máy đang đọc phiếu, chờ khoảng nửa phút...");
 		return nenAnh(tep).then(function (b) {
 			var f = new FormData();
-			f.append("file", b, "PHIEU-DEM-" + DL.diem + "-" + NGAY + ".jpg"); f.append("is_private", "1");
+			f.append("file", b, "PHIEU-DEM-" + pv.diem + "-" + pv.ngay + ".jpg"); f.append("is_private", "1");
 			return fetch("/api/method/upload_file", { method: "POST", headers: dau(), credentials: "same-origin", body: f }).then(doc);
-		}).then(function (f) { return API("doc_phieu", { anh: f && f.file_url }); }).then(function (m) {
-			if (phien !== DIEM + "|" + NGAY || !DL) return;
-			nhanAnh(m);
-		}).catch(function (e) { bao(loi(e), true); }).then(function () { nut.disabled = false; });
+		}).then(function (f) { return pv.goi("doc_phieu", { anh: f && f.file_url }); }).then(function (m) {
+			if (pv.con()) nhanAnh(m);
+		}).catch(function (e) { if (pv.con()) bao(loi(e), true); }).then(function () { nut.disabled = false; });
 	}
 	/* Máy chỉ điền sẵn: món đã đếm hay đang gõ thì giữ nguyên, người đếm xem rồi mới bấm lưu. */
 	function nhanAnh(m) {
@@ -2348,16 +2352,35 @@ window.DEM_BANH = (function () {
 	}
 
 	/* ------------------------------------------------ mở, đóng */
+	/* Mọi món có số đang gõ khác số đã lưu, kể cả mới gõ một trong nhiều ngày làm hay đang gửi đi. */
+	function conSua() {
+		return !DL ? [] : DL.dong.filter(function (x) {
+			var go = GO[x.ma];
+			return go && x.lo.some(function (l) { return go[l.o] !== undefined && go[l.o] !== (l.so == null ? "" : String(l.so)); });
+		});
+	}
+	function dangLuu() { return LY > 0 || Object.keys(DANG).length > 0; }
 	function dong() {
 		if (!LOP) return;
-		var con = choLuu().length;
-		if (con && !window.confirm("Còn " + con + " món chưa lưu. Đóng thì mất số vừa điền.")) return;
+		if (dangLuu() && !DOI) {
+			/* Chờ lưu xong rồi mới đóng. Lưu hỏng thì tấm ở lại, số và câu báo lỗi còn nguyên. */
+			var pv = phamVi();
+			DOI = 1; HONG = 0; bao("Đang lưu số đếm, lưu xong sẽ tự đóng...");
+			HANG.then(function () { if (!pv.con()) return; DOI = 0; if (!HONG) { bao(""); dong(); } });
+			return;
+		}
+		var con = conSua().length;
+		if (dangLuu() ? !window.confirm("Số đếm đang gửi đi, chưa biết đã lưu được chưa. Đóng luôn?")
+			: con && !window.confirm("Còn " + con + " món chưa lưu. Đóng thì mất số vừa điền.")) return;
 		document.removeEventListener("keydown", phim);
-		LOP.remove(); LOP = null; DL = null; document.body.style.overflow = "";
+		window.removeEventListener("beforeunload", roiTrang);
+		LAN++; LOP.remove(); LOP = null; DL = null; document.body.style.overflow = "";
 		var x = XONG; XONG = null;
 		HANG.then(function () { if (x) x(); });
 	}
 	function phim(e) { if (e.key === "Escape") dong(); }
+	/* Bấm sang đơn ở phần Xem chỗ lệch, tải lại hay lùi trang: trình duyệt hỏi khi còn số chưa lưu. */
+	function roiTrang(e) { if (LOP && (conSua().length || dangLuu())) { e.preventDefault(); e.returnValue = ""; } }
 	function gan() {
 		LOP.addEventListener("input", function (e) {
 			var i = e.target;
@@ -2397,15 +2420,18 @@ window.DEM_BANH = (function () {
 			if (!x || !x.ket) return;
 			if (n.hasAttribute("data-cho")) return xemCho(m, x);
 			if (n.hasAttribute("data-lydo")) {
-				var k = n.getAttribute("data-lydo"), ma = x.ma;
-				HANG = HANG.then(function () { return API("luu_ly_do", { ma_hang: ma, ly_do: x.ket.ly_do === k ? "" : k }); })
-					.then(function (kq) { if (DL) { DL = kq; capNhat(); } }).catch(function (e2) { bao(loi(e2), true); });
+				var k = n.getAttribute("data-lydo"), gui = { ma_hang: x.ma, ly_do: x.ket.ly_do === k ? "" : k }, pv = phamVi();
+				LY++;
+				HANG = HANG.then(function () { return pv.goi("luu_ly_do", gui); })
+					.then(function (kq) { if (pv.con()) { LY--; DL = kq; capNhat(); } })
+					.catch(function (e2) { if (pv.con()) { LY--; HONG = 1; bao(loi(e2), true); } });
 			}
 		});
 	}
 	function mo(diem, ngay, ma, xong) {
 		if (LOP) return Promise.resolve();
 		DIEM = diem || "SALES"; NGAY = ngay; DL = null; GO = {}; MAY = {}; DANG = {}; CHO = {}; LOC = ""; TIM = ""; XONG = xong || null;
+		LAN++; LY = 0; HONG = 0; DOI = 0;
 		LOP = document.createElement("div");
 		LOP.id = "db-lop";
 		LOP.innerHTML = '<div class="db-tam" role="dialog" aria-modal="true" aria-label="Đếm bánh"><div class="db-dau"><div class="db-tieu"><h3 id="db-tieu">Đếm bánh</h3><button type="button" class="db-dong" data-dong>Đóng</button></div>'
@@ -2415,9 +2441,11 @@ window.DEM_BANH = (function () {
 			+ '<div id="db-ds"><div class="db-rong">Đang tải danh sách món...</div></div><div id="db-day" style="display:none"></div></div>';
 		document.body.appendChild(LOP); document.body.style.overflow = "hidden";
 		document.addEventListener("keydown", phim);
+		window.addEventListener("beforeunload", roiTrang);
 		gan();
-		return API("phieu_dem").then(function (m) {
-			if (!LOP) return;
+		var pv = phamVi();
+		return pv.goi("phieu_dem").then(function (m) {
+			if (!pv.con()) return;
 			DL = m; NGAY = m.ngay;
 			el("db-tieu").textContent = "Đếm bánh " + m.ten + " " + ngayVN(NGAY).slice(0, 5);
 			el("db-chup").style.display = m.sua ? "" : "none";
@@ -2429,10 +2457,10 @@ window.DEM_BANH = (function () {
 			var d = n.closest("details"); if (d) d.open = true;
 			if (n.scrollIntoView) n.scrollIntoView({ block: "center" });
 			var i = n.querySelector("input"); if (i && !i.disabled) i.focus();
-		}).catch(function (e) { if (LOP) el("db-ds").innerHTML = '<div class="db-rong">' + h(loi(e)) + "</div>"; });
+		}).catch(function (e) { if (pv.con()) el("db-ds").innerHTML = '<div class="db-rong">' + h(loi(e)) + "</div>"; });
 	}
 	function traLoi(diem, ngay, ma, dot, o) {
-		return API("tra_loi_chuyen", { diem: diem, ngay: ngay, ma_hang: ma, dot: dot, o: o });
+		return goi("tra_loi_chuyen", { diem: diem, ngay: ngay, ma_hang: ma, dot: dot, o: o });
 	}
 	return { mo: mo, traLoi: traLoi, dangMo: function () { return !!LOP; } };
 })();

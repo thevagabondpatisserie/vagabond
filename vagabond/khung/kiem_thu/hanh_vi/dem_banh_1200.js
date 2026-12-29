@@ -34,6 +34,7 @@ function nap() {
       if (/upload_file$/.test(u)) { a.tep = o.body.ds; return tra(200, { file_url: '/private/files/x.jpg' }); }
       var ten = u.split('.').pop(), b = JSON.parse(o.body);
       a.goi.push([ten, b]);
+      if (a.treo && ten === 'luu_dem') return new Promise(function (ok) { a.tha = function (loi) { a.treo = 0; ok(loi ? { ok: false, status: 417, json: function () { return Promise.resolve({ _server_messages: JSON.stringify([JSON.stringify({ message: loi })]) }); } } : { ok: true, status: 200, json: function () { return Promise.resolve({ message: JSON.parse(JSON.stringify(a.db)) }); } }); }; });
       if (a.hong && ten === 'luu_dem') return tra(417, a.hong);
       if (ten === 'luu_dem') JSON.parse(b.dong).forEach(function (x) {
         var d = a.db.dong.filter(function (y) { return y.ma === x.ma; })[0], t = 0;
@@ -51,6 +52,7 @@ function nap() {
   g.FormData = function () { this.ds = []; }; g.FormData.prototype.append = function (k, v, t) { this.ds.push(t || [k, v]); };
   var taoCu = tl.createElement.bind(tl);
   tl.createElement = function (t) { var e = taoCu(t); if (t === 'canvas') { e.getContext = function () { return { drawImage: function () {} }; }; e.toBlob = function (f) { a.canh = [e.width, e.height]; f({}); }; } return e; };
+  g.addEventListener = function (t, f) { a.nghe = f; }; g.removeEventListener = function () { a.nghe = null; };
   g.window = g; vm.createContext(g); vm.runInContext(src, g);
   a.g = g; a.tl = tl;
   a.lop = function () { return tl.body.querySelector('#db-lop'); };
@@ -125,8 +127,34 @@ function nap() {
   i = a.go('BA3', 'dem_sx', '9'); a.dongY = false; await a.bam(a.lop().querySelector('[data-dong]'));
   la('đóng khi còn số chưa lưu thì hỏi', [a.hoi.length, !!a.lop()], [1, true]);
   var xong = 0;
-  await a.roi(i); await a.bam(a.lop().querySelector('[data-dong]'));
+  await a.roi(i); i = a.go('BA2', 'dem_sx', '4'); await a.roi(i); await a.bam(a.lop().querySelector('[data-dong]'));
   la('đã lưu rồi thì đóng ngay', !!a.lop(), false);
+
+  /* Đóng sớm: mới gõ một ngày làm, đang gửi, mạng lỗi. */
+  a = nap(); await a.g.DEM_BANH.mo('SALES', '2026-12-29'); await nghi();
+  var dongNut = function () { return a.lop().querySelector('[data-dong]'); }, chan = function () { var e = { preventDefault: function () { this.co = 1; } }; if (a.nghe) a.nghe(e); return !!e.co; };
+  la('chưa gõ gì thì rời trang không bị hỏi', chan(), false);
+  i = a.go('BA2', 'dem_d1', '3'); await a.roi(i); a.dongY = false; await a.bam(dongNut());
+  la('mới gõ một trong hai ngày làm: đóng thì hỏi, rời trang cũng hỏi', [a.hoi.length, !!a.lop(), chan()], [1, true, true]);
+  i = a.go('BA2', 'dem_sx', '4'); a.treo = 1; a.hoi = []; await a.roi(i); await a.bam(dongNut());
+  la('đang gửi thì tấm ở lại chờ, không hỏi', [a.hoi.length, !!a.lop(), /Đang lưu/.test(a.lop().querySelector('#db-bao').textContent)], [0, true, true]);
+  a.tha('Mất mạng giả'); await nghi();
+  la('gửi hỏng: tấm còn mở, số còn nguyên, có câu báo', [!!a.lop(), i.value, /Chưa lưu\. Mất mạng giả/.test(a.kq('BA2'))], [true, '4', true]);
+  a.treo = 1; a.bam(a.lop().querySelector('[data-luuhet]')); await nghi(); await a.bam(dongNut()); a.tha(''); await nghi();
+  la('gửi được thì tự đóng', !!a.lop(), false);
+
+  /* Lý do lệch bấm lúc số còn đang gửi, rồi đóng hẳn và mở điểm khác. */
+  a = nap(); a.db.dong[0].lo[0].so = 4; a.db.dong[0].ket = { dem: 4, may: 5, lech: -1, sau: 0, ly_do: '', luc: '20:00', boi: '' };
+  await a.g.DEM_BANH.mo('SALES', '2026-12-29'); await nghi();
+  a.treo = 1; i = a.go('BA1', 'dem_sx', '3'); await a.roi(i); a.goi = [];
+  await a.bam(a.mon('BA1').querySelector('[data-lydo="hong"]')); await a.bam(dongNut()); await a.bam(dongNut());
+  la('bấm Đóng lần hai trong lúc gửi thì hỏi rồi đóng', [a.hoi.length, !!a.lop()], [1, false]);
+  a.db.diem = 'D1'; a.db.ten = 'District 1';
+  await a.g.DEM_BANH.mo('D1', '2026-12-28'); await nghi();
+  var truoc = a.lop().querySelector('#db-tieu').textContent; a.db.ten = 'Câu trả lời cũ'; a.db.dong[0].ket.ly_do = ''; a.tha(''); await nghi();
+  var ly = a.goi.filter(function (x) { return x[0] === 'luu_ly_do'; }).map(function (x) { return [x[1].diem, x[1].ngay, x[1].ly_do]; });
+  la('lý do vẫn ghi đúng điểm, đúng ngày lúc bấm', ly, [['SALES', '2026-12-29', 'hong']]);
+  la('câu trả lời của tấm cũ không thay tấm mới', [a.lop().querySelector('#db-tieu').textContent, a.mon('BA1').querySelector('[data-lydo="hong"]').getAttribute('aria-pressed')], [truoc, 'false']);
 
   la('không có lời hứa nào hỏng âm thầm', no, []);
   console.log('\nTong: ' + (dat + hong) + ' ca, dat ' + dat + ', hong ' + hong);

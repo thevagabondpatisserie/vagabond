@@ -199,3 +199,31 @@ def _truong():
 		la(dt, [t for t in ten if not (co.get(t) or {}).get("read_only")], [])
 		la(dt + " field_order", [t for t in ten if t not in (j.get("field_order") or ten)], [])
 		dung(dt + " modified", j["modified"] >= "2026-12-29")
+
+
+@ca("v1200 tủ Sales: không có quyền thì mọi cửa dừng TRƯỚC khi đọc bảng hay gọi máy đọc ảnh")
+def _quyen():
+	from unittest.mock import patch
+
+	import frappe
+	from vagabond import kiem_cuoi_ngay as K
+
+	hoi, cham = [], []
+
+	def khong(dt, ptype="read", *a, **k):
+		hoi.append((dt, ptype))
+		return False
+
+	with patch.object(frappe, "has_permission", khong, create=True), patch.object(K, "_mo", lambda *a, **k: cham.append("bang") or {}), \
+			patch.object(K, "_luot", lambda: cham.append("luot")), patch.object(K, "getdate", lambda *a: "2026-12-29"), \
+			patch.object(frappe, "PermissionError", PermissionError, create=True):
+		for ten, them in (("doc_phieu", {"anh": "/private/files/x.jpg"}), ("luu_dem", {"dong": '[{"ma":"BA1","so":null}]'}), ("luu_ly_do", {"ma_hang": "BA1"}),
+				("phieu_dem", {}), ("cho_lech", {"ma_hang": "BA1"})):
+			try:
+				getattr(K, ten)("SALES", "2026-12-29", **them)
+				loi = ""
+			except Exception as e:
+				loi = str(e)
+			dung(ten + ": " + loi, "chưa có quyền" in loi)
+	la("không đọc bảng, không tốn lượt", cham, [])
+	la("cửa ghi hỏi quyền ghi", [x[1] for x in hoi], ["write"] * 3 + ["read"] * 2)

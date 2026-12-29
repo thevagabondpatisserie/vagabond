@@ -129,6 +129,13 @@ def _sales():
 		try:
 			frappe.set_user(la_ai)
 			dung("người không có vai không ghi được", _chan(K.luu_dem, "SALES", ngay, json.dumps([{"ma": ma, "so": None}])))
+			luot = K._luot
+			K._luot = lambda: dung("người không có vai không được tốn lượt đọc ảnh", False)
+			try:
+				for ham, them in ((K.doc_phieu, ("/private/files/x.jpg",)), (K.phieu_dem, ()), (K.cho_lech, (ma,)), (K.luu_ly_do, (ma, "hong"))):
+					dung("người không có vai bị chặn vì quyền: " + ham.__name__, "chưa có quyền" in _chan(ham, "SALES", ngay, *them))
+			finally:
+				K._luot = luot
 		finally:
 			frappe.set_user(truoc)
 		la("số đếm còn nguyên", cint(frappe.db.get_value("Kiem Banh Dong", d.name, "dem_sx")), 5)

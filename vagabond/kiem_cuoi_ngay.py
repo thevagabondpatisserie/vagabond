@@ -62,6 +62,9 @@ def _chan_ghi(diem, ngay):
 	if ngay > getdate():
 		frappe.throw("Ngày này chưa tới, chưa có tủ để đếm.")
 	if _la_sales(diem):
+		# Hỏi quyền TRƯỚC khi đọc bảng, giữ khoá hay gọi máy đọc ảnh, không đợi tới lúc lưu.
+		if not frappe.has_permission("Kiem Banh Ngay", "write"):
+			frappe.throw("Tài khoản này chưa có quyền ghi số đếm bánh.", frappe.PermissionError)
 		kiem_banh.chan_ngay_da_qua(ngay)
 	else:
 		kiem_kho._chan_neu_khong_duoc_sua()
@@ -505,6 +508,8 @@ def doc_phieu(diem=None, ngay=None, anh=None):
 	ngay = getdate(ngay)
 	_chan_ghi(diem, ngay)
 	b = _bang(diem, _mo(diem, ngay))
+	if not b["sua"]:
+		frappe.throw("Ngày này đã chốt sổ, không ghi số đếm nữa.")
 	o_dem, chu = [], []
 	for x in b["dong"]:
 		for lo in x["lo"]:
