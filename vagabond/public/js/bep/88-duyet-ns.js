@@ -109,7 +109,7 @@ async function dyBam(e) {
     return;
   }
   if (e.target.closest('[data-dybo]')) { dyS = { tt: 'cho', nhom: '', khoang: '' }; dyVe(); return; }
-  if (await dyXemAnh(e, 'xem_anh_nsdy')) return;
+  if (await dyXemAnh(e, function (d) { return api('vagabond.cham_cong.xem_anh_nsdy', d); })) return;
   if (await dyXuLy(e)) { dyMo = ''; go(scrNsDuyet, true); }
 }
 
@@ -135,11 +135,11 @@ async function dyXuLy(e) {
 }
 
 /* Màn Duyệt đọc ảnh qua cửa của ô NSDY; hộp nhắc là việc bắt buộc của người duyệt nên giữ cửa cũ. */
-async function dyXemAnh(e, cua) {
+async function dyXemAnh(e, doc) {
   var t = e.target.closest('[data-dyanh]');
   if (!t) return 0;
   try {
-    var a = await api('vagabond.cham_cong.' + (cua || 'xem_anh'), { luot: t.getAttribute('data-dyanh') });
+    var a = await doc({ luot: t.getAttribute('data-dyanh') });
     var hk = hopKhung('Ảnh lượt chấm', '<img src="' + a.anh + '" alt="Ảnh lượt chấm" style="width:100%;border-radius:12px">',
       '<button class="btn gh" data-hcx style="flex:1;margin:0;min-height:48px">Đóng</button>');
     hk.box.onclick = function (ev) { if (ev.target.closest('[data-hcx]') || ev.target.closest('.x')) hk.dong(); };
@@ -174,7 +174,7 @@ function dyHop(dong) {
   k.box.onclick = async function (e) {
     if (e.target.closest('.x') || e.target.closest('[data-dysau]')) { k.dong(); return; }
     if (e.target.closest('[data-dyca]')) { k.dong(); dyS = { tt: 'cho', nhom: '', khoang: '' }; dyMo = ''; go(scrNsDuyet); return; }
-    if (await dyXemAnh(e)) return;
+    if (await dyXemAnh(e, function (d) { return api('vagabond.cham_cong.xem_anh', d); })) return;
     if (!(await dyXuLy(e))) return;
     k.dong();
     if (dong.length > 1) dyHop(dong.slice(1));
