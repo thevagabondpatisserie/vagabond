@@ -90,7 +90,8 @@ def _chan(x, ten):
 
 
 def _diem(x):
-	return [(n["so"], n["tb"]) for n in cv.lam_diem_thang(x.nay[:7], chi_lich=[x.lich], bay_gio="%s 23:00:00" % x.nay)["nguoi"]]
+	"""Chấm lúc trưa hôm sau: dòng ghi lúc Ra ca mang giờ thật, chấm ở 23:00 cùng ngày thì ca chạy sau 23:00 sẽ thấy việc chưa tới hạn."""
+	return [(n["so"], n["tb"]) for n in cv.lam_diem_thang(x.nay[:7], chi_lich=[x.lich], bay_gio="%s 12:00:00" % add_days(x.nay, 1))["nguoi"]]
 
 
 @ca("v1163 thật: còn phiếu chuyển chưa bấm nhận thì không Ra ca dù công tắc chung tắt; bấm nhận xong Ra ca được, 10 điểm")
