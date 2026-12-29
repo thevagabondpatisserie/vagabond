@@ -19,6 +19,13 @@ Mới: Phiếu trả trước chọn được tài khoản chi, tài khoản nh�
 Sửa: Phiếu trả trước và hồ sơ thanh toán dùng chung một màn, cùng thứ tự khối và nút. | Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
 Việc Kế toán / Thu mua: Chuyển khoản trả trước xong thì mở phiếu, bấm Đính kèm uỷ nhiệm chi ngay, không chờ giám đốc duyệt. | Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
 
+## v1183
+- Nhãn hiệu, xuất xứ, quy cách trên đơn mua
+Mới: Đơn mua ghi riêng từng dòng Nhãn hiệu, Xuất xứ, Quy cách dưới tên món, thay tên dài trên hoá đơn nhà cung cấp. Bao bì ghi Quy cách, Chất liệu, In ấn. | Nhãn hiệu, xuất xứ, quy cách trên đơn mua
+Mới: Số trên bản in đơn mua có dấu chấm hàng nghìn, cột SL in đúng số lẻ như 2,5 Kg. | Nhãn hiệu, xuất xứ, quy cách trên đơn mua
+Việc Thu mua: Xuất xứ hệ thống không đoán. Bấm Sửa giá, nhãn hiệu ở Gom yêu cầu mua, ghi xuất xứ theo vỏ hộp một lần cho mỗi hàng. | Nhãn hiệu, xuất xứ, quy cách trên đơn mua
+Việc Kho: Lúc nhận hàng so nhãn hiệu, quy cách dưới tên món với nhãn trên thùng. | Nhãn hiệu, xuất xứ, quy cách trên đơn mua
+
 ## v1181
 - Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
 - Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô

@@ -17,7 +17,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), assert = r
 const dom = require('./dom_gia.js');
 const BEP = path.resolve(__dirname, '../../../public/js/bep');
 const doc = n => fs.readFileSync(path.join(BEP, n), 'utf8');
-const KHUNG = doc('01-khung-app.js'), GOM = doc('70-gom-mua.js'), SOAN_DO = doc('48-ban-soan-do.js');
+const KHUNG = doc('01-khung-app.js'), GOM = doc('70-gom-mua.js'), NHAP_KHO = doc('06-nhap-kho-kiem-ke.js'), SOAN_DO = doc('48-ban-soan-do.js');
 /* Ô tìm nhanh dùng chung của app: lấy nguyên hàm thật từ 00-nen và 07-hop-thoai. */
 function layHam(src, ten) {
   const dau = src.indexOf('function ' + ten + '(');
@@ -34,7 +34,7 @@ const TIM = [layHam(NEN, 'slDoc'), layHam(NEN, 'slCham'), layHam(NEN, 'slChuoi')
   layHam(doc('06-nhap-kho-kiem-ke.js'), 'hdmDong'), layHam(HOP, 'vgbCanOTim'), layHam(HOP, 'vgbOTim'), layHam(doc('04-tao-phieu.js'), 'pvRutGon'), layHam(doc('16-mua-hang.js'), 'sgLuaChon')].join('\n');
 /* v930: thẻ món Gom mua dùng khối đơn cũ quá hẹn của màn Đơn mua hàng (16-mua-hang.js). */
 const MUA = doc('16-mua-hang.js');
-const DON_CU = MUA.match(/^var DC_HIEN = \d+;$/m)[0] + '\n' + ['dcCau', 'dcKhoi', 'dcHuy', 'dcHen', 'dcBam'].map(t => (/^dc(Huy|Hen|Bam)$/.test(t) ? 'async ' : '') + layHam(MUA, t)).join('\n');
+const DON_CU = layHam(NHAP_KHO, 'ddhDoc') + '\n' + MUA.match(/^var DC_HIEN = \d+;$/m)[0] + '\n' + ['dcCau', 'dcKhoi', 'dcHuy', 'dcHen', 'dcBam'].map(t => (/^dc(Huy|Hen|Bam)$/.test(t) ? 'async ' : '') + layHam(MUA, t)).join('\n');
 
 function khoMay() {
   const m = new Map();

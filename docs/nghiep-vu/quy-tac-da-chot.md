@@ -167,6 +167,12 @@
   - Hãng được mua ở ô Thương hiệu, tiêu chuẩn ở ô Quy cách, hiện cho Thu mua và Kho. Mua hãng
     ngoài danh sách thì CHỈ NHẮC, vẫn cho đặt (anh Việt 24/12/2026). Nguồn: `hang_duoc_mua.py`,
     ca chốt `thu_hang_duoc_mua_1017` (khung và bench).
+  - Hàng thông dụng thì không gắn hãng (anh Việt 28/12/2026): đường, gel rửa tay và các
+    món tương tự mua hiệu nào cũng được, ô Thương hiệu để trống, máy không nhắc hãng.
+  - Dưới tên món trên đơn mua ghi riêng từng dòng Nhãn hiệu, Xuất xứ, Quy cách; bao bì ghi Quy cách,
+    Chất liệu, In ấn (anh Việt duyệt ảnh 29/12/2026). Tên trên hoá đơn chỉ giữ để khớp hoá đơn, in ra khi
+    chưa rõ nhãn hiệu hoặc còn thiếu hạng, phần trăm. Xuất xứ không đoán. Nguồn: `dac_diem_hang.py`,
+    ca chốt `thu_dac_diem_hang_1183` (khung và bench).
 
 - **QT-37. Mỗi loại mã một quy tắc, máy cấp số.** Anh Việt chốt 23/12/2026, duyệt bảy
   loại ngày 24/12/2026.
