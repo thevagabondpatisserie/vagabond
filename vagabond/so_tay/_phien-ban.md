@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1185
+- Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+Sửa: Đang đếm phiếu Đếm hôm nay thì ai cũng không thấy số tồn trên máy, kể cả người có quyền quản lý kho. Chốt xong mới thấy. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+Mới: Phiếu Đếm hôm nay lệch so với máy thì điện thoại giám đốc báo món nào lệch bao nhiêu. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+
 ## v1183
 - Giám đốc duyệt đơn hàng tặng
 - Bán hàng tặng: lập đơn và chọn lý do tặng

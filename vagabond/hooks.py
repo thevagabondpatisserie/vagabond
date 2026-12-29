@@ -587,7 +587,8 @@ doc_events = {
 		# Chot phieu thi moi dong lech phai co ly do chuan. Dat o validate chu
 		# khong o luc dem: dang dem ma bat khai la vuong tay nguoi dem.
 		"validate": "vagabond.kiem_ke.soat_truoc_khi_chot",
-		"on_update": "vagabond.giao_viec.khi_sinh_phieu",
+		# v1185: phieu Dem hom nay chot ma lech thi bao giam doc.
+		"on_update": ["vagabond.giao_viec.khi_sinh_phieu", "vagabond.kiem_ke.bao_lech_khi_chot"],
 	},
 	# Tang qua khach VIP: KHONG CON HOOK GIAO VIEC TU DONG.
 	#

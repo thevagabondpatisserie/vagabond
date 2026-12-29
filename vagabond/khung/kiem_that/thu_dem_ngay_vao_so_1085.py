@@ -261,3 +261,45 @@ def _khong_ghi_duoc():
 		except frappe.ValidationError:
 			chan = True
 		la("phiếu lập tay bị từ chối, tồn giữ nguyên", (chan, _ton(co, kho)), (True, 100))
+
+
+@ca("v1185 thật: thủ kho có vai quản lý mở phiếu đang đếm không thấy tồn; chốt thiếu 30 thì vào sổ 120, chuông giám đốc nêu đúng món; quản lý thấy lại hai cột")
+def _thu_kho_dem_mu():
+	from vagabond import bao_cham_cong, thong_bao
+
+	cty = cong_ty()
+	kho = _kho_rieng(cty, "1185T")[0]
+	m = _mon("NVLT-KT1185K")
+	if not khong_nem("nhập", lambda: _phieu(cty, kho, m, 150, "Material Receipt", 300)):
+		return
+	time.sleep(1.2)
+	p, truoc, gui = _phieu_dem(kho, [(m, 0, 0)]), frappe.session.user, []
+
+	def mo():
+		with patch.object(kiem_ke, "la_kho_bep_dem", lambda t: True), patch.object(kiem_ke, "_la_quan_ly", lambda: True):
+			r = kiem_ke.mo_phieu(p.name)
+		return r["dem_mu"], r["items"][0]["ton_he_thong"]
+	la("đang đếm thì che", mo(), (1, None))
+	p.reload()
+	p.items[0].so_luong, p.items[0].da_dem = 120, 1
+	with patch.object(kiem_ke, "la_kho_bep_dem", lambda t: True):
+		p.save(ignore_permissions=True)
+	la("đã nhập số vẫn che", mo(), (1, None))
+	# Lưu thẳng trạng thái Đã ghi sổ: chặn ở máy chủ, tồn và phiếu giữ nguyên.
+	p.reload()
+	p.trang_thai = "Đã ghi sổ"
+	try:
+		with patch.object(kiem_ke, "la_kho_bep_dem", lambda t: True):
+			p.save(ignore_permissions=True)
+		dung("lưu thẳng Đã ghi sổ phải bị chặn", False)
+	except frappe.ValidationError:
+		frappe.clear_messages()
+	la("chưa đổi gì", (frappe.db.get_value("Phieu Kiem Ke", p.name, "trang_thai"), _ton(m, kho)), ("Đang kiểm", 150))
+	# Bench không commit thật, nên chạy việc sau commit ngay lúc hook xếp.
+	with patch.object(bao_cham_cong, "_giam_doc", lambda: {"gd-1185@vi-du.vn"}), patch.object(thong_bao, "gui", lambda *a, **k: gui.append(a)), \
+			patch.object(frappe.db.after_commit, "add", lambda f: f()):
+		kq = khong_nem("chốt", lambda: _chot(p.name))
+	la("vào sổ theo số đếm", ((kq or {}).get("da_ghi"), _ton(m, kho), frappe.session.user), (1, 120, truoc))
+	la("một chuông", [x[:2] for x in gui], [("gd-1185@vi-du.vn", "Đếm lệch 1 món")])
+	dung("nêu số lệch: %s" % gui, bool(gui) and "máy 150, đếm 120, lệch -30" in gui[0][2])
+	la("chốt xong thấy hai cột", mo(), (0, 150))
