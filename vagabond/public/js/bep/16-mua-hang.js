@@ -274,7 +274,7 @@ async function scrDonMua() {
     '<div style="font-size:12.5px;color:#6b7280">' + money(kq.tong_dong) + ' đơn · đang xem ' + money(ds.length) + '</div>' +
     mkNhacCat(kq.bi_cat, 'đơn') + '</div>';
 
-  html += locGonThe([{ ten: 'Trạng thái', html: mkChipNhom(kq.nhom, kq.dem, poNhom, 'data-ponhom') },
+  html += locGonThe([{ ten: 'Trạng thái', tap: poNhom, html: mkChipNhom(kq.nhom, kq.dem, poNhom, 'data-ponhom') },
     { ten: 'Mọi ngày', ngay: 1, html: mkChipNgay([[30, '30 ngày'], [60, '60 ngày'], [180, '6 tháng'], [0, 'Tất cả']], poNgay, 'data-pongay') }]);
   html += mkOTim('poTim', poTim, 'Tìm theo mã đơn hoặc tên nhà cung cấp...');
 
@@ -1130,13 +1130,13 @@ async function scrDoiChieuNcc() {
   if (!con()) return;
   dcLoc.cong_ty = kq.cong_ty; dcLoc.ky = kq.ky;
   var cc = { ma: 'dc', tim: { gt: dcLoc.tu_khoa, goiY: 'Tìm nhà cung cấp, mã số thuế...' },
-    chang: { ds: ['lech', 'doi', 'chua_gui', 'cho', 'xong'].map(function (k) { return { k: k, ten: DC_CHIP[k][0] }; }), dem: kq.dem, chon: dcLoc.trang_thai, tatCa: 'Tất cả' },
+    chang: { nhieu: 1, ds: ['lech', 'doi', 'chua_gui', 'cho', 'xong'].map(function (k) { return { k: k, ten: DC_CHIP[k][0] }; }), dem: kq.dem, chon: dcLoc.trang_thai, tatCa: 'Tất cả' },
     ho: [{ k: 'ky', chon: kq.ky, ds: kq.cac_ky }] };
   var html = dauTrang + '<div class="card" style="padding:14px"><div>Còn phải trả đến ' + ngayNgan(kq.den) + '</div><div style="font-size:23px;font-weight:700">' + h(dcTong(kq.tong)) + '</div>' +
     '<div style="font-size:13px">' + kq.so + ' nhà cung cấp. ' + (kq.het_ky ? 'Số đọc thẳng từ sổ cái.' : 'Số tạm tính, kỳ chưa kết thúc. Nhà cung cấp xem và báo lệch được, xác nhận sau ngày cuối kỳ.') + '</div></div>';
   html += dsCongCu(cc);
   html += '<div style="display:flex;gap:8px"><button class="btn gh" id="dcCongTy" style="flex:1;min-width:0">' + h(kq.cong_ty || 'Chọn công ty') + '</button><button class="btn gh" id="dcNhom" style="flex:1;min-width:0">Nhóm: ' + h(dcLoc.nhom || 'Tất cả') + '</button></div>';
-  if (suaCnpt && kq.dem.chua_gui && (!dcLoc.trang_thai || dcLoc.trang_thai === 'chua_gui')) html += '<button class="btn" id="dcLoat" style="margin-top:10px">Gửi ' + kq.dem.chua_gui + ' nhà cung cấp chưa gửi</button>';
+  if (suaCnpt && kq.dem.chua_gui && locKhop(dcLoc.trang_thai, 'chua_gui')) html += '<button class="btn" id="dcLoat" style="margin-top:10px">Gửi ' + kq.dem.chua_gui + ' nhà cung cấp chưa gửi</button>';
   if (suaCnpt && kq.cho_duyet) html += '<button class="btn gh" id="dcDuyet" style="margin-top:10px">Duyệt ' + kq.cho_duyet + ' người nhận mã</button>';
   html += '<div style="height:12px"></div>';
   if (!kq.dong.length) html += '<div class="emp">Không có nhà cung cấp nào theo bộ lọc. Bấm "Tất cả" hoặc chọn kỳ khác.</div>';
@@ -1392,7 +1392,7 @@ async function scrNoPhaiTra() {
   html += '<button class="btn gh" id="cntCongTy">' + h(kq.cong_ty || 'Chọn công ty') + '</button>';
   var cc = {ma:'cnt',tim:{gt:cntLoc.tu_khoa,goiY:'Tìm NCC, mã ERP, số hóa đơn...'},
     xuat:{man:'cong_no_ncc',loc:cntThamSo,so:kq.so_hd},
-    chang:{ds:[['con_no','Còn nợ'],['qua_han','Quá hạn'],['mot_phan','Giảm một phần'],['het_no','Hết dư nợ']].map(function(s){return {k:s[0],ten:s[1]};}),
+    chang:{nhieu:1,ds:[['con_no','Còn nợ'],['qua_han','Quá hạn'],['mot_phan','Giảm một phần'],['het_no','Hết dư nợ']].map(function(s){return {k:s[0],ten:s[1]};}),
       dem:Object.assign({'':kq.dem.tat_ca},kq.dem),chon:cntLoc.trang_thai==='tat_ca'?'':cntLoc.trang_thai,tatCa:'Tất cả'},
     ho:[{k:'ngay',chon:cntLoc.ky,tatCa:'Mọi ngày HĐ',ds:[{k:'thang_nay',ten:'Tháng này'},{k:'thang_truoc',ten:'Tháng trước'},{k:'7_ngay',ten:'7 ngày'}]}]};
   html += dsCongCu(cc);
@@ -1782,7 +1782,7 @@ async function scrHdBan() {
     /* v689: chip điểm bán lấy từ danh mục điểm bán trên máy chủ, thêm điểm là có chip. */
     [['', 'Mọi điểm bán']].concat((kq.diem_ds || []).map(function (d) { return [d.ma, d.ten]; }))
       .map(function (q) { return posChipNut('data-ktbquay="' + q[0] + '"', q[1], ktBanQuay === q[0]); }).join(''));
-  html += locGonThe([{ ten: 'Trạng thái', html: mkChipNhom(kq.nhom, kq.dem, ktBanNhom, 'data-ktbnhom') }, { ten: 'Điểm bán', html: hDiem },
+  html += locGonThe([{ ten: 'Trạng thái', tap: ktBanNhom, html: mkChipNhom(kq.nhom, kq.dem, ktBanNhom, 'data-ktbnhom') }, { ten: 'Điểm bán', tap: ktBanQuay, html: hDiem },
     { ten: 'Khoảng ngày', ngay: 1, html: mkChipNgay([[7, '7 ngày'], [30, '30 ngày'], [90, '3 tháng'], [365, '1 năm']], ktBanNgay, 'data-ktbngay') }]);
   html += mkOTim('ktBanTim', ktBanTim, 'Tìm theo mã phiếu, tên khách, số hoá đơn điện tử...');
 
@@ -1933,7 +1933,7 @@ async function scrHdMua() {
     (kq.con_no ? ' · còn nợ ' + money(kq.con_no) + ' đ' : '') + '</div>' +
     mkNhacCat(kq.bi_cat, 'hoá đơn') + '</div>';
 
-  html += locGonThe([{ ten: 'Trạng thái', html: mkChipNhom(kq.nhom, kq.dem, ktMuaNhom, 'data-ktmnhom') },
+  html += locGonThe([{ ten: 'Trạng thái', tap: ktMuaNhom, html: mkChipNhom(kq.nhom, kq.dem, ktMuaNhom, 'data-ktmnhom') },
     { ten: 'Khoảng ngày', ngay: 1, html: mkChipNgay([[30, '30 ngày'], [60, '60 ngày'], [180, '6 tháng'], [365, '1 năm']], ktMuaNgay, 'data-ktmngay') }]);
   html += mkOTim('ktMuaTim', ktMuaTim, 'Tìm theo mã phiếu, tên nhà cung cấp, số hoá đơn...');
   html += hdHopThu(kq.hop_thu);
@@ -2916,7 +2916,7 @@ function ttnbVe(kq) {
 
   /* Chip trạng thái. Con số là số THẬT của cả sổ trong khoảng thời gian
      đang chọn, không phải số dòng đang hiện. */
-  html += '<div style="padding:2px 0 10px">' + locGon([{ ten: 'Trạng thái', html: '<div style="display:flex;gap:7px">' +
+  html += '<div style="padding:2px 0 10px">' + locGon([{ ten: 'Trạng thái', tap: ttnbLoc.chip === 'tat_ca' ? '' : ttnbLoc.chip, html: '<div style="display:flex;gap:7px">' +
     (kq.chip_trang_thai || []).map(function (c) {
       var on = ttnbLoc.chip === c.k;
       return '<button class="posc ttnbC' + (on ? ' posc-on' : '') + '" data-c="' + h(c.k) + '" style="flex:none;border:1.5px solid ' +

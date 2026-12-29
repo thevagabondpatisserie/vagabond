@@ -2469,8 +2469,11 @@ def ds_tin(ma=None, trang_thai="", bat_dau=0, tim="", ky="", tu="", den=""):
 	kiem_doc_o("CRMZL", lambda: _quyen())
 	pham_vi = dk_loc_tin(ma, ky, tu, den, _bay_gio().date())
 	loc = list(pham_vi)
-	if trang_thai in TT_TIN:
-		loc.append(["trang_thai", "=", trang_thai])
+	from vagabond.bo_loc_luu import tri, tri_sach
+
+	tru, chon = tri(tri_sach(trang_thai, TT_TIN))
+	if chon:
+		loc.append(["trang_thai", "not in" if tru else "in", chon])
 	them = {}
 	dk = dk_tim_tin(tim, _khach_khop(tim))
 	if dk:

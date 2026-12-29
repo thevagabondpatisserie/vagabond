@@ -13,12 +13,8 @@ var DY_NHOM = [['', 'Tất cả'], ['nghi', 'Nghỉ'], ['muon_som', 'Đi muộn,
 function dyLoc(dong, s, homNay, bo) {
   var tuan = ccDauTuan(homNay);
   return (dong || []).filter(function (r) {
-    if (bo !== 'tt') {
-      if (s.tt === 'cho' && !/^Chờ/.test(r.tt)) return false;
-      if (s.tt === 'da_duyet' && r.tt !== 'Đã duyệt') return false;
-      if (s.tt === 'tu_choi' && r.tt !== 'Từ chối') return false;
-    }
-    if (bo !== 'nhom' && s.nhom && r.nhom !== s.nhom) return false;
+    if (bo !== 'tt' && !locQua(s.tt, function (k) { return k === 'cho' ? /^Chờ/.test(r.tt) : k === 'da_duyet' ? r.tt === 'Đã duyệt' : k !== 'tu_choi' || r.tt === 'Từ chối'; })) return false;
+    if (bo !== 'nhom' && !locKhop(s.nhom, r.nhom)) return false;
     if (bo !== 'khoang' && s.khoang) {
       if (s.khoang === 'hom_nay' && r.ngay !== homNay) return false;
       if (s.khoang === 'tuan' && (r.ngay < tuan || r.ngay > ccCong(tuan, 6))) return false;
@@ -55,8 +51,8 @@ function dyVe() {
     return ccNutChip('data-dykh="' + x[0] + '"', x[1], dyLoc(dK, { khoang: x[0] }, hn).length, s.khoang === x[0], '#075985');
   }).join('');
   var loc = '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' + locGon([
-      { ten: 'Trạng thái', html: ccHang(hT) },
-      { ten: 'Loại yêu cầu', html: ccHang(hN) },
+      { ten: 'Trạng thái', tap: s.tt, html: ccHang(hT) },
+      { ten: 'Loại yêu cầu', tap: s.nhom || '', html: ccHang(hN) },
       { ten: 'Khoảng ngày', ngay: 1, html: ccHang(hK) }]) + '</div>';
   var ds = dyLoc(dong, s, hn);
   var than = !dong.length ? '<div class="emp"><div class="e1">✅</div><div>Chưa có yêu cầu nào trong phạm vi bạn phụ trách.</div></div>' :

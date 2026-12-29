@@ -42,6 +42,8 @@ from vagabond import ten_ho_so as ths
 from vagabond import so_don_erp_thuan
 from vagabond.lib import cfg, sdt
 
+from vagabond.bo_loc_luu import dieu_kien
+
 DT = "Vagabond Hoan Tien"
 SI = "Sales Invoice"
 PE = "Payment Entry"
@@ -3259,7 +3261,7 @@ def _doc_ds(trang_thai="", so_dong=100, tim="", cong_ty=None, chi_doc=False):
 	loc = {"name": ["in", _ma_doc_cong_ty(cong_ty) or [""]]} if chi_doc else {}
 	tt = (trang_thai or "").strip()
 	if tt and tt != "tat_ca":
-		loc["trang_thai"] = tt
+		loc["trang_thai"] = dieu_kien(tt)
 	tim = (tim or "").strip()
 	hoac = None
 	if tim:

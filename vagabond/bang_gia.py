@@ -33,6 +33,8 @@ from vagabond.quyen_phan_he import QUYEN_THU_MUA
 
 from frappe.utils import cint, flt, nowdate
 
+from vagabond.bo_loc_luu import qua
+
 # XEM gia mua: Thu mua, ke toan, va THU KHO (thu kho phai doi chieu gia luc
 # nhan hang nen giu Stock Manager). Vai "Bo phan dat hang" go ra 18/08/2026:
 # lap yeu cau mua khong can biet gia, va vai do thi gan nhu ai cung co.
@@ -175,12 +177,7 @@ def danh_sach(tu_khoa="", chip=None, nhom=None, gioi_han=300):
 		rows.append(r)
 
 	tat_ca = len(rows)
-	if chip == "co_gia":
-		rows = [r for r in rows if r["gia_kho"]]
-	elif chip == "chua_gia":
-		rows = [r for r in rows if not r["gia_kho"]]
-	elif chip == "lech_dvt":
-		rows = [r for r in rows if r.get("canh_bao")]
+	rows = [r for r in rows if qua(chip, lambda k: r["gia_kho"] if k == "co_gia" else not r["gia_kho"] if k == "chua_gia" else r.get("canh_bao") if k == "lech_dvt" else True)]
 
 	return {
 		"rows": rows[: cint(gioi_han) or 300],

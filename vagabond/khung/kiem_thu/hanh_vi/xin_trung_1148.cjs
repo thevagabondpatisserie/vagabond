@@ -25,7 +25,7 @@ exports.main = async function () {
   const nghe = x => { x.g.confirmSheet = (t, m) => { hoi.push(m); return Promise.resolve(true); }; };
   await a.moMan();
   assert(/Món này được xin 2 lần về Kho D1/.test(chu(a)) && /Người Một, Bếp giả xin [^\n]{0,60}08:00/.test(chu(a)) && /5 Gói/.test(chu(a)) && /Lấy phiếu mới nhất: 7 Gói/.test(chu(a)), chu(a));
-  assert(/Xin hai lần 1/.test(chu(a)), 'có chip lọc đếm số');
+  assert(/Xin hai lần <span>1<\/span>/.test(chu(a)), 'có chip lọc đếm số');
   assert.equal(String(a.o('TAO').value), '12', 'không tự bớt số');
 
   /* Cần cả hai: hết nhắc, còn sau khi tải lại trang; phiếu thứ ba tới thì nhắc lại. */

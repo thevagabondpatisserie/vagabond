@@ -1200,6 +1200,35 @@ Các hàng chip lọc xếp chồng trước đây nay gom thành một hàng. M
 - Chip bắt buộc phải chọn một (điểm bán, bảng giá, điểm làm) và khoảng ngày chọn sẵn (30 ngày, 60 ngày) thì giữ nguyên.
 - Chip trạng thái trên từng dòng, chip để điền phiếu và các thẻ chuyển màn giữ như cũ.
 
+## Chọn nhiều, loại trừ và lưu bộ lọc hay dùng
+Từ khoá: lọc nhiều, chọn nhiều, loại trừ, trừ ra, lưu bộ lọc, bộ lọc đã lưu, đã lưu, dùng chung, dấu X trên chip, bộ lọc Pancake, lọc như Pancake
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi người dùng app | Mọi màn có hàng chip lọc | Đã lưu, Chọn nhiều, dấu X trên chip |
+
+Bộ lọc dùng hằng ngày chỉ cần chọn một lần rồi lưu lại, lần sau bấm một cái là ra.
+
+**Bỏ riêng một bộ lọc**
+1. Chip nào đang lọc thì có dấu X ở cuối chip. Bấm X là chỉ bỏ bộ lọc đó, các bộ lọc khác giữ nguyên.
+
+**Chọn nhiều, loại trừ**
+1. Bấm chip của bộ lọc, ví dụ Trạng thái, rồi bấm Chọn nhiều, loại trừ ở cuối các lựa chọn.
+2. Chọn Chỉ xem các mục chọn hoặc Loại trừ các mục chọn.
+3. Bấm các mục cần, hoặc Chọn tất cả, rồi bấm nút ở đáy bảng.
+4. Chip đổi thành ví dụ "Trừ Đã giao, Đã huỷ".
+
+**Lưu bộ lọc hay dùng**
+1. Chọn đủ các bộ lọc trên màn.
+2. Bấm chip Đã lưu, bấm Lưu bộ lọc đang chọn, đặt tên rồi lưu.
+3. Lần sau bấm Đã lưu, bấm tên bộ lọc là màn lọc ngay.
+4. Muốn đổi tên, thay điều kiện hoặc xoá: bấm Sửa ở cuối dòng.
+
+**Lưu ý**
+- Bộ lọc của ai người đó thấy. Quản lý lưu được bộ lọc Dùng chung cho mọi người.
+- Bộ lọc chỉ nhớ cách lọc, không cho xem thêm dữ liệu ngoài quyền của người bấm.
+**Lưu ý:** chọn nhiều, loại trừ có ở mọi màn, với bộ lọc có từ ba lựa chọn trở lên. Ba loại vẫn chọn từng mục: khoảng ngày; bộ lọc chỉ có một hoặc hai lựa chọn; bộ lọc phải chọn đúng một để làm việc tiếp, như điểm bán để trừ kho hay tài khoản để khớp tiền.
+
 ## Con số trên ô Trang chủ
 Từ khoá: số đỏ, con số trên ô, huy hiệu, số phiếu chờ, trang chủ chậm, số chưa cập nhật, số nhảy, đếm số
 

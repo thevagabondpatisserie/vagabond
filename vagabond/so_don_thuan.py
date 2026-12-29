@@ -225,6 +225,15 @@ def dong(nguon, ma, ngay, khach, mon, diem="", gio="", tt="cho_giao", nhan_tt=No
 	}
 
 
+def gan_khach_cu(rows, so, dau):
+	"""THUẦN: r["khach_cu"] 1 hoặc 0. so: {khoá dòng: số}; dau: {số: ngày mua lần đầu}. Mua lần đầu đúng ngày lên đơn là
+	chính đơn này nên vẫn là khách mới. Nguồn không ghi ngày lên đơn thì so với ngày nhận."""
+	for r in rows:
+		s = so.get(r["khoa"])
+		if s:
+			r["khach_cu"] = 1 if dau.get(s) and dau[s][:10] < str(r.get("tao") or r.get("ngay") or "")[:10] else 0
+
+
 def ma_tran(ma):
 	"""Mã chỉ còn chữ và số, viết hoa: khách đọc có gạch hay không (nội dung chuyển khoản bỏ gạch) đều so được. THUẦN."""
 	return re.sub(r"[^A-Z0-9]", "", bo_dau(ma).upper())

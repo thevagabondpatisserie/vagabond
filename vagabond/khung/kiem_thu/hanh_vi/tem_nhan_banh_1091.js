@@ -35,7 +35,7 @@ function bang() {
 }
 /* Sổ đã ghi 5 bánh B mà màn không nhận được trả lời. */
 function daGhi() { var b = bang(); b.dong.push({ ma_hang: 'B', ten_banh: 'Xoài', nhom: 'Lạnh', tong_nhan: 5, so_tem: 1, tem_cho: 0 }); b.cho[1].da_nhan = 5; b.cho[1].dien_san = 0; return b; }
-vm.createContext(ctx); vm.runInContext(src, ctx);
+vm.createContext(ctx); require('./loc_gon_that.js')(ctx); vm.runInContext(src, ctx);
 var nb = ctx.nb, ra = {};
 function dat(them) { so = []; hong = 0; ctx.cua = { close: function () { so.push('dong'); } }; Object.assign(nb, { ngay: homNay, diem: 'Kho Thử', bang: bang(), sua: {}, tt: '', nhom: '', tim: '', goi: 0, xoaSo: false, xem: 'tem' }, them || {}); }
 var T = { ma_hang: 'A', ten: 'Bánh Hoa <Hồng> Mùa Đông, size 16cm', n: 2, dong_goi: '2026-11-20', han: '2026-11-23', bao_quan: 'BẢO QUẢN TỦ MÁT 2 - 4°C', bq_hinh: '<svg class="ic" width="2.8mm" height="2.8mm" viewBox="0 0 24 24"></svg>', ma_vach: '2009999990017', vach: '<svg class="ean" viewBox="0 0 113 10"></svg>' };

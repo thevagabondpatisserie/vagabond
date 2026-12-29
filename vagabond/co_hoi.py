@@ -16,6 +16,8 @@ from frappe.utils import add_to_date, cint, get_datetime, now_datetime
 from vagabond import chat_rieng
 from vagabond import co_hoi_thuan as T
 
+from vagabond.bo_loc_luu import tri_sach
+
 DT = "Vagabond Co Hoi"
 CAI_DAT = "Vagabond Settings"
 DT_HT = "Vagabond Hoi Thoai"
@@ -383,7 +385,7 @@ def _hom_nay(tt="", nguon="", khoang="7_ngay", tim="", chi=None):
 		for k in ("su_kien_luc", "mo_luc", "dong_luc"):
 			r[k] = str(r[k]) if r.get(k) else ""
 	trong = T.loc_hom_nay(dong, "", "", khoang, "", bay_gio)
-	ds = T.loc_hom_nay(trong, tt if tt in T.TRANG_THAI else "", nguon if nguon in T.NGUON else "", khoang, tim, bay_gio)
+	ds = T.loc_hom_nay(trong, tri_sach(tt, T.TRANG_THAI), tri_sach(nguon, T.NGUON), khoang, tim, bay_gio)
 	cd = _cai_dat()
 	lan = T.doc_json(cd.get("co_hoi_lan_quet"), {})
 	return {

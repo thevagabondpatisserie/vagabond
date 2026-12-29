@@ -1006,12 +1006,13 @@ async function scrMRList(T) {
   function drawList() {
     var q = mrFilter.q.toLowerCase();
     var rows = docs.filter(function (d) {
-      if (mrFilter.status !== 'Tất cả' && stKey(d) !== mrFilter.status) return false;
-      if (T.key === 'Manufacture' && mrFilter.bep && mrFilter.bep !== 'Tất cả' && (d.custom_bep_nhan || 'Chưa rõ bếp') !== mrFilter.bep) return false;
+      if (!locQua(mrFilter.status, function (s) { return s === 'Tất cả' || stKey(d) === s; })) return false;
+      if (T.key === 'Manufacture' && !locQua(mrFilter.bep, function (s) { return s === 'Tất cả' || (d.custom_bep_nhan || 'Chưa rõ bếp') === s; })) return false;
       if (q && !vgbKhop([d.name, d.title], q)) return false; /* v583: tim theo tung tu, bo dau, bo dau cau (vgbKhop). */
       return true;
     });
-    var hienEv = T.key === 'Manufacture' && (mrFilter.status === 'Tất cả' || mrFilter.status === 'Event') && (!mrFilter.bep || mrFilter.bep === 'Tất cả');
+    /* Đơn event không gán bếp nào: chọn bếp thì ẩn, loại trừ bếp thì vẫn còn (Codex #1164). */
+    var hienEv = T.key === 'Manufacture' && locQua(mrFilter.status, function (s) { return s === 'Tất cả' || s === 'Event'; }) && (mrFilter.bep === 'Tất cả' || locKhop(mrFilter.bep, ''));
     var evRows = hienEv ? evs.filter(function (r) { return !q || vgbKhop([r.ma, r.ten, r.ten_khach, r.mon_tom_tat], q); }) : [];
     if (mrFilter.status === 'Event') rows = [];
     var chips = STATS.map(function (s) {
@@ -1033,9 +1034,9 @@ async function scrMRList(T) {
       if (s !== 'Tất cả' && !n) return '';
       var cl = bepMau(s === 'Chưa rõ bếp' ? '' : s);
       var on = (mrFilter.bep || 'Tất cả') === s;
-      return '<div class="chip' + (on ? ' on' : '') + '" data-bp="' + h(s) + '"' + (on ? '' : ' style="background:' + cl[0] + ';color:' + cl[1] + '"') + '>' + h(s) + ' ' + n + '</div>';
+      return '<div class="chip' + (on ? ' on' : '') + '" data-bp="' + h(s) + '"' + (on ? '' : ' style="background:' + cl[0] + ';color:' + cl[1] + '"') + '>' + h(s) + ' <span>' + n + '</span></div>';
     }).join('') + '</div>';
-    var b2 = frame(T.title, locGonThe([{ ten: 'Trạng thái', html: '<div class="chips">' + chips + '</div>' }, { ten: 'Bếp', html: bchips }]) +
+    var b2 = frame(T.title, locGonThe([{ ten: 'Trạng thái', tap: mrFilter.status === 'Tất cả' ? '' : mrFilter.status, html: '<div class="chips">' + chips + '</div>' }, { ten: 'Bếp', tap: mrFilter.bep === 'Tất cả' ? '' : mrFilter.bep, html: bchips }]) +
       srchBox('mrq', 'Nhập mã chứng từ', mrFilter.q, true) + lst,
       { fab: true, onFab: function () { startDraft(T); } });
     b2.querySelector('#mrq').oninput = function (e) { mrFilter.q = e.target.value; drawList(); };

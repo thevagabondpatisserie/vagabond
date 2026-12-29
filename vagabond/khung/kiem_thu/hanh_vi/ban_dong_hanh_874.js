@@ -30,7 +30,7 @@ function moi(traLoi) {
     h: function (s) { return (s == null ? '' : String(s)).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); },
     errMsg: function (e) { return (e && e.message) || 'Lỗi'; },
     money: function (n) { return String(n); },
-    posChipNut: function (attr, chu, dang) { return '<button type="button" ' + attr + ' data-dang="' + (dang ? 1 : 0) + '" style="">' + g.h(chu) + '</button>'; },
+    posChipNut: function (attr, chu, dang) { return '<button type="button" ' + attr + ' data-dang="' + (dang ? 1 : 0) + '" style="">' + chu + '</button>'; },
     frame: function (t, html, o) { ra.t = t; ra.html = html; ra.footer = (o && o.footer) || ''; ra.khung.push(html); return { querySelector: function () { return null; }, parentNode: null }; },
     toast: function (m) { ra.toast.push(m); },
     go: function () {}, sheet: function () {},
@@ -135,7 +135,7 @@ ca('Hũ đậu: bấm chip liên tiếp, lời đáp cũ về sau không vẽ đ
     return p1.then(function () {
       dung('lời đáp cũ không vẽ đè', g.ra.html === moi2);
       dung('xem đã tặng: không có nút Đã được mời', g.ra.html.indexOf('data-bdhmoi') < 0 && g.ra.html.indexOf('Tặng Quốc Huy') >= 0);
-      dung('chip đếm', g.ra.html.indexOf('>Nhận được 3<') >= 0 && g.ra.html.indexOf('>Đã tặng 1<') >= 0);
+      dung('chip đếm', g.ra.html.indexOf('>Nhận được <span>3</span><') >= 0 && g.ra.html.indexOf('>Đã tặng <span>1</span><') >= 0);
       g.bdhHuS.xem = 'nhan';
       var p3 = g.scrHuDau();
       cho2[2].r({ dem: { nhan: 3, cho_moi: 1, da_moi: 1 }, dong: DONG });

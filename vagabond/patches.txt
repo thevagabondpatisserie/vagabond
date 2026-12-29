@@ -939,3 +939,5 @@ vagabond.patches.dong_bo_cau_truc #v1165
 vagabond.patches.dong_bo_cau_truc #v1166
 vagabond.patches.dong_bo_cau_truc #v1167
 vagabond.patches.dong_bo_cau_truc #v1168
+vagabond.patches.dong_bo_cau_truc #v1169
+vagabond.patches.v1168_bo_loc_dung_chung

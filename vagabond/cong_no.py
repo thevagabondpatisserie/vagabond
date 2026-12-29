@@ -21,6 +21,8 @@ from frappe.utils import add_days, flt, getdate, nowdate
 
 from vagabond.ban_hang import _kiem_quyen_ban
 
+from vagabond.bo_loc_luu import khop_loc, tri_sach
+
 # v582 (Codex #449 vong 4): Cong no phai thu CHI cho Sales that, Quan ly cua
 # hang, Ke toan, Giam doc. Truoc day dung cong ban hang chung (_kiem_quyen_ban)
 # nen ai co "Sales User" deu vao duoc, ke ca thu ngan goi Quay, trai voi bang
@@ -531,7 +533,7 @@ def _tap_tien_da_ve(nguon="", ky="", tu="", den="", tim="", cong_ty=None):
 			continue
 		dem[p["nguon"]] = dem.get(p["nguon"], 0) + 1
 		dem["tat_ca"] += 1
-		if nguon and p["nguon"] != nguon:
+		if not khop_loc(nguon, p["nguon"]):
 			continue
 		if cong_ty:
 			p = _tien_ve_doc(p)
@@ -552,7 +554,7 @@ def ds_tien_da_ve(nguon="cong_no", ky="", tu="", den="", tim="", so_dong=200):
 	kiem_doc_o("CN", _kiem_quyen_cong_no)
 	from vagabond import thu_tien as tt
 
-	nguon = nguon if nguon in dict(NGUON_VE) else ""
+	nguon = tri_sach(nguon, dict(NGUON_VE))
 	t = _tap_tien_da_ve(nguon, ky, tu, den, tim, _cong_ty_doc_cn())
 	try:
 		tran = max(1, min(int(so_dong or 200), 500))
@@ -610,7 +612,7 @@ def xuat_tien_da_ve(nguon="cong_no", ky="", tu="", den="", tim="", **khac):
 	"""Adapter Excel tab Tiền đã về. ĐỦ dòng, không cắt 200."""
 	from vagabond.quyen_vao import kiem_doc_o
 	kiem_doc_o("CN", _kiem_quyen_cong_no)
-	nguon = nguon if nguon in dict(NGUON_VE) else ""
+	nguon = tri_sach(nguon, dict(NGUON_VE))
 	t = _tap_tien_da_ve(nguon, ky, tu, den, tim, _cong_ty_doc_cn())
 	ten = dict(NGUON_VE)
 	for p in t["ra"]:

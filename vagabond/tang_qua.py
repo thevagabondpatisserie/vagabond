@@ -70,6 +70,8 @@ Dùng `zalo.thu_mau()` đọc bộ tham số trước, hàm đó không tốn ti
 
 import re
 
+from vagabond.bo_loc_luu import khop_loc, qua, tri
+
 # ------------------------------------------------------------ phần thuần
 #
 # Đặt trên `import frappe` để bộ kiểm thử tầng khung chạy được ở CI mà
@@ -754,26 +756,27 @@ def danh_sach(dot=None, loc="", nhom="", tim="", cua="", ngay=""):
 		for kk in ("hom_nay", "7_ngay", "chua_co")}
 
 	k = (loc or "").strip() or "tat_ca"
-	hien = tat_ca if k == "da_huy" else con
-	if k == "chua_lien_he":
-		hien = [x for x in hien if not da_lien_he(x["tt_lien_he"])]
-	elif k == "cho_len_don":
-		hien = [x for x in hien if x["tt_lien_he"] == "Khach xac nhan"
-			and not x.get("don_pancake") and x["tt_tang"] != "Da tang"]
-	elif k == "da_len_don":
-		hien = [x for x in hien if x.get("don_pancake") and x["tt_tang"] != "Da tang"]
-	elif k == "chua_tang":
-		hien = [x for x in hien if x["tt_tang"] != "Da tang"]
-	elif k == "da_tang":
-		hien = [x for x in hien if x["tt_tang"] == "Da tang"]
-	elif k == "sdt_loi":
-		hien = [x for x in hien if x["canh_bao_sdt"]]
-	elif k == "da_huy":
-		hien = [x for x in hien if cint(x["huy"])]
+	nhom_tt = {
+		"chua_lien_he": lambda x: not da_lien_he(x["tt_lien_he"]),
+		"cho_len_don": lambda x: x["tt_lien_he"] == "Khach xac nhan" and not x.get("don_pancake") and x["tt_tang"] != "Da tang",
+		"da_len_don": lambda x: x.get("don_pancake") and x["tt_tang"] != "Da tang",
+		"chua_tang": lambda x: x["tt_tang"] != "Da tang",
+		"da_tang": lambda x: x["tt_tang"] == "Da tang",
+		"sdt_loi": lambda x: x["canh_bao_sdt"],
+	}
+
+	def _thuoc(x, m):
+		# Phiếu đã huỷ chỉ hiện khi chọn đích danh nhóm Đã huỷ, không lẫn vào các nhóm khác.
+		if m == "da_huy" or cint(x["huy"]):
+			return m == "da_huy" and bool(cint(x["huy"]))
+		return nhom_tt[m](x) if m in nhom_tt else True
+
+	tru, cac_k = tri(k)
+	hien = tat_ca if "da_huy" in cac_k and not tru else con
+	hien = [x for x in hien if qua(k, lambda m: _thuoc(x, m))]
 
 	nh = (nhom or "").strip()
-	if nh:
-		hien = [x for x in hien if (x["phan_loai"] or "") == nh]
+	hien = [x for x in hien if khop_loc(nh, x["phan_loai"])]
 
 	cu = (cua or "").strip()
 	if cu == "toi":
@@ -1404,7 +1407,9 @@ def khach_co_hang(tu_khoa="", hang="", dot="", so_dong=200):
 	_kiem_quyen("chọn khách vào đợt tặng quà")
 	loc = {"disabled": 0, "vgb_hang": ["is", "set"]}
 	if (hang or "").strip():
-		loc["vgb_hang"] = (hang or "").strip()
+		tru, chon = tri(hang.strip())
+		# Loại trừ một hạng không kéo khách chưa có hạng vào: danh sách này chỉ có khách có hạng.
+		loc["vgb_hang"] = ["not in" if tru else "in", ([""] if tru else []) + chon]
 	from vagabond import tim_kiem
 
 	ds = frappe.get_all(

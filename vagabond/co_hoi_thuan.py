@@ -328,14 +328,14 @@ def trong_khoang(mo_luc, khoang, bay_gio):
 
 def loc_hom_nay(dong, tt, nguon, khoang, tim, bay_gio):
 	"""Lọc và xếp: Cần xử lý trước, trong đó mức Cao trước, giá trị ước tính lớn trước, mới trước."""
+	from vagabond.bo_loc_thuan import khop_loc
+
 	tu = re.sub(r"\s+", " ", (tim or "").strip().lower())
 	ra = []
 	for r in dong or []:
 		if not trong_khoang(r.get("mo_luc"), khoang, bay_gio):
 			continue
-		if tt and r.get("trang_thai") != tt:
-			continue
-		if nguon and r.get("nguon") != nguon:
+		if not khop_loc(tt, r.get("trang_thai")) or not khop_loc(nguon, r.get("nguon")):
 			continue
 		c = " ".join(str(r.get(k) or "") for k in ("ten_khach", "sdt", "nguon", "ly_do_chu", "hanh_dong", "ket_qua")).lower()
 		if tu and tu not in re.sub(r"\s+", " ", c):

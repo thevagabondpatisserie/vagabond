@@ -64,10 +64,7 @@ def _ds(c, bay_gio, chi=None):
 	if not w:
 		return []
 	gop = set(_gop())
-	ds = frappe.db.sql("""select h.name ht, h.khach, ifnull((select min(m.luc) from `tab%(tin)s` m where m.hoi_thoai = h.name and m.chieu = 'Vào'
-			and m.luc > ifnull((select max(r.luc) from `tab%(tin)s` r where r.hoi_thoai = h.name and r.chieu = 'Ra'
-				and r.trang_thai in ('Đã gửi', 'Đang gửi')), '2000-01-01')), h.khach_nhan_cuoi) tu
-		from `tab%(ht)s` h where """ % {"tin": H.DT_TIN, "ht": H.DT_HT} + w, tuple(p), as_dict=True)
+	ds = frappe.db.sql("select h.name ht, h.khach, " + H.t.CHO_TU % {"tin": H.DT_TIN} + " tu from `tab" + H.DT_HT + "` h where " + w, tuple(p), as_dict=True)
 	return [dict(x, khach="" if x.khach in gop else x.khach) for x in ds]
 
 
