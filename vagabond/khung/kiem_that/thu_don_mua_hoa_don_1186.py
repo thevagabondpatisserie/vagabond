@@ -35,8 +35,9 @@ def _hoa_don(pr, dong):
 	for r, d in zip(hd.items, dong):
 		r.update({"item_code": d.item_code, "uom": d.uom, "conversion_factor": d.conversion_factor, "warehouse": d.warehouse})
 	_luu(hd)
-	dc.noi_phieu(hd.name, [pr.name], 1)
+	dc.noi_phieu(hd.name, [pr.name], 0)
 	hd.reload()
+	la("nối xong vẫn là nháp", hd.docstatus, 0)
 	la("nối đúng dòng phiếu nhập", [r.pr_detail for r in hd.items], [d.name for d in dong])
 	la("dòng hoá đơn không mang mã đơn mua", [r.purchase_order or "" for r in hd.items], [""] * len(dong))
 	return hd

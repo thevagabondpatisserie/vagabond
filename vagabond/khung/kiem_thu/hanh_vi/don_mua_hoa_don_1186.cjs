@@ -13,5 +13,12 @@ const { moApp, nghi } = require('./o_so_app_1085.js');
   assert(s.includes('chưa ghi sổ') && s.includes('Hoá đơn chờ Kế toán ghi sổ: <b>HDM-3') && !s.includes('chưa có hoá đơn nào'));
   s = await xem({});
   assert(s.includes('chưa có hoá đơn nào') && !s.includes('chờ Kế toán'));
+  const nhieu = n => Array.from({ length: 12 }, (_, i) => n + (i + 1) + '.');
+  s = await xem({ phieu_nhap: nhieu('PNK-'), hoa_don: nhieu('HDS-'), hoa_don_nhap: nhieu('HDN-') });
+  for (const [nhan, ma] of [['Phiếu nhập kho', 'PNK-'], ['Hoá đơn mua', 'HDS-'], ['Hoá đơn chờ Kế toán ghi sổ', 'HDN-']]) {
+    assert(s.includes(nhan + ' (12): <b>' + ma + '1., ' + ma + '2.</b> và 10 nữa</div>'), nhan);
+    const mo = s.split('<details>').find(x => x.includes('<b>' + ma + '12.</b>'));
+    assert(mo && nhieu(ma).every(x => mo.split('</details>')[0].includes('<b>' + x + '</b>')), 'mở ra đủ mã ' + ma);
+  }
   console.log('đạt');
 })().catch(e => { console.error(e); process.exit(1); });
