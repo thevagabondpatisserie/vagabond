@@ -59,6 +59,13 @@ def _lan_hai():
 	la("lần hai cũng lên đơn", T.da_mua_xong([t(1, nhan), t(20, "Mình muốn đặt thêm một bánh", "Vào"), t(21.1, link)], don + [BG + datetime.timedelta(hours=21)]), True)
 	la("hỏi mua trước khi lên đơn không tính là lần sau", T.da_mua_xong([t(-1, "Cho mình đặt bánh", "Vào")], don), True)
 	la("không đơn, không tin", T.da_mua_xong([], []), False)
+	# Rà QA-1120 trên #1232: hỏi giờ giao và kể lại đơn cũ thì vẫn là đã mua; "đặt lại" là lần mua mới.
+	for cau in ("Còn bao nhiêu phút nữa bánh tới?", "Bao nhiêu lâu nữa giao ạ", "Chờ thêm 10 phút nhé", "Hôm qua mình đặt 2 hộp sao chưa thấy",
+			"Mình đã đặt bánh lúc sáng", "Cho mình đặt lại giờ giao", "Mình muốn đặt lại lịch giao", "Cho mình lấy lại hoá đơn"):
+		la("vẫn đã mua: " + cau, T.da_mua_xong([t(1, nhan), t(20, cau, "Vào"), t(20.1, "Dạ vâng")], don), True)
+	for cau in ("Cho mình đặt lại y như hôm qua nhé", "Mua lại hộp hôm trước", "Hôm qua mình đặt 2 hộp ngon quá, cho đặt thêm 1 hộp",
+			"Hộp này bao nhiêu vậy", "Mình lấy thêm 2 ổ", "Còn bánh không shop"):
+		la("lần mua mới: " + cau, T.da_mua_xong([t(1, nhan), t(20, cau, "Vào"), t(20.1, "Mấy giờ lấy ạ?")], don), False)
 
 
 @ca("v1214 Codex #1232: đơn đã huỷ ở chứng từ nguồn mà huy_luc còn trống thì không phải đã mua, cả chat này lẫn chat khác")

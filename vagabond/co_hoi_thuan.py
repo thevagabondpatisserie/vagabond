@@ -281,7 +281,19 @@ def _bao_da_nhan_tien(chu):
 
 
 # Khách hỏi mua tiếp sau khi lần trước đã xong: là lần mua mới, đơn cũ và tiền cũ không còn nói gì về nó.
-_MUA_TIEP = re.compile(r"(?:đặt|mua|lấy|làm) thêm|thêm (?:\d+|một|hai|cái|bánh|hộp|ổ)|muốn (?:đặt|mua)|đặt (?:\d+|một|bánh|hộp|ổ)|còn bánh|bao nhiêu|giá sao|xin giá")
+_MUA_TIEP = re.compile(
+	r"(?:đặt|mua|lấy|làm) (?:thêm|tiếp|nữa)|thêm (?:\d+|một|hai|cái|bánh|hộp|ổ)\b(?! (?:phút|tiếng|giờ|ngày))"
+	r"|muốn (?:đặt|mua)(?! lại (?:giờ|lịch|địa chỉ))|(?:đặt|mua|lấy) lại(?! (?:giờ|lịch|địa chỉ|tiền|hoá đơn|hóa đơn))"
+	r"|đặt (?:\d+|một|bánh|hộp|ổ)\b|còn bánh|bao nhiêu(?! (?:phút|tiếng|giờ|ngày|hôm|lâu|km|cây|nữa))|giá sao|xin giá")
+# "Hôm qua mình đặt 2 hộp", "đã mua thêm": kể lại lần cũ, không phải lần mới.
+_KE_LAI = re.compile(r"(?:^|\W)(?:đã|vừa|mới|hôm qua|hồi nãy|lúc nãy)[^.!?,;\n]{0,12}$")
+
+
+def _hoi_mua_tiep(chu):
+	"""Khách đang hỏi mua lần mới, không phải hỏi giờ giao ("còn bao nhiêu phút nữa") hay kể lại đơn cũ."""
+	return any(not (m[0][:3] in ("đặt", "mua", "lấy", "làm") and _KE_LAI.search(chu[:m.start()])) for m in _MUA_TIEP.finditer(chu))
+
+
 GIO_GUI_LINK = 2  # link thanh toán gửi trong chừng này giờ sau khi lên đơn là link của chính đơn đó
 
 
@@ -305,7 +317,7 @@ def da_mua_xong(tin, don=()):
 			continue
 		chu = unicodedata.normalize("NFC", str(t.get("noi_dung") or "")).lower()
 		if (t.get("chieu") or "") == "Vào":
-			if _MUA_TIEP.search(chu):
+			if _hoi_mua_tiep(chu):
 				xong, len_don = False, None
 			continue
 		if (t.get("chieu") or "") != "Ra" or (t.get("nguon") or "") == "Trợ lý" or (t.get("trang_thai") or "") in ("Chờ duyệt", "Lỗi", "Đã bỏ"):
