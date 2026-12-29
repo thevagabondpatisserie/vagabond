@@ -133,9 +133,9 @@ def _():
 def _():
 	from vagabond import in_san_web as s
 	app = (APP / "public/web_vue/si/app.js").read_text(encoding="utf-8")
-	la("bốn lý do trùng trang in sẵn", re.findall(r"\['(bsi_ly_do_\d)', '([^']+)'\]", app), [tuple(x) for x in s.SI_LY_DO])
-	la("bốn lý do anh Việt đặt 06/12/2026", [x[1] for x in s.SI_LY_DO], ["Bánh chất lượng với tiêu chuẩn khắt khe",
-		"Nguyên liệu tuyển lựa từ các vùng tốt nhất trên thế giới", "Quảng cáo kéo khách cùng The Vagabond trên mọi nền tảng", "Thời gian giao bánh linh hoạt"])
+	la("bốn lý do trùng trang in sẵn", re.findall(r"\['(bsi_ly_do_\d|bsi1188_ly_do_4)', '([^']+)'\]", app), [tuple(x) for x in s.SI_LY_DO])
+	la("bốn lý do anh Việt đặt 06/12/2026, lý do 4 đổi 29/12/2026", [x[1].replace("\xa0", " ") for x in s.SI_LY_DO], ["Bánh chất lượng với tiêu chuẩn khắt khe",
+		"Nguyên liệu tuyển lựa từ các vùng tốt nhất trên thế giới", "Quảng cáo kéo khách cùng The Vagabond trên mọi nền tảng", "Xuất hoá đơn đúng mặt hàng, đầy đủ giấy phép khi được yêu cầu thanh tra"])
 	khoi = app[app.index("export const BIEU_TUONG"):app.index("export const LY_DO_SI")]
 	for k, net in s.SI_BIEU_TUONG.items():
 		dong = re.search(r"\b%s: \[(.*)\],?\n" % k, khoi)

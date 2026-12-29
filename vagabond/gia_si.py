@@ -33,6 +33,8 @@ import hashlib
 import re
 from datetime import date, timedelta
 
+from vagabond.bo_loc_luu import khop_loc
+
 # ------------------------------------------------------------ phần thuần
 
 DT_BANG = "Vagabond Bang Gia Si"
@@ -890,10 +892,10 @@ def ds_hd(trang_thai="", khach="", ky="", tim=""):
 	dem_tt, dem_kh = {}, {}
 	for r in goc:
 		dem_tt[r.trang_thai] = dem_tt.get(r.trang_thai, 0) + 1
-	theo_tt = [r for r in goc if not trang_thai or r.trang_thai == trang_thai]
+	theo_tt = [r for r in goc if khop_loc(trang_thai, r.trang_thai)]
 	for r in theo_tt:
 		dem_kh[r.ten_khach or r.khach] = dem_kh.get(r.ten_khach or r.khach, 0) + 1
-	rows = [r for r in theo_tt if not khach or (r.ten_khach or r.khach) == khach]
+	rows = [r for r in theo_tt if khop_loc(khach, r.ten_khach or r.khach)]
 	anh = {i.name: i.image or "" for i in frappe.get_all("Item", filters={"name": ["in", list({r.mon for r in rows}) or ["__"]]},
 		fields=["name", "image"], limit_page_length=0)}
 	for r in rows:

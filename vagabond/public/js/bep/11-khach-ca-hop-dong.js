@@ -177,7 +177,7 @@ async function scrCongNo() {
       { k: 'Huy', nhan: '🚫 Đã huỷ', loc: function (p) { return p.trang_thai === 'Huy'; } }
     ];
     var fp = locTim(CPL, cnLocPhieu); cnLocPhieu = fp.k;
-    html += locGonThe([{ ten: 'Trạng thái', html: locHang(CPL, cnLocPhieu, 'data-cnlp', phieu) }]);
+    html += locGonThe([{ ten: 'Trạng thái', tap: cnLocPhieu, html: locHang(CPL, cnLocPhieu, 'data-cnlp', phieu) }]);
     var dsP = phieu.filter(fp.loc);
     if (!dsP.length) html += '<div class="card"><div class="emp" style="padding:26px"><div class="e1">📭</div><div>Chưa có phiếu nào thuộc nhóm này.</div></div></div>';
     dsP.forEach(function (p) {
@@ -322,7 +322,7 @@ function cnCongCuVe(kv) {
   kv = kv || {};
   return {
     ma: 'cnve',
-    ho: [{ k: 'nguon', ds: kv.cac_nguon || [], dem: kv.dem || {}, chon: cnNguon, tatCa: 'Mọi nguồn', mau: '#15803d' }],
+    ho: [{ k: 'nguon', nhieu: 1, ds: kv.cac_nguon || [], dem: kv.dem || {}, chon: cnNguon, tatCa: 'Mọi nguồn', mau: '#15803d' }],
     ky: { chon: cnKy, tu: cnTu, den: cnDen },
     tim: { gt: cnTimVe, goiY: 'Tìm khách, hoá đơn, mã giao dịch' },
     xuat: { man: 'tien_da_ve', so: kv.tong_dong || 0, loc: cnLocVe },
@@ -896,7 +896,7 @@ async function scrPosChotCa() {
   html += '<div class="sec">Đối soát chuyển khoản (SePay)</div><div class="card" style="padding:6px 14px">' +
     dRow('✅ SePay đã nhận', k.ck_ve || 0, 'khớp theo mã hoá đơn VGB trong nội dung CK', '#0f766e');
   (k.ck_thieu || []).forEach(function (c) {
-    html += dRow('⚠ ' + h(c.bill) + ' còn thiếu', c.thieu, 'kiểm với khách / SePay trước khi ghi sổ', '#b91c1c');
+    html += dRow('⚠ ' + h(c.bill) + ' còn thiếu', c.thieu, c.nhieu_ma ? 'khách ghi hai mã trong một lần chuyển, đối soát tay' : 'kiểm với khách / SePay trước khi ghi sổ', '#b91c1c');
   });
   if (!(k.ck_thieu || []).length) html += '<div style="padding:8px 0;color:#15803d;font-size:13px">Không hoá đơn chuyển khoản nào thiếu tiền 👍</div>';
   html += '</div>';
@@ -923,7 +923,7 @@ function posInChotCa(k) {
   var dd = function (a, b) { return '<div class="d"><span>' + a + '</span><b>' + b + '</b></div>'; };
   var tt = k.tam_tinh || { so: 0, tien: 0 };
   var thanPt = (k.pt || []).map(function (p) { return dd(h(p.pt) + ' (' + p.so + ' hoá đơn)', money(p.tien) + ' đ'); }).join('');
-  var thanThieu = (k.ck_thieu || []).map(function (c) { return dd('Thiếu ' + h(c.bill), money(c.thieu) + ' đ'); }).join('');
+  var thanThieu = (k.ck_thieu || []).map(function (c) { return dd('Thiếu ' + h(c.bill) + (c.nhieu_ma ? ' (CK ghi hai mã)' : ''), money(c.thieu) + ' đ'); }).join('');
   w.document.write('<html><head><meta charset="utf-8"><title>Chốt ca ' + h(k.quay || '') + '</title><style>' +
     '@page{size:' + inKho('chot_ca').css + ';margin:0}*{margin:0;padding:0;box-sizing:border-box}' +
     'body{width:' + inKho('chot_ca').rong + 'mm;margin:0 auto;font-family:Arial,sans-serif;font-size:11.5px;color:#000;padding:4mm 0 6mm}' +
@@ -971,6 +971,9 @@ function hdViecKhop(r, viec) {
   var la_song = song.indexOf(tt) >= 0 ||
     ['Nháp', 'Đã gửi khách', 'Đang thương thảo', 'Đang thực hiện'].indexOf(tt) >= 0;
   if (!la_song) return false;
+  return locQua(viec, function (k) { return hdMotViec(r, k); });
+}
+function hdMotViec(r, viec) {
   if (viec === 'con_no') return Number(r.con_no || 0) > 0;
   if (viec === 'chua_hoa_don') return !(Number(r.so_hd_chot || 0) + Number(r.so_hd_nhap || 0));
   if (viec === 'sap_toi') return r.con_ngay !== null && r.con_ngay !== undefined && Number(r.con_ngay) >= 0 && Number(r.con_ngay) <= 7;
@@ -985,7 +988,7 @@ function hdChip(nhan, dem, dang, ma, kieu) {
     : (kieu === 'viec'
       ? 'background:#fffbeb;border-color:#fde68a;color:#92400e'
       : 'background:#fff;border-color:#e5e7eb;color:#4b5563');
-  return '<button class="posc' + (dang ? ' posc-on' : '') + '" data-hdchip="' + h(ma) + '" data-hdkieu="' + h(kieu) + '" ' +
+  return '<button class="posc' + (dang ? ' posc-on' : '') + '" data-hd' + kieu + '="' + h(ma) + '" ' +
     'style="margin:0;width:auto;flex:none;white-space:nowrap;padding:5px 12px;font-size:12.5px;' +
     'border-radius:999px;font-weight:700;' + mau + '">' + h(nhan) +
     (dem === null || dem === undefined ? '' : ' <span style="opacity:.72;font-weight:500">' + dem + '</span>') +
@@ -1041,7 +1044,7 @@ async function scrHopDong() {
   var hTt = '', hViec = '';
   tt.forEach(function (o) {
     if (o[0] && !o[2]) return;
-    hTt += hdChip(o[1], o[2] || 0, (hdLoc || '') === o[0], 'tt:' + o[0], 'tt');
+    hTt += hdChip(o[1], o[2] || 0, (hdLoc || '') === o[0], o[0], 'tt');
   });
 
   /* Chip nao dem ra 0 thi tu an. Bay mot hang chip rong la bat sales doc
@@ -1053,8 +1056,8 @@ async function scrHopDong() {
     ['chua_nguoi_ky', '✍️ Chưa có người ký', dem.chua_nguoi_ky],
     ['chua_ban_chot', '📎 Chưa có bản chốt', dem.chua_ban_chot]
   ].filter(function (o) { return Number(o[2] || 0) > 0; });
-  viec.forEach(function (o) { hViec += hdChip(o[1], o[2], hdViec === o[0], 'viec:' + o[0], 'viec'); });
-  var html = locGonThe([{ ten: 'Trạng thái', html: kmHangChip(hTt) }, { ten: 'Việc cần làm', chon: 1, html: hViec && kmHangChip(hViec) }]);
+  viec.forEach(function (o) { hViec += hdChip(o[1], o[2], hdViec === o[0], o[0], 'viec'); });
+  var html = locGonThe([{ ten: 'Trạng thái', tap: hdLoc || '', html: kmHangChip(hTt) }, { ten: 'Việc cần làm', chon: 1, tap: hdViec, html: hViec && kmHangChip(hViec) }]);
 
   var loc = ds.filter(function (r) { return hdViecKhop(r, hdViec); });
   html += '<div class="sec">' + loc.length + ' hợp đồng · bấm vào để xem chi tiết</div><div class="card">';
@@ -1077,11 +1080,10 @@ async function scrHopDong() {
   html += '</div>';
   var b = frame('Hợp đồng Event', html, kq.chi_doc ? {} : { action: '➕', onAction: function () { go(scrHdTao); } });
   b.addEventListener('click', function (e) {
-    var c = e.target.closest('[data-hdchip]');
+    var c = e.target.closest('[data-hdtt],[data-hdviec]');
     if (c) {
-      var pp = c.getAttribute('data-hdchip').split(':');
-      if (pp[0] === 'tt') { hdLoc = pp[1] || null; }
-      else { hdViec = (hdViec === pp[1]) ? '' : pp[1]; }
+      if (c.hasAttribute('data-hdtt')) hdLoc = c.getAttribute('data-hdtt') || null;
+      else { var pp = c.getAttribute('data-hdviec'); hdViec = hdViec === pp ? '' : pp; }
       return go(scrHopDong, true);
     }
     var r = e.target.closest('[data-hd]'); if (!r) return;
@@ -1141,7 +1143,9 @@ async function scrHdView(name) {
         ' · ' +
         (hd.nguoi_ky_b ? '<b>' + h(hd.nguoi_ky_b) + '</b>' + (hd.chuc_vu_ky_b ? ' (' + h(hd.chuc_vu_ky_b) + ')' : '') : '<span style="color:#b3261e">bên B còn trống</span>') +
       '</div>' +
-      (hd.phu_luc_scan
+      (hd.phu_luc_scan && d.chi_doc
+        ? '<div style="font-size:13px;color:#0a6b3a">Phụ lục 01: đã có bản khách ký. ' + h(hd.phu_luc_scan) + '</div>'
+        : hd.phu_luc_scan
         ? '<div style="font-size:13px;color:#0a6b3a">Phụ lục 01: đã đính kèm bản khách ký, bấm để xem <a href="' + h(hd.phu_luc_scan) + '" target="_blank">tệp</a>.</div>'
         : '<div style="font-size:13px;color:#b3261e">Phụ lục 01: chưa có bản khách ký, đang ghép bản báo giá do máy dựng.</div>') +
       '<div style="display:flex;gap:8px;margin-top:10px">' +
@@ -1155,7 +1159,7 @@ async function scrHdView(name) {
            chỉ mờ đi. Máy chủ cũng chặn đường đó, nên có mở công cụ nhà phát
            triển gọi tay cũng không ra tờ máy tự sinh. */
         ? '<button class="btn gh" id="hdXem" style="margin:0;flex:1;padding:8px 10px;font-size:13px">👁 Xem bản máy dựng</button>' +
-          '<button class="btn gh" id="hdTaiChot" style="margin:0;flex:1.3;padding:8px 10px;font-size:13px">📄 Tải bản đã chốt</button>' +
+          (d.chi_doc ? '' : '<button class="btn gh" id="hdTaiChot" style="margin:0;flex:1.3;padding:8px 10px;font-size:13px">📄 Tải bản đã chốt</button>') +
           '<button class="btn" id="hdMail" style="margin:0;flex:1.2;padding:8px 10px;font-size:13px">📧 Gửi Email</button>'
         : '<button class="btn gh" id="hdXem" style="margin:0;flex:1;padding:8px 10px;font-size:13px">👁 Xem trước</button>' +
           '<button class="btn gh" id="hdPdf" style="margin:0;flex:1;padding:8px 10px;font-size:13px">📄 Xuất PDF</button>' +
@@ -1171,7 +1175,7 @@ async function scrHdView(name) {
   var b = frame('Chi tiết hợp đồng', html, { footer: '<button class="btn" id="hdGan">🔗 Gắn hoá đơn vào hợp đồng</button>' });
   if (d.chi_doc) {
     b.querySelectorAll('button,input[type="file"]').forEach(function (el) {
-      if (['hdXem','hdPdf','hdTaiChot','hdLichSu'].indexOf(el.id) < 0) { el.disabled = true; el.style.display = 'none'; }
+      if (['hdXem','hdPdf','hdLichSu'].indexOf(el.id) < 0) { el.disabled = true; el.style.display = 'none'; }
     });
     var gan = document.getElementById('hdGan'); if (gan) { gan.disabled = true; gan.style.display = 'none'; }
   }
@@ -2059,7 +2063,7 @@ function htDsVe() {
     'border-radius:9px;padding:0 14px;font-size:15px;font-weight:800">🔍</button>' +
     '</div>';
 
-  html += '<div style="padding:2px 0 10px">' + locGon([{ ten: 'Trạng thái', html: '<div style="display:flex;gap:7px">' +
+  html += '<div style="padding:2px 0 10px">' + locGon([{ ten: 'Trạng thái', tap: htDsLoc === 'tat_ca' ? '' : htDsLoc, html: '<div style="display:flex;gap:7px">' +
     loc.map(function (x) {
       var on = htDsLoc === x[0];
       return '<button class="posc htf' + (on ? ' posc-on' : '') + '" data-htf="' + x[0] + '" style="flex:none;border:1.5px solid ' +
@@ -2758,7 +2762,9 @@ function htCtUnc(d) {
   var h_ = '<div class="sec">Uỷ nhiệm chi và kết thúc phiếu</div>' +
     '<div class="card" style="padding:12px 14px">';
 
-  if (coUnc && tep.length) {
+  if (coUnc && d.chi_doc) {
+    h_ += '<div style="font-size:13px;color:#475467;line-height:1.6;padding-bottom:4px">Đã có uỷ nhiệm chi. Tệp đang ẩn vì có số tài khoản của khách, chỉ Bán hàng và Kế toán mở được.</div>';
+  } else if (coUnc && tep.length) {
     /* Anh UNC ve thanh HINH NHO chu khong con la mot dong ten tep
        IMG_xxx.jpg (anh Viet 20/08/2026: "Dung the img de render anh duoi
        dang Thumbnail nho, click vao thi phong to"). Ruot anh di qua duong
@@ -3556,7 +3562,7 @@ function mvChuQua(ds) {
   if (!ds.length) return '';
   var dong = ds.map(function (q) {
     return '<div style="margin-top:6px;font-size:13px;color:' + (q.con ? '#067a5f' : '#667085') + '">🎁 ' + h(q.ten) + ': ' +
-      money(q.da) + (q.so ? '/' + money(q.so) : '') + ' đơn' + (q.den_ngay ? ', tới hết ' + mvNgay(q.den_ngay) : '') + (q.con ? '' : '. Đã ngừng tặng') + '</div>';
+      (q.so_mon ? money(q.da_mon) + '/' + money(q.so_mon) + ' món, ' : '') + money(q.da) + (q.so ? '/' + money(q.so) : '') + ' đơn' + (q.den_ngay ? ', tới hết ' + mvNgay(q.den_ngay) : '') + (q.con ? '' : '. Đã ngừng tặng') + '</div>';
   });
   if (dong.length === 1) return '<div id="mvQua">' + dong[0] + '</div>';
   /* Từ hai chương trình thì một dòng đếm, bấm mới mở: chương trình cũ dồn lại không đẩy hàng tab xuống (Codex #1160). */
@@ -3650,7 +3656,7 @@ function mvKhop(x, q) {
 
 function mvLocDs(ds) {
   var r = mvSapXep(ds).filter(function (x) { return mvKhop(x, MV.tim); });
-  if (MV.loc !== 'all') r = r.filter(function (x) { return mvNhomCua(x) === MV.loc; });
+  r = r.filter(function (x) { return locQua(MV.loc, function (k) { return k === 'all' || mvNhomCua(x) === k; }); });
   return r;
 }
 
@@ -3669,7 +3675,7 @@ function mvVeSanPham(ds) {
     ['con', 'Còn bán', '#0a8a4a'],
     ['hop', 'Theo hộp', '#7c3aed']
   ];
-  return '<div style="padding:0 2px 9px">' + locGon([{ ten: 'Tình trạng', html: '<div style="display:flex;gap:6px">' +
+  return '<div style="padding:0 2px 9px">' + locGon([{ ten: 'Tình trạng', tap: MV.loc === 'all' ? '' : MV.loc, html: '<div style="display:flex;gap:6px">' +
     CHIP.map(function (c) {
       if (!dem[c[0]] && c[0] !== 'all') return '';
       var on = MV.loc === c[0];
@@ -4934,7 +4940,8 @@ function hdKhoiBanChot(hd) {
       h(hd.tep_chot_nguoi || '') + ' tải lên lúc ' + h(String(hd.tep_chot_luc || '').slice(0, 16)) + '</div>' +
       (hd.tep_chot_ghi_chu ? '<div style="font-size:12px;color:#065f46;margin-top:4px;line-height:1.55">' + h(hd.tep_chot_ghi_chu) + '</div>' : '') +
       '<div style="font-size:12px;color:#065f46;margin-top:6px;line-height:1.6">' +
-      'Tờ gửi khách và tờ đem đi ký là bản này. Nút Xuất PDF tự sinh đã tắt.</div>' +
+      'Tờ gửi khách và tờ đem đi ký là bản này. Nút Xuất PDF tự sinh đã tắt.' +
+      (/^(\/|https?:)/.test(hd.tep_hop_dong_chot) ? '' : ' ' + h(hd.tep_hop_dong_chot)) + '</div>' +
       '<div style="display:flex;gap:8px;margin-top:9px">' +
       '<button class="btn gh" id="hdChotDoi" style="margin:0;flex:1;padding:8px 10px;font-size:13px">Đổi tệp khác</button>' +
       '<button class="btn gh" id="hdChotGo" style="margin:0;flex:1;padding:8px 10px;font-size:13px">Gỡ, dùng lại bản máy</button>' +

@@ -85,14 +85,14 @@ def _():
 	k = _thu_mau("khach")
 	dung("khach thay quay", "9 Trần Cao Vân" in k and "21 Phạm Ngọc Thạch" in k)
 	dung("khach thay hotline", tk.HOTLINE in k)
-	dung("khach thay web dat banh", tk.WEB_DAT_BANH in k)
+	dung("khach thay web dat banh", "Đặt bánh online: " + tk.WEB_DAT_BANH in k)
 	dung("khach KHONG thay Zalo anh Viet", "0901" not in k)
 	dung("khach KHONG thay ma so thue", "0318561568" not in k)
 
 	n = _thu_mau("ncc")
 	dung("ncc thay phap nhan", "CÔNG TY TNHH PATISSERIE VAGABOND" in n)
 	dung("ncc thay ma so thue", "0318561568" in n)
-	dung("ncc KHONG thay dat banh online", tk.WEB_DAT_BANH not in n)
+	dung("ncc KHONG thay dat banh online", "Đặt bánh online" not in n)
 	dung("ncc KHONG thay Zalo", "0901" not in n)
 
 	v = _thu_mau("nhan_vien")

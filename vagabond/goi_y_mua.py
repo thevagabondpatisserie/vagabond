@@ -27,6 +27,8 @@ import json
 import frappe
 from vagabond.quyen_vao import kiem_doc_o
 
+from vagabond.bo_loc_luu import dieu_kien, tri_sach
+
 try:
 	from frappe.rate_limiter import rate_limit
 except Exception:  # bản giả trong ca kiểm
@@ -494,7 +496,8 @@ def _quyen(ds=QUYEN):
 def man_hinh(trang_thai=None, tim=None):
 	"""Dữ liệu màn Món đi kèm: các cặp gom theo món gốc, cài đặt, món dưới mức giữ, báo cáo."""
 	kiem_doc_o("MONDK", lambda: _quyen())
-	loc = {"trang_thai": trang_thai} if trang_thai in TRANG_THAI else {}
+	tt = tri_sach(trang_thai, TRANG_THAI)
+	loc = {"trang_thai": dieu_kien(tt)} if tt else {}
 	rows = frappe.get_all(DOCTYPE, filters=loc, fields=["name", "mon_goc", "nhom_goc", "mon_goi_y", "ten_goi_y", "ly_do_vn", "ly_do_en",
 		"trang_thai", "ghim_tu", "ghim_den", "uu_tien", "nguon"], order_by="mon_goc asc, uu_tien asc, modified desc", limit_page_length=0,
 		ignore_permissions=True)

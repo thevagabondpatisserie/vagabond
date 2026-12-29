@@ -225,6 +225,15 @@ def dong(nguon, ma, ngay, khach, mon, diem="", gio="", tt="cho_giao", nhan_tt=No
 	}
 
 
+def gan_khach_cu(rows, so, dau):
+	"""THUẦN: r["khach_cu"] 1 hoặc 0. so: {khoá dòng: số}; dau: {số: ngày mua lần đầu}. Mua lần đầu đúng ngày lên đơn là
+	chính đơn này nên vẫn là khách mới. Nguồn không ghi ngày lên đơn thì so với ngày nhận."""
+	for r in rows:
+		s = so.get(r["khoa"])
+		if s:
+			r["khach_cu"] = 1 if dau.get(s) and dau[s][:10] < str(r.get("tao") or r.get("ngay") or "")[:10] else 0
+
+
 def ma_tran(ma):
 	"""Mã chỉ còn chữ và số, viết hoa: khách đọc có gạch hay không (nội dung chuyển khoản bỏ gạch) đều so được. THUẦN."""
 	return re.sub(r"[^A-Z0-9]", "", bo_dau(ma).upper())
@@ -234,6 +243,60 @@ def giong_ma(ma):
 	"""Chuỗi đủ dài và có số thì mới đi tìm như một mã đơn. Số điện thoại không phải mã. THUẦN."""
 	k = ma_tran(ma)
 	return len(k) >= 5 and bool(re.search(r"[0-9]", k)) and not re.match(r"^(0|84)[0-9]{8,}$", k)
+
+
+def la_do_kem(ma, bep):
+	"""Dĩa, nĩa, nến, phí giao: đếm riêng để số bánh cần chuẩn bị là số bánh thật. THUẦN.
+	bep: các mã bếp làm trong khoảng đang đọc, None khi đọc hỏng (không đoán). Rỗng vẫn là câu trả lời thật."""
+	return bep is not None and bool(ma) and ma not in bep
+
+
+MA_TOI_DA = 20
+
+
+def tach_ma(chu):
+	"""Nhiều mã dán một lượt, cách nhau bằng dấu cách, dấu phẩy hay xuống dòng: ["101495", "101496"]. Trống khi chữ gõ
+	không phải nhiều mã (một mã có dấu cách, tên khách, số điện thoại viết rời). THUẦN. Cùng phép với sddNhieuMa ở màn."""
+	ds = [x for x in re.split(r"[\s,;]+", str(chu or "").strip()) if x]
+	if len(ds) < 2 or re.match(r"^\+?(0|84)[0-9]{8,10}$", "".join(ds)) or not all(giong_ma(x) for x in ds):
+		return []
+	ra, da = [], set()
+	for x in ds:
+		if ma_tran(x) not in da:
+			da.add(ma_tran(x))
+			ra.append(x)
+	return ra[:MA_TOI_DA]
+
+
+# Đơn mới (anh Việt giao 29/12/2026, Sales báo sót đơn): nơi ghi "đã mở" là View Log của Frappe, theo chứng từ gốc của đơn.
+XEM_DT = {"web": "Vagabond Don Web", "so": "Vagabond So Don", "vd": "Van Don", "dat": "Sales Order"}
+MOI_NGAY = 7
+
+
+def khoa_xem(r):
+	"""Các chứng từ mang đơn này, đầu danh sách là nơi ghi khi mở: ["web:DW-1", "so:VGB1", "vd:VD-1"]. THUẦN.
+	Đơn web có mã VGB sau khi vào sổ, có vận đơn sau nữa: hỏi đủ mọi nơi để đơn đã mở không thành Mới lần nữa."""
+	ds = []
+	if r.get("nguon") in ("web", "quay") and r.get("mo"):
+		ds.append("web:" + r["mo"])
+	if r.get("don_erp"):
+		ds.append("so:" + r["don_erp"])
+	if r.get("nguon") in ("dat_truoc", "si") and r.get("mo"):
+		ds.append("dat:" + r["mo"])
+	if r.get("vd"):
+		ds.append("vd:" + r["vd"])
+	return ds
+
+
+def la_moi(r, da_mo, tu):
+	"""Đơn chưa nhân viên bán hàng nào mở. tu: mốc 'YYYY-MM-DD HH:MM', đơn lên trước đó thì thôi. THUẦN.
+	Đơn Sales tự lên thì người lên đã biết; đơn đã có người giao, đang giao, đã xong thì đã có người xử lý."""
+	if da_mo or not r.get("xem") or not r.get("dat") or r["dat"] < tu:
+		return False
+	if r.get("nguon") in ("chat", "tay") and r.get("sales"):
+		return False
+	v = r.get("vdo") or {}
+	return r.get("nhom") in ("xu", "tra", "gan", "lay") and not v.get("shipper") and not v.get("booking_id")
 
 
 def ma_nguon(r, tang=""):
@@ -538,8 +601,15 @@ def nhan_thu(r):
 	return "Khách đã trả, không thu khi giao"
 
 
+def trong_ngay(r):
+	"""Đơn phát sinh trong ngày (anh Việt 29/12/2026): ngày đặt trùng ngày nhận, kiểu đơn gấp. Không biết lúc đặt thì không tính."""
+	dat = str(r.get("dat") or "")[:10]
+	return len(dat) == 10 and dat == str(r.get("ngay") or "")[:10]
+
+
 def tre_giao(r, hom_nay):
-	"""Đơn đã qua ngày nhận mà chưa xong (chip Trễ giao, như thẻ của Pancake)."""
+	"""Đơn đã qua ngày nhận mà chưa xong (chip Đơn cũ chưa xong). Phần lớn là chưa bấm Đã giao, nên chỉ để lọc,
+	không cảnh báo; đơn có thể quên giao thì ở chong_nham.quen_giao."""
 	return str(r.get("ngay") or "")[:10] < str(hom_nay)[:10] and r.get("tt") in ("cho_tt", "cho_giao", "can_xu")
 
 

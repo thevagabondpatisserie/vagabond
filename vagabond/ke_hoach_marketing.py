@@ -32,6 +32,8 @@ import frappe
 
 from vagabond.brief_thiet_ke import ngay
 
+from vagabond.bo_loc_luu import dk_sql, tri, tri_sach
+
 DT = "Vagabond Ke Hoach MKT"
 DT_VIEC = "Vagabond Ke Hoach MKT Viec"
 
@@ -533,9 +535,9 @@ def danh_sach(trang_thai=None, mau=None, khoang=None, tim=None, trang=1):
 	if not soan:
 		dk["nguoi"] = "exists (select 1 from `tab%s` m where m.parent = k.name and m.parenttype = '%s' and m.nguoi = %%(toi)s)" % (DT_VIEC, DT)
 		gt["toi"] = frappe.session.user
-	if mau in MAU:
-		dk["mau"] = "k.mau = %(mau)s"
-		gt["mau"] = mau
+	m, v = dk_sql("k.mau", mau, MAU, "mau")
+	if m:
+		dk["mau"], gt["mau"] = m, v
 	tu, den = khoang_ngay(khoang, hn)
 	if tu:
 		dk["khoang"] = "k.ngay between %(tu)s and %(den)s"
@@ -544,13 +546,18 @@ def danh_sach(trang_thai=None, mau=None, khoang=None, tim=None, trang=1):
 	if tim:
 		dk["tim"] = "(k.ten like %(tim)s or k.name like %(tim)s)"
 		gt["tim"] = "%" + tim.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
-	if trang_thai == "mo":
-		dk["tt"] = mo
-	elif trang_thai == "tre":
-		dk["tt"] = mo + " and " + tre
-	elif trang_thai in TRANG_THAI:
-		dk["tt"] = "k.trang_thai = %(tt)s"
-		gt["tt"] = trang_thai
+
+	def _tt(k):
+		if k == "mo":
+			return mo
+		if k == "tre":
+			return mo + " and " + tre
+		return "k.trang_thai = " + frappe.db.escape(k)
+
+	tru, chon = tri(tri_sach(trang_thai, ("mo", "tre") + TRANG_THAI))
+	if chon:
+		# ifnull: dòng thiếu hạn cho ra NULL, loại trừ mà không bọc thì dòng đó biến mất.
+		dk["tt"] = ("not " if tru else "") + "ifnull(%s, 0)" % " or ".join("(%s)" % _tt(k) for k in chon)
 
 	def _where(bo=""):
 		return " from `tab%s` k where " % DT + (" and ".join("(%s)" % v for k, v in dk.items() if k != bo) or "1=1")

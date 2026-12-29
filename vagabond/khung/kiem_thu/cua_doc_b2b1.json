@@ -131,7 +131,18 @@
     },
     "scrDuChi": {
       "api": [
+        "frappe.client.get",
+        "frappe.client.get_list",
+        "frappe.desk.form.utils.add_comment",
+        "frappe.model.workflow.apply_workflow",
         "upload_file",
+        "vagabond.coc_app.can_coc",
+        "vagabond.coc_app.danh_sach",
+        "vagabond.coc_app.go_duoc",
+        "vagabond.coc_app.go_hoa_don_da_noi",
+        "vagabond.coc_app.noi_sao_ke_coc",
+        "vagabond.coc_app.sao_ke_coc",
+        "vagabond.coc_app.tra_truoc_xem",
         "vagabond.doi_chieu_app.bo",
         "vagabond.doi_chieu_app.danh_sach",
         "vagabond.doi_chieu_app.gan",
@@ -146,6 +157,9 @@
         "vagabond.du_chi.luu",
         "vagabond.du_chi.luu_so_ngay_no",
         "vagabond.du_chi.soan_lai",
+        "vagabond.duyet_chi.them_chung_tu",
+        "vagabond.duyet_chi.tinh_hinh",
+        "vagabond.duyet_chi.xac_nhan_da_chuyen",
         "vagabond.ho_so_bo_sung.danh_dau_cho_hoa_don",
         "vagabond.ho_so_bo_sung.danh_sach_hoa_don",
         "vagabond.ho_so_bo_sung.go_noi",
@@ -168,6 +182,7 @@
         "vagabond.ho_so_tt.gui_email_ncc",
         "vagabond.ho_so_tt.kiem_sepay",
         "vagabond.ho_so_tt.noi_dung_chuyen_khoan",
+        "vagabond.ho_so_tt.phieu_tra_truoc_apptt",
         "vagabond.ho_so_tt.sua_tk_nhan",
         "vagabond.ho_so_tt.tim_giao_dich",
         "vagabond.ho_so_tt.xem_to_app",
@@ -186,12 +201,21 @@
         "vagabond.lich_du_chi.luu_muc",
         "vagabond.lich_du_chi.noi_app",
         "vagabond.lich_du_chi.xoa_muc",
+        "vagabond.lo_chi.chi_tiet",
+        "vagabond.lo_chi.da_chia_se",
+        "vagabond.lo_chi.gui_bgd",
+        "vagabond.lo_chi.xem_bgd",
+        "vagabond.phieu_tra_truoc_app.ds_tk_nhan",
+        "vagabond.phieu_tra_truoc_app.duyet",
         "vagabond.ra_app.mot",
         "vagabond.ra_du_chi.dot",
         "vagabond.tam_ung_app.bo_can",
         "vagabond.tam_ung_app.can",
         "vagabond.tam_ung_app.danh_sach",
+        "vagabond.tep_dinh_kem.go_ra",
+        "vagabond.tep_dinh_kem.nap_tam",
         "vagabond.tra_tien_app.dinh_unc",
+        "vagabond.tra_tien_app.ds_unc",
         "vagabond.tra_tien_app.go_unc"
       ],
       "chua_ro": [
@@ -206,6 +230,18 @@
         [
           "scrKhopSepay",
           "api(o.api_doc || 'vagabond.doi_soat_sepay.ung_vien', Object.assign(o.api_doc ? {} : {loai:o.loai, ma_phieu:o.ma}, loc, o.tham_so_doc || {}))"
+        ],
+        [
+          "lcGoi",
+          "api('vagabond.lo_chi.' + phuong, ts)"
+        ],
+        [
+          "lcUpTho",
+          "fetch('/api/method/upload_file', {\n      method: 'POST', credentials: 'same-origin', cache: 'no-store',\n      headers: { 'X-Frappe-CSRF-Token': csrfTok() }, body: fd\n    })"
+        ],
+        [
+          "lcChiaSe",
+          "fetch(ds[i].url, { credentials: 'same-origin' })"
         ]
       ],
       "da_ra": true
@@ -995,8 +1031,6 @@
         "vagabond.doi_chieu_app.gan",
         "vagabond.doi_chieu_app.nho_mau",
         "vagabond.doi_soat_sepay.ung_vien",
-        "vagabond.duyet_chi.chuoi_duyet",
-        "vagabond.duyet_chi.dinh_unc_sau",
         "vagabond.duyet_chi.them_chung_tu",
         "vagabond.duyet_chi.tinh_hinh",
         "vagabond.duyet_chi.xac_nhan_da_chuyen",
@@ -1063,6 +1097,7 @@
         "vagabond.lo_chi.da_chia_se",
         "vagabond.lo_chi.ds",
         "vagabond.lo_chi.gui_bgd",
+        "vagabond.lo_chi.nap_tep_mb",
         "vagabond.lo_chi.tao",
         "vagabond.lo_chi.ung_vien",
         "vagabond.lo_chi.xem_bgd",
@@ -1070,6 +1105,8 @@
         "vagabond.ngan_hang.tim",
         "vagabond.nha_cung_cap.danh_muc",
         "vagabond.nha_cung_cap.tao",
+        "vagabond.phieu_tra_truoc_app.ds_tk_nhan",
+        "vagabond.phieu_tra_truoc_app.duyet",
         "vagabond.ra_app.ds",
         "vagabond.ra_app.duyet",
         "vagabond.ra_app.mot",
@@ -2253,6 +2290,10 @@
           "scrXkView"
         ],
         "vagabond.xuat_kho.yeu_cau_cho_chuyen": [
+          "scrXkCkNew",
+          "scrXkCkNew"
+        ],
+        "vagabond.chuyen_nhanh.mon_may_tinh": [
           "scrXkCkNew",
           "scrXkCkNew"
         ]
@@ -3542,6 +3583,14 @@
         "vagabond.bao_gia_mua.xem_thu": [
           "bgmTinh",
           "bgmTinh"
+        ],
+        "vagabond.dac_diem_hang.luu": [
+          "gmSuaGia",
+          "gmSuaGia"
+        ],
+        "vagabond.dac_diem_hang.luu_quy_cach": [
+          "gmSuaGia",
+          "gmSuaGia"
         ],
         "vagabond.dat_san.luu_link": [
           "dsaHopLink",
@@ -7314,14 +7363,6 @@
       "loai": "ghi",
       "ly_do": "Thao tác lập, sửa, duyệt, đối soát, gửi, tải vào hoặc gỡ dữ liệu; giữ nguyên cửa thao tác cũ. Không cấp từ quyền đọc ô, không tự gọi khi mở màn chỉ đọc."
     },
-    "vagabond.duyet_chi.chuoi_duyet": {
-      "loai": "dung_chung",
-      "ly_do": "Giữ cửa vai/quyền chứng từ cũ cho màn khác hoặc ô chọn trong thao tác. Nhánh chỉ thêm ô không gọi cửa này; chi tiết của ô dùng API hậu tố riêng, nút thao tác lấy từ vai cũ."
-    },
-    "vagabond.duyet_chi.dinh_unc_sau": {
-      "loai": "ghi",
-      "ly_do": "Thao tác lập, sửa, duyệt, đối soát, gửi, tải vào hoặc gỡ dữ liệu; giữ nguyên cửa thao tác cũ. Không cấp từ quyền đọc ô, không tự gọi khi mở màn chỉ đọc."
-    },
     "vagabond.duyet_chi.them_chung_tu": {
       "loai": "ghi",
       "ly_do": "Thao tác lập, sửa, duyệt, đối soát, gửi, tải vào hoặc gỡ dữ liệu; giữ nguyên cửa thao tác cũ. Không cấp từ quyền đọc ô, không tự gọi khi mở màn chỉ đọc."
@@ -8377,511 +8418,29 @@
       "ly_do": "Cửa PO cố định; danh sách và chi tiết dùng DTO hẹp, tải ZIP luôn giữ vai Thu mua cũ.",
       "ham_gac": "kiem_doc_o"
     },
-    "vagabond.ho_so_nhan_su.gui_lai_thu_moi": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.onboard.duyet": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.onboard.gui": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.onboard.luu": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.onboard.pns_duyet": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.onboard.pns_tra_lai": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.onboard.tra_lai": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.onboard.xem": {"loai": "dung_chung", "ly_do": "Cửa vai hoặc hồ sơ cá nhân dùng chung với màn khác, nhận việc, bộ chọn hay việc bắt buộc. Nhánh chỉ thêm ô không gọi cửa này."},
-    "vagabond.onboard.xem_nsnv": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["NSNV"]},
-    "vagabond.tuyen_dung.bat_tat_vi_tri": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.tuyen_dung.bo_phan_onboard": {"loai": "dung_chung", "ly_do": "Bộ chọn nhận việc đọc thẳng Department từ nguồn chung, giữ vai cũ, không đọc ứng viên và không gác TD."},
-    "vagabond.tuyen_dung.cap_nhat": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.tuyen_dung.cham": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.tuyen_dung.cham_lai": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.tuyen_dung.ghi_cong_thu": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.tuyen_dung.ghi_lien_he": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.tuyen_dung.ho_so_ai": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["TD"]},
-    "vagabond.tuyen_dung.loai": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.tuyen_dung.luu_vi_tri": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.tuyen_dung.tai_cv_app": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.tuyen_dung.them_ho_so": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.tuyen_dung.tong_quan": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["TD"]},
-    "vagabond.kpi.cai_dat": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Màn con KPICD nhận lối KPI hoặc NSCD bằng o_vao; ngoài ảnh chụp giữ vai cũ, DTO chỉ trả số bộ và số bậc.", "o": ["KPICD"]},
-    "vagabond.kpi.cai_dat_kpi": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["KPI"]},
-    "vagabond.kpi.cham": {"loai": "dung_chung", "ly_do": "Cửa vai hoặc hồ sơ cá nhân dùng chung với màn khác, nhận việc, bộ chọn hay việc bắt buộc. Nhánh chỉ thêm ô không gọi cửa này."},
-    "vagabond.kpi.chi_tiet": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Chính mình không gác; phiếu khác gác KPI trước get_doc và luôn đòi vai _kiem_quyen, không có nhánh mở rộng chi tiết.", "o": ["KPI"]},
-    "vagabond.kpi.danh_sach": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["KPI"]},
-    "vagabond.kpi.day_chi": {"loai": "dung_chung", "ly_do": "Cửa vai hoặc hồ sơ cá nhân dùng chung với màn khác, nhận việc, bộ chọn hay việc bắt buộc. Nhánh chỉ thêm ô không gọi cửa này."},
-    "vagabond.kpi.dung_phieu": {"loai": "dung_chung", "ly_do": "Cửa vai hoặc hồ sơ cá nhân dùng chung với màn khác, nhận việc, bộ chọn hay việc bắt buộc. Nhánh chỉ thêm ô không gọi cửa này."},
-    "vagabond.kpi.duyet": {"loai": "dung_chung", "ly_do": "Cửa vai hoặc hồ sơ cá nhân dùng chung với màn khác, nhận việc, bộ chọn hay việc bắt buộc. Nhánh chỉ thêm ô không gọi cửa này."},
-    "vagabond.kpi.luu_cai_dat": {"loai": "dung_chung", "ly_do": "Cửa vai hoặc hồ sơ cá nhân dùng chung với màn khác, nhận việc, bộ chọn hay việc bắt buộc. Nhánh chỉ thêm ô không gọi cửa này."},
-    "vagabond.kpi.tra_lai": {"loai": "dung_chung", "ly_do": "Cửa vai hoặc hồ sơ cá nhân dùng chung với màn khác, nhận việc, bộ chọn hay việc bắt buộc. Nhánh chỉ thêm ô không gọi cửa này."},
-    "vagabond.kpi.cua_toi": {"loai": "dung_chung", "ly_do": "Đọc hồ sơ hoặc phiếu chính người đăng nhập, phục vụ việc cá nhân bắt buộc; không thuộc phạm vi thu ô."},
-    "vagabond.kpi.tu_khai": {"loai": "dung_chung", "ly_do": "Cửa vai hoặc hồ sơ cá nhân dùng chung với màn khác, nhận việc, bộ chọn hay việc bắt buộc. Nhánh chỉ thêm ô không gọi cửa này."},
-    "vagabond.kpi.y_kien": {"loai": "dung_chung", "ly_do": "Cửa vai hoặc hồ sơ cá nhân dùng chung với màn khác, nhận việc, bộ chọn hay việc bắt buộc. Nhánh chỉ thêm ô không gọi cửa này."},
-    "vagabond.bao_cao_ns.xuat_excel": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["NSNV", "NSBAO"]},
-    "vagabond.bao_tri.cai_dat": {"loai": "dung_chung", "ly_do": "Cửa vai hoặc hồ sơ cá nhân dùng chung với màn khác, nhận việc, bộ chọn hay việc bắt buộc. Nhánh chỉ thêm ô không gọi cửa này."},
-    "vagabond.bao_tri.chi_tiet": {"loai": "dung_chung", "ly_do": "Cửa vai hoặc hồ sơ cá nhân dùng chung với màn khác, nhận việc, bộ chọn hay việc bắt buộc. Nhánh chỉ thêm ô không gọi cửa này."},
-    "vagabond.bao_tri.danh_sach": {"loai": "dung_chung", "ly_do": "Cửa vai hoặc hồ sơ cá nhân dùng chung với màn khác, nhận việc, bộ chọn hay việc bắt buộc. Nhánh chỉ thêm ô không gọi cửa này."},
-    "vagabond.bao_tri.doc_tem": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.bao_tri.ds_de_nghi_chi": {"loai": "dung_chung", "ly_do": "Cửa vai hoặc hồ sơ cá nhân dùng chung với màn khác, nhận việc, bộ chọn hay việc bắt buộc. Nhánh chỉ thêm ô không gọi cửa này."},
-    "vagabond.bao_tri.ds_tho": {"loai": "dung_chung", "ly_do": "Cửa vai hoặc hồ sơ cá nhân dùng chung với màn khác, nhận việc, bộ chọn hay việc bắt buộc. Nhánh chỉ thêm ô không gọi cửa này."},
-    "vagabond.bao_tri.ghi": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.bao_tri.luu_may": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.bien_dong_ns.cu_cua": {"loai": "dung_chung", "ly_do": "Cửa vai hoặc hồ sơ cá nhân dùng chung với màn khác, nhận việc, bộ chọn hay việc bắt buộc. Nhánh chỉ thêm ô không gọi cửa này."},
-    "vagabond.bien_dong_ns.cu_cua_nsbd": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["NSBD"]},
-    "vagabond.bien_dong_ns.ds": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["NSBD"]},
-    "vagabond.bien_dong_ns.nguoi_chon_nsbd": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["NSBD"]},
-    "vagabond.bien_dong_ns.tao": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.bien_dong_ns.xu_ly": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.chuyen_ho_so.chay_thu": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.chuyen_ho_so.chay_thu_duyet": {"loai": "dung_chung", "ly_do": "Cửa vai hoặc hồ sơ cá nhân dùng chung với màn khác, nhận việc, bộ chọn hay việc bắt buộc. Nhánh chỉ thêm ô không gọi cửa này."},
-    "vagabond.chuyen_ho_so.chay_thu_phep": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.chuyen_ho_so.chay_thu_tv": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.chuyen_ho_so.chuyen_that": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.chuyen_ho_so.duyet_ipos": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.chuyen_ho_so.loai_phep": {"loai": "dung_chung", "ly_do": "Cửa vai hoặc hồ sơ cá nhân dùng chung với màn khác, nhận việc, bộ chọn hay việc bắt buộc. Nhánh chỉ thêm ô không gọi cửa này."},
-    "vagabond.chuyen_ho_so.moi_tai_khoan": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.chuyen_ho_so.nhap_phep": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.chuyen_ho_so.nhap_tv": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.ho_so_nhan_su.cua_toi": {"loai": "dung_chung", "ly_do": "Đọc hồ sơ hoặc phiếu chính người đăng nhập, phục vụ việc cá nhân bắt buộc; không thuộc phạm vi thu ô."},
-    "vagabond.ho_so_nhan_su.dong_y": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.ho_so_nhan_su.duyet": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.ho_so_nhan_su.gui": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.ho_so_nhan_su.luu_cong_viec": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.ho_so_nhan_su.luu_phan": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.ho_so_nhan_su.mo_lai_tep": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.ho_so_nhan_su.ngan_hang_chon": {"loai": "dung_chung", "ly_do": "Cửa vai hoặc hồ sơ cá nhân dùng chung với màn khác, nhận việc, bộ chọn hay việc bắt buộc. Nhánh chỉ thêm ô không gọi cửa này."},
-    "vagabond.ho_so_nhan_su.tai_tep": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.ho_so_nhan_su.tra_lai": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.ho_so_nhan_su.xem": {"loai": "dung_chung", "ly_do": "Cửa vai hoặc hồ sơ cá nhân dùng chung với màn khác, nhận việc, bộ chọn hay việc bắt buộc. Nhánh chỉ thêm ô không gọi cửa này."},
-    "vagabond.ho_so_nhan_su.xem_nsnv": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["NSNV"]},
-    "vagabond.ho_so_nhan_su.xem_tep": {"loai": "dung_chung", "ly_do": "Cửa vai hoặc hồ sơ cá nhân dùng chung với màn khác, nhận việc, bộ chọn hay việc bắt buộc. Nhánh chỉ thêm ô không gọi cửa này."},
-    "vagabond.ho_so_nhan_su.xoa_tep": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.quyen_bo_phan.luu_nguoi": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.quyen_bo_phan.xem_nguoi_nsnv": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["NSNV"]},
-    "vagabond.quyen_bo_phan.xem_nsnv": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["NSNV"]},
-    "vagabond.tai_san_ban_giao.ban_giao": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.tai_san_ban_giao.bien_ban": {"loai": "dung_chung", "ly_do": "Cửa vai hoặc hồ sơ cá nhân dùng chung với màn khác, nhận việc, bộ chọn hay việc bắt buộc. Nhánh chỉ thêm ô không gọi cửa này."},
-    "vagabond.tai_san_ban_giao.cua_toi": {"loai": "dung_chung", "ly_do": "Cửa vai hoặc hồ sơ cá nhân dùng chung với màn khác, nhận việc, bộ chọn hay việc bắt buộc. Nhánh chỉ thêm ô không gọi cửa này."},
-    "vagabond.tai_san_ban_giao.ds_nhan_vien": {"loai": "dung_chung", "ly_do": "Cửa vai hoặc hồ sơ cá nhân dùng chung với màn khác, nhận việc, bộ chọn hay việc bắt buộc. Nhánh chỉ thêm ô không gọi cửa này."},
-    "vagabond.tai_san_ban_giao.huy": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.tai_san_ban_giao.nhan": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.tai_san_ban_giao.thu_ve": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.tai_san_ban_giao.xu_ly_thieu": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.thu_viec.chay_thu_ct": {"loai": "dung_chung", "ly_do": "Cửa vai hoặc hồ sơ cá nhân dùng chung với màn khác, nhận việc, bộ chọn hay việc bắt buộc. Nhánh chỉ thêm ô không gọi cửa này."},
-    "vagabond.thu_viec.duyet": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.thu_viec.ghi_ct": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.thu_viec.ghi_nhan_tv": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.thu_viec.gui": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.thu_viec.luu": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.thu_viec.mo": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.thu_viec.nhan_vien": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["NSNV"]},
-    "vagabond.thu_viec.pns_tra_lai": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.thu_viec.pns_xong": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.thu_viec.tra_lai": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.thu_viec.xem": {"loai": "dung_chung", "ly_do": "Cửa vai hoặc hồ sơ cá nhân dùng chung với màn khác, nhận việc, bộ chọn hay việc bắt buộc. Nhánh chỉ thêm ô không gọi cửa này."},
-    "vagabond.thu_viec.xem_nsnv": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["NSNV"]},
-    "vagabond.moi_nhan_vien.chep_zalo": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.moi_nhan_vien.danh_sach": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["NSMOI"]},
-    "vagabond.moi_nhan_vien.gui_lai": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.moi_nhan_vien.huy": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.moi_nhan_vien.moi": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.bao_cao_ns.cai_dat_tong_quan": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["NSCD"]},
-    "vagabond.cham_cong.xem_anh_nsdy": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["NSDY"]},
-    "vagabond.yeu_cau_ns.ds_duyet": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["NSDY"]},
-    "vagabond.yeu_cau_ns.xu_ly": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.cham_cong.chep_tuan_truoc": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.cham_cong.gui_lich": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.cham_cong.luu_mau_lich": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.cham_cong.xep_bo": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.cham_cong.xep_lich_xem": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["NSXL"]},
-    "vagabond.cham_cong.xep_nhan": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.cham_cong.xep_nhan_het": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.cham_cong.xep_them": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.cham_cong.xep_theo_mau": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.cham_cong.xoa_mau_lich": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.lich_tu_chay.nguoi_cho": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["NSXL"]},
-    "vagabond.lich_tu_chay.xep_vao": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.cong_viec.cai_dat_luu": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.cong_viec.cai_dat_xem": {"loai": "dung_chung", "ly_do": "Cửa vai hoặc hồ sơ cá nhân dùng chung với màn khác, nhận việc, bộ chọn hay việc bắt buộc. Nhánh chỉ thêm ô không gọi cửa này."},
-    "vagabond.cong_viec.cham_diem": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.cong_viec.chi_tiet": {"loai": "cua", "ham_gac": "_doc_chi_tiet", "ly_do": "Cửa NSCV có điều kiện trong lõi _doc_chi_tiet(gac_o=True); việc chính mình không gác, giữ phạm vi và lỗi cũ. Lõi sau ghi mặc định không gác.", "o": ["NSCV"]},
-    "vagabond.cong_viec.danh_sach": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Chỉ gác NSCV khi pv quản lý không None, nhân viên vẫn đọc việc ca của mình qua Chấm công và chuông.", "o": ["NSCV"]},
-    "vagabond.cong_viec.diem_hoan_thanh": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["NSCV"]},
-    "vagabond.cong_viec.dua_vao_danh_gia": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.cong_viec.xem_tep": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Việc chính mình không gác NSCV; việc khác gác trước đọc File, vẫn giữ quan hệ và phạm vi cũ.", "o": ["NSCV"]},
-    "vagabond.cong_viec.xuat_diem": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["NSCV"]},
-    "vagabond.cham_cong.bang_cong": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["NSBC"]},
-    "vagabond.cham_cong.chi_tiet_ca": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["NSBC"]},
-    "vagabond.cham_cong.khoa_ky": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.cham_cong.sua_gio": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.cham_cong.xuat": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["NSBC"]},
-    "vagabond.lich_su_ns.xu_ly_tai_khoan": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.luong_ky.gui_lai": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.luong_ky.tai_tep": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["NSBC"]},
-    "vagabond.luong_ky.tinh_trang": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["NSBC"]},
-    "vagabond.trang_doi_tac_ns.bat_tat": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.trang_doi_tac_ns.cap": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.trang_doi_tac_ns.hien_nguoi": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.trang_doi_tac_ns.quan_ly": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["NSBC"]},
-    "vagabond.bo_phan_ns.ds_nscdc": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Màn con NSCDC nhận lối NSCD bằng o_vao; ngoài ảnh chụp giữ vai cũ, thêm ô không cấp thao tác hay dữ liệu riêng.", "o": ["NSCDC"]},
-    "vagabond.bo_phan_ns.luu": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.cham_cong.ap_goi_y_diem": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.cham_cong.cai_dat_luu": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.cham_cong.cai_dat_xem": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Màn con NSCDC nhận lối NSCD bằng o_vao; ngoài ảnh chụp giữ vai cũ, thêm ô không cấp thao tác hay dữ liệu riêng.", "o": ["NSCDC"]},
-    "vagabond.cham_cong.ds_nguoi_nscdc": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Màn con NSCDC nhận lối NSCD bằng o_vao; ngoài ảnh chụp giữ vai cũ, thêm ô không cấp thao tác hay dữ liệu riêng.", "o": ["NSCDC"]},
-    "vagabond.quyen_bo_phan.luu_bo_phan": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.quyen_bo_phan.xem_nscdc": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Màn con NSCDC nhận lối NSCD bằng o_vao; ngoài ảnh chụp giữ vai cũ, thêm ô không cấp thao tác hay dữ liệu riêng.", "o": ["NSCDC"]},
-    "vagabond.cham_cong.cai_dat_xem_nsq": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Màn con NSQ nhận lối NSCD bằng o_vao; ngoài ảnh chụp giữ vai cũ, thêm ô không cấp thao tác hay dữ liệu riêng.", "o": ["NSQ"]},
-    "vagabond.cham_cong.ds_nguoi_nsq": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Màn con NSQ nhận lối NSCD bằng o_vao; ngoài ảnh chụp giữ vai cũ, thêm ô không cấp thao tác hay dữ liệu riêng.", "o": ["NSQ"]},
-    "vagabond.bao_cao_ns.bao_cao_tong_quan": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["NSBAO"]},
-    "vagabond.onboard.cai_dat_luu": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.onboard.cai_dat_xem": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["NSCD"]},
-    "vagabond.quyen_bo_phan.soan_de_xuat": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.quyen_bo_phan.xem": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["NSCD"]},
-    "vagabond.quyen_bo_phan.xem_truoc": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["NSCD"]},
-    "vagabond.quyen_hieu_luc.ap_dung": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.quyen_hieu_luc.lich_su": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["NSCD"]},
-    "vagabond.quyen_hieu_luc.quay_lai": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.quyen_hieu_luc.tat": {"loai": "ghi", "ly_do": "Thao tác vẫn dùng vai và phạm vi nghiệp vụ cũ, ô chỉ đọc không cấp thêm quyền thao tác."},
-    "vagabond.quyen_hieu_luc.trang_thai": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["NSCD"]},
-    "vagabond.quyen_hieu_luc.xem_truoc": {"loai": "cua", "ham_gac": "kiem_doc_o", "ly_do": "Cửa cố định của ô; nhánh thao tác, xuất và dữ liệu riêng giữ kiểm vai và phạm vi cũ.", "o": ["NSCD"]},
-    "vagabond.tuyen_dung.xem_cv": {"loai": "cua", "ham_gac": "kiem_doc_o", "o": ["TD"], "ly_do": "Cửa cố định theo ô, kiểm trước dữ liệu; giữ vai thao tác và phạm vi của người đang đăng nhập."},
-    "vagabond.tuyen_dung.anh_ung_vien": {"loai": "cua", "ham_gac": "kiem_doc_o", "o": ["TD"], "ly_do": "Cửa cố định theo ô, kiểm trước dữ liệu; giữ vai thao tác và phạm vi của người đang đăng nhập."},
-    "vagabond.quyen_bo_phan.xem_nguoi": {"loai": "cua", "ham_gac": "kiem_doc_o", "o": ["NSCD"], "ly_do": "Cửa cố định theo ô, kiểm trước dữ liệu; giữ vai thao tác và phạm vi của người đang đăng nhập."},
-    "vagabond.viec_tu_dong.ds": {
-      "loai": "cua",
-      "ma_o": "CDTDH",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc cố định của ô cài đặt; thu trước dữ liệu, thêm ô chỉ DTO hoặc vẫn đòi vai thao tác cũ."
-    },
-    "vagabond.viec_tu_dong.luu": {
+    "vagabond.lo_chi.nap_tep_mb": {
       "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
+      "ly_do": "Thao tác lập, sửa, duyệt, đối soát, gửi, tải vào hoặc gỡ dữ liệu; giữ nguyên cửa thao tác cũ. Không cấp từ quyền đọc ô, không tự gọi khi mở màn chỉ đọc."
     },
-    "vagabond.diem_ban.danh_sach_cddb": {
-      "loai": "cua",
-      "ma_o": "CDDB",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc cố định của ô cài đặt; thu trước dữ liệu, thêm ô chỉ DTO hoặc vẫn đòi vai thao tác cũ."
+    "vagabond.phieu_tra_truoc_app.ds_tk_nhan": {
+      "loai": "dung_chung",
+      "ly_do": "Ô chọn tài khoản nhận trong thao tác của người lập phiếu, Thu mua, Kế toán; kiểm vai ngay trong hàm. Người chỉ thêm ô không có nút chọn nên không gọi."
     },
-    "vagabond.diem_ban.luu": {
+    "vagabond.phieu_tra_truoc_app.duyet": {
       "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
+      "ly_do": "Nút của đường duyệt phiếu chi, Frappe kiểm vai theo bước. Không cấp từ quyền đọc ô, không tự gọi khi mở màn chỉ đọc."
     },
-    "vagabond.diem_ban.bang_gia_diem": {
-      "loai": "cua",
-      "ma_o": "BGDB",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc cố định của ô cài đặt; thu trước dữ liệu, thêm ô chỉ DTO hoặc vẫn đòi vai thao tác cũ."
+    "vagabond.chuyen_nhanh.mon_may_tinh": {
+      "loai": "dung_chung",
+      "ly_do": "Món máy tính cho người lập phiếu điều chuyển, đòi vai kho ngay trong hàm. Màn chỉ xem không gọi."
     },
-    "vagabond.diem_ban.luu_gia": {
+    "vagabond.dac_diem_hang.luu": {
       "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
+      "ly_do": "Thao tác của Thu mua trên màn hiện có, giữ nguyên cửa vai cũ; thêm ô không mở quyền ghi."
     },
-    "vagabond.diem_ban.nap_excel_gia": {
-      "loai": "cua",
-      "ma_o": "BGDB",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc cố định của ô cài đặt; thu trước dữ liệu, thêm ô chỉ DTO hoặc vẫn đòi vai thao tác cũ."
-    },
-    "vagabond.diem_ban.xuat_excel_gia": {
-      "loai": "cua",
-      "ma_o": "BGDB",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc cố định của ô cài đặt; thu trước dữ liệu, thêm ô chỉ DTO hoặc vẫn đòi vai thao tác cũ."
-    },
-    "vagabond.chung_tu.cai_dat_khoa_so": {
-      "loai": "cua",
-      "ma_o": "CDKS",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc cố định của ô cài đặt; thu trước dữ liệu, thêm ô chỉ DTO hoặc vẫn đòi vai thao tác cũ."
-    },
-    "vagabond.chung_tu.dong_khoa_mot_to": {
+    "vagabond.dac_diem_hang.luu_quy_cach": {
       "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
-    },
-    "vagabond.chung_tu.ds_to_dang_mo": {
-      "loai": "cua",
-      "ma_o": "CDKS",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc cố định của ô cài đặt; thu trước dữ liệu, thêm ô chỉ DTO hoặc vẫn đòi vai thao tác cũ."
-    },
-    "vagabond.chung_tu.luu_khoa_so": {
-      "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
-    },
-    "vagabond.chung_tu.mo_khoa_mot_to": {
-      "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
-    },
-    "vagabond.pt_thanh_toan.danh_sach": {
-      "loai": "cua",
-      "ma_o": "CDPT",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc cố định của ô cài đặt; thu trước dữ liệu, thêm ô chỉ DTO hoặc vẫn đòi vai thao tác cũ."
-    },
-    "vagabond.pt_thanh_toan.luu": {
-      "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
-    },
-    "vagabond.tai_khoan.danh_sach_cdtk": {
-      "loai": "cua",
-      "ma_o": "CDTK",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc cố định của ô cài đặt; thu trước dữ liệu, thêm ô chỉ DTO hoặc vẫn đòi vai thao tác cũ."
-    },
-    "vagabond.tai_khoan.luu": {
-      "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
-    },
-    "vagabond.banh_web.dua_len_web": {
-      "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
-    },
-    "vagabond.danh_muc.cai_dat": {
-      "loai": "cua",
-      "ma_o": "CDSP",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc cố định của ô cài đặt; thu trước dữ liệu, thêm ô chỉ DTO hoặc vẫn đòi vai thao tác cũ."
-    },
-    "vagabond.danh_muc.day_sang_pancake": {
-      "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
-    },
-    "vagabond.danh_muc.gan_day": {
-      "loai": "cua",
-      "ma_o": "CDSP",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc cố định của ô cài đặt; thu trước dữ liệu, thêm ô chỉ DTO hoặc vẫn đòi vai thao tác cũ."
-    },
-    "vagabond.danh_muc.kiem_ma_tren_pancake": {
-      "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
-    },
-    "vagabond.danh_muc.tao": {
-      "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
-    },
-    "vagabond.danh_muc.xem_truoc": {
-      "loai": "cua",
-      "ma_o": "CDSP",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc cố định của ô cài đặt; thu trước dữ liệu, thêm ô chỉ DTO hoặc vẫn đòi vai thao tác cũ."
-    },
-    "vagabond.may_in.danh_sach": {
-      "loai": "cua",
-      "ma_o": "CDMI",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc cố định của ô cài đặt; thu trước dữ liệu, thêm ô chỉ DTO hoặc vẫn đòi vai thao tác cũ."
-    },
-    "vagabond.may_in.luu": {
-      "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
-    },
-    "vagabond.may_in.luu_can_tem": {
-      "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
-    },
-    "vagabond.ban_hang.cfg": {
-      "loai": "doc_chung",
-      "ly_do": "Tham chiếu cấu hình in của quầy, giữ cổng vai cũ và không mở thêm khi đọc cài đặt."
-    },
-    "vagabond.mau_in_quay.danh_sach": {
-      "loai": "cua",
-      "ma_o": "CDMU",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc cố định của ô cài đặt; thu trước dữ liệu, thêm ô chỉ DTO hoặc vẫn đòi vai thao tác cũ."
-    },
-    "vagabond.mau_in_quay.luu": {
-      "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
-    },
-    "vagabond.mau_in_quay.tra_mac_dinh": {
-      "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
-    },
-    "vagabond.quyen_quay.cai_dat": {
-      "loai": "cua",
-      "ma_o": "CDQQ",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc cố định của ô cài đặt; thu trước dữ liệu, thêm ô chỉ DTO hoặc vẫn đòi vai thao tác cũ."
-    },
-    "vagabond.quyen_quay.luu": {
-      "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
-    },
-    "vagabond.diem_han.cai_dat": {
-      "loai": "cua",
-      "ma_o": "CDHT",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc cố định của ô cài đặt; thu trước dữ liệu, thêm ô chỉ DTO hoặc vẫn đòi vai thao tác cũ."
-    },
-    "vagabond.diem_han.het_han": {
-      "loai": "cua",
-      "ma_o": "CDHT",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Nhánh xem thử của ô bị chặn trước dữ liệu; luôn cần vai cũ. Nhánh thực thi và lịch nền dùng lõi không gác ô."
-    },
-    "vagabond.diem_han.luu_cai_dat": {
-      "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
-    },
-    "vagabond.khach_hang.cai_dat_hang_cdht": {
-      "loai": "cua",
-      "ma_o": "CDHT",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc cố định của ô cài đặt; thu trước dữ liệu, thêm ô chỉ DTO hoặc vẫn đòi vai thao tác cũ."
-    },
-    "vagabond.khach_hang.luu_hang": {
-      "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
-    },
-    "vagabond.khach_hang.xet_lai": {
-      "loai": "cua",
-      "ma_o": "CDHT",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Nhánh xem thử của ô bị chặn trước dữ liệu; luôn cần vai cũ. Nhánh thực thi và lịch nền dùng lõi không gác ô."
-    },
-    "vagabond.ban_hang.cai_dat_cuoi_ngay": {
-      "loai": "cua",
-      "ma_o": "CDCN",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc cố định của ô cài đặt; thu trước dữ liệu, thêm ô chỉ DTO hoặc vẫn đòi vai thao tác cũ."
-    },
-    "vagabond.ban_hang.chay_cuoi_ngay_ngay_bay_gio": {
-      "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
-    },
-    "vagabond.ban_hang.kiem_ky_hieu_hddt": {
-      "loai": "cua",
-      "ma_o": "CDCN",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc cố định của ô cài đặt; thu trước dữ liệu, thêm ô chỉ DTO hoặc vẫn đòi vai thao tác cũ."
-    },
-    "vagabond.ban_hang.luu_cai_dat_cuoi_ngay": {
-      "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
-    },
-    "vagabond.hddt_cho_xuat.xu_ly_ngay_cu": {
-      "loai": "cua",
-      "ma_o": "CDCN",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Nhánh xem thử của ô bị chặn trước dữ liệu; luôn cần vai cũ. Nhánh thực thi và lịch nền dùng lõi không gác ô."
-    },
-    "vagabond.kho_cai_dat.danh_sach": {
-      "loai": "cua",
-      "ma_o": "CDKHO",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc cố định của ô cài đặt; thu trước dữ liệu, thêm ô chỉ DTO hoặc vẫn đòi vai thao tác cũ."
-    },
-    "vagabond.kho_cai_dat.luu": {
-      "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
-    },
-    "vagabond.tro_ly.cai_dat": {
-      "loai": "cua",
-      "ma_o": "CDTL",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc cố định của ô cài đặt; thu trước dữ liệu, thêm ô chỉ DTO hoặc vẫn đòi vai thao tác cũ."
-    },
-    "vagabond.tro_ly.cau_thieu": {
-      "loai": "cua",
-      "ma_o": "CDTL",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc cố định của ô cài đặt; thu trước dữ liệu, thêm ô chỉ DTO hoặc vẫn đòi vai thao tác cũ."
-    },
-    "vagabond.tro_ly.danh_dau_bo_sung": {
-      "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
-    },
-    "vagabond.tro_ly.danh_sach_mo_hinh": {
-      "loai": "cua",
-      "ma_o": "CDTL",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc cố định của ô cài đặt; thu trước dữ liệu, thêm ô chỉ DTO hoặc vẫn đòi vai thao tác cũ."
-    },
-    "vagabond.tro_ly.luu_cai_dat": {
-      "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
-    },
-    "vagabond.sepay.dat_hmac": {
-      "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
-    },
-    "vagabond.sepay.dat_khoa": {
-      "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
-    },
-    "vagabond.sepay.nap_bu": {
-      "loai": "cua",
-      "ma_o": "CDSE",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Nhánh xem thử của ô bị chặn trước dữ liệu; luôn cần vai cũ. Nhánh thực thi và lịch nền dùng lõi không gác ô."
-    },
-    "vagabond.sepay.soi_khoa": {
-      "loai": "cua",
-      "ma_o": "CDSE",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc cố định của ô cài đặt; thu trước dữ liệu, thêm ô chỉ DTO hoặc vẫn đòi vai thao tác cũ."
-    },
-    "vagabond.sepay.them_tai_khoan": {
-      "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
-    },
-    "vagabond.sepay.tinh_trang": {
-      "loai": "cua",
-      "ma_o": "CDSE",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc cố định của ô cài đặt; thu trước dữ liệu, thêm ô chỉ DTO hoặc vẫn đòi vai thao tác cũ."
-    },
-    "vagabond.nhap_sao_ke.danh_sach_tai_khoan": {
-      "loai": "cua",
-      "ma_o": "NHAPSK",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc cố định của ô cài đặt; thu trước dữ liệu, thêm ô chỉ DTO hoặc vẫn đòi vai thao tác cũ."
-    },
-    "vagabond.nhap_sao_ke.nap": {
-      "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
-    },
-    "vagabond.nhap_sao_ke.tai_len": {
-      "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
-    },
-    "vagabond.nhap_sao_ke.xem_truoc": {
-      "loai": "cua",
-      "ma_o": "NHAPSK",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc cố định của ô cài đặt; thu trước dữ liệu, thêm ô chỉ DTO hoặc vẫn đòi vai thao tác cũ."
-    },
-    "vagabond.nguoi_giu.danh_sach_mang": {
-      "loai": "cua",
-      "ma_o": "CDZRDS",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc cố định của ô cài đặt; thu trước dữ liệu, thêm ô chỉ DTO hoặc vẫn đòi vai thao tác cũ."
-    },
-    "vagabond.nguoi_giu.luu_mang": {
-      "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
-    },
-    "vagabond.zalo_rieng.danh_sach": {
-      "loai": "cua",
-      "ma_o": "CDZRDS",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc cố định của ô cài đặt; thu trước dữ liệu, thêm ô chỉ DTO hoặc vẫn đòi vai thao tác cũ."
-    },
-    "vagabond.zalo_rieng.luu_link": {
-      "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
-    },
-    "vagabond.zalo_rieng.nhac_chua_noi": {
-      "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
-    },
-    "vagabond.web_dong_bo.dong_bo": {
-      "loai": "ghi",
-      "ly_do": "Thao tác cũ của màn cài đặt, luôn giữ cửa vai cũ; bảng ô không cấp thêm quyền lập, lưu, nhập, chạy hoặc gửi."
-    },
-    "vagabond.web_dong_bo.tinh_hinh": {
-      "loai": "cua",
-      "ma_o": "CDWEB",
-      "ham_gac": "kiem_doc_o",
-      "ly_do": "Cửa đọc cố định của ô cài đặt; thu trước dữ liệu, thêm ô chỉ DTO hoặc vẫn đòi vai thao tác cũ."
+      "ly_do": "Thao tác của Thu mua trên màn hiện có, giữ nguyên cửa vai cũ; thêm ô không mở quyền ghi."
     }
   },
   "doc_chung_khong_nam_trong_man": {

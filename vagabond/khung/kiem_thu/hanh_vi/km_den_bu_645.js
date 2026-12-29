@@ -84,6 +84,7 @@ function khoi(o) {
     'function posDoc() {} function posNguonThuc() { return "Tại quầy"; } function scrPosQuay() {}',
     layHam(fs.readFileSync(path.join(BEP, '09-tinh-tien-quay.js'), 'utf8'), 'posChipNut'),
   ].join('\n'), g);
+  var homeCu = g.scrHome; require('./quyen_o_that.cjs')(g); g.scrHome = homeCu;
   vm.runInContext(fs.readFileSync(path.join(BEP, '13-khuyen-mai.js'), 'utf8'), g);
   return g;
 }

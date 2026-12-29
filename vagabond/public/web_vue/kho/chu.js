@@ -25,6 +25,10 @@ export const TAGLINE_DONG = ['Nhà sáng tạo bánh ngọt', 'tại Sài Gòn t
    tagline()/taglineDong(), KHÔNG dùng thẳng hằng ở trên: nhãn tagline_tiem, chữ mặc định là
    TAGLINE. Câu mặc định ngắt hai dòng theo cụm; câu Marketing đã sửa thì một khối, trình
    duyệt tự xuống dòng (không đoán chỗ ngắt của câu lạ). */
+/* v1171: thanh "Đang xem 05 / 09" là nơi duy nhất đánh số mục. Dòng nhỏ đầu mỗi
+   mục từng tự ghi số riêng ("00 / Giao bánh tại tiệm") nên lệch nhau; bỏ số lúc
+   hiện, chữ Marketing đã soạn giữ nguyên. Máy chủ: in_san_web.bo_so. THUẦN. */
+export function boSo(chu) { return String(chu ?? '').replace(/^\s*\d{1,2}\s*\/\s*/, ''); }
 export function tagline() { return t('tagline_tiem', 'Nhà sáng tạo bánh ngọt tại Sài Gòn từ 2015'); }
 export function taglineDong() { const c = tagline(); return c === TAGLINE ? TAGLINE_DONG : [c]; }
 /* v722 (anh Việt 05/12/2026): web không đưa số điện thoại; mọi chỗ cần hỗ trợ mở chat Zalo

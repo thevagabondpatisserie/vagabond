@@ -14,7 +14,7 @@ import uuid
 import frappe
 from frappe.utils import add_days, flt, today
 
-from vagabond import doi_chieu_mua, gom_mua, gop_dong_mua, ten_hang_ncc
+from vagabond import dac_diem_hang, doi_chieu_mua, gom_mua, gop_dong_mua, ten_hang_ncc
 from vagabond.khung.kiem_that import nen
 from vagabond.khung.kiem_that.nen import ca, cong_ty, dung, la
 from vagabond.khung.kiem_that.thu_ma_cap_so import _nhom_hang
@@ -92,7 +92,9 @@ def _hai_nha():
 		"html": "{% for row in doc.items %}<table><tr><td>{{ row.item_name }}</td></tr></table>{% endfor %}"}))
 	la("chèn vào mẫu in, lần hai không đổi", (ten_hang_ncc.them_vao_mau_in(mau.name), ten_hang_ncc.them_vao_mau_in(mau.name)), (1, 0))
 	html = frappe.db.get_value("Print Format", mau.name, "html")
-	dung("bản in thật có tên hàng", ("<b>%s</b>" % X) in frappe.render_template(html, {"doc": don[0]}))
+	# v1183: bản in ghi từng dòng Nhãn hiệu, Xuất xứ, Quy cách thay cho tên dài.
+	in_ra, dong_in = frappe.render_template(html, {"doc": don[0]}), dac_diem_hang.doc(don[0].items[0].get(dac_diem_hang.O))
+	dung("bản in thật có đủ dòng dưới tên món: " + in_ra, bool(dong_in) and all("%s:</span> %s" % x in in_ra for x in dong_in))
 	w.yc.reload()
 	la("yêu cầu mua đã đặt đủ", [flt(d.ordered_qty) for d in w.yc.items], [5000, 1000])
 	la("không còn chờ gom", gom_mua.dong_cho_gom([w.mon]), [])

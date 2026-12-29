@@ -26,6 +26,7 @@ Bảng quyền chỉ tác động ô trong `O_THU_DUOC` và ảnh chụp đã á
 
 ## Giới hạn
 
+- Kèm đợt này: Nhóm khách, Sổ đồng ý, Chiến dịch (CRM, đã công bố ở B2a) không trả số điện thoại khách, ghi chú gọi hay danh sách số trong bộ lọc cho người chỉ được thêm ô; gõ số không dò ra khách. Người có vai cũ giữ nguyên. Ca: `thu_che_lien_he_crm.py`.
 - Vai đọc cũ giữ phạm vi cũ, kể cả dữ liệu nhiều công ty. STOCK, TONCHANG và NHANDC không có người chỉ được thêm ô vì máy chủ cũ cho mọi người đăng nhập đọc.
 - Người thêm ô kho chỉ tải ảnh qua cửa hẹp theo phiếu, món và quan hệ File. Không đổi quyền tệp có sẵn.
 - Kế hoạch và giấy bếp không trả ảnh danh mục riêng tư cho người chỉ được thêm ô. Đề xuất thiếu BOM gốc hoặc người lập không có một công ty rõ ràng không được đọc thêm.

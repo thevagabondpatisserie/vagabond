@@ -29,5 +29,23 @@ const {run,g,tl}=require('./phan_quyen_a_1113.cjs');
  await open('DSCK','scrDoiSoatCk()');assert(!tl.getElementById('vgbBody').textContent.includes('Dò tiền'));calls=[];tl.querySelector('[data-dsckmo]').onclick();assert(!calls.length,'chỉ xem không mở dò tiền');
  await open('DSCOD','scrVdCod()');assert(!tl.querySelector('[data-cod]'));
  await open('PHIAPP','scrVdPhiApp()');await open('CBTT','scrCanhBaoTT()');await open('PHHUY','scrPhieuHoanHuy()');assert(!tl.querySelector('[data-phb="lap"]'));
+
+ // Codex #1228: liên hệ và tệp đã che ở máy chủ thì màn nói rõ đang ẩn, không vẽ link gọi, link mở tệp, nút tải.
+ const AN='Đang ẩn. Chỉ Bán hàng và Kế toán xem được.',TEP='Tệp đang ẩn vì có thông tin liên hệ của khách. Chỉ Bán hàng và Kế toán mở được.',cu=g.reply;
+ g.reply=async(m,a)=>{
+  if(m.endsWith('.ds_dang_ky')){calls.push([m,a]);return {rows:[{name:'DK-THU',ten:'Quán thử',ten_khach:'Quán thử',sdt:AN,luc:'2026-12-28 10:00:00',trang_thai:'Chờ duyệt'}],dem:{}};}
+  if(m.endsWith('.bang_gia')){calls.push([m,a]);return {khach:{name:'KH-THU',customer_name:'Quán thử',vgb_si_gpkd:TEP,vgb_si_sdt:AN,nguoi:[]},gia:[],goi_y:[],ds_bang:[],hd:[{name:'HD-GIA',tep:TEP}],ngung:[],san_mon:{}};}
+  if(m.endsWith('.chi_tiet')&&m.includes('.hop_dong.')){calls.push([m,a]);return {hop_dong:{name:'HD-THU',trang_thai:'Đã ký',bao_gia:'BG-THU',phu_luc_scan:TEP,tep_hop_dong_chot:TEP},hoa_don:[],chi_doc:1};}
+  if(m.endsWith('.ds_phieu')&&m.includes('.don_huy.')){const k=await cu(m,a);k.dong=[{name:'PH-THU',trang_thai:'Da chi',chi_doc:1,co_unc:1,so_unc:2,unc:[],bang_chung:[]}];return k;}
+  return cu(m,a);
+ };
+ const than=()=>tl.getElementById('vgbBody');
+ const sachLink=ten=>{for(const el of than().querySelectorAll('a'))assert(!/^tel:|ẩn|%E1%BA%A9n/.test(el.getAttribute('href')||''),ten+': '+el.outerHTML);};
+ await open('BSIKH','scrKhachSiWeb()');sachLink('khách sỉ');
+ await open('BSIKH','scrGiaSi()');sachLink('bảng giá');assert(than().textContent.includes(TEP),'giấy phép báo đang ẩn');assert(tl.querySelector('[data-bsigpkd]').disabled);
+ await open('HDG','scrHdView("HD-THU")');sachLink('hợp đồng');assert(than().textContent.includes(TEP),'bản ký báo đang ẩn');
+ assert(!tl.getElementById('hdTaiChot'),'không có nút tải bản đã chốt');
+ await open('PHHUY','scrPhieuHoanHuy()');assert(than().textContent.includes('2 chứng từ chi'));
+ run('phMoRong["PH-THU"]=1');await open('PHHUY','scrPhieuHoanHuy()');assert(than().textContent.includes('Đang ẩn vì có số tài khoản của khách'));
  console.log('B2b2: tám ô chạy app thật, chặn trước gọi API và giữ nút thao tác theo vai cũ');
 })().catch(e=>{console.error(e);process.exit(1);});

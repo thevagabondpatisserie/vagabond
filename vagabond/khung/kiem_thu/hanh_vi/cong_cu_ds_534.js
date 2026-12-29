@@ -164,6 +164,8 @@ function appMoi(canh) {
     'function hoiChu() { return Promise.resolve(null); }',
     'function confirmSheet() { return Promise.resolve(true); }',
     'function locHang() { return ""; }',
+    'function anhMon(u) { return "<i data-anh=\\"" + (u || "") + "\\"></i>"; }',
+    'function anhNho(u) { return u || ""; }',
     'function locTim(ds) { return ds[0]; }',
     'async function scrHome() { frame(APPNAME, "<div></div>"); }',
     'function scrTangBaoCao() {}',
@@ -228,7 +230,7 @@ async function moCongNo(canh) {
     await app.bam(chip(app, 'chang|hoan_tat'));
     bang('tham số chặng', app.mc.cuoi('vagabond.hang_tang.ds_don').a.chang, 'hoan_tat');
     bang('chip sáng', chip(app, 'chang|hoan_tat').getAttribute('data-bat'), '1');
-    bang('còn đúng hai đơn', app.tim('[data-dtgm]').length, 2);
+    bang('còn đúng hai đơn', app.tim('[data-dtgm]').filter(function (o) { return o.getAttribute('aria-expanded') === 'false'; }).length, 2);
   });
 
   await ca('Hàng tặng: chip ngày Tháng trước và Tuỳ chọn gửi đúng khoảng lên máy chủ', async function () {

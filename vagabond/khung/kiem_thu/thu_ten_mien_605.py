@@ -36,7 +36,7 @@ def _tat():
 	la("tắt: chính / là trang đặt bánh", _c(CHINH, "/", bat=0), None)
 	la("tắt: chính /shop vẫn 301 về trang chủ", _c(CHINH, "/shop/", bat=0), ("/", 301))
 	la("tắt bản Vue: chính / vẫn về /banh", _c(CHINH, "/", bat=0, vue=False), ("/banh", 302))
-	la("tắt: www vẫn về chính", _c("www." + CHINH, "/banh", bat=0), ("https://%s/banh" % CHINH, 301))
+	la("tắt: www vẫn về chính", _c("www." + CHINH, "/banh", bat=0), ("https://%s/" % CHINH, 301))
 	from vagabond.ten_mien import dich_chuyen_huong
 	for h in (CHINH, "www." + CHINH):
 		for d in ("/app", "/bep", "/app/user"):
@@ -59,13 +59,13 @@ def _cua_noi_bo():
 
 @ca("v605 order. và www. chuyển 301 về tên miền chính, giữ đường và chuỗi hỏi")
 def _order_www():
-	la("order /banh", _c("order." + CHINH, "/banh"), ("https://%s/banh" % CHINH, 301))
+	la("order /banh", _c("order." + CHINH, "/banh"), ("https://%s/" % CHINH, 301))
 	la("order giữ utm", _c("order." + CHINH, "/banh", hoi="utm_source=fb&x=1"),
-		("https://%s/banh?utm_source=fb&x=1" % CHINH, 301))
+		("https://%s/?utm_source=fb&x=1" % CHINH, 301))
 	la("order biên nhận", _c("ORDER.%s:443" % CHINH, "/banh/xong/ABC"), ("https://%s/banh/xong/ABC" % CHINH, 301))
 	la("order trang chủ", _c("order." + CHINH, "/"), ("https://%s/" % CHINH, 301))
 	la("www", _c("www." + CHINH, "/gioi-thieu/"), ("https://%s/gioi-thieu/" % CHINH, 301))
-	la("HEAD cũng chuyển", _c("order." + CHINH, "/banh", "HEAD"), ("https://%s/banh" % CHINH, 301))
+	la("HEAD cũng chuyển", _c("order." + CHINH, "/banh", "HEAD"), ("https://%s/" % CHINH, 301))
 
 
 @ca("v605 chốt an toàn: POST, /api, /assets, /files và tên miền nội bộ không bao giờ bị chuyển")
@@ -91,7 +91,7 @@ def _chinh():
 			"/the-vagabond-nhung-nguoi-lam-banh-lang-thang-tim-cai-dep-3/", "/wp-content/uploads/2026/04/a.png",
 			"/wp-login.php", "/cart/", "/checkout/", "/my-account/", "/category/news/", "/author/tvp-editor/", "/SHOP/"):
 		la("WP " + d, _c(CHINH, d), ("/", 301))
-	for d in ("/banh", "/banh/xong/T", "/dat-ban", "/thanh-vien", "/xhd", "/tt/x", "/chinh-sach-bao-mat",
+	for d in ("/banh/bo-mon", "/banh/xong/T", "/dat-ban", "/thanh-vien", "/xhd", "/tt/x", "/chinh-sach-bao-mat",
 			"/robots.txt", "/sitemap.xml", "/favicon.ico", "/endless", "/enx", "/productx"):
 		la("đi thẳng " + d, _c(CHINH, d), None)
 
@@ -129,8 +129,16 @@ def _chay_hook(req, bat=1, doc_loi=False, form=None):
 	class HTTPException(Exception):
 		code = None
 
+	class TraLoi(tuple):
+		"""Response giả: bộ ba của redirect, có headers như werkzeug."""
+
+	def _chuyen(dich, ma):
+		r = TraLoi(("REDIRECT", dich, ma))
+		r.headers = {}
+		return r
+
 	gia["werkzeug.exceptions"].HTTPException = HTTPException
-	gia["werkzeug.utils"].redirect = lambda dich, ma: ("REDIRECT", dich, ma)
+	gia["werkzeug.utils"].redirect = _chuyen
 	cu = {k: sys.modules.get(k) for k in gia}
 	sys.modules.update(gia)
 	try:
@@ -153,8 +161,8 @@ def _hook():
 	e, doc, H = _chay_hook(_Req("order." + CHINH, "/banh", qs=b"utm_source=zalo"))
 	dung("ném HTTPException để Frappe trả thẳng response", isinstance(e, H))
 	la("mã", e.code, 301)
-	la("response", e.get_response({}), ("REDIRECT", "https://%s/banh?utm_source=zalo" % CHINH, 301))
-	la("đọc đúng công tắc, có cache", doc, [("Vagabond Settings", "web_ten_mien_chinh", True)])
+	la("response", e.get_response({}), ("REDIRECT", "https://%s/?utm_source=zalo" % CHINH, 301))
+	la("đọc đúng công tắc, có cache", sorted(doc), [("Vagabond Settings", "web_ban_vue", True), ("Vagabond Settings", "web_ten_mien_chinh", True)])
 
 	e, doc, H = _chay_hook(_Req("app." + CHINH, "/bep"))
 	la("miền app: không chuyển", e, None)

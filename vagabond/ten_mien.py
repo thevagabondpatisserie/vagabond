@@ -318,6 +318,14 @@ def chuyen_ten_mien(host, duong, phuong_thuc="GET", chuoi_hoi="", bat=False, vue
 		return None
 	hoi = str(chuoi_hoi or "").lstrip("?")
 	duoi = goc + ("?" + hoi if hoi else "")
+	from vagabond.link_gon import giu_ban_cu
+
+	# v1196 (anh Việt 29/12/2026): bỏ hẳn /banh. Trình duyệt tự mang phần #/<màn> của link cũ sang "/", rồi
+	# duong-sach.js đổi thành /<màn>. Tắt bản Vue thì trang cũ chỉ có ở /banh nên để yên.
+	if vue and _sach(goc) == "/banh" and not giu_ban_cu(hoi):
+		duoi = "/" + ("?" + hoi if hoi else "")
+		if m == MIEN_CHINH:
+			return (duoi, 301)
 
 	if m in (MIEN_KHACH, MIEN_WWW):
 		return ("https://%s%s" % (MIEN_CHINH, duoi), 301)
@@ -353,7 +361,8 @@ def cong_tac_mien_chinh():
 
 # v1060: tên miền supplier chỉ gọi được hàm của chính Cổng nhà cung cấp (cong_ncc.py, cong_ncc_muc.py), không gọi
 # được đăng nhập, danh sách hay tệp của app và ERP.
-API_NCC = ("/api/method/vagabond.cong_ncc.", "/api/method/vagabond.cong_ncc_muc.")
+# v1200: thêm cửa gửi báo giá của link gửi nhà in (trang_nha_in.py).
+API_NCC = ("/api/method/vagabond.cong_ncc.", "/api/method/vagabond.cong_ncc_muc.", "/api/method/vagabond.trang_nha_in.")
 
 
 def chuyen_mien_ns(host, duong, lenh=""):
@@ -365,6 +374,10 @@ def chuyen_mien_ns(host, duong, lenh=""):
 	d = "/" + str(duong or "").lstrip("/")
 	if _mien(host) == MIEN_NCC and (lenh or d.startswith("/api/") and not d.startswith(API_NCC)):
 		return "/"
+	if _mien(host) == MIEN_NCC:
+		from vagabond.trang_nha_in_thuan import tach_duong
+		if tach_duong(d):
+			return ""
 	if d == "/" or d in ("/favicon.ico", "/robots.txt") or any(d.startswith(x) for x in ("/api/", "/assets/", "/.well-known/")):
 		return ""
 	return "/"
@@ -401,6 +414,7 @@ def truoc_request():
 		if not kq:
 			return
 		dich, ma = kq
+		khong_nho = _sach(req.path) == "/banh"
 	except Exception:
 		return
 
@@ -408,7 +422,12 @@ def truoc_request():
 		code = ma
 
 		def get_response(self, environ=None, scope=None):
-			return redirect(dich, ma)
+			r = redirect(dich, ma)
+			if khong_nho:
+				# 301 mặc định được trình duyệt nhớ vĩnh viễn: tắt bản Vue ("/" về /banh) là máy khách cũ
+				# chạy vòng giữa hai trang. Vẫn báo 301 cho Google nhưng không cho nhớ.
+				r.headers["Cache-Control"] = "no-cache"
+			return r
 
 	raise ChuyenHuong()
 
@@ -418,9 +437,9 @@ def _kq_mien_khach(req, m):
 	import frappe
 
 	qs = req.query_string.decode("utf-8", "ignore") if isinstance(req.query_string, bytes) else str(req.query_string or "")
-	# Chỉ order. cần công tắc; đọc Cài đặt đúng lúc đó.
+	# Chỉ order. cần công tắc tên miền; đọc Cài đặt đúng lúc đó.
 	vue = 1
-	if m == MIEN_CHINH:
+	if m == MIEN_CHINH or _sach(req.path) == "/banh":
 		# v692: "/" phát trang đặt bánh bản Vue khi công tắc bản mới bật, tắt thì về /banh cũ.
 		vue = int(frappe.db.get_single_value("Vagabond Settings", "web_ban_vue", cache=True) or 0)
 	return chuyen_ten_mien(req.host, req.path, req.method, qs, cong_tac_mien_chinh() if m == MIEN_KHACH else 0, vue)

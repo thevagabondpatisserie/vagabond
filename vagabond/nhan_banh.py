@@ -627,6 +627,13 @@ def _doc_mon_hay_nhan(diem=None, so_ngay=30, cong_ty=None):
 	return {"ds": ds[:80]}
 
 
+def _bao_kiem_banh(doc):
+	"""v1200: số vừa ghi tự vào đợt nhập ở Kiểm bánh của quầy nhận. Hỏng không làm hỏng sổ nhận."""
+	from vagabond import kiem_cuoi_ngay
+
+	kiem_cuoi_ngay.sau_nhan(doc.ngay, doc.diem)
+
+
 def _chan_da_chot(doc):
 	if doc is not None and doc.tinh_trang == "Da chot":
 		frappe.throw(
@@ -697,6 +704,7 @@ def ghi_nhan(ngay=None, diem=None, dot=0, cac_dong=None, ghi_chu="", ngay_dong_g
 		doc.ghi_chu = str(ghi_chu).strip()
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
+	_bao_kiem_banh(doc)
 	return dict(_doc_bang(doc.ngay, doc.diem), tem=_tem_cua([x for x in moi if cint(x.so_tem)]))
 
 
@@ -799,6 +807,7 @@ def sua_so(ngay=None, diem=None, ma_hang=None, dot=0, so_luong=0):
 		doc.append("dong", x)
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
+	_bao_kiem_banh(doc)
 	return _doc_bang(doc.ngay, doc.diem)
 
 
@@ -856,6 +865,7 @@ def xoa_mon(ngay=None, diem=None, ma_hang=None):
 			doc.append(bang_con, x)
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
+	_bao_kiem_banh(doc)
 	return _doc_bang(doc.ngay, doc.diem)
 
 

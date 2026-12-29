@@ -42,6 +42,8 @@ Luật của bảng kê
 
 from vagabond import but_toan_nhap as BN
 
+from vagabond.bo_loc_luu import khop_loc
+
 DT = "Vagabond Khoan 242"
 SO_TK = "242"
 SO_KY_TOI_DA = 36
@@ -490,8 +492,8 @@ def danh_sach(trang_thai=None, nguon=None, khoang=None, tu_khoa=None):
 	dem = gom_dem(trong_khoang)
 	tk = (tu_khoa or "").strip().lower()
 	ra = [r for r in trong_khoang
-		if (not trang_thai or r["trang_thai_hien"] == trang_thai)
-		and (not nguon or r.nguon_loai == nguon)
+		if khop_loc(trang_thai, r["trang_thai_hien"])
+		and khop_loc(nguon, r.nguon_loai)
 		and (not tk or tk in " ".join(str(r.get(k) or "") for k in ("dien_giai", "nguon_so", "name", "bo_phan")).lower())]
 	tong = {
 		"nguyen_gia": sum(BN.lam_tron_dong(r.nguyen_gia) for r in ra),

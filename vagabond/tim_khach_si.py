@@ -20,6 +20,7 @@ from datetime import timedelta
 
 import frappe
 
+from vagabond.bo_loc_thuan import tri, tri_sach
 from vagabond.brief_thiet_ke import ngay
 
 DT = "Vagabond Tim Khach Si"
@@ -242,11 +243,12 @@ def danh_sach(trang_thai=None, ai=None, hen=None, tim=None, trang=1):
 			cot.append("k.sdt like %(so)s")
 			gt["so"] = thoat(chuan_so(tim))
 		dk["tim"] = " or ".join(cot)
-	if trang_thai == "mo":
-		dk["tt"] = mo
-	elif trang_thai in TRANG_THAI:
-		dk["tt"] = "k.trang_thai = %(tt)s"
-		gt["tt"] = trang_thai
+	# "mo" là nhóm các trạng thái đang theo, đổi ra tên trạng thái trước rồi mới ghép một điều kiện.
+	tru, chon = tri(tri_sach(trang_thai, ("mo",) + tuple(TRANG_THAI)))
+	if chon:
+		cac = {t for k in chon for t in (TT_MO if k == "mo" else (k,))}
+		dk["tt"] = "ifnull(k.trang_thai, '') %s %%(tt)s" % ("not in" if tru else "in")
+		gt["tt"] = tuple(sorted(cac))
 
 	def _tu(bo=""):
 		return " from `tab%s` k where " % DT + (" and ".join("(%s)" % v for k, v in dk.items() if k != bo) or "1=1")

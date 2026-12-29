@@ -50,9 +50,10 @@ CHUA_TEP_PY = {"mau_chuan.py"}
 # v811: LUAT_THEM (hop_thu_tro_ly.py) là luật thêm cho trợ lý soạn câu gửi khách, cùng lý do.
 # v914: CAU_MON_MOI_MAU (tang_qua.py) là câu Sales nhắn khách VIP món mới qua Zalo của tiệm, cùng lý do;
 # v967: CHU_DAP_LOI (zalo_tro_ly_thuan.py) là các chữ nhân viên nhắn để đáp lời, dùng để nhận ra, không hiện ra.
+# v1192: LUAT_SOAN_ZALO (zalo_gd_thuan.py) dặn mô hình soạn câu giám đốc nhắn trên Zalo của mình, không phải hệ thống tự xưng.
 # XUNG_HO_DAU_TEN là danh sách chữ xưng hô đứng đầu tên khách để không ghép trùng, không phải câu hiện ra.
 CHUA_HANG = ("LOI_NHAN_MAU", "LOI_NHAN_HD_MAU", "LUAT_SALES_GUI_KHACH", "LUAT_GOI_Y_THEM", "LUAT_THEM",
-	"CAU_MON_MOI_MAU", "XUNG_HO_DAU_TEN", "CHU_DAP_LOI")
+	"CAU_MON_MOI_MAU", "XUNG_HO_DAU_TEN", "CHU_DAP_LOI", "LUAT_SOAN_ZALO")
 
 CAU_SALES_GUI_KHACH = {
 	"Anh chị xem giúp em phần Điều 2 rồi phản hồi trước thứ Sáu ạ.",

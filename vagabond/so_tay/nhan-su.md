@@ -892,6 +892,20 @@ Lúc Ra ca, thẻ lấy bộ 100 câu riêng về nghỉ ngơi, buông việc, t
 - Khi nút là [[Ra ca]], thẻ Việc của ca đứng trước thẻ câu, và không có dòng Thở 3 nhịp.
 - Lời Việt là bản dịch ý từ nguyên tác. Muốn góp thêm câu thì gửi Giám đốc kèm tên sách và chương.
 
+## Khách gửi lời khen trên màn Chấm công
+Từ khoá: khách khen, lời khen, năm sao, review tốt, động lực
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Chấm công (/cham-cong) | Chỉ đọc |
+
+Dưới Pháp ngữ hôm nay là một câu khách viết khi chấm 5 sao trên Google. Mỗi ngày một câu, cả tiệm cùng thấy một câu.
+
+**Lưu ý**
+- Câu trích nguyên văn, không hiện tên khách. Lời có ý chê thì không lấy.
+- Thẻ tự ẩn khi chưa nối Google hoặc chưa có câu phù hợp. Quản trị hệ thống nối Google ở màn Đánh giá Google.
+- Bản 1171.
+
 ## Bạn đồng hành trên màn Chấm công
 Từ khoá: bạn đồng hành, thú cưng, nhân vật, chú tiểu, bé sen, mèo mướp, bánh sừng bò, rùa, gấu trúc, thần đèn, cánh cụt, đổi bạn, mới gặp, thân quen, tri kỷ, chấm công
 
@@ -1136,6 +1150,42 @@ Từ khoá: cấp quản lý duyệt đơn, duyệt yêu cầu, duyệt nghỉ, 
 - Tệp xuất có cột Lý do.
 - Đơn Xác nhận lượt chấm: xem mục "Lượt chấm chờ duyệt, hệ thống tự duyệt".
 
+## Hạn duyệt đơn 24 giờ và nhắc duyệt
+Từ khoá: nhắc duyệt đơn, quá 24 giờ, hạn duyệt, đơn chờ bạn duyệt, quá hạn
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Người phụ trách bộ phận, Kế toán, giám đốc | Hộp nhắc khi vào app; Nhân sự, Cấp quản lý duyệt đơn (/duyet-nhan-su) | [[Duyệt]], [[Từ chối]], [[Để sau]] |
+
+**Các bước**
+1. Bật thông báo trên điện thoại một lần.
+2. Có thông báo thì bấm vào, app mở đúng đơn.
+3. Đọc thẻ, bấm [[Duyệt]] hoặc [[Từ chối]] (phải ghi lý do).
+
+**Lưu ý**
+- Mọi loại đơn phải duyệt hoặc từ chối trong 24 giờ kể từ lúc gửi. Thẻ ghi Còn mấy giờ hoặc Quá hạn mấy giờ, đơn gửi trước đứng trước. Mở màn là thấy mọi đơn còn chờ, kể cả đơn tuần trước.
+- Có đơn là điện thoại người phụ trách bộ phận báo ngay. Chưa xử lý thì 3 giờ nhắc lại, quá 24 giờ thì mỗi giờ, từ 7:00 tới 21:00. Bấm thông báo mở đúng đơn.
+- Vào app có hộp "đơn chờ bạn duyệt": bấm [[Duyệt]] hoặc [[Từ chối]] ngay trên hộp. [[Để sau]] thì 15 phút nữa nhắc lại. Hộp chỉ nhắc, không khoá app.
+- Bộ phận chưa chọn người phụ trách thì người phụ trách điểm làm nhận, không có nữa thì giám đốc nhận. Chọn người phụ trách ở Cài đặt chấm công.
+- Chưa bật thông báo mà đã nối Zalo thì nhận Zalo riêng, nhiều nhất hai tin một ngày. 8:30 sáng giám đốc nhận số đơn đã quá 24 giờ theo bộ phận.
+
+## Ghim app ra màn hình chính bị báo điện thoại mới
+Từ khoá: thiết bị mới, đổi thiết bị, ghim app, màn hình chính, điện thoại mới
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Mọi nhân viên | Nhân sự, Chấm công (/cham-cong) | [[Vào ca]] |
+| Người phụ trách bộ phận, Kế toán, giám đốc | Nhân sự, Cấp quản lý duyệt đơn (/duyet-nhan-su) | [[Duyệt]], [[Từ chối]] |
+
+**Các bước**
+1. Nhân viên mở màn Chấm công bằng trình duyệt đang dùng một lần, rồi mới thêm app ra màn hình chính từ chính trình duyệt đó.
+2. Mở app từ biểu tượng mới, chấm công bình thường.
+3. Vẫn báo điện thoại mới thì người phụ trách đọc thẻ Thiết bị mới: máy gì, có giống máy đã đăng ký không. Hỏi nhân viên rồi bấm [[Duyệt]] hoặc [[Từ chối]].
+
+**Lưu ý**
+- iPhone nhận lại được máy cũ từ iOS 17.2. iPhone cũ hơn, hoặc đổi trình duyệt (ví dụ từ Zalo sang Safari), thì vẫn phải duyệt một lần.
+- Hệ thống không tự duyệt khi chỉ giống loại máy, vì hai người có thể dùng cùng loại điện thoại.
+
 ## Lượt chấm chờ duyệt, hệ thống tự duyệt
 Từ khoá: xác nhận lượt chấm, tự duyệt, đúng wifi tiệm, wifi lạ, máy dùng chung, bằng chứng chấm công
 
@@ -1284,10 +1334,10 @@ Từ khoá: wifi đổi, địa chỉ mạng đổi, chấm ngoài vị trí, gh
 |---|---|---|
 | Kế toán, giám đốc, người có vai Cài đặt nhân sự | Nhân sự, Cài đặt chấm công, nhóm Điểm làm (/cai-dat-cham-cong) | [[Thêm mạng này]], [[Dời ghim về chỗ này]] |
 
-Nhà mạng hay đổi địa chỉ mạng của Wifi tiệm khi khởi động lại modem. Khi đó chip Wifi không khớp; người nào điện thoại không lấy được định vị (trong nhà, tầng trệt) sẽ rơi vào hàng chờ duyệt.
+Nhà mạng hay đổi địa chỉ mạng của Wifi tiệm khi khởi động lại modem. Khi đó lượt chấm rơi vào hàng chờ duyệt.
 
 **Các bước**
-1. Mỗi sáng 08:15 máy đọc lượt chấm 7 ngày qua. Thấy vấn đề thì báo nhóm Zalo đã tích tin "Điểm làm cần sửa mạng hoặc vị trí (08:15)", mỗi vấn đề báo một lần.
+1. Từ 3 người trong tiệm cùng gặp mạng lạ thì máy báo trong vài phút, và soát lại lúc 08:15. Tin tới nhóm Zalo đã tích, không nhóm nào tích thì vào chuông của người sửa được điểm làm.
 2. Mở Cài đặt chấm công: nhóm Điểm làm có chip vàng "Cần xem". Bấm vào, đọc thẻ MÁY THẤY CẦN SỬA.
 3. Mạng đổi: bấm [[Thêm mạng này]]. Mạng cũ vẫn giữ. Chỉ thêm khi Wifi tiệm vừa đổi.
 4. Ghim lệch: bấm [[Dời ghim về chỗ này]], hoặc ra tiệm bấm [[Lấy vị trí ở đây]].
@@ -1295,8 +1345,8 @@ Nhà mạng hay đổi địa chỉ mạng của Wifi tiệm khi khởi động 
 **Lưu ý**
 - Máy chỉ gợi ý khi ít nhất 2 người, 3 lượt cùng thấy một vấn đề. Mạng từng gặp ở ngoài mọi điểm làm (4G, mạng nhà) không bao giờ được gợi ý.
 - Nút chỉ áp đúng gợi ý máy vừa tính lại; ai vừa sửa trước thì màn báo mở lại.
+- Nhân viên thấy "Wifi tiệm có thể vừa đổi" thì không cần chấm lại.
 - Lượt đã chờ duyệt vẫn duyệt ở Cấp quản lý duyệt đơn.
-- Thẻ chỉ hiện khi có lượt chấm cho thấy vấn đề; không có gì cần sửa thì không có thẻ.
 - Trên màn Chấm công, chip Wifi công ty màu xám (không dấu X) là mạng đang dùng chưa có trong danh sách; đúng vị trí vẫn chấm bình thường. Trong nhà, định vị chính xác không ra thì app tự hỏi lại kiểu thường.
 
 ## Quyền nhân sự: ai được dùng nút nào
@@ -1475,6 +1525,7 @@ Máy tự xem phiếu của bạn đã xử lý xong chưa. Không có nút Đã
 **Lưu ý**
 - Xong trước khi về 10 điểm. Còn sót 0 điểm. Xử lý xong trong 24 giờ sau đó 5 điểm.
 - Báo Không làm được vẫn 0 điểm tới khi quản lý chấp nhận lý do.
+- Quên bấm Ra ca thì máy tự chấm sau 2 giờ, chỉ tính phiếu có từ trước giờ hết ca. Phiếu lập sau giờ đó không trừ điểm bạn.
 
 ## Việc trên hệ thống: khoá, chỉ nhắc hay tắt từng việc
 Từ khoá: tắt khoá ra ca, công tắc việc, cài đặt việc hệ thống, còn sót, nhân viên khiếu nại

@@ -63,13 +63,13 @@ async function scrBntDs() {
   var ds = kq.ds || [], dem = kq.dem || {};
 
   var html = '';
-  html += locGonThe([{ ten: 'Trạng thái', html: '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
+  html += locGonThe([{ ten: 'Trạng thái', tap: bntLoc, html: '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
     [['', 'Tất cả'], ['Nháp', 'Nháp'], ['Chờ ký nhận', 'Chờ ký nhận'], ['Đã nộp quỹ', 'Đã nộp quỹ'], ['Đã huỷ', 'Đã huỷ']].map(function (c) {
       var on = bntLoc === c[0];
       var so = dem[c[0]] !== undefined ? dem[c[0]] : 0;
       return '<button class="chip' + (on ? ' on' : '') + '" data-bntloc="' + h(c[0]) + '" style="font-family:inherit">' + h(c[1]) + ' · ' + so + '</button>';
     }).join('') + '</div>' },
-    { ten: 'Điểm bán', html: dsDiem.length ? mkChipNgay([['', 'Mọi điểm']].concat(dsDiem.map(function (d) { return [d.ma, d.ten_ngan]; })),
+    { ten: 'Điểm bán', tap: bntDiem, html: dsDiem.length ? mkChipNgay([['', 'Mọi điểm']].concat(dsDiem.map(function (d) { return [d.ma, d.ten_ngan]; })),
       bntDiem, 'data-bntdiem') : '' },
     { ten: 'Khoảng ngày', ngay: 1, html: mkChipNgay([[7, '7 ngày'], [30, '30 ngày'], [90, '3 tháng'], [0, 'Tất cả']], bntNgay, 'data-bntngay') }]);
   /* O tim: may chu da loc san tu lau ma man cu chua bao gio ve o nhap nao,
@@ -164,7 +164,8 @@ async function scrBntTao() {
   var hqua = new Date(); hqua.setDate(hqua.getDate() - 1);
   var NG_MAC_DINH = hqua.toISOString().slice(0, 10);
 
-  var BNT = { diem: bntDiem || dsDiem[0].ma, pham_vi: 'Một ngày',
+  /* Danh sách đang lọc nhiều điểm thì phiếu mới lấy điểm đầu, không mang cả chuỗi lọc vào phiếu. */
+  var BNT = { diem: (dsDiem.filter(function (d) { return d.ma === bntDiem; })[0] || dsDiem[0]).ma, pham_vi: 'Một ngày',
     tu: NG_MAC_DINH, den: NG_MAC_DINH, kyVong: 0, anh: '', nhan: '', nhanTen: '' };
 
   var html = '<div class="vf"><div class="vfh"><span class="ic">🏪</span><b>Nộp cho điểm bán nào, doanh thu ngày nào</b></div>' +

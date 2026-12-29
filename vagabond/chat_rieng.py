@@ -272,6 +272,12 @@ def giu_cai_dat(d):
 		if not duoc_doi_chu(truoc):
 			frappe.throw("Zalo riêng đang có chủ. Chỉ chủ số Zalo đổi được, trên tài khoản của mình.", frappe.PermissionError)
 		d.pc_zcr_tu, d.pc_zcr_moc = int(time.time()), 0
+	# v1192: số Zalo giám đốc đọc ở màn Hôm nay thì không được đưa vào Madeleine.
+	from vagabond.pancake_tin_thuan import O_TRANG
+
+	moi = [str(d.get(o) or "").strip() for o in O_TRANG if d.get(o) and d.get(o) != (cu.get(o) if cu else None)]
+	if moi and frappe.db.get_single_value("Vagabond Zalo Giam Doc", "trang") in moi:
+		frappe.throw("Số Zalo này đang dùng riêng ở màn Hôm nay của giám đốc, không nối vào Madeleine được.")
 	ma = str(d.get("pc_zcr_ma") or "")
 	if ma and ma.strip("*") and not ma.startswith(DAU):
 		d.pc_zcr_ma = dong(ma, CHU_KHOA)

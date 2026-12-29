@@ -110,7 +110,7 @@ def _in_san():
 	dung("nút Đăng nhập đặt sỉ nằm ở đầu trang", 'data-si-mo-dn="1">Đăng nhập đặt sỉ</button>' in dau)
 	dung("hai nút", 'data-si-thu-banh="1">Đăng ký thử bánh<' in t and 'data-si-bang-gia="1">Nhận bảng giá<' in t)
 	dung("Thử bánh chọn sẵn", 'class="si-o-chon on" aria-pressed="true" data-si-nc="thu_banh"' in t and 'aria-pressed="false" data-si-nc="bang_gia"' in t)
-	dung("không ô mã số thuế", "si_dk_mst" not in t and "Mã số thuế" not in t)
+	dung("không ô mã số thuế", "si_dk_mst" not in t and "Mã số thuế" not in t[:t.index("<footer")])
 	dung("chưa tải ảnh: không khối ảnh", "si-anh-mo" not in t and "<figure" not in t)
 	dung("không hứa mẫu miễn phí hay thời gian trả lời mới", not re.search(r"miễn phí|trong \d+ (giờ|phút)", t))
 

@@ -20,14 +20,11 @@ function chsNam(ngay, homNay) {
 function chsLoc(dong, loc, homNay, bo) {
   loc = loc || {};
   return (dong || []).filter(function (r) {
-    if (bo !== 'kq' && loc.kq && r.kq !== loc.kq) return false;
-    if (bo !== 'bp' && loc.bp && r.bo_phan_ipos !== loc.bp) return false;
+    if (bo !== 'kq' && !locKhop(loc.kq, r.kq)) return false;
+    if (bo !== 'bp' && !locKhop(loc.bp, r.bo_phan_ipos)) return false;
     if (bo !== 'nam' && loc.nam) {
       var n = chsNam(r.ngay_vao, homNay);
-      if (n == null) return false;
-      if (loc.nam === '1' && n >= 1) return false;
-      if (loc.nam === '3' && (n < 1 || n >= 3)) return false;
-      if (loc.nam === '9' && n < 3) return false;
+      if (!locKhop(loc.nam, n == null ? '' : n < 1 ? '1' : n < 3 ? '3' : '9')) return false;
     }
     if (loc.tim && !vgbKhop([r.ho_ten, r.email, r.ma_ipos, r.bo_phan_ipos], loc.tim)) return false;
     return true;
@@ -155,9 +152,9 @@ function chsBang(kq, hn) {
   var tim = '<div style="margin:0 12px 8px"><input class="nt" id="chs_tim" type="search" style="height:46px" placeholder="Tìm theo tên, email, mã" value="' + h(loc.tim || '') + '" aria-label="Tìm người trong tệp"></div>';
   var loc3 = '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' +
     locGon([
-      { ten: 'Kết quả', html: hang(hK) },
-      { ten: 'Bộ phận iPOS', html: hang(hB) },
-      { ten: 'Thâm niên', html: hang(hN) }]) + '</div>';
+      { ten: 'Kết quả', tap: loc.kq || '', html: hang(hK) },
+      { ten: 'Bộ phận iPOS', tap: loc.bp || '', html: hang(hB) },
+      { ten: 'Thâm niên', tap: loc.nam || '', html: hang(hN) }]) + '</div>';
   var ds = chsLoc(dong, loc, hn);
   var mauKq = { se_tao: 'g', da_co: 'x', bo_qua: 'r' }, chuKq = { se_tao: 'Sẽ tạo', da_co: 'Đã có', bo_qua: 'Bỏ qua' };
   var dongHtml = !ds.length ? '<div class="emp"><div class="e1">🔎</div><div>Không có dòng nào khớp bộ lọc.</div></div>' :
@@ -272,9 +269,9 @@ function tviNam(kt, homNay) {
 function tviLoc(dong, loc, bo, homNay) {
   loc = loc || {};
   return (dong || []).filter(function (r) {
-    if (bo !== 'kq' && loc.kq && r.kq !== loc.kq) return false;
-    if (bo !== 'tt' && loc.tt && (r.tt || 'khac') !== loc.tt) return false;
-    if (bo !== 'nam' && loc.nam && tviNam(r.kt, homNay) !== loc.nam) return false;
+    if (bo !== 'kq' && !locKhop(loc.kq, r.kq)) return false;
+    if (bo !== 'tt' && !locKhop(loc.tt, r.tt || 'khac')) return false;
+    if (bo !== 'nam' && !locKhop(loc.nam, tviNam(r.kt, homNay))) return false;
     if (loc.tim && !vgbKhop([r.ho_ten, r.email], loc.tim)) return false;
     return true;
   });
@@ -351,7 +348,7 @@ function tviBang(kq) {
   }).join('');
   var chipTt = TVI_TT.map(function (x) {
     var so = x.k ? dT.filter(function (r) { return (r.tt || 'khac') === x.k; }).length : dT.length;
-    return so || !x.k || loc.tt === x.k ? chip('data-tvitt="' + x.k + '"', x.t, so, (loc.tt || '') === x.k, '#4338ca') : '';
+    return so || !x.k || locTri(loc.tt).ds.indexOf(x.k) >= 0 ? chip('data-tvitt="' + x.k + '"', x.t, so, (loc.tt || '') === x.k, '#4338ca') : '';
   }).join('');
   var chipNam = TVI_NAM.map(function (x) {
     var so = x.k ? dN.filter(function (r) { return tviNam(r.kt, hn) === x.k; }).length : dN.length;
@@ -366,9 +363,9 @@ function tviBang(kq) {
   };
   var hang = '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' +
     locGon([
-      { ten: 'Kết quả', html: kmHangChip(chips) },
-      { ten: 'Trạng thái trên iPOS', html: kmHangChip(chipTt) },
-      { ten: 'Kết thúc thử việc', html: kmHangChip(chipNam) }]) + '</div>';
+      { ten: 'Kết quả', tap: loc.kq || '', html: kmHangChip(chips) },
+      { ten: 'Trạng thái trên iPOS', tap: loc.tt || '', html: kmHangChip(chipTt) },
+      { ten: 'Kết thúc thử việc', tap: loc.nam || '', html: kmHangChip(chipNam) }]) + '</div>';
   var ten = {}, mau = {};
   TVI_KQ.forEach(function (x) { ten[x.k] = x.t; mau[x.k] = x.m; });
   var ds = tviLoc(dong, loc, '', hn);
@@ -422,7 +419,7 @@ function pdiKhoi() { return { tep: '', tenTep: '', kq: null, loai: [], ln: '', n
 function pdiLoc(dong, loc, bo) {
   loc = loc || {};
   return (dong || []).filter(function (r) {
-    if (bo !== 'kq' && loc.kq && r.kq !== loc.kq) return false;
+    if (bo !== 'kq' && !locKhop(loc.kq, r.kq)) return false;
     if (loc.tim && !vgbKhop([r.ho_ten, r.email], loc.tim)) return false;
     return true;
   });
@@ -486,7 +483,7 @@ function pdiVe() {
     '<button type="button" class="btn" data-pditep="1" style="margin:10px 0 4px;min-height:48px">' + (s.tenTep ? 'Chọn tệp khác' : 'Chọn tệp Excel') + '</button>' +
     (s.tenTep ? '<div style="font-size:13px;text-align:center">Tệp: ' + h(s.tenTep) + '</div>' : '') + '</div>' +
     '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' + locGon([
-      { ten: 'Kết quả', html: kmHangChip(hKq) }]) +
+      { ten: 'Kết quả', tap: s.loc.kq || '', html: kmHangChip(hKq) }]) +
     /* Loại nghỉ và Năm là chỗ ghi số phép vào, không phải bộ lọc: luôn hiện đủ. */
     mot('Loại nghỉ', hLn || '<span style="font-size:13px;color:#b42318">Chưa có loại nghỉ giới hạn ngày mỗi năm (Cài đặt chấm công, Loại nghỉ).</span>') +
     mot(dan ? 'Còn lại tới hết' : 'Năm', hNam) + '</div>';
@@ -572,9 +569,9 @@ function tctKhoi() { return { kq: null, loc: { kq: '', tt: '', cach: '', tim: ''
 function tctLoc(dong, loc, bo) {
   loc = loc || {};
   return (dong || []).filter(function (r) {
-    if (bo !== 'kq' && loc.kq && r.kq !== loc.kq) return false;
-    if (bo !== 'tt' && loc.tt && r.tv_ipos !== loc.tt) return false;
-    if (bo !== 'cach' && loc.cach && r.cach !== loc.cach) return false;
+    if (bo !== 'kq' && !locKhop(loc.kq, r.kq)) return false;
+    if (bo !== 'tt' && !locKhop(loc.tt, r.tv_ipos)) return false;
+    if (bo !== 'cach' && !locKhop(loc.cach, r.cach)) return false;
     if (loc.tim && !vgbKhop([r.ho_ten, r.bo_phan], loc.tim)) return false;
     return true;
   });
@@ -649,9 +646,9 @@ function tctBang(kq) {
   var tim = '<div style="margin:0 12px 8px"><input class="nt" id="tct_tim" type="search" style="height:46px" placeholder="Tìm theo tên, bộ phận" value="' + h(loc.tim || '') + '" aria-label="Tìm người"></div>';
   var hang = '<div class="card" style="padding:12px;display:flex;flex-direction:column;gap:9px">' +
     locGon([
-      { ten: 'Kết quả', html: kmHangChip(hK) },
-      { ten: 'Trạng thái trên iPOS', html: kmHangChip(hT) },
-      { ten: 'Cách tính ngày', ngay: 1, html: kmHangChip(hC) }]) + '</div>';
+      { ten: 'Kết quả', tap: loc.kq || '', html: kmHangChip(hK) },
+      { ten: 'Trạng thái trên iPOS', tap: loc.tt || '', html: kmHangChip(hT) },
+      { ten: 'Cách tính ngày', tap: loc.cach || '', html: kmHangChip(hC) }]) + '</div>';
   var ten = {}, mau = {};
   TCT_KQ.forEach(function (x) { ten[x.k] = x.t; mau[x.k] = x.m; });
   var tenCach = kq.ten_cach || {};

@@ -316,6 +316,8 @@ def the_don(r, snap, anh=None):
 
 import frappe  # noqa: E402
 
+from vagabond import che_lien_he  # noqa: E402
+
 TRUONG_MOI = {
 	DT: [
 		{"fieldname": "vgb_sec_thq", "label": "Quầy thu hộ cho Sales", "fieldtype": "Section Break",
@@ -494,7 +496,9 @@ def _doc_danh_sach(diem=None, khoang="dat1", tim="", cong_ty=None):
 			khong_thu(x, x["ma"] in da_ghi)
 	if cong_ty is not None:
 		for x in the:
-			x.update(chi_doc=1, ma_the="", sdt="Đang ẩn. Chỉ Bán hàng và Kế toán xem được.")
+			x.update(chi_doc=1, ma_the="", sdt=che_lien_he.AN)
+			if x.get("noi") and not x.get("tu_lay"):
+				x["noi"] = che_lien_he.AN
 		return {"ds": the, "pc_loi": pc_loi, "diem": diem, "cac_diem": cac, "khoang": khoang, "ca_mo": 0, "pt": [], "chi_doc": 1}
 	return {"ds": the, "pc_loi": pc_loi, "diem": diem, "cac_diem": cac, "khoang": khoang, "ca_mo": 1 if (diem and _ca_mo(diem)) else 0,
 		"pt": [{"ten": d["ten"], "can_ma": 1 if (d["ten"] != TIEN_MAT and d.get("mau")) else 0,

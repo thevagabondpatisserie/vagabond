@@ -709,13 +709,14 @@ def cua_so_do(ngay_chot):
 	return tu, tu + dt.timedelta(days=CUA_SO_DO)
 
 
-def dk_tim_khach(tim, cot_ma="h.name"):
+def dk_tim_khach(tim, cot_ma="h.name", tim_sdt=True):
 	"""Một chỗ duy nhất dựng điều kiện tìm khách, ra (mệnh đề, tham số). THUẦN.
 
 	Gõ số (từ 3 chữ số, cho phép dấu cách, chấm, +84) là tìm theo số điện
 	thoại; còn lại tìm theo mã khách, tên khách. Ký tự đại diện SQL được thoát.
 	Bảng: c = Customer, h = hồ sơ CRM; cot_ma là cột mã khách của câu gọi.
-	Rỗng thì ("", []).
+	Rỗng thì ("", []). tim_sdt=False: người chỉ được thêm ô xem, gõ số không
+	dò ra khách.
 	"""
 	import re
 
@@ -723,7 +724,7 @@ def dk_tim_khach(tim, cot_ma="h.name"):
 	if not tim:
 		return "", []
 	so = re.sub(r"\D", "", tim)
-	if len(so) >= 3 and len(so) == len(re.sub(r"[\s.+()-]", "", tim)):
+	if tim_sdt and len(so) >= 3 and len(so) == len(re.sub(r"[\s.+()-]", "", tim)):
 		if so.startswith("84") and len(so) >= 11:
 			so = "0" + so[2:]
 		return ("(ifnull(h.sdt, '') like %s or replace(replace(ifnull(c.mobile_no, ''), ' ', ''), '.', '') like %s)",
@@ -732,24 +733,21 @@ def dk_tim_khach(tim, cot_ma="h.name"):
 	return ("(%s like %%s or ifnull(c.customer_name, '') like %%s or ifnull(h.ten_khach, '') like %%s)" % cot_ma, [like] * 3)
 
 
-def dk_so_dong_y(kenh="", trang_thai="", tim="", noi_ghi=""):
+def dk_so_dong_y(kenh="", trang_thai="", tim="", noi_ghi="", tim_sdt=True):
 	"""Điều kiện lọc Sổ đồng ý, ra (mệnh đề where, tham số). THUẦN.
 
 	Codex PR #505: sổ chỉ trả 100 dòng mới nhất, không tìm được bằng chứng của
 	một khách cũ. Tìm theo tên, mã khách hoặc số điện thoại (gõ một phần số).
 	Bảng: n = nhật ký đồng ý, c = Customer, h = hồ sơ CRM.
 	"""
+	from vagabond.bo_loc_thuan import dk_sql
+
 	dk, ts = [], []
-	if kenh in KENH:
-		dk.append("n.kenh = %s")
-		ts.append(kenh)
-	if trang_thai in ("Đồng ý", "Từ chối"):
-		dk.append("n.trang_thai = %s")
-		ts.append(trang_thai)
-	if noi_ghi in NOI_GHI:
-		dk.append("n.noi_ghi = %s")
-		ts.append(noi_ghi)
-	c_tim, ts_tim = dk_tim_khach(tim, "n.khach")
+	for m, v in (dk_sql("n.kenh", kenh, KENH), dk_sql("n.trang_thai", trang_thai, ("Đồng ý", "Từ chối")), dk_sql("n.noi_ghi", noi_ghi, NOI_GHI)):
+		if m:
+			dk.append(m)
+			ts.append(v)
+	c_tim, ts_tim = dk_tim_khach(tim, "n.khach", tim_sdt)
 	if c_tim:
 		dk.append(c_tim)
 		ts += ts_tim
@@ -766,10 +764,13 @@ def dk_ds_chien_dich(trang_thai="", tim="", da_chot=0):
 	trên máy nên chiến dịch cũ và số hiệu quả của nó không mở lại được. Lọc ở
 	máy chủ theo trạng thái, chữ tìm (tên hoặc mã) và "chỉ chiến dịch đã chốt".
 	"""
+	from vagabond.bo_loc_thuan import dk_sql
+
 	dk, ts = [], []
-	if trang_thai in TT_CD:
-		dk.append("trang_thai = %s")
-		ts.append(trang_thai)
+	m, v = dk_sql("trang_thai", trang_thai, TT_CD)
+	if m:
+		dk.append(m)
+		ts.append(v)
 	if cint(da_chot):
 		dk.append("trang_thai != 'Nháp'")
 	tim = str(tim or "").strip()[:80]
@@ -796,6 +797,8 @@ DT_CD_KHACH = "Vagabond Chien Dich Khach"
 CRM_XEM = ("Sales User", "Sales Manager", "System Manager", "VGB - Quản lý cửa hàng", "Marketing")
 # Ai được lập và chốt chiến dịch.
 CRM_LAP = ("Sales Manager", "System Manager")
+# Chữ thay số điện thoại khách cho người chỉ được thêm ô xem (bảng quyền theo bộ phận).
+AN_SDT = "Đang ẩn. Chỉ Bán hàng, Marketing và Quản lý cửa hàng xem được."
 # Ai được duyệt kịch bản gọi (anh Việt).
 CRM_DUYET = ("System Manager",)
 # Ai được đánh dấu số trong Danh sách không quảng cáo.
@@ -981,9 +984,10 @@ def so_dong_y(kenh="", trang_thai="", so_dong=100, tim="", bat_dau=0, noi_ghi=""
 			"select ifnull(h.%s, 'Chưa hỏi') tt, count(*) n from `tab%s` h where ifnull(h.la_gop, 0) = 0 group by tt"
 			% (cot, DT_HO_SO), as_dict=True)
 		tong[k] = {chuan_dong_y(r.tt): cint(r.n) for r in rows}
-	where, ts = dk_so_dong_y(kenh, trang_thai, tim, noi_ghi)
+	tim_sdt = _co(CRM_XEM)
+	where, ts = dk_so_dong_y(kenh, trang_thai, tim, noi_ghi, tim_sdt)
 	# v617: chip "Ghi ở đâu" có đếm (đã theo kênh, trạng thái, chữ tìm).
-	w_noi, ts_noi = dk_so_dong_y(kenh, trang_thai, tim)
+	w_noi, ts_noi = dk_so_dong_y(kenh, trang_thai, tim, "", tim_sdt)
 	theo_noi = {r[0] or "": cint(r[1]) for r in frappe.db.sql(
 		"""select n.noi_ghi, count(*) from `tab%s` n
 		left join `tabCustomer` c on c.name = n.khach
@@ -1138,7 +1142,23 @@ def nhom_khach():
 	"""Số khách từng nhóm, kèm số đã đồng ý từng kênh, và bộ lọc đã lưu."""
 	from vagabond.quyen_vao import kiem_doc_o
 	kiem_doc_o("CRMNHOM", lambda: _kiem(CRM_XEM, 'xem nhóm khách'))
-	return _doc_nhom_khach()
+	kq = _doc_nhom_khach()
+	if not _co(CRM_XEM):
+		kq["bo_loc"] = [b for b in kq["bo_loc"] if not _loc_theo_sdt(b["loc"])]
+	return kq
+
+
+def _loc_theo_sdt(loc):
+	"""Bộ lọc có danh sách số điện thoại khách. THUẦN."""
+	return bool(loc.get("sdt") or loc.get("sdt_hong"))
+
+
+def _loc_doc(loc):
+	"""Bộ lọc của người đang xem; người chỉ được thêm ô không dò khách bằng số điện thoại."""
+	loc = loc_sach(loc)
+	if _loc_theo_sdt(loc) and not _co(CRM_XEM):
+		frappe.throw("Lọc theo số điện thoại chỉ dành cho Bán hàng, Marketing và Quản lý cửa hàng.", frappe.PermissionError)
+	return loc
 
 
 def _doc_nhom_khach():
@@ -1190,9 +1210,9 @@ def ds_khach_loc(loc=None, so_dong=50, tim=""):
 	"""
 	from vagabond.quyen_vao import kiem_doc_o
 	kiem_doc_o("CRMNHOM", lambda: _kiem(CRM_XEM, 'xem nhóm khách'))
-	loc = loc_sach(loc)
+	loc = _loc_doc(loc)
 	where, ts = dieu_kien_loc(loc, nowdate())
-	c_tim, ts_tim = dk_tim_khach(tim, "h.name")
+	c_tim, ts_tim = dk_tim_khach(tim, "h.name", _co(CRM_XEM))
 	if c_tim:
 		where, ts = where + " and " + c_tim, list(ts) + ts_tim
 	rows = frappe.db.sql(
@@ -1202,6 +1222,10 @@ def ds_khach_loc(loc=None, so_dong=50, tim=""):
 		from `tab%s` h join `tabCustomer` c on c.name = h.name
 		where %s order by h.lan_cuoi desc limit %d
 		""" % (_cot_hang(), DT_HO_SO, where, min(200, cint(so_dong) or 50)), ts, as_dict=True)
+	if not _co(CRM_XEM):
+		for r in rows:
+			if r.get("sdt"):
+				r["sdt"] = AN_SDT
 	return {"so": dem_loc(loc), "mo_ta": mo_ta_loc(loc), "dong": rows}
 
 
@@ -1336,7 +1360,11 @@ def doc_chien_dich(name=None):
 	"""Một chiến dịch kèm khung "Ai sẽ được liên hệ"."""
 	from vagabond.quyen_vao import kiem_doc_o
 	kiem_doc_o("CRMCD", lambda: _kiem(CRM_XEM, 'xem chiến dịch'))
-	return _doc_chien_dich(name)
+	d = _doc_chien_dich(name)
+	if not _co(CRM_XEM):
+		# Câu mô tả vẫn nói lọc theo bao nhiêu số, không trả chính các số đó.
+		d["loc"].pop("sdt", None)
+	return d
 
 
 def _doc_chien_dich(name=None):
@@ -1889,10 +1917,14 @@ def ho_so_goi(dong=None, lh_bat_dau=0):
 def ho_so_nhom(khach=None, loc=None, lh_bat_dau=0):
 	from vagabond.quyen_vao import kiem_doc_o
 	kiem_doc_o('CRMNHOM', lambda: _kiem(CRM_XEM, 'dùng phân hệ Khách hàng'))
-	where, ts = dieu_kien_loc(loc_sach(loc), nowdate())
+	where, ts = dieu_kien_loc(_loc_doc(loc), nowdate())
 	if not frappe.db.sql('select h.name from `tab%s` h join `tabCustomer` c on c.name=h.name where (%s) and h.name=%%s limit 1' % (DT_HO_SO, where), tuple(ts) + (khach,)):
 		frappe.throw('Bạn chưa được vào mục này.', frappe.PermissionError)
-	return _doc_ho_so_crm(khach, lh_bat_dau)
+	kq = _doc_ho_so_crm(khach, lh_bat_dau)
+	if not _co(CRM_XEM):
+		for r in kq["lien_he"]:
+			r["ghi_chu"] = ""
+	return kq
 
 
 @frappe.whitelist()

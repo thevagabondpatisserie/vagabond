@@ -102,6 +102,7 @@ function dungMoi(vai, loi) {
   require('./loc_gon_that.js')(that);
   require('./quyen_o_that.cjs')(that);
   vm.runInNewContext(HAM, that, { filename: 'ham-nen.js' });
+  var homeCu = that.scrHome; require('./quyen_o_that.cjs')(that); that.scrHome = homeCu;
   vm.runInNewContext(MAN, that, { filename: '57-dat-ban.js' });
   return { g: that, tai: tai, khung: khung, goi: goi, toast: toastDs, hoi: hoi };
 }

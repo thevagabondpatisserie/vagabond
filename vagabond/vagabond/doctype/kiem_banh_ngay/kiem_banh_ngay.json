@@ -12,7 +12,8 @@
   "chot_luc",
   "sec_bang",
   "dong",
-  "ghi_chu"
+  "ghi_chu",
+  "don_trong_ngay"
  ],
  "fields": [
   {
@@ -62,10 +63,20 @@
    "fieldname": "ghi_chu",
    "fieldtype": "Small Text",
    "label": "Ghi chu"
+  },
+  {
+   "fieldname": "don_trong_ngay",
+   "fieldtype": "Long Text",
+   "label": "Đơn đã chốt trong ngày (máy ghi)",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Mã đơn, mã món, số lượng, trạng thái. Để biết bánh nào còn trong tủ.",
+   "hidden": 1,
+   "ignore_xss_filter": 1
   }
  ],
  "links": [],
- "modified": "2026-08-08 18:00:00.000000",
+ "modified": "2026-12-29 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vagabond",
  "name": "Kiem Banh Ngay",

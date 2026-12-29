@@ -221,6 +221,8 @@ def nhan_phien_ban(n):
 import frappe
 from frappe.utils import flt, now_datetime
 
+from vagabond import che_lien_he
+
 
 def _quyen():
 	from vagabond.hop_dong import _quyen as q
@@ -563,6 +565,7 @@ def _doc_lich_su(name, cong_ty=None, chi_doc=False):
 		if chi_doc:
 			r["tep_chot"] = ""
 			r["khac_biet"] = [x for x in r["khac_biet"] if x.get("truong") not in ("phu_luc_scan", "tep_hop_dong_chot")]
+			che_lien_he.che_khac_biet(r["khac_biet"])
 		ra.append(r)
 	return {"ds": ra, "tong": len(ra)}
 
@@ -740,22 +743,14 @@ def _doc_tai_ve_ban_chot(name, cong_ty=None, chi_doc=False):
 	if chi_doc:
 		from vagabond.hop_dong import _kiem_doc_hdg
 		_kiem_doc_hdg(name, cong_ty)
-	if not chi_doc:
-		_quyen()
+		frappe.throw(che_lien_he.AN_TEP, frappe.PermissionError)
+	_quyen()
 	duong = ban_chot_cua(name)
 	if not duong:
 		frappe.throw("Hợp đồng này chưa có bản đã chốt nào được tải lên.")
 	import base64
 
-	if chi_doc:
-		ten = frappe.db.get_value("File", {"file_url": duong, "attached_to_doctype": DT, "attached_to_name": name}, "name")
-		if not ten:
-			frappe.throw("Tệp không thuộc hợp đồng đang xem.", frappe.PermissionError)
-		f = frappe.get_doc("File", ten)
-		if f.attached_to_doctype != DT or f.attached_to_name != name or f.file_url != duong:
-			frappe.throw("Tệp không thuộc hợp đồng đang xem.", frappe.PermissionError)
-	else:
-		f = frappe.get_doc("File", {"file_url": duong})
+	f = frappe.get_doc("File", {"file_url": duong})
 	noi = f.get_content()
 	if isinstance(noi, str):
 		noi = noi.encode()

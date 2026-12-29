@@ -192,7 +192,7 @@ def _dia_chi():
 	so = dat({"dia_chi": DC, "nguoi_nhan": "Quầy bar", "sdt_nhan": "0900 000 111"}, 1)
 	la("vào sổ của quán", [(a.dia_chi, a.nguoi_nhan, a.sdt_nhan, a.mac_dinh, a.phuong) for a in frappe.get_all(DT_DC, filters={"khach": kh.name},
 		fields=["dia_chi", "nguoi_nhan", "sdt_nhan", "mac_dinh", "phuong"])], [(DC, "Quầy bar", "0900000111", 1, "Phường Mẫu")])
-	la("lần sau tự điền", sv.giao_mac_dinh(kh.name), {"dia_chi": DC, "nguoi_nhan": "Quầy bar", "sdt_nhan": "0900000111"})
+	la("lần sau tự điền; phường không có trong bảng thì giữ cả dòng", sv.giao_mac_dinh(kh.name), {"dia_chi": DC, "nguoi_nhan": "Quầy bar", "sdt_nhan": "0900000111", "duong": DC, "phuong_ma": ""})
 	_chot(so)
 	v = _ds(so)[0]
 	la("vận đơn đủ nơi giao", (v.dia_chi, v.nguoi_nhan, v.sdt), (DC, "Quầy bar", "0900000111"))
@@ -220,3 +220,14 @@ def _dia_chi():
 	bep = _nguoi("Manufacturing User")
 	_la_nguoi(bep, lambda: _nem("Bếp không đổi được địa chỉ", lambda: sv.dat_dia_chi(so.name, moi.name), "mở cho Sales"))
 	la("đơn thứ hai giữ địa chỉ của nó", sv.giao_cua_don(kh.name, sv._du_lieu(hai.name))["dia_chi"], DC)
+	# v1188: ô Phường giao tách riêng. Tên phường vào địa chỉ đơn, vận đơn và sổ địa chỉ; lần sau điền lại đúng hai ô;
+	# gửi lại đúng dòng đã lưu thì sổ không thêm dòng.
+	ba = dat({"dia_chi": "78 Đường Thử", "phuong": "84_VN12901", "nguoi_nhan": "", "sdt_nhan": ""}, 4)
+	moi_dc = "78 Đường Thử, Phường Sài Gòn"
+	la("đơn mang phường đã chọn", [sv.giao_cua_don(kh.name, sv._du_lieu(ba.name))[k] for k in ("dia_chi", "phuong")], [moi_dc, "Phường Sài Gòn"])
+	_chot(ba)
+	la("vận đơn mang phường", (lambda v: (v.dia_chi, frappe.db.get_value("Van Don", v.name, "phuong")))(_ds(ba)[0]), (moi_dc, "Phường Sài Gòn"))
+	la("lần sau điền hai ô", [sv.giao_mac_dinh(kh.name)[k] for k in ("dia_chi", "duong", "phuong_ma")], [moi_dc, "78 Đường Thử", "84_VN12901"])
+	so_dong = frappe.db.count(DT_DC, {"khach": kh.name})
+	dat({"dia_chi": moi_dc}, 5)
+	la("không sửa gì: sổ không thêm dòng", frappe.db.count(DT_DC, {"khach": kh.name}), so_dong)

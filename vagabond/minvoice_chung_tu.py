@@ -1146,6 +1146,7 @@ def lanh_vo_ruot(so_ngay=60):
 
 	truoc = _dem_vo_ruot()
 	kq = minvoice_dong_bo._keo(so_ngay=cint(so_ngay) or 60)
+	minvoice_dong_bo.xu_hd_mua_thay_the()
 	sau = _dem_vo_ruot()
 	return {
 		"ok": 1, "keo": kq, "truoc": truoc, "sau": sau,
@@ -1721,6 +1722,7 @@ def dong_bo_ngay(so_ngay=None):
 	from vagabond import minvoice_dong_bo
 
 	keo = minvoice_dong_bo._keo(so_ngay=cint(so_ngay) or 0)
+	minvoice_dong_bo.xu_hd_mua_thay_the()
 	dung_ct = _chay()
 	hoan_tat = not (keo.get("loi_o_loai") or keo.get("nguon_chua_du") or dung_ct.get("con_hong") or dung_ct.get("dang_chay_do"))
 	return {

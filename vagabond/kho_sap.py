@@ -267,7 +267,7 @@ def duoc_thay_ton_so(trang_thai, la_quan_ly):
 	"""
 	if la_quan_ly:
 		return 1
-	return 0 if str(trang_thai or "") == "Đang kiểm" else 1
+	return 0 if str(trang_thai or "") in ("Đang kiểm", "Đã huỷ") else 1
 
 
 def che_ton_so(dong, hien):

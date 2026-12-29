@@ -135,7 +135,7 @@ def bsikh_cua():
             assert bi_chan(fn,*args)[1]=='Bạn chưa được vào mục này.'
     with _world(['BSIKH'],scope=['BSIKH']),du_lieu_bsikh() as calls:
         assert bs.ds_dang_ky()['rows'];assert bs.ds_khach()['rows']
-        got=bs.bang_gia('KH-THU');assert got['gia'] and 'tai_tep_khach?' in got['khach']['vgb_si_gpkd']
+        got=bs.bang_gia('KH-THU');assert got['gia'] and got['khach']['vgb_si_gpkd'].startswith('Tệp đang ẩn')
         assert any('s.company=%s' in c[1][0] and c[1][1][-1]=='CT-THU-A' for c in calls if c[0]=='sql')
         bi_chan(bs.bang_gia,'KH-NGOAI')
         for fn,args in [(bs.duyet,('DK-THU',)),(bs.luu_khach,('KH-THU',)),(bs.luu_gia,('KH-THU','BANH-THU',100)),(bs.luu_nguoi_dat,('KH-THU',[]))]:
@@ -163,12 +163,15 @@ def bsikh_tep():
     with _world(['BSIKH'],scope=['BSIKH']),patch.object(bs,'_kiem_khach_doc'),patch.object(frappe.local,'response',{},create=True):
         f=Dong(attached_to_doctype='Customer',attached_to_name='KH-THU',file_url='/private/files/thu.pdf',file_name='thu.pdf',get_content=lambda:b'THU')
         with patch.object(frappe.db,'get_value',side_effect=['/private/files/thu.pdf','F-THU']),patch.object(frappe,'get_doc',return_value=f):
-            bs.tai_tep_khach('KH-THU','giay_phep');assert frappe.local.response['filecontent']==b'THU'
+            bs.tai_tep_khach('KH-THU','logo');assert frappe.local.response['filecontent']==b'THU'
         with patch.object(frappe.db,'get_value',side_effect=['/private/files/thu.pdf',None]),patch.object(frappe,'get_doc',side_effect=AssertionError('metadata trước quan hệ')):
-            bi_chan(bs.tai_tep_khach,'KH-THU','giay_phep')
+            bi_chan(bs.tai_tep_khach,'KH-THU','logo')
         f.attached_to_name='KH-KHAC'
         with patch.object(frappe.db,'get_value',side_effect=['/private/files/thu.pdf','F-THU']),patch.object(frappe,'get_doc',return_value=f):
-            bi_chan(bs.tai_tep_khach,'KH-THU','giay_phep')
+            bi_chan(bs.tai_tep_khach,'KH-THU','logo')
+        # Giấy phép và hợp đồng giá có số điện thoại, địa chỉ khách: từ chối trước khi đọc.
+        with patch.object(frappe.db,'get_value',side_effect=AssertionError('đọc tệp ẩn')),patch.object(frappe,'get_doc',side_effect=AssertionError('đọc tệp ẩn')):
+            for loai in ('giay_phep','hop_dong'):assert 'Tệp đang ẩn' in bi_chan(bs.tai_tep_khach,'KH-THU',loai)[1],loai
 
 
 @contextmanager
@@ -194,7 +197,7 @@ def du_lieu_hdg():
 @ca('B2b2 HDG: mọi cửa đọc bị thu trước dữ liệu; thêm chỉ đọc hợp đồng đúng phạm vi')
 def hdg_cua():
     from vagabond import hop_dong as hd, bao_gia as bg, hop_dong_pdf as pdf, thu_hop_dong as th, hop_dong_dieu_chinh as dc
-    cases=[(hd.danh_sach,()),(hd.chi_tiet,('HD-THU-A',)),(hd.tai_tep,('HD-THU-A','phu_luc_scan'))]
+    cases=[(hd.danh_sach,()),(hd.chi_tiet,('HD-THU-A',))]
     for mod,fs in [(bg,['cai_dat','danh_sach','chi_tiet','lich_su','tv_danh_sach','tv_chi_tiet','cd_doc','mau_ds','xem_truoc','xuat_pdf']),
                    (pdf,['chi_tiet','xem_truoc','xuat_pdf']),(th,['ds_phieu','xem_phieu','xem_truoc','xuat_pdf']),(dc,['lich_su','tai_ve_ban_chot'])]:
         for fn in fs:cases.append((getattr(mod,fn),() if fn in ['cai_dat','danh_sach','tv_danh_sach','cd_doc','mau_ds','ds_phieu'] else ('HD-THU-A',)))
@@ -221,13 +224,13 @@ def hdg_nen():
             with _world(scope=scope):assert bi_chan(getattr(old,fn),*args)==bi_chan(getattr(hd,fn),*args)
 
 
-@ca('B2b2 HDG: tệp hợp đồng phải gắn đúng hồ sơ; cấu hình không lộ tài khoản')
+@ca('B2b2 HDG: người chỉ xem không mở được bản hợp đồng đã ký; cấu hình không lộ tài khoản')
 def hdg_tep():
     from vagabond import hop_dong as hd, bao_gia as bg, hop_dong_dieu_chinh as dc
     with _world(['HDG'],scope=['HDG']),du_lieu_hdg(),patch.object(frappe.db,'get_value',return_value=None),patch.object(frappe,'get_doc',side_effect=AssertionError('metadata trước quan hệ')):
-        bi_chan(hd.tai_tep,'HD-THU-B','phu_luc_scan')
-        with patch.object(frappe.db,'get_value',side_effect=['/private/files/thu.pdf',None]):bi_chan(hd.tai_tep,'HD-THU-A','phu_luc_scan')
-        with patch.object(dc,'ban_chot_cua',return_value='/private/files/thu.pdf'):bi_chan(dc.tai_ve_ban_chot,'HD-THU-A')
+        assert not hasattr(hd,'tai_tep')
+        bi_chan(dc.tai_ve_ban_chot,'HD-THU-B')
+        with patch.object(dc,'ban_chot_cua',return_value='/private/files/thu.pdf'):assert 'Tệp đang ẩn' in bi_chan(dc.tai_ve_ban_chot,'HD-THU-A')[1]
     with _world(['HDG'],scope=['HDG']),patch.object(ncc,'_cong_ty_doc',return_value='CT-THU-A'),patch.object(bg,'_cd',return_value=dict(ngan_hang_vi='TK-GIA-THU',ngan_hang_en='TK-GIA-THU')):
         assert bg.cd_doc()==dict(ngan_hang_vi='',ngan_hang_en='')
 
@@ -520,7 +523,7 @@ def pham_vi_sql():
     db.close()
 
 
-@ca('B2b2 HDG: phụ lục ký giữ nguyên, đọc đúng quan hệ, không đọc PDF ngoài công ty')
+@ca('B2b2 HDG: tờ in của người chỉ xem không nhúng bản khách đã ký, không đọc PDF ngoài công ty')
 def hdg_phu_luc():
     from vagabond import hop_dong_pdf as hp, hop_dong as hd
     with _world(['HDG'],scope=['HDG']),du_lieu_hdg(),patch.object(frappe.db,'get_value',side_effect=AssertionError('đọc trước công ty')):
@@ -531,8 +534,5 @@ def hdg_phu_luc():
         return 'F-THU' if key==dict(file_url=f.file_url,attached_to_doctype=hp.DT,attached_to_name='HD-THU-A') else None
     with _world(['HDG'],scope=['HDG']),patch.object(hd,'_kiem_doc_hdg'),patch.object(frappe.db,'get_value',side_effect=value),patch.object(frappe,'get_doc',return_value=f) as doc:
         html=hp._khoi_phu_luc('HD-THU-A','HD-THU-A',cong_ty='CT-THU-A',chi_doc=True)
-        assert 'PHỤ LỤC 01' in html and 'QU5ILVRI' in html
-        doc.assert_called_once_with('File','F-THU')
-        with patch.object(frappe.db,'get_value',side_effect=lambda dt,*a,**kw:None if dt=='File' else value(dt,*a,**kw)):
-            bi_chan(hp._khoi_phu_luc,'HD-THU-A','HD-THU-A',cong_ty='CT-THU-A',chi_doc=True)
-        assert doc.call_count==1
+        assert 'PHỤ LỤC 01' in html and 'QU5ILVRI' not in html and '/private/files' not in html
+        assert doc.call_count==0

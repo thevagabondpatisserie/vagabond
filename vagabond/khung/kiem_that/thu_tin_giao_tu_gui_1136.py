@@ -29,7 +29,7 @@ def _bo(so, khoa, tam=0, **vd):
 
 @ca("1136 thật: phân công xong khách nhận một tin kèm link, đi BE cũng có tin; chưa tới giờ, đơn Tạm, đơn chưa phân công thì không; đã có tin thì cả lưới lẫn nút không gửi thêm")
 def _():
-	khoa = frappe.generate_hash(length=8).upper()
+	khoa = nen.ma_chu()
 	xep, gui = [], []
 
 	def xep_gia(ham="", **k):
