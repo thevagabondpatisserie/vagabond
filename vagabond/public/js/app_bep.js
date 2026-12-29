@@ -51923,13 +51923,15 @@ async function lcGoi(phuong, ts, cauXong) {
       baoTin(r.ket_qua.map(function (x) { return (x.ok ? '✓ ' : '✕ ') + x.ho_so + ': ' + x.cau; }).join('\n'),
         hong.length ? 'Còn ' + hong.length + ' dòng chưa xong' : 'Đã xong cả lô');
     } else if (r && r.nap) {
-      var n = r.nap, dongs = [];
+      var n = r.nap, dongs = [], nham = n.bo_tep || [];
+      /* v1180 (anh Việt 29/12/2026): tải nhầm tệp thì cảnh báo ngay dòng đầu. */
+      nham.forEach(function (x) { dongs.push('✕ ' + x + ' Máy đã bỏ tệp này, chỉ dùng bảng đúng của lô.'); });
       if (n.co_bang) dongs.push(n.thanh_cong + '/' + n.so_dong + ' lệnh MB báo thành công, đã trừ tiền.');
       if (n.chua_ref) dongs.push('Đã lưu tệp zip (' + n.so_to + ' tờ UNC). Lô chưa có bảng kết quả MB nên máy chưa đính tờ nào vào hồ sơ: bấm "Tải kết quả từ MB" chọn bảng kết quả lô (PDF), máy đính từ zip này.');
       else dongs.push('Đính mới ' + n.unc_moi + ' tờ UNC vào hồ sơ.');
       (n.loi || []).concat(n.unc_bo || []).slice(0, 10).forEach(function (x) { dongs.push('✕ ' + x); });
       if (n.khong_doc) dongs.push(n.khong_doc + ' tệp không đọc được, máy bỏ qua.');
-      baoTin(dongs.join('\n'), cauXong || 'Đã đọc kết quả MB');
+      baoTin(dongs.join('\n'), nham.length ? 'Có tệp tải nhầm' : (n.co_bang && !n.thanh_cong ? 'Chưa lệnh nào thành công, xem lại tệp' : (cauXong || 'Đã đọc kết quả MB')));
     } else if (cauXong) toast(cauXong);
     lcVeLo(r && r.lo ? r.lo : r);
   } catch (er) {
@@ -52005,7 +52007,7 @@ function lcVeLo(lo) {
         '<span style="font-size:24px">📄</span><span style="font-size:14px;line-height:1.45"><b>' + h(ul.ten) + '</b><br><span style="color:#4b5563">Đính ' + h(String(ul.luc).slice(11, 16)) + ' · bấm để mở</span></span></a>'
         : '<div style="font-size:13.5px;color:#4b5563;margin-top:6px;line-height:1.5">Chưa đính. Tải tệp zip UNC của lô từ BIZ MBBank rồi đính ở đây (không cần giải nén); máy đính luôn từng tờ vào hồ sơ.</div>') +
       '<div style="font-size:13px;color:#92400e;margin-top:6px">Không gửi tệp này cho nhà cung cấp.</div>' +
-      (Q.fin ? '<button class="btn gh" id="lcUncLo" style="min-height:44px;margin:8px 0 0">' + (ul.ten ? 'Đính lại UNC cả lô' : 'Đính UNC cả lô') + '</button>' : '') + '</div>';
+      (Q.fin ? '<button class="btn gh" id="lcUncLo" style="min-height:44px;margin:8px 0 0">' + (ul.ten ? 'Đính thêm UNC cả lô' : 'Đính UNC cả lô') + '</button>' : '') + lcTepCu(ul.cu) + '</div>';
   }
   var nut = [];
   if (song && Q.fin) {
@@ -52101,6 +52103,13 @@ function lcVeLo(lo) {
     hoiChu('Huỷ lô ' + lo.ma, 'Ghi lý do huỷ.' + (lo.xuat_ban ? ' Tệp đã xuất: kiểm trên MB Biz, lệnh nào chưa duyệt OTP thì huỷ trên MB.' : ''), '', { nhieu_dong: 1 })
       .then(function (ly) { if (ly) lcGoi('huy', { ma: lo.ma, ly_do: ly }, 'Đã huỷ lô'); });
   });
+}
+
+/* Codex #1176: đính bao nhiêu lần cũng chỉ một dòng đếm dưới nút, bấm mới mở (quy tắc 17). */
+function lcTepCu(cu) {
+  if (!(cu || []).length) return '';
+  return '<details data-lctepcu2="1" style="margin-top:8px"><summary style="min-height:44px;display:flex;align-items:center;font-size:13.5px;font-weight:700;color:#0f766e;cursor:pointer">Xem ' + cu.length + ' tệp đính trước</summary>' +
+    cu.map(function (x) { return '<a href="' + h(x.url) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;min-height:44px;font-size:13.5px;color:#0f766e;overflow-wrap:anywhere">' + h(x.ten) + '</a>'; }).join('') + '</details>';
 }
 
 /* v861: thẻ Kết quả chuyển từ MB của lô (anh Việt 16/12/2026). Tách riêng để ca hành vi vẽ thật. */

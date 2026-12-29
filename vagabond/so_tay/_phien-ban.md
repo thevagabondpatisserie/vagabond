@@ -27,6 +27,13 @@ Việc Bếp: Hoàn tất lệnh không xoá dòng đế, hộp, túi. Máy tự
 Việc Sales / Quầy: Nhập đơn tay chọn Hàng tặng thì lưu xong máy mở đơn, chọn lý do rồi gửi quản lý duyệt. | Bán hàng tặng: lập đơn và chọn lý do tặng
 Việc Kế toán: Mạng Wifi tiệm đổi thì tin tới trong vài phút. Mở Cài đặt chấm công, bấm Thêm mạng này. | Mạng Wifi đổi, ghim điểm làm lệch
 
+## v1180
+- Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi
+- Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
+Sửa: Tải kết quả từ MB mà có tệp của lô khác thì hệ thống cảnh báo đúng tệp nào nhầm, của lô nào; bảng đúng chọn cùng lúc vẫn được lưu. Tải bảng, zip UNC của đợt sau không làm mất của đợt trước. | Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
+Sửa: Lô chi đã chuyển làm hai đợt từ hai tài khoản thì đổi được tài khoản chi của từng hồ sơ ngay trong lô, hệ thống chỉ nhận đúng tài khoản có tiền ra trên sao kê. | Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi
+Việc Kế toán / Thu mua: Hồ sơ trong lô đã chuyển từ thấu chi thì chọn tài khoản chi là thấu chi rồi mới ghi nhận. | Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi
+
 ## v1179
 - Quà tặng máy tự thêm vào đơn đặt
 Mới: Chương trình Tặng món và Mua X tặng Y ở màn Khuyến mãi có ô Tổng số món quà. Tặng đủ số món là máy tự ngừng, không cần ngày kết thúc. | Quà tặng máy tự thêm vào đơn đặt

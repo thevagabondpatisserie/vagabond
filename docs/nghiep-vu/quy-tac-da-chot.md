@@ -615,3 +615,7 @@
   giá bảng giá, không giảm, trả lại điểm và mã đã dùng. Màn duyệt chia Đủ chứng cứ (mọi mục đạt) và Cần xem; mục chưa đọc
   được không bao giờ là đạt. Các mức 2 đơn người nhận, 15 đơn người xin trong 90 ngày, 2.000.000 đ một đơn là mức tạm để chia
   mục, không chặn. Máy KHÔNG tự duyệt. Chứng cứ xấu đi sau khi duyệt thì đơn về Chờ duyệt. Một nguồn: `chung_cu_tang.py`.
+
+## Lô chi MB: tải nhầm tệp thì máy phải cảnh báo; lô chi từ hai tài khoản (anh Việt 29/12/2026, v1180)
+- Nguyên văn: "Nếu kế toán tải nhầm máy phải cảnh báo". Kiểm TỪNG tệp của lượt tải theo mã hồ sơ, nói đúng tệp nào nhầm, của lô nào. Có bảng đúng trong lượt thì giữ bảng đúng, không để bảng đọc sau đè bảng đọc trước. Lô chuyển nhiều đợt: bảng và zip UNC tải lần lượt đều giữ đủ, mỗi số tham chiếu MB một bảng (kế toán báo 29/12).
+- Lô đã chuyển hai đợt từ hai tài khoản thì giữ nguyên lô (anh chọn "Sửa máy, giữ nguyên lô" 29/12). Đổi tài khoản chi của hồ sơ trong lô chỉ khi sao kê cho thấy tiền ra đúng từ tài khoản đó.
