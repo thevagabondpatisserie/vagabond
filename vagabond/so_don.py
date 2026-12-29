@@ -446,6 +446,9 @@ def danh_sach(tu=None, den=None):
 			r["don_erp"] = r["pancake_id"]
 	_gan_dat(rows)
 	_thu("đơn mới", lambda: _gan_moi(rows, gio_nay), [])
+	from vagabond import co_banh
+
+	_thu("cờ bánh", lambda: co_banh.gan(rows), [])
 	return {
 		"len_don": 1 if cua_don.bat() and don_erp._duoc_ghi() else 0, "don_ve_erp": don_ve_erp, "rows": t.sap_xep(rows), "tu": tu, "den": den, "hom_nay": hom_nay,
 		"cac_diem": [{"ma": d["ma"], "ten": d.get("ten_ngan") or d.get("ngan") or d["ten"]} for d in ds_diem],

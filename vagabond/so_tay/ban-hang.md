@@ -4315,8 +4315,8 @@ Từ khoá: cờ bánh, in cờ, làm cờ, lời chúc, Figma, Happy Birthday, 
 Hệ thống đọc lời chúc trên đơn, vẽ cờ đúng màu của bánh, xếp kín trang A4. Không cần Figma.
 
 **Các bước**
-1. Mở Đơn hàng, lọc đúng ngày và điểm. Bấm [[In cờ]]. Chỉ một đơn thì mở đơn đó, bấm [[In cờ cho đơn này]].
-2. Nhìn lại từng lá cờ. Sai chữ hay đổi màu thì bấm [[Sửa chữ, màu]].
+1. Mở Đơn hàng, lọc đúng ngày và điểm. Bấm [[In cờ]]: chỉ các đơn chưa in được đưa vào. Chỉ một đơn thì mở đơn đó, bấm [[In cờ cho đơn này]].
+2. Nhìn lại từng lá cờ. Sai chữ hay đổi màu thì bấm [[Sửa chữ, màu, cỡ]].
 3. Bấm [[+]] hoặc [[-]] để thêm, bớt số cờ. Số 0 là không in.
 4. Bấm [[In ... cờ]] ở đáy màn, chọn giấy A4, tỉ lệ 100%, in màu.
 5. Cắt theo mép cờ. Chữ nhỏ dưới cờ ghi mã đơn, giờ nhận, tên bánh.
@@ -4325,8 +4325,31 @@ Hệ thống đọc lời chúc trên đơn, vẽ cờ đúng màu của bánh, 
 | Việc | Cách làm |
 |---|---|
 | Đơn hai bánh, một lời chúc | Chữ nằm ở bánh đầu. Bánh kia bấm [[Thêm cờ cho bánh này]] |
-| Cờ to hay nhỏ quá | Đổi Bề ngang lá cờ ở đầu màn |
+| Cờ to hay nhỏ quá | Đổi Bề ngang lá cờ ở đầu màn. Chỉ một lá thì bấm [[Sửa chữ, màu, cỡ]] rồi chọn cỡ |
+| Khách thích cờ to | Ghi (cờ to) ngay sau lời chúc trên đơn, cờ tự ra 18 cm |
 | Báo có đơn chưa lên cờ | Bấm dòng đó xem mã đơn. Ở Đơn hàng bấm Giao nhiều đơn, chọn Cập nhật đơn, rồi in lại |
+
+## Xem đơn nào chưa in cờ
+Từ khoá: chưa in cờ, đã in cờ, thiếu cờ, in lại cờ, đổi lời chúc
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quầy | Đơn hàng | [[Chưa in cờ]], [[Đã in cờ]] |
+
+Đơn có lời chúc thì trên dòng đơn có nhãn báo tình trạng cờ. Đơn không cần cờ thì không có nhãn.
+
+**Các bước**
+1. Ở đầu màn Đơn hàng, bấm [[Chưa in cờ]] để chỉ còn đơn thiếu cờ. Bấm lại lần nữa để bỏ lọc.
+2. Bấm [[In cờ]], rồi bấm in ở đáy màn. Trang in mở ra là các đơn đó được ghi Đã in cờ.
+3. In hỏng thì bấm [[Đã in cờ]], rồi [[In lại cờ]].
+
+**Hay gặp**
+| Việc | Cách làm |
+|---|---|
+| Nhãn Đổi lời chúc, in lại cờ | Lời chúc hoặc bánh đã đổi sau khi in. Bỏ lá cờ cũ, in lá mới |
+| Cờ làm tay, làm bằng Tạo cờ nhanh | Mở đơn, bấm [[Đánh dấu đã có cờ]] |
+| Bấm in rồi mà không in ra giấy | Mở đơn, bấm [[Đánh dấu chưa in cờ]] |
+| Muốn biết ai in, lúc nào | Mở đơn, xem dòng trên nút in cờ |
 
 **Lưu ý**
 - Sửa chữ ở đây chỉ đổi lá cờ sắp in, lời chúc trên đơn giữ nguyên.
@@ -4342,15 +4365,19 @@ Từ khoá: tạo cờ nhanh, máy làm cờ, cờ gấp, đổi màu cờ, nh�
 
 **Các bước**
 1. Ở Đơn hàng hoặc màn In cờ bánh, bấm [[Tạo cờ nhanh]].
-2. Gõ mỗi dòng một cờ, tên bánh đứng trước dấu hai chấm: Very Cherry: Happy Birthday Anna. Dán nguyên ghi chú đơn cũng được.
-3. Bấm [[Tạo cờ]], nhìn lại rồi in như thường.
+2. Gõ lời chúc, hoặc bấm câu có sẵn rồi gõ thêm tên. Lá cờ hiện ngay ở trên.
+3. Bấm chọn màu. Hoặc bấm tên bánh thì cờ tự ra màu của bánh đó.
+4. Bấm [[+]] nếu cần nhiều lá giống nhau. Cần lá khác thì bấm [[Thêm cờ khác]].
+5. Bấm [[Xem và in ... cờ]], nhìn lại rồi in như thường.
+
+Có sẵn nhiều lời chúc thì bấm [[Dán nhiều lời chúc]]: mỗi dòng một cờ, tên bánh đứng trước dấu hai chấm. Ví dụ Very Cherry: Happy Birthday Anna.
 
 **Màu cờ**
 | Việc | Cách làm |
 |---|---|
-| Bánh chưa có màu riêng | Bấm [[Sửa chữ, màu]], chọn màu, bấm [[Từ nay bánh ... luôn dùng cờ ...]]. Lần sau tự ra màu đó cho mọi người |
+| Bánh chưa có màu riêng | Bấm [[Sửa chữ, màu, cỡ]], chọn màu, bấm [[Từ nay bánh ... luôn dùng cờ ...]]. Lần sau tự ra màu đó cho mọi người |
 | Khách xin màu khác | Ghi trong ngoặc ngay sau lời chúc: (cờ màu xanh dương) |
-| Khách dặn giữ chữ thường | Bấm [[Sửa chữ, màu]], chọn [[Giữ nguyên chữ]] |
+| Khách dặn giữ chữ thường | Bấm [[Giữ nguyên chữ]], ở đây hoặc trong [[Sửa chữ, màu, cỡ]] |
 
 ## Đơn hàng: đơn mới đặt, để không sót đơn nào
 Từ khoá: đơn mới, khách mới đặt, sắp xếp đơn, theo ngày giao, phát sinh trong ngày, đơn gấp, sót đơn, giờ đặt, nhãn Chưa xem, đơn chưa ai mở

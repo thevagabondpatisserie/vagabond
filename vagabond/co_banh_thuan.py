@@ -5,6 +5,8 @@ Anh Việt 29/12/2026: "Cờ màu vàng cho bánh bắp, cờ màu đỏ cho bá
 chứ không cần phải đụng vào Figma nữa." Hình lá cờ và trang A4 vẽ ở trình duyệt (bep/63-don-dat-truoc.js).
 """
 
+import hashlib
+import json
 import re
 import unicodedata
 
@@ -28,20 +30,24 @@ QUY_LUAT = (
 THEO_MAU_BANH = (("xanh duong", "xanh_duong"), ("xanh bien", "xanh_duong"), ("xanh navy", "xanh_duong"), ("xanh la", "xanh_la"),
 	("hong", "hong"), ("vang", "vang"), ("cam", "cam"), ("tim", "tim"), ("do", "do"))
 CHU_TOI_DA = 300
+CO_CO = (98, 130, 152, 180, 200)  # bề ngang lá cờ (mm), trùng CO_CO trong bep/63-don-dat-truoc.js
 SO_CO_TOI_DA = 60
 
 _RE_DONG_WEB = re.compile(r"^\s*\d{1,3}\.\s+(?P<ten>[^|]+?)\s*(?:\|\s*(?P<bit>.*))?$")
 _RE_SIZE = re.compile(r"(?:,?\s*size(?:\s+bánh)?\s*|\s*Ø\s*)(\d{1,2})\s*cm\b", re.I)
 _RE_SL = re.compile(r"\s+x(\d{1,3})\s*$", re.I)
 _RE_BIT = re.compile(r"^(màu bánh|lời chúc|không cắm cờ|thiệp|kèm|dụng cụ)", re.I)
+# Sales sửa dòng web: bỏ số thứ tự, thêm giờ hoặc "BÁNH TẶNG" lên đầu, xoá mất tên bánh.
+_RE_BIT_SAU = re.compile(r"\s*\|\s*(?=(?:thiệp|kèm|dụng cụ|màu bánh)\b)", re.I)
+_RE_WEB_THIEU_SO = re.compile(r"^[^|]*\bØ\s*\d{1,2}\s*cm\b[^|]*(?:$|\|)", re.I)
 _RE_NHAN = re.compile(r"^\s*(?:(?:nội dung|chữ|lời chúc|ghi|viết|in|làm|cờ|cắm|trên|lên|bánh|là)\s*)+[:：]\s*|^\s*nội dung(?:\s+(?:cờ|trên cờ|ghi|in))?\s+là\s+|^\s*(?:\d{1,2}\s+cờ|cờ\s+\d{1,2}\s+bánh)\s+|^\s*cờ\s+(?=[\"“])", re.I)
 _RE_KHONG = re.compile(r"^(?:không|ko|k|khong|no|none|-+|\.+)(?:\s+(?:cần|có|ghi|cắm|in|lấy|làm|để))*(?:\s+(?:cờ|co|lời chúc|gì|chữ|thiệp|nội dung))*\s*[.!]*$", re.I)
-_RE_KHONG_CO = re.compile(r"^\s*(?:không|ko|k)\s+(?:(?:cần|cắm|in|lấy|làm|có)\s+)?cờ\s*[.!]*\s*$", re.I | re.M)
+_RE_KHONG_CO = re.compile(r"(?:^|/)\s*(?:không|ko|k)\s+(?:(?:cần|cắm|in|lấy|làm|có)\s+)?cờ\s*[.!]*\s*$", re.I | re.M)
 # Sales ghi giờ nhận, COD, việc cần làm chung ô với lời chúc: "18h", "trước 11g", "9h-11h / cod", "17h, HAPPY...".
 _GIO = r"\d{1,2}\s*[hg](?:\s*\d{2})?(?!\w)"
 _RE_GIO = re.compile(r"^(?:(?:nhận(?:\s+bánh)?|giao|trước|sau|từ|tầm|khoảng|trễ nhất|đúng|lúc|hoặc|cod(?:\s*[\d.,]+\s*k?)?|" + _GIO +
-	r"(?:\s*-\s*" + _GIO + r")?|không trễ(?:\s+hơn)?|ghé lấy|lấy)(?!\w)[\s,:;/|.-]*)+", re.I)
-_RE_VIEC = re.compile(r"^(?:không decor|thùng xốp|đá gel|nón |người nhận|sđt|đt\s*:|địa chỉ|đ/?c\s*:|thông tin|gọi |chụp |viết thiệp|xuất |giao sớm|"
+	r"(?:\s*(?:-|đến|tới)\s*" + _GIO + r")?|không trễ(?:\s+hơn)?|ghé lấy|lấy)(?!\w)[\s,:;/|.-]*)+", re.I)
+_RE_VIEC = re.compile(r"^[-+*•\s]*(?:mcc\b|give\s?away|cod\b|không thu tiền|(?:làm )?hoàn tiền|bánh của |bánh .*gửi tặng|in thiệp|ghi chú thêm|không decor|thùng xốp|đá gel|nón |người nhận|sđt|đt\s*:|địa chỉ|đ/?c\s*:|thông tin|gọi |chụp |viết thiệp|xuất |giao sớm|"
 	r"giao |nhận |bánh tặng|đúng thiệp|miễn phí giao|thẻ pancake|mới có|tách |tm |\[hoá đơn\])", re.I)
 # Cùng phép tách với sddTachHd (bep/63): thông tin hoá đơn lẫn trong ô lời chúc không được lên cờ.
 _RE_HD = re.compile(r"(c[oô]ng ty|\bcty\b|\bMST\b|m[aã] s[oố] thu[eế]|xu[aấ]t h[oó]a đ[oơ]n|xu[aấ]t ho[aá] đ[oơ]n|\bVAT\b|[\w.+-]+@[\w-]+\.[\w.]+|\b\d{10,13}\b)", re.I)
@@ -83,6 +89,19 @@ def mau_khach(chu):
 	return s, ""
 
 
+def co_khach(chu):
+	"""Khách xin cỡ cờ trong ngoặc: "Happy Birthday (cờ to)" ra ("Happy Birthday", 180). Bề ngang tính bằng mm, 0 là không xin."""
+	s = str(chu or "")
+	for m in re.finditer(r"\(([^()]*\bcờ\b[^()]*)\)", s, re.I):
+		x = m.group(1)
+		so = re.search(r"\b(\d{1,2})\s*cm\b", x, re.I)
+		r = min(CO_CO, key=lambda v: abs(v - int(so.group(1)) * 10)) if so else 180 if re.search(r"\b(to|lớn|bự)\b", x, re.I) else 98 if re.search(r"\bnhỏ\b", x, re.I) else 0
+		if r:
+			# Ngoặc ghi cả màu thì để mau_khach đọc rồi bỏ.
+			return (s if _tim_mau(x) else (s[:m.start()].rstrip() + " " + s[m.end():].lstrip()).strip()), r
+	return s, 0
+
+
 def mau(ten, nho=None, mau_banh="", xin=""):
 	"""(mã màu, nguồn). Nguồn: khach (khách xin trong lời chúc), banh (theo màu bánh khách chọn), nho (đã nhớ), quy_luat, chua (bánh chưa có màu riêng)."""
 	k, mb = khoa(ten), _tim_mau(mau_banh)
@@ -122,7 +141,7 @@ def bo_viec(chu):
 		s = re.sub(r"(?:thông tin|xuất|tên đơn vị|[\s,;:.\-|/])+$", "", s[:m.start()], flags=re.I)
 	ra = []
 	for d in s.split("\n"):
-		d = d.strip()
+		d = _RE_BIT_SAU.split(d)[0].strip()
 		if re.match(r"^thiệp\b.*:", d, re.I):
 			break
 		co_gio = re.search(_GIO + r"|\bcod\b", d, re.I)
@@ -134,6 +153,9 @@ def bo_viec(chu):
 
 def _dong_web(d):
 	"""Một dòng "1. Epi Ø12cm | lời chúc: ... | kèm: ..." của web. Trả None khi không phải."""
+	d = re.sub(r"^\s*bánh tặng\b.*?(?=\d{1,3}\.\s)", "", unicodedata.normalize("NFC", d), flags=re.I)
+	if not _RE_DONG_WEB.match(d) and _RE_WEB_THIEU_SO.match(d):
+		d = "1. " + _RE_GIO.sub("", d.strip())
 	m = _RE_DONG_WEB.match(d)
 	if not m or not (m.group("bit") or re.search(r"Ø|\d\s*gr\b", m.group("ten"))):
 		return None
@@ -179,6 +201,8 @@ def tach(ghi_chu, banh, mau_banh=()):
 			if not dung and not x["chu"]:
 				continue  # món khác bánh ổ (hộp, dĩa) không có chữ
 			ra.append(_co(ten, co, dung[0] if dung else {}, x["chu"], x["so"], x["mau_banh"]))
+		if _RE_KHONG_CO.search(chu):
+			ra = [c for c in ra if c["chu"]]
 		return ra[:SO_CO_TOI_DA]
 	if _RE_KHONG_CO.search(chu):
 		return []
@@ -201,9 +225,40 @@ def tach(ghi_chu, banh, mau_banh=()):
 		return [_co(ten, co, b, d, 1, m) for (ten, co, b, m), d in zip(tung_chiec, dong)][:SO_CO_TOI_DA]
 	moi_banh = re.match(r"^\s*cờ\s+(\d{1,2})\s+bánh\b", chu, re.I)
 	for x in ra if moi_banh and int(moi_banh.group(1)) == len(ra) else ra[:1]:
-		loi, xin = mau_khach(sach_chu(chu))
-		x.update({"chu": loi, "xin": xin, "so": 1})
+		loi, r = co_khach(sach_chu(chu))
+		loi, xin = mau_khach(loi)
+		x.update({"chu": loi, "xin": xin, "r": r, "so": 1})
 	return ra[:SO_CO_TOI_DA]
+
+
+def dau_in(co):
+	"""Dấu của chữ trên các lá cờ một đơn, rỗng là đơn không có cờ cần in. Đổi giờ nhận, COD, màu cờ thì dấu giữ nguyên. THUẦN."""
+	ds = [[c["khoa"], c["co"], " ".join(c["chu"].split())] for c in co or [] if c.get("chu")]
+	return hashlib.sha1(json.dumps(ds, ensure_ascii=False).encode()).hexdigest()[:12] if ds else ""
+
+
+def tinh_trang_in(dau, luc, da_dau):
+	"""Đơn đã in cờ chưa: chua, doi (lời chúc đổi sau khi in, phải in lại), roi; rỗng là đơn không cần cờ. THUẦN."""
+	if not luc:
+		return "chua" if dau else ""
+	return "doi" if dau and dau != (da_dau or "") else "roi"
+
+
+def gom_banh(mon, dem, nho=None):
+	"""Các cỡ của một bánh gom thành một dòng {ten, khoa, anh, mau, tu}, bánh đặt nhiều đứng trước. THUẦN."""
+	ra = {}
+	for m in mon or []:
+		ten, k = ten_gon(m.get("item_name"))[0], khoa(m.get("item_name"))
+		if not k or la_khong_co(ten):
+			continue
+		x = ra.setdefault(k, {"ten": ten, "khoa": k, "anh": "", "so": 0})
+		x["anh"] = x["anh"] or m.get("image") or ""
+		x["so"] += (dem or {}).get(m.get("name"), 0)
+	ds = sorted(ra.values(), key=lambda x: (-x["so"], x["khoa"]))
+	for x in ds:
+		x.pop("so")
+		x["mau"], x["tu"] = mau(x["ten"], nho)
+	return ds
 
 
 _RE_CHUC = re.compile(r"^(?:happy|merry|joyeux|chuc|mung|cam on|thank|to|from|dear|love|congrat\w*|loi chuc|noi dung|co|chu|ghi)\b")
@@ -234,6 +289,7 @@ def tach_nhanh(chu):
 
 
 def _co(ten, co, b, chu, so, mau_banh=""):
+	chu, r = co_khach(chu)
 	chu, xin = mau_khach(chu)
-	return {"xin": xin, "ten": ten, "co": co, "khoa": khoa(ten), "anh": b.get("anh") or "", "chu": chu, "so": min(so, 50) if chu else 0,
+	return {"xin": xin, "r": r, "ten": ten, "co": co, "khoa": khoa(ten), "anh": b.get("anh") or "", "chu": chu, "so": min(so, 50) if chu else 0,
 		"mau_banh": mau_banh}

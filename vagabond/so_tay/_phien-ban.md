@@ -12,6 +12,16 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1214
+- Xem đơn nào chưa in cờ
+- In cờ cắm bánh, xếp sẵn trang A4
+- Tạo cờ nhanh không theo đơn, đổi màu cờ
+Mới: Màn Đơn hàng có hai nút lọc Chưa in cờ và Đã in cờ, mỗi đơn có nhãn cờ. In xong hệ thống tự ghi; lời chúc đổi sau khi in thì báo in lại. | Xem đơn nào chưa in cờ
+Mới: Mỗi lá cờ ghi rõ bề ngang bao nhiêu cm và chọn được cỡ riêng từ 10 tới 20 cm. | In cờ cắm bánh, xếp sẵn trang A4
+Mới: Tạo cờ nhanh chọn bánh, màu, cỡ, số cờ bằng nút, thấy lá cờ ngay khi gõ. | Tạo cờ nhanh không theo đơn, đổi màu cờ
+Sửa: Nút In cờ chỉ lấy đơn chưa in, in được trên 60 đơn một lần. Lời chúc dài không còn sát hai mép lá cờ, nét chữ dày hơn cho dễ đọc. | In cờ cắm bánh, xếp sẵn trang A4
+Việc Sales / Quầy: Trước khi đóng bánh, bấm Chưa in cờ ở màn Đơn hàng để thấy đơn còn thiếu. Cờ làm tay thì mở đơn, bấm Đánh dấu đã có cờ. | Xem đơn nào chưa in cờ
+
 ## v1209
 - Link trang đặt bánh không còn chữ banh#
 Sửa: Địa chỉ web đặt bánh bỏ hẳn /banh và /banh#. Link cũ, mã QR bàn cũ vẫn mở đúng chỗ và tự thành link gọn. | Link trang đặt bánh không còn chữ banh#
