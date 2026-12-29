@@ -216,6 +216,9 @@
   24/12/2026, v1025. Màn Rà hồ sơ và Lô chi so món đó với giá lần mua trước (ưu tiên cùng nhà cung cấp, trong
   365 ngày); chỉ Cần xem khi tăng từ 10% và chênh từ ngưỡng tiền, hoặc chưa từng mua. Dòng đánh dấu hàng tặng mà
   hoá đơn tính tiền vẫn là Cần xem. Một nguồn: `lo_chi.kiem_nhap`; ca chốt `thu_ra_app_976`.
+- **QT-48. Đơn mua đã đủ hoá đơn ghi sổ thì chặn lập phiếu trả trước.** Anh Việt chọn "Chặn" 29/12/2026, v1186. Tính cả hoá
+  đơn nối qua phiếu nhập kho, vì ERPNext báo 0% cho đường đó. Hoá đơn còn chờ ghi sổ hoặc mới có một phần thì chỉ nhắc, vẫn
+  lập được. Một nguồn: `don_mua_hoa_don.doc`; ca chốt `thu_don_mua_hoa_don_1186` (khung và bench).
 - **QT-46. Thu mua chủ động trữ hàng, bếp không phải đặt.** Anh Việt chốt 24/12/2026 (v1035).
   - Tồn tối thiểu của nguyên liệu ở Kho tổng tính ở MỘT nơi, `ton_toi_thieu.tinh`: lượng Kho tổng xuất một ngày x
     (số ngày nhà cung cấp giao + số ngày dự phòng). Không đọc định mức công thức. Hàng tươi
