@@ -1,6 +1,6 @@
 # Tách phân hệ Bán hàng thành hai ô: Đơn hàng và Sales, Thu ngân POS
 
-Anh Việt chốt tách ngày 29/12/2026 và giao Claude bàn với Codex cách chia. Tệp này là bảng chia đã bàn với Codex, làm ở v1217.
+Anh Việt chốt tách ngày 29/12/2026 và giao Claude bàn với Codex cách chia. Tệp này là bảng chia đã bàn với Codex, làm ở v1218.
 
 ## Bài toán
 Phân hệ Bán hàng đang có 23 ô, năm nhóm. Sales (chat, đơn đặt, sỉ) và thu ngân (bán tại quầy, nộp tiền cuối ca) làm việc khác nhau mà phải tìm ô của mình trong cùng một màn.

@@ -66,8 +66,8 @@ def _chu_de_cua(tin):
 
 
 def _tao(tin, cau, nguon):
-	if chat_rieng.chu_cua(tin.hoi_thoai) is not None:
-		return None  # câu mẫu ai cũng đọc được, không lấy từ chat riêng
+	if not hop_thu.tro_ly_doc(tin.hoi_thoai):
+		return None  # câu mẫu ai cũng đọc được, không lấy từ chat riêng; chat Sonneto là giọng của thương hiệu khác
 	cau = T.che(cau).strip()
 	if not (DAI_TOI_THIEU <= len(cau) <= DAI_TOI_DA):
 		return None
@@ -90,6 +90,8 @@ def luu_cau_mau(tin=None):
 		frappe.throw("Chỉ lưu được tin tiệm đã gửi khách.")
 	if chat_rieng.chu_cua(x.hoi_thoai) is not None:
 		frappe.throw("Tin ở chat riêng không lưu làm câu mẫu được vì câu mẫu ai cũng xem được.")
+	if not hop_thu.tro_ly_doc(x.hoi_thoai):
+		frappe.throw("Tin ở chat Sonneto không lưu làm câu mẫu vì câu mẫu dùng cho khách The Vagabond.")
 	ten = _tao(x, x.noi_dung, "Sales gửi")
 	if not ten:
 		frappe.throw("Câu này đã có trong câu mẫu, hoặc quá ngắn hay quá dài (từ %d tới %d ký tự)." % (DAI_TOI_THIEU, DAI_TOI_DA))
@@ -180,7 +182,7 @@ def rut(so=TRAN_RUT):
 
 	theo = {}
 	for loai in G.LOAI_CHAT + ("",):
-		theo[loai] = frappe.get_all(hop_thu.DT_HT, filters={"loai_chat": loai or ["is", "not set"], "kenh": ["!=", chat_rieng.RIENG]}, pluck="name",
+		theo[loai] = frappe.get_all(hop_thu.DT_HT, filters={"loai_chat": loai or ["is", "not set"], "kenh": ["not in", (chat_rieng.RIENG,) + hop_thu.SO.KENH]}, pluck="name",
 			order_by="tin_cuoi_luc desc", limit_page_length=so)
 	chon, i = [], 0
 	while len(chon) < so and any(i < len(v) for v in theo.values()):

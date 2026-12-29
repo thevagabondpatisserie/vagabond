@@ -709,6 +709,12 @@
 - Trang đặt bánh ở thẳng thevagabondpatisserie.com, mỗi màn một địa chỉ chữ có nghĩa (/in-store, /dat-truoc, /in-season). Link cũ do `ten_mien.chuyen_ten_mien` chuyển 301; chữ người gõ do `link_gon.py` đổi.
 - /banh/<tên bánh>, /banh-si, /banh-co-san-hom-nay giữ nguyên vì là chữ có nghĩa. Ca chốt `thu_link_gon_1196` quét mọi trang khách.
 
-## Bán hàng tách thành hai ô: Đơn hàng và Sales, Thu ngân POS (anh Việt 29/12/2026, v1217)
+## Tin nhắn Sonneto về Madeleine (anh Việt yêu cầu 29/12/2026, v1212)
+
+- Anh Việt: "Em làm cho sonneto (fb và ig) cũng đổ tin nhắn về madeleine nhé". Sonneto là hai kênh riêng có nhãn riêng, công tắc Nhận, Trả lời riêng, mặc định tắt. Một nguồn `kenh_sonneto.py`.
+- Trả lời khách Sonneto luôn đi từ Trang Sonneto, không bao giờ mượn mã của Trang The Vagabond, và ngược lại.
+- Trợ lý, câu mẫu tự học, tin tự động, lời nhắc cơ hội đều viết cho The Vagabond nên không chạy ở hai kênh này. Ca chốt `thu_sonneto_chat_1212`, có cả ca bench.
+
+## Bán hàng tách thành hai ô: Đơn hàng và Sales, Thu ngân POS (anh Việt 29/12/2026, v1218)
 - Không còn ô Bán hàng trên trang chủ. Ô mới của Sales hay của quầy xếp vào đúng phân hệ theo người bấm hằng ngày; hai bên cùng dùng thì ô nằm ở cả hai, vẫn một màn.
 - Bảng chia: [tach-sales-thu-ngan-30-12-2026.md](tach-sales-thu-ngan-30-12-2026.md). Ca chốt `thu_tach_thu_ngan_1217`.
