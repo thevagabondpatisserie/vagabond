@@ -47,6 +47,22 @@ def _nhieu_bo():
 	la("hai người thêm hai nhãn hiệu khác nhau thì giữ cả hai", [o[H] for o in dd.sua_bo(hai, {H: ("", "D")}, {H: "A"}, True, True)[0]], ["A", "B", "D"])
 
 
+@ca("v1193 thêm nhãn hiệu mà để trống Xuất xứ: Gom và Đơn mua cùng theo xuất xứ đã ghi của nhãn hiệu đó; Quy cách để trống thì trống thật")
+def _xuat_xu_trong():
+	gui = dd.doc_gui({H: ["", "B"], C: ["", ""]})
+	bo = dd.bo_them(gui)
+	la("bộ vừa thêm", (bo, dd.sua_bo([{H: "A"}], gui, {H: "A"}, True, True)[1]), ({H: "B", C: ""}, bo))
+	d = {"ma": "M", "ten_mon": "Kem", "ncc": "A", "hang": "Kem", "dvt": "Hộp", "he_so": 1000, "dvt_kho": "ML"}
+	with um.patch.object(dd, "_anh_xa", lambda *a, **k: []), um.patch.object(dd, "_xuat_xu", lambda m: ({("M", "b"): "Mỹ"}, {})), \
+			um.patch.object(dd, "bao_bi_cua", lambda m: {}), um.patch.object(hang_duoc_mua, "doc", lambda m: {}), \
+			um.patch.object(dd.frappe, "get_all", lambda *a, **k: [_A(name="A", tax_id="1")], create=True):
+		la("ra dòng đơn", dd.tinh([dict(d, nguoi=bo), dict(d, nguoi=dict(bo, **{H: "Lạ"})), dict(d, nguoi=dict(bo, **{U: "Ý"}))]),
+			["Nhãn hiệu: B\nXuất xứ: Mỹ", "Nhãn hiệu: Lạ", "Nhãn hiệu: B\nXuất xứ: Ý"])
+	with um.patch.object(dd, "bo_them", um.Mock(wraps=dd.bo_them)) as dem:
+		loi, _r, buoc = _sua(300000, M, gui=json.dumps({H: ["", "B"]}))
+		la("không bấm thêm thì không qua đây", (loi != "", dem.call_count), (True, 0))
+
+
 @ca("v1193 hoá đơn về: chép nhãn hiệu sang tên thật, không đè bộ đã ghi; huỷ rồi lập lại không sinh thêm")
 def _chep():
 	b, d = {H: "B", U: "Ý", C: "Túi 1 kg"}, {H: "D", U: "", C: ""}
@@ -204,7 +220,9 @@ def _sua_don():
 	la("không ghi tên hàng", sua(300000, "", None, moi=0), ("", "", "", []))
 	la("chọn hàng mới khác cùng nhãn hiệu: theo đúng ba ô gửi lên, không theo bộ nào khác", sua(300000, "", json.dumps({H: ["", "Mới"], C: ["", "Hộp 2 lít"]}), moi=1, hieu="Mới")[2],
 		"Nhãn hiệu: Mới\nQuy cách: Hộp 2 lít")
-	loi, ten, chu, nho = sua(300000, M, json.dumps({H: ["", "Khác"], U: ["", "Ý"]}), them=1)
+	with um.patch.object(dd, "bo_them", um.Mock(wraps=dd.bo_them)) as dem:
+		loi, ten, chu, nho = sua(300000, M, json.dumps({H: ["", "Khác"], U: ["", "Ý"]}), them=1)
+	la("Đơn mua dùng chung cách dựng bộ với Gom", dem.call_count, 1)
 	la("thêm nhãn hiệu cùng tên: dòng mang nhãn hiệu mới, nhớ kiểu thêm", (loi, ten, chu, nho[0][-1]), ("", M, "Nhãn hiệu: Khác", True))
 	la("màn cũ không gửi gì thêm", sua(190000, F), ("", F, "Nhãn hiệu: " + F, []))
 

@@ -259,8 +259,7 @@ def sua_bo(cac, gui, hien, chan, them=False):
 	cac, hien = [dict(o) for o in cac], hien or {}
 	trung = lambda h, tru=-1: next((i for i, o in enumerate(cac) if i != tru and khoa(o.get(HIEU)) == khoa(h)), -1)  # noqa: E731
 	if them:
-		# Quy cách ghi cả khi trống: đó là chữ người bấm đang thấy, thiếu thì máy lại suy ra quy cách khác (Codex #1208).
-		bo = {n: gui[n][1] if n in gui else "" for n in NGUOI_GHI if n != XU or n in gui}
+		bo = bo_them(gui)
 		if not bo[HIEU]:
 			raise ValueError("Ô Nhãn hiệu còn trống. Ghi nhãn hiệu mới rồi lưu.")
 		return chen_bo(cac, bo, hien, True), bo
@@ -279,6 +278,13 @@ def sua_bo(cac, gui, hien, chan, them=False):
 	else:
 		cac.append(bo)
 	return cac, bo
+
+
+def bo_them(gui):
+	"""Bộ của nhãn hiệu vừa thêm, dùng chung cho Gom và Đơn mua. Quy cách ghi cả khi trống: hộp đã bày sẵn chữ, trống là người
+	bấm xoá. Xuất xứ hộp bày trống, chưa ghi thì để chưa ghi: hàng khác cùng món, cùng nhãn hiệu có xuất xứ rồi thì tự theo
+	(luật v1183), hộp có nói câu này (Codex #1208). THUẦN."""
+	return {n: gui[n][1] if n in gui else "" for n in NGUOI_GHI if n != XU or n in gui}
 
 
 def chen_bo(cac, bo, hien, chan=False):

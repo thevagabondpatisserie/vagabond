@@ -39052,7 +39052,7 @@ function sgHop(o) {
   function veTen() {
     if (dd) {
       k.box.querySelector('[data-sgkhoidd]').hidden = coHang && !hang && !moi;
-      k.box.querySelector('[data-sgnhac]').textContent = them ? 'Nhãn hiệu mới, cùng tên trên hoá đơn. Nhãn hiệu cũ vẫn còn trong danh sách để chọn.'
+      k.box.querySelector('[data-sgnhac]').textContent = them ? 'Nhãn hiệu mới, cùng tên trên hoá đơn. Nhãn hiệu cũ vẫn còn trong danh sách để chọn. Xuất xứ để trống thì theo hàng cùng nhãn hiệu đã ghi trước.'
         : hang || o.themDuoc ? 'In dưới tên món trên đơn gửi nhà cung cấp. Ghi một lần, đơn sau tự điền.' : 'Hàng chưa có hoá đơn thì ghi Nhãn hiệu ở đây. In trên đơn gửi nhà cung cấp, đơn sau chọn lại được.';
       var nut = k.box.querySelector('[data-sgthem]');
       nut.hidden = coHang ? !hang : !o.themDuoc;

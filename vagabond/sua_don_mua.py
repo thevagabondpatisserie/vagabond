@@ -166,7 +166,7 @@ def sua(don, dong, gia, ten="", gia_cu=None, ten_cu="", dac_diem=None, hieu=None
 			hien = dd.tinh([dong])[0]
 		hien = dict(dd.doc(hien))
 		if gui and cint(them):
-			nguoi = {dd.HIEU: "", dd.XU: "", dd.CACH: "", **{n: v[1] for n, v in gui.items()}}
+			nguoi = dd.bo_them(gui)
 		else:
 			nguoi = dd.hoac_chan(dd.ghep, hien, gui) if gui else None
 		if gui:

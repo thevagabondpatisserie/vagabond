@@ -417,7 +417,7 @@ Từ khoá: hàng mới, hãng mới, nhãn hiệu mới, hai hãng cùng tên, 
 
 **Hai nhãn hiệu trùng một tên trên hoá đơn**
 1. Bấm [[Sửa giá, nhãn hiệu]], bấm [[＋ Thêm nhãn hiệu khác cùng tên này]].
-2. Ghi nhãn hiệu mới, bấm [[Lưu]]. Lần sau bấm [[Đổi]] để chọn, mỗi nhãn hiệu một dòng.
+2. Ghi nhãn hiệu mới, bấm [[Lưu]]. Xuất xứ để trống thì theo hàng cùng nhãn hiệu đã ghi trước. Lần sau bấm [[Đổi]] để chọn, mỗi nhãn hiệu một dòng.
 
 **Bao bì**
 1. Bấm [[Sửa giá, quy cách]], ghi kích thước, chất liệu, in ấn, cách nhau dấu phẩy.
