@@ -622,3 +622,8 @@
 ## Lô chi MB: tài khoản chi theo sao kê, tách lô theo tài khoản (anh Việt 29/12/2026, v1181)
 - Đợt 2 của "Làm trọn, chia hai đợt". Tiền đã ra thì sao kê là căn cứ của tài khoản chi: máy điền theo sao kê, nhưng kế toán phải thấy rõ hồ sơ nào, từ tài khoản nào và bấm Ghi nhận thì mới đổi và ghi sổ.
 - Một lô chỉ chi từ một tài khoản: chọn lẫn thì máy tách ngay lúc lập, không để dòng lệch bị chặn rồi bắt kế toán bỏ ra lập lại.
+
+## Phiếu trả trước và hồ sơ thanh toán là một màn (anh Việt 29/12/2026, v1187)
+- Kế toán báo lần thứ hai việc phiếu trả trước khác các khoản thanh toán khác; anh giao "làm triệt để". Không vẽ lại cho giống: hai loại dùng CHUNG một màn, một bộ nút. Thêm việc gì cho hồ sơ thì phiếu trả trước phải có theo.
+- Uỷ nhiệm chi đính được ở mọi bước, kể cả trước khi giám đốc duyệt; đính sớm không làm phiếu ghi sổ.
+- Đổi tài khoản nhận sau khi giám đốc đã duyệt thì phải ký lại.

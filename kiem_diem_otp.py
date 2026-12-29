@@ -3966,7 +3966,7 @@ la("ho so hoan ung khong gui bo loc ncc len may chu", "ncc: laHU ? '' : hsTaoNcc
 # can canh van y nguyen va khong duoc noi long: ho so HOAN UNG thi khong bao
 # gio thay khoi nay, vi nha cung cap da duoc tra tien tu luc mua.
 la("man chi tiet an the thu bao NCC voi ho so hoan ung",
-   "if (!laHU) {\n    var daTra = hs.trang_thai === 'Da thanh toan';" in _js35, True)
+   "if (!laHU && !laPC) {\n    var daTra = hs.trang_thai === 'Da thanh toan';" in _js35, True)
 la("nut gui THAT van doi ho so da thanh toan",
    "daTra ? '<button class=\"btn\" data-hsv=\"guithu\"" in _js35, True)
 

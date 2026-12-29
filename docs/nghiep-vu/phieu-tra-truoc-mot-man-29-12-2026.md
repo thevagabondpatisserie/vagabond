@@ -6,7 +6,7 @@ Kế toán báo lần thứ hai: phiếu trả trước nhà cung cấp phải t
 
 Phiếu trả trước là Payment Entry, mở bằng `scrPayView` (`bep/04-tao-phieu.js`). Hồ sơ thanh toán là Vagabond Ho So TT, mở bằng `scrHoSoTTView` (`bep/19-ho-so-tt.js`). v837 chỉ cho màn thứ nhất **vẽ giống** màn thứ hai (thẻ đầu, chuỗi duyệt, khối gập), không thêm việc làm được. Sau đó màn hồ sơ có thêm Tiền đi từ (v1154), phiếu trả trước không có theo.
 
-| Việc trên màn | Hồ sơ thanh toán | Phiếu trả trước hiện nay |
+| Việc trên màn | Hồ sơ thanh toán | Phiếu trả trước trước v1187 |
 |---|---|---|
 | Đính uỷ nhiệm chi trước khi giám đốc duyệt | có, mọi bước | không: chỉ bước Đã duyệt chi, hoặc sau ghi sổ (`dinh_unc_sau` chặn phiếu chưa ghi sổ) |
 | Gỡ uỷ nhiệm chi đính nhầm | có, trước ghi sổ | không |
@@ -19,9 +19,9 @@ Phiếu trả trước là Payment Entry, mở bằng `scrPayView` (`bep/04-tao-
 
 ## Hướng làm: một màn, hai nguồn dữ liệu
 
-1. Máy chủ: mô đun mới `phieu_tra_truoc_app.py`. `chi_tiet(name)` trả đúng dạng `ho_so_tt._doc_chi_tiet` cho Payment Entry trả trước, kèm `ho_so.la_phieu_chi = 1` và phần riêng (đơn mua, đã cấn, lô đang giữ).
+1. Máy chủ: mô đun mới `phieu_tra_truoc_app.py`. `doc_chi_tiet(name)` (gọi qua `ho_so_tt.chi_tiet`) trả đúng dạng `ho_so_tt._doc_chi_tiet` cho Payment Entry trả trước, kèm `ho_so.la_phieu_chi = 1` và phần riêng (đơn mua, đã cấn, lô đang giữ).
 2. Màn: `scrHoSoTTView` vẽ cả hai. `scrPayView` gặp phiếu trả trước (`pvLaTraTruoc`) thì giao cho màn này. Bỏ `pvTheTraTruoc`, `pvChuoiDuyet` và phần vẽ riêng của v837, để không còn hai bản.
-3. Nút: `hsHanh` có một bảng cửa theo loại chứng từ, cùng tên nút, cùng hộp hỏi. Khối chỉ trả trước mới có (hoá đơn về sau, gỡ hoá đơn, thêm chứng từ, thẻ đang nằm trong lô) giữ nguyên hàm đang chạy.
+3. Nút: màn gọi đúng cửa của hồ sơ; máy chủ gặp mã phiếu trả trước thì chuyển sang mô đun mới. Khối chỉ trả trước mới có (hoá đơn về sau, gỡ hoá đơn, thêm chứng từ, thẻ đang nằm trong lô) giữ nguyên hàm đang chạy.
 4. Phiếu chi khác (không phải trả trước) giữ màn cũ.
 
 Màn mới: không. Bớt một màn.
@@ -30,10 +30,11 @@ Màn mới: không. Bớt một màn.
 
 | Nút | Luật |
 |---|---|
-| Đính uỷ nhiệm chi | kế toán hoặc giám đốc, mọi bước trừ Bị trả lại và đã huỷ. Ghi vào `vgb_chi_unc`, khoá phiếu trước khi đọc ô. Không đổi bước, không ghi sổ. |
+| Đính uỷ nhiệm chi | kế toán hoặc giám đốc, mọi bước trừ đã huỷ. Ghi vào `vgb_chi_unc`, khoá phiếu trước khi đọc ô. Không đổi bước, không ghi sổ. |
 | Gỡ uỷ nhiệm chi | kế toán hoặc giám đốc, chỉ khi phiếu chưa ghi sổ. |
 | Chọn tài khoản chi | kế toán, phiếu chưa ghi sổ. Đổi `paid_from` và `bank_account` cùng nhau, đúng công ty, tiền đồng, không phải quỹ tạm ứng. Phiếu trong lô thì theo luật v1180: chỉ nhận tài khoản sao kê cho thấy tiền đã ra. |
-| Chọn tài khoản nhận | người lập, Thu mua, kế toán, phiếu chưa ghi sổ. Chỉ tài khoản đang mở của đúng nhà cung cấp. Đổi khi đã duyệt chi thì về Chờ giám đốc duyệt, báo ký lại. |
+| Chọn tài khoản nhận | người lập, Thu mua, kế toán, phiếu chưa ghi sổ. Chỉ tài khoản đang mở của đúng nhà cung cấp. Phiếu trong lô thì phải bỏ khỏi lô trước. Đổi khi đã duyệt chi thì về Chờ giám đốc duyệt, chuỗi duyệt bỏ chữ ký cũ, báo ký lại. |
+| Duyệt chi, Trả lại, Xác nhận hợp lệ | vẫn là workflow của Frappe. Gửi kèm dấu số tiền và nơi nhận người bấm đang nhìn; lệch với phiếu đã khoá thì bắt mở lại. |
 | Tạo nội dung chuyển khoản | chỉ đọc, dùng chung `_noi_dung_ck` và `tep_lo`. |
 | Xác nhận đã chuyển tiền | giữ nguyên `xac_nhan_da_chuyen`. |
 
@@ -46,11 +47,11 @@ Gõ tay tài khoản nhận: Payment Entry không có ô chữ, chỉ trỏ Bank
 - Thư báo nhà cung cấp cho phiếu trả trước: gửi ra ngoài, chờ anh Việt chọn.
 - Xuất bộ hồ sơ gộp một PDF: giữ Xem bản in đầy đủ.
 
-## Xin Codex phản biện
+## Codex phản biện và cách xử (29/12/2026)
 
-1. Đổi `paid_from` trên Payment Entry nháp đang ở giữa workflow: `doc.save()` hay ghi thẳng cột? Cần giữ dòng tham chiếu đơn mua, diễn giải và tỷ giá.
-2. Đưa phiếu đã duyệt chi về Chờ giám đốc duyệt khi đổi tài khoản nhận: `dung_chuoi_duyet` đọc Comment Workflow, `lo_chi` giữ chữ ký theo bản lô. Còn nơi nào coi chữ ký cũ là còn hiệu lực?
-3. Đính uỷ nhiệm chi trước duyệt có mở được cửa ghi sổ nào sớm hơn không (`chan_ghi_so_som`, `soat_ghi_so`, `lo_chi.ghi_nhan_khop`, Desk)?
-4. Hai người cùng đính, cùng gỡ, cùng đổi tài khoản, cùng ghi sổ: thứ tự khoá có va với `bo_sao_ke_db` và lô không?
-5. Màn chung có làm lộ dữ liệu cho người chỉ có ô Hồ sơ thanh toán (chỉ đọc), hay mất nút của người lập phiếu, Thu mua không?
-6. Còn khác biệt nào giữa hai màn mà bảng trên bỏ sót?
+- Đổi tài khoản nhận đúng lúc giám đốc duyệt lô có thể thành ký vào tài khoản chưa xem: chặn đổi khi phiếu nằm trong lô, và cửa duyệt so dấu dưới khoá.
+- Về Chờ giám đốc duyệt mà chuỗi duyệt còn hiện chữ ký cũ: `duyet_chi.dung_chuoi_duyet` bỏ dấu giám đốc, giữ dấu kế toán.
+
+## Giữ một màn
+
+Thêm việc mới cho hồ sơ thanh toán thì thêm vào `scrHoSoTTView`, phiếu trả trước có luôn. Ca `thu_tra_truoc_mot_man_1187` báo đỏ khi ai đó giấu một trong bốn việc chính khỏi phiếu trả trước hoặc dựng lại bộ vẽ riêng.

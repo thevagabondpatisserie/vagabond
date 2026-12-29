@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1187
+- Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+Mới: Phiếu trả trước nhà cung cấp đính được uỷ nhiệm chi trước khi giám đốc duyệt, như các khoản thanh toán khác. | Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+Mới: Phiếu trả trước chọn được tài khoản chi, tài khoản nhận và tạo nội dung chuyển khoản ngay trên phiếu. | Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+Sửa: Phiếu trả trước và hồ sơ thanh toán dùng chung một màn, cùng thứ tự khối và nút. | Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+Việc Kế toán / Thu mua: Chuyển khoản trả trước xong thì mở phiếu, bấm Đính kèm uỷ nhiệm chi ngay, không chờ giám đốc duyệt. | Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
+
 ## v1181
 - Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
 - Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô
@@ -1715,7 +1722,7 @@ Việc Marketing: Sau mỗi bản, đọc Việc của bạn trên bảng Bản 
 - Sao kê chưa có chứng từ: tiền đơn web và chữ VAGABOND1
 
 ## v838
-- Xem phiếu chi trả trước theo khuôn hồ sơ APP
+- Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
 - Gỡ hoá đơn đã nối nhầm vào phiếu chi
 
 ## v837

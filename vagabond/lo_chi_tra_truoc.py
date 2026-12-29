@@ -234,9 +234,13 @@ def unc_tho(ten):
 
 
 def dinh_unc(ten, f, cu):
-	"""Ghi tờ UNC vừa lưu (File `f`) vào ô uỷ nhiệm chi của phiếu."""
+	"""Ghi tờ UNC vừa lưu (File `f`) vào ô uỷ nhiệm chi của phiếu.
+
+	Đọc lại ô dưới khoá: từ v1187 kế toán đính được trên phiếu ở mọi bước, cùng lúc
+	với lô đính tờ từ zip MB thì không bên nào đè mất tờ của bên kia."""
 	from vagabond import tep_dinh_kem
 
+	cu = tep_dinh_kem.doc_ds(frappe.db.get_value(PE, ten, "vgb_chi_unc", for_update=True))
 	frappe.db.set_value(PE, ten, "vgb_chi_unc", tep_dinh_kem.ghi_ds(cu + [f.file_url]), update_modified=False)
 
 
