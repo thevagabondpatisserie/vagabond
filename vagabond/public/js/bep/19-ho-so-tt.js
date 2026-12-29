@@ -4644,8 +4644,9 @@ function lcVeLo(lo) {
       (ul.ten ? '<a href="' + h(ul.url) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:10px;margin-top:8px;min-height:44px;color:inherit;text-decoration:none">' +
         '<span style="font-size:24px">📄</span><span style="font-size:14px;line-height:1.45"><b>' + h(ul.ten) + '</b><br><span style="color:#4b5563">Đính ' + h(String(ul.luc).slice(11, 16)) + ' · bấm để mở</span></span></a>'
         : '<div style="font-size:13.5px;color:#4b5563;margin-top:6px;line-height:1.5">Chưa đính. Tải tệp zip UNC của lô từ BIZ MBBank rồi đính ở đây (không cần giải nén); máy đính luôn từng tờ vào hồ sơ.</div>') +
+      (ul.cu || []).map(function (x) { return '<a href="' + h(x.url) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;min-height:44px;font-size:13.5px;color:#0f766e;overflow-wrap:anywhere">Tệp đính trước: ' + h(x.ten) + '</a>'; }).join('') +
       '<div style="font-size:13px;color:#92400e;margin-top:6px">Không gửi tệp này cho nhà cung cấp.</div>' +
-      (Q.fin ? '<button class="btn gh" id="lcUncLo" style="min-height:44px;margin:8px 0 0">' + (ul.ten ? 'Đính lại UNC cả lô' : 'Đính UNC cả lô') + '</button>' : '') + '</div>';
+      (Q.fin ? '<button class="btn gh" id="lcUncLo" style="min-height:44px;margin:8px 0 0">' + (ul.ten ? 'Đính thêm UNC cả lô' : 'Đính UNC cả lô') + '</button>' : '') + '</div>';
   }
   var nut = [];
   if (song && Q.fin) {

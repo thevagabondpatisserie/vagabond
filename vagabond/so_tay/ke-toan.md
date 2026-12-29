@@ -2193,7 +2193,7 @@ Từ khoá: hai đợt, DOT 2, nhiều dòng sao kê một lô, dòng gộp lệ
 - Mới ra một đợt thì thẻ còn ghi "Dòng gộp lệch", chờ đợt sau.
 - Hai hồ sơ cùng số tiền ở hai đợt: hệ thống không đoán, Kế toán chọn dòng sao kê trong từng hồ sơ.
 - Tải nhầm bảng kết quả hay tệp zip UNC của lô khác: hệ thống báo đúng tệp nào nhầm, của lô nào, ngày nào. Chọn nhiều bảng mà có bảng đúng thì vẫn lưu bảng đúng và bỏ bảng nhầm; toàn bảng nhầm thì từ chối.
-- Lô chuyển hai đợt: chọn cả hai bảng trong một lần tải, hệ thống gộp kết quả của hai đợt.
+- Lô chuyển hai đợt: tải bảng của từng đợt cùng lúc hay lần lượt đều được, hệ thống giữ đủ cả hai. Tệp zip UNC cũng vậy, tệp đính trước vẫn còn trên thẻ UNC cả lô.
 - Bảng nhầm đã lưu từ trước không còn được dùng, tải lại đúng bảng.
 
 ## Lô chi MB: đính tệp zip UNC cả lô

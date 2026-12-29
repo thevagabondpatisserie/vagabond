@@ -167,7 +167,7 @@ function hop(a) {
   la('gọi đính UNC cả lô đúng lô, đủ tờ, kèm tên zip', a.goi.map(function (x) { return [x.m, x.ts.ma, JSON.parse(x.ts.tep || '[]').map(function (t) { return t.ma; }), x.ts.zip_ten]; }),
     [['vagabond.lo_chi.dinh_unc_lo', 'LC-GIA-886', ['FILE-GIA-1', 'FILE-GIA-2'], 'UNC_LC-GIA-886.zip']]);
   la('hộp báo số tờ vừa đính', /Đính mới 2 tờ UNC/.test(hop(a)), true);
-  la('màn vẽ lại có tệp zip đã đính', !!(a.tl.getElementById('lcUncLo') && /Đính lại UNC cả lô/.test(a.tl.getElementById('lcUncLo').textContent)), true);
+  la('màn vẽ lại có tệp zip đã đính', !!(a.tl.getElementById('lcUncLo') && /Đính thêm UNC cả lô/.test(a.tl.getElementById('lcUncLo').textContent)), true);
 
   /* 2. Lô chưa có bảng kết quả: máy chủ báo chưa đính, màn chỉ cách tải bảng. */
   var b = napApp(zipGia('unc.zip'), { 'vagabond.lo_chi.dinh_unc_lo': function () {

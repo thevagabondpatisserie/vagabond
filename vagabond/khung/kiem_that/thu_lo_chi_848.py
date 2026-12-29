@@ -605,3 +605,29 @@ def _nap_unc_truoc_bang():
 		dung("báo tờ không mang số tham chiếu lô", "số tham chiếu" in str(e))
 	la("vẫn không đính tờ nào", dem_unc(cap[0][1].name), 0)
 	la("bản ghi thật giữ nguyên", _dem_that(), truoc)
+
+
+@ca("v1177 lô chi (kế toán báo 29/12): bảng kết quả hai đợt tải LẦN LƯỢT, giữ đủ lệnh cả hai; mỗi hồ sơ ghi đúng số vào đúng dòng của đợt nó")
+def _nap_lan_luot():
+	truoc = _dem_that()
+	tk_ba = _ngan_hang_gia(cong_ty())
+	tien = [1345000, 2496000, 7126000]
+	cap = [_ho_so_chung(tk_ba, t) for t in tien]
+	lo = _lo_da_xuat([h.name for _hd, h in cap])
+	refs, chu, mong = [_ref_gia(), _ref_gia()], {}, [2, 3]
+	for i, (ref, ds) in enumerate(zip(refs, ([0, 1], [2]))):
+		b = _pdf_gia("bang-dot-%d-%s" % (i, lo["ma"]))
+		chu[b] = _bang_chu(ref, [(cap[j][1].name, tien[j], True, "2635%010d" % (31 + j)) for j in ds])
+		man = _nap(lo, [_tep_gia("Ket qua dot %d - gia.pdf" % (i + 1), b)], chu)
+		la("tải đợt %d: số lệnh thành công cộng dồn" % (i + 1), man["nap"]["thanh_cong"], mong[i])
+	kq = lc._kq_mb(frappe.get_doc(lc.DT, lo["ma"]))
+	la("lưu đủ hai số tham chiếu", kq["refs"], refs)
+	g1 = _dong_gop_gia(tk_ba[1], lo["ma"], tien[0] + tien[1], 2)
+	g2 = _dong_gop_gia(tk_ba[1], lo["ma"] + " DOT 2", tien[2], 1)
+	la("ghi nhận đủ", sorted((x["ho_so"], x["ok"]) for x in _ghi(lo)["ket_qua"]), sorted((h.name, 1) for _hd, h in cap))
+	for (_hd, h), t, g in zip(cap, tien, (g1, g1, g2)):
+		bo = hs._but_toan_cua_ho_so(h.name)
+		_DA_TAO.extend((b["doctype"], b["name"]) for b in bo)
+		g.reload()
+		la("%s đúng dòng, đúng số" % h.name, [float(r.allocated_amount) for r in g.payment_entries if r.payment_entry == bo[0]["name"]], [float(t)])
+	la("bản ghi thật giữ nguyên", _dem_that(), truoc)

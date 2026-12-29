@@ -15,7 +15,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v1177
 - Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi
 - Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
-Sửa: Tải kết quả từ MB mà có tệp của lô khác thì hệ thống cảnh báo đúng tệp nào nhầm, của lô nào; bảng đúng chọn cùng lúc vẫn được lưu. | Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
+Sửa: Tải kết quả từ MB mà có tệp của lô khác thì hệ thống cảnh báo đúng tệp nào nhầm, của lô nào; bảng đúng chọn cùng lúc vẫn được lưu. Tải bảng, zip UNC của đợt sau không làm mất của đợt trước. | Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
 Sửa: Lô chi đã chuyển làm hai đợt từ hai tài khoản thì đổi được tài khoản chi của từng hồ sơ ngay trong lô, hệ thống chỉ nhận đúng tài khoản có tiền ra trên sao kê. | Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi
 Việc Kế toán / Thu mua: Hồ sơ trong lô đã chuyển từ thấu chi thì chọn tài khoản chi là thấu chi rồi mới ghi nhận. | Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi
 
