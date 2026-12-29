@@ -148,7 +148,8 @@ def sua(don, dong, gia, ten="", gia_cu=None, ten_cu="", dac_diem=None, hieu=None
 		ten = hang_cu
 	da_nho = True
 	if la_moi:
-		nen = hang_moi if hang_moi and not doi_hieu else next((x["bo"] for x in _lua(d, r) if x.get("moi") and hieu and th.khoa(x["hieu"]) == th.khoa(hieu)), {})
+		# Vừa bấm Đổi (có `hieu`) thì màn gửi đủ ba ô của lựa chọn: hai hàng mới có thể cùng nhãn hiệu, khác quy cách (Codex #1208).
+		nen = hang_moi if hang_moi and hieu is None else {}
 		nguoi = dd.hoac_chan(dd.ghep, nen, gui or {})
 		if not nguoi[dd.HIEU]:
 			frappe.throw("Ghi Nhãn hiệu của hàng mới rồi lưu.")
@@ -165,7 +166,7 @@ def sua(don, dong, gia, ten="", gia_cu=None, ten_cu="", dac_diem=None, hieu=None
 			hien = dd.tinh([dong])[0]
 		hien = dict(dd.doc(hien))
 		if gui and cint(them):
-			nguoi = {dd.HIEU: "", dd.XU: "", dd.CACH: hien.get(dd.CACH) or "", **{n: v[1] for n, v in gui.items()}}
+			nguoi = {dd.HIEU: "", dd.XU: "", dd.CACH: "", **{n: v[1] for n, v in gui.items()}}
 		else:
 			nguoi = dd.hoac_chan(dd.ghep, hien, gui) if gui else None
 		if gui:

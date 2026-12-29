@@ -34,10 +34,10 @@ def _nhieu_bo():
 	la("một bộ, giữ nhãn để trống", (dd.cac_bo(cu), dd.viet_cac_bo(dd.cac_bo(cu))), ([{H: "A", U: "", C: "Hộp"}], cu))
 	la("trống", (dd.cac_bo(""), dd.cac_bo("\n \n")), ([], []))
 	hai, bo = dd.sua_bo(dd.cac_bo(cu), {H: ("", "B"), U: ("", "Ý")}, {H: "A", C: "Hộp"}, True, True)
-	la("hai bộ, viết ra đọc lại không đổi", (hai, dd.cac_bo(dd.viet_cac_bo(hai)), bo), ([{H: "A", U: "", C: "Hộp"}, {H: "B", U: "Ý"}], hai, {H: "B", U: "Ý"}))
-	la("chưa ai ghi: nhãn hiệu máy đọc được phải còn trong danh sách", dd.sua_bo([], {H: ("", "B")}, {H: "A", C: "Hộp"}, True, True)[0], [{H: "A"}, {H: "B"}])
+	la("hai bộ, viết ra đọc lại không đổi", (hai, dd.cac_bo(dd.viet_cac_bo(hai)), bo), ([{H: "A", U: "", C: "Hộp"}, {H: "B", U: "Ý", C: ""}], hai, {H: "B", U: "Ý", C: ""}))
+	la("chưa ai ghi: nhãn hiệu máy đọc được phải còn trong danh sách", dd.sua_bo([], {H: ("", "B")}, {H: "A", C: "Hộp"}, True, True)[0], [{H: "A"}, {H: "B", C: ""}])
 	la("chọn đúng bộ", [dd.chon_bo(hai, h)[H] for h in ("b", "A", "lạ", None)], ["B", "A", "A", "A"])
-	la("sửa đúng bộ đang mở", dd.sua_bo(hai, {U: ("Ý", "Mỹ")}, {H: "B", U: "Ý"}, True)[0], [hai[0], {H: "B", U: "Mỹ"}])
+	la("sửa đúng bộ đang mở", dd.sua_bo(hai, {U: ("Ý", "Mỹ")}, {H: "B", U: "Ý"}, True)[0], [hai[0], {H: "B", U: "Mỹ", C: ""}])
 	la("đổi nhãn hiệu của một bộ", [o[H] for o in dd.sua_bo(hai, {H: ("B", "B2")}, {H: "B", U: "Ý"}, True)[0]], ["A", "B2"])
 	la("hai người cùng đổi giống nhau thì không sinh thêm", dd.sua_bo([hai[0], {H: "B2", U: "Ý"}], {H: ("B", "B2")}, {H: "B", U: "Ý"}, True)[0], [hai[0], {H: "B2", U: "Ý"}])
 	for gui, hien, them, chu in (({H: ("", "a")}, {H: "A"}, True, "đã có trong danh sách"), ({H: ("B", "A")}, {H: "B", U: "Ý"}, False, "đã có trong danh sách"),
@@ -202,6 +202,8 @@ def _sua_don():
 	la("hàng mới", sua(300000, "", gui, moi=1, hieu=""), ("", "", "Nhãn hiệu: Mới\nQuy cách: Bao 5 kg", []))
 	dung("thiếu nhãn hiệu", "Nhãn hiệu" in sua(300000, "", None, moi=1, hieu="")[0])
 	la("không ghi tên hàng", sua(300000, "", None, moi=0), ("", "", "", []))
+	la("chọn hàng mới khác cùng nhãn hiệu: theo đúng ba ô gửi lên, không theo bộ nào khác", sua(300000, "", json.dumps({H: ["", "Mới"], C: ["", "Hộp 2 lít"]}), moi=1, hieu="Mới")[2],
+		"Nhãn hiệu: Mới\nQuy cách: Hộp 2 lít")
 	loi, ten, chu, nho = sua(300000, M, json.dumps({H: ["", "Khác"], U: ["", "Ý"]}), them=1)
 	la("thêm nhãn hiệu cùng tên: dòng mang nhãn hiệu mới, nhớ kiểu thêm", (loi, ten, chu, nho[0][-1]), ("", M, "Nhãn hiệu: Khác", True))
 	la("màn cũ không gửi gì thêm", sua(190000, F), ("", F, "Nhãn hiệu: " + F, []))

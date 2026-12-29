@@ -19,7 +19,7 @@ from vagabond.khung.kiem_that.thu_mua_hddt_227 import _luu, _phieu
 from vagabond.khung.kiem_that.thu_sai_hang_1164 import F, _don, _the_gioi
 
 A = {dd.HIEU: "Hiệu Một", dd.XU: "Ý", dd.CACH: "Túi 1 kg"}
-B = {dd.HIEU: "Hiệu Hai", dd.XU: "Mỹ", dd.CACH: "Túi 1 kg"}
+B = {dd.HIEU: "Hiệu Hai", dd.XU: "Mỹ", dd.CACH: "Bao thử 1 kg"}
 
 
 def _chu(bo):
@@ -106,10 +106,10 @@ def _hang_moi():
 def _hai_nhan_hieu():
 	w = _the_gioi()
 	ax = _ax(w, F, _chu(A))
-	kq = dd.luu(w.f, w.ncc, F, json.dumps({n: ["", v] for n, v in B.items() if n != dd.CACH}), them=1)
+	kq = dd.luu(w.f, w.ncc, F, json.dumps({n: ["", v] for n, v in B.items()}), them=1)
 	la("máy chủ trả nhãn hiệu mới", (kq.get("hieu"), kq.get("hieu_cu")), (B[dd.HIEU], A[dd.HIEU]))
 	cac = dd.cac_bo(frappe.db.get_value(dd.LOAI, ax, dd.O))
-	la("nhớ hai bộ, giữ mốc", ([(o.get(dd.HIEU), o.get(dd.XU)) for o in cac], str(frappe.db.get_value(dd.LOAI, ax, "modified"))), ([("Hiệu Một", "Ý"), ("Hiệu Hai", "Mỹ")], MOC))
+	la("nhớ hai bộ, giữ mốc", ([_chu(o) for o in cac], str(frappe.db.get_value(dd.LOAI, ax, "modified"))), ([_chu(A), _chu(B)], MOC))
 	la("danh sách tách hai dòng", sorted(o["hieu"] for o in th.lua_chon([w.f])[w.f] if o["ten"] == F), sorted([A[dd.HIEU], B[dd.HIEU]]))
 	y1, y2 = _xin(w, 3000), _xin(w, 2000)
 	don = _chot(w, [{"sl": 4000, "ten": F, "hieu": A[dd.HIEU], "gia": 190}, {"sl": 1000, "ten": F, "hieu": B[dd.HIEU], "gia": 190}])
@@ -135,6 +135,10 @@ def _sua():
 	sua_don_mua.sua(po.name, po.items[0].name, 190000, "", gia_cu=190000, ten_cu=F, dac_diem=json.dumps({n: ["", v] for n, v in B.items()}), hieu="", moi=1)
 	po.reload()
 	la("dòng thành hàng mới", (po.items[0].get(th.O_HANG) or "", po.items[0].get(dd.O), flt(po.grand_total)), ("", _chu(B), truoc))
+	b2 = dict(B, **{dd.CACH: "Bao thử 2 kg"})
+	sua_don_mua.sua(po.name, po.items[0].name, 190000, "", gia_cu=190000, ten_cu="", dac_diem=json.dumps({n: ["", v] for n, v in b2.items()}), hieu=B[dd.HIEU], moi=1)
+	po.reload()
+	la("đổi sang hàng mới cùng nhãn hiệu, khác quy cách", po.items[0].get(dd.O), _chu(b2))
 	la("ánh xạ của tên cũ không bị đụng", frappe.db.get_value(dd.LOAI, ax, dd.O), cu)
 
 	b = t._the_gioi()

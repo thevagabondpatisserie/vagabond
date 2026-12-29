@@ -88,7 +88,7 @@ const ghi = (g, v) => v.forEach((x, i) => { g.hop.oDd[i].value = x; });
   assert.deepEqual(g.hop.oDd.map(x => x.value), ['', '', 'Túi 1 kg']);
   await g.bam('data-sgluu'); assert(/Ghi Nhãn hiệu/.test(g.hop.loi.textContent));
   g.hop.oDd[0].value = 'Khác'; await g.bam('data-sgluu');
-  assert.deepEqual([g.gui[0][1].them, JSON.parse(g.gui[0][1].dac_diem)], [1, { 'Nhãn hiệu': ['', 'Khác'] }]);
+  assert.deepEqual([g.gui[0][1].them, JSON.parse(g.gui[0][1].dac_diem)], [1, { 'Nhãn hiệu': ['', 'Khác'], 'Quy cách': ['', 'Túi 1 kg'] }]);
   assert.deepEqual(m.hang.map(x => x.hieu), ['Cũ', 'Khác']);
   assert.deepEqual(g.chot(), [{ ma: 'TRA', sl: 2000, ten: F, ncc: 'A', hieu: 'Khác', gia: 190 }]);
   /* Mua cả hai nhãn hiệu trong một đơn. */
@@ -119,6 +119,10 @@ const ghi = (g, v) => v.forEach((x, i) => { g.hop.oDd[i].value = x; });
   assert(/Hàng chưa có hoá đơn/.test(g.hop.nutTen.innerHTML) && !g.hop.khoi.hidden && g.hop.nutThem.hidden);
   ghi(g, ['Mới', '', '']); await g.bam('data-sgluu');
   let a = g.gui.at(-1)[1]; assert.deepEqual([a.ten, a.moi, a.hieu, JSON.parse(a.dac_diem)], ['', 1, '', { 'Nhãn hiệu': ['', 'Mới'] }]);
+  /* Hai hàng mới cùng nhãn hiệu, khác quy cách: chọn dòng thứ hai rồi Lưu ngay thì gửi đủ ba ô của dòng đó. */
+  const hai = ['Hộp 1 lít', 'Hộp 2 lít'].map(c => ({ ten: '', moi: 1, hieu: 'Mới', gia: 1000, ngay: '2026-12-29', dd: g.sgChuBo(Object.assign({}, BO, { 'Quy cách': c })) }));
+  await mo('1', Object.assign({}, r, { hang: '' }), { dd: hai[0].dd, hang: hai }); await g.bam('data-sgten'); await g.bam('data-sgluu');
+  a = g.gui.at(-1)[1]; assert.deepEqual([a.moi, a.hieu, JSON.parse(a.dac_diem)], [1, 'Mới', { 'Nhãn hiệu': ['', 'Mới'], 'Xuất xứ': ['', 'Ý'], 'Quy cách': ['', 'Hộp 2 lít'] }]);
   await mo('khong', Object.assign({}, r, { hang: '' }), { dd: 'Nhãn hiệu: Mới' });
   assert(/Hàng chưa có hoá đơn/.test(g.hop.nutTen.innerHTML)); g.hop.oDd[1].value = 'Ý'; await g.bam('data-sgluu');
   a = g.gui.at(-1)[1]; assert.deepEqual([a.moi, 'hieu' in a, JSON.parse(a.dac_diem)], [1, false, { 'Xuất xứ': ['', 'Ý'] }]);

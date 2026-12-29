@@ -461,6 +461,8 @@ function sgHop(o) {
     var st = { hieu: hieu, moi: moi, them: them, bo: null, qc: null }, sua = sgDaSua(k, dd);
     if (dd) {
       st.bo = SG_DD.reduce(function (r, x, i) { r[x[0]] = k.box.querySelector('#sgDd' + i).value.replace(/\s+/g, ' ').trim(); return r; }, {});
+      /* Thêm nhãn hiệu hay vừa chọn hàng mới khác: gửi đủ các ô đang thấy, máy chủ không có chữ cũ nào để suy ra (Codex #1208). */
+      if (them || (moi && hieu != null)) sua = SG_DD.reduce(function (r, x) { if (st.bo[x[0]]) r[x[0]] = ['', st.bo[x[0]]]; return r; }, {});
       if (!st.bo['Nhãn hiệu'] && (moi || them || (!coHang && !o.themDuoc && sua))) { loi.textContent = 'Ghi Nhãn hiệu rồi lưu.'; return; }
     }
     if (coQc) {

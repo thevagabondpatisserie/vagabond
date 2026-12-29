@@ -259,8 +259,9 @@ def sua_bo(cac, gui, hien, chan, them=False):
 	cac, hien = [dict(o) for o in cac], hien or {}
 	trung = lambda h, tru=-1: next((i for i, o in enumerate(cac) if i != tru and khoa(o.get(HIEU)) == khoa(h)), -1)  # noqa: E731
 	if them:
-		bo = {n: v[1] for n, v in gui.items()}
-		if not bo.get(HIEU):
+		# Quy cách ghi cả khi trống: đó là chữ người bấm đang thấy, thiếu thì máy lại suy ra quy cách khác (Codex #1208).
+		bo = {n: gui[n][1] if n in gui else "" for n in NGUOI_GHI if n != XU or n in gui}
+		if not bo[HIEU]:
 			raise ValueError("Ô Nhãn hiệu còn trống. Ghi nhãn hiệu mới rồi lưu.")
 		return chen_bo(cac, bo, hien, True), bo
 	cu = gui[HIEU][0] if HIEU in gui else _gon(hien.get(HIEU))
