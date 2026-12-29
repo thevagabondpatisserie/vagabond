@@ -75,7 +75,7 @@ function posMaBill(maDiem) {
   return posTienTo(maDiem) + s;
 }
 function posMoi() {
-  posSepayNhan = 0; posSepayGoiY = 0;
+  posSepayNhan = 0; posSepayGoiY = 0; posSepayNhieu = null;
   /* Chế độ mặc định phải là chế độ CÓ THẬT của điểm bán này. Điểm Sales
      Online không bán tại chỗ, để nguyên 'Tại chỗ' là máy chủ từ chối đơn với
      câu "Nguồn đơn (trống) không có trong danh mục". */
@@ -98,9 +98,21 @@ var posSepayNhan = 0, posPollId = null;
    nham ngay, thu ngan tra banh ma tien chua ve. Nen o day chi DEM, roi moi
    thu ngan bam nut "Do tien chuyen khoan" de tu nhin va tu chon. */
 var posSepayGoiY = 0;
+/* v1190: khách ghi hai mã trong một lần chuyển. Máy không biết phần nào của
+   bill này nên không báo ĐÃ NHẬN ĐỦ, chỉ mời đối soát tay. null: không có;
+   còn lại là số tiền của các lần chuyển đó. */
+var posSepayNhieu = null;
+/* Mã bill mà ba số trên đang nói tới. Mở xem bill khác thì không được mang
+   chữ ĐÃ NHẬN ĐỦ của bill này sang. */
+var posSepayMa = '';
+function posNhieuMaChu(tien) {
+  return '⚠ <b>Khách ghi hai mã trong một lần chuyển' + (tien > 0 ? ' ' + money(tien) + '&nbsp;đ' : '') + '.</b> Hệ thống không biết phần nào của hoá đơn này. ' +
+    'Đối soát tay: cộng các hoá đơn khách trả, so với số tiền đã nhận, đúng thì lưu từng hoá đơn.';
+}
 function posPollTat() { if (posPollId) { clearInterval(posPollId); posPollId = null; } }
 function posPollBat(ma, tien) {
   posPollTat();
+  if (ma !== posSepayMa) { posSepayMa = ma; posSepayNhan = 0; posSepayGoiY = 0; posSepayNhieu = null; }
   posPollId = setInterval(async function () {
     /* Roi man tinh tien thi tu tat, khoi goi may chu vo ich. */
     if (!document.getElementById('posNd')) return posPollTat();
@@ -110,6 +122,8 @@ function posPollBat(ma, tien) {
       if (kq && flt0(kq.nhan) > posSepayNhan) { posSepayNhan = flt0(kq.nhan); doi = true; }
       var gy = kq ? (parseInt(kq.goi_y, 10) || 0) : 0;
       if (gy !== posSepayGoiY) { posSepayGoiY = gy; doi = true; }
+      var nm = kq && kq.nhieu_ma ? flt0(kq.nhan_chung) : null;
+      if (nm !== posSepayNhieu) { posSepayNhieu = nm; doi = true; }
       if (doi && document.getElementById('posNd')) go(scrPosQuay, true);
       if (kq && kq.du) { posPollTat(); if (typeof tienBao === 'function') tienBao(kq.nhan, 'ck:' + ma); }
     } catch (e) { }
@@ -2119,7 +2133,9 @@ function posKhoiQr(noiDung, tien, nguon, maDiem, pt) {
   if (!url) return posQrLoi(q,noiDung,tien);
   if (!tien) return '<div style="font-size:13px;color:#6b7280">Thêm món vào hoá đơn rồi mã QR chuyển khoản sẽ hiện ra đây.</div>';
   /* Tien ve du la khoi nay tu doi mau xanh - poll SePay 5 giay mot lan. */
-  if (posSepayNhan >= tien - 1) {
+  var cuaBill = !!posSepayMa && String(noiDung || '').slice(-posSepayMa.length) === posSepayMa;
+  var nhieuMa = cuaBill && posSepayNhieu !== null, goiY = cuaBill ? posSepayGoiY : 0;
+  if (cuaBill && posSepayNhan >= tien - 1) {
     return '<div style="border:2px solid #16a34a;border-radius:12px;padding:16px;text-align:center;background:#f0fdf4">' +
       '<div style="font-size:34px">✅</div>' +
       '<div style="font-size:18px;font-weight:800;color:#15803d">ĐÃ NHẬN ĐỦ ' + money(posSepayNhan) + ' đ</div>' +
@@ -2132,9 +2148,9 @@ function posKhoiQr(noiDung, tien, nguon, maDiem, pt) {
     '<div style="font-size:18px;font-weight:800;color:#0f766e">' + money(tien) + ' đ</div>' +
     '<div style="font-size:13px;color:#374151;margin-top:2px">Nội dung: <b>' + h(noiDung) + '</b></div>' +
     '<div style="font-size:12px;color:#98a2b3;margin-top:2px">' + h(q.ten || '') + ' · ' + h((q.bank || '') + ' ' + (q.stk || '')) + '</div>' +
-    '<div id="posChoTien" style="font-size:12px;color:#b45309;margin-top:8px">' +
-    (posSepayGoiY
-      ? '💡 Có ' + posSepayGoiY + ' khoản đúng ' + money(tien) + ' đ vừa về mà chưa hoá đơn nào nhận. Bấm nút bên dưới để xem.'
+    '<div id="posChoTien" style="font-size:' + (nhieuMa ? 14 : 12) + 'px;line-height:1.5;color:#b45309;margin-top:8px">' +
+    (nhieuMa ? posNhieuMaChu(posSepayNhieu) : goiY
+      ? '💡 Có ' + goiY + ' khoản đúng ' + money(tien) + ' đ vừa về mà chưa hoá đơn nào nhận. Bấm nút bên dưới để xem.'
       : '⏳ Đang chờ tiền về... màn hình tự báo khi ngân hàng nhận đủ.') + '</div>' +
     /* NUT DO TAY, anh Viet 01/09/2026: may de xuat, nguoi quyet dinh. */
     '<button class="btn gh" data-dotien style="width:100%;margin:10px 0 0">🔎 Dò tiền chuyển khoản</button>' +
@@ -2325,6 +2341,8 @@ function posQrSheet(soPhieu, tien, siName, nguon, maDiem, pt) {
     if (!document.body.contains(ov)) return clearInterval(pid);
     try {
       var kq = await api('vagabond.ban_hang.pos_kiem_sepay', { noi_dung: soPhieu, tien: tien });
+      var baoCho = ov.querySelector('#qrsBao');
+      if (kq && !kq.du && kq.nhieu_ma && baoCho) { baoCho.style.fontSize = '14px'; baoCho.innerHTML = posNhieuMaChu(flt0(kq.nhan_chung)); }
       if (kq && kq.du) {
         clearInterval(pid);
         if (typeof tienBao === 'function') tienBao(kq.nhan, 'ck:' + soPhieu);

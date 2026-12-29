@@ -21,7 +21,7 @@ function CT(ma) {
 }
 async function moApp(duong, tim, o) {
   o = o || {};
-  const tl = dom.taiLieuGia(), hen = [], goi = [], toast = [], di = [];
+  const tl = dom.taiLieuGia(), hen = [], lap = [], goi = [], toast = [], di = [];
   tl.addEventListener = () => {}; tl.readyState = 'loading';
   if (!tl.head) tl.head = tl.createElement('head');
   if (!tl.documentElement) tl.documentElement = tl.createElement('html');
@@ -36,7 +36,7 @@ async function moApp(duong, tim, o) {
     screen: { width: 390, height: 844 }, PushManager: function () {}, Notification: { permission: o.quyen || 'default' }, location: loc,
     history: { pushState() {}, replaceState() {}, back() {}, state: null }, frappe: { session: { user: 'nv@vagabond.invalid' }, csrf_token: 'x' },
     localStorage: kho(), sessionStorage: kho(), fetch: () => new Promise(() => {}),
-    setTimeout: (f, ms) => { hen.push({ f, ms }); return hen.length; }, clearTimeout() {}, setInterval: () => 0, clearInterval() {},
+    setTimeout: (f, ms) => { hen.push({ f, ms }); return hen.length; }, clearTimeout() {}, setInterval: f => { lap.push(f); return lap.length; }, clearInterval: i => { lap[i - 1] = null; },
     requestAnimationFrame: f => f(), matchMedia: () => ({ matches: !!o.daCai, addEventListener() {}, addListener() {} }),
     addEventListener() {}, removeEventListener() {}, getComputedStyle: () => ({}), URL, URLSearchParams, Blob, Intl, TextEncoder
   };
@@ -46,6 +46,7 @@ async function moApp(duong, tim, o) {
     goi.push({ m, a });
     if (m === 'vagabond.cham_cong.chi_tiet_ca') return o.chiTiet ? o.chiTiet(a.ma) : Promise.resolve(CT(a.ma));
     if (m === 'vagabond.cham_cong.bang_cong') return Promise.resolve({ che_do: 'hom_nay', dem: {}, dong: [] });
+    if (m === 'vagabond.ban_hang.pos_kiem_sepay') return Promise.resolve(o.sepay(a));
     if (m === 'vagabond.bao_cham_cong.cua_toi') return Promise.resolve(o.bcc || { nhan: 0 });
     if (m === 'vagabond.bao_cham_cong.dat' && o.datHong) return Promise.reject(new Error('Mất mạng'));
     return Promise.resolve(/get_list|danh_ba/.test(m) ? [] : {});
@@ -54,7 +55,7 @@ async function moApp(duong, tim, o) {
   const chay = c => g.__k.chay(c);
   g.__toast = toast;
   chay('rawCall = function (m, a) { return window.__api(m, a); }; toast = function (m) { window.__toast.push(String(m)); }; S.user = "nv@vagabond.invalid"; S.roles = [];');
-  return { tl, g, chay, goi, toast, di, chu: () => chay('root.innerHTML') };
+  return { tl, g, lap, chay, goi, toast, di, chu: () => chay('root.innerHTML') };
 }
 let dat = 0, hong = 0;
 async function ca(ten, f) { try { await f(); dat++; } catch (e) { hong++; console.log('HONG ' + ten + '\n  ' + (e && e.stack || e)); } }
@@ -82,6 +83,47 @@ function bang(t, a, b) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new 
     const m = await moApp('/bep', '');
     m.chay(GIA + 'S.stack = [function manKhac() {}]; S.duong = ["chat-tu-van-khach"]; S.cuon = [0]; root.innerHTML = "<input>";' + U); await nghi();
     bang('hỏi', [m.g.__hoi, m.chay('S.stack.length')], ['Mở thông báo?', 1]);
+  });
+  /* Hai mã trong một lần chuyển: máy chủ trả cờ, màn không được báo đủ. */
+  const QR = 'go = function () { window.__ve = (window.__ve || 0) + 1; }; tienBao = function (n) { window.__keu = (window.__keu || 0) + 1; }; posQrUrl = function () { return "qr.svg"; };' +
+    'posTkCk = function () { return { ten: "TIEM MAU", bank: "MB", stk: "000", rieng: 1 }; }; root.innerHTML = "<input id=\\"posNd\\">";';
+  const HAI = { nhan: 0, du: 0, goi_y: 0, nhieu_ma: 1, nhan_chung: 185000 };
+  const quet = async m => { for (const f of m.lap.slice()) if (f) await f(); await nghi(); };
+  await ca('màn tính tiền: hai mã thì mời đối soát tay, không ĐÃ NHẬN ĐỦ, không kêu; khoản rõ về đủ thì xanh', async function () {
+    let tra = HAI;
+    const m = await moApp('/bep', '', { sepay: () => tra });
+    m.lap.length = 0;
+    m.chay(QR + 'posPollBat("TCVQ4PFX", 185000)'); await quet(m);
+    const KHOI = 'posKhoiQr("TCVQ4PFX", 185000, "", "TCV", "Chuyển khoản")';
+    let t = m.chay(KHOI);
+    bang('mời đối soát', [/ĐÃ NHẬN ĐỦ/.test(t), /ghi hai mã trong một lần chuyển 185\.000&nbsp;đ/.test(t), /Đối soát tay/.test(t), /data-dotien/.test(t), m.g.__ve, m.g.__keu], [false, true, true, true, 1, undefined]);
+    await quet(m);
+    bang('không vẽ lại mỗi 5 giây', m.g.__ve, 1);
+    t = m.chay('posKhoiQr("TCVX5MNP", 185000, "", "TCV", "Chuyển khoản")');
+    bang('bill khác không mang câu này', /hai mã/.test(t), false);
+    tra = { nhan: 185000, du: 1 }; await quet(m);
+    bang('đủ', [/ĐÃ NHẬN ĐỦ 185\.000/.test(m.chay(KHOI)), m.g.__keu], [true, 1]);
+    bang('bill khác không báo đủ lây', /ĐÃ NHẬN ĐỦ/.test(m.chay('posKhoiQr("TCVX5MNP", 185000, "", "TCV", "Chuyển khoản")')), false);
+    m.chay('posPollBat("TCVX5MNP", 185000)');
+    bang('sang bill mới thì xoá số cũ', m.chay('[posSepayNhan, posSepayNhieu]'), [0, null]);
+  });
+  await ca('bảng QR sau khi lưu: hai mã thì mời đối soát tay, nút giữ nguyên, vẫn chờ tiếp; một mã đủ thì báo đủ', async function () {
+    let tra = HAI;
+    const m = await moApp('/bep', '', { sepay: () => tra });
+    m.lap.length = 0;
+    m.chay(QR + 'posQrSheet("TCVQ4PFX", 185000, "SI-1", "", "TCV", "Chuyển khoản")'); await quet(m);
+    const doc = () => [m.tl.getElementById('qrsBao').innerHTML, m.chay('document.querySelector("[data-y]").textContent')];
+    let t = doc();
+    bang('mời đối soát', [/ĐÃ NHẬN ĐỦ/.test(t[0]), /Đối soát tay/.test(t[0]), t[1], m.g.__keu], [false, true, 'Hoá đơn mới', undefined]);
+    tra = { nhan: 185000, du: 1 }; await quet(m); t = doc();
+    bang('đủ', [/ĐÃ NHẬN ĐỦ 185\.000/.test(t[0]), t[1], m.g.__keu], [true, 'Lưu đơn - Hoá đơn mới', 1]);
+  });
+  await ca('danh sách hoá đơn, Đối soát chuyển khoản, khối tiền thừa đọc cờ hai mã', async function () {
+    const m = await moApp('/bep', '');
+    const c = m.chay('dsckChip({ tt: "chua", nhieu_ma: 1 }) + "|" + dsckChip({ tt: "du", nhieu_ma: 0 })').split('|');
+    bang('đối soát', [/CK ghi hai mã/.test(c[0]), /Chưa khớp/.test(c[0]), /đủ tiền/.test(c[1])], [true, false, true]);
+    const d = x => m.chay('posChipBill(' + JSON.stringify(Object.assign({ docstatus: 0, vgb_pt_thanh_toan: 'Chuyển khoản' }, x)) + ')');
+    bang('danh sách', [/CK ghi hai mã/.test(d({ sepay_nhieu_ma: 1 })), /đủ tiền/.test(d({ sepay_nhieu_ma: 1 })), /đủ tiền/.test(d({ sepay_du: 1 }))], [true, false, true]);
   });
   console.log(dat + ' ca dat, ' + hong + ' ca hong');
   process.exit(hong ? 1 : 0);

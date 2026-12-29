@@ -108,6 +108,7 @@ function dsckChip(r) {
   };
   var c = '';
   if (r.tt === 'du') c += the('#dcfce7', '#166534', '✅ Đã khớp đủ tiền');
+  else if (r.nhieu_ma) c += the('#fef3c7', '#92400e', '⚠ CK ghi hai mã');
   else if (r.tt === 'thieu') c += the('#fef3c7', '#92400e', '⚠ Mới nhận ' + money(r.nhan) + ' đ');
   else c += the('#eef2ff', '#3730a3', '· Chưa khớp khoản nào');
   c += r.ghi_so ? the('#dcfce7', '#166534', 'Đã ghi sổ') : the('#e5e7eb', '#374151', 'Chưa ghi sổ');

@@ -85,12 +85,11 @@ def _bill(ma):
 
 
 def _da_nhan(ma):
-	"""Tổng đã nhận của bill; 0 khi chưa có hoặc có lần chuyển ghi nhiều mã, để không nói đủ hay thiếu.
-	Phép cộng chung chỉ dò đúng mã đang hỏi nên không tự thấy mã thứ hai."""
-	from vagabond import ban_hang, tu_chot_ck
+	"""Tổng đã nhận của bill; 0 khi chưa có hoặc có lần chuyển ghi nhiều mã, để không nói đủ hay thiếu."""
+	from vagabond import ban_hang, chiem_sao_ke
 
-	o = ban_hang._sepay_bill(ma) or {}
-	return 0 if tu_chot_ck.ghi_nhieu_ma(tu_chot_ck._mo_ta_cua_gd(o.get("gd"))) else flt(o.get("nhan"))
+	nhan, _gd, nhieu_ma = chiem_sao_ke.phan_ro(ban_hang._sepay_bill(ma))
+	return 0 if nhieu_ma else nhan
 
 
 def _nguoi(d):

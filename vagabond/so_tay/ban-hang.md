@@ -118,11 +118,12 @@ Chọn Chuyển khoản thì máy hiện mã QR điền sẵn số tiền và n�
 |---|---|
 | Chưa khai số tài khoản nhận chuyển khoản nên chưa sinh được mã QR | Nhờ quản lý khai tài khoản nhận tiền của điểm bán |
 | Khoản này đã gắn cho hoá đơn ... | Một khoản tiền chỉ thuộc một hoá đơn, chọn khoản khác |
-| Bill mang mã ... (đang chờ lưu, sau 15 phút chưa ai lưu thì gắn được) | Có thể bill đó đang hiện mã QR ở máy khác. Chờ đủ 15 phút rồi dò lại |
+| Bill mang mã ... (đang chờ lưu, sau 15 phút chưa ai lưu thì gắn được) | Bill đó có thể đang mở ở máy khác. Chờ đủ 15 phút rồi dò lại |
+| Khách ghi hai mã trong một lần chuyển | Cộng các bill, so với tiền đã nhận, đúng thì lưu |
 
 **Lưu ý**
 - Hoá đơn chưa lưu thì dò chỉ để xem tiền về chưa; lưu xong mới gắn được.
-- Đơn Pancake đã có tài khoản riêng của đơn, đừng gửi thêm mã QR khác cho khách, tiền sẽ mất đường đối soát tự động.
+- Đơn Pancake đã có tài khoản riêng, đừng gửi mã QR khác cho khách.
 - Bill chuyển khoản chưa về đủ tiền thì máy chưa tự ghi sổ.
 - Quản lý cửa hàng xem mọi bill chuyển khoản trong ngày ở màn Đối soát chuyển khoản: xem mục "Đối soát bill trả chuyển khoản mọi điểm bán" (chương Kế toán).
 

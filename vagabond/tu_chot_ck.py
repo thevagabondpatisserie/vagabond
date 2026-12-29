@@ -25,7 +25,7 @@ KHÔNG tự chốt khi (dừng, để thu ngân xử lý như cũ):
   - bill đã chia nhiều dòng thanh toán (thu ngân đang tự chia);
   - tiền chưa đủ, hoặc dòng sao kê đã thuộc chứng từ khác;
   - một lần chuyển ghi hai mã (hai bill, hay một bill và một đơn đặt trước): không
-    biết tiền chia cho bên nào (v1190);
+    biết tiền chia cho bên nào, nên chỉ tính các lần chuyển ghi một mã (v1190);
   - tiền về hai ngân hàng khác nhau cho một bill (không đoán phương thức);
   - ưu đãi khách chọn đổi số giảm lúc tính lại (uu_dai_ban.truoc_chot dừng
     chốt để báo khách số mới).
@@ -41,7 +41,7 @@ lặng lẽ chốt bill tạm tính của ngày cũ; thu ngân, kế toán chố
 import frappe
 from frappe.utils import cint, flt, now_datetime
 
-from vagabond import ma_bill, pt_ck, so_don_erp_thuan
+from vagabond import chiem_sao_ke, ma_bill, pt_ck
 
 SI = "Sales Invoice"
 BT = "Bank Transaction"
@@ -60,18 +60,6 @@ def ma_trong_mo_ta(mo_ta):
 	return ra
 
 
-def ghi_nhieu_ma(cac_mo_ta):
-	"""Có lần chuyển nào ghi hơn một mã khác nhau không, kể cả mã đơn đặt trước. THUẦN.
-
-	ban_hang._sepay_bill chỉ dò đúng mã đang hỏi nên cộng TRỌN số tiền đó cho từng
-	bill và không tự thấy mã thứ hai."""
-	for x in cac_mo_ta or ():
-		chu = str(x or "").upper()
-		if len(set(ma_trong_mo_ta(chu)) | set(so_don_erp_thuan.RE_MA.findall(chu))) > 1:
-			return True
-	return False
-
-
 def ly_do_khong_chot(b, nhan, so_dong_tach, pts, co_chu, nhieu_ma=False):
 	"""Vì sao KHÔNG tự chốt một bill; rỗng là chốt được. THUẦN.
 
@@ -80,7 +68,7 @@ def ly_do_khong_chot(b, nhan, so_dong_tach, pts, co_chu, nhieu_ma=False):
 	so_dong_tach  số dòng thanh toán chia nhiều đường của bill
 	pts           tập phương thức chuyển khoản suy ra từ nơi tiền về
 	co_chu        dòng sao kê đã thuộc chứng từ khác chưa
-	nhieu_ma      có lần chuyển ghi hơn một mã
+	nhieu_ma      có lần chuyển ghi hơn một mã, không tính vào `nhan`
 	"""
 	if cint(b.get("docstatus")) != 0 or cint(b.get("vgb_huy")):
 		return "khong_mo"
@@ -92,9 +80,7 @@ def ly_do_khong_chot(b, nhan, so_dong_tach, pts, co_chu, nhieu_ma=False):
 	if tong <= 0:
 		return "khong_tien"
 	if flt(nhan) < tong - SAI_SO:
-		return "chua_du"
-	if nhieu_ma:
-		return "nhieu_ma"
+		return "nhieu_ma" if nhieu_ma else "chua_du"
 	if co_chu:
 		return "gd_co_chu"
 	if len(pts or ()) != 1 or "" in pts:
@@ -158,13 +144,6 @@ def _ba_cua_gd(ds_gd):
 		"select bank_account from `tabBank Transaction` where name in %(ds)s", {"ds": tuple(ds_gd)})]
 
 
-def _mo_ta_cua_gd(ds_gd):
-	if not ds_gd:
-		return []
-	return ["%s %s" % (r.get("description") or "", r.get("reference_number") or "") for r in frappe.get_all(
-		BT, filters={"name": ["in", list(ds_gd)]}, fields=["description", "reference_number"], limit_page_length=0)]
-
-
 def thu_chot(ten):
 	"""Khoá bill, đọc lại MỌI thứ sau khoá, đủ điều kiện thì chốt. Trả
 	{"ok": 1, "pt": ...} khi đã chốt, {"ok": 0, "ly_do": ...} khi không."""
@@ -178,17 +157,16 @@ def thu_chot(ten):
 	ma = str(si.get("custom_pancake_display_id") or "").strip().upper()
 	if not ma_bill.hop_le(ma):
 		return {"ok": 0, "ly_do": "khong_ma"}
-	g = ban_hang._sepay_bill(ma) if ma else {}
-	ds_gd = list(g.get("gd") or [])
+	nhan, ds_gd, nhieu_ma = chiem_sao_ke.phan_ro(ban_hang._sepay_bill(ma))
 	chu = doi_soat_sepay.chu_cua_giao_dich(ds_gd, bo_qua_hoa_don=si.name) if ds_gd else {}
 	ba_sh = pt_thanh_toan.ba_shinhan()
 	# Codex #597 vòng 1 (cùng loại, quét thêm): giao dịch thiếu tài khoản thì
 	# không biết tiền về đâu, giữ "" để ly_do_khong_chot không tự chốt.
 	pts = {pt_ck.ck_cua_tk(b, ba_sh) for b in _ba_cua_gd(ds_gd)}
 	b = {k: si.get(k) for k in ("docstatus", "vgb_tam_tinh", "vgb_huy", "grand_total")}
-	ly = ly_do_khong_chot(b, g.get("nhan"), len(ttn.dong_cua(si.name)), pts, bool(chu), ghi_nhieu_ma(_mo_ta_cua_gd(ds_gd)))
+	ly = ly_do_khong_chot(b, nhan, len(ttn.dong_cua(si.name)), pts, bool(chu), nhieu_ma)
 	if ly:
-		return {"ok": 0, "ly_do": ly, "nhan": flt(g.get("nhan"))}
+		return {"ok": 0, "ly_do": ly, "nhan": nhan}
 	pt = pts.pop()
 	if pt not in ban_hang._pt_cho_nguon(si.get("custom_nguon")):
 		return {"ok": 0, "ly_do": "pt_sai_nguon"}
@@ -198,12 +176,12 @@ def thu_chot(ten):
 		except uu_dai_ban.UuDaiDoi:
 			# truoc_chot đã lưu số giảm mới và commit; khách thấy tổng mới.
 			return {"ok": 0, "ly_do": "ud_doi"}
-		if flt(g.get("nhan")) < flt(si.grand_total) - SAI_SO:
-			return {"ok": 0, "ly_do": "chua_du", "nhan": flt(g.get("nhan"))}
+		if nhan < flt(si.grand_total) - SAI_SO:
+			return {"ok": 0, "ly_do": "chua_du", "nhan": nhan}
 		chon_pt_ca_don(si, pt)
 		si.vgb_ma_tham_chieu = ma
 		si.vgb_tam_tinh = 0
-		dong = ghi_chu_chot(g.get("nhan"), ds_gd, str(now_datetime())[11:16])
+		dong = ghi_chu_chot(nhan, ds_gd, str(now_datetime())[11:16])
 		co = (si.get("vgb_ghi_chu_doi_soat") or "").strip()
 		si.vgb_ghi_chu_doi_soat = (co + " | " + dong) if co else dong
 		si.flags.ignore_permissions = True

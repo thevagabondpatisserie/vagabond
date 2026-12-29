@@ -5918,6 +5918,7 @@ def _sepay_theo_ma_bill(ds_ma, so_ngay=45):
 			"tham_chieu": (g.get("reference_number") or "").strip(),
 		})
 	theo_ma, bo_qua = chiem_sao_ke.cong_tien(dong, ds_ma, RE_MA_BILL)
+	chiem_sao_ke.danh_dau_nhieu_ma(theo_ma, bo_qua, dong)
 	tc = {d["ten"]: d["tham_chieu"] for d in dong}
 	for m, o in theo_ma.items():
 		o["ma"] = next((tc.get(x) for x in o["gd"] if tc.get(x)), "")
@@ -6215,9 +6216,14 @@ def pos_kiem_sepay(noi_dung=None, tien=0):
 	ngan hang hay cho Lark."""
 	_kiem_quyen_ban()
 	g = _sepay_bill(noi_dung)
-	nhan = flt(g.get("nhan"))
+	nhan, _gd, nhieu_ma = chiem_sao_ke.phan_ro(g)
 	if nhan >= flt(tien) - 1:
 		return {"nhan": nhan, "du": 1, "ma": g.get("ma") or "", "duong": "ma"}
+	if nhieu_ma:
+		# v1190: một lần chuyển ghi hai mã, không biết phần nào của bill này nên không báo đủ,
+		# để thu ngân đối soát tay. `nhan_chung` là số tiền của các lần chuyển đó.
+		return {"nhan": nhan, "du": 0, "ma": g.get("ma") or "", "duong": "", "goi_y": 0,
+			"nhieu_ma": 1, "nhan_chung": max(0.0, flt(g.get("nhan")) - nhan)}
 	# DUONG HAI, them 31/08/2026. Noi dung chuyen khoan cua khach hau nhu
 	# khong bao gio mang ma bill (11 tren 2.914 giao dich ca thang 8), nen
 	# neu chi biet mot duong thi o QR nay gan nhu khong bao gio sang xanh va
@@ -6732,7 +6738,7 @@ def _gd_cua_bill(si):
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "ban_hang: doc tien cua bill")
 		kq = {}
-	return flt(kq.get("nhan")), list(kq.get("gd") or [])
+	return flt(kq.get("nhan")), list(kq.get("gd") or []), chiem_sao_ke.phan_ro(kq)[2]
 
 
 @frappe.whitelist()
@@ -6747,7 +6753,7 @@ def pos_tien_bill(name=None):
 	if not ten or not frappe.db.exists("Sales Invoice", ten):
 		frappe.throw("Không tìm thấy hoá đơn %s." % ten)
 	si = frappe.get_doc("Sales Invoice", ten)
-	nhan, gd = _gd_cua_bill(si)
+	nhan, gd, nhieu_ma = _gd_cua_bill(si)
 	tong = flt(si.grand_total)
 	hoan = frappe.db.get_value(
 		"Vagabond Hoan Tien", {"hoa_don": ten, "trang_thai": ["!=", "Da huy"]},
@@ -6756,7 +6762,9 @@ def pos_tien_bill(name=None):
 		"name": ten,
 		"nhan": nhan,
 		"tong": tong,
-		"thua": max(0.0, round(nhan - tong)) if nhan > tong + SAI_SO_DO_TIEN else 0.0,
+		# v1190: lần chuyển ghi hai mã thì phần dư có thể là tiền của bill kia, không báo thừa.
+		"thua": max(0.0, round(nhan - tong)) if nhan > tong + SAI_SO_DO_TIEN and not nhieu_ma else 0.0,
+		"nhieu_ma": nhieu_ma,
 		"so_gd": len(gd),
 		"da_huy": cint(si.get("vgb_huy") or 0),
 		"ghi_so": cint(si.docstatus),
@@ -6781,7 +6789,7 @@ def pos_chuyen_tien(tu=None, den=None):
 	if tu not in _bill_nha([tu]):
 		frappe.throw(
 			"Bill %s chưa huỷ, hoặc đã có phiếu hoàn tiền, nên tiền của nó không chuyển sang bill khác được." % tu)
-	_nhan, gd = _gd_cua_bill(frappe.get_doc("Sales Invoice", tu))
+	_nhan, gd, _nhieu = _gd_cua_bill(frappe.get_doc("Sales Invoice", tu))
 	if not gd:
 		return {"chuyen": 0, "ly_do": "Bill %s chưa nhận khoản tiền nào." % tu}
 	if len(gd) > 1:
@@ -6875,8 +6883,10 @@ def pos_ds_bill(quay=None, ngay=None):
 		# tien, vi no chi ngo mot duong. Nay lay duong nao ra nhieu nhat.
 		g = sepay.get(str(r.vgb_ma_tham_chieu or "").upper()) or {}
 		gd = theo_don.get(str(r.custom_pancake_display_id or "").strip()) or {}
-		r["sepay_nhan"] = max(flt(g.get("nhan")), flt(gd.get("nhan")))
+		ro, _gd, nhieu_ma = chiem_sao_ke.phan_ro(g)
+		r["sepay_nhan"] = max(ro, flt(gd.get("nhan")))
 		r["sepay_du"] = 1 if r["sepay_nhan"] >= _can_ck(r) - 1 else 0
+		r["sepay_nhieu_ma"] = 1 if nhieu_ma and not r["sepay_du"] else 0
 		r["sepay_duong"] = "ma" if r["sepay_du"] else ""
 		r["trung_ma"] = 1 if str(r.vgb_ma_tham_chieu or "").upper() in ma_trung else 0
 	gan_khach_vao_dong(ds)
@@ -7611,15 +7621,16 @@ def pos_chot_ca(quay=None, ngay=None):
 		o["tien"] += flt(r.grand_total)
 		if pt_ck.la_ck(r.vgb_pt_thanh_toan):
 			# Một giao dịch xuất hiện ở hai cách khớp không được cộng hai lần.
+			ro, gd_ro, nhieu_ma = chiem_sao_ke.phan_ro(sepay.get(str(r.vgb_ma_tham_chieu or "").upper()))
 			_duong, g = chiem_sao_ke.chon_duong_khop([
-				("ma_bill", sepay.get(str(r.vgb_ma_tham_chieu or "").upper()) or {}),
+				("ma_bill", {"nhan": ro, "gd": gd_ro}),
 				("so_don_pancake", (theo_don or {}).get(str(r.get("custom_pancake_display_id") or "")) or {}),
 			], _can_ck(r))
 			nhan = flt(g.get("nhan"))
 			ck_ve += min(nhan, _can_ck(r))
 			if nhan < _can_ck(r) - 1:
 				ck_thieu.append(
-					{"bill": r.vgb_ma_tham_chieu or r.name, "thieu": _can_ck(r) - nhan}
+					{"bill": r.vgb_ma_tham_chieu or r.name, "thieu": _can_ck(r) - nhan, "nhieu_ma": nhieu_ma}
 				)
 	# Tien chua nam trong ket luc chot ca: Grab Dine-Out Grab giu den T+1,
 	# Cong no khach si con thieu. Tach ra de thu ngan doi chieu tien mat

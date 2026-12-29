@@ -4,7 +4,7 @@ const assert=require('assert'),vm=require('vm'),{doc,ham,nap}=require('./qr_474_
 const {taiLieuGia}=require('./dom_gia');
 const tk={bank:'MB',bin:'970422',stk:'VQRQALEAF2999',ten:'Vagabond'};
 const golden='00020101021238570010A000000727012700069704220113VQRQALEAF29990208QRIBFTTA530370454061600005802VN62120808TCVG8FRJ630450D4';
-function ctx(){const c={console,URLSearchParams,setTimeout,clearTimeout,setInterval:()=>0,clearInterval(){},CFGBH:{qr_quay:tk,qr_nguon:{}},posQuay:{ma:"TCV"},posSepayNhan:0,posSepayGoiY:0,h:s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'),money:n=>String(n),document:taiLieuGia(),fetch:()=>{throw Error('Mạng ngoài bị chặn');}};c.window=c;return nap(c);}
+function ctx(){const c={console,URLSearchParams,setTimeout,clearTimeout,setInterval:()=>0,clearInterval(){},CFGBH:{qr_quay:tk,qr_nguon:{}},posQuay:{ma:"TCV"},posSepayNhan:0,posSepayGoiY:0,posSepayNhieu:null,posSepayMa:'',h:s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'),money:n=>String(n),document:taiLieuGia(),fetch:()=>{throw Error('Mạng ngoài bị chặn');}};c.window=c;return nap(c);}
 function qr(html){const m=html.match(/<img[^>]+src="([^"]+)"/);assert(m,'Phải có ảnh');assert(m[1].startsWith('data:image/svg+xml'),'Không gọi ảnh mạng');return m[1];}
 (async()=>{
  const c=ctx();assert.equal(c.VgbQr.chuoi({bin:tk.bin,stk:tk.stk,tien:160000,noi_dung:'TCVG8FRJ'}),golden);

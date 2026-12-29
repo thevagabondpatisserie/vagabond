@@ -15,8 +15,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 ## v1190
 - Bán tại quầy: điện thoại báo khi khách chuyển khoản
 - Khách chuyển khoản ngay tại bàn, bill tự chốt
+- Thu chuyển khoản bằng mã QR và dò tiền về
 Mới: Khách chuyển khoản cho bill quầy thì điện thoại người đứng quầy trong ca nhận thông báo: mã bill, số tiền, đã đủ hay còn thiếu. | Bán tại quầy: điện thoại báo khi khách chuyển khoản
 Mới: Khách ghi hai mã bill trong một lần chuyển thì hệ thống không tự chốt bill nào, thu ngân đối chiếu tổng các bill rồi chốt. | Khách chuyển khoản ngay tại bàn, bill tự chốt
+Mới: Khách ghi hai mã bill trong một lần chuyển thì màn QR không báo ĐÃ NHẬN ĐỦ mà nhắc đối soát tay; danh sách hoá đơn, Đối soát chuyển khoản và Chốt ca ghi rõ CK ghi hai mã. | Thu chuyển khoản bằng mã QR và dò tiền về
 Việc Sales / Quầy: Quản lý điểm khai đủ tên ở Cài đặt, Điểm bán, mục Nhân viên đứng điểm này; mỗi người bật Thông báo trên điện thoại một lần. | Bán tại quầy: điện thoại báo khi khách chuyển khoản
 
 ## v1183

@@ -28,7 +28,7 @@ if "frappe.rate_limiter" not in sys.modules:
 if not hasattr(_fr.utils, "get_url"):
 	_fr.utils.get_url = lambda *a, **k: "https://vagabond.test"
 
-from vagabond import ck_ban, ghi_so_dieu_kien, pt_ck, qr_chuyen_khoan, tai_khoan, tu_chot_ck  # noqa: E402
+from vagabond import chiem_sao_ke, ck_ban, ghi_so_dieu_kien, ma_bill, pt_ck, qr_chuyen_khoan, tai_khoan, tu_chot_ck  # noqa: E402
 from vagabond import thanh_toan_nhieu as ttn  # noqa: E402
 from vagabond import uu_dai_ban as u  # noqa: E402
 from vagabond.khung.kiem_thu.thu_uu_dai_ban_643 import _hd  # noqa: E402
@@ -166,7 +166,12 @@ def _chot_gia(si, nhan=None, gd=("ACC-BTN-1",), tk=(BA_MB,), chu=None, dong=(), 
 	qua các dòng gd ở các tài khoản tk."""
 	vet = {"khoa": [], "chot": [], "zalo": [], "sau": [], "commit": 0}
 	bh = types.ModuleType("vagabond.ban_hang")
-	bh._sepay_bill = lambda ma: ({"nhan": si.grand_total if nhan is None else nhan, "gd": list(gd)} if ma == MA else {})
+	def sepay_bill(ma):
+		# Cộng tiền bằng phép thật: `mo_ta` là chữ của dòng đầu, số tiền nằm hết ở dòng đầu.
+		dong = [{"ten": t, "mo_ta": MA if i else mo_ta, "tien": 0 if i else si.grand_total if nhan is None else nhan} for i, t in enumerate(gd)]
+		theo, bo = chiem_sao_ke.cong_tien(dong, [ma], ma_bill.RE_MA)
+		return chiem_sao_ke.danh_dau_nhieu_ma(theo, bo, dong).get(ma) or {}
+	bh._sepay_bill = sepay_bill
 	bh._pt_cho_nguon = lambda n: pt_nguon if pt_nguon is not None else ["Tiền mặt", "Chuyển khoản", "Chuyển khoản - Shinhan"]
 	bh._ghi_vet = lambda n, v, c: vet["chot"].append(v)
 	dss = types.ModuleType("vagabond.doi_soat_sepay")
@@ -192,7 +197,7 @@ def _chot_gia(si, nhan=None, gd=("ACC-BTN-1",), tk=(BA_MB,), chu=None, dong=(), 
 			patch.object(vagabond, "ban_hang", bh, create=True), patch.object(vagabond, "doi_soat_sepay", dss, create=True), \
 			patch.object(vagabond, "pt_thanh_toan", ptt, create=True), patch.object(vagabond, "tra_truoc_khach", trtk, create=True), \
 			patch.object(_fr, "get_doc", side_effect=get_doc), \
-			patch.object(_fr, "get_all", side_effect=lambda dt, **k: [{"description": mo_ta}] if dt == tu_chot_ck.BT else [], create=True), \
+			patch.object(_fr, "get_all", side_effect=lambda dt, **k: [], create=True), \
 			patch.object(_fr.db, "sql", side_effect=lambda q, p=None, **k: [(b,) for b in tk], create=True), \
 			patch.object(_fr.db, "commit", lambda: vet.__setitem__("commit", vet["commit"] + 1), create=True), \
 			patch.object(ttn, "dong_cua", lambda n: list(dong)), \
@@ -251,7 +256,8 @@ def _hai_ma():
 			r = tu_chot_ck.thu_chot(si.name)
 		kq.append((r["ok"], r.get("ly_do"), si.vgb_tam_tinh, si.luu, len(vet["zalo"])))
 	la("hai bill, bill và đơn đặt trước, một mã", kq, [(0, "nhieu_ma", 1, 0, 0)] * 2 + [(1, None, 0, 1, 1)])
-	la("chưa đủ tiền thì vẫn báo chưa đủ", tu_chot_ck.ly_do_khong_chot({"vgb_tam_tinh": 1, "grand_total": 9}, 1, 0, {"x"}, False, True), "chua_du")
+	b = {"vgb_tam_tinh": 1, "grand_total": 9}
+	la("khoản rõ thiếu, khoản rõ đủ", [tu_chot_ck.ly_do_khong_chot(b, n, 0, {"x"}, False, True) for n in (1, 9)], ["nhieu_ma", ""])
 
 
 @ca("v678 webhook SePay: tiền vào có mã bill thì xếp đúng một việc tự chốt mỗi mã sau commit; tiền ra, không mã thì không xếp; lỗi không ném ra webhook")

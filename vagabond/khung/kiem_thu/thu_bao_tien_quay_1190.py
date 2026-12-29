@@ -9,6 +9,7 @@ from types import SimpleNamespace as NS
 from unittest.mock import patch
 
 from vagabond import bao_tien_quay as b
+from vagabond import chiem_sao_ke, ma_bill
 from vagabond.khung.kiem_thu.nen import ca, dung, la
 
 MA = "TCVQ4PFX"
@@ -46,15 +47,16 @@ class _G(dict):
 
 def _luot(mo_ta=MA, gio=10, trong_ca=("q2@vi-du.test",), bill=None, khoa="", nhan=0, sao_ke=None, **g):
 	import vagabond
-	from vagabond import chuong_chat, diem_ban, doi_soat_ck, thong_bao, tu_chot_ck
+	from vagabond import chuong_chat, diem_ban, doi_soat_ck, thong_bao
 
 	bh = types.ModuleType("vagabond.ban_hang")  # bản thật nạp requests ở đầu tệp, CI không có
-	bh._sepay_bill = lambda m: {"nhan": nhan, "gd": ["BT-1"]}
+	dong = [{"ten": "BT-1", "mo_ta": sao_ke or mo_ta, "tien": nhan}]
+	bh._sepay_bill = lambda m: chiem_sao_ke.danh_dau_nhieu_ma(*chiem_sao_ke.cong_tien(dong, [m], ma_bill.RE_MA), dong).get(m) or {}
 	tin = []
 	gd = _G(dict({"deposit": 185000, "description": mo_ta, "docstatus": 1}, **g))
 	gia = NS(db=NS(get_value=lambda *a, **k: gd), utils=NS(now_datetime=lambda: NS(hour=gio)),
-		get_all=lambda dt, **k: [_G(description=sao_ke or mo_ta)] if dt == b.BT else ([_G(bill)] if bill else []) if dt == b.SI else [u for u in k["filters"]["name"][1] if u != "q1@vi-du.test" or gio != 11])
-	with patch.object(b, "frappe", gia), patch.object(tu_chot_ck, "frappe", gia), patch.object(diem_ban, "ds", lambda *a: DS), patch.object(doi_soat_ck, "bang_dau_he", lambda: [{"dau": "Q1GIA", "khoa": khoa}] if khoa else []), \
+		get_all=lambda dt, **k: ([_G(bill)] if bill else []) if dt == b.SI else [u for u in k["filters"]["name"][1] if u != "q1@vi-du.test" or gio != 11])
+	with patch.object(b, "frappe", gia), patch.object(diem_ban, "ds", lambda *a: DS), patch.object(doi_soat_ck, "bang_dau_he", lambda: [{"dau": "Q1GIA", "khoa": khoa}] if khoa else []), \
 		patch.dict(sys.modules, {"vagabond.ban_hang": bh}), patch.object(vagabond, "ban_hang", bh, create=True), patch.object(chuong_chat, "_sales", lambda: ["s1@vi-du.test"]), \
 		patch.object(chuong_chat, "_dang_lam", lambda n: set(trong_ca)), patch.object(thong_bao, "gui", lambda *a, **k: tin.append(a) or {"gui": 1}):
 		return b.bao("BT-1"), tin
@@ -102,7 +104,43 @@ def _webhook():
 	dung("webhook gọi sau khi đã lưu", s.count("bao_tien_quay.khi_co_giao_dich(bt.name)") == 1 and s.index("bao_tien_quay.khi_co_giao_dich(bt.name)") > s.index("bt.submit()"))
 
 
-@ca("v1190 bấm thông báo: đang bán thì bill giữ nguyên, ở màn khác thì mở Bán tại quầy (hanh_vi/bao_tien_quay_1190.js)")
+def _ham_ban_hang(sao_ke, tim):
+	"""Nạp đúng các hàm thật của ban_hang.py (tệp đó nạp requests ở đầu nên không import ở đây)."""
+	from vagabond import khop_tien
+	from vagabond.khung.kiem_thu.thu_su_co_290 import nap
+
+	g = {"frappe": NS(db=NS(sql=lambda q, p=None, **k: [_G(x) for x in sao_ke])), "RE_MA_BILL": ma_bill.RE_MA, "chiem_sao_ke": chiem_sao_ke, "khop_tien": khop_tien,
+		"cint": lambda x: int(x or 0), "flt": lambda x: float(x or 0), "nowdate": lambda: "2026-12-29", "now_datetime": lambda: None, "_kiem_quyen_ban": lambda: None,
+		"_gd_chua_ai_nhan": lambda n: [], "_phut_trong_ngay": lambda x: None}
+	with patch.dict(sys.modules, {"frappe.utils": types.SimpleNamespace(add_days=lambda d, n: d)}):
+		for ten in ("_sepay_theo_ma_bill", "_sepay_bill", "pos_kiem_sepay"):
+			nap("ban_hang.py", ten, g)
+		return tim(g)
+
+
+def _gd(ten, tien, mo_ta, tc=""):
+	return {"name": ten, "deposit": tien, "description": mo_ta, "reference_number": tc}
+
+
+@ca("v1190 màn QR: một lần chuyển ghi hai mã thì KHÔNG báo đủ mà mời đối soát tay; khoản ghi một mã vẫn tính, đủ thì báo đủ; tiền cho cửa ghi sổ giữ nguyên")
+def _qr():
+	hoi = lambda ds, tien=185000, ma=MA: _ham_ban_hang(ds, lambda g: g["pos_kiem_sepay"](ma, tien))  # noqa: E731
+	gon = lambda r: (r["nhan"], r["du"], r.get("nhieu_ma", 0), r.get("nhan_chung", 0))  # noqa: E731
+	hai = _gd("B1", 370000, MA + " TCVX5MNP")
+	la("hai mã, cả hai bill", [gon(hoi([hai], ma=m)) for m in (MA, "TCVX5MNP")], [(0, 0, 1, 370000)] * 2)
+	la("mã thứ hai ở ô tham chiếu, đơn đặt trước", [gon(hoi([x])) for x in (_gd("B1", 185000, MA, "TCVX5MNP"), _gd("B1", 185000, MA + " VGB2612E0042"))], [(0, 0, 1, 185000)] * 2)
+	la("một mã, ghi hai lần", [gon(hoi([x])) for x in (_gd("B1", 185000, MA), _gd("B1", 185000, MA, MA))], [(185000, 1, 0, 0)] * 2)
+	la("khoản rõ thiếu, khoản rõ đủ", [gon(hoi([hai, _gd("B2", n, MA)])) for n in (100000, 185000)], [(100000, 0, 1, 370000), (185000, 1, 0, 0)])
+	la("chưa có gì", gon(hoi([])), (0, 0, 0, 0))
+
+	def ghi_so(g):
+		mot, hai_ma = g["_sepay_bill"](MA), g["_sepay_theo_ma_bill"]([MA, "TCVX5MNP"])
+		return (mot["nhan"], mot["gd"]), {m: (o["nhan"], o["gd"], o["nhieu_ma"]) for m, o in hai_ma[0].items()}, [x["ten"] for x in hai_ma[1]]
+	la("nhan và gd như cũ", _ham_ban_hang([hai], ghi_so), ((370000, ["B1"]), {MA: (0, [], 1), "TCVX5MNP": (0, [], 1)}, ["B1"]))
+	la("đường khớp khác không có dấu thì coi là rõ", [chiem_sao_ke.phan_ro(x) for x in ({"nhan": 5, "gd": ["B"]}, None)], [(5.0, ["B"], 0), (0.0, [], 0)])
+
+
+@ca("v1190 bấm thông báo và hai màn QR chạy app thật (hanh_vi/bao_tien_quay_1190.js)")
 def _man():
 	r = subprocess.run(["node", os.path.join(os.path.dirname(__file__), "hanh_vi", "bao_tien_quay_1190.js")], capture_output=True, text=True, timeout=120)
 	la(r.stdout[-2500:] + r.stderr[-800:], r.returncode, 0)
