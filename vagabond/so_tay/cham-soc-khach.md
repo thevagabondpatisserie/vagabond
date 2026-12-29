@@ -360,6 +360,7 @@ Từ khoá: mẫu tin Zalo, mẫu ZNS, ZBS, tạo mẫu, soạn mẫu, gửi th�
 2. Lọc bằng chip [[Đã duyệt]], [[Chờ Zalo duyệt]], [[Bị từ chối]], hoặc tìm tên, mã mẫu.
 3. Gửi thử: mở mẫu đã duyệt, bấm [[Gửi thử]], kiểm số nhận, bấm [[Gửi 1 tin thử]]. Tin thật, có phí.
 4. Tạo mẫu: bấm [[+ Soạn mẫu mới]], chọn loại tin, viết tiêu đề và đoạn. Chỗ thay theo từng khách thì bấm [[+ Chèn ô tự điền]]. Nút dẫn khách vào web thì chọn [[Mở web tiệm]].
+   Tin ưu đãi Tết: bấm [[+ Chọn hình]]. Ghi chú cho Zalo cần link ảnh demo nếu nút mở trang riêng của khách, link chương trình nếu là tin khuyến mãi.
 5. Bấm [[Gửi Zalo duyệt]]. Còn thiếu thì chỗ cần sửa hiện ở đầu màn.
 6. Zalo duyệt xong: bấm [[Chép mã]], mở [[Tin Zalo tự động]], bấm [[Cài đặt]] ở tin cần dùng, dán mã mẫu.
 
@@ -371,9 +372,9 @@ Từ khoá: mẫu tin Zalo, mẫu ZNS, ZBS, tạo mẫu, soạn mẫu, gửi th�
 | Zalo chưa nhận, kèm lời của Zalo | Sửa theo lời Zalo. Lời báo về quyền thì gửi quản trị hệ thống |
 
 **Lưu ý**
-- Mẫu bị từ chối mà soạn trong app thì bấm [[Sửa và gửi lại]]. Mẫu tạo trên trang Zalo thì phải soạn mới.
+- Mẫu bị từ chối: bấm [[Sửa và gửi lại]]. Mẫu tạo trên trang Zalo thì soạn mới.
 - Mẫu chờ duyệt, đã duyệt không sửa được câu chữ.
-- Ô tự điền ngoài danh sách gợi ý thì tin tự động không có số liệu để điền, chỉ gửi thử được.
+- Ô tự điền ngoài danh sách gợi ý chỉ gửi thử được.
 
 ## Tin cảm ơn báo điểm chỉ gửi người đặt
 Từ khoá: tin cảm ơn, báo điểm, giá trị hoá đơn, số tiền đơn, đơn tặng, người được tặng, người nhận quà, lộ giá, số người nhận, tin Zalo sau đơn
