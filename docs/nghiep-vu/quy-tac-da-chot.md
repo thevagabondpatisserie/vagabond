@@ -709,6 +709,12 @@
 - Trang đặt bánh ở thẳng thevagabondpatisserie.com, mỗi màn một địa chỉ chữ có nghĩa (/in-store, /dat-truoc, /in-season). Link cũ do `ten_mien.chuyen_ten_mien` chuyển 301; chữ người gõ do `link_gon.py` đổi.
 - /banh/<tên bánh>, /banh-si, /banh-co-san-hom-nay giữ nguyên vì là chữ có nghĩa. Ca chốt `thu_link_gon_1196` quét mọi trang khách.
 
+## Tin nhắn Sonneto về Madeleine (anh Việt yêu cầu 29/12/2026, v1212)
+
+- Anh Việt: "Em làm cho sonneto (fb và ig) cũng đổ tin nhắn về madeleine nhé". Sonneto là hai kênh riêng có nhãn riêng, công tắc Nhận, Trả lời riêng, mặc định tắt. Một nguồn `kenh_sonneto.py`.
+- Trả lời khách Sonneto luôn đi từ Trang Sonneto, không bao giờ mượn mã của Trang The Vagabond, và ngược lại.
+- Trợ lý, câu mẫu tự học, tin tự động, lời nhắc cơ hội đều viết cho The Vagabond nên không chạy ở hai kênh này. Ca chốt `thu_sonneto_chat_1212`, có cả ca bench.
+
 ## Thẻ đơn ở màn Đơn hàng: không lặp tên bánh, lời chúc là nhãn riêng (anh Việt 30/12/2026, v1216)
 - Nguyên văn: "Sao mặt hàng bị lặp lại? Lời chúc thì em tách chip ra chứ nhìn cho khoa học." Về tên bánh: "cũng cho thành chip hay làm sao nhìn cho dễ".
 - Một thông tin hiện một lần trên thẻ. Tên bánh, cỡ, số lượng lấy từ dòng món; ghi chú chỉ góp phần dòng món không có.
