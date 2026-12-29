@@ -26,7 +26,7 @@ Ba lần đều đúng việc của nó, nhưng không lần nào xử hoá đơ
 - Trong 3 tờ đó, 2 tờ mà bảng M-Invoice vẫn ghi "Gốc" (đúng lớp 2).
 - Chưa có tờ gốc nào đã ghi sổ mà còn hiệu lực bên cạnh tờ thay thế.
 
-## Hướng sửa đề nghị
+## Cách xử
 Một mô đun `vagabond/hd_thay_the.py`, một hàm `quet()` là nơi DUY NHẤT quyết định tờ nào hết hiệu lực.
 
 1. **Nguồn sự thật**: tờ hết hiệu lực khi (a) M-Invoice ghi "Bị thay thế" hoặc "Đã huỷ", hoặc (b) có tờ "Thay thế" cùng mã số thuế người bán, trỏ đúng ký hiệu và số của nó. Trường hợp (b) thì ghi luôn "Bị thay thế" lên bảng M-Invoice. Đọc tờ gốc bằng đúng hàm đang dùng cho tờ điều chỉnh (`doc_hd_goc`, `chon_goc`), phải ra đúng MỘT ứng viên.
@@ -37,8 +37,9 @@ Một mô đun `vagabond/hd_thay_the.py`, một hàm `quet()` là nơi DUY NHẤ
 6. **Bịt lớp 3**: hai chỗ đọc nháp nêu trên bỏ tờ đã huỷ.
 7. **Phép kiểm máy**: ca dựng đúng ba lớp ở trên (tờ gốc dựng trước, thay sau 37 ngày, bảng M-Invoice còn "Gốc"), đỏ trên mã cũ; ca bench chạy trên ERPNext thật.
 
-## Muốn Codex phản biện
-- A. Dùng dấu huỷ nháp có sẵn, hay thêm một trạng thái riêng mà mọi màn phải học?
-- B. Có trường hợp nào khớp nhầm tờ gốc khi đã khớp mã số thuế, ký hiệu và số, đúng một ứng viên?
-- C. Chuỗi thay nhiều lần (101 bị 105 thay, 105 bị 109 thay) và tờ thay thế tự nó đã huỷ thì nên xử thế nào?
-- D. Còn chỗ nào đọc hoá đơn mua nháp mà tài liệu này bỏ sót?
+## Đã chốt khi viết mã (v1182)
+- A. Dùng dấu huỷ nháp có sẵn. Thêm trạng thái riêng thì mọi màn phải học, đúng nguyên nhân sửa nhiều lần vẫn sót.
+- B. Khớp mã số thuế, ký hiệu và số, đúng một ứng viên. Hai ứng viên trở lên thì máy không đoán.
+- C. Đọc hết các cặp trước rồi mới ghi, nên thay hai lần về cùng lượt thì cả hai nháp cũ đều được huỷ. Tờ thay thế tự nó bị huỷ thì tờ gốc vẫn hết hiệu lực. Còn một trường hợp hẹp máy không tự biết: tờ thay thế về máy khi đã bị thay tiếp, và M-Invoice cũng không báo gì cho tờ gốc.
+- D. Đã rà các câu đọc hoá đơn mua nháp: chỉ `ho_so_tt` và `coc_app` cộng tiền hoặc bày tờ đã huỷ nháp, cả hai đã sửa.
+- Mọi đường kéo (15 phút, lượt đêm, kéo bù, lành vỏ ruột, nút Đồng bộ) đều chạy `hd_thay_the.quet()`. Ca `thu_hd_thay_the_1182` chặn đường kéo mới quên bước này.

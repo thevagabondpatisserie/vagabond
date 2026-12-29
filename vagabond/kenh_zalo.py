@@ -162,6 +162,9 @@ TIN = {
 		"Phiếu xuất huỷ vừa ghi sổ: kho, lý do, tên hàng và giá vốn đã trừ.", "thong_bao", "kho"),
 	"kt_kiem_ke_lech": ("Hoá đơn, kế toán", "Kiểm kê đã ghi sổ, kèm giá trị chênh lệch",
 		"Kiểm kê vừa điều chỉnh tồn: tên hàng lệch và giá trị chênh lệch đã vào sổ.", "thong_bao", "kho"),
+	# v1182 (hd_thay_the.py): tờ gốc đã ghi sổ hoặc đang làm chứng từ, máy không tự huỷ.
+	"kt_hd_mua_thay_the": ("Hoá đơn, kế toán", "Hoá đơn mua đã ghi sổ mà hết hiệu lực",
+		"Hoá đơn nhà cung cấp đã thay hoặc huỷ, bên mình đã ghi sổ hay dùng chi tiền.", "viec", "hoa_don"),
 	"kt_tien_chua_gan": ("Hoá đơn, kế toán", "Tiền vào tài khoản công ty chưa gắn chứng từ (08:00)",
 		"08:00 mỗi sáng: khoản tiền vào tài khoản chính công ty quá 24 giờ mà chưa thuộc đơn hay phiếu nào.", "viec", "cong_no"),
 	# v628 (anh Việt duyệt mẫu 02/11/2026): tin Tài chính, kiểm kê sáng (tin_tai_chinh.py).
@@ -663,6 +666,7 @@ TIN_MOC = {
 	"tm_hang_giao_du": "tm_yeu_cau_mua",
 	"tm_lech_phieu_giao": "tm_hang_ve_chua_hoa_don",
 	"kho_tra_hang_du": "kho_nhap_cho_kiem",
+	"kt_hd_mua_thay_the": "kt_tien_chua_gan",
 	"tm_bo_phan_hoi_hang": "tm_yeu_cau_mua",
 	"bep_hang_cho_ve": "bep_ycsx_moi",
 	"bh_hang_cho_ve": "bh_weborder_moi",

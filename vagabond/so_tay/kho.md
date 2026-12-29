@@ -298,6 +298,31 @@ Nhà cung cấp có khi gộp nhiều mã vào một dòng (ví dụ nến số 
 - Không thấy nút thì kiểm đã chọn đủ phiếu nhập chưa, và phiếu có bị hoá đơn khác lấy bớt lượng không.
 - Không sửa phiếu nhập kho đã ghi sổ để cho khớp hoá đơn.
 
+## Hoá đơn mua đã bị nhà cung cấp thay thế hoặc huỷ
+Từ khoá: hoá đơn thay thế, bị thay thế, hoá đơn huỷ, hết hiệu lực, xuất lại hoá đơn, xuất sai đơn vị
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua, Kế toán | Đối chiếu mua (/doi-chieu-mua) | [[Mở hoá đơn mới]] |
+
+Nhà cung cấp xuất sai rồi xuất hoá đơn khác thay thế. Từ v1182 máy tự nhận ra ở mỗi lượt kéo hoá đơn, kể cả khi hoá đơn mới về sau nhiều tháng.
+
+**Các bước**
+1. Mở Đối chiếu mua. Hoá đơn cũ nằm ở nhóm Đã huỷ, mang nhãn tím "Hết hiệu lực".
+2. Bấm vào hoá đơn cũ, thẻ tím ghi hoá đơn nào thay nó. Bấm [[Mở hoá đơn mới]].
+3. Nối phiếu nhập và ghi sổ trên hoá đơn mới như thường.
+
+**Máy làm gì**
+| Hoá đơn cũ đang là | Máy xử lý |
+|---|---|
+| Bản nháp | Tự huỷ bản nháp, ghi lý do |
+| Đã ghi sổ | Không đụng, báo Kế toán một lần |
+| Chứng từ của một hồ sơ chi | Không đụng, báo Kế toán đổi sang hoá đơn mới |
+
+**Lưu ý**
+- Bản nháp máy đã huỷ mà Kế toán gỡ dấu huỷ thì máy không huỷ lại.
+- Nhà cung cấp phải ghi rõ hoá đơn mới thay cho số nào. Xuất hoá đơn mới mà không ghi thay thế thì máy không biết, Thu mua báo nhà cung cấp.
+
 ## Hoá đơn điều chỉnh giảm của nhà cung cấp
 Từ khoá: hoá đơn điều chỉnh, điều chỉnh giảm, hoá đơn âm, giảm trừ, xuất sai giá, hoá đơn gốc, debit note
 

@@ -12,6 +12,10 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1182
+- Hoá đơn mua đã bị nhà cung cấp thay thế hoặc huỷ
+Mới: Nhà cung cấp xuất hoá đơn thay thế thì máy tự huỷ bản nháp của hoá đơn cũ, trên hoá đơn có nút mở hoá đơn mới. | Hoá đơn mua đã bị nhà cung cấp thay thế hoặc huỷ
+
 ## v1178
 - Chụp phiếu giao hàng, máy điền sẵn số
 Mới: Phiếu giao ghi đơn vị tiếng Anh như BAG, TIN, ROLL thì máy vẫn điền sẵn số cho món đặt theo Túi, Bao, Lon, Cuộn. | Chụp phiếu giao hàng, máy điền sẵn số

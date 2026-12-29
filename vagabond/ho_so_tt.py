@@ -393,7 +393,7 @@ def ds_ncc_chon(so_ngay=365):
 
 	for r in frappe.get_all(
 		"Purchase Invoice",
-		filters={"docstatus": 0},
+		filters={"docstatus": 0, "vgb_huy": ["!=", 1]},
 		fields=["supplier", "supplier_name", "grand_total"],
 		limit_page_length=0,
 	):
