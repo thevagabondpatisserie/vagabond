@@ -470,7 +470,9 @@ doc_events = {
 		# 04/09/2026 co hai to van don nam "Cho giao" trong khi phieu goc da
 		# huy tu lau, khong ai bat duoc vi van don khong biet gi ve phieu goc.
 		# v1172: phần giao bù cộng ngay trên dòng yêu cầu, để hai người giao cùng lúc không giao hai lần.
-		"on_submit": ["vagabond.phieu_xin.khi_ghi_so_chuyen"],
+		"on_submit": ["vagabond.phieu_xin.khi_ghi_so_chuyen",
+			# v1183: phiếu sản xuất bị xoá dòng bao bì thì báo chuông Kế toán.
+			"vagabond.bao_bi_sx.phieu_thieu_bao_bi"],
 		"on_cancel": "vagabond.van_don.dong_van_don_khi_huy_phieu",
 	},
 	# Cùng bảng chi phí với Phiếu kho: bảo vệ cả nhập gia công và phân bổ.
@@ -618,7 +620,7 @@ doc_events = {
 		# NGAY TRONG validate; dien muon hon la bang do da dung xong.
 		"before_validate": "vagabond.kho_san_xuat.gan_kho_lenh",
 		"validate": ["vagabond.kho_san_xuat.gan_kho_nguon", "vagabond.he_so_chung_tu.kiem_bom_lenh",
-			# v1023: bao bì lấy từ kho nhập bánh khi đó không phải kho bếp (bao_bi_sx.py).
+			# v1023, v1183: dự kiến kho trừ bao bì theo tồn hai kho (bao_bi_sx.py).
 			"vagabond.bao_bi_sx.lenh_dat_kho"],
 		"before_submit": "vagabond.he_so_chung_tu.kiem_bom_lenh",
 	},
@@ -844,6 +846,9 @@ doc_events = {
 			# web lấy từ bản ghi Don Web; thu ngân đổi ô thì máy trả giá trị
 			# cũ. Xem dau tep vagabond/gioi_thieu.py.
 			"vagabond.gioi_thieu.truoc_khi_luu",
+			# v1183: đơn Hàng tặng bỏ mọi khoản giảm và lấy giá bảng giá TRƯỚC khi ERPNext cộng tổng. Đặt ở
+			# validate thì lần lưu đầu tổng vẫn là số đã giảm, lần sau mới đủ, dấu vân lệch.
+			"vagabond.hang_tang.truoc_khi_cong_tong",
 		],
 		"before_save": ["vagabond.ban_hang.chan_trung_ma_pancake", "vagabond.bao_ve_hddt.chan_huy_mem"],
 		# Chan sai NGAY LUC LUU: thieu nguon don, thieu phuong thuc thanh
@@ -1560,6 +1565,8 @@ scheduler_events.setdefault("cron", {}).setdefault("40 6 * * *", []).append("vag
 scheduler_events.setdefault("cron", {}).setdefault("20 3 * * *", []).append("vagabond.cham_cong.xoa_anh_cu")
 # v712: nhắc quên chấm công qua nhóm Zalo (mặc định tắt, bật ở Cài đặt chấm công).
 scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("vagabond.cham_cong.nhac_quen_cham")
+# v1183: mạng Wifi điểm làm vừa đổi thì báo trong vài phút, không đợi 08:15 hôm sau.
+scheduler_events["cron"]["*/5 * * * *"].append("vagabond.cham_cong.bao_mang_doi")
 # v953: ca đang nhường sắp tới giờ mà chưa ai nhận thì báo người phụ trách (chỉ bộ phận bật tự lo lịch mới có).
 scheduler_events.setdefault("cron", {}).setdefault("*/15 * * * *", []).append("vagabond.tu_lo_lich.bao_chua_ai_nhan")
 # v955: lịch tự chạy mỗi tuần (lặp, nhắc, mời, gửi), chỉ bộ phận bật mới chạy.

@@ -1675,26 +1675,42 @@ async function khSheetSoDiem() {
 
    Man nay bay het ra: tung don, ly do, so tien SePay da nhan, va nut xu. */
 var dtNgay = 14, dtLoc = '';
+/* v1183: link tin 23:55 mở đúng tập tin đã đếm (?mo=ca-hom-nay: cả hôm nay), hoặc đúng một đơn (?mo=<mã đơn>). */
+var dtHomNay = 0, DT_MO = null;
+try { DT_MO = vgbMoTuDiaChi(location.search, location.pathname, '/don-con-treo'); } catch (eDtMo) { DT_MO = null; }
 var DT_MAU = {
   chua_thay_tien: ['#fff7ed', '#fed7aa', '#9a3412', '❓'],
   pt_sai_nguon: ['#fef2f2', '#fecaca', '#991b1b', '⚠'],
   chua_ve_tien: ['#fefce8', '#fde68a', '#854d0e', '⏳'],
-  san_sang: ['#f0fdf4', '#bbf7d0', '#166534', '✅']
+  san_sang: ['#f0fdf4', '#bbf7d0', '#166534', '✅'],
+  tang_chua_khai: ['#fef2f2', '#fecaca', '#991b1b', '✏️'],
+  tang_cho_duyet: ['#faf5ff', '#e9d5ff', '#6b21a8', '🎁'],
+  tang_tu_choi: ['#fef2f2', '#fecaca', '#991b1b', '✖️']
 };
 
+/* Bill quầy mở màn bill của quầy, đơn Sales mở màn chi tiết đơn. */
+function dtMoDon(ten, quay) { return go(function () { return quay ? scrPosBill(ten) : scrDsView(ten, false); }); }
+
 async function scrDonTreo() {
+  var moDt = DT_MO; DT_MO = null;
+  if (moDt) dtHomNay = 1;
   frame('Đơn còn treo', '<div class="emp"><div class="e1">⏳</div><div>Đang soát đơn chưa ghi sổ...</div></div>');
   var conMan = vgbManNay(scrDonTreo);
   var d;
-  try { d = await api('vagabond.ban_hang.don_treo', { so_ngay: dtNgay }); }
+  try { d = await api('vagabond.ban_hang.don_treo', { so_ngay: dtNgay, ca_hom_nay: dtHomNay }); }
   catch (e) { if (!conMan()) return; frame('Đơn còn treo', '<div class="emp"><div class="e1">⚠️</div><div>' + h((e && e.message) || 'Không tải được') + '</div></div>'); return; }
   if (!conMan()) return;
   var rows = d.rows || [];
   var LD = d.ly_do || {};
+  var dtDon = moDt && moDt !== 'ca-hom-nay' ? rows.filter(function (r) { return r.name === moDt; })[0] : null;
+  if (dtDon) dtMoDon(dtDon.name, dtDon.vgb_quay);
+  else if (moDt && moDt !== 'ca-hom-nay') toast('Đơn ' + moDt + ' đã ghi sổ hoặc không còn treo.');
+  if (dtDon) return;
 
   var html = '<div class="card" style="padding:12px 14px;font-size:13px;line-height:1.6;color:#374151">' +
-    'Đơn trước hôm nay <b>chưa ghi sổ được</b> nằm ở đây kèm lý do. Đơn đang phục vụ hôm nay xem tại màn bán hàng của điểm bán. ' +
-    'Đúng 23h55 máy báo nhóm Zalo đã tích tin Đơn chưa ghi sổ.</div>';
+    (dtHomNay ? 'Đơn Sales và bill quầy <b>chưa ghi sổ được</b>, tính cả hôm nay, kèm lý do. '
+      : 'Đơn Sales và bill quầy trước hôm nay <b>chưa ghi sổ được</b> nằm ở đây kèm lý do. Muốn xem cả hôm nay, mở bộ lọc Khoảng ngày. ') +
+    'Đúng 23:55 máy báo một tin; đơn tặng nhắc riêng người đang giữ việc.</div>';
 
   /* Bootstrap cua Frappe dat .card{display:flex;flex-direction:column} nen chip
      nhet thang vao .card se xep DOC va gian het be ngang. Luon boc mot lop
@@ -1702,10 +1718,11 @@ async function scrDonTreo() {
   var hNgay = kmHangChip(
     [7, 14, 30, 90].map(function (n) {
       return posChipNut('data-dtng="' + n + '"', n + ' ngày', dtNgay === n);
-    }).join(''));
+    }).join('') + posChipNut('data-dthn="1"', 'Cả hôm nay', !!dtHomNay));
 
   var DTL = [{ k: '', nhan: 'Tất cả', loc: function () { return true; } }];
-  ['san_sang', 'chua_ve_tien', 'chua_thay_tien', 'pt_sai_nguon'].forEach(function (k) {
+  var dtCoSan = ['san_sang', 'chua_ve_tien', 'chua_thay_tien', 'pt_sai_nguon'];
+  dtCoSan.concat(Object.keys(d.dem || {}).filter(function (k) { return dtCoSan.indexOf(k) < 0; }).sort()).forEach(function (k) {
     if (!LD[k]) return;
     var m = DT_MAU[k] || ['', '', '', ''];
     DTL.push({ k: k, nhan: m[3] + ' ' + h(LD[k]), loc: function (r) { return r.ly_do === k; } });
@@ -1744,7 +1761,7 @@ async function scrDonTreo() {
   loc.forEach(function (r) {
     var m = DT_MAU[r.ly_do] || ['#f3f4f6', '#e5e7eb', '#374151', ''];
     var kh = (r.remarks || '').split(' - ');
-    html += '<div class="hub" data-dtsi="' + h(r.name) + '">' +
+    html += '<div class="hub" data-dtsi="' + h(r.name) + '" data-dtq="' + (r.vgb_quay ? 1 : '') + '">' +
       '<div class="hub-i" style="background:' + m[0] + '">' + m[3] + '</div>' +
       '<div class="hub-t"><div class="t1">' +
       (r.custom_nguon && r.custom_nguon !== 'Pancake' ? h(r.custom_nguon) + ' ' : '') +
@@ -1765,11 +1782,14 @@ async function scrDonTreo() {
   Array.prototype.forEach.call(document.querySelectorAll('[data-dtng]'), function (el) {
     el.onclick = function () { dtNgay = +el.getAttribute('data-dtng'); go(scrDonTreo, true); };
   });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-dthn]'), function (el) {
+    el.onclick = function () { dtHomNay = dtHomNay ? 0 : 1; go(scrDonTreo, true); };
+  });
   Array.prototype.forEach.call(document.querySelectorAll('[data-dtloc]'), function (el) {
     el.onclick = function () { dtLoc = el.getAttribute('data-dtloc'); go(scrDonTreo, true); };
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-dtsi]'), function (el) {
-    el.onclick = function () { var nm = el.getAttribute('data-dtsi'); go(function () { return scrDsView(nm, false); }); };
+    el.onclick = function () { dtMoDon(el.getAttribute('data-dtsi'), el.getAttribute('data-dtq')); };
   });
   var nk = document.querySelector('[data-dt="keo"]');
   if (nk) nk.onclick = async function () { await dtKeo(); };

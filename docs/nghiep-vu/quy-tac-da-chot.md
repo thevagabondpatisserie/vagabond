@@ -192,11 +192,13 @@
 - **QT-40. Không bắt nhân viên ghi chú theo cú pháp để máy đọc.** Anh Việt 24/12/2026 (chê cách ghi mã
   chuẩn chi vào ghi chú đơn). Dữ liệu máy cần thì nhập bằng nút, ô chọn ngay tại màn người đó đang làm,
   hoặc máy tự khớp. Đơn khách tới lấy: quầy bấm thu ngay trên vận đơn, cho cả đơn Pancake và đơn lên bằng Tạo đơn.
-- **QT-41. Bao bì trong công thức thành phẩm trừ ở kho nhận bánh.** Anh Việt chốt 24/12/2026,
-  v1023 (Khải báo hộp, túi Bûche bị trừ ở kho Pastry trong khi Kho tổng 307 chuyển sang Sales giữ).
-  Bánh nhập kho không phải kho bếp (Kho Sales, kho điểm bán) thì dòng bao bì của lệnh và phiếu hoàn
-  tất lấy từ chính kho đó; bánh nhập kho bếp thì giữ như cũ. Bao bì vẫn nằm trong công thức (QT-32).
-  Một nguồn: `bao_bi_sx.kho_bao_bi`; ca chốt `thu_bao_bi_sx_1015` (khung và bench).
+- **QT-41. Bao bì trong công thức thành phẩm trừ ở kho đang có hàng.** Anh Việt chốt 24/12/2026 (v1023),
+  sửa 29/12/2026 (v1183). Bánh nhập kho không phải kho bếp (Kho Sales, kho điểm bán) thì xét từng dòng: kho bếp
+  của lệnh đủ hàng thì trừ ở bếp, không đủ thì trừ ở kho nhận bánh (anh Việt 29/12: "nếu như bếp còn tồn đế và hộp thì
+  trừ ở đó", "Còn không thì tự trừ ở sales"). Hộp vẫn nằm trong công thức, không tách ra phiếu xuất dùng.
+  Bản đầu kéo mọi bao bì về kho nhận bánh: đúng với hộp, túi (Sales giữ), sai với đế bánh (bếp giữ).
+  Dòng đã chọn lô, dòng ở kho thứ ba thì giữ; bánh nhập kho bếp giữ như cũ. Bao bì vẫn nằm trong công thức
+  (QT-32). Một nguồn: `bao_bi_sx.chon_kho_bao_bi`; ca chốt `thu_bao_bi_sx_1015` (khung và bench).
 - **QT-47. Đơn event thu tiền bằng mọi cách trả; việc giữa các bộ phận nằm trên đơn, Zalo chỉ báo.** Anh Việt
   chốt 24/12/2026, v1025: "Làm luôn cả tiền. không chỉ chuyển khoản qua QR"; "Gửi vào nhóm là chỉ để thông báo
   thôi". Tiền đơn đi qua đường có sẵn: Đề nghị thanh toán (phiếu thanh toán hợp đồng, QR), Ghi khách đã trả
@@ -609,6 +611,10 @@
 - Kho quên chọn phiếu thì máy tự nối phiếu đang chờ trong 14 ngày. Chỉ nhắc, không chặn người đang giao.
 - Chuyển sang xin kho khác thì bớt ở phiếu gốc và lập phiếu mới trong một giao dịch, không nhu cầu nào nằm ở hai phiếu.
 - Mốc kiểm kê (`moc_dem.py`): chứng từ vào sổ sau lần đếm mà hàng đã đi hoặc đã về trước lần đếm thì không đổi tồn thêm. Xét riêng từng kho.
+- **Đơn hàng tặng: máy kiểm chứng cứ, người vẫn duyệt.** Anh Việt chọn "Sửa trọn cụm" 29/12/2026 (v1183). Đơn tặng ghi đủ
+  giá bảng giá, không giảm, trả lại điểm và mã đã dùng. Màn duyệt chia Đủ chứng cứ (mọi mục đạt) và Cần xem; mục chưa đọc
+  được không bao giờ là đạt. Các mức 2 đơn người nhận, 15 đơn người xin trong 90 ngày, 2.000.000 đ một đơn là mức tạm để chia
+  mục, không chặn. Máy KHÔNG tự duyệt. Chứng cứ xấu đi sau khi duyệt thì đơn về Chờ duyệt. Một nguồn: `chung_cu_tang.py`.
 
 ## Lô chi MB: tải nhầm tệp thì máy phải cảnh báo; lô chi từ hai tài khoản (anh Việt 29/12/2026, v1180)
 - Nguyên văn: "Nếu kế toán tải nhầm máy phải cảnh báo". Kiểm TỪNG tệp của lượt tải theo mã hồ sơ, nói đúng tệp nào nhầm, của lô nào. Có bảng đúng trong lượt thì giữ bảng đúng, không để bảng đọc sau đè bảng đọc trước. Lô chuyển nhiều đợt: bảng và zip UNC tải lần lượt đều giữ đủ, mỗi số tham chiếu MB một bảng (kế toán báo 29/12).

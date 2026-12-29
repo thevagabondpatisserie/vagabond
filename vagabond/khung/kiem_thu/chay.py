@@ -488,6 +488,9 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tim_mon_1014,
 	# v1015 bao bì trong công thức thành phẩm trừ ở kho nhận bánh (anh Việt 24/12/2026).
 	thu_bao_bi_sx_1015,
+	thu_mang_doi_chuong_1183,
+	thu_don_chua_ghi_1183,
+	thu_chung_cu_tang_1183,
 	# v1134 máy tự ghi sản xuất bánh mỗi đêm (anh Việt 28/12/2026).
 	thu_may_ghi_sx_1134, thu_tu_chuyen_nvl_1170,
 	# v1020 thuế 8% hay 10% và ký hiệu hoá đơn theo ngày (chị Dung 24/12/2026).

@@ -725,7 +725,7 @@ Từ khoá: tin Zalo buổi tối, tin 23 giờ, báo cáo cuối ngày, sản l
 |---|---|---|
 | Quản trị hệ thống chọn nhóm nhận | Cài đặt lõi và API (/cai-dat-loi-va-api) | [[Chọn tin nhận]] |
 
-Tin theo giờ buổi tối và tin nhắc lặp theo nhịp. Tên đúng như trong hộp Chọn tin nhận.
+Tên đúng như trong hộp Chọn tin nhận.
 
 **Lịch**
 | Giờ | Tin | Bộ phận |
@@ -737,6 +737,8 @@ Tin theo giờ buổi tối và tin nhắc lặp theo nhịp. Tên đúng như t
 | 23:00 | Tồn bánh cuối ngày từng chi nhánh, kèm ảnh bảng (23:00) | Kho |
 | 23:50 | Bản tin tối cho giám đốc (23:50) | Ban giám đốc |
 | 23:55 | Đơn chưa ghi sổ còn sót lúc 23:55 | Kế toán |
+| 23:55 | Đơn tặng chưa khai xong hoặc bị từ chối | Người lập |
+| 23:55 | Đơn tặng chờ Giám đốc duyệt | Ban giám đốc |
 | 23:55 | Đã ghi sổ mà chưa xuất hoá đơn điện tử | Kế toán |
 | 02:00 | Đơn có hoá đơn trùng (doanh thu tính đôi) | Kế toán |
 | Mỗi 15 phút | Đặt bàn còn 3 giờ mà chưa xác nhận | Bán hàng, cửa hàng |
@@ -745,9 +747,8 @@ Tin theo giờ buổi tối và tin nhắc lặp theo nhịp. Tên đúng như t
 | Mỗi giờ | Hồ sơ quá 3 ngày chưa ai gọi | Ban giám đốc |
 
 **Lưu ý**
-- Báo cáo cuối ngày có doanh thu, giảm giá, sửa huỷ và mục Cần để ý; số giống màn Báo cáo.
+- Tin không nhóm nào tích thì vào chuông trong app.
 - Tin còn lại gửi ngay khi việc xảy ra, trừ tin gộp theo giờ.
-- Ngưỡng của mục Cần để ý: việc này do giám đốc quyết.
 
 ## Tin Zalo gộp theo giờ và nhật ký cuối ngày
 Từ khoá: tin gộp, gom tin Zalo, nhật ký kho, nhật ký cuối ngày, tin 22 giờ, bậc nhắc, lên giám đốc

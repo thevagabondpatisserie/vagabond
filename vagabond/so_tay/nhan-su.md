@@ -1298,10 +1298,10 @@ Từ khoá: wifi đổi, địa chỉ mạng đổi, chấm ngoài vị trí, gh
 |---|---|---|
 | Kế toán, giám đốc, người có vai Cài đặt nhân sự | Nhân sự, Cài đặt chấm công, nhóm Điểm làm (/cai-dat-cham-cong) | [[Thêm mạng này]], [[Dời ghim về chỗ này]] |
 
-Nhà mạng hay đổi địa chỉ mạng của Wifi tiệm khi khởi động lại modem. Khi đó chip Wifi không khớp; người nào điện thoại không lấy được định vị (trong nhà, tầng trệt) sẽ rơi vào hàng chờ duyệt.
+Nhà mạng hay đổi địa chỉ mạng của Wifi tiệm khi khởi động lại modem. Khi đó lượt chấm rơi vào hàng chờ duyệt.
 
 **Các bước**
-1. Mỗi sáng 08:15 máy đọc lượt chấm 7 ngày qua. Thấy vấn đề thì báo nhóm Zalo đã tích tin "Điểm làm cần sửa mạng hoặc vị trí (08:15)", mỗi vấn đề báo một lần.
+1. Từ 3 người trong tiệm cùng gặp mạng lạ thì máy báo trong vài phút, và soát lại lúc 08:15. Tin tới nhóm Zalo đã tích, không nhóm nào tích thì vào chuông của người sửa được điểm làm.
 2. Mở Cài đặt chấm công: nhóm Điểm làm có chip vàng "Cần xem". Bấm vào, đọc thẻ MÁY THẤY CẦN SỬA.
 3. Mạng đổi: bấm [[Thêm mạng này]]. Mạng cũ vẫn giữ. Chỉ thêm khi Wifi tiệm vừa đổi.
 4. Ghim lệch: bấm [[Dời ghim về chỗ này]], hoặc ra tiệm bấm [[Lấy vị trí ở đây]].
@@ -1309,8 +1309,8 @@ Nhà mạng hay đổi địa chỉ mạng của Wifi tiệm khi khởi động 
 **Lưu ý**
 - Máy chỉ gợi ý khi ít nhất 2 người, 3 lượt cùng thấy một vấn đề. Mạng từng gặp ở ngoài mọi điểm làm (4G, mạng nhà) không bao giờ được gợi ý.
 - Nút chỉ áp đúng gợi ý máy vừa tính lại; ai vừa sửa trước thì màn báo mở lại.
+- Nhân viên thấy "Wifi tiệm có thể vừa đổi" thì không cần chấm lại.
 - Lượt đã chờ duyệt vẫn duyệt ở Cấp quản lý duyệt đơn.
-- Thẻ chỉ hiện khi có lượt chấm cho thấy vấn đề; không có gì cần sửa thì không có thẻ.
 - Trên màn Chấm công, chip Wifi công ty màu xám (không dấu X) là mạng đang dùng chưa có trong danh sách; đúng vị trí vẫn chấm bình thường. Trong nhà, định vị chính xác không ra thì app tự hỏi lại kiểu thường.
 
 ## Quyền nhân sự: ai được dùng nút nào
