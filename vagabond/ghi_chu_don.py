@@ -233,27 +233,41 @@ def _chuan(x):
 	return " ".join(re.sub(r"[^a-z0-9]+", " ", co.bo_dau(x)).split())
 
 
+# Web ghi "Nĩa gỗ × 2" (tenAddsGop trong web_vue/kho/thuan.js), Sales gõ "nĩa gỗ x2" hoặc "2 nĩa gỗ".
+_RE_SL_CUOI = re.compile(r"\s*(?:×\s*|\sx\s?)(\d{1,3})$", re.I)
+
+
+def _mon_kem(chu):
+	"""Tách "kèm: Nến số 7, Nĩa gỗ × 2" thành từng món (anh Việt 30/12/2026: đồ kèm mỗi món một dòng, không ghi x2).
+	Trả [{ten, sl}], sl None khi khách không ghi số ở cuối. Dấu phẩy trong tên ("Hộp giấy, size lớn", "2,5") không phải chỗ ngắt."""
+	ra = []
+	for x in re.split(r"\s*,(?!\d|\s*size\b)\s*", str(chu or ""), flags=re.I):
+		m = _RE_SL_CUOI.search(x)
+		ten = (x[:m.start()] if m else x).strip()
+		if ten:
+			ra.append({"ten": ten, "sl": int(m.group(1)) if m else None})
+	return ra
+
+
 def _mon_cua_kem(x, ten):
-	"""Một thứ trong "kèm: ..." ra (vị trí món trên đơn hoặc None, số lượng): "2 nĩa gỗ", "Nĩa gỗ x2", "Nến số 2" (một cây)."""
-	x = x.strip()
-	so = re.match(r"^(\d+)\s+", x) or re.search(r"\s+x(\d+)$", x)
-	tu = _chuan(re.sub(r"^\d+\s+|\s+x\d+$", "", x)).split()
+	"""Một món đồ kèm ra (vị trí món trên đơn hoặc None, số lượng): "2 nĩa gỗ" là hai, "Nến số 2" là một cây."""
+	so = re.match(r"^(\d+)\s+", x["ten"])
+	tu = _chuan(re.sub(r"^\d+\s+", "", x["ten"])).split()
 	khop = [i for i, t in enumerate(ten) if tu and all(y in t.split() for y in tu)]
-	return (min(khop, key=lambda i: len(ten[i])) if khop else None), int(so.group(1)) if so else 1
+	return (min(khop, key=lambda i: len(ten[i])) if khop else None), x["sl"] or (int(so.group(1)) if so else 1)
 
 
 def _bo_kem_da_co(ds, mon):
 	"""Đồ kèm đã là món trên đơn ĐỦ SỐ LƯỢNG thì khỏi nhắc lại. Cộng của mọi bánh rồi mới so: đơn ít hơn ghi chú
 	thì giữ nguyên để người chuẩn bị thấy chênh lệch; đơn nhiều hơn thì dòng món đã hiện số lớn hơn."""
 	ten, can = [_chuan(m.get("ten")) for m in mon], {}
-	doc = [[(k, [_mon_cua_kem(x, ten) for x in re.split(r"\s*,\s*", k) if x.strip()]) for k in b["kem"] if k] for b in ds]
+	doc = [[(x, *_mon_cua_kem(x, ten)) for k in b["kem"] for x in _mon_kem(k)] for b in ds]
 	for cum in doc:
-		for _k, muc in cum:
-			for i, n in muc:
-				can[i] = can.get(i, 0) + n
+		for _x, i, n in cum:
+			can[i] = can.get(i, 0) + n
 	du = {i for i, n in can.items() if i is not None and n <= float(mon[i].get("sl") or 0)}
 	for b, cum in zip(ds, doc):
-		b["kem"] = [k for k, muc in cum if not all(i in du for i, _n in muc)]
+		b["kem"] = [{k: v for k, v in x.items() if v is not None} for x, i, _n in cum if i not in du]
 
 
 def ghep(mon, ghi, khac=""):
@@ -270,7 +284,7 @@ def ghep(mon, ghi, khac=""):
 	ds_mau = [(m, c) for m, c in mau if c]
 	if ds_mau and len(candle) == 1:
 		# Màu khách chọn là một dòng món riêng: gắn vào bánh, không bày thành món thứ hai.
-		mon[candle[0]]["mau"] = ", ".join(c + (" x%d" % m["sl"] if len(ds_mau) > 1 else "") for m, c in ds_mau)
+		mon[candle[0]]["mau"] = ", ".join(c + (" %d cái" % m["sl"] if len(ds_mau) > 1 else "") for m, c in ds_mau)
 		for m, c in ds_mau:
 			m["an"] = 1
 	for b in gc["banh"]:

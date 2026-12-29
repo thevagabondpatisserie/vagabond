@@ -394,7 +394,7 @@ function vdGcBanh(b, gon, ten) {
     (b.thiep || []).map(function (t) {
       var nho = t.loai === 'Thiệp nhỏ' || t.loai === 'Thiệp', loai = nho ? '' : t.loai.replace(/^Thiệp\s*/, '');
       return vdGcHang('thiep', nho ? t.loai : 'Thiệp', (loai ? loai.charAt(0).toUpperCase() + loai.slice(1) + ': ' : '') + (t.trang ? 'Để trắng' : t.chu || 'Chưa có chữ'), gon && 2);
-    }).join('') + ((b.kem || []).length ? vdGcKem('Kèm', b.kem.map(function (x) { return { ten: x }; }), gon) : '');
+    }).join('') + ((b.kem || []).length ? vdGcKem('Kèm', b.kem, gon) : '');
 }
 /* Phần chung của cả đơn. Dị ứng đứng đầu, có ở mọi nơi hiện đơn. */
 function vdGcDau(gc) { return (gc.di_ung ? vdGcHang('do', 'Dị ứng', gc.di_ung, 0, 1) : '') + (gc.khong_co ? vdGcHang('ghi', 'Không cắm cờ', '') : ''); }

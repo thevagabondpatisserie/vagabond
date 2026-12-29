@@ -102,12 +102,17 @@ def _ghep():
 	m = [epi(), {"ten": "Bánh Ổ Rose, size 16cm", "sl": 2}, {"ten": "Nến số 2", "sl": 1, "kem": 1}]
 	x = g.ghep(m, "1. Rose Ø16cm | lời chúc: R | kèm: Nến số 2\n2. Epi Ø12cm | lời chúc: E")
 	la("đúng bánh dù thứ tự khác, đồ kèm đã là món thì thôi", [(b["o"], b["chuc"], b["kem"]) for b in x["banh"]], [(1, "R", []), (0, "E", [])])
-	la("đồ kèm chưa có trong đơn thì giữ", g.ghep([epi()], "1. Epi Ø12cm | kèm: Nến số 7")["banh"][0]["kem"], ["Nến số 7"])
+	la("đồ kèm chưa có trong đơn thì giữ", g.ghep([epi()], "1. Epi Ø12cm | kèm: Nến số 7")["banh"][0]["kem"], [{"ten": "Nến số 7"}])
 	nia = lambda n: {"ten": "Nĩa gỗ", "sl": n, "kem": 1}
 	kem = lambda ghi, *mon: [b["kem"] for b in g.ghep([epi()] + list(mon), ghi)["banh"]]
-	la("Codex #1233: đơn thiếu số so với ghi chú thì giữ, đủ hoặc dư thì bỏ", [kem("1. Epi Ø12cm | kèm: 2 nĩa gỗ", nia(n)) for n in (1, 2, 5)], [[["2 nĩa gỗ"]], [[]], [[]]])
-	la("cộng của mọi chiếc rồi mới so", [kem("1. Epi Ø12cm | kèm: 2 nĩa gỗ\n2. Epi Ø12cm | kèm: Nĩa gỗ x2", nia(n)) for n in (3, 4)], [[["2 nĩa gỗ"], ["Nĩa gỗ x2"]], [[], []]])
-	la("một thứ thiếu thì giữ cả cụm", kem("1. Epi Ø12cm | kèm: Nến số 2, 2 nĩa gỗ", nia(2)), [["Nến số 2, 2 nĩa gỗ"]])
+	la("Codex #1233: đơn thiếu số so với ghi chú thì giữ, đủ hoặc dư thì bỏ", [kem("1. Epi Ø12cm | kèm: 2 nĩa gỗ", nia(n)) for n in (1, 2, 5)], [[[{"ten": "2 nĩa gỗ"}]], [[]], [[]]])
+	la("cộng của mọi chiếc rồi mới so", [kem("1. Epi Ø12cm | kèm: 2 nĩa gỗ\n2. Epi Ø12cm | kèm: Nĩa gỗ x2", nia(n)) for n in (3, 4)], [[[{"ten": "2 nĩa gỗ"}], [{"ten": "Nĩa gỗ", "sl": 2}]], [[], []]])
+	la("một thứ thiếu thì chỉ nhắc đúng thứ đó", kem("1. Epi Ø12cm | kèm: Nến số 2, 2 nĩa gỗ", nia(2)), [[{"ten": "Nến số 2"}]])
+	la("Codex #1233: chuỗi đồ kèm web ghi ra từng món", kem("1. Epi Ø12cm | kèm: Nến số 7, Nĩa gỗ × 2, Dĩa giấy, Hộp giấy, size 12cm, Nến 2,5 phân × 10"),
+		[[{"ten": "Nến số 7"}, {"ten": "Nĩa gỗ", "sl": 2}, {"ten": "Dĩa giấy"}, {"ten": "Hộp giấy, size 12cm"}, {"ten": "Nến 2,5 phân", "sl": 10}]])
+	la("web ghi Nĩa gỗ × 2, đơn đã đủ thì không nhắc lại", [kem("1. Epi Ø12cm | kèm: Nĩa gỗ × 2", nia(n)) for n in (1, 2)], [[[{"ten": "Nĩa gỗ", "sl": 2}]], [[]]])
+	la("đơn hai màu Candle: số lượng ghi bằng chữ", (lambda m: (g.ghep(m, ""), m[0]["mau"])[1])([{"ten": "Bánh Ổ Candle, size 16cm", "sl": 3},
+		{"ten": "Chọn bánh màu hồng", "sl": 2, "kem": 1}, {"ten": "Chọn bánh màu trắng", "sl": 1, "kem": 1}]).count(" cái"), 2)
 	la("đơn nhiều loại bánh có cờ để nơi xem ghi tên", [g.ghep([epi()] + k, "1. Epi Ø12cm | lời chúc: A").get("nhieu") for k in ([], [nia(1)], [{"ten": "Rose", "sl": 1}])], [None, None, 1])
 	la("đổi bánh", [(b["o"], b["ten"]) for b in g.ghep([epi()], "1. Rose Ø16cm | lời chúc: R")["banh"]], [(None, "Rose")])
 	la("lệch cỡ", [(b["o"], b["lech_co"], b["co"]) for b in g.ghep([epi()], "1. Epi Ø16cm | lời chúc: R")["banh"]], [(0, 1, "16cm")])

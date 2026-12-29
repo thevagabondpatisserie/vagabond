@@ -40,7 +40,7 @@ function rows() {
     don('VGB2611E0002', 'gan', {}, { mon: [{ ma: 'M', ten: 'Bánh Ổ Epi, size 12cm', ten_ngan: 'Epi', co: '12cm', sl: 2 }, { ma: 'C', ten: 'Bánh Ổ Candle, size 16cm', ten_ngan: 'Candle', co: '16cm', mau: 'Hồng', sl: 1 },
       { ma: 'X', ten: 'Chọn bánh màu hồng', ten_ngan: 'Chọn bánh màu hồng', sl: 1, an: 1 }, { ma: 'D', ten: 'Dĩa giấy', ten_ngan: 'Dĩa giấy', sl: 10, kem: 1 }],
       gc: { di_ung: 'hạt điều', con: 'Gọi trước 15 phút', hd: 'Công ty Giả', banh: [{ ten: 'Candle', co: '16cm', chuc: 'Lời C', o: 1, thiep: [{ loai: 'Thiệp nhỏ', chu: '', trang: 1 }], kem: [] },
-        { ten: 'Epi', co: '16cm', lech_co: 1, chuc: 'Lời E', o: 0, thiep: [], kem: [] }, { ten: 'Rose', co: '12cm', chuc: 'Lời R', o: null, thiep: [], kem: ['Nến số 7'] }] } }),
+        { ten: 'Epi', co: '16cm', lech_co: 1, chuc: 'Lời E', o: 0, thiep: [], kem: [] }, { ten: 'Rose', co: '12cm', chuc: 'Lời R', o: null, thiep: [], kem: [{ ten: 'Nến số 7' }] }] } }),
     don('101495', 'gan', {}, { loi_chuc: 'Bản cũ', ghi_chu: 'Gọi <trước>' })];
 }
 function kq(ds) {
@@ -134,8 +134,8 @@ function napApp(vai, rong, kho) {
   var kem = function (n) { var ds = [{ ten: 'Epi', ten_ngan: 'Epi', sl: 1 }]; for (var i = 1; i <= n; i++) ds.push({ ten: 'Đồ ' + i, sl: i, kem: 1 }); nk.mon = ds; d.innerHTML = g.sddMonThe(nk); return dong(d); };
   la('mỗi món đồ kèm một dòng, số lượng bằng chữ', kem(5), ['Đồ 11 cái', 'Đồ 22 cái', 'Đồ 33 cái', 'Đồ 44 cái', 'Đồ 55 cái']);
   la('quá năm món thì hiện bốn, đếm phần còn lại', [kem(7).length, /và 3 món nữa, bấm để xem đủ/.test(chu(d))], [4, true]);
-  d.innerHTML = g.vdGcDu({ banh: [{ ten: 'Epi', co: '12cm', kem: ['Nến số 7', '2 nĩa <gỗ>', 'a', 'b', 'c', 'd'], o: 0 }] });
-  la('đồ kèm trong ghi chú cũng chia dòng, bảng xem đơn hiện đủ, chữ khách được thoát', dong(d), ['Nến số 7', '2 nĩa &lt;gỗ&gt;', 'a', 'b', 'c', 'd']);
+  d.innerHTML = g.vdGcDu({ banh: [{ ten: 'Epi', co: '12cm', kem: [{ ten: 'Nến số 7' }, { ten: 'nĩa <gỗ>', sl: 2 }, { ten: 'a' }, { ten: 'b' }, { ten: 'c' }, { ten: 'd' }], o: 0 }] });
+  la('đồ kèm trong ghi chú cũng chia dòng, bảng xem đơn hiện đủ, chữ khách được thoát', dong(d), ['Nến số 7', 'nĩa &lt;gỗ&gt;2 cái', 'a', 'b', 'c', 'd']);
   d.innerHTML = g.sddBangMon(rows()) + g.vdKhoiDoiChieu(g.sddDoiChieu(rows()[1]), true);
   la('Cần chuẩn bị, Kiểm hộp không còn x1, x2', /x\d/.test(chu(d)), false);
   d.innerHTML = g.vdKhoiDoiChieu({ mon: [], loi_chuc: '', gc: {} }, true);
