@@ -85,6 +85,11 @@ def _lua(d, r):
 		if o["ncc"] == d.supplier and th.dung_quy_cach(o, r.uom, r.conversion_factor, r.stock_uom)]
 
 
+def _dang_ghi(d, r):
+	"""Ba ô người bấm thấy lúc mở hộp: chữ trên dòng, đơn cũ còn trống thì phần hệ thống điền được."""
+	return str(r.get(dd.O) or "") or dd.tinh([dd.cua_dong(r, d.supplier)])[0]
+
+
 @frappe.whitelist()
 def xem(don, dong):
 	"""Các tên hàng chọn được cho một dòng, giá theo đơn vị của dòng và theo cách đơn ghi giá: giá lần mua
@@ -102,14 +107,15 @@ def xem(don, dong):
 	lua = _lua(d, r)
 	chu = dd.tinh([dict(dd.cua_dong(r, d.supplier), hang=o["ten"]) for o in lua])
 	he_so = 0 if _ngoai_te(d) else flt(r.conversion_factor) * (he_so_gom(d.get("taxes"), r.get("item_tax_rate")) or 0)
-	return {"gom": int(gia_gom_thue(d.get("taxes"))), "dd_sua": 0 if dd.bao_bi_cua([r.item_code]) else 1, "hang": [{"ten": o["ten"], "gia": flt(o["gia"] * he_so, 6), "ngay": o["ngay"],
+	return {"gom": int(gia_gom_thue(d.get("taxes"))), "dd": _dang_ghi(d, r), "dd_sua": 0 if dd.bao_bi_cua([r.item_code]) else 1, "hang": [{"ten": o["ten"], "gia": flt(o["gia"] * he_so, 6), "ngay": o["ngay"],
 		"khac_hang": o["khac_hang"], "dd": c} for o, c in zip(lua, chu)]}
 
 
 @frappe.whitelist(methods=["POST"])
 def sua(don, dong, gia, ten="", gia_cu=None, ten_cu="", dac_diem=None):
 	"""Ghi giá (theo đơn vị của dòng) và tên hàng mới. `gia_cu`, `ten_cu` là số người bấm đang nhìn.
-	`dac_diem`: ba ô Nhãn hiệu, Xuất xứ, Quy cách, chỉ gửi khi người bấm có sửa; ghi luôn cho các đơn sau."""
+	`dac_diem`: các ô Nhãn hiệu, Xuất xứ, Quy cách người bấm đã sửa (dac_diem_hang.doc_gui); nhớ cho các đơn sau.
+	Trả `nho` 0 khi tên hàng chưa nối nên chưa nhớ được."""
 	_quyen()
 	if not frappe.db.sql("select name from `tabPurchase Order` where name = %s for update", don):
 		frappe.throw("Không tìm thấy đơn mua %s." % don)
@@ -132,17 +138,21 @@ def sua(don, dong, gia, ten="", gia_cu=None, ten_cu="", dac_diem=None):
 		if not o:
 			frappe.throw("Tên hàng \"%s\" không còn trong danh sách của món này. Tải lại màn rồi chọn lại." % ten)
 		ten = o["ten"]
-	nguoi = dd.doc_gui_hoac_chan(dac_diem) if ten else None
-	if nguoi and dd.bao_bi_cua([r.item_code]):
-		nguoi = None
+	gui = dd.hoac_chan(dd.doc_gui, dac_diem) if ten else None
+	if gui and dd.bao_bi_cua([r.item_code]):
+		gui = None
+	hien = _dang_ghi(d, r) if gui and ten == hang_cu else ""
 	r.set(th.O_HANG, ten)
+	if gui and ten != hang_cu:
+		hien = dd.tinh([dd.cua_dong(r, d.supplier)])[0]
+	hien = dict(dd.doc(hien))
+	nguoi = dd.hoac_chan(dd.ghep, hien, gui) if gui else None
 	dd_cu = str(r.get(dd.O) or "")
 	dd_moi = dd.tinh([dd.cua_dong(r, d.supplier, nguoi)])[0] if nguoi or ten != hang_cu else dd_cu
 	if abs(moi - cu) <= 1e-6 and ten == hang_cu and dd_moi == dd_cu and not nguoi:
 		return {"ok": 1, "doi": 0}
 	r.set(dd.O, dd_moi)
-	if nguoi:
-		dd.nho(d.supplier, ten, nguoi)
+	da_nho = dd.nho(d.supplier, ten, gui, hien) if gui else True
 	r.description = th.mo_ta_moi(r.get("description"), ten)
 	# Giá Thu mua chốt là giá cuối: bỏ giá bảng, chiết khấu cũ để lõi không tính ngược lại giá sai.
 	r.update({"rate": moi, "price_list_rate": moi, "discount_percentage": 0, "discount_amount": 0, "margin_type": "",
@@ -157,7 +167,7 @@ def sua(don, dong, gia, ten="", gia_cu=None, ten_cu="", dac_diem=None):
 	d.add_comment("Info", "Sửa dòng %s: giá %s thành %s %s mỗi %s, tên hàng \"%s\" thành \"%s\"%s."
 		% (r.idx, so(cu), so(moi), dv, r.uom, frappe.utils.escape_html(hang_cu or "không ghi"), frappe.utils.escape_html(ten or "không ghi"),
 			"; " + frappe.utils.escape_html(dd_moi.replace("\n", ", ")) if dd_moi and dd_moi != dd_cu else ""))
-	return {"ok": 1, "doi": 1, "tong": flt(d.grand_total)}
+	return {"ok": 1, "doi": 1, "nho": 1 if da_nho else 0, "tong": flt(d.grand_total)}
 
 
 def _ghi_don_da_xac_nhan(d):

@@ -68,13 +68,31 @@ def _nguoi():
 	nho = dd.viet([(k, "") for k in dd.NGUOI_GHI], giu_trong=True)
 	la("ghi nhớ giữ cả ô trống", dict(dd.doc(nho)), dict.fromkeys(dd.NGUOI_GHI, ""))
 	la("đọc rồi viết lại không đổi", dd.viet(dd.doc("Nhãn hiệu: A: B\nchữ tay")), "Nhãn hiệu: A: B\nchữ tay")
-	la("người gửi", (dd.doc_gui(""), dd.doc_gui('{"Nhãn hiệu":" A \\n B ","Lạ":"x"}')), (None, {dd.HIEU: "A B", dd.XU: "", dd.CACH: ""}))
-	for hong in ("[1]", "{", '{"Xuất xứ":"%s"}' % ("x" * 101)):
+	la("người gửi", [dd.doc_gui(x) for x in ("", '{"Nhãn hiệu":["C"," A \\n B "],"Xuất xứ":["Ý"," Ý"]}', '{"Xuất xứ":["",""]}')], [None, {dd.HIEU: ("C", "A B")}, None])
+	for hong in ("[1]", "{", '{"Xuất xứ":["","%s"]}' % ("x" * 101), '{"Xuất xứ":"Ý"}', '{"Lạ":["","x"]}'):
 		try:
 			dd.doc_gui(hong)
 			dung("phải từ chối " + hong[:20], False)
 		except ValueError:
 			pass
+
+
+@ca("v1183 hai người sửa cùng hộp: hai ô khác nhau thì giữ cả hai, cùng một ô thì báo, không ghi đè (Codex #1187)")
+def _hai_nguoi():
+	hien = {dd.HIEU: "Mẫu", dd.XU: "Pháp", dd.CACH: "Hộp 1 lít"}
+	la("người sau chỉ sửa quy cách, xuất xứ người trước vừa ghi còn nguyên", dd.ghep(hien, {dd.CACH: ("Hộp 1 lít", "Hộp 2 lít")}), dict(hien, **{dd.CACH: "Hộp 2 lít"}))
+	la("hai người ghi giống nhau", dd.ghep(hien, {dd.XU: ("", "Pháp")}), hien)
+	la("xoá trắng một ô", dd.ghep(hien, {dd.XU: ("Pháp", "")})[dd.XU], "")
+	for gui, chu in (({dd.XU: ("", "Ý")}, 'thành "Pháp"'), ({dd.XU: ("Ý", "Mỹ")}, "Pháp")):
+		try:
+			dd.ghep(hien, gui)
+			dung("phải báo", False)
+		except ValueError as e:
+			dung(str(e), "Ô Xuất xứ vừa có người sửa" in str(e) and chu in str(e))
+	la("nhớ cho đơn sau: đơn này có quyền ghi khác ánh xạ", dd.ghep(hien, {dd.XU: ("", "Ý")}, False)[dd.XU], "Ý")
+	la("ô chưa ai đụng thì không nhớ, quy cách đơn sau vẫn theo đơn vị đặt", dd.de_nho({}, {dd.HIEU: "Mẫu", dd.CACH: "Hộp 1 lít"}, {dd.XU: ("", "Pháp")}, True), {dd.HIEU: "Mẫu", dd.XU: "Pháp"})
+	la("chưa rõ nhãn hiệu thì không chốt là trống", dd.de_nho({}, {}, {dd.XU: ("", "Pháp")}, True), {dd.XU: "Pháp"})
+	la("ô nhớ từ trước giữ nguyên", dd.de_nho({dd.CACH: ""}, hien, {dd.XU: ("Pháp", "Ý")}, True), {dd.HIEU: "Mẫu", dd.XU: "Ý", dd.CACH: ""})
 
 
 @ca("v1183 bao bì: ô Quy cách trên Món tách thành Quy cách, Chất liệu, In ấn, không rơi chữ nào")
@@ -135,9 +153,10 @@ def _hook():
 	def r(ten="1", hang="X", chu="Nhãn hiệu: X", dvt="Hộp"):
 		return _R(name=ten, item_code="M", vgb_hang_mua=hang, uom=dvt, conversion_factor=1, vgb_dac_diem=chu)
 
-	def chay(moi, cu=None, tinh=lambda ds: ["Nhãn hiệu: " + d["hang"] for d in ds]):
+	def chay(moi, cu=None, tinh=lambda ds: ["Nhãn hiệu: " + d["hang"] for d in ds], ncc="A"):
 		with um.patch.object(dd, "tinh", tinh), um.patch.object(dd.frappe, "log_error", lambda *a, **k: None), um.patch.object(dd.frappe, "get_traceback", lambda: "", create=True):
 			d = _Don([moi], _Don([cu]) if cu else None)
+			d["supplier"] = ncc
 			dd.dien_don_mua(d)
 		return moi["vgb_dac_diem"]
 
@@ -147,6 +166,8 @@ def _hook():
 	la("đổi đơn vị", chay(r(dvt="Thùng", chu="Nhãn hiệu: Cũ"), r(chu="Nhãn hiệu: Cũ")), "Nhãn hiệu: X")
 	la("đổi tên và người tự ghi", chay(r(hang="Y", chu="Nhãn hiệu: Tay"), r()), "Nhãn hiệu: Tay")
 	la("không đổi gì", chay(r(chu="Nhãn hiệu: Tay"), r(chu="Nhãn hiệu: Tay")), "Nhãn hiệu: Tay")
+	la("đổi nhà cung cấp thì tính lại", chay(r(chu="Nhãn hiệu: Cũ"), r(chu="Nhãn hiệu: Cũ"), ncc="B"), "Nhãn hiệu: X")
+	la("đổi nhà cung cấp mà người tự ghi thì giữ", chay(r(chu="Nhãn hiệu: Tay"), r(chu="Nhãn hiệu: Cũ"), ncc="B"), "Nhãn hiệu: Tay")
 	la("tính hỏng", chay(r(hang="Y"), r(), um.Mock(side_effect=RuntimeError("x"))), "")
 	d = _Don([r(chu="")])
 	d["docstatus"] = 1
@@ -162,12 +183,18 @@ def _hook():
 @ca("v1183 ghi nhớ vào ánh xạ: đúng nhà cung cấp, đúng tên, KHÔNG đổi mốc sửa để ánh xạ nối nhầm không thắng lại hoá đơn")
 def _nho():
 	ghi = []
-	ax = [_A(name="1", mst="111", ten="kem x"), _A(name="2", mst="222", ten="kem x"), _A(name="3", mst="111", ten="kem xy")]
+	ax = [_A(name="1", mst="111", ten="kem x", chu="Nhãn hiệu: X\nXuất xứ: Pháp"), _A(name="2", mst="222", ten="kem x"), _A(name="3", mst="111", ten="kem xy")]
 	with um.patch.object(dd, "_anh_xa", lambda t, khoa_dong=False: ax if khoa_dong else []), \
 			um.patch.object(dd.frappe.db, "get_value", lambda *a, **k: "111-001"), \
 			um.patch.object(dd.frappe.db, "set_value", lambda *a, **k: ghi.append((a, k)), create=True):
-		la("số dòng", dd.nho("A", "Kem X", {dd.HIEU: "X", dd.XU: "", dd.CACH: ""}), 1)
-	la("đúng một dòng", [a[1] for a, _k in ghi], ["1"])
+		la("giữ xuất xứ người khác vừa ghi", dd.nho("A", "Kem X", {dd.CACH: ("", "Hộp")}, {}), {dd.HIEU: "X", dd.XU: "Pháp", dd.CACH: "Hộp"})
+		la("chưa nối tên hàng thì báo lại", dd.nho("A", "Kem lạ", {dd.CACH: ("", "Hộp")}, {}), None)
+		try:
+			dd.nho("A", "Kem X", {dd.XU: ("", "Ý")}, {}, True)
+			dung("Gom: người khác vừa ghi cùng ô thì phải báo", False)
+		except ValueError as e:
+			dung(str(e), "Pháp" in str(e))
+	la("đúng một dòng, đúng chữ", [(a[1], a[3]) for a, _k in ghi], [("1", "Nhãn hiệu: X\nXuất xứ: Pháp\nQuy cách: Hộp")])
 	la("giữ mốc sửa", [k.get("update_modified") for _a, k in ghi], [False])
 
 

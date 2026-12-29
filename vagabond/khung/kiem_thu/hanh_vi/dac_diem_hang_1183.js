@@ -48,15 +48,20 @@ const DX = 'Nhãn hiệu: Mẫu\nQuy cách: Túi 1 kg\nTên hàng: ' + F;
   /* Đơn mua: mở hộp có ba ô điền sẵn; chỉ sửa giá thì không gửi ba ô. */
   const d = { name: 'PO-1' }, r = { dong: 'R1', ten: 'Trà F50', dvt: 'Kg', gia: 300000, hang: F, dd: DX };
   const may = suaDuoc => { g = moi(mon([], -1), '0'); const cu = g.api;
-    g.api = async (t, a) => { const kq = await cu(t, a); return t.endsWith('.xem') ? { gom: 0, dd_sua: suaDuoc, hang: [Object.assign(o(M, 205200), { dd: 'Nhãn hiệu: Khác\nXuất xứ: Pháp' })] } : kq; }; };
+    g.api = async (t, a) => { const kq = await cu(t, a); return t.endsWith('.xem') ? { gom: 0, dd: DX, dd_sua: suaDuoc, hang: [Object.assign(o(M, 205200), { dd: 'Nhãn hiệu: Khác\nXuất xứ: Pháp' })] } : kq; }; };
   may(1); await g.sgMoDon(d, r);
   assert.deepEqual(g.hop.oDd.map(v => v.value), ['Mẫu', '', 'Túi 1 kg']);
   assert(!g.hop.khoi.hidden);
   g.hop.oSo.value = '290000'; await g.bam('data-sgluu');
   assert(!('dac_diem' in g.gui.at(-1)[1]), 'không sửa ba ô thì không gửi');
-  /* Ghi xuất xứ: gửi đủ ba ô, giữ ô đang có. */
+  /* Ghi xuất xứ: chỉ gửi ô đã sửa kèm chữ lúc mở, không gửi hai ô kia. */
   await g.sgMoDon(d, r); g.hop.oDd[1].value = ' Nhật Bản '; await g.bam('data-sgluu');
-  assert.deepEqual(JSON.parse(g.gui.at(-1)[1].dac_diem), { 'Nhãn hiệu': 'Mẫu', 'Xuất xứ': 'Nhật Bản', 'Quy cách': 'Túi 1 kg' });
+  assert.deepEqual(JSON.parse(g.gui.at(-1)[1].dac_diem), { 'Xuất xứ': ['', 'Nhật Bản'] });
+  assert.equal(g.baoTin, 'Đã sửa đơn PO-1');
+  /* Tên hàng chưa nối: nói rõ đơn sau chưa tự điền, không báo như đã nhớ. */
+  const cuApi = g.api; g.api = async (t, a) => t.endsWith('.sua') ? { ok: 1, doi: 1, nho: 0 } : cuApi(t, a);
+  await g.sgMoDon(d, r); g.hop.oDd[1].value = 'Pháp'; await g.bam('data-sgluu');
+  assert(/đơn sau chưa tự điền/.test(g.baoTin), g.baoTin); g.api = cuApi;
   /* Đổi hàng thì ba ô đổi theo hàng mới, không mang nhãn hiệu cũ sang; bỏ tên thì ẩn ba ô và không gửi. */
   await g.sgMoDon(d, r); g.hop.oDd[1].value = 'Nhật'; await g.bam('data-sgten');
   assert.deepEqual(g.hop.oDd.map(v => v.value), ['Khác', 'Pháp', '']);

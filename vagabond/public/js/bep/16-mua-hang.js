@@ -393,7 +393,7 @@ function dsaHopLink(d, m) {
 /* Sửa giá, tên hàng (Thu mua báo 28/12/2026: đơn matcha hạng F50 mang tên và giá của hạng khác mà không sửa được).
    Hộp dùng chung cho dòng đơn mua và Gom yêu cầu mua, không phải màn mới. o = { ten, dvt, gia, gom, hang: tên đang
    ghi hoặc null khi chỉ sửa giá, lua: [{ten, gia, ngay, khac_hang, dd}], dd: ô chữ Nhãn hiệu, Xuất xứ, Quy cách của
-   tên đang ghi, null khi không sửa được ở đây (bao bì, dòng chưa có tên hàng), luu: async (giá, tên, ba ô hoặc null
+   tên đang ghi, null khi không sửa được ở đây (bao bì, dòng chưa có tên hàng), luu: async (giá, tên, các ô đã sửa hoặc null
    khi người bấm không sửa ô nào) }. */
 var SG_DD = [['Nhãn hiệu', 'Ví dụ: Meiji'], ['Xuất xứ', 'Ghi theo vỏ hộp, ví dụ: Nhật Bản'], ['Quy cách', 'Ví dụ: Hộp 946 ml']];
 function sgHop(o) {
@@ -450,11 +450,13 @@ function sgDoc(chu) {
   ddhDoc(chu).forEach(function (x) { co[x[0]] = x[1]; });
   return SG_DD.map(function (x) { return co[x[0]] || ''; });
 }
-/* Ba ô đang gõ trên hộp, null khi không ô nào khác lúc mở: máy vẫn được tự điền cho các đơn sau. */
+/* Các ô đã sửa trên hộp: { nhãn: [chữ lúc mở, chữ mới] }, null khi không ô nào khác lúc mở. Chỉ gửi ô đã sửa để không
+   ghi đè ô người khác vừa ghi; chữ lúc mở để máy chủ biết hai người có sửa cùng một ô không (Codex #1187). */
 function sgDaSua(k, dd) {
   if (!dd) return null;
   var moi = dd.map(function (x, i) { return k.box.querySelector('#sgDd' + i).value.trim(); });
-  return moi.join('\n') === dd.join('\n') ? null : SG_DD.reduce(function (o, x, i) { o[x[0]] = moi[i]; return o; }, {});
+  if (moi.join('\n') === dd.join('\n')) return null;
+  return SG_DD.reduce(function (o, x, i) { if (moi[i] !== dd[i]) o[x[0]] = [dd[i], moi[i]]; return o; }, {});
 }
 /* THUẦN: các lựa chọn tên hàng cho hộp chọn, luôn có Không ghi tên hàng. */
 function sgLuaChon(ds, moTa) {
@@ -467,14 +469,15 @@ async function sgMoDon(d, m) {
   try { r = await api('vagabond.sua_don_mua.xem', { don: d.name, dong: m.dong }); }
   catch (e) { toast(errMsg(e), 7000); return; }
   finally { busy(0); }
-  sgHop({ ten: m.ten || m.ma, dvt: m.dvt, gia: m.gia, gom: r.gom, hang: m.hang || '', lua: r.hang, dd: r.dd_sua ? m.dd || (r.hang.filter(function (x) { return x.ten === m.hang; })[0] || {}).dd || '' : null,
+  sgHop({ ten: m.ten || m.ma, dvt: m.dvt, gia: m.gia, gom: r.gom, hang: m.hang || '', lua: r.hang, dd: r.dd_sua ? r.dd || '' : null,
     luu: async function (gia, ten, dd) {
       var gui = { don: d.name, dong: m.dong, gia: gia, ten: ten, gia_cu: m.gia, ten_cu: m.hang || '' };
       if (dd) gui.dac_diem = JSON.stringify(dd);
       busy(1);
-      try { await api('vagabond.sua_don_mua.sua', gui); }
+      var kq;
+      try { kq = await api('vagabond.sua_don_mua.sua', gui); }
       finally { busy(0); }
-      toast((d.gui_thu || {}).trang_thai ? 'Đã sửa. Đơn này đã gửi thư rồi, nhớ gửi lại bản mới cho nhà cung cấp.' : 'Đã sửa đơn ' + d.name, 6000);
+      toast((kq && kq.nho === 0 ? 'Đơn này đã ghi đúng, nhưng tên hàng chưa nối với nhà cung cấp nên đơn sau chưa tự điền. ' : '') + ((d.gui_thu || {}).trang_thai ? 'Đã sửa. Đơn này đã gửi thư rồi, nhớ gửi lại bản mới cho nhà cung cấp.' : 'Đã sửa đơn ' + d.name), 6000);
       if (poXem === d.name) go(scrDonMuaXem, true);
     } });
 }

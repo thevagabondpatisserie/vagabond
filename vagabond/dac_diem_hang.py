@@ -6,7 +6,7 @@ Tách thành "Nhãn hiệu:", "Xuất xứ:", "Quy cách:"; bao bì đặt in th
 
 Mọi dòng nằm trong MỘT ô chữ `vgb_dac_diem`, mỗi dòng "Nhãn: giá trị", ở hai nơi:
   - dòng đơn mua, phiếu nhập: đúng những gì in ra và Kho thấy. ERPNext tự chép ô cùng tên sang phiếu nhập;
-  - MInvoice NCC Map: phần Thu mua đã ghi cho một tên hàng, giữ cả nhãn để trống, vì để trống cũng là
+  - MInvoice NCC Map: các ô Thu mua đã ghi cho một tên hàng, giữ cả nhãn để trống, vì để trống cũng là
     người đã chọn. Một mã có nhiều hãng nên không đặt trên Món.
 Máy chỉ điền điều đọc được: nhãn hiệu có trong tên và đã khai ở ô Thương hiệu, quy cách theo đơn vị đã đối
 chiếu. Xuất xứ không đoán, chỉ theo tên khác cùng món, cùng nhãn hiệu mà Thu mua đã ghi.
@@ -180,18 +180,42 @@ def dong(ten_mon, ten_goc, may, nguoi=None, bao_bi=None):
 	return [(n, o[n]) for n in THU_TU if o.get(n)]
 
 
+def _gon(v):
+	return " ".join(str(v or "").split())
+
+
 def doc_gui(v):
-	"""Ba ô người gửi lên: {nhãn: giá trị} đủ ba nhãn, hoặc None khi không gửi. Sai dạng thì ValueError. THUẦN."""
+	"""Các ô người bấm đã sửa: {nhãn: (chữ lúc mở hộp, chữ mới)}. Không gửi, không ô nào đổi thì None. Sai dạng thì
+	ValueError. THUẦN."""
 	if v is None or v == "":
 		return None
 	v = json.loads(v) if isinstance(v, str) else v
-	if not isinstance(v, dict):
+	if not isinstance(v, dict) or any(n not in NGUOI_GHI or not isinstance(x, (list, tuple)) or len(x) != 2 for n, x in v.items()):
 		raise ValueError("dac_diem")
-	ra = {n: " ".join(str(v.get(n) or "").split()) for n in NGUOI_GHI}
-	dai = [n for n in NGUOI_GHI if len(ra[n]) > DAI]
+	ra = {n: (_gon(v[n][0]), _gon(v[n][1])) for n in NGUOI_GHI if n in v}
+	ra = {n: x for n, x in ra.items() if x[0] != x[1]}
+	dai = [n for n in ra if len(ra[n][1]) > DAI]
 	if dai:
 		raise ValueError("Ô %s dài quá %d chữ, ghi ngắn lại." % (dai[0], DAI))
+	return ra or None
+
+
+def ghep(hien, gui, chan=True):
+	"""Đủ ba nhãn: chữ đang lưu `hien`, chỉ thay đúng ô người bấm đã sửa. Hai người mở cùng một hộp, sửa hai ô khác
+	nhau thì giữ cả hai; cùng một ô mà người kia vừa ghi khác thì ValueError, không ghi đè (Codex #1187). THUẦN."""
+	ra = {n: _gon((hien or {}).get(n)) for n in NGUOI_GHI}
+	for n, (cu, moi) in gui.items():
+		if chan and ra[n] not in (cu, moi):
+			raise ValueError("Ô %s vừa có người sửa thành \"%s\". Tải lại màn rồi sửa lại." % (n, ra[n] or "để trống"))
+		ra[n] = moi
 	return ra
+
+
+def de_nho(da, hien, gui, chan):
+	"""Phần nhớ cho đơn sau: ô đã nhớ từ trước, ô vừa sửa, thêm nhãn hiệu để hàng cùng hãng theo được xuất xứ.
+	Ô người chưa đụng tới thì không nhớ: quy cách hệ thống đọc theo đơn vị đang đặt, đơn sau đặt thùng thì phải khác. THUẦN."""
+	du = ghep(dict(hien or {}, **da), gui, chan)
+	return {n: du[n] for n in NGUOI_GHI if n in da or n in gui or (n == HIEU and du[n])}
 
 
 def vgb_dac_diem_in(row):
@@ -276,7 +300,7 @@ def tinh(ds):
 		x, ten = bang.get(d["ma"]) or {}, d.get("hang")
 		nguoi = d.get("nguoi") or nho.get((mst.get(d.get("ncc")), khoa(ten)))
 		may = {HIEU: nhan_hieu(ten, x.get("thuong_hieu")), CACH: quy_cach(ten, d.get("dvt"), d.get("he_so"), d.get("dvt_kho"))}
-		hieu = nguoi.get(HIEU) if nguoi else may[HIEU]
+		hieu = nguoi[HIEU] if nguoi and HIEU in nguoi else may[HIEU]
 		may[XU] = xu.get((goc.get(d["ma"], d["ma"]), khoa(hieu)), "") if hieu else ""
 		ra.append(viet(dong(d.get("ten_mon"), ten, may, nguoi, bb.get(d["ma"]))))
 	return ra
@@ -292,16 +316,18 @@ _NGUON = ("item_code", O_HANG, "uom", "conversion_factor")
 
 
 def dien_don_mua(doc_, method=None):
-	"""Hook validate Đơn mua, sau ten_hang_ncc.dien_don_mua. Dòng còn trống thì điền; đơn nháp đổi món, tên hàng,
-	đơn vị thì tính lại, trừ khi người sửa đúng ô này trong cùng lần lưu. Hỏng thì bỏ qua, bản in dùng tên hàng cũ."""
+	"""Hook validate Đơn mua, sau ten_hang_ncc.dien_don_mua. Dòng còn trống thì điền; đơn nháp đổi nhà cung cấp, món,
+	tên hàng, đơn vị thì tính lại, trừ khi người sửa đúng ô này trong cùng lần lưu. Hỏng thì bỏ qua, bản in dùng tên hàng cũ."""
 	if cint(doc_.get("docstatus")) != 0:
 		return
 	truoc = None if doc_.is_new() else doc_.get_doc_before_save()
 	cu = {r.name: r for r in (truoc.get("items") if truoc else None) or []}
+	# Phần Thu mua đã ghi tra theo nhà cung cấp, đổi nhà cung cấp là đổi nguồn (Codex #1187).
+	doi_ncc = bool(truoc) and (truoc.get("supplier") or "") != (doc_.get("supplier") or "")
 	lam = []
 	for r in doc_.get("items") or []:
 		t = cu.get(r.get("name"))
-		doi = t and any((flt(t.get(o)) != flt(r.get(o))) if o == "conversion_factor" else (t.get(o) or "") != (r.get(o) or "") for o in _NGUON)
+		doi = t and (doi_ncc or any((flt(t.get(o)) != flt(r.get(o))) if o == "conversion_factor" else (t.get(o) or "") != (r.get(o) or "") for o in _NGUON))
 		if r.get("item_code") and (not doc(r.get(O)) or (doi and (t.get(O) or "") == (r.get(O) or ""))):
 			lam.append(r)
 	if not lam:
@@ -316,21 +342,27 @@ def dien_don_mua(doc_, method=None):
 			r.set(O, "")
 
 
-def nho(ncc, hang, nguoi):
-	"""Ghi ba ô Thu mua vừa điền vào ánh xạ của đúng tên hàng. Trả số dòng đã ghi.
+def nho(ncc, hang, gui, hien, chan=False):
+	"""Ghi các ô Thu mua vừa sửa vào ánh xạ của đúng tên hàng, giữ ô người khác đã ghi. Trả phần đã nhớ, None khi
+	tên hàng chưa có ánh xạ hay nhà cung cấp chưa khai mã số thuế: nơi gọi phải nói cho người bấm biết.
+
+	hien: ba ô đang thấy, làm nền khi ánh xạ chưa ghi gì. chan: người khác vừa sửa cùng ô thì ValueError; so với
+	chữ đọc SAU khoá nên hai người bấm cùng lúc cũng thấy nhau.
 
 	KHÔNG đổi mốc `modified`: ten_hang_ncc.mon_theo_chung_tu so mốc đó với hoá đơn để biết ai mới hơn, đụng
 	vào là một ánh xạ nối nhầm món thắng lại hoá đơn đã sửa đúng (#1159)."""
 	mst = _mst(frappe.db.get_value("Supplier", ncc, "tax_id"))
 	ds = [r for r in _anh_xa([hang], khoa_dong=True) if mst and r.mst == mst and r.ten == khoa(hang)]
-	for r in ds:
-		frappe.db.set_value(LOAI, r.name, O, viet([(n, nguoi[n]) for n in NGUOI_GHI], giu_trong=True), update_modified=False)
-	return len(ds)
+	cac = [de_nho(dict(doc(r.chu)), hien, gui, chan) for r in ds]
+	for r, o in zip(ds, cac):
+		frappe.db.set_value(LOAI, r.name, O, viet([(n, o[n]) for n in NGUOI_GHI if n in o], giu_trong=True), update_modified=False)
+	return cac[0] if cac else None
 
 
-def doc_gui_hoac_chan(v):
+def hoac_chan(f, *a):
+	"""Gọi phép thuần, lỗi của người bấm thì thành câu trên màn."""
 	try:
-		return doc_gui(v)
+		return f(*a)
 	except ValueError as e:
 		frappe.throw(str(e) if str(e).startswith("Ô ") else "Nhãn hiệu, xuất xứ, quy cách gửi lên chưa đọc được. Tải lại màn rồi sửa lại.")
 
@@ -353,14 +385,19 @@ def luu(ma, ncc, ten, dac_diem):
 	from vagabond.quyen_phan_he import chan_neu_khong_thu_mua
 
 	chan_neu_khong_thu_mua("sửa nhãn hiệu, quy cách hàng mua")
-	nguoi = doc_gui_hoac_chan(dac_diem)
+	gui = hoac_chan(doc_gui, dac_diem)
 	o = th.tim(th.lua_chon([ma]).get(ma), ten, ncc)
-	if not nguoi or not o:
+	if not o:
 		frappe.throw("Tên hàng \"%s\" không còn trong danh sách của món này. Tải lại màn rồi chọn lại." % ten)
 	if bao_bi_cua([ma]):
 		frappe.throw("Món bao bì lấy quy cách, chất liệu, in ấn từ ô Quy cách trên mã món. Sửa ở đó.")
-	if not nho(ncc, o["ten"], nguoi):
-		frappe.throw("Tên hàng này chưa có trong bảng ánh xạ nhà cung cấp nên chưa ghi nhớ được. Lập đơn xong sửa ở Đơn mua hàng.")
 	i = frappe.db.get_value("Item", ma, ["item_name", "stock_uom"], as_dict=True)
-	return {"dd": tinh([{"ma": ma, "ten_mon": i.item_name, "ncc": ncc, "hang": o["ten"], "dvt": o["dvt"] or i.stock_uom,
-		"he_so": o["he_so"] or 1, "dvt_kho": i.stock_uom}])[0]}
+	d = {"ma": ma, "ten_mon": i.item_name, "ncc": ncc, "hang": o["ten"], "dvt": o["dvt"] or i.stock_uom,
+		"he_so": o["he_so"] or 1, "dvt_kho": i.stock_uom}
+	hien = tinh([d])[0]
+	if not gui:
+		return {"dd": hien}
+	nguoi = hoac_chan(nho, ncc, o["ten"], gui, dict(doc(hien)), True)
+	if not nguoi:
+		frappe.throw("Tên hàng này chưa có trong bảng ánh xạ nhà cung cấp nên chưa ghi nhớ được. Lập đơn xong sửa ở Đơn mua hàng.")
+	return {"dd": tinh([dict(d, nguoi=nguoi)])[0]}

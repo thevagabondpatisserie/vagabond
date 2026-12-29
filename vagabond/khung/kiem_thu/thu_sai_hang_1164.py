@@ -98,7 +98,7 @@ class _Dm(_Po):
 	pass
 
 
-def _sua(gia, ten="", cu=300000, hang=M, lien=(), gui=None, bao_bi=False, **o):
+def _sua(gia, ten="", cu=300000, hang=M, lien=(), gui=None, bao_bi=False, nho={"Nhãn hiệu": "Mẫu"}, tra=None, **o):
 	"""Chạy thật sua_don_mua.sua trên đơn giả. Trả (lỗi, dòng, các bước đã chạy)."""
 	r = _Dm(name="R1", idx=1, item_code="TRA-F", uom="Kg", conversion_factor=1000, stock_uom="Gram", rate=cu, price_list_rate=150000,
 		margin_type="Amount", margin_rate_or_amount=110000, vgb_hang_mua=hang, vgb_dac_diem="Nhãn hiệu: Cũ", description=th.mo_ta_moi("Ghi chú", hang))
@@ -112,10 +112,12 @@ def _sua(gia, ten="", cu=300000, hang=M, lien=(), gui=None, bao_bi=False, **o):
 			um.patch.object(sd.frappe.utils, "escape_html", lambda x: x, create=True), \
 			um.patch.object(dd, "tinh", lambda ds: ["Nhãn hiệu: %s" % ((x["nguoi"] or {}).get("Nhãn hiệu") or x["hang"]) if x["hang"] else "" for x in ds]), \
 			um.patch.object(dd, "bao_bi_cua", lambda m: {"TRA-F": []} if bao_bi else {}), \
-			um.patch.object(dd, "nho", lambda *a: buoc.append(("nhớ",) + a)), \
+			um.patch.object(dd, "nho", lambda *a: buoc.append(("nhớ",) + a) or nho), \
 			um.patch.object(th, "lua_chon", lambda m: {"TRA-F": [_o(F, 190), dict(_o("Tên nhà khác", 5), ncc="B")]}):
 		try:
-			sd.sua("PO-1", "R1", gia, ten, gia_cu=300000, ten_cu=M, dac_diem=gui)
+			kq = sd.sua("PO-1", "R1", gia, ten, gia_cu=300000, ten_cu=M, dac_diem=gui)
+			if tra is not None:
+				tra.update(kq)
 			return "", r, buoc
 		except Exception as e:
 			return str(e), r, buoc
@@ -156,13 +158,19 @@ def _sua_don():
 
 @ca("v1183 đơn đã xác nhận: chỉ sửa giá thì không đụng ba dòng; sửa ba ô thì ghi dòng và nhớ cho đơn sau; bao bì thì không nhớ")
 def _sua_dac_diem():
-	gui = '{"Nhãn hiệu":"Mẫu","Xuất xứ":"Nhật Bản","Quy cách":"Túi 1 kg"}'
+	gui = '{"Nhãn hiệu":["Cũ","Mẫu"],"Xuất xứ":["","Nhật Bản"]}'
 	loi, r, buoc = _sua(190000, M)
 	la("chỉ sửa giá", (loi, r.vgb_dac_diem, [b[0] for b in buoc if b[0] == "nhớ"]), ("", "Nhãn hiệu: Cũ", []))
 	loi, r, buoc = _sua(300000, M, gui=gui)
 	la("giá, tên giữ nguyên mà vẫn lưu", (loi, r.vgb_dac_diem, r.rate), ("", "Nhãn hiệu: Mẫu", 300000.0))
 	la("nhớ đúng nhà cung cấp, đúng tên", [b[1:3] for b in buoc if b[0] == "nhớ"], [("A", M)])
 	dung("ghi chú có dòng mới", any(b[0] == "ghi chú" and "Nhãn hiệu: Mẫu" in b[1] for b in buoc))
+	loi, r, buoc = _sua(300000, M, gui='{"Nhãn hiệu":["Của lúc trước","Mẫu"]}')
+	dung("người khác vừa sửa đúng ô đó thì không ghi đè: " + loi, "Nhãn hiệu vừa có người sửa thành \"Cũ\"" in loi and buoc == ["khoá"] and r.vgb_dac_diem == "Nhãn hiệu: Cũ")
+	for nho, mong in (({"Xuất xứ": "Nhật Bản"}, 1), (None, 0)):
+		tra = {}
+		loi, r, buoc = _sua(300000, M, gui=gui, nho=nho, tra=tra)
+		la("báo có nhớ được cho đơn sau không", (loi, tra["nho"], r.vgb_dac_diem), ("", mong, "Nhãn hiệu: Mẫu"))
 	loi, r, buoc = _sua(300000, M, gui=gui, bao_bi=True)
 	la("bao bì", (loi, r.vgb_dac_diem, buoc), ("", "Nhãn hiệu: Cũ", ["khoá"]))
 	loi, r, buoc = _sua(300000, M, gui="[")
