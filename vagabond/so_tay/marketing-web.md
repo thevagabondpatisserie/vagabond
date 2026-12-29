@@ -238,6 +238,28 @@ Từ khoá: khách sỉ, bánh sỉ, trang sỉ, thử bánh, đăng ký thử b
 **Lưu ý**
 - Trang không hứa mẫu miễn phí, số mẫu hay thời gian trả lời.
 - Đăng ký trước v770 không có chip nhu cầu.
+
+## Trang Bánh sỉ: ngày nhận, phường giao, gửi đơn
+Từ khoá: bánh sỉ, đặt sỉ, ngày muốn nhận, phường giao, địa chỉ giao sỉ, gửi đơn, chân trang bánh sỉ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Quán đã duyệt, Sales trả lời quán | Trang web /banh-si, thẻ Đặt hàng | [[Gửi đơn]] |
+
+**Trước đây:** quán chọn ngày ở hàng nút riêng, gõ cả địa chỉ vào một ô.
+**Từ nay (v1188):** hàng ngày, ô phường và chân trang dùng chung với trang đặt bánh.
+
+**Các bước**
+1. Chạm ngày muốn nhận, có 14 ngày từ ngày sớm nhất. Ngày xa hơn thì chọn ở ô Ngày khác.
+2. Bấm dấu cộng để chọn số bánh.
+3. Gõ tên phường ở ô [[Phường giao]], chọn phường, rồi gõ số nhà, tên đường ở ô Địa chỉ chi tiết.
+4. Bấm [[Gửi đơn]].
+
+**Lưu ý**
+- Phường đi theo đơn sang vận đơn, lần sau tự điền lại.
+- Quán đã lưu địa chỉ một dòng từ trước: không sửa thì đơn gửi đúng dòng cũ.
+- Chữ, liên kết ở chân trang sửa ở Biên tập web, dùng chung với trang đặt bánh.
+
 ## Nhận bảng giá sỉ tự động qua Zalo
 Từ khoá: nhận bảng giá, bảng giá sỉ quán mới, gửi bảng giá tự động, tin Zalo bảng giá, trang bảng giá sỉ, tải bảng giá PDF
 

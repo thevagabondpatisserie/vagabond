@@ -752,9 +752,11 @@ def dem_anh(ten):
 
 
 def gan_chua_khai(dong):
-	"""Gắn `chua_khai` và `chang_tang` cho các dòng đơn tặng. MỘT nguồn cho màn duyệt, số chờ duyệt, việc cần
+	"""Gắn `chua_khai`, `con_thieu` và `chang_tang` cho các dòng đơn tặng. MỘT nguồn cho màn duyệt, số chờ duyệt, việc cần
 	làm, màn Đơn còn treo và tin 23:55. Dòng cần đủ các ô thieu_gi, chua_khai_xong đọc. Chỉ đếm ảnh của đơn
-	thuộc loại bắt buộc ảnh; đọc ảnh hỏng thì không báo oan là thiếu ảnh."""
+	thuộc loại bắt buộc ảnh; đọc ảnh hỏng thì không báo oan là thiếu ảnh.
+	`con_thieu` là các ô thiếu làm `duyet` từ chối: đơn chưa chọn quản lý vẫn là chua_khai nhưng con_thieu rỗng, Giám
+	đốc duyệt được (bench #1190: thẻ thu gọn lẫn hai điều này nên mất nút Duyệt)."""
 	can = [d.get("name") for d in dong if not _so(d.get("docstatus")) and can_anh(d.get("vgb_tang_loai"))]
 	try:
 		anh = dem_anh(can)
@@ -762,6 +764,7 @@ def gan_chua_khai(dong):
 		frappe.log_error(frappe.get_traceback(), "hang_tang: dem anh don tang")
 		anh = {}
 	for d in dong:
+		d["con_thieu"] = thieu_gi(d, so_anh=anh.get(d.get("name")))
 		d["chua_khai"] = 1 if chua_khai_xong(d, so_anh=anh.get(d.get("name"))) else 0
 		d["chang_tang"] = chang_cua(d.get("vgb_tang_duyet"), d.get("docstatus"), d.get("vgb_tang_ql_tt"), d["chua_khai"])
 	return dong
@@ -1840,6 +1843,8 @@ def _tap(diem="", chang="", loai="", tim="", ky="", tu="", den="", trang_thai=""
 	hop_chang = lambda r: khop_loc(ch, r["chang"]) and hop_trang_thai_cu(tt_cu, r.get("vgb_tang_duyet"))
 
 	dem_diem, dem_chang, dem_loai, dem_tt = {}, {}, {}, {}
+	# Tiền từng chặng cộng cùng phạm vi với số đơn, để ô số trên màn không ghép hai phạm vi (Codex #1190).
+	tien_chang = {}
 	for r in dong:
 		if hop_loai(r) and hop_chang(r):
 			k = r["diem_ban"] or "?"
@@ -1848,6 +1853,7 @@ def _tap(diem="", chang="", loai="", tim="", ky="", tu="", den="", trang_thai=""
 		if hop_diem(r) and hop_loai(r):
 			dem_chang[r["chang"]] = dem_chang.get(r["chang"], 0) + 1
 			dem_chang["tat_ca"] = dem_chang.get("tat_ca", 0) + 1
+			tien_chang[r["chang"]] = tien_chang.get(r["chang"], 0) + flt(r.get("grand_total"))
 			k = chuoi(r.get("vgb_tang_duyet")) or TT_CHO
 			dem_tt[k] = dem_tt.get(k, 0) + 1
 			dem_tt["tat_ca"] = dem_tt.get("tat_ca", 0) + 1
@@ -1862,6 +1868,7 @@ def _tap(diem="", chang="", loai="", tim="", ky="", tu="", den="", trang_thai=""
 	return {
 		"ra": ra, "chang": ch, "tu": tu_ngay or "", "den": den_ngay or "",
 		"dem_diem": dem_diem, "dem_chang": dem_chang, "dem_loai": dem_loai, "dem": dem_tt,
+		"tien_chang": tien_chang,
 	}
 
 
@@ -1897,9 +1904,9 @@ def _doc_ds_don(diem="", trang_thai="", loai="", tim="", so_dong=200, chang="", 
 		"dem_chang": t["dem_chang"],
 		"dem": t["dem"],
 		"dem_loai": t["dem_loai"],
-		"tien_cho": sum(flt(r["grand_total"]) for r in ra if r["chang"] == "cho_duyet"),
-		"tien_cho_ql": sum(flt(r["grand_total"]) for r in ra if r["chang"] == "cho_quan_ly"),
-		"tien_duyet": sum(flt(r["grand_total"]) for r in ra if r["chang"] == "cho_ghi_so"),
+		"tien_cho": t["tien_chang"].get("cho_duyet", 0),
+		"tien_cho_ql": t["tien_chang"].get("cho_quan_ly", 0),
+		"tien_duyet": t["tien_chang"].get("cho_ghi_so", 0),
 		"duyet_duoc": 1 if duyet_duoc else 0,
 		"thieu_tai_khoan": _thieu_tai_khoan(),
 		"nguong_cho": CHO_NGAY,
@@ -1966,6 +1973,17 @@ def chi_tiet(name):
 	return _doc_chi_tiet(name, loc_doc=_pham_vi_dtq())
 
 
+def _gan_anh_mon(mon):
+	"""v1185: ảnh món cho phần chi tiết. Đọc ảnh hỏng thì vẫn hiện món, chỉ thiếu ảnh."""
+	from vagabond import phan_tich
+
+	try:
+		anh = phan_tich._anh_mon([m["item_code"] for m in mon if m.get("item_code")]) or {}
+	except Exception:
+		anh = {}
+	return [dict(m, anh=anh.get(m.get("item_code")) or "") for m in mon]
+
+
 def _doc_chi_tiet(name, loc_doc=None, chi_doc=False, cua_anh=""):
 	"""Từng dòng hàng của một đơn tặng, để giám đốc biết mình đang duyệt gì.
 
@@ -1992,7 +2010,7 @@ def _doc_chi_tiet(name, loc_doc=None, chi_doc=False, cua_anh=""):
 		order_by="idx asc", limit_page_length=0,
 	)
 	d = dict(d)
-	d["mon"] = mon
+	d["mon"] = _gan_anh_mon(mon)
 	d["anh"] = _anh_doc_tang(name, cua_anh) if chi_doc else _anh_cua_to(name)
 	d["can_anh"] = 1 if can_anh(d.get("vgb_tang_loai")) else 0
 	d["nhan_loai"] = NHAN_LOAI.get(chuoi(d.get("vgb_tang_loai")), "Chưa chọn")

@@ -1171,7 +1171,7 @@ function vgbCss() {
     '.vfs.thieu,.vfi.thieu{border-color:#fda29b;background:#fffbfa}' +
     /* O tai anh: giau input that di, ve mot vung bam de nhin ra la cho tai
        anh. Input that van nam do va van bam duoc, chi la trong suot. */
-    '.vfa{position:relative;border:1.5px dashed #d0d5dd;border-radius:11px;background:#fcfcfd;' +
+    '.vfa{display:block;position:relative;border:1.5px dashed #d0d5dd;border-radius:11px;background:#fcfcfd;' +
     'padding:16px 13px;text-align:center;cursor:pointer}' +
     '.vfa.thieu{border-color:#fda29b;background:#fffbfa}' +
     '.vfa.xong{border-style:solid;border-color:#a6f4c5;background:#f6fef9}' +
@@ -2103,11 +2103,9 @@ function vclMo(x) {
      app. Man Viec can lam ma day nguoi ta sang may tinh thi coi nhu khong
      co man. */
   if (l === 'nop_quy') return go(function () { BNT_TOI = 0; nqXem = x.ma; return scrNopQuyXem(); });
-  /* Chi loc san o tim ve dung don do, KHONG mo san phan chi tiet: phan do
-     doc chi tiet bang mot loi goi rieng luc nguoi ta bam vao, mo san ma
-     chua goi thi no dung mai o cau "Dang doc tung mon". */
+  /* v1185: lọc đúng đơn đó và bày sẵn chi tiết (dtgMoSan); màn tự đọc chi tiết khi có danh sách. */
   if (l === 'hang_tang') return go(function () {
-    dtgChang = ''; dtgKy = ''; dtgDiem = ''; dtgLoai = ''; dtgTim = x.ma; dtgCua = 'DUYETTANG'; return scrDuyetTang();
+    dtgChang = ''; dtgKy = ''; dtgDiem = ''; dtgLoai = ''; dtgTim = x.ma; dtgMoSan = x.ma; dtgCua = 'DUYETTANG'; return scrDuyetTang();
   });
   /* v641: tệp đối soát tải tay (hay thư không chữ ký) chờ giám đốc duyệt: mở
      thẳng màn chi tiết nguồn, có nút Duyệt và Từ chối. */

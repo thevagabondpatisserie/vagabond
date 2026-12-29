@@ -221,6 +221,9 @@ bsi1102_nguoi_nhan
 bsi1102_nho
 bsi1102_noi_giao
 bsi1102_sdt_nhan
+bsi1188_dia_chi_vd
+bsi1188_gui_don
+bsi1188_ly_do_4
 bsi769_anh_1
 bsi769_anh_2
 bsi769_buoc_1
