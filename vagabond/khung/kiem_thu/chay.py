@@ -511,6 +511,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_gop_dong_mua_1148,
 	# v1164 tên, giá của hàng khác không chạy sang món này; sửa giá, tên hàng trên đơn mua (Thu mua báo 28/12/2026).
 	thu_sai_hang_1164,
+	# v1183 Nhãn hiệu, Xuất xứ, Quy cách dưới tên món trên đơn mua (anh Việt 29/12/2026).
+	thu_dac_diem_hang_1183,
 	thu_don_mua_1056,
 	thu_bo_ho_so_1066,
 	thu_thue_bao_gia_1055,

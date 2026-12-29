@@ -70,6 +70,9 @@ def dung():
 	# v991: tên hàng nhà cung cấp (hãng, quy cách) trên dòng đơn mua và phiếu nhập.
 	from vagabond import ten_hang_ncc
 	_dung_nhom(ten_hang_ncc.TRUONG_MOI, "ten_hang_ncc")
+	# v1183: nhãn hiệu, xuất xứ, quy cách. SAU ten_hang_ncc (chèn sau ô của nó).
+	from vagabond import dac_diem_hang
+	dac_diem_hang.dung()
 	# v1148: hai phiếu xin cùng món cùng kho chung một dòng đơn mua.
 	from vagabond import gop_dong_mua
 	_dung_nhom(gop_dong_mua.TRUONG_MOI, "gop_dong_mua")

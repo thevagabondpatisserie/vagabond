@@ -349,7 +349,7 @@ Dưới mỗi món ghi sẵn hãng của lần mua gần nhất: tên hàng, quy
 **Lưu ý**
 - Hãng được mua, Tiêu chuẩn lấy ở ô Thương hiệu, Quy cách của mã hàng; để trống thì không hiện.
 - Chọn hãng ngoài danh sách thì có dòng cam nhắc, vẫn chốt được.
-- Bản in đơn đặt hàng gửi nhà cung cấp ghi tên hàng ngay dưới tên món. Kho thấy cùng tên đó khi nhận.
+- Bản in đơn mua: xem mục Nhãn hiệu, xuất xứ, quy cách trên đơn mua.
 - Số mua không chẵn hộp của hãng đã chọn thì đơn ghi theo gram hoặc ml, không ghi số hộp lẻ của cỡ khác.
 - Tên hàng lấy từ hoá đơn mua đã ghi sổ và tên trên hoá đơn đã gắn món. Hãng chưa mua lần nào thì chưa có: lần đầu ghi hãng vào ghi chú của đơn, lần sau máy tự có.
 
@@ -363,7 +363,7 @@ Từ khoá: sửa giá đơn mua, sai giá, sai tên hàng, khác hạng, giá m
 Máy điền giá, tên hàng của lần mua gần nhất. Khác thực tế thì sửa ngay trên màn.
 
 **Trước khi chốt, ở Gom yêu cầu mua**
-1. Bấm [[Sửa giá]] dưới tên món.
+1. Bấm [[Sửa giá]] hoặc [[Sửa giá, nhãn hiệu]] dưới tên món.
 2. Gõ giá chưa VAT theo đơn vị ghi trên hộp (Kg, Hộp), bấm [[Lưu]]. Đơn ghi theo giá vừa gõ.
 
 **Đơn đã xác nhận, hàng chưa về**
@@ -376,6 +376,32 @@ Máy điền giá, tên hàng của lần mua gần nhất. Khác thực tế th
 - Tên hàng ghi hạng khác hạng của món (món F50 mà tên ghi MK4) thì máy không tự điền, có dòng cam nhắc. Đúng ý thì vẫn chọn được.
 - Tên từng gắn nhầm món: máy theo món đã chọn trên hoá đơn ghi sổ gần nhất.
 - Mỗi lần sửa có ghi chú trên đơn: ai sửa, giá cũ, giá mới.
+
+## Nhãn hiệu, xuất xứ, quy cách trên đơn mua
+Từ khoá: nhãn hiệu, thương hiệu, xuất xứ, quy cách, chất liệu, in ấn, tên hàng dài, bản in đơn mua, PO, đơn đặt hàng, vỏ hộp
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu mua | Gom yêu cầu mua (/gom-yeu-cau-mua), Đơn mua hàng (/don-mua-hang) | [[Sửa giá, nhãn hiệu]], [[Sửa]] |
+
+Dưới tên món, đơn mua ghi riêng từng dòng Nhãn hiệu, Xuất xứ, Quy cách. Hệ thống điền sẵn nhãn hiệu và quy cách. Xuất xứ thì Thu mua ghi một lần.
+
+**Trước khi chốt, ở Gom yêu cầu mua**
+1. Bấm [[Sửa giá, nhãn hiệu]] dưới món đã chọn tên hàng.
+2. Ghi Xuất xứ theo vỏ hộp. Nhãn hiệu, Quy cách sai thì sửa luôn.
+3. Bấm [[Lưu]]. Đơn sau của đúng hàng đó tự điền.
+
+**Đơn đã xác nhận, hàng chưa về**
+1. Mở Đơn mua hàng, bấm vào đơn, bấm [[Sửa]] ở dòng hàng.
+2. Sửa ba ô rồi bấm [[Lưu]]. Đơn đã gửi thì gửi lại bản mới cho nhà cung cấp.
+
+**Lưu ý**
+- Ô để trống thì đơn không in dòng đó.
+- Hàng khác cùng món, cùng nhãn hiệu tự theo xuất xứ đã ghi.
+- Có thêm dòng Tên hàng là khi chưa rõ nhãn hiệu, hoặc ba dòng chưa nói đủ loại hàng (nấm nâu, 35% béo). Ghi nhãn hiệu và quy cách đủ thì dòng đó tự bỏ.
+- Bao bì ghi Quy cách, Chất liệu, In ấn, lấy từ ô Quy cách trên mã hàng. Sai thì sửa ở mã hàng.
+- Đơn lập trước bản này vẫn in tên hàng như cũ.
+- Tên trên hoá đơn nhà cung cấp vẫn được giữ để khớp hoá đơn.
 
 ## Kế hoạch mua hàng cho bánh theo mùa
 Từ khoá: kế hoạch mua hàng, bánh mùa, bánh Tết, nguyên liệu cần mua, bán thành phẩm làm thêm, purchase plan

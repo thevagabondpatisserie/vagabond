@@ -38,7 +38,7 @@ Việc Bếp / Kho: Kho tổng mở Xuất điều chuyển, bấm +, chọn kho
 Sửa: Đang đếm phiếu Đếm hôm nay thì ai cũng không thấy số tồn trên máy, kể cả người có quyền quản lý kho. Chốt xong mới thấy. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
 Mới: Phiếu Đếm hôm nay lệch so với máy thì điện thoại giám đốc báo món nào lệch bao nhiêu. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
 
-## v1183
+## v1184
 - Giám đốc duyệt đơn hàng tặng
 - Bán hàng tặng: lập đơn và chọn lý do tặng
 - Hộp, đế, túi trong công thức bánh trừ ở kho đang có hàng
@@ -52,6 +52,13 @@ Mới: Đơn chưa ghi sổ chỉ còn một tin mỗi tối, đơn tặng nhắ
 Việc Bếp: Hoàn tất lệnh không xoá dòng đế, hộp, túi. Máy tự trừ ở kho đang có hàng. | Hộp, đế, túi trong công thức bánh trừ ở kho đang có hàng
 Việc Sales / Quầy: Nhập đơn tay chọn Hàng tặng thì lưu xong máy mở đơn, chọn lý do rồi gửi quản lý duyệt. | Bán hàng tặng: lập đơn và chọn lý do tặng
 Việc Kế toán: Mạng Wifi tiệm đổi thì tin tới trong vài phút. Mở Cài đặt chấm công, bấm Thêm mạng này. | Mạng Wifi đổi, ghim điểm làm lệch
+
+## v1183
+- Nhãn hiệu, xuất xứ, quy cách trên đơn mua
+Mới: Đơn mua ghi riêng từng dòng Nhãn hiệu, Xuất xứ, Quy cách dưới tên món, thay tên dài trên hoá đơn nhà cung cấp. Bao bì ghi Quy cách, Chất liệu, In ấn. | Nhãn hiệu, xuất xứ, quy cách trên đơn mua
+Mới: Số trên bản in đơn mua có dấu chấm hàng nghìn, cột SL in đúng số lẻ như 2,5 Kg. | Nhãn hiệu, xuất xứ, quy cách trên đơn mua
+Việc Thu mua: Xuất xứ hệ thống không đoán. Bấm Sửa giá, nhãn hiệu ở Gom yêu cầu mua, ghi xuất xứ theo vỏ hộp một lần cho mỗi hàng. | Nhãn hiệu, xuất xứ, quy cách trên đơn mua
+Việc Kho: Lúc nhận hàng so nhãn hiệu, quy cách dưới tên món với nhãn trên thùng. | Nhãn hiệu, xuất xứ, quy cách trên đơn mua
 
 ## v1182
 - Hoá đơn mua đã bị nhà cung cấp thay thế hoặc huỷ

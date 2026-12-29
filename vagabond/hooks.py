@@ -29,6 +29,9 @@ jinja = {
 		"vagabond.in_don_mua.vgb_thue_in",
 		# v1142: đơn về nhiều kho thì ghi kho nhận dưới từng món.
 		"vagabond.in_don_mua.vgb_kho_giao",
+		# v1183: Nhãn hiệu, Xuất xứ, Quy cách dưới từng món; số trên bản in có dấu chấm hàng nghìn.
+		"vagabond.dac_diem_hang.vgb_dac_diem_in",
+		"vagabond.in_don_mua.vgb_so_in",
 	]
 }
 
@@ -417,6 +420,8 @@ doc_events = {
 			# v991: một mã nhiều hãng, điền tên hàng nhà cung cấp cho mọi đường lập đơn.
 			# Đặt ở validate vì cần đơn vị, hệ số ERPNext vừa điền để so cỡ hộp.
 			"vagabond.ten_hang_ncc.dien_don_mua",
+			# v1183: Nhãn hiệu, Xuất xứ, Quy cách theo tên hàng vừa điền.
+			"vagabond.dac_diem_hang.dien_don_mua",
 			"vagabond.ten_hang_ncc.ghi_mo_ta",
 			# v1013: đơn mới điền sẵn lời dặn nhà cung cấp, bộ phận nhận (bao_bi.py).
 			"vagabond.bao_bi.dien_don_mua",
