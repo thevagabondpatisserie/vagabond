@@ -34,9 +34,17 @@ Ngày 29/12/2026. Tài liệu để bàn, chưa viết phần mềm. Nối tiế
 - Không tạo ánh xạ với tên tự đặt: ánh xạ là danh sách tên thật trên hoá đơn, tên giả làm nhiễu bước dò món.
 - Không sửa đơn, phiếu nhập, hoá đơn đã có.
 
-## Hỏi Codex
-1. Nguồn thứ ba đọc từ đơn mua có đủ không, hay nên có ánh xạ tạm? Có đường nào làm hàng mới bị điền nhầm tên hãng cũ ngoài `dien_don_mua` không?
-2. Chép bộ ba ô lúc hoá đơn ghi sổ: một dòng hoá đơn nối nhiều dòng phiếu nhập khác nhãn hiệu, hoặc hoá đơn bị huỷ rồi lập lại, thì nên xử lý thế nào?
-3. Nhiều bộ trong một ô chữ có rủi ro gì với `ghep`, `de_nho`, hai người cùng sửa, so với một bảng con?
-4. Khoá gộp thêm `vgb_dac_diem` có làm vỡ việc rải số về từng phiếu xin không?
-5. Có cách nào ít thao tác hoặc ít thay đổi hơn không?
+## Codex góp ý 29/12/2026, đã đối chiếu với mã và nhận cả hai
+
+1. **Bộ ba ô phải sống độc lập với tên hoá đơn.** Hiện `dac_diem_hang.dong` trả rỗng khi dòng không có tên gốc, hook tính lại khi đổi đơn vị nên xoá mất, và `sua_don_mua.sua` bỏ qua ba ô khi tên rỗng. Khi viết mã:
+   - `dong` có phần người ghi thì vẫn ra ba dòng dù tên gốc rỗng;
+   - hook trên đơn nháp giữ phần người đã ghi của hàng mới khi đổi đơn vị, hệ số. Đổi món hoặc nhà cung cấp thì mới bỏ;
+   - `sua` nhận ba ô khi tên rỗng, ghi lên dòng đơn; không gọi `nho` vì chưa có ánh xạ, nguồn nhớ là chính đơn mua.
+   - Ca nghiệm thu: nhập hãng mới, lưu, đổi đơn vị, mở lại, ba ô còn nguyên.
+2. **Gắn bộ đã chọn vào dòng trước khi gộp.** `gom_mua._lap_don` hiện chỉ chép tên hàng rồi gọi `gop`, hook điền ba ô chạy sau. Khi viết mã: bộ đã chọn đi suốt từ màn, qua bước chốt, vào `dong_po` trước `gop`.
+   - Ca nghiệm thu: hai nhãn hiệu cùng tên, cùng giá từ hai phiếu xin ra đúng hai dòng, tổng phần của từng phiếu không đổi.
+
+## Các điểm chốt thêm
+- Một dòng hoá đơn chỉ có một `pr_detail`, bước nối tự chia dòng. Nhiều dòng cùng tên khác nhãn hiệu thì ánh xạ nhận thêm từng bộ, không ghi đè bộ đã có.
+- Huỷ hoá đơn rồi lập lại: bộ đã chép vẫn đúng nên giữ, chép lại lần hai không sinh thêm.
+- Hai người cùng sửa: `ghep` so trong đúng bộ mang nhãn hiệu lúc mở hộp. Hai người thêm hai bộ khác nhau thì giữ cả hai.
