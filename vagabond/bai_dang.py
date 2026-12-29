@@ -1052,7 +1052,7 @@ CHU_DE_GIEO = (
 )
 CTA_GIEO = (
 	"⏰ Quý khách vui lòng nhắn tin đặt bánh trước 48 tiếng để được phục vụ tốt nhất!",
-	"🛒 Đặt bánh online: order.thevagabondpatisserie.com",
+	"🛒 Đặt bánh online: thevagabondpatisserie.com",
 	"📍 9 Trần Cao Vân, Quận 1, TP. HCM",
 	"💬 Nhắn tin Zalo OA The Vagabond Pâtisserie để được tư vấn",
 )

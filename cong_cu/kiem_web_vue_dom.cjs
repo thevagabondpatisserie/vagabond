@@ -446,8 +446,8 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
       cach_nhan:'Tự lấy tại Cửa hàng Sài Gòn',thanh_toan:'Chuyển khoản (mã VietQR)'};
     await c.route(u=>new URL(String(u)).pathname.startsWith('/banh/xong/'),r=>{di.push(new URL(r.request().url()).pathname);
       return r.fulfill({contentType:'text/html; charset=utf-8',body:fs.readFileSync(root+'/vagabond/www/web_moi/xong.html','utf8')
-        .replace('{{ du_lieu }}',JSON.stringify({loai:'bien_nhan',bien_nhan:bnF38,nhan:{},lien_he:[],trang_chu:'/banh'}))
-        .replace('{{ csrf_token }}','thu').replace('{{ chan_trang }}','').replace('{{ trang_chu }}','/banh')});});
+        .replace('{{ du_lieu }}',JSON.stringify({loai:'bien_nhan',bien_nhan:bnF38,nhan:{},lien_he:[],trang_chu:'/'}))
+        .replace('{{ csrf_token }}','thu').replace('{{ chan_trang }}','').replace('{{ trang_chu }}','/')});});
     await c.route(u=>new URL(String(u)).pathname.startsWith('/web_moi/banh/xong'),r=>{di.push(new URL(r.request().url()).pathname);return r.fulfill({contentType:'text/html',body:'<h1>Lạc</h1>'});});
     const p=await c.newPage();
     await p.goto(url+'/banh'); await p.locator('#fChinhSach a').first().waitFor({state:'attached'});
@@ -467,10 +467,10 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     await p.locator('.bn-in').waitFor({timeout:8000});
     assert.match(await p.locator('#bn-ma').innerText(),/YC-THU-0001/);
     assert.equal(new URL(p.url()).pathname,'/banh/xong','gỡ token khỏi đường dẫn');
-    /* Logo ở đầu trang và hai nút về trang đặt bánh: về /banh, không lọt về /web_moi. */
+    /* Logo ở đầu trang và hai nút về trang đặt bánh: về / (v1196), không lọt về /web_moi. */
     assert.equal(await p.locator('header.tk-dau a.tk-logo img').count(),1);
     const ve=await p.locator('a').evaluateAll(a=>a.map(x=>x.getAttribute('href')));
-    assert(ve.includes('/banh'),'thiếu nút về /banh: '+ve.join(','));
+    assert(ve.includes('/'),'thiếu nút về trang chủ: '+ve.join(','));
     assert(ve.every(h=>!String(h).startsWith('/web_moi')),'biên nhận lọt về /web_moi: '+ve.join(','));
     assert.deepEqual(loi,[]);
     await c.close();
@@ -590,8 +590,8 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     await c.route(u=>new URL(String(u)).pathname==='/banh/xong',r=>{const u=new URL(r.request().url());den.push(u.pathname+u.search);
       if(u.search.includes('ban=cu')) return r.fulfill({contentType:'text/html; charset=utf-8',body:'<h1>trang cu</h1>'});
       return r.fulfill({contentType:'text/html; charset=utf-8',body:fs.readFileSync(root+'/vagabond/www/web_moi/xong.html','utf8')
-        .replace('{{ du_lieu }}',JSON.stringify({loai:'bien_nhan',khong_token:1,nhan:{},trang_chu:'/banh'}))
-        .replace('{{ csrf_token }}','thu').replace('{{ chan_trang }}','').replace('{{ trang_chu }}','/banh')});});
+        .replace('{{ du_lieu }}',JSON.stringify({loai:'bien_nhan',khong_token:1,nhan:{},trang_chu:'/'}))
+        .replace('{{ csrf_token }}','thu').replace('{{ chan_trang }}','').replace('{{ trang_chu }}','/')});});
     const p2=await c.newPage();
     await p2.goto(url+'/web_moi/banh');
     await p2.evaluate(()=>{sessionStorage.setItem('vgb_bien_nhan','<main>cu</main>');sessionStorage.removeItem('vgb_bien_nhan_vue');});
@@ -1811,8 +1811,8 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
       cach_nhan:'Tự lấy tại Cửa hàng Sài Gòn',thanh_toan:'Chuyển khoản (mã VietQR)',
       tt:{trang_thai:'cho',con:650000,con_chu:'650.000 đ',so_chu:'650.000 đ',ck:{stk:'000000794',ma_nh:'mb',noi_dung:'YC THU 0794',ten:'CONG TY KIEM',ngan_hang:'MB'}}};
     await c.route(u=>new URL(String(u)).pathname.startsWith('/banh/xong'),r=>r.fulfill({contentType:'text/html; charset=utf-8',
-      body:fs.readFileSync(root+'/vagabond/www/web_moi/xong.html','utf8').replace('{{ du_lieu }}',JSON.stringify({loai:'bien_nhan',bien_nhan:bn,nhan:{},lien_he:[],trang_chu:'/banh'}))
-        .replace('{{ csrf_token }}','thu').replace('{{ chan_trang }}','').replace('{{ trang_chu }}','/banh').replace('{{ vgb_ga_head or "" }}','')}));
+      body:fs.readFileSync(root+'/vagabond/www/web_moi/xong.html','utf8').replace('{{ du_lieu }}',JSON.stringify({loai:'bien_nhan',bien_nhan:bn,nhan:{},lien_he:[],trang_chu:'/'}))
+        .replace('{{ csrf_token }}','thu').replace('{{ chan_trang }}','').replace('{{ trang_chu }}','/').replace('{{ vgb_ga_head or "" }}','')}));
     const p=await c.newPage(); const loi=[]; p.on('pageerror',e=>loi.push(String(e)));
     await p.goto(url+'/banh/xong/TOKEN794'); await p.locator('[data-app=khac]').click(); await p.locator('.bn6-bang').waitFor();
     const dong=await p.locator('.bn6-dong').evaluateAll(a=>a.map(x=>{const i=x.querySelector('.bn6-lg');
@@ -1879,8 +1879,8 @@ async function test(name, fn) { if (process.env.VGB_CA && !name.startsWith(proce
     const bn={ma:'YC-THU-0808',ten:'K. T.',mon:[{ten:'CANDLE',sl:1,thanh_tien:'650.000 đ'}],tien_banh:'650.000 đ',phi_giao:'Miễn phí',tong:'650.000 đ',
       cach_nhan:'Tự lấy tại Cửa hàng Sài Gòn',thanh_toan:'Trả tại cửa hàng',tt:{cach:'quay',trang_thai:'tai_quay',con:650000,con_chu:'650.000 đ',so_chu:'650.000 đ'}};
     await c.route(u=>new URL(String(u)).pathname.startsWith('/banh/xong'),r=>r.fulfill({contentType:'text/html; charset=utf-8',
-      body:fs.readFileSync(root+'/vagabond/www/web_moi/xong.html','utf8').replace('{{ du_lieu }}',JSON.stringify({loai:'bien_nhan',bien_nhan:bn,nhan:{},lien_he:[],trang_chu:'/banh'}))
-        .replace('{{ csrf_token }}','thu').replace('{{ chan_trang }}','').replace('{{ trang_chu }}','/banh').replace('{{ vgb_ga_head or "" }}','')}));
+      body:fs.readFileSync(root+'/vagabond/www/web_moi/xong.html','utf8').replace('{{ du_lieu }}',JSON.stringify({loai:'bien_nhan',bien_nhan:bn,nhan:{},lien_he:[],trang_chu:'/'}))
+        .replace('{{ csrf_token }}','thu').replace('{{ chan_trang }}','').replace('{{ trang_chu }}','/').replace('{{ vgb_ga_head or "" }}','')}));
     const b=await c.newPage(); b.on('pageerror',e=>loi.push(String(e)));
     await b.goto(url+'/banh/xong/TOKEN808'); await b.locator('#bn-tt').waitFor();
     const chu=await b.locator('#bn-tt').innerText();

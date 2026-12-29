@@ -12,6 +12,12 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1209
+- Link trang đặt bánh không còn chữ banh#
+Sửa: Địa chỉ web đặt bánh bỏ hẳn /banh và /banh#. Link cũ, mã QR bàn cũ vẫn mở đúng chỗ và tự thành link gọn. | Link trang đặt bánh không còn chữ banh#
+Việc Marketing: Phần giới thiệu trên Facebook, Instagram, Zalo OA, Google còn ghi /banh thì sửa thành thevagabondpatisserie.com. | Link trang đặt bánh không còn chữ banh#
+Việc Sales / Quầy: Gửi khách link thevagabondpatisserie.com, không thêm /banh. Khách mua tại quầy gửi link có đuôi /in-store. | Link trang đặt bánh không còn chữ banh#
+
 ## v1208
 - In cờ cắm bánh, xếp sẵn trang A4
 - Tạo cờ nhanh không theo đơn, đổi màu cờ
