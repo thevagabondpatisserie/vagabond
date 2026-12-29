@@ -14,10 +14,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v1210
 - Xem và trả lời đánh giá Google
+- Khách chê trên Google: mời nhắn Zalo rồi xử lý
 Mới: Ảnh khách chụp hiện ngay trong danh sách đánh giá Google. | Xem và trả lời đánh giá Google
-Mới: Câu soạn sẵn cho khách chấm 1 tới 3 sao mời khách nhắn Zalo The Vagabond để được hỗ trợ trực tiếp. | Xem và trả lời đánh giá Google
-Việc Marketing: Đánh giá 1 tới 3 sao đang có câu soạn sẵn cũ thì mở ra, bấm Soạn lại để có lời mời nhắn Zalo rồi gửi. | Xem và trả lời đánh giá Google
-Việc Sales / Quầy: Khách từ Google nhắn Zalo tới thì hỏi mã đơn hoặc bill, xử lý khiếu nại rồi nhờ quản lý cấp mã đền bù. Không xin khách sửa hay gỡ đánh giá. | Xem và trả lời đánh giá Google
+Mới: Câu soạn sẵn cho khách chấm 1 tới 3 sao mời khách nhắn Zalo The Vagabond để được hỗ trợ trực tiếp. | Khách chê trên Google: mời nhắn Zalo rồi xử lý
+Việc Marketing: Đánh giá 1 tới 3 sao đang có câu soạn sẵn cũ thì mở ra, bấm Soạn lại để có lời mời nhắn Zalo rồi gửi. | Khách chê trên Google: mời nhắn Zalo rồi xử lý
+Việc Sales / Quầy: Khách từ Google nhắn Zalo tới thì hỏi mã đơn hoặc bill, xử lý khiếu nại rồi nhờ quản lý cấp mã đền bù. Không xin khách sửa hay gỡ đánh giá. | Khách chê trên Google: mời nhắn Zalo rồi xử lý
 
 ## v1209
 - Link trang đặt bánh không còn chữ banh#

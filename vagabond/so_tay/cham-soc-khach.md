@@ -271,12 +271,29 @@ Hệ thống đọc đánh giá của các cửa hàng đang mở về app 15 ph
 | Google từ chối | Sửa câu, bỏ số điện thoại, đường link rồi gửi lại |
 
 **Lưu ý**
-- Nối Google xong, đánh giá mới hiện. Lần đọc đầu mất vài phút.
 - Đánh giá 1 tới 3 sao báo chuông cho Marketing, quản lý, giám đốc và nằm ở Việc cần làm của Marketing tới khi trả lời.
 - Chỉ đánh giá viết sau khi nối Google được soạn sẵn; đánh giá cũ thì bấm [[AI soạn]].
 - Khách gỡ đánh giá thì app xoá lời khách theo quy định của Google.
-- Ảnh khách chụp hiện trên từng dòng, bấm vào đánh giá để xem đủ và phóng to.
-- Google không cho nhắn riêng. Câu soạn sẵn cho 1 tới 3 sao mời khách nhắn Zalo. Khách nhắn tới thì xử lý xong mới [[Cấp mã đền bù]] ở Khuyến mãi. Không tặng quà để khách sửa hay gỡ đánh giá, Google cấm.
+- Ảnh khách chụp hiện trên từng dòng, bấm vào để phóng to.
+- Bản 1210.
+
+## Khách chê trên Google: mời nhắn Zalo rồi xử lý
+Từ khoá: khách chê Google, khiếu nại Google, voucher cho đánh giá xấu, nhắn riêng khách Google, một sao
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Marketing, Sales, quản lý | Đánh giá Google (/danh-gia-google) | [[Soạn lại]], [[Gửi lên Google]] |
+
+Google không cho nhắn riêng khách, nên câu soạn sẵn cho 1 tới 3 sao mời khách nhắn Zalo The Vagabond.
+
+**Các bước**
+1. Mở đánh giá, đọc câu soạn sẵn, bấm [[Gửi lên Google]].
+2. Khách nhắn Zalo tới thì tin nằm ở Madeleine. Hỏi mã đơn hoặc bill, xử lý khiếu nại.
+3. Xử lý xong, quản lý vào Khuyến mãi bấm [[Cấp mã đền bù]].
+
+**Lưu ý**
+- Không ghi quà, voucher trong câu trả lời công khai.
+- Không tặng quà để khách sửa hay gỡ đánh giá, Google cấm.
 - Bản 1210.
 
 ## Tự trả lời đánh giá Google mới
