@@ -305,7 +305,21 @@ def cau_khong_chu(sao):
 	if sao >= 4:
 		return "The Vagabond trân trọng cảm ơn Quý khách đã dành thời gian đánh giá. Rất mong được đón tiếp Quý khách trong những lần tới."
 	return ("The Vagabond trân trọng cảm ơn Quý khách đã đánh giá và rất tiếc vì trải nghiệm chưa trọn vẹn. "
-		"Kính mong Quý khách chia sẻ thêm về điều chưa hài lòng để The Vagabond phục vụ tốt hơn.")
+		"Kính mong Quý khách chia sẻ thêm về điều chưa hài lòng. " + MOI_ZALO)
+
+
+# Google không có đường nhắn riêng cho khách và khuyên không đưa ưu đãi vào câu công khai. Anh Việt chọn 29/12/2026:
+# khách chấm 1 tới 3 sao thì mời nhắn Zalo. Chỉ ghi tên, không ghi số hay link vì Google có thể từ chối câu.
+TEN_ZALO = "The Vagabond Pâtisserie"
+MOI_ZALO = "Quý khách vui lòng nhắn Zalo %s để được hỗ trợ trực tiếp." % TEN_ZALO
+MOI_ZALO_ANH = "Please message %s on Zalo so we can look into this with you directly." % TEN_ZALO
+
+
+def kem_moi(chu, sao):
+	"""Câu trả lời khách chấm 1 tới 3 sao luôn có lời mời nhắn Zalo; AI đã viết rồi thì giữ nguyên."""
+	if not chu or int(sao or 0) > SAO_THAP or "zalo" in chu.lower():
+		return chu
+	return "%s %s" % (chu.rstrip(), MOI_ZALO if _VIET.search(chu) else MOI_ZALO_ANH)
 
 
 LUAT = """Bạn soạn câu trả lời công khai trên Google cho đánh giá của khách về The Vagabond Pâtisserie, tiệm bánh Pháp tại TP HCM. Câu có thể lên Google ngay, không ai đọc lại: chỉ viết điều chắc chắn đúng.
@@ -315,6 +329,7 @@ Cách viết:
 - 2 tới 4 câu, dưới 90 từ. Nhắc đúng một chi tiết khách đã nêu để khách thấy được đọc kỹ. Câu ngắt tự nhiên, không sáo rỗng, không biểu tượng cảm xúc, không gạch dài.
 - Khách khen: cảm ơn, nhắc chi tiết được khen, mong gặp lại.
 - Khách chê: cảm ơn góp ý, xin lỗi về trải nghiệm, nói The Vagabond ghi nhận để xem lại. Không cãi, không đổ lỗi, không giải thích nguyên nhân khi chưa có ai xác minh.
+- Từ 1 tới 3 sao: câu cuối mời khách nhắn Zalo The Vagabond Pâtisserie để được hỗ trợ trực tiếp. Không nói nhắn Zalo thì được nhận gì. Từ 4 sao trở lên thì không mời.
 
 Không bao giờ:
 - Hứa hoàn tiền, đền bù, tặng quà, giảm giá, hay mốc thời gian xử lý.

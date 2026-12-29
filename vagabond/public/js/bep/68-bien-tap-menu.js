@@ -1,5 +1,5 @@
 /* ---------- v640 Biên tập menu (anh Việt duyệt mẫu 05/11/2026) ----------
-   Bán hàng > Menu > Biên tập menu. MỖI ĐIỂM MỘT MENU (NVHTN nhỏ, ít món).
+   Đơn hàng và Sales > Menu > Biên tập menu. MỖI ĐIỂM MỘT MENU (NVHTN nhỏ, ít món).
    Ba tab: Thứ tự (kéo thả nhóm, ẩn hiện nhóm trên web), Tuỳ chọn (Đá, Đường
    là nhóm riêng, chọn một, có mặc định, chọn nhóm món được áp), Topping (bảng
    tích topping x nhóm). Bấm một nhóm: kéo thả món, ẩn hiện món, xếp món mới;

@@ -285,6 +285,7 @@ def dinh_unc(name=None, tep=None):
 				{"attached_to_doctype": DT, "attached_to_name": name, "is_private": 1},
 				update_modified=False,
 			)
+			ths.doi_loai(ma, "uy-nhiem-chi")
 		except Exception:
 			frappe.log_error(frappe.get_traceback(), "tra_tien_app: gan tep UNC ve ho so")
 	frappe.db.commit()
@@ -333,6 +334,7 @@ def go_unc(name=None, tep=None):
 			{"attached_to_doctype": None, "attached_to_name": None},
 			update_modified=False,
 		)
+		ths.bo_ten(ma)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "tra_tien_app: go tep UNC")
 	frappe.db.commit()
@@ -373,6 +375,7 @@ def chep_unc(name, sang_doctype, sang_name):
 					"attached_to_doctype": sang_doctype,
 					"attached_to_name": sang_name,
 					"is_private": cint(f.is_private),
+					ths.O_LOAI: "uy-nhiem-chi",
 				}
 			)
 			moi.flags.ignore_permissions = True

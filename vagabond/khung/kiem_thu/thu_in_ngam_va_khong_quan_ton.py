@@ -125,7 +125,7 @@ def _():
 def _():
 	x = _doc("vagabond/trang/kiem-banh.html")
 	dung("tro ve phan he ban hang", 'href="/phan-he-ban-hang"' in x)
-	dung("chu tren nut noi ro noi den", "Phân hệ Bán hàng" in x)
+	dung("chu tren nut noi ro noi den", "‹ Đơn hàng và Sales</a>" in x)
 	dung("khong con tro thang ve man goc", 'class="kb-back" href="/bep"' not in x)
 
 	# Duong /phan-he-ban-hang phai la duong CO THAT do bang duong sinh ra,

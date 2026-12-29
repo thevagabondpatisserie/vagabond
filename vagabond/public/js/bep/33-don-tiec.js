@@ -571,7 +571,7 @@ async function scrDonEvent(chiVe) {
   var body = dsCongCu(cc);
   if (!(kq.rows || []).length) {
     body += '<div class="emp"><div class="e1">🎉</div><div class="e2">Chưa có đơn event nào. ' +
-      (kq.sua ? 'Bấm nút + ở góc dưới để lên đơn tea break, event hay bánh thiết kế riêng đầu tiên.' : 'Sales lên đơn ở ô Đơn event trong Bán hàng.') + '</div></div>';
+      (kq.sua ? 'Bấm nút + ở góc dưới để lên đơn tea break, event hay bánh thiết kế riêng đầu tiên.' : 'Sales lên đơn ở ô Đơn event trong Đơn hàng và Sales.') + '</div></div>';
   } else if (!rows.length) {
     body += '<div class="emp"><div class="e1">🔎</div><div class="e2">Không có đơn nào khớp bộ lọc. Bấm "Mọi trạng thái", "Mọi loại", "Mọi ngày" để bỏ lọc.</div></div>';
   } else {
@@ -1337,7 +1337,7 @@ async function scrEventSapToi(chiVe) {
   var cc = evCongCu(EVB, 'evb', homNay);
   var body = dsCongCu(cc);
   if (!(kq.rows || []).length) {
-    body += '<div class="emp"><div class="e1">📅</div><div class="e2">Chưa có event nào. Sales lên đơn ở ô Đơn event trong Bán hàng thì event hiện ở đây, bếp nhận tin Zalo.</div></div>';
+    body += '<div class="emp"><div class="e1">📅</div><div class="e2">Chưa có event nào. Sales lên đơn ở ô Đơn event trong Đơn hàng và Sales thì event hiện ở đây, bếp nhận tin Zalo.</div></div>';
   } else if (!rows.length) {
     body += '<div class="emp"><div class="e1">🔎</div><div class="e2">Không có event nào khớp bộ lọc. Bấm "Mọi trạng thái", "Mọi loại", "Mọi ngày" để bỏ lọc.</div></div>';
   } else {

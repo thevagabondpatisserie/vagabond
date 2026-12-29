@@ -20,7 +20,7 @@ trước khi ghi bản ghi.
 Anh Việt 08/11/2026 (sau khi xem bản đầu): thêm công tắc trong màn Khuyến mãi
 của app, chọn chỗ hiển thị (thẻ ở bước thanh toán, thẻ trên trang Ưu đãi) và
 chọn có bắt xác thực số bằng mã Zalo hay không. Cài đặt nằm trong một ô ẩn của
-Cài đặt Vagabond (`O_CAI_DAT`, JSON), sửa ở app: Bán hàng, Khuyến mãi.
+Cài đặt Vagabond (`O_CAI_DAT`, JSON), sửa ở app: Đơn hàng và Sales, Khuyến mãi.
 
 Phép THUẦN tách khỏi phần chạm Frappe để kiểm không cần site.
 """

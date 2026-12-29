@@ -439,6 +439,8 @@ from vagabond.khung.kiem_that import thu_don_moi_1186  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_don_mua_hoa_don_1186  # noqa: F401,E402
 # v1192 Zalo của giám đốc: bảng thật, quyền, mã hoá, đọc tới gửi.
 from vagabond.khung.kiem_that import thu_zalo_gd_1192  # noqa: F401,E402
+# v1213 Thư của giám đốc: Cài đặt thật, mật khẩu mã hoá, quyền.
+from vagabond.khung.kiem_that import thu_thu_gd_1213  # noqa: F401,E402
 # v1200 đặt in: báo giá, Thu mua duyệt giá, in lại, nối đơn mua, chỉ xem hoá đơn.
 from vagabond.khung.kiem_that import thu_dat_in_1200  # noqa: F401,E402
 # v1200 Kiểm bánh cuối ngày: đếm quầy và tủ Sales, nối Nhận bánh, chốt sang ngày mai.
@@ -449,3 +451,5 @@ from vagabond.khung.kiem_that import thu_nhac_duyet_1196  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_co_banh_1198  # noqa: F401,E402
 # v1212 tin Facebook, Instagram của Sonneto về Madeleine.
 from vagabond.khung.kiem_that import thu_sonneto_chat_1212  # noqa: F401,E402
+# v1211 tên tệp phiếu chi, ngày ghi sổ phiếu trả trước, việc chờ chuyển tiền.
+from vagabond.khung.kiem_that import thu_ten_tep_phieu_chi_1211  # noqa: F401,E402
