@@ -66,7 +66,7 @@ TRUONG_MOI = {
 			"hidden": 1,
 		},
 		{
-			# v1197: màu cờ cắm bánh nhớ riêng từng bánh (JSON), chọn ở màn In cờ (co_banh).
+			# v1198: màu cờ cắm bánh nhớ riêng từng bánh (JSON), chọn ở màn In cờ (co_banh).
 			"fieldname": "vgb_co_banh_mau",
 			"insert_after": "vgb_moc_don_moi",
 			"label": "Màu cờ theo bánh",

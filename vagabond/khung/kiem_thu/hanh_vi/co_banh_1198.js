@@ -1,6 +1,6 @@
-/* Ca kiểm HÀNH VI v1197: nút In cờ ở màn Đơn hàng. Nạp cả màn như mot_man_don_hang_1090.js, bấm nút bằng
+/* Ca kiểm HÀNH VI v1198: nút In cờ ở màn Đơn hàng. Nạp cả màn như mot_man_don_hang_1090.js, bấm nút bằng
  * sự kiện click thật, đọc trang A4 gửi ra máy in. Dữ liệu giả.
- * Chạy: node vagabond/khung/kiem_thu/hanh_vi/co_banh_1197.js */
+ * Chạy: node vagabond/khung/kiem_thu/hanh_vi/co_banh_1198.js */
 'use strict';
 const assert = require('assert/strict');
 const { napApp, don, nghi } = require('./mot_man_don_hang_1090.js');
@@ -118,5 +118,5 @@ function app(vai) {
   assert.equal(a.dinh(), 'scrInCo'); assert.equal(a.q('#coIn').textContent, 'In 2 cờ · 1 trang A4'); assert(/bỏ 1 dòng/.test(a.toast.pop()));
   await nhanh('thêm'); assert.equal(a.q('#coIn').textContent, 'In 4 cờ · 1 trang A4'); assert.equal(a.dinh(), 'scrInCo');
   await a.bam(a.q('#coIn')); assert.equal((a.in[0].match(/MỪNG MẪU/g) || []).length, 2);
-  console.log('co_banh_1197: đạt');
+  console.log('co_banh_1198: đạt');
 })().catch(e => { console.error(e); process.exitCode = 1; });

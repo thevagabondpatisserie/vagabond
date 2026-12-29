@@ -427,5 +427,5 @@ from vagabond.khung.kiem_that import thu_mon_may_tinh_1184  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_don_moi_1186  # noqa: F401,E402
 # v1186 đơn mua nhận ra hoá đơn nối qua phiếu nhập.
 from vagabond.khung.kiem_that import thu_don_mua_hoa_don_1186  # noqa: F401,E402
-# v1197 in cờ bánh: đọc vận đơn, nhớ màu, chặn người ngoài Bán hàng.
-from vagabond.khung.kiem_that import thu_co_banh_1197  # noqa: F401,E402
+# v1198 in cờ bánh: đọc vận đơn, nhớ màu, chặn người ngoài Bán hàng.
+from vagabond.khung.kiem_that import thu_co_banh_1198  # noqa: F401,E402

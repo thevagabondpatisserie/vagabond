@@ -4209,37 +4209,51 @@ Màn này gộp Vận đơn và Quản lý đơn hàng đặt trước. Nhân vi
 - Đơn Pancake ngày xa về sau tối đa 30 phút.
 
 ## In cờ cắm bánh, xếp sẵn trang A4
-Từ khoá: cờ bánh, in cờ, tạo cờ nhanh, máy làm cờ, làm cờ, cờ cắm bánh, lời chúc, Figma, Happy Birthday, màu cờ, cờ vàng, cờ đỏ, in A4, cắt cờ
+Từ khoá: cờ bánh, in cờ, làm cờ, lời chúc, Figma, Happy Birthday, màu cờ, cờ vàng, cờ đỏ, in A4, cắt cờ
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, quầy | Đơn hàng | [[In cờ]], [[Tạo cờ nhanh]] |
+| Sales, quầy | Đơn hàng | [[In cờ]] |
 
-Hệ thống đọc lời chúc trên đơn, tự vẽ cờ đúng màu của bánh rồi xếp kín trang A4. Không cần mở Figma.
+Hệ thống đọc lời chúc trên đơn, vẽ cờ đúng màu của bánh, xếp kín trang A4. Không cần Figma.
 
 **Các bước**
-1. Mở Đơn hàng, lọc đúng ngày và điểm cần làm. Bấm [[In cờ]].
-2. Xem lại từng lá cờ: đúng chữ, đúng bánh. Sai chữ hay muốn đổi màu thì bấm [[Sửa chữ, màu]].
-3. Bấm [[+]] hoặc [[-]] để thêm, bớt số cờ của bánh đó. Số 0 là không in.
-4. Bấm [[In ... cờ]] ở đáy màn. Trong hộp thoại in chọn giấy A4, tỉ lệ 100%, in màu.
-5. Cắt theo mép cờ. Dòng chữ nhỏ dưới mỗi cờ ghi mã đơn, giờ nhận, tên bánh để cắm đúng bánh.
+1. Mở Đơn hàng, lọc đúng ngày và điểm. Bấm [[In cờ]]. Chỉ một đơn thì mở đơn đó, bấm [[In cờ cho đơn này]].
+2. Nhìn lại từng lá cờ. Sai chữ hay đổi màu thì bấm [[Sửa chữ, màu]].
+3. Bấm [[+]] hoặc [[-]] để thêm, bớt số cờ. Số 0 là không in.
+4. Bấm [[In ... cờ]] ở đáy màn, chọn giấy A4, tỉ lệ 100%, in màu.
+5. Cắt theo mép cờ. Chữ nhỏ dưới cờ ghi mã đơn, giờ nhận, tên bánh.
 
 **Hay gặp**
 | Việc | Cách làm |
 |---|---|
-| Cần cờ gấp, không theo đơn nào | Bấm [[Tạo cờ nhanh]], gõ mỗi dòng một cờ như Very Cherry: Happy Birthday Anna, hoặc dán nguyên ghi chú đơn, rồi bấm [[Tạo cờ]] |
-| Khách xin màu khác | Ghi trong ngoặc ngay sau lời chúc, ví dụ (cờ màu xanh dương), hệ thống tự đổi |
-| Chỉ in cờ cho một đơn | Mở đơn đó, bấm [[In cờ cho đơn này]] ở khối Lời chúc |
-| Bánh chưa có màu riêng | Bấm [[Sửa chữ, màu]], chọn màu, rồi bấm [[Từ nay bánh ... luôn dùng cờ ...]]. Lần sau tự ra màu đó cho mọi người |
-| Đơn hai bánh mà chỉ ghi một lời chúc | Chữ nằm ở bánh đầu. Bấm [[Thêm cờ cho bánh này]] ở bánh kia nếu cũng cần cờ |
-| Khách dặn giữ chữ thường | Bấm [[Sửa chữ, màu]], chọn [[Giữ nguyên chữ]] |
-| Cờ to hay nhỏ quá | Đổi Bề ngang lá cờ ở đầu màn, máy nhớ cỡ đã chọn |
-| Báo đơn chưa vào danh sách giao hàng | Bấm Giao nhiều đơn ở màn Đơn hàng, chọn Cập nhật đơn, rồi in lại |
+| Đơn hai bánh, một lời chúc | Chữ nằm ở bánh đầu. Bánh kia bấm [[Thêm cờ cho bánh này]] |
+| Cờ to hay nhỏ quá | Đổi Bề ngang lá cờ ở đầu màn |
+| Báo đơn chưa vào danh sách giao hàng | Ở Đơn hàng bấm Giao nhiều đơn, chọn Cập nhật đơn, rồi in lại |
 
 **Lưu ý**
-- Sửa chữ ở màn này chỉ đổi lá cờ sắp in, lời chúc trên đơn vẫn giữ nguyên.
-- Panettone, Saigonettone, Tiramittone không cắm cờ nên không hiện. Đơn khách chọn không cắm cờ cũng vậy.
-- Giờ nhận, COD, thông tin hoá đơn ghi chung ô lời chúc được bỏ ra khỏi cờ. Vẫn nên nhìn lại một lượt trước khi in.
+- Sửa chữ ở đây chỉ đổi lá cờ sắp in, lời chúc trên đơn giữ nguyên.
+- Panettone, Saigonettone, Tiramittone và bánh khách chọn không cắm cờ thì không hiện.
+- Giờ nhận, COD, thông tin hoá đơn ghi chung ô lời chúc được bỏ khỏi cờ. Vẫn nên nhìn lại trước khi in.
+
+## Tạo cờ nhanh không theo đơn, đổi màu cờ
+Từ khoá: tạo cờ nhanh, máy làm cờ, cờ gấp, đổi màu cờ, nhớ màu cờ, chữ thường, cờ cắm bánh
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quầy | Đơn hàng | [[Tạo cờ nhanh]] |
+
+**Các bước**
+1. Ở Đơn hàng hoặc màn In cờ bánh, bấm [[Tạo cờ nhanh]].
+2. Gõ mỗi dòng một cờ, tên bánh đứng trước dấu hai chấm: Very Cherry: Happy Birthday Anna. Dán nguyên ghi chú đơn cũng được.
+3. Bấm [[Tạo cờ]], nhìn lại rồi in như thường.
+
+**Màu cờ**
+| Việc | Cách làm |
+|---|---|
+| Bánh chưa có màu riêng | Bấm [[Sửa chữ, màu]], chọn màu, bấm [[Từ nay bánh ... luôn dùng cờ ...]]. Lần sau tự ra màu đó cho mọi người |
+| Khách xin màu khác | Ghi trong ngoặc ngay sau lời chúc: (cờ màu xanh dương) |
+| Khách dặn giữ chữ thường | Bấm [[Sửa chữ, màu]], chọn [[Giữ nguyên chữ]] |
 
 ## Đơn hàng: đơn mới đặt, để không sót đơn nào
 Từ khoá: đơn mới, khách mới đặt, sắp xếp đơn, theo ngày giao, phát sinh trong ngày, đơn gấp, sót đơn, giờ đặt, nhãn Chưa xem, đơn chưa ai mở

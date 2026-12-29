@@ -1,5 +1,5 @@
-/* Màn In cờ bánh (v1197): mở từ màn Đơn hàng, bằng ĐÚNG app_bep.js với máy chủ giả. Dữ liệu bịa.
- *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1197_in_co.cjs --che-do bat --khung 390x844,1247x821 --ra /tmp/anh1197
+/* Màn In cờ bánh (v1198): mở từ màn Đơn hàng, bằng ĐÚNG app_bep.js với máy chủ giả. Dữ liệu bịa.
+ *   node cong_cu/ui_b/chup.cjs --kich-ban cong_cu/ui_b/kich_ban_1198_in_co.cjs --che-do bat --khung 390x844,1247x821 --ra /tmp/anh1198
  * VGB_CO_IN=<tệp .html>: ghi lại trang in A4 để dựng PDF. VGB_ANH_MON như kịch bản 745.
  */
 'use strict';

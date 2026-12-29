@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""v1197 In cờ bánh: đọc lời chúc trên đơn ra từng lá cờ, chọn màu theo bánh, quyền và nhớ màu.
+"""v1198 In cờ bánh: đọc lời chúc trên đơn ra từng lá cờ, chọn màu theo bánh, quyền và nhớ màu.
 
 Các dạng ghi chú dưới đây dựng theo đúng cách web và Sales đang ghi, mọi tên và số đều giả.
-Vẽ cờ, xếp trang A4, bấm trên màn: hanh_vi/co_banh_1197.js. Chạy trên ERPNext thật: kiem_that/thu_co_banh_1197.
+Vẽ cờ, xếp trang A4, bấm trên màn: hanh_vi/co_banh_1198.js. Chạy trên ERPNext thật: kiem_that/thu_co_banh_1198.
 """
 import json
 import subprocess
@@ -29,7 +29,7 @@ def _c(ghi, *banh, **k):
 	return [(x["ten"], x["co"], x["chu"], x["so"]) for x in t.tach(ghi, list(banh), **k)]
 
 
-@ca("v1197 đơn web: mỗi chiếc một lá cờ đúng chữ, không cắm cờ thì bỏ, thiệp và ghi chú khác không lên cờ")
+@ca("v1198 đơn web: mỗi chiếc một lá cờ đúng chữ, không cắm cờ thì bỏ, thiệp và ghi chú khác không lên cờ")
 def _():
 	la("hai chiếc", _c("18h\r\nBÁNH TẶNG - KHÔNG KÈM HOÁ ĐƠN\r\n1. Very Cherry 2.0 Ø18cm | lời chúc: Happy birthday Sếp Mẫu | thiệp nhỏ: Chúc vui\r\n"
 		"2. Epi Ø12cm | lời chúc: Bắp | Sữa | kèm: Nến số 2\r\nMIỄN PHÍ GIAO: đơn web", CHERRY, EPI),
@@ -41,7 +41,7 @@ def _():
 	la("Panettone không có cờ", _c("1. Saigonettone Bánh Mini 250gr\n2. Classic Panettone Bánh Lớn 680gr | thiệp Giáng sinh: A", PANE), [])
 
 
-@ca("v1197 đơn Sales gõ tay: bỏ giờ nhận, COD, việc cần làm, thông tin hoá đơn; giữ nguyên lời chúc")
+@ca("v1198 đơn Sales gõ tay: bỏ giờ nhận, COD, việc cần làm, thông tin hoá đơn; giữ nguyên lời chúc")
 def _():
 	for ghi, mong in (
 		("HAPPY BIRTHDAY", "HAPPY BIRTHDAY"), ("trước 11g \r\nHappy Birthday Bé Mẫu", "Happy Birthday Bé Mẫu"),
@@ -67,7 +67,7 @@ def _():
 	la("không nhận ra bánh nào: không giấu lời chúc, cũng không tự in", _c("Mừng bé"), [("Bánh", "", "Mừng bé", 0)])
 
 
-@ca("v1197 màu cờ: vàng cho bánh bắp, đỏ cho bánh cherry; màu nhớ riêng và màu bánh khách chọn thắng quy luật")
+@ca("v1198 màu cờ: vàng cho bánh bắp, đỏ cho bánh cherry; màu nhớ riêng và màu bánh khách chọn thắng quy luật")
 def _():
 	mau = {"Bánh Ổ Epi, size 12cm": "vang", "Very Cherry 2.0, size 12cm": "do", "Bánh Ổ Roman De La Rose, size 16cm": "do", "Bánh Ổ MONSOON, size 12cm": "vang",
 		"Bánh Ổ Tira-Missing-U 3.0, size 12cm": "cam", "Bánh Ổ Mille Crepe Tiramisu, size 18cm": "cam", "Bánh Ours Buche": "cam", "Bánh Greenwood Buche": "xanh_la",
@@ -88,7 +88,7 @@ def _():
 	la("mọi màu trong bảng có thật", {m for m, _c2 in t.QUY_LUAT} | {m for _c2, m in t.THEO_MAU_BANH} | {t.MAU_MAC_DINH} <= set(t.MA_MAU), True)
 
 
-@ca("v1197 tạo cờ nhanh: mỗi dòng một cờ, tên bánh đứng trước ra màu, dán ghi chú đơn web cũng được, dòng thừa thì đếm để báo")
+@ca("v1198 tạo cờ nhanh: mỗi dòng một cờ, tên bánh đứng trước ra màu, dán ghi chú đơn web cũng được, dòng thừa thì đếm để báo")
 def _():
 	def n(chu):
 		co, bo = t.tach_nhanh(chu)
@@ -103,7 +103,7 @@ def _():
 	la("trống", n(" \n"), ([], 0))
 
 
-@ca("v1197 cửa máy chủ: kiểm quyền trước, đọc chữ mới trong sổ đơn ERP, giữ thứ tự, nhớ màu không làm mất màu bánh khác")
+@ca("v1198 cửa máy chủ: kiểm quyền trước, đọc chữ mới trong sổ đơn ERP, giữ thứ tự, nhớ màu không làm mất màu bánh khác")
 def _():
 	from vagabond import don_ve_erp, so_don
 
@@ -144,8 +144,8 @@ def _():
 		nem("nho_mau chặn người ngoài", lambda: h.nho_mau("Epi", "do"))
 
 
-@ca("v1197 nạp cả màn: bấm In cờ, sửa chữ, đổi màu, trang A4 đủ cờ không đè nhau (hanh_vi/co_banh_1197.js)")
+@ca("v1198 nạp cả màn: bấm In cờ, sửa chữ, đổi màu, trang A4 đủ cờ không đè nhau (hanh_vi/co_banh_1198.js)")
 def _():
-	r = subprocess.run(["node", str(Path(__file__).parent / "hanh_vi" / "co_banh_1197.js")], capture_output=True, text=True, timeout=120)
+	r = subprocess.run(["node", str(Path(__file__).parent / "hanh_vi" / "co_banh_1198.js")], capture_output=True, text=True, timeout=120)
 	la(r.stdout[-2500:] + r.stderr[-800:], r.returncode, 0)
-	dung("đã chạy tới cuối", "co_banh_1197: đạt" in r.stdout)
+	dung("đã chạy tới cuối", "co_banh_1198: đạt" in r.stdout)

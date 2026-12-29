@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Bench v1197: In cờ bánh đọc vận đơn thật trên MariaDB, nhớ màu trong Cài đặt riêng của ca, người ngoài
+"""Bench v1198: In cờ bánh đọc vận đơn thật trên MariaDB, nhớ màu trong Cài đặt riêng của ca, người ngoài
 Bán hàng bị chặn, và không đụng gì tới vận đơn. Dữ liệu giả, không đường ghi sổ."""
 
 import json
@@ -14,9 +14,9 @@ from vagabond.khung.kiem_that.thu_don_chat_erp_747 import _luu
 from vagabond.khung.kiem_that.thu_shipper_don_minh_942 import _la_nguoi, _nguoi
 
 
-@ca("1197 thật: In cờ đọc đúng lời chúc, giờ, bánh của vận đơn; nhớ màu giữ màu bánh khác; vai ngoài Bán hàng bị chặn; vận đơn giữ nguyên")
+@ca("1198 thật: In cờ đọc đúng lời chúc, giờ, bánh của vận đơn; nhớ màu giữ màu bánh khác; vai ngoài Bán hàng bị chặn; vận đơn giữ nguyên")
 def _():
-	ma = "KT1197X" + nen.ma_chu()
+	ma = "KT1198X" + nen.ma_chu()
 
 	def mon_that(dau, ten):
 		return _luu(frappe.get_doc({"doctype": "Item", "item_code": "%s-%s" % (dau, ma), "item_name": ten, "is_stock_item": 1,
@@ -25,7 +25,7 @@ def _():
 	cherry, epi, nen_so = mon_that("BAWC1", "Very Cherry, size 18cm"), mon_that("BAWC2", "Bánh Ổ Epi, size 12cm"), mon_that("KTNEN", "Nến số 2")
 
 	def vd(so, ghi, mon):
-		return _luu(frappe.get_doc({"doctype": "Van Don", "ngay_giao": nowdate(), "tag_gio": "9h - 11h", "ma_don": ma + so, "khach": "Khách giả", "sdt": "0900001197",
+		return _luu(frappe.get_doc({"doctype": "Van Don", "ngay_giao": nowdate(), "tag_gio": "9h - 11h", "ma_don": ma + so, "khach": "Khách giả", "sdt": "0900001198",
 			"dia_chi": "1 Đường Thử", "kenh": "Shipper nội bộ", "trang_thai": "Chờ giao", "ghi_chu_in": ghi,
 			"mon": [{"ma_hang": m, "ten": frappe.db.get_value("Item", m, "item_name"), "so_luong": 1, "gia": 1000} for m in mon]})).name
 

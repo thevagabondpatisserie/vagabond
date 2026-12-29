@@ -944,8 +944,8 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tk_chi_1154,
 	# v1186 đơn mua nhận ra hoá đơn nối qua phiếu nhập (Thu mua báo 29/12/2026).
 	thu_don_mua_hoa_don_1186,
-	# v1197 in cờ bánh xếp A4 (anh Việt 29/12/2026).
-	thu_co_banh_1197,
+	# v1198 in cờ bánh xếp A4 (anh Việt 29/12/2026).
+	thu_co_banh_1198,
 )
 
 
