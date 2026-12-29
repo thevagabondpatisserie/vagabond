@@ -1399,7 +1399,7 @@ Từ khoá: đối soát chuyển khoản, đối soát CK, Sales Online, không
 Mọi bill trả chuyển khoản của một ngày, đủ mọi điểm bán (cả Sales Online: đơn Pancake, bill mã SOL), bill chưa khớp lên đầu.
 
 **Các bước**
-1. Mở Đối soát chuyển khoản ở phân hệ Bán hàng hoặc Kế toán. Đổi ngày bằng ‹ › hoặc ô ngày.
+1. Mở Đối soát chuyển khoản ở phân hệ Thu ngân POS hoặc Kế toán. Đổi ngày bằng ‹ › hoặc ô ngày.
 2. Thẻ tóm tắt ghi tổng bill cả ngày, ô [[Chưa khớp đủ tiền]] kèm số còn thiếu, ô [[Đã khớp đủ]], chip từng điểm bán. Điểm chưa có bill trong ngày vẫn có chip, số 0. Bấm ô nào là lọc đúng nhóm đó.
 3. Đang lọc thì dòng Tổng theo bộ lọc cộng đúng các bill đang hiện.
 4. Gõ mã bill, số hoá đơn, tên khách vào ô tìm, hoặc quét mã.

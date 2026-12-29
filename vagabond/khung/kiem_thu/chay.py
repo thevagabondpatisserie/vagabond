@@ -40,6 +40,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_khoa_van_don_1047,
 	thu_toc_do_1053,
 	thu_tach_marketing_1101,
+	thu_tach_thu_ngan_1217,
 	thu_ghi_moc_1076, thu_bao_cham_cong_1079,
 	thu_bang_mon_1077,
 	thu_mo_bang_mon_1047,
@@ -912,6 +913,7 @@ from vagabond.khung.kiem_thu import (  # noqa: E402,F401
 	thu_tim_theo_hang_1092,
 	# v1101 tách phân hệ Khách hàng và Marketing (anh Việt 27/12/2026).
 	thu_tach_marketing_1101,
+	thu_tach_thu_ngan_1217,
 	thu_phan_quyen_a_1113,
 	thu_quyen_bo_phan_1128,
 	thu_quyen_vao_b2a,

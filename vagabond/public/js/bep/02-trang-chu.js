@@ -1294,6 +1294,14 @@ function vgbCss() {
   document.head.appendChild(st);
 }
 
+/* Số ô người này có trong phân hệ. Phân hệ khai `an_khi_chi_co` mà người này
+   chỉ có đúng các ô đó thì trả 0: ô ấy đã nằm ở phân hệ khác (danh_ba_o.py). */
+function vgbSoO(nh) {
+  var co = nh.keys.filter(function (k) { return !!VGB_HUB[k]; });
+  var chung = nh.an_khi_chi_co || [];
+  return co.some(function (k) { return chung.indexOf(k) < 0; }) ? co.length : 0;
+}
+
 function vgbSoNhom(nh) {
   var t = 0;
   for (var i = 0; i < nh.keys.length; i++) {
@@ -1527,8 +1535,7 @@ function vgbGomNhom() {
     (typeof atlOAppHtml === 'function' ? atlOAppHtml() : '');
   for (var j = 0; j < VGB_NHOM.length; j++) {
     var nh = VGB_NHOM[j];
-    var co = 0;
-    for (var m = 0; m < nh.keys.length; m++) if (VGB_HUB[nh.keys[m]]) co++;
+    var co = vgbSoO(nh);
     if (!co) continue;
     var so = vgbSoNhom(nh);
     g +=
@@ -2455,6 +2462,7 @@ var VGB_DUONG = {
   'phan-he-san-xuat': 'PH:SX',
   'phan-he-tai-chinh': 'PH:TC',
   'phan-he-thu-mua': 'PH:TM',
+  'phan-he-thu-ngan-pos': 'PH:TN',
   'phan-he-xuat-kho': 'PH:XK',
   'phan-quyen': 'QLQ',
   'phi-book-app': 'PHIAPP',

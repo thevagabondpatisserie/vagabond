@@ -723,3 +723,7 @@
 - Một thông tin hiện một lần trên thẻ. Tên bánh, cỡ, số lượng lấy từ dòng món; ghi chú chỉ góp phần dòng món không có.
 - Tách ghi chú chỉ ở một phép `ghi_chu_don.tach`, KHÔNG MẤT CHỮ: phần không nhận ra nằm nguyên ở nhãn Ghi chú. Chỉ để xem, không ghi lại vào đơn.
 - Cách làm và câu hỏi cho người rà: [the-don-gon-30-12-2026.md](the-don-gon-30-12-2026.md).
+
+## Bán hàng tách thành hai ô: Đơn hàng và Sales, Thu ngân POS (anh Việt 29/12/2026, v1218)
+- Không còn ô Bán hàng trên trang chủ. Ô mới của Sales hay của quầy xếp vào đúng phân hệ theo người bấm hằng ngày; hai bên cùng dùng thì ô nằm ở cả hai, vẫn một màn.
+- Bảng chia: [tach-sales-thu-ngan-30-12-2026.md](tach-sales-thu-ngan-30-12-2026.md). Ca chốt `thu_tach_thu_ngan_1217`.

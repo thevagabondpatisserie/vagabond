@@ -1076,7 +1076,7 @@ async function crmCdBam(e) {
     crmCdDocO();
     var km;
     try { km = await api('vagabond.crm.ds_ctkm_ma', {}); } catch (er) { return toast(errMsg(er), 5000); }
-    if (!(km.ds || []).length) return baoTin('Chưa có chương trình khuyến mãi nào đang bật có mã. Tạo ở phân hệ Bán hàng, Chương trình khuyến mãi (chọn "Mã dùng một lần" hoặc "Mã cố định"), rồi quay lại chọn.', 'Chưa có mã để chọn');
+    if (!(km.ds || []).length) return baoTin('Chưa có chương trình khuyến mãi nào đang bật có mã. Tạo ở phân hệ Đơn hàng và Sales, Chương trình khuyến mãi (chọn "Mã dùng một lần" hoặc "Mã cố định"), rồi quay lại chọn.', 'Chưa có mã để chọn');
     var ma = await hoiChon('Mã ưu đãi của chiến dịch', 'Mã dùng một lần: mỗi khách một mã riêng. Mã cố định: cả chiến dịch chung một mã.',
       km.ds.map(function (x) { return { k: x.name, icon: +x.rieng ? '🎟' : '🎫', nhan: x.ten || x.name,
         mo_ta: (+x.rieng ? 'Mỗi khách một mã riêng, dùng một lần' : 'Chung mã ' + x.ma) + (x.den_ngay ? ' · tới ' + crmNgay(x.den_ngay) : '') }; }), c.ctkm);
