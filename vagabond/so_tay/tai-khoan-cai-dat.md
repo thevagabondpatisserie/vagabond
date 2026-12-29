@@ -1452,6 +1452,7 @@ Một màn gom việc mỗi sáng: việc đang chờ chính giám đốc quyế
 
 **Lưu ý**
 - Tài khoản không có quyền xem một màn thì dòng đó không hiện, không phải là không có việc.
+- Dòng Khách muốn mua chưa chốt nằm ở thẻ Sales / Quầy: Sales mở ra nhắn lại từng khách.
 - Phần Sức khoẻ hệ thống: xem mục Sức khoẻ hệ thống trên Hôm nay của giám đốc.
 - Gợi ý việc nên giao và lời nói trong họp sẽ có ở bản sau.
 
@@ -1574,7 +1575,7 @@ Máy tự kiểm mỗi 15 phút: việc tự động có chạy đúng giờ kh�
 **Các bước**
 1. Mở Hôm nay của giám đốc, phần Sức khoẻ hệ thống nằm dưới Anh cần quyết.
 2. Không có sự cố thì chỉ một dòng giờ máy kiểm gần nhất.
-3. Mỗi sự cố ghi chuyện gì đang xảy ra, lần gần nhất lúc nào, bộ phận, số trường hợp, đã tồn bao lâu và việc cần làm. Ghi "Không ai phải làm gì trên app" thì chỉ để biết. Dòng có chữ Mới là mới, nặng lên hoặc tái phát.
+3. Mỗi sự cố ghi chuyện gì đang xảy ra, lần gần nhất lúc nào, bộ phận, số trường hợp, đã tồn bao lâu và việc cần làm. Chữ Mới: mới, nặng lên hoặc tái phát.
 4. Đọc xong bấm Đã xem các sự cố mới. Sự cố vẫn còn tới khi máy kiểm thấy đã hết.
 
 **Chip**
@@ -1585,10 +1586,12 @@ Máy tự kiểm mỗi 15 phút: việc tự động có chạy đúng giờ kh�
 | Chưa kiểm đủ | Không có sự cố nhưng còn nguồn chưa kiểm được (xem danh sách) |
 
 **Lưu ý**
-- Hết lỗi thì sự cố tự đóng; lỗi quay lại thì mở lại đúng sự cố cũ, ghi số lần tái phát.
-- Dòng "mục máy chưa tự kiểm (không phải lỗi)": chưa có phép kiểm tự động, không phải đang hỏng.
-- Lỗi nhẹ đi thì mức tự hạ. Lỗi ghi "chưa rõ nguyên nhân" là việc của kỹ thuật.
-- Tồn bánh tươi để lâu trong kho: bánh còn tồn mà 7 ngày không nhập xuất là tồn ảo. Kế toán đưa dòng không còn thật về 0 bằng phiếu Kiểm kê.
+- Hết lỗi thì sự cố tự đóng; lỗi quay lại thì mở lại, ghi số lần tái phát.
+- "Mục máy chưa tự kiểm": không phải đang hỏng.
+- Lỗi "chưa rõ nguyên nhân" là việc của kỹ thuật.
+- Chuyện vô hại chỉ hiện khi từ 30 lần một ngày.
+- Tin chưa có nhóm Zalo: thẻ nêu tên tin. Mở Cài đặt lõi và API, mục Nhóm nhận tin, chọn nhóm.
+- Tồn bánh tươi để lâu trong kho: 7 ngày không nhập xuất là tồn ảo. Kế toán đưa dòng không còn thật về 0 bằng phiếu Kiểm kê.
 
 ## Trần chi AI mỗi ngày
 Từ khoá: chi phí AI, trần chi, USD, Anthropic, hết tiền AI, tạm dừng AI, đã dùng AI bao nhiêu

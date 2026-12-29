@@ -149,7 +149,8 @@ def _keo_xml():
 	for _ in range(10):
 		_nhip(_KhoPI(30), b)
 	la("10 nhịp sau trong 12 giờ: không thêm dòng", len(b.dong), 1)
-	_con_su_co(b, "chu_ky_cqt")
+	# v1214 (anh Việt 29/12/2026): chuyện này vô hại và không ai phải làm gì nên thôi mở sự cố, dòng nhật ký vẫn còn.
+	la("một dòng XML không mở sự cố", T.gom_loi_lap([(d["method"], d["creation"]) for d in b.dong]), {})
 	dung("dòng giãn luôn nằm trong cửa sổ 24 giờ của màn Hôm nay", C.GIO_BAO_TAI_HONG < 24)
 	b2 = _BangLoi()
 	kho2 = _KhoPI(6, tai_duoc={"ACC-PINV-2026-00000"})

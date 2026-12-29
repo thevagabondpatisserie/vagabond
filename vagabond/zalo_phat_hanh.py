@@ -76,19 +76,22 @@ def chon_ban(cac_comment, ban_site):
 	return list(ra.values())
 
 
-def gom_trang(lay, co=100, toi_da=10):
+def gom_trang(lay, co=100, toi_da=10, du=None):
 	"""THUẦN: gom mọi trang comment, cùng cách GitHub.trang() của bộ gửi
 	Telegram. lay(so_trang) trả một danh sách. Dừng khi trang thiếu; quá
 	toi_da trang mà vẫn còn thì ném lỗi chứ không lặng lẽ bỏ phần sau.
 	Codex #452: chỉ đọc một trang 100 dòng thì biên nhận bị đẩy sang trang 2
-	sẽ mất hẳn dù GitHub trả thành công."""
+	sẽ mất hẳn dù GitHub trả thành công.
+
+	v1214: du(danh sách đã gom) trả True thì đủ, thôi đọc trang cũ hơn. Trang xếp mới trước, nên khi đã thấy bản tin của
+	bản đang chạy thì bản mới nhất của nó đã nằm trong phần đã gom."""
 	ket = []
 	for so in range(1, toi_da + 1):
 		nhom = lay(so)
 		if not isinstance(nhom, list):
 			raise ValueError("GitHub trả dữ liệu không phải danh sách ở trang %d" % so)
 		ket.extend(nhom)
-		if len(nhom) < co:
+		if len(nhom) < co or (du and du(ket)):
 			return ket
 	if lay(toi_da + 1):
 		raise ValueError("Quá %d comment mới trong %d ngày, chưa đọc hết được." % (co * toi_da, LUI_NGAY))
@@ -161,14 +164,33 @@ def moc_utc(bay_gio=None, lui_ngay=LUI_NGAY):
 	return (bay_gio.astimezone(timezone.utc) - timedelta(days=lui_ngay)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def _moc():
-	return moc_utc()
+def lui_tu_deploy(tuoi, lui_ngay=LUI_NGAY):
+	"""THUẦN: số ngày lùi, theo tuổi của bản đang chạy (timedelta, None là không biết). Bản tin [ĐÃ DEPLOY] đăng SAU khi
+	bản lên site, nên không cần đọc comment cũ hơn; chừa 2 giờ cho lệch giờ máy."""
+	if tuoi is None:
+		return lui_ngay
+	return min(float(lui_ngay), max(tuoi, timedelta(0)) / timedelta(days=1) + 2 / 24)
 
 
-def _doc_comment():
+def _tuoi_ban(ban):
+	"""Bản #vNNN đã lên site bao lâu (dòng Patch Log). Lấy hiệu hai giờ của site nên không phụ thuộc múi giờ."""
+	try:
+		luc = frappe.db.get_value("Patch Log", {"patch": ["like", "%%#v%d" % int(ban)]}, "creation", order_by="creation desc")
+		return frappe.utils.now_datetime() - frappe.utils.get_datetime(luc) if luc else None
+	except Exception:
+		return None
+
+
+def _moc(ban=None):
+	return moc_utc(lui_ngay=lui_tu_deploy(_tuoi_ban(ban) if ban else None))
+
+
+def _doc_comment(ban=None):
+	"""Comment mới của repo. ban: số bản đang chạy, biết thì chỉ đọc từ lúc bản đó lên và dừng khi thấy bản tin của nó.
+	Site 28 và 29/12: hơn 1000 comment trong 3 ngày nên nhịp nào cũng hỏng, bản tin không vào nhóm Zalo nào."""
 	import requests
 
-	tu = _moc()
+	tu = _moc(ban)
 
 	def lay(so):
 		r = requests.get(API, params={"since": tu, "sort": "updated", "direction": "desc",
@@ -176,7 +198,7 @@ def _doc_comment():
 		r.raise_for_status()
 		return r.json()
 
-	return gom_trang(lay)
+	return gom_trang(lay, du=(lambda ds: bool(chon_ban(ds, ban))) if ban else None)
 
 
 def quet():
@@ -204,10 +226,12 @@ def quet():
 	except (TypeError, ValueError):
 		pass
 	try:
-		cac = _doc_comment()
+		cac = _doc_comment(ban)
 	except Exception as e:
 		if not loi_tam(e):
-			frappe.log_error(frappe.get_traceback(), "zalo_phat_hanh: khong doc duoc ban tin tren GitHub")
+			from vagabond import loi_gian
+
+			loi_gian.ghi("zalo_phat_hanh: khong doc duoc ban tin tren GitHub", frappe.get_traceback(), gio=12, fr=frappe)
 			return 0
 		s = giay_nghi(getattr(getattr(e, "response", None), "headers", None), bay)
 		nho.set_value("zph_nghi_den", bay + s, expires_in_sec=s)

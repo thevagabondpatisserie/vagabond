@@ -193,6 +193,7 @@ TEN_NHOM = {"ban_hang": "Bán hàng, ghi sổ hoá đơn", "don_web": "Đơn web
 	"kenh_zalo": "Tin Zalo nội bộ", "hop_thu_khach": "Madeleine", "pancake_tin": "Tin nhắn qua Pancake",
 	"chu_ky_cqt": "Hoá đơn mua, tệp XML", "dung_lai_hddt": "Hoá đơn mua, đọc dòng hàng",
 	"hddt_cho_xuat": "Hoá đơn điện tử chờ xuất", "mo_hinh_ai": "Trợ lý AI", "van_don": "Đơn giao hàng",
+	"thong_bao": "Thông báo trên điện thoại, máy tính", "zalo_phat_hanh": "Tin phát hành vào nhóm Zalo",
 	"frappe": "Máy chủ ERPNext", "khac": "Các phần khác"}
 
 
@@ -231,6 +232,13 @@ CHUYEN_LOI = (
 	("chu_ky_cqt: M-Invoice từ chối tải XML", NHE, "M-Invoice không cho tải tệp XML của hoá đơn mua, tệp gửi qua email vẫn vào", ""),
 	("hop_thu_khach: chưa lấy được tên khách", NHE, "có khách nhắn tin mà chưa lấy được tên, tin nhắn vẫn vào đủ", ""),
 	("pancake_tin: chưa lấy được tên khách", NHE, "có khách nhắn tin mà chưa lấy được tên, tin nhắn vẫn vào đủ", ""),
+	("thong_bao: gui that bai", VUA, "có máy của nhân viên không nhận được thông báo của app, các máy khác vẫn nhận",
+		"Kỹ thuật đọc nhật ký lỗi để biết máy nào; người dùng máy đó tắt rồi bật lại thông báo ở Cài đặt."),
+	("thong_bao: may chu day ban", NHE, "máy chủ thông báo của Apple, Google hoặc Microsoft bận trong chốc lát", ""),
+	("zalo_phat_hanh: khong doc duoc ban tin", NHE, "chưa đọc được bản tin cập nhật app để gửi vào nhóm Zalo",
+		"Kỹ thuật kiểm bản tin [ĐÃ DEPLOY] của bản đang chạy đã đăng chưa."),
+	("van_don: đơn cũ không đọc được từ Pancake", NHE, "có đơn quá ngày giao vẫn để mở mà Pancake không trả thông tin nữa",
+		"Sales mở Vận đơn, xem đơn quá ngày giao còn mở, đơn nào giao xong rồi thì chuyển sang Đã giao."),
 	("Zalo giám đốc: chưa", VUA, "có tin Zalo của giám đốc chưa đọc hoặc chưa soạn được, vài phút sau máy thử lại",
 		"Giám đốc mở Hôm nay của giám đốc, phần Tin Zalo chờ trả lời, xem câu báo lỗi ở đó."),
 	("ban_hang: lech tong don Pancake", VUA, "có đơn Pancake lệch tổng tiền với hoá đơn", "Sales mở đơn lệch, sửa lại cho khớp số khách trả."),
@@ -261,11 +269,25 @@ def _kieu(tieu_de):
 	return re.sub(r"\d+", "0", str(tieu_de or "").strip())
 
 
+DAU_THIEU_NHOM = "Zalo: chưa có nhóm nhận"
+
+
+def _ten_tin_thieu(x):
+	"""v1214: nêu tên từng loại tin chưa có nhóm (tên trong danh mục tin của kenh_zalo), để biết phải chọn nhóm cho tin nào."""
+	ds = sorted(x.get("tin") or ())
+	return ": " + ", ".join(ds[:6]) + (" và %d loại khác" % (len(ds) - 6) if len(ds) > 6 else "") if ds else ""
+
+
+def _vo_hai(x):
+	"""v1214: mọi dòng của nhóm đều là chuyện đã biết, mức nhẹ và không ai phải làm gì."""
+	return bool(x["chuyen"]) and sum(x["chuyen"].values()) == x["so"] and all(CHUYEN_LOI[i][1] == NHE and not CHUYEN_LOI[i][3] for i in x["chuyen"])
+
+
 def loi_lap(nhom, x):
 	"""(mức, ảnh hưởng, việc cần làm) của một nhóm trong gom_loi_lap, nói rõ từng chuyện và lần gần nhất."""
 	biet = sorted(x.get("chuyen", {}).items(), key=lambda p: (-CHUYEN_LOI[p[0]][1], -p[1], p[0]))
 	la = x["so"] - sum(n for _, n in biet)
-	cau = ["%s (%d lần)" % (CHUYEN_LOI[i][2], n) for i, n in biet]
+	cau = ["%s%s (%d lần)" % (CHUYEN_LOI[i][2], _ten_tin_thieu(x) if CHUYEN_LOI[i][0] == DAU_THIEU_NHOM else "", n) for i, n in biet]
 	viec = []
 	for i, _ in biet:
 		if CHUYEN_LOI[i][3] and CHUYEN_LOI[i][3] not in viec:
@@ -289,7 +311,11 @@ def gom_loi_lap(dong, nguong=5):
 	v1061: nhóm chung "khac" chứa lỗi KHÁC nhau của nhiều phần, cộng dồn thì thành "một lỗi lặp 11 lần"
 	không có thật. Nhóm này chỉ tính khi một KIỂU lỗi đủ `nguong` dòng, hoặc cả đống từ NGUONG_LE dòng
 	(roi=True). chuyen: {số thứ tự trong CHUYEN_LOI: số dòng};
-	gian_la: có dòng giãn của lỗi CHƯA có trong CHUYEN_LOI."""
+	gian_la: có dòng giãn của lỗi CHƯA có trong CHUYEN_LOI.
+
+	v1214 (anh Việt 29/12/2026 "xử hết lỗi sự cố trong màn"): nhóm chỉ gồm chuyện đã biết là vô hại, không ai phải làm gì
+	(M-Invoice không cho tải XML, khách chưa lấy được tên) thì không mở sự cố khi dưới NGUONG_LE dòng: để đó thẻ không bao
+	giờ hết và che mất lỗi thật. Từ NGUONG_LE dòng trở lên là bất thường nên vẫn báo. Nhật ký lỗi vẫn còn đủ dòng."""
 	from vagabond.loi_gian import la_dong_gian
 
 	g = {}
@@ -298,10 +324,12 @@ def gom_loi_lap(dong, nguong=5):
 		if td in BO_QUA_LOI_LAP or td.startswith(BO_QUA_DAU):
 			continue
 		n = nhom_loi(tieu_de)
-		x = g.setdefault(n, {"so": 0, "dau": lan, "cuoi": lan, "gian": False, "gian_la": False, "roi": False, "chuyen": {}, "kieu": {}})
+		x = g.setdefault(n, {"so": 0, "dau": lan, "cuoi": lan, "gian": False, "gian_la": False, "roi": False, "chuyen": {}, "kieu": {}, "tin": set()})
 		x["so"] += 1
 		x["gian"] = x["gian"] or la_dong_gian(tieu_de)
 		c, k = chuyen_loi(td), _kieu(td)
+		if td.startswith(DAU_THIEU_NHOM + " tin "):
+			x["tin"].add(td[len(DAU_THIEU_NHOM + " tin "):])
 		if c is not None:
 			x["chuyen"][c] = x["chuyen"].get(c, 0) + 1
 		elif la_dong_gian(tieu_de):
@@ -316,7 +344,7 @@ def gom_loi_lap(dong, nguong=5):
 		x["roi"] = True
 		if x["so"] < NGUONG_LE:
 			del g["khac"]
-	return {k: v for k, v in g.items() if v["so"] >= nguong or v["gian"]}
+	return {k: v for k, v in g.items() if (v["so"] >= nguong or v["gian"]) and not (_vo_hai(v) and v["so"] < NGUONG_LE)}
 
 
 def muc_loi_lap(so, gian=False):
