@@ -158,7 +158,7 @@ Dùng cho đơn in ấn, đơn đặt sản xuất có điều khoản cọc. Kh
 
 **Lưu ý**
 - Hoá đơn về thì cấn theo mục "Nối hoá đơn về sau vào phiếu chi trả trước".
-- Hoá đơn mới có một phần hoặc còn chờ ghi sổ thì hệ thống chỉ nhắc, vẫn lập được.
+- Hoá đơn mới có một phần hoặc còn chờ ghi sổ thì chỉ nhắc, vẫn lập được.
 
 ## Nối hoá đơn về sau vào phiếu chi trả trước
 Từ khoá: nối hoá đơn về sau, cấn trừ, cấn cọc, cọc đã chi, trả trước, hoá đơn đến sau, phân bổ, allocate, offset, khớp sao kê cọc, đính UNC sau
