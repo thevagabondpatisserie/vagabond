@@ -450,6 +450,21 @@ function htkSheetTim(o) {
 
 /* ==================== 1. Danh sách hội thoại ==================== */
 
+/* v1201 nút chuông tin khách trên đầu Madeleine, cạnh nút cài đặt: đứng ở hàng ô tìm thì ô tìm hẹp tới mức không gõ được. */
+function htkNutChuong(than) {
+  var a = than.parentNode && than.parentNode.querySelector('#vgbAct');
+  if (!a) return;
+  var cg = document.createElement('button'); cg.className = 'ic'; cg.setAttribute('data-tinchuong', '1');
+  var ve = function () {
+    cg.innerHTML = htkIc(tinBat() ? 'bell' : 'bell-off', 20) || (tinBat() ? '&#128276;' : '&#128277;');
+    cg.title = tinBat() ? 'Chuông tin khách: đang bật' : 'Chuông tin khách: đang tắt';
+    cg.setAttribute('aria-label', cg.title);
+  };
+  ve();
+  cg.onclick = function () { gmbMoChonChuong('tin', function () { ve(); HTK_NHIP.thoi = 0; htkNhipChay(); }); };
+  a.parentNode.insertBefore(cg, a);
+}
+
 async function scrHopThu() {
   htkCss();
   htkXaNhap();
@@ -458,6 +473,7 @@ async function scrHopThu() {
   var than = frame('Madeleine', '<div id="hkDs"><div class="hk-tb">Đang tải hội thoại...</div></div>', {
     phu: 'Chat tư vấn khách', action: htkIc('settings', 20) || '⚙', onAction: function () { go(scrCaiDatTroLy); }
   });
+  htkNutChuong(than);
   var el = than.querySelector('#hkDs');
   await htkNapDs(el, {
     con: conNay,
@@ -485,29 +501,47 @@ function htkHen(el, ms, fn, con) {
   }
   t = setTimeout(lap, ms);
   HTK_NHIP.ds.push({ con: con2, lap: lap });
+  HTK_NHIP.thoi = 0;
   htkNhipChay();
 }
 
 /* v1082 (anh Việt 27/12, tăng tốc tối đa): hỏi máy chủ "có gì mới không" mỗi 3 giây, lời trả chỉ là một mã
    ngắn. Mã đổi thì tải lại ngay mọi khung đang mở, không chờ đủ 15 giây. Hỏi hỏng thì còn nhịp 15 giây. */
-var HTK_NHIP = { ds: [], ma: null, hen: 0 };
+/* v1201: còn bật chuông tin khách thì rời Madeleine hay chuyển sang tab khác vẫn hỏi, thưa hơn (15 giây), chỉ để kêu; các khung không
+   tải lại. Tính theo giờ thật, không đếm lượt: tab khuất thì trình duyệt giãn setTimeout tới một phút một lượt. */
+var HTK_NHIP = { ds: [], ma: null, hen: 0, luc: 0, nghe: {} };
 function htkNhipChay() {
   if (HTK_NHIP.hen) return;
   HTK_NHIP.hen = setTimeout(async function () {
     HTK_NHIP.ds = HTK_NHIP.ds.filter(function (m) { return m.con(); });
-    if (HTK_NHIP.ds.length && !document.hidden) {
+    var xem = HTK_NHIP.ds.length && !document.hidden;
+    if (xem || (tinBat() && Date.now() - HTK_NHIP.luc >= 14000)) {
+      HTK_NHIP.luc = Date.now();
       try {
-        var ma = ((await api(HTK_M + 'nhip')) || {}).n || '';
-        if (ma !== HTK_NHIP.ma) {
+        var r = (await api(HTK_M + 'nhip')) || {}, ma = r.n || '';
+        if (tinCoMoi(HTK_NHIP.nghe, r)) tinBao(tinMoc(HTK_NHIP.nghe));
+        if (xem && ma !== HTK_NHIP.ma) {
           HTK_NHIP.ma = ma;
           HTK_NHIP.ds.forEach(function (m) { m.lap(); });
         }
-      } catch (e) { }
+      } catch (e) {
+        /* Đăng xuất, hay người khác vào mà không có vai Sales: thôi nghe. Mất mạng thì vẫn hỏi tiếp. */
+        if (e && (e.status === 401 || e.status === 403)) HTK_NHIP.thoi = S.user || 1;
+      }
     }
     HTK_NHIP.hen = 0;
-    if (HTK_NHIP.ds.length) htkNhipChay();
+    if (HTK_NHIP.ds.length || (tinBat() && !HTK_NHIP.thoi)) htkNhipChay();
   }, 3000);
 }
+
+/* v1201: người mở được Madeleine chạm vào app là chuông bắt đầu nghe, không phải mở Madeleine trước. Nghe theo cú chạm vì trình
+   duyệt cũng chỉ cho phát tiếng sau khi chạm. Để lắng nghe suốt: quyền có thể tải xong sau cú chạm đầu, hoặc đổi người đăng nhập. */
+function htkTuNghe() {
+  if (HTK_NHIP.hen || !tinBat() || !tcCo('HTK') || HTK_NHIP.thoi === (S.user || 1)) return;
+  HTK_NHIP.thoi = 0; HTK_NHIP.nghe = {};
+  htkNhipChay();
+}
+try { document.addEventListener('click', htkTuNghe, true); } catch (e) { }
 
 /* o: {con, chon(ht), dangChon, ngam (tải lại không hiện Đang tải), them (trang sau)} */
 async function htkNapDs(el, o) {
@@ -3716,6 +3750,7 @@ async function htkMay() {
   var than = frame('Madeleine', '<div class="hk-m3"><div id="hkC1"></div><div id="hkC2"><div class="card"><div class="hk-tb">Chọn một hội thoại bên trái.</div></div></div><div id="hkC3"></div></div>', {
     phu: 'Chat tư vấn khách', action: htkIc('settings', 20) || '⚙', onAction: function () { go(scrCaiDatTroLy); }
   });
+  htkNutChuong(than);
   var c1 = than.querySelector('#hkC1'), c2 = than.querySelector('#hkC2'), c3 = than.querySelector('#hkC3');
   var chon = '';
   /* tuMo: máy tự mở khách đầu danh sách, chưa ai đọc (v1116). */

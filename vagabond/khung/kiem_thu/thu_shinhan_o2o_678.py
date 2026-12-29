@@ -28,7 +28,7 @@ if "frappe.rate_limiter" not in sys.modules:
 if not hasattr(_fr.utils, "get_url"):
 	_fr.utils.get_url = lambda *a, **k: "https://vagabond.test"
 
-from vagabond import ck_ban, ghi_so_dieu_kien, pt_ck, qr_chuyen_khoan, tai_khoan, tu_chot_ck  # noqa: E402
+from vagabond import chiem_sao_ke, ck_ban, ghi_so_dieu_kien, ma_bill, pt_ck, qr_chuyen_khoan, tai_khoan, tu_chot_ck  # noqa: E402
 from vagabond import thanh_toan_nhieu as ttn  # noqa: E402
 from vagabond import uu_dai_ban as u  # noqa: E402
 from vagabond.khung.kiem_thu.thu_uu_dai_ban_643 import _hd  # noqa: E402
@@ -161,12 +161,17 @@ def _tu_chot_thuan():
 # ------------------------------------------------------------ chạm hệ
 
 @contextlib.contextmanager
-def _chot_gia(si, nhan=None, gd=("ACC-BTN-1",), tk=(BA_MB,), chu=None, dong=(), ud_doi=False, pt_nguon=None):
+def _chot_gia(si, nhan=None, gd=("ACC-BTN-1",), tk=(BA_MB,), chu=None, dong=(), ud_doi=False, pt_nguon=None, mo_ta=MA):
 	"""Hệ giả quanh tu_chot_ck.thu_chot: bill si, SePay nhận `nhan` cho mã bill
 	qua các dòng gd ở các tài khoản tk."""
 	vet = {"khoa": [], "chot": [], "zalo": [], "sau": [], "commit": 0}
 	bh = types.ModuleType("vagabond.ban_hang")
-	bh._sepay_bill = lambda ma: ({"nhan": si.grand_total if nhan is None else nhan, "gd": list(gd)} if ma == MA else {})
+	def sepay_bill(ma):
+		# Cộng tiền bằng phép thật: `mo_ta` là chữ của dòng đầu, số tiền nằm hết ở dòng đầu.
+		dong = [{"ten": t, "mo_ta": MA if i else mo_ta, "tien": 0 if i else si.grand_total if nhan is None else nhan} for i, t in enumerate(gd)]
+		theo, bo = chiem_sao_ke.cong_tien(dong, [ma], ma_bill.RE_MA)
+		return chiem_sao_ke.danh_dau_nhieu_ma(theo, bo, dong).get(ma) or {}
+	bh._sepay_bill = sepay_bill
 	bh._pt_cho_nguon = lambda n: pt_nguon if pt_nguon is not None else ["Tiền mặt", "Chuyển khoản", "Chuyển khoản - Shinhan"]
 	bh._ghi_vet = lambda n, v, c: vet["chot"].append(v)
 	dss = types.ModuleType("vagabond.doi_soat_sepay")
@@ -192,6 +197,7 @@ def _chot_gia(si, nhan=None, gd=("ACC-BTN-1",), tk=(BA_MB,), chu=None, dong=(), 
 			patch.object(vagabond, "ban_hang", bh, create=True), patch.object(vagabond, "doi_soat_sepay", dss, create=True), \
 			patch.object(vagabond, "pt_thanh_toan", ptt, create=True), patch.object(vagabond, "tra_truoc_khach", trtk, create=True), \
 			patch.object(_fr, "get_doc", side_effect=get_doc), \
+			patch.object(_fr, "get_all", side_effect=lambda dt, **k: [], create=True), \
 			patch.object(_fr.db, "sql", side_effect=lambda q, p=None, **k: [(b,) for b in tk], create=True), \
 			patch.object(_fr.db, "commit", lambda: vet.__setitem__("commit", vet["commit"] + 1), create=True), \
 			patch.object(ttn, "dong_cua", lambda n: list(dong)), \
@@ -239,6 +245,29 @@ def _tu_chot_chan():
 	si = _hd(custom_pancake_display_id="HDB-1")
 	with _chot_gia(si):
 		la("mã không phải mã bill", tu_chot_ck.thu_chot(si.name)["ly_do"], "khong_ma")
+
+
+@ca("v1197 một lần chuyển ghi hai mã: không tự chốt bill nào, không lưu, không báo quầy; một mã ghi hai lần vẫn tự chốt")
+def _hai_ma():
+	kq = []
+	for mo_ta in ("QR " + MA + " VGBX5MNP", "QR " + MA + " VGB2612E0042", "QR " + MA + " " + MA):
+		si = _hd(custom_pancake_display_id=MA)
+		with _chot_gia(si, mo_ta=mo_ta) as vet:
+			r = tu_chot_ck.thu_chot(si.name)
+		kq.append((r["ok"], r.get("ly_do"), si.vgb_tam_tinh, si.luu, len(vet["zalo"])))
+	la("hai bill, bill và đơn đặt trước, một mã", kq, [(0, "nhieu_ma", 1, 0, 0)] * 2 + [(1, None, 0, 1, 1)])
+	b = {"vgb_tam_tinh": 1, "grand_total": 9}
+	la("khoản rõ thiếu, khoản rõ đủ", [tu_chot_ck.ly_do_khong_chot(b, n, 0, {"x"}, False, True) for n in (1, 9)], ["nhieu_ma", ""])
+
+
+@ca("v1197 đường dò theo ô số đơn: bill quầy có khoản ghi hai mã thì không cộng lại dòng đó; khoản một mã và đơn Pancake giữ nguyên")
+def _so_don_hai_ma():
+	from vagabond.chiem_sao_ke import tien_so_don
+
+	theo = {MA: {"nhan": 9}, "118801": {"nhan": 7}}
+	la("bill quầy", [tien_so_don(theo, {"custom_pancake_display_id": MA}, n) for n in (1, 0)], [{}, {"nhan": 9}])
+	la("đơn Pancake", [tien_so_don(theo, {"custom_pancake_display_id": "118801"}, n) for n in (1, 0)], [{"nhan": 7}] * 2)
+	la("không có gì", [tien_so_don(t, r, 1) for t, r in ((None, {}), (theo, {"custom_pancake_display_id": None}))], [{}, {}])
 
 
 @ca("v678 webhook SePay: tiền vào có mã bill thì xếp đúng một việc tự chốt mỗi mã sau commit; tiền ra, không mã thì không xếp; lỗi không ném ra webhook")

@@ -118,14 +118,36 @@ Chọn Chuyển khoản thì máy hiện mã QR điền sẵn số tiền và n�
 |---|---|
 | Chưa khai số tài khoản nhận chuyển khoản nên chưa sinh được mã QR | Nhờ quản lý khai tài khoản nhận tiền của điểm bán |
 | Khoản này đã gắn cho hoá đơn ... | Một khoản tiền chỉ thuộc một hoá đơn, chọn khoản khác |
-| Bill mang mã ... (đang chờ lưu, sau 15 phút chưa ai lưu thì gắn được) | Có thể bill đó đang hiện mã QR ở máy khác. Chờ đủ 15 phút rồi dò lại |
+| Bill mang mã ... (đang chờ lưu, sau 15 phút chưa ai lưu thì gắn được) | Bill đó có thể đang mở ở máy khác. Chờ đủ 15 phút rồi dò lại |
+| Khách ghi hai mã trong một lần chuyển | Cộng các bill, so với tiền đã nhận, đúng thì lưu |
 
 **Lưu ý**
 - Hoá đơn chưa lưu thì dò chỉ để xem tiền về chưa; lưu xong mới gắn được.
-- Đơn Pancake đã có tài khoản riêng của đơn, đừng gửi thêm mã QR khác cho khách, tiền sẽ mất đường đối soát tự động.
+- Đơn Pancake đã có tài khoản riêng, đừng gửi mã QR khác cho khách.
 - Bill chuyển khoản chưa về đủ tiền thì máy chưa tự ghi sổ.
 - Quản lý cửa hàng xem mọi bill chuyển khoản trong ngày ở màn Đối soát chuyển khoản: xem mục "Đối soát bill trả chuyển khoản mọi điểm bán" (chương Kế toán).
 
+
+## Bán tại quầy: điện thoại báo khi khách chuyển khoản
+Từ khoá: báo tiền về, thông báo chuyển khoản, SePay, thay Lark, thông báo điện thoại, tiền về quầy, đã nhận tiền
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Thu ngân, người đứng quầy | Bán tại quầy (/ban-tai-quay) | Chạm vào thông báo trên điện thoại |
+
+Khách chuyển khoản cho bill quầy thì điện thoại của người đứng quầy đang trong ca nhận thông báo: mã bill, số tiền, đã đủ hay còn thiếu.
+
+**Các bước**
+1. Quản lý khai tên một lần: Cài đặt, Điểm bán, chọn điểm, mục Nhân viên đứng điểm này, thêm người, bấm [[Lưu]].
+2. Người đứng quầy bật một lần trên điện thoại của mình: Cài đặt, [[Thông báo trên điện thoại]].
+3. Khi có thông báo, chạm vào để mở Bán tại quầy. Đang làm bill thì bill đó giữ nguyên.
+4. Thông báo ghi "không ghi mã bill": bấm [[Dò tiền chuyển khoản]] để tìm đúng khoản rồi gắn vào hoá đơn.
+5. Thông báo ghi "hai mã trong một lần chuyển": cộng các bill khách trả, so với số tiền đã nhận rồi mới chốt.
+
+**Lưu ý**
+- Chỉ báo tiền khách chuyển khoản cho quầy. Tiền thẻ Shinhan kết toán và tiền vào tài khoản công ty không báo.
+- Thông báo không có số dư tài khoản.
+- Trong giờ bán 7h tới 22h, chưa ai Vào ca thì báo mọi người của điểm. Ngoài giờ chỉ báo người còn trong ca.
 
 ## Bill chuyển khoản bị mất, huỷ nhầm hoặc bớt giá
 Từ khoá: app tải lại, mất bill, mở lại bill, chọn nhầm điểm bán, huỷ bill đã nhận tiền, lập lại bill, tiền dính bill cũ, bớt giá, khách trả thừa, chuyển lại tiền dư
@@ -2088,7 +2110,7 @@ Từ v678 (giám đốc chốt 20/11/2026: hệ thống tự chốt).
 
 **Bạn cần làm**
 1. Quầy: thấy tin bàn đã chuyển khoản thì không thu nữa.
-2. Bill không tự chốt (chuyển thiếu, thiếu mã bill, bill chia nhiều cách trả): bấm Dò tiền chuyển khoản rồi chốt như cũ.
+2. Bill không tự chốt (chuyển thiếu, thiếu mã bill, một lần chuyển ghi hai mã bill, bill chia nhiều cách trả): bấm Dò tiền chuyển khoản rồi chốt như cũ.
 
 **Lưu ý**
 - Hệ thống chỉ chốt, ghi sổ vẫn theo nhịp và kiểm tiền lại lần nữa. Khách gọi thêm món sau khi lấy mã thì trang tự lấy số tiền mới.
@@ -3614,6 +3636,28 @@ Từ khoá: thông báo khách nhắn, chuông chat khách, tắt thông báo ch
 - Bấm Gửi là tin hiện ngay, gõ tiếp câu sau được. Tin gửi hỏng thì bấm [[Gửi lại]] ngay dưới tin.
 - Tin ghi chưa biết khách nhận chưa: xem lại trên kênh của khách trước khi gửi câu khác.
 - Bấm Xếp loại ở đầu màn để phân loại chat bằng tay, không cần bật trợ lý. Hàng này đứng yên khi cuộn.
+
+## Madeleine: tiếng chuông khi khách nhắn
+Từ khoá: chuông tin nhắn, tiếng chuông chat, âm báo tin khách, đổi chuông chat, tắt tiếng, khách nhắn không kêu, chat tư vấn khách
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quản lý | Madeleine | Biểu tượng chuông ở hàng nút trên cùng, [[Nghe thử]] |
+
+Khách nhắn tới là máy đang mở app kêu một tiếng ngắn, kể cả khi bạn đang ở màn khác của app. Tiếng này khác chuông đơn gọi món và âm báo tiền về.
+
+**Các bước**
+1. Vào app, chạm vào màn một lần. Từ lúc đó máy bắt đầu nghe tin, không cần mở Madeleine.
+2. Muốn đổi tiếng: mở Madeleine, bấm biểu tượng chuông cạnh nút cài đặt, chọn Hai nốt (có sẵn), Giọt nước hoặc Ba tiếng gõ. Bấm là nghe luôn.
+3. Không muốn máy này kêu: chọn Tắt tiếng. Biểu tượng chuông có gạch chéo.
+
+**Lưu ý**
+- Mỗi máy nhớ kiểu của máy đó. Khách gửi liền nhiều câu thì 10 giây mới kêu một lần. Sales trả lời thì không kêu.
+- Đang mở Madeleine thì kêu sau vài giây. Ở màn khác thì chậm khoảng 15 giây, để app chạy ngầm sau cửa sổ khác thì có thể chậm tới một phút.
+- Tải lại trang hay mở lại app thì chạm vào màn một lần nữa, trình duyệt mới cho phát tiếng.
+- Ai mở được Madeleine thì máy người đó kêu. Máy nào không trực chat thì chọn Tắt tiếng.
+- Khoá màn hình hay đóng app thì không có tiếng này, vẫn nhận thông báo trên điện thoại như trước.
+- Zalo riêng: chỉ máy đang đăng nhập tài khoản của chủ số kêu.
 
 ## Madeleine: khách nhắn nhiều kênh chung một khung chat
 Từ khoá: gộp chat, gộp kênh, khách nhắn Facebook và Zalo, trùng số điện thoại, trả lời qua kênh nào, tách chat, gộp nhầm, chat tư vấn khách

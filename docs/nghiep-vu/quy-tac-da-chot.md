@@ -646,6 +646,18 @@
 - Đợt 2 của "Làm trọn, chia hai đợt". Tiền đã ra thì sao kê là căn cứ của tài khoản chi: máy điền theo sao kê, nhưng kế toán phải thấy rõ hồ sơ nào, từ tài khoản nào và bấm Ghi nhận thì mới đổi và ghi sổ.
 - Một lô chỉ chi từ một tài khoản: chọn lẫn thì máy tách ngay lúc lập, không để dòng lệch bị chặn rồi bắt kế toán bỏ ra lập lại.
 
+## Báo tiền chuyển khoản cho quầy (anh Việt 29/12/2026, v1197)
+- Nguyên văn: "cả sale và cả quầy chứ nhỉ. Còn tiền mà về shinhan như kiểu tiền cà thẻ thì đâu cần báo đúng không, chỉ là báo những cái có giao dịch do các bạn làm thôi, số dư các bạn cũng không được xem".
+- Chỉ báo tiền vào có mã bill quầy hoặc vào tài khoản riêng của một điểm bán. Tiền thẻ kết toán, khách sỉ trả nợ, tiền vào thẳng tài khoản công ty không báo. Không bao giờ ghi số dư.
+- Mỗi giao dịch báo một lần. Sao kê đã kéo về trước webhook thì webhook tới vẫn báo, nếu giao dịch chưa quá 30 phút; nạp bù sao kê cũ không báo.
+- Báo người khai ở Cài đặt điểm bán đang trong ca, một nơi `bao_tien_quay.py`. Chỉ báo, không chốt bill, không ghi sổ. Ca chốt `thu_bao_tien_quay_1190` (khung và bench).
+
+## Một lần chuyển ghi hai mã bill thì máy không tự chốt (29/12/2026, v1197)
+- Nối tiếp luật v678 "hệ thống sẽ tự chốt luôn": chỉ tự chốt khi biết chắc tiền của bill nào. Khách ghi hai mã (hai bill, hay một bill và một đơn đặt trước) trong một lần chuyển thì để thu ngân đối chiếu rồi chốt, không tự chia tiền.
+- Anh Việt 29/12/2026: màn QR gặp nhiều mã thì "yêu cầu đối soát thủ công". Mọi chỗ báo đã nhận đủ (hai màn QR, danh sách hoá đơn, Đối soát chuyển khoản, Chốt ca, khối tiền thừa) chỉ tính lần chuyển ghi một mã, đọc qua `chiem_sao_ke.phan_ro`.
+- Bill quầy mang mã bill cả ở ô số đơn, nên đường dò theo số đơn cũng phải bỏ khoản ghi hai mã (`chiem_sao_ke.tien_so_don`). Thu ngân gắn tay số ngân hàng vào bill là đã đối soát, thôi nhắc.
+- Không chặn thu ngân chốt tay, không đổi bước ghi sổ. Ca chốt `thu_hai_ma_bill_1190` (bench) và ca v1197 trong `thu_shinhan_o2o_678`, `thu_bao_tien_quay_1190`.
+
 ## Màn Đơn hàng: đơn mới không sót, không dễ nhầm (anh Việt giao 29/12/2026, v1186)
 - Nguyên văn: "sửa triệt để làm sao cho giao diện của phần này thật tối ưu, không dễ nhầm lẫn". Sales xin: sắp xếp đơn mới đặt lên trước hoặc theo ngày giao, giờ khách đặt và nhãn Mới trên từng đơn, dán nhiều mã một lần.
 - Nút tên là "Khách mới đặt", không gọi "Mới đặt trước": dễ hiểu nhầm là đơn đặt trước hay đơn giao trong ngày (anh Việt hỏi lại 29/12/2026).
@@ -675,3 +687,9 @@
 - Không có đường tự gửi. Muốn tự trả lời loại tin nào thì phải hỏi giám đốc trước, kèm loại tin và câu mẫu.
 - Chỉ chủ số Zalo đọc được. Nội dung mã hoá, xử lý xong hay tắt đọc thì xoá. Chuông, nhật ký lỗi không mang nội dung tin.
 - Tiền, lương, giá, nhân sự: AI chỉ soạn câu ghi nhận hoặc hỏi thêm, không tự hứa, không tự duyệt.
+
+## Tiếng chuông trong app khi khách nhắn (anh Việt yêu cầu 29/12/2026, v1201)
+
+- Anh Việt: "Chắc phải làm thêm cả tiếng chuông báo cho tin nhắn đến của khách hàng". Khách nhắn vào Madeleine thì máy đang mở app kêu, mặc định bật cho người mở được Madeleine, nghe từ cú chạm đầu tiên trong app, mỗi máy tự đổi tiếng hoặc tắt.
+- Chỉ tin của khách mới kêu, tin tiệm gửi và tin cũ kênh gửi bù quá 10 phút thì không. Kêu tối đa một lần mỗi 10 giây. Zalo riêng chỉ kêu ở máy của chủ số.
+- Thông báo điện thoại (gộp, quá 2 phút chưa trả lời) giữ nguyên. Ca chốt `thu_chuong_tin_1201`, bench `thu_chat_rieng_1144`.

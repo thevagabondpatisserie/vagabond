@@ -8243,6 +8243,8 @@ function vgbDangNhap() {
 function vgbMoTuThongBao(url, lan, chac) {
   var d = vgbDichHopLe(url), q = d.indexOf('?'), k = VGB_DUONG[(q >= 0 ? d.slice(0, q) : d).slice(1)];
   if (!k || !S.user || S.user === 'Guest') return false;
+  /* v1197: báo tiền quầy khi đang bán: ở yên trên bill đang làm, không hỏi, không mở lại màn. */
+  if (k === 'POS' && S.duong[S.duong.length - 1] === 'ban-tai-quay') return true;
   if (document.querySelector('.sh')) {
     if ((+lan || 0) < 120) setTimeout(function () { vgbMoTuThongBao(url, (+lan || 0) + 1); }, 500);
     return false;
@@ -21033,7 +21035,7 @@ function posMaBill(maDiem) {
   return posTienTo(maDiem) + s;
 }
 function posMoi() {
-  posSepayNhan = 0; posSepayGoiY = 0;
+  posSepayNhan = 0; posSepayGoiY = 0; posSepayNhieu = null;
   /* Chế độ mặc định phải là chế độ CÓ THẬT của điểm bán này. Điểm Sales
      Online không bán tại chỗ, để nguyên 'Tại chỗ' là máy chủ từ chối đơn với
      câu "Nguồn đơn (trống) không có trong danh mục". */
@@ -21056,9 +21058,21 @@ var posSepayNhan = 0, posPollId = null;
    nham ngay, thu ngan tra banh ma tien chua ve. Nen o day chi DEM, roi moi
    thu ngan bam nut "Do tien chuyen khoan" de tu nhin va tu chon. */
 var posSepayGoiY = 0;
+/* v1197: khách ghi hai mã trong một lần chuyển. Máy không biết phần nào của
+   bill này nên không báo ĐÃ NHẬN ĐỦ, chỉ mời đối soát tay. null: không có;
+   còn lại là số tiền của các lần chuyển đó. */
+var posSepayNhieu = null;
+/* Mã bill mà ba số trên đang nói tới. Mở xem bill khác thì không được mang
+   chữ ĐÃ NHẬN ĐỦ của bill này sang. */
+var posSepayMa = '';
+function posNhieuMaChu(tien) {
+  return '⚠ <b>Khách ghi hai mã trong một lần chuyển' + (tien > 0 ? ' ' + money(tien) + '&nbsp;đ' : '') + '.</b> Hệ thống không biết phần nào của hoá đơn này. ' +
+    'Đối soát tay: cộng các hoá đơn khách trả, so với số tiền đã nhận, đúng thì lưu từng hoá đơn.';
+}
 function posPollTat() { if (posPollId) { clearInterval(posPollId); posPollId = null; } }
 function posPollBat(ma, tien) {
   posPollTat();
+  if (ma !== posSepayMa) { posSepayMa = ma; posSepayNhan = 0; posSepayGoiY = 0; posSepayNhieu = null; }
   posPollId = setInterval(async function () {
     /* Roi man tinh tien thi tu tat, khoi goi may chu vo ich. */
     if (!document.getElementById('posNd')) return posPollTat();
@@ -21068,6 +21082,8 @@ function posPollBat(ma, tien) {
       if (kq && flt0(kq.nhan) > posSepayNhan) { posSepayNhan = flt0(kq.nhan); doi = true; }
       var gy = kq ? (parseInt(kq.goi_y, 10) || 0) : 0;
       if (gy !== posSepayGoiY) { posSepayGoiY = gy; doi = true; }
+      var nm = kq && kq.nhieu_ma ? flt0(kq.nhan_chung) : null;
+      if (nm !== posSepayNhieu) { posSepayNhieu = nm; doi = true; }
       if (doi && document.getElementById('posNd')) go(scrPosQuay, true);
       if (kq && kq.du) { posPollTat(); if (typeof tienBao === 'function') tienBao(kq.nhan, 'ck:' + ma); }
     } catch (e) { }
@@ -23077,7 +23093,9 @@ function posKhoiQr(noiDung, tien, nguon, maDiem, pt) {
   if (!url) return posQrLoi(q,noiDung,tien);
   if (!tien) return '<div style="font-size:13px;color:#6b7280">Thêm món vào hoá đơn rồi mã QR chuyển khoản sẽ hiện ra đây.</div>';
   /* Tien ve du la khoi nay tu doi mau xanh - poll SePay 5 giay mot lan. */
-  if (posSepayNhan >= tien - 1) {
+  var cuaBill = !!posSepayMa && String(noiDung || '').slice(-posSepayMa.length) === posSepayMa;
+  var nhieuMa = cuaBill && posSepayNhieu !== null, goiY = cuaBill ? posSepayGoiY : 0;
+  if (cuaBill && posSepayNhan >= tien - 1) {
     return '<div style="border:2px solid #16a34a;border-radius:12px;padding:16px;text-align:center;background:#f0fdf4">' +
       '<div style="font-size:34px">✅</div>' +
       '<div style="font-size:18px;font-weight:800;color:#15803d">ĐÃ NHẬN ĐỦ ' + money(posSepayNhan) + ' đ</div>' +
@@ -23090,9 +23108,9 @@ function posKhoiQr(noiDung, tien, nguon, maDiem, pt) {
     '<div style="font-size:18px;font-weight:800;color:#0f766e">' + money(tien) + ' đ</div>' +
     '<div style="font-size:13px;color:#374151;margin-top:2px">Nội dung: <b>' + h(noiDung) + '</b></div>' +
     '<div style="font-size:12px;color:#98a2b3;margin-top:2px">' + h(q.ten || '') + ' · ' + h((q.bank || '') + ' ' + (q.stk || '')) + '</div>' +
-    '<div id="posChoTien" style="font-size:12px;color:#b45309;margin-top:8px">' +
-    (posSepayGoiY
-      ? '💡 Có ' + posSepayGoiY + ' khoản đúng ' + money(tien) + ' đ vừa về mà chưa hoá đơn nào nhận. Bấm nút bên dưới để xem.'
+    '<div id="posChoTien" style="font-size:' + (nhieuMa ? 14 : 12) + 'px;line-height:1.5;color:#b45309;margin-top:8px">' +
+    (nhieuMa ? posNhieuMaChu(posSepayNhieu) : goiY
+      ? '💡 Có ' + goiY + ' khoản đúng ' + money(tien) + ' đ vừa về mà chưa hoá đơn nào nhận. Bấm nút bên dưới để xem.'
       : '⏳ Đang chờ tiền về... màn hình tự báo khi ngân hàng nhận đủ.') + '</div>' +
     /* NUT DO TAY, anh Viet 01/09/2026: may de xuat, nguoi quyet dinh. */
     '<button class="btn gh" data-dotien style="width:100%;margin:10px 0 0">🔎 Dò tiền chuyển khoản</button>' +
@@ -23283,6 +23301,8 @@ function posQrSheet(soPhieu, tien, siName, nguon, maDiem, pt) {
     if (!document.body.contains(ov)) return clearInterval(pid);
     try {
       var kq = await api('vagabond.ban_hang.pos_kiem_sepay', { noi_dung: soPhieu, tien: tien });
+      var baoCho = ov.querySelector('#qrsBao');
+      if (kq && !kq.du && kq.nhieu_ma && baoCho) { baoCho.style.fontSize = '14px'; baoCho.innerHTML = posNhieuMaChu(flt0(kq.nhan_chung)); }
       if (kq && kq.du) {
         clearInterval(pid);
         if (typeof tienBao === 'function') tienBao(kq.nhan, 'ck:' + soPhieu);
@@ -23872,6 +23892,8 @@ function posChipBill(r) {
      may chu that su chan vi chua ve tien thi chip nay moi do. */
   if (posLaCk(r.vgb_pt_thanh_toan)) {
     if (r.sepay_du) c.push(the('#dcfce7', '#166534', 'SePay ✓ đủ tiền'));
+    /* v1197: khách ghi hai mã trong một lần chuyển, thu ngân đối soát tay. */
+    else if (r.sepay_nhieu_ma) c.push(the('#fef3c7', '#92400e', '⚠ CK ghi hai mã'));
     else if (r.ly_do_treo === 'chua_ve_tien') c.push(the('#fee2e2', '#991b1b', '⏳ Chờ tiền về'));
     else c.push(the('#eef2ff', '#3730a3', '· Chưa đối soát được'));
   }
@@ -24965,7 +24987,7 @@ async function scrPosBill(name) {
   function pbVeThua() {
     var o = document.getElementById('pbThua');
     if (!o) return;
-    var nhanTien = pbTien ? Number(pbTien.nhan) || 0 : 0;
+    var nhanTien = pbTien && !pbTien.nhieu_ma ? Number(pbTien.nhan) || 0 : 0;
     var phai = pbPhaiThuHien();
     var thua = Math.round(nhanTien - phai);
     if (!(nhanTien > 0) || thua <= 1) { o.innerHTML = ''; return; }
@@ -25763,7 +25785,8 @@ async function posHuyCoTien(d, maBill, mon, tien) {
     ov.innerHTML = '<div class="shb" style="padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 16px)">' +
       '<div style="font-size:18px;font-weight:800;margin-bottom:8px">Huỷ bill ' + h(ma) + '</div>' +
       '<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:10px 12px;margin-bottom:12px;color:#991b1b;font-size:13.5px;line-height:1.5">' +
-      '<b>Bill này đã nhận ' + money(tien.nhan) + ' đ chuyển khoản.</b> Chọn cách xử lý tiền trước khi huỷ.</div>' +
+      '<b>Bill này đã nhận ' + money(tien.nhan) + ' đ chuyển khoản.</b> Chọn cách xử lý tiền trước khi huỷ.' +
+      (tien.nhieu_ma ? ' <b>Khách ghi hai mã trong một lần chuyển, có thể có tiền của hoá đơn khác: đối soát tay trước.</b>' : '') + '</div>' +
       op('lai', 'Chọn nhầm điểm bán: lập lại ở điểm khác',
         'Chọn điểm đúng. Máy chép món sang bill mới ở điểm đó; lưu xong máy tự chuyển ' + money(tien.nhan) + ' đ sang bill mới.',
         '<div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:8px">' + chip + '</div>') +
@@ -27025,7 +27048,7 @@ async function scrPosChotCa() {
   html += '<div class="sec">Đối soát chuyển khoản (SePay)</div><div class="card" style="padding:6px 14px">' +
     dRow('✅ SePay đã nhận', k.ck_ve || 0, 'khớp theo mã hoá đơn VGB trong nội dung CK', '#0f766e');
   (k.ck_thieu || []).forEach(function (c) {
-    html += dRow('⚠ ' + h(c.bill) + ' còn thiếu', c.thieu, 'kiểm với khách / SePay trước khi ghi sổ', '#b91c1c');
+    html += dRow('⚠ ' + h(c.bill) + ' còn thiếu', c.thieu, c.nhieu_ma ? 'khách ghi hai mã trong một lần chuyển, đối soát tay' : 'kiểm với khách / SePay trước khi ghi sổ', '#b91c1c');
   });
   if (!(k.ck_thieu || []).length) html += '<div style="padding:8px 0;color:#15803d;font-size:13px">Không hoá đơn chuyển khoản nào thiếu tiền 👍</div>';
   html += '</div>';
@@ -27052,7 +27075,7 @@ function posInChotCa(k) {
   var dd = function (a, b) { return '<div class="d"><span>' + a + '</span><b>' + b + '</b></div>'; };
   var tt = k.tam_tinh || { so: 0, tien: 0 };
   var thanPt = (k.pt || []).map(function (p) { return dd(h(p.pt) + ' (' + p.so + ' hoá đơn)', money(p.tien) + ' đ'); }).join('');
-  var thanThieu = (k.ck_thieu || []).map(function (c) { return dd('Thiếu ' + h(c.bill), money(c.thieu) + ' đ'); }).join('');
+  var thanThieu = (k.ck_thieu || []).map(function (c) { return dd('Thiếu ' + h(c.bill) + (c.nhieu_ma ? ' (CK ghi hai mã)' : ''), money(c.thieu) + ' đ'); }).join('');
   w.document.write('<html><head><meta charset="utf-8"><title>Chốt ca ' + h(k.quay || '') + '</title><style>' +
     '@page{size:' + inKho('chot_ca').css + ';margin:0}*{margin:0;padding:0;box-sizing:border-box}' +
     'body{width:' + inKho('chot_ca').rong + 'mm;margin:0 auto;font-family:Arial,sans-serif;font-size:11.5px;color:#000;padding:4mm 0 6mm}' +
@@ -32916,7 +32939,7 @@ async function scrVdChiPhi() {
   };
 }
 
-var APPVER = '1202';
+var APPVER = '1204';
 function freshN() { try { return parseInt(sessionStorage.getItem('vgb_fresh') || '0', 10) || 0; } catch (e) { return 0; } }
 function setFreshN(n) { try { sessionStorage.setItem('vgb_fresh', String(n)); } catch (e) { } }
 function clearFresh() { try { sessionStorage.removeItem('vgb_fresh'); } catch (e) { } }
@@ -80219,6 +80242,7 @@ function dsckChip(r) {
   };
   var c = '';
   if (r.tt === 'du') c += the('#dcfce7', '#166534', '✅ Đã khớp đủ tiền');
+  else if (r.nhieu_ma) c += the('#fef3c7', '#92400e', '⚠ CK ghi hai mã');
   else if (r.tt === 'thieu') c += the('#fef3c7', '#92400e', '⚠ Mới nhận ' + money(r.nhan) + ' đ');
   else c += the('#eef2ff', '#3730a3', '· Chưa khớp khoản nào');
   c += r.ghi_so ? the('#dcfce7', '#166534', 'Đã ghi sổ') : the('#e5e7eb', '#374151', 'Chưa ghi sổ');
@@ -102030,15 +102054,18 @@ function gmbDoiTenChuong() {
 
 /* Nút "Chọn chuông" (dải báo đơn, màn Đơn giao của quầy): bảng riêng chỉ có khối
    chọn tiếng chuông, mở được cả khi không có đơn chờ. */
-function gmbMoChonChuong() {
+/* v1201: cho === 'tin' là mở từ Madeleine, bảng chỉ có khối tin nhắn khách; xong() vẽ lại nút ở nơi gọi. */
+function gmbMoChonChuong(cho, xong) {
   var cu = document.getElementById('gmbChonChuong');
   if (cu) cu.remove();
   var ov = document.createElement('div'); ov.className = 'sh'; ov.id = 'gmbChonChuong';
   function ve() {
     /* Codex #575: .shb chung có overflow:hidden; điện thoại nằm ngang thì phần
        âm báo tiền và nút Nghe thử bị cắt. Bảng này tự cuộn dọc. */
-    ov.innerHTML = '<div class="shb" style="padding:16px 14px calc(env(safe-area-inset-bottom,0px) + 16px);overflow-y:auto;-webkit-overflow-scrolling:touch">' +
-      '<div class="shh" style="padding:0 0 4px"><b>Chọn chuông và âm báo</b><div class="x" data-gmbdong="1">&times;</div></div>' +
+    var dauBang = '<div class="shb" style="padding:16px 14px calc(env(safe-area-inset-bottom,0px) + 16px);overflow-y:auto;-webkit-overflow-scrolling:touch">' +
+      '<div class="shh" style="padding:0 0 4px"><b>' + (cho === 'tin' ? 'Chuông tin khách' : 'Chọn chuông và âm báo') + '</b><div class="x" data-gmbdong="1">&times;</div></div>';
+    if (cho === 'tin') { ov.innerHTML = dauBang + tinKhoiChonBao() + '</div>'; return; }
+    ov.innerHTML = dauBang +
       '<div style="font-size:13px;color:#52525b">Chuông đơn kêu khi có đơn gọi món tại bàn, bàn cần trợ giúp, đơn giao chờ xác nhận. Âm báo tiền kêu khi khách chuyển khoản đủ tiền.</div>' +
       gmbKhoiChonChuong() + tienKhoiChonBao() + '</div>';
   }
@@ -102052,6 +102079,9 @@ function gmbMoChonChuong() {
     var tm = e.target.closest('[data-tienmau]');
     if (tm) { tienDatMauBao(tm.getAttribute('data-tienmau')); ve(); return tienBao(95000); }
     if (e.target.closest('[data-tiennghe]')) return tienBao(95000);
+    var tk = e.target.closest('[data-tinmau]');
+    if (tk) { tinDatMauBao(tk.getAttribute('data-tinmau')); ve(); if (xong) xong(); return tinKeu(); }
+    if (e.target.closest('[data-tinnghe]')) return tinKeu();
   };
   return ov;
 }
@@ -102119,11 +102149,11 @@ function tienGiaiMa(ac) {
   return TIEN_NAP;
 }
 
-function tienKeuChuong(ac) {
+function tienKeuChuong(ac, not) {
   var t0 = ac.currentTime + 0.02, tong = ac.createGain();
   tong.gain.value = 0.32; tong.connect(ac.destination);
-  tienNotChuong().forEach(function (n) {
-    GMB_AM_SAC.pha_le.boi.forEach(function (b, i) {
+  (not || tienNotChuong()).forEach(function (n) {
+    (GMB_AM_SAC[n.k] || GMB_AM_SAC.pha_le).boi.forEach(function (b, i) {
       var o = ac.createOscillator(), g = ac.createGain(), bd = t0 + n.t, ngan = n.d / (1 + i * 0.9);
       o.type = 'sine'; o.frequency.value = n.f * b[0]; o.connect(g); g.connect(tong);
       g.gain.setValueAtTime(0.0001, bd); g.gain.linearRampToValueAtTime(n.v * b[1], bd + 0.006);
@@ -102176,6 +102206,83 @@ function tienKhoiChonBao() {
     '<div style="font-size:13px;color:#52525b;margin:8px 0">' + h(m.mo_ta) + ' Báo một lần cho mỗi bill khi SePay nhận đủ tiền.</div>' +
     '<button data-tiennghe="1" style="min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #d4d4d8;background:#fff;font-size:13.5px;cursor:pointer">▶ Nghe thử</button>' +
     '</div>';
+}
+
+/* ---------- v1201 (anh Việt 29/12/2026: "làm thêm cả tiếng chuông báo cho tin nhắn đến của khách hàng") ----------
+   Ngắn dưới 2 giây vì mỗi ngày vài trăm tin, và khác hẳn chuông đơn (dài 5 giây) lẫn âm tiền về (cao, trong).
+   Mỗi máy nhớ một kiểu, có Tắt tiếng. Nhịp nghe tin ở 97-hop-thu.js (htkNhipChay). */
+var TIN_KHOA_MAU = 'vgb_tin_mau_bao', TIN_KHOA_LUC = 'vgb_tin_luc_keu', TIN_KHOA_MOC = 'vgb_tin_moc_nghe', TIN_GIAN = 10000;
+var TIN_MAU_BAO = [
+  { ma: 'hai_not', ten: 'Hai nốt', mo_ta: 'Hai nốt ấm đi lên, nghe là biết có tin.' },
+  { ma: 'giot_nuoc', ten: 'Giọt nước', mo_ta: 'Một tiếng nhỏ và trong, hợp chỗ yên tĩnh.' },
+  { ma: 'ba_go', ten: 'Ba tiếng gõ', mo_ta: 'Ba tiếng trầm, rõ, hợp chỗ ồn.' },
+  { ma: 'tat', ten: 'Tắt tiếng', mo_ta: 'Máy này không kêu khi khách nhắn. Thông báo trên điện thoại vẫn như cũ.' }
+];
+function tinMauBao() {
+  var ma = '';
+  try { ma = localStorage.getItem(TIN_KHOA_MAU) || ''; } catch (e) { }
+  return TIN_MAU_BAO.some(function (m) { return m.ma === ma; }) ? ma : 'hai_not';
+}
+function tinDatMauBao(ma) { try { localStorage.setItem(TIN_KHOA_MAU, ma); } catch (e) { } }
+function tinBat() { return tinMauBao() !== 'tat'; }
+/* THUẦN: các nốt của một kiểu, Tắt tiếng thì không có nốt nào. */
+function tinNotChuong(ma) {
+  if (ma === 'tat') return [];
+  if (ma === 'giot_nuoc') return [{ t: 0, f: 1174.66, d: 0.25, v: 0.6, k: 'gio' }, { t: 0.09, f: 1760, d: 0.8, v: 0.6, k: 'gio' }];
+  if (ma === 'ba_go') return [0, 0.17, 0.34].map(function (t, i) { return { t: t, f: i === 2 ? 659.25 : 440, d: i === 2 ? 1 : 0.4, v: 0.95, k: 'ong' }; });
+  return [{ t: 0, f: 587.33, d: 0.7, v: 0.8, k: 'hop' }, { t: 0.16, f: 880, d: 1.3, v: 0.8, k: 'hop' }];
+}
+/* Máy chưa được chạm lần nào thì loa còn khoá: bỏ tiếng này, không để dồn lại kêu một loạt ở cú chạm sau.
+   duoc(): hỏi lần cuối ngay trước khi phát, chỉ gọi khi loa đã mở. */
+function tinKeu(duoc) {
+  var not = tinNotChuong(tinMauBao()), ac = null;
+  if (!not.length) return;
+  try { ac = tienAc(); } catch (e) { }
+  if (!ac) return;
+  var phat = function () { try { if (ac.state === 'running' && (!duoc || duoc())) tienKeuChuong(ac, not); } catch (e) { } };
+  if (ac.state === 'running') phat(); else setTimeout(phat, 250);
+}
+/* THUẦN: so mã tin khách mới nhất máy chủ vừa trả với mã đã nghe (cu, ghi đè tại chỗ). Lượt đầu chỉ ghi nhớ. Mã trống là
+   chưa có tin hoặc máy chủ vừa xoá bộ nhớ đệm: giữ mã cũ, không coi là tin mới. k: tin chung, kr: Zalo riêng của chính mình. */
+function tinCoMoi(cu, r) {
+  var moi = false;
+  ['k', 'kr'].forEach(function (o) {
+    var v = String((r || {})[o] || '');
+    if (cu[o] === undefined) { cu[o] = v; return; }
+    if (v && v !== cu[o]) { cu[o] = v; moi = true; }
+  });
+  return moi;
+}
+/* THUẦN: mốc mili giây của tin mới nhất trong lượt nghe, lấy từ đầu mã máy chủ phát (hop_thu_khach.ma_tin_khach). */
+function tinMoc(cu) { return Math.max(parseInt(cu.k, 10) || 0, parseInt(cu.kr, 10) || 0); }
+/* Khách gửi liền mấy câu thì kêu một lần trong TIN_GIAN. Mốc nằm ở localStorage nên mở hai tab cũng chỉ một tab kêu.
+   Tab nào phát được tiếng mới ghi mốc: tab loa còn khoá mà ghi trước thì tab kia im theo, mất hẳn tiếng (Codex #1213).
+   moc: mốc tin mới nhất đã báo, cũng nhớ chung và chỉ tăng: tab hỏi thưa, hay lời đáp cũ tới muộn, không kêu lại tin đã báo. */
+function tinBao(moc) {
+  if (!tinBat()) return;
+  tinKeu(function () {
+    var luc = 0, nay = Date.now(), cu = 0;
+    try { cu = +localStorage.getItem(TIN_KHOA_MOC) || 0; } catch (e) { }
+    if (moc && moc <= cu) return false;
+    try { if (moc) localStorage.setItem(TIN_KHOA_MOC, String(moc)); } catch (e) { }
+    try { luc = +localStorage.getItem(TIN_KHOA_LUC) || 0; } catch (e) { }
+    if (nay >= luc && nay - luc < TIN_GIAN) return false;
+    try { localStorage.setItem(TIN_KHOA_LUC, String(nay)); } catch (e) { }
+    return true;
+  });
+}
+function tinKhoiChonBao() {
+  var dang = tinMauBao();
+  var m = TIN_MAU_BAO.filter(function (x) { return x.ma === dang; })[0];
+  return '<div style="font-size:14px;color:#52525b;line-height:1.5">Khách nhắn tới là máy này kêu, kể cả khi bạn đang ở màn khác của app. Vào app thì chạm vào màn một lần cho chuông bắt đầu nghe.</div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">' + TIN_MAU_BAO.map(function (x) {
+      var on = x.ma === dang;
+      return '<button data-tinmau="' + h(x.ma) + '" aria-pressed="' + on + '" style="min-height:44px;padding:0 14px;border-radius:999px;' +
+        'font-size:14px;cursor:pointer;border:1.5px solid ' + (on ? '#0B7C93;background:#E4F9FD;color:#086579;font-weight:700' : '#d4d4d8;background:#fff;color:#27272a') + '">' +
+        h(x.ten) + '</button>';
+    }).join('') + '</div>' +
+    '<div style="font-size:14px;color:#52525b;margin:10px 0">' + h(m.mo_ta) + '</div>' +
+    (dang === 'tat' ? '' : '<button data-tinnghe="1" style="min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #d4d4d8;background:#fff;font-size:14px;cursor:pointer">▶ Nghe thử</button>');
 }
 
 /* Mở app là giải mã sẵn tệp âm báo trong nền bằng OfflineAudioContext (không cần
@@ -115270,6 +115377,21 @@ function htkSheetTim(o) {
 
 /* ==================== 1. Danh sách hội thoại ==================== */
 
+/* v1201 nút chuông tin khách trên đầu Madeleine, cạnh nút cài đặt: đứng ở hàng ô tìm thì ô tìm hẹp tới mức không gõ được. */
+function htkNutChuong(than) {
+  var a = than.parentNode && than.parentNode.querySelector('#vgbAct');
+  if (!a) return;
+  var cg = document.createElement('button'); cg.className = 'ic'; cg.setAttribute('data-tinchuong', '1');
+  var ve = function () {
+    cg.innerHTML = htkIc(tinBat() ? 'bell' : 'bell-off', 20) || (tinBat() ? '&#128276;' : '&#128277;');
+    cg.title = tinBat() ? 'Chuông tin khách: đang bật' : 'Chuông tin khách: đang tắt';
+    cg.setAttribute('aria-label', cg.title);
+  };
+  ve();
+  cg.onclick = function () { gmbMoChonChuong('tin', function () { ve(); HTK_NHIP.thoi = 0; htkNhipChay(); }); };
+  a.parentNode.insertBefore(cg, a);
+}
+
 async function scrHopThu() {
   htkCss();
   htkXaNhap();
@@ -115278,6 +115400,7 @@ async function scrHopThu() {
   var than = frame('Madeleine', '<div id="hkDs"><div class="hk-tb">Đang tải hội thoại...</div></div>', {
     phu: 'Chat tư vấn khách', action: htkIc('settings', 20) || '⚙', onAction: function () { go(scrCaiDatTroLy); }
   });
+  htkNutChuong(than);
   var el = than.querySelector('#hkDs');
   await htkNapDs(el, {
     con: conNay,
@@ -115305,29 +115428,47 @@ function htkHen(el, ms, fn, con) {
   }
   t = setTimeout(lap, ms);
   HTK_NHIP.ds.push({ con: con2, lap: lap });
+  HTK_NHIP.thoi = 0;
   htkNhipChay();
 }
 
 /* v1082 (anh Việt 27/12, tăng tốc tối đa): hỏi máy chủ "có gì mới không" mỗi 3 giây, lời trả chỉ là một mã
    ngắn. Mã đổi thì tải lại ngay mọi khung đang mở, không chờ đủ 15 giây. Hỏi hỏng thì còn nhịp 15 giây. */
-var HTK_NHIP = { ds: [], ma: null, hen: 0 };
+/* v1201: còn bật chuông tin khách thì rời Madeleine hay chuyển sang tab khác vẫn hỏi, thưa hơn (15 giây), chỉ để kêu; các khung không
+   tải lại. Tính theo giờ thật, không đếm lượt: tab khuất thì trình duyệt giãn setTimeout tới một phút một lượt. */
+var HTK_NHIP = { ds: [], ma: null, hen: 0, luc: 0, nghe: {} };
 function htkNhipChay() {
   if (HTK_NHIP.hen) return;
   HTK_NHIP.hen = setTimeout(async function () {
     HTK_NHIP.ds = HTK_NHIP.ds.filter(function (m) { return m.con(); });
-    if (HTK_NHIP.ds.length && !document.hidden) {
+    var xem = HTK_NHIP.ds.length && !document.hidden;
+    if (xem || (tinBat() && Date.now() - HTK_NHIP.luc >= 14000)) {
+      HTK_NHIP.luc = Date.now();
       try {
-        var ma = ((await api(HTK_M + 'nhip')) || {}).n || '';
-        if (ma !== HTK_NHIP.ma) {
+        var r = (await api(HTK_M + 'nhip')) || {}, ma = r.n || '';
+        if (tinCoMoi(HTK_NHIP.nghe, r)) tinBao(tinMoc(HTK_NHIP.nghe));
+        if (xem && ma !== HTK_NHIP.ma) {
           HTK_NHIP.ma = ma;
           HTK_NHIP.ds.forEach(function (m) { m.lap(); });
         }
-      } catch (e) { }
+      } catch (e) {
+        /* Đăng xuất, hay người khác vào mà không có vai Sales: thôi nghe. Mất mạng thì vẫn hỏi tiếp. */
+        if (e && (e.status === 401 || e.status === 403)) HTK_NHIP.thoi = S.user || 1;
+      }
     }
     HTK_NHIP.hen = 0;
-    if (HTK_NHIP.ds.length) htkNhipChay();
+    if (HTK_NHIP.ds.length || (tinBat() && !HTK_NHIP.thoi)) htkNhipChay();
   }, 3000);
 }
+
+/* v1201: người mở được Madeleine chạm vào app là chuông bắt đầu nghe, không phải mở Madeleine trước. Nghe theo cú chạm vì trình
+   duyệt cũng chỉ cho phát tiếng sau khi chạm. Để lắng nghe suốt: quyền có thể tải xong sau cú chạm đầu, hoặc đổi người đăng nhập. */
+function htkTuNghe() {
+  if (HTK_NHIP.hen || !tinBat() || !tcCo('HTK') || HTK_NHIP.thoi === (S.user || 1)) return;
+  HTK_NHIP.thoi = 0; HTK_NHIP.nghe = {};
+  htkNhipChay();
+}
+try { document.addEventListener('click', htkTuNghe, true); } catch (e) { }
 
 /* o: {con, chon(ht), dangChon, ngam (tải lại không hiện Đang tải), them (trang sau)} */
 async function htkNapDs(el, o) {
@@ -118536,6 +118677,7 @@ async function htkMay() {
   var than = frame('Madeleine', '<div class="hk-m3"><div id="hkC1"></div><div id="hkC2"><div class="card"><div class="hk-tb">Chọn một hội thoại bên trái.</div></div></div><div id="hkC3"></div></div>', {
     phu: 'Chat tư vấn khách', action: htkIc('settings', 20) || '⚙', onAction: function () { go(scrCaiDatTroLy); }
   });
+  htkNutChuong(than);
   var c1 = than.querySelector('#hkC1'), c2 = than.querySelector('#hkC2'), c3 = than.querySelector('#hkC3');
   var chon = '';
   /* tuMo: máy tự mở khách đầu danh sách, chưa ai đọc (v1116). */

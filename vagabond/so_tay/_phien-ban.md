@@ -12,6 +12,19 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1204
+- Madeleine: tiếng chuông khi khách nhắn
+Mới: Khách nhắn tới thì máy đang mở app kêu tiếng chuông, chọn được ba kiểu hoặc tắt trên từng máy. | Madeleine: tiếng chuông khi khách nhắn
+
+## v1203
+- Bán tại quầy: điện thoại báo khi khách chuyển khoản
+- Khách chuyển khoản ngay tại bàn, bill tự chốt
+- Thu chuyển khoản bằng mã QR và dò tiền về
+Mới: Khách chuyển khoản cho bill quầy thì điện thoại người đứng quầy trong ca nhận thông báo: mã bill, số tiền, đã đủ hay còn thiếu. | Bán tại quầy: điện thoại báo khi khách chuyển khoản
+Mới: Khách ghi hai mã bill trong một lần chuyển thì hệ thống không tự chốt bill nào, thu ngân đối chiếu tổng các bill rồi chốt. | Khách chuyển khoản ngay tại bàn, bill tự chốt
+Mới: Khách ghi hai mã bill trong một lần chuyển thì màn QR không báo ĐÃ NHẬN ĐỦ mà nhắc đối soát tay; danh sách hoá đơn, Đối soát chuyển khoản và Chốt ca ghi rõ CK ghi hai mã. | Thu chuyển khoản bằng mã QR và dò tiền về
+Việc Sales / Quầy: Quản lý điểm khai đủ tên ở Cài đặt, Điểm bán, mục Nhân viên đứng điểm này; mỗi người bật Thông báo trên điện thoại một lần. | Bán tại quầy: điện thoại báo khi khách chuyển khoản
+
 ## v1202
 - Hàng chưa có hoá đơn, hai nhãn hiệu trùng tên, quy cách bao bì
 Mới: Hàng chưa có hoá đơn thì ghi nhãn hiệu, xuất xứ, quy cách ngay lúc đặt. Đơn sau chọn lại được, có hoá đơn thì hệ thống tự nhớ theo tên trên hoá đơn. | Hàng chưa có hoá đơn, hai nhãn hiệu trùng tên, quy cách bao bì
