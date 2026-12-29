@@ -564,7 +564,7 @@ def _an_nhom_v524():
 		D._co_truong = lambda *a: True
 		D.frappe = SimpleNamespace(get_all=lambda dt, **k: [
 			{"name": "Bao bì"}, {"name": NHOM_V524}, {"name": "Công cụ Dụng cụ"}])
-		ra = D.cai_dat()
+		ra = D._doc_cai_dat()
 	finally:
 		for k, v in cu.items():
 			setattr(D, k, v)

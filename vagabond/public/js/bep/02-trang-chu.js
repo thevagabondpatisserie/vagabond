@@ -2965,10 +2965,14 @@ function vgbGo(k) {
 function qvHieuLuc() { return TC_QUYEN.user === S.user && !!TC_QUYEN.hieu_luc; }
 /* Số điện thoại máy chủ đã che thì in chữ, không thành link gọi (Codex #1228). */
 function qvGoi(sdt, link) { return /^Đang ẩn/.test(sdt || '') ? h(sdt) : link; }
-function qvCo(ma, cu) { return qvHieuLuc() ? tcCo(ma) : cu; }
+function qvCo(ma, cu) { return qvHieuLuc() ? (Array.isArray(ma) ? ma : [ma]).some(tcCo) : cu; }
 function qvBaoChan(ten) {
   var b = frame(ten, '<div class="card" style="padding:12px 14px"><p style="margin:0 0 12px">Bạn chưa được vào mục này.</p><button class="btn" data-qvhome="1" style="min-height:44px">Về trang chủ</button></div>');
   b.querySelector('[data-qvhome]').onclick = function () { go(scrHome); };
+}
+function qvChanMot(cacMa, ten) {
+  if (!qvHieuLuc() || cacMa.some(tcCo)) return false;
+  qvBaoChan(ten); return true;
 }
 function qvChan(ma, ten) {
   if (!qvHieuLuc() || tcCo(ma)) return false;

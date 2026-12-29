@@ -428,6 +428,8 @@ from vagabond.khung.kiem_that import thu_bao_du_tien_1184  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_goi_y_giao_1162  # noqa: F401,E402
 
 from vagabond.khung.kiem_that import thu_quyen_b2b3  # noqa: F401,E402
+
+from vagabond.khung.kiem_that import thu_quyen_b2b4  # noqa: F401,E402
 # v1168 bộ lọc đã lưu (riêng, dùng chung), bản vá gieo bộ chung, bộ lọc mới của Chat tư vấn khách.
 from vagabond.khung.kiem_that import thu_loc_nhieu_1168  # noqa: F401,E402
 # v1172 nhập, xuất, điều chuyển kho: yêu cầu giao một phần, giao bù, gửi hai lần, hàng đã kiểm kê.

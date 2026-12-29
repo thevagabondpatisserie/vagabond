@@ -29,6 +29,7 @@ function dyLoc(dong, s, homNay, bo) {
 }
 
 async function scrNsDuyet() {
+  if (qvChan('NSDY', 'Cấp quản lý duyệt đơn')) return;
   frame('Cấp quản lý duyệt đơn', ccCho('Đang đọc yêu cầu...'));
   try { dyKq = await api('vagabond.yeu_cau_ns.ds_duyet', {}); }
   catch (e) { var k0 = frame('Cấp quản lý duyệt đơn', ccLoi(errMsg(e), 'data-dythu="1"')); k0.onclick = function (ev) { if (ev.target.closest('[data-dythu]')) go(scrNsDuyet, true); }; return; }
@@ -108,7 +109,7 @@ async function dyBam(e) {
     return;
   }
   if (e.target.closest('[data-dybo]')) { dyS = { tt: 'cho', nhom: '', khoang: '' }; dyVe(); return; }
-  if (await dyXemAnh(e)) return;
+  if (await dyXemAnh(e, function (d) { return api('vagabond.cham_cong.xem_anh_nsdy', d); })) return;
   if (await dyXuLy(e)) { dyMo = ''; go(scrNsDuyet, true); }
 }
 
@@ -133,11 +134,12 @@ async function dyXuLy(e) {
   finally { dyDang = 0; }
 }
 
-async function dyXemAnh(e) {
+/* Màn Duyệt đọc ảnh qua cửa của ô NSDY; hộp nhắc là việc bắt buộc của người duyệt nên giữ cửa cũ. */
+async function dyXemAnh(e, doc) {
   var t = e.target.closest('[data-dyanh]');
   if (!t) return 0;
   try {
-    var a = await api('vagabond.cham_cong.xem_anh', { luot: t.getAttribute('data-dyanh') });
+    var a = await doc({ luot: t.getAttribute('data-dyanh') });
     var hk = hopKhung('Ảnh lượt chấm', '<img src="' + a.anh + '" alt="Ảnh lượt chấm" style="width:100%;border-radius:12px">',
       '<button class="btn gh" data-hcx style="flex:1;margin:0;min-height:48px">Đóng</button>');
     hk.box.onclick = function (ev) { if (ev.target.closest('[data-hcx]') || ev.target.closest('.x')) hk.dong(); };
@@ -167,12 +169,12 @@ function dyHop(dong) {
     '<div style="font-size:14px;color:' + (tre ? '#b42318' : 'var(--ui-text-2,#475467)') + ';line-height:1.5;margin-bottom:12px">' +
     (tre ? tre + ' đơn đã quá 24 giờ. ' : '') + 'Duyệt hoặc từ chối trong 24 giờ để bảng công cuối tháng không phải sửa.</div><div data-dyhop="1">' + dyThe(r, 1) + '</div>',
     '<button type="button" class="btn gh" data-dysau="1" style="flex:1;margin:0;min-height:48px">Để sau</button>' +
-    (dong.length > 1 ? '<button type="button" class="btn gh" data-dyca="1" style="flex:1;margin:0;min-height:48px">Xem cả ' + dong.length + ' đơn</button>' : ''));
+    (dong.length > 1 && qvCo('NSDY', true) ? '<button type="button" class="btn gh" data-dyca="1" style="flex:1;margin:0;min-height:48px">Xem cả ' + dong.length + ' đơn</button>' : ''));
   k.ov.onclick = function (e) { if (e.target === k.ov) k.dong(); };
   k.box.onclick = async function (e) {
     if (e.target.closest('.x') || e.target.closest('[data-dysau]')) { k.dong(); return; }
     if (e.target.closest('[data-dyca]')) { k.dong(); dyS = { tt: 'cho', nhom: '', khoang: '' }; dyMo = ''; go(scrNsDuyet); return; }
-    if (await dyXemAnh(e)) return;
+    if (await dyXemAnh(e, function (d) { return api('vagabond.cham_cong.xem_anh', d); })) return;
     if (!(await dyXuLy(e))) return;
     k.dong();
     if (dong.length > 1) dyHop(dong.slice(1));

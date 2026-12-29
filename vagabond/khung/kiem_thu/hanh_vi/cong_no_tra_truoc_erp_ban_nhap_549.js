@@ -36,6 +36,7 @@ function appMoi(kho, mat) {
     clearTimeout: id => { hen = hen.filter(x => x.id !== id); } };
   g.window = g; g.localStorage = kho; g.addEventListener = (l, f) => (nghe['w:' + l] = nghe['w:' + l] || []).push(f);
   vm.createContext(g);
+  require('./quyen_o_that.cjs')(g);
   g.__api = async (m, a) => {
     goi.push({ m, a });
     if (m.endsWith('xem_truoc_erp')) return { hoa_don: 'PI-1', bill_no: '74', ten_ncc: 'PRINTECO', con_no: 212090400, dang_cho: 0, cho_duyet: [], ke_toan: false, tk_tam: 'Temporary Opening - TV' };

@@ -305,8 +305,7 @@ def _chi_dang_nhap():
 
 
 def _xem_danh_sach():
-	vai = set(frappe.get_roles())
-	if not vai & {"System Manager", "Giám đốc", "AP Giám đốc", "Quản lý cửa hàng", "Quản lý người dùng"}:
+	if not _duoc_xem_danh_sach():
 		frappe.throw("Chỉ quản lý và quản trị hệ thống xem được danh sách này.", frappe.PermissionError)
 
 
@@ -527,6 +526,23 @@ def gui_thu():
 
 @frappe.whitelist()
 def danh_sach():
+	"""Cửa đọc CDZRDS; quyền thao tác và các lối dùng chung giữ vai cũ."""
+	from vagabond.quyen_vao import kiem_doc_o, dang_ap
+	ma_o = 'CDZRDS'
+	kiem_doc_o(ma_o, lambda: _xem_danh_sach())
+	if dang_ap(ma_o) and not _duoc_xem_danh_sach():
+		from vagabond.ncc import _cong_ty_doc
+		nv = frappe.get_all("Employee", filters={"company": _cong_ty_doc(), "status": "Active"},
+		    fields=["employee_name", "user_id"], limit_page_length=0)
+		users = [r["user_id"] for r in nv if r.get("user_id")]
+		noi = {r["user"]: r.get("bat") for r in frappe.get_all(DT, filters={"user": ["in", users]}, fields=["user", "bat"], limit_page_length=0)} if users and _co_bang() else {}
+		return {"chi_doc": 1, "dong": [{"ten": r.get("employee_name") or "Nhân viên", "tt": "Đang nhận tin" if noi.get(r["user_id"]) else "Chưa bật nhận tin"}
+		    for r in nv if r.get("user_id")],
+		    "an": "liên hệ, mã Zalo và nhật ký. Chỉ quản lý và quản trị xem được."}
+	return _doc_danh_sach()
+
+
+def _doc_danh_sach():
 	"""Màn Ai đã nhận tin Zalo: mọi tài khoản nhân viên đang bật, kèm trạng thái nối."""
 	_xem_danh_sach()
 	noi = {r.user: r for r in frappe.get_all(DT, fields=["user", "chat_id", "bat", "luc_noi", "loi_cuoi"])} \
@@ -563,7 +579,7 @@ def nhac_chua_noi():
 	"""Bắn thông báo trong app cho người chưa nối: mở thẳng màn Nhận tin việc qua Zalo."""
 	from vagabond import thong_bao
 	_xem_danh_sach()
-	d = danh_sach()
+	d = _doc_danh_sach()
 	n = 0
 	for r in d["ds"]:
 		if r["tt"] == "chua" and r["bo_phan"]:
@@ -598,3 +614,7 @@ def da_gui_duoc(user):
 
 def ghi_json(x):
 	return json.dumps(x, ensure_ascii=False)
+
+
+def _duoc_xem_danh_sach():
+	return bool(set(frappe.get_roles()) & {"System Manager", "Giám đốc", "AP Giám đốc", "Quản lý cửa hàng", "Quản lý người dùng"})

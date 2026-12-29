@@ -177,6 +177,14 @@ def _ngay_ky_niem(khach):
 
 @frappe.whitelist()
 def het_han(chay_that=0, hom_nay=None, gioi_han=None):
+	"""Xem thử qua ô cài đặt; thực thi và lịch nền giữ cửa thao tác cũ."""
+	if not cint(chay_that):
+		from vagabond.quyen_vao import kiem_doc_o
+		kiem_doc_o("CDHT", lambda: None)
+	return _doc_het_han(chay_that, hom_nay, gioi_han)
+
+
+def _doc_het_han(chay_that=0, hom_nay=None, gioi_han=None):
 	"""Dot diem qua han. MAC DINH CHAY THU, khong ghi gi.
 
 	Tra ve bao cao du de nguoi doc quyet dinh co bam that hay khong.
@@ -267,7 +275,7 @@ def het_han_tu_dong():
 		if _cd()["cach"] == "Tat":
 			return
 		frappe.set_user("Administrator")
-		kq = het_han(chay_that=1)
+		kq = _doc_het_han(chay_that=1)
 		if kq.get("cham_tran"):
 			# Cham tran la chuyen phai co nguoi doc, khong phai mot dong
 			# nhat ky. Bao nhom Zalo roi thoi, KHONG dot.
@@ -318,6 +326,18 @@ def _o_diem():
 
 @frappe.whitelist()
 def cai_dat():
+	"""Cửa đọc CDHT; quyền thao tác và các lối dùng chung giữ vai cũ."""
+	from vagabond.quyen_vao import kiem_doc_o, dang_ap
+	ma_o = 'CDHT'
+	kiem_doc_o(ma_o, lambda: _chi_quan_ly())
+	if dang_ap(ma_o) and not bool({"System Manager", "Accounts Manager"} & set(frappe.get_roles())):
+		c = _cd()
+		return {"chi_doc": 1, "dong": [{"ten": "Hạn điểm", "phu": "%s tháng" % cint(c.get("han_thang")), "tt": "Đang áp dụng"}],
+		    "an": "cấu hình xác nhận và tin nhắn. Chỉ quản trị hoặc kế toán trưởng xem được."}
+	return _doc_cai_dat()
+
+
+def _doc_cai_dat():
 	"""Doc toan bo thong so diem cho man Cai dat tren app. CHI DOC."""
 	_chi_quan_ly()
 	c, d = _cd(), _o_diem()
@@ -399,11 +419,11 @@ def luu_cai_dat(
 	if ha_hang_tung_bac is not None:
 		dat["ha_hang_tung_bac"] = 1 if cint(ha_hang_tung_bac) else 0
 	if not dat:
-		return cai_dat()
+		return _doc_cai_dat()
 	doc = frappe.get_doc("Vagabond Settings")
 	doc.update(dat)
 	doc.flags.ignore_permissions = True
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
 	frappe.clear_cache(doctype="Vagabond Settings")
-	return cai_dat()
+	return _doc_cai_dat()

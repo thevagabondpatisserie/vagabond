@@ -49,7 +49,7 @@ function values(n) {
 const roots = process.env.VGB_QUET_ROOTS ? JSON.parse(process.env.VGB_QUET_ROOTS) : ['scrHomNay', 'scrCrmGoi', 'scrCrmNhom', 'scrCrmDongY', 'scrCrmCdDs', 'scrCrmHqDs',
   'scrCrmZalo', 'scrMauZalo', 'scrQcMeta', 'scrGrabLai', 'scrGga', 'scrMonDiKem'];
 // Hạ tầng dựng khung không phải màn con. Mở chat là chuyển hẳn sang ô HTK.
-const stop = new Set(['frame', 'go', 'render', 'api', 'rawCall', 'qvChan', 'qvLoi', 'vgbManNay',
+const stop = new Set(['frame', 'go', 'render', 'api', 'rawCall', 'qvChan', 'qvChanMot', 'qvLoi', 'vgbManNay',
   'toast', 'busy', 'h', 'confirmSheet', 'sheet', 'back', 'tcVe', 'vgbMo', 'vgbDi', 'vgbCapMan', 'vgbGo', 'scrHoiThoai']);
 // B2b.2 khai rõ màn chuyển sang ô khác, vẫn quét helper xuyên tệp.
 for (const name of JSON.parse(process.env.VGB_QUET_STOP || '[]')) stop.add(name);

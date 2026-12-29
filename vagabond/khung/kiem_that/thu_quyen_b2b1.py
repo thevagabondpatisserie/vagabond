@@ -47,6 +47,13 @@ def _chi_mua_dem():
     nen.la('không đổi vai và profile', _vai_toan_bo(), vai)
 
 
+def _cot_that(dt, kw):
+    if isinstance(kw.get('fields'), (list, tuple)):
+        meta = frappe.get_meta(dt)
+        kw['fields'] = [f for f in kw['fields'] if not f.startswith(('custom_', 'vgb_')) or meta.has_field(f)]
+    return kw
+
+
 @contextmanager
 def _chi_mua_doc_rieng(tap):
     """Giữ SQL thật của bảng thử, không để helper đọc bản ghi ngoài fixture.
@@ -60,6 +67,10 @@ def _chi_mua_doc_rieng(tap):
         if dt not in tap:
             return []
         kw = dict(kw)
+        if isinstance(kw.get('filters'), list):
+            # Có chữ tìm thì sản phẩm gửi bộ lọc dạng danh sách: thêm một điều kiện, giữ mọi điều kiện cũ.
+            kw['filters'] = [*kw['filters'], ['name', 'in', list(tap[dt]) or ['KHONG-CO-BAN-GHI-THU']]]
+            return doc(dt, *args, **_cot_that(dt, kw))
         loc = dict(kw.get('filters') or {})
         # Nếu sản phẩm đã lọc name thì giao hai tập, không ghi đè điều kiện.
         ten = list(tap[dt])
@@ -68,14 +79,13 @@ def _chi_mua_doc_rieng(tap):
             ten = [x for x in ten if x == cu]
         elif cu and cu[0] == 'in':
             ten = [x for x in ten if x in cu[1]]
+        elif cu and cu[0] == 'not in':
+            ten = [x for x in ten if x not in cu[1]]
         elif cu:
             raise AssertionError('Bộ lọc tên chưa được fixture hỗ trợ: ' + str(cu))
         loc['name'] = ['in', ten or ['KHONG-CO-BAN-GHI-THU']]
         kw['filters'] = loc
-        if isinstance(kw.get('fields'), (list, tuple)):
-            meta = frappe.get_meta(dt)
-            kw['fields'] = [f for f in kw['fields'] if not f.startswith(('custom_', 'vgb_')) or meta.has_field(f)]
-        return doc(dt, *args, **kw)
+        return doc(dt, *args, **_cot_that(dt, kw))
 
     with patch.object(frappe, 'get_all', side_effect=rieng):
         yield
@@ -343,9 +353,12 @@ def cac_cua():
         before=_vai_toan_bo()
         with _policy(w):
             for cell,entries in CUA.items():
+                # Việc của mình xét người đứng tên trước rồi mới tới ô: ca B2b4 dựng
+                # đúng căn cứ đó và kiểm cả năm cửa NSCV.
+                if cell=='NSCV': continue
                 for mod,name,args in entries:
                     fn=getattr(importlib.import_module('vagabond.'+mod),name)
-                    frappe.is_whitelisted(fn)
+                    frappe.is_whitelisted(getattr(fn,'_vgb_goc',fn))
                     try: frappe.call(fn,**args)
                     except frappe.PermissionError as e:
                         nen.la(cell+'.'+name,str(e),'Bạn chưa được vào mục này.')

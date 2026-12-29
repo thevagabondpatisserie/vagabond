@@ -33,6 +33,7 @@ APP = GOC / "vagabond"
 
 # (tệp, hàm) -> lý do được chỉ đọc điểm ĐANG BẬT.
 CHI_DANG_BAN = {
+	("web_dong_bo.py", "_ma_dang_len_web"): "chỉ đếm món đang lên trang khách của quầy đang bán; nhánh chỉ đọc không ghi lỗi cấu hình",
 	("ban_hang.py", "_nguon_don"): "màn tính tiền: nguồn đơn của các quầy đang bán",
 	("ban_hang.py", "_quay"): "màn tính tiền: thẻ chọn quầy đang bán",
 	("ban_hang.py", "cau_hinh_ban_hang"): "cấu hình màn tính tiền, máy in, mẫu in của quầy đang bán",

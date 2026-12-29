@@ -951,7 +951,7 @@ def cham(ma=None, du_lieu=None):
 	doc.flags.ignore_permissions = True
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
-	return chi_tiet(doc.name)
+	return _doc_chi_tiet(doc.name)
 
 
 def _gan_don(doc, ds):
@@ -1005,7 +1005,7 @@ def duyet(ma=None, ghi_chu=None):
 	doc.flags.ignore_permissions = True
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
-	return chi_tiet(doc.name)
+	return _doc_chi_tiet(doc.name)
 
 
 @frappe.whitelist()
@@ -1035,7 +1035,7 @@ def tra_lai(ma=None, ly_do=None):
 	doc.flags.ignore_permissions = True
 	doc.save(ignore_permissions=True)
 	frappe.db.commit()
-	return chi_tiet(doc.name)
+	return _doc_chi_tiet(doc.name)
 
 
 @frappe.whitelist()
@@ -1124,7 +1124,10 @@ def day_chi(ma=None):
 @frappe.whitelist()
 def danh_sach(ky=None, bo=None, trang_thai=None):
 	"""Danh sách phiếu của một kỳ, kèm số tổng để nhìn phát là biết."""
-	_kiem_quyen()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("KPI", _kiem_quyen)
+	if not (_vai() & VAI_XEM):
+		return _danh_sach_chi_doc(ky, bo, trang_thai)
 	ky, tu, den = khoang_ky(ky)
 	loc = {"ky": ky}
 	if bo:
@@ -1172,6 +1175,14 @@ def danh_sach(ky=None, bo=None, trang_thai=None):
 @frappe.whitelist()
 def chi_tiet(ma=None):
 	"""Một phiếu đầy đủ, kèm quyền bấm bước hiện tại tính ở máy chủ."""
+	from vagabond.quyen_vao import dang_ap, kiem_doc_o
+	if dang_ap("KPI") and frappe.db.get_value(DT, ma, "nguoi") != frappe.session.user:
+		kiem_doc_o("KPI", lambda: None)
+		_kiem_quyen()
+	return _doc_chi_tiet(ma)
+
+
+def _doc_chi_tiet(ma=None):
 	doc = frappe.get_doc(DT, ma)
 	if doc.nguoi != frappe.session.user:
 		_kiem_quyen()
@@ -1213,7 +1224,7 @@ def cua_toi(ky=None):
 	ten = frappe.db.get_value(DT, {"ky": ky, "nguoi": frappe.session.user}, "name")
 	if not ten:
 		return {"ky": ky, "co": 0}
-	d = chi_tiet(ten)
+	d = _doc_chi_tiet(ten)
 	d["co"] = 1
 	return d
 
@@ -1314,7 +1325,22 @@ def _hai_dau_ky(ky):
 @frappe.whitelist()
 def cai_dat():
 	"""Bảng cấu hình: bộ tiêu chí, bậc hoa hồng, trần, và phép soát bậc."""
+	from vagabond.quyen_vao import kiem_doc_o, o_vao
+	kiem_doc_o(o_vao("KPICD", "KPI", "NSCD"), _kiem_quyen)
+	if not (_vai() & VAI_XEM):
+		return _cai_dat_chi_doc()
+	return _doc_cai_dat()
+
+
+@frappe.whitelist()
+def cai_dat_kpi():
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("KPI", lambda: None)
 	_kiem_quyen()
+	return _doc_cai_dat()
+
+
+def _doc_cai_dat():
 	cf = cau_hinh()
 	return {
 		"cf": cf,
@@ -1354,7 +1380,7 @@ def luu_cai_dat(du_lieu=None):
 		json.dumps(moi, ensure_ascii=False, indent=1),
 	)
 	frappe.db.commit()
-	return cai_dat()
+	return _doc_cai_dat()
 
 
 @frappe.whitelist()
@@ -1373,3 +1399,39 @@ def nguoi_dung():
 			continue
 		ra.append({"ma": r["name"], "ten": r.get("full_name") or r["name"]})
 	return {"ds": ra}
+
+
+def _nguoi_doc():
+	from vagabond.ncc import _cong_ty_doc
+	ct = _cong_ty_doc()
+	ds = frappe.get_all("Employee", filters={"user_id": ["is", "set"]},
+		fields=["user_id", "employee_name", "department", "company"], limit_page_length=0)
+	cong_ty = {}
+	for r in ds:
+		cong_ty.setdefault(r["user_id"], set()).add(r.get("company"))
+	return {r["user_id"]: r for r in ds if cong_ty[r["user_id"]] == {ct}}
+
+
+def _phieu_chi_doc(r, nguoi):
+	n = nguoi[r["nguoi"]]
+	return {"chi_doc": 1, "name": r["name"], "ten_nguoi": n.get("employee_name"),
+		"bo_phan": n.get("department"), "ky": r.get("ky"),
+		"trang_thai": NHAN_TT.get(r.get("trang_thai"), r.get("trang_thai"))}
+
+
+def _danh_sach_chi_doc(ky, bo, trang_thai):
+	ky, tu, den = khoang_ky(ky)
+	nguoi = _nguoi_doc()
+	loc = {"ky": ky, "nguoi": ["in", list(nguoi) or [""]]}
+	if bo:
+		loc["bo"] = bo
+	if trang_thai:
+		loc["trang_thai"] = trang_thai
+	ds = frappe.get_all(DT, filters=loc, fields=["name", "nguoi", "ky", "trang_thai"],
+		order_by="creation desc", limit_page_length=0)
+	return {"chi_doc": 1, "ky": ky, "ds": [_phieu_chi_doc(r, nguoi) for r in ds]}
+
+
+def _cai_dat_chi_doc():
+	cf = cau_hinh()
+	return {"chi_doc": 1, "so_bo": len(cf.get("bo") or {}), "so_bac": len(cf.get("bac") or []), "sua_duoc": 0}

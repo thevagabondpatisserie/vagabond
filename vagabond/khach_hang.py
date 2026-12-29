@@ -686,6 +686,14 @@ def _bang_co_chay_duoc(bang):
 
 @frappe.whitelist()
 def xet_lai(ap=0, so_khach=500):
+	"""Xem thử qua ô cài đặt; thực thi và lịch nền giữ cửa thao tác cũ."""
+	if not cint(ap):
+		from vagabond.quyen_vao import kiem_doc_o
+		kiem_doc_o("CDHT", lambda: None)
+	return _doc_xet_lai(ap, so_khach)
+
+
+def _doc_xet_lai(ap=0, so_khach=500):
 	"""So hang dang deo voi hang dang duoc huong theo chi tieu.
 
 	ap=0 chi tra ve danh sach de nguoi xem truoc. ap=1 moi thuc su doi.
@@ -832,7 +840,7 @@ def xet_lai_tu_dong():
 	tieu, khong dong vao hang gan tay.
 	"""
 	try:
-		thu = xet_lai(ap=0, so_khach=1)
+		thu = _doc_xet_lai(ap=0, so_khach=1)
 		if thu.get("loi_nhac"):
 			# Khong nem loi: job dem nem loi moi dem la mot dong Error Log
 			# giong het nhau, doc mai khong ai thay cai that su hong.
@@ -840,7 +848,7 @@ def xet_lai_tu_dong():
 			return
 		if not thu.get("tong"):
 			return
-		xet_lai(ap=1, so_khach=1)
+		_doc_xet_lai(ap=1, so_khach=1)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "khach_hang: xet lai hang tu dong loi")
 
@@ -1258,3 +1266,19 @@ def ds_hang_kh():
 	from vagabond.quyen_vao import kiem_doc_o
 	kiem_doc_o("KH", _kiem_quyen_ban)
 	return bang_hang()
+
+
+@frappe.whitelist()
+def cai_dat_hang_cdht():
+	"""Cửa đọc CDHT; quyền thao tác và các lối dùng chung giữ vai cũ."""
+	from vagabond.quyen_vao import kiem_doc_o, dang_ap
+	ma_o = 'CDHT'
+	kiem_doc_o(ma_o, lambda: _kiem_quyen_ban())
+	from vagabond.ban_hang import QUYEN_BAN_VA_KE_TOAN
+	if dang_ap(ma_o) and not bool(QUYEN_BAN_VA_KE_TOAN & set(frappe.get_roles())):
+		return {"chi_doc": 1, "dong": [{"ten": r.get("ten_hang") or "Hạng thành viên",
+		    "phu": "Giảm giá: %s%%; tích điểm: %s%%" % (flt(r.get("giam_gia")), flt(r.get("tich_diem"))),
+		    "tt": "Đang bật" if r.get("bat") else "Đang tắt"}
+		    for r in frappe.get_all("Vagabond Hang Khach", fields=["ten_hang", "giam_gia", "tich_diem", "bat"], order_by="thu_tu asc, ten_hang asc", limit_page_length=0)],
+		    "an": "ảnh và số khách theo hạng. Chỉ người có quyền bán hàng xem được."}
+	return cai_dat_hang()

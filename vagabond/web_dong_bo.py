@@ -124,7 +124,7 @@ def _kiem_quyen():
 		frappe.throw("Tài khoản của bạn chưa được cấp quyền cài đặt trang web.")
 
 
-def _ma_dang_len_web():
+def _ma_dang_len_web(ghi_loi=True):
 	"""Mã từng tab của trang đặt bánh đang lấy ra. Chỉ ĐỌC."""
 	from vagabond import kiem_kho, mua_vu
 
@@ -156,7 +156,9 @@ def _ma_dang_len_web():
 
 	# In store: bang kiem kho tung quay.
 	try:
-		for d in kiem_kho._diem_co_quay():
+		from vagabond import diem_ban
+		diem = kiem_kho._diem_co_quay() if ghi_loi else [d for d in diem_ban.ds(chi_bat=True, ghi_loi=False) if d["quay"]]
+		for d in diem:
 			ra["quay"] += [
 				r["ma_hang"] for r in frappe.get_all(
 					kiem_kho.DT_DONG,
@@ -249,6 +251,19 @@ def _doc_lan_cuoi():
 
 @frappe.whitelist()
 def tinh_hinh():
+	"""Cửa đọc CDWEB; quyền thao tác và các lối dùng chung giữ vai cũ."""
+	from vagabond.quyen_vao import kiem_doc_o, dang_ap
+	ma_o = 'CDWEB'
+	kiem_doc_o(ma_o, lambda: _kiem_quyen())
+	if dang_ap(ma_o) and not bool(QUYEN & set(frappe.get_roles())):
+		nhom = _ma_dang_len_web(ghi_loi=False)
+		return {"chi_doc": 1, "dong": [{"ten": ten, "phu": "%s sản phẩm" % len(gom_ma(nhom.get(k) or [])), "tt": "Đang hiển thị"}
+		    for k, ten in (("mua_vu", "Theo mùa"), ("hom_nay", "Có sẵn hôm nay"), ("quay", "Tại cửa hàng"), ("dat_truoc", "Đặt trước"))],
+		    "an": "khoá kết nối và nhật ký đồng bộ. Chỉ Bán hàng xem được."}
+	return _doc_tinh_hinh()
+
+
+def _doc_tinh_hinh():
 	"""Màn Cài đặt web đọc: đang có bao nhiêu mã ở mỗi tab, lần đồng bộ gần
 	nhất ra sao. CHỈ ĐỌC, không hỏi Pancake."""
 	_kiem_quyen()
