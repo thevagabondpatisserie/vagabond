@@ -4023,7 +4023,7 @@ Từ khoá: nhắn lại khách, bám đuôi, khách im, khách chưa chốt, n�
 **Lưu ý**
 - Mỗi khách tối đa hai tin trong 7 ngày, chỉ từ 8 giờ tới 21 giờ và trong giờ kênh cho nhắn.
 - Khách trả lời, đã mua, đã trả tiền, khiếu nại, nói thôi, nói đã đặt nơi khác hoặc nhắc dị ứng thì không soạn, câu đang chờ tự bỏ.
-- Không áp cho Zalo riêng và nhóm chat.
+- Không áp cho Zalo riêng, nhóm chat và chat Facebook, Instagram của Sonneto.
 
 ## Madeleine: link giao hàng và tin bánh sẵn sàng tự gửi
 Từ khoá: chat tư vấn khách, link giao hàng, tin tự gửi, không tự gửi, phân công giao, BE, Grab, Lalamove, khách tự lấy, bánh sẵn sàng, bánh sắp tới

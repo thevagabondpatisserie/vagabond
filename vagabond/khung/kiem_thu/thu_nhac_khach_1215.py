@@ -224,7 +224,7 @@ def _mua_them():
 
 	import frappe
 
-	from vagabond import chat_rieng, co_hoi, gop_kenh, nhac_khach
+	from vagabond import chat_rieng, co_hoi, gop_kenh, kenh_sonneto, nhac_khach
 
 	class D(dict):
 		__getattr__ = dict.get
@@ -237,10 +237,10 @@ def _mua_them():
 	them = [("Vào", "Chị muốn đặt thêm bánh nữa, giá sao em", _g(10, 11, 55)), ("Ra", "Dạ bánh 650.000 đ ạ", _g(10, 12))]
 	hoa_don = []
 
-	def xet(ds, tien, luc=_g(10, 9)):
+	def xet(ds, tien, luc=_g(10, 9), kenh="facebook"):
 		ds = tin(*ds)
 		vao = [x for x in ds if x.chieu == "Vào"][-1]
-		h = D(name="HT", kenh="facebook", khach="KH", tin_cuoi_chieu="Ra", tin_cuoi_luc=ds[-1].luc, khach_nhan_cuoi=vao.luc,
+		h = D(name="HT", kenh=kenh, khach="KH", tin_cuoi_chieu="Ra", tin_cuoi_luc=ds[-1].luc, khach_nhan_cuoi=vao.luc,
 			han_nhan=vao.luc + datetime.timedelta(hours=24), loai_chat="Hỏi mua", giai_doan="Tư vấn", goi_y=json.dumps({"tin": vao.name, "dien": {}}))
 		don = {"ten": "D", "ma": "VGB1", "tien": tien, "ngay": "2026-12-12", "luc": luc} if tien else None
 		db = types.SimpleNamespace(exists=lambda *a, **k: None)
@@ -255,6 +255,8 @@ def _mua_them():
 	for tien in ("da_tra", "khi_nhan"):
 		la("hỏi mua thêm, đơn " + tien, xet(xong + them, tien), ("soan", "hoi_gia", False))
 		la("chưa hỏi thêm, đơn " + tien, xet(xong, tien)[0], "thoi")
+	la("chat Facebook, Instagram của Sonneto: không soạn câu của The Vagabond",
+		[xet(hoi, "", kenh=k)[0] for k in ("facebook",) + kenh_sonneto.KENH], ["soan", "thoi", "thoi"])
 	hoa_don.append(_g(10, 9, 1))
 	la("hoá đơn của lần trước, đơn ở Pancake", xet(xong + them, ""), ("soan", "hoi_gia", False))
 	hoa_don.append(_g(10, 13))

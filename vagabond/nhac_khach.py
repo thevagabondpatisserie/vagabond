@@ -96,6 +96,8 @@ def xet(h, k, bay_gio):
 
 	if chat_rieng.la_rieng(h) or la_nhom(h.get("ma_khach_kenh")):
 		return N._thoi("chat riêng hoặc nhóm chat"), None
+	if hop_thu.SO.la(h.get("kenh")):
+		return N._thoi("câu nhắn lại soạn cho The Vagabond, không dùng ở chat Sonneto"), None
 	if cint(h.get("luu_tru")) or cint(h.get("khong_nhan")) or cint(h.get("cho_tra_loi")) or h.get("tin_cuoi_chieu") != "Ra":
 		return N._thoi("chưa tới lượt nhắn lại"), None
 	if not h.get("khach_nhan_cuoi") or not h.get("han_nhan"):
