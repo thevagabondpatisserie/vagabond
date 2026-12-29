@@ -74,11 +74,22 @@ def _man_bao_du():
 		if dt == T.SI and isinstance(k.get("fields"), list):
 			k["fields"] = [f for f in k["fields"] if not f.startswith("vgb_") or frappe.db.has_column(T.SI, f)]
 		return doc(dt, *x, **k)
-	with patch.object(frappe, "get_all", get_all):
-		quay = bh.pos_ds_bill("TCV", ngay)["bill"]
-		bang, ca_nay = ds.ds_bill_ck(str(ngay))["rows"], bh.pos_chot_ca("TCV", ngay)
-	la("danh sách hoá đơn", [(dong(quay, x[0])["sepay_du"], dong(quay, x[0])["sepay_nhieu_ma"]) for x in (a, c)], [(0, 1), (1, 0)])
-	la("Đối soát chuyển khoản", [(dong(bang, x[0])["tt"] == ds.TT_DU, dong(bang, x[0])["nhieu_ma"]) for x in (a, c)], [(False, 1), (True, 0)])
-	thieu = {x["bill"]: (x["thieu"], x["nhieu_ma"]) for x in ca_nay["ck_thieu"] if x["bill"] in (a[1], c[1])}
-	la("Chốt ca", thieu, {a[1]: (tong, 1)})
-	la("không báo khách trả thừa", [(bh.pos_tien_bill(x[0])["thua"], bh.pos_tien_bill(x[0])["nhieu_ma"]) for x in (a, c)], [(0, 1), (0, 0)])
+	# Site thật có mã shop Pancake nên còn đường dò theo số đơn, mà bill quầy mang mã bill ở cả ô đó. Bench cài mới bỏ trống: chạy cả hai.
+	c_dat = bh.cfg()
+	for shop in ("", "118800"):
+		with patch.object(frappe, "get_all", get_all), patch.object(bh, "cfg", lambda: frappe._dict(c_dat.as_dict(), pancake_shop_id=shop)):
+			quay = bh.pos_ds_bill("TCV", ngay)["bill"]
+			bang, ca_nay = ds.ds_bill_ck(str(ngay))["rows"], bh.pos_chot_ca("TCV", ngay)
+			thua = [(bh.pos_tien_bill(x[0])["thua"], bh.pos_tien_bill(x[0])["nhieu_ma"]) for x in (a, c)]
+		la(shop + " danh sách hoá đơn", [(dong(quay, x[0])["sepay_du"], dong(quay, x[0])["sepay_nhieu_ma"]) for x in (a, c)], [(0, 1), (1, 0)])
+		la(shop + " Đối soát chuyển khoản", [(dong(bang, x[0])["tt"] == ds.TT_DU, dong(bang, x[0])["nhieu_ma"]) for x in (a, c)], [(False, 1), (True, 0)])
+		thieu = {x["bill"]: (x["thieu"], x["nhieu_ma"]) for x in ca_nay["ck_thieu"] if x["bill"] in (a[1], c[1])}
+		la(shop + " Chốt ca", thieu, {a[1]: (tong, 1)})
+		la(shop + " không báo khách trả thừa", thua, [(0, 1), (0, 0)])
+	# Thu ngân đã gắn tay số ngân hàng vào bill là đã đối soát: ba màn nói cùng một điều, thôi nhắc; vẫn không báo khách trả thừa.
+	so = frappe.db.get_value("Bank Transaction", {"description": ["like", "%" + b[1] + "%"]}, "reference_number")
+	frappe.db.set_value(T.SI, a[0], "vgb_ma_tham_chieu", so, update_modified=False)
+	with patch.object(frappe, "get_all", get_all), patch.object(bh, "cfg", lambda: frappe._dict(c_dat.as_dict(), pancake_shop_id="118800")):
+		x, y, ca_nay = dong(bh.pos_ds_bill("TCV", ngay)["bill"], a[0]), dong(ds.ds_bill_ck(str(ngay))["rows"], a[0]), bh.pos_chot_ca("TCV", ngay)
+		la("gắn tay rồi", (x["sepay_du"], x["sepay_nhieu_ma"], y["tt"], y["nhieu_ma"], [z for z in ca_nay["ck_thieu"] if z["bill"] == so]), (1, 0, ds.TT_DU, 0, []))
+		la("gắn tay rồi vẫn không báo thừa", (bh.pos_tien_bill(a[0])["thua"], bh.pos_tien_bill(a[0])["nhieu_ma"]), (0, 1))

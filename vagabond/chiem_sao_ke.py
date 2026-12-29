@@ -170,6 +170,15 @@ def phan_ro(g):
 	return float(g["ro"] or 0), list(g.get("gd_ro") or []), int(g.get("nhieu_ma") or 0)
 
 
+def tien_so_don(theo_don, r, nhieu_ma):
+	"""Tiền dò theo ô số đơn của một bill. Bill quầy mang chính mã bill ở ô đó, nên đường này đọc lại đúng những
+	dòng đường mã bill đã đọc. v1197: khoản tiền ghi hai mã thì bỏ, không để nó báo đủ thay (issue #1202). THUẦN."""
+	don = str(r.get("custom_pancake_display_id") or "").strip()
+	if nhieu_ma and ma_bill.RE_MA.fullmatch(don.upper()):
+		return {}
+	return (theo_don or {}).get(don) or {}
+
+
 # ------------------------------------------------- chon duong khop cho mot bill
 #
 # Anh Viet 27/08/2026, bill HDB-26-08-03877 cua don Pancake 92564: man hinh

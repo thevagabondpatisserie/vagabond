@@ -6808,6 +6808,8 @@ def pos_tien_bill(name=None):
 		frappe.throw("Không tìm thấy hoá đơn %s." % ten)
 	si = frappe.get_doc("Sales Invoice", ten)
 	nhan, gd, nhieu_ma = _gd_cua_bill(si)
+	# Ô tham chiếu có thể đã đổi thành số ngân hàng; mã bill gốc nằm ở ô số đơn.
+	nhieu_ma = nhieu_ma or chiem_sao_ke.phan_ro(_sepay_bill(si.get("custom_pancake_display_id")))[2]
 	tong = flt(si.grand_total)
 	hoan = frappe.db.get_value(
 		"Vagabond Hoan Tien", {"hoa_don": ten, "trang_thai": ["!=", "Da huy"]},
@@ -6936,8 +6938,8 @@ def pos_ds_bill(quay=None, ngay=None):
 		# Chip "Cho tien ve" tung sang do suot tren bill Pancake da tra du
 		# tien, vi no chi ngo mot duong. Nay lay duong nao ra nhieu nhat.
 		g = sepay.get(str(r.vgb_ma_tham_chieu or "").upper()) or {}
-		gd = theo_don.get(str(r.custom_pancake_display_id or "").strip()) or {}
 		ro, _gd, nhieu_ma = chiem_sao_ke.phan_ro(g)
+		gd = chiem_sao_ke.tien_so_don(theo_don, r, nhieu_ma)
 		r["sepay_nhan"] = max(ro, flt(gd.get("nhan")))
 		r["sepay_du"] = 1 if r["sepay_nhan"] >= _can_ck(r) - 1 else 0
 		r["sepay_nhieu_ma"] = 1 if nhieu_ma and not r["sepay_du"] else 0
@@ -7678,7 +7680,7 @@ def pos_chot_ca(quay=None, ngay=None):
 			ro, gd_ro, nhieu_ma = chiem_sao_ke.phan_ro(sepay.get(str(r.vgb_ma_tham_chieu or "").upper()))
 			_duong, g = chiem_sao_ke.chon_duong_khop([
 				("ma_bill", {"nhan": ro, "gd": gd_ro}),
-				("so_don_pancake", (theo_don or {}).get(str(r.get("custom_pancake_display_id") or "")) or {}),
+				("so_don_pancake", chiem_sao_ke.tien_so_don(theo_don, r, nhieu_ma)),
 			], _can_ck(r))
 			nhan = flt(g.get("nhan"))
 			ck_ve += min(nhan, _can_ck(r))

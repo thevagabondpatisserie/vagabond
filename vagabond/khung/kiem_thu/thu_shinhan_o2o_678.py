@@ -260,6 +260,16 @@ def _hai_ma():
 	la("khoản rõ thiếu, khoản rõ đủ", [tu_chot_ck.ly_do_khong_chot(b, n, 0, {"x"}, False, True) for n in (1, 9)], ["nhieu_ma", ""])
 
 
+@ca("v1197 đường dò theo ô số đơn: bill quầy có khoản ghi hai mã thì không cộng lại dòng đó; khoản một mã và đơn Pancake giữ nguyên")
+def _so_don_hai_ma():
+	from vagabond.chiem_sao_ke import tien_so_don
+
+	theo = {MA: {"nhan": 9}, "118801": {"nhan": 7}}
+	la("bill quầy", [tien_so_don(theo, {"custom_pancake_display_id": MA}, n) for n in (1, 0)], [{}, {"nhan": 9}])
+	la("đơn Pancake", [tien_so_don(theo, {"custom_pancake_display_id": "118801"}, n) for n in (1, 0)], [{"nhan": 7}] * 2)
+	la("không có gì", [tien_so_don(t, r, 1) for t, r in ((None, {}), (theo, {"custom_pancake_display_id": None}))], [{}, {}])
+
+
 @ca("v678 webhook SePay: tiền vào có mã bill thì xếp đúng một việc tự chốt mỗi mã sau commit; tiền ra, không mã thì không xếp; lỗi không ném ra webhook")
 def _webhook():
 	xep = []

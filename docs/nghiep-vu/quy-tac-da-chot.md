@@ -650,6 +650,7 @@
 ## Một lần chuyển ghi hai mã bill thì máy không tự chốt (29/12/2026, v1197)
 - Nối tiếp luật v678 "hệ thống sẽ tự chốt luôn": chỉ tự chốt khi biết chắc tiền của bill nào. Khách ghi hai mã (hai bill, hay một bill và một đơn đặt trước) trong một lần chuyển thì để thu ngân đối chiếu rồi chốt, không tự chia tiền.
 - Anh Việt 29/12/2026: màn QR gặp nhiều mã thì "yêu cầu đối soát thủ công". Mọi chỗ báo đã nhận đủ (hai màn QR, danh sách hoá đơn, Đối soát chuyển khoản, Chốt ca, khối tiền thừa) chỉ tính lần chuyển ghi một mã, đọc qua `chiem_sao_ke.phan_ro`.
+- Bill quầy mang mã bill cả ở ô số đơn, nên đường dò theo số đơn cũng phải bỏ khoản ghi hai mã (`chiem_sao_ke.tien_so_don`). Thu ngân gắn tay số ngân hàng vào bill là đã đối soát, thôi nhắc.
 - Không chặn thu ngân chốt tay, không đổi bước ghi sổ. Ca chốt `thu_hai_ma_bill_1190` (bench) và ca v1197 trong `thu_shinhan_o2o_678`, `thu_bao_tien_quay_1190`.
 
 ## Màn Đơn hàng: đơn mới không sót, không dễ nhầm (anh Việt giao 29/12/2026, v1186)
