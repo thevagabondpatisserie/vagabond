@@ -41,19 +41,26 @@ def _tay():
 	la("lời chúc trơn", _phan(g.tach("Happy birthday Na")), {"banh": [{"chuc": "Happy birthday Na"}]})
 	x = g.tach("Chúc mừng khai trương\nCông ty Giả MST 0100000000")
 	la("có hoá đơn", (x["banh"][0]["chuc"], x["hd"]), ("Chúc mừng khai trương", "Công ty Giả MST 0100000000"))
-	la("số điện thoại", g.tach("Giao cho 0900000001")["hd"], "")
+	x = g.tach("Chúc Na vui\nNgười nhận 0900000001")
+	la("số điện thoại là lời dặn", (x["hd"], [b["chuc"] for b in x["banh"]], x["con"]), ("", ["Chúc Na vui"], "Người nhận 0900000001"))
 	la("tên công ty trong lời chúc", g.tach("Chúc mừng Công ty Giả 5 tuổi")["hd"], "")
+	x = g.tach("Lời chúc: Happy Birthday\nNa\n18h\nGọi trước 15 phút")
+	la("Codex #1233: lời chúc có nhãn, nhiều dòng", ([b["chuc"] for b in x["banh"]], x["con"]), (["Happy Birthday\nNa"], "18h\nGọi trước 15 phút"))
+	la("có tên bánh, thiệp nhiều dòng", [(b["chuc"], b["thiep"][0]["chu"]) for b in g.tach("Epi Ø12cm | lời chúc: A | thiệp nhỏ: Gửi mẹ\nCon yêu mẹ")["banh"]], [("A", "Gửi mẹ\nCon yêu mẹ")])
+	x = g.tach("Lời chúc: HPBD\nNa\nCông ty Giả MST 0100000000\nThiệp nhỏ: Gửi mẹ")
+	la("lời chúc rồi hoá đơn", ([b["chuc"] for b in x["banh"]], x["hd"][:11]), (["HPBD\nNa"], "Công ty Giả"))
+	la("dòng web có số là trọn vẹn, Sales thêm dưới thì là ghi chú", (g.tach("1. Epi Ø12cm | lời chúc: A\nKhách quen")["con"], g.tach("1. Epi Ø12cm | lời chúc: A\nKhách quen")["banh"][0]["chuc"]), ("Khách quen", "A"))
 	la("trống", _phan(g.tach("")), {})
 	la("không cần cờ", (g.tach("không cắm cờ")["khong_co"], g.tach("không cắm cờ")["banh"]), (1, []))
 
 
 @ca("v1216 KHÔNG MẤT CHỮ: mọi từ Sales, khách gõ còn nguyên ở một phần nào đó, kể cả ghi chú dài hơn 200 chữ")
 def _khong_mat():
-	mau = ["18h, Chúc mừng sinh nhật mẹ", "9h-11h / cod\nHAPPY BIRTHDAY NA", "Chúc mừng | thiệp giấu tên", "mcc 123456\nChúc Na vui",
+	mau = ["Lời chúc: Happy Birthday\nNa\n\n5 tuổi\n18h", "Lời chúc: A | thiệp nhỏ: để trắng\nB C", "18h, Chúc mừng sinh nhật mẹ", "9h-11h / cod\nHAPPY BIRTHDAY NA", "Chúc mừng | thiệp giấu tên", "mcc 123456\nChúc Na vui",
 		"Thiệp nhỏ: Gửi mẹ\nCon yêu mẹ\nNa", "Epi Ø12cm - trước 11g\nGọi khách trước", "không thu tiền", "giveaway\nChúc bạn Na",
 		"1. Epi Ø12cm | lời chúc: " + "chúc mừng " * 25 + "\n2. Rose Ø16cm | lời chúc: cuối | thiệp nhỏ: chữ trên thiệp",
 		"Trước 15h; hộp quà\nHPBD Na 5 tuổi 🎂\nxuất hoá đơn: Công ty Giả, MST 0100000000, a@vi-du.test"]
-	bo = {"lời", "chúc", "thiệp", "nhỏ", "không", "cắm", "cờ"}  # nhãn thành chip nên không còn là chữ
+	bo = {"lời", "chúc", "thiệp", "nhỏ", "không", "cắm", "cờ", "để", "trắng"}  # nhãn thành chip nên không còn là chữ
 	for s in mau:
 		con = _moi_chu({k: v for k, v in g.tach(s).items()}).lower()
 		mat = [t for t in re.findall(r"\w+", s.lower().replace("ø", "")) if t not in bo and not re.fullmatch(r"[12]", t) and t not in con]

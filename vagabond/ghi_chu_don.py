@@ -47,7 +47,7 @@ def _dong_web(d):
 		m = re.match(r"^\s*\d{1,3}\.\s+([^|]*(?:Ø\s*\d|\d\s*gr\b)[^|]*)$", d)
 		if not m:
 			return None
-	x = {"ten": "", "co": "", "mau": "", "khong_co": 0, "chuc": "", "thiep": [], "kem": [], "truoc": ""}
+	x = {"ten": "", "co": "", "mau": "", "khong_co": 0, "chuc": "", "thiep": [], "kem": [], "truoc": "", "noi": ""}
 	if not dau:
 		ten = _RE_DAU_DONG.sub("", manh[0], count=1)
 		g = co._RE_GIO.match(ten)
@@ -77,9 +77,12 @@ def _dong_web(d):
 			x["thiep"].append({"loai": nhan[:1].upper() + nhan[1:], "chu": chu})
 		else:
 			x["kem"].append(chu)
+	# Ô trên web chỉ gõ được một dòng nên dòng có số thứ tự là trọn vẹn; dòng người gõ tay thì lời chúc có thể xuống dòng.
+	x["noi"] = "" if re.match(r"^\s*\d{1,3}\.\s", d) else cuoi or ""
 	for t in x["thiep"]:
 		if t["chu"].lower() == _TRANG:
 			t["chu"], t["trang"] = "", 1
+			x["noi"] = "" if x["noi"] == "thiep" else x["noi"]
 	return x
 
 
@@ -99,6 +102,9 @@ def _tu_do(chu, ra):
 			# Chữ trên thiệp thường dài nhiều dòng: từ đây tới hết là của thiệp.
 			thiep.append({"loai": " ".join(m.group(1).split()).capitalize(), "chu": "\n".join([m.group(2)] + [y.strip() for y in ds[i + 1:]]).strip()})
 			break
+		if re.search(r"(?<!\d)0\d{9}(?!\d)", d):
+			con.append(d)  # dòng có số điện thoại là lời dặn, không phải lời chúc
+			continue
 		# Tên công ty đứng trong lời chúc không phải thông tin hoá đơn, để nguyên dòng.
 		giu = d if co._RE_HD.search(d) else co.bo_viec(d)
 		o = d.find(giu) if giu else -1
@@ -121,7 +127,7 @@ def _tu_do(chu, ra):
 def tach(chu):
 	"""{"tang", "di_ung", "khong_co", "banh": [{ten, co, mau, khong_co, chuc, thiep: [{loai, chu, trang}], kem: [chữ]}], "hd", "con"}."""
 	ra = {"tang": 0, "di_ung": "", "khong_co": 0, "banh": [], "hd": "", "con": ""}
-	khac, con = [], []
+	khac, con, noi, tay = [], [], None, 0
 	s = unicodedata.normalize("NFC", str(chu or "")).replace("\r\n", "\n").replace("\r", "\n")
 	for d in s.split("\n"):
 		d = d.strip()
@@ -140,10 +146,21 @@ def tach(chu):
 			if x["truoc"]:
 				con.append(x["truoc"])
 			x.pop("truoc")
+			noi = (x, x["noi"]) if x["noi"] else None
+			tay = tay or (1 if noi else 0)
+			x.pop("noi")
 			ra["banh"].append(x)
+		elif d and noi and co.bo_viec(d) == d.rstrip(" ,;") and not _RE_THIEP_DONG.match(d):
+			# Dòng tiếp theo của lời chúc hay thiệp người gõ tay (Codex #1233); giờ, việc cần làm, hoá đơn thì hết lời chúc.
+			if noi[1] == "chuc":
+				noi[0]["chuc"] = (noi[0]["chuc"] + "\n" + d).strip()
+			else:
+				t = noi[0]["thiep"][-1]
+				t["chu"] = (t["chu"] + "\n" + d).strip()
 		elif d:
+			noi = None
 			khac.append(d)
-	con += khac if ra["banh"] else _tu_do("\n".join(khac), ra)
+	con += khac if ra["banh"] and not tay else _tu_do("\n".join(khac), ra)
 	ra["con"] = "\n".join(con).strip(_DAU_NGAN + "\n")
 	return ra
 
