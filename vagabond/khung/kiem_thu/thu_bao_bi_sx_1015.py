@@ -1,8 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Ca kiểm v1015: bao bì trong công thức thành phẩm trừ ở kho nhận bánh (anh Việt 24/12/2026).
+"""Ca kiểm v1015, sửa v1178: bao bì trong công thức thành phẩm trừ ở kho nào (QT-41).
 
 Khải báo: hộp, túi Bûche bị trừ ở kho Pastry khi hoàn tất lệnh, trong khi hàng ở Kho Sales.
 Dữ liệu giả cùng dạng (MON0000x, BAOBI0000x, kho "... - TV").
+v1178 (Zalo 29/12/2026): đế bánh nằm ở kho Pastry mà máy kéo dòng về Kho Sales, bếp chọn lại kho thì lần
+lưu sau máy kéo đi tiếp. Mặc định trong các ca: hộp chỉ có ở Kho Sales (TON_HOP).
 """
 
 import unittest.mock as um
@@ -23,8 +25,19 @@ WIP = "Pastry - BTP sẵn sàng - TV"
 BAO = {"BAOBI00001", "BAOBI00002"}
 
 
+KHAC = "Kho Khác Thử - TV"
+TON_HOP = {("BAOBI00001", SALES): 99, ("BAOBI00002", SALES): 99}
+
+
 def _la(m):
 	return m in BAO
+
+
+def _gia(ton=None):
+	"""Bao bì giả và tồn giả; đếm trên tồn thật nằm ở ca bench."""
+	ton = TON_HOP if ton is None else ton
+	return um.patch.multiple(B, _bo_loc_bao_bi=lambda ma: _la, _banh_con=lambda ma: set(),
+		_doc_ton=lambda cac_ma, cac_kho, luc=None: lambda m, k: ton.get((m, k), 0))
 
 
 @ca("v1015 kho_bao_bi: bánh nhập kho không phải kho bếp thì bao bì lấy ở đó; nhập kho bếp hay trống thì giữ")
@@ -38,24 +51,24 @@ def _kho():
 @ca("v1015 lệnh sản xuất: dòng bao bì đổi sang kho nhận bánh, nguyên liệu khác giữ kho bếp")
 def _lenh():
 	doc = Doi(docstatus=0, fg_warehouse=SALES, skip_transfer=1, required_items=[
-		Doi(item_code="MON00001", source_warehouse=PASTRY_NL),
-		Doi(item_code="BAOBI00001", source_warehouse=PASTRY_NL),
-		Doi(item_code="BAOBI00002", source_warehouse=None)])
-	with um.patch.object(B, "_bo_loc_bao_bi", lambda ma: _la):
+		Doi(item_code="MON00001", required_qty=1, source_warehouse=PASTRY_NL),
+		Doi(item_code="BAOBI00001", required_qty=1, source_warehouse=PASTRY_NL),
+		Doi(item_code="BAOBI00002", required_qty=1, source_warehouse=None)])
+	with _gia():
 		B.lenh_dat_kho(doc)
 	la("kho từng dòng", [d.source_warehouse for d in doc.required_items], [PASTRY_NL, SALES, SALES])
-	doc2 = Doi(docstatus=0, fg_warehouse=PASTRY_TP, skip_transfer=1, required_items=[Doi(item_code="BAOBI00001", source_warehouse=PASTRY_NL)])
-	with um.patch.object(B, "_bo_loc_bao_bi", lambda ma: _la):
+	doc2 = Doi(docstatus=0, fg_warehouse=PASTRY_TP, skip_transfer=1, required_items=[Doi(item_code="BAOBI00001", required_qty=1, source_warehouse=PASTRY_NL)])
+	with _gia():
 		B.lenh_dat_kho(doc2)
 	la("bánh nhập kho bếp: giữ", doc2.required_items[0].source_warehouse, PASTRY_NL)
-	doc3 = Doi(docstatus=1, fg_warehouse=SALES, skip_transfer=1, required_items=[Doi(item_code="BAOBI00001", source_warehouse=PASTRY_NL)])
-	with um.patch.object(B, "_bo_loc_bao_bi", lambda ma: _la):
+	doc3 = Doi(docstatus=1, fg_warehouse=SALES, skip_transfer=1, required_items=[Doi(item_code="BAOBI00001", required_qty=1, source_warehouse=PASTRY_NL)])
+	with _gia():
 		B.lenh_dat_kho(doc3)
 	la("lệnh đã ghi sổ: không đụng", doc3.required_items[0].source_warehouse, PASTRY_NL)
 	for skip, wip in ((0, 0), (1, 1), (0, 1)):
 		doc4 = Doi(docstatus=0, fg_warehouse=SALES, skip_transfer=skip, from_wip_warehouse=wip,
-			required_items=[Doi(item_code="BAOBI00001", source_warehouse=PASTRY_NL)])
-		with um.patch.object(B, "_bo_loc_bao_bi", lambda ma: _la):
+			required_items=[Doi(item_code="BAOBI00001", required_qty=1, source_warehouse=PASTRY_NL)])
+		with _gia():
 			B.lenh_dat_kho(doc4)
 		la("lệnh qua kho dở dang (skip %d, wip %d): giữ" % (skip, wip), doc4.required_items[0].source_warehouse, PASTRY_NL)
 	la("một nguồn với màn lệnh", [B.qua_kho_do_dang(a, b) for a, b in ((1, 0), (0, 0), (1, 1), (None, None))], [False, True, True, True])
@@ -63,17 +76,17 @@ def _lenh():
 
 def _phieu(tp=SALES, lenh="LSX-THU-1", **k):
 	d = Doi(docstatus=0, purpose="Manufacture", work_order=lenh, items=[
-		Doi(item_code="MON00001", s_warehouse=PASTRY_NL, is_finished_item=0),
-		Doi(item_code="BAOBI00001", s_warehouse=PASTRY_NL, is_finished_item=0),
-		Doi(item_code="BAOBI00002", s_warehouse="Kho Khác Thử - TV", is_finished_item=0),
-		Doi(item_code="MON00009", s_warehouse=None, t_warehouse=tp, is_finished_item=1)])
+		Doi(item_code="MON00001", qty=1, s_warehouse=PASTRY_NL, is_finished_item=0),
+		Doi(item_code="BAOBI00001", qty=1, s_warehouse=PASTRY_NL, is_finished_item=0),
+		Doi(item_code="BAOBI00002", qty=1, s_warehouse="Kho Khác Thử - TV", is_finished_item=0),
+		Doi(item_code="MON00009", qty=1, s_warehouse=None, t_warehouse=tp, is_finished_item=1)])
 	d.update(k)
 	return d
 
 
-def _chay(doc, skip=1, wip=0):
-	lenh = {"skip_transfer": skip, "from_wip_warehouse": wip}
-	with um.patch.object(B, "_bo_loc_bao_bi", lambda ma: _la), \
+def _chay(doc, skip=1, wip=0, ton=None):
+	lenh = {"skip_transfer": skip, "from_wip_warehouse": wip, "source_warehouse": PASTRY_NL}
+	with _gia(ton), um.patch.object(B, "_thieu_cua_phieu", lambda *a: []), \
 			um.patch.object(frappe.db, "get_value", lambda dt, ten, cot, **k: {c: lenh[c] for c in cot}, create=True), \
 			um.patch.object(frappe, "msgprint", lambda *a, **k: None, create=True):
 		B.phieu_dat_kho(doc)
@@ -89,8 +102,90 @@ def _phieu_ok():
 	la("lệnh lấy thẳng từ kho dở dang: giữ", _chay(_phieu(), skip=1, wip=1), [PASTRY_NL, PASTRY_NL, "Kho Khác Thử - TV", None])
 	la("phiếu không theo lệnh vẫn đổi", _chay(_phieu(lenh=None)), [PASTRY_NL, SALES, "Kho Khác Thử - TV", None])
 	la("không phải phiếu sản xuất: giữ", _chay(_phieu(purpose="Material Transfer")), [PASTRY_NL, PASTRY_NL, "Kho Khác Thử - TV", None])
-	la("lưu lần hai không đổi thêm", B.doi_dong([Doi(item_code="BAOBI00001", s_warehouse=SALES)], _la, SALES, "s_warehouse"), [])
-	la("dòng dở dang WIP bếp cũng là kho bếp", B.doi_dong([Doi(item_code="BAOBI00001", s_warehouse=WIP)], _la, SALES, "s_warehouse", chi_kho_bep=True), [("BAOBI00001", WIP)])
+	d = _phieu()
+	_chay(d)
+	la("lưu lần hai không đổi thêm", _chay(d), [PASTRY_NL, SALES, "Kho Khác Thử - TV", None])
+
+
+@ca("v1178 chọn kho bao bì: kho đang ghi đủ thì giữ dù ai đặt; không đủ mới sang kho kia; không kho nào đủ thì kho có nhiều hơn, bằng nhau thì kho nhận bánh")
+def _chon():
+	def chon(kho, bep, sales, can=5, giu=False, nhan=SALES):
+		t = {("DE", PASTRY_NL): bep, ("DE", SALES): sales, ("DE", KHAC): 0}
+		return B.chon_kho_bao_bi([{"ma": "DE", "kho": kho, "can": can, "giu": giu}], PASTRY_NL, nhan, lambda m, k: t.get((m, k), 0))[0]
+	la("đế ở bếp đủ: giữ bếp", chon(PASTRY_NL, 9, 0), PASTRY_NL)
+	la("cả hai kho đủ: giữ kho đang ghi", (chon(PASTRY_NL, 9, 9), chon(SALES, 9, 9)), (PASTRY_NL, SALES))
+	la("lệnh cũ mang Kho Sales, Sales hết: về bếp", chon(SALES, 9, 0), PASTRY_NL)
+	la("hộp ở Sales: sang Sales", chon(PASTRY_NL, 0, 9), SALES)
+	la("vừa khít là đủ", chon(PASTRY_NL, 5, 99), PASTRY_NL)
+	la("không kho nào đủ: kho nhiều hơn", (chon(PASTRY_NL, 1, 3), chon(SALES, 3, 1)), (SALES, PASTRY_NL))
+	la("bằng nhau, cả hai trống: kho nhận bánh", (chon(PASTRY_NL, 2, 2), chon(PASTRY_NL, 0, 0)), (SALES, SALES))
+	la("tồn âm coi như trống", chon(PASTRY_NL, -3, 0), SALES)
+	la("dòng trống kho: bếp trước", (chon("", 9, 9), chon(None, 0, 9)), (PASTRY_NL, SALES))
+	la("kho ngoài hai kho: giữ dù thiếu", chon(KHAC, 9, 9), KHAC)
+	la("đã chọn lô: giữ dù thiếu", chon(SALES, 9, 0, giu=True), SALES)
+	la("bánh nhập kho bếp: giữ", chon(PASTRY_NL, 0, 9, nhan=None), PASTRY_NL)
+	la("dòng ở kho bếp khác của cùng tiệm: tính đúng kho đang ghi", B.chon_kho_bao_bi(
+		[{"ma": "DE", "kho": WIP, "can": 1}], PASTRY_NL, SALES, lambda m, k: {WIP: 2}.get(k, 9)), [WIP])
+
+
+@ca("v1178 nhiều dòng cùng mã: dòng trước lấy trước, dòng sau xét trên phần còn lại, không hai dòng cùng tính một số tồn")
+def _nhieu_dong():
+	t = {("DE", PASTRY_NL): 5, ("DE", SALES): 4}
+	d = lambda can, kho=PASTRY_NL, **k: dict({"ma": "DE", "kho": kho, "can": can}, **k)
+	chon = lambda *ds: B.chon_kho_bao_bi(list(ds), PASTRY_NL, SALES, lambda m, k: t[(m, k)])
+	la("dòng hai sang Sales", chon(d(4), d(3)), [PASTRY_NL, SALES])
+	la("đủ cho cả hai thì ở lại", chon(d(2), d(3)), [PASTRY_NL, PASTRY_NL])
+	la("dòng đã chọn lô vẫn trừ vào phần còn", chon(d(4, giu=True), d(3)), [PASTRY_NL, SALES])
+
+
+@ca("v1178 phiếu: nhu cầu theo đơn vị kho (hộp 10 cái), tồn đọc tại giờ của phiếu, kho người chọn không bị kéo đi ở lần lưu sau")
+def _phieu_ton():
+	thung = _phieu()
+	thung["items"][1].update(qty=1, conversion_factor=10)
+	la("một hộp 10 cái, bếp có 9", _chay(thung, ton={("BAOBI00001", PASTRY_NL): 9, ("BAOBI00001", SALES): 20})[1], SALES)
+	thung = _phieu()
+	thung["items"][1].update(qty=1, conversion_factor=10)
+	la("bếp có 10 thì giữ", _chay(thung, ton={("BAOBI00001", PASTRY_NL): 10, ("BAOBI00001", SALES): 20})[1], PASTRY_NL)
+	ton = {("BAOBI00001", PASTRY_NL): 9}
+	d = _phieu()
+	d["items"][1].update(qty=1, s_warehouse=SALES)
+	la("lệnh cũ mang Kho Sales, đế ở bếp", _chay(d, ton=ton)[1], PASTRY_NL)
+	la("lưu lại không kéo đi", _chay(d, ton=ton)[1], PASTRY_NL)
+	d = _phieu(posting_date="2020-02-28", posting_time="10:00:00", set_posting_time=1)
+	luc = []
+	with _gia(), um.patch.object(B, "_doc_ton", lambda ma, kho, luc_=None, luc=luc: luc.append(luc_) or (lambda m, k: 9)), \
+			um.patch.object(frappe.db, "get_value", lambda dt, ten, cot, **k: {}, create=True):
+		B._dat_kho_phieu(Doi(d, work_order=None))
+	la("đọc tồn đúng giờ phiếu lùi ngày", str((luc[0] or {}).get("posting_date")), "2020-02-28")
+
+
+@ca("v1178 phiếu đã ghi sổ, đang huỷ thì không đổi kho")
+def _da_ghi():
+	la("đã ghi sổ", _chay(_phieu(docstatus=1)), [PASTRY_NL, PASTRY_NL, "Kho Khác Thử - TV", None])
+
+
+@ca("v1178 phiếu bị xoá dòng bao bì so với lệnh: nhắc người bấm, báo Kế toán sau ghi sổ, không chặn; mã thay thế tính là có")
+def _thieu():
+	la("thuần", B.thieu_bao_bi(["A", "B", "B", "", "C"], ["A", None]), ["B", "C"])
+	tin, bao = [], []
+	from vagabond import kenh_zalo
+	d = _phieu(name="PSX-THU-1")
+	can = ["MON00001", "BAOBI00001", "BAOBI00003"]
+	la_bb = lambda ma: (lambda m: str(m).startswith("BAOBI"))
+	lenh = {"skip_transfer": 1, "from_wip_warehouse": 0, "source_warehouse": PASTRY_NL}
+	with _gia(), um.patch.object(B, "_bo_loc_bao_bi", la_bb), um.patch.object(B, "_ten_ma", lambda ds: ", ".join(ds)), \
+			um.patch.object(frappe, "get_all", lambda dt, **k: can, create=True), \
+			um.patch.object(frappe.db, "get_value", lambda dt, ten, cot, **k: {c: lenh[c] for c in cot}, create=True), \
+			um.patch.object(frappe, "msgprint", lambda c, **k: tin.append(k.get("title")), create=True), \
+			um.patch.object(kenh_zalo, "bao", lambda *a, **k: bao.append((a, k))):
+		B.phieu_dat_kho(d)
+		B.phieu_thieu_bao_bi(d)
+		dung("nhắc người bấm", "Phiếu thiếu bao bì so với lệnh" in tin)
+		la("báo Kế toán một tin", [(k["ma_tin"], "BAOBI00003" in str(a), "BAOBI00001" in str(a)) for a, k in bao], [("kt_sx_thieu_bao_bi", True, False)])
+		d["items"][2].update(item_code="BAOBI00009", original_item="BAOBI00003")
+		B.phieu_thieu_bao_bi(d)
+		la("mã thay thế: đủ, không báo thêm", len(bao), 1)
+	la("tin đã khai", kenh_zalo.TIN["kt_sx_thieu_bao_bi"][3:], ("viec", "kho"))
 
 
 @ca("v1015 hook đăng ký đúng: lệnh validate sau gan_kho_nguon, phiếu before_validate sau gan_kho_thanh_pham và trước hook lô, không trên \"*\"")
@@ -150,8 +245,9 @@ def _loi_thieu():
 def _doc_lenh():
 	def lenh(docstatus=1, fg=SALES, skip=1, wip=0, kho_hop=PASTRY_NL):
 		d = Doi(name="LSX-THU-9", docstatus=docstatus, fg_warehouse=fg, skip_transfer=skip, from_wip_warehouse=wip,
-			required_items=[Doi(item_code="MON00001", source_warehouse=PASTRY_NL),
-				Doi(item_code="BAOBI00001", source_warehouse=kho_hop)])
+			required_items=[Doi(item_code="MON00001", required_qty=1, source_warehouse=PASTRY_NL),
+				Doi(item_code="BAOBI00001", required_qty=1, source_warehouse=kho_hop)])
+		d.source_warehouse = PASTRY_NL
 		d.quyen, d.luu = [], []
 		d.check_permission = lambda q: d.quyen.append(q)
 		d.save = d.db_update = lambda *a, **k: d.luu.append(1)
@@ -160,7 +256,7 @@ def _doc_lenh():
 		return d
 
 	def doc(d):
-		with um.patch.object(B, "_bo_loc_bao_bi", lambda ma: _la), \
+		with _gia(), \
 				um.patch.object(frappe, "get_doc", lambda dt, ten: d, create=True):
 			return [x["source_warehouse"] for x in B.doc_lenh("LSX-THU-9")["required_items"]], d
 
@@ -184,7 +280,7 @@ def _phieu_tu_lenh():
 
 	se = {"docstatus": 0, "purpose": "Manufacture", "work_order": "LSX-THU-9", "items": [
 		{"item_code": "MON00001", "s_warehouse": PASTRY_NL, "is_finished_item": 0},
-		{"item_code": "BAOBI00001", "s_warehouse": PASTRY_NL, "is_finished_item": 0},
+		{"item_code": "BAOBI00001", "qty": 1, "s_warehouse": PASTRY_NL, "is_finished_item": 0},
 		{"item_code": "MON00009", "t_warehouse": SALES, "is_finished_item": 1}]}
 	goi = []
 	ten = "erpnext.manufacturing.doctype.work_order.work_order"
@@ -198,8 +294,8 @@ def _phieu_tu_lenh():
 	cu = sys.modules.get(ten)
 	sys.modules[ten] = mo
 	try:
-		lenh = {"skip_transfer": 1, "from_wip_warehouse": 0}
-		with um.patch.object(B, "_bo_loc_bao_bi", lambda ma: _la), \
+		lenh = {"skip_transfer": 1, "from_wip_warehouse": 0, "source_warehouse": PASTRY_NL}
+		with _gia(), \
 				um.patch.object(frappe.db, "get_value", lambda dt, t, cot, **k: {c: lenh[c] for c in cot}, create=True), \
 				um.patch.object(frappe, "msgprint", lambda *a, **k: dung("không báo msgprint khi chỉ dựng phiếu", False), create=True):
 			ra = B.phieu_tu_lenh("LSX-THU-9", 3)

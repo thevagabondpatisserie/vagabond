@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v1023 (tên tệp ca kiểm giữ 1015) Bao bì trong công thức thành phẩm trừ ở KHO NHẬN BÁNH (anh Việt chốt 24/12/2026).
+"""v1023 (tên tệp ca kiểm giữ 1015) Bao bì trong công thức thành phẩm trừ ở kho nào (anh Việt chốt 24/12, sửa 29/12/2026).
 
 VÌ SAO
 ------
@@ -10,18 +10,21 @@ source_warehouse của lệnh trước kho ghi ở dòng công thức), tức kh
 Nhưng hộp, túi không bao giờ về Pastry: Kho tổng 307 chuyển sang Sales giữ. Khải
 phải xoá tay hai dòng bao bì trước khi ghi phiếu hoàn tất.
 
-LUẬT: dòng bao bì của lệnh, của phiếu hoàn tất lấy từ kho nhập thành phẩm, khi kho đó
-KHÔNG phải kho bếp (Kho Sales, kho điểm bán). Bánh nhập kho bếp thì giữ như cũ.
+v1178 LUẬT (QT-41 sửa 29/12/2026): kho đang ghi trên dòng mà ĐỦ hàng thì để nguyên, bất kể máy
+hay người đặt. Không đủ mới xét kho còn lại trong hai kho: kho bếp của lệnh, kho nhận bánh.
+Vì sao: luật v1023 kéo MỌI bao bì về kho nhận bánh. Đúng với hộp, túi (Sales giữ), sai với đế
+bánh (bếp giữ, kho nhận bánh không có cái nào): bếp chọn lại kho Pastry thì lần lưu sau máy kéo
+đi tiếp, phải xoá dòng đế mới ghi được phiếu. Bánh nhập kho bếp thì giữ như cũ.
+Phép thuần: `chon_kho_bao_bi`. Tồn đọc bằng hàm của lo_hang, không chép phép tính thứ hai.
 
-Hai chỗ, cùng một phép thuần `kho_bao_bi`:
-- Lệnh sản xuất (validate): dòng bao bì của required_items đặt kho nguồn bằng kho
-  thành phẩm, để phiếu hoàn tất dựng ra (Desk lẫn app) đã đúng kho từ đầu.
-- Phiếu kho Manufacture (before_validate): lệnh mở trước bản này vẫn mang kho bếp ở
-  dòng bao bì, nên phiếu đổi lại lần nữa. Chỉ đổi dòng đang ở KHO BẾP; lệnh đi qua kho
+Hai chỗ, cùng một phép:
+- Lệnh sản xuất (validate): dự kiến kho trừ của dòng bao bì theo tồn lúc lập lệnh.
+- Phiếu kho Manufacture (before_validate): quyết lại theo tồn lúc lưu, lúc ghi sổ. Dòng ở
+  kho khác hai kho trên, dòng đã chọn lô hay gói lô thì giữ; lệnh đi qua kho
   dở dang (skip_transfer = 0, hoặc from_wip_warehouse = 1) thì cả lệnh lẫn phiếu không
   đụng, vì nguyên liệu lấy từ kho dở dang (`qua_kho_do_dang`, một nguồn với màn lệnh).
 - Hook phiếu chạy TRƯỚC hai hook chọn lô, mã thay thế (lo_hang) để chúng đọc tồn ở
-  kho nhận bánh, không ở kho bếp.
+  kho đã quyết.
 - `doc_lenh`: app /bep đọc lệnh qua hàm này (thay frappe.client.get). Lệnh đã nộp trước
   bản này vẫn ghi kho bếp ở dòng bao bì; hàm trả lệnh với dòng bao bì đã theo cùng luật,
   CHỈ trong bản đọc, không lưu gì, để bước kiểm tồn và phiếu xin kho tổng của app khớp
@@ -38,15 +41,14 @@ import frappe
 from vagabond.kho_san_xuat import NGUYEN_LIEU, TEN_KHO, bep_cua_kho
 
 NHOM_BAO_BI_GOC = "Bao bì"
+LI_TI = 0.0001
 
 
 # ------------------------------------------------------------ phần thuần
 
 
 def kho_bao_bi(kho_thanh_pham):
-	"""THUẦN: kho trừ bao bì của một lệnh. None là giữ kho đang có.
-
-	Bánh nhập kho không phải kho bếp (Kho Sales, kho điểm bán) thì bao bì lấy ở đó.
+	"""THUẦN: kho nhận bánh mà bao bì có thể trừ ở đó. None là bánh nhập kho bếp, giữ kho đang có.
 	"""
 	k = (kho_thanh_pham or "").strip()
 	if not k or bep_cua_kho(k) is not None:
@@ -59,30 +61,61 @@ def qua_kho_do_dang(skip_transfer, from_wip_warehouse):
 	return not skip_transfer or bool(from_wip_warehouse)
 
 
-def doi_dong(dong, la_bao_bi, kho, o_kho, chi_kho_bep=False):
-	"""THUẦN: đặt `o_kho` của các dòng bao bì về `kho`. Trả [(mã, kho cũ)].
+def _gan_kho(d, o_kho, kho):
+	"""Dòng con của Frappe (Document) không nhận gán kiểu d[o] = ...; bản dict (phiếu dựng từ
+	make_stock_entry, frappe._dict hay dict thường) thì gán theo khoá."""
+	if isinstance(d, dict):
+		d[o_kho] = kho
+	else:
+		setattr(d, o_kho, kho)
 
-	dong: list dict-like có item_code và ô kho. la_bao_bi(mã) -> bool.
-	chi_kho_bep: chỉ đổi dòng đang ở kho bếp (phiếu kho), không đụng kho khác.
+
+def chon_kho_bao_bi(dong, kho_bep, kho_nhan, ton):
+	"""THUẦN (v1178): kho trừ của từng dòng bao bì. Trả danh sách kho cùng thứ tự với `dong`.
+
+	dong: [{"ma", "kho", "can", "giu"}]; can theo ĐƠN VỊ KHO; giu là dòng đã chọn lô, gói lô.
+	ton(mã, kho): tồn dùng được cho đúng phiếu này.
+	Dòng trước lấy trước, dòng sau xét trên phần còn lại của cùng mã, cùng kho.
 	"""
-	if not kho:
-		return []
-	doi = []
+	con = {}
+
+	def con_lai(ma, kho):
+		if (ma, kho) not in con:
+			con[(ma, kho)] = max(0.0, float(ton(ma, kho) or 0)) if kho else 0.0
+		return con[(ma, kho)]
+
+	ra = []
 	for d in dong or []:
-		ma = d.get("item_code")
-		cu = d.get(o_kho) or ""
-		if not ma or cu == kho or not la_bao_bi(ma):
-			continue
-		if chi_kho_bep and bep_cua_kho(cu) is None:
-			continue
-		# Dòng con của Frappe (Document) không nhận gán kiểu d[o] = ...; bản dict (phiếu dựng
-		# từ make_stock_entry, frappe._dict hay dict thường) thì gán theo khoá.
-		if isinstance(d, dict):
-			d[o_kho] = kho
+		ma, cu, can = d["ma"], (d.get("kho") or "").strip(), float(d.get("can") or 0)
+		# Kho bếp của DÒNG: dòng đang ở kho bếp nào thì bếp đó, không thì kho nguồn của lệnh.
+		bep = cu if cu and cu != kho_nhan and bep_cua_kho(cu) is not None else (kho_bep or "")
+		if d.get("giu") or not kho_nhan or (cu and cu not in (bep, kho_nhan)):
+			chon = cu
 		else:
-			setattr(d, o_kho, kho)
-		doi.append((ma, cu))
-	return doi
+			dang = cu or bep or kho_nhan
+			kia = kho_nhan if dang != kho_nhan else bep
+			if not kia or con_lai(ma, dang) + LI_TI >= can:
+				chon = dang
+			elif con_lai(ma, kia) + LI_TI >= can:
+				chon = kia
+			elif abs(con_lai(ma, dang) - con_lai(ma, kia)) <= LI_TI:
+				chon = kho_nhan
+			else:
+				chon = max((dang, kia), key=lambda k: con_lai(ma, k))
+		if chon:
+			con[(ma, chon)] = max(0.0, con_lai(ma, chon) - can)
+		ra.append(chon)
+	return ra
+
+
+def thieu_bao_bi(cua_lenh, tren_phieu):
+	"""THUẦN (v1178): mã bao bì lệnh cần mà phiếu hoàn tất không còn dòng nào. Giữ thứ tự của lệnh."""
+	co = {m for m in tren_phieu or [] if m}
+	ra = []
+	for m in cua_lenh or []:
+		if m and m not in co and m not in ra:
+			ra.append(m)
+	return ra
 
 
 def la_kho_nl_bep(kho):
@@ -93,10 +126,13 @@ def la_kho_nl_bep(kho):
 
 def doi_banh_con(dong, banh_con, kho, o_kho):
 	"""THUẦN (v1073): dòng bánh con đang ở kho Nguyên liệu bếp về `kho` nhập hộp. Trả [(mã, kho cũ)]."""
-	if not banh_con:
-		return []
-	return doi_dong([d for d in dong or [] if la_kho_nl_bep(d.get(o_kho))], lambda m: m in banh_con,
-		(kho or "").strip(), o_kho)
+	kho, doi = (kho or "").strip(), []
+	for d in (dong or []) if kho and banh_con else []:
+		ma, cu = d.get("item_code"), d.get(o_kho) or ""
+		if ma in banh_con and cu != kho and la_kho_nl_bep(cu):
+			_gan_kho(d, o_kho, kho)
+			doi.append((ma, cu))
+	return doi
 
 
 # ------------------------------------------------------------ phần chạm hệ
@@ -121,76 +157,174 @@ def _bo_loc_bao_bi(cac_ma):
 	return lambda m: cua.get(m) in nhom
 
 
-def _dat_kho_lenh(doc, chi_kho_bep):
-	"""Đặt kho dòng bao bì của một lệnh theo luật. Trả [(mã, kho cũ)]."""
+def _doc_ton(cac_ma, cac_kho, luc=None):
+	"""Hàm ton(mã, kho) cho một phiếu: tồn DÙNG ĐƯỢC tại giờ của phiếu, đọc bằng lo_hang.
+
+	Mã theo lô mà mọi kho chỉ còn lô quá hạn thì tính cả lô đó: lo_hang vẫn vét chúng ở vòng cuối,
+	nên phải chọn đúng kho đang có hàng thay vì kho trống."""
+	from vagabond import lo_hang
+
+	nho = {}
+
+	def ton(ma, kho):
+		if (ma, kho) in nho:
+			return nho[(ma, kho)]
+		if not lo_hang._theo_lo(ma):
+			nho[(ma, kho)] = lo_hang._ton_khong_lo(ma, kho, luc)
+			return nho[(ma, kho)]
+		so = {k: sum(lo_hang._ton_tung_lo(ma, k, luc=luc).values()) for k in cac_kho | {kho}}
+		if not any(v > LI_TI for v in so.values()):
+			so = {k: sum(lo_hang._ton_tung_lo(ma, k, ke_ca_qua_han=True, luc=luc).values()) for k in so}
+		nho.update({(ma, k): v for k, v in so.items()})
+		return nho[(ma, kho)]
+
+	return ton
+
+
+def _dat(dong, o_kho, kho_bep, kho_nhan, can, luc=None):
+	"""Đặt `o_kho` các dòng bao bì theo `chon_kho_bao_bi`. can(dòng): nhu cầu theo đơn vị kho. Trả [(mã, cũ, mới)]."""
+	la_bao_bi = _bo_loc_bao_bi([d.get("item_code") for d in dong])
+	bb = [d for d in dong if d.get("item_code") and la_bao_bi(d.get("item_code"))]
+	if not bb:
+		return []
+	kho_co = {k for k in [kho_bep, kho_nhan] + [d.get(o_kho) for d in bb] if k}
+	moi = chon_kho_bao_bi([{"ma": d.get("item_code"), "kho": d.get(o_kho), "can": can(d),
+		"giu": bool(d.get("batch_no") or d.get("serial_and_batch_bundle"))} for d in bb],
+		kho_bep, kho_nhan, _doc_ton({d.get("item_code") for d in bb}, kho_co, luc))
+	doi = []
+	for d, k in zip(bb, moi):
+		cu = d.get(o_kho) or ""
+		if not k or k == cu:
+			continue
+		_gan_kho(d, o_kho, k)
+		doi.append((d.get("item_code"), cu, k))
+	return doi
+
+
+def _dat_kho_lenh(doc, luc=None):
+	"""Dự kiến kho dòng bao bì, bánh con của một lệnh. Trả [(mã, kho cũ, kho mới)]."""
 	if qua_kho_do_dang(doc.get("skip_transfer"), doc.get("from_wip_warehouse")):
 		return []
 	kho = kho_bao_bi(doc.get("fg_warehouse"))
 	dong = doc.get("required_items") or []
 	if not dong:
 		return []
-	con = doi_banh_con(dong, _banh_con(doc.get("production_item")), doc.get("fg_warehouse"), "source_warehouse")
+	tp = doc.get("fg_warehouse")
+	con = [(m, cu, tp) for m, cu in doi_banh_con(dong, _banh_con(doc.get("production_item")), tp, "source_warehouse")]
 	if not kho:
 		return con
-	return con + doi_dong(dong, _bo_loc_bao_bi([d.get("item_code") for d in dong]), kho, "source_warehouse",
-		chi_kho_bep=chi_kho_bep)
+	return con + _dat(dong, "source_warehouse", doc.get("source_warehouse"), kho,
+		lambda d: max(0.0, float(d.get("required_qty") or 0) - float(d.get("consumed_qty") or 0)), luc)
 
 
 def lenh_dat_kho(doc, method=None):
-	"""Hook validate Work Order: dòng bao bì lấy từ kho nhập thành phẩm."""
+	"""Hook validate Work Order: dự kiến kho trừ của dòng bao bì."""
 	if doc.docstatus != 0:
 		return
-	_dat_kho_lenh(doc, chi_kho_bep=False)
+	_dat_kho_lenh(doc)
 
 
 @frappe.whitelist()
 def doc_lenh(ten):
 	"""App /bep đọc một lệnh sản xuất. Như frappe.client.get (cùng kiểm quyền đọc), thêm:
-	lệnh đã nộp mà dòng bao bì còn ở kho bếp thì bản trả về mang kho nhận bánh. Không lưu."""
+	lệnh đã nộp thì dòng bao bì mang kho phiếu hoàn tất sẽ trừ theo tồn lúc này. Không lưu."""
 	doc = frappe.get_doc("Work Order", ten)
 	doc.check_permission("read")
 	if doc.docstatus == 1:
-		_dat_kho_lenh(doc, chi_kho_bep=True)
+		_dat_kho_lenh(doc)
 	return doc.as_dict()
 
 
-def _dat_kho_phieu(doc):
-	"""Đặt kho dòng bao bì, bánh con của một phiếu Manufacture (Document hay dict). Trả (kho, [(mã, kho cũ)])."""
-	if (doc.get("docstatus") or 0) != 0 or (doc.get("purpose") or "") != "Manufacture":
-		return None, []
+def _dat_kho_phieu(doc, kem_nhac=False):
+	"""Đặt kho dòng bao bì, bánh con của một phiếu Manufacture (Document hay dict).
+	Trả ([(mã, kho cũ, kho mới)], [mã bao bì của lệnh mà phiếu đã bị xoá dòng])."""
+	from vagabond import lo_hang
+
+	hanh_dong = None if isinstance(doc, dict) else getattr(doc, "_action", None)
+	if not lo_hang.con_sua_lo(doc.get("docstatus"), hanh_dong) or (doc.get("purpose") or "") != "Manufacture":
+		return [], []
 	dong = doc.get("items") or []
 	ra = next((d for d in dong if d.get("is_finished_item") and d.get("t_warehouse")), None)
 	if not ra:
-		return None, []
+		return [], []
 	tp = ra.get("t_warehouse")
 	kho, con = kho_bao_bi(tp), _banh_con(ra.get("item_code"))
-	if not kho and not con:
-		return None, []
 	lenh = doc.get("work_order")
+	if not kho and not con and not (lenh and kem_nhac):
+		return [], []
+	w = {}
 	if lenh:
-		w = frappe.db.get_value("Work Order", lenh, ["skip_transfer", "from_wip_warehouse"], as_dict=True) or {}
-		if qua_kho_do_dang(w.get("skip_transfer"), w.get("from_wip_warehouse")):
-			return None, []
+		w = frappe.db.get_value("Work Order", lenh, ["skip_transfer", "from_wip_warehouse", "source_warehouse"],
+			as_dict=True) or {}
+	thieu = _thieu_cua_phieu(lenh, dong) if lenh and kem_nhac else []
+	if lenh and qua_kho_do_dang(w.get("skip_transfer"), w.get("from_wip_warehouse")):
+		return [], thieu
 	nl = [d for d in dong if d.get("s_warehouse") and not d.get("is_finished_item") and not d.get("is_scrap_item")]
-	doi = doi_banh_con(nl, con, tp, "s_warehouse")
+	doi = [(m, cu, tp) for m, cu in doi_banh_con(nl, con, tp, "s_warehouse")]
 	if kho:
-		doi += doi_dong(nl, _bo_loc_bao_bi([d.get("item_code") for d in nl]), kho, "s_warehouse", chi_kho_bep=True)
-	return tp, doi
+		# Phiếu không theo lệnh: kho bếp là kho nguyên liệu đang ghi trên các dòng khác.
+		bep = w.get("source_warehouse") or doc.get("from_warehouse") or next(
+			(d.get("s_warehouse") for d in nl if bep_cua_kho(d.get("s_warehouse")) is not None), "")
+		doi += _dat(nl, "s_warehouse", bep, kho,
+			lambda d: float(d.get("qty") or 0) * (float(d.get("conversion_factor") or 0) or 1), lo_hang.luc_cua_phieu(doc))
+	return doi, thieu
+
+
+def _thieu_cua_phieu(lenh, dong):
+	"""Mã bao bì của lệnh không còn dòng nào trên phiếu (dòng thay thế mang mã gốc ở original_item)."""
+	can = frappe.get_all("Work Order Item", filters={"parent": lenh, "parenttype": "Work Order", "required_qty": [">", 0]},
+		pluck="item_code", order_by="idx asc", limit_page_length=0)
+	la_bao_bi = _bo_loc_bao_bi(can)
+	co = [d.get("item_code") for d in dong] + [d.get("original_item") for d in dong]
+	return thieu_bao_bi([m for m in can if la_bao_bi(m)], co)
+
+
+def _ten_ma(cac_ma):
+	ten = dict(frappe.get_all("Item", filters={"name": ["in", list(cac_ma) or [""]]}, fields=["name", "item_name"], as_list=1))
+	return ", ".join(ten.get(m) or m for m in cac_ma)
 
 
 def phieu_dat_kho(doc, method=None):
-	"""Hook before_validate Stock Entry Manufacture: dòng bao bì ở kho bếp về kho nhận bánh."""
-	kho, doi = _dat_kho_phieu(doc)
+	"""Hook before_validate Stock Entry Manufacture: đặt kho trừ bao bì, nhắc dòng bao bì bị xoá."""
+	doi, thieu = _dat_kho_phieu(doc, kem_nhac=True)
 	if doi:
-		frappe.msgprint("Bao bì, bánh trong hộp trừ ở kho nhận bánh %s: %s." % (kho, ", ".join(m for m, _ in doi)),
-			title="Máy đặt kho bao bì, bánh trong hộp", indicator="blue")
+		theo = {}
+		for m, cu, moi in doi:
+			theo.setdefault((cu, moi), []).append(m)
+		frappe.msgprint("<br>".join("%s: trừ ở %s%s." % (_ten_ma(ds), moi, (" thay cho " + cu) if cu else "")
+			for (cu, moi), ds in theo.items()), title="Máy chọn kho trừ bao bì theo tồn", indicator="blue")
+	if thieu:
+		frappe.msgprint("Phiếu không có dòng %s mà lệnh sản xuất cần. Nếu có dùng thì thêm lại dòng để trừ kho và tính đủ giá vốn."
+			% _ten_ma(thieu), title="Phiếu thiếu bao bì so với lệnh", indicator="orange")
+
+
+def phieu_thieu_bao_bi(doc, method=None):
+	"""Hook on_submit: phiếu đã ghi sổ mà thiếu bao bì so với lệnh thì báo chuông Kế toán. Không chặn."""
+	if (doc.get("purpose") or "") != "Manufacture" or not doc.get("work_order"):
+		return
+	from vagabond.loi_csdl import chet_giao_dich
+
+	try:
+		thieu = _thieu_cua_phieu(doc.get("work_order"), doc.get("items") or [])
+		if not thieu:
+			return
+		from vagabond import kenh_zalo
+		kenh_zalo.bao("canh_bao", "hoa_don", "Phiếu sản xuất thiếu bao bì so với công thức",
+			["Phiếu %s, lệnh %s" % (doc.name, doc.get("work_order")), "Không có dòng: " + _ten_ma(thieu),
+				"Kho chưa trừ, giá vốn bánh đang thấp hơn thật."],
+			link=frappe.utils.get_url("/app/stock-entry/" + doc.name), khoa="sx-thieu-bao-bi:" + doc.name,
+			ma_tin="kt_sx_thieu_bao_bi", vao_nhom=0)
+	except Exception as e:
+		if chet_giao_dich(e):
+			raise
+		frappe.log_error(frappe.get_traceback(), "bao_bi_sx: báo thiếu bao bì")
 
 
 @frappe.whitelist()
 def phieu_tu_lenh(work_order_id, qty=None):
 	"""App /bep dựng phiếu hoàn tất từ lệnh (thay gọi thẳng make_stock_entry của ERPNext).
 
-	Cùng make_stock_entry, thêm: dòng bao bì đã theo kho nhận bánh NGAY trong bản trả về,
+	Cùng make_stock_entry, thêm: dòng bao bì đã theo kho sẽ trừ NGAY trong bản trả về,
 	nên khi ghi hỏng vì thiếu hàng, dòng xin kho tổng app dựng từ bản này đúng kho phiếu trừ
 	(Codex PR 990 vòng 3). Không lưu gì; quyền do make_stock_entry của ERPNext kiểm."""
 	from erpnext.manufacturing.doctype.work_order.work_order import make_stock_entry

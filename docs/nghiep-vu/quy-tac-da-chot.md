@@ -192,11 +192,13 @@
 - **QT-40. Không bắt nhân viên ghi chú theo cú pháp để máy đọc.** Anh Việt 24/12/2026 (chê cách ghi mã
   chuẩn chi vào ghi chú đơn). Dữ liệu máy cần thì nhập bằng nút, ô chọn ngay tại màn người đó đang làm,
   hoặc máy tự khớp. Đơn khách tới lấy: quầy bấm thu ngay trên vận đơn, cho cả đơn Pancake và đơn lên bằng Tạo đơn.
-- **QT-41. Bao bì trong công thức thành phẩm trừ ở kho nhận bánh.** Anh Việt chốt 24/12/2026,
-  v1023 (Khải báo hộp, túi Bûche bị trừ ở kho Pastry trong khi Kho tổng 307 chuyển sang Sales giữ).
-  Bánh nhập kho không phải kho bếp (Kho Sales, kho điểm bán) thì dòng bao bì của lệnh và phiếu hoàn
-  tất lấy từ chính kho đó; bánh nhập kho bếp thì giữ như cũ. Bao bì vẫn nằm trong công thức (QT-32).
-  Một nguồn: `bao_bi_sx.kho_bao_bi`; ca chốt `thu_bao_bi_sx_1015` (khung và bench).
+- **QT-41. Bao bì trong công thức thành phẩm trừ ở kho đang có hàng.** Anh Việt chốt 24/12/2026 (v1023),
+  sửa 29/12/2026 (v1178). Bánh nhập kho không phải kho bếp (Kho Sales, kho điểm bán) thì dòng bao bì chỉ trừ ở
+  một trong hai kho: kho bếp của lệnh hoặc kho nhận bánh. Kho đang ghi trên dòng đủ thì giữ, kể cả người chọn;
+  không đủ mà kho kia đủ thì đổi và báo; không kho nào đủ thì lấy kho có nhiều hơn, bằng nhau thì kho nhận bánh.
+  Bản đầu kéo mọi bao bì về kho nhận bánh: đúng với hộp, túi (Sales giữ), sai với đế bánh (bếp giữ).
+  Dòng đã chọn lô, dòng ở kho thứ ba thì giữ; bánh nhập kho bếp giữ như cũ. Bao bì vẫn nằm trong công thức
+  (QT-32). Một nguồn: `bao_bi_sx.chon_kho_bao_bi`; ca chốt `thu_bao_bi_sx_1015` (khung và bench).
 - **QT-47. Đơn event thu tiền bằng mọi cách trả; việc giữa các bộ phận nằm trên đơn, Zalo chỉ báo.** Anh Việt
   chốt 24/12/2026, v1025: "Làm luôn cả tiền. không chỉ chuyển khoản qua QR"; "Gửi vào nhóm là chỉ để thông báo
   thôi". Tiền đơn đi qua đường có sẵn: Đề nghị thanh toán (phiếu thanh toán hợp đồng, QR), Ghi khách đã trả

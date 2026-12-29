@@ -470,7 +470,9 @@ doc_events = {
 		# 04/09/2026 co hai to van don nam "Cho giao" trong khi phieu goc da
 		# huy tu lau, khong ai bat duoc vi van don khong biet gi ve phieu goc.
 		# v1172: phần giao bù cộng ngay trên dòng yêu cầu, để hai người giao cùng lúc không giao hai lần.
-		"on_submit": ["vagabond.phieu_xin.khi_ghi_so_chuyen"],
+		"on_submit": ["vagabond.phieu_xin.khi_ghi_so_chuyen",
+			# v1178: phiếu sản xuất bị xoá dòng bao bì thì báo chuông Kế toán.
+			"vagabond.bao_bi_sx.phieu_thieu_bao_bi"],
 		"on_cancel": "vagabond.van_don.dong_van_don_khi_huy_phieu",
 	},
 	# Cùng bảng chi phí với Phiếu kho: bảo vệ cả nhập gia công và phân bổ.
@@ -618,7 +620,7 @@ doc_events = {
 		# NGAY TRONG validate; dien muon hon la bang do da dung xong.
 		"before_validate": "vagabond.kho_san_xuat.gan_kho_lenh",
 		"validate": ["vagabond.kho_san_xuat.gan_kho_nguon", "vagabond.he_so_chung_tu.kiem_bom_lenh",
-			# v1023: bao bì lấy từ kho nhập bánh khi đó không phải kho bếp (bao_bi_sx.py).
+			# v1023, v1178: dự kiến kho trừ bao bì theo tồn hai kho (bao_bi_sx.py).
 			"vagabond.bao_bi_sx.lenh_dat_kho"],
 		"before_submit": "vagabond.he_so_chung_tu.kiem_bom_lenh",
 	},
