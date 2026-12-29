@@ -86,3 +86,34 @@ def _duong_thang():
 	la("nháp đi đường thẳng", dh.doc([po.name])[po.name], {"phan_tram": 0.0, "hoa_don": [], "hoa_don_nhap": [hd.name]})
 	frappe.db.set_value("Purchase Invoice", hd.name, "vgb_huy", 1, update_modified=False)
 	la("tờ đã bỏ", dh.doc([po.name])[po.name], {"phan_tram": 0.0, "hoa_don": [], "hoa_don_nhap": []})
+
+
+@ca("v1186 thật: trả trước theo đơn mua: hoá đơn nháp và hoá đơn một phần vẫn lập được, đủ hoá đơn ghi sổ thì chặn, huỷ hoá đơn thì mở lại")
+def _chan_tra_truoc():
+	from vagabond import tra_truoc as tr
+
+	po, pr = _don_va_phieu()
+
+	def xem():
+		mot = tr.chi_tiet_don(po.name)
+		so = frappe.db.count("Payment Entry")
+		loi = ""
+		try:
+			tr.tao_phieu(po.name, 1000, "", "")
+		except frappe.ValidationError as e:
+			loi = nen.cau_loi(e)
+		la("không sinh phiếu chi nào", frappe.db.count("Payment Entry"), so)
+		return mot["lap_duoc"], bool(mot["nhac_hd"]), "toàn bộ giá trị" in loi, "nguồn tiền" in loi
+	MO, MO_NHAC, KHOA = (1, False, False, True), (1, True, False, True), (0, False, True, False)
+	la("chưa có hoá đơn", xem(), MO)
+	mot = _hoa_don(pr, [pr.items[0]])
+	la("hoá đơn nháp", xem(), MO_NHAC)
+	_ghi(mot)
+	la("mới một phần", xem(), MO_NHAC)
+	hai = _hoa_don(pr, [pr.items[1]])
+	_ghi(hai)
+	la("đủ hoá đơn", xem(), KHOA)
+	hai.reload()
+	hai.flags.ignore_permissions = True
+	hai.cancel()
+	la("huỷ một tờ", xem(), MO_NHAC)

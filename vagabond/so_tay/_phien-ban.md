@@ -14,7 +14,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v1186
 - Xem đơn mua hàng, hàng về tới đâu
+- Trả trước cho nhà cung cấp khi chưa có hoá đơn
 Sửa: Đơn mua nhận ra hoá đơn đã nối qua phiếu nhập kho, không còn báo chưa có hoá đơn; hoá đơn chờ Kế toán ghi sổ được ghi riêng. | Xem đơn mua hàng, hàng về tới đâu
+Sửa: Đơn mua đã đủ hoá đơn ghi sổ thì không lập trả trước được nữa, tránh trả hai lần; hoá đơn còn chờ ghi sổ thì chỉ nhắc. | Trả trước cho nhà cung cấp khi chưa có hoá đơn
 
 ## v1181
 - Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả

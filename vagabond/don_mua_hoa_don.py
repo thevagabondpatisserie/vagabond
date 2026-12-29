@@ -3,8 +3,9 @@
 Uyên báo 29/12/2026: phiếu nhập đã nối hoá đơn mà màn Đơn mua vẫn ghi "chưa có hoá đơn nào". ERPNext chỉ cộng per_billed
 khi dòng hoá đơn mang mã đơn mua, còn màn Đối chiếu mua nối hoá đơn vào PHIẾU NHẬP. Ở đây đọc cả hai đường.
 
-Chỉ ĐỌC. Cố ý không ghi mã đơn mua vào dòng hoá đơn: có mã đó thì ERPNext chặn ghi sổ khi giá hoá đơn cao hơn giá đặt, và
-chứng từ đã ghi sổ thì không sửa.
+Chỉ ĐỌC. Cố ý không ghi mã đơn mua vào dòng hoá đơn: ERPNext tính phần trăm theo TIỀN nên hoá đơn rẻ hơn giá đặt vẫn báo
+thiếu, và có mã đó thì ERPNext chặn ghi sổ dòng vượt quá mức cho phép (nay 10%) với người không có vai được vượt. Chứng từ
+đã ghi sổ thì không sửa.
 """
 
 import frappe

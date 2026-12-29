@@ -82,3 +82,49 @@ def _tra_truoc():
 def _man():
 	r = subprocess.run(["node", "vagabond/khung/kiem_thu/hanh_vi/don_mua_hoa_don_1186.cjs"], capture_output=True, text=True)
 	dung("ca node: " + (r.stderr or r.stdout)[-900:], r.returncode == 0)
+
+
+@ca("v1186 lập trả trước: đơn đủ hoá đơn đã ghi sổ thì chặn ở danh sách, ở chi tiết và lúc lập phiếu; hoá đơn nháp chỉ nhắc")
+def _chan_tra_truoc():
+	from vagabond import tra_truoc as tr
+
+	class Dung(Exception):
+		pass
+
+	def nem(cau, *a, **k):
+		raise Dung(cau)
+	po = frappe._dict(name="A", docstatus=1, status="To Bill", supplier="", supplier_name="NCC gia", transaction_date="2026-12-01",
+		grand_total=1000, advance_paid=0, per_billed=0, currency="VND")
+	hoi = []
+
+	def chay(hd):
+		def doc(ds):
+			hoi.append(list(ds))
+			return {"A": hd} if hd else {}
+		with patch.object(dh, "doc", doc), patch.object(tr, "_chan", lambda: None), patch.object(frappe, "throw", nem), \
+				patch.object(frappe.db, "exists", lambda dt, *a: dt == tr.PO), patch.object(frappe, "get_doc", lambda *a: po), \
+				patch.object(frappe, "get_all", lambda *a, **k: [po]):
+			ds, mot = tr.ds_don_mua()["don"][0], tr.chi_tiet_don("A")
+			try:
+				tr.tao_phieu("A", 500, "", "")
+				loi = ""
+			except Dung as e:
+				loi = str(e)
+		la("danh sách và chi tiết cùng một câu", [ds[k] for k in ("lap_duoc", "vi_sao", "da_lap_hd", "tran", "nhac_hd")],
+			[mot[k] for k in ("lap_duoc", "vi_sao", "da_lap_hd", "tran", "nhac_hd")])
+		return mot, loi
+	QUA = "Chưa chọn nguồn tiền để chi."
+	x, loi = chay({"phan_tram": 100.0, "hoa_don": ["HD-1"], "hoa_don_nhap": []})
+	la("đủ hoá đơn thì khoá", (x["lap_duoc"], x["tran"], x["nhac_hd"]), (0, 0.0, ""))
+	dung("câu chặn lúc lập", "đã có hoá đơn cho toàn bộ giá trị" in loi and loi == x["vi_sao"])
+	x, loi = chay({"phan_tram": 0.0, "hoa_don": [], "hoa_don_nhap": ["HD-2", "HD-3"]})
+	la("hoá đơn nháp vẫn lập được", (x["lap_duoc"], x["tran"], loi), (1, 1000.0, QUA))
+	dung("nhắc hoá đơn nháp", "2 hoá đơn chờ Kế toán ghi sổ" in x["nhac_hd"])
+	x, loi = chay({"phan_tram": 60.0, "hoa_don": ["HD-1"], "hoa_don_nhap": []})
+	la("mới một phần vẫn lập được", (x["lap_duoc"], loi), (1, QUA))
+	dung("nhắc phần đã có hoá đơn", "60% giá trị" in x["nhac_hd"])
+	x, loi = chay(None)
+	la("chưa có hoá đơn thì không nhắc", (x["lap_duoc"], x["nhac_hd"], loi), (1, "", QUA))
+	po.update(per_billed=100)
+	la("ERPNext tự báo đủ thì vẫn chặn", chay(None)[0]["lap_duoc"], 0)
+	la("mỗi lần chỉ hỏi đúng đơn đang xem", {tuple(h) for h in hoi}, {("A",)})
