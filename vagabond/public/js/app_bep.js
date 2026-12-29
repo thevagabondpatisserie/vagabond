@@ -83149,11 +83149,19 @@ async function scrDanhGiaGoogle() {
   }
   dggVe();
 }
+/* THUẦN: ảnh khách chụp ngay trên dòng, tối đa bốn ảnh; bấm dòng để xem đủ và phóng to. */
+function dggAnhNho(ds) {
+  ds = ds || [];
+  if (!ds.length) return '';
+  return '<div role="img" aria-label="Khách gửi ' + ds.length + ' ảnh" style="display:flex;align-items:center;gap:6px;margin-top:2px">' + ds.slice(0, 4).map(function (u) {
+    return '<img src="' + h(u) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" style="width:56px;height:56px;object-fit:cover;border-radius:10px;flex:none">';
+  }).join('') + (ds.length > 4 ? '<span style="font-size:13px;font-weight:700;color:var(--ui-text-2,#475467)">+' + (ds.length - 4) + '</span>' : '') + '</div>';
+}
 function dggDongHtml(r, i) {
   return '<div role="button" tabindex="0" data-phim="1" data-dggmo="' + h(r.name) + '" style="display:flex;flex-direction:column;gap:5px;min-height:64px;padding:12px 0;cursor:pointer;' + (i ? 'border-top:1px solid #f2f4f7;' : '') + '">' +
     '<div style="display:flex;align-items:center;gap:8px"><span style="flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--ui-ink,#101828);overflow-wrap:anywhere">' + h(dggTen(r)) + '</span>' + ccChip(dggChuTt(r.trang_thai), r.mau) + '</div>' +
     '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--ui-text-2,#475467)">' + dggSao(r.sao) + '<span>' + h(r.ten_dia_diem + ' · ' + dggLuc(r.sua_luc)) + '</span></div>' +
-    '<div style="font-size:14px;line-height:1.5;color:' + (r.noi_dung ? 'var(--ui-ink,#101828)' : '#475467') + ';display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere">' + h(dggTomTat(r)) + '</div>' +
+    '<div style="font-size:14px;line-height:1.5;color:' + (r.noi_dung ? 'var(--ui-ink,#101828)' : '#475467') + ';display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere">' + h(dggTomTat(r)) + '</div>' + dggAnhNho(r.anh) +
     (r.khach_sua ? '<div style="font-size:13px;font-weight:700;color:#93370d">Khách sửa đánh giá sau khi đã trả lời</div>' : '') +
     (r.nhap && r.trang_thai === 'Chưa trả lời' ? '<div style="font-size:13px;color:#175cd3">' + h(/^(AI|Câu mẫu)(,|$)/.test(r.nhap_boi || '') ? 'Đã soạn sẵn câu trả lời, chờ bạn đọc và gửi' : 'Đang soạn dở: ' + (r.nhap_boi || '')) + '</div>' : '') + '</div>';
 }
