@@ -26,7 +26,7 @@ from vagabond import goi_y_sales_thuan as G
 from vagabond import hop_thu_khach as hop_thu
 from vagabond import hop_thu_thuan as t
 from vagabond import nhac_khach_thuan as N
-from vagabond.co_hoi_thuan import da_tra_tien
+from vagabond.co_hoi_thuan import da_mua_xong
 from vagabond.pancake_tin_thuan import la_nhom
 
 KHOA_QUET = "vgb_nhac_khach_quet"
@@ -116,7 +116,7 @@ def xet(h, k, bay_gio):
 	ch = {"khach": h.get("khach"), "sdt": h.get("sdt")}
 	sau = don["luc"] if don else tin[0].luc
 	# Đơn còn ở Pancake thì chỉ thấy tiền qua câu tiệm báo đã nhận (một phép với màn Hôm nay).
-	da_mua = co_hoi._da_mua(ch, sau) or co_hoi._cho_tien(ch, sau) or da_tra_tien(tin)
+	da_mua = co_hoi._da_mua(ch, sau) or co_hoi._cho_tien(ch, sau) or da_mua_xong(tin)
 	moc7 = bay_gio - timedelta(days=NGAY)
 	nhac = frappe.get_all(hop_thu.DT_TIN, filters={"hoi_thoai": ["in", cac_ht], "nhac_lai": ["is", "set"], "luc": [">=", moc7]},
 		fields=["hoi_thoai", "trang_thai", "nguoi", "luc"], limit_page_length=0)

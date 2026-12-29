@@ -30,18 +30,70 @@ def _ra(chu, nguon="Trang hoặc Pancake"):
 @ca("v1214 khách đã trả tiền: đọc lời tiệm xác nhận, không tin lời khách, trợ lý, câu chưa hay khi")
 def _tien():
 	xin, nhan = _ra("Dạ em gửi chị link thông tin thanh toán ạ"), _ra("Dạ em cảm ơn chị, bên em đã nhận được thanh toán ạ")
-	la("tin máy báo thành công", T.da_tra_tien([_ra("Thanh toán thành công cho đơn hàng 123 bằng thẻ")]), True)
-	la("xin tiền rồi nhận tiền", T.da_tra_tien([xin, nhan]), True)
-	la("nhận rồi lại gửi link cho đơn khác", T.da_tra_tien([nhan, xin]), False)
-	la("mới gửi link", T.da_tra_tien([xin]), False)
-	la("khách nói đã chuyển, tiệm chưa xác nhận", T.da_tra_tien([dict(nhan, chieu="Vào")]), False)
-	la("tin gửi lỗi, khách chưa nhận", T.da_tra_tien([dict(nhan, trang_thai="Lỗi")]), False)
-	la("trợ lý không xác nhận tiền", T.da_tra_tien([dict(nhan, nguon="Trợ lý")]), False)
+	la("tin máy báo thành công", T.da_mua_xong([_ra("Thanh toán thành công cho đơn hàng 123 bằng thẻ")]), True)
+	la("xin tiền rồi nhận tiền", T.da_mua_xong([xin, nhan]), True)
+	la("nhận rồi lại gửi link cho đơn khác", T.da_mua_xong([nhan, xin]), False)
+	la("mới gửi link", T.da_mua_xong([xin]), False)
+	la("khách nói đã chuyển, tiệm chưa xác nhận", T.da_mua_xong([dict(nhan, chieu="Vào")]), False)
+	la("tin gửi lỗi, khách chưa nhận", T.da_mua_xong([dict(nhan, trang_thai="Lỗi")]), False)
+	la("trợ lý không xác nhận tiền", T.da_mua_xong([dict(nhan, nguon="Trợ lý")]), False)
 	for chu in ("Em chưa nhận được chuyển khoản ạ", "Sau khi thanh toán thành công chị nhắn em nhé", "Nếu đã nhận được thanh toán em sẽ báo",
 			"Dạ em đã nhận được ảnh chị gửi ạ", "Dạ em cảm ơn chị ạ", "", None):
-		la("không phải lời báo tiền về: %s" % chu, T.da_tra_tien([_ra(chu)]), False)
+		la("không phải lời báo tiền về: %s" % chu, T.da_mua_xong([_ra(chu)]), False)
 	import unicodedata
-	la("chữ gõ kiểu tổ hợp vẫn đọc ra", T.da_tra_tien([_ra(unicodedata.normalize("NFD", nhan["noi_dung"]))]), True)
+	la("chữ gõ kiểu tổ hợp vẫn đọc ra", T.da_mua_xong([_ra(unicodedata.normalize("NFD", nhan["noi_dung"]))]), True)
+
+
+@ca("v1214 Codex #1232: khách mua lần hai trong cùng hội thoại là cơ hội mới, đơn và tiền lần trước không đóng nó")
+def _lan_hai():
+	def t(gio, chu, chieu="Ra"):
+		return {"chieu": chieu, "nguon": "Trang hoặc Pancake", "noi_dung": chu, "luc": BG + datetime.timedelta(hours=gio)}
+
+	don = [BG]
+	link, nhan = "Link thông tin thanh toán của đơn", "Tiệm đã nhận được thanh toán"
+	la("có đơn, gửi link ngay sau đó", T.da_mua_xong([t(0.1, link)], don), True)
+	la("có đơn, đã trả, khách cảm ơn", T.da_mua_xong([t(0.1, link), t(1, nhan), t(2, "Cảm ơn tiệm nhé", "Vào")], don), True)
+	la("đã trả rồi tiệm gửi link lần mới", T.da_mua_xong([t(0.1, link), t(1, nhan), t(1.5, link)], don), False)
+	la("chưa báo tiền, hôm sau gửi link mới", T.da_mua_xong([t(0.1, link), t(26, link)], don), False)
+	la("khách hỏi mua thêm, tiệm trả lời rồi im", T.da_mua_xong([t(1, nhan), t(20, "Mình muốn đặt thêm một bánh", "Vào"), t(21, "Dạ còn bánh ạ")], don), False)
+	la("lần hai cũng lên đơn", T.da_mua_xong([t(1, nhan), t(20, "Mình muốn đặt thêm một bánh", "Vào"), t(21.1, link)], don + [BG + datetime.timedelta(hours=21)]), True)
+	la("hỏi mua trước khi lên đơn không tính là lần sau", T.da_mua_xong([t(-1, "Cho mình đặt bánh", "Vào")], don), True)
+	la("không đơn, không tin", T.da_mua_xong([], []), False)
+	# Chính các mẫu máy đang gửi (Codex #1232: tin nhan_tien có số tiền chen giữa bị hiểu là đang xin tiền).
+	from vagabond import tin_tu_dong_thuan as TD
+
+	def mau(ma):
+		chu = TD.mau(ma)[7]
+		for o, v in TD.MAU_THU.items():
+			chu = chu.replace(o, v)
+		return chu.replace("[anh/chị]", "Quý khách")
+
+	la("chỉ có tin báo đã nhận tiền", T.da_mua_xong([t(3, mau("nhan_tien"))]), True)
+	for ma in TD.MA:
+		la("đơn còn hiệu lực, 3 giờ sau có tin mẫu " + ma, T.da_mua_xong([t(3, mau(ma))], don), ma not in ("qr", "the", "form"))
+	la("đã trả rồi huỷ, không còn đơn", T.da_mua_xong([t(1, nhan), t(3, mau("huy_don"))]), False)
+	la("huỷ đơn cũ, còn đơn mới", T.da_mua_xong([t(-1, nhan), t(3, mau("huy_don"))], don), True)
+	# Rà QA-1120 trên #1232: hỏi giờ giao và kể lại đơn cũ thì vẫn là đã mua; "đặt lại" là lần mua mới.
+	for cau in ("Còn bao nhiêu phút nữa bánh tới?", "Bao nhiêu lâu nữa giao ạ", "Chờ thêm 10 phút nhé", "Hôm qua mình đặt 2 hộp sao chưa thấy",
+			"Mình đã đặt bánh lúc sáng", "Cho mình đặt lại giờ giao", "Mình muốn đặt lại lịch giao", "Cho mình lấy lại hoá đơn"):
+		la("vẫn đã mua: " + cau, T.da_mua_xong([t(1, nhan), t(20, cau, "Vào"), t(20.1, "Dạ vâng")], don), True)
+	for cau in ("Cho mình đặt lại y như hôm qua nhé", "Mua lại hộp hôm trước", "Hôm qua mình đặt 2 hộp ngon quá, cho đặt thêm 1 hộp",
+			"Hộp này bao nhiêu vậy", "Mình lấy thêm 2 ổ", "Còn bánh không shop"):
+		la("lần mua mới: " + cau, T.da_mua_xong([t(1, nhan), t(20, cau, "Vào"), t(20.1, "Mấy giờ lấy ạ?")], don), False)
+
+
+@ca("v1214 Codex #1232: đơn đã huỷ ở chứng từ nguồn mà huy_luc còn trống thì không phải đã mua, cả chat này lẫn chat khác")
+def _huy():
+	from vagabond import hop_thu_don
+	ds = [frappe._dict(ma_don="A", gui_luc="2026-12-14 08:00:00"), frappe._dict(ma_don="B", gui_luc="2026-12-14 08:30:00")]
+	hoi = []
+	with um.patch.object(frappe, "get_all", lambda dt, **k: ds if dt == "Vagabond Don Hop Thu" else []), \
+			um.patch.object(hop_thu_don, "da_huy", lambda d, **k: hoi.append(d.ma_don) or d.ma_don == "A"):
+		la("chỉ còn đơn B", C._don_chat_con([]), ["2026-12-14 08:30:00"])
+		la("khách có đơn B ở chat khác", C._da_mua({"khach": "KH-MAU"}, "2026-12-14 07:00:00"), True)
+		ds.pop()
+		la("chỉ còn đơn đã huỷ", C._da_mua({"khach": "KH-MAU"}, "2026-12-14 07:00:00"), False)
+	dung("có hỏi chứng từ nguồn", "A" in hoi)
 
 
 def _chay_xong(don=(), tin=(), ht=None):
@@ -49,11 +101,12 @@ def _chay_xong(don=(), tin=(), ht=None):
 
 	def lay(dt, filters=None, **k):
 		loc[dt] = filters
-		return list(don) if dt == "Vagabond Don Hop Thu" else list(tin)
+		return list(tin)
 
 	ch = {"quy_tac": "m01_chat", "doi_tuong": "HT-MAU1", "su_kien_luc": "2026-12-14 09:00:00"}
 	cong = lambda d, days=0, hours=0, seconds=0: d + datetime.timedelta(days=days, hours=hours, seconds=seconds)  # noqa: E731
 	with um.patch.object(frappe, "get_all", lay), um.patch.object(frappe.db, "get_value", lambda *a, **k: ht), \
+			um.patch.object(C, "_don_chat_con", lambda l: loc.__setitem__("don", l) or list(don)), \
 			um.patch.object(C, "add_to_date", cong), um.patch.object(C, "get_datetime", T.ngay_gio):
 		return C._chat_da_xong(ch, BG), loc
 
@@ -62,9 +115,9 @@ def _chay_xong(don=(), tin=(), ht=None):
 def _xong():
 	fb = {"kenh": "facebook", "khach_nhan_cuoi": BG - datetime.timedelta(hours=7)}
 	la("còn trong giờ, chưa trả tiền: giữ", _chay_xong(ht=fb)[0], (False, ""))
-	kq, loc = _chay_xong(don=["DHT-1"], ht=fb)
+	kq, loc = _chay_xong(don=["2026-12-14 08:00:00"], ht=fb)
 	la("đã lên đơn cho hội thoại này", kq, (True, ""))
-	dung("đơn đã huỷ không tính là đã mua", ["huy_luc", "is", "not set"] in loc["Vagabond Don Hop Thu"])
+	dung("đúng hội thoại, không lấy đơn của chat khác", ["hoi_thoai", "=", "HT-MAU1"] in loc["don"])
 	kq, loc = _chay_xong(tin=[_ra("Thanh toán thành công cho đơn hàng 9")], ht=fb)
 	la("đã trả tiền", kq, (True, ""))
 	dung("chỉ đọc tin trong 72 giờ trước lúc im", ["luc", ">=", datetime.datetime(2026, 12, 11, 9, 0)] in loc["Vagabond Tin Nhan"])
