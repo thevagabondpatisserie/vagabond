@@ -619,3 +619,12 @@
 ## Lô chi MB: tải nhầm tệp thì máy phải cảnh báo; lô chi từ hai tài khoản (anh Việt 29/12/2026, v1180)
 - Nguyên văn: "Nếu kế toán tải nhầm máy phải cảnh báo". Kiểm TỪNG tệp của lượt tải theo mã hồ sơ, nói đúng tệp nào nhầm, của lô nào. Có bảng đúng trong lượt thì giữ bảng đúng, không để bảng đọc sau đè bảng đọc trước. Lô chuyển nhiều đợt: bảng và zip UNC tải lần lượt đều giữ đủ, mỗi số tham chiếu MB một bảng (kế toán báo 29/12).
 - Lô đã chuyển hai đợt từ hai tài khoản thì giữ nguyên lô (anh chọn "Sửa máy, giữ nguyên lô" 29/12). Đổi tài khoản chi của hồ sơ trong lô chỉ khi sao kê cho thấy tiền ra đúng từ tài khoản đó.
+
+## Lô chi MB: máy tự xếp tệp, zip UNC là đủ (anh Việt 29/12/2026, v1181)
+- Anh chọn "Làm trọn, chia hai đợt". Đợt 1: thả tệp một chỗ, máy xếp về đúng lô; zip UNC là đủ; nhắc khi thiếu UNC. Đợt 2: máy điền tài khoản chi theo sao kê, tách lô theo tài khoản. Kế toán vẫn bấm Ghi nhận.
+- Xếp tệp theo số tham chiếu MB trên sao kê, không theo mã hồ sơ: UNC cũ của lô đã huỷ không được vào lô mới. Số chưa lên sao kê thì không đoán.
+- Tổng tiền chỉ để kiểm: một dòng sao kê chỉ được tách khi các lệnh cùng số tham chiếu cộng đúng số tiền của nó.
+
+## Lô chi MB: tài khoản chi theo sao kê, tách lô theo tài khoản (anh Việt 29/12/2026, v1181)
+- Đợt 2 của "Làm trọn, chia hai đợt". Tiền đã ra thì sao kê là căn cứ của tài khoản chi: máy điền theo sao kê, nhưng kế toán phải thấy rõ hồ sơ nào, từ tài khoản nào và bấm Ghi nhận thì mới đổi và ghi sổ.
+- Một lô chỉ chi từ một tài khoản: chọn lẫn thì máy tách ngay lúc lập, không để dòng lệch bị chặn rồi bắt kế toán bỏ ra lập lại.

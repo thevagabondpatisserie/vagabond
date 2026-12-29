@@ -251,6 +251,32 @@ function hop(a) {
     la('tải nhầm: ' + ca[1], [ca[1].test(chu), ca[2].test(chu), /Có tệp tải nhầm/.test(chu)], [true, true, !!(ca[0].bo_tep || []).length]);
   }
 
+  /* v1181: thả tệp ở danh sách lô: gửi mọi tờ, không hỏi lô nào, báo từng lô; lỗi thì không vẽ lại. */
+  var dsLo = { 'vagabond.lo_chi.ds': function () { return { rows: [], nhan: {}, quyen: { fin: true } }; } };
+  var th = napApp(zipGia('unc.zip'), Object.assign({ 'vagabond.lo_chi.nap_tep_mb': function () { return { khong_doc: 0, bo: ['1 tờ UNC chưa đính.'],
+    lo: [{ ma: 'LC-A', ok: 1, cau: 'LC-A: 2/2 lệnh thành công', loi: [] }, { ma: 'LC-B', ok: 0, cau: 'LC-B: Lô LC-B đã huỷ.', loi: [] }] }; } }, dsLo));
+  await th.g.scrLoChi(); await nghi(); await th.tl.getElementById('lcTha').onclick(); await nghi();
+  var gt = th.goi.filter(function (x) { return x.m === 'vagabond.lo_chi.nap_tep_mb'; });
+  la('thả ở danh sách: gửi đủ tờ, không gửi mã lô', [gt.length, gt[0] && JSON.parse(gt[0].ts.tep).length, gt[0] && Object.keys(gt[0].ts)], [1, 2, ['tep']]);
+  la('thả ở danh sách: báo từng lô và tệp chưa xếp', [/✓ LC-A: 2\/2/, /✕ LC-B: Lô LC-B đã huỷ/, /✕ 1 tờ UNC chưa đính/, /Có tệp cần xem lại/].map(function (r) { return r.test(th.tl.body.textContent); }), [true, true, true, true]);
+  var kt = napApp(zipGia('unc.zip'), { 'vagabond.lo_chi.ds': function () { return { rows: [], nhan: {}, quyen: { lap: true } }; } });
+  await kt.g.scrLoChi(); await nghi();
+  la('Thu mua không có nút thả tệp', !!kt.tl.getElementById('lcTha'), false);
+  /* Codex #1182: năm lô, mỗi lô năm lỗi: mười dòng hiện sẵn, đủ phần còn lại trong phần gập. */
+  var nhieu = [1, 2, 3, 4, 5].map(function (i) { return { ma: 'LC-' + i, ok: 1, cau: 'LC-' + i + ': xong', loi: [1, 2, 3, 4, 5].map(function (j) { return 'loi-' + i + '-' + j; }) }; });
+  var tn = napApp(zipGia('unc.zip'), Object.assign({ 'vagabond.lo_chi.nap_tep_mb': function () { return { khong_doc: 0, bo: ['tep-la'], lo: nhieu }; } }, dsLo)), hop0 = '';
+  await tn.g.scrLoChi(); await nghi();
+  var khungCu = tn.g.hopKhung; tn.g.hopKhung = function (a, b, c) { hop0 = b; return khungCu(a, b, c); };
+  await tn.tl.getElementById('lcTha').onclick(); await nghi();
+  var gap0 = hop0.indexOf('data-lcbaodu');
+  la('thả nhiều lô nhiều lỗi: 10 dòng hiện, 21 dòng gập, không mất dòng nào',
+    [hop0.slice(0, gap0).split('\n').length, /Xem 21 dòng còn lại/.test(hop0), hop0.indexOf('tep-la') < gap0, hop0.indexOf('LC-5: loi-5-5') > gap0], [10, true, true, true]);
+  var the = th.g.lcTheMb(null, { fin: true }, [{ ref4: '0001', ngay: '2026-01-02', tien: 5000, so_lenh: 2, ro: 1, tk: 'MB ···0101', unc: 1 }]);
+  la('thẻ từng lần chuyển', [/UNC 1\/2/.test(the), /02\/01\/2026 · MB ···0101 · tham chiếu ···0001/.test(the)], [true, true]);
+  var nam = [1, 2, 3, 4, 5].map(function (i) { return { ref4: '000' + i, ngay: '2026-01-0' + i, tien: 5000, so_lenh: 1, ro: 1, tk: '', unc: 1 }; });
+  the = th.g.lcTheMb(null, { fin: true }, nam); var gapLan = the.indexOf('data-lclancu');
+  la('năm lần chuyển: ba lần mới trên nút, hai lần cũ gập dưới nút', [the.indexOf('···0003') < the.indexOf('id="lcMb"'), the.indexOf('···0001') > gapLan, the.indexOf('···0002') > gapLan, gapLan > the.indexOf('id="lcMb"'), /Xem 2 lần chuyển trước/.test(the)], [true, true, true, true, true]);
+
   /* Codex #1176 (quy tắc 17): 30 lần đính vẫn một dòng đếm, nằm dưới nút, tệp nào cũng mở được. */
   var tc = napApp(null, {}), l30 = loGia(), cu30 = [];
   for (var q3 = 0; q3 < 30; q3++) cu30.push({ ten: 'dot-' + q3 + '.zip', url: '/private/files/dot-' + q3 + '.zip' });

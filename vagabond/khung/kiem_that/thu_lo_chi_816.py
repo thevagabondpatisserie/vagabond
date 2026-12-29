@@ -10,7 +10,7 @@ Ca chứng minh trên ERPNext thật:
     mang người ứng), Nợ 331 đúng hoá đơn, Có đúng ngân hàng, đủ tiền;
   - lập lô đọc đúng cột thật (tk_chi, Bank Account.bank): tài khoản chi là MB
     của ca nên không bị chặn vì ngân hàng; hai hồ sơ chi từ hai tài khoản khác
-    nhau thì dòng lệch bị chặn;
+    nhau thì máy tách hai lô (v1181), lô cũ lẫn hai tài khoản thì dòng lệch bị chặn;
   - hồ sơ hoàn ứng soát tài khoản nhận với Bank Account của chính người ứng.
 
 Cách ly: dựng nhà cung cấp, người ứng, ngân hàng, sao kê GIẢ của ca theo đúng
@@ -75,14 +75,14 @@ def _ho_so(loai, tien, tk_nhan_cua=None):
 def _tao_lo(ds):
 	with patch.object(lc, "_vet", lambda *a, **k: None):
 		lo = lc.tao(frappe.as_json(ds))
-	_DA_TAO.append((lc.DT, lo["ma"]))
+	_DA_TAO.extend((lc.DT, ma) for ma in ([x["ma"] for x in lo["tach"]] if lo.get("tach") else [lo["ma"]]))
 	return lo
 
 
-def _ghi(lo):
+def _ghi(lo, doi_tk=None):
 	with patch.object(hs, "_tu_gui_thu_bao", return_value={"gui": 0, "vi_sao": "Chặn thư trong ca kiểm"}), \
 			patch.object(lc, "_vet", lambda *a, **k: None):
-		return lc.ghi_nhan_khop(lo["ma"])
+		return lc.ghi_nhan_khop(lo["ma"], doi_tk)
 
 
 def _so_cai(h, g, hd, tien, ten):
@@ -146,16 +146,20 @@ def _hoan_ung_sai_tk():
 	la("bản ghi thật giữ nguyên (Codex #776)", _dem_that(), truoc)
 
 
-@ca("v816 lô chi: hai hồ sơ chi từ hai tài khoản khác nhau trong một lô thì dòng lệch tài khoản chung bị chặn (đọc cột tk_chi, Bank Account thật)")
+@ca("v1181 lô chi: chọn lẫn hồ sơ của hai tài khoản chi thì máy tách hai lô, mỗi lô một tài khoản, không dòng nào bị chặn vì tài khoản chung (đọc cột tk_chi, Bank Account thật)")
 def _hai_nguon():
 	truoc = _dem_that()
 	hd, h, g, ba = _ho_so("TK cong ty", 1120000)
 	hd2, h2, g2, ba2 = _ho_so("TK cong ty", 1240000)
 	lo = _tao_lo([h.name, h2.name])
-	dong = {d["ho_so"]: d for d in lo["dong"]}
-	la("dòng thứ hai lệch tài khoản chung bị chặn", dong[h2.name]["ket_qua"], lc.CHAN)
-	dung("lý do nói tài khoản chung", any("tài khoản chi chung của lô" in x["cau"] for x in dong[h2.name]["ly_do"]))
-	dung("dòng đầu không bị chặn vì tài khoản chung", not any("tài khoản chi chung của lô" in x["cau"] for x in dong[h.name]["ly_do"]))
+	la("hai lô, mỗi lô một lệnh đúng số tiền", [(x["so_dong"], x["tong"]) for x in lo["tach"]], [(1, 1120000.0), (1, 1240000.0)])
+	la("mã lô khác nhau", len({x["ma"] for x in lo["tach"]}), 2)
+	for x, ho in zip(lo["tach"], (h, h2)):
+		man = lc._cho_man(frappe.get_doc(lc.DT, x["ma"]))
+		so = frappe.db.get_value("Bank Account", ba if ho is h else ba2, "bank_account_no")
+		la("%s nói đúng tài khoản chi" % x["ma"], man["chi_tu"][-4:], so[-4:])
+		la("%s giữ đúng hồ sơ" % x["ma"], [d["ho_so"] for d in man["dong"]], [ho.name])
+		dung("%s không bị chặn vì tài khoản chung" % x["ma"], not any("tài khoản chi chung của lô" in y["cau"] for y in man["dong"][0]["ly_do"]))
 	la("bản ghi thật giữ nguyên (Codex #776)", _dem_that(), truoc)
 
 
@@ -175,8 +179,13 @@ def _cung_so_cai():
 	moi.flags.ignore_validate = True
 	ba_moi = _luu(moi).name
 	dung("dữ liệu cũ dựng đúng: hai Bank Account cùng sổ cái", frappe.db.count("Bank Account", {"account": so_cai}) >= 2)
-	frappe.db.set_value(DT, h2.name, "tk_chi", ba_moi, update_modified=False)
+	# Lô lập trước v1181: lúc lập cùng tài khoản, sau đó hồ sơ đổi sang tài khoản kia.
+	frappe.db.set_value(DT, h2.name, "tk_chi", ba, update_modified=False)
 	lo = _tao_lo([h.name, h2.name])
+	la("cùng tài khoản: một lô", lo.get("tach"), None)
+	frappe.db.set_value(DT, h2.name, "tk_chi", ba_moi, update_modified=False)
+	with patch.object(lc, "_vet", lambda *a, **k: None):
+		lo = lc.kiem_lai(lo["ma"])
 	dong = {d["ho_so"]: d for d in lo["dong"]}
 	la("hồ sơ chọn Bank Account khác trên cùng sổ cái bị chặn", dong[h2.name]["ket_qua"], lc.CHAN)
 	dung("lý do nói tài khoản chi chung, gọi đúng Bank Account", any(
