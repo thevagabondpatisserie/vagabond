@@ -11,6 +11,8 @@ hop_thu_khach.gui_trong_khoa (khoá hội thoại, khoá chống gửi hai lần
 
 import re
 
+from vagabond import kenh_sonneto as SO
+
 GIU_NGAY = 30
 O_DAU = "tep_gui_khach"
 HET_HAN = "het-han"
@@ -68,7 +70,7 @@ def cau_chan(kenh, qua_pancake, loai, duoi, so_byte, ten_kenh=""):
 	"""Câu báo khi kênh không nhận tệp này, "" nếu gửi được. THUẦN."""
 	if not loai:
 		return "Chỉ gửi được ảnh, video MP4 hoặc MOV, và tài liệu PDF, Word, Excel, PowerPoint."
-	nhan = (CHUNG if qua_pancake else NHAN.get(kenh, CHUNG)).get(loai) if loai == "anh" or kenh not in CHI_ANH else None
+	nhan = (CHUNG if qua_pancake else NHAN.get(SO.goc(kenh), CHUNG)).get(loai) if loai == "anh" or kenh not in CHI_ANH else None
 	ten = ten_kenh or kenh
 	if not nhan:
 		return "%s chưa cho gửi %s. Gửi khách qua kênh khác." % (ten, CHU_LOAI[loai])
@@ -215,11 +217,11 @@ def gui_kenh(h, x, qua_pancake):
 		from vagabond import pancake_tin
 
 		return pancake_tin.gui(h, "", tep=kem)
-	if h.kenh == "facebook" and x["loai"] == "tai_lieu":
+	if SO.goc(h.kenh) == "facebook" and x["loai"] == "tai_lieu":
 		# Messenger hiện tên tệp cho khách: đẩy thẳng để tên không mang đuôi ngẫu nhiên của link.
 		import json
 
-		j = H._graph_trang("POST", "me/messages", form={"recipient": json.dumps({"id": h.ma_khach_kenh}), "messaging_type": "RESPONSE",
+		j = H._graph_trang("POST", "me/messages", kenh=h.kenh, form={"recipient": json.dumps({"id": h.ma_khach_kenh}), "messaging_type": "RESPONSE",
 			"message": json.dumps({"attachment": {"type": "file", "payload": {}}})}, tep={"filedata": kem})
 		return str(j.get("message_id") or "")
 	if h.kenh == "zalo" and x["loai"] == "tai_lieu":

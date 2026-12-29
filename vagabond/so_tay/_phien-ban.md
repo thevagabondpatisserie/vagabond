@@ -22,6 +22,17 @@ Mới: Tạo cờ nhanh chọn bánh, màu, cỡ, số cờ bằng nút, thấy 
 Sửa: Nút In cờ chỉ lấy đơn chưa in, in được trên 60 đơn một lần. Lời chúc dài không còn sát hai mép lá cờ, nét chữ dày hơn cho dễ đọc. | In cờ cắm bánh, xếp sẵn trang A4
 Việc Sales / Quầy: Trước khi đóng bánh, bấm Chưa in cờ ở màn Đơn hàng để thấy đơn còn thiếu. Cờ làm tay thì mở đơn, bấm Đánh dấu đã có cờ. | Xem đơn nào chưa in cờ
 
+## v1212
+- Nối tin Facebook, Instagram của Sonneto vào Madeleine
+- Madeleine: trả lời khách Sonneto
+Mới: Tin khách nhắn Facebook, Instagram của Sonneto vào chung Madeleine, có nhãn Sonneto, trả lời ngay trong app. | Madeleine: trả lời khách Sonneto
+Việc Sales / Quầy: Mở Madeleine thấy dòng khách có nhãn Sonneto thì tự trả lời tay, trợ lý không soạn câu cho khách này. | Madeleine: trả lời khách Sonneto
+
+## v1211
+- Việc trên hệ thống trước khi Ra ca
+Mới: Nút Ra ca ghi rõ việc đang giữ, ví dụ "Còn: Chốt két". Phiếu nhập kho chỉ nhắc, không giữ Ra ca. | Việc trên hệ thống trước khi Ra ca
+Mới: Có phiếu nhập mà hàng chưa tới thì chọn Hàng chưa về: không trừ điểm, Thu mua được báo. Điểm 0 oan của việc này được gỡ. | Việc trên hệ thống trước khi Ra ca
+
 ## v1210
 - Quà tặng kèm đơn trên hoá đơn và sổ kho
 Sửa: Đơn Pancake được tặng khăn: vận đơn có đủ số khăn, hoá đơn không trừ kho hai lần khi Sales đã tự thêm khăn vào đơn. | Quà tặng kèm đơn trên hoá đơn và sổ kho#
