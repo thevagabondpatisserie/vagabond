@@ -107,7 +107,7 @@ export const ChanTrang = {
     /* Link tới một màn của trang đặt bánh; đứng ở trang khác trên tên miền thử thì thêm /banh trước dấu #. */
     linkMan(h_) {
       const sach = laMienSach(globalThis.location && globalThis.location.hostname);
-      return (this.go || sach ? '' : '/banh') + hrefMan(sach, h_);
+      return (!this.si || sach ? '' : '/banh') + hrefMan(sach, h_);
     },
     muc(k, ten, con, id) {
       const mo = !!this.mo[k];

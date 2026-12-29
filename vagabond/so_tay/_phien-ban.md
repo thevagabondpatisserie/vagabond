@@ -13,8 +13,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 
 ## v1188
-- Trang Bánh sỉ: quán chọn ngày nhận trên hàng ngày như màn Đặt bánh trước, chọn phường ở ô riêng như lúc thanh toán bánh lẻ; địa chỉ đã lưu giữ nguyên. Nút cuối là "Gửi đơn". Xem mục "Trang Khách sỉ: quán mới đăng ký thử croissant Échiré".
-- Trang Bánh sỉ và trang Bảng giá sỉ dùng cùng phông chữ, nút, ô nhập, chân trang với trang đặt bánh; hai nút Nhận mã qua Zalo và Nhận mã qua WhatsApp giống nhau, bỏ logo Zalo. Giá, công nợ, lịch giao không đổi.
+- Trang Bánh sỉ: ngày nhận, phường giao, gửi đơn
+Mới: Quán đặt sỉ chọn ngày nhận trên hàng ngày như màn Đặt bánh trước, chọn phường ở ô riêng như lúc thanh toán bánh lẻ; địa chỉ đã lưu giữ nguyên. | Trang Bánh sỉ: ngày nhận, phường giao, gửi đơn
+Sửa: Trang Bánh sỉ, Bảng giá sỉ dùng cùng phông chữ, nút, ô nhập, chân trang với trang đặt bánh; chỗ nhận mã bỏ logo Zalo. Giá, công nợ, lịch giao không đổi. | Trang Bánh sỉ: ngày nhận, phường giao, gửi đơn
 
 ## v1183
 - Nhãn hiệu, xuất xứ, quy cách trên đơn mua
