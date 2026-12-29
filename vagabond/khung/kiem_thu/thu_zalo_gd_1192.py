@@ -20,6 +20,7 @@ frappe = gia_lap()
 
 from vagabond import chat_rieng as R, chi_phi_ai_thuan, pancake_tin as PT, pancake_tin_thuan as P, zalo_gd as Z, zalo_gd_thuan as T  # noqa: E402
 
+_GOI_THAT = PT._goi
 DAY = os.path.dirname(os.path.abspath(__file__))
 GOI = os.path.abspath(os.path.join(DAY, "..", ".."))
 CHU, KHAC = "giamdoc@vi-du.test", "quantri@vi-du.test"
@@ -272,6 +273,29 @@ def _():
 		kho.dong[ten]["gui_luc"] = NAY - dt.timedelta(minutes=6)
 		Z.quet()
 	la("treo", kho.dong[ten]["trang_thai"], T.CHUA_RO)
+
+
+@ca("v1192 Codex #1206: Pancake trả lỗi máy chủ sau khi nhận lệnh gửi là Chưa rõ, bấm lại không đi lần hai; bị từ chối rõ ràng thì gửi lại được")
+def _():
+	that = _GOI_THAT
+	for ma, than, mong, lan in ((502, {}, T.CHUA_RO, 1), (500, {"success": False}, T.CHUA_RO, 1), (202, {}, T.CHUA_RO, 1), (408, {}, T.CHUA_RO, 1),
+			(400, {"message": "sai"}, T.CHO_DUYET, 2), (200, {"success": False}, T.CHO_DUYET, 2), (401, {}, T.CHO_DUYET, 2)):
+		kho, ten = _san_sang()
+		post = []
+		def hoi(pt, url, **k):
+			post.append(url)
+			return types.SimpleNamespace(status_code=ma, content=b"x", json=lambda: than)
+		rq = types.SimpleNamespace(request=hoi, exceptions=types.SimpleNamespace(ConnectTimeout=TimeoutError))
+		with _gia(kho), um.patch.dict("sys.modules", {"requests": rq}), \
+				um.patch.object(PT, "_goi", lambda pt, *a, **k: (that if pt == "POST" else kho.goi)(pt, *a, **k)):
+			Z.quet()
+			dau = Z.cho_man()["ds"][0]["dau"]
+			for _i in range(2):
+				try:
+					dung("câu báo không chỉ sang chỗ khai của Madeleine", "Kết nối kênh" not in Z.gui(ten, dau, "Câu")["bao"])
+				except Exception as e:
+					la("chỉ cửa đang khoá mới từ chối (%s)" % ma, (mong, "chưa rõ" in str(e)), (T.CHUA_RO, True))
+		la("mã %s" % ma, (len(post), kho.dong[ten]["trang_thai"]), (lan, mong))
 
 
 @ca("v1192 tin mới tới lúc máy đang soạn hay đang gửi: bỏ bản soạn cũ, không sót tin mới")

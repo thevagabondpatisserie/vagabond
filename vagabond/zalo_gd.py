@@ -143,9 +143,14 @@ def _mot_luot():
 			frappe.db.rollback()
 			quen = isinstance(e, PT.LoiPancakeTin)
 			if viec == "đọc tin":
-				_tinh_trang(False, str(e) if quen else "Hệ thống chưa đọc được tin. Báo quản trị hệ thống.")
+				_tinh_trang(False, _loi(e) if quen else "Hệ thống chưa đọc được tin. Báo quản trị hệ thống.")
 			loi_gian.ghi("Zalo giám đốc: chưa %s" % viec, str(e) if quen else "Loại lỗi: %s" % type(e).__name__, gio=6, fr=frappe)
 	return n
+
+
+def _loi(e):
+	"""Câu của cửa Pancake chỉ sang Kết nối kênh của Madeleine; mã của số này khai ở nút Cài đặt cạnh đây."""
+	return str(e).replace("Kết nối kênh", "Cài đặt của phần Tin Zalo")
 
 
 def _tinh_trang(ok, chu=""):
@@ -435,10 +440,10 @@ def gui(ma=None, dau=None, chu=None):
 		if not con:
 			raise PT.LoiPancakeTin("Cuộc chat này vừa có tin mới hoặc đã được trả lời trên Zalo. Chờ một phút rồi tải lại màn.")
 		PT._goi("POST", PT._duong_tin(c.trang, nd["ma"]), _tok(c), than={"action": "reply_inbox", "message": cau})
-	except PT.LoiMang:
+	except (PT.LoiMang, PT.LoiMayChu):
 		kq, bao = T.CHUA_RO, "Mất phản hồi từ Pancake nên chưa rõ tin đã tới chưa. Mở Zalo kiểm lại, đừng gửi lần nữa ngay."
 	except PT.LoiPancakeTin as e:
-		kq, bao = T.CHO_DUYET, str(e)
+		kq, bao = T.CHO_DUYET, _loi(e)
 	nay = _khoa_dong(d.name, c.chu)
 	if nay and nay.trang_thai == T.DANG_GUI:
 		_luu(d.name, _don() if kq == T.XONG else {"trang_thai": kq, "gui_luc": None, "kin": _dong(dict(nd, soan=cau, loi=bao), c.chu)})
