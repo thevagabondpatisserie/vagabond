@@ -389,9 +389,9 @@ function vdGcCuoi(gc, gon) {
   return (gc.tang ? vdGcHang('tang', 'Bánh tặng', 'Không kèm hoá đơn', gon) : '') + (gc.con ? vdGcHang('ghi', 'Ghi chú', gc.con, gon && 3) : '') +
     (gc.hd ? vdGcHang('ghi', 'Hoá đơn', gc.hd, gon && 1) : '');
 }
-/* Cả khối cho nơi xem đủ. Từ hai chiếc bánh có ghi chú thì mỗi chiếc ghi rõ tên. */
+/* Cả khối cho nơi xem đủ. Đơn nhiều loại bánh (nhieu) hay nhiều chiếc có ghi chú thì mỗi phần ghi rõ tên bánh. */
 function vdGcDu(gc) {
-  var ds = gc.banh || [], ten = ds.length > 1 || ds.some(function (b) { return b.ten && (b.o === null || b.o === undefined); });
+  var ds = gc.banh || [], ten = gc.nhieu || ds.length > 1 || ds.some(function (b) { return b.ten && (b.o === null || b.o === undefined); });
   return vdGcDau(gc) + ds.map(function (b, i) { return (i ? '<div style="height:8px"></div>' : '') + vdGcBanh(b, 0, ten); }).join('') + vdGcCuoi(gc, 0);
 }
 /* Khối đối chiếu: món, lời chúc, bốn số cuối. Dùng lúc trao bánh cho khách và lúc kiểm hộp.

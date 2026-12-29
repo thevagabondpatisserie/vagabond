@@ -120,6 +120,15 @@ function napApp(vai, rong, kho) {
   /* Bảng đối chiếu hộp: cùng khối, hai bánh trở lên thì ghi rõ tên. */
   var d = a.tl.createElement('div'); d.innerHTML = g.vdKhoiDoiChieu(g.sddDoiChieu(rows()[1]), true);
   la('Kiểm hộp: lời chúc nào của bánh nào', gc(d).filter(function (x) { return /Cho bánh|Lời chúc/.test(x); }), ['ghi:Cho bánhCandle 16cm', 'chuc:Lời chúcLời C', 'ghi:Cho bánhEpi 16cm', 'chuc:Lời chúcLời E', 'ghi:Cho bánhRose 12cm', 'chuc:Lời chúcLời R']);
+  /* Codex #1233: đơn hai loại bánh mà chỉ một bánh có ghi chú vẫn phải nói của bánh nào; đơn một loại thì không lặp tên. */
+  var mot = { banh: [{ ten: 'Epi', co: '12cm', chuc: 'Na', o: 0 }] };
+  d.innerHTML = g.vdGcDu(Object.assign({ nhieu: 1 }, mot)); la('hai loại bánh, một ghi chú: có tên bánh', gc(d), ['ghi:Cho bánhEpi 12cm', 'chuc:Lời chúcNa']);
+  d.innerHTML = g.vdGcDu(mot); la('một loại bánh: không lặp tên', gc(d), ['chuc:Lời chúcNa']);
+  /* Codex #1233: 20 chiếc cùng loại, 20 lời chúc: thẻ hiện 2, đếm phần còn lại; bảng xem đơn hiện đủ 20. */
+  var nhieu = rows()[0]; nhieu.gc = { banh: [] };
+  for (var i = 0; i < 20; i++) nhieu.gc.banh.push({ ten: 'Epi', co: '12cm', chuc: 'Lời ' + i, o: 0, thiep: [{ loai: 'Thiệp nhỏ', chu: 'T' + i }] });
+  d.innerHTML = g.sddMonThe(nhieu); la('thẻ có trần, nói còn bao nhiêu', [gc(d).length, chu(d.querySelector('[data-sddgcthem]'))], [4, 'và ghi chú của 18 chiếc nữa, bấm để xem đủ']);
+  d.innerHTML = g.vdGcDu(nhieu.gc); la('bảng xem đơn đủ 20', gc(d).filter(function (x) { return /^chuc/.test(x); }).length, 20);
   d.innerHTML = g.vdKhoiDoiChieu({ mon: [], loi_chuc: '', gc: {} }, true);
   la('đơn không có lời chúc thì nói rõ', /Không có lời chúc/.test(chu(d)), true);
   la('không lỗi ngầm', noMuon, []);

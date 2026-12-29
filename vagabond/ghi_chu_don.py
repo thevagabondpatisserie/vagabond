@@ -162,14 +162,27 @@ def _chuan(x):
 	return " ".join(re.sub(r"[^a-z0-9]+", " ", co.bo_dau(x)).split())
 
 
-def _da_co_mon(kem, mon):
-	"""Mọi thứ trong "kèm: Nến số 2, Nón sinh nhật" hay "2 nĩa gỗ, 2 dĩa bã mía" đều đã là món trên đơn thì khỏi nhắc lại."""
-	ten = [_chuan(m.get("ten")) for m in mon]
-	for x in re.split(r"\s*,\s*", kem):
-		tu = [y for y in _chuan(re.sub(r"^\d+\s+|\s+x\d+$", "", x.strip())).split()]
-		if tu and not any(all(y in t.split() for y in tu) for t in ten):
-			return False
-	return True
+def _mon_cua_kem(x, ten):
+	"""Một thứ trong "kèm: ..." ra (vị trí món trên đơn hoặc None, số lượng): "2 nĩa gỗ", "Nĩa gỗ x2", "Nến số 2" (một cây)."""
+	x = x.strip()
+	so = re.match(r"^(\d+)\s+", x) or re.search(r"\s+x(\d+)$", x)
+	tu = _chuan(re.sub(r"^\d+\s+|\s+x\d+$", "", x)).split()
+	khop = [i for i, t in enumerate(ten) if tu and all(y in t.split() for y in tu)]
+	return (min(khop, key=lambda i: len(ten[i])) if khop else None), int(so.group(1)) if so else 1
+
+
+def _bo_kem_da_co(ds, mon):
+	"""Đồ kèm đã là món trên đơn ĐỦ SỐ LƯỢNG thì khỏi nhắc lại. Cộng của mọi bánh rồi mới so: đơn ít hơn ghi chú
+	thì giữ nguyên để người chuẩn bị thấy chênh lệch; đơn nhiều hơn thì dòng món đã hiện số lớn hơn."""
+	ten, can = [_chuan(m.get("ten")) for m in mon], {}
+	doc = [[(k, [_mon_cua_kem(x, ten) for x in re.split(r"\s*,\s*", k) if x.strip()]) for k in b["kem"] if k] for b in ds]
+	for cum in doc:
+		for _k, muc in cum:
+			for i, n in muc:
+				can[i] = can.get(i, 0) + n
+	du = {i for i, n in can.items() if i is not None and n <= float(mon[i].get("sl") or 0)}
+	for b, cum in zip(ds, doc):
+		b["kem"] = [k for k, muc in cum if not all(i in du for i, _n in muc)]
 
 
 def ghep(mon, ghi, khac=""):
@@ -199,9 +212,11 @@ def ghep(mon, ghi, khac=""):
 			b["lech_co"] = 1 if cung and not dung and b["co"] else 0
 		elif len(banh) == 1:
 			b["o"] = banh[0]
-		b["kem"] = [x for x in b["kem"] if x and not _da_co_mon(x, mon)]
 		if b["mau"] and b["o"] is not None and _chuan(b["mau"]) == _chuan(mon[b["o"]].get("mau")):
 			b["mau"] = ""
+	_bo_kem_da_co(gc["banh"], mon)
+	# Đơn nhiều loại bánh: nơi xem ghi chú tách khỏi danh sách món phải ghi lời chúc nào của bánh nào.
+	gc["nhieu"] = 1 if gc["banh"] and len(banh) > 1 else 0
 	khac = str(khac or "").strip()
 	if khac and (_chuan(khac) not in _chuan(ghi) if _chuan(khac) else khac not in str(ghi or "")):
 		gc["con"] = "\n".join(x for x in (gc["con"], khac) if x)

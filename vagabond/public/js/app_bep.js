@@ -32131,9 +32131,9 @@ function vdGcCuoi(gc, gon) {
   return (gc.tang ? vdGcHang('tang', 'Bánh tặng', 'Không kèm hoá đơn', gon) : '') + (gc.con ? vdGcHang('ghi', 'Ghi chú', gc.con, gon && 3) : '') +
     (gc.hd ? vdGcHang('ghi', 'Hoá đơn', gc.hd, gon && 1) : '');
 }
-/* Cả khối cho nơi xem đủ. Từ hai chiếc bánh có ghi chú thì mỗi chiếc ghi rõ tên. */
+/* Cả khối cho nơi xem đủ. Đơn nhiều loại bánh (nhieu) hay nhiều chiếc có ghi chú thì mỗi phần ghi rõ tên bánh. */
 function vdGcDu(gc) {
-  var ds = gc.banh || [], ten = ds.length > 1 || ds.some(function (b) { return b.ten && (b.o === null || b.o === undefined); });
+  var ds = gc.banh || [], ten = gc.nhieu || ds.length > 1 || ds.some(function (b) { return b.ten && (b.o === null || b.o === undefined); });
   return vdGcDau(gc) + ds.map(function (b, i) { return (i ? '<div style="height:8px"></div>' : '') + vdGcBanh(b, 0, ten); }).join('') + vdGcCuoi(gc, 0);
 }
 /* Khối đối chiếu: món, lời chúc, bốn số cuối. Dùng lúc trao bánh cho khách và lúc kiểm hộp.
@@ -86846,15 +86846,19 @@ function sddMonThe(r) {
   var gc = sddGc(r), mon = (r.mon || []).map(function (m, i) { return { m: m, i: i }; }).filter(function (x) { return !x.m.an; });
   var banh = mon.filter(function (x) { return !x.m.kem; }), kem = mon.filter(function (x) { return x.m.kem; }), hien = banh.slice(0, 3), ds = gc.banh || [];
   var cua = function (i) { return ds.filter(function (b) { return b.o === i; }); }, thay = hien.map(function (x) { return x.i; });
+  /* Đơn 20 chiếc, 20 lời chúc: thẻ chỉ hiện hai phần đầu của mỗi bánh, còn lại đếm số, để nút việc không bị đẩy đi xa. */
+  var gon = function (ds, ten) {
+    return ds.slice(0, 2).map(function (b) { return vdGcBanh(b, 2, ten); }).join('') + (ds.length > 2 ? '<div data-sddgcthem style="font-size:13.5px;color:#475467;margin-top:5px">và ghi chú của ' + (ds.length - 2) + ' chiếc nữa, bấm để xem đủ</div>' : '');
+  };
   return vdGcDau(gc) + (mon.length ? '' : '<div style="display:flex;flex-direction:row;align-items:center;gap:9px;margin-top:6px">' + anhMon(r.anh) + '<span style="font-size:14px;color:#1d2939">Chưa có món</span></div>') +
     hien.map(function (x, k) {
       var m = x.m, sl = Number(m.sl) || 0;
       return '<div data-sddbanh style="display:flex;flex-direction:row;align-items:center;gap:9px;margin-top:6px">' + anhMon(m.anh || (k ? '' : r.anh)) +
         '<div style="flex:1;min-width:0;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 6px"><b style="font-size:15.5px;line-height:1.35;color:#0b2a33;overflow-wrap:anywhere">' + h(m.ten_ngan || m.ten) + '</b>' +
-        (m.co ? sddChipMon(m.co) : '') + sddChipMon('x' + sl, sl > 1) + (m.mau ? sddChipMon('Màu ' + m.mau) : '') + '</div></div>' + cua(x.i).map(function (b) { return vdGcBanh(b, 2); }).join('');
+        (m.co ? sddChipMon(m.co) : '') + sddChipMon('x' + sl, sl > 1) + (m.mau ? sddChipMon('Màu ' + m.mau) : '') + '</div></div>' + gon(cua(x.i));
     }).join('') + (banh.length > hien.length ? '<div style="font-size:13.5px;color:#475467;margin-top:5px">và ' + (banh.length - hien.length) + ' bánh nữa, bấm để xem đủ</div>' : '') +
     /* Ghi chú không khớp bánh nào đang có thì phải ghi tên. Bánh bị ẩn vì đơn dài thì ghi chú của nó ở bảng xem đơn. */
-    ds.filter(function (b) { return b.o === null || b.o === undefined || (!banh.length && thay.indexOf(b.o) < 0); }).map(function (b) { return vdGcBanh(b, 2, 1); }).join('') +
+    gon(ds.filter(function (b) { return b.o === null || b.o === undefined || (!banh.length && thay.indexOf(b.o) < 0); }), 1) +
     (kem.length ? vdGcHang('ghi', 'Đồ kèm', kem.map(function (x) { return (x.m.ten_ngan || x.m.ten) + ' x' + (Number(x.m.sl) || 0); }).join(', '), 2) : '') +
     vdGcCuoi(gc.con && gc.con === (r.vdo || {}).ly_do_loi ? Object.assign({}, gc, { con: '' }) : gc, 2);
 }
