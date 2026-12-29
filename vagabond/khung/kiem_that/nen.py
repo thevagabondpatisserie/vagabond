@@ -298,6 +298,12 @@ def _don_cache_singles(cac_dt, xoa_goc):
 			pass
 
 
+def ma_chu(dai=8):
+	"""Đuôi mã giả chỉ toàn chữ. Mã hex ngẫu nhiên có lúc ra 8 chữ số liền nhau, bộ chặn số tài khoản tưởng là số
+	tài khoản nên không gửi tin và ca đỏ oan (bench #1168, chừng 1 trong 40 lượt)."""
+	return "".join("GHJKMNPQRS"[int(c)] if c.isdigit() else c for c in frappe.generate_hash(length=dai).upper())
+
+
 @contextmanager
 def singles_rieng(*cac_dt):
 	"""Cài đặt riêng của ca (#793 P0, loại 15): mọi câu SQL đọc, ghi `tabSingles` của

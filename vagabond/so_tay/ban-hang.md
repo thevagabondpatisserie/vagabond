@@ -4396,9 +4396,9 @@ Từ 16h hôm trước hoặc sáng ngày giao, hệ thống nhắn người đ�
 3. Chip Dấu hiệu, chọn Thiếu số ĐT: xin số người đặt, ghi vào đơn. "Chỉ có số nhận" có thể là quà: đừng gọi người nhận.
 4. Nhân viên giao hàng: đơn ghi "Nhờ nhận hộ" thì mở đơn, gọi đúng tên và số người nhận hộ.
 
-| Dấu trên đơn | Nghĩa là |
+| Dấu trên danh sách món | Nghĩa là |
 |---|---|
-| Đã xác nhận | Khách nhận đúng giờ, đúng địa chỉ |
+| Khách đồng ý giao | Đúng giờ, địa chỉ: khỏi gọi |
 | Chưa trả lời | Đã nhắn mà khách chưa bấm |
 | Cần gọi khách | Hệ thống chưa nhắn được |
 | Khách xin đổi | Khách muốn đổi giờ hoặc địa chỉ |
@@ -4406,9 +4406,9 @@ Từ 16h hôm trước hoặc sáng ngày giao, hệ thống nhắn người đ�
 
 **Lưu ý**
 - Quản lý Sales bật tin Hỏi trước khi giao ở Cài đặt trợ lý trả lời khách. Chưa bật thì hệ thống không nhắn.
-- Đơn không lên từ khung chat cần mẫu Zalo được duyệt và số người đặt.
-- Trang khách mở không hiện giá.
-- Người đặt khác người nhận: hệ thống chỉ nhắn người đặt.
+- Đơn ngoài khung chat cần mẫu Zalo được duyệt, số người đặt. Zalo hỏng thì gửi WhatsApp.
+- Trang khách không có giá.
+- Hệ thống chỉ nhắn người đặt.
 - Đơn đổi giờ hoặc địa chỉ sau khi khách xác nhận thì hệ thống hỏi lại, tối đa ba lần.
 - Bánh rời tiệm hoặc tới giờ giao thì khách không đổi được nữa.
 
