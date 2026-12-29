@@ -1379,7 +1379,7 @@ async function scrSoDonDatTruoc() {
   /* v965, v975: sổ đơn ERP bật thì Sales lên đơn ngay ở đây, bằng đúng thẻ Tạo đơn của Chat tư vấn khách. */
   var chan = kq.chi_doc ? '' : chonDe ? '<button class="btn gh" id="sddThoi" style="flex:1;margin:0">Thôi</button><button class="btn" id="sddChot" style="flex:2;margin:0">' + sddNutChon() + '</button>'
     : '<button class="btn gh" id="sddNhieu" style="flex:1;margin:0">Giao nhiều đơn</button>' + (kq.len_don ? '<button class="btn" id="sddLenDon" style="flex:1;margin:0">+ Tạo đơn</button>' : '');
-  var opt = { footer: '<div style="display:flex;flex-direction:row;gap:9px">' + chan + '</div>',
+  var opt = { footer: !chan ? '' : '<div style="display:flex;flex-direction:row;gap:9px">' + chan + '</div>',
     dangDo: function () { return !!(sdd.ov && sdd.ov.isConnected && sdd.ov._do && sdd.ov._do()); } };
   if (kq.sua_cai_dat) { opt.action = '⚙️'; opt.onAction = sddCaiDat; }
   var than = frame(tieuDe, html, opt);
