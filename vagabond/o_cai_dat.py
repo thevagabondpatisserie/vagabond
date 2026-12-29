@@ -57,7 +57,7 @@ TRUONG_MOI = {
 			"hidden": 1,
 		},
 		{
-			# v1186: đơn lên từ lúc này mới gắn nhãn Mới ở màn Đơn hàng (patches/v1186_moc_don_moi). Máy ghi một lần.
+			# v1186: đơn lên từ lúc này mới gắn nhãn Chưa xem ở màn Đơn hàng (patches/v1186_moc_don_moi). Máy ghi một lần.
 			"fieldname": "vgb_moc_don_moi",
 			"insert_after": "vgb_web_dat_xa",
 			"label": "Mốc gắn nhãn đơn mới",

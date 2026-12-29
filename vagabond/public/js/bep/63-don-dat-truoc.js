@@ -662,10 +662,10 @@ function sddHangMa(ma, them, moi) {
   return '<div style="display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:3px 8px;min-width:0">' + sddMa(ma) + (moi || '') +
     (them ? '<span style="font-size:13px;color:#667085">' + them + '</span>' : '') + '</div>';
 }
-/* Nhãn Mới (anh Việt giao 29/12/2026): đơn vừa đặt phải thấy ngay để kiểm bánh. */
+/* Nhãn Chưa xem (anh Việt giao 29/12/2026): đơn vừa đặt phải thấy ngay. */
 function sddMoi(r) { return !!r.moi && !(sdd.daMo || {})[r.khoa]; }
 function sddChipMoi(r) {
-  return sddMoi(r) ? '<span data-sddmoi title="Chưa nhân viên bán hàng nào mở đơn này" style="flex:none;background:#1d4ed8;color:#fff;border-radius:8px;padding:3px 9px;font-size:13px;font-weight:800;line-height:1.35">Mới</span>' : '';
+  return sddMoi(r) ? '<span data-sddmoi title="Chưa nhân viên bán hàng nào mở đơn này" style="flex:none;background:#1d4ed8;color:#fff;border-radius:8px;padding:3px 9px;font-size:13px;font-weight:800;line-height:1.35;white-space:nowrap">Chưa xem</span>' : '';
 }
 /* THUẦN: "Đặt 10h25", "Đặt hôm qua 21h10", "Đặt 27/12 9h05". Đơn Pancake cũ chỉ biết lúc vào hệ thống thì ghi đúng như vậy. */
 function sddLucDat(r, homNay) {
@@ -680,7 +680,7 @@ function sddNguonCt(r, nguon, homNay) {
   return [h(nguon), r.sales ? 'Sales: ' + h(r.sales) : '', dat ? sddLien(dat) : '',
     x ? 'Mở đầu tiên: ' + h(x.ten) + ' ' + sddLien((String(x.luc).slice(0, 10) === String(homNay) ? '' : x.luc.slice(8, 10) + '/' + x.luc.slice(5, 7) + ' ') + sddGioGon(x.luc.slice(11, 16))) : ''].filter(Boolean).join(' · ');
 }
-/* Nhân viên bán hàng mở đơn hay bấm việc trên đơn thì tắt nhãn Mới cho mọi người. Máy chủ quyết ai được tính (giám đốc, kế toán xem thì
+/* Nhân viên bán hàng mở đơn hay bấm việc trên đơn thì tắt nhãn Chưa xem cho mọi người. Máy chủ quyết ai được tính (giám đốc, kế toán xem thì
    nhãn giữ nguyên). Ghi hỏng thì nhãn còn đó, lần sau mở lại ghi. */
 async function sddGhiMo(r) {
   if (!sddMoi(r) || !(r.xem || []).length || sdd.dangGhi[r.khoa]) return;
@@ -700,13 +700,22 @@ async function sddGhiMo(r) {
 function sddDemMoi(kq) {
   return (kq.rows || []).filter(function (r) { return sddMoi(r) && String(r.ngay) >= String(kq.hom_nay) && sddDungDiem(r, sdd.diem); }).length;
 }
-function sddChuSapMoi(n) {
-  return 'Mới đặt trước' + (n ? ' <b data-sddsomoi style="display:inline-block;background:#1d4ed8;color:#fff;border-radius:999px;padding:1px 9px;font-size:13px;margin-left:4px">' + n + ' mới</b>' : '');
+function sddSoSap(ten, n, chu, nen) {
+  return n ? (chu ? ' ' : '') + '<b ' + ten + ' style="display:inline-block;white-space:nowrap;background:' + nen + ';color:#fff;border-radius:999px;padding:1px ' + (chu ? 9 : 6) + 'px;font-size:13px;margin-left:4px">' + n + chu + '</b>' : '';
 }
-/* Hai cách sắp xếp, nằm sát trên danh sách. Mới đặt trước xem mọi ngày nhận: ba phần tư đơn vừa đặt là giao ngày khác. */
+function sddChuSapMoi(n) { return sddLien('Khách mới đặt') + sddSoSap('data-sddsomoi', n, ' chưa xem', '#1d4ed8'); }
+/* Phát sinh trong ngày (anh Việt 29/12/2026): đơn đặt ngày nào giao đúng ngày đó, kiểu đơn gấp. Máy chủ chốt ở so_don_thuan.trong_ngay.
+   Số trên tab là đơn hôm nay còn phải làm của điểm đang chọn. */
+function sddDemGap(kq) {
+  return sddConLam((kq.rows || []).filter(function (r) { return r.trong_ngay && String(r.ngay) === String(kq.hom_nay) && sddDungDiem(r, sdd.diem); })).length;
+}
+function sddChuSapGap(n) { return 'Phát sinh <span style="white-space:nowrap">trong ngày' + sddSoSap('data-sddsogap', n, '', '#b42318') + '</span>'; }
+/* Đang xem tab Phát sinh trong ngày không. Đang chọn đơn để gộp chuyến, để in thì tab ẩn nên không lọc ngầm. */
+function sddXemGap() { return sdd.sap === 'gap' && !sdd.chon; }
+/* Ba tab, nằm sát trên danh sách. Khách mới đặt xem mọi ngày nhận: ba phần tư đơn vừa đặt là giao ngày khác. */
 function sddHangSap(kq) {
-  return '<div class="sdd-sap" role="group" aria-label="Sắp xếp đơn">' + [['ngay', 'Theo ngày giao'], ['moi', sddChuSapMoi(sddDemMoi(kq))]].map(function (x) {
-    var on = (sdd.sap === 'moi') === (x[0] === 'moi');
+  return '<div class="sdd-sap" role="group" aria-label="Cách xem đơn">' + [['ngay', 'Theo ngày giao'], ['gap', sddChuSapGap(sddDemGap(kq))], ['moi', sddChuSapMoi(sddDemMoi(kq))]].map(function (x) {
+    var on = sdd.sap === x[0];
     return '<button type="button" data-sddsap="' + x[0] + '" aria-pressed="' + on + '"' + (on ? ' class="on"' : '') + '>' + x[1] + '</button>';
   }).join('') + '</div>';
 }
@@ -717,7 +726,8 @@ function sddDatSap(k) {
   if (sdd.sap === k) return;
   var mac = sddNgayMac();
   sdd.sap = k;
-  try { localStorage.setItem('vgb_sdd_sap', k); } catch (e) { }
+  /* Tab lọc bớt đơn thì không nhớ: mở lại màn phải thấy đủ đơn. */
+  if (k !== 'gap') try { localStorage.setItem('vgb_sdd_sap', k); } catch (e) { }
   /* Đang ở ngày mở sẵn thì đổi theo; người dùng tự chọn ngày khác thì giữ. */
   if (!sdd.tu && !sdd.len && sdd.ngay === mac) sdd.ngay = sddNgayMac();
 }
@@ -775,6 +785,8 @@ function sddConPhut(n) {
 function sddDauNham(r, trongDon) {
   var v = r.vdo || {}, d = [], dong = function (mau, chu) { return '<div style="color:' + mau + ';font-size:13.5px;font-weight:700;line-height:1.45;margin-top:2px;overflow-wrap:anywhere">' + chu + '</div>'; };
   if (r.con_phut !== undefined && r.con_phut !== null) d.push(dong('#b42318', '⏰ ' + sddConPhut(Number(r.con_phut)) + (r.tu_lay ? ', chưa gắn điểm khách lấy' : ', chưa có người giao')));
+  if (r.quen === 'khong_gio') d.push(dong('#b42318', '⚠️ Đơn không ghi giờ, chưa có người giao'));
+  if (r.quen === 'hom_qua') d.push(dong('#b42318', '⚠️ Đơn hôm qua, chưa có ai nhận giao'));
   if (sddThieuDiaChi(r)) d.push(dong('#b42318', '📍 Quán chưa có địa chỉ giao'));
   if (v.doi && !trongDon) d.push(dong('#93370d', '🔁 Đổi sau khi ' + h(v.doi.viec) + ': ' + v.doi.ds.map(function (x) { return h(x.nhan.toLowerCase()); }).join(', ')));
   if (Number(r.tra_lai) > 0) d.push(dong('#b42318', '💸 Trả lại khách ' + money(r.tra_lai) + ' đ'));
@@ -840,7 +852,7 @@ function sddPhamVi(kq) {
   var ten = function (ds) { return function (k) { return ((ds || []).filter(function (x) { return x.k === k; })[0] || { ten: k }).ten; }; };
   var ngay = sdd.tu ? 'ngày ' + locGonKhoang(sdd.tu, sdd.den || sdd.tu) : !sdd.ngay && sdd.len ? 'mọi ngày nhận'
     : ((sddKhoangNgay().filter(function (x) { return x.k === sdd.ngay; })[0] || { ten: 'mọi ngày tới' }).ten);
-  var p = [String(ngay).charAt(0).toLowerCase() + String(ngay).slice(1)];
+  var p = [(sddXemGap() ? 'phát sinh trong ngày, nhận ' : '') + String(ngay).charAt(0).toLowerCase() + String(ngay).slice(1)];
   p.push(sdd.diem ? locChu(sdd.diem, function (k) { return k === SDD_CHUA_RO ? 'chưa rõ điểm' : sddTenDiem(kq, k) || k; }) : 'mọi điểm');
   if (sdd.nguon) p.push(locChu(sdd.nguon, ten(kq.nguon)));
   if (sdd.nguoi) p.push(locChu(sdd.nguoi, function (k) {
@@ -856,7 +868,7 @@ function sddPhamVi(kq) {
 }
 /* Thẻ đầu màn (2b.6): sáu ô số theo nhóm việc của phần đang lọc, bấm ô nào thì danh sách chỉ còn
    nhóm đó, bấm lại là bỏ. Đơn đã huỷ xem ở bộ lọc Trạng thái. Dưới là tiền còn thu và số bánh cần làm. */
-function sddTomTat(rows, kq, soTre) {
+function sddTomTat(rows, kq, soQuen) {
   var con = sddConLam(rows), dem = sddDemO(rows), haiO = con.filter(function (r) { return (r.o || []).length > 1; });
   var o = (kq.nhom || []).filter(function (t) { return t.k !== 'huy'; }).map(function (t) {
     var m = SDD_MAU[t.k], n = dem[t.k] || 0, chon = sdd.tt === t.k;
@@ -870,9 +882,9 @@ function sddTomTat(rows, kq, soTre) {
   sddTongMon(con).forEach(function (m) { dem2[m.kem ? 'k' : 'b'] += m.sl; });
   /* Nút ghi số bánh thật; dĩa, nĩa, nến đếm riêng trong bảng mở ra. */
   var chuan = dem2.b ? dem2.b + ' bánh' : dem2.k ? dem2.k + ' đồ kèm' : '';
-  return (soTre ? '<button type="button" data-sddtre="1" class="sdd-tre" style="display:block;width:auto;min-height:44px;padding:8px 13px;' +
+  return (soQuen ? '<button type="button" data-sddquen="1" class="sdd-tre" style="display:block;width:auto;min-height:44px;padding:8px 13px;' +
       'border-radius:12px;border:1.5px solid #fda29b;background:#fef3f2;color:#b42318;font:inherit;font-size:14.5px;font-weight:700;text-align:left;cursor:pointer">' +
-      '⚠️ ' + soTre + ' đơn trễ giao từ ngày trước. Bấm để xem ›</button>' : '') +
+      '⚠️ ' + soQuen + ' đơn có thể quên giao: hết hoặc sắp hết giờ, chưa ai nhận giao. Bấm để xem ›</button>' : '') +
     '<div class="card" style="padding:12px 13px"><div class="sdd-so">' + o + '</div>' +
     '<div class="sdd-tong"><div data-sddphamvi><b data-sddcon>' + con.length + ' đơn còn phải làm</b> trong ' + rows.length + ' đơn ' + h(sddPhamVi(kq)) +
     (haiO.length ? '<span data-sddhaio>. ' + haiO.length + ' đơn chưa trả tiền được đếm ở hai ô.</span>' : '') + '</div>' +
@@ -894,6 +906,7 @@ function sddVeDs(rows, kq) {
     var coLoc = sddCoLoc();
     /* Đã tìm ra đơn ở ngày khác thì thôi câu "không có đơn nào khớp". */
     if (!sdd.chon && sdd.xa && sdd.xa.q === sdd.tim && (sdd.xa.ds || []).length) return sddVeXa(sdd.tim);
+    if (sddXemGap() && !sdd.tim) return '<div class="card"><div class="emp" style="padding:24px"><div class="e1">📒</div><div>Phần đang xem chưa có đơn nào vừa đặt vừa nhận trong cùng một ngày.</div></div></div>';
     return (sdd.chon || !sddLaMa(sddMaTran(sdd.tim)) ? '' : sddVeXa(sdd.tim)) + '<div class="card"><div class="emp" style="padding:24px"><div class="e1">📒</div><div>' +
       (coLoc ? 'Không có đơn nào khớp bộ lọc trong ' + h(sddPhamVi(kq)) + (sdd.tt ? ', trạng thái ' + h(locChu(sdd.tt, function (k) { return ((kq.nhom || []).filter(function (t) { return t.k === k; })[0] || { ten: k }).ten; })) : '') +
         (sdd.tim ? ', tìm "' + h(sdd.tim) + '"' : '') + '. Bấm Mọi ngày tới, Mọi điểm, Mọi nguồn hoặc Tất cả để xem hết.' :
@@ -951,6 +964,7 @@ function sddBamXa(k, ve) {
   /* Mở đúng ngày của đơn, giữ mã trong ô tìm, bỏ mọi bộ lọc khác, cả điểm bán, để đơn chắc chắn hiện.
      Điểm đã nhớ cho lần mở sau giữ nguyên. */
   sddBoLoc(['tim']);
+  if (sdd.sap === 'gap') sdd.sap = 'ngay';
   sdd.tu = sdd.den = d.ngay;
   go(scrSoDonDatTruoc, true);
 }
@@ -996,11 +1010,13 @@ function sddVeNgay(ds, kq) {
 }
 function sddKhoangNgay() {
   return [{ k: 'hom_nay', ten: 'Hôm nay' }, { k: 'ngay_mai', ten: 'Ngày mai' }, { k: '7_ngay', ten: '7 ngày tới' },
-    { k: 'tre_giao', ten: 'Trễ giao', ic: '⚠️' }];
+    { k: 'quen', ten: 'Có thể quên giao', ic: '⚠️' }, { k: 'tre_giao', ten: 'Đơn cũ chưa xong', ic: '🗂️' }];
 }
-/* THUẦN: dòng thuộc chip ngày k. "Trễ giao" (như thẻ của Pancake) đọc cờ tre của máy chủ
-   (so_don_thuan.tre_giao, một nguồn): đã qua ngày nhận mà chưa giao xong. */
+/* THUẦN: dòng thuộc chip ngày k. Hai chip đọc cờ của máy chủ, một nguồn: "Có thể quên giao"
+   (chong_nham.quen_giao) là sắp hết khung giờ mà chưa ai nhận giao; "Đơn cũ chưa xong" (so_don_thuan.tre_giao)
+   là đã qua ngày nhận mà chưa bấm xong. */
 function sddTrongNgay(r, k, homNay) {
+  if (k === 'quen') return !!r.quen;
   if (k === 'tre_giao') return !!r.tre;
   return dsTrongKhoangToi(r.ngay, k, homNay);
 }
@@ -1025,7 +1041,7 @@ var SDD_DAU = [
   { k: 'anh', ten: 'Gửi ảnh trước', ic: '📷', dung: function (r) { return !!(r.vdo || {}).chup_truoc; } },
   { k: 'tre', ten: 'Dễ trễ giờ', ic: '⚠️', dung: function (r) { return !!(r.vdo || {}).tre_khung_gio; } },
   { k: 'lanh', ten: 'Hàng lạnh', ic: '❄️', dung: function (r) { var b = (r.vdo || {}).bao_quan; return b === 'Mát' || b === 'Đông'; } },
-  { k: 'moi', ten: 'Chưa ai mở', ic: '🆕', dung: function (r) { return sddMoi(r); } },
+  { k: 'moi', ten: 'Chưa xem', ic: '🆕', dung: function (r) { return sddMoi(r); } },
   { k: 'gap', ten: 'Sắp tới giờ', ic: '⏰', dung: function (r) { return r.con_phut !== undefined && r.con_phut !== null; } },
   { k: 'doi', ten: 'Vừa thay đổi', ic: '🔁', dung: function (r) { return !!(r.vdo || {}).doi; } },
   { k: 'trung', ten: 'Trùng khách', ic: '👥', dung: function (r) { return !!(r.cung_so || r.trung_ten); } },
@@ -1165,9 +1181,10 @@ async function scrSoDonDatTruoc() {
     sdd.diem = nho !== null ? nho : (kq.diem_cua_toi || '');
   }
   var goc = kq.rows || [], homNay = kq.hom_nay, ngayLe = !!sdd.tu, chonDe = sdd.chon;
-  /* Mở màn là thấy đơn hôm nay. "Mọi ngày tới" chỉ hiện từ hôm nay trở đi; đơn trễ hiện ở dòng báo đỏ và chip
-     Trễ giao. Lọc ngay từ đầu để mọi số trên chip khớp danh sách (2b.3). */
+  /* Mở màn là thấy đơn hôm nay. "Mọi ngày tới" chỉ hiện từ hôm nay trở đi; đơn cũ chưa xong thì ở
+     chip riêng. Lọc ngay từ đầu để mọi số trên chip khớp danh sách (2b.3). */
   var theoNgay = goc.filter(function (r) {
+    if (sddXemGap() && !r.trong_ngay) return false;
     if (ngayLe) return true;
     return sdd.ngay ? sddTrongNgay(r, sdd.ngay, homNay) : !!sdd.len || String(r.ngay) >= String(homNay);
   });
@@ -1198,8 +1215,9 @@ async function scrSoDonDatTruoc() {
   /* Màu chip ngày không dùng màu vàng: giao diện mới tô mọi nút màu vàng thành chip "chờ",
      chip đang chọn trông như chưa chọn. Số của "Mọi ngày tới" chỉ đếm từ hôm nay, khớp danh sách. */
   var goDiem = goc.filter(function (r) { return sddDungDiem(r, sdd.diem); });
-  var demNgay = sddDemNgay(goDiem, homNay);
-  if (ngayLe || sdd.len) demNgay.tat_ca = goDiem.length;
+  var goXem = sddXemGap() ? goDiem.filter(function (r) { return r.trong_ngay; }) : goDiem;
+  var demNgay = sddDemNgay(goXem, homNay);
+  if (ngayLe || sdd.len) demNgay.tat_ca = goXem.length;
   var demDau = { tat_ca: theoGio.length };
   SDD_DAU.forEach(function (x) { demDau[x.k] = theoGio.filter(x.dung).length; });
   /* v819: "Chọn một ngày" là chip cuối hàng ngày (trước là nút to chiếm cả hàng). */
@@ -1237,7 +1255,7 @@ async function scrSoDonDatTruoc() {
     kq.an.map(function (x) { return h((kq.nguon || []).filter(function (n) { return n.k === x.nguon; }).map(function (n) { return n.ten; })[0] || x.nguon) + ' (' + h(x.ly_do) + ')'; }).join(', ') + '</div>' : '';
   var html = dsCongCu(cc) + nutNgay + an +
     (chonDe ? '<div class="sec" style="color:#0369a1">' + (chonDe.de === 'in' ? 'Chọn đơn để in' : 'Chọn đơn để gộp chuyến') + ': bấm vào từng đơn</div>'
-      : sddTomTat(locTt, kq, ngayLe || sdd.ngay === 'tre_giao' ? 0 : goDiem.filter(function (r) { return r.tre && locKhop(sdd.nguon, r.nguon); }).length)) +
+      : sddTomTat(locTt, kq, ngayLe || sdd.ngay === 'quen' ? 0 : goDiem.filter(function (r) { return r.quen && locKhop(sdd.nguon, r.nguon); }).length)) +
     (chonDe ? '' : sddHangSap(kq)) + '<div class="' + (chonDe ? '' : 'sdd-hai') + '"><div id="sddDs">' + sddVeDs(loc, kq) + '</div>' + (chonDe ? '' : '<div id="sddCt" aria-live="polite"></div>') + '</div>' +
     /* Chỉ giải thích khi đang xem đúng nhóm chưa rõ điểm. */
     (sdd.diem !== SDD_CHUA_RO ? '' : '<div style="font-size:13px;color:#344054;margin:10px 16px 18px;line-height:1.5">Đơn web giao tận nơi tính cho ' +
@@ -1321,8 +1339,8 @@ async function scrSoDonDatTruoc() {
     if (t) { sddDatSap(t.getAttribute('data-sddsap')); return sddVeLai(); }
     t = e.target.closest('[data-sddso]');
     if (t) { var k = t.getAttribute('data-sddso'); sdd.tt = sdd.tt === k ? '' : k; return sddVeLai(); }
-    /* Dòng báo trễ đếm mọi đơn trễ của điểm, nguồn đang chọn, nên bấm vào thì bỏ các bộ lọc khác cho đủ số. */
-    if (e.target.closest('[data-sddtre]')) { sddBoLoc(['diem', 'nguon']); sdd.ngay = 'tre_giao'; return sddVeLai(); }
+    /* Dòng báo đếm mọi đơn có thể quên giao của điểm, nguồn đang chọn, nên bấm vào thì bỏ các bộ lọc khác cho đủ số. */
+    if (e.target.closest('[data-sddquen]')) { sddBoLoc(['diem', 'nguon']); if (sdd.sap === 'gap') sdd.sap = 'ngay'; sdd.ngay = 'quen'; return sddVeLai(); }
     if (e.target.closest('[data-sddmon]')) sddXemMon(locTt); /* cùng tập đơn với con số trên nút */
   });
   var o = document.getElementById('sddDsTim');

@@ -22,7 +22,7 @@ QUYEN = ("Sales User", "Sales Manager", "System Manager", "VGB - Quản lý cử
 QUYEN_CAI = ("System Manager", "Giám đốc", "Sales Manager")
 # Ô Cài đặt đọc thẳng bảng Singles (lib.cfg_o), không cần thêm cột doctype.
 O_DIEM_GIAO_WEB = "vgb_so_don_diem_giao_web"
-# Mốc bắt đầu gắn nhãn Mới, bản vá v1186_moc_don_moi ghi một lần: đơn lên trước bản này không bỗng dưng thành Mới.
+# Mốc bắt đầu gắn nhãn Chưa xem, bản vá v1186_moc_don_moi ghi một lần: đơn lên trước bản này không bỗng dưng thành Chưa xem.
 O_MOC_DON_MOI = "vgb_moc_don_moi"
 # Anh Việt chốt 08/12/2026: đơn web giao tận nơi mặc định tính cho 9 Trần Cao Vân
 # (District 1). Ô chưa từng lưu thì dùng mặc định này; "Chưa chọn" lưu dấu KHONG_CHON
@@ -400,6 +400,9 @@ def danh_sach(tu=None, den=None):
 		gap = chong_nham.con_phut(r, hom_nay, phut_nay)
 		if gap is not None:
 			r["con_phut"] = gap
+		quen = chong_nham.quen_giao(r, hom_nay, phut_nay)
+		if quen:
+			r["quen"] = quen
 		doi = chong_nham.con_phut_tra(r, hom_nay, phut_nay)
 		if doi is not None:
 			r["con_phut_tra"] = doi
@@ -453,7 +456,7 @@ def danh_sach(tu=None, den=None):
 
 
 def _gan_dat(rows):
-	"""r["dat"]: lúc khách đặt, để xếp Mới đặt trước và hiện trên từng đơn. Đơn mã VGB lên tay lấy giờ của sổ đơn ERP.
+	"""r["dat"]: lúc khách đặt, để xếp Khách mới đặt và hiện trên từng đơn. Đơn mã VGB lên tay lấy giờ của sổ đơn ERP.
 	Đơn Pancake cũ không có giờ đặt thì lấy lúc đơn vào hệ thống, ghi dat_vao để màn nói đúng là giờ nào."""
 	thieu = sorted({r["don_erp"] for r in rows if r.get("don_erp") and not r.get("tao")})
 	gio = {d.name: str(d.creation)[:16] for d in frappe.get_all(cua_don.DT, filters={"name": ["in", thieu]},
@@ -465,16 +468,18 @@ def _gan_dat(rows):
 		r["dat"] = r.get("tao") or vao
 		if vao and not r.get("tao"):
 			r["dat_vao"] = 1
+		if t.trong_ngay(r):
+			r["trong_ngay"] = 1
 
 
 def moc_don_moi():
-	"""Đơn lên từ lúc này mới gắn nhãn Mới. Đọc thẳng bảng Singles: bản vá ghi mốc trước khi ô Cài đặt được dựng."""
+	"""Đơn lên từ lúc này mới gắn nhãn Chưa xem. Đọc thẳng bảng Singles: bản vá ghi mốc trước khi ô Cài đặt được dựng."""
 	r = frappe.db.sql("select value from `tabSingles` where doctype=%s and field=%s", ("Vagabond Settings", O_MOC_DON_MOI))
 	return str(r[0][0] or "")[:16] if r else ""
 
 
 def _gan_moi(rows, luc):
-	"""Nhãn Mới và ai mở đơn đầu tiên. Nguồn là View Log, chỉ do da_mo ghi. Chưa có mốc thì chưa gắn nhãn."""
+	"""Nhãn Chưa xem và ai mở đơn đầu tiên. Nguồn là View Log, chỉ do da_mo ghi. Chưa có mốc thì chưa gắn nhãn."""
 	theo = {}
 	for r in rows:
 		r["xem"] = t.khoa_xem(r)
@@ -498,8 +503,8 @@ def _gan_moi(rows, luc):
 
 @frappe.whitelist()
 def da_mo(xem=None):
-	"""Nhân viên bán hàng vừa mở một đơn: tắt nhãn Mới cho mọi người. Giám đốc, Kế toán mở xem thì nhãn giữ nguyên,
-	vì chưa phải người kiểm bánh cho khách. Chỉ ghi một dòng View Log, không chạm đơn."""
+	"""Nhân viên bán hàng vừa mở một đơn: tắt nhãn Chưa xem cho mọi người. Giám đốc, Kế toán mở xem thì nhãn giữ nguyên,
+	vì chưa phải người nhận đơn. Chỉ ghi một dòng View Log, không chạm đơn."""
 	_kiem_quyen()
 	if not _co_quyen(("Sales User", "Sales Manager")) or _co_quyen(("Giám đốc",)):
 		return {"ghi": 0}

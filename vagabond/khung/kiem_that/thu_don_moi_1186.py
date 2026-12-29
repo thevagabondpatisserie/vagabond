@@ -1,4 +1,4 @@
-"""v1186 ca TÍCH HỢP: giờ đặt, nhãn Mới, ai mở đơn đầu tiên ở màn Đơn hàng, tìm nhiều mã, trên ERPNext thật.
+"""v1186 ca TÍCH HỢP: giờ đặt, nhãn Chưa xem, ai mở đơn đầu tiên ở màn Đơn hàng, tìm nhiều mã, trên ERPNext thật.
 
 Mở đơn chỉ ghi một dòng View Log, không chạm đơn, không chứng từ kế toán. Dữ liệu giả, cách ly như thu_so_don_erp_965:
 Cài đặt riêng của ca, không đọc bản ghi thật."""
@@ -38,7 +38,7 @@ def _xem(*khoa):
 def _nhan_moi(V, dw, m, ma):
 	dong = lambda: {r["mo"] if r["nguon"] == "web" else r.get("pancake_id"): r for r in _tat_ca_dong()}
 	co = lambda k: (dong().get(k) or {}).get("moi")
-	la("chưa có mốc thì chưa đơn nào là Mới", (co(dw), co(m)), (None, None))
+	la("chưa có mốc thì chưa đơn nào là Chưa xem", (co(dw), co(m)), (None, None))
 	khong_nem("bản vá", V.execute)
 	dung("bản vá ghi mốc", bool(so_don.moc_don_moi()))
 	# Lùi mốc về hôm qua: phép so tới phút, ca chạy vắt qua phút kế tiếp thì vẫn đúng.
@@ -84,7 +84,7 @@ def _nhan_moi(V, dw, m, ma):
 	la("không bút toán, hoá đơn, phiếu thu", _so_sach(m), (0, 0, 0))
 
 
-@ca("v1186 thật: mốc ghi một lần; đơn web mới vào là Mới, đơn Sales tự lên thì không; Sales mở mới tắt nhãn và ghi đúng một dòng, giám đốc, Kế toán xem thì còn; người ngoài, mã lạ bị chặn; không chứng từ kế toán")
+@ca("v1186 thật: mốc ghi một lần; đơn web mới vào là Chưa xem, đơn Sales tự lên thì không; Sales mở mới tắt nhãn và ghi đúng một dòng, giám đốc, Kế toán xem thì còn; người ngoài, mã lạ bị chặn; không chứng từ kế toán")
 def _moi():
 	from vagabond.patches import v1186_moc_don_moi as V
 

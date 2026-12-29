@@ -4204,24 +4204,43 @@ Màn này gộp Vận đơn và Quản lý đơn hàng đặt trước. Nhân vi
 - Đơn Pancake ngày xa về sau tối đa 30 phút.
 
 ## Đơn hàng: đơn mới đặt, để không sót đơn nào
-Từ khoá: đơn mới, mới đặt trước, sắp xếp đơn, theo ngày giao, sót đơn, giờ đặt, nhãn Mới, chưa ai mở, kiểm bánh
+Từ khoá: đơn mới, khách mới đặt, sắp xếp đơn, theo ngày giao, phát sinh trong ngày, đơn gấp, sót đơn, giờ đặt, nhãn Chưa xem, đơn chưa ai mở
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, quản lý cửa hàng | Bán hàng, ô Đơn hàng | [[Mới đặt trước]], [[Theo ngày giao]] |
+| Sales, quản lý cửa hàng | Bán hàng, ô Đơn hàng | [[Theo ngày giao]], [[Phát sinh trong ngày]], [[Khách mới đặt]] |
 
 **Các bước**
-1. Bấm [[Mới đặt trước]]. Đơn vừa đặt đứng đầu, đủ mọi ngày nhận. Số màu xanh trên nút là số đơn chưa ai mở.
-2. Mở từng đơn có nhãn Mới, kiểm bánh cho khách. Mở xong nhãn tắt cho mọi người.
-3. Bấm [[Theo ngày giao]] để quay về đơn hôm nay, xếp theo giờ giao.
+1. Bấm [[Khách mới đặt]]. Đơn vừa đặt đứng đầu, đủ mọi ngày nhận. Số màu xanh trên nút là số đơn chưa ai mở.
+2. Mở từng đơn có nhãn Chưa xem. Mở xong nhãn tắt cho mọi người.
+3. Bấm [[Phát sinh trong ngày]] để xem riêng đơn gấp: khách đặt hôm nay, nhận hôm nay. Số đỏ là đơn còn phải làm.
+4. Bấm [[Theo ngày giao]] để quay về đơn hôm nay, xếp theo giờ giao.
 
 **Lưu ý**
-- Mỗi đơn ghi giờ khách đặt. Ở Mới đặt trước, cột bên trái ghi ngày nhận.
-- Nhãn Mới chỉ tắt khi Sales mở đơn. Giám đốc, Kế toán mở xem thì nhãn vẫn còn.
-- Đơn Sales tự lên không có nhãn Mới. Đơn đã có người giao cũng không.
+- Mỗi đơn ghi giờ khách đặt. Ở Khách mới đặt, cột bên trái ghi ngày nhận.
+- Nhãn Chưa xem chỉ tắt khi Sales mở đơn. Giám đốc, Kế toán mở xem thì nhãn vẫn còn.
+- Đơn Sales tự lên không có nhãn Chưa xem. Đơn đã có người giao cũng không.
 - Mở đơn ra thấy dòng Mở đầu tiên: tên người mở và lúc mở.
 - Máy nào nhớ cách sắp xếp của máy đó.
-- Chỉ xem đơn chưa ai mở: chip Dấu hiệu, chọn Chưa ai mở.
+- Chỉ xem đơn chưa ai mở: chip Dấu hiệu, chọn Chưa xem.
+
+## Đơn hàng: đơn có thể quên giao
+Từ khoá: quên giao, sót đơn, đơn trễ, chưa ai nhận giao, chưa phân công, cảnh báo đỏ, đơn cũ chưa xong
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, quản lý cửa hàng | Bán hàng, ô Đơn hàng | Dòng đỏ có thể quên giao ở đầu màn |
+
+**Các bước**
+1. Thấy dòng đỏ thì bấm vào: danh sách chỉ còn các đơn đó.
+2. Chưa ai đi giao: bấm [[Phân công giao hàng]], chọn người giao hoặc hãng xe.
+3. Đã giao rồi: mở đơn, ghi đúng người giao hoặc hãng xe và trạng thái. Đơn tự ra khỏi dòng đỏ.
+
+**Lưu ý**
+- Dòng đỏ chỉ đếm đơn giao tận nơi mà chưa ai nhận giao: hôm nay còn 30 phút là hết khung giờ, hoặc đơn hôm qua. Đơn không ghi giờ thì tính từ 20h.
+- Đặt xe hãng xong thì ghi hãng xe ngay lúc đó, không đợi giao xong, để đơn không bị báo nhầm.
+- Đơn đã có người giao, không giao được, khách tự lấy thì không báo.
+- Đơn ngày trước chưa bấm xong: chip ngày, chọn Đơn cũ chưa xong.
 
 ## Đơn hàng: sáu ô số nghĩa là gì
 Từ khoá: cần xử lý, chờ trả tiền, cần phân công, khách tự lấy, đang giao, đã giao, đơn huỷ, còn phải làm

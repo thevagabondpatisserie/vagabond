@@ -1,6 +1,6 @@
-"""v1186 (anh Việt giao 29/12/2026): ghi mốc bắt đầu gắn nhãn Mới ở màn Đơn hàng.
+"""v1186 (anh Việt giao 29/12/2026): ghi mốc bắt đầu gắn nhãn Chưa xem ở màn Đơn hàng.
 
-Trước bản này chưa nơi nào ghi ai đã mở đơn. Không có mốc thì mọi đơn cũ bỗng dưng thành Mới. Có mốc rồi thì giữ, chạy lại không đổi."""
+Trước bản này chưa nơi nào ghi ai đã mở đơn. Không có mốc thì mọi đơn cũ bỗng dưng thành Chưa xem. Có mốc rồi thì giữ, chạy lại không đổi."""
 import frappe
 from frappe.utils import now_datetime
 

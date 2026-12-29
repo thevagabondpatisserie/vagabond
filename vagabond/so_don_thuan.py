@@ -601,8 +601,15 @@ def nhan_thu(r):
 	return "Khách đã trả, không thu khi giao"
 
 
+def trong_ngay(r):
+	"""Đơn phát sinh trong ngày (anh Việt 29/12/2026): ngày đặt trùng ngày nhận, kiểu đơn gấp. Không biết lúc đặt thì không tính."""
+	dat = str(r.get("dat") or "")[:10]
+	return len(dat) == 10 and dat == str(r.get("ngay") or "")[:10]
+
+
 def tre_giao(r, hom_nay):
-	"""Đơn đã qua ngày nhận mà chưa xong (chip Trễ giao, như thẻ của Pancake)."""
+	"""Đơn đã qua ngày nhận mà chưa xong (chip Đơn cũ chưa xong). Phần lớn là chưa bấm Đã giao, nên chỉ để lọc,
+	không cảnh báo; đơn có thể quên giao thì ở chong_nham.quen_giao."""
 	return str(r.get("ngay") or "")[:10] < str(hom_nay)[:10] and r.get("tt") in ("cho_tt", "cho_giao", "can_xu")
 
 

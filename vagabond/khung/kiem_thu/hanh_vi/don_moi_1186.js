@@ -1,5 +1,5 @@
 /* Ca kiểm HÀNH VI v1186 (anh Việt giao 29/12/2026): đơn mới không bị sót ở màn Đơn hàng.
- * Sắp xếp Mới đặt trước, giờ đặt và nhãn Mới trên từng đơn, dán nhiều mã một lần, đồ kèm đếm riêng khỏi bánh.
+ * Sắp xếp Khách mới đặt, giờ đặt và nhãn Chưa xem trên từng đơn, dán nhiều mã một lần, đồ kèm đếm riêng khỏi bánh.
  * Nạp thật 01, 12, 15, 63 vào node với DOM giả, chỉ giả biên API. Dữ liệu giả.
  * Chạy:  node vagabond/khung/kiem_thu/hanh_vi/don_moi_1186.js
  */
@@ -114,9 +114,9 @@ function napApp(vai, rong, kho) {
 
   /* Theo ngày giao vẫn là mặc định, y như trước. */
   la('mở màn: Theo ngày giao, đơn nhận hôm nay', [ma(), sap('ngay').getAttribute('aria-pressed')], [['VGB2611E0001', '101495'], 'true']);
-  la('nút Mới đặt trước báo đủ đơn mới của mọi ngày nhận', /2 mới/.test(sap('moi').textContent), true);
+  la('nút Khách mới đặt báo đủ đơn mới của mọi ngày nhận', /2 chưa xem/.test(sap('moi').textContent), true);
   la('giờ đặt trên từng đơn; đơn Pancake cũ ghi là lúc vào hệ thống', [/Đặt hôm qua 21h10/.test(chu('VGB2611E0001')), /Vào hệ thống 18\/11 15h/.test(chu('101495'))], [true, true]);
-  la('nhãn Mới chỉ ở đơn chưa ai mở', moi(), ['VGB2611E0001']);
+  la('nhãn Chưa xem chỉ ở đơn chưa ai mở', moi(), ['VGB2611E0001']);
   var nutMon = a.tl.querySelector('[data-sddmon]').textContent;
   la('số bánh cần chuẩn bị không cộng dĩa', [/3 bánh/.test(nutMon), /13|10/.test(nutMon)], [true, false]);
   a.tl.querySelector('[data-sddmon]').click(); await nghi();
@@ -124,28 +124,50 @@ function napApp(vai, rong, kho) {
   la('bảng chuẩn bị: bánh trước, đồ kèm nằm riêng, bánh có ảnh', [/Bánh Ax3Đồ kèm theo đơn · 1 mónDĩa giấyx10|Bánh Ax3.*Đồ kèm theo đơn · 1 món.*Dĩa giấyx10/.test(bang.textContent), bang.querySelectorAll('img').length, bang.querySelectorAll('[data-sddkem]').length], [true, 1, 1]);
   bang.remove();
 
-  /* Mới đặt trước: mọi ngày nhận, mới nhất đứng đầu, nhớ trên máy. */
+  /* Khách mới đặt: mọi ngày nhận, mới nhất đứng đầu, nhớ trên máy. */
   await a.bam(sap('moi'));
-  la('Mới đặt trước: đơn giao ngày khác cũng hiện, mới nhất đứng đầu', ma(), ['VGB2611E0002', 'VGB2611E0003', 'VGB2611E0001', '101495']);
+  la('Khách mới đặt: đơn giao ngày khác cũng hiện, mới nhất đứng đầu', ma(), ['VGB2611E0002', 'VGB2611E0003', 'VGB2611E0001', '101495']);
   la('gom theo ngày đặt', a.tl.querySelectorAll('[data-sddngaydat]').map(function (x) { return x.textContent.split(' · ')[0]; }), ['ĐẶT HÔM NAY', 'ĐẶT HÔM QUA', 'ĐẶT THỨ TƯ 18/11']);
   la('cột giờ có ngày nhận để không giao nhầm ngày', [/25\/11/.test(chu('VGB2611E0002')), /Ngày mai/.test(chu('VGB2611E0003')), /Hôm nay/.test(chu('VGB2611E0001'))], [true, true, true]);
   var b = napApp(['Sales User'], 0, a.kho); await b.mo();
-  la('mở lại trên máy này thì vẫn Mới đặt trước, đủ mọi ngày', ma(b), ['VGB2611E0002', 'VGB2611E0003', 'VGB2611E0001', '101495']);
+  la('mở lại trên máy này thì vẫn Khách mới đặt, đủ mọi ngày', ma(b), ['VGB2611E0002', 'VGB2611E0003', 'VGB2611E0001', '101495']);
   await b.bam(sap('ngay', b));
   la('đổi lại Theo ngày giao thì về đơn hôm nay', ma(b), ['VGB2611E0001', '101495']);
   g.sdd.ngay = 'ngay_mai'; g.sddDatSap('ngay');
   la('đang tự chọn Ngày mai mà đổi cách sắp xếp thì giữ ngày đã chọn', g.sdd.ngay, 'ngay_mai');
   g.sdd.ngay = 'hom_nay'; g.sddDatSap('moi'); await a.mo();
 
+  /* Phát sinh trong ngày: chỉ đơn đặt và nhận cùng ngày, mọi con số trên màn theo đúng danh sách. */
+  var p = napApp(['Sales User']);
+  p.ds.push(don('GAP1', 'gan', {}, { dat: '2026-11-20 08:00', trong_ngay: 1 }), don('GAP2', 'xong', {}, { dat: '2026-11-20 07:00', trong_ngay: 1 }),
+    don('GAP3', 'gan', {}, { ngay: '2026-11-19', dat: '2026-11-19 07:00', trong_ngay: 1, quen: 'hom_qua', tre: 1 }));
+  await p.mo(); var truoc = ma(p);
+  la('số trên tab là đơn hôm nay còn phải làm', sap('gap', p).querySelector('[data-sddsogap]').textContent, '1');
+  await p.bam(sap('gap', p));
+  la('tab Phát sinh trong ngày: đúng đơn, đúng câu tóm tắt', [ma(p).sort(), p.tl.querySelector('[data-sddcon]').textContent, /trong 2 đơn phát sinh trong ngày, nhận hôm nay, mọi điểm/.test(p.tl.querySelector('[data-sddphamvi]').textContent)],
+    [['GAP1', 'GAP2'], '1 đơn còn phải làm', true]);
+  la('ba tab chỉ một tab đang chọn', ['ngay', 'gap', 'moi'].map(function (k) { return sap(k, p).getAttribute('aria-pressed'); }), ['false', 'true', 'false']);
+  var oTim = p.tl.getElementById('sddDsTim'); oTim.value = '101495'; oTim.dispatchEvent(dg.suKien('input', {}, oTim)); await nghi();
+  la('tìm đơn không gấp khi đang ở tab này vẫn ra', ma(p), ['101495']);
+  p.g.sdd.tim = ''; p.g.sdd.chon = { de: 'gop', ds: {} }; p.g.sddVeLai(); await nghi();
+  la('đang chọn nhiều đơn thì tab không lọc ngầm', ma(p).length, truoc.length);
+  p.g.sdd.chon = null; p.g.sddVeLai(); await nghi();
+  await p.bam(p.tl.querySelector('[data-sddquen]'));
+  la('từ tab này bấm dòng quên giao vẫn ra đủ', [ma(p), p.g.sdd.sap], [['GAP3'], 'ngay']);
+  await p.bam(sap('gap', p)); var p2 = napApp(['Sales User'], 0, p.kho); await p2.mo();
+  la('mở lại app thì về đủ đơn, không kẹt ở tab lọc', [p2.g.sdd.sap, ma(p2)], ['ngay', ['VGB2611E0001', '101495']]);
+  p2.g.sddDatSap('gap'); p2.g.sddVeLai(); await nghi();
+  la('chưa có đơn nào thì nói rõ, tab không ghi số', [/vừa đặt vừa nhận trong cùng một ngày/.test(p2.tl.getElementById('sddDs').textContent), sap('gap', p2).querySelector('[data-sddsogap]')], [true, null]);
+
   /* Mở đơn là tắt nhãn cho mọi người, ghi đúng một lần. */
   a.goi = []; await a.bam(a.the('VGB2611E0002'));
   la('mở đơn thì ghi đã mở đúng chứng từ', a.goi.filter(function (x) { return x[0] === 'so_don.da_mo'; }), [['so_don.da_mo', { xem: 'so:VGB2611E0002' }]]);
-  la('nhãn tắt ngay, số đơn mới bớt một', [moi(), /1 mới/.test(sap('moi').textContent)], [['VGB2611E0001'], true]);
+  la('nhãn tắt ngay, số đơn mới bớt một', [moi(), /1 chưa xem/.test(sap('moi').textContent)], [['VGB2611E0001'], true]);
   a.goi = []; await a.bam(a.the('VGB2611E0002'));
   la('mở lại thì không ghi nữa', a.goi.filter(function (x) { return x[0] === 'so_don.da_mo'; }), []);
   a.goi = []; await a.bam(a.nut('VGB2611E0001'));
   la('bấm thẳng Phân công giao hàng cũng tính là đã mở', a.goi.filter(function (x) { return x[0] === 'so_don.da_mo'; }), [['so_don.da_mo', { xem: 'so:VGB2611E0001' }]]);
-  la('không còn đơn mới thì nút không ghi số', /mới</.test(sap('moi').innerHTML), false);
+  la('không còn đơn mới thì nút không ghi số', /chưa xem</.test(sap('moi').innerHTML), false);
 
   /* Giám đốc xem, hoặc mất mạng: nhãn còn nguyên cho Sales. */
   var c = napApp(['Giám đốc', 'Sales User']); c.dap['so_don.da_mo'] = { ghi: 0 }; await c.mo(); await c.bam(c.the('VGB2611E0001'));
@@ -160,7 +182,7 @@ function napApp(vai, rong, kho) {
   var bamF = f.bam(f.the('VGB2611E0001')); await nghi(); await f.bam(sap('moi', f)); await f.bam(f.the('VGB2611E0001'));
   la('bấm lại lúc đang ghi thì không gửi lần hai', f.goi.filter(function (x) { return x[0] === 'so_don.da_mo'; }).length, 1);
   hong1(new Error('Mất mạng')); await bamF; await nghi();
-  la('vẽ lại giữa chừng rồi ghi hỏng: nhãn và số đếm còn đủ', [moi(f), /2 mới/.test(sap('moi', f).textContent)], [['VGB2611E0002', 'VGB2611E0001'], true]);
+  la('vẽ lại giữa chừng rồi ghi hỏng: nhãn và số đếm còn đủ', [moi(f), /2 chưa xem/.test(sap('moi', f).textContent)], [['VGB2611E0002', 'VGB2611E0001'], true]);
 
   /* Dán nhiều mã. */
   var e = napApp(['Sales User']); await e.mo();

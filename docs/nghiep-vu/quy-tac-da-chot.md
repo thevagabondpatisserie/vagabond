@@ -624,6 +624,10 @@
 - Một lô chỉ chi từ một tài khoản: chọn lẫn thì máy tách ngay lúc lập, không để dòng lệch bị chặn rồi bắt kế toán bỏ ra lập lại.
 
 ## Màn Đơn hàng: đơn mới không sót, không dễ nhầm (anh Việt giao 29/12/2026, v1186)
-- Nguyên văn: "sửa triệt để làm sao cho giao diện của phần này thật tối ưu, không dễ nhầm lẫn". Sales xin: sắp xếp Mới đặt trước hoặc Theo ngày giao, giờ khách đặt và nhãn Mới trên từng đơn, dán nhiều mã một lần.
-- Mới đặt trước phải gồm mọi ngày nhận: phần lớn đơn vừa đặt là giao ngày khác, lọc Hôm nay thì vẫn sót.
+- Nguyên văn: "sửa triệt để làm sao cho giao diện của phần này thật tối ưu, không dễ nhầm lẫn". Sales xin: sắp xếp đơn mới đặt lên trước hoặc theo ngày giao, giờ khách đặt và nhãn Mới trên từng đơn, dán nhiều mã một lần.
+- Nút tên là "Khách mới đặt", không gọi "Mới đặt trước": dễ hiểu nhầm là đơn đặt trước hay đơn giao trong ngày (anh Việt hỏi lại 29/12/2026).
+- Tab "Phát sinh trong ngày" (anh Việt 29/12/2026): "những đơn nào mà ngày đặt và ngày nhận giống nhau... kiểu những đơn gấp". Một nguồn `so_don_thuan.trong_ngay`.
+- Nhãn trên đơn chưa Sales nào mở tên là "Chưa xem", không gọi "Mới": Mới bên Pancake là trạng thái khác, ở app là đơn Tạm (anh Việt hỏi 29/12/2026). Không ghi câu bảo Sales đi kiểm bánh.
+- Khách mới đặt phải gồm mọi ngày nhận: phần lớn đơn vừa đặt là giao ngày khác, lọc Hôm nay thì vẫn sót.
+- Cảnh báo giao hàng chỉ cho đơn CÓ KHẢ NĂNG QUÊN GIAO (anh Việt 29/12/2026: "không giao thì mới cảnh báo chứ vì có khả năng là quên giao"): sắp hết khung giờ mà chưa ai nhận giao. Đơn chỉ chưa bấm Đã giao thì để ở bộ lọc, không báo đỏ. Một nguồn `chong_nham.quen_giao`.
 - Cách làm và các lựa chọn: [don-hang-don-moi-29-12-2026.md](don-hang-don-moi-29-12-2026.md).
