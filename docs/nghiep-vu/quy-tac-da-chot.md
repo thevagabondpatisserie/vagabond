@@ -715,3 +715,10 @@
 - Anh Việt: "Em làm cho sonneto (fb và ig) cũng đổ tin nhắn về madeleine nhé". Sonneto là hai kênh riêng có nhãn riêng, công tắc Nhận, Trả lời riêng, mặc định tắt. Một nguồn `kenh_sonneto.py`.
 - Trả lời khách Sonneto luôn đi từ Trang Sonneto, không bao giờ mượn mã của Trang The Vagabond, và ngược lại.
 - Trợ lý, câu mẫu tự học, tin tự động, lời nhắc cơ hội đều viết cho The Vagabond nên không chạy ở hai kênh này. Ca chốt `thu_sonneto_chat_1212`, có cả ca bench.
+
+## Thẻ đơn ở màn Đơn hàng: không lặp tên bánh, lời chúc là nhãn riêng (anh Việt 30/12/2026, v1216)
+- Nguyên văn: "Sao mặt hàng bị lặp lại? Lời chúc thì em tách chip ra chứ nhìn cho khoa học." Về tên bánh: "cũng cho thành chip hay làm sao nhìn cho dễ".
+- Số lượng ghi chữ "2 cái", không ghi "x2" ("Cái x2 x1 khó hiểu"). Đồ kèm mỗi món một dòng ("Đồ kèm cũng chia dòng ra chứ đừng gộp").
+- Một thông tin hiện một lần trên thẻ. Tên bánh, cỡ, số lượng lấy từ dòng món; ghi chú chỉ góp phần dòng món không có.
+- Tách ghi chú chỉ ở một phép `ghi_chu_don.tach`, KHÔNG MẤT CHỮ: phần không nhận ra nằm nguyên ở nhãn Ghi chú. Chỉ để xem, không ghi lại vào đơn.
+- Cách làm và câu hỏi cho người rà: [the-don-gon-30-12-2026.md](the-don-gon-30-12-2026.md).

@@ -4370,6 +4370,33 @@ Từ khoá: tạo cờ nhanh, máy làm cờ, cờ gấp, đổi màu cờ, nh�
 | Khách xin màu khác | Ghi trong ngoặc ngay sau lời chúc: (cờ màu xanh dương) |
 | Khách dặn giữ chữ thường | Bấm [[Sửa chữ, màu]], chọn [[Giữ nguyên chữ]] |
 
+## Đơn hàng: đọc nhanh bánh, lời chúc trên thẻ đơn
+Từ khoá: lời chúc, thiệp, bánh tặng, dị ứng, cỡ bánh, số lượng, màu bánh, ghi chú đơn, đọc đơn, đồ kèm, không cắm cờ
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, Quầy, quản lý cửa hàng | Bán hàng, ô Đơn hàng | Bấm vào đơn để xem đủ chữ |
+
+**Các bước**
+1. Đọc từng hàng bánh: ảnh, tên, cỡ, số lượng (1 cái, 2 cái), màu. Từ 2 cái trở lên, ô số lượng tô đậm.
+2. Đọc các nhãn ngay dưới bánh. Nhãn nằm dưới bánh nào là của bánh đó.
+3. Chữ dài thì thẻ rút gọn. Bấm vào đơn, xem khối Lời chúc và ghi chú để đọc đủ.
+4. Kiểm hộp và Khách đã lấy cũng hiện cùng các nhãn này để đối chiếu.
+
+| Nhãn | Nghĩa |
+|---|---|
+| Dị ứng (đỏ) | Khách báo dị ứng, luôn đứng trên cùng |
+| Lời chúc (tím) | Chữ trên cờ, trên bánh |
+| Thiệp (hồng) | Chữ trên thiệp; Để trắng là thiệp không ghi chữ |
+| Bánh tặng (xanh) | Không bỏ hoá đơn vào hộp |
+| Ghi chú cỡ (đỏ) | Ghi chú ghi cỡ khác với bánh trên đơn |
+| Cho bánh | Lời chúc ghi cho bánh không còn trên đơn |
+| Đồ kèm | Mỗi món một dòng, số lượng ở cuối dòng |
+
+**Lưu ý**
+- Hệ thống tự tách từ ô ghi chú của đơn. Phần nào chưa nhận ra thì nằm nguyên ở nhãn Ghi chú, không mất chữ.
+- Muốn sửa chữ thì sửa trong đơn như trước.
+
 ## Đơn hàng: đơn mới đặt, để không sót đơn nào
 Từ khoá: đơn mới, khách mới đặt, sắp xếp đơn, theo ngày giao, phát sinh trong ngày, đơn gấp, sót đơn, giờ đặt, nhãn Chưa xem, đơn chưa ai mở
 

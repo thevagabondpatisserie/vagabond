@@ -222,6 +222,8 @@ def dong(nguon, ma, ngay, khach, mon, diem="", gio="", tt="cho_giao", nhan_tt=No
 		"tt": tt, "nhan_tt": nhan_tt or NHAN_TT.get(tt, ""), "mo": mo or "", "man": MAN_GOC.get(nguon, ""),
 		"pancake_id": str(pancake_id or ""), "tien": tien, "ghi_chu": str(ghi_chu or "")[:200],
 		"thu": thu, "loi_chuc": str(loi_chuc or "").strip()[:200], "sales": str(sales or "").strip(),
+		# Nguyên văn để ghi_chu_don tách phần, so_don bỏ trước khi gửi về màn; đừng đặt tên bắt đầu bằng "_" vì chot_thu bỏ sớm (loi_chuc cắt 200 chữ là mất thiệp của bánh sau).
+		"chu_ghi": str(loi_chuc or "").strip(), "chu_khac": str(ghi_chu or "").strip(),
 	}
 
 
@@ -478,7 +480,7 @@ def gop_van_don(rows, ds_vd):
 				goc["thu"] = v.get("tien_thu_ho")
 			# Lịch giao (giờ, địa chỉ) và lời chúc Sales sửa trên Pancake thì Van Don
 			# đổi theo, đơn gốc không: Van Don thắng khi có giá trị (cùng loại Codex #682 v2).
-			for k in ("gio", "dia_chi", "loi_chuc"):
+			for k in ("gio", "dia_chi", "loi_chuc", "chu_ghi"):
 				if v["dong"].get(k):
 					goc[k] = v["dong"][k]
 			# Khách đổi bánh sau khi đặt: đơn web, đơn chat giữ món lúc khách gửi, vận đơn theo đơn mới nhất (v1160, đơn 101077).

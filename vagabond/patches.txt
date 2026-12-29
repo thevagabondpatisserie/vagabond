@@ -991,3 +991,4 @@ vagabond.patches.dong_bo_cau_truc #v1213
 vagabond.patches.dong_bo_cau_truc #v1214
 vagabond.patches.v1211_ten_tep_phieu_chi
 vagabond.patches.dong_bo_cau_truc #v1215
+vagabond.patches.dong_bo_cau_truc #v1216

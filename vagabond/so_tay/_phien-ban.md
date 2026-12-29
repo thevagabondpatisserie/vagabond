@@ -12,6 +12,11 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1216
+- Đơn hàng: đọc nhanh bánh, lời chúc trên thẻ đơn
+Sửa: Thẻ đơn không lặp tên bánh nữa. Mỗi bánh một hàng, cỡ và số lượng (2 cái) là ô nhỏ cạnh tên; đồ kèm mỗi món một dòng; Lời chúc, Thiệp, Bánh tặng, Dị ứng, Hoá đơn mỗi thứ một nhãn màu riêng. | Đơn hàng: đọc nhanh bánh, lời chúc trên thẻ đơn
+Việc Sales / Quầy: Đọc lời chúc ngay dưới đúng chiếc bánh. Thấy nhãn đỏ Ghi chú cỡ hoặc nhãn Cho bánh là ghi chú không khớp bánh trên đơn, hỏi lại khách trước khi làm. | Đơn hàng: đọc nhanh bánh, lời chúc trên thẻ đơn
+
 ## v1215
 - Phiếu trả trước nhà cung cấp trên màn hồ sơ thanh toán
 - Phiếu trả trước: máy tự ghi sổ và gửi thư báo nhà cung cấp
