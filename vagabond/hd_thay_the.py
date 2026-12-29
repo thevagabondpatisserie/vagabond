@@ -152,8 +152,10 @@ def quet(chi_ma=None):
 			_bao_ke_toan(p, tt, moi)
 			ra["bao"].append(p["name"])
 			continue
-		if viec == "bao":
-			_bao_ke_toan(p, tt, moi)
+		if viec == "bao" and not _bao_ke_toan(p, tt, moi):
+			# Kênh tắt hay ghi tin hỏng: chưa đóng dấu để lượt sau báo lại (Codex #1184). Tin và
+			# dấu nằm cùng giao dịch nên đã có dấu là chắc chắn tin đã nằm trong sổ.
+			continue
 		if viec != "dau":
 			ra[viec].append(p["name"])
 		frappe.db.set_value(PI, p["name"], O_DAU, cau_dau(tt, moi), update_modified=False)
@@ -175,15 +177,16 @@ def _huy_nhap(ten, ly_do):
 
 
 def _bao_ke_toan(p, trang_thai, to_moi):
+	"""Trả tên các tin vừa ghi vào sổ; rỗng là chưa ghi được, hoặc tin cùng khoá đã có."""
 	from vagabond import kenh_zalo, tin_kho
 
 	da_ghi = int(p.get("docstatus") or 0) == 1
-	kenh_zalo.bao_hoac_ghi_loi("viec", "hoa_don", "Hoá đơn mua hết hiệu lực, cần Kế toán xem", [
+	return kenh_zalo.bao_hoac_ghi_loi("viec", "hoa_don", "Hoá đơn mua hết hiệu lực, cần Kế toán xem", [
 		"%s, hoá đơn %s: %s" % (p.get("supplier_name") or "", p.get("bill_no") or p["name"], tin_kho.tien(p.get("grand_total"))),
 		("Tờ thay: hoá đơn %s" % to_moi) if to_moi else "Hoá đơn điện tử: %s" % trang_thai.lower(),
 		"Tờ cũ đã ghi sổ: xem lại để không ghi chi phí và công nợ hai lần." if da_ghi
 		else "Tờ cũ đang là chứng từ của một hồ sơ chi: đổi sang tờ mới."],
-		link=tin_kho._app("/doi-chieu-mua?mo=%s" % p["name"]), khoa="hd-thay-the:%s" % p["name"],
+		link=tin_kho._app("/doi-chieu-mua?mo=%s" % p["name"]), khoa="hd-thay-the:%s:%s" % (p["name"], "so" if da_ghi else "nhap"),
 		ma_tin="kt_hd_mua_thay_the", nguon=PI)
 
 
@@ -203,7 +206,7 @@ def thong_tin(ten_pi, cong_ty=None):
 		if not goc:
 			return {}
 		g = _tim_goc(mi)
-		return {"thay_cho": "%s/%s" % (goc["ky_hieu"], goc["so"]), "to": _pi(g, cong_ty)}
+		return {"thay_cho": "%s/%s" % (goc["ky_hieu"], goc["so"]), "to": _pi_cu(g, cong_ty)}
 	if tt not in TT_KHOI_DUNG:
 		return {}
 	for to in _to_thay_the():
@@ -218,3 +221,15 @@ def thong_tin(ten_pi, cong_ty=None):
 
 def _pi(mi, cong_ty):
 	return _dc._goi_pi(_dc._pi_cua_mi(mi["name"], cong_ty=cong_ty)) if mi else None
+
+
+def _pi_cu(mi, cong_ty):
+	"""Hoá đơn mua của tờ CŨ, kể cả tờ đã huỷ: đây là đường mở lại lịch sử, không phải tìm
+	chứng từ còn hiệu lực (Codex #1184: máy huỷ nháp xong thì nút mở tờ cũ biến mất)."""
+	con = _pi(mi, cong_ty)
+	if con or not mi:
+		return con
+	r = _frappe().get_all(PI, filters={"custom_minvoice_id": mi["name"], **({"company": cong_ty} if cong_ty is not None else {})},
+		fields=["name", "docstatus", "vgb_huy", "total", "grand_total", "bill_no", "posting_date", "outstanding_amount"],
+		order_by="modified desc", limit_page_length=1)
+	return _dc._goi_pi(r[0]) if r else None

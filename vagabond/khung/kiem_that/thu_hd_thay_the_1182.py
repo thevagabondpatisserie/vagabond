@@ -48,7 +48,7 @@ def _dung(ghi_so=False):
 
 def _quet(*ma):
 	tin = []
-	with patch.object(kenh_zalo, "bao_hoac_ghi_loi", lambda *a, **k: tin.append(k)):
+	with patch.object(kenh_zalo, "bao_hoac_ghi_loi", lambda *a, **k: tin.append(k) or ["TIN"]):
 		kq = khong_nem("quét", lambda: hd_thay_the.quet([m.name for m in ma]))
 	return kq, tin
 
@@ -76,6 +76,8 @@ def _nhap():
 	dung("tờ huỷ nháp không ghi sổ được: %s" % chan, bool(chan))
 	r = khong_nem("mở màn tờ gốc", lambda: doi_chieu_mua.xem(goc.name)) or {}
 	la("màn trỏ sang tờ mới", ((r.get("thay_the") or {}).get("to") or {}).get("name"), moi.name)
+	r = khong_nem("mở màn tờ mới", lambda: doi_chieu_mua.xem(moi.name)) or {}
+	la("tờ mới vẫn mở được tờ cũ đã huỷ nháp", ((r.get("thay_the") or {}).get("to") or {}).get("name"), goc.name)
 
 
 @ca("v1182 trên ERPNext thật: tờ gốc đã ghi sổ thì chứng từ và sổ cái giữ nguyên từng dòng, chỉ báo Kế toán")

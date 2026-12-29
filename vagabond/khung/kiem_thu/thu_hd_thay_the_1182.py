@@ -58,6 +58,7 @@ class _He:
 
 	def __init__(self, mi, pi, giu=()):
 		self.bang = {hdc.DT_HD: {r["name"]: r for r in deepcopy(mi)}, hdc.PI: {r["name"]: r for r in deepcopy(pi)}}
+		self.kenh_tat = False
 		self.giu, self.tin, self.ly_do, self.ghi = set(giu), [], {}, 0
 		self.fr = SimpleNamespace(ValidationError=_Nem, local=SimpleNamespace(message_log=["tin cũ"]),
 			get_all=self.get_all, get_doc=lambda dt, ten: SimpleNamespace(**self.bang[dt][ten]),
@@ -82,8 +83,10 @@ class _He:
 		self.ly_do[doc.name] = ly_do
 
 	def bao(self, *a, **k):
-		if k["khoa"] not in [x["khoa"] for x in self.tin]:
-			self.tin.append(dict(k, dong=a[3]))
+		if self.kenh_tat or k["khoa"] in [x["khoa"] for x in self.tin]:
+			return []
+		self.tin.append(dict(k, dong=a[3]))
+		return ["TIN"]
 
 	def chay(self, ham, *a, **k):
 		with ExitStack() as s:
@@ -137,6 +140,22 @@ def _da_ghi_so():
 	la("một tin", len(he.tin), 1)
 	dung("tin nói đã ghi sổ và tờ nào thay", "đã ghi sổ" in " ".join(he.tin[0]["dong"]) and "C26THU/205" in " ".join(he.tin[0]["dong"]))
 	dung("bấm tin mở đúng tờ", he.tin[0]["link"].endswith("mo=HD-100"))
+
+
+@ca("v1182 kênh báo tắt lúc phát hiện: chưa đóng dấu, bật lại thì lượt sau vẫn báo Kế toán đúng một lần")
+def _kenh_tat():
+	he = _He(*_du_lieu(docstatus=1))
+	he.kenh_tat = True
+	la("chưa báo được", he.chay(tt.quet), {"huy": [], "bao": []})
+	la("chưa đóng dấu", he.pi("HD-100")["vgb_to_thay_the"], "")
+	he.kenh_tat = False
+	la("bật lại thì báo", he.chay(tt.quet)["bao"], ["HD-100"])
+	he.chay(tt.quet)
+	la("một tin", len(he.tin), 1)
+	he = _He(*_du_lieu(), giu=["HD-100"])
+	he.chay(tt.quet)
+	he.pi("HD-100")["docstatus"] = 1
+	la("nháp đã báo rồi mới ghi sổ: báo tiếp vì việc cần làm đã khác", (he.chay(tt.quet)["bao"], len(he.tin)), (["HD-100"], 2))
 
 
 @ca("v1182 tờ nháp đang làm chứng từ của hồ sơ chi: không huỷ, báo một lần, gỡ khỏi hồ sơ thì lượt sau huỷ")
@@ -241,6 +260,8 @@ def _thong_tin():
 	he = _He(*_du_lieu())
 	la("tờ mới", he.chay(tt.thong_tin, "HD-205")["thay_cho"], "C26THU/100")
 	he.chay(tt.quet)
+	moi = he.chay(tt.thong_tin, "HD-205")["to"]
+	la("máy huỷ nháp tờ cũ rồi, từ tờ mới vẫn mở được tờ cũ", (moi["name"], moi["huy"]), ("HD-100", 1))
 	r = he.chay(tt.thong_tin, "HD-100")
 	la("tờ cũ", (r["bi_thay"], r["to"]["name"]), ("Thay bởi hoá đơn C26THU/205", "HD-205"))
 	la("tờ thường", he.chay(tt.thong_tin, "HD-X1"), {})
