@@ -1,6 +1,6 @@
 # Đề xuất: Kiểm bánh cuối ngày cho Sales và cửa hàng (29/12/2026)
 
-Trạng thái: bàn cách làm, chưa viết mã, chưa có màn nào đổi. Nhờ người rà góp ý CÁCH LÀM và trả lời sáu câu hỏi cuối tài liệu.
+Trạng thái: bàn cách làm, chưa viết mã, chưa có màn nào đổi. Nhờ người rà góp ý CÁCH LÀM (sáu câu hỏi của bản một đã trả lời xong ở PR #1211).
 
 ## Yêu cầu gốc
 Sales cần tờ "In danh sách món" để kiểm cuối ngày, như nút In danh sách của Pancake:
@@ -44,6 +44,12 @@ Tên việc: **Kiểm bánh cuối ngày**. Không màn mới, mở rộng Kiể
 - In danh sách món dùng lại cách bấm chọn của In phiếu giao hàng, nhưng tập đơn được chọn riêng: mọi đơn không huỷ của ngày và điểm, theo khoá dòng đơn, kể cả đơn đã giao và đơn chưa có vận đơn. Hàm `sddChonDuoc` hiện bỏ đơn đã giao và đòi có vận đơn.
 - Phép cộng món giữ `sddTongMon`, chỉ đổi tập đơn đưa vào.
 - Tờ theo đơn không phải tờ tồn tủ. Tên trên giấy ghi rõ "Món theo đơn" để không ai lấy nó so với tủ.
+
+### Nguồn đơn
+- Tổng món theo đơn chỉ lấy từ một nguồn là Sổ đơn (`so_don.danh_sach()`): đã gộp chat, web, vận đơn, quầy, đơn sỉ, đã khử trùng, lọc theo ngày nhận và điểm. Đọc hỏng một nguồn thì tờ in ghi rõ nguồn đang thiếu, không in một tổng trông như đủ.
+- "Quầy" ở đây là đơn web Tại quầy, không phải hoá đơn khách mua thẳng tại quầy. Tờ của quầy ghi rõ là món theo đơn.
+- Bảng Kiểm bánh đi nguồn khác: tab Sales đọc Pancake, hoá đơn kênh khác và phiếu đặt bánh ổ đã ghi sổ (cột Giữ chỗ, `dat_banh.dong_phieu_dat`), không lọc điểm; tab quầy đọc hoá đơn đúng quầy theo ngày bán. Các tổng này không đương nhiên bằng tổng theo đơn, nên không trình bày như cùng một con số.
+- Đơn lên thẳng ERP chưa có hoá đơn: phiếu đặt đã ghi sổ thì đã trừ ở Giữ chỗ, nhưng chỉ với bánh ổ; phiếu nháp thì chưa trừ. Bước 2 phải đối chiếu hai chỗ này và không trừ một đơn hai lần.
 
 ### Đếm kín
 - Đang đếm thì máy chủ không trả số máy cho màn đếm. Lưu số đếm xong mới trả số máy và lệch của món đó.
