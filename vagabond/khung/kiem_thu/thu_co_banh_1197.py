@@ -69,20 +69,38 @@ def _():
 
 @ca("v1197 màu cờ: vàng cho bánh bắp, đỏ cho bánh cherry; màu nhớ riêng và màu bánh khách chọn thắng quy luật")
 def _():
-	mau = {"Bánh Ổ Epi, size 12cm": "vang", "Very Cherry 2.0, size 12cm": "do", "Bánh Ổ Roman De La Rose, size 16cm": "hong", "Bánh Ổ MONSOON, size 12cm": "vang",
+	mau = {"Bánh Ổ Epi, size 12cm": "vang", "Very Cherry 2.0, size 12cm": "do", "Bánh Ổ Roman De La Rose, size 16cm": "do", "Bánh Ổ MONSOON, size 12cm": "vang",
 		"Bánh Ổ Tira-Missing-U 3.0, size 12cm": "cam", "Bánh Ổ Mille Crepe Tiramisu, size 18cm": "cam", "Bánh Ours Buche": "cam", "Bánh Greenwood Buche": "xanh_la",
 		"Bánh Ổ CANDLE, size 12cm": "xanh_duong"}
 	la("theo loại bánh", {k: t.mau(k) for k in mau}, {k: (v, "quy_luat") for k, v in mau.items()})
 	la("chưa có màu riêng", t.mau("Bánh Ổ Hannari, size 18cm"), (t.MAU_MAC_DINH, "chua"))
-	la("đã nhớ, mọi cỡ", t.mau("Bánh Ổ Epi, size 16cm", {"epi": "nau"}), ("nau", "nho"))
+	la("đã nhớ, mọi cỡ", t.mau("Bánh Ổ Epi, size 16cm", {"epi": "tim"}), ("tim", "nho"))
 	la("nhớ hỏng thì về quy luật", t.mau("Epi", {"epi": "den"}), ("vang", "quy_luat"))
-	la("màu bánh khách chọn", [t.mau("Candle", {"candle": "nau"}, x)[0] for x in ("Xanh lá", "Xanh Dương", "Đỏ", "Hồng", "Màu gốc")],
-		["xanh_la", "xanh_duong", "do", "hong", "nau"])
+	la("màu bánh khách chọn", [t.mau("Candle", {"candle": "tim"}, x)[0] for x in ("Xanh lá", "Xanh Dương", "Đỏ", "Hồng", "Màu gốc")],
+		["xanh_la", "xanh_duong", "do", "hong", "tim"])
 	ghi = t.tach("1. CANDLE Ø12cm | màu bánh: Xanh lá | lời chúc: A", [CANDLE])
+	la("khách xin màu trong ngoặc, thắng mọi quy luật", [(x["chu"], t.mau(x["ten"], {"epi": "tim"}, "", x["xin"])) for g in
+		("1. Epi Ø12cm | lời chúc: Mừng bé ( cho em cờ màu xanh dương )", "Mừng bé (cờ hồng nha)", "Mừng bé (lớp lá)") for x in t.tach(g, [EPI])],
+		[("Mừng bé", ("xanh_duong", "khach")), ("Mừng bé", ("hong", "khach")), ("Mừng bé (lớp lá)", ("tim", "nho"))])
 	la("web ghi màu bánh", ghi[0]["mau_banh"], "Xanh lá")
 	la("Sales chọn bằng món màu", [x["mau_banh"] for x in t.tach("A", [EPI, CANDLE], [t.mau_chon("Chọn bánh màu Xanh Dương, Size 12 cm")])], ["", "Xanh Dương"])
 	la("món khác không phải màu", t.mau_chon("Nến số 2"), "")
 	la("mọi màu trong bảng có thật", {m for m, _c2 in t.QUY_LUAT} | {m for _c2, m in t.THEO_MAU_BANH} | {t.MAU_MAC_DINH} <= set(t.MA_MAU), True)
+
+
+@ca("v1197 tạo cờ nhanh: mỗi dòng một cờ, tên bánh đứng trước ra màu, dán ghi chú đơn web cũng được, dòng thừa thì đếm để báo")
+def _():
+	def n(chu):
+		co, bo = t.tach_nhanh(chu)
+		return [(x["ten"], x["co"], x["chu"], x["so"]) for x in co], bo
+
+	la("gõ tay", n("Very Cherry: Happy Birthday Mẫu\r\n\nBánh bắp size 16cm: Chúc mừng bé\n3. Mừng thọ bà\nHappy Birthday: Mẫu\n17:30 mừng em\n18h"),
+		([("Very Cherry", "", "Happy Birthday Mẫu", 1), ("bắp", "16cm", "Chúc mừng bé", 1), ("", "", "Mừng thọ bà", 1), ("", "", "Happy Birthday: Mẫu", 1),
+			("", "", "17:30 mừng em", 1)], 1))
+	la("màu theo tên bánh", [t.mau(x["ten"])[0] for x in t.tach_nhanh("bánh bắp: A\nVery Cherry: B\nC")[0]], ["vang", "do", "cam"])
+	la("dán ghi chú web", n("1. Very Cherry 2.0 Ø12cm | lời chúc: Mừng Mẫu | thiệp nhỏ: x\nEpi | lời chúc: Mừng bé\n4. Epi Ø12cm | không cắm cờ\nGiao trước 18h"),
+		([("Very Cherry 2.0", "12cm", "Mừng Mẫu", 1), ("Epi", "", "Mừng bé", 1)], 1))
+	la("trống", n(" \n"), ([], 0))
 
 
 @ca("v1197 cửa máy chủ: kiểm quyền trước, đọc chữ mới trong sổ đơn ERP, giữ thứ tự, nhớ màu không làm mất màu bánh khác")
@@ -96,18 +114,20 @@ def _():
 			Doi(parent="V2", ma_hang="BAWC2", ten="Very Cherry 2.0, size 18cm", so_luong=1)],
 		"Vagabond So Don": [Doi(name="VGB2612E0001", du_lieu=json.dumps({"note_print": "chữ mới"}))],
 	}
-	kho, quyen = {"v": json.dumps({"epi": "nau"})}, []
+	kho, quyen = {"v": json.dumps({"epi": "tim"})}, []
 	with patch.object(so_don, "_kiem_quyen", lambda: quyen.append(1)), patch.object(frappe, "get_all", lambda dt, **k: bang[dt]), \
 			patch.object(don_ve_erp, "mon_bep_lam", lambda ds: {m: Doi(item_name=m, image="/a.jpg") for m in ds if m.startswith("BA")}), \
 			patch.object(frappe, "db", SimpleNamespace(sql=lambda q, *a: [[kho["v"]]] if kho["v"] else [], set_single_value=lambda dt, o, v: kho.update(v=v, o=o))):
 		kq = h.lay(json.dumps(["V2", "V1", "V2", "KHONG-CO"]))
 		la("thứ tự gửi lên, không lặp", [d["vd"] for d in kq["don"]], ["V2", "V1"])
 		la("chữ mới trong sổ đơn", kq["don"][0]["co"][0]["chu"], "chữ mới")
-		la("màu đã nhớ", [(c["ten"], c["mau"], c["tu"]) for c in kq["don"][1]["co"]], [("Epi", "nau", "nho")])
+		la("màu đã nhớ", [(c["ten"], c["mau"], c["tu"]) for c in kq["don"][1]["co"]], [("Epi", "tim", "nho")])
 		la("giờ", [d["gio"] for d in kq["don"]], ["10:00", "9h - 11h"])
 		h.nho_mau("Bánh Ổ OBON, size 10cm", "xanh_la")
-		la("giữ màu bánh khác", json.loads(kho["v"]), {"epi": "nau", "obon": "xanh_la"})
+		la("giữ màu bánh khác", json.loads(kho["v"]), {"epi": "tim", "obon": "xanh_la"})
 		la("mọi cửa đều kiểm quyền", len(quyen), 2)
+		la("tạo nhanh dùng màu đã nhớ", [(c["chu"], c["mau"]) for c in h.tao_nhanh("Obon: Mừng bé")["co"]], [("Mừng bé", "xanh_la")])
+		quyen.pop()
 		nem("màu lạ", lambda: h.nho_mau("Epi", "den"))
 		nem("bánh trống", lambda: h.nho_mau(" ", "do"))
 		nem("không đơn", lambda: h.lay("[]"))
@@ -120,6 +140,7 @@ def _():
 
 	with patch.object(so_don, "_kiem_quyen", cam):
 		nem("lay chặn người ngoài", lambda: h.lay('["V1"]'))
+		nem("tao_nhanh chặn người ngoài", lambda: h.tao_nhanh("A"))
 		nem("nho_mau chặn người ngoài", lambda: h.nho_mau("Epi", "do"))
 
 

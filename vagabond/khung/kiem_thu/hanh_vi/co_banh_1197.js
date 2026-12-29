@@ -5,7 +5,7 @@
 const assert = require('assert/strict');
 const { napApp, don, nghi } = require('./mot_man_don_hang_1090.js');
 const thuong = x => JSON.parse(JSON.stringify(x));
-const MAU = [['do', 'Đỏ', '#d9213c', '#ffffff'], ['vang', 'Vàng', '#f2b01e', '#1c1a17'], ['nau', 'Nâu', '#562b19', '#ffffff']].map(m => ({ k: m[0], ten: m[1], nen: m[2], chu: m[3] }));
+const MAU = [['do', 'Đỏ', '#d9213c', '#ffffff'], ['vang', 'Vàng', '#f2b01e', '#1c1a17'], ['tim', 'Tím', '#7d1db5', '#ffffff']].map(m => ({ k: m[0], ten: m[1], nen: m[2], chu: m[3] }));
 const co = (ten, chu, mau, tu) => ({ ten, co: '12cm', khoa: ten.toLowerCase(), anh: '', chu, so: chu ? 1 : 0, mau, tu: tu || 'quy_luat', mau_banh: '' });
 
 function app(vai) {
@@ -27,7 +27,7 @@ function app(vai) {
   let a = app();
   await a.mo();
   const nut = a.q('[data-sddinco]');
-  assert(/In cờ bánh · 3 đơn/.test(nut.textContent), 'đếm đơn còn phải làm có ghi chú, bỏ đã giao, đã huỷ, sỉ: ' + nut.textContent);
+  assert(/In cờ · 3 đơn/.test(nut.textContent), 'đếm đơn còn phải làm có ghi chú, bỏ đã giao, đã huỷ, sỉ: ' + nut.textContent);
   await a.bam(nut);
   const lay = a.goi.filter(x => x[0] === 'co_banh.lay');
   assert.deepEqual(JSON.parse(lay[0][1].names), ['VD-A2', 'VD-A1'], 'gửi đúng vận đơn, theo giờ nhận');
@@ -51,9 +51,9 @@ function app(vai) {
   assert.equal(a.q('#coIn').textContent, 'In 3 cờ · 1 trang A4');
 
   /* Đổi màu rồi nhớ cho bánh đó: mọi lá cờ cùng bánh đổi theo, gửi đúng tên và màu. */
-  await a.bam(a.tl.querySelectorAll('[data-comau="1_0"]').filter(x => x.getAttribute('data-k') === 'nau')[0]);
+  await a.bam(a.tl.querySelectorAll('[data-comau="1_0"]').filter(x => x.getAttribute('data-k') === 'tim')[0]);
   await a.bam(a.q('[data-conho="1_0"]'));
-  assert.deepEqual(thuong(a.goi.filter(x => x[0] === 'co_banh.nho_mau')), [['co_banh.nho_mau', { banh: 'Obon', mau: 'nau' }]]);
+  assert.deepEqual(thuong(a.goi.filter(x => x[0] === 'co_banh.nho_mau')), [['co_banh.nho_mau', { banh: 'Obon', mau: 'tim' }]]);
   await a.bam(a.tl.querySelectorAll('[data-cohoa="1_0"]').filter(x => x.getAttribute('data-k') === '1')[0]);
 
   await a.bam(a.q('#coIn'));
@@ -61,7 +61,7 @@ function app(vai) {
   const t = a.in[0], trang = t.split('<svg class="t"').slice(1);
   assert.equal(trang.length, 1);
   assert(/@page\{size:A4 portrait;margin:0\}/.test(t) && /print-color-adjust:exact/.test(t), 'A4, giữ màu nền');
-  assert.equal((t.match(/fill="#562b19"/g) || []).length, 2, 'hai lá Obon cùng đổi màu nâu');
+  assert.equal((t.match(/fill="#7d1db5"/g) || []).length, 2, 'hai lá Obon cùng đổi màu tím');
   assert.equal((t.match(/fill="#f2b01e"/g) || []).length, 1);
   assert(/MỪNG THỌ/.test(t) && /mừng tân gia/.test(t), 'viết hoa hết là mặc định, giữ nguyên chữ thì giữ');
   assert(t.indexOf('<b>') < 0 && t.indexOf('<B>') < 0, 'chữ của khách không thành thẻ HTML');
@@ -109,5 +109,14 @@ function app(vai) {
   assert.deepEqual(JSON.parse(a.goi.filter(x => x[0] === 'co_banh.lay')[0][1].names), ['VD-A1']);
   /* Không đơn nào có ghi chú thì không có nút. */
   a = app(); a.ds.forEach(r => { r.loi_chuc = ''; }); await a.mo(); assert(!a.q('[data-sddinco]'));
+  /* Tạo cờ nhanh: không cần đơn nào, gõ xong ra cờ; bấm tiếp trong màn In cờ thì nối thêm, giữ cờ cũ. */
+  const nhanh = async chu => { await a.bam(a.q('[data-conhanh]')); const o = a.tl.getElementById('coNhanhChu'); o.value = chu; await a.bam(a.tl.getElementById('coNhanhOk')); };
+  a.dap['co_banh.tao_nhanh'] = { mau: MAU, bo: 1, co: [co('Very Cherry', 'Mừng Mẫu', 'do'), Object.assign(co('', 'Mừng bé', 'do', 'chua'), { co: '', khoa: '' })] };
+  await nhanh(''); assert.equal(a.goi.filter(x => x[0] === 'co_banh.tao_nhanh').length, 0, 'trống thì không gọi máy chủ');
+  a.tl.querySelectorAll('.sh').forEach(x => x.remove());
+  await nhanh('Very Cherry: Mừng Mẫu\nMừng bé');
+  assert.equal(a.dinh(), 'scrInCo'); assert.equal(a.q('#coIn').textContent, 'In 2 cờ · 1 trang A4'); assert(/bỏ 1 dòng/.test(a.toast.pop()));
+  await nhanh('thêm'); assert.equal(a.q('#coIn').textContent, 'In 4 cờ · 1 trang A4'); assert.equal(a.dinh(), 'scrInCo');
+  await a.bam(a.q('#coIn')); assert.equal((a.in[0].match(/MỪNG MẪU/g) || []).length, 2);
   console.log('co_banh_1197: đạt');
 })().catch(e => { console.error(e); process.exitCode = 1; });

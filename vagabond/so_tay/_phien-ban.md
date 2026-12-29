@@ -14,8 +14,9 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 
 ## v1197
 - In cờ cắm bánh, xếp sẵn trang A4
-Mới: Nút In cờ bánh ở màn Đơn hàng: hệ thống đọc lời chúc, vẽ cờ đúng màu theo bánh và xếp sẵn trang A4, chỉ việc in rồi cắt, không cần Figma. | In cờ cắm bánh, xếp sẵn trang A4
-Việc Sales / Quầy: Mở Đơn hàng, lọc ngày cần làm, bấm In cờ bánh, nhìn lại chữ và màu rồi in giấy A4 tỉ lệ 100%. Bánh chưa có màu riêng thì chọn màu một lần, hệ thống nhớ cho lần sau. | In cờ cắm bánh, xếp sẵn trang A4
+Mới: Nút In cờ ở màn Đơn hàng: hệ thống đọc lời chúc, vẽ cờ đúng màu theo bánh và xếp sẵn trang A4, chỉ việc in rồi cắt, không cần Figma. | In cờ cắm bánh, xếp sẵn trang A4
+Mới: Nút Tạo cờ nhanh: gõ hoặc dán lời chúc, mỗi dòng một cờ, không cần mở đơn. | In cờ cắm bánh, xếp sẵn trang A4
+Việc Sales / Quầy: Mở Đơn hàng, lọc ngày cần làm, bấm In cờ, nhìn lại chữ và màu rồi in giấy A4 tỉ lệ 100%. Bánh chưa có màu riêng thì chọn màu một lần, hệ thống nhớ cho lần sau. | In cờ cắm bánh, xếp sẵn trang A4
 
 ## v1190
 - Xem đơn mua hàng, hàng về tới đâu

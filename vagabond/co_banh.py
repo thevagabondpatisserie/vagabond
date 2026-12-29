@@ -70,10 +70,27 @@ def lay(names):
 		banh = [b for b in banh if str(b["ma"]).upper().startswith(TIEN_TO_MA)] or banh
 		co = t.tach(d.ghi_chu_in, banh, [x for x in (t.mau_chon(m.ten) for m in mon.get(n) or []) if x])
 		for c in co:
-			c["mau"], c["tu"] = t.mau(c["ten"], nho, c.get("mau_banh"))
+			c["mau"], c["tu"] = t.mau(c["ten"], nho, c.get("mau_banh"), c.get("xin"))
 		ra.append({"vd": n, "ma": d.ma_don or n, "khach": d.khach or "", "ngay": str(d.ngay_giao or "")[:10],
 			"gio": d.tag_gio or str(d.gio_giao or ""), "ghi": str(d.ghi_chu_in or "").strip()[:1000], "co": co})
-	return {"don": ra, "mau": [{"k": k, "ten": ten, "nen": nen, "chu": chu} for k, ten, nen, chu in t.MAU]}
+	return {"don": ra, "mau": _bang_mau()}
+
+
+def _bang_mau():
+	return [{"k": k, "ten": ten, "nen": nen, "chu": chu} for k, ten, nen, chu in t.MAU]
+
+
+@frappe.whitelist(methods=["POST"])
+def tao_nhanh(chu):
+	"""Cờ từ chữ gõ hoặc dán tay, không cần đơn. Chỉ đọc màu đã nhớ, không ghi gì."""
+	from vagabond import so_don
+
+	so_don._kiem_quyen()
+	co, bo = t.tach_nhanh(str(chu or "")[:10000])
+	nho = _doc_nho()
+	for c in co:
+		c["mau"], c["tu"] = t.mau(c["ten"], nho, c.get("mau_banh"), c.get("xin"))
+	return {"co": co, "bo": bo, "mau": _bang_mau()}
 
 
 @frappe.whitelist(methods=["POST"])

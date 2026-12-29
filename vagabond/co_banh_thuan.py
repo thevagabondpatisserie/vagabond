@@ -9,16 +9,16 @@ import re
 import unicodedata
 
 # (mã, tên, màu nền, màu chữ). Lấy theo ảnh bánh đã cắm cờ tiệm gửi khách 20 tới 29/12/2026; nền vàng thì chữ đen.
-MAU = (("do", "Đỏ", "#d9213c", "#ffffff"), ("hong", "Đỏ hồng", "#c4245c", "#ffffff"), ("vang", "Vàng", "#f2b01e", "#1c1a17"),
-	("cam", "Cam nâu", "#c9512f", "#ffffff"), ("xanh_la", "Xanh lá", "#5b8420", "#ffffff"),
-	("xanh_duong", "Xanh dương", "#1f45bd", "#ffffff"), ("tim", "Tím", "#6b3fa0", "#ffffff"), ("nau", "Nâu", "#562b19", "#ffffff"))
+# Mã màu lấy đúng tệp Figma "IN CỜ VGB" Sales đang dùng.
+MAU = (("do", "Đỏ", "#e60046", "#ffffff"), ("vang", "Vàng", "#f8c600", "#1c1a17"), ("cam", "Cam đất", "#c45d34", "#ffffff"),
+	("xanh_la", "Xanh lá", "#6f8f00", "#ffffff"), ("xanh_duong", "Xanh dương", "#211fcf", "#ffffff"),
+	("hong", "Hồng", "#f054a4", "#ffffff"), ("tim", "Tím", "#7d1db5", "#ffffff"))
 MA_MAU = tuple(m[0] for m in MAU)
-MAU_MAC_DINH = "do"
+MAU_MAC_DINH = "cam"
 # Chữ có trong tên bánh (bỏ dấu, đúng từ) thì ra màu nào; dòng trên thắng dòng dưới. Vàng cho bánh bắp, đỏ cho
 # bánh cherry là anh Việt nêu; các bánh khác rút từ ảnh cờ đang dùng. Màu đã nhớ cho một bánh thắng bảng này.
 QUY_LUAT = (
-	("do", ("cherry",)),
-	("hong", ("roman", "rose")),
+	("do", ("cherry", "roman", "rose")),
 	("vang", ("epi", "bap", "corn", "monsoon")),
 	("cam", ("tira", "tiramisu", "ours")),
 	("xanh_la", ("matcha", "greenwood")),
@@ -26,7 +26,7 @@ QUY_LUAT = (
 )
 # Bánh khách chọn màu (web ghi "màu bánh: ..."): cờ đi theo màu bánh. So cụm dài trước.
 THEO_MAU_BANH = (("xanh duong", "xanh_duong"), ("xanh bien", "xanh_duong"), ("xanh navy", "xanh_duong"), ("xanh la", "xanh_la"),
-	("hong", "hong"), ("vang", "vang"), ("cam", "cam"), ("tim", "tim"), ("nau", "nau"), ("do", "do"))
+	("hong", "hong"), ("vang", "vang"), ("cam", "cam"), ("tim", "tim"), ("do", "do"))
 CHU_TOI_DA = 300
 SO_CO_TOI_DA = 60
 
@@ -68,12 +68,28 @@ def khoa(ten):
 	return " ".join(re.sub(r"[^a-z0-9.]+", " ", bo_dau(ten_gon(ten)[0])).split())[:80]
 
 
-def mau(ten, nho=None, mau_banh=""):
-	"""(mã màu, nguồn). Nguồn: banh (theo màu bánh khách chọn), nho (đã nhớ), quy_luat, chua (bánh chưa có màu riêng)."""
-	k, mb = khoa(ten), " %s " % " ".join(re.sub(r"[^a-z]+", " ", bo_dau(mau_banh)).split())
-	for chu, ma in THEO_MAU_BANH:
-		if " %s " % chu in mb:
-			return ma, "banh"
+def _tim_mau(chu):
+	k = " %s " % " ".join(re.sub(r"[^a-z]+", " ", bo_dau(chu)).split())
+	return next((ma for ten, ma in THEO_MAU_BANH if " %s " % ten in k), "")
+
+
+def mau_khach(chu):
+	"""Khách xin màu trong ngoặc: "Happy Birthday (cho em cờ màu xanh dương)" ra ("Happy Birthday", "xanh_duong")."""
+	s = str(chu or "")
+	for m in re.finditer(r"\(([^()]*)\)", s):
+		ma = _tim_mau(m.group(1)) if re.search(r"\b(cờ|màu)\b", m.group(1), re.I) else ""
+		if ma:
+			return " ".join((s[:m.start()] + " " + s[m.end():]).split(" ")).strip(), ma
+	return s, ""
+
+
+def mau(ten, nho=None, mau_banh="", xin=""):
+	"""(mã màu, nguồn). Nguồn: khach (khách xin trong lời chúc), banh (theo màu bánh khách chọn), nho (đã nhớ), quy_luat, chua (bánh chưa có màu riêng)."""
+	k, mb = khoa(ten), _tim_mau(mau_banh)
+	if xin in MA_MAU:
+		return xin, "khach"
+	if mb:
+		return mb, "banh"
 	if (nho or {}).get(k) in MA_MAU:
 		return nho[k], "nho"
 	for ma, chu in QUY_LUAT:
@@ -184,10 +200,39 @@ def tach(ghi_chu, banh, mau_banh=()):
 		return [_co(ten_gon(b["ten"])[0], ten_gon(b["ten"])[1], b, d, 1) for b, d in zip(ghep, dong)][:SO_CO_TOI_DA]
 	moi_banh = re.match(r"^\s*cờ\s+(\d{1,2})\s+bánh\b", chu, re.I)
 	for x in ra if moi_banh and int(moi_banh.group(1)) == len(ra) else ra[:1]:
-		x.update({"chu": sach_chu(chu), "so": 1})
+		loi, xin = mau_khach(sach_chu(chu))
+		x.update({"chu": loi, "xin": xin, "so": 1})
 	return ra[:SO_CO_TOI_DA]
 
 
+_RE_CHUC = re.compile(r"^(?:happy|merry|joyeux|chuc|mung|cam on|thank|to|from|dear|love|congrat\w*|loi chuc|noi dung|co|chu|ghi)\b")
+
+
+def tach_nhanh(chu):
+	"""Tạo cờ nhanh: dán nguyên ghi chú đơn web, hoặc gõ mỗi dòng một cờ, có tên bánh đứng trước dấu hai chấm thì
+	máy chọn màu theo bánh ("Very Cherry: Happy Birthday Anna"). Trả (các lá cờ, số dòng bỏ qua)."""
+	ds = [d.strip() for d in str(chu or "").replace("\r", "").split("\n") if d.strip()]
+	la_web = re.compile(r"\|\s*(?:lời chúc\s*:|không cắm cờ)", re.I)
+	if any(la_web.search(d) for d in ds):
+		web = [d if re.match(r"\d{1,3}\.\s", d) else "1. " + re.sub(r"^\d{1,3}\)\s*", "", d) for d in ds if la_web.search(d)]
+		ra = tach("\n".join(web), [])
+		return ra, len(ds) - len(web)
+	ra, bo = [], 0
+	for d in ds:
+		d = re.sub(r"^(?:\d{1,2}[.)]|[-+*•])\s+", "", d)
+		m = re.match(r"^([^:|]{2,40})\s*[:|]\s*(.+)$", d)
+		ten, co = "", ""
+		if m and re.search(r"[^\W\d_]", m.group(1)) and not _RE_CHUC.match(bo_dau(m.group(1)).strip()):
+			(ten, co), d = ten_gon(m.group(1)), m.group(2)
+		loi = sach_chu(bo_viec(d))
+		if loi:
+			ra.append(_co(ten, co, {}, loi, 1))
+		else:
+			bo += 1
+	return ra[:SO_CO_TOI_DA], bo + max(0, len(ra) - SO_CO_TOI_DA)
+
+
 def _co(ten, co, b, chu, so, mau_banh=""):
-	return {"ten": ten, "co": co, "khoa": khoa(ten), "anh": b.get("anh") or "", "chu": chu, "so": min(so, 50) if chu else 0,
+	chu, xin = mau_khach(chu)
+	return {"xin": xin, "ten": ten, "co": co, "khoa": khoa(ten), "anh": b.get("anh") or "", "chu": chu, "so": min(so, 50) if chu else 0,
 		"mau_banh": mau_banh}

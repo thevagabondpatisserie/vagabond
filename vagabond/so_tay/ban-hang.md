@@ -4209,16 +4209,16 @@ Màn này gộp Vận đơn và Quản lý đơn hàng đặt trước. Nhân vi
 - Đơn Pancake ngày xa về sau tối đa 30 phút.
 
 ## In cờ cắm bánh, xếp sẵn trang A4
-Từ khoá: cờ bánh, in cờ, làm cờ, cờ cắm bánh, lời chúc, Figma, Happy Birthday, màu cờ, cờ vàng, cờ đỏ, in A4, cắt cờ
+Từ khoá: cờ bánh, in cờ, tạo cờ nhanh, máy làm cờ, làm cờ, cờ cắm bánh, lời chúc, Figma, Happy Birthday, màu cờ, cờ vàng, cờ đỏ, in A4, cắt cờ
 
 | Ai dùng | Màn hình | Nút chính |
 |---|---|---|
-| Sales, quầy | Đơn hàng | [[In cờ bánh]] |
+| Sales, quầy | Đơn hàng | [[In cờ]], [[Tạo cờ nhanh]] |
 
 Hệ thống đọc lời chúc trên đơn, tự vẽ cờ đúng màu của bánh rồi xếp kín trang A4. Không cần mở Figma.
 
 **Các bước**
-1. Mở Đơn hàng, lọc đúng ngày và điểm cần làm. Bấm [[In cờ bánh]].
+1. Mở Đơn hàng, lọc đúng ngày và điểm cần làm. Bấm [[In cờ]].
 2. Xem lại từng lá cờ: đúng chữ, đúng bánh. Sai chữ hay muốn đổi màu thì bấm [[Sửa chữ, màu]].
 3. Bấm [[+]] hoặc [[-]] để thêm, bớt số cờ của bánh đó. Số 0 là không in.
 4. Bấm [[In ... cờ]] ở đáy màn. Trong hộp thoại in chọn giấy A4, tỉ lệ 100%, in màu.
@@ -4227,9 +4227,11 @@ Hệ thống đọc lời chúc trên đơn, tự vẽ cờ đúng màu của b�
 **Hay gặp**
 | Việc | Cách làm |
 |---|---|
+| Cần cờ gấp, không theo đơn nào | Bấm [[Tạo cờ nhanh]], gõ mỗi dòng một cờ như Very Cherry: Happy Birthday Anna, hoặc dán nguyên ghi chú đơn, rồi bấm [[Tạo cờ]] |
+| Khách xin màu khác | Ghi trong ngoặc ngay sau lời chúc, ví dụ (cờ màu xanh dương), hệ thống tự đổi |
 | Chỉ in cờ cho một đơn | Mở đơn đó, bấm [[In cờ cho đơn này]] ở khối Lời chúc |
 | Bánh chưa có màu riêng | Bấm [[Sửa chữ, màu]], chọn màu, rồi bấm [[Từ nay bánh ... luôn dùng cờ ...]]. Lần sau tự ra màu đó cho mọi người |
-| Đơn hai bánh mà chỉ ghi một lời chúc | Chữ nằm ở bánh đầu. Bấm [[Gõ chữ]] ở bánh kia nếu cũng cần cờ |
+| Đơn hai bánh mà chỉ ghi một lời chúc | Chữ nằm ở bánh đầu. Bấm [[Thêm cờ cho bánh này]] ở bánh kia nếu cũng cần cờ |
 | Khách dặn giữ chữ thường | Bấm [[Sửa chữ, màu]], chọn [[Giữ nguyên chữ]] |
 | Cờ to hay nhỏ quá | Đổi Bề ngang lá cờ ở đầu màn, máy nhớ cỡ đã chọn |
 | Báo đơn chưa vào danh sách giao hàng | Bấm Giao nhiều đơn ở màn Đơn hàng, chọn Cập nhật đơn, rồi in lại |
