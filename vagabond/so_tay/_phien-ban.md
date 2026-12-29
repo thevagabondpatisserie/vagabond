@@ -12,6 +12,25 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1199
+- Phiếu trả trước: máy tự ghi sổ và gửi thư báo nhà cung cấp
+Mới: Giám đốc duyệt phiếu trả trước đã có uỷ nhiệm chi và sao kê đúng số tiền thì máy tự ghi sổ. | Phiếu trả trước: máy tự ghi sổ và gửi thư báo nhà cung cấp
+Mới: Phiếu trả trước ghi sổ xong, máy gửi thư báo kèm uỷ nhiệm chi cho nhà cung cấp, bản sao cho kế toán. | Phiếu trả trước: máy tự ghi sổ và gửi thư báo nhà cung cấp
+Việc Kế toán: Chuyển khoản trả trước ghi mã phiếu vào nội dung và đính uỷ nhiệm chi ngay để máy tự ghi sổ. | Phiếu trả trước: máy tự ghi sổ và gửi thư báo nhà cung cấp
+Việc Thu mua: Bổ sung email cho nhà cung cấp hay trả trước để thư báo tự đi. | Phiếu trả trước: máy tự ghi sổ và gửi thư báo nhà cung cấp
+
+## v1198
+- Việc trên hệ thống trước khi Ra ca
+Mới: Quên bấm Ra ca thì phiếu lập sau giờ hết ca không còn trừ điểm. Điểm 0 oan từ 28/12 được gỡ. | Việc trên hệ thống trước khi Ra ca
+- Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+Mới: Phiếu Đếm hôm nay ghi hàng thiếu vào Nợ 1381, hàng thừa vào Có 3381. Trước đây cả hai vào 3381. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+Việc Kế toán / Thu mua: Theo dõi hàng thiếu của Đếm hôm nay ở 1381. Phiếu đã ghi trước bản này giữ nguyên ở 3381. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+
+## v1197
+- Xem, gửi thử và tạo mẫu tin Zalo
+Mới: Mẫu tin Zalo gắn được hình đầu tin thay logo, dùng cho tin ưu đãi dịp lễ, Tết mà Zalo đòi có hình. | Xem, gửi thử và tạo mẫu tin Zalo
+Việc Sales / Quầy: Soạn mẫu có nút mở trang riêng của khách thì dán link ảnh demo, tin khuyến mãi thì dán link chương trình vào Ghi chú cho Zalo, thiếu link hệ thống chưa cho gửi. | Xem, gửi thử và tạo mẫu tin Zalo
+
 ## v1195
 - Tin Zalo của giám đốc: đọc, soạn sẵn, bấm mới gửi
 Mới: Giám đốc nối Zalo của mình qua Pancake, hệ thống đọc tin mỗi phút, soạn sẵn câu trả lời ở màn Hôm nay của giám đốc. Bấm Gửi thì tin mới đi. | Tin Zalo của giám đốc: đọc, soạn sẵn, bấm mới gửi

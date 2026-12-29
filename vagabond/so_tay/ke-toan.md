@@ -154,7 +154,7 @@ Dùng cho đơn in ấn, đơn đặt sản xuất có điều khoản cọc. Kh
 **Hạch toán**
 | Nợ | Có | Khi nào |
 |---|---|---|
-| 331 (nhà cung cấp, neo đơn mua) | Tài khoản ngân hàng đã chọn | Kế toán bấm Xác nhận đã chuyển tiền |
+| 331 (nhà cung cấp, neo đơn mua) | Tài khoản ngân hàng đã chọn | Kế toán xác nhận đã chuyển, hoặc máy tự ghi |
 
 **Lưu ý**
 - Hoá đơn về thì cấn theo mục "Nối hoá đơn về sau vào phiếu chi trả trước".
@@ -210,15 +210,46 @@ Phiếu trả trước mở bằng đúng màn của hồ sơ thanh toán: cùng
 3. Chuyển tiền tới: bấm [[Tạo nội dung chuyển khoản]] để chép sang ngân hàng, hoặc [[Chọn TK nhận]] để đổi tài khoản của nhà cung cấp.
 4. Uỷ nhiệm chi: bấm [[Đính kèm uỷ nhiệm chi]] lúc nào cũng được, kể cả trước khi giám đốc duyệt.
 5. Giám đốc bấm [[Duyệt chi]] hoặc [[Trả lại]] ở thanh đáy.
-6. Kế toán bấm [[Xác nhận đã chuyển tiền]] để ghi sổ khi đã có chữ ký giám đốc, uỷ nhiệm chi và sao kê.
+6. Đủ uỷ nhiệm chi và sao kê thì máy tự ghi sổ. Chưa đủ thì kế toán bấm [[Xác nhận đã chuyển tiền]].
 7. Hoá đơn, phiếu giao hàng về: người lập phiếu, Thu mua hoặc Kế toán chọn tệp, bấm [[Lưu chứng từ vào phiếu]].
 
 **Lưu ý**
-- Đính uỷ nhiệm chi sớm không làm phiếu ghi sổ. Đính nhầm thì gỡ được tới khi phiếu ghi sổ.
+- Đính nhầm uỷ nhiệm chi thì gỡ được tới khi phiếu ghi sổ.
 - Đổi tài khoản nhận sau khi giám đốc đã duyệt: phiếu về Chờ giám đốc duyệt để ký lại.
 - Phiếu đang trong lô chi: bỏ khỏi lô rồi mới đổi tài khoản nhận.
 - Nhà cung cấp chưa có tài khoản: khai ở màn Nhà cung cấp.
 - Phiếu chi thường (không trả trước) giữ màn cũ.
+
+## Phiếu trả trước: máy tự ghi sổ và gửi thư báo nhà cung cấp
+Từ khoá: phiếu trả trước, tự ghi sổ, máy ghi sổ, thư báo nhà cung cấp, gửi UNC, chờ xác nhận
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Giám đốc, Kế toán, Thu mua | Phiếu trả trước (mở từ Hồ sơ thanh toán hoặc Duyệt phiếu chi) | [[Duyệt chi]], [[Đính kèm uỷ nhiệm chi]], [[Gửi thư báo]] |
+
+**Các bước**
+1. Kế toán chuyển khoản, ghi mã phiếu vào nội dung, rồi bấm [[Đính kèm uỷ nhiệm chi]].
+2. Giám đốc bấm [[Duyệt chi]]. Đã có uỷ nhiệm chi và một dòng sao kê mang mã phiếu, đúng số tiền thì máy ghi sổ luôn.
+3. Giám đốc duyệt trước, uỷ nhiệm chi đính sau: máy thử ghi sổ ngay lúc đính.
+4. Ghi sổ xong, máy gửi thư báo kèm uỷ nhiệm chi tới email của nhà cung cấp, bản sao tới kế toán.
+5. Thư chưa đi thì bấm [[Gửi thư báo]] ở khối Thư báo nhà cung cấp.
+
+**Khi nào máy không tự ghi sổ**
+| Máy báo | Cách gỡ |
+|---|---|
+| Chưa đính uỷ nhiệm chi. ... | Kế toán đính uỷ nhiệm chi, máy tự thử lại |
+| Chưa thấy dòng sao kê mang mã phiếu. ... | Chờ sao kê về, bấm [[Xác nhận đã chuyển tiền]] |
+| Tiền đi bằng dòng gộp cả lô | Kế toán bấm [[Ghi nhận các dòng đã khớp]] ở lô chi |
+| Tài khoản duyệt không có quyền kế toán ... | Kế toán bấm [[Xác nhận đã chuyển tiền]] |
+
+**Hạch toán**
+| Nợ | Có | Khi nào |
+|---|---|---|
+| 331 (nhà cung cấp, neo đơn mua) | Tài khoản chi trên phiếu | Máy ghi khi giám đốc duyệt hoặc lúc đính uỷ nhiệm chi |
+
+**Lưu ý**
+- Bút toán giống hệt khi kế toán bấm. Máy không ghi được thì chữ ký giám đốc vẫn giữ.
+- Chưa có email: phiếu vẫn ghi sổ, người lập nhận tin để bổ sung email rồi gửi lại.
 
 ## Gỡ hoá đơn đã nối nhầm vào phiếu chi
 Từ khoá: gỡ hoá đơn, nối nhầm, cấn nhầm, gỡ cấn, bỏ nối, unreconcile, gỡ phân bổ, phiếu chi, trả trước, cọc nhà cung cấp
@@ -2108,9 +2139,9 @@ Phiếu trả trước gắn đơn mua đi chung lô với các hồ sơ khác, 
 
 **Các bước**
 1. Kế toán kiểm phiếu trả trước như cũ. Bấm [[Lập lô chi mới]], lọc chip Trả trước, tích phiếu cùng các hồ sơ khác, bấm [[Lập lô]].
-2. Làm tiếp như mục "Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô". Giám đốc bấm [[Giám đốc duyệt bản]] là duyệt luôn phiếu trả trước trong lô.
+2. Làm tiếp như mục "Lô chi MB: máy kiểm hồ sơ và xuất tệp chuyển tiền theo lô". Giám đốc bấm [[Giám đốc duyệt bản]] là duyệt luôn phiếu trả trước trong lô. Phiếu đã có uỷ nhiệm chi và dòng sao kê riêng đúng số tiền thì máy ghi sổ luôn.
 3. Sao kê về, bấm [[Ghi nhận các dòng đã khớp]]: phiếu ghi sổ, Nợ 331, chờ hoá đơn về cấn trừ như cũ.
-4. Bấm lệnh, bấm [[Chia sẻ UNC]] để gửi nhà cung cấp: khoản trả trước không có thư tự gửi.
+4. Ghi sổ xong, máy gửi thư báo kèm uỷ nhiệm chi. Nhà cung cấp chưa có email thì bấm lệnh, bấm [[Chia sẻ UNC]].
 
 **Lưu ý**
 - Phiếu đang nằm trong lô thì màn phiếu chi có dòng vàng "Tiền đi theo lô, không chuyển lẻ".

@@ -58,8 +58,12 @@ function hsDaQuaBuoc(hs, buoc) {
     (ai ? ', do ' + ai + ' xử lý' + (gio ? ' lúc ' + gio[0] : '') : '') + '. Không cần làm lại bước cũ.';
 }
 /* THUẦN: câu báo sau khi hệ thống thử tự ghi nhận (giám đốc duyệt, hoặc đính uỷ nhiệm chi). '' là không có gì để báo. */
-function hsCauTuGhi(viec, tu) {
+function hsCauTuGhi(viec, tu, laPhieu) {
   if (!tu) return '';
+  if (laPhieu) return tu.ok
+    ? viec + '. Uỷ nhiệm chi và sao kê ngân hàng đã khớp nên máy đã ghi sổ phiếu.' + (tu.thu && !tu.thu.gui
+      ? '\n\nThư báo nhà cung cấp chưa gửi: ' + (tu.thu.vi_sao || 'không rõ lý do') + ' Mở phiếu bấm Gửi thư báo.' : (tu.thu ? ' Thư báo nhà cung cấp đã xếp hàng gửi.' : ''))
+    : (tu.vi_sao ? viec + ', phiếu chờ kế toán xác nhận đã chuyển tiền: ' + tu.vi_sao : '');
   if (tu.ok) return viec + '. Uỷ nhiệm chi và sao kê ngân hàng đã khớp nên hồ sơ đã chuyển sang Đã thanh toán' + (tu.but_toan ? ' (bút toán ' + tu.but_toan + ')' : '') + '.' +
     (tu.thu && !tu.thu.gui ? '\n\nThư báo nhà cung cấp chưa gửi: ' + (tu.thu.vi_sao || 'không rõ lý do') + ' Kế toán mở hồ sơ bấm Gửi thư báo.' : '');
   return tu.vi_sao ? viec + ', hồ sơ chờ kế toán ghi nhận thanh toán: ' + tu.vi_sao : '';
@@ -2735,26 +2739,28 @@ async function scrHoSoTTView(name, cuaDoc, san) {
      khi da tra. Ly do: nut Gui thu de xem mat la thu phai dung duoc TRUOC
      khi tra tien, khong thi khong ai kiem lai duoc noi dung truoc luc no
      den tay nha cung cap. Rieng nut gui that thi van doi da thanh toan. */
-  if (!laHU && !laPC) {
+  if (!laHU && !hs.chi_doc) {
     var daTra = hs.trang_thai === 'Da thanh toan';
+    /* Phiếu trả trước ai lập cũng mở được: nút gửi thư chỉ cho người lập và kế toán. */
+    var thuBam = !laPC || Q.lap || Q.fin;
     html += '<div class="sec">Thư báo nhà cung cấp</div><div class="card" style="padding:12px 14px;font-size:13px;line-height:1.6;color:#374151">' +
       (hs.email_da_gui
         ? '✉️ Đã ghi nhận yêu cầu gửi tới <b>' + h(hs.email_gui_toi) + '</b>' + (hs.email_gui_luc ? ' lúc ' + h(hs.email_gui_luc) : '') + '.<br>Xem trạng thái từng người nhận bên dưới; không tự gửi lại thư cũ.'
-        : (daTra ? 'Chưa gửi thư báo. ' : 'Thư tự gửi ngay khi ghi nhận thanh toán. ') +
+        : (daTra ? 'Chưa gửi thư báo. ' : 'Thư tự gửi ngay khi ' + (laPC ? 'phiếu ghi sổ' : 'ghi nhận thanh toán') + '. ') +
           'Email đang lưu trên hồ sơ nhà cung cấp: <b>' + h(hs.email_ncc || '(chưa có)') + '</b>') +
       (hs.thu_bang_chung || []).map(function (q) {
         return '<div style="margin-top:8px"><b>' + (q.loai === 'ncc' ? 'Thư NCC' : 'Bản sao kế toán') + '</b>: ' + h(q.trang_thai) +
           '<br>' + (q.nguoi_nhan || []).map(function (r) { return h(r.recipient) + ': ' + h(r.status); }).join('<br>') +
           (q.cc ? '<br>CC: ' + h(q.cc) : '') + '<br>Tệp UNC: ' + (q.tep || []).map(h).join(', ') +
           (q.trang_thai === 'Error' ? (hs.thu_mo_hang_doi ? '<br>Thư đang lỗi. Mở <a href="/app/email-queue/' + encodeURIComponent(q.ma) + '">hàng đợi thư này</a> để kiểm lỗi và thử lại, không tạo thư mới.' : '<br>Thư đang lỗi. Nhờ quản trị viên kiểm hàng đợi ' + h(q.ma) + ' và thử lại trên thư cũ.') : '') + '</div>';
-      }).join('') +
+      }).join('') + (!thuBam ? '</div>' :
       '<div style="display:flex;gap:8px;margin-top:10px">' +
       '<button class="btn gh" data-hsv="xemthu" style="flex:1;margin:0">👁 Xem trước</button>' +
       '<button class="btn gh" data-hsv="guithuthu" style="flex:1;margin:0">🧪 Gửi thử</button>' +
       (daTra ? '<button class="btn" data-hsv="guithu" style="flex:1;margin:0">✉️ ' + (hs.email_da_gui ? 'Kiểm thư đã tạo' : 'Gửi thư báo') + '</button>' : '') +
       '</div>' +
-      '<div style="font-size:11.5px;color:#98a2b3;margin-top:8px;line-height:1.5">' +
-      'Gửi thử đi đúng một địa chỉ anh chị gõ vào, tiêu đề có chữ GỬI THỬ, không gửi bản sao cho ai.</div></div>';
+      '<div style="font-size:13px;color:#4b5563;margin-top:8px;line-height:1.5">' +
+      'Gửi thử đi đúng một địa chỉ người gửi gõ vào, tiêu đề có chữ GỬI THỬ, không gửi bản sao cho ai.</div></div>');
   }
 
   var nut = [];
@@ -3097,7 +3103,7 @@ async function hsHanh(k, hs) {
     try {
       var kqUnc = await api('vagabond.tra_tien_app.dinh_unc', { name: hs.ma, tep: JSON.stringify([tu]) });
       busy(false);
-      var cauUnc = hsCauTuGhi('Đã đính uỷ nhiệm chi', kqUnc && kqUnc.tu_ghi_nhan);
+      var cauUnc = hsCauTuGhi('Đã đính uỷ nhiệm chi', kqUnc && kqUnc.tu_ghi_nhan, hs.la_phieu_chi);
       if (cauUnc) baoTin(cauUnc);
       else toast('Đã đính uỷ nhiệm chi vào hồ sơ ' + hs.ma, 3800);
     } catch (e2) {
