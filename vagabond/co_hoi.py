@@ -176,10 +176,18 @@ def _da_mua(ch, sau):
 	if khach and frappe.get_all("Sales Invoice", filters=[["customer", "=", khach], ["docstatus", "=", 1],
 			["creation", ">", sau]], pluck="name", limit_page_length=1, ignore_permissions=True):
 		return True
-	if khach and frappe.get_all("Vagabond Don Hop Thu", filters=[["khach", "=", khach], ["trang_thai", "=", "Đã lên đơn"],
-			["gui_luc", ">", sau]], pluck="name", limit_page_length=1, ignore_permissions=True):
+	if khach and _don_chat_con([["khach", "=", khach], ["gui_luc", ">", sau]]):
 		return True
 	return _web_cung_sdt(sdt, sau, ["Da nhan", "Da ghi so"])
+
+
+def _don_chat_con(loc):
+	"""Lúc lên của các đơn chat CÒN hiệu lực. huy_luc tới trễ nên hỏi thẳng chứng từ nguồn qua hop_thu_don.da_huy (Codex #1232)."""
+	from vagabond import hop_thu_don
+
+	return [d.gui_luc for d in frappe.get_all("Vagabond Don Hop Thu", filters=[["trang_thai", "=", "Đã lên đơn"]] + loc,
+		fields=["huy_luc", "phieu_dat", "ma_don", "gui_luc"], order_by="gui_luc asc", limit_page_length=0, ignore_permissions=True)
+		if not hop_thu_don.da_huy(d)]
 
 
 def _web_cung_sdt(sdt, sau, cac_tt):
@@ -206,12 +214,11 @@ def _chat_da_xong(ch, bay_gio):
 		return False, ""
 	im = get_datetime(ch.get("su_kien_luc"))
 	tu, den = add_to_date(im, hours=-T.GIO_DOC_TIN), add_to_date(im, seconds=1)
-	if frappe.get_all("Vagabond Don Hop Thu", filters=[["hoi_thoai", "=", ch.get("doi_tuong")], ["trang_thai", "=", "Đã lên đơn"],
-			["huy_luc", "is", "not set"], ["gui_luc", ">=", tu]], pluck="name", limit_page_length=1, ignore_permissions=True):
-		return True, ""
-	if T.da_tra_tien(frappe.get_all("Vagabond Tin Nhan", filters=[["hoi_thoai", "=", ch.get("doi_tuong")], ["chieu", "=", "Ra"],
-			["luc", ">=", tu], ["luc", "<=", den]], fields=["chieu", "nguon", "noi_dung", "trang_thai"], order_by="luc asc, creation asc",
-			limit_page_length=0, ignore_permissions=True)):
+	don = _don_chat_con([["hoi_thoai", "=", ch.get("doi_tuong")], ["gui_luc", ">=", tu]])
+	tin = frappe.get_all("Vagabond Tin Nhan", filters=[["hoi_thoai", "=", ch.get("doi_tuong")], ["chieu", "in", ["Ra", "Vào"]],
+		["luc", ">=", tu], ["luc", "<=", den]], fields=["chieu", "nguon", "noi_dung", "trang_thai", "luc"], order_by="luc asc, creation asc",
+		limit_page_length=0, ignore_permissions=True)
+	if T.da_mua_xong(tin, don):
 		return True, ""
 	ht = frappe.db.get_value(DT_HT, ch.get("doi_tuong"), ["kenh", "khach_nhan_cuoi"], as_dict=True) or {}
 	kn = get_datetime(ht.get("khach_nhan_cuoi")) if ht.get("khach_nhan_cuoi") else None

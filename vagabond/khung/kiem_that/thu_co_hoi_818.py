@@ -175,36 +175,46 @@ def _tin(ht, chu, luc, chieu="Ra"):
 @ca("v1214 cơ hội: khách đã trả tiền trước khi im, đã có đơn ở đúng hội thoại, hay quá giờ kênh cho nhắn thì không mở; việc cũ đang mở cũng tự đóng")
 def _da_xong():
 	bg = now_datetime()
-	con, tra, don, het = [_ht(_khach()) for _ in range(4)]
-	gh = {"hoi_thoai": [con, tra, don, het], "form": [], "don_web": [], "co_hoi": None}
+	con, tra, don, het, huy, hai = [_ht(_khach()) for _ in range(6)]
+	gh = {"hoi_thoai": [con, tra, don, het, huy, hai], "form": [], "don_web": [], "co_hoi": None}
 
 	def dung_xong():
 		_tin(con, "Tiệm gửi link thông tin thanh toán", add_to_date(bg, hours=-6, minutes=-5))
 		_tin(tra, "Tiệm gửi link thông tin thanh toán", add_to_date(bg, hours=-6, minutes=-9))
 		_tin(tra, "Tiệm đã nhận được thanh toán, cảm ơn Quý khách", add_to_date(bg, hours=-6, minutes=-5))
 		_luu(frappe.get_doc({"doctype": "Vagabond Don Hop Thu", "hoi_thoai": don, "trang_thai": "Đã lên đơn", "gui_luc": add_to_date(bg, hours=-6, minutes=-5)}))
+		# Phiếu đặt không còn (huỷ, xoá ở Desk) mà huy_luc chưa kịp ghi: hop_thu_don.da_huy coi là đã huỷ.
+		h = _luu(frappe.get_doc({"doctype": "Vagabond Don Hop Thu", "hoi_thoai": huy, "trang_thai": "Đã lên đơn", "gui_luc": add_to_date(bg, hours=-6, minutes=-5)}))
+		frappe.db.set_value("Vagabond Don Hop Thu", h.name, "phieu_dat", "KIEM1214-KHONG-CO", update_modified=False)
+		# Lần đầu đã trả, rồi khách hỏi mua thêm và im.
+		_tin(hai, "Tiệm đã nhận được thanh toán, cảm ơn Quý khách", add_to_date(bg, hours=-9))
+		_tin(hai, "Mình muốn đặt thêm một bánh", add_to_date(bg, hours=-7), "Vào")
 		frappe.db.set_value(C.DT_HT, het, {"kenh": "facebook", "khach_nhan_cuoi": add_to_date(bg, hours=-25)}, update_modified=False)
 		# Hook của tin và đơn có thể dời mốc tin cuối của hội thoại: đặt lại đúng mốc của ca.
-		for h in (con, tra, don, het):
+		for h in gh["hoi_thoai"]:
 			frappe.db.set_value(C.DT_HT, h, {"tin_cuoi_luc": moc[h], "tin_cuoi_chieu": "Ra", "giai_doan": "Thanh toán", "luu_tru": 0, "loai_chat": ""}, update_modified=False)
+			if h != het:
+				frappe.db.set_value(C.DT_HT, h, "khach_nhan_cuoi", add_to_date(bg, hours=-7), update_modified=False)
 
 	moc = {h: frappe.db.get_value(C.DT_HT, h, "tin_cuoi_luc") for h in gh["hoi_thoai"]}
 	with patch.object(C, "_cai_dat", _cd):
 		C.quet(gh)
 		viec = [d.name for d in _cua_ca(gh)]
-		la("chưa có tín hiệu nào: mở đủ bốn việc", len(viec), 4)
+		la("chưa có tín hiệu nào: mở đủ sáu việc", len(viec), 6)
 		dung_xong()
 		C.quet(dict(gh, co_hoi=viec))
 		kq = {d.doi_tuong: (d.trang_thai, d.ket_qua) for d in _cua_ca(gh)}
 		la("mới gửi link, còn giờ nhắn: giữ", kq[con][0], T.MO)
 		la("đã trả tiền", kq[tra], (T.TU_DONG, "Khách đã mua"))
 		la("đã có đơn", kq[don], (T.TU_DONG, "Khách đã mua"))
+		la("đơn đã huỷ ở chứng từ nguồn: giữ", kq[huy][0], T.MO)
+		la("khách mua lần hai: giữ", kq[hai][0], T.MO)
 		la("quá giờ nhắn", kq[het], (T.TU_DONG, "Hết điều kiện: quá giờ kênh chat cho nhắn lại"))
 		# Khách như vậy ngay từ đầu thì không mở việc nào.
 		for ten in viec:
 			frappe.delete_doc(C.DT, ten, force=True, ignore_permissions=True)
 		C.quet(gh)
-		la("quét lại từ đầu: chỉ một việc", [d.doi_tuong for d in _cua_ca(gh)], [con])
+		la("quét lại từ đầu: chỉ ba khách còn dở", sorted(d.doi_tuong for d in _cua_ca(gh)), sorted([con, huy, hai]))
 
 
 @ca("v1214 bản tin phát hành: đọc được giờ bản đang chạy lên site từ Patch Log thật")

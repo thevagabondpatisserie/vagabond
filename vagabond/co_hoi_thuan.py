@@ -280,21 +280,41 @@ def _bao_da_nhan_tien(chu):
 	return any(not _CHUA_CHAC.search(chu[:m.start()]) for m in _DA_NHAN_TIEN.finditer(chu))
 
 
-def da_tra_tien(tin):
-	"""tin: [{chieu, nguon, noi_dung}] theo thứ tự thời gian, tới lúc khách im. Lời cuối cùng của tiệm về tiền là
-	"đã nhận" thì khách đã trả. Sau đó tiệm lại gửi mã, link thanh toán (đơn khác) thì chưa.
+# Khách hỏi mua tiếp sau khi lần trước đã xong: là lần mua mới, đơn cũ và tiền cũ không còn nói gì về nó.
+_MUA_TIEP = re.compile(r"(?:đặt|mua|lấy|làm) thêm|thêm (?:\d+|một|hai|cái|bánh|hộp|ổ)|muốn (?:đặt|mua)|đặt (?:\d+|một|bánh|hộp|ổ)|còn bánh|bao nhiêu|giá sao|xin giá")
+GIO_GUI_LINK = 2  # link thanh toán gửi trong chừng này giờ sau khi lên đơn là link của chính đơn đó
 
-	Bỏ tin trợ lý (có thể mới soạn, và trợ lý không xác nhận tiền), bỏ tin khách tự nói đã chuyển: phải có tiệm xác nhận."""
-	da = False
+
+def da_mua_xong(tin, don=()):
+	"""Lần mua gần nhất trong đoạn chat đã xong chưa. THUẦN.
+
+	tin: [{chieu, nguon, noi_dung, trang_thai, luc}] theo thời gian, tới lúc khách im; don: lúc lên của các đơn còn hiệu lực.
+	Đi theo thời gian, sự kiện SAU thắng (Codex #1232: khách mua lần hai trong cùng hội thoại vẫn là cơ hội mới):
+	  - có đơn, hoặc tiệm báo đã nhận tiền: xong;
+	  - tiệm xin tiền sau khi đã nhận tiền, hoặc khách hỏi mua tiếp: lại chưa xong. Link gửi ngay sau khi lên đơn là của đơn đó.
+	Bỏ tin trợ lý (không xác nhận được tiền), tin gửi lỗi, và lời khách tự nói đã chuyển: phải có tiệm xác nhận."""
+	viec = [(ngay_gio(l), 0, None) for l in don or () if ngay_gio(l)]
+	cuoi = datetime.datetime.min
 	for t in tin or ():
-		if (t.get("chieu") or "") != "Ra" or (t.get("nguon") or "") == "Trợ lý" or (t.get("trang_thai") or "") in ("Chờ duyệt", "Lỗi", "Đã bỏ"):
+		cuoi = ngay_gio(t.get("luc")) or cuoi
+		viec.append((cuoi, 1, t))
+	xong, len_don = False, None
+	for luc, _loai, t in sorted(viec, key=lambda v: v[:2]):
+		if t is None:
+			xong, len_don = True, luc
 			continue
 		chu = unicodedata.normalize("NFC", str(t.get("noi_dung") or "")).lower()
+		if (t.get("chieu") or "") == "Vào":
+			if _MUA_TIEP.search(chu):
+				xong, len_don = False, None
+			continue
+		if (t.get("chieu") or "") != "Ra" or (t.get("nguon") or "") == "Trợ lý" or (t.get("trang_thai") or "") in ("Chờ duyệt", "Lỗi", "Đã bỏ"):
+			continue
 		if _bao_da_nhan_tien(chu):
-			da = True
-		elif _XIN_TIEN.search(chu):
-			da = False
-	return da
+			xong, len_don = True, None
+		elif _XIN_TIEN.search(chu) and not (len_don and luc - len_don <= datetime.timedelta(hours=GIO_GUI_LINK)):
+			xong = False
+	return xong
 
 
 # ---------------------------------------------------------------- kiểm trước khi liên hệ
