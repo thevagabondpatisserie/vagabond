@@ -275,7 +275,7 @@ Hệ thống đọc đánh giá của các cửa hàng đang mở về app 15 ph
 - Chỉ đánh giá viết sau khi nối Google được soạn sẵn; đánh giá cũ thì bấm [[AI soạn]].
 - Khách gỡ đánh giá thì app xoá lời khách theo quy định của Google.
 - Ảnh khách chụp hiện trên từng dòng, bấm vào để phóng to.
-- Bản 1210.
+- Bản 1217.
 
 ## Khách chê trên Google: mời nhắn Zalo rồi xử lý
 Từ khoá: khách chê Google, khiếu nại Google, voucher cho đánh giá xấu, nhắn riêng khách Google, một sao
@@ -294,7 +294,7 @@ Google không cho nhắn riêng khách, nên câu soạn sẵn cho 1 tới 3 sao
 **Lưu ý**
 - Không ghi quà, voucher trong câu trả lời công khai.
 - Không tặng quà để khách sửa hay gỡ đánh giá, Google cấm.
-- Bản 1210.
+- Bản 1217.
 
 ## Tự trả lời đánh giá Google mới
 Từ khoá: tự trả lời review, AI trả lời đánh giá Google, tự động trả lời, bật tắt tự trả lời

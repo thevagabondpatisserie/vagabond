@@ -92,7 +92,7 @@ def _cau():
 		dung("câu mẫu trang trọng", "Quý khách" in c and "The Vagabond" in c and not re.search(r"anh/chị|\bnha\b|\bnhé\b|tiệm", c))
 
 
-@ca("v1210 khách chấm 1 tới 3 sao thì câu soạn luôn mời nhắn Zalo, đúng thứ tiếng, không hứa quà; 4, 5 sao không mời")
+@ca("v1217 khách chấm 1 tới 3 sao thì câu soạn luôn mời nhắn Zalo, đúng thứ tiếng, không hứa quà; 4, 5 sao không mời")
 def _moi_zalo():
 	from vagabond import hop_thu_tro_ly
 	viet, anh = "Cảm ơn góp ý của Quý khách.", "Thank you for your feedback."
