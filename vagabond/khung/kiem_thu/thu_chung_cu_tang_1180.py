@@ -158,6 +158,11 @@ def _hook():
 	la("giảm ở dòng về 0", [to["items"][0][o] for o in ("discount_amount", "discount_percentage", "margin_rate_or_amount")], [0, 0, 0])
 	la("lưu lần hai không trả thêm", _chay(to)[0], [])
 	la("đơn đã duyệt không đụng giá", _chay(_to(vgb_tang_duyet="Đã duyệt"))[1], [1, 7, 3, 30000])
+	# Nhịp đồng bộ dựng lại dòng theo giá Pancake: đơn đã duyệt giữ giá lúc duyệt theo từng món, món mới thì không.
+	duyet = lambda: To(_to(vgb_tang_duyet="Đã duyệt"), get_doc_before_save=lambda: _to(items=[Dong(item_code="A", rate=100), Dong(item_code="C", rate=9)]))  # noqa: E731
+	with patch.object(ht.frappe.local, "vgb_dong_bo", True, create=True):
+		la("đồng bộ giữ giá đã duyệt", _chay(duyet())[1], [100, 7, 9, 30000])
+	la("người sửa giá thì không bị đè", _chay(duyet())[1], [1, 7, 3, 30000])
 	la("khách sỉ giữ giá", _chay(_to(), nguon=True)[1], [1, 7, 3, 30000])
 	la("đơn lập ở Desk không có nguồn giữ giá", _chay(_to(custom_nguon=""))[1], [1, 7, 3, 30000])
 	la("không đọc được bảng giá thì giữ giá, không chặn lưu", _chay(_to(), no=1)[1], [1, 7, 3, 30000])

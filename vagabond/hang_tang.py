@@ -827,6 +827,27 @@ def truoc_khi_cong_tong(doc, method=None):
 		doc.set("vgb_ud_ban", "")
 	if tang and not chuoi(doc.get("vgb_phieu_qua")) and chuoi(doc.get("vgb_tang_duyet")) != TT_DUYET:
 		_dat_gia_ban(doc)
+	elif tang and getattr(frappe.local, "vgb_dong_bo", False):
+		_giu_gia_da_duyet(doc)
+
+
+def _giu_gia_da_duyet(doc):
+	"""Nhịp đồng bộ Pancake dựng lại dòng món theo giá Pancake. Đơn đã duyệt thì giữ đúng giá lúc duyệt cho món còn
+	nguyên, không thì đơn tự rơi về Chờ duyệt mỗi 30 phút dù không ai sửa. Đổi món, đổi số lượng vẫn phải duyệt lại."""
+	truoc = doc.get_doc_before_save()
+	gia = {}
+	for d in (truoc.get("items") or []) if truoc else []:
+		gia.setdefault(chuoi(d.get("item_code")), []).append(flt(d.get("rate")))
+	for d in doc.get("items") or []:
+		cu = gia.get(chuoi(d.get("item_code")))
+		if cu:
+			_dat_gia_dong(d, cu.pop(0))
+
+
+def _dat_gia_dong(d, gia):
+	d.rate = gia
+	for o in ("discount_percentage", "discount_amount", "margin_rate_or_amount"):
+		d.set(o, 0)
 
 
 def _tra_uu_dai(doc):
@@ -864,9 +885,7 @@ def _dat_gia_ban(doc):
 			continue
 		g = chung_cu_tang.gia_dung(ma, diem, chung)
 		if g and abs(flt(d.get("rate")) - g) > 0.5:
-			d.rate = g
-			for o in ("discount_percentage", "discount_amount", "margin_rate_or_amount"):
-				d.set(o, 0)
+			_dat_gia_dong(d, g)
 
 
 def truoc_khi_luu(doc, method=None):

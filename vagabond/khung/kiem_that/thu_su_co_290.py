@@ -38,10 +38,13 @@ def dong_bo_tang():
     hd.save(ignore_permissions=True);hd.reload()
     ban_hang.pos_chot(hd.name,pt='Hàng tặng')
     hang_tang.luu_thong_tin(hd.name,loai='marketing',ly_do='Tặng sự kiện tiệm sau khi Sales chọn tay')
+    hd.reload()  # v1180: cửa duyệt thật đọc lại đơn dưới khoá; giá đã về giá bảng ở lần lưu trên.
     hang_tang._ghi_duyet(hd,'Duyệt quà fixture đồng bộ')
     hd.reload()
     la('lựa chọn tay hạ cờ máy',hd.vgb_pt_do_may,0)
     la('bảng máy cũ đã gỡ',list(hd.get(ttn.BANG) or []),[])
+    dau=(hang_tang._dau_van_cua_to(hd),hang_tang._dau_cc_cua_to(hd))
+    la('dấu lúc duyệt đúng đơn đang lưu',(hd.vgb_tang_dau_van,hd.vgb_tang_dau_cc.split('|')[0]),dau)
     truong=['vgb_tang_loai','vgb_tang_ly_do','vgb_tang_duyet','vgb_tang_nguoi_duyet','vgb_pt_thanh_toan']
     truoc=[hd.get(k) for k in truong]
     dong=[dict(item_code=d.item_code,qty=d.qty,rate=d.rate,warehouse=d.warehouse) for d in hd.items]
@@ -53,7 +56,8 @@ def dong_bo_tang():
         st.enter_context(patch.object(ban_hang,'dong_thanh_toan_pancake',return_value=[
             dict(pt='Tiền mặt',so_tien=hd.grand_total/2),dict(pt='Chuyển khoản',so_tien=hd.grand_total/2)]))
         ban_hang._upsert_hoa_don({'id':hd.custom_pancake_id,'display_id':'THU290'},hd.posting_date,hd.company,hd.customer)
-    hd.reload();la('giữ dữ liệu sau DB reload',[hd.get(k) for k in truong],truoc)
+    hd.reload();la('ruột đơn không đổi',(hang_tang._dau_van_cua_to(hd),hang_tang._dau_cc_cua_to(hd)),dau)
+    la('giữ dữ liệu sau DB reload',[hd.get(k) for k in truong],truoc)
     la('không nạp bảng máy cho quà tặng',list(hd.get(ttn.BANG) or []),[])
 
 @ca('#290 A3 bill nháp cũ còn KMCB đi đúng cửa ghi sổ, rã rồi có GL thật')

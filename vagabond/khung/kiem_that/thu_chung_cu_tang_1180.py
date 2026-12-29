@@ -122,7 +122,7 @@ def _ban_thuong():
 @ca("v1180 bench: bill đang bán đổi sang tặng thì trả đúng lượt chương trình và mã của bill đó, gọi lại không trả thêm")
 def _tra_luot():
 	hd = _don(tang=False)
-	ct = _them("Vagabond CTKM", ma_ctkm="KIEM1180" + nen.chu_thu(6).upper(), ten="Chương trình kiểm 1180", cach_thuc="Giam tong hoa don", bat=0)
+	ct = _them("Vagabond CTKM", ma_ctkm="KIEM1180" + nen.chu_thu(6).upper(), ten="Chương trình kiểm 1180", cach_thuc="Giam tong hoa don", gia_tri=5, bat=0)
 	frappe.db.set_value("Vagabond CTKM", ct.name, "da_dung", 3)
 	luot = _them("Vagabond CTKM Su Dung", ngay=hd.posting_date, ctkm=ct.name, hoa_don=hd.name, tien_giam=20000)
 	khac = _them("Vagabond CTKM Su Dung", ngay=hd.posting_date, ctkm=ct.name, tien_giam=1000)
@@ -155,7 +155,8 @@ def _doc_that():
 	la("chỉ đếm đơn của ca", dem(), (0, 0))
 	hai = _don()
 	la("thêm một đơn cùng người lập, khác khách", dem(), (0, 1))
-	nen._DA_TAO.remove((SI, hai.name))
+	# Ca và hàng rào của nen đều ghi sổ chứng từ đã tạo nên một đơn có thể nằm hai lần.
+	nen._DA_TAO[:] = [x for x in nen._DA_TAO if x != (SI, hai.name)]
 	la("đơn ngoài danh sách của ca thì không đọc", dem(), (0, 0))
 	nen._DA_TAO.append((SI, hai.name))
 	la("đủ khi và chỉ khi mọi mục đạt", kq["du"], int(all(m["dat"] == 1 for m in kq["muc"])))
@@ -199,3 +200,30 @@ def _doi_sau_duyet():
 	with patch.object(cc, "ngoai_to", lambda ten: (5000, True)):
 		hd.save()
 	la("đơn duyệt trước bản này không bị duyệt lại", hd.vgb_tang_duyet, ht.TT_DUYET)
+
+
+@ca("v1180 bench: nhịp đồng bộ Pancake chạy lại trên đơn tặng đã duyệt: giá Pancake khác không làm mất duyệt, đổi số lượng thì phải duyệt lại")
+def _dong_bo_sau_duyet():
+	from vagabond import ban_hang
+
+	hd = _don()
+	hd.custom_pancake_id = "KIEM1180-" + nen.chu_thu(8)
+	hd.save()
+	_duyet(hd)
+
+	def dong_bo(sl):
+		dong = [{"item_code": hd.items[0].item_code, "qty": sl, "rate": 50000, "warehouse": hd.items[0].warehouse}]
+		with patch.object(ban_hang, "_dong_hang", return_value=(dong, [])), patch.object(ban_hang, "_lech_pancake", return_value=0), \
+				patch.object(ban_hang, "_doan_thanh_toan", return_value=("", "")), patch.object(ban_hang, "dong_thanh_toan_pancake", return_value=[]):
+			frappe.local.vgb_dong_bo = True
+			try:
+				ban_hang._upsert_hoa_don({"id": hd.custom_pancake_id, "display_id": "KIEM1180"}, hd.posting_date, hd.company, hd.customer)
+			finally:
+				frappe.local.vgb_dong_bo = False
+		hd.reload()
+		hd.flags.ignore_permissions = True
+
+	dong_bo(2)
+	la("còn duyệt, giá và tổng như lúc duyệt", (hd.vgb_tang_duyet, hd.items[0].rate, hd.grand_total), (ht.TT_DUYET, GIA, 2 * GIA))
+	dong_bo(3)
+	la("đổi số lượng thì về Chờ duyệt", hd.vgb_tang_duyet, ht.TT_CHO)
