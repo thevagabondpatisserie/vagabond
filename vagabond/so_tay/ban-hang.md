@@ -3483,6 +3483,7 @@ Từ khoá: Sonneto, Facebook Sonneto, Instagram Sonneto, nhãn Sonneto, trợ l
 
 **Lưu ý**
 - Trợ lý không soạn câu và tin tự động không gửi cho khách Sonneto, vì các câu đó viết cho The Vagabond. Sales tự trả lời và tự báo khách.
+- Nút Điền từ chat ở thẻ Tạo đơn vẫn dùng được khi Sales bấm. Không mời khách Sonneto đánh giá Google vì link là của The Vagabond.
 - Khách nhắn quá 24 giờ thì hết giờ nhắn, giống Facebook và Instagram của The Vagabond.
 - Kênh chỉ hiện tin sau khi quản trị hệ thống đăng ký và bật Nhận, xem mục Nối tin Facebook, Instagram của Sonneto vào Madeleine.
 

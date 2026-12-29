@@ -464,7 +464,9 @@ def _hts_cua_khach(ht, khach):
 
 def danh_gia(ht):
 	"""Nút Mời đánh giá Google trên hội thoại: được bấm không, vì sao, có gợi ý không."""
-	h = frappe.db.get_value(hop_thu.DT_HT, ht, ["khach"], as_dict=True) or {}
+	h = frappe.db.get_value(hop_thu.DT_HT, ht, ["khach", "kenh"], as_dict=True) or {}
+	if hop_thu.SO.la(h.get("kenh")):
+		return {"duoc": 0, "ly_do": "Link đánh giá Google là của The Vagabond nên không mời khách nhắn qua Sonneto.", "goi_y": 0, "cua_hang": [], "mac_dinh": ""}
 	hts = _hts_cua_khach(ht, h.get("khach"))
 	bay_gio = now_datetime()
 	tu = bay_gio - timedelta(days=T.NGAY_KHOA_PHAN_NAN)

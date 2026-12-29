@@ -57,6 +57,7 @@ def _():
 		except frappe.ValidationError as e:
 			dung("Instagram Sonneto chưa bật Trả lời bị chặn, câu báo nêu đúng kênh", "Instagram Sonneto" in str(e))
 		la("chưa gọi kênh", len(da_gui), 1)
+		la("không mời khách Sonneto đánh giá Google", TD.danh_gia(ht[trang].name)["duoc"], 0)
 		ma = TD.T.MA[0]
 		with patch.object(TD, "cai", lambda c_: {"tin": {ma: {"bat": 1}}}):
 			la("tin tự động không gửi", TD.gui_su_kien(ma, ht[trang].name, {}, "td%d" % bay), "sonneto")

@@ -130,3 +130,25 @@ def _khong_soan():
 				um.patch("vagabond.lib.cfg", lambda: Doi(), create=True), um.patch.object(hk, "_gui_kenh", lambda h, c: "x"):
 			tl.soan("HT-1", ep=1)
 			la("%s: số câu nháp" % kenh, len([x for x in kho.bang["Vagabond Tin Nhan"].values() if x["trang_thai"] == "Chờ duyệt"]), mong)
+
+
+@ca("v1212 khách Sonneto khen: không gợi ý, không gửi được lời mời đánh giá Google của The Vagabond; khách The Vagabond vẫn mời được")
+def _khong_moi_danh_gia():
+	from vagabond import tin_tu_dong as td
+
+	for kenh, duoc in ((SO.FB, 0), (SO.IG, 0), ("facebook", 1)):
+		kho, goi = Kho(CD_SO), []
+		_ht_mo(kho, kenh=kenh)
+		kho.bang["Vagabond Tin Nhan"]["T1"] = {"name": "T1", "hoi_thoai": "HT-1", "chieu": "Vào", "noi_dung": "Bánh ngon lắm, cảm ơn tiệm nhé", "nhom": "",
+			"luc": BAY_GIO - dt.timedelta(minutes=5), "trang_thai": "Đã nhận"}
+		cai = {"link_danh_gia": {"Q3": "https://vi-du.test/dg"}}
+		with Moi(kho) as hk, um.patch.object(td, "now_datetime", lambda: BAY_GIO), um.patch.object(td, "get_datetime", lambda v: v), um.patch.object(td, "cai", lambda *a: cai), \
+				um.patch.object(td, "ds_cua_hang", lambda: [{"ma": "Q3", "ten": "Q3"}]), um.patch.object(td, "_hts_cua_khach", lambda ht, k: [ht]), \
+				um.patch.object(td, "_tin_khach", lambda *a: ["Bánh ngon lắm, cảm ơn tiệm nhé"]), um.patch.object(td, "soan", lambda *a: "mời"), um.patch.object(td, "ten_cua_hang", lambda m: m), \
+				um.patch.object(hk, "gui_trong_khoa", lambda *a, **k: goi.append(1) or {"ok": 1}):
+			la("%s: được mời, có gợi ý" % kenh, [td.danh_gia("HT-1")[o] for o in ("duoc", "goi_y")], [duoc, duoc])
+			if duoc:
+				td.moi_danh_gia("HT-1", "Q3", "k1")
+			else:
+				nem("%s: cửa gửi chặn" % kenh, lambda: td.moi_danh_gia("HT-1", "Q3", "k1"))
+			la("%s: số tin mời đã gửi" % kenh, len(goi), duoc)

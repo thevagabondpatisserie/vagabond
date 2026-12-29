@@ -5,7 +5,8 @@ Sonneto là hai kênh riêng, có công tắc Nhận, Trả lời riêng, để 
 Gói tin của mọi Trang về chung một cửa (hop_thu_khach.meta); mã Trang, mã Instagram của Sonneto ghi ở Cài đặt lúc bấm
 Đăng ký nhận tin Trang Sonneto nên tin tách đúng kênh ngay từ cửa. Trả lời luôn đi bằng mã của Trang Sonneto.
 
-Trợ lý và các tin máy tự gửi đều soạn cho The Vagabond, nên máy KHÔNG đọc, KHÔNG tự gửi gì ở hai kênh này: Sales trả lời.
+Trợ lý và các tin máy tự gửi đều soạn cho The Vagabond, nên máy KHÔNG tự đọc, KHÔNG soạn, KHÔNG tự gửi gì ở hai kênh
+này: Sales trả lời. Nút Điền từ chat vẫn dùng được khi Sales tự bấm, vì nút đó chỉ chép ngày, địa chỉ, món vào đơn, không nói gì với khách.
 Tệp này THUẦN, không chạm Frappe.
 """
 

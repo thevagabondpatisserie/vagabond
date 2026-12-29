@@ -1187,7 +1187,7 @@ def mo(ht=None, truoc=None, tu_chon=0, xem=1):
 		nk = json.loads(h.get("tl_trang_thai") or "{}")
 	except ValueError:
 		nk = {}
-	tro_ly = t.chu_nhat_ky(nk, h.khach_nhan_cuoi, bay_gio, 0 if chat_rieng.la_rieng(h) else cint(c.get("tro_ly_bat")), cho_tra_loi=cint(h.cho_tra_loi))
+	tro_ly = t.chu_nhat_ky(nk, h.khach_nhan_cuoi, bay_gio, 0 if chat_rieng.la_rieng(h) or SO.la(h.kenh) else cint(c.get("tro_ly_bat")), cho_tra_loi=cint(h.cho_tra_loi))
 	goi_y_gop = gop_kenh.goi_y(h)
 	from vagabond import khach_cho
 
