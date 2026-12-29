@@ -953,4 +953,5 @@ vagabond.patches.dong_bo_cau_truc #v1179
 vagabond.patches.v1179_dem_theo_so_qua
 vagabond.patches.dong_bo_cau_truc #v1180
 vagabond.patches.dong_bo_cau_truc #v1181
+vagabond.patches.dong_bo_cau_truc #v1183
 vagabond.patches.dong_bo_cau_truc #v1186

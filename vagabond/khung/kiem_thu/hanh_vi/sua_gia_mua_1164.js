@@ -3,7 +3,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert/strict');
 const doc = n => fs.readFileSync(path.resolve(__dirname, '../../../public/js/bep', n), 'utf8');
-const GOM = doc('70-gom-mua.js'), DON = doc('16-mua-hang.js');
+const GOM = doc('70-gom-mua.js'), DON = doc('16-mua-hang.js'), NHAP = doc('06-nhap-kho-kiem-ke.js');
 function lay(dau, MA) {
   const i = MA.indexOf(dau + '(');
   assert(i >= 0, 'thiếu ' + dau);
@@ -30,8 +30,8 @@ function moi(m, traLoi) {
   g.bam = async attr => g.hop.box.onclick({ target: { closest: s => s === '[' + attr + ']' ? {} : null } });
   vm.createContext(g);
   vm.runInContext(['function gmSoMua', 'function gmTimHang', 'function gmPhan', 'function gmGiaPhan', 'function gmDvGia', 'function gmDongChot', 'function gmTienMon', 'function gmMoTaHang',
-    'function gmChuGia', 'function gmNutGia', 'function gmNhacHang', 'function gmKhoiHang', 'function gmTimMon', 'async function gmDoiHang', 'function gmSuaGia'].map(t => lay(t, GOM)).join('\n') + '\n' +
-    ['function sgHop', 'function sgLuaChon', 'async function sgMoDon'].map(t => lay(t, DON)).join('\n'), g);
+    'function gmChuGia', 'function gmNutGia', 'function gmNhacHang', 'function gmKhoiHang', 'function gmTimMon', 'async function gmDoiHang', 'function gmSuaGia', 'function gmDacDiem'].map(t => lay(t, GOM)).join('\n') + '\n' +
+    ['function sgHop', 'function sgLuaChon', 'async function sgMoDon', 'function sgDoc', 'function sgDaSua'].map(t => lay(t, DON)).join('\n') + '\n' + lay('function ddhDoc', NHAP) + '\n' + /var SG_DD = .*/.exec(DON)[0], g);
   g.chot = () => JSON.parse(JSON.stringify(g.gmDongChot(g.GM.d.nhom[0])));
   return g;
 }
