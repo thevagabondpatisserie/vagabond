@@ -12,12 +12,76 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1197
+- In cờ cắm bánh, xếp sẵn trang A4
+Mới: Nút In cờ bánh ở màn Đơn hàng: hệ thống đọc lời chúc, vẽ cờ đúng màu theo bánh và xếp sẵn trang A4, chỉ việc in rồi cắt, không cần Figma. | In cờ cắm bánh, xếp sẵn trang A4
+Việc Sales / Quầy: Mở Đơn hàng, lọc ngày cần làm, bấm In cờ bánh, nhìn lại chữ và màu rồi in giấy A4 tỉ lệ 100%. Bánh chưa có màu riêng thì chọn màu một lần, hệ thống nhớ cho lần sau. | In cờ cắm bánh, xếp sẵn trang A4
+
+## v1190
+- Xem đơn mua hàng, hàng về tới đâu
+- Trả trước cho nhà cung cấp khi chưa có hoá đơn
+Sửa: Đơn mua nhận ra hoá đơn đã nối qua phiếu nhập kho, không còn báo chưa có hoá đơn; hoá đơn chờ Kế toán ghi sổ được ghi riêng. | Xem đơn mua hàng, hàng về tới đâu
+Sửa: Đơn mua đã đủ hoá đơn ghi sổ thì không lập trả trước được nữa, tránh trả hai lần; hoá đơn còn chờ ghi sổ thì chỉ nhắc. | Trả trước cho nhà cung cấp khi chưa có hoá đơn
+
+## v1189
+- Không đổi thao tác: ảnh tải lên trang Biên tập website được thu nhỏ ngay trên máy trước khi gửi nên lên nhanh hơn, cách chọn ảnh như cũ.
+
+## v1188
+- Đơn hàng: điện thoại báo khi khách trả đủ tiền
+Mới: Khách trả đủ tiền đơn đặt trước (mã VGB) thì điện thoại của Sales đang trong ca nhận thông báo, bấm vào mở đúng đơn. | Đơn hàng: điện thoại báo khi khách trả đủ tiền
+Việc Sales / Quầy: Bật Thông báo trên điện thoại ở Cài đặt để nhận tin đơn đã đủ tiền. | Đơn hàng: điện thoại báo khi khách trả đủ tiền
+
+## v1187
+- Đơn hàng: đơn mới đặt, để không sót đơn nào
+- Đơn hàng: đơn có thể quên giao
+- Đơn hàng: tìm đơn bằng mã khách đọc
+- Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
+Mới: Nút Khách mới đặt ngay trên danh sách: đơn vừa đặt đứng đầu, đủ mọi ngày nhận, kể cả đơn giao ngày mai hay tuần sau. | Đơn hàng: đơn mới đặt, để không sót đơn nào
+Mới: Tab Phát sinh trong ngày: chỉ đơn khách đặt hôm nay và nhận hôm nay, kiểu đơn gấp, có số đơn còn phải làm. | Đơn hàng: đơn mới đặt, để không sót đơn nào
+Mới: Mỗi đơn ghi giờ khách đặt. Đơn chưa nhân viên bán hàng nào mở có nhãn Chưa xem màu xanh, mở ra thì nhãn tắt và đơn ghi tên người mở đầu tiên. | Đơn hàng: đơn mới đặt, để không sót đơn nào
+Mới: Dán nhiều mã một lúc vào ô tìm, cách nhau bằng dấu cách, là ra đủ các đơn. Mã nào không có thì màn nói rõ. | Đơn hàng: tìm đơn bằng mã khách đọc
+Sửa: Bỏ dòng báo đơn trễ giao từ ngày trước. Thay bằng dòng Có thể quên giao: chỉ báo đơn sắp hết khung giờ mà chưa ai nhận giao, phân công xong là mất. | Đơn hàng: đơn có thể quên giao
+Sửa: Cần chuẩn bị chỉ đếm bánh. Dĩa, nĩa, nến nằm riêng ở phần Đồ kèm theo đơn. | Đơn hàng: mọi đơn, giao hàng và thu tiền trên một màn
+Việc Sales / Quầy: Mở Đơn hàng, bấm Khách mới đặt, mở từng đơn còn nhãn Chưa xem để không sót đơn nào. | Đơn hàng: đơn mới đặt, để không sót đơn nào
+
+## v1186
+- Điền nhanh phiếu điều chuyển
+- Xuất điều chuyển hàng sang kho khác
+- Xin chuyển nguyên liệu từ kho tổng về bếp
+Mới: Kho tổng lập phiếu chuyển cho bếp thì món bếp còn thiếu đã điền sẵn, số tròn chai, tròn bao. Kho sửa số rồi ghi sổ. | Điền nhanh phiếu điều chuyển
+Sửa: Phiếu máy gửi hôm trước mới giao một phần thì sang ngày mới phần còn lại tính lại từ tồn thật của bếp, không cộng dồn số cũ. | Xin chuyển nguyên liệu từ kho tổng về bếp
+Việc Bếp / Kho: Kho tổng mở Xuất điều chuyển, bấm +, chọn kho bếp nhận, sửa số món đã điền sẵn rồi ghi sổ. | Điền nhanh phiếu điều chuyển
+
+## v1185
+- Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+Sửa: Đang đếm phiếu Đếm hôm nay thì ai cũng không thấy số tồn trên máy, kể cả người có quyền quản lý kho. Chốt xong mới thấy. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+Mới: Phiếu Đếm hôm nay lệch so với máy thì điện thoại giám đốc báo món nào lệch bao nhiêu. | Bếp đếm 10 món mỗi sáng: Đếm hôm nay
+
+## v1184
+- Giám đốc duyệt đơn hàng tặng
+- Bán hàng tặng: lập đơn và chọn lý do tặng
+- Hộp, đế, túi trong công thức bánh trừ ở kho đang có hàng
+- Mạng Wifi đổi, ghim điểm làm lệch
+- Vì sao đơn còn treo, chưa ghi sổ được
+- Tin báo kẹt ghi sổ cuối ngày và việc cần làm
+- Tin Zalo máy tự gửi buổi tối và theo nhịp
+Mới: Màn duyệt đơn tặng chia sẵn Đủ chứng cứ và Cần xem, chọn nhiều đơn duyệt một lần. | Giám đốc duyệt đơn hàng tặng
+Mới: Đơn tặng luôn đủ giá bảng giá ngay lần lưu đầu, trả lại điểm và mã khách đã dùng. | Bán hàng tặng: lập đơn và chọn lý do tặng
+Mới: Đơn chưa ghi sổ chỉ còn một tin mỗi tối, đơn tặng nhắc riêng người đang giữ việc. | Vì sao đơn còn treo, chưa ghi sổ được
+Việc Bếp: Hoàn tất lệnh không xoá dòng đế, hộp, túi. Máy tự trừ ở kho đang có hàng. | Hộp, đế, túi trong công thức bánh trừ ở kho đang có hàng
+Việc Sales / Quầy: Nhập đơn tay chọn Hàng tặng thì lưu xong máy mở đơn, chọn lý do rồi gửi quản lý duyệt. | Bán hàng tặng: lập đơn và chọn lý do tặng
+Việc Kế toán: Mạng Wifi tiệm đổi thì tin tới trong vài phút. Mở Cài đặt chấm công, bấm Thêm mạng này. | Mạng Wifi đổi, ghim điểm làm lệch
+
 ## v1183
 - Nhãn hiệu, xuất xứ, quy cách trên đơn mua
 Mới: Đơn mua ghi riêng từng dòng Nhãn hiệu, Xuất xứ, Quy cách dưới tên món, thay tên dài trên hoá đơn nhà cung cấp. Bao bì ghi Quy cách, Chất liệu, In ấn. | Nhãn hiệu, xuất xứ, quy cách trên đơn mua
 Mới: Số trên bản in đơn mua có dấu chấm hàng nghìn, cột SL in đúng số lẻ như 2,5 Kg. | Nhãn hiệu, xuất xứ, quy cách trên đơn mua
 Việc Thu mua: Xuất xứ hệ thống không đoán. Bấm Sửa giá, nhãn hiệu ở Gom yêu cầu mua, ghi xuất xứ theo vỏ hộp một lần cho mỗi hàng. | Nhãn hiệu, xuất xứ, quy cách trên đơn mua
 Việc Kho: Lúc nhận hàng so nhãn hiệu, quy cách dưới tên món với nhãn trên thùng. | Nhãn hiệu, xuất xứ, quy cách trên đơn mua
+
+## v1182
+- Hoá đơn mua đã bị nhà cung cấp thay thế hoặc huỷ
+Mới: Nhà cung cấp xuất hoá đơn thay thế thì máy tự huỷ bản nháp của hoá đơn cũ, trên hoá đơn có nút mở hoá đơn mới. | Hoá đơn mua đã bị nhà cung cấp thay thế hoặc huỷ
 
 ## v1181
 - Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
@@ -896,9 +960,9 @@ Việc Kế toán / Thu mua: Trước 01/01, mở Cài đặt cuối ngày bấm
 Việc Sales / Quầy: Báo giá, hợp đồng tính giá chưa thuế cho tiệc từ 01/01/2027 phải để thuế 10%, tổng tiền khách trả sẽ tăng. Báo khách trước khi ký. | Đổi thuế 8% sang 10% và ký hiệu hoá đơn sang năm mới
 
 ## v1027
-- Hộp, túi trong công thức bánh trừ ở kho nhận bánh
-Mới: Bánh nhập thẳng kho Sales thì hộp, túi trong công thức trừ ở kho Sales lúc Bếp hoàn tất lệnh, Bếp không phải xoá tay dòng bao bì. | Hộp, túi trong công thức bánh trừ ở kho nhận bánh
-Việc Bếp / Kho: Kho chuyển hộp, túi từ Kho tổng 307 sang kho Sales trước ngày làm bánh; Bếp hoàn tất lệnh, không xoá dòng hộp, túi nữa. | Hộp, túi trong công thức bánh trừ ở kho nhận bánh
+- Hộp, đế, túi trong công thức bánh trừ ở kho đang có hàng
+Mới: Bánh nhập thẳng kho Sales thì hộp, túi trong công thức trừ ở kho Sales lúc Bếp hoàn tất lệnh, Bếp không phải xoá tay dòng bao bì. | Hộp, đế, túi trong công thức bánh trừ ở kho đang có hàng
+Việc Bếp / Kho: Kho chuyển hộp, túi từ Kho tổng 307 sang kho Sales trước ngày làm bánh; Bếp hoàn tất lệnh, không xoá dòng hộp, túi nữa. | Hộp, đế, túi trong công thức bánh trừ ở kho đang có hàng
 
 ## v1026
 - Tìm mã hàng trong ô chọn: gõ vài chữ đầu

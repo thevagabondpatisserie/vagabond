@@ -110,17 +110,33 @@ def _tim_tai_ban(k):
 		for d in _tra("Vagabond Goi Mon Ban", ("name", "hoa_don"), ("name", "creation", "luc", "diem", "ban", "trang_thai", "hoa_don"), k)]
 
 
-@frappe.whitelist()
-def tim(ma=None):
-	"""Đơn mang mã này ở mọi ngày, mọi nguồn. Gõ có gạch hay không gạch, gõ phần đuôi (từ năm ký tự) đều được."""
+def _tim_mot(ma):
 	from vagabond import so_don
 
-	so_don._kiem_quyen()
 	k = t.ma_tran(ma)
 	if not t.giong_ma(k):
-		return {"ds": []}
+		return []
 	an = []
 	# Đơn web, chat đứng trước vận đơn: cùng một đơn thì giữ dòng mang mã khách biết.
 	for ham in (_tim_web, _tim_chat, _tim_tang, _tim_phieu_dat, _tim_van_don, _tim_tai_ban):
 		an += so_don._thu(ham.__name__, lambda h=ham: h(k), []) or []
-	return {"ds": t.gop_tim_ma(an)}
+	return t.gop_tim_ma(an)
+
+
+@frappe.whitelist()
+def tim(ma=None):
+	"""Đơn mang mã này ở mọi ngày, mọi nguồn. Gõ có gạch hay không gạch, gõ phần đuôi (từ năm ký tự) đều được.
+	Dán nhiều mã một lượt thì trả đơn của từng mã, kèm thieu là các mã không có đơn nào."""
+	from vagabond import so_don
+
+	so_don._kiem_quyen()
+	nhieu = t.tach_ma(ma)
+	if not nhieu:
+		return {"ds": _tim_mot(ma)}
+	ds, thieu = [], []
+	for x in nhieu:
+		co = _tim_mot(x)
+		ds += co
+		if not co:
+			thieu.append(x)
+	return {"ds": t.gop_tim_ma(ds), "thieu": thieu}

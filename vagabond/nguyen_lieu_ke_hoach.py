@@ -15,7 +15,7 @@ xin kho tổng (kho_san_xuat). Món máy không tính được thì để riêng
 """
 
 import frappe
-from frappe.utils import cint, flt, nowdate
+from frappe.utils import cint, flt, getdate, nowdate
 
 SAU_TOI_DA = 10
 TAT, KHONG_BEP, CHUA_CONG_THUC = "đã ngừng dùng", "chưa khai Bếp phụ trách", "bán thành phẩm chưa có công thức"
@@ -284,4 +284,31 @@ def dong_phieu_cu():
 		except Exception:
 			frappe.db.rollback(save_point="dong_phieu_nvl")
 			frappe.log_error(frappe.get_traceback(), "nguyen_lieu_ke_hoach: đóng phiếu cũ %s" % m)
-	return ds
+	return ds + _bo_phan_do(KHO_GOC)
+
+
+def _bo_phan_do(kho):
+	"""Phiếu máy gửi hôm trước Kho mới giao một phần: thôi phần còn lại, vì phiếu hôm nay tính lại từ tồn thật.
+
+	Để nguyên thì số cũ vừa bị trừ khỏi phiếu mới, vừa nằm sẵn trong giỏ của Kho ở màn lập phiếu."""
+	from vagabond import phieu_xin
+
+	# Đi từ phần THẬT SỰ còn chờ, không lọc theo trạng thái rồi cắt số lượng: phiếu đã thôi chờ vẫn giữ trạng
+	# thái giao một phần, tích lại sẽ che mất phiếu cũ hơn (Codex #1189). Pending là việc của dong_phieu_cu.
+	nay = getdate(nowdate())
+	ds = sorted({d["phieu"] for d in phieu_xin.dong_con(kho_xuat=kho) if d["may"] and d["tt"] != "Pending" and getdate(d["lap"]) < nay})
+	ra = []
+	for m in ds:
+		frappe.db.savepoint("bo_phan_do")
+		try:
+			con = phieu_xin.dong_con(phieu=m, khoa=True)
+			# Kho đang soạn nháp theo phiếu này thì để nguyên. Xem sau khoá.
+			if not con or frappe.db.sql("""select 1 from `tabStock Entry Detail` where material_request = %s and docstatus = 0
+					limit 1 lock in share mode""", (m,)):
+				continue
+			phieu_xin._ghi_bo(m, [(d, d["con"]) for d in con], "Máy tính lại cho ngày mới", dong_phieu=False)
+			ra.append(m)
+		except Exception:
+			frappe.db.rollback(save_point="bo_phan_do")
+			frappe.log_error(frappe.get_traceback(), "nguyen_lieu_ke_hoach: thôi phần dở %s" % m)
+	return ra

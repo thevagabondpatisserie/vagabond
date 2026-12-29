@@ -148,6 +148,7 @@ def tach(ghi_chu, banh, mau_banh=()):
 	bánh Candle, theo thứ tự trên đơn.
 
 	Trả [{ten, co, khoa, anh, chu, so, mau_banh}]; so = 0 là chưa có chữ, màn vẫn hiện để Sales gõ."""
+	co_mon = bool(banh)
 	banh = [b for b in banh or [] if not la_khong_co(b.get("ten"))]
 	chu = str(ghi_chu or "").replace("\r", "")
 	web = [x for x in (_dong_web(d) for d in chu.split("\n")) if x]
@@ -173,7 +174,8 @@ def tach(ghi_chu, banh, mau_banh=()):
 	if not sach_chu(chu):
 		return ra[:SO_CO_TOI_DA]
 	if not ra:
-		return []  # không có bánh cắm cờ (chỉ Panettone, phụ kiện)
+		# Chỉ có Panettone thì không cờ. Không nhận ra bánh nào thì vẫn cho Sales thấy chữ, bấm thêm mới in.
+		return [] if co_mon else [dict(_co("Bánh", "", {}, sach_chu(chu), 1), so=0)]
 	dong = [sach_chu(re.sub(r"^\s*(?:\d{1,2}[.)]|[-+*•])\s+", "", d)) for d in chu.split("\n")]
 	so_banh = sum(max(1, int(float(b.get("sl") or 1))) for b in banh)
 	if len(dong) > 1 and len(dong) == so_banh and all(re.match(r"\s*(?:\d{1,2}[.)]|[-+*•])\s+", d) for d in chu.split("\n")):

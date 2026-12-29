@@ -64,6 +64,7 @@ def _():
 	la("một câu cho cả hai bánh", _c("cờ 2 bánh \"Happy Birthday Mẫu\"", CANDLE, EPI), [("Candle", "12cm", "Happy Birthday Mẫu", 1), ("Epi", "12cm", "Happy Birthday Mẫu", 1)])
 	la("mỗi bánh một dòng đánh số", _c("1. Mừng bé\n2. Mừng mẹ", CHERRY, EPI), [("Very Cherry 2.0", "18cm", "Mừng bé", 1), ("Epi", "12cm", "Mừng mẹ", 1)])
 	la("đơn chỉ có Panettone", _c("Quà tặng", PANE), [])
+	la("không nhận ra bánh nào: không giấu lời chúc, cũng không tự in", _c("Mừng bé"), [("Bánh", "", "Mừng bé", 0)])
 
 
 @ca("v1197 màu cờ: vàng cho bánh bắp, đỏ cho bánh cherry; màu nhớ riêng và màu bánh khách chọn thắng quy luật")

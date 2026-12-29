@@ -351,7 +351,7 @@ def _():
 
 @ca("v655 chọn phiếu yêu cầu ở Xuất điều chuyển: dòng hiện TỒN THẬT của kho xuất (trước hiện số xin ở chỗ chữ tồn), số điền sẵn vẫn là số còn chờ")
 def _():
-	mr = NS(name="YCDC-1", set_from_warehouse=TONG, set_warehouse=BEP2)
+	mr = NS(name="YCDC-1", set_from_warehouse=TONG, set_warehouse=BEP2, get=lambda o: 0)
 
 	def d(phieu, ma, con, xin=0, he_so=1, can="2026-12-20"):
 		return dict(phieu=phieu, ma=ma, ten_mon="Tên " + ma, dvt="ML", con=con, xin=xin or con, he_so=he_so, kho_nhan=BEP2, can_ngay=can, lap="2026-12-18")

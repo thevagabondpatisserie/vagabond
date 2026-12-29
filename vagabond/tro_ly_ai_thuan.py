@@ -32,7 +32,8 @@ TRAN_MAN = 6
 DAI_TU_KHOA = 160
 # Trên 100.000 token thì mô hình rẻ tính giá gấp năm. Tiếng Việt khoảng 2 ký tự một token.
 # v1100: 150.000 lên 160.000 (khoảng 80.000 token) vì sổ tay đã 704 mục, quá trần là mất hết từ khoá.
-TRAN_MUC_LUC = 160000
+# v1188: 170.000 (khoảng 85.000 token), sổ tay 752 mục. Còn chỗ tới 200.000, gần tới thì rút DAI_TU_KHOA.
+TRAN_MUC_LUC = 170000
 TRAN_NUT_MAN = 25
 
 LINH_VUC = {

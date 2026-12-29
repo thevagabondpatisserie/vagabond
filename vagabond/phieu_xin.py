@@ -379,15 +379,16 @@ def _chon_dong(name, dong):
 	return ra
 
 
-def _ghi_bo(name, chon, ly_do):
-	"""Ghi phần thôi không giao. Hết món chờ thì đóng phiếu, để ERPNext cũng thôi coi là hàng sắp về."""
+def _ghi_bo(name, chon, ly_do, dong_phieu=True):
+	"""Ghi phần thôi không giao. Hết món chờ thì đóng phiếu, để ERPNext cũng thôi coi là hàng sắp về.
+	dong_phieu False: chỉ ghi số. ERPNext không cho huỷ phiếu chuyển nối vào phiếu xin đã đóng."""
 	for d, sl in chon:
 		cu = (d["ly_do"] or "").strip()
 		frappe.db.set_value("Material Request Item", d["ten"], {O_BO: round(flt(d["bo"]) + sl, 6),
 			O_LY_DO: ((cu + "\n") if cu else "") + "%s: %g %s" % (ly_do, sl, d["dvt"])})
 	doc = frappe.get_doc("Material Request", name)
 	doc.add_comment("Comment", "%s: %s." % (ly_do, ", ".join("%s %g %s" % (d["ten_mon"] or d["ma"], sl, d["dvt"]) for d, sl in chon)))
-	if not dong_con(phieu=name, khoa=True) and doc.status in TT_CON:
+	if dong_phieu and not dong_con(phieu=name, khoa=True) and doc.status in TT_CON:
 		doc.flags.ignore_permissions = True
 		doc.update_status("Stopped")
 		return 1

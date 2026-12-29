@@ -91,6 +91,9 @@ def dung():
 	_dung_nhom(phieu_xin.TRUONG_MOI, "phieu_xin")
 	_dung_nhom(chon_phieu_nhap.TRUONG_MOI, "chon_phieu_nhap")
 	_dung_nhom(lech_phieu_giao.TRUONG_MOI, "lech_phieu_giao")
+	# v1182: dấu hoá đơn mua đã bị thay thế. SAU lech_phieu_giao (chèn sau ô của nó).
+	from vagabond import hd_thay_the
+	_dung_nhom(hd_thay_the.TRUONG_MOI, "hd_thay_the")
 
 	# Hien HO TEN thay cho dia chi thu o moi o Link tro toi User, trong toan
 	# bo ERPNext ban may tinh. Anh Viet chot 02/09/2026. Mot dong, va moi o

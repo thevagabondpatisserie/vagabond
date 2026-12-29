@@ -57,9 +57,18 @@ TRUONG_MOI = {
 			"hidden": 1,
 		},
 		{
+			# v1186: đơn lên từ lúc này mới gắn nhãn Chưa xem ở màn Đơn hàng (patches/v1186_moc_don_moi). Máy ghi một lần.
+			"fieldname": "vgb_moc_don_moi",
+			"insert_after": "vgb_web_dat_xa",
+			"label": "Mốc gắn nhãn đơn mới",
+			"fieldtype": "Data",
+			"read_only": 1,
+			"hidden": 1,
+		},
+		{
 			# v1197: màu cờ cắm bánh nhớ riêng từng bánh (JSON), chọn ở màn In cờ (co_banh).
 			"fieldname": "vgb_co_banh_mau",
-			"insert_after": "vgb_web_dat_xa",
+			"insert_after": "vgb_moc_don_moi",
 			"label": "Màu cờ theo bánh",
 			"fieldtype": "Long Text",
 			"read_only": 1,

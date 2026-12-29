@@ -1071,10 +1071,12 @@ def _bao_khong(doc):
 	"""Báo nhóm Nhân sự qua Zalo khi có việc Không làm được (công tắc trong Cài đặt)."""
 	try:
 		from vagabond import kenh_zalo
+		from vagabond.bao_cham_cong import chuong_theo_nguoi
 		from frappe.utils import get_url
 		kenh_zalo.bao("viec", "tuyen_dung", "Việc không làm được: %s" % doc.ten_viec,
 			["%s báo lúc %s" % (doc.ho_ten_xong or "", str(doc.luc_xong or "")[11:16]), "Ca: %s, %s" % (doc.ten_ca or "", doc.diem or ""),
-			"Lý do: %s" % (doc.ly_do or "")], link=get_url("/bep/cong-viec"), khoa="viec-khong:" + doc.name, ma_tin="ns_viec_khong")
+			"Lý do: %s" % (doc.ly_do or "")], link=get_url("/bep/cong-viec"), khoa="viec-khong:" + doc.name, ma_tin="ns_viec_khong",
+			chuong_rieng=lambda: chuong_theo_nguoi(_cc()._cd(), [doc], None, lambda rs: {}))
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "cong_viec: bao khong %s" % doc.name)
 
@@ -1468,11 +1470,15 @@ def dua_vao_danh_gia(thang=None, bo_phan=None):
 	if not duoi:
 		frappe.throw("Không có ai dưới mức trong tháng này.")
 	from vagabond import kenh_zalo
+	from vagabond.bao_cham_cong import chuong_theo_nguoi
 	from frappe.utils import get_url
+
+	def dong(ds):
+		return ["%s (%s): %s điểm, %d việc, %d lần muộn hoặc không xong" % (x["ho_ten"], x["ten_bo_phan"], x["tb"], x["so"], x["muon_khong"]) for x in ds]
 	khoa = "viec-danh-gia:%s:%s" % (thang, hashlib.sha1(",".join(sorted(x["nhan_vien"] for x in duoi)).encode()).hexdigest()[:12])
 	ten = kenh_zalo.bao_hoac_ghi_loi("viec", "tuyen_dung", "Điểm hoàn thành việc dưới mức %s, tháng %s" % (kq["muc_dat"], thang[5:] + "/" + thang[:4]),
-		["%s (%s): %s điểm, %d việc, %d lần muộn hoặc không xong" % (x["ho_ten"], x["ten_bo_phan"], x["tb"], x["so"], x["muon_khong"]) for x in duoi],
-		link=get_url("/bep/diem-viec"), khoa=khoa, ma_tin="ns_viec_danh_gia")
+		dong(duoi), link=get_url("/bep/diem-viec"), khoa=khoa, ma_tin="ns_viec_danh_gia",
+		chuong_rieng=lambda: chuong_theo_nguoi(cc._cd(), duoi, None, lambda rs: {"dong": dong(rs)}))
 	return {"so": len(duoi), "da_gui": 1 if ten else 0}
 
 
@@ -1673,6 +1679,12 @@ def nhac_truoc_han(chi_ma=None, bay_gio=None):
 	if not nhom:
 		return {"nhac": 0}
 	from vagabond import kenh_zalo
+	from vagabond.bao_cham_cong import chuong_theo_nguoi
+	tv = _thanh_vien(ung)[0]
+
+	def soan_rieng(rs):
+		nd, lk = _soan_nhac(rs, bg)
+		return {"noi_dung": nd, "link": lk}
 	n = 0
 	for (diem, ten_ca, han), tat_ca in sorted(nhom.items()):
 		for ds in nhac_viec.chia_lo(sorted(tat_ca, key=lambda x: x.name)):
@@ -1680,7 +1692,8 @@ def nhac_truoc_han(chi_ma=None, bay_gio=None):
 			ma = [v.name for v in ds]
 			ten = kenh_zalo.bao_hoac_ghi_loi("viec", "tuyen_dung", "Việc sắp tới hạn %s, %s" % (han[11:16], ten_ca), [],
 				link=link, khoa=nhac_viec.khoa("cv", "truoc_han", ma, han), ma_tin="ns_viec_nhac", kiem="viec_chua_xong",
-				nguon=nhac_viec.ghep_nguon(ma), noi_dung=noi_dung)
+				nguon=nhac_viec.ghep_nguon(ma), noi_dung=noi_dung,
+				chuong_rieng=lambda ds=ds: chuong_theo_nguoi(cc._cd(), ds, soan_rieng, soan_rieng, lambda v: tv.get(v.name) or []))
 			if not ten and kenh_zalo.co_nhom_nhan("viec", "tuyen_dung", "ns_viec_nhac"):
 				for v in ds:
 					frappe.db.sql("update `tab%s` set nhac=0 where name=%%s" % DT, (v.name,))

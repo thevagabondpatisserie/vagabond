@@ -35,8 +35,19 @@ var dtgLoai = '';      // chip loại tặng
 var dtgTim = '';       // ô tìm
 var dtgMo = {};        // mã đơn nào đang mở rộng
 var dtgChiTiet = {};   // chi tiết đã đọc về, khỏi hỏi lại máy chủ
+var dtgChon = {};      // v1183: đơn đủ chứng cứ đang được chọn để duyệt cùng lúc
+var dtgTienChon = 0, dtgDangDuyet = false;
+
+/* Khối chỉ đọc trên dòng tối đa hai dòng (AGENTS điều 17): lý do đầu trên một dòng, số lý do còn lại ở dòng hai.
+   Đủ mọi lý do nằm ở mục Máy đã kiểm khi bấm mở đơn. */
+function dtgCanXem(ds) {
+  if (!ds.length) return '';
+  return '<div style="margin-top:6px;font-size:13px;color:#9a3412;line-height:1.5"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' +
+    h(ds[0]) + '</div>' + (ds.length > 1 ? '<div>Và ' + (ds.length - 1) + ' lý do nữa, bấm để xem</div>' : '') + '</div>';
+}
 
 function dtgMauTt(tt) {
+  if (tt === 'Chưa khai xong') return ['#fef2f2', '#fecaca', '#b3261e'];
   if (tt === 'Chờ quản lý') return ['#fff7ed', '#fdba74', '#9a3412'];
   if (tt === 'Chờ duyệt') return ['#fffbeb', '#fcd34d', '#92400e'];
   if (tt === 'Đã duyệt') return ['#ecfdf3', '#a6f4c5', '#05603a'];
@@ -135,22 +146,29 @@ async function scrDuyetTang() {
   var cc = dtgCongCu(kq);
   html += dsCongCu(cc);
 
-  html += '<div class="sec">' + dong.length + ' đơn' +
-    (kq.con_nua ? ' trên tổng ' + kq.tong_dong : '') +
-    ' · bấm để xem từng món</div><div class="card">';
+  /* v1183: giám đốc thấy hai mục riêng. Đủ chứng cứ thì chọn rồi duyệt cùng lúc; Cần xem thì mở từng đơn. */
+  var du = [], xem = [], khac = [];
+  dong.forEach(function (r) { (!kq.duyet_duoc || !r.chung_cu ? khac : r.chung_cu.du ? du : xem).push(r); });
+  var conChon = {};
+  du.forEach(function (r) { if (dtgChon[r.name]) conChon[r.name] = 1; });
+  dtgChon = conChon;
   if (!dong.length) {
-    html += '<div class="emp" style="padding:24px"><div class="e1">🎁</div>' +
-      '<div>Không có đơn hàng tặng nào trong nhóm này.</div></div>';
+    html += '<div class="sec">0 đơn</div><div class="card">' + '<div class="emp" style="padding:24px"><div class="e1">🎁</div>' +
+      '<div>Không có đơn hàng tặng nào trong nhóm này.</div></div></div>';
   }
   var tenDiem = {};
   (kq.diem || []).forEach(function (o) { tenDiem[o.k] = o.ten; });
-  dong.forEach(function (r) {
-    var tt = r.chang === 'cho_quan_ly' ? 'Chờ quản lý' : (r.vgb_tang_duyet || 'Chờ duyệt');
+  var veDon = function (r) {
+    var tt = r.chang === 'chua_khai' ? 'Chưa khai xong' : r.chang === 'cho_quan_ly' ? 'Chờ quản lý' : (r.vgb_tang_duyet || 'Chờ duyệt');
     var m = dtgMauTt(tt);
     var mo = !!dtgMo[r.name];
+    var laDu = du.indexOf(r) >= 0;
     html += '<div class="hub" data-dtgm="' + h(r.name) + '" style="align-items:flex-start' +
       (r.cho_lau ? ';background:#fffbfb;border-left:3px solid #b3261e' : '') + '">' +
-      '<div class="hi">' + (r.da_ghi_so ? '✅' : (r.cho_lau ? '⚠️' : '🎁')) + '</div>' +
+      (laDu ? '<button type="button" data-dtgck="' + h(r.name) + '" role="checkbox" aria-checked="' + (dtgChon[r.name] ? 'true' : 'false') +
+        '" aria-label="Chọn đơn ' + h(r.custom_pancake_display_id || r.name) + '" style="flex:0 0 44px;width:44px;height:44px;border:0;background:transparent;' +
+        'padding:0;font-size:22px;color:#0f766e;cursor:pointer">' + (dtgChon[r.name] ? '☑' : '☐') + '</button>' :
+        '<div class="hi">' + (r.da_ghi_so ? '✅' : (r.cho_lau ? '⚠️' : '🎁')) + '</div>') +
       '<div class="ht"><div class="h1">' +
       h(r.custom_pancake_display_id ? '#' + r.custom_pancake_display_id : r.name) +
       ' · ' + h(r.customer_name || 'Khách lẻ') + '</div>' +
@@ -161,7 +179,7 @@ async function scrDuyetTang() {
         [tenDiem[r.diem_ban] || 'Chưa rõ điểm bán', '#f8fafc', '#e2e8f0', '#475467'],
         r.da_ghi_so ? ['Đã ghi sổ', '#ecfdf3', '#a6f4c5', '#05603a'] : null,
         r.cho_lau ? ['Chờ ' + r.cho_ngay + ' ngày', '#fef2f2', '#fecaca', '#b3261e'] : null,
-      ]) + '</div>' +
+      ]) + (xem.indexOf(r) >= 0 ? dtgCanXem(r.chung_cu.can_xem || []) : '') + '</div>' +
       '<div style="text-align:right;white-space:nowrap">' +
       '<b style="font-size:13.5px">' + money(r.grand_total) + '</b>' +
       '<div style="font-size:11px;color:#98a2b3">' + h(r.creation || '') + '</div></div></div>' +
@@ -173,8 +191,22 @@ async function scrDuyetTang() {
          Nam ngoai con duoc mot cai loi thu hai: bam vao trong phan chi
          tiet khong con lam dong sap hang lai. */
       (mo ? dtgThan(r, kq) : '');
-  });
-  html += '</div>';
+  };
+  var veMuc = function (tieuDe, ds, dau) {
+    if (!ds.length) return;
+    html += '<div class="sec">' + tieuDe + '</div>' + (dau || '') + '<div class="card">';
+    ds.forEach(veDon);
+    html += '</div>';
+  };
+  var soChon = Object.keys(dtgChon).length;
+  dtgTienChon = du.reduce(function (t, r) { return t + (dtgChon[r.name] ? Number(r.grand_total) || 0 : 0); }, 0);
+  veMuc('Đủ chứng cứ · ' + du.length + ' đơn', du,
+    '<div style="display:flex;gap:9px;margin:0 0 9px"><button class="btn gh" data-dtgtat="1" style="flex:1;margin:0;min-height:44px">' +
+    (soChon === du.length ? 'Bỏ chọn tất cả' : 'Chọn tất cả') + '</button><button class="btn" data-dtgduyetnhieu="1" style="flex:2;margin:0;min-height:44px"' +
+    (soChon ? '' : ' disabled') + '>' + (soChon ? 'Duyệt ' + soChon + ' đơn' : 'Chọn đơn để duyệt') + '</button></div>');
+  veMuc('Cần xem · ' + xem.length + ' đơn', xem);
+  veMuc((du.length || xem.length ? 'Đơn khác · ' : '') + khac.length + ' đơn' +
+    (kq.con_nua ? ' trên tổng ' + kq.tong_dong : '') + ' · bấm để xem từng món', khac);
 
   if (!conMan()) return;
   var than = frame(DTG_TEN, html, {
@@ -242,6 +274,14 @@ function dtgThan(r, kq) {
       'border:1px solid #fecaca;border-radius:8px;font-size:12px;color:#b3261e">' +
       'Đơn <b>Đền bù sự cố</b> chưa có ảnh chứng minh nên chưa duyệt được. ' +
       'Nhờ người lập đính ảnh vào đơn rồi bấm lưu lại.</div>';
+  }
+  /* v1183: từng mục máy đã kiểm, để người duyệt thấy vì sao đơn đủ hay chưa đủ. */
+  if (ct.chung_cu && (ct.chung_cu.muc || []).length) {
+    s += '<div style="margin-top:10px;font-size:13px;line-height:1.55"><b style="color:#475467">Máy đã kiểm</b>' +
+      ct.chung_cu.muc.map(function (m) {
+        return '<div style="display:flex;gap:7px;margin-top:3px;color:' + (m.dat === 1 ? '#05603a' : '#9a3412') + '"><span style="flex:none">' +
+          (m.dat === 1 ? '✓' : m.dat === 0 ? '!' : '?') + '</span><span style="min-width:0">' + h(m.ten) + ': ' + h(m.cau) + '</span></div>';
+      }).join('') + '</div>';
   }
   s += d('Mã đơn', r.name);
   /* So hoa don dien tu da xuat cho chinh don nay. Anh Viet 02/09/2026:
@@ -319,9 +359,50 @@ function dtgThan(r, kq) {
   return s + '</div>';
 }
 
+async function dtgDuyetNhieu() {
+  var ds = Object.keys(dtgChon);
+  if (!ds.length || dtgDangDuyet) return;
+  dtgDangDuyet = true;
+  var xong = 0, ghi = 0, loi = [], conMan = vgbManNay();
+  try {
+    if (!await xacNhan('Duyệt ' + ds.length + ' đơn tặng đủ chứng cứ, tổng ' + money(dtgTienChon) + ' đ? Mỗi đơn được ghi sổ và gửi phát hành hoá đơn nguyên giá theo cấu hình.')) return;
+    busy(true);
+    for (var i = 0; i < ds.length; i++) {
+      try {
+        var kq = await api('vagabond.hang_tang.duyet', { name: ds[i], y_kien: '', chi_khi_du: 1 });
+        if (kq.trang_thai === 'Đã duyệt') xong++;
+        if (kq.ghi_so) ghi++;
+        if (kq.loi) loi.push(ds[i] + ': ' + kq.loi);
+      } catch (e) { loi.push(ds[i] + ': ' + errMsg(e)); }
+      delete dtgChiTiet[ds[i]];
+    }
+  } finally { busy(false); dtgDangDuyet = false; }
+  dtgChon = {};
+  if (loi.length) await baoTin('Đã duyệt ' + xong + ' trên ' + ds.length + ' đơn, ghi sổ ' + ghi + ' đơn.\n\n' + loi.slice(0, 5).join('\n') + (loi.length > 5 ? '\nVà ' + (loi.length - 5) + ' đơn nữa chưa xong, vẫn còn trong danh sách.' : ''), 'Kết quả duyệt');
+  else toast('Đã duyệt và ghi sổ ' + ghi + ' đơn.', 4000);
+  if (conMan()) return go(scrDuyetTang, true);
+}
+
 async function dtgBam(ev) {
   var t;
   if (ev.target.closest('[data-dtgbc]')) return go(scrTangBaoCao);
+
+  /* v1183: chọn và duyệt nhiều đơn đủ chứng cứ. Máy chủ xét lại từng đơn, đơn nào vừa đổi thì bỏ lại. */
+  t = ev.target.closest('[data-dtgck]');
+  if (t) {
+    var maCk = t.getAttribute('data-dtgck');
+    if (dtgChon[maCk]) delete dtgChon[maCk]; else dtgChon[maCk] = 1;
+    return go(scrDuyetTang, true);
+  }
+  t = ev.target.closest('[data-dtgtat]');
+  if (t) {
+    var ck = Array.prototype.slice.call(root.querySelectorAll('[data-dtgck]')).map(function (o) { return o.getAttribute('data-dtgck'); });
+    var het = ck.every(function (m) { return dtgChon[m]; });
+    dtgChon = {};
+    if (!het) ck.forEach(function (m) { dtgChon[m] = 1; });
+    return go(scrDuyetTang, true);
+  }
+  if (ev.target.closest('[data-dtgduyetnhieu]')) return dtgDuyetNhieu();
 
   /* Sales Manager 28/09/2026: đơn tặng xong rồi vẫn phải mở lại được đúng
      tờ bill để tra, không phải đi tìm ở màn khác. */

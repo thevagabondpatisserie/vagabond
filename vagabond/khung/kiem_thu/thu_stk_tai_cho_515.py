@@ -57,6 +57,7 @@ def _chi_tiet(vai, tk):
 		patch.object(tra_truoc.frappe, "get_roles", lambda *a: vai), \
 		patch.object(tra_truoc.frappe, "session", SimpleNamespace(user="uyen@vgb")), \
 		patch.object(tra_truoc, "_dia_chi_ncc", lambda ma: ""), \
+		patch.object(tra_truoc, "_hoa_don", lambda ds: {}), \
 		patch.object(ncc, "_tai_khoan", lambda ma: tk):
 		return tra_truoc.chi_tiet_don("DMH-1")
 
