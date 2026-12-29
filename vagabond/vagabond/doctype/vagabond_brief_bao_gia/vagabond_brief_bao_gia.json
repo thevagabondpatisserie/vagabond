@@ -1,0 +1,127 @@
+{
+ "actions": [],
+ "creation": "2026-12-29 17:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "nha_in",
+  "ten_nha_in",
+  "so_luong",
+  "tong",
+  "ngay_giao",
+  "ghi_chu",
+  "file_url",
+  "ten_tep",
+  "trang_thai",
+  "ly_do",
+  "nguoi",
+  "luc",
+  "tu_link",
+  "khoa_gui"
+ ],
+ "fields": [
+  {
+   "fieldname": "nha_in",
+   "fieldtype": "Link",
+   "label": "Nhà in",
+   "read_only": 1,
+   "options": "Supplier",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ten_nha_in",
+   "fieldtype": "Data",
+   "label": "Tên nhà in chưa có trong danh mục",
+   "read_only": 1
+  },
+  {
+   "fieldname": "so_luong",
+   "fieldtype": "Float",
+   "label": "Số lượng",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "tong",
+   "fieldtype": "Currency",
+   "label": "Tổng tiền đã gồm thuế",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ngay_giao",
+   "fieldtype": "Date",
+   "label": "Hẹn giao",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ghi_chu",
+   "fieldtype": "Small Text",
+   "label": "Ghi chú",
+   "read_only": 1
+  },
+  {
+   "fieldname": "file_url",
+   "fieldtype": "Data",
+   "label": "Tệp báo giá",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ten_tep",
+   "fieldtype": "Data",
+   "label": "Tên tệp",
+   "read_only": 1
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Trạng thái",
+   "read_only": 1,
+   "options": "Chờ duyệt\nĐã duyệt\nChưa đồng ý\nKhông chọn\nĐã thay",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ly_do",
+   "fieldtype": "Small Text",
+   "label": "Lý do",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi",
+   "fieldtype": "Link",
+   "label": "Người ghi",
+   "read_only": 1,
+   "options": "User"
+  },
+  {
+   "fieldname": "luc",
+   "fieldtype": "Datetime",
+   "label": "Lúc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tu_link",
+   "fieldtype": "Check",
+   "label": "Nhà in gửi qua link",
+   "read_only": 1
+  },
+  {
+   "fieldname": "khoa_gui",
+   "fieldtype": "Data",
+   "label": "Khoá lượt gửi",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-29 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vagabond",
+ "name": "Vagabond Brief Bao Gia",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "editable_grid": 0
+}

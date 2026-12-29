@@ -85,7 +85,7 @@ LOAI_CUA_MA = {
 	"kho_kiem_ke_sang": "v11",
 	"kho_nhap_cho_kiem": "v12", "kho_chuyen_chua_nhan": "v12", "kho_ycdc_moi": "v12", "kho_huy_cho_ghi_so": "v12",
 	"bgd_kiem_ke_qua_han": "v13", "kho_kiem_ke_cho_duyet": "v13", "kho_kiem_ke_qua_han": "v13",
-	"tm_yeu_cau_mua": "v14", "tm_don_mua_tre_hen": "v14", "tm_hang_ve_chua_hoa_don": "v14", "tm_gom_mua": "v14",
+	"tm_yeu_cau_mua": "v14", "tm_gia_in": "v14", "tm_don_mua_tre_hen": "v14", "tm_hang_ve_chua_hoa_don": "v14", "tm_gom_mua": "v14",
 	"tm_du_chi": "v14",
 	# v1053: giao dư, hoá đơn lệch hàng đã nhận.
 	"tm_hang_giao_du": "v14", "tm_lech_phieu_giao": "v14", "kho_tra_hang_du": "v12",

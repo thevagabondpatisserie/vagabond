@@ -12,6 +12,18 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1205
+- Gửi nhà in và ghi báo giá in
+- Đặt in: duyệt giá, in lại
+- Giao brief thiết kế cho Designer
+- Góp ý và duyệt bản thiết kế
+Mới: Bao bì, In ấn duyệt mẫu xong thì ghi báo giá nhà in, Thu mua duyệt giá, đặt in ngay trên brief; file in, báo giá, giá lần trước nằm chung một chỗ. | Đặt in: duyệt giá, in lại
+Mới: Nút Gửi nhà in tạo link để dán vào Zalo; nhà in xem file, chất liệu, quy cách và điền giá ngay trên link, giá vào thẳng brief. | Gửi nhà in và ghi báo giá in
+Mới: In lại mẫu cũ một lần bấm, file đã duyệt có sẵn. | Đặt in: duyệt giá, in lại
+Mới: Bao bì, In ấn có ô In cho ai và nút Đã có file in để khỏi qua bước thiết kế. | Giao brief thiết kế cho Designer
+Việc Marketing: Mẫu in duyệt xong thì designer bấm Gửi nhà in, dán link vào Zalo cho nhà in; chờ Thu mua duyệt giá rồi mới đặt in. | Gửi nhà in và ghi báo giá in
+Việc Kế toán / Thu mua: Thu mua duyệt giá in ở Brief thiết kế khi có tin; cần đơn mua thì bấm Soạn đơn mua. | Đặt in: duyệt giá, in lại
+
 ## v1204
 - Madeleine: tiếng chuông khi khách nhắn
 Mới: Khách nhắn tới thì máy đang mở app kêu tiếng chuông, chọn được ba kiểu hoặc tắt trên từng máy. | Madeleine: tiếng chuông khi khách nhắn

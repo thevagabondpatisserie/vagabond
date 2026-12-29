@@ -357,6 +357,8 @@ TIN = {
 		"08:00 mỗi sáng, đơn mua đã qua ngày hẹn mà hàng chưa về đủ.", "viec", "kho"),
 	"tm_hang_ve_chua_hoa_don": ("Thu mua", "Hàng về quá 3 ngày chưa có hoá đơn (08:25)",
 		"08:25 mỗi sáng, phiếu nhập đã ghi sổ quá 3 ngày mà chưa có hoá đơn mua.", "viec", "kho"),
+	"tm_gia_in": ("Thu mua", "Báo giá in chờ duyệt",
+		"Có báo giá của nhà in cho bao bì, ấn phẩm: gửi riêng Thu mua để duyệt giá.", "viec", "cong_no"),
 	"tm_gom_mua": ("Thu mua", "Yêu cầu mua chờ gom thành đơn mua",
 		"09:00 và 15:00 (sửa được): còn yêu cầu mua các bộ phận đã gửi mà thu mua chưa gom.", "viec", "kho"),
 	"tm_hstt_tra_lai": ("Thu mua", "Hồ sơ thanh toán của bạn bị từ chối",
@@ -487,7 +489,7 @@ TIN = {
 		"Giám đốc vừa duyệt, đồng ý nội dung hoặc trả lại kèm góp ý một bài đăng gửi giám đốc duyệt.", "viec", "don_web"),
 	# v949 (anh Việt 22/12/2026): brief thiết kế (brief_thiet_ke.py), gửi riêng đúng người tới lượt.
 	"mkt_brief": ("Marketing", "Brief thiết kế tới lượt bạn",
-		"Brief mới, đổi yêu cầu, bản chờ duyệt, cần sửa, đã duyệt, tới hạn (08:20): gửi riêng đúng người giữ.", "viec", "don_web"),
+		"Brief mới, đổi yêu cầu, chờ duyệt, cần sửa, đã duyệt, tới hạn (08:20), giá in: gửi riêng đúng người giữ.", "viec", "don_web"),
 	# v1073 (anh Việt chọn 26/12/2026): bánh làm để chụp hình (banh_chup_hinh.py), gửi riêng người xin.
 	"mkt_banh_chup_xong": ("Marketing", "Bánh chụp hình đã xong",
 		"Bếp vừa làm xong bánh xin để chụp hình, quay phim: gửi riêng người xin, kèm phiếu xuất dùng đã soạn sẵn.", "viec", "don_web"),
@@ -648,6 +650,7 @@ def chu_chua_nhom(loai, chu_de, nguon=None, ma_tin=None):
 # vá của bản đó tích thêm mã mới (tich_theo_moc). Nhóm để trống Tin nhận vẫn nhận tất.
 TIN_MOC = {
 	"mkt_brief": "mkt_bai_cho_duyet",
+	"tm_gia_in": "tm_yeu_cau_mua",
 	"bgd_brief_cho_duyet": "bgd_app_cho_duyet",
 	"mkt_ke_hoach": "mkt_bai_cho_duyet",
 	"mkt_khach_si_hen": "mkt_bai_cho_duyet",
