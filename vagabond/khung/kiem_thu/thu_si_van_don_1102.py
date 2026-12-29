@@ -34,6 +34,11 @@ def _chuan():
 
 	la("tách địa chỉ đã lưu", [tach_dia_chi(x) for x in ("12 Đường Thử, Phường Sài Gòn, TP. Hồ Chí Minh", "9 Tân Sơn, Phường Tân Sơn", "5 Đường Thử, Quận 7, Phường Tân Mỹ")],
 		[("12 Đường Thử", "84_VN12901"), ("9 Tân Sơn", "84_VN12961"), ("5 Đường Thử, Quận 7", "84_VN12920")])
+	# Codex #1199: quận viết tắt hay viết trống thì phường trong dòng là phường CŨ, không gán mã phường mới trùng tên.
+	for x in ("5 Đường Thử, Phường Tân Phú, Q.7, TP.HCM", "5 Đường Thử, P. Tân Phú, Q7", "5 Đường Thử, Phường Tân Phú, q 7, TP. Hồ Chí Minh", "5 Đường Thử, Q.7, Phường Tân Phú, TP.HCM",
+			"5 Đường Thử, Q.7, Phường Tân Phú", "5 Đường Thử, Phường Tân Phú, Tân Phú, TP.HCM", "5 Đường Thử, Phường Tân Phú, Thủ Đức", "5 Đường Thử, P. Tân Phú, Q. Tân Phú", "5 Đường Thử, P. Tân Phú, D7, HCMC"):
+		la("giữ nguyên: " + x, tach_dia_chi(x), (x, ""))
+	la("quận khớp phường nối cuối dòng", tach_dia_chi("5 Đường Thử, Q.7, Phường Tân Mỹ")[1] != "", True)
 	la("không chắc thì giữ nguyên cả dòng", [tach_dia_chi(x) for x in ("5 Đường Thử, Phường Tân Phú, Quận 7", "12 Đường Thử, Phường Mẫu", "Phường Sài Gòn", None)],
 		[("5 Đường Thử, Phường Tân Phú, Quận 7", ""), ("12 Đường Thử, Phường Mẫu", ""), ("Phường Sài Gòn", ""), ("", "")])
 	nem("quá ngắn", lambda: sv.chuan_giao({"dia_chi": "Q1"}), ValueError)
