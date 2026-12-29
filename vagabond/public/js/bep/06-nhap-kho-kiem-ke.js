@@ -1560,12 +1560,18 @@ function kkPackHtml(r, i, live) {
     '</div></div>';
 }
 
+/* dang dem mu thi khong noi gi ve ton so, ke ca "may chua co ton" */
+function kkCauTon(r) {
+  if (kk.mu) return '';
+  return kkNum(r.ton_he_thong) ? ' · máy đang có ' + num(r.ton_he_thong) + ' ' + r.dvt : ' · máy chưa có tồn';
+}
+
 /* mo bang dem theo quy cach cho 1 dong da co tren phieu */
 async function kkPackAsk(i) {
   if (!kkLive()) return;
   var r = kk.rows[i];
   var v = await kkCountSheet(r.item_name,
-    r.item_code + (kkNum(r.ton_he_thong) ? ' · máy đang có ' + num(r.ton_he_thong) + ' ' + r.dvt : ' · máy chưa có tồn'),
+    r.item_code + kkCauTon(r),
     r, r.cach_dem);
   if (v === null) return;
   r.so_luong = v.qty; r.cach_dem = v.enc; r.da_dem = 1;
@@ -2109,7 +2115,7 @@ async function kkDel(i) {
 async function kkAddAsk(code) {
   if (!kkLive()) return;
   var i = kkAdd(code), r = kk.rows[i];
-  var v = await kkCountSheet(r.item_name, r.item_code + (kkNum(r.ton_he_thong) ? ' · máy đang có ' + num(r.ton_he_thong) + ' ' + r.dvt : ' · máy chưa có tồn'), r, r.cach_dem);
+  var v = await kkCountSheet(r.item_name, r.item_code + kkCauTon(r), r, r.cach_dem);
   if (v === null) { if (!r.da_dem) kk.rows.splice(i, 1); kkDraw(); return; }
   r.so_luong = v.qty; r.cach_dem = v.enc; r.da_dem = 1;
   kkTouch(); kkDraw();

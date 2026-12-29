@@ -720,7 +720,9 @@ def mo_phieu(name):
 	_duoc_dem()
 	doc = frappe.get_doc("Phieu Kiem Ke", name)
 	quan_ly = _la_quan_ly()
-	hien = kho_sap.duoc_thay_ton_so(doc.trang_thai, quan_ly)
+	# v1185: phieu Dem hom nay che voi MOI nguoi khi dang dem. Thu kho co vai Stock Manager,
+	# tinh la quan ly, nen truoc day nguoi dem Kho tong thay san so may roi go theo.
+	hien = kho_sap.duoc_thay_ton_so(doc.trang_thai, quan_ly and not tu_ghi_so_duoc(doc))
 	ra = doc.as_dict()
 	ra["items"] = kho_sap.che_ton_so(ra.get("items") or [], hien)
 	ra["dem_mu"] = 0 if hien else 1
@@ -988,6 +990,8 @@ def _thu_ghi_so(name, kho):
 	try:
 		kq = _ghi_so(name, _vao_tu_dong(kho), tu_dong=True)
 		frappe.db.commit()
+		if not kq["khong_doi"]:
+			_bao_giam_doc_lech(name)
 		return {"ok": 1, "da_ghi": 1, "name": kq["name"], "khong_doi": kq["khong_doi"]}
 	except frappe.ValidationError as e:
 		ly_do = frappe.utils.strip_html(str(e))[:300]
@@ -1005,6 +1009,35 @@ def _thu_ghi_so(name, kho):
 	tin_kho.bao_dem_chua_vao_so(frappe.get_doc("Phieu Kiem Ke", name), ly_do)
 	frappe.db.commit()
 	return {"ok": 1, "da_ghi": 0, "ly_do": ly_do}
+
+
+def cau_lech(doc):
+	"""THUAN: cac dong lech cua phieu, lech theo ty le lon len truoc: "Khăn mẫu: máy 150, đếm 120, lệch -30 Cái"."""
+	from vagabond.tin_kho import so
+
+	ds = [(flt(r.get("ton_he_thong")), flt(r.get("so_luong")), r) for r in doc.get("items") or [] if cint(r.get("da_dem"))]
+	ds = [x for x in ds if abs(x[1] - x[0]) > 0.0005]
+	ds.sort(key=lambda x: -abs(x[1] - x[0]) / (abs(x[0]) or 1.0))
+	return ["%s: máy %s, đếm %s, lệch %s %s" % (r.get("item_name") or r.get("item_code"), so(t), so(d), so(d - t), r.get("dvt") or "")
+		for t, d, r in ds]
+
+
+def _bao_giam_doc_lech(name):
+	"""v1185: phieu Dem hom nay vao so khong qua ai duyet, nen so lech phai toi chuong app cua
+	giam doc, mot lan moi phieu. Goi SAU commit; bao hong khong duoc lam hong viec chot."""
+	try:
+		from vagabond import thong_bao
+		from vagabond.bao_cham_cong import _giam_doc
+
+		doc = frappe.get_doc("Phieu Kiem Ke", name)
+		ds = cau_lech(doc)
+		if not ds:
+			return
+		than = "; ".join(ds[:3]) + ("; và %d món nữa" % (len(ds) - 3) if len(ds) > 3 else "")
+		for u in sorted(_giam_doc()):
+			thong_bao.gui(u, "Đếm lệch %d món" % len(ds), "%s. %s" % (ten_noi_dem(doc.get("kho")), than), "/kiem-ke", "kk-lech-" + str(name))
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "kiem_ke: bao dem lech")
 
 
 @frappe.whitelist(methods=["POST"])

@@ -711,8 +711,9 @@ Mỗi sáng 07:30 bot gửi nhóm Zalo bếp, Kho tên 10 món cần đếm. Má
 
 **Lưu ý**
 - Vào sổ rồi thì không sửa lại trên app được. Lỡ gõ sai thì báo kế toán.
-- Máy lấy giá vốn trên sổ kho và tài khoản chênh lệch kế toán chọn lần trước.
-- Bấm lại thẻ trong ngày là mở đúng phiếu đang đếm, không tạo phiếu mới.
+- Giá vốn theo sổ kho, tài khoản theo lần kế toán chọn trước.
+- Đang đếm thì không ai thấy số tồn trên máy. Lệch thì báo giám đốc.
+- Bấm lại thẻ trong ngày là mở lại phiếu đó.
 - Phiếu bị huỷ hay đếm dở chưa chốt thì món đó chưa tính là đã đếm, máy chia lại.
 - Có thẻ: kho nguyên liệu ba bếp, Kho tổng 307 (chỉ bộ phận Kho thấy). Kho khác lập phiếu bằng dấu +.
 

@@ -303,4 +303,45 @@ def _hanh_vi():
 	js = GOI / "khung" / "kiem_thu" / "hanh_vi" / "dem_ngay_vao_so_1085.js"
 	r = subprocess.run(["node", str(js)], capture_output=True, text=True, timeout=60, cwd=str(GOI.parent))
 	la(r.stdout + r.stderr, r.returncode, 0)
-	dung("đủ 7 ca", "PASS 7 ca" in r.stdout)
+	dung("đủ 8 ca", "PASS 8 ca" in r.stdout)
+
+
+@ca("v1185: thủ kho có vai quản lý vẫn không thấy tồn sổ khi đang đếm phiếu Đếm hôm nay; chốt xong thì thấy; phiếu lập tay như cũ")
+def _che_voi_quan_ly():
+	def mo(quan_ly, **k):
+		d = _phieu(**k)
+		d.as_dict = lambda: dict(vars(d), items=[dict(vars(r)) for r in d.items])
+		with um.patch.object(kk, "_duoc_dem", lambda: None), um.patch.object(_fr, "get_doc", lambda *a, **k: d), \
+				um.patch.object(kk, "_la_quan_ly", lambda: quan_ly), um.patch.object(kk, "moc_dem", lambda x: None):
+			r = kk.mo_phieu("KK-1")
+		return r["dem_mu"], r["items"][0]["ton_he_thong"]
+	la("quản lý, đang đếm", mo(True, kho=TONG), (1, None))
+	la("người đếm thường", mo(False, kho=TONG), (1, None))
+	la("chốt xong quản lý thấy", mo(True, kho=TONG, trang_thai="Đã ghi sổ"), (0, 1000))
+	la("phiếu lập tay, quản lý vẫn thấy hai cột", mo(True, vgb_may_chia=0, ghi_chu="Cuối tháng"), (0, 1000))
+
+
+@ca("v1185: phiếu Đếm hôm nay vào sổ mà lệch thì chuông app giám đốc một lần, nêu món lệch nặng trước; khớp, chưa vào sổ, bấm lại thì không báo")
+def _bao_lech():
+	from vagabond import bao_cham_cong, thong_bao
+
+	def chay(sl, kd=False, hong=False, **k):
+		gui = []
+		p = _phieu(kho=TONG, items=[Phieu(item_code="A", item_name="Bột mẫu", dvt="Gram", da_dem=1, so_luong=9900, ton_he_thong=10000),
+			Phieu(item_code="B", item_name="Khăn mẫu", dvt="Cái", da_dem=1, so_luong=sl, ton_he_thong=150)], **k)
+
+		def ghi(ten, td, nk):
+			if hong:
+				raise _fr.ValidationError("chưa có giá vốn")
+			p.trang_thai = "Đã ghi sổ"
+			return {"name": "PKK-1", "khong_doi": kd}
+		with _la_ai(duyet=True)[1], um.patch.object(bao_cham_cong, "_giam_doc", lambda: {"gd@vi-du.vn"}), \
+				um.patch.object(thong_bao, "gui", lambda *a, **k: gui.append(a)):
+			_chot(p, ghi)
+			_chot(p, ghi)
+		return gui
+	g = chay(120)
+	la("một chuông cho giám đốc", [(x[0], x[1], x[3]) for x in g], [("gd@vi-du.vn", "Đếm lệch 2 món", "/kiem-ke")])
+	dung("món lệch nặng đứng trước: %s" % g, g[0][2].startswith("Kho tổng 307. Khăn mẫu: máy 150, đếm 120, lệch -30 Cái; Bột mẫu"))
+	la("sổ không đổi thì im", chay(150, kd=True), [])
+	la("chưa vào sổ được thì im", chay(120, hong=True), [])
