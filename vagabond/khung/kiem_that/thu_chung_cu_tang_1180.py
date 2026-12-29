@@ -4,6 +4,7 @@ Tầng khung chốt phép thuần. Tầng này hỏi ERPNext thật: hook before
 trên đủ giá bán (đối chiếu bảng giá tới số tiền, chiều Nợ/Có, đúng tài khoản); các câu đọc chứng cứ chạy được trên cột
 thật; tiền về sau khi duyệt thì không có sổ nào được ghi. Món, khách, chương trình, mã giảm đều của ca (#592)."""
 
+from functools import wraps
 from unittest.mock import patch
 
 import frappe
@@ -12,11 +13,36 @@ from vagabond import chung_cu_tang as cc
 from vagabond import hang_tang as ht
 from vagabond import khuyen_mai
 from vagabond.khung.kiem_that import nen
-from vagabond.khung.kiem_that.nen import ca, dung, la
+from vagabond.khung.kiem_that.nen import ca as _ca, dung, la
 from vagabond.khung.kiem_that.thu_hang_tang_227 import _gl, _hoa_don
 from vagabond.khung.kiem_that.thu_mua_vu_web_693 import _mon
 
 GIA = 108000
+SI = "Sales Invoice"
+
+
+def _cua_ca():
+	return [t for dt, t in nen._DA_TAO if dt == SI] or [""]
+
+
+def ca(ten):
+	"""Mọi câu đọc danh sách Sales Invoice trong ca chỉ thấy đơn do ca dựng (#592, Codex #1183): lịch sử tặng của
+	cùng người xin hay cùng khách có sẵn trên site không được đọc, không làm lệch kết quả."""
+	def boc(ham):
+		@wraps(ham)
+		def chay():
+			goc = frappe.get_all
+
+			def chi_cua_ca(dt, *a, **k):
+				if dt == SI:
+					loc = k.get("filters") or {}
+					loc = [[o, *v] if isinstance(v, (list, tuple)) else [o, "=", v] for o, v in loc.items()] if isinstance(loc, dict) else list(loc)
+					k = dict(k, filters=loc + [["name", "in", _cua_ca()]])
+				return goc(dt, *a, **k)
+			with patch.object(frappe, "get_all", chi_cua_ca):
+				ham()
+		return _ca(ten)(chay)
+	return boc
 
 
 def _them(dt, **k):
@@ -125,6 +151,13 @@ def _doc_that():
 	for k, mong in (("ly_do", 1), ("tien", 1), ("loai", 1), ("gia", 1), ("gia_tri", 1)):
 		la(k + ": " + muc[k]["cau"], muc[k]["dat"], mong)
 	dung("đếm được số lần tặng", muc["tan_suat"]["dat"] is not None)
+	dem = lambda: cc._tan_suat_cua(frappe.get_all(SI, filters={"name": hd.name}, fields=cc.O_DON))[hd.name]  # noqa: E731
+	la("chỉ đếm đơn của ca", dem(), (0, 0))
+	hai = _don()
+	la("thêm một đơn cùng người lập, khác khách", dem(), (0, 1))
+	nen._DA_TAO.remove((SI, hai.name))
+	la("đơn ngoài danh sách của ca thì không đọc", dem(), (0, 0))
+	nen._DA_TAO.append((SI, hai.name))
 	la("đủ khi và chỉ khi mọi mục đạt", kq["du"], int(all(m["dat"] == 1 for m in kq["muc"])))
 	la("số tiền khách trả", cc._tien([frappe._dict(name=hd.name, custom_pancake_id="", custom_pancake_display_id="")]), {hd.name: 0})
 	dong = frappe.get_doc({"doctype": "Vagabond Dong Thanh Toan", "parent": hd.name, "parenttype": "Sales Invoice",

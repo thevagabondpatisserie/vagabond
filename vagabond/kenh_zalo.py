@@ -1720,14 +1720,18 @@ def _ghi_hop_thu(tin):
 
 def _chuong_tung_nguoi(tin, rieng, khoa, link_chung):
 	"""v1180: mỗi người một dòng chuông của riêng họ (chuong.py lọc theo nguoi_giu), kèm thông báo điện thoại
-	SAU commit. Cùng khoá thì dòng đã có, không báo lần hai."""
+	SAU commit. Cùng khoá thì dòng đã có, không báo lần hai.
+
+	Bản riêng không đổi chữ nào ({} hay chỉ có link) thì đọc nguyên nội dung chung. Đã có tiêu đề hay dòng riêng thì
+	KHÔNG lấy dòng chung: dòng chung có thể kê tên người khác."""
 	from vagabond import lien_ket_app
 	from vagabond import nguoi_giu as ng
 
 	for u, x in sorted(rieng.items()):
 		link = lien_ket_app.doi_mot_link(x["link"]) if x.get("link") else link_chung
 		td = x.get("tieu_de") or tin.get("tieu_de")
-		nd = tin_soan_san(lien_ket_app.doi_tin(x.get("noi_dung"))) or soan_tin(tin.get("loai"), td, x.get("dong") or [],
+		dong = (x if "dong" in x or x.get("tieu_de") else tin).get("dong") or []
+		nd = tin_soan_san(lien_ket_app.doi_tin(x.get("noi_dung"))) or soan_tin(tin.get("loai"), td, dong,
 			link, tin.get("nguoi"), tin.get("han"))
 		if khong_duoc_tien(tin.get("ma_tin")):
 			nd, _bo = bo_dong_tien(nd)

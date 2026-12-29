@@ -100,8 +100,9 @@ def _rieng():
 	la("số đỏ đếm cả tin riêng", c._chay("dem", "Bếp Baker - TV", so=so, viec=0)[0]["tin"], 1)
 
 
-def _ghi(nhom, **them):
-	"""Chạy _ghi_hop_thu thật với danh sách nhóm giả. Trả (kết quả, các dòng sổ, số lần hỏi chuong_rieng, tin)."""
+def _ghi(nhom, noi_dung=None, **them):
+	"""Chạy _ghi_hop_thu thật với danh sách nhóm giả. Trả (kết quả, các dòng sổ, số lần hỏi chuong_rieng, tin).
+	noi_dung: danh sách để nhận nguyên văn từng dòng sổ."""
 	dong, hoi = [], []
 
 	def rieng():
@@ -111,7 +112,7 @@ def _ghi(nhom, **them):
 		"link": "https://vagabond.test/bep/cham-cong", "chuong_rieng": rieng}, **them)
 	db = types.SimpleNamespace(after_commit=types.SimpleNamespace(add=lambda f: None))
 	with um.patch.object(kz, "_cac_nhom", lambda: nhom), um.patch.object(kz.frappe, "db", db, create=True), \
-			um.patch.object(kz, "_them_dong", lambda t, nd, n, ten, tt, an=False: dong.append((n["ten_nhom"], n.get("nguoi_giu"), tt, nd.split("\n")[0])) or ten):
+			um.patch.object(kz, "_them_dong", lambda t, nd, n, ten, tt, an=False: dong.append((n["ten_nhom"], n.get("nguoi_giu"), tt, nd.split("\n")[0])) or noi_dung is not None and noi_dung.append(nd) or ten):
 		ra = kz._ghi_hop_thu(tin)
 	return ra, dong, len(hoi), tin
 
@@ -129,6 +130,21 @@ def _khong_nhom():
 	la("có nhóm: gửi Zalo, không hỏi người riêng", (len(ra), [d[0] for d in dong], hoi, tin.get("co_chuong")), (1, ["Nhóm Thử"], 0, None))
 	ra, dong, _, tin = _ghi([], ma_tin="ma_la", chuong_rieng=None)
 	la("mã không khai: không dòng nào, nơi gọi ghi Error Log", (ra, dong, tin.get("co_chuong")), ([], [], None))
+
+
+@ca("v1180 Codex #1183: bản riêng không đổi chữ nào thì giữ đủ dòng chi tiết chung; có tiêu đề riêng hoặc chủ động bỏ dòng thì KHÔNG lộ dòng chung")
+def _giu_noi_dung():
+	chung = ["Mạng 203.0.113.9 ở Điểm Mẫu", "Bấm Thêm mạng này"]
+
+	def nd(x):
+		ra = []
+		_ghi([], ra, dong=chung, chuong_rieng=lambda: {"a@x.test": x})
+		return [d in ra[0] for d in chung]
+	la("rỗng: đọc nguyên nội dung chung", nd({}), [True, True])
+	la("chỉ đổi link", nd({"link": "https://vagabond.test/bep/x"}), [True, True])
+	la("chủ động bỏ chi tiết", nd({"dong": []}), [False, False])
+	la("dòng riêng", nd({"dong": ["Riêng"]}), [False, False])
+	la("tiêu đề riêng không kéo dòng chung có tên người khác", nd({"tieu_de": "Bạn chưa chấm ra"}), [False, False])
 
 
 @ca("v1180 không ghi Error Log khi tin đã vào chuông; không có chuông thì vẫn ghi")
