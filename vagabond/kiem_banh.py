@@ -33,7 +33,7 @@ import frappe
 from frappe.utils import add_days, getdate, now_datetime
 
 from vagabond import pancake_nhip, tat_ban_web
-from vagabond import quyen_kiem_banh
+from vagabond import kiem_cuoi_ngay_thuan, quyen_kiem_banh
 from vagabond.anh_web import chon_anh
 from vagabond.lib import PANCAKE, TIMEOUT, cache_get, cfg, giau_khoa, key
 
@@ -195,6 +195,27 @@ def _keo_don(c, k, update_status, dau, cuoi):
 		"Số trên bảng sẽ thiếu. Báo quản trị hệ thống để nới mức kéo."
 		% (MAX_TRANG * 100),
 	)
+
+
+def dat_chua_roi(doc):
+	"""v1200: ghi vào từng dòng số bánh của đơn hôm nay CÒN trong tủ (chưa ai chở, khách chưa lấy). KHÔNG tự lưu.
+	Đọc hỏng thì giữ số cũ."""
+	from vagabond.trang_don_thuan import dang_giao
+
+	try:
+		don = kiem_cuoi_ngay_thuan.doc_don(getattr(doc, "don_trong_ngay", None))
+		vd = []
+		ma = sorted({x[0] for x in don if x[0]})
+		for i in range(0, len(ma), 200):
+			vd += frappe.get_all("Van Don", filters={"pancake_id": ["in", ma[i:i + 200]]},
+					fields=["pancake_id", "trang_thai", "roi_bep_luc", "kenh", "tracking_url"], order_by="modified asc",
+					limit_page_length=0, ignore_permissions=True)
+		con = kiem_cuoi_ngay_thuan.chua_roi(don, kiem_cuoi_ngay_thuan.chon_van_don(vd), dang_giao)
+	except Exception:
+		frappe.log_error(title="Kiểm bánh: chưa đọc được đơn còn trong tủ", message=frappe.get_traceback())
+		return
+	for d in doc.dong:
+		d.chua_roi = con.get(d.ma_hang, 0)
 
 
 def _loi_theo_ma(ma):
@@ -408,13 +429,9 @@ def chuyen_ton(d, ngay, ban):
 	vào lô cũ trước: ton_cu -> ton_d2 -> ton_d1 -> sx; phần còn dư lùi một bậc
 	tuổi. Một nguồn cho chốt ngày và cho lần chuyển lại sau chốt (v660).
 	"""
-	lo = [
-		[int(d.get("ton_cu") or 0), d.get("nsx_cu")],
-		[int(d.get("ton_d2") or 0), d.get("nsx_d2")],
-		[int(d.get("ton_d1") or 0), d.get("nsx_d1")],
-		[int(d.get("sx") or 0), ngay],
-	]
-	tru_theo_lo(lo, ban)
+	# v1200: món đã đếm thì chuyển theo số đếm của từng ngày làm, trừ phần rời tủ sau lúc đếm.
+	lo = kiem_cuoi_ngay_thuan.lo_chuyen(d, ngay)
+	tru_theo_lo(lo, kiem_cuoi_ngay_thuan.tru_khi_chuyen(d, ban))
 	# lo[0]+lo[1] dồn thành "cũ hơn" của ngày mai, lấy NSX cũ nhất làm mốc
 	cu = lo[0][0] + lo[1][0]
 	nsx_cu = lo[0][1] if lo[0][0] else (lo[1][1] if lo[1][0] else None)
@@ -453,7 +470,8 @@ def co_dau_vet(d):
 			return True
 		if int(d.get("may_chuyen_" + o) or 0):
 			return True
-	return bool((d.get("kiem_dem_ghi") or "").strip() not in ("", "{}"))
+	# v1200: đã đếm tủ, kể cả đếm ra 0, cũng là dấu vết.
+	return bool(int(d.get("da_dem") or 0) or (d.get("kiem_dem_ghi") or "").strip() not in ("", "{}"))
 
 
 def dong_duoc_xoa(d):
@@ -787,6 +805,10 @@ def _dong_bo_mot_lan(ngay=None):
 		if ten_p and not d.ten_banh:
 			d.ten_banh = ten_p
 
+	theo_doi = {str(x).upper() for x in dang_theo_doi}
+	doc.don_trong_ngay = json.dumps(kiem_cuoi_ngay_thuan.don_cua_ngay(chot_don,
+		lambda ma: ma.upper().startswith(TIEN_TO_MA) or ma.upper() in theo_doi, BO_QUA_TT))
+	dat_chua_roi(doc)
 	doc.dong_bo_luc = now_datetime()
 	doc.save(ignore_permissions=True)
 	# v671: hôm nay và ngày mai đều là nguồn số của web theo cột Có thể bán, cột
@@ -1097,6 +1119,8 @@ def bang(ngay=None):
 	ma = "KB-%s" % ngay
 	if not frappe.db.exists("Kiem Banh Ngay", ma):
 		return {"ngay": str(ngay), "co_so": 0, "dong": []}
+	from vagabond import kiem_cuoi_ngay
+
 	doc = frappe.get_doc("Kiem Banh Ngay", ma)
 	tat = tat_ban_web.bang([d.ma_hang for d in doc.dong], ngay)
 	ten = _ten_nguoi_sx({d.get("sx_nguoi") for d in doc.dong if d.get("sx_nguoi")})
@@ -1115,6 +1139,8 @@ def bang(ngay=None):
 				"ton_d2": d.ton_d2 or 0, "nsx_d2": str(d.nsx_d2 or ""),
 				"ton_d1": d.ton_d1 or 0, "nsx_d1": str(d.nsx_d1 or ""),
 				"sx": d.sx or 0, "huy": d.huy or 0, "da_dat": d.da_dat or 0,
+				# v1200: kết quả đếm tủ; chưa đếm thì trống, số máy không lộ ra trước khi đếm.
+				"dem": kiem_cuoi_ngay.ket_qua(True, d),
 				# v653: ai sửa ô Bếp làm lần gần nhất, chữ ngắn "Hân 21:05".
 				"sx_ai": ai_sua_sx(d, ten),
 				"phat_sinh": d.phat_sinh or 0, "ten_khach_ps": d.ten_khach_ps or "",
@@ -1343,6 +1369,7 @@ def chot_ngay(ngay=None):
 	# lần đều bị chen thì DỪNG (DongBoBiChen), không chốt trên số cũ.
 	_dong_bo_thu_lai(ngay, chot=True)
 	doc.reload()
+	dat_chua_roi(doc)
 
 	mai = _lay_hoac_tao(add_days(ngay, 1))
 	co_mai = {d.ma_hang: d for d in mai.dong}

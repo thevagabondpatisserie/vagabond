@@ -438,3 +438,5 @@ from vagabond.khung.kiem_that import thu_don_mua_hoa_don_1186  # noqa: F401,E402
 from vagabond.khung.kiem_that import thu_zalo_gd_1192  # noqa: F401,E402
 # v1200 đặt in: báo giá, Thu mua duyệt giá, in lại, nối đơn mua, chỉ xem hoá đơn.
 from vagabond.khung.kiem_that import thu_dat_in_1200  # noqa: F401,E402
+# v1200 Kiểm bánh cuối ngày: đếm quầy và tủ Sales, nối Nhận bánh, chốt sang ngày mai.
+from vagabond.khung.kiem_that import thu_kiem_cuoi_ngay_1200  # noqa: F401,E402

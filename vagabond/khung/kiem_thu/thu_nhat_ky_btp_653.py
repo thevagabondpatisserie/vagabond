@@ -236,7 +236,7 @@ def _doctype():
 	nem("bản đã có không sửa được", x.validate)
 	nem("không xoá được", x.on_trash)
 	k = json.load(open(os.path.join(GOC, "vagabond", "doctype", "kiem_banh_dong", "kiem_banh_dong.json"), encoding="utf-8"))
-	la("hai ô ai sửa Bếp làm", [f["fieldname"] for f in k["fields"]][-2:], ["sx_nguoi", "sx_luc"])
+	la("hai ô ai sửa Bếp làm", [f["fieldname"] for f in k["fields"] if f["fieldname"].startswith("sx_") and f.get("read_only")], ["sx_nguoi", "sx_luc"])
 	dung("đẩy mốc modified", k["modified"] >= "2026-11-13")
 
 

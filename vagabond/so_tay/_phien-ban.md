@@ -12,6 +12,16 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1206
+- Đếm bánh cuối ngày ở quầy và tủ Sales
+- Bánh nhận tự vào đợt nhập ở Kiểm bánh của quầy
+- Đơn hàng: giao nhiều đơn cùng lúc
+Mới: Kiểm bánh có nút Đếm bánh cho Sales và từng quầy: gõ số đếm xong hệ thống mới báo khớp hay lệch, chỉ sẵn đơn, bill nên xem. | Đếm bánh cuối ngày ở quầy và tủ Sales
+Mới: In phiếu đếm A4 rồi chụp lại, hệ thống đọc và điền sẵn số để người đếm xem lại. | Đếm bánh cuối ngày ở quầy và tủ Sales
+Mới: Bánh ghi ở màn Nhận bánh tự vào đợt nhập bên Kiểm bánh của quầy, không gõ hai lần. | Bánh nhận tự vào đợt nhập ở Kiểm bánh của quầy
+Mới: Đơn hàng, nút Giao nhiều đơn có In danh sách món: cộng món của cả ngày hoặc các đơn đã chọn. | Đơn hàng: giao nhiều đơn cùng lúc
+Việc Sales / Quầy: Cuối ngày bấm Đếm bánh trước khi bấm Chốt ngày; món lệch thì chọn lý do. | Đếm bánh cuối ngày ở quầy và tủ Sales
+
 ## v1205
 - Gửi nhà in và ghi báo giá in
 - Đặt in: duyệt giá, in lại
