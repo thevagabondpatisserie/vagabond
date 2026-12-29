@@ -143,7 +143,7 @@ def _tu_choi():
 	la("không lưu, không gắn tệp", (luu, gan), ([], []))
 
 
-@ca("v1177 lô chi: chọn hai bảng, một đúng một nhầm: thứ tự nào cũng giữ bảng đúng và cảnh báo tệp nhầm")
+@ca("v1179 lô chi: chọn hai bảng, một đúng một nhầm: thứ tự nào cũng giữ bảng đúng và cảnh báo tệp nhầm")
 def _mot_dung_mot_nham():
 	dot2 = [d for d in DONG if d["ho_so"] in LON]
 	hai = [_tep(dot2, "dung.pdf", "R2"), _tep(KHAC, "nham.pdf", "R9")]
@@ -154,7 +154,7 @@ def _mot_dung_mot_nham():
 	la("không nhầm thì không cảnh báo", _nap(hai[:1])[0]["bo_tep"], [])
 
 
-@ca("v1177 lô chi: hai bảng của hai đợt gộp thành một, không bỏ bảng nào; UNC của cả hai đợt đều nhận, UNC lô khác thì không")
+@ca("v1179 lô chi: hai bảng của hai đợt gộp thành một, không bỏ bảng nào; UNC của cả hai đợt đều nhận, UNC lô khác thì không")
 def _gop_hai_bang():
 	d1, d2 = [d for d in DONG if d["ho_so"] not in LON], [d for d in DONG if d["ho_so"] in LON]
 	b1, b2 = _tep(d1, "a.pdf", "R1"), _tep(d2, "b.pdf", "R2")
@@ -176,7 +176,7 @@ def _gop_hai_bang():
 	la("khác ngày thì để trống", lc.gop_bang([b1, dict(b2, ngay_tao="2026-01-02")])["ngay_tao"], "")
 
 
-@ca("v1177 lô chi: đọc từng tệp giữ đủ mọi bảng kèm tên tệp; zip UNC toàn tờ của lô khác thì từ chối khi lô chưa có bảng")
+@ca("v1179 lô chi: đọc từng tệp giữ đủ mọi bảng kèm tên tệp; zip UNC toàn tờ của lô khác thì từ chối khi lô chưa có bảng")
 def _doc_du():
 	with patch.object(lc, "_chu_pdf", lambda b: "Detailed Statement of Bulk Transaction"), patch.object(lc, "doc_bang_lo", lambda c: {"dong": []}):
 		la("hai bảng", [b["tep"] for b in lc._doc_pdf_mb([("a", b""), ("b", b"")])[0]], ["a", "b"])
@@ -191,7 +191,7 @@ def _doc_du():
 		la(ten, "UNC của lô khác" in loi, mong)
 
 
-@ca("v1177 lô chi: sao kê mang số tham chiếu của bất kỳ đợt nào cũng nhận là dòng gộp của lô")
+@ca("v1179 lô chi: sao kê mang số tham chiếu của bất kỳ đợt nào cũng nhận là dòng gộp của lô")
 def _nhieu_ref():
 	hang = [fr._dict(name="BT-%s" % x, description="CHUYEN TIEN THEO LO " + x, reference_number="", withdrawal=1) for x in ("7001", "7002", "7003")]
 	with patch.object(fr.db, "sql", lambda *a, **k: hang):
@@ -204,7 +204,7 @@ def _nhieu_ref():
 	la("lô hỏi đủ hai số", hoi, [["7001", "7002"]])
 
 
-@ca("v1177 lô chi (kế toán báo 29/12/2026): tải bảng đợt một rồi mới tải bảng đợt hai thì giữ đủ lệnh cả hai đợt; tải lại một đợt chỉ thay đợt đó")
+@ca("v1179 lô chi (kế toán báo 29/12/2026): tải bảng đợt một rồi mới tải bảng đợt hai thì giữ đủ lệnh cả hai đợt; tải lại một đợt chỉ thay đợt đó")
 def _tai_lan_luot():
 	d1, d2 = [d for d in DONG if d["ho_so"] not in LON], [d for d in DONG if d["ho_so"] in LON]
 	b1, b2 = _tep(d1, "a.pdf", "R1"), _tep(d2, "b.pdf", "R2")
@@ -222,7 +222,7 @@ def _tai_lan_luot():
 	la("bảng lô khác đang lưu nhầm thì không giữ lại", _nap([b1], cu=_tep(KHAC, "x.pdf", "R9"))[1]["refs"], ["R1"])
 
 
-@ca("v1177 lô chi: đính zip UNC đợt hai không làm mất zip đợt một: thẻ hiện đủ, tải bảng sau đó đọc tờ của mọi zip, chỉ đính tờ đúng số tham chiếu")
+@ca("v1179 lô chi: đính zip UNC đợt hai không làm mất zip đợt một: thẻ hiện đủ, tải bảng sau đó đọc tờ của mọi zip, chỉ đính tờ đúng số tham chiếu")
 def _hai_zip():
 	tep = [fr._dict(name=n, file_name=t, file_url="/" + n) for n, t in (("F3", "unc-dot2.zip"), ("F2", "bang.pdf"), ("F1", "unc-dot1.zip"))]
 	lo = _lo({})

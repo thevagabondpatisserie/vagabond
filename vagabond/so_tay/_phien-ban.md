@@ -27,7 +27,7 @@ Mới: Lô đã ra tiền mà còn thiếu UNC thì hiện trong Việc cần l�
 Sửa: Lô chuyển nhiều đợt thì đợt nào đủ UNC ghi nhận được đợt đó, kể cả hai hồ sơ cùng số tiền. | Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
 Việc Kế toán / Thu mua: Chuyển xong trên MB, tải tệp zip UNC rồi bấm Tải kết quả từ MB ở danh sách Lô chi MB. | Lô chi MB: MB trừ cả lô một dòng sao kê
 
-## v1177
+## v1179
 - Hồ sơ thanh toán: chọn tài khoản chi, chi từ thấu chi
 - Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả
 Sửa: Tải kết quả từ MB mà có tệp của lô khác thì hệ thống cảnh báo đúng tệp nào nhầm, của lô nào; bảng đúng chọn cùng lúc vẫn được lưu. Tải bảng, zip UNC của đợt sau không làm mất của đợt trước. | Lô chi MB: chuyển làm nhiều đợt, tải nhầm bảng kết quả

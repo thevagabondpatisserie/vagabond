@@ -1751,7 +1751,7 @@ def _kiem_lai(lo):
 	ten_chung = next((n.get("ten") for _t, _d, _p, n, _l in doc_tep if n and n.get("tk") == chung), chung)
 	moi = []
 	for ten, doc, tep, nguon, loi in doc_tep:
-		# v1177: tiền đã ra đúng từ tài khoản chi của hồ sơ thì luật "một tệp một tài
+		# v1179: tiền đã ra đúng từ tài khoản chi của hồ sơ thì luật "một tệp một tài
 		# khoản" không còn gì để chặn (lô chuyển hai đợt từ hai tài khoản).
 		bt = (g.get("bt_cua") or {}).get(ten)
 		da_ra = bool(bt and nguon and frappe.db.get_value("Bank Transaction", bt, "bank_account") == nguon["tk"])
