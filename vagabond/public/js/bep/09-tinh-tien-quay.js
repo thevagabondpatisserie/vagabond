@@ -1473,7 +1473,7 @@ function locKhoiTong(rows, nhan) {
 function locHang(ds, dangChon, attr, rows) {
   var ra = ds.map(function (c) {
     var n = rows.filter(c.loc).length;
-    if (!n && c.k !== '') return '';
+    if (!n && c.k !== '' && locTri(dangChon).ds.indexOf(c.k) < 0) return '';
     var on = c.k === dangChon;
     /* v691: lớp posc chung với posChipNut để giao diện mới tô theo ui-b, cao 44. */
     return '<button class="posc' + (on ? ' posc-on' : '') + '" ' + attr + '="' + h(c.k) + '"' + (on ? ' aria-pressed="true"' : '') + ' style="flex:0 0 auto;border:1.5px solid ' +
@@ -1512,7 +1512,12 @@ function locNguonPt(rows) {
 }
 function locTim(ds, k) {
   for (var i = 0; i < ds.length; i++) if (ds[i].k === k) return ds[i];
-  return ds[0];
+  /* v1168: chọn nhiều 'a|b' hay loại trừ '!a|b' (locTri, phần 15) gộp thành một bộ lọc cùng khuôn { k, nhan, loc }. */
+  var t = /[!|]/.test(k || '') ? locTri(k) : { ds: [] };
+  var co = t.ds.map(function (x) { return ds.slice(1).filter(function (d) { return d.k === x; })[0]; }).filter(Boolean);
+  if (!co.length) return ds[0];
+  return { k: locGhep(co.map(function (d) { return d.k; }), t.tru), nhan: (t.tru ? 'Trừ ' : '') + co.map(function (d) { return d.nhan; }).join(', '),
+    loc: function (r) { return co.some(function (d) { return d.loc(r); }) !== t.tru; } };
 }
 
 /* Chip chung cho moi nut chon nhanh cua app (anh Viet 09/08/2026: nut

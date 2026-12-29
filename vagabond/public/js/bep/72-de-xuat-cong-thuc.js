@@ -61,7 +61,7 @@ async function scrDxDs() {
   if (lan !== DX.lanDs) return;
   DX.ds = kq.ds || [];
   var cc = { ma: 'dx', tim: { gt: DX.tim || '', goiY: 'Tìm mã phiếu hoặc tên bánh' },
-    chang: { ds: DX_TT.slice(1).map(function (c) { return { k: c[0], ten: c[1] }; }),
+    chang: { nhieu: 1, ds: DX_TT.slice(1).map(function (c) { return { k: c[0], ten: c[1] }; }),
       dem: Object.assign({ '': (kq.dem || {}).tat_ca || 0 }, kq.dem || {}), chon: DX.tt || '', tatCa: 'Tất cả' } };
   /* v880 (Khải 16/12, anh Việt chọn A): Bếp viết sổ như cũ, chụp trang sổ, máy đọc thành phiếu. */
   var body = '<button id="dxChup" style="display:flex;gap:14px;align-items:center;width:100%;min-height:84px;padding:14px 16px;border:0;border-radius:22px;' +
@@ -129,7 +129,7 @@ async function scrDxKyHieu() {
   if (lan !== DX.lanKh || !conMan()) return;
   var ds = kq.ds || [], dem = kq.dem || {};
   var cc = { ma: 'dxkh', tim: { gt: DX.khTim || '', goiY: 'Tìm chữ viết, tên nguyên liệu' },
-    chang: { ds: DX_KH_NGUON.slice(1).map(function (c) { return { k: c[0], ten: c[1] }; }),
+    chang: { nhieu: 1, ds: DX_KH_NGUON.slice(1).map(function (c) { return { k: c[0], ten: c[1] }; }),
       dem: Object.assign({ '': dem.tat_ca || 0 }, dem), chon: DX.khNguon || '', tatCa: 'Tất cả' } };
   var body = '<div class="mut" style="font-size:13px;line-height:1.5;margin-bottom:9px">Chữ Bếp viết tắt trên sổ và nguyên liệu nó chỉ. ' +
     'Máy đọc sổ dùng danh sách này. Bếp chọn mã cho một dòng sổ rồi gửi phiếu thì máy tự ghi vào đây; cùng một mã ở 2 phiếu thì lần sau máy tự điền.</div>' +

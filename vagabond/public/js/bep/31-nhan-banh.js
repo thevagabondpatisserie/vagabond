@@ -88,7 +88,7 @@ function nbDangDien(c) {
 /* THUẦN: dòng khớp nhóm và ô tìm; bo là họ chip bỏ qua khi đếm cho chính họ đó. */
 function nbLoc(ds, tt, bo) {
   return (ds || []).filter(function (x) {
-    return (bo === 'tt' || !nb.tt || nb.tt === tt) && (bo === 'nhom' || !nb.nhom || x.nhom === nb.nhom) &&
+    return (bo === 'tt' || !nb.tt || nb.tt === tt) && (bo === 'nhom' || locKhop(nb.nhom, x.nhom)) &&
       (!nb.tim || vgbKhop([x.ten_banh, x.ma_hang], nb.tim));
   });
 }
@@ -185,7 +185,7 @@ function nbVeTem() {
   cho.concat(da).forEach(function (x) { if (x.nhom && nhom.indexOf(x.nhom) < 0) nhom.push(x.nhom); });
   var cc = { ma: 'nbt', ho: [
       { k: 'tt', ds: [{ k: 'cho', ten: 'Chờ nhận' }, { k: 'da', ten: 'Đã nhận' }], dem: { cho: nbLoc(cho, 'cho', 'tt').length, da: nbLoc(da, 'da', 'tt').length }, chon: nb.tt, tatCa: 'Mọi trạng thái', mau: '#0d9488', hienDu: true },
-      { k: 'nhom', ds: nhom.map(function (n) { return { k: n, ten: n }; }), dem: dsDemTheo(nbLoc(cho, 'cho', 'nhom').concat(nbLoc(da, 'da', 'nhom')), function (x) { return x.nhom; }), chon: nb.nhom, tatCa: 'Mọi nhóm bánh' }],
+      { k: 'nhom', nhieu: 1, ds: nhom.map(function (n) { return { k: n, ten: n }; }), dem: dsDemTheo(nbLoc(cho, 'cho', 'nhom').concat(nbLoc(da, 'da', 'nhom')), function (x) { return x.nhom; }), chon: nb.nhom, tatCa: 'Mọi nhóm bánh' }],
     tim: { gt: nb.tim, goiY: 'Tìm tên bánh' } };
   var goi = [0, 1].map(function (n) { return posChipNut('data-nbgoi="' + n + '"', n ? 'Hôm qua' : 'Hôm nay', nb.goi === n); }).join('') +
     posChipNut('data-nbgoi="khac"', nb.goi > 1 ? dmy(nbNgayGoi()) : 'Ngày khác', nb.goi > 1);

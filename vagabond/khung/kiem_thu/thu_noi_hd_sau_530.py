@@ -979,7 +979,7 @@ def _dem_danh_sach():
 	# Màn chi tiết cùng hồ sơ: cùng kết luận.
 	la("khớp màn chi tiết (do_phu trên khoản đã gắn cờ)", do_phu(gan, lk["APP-X"])["du"], True)
 	# Chốt một nguồn: danh sách không tự tính mức phủ nữa, và đọc ô tk_no.
-	src = inspect.getsource(ho_so_tt.danh_sach)
+	src = inspect.getsource(ho_so_tt._doc_danh_sach)
 	dung("danh sách gọi dem_theo_ho_so và gan_cong_no", "dem_theo_ho_so(" in src and "gan_cong_no(" in src)
 	dung("danh sách không tự gọi do_phu", "do_phu(" not in src)
 	dung("danh sách đọc ô tk_no của khoản", '"tk_no"' in src)

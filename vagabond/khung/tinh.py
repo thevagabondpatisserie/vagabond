@@ -146,9 +146,10 @@ def loc_chip(dong, chon, ds_chip):
 	chon = chu(chon)
 	if not chon:
 		return list(dong)
-	if chon in set(phu_cua(ds_chip)):
-		return [r for r in dong if co(r.get(chon))]
-	return [r for r in dong if r.get("_chip") == chon]
+	from vagabond.bo_loc_thuan import qua
+
+	phu = set(phu_cua(ds_chip))
+	return [r for r in dong if qua(chon, lambda k: co(r.get(k)) if k in phu else r.get("_chip") == k)]
 
 
 # ------------------------------------------------------------------- cong

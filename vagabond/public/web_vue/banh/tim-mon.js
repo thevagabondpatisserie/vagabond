@@ -129,7 +129,7 @@ export const TimMon = {
           h('form', {class: 'gb-tim', role: 'search', onSubmit: e => { e.preventDefault(); if (o.value) o.value.blur(); }}, [
             h('input', {ref: o, id: 'timO', type: 'search', autocomplete: 'off', enterkeyhint: 'search', value: S.tuTim, placeholder: t('tm_o_goi_y', 'Tìm món, ví dụ cherry, trà lài'),
               'aria-label': t('goi_ban_tim_nut', 'Tìm món'), onInput: e => { S.tuTim = e.target.value; }}),
-            S.tuTim ? h('button', {type: 'button', class: 'gb-tim-xoa', 'aria-label': t('goi_ban_tim_xoa', 'Xoá chữ tìm'), onClick: () => { S.tuTim = ''; if (o.value) o.value.focus(); }}, '×') : null,
+            S.tuTim ? h('button', {type: 'button', class: 'gb-tim-xoa', 'aria-label': t('goi_ban_tim_xoa', 'Xoá chữ tìm'), onClick: () => { S.tuTim = ''; if (o.value) o.value.focus(); }}, h('svg', {class: 'dau-x', viewBox: '0 0 24 24', 'aria-hidden': 'true'}, [h('path', {d: 'M5 5l14 14M19 5L5 19'})])) : null,
             h('button', {type: 'submit', class: 'gb-tim-nut', 'aria-label': t('goi_ban_tim_nut', 'Tìm món')}, [svg(KINH)])]),
           h('p', {class: 'tm-bao', id: 'timBao', role: 'status'}, bao),
           loi ? h('p', {class: 'tm-loi'}, [t('tm_loi_tai', 'Một số mục chưa tải được nên có thể thiếu món.'), h('button', {type: 'button', class: 'tm-tai-lai', onClick: taiLai}, t('tm_tai_lai', 'Tải lại'))]) : null,

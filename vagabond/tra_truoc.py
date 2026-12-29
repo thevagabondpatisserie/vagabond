@@ -846,7 +846,7 @@ def ds_phieu(so_ngay=90, tu=None, den=None, tu_khoa=""):
 	return gom_phieu(so_ngay=so_ngay, tu=tu, den=den, tu_khoa=tu_khoa)
 
 
-def gom_phieu(so_ngay=90, tu=None, den=None, tu_khoa=""):
+def gom_phieu(so_ngay=90, tu=None, den=None, tu_khoa="", cong_ty=None, chi_doc=False):
 	"""Danh sach phieu TRA TRUOC cho nha cung cap, dang de man Ho so TT ghep vao.
 
 	KHONG tu kiem quyen. Ham nay duoc `ho_so_tt.danh_sach` goi lai, ma man do
@@ -877,6 +877,7 @@ def gom_phieu(so_ngay=90, tu=None, den=None, tu_khoa=""):
 			"party_type": "Supplier",
 			"docstatus": ["<", 2],
 			"posting_date": loc_ngay,
+			**({"company": cong_ty} if cong_ty is not None else {}),
 		},
 		fields=[
 			"name", "posting_date", "party", "party_name", "paid_amount",
@@ -900,6 +901,10 @@ def gom_phieu(so_ngay=90, tu=None, den=None, tu_khoa=""):
 		order_by="idx asc",
 		limit_page_length=0,
 	)
+	if cong_ty is not None:
+		dong = [r for r in dong if
+			(r.reference_doctype not in (PO, "Purchase Invoice") or frappe.db.get_value(r.reference_doctype, r.reference_name, "company") == cong_ty)
+			and (r.advance_voucher_type != PO or frappe.db.get_value(PO, r.advance_voucher_no, "company") == cong_ty)]
 	neo = neo_don_mua(dong)
 	# Phiếu trả trước bị gỡ hoá đơn mất dòng đơn mua: nhận lại theo diễn giải,
 	# đơn phải có thật và đúng nhà cung cấp (xem `don_mua_dien_giai`).
@@ -945,7 +950,7 @@ def gom_phieu(so_ngay=90, tu=None, den=None, tu_khoa=""):
 			"co_unc": 0,
 			"email_da_gui": 0,
 			"nguoi_tao": x.owner,
-			"ghi_chu": x.remarks or "",
+			"ghi_chu": "" if chi_doc else (x.remarks or ""),
 			# So ngay phieu nam cho, tinh tu ngay lap. Phieu tra truoc khong
 			# co han tra nao ca - no la tien di truoc - nen cai dang lo la
 			# nam cho bao lau chu khong phai tre han bao nhieu.

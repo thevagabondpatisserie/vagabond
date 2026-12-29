@@ -278,7 +278,7 @@ def _js_mo():
 	la("vẫn đúng bước thì không báo", r[5], "")
 	la("không có bước thì không báo", r[6], "")
 	nguon = (GOI / "public/js/bep/19-ho-so-tt.js").read_text(encoding="utf-8")
-	dung("scrHoSoTT mở thẳng hồ sơ khi có HS_MO", "if (HS_MO) {" in nguon and "return go(function () { return scrHoSoTTView(moNgay.mo); });" in nguon)
+	dung("scrHoSoTT mở thẳng hồ sơ khi có HS_MO", "if (HS_MO) {" in nguon and "return go(function () { return scrHoSoTTView(moNgay.mo, hsCuaDoc); });" in nguon)
 	dung("đường màn có trong VGB_DUONG", "'ho-so-thanh-toan': 'APPTT'" in (GOI / "public/js/bep/02-trang-chu.js").read_text(encoding="utf-8"))
 	dung("hồ sơ gọi báo ở on_update", "bao_doi_buoc(self)" in (GOI / "vagabond/doctype/vagabond_ho_so_tt/vagabond_ho_so_tt.py").read_text(encoding="utf-8"))
 

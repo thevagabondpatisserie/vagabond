@@ -10,6 +10,7 @@ import types
 import unittest.mock as um
 from pathlib import Path
 
+from vagabond.khung.kiem_thu import loc_gon_ma
 from vagabond.khung.kiem_thu.nen import ca, dung, gia_lap, la, nem
 
 frappe = gia_lap()
@@ -190,7 +191,7 @@ def _man():
 	dung("gọi đúng hàm máy chủ", "vagabond.thu_viec.chay_thu_ct" in s and "vagabond.thu_viec.ghi_ct" in s)
 	m = re.search(r"var TCT_KQ = .*?\nvar tctS = null;", s, re.S)
 	f = re.search(r"function tctLoc\(dong, loc, bo\) \{.*?\n\}\n", s, re.S)
-	js = ("function vgbKhop(a, q) { return a.join(' ').toLowerCase().indexOf(q.toLowerCase()) >= 0; }\n" + m.group(0) + "\n" + f.group(0) +
+	js = (loc_gon_ma.ma() + "function vgbKhop(a, q) { return a.join(' ').toLowerCase().indexOf(q.toLowerCase()) >= 0; }\n" + m.group(0) + "\n" + f.group(0) +
 		"var d=[{ho_ten:'An',bo_phan:'Bếp',kq:'se_ghi',tv_ipos:'Chưa rõ',cach:'vao_lam'},{ho_ten:'Bình',bo_phan:'Sales',kq:'chua_toi',tv_ipos:'Đang thử việc',cach:'ipos'}];" +
 		"console.log(JSON.stringify([tctLoc(d,{kq:'se_ghi'}).length, tctLoc(d,{kq:'se_ghi'},'kq').length, tctLoc(d,{tt:'Đang thử việc'}).length, tctLoc(d,{cach:'vao_lam'}).length, tctLoc(d,{tim:'sales'}).length, TCT_KQ.length, TCT_TT.length, TCT_CACH.length]));")
 	ra = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=30)

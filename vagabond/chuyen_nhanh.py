@@ -191,11 +191,16 @@ def _da_giao(ten_dong, khoa=False):
 	từ lần đọc đầu của giao dịch (Codex #840, sổ mẫu lỗi loại 1)."""
 	if not ten_dong:
 		return {}
+	# Bên nhận khai thiếu và phiếu trả phần thiếu đã ghi sổ thì phần đó chưa giao: lấy số nhận
+	# đã khai trên đúng dòng (nhan_dieu_chuyen.phan_vao_dong), không lấy số giao.
 	rows = frappe.db.sql(
-		"""select material_request_item as ten, sum(transfer_qty) as sl
-		from `tabStock Entry Detail`
-		where material_request_item in %(ds)s and docstatus = 1
-		group by material_request_item""" + (" lock in share mode" if khoa else ""),
+		"""select d.material_request_item as ten, sum(case when exists (select 1 from `tabStock Entry` t
+				where t.vgb_tra_thieu_cua = d.parent and t.docstatus = 1)
+			then least(d.transfer_qty, ifnull(d.vgb_sl_nhan, d.qty) * ifnull(nullif(d.conversion_factor, 0), 1))
+			else d.transfer_qty end) as sl
+		from `tabStock Entry Detail` d
+		where d.material_request_item in %(ds)s and d.docstatus = 1
+		group by d.material_request_item""" + (" lock in share mode" if khoa else ""),
 		{"ds": tuple(ten_dong)}, as_dict=True)
 	return {r.ten: flt(r.sl) for r in rows}
 

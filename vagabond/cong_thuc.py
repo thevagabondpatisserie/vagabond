@@ -18,6 +18,8 @@ tức là vô dụng đúng lúc cần. Đường chuẩn của ERPNext, và là
 
 Chuỗi phiên bản lần ngược qua custom_ban_truoc, không cần đánh số."""
 
+from vagabond.bo_loc_luu import khop_loc, qua
+
 # ------------------------------------------------------------ phần thuần
 
 TRANG_THAI = ("nhap", "dang_dung", "ban_cu", "da_huy")
@@ -319,11 +321,11 @@ def danh_sach(tab=None, trang_thai=None, tim=None, huong_dan=None, chang=None,
 		tt = trang_thai_bom(b.docstatus, b.is_active, b.is_default)
 		if tab_loc and t != tab_loc:
 			continue
-		if trang_thai and tt != trang_thai:
+		if not khop_loc(trang_thai, tt):
 			continue
 		if not khop_tim(tim, b.item, ten):
 			continue
-		if chang and chang_cua_nhan(b.custom_chang) != chang:
+		if not khop_loc(chang, chang_cua_nhan(b.custom_chang)):
 			continue
 		theo_tab[t] = theo_tab.get(t, 0) + 1
 		ra.append({"bom": b.name, "ma": b.item, "ten": ten, "tab": t,
@@ -336,13 +338,11 @@ def danh_sach(tab=None, trang_thai=None, tim=None, huong_dan=None, chang=None,
 	# danh sach chu khong hoi tung mon: 378 cong thuc thi hoi tung mon la
 	# 378 lan chay vong xuong co so du lieu.
 	_gan_huong_dan(ra)
-	if huong_dan == "lech":
+	if huong_dan:
 		# "Cong thuc da doi" khong phai mot tinh trang thu tu, no la mot CO
 		# gan them: mon van co huong dan, nhung huong dan do soan theo mot
 		# ban cong thuc khac ban dang dung. Nen loc rieng chu khong so bang.
-		ra = [x for x in ra if x.get("hd_lech")]
-	elif huong_dan:
-		ra = [x for x in ra if x.get("huong_dan") == huong_dan]
+		ra = [x for x in ra if qua(huong_dan, lambda k: x.get("hd_lech") if k == "lech" else x.get("huong_dan") == k)]
 	if huong_dan:
 		# Hai bo loc tren da cat bot danh sach nen bang dem phai dem lai,
 		# khong thi con so hien ra to hon danh sach that.

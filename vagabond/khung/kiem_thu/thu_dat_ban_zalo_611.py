@@ -261,7 +261,8 @@ def _nhan(thieu, loi=None, loi_chen=None):
 	fr = sys.modules["frappe"]
 	db_gia = types.SimpleNamespace(savepoint=lambda d: nhat.append("savepoint:" + d),
 		rollback=lambda save_point=None: nhat.append("rollback:%s" % save_point),
-		commit=lambda: nhat.append("commit"), get_value=lambda *a, **k: "TV")
+		commit=lambda: nhat.append("commit"), get_value=lambda *a, **k: "TV",
+		exists=lambda *a, **k: None)   # v1172: không phải yêu cầu điều chuyển
 	bao = []
 	ps = [um.patch.object(fr, "new_doc", lambda dt: doc, create=True), um.patch.object(fr, "db", db_gia),
 		um.patch.object(ln, "_da_co", lambda *a, **k: None),

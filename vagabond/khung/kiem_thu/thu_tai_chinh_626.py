@@ -291,11 +291,12 @@ def _tong_con_doi():
 	la("cộng mọi tờ, kể cả tờ đã gom", tong_con_doi(rows), 6250000.5)
 	la("rỗng", tong_con_doi(None), 0)
 	with um.patch.dict(sys.modules, {"vagabond.cong_no": type(sys)("vagabond.cong_no")}):
-		sys.modules["vagabond.cong_no"].ds_khach_no = lambda: {"tong": 111973500, "tong_ca_phieu": 176112000}
+		sys.modules["vagabond.cong_no"].bang_khach_no = lambda: {"tong": 111973500, "tong_ca_phieu": 176112000}
+		sys.modules["vagabond.cong_no"]._kiem_quyen_cong_no = lambda: None
 		import vagabond
 		with um.patch.object(vagabond, "cong_no", sys.modules["vagabond.cong_no"], create=True):
 			la("Tài chính đọc tổng kể cả phiếu", tc._phai_thu(), 176112000.0)
-			sys.modules["vagabond.cong_no"].ds_khach_no = lambda: {"tong": 111973500}
+			sys.modules["vagabond.cong_no"].bang_khach_no = lambda: {"tong": 111973500}
 			try:
 				tc._phai_thu()
 				loi = ""

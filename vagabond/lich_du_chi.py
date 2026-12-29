@@ -562,16 +562,18 @@ def _xem_so_du():
 	return tai_chinh.co_quyen()
 
 
-def _hd_no():
+def _hd_no(cong_ty=None):
 	from vagabond import du_chi
 
-	san = du_chi.ncc_can_tru_san()
-	pi = frappe.get_all("Purchase Invoice", filters={"docstatus": 1, "outstanding_amount": [">", 0], "is_return": 0},
+	san = du_chi.ncc_can_tru_san(cong_ty=cong_ty) if cong_ty is not None else du_chi.ncc_can_tru_san()
+	loc = {"company": cong_ty} if cong_ty is not None else {}
+	pi = frappe.get_all("Purchase Invoice", filters={"docstatus": 1, "outstanding_amount": [">", 0], "is_return": 0, **loc},
 		fields=["name", "supplier", "supplier_name", "posting_date", "bill_date", "outstanding_amount"],
 		order_by="posting_date asc", limit_page_length=0)
 	pi = [r for r in pi if r.supplier not in san]
-	giu = du_chi._dang_giu([r.name for r in pi])
-	so = du_chi.so_ngay_no_cua({r.supplier for r in pi})
+	kw = {"cong_ty": cong_ty} if cong_ty is not None else {}
+	giu = du_chi._dang_giu([r.name for r in pi], **kw)
+	so = du_chi.so_ngay_no_cua({r.supplier for r in pi}, **kw)
 	ra = []
 	for r in pi:
 		ct = max(Decimal(0), Decimal(str(r.outstanding_amount or 0)) - giu.get(r.name, Decimal(0)))
@@ -581,26 +583,28 @@ def _hd_no():
 	return ra
 
 
-def _dot_dong():
+def _dot_dong(cong_ty=None):
 	"""Dòng đợt còn giữ kế hoạch. v711 (Codex #647): lấy từ MỘT nguồn của du_chi,
 	gồm cả dòng đã lập APP mà APP còn ở Nháp (giám đốc đã duyệt dự chi, đang chờ bổ
 	sung chứng từ). APP nháp không nằm trong `_app_song`, nên không đếm hai lần."""
 	from vagabond import du_chi
 
-	return du_chi.dong_dot_giu()
+	return du_chi.dong_dot_giu(cong_ty=cong_ty) if cong_ty is not None else du_chi.dong_dot_giu()
 
 
-def _app_song():
+def _app_song(cong_ty=None):
 	from vagabond import du_chi, phan_bo_app
 
-	rows = frappe.get_all("Vagabond Ho So TT", filters={"trang_thai": ["in", list(phan_bo_app.GIU)]},
+	loc = {"name": ["in", _ho()._ma_doc_cong_ty(cong_ty)]} if cong_ty is not None else {}
+	rows = frappe.get_all("Vagabond Ho So TT", filters={"trang_thai": ["in", list(phan_bo_app.GIU)], **loc},
 		fields=["name", "ngay", "tong_tien", "ten_nhan", "ten_ncc", "loai", "ghi_chu", "nha_cung_cap"], limit_page_length=0)
 	dot = {}
+	dot_hop_le = set(du_chi._ma_dot_doc(cong_ty)) if cong_ty is not None else None
 	for r in rows:
 		g = r.ghi_chu or ""
 		if g.startswith(du_chi.ghi_chu_app("")):
 			ma = g[len(du_chi.ghi_chu_app("")):].strip()
-			dot[r.name] = frappe.db.get_value(du_chi.DT, ma, "ngay_dot") if ma else None
+			dot[r.name] = frappe.db.get_value(du_chi.DT, ma, "ngay_dot") if ma and (dot_hop_le is None or ma in dot_hop_le) else None
 	return [{"name": r.name, "ngay": r.ngay, "so_tien": r.tong_tien, "ten_nhan": r.ten_nhan or r.ten_ncc or "",
 		"loai": r.loai or "", "dot_ngay": dot.get(r.name), "ncc": r.nha_cung_cap} for r in rows]
 
@@ -676,24 +680,29 @@ def _cho_man_muc(x):
 def lich(so_ngay=SO_NGAY_XEM):
 	"""Màn Lịch dự chi: tiền khả dụng, các khoản theo ngày, cảnh báo thiếu."""
 	ho = _ho()
-	_chan(ho.VAI_LAP | ho.VAI_FIN | ho.VAI_GD, "xem dự chi")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("DUCHI", lambda: _chan(ho.VAI_LAP | ho.VAI_FIN | ho.VAI_GD, "xem dự chi"))
+	chi_doc = not bool(_vai() & (ho.VAI_LAP | ho.VAI_FIN | ho.VAI_GD))
+	from vagabond.ncc import _cong_ty_doc
+	cong_ty = _cong_ty_doc() if chi_doc else None
+	kw = {"cong_ty": cong_ty} if chi_doc else {}
 	t = getdate(nowdate())
 	den = t + timedelta(days=max(7, min(cint(so_ngay) or SO_NGAY_XEM, 120)))
-	sd = so_du_kha_dung()
+	sd = {"so_tien": None, "luc": "", "nguon": ""} if chi_doc else so_du_kha_dung()
 	try:
-		dv = du_kien_ve(_phai_thu_hd(), _tre_thanh_toan(), t, den)
+		dv = {"ve": [], "trong_khung": 0, "qua_han": 0, "sau_khung": 0, "tre_chung": 0} if chi_doc else du_kien_ve(_phai_thu_hd(), _tre_thanh_toan(), t, den)
 		dv_loi = ""
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "lich_du_chi: tien du kien ve")
 		dv, dv_loi = {"ve": [], "trong_khung": 0, "qua_han": 0, "sau_khung": 0, "tre_chung": 0}, "Chưa đọc được công nợ cần thu"
-	hd = _hd_no()
-	app = _app_song()
-	tay_tat_ca = [dict(r) for r in frappe.get_all(DT_MUC, filters={"trang_thai": ["!=", MUC_HUY]},
+	hd = _hd_no(**kw)
+	app = _app_song(**kw)
+	tay_tat_ca = [] if chi_doc else [dict(r) for r in frappe.get_all(DT_MUC, filters={"trang_thai": ["!=", MUC_HUY]},
 		fields=["name", "lich", "thang"], limit_page_length=0)]
-	tay = _tay(app)
-	ca_lich = _lich()
+	tay = [] if chi_doc else _tay(app)
+	ca_lich = [] if chi_doc else _lich()
 	lc = lich_dang_bat(ca_lich)
-	muc = ghep_muc(t, den, hd, _dot_dong(), app, tay, lc, _da_co(lc, hd, tay_tat_ca, t))
+	muc = ghep_muc(t, den, hd, _dot_dong(**kw), app, tay, lc, _da_co(lc, hd, tay_tat_ca, t))
 	# so_du_kha_dung đã trừ phần chi sau giờ SePay báo; KHÔNG trừ lần hai (Codex #561 vòng 5).
 	kd = sd["so_tien"]
 	kq = theo_ngay(kd, muc, dv["ve"])
@@ -713,7 +722,9 @@ def lich(so_ngay=SO_NGAY_XEM):
 			"ngoai_le": l.get("ngoai_le") or "", "bat": cint(l.get("bat"))} for l in ca_lich],
 		"quyen": {"sua": 1 if (_vai() & ho.VAI_LAP) else 0},
 	}
-	if not _xem_so_du():
+	if chi_doc:
+		ra["chua_gom_nhap_tay"] = 1
+	if chi_doc or not _xem_so_du():
 		ra = an_so_tien(ra)
 	ra["quyen"]["xem_so"] = 0 if ra["so_du"].get("an") else 1
 	return ra
@@ -841,7 +852,10 @@ def chon_app(tu_khoa=""):
 @frappe.whitelist()
 def chi_tiet_muc(name):
 	ho = _ho()
-	_chan(ho.VAI_LAP | ho.VAI_FIN | ho.VAI_GD, "xem dự chi")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("DUCHI", lambda: _chan(ho.VAI_LAP | ho.VAI_FIN | ho.VAI_GD, "xem dự chi"))
+	if not _vai() & (ho.VAI_LAP | ho.VAI_FIN | ho.VAI_GD):
+		frappe.throw("Chưa gồm khoản nhập tay.", frappe.PermissionError)
 	d = frappe.get_doc(DT_MUC, name)
 	return {"name": d.name, "ngay": _str(d.ngay), "noi_dung": d.noi_dung, "so_tien": flt(d.so_tien), "nguoi_nhan": d.nguoi_nhan or "",
 		"ly_do": d.ly_do or "", "hoa_don": d.hoa_don or "", "trang_thai": d.trang_thai, "ho_so_app": d.ho_so_app or "",

@@ -1,4 +1,4 @@
-"""#257: yêu cầu 50, kho chỉ có30; lỗi rồi sửa20 qua màn Nhận hàng.
+"""#257: yêu cầu 50, kho chỉ có30; lỗi rồi sửa20 qua màn Soạn hàng (kho xuất) của phiếu xin.
 
 Chỉ tạo chứng từ tổng hợp trong CI dùng một lần, không dùng dữ liệu thật.
 Tên công ty tương thích hằng COMPANY của app; không sửa payload trình duyệt.

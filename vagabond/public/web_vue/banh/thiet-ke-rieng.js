@@ -10,7 +10,7 @@
 
    Không v-html: chữ của Marketing và của khách luôn là chữ. */
 import {h, reactive} from '../lib/vue.esm-browser.prod.js';
-import {ND, t} from '../kho/chu.js';
+import {ND, t, boSo} from '../kho/chu.js';
 import {ghi as ghiApi} from '../kho/api.js';
 import {tienVN, tkrTinh, tkrNgaySomNhat, tkrSoNgay, tkrTuGia, tkrBatTrangTri} from '../kho/thuan.js';
 import {laMienSach, diaChiMan} from './duong-sach.js';
@@ -175,7 +175,7 @@ function theTacPham(k) {
 
 function veDs() {
   const ds = dsTacPham();
-  const dau = [h('div', {class: 'meta'}, [h('span', {class: 'num'}, [h('span', null, t('tkr_meta', '03 / Thiết kế riêng'))]), h('span', null, t('tkr_meta_phai', 'Bếp làm riêng cho tiệc'))]),
+  const dau = [h('div', {class: 'meta'}, [h('span', {class: 'num'}, [h('span', null, boSo(t('tkr_meta', '03 / Thiết kế riêng')))]), h('span', null, t('tkr_meta_phai', 'Bếp làm riêng cho tiệc'))]),
     h('h1', {class: 'h1'}, [t('tkr_tieu_de', 'Pièce montée'), h('em', null, t('tkr_tieu_de_phu', 'Tác phẩm cho tiệc cưới, tiệc lớn'))]),
     h('p', {class: 'tkr-lead'}, t('tkr_loi_dau', 'Mỗi chiếc làm riêng theo ngày tiệc của quý khách. Đặt cọc để giữ lịch bếp.'))];
   let than;
@@ -208,7 +208,7 @@ function veXem(tp) {
   const gom = lines(tp.yeu_cau);
   return h('article', {class: 'tkr-tp', id: 'tkr-tp', 'data-tkr-buoc': 'xem'}, [
     h('div', {class: 'tkr-hero'}, [anToan(tp.anh) ? h('img', {src: tp.anh, alt: tp.mo_ta_anh || '', loading: 'eager'}) : null,
-      nut('tkr-lui', '←', () => moTkr(''), {'aria-label': t('tkr_ve_ds', 'Về danh sách tác phẩm')}),
+      nut('tkr-lui', h('svg', {viewBox: '0 0 24 24', 'aria-hidden': 'true'}, [h('path', {d: 'M15 5l-7 7 7 7'})]), () => moTkr(''), {'aria-label': t('tkr_ve_ds', 'Về danh sách tác phẩm')}),
       h('div', {class: 'tkr-hero-chu'}, [h('p', {class: 'tkr-nho'}, t('tkr_ten_tab', 'Thiết kế riêng')), h('h1', null, tp.tieu_de)])]),
     h('div', {class: 'tkr-than'}, [
       tp.noi_dung ? h('p', {class: 'tkr-lead'}, tp.noi_dung) : null,

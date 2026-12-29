@@ -40,6 +40,7 @@ var ma = [layHam(NEN, 'h'), layHam(NEN, 'vgbChuan'), layHam(NEN, 'vgbKhop'),
   'function ccChip(t, m) { return "<span data-chip=\\"" + m + "\\">" + t + "</span>"; }'].join('\n');
 var that = { Math: Math, JSON: JSON, String: String, Array: Array, Object: Object, RegExp: RegExp, Number: Number, Date: Date };
 vm.createContext(that);
+require('./loc_gon_that.js')(that);
 vm.runInContext(ma, that);
 
 var dat = 0;

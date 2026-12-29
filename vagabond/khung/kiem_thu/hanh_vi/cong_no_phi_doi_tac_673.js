@@ -37,6 +37,8 @@ async function moi(vai,{grab=true,pe=[],xacNhan=false,phieu=[]}={}){
    return {cong_ty:'CTY',cac_cong_ty:['CTY'],cac_nhom:['Hàng'],ngay_doc:'2026-11-18',so_hd:1,so_ncc:1,tong_theo_tien:{VND:44071417},dem:{tat_ca:1,con_no:1},con_nua:false,dong:[row],ke_toan:true,tk_co_chon:[]};}
  };
  g.window=g;g.root=root;vm.createContext(g);
+ const quyen=doc('02-trang-chu.js');
+ vm.runInContext('var TC_QUYEN={user:null,ma:{},hieu_luc:0};\n'+quyen.slice(quyen.indexOf('/* B2a chỉ đổi cửa')),g);
  vm.runInContext(doc('01-khung-app.js'),g);vm.runInContext(doc('15-khuon-danh-sach.js'),g);
  vm.runInContext('S.roles='+JSON.stringify(vai),g);
  const src=doc('16-mua-hang.js');vm.runInContext(src.slice(src.indexOf('/* Công nợ NCC:'),src.indexOf('/* ---------------- Hoa don ban ra')),g);

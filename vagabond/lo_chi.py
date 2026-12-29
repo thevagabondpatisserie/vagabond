@@ -554,7 +554,76 @@ def ma_lo_trong(mo_ta):
 	return {"LC-%s-%s" % (a, b) for a, b in _MA_LO_RE.findall(str(mo_ta or ""))}
 
 
-def chia_gop(dong, gop, thanh_cong=None):
+def so_lenh_trong(mo_ta):
+	"""Số lệnh MB ghi trong nội dung dòng gộp: "... Lo LC-261216-001 DOT 2 2 GD ..." ra 2.
+	THUẦN. Không có, hay có hơn một số khác nhau, thì None."""
+	import re
+
+	ds = {int(x) for x in re.findall(r"(?<!\d)(\d{1,3})\s*GD\b", str(mo_ta or ""), re.I)}
+	return ds.pop() if len(ds) == 1 else None
+
+
+CACH_CHIA_TOI_DA = 200000
+
+
+def xep_nhieu_dong(dong, gop):
+	"""Lô chuyển trên MB làm nhiều đợt, mỗi đợt một dòng tiền ra. THUẦN.
+
+	dong: [{ho_so, so_tien}]; gop: [{name, tien, so_lenh}]. Trả {ho_so: tên dòng}
+	khi có ĐÚNG MỘT cách xếp mọi hồ sơ vào các dòng mà dòng nào cũng khớp cả số
+	lệnh lẫn số tiền. Không cách nào, nhiều cách (hai hồ sơ cùng số tiền ở hai
+	đợt), thiếu số lệnh, hay quá nhiều tổ hợp thì trả {}: máy không đoán."""
+	from itertools import combinations
+	from math import comb
+
+	if any(not g.get("so_lenh") for g in gop) or sum(g["so_lenh"] for g in gop) != len(dong):
+		return {}
+	gop = sorted(gop, key=lambda g: g["so_lenh"])
+	dem, con = 1, len(dong)
+	for g in gop[:-1]:
+		dem *= comb(con, g["so_lenh"])
+		con -= g["so_lenh"]
+	if dem > CACH_CHIA_TOI_DA:
+		return {}
+	cach = []
+
+	def xep(i, con_lai, da):
+		if i == len(gop):
+			cach.append(da)
+			return
+		g = gop[i]
+		for bo in combinations(con_lai, g["so_lenh"]):
+			if len(cach) > 1:
+				return
+			if abs(sum(float(dong[j].get("so_tien") or 0) for j in bo) - float(g["tien"])) <= DUNG_SAI:
+				xep(i + 1, [j for j in con_lai if j not in bo], dict(da, **{dong[j]["ho_so"]: g["name"] for j in bo}))
+
+	xep(0, list(range(len(dong))), {})
+	return cach[0] if len(cach) == 1 else {}
+
+
+def _chia_nhieu_dong(dong, gop, hong=None):
+	"""`chia_gop` khi sao kê có nhiều dòng tiền ra mang mã lô. THUẦN.
+
+	28/12/2026: lô 20 lệnh chuyển làm hai đợt, 18 rồi 2, máy báo lệch oan cho cả lô.
+	Cộng các dòng đúng tổng các lệnh thì tiền đã ra đủ (`du_tong`). Xếp được duy nhất
+	từng hồ sơ vào từng dòng thì "khop"; không thì vẫn "lech", kế toán chọn dòng tay."""
+	tien = sum(float(g.get("tien") or 0) for g in gop)
+	cho = [d for d in dong or [] if not int(d.get("so_gd_rieng") or 0) and d["ho_so"] not in set(hong or [])]
+	du = abs(tien - sum(float(d.get("so_tien") or 0) for d in cho)) <= DUNG_SAI
+	bt_cua = xep_nhieu_dong(cho, gop) if du else {}
+	dau = "Lô chuyển làm %d đợt, tổng %s đ, đúng tổng các lệnh. " % (len(gop), tien_vn(tien))
+	if bt_cua:
+		cau = dau + "Bấm Ghi nhận các dòng đã khớp để máy tách đúng số từng hồ sơ."
+	elif du:
+		cau = dau + "Chưa xác định được hồ sơ nào thuộc đợt nào, kế toán chọn dòng sao kê trong từng hồ sơ."
+	else:
+		cau = "Sao kê có %d dòng tiền ra mang mã lô, tổng %s đ. Máy không tự tách, kế toán đối chiếu tay từng hồ sơ." % (len(gop), tien_vn(tien))
+	return {"bt": "", "tien": tien, "ket_qua": "khop" if bt_cua else "lech", "ho_so": list(bt_cua), "bt_cua": bt_cua,
+		"so_dong": len(gop), "du_tong": [d["ho_so"] for d in cho] if du else [], "cau": cau}
+
+
+def chia_gop(dong, gop, thanh_cong=None, hong=None):
 	"""Gán dòng tiền ra GỘP của lô cho các hồ sơ. THUẦN.
 
 	dong: list dict {ho_so, so_tien, so_gd_rieng} theo thứ tự lô; so_gd_rieng
@@ -564,26 +633,27 @@ def chia_gop(dong, gop, thanh_cong=None):
 	  ket_qua "" (không có dòng gộp), "khop" (đúng một dòng, đúng tổng lô: gán
 	  cho mọi hồ sơ chưa có dòng riêng, mỗi hồ sơ đúng số của nó), "lech" (máy
 	  không tự tách, kế toán đối chiếu tay). Tổng lệch (MB trừ kèm phí, lô
-	  chuyển thiếu dòng) thì không đoán."""
+	  chuyển thiếu dòng) thì không đoán.
+	bt_cua: {hồ sơ: dòng sao kê của nó}, nơi ghi nhận đọc dòng từ đây. Nhiều dòng
+	gộp thì theo `_chia_nhieu_dong`; hong: hồ sơ có lệnh MB báo hỏng."""
 	gop = list(gop or [])
 	if not gop:
-		return {"bt": "", "tien": 0.0, "ket_qua": "", "cau": "", "ho_so": []}
+		return {"bt": "", "tien": 0.0, "ket_qua": "", "cau": "", "ho_so": [], "bt_cua": {}}
 	tien = sum(float(g.get("tien") or 0) for g in gop)
 	if len(gop) > 1:
-		return {"bt": "", "tien": tien, "ket_qua": "lech", "ho_so": [],
-			"cau": "Sao kê có %d dòng tiền ra mang mã lô, tổng %s đ. Máy không tự tách, kế toán đối chiếu tay từng hồ sơ." % (
-				len(gop), tien_vn(tien))}
+		return _chia_nhieu_dong(dong, gop, hong)
 	if thanh_cong is not None:
 		# Có bảng kết quả MB: chỉ các lệnh MB báo thành công, đã trừ tiền mới
 		# nằm trong dòng gộp; lệnh hỏng không được gán tiền.
 		dong = [d for d in dong or [] if d["ho_so"] in set(thanh_cong)]
 	tong = sum(float(d.get("so_tien") or 0) for d in dong or [])
 	if abs(tien - tong) > DUNG_SAI:
-		return {"bt": gop[0].get("name") or "", "tien": tien, "ket_qua": "lech", "ho_so": [],
+		return {"bt": gop[0].get("name") or "", "tien": tien, "ket_qua": "lech", "ho_so": [], "bt_cua": {},
 			"cau": "Dòng tiền ra gộp của lô %s đ khác tổng %s %s đ. Máy không tự tách, kế toán đối chiếu tay từng hồ sơ." % (
 				tien_vn(tien), "lô" if thanh_cong is None else "các lệnh MB báo thành công", tien_vn(tong))}
-	return {"bt": gop[0].get("name") or "", "tien": tien, "ket_qua": "khop",
-		"ho_so": [d["ho_so"] for d in dong or [] if not int(d.get("so_gd_rieng") or 0)],
+	bt = gop[0].get("name") or ""
+	khop = [d["ho_so"] for d in dong or [] if not int(d.get("so_gd_rieng") or 0)]
+	return {"bt": bt, "tien": tien, "ket_qua": "khop", "ho_so": khop, "bt_cua": dict.fromkeys(khop, bt),
 		"cau": "Sao kê có một dòng tiền ra gộp cả lô %s đ, đúng tổng %s. Bấm Ghi nhận các dòng đã khớp để máy tách đúng số từng hồ sơ." % (
 			tien_vn(tien), "lô" if thanh_cong is None else "các lệnh MB báo thành công")}
 
@@ -742,6 +812,13 @@ def doi_chieu_mb(dong, bang, uncs):
 	return ra
 
 
+def bang_cua_lo_khac(ds_ho_so, bang):
+	"""Bảng kết quả MB đọc được mã hồ sơ mà KHÔNG mã nào thuộc lô: tải nhầm bảng của
+	lô khác (28/12/2026). THUẦN. Trùng ít nhất một mã thì vẫn là bảng của lô."""
+	ma = {r.get("app") for r in (bang or {}).get("dong") or [] if r.get("app")}
+	return bool(ma) and not ma & set(ds_ho_so or [])
+
+
 def mb_theo_lo(dong, kq):
 	"""Đối chiếu LẠI bảng kết quả MB đã lưu với số tiền HIỆN TẠI của lô. THUẦN.
 
@@ -754,13 +831,16 @@ def mb_theo_lo(dong, kq):
 	return doi_chieu_mb(dong, {"dong": kq["dong"], "tong": kq.get("tong"), "so_gd": kq.get("so_gd")}, [])
 
 
-def ngay_chi_lo(kq_mb):
+def ngay_chi_lo(kq_mb, nhieu_dot=False):
 	"""Ngày ghi sổ chi cho hồ sơ của lô khi có bảng kết quả MB. THUẦN.
 
 	Anh Việt 16/12/2026: tệp kết quả MB thường tải hôm sau, nên ngày chi lấy
 	theo ngày tạo lệnh trên MB, không theo ngày bấm. Chưa có bảng thì None:
 	thân ghi nhận tự lấy ngày dòng sao kê đã đối chiếu (v858
 	tu_ghi_nhan_app.ngay_chi_that), không tính ngày lần hai ở đây."""
+	if nhieu_dot:
+		# Mỗi đợt một ngày, bảng đang lưu chỉ là của một đợt.
+		return None
 	n = str((kq_mb or {}).get("ngay_tao") or "").strip()[:10]
 	return n or None
 
@@ -771,7 +851,9 @@ def gop_vao_sepay(sp, dong, g):
 	sp: {ho_so: {chi, so_gd}} từ dòng mang mã APP. Hồ sơ được gán dòng gộp
 	(khop) nhận đúng số của nó; dòng gộp lệch thì hồ sơ chưa có dòng riêng
 	nhận cả dòng gộp để màn hiện "Cần đối chiếu". Mọi hồ sơ được chạm mang
-	"gop" để luật chặn chuyển lần hai nói đúng lý do."""
+	"gop" để luật chặn chuyển lần hai nói đúng lý do. Nhiều dòng gộp cộng đúng
+	tổng mà chưa tách được thì mang thêm "du" (số đợt) và "tren_lo" (số của hồ sơ
+	lúc lập lô): tiền đã ra đủ theo số đó."""
 	ra = {k: dict(v) for k, v in (sp or {}).items()}
 	if not g or not g.get("ket_qua"):
 		return ra
@@ -782,7 +864,11 @@ def gop_vao_sepay(sp, dong, g):
 		if g["ket_qua"] == "khop" and ten in g["ho_so"]:
 			ra[ten] = {"chi": float(d.get("so_tien") or 0), "so_gd": 1, "gop": g["tien"]}
 		elif g["ket_qua"] == "lech":
+			if g.get("du_tong") and ten not in g["du_tong"]:
+				continue
 			ra[ten] = {"chi": g["tien"], "so_gd": 1, "gop": g["tien"]}
+			if g.get("du_tong"):
+				ra[ten].update(du=g["so_dong"], tren_lo=float(d.get("so_tien") or 0))
 	return ra
 
 
@@ -1324,17 +1410,22 @@ def _dong_gop(ma, ref=""):
 	def co_ref(chu):
 		return bool(ref) and bool(re.search(r"(?<!\d)%s(?!\d)" % re.escape(ref), str(chu or "")))
 
-	return [{"name": h.name, "tien": flt(h.withdrawal)} for h in hang
+	return [{"name": h.name, "tien": flt(h.withdrawal), "so_lenh": so_lenh_trong(h.get("description"))} for h in hang
 		if ma in (ma_lo_trong(h.get("description")) | ma_lo_trong(h.get("reference_number")))
 		or co_ref(h.get("description")) or co_ref(h.get("reference_number"))]
 
 
 def _kq_mb(lo):
-	"""Kết quả MB đã lưu trên lô (bảng kết quả lô kế toán tải), hoặc {}."""
+	"""Kết quả MB đã lưu trên lô (bảng kết quả lô kế toán tải), hoặc {}.
+
+	Bảng tải nhầm từ lô khác coi như chưa có: không dùng số tham chiếu, ngày chi
+	hay danh sách lệnh của nó."""
 	try:
-		return json.loads(lo.get("ket_qua_mb") or "{}") or {}
+		kq = json.loads(lo.get("ket_qua_mb") or "{}") or {}
 	except Exception:
 		return {}
+	ds = [d.ho_so for d in getattr(lo, "dong", None) or []]
+	return {} if ds and bang_cua_lo_khac(ds, kq) else kq
 
 
 def _sepay_lo(lo, ds_dong):
@@ -1349,8 +1440,10 @@ def _sepay_lo(lo, ds_dong):
 	kq = _kq_mb(lo) if hasattr(lo, "get") else {}
 	mb = mb_theo_lo(ds_dong, kq)
 	# Lô mới chưa có tên (mã cấp lúc lưu) thì chưa thể có dòng gộp.
+	co_lenh = {r.get("app") for r in kq.get("dong") or []}
 	g = chia_gop(dong, _dong_gop(getattr(lo, "name", None), kq.get("ref") or ""),
-		thanh_cong=mb["thanh_cong"] if mb is not None else None)
+		thanh_cong=mb["thanh_cong"] if mb is not None else None,
+		hong=[x["ho_so"] for x in (mb or {}).get("loi") or [] if x["ho_so"] in co_lenh])
 	return gop_vao_sepay(sp, dong, g), g
 
 
@@ -1382,7 +1475,7 @@ def phan_cua_ho_so(ho_so, phai):
 			elif abs(so_lo - flt(phai)) > DUNG_SAI:
 				o["cau"] = "Số trên lô %s là %s đ, khác số hồ sơ còn phải chuyển %s đ." % (ma, tien_vn(so_lo), tien_vn(phai))
 			else:
-				o.update(bt=g["bt"], ngay=ngay_chi_lo(_kq_mb(lo)), cau="")
+				o.update(bt=g["bt_cua"][ho_so], ngay=ngay_chi_lo(_kq_mb(lo), g.get("so_dong")), cau="")
 		ra.append(o)
 	co = [o for o in ra if o["bt"]]
 	if len(co) > 1:
@@ -1510,6 +1603,10 @@ def _cho_man(lo):
 	unc = _unc_tung_dong(lo, tt_hs)
 	kq_mb = _kq_mb(lo)
 	mb = mb_theo_lo([{"ho_so": d.ho_so, "so_tien": flt(d.so_tien)} for d in lo.dong], kq_mb) or {}
+	if gop.get("so_dong"):
+		# Lô chuyển nhiều đợt: bảng đang lưu chỉ của một đợt, lệnh của đợt kia vắng mặt không phải lỗi.
+		co_lenh = {r.get("app") for r in kq_mb.get("dong") or []}
+		mb = dict(mb, loi=[x for x in mb.get("loi") or [] if x["ho_so"] in co_lenh]) if mb else mb
 	mb_loi = {x["ho_so"]: x["cau"] for x in mb.get("loi") or []}
 	dong = []
 	for d in lo.dong:
@@ -1548,7 +1645,7 @@ def _cho_man(lo):
 		"bgd_ban": cint(lo.get("bgd_ban")), "bgd_luc": str(lo.get("bgd_luc") or ""),
 		"bgd_ly_do": ly_do_khong_gui_bgd(lo.trang_thai, lo.ban, lo.ke_toan_ban, lo.get("bgd_ban")),
 		"unc_lo": _unc_lo_cho_man(lo, v, hs),
-		"gop": {"ket_qua": gop["ket_qua"], "cau": gop["cau"]} if gop["ket_qua"] else None,
+		"gop": {"ket_qua": gop["ket_qua"], "cau": gop["cau"], "du": 1 if gop["ket_qua"] == "khop" or gop.get("du_tong") else 0} if gop["ket_qua"] else None,
 		"mb": {"ref4": (kq_mb.get("ref") or "")[-4:], "ngay_tao": kq_mb.get("ngay_tao") or "", "thanh_cong": len(mb.get("thanh_cong") or []), "so_dong": len(dong),
 			"loi": [("%s: %s" % (x["ho_so"], x["cau"])) for x in mb.get("loi") or []] + list(mb.get("ngoai_lo") or [])
 			+ ([mb["tong_loi"]] if mb.get("tong_loi") else []),
@@ -2097,14 +2194,14 @@ def ghi_nhan_khop(ma):
 				# Dòng gộp cả lô: hồ sơ chỉ giữ ĐÚNG phần của nó trên dòng đó, qua
 				# cùng cửa chọn bộ sao kê của Đối chiếu tay (bo_sao_ke_db.chon kiểm
 				# nguồn chi, phần còn lại, chủ giữ khác).
-				gd = gop["bt"]
-				ngay = ngay_chi_lo(kq_mb)
+				gd = gop["bt_cua"][ten]
+				ngay = ngay_chi_lo(kq_mb, gop.get("so_dong"))
 				r = hs._ghi_nhan_da_tra(ten, ngay=ngay, ma_giao_dich=json.dumps([{"name": gd, "phan_bo": phai}]), gui_thu=1)
 				hs._ghi_vet(ten, "Kế toán ghi nhận đã thanh toán từ lô %s: %s đ trên dòng sao kê gộp cả lô %s, ngày chi %s." % (
 					ma, tien_vn(phai), gd, ngay or "theo sao kê"))
 			else:
 				gd = frappe.flags.get("vgb_tu_ghi_nhan_gd")
-				ngay = ngay_chi_lo(kq_mb)
+				ngay = ngay_chi_lo(kq_mb, gop.get("so_dong"))
 				r = hs._ghi_nhan_da_tra(ten, ngay=ngay, ma_giao_dich=gd, gui_thu=1)
 				hs._ghi_vet(ten, "Kế toán ghi nhận đã thanh toán từ lô %s: dòng sao kê %s đúng số tiền, ngày chi %s." % (ma, gd, ngay or "theo sao kê"))
 			kq.append({"ho_so": ten, "ok": 1, "cau": "Đã ghi nhận, bút toán %s." % (r.get("but_toan") or "")})
@@ -2593,6 +2690,9 @@ def nap_ket_qua_mb(ma, tep=None):
 	for ten in ds:
 		frappe.db.set_value("File", ten, {"attached_to_doctype": DT, "attached_to_name": lo.name, "is_private": 1}, update_modified=False)
 	bang, uncs, la = _doc_pdf_mb(pdfs)
+	if bang and bang_cua_lo_khac([d.ho_so for d in lo.dong], bang):
+		frappe.throw("Bảng kết quả này là của lô khác%s: không lệnh nào thuộc lô %s. Tải lại đúng bảng của lô từ BIZ MBBank." % (
+			(" (MB tạo ngày %s)" % getdate(bang["ngay_tao"]).strftime("%d/%m/%Y")) if bang.get("ngay_tao") else "", ma))
 	bo_zip_lo = ""
 	if bang and not uncs:
 		# v886: zip UNC đã đính ở ô UNC cả lô trước khi có bảng thì giờ đính

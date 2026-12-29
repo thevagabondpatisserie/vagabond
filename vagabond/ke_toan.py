@@ -18,6 +18,8 @@ from vagabond import chung_tu
 from vagabond.khung import hop_dong as khai
 from vagabond.khung import tinh as _tinh
 
+from vagabond.bo_loc_luu import khop_loc, qua
+
 QUYEN_KT = {
 	"System Manager",
 	"Accounts Manager",
@@ -175,7 +177,7 @@ def ds_hoa_don_ban(so_ngay=30, tu=None, den=None, quay=None, tu_khoa="", nhom=No
 		if r.get("vgb_tam_tinh"):
 			continue
 		diem = (r.vgb_quay or "").strip().upper() or "SALES"
-		if quay and diem != str(quay).strip().upper():
+		if not khop_loc(str(quay or "").strip().upper(), diem):
 			continue
 		o = dict(r)
 		o["diem"] = diem
@@ -227,22 +229,17 @@ def ds_hoa_don_ban(so_ngay=30, tu=None, den=None, quay=None, tu_khoa="", nhom=No
 	# bi cat thi bam chip "Chua xuat hoa don dien tu" se ra rong trong khi
 	# thuc te con hang tram to. Bai hoc cu, khong duoc lap lai.
 	chon = (nhom or "").strip()
-	if chon == "da_sua":
-		loc_ra = [o for o in ra if o["da_sua"]]
-	elif chon == "chua_tru_kho":
-		loc_ra = [o for o in ra if o["tt_kho"] in _TT_CHUA_TRU]
-	elif chon == "con_thu":
-		loc_ra = [
-			o
-			for o in ra
-			if o["docstatus"] == 1
-			and flt(o["outstanding_amount"]) > 0
-			and not cint(o.get("vgb_huy"))
-		]
-	elif chon:
-		loc_ra = [o for o in ra if o["nhom"] == chon]
-	else:
-		loc_ra = ra
+
+	def _thuoc(o, k):
+		if k == "da_sua":
+			return o["da_sua"]
+		if k == "chua_tru_kho":
+			return o["tt_kho"] in _TT_CHUA_TRU
+		if k == "con_thu":
+			return o["docstatus"] == 1 and flt(o["outstanding_amount"]) > 0 and not cint(o.get("vgb_huy"))
+		return o["nhom"] == k
+
+	loc_ra = [o for o in ra if qua(chon, lambda k: _thuoc(o, k))]
 	return {
 		"hd": loc_ra[:TRAN_DONG],
 		# v689: chip điểm bán lấy từ danh mục điểm bán, kể cả điểm đang tắt;
@@ -348,9 +345,14 @@ def _o_minvoice():
 
 @frappe.whitelist()
 def ds_hoa_don_mua(so_ngay=60, tu=None, den=None, ncc=None, tu_khoa="", nhom=None):
-	_kiem_quyen()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDMUA", _kiem_quyen)
+	chi_doc = not bool(QUYEN_KT & set(frappe.get_roles()))
 	t, d = _khoang(so_ngay, tu, den)
 	loc = {"docstatus": ["<", 3], "posting_date": ["between", [str(t), str(d)]]}
+	if chi_doc:
+		from vagabond.ncc import _cong_ty_doc
+		loc["company"] = _cong_ty_doc()
 	if ncc:
 		loc["supplier"] = ncc
 	ds = frappe.get_all(
@@ -393,17 +395,10 @@ def ds_hoa_don_mua(so_ngay=60, tu=None, den=None, ncc=None, tu_khoa="", nhom=Non
 	dem["da_sua"] = len([o for o in ra if o["da_sua"]])
 	dem["thieu_ky"] = len([o for o in ra if _thieu_ky(o)])
 	chon = (nhom or "").strip()
-	if chon == "da_sua":
-		loc_ra = [o for o in ra if o["da_sua"]]
-	elif chon == "thieu_ky":
-		loc_ra = [o for o in ra if _thieu_ky(o)]
-	elif chon:
-		loc_ra = [o for o in ra if o["nhom"] == chon]
-	else:
-		loc_ra = ra
+	loc_ra = [o for o in ra if qua(chon, lambda k: o["da_sua"] if k == "da_sua" else _thieu_ky(o) if k == "thieu_ky" else o["nhom"] == k)]
 	return {
-		"hd": _gan_tep(loc_ra[:TRAN_DONG]),
-		"hop_thu": _hop_thu(),
+		"hd": _gan_tep_doc(loc_ra[:TRAN_DONG]) if chi_doc else _gan_tep(loc_ra[:TRAN_DONG]),
+		"hop_thu": {"quyen": 0} if chi_doc else _hop_thu(),
 		"tong_dong": len(loc_ra),
 		"bi_cat": max(0, len(loc_ra) - TRAN_DONG),
 		"dem": dem,
@@ -509,3 +504,37 @@ BANG_HOA_DON_MUA = khai.bang(
 	],
 	tom_tat_theo_chip=0,
 )
+
+
+def _gan_tep_doc(rows):
+	from vagabond.hoa_don_thu import gan_tep
+	return gan_tep(rows, chi_doc=True)
+
+
+@frappe.whitelist()
+def tai_tep_hdmua(hoa_don, loai):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("HDMUA", _kiem_quyen)
+	if loai not in ("xml", "pdf"):
+		frappe.throw("Chọn tệp XML hoặc PDF.", frappe.PermissionError)
+	if not QUYEN_KT & set(frappe.get_roles()):
+		from vagabond.ncc import _cong_ty_doc
+		if frappe.db.get_value("Purchase Invoice", hoa_don, "company") != _cong_ty_doc():
+			frappe.throw("Hoá đơn không thuộc công ty đang xem.", frappe.PermissionError)
+	from vagabond import hoa_don_thu as thu
+	mi = frappe.db.get_value("Purchase Invoice", hoa_don, "custom_minvoice_id") if "custom_minvoice_id" in _o_minvoice() else None
+	cap = [("Purchase Invoice", hoa_don)] + ([(thu.DT_HD, mi)] if mi else [])
+	for dt, ma in cap:
+		tep = frappe.get_all("File", filters={"attached_to_doctype": dt, "attached_to_name": ma},
+			fields=["name", "file_name"], order_by="creation desc", limit_page_length=0)
+		chon = None
+		for f in tep:
+			if thu.nhan_tep(f.file_name) == loai and (chon is None or str(f.file_name or "").endswith("-NCC.pdf")):
+				chon = f.name
+		if chon:
+			f = frappe.get_doc("File", chon)
+			if f.attached_to_doctype != dt or f.attached_to_name != ma:
+				frappe.throw("Tệp không thuộc hoá đơn đang xem.", frappe.PermissionError)
+			frappe.local.response.update({"filename": f.file_name, "filecontent": f.get_content(), "type": "download"})
+			return
+	frappe.throw("Chưa có tệp này của hoá đơn.", frappe.PermissionError)

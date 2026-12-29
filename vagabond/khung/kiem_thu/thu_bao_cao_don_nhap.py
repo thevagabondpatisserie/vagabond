@@ -151,8 +151,8 @@ def _ky_truoc_cung_luat():
 @ca("Bao cao: chip loc doc tu tat ca don, tat cong tac khong lam mat chip")
 def _chip_khong_bien_mat():
 	m = _doc("vagabond", "bao_cao.py")
-	dung("nguon_loc doc tu tat ca", 'for r in tat_ca if (r.custom_nguon' in m)
-	dung("pt_loc doc tu tat ca", 'for r in tat_ca if (r.vgb_pt_thanh_toan' in m)
+	dung("nguon_loc doc tu tat ca", 'for r in ca_ky if (r.custom_nguon' in m)
+	dung("pt_loc doc tu tat ca", 'for r in ca_ky if (r.vgb_pt_thanh_toan' in m)
 
 
 @ca("Bao cao: ba bang ke deu co cot Ghi so")

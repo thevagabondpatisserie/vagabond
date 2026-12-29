@@ -357,32 +357,34 @@ def _qt():
 	return "System Manager" in _vai()
 
 
-def ncc_can_tru_san():
+def ncc_can_tru_san(cong_ty=None):
 	"""Nhà cung cấp là sàn (Grab, ShopeeFood, Be...): phí sàn được cấn trừ vào
 	tiền sàn trả, không chuyển khoản. Nhận ra theo phiếu Cấn trừ sàn đã có,
 	không gõ cứng tên (Q-D5)."""
 	try:
-		return set(frappe.get_all("Vagabond Can Tru San", filters={"docstatus": ["<", 2]},
+		return set(frappe.get_all("Vagabond Can Tru San", filters={"docstatus": ["<", 2], **({"company": cong_ty} if cong_ty is not None else {})},
 			pluck="nha_cung_cap", distinct=True, limit_page_length=0)) - {None, ""}
 	except Exception:
 		return set()
 
 
-def lich_su_tra(ds_ncc):
+def lich_su_tra(ds_ncc, cong_ty=None):
 	"""{ncc: [(ngày hoá đơn, ngày trả)]} từ hồ sơ APP đã thanh toán."""
 	if not ds_ncc:
 		return {}
+	app = tuple(_ho_so()._ma_doc_cong_ty(cong_ty)) or ("",) if cong_ty is not None else ()
 	rows = frappe.db.sql("""select p.nha_cung_cap, d.ngay_hd, p.ngay_thanh_toan
 		from `tabVagabond Ho So TT Dong` d join `tabVagabond Ho So TT` p on p.name=d.parent
 		where p.trang_thai='Da thanh toan' and p.loai='NCC' and p.nha_cung_cap in %s
-		and ifnull(d.hoa_don,'')!='' and p.ngay_thanh_toan is not null""", (tuple(ds_ncc),), as_dict=True)
+		and ifnull(d.hoa_don,'')!='' and p.ngay_thanh_toan is not null""" + (" and d.hoa_don in (select name from `tabPurchase Invoice` where company=%s) and p.name in %s" if cong_ty is not None else ""),
+		(tuple(ds_ncc),) + ((cong_ty, app) if cong_ty is not None else ()), as_dict=True)
 	ra = {}
 	for r in rows:
 		ra.setdefault(r.nha_cung_cap, []).append((r.ngay_hd, r.ngay_thanh_toan))
 	return ra
 
 
-def so_ngay_no_cua(ds_ncc):
+def so_ngay_no_cua(ds_ncc, cong_ty=None):
 	"""{ncc: (số ngày, nguồn, gợi ý)} cho một loạt nhà cung cấp. MỘT nguồn."""
 	if not ds_ncc:
 		return {}
@@ -393,7 +395,7 @@ def so_ngay_no_cua(ds_ncc):
 			khai[r.name] = r.get(TRUONG_SO_NGAY_NO)
 	except Exception:
 		pass
-	ls = lich_su_tra(ds_ncc)
+	ls = lich_su_tra(ds_ncc, cong_ty=cong_ty) if cong_ty is not None else lich_su_tra(ds_ncc)
 	ra = {}
 	for k in ds_ncc:
 		g = goi_y_so_ngay_no(ls.get(k) or [])
@@ -449,7 +451,7 @@ def _so_du_man(doc):
 	return {"so_du": flt(so) if so is not None else None, "so_du_thieu": v["thieu"]}
 
 
-def dong_dot_giu(tru_ma="", hoa_don=None):
+def dong_dot_giu(tru_ma="", hoa_don=None, cong_ty=None):
 	"""Các dòng đợt còn giữ kế hoạch (dong_con_giu), đọc một lần cho mọi bên dùng:
 	[{dot, ngay_dot, trang_thai, hoa_don, so_tra, co_the_tra, hen_dot, ho_so_app}].
 
@@ -457,17 +459,24 @@ def dong_dot_giu(tru_ma="", hoa_don=None):
 	hoá đơn của mình); None là đọc hết (Lịch dự chi, soạn đợt). Danh sách rỗng trả
 	rỗng. SQL chỉ lọc thô cho nhẹ (đợt Đã chốt tích dần theo năm); dong_con_giu mới
 	là luật, áp lại trên từng dòng."""
+	if cong_ty is not None:
+		loc = {"company": cong_ty}
+		if hoa_don is not None:
+			loc["name"] = ["in", list(hoa_don)]
+		hoa_don = frappe.get_all("Purchase Invoice", filters=loc, pluck="name", limit_page_length=0)
+	dot = (tuple(_ma_dot_doc(cong_ty)) or ("",)) if cong_ty is not None else ()
 	co_loc = hoa_don is not None
 	hoa_don = tuple(sorted({x for x in (hoa_don or ()) if x}))
 	if co_loc and not hoa_don:
 		return []
+	app = tuple(_ho_so()._ma_doc_cong_ty(cong_ty)) or ("",) if cong_ty is not None else ()
 	rows = frappe.db.sql("""select p.name dot, p.ngay_dot, p.trang_thai, d.hoa_don, d.so_tra, d.co_the_tra, d.hen_dot,
 		d.ho_so_app, a.trang_thai tt_app
 		from `tabVagabond Dot Chi Dong` d join `tabVagabond Dot Chi` p on p.name=d.parent
 		left join `tabVagabond Ho So TT` a on a.name=d.ho_so_app
 		where p.trang_thai in %s and p.name!=%s and ifnull(d.hoa_don,'')!=''
-		and (ifnull(d.ho_so_app,'')='' or a.trang_thai=%s)""" + (" and d.hoa_don in %s" if co_loc else ""),
-		(TT_GIU_KE_HOACH, tru_ma or "", APP_NHAP) + ((hoa_don,) if co_loc else ()), as_dict=True)
+		and (ifnull(d.ho_so_app,'')='' or a.trang_thai=%s)""" + (" and d.hoa_don in %s" if co_loc else "") + (" and p.name in %s and (ifnull(d.ho_so_app, '')='' or d.ho_so_app in %s)" if cong_ty is not None else ""),
+		(TT_GIU_KE_HOACH, tru_ma or "", APP_NHAP) + ((hoa_don,) if co_loc else ()) + ((dot, app) if cong_ty is not None else ()), as_dict=True)
 	return [dict(r) for r in rows if dong_con_giu(r.get("trang_thai"), r.get("ho_so_app"), r.get("tt_app"))]
 
 
@@ -479,13 +488,14 @@ def _hd_trong_dot_khac(tru_ma, hoa_don=None):
 	return {r["hoa_don"]: r["dot"] for r in dong_dot_giu(tru_ma, hoa_don) if tien(r.get("so_tra")) > 0}
 
 
-def _dang_giu(ds_hd, khoa=False):
+def _dang_giu(ds_hd, khoa=False, cong_ty=None):
 	"""{hoá đơn: tiền APP khác đang giữ}, từ đúng hàm của phan_bo_app."""
 	if not ds_hd:
 		return {}
 	from vagabond.phan_bo_app import dang_giu_chi_tiet
 	ra = {}
-	for (_ten, _ma, hd), t in dang_giu_chi_tiet(khoa=khoa, hoa_don=ds_hd).items():
+	kw = {"cong_ty": cong_ty} if cong_ty is not None else {}
+	for (_ten, _ma, hd), t in dang_giu_chi_tiet(khoa=khoa, hoa_don=ds_hd, **kw).items():
 		ra[hd] = ra.get(hd, Decimal(0)) + Decimal(str(t))
 	return ra
 
@@ -653,20 +663,22 @@ def phieu_con_can_duoc(cong_ty, ncc, tk_cong_no):
 	return sorted(tien.items())
 
 
-def _cho_man(doc):
+def _cho_man(doc, cong_ty=None):
 	ho = _ho_so()
 	dong = []
+	app = set(ho._ma_doc_cong_ty(cong_ty)) if cong_ty is not None else None
 	for d in doc.dong:
 		dong.append({
 			"idx": d.idx, "ncc": d.nha_cung_cap, "ten_ncc": d.ten_ncc, "nhom": d.nhom_ncc,
 			"hoa_don": d.hoa_don, "so_hd": d.so_hd_ncc, "ngay_hd": str(d.ngay_hd or ""),
 			"han": str(d.han_du_tinh or ""), "con_no": flt(d.con_no), "dang_giu": flt(d.dang_giu),
 			"co_the_tra": flt(d.co_the_tra), "so_tra": flt(d.so_tra), "gia_han": flt(d.gia_han),
-			"ghi_chu": d.ghi_chu or "", "hen_dot": str(d.hen_dot or ""), "app": d.ho_so_app or "",
+			"ghi_chu": d.ghi_chu or "", "hen_dot": str(d.hen_dot or ""), "app": (d.ho_so_app or "") if app is None or d.ho_so_app in app else "",
 			"ket_qua": d.ket_qua or "",
 		})
-	so = so_ngay_no_cua({d["ncc"] for d in dong})
-	xem_so_du = _xem_so_du()
+	so = so_ngay_no_cua({d["ncc"] for d in dong}, **({"cong_ty": cong_ty} if cong_ty is not None else {}))
+	# Người chỉ được thêm ô (có cong_ty) không xem số dư, kể cả tên tài khoản còn thiếu.
+	xem_so_du = cong_ty is None and _xem_so_du()
 	return dict(_so_du_man(doc) if xem_so_du else {"so_du": None, "so_du_thieu": []}, **{
 		"ma": doc.name, "ngay_dot": str(doc.ngay_dot), "trang_thai": doc.trang_thai,
 		"nhan": NHAN.get(doc.trang_thai, doc.trang_thai), "tong_de_nghi": flt(doc.tong_de_nghi),
@@ -678,7 +690,7 @@ def _cho_man(doc):
 		"gd_boi": ho._ten_nguoi(doc.gd_boi) if doc.gd_boi else "", "gd_luc": str(doc.gd_luc or ""),
 		"ly_do_tra_lai": doc.ly_do_tra_lai or "", "dong": dong,
 		"so_ngay_no": {k: {"so": v[0], "nguon": v[1], "goi_y": v[2]} for k, v in so.items()},
-		"tra_truoc": tra_truoc_chua_noi({d["ncc"] for d in dong if not d["app"]}),
+		"tra_truoc": {} if cong_ty is not None else tra_truoc_chua_noi({d["ncc"] for d in dong if not d["app"]}),
 		"quyen": {"sua": 1 if (_vai() & ho.VAI_LAP) else 0, "fin": 1 if (_vai() & ho.VAI_FIN) else 0,
 			"gd": 1 if (_vai() & ho.VAI_GD) else 0},
 	})
@@ -688,16 +700,19 @@ def _cho_man(doc):
 def ds(so_dot=8):
 	"""Danh sách đợt mới nhất trước, kèm đợt kế tiếp chưa soạn."""
 	ho = _ho_so()
-	_chan(ho.VAI_LAP | ho.VAI_FIN | ho.VAI_GD, "xem dự chi công nợ")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("DUCHI", lambda: _chan(ho.VAI_LAP | ho.VAI_FIN | ho.VAI_GD, "xem dự chi công nợ"))
+	cong_ty = _cong_ty_doc()
+	loc = {"name": ["in", _ma_dot_doc(cong_ty)]} if cong_ty is not None else {}
 	truong = ["name", "ngay_dot", "trang_thai", "tong_tra", "tong_gia_han", "tong_de_nghi"]
 	# v711 (H8 loại 2): có đợt lẻ thì dễ quá 8 đợt. Đợt còn hiệu lực phải luôn hiện,
 	# vì đợt nháp cũ bị cắt khỏi danh sách vẫn giữ hoá đơn mà không ai thấy để huỷ.
-	song = frappe.get_all(DT, filters={"trang_thai": ["in", list(TT_SONG)]}, fields=truong, order_by="ngay_dot desc", limit_page_length=0)
-	moi = frappe.get_all(DT, fields=truong, order_by="ngay_dot desc, creation desc", limit_page_length=cint(so_dot) or 8)
+	song = frappe.get_all(DT, filters={"trang_thai": ["in", list(TT_SONG)], **loc}, fields=truong, order_by="ngay_dot desc", limit_page_length=0)
+	moi = frappe.get_all(DT, **({"filters": loc} if loc else {}), fields=truong, order_by="ngay_dot desc, creation desc", limit_page_length=cint(so_dot) or 8)
 	rows = gop_ds_dot(song, moi, cint(so_dot) or 8)
 	ke = ngay_dot_ke_tiep(getdate(nowdate()))
 	return {"dot": [dict(r, nhan=NHAN.get(r.trang_thai, r.trang_thai), ngay_dot=str(r.ngay_dot)) for r in rows],
-		"ke_tiep": str(ke), "ma_ke_tiep": ma_dot(ke), "da_co": 1 if frappe.db.exists(DT, ma_dot(ke)) else 0,
+		"ke_tiep": str(ke), "ma_ke_tiep": ma_dot(ke), "da_co": (1 if ma_dot(ke) in loc["name"][1] else 0) if cong_ty is not None else (1 if frappe.db.exists(DT, ma_dot(ke)) else 0),
 		"hom_nay": str(getdate(nowdate())), "xa_nhat": SO_NGAY_DOT_XA_NHAT,
 		"quyen": {"sua": 1 if (_vai() & ho.VAI_LAP) else 0}}
 
@@ -705,8 +720,11 @@ def ds(so_dot=8):
 @frappe.whitelist()
 def chi_tiet(ma):
 	ho = _ho_so()
-	_chan(ho.VAI_LAP | ho.VAI_FIN | ho.VAI_GD, "xem dự chi công nợ")
-	return _cho_man(frappe.get_doc(DT, ma))
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("DUCHI", lambda: _chan(ho.VAI_LAP | ho.VAI_FIN | ho.VAI_GD, "xem dự chi công nợ"))
+	cong_ty = _cong_ty_doc()
+	_kiem_dot_doc(ma, cong_ty)
+	return _cho_man(frappe.get_doc(DT, ma), cong_ty=cong_ty) if cong_ty is not None else _cho_man(frappe.get_doc(DT, ma))
 
 
 @frappe.whitelist(methods=["POST"])
@@ -964,13 +982,21 @@ def _chot(ho, ma):
 def ds_chuyen_khoan(ma):
 	"""Danh sách chuyển khoản của đợt đã chốt: mỗi APP một dòng, kèm nội dung CK."""
 	ho = _ho_so()
-	_chan(ho.VAI_LAP | ho.VAI_FIN | ho.VAI_GD, "xem danh sách chuyển khoản")
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("DUCHI", lambda: _chan(ho.VAI_LAP | ho.VAI_FIN | ho.VAI_GD, "xem danh sách chuyển khoản"))
+	cong_ty = _cong_ty_doc()
+	_kiem_dot_doc(ma, cong_ty)
 	app = sorted({d.ho_so_app for d in frappe.get_doc(DT, ma).dong if d.ho_so_app})
+	if cong_ty is not None:
+		app = ho._ma_doc_cong_ty(cong_ty, app)
 	ra = []
 	for a in app:
 		x = frappe.db.get_value("Vagabond Ho So TT", a, ["name", "ten_ncc", "ten_nhan", "stk_nhan",
 			"ngan_hang_nhan", "tong_tien", "trang_thai", "noi_dung_ck"], as_dict=True)
 		if x:
+			if cong_ty is not None:
+				for key in ("stk_nhan", "ten_nhan", "ngan_hang_nhan", "noi_dung_ck"):
+					x[key] = ""
 			ra.append(dict(x, nhan=ho.NHAN.get(x.trang_thai, x.trang_thai), tong_tien=flt(x.tong_tien)))
 	return {"dong": ra}
 
@@ -1050,3 +1076,23 @@ def viec(vai):
 			"Đợt %s · trả %s đ · gia hạn %s đ" % (getdate(r.ngay_dot).strftime("%d/%m"), dinh_dang(r.tong_tra), dinh_dang(r.tong_gia_han)),
 			r.ngay_dot, qua))
 	return ra
+
+
+def _cong_ty_doc():
+	from vagabond.ncc import _cong_ty_doc as cong_ty
+	ho = _ho_so()
+	return None if _vai() & (ho.VAI_LAP | ho.VAI_FIN | ho.VAI_GD) else cong_ty()
+
+
+def _ma_dot_doc(cong_ty):
+	"""Chỉ trả đợt có hoá đơn, mọi dòng thuộc cùng công ty."""
+	return [r.name for r in frappe.db.sql("""select p.name from `tabVagabond Dot Chi` p
+		where exists (select 1 from `tabVagabond Dot Chi Dong` d where d.parent=p.name)
+		and not exists (select 1 from `tabVagabond Dot Chi Dong` d
+			left join `tabPurchase Invoice` i on i.name=d.hoa_don
+			where d.parent=p.name and (i.name is null or i.company!=%s))""", (cong_ty,), as_dict=True)]
+
+
+def _kiem_dot_doc(ma, cong_ty):
+	if cong_ty is not None and ma not in _ma_dot_doc(cong_ty):
+		frappe.throw("Đợt không thuộc công ty đang xem.", frappe.PermissionError)

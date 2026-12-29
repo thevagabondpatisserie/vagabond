@@ -21,6 +21,8 @@ from frappe.utils import add_days, flt, getdate, nowdate
 
 from vagabond.ban_hang import _kiem_quyen_ban
 
+from vagabond.bo_loc_luu import khop_loc, tri_sach
+
 # v582 (Codex #449 vong 4): Cong no phai thu CHI cho Sales that, Quan ly cua
 # hang, Ke toan, Giam doc. Truoc day dung cong ban hang chung (_kiem_quyen_ban)
 # nen ai co "Sales User" deu vao duoc, ke ca thu ngan goi Quay, trai voi bang
@@ -97,7 +99,7 @@ def _sinh_ma_cn():
 	frappe.throw("Không sinh được mã phiếu yêu cầu thanh toán, vui lòng thử lại.")
 
 
-def _sepay_theo_ma_cn(ds_ma):
+def _sepay_theo_ma_cn(ds_ma, cong_ty=None):
 	"""Tien SePay da nhan cho tung ma phieu cong no.
 
 	Khach chuyen khoan voi noi dung chua ma CNxxxxxx, ngan hang tra ve
@@ -126,8 +128,9 @@ def _sepay_theo_ma_cn(ds_ma):
 			"""select name, description, reference_number, deposit, withdrawal
 			from `tabBank Transaction`
 			where docstatus < 2
-			and (upper(description) regexp %s or upper(reference_number) regexp %s)""",
-			(mau, mau),
+			and (upper(description) regexp %s or upper(reference_number) regexp %s)"""
+			+ (" and bank_account in (select name from `tabBank Account` where company=%s)" if cong_ty else ""),
+			(mau, mau, cong_ty) if cong_ty else (mau, mau),
 			as_dict=True,
 		)
 	except Exception:
@@ -159,9 +162,9 @@ def _sepay_theo_ma_cn(ds_ma):
 	return ra, bo_qua
 
 
-def _sepay_cn(ma):
+def _sepay_cn(ma, cong_ty=None):
 	"""Bang ket qua cua MOT ma phieu."""
-	theo_ma, _bo = _sepay_theo_ma_cn([ma])
+	theo_ma, _bo = _sepay_theo_ma_cn([ma], cong_ty) if cong_ty else _sepay_theo_ma_cn([ma])
 	return theo_ma.get(str(ma or "").strip().upper()) or {}
 
 
@@ -281,7 +284,7 @@ TRUONG_NO = [
 ]
 
 
-def tinh_con_doi(rows):
+def tinh_con_doi(rows, cong_ty=None):
 	"""MỘT phép tính số CÒN PHẢI ĐÒI của từng hoá đơn, cho mọi nơi: màn Công nợ
 	(bang_khach_no), lập phiếu đòi nợ của Sales (tao_phieu) và của khách sỉ tự
 	bấm QR (qr_no_cua_khach), cả hai đi qua lap_phieu_doi_no.
@@ -309,7 +312,7 @@ def tinh_con_doi(rows):
 	# dich ngan hang da xac minh doc lap (Codex #381 F4); con lai van la no.
 	# Codex #382 vong 8: phan da ve (da xac minh) tru khoi so con phai doi,
 	# ke ca khi moi phu mot phan; phu du thi hoa don tach han. Phep thuan.
-	ve = _tien_da_ve_theo_hd([r["name"] for r in rows])
+	ve = _tien_da_ve_theo_hd([r["name"] for r in rows], cong_ty) if cong_ty else _tien_da_ve_theo_hd([r["name"] for r in rows])
 	return tt.chia_no_hoa_don(rows, ve)
 
 
@@ -318,11 +321,12 @@ def ds_khach_no(tim=""):
 	"""Danh sách khách đang còn nợ (màn Công nợ phải thu). Cổng quyền ở đây,
 	phép tính ở `bang_khach_no` (v630: trang Bánh sỉ gọi phép tính đó cho
 	MỘT khách trong phiên Guest, bài học Codex #517 vòng 8)."""
-	_kiem_quyen_cong_no()
-	return bang_khach_no(tim)
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CN", _kiem_quyen_cong_no)
+	return bang_khach_no(tim, cong_ty=_cong_ty_doc_cn())
 
 
-def _hd_no_tho(khach=None):
+def _hd_no_tho(khach=None, cong_ty=None):
 	"""Hoá đơn bán đã ghi sổ còn nợ theo hai đường (cờ Công nợ, dòng thanh toán Công
 	nợ), CHƯA trừ tờ đã gom vào phiếu đòi nợ. Một nguồn cho màn Công nợ phải thu
 	và Lịch dự chi (v654)."""
@@ -334,7 +338,7 @@ def _hd_no_tho(khach=None):
 	cua_khach = {"or_filters": {"customer": khach, "vgb_khach_no": khach}} if khach else {}
 	rows = frappe.get_all(
 		"Sales Invoice",
-		filters={"docstatus": 1, "vgb_pt_thanh_toan": "Công nợ"},
+		filters=dict(docstatus=1, vgb_pt_thanh_toan="Công nợ", **({"company": cong_ty} if cong_ty else {})),
 		fields=TRUONG,
 		order_by="posting_date asc",
 		limit_page_length=0,
@@ -345,7 +349,7 @@ def _hd_no_tho(khach=None):
 	for i in range(0, len(them), 200):
 		rows += frappe.get_all(
 			"Sales Invoice",
-			filters={"docstatus": 1, "name": ["in", them[i:i + 200]]},
+			filters=dict(docstatus=1, name=["in", them[i:i + 200]], **({"company": cong_ty} if cong_ty else {})),
 			fields=TRUONG, limit_page_length=0,
 			**cua_khach
 		)
@@ -363,7 +367,7 @@ def hd_con_doi():
 	return [r for r in rows if flt(r.get("con_doi")) > 0]
 
 
-def bang_khach_no(tim="", khach=None):
+def bang_khach_no(tim="", khach=None, cong_ty=None):
 	"""Danh sach khach dang con no, kem so tien va so hoa don. KHÔNG cổng quyền:
 	chỉ gọi từ cửa đã kiểm quyền (ds_khach_no) hoặc từ phiên khách sỉ đã xác
 	thực OTP (`no_cua_khach`, chỉ của chính khách đó).
@@ -395,9 +399,9 @@ def bang_khach_no(tim="", khach=None):
 	"""
 	from vagabond import thu_tien as tt
 
-	rows = _hd_no_tho(khach)
+	rows = _hd_no_tho(khach, cong_ty) if cong_ty else _hd_no_tho(khach)
 	da_gom = _hd_da_gom()
-	rows, the_ve, khach_cho = tinh_con_doi(rows)
+	rows, the_ve, khach_cho = tinh_con_doi(rows, cong_ty) if cong_ty else tinh_con_doi(rows)
 	khach = {}
 	tong_ca_phieu = tt.tong_con_doi(rows)
 	cho_ghi_so = {"so_hd": the_ve["so_hd"], "tien": the_ve["tien"], "so_khach": 0}
@@ -475,7 +479,7 @@ NGUON_VE = (
 )
 
 
-def _tap_tien_da_ve(nguon="", ky="", tu="", den="", tim=""):
+def _tap_tien_da_ve(nguon="", ky="", tu="", den="", tim="", cong_ty=None):
 	"""Mọi phiếu thu nháp ĐÃ XÁC MINH tiền về, kèm số đếm chip. CHỈ ĐỌC.
 
 	Nguồn "Khách công nợ" là phiếu phân bổ vào hoá đơn công nợ (cờ Công nợ
@@ -486,7 +490,7 @@ def _tap_tien_da_ve(nguon="", ky="", tu="", den="", tim=""):
 	from vagabond import thu_tien as tt
 	from vagabond.khung.cong_cu_ds import khoang_ky, trong_khoang
 
-	ds = tt.phieu_thu_nhap()
+	ds = tt.phieu_thu_nhap(cong_ty=cong_ty) if cong_ty else tt.phieu_thu_nhap()
 	si = set()
 	for p in ds:
 		for ten, _ in p["hd"]:
@@ -495,7 +499,7 @@ def _tap_tien_da_ve(nguon="", ky="", tu="", den="", tim=""):
 	for i in range(0, len(si), 150):
 		lo = list(si)[i:i + 150]
 		for r in frappe.get_all(
-			"Sales Invoice", filters={"name": ["in", lo]},
+			"Sales Invoice", filters=dict(name=["in", lo], **({"company": cong_ty} if cong_ty else {})),
 			fields=["name", "customer_name", "vgb_pt_thanh_toan", "posting_date",
 				"custom_pancake_display_id", "vgb_khach_no"],
 			limit_page_length=0,
@@ -508,6 +512,8 @@ def _tap_tien_da_ve(nguon="", ky="", tu="", den="", tim=""):
 	ly_do = {}
 	ra = []
 	for p in ds:
+		if cong_ty and (not p["hd"] or any(ten not in thong_tin for ten, _ in p["hd"])):
+			continue
 		if not p["da_xac_minh"]:
 			ly_do[p["ly_do"]] = ly_do.get(p["ly_do"], 0) + 1
 			continue
@@ -527,8 +533,10 @@ def _tap_tien_da_ve(nguon="", ky="", tu="", den="", tim=""):
 			continue
 		dem[p["nguon"]] = dem.get(p["nguon"], 0) + 1
 		dem["tat_ca"] += 1
-		if nguon and p["nguon"] != nguon:
+		if not khop_loc(nguon, p["nguon"]):
 			continue
+		if cong_ty:
+			p = _tien_ve_doc(p)
 		ra.append(p)
 	ra.sort(key=lambda p: (p["ngay_ve"], p["pe"]), reverse=True)
 	chua = sorted(ly_do.items(), key=lambda x: -x[1])
@@ -542,11 +550,12 @@ def _tap_tien_da_ve(nguon="", ky="", tu="", den="", tim=""):
 @frappe.whitelist()
 def ds_tien_da_ve(nguon="cong_no", ky="", tu="", den="", tim="", so_dong=200):
 	"""Tab "Tiền đã về" của màn Công nợ (v534, issue #380). CHỈ ĐỌC."""
-	_kiem_quyen_cong_no()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CN", _kiem_quyen_cong_no)
 	from vagabond import thu_tien as tt
 
-	nguon = nguon if nguon in dict(NGUON_VE) else ""
-	t = _tap_tien_da_ve(nguon, ky, tu, den, tim)
+	nguon = tri_sach(nguon, dict(NGUON_VE))
+	t = _tap_tien_da_ve(nguon, ky, tu, den, tim, _cong_ty_doc_cn())
 	try:
 		tran = max(1, min(int(so_dong or 200), 500))
 	except (TypeError, ValueError):
@@ -601,9 +610,10 @@ def xuat_no(tim="", **khac):
 
 def xuat_tien_da_ve(nguon="cong_no", ky="", tu="", den="", tim="", **khac):
 	"""Adapter Excel tab Tiền đã về. ĐỦ dòng, không cắt 200."""
-	_kiem_quyen_cong_no()
-	nguon = nguon if nguon in dict(NGUON_VE) else ""
-	t = _tap_tien_da_ve(nguon, ky, tu, den, tim)
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CN", _kiem_quyen_cong_no)
+	nguon = tri_sach(nguon, dict(NGUON_VE))
+	t = _tap_tien_da_ve(nguon, ky, tu, den, tim, _cong_ty_doc_cn())
 	ten = dict(NGUON_VE)
 	for p in t["ra"]:
 		p["ten_nguon"] = ten.get(p.get("nguon"), "")
@@ -611,7 +621,7 @@ def xuat_tien_da_ve(nguon="cong_no", ky="", tu="", den="", tim="", **khac):
 	return ("Tien-da-ve-cho-ghi-so", COT_VE, t["ra"])
 
 
-def _tien_da_ve_theo_hd(cac_si):
+def _tien_da_ve_theo_hd(cac_si, cong_ty=None):
 	"""Hoa don nao co phieu thu nhap da xac minh tien ve, phan bo bao nhieu.
 
 	Mot hoa don co nhieu phieu nhap DA XAC MINH thi CONG lai, moi giao dich
@@ -622,7 +632,7 @@ def _tien_da_ve_theo_hd(cac_si):
 	from vagabond import thu_tien as tt
 
 	try:
-		ds = tt.phieu_thu_nhap(cac_si=cac_si)
+		ds = tt.phieu_thu_nhap(cac_si=cac_si, cong_ty=cong_ty) if cong_ty else tt.phieu_thu_nhap(cac_si=cac_si)
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "cong_no: doc phieu thu nhap")
 		return {}
@@ -639,7 +649,7 @@ def tao_phieu(khach=None, hoa_don=None, ghi_chu="", nhieu_khach=0):
 	_kiem_quyen_cong_no()
 	doc = lap_phieu_doi_no(khach, hoa_don, ghi_chu, nhieu_khach)
 	frappe.db.commit()
-	return xem_phieu(doc.name)
+	return _doc_xem_phieu(doc.name)
 
 
 def lap_phieu_doi_no(khach=None, hoa_don=None, ghi_chu="", nhieu_khach=0, nguoi_tao=None):
@@ -768,8 +778,12 @@ def _hd_chua_co_phieu_thu(cac_si):
 @frappe.whitelist()
 def ds_phieu(trang_thai=None):
 	"""Danh sach phieu doi no, kem tien SePay da ve."""
-	_kiem_quyen_cong_no()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CN", _kiem_quyen_cong_no)
+	cty = _cong_ty_doc_cn()
 	dk = {}
+	if cty:
+		dk["name"] = ["in", _phieu_trong_cong_ty(cty) or [""]]
 	if trang_thai:
 		dk["trang_thai"] = trang_thai
 	ds = frappe.get_all(
@@ -782,7 +796,7 @@ def ds_phieu(trang_thai=None):
 		order_by="creation desc",
 		limit_page_length=200,
 	)
-	sepay, _bo_qua = _sepay_theo_ma_cn([r.ma_phieu for r in ds])
+	sepay, _bo_qua = _sepay_theo_ma_cn([r.ma_phieu for r in ds], cty) if cty else _sepay_theo_ma_cn([r.ma_phieu for r in ds])
 	hom_nay = getdate(nowdate())
 	# v571: phieu "Da thu du" ma hoa don van chua co phieu thu nao thi noi ra,
 	# vi khach do van nam o tab Dang no.
@@ -808,6 +822,10 @@ def ds_phieu(trang_thai=None):
 		r["het_han"] = bool(r.han_qr and getdate(r.han_qr) < hom_nay)
 		r["so_hd"] = frappe.db.count("Vagabond Cong No Dong", {"parent": r.name})
 		r["so_khach"] = len(set([k for k in khach_dong.get(r.name, []) if k and k != r.khach])) + 1
+	if cty:
+		for r in ds:
+			r.pop("ma_gd", None)
+			r["ghi_chu"] = ""
 	return {"phieu": ds}
 
 
@@ -826,12 +844,22 @@ def _cac_khach_phieu(doc):
 
 @frappe.whitelist()
 def xem_phieu(name):
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CN", _kiem_quyen_cong_no)
+	cty = _cong_ty_doc_cn()
+	if cty:
+		_kiem_phieu_doc_cn(name, cty)
+	return _doc_xem_phieu(name, chi_doc=bool(cty), cong_ty=cty)
+
+
+def _doc_xem_phieu(name, chi_doc=False, cong_ty=None):
 	"""Chi tiet mot phieu doi no kem duong dan ma QR."""
 	from vagabond import gom_phap_nhan as gpn
 
-	_kiem_quyen_cong_no()
+	if not chi_doc:
+		_kiem_quyen_cong_no()
 	doc = frappe.get_doc("Vagabond Cong No", name)
-	sepay = _sepay_cn(doc.ma_phieu)
+	sepay = _sepay_cn(doc.ma_phieu, cong_ty) if cong_ty else _sepay_cn(doc.ma_phieu)
 	nhan = flt(sepay.get("nhan"))
 	return {
 		"name": doc.name,
@@ -849,14 +877,14 @@ def xem_phieu(name):
 		"thieu_phieu_thu": len(_hd_chua_co_phieu_thu([d.hoa_don for d in doc.dong]))
 		if doc.trang_thai == "Da thu du" else 0,
 		"trang_thai": doc.trang_thai,
-		"ghi_chu": doc.ghi_chu or "",
+		"ghi_chu": "" if chi_doc else (doc.ghi_chu or ""),
 		# v577: hộp Khớp tay chỉ mời lối "không gắn giao dịch" khi là kế toán;
 		# Huỷ phiếu "đã thu đủ" bị kẹt hỏi máy chủ huỷ được không.
 		"ke_toan": 1 if _la_ke_toan() else 0,
 		"bo_sao_ke_duoc": int(bool(doc.get('vgb_bo_sao_ke')) and _la_ke_toan()),
-		"huy_duoc": 1 if doc.trang_thai != "Da thu du" or huy_duoc_phieu_da_thu(
+		"huy_duoc": 0 if chi_doc else 1 if doc.trang_thai != "Da thu du" or huy_duoc_phieu_da_thu(
 			doc.get("ma_gd"), _phieu_thu_cua_phieu(doc.name, 1), _gd_da_dung(doc.get("ma_gd")))[0] else 0,
-		"so_nhap_hong": len(_phieu_thu_cua_phieu(doc.name, 0)),
+		"so_nhap_hong": len(_phieu_thu_cua_phieu(doc.name, 0, cong_ty)) if cong_ty else len(_phieu_thu_cua_phieu(doc.name, 0)),
 		# Codex #444 F1: tiền đã về đủ mà sổ cái còn nợ (phiếu thu nháp chờ
 		# kế toán ghi sổ) thì màn KHÔNG được báo "công nợ đã sạch".
 		# Codex #444 vòng 3: chỉ đếm hoá đơn CÓ phiếu thu nháp đã xác minh
@@ -866,9 +894,9 @@ def xem_phieu(name):
 		# Phieu doi no dung tai khoan ao rieng cua khach si neu da khai: khach
 		# si hay chuyen theo noi dung cua ho chu khong theo noi dung minh dat
 		# (ca OSHIMA 11/08/2026), nen tach bang TAI KHOAN moi chac.
-		"qr": tai_khoan.tk_phieu_no(),
+		"qr": {} if chi_doc else tai_khoan.tk_phieu_no(),
 		# v633: link trang trả thẻ OnePay (cùng link in trên phiếu), rỗng khi chưa bật.
-		"link_the": _link_the(doc.ma_phieu),
+		"link_the": "" if chi_doc else _link_the(doc.ma_phieu),
 		"cac_khach": _cac_khach_phieu(doc),
 		"dong": [
 			{
@@ -1085,7 +1113,7 @@ def kiem_sepay(name):
 	sepay = _sepay_cn(doc.ma_phieu)
 	from vagabond.bo_sao_ke_thu import tu_dong
 	ra=tu_dong(doc,sepay.get('gd') or [])
-	kq=xem_phieu(name)
+	kq=_doc_xem_phieu(name)
 	kq['loi_lap']=ra.get('loi') or []
 	return kq
 
@@ -1209,7 +1237,7 @@ def _gd_da_dung(ma_gd):
 	return sorted(set(ra))
 
 
-def _phieu_thu_cua_phieu(ten_phieu, docstatus):
+def _phieu_thu_cua_phieu(ten_phieu, docstatus, cong_ty=None):
 	"""Phiếu thu do lối ghi_thu_cho_phieu của phiếu đòi nợ này lập.
 
 	docstatus 0: phiếu NHÁP hỏng. Trước v577 lối đó lập nháp rồi ghi sổ hỏng
@@ -1223,7 +1251,7 @@ def _phieu_thu_cua_phieu(ten_phieu, docstatus):
 	ra = []
 	for mau in ("THU:%%:phieu:%s:%%" % ten_phieu, "THU:%%:phieu:%s|%%" % ten_phieu):
 		for t in frappe.get_all("Payment Entry", filters={"docstatus": docstatus, "payment_type": "Receive",
-				"reference_no": ["like", mau]}, pluck="name", limit_page_length=0):
+				"reference_no": ["like", mau], **({"company": cong_ty} if cong_ty else {})}, pluck="name", limit_page_length=0):
 			if t not in ra:
 				ra.append(t)
 	return ra
@@ -1459,7 +1487,7 @@ def _phieu_html(name):
 	o ky duyet hai cap, ma co khoi thong tin chuyen khoan that to va dong
 	so tien bang chu - hai thu ke toan ben khach can de trinh len sep ho.
 	"""
-	d = xem_phieu(name)
+	d = _doc_xem_phieu(name)
 	qr = d.get("qr") or {}
 	esc = frappe.utils.escape_html
 
@@ -1723,14 +1751,16 @@ def _khoi_hai_cach(qr, tien, ma_phieu, anh_qr_ck, loi_qr, link_the):
 @frappe.whitelist()
 def xem_truoc_phieu(name):
 	"""HTML to phieu de xem truoc tren app truoc khi tai PDF."""
-	_kiem_quyen_cong_no()
-	return {"html": _phieu_html(name)}
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CN", _kiem_quyen_cong_no)
+	return {"html": _phieu_html_doc(name) if _cong_ty_doc_cn() else _phieu_html(name)}
 
 
 @frappe.whitelist()
 def xuat_phieu(name):
 	"""To phieu yeu cau thanh toan ra PDF A4 doc de gui khach."""
-	_kiem_quyen_cong_no()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CN", _kiem_quyen_cong_no)
 	from frappe.utils.pdf import get_pdf
 
 	d = xem_phieu(name)
@@ -1738,7 +1768,7 @@ def xuat_phieu(name):
 	# phông cho cả tờ. Xem vagabond/phong_chu.py.
 	from vagabond import mau_chuan
 
-	khung = mau_chuan.khung_trang(_phieu_html(name), name, le="12mm 10mm")
+	khung = mau_chuan.khung_trang((_phieu_html_doc(name) if _cong_ty_doc_cn() else _phieu_html(name)), name, le="12mm 10mm")
 	noi_dung = get_pdf(khung, options={"page-size": "A4", "orientation": "Portrait"})
 	import base64
 
@@ -1972,7 +2002,10 @@ def _gui_thu_da_nhan(doc, buoc_gui=False, xep_hang=False):
 @frappe.whitelist()
 def xem_truoc_thu(name):
 	"""Xem truoc thu bao da nhan tien, khong gui cho ai."""
-	_kiem_quyen_cong_no()
+	from vagabond.quyen_vao import kiem_doc_o
+	kiem_doc_o("CN", _kiem_quyen_cong_no)
+	if _cong_ty_doc_cn():
+		return {"html": _phieu_html_doc(name), "email": "", "chua_sach": ""}
 	doc = frappe.get_doc("Vagabond Cong No", name)
 	ds_dong = [{"hoa_don": x.hoa_don, "so_tien": flt(x.so_tien)} for x in (doc.dong or [])]
 	# Codex #444 vòng 4: màn biết trước khi hỏi "Gửi?" rằng sổ còn nợ.
@@ -2450,3 +2483,76 @@ def _link_the(ma_phieu):
 	except Exception:
 		frappe.log_error(frappe.get_traceback(), "cong_no: link trả thẻ")
 		return ""
+
+
+def _cong_ty_doc_cn():
+	if QUYEN_CONG_NO_THU & set(frappe.get_roles()):
+		return None
+	from vagabond.ncc import _cong_ty_doc
+	return _cong_ty_doc()
+
+
+def _phieu_trong_cong_ty(cong_ty, name=None):
+	"""Phiếu không có công ty riêng: mọi dòng phải cùng pháp nhân, đúng khách."""
+	return [r[0] for r in frappe.db.sql("""select p.name from `tabVagabond Cong No` p
+		join `tabVagabond Cong No Dong` d on d.parent=p.name and d.parenttype='Vagabond Cong No'
+		left join `tabSales Invoice` h on h.name=d.hoa_don
+		where 1=1""" + (" and p.name=%s" if name else "") + """
+		group by p.name having count(*) > 0 and sum(case when h.company=%s
+		and coalesce(nullif(h.vgb_khach_no,''),h.customer)=coalesce(nullif(d.khach,''),p.khach)
+		then 0 else 1 end)=0""", ((name, cong_ty) if name else (cong_ty,)))]
+
+
+def _kiem_phieu_doc_cn(name, cong_ty):
+	if name not in _phieu_trong_cong_ty(cong_ty, name):
+		frappe.throw("Phiếu không thuộc công nợ của công ty đang xem.", frappe.PermissionError)
+
+
+def _tien_ve_doc(p):
+	from urllib.parse import urlencode
+	out = dict(p)
+	files = frappe.get_all("File", filters={"attached_to_doctype": "Payment Entry",
+		"attached_to_name": p["pe"], "attached_to_field": "vgb_thu_unc",
+		"file_url": ["in", p["tep_unc"] or [""]]}, fields=["name"], limit_page_length=0)
+	out["tep_unc"] = ["/api/method/vagabond.cong_no.tai_unc?" + urlencode({
+		"phieu": p["pe"], "hoa_don": p["hd_dau"], "tep": f.name}) for f in files]
+	for key in ("ma_gd", "gd", "duoi_gd", "nhom", "chu_bo"):
+		out[key] = ""
+	out["so_tep"] = len(files)
+	return out
+
+
+@frappe.whitelist()
+def tai_unc(phieu, hoa_don, tep):
+	"""Tải đúng bằng chứng của phiếu thu đang nằm trong tab Tiền đã về."""
+	from vagabond.quyen_vao import kiem_doc_o
+	from vagabond.ncc import _cong_ty_doc
+	from vagabond import thu_tien as tt
+	kiem_doc_o("CN", _kiem_quyen_cong_no)
+	cty = _cong_ty_doc_cn() or _cong_ty_doc()
+	rows = tt.phieu_thu_nhap(cac_si=[hoa_don], cong_ty=cty)
+	p = next((r for r in rows if r["pe"] == phieu and r["da_xac_minh"]), None)
+	if not p:
+		frappe.throw("Phiếu thu không thuộc công nợ đang xem.", frappe.PermissionError)
+	hds = frappe.get_all("Sales Invoice", filters={"name": ["in", [h for h, _ in p["hd"]]],
+		"company": cty, "customer": p["khach"]}, pluck="name", limit_page_length=0)
+	if hoa_don not in hds or set(hds) != {h for h, _ in p["hd"]}:
+		frappe.throw("Hoá đơn không thuộc khách và công ty của phiếu thu.", frappe.PermissionError)
+	f = frappe.get_doc("File", tep)
+	if (f.attached_to_doctype != "Payment Entry" or f.attached_to_name != phieu
+			or f.attached_to_field != "vgb_thu_unc" or f.file_url not in p["tep_unc"]):
+		frappe.throw("Tệp không thuộc phiếu thu đang xem.", frappe.PermissionError)
+	frappe.local.response.filename = f.file_name
+	frappe.local.response.filecontent = f.get_content()
+	frappe.local.response.type = "download"
+	frappe.local.response.display_content_as = "attachment"
+
+
+def _phieu_html_doc(name):
+	"""Bản đọc nội bộ, không dựng QR hoặc đường nhận tiền của khách."""
+	d = xem_phieu(name)
+	esc = frappe.utils.escape_html
+	return '<h2>Phiếu đề nghị thanh toán %s</h2><p>%s</p><table>%s</table><p>Tổng: %s</p>' % (
+		esc(d["ma_phieu"]), esc(d["ten_khach"] or d["khach"]),
+		"".join('<tr><td>%s</td><td>%s</td></tr>' % (esc(r["hoa_don"]), _tien_vn(r["so_tien"])) for r in d["dong"]),
+		_tien_vn(d["tong_tien"]))

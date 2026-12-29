@@ -112,7 +112,8 @@ Hàng đã có ở kho khác của tiệm thì xin kho đó soạn và chuyển 
 2. Chọn Kho xuất hàng (kho đang giữ hàng), Kho nhận hàng, Ngày cần, Bộ phận yêu cầu. Bấm [[Tiếp tục]].
 3. Chọn hàng, nhập số lượng, xem lại, bấm [[Lưu và gửi]].
 4. Kho xuất mở phiếu, bấm [[Soạn hàng (kho xuất)]] để lập phiếu điều chuyển.
-5. Hàng tới nơi, bên nhận bấm [[Đã nhận hàng]].
+5. Hàng tới nơi: Kho D1, Kho NVHTN đếm ở Hàng chuyển về kho tôi. Kho khác không phải bấm gì.
+6. Mở lại phiếu xem món nào đã giao, món nào còn thiếu.
 
 **Vì sao bị chặn**
 | Máy báo | Cách gỡ |
@@ -121,7 +122,8 @@ Hàng đã có ở kho khác của tiệm thì xin kho đó soạn và chuyển 
 
 **Lưu ý**
 - Kho xuất do chính bạn phụ trách thì màn hiện dòng [[Lập thẳng phiếu điều chuyển]], không cần xin ai.
-- Máy báo "Kho xuất đang soạn phiếu ..." khi bấm Đã nhận hàng: dừng lại. Nhận thêm ở đây là trừ kho hai lần, chờ kho xuất ghi sổ phiếu đó.
+- Xin theo đơn vị kho (cái, gram). Máy nhắc khi số xin gấp nhiều lần mức thường, và khi kho này đang chờ đúng món đó.
+- Còn thiếu: bấm [[Xin từ kho đang có hàng]] hoặc [[Thu lại phần chưa giao]]. Kho hết hàng bấm [[Không giao phần còn thiếu]].
 - Cách nhận hàng chuyển về: xem chương Kho.
 
 ## Gom yêu cầu mua thành đơn mua

@@ -4228,6 +4228,30 @@ Từ khoá: cần xử lý, chờ trả tiền, cần phân công, khách tự l
 - Cần chuẩn bị và Còn thu chỉ tính đơn chưa giao.
 - Đơn đã huỷ và chuyến chở hàng giữa các kho: chọn ở chip Trạng thái, chip Nguồn.
 
+## Đơn hàng và Chat: lọc theo nhân viên, khách cũ, ngày lên đơn, khách đợi lâu
+Từ khoá: lọc nhân viên lên đơn, sales lên đơn, khách cũ, khách mới, ngày lên đơn, khoảng ngày nhận, có số điện thoại, chưa có số, nhân viên phụ trách, đợi lâu nhất, khách chờ lâu, bộ lọc Pancake
+
+| Ai dùng | Màn hình | Nút chính |
+|---|---|---|
+| Sales, Quầy | Đơn hàng | chip Nhân viên lên đơn, Khách cũ, mới, Ngày lên đơn |
+| Sales | Chat tư vấn khách | chip Thứ tự, Số điện thoại, Nhân viên |
+
+**Màn Đơn hàng**
+1. Nhân viên lên đơn: xem đơn của một hoặc nhiều người.
+2. Khách cũ, mới: khách cũ là người đã mua trước ngày lên đơn này, tính theo số điện thoại.
+3. Ngày lên đơn: xem đơn vừa lên hôm nay dù khách hẹn nhận ngày khác. Chọn được từ ngày tới ngày.
+4. Khoảng ngày nhận: chọn từ ngày tới ngày.
+5. Chip Đã lưu có sẵn các bộ dùng chung của từng điểm: giao sáng, giao chiều, tự lấy.
+
+**Màn Chat tư vấn khách**
+1. Thứ tự, chọn Đợi lâu nhất lên đầu: khách nhắn mà chưa ai trả lời xếp theo thời gian chờ, lâu nhất trên cùng. Mặc định vẫn là tin mới nhất trên cùng.
+2. Số điện thoại: lọc khách đã có số hoặc chưa có số để xin thêm.
+3. Nhân viên: xem khách đang do ai phụ trách, hoặc Chưa có người.
+
+**Lưu ý**
+- Đơn lên trên Pancake trước đây không ghi tên người lên đơn và ngày lên đơn nên nằm ở mục Chưa rõ.
+- Muốn chọn nhiều người hay loại trừ: xem mục Chọn nhiều, loại trừ và lưu bộ lọc hay dùng.
+
 ## Đơn hàng: tìm đơn bằng mã khách đọc
 Từ khoá: tìm đơn, mã đơn web, mã DW, mã WO, mã O2O, mã đơn hàng, khách khiếu nại, tra cứu đơn cũ, phiếu tặng
 
@@ -4372,9 +4396,9 @@ Từ 16h hôm trước hoặc sáng ngày giao, hệ thống nhắn người đ�
 3. Chip Dấu hiệu, chọn Thiếu số ĐT: xin số người đặt, ghi vào đơn. "Chỉ có số nhận" có thể là quà: đừng gọi người nhận.
 4. Nhân viên giao hàng: đơn ghi "Nhờ nhận hộ" thì mở đơn, gọi đúng tên và số người nhận hộ.
 
-| Dấu trên đơn | Nghĩa là |
+| Dấu trên danh sách món | Nghĩa là |
 |---|---|
-| Đã xác nhận | Khách nhận đúng giờ, đúng địa chỉ |
+| Khách đồng ý giao | Đúng giờ, địa chỉ: khỏi gọi |
 | Chưa trả lời | Đã nhắn mà khách chưa bấm |
 | Cần gọi khách | Hệ thống chưa nhắn được |
 | Khách xin đổi | Khách muốn đổi giờ hoặc địa chỉ |
@@ -4382,9 +4406,9 @@ Từ 16h hôm trước hoặc sáng ngày giao, hệ thống nhắn người đ�
 
 **Lưu ý**
 - Quản lý Sales bật tin Hỏi trước khi giao ở Cài đặt trợ lý trả lời khách. Chưa bật thì hệ thống không nhắn.
-- Đơn không lên từ khung chat cần mẫu Zalo được duyệt và số người đặt.
-- Trang khách mở không hiện giá.
-- Người đặt khác người nhận: hệ thống chỉ nhắn người đặt.
+- Đơn ngoài khung chat cần mẫu Zalo được duyệt, số người đặt. Zalo hỏng thì gửi WhatsApp.
+- Trang khách không có giá.
+- Hệ thống chỉ nhắn người đặt.
 - Đơn đổi giờ hoặc địa chỉ sau khi khách xác nhận thì hệ thống hỏi lại, tối đa ba lần.
 - Bánh rời tiệm hoặc tới giờ giao thì khách không đổi được nữa.
 

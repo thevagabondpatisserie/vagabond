@@ -6,6 +6,13 @@ sửa những chỗ có liên quan, vì phần lớn các lỗi đó KHÔNG có 
 
 Tệp này chỉ giữ bài học rút gọn. Nhật ký đầy đủ từng ngày nằm ngoài repo.
 
+## 28/12/2026 - Đột biến phải chạy đúng mô đun đã sửa trong bộ nhớ
+
+Ca giả lập dùng `patch.dict(sys.modules)` rồi nhập thêm mô đun đã khôi phục cả
+bảng mô đun khi thoát. Lần gọi sau nạp lại nguồn sạch, khiến đột biến không còn
+nằm trên hàm được kiểm. Chỉ thay và trả lại đúng mục giả lập; kiểm cả cửa đọc
+bị bỏ và phạm vi dữ liệu bị nới, không tính lỗi thiếu môi trường là bắt được lỗi quyền.
+
 ## 27/12/2026 - Dời quyền ô về máy chủ phải kiểm cả vòng đời và các công cụ đọc danh bạ
 
 PR A v1113: mẫu trước phải đo từ nguyên app gốc, giữ cả nhãn và thứ tự, không tự viết lại đáp án theo luật vừa chuyển. Khi nguồn danh bạ đổi từ JS sang Python, công cụ định tuyến, thống kê UI, OTP và máy chủ giả của ca UI cũng phải đọc nguồn mới; biểu thức chính quy không tìm thấy bảng cũ có thể làm mất phạm vi kiểm. Quyền, ghim và lời đáp chậm phải gắn tài khoản/lượt gọi. Cùng tài khoản giữ quyền đã tải để tránh nháy ô; chỉ làm mới nền sau 5 phút, lỗi nền giữ bản cũ, đổi tài khoản xoá sạch. Lỗi đọc chấm công một phần phải được báo ra để dùng ô chung, không trả danh sách thành công nhưng thiếu Chấm công.
@@ -3312,11 +3319,44 @@ Khách bấm quảng cáo Facebook vào web thì đường dẫn có `fbclid` d�
 - Bộ gõ giữ cả cụm đang soạn và thay cả cụm ở mỗi phím. Mã trang ghi vào ô giữa chừng thì cụm cũ nằm lại, phím sau chèn thêm cả cụm nữa. Ô `class="tien"`, `data-sl` cũ hơn cũng dính.
 - Luật: từ compositionstart tới compositionend không mã nào ghi vào ô đang gõ. Sửa ô gõ thì thử thêm bằng CDP `Input.imeSetComposition` (kịch bản `kich_ban_1085_o_so.cjs`), không chỉ bằng bàn phím thường.
 
+## 28/12/2026 - B2b.1b: cấp ô đọc không cấp hồ sơ chuyển tiền
+
+Sổ trả trước trả cả đối tượng hoàn cọc nên che số tài khoản ở màn phiếu chưa
+đủ: mảng `hoan` của `so_khach` cũng phải dùng tập trường đọc hẹp. Lọc mã
+phiếu, khách và công ty ngay trong truy vấn; hoá đơn phân bổ từ phiếu nạp
+cũng phải kiểm lại khách/công ty. Tài chính gọi lõi riêng sau cửa vai cũ để
+thu ô không chặn dự báo. Tệp hợp đồng phải được tra từ phiếu và File gắn đúng
+phiếu; không đổi File cũ để mở quyền. Ca chạy thân thật đã phát hiện tổng CN
+còn gộp pháp nhân và UNC của CN/CNPT còn trả URL gốc, nên hai ô này chưa đưa
+vào O_THU_DUOC. Chưa chạy bench ERPNext thì không coi ca khung là bằng chứng
+đã nghiệm thu quyền trên site.
 ## Tin link giao hàng bật rồi mà khách không nhận (28/12/2026, v1136)
 
 - Tin gắn vào nút Bắt đầu giao. Đo trên site: nhân viên giao hàng chỉ bấm nút đó vài giây trước khi bấm Giao xong, đa số không bấm. Đơn đi BE thì đặt xe ngoài app, không có lượt Gọi xe nào để gắn tin.
 - Luật: việc máy phải tự làm thì đọc TRẠNG THÁI của chứng từ theo nhịp, không gắn vào một nút mà người dùng có thể bỏ qua. Trước khi gắn vào nút nào, đếm trên site xem nút đó có ai bấm và bấm lúc nào.
 - Sau khi bật một tin tự động thì đếm số tin thật đã gửi theo từng loại (khoá gửi `td:`), không chỉ nhìn công tắc.
+
+## 28/12/2026 - B2b: ghép File phải giữ cặp loại và mã chứng từ
+
+Hai điều kiện `attached_to_doctype in (...)` và `attached_to_name in (...)`
+không giữ quan hệ từng cặp. Bản thử HDMUA nhận PDF của MInvoice Invoice
+cùng tên Purchase Invoice, dù danh sách đã lọc đúng công ty. Khi ghép nhiều
+loại, nhóm và kiểm theo cả loại/mã trước khi lấy tệp; ca phải có hai chứng
+từ khác loại trùng tên. Đã sửa trong mã sản phẩm; ca hồi quy: `thu_quyen_chi_mua.hdmua_tep`.
+
+## 28/12/2026 - B2b: ca hồi quy phải đi theo lõi và ngữ cảnh cửa đọc
+
+Tách cửa whitelist khỏi `_doc_...` làm ca dò thân hàm cũ báo đỏ dù phép
+nghiệp vụ vẫn ở lõi. Cập nhật đúng hàm nguồn, không bỏ assertion; ca hành
+vi nạp hàm quyền từ bep/ thật, không giả `qvChan` luôn cho qua. Đọc danh
+sách whitelist theo cấu trúc, không cắt 400/1200 ký tự rồi tìm tên hàm.
+
+Khi chuyển từ phiếu chi sang hồ sơ APP, hoặc từ màn Rà sang Xem, phải
+truyền tiếp ngữ cảnh cửa đọc. Ca chạy nguyên app cần đi từ link/ô vào,
+bấm dòng rồi lùi, kiểm đúng API được gọi. Địa chỉ cũ không còn caller vẫn
+phải gác ô; cửa dùng chung chỉ chặn khi tất cả ô liên quan `is False`, rồi
+kiểm vai cũ. `None` không phải là bị thu. Ca và đột biến giữ điều này ở
+`thu_quyen_chi_mua.py` và `cong_cu/dot_bien_b2b1.py`.
 
 ## Gom đơn mua gộp hai kho vào một đơn, nhà cung cấp không biết giao đâu (28/12/2026, v1142)
 
@@ -3339,3 +3379,8 @@ Khách bấm quảng cáo Facebook vào web thì đường dẫn có `fbclid` d�
 - Dính ở duyệt đợt dự chi, lập phiếu thu, ưu đãi và điểm tại bàn, xử hoá đơn ngày cũ và ghi sổ tại chỗ khi hàng đợi hỏng. `try/finally` trả lại tên người là chưa đủ.
 - Luật: trong lượt gọi của người dùng, đổi người bằng `vagabond.doi_nguoi.lam_thay`; gọi hàm việc nền tại chỗ thì bọc `giu_phien`. Ca `thu_doi_nguoi_1150` chặn chỗ mới gọi thẳng `frappe.set_user`.
 - Dấu hiệu nhận ra: người dùng bị văng đăng nhập NGAY SAU một nút duyệt hay lập phiếu, không phải sau thời gian dài không dùng.
+
+## Đổi tên cửa đọc của màn mà quên bộ kiểm bằng trình duyệt (29/12/2026, v1168)
+
+- Đổi API hay thêm hàm quyền vào một màn thì bench còn chạy `vagabond/khung/staging/*.cjs` sau hai lượt ca nghiệp vụ. Bộ này không nằm trong cổng máy, nên máy xanh, 1.240 ca bench xanh mà bước mở màn vẫn đỏ sau 30 phút.
+- Luật: trước khi đẩy, grep tên cửa vừa đổi trong `khung/staging/` và chạy các tệp không cần site: `thu_tai_van_don.cjs`, `thu_quyen_nen.cjs`, `do_the_cho_549.cjs`.

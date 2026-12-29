@@ -38,6 +38,8 @@ from frappe.utils import cint, now_datetime
 
 from vagabond.nhan_su import link_app, thu_moi_html, _lien_ket_dat_mat_khau
 
+from vagabond.bo_loc_luu import qua
+
 VAI_QUAN_TRI = "System Manager"
 VAI_QLND = "Quản lý người dùng"
 
@@ -613,20 +615,15 @@ def danh_sach(tu_khoa=None, chip=None, goi=None):
 	rows = [r for r in rows if not r["ngoai_pham_vi"]]
 	tat_ca = len(rows)
 
-	if chip == "dang_lam":
-		rows = [r for r in rows if r["bat"]]
-	elif chip == "da_tat":
-		rows = [r for r in rows if not r["bat"]]
-	elif chip == "chua_dang_nhap":
-		rows = [r for r in rows if not r["lan_cuoi"]]
-	elif chip == "chua_gan":
-		rows = [r for r in rows if not r["vai"]]
-	elif chip == "tuy_chinh":
-		rows = [r for r in rows if r["vai_thua"]]
-
-	if goi:
-		# Người giữ nhiều gói hiện ở MỌI gói họ giữ.
-		rows = [r for r in rows if goi in r["cac_goi"]]
+	nhom_chip = {
+		"dang_lam": lambda r: r["bat"],
+		"da_tat": lambda r: not r["bat"],
+		"chua_dang_nhap": lambda r: not r["lan_cuoi"],
+		"chua_gan": lambda r: not r["vai"],
+		"tuy_chinh": lambda r: r["vai_thua"],
+	}
+	# Người giữ nhiều gói hiện ở MỌI gói họ giữ.
+	rows = [r for r in rows if qua(chip, lambda k: nhom_chip[k](r) if k in nhom_chip else True) and qua(goi, lambda k: k in r["cac_goi"])]
 
 	if tu_khoa:
 		# v583: tim theo tung tu, bo dau, bo dau cau (tim_kiem.py).

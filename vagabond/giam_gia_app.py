@@ -23,6 +23,8 @@ from vagabond import grab_qc as QC
 from vagabond import giam_gia_app_thuan as T
 from vagabond.brief_thiet_ke import ngay
 
+from vagabond.bo_loc_luu import dk_sql
+
 DT = "Vagabond Giam Gia App"
 MOT_TRANG = 30
 TRUOC_TOI_DA = 60
@@ -234,8 +236,9 @@ def danh_sach(trang_thai="", kenh="", khoang="", tim="", trang=1):
 	hn = _b()._hom_nay()
 	tt = "(case when k.den_ngay < %%(hn)s and k.trang_thai='%s' then '%s' when k.den_ngay < %%(hn)s and k.trang_thai='%s' then '%s' else k.trang_thai end)" % (T.TT_DA, T.TT_XONG, T.TT_CAI, T.TT_LO)
 	dk, gt = {}, {"hn": hn, "tt": trang_thai, "kenh": kenh, "d30": hn - timedelta(days=30), "d90": hn - timedelta(days=90)}
-	if trang_thai in T.TRANG_THAI:
-		dk["tt"] = tt + " = %(tt)s"
+	m, v = dk_sql(tt, trang_thai, T.TRANG_THAI, "tt")
+	if m:
+		dk["tt"], gt["tt"] = m, v
 	if kenh in GL.KENH_DS:
 		dk["kenh"] = "k.kenh = %(kenh)s"
 	if khoang in ("d30", "d90"):

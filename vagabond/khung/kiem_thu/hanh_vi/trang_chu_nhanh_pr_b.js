@@ -32,7 +32,7 @@ async function nghi() { for (let i = 0; i < 30; i++) await Promise.resolve(); aw
 
 /* Số máy chủ đếm cho từng lượt. Danh sách thì trả đúng chừng ấy dòng. */
 const SO = {
-  'Material Request': 3, 'Purchase Receipt': 2, 'Phieu Kiem Ke': 1, 'Sales Invoice': 4, 'RnD Purchase Request': 1,
+  'Material Request': 3, 'Phieu Kiem Ke': 1, 'Sales Invoice': 4, 'RnD Purchase Request': 1,
   'Work Order': 0, 'Payment Entry': 0
 };
 function dong(n) { const a = []; for (let i = 0; i < n; i++) a.push({ name: 'X' + i, status: 'Draft', trang_thai_bep: 'Mới', party_type: 'Supplier' }); return a; }
@@ -60,6 +60,7 @@ function appMoi() {
       if (may.hong[k]) throw new Error('hong ' + k);
       if (loai === 'ds') return dong(may.dat[k] != null ? may.dat[k] : (SO[ten] || 0));
       if (ten === 'vagabond.nhan_su.o_duoc_vao') return {user:g.S.user,ma:g.TC_DU_PHONG.ma,danh_muc:{}};
+      if (ten === 'vagabond.nhan_hang.phieu_cho_nhan') return dong(may.dat[k] != null ? may.dat[k] : 2); /* v1172: bỏ phiếu của đơn đã đóng */
       if (ten === 'vagabond.dat_ban.dem_cho_xac_nhan') return { so: may.dat[k] != null ? may.dat[k] : 2 };
       if (ten === 'vagabond.don_huy.dem_phieu_cho') return may.dat[k] || { cho_chi: 1, treo: 0 };
       if (ten === 'vagabond.crm.tong_quan') return { viec_toi: 5 };
@@ -69,7 +70,7 @@ function appMoi() {
       if (/\.dem_|tong_quan/.test(ten)) return { so: 0 };
       return {};
     };
-    const laDem = loai === 'ds' || /\.dem_|tong_quan/.test(ten);
+    const laDem = loai === 'ds' || /phieu_cho_nhan$/.test(ten) || /\.dem_|tong_quan/.test(ten);
     if (!laDem || !may.giu) return new Promise((r, j) => { try { r(tinh()); } catch (e) { j(e); } });
     return new Promise((r, j) => may.cho.push(() => { try { r(tinh()); } catch (e) { j(e); } }));
   };
@@ -179,7 +180,7 @@ async function ca(ten, f) {
     const truoc = a.so();
     a.g.go(function () { a.g.frame('Khác', '<div></div>'); }); await nghi();
     a.tua(16000);
-    a.may.dat['Purchase Receipt'] = 7;
+    a.may.dat['vagabond.nhan_hang.phieu_cho_nhan'] = 7;
     await a.trangChu();
     assert.deepEqual(a.so(), truoc, 'lúc chờ đếm lại phải hiện số cũ');
     assert(a.may.cho.length >= 12, 'quá hạn mà không đếm lại');
@@ -216,7 +217,7 @@ async function ca(ten, f) {
     await a.trangChu(); await a.tha();
     a.g.go(function () { a.g.frame('Khác', '<div></div>'); }); await nghi();
     a.tua(16000);
-    a.may.dat['Purchase Receipt'] = 9;
+    a.may.dat['vagabond.nhan_hang.phieu_cho_nhan'] = 9;
     await a.trangChu();
     a.g.go(function () { a.g.frame('Nhập kho', '<div></div>'); }); await nghi();
     await a.tha();
@@ -264,7 +265,7 @@ async function ca(ten, f) {
     await a.trangChu(); await a.tha();
     a.g.go(function () { a.g.frame('Khác', '<div></div>'); }); await nghi();
     a.tua(16000);
-    a.may.hong['Purchase Receipt'] = 1;
+    a.may.hong['vagabond.nhan_hang.phieu_cho_nhan'] = 1;
     a.may.dat['vagabond.dat_ban.dem_cho_xac_nhan'] = 6;
     await a.trangChu(); await a.tha();
     assert.equal(a.g.VGB_HUB.RCV.cnt, 2, 'ô hỏng mất số cũ');
