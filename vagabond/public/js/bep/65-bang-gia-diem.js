@@ -52,6 +52,13 @@ function bgdDsDoi() {
 
 async function scrBangGiaDiem(ma) {
   var tieuDe = 'Bảng giá theo điểm bán';
+  if (qvChanMot(['BGDB', 'CDDB'], tieuDe)) return;
+  if (qvHieuLuc() && !(hasRole('System Manager') || hasRole('Sales User') || hasRole('Sales Manager') || hasRole('Bộ phận đặt hàng'))) {
+    try {
+      var doc = await api('vagabond.diem_ban.bang_gia_diem', {ma: ma || ''});
+      if (doc.chi_doc) return nsDsChiDoc(tieuDe, doc.dong, doc.an);
+    } catch (e) { frame(tieuDe, '<div class="emp">' + h(errMsg(e)) + '</div>'); return; }
+  }
   if (ma) bgdDoiDiem(ma);
   await cfgBanHang();
   /* Chưa chọn điểm (mở từ trang chủ): lấy điểm đầu tiên có giá riêng. */

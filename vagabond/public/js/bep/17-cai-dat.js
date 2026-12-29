@@ -11,12 +11,14 @@ mang la to hoa don lot sang ngay hom sau, sai luat ke toan. */
 var cdData = null, cdGhiSo = [], cdHddt = [], cdBat = 1, cdGio = '23:00', cdThue = '', cdKyHieu = '';
 
 async function scrCaiDatCuoiNgay() {
+  if (qvChan('CDCN', 'Cuối ngày')) return;
   frame('Cuối ngày', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc cấu hình...</div></div>');
   try { cdData = await api('vagabond.ban_hang.cai_dat_cuoi_ngay', {}); }
   catch (e) {
     frame('Cuối ngày', '<div class="emp"><div class="e1">🔒</div><div>' + h((e && e.message) || 'Không mở được') + '</div></div>');
     return;
   }
+  if (cdData.chi_doc) return nsDsChiDoc('Cuối ngày', cdData.dong, cdData.an);
   cdBat = cdData.bat ? 1 : 0;
   cdGio = cdData.gio || '23:00';
   cdGhiSo = (cdData.diem || []).filter(function (d) { return d.ghi_so; }).map(function (d) { return d.ma; });
@@ -294,9 +296,11 @@ function dbChipNguoi(d) {
 }
 
 async function scrDiemBan() {
+  if (qvChanMot(['CDDB', 'BGDB'], 'Điểm bán')) return;
   frame('Điểm bán', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc cấu hình...</div></div>');
   try {
-    var kq = await api('vagabond.diem_ban.danh_sach', {});
+    var kq = await api('vagabond.diem_ban.danh_sach_cddb', {});
+    if (kq.chi_doc) return nsDsChiDoc('Điểm bán', kq.dong, kq.an);
     dbDs = kq.diem || []; dbSuaDuoc = kq.sua_duoc ? 1 : 0; dbNguonCoSan = kq.nguon_co_san || dbNguonCoSan;
     dbKhoTang = kq.kho_tang || [];
     dbGoiY = kq.goi_y || {}; dbNguoiDung = kq.nguoi_dung || [];
@@ -515,6 +519,7 @@ async function dbLuu(daBo) {
       var y = Object.assign({}, x); delete y._daGoiY; delete y._laGoiY; return y;
     })) });
     CFGBH = null;
+    if (kq.chi_doc) return nsDsChiDoc('Điểm bán', kq.dong, kq.an);
     dbDs = kq.diem || []; dbSuaDuoc = kq.sua_duoc ? 1 : 0; dbNguonCoSan = kq.nguon_co_san || dbNguonCoSan;
     busy(false);
     toast('Đã lưu danh sách điểm bán.', 3000);
@@ -528,7 +533,7 @@ async function dbLuu(daBo) {
     /* May chu chan thi doc lai danh sach that. Khong quay ve ngay: nguoi
        dung con dang sua do, phai o lai de sua tiep cho dung. */
     try {
-      var lai = await api('vagabond.diem_ban.danh_sach', {});
+      var lai = await api('vagabond.diem_ban.danh_sach_cddb', {});
       dbDs = lai.diem || []; dbSuaDuoc = lai.sua_duoc ? 1 : 0; dbNguonCoSan = lai.nguon_co_san || dbNguonCoSan;
       if (dbMo >= dbDs.length) dbMo = Math.max(0, dbDs.length - 1);
     } catch (e2) { }
@@ -548,12 +553,14 @@ var ksData = null, ksNgay = 0, ksDen = '';
 var ksMoDs = [], ksLoaiMo = '';
 
 async function scrKhoaSo() {
+  if (qvChan('CDKS', 'Khoá sổ')) return;
   frame('Khoá sổ', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc cấu hình...</div></div>');
   try { ksData = await api('vagabond.chung_tu.cai_dat_khoa_so', {}); }
   catch (e) {
     frame('Khoá sổ', '<div class="emp"><div class="e1">🔒</div><div>' + h((e && e.message) || 'Không mở được') + '</div></div>');
     return;
   }
+  if (ksData.chi_doc) return nsDsChiDoc('Khoá sổ', ksData.dong, ksData.an);
   ksNgay = ksData.so_ngay || 0;
   ksDen = ksData.den || '';
   await ksTaiMo();
@@ -712,7 +719,8 @@ async function ksLuu() {
   busy(true);
   try {
     ksData = await api('vagabond.chung_tu.luu_khoa_so', { so_ngay: ksNgay, den: ksDen });
-    ksNgay = ksData.so_ngay || 0; ksDen = ksData.den || '';
+    if (ksData.chi_doc) return nsDsChiDoc('Khoá sổ', ksData.dong, ksData.an);
+  ksNgay = ksData.so_ngay || 0; ksDen = ksData.den || '';
     busy(false);
     toast(ksData.ngay_khoa ? ('Đã khoá đến hết ' + ngayNgan(ksData.ngay_khoa)) : 'Đã bỏ khoá sổ.', 3500);
     ksVe();
@@ -730,9 +738,11 @@ cho roi deploy - quen mot cho thi lech so ma khong ai bao loi ngay. */
 var ptDs = null, ptSuaDuoc = 0, ptTienVe = [], ptMo = null, ptMoi = 0;
 
 async function scrPtThanhToan() {
+  if (qvChan('CDPT', 'Phương thức thanh toán')) return;
   frame('Phương thức thanh toán', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc cấu hình...</div></div>');
   try {
     var kq = await api('vagabond.pt_thanh_toan.danh_sach', {});
+    if (kq.chi_doc) return nsDsChiDoc('Phương thức thanh toán', kq.dong, kq.an);
     ptDs = kq.pt || []; ptSuaDuoc = kq.sua_duoc ? 1 : 0; ptTienVe = kq.tien_ve || [];
   } catch (e) {
     frame('Phương thức thanh toán', '<div class="emp"><div class="e1">🔒</div><div>' + h((e && e.message) || 'Không mở được') + '</div></div>');
@@ -886,6 +896,7 @@ async function ptLuu(daBo) {
   busy(true);
   try {
     var kq = await api('vagabond.pt_thanh_toan.luu', { pt: JSON.stringify(ptDs) });
+    if (kq.chi_doc) return nsDsChiDoc('Phương thức thanh toán', kq.dong, kq.an);
     ptDs = kq.pt || []; ptSuaDuoc = kq.sua_duoc ? 1 : 0;
     busy(false);
     toast('Đã lưu phương thức thanh toán.', 3000);
@@ -910,12 +921,14 @@ async function ptLuu(daBo) {
 var qqData = null, qqChon = '';
 
 async function scrQuyenQuay() {
+  if (qvChan('CDQQ', 'Quyền tại quầy')) return;
   frame('Quyền tại quầy', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc cấu hình...</div></div>');
   try { qqData = await api('vagabond.quyen_quay.cai_dat', {}); }
   catch (e) {
     frame('Quyền tại quầy', '<div class="emp"><div class="e1">🔒</div><div>' + h((e && e.message) || 'Không mở được') + '</div></div>');
     return;
   }
+  if (qqData.chi_doc) return nsDsChiDoc('Quyền tại quầy', qqData.dong, qqData.an);
   qqChon = qqData.muc || 'duyet';
   qqVe();
 }
@@ -961,7 +974,8 @@ async function qqLuu() {
   busy(true);
   try {
     qqData = await api('vagabond.quyen_quay.luu', { muc_moi: qqChon });
-    qqChon = qqData.muc || 'duyet';
+    if (qqData.chi_doc) return nsDsChiDoc('Quyền tại quầy', qqData.dong, qqData.an);
+  qqChon = qqData.muc || 'duyet';
     CFGBH = null; /* man tinh tien phai doc lai muc quyen moi */
     busy(false);
     toast('Đã lưu mức quyền tại quầy.', 3000);
@@ -1063,15 +1077,17 @@ function dbBamNguon(v, d) {
 var htData = null, htDs = [], htMo = null, htMoi = 0, htSuaDuoc = 0;
 
 async function scrHangKhach() {
+  if (qvChan('CDHT', 'Hạng thành viên')) return;
   frame('Hạng thành viên', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc bảng hạng...</div></div>');
   try {
-    htData = await api('vagabond.khach_hang.cai_dat_hang', {});
+    htData = await api('vagabond.khach_hang.cai_dat_hang_cdht', {});
+    if (htData.chi_doc) return nsDsChiDoc('Hạng thành viên', htData.dong, htData.an);
     htDs = htData.hang || []; htSuaDuoc = htData.sua_duoc ? 1 : 0;
   } catch (e) {
     frame('Hạng thành viên', '<div class="emp"><div class="e1">🔒</div><div>' + h((e && e.message) || 'Không mở được') + '</div></div>');
     return;
   }
-  try { cdDiem = await api('vagabond.diem_han.cai_dat', {}); } catch (e) { cdDiem = null; }
+  try { cdDiem = await api('vagabond.diem_han.cai_dat', {}); if (cdDiem.chi_doc) cdDiem = null; } catch (e) { cdDiem = null; }
   htVe();
 }
 
@@ -1421,6 +1437,7 @@ async function htLuu(daBo) {
   busy(true);
   try {
     htData = await api('vagabond.khach_hang.luu_hang', { hang: JSON.stringify(htDs) });
+    if (htData.chi_doc) return nsDsChiDoc('Hạng thành viên', htData.dong, htData.an);
     htDs = htData.hang || []; htSuaDuoc = htData.sua_duoc ? 1 : 0;
     busy(false);
     toast('Đã lưu bảng hạng thành viên.', 3000);
@@ -1430,7 +1447,7 @@ async function htLuu(daBo) {
     busy(false);
     baoTin((e && e.message) || 'Không lưu được');
     try {
-      var lai = await api('vagabond.khach_hang.cai_dat_hang', {});
+      var lai = await api('vagabond.khach_hang.cai_dat_hang_cdht', {});
       htData = lai; htDs = lai.hang || []; htSuaDuoc = lai.sua_duoc ? 1 : 0;
       if (htMo >= htDs.length) htMo = Math.max(0, htDs.length - 1);
     } catch (e2) { }
@@ -1525,12 +1542,14 @@ function xlVe() {
 var tkData = null, tkMo = -1, tkMoi = 0;
 
 async function scrTaiKhoan() {
+  if (qvChan('CDTK', 'Tài khoản nhận tiền')) return;
   frame('Tài khoản nhận tiền', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc cấu hình...</div></div>');
-  try { tkData = await api('vagabond.tai_khoan.danh_sach', {}); }
+  try { tkData = await api('vagabond.tai_khoan.danh_sach_cdtk', {}); }
   catch (e) {
     frame('Tài khoản nhận tiền', '<div class="emp"><div class="e1">🔒</div><div>' + h((e && e.message) || 'Không mở được') + '</div></div>');
     return;
   }
+  if (tkData.chi_doc) return nsDsChiDoc('Tài khoản nhận tiền', tkData.dong, tkData.an);
   tkVe();
 }
 
@@ -1897,6 +1916,8 @@ var dmCai = null, dmVe = null, dmTre = null, dmVuaTao = null, dmNangCao = 0;
 var dmTimTu = '', dmTimTre = null, dmTimDs = null, dmTimTrang = 1;
 
 async function scrDanhMuc() {
+  if (qvChan('CDSP', 'Danh mục sản phẩm')) return;
+  if (qvHieuLuc()) dmCai = null;
   frame('Danh mục sản phẩm', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc danh mục...</div></div>');
   if (!dmCai) {
     try { dmCai = await api('vagabond.danh_muc.cai_dat', {}); }
@@ -1906,6 +1927,7 @@ async function scrDanhMuc() {
       return;
     }
   }
+  if (dmCai.chi_doc) return nsDsChiDoc('Danh mục sản phẩm', dmCai.dong, dmCai.an);
   if (!dmVe) dmVe = { nhom: '', loai: 'thanh_pham', ten: '', quy_cach: '', gia: '', bep: '', mo_ta: '', dvt: '', tien_to: '' };
   dmDraw();
 }
@@ -2512,12 +2534,14 @@ var seData = null;
 var seMapTaiKhoan = '';
 
 async function scrSePay() {
+  if (qvChan('CDSE', 'SePay')) return;
   frame('SePay', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc cấu hình...</div></div>');
   try { seData = await api('vagabond.sepay.tinh_trang', {}); }
   catch (e) {
     frame('SePay', '<div class="emp"><div class="e1">🔒</div><div>' + h((e && e.message) || 'Không mở được') + '</div></div>');
     return;
   }
+  if (seData.chi_doc) return nsDsChiDoc('SePay', seData.dong, seData.an);
   /* Dau van tay cua tung o khoa. Toi 20/08/2026 webhook tra 401 lien tuc
      trong khi anh Viet quyet la da dan lai Secret Key: cho de nham la man
      nay co HAI o khoa, dan vao o X-Api-Key thi duong HMAC van doc khoa cu.
@@ -2824,6 +2848,7 @@ Hai nhịp, cố ý: XEM TRƯỚC rồi mới GHI. Nhập tệp mà máy ghi lu�
 var skTk = '', skFile = '', skTen = '', skXt = null;
 
 async function scrNhapSaoKe() {
+  if (qvChan('NHAPSK', 'Nhập sao kê ngân hàng')) return;
   frame('Nhập sao kê ngân hàng', '<div class="emp"><div class="e1">⏳</div><div>Đang mở...</div></div>');
   var tk;
   try { tk = await api('vagabond.nhap_sao_ke.danh_sach_tai_khoan', {}); }
@@ -2832,6 +2857,7 @@ async function scrNhapSaoKe() {
       '<div class="emp"><div class="e1">🔒</div><div>' + h((e && e.message) || 'Không mở được') + '</div></div>');
     return;
   }
+  if (tk.chi_doc) return nsDsChiDoc('Nhập sao kê ngân hàng', tk.dong, tk.an);
   var ds = (tk && tk.ds) || [];
   if (!skTk && ds.length) skTk = ds[0].ma;
 
@@ -3130,6 +3156,7 @@ lam BEN PANCAKE, khong phai loi cua web. Truoc day khong ai biet ma nao
 thieu, chi thay web trong. */
 
 async function scrCaiDatWeb() {
+  if (qvChan('CDWEB', 'Trang đặt bánh web')) return;
   frame('Trang đặt bánh web', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc...</div></div>');
   var t = {};
   try { t = await api('vagabond.web_dong_bo.tinh_hinh', {}); }
@@ -3138,6 +3165,7 @@ async function scrCaiDatWeb() {
       h((e && e.message) || 'Không đọc được.') + '</div></div>');
     return;
   }
+  if (t.chi_doc) return nsDsChiDoc('Trang đặt bánh web', t.dong, t.an);
   var so = t.so_ma || {};
 
   function hang(nhan, gt, phu) {
@@ -3220,12 +3248,14 @@ async function scrCaiDatWeb() {
 var ckData = null;
 
 async function scrCaiDatKho() {
+  if (qvChan('CDKHO', 'Ngưỡng kho')) return;
   frame('Ngưỡng kho', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc cấu hình...</div></div>');
   try { ckData = await api('vagabond.kho_cai_dat.danh_sach', {}); }
   catch (e) {
     frame('Ngưỡng kho', '<div class="emp"><div class="e1">🔒</div><div>' + h((e && e.message) || 'Không mở được') + '</div></div>');
     return;
   }
+  if (ckData.chi_doc) return nsDsChiDoc('Ngưỡng kho', ckData.dong, ckData.an);
   ckVe();
 }
 

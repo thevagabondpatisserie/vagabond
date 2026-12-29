@@ -58,7 +58,7 @@ function dungMoi(o) {
   khung.parentNode = tai.body;
   tai.body.children.push(khung);
   var goi = [], toastDs = [], tin = [], dieuHuong = [], luu = {};
-  var that = {
+  var that = {S:{user:"thu@example.invalid"},
     document: tai, console: console, Math: Math, JSON: JSON, String: String, Array: Array, Object: Object, RegExp: RegExp,
     Promise: Promise, Number: Number, Date: Date, setTimeout: setTimeout, clearTimeout: clearTimeout, isNaN: isNaN,
     localStorage: { getItem: function (k) { return luu[k] || null; }, setItem: function (k, v) { luu[k] = String(v); } },
@@ -91,6 +91,7 @@ function dungMoi(o) {
   };
   that.window = that;
   require('./loc_gon_that.js')(that);
+  vm.runInNewContext(require('./quyen_vao_that.cjs'), that, { filename: '02-trang-chu.js' });
   vm.runInNewContext(HAM, that, { filename: 'ham-631.js' });
   return { g: that, tai: tai, khung: khung, goi: goi, toast: toastDs, tin: tin, dieuHuong: dieuHuong, luu: luu };
 }

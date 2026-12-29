@@ -760,12 +760,14 @@ async function scrDcmHachToan(name) {
 var miData = null, miDs = [], miMo = null, miMoi = 0, miSuaDuoc = 0;
 
 async function scrMayIn() {
+  if (qvChan('CDMI', 'Máy in')) return;
   frame('Máy in', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc cấu hình...</div></div>');
   try { miData = await api('vagabond.may_in.danh_sach', {}); }
   catch (e) {
     frame('Máy in', '<div class="emp"><div class="e1">🔒</div><div>' + h((e && e.message) || 'Không mở được') + '</div></div>');
     return;
   }
+  if (miData.chi_doc) return nsDsChiDoc('Máy in', miData.dong, miData.an);
   /* Vua doc lai tu may chu nen khong con gi chua luu. */
   S.chuaLuu = '';
   miDs = miData.may || []; miSuaDuoc = miData.sua_duoc ? 1 : 0;

@@ -163,6 +163,21 @@ def them_giam_gia(si, giam_gia):
 
 @frappe.whitelist()
 def cai_dat():
+	"""Cửa đọc CDQQ; quyền thao tác và các lối dùng chung giữ vai cũ."""
+	from vagabond.quyen_vao import kiem_doc_o, dang_ap
+	from vagabond.ban_hang import _kiem_quyen
+	ma_o = 'CDQQ'
+	kiem_doc_o(ma_o, lambda: _kiem_quyen())
+	from vagabond.ban_hang import QUYEN_BAN_HANG
+	if dang_ap(ma_o) and not bool(QUYEN_BAN_HANG & set(frappe.get_roles())):
+		dang = muc()
+		return {"chi_doc": 1, "dong": [{"ten": r["ten"], "phu": r["mo"],
+		    "tt": "Đang áp dụng" if r["k"] == dang else "Không áp dụng"} for r in MUC],
+		    "an": "thao tác đổi quyền. Chỉ quản lý hoặc kế toán được thay đổi."}
+	return _doc_cai_dat()
+
+
+def _doc_cai_dat():
 	from vagabond.ban_hang import _kiem_quyen
 
 	_kiem_quyen()
@@ -188,7 +203,7 @@ def luu(muc_moi=None):
 	frappe.db.commit()
 	if m != cu:
 		_ghi_vet("Đổi quyền bỏ món tại quầy: %s -> %s" % (cu, m))
-	return cai_dat()
+	return _doc_cai_dat()
 
 
 def _ghi_vet(viec):

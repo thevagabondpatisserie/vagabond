@@ -440,12 +440,14 @@ function tlGan() {
 var tlcD = null;
 
 async function scrTroLyCaiDat() {
+  if (qvChan('CDTL', 'Trợ lý')) return;
   frame('Trợ lý', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc cấu hình...</div></div>');
   try { tlcD = await api('vagabond.tro_ly.cai_dat', {}); }
   catch (e) {
     frame('Trợ lý', '<div class="emp"><div class="e1">🔒</div><div>' + h((e && e.message) || 'Không mở được') + '</div></div>');
     return;
   }
+  if (tlcD.chi_doc) return nsDsChiDoc('Trợ lý', tlcD.dong, tlcD.an);
   tlcVe();
 }
 
@@ -638,6 +640,7 @@ function tltDanhSach() {
 }
 
 async function scrTroLyThieu() {
+  if (qvChan('CDTL', 'Câu sổ tay còn thiếu')) return;
   frame('Câu sổ tay còn thiếu', '<div class="emp"><div class="e1">⏳</div><div>Đang đọc nhật ký trợ lý...</div></div>');
   var conMan = vgbManNay(scrTroLyThieu);
   var kq = null, loi = '';

@@ -73,7 +73,7 @@ def chay():
     # Lõi dùng chung phải được kiểm bằng chính cổng thật.
     td.kiem_doc_o = importlib.import_module('vagabond.quyen_vao').kiem_doc_o
     try:
-        return [thu(*args) for args in cases] + thu_man()
+        return [thu(*args) for args in cases] + thu_man() + chay_cai_dat()
     finally:
         del td.kiem_doc_o
 
@@ -98,6 +98,36 @@ def thu_man():
             caught = r.returncode != 0
             print('BẮT' if caught else 'SÓT', ten)
             ra.append(caught)
+    return ra
+
+
+
+
+def chay_cai_dat():
+    """Thử cổng, phạm vi công ty, che bí mật và caller cũ trong bộ nhớ."""
+    from unittest.mock import patch
+    import frappe
+    from vagabond.khung.kiem_thu import thu_quyen_b2b4_2 as c
+    c.cdsp();c.cac_cua();c.cdtk();c.cdse();c.nhapsk();c.cdzrds();c.man_cha();c.cau_hinh_hong();c.xem_thu()
+    ra=[]
+    with c.cua_ban():
+        for cell,entries in c.cua_doc().items():
+            for mod,fn,args in entries:
+                m=c.nhap_mod(mod)
+                def test(m=m,fn=fn,args=args):
+                    with c._world(scope=list(c.cua_doc())),patch('vagabond.ncc._cong_ty_doc',side_effect=AssertionError('Đọc công ty trước cửa')),patch.object(frappe,'get_all',side_effect=AssertionError('Đọc trước cửa')),patch.object(frappe,'get_doc',side_effect=AssertionError('Đọc trước cửa')),patch.object(frappe.db,'get_value',side_effect=AssertionError('Đọc trước cửa')):
+                        assert c.bi_chan(getattr(m,fn),**args)[1]=='Bạn chưa được vào mục này.'
+                test()
+                ra.append(thu(m,fn,'kiem_doc_o(', '(lambda *a: None)(',test))
+        from vagabond import tai_khoan,sepay,nhap_sao_ke,zalo_rieng,diem_ban
+        ra += [
+            thu(tai_khoan,'danh_sach_cdtk','"chi_doc": 1','"chi_doc": 1, "so_tk": c["mac_dinh"]["stk"]',c.cdtk),
+            thu(sepay,'soi_khoa','"chi_doc": 1','"chi_doc": 1, "duoi": "BI-MAT-THU"',c.cdse),
+            thu(nhap_sao_ke,'danh_sach_tai_khoan','"company": _cong_ty_doc()','"company": "CT-B"',c.nhapsk),
+            thu(zalo_rieng,'danh_sach','"company": _cong_ty_doc()','"company": "CT-B"',c.cdzrds),
+            thu(diem_ban,'danh_sach_cddb',"o_vao('CDDB', 'BGDB')","'CDDB'",c.man_cha),
+            thu(tai_khoan,'danh_sach_cdtk','cai(ghi_loi=False)','cai()',c.cau_hinh_hong),
+        ]
     return ra
 
 

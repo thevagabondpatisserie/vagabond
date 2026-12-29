@@ -227,12 +227,13 @@ def mau_cho(het, diem=""):
 # ------------------------------------------------------------- cham he thong
 
 
-def het():
+def het(ghi_loi=True):
 	"""Toan bo cau hinh mau in dang luu. Hong dinh dang thi ve mac dinh."""
 	try:
 		tho = json.loads((cfg_o(TRUONG) or "").strip() or "{}")
 	except Exception:
-		frappe.log_error(frappe.get_traceback(), "mau_in: cau hinh hong dinh dang")
+		if ghi_loi:
+			frappe.log_error(frappe.get_traceback(), "mau_in: cau hinh hong dinh dang")
 		tho = {}
 	return chuan_het(tho)
 
@@ -247,6 +248,23 @@ def theo_diem(diem=""):
 
 @frappe.whitelist()
 def danh_sach():
+	"""Cửa đọc CDMU; quyền thao tác và các lối dùng chung giữ vai cũ."""
+	from vagabond.quyen_vao import kiem_doc_o, dang_ap
+	from vagabond.ban_hang import _kiem_quyen
+	ma_o = 'CDMU'
+	kiem_doc_o(ma_o, lambda: _kiem_quyen())
+	from vagabond.ban_hang import QUYEN_BAN_HANG
+	if dang_ap(ma_o) and not bool(QUYEN_BAN_HANG & set(frappe.get_roles())):
+		c = het(ghi_loi=False)
+		return {"chi_doc": 1, "dong": [{"ten": o["ten"], "bo_phan": v["ten"],
+		    "phu": str(c["chung"][v["k"]][o["k"]]) if o["loai"] == "so" else "",
+		    "tt": ("Bật" if c["chung"][v["k"]][o["k"]] else "Tắt") if o["loai"] == "bat" else "Mẫu chung"}
+		    for v in VAI_TRO for o in O[v["k"]] if o["loai"] in ("bat", "so")],
+		    "an": "nội dung tự nhập và mẫu riêng từng điểm. Chỉ người có quyền bán hàng xem được."}
+	return _doc_danh_sach()
+
+
+def _doc_danh_sach():
 	from vagabond import diem_ban
 	from vagabond.ban_hang import _kiem_quyen
 
@@ -288,7 +306,7 @@ def luu(diem="", mau=None):
 	frappe.db.commit()
 	frappe.clear_document_cache("Vagabond Settings", "Vagabond Settings")
 	_ghi_vet("Sửa mẫu in %s" % (("điểm " + ma) if ma else "dùng chung"))
-	return danh_sach()
+	return _doc_danh_sach()
 
 
 @frappe.whitelist()
@@ -311,7 +329,7 @@ def tra_mac_dinh(diem=""):
 	frappe.db.commit()
 	frappe.clear_document_cache("Vagabond Settings", "Vagabond Settings")
 	_ghi_vet("Trả mẫu in về mặc định: %s" % (("điểm " + ma) if ma else "dùng chung"))
-	return danh_sach()
+	return _doc_danh_sach()
 
 
 def _ghi_vet(viec):
