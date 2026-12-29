@@ -1874,6 +1874,8 @@ def _chup_in(da_in):
 def dau_chong_nham(name):
 	"""Chi tiết vận đơn: đơn đổi gì sau khi phân công, in phiếu; hộp đã kiểm chưa.
 	Kèm món, lời chúc để đối chiếu hộp và dấu của đúng nội dung đó: bấm lưu ảnh thì gửi lại dấu."""
+	from vagabond.don_ve_erp import gc_cua
+
 	_kiem_quyen_xem()
 	doc = frappe.get_doc("Van Don", name)
 	_kiem_don(doc)
@@ -1883,6 +1885,7 @@ def dau_chong_nham(name):
 	anh = {i.name: i.image for i in frappe.get_all("Item", filters={"name": ["in", ma]}, fields=["name", "image"],
 		ignore_permissions=True) if i.image} if ma else {}
 	return {"doi": chong_nham.doi(doc.get("ban_chup"), nay) if con else None, "hop": chong_nham.hop(doc.get("ban_chup"), nay),
+		"gc": gc_cua([{"ma": m.ma_hang, "ten": m.ten or m.ma_hang, "sl": m.so_luong} for m in doc.get("mon") or []], doc.get("ghi_chu_in")),
 		"loi_chuc": nay["loi_chuc"], "mon": [{"ten": m.ten or m.ma_hang, "sl": m.so_luong, "anh": anh.get(m.ma_hang) or ""} for m in doc.get("mon") or []],
 		"dau_hop": chong_nham.dau_hop(nay), "xn": hoi_truoc_giao_thuan.kem_xn(doc)}
 

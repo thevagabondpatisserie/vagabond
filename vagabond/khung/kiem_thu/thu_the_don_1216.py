@@ -1,0 +1,94 @@
+# -*- coding: utf-8 -*-
+"""v1216 thẻ đơn gọn (anh Việt 30/12/2026): "Sao mặt hàng bị lặp lại? Lời chúc thì em tách chip ra chứ nhìn cho khoa học."
+
+Luật giữ bằng ca: ghi chú tách thành phần có tên mà KHÔNG MẤT CHỮ; phần nào không nhận ra thì nằm nguyên ở Ghi chú. Dữ liệu giả."""
+
+import os
+import re
+import subprocess
+
+from vagabond import ghi_chu_don as g
+from vagabond.khung.kiem_thu import thu_so_don_745 as sd
+from vagabond.khung.kiem_thu.nen import ca, dung, la
+
+
+def _phan(x):
+	"""Khối gc gọn để so: bỏ ô rỗng."""
+	return {k: ([{a: b for a, b in y.items() if b} for y in v] if k == "banh" else v) for k, v in x.items() if v}
+
+
+def _moi_chu(o):
+	if isinstance(o, dict):
+		return " ".join(_moi_chu(v) for v in o.values())
+	return " ".join(_moi_chu(v) for v in o) if isinstance(o, list) else str(o)
+
+
+@ca("v1216 ghi chú của web: mỗi bánh ra đúng cỡ, màu, lời chúc, thiệp, đồ kèm; bánh tặng và dị ứng đứng riêng")
+def _web():
+	la("một bánh", _phan(g.tach("1. Epi Ø12cm | lời chúc: Chúc mừng sinh nhật Bé Na")),
+		{"banh": [{"ten": "Epi", "co": "12cm", "chuc": "Chúc mừng sinh nhật Bé Na"}]})
+	x = _phan(g.tach("BÁNH TẶNG - KHÔNG KÈM HOÁ ĐƠN\nDỊ ỨNG: hạt điều\n1. Epi Ø12cm | lời chúc: A | thiệp nhỏ: để trắng\n2. Candle Ø16cm | màu bánh: Hồng | không cắm cờ | kèm: Nến số 2"))
+	la("cả đơn", (x["tang"], x["di_ung"]), (1, "hạt điều"))
+	la("hai bánh", x["banh"], [{"ten": "Epi", "co": "12cm", "chuc": "A", "thiep": [{"loai": "Thiệp nhỏ", "chu": "", "trang": 1}]},
+		{"ten": "Candle", "co": "16cm", "mau": "Hồng", "khong_co": 1, "kem": ["Nến số 2"]}])
+	la("khách gõ dấu gạch đứng trong lời chúc", g.tach("1. Epi Ø12cm | lời chúc: Mẹ | Bố | kèm: Nến")["banh"][0]["chuc"], "Mẹ | Bố")
+	la("Sales sửa dòng web: bỏ số, bỏ tên", [_phan(g.tach(c))["banh"][0]["chuc"] for c in ("Epi Ø12cm | lời chúc: HPBD", "lời chúc: HPBD")], ["HPBD"] * 2)
+	la("chữ thêm dưới dòng web", g.tach("1. Epi Ø12cm | lời chúc: A\nGọi trước 15 phút")["con"], "Gọi trước 15 phút")
+
+
+@ca("v1216 ghi chú Sales gõ tay: lời chúc, giờ nhận, thiệp, thông tin hoá đơn ra từng phần; số điện thoại không phải hoá đơn")
+def _tay():
+	la("lời chúc trơn", _phan(g.tach("Happy birthday Na")), {"banh": [{"chuc": "Happy birthday Na"}]})
+	x = g.tach("Chúc mừng khai trương\nCông ty Giả MST 0100000000")
+	la("có hoá đơn", (x["banh"][0]["chuc"], x["hd"]), ("Chúc mừng khai trương", "Công ty Giả MST 0100000000"))
+	la("số điện thoại", g.tach("Giao cho 0900000001")["hd"], "")
+	la("tên công ty trong lời chúc", g.tach("Chúc mừng Công ty Giả 5 tuổi")["hd"], "")
+	la("trống", _phan(g.tach("")), {})
+	la("không cần cờ", (g.tach("không cắm cờ")["khong_co"], g.tach("không cắm cờ")["banh"]), (1, []))
+
+
+@ca("v1216 KHÔNG MẤT CHỮ: mọi từ Sales, khách gõ còn nguyên ở một phần nào đó, kể cả ghi chú dài hơn 200 chữ")
+def _khong_mat():
+	mau = ["18h, Chúc mừng sinh nhật mẹ", "9h-11h / cod\nHAPPY BIRTHDAY NA", "Chúc mừng | thiệp giấu tên", "mcc 123456\nChúc Na vui",
+		"Thiệp nhỏ: Gửi mẹ\nCon yêu mẹ\nNa", "Epi Ø12cm - trước 11g\nGọi khách trước", "không thu tiền", "giveaway\nChúc bạn Na",
+		"1. Epi Ø12cm | lời chúc: " + "chúc mừng " * 25 + "\n2. Rose Ø16cm | lời chúc: cuối | thiệp nhỏ: chữ trên thiệp",
+		"Trước 15h; hộp quà\nHPBD Na 5 tuổi 🎂\nxuất hoá đơn: Công ty Giả, MST 0100000000, a@vi-du.test"]
+	bo = {"lời", "chúc", "thiệp", "nhỏ", "không", "cắm", "cờ"}  # nhãn thành chip nên không còn là chữ
+	for s in mau:
+		con = _moi_chu({k: v for k, v in g.tach(s).items()}).lower()
+		mat = [t for t in re.findall(r"\w+", s.lower().replace("ø", "")) if t not in bo and not re.fullmatch(r"[12]", t) and t not in con]
+		la(s[:40], mat, [])
+
+
+@ca("v1216 gắn vào đúng bánh: tên, cỡ tách riêng; bánh đổi mà ghi chú cũ thì giữ tên; lệch cỡ thì nói; màu Candle gắn vào bánh")
+def _ghep():
+	la("tên và cỡ", [g.ten_co(x) for x in ("Bánh Ổ Epi, size 12cm", "Croissant", "Tartelette Chanh, hộp nhỏ", "")], [("Epi", "12cm"), ("Croissant", ""), ("Tartelette Chanh, hộp nhỏ", ""), ("", "")])
+	epi = lambda **k: dict({"ten": "Bánh Ổ Epi, size 12cm", "sl": 1}, **k)
+	m = [epi(), {"ten": "Bánh Ổ Rose, size 16cm", "sl": 2}, {"ten": "Nến số 2", "sl": 1, "kem": 1}]
+	x = g.ghep(m, "1. Rose Ø16cm | lời chúc: R | kèm: Nến số 2\n2. Epi Ø12cm | lời chúc: E")
+	la("đúng bánh dù thứ tự khác, đồ kèm đã là món thì thôi", [(b["o"], b["chuc"], b["kem"]) for b in x["banh"]], [(1, "R", []), (0, "E", [])])
+	la("đồ kèm chưa có trong đơn thì giữ", g.ghep([epi()], "1. Epi Ø12cm | kèm: Nến số 7")["banh"][0]["kem"], ["Nến số 7"])
+	la("đổi bánh", [(b["o"], b["ten"]) for b in g.ghep([epi()], "1. Rose Ø16cm | lời chúc: R")["banh"]], [(None, "Rose")])
+	la("lệch cỡ", [(b["o"], b["lech_co"], b["co"]) for b in g.ghep([epi()], "1. Epi Ø16cm | lời chúc: R")["banh"]], [(0, 1, "16cm")])
+	la("hai bánh, lời chúc không tên: không đoán", g.ghep([epi(), {"ten": "Rose", "sl": 1}], "HPBD")["banh"][0]["o"], None)
+	la("một bánh, lời chúc không tên", g.ghep([epi()], "HPBD")["banh"][0]["o"], 0)
+	la("ghi chú riêng của đơn", [g.ghep([epi()], "HPBD", k).get("con") for k in ("Gọi trước", "hpbd", "")], ["Gọi trước", None, None])
+
+
+@ca("v1216 sổ đơn: trả gc tách từ chữ nguyên văn (không cắt 200), đơn web không bày hai bản ghi chú, không lộ ô nội bộ")
+def _so_don():
+	b = sd._bang_pancake()
+	dai = "1. Bánh B Ø12cm | lời chúc: " + "a" * 230 + " | thiệp nhỏ: Chữ cuối"
+	for d in b["Vagabond Don Web"]:
+		d["snapshot"] = d["snapshot"].replace("Happy Birthday", dai)
+	kq, _ = sd._chay(b)
+	theo = {r["ma"]: r for r in kq["rows"]}
+	r = theo["92003"]
+	la("đủ chữ", (len(r["gc"]["banh"][0]["chuc"]), r["gc"]["banh"][0]["thiep"][0]["chu"], r["gc"].get("con")), (230, "Chữ cuối", None))
+	dung("mọi đơn có gc, không ô nội bộ", all("gc" in x and "chu_ghi" not in x and "chu_khac" not in x for x in kq["rows"]))
+
+
+@ca("v1216 màn: tên bánh hiện một lần, chip cỡ, số lượng, lời chúc; bảng xem đơn và bảng Kiểm hộp cùng khối (hanh_vi/the_don_1216.js)")
+def _man():
+	r = subprocess.run(["node", os.path.join(os.path.dirname(__file__), "hanh_vi", "the_don_1216.js")], capture_output=True, text=True, timeout=120)
+	la(r.stdout[-2500:] + r.stderr[-800:], r.returncode, 0)
