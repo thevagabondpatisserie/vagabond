@@ -207,23 +207,23 @@ def _():
 	from vagabond import ban_hang as B
 
 	nhom = _nhom("Banh")
-	a, b, c = (_banh(t, nhom, 100000, 30000) for t in ("Tarte Thử", "Croissant Thử", "Babka Thử"))
+	a, b, c, d = (_banh(t, nhom, 100000, 30000) for t in ("Tarte Thử", "Croissant Thử", "Babka Thử", "Entremet Thử"))
 	kh, quay = _khach(SDT[0]), B18._quay()
 	with _canh(), patch.object(B, "_cong_ty", return_value=_nen()[0]):
 		km = _ct(c, nhom)
 		_hd(kh, (a, 1, 100000), (b, 1, 100000))
 		v = P.xet(kh)[0]["ma"]
 		B18._goi(Q.chon, SDT[0], ma=v)
-		gio = [{"item_code": a, "qty": 1, "rate": 100000}, {"item_code": c, "qty": 1, "rate": 100000}]
+		gio = [{"item_code": d, "qty": 1, "rate": 100000}, {"item_code": c, "qty": 1, "rate": 100000}]
 		r = B.tao_don_tay(nguon="Tại chỗ", quay=quay, items=frappe.as_json(gio), khach_ma=kh, ma_voucher=v, pt="Tiền mặt", ma_don="KT1219" + frappe.generate_hash(length=6))
 		nen._DA_TAO.append(("Sales Invoice", r["name"]))
 		la("khách trả đúng một bánh", flt(r["grand_total"]), 100000)
 		frappe.db.set_value("Sales Invoice", r["name"], "docstatus", 1, update_modified=False)  # chỉ xét phép đếm dấu, không ghi sổ
 		try:
-			dem = lambda: sorted(d["ten"] for d in P.dau(kh, frappe.get_doc(Q.KM, km)))  # noqa: E731
-			la("dấu", dem(), ["Croissant Thử", "Tarte Thử"])
-			frappe.db.sql("update `tabVagabond CTKM Mon` set item_code = %s where parent = %s and vai_tro != 'Dieu kien'", (a, km))
-			la("chương trình đổi món quà: bánh từng được tặng vẫn không có dấu, bánh đã mua không mất dấu", dem(), ["Croissant Thử", "Tarte Thử"])
+			dem = lambda: sorted(x["ten"] for x in P.dau(kh, frappe.get_doc(Q.KM, km)))  # noqa: E731
+			la("dấu", dem(), ["Croissant Thử", "Entremet Thử", "Tarte Thử"])
+			frappe.db.sql("update `tabVagabond CTKM Mon` set item_code = %s where parent = %s and vai_tro != 'Dieu kien'", (d, km))
+			la("chương trình đổi món quà: bánh từng được tặng vẫn không có dấu, bánh đã mua không mất dấu", dem(), ["Croissant Thử", "Entremet Thử", "Tarte Thử"])
 		finally:
 			frappe.db.set_value("Sales Invoice", r["name"], "docstatus", 0, update_modified=False)
 
