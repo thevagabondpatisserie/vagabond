@@ -51896,20 +51896,20 @@ async function lcGoi(phuong, ts, cauXong) {
     if (r && r.b64) bcTaiVe(r.ten_file, r.b64);
     if (r && r.ket_qua) {
       var hong = r.ket_qua.filter(function (x) { return !x.ok; });
-      baoTin(r.ket_qua.map(function (x) { return (x.ok ? '✓ ' : '✕ ') + x.ho_so + ': ' + x.cau; }).join('\n'),
+      /* Dòng chưa xong đứng trước, để không bị gập mất. */
+      lcBaoDs(hong.concat(r.ket_qua.filter(function (x) { return x.ok; })).map(function (x) { return (x.ok ? '✓ ' : '✕ ') + x.ho_so + ': ' + x.cau; }),
         hong.length ? 'Còn ' + hong.length + ' dòng chưa xong' : 'Đã xong cả lô');
     } else if (r && r.nap) {
       var n = r.nap, dongs = [], nham = n.bo_tep || [];
       /* v1179 (anh Việt 29/12/2026): tải nhầm tệp thì cảnh báo ngay dòng đầu. */
-      nham.slice(0, 10).forEach(function (x) { dongs.push('✕ ' + x + (/lô khác/.test(x) ? ' Máy đã bỏ tệp này.' : '')); });
-      if (nham.length > 10) dongs.push('✕ và ' + (nham.length - 10) + ' tệp nữa chưa dùng được.');
-      (n.xep || []).slice(0, 10).forEach(function (x) { dongs.push('✓ Đã xếp về lô khác. ' + x); });
+      nham.forEach(function (x) { dongs.push('✕ ' + x + (/lô khác/.test(x) ? ' Máy đã bỏ tệp này.' : '')); });
+      (n.xep || []).forEach(function (x) { dongs.push('✓ Đã xếp về lô khác. ' + x); });
       if (n.co_bang) dongs.push(n.thanh_cong + '/' + n.so_dong + ' lệnh MB báo thành công, đã trừ tiền.');
       if (n.chua_ref) dongs.push('Đã lưu tệp zip (' + n.so_to + ' tờ UNC). Tiền ra chưa lên sao kê nên máy chưa đính tờ nào vào hồ sơ: đợi sao kê về rồi bấm "Tải kết quả từ MB" chọn lại tệp zip.');
       else dongs.push('Đính mới ' + n.unc_moi + ' tờ UNC vào hồ sơ.' + (n.thieu_unc ? ' Còn thiếu ' + n.thieu_unc + ' tờ.' : ''));
-      (n.loi || []).concat(n.unc_bo || []).slice(0, 10).forEach(function (x) { dongs.push('✕ ' + x); });
+      (n.loi || []).concat(n.unc_bo || []).forEach(function (x) { dongs.push('✕ ' + x); });
       if (n.khong_doc) dongs.push(n.khong_doc + ' tệp không đọc được, máy bỏ qua.');
-      baoTin(dongs.join('\n'), nham.length ? (/lô khác/.test(nham.join()) ? 'Có tệp tải nhầm' : 'Có tệp chưa dùng được') : (n.co_bang && !n.thanh_cong ? 'Chưa lệnh nào thành công, xem lại tệp' : (cauXong || 'Đã đọc kết quả MB')));
+      lcBaoDs(dongs, nham.length ? (/lô khác/.test(nham.join()) ? 'Có tệp tải nhầm' : 'Có tệp chưa dùng được') : (n.co_bang && !n.thanh_cong ? 'Chưa lệnh nào thành công, xem lại tệp' : (cauXong || 'Đã đọc kết quả MB')));
     } else if (cauXong) toast(cauXong);
     lcVeLo(r && r.lo ? r.lo : r);
   } catch (er) {
@@ -52257,6 +52257,19 @@ async function lcTepMb() {
 }
 
 /* v1181: thả tệp MB ở danh sách lô, máy tự xếp về đúng lô (anh Việt 29/12/2026). */
+/* Codex #1182 (quy tắc 17): mọi hộp báo kết quả của Lô chi đi qua đây. Mười dòng đầu hiện sẵn,
+   phần còn lại ghi rõ số dòng và bấm mới mở, không dòng nào bị cắt im. */
+function lcBaoDs(ds, tuaDe) {
+  if (ds.length <= 10) return baoTin(ds.join('\n'), tuaDe);
+  var kieu = 'font-size:14px;line-height:1.7;color:#374151;white-space:pre-wrap';
+  var k = hopKhung(tuaDe, '<div style="' + kieu + '">' + h(ds.slice(0, 10).join('\n')) + '</div>' +
+    '<details data-lcbaodu="1"><summary style="min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:700;color:#0f766e;cursor:pointer">Xem ' + (ds.length - 10) + ' dòng còn lại</summary>' +
+    '<div style="' + kieu + '">' + h(ds.slice(10).join('\n')) + '</div></details>', '<button class="btn" data-hbok style="flex:1;margin:0">Đã hiểu</button>');
+  k.box.onclick = function (e) { if (e.target.closest('.x') || e.target.closest('[data-hbok]')) k.dong(); };
+  k.ov.onclick = function (e) { if (e.target === k.ov) k.dong(); };
+  return k;
+}
+
 async function lcThaTep() {
   var tep = await lcTepMb();
   if (!tep) return;
@@ -52264,15 +52277,14 @@ async function lcThaTep() {
   try {
     var r = await api('vagabond.lo_chi.nap_tep_mb', { tep: tep });
     busy(false);
-    var ds = [];
+    var ds = [], loi = [];
     (r.lo || []).forEach(function (x) {
       ds.push((x.ok ? '✓ ' : '✕ ') + x.cau);
-      (x.loi || []).slice(0, 5).forEach(function (c) { ds.push('✕ ' + c); });
+      (x.loi || []).forEach(function (c) { loi.push('✕ ' + x.ma + ': ' + c); });
     });
-    (r.bo || []).slice(0, 10).forEach(function (c) { ds.push('✕ ' + c); });
-    if ((r.bo || []).length > 10) ds.push('và ' + (r.bo.length - 10) + ' tệp nữa chưa xếp được.');
+    (r.bo || []).forEach(function (c) { ds.push('✕ ' + c); });
     if (r.khong_doc) ds.push(r.khong_doc + ' tệp không đọc được, máy bỏ qua.');
-    baoTin(ds.join('\n'), (r.bo || []).length || (r.lo || []).some(function (x) { return !x.ok; }) ? 'Có tệp cần xem lại' : 'Đã xếp tệp về đúng lô');
+    lcBaoDs(ds.concat(loi), (r.bo || []).length || (r.lo || []).some(function (x) { return !x.ok; }) ? 'Có tệp cần xem lại' : 'Đã xếp tệp về đúng lô');
     scrLoChi();
   } catch (er) { busy(false); baoTin((er && er.message) || 'Chưa làm được'); }
 }

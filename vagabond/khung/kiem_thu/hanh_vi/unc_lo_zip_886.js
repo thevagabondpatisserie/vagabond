@@ -262,6 +262,15 @@ function hop(a) {
   var kt = napApp(zipGia('unc.zip'), { 'vagabond.lo_chi.ds': function () { return { rows: [], nhan: {}, quyen: { lap: true } }; } });
   await kt.g.scrLoChi(); await nghi();
   la('Thu mua không có nút thả tệp', !!kt.tl.getElementById('lcTha'), false);
+  /* Codex #1182: năm lô, mỗi lô năm lỗi: mười dòng hiện sẵn, đủ phần còn lại trong phần gập. */
+  var nhieu = [1, 2, 3, 4, 5].map(function (i) { return { ma: 'LC-' + i, ok: 1, cau: 'LC-' + i + ': xong', loi: [1, 2, 3, 4, 5].map(function (j) { return 'loi-' + i + '-' + j; }) }; });
+  var tn = napApp(zipGia('unc.zip'), Object.assign({ 'vagabond.lo_chi.nap_tep_mb': function () { return { khong_doc: 0, bo: ['tep-la'], lo: nhieu }; } }, dsLo)), hop0 = '';
+  await tn.g.scrLoChi(); await nghi();
+  var khungCu = tn.g.hopKhung; tn.g.hopKhung = function (a, b, c) { hop0 = b; return khungCu(a, b, c); };
+  await tn.tl.getElementById('lcTha').onclick(); await nghi();
+  var gap0 = hop0.indexOf('data-lcbaodu');
+  la('thả nhiều lô nhiều lỗi: 10 dòng hiện, 21 dòng gập, không mất dòng nào',
+    [hop0.slice(0, gap0).split('\n').length, /Xem 21 dòng còn lại/.test(hop0), hop0.indexOf('tep-la') < gap0, hop0.indexOf('LC-5: loi-5-5') > gap0], [10, true, true, true]);
   var the = th.g.lcTheMb(null, { fin: true }, [{ ref4: '0001', ngay: '2026-01-02', tien: 5000, so_lenh: 2, ro: 1, tk: 'MB ···0101', unc: 1 }]);
   la('thẻ từng lần chuyển', [/UNC 1\/2/.test(the), /02\/01\/2026 · MB ···0101 · tham chiếu ···0001/.test(the)], [true, true]);
   var nam = [1, 2, 3, 4, 5].map(function (i) { return { ref4: '000' + i, ngay: '2026-01-0' + i, tien: 5000, so_lenh: 1, ro: 1, tk: '', unc: 1 }; });
