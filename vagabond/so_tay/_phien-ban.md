@@ -12,7 +12,7 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
-## v1210
+## v1212
 - Quyền theo bộ phận: soạn đề xuất và xem trước
 Mới: Bảng quyền theo bộ phận quản được thêm 25 mục Bán hàng, Giao hàng. Người được thêm mục chỉ xem, số điện thoại khách được ẩn. Quyền chỉ đổi từ lần Giám đốc bấm Áp dụng kế tiếp. | Quyền theo bộ phận: soạn đề xuất và xem trước
 
