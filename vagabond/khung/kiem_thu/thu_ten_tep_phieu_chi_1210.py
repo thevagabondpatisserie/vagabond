@@ -13,10 +13,12 @@ from vagabond import viec_can_lam as vcl
 from vagabond.khung.kiem_thu.nen import ca, dung, la
 
 
-@ca("v1210 loại giấy của tệp trên phiếu chi: chỉ hai ô uỷ nhiệm chi mới là uỷ nhiệm chi, tệp khác là chứng từ")
+@ca("v1210 loại giấy của tệp trên phiếu chi: chỉ các ô uỷ nhiệm chi mới là uỷ nhiệm chi, tệp khác là chứng từ")
 def _bang():
-	la("theo ô", [th.loai_giay("Payment Entry", o, "x.jpg") for o in ("vgb_chi_unc", "vgb_thu_unc", "", None, "tep_dinh_kem")],
-		["uy-nhiem-chi", "uy-nhiem-chi", "chung-tu", "chung-tu", "chung-tu"])
+	la("theo ô", [th.loai_giay("Payment Entry", o, "x.jpg") for o in ("vgb_chi_unc", "vgb_thu_unc", "vgb_thu_unc_tep", "", None, "tep_dinh_kem")],
+		["uy-nhiem-chi", "uy-nhiem-chi", "uy-nhiem-chi", "chung-tu", "chung-tu", "chung-tu"])
+	from vagabond.thu_tien import O_UNC
+	la("mọi ô UNC mà phép đếm UNC khách gửi nhận đều có trong bảng", [th.LOAI_THEO_O.get(("Payment Entry", o)) for o in O_UNC], ["uy-nhiem-chi"] * len(O_UNC))
 	la("lệnh chi xuất từ lô", th.loai_giay("Vagabond Lo Chi", "", "lo-chi-GIA-ban-1.xlsx"), "chung-tu")
 
 

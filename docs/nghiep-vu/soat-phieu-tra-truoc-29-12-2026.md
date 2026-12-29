@@ -6,7 +6,7 @@ Anh Việt giao 29/12/2026: sửa lỗi tên tệp trên phiếu chi, và bàn v
 
 | Lỗi | Hậu quả | Sửa |
 |---|---|---|
-| `ten_ho_so.LOAI_THEO_O` gọi mọi tệp trên Payment Entry là uỷ nhiệm chi | Phiếu xuất kho đính lúc lập phiếu mang tên "uy-nhiem-chi", kế toán tưởng đã có uỷ nhiệm chi; bộ hồ sơ BC20 ghi sai cột Loại giấy | Chỉ hai ô `vgb_chi_unc`, `vgb_thu_unc` và nơi ghi nhận khác (`la_unc`). Bản vá v1210 đặt lại tên cũ bị sai |
+| `ten_ho_so.LOAI_THEO_O` gọi mọi tệp trên Payment Entry là uỷ nhiệm chi | Phiếu xuất kho đính lúc lập phiếu mang tên "uy-nhiem-chi", kế toán tưởng đã có uỷ nhiệm chi; bộ hồ sơ BC20 ghi sai cột Loại giấy | Chỉ các ô `vgb_chi_unc`, `vgb_thu_unc`, `vgb_thu_unc_tep` (ô đính trên Desk) và nơi ghi nhận khác (`la_unc`). Bản vá v1210 đặt lại tên cũ bị sai |
 | Tệp lệnh chi xuất từ lô mang tên uỷ nhiệm chi, tờ uỷ nhiệm chi trên hồ sơ lại mang tên "chứng từ" | Như trên, chiều ngược lại | Cùng hàm, cùng bản vá |
 | Gỡ uỷ nhiệm chi xong tệp vẫn giữ tên có mã phiếu cũ | Gắn sang phiếu khác vẫn mang mã phiếu cũ | `bo_ten` ở ba cửa gỡ |
 | Phiếu trả trước ghi sổ theo ngày LẬP phiếu | Tiền ra ngày khác thì sổ cái lệch ngày với sao kê. Hồ sơ đã theo ngày sao kê từ v858 | `duyet_chi._ngay_tien_ra` |

@@ -43,10 +43,12 @@ LOAI_THEO_O = {
 	("Purchase Invoice", ""): "hoa-don",
 	("MInvoice Invoice", ""): "hoa-don",
 	("Sales Invoice", ""): "chung-tu",
-	# v1210: chỉ hai ô uỷ nhiệm chi mới là uỷ nhiệm chi. Bảng cũ gọi MỌI tệp trên phiếu chi là uỷ
+	# v1210: chỉ các ô uỷ nhiệm chi mới là uỷ nhiệm chi. Bảng cũ gọi MỌI tệp trên phiếu chi là uỷ
 	# nhiệm chi, phiếu xuất kho đính lúc lập phiếu cũng thế, kế toán tưởng đã có UNC.
 	("Payment Entry", "vgb_chi_unc"): "uy-nhiem-chi",
 	("Payment Entry", "vgb_thu_unc"): "uy-nhiem-chi",
+	# Ô đính trên Desk: lúc tệp vừa tải lên thì chưa được gộp vào ô danh sách (thu_tien.gop_unc_desk).
+	("Payment Entry", "vgb_thu_unc_tep"): "uy-nhiem-chi",
 	("Payment Entry", ""): "chung-tu",
 	("Vagabond Ho So TT", ""): "chung-tu",
 	("Vagabond De Nghi Chi", ""): "bien-nhan",
@@ -182,9 +184,10 @@ def _doi_tac(doctype, ten):
 
 
 def la_unc(ds):
-	"""Trong các dòng File `ds` (name, file_name, file_url, attached_to_doctype, attached_to_name), tệp
-	nào là uỷ nhiệm chi. Trả tập mã File. Đọc ở nơi tờ UNC được GHI NHẬN, không đoán theo chứng từ mẹ:
-	hai ô UNC của phiếu, ô UNC của hồ sơ thanh toán (phiếu chi của hồ sơ chép cùng đường dẫn), màn hoàn
+	"""Trong các dòng File `ds` (name, file_name, file_url, attached_to_doctype, attached_to_name,
+	attached_to_field), tệp nào là uỷ nhiệm chi. Trả tập mã File. Đọc ở nơi tờ UNC được GHI NHẬN, không
+	đoán theo chứng từ mẹ: các ô UNC của phiếu (cả tệp tải thẳng vào ô, chưa kịp lưu phiếu), ô UNC của
+	hồ sơ thanh toán (phiếu chi của hồ sơ chép cùng đường dẫn), màn hoàn
 	tiền, ô UNC cả lô; còn lại thì theo tên gốc."""
 	import frappe
 
@@ -224,7 +227,8 @@ def la_unc(ds):
 			dung = f["name"] in ma_lo or duoi_cua(goc) == "zip" or (duoi_cua(goc) != "xlsx" and ten_la_unc(goc))
 		else:
 			u, pe = f.get("file_url"), f.get("attached_to_name")
-			dung = u in o_phieu.get(pe, ()) or u in url_hs or ten_la_unc(goc) or (pe in hoan and (hoan[pe], u) not in bang_chung)
+			o_unc = LOAI_THEO_O.get((dt, f.get("attached_to_field") or "")) == "uy-nhiem-chi"
+			dung = o_unc or u in o_phieu.get(pe, ()) or u in url_hs or ten_la_unc(goc) or (pe in hoan and (hoan[pe], u) not in bang_chung)
 		if dung:
 			ra.add(f["name"])
 	return ra

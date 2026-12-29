@@ -21,7 +21,7 @@ def execute(chi=None):
 	if chi is not None:
 		loc["name"] = ["in", list(chi) or [""]]
 	ds = frappe.get_all("File", filters=loc, limit_page_length=0,
-		fields=["name", "file_name", "file_url", "attached_to_doctype", "attached_to_name", th.O_LOAI])
+		fields=["name", "file_name", "file_url", "attached_to_doctype", "attached_to_name", "attached_to_field", th.O_LOAI])
 	so = 0
 	for i in range(0, len(ds), LUOT):
 		lo = ds[i:i + LUOT]

@@ -14,7 +14,7 @@ from vagabond import ten_ho_so as th
 from vagabond import thu_tra_truoc
 from vagabond import viec_can_lam as vcl
 from vagabond.khung.kiem_that.nen import ca, cong_ty, dung, la
-from vagabond.khung.kiem_that.thu_bo_ho_so_1066 import _tep
+from vagabond.khung.kiem_that.thu_bo_ho_so_1066 import _luu, _tep
 from vagabond.khung.kiem_that.thu_lo_chi_tra_truoc_1020 import PE, _kiem_so_cai, _phieu, _so_cai, _workflow
 from vagabond.khung.kiem_that.thu_tra_truoc_mot_man_1187 import _bam, _dinh, _loi, _o, _tien_ra
 from vagabond.khung.kiem_that.thu_tu_ghi_nhan_727 import _dem_that, _ngan_hang_gia
@@ -28,6 +28,14 @@ def _ten(ten):
 	return frappe.db.get_value("File", ten, th.O_TEN) or ""
 
 
+def _tep_o_desk(pe):
+	"""Ảnh tên bất kỳ tải thẳng vào ô "Đính uỷ nhiệm chi khách gửi" trên Desk: Frappe tạo dòng File mang
+	tên ô, ô danh sách của phiếu còn trống tới khi bấm Lưu."""
+	return _luu(frappe.get_doc({"doctype": "File", "file_name": "IMG-GIA-%s.txt" % frappe.generate_hash(length=6), "is_private": 1,
+		"content": "UNC gia " + frappe.generate_hash(length=16), "attached_to_doctype": PE, "attached_to_name": pe,
+		"attached_to_field": "vgb_thu_unc_tep"})).name
+
+
 @ca("v1210 thật: phiếu xuất kho đính lúc lập phiếu là chứng từ, tờ đính ở ô uỷ nhiệm chi là uỷ nhiệm chi, chuyển chứng từ sang ô UNC thì tên đổi theo, gỡ ra thì bỏ tên")
 def _dat_ten():
 	truoc = _dem_that()
@@ -35,6 +43,8 @@ def _dat_ten():
 		_po, pe = _phieu(_ngan_hang_gia(cong_ty()), 1310000)
 		ct, _b = _tep(PE, pe.name, "phieu-xuat-kho-gia.pdf")
 		la("tệp lúc lập", _loai(ct.name), "chung-tu")
+		desk = _tep_o_desk(pe.name)
+		la("ảnh vừa tải vào ô Desk, phiếu chưa lưu", (_loai(desk), "_uy-nhiem-chi_" in _ten(desk)), ("uy-nhiem-chi", True))
 		unc = _dinh(pe.name)["tep"][0]
 		la("tờ ở ô uỷ nhiệm chi", _loai(unc["file"]), "uy-nhiem-chi")
 		tta.dinh_unc(pe.name, [ct.name])
@@ -56,13 +66,14 @@ def _va():
 		unc = _dinh(pe.name)["tep"][0]["file"]
 		kho, _b = _tep(PE, pe.name, "phieu-xuat-kho-gia-2.pdf")
 		desk, _b = _tep(PE, pe.name, "UNC dinh tren Desk.pdf")
-		ds = [unc, kho.name, desk.name]
+		o_desk = _tep_o_desk(pe.name)
+		ds = [unc, kho.name, desk.name, o_desk]
 		for i, f in enumerate(ds):
 			frappe.db.set_value("File", f, {th.O_TEN: "%s_uy-nhiem-chi_%d.pdf" % (pe.name, i + 1), th.O_LOAI: "uy-nhiem-chi"})
 		ten_cu = [_ten(f) for f in ds]
 		goc = frappe.db.get_value("File", kho.name, ["file_name", "file_url", "attached_to_name"])
 		la("chỉ một tệp sai", v.execute(ds), 1)
-		la("tệp đúng giữ tên", (_ten(unc), _ten(desk.name)), (ten_cu[0], ten_cu[2]))
+		la("tệp đúng giữ tên", (_ten(unc), _ten(desk.name), _ten(o_desk)), (ten_cu[0], ten_cu[2], ten_cu[3]))
 		la("quét", th.quet(ds), 1)
 		dung("đặt lại là chứng từ: " + _ten(kho.name), "_chung-tu_" in _ten(kho.name))
 		la("tên gốc, đường dẫn, chứng từ giữ nguyên", frappe.db.get_value("File", kho.name, ["file_name", "file_url", "attached_to_name"]), goc)
