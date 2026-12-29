@@ -658,6 +658,7 @@
 - Kế toán báo lần thứ hai việc phiếu trả trước khác các khoản thanh toán khác; anh giao "làm triệt để". Không vẽ lại cho giống: hai loại dùng CHUNG một màn, một bộ nút. Thêm việc gì cho hồ sơ thì phiếu trả trước phải có theo.
 - Uỷ nhiệm chi đính được ở mọi bước, kể cả trước khi giám đốc duyệt; đính sớm không làm phiếu ghi sổ.
 - Đổi tài khoản nhận sau khi giám đốc đã duyệt thì phải ký lại.
+- v1198, anh Việt chọn 29/12/2026: giám đốc duyệt, đủ uỷ nhiệm chi và sao kê thì máy tự ghi sổ phiếu trả trước, rồi báo nhà cung cấp. Cùng điều kiện với hồ sơ (v727): một dòng sao kê mang mã phiếu, đúng số tiền, đúng tài khoản, còn nguyên; người bấm có vai kế toán. Thiếu điều nào thì kế toán bấm. Dòng gộp cả lô vẫn do kế toán ghi nhận ở lô. Không nối được sao kê thì lùi cả bút toán.
 
 ## Xuất huỷ: phiếu nào cũng ghi sổ ngay (anh Việt 29/12/2026, v1186)
 - Anh chọn "Phiếu nào cũng ghi ngay": lập xong là trừ kho, giống phiếu điều chuyển, không qua quản lý kho. Đây là chính sách tự động đã duyệt cho đường ghi sổ này (H10.5): Nợ 6328, Có tài khoản kho.

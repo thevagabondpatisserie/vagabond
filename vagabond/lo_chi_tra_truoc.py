@@ -186,8 +186,12 @@ def cho_man(ds_ten):
 	"""{mã: dòng kiểu hồ sơ} cho các phiếu chi trong danh sách mã của lô."""
 	if not ds_ten:
 		return {}
+	from vagabond.thu_tra_truoc import da_gui
+
+	thu = da_gui(ds_ten)
 	return {r.name: frappe._dict(name=r.name, trang_thai=trang_thai(r.docstatus, r.workflow_state, r.vgb_huy), la_phieu_chi=1,
-		nha_cung_cap=r.party, email_ncc="", email_da_gui=0) for r in frappe.get_all(PE,
+		nha_cung_cap=r.party, email_ncc="", email_da_gui=1 if r.name in thu else 0,
+		email_gui_luc=(thu.get(r.name) or {}).get("luc")) for r in frappe.get_all(PE,
 			filters={"name": ["in", list(ds_ten)]}, fields=["name", "docstatus", "workflow_state", "party", "vgb_huy"], limit_page_length=0)}
 
 
@@ -265,28 +269,43 @@ def gd_duyet(ten):
 		frappe.throw("Phiếu chưa sang bước đã duyệt chi.")
 
 
-def ghi_nhan(ten, so_tien):
-	"""Kế toán ghi nhận phiếu từ lô. Trả câu lý do khi chưa được, "" khi xong.
+def ghi_nhan(ten, so_tien=None, tu_dong=False):
+	"""Ghi sổ phiếu trả trước khi đủ bằng chứng. Trả câu lý do khi chưa được, "" khi xong.
 
 	Cùng hàm điều kiện với hồ sơ (`tu_ghi_nhan_app.ly_do_chua_tu_ghi`), rồi đúng
-	thân của nút "Xác nhận đã chuyển tiền"."""
+	thân của nút "Xác nhận đã chuyển tiền".
+
+	tu_dong (v1198, anh Việt chọn 29/12/2026): máy tự ghi khi giám đốc duyệt, chặt hơn
+	lượt kế toán bấm ở lô: không nhận dòng gộp cả lô, dòng sao kê phải còn nguyên, và
+	không nối được sao kê thì ném lỗi để nơi gọi lùi cả bút toán."""
 	from vagabond import duyet_chi as dc
 	from vagabond.tu_ghi_nhan_app import ly_do_chua_tu_ghi
 
 	pe = frappe.get_doc(PE, ten, for_update=True)
 	if cint(pe.docstatus) == 1:
 		return ""
-	if abs(flt(pe.paid_amount) - flt(so_tien)) > lc.DUNG_SAI:
+	if not tu_dong and abs(flt(pe.paid_amount) - flt(so_tien)) > lc.DUNG_SAI:
 		return "Số trên lô %s đ khác số trên phiếu %s đ. Bấm Kiểm lại." % (lc.tien_vn(so_tien), lc.tien_vn(pe.paid_amount))
 	bc = dc.tien_ra(ten)
+	con_lai = None
+	if tu_dong and bc["so_gd"] == 1 and not bc["lo"]:
+		con_lai = dc._con_cho_phieu(frappe.get_doc("Bank Transaction", bc["ma_gd"], for_update=True), True)
 	ly = bc["vi_sao"] or ly_do_chua_tu_ghi(
 		da_duyet=pe.get("workflow_state") == dc.TT_DA_DUYET_CHI, phai_chuyen=pe.paid_amount, tam_ung=0, co_can_ung=False,
 		so_unc=dc._so_unc(pe), co_gd=bool(bc["so_gd"]), theo_mau=False, so_dong=bc["so_gd"], tien_gd=bc["chi"],
+		theo_lo=bc["lo"] if tu_dong else "", tien_con_lai=con_lai,
 		co_vai_ke_toan=bool(dc.VAI_FIN & set(frappe.get_roles())))
 	if not ly and not bc["lo"]:
 		ly = dc.ly_do_dong_rieng(pe, bc["ma_gd"])
 	if ly:
 		return ly
+	if tu_dong:
+		pe.flags["vgb_may_tu_ghi"] = 1
 	dc.ghi_so_da_chuyen(pe)
-	dc.noi_va_ghi_vet(ten)
+	if tu_dong:
+		ly = dc.noi_sao_ke(ten)
+		if ly:
+			frappe.throw("Chưa nối được dòng sao kê: %s." % ly)
+	else:
+		dc.noi_va_ghi_vet(ten)
 	return ""

@@ -12,6 +12,13 @@ Bản chỉ sửa lỗi ngầm, nhân viên không thao tác gì khác, thì ghi
 `- Không đổi thao tác: <lý do>` thay cho tên mục.
 
 
+## v1199
+- Phiếu trả trước: máy tự ghi sổ và gửi thư báo nhà cung cấp
+Mới: Giám đốc duyệt phiếu trả trước đã có uỷ nhiệm chi và sao kê đúng số tiền thì máy tự ghi sổ. | Phiếu trả trước: máy tự ghi sổ và gửi thư báo nhà cung cấp
+Mới: Phiếu trả trước ghi sổ xong, máy gửi thư báo kèm uỷ nhiệm chi cho nhà cung cấp, bản sao cho kế toán. | Phiếu trả trước: máy tự ghi sổ và gửi thư báo nhà cung cấp
+Việc Kế toán: Chuyển khoản trả trước ghi mã phiếu vào nội dung và đính uỷ nhiệm chi ngay để máy tự ghi sổ. | Phiếu trả trước: máy tự ghi sổ và gửi thư báo nhà cung cấp
+Việc Thu mua: Bổ sung email cho nhà cung cấp hay trả trước để thư báo tự đi. | Phiếu trả trước: máy tự ghi sổ và gửi thư báo nhà cung cấp
+
 ## v1198
 - Việc trên hệ thống trước khi Ra ca
 Mới: Quên bấm Ra ca thì phiếu lập sau giờ hết ca không còn trừ điểm. Điểm 0 oan từ 28/12 được gỡ. | Việc trên hệ thống trước khi Ra ca

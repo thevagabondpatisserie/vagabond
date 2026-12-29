@@ -1961,7 +1961,7 @@ def _hang_doi_thu_ncc(ds_ho_so):
 		return {}
 	ma = {thu_ncc.ma_thu(x, "ncc"): x for x in ds_ho_so}
 	ra = {}
-	for r in frappe.get_all("Email Queue", filters={"reference_doctype": DT_HS, "reference_name": ["in", ds_ho_so],
+	for r in frappe.get_all("Email Queue", filters={"reference_doctype": ["in", [DT_HS, DT_PE]], "reference_name": ["in", ds_ho_so],
 			"message_id": ["in", list(ma)]}, fields=["reference_name", "message_id", "status"], limit_page_length=0):
 		if ma.get(r.message_id) == r.reference_name:
 			ra.setdefault(r.reference_name, []).append(r.status)
@@ -1983,9 +1983,10 @@ def _unc_tung_dong(lo, tt_hs):
 		except Exception:
 			co_unc = False
 		thu = tom_tat_thu(hang_doi.get(d.ho_so), bool(cint(h.get("email_da_gui"))))
-		k = trang_thai_unc(co_unc, not phieu and email[(ncc, h.get("email_ncc"))], thu, h.get("trang_thai"), bool(d.get("chia_se_luc")))
+		# Phiếu trả trước ghi sổ trước v1198 chưa từng có thư tự gửi: nhắc chia sẻ UNC, không báo thư lỗi.
+		co_email = email[(ncc, h.get("email_ncc"))] and not (phieu and not thu and h.get("trang_thai") == HS_DA_TRA)
+		k = trang_thai_unc(co_unc, co_email, thu, h.get("trang_thai"), bool(d.get("chia_se_luc")))
 		luc = h.get("email_gui_luc") if k == UNC_GUI else d.get("chia_se_luc") if k == UNC_CHIA_SE else None
-		# Phiếu trả trước không có thư tự gửi, dù nhà cung cấp có email.
 		nhan = "Cần chia sẻ UNC" if phieu and k == UNC_KHONG_EMAIL else NHAN_UNC[k]
 		ra[d.ho_so] = {"unc": k, "nhan_unc": nhan + ((" " + str(luc)[11:16]) if luc else ""), "co_unc": co_unc}
 	return ra
@@ -2464,7 +2465,13 @@ def ghi_nhan_khop(ma, doi_tk=None):
 				vi_sao = _tt().ghi_nhan(ten, so_tien)
 				if vi_sao:
 					frappe.db.rollback(save_point=diem)
-				kq.append({"ho_so": ten, "ok": 0 if vi_sao else 1, "cau": vi_sao or "Đã ghi sổ phiếu trả trước."})
+					kq.append({"ho_so": ten, "ok": 0, "cau": vi_sao})
+					continue
+				frappe.db.commit()
+				from vagabond.thu_tra_truoc import tu_gui
+
+				tu_gui(ten)
+				kq.append({"ho_so": ten, "ok": 1, "cau": "Đã ghi sổ phiếu trả trước."})
 				continue
 			doc = frappe.get_doc(DT_HS, ten)
 			phai = hs._so_phai_chuyen(doc, hs._do_chinh_xac())["con"]
